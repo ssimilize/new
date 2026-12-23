@@ -7,8 +7,8 @@
 local Lux = require(script.Parent.Parent.Lux)
 local Skin = require(script.Parent.Parent.Skin)
 
-local FUR, SHADE, HAIR, TIP = 0xFFF0F4, 0xF3C6E6, 0xFF4FA8, 0x9A5BFF
-local DRESS, FRILL = 0xFF3D9E, 0xFFFFFF
+local FUR, SHADE, HAIR, TIP = 0xE8D3E4, 0xC99ADB, 0xFF4FA8, 0x9A5BFF
+local DRESS = 0xFF3D9E
 
 local function hair(Shape: any): any
 	return function(_, y)
@@ -24,47 +24,73 @@ local function lock(Shape: any, points: any, thick: number, options: any?): any
 	end, { sides = o.sides or 8, smooth = o.smooth or 4, flat = o.flat, up = o.up })
 end
 
-local function gown(make: any, scale: number, sides: number, dress: number): (any, any)
-	local Shape = make.Shape
-	local s = scale
-	local body = Shape.lathe({
-		{ 0, 13 * s },
-		{ 20 * s, 12 * s },
-		{ 23.5 * s, 11 * s },
-		{ 22 * s, 16 * s },
-		{ 15.5 * s, 25 * s },
-		{ 10.5 * s, 32 * s },
-		{ 10 * s, 36 * s },
-		{ 11.5 * s, 43 * s },
-		{ 9 * s, 50 * s },
-		{ 0, 53 * s },
-	}, {
-		sides = sides,
-		smooth = 1,
-		colour = dress,
-	})
-	body:Paint(function(_, y)
-		return Shape.Colour.mix(0xC41E8E, 0xFF6CB8, math.clamp((y / s - 10) / 32, 0, 1))
-	end)
-	-- The frill looks out under it.
-	local frill = Shape.lathe(
-		{ { 20 * s, 11 * s }, { 23.4 * s, 9 * s }, { 24.4 * s, 9.6 * s }, { 21 * s, 14 * s } },
-		{
-			sides = sides,
-			smooth = 1,
-			open = true,
-			colour = FRILL,
-		}
+-- A frill hangs in waves: the lower, the wider they are.
+local WAVES = 9
+local function wave(shape: any, from: number, till: number, deep: number, shift: number): any
+	for index = 1, #shape.x do
+		local x, y, z = shape.x[index], shape.y[index], shape.z[index]
+		local low = math.clamp((from - y) / (from - till), 0, 1)
+		local r = math.sqrt(x * x + z * z)
+		if low > 0 and r > 1 then
+			local w = math.cos(math.atan2(x, z) * WAVES + shift) * low * low
+			local k = 1 + w * deep / r
+			shape.x[index], shape.y[index], shape.z[index] = x * k, y + w * deep * 0.35, z * k
+		end
+	end
+	return shape:Touch()
+end
+
+-- The dress: two tiers with a white hem each, a narrow waist.
+local function gown(Shape: any): any
+	local SIDES = 45
+	local function tier(list: any, from: number, till: number, shift: number): any
+		local cloth = Shape.lathe(list, { sides = SIDES, smooth = 1, colour = DRESS })
+		return wave(cloth, from, till, 2.2, shift)
+	end
+	local lower = tier(
+		{ { 0, 14 }, { 20, 11 }, { 25, 8.6 }, { 25.6, 9.6 }, { 20, 18 }, { 12, 26 }, { 0, 27 } },
+		20,
+		9,
+		0
 	)
-	body:Add(frill)
-	return body, Shape
+	lower:Paint(function(_, y, _, _, ny)
+		if ny < -0.5 then
+			return 0x9A1E86
+		end
+		return Shape.Colour.mix(
+			0xFFFFFF,
+			Shape.Colour.mix(0x8E3BFF, 0xFF3D9E, (y - 9) / 14),
+			math.clamp((y - 10) * 0.7, 0, 1)
+		)
+	end)
+	local upper = tier({
+		{ 11, 22 },
+		{ 17.4, 19.6 },
+		{ 18, 20.6 },
+		{ 14.6, 26 },
+		{ 10.6, 31.6 },
+		{ 10, 36 },
+		{ 11.6, 43 },
+		{ 9, 50 },
+		{ 0, 53 },
+	}, 28, 20, math.pi)
+	upper:Paint(function(_, y)
+		return Shape.Colour.mix(
+			0xFFFFFF,
+			Shape.Colour.mix(0xFF3D9E, 0xFF86C6, (y - 24) / 22),
+			math.clamp((y - 20.8) * 0.8, 0, 1)
+		)
+	end)
+	lower:Add(upper)
+	return lower
 end
 
 return {
 	["neon/idol_body"] = {
 		landmark = true,
 		make = function(make)
-			local body, Shape = gown(make, 1, 32, DRESS)
+			local Shape = make.Shape
+			local body = gown(Shape)
 			for side = -1, 1, 2 do
 				-- Legs and boots.
 				body:Add(
@@ -74,7 +100,7 @@ return {
 						{ sides = 14, colour = FUR }
 					)
 				)
-				body:Add(Shape.ball(Vector3.new(11.5, 9, 15), 4):Paint(0xFFFFFF), side * 7.4, 3.6, 2)
+				body:Add(Shape.ball(Vector3.new(11.5, 9, 15), 4):Paint(FUR), side * 7.4, 3.6, 2)
 				body:Add(
 					Shape.tube(
 						Lux.belt(5, 14, 8.4),
@@ -118,20 +144,22 @@ return {
 					{ closed = true, smooth = 1, sides = 6, colour = 0xFFFFFF }
 				)
 			)
-			Lux.body(body, { rim = 0.7, calm = 0.78 })
+			Lux.body(body, { rim = 0.6, calm = 0.78, tint = 0xFF9AD2 })
 			local light = Lux.neon(
 				Shape,
 				Lux.belt(10.9, 24, 34),
 				0.8,
 				{ colour = Lux.CYAN, closed = true, sides = 6, out = Lux.outward }
 			)
+			local hem = {}
+			for index = 0, 44 do
+				local a = index / 45 * 2 * math.pi
+				local w = math.cos(a * WAVES)
+				local r = 25.8 + w * 2.2
+				hem[index + 1] = { math.sin(a) * r, 8.7 + w * 0.75, math.cos(a) * r }
+			end
 			light:Add(
-				Lux.neon(
-					Shape,
-					Lux.belt(24.9, 32, 9.8),
-					0.9,
-					{ colour = Lux.CYAN, closed = true, sides = 5, out = Lux.outward }
-				)
+				Lux.neon(Shape, hem, 0.75, { colour = Lux.CYAN, closed = true, sides = 4, out = Lux.outward })
 			)
 			-- Its tail ends in light.
 			body:Add(
@@ -171,7 +199,7 @@ return {
 			-- The face, laid on the skin.
 			local face = Shape.new()
 			for side = -1, 1, 2 do
-				face:Add(Lux.eye(Shape, 10.6, { iris = 0x7A3DFF, points = 36 }), side * 10, 18.5, 0)
+				face:Add(Lux.eye(Shape, 10.6, { iris = 0x7A3DFF, points = 28 }), side * 10, 18.5, 0)
 				-- A lash on the outer corner, a brow.
 				face:Add(
 					Lux.line(
@@ -255,11 +283,11 @@ return {
 			local locks = Shape.new()
 			for _, row in
 				{
-					{ { 2, 41, 3 }, { 8, 38, 17 }, { 12, 30, 19.5 }, 5.2 },
-					{ { -1, 41, 3 }, { -6, 39, 18 }, { -9, 30.5, 20.5 }, 5.4 },
-					{ { 1, 41.5, 3 }, { 2, 38, 19.5 }, { 0, 30, 22 }, 4.6 },
-					{ { 6, 40, 2 }, { 16, 35, 12 }, { 20, 22, 11 }, 5.4 },
-					{ { -6, 40, 2 }, { -16, 35, 12 }, { -20, 22, 11 }, 5.4 },
+					{ { 2, 37.5, 2 }, { 8, 38, 17 }, { 12, 30, 19.5 }, 5.2 },
+					{ { -1, 37.5, 2 }, { -6, 39, 18 }, { -9, 30.5, 20.5 }, 5.4 },
+					{ { 1, 38, 3 }, { 2, 38, 19.5 }, { 0, 30, 22 }, 4.6 },
+					{ { 6, 36.5, 1 }, { 16, 35, 12 }, { 20, 22, 11 }, 5.4 },
+					{ { -6, 36.5, 1 }, { -16, 35, 12 }, { -20, 22, 11 }, 5.4 },
 				} :: { any }
 			do
 				locks:Add(lock(Shape, { row[1], row[2], row[3] }, row[4], { sides = 8, smooth = 3 }))
@@ -305,10 +333,10 @@ return {
 			local arm = Shape.tube({ { 0, 0, 0 }, { 13, 3, 8 }, { 24, 15, 14 } }, function(t)
 				return 4.4 - 0.5 * t
 			end, { sides = 14, smooth = 4, colour = FUR })
-			local paw = Shape.ball(Vector3.new(13, 14, 9), 4):Paint(0xFFFFFF)
+			local paw = Shape.ball(Vector3.new(13, 14, 9), 4):Paint(FUR)
 			for i = -1, 1 do
 				paw:Add(
-					Shape.ball(Vector3.new(4.8, 6, 5), 3):Paint(0xFFFFFF),
+					Shape.ball(Vector3.new(4.8, 6, 5), 3):Paint(FUR),
 					i * 4.1,
 					6.4 - math.abs(i) * 1.4,
 					0.6
@@ -317,7 +345,7 @@ return {
 			end
 			paw:Add(Lux.disc(Shape, 6, 4.6, 0xFF8CC4, 20), 0, -0.6, 4.7)
 			arm:Add(paw:Turn(0, 0, -24), 28.4, 23, 15)
-			Lux.body(arm, { rim = 0.7, calm = 0.78 })
+			Lux.body(arm, { rim = 0.6, calm = 0.78, tint = 0xFF9AD2 })
 			local wrist = Lux.neon(
 				Shape,
 				Lux.belt(5, 18, 0),
@@ -334,8 +362,8 @@ return {
 			local arm = Shape.tube({ { 0, 0, 0 }, { -8, -5, 7 }, { -4, 2, 19 } }, function(t)
 				return 4.2 - 0.6 * t
 			end, { sides = 14, smooth = 4, colour = FUR })
-			arm:Add(Shape.ball(Vector3.new(10, 10, 10), 4):Paint(0xFFFFFF), -4, 2, 20)
-			Lux.body(arm, { rim = 0.7, calm = 0.78 })
+			arm:Add(Shape.ball(Vector3.new(10, 10, 10), 4):Paint(FUR), -4, 2, 20)
+			Lux.body(arm, { rim = 0.6, calm = 0.78, tint = 0xFF9AD2 })
 			local wrist =
 				Lux.neon(Shape, Lux.ring(4.6, 18), 0.8, { colour = Lux.CYAN, closed = true, sides = 6 })
 			return Lux.with(make, arm, wrist:Turn(-36, 24, 0):Move(-5, 0.6, 16.4))
@@ -365,12 +393,20 @@ return {
 				colour = 0x4B36B8,
 			})
 			local ball = Shape.ball(21, 4)
-			-- Its grille: a net of light and dark.
-			ball:Paint(function(x, y, z)
-				local a, b = math.atan2(z, x) * 12 / math.pi, y * 0.62
-				local net = (math.floor(a + b) + math.floor(a - b)) % 2
-				return if net == 0 then 0xFFE9A0 else 0xE59A2A
+			ball:Paint(function(_, y)
+				return Shape.Colour.mix(0xC9701E, 0xFFDC7A, math.clamp((y + 9) / 16, 0, 1))
 			end)
+			-- Its grille: three wires around.
+			for index = -1, 1 do
+				local r = math.sqrt(10.6 ^ 2 - (index * 5.4) ^ 2)
+				ball:Add(
+					Shape.tube(
+						Lux.belt(r, 20, index * 5.4),
+						0.6,
+						{ closed = true, smooth = 1, sides = 4, colour = 0x7A3A18 }
+					)
+				)
+			end
 			stand:Add(ball, 0, 71, 0)
 			Lux.body(stand, { rim = 0.8, calm = 0.78 })
 			local light = Lux.neon(

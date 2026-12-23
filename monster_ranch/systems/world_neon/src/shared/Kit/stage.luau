@@ -65,7 +65,7 @@ local function storey(mood: string, one: number, two: number): any
 				{ 3, 0.6 },
 				{ 0, 1 },
 			}, {
-				sides = 20,
+				sides = 18,
 				colour = 0x3D2A9C,
 			}):Turn(90, 0, 0)
 			cone:Paint(function(x, y, z)
@@ -88,7 +88,7 @@ local function storey(mood: string, one: number, two: number): any
 			for eye = -1, 1, 2 do
 				local ball = Shape.lathe(
 					{ { 7.2, 0 }, { 7.2, 2.4 }, { 6, 3 }, { 0, 3.4 } },
-					{ sides = 20, colour = 0x4B36B8 }
+					{ sides = 16, colour = 0x4B36B8 }
 				):Turn(90, 0, 0)
 				ball:Calm(0.6)
 				front:Add(ball, eye * 9.6, 42, 31)

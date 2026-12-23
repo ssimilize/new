@@ -55,6 +55,7 @@ return function(s)
 		flyer:Destroy()
 	end
 	go(from - 0.4, "the floor from below")
+	go(from - 0.05, "breath")
 	go(from + 0.25, "foot")
 	local row = Stack._rows[PLACE]
 	for _, one in table.clone(row.moments or {}) do

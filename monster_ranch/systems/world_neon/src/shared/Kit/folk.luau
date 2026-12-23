@@ -142,7 +142,7 @@ return {
 				{ 62, -7 },
 				{ 49, -8.6 },
 			}
-			local body, SLICES, n = Shape.new(), 14, #PROFILE
+			local body, SLICES, n = Shape.new(), 11, #PROFILE
 			local skin, ends = Shape.Colour.of(Lux.BODY), {}
 			local before
 			for k = 0, SLICES do

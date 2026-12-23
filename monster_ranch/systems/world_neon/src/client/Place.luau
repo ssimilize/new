@@ -152,6 +152,19 @@ local function step(place: Any, beat: number, dt: number?)
 			Idol.Sigh(place)
 		end
 	end
+	if Pack.Answer then
+		local y = place:Eye().Y
+		if y > place.Floor and y < place.Top then
+			place.Data.answer = { beat = beat + 0.5, step = Pack.Answer }
+		end
+		Pack.Answer = false
+	end
+	local answer = place.Data.answer
+	if answer and beat >= answer.beat then
+		place.Data.answer = nil
+		place.Stage.Sound:Note(answer.step, { volume = 0.35, grid = 0.5 })
+		Idol.Cheer(place)
+	end
 	Idol.Step(place, beat, dt or 1 / 60)
 end
 
@@ -200,6 +213,7 @@ Pack = {
 	},
 
 	Sigh = false, -- init.luau: the row of rings is broken
+	Answer = false, -- init.luau: the length of the row, when a ring was hit
 } :: Any
 
 return Pack

@@ -3,7 +3,7 @@
 	bloom. So it is painted three times: a white core, its colour around it, and the same colour once more, weaker, on the
 	dark body beside it (Lux.lit). Bodies are a dark violet that can still be read, pink from below, where the stage is.
 
-		Lux.body(shape, { rim, calm })            the light of the stage on a dark body
+		Lux.body(shape, { rim, calm, tint })      the light of the stage on a dark body (tint: from below)
 		Lux.lit(shape, fn(x, y, z) -> studs, colour, reach, share?)      the glow of a lamp on the body next to it
 		Lux.neon(Shape, points, radius, { colour, closed, sides, out })  a tube of light. out(x, y, z) -> direction in which
 		                                                                  it is looked at (+z without it)
@@ -29,7 +29,11 @@ function Lux.body(shape: Any, options: Any?): Any
 	shape:Paint(function(_, _, _, _, ny, _, colour)
 		local under = math.clamp(-ny, 0, 1) ^ 1.4
 		local over = math.clamp(ny, 0, 1) ^ 2
-		return Colour.mix(Colour.mix(colour, 0xE0349C, under * 0.42 * rim), 0x5FC8FF, over * 0.26 * rim)
+		return Colour.mix(
+			Colour.mix(colour, o.tint or 0xE0349C, under * 0.42 * rim),
+			0x5FC8FF,
+			over * 0.26 * rim
+		)
 	end)
 	return shape:Calm(o.calm or 0.55)
 end

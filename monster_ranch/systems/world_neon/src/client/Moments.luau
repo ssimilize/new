@@ -5,6 +5,7 @@
 		act 1 (0.22)  lights     a tunnel of light sticks as high as houses; the wave runs through it with the flyer
 		act 2 (0.5)   choir      nine voices, one microphone; the flyer goes right over their heads
 		act 3 (0.78)  high note  the singer comes along beside the flyer and holds one note; it goes up the way in rings
+		home (0.5)    encore     a heart of light sticks as high as a house beats around the way, and the singer waves
 ]]
 
 local Idol = require(script.Parent.Idol)
@@ -106,10 +107,10 @@ local choir = {
 	build = function(place: Any, _: Any, at: Any)
 		place:Clear(at.cframe.Position, 100)
 		-- A flying stage under the way, turned like the way itself: who climbs sees all of them from the front.
-		at.data.home = at.cframe * CFrame.new(0, -54, -34)
+		at.data.home = at.cframe * CFrame.new(0, -56, -34)
 		place:Clear(at.data.home.Position, 60)
 		place:Put("neon/record", at.data.home, { scale = 1.6, shadow = false })
-		at.data.mic = place:Put("neon/mic", at.data.home, { scale = 0.4, shadow = false })
+		at.data.mic = place:Put("neon/mic", at.data.home, { scale = 0.5, shadow = false })
 		at.data.voices = {}
 		for index = 1, VOICES do
 			at.data.voices[index] = place:Put("neon/voice", at.data.home, {
@@ -130,20 +131,23 @@ local choir = {
 		end
 		local home = at.data.home
 		at.data.mic:PivotTo(
-			home * CFrame.Angles(math.sin(beat * math.pi) * 0.1, 0, math.cos(beat * math.pi) * 0.1)
+			home
+				* CFrame.new(0, -12, 36)
+				* CFrame.Angles(math.sin(beat * math.pi) * 0.1, 0, math.cos(beat * math.pi) * 0.1)
 		)
 		for index, thing in at.data.voices do
-			-- They push: every beat another one gets the best place.
+			-- Four in front, five behind on their toes, the microphone before them all. They push: every beat another
+			-- one leans in.
 			local turn = (index - 1) / VOICES * TAU
 			local lead = math.max(0, math.cos(turn - beat * 0.5 * math.pi)) ^ 3
-			local a = (index - 1) / (VOICES - 1) * 3.9 - 1.95
-			local r = 23 - 7 * lead
+			local front = index <= 4
+			local a = if front then (index - 2.5) * 0.52 else (index - 7) * 0.5
+			local r = (if front then 19 else 5) + 5 * lead
+			local step = if front then 0 else 11
 			local hop = math.abs(math.sin(beat * math.pi + index)) * (1.5 + 4 * lead)
 			thing:PivotTo(
 				home
-					* CFrame.Angles(0, a, 0)
-					* CFrame.new(0, hop, r)
-					* CFrame.Angles(0, -a * 0.45, 0)
+					* CFrame.new(math.sin(a) * (if front then 34 else 42), hop + step, r)
 					* CFrame.Angles(0, 0, math.sin(beat * math.pi + index) * 0.12)
 			)
 		end
@@ -162,7 +166,9 @@ local note = {
 		local right = at.cframe.RightVector
 		local out = at.cframe.Position * Vector3.new(1, 0, 1)
 		at.data.side = if right:Dot(out) > 0 then 1 else -1
-		place:Clear((at.cframe * CFrame.new(at.data.side * 92, -10, -110)).Position, 105)
+		for ahead = -40, 260, 60 do
+			place:Clear((at.cframe * CFrame.new(at.data.side * 100, -20, -ahead)).Position, 165)
+		end
 		at.data.rings = {}
 		for index = 1, RINGS do
 			at.data.rings[index] =
@@ -194,8 +200,67 @@ local note = {
 	end,
 }
 
+-- ─── The way home ───────────────────────────────────────────────────────────────────
+
+local HEART = 24
+local function heart(t: number): (number, number)
+	local a = t * TAU
+	local x = 16 * math.sin(a) ^ 3
+	local y = 13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)
+	return x, y + 3.4
+end
+local encore = {
+	name = "encore",
+	at = 0.5,
+	down = true,
+	build = function(place: Any, _: Any, at: Any)
+		place:Clear(at.cframe.Position, 130)
+		local right = at.cframe.RightVector
+		at.data.side = if right:Dot(at.cframe.Position * Vector3.new(1, 0, 1)) > 0 then 1 else -1
+		place:Clear((at.cframe * CFrame.new(at.data.side * 120, 0, -80)).Position, 120)
+		at.data.sticks = {}
+		for index = 1, HEART do
+			at.data.sticks[index] = place:Put(
+				"neon/stick_" .. COLOURS[index % 2 * 2 + 1],
+				at.cframe,
+				{ scale = 0.8, shadow = false }
+			)
+		end
+	end,
+	step = function(place: Any, at: Any, since: number, beat: number)
+		if since > 3 or since < -8 then
+			return
+		end
+		if once(at, "title", since, -0.9) then
+			title(place, at, "ENCORE!", 30, PINK)
+			place.Stage.Sound:Play("cheer", { at = at.cframe.Position, volume = 0.8 })
+		end
+		if once(at, "through", since, 0) then
+			place.Stage.Fx:Wave(at.cframe.Position, { size = 7, normal = at.cframe.LookVector })
+			place.Stage.Sound:Play("heart", { at = at.cframe.Position, volume = 0.7 })
+		end
+		-- It beats, and it only becomes a heart when somebody comes: before that the sticks turn in a ring.
+		local form = soft((since + 1.9) / 0.6)
+		local size = 6 * (1 + 0.07 * math.max(0, math.cos(beat * TAU)))
+		local function spot(t: number): Vector3
+			local x, y = heart(t)
+			local a = t * TAU + beat * 0.2
+			return Vector3.new(math.sin(a) * 15, math.cos(a) * 15, 0):Lerp(Vector3.new(x, y, 0), form) * size
+		end
+		for index, thing in at.data.sticks do
+			local t = (index - 0.5) / HEART
+			local from, to = spot(t - 0.5 / HEART), spot(t + 0.5 / HEART)
+			local along = to - from
+			-- A stick stands on its foot at 0 and shows up.
+			thing:PivotTo(at.cframe * CFrame.new(from) * CFrame.Angles(0, 0, math.atan2(-along.X, along.Y)))
+		end
+		local share = soft((since + 2.2) / 0.8) * (1 - soft((since - 0.6) / 1.2))
+		Idol.Lend(place, at.cframe * CFrame.new(at.data.side * 146, -60, -70), share)
+	end,
+}
+
 Moments.List = {}
-for index, one in { lights, choir, note } do
+for index, one in { lights, choir, note, encore } do
 	Moments.List[index] = one
 end
 

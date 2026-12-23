@@ -24,10 +24,12 @@ function Idol.Build(place: Any, cframe: CFrame, scale: number)
 		scale = scale,
 		face = 0,
 		sad = 0,
+		glad = 0,
 		parts = {},
 	}
 	for _, name in { "body", "head", "hair", "arm", "arm_left" } do
-		data.idol.parts[name] = place:Put("neon/idol_" .. name, cframe, { scale = scale, shadow = false })
+		data.idol.parts[name] =
+			place:Put("neon/idol_" .. name, cframe, { scale = scale, shadow = false, stay = true })
 	end
 	Idol.Pose(place, 0, 0)
 	place:Own(function()
@@ -52,8 +54,9 @@ function Idol.Pose(place: Any, beat: number, dt: number)
 	local off = (want - idol.face + math.pi) % (2 * math.pi) - math.pi
 	idol.face += off * math.min(1, dt * 3)
 	idol.sad = math.max(0, idol.sad - dt * 0.7)
+	idol.glad = math.max(0, idol.glad - dt * 2.5)
 	local wave = beat * math.pi
-	local hop = math.abs(math.sin(wave)) * 2.6 * s
+	local hop = (math.abs(math.sin(wave)) * 2.6 + math.sin(idol.glad * math.pi) * 9) * s
 	local sway = math.sin(wave) * 0.05
 	local body = home * CFrame.Angles(0, idol.face, 0) * CFrame.new(0, hop, 0) * CFrame.Angles(0, 0, sway)
 	-- The head looks up to the flyer or down, half as far as it would have to.
@@ -113,6 +116,14 @@ function Idol.Lend(place: Any, cframe: CFrame?, share: number)
 	local idol = place.Data.idol
 	if idol then
 		idol.guest, idol.share = if share > 0 then cframe else nil, share
+	end
+end
+
+-- A ring was hit: she jumps.
+function Idol.Cheer(place: Any)
+	local idol = place.Data.idol
+	if idol then
+		idol.glad = 1
 	end
 end
 

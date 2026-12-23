@@ -27,6 +27,12 @@ function WorldNeon.Init(ctx: any)
 			Place.Sigh = true
 		end
 	end)
+	-- Every ring is a note, and the crowd sings it back.
+	ctx.Cue:Subscribe("Flight.Ring", function(ring: any)
+		if type(ring) == "table" and type(ring.chain) == "number" then
+			Place.Answer = ring.chain
+		end
+	end)
 end
 
 return WorldNeon

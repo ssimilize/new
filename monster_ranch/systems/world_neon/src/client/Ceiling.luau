@@ -7,7 +7,8 @@
 type Any = any
 
 local TAU = 2 * math.pi
-local RINGS = { { radius = 262, count = 14 }, { radius = 148, count = 7 } }
+local RINGS = { { radius = 262, count = 12 }, { radius = 148, count = 7 } }
+local WIDE = 1.3 -- scale of a lamp in the floor
 
 local Ceiling = {}
 
@@ -20,20 +21,22 @@ function Ceiling.Build(place: Any)
 	place.Data.tiles = tiles
 	for ring, row in RINGS do
 		for index = 1, row.count do
-			local lamp = if ring == 1 then index % 3 == 0 else index % 2 == 0
+			local lamp = if ring == 1 then index % 4 == 0 else index % 2 == 0
 			local tile: Any = {
 				angle = (index - 1) / row.count,
 				radius = row.radius,
 				outer = ring == 1,
 				lamp = lamp,
 				dy = if lamp then 6 else (index % 3 - 1) * 3,
+				-- The way goes through one of these: a spotlight is never next to it.
+				gate = ring == 1 and index % 4 == 2,
 			}
 			tile.name = if lamp
 				then "neon/spot"
 				elseif index % 2 == 0 then "neon/pad_star"
 				else "neon/pad_heart"
 			tile.thing, tile.life = place:Put(tile.name, spot(place, tile), {
-				scale = if lamp then 1.7 else 1.18,
+				scale = if lamp then 1.7 else WIDE,
 				shadow = false,
 				live = if lamp
 					then { swing = 7, period = 4, phase = index * 0.31, far = 1200 }
@@ -52,14 +55,14 @@ function Ceiling.Gate(place: Any, at: Vector3)
 	local angle = math.atan2(at.Z, at.X) / TAU
 	local turn = math.huge
 	for _, tile in place.Data.tiles do
-		if tile.outer and not tile.lamp then
+		if tile.gate then
 			local need = (angle - tile.angle + 0.5) % 1 - 0.5
 			if math.abs(need) < math.abs(turn) then
 				turn = need
 			end
 		end
 	end
-	place.Data.turn = if math.abs(turn) < 2 / RINGS[1].count then turn else 0
+	place.Data.turn = if math.abs(turn) < 3 / RINGS[1].count then turn else 0
 	for _, tile in place.Data.tiles do
 		local cframe = spot(place, tile)
 		tile.life:Move(cframe)
@@ -74,7 +77,7 @@ function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 	local best, nearest = nil, math.huge
 	for index, tile in place.Data.tiles do
 		local far = (spot(place, tile).Position - at).Magnitude
-		if tile.outer and not tile.lamp and far < nearest then
+		if tile.gate and far < nearest then
 			best, nearest = index, far
 		end
 	end
@@ -82,7 +85,7 @@ function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 		local tile = table.remove(place.Data.tiles, best) :: Any
 		place:Drop(tile.thing)
 		place:Put("neon/pad_open", CFrame.new(at), {
-			scale = 1.18,
+			scale = WIDE,
 			shadow = false,
 			live = { spin = 1, period = 32, far = 1200 },
 		})
