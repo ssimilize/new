@@ -35,6 +35,11 @@ local function spring(x: number): number
 	return 1 - (1 - x) ^ 3 * math.cos(x * 5)
 end
 
+-- The side of the way that looks away from the tower: there is more room.
+local function outer(cframe: CFrame): number
+	return if cframe.RightVector:Dot(cframe.Position * Vector3.new(1, 0, 1)) > 0 then 1 else -1
+end
+
 -- Once per flight, when the clock passes `when`.
 local function once(at: Any, key: string, since: number, when: number): boolean
 	if since >= when and since < when + 0.5 and not at.data[key] then
@@ -70,6 +75,15 @@ local columns = {
 			end
 		end
 		at.data.gable = place:Put("temple/gable", at.cframe, { shadow = false })
+		-- A wind with full cheeks blows at whoever comes.
+		local inner = -outer(at.cframe)
+		local spot = at.cframe * C(inner * 92, -58, -104) * A(0, -inner * 0.45, inner * 0.1)
+		place:Clear(spot.Position, 60)
+		place:Put("temple/wind", spot, {
+			scale = 2,
+			shadow = false,
+			live = { bob = 4, breathe = 0.05, period = 2, far = 500 },
+		})
 	end,
 	step = function(place: Any, at: Any, since: number)
 		if since > 4 or since < -8 then
@@ -120,6 +134,13 @@ local game_ = {
 		at.data.home = home
 		place:Clear(home.Position, 70)
 		place:Put("temple/board", home, { scale = 2.3, shadow = false })
+		-- The temple they should be guarding: large, on the inner side, its front to the flyer.
+		local inner = -outer(at.cframe)
+		local temple = at.cframe * C(inner * 186, -122, -176) * A(0, -inner * 0.5, 0)
+		for _, z in { -70, 0, 70 } do
+			place:Clear((temple * C(0, 40, z)).Position, 100)
+		end
+		place:Put("temple/long", temple, { scale = 1.6, shadow = false })
 		at.data.statues = {}
 		for index, row in PLAYERS do
 			at.data.statues[index] = Statues.New(place, row.kind, home, 3)
@@ -177,9 +198,7 @@ local thunder = {
 	at = 0.74,
 	build = function(place: Any, _: Any, at: Any)
 		place:Clear(at.cframe.Position, 100)
-		-- On the outer side of the way there is more room.
-		local right = at.cframe.RightVector
-		at.data.side = if right:Dot(at.cframe.Position * Vector3.new(1, 0, 1)) > 0 then 1 else -1
+		at.data.side = outer(at.cframe)
 		at.data.there = at.cframe * C(at.data.side * 96, -4, -112)
 		-- Nothing large may stand before him, from far or from near.
 		for _, p in { { 100, 0, -120 }, { 150, -40, 0 }, { 190, -60, -120 }, { 110, -60, 60 } } do
@@ -207,7 +226,7 @@ local thunder = {
 				at = face,
 				share = share,
 				open = open,
-				sunk = open * math.clamp(since + 0.3, 0, 1) * 170,
+				sunk = open * math.clamp(since + 0.4, 0, 1) * 420,
 				god = if open > 0 then face * C(-side * 14, -34, 26) else nil,
 			})
 		end
@@ -216,7 +235,7 @@ local thunder = {
 
 -- ─── The way home ───────────────────────────────────────────────────────────────────
 
-local LEAVES, WIDE = 24, 62
+local LEAVES, WIDE = 24, 80
 local wreath = {
 	name = "wreath",
 	at = 0.5,
@@ -224,9 +243,14 @@ local wreath = {
 	build = function(place: Any, way: Any, at: Any)
 		at.data.way = way
 		place:Clear(at.cframe.Position, 120)
+		-- No far temple hangs beside the lens on the last stretch.
+		for t = 0.25, 1.25, 0.25 do
+			local here = way:Down(at.t + t)
+			place:Clear((here * C(outer(here) * 150, 0, -20)).Position, 105)
+		end
 		at.data.leaves = {}
 		for index = 1, LEAVES do
-			at.data.leaves[index] = place:Put("temple/leaf", at.cframe, { scale = 1.15, shadow = false })
+			at.data.leaves[index] = place:Put("temple/leaf", at.cframe, { scale = 1.45, shadow = false })
 		end
 		at.data.ponies = {}
 		for side = -1, 1, 2 do
@@ -241,7 +265,7 @@ local wreath = {
 			return
 		end
 		if once(at, "title", since, -0.95) then
-			shout(place, at.cframe * C(0, 40, 0), "CHAMPION!", GOLD)
+			shout(place, at.cframe * C(0, 84, 0), "CHAMPION!", GOLD)
 			place.Stage.Sound:Play("fanfare", { at = at.cframe.Position, volume = 0.7 })
 		end
 		if once(at, "through", since, 0) then

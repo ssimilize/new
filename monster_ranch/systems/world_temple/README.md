@@ -17,15 +17,15 @@ At 256 pixels one must read: hamster, bolt, marble temple in the sky, somebody f
 | Share | Moment | What happens | What makes it ours |
 |---|---|---|---|
 | 0 | the floor | round marble discs with a sun of gold inlaid; the one on the way breaks, its rim stays. Between them small clouds with cheeks full of wind blow at the flyer | the winds have faces |
-| 0.22 | `columns` | four pairs of columns shoot up out of the clouds, one after the other, a gable comes down on the last, one flies through. Not five and not closer: pale columns before blue sky flash | the temple builds itself for you |
-| 0.5 | `game` | statues sit round a board on a cloud. From far they jump about and grab a star from each other. When the flyer is near: FREEZE! All marble: the cat with a paw over the board, the bear with both paws up, the bunny with one behind her ear. Only the pupils follow | statues cheat when nobody looks |
+| 0.22 | `columns` | four pairs of columns shoot up out of the clouds, one after the other, a gable comes down on the last, one flies through. Not five and not closer: pale columns before blue sky flash. A wind with full cheeks blows beside them | the temple builds itself for you |
+| 0.5 | `game` | statues sit round a board on a cloud. From far they jump about and grab a star from each other. When the flyer is near: FREEZE! All marble: the cat with a paw over the board, the bear with both paws up, the bunny with one behind her ear. Only the pupils follow. Behind them, on the inner side, the temple they should be guarding, its front to the flyer | statues cheat when nobody looks |
 | 0.74 | `thunder` | the cloud behind the throne comes down beside the way, eyes of gold, "WHO DARES?" It falls apart in two halves: the hamster on a small white cloud, "ME!" There is only one of him: his throne is empty as long | the god is a hamster |
 
 ## The way home
 
 | Share | Moment | What happens |
 |---|---|---|
-| 0.5 | `wreath` | leaves of gold fly together to a victor's wreath, 130 studs wide, round the way: "CHAMPION!" Winged ponies gallop beside the flyer |
+| 0.5 | `wreath` | leaves of gold fly together to a victor's wreath, 160 studs wide, round the way: "CHAMPION!" Winged ponies gallop beside the flyer |
 
 The statues on the islands change their pose only while the camera looks elsewhere (`Statues.Loiter`), up and down.
 
@@ -49,6 +49,6 @@ laurel green, one red for cushions and sashes. The storm is the only dark thing,
 
 ## Measured
 
-59,752 of 60,000 triangles. Flashes in the worst second: 3 up, 3 home (more than 3 on 21 % of the picture up; the limit is a quarter). Everything of
+59,888 of 60,000 triangles. Flashes in the worst second: 3 up, 3 home. Everything of
 marble is dull (`Marble.piece`: Plaster without a picture): on smooth plastic the low sun wipes out every flat eye.
 The sky (`core/client/Stage/Sky/Painters/temple.luau`) must not turn: the painted sun stands where the light comes from.

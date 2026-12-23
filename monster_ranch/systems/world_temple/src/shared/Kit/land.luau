@@ -171,6 +171,9 @@ local function throne(make)
 	more:Add(Marble.disc(Shape, 19, 19, 0xFFD84F, 24), 0, 68, -10)
 	more:Add(Marble.disc(Shape, 15, 15, 0xFFF0A8, 24), 0, 68, -9.9)
 	more:Add(Marble.disc(Shape, 7, 7, Marble.GOLD, 16), 0, 101, -6.6)
+	-- His sign on the block, so that everybody knows whose it is.
+	more:Add(Marble.disc(Shape, 20, 20, 0x3F6FE8, 20), 0, 25, 17.3)
+	more:Add(Marble.bolt(Shape, 16, 6, 0.8), 0, 17, 17.8)
 	for i, colour in { Marble.RED, Marble.GOLD, 0x8E5BE8 } do
 		local cushion = Shape.ball(Vector3.new(24 - i * 3, 5, 20 - i * 3), 4, 3):Paint(colour)
 		more:Add(Marble.stone(cushion, { deep = 0.35 }):Turn(0, i * 14, (i - 2) * 4), 0, 34.6 + i * 4.2, 3)
@@ -295,7 +298,12 @@ local function long(make)
 	end
 	out:Add(Marble.box(Shape, 84, 4, 116), 0, 51, 0)
 	out:Add(Marble.box(Shape, 80, 4.5, 112, 0x3F8CF0), 0, 55, 0)
-	out:Add(Marble.roof(Shape, 88, 122, 21, { thick = 3.4, tiles = 0xF58A3C, field = 0x3F6FE8 }), 0, 57, 0)
+	out:Add(
+		Marble.roof(Shape, 88, 122, 21, { thick = 3.4, tiles = 0xF58A3C, field = 0x3F6FE8, rows = 4 }),
+		0,
+		57,
+		0
+	)
 	Marble.stone(out)
 	local more = Shape.new()
 	more:Add(

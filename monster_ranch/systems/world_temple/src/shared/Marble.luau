@@ -89,6 +89,17 @@ function Marble.roof(Shape: Any, wide: number, deep: number, high: number, optio
 	local tilt = math.deg(math.atan2(high, wide / 2))
 	for side = -1, 1, 2 do
 		local plate = Marble.box(Shape, long + thick, thick, deep, o.tiles or Marble.GOLD)
+		-- Rows of tiles: darker stripes from end to end, a hair above the plate.
+		for i = 1, o.rows or 0 do
+			local at = ((i - 0.5) / o.rows - 0.5) * long
+			local stripe = Marble.flat(Shape, {
+				{ at - 1.5, -deep / 2 + 1 },
+				{ at + 1.5, -deep / 2 + 1 },
+				{ at + 1.5, deep / 2 - 1 },
+				{ at - 1.5, deep / 2 - 1 },
+			}, o.stripe or 0xD9622A)
+			plate:Add(stripe:Turn(-90, 0, 0), 0, thick / 2 + 0.25, 0)
+		end
 		out:Add(plate:Turn(0, 0, -side * tilt), side * wide / 4, high / 2 + thick * 0.4, 0)
 	end
 	for face = -1, 1, 2 do

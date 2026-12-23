@@ -103,7 +103,7 @@ end
 local function thunder(make)
 	local Shape = make.Shape
 	-- High over his right ear, so that the whole face is free.
-	local out = Marble.bolt(Shape, 13, 5, 1.2):Turn(0, 0, -20):Move(3.4, 2.4, 1.6):Calm(0.85)
+	local out = Marble.bolt(Shape, 13, 5, 1.2):Turn(0, 0, -20):Move(3.5, 1.7, 2.1):Calm(0.85)
 	local arms = Shape.new()
 	arms:Add(
 		Shape.tube(

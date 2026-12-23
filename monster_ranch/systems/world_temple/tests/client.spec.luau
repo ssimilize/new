@@ -114,7 +114,7 @@ return function(t)
 						return nil
 					end
 					local before, last, wild, stone, looks = nil, nil, 0, 0, {}
-					local storm, met, both = math.huge, 0, 0
+					local storm, met, both = 0, 0, 0 -- storm: how far aside it leaves its place over the tower
 					local said = words(c, function()
 						for at = from - 1, till + 1.2, 1 / 30 do
 							local here = if down then way:Down(at) else way:Up(at)
@@ -137,8 +137,8 @@ return function(t)
 								end
 								before, last = now, statue
 							end
-							storm =
-								math.min(storm, (god.halves[1]:GetPivot().Position - here.Position).Magnitude)
+							local gone = god.halves[1]:GetPivot().Position - god.home.Position
+							storm = math.max(storm, (gone * t.Roblox.Vector3.new(1, 0, 1)).Magnitude)
 							local shown = 0
 							for index, one in god.bodies do
 								if one.body:GetPivot().Position.Y > place.Floor - 500 then
@@ -153,6 +153,7 @@ return function(t)
 					if down then
 						expect(said).toBe("CHAMPION!")
 						expect(met).toBe(0)
+						expect(storm < 90).toBe(true) -- on the way home it stays where it is
 					else
 						expect(said).toBe("FREEZE! | WHO DARES? | ME!")
 						expect(if wild > 10 then "wild" else wild).toBe("wild")
@@ -162,7 +163,7 @@ return function(t)
 							eyes += 1
 						end
 						expect(if eyes > 10 then "look" else eyes).toBe("look") -- only the pupils go on
-						expect(if storm < 250 then "near" else storm).toBe("near")
+						expect(if storm > 90 then "came" else storm).toBe("came")
 						expect(if met > 15 then "met" else met).toBe("met")
 					end
 					-- He is back on his throne.

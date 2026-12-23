@@ -10,7 +10,7 @@ return function(s)
 
 	-- Everything hangs in front of one lens: x right, y up, z towards it.
 	local eye = CFrame.new(300, 1000, 60)
-		* CFrame.Angles(0, math.rad(-3), 0)
+		* CFrame.Angles(0, math.rad(-6), 0)
 		* CFrame.Angles(math.rad(16), 0, 0)
 	local function put(name: string, x: number, y: number, z: number, scale: number, turn: any?): any
 		local flat = CFrame.fromMatrix(
@@ -46,9 +46,9 @@ return function(s)
 
 	-- Two small ones: a pony that flies along, a statue that was just caught.
 	local p = turn(8, -34, 6)
-	put("pony", 29, -29, -62, 0.86, p)
-	put("wing", 29 + 1, -27.4, -62, 1, p * turn(0, 0, 40))
-	put("wing", 29 - 1, -27.4, -62, 1, p * turn(0, 0, 140))
+	put("pony", 29, -29, -62, 1, p)
+	put("wing", 29 + 1.15, -27.2, -62, 1.16, p * turn(0, 0, 40))
+	put("wing", 29 - 1.15, -27.2, -62, 1.16, p * turn(0, 0, 140))
 
 	-- What one does here: up through the rings, star after star.
 	for index, q in { { -27, -28, -76 }, { -30, 20, -92 }, { -34, 66, -150 } } do
