@@ -5,14 +5,18 @@
 	Asks      Pets: Body Borrow GiveBack    Wardrobe: Act Try Head    Flight: Busy      all of them may be missing
 	Cues      Played(id, how), Placing(on)
 	API       Decor:Arrange(id?)  Decor:Buy(id, have) -> ok, why    Decor:Open(world?)
+	          Decor:Cast() -> Cast (World/Cast), pets to play with    Decor:Treat(line, food) -> ok, { taste, first }
+	          Decor:Picture(id or recipe, props) -> a ViewportFrame   Decor:Hearts() -> count, a Live reading
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
 local DecorRows = require(replicated.Content.Decor)
 local Live = require(replicated.Packages.Live)
+local Rules = require(replicated.Systems.Decor.Rules)
 local Sky = require(replicated.Content.Sky)
 
 local Build = require(script.World.Build)
+local Picture = require(script.World.Picture)
 local Play = require(script.World.Play)
 local Troupe = require(script.World.Troupe)
 
@@ -156,6 +160,22 @@ function Decor:Buy(id: string, have: number): (boolean, any)
 		task.wait(0.4 * try)
 	end
 	return ok, data
+end
+
+function Decor:Cast(): any
+	return troupe and troupe.cast
+end
+
+function Decor:Treat(line: string, food: string): (boolean, any)
+	return ctx.Net:Request("Treat", { line = line, food = food })
+end
+
+function Decor:Picture(id: string, props: any): any
+	return Picture(ctx, id, props)
+end
+
+function Decor:Hearts(): number
+	return Rules.hearts(ctx:Use("profile.Pets.pets")() or {}, ctx:Use("profile.Decor.spent")() or 0)
 end
 
 -- For scenes and specs.

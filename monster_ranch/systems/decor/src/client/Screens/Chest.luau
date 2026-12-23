@@ -32,7 +32,7 @@ return {
 		local placed = ctx:Use("profile.Decor.placed")
 		local spent = ctx:Use("profile.Decor.spent")
 		local pets = ctx:Use("profile.Pets.pets")
-		local highest = ctx:Use("profile.Worlds.highest")
+		local highest = ctx:Use("profile.Worlds.open")
 		local world = Live.Value("toon")
 		local busy = Live.Value(false)
 

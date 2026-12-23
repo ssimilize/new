@@ -2,6 +2,7 @@
 	Picture: one piece of decor on a card, with all of it in the picture, from the front and a little above.
 
 		Picture(ctx, id, { Size, Position, Shape = width / height, Shadow })     Shadow (Live): only its outline
+	id is a piece of decor or the name of any recipe ("toon/food_apple").
 	It is a ViewportFrame with the real things in it; they go when the card goes.
 ]]
 
@@ -72,8 +73,9 @@ return function(ctx: any, id: string, props: any): any
 			view.CurrentCamera = lens
 			local Kit = ctx.World.Kit
 			local row, things, stops = Decor.ById[id], {}, {}
-			for _, part in row.parts do
-				local thing = Kit:Put(Rig.Recipe(row, part), Rig.Rest(part), {
+			for _, part in if row then row.parts elseif Kit:Has(id) then { { id } } else {} do
+				local name = if row then Rig.Recipe(row, part) else id
+				local thing = Kit:Put(name, if row then Rig.Rest(part) else CFrame.identity, {
 					parent = view,
 					scale = part[8],
 					colour = part.colour and Color3.fromHex(string.format("%06x", part.colour)),

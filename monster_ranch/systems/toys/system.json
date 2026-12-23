@@ -1,0 +1,25 @@
+{
+	"id": "toys",
+	"name": "Toys",
+	"purpose": "Things to play with by hand on the ranch: 27 foods with real opinions, 12 toys every pet runs after, 29 hats from kitten to giant.",
+	"lane": "props",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["pets", "worlds", "decor"],
+	"api": [
+		"Toys:Give(player, id, why) -> boolean: a toy or a hat; false when she has it already",
+		"Toys:Has(player, id) -> boolean",
+		"Toys:Worn(player) -> { [line] = hat }"
+	],
+	"events": ["Topics Bought, Given, Worn", "Event Gift", "Actions Buy, Wear"],
+	"extension_points": [
+		"content/Toys.luau: a new toy or hat is a row and a recipe",
+		"content/Foods.luau: a new food is a row and a recipe"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 2,
+		"instances": 120,
+		"note": "client: one thing in the hand, two that fly, a hat for each own pet; server under 0.01 MB a player"
+	}
+}

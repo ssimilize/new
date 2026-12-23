@@ -63,6 +63,9 @@
 				"Together": {
 					"$path": "systems/together/src/shared"
 				},
+				"Toys": {
+					"$path": "systems/toys/src/shared"
+				},
 				"WorldClay": {
 					"$path": "systems/world_clay/src/shared"
 				},
@@ -152,6 +155,9 @@
 				"Together": {
 					"$path": "systems/together/src/server"
 				},
+				"Toys": {
+					"$path": "systems/toys/src/server"
+				},
 				"Worlds": {
 					"$path": "systems/worlds/src/server"
 				}
@@ -217,6 +223,9 @@
 					},
 					"Together": {
 						"$path": "systems/together/src/client"
+					},
+					"Toys": {
+						"$path": "systems/toys/src/client"
 					},
 					"WorldClay": {
 						"$path": "systems/world_clay/src/client"
