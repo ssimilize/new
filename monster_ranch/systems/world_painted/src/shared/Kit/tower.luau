@@ -176,7 +176,10 @@ return {
 				{ { 0, 1 }, { 44, 1.5 }, { 47.8, 26 }, { 0, 26 } },
 				{ sides = 26, colour = 0x7FB8D8, soft = 40 }
 			)
-			water:Fine(14)
+			-- Not its floor: that shows only from right below, and there nobody flies.
+			water:Fine(14, function(_, y)
+				return y > 2
+			end)
 			water:Paint(function(x, _, z)
 				local r = math.sqrt(x * x + z * z)
 				local a = math.atan2(z, x) + r * 0.07

@@ -234,18 +234,23 @@ return {
 			local Shape = make.Shape
 			local mix = Shape.Colour.mix
 			local out = Shape.lathe({
+				-- An edge on every light and every dark ring: sharp, and half of what an even grid takes.
 				{ 0, 0 },
-				{ 16, 0 },
-				{ 32, 0 },
-				{ 48, 0 },
+				{ 11.2, 0 },
+				{ 18.7, 0 },
+				{ 26.2, 0 },
+				{ 33.7, 0 },
+				{ 41.1, 0 },
+				{ 48.6, 0 },
+				{ 56.1, 0 },
 				{ 63, 0.4 },
 				{ 64, -1 },
 				{ 61, -2.4 },
-				{ 40, -2 },
-				{ 20, -2 },
+				{ 44, -2 },
+				{ 28, -2 },
+				{ 12, -2 },
 				{ 0, -2 },
 			}, { sides = 24, colour = 0x4FA8D8 })
-			out:Fine(16)
 			out:Paint(function(x, y, z, _, ny)
 				local r = math.sqrt(x * x + z * z)
 				local a = math.atan2(z, x)
@@ -268,18 +273,18 @@ return {
 			local mix = Shape.Colour.mix
 			local out = Shape.lathe({
 				{ 27, 7 },
-				{ 31, 1.5 },
-				{ 40, 0 },
-				{ 52, 0 },
+				{ 33.7, 1 },
+				{ 41.1, 0 },
+				{ 48.6, 0 },
+				{ 56.1, 0 },
 				{ 63, 0.4 },
 				{ 64, -1 },
 				{ 61, -2.4 },
-				{ 40, -2 },
+				{ 44, -2 },
 				{ 28, -0.5 },
 				{ 26, 6.4 },
 				{ 27, 7 },
 			}, { sides = 24, colour = 0x4FA8D8, open = true })
-			out:Fine(16)
 			out:Warp(function(x, y, z)
 				-- Drops at the tips of the crown.
 				local tall = if y > 1 then 1 + 0.6 * math.sin(math.atan2(z, x) * 9) else 1
