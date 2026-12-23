@@ -24,7 +24,7 @@ return {
 		)
 		face:Hull(0.13, Cel.INK, { of = star, uneven = 0.2, below = 0.3 })
 		face:Hull(0.26, 0xFFFFFF, { of = star, uneven = 0, below = 0 })
-		return { make.Craft.piece(star, "Neon", { light = true }), make.Craft.piece(face, "SmoothPlastic") }
+		return { make.Craft.lamp(star), make.Craft.piece(face, "SmoothPlastic") }
 	end,
 
 	-- A reel standing on edge, 8.4 across: black, with sprocket holes, and lamps that run around it.

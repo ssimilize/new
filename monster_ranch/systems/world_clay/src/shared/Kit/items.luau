@@ -34,7 +34,7 @@ return {
 					:Turn(0, turn, 0)
 			)
 		end
-		return make.Craft.pieces({ make.Craft.piece(star, "Neon", { light = true }) }, plate)
+		return make.Craft.pieces({ make.Craft.lamp(star) }, plate)
 	end,
 
 	-- A hoop as big as a door, 8 studs across: two rolls twisted around each other, a ball where they were joined.

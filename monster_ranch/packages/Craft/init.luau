@@ -5,6 +5,7 @@
 
 		Craft.toon(shape, options) -> pieces       also Craft[worldId]; the shape is used up
 		Craft.pieces(a, b, ...)                    pieces of several calls as one list, equal ones joined
+		Craft.lamp(shape, { depth, spot })          a glowing piece whose roundness is painted on it: stars, lamps
 		Craft.Details                              stitches, buttons, bulbs, locks of wool, crystals, eyes ...
 
 	The shape comes painted with its own flat colours and nothing else: a craft paints the light, adds what is typical
@@ -51,6 +52,25 @@ local function sizes(shape: Any, options: any): (number, number, number, number,
 end
 
 local LX, LY, LZ = Shape.LIGHT[1], Shape.LIGHT[2], Shape.LIGHT[3]
+
+-- A glowing body whose shape can be read. The engine gives Neon no shading at all, so its roundness is painted: warm and
+-- deep where it turns away from the viewer (+z or -z), at the tips and towards the foot, a light spot at the upper left.
+--   depth 0.52 how deep the rim gets    spot 0.55 how light the spot
+function Craft.lamp(shape: Any, options: Any?): Piece
+	local o = options or {}
+	local _, cx, cy, _, wide, tall = sizes(shape, {})
+	local half = math.max(wide, tall) / 2
+	local depth, spot = o.depth or 0.52, o.spot or 0.55
+	shape:Paint(function(x, y, _, nx, ny, nz, colour)
+		local away = 1 - math.abs(nz)
+		local foot = math.clamp(0.35 - (y - cy) / half, 0, 1)
+		local out = math.clamp(math.sqrt((x - cx) ^ 2 + (y - cy) ^ 2) / half * 1.6 - 0.6, 0, 1)
+		local deep = math.clamp(away ^ 1.3 * 0.65 + foot * 0.3 + out * 0.25, 0, 1)
+		local shine = math.clamp((nx * LX + ny * LY + math.abs(nz) * LZ - 0.62) / 0.38, 0, 1)
+		return Colour.light(Colour.dark(colour, deep * depth, 1), shine ^ 1.5 * spot)
+	end)
+	return piece(shape, "Neon", { light = true, transparency = o.transparency or 0 })
+end
 
 -- Everything with the same look goes into one piece: one draw call.
 function Craft.pieces(...: { Piece }): { Piece }

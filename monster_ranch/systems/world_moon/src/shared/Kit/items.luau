@@ -18,7 +18,7 @@ return {
 		face:Add(Stone.face(Shape, star, 0, 0.16, 0.86, "glad", { cheeks = 0xFF9A5A, lift = 0.08 }))
 		face:Hull(0.13, 0x9A4B1E, { of = star, uneven = 0.2, below = 0.2 })
 		face:Hull(0.25, 0xFFFFFF, { of = star, uneven = 0, below = 0 })
-		return { make.Craft.piece(star, "Neon", { light = true }), make.Craft.piece(face, "SmoothPlastic") }
+		return { make.Craft.lamp(star), make.Craft.piece(face, "SmoothPlastic") }
 	end,
 
 	-- A hoop 8 studs across: a month in stone. Eight little moons, from new to full and back, on a thread of light.

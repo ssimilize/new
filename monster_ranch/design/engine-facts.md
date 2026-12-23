@@ -17,7 +17,7 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 | Fact | Numbers |
 |---|---|
 | The light style belongs to the place file | `Lighting.LightingStyle` and `PrioritizeLightingQuality` cannot be written by scripts. A file without the attribute `RBX_LightingTechnologyUnifiedMigration` is migrated when it is opened: `Technology` Future becomes `LightingStyle` Realistic. `default.project.json` carries both. |
-| Neon burns | It shines about twice as bright as its colour. One star in gold: 0.8 and 1.0 of the colour = flat lemon (1, 1, 0) with a strong bloom, 0.65 yellow with a soft shine, **0.5 to 0.56 true gold without a shine**, 0.4 brown. Neon is always flat; SmoothPlastic keeps the form. `packages/Craft/Glow` dims all things of the kit; hand-made parts use `Glow.colour`. |
+| Neon burns | It shines about twice as bright as its colour. One star in gold: 0.8 and 1.0 of the colour = flat lemon (1, 1, 0) with a strong bloom, 0.65 yellow with a soft shine, **0.5 to 0.56 true gold without a shine**, 0.4 brown. Neon is always flat; SmoothPlastic keeps the form, or paint the roundness on it: `Craft.lamp(shape)` (all stars since 23 Dec). `packages/Craft/Glow` dims all things of the kit; hand-made parts use `Glow.colour`. |
 | Depth of field smears a painted sky | `FarIntensity` 0.3 turns the whole skybox into a grey blur, because the sky is always the farthest thing. `blurFar` stays 0 in every look. |
 | Glass over glass | A see-through thing behind Glass is not drawn: a jar of glass needs a filling of Neon or of an opaque material. |
 

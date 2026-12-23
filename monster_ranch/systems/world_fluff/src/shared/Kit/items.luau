@@ -26,7 +26,7 @@ return {
 			)
 		end
 		return {
-			make.Craft.piece(star, "Neon", { light = true }),
+			make.Craft.lamp(star),
 			make.Craft.piece(face:Add(curls):Minor(), "SmoothPlastic"),
 		}
 	end,

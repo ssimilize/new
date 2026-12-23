@@ -29,10 +29,7 @@ return {
 					:Turn(0, turn, 0)
 			)
 		end
-		return make.Craft.pieces(
-			{ make.Craft.piece(star, "Neon", { light = true }) },
-			{ make.Craft.piece(back, "Snow") }
-		)
+		return make.Craft.pieces({ make.Craft.lamp(star) }, { make.Craft.piece(back, "Snow") })
 	end,
 	-- An embroidery hoop, 8 across: a ring wound with ribbon, a bow on it.
 	["plush/ring"] = function(make)

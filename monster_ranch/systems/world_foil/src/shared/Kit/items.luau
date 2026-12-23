@@ -26,7 +26,7 @@ return {
 		end
 		Tin.on(star, Tin.line(Shape, { { -0.18, 0 }, { 0, -0.13 }, { 0.18, 0 } }, 0.06), 0, -0.2, face, 0.06)
 		frame:Add(face)
-		return { make.Craft.piece(star, "Neon", { light = true }), make.Craft.piece(frame, "SmoothPlastic") }
+		return { make.Craft.lamp(star), make.Craft.piece(frame, "SmoothPlastic") }
 	end,
 
 	-- A hoop of twisted balloon, 8 studs across, with lamps between the twists.

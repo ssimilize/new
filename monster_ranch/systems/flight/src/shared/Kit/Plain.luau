@@ -161,7 +161,7 @@ return {
 		local Shape = make.Shape
 		local star =
 			Shape.slab(Shape.Outline.star(5, 1.75, 0.95, 0.7), 0.5, { puff = 0.5, rings = 2, colour = GOLD })
-		return { make.Craft.piece(star, "Neon", { light = true }) }
+		return { make.Craft.lamp(star) }
 	end,
 	["flight/ring"] = function(make)
 		return make.Craft.toon(

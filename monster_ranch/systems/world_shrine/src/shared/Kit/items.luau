@@ -49,7 +49,7 @@ return {
 		)
 		face:Hull(0.12, Feast.INK, { of = star, uneven = 0.2, below = 0.2 })
 		face:Hull(0.24, 0xFFFFFF, { of = star, uneven = 0, below = 0 })
-		return { make.Craft.piece(star, "Neon", { light = true }), make.Craft.piece(face, "SmoothPlastic") }
+		return { make.Craft.lamp(star), make.Craft.piece(face, "SmoothPlastic") }
 	end,
 
 	-- A gate one flies through: a round one of red lacquer, 8 studs across, with the ears of a fox and a bell at its foot.

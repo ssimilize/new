@@ -39,7 +39,7 @@ return {
 			0.06
 		)
 		back:Add(face)
-		return { make.Craft.piece(star, "Neon", { light = true }), make.Craft.piece(back, "SmoothPlastic") }
+		return { make.Craft.lamp(star), make.Craft.piece(back, "SmoothPlastic") }
 	end,
 
 	-- A ring of three wet strokes, 8 studs across.
