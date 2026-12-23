@@ -69,147 +69,148 @@ local function beam(
 end
 
 -- ─── Pictures for the screens ───────────────────────────────────────────────────────
--- fn(x, y) -> colour? for the middle of a cell: x from -1 to 1, y from -0.8 to 0.8.
+-- Painted round and whole; the dark grid of the lamps comes over them. put(points, colour) in shares of half a screen's
+-- width: x from -1 to 1, y from -0.75 to 0.75.
 
-local function inside(x: number, y: number, cx: number, cy: number, w: number, h: number): boolean
-	return ((x - cx) / w) ^ 2 + ((y - cy) / h) ^ 2 < 1
+local INK, MOUTH, TONGUE = rgb(0x1A0B3E), rgb(0x8A1450), rgb(0xFF8FB4)
+
+type Put = ({ number }, Color3) -> ()
+
+local function oval(
+	put: Put,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	colour: Color3,
+	from: number?,
+	to: number?
+)
+	local points = {}
+	local a, b = from or 0, to or 360
+	for i = 0, 27 do
+		local angle = rad(a + (b - a) * i / (if to then 27 else 28))
+		table.insert(points, x + cos(angle) * w)
+		table.insert(points, y + sin(angle) * h)
+	end
+	put(points, colour)
 end
 
-local DARK, MOUTH, TONGUE = rgb(0x1A0B3E), rgb(0x7A0E4A), rgb(0xFF7FA8)
+local function eye(put: Put, x: number, y: number, size: number, iris: Color3)
+	oval(put, x, y, size, size * 1.22, INK)
+	oval(put, x, y - size * 0.34, size * 0.74, size * 0.72, iris)
+	oval(put, x, y - size * 0.06, size * 0.56, size * 0.62, INK)
+	oval(put, x - size * 0.26, y + size * 0.5, size * 0.4, size * 0.44, WHITE)
+	oval(put, x + size * 0.36, y - size * 0.42, size * 0.18, size * 0.2, WHITE)
+end
 
--- Two round eyes with a light in them, cheeks, and a mouth wide open.
-local function face(x: number, y: number, low: number, apart: number, blush: Color3, wink: boolean?): Color3?
+local function face(put: Put, y: number, apart: number, iris: Color3, blush: Color3, wink: boolean?)
 	for side = -1, 1, 2 do
-		local ex = side * apart
-		if side == 1 and wink then
-			if inside(x, y, ex, low + 0.02, 0.17, 0.15) and not inside(x, y, ex, low - 0.08, 0.17, 0.15) then
-				return DARK
-			end
-		elseif inside(x, y, ex, low, 0.16, 0.23) then
-			return if inside(x, y, ex, low + 0.1, 0.07, 0.07) then WHITE else DARK
+		if wink and side == 1 then
+			oval(put, side * apart, y, 0.15, 0.15, INK, 0, 180)
+			oval(put, side * apart, y - 0.05, 0.11, 0.12, rgb(0x9A6BFF), 0, 180)
+		else
+			eye(put, side * apart, y, 0.16, iris)
 		end
-		if inside(x, y, side * (apart + 0.2), low - 0.25, 0.13, 0.085) then
-			return blush
-		end
+		oval(put, side * (apart + 0.2), y - 0.25, 0.11, 0.065, blush)
 	end
-	if y < low - 0.16 and inside(x, y, 0, low - 0.18, 0.17, 0.27) then
-		return if inside(x, y, 0, low - 0.42, 0.13, 0.12) then TONGUE else MOUTH
-	end
-	return nil
+	oval(put, 0, y - 0.19, 0.16, 0.27, MOUTH, 180, 360)
+	oval(put, 0, y - 0.37, 0.095, 0.075, TONGUE)
 end
 
-local function kitten(x: number, y: number): Color3?
-	local fur, light = rgb(0xFF5CB4), rgb(0xFFB4DE)
+local function kitten(put: Put)
+	local fur, light = rgb(0xFF5CB4), rgb(0xFFC2E4)
 	for side = -1, 1, 2 do
-		local ax = x * side
-		-- An ear: a triangle that leans out.
-		if y > 0.2 and y < 0.76 and ax > 0.26 + (y - 0.2) * 0.42 and ax < 0.74 - (y - 0.2) * 0.12 then
-			return if y < 0.6
-					and ax > 0.4 + (y - 0.2) * 0.42
-					and ax < 0.62 - (y - 0.2) * 0.12
-				then light
-				else fur
-		end
+		put(
+			{ side * 0.7, 0, side * 0.68, 0.56, side * 0.62, 0.64, side * 0.55, 0.62, side * 0.12, 0.36 },
+			fur
+		)
+		put({ side * 0.6, 0.1, side * 0.58, 0.46, side * 0.54, 0.5, side * 0.27, 0.34 }, light)
 	end
-	if inside(x, y, 0, -0.1, 0.78, 0.62) then
-		return face(x, y, 0.02, 0.36, rgb(0xFFD0EA))
-			or (if inside(x, y, 0, -0.3, 0.36, 0.3) then light else fur)
-	end
-	return nil
+	oval(put, 0, -0.1, 0.8, 0.59, fur)
+	oval(put, 0, -0.36, 0.38, 0.27, light)
+	face(put, 0.04, 0.36, rgb(0x2F8BFF), rgb(0xFFD9EE))
 end
 
-local function bunny(x: number, y: number): Color3?
+local function bunny(put: Put)
 	local fur, light = rgb(0x38D8FF), rgb(0xC4F6FF)
 	for side = -1, 1, 2 do
-		if inside(x, y, side * 0.27, 0.46, 0.15, 0.36) then
-			return if inside(x, y, side * 0.27, 0.44, 0.07, 0.25) then rgb(0xFF9AD2) else fur
-		end
+		oval(put, side * 0.28, 0.42, 0.15, 0.31, fur)
+		oval(put, side * 0.28, 0.4, 0.075, 0.23, rgb(0xFF9AD2))
 	end
-	if inside(x, y, 0, -0.26, 0.64, 0.5) then
-		-- Sunglasses in the shape of stars would be too much. Round ones, then.
-		for side = -1, 1, 2 do
-			if inside(x, y, side * 0.27, -0.12, 0.23, 0.19) then
-				return if x * 0.8 + y > side * 0.27 * 0.8 - 0.02 then rgb(0xFF2E9A) else rgb(0xB01470)
-			end
-		end
-		if math.abs(y + 0.08) < 0.05 then
-			return DARK
-		end
-		if y < -0.4 and inside(x, y, 0, -0.38, 0.2, 0.17) then
-			return MOUTH
-		end
-		return if inside(x, y, 0, -0.46, 0.38, 0.26) then light else fur
-	end
-	return nil
+	oval(put, 0, -0.24, 0.68, 0.47, fur)
+	oval(put, 0, -0.45, 0.36, 0.22, light)
+	face(put, -0.12, 0.3, rgb(0xFF2E9A), rgb(0xFFA8DA))
 end
 
-local function heart(x: number, y: number): Color3?
-	local u, v = x * 1.35, y * 1.5 + 0.1
-	local form = (u * u + v * v - 0.62) ^ 3 - 1.1 * u * u * v * v * v
-	if form < 0 then
-		return if inside(x, y, -0.32, 0.26, 0.13, 0.13)
-			then WHITE
-			else rgb(0xFF2E7A):Lerp(rgb(0xFF8AD0), clamp(y + 0.3, 0, 1))
+local function heart(put: Put)
+	local function one(size: number, colour: Color3)
+		local points = {}
+		for i = 0, 39 do
+			local a = rad(i * 9)
+			table.insert(points, sin(a) ^ 3 * 0.6 * size)
+			table.insert(
+				points,
+				(13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a)) / 17 * 0.6 * size + 0.05
+			)
+		end
+		put(points, colour)
 	end
-	return nil
+	one(1, rgb(0xFF2E7A))
+	one(0.74, rgb(0xFF6FB6))
+	oval(put, -0.25, 0.27, 0.11, 0.08, WHITE)
 end
 
-local function dragon(x: number, y: number): Color3?
+local function dragon(put: Put)
 	local skin, light = rgb(0x9A6BFF), rgb(0xD8C6FF)
 	for side = -1, 1, 2 do
-		local ax = x * side
-		if y > 0.36 and y < 0.76 and math.abs(ax - 0.34 - (y - 0.36) * 0.3) < 0.13 * (0.78 - y) / 0.42 then
-			return GOLD
-		end
-		if inside(ax, y, 0.84, 0.02, 0.17, 0.26) and not inside(ax, y, 0.95, 0.2, 0.17, 0.2) then
-			return rgb(0xFF5CB4)
-		end
+		put({ side * 0.2, 0.36, side * 0.44, 0.68, side * 0.5, 0.3 }, GOLD)
+		put(
+			{ side * 0.6, 0.12, side * 0.97, 0.3, side * 0.86, 0.02, side * 0.96, -0.16, side * 0.6, -0.2 },
+			rgb(0xFF5CB4)
+		)
 	end
-	if inside(x, y, 0, -0.08, 0.72, 0.58) then
-		return face(x, y, 0.06, 0.32, rgb(0xFF9AD2), true)
-			or (if inside(x, y, 0, -0.34, 0.42, 0.28) then light else skin)
-	end
-	return nil
+	oval(put, 0, -0.08, 0.74, 0.56, skin)
+	oval(put, 0, -0.36, 0.42, 0.26, light)
+	face(put, 0.06, 0.32, rgb(0xFFB02E), rgb(0xFF9AD2), true)
 end
 
 local COLS, ROWS = 32, 24
-local function screen(
-	c: any,
-	az: number,
-	el: number,
-	wide: number,
-	picture: (number, number) -> Color3?,
-	frame: Color3
-)
+local function screen(c: any, az: number, el: number, wide: number, picture: (Put) -> (), frame: Color3)
 	local cell = wide / COLS
-	local high = cell * ROWS
-	c:Glow(az, el, wide * 1.15, high * 1.25, frame, 0.5, true)
-	local hw, hh = wide / 2 + cell * 1.4, high / 2 + cell * 1.4
-	c:Shape(az, el, { -hw, -hh, hw, -hh, hw, hh, -hw, hh }, BLACK)
-	for row = 1, ROWS do
-		for col = 1, COLS do
-			local x, y = (col - 0.5) * cell - wide / 2, high / 2 - (row - 0.5) * cell
-			local a, e = c:At(az, el, x, y)
-			local colour = picture(x / wide * 2, y / wide * 2)
-			if colour then
-				c:Shape(a, e, { -0.44, -0.44, 0.44, -0.44, 0.44, 0.44, -0.44, 0.44 }, colour, 1, 0, cell)
-			else
-				-- Behind the star: rays that turn around it.
-				local ray = sin(math.atan2(y, x) * 9) > 0
-				c:Shape(
-					a,
-					e,
-					{ -0.4, -0.4, 0.4, -0.4, 0.4, 0.4, -0.4, 0.4 },
-					frame:Lerp(NIGHT, if ray then 0.62 else 0.84),
-					1,
-					0,
-					cell
-				)
-			end
+	local hw, hh = wide / 2, cell * ROWS / 2
+	c:Glow(az, el, wide * 1.15, hh * 2.5, frame, 0.5, true)
+	local ew, eh = hw + cell * 1.4, hh + cell * 1.4
+	c:Shape(az, el, { -ew, -eh, ew, -eh, ew, eh, -ew, eh }, BLACK)
+	c:Shape(az, el, { -hw, -hh, hw, -hh, hw, hh, -hw, hh }, frame:Lerp(NIGHT, 0.78))
+	for i = 0, 8 do -- rays behind the star, cut off at the edge
+		local points = { 0, 0 }
+		for _, a in { i * 40, i * 40 + 20 } do
+			local x, y = cos(rad(a)), sin(rad(a))
+			local far = math.min(hw / math.max(math.abs(x), 1e-6), hh / math.max(math.abs(y), 1e-6))
+			table.insert(points, x * far)
+			table.insert(points, y * far)
 		end
+		c:Shape(az, el, points, frame:Lerp(NIGHT, 0.56))
+	end
+	picture(function(points, colour)
+		local list = table.create(#points, 0)
+		for i, p in points do
+			list[i] = p * hw
+		end
+		c:Shape(az, el, list, colour)
+	end)
+	local w = cell * 0.09
+	for i = 0, COLS do
+		local x = -hw + i * cell
+		c:Shape(az, el, { x - w, -hh, x + w, -hh, x + w, hh, x - w, hh }, BLACK, 0.8)
+	end
+	for i = 0, ROWS do
+		local y = -hh + i * cell
+		c:Shape(az, el, { -hw, y - w, hw, y - w, hw, y + w, -hw, y + w }, BLACK, 0.8)
 	end
 	local line = {}
-	for _, p in { { -hw, -hh }, { hw, -hh }, { hw, hh }, { -hw, hh }, { -hw, -hh } } do
+	for _, p in { { -ew, -eh }, { ew, -eh }, { ew, eh }, { -ew, eh }, { -ew, -eh } } do
 		local a, e = c:At(az, el, p[1], p[2])
 		table.insert(line, a)
 		table.insert(line, e)

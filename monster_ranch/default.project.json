@@ -57,6 +57,9 @@
 				"Settings": {
 					"$path": "systems/settings/src/shared"
 				},
+				"Shop": {
+					"$path": "systems/shop/src/shared"
+				},
 				"Starbirth": {
 					"$path": "systems/starbirth/src/shared"
 				},
@@ -86,6 +89,9 @@
 				},
 				"WorldMoon": {
 					"$path": "systems/world_moon/src/shared"
+				},
+				"WorldNeon": {
+					"$path": "systems/world_neon/src/shared"
 				},
 				"WorldPainted": {
 					"$path": "systems/world_painted/src/shared"
@@ -148,6 +154,9 @@
 				},
 				"Settings": {
 					"$path": "systems/settings/src/server"
+				},
+				"Shop": {
+					"$path": "systems/shop/src/server"
 				},
 				"Starbirth": {
 					"$path": "systems/starbirth/src/server"
@@ -221,6 +230,9 @@
 					"Settings": {
 						"$path": "systems/settings/src/client"
 					},
+					"Shop": {
+						"$path": "systems/shop/src/client"
+					},
 					"Starbirth": {
 						"$path": "systems/starbirth/src/client"
 					},
@@ -248,11 +260,17 @@
 					"WorldMoon": {
 						"$path": "systems/world_moon/src/client"
 					},
+					"WorldNeon": {
+						"$path": "systems/world_neon/src/client"
+					},
 					"WorldPainted": {
 						"$path": "systems/world_painted/src/client"
 					},
 					"WorldPlush": {
 						"$path": "systems/world_plush/src/client"
+					},
+					"WorldShrine": {
+						"$path": "systems/world_shrine/src/client"
 					},
 					"WorldToon": {
 						"$path": "systems/world_toon/src/client"

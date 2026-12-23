@@ -1,0 +1,202 @@
+--[[
+	Moments of Neon Stage. Everything follows the course clock (`since` = seconds until the flyer is there, negative before)
+	and the beat. 22 studs around the way stay free.
+
+		act 1 (0.22)  lights     a tunnel of light sticks as high as houses; the wave runs through it with the flyer
+		act 2 (0.5)   choir      nine voices, one microphone; the flyer goes right over their heads
+		act 3 (0.78)  high note  the singer comes along beside the flyer and holds one note; it goes up the way in rings
+]]
+
+local Idol = require(script.Parent.Idol)
+
+type Any = any
+
+local TAU = 2 * math.pi
+
+local Moments = {}
+Moments.Say = function(english: string): string -- init.luau puts the player's language here
+	return english
+end
+
+local PINK = Color3.fromRGB(255, 60, 160)
+local COLOURS = { "pink", "cyan", "gold" }
+
+local function soft(x: number): number
+	x = math.clamp(x, 0, 1)
+	return x * x * (3 - 2 * x)
+end
+
+-- Once per flight, when the clock passes `when`.
+local function once(at: Any, key: string, since: number, when: number): boolean
+	if since >= when and since < when + 0.5 and not at.data[key] then
+		at.data[key] = true
+		return true
+	end
+	return false
+end
+
+local function title(place: Any, at: Any, words: string, up: number, colour: Color3)
+	place.Stage.Fx:Pop(
+		Moments.Say(words),
+		at.cframe * CFrame.new(0, up, 0),
+		{ colour = colour, size = 1.3, life = 1.1 }
+	)
+end
+
+-- ─── Act 1 ──────────────────────────────────────────────────────────────────────────
+
+local ROWS, STICKS = 3, 10
+local lights = {
+	name = "lights",
+	at = 0.22,
+	build = function(place: Any, _: Any, at: Any)
+		place:Clear(at.cframe.Position, 95)
+		at.data.sticks = {}
+		for row = 1, ROWS do
+			for index = 1, STICKS do
+				table.insert(at.data.sticks, {
+					row = row,
+					index = index,
+					thing = place:Put(
+						"neon/stick_" .. COLOURS[(row + index % 2) % 3 + 1],
+						at.cframe,
+						{ shadow = false }
+					),
+				})
+			end
+		end
+	end,
+	step = function(place: Any, at: Any, since: number, beat: number)
+		if since > 3 or since < -8 then
+			return
+		end
+		if once(at, "cheer", since, -0.7) then
+			place.Stage.Sound:Play("cheer", { at = at.cframe.Position, volume = 0.7 })
+		end
+		for _, one in at.data.sticks do
+			local z = (one.row - (ROWS + 1) / 2) * 40 -- behind the middle is +z: the flyer comes from there
+			local a = one.index / STICKS * TAU + (one.row % 2) * TAU / STICKS / 2 + since * 0.25
+			-- They lie flat until the flyer is near, stand up one row after the other and wave on.
+			local up = soft((since + 1.5 - (ROWS - one.row) * 0.12) / 0.5)
+			local wave = math.sin(beat * math.pi - one.row * 0.8) * 0.3
+			one.thing:PivotTo(
+				at.cframe
+					* CFrame.new(0, 0, z)
+					* CFrame.Angles(0, 0, a)
+					* CFrame.new(0, 66, 0)
+					* CFrame.Angles(math.pi - (1 - up) * 1.5, 0, wave * up)
+			)
+		end
+	end,
+}
+
+-- ─── Act 2 ──────────────────────────────────────────────────────────────────────────
+
+local VOICES = 9
+local COATS = {
+	Color3.fromRGB(255, 176, 218),
+	Color3.fromRGB(160, 232, 255),
+	Color3.fromRGB(255, 232, 150),
+	Color3.fromRGB(208, 184, 255),
+	Color3.fromRGB(176, 255, 214),
+}
+local choir = {
+	name = "choir",
+	at = 0.5,
+	build = function(place: Any, _: Any, at: Any)
+		place:Clear(at.cframe.Position, 100)
+		-- A flying stage under the way, turned like the way itself: who climbs sees all of them from the front.
+		at.data.home = at.cframe * CFrame.new(0, -54, -34)
+		place:Clear(at.data.home.Position, 60)
+		place:Put("neon/record", at.data.home, { scale = 1.6, shadow = false })
+		at.data.mic = place:Put("neon/mic", at.data.home, { scale = 0.4, shadow = false })
+		at.data.voices = {}
+		for index = 1, VOICES do
+			at.data.voices[index] = place:Put("neon/voice", at.data.home, {
+				scale = 3,
+				shadow = false,
+				colour = COATS[index % #COATS + 1],
+			})
+		end
+	end,
+	step = function(place: Any, at: Any, since: number, beat: number)
+		if since > 4 or since < -8 then
+			return
+		end
+		for index = 0, 7 do
+			if once(at, "note" .. index, since, -1.2 + index * 0.25) then
+				place.Stage.Sound:Note(index, { volume = 0.6, grid = 0.25 })
+			end
+		end
+		local home = at.data.home
+		at.data.mic:PivotTo(
+			home * CFrame.Angles(math.sin(beat * math.pi) * 0.1, 0, math.cos(beat * math.pi) * 0.1)
+		)
+		for index, thing in at.data.voices do
+			-- They push: every beat another one gets the best place.
+			local turn = (index - 1) / VOICES * TAU
+			local lead = math.max(0, math.cos(turn - beat * 0.5 * math.pi)) ^ 3
+			local a = (index - 1) / (VOICES - 1) * 3.9 - 1.95
+			local r = 23 - 7 * lead
+			local hop = math.abs(math.sin(beat * math.pi + index)) * (1.5 + 4 * lead)
+			thing:PivotTo(
+				home
+					* CFrame.Angles(0, a, 0)
+					* CFrame.new(0, hop, r)
+					* CFrame.Angles(0, -a * 0.45, 0)
+					* CFrame.Angles(0, 0, math.sin(beat * math.pi + index) * 0.12)
+			)
+		end
+	end,
+}
+
+-- ─── Act 3 ──────────────────────────────────────────────────────────────────────────
+
+local RINGS = 5
+local note = {
+	name = "high note",
+	at = 0.78,
+	build = function(place: Any, _: Any, at: Any)
+		place:Clear(at.cframe.Position, 100)
+		-- On the outer side of the way there is more room.
+		local right = at.cframe.RightVector
+		local out = at.cframe.Position * Vector3.new(1, 0, 1)
+		at.data.side = if right:Dot(out) > 0 then 1 else -1
+		place:Clear((at.cframe * CFrame.new(at.data.side * 92, -10, -110)).Position, 105)
+		at.data.rings = {}
+		for index = 1, RINGS do
+			at.data.rings[index] =
+				place:Put("neon/wave", at.cframe, { scale = 0.72 + 0.07 * index, shadow = false })
+		end
+	end,
+	step = function(place: Any, at: Any, since: number)
+		if since > 4 or since < -8 then
+			return
+		end
+		if once(at, "title", since, -0.8) then
+			title(place, at, "HIGHER!", 26, PINK)
+			place.Stage.Sound:Play("rocket", { at = at.cframe.Position, volume = 0.5 })
+		end
+		if once(at, "top", since, 0) then
+			place.Stage.Camera:Kick({ fov = 4 })
+			place.Stage.Fx:Wave(at.cframe.Position, { size = 6, normal = at.cframe.LookVector })
+		end
+		-- She leaves her tower, flies ahead of the flyer for a while, half as fast as they are, and goes back.
+		local share = soft((since + 2) / 0.9) * (1 - soft((since - 1) / 1.5))
+		local ahead = 62 + math.clamp(since + 0.6, 0, 1.6) * 90
+		Idol.Lend(place, at.cframe * CFrame.new(at.data.side * 92, -62, -ahead), share)
+		for index, thing in at.data.rings do
+			-- One after the other from her mouth up the way.
+			local t = ((since * 0.9 + index / RINGS) % 1)
+			local shown = if since > -1.6 and since < 1.4 then 0 else 4000
+			thing:PivotTo(at.cframe * CFrame.new(0, -shown, 60 - 260 * t) * CFrame.Angles(0, 0, index))
+		end
+	end,
+}
+
+Moments.List = {}
+for index, one in { lights, choir, note } do
+	Moments.List[index] = one
+end
+
+return Moments
