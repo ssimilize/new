@@ -4,7 +4,7 @@
 	from the tower, y up in the picture, -z ahead.
 
 		gates (0.24)   red gates in a row swing onto the way, one after the other, each with its own drum
-		drum  (0.53)   a drum as high as a house, four raccoons beat it; the flyer goes through its skin. DON!
+		drum  (0.53)   a drum as high as a house, four raccoons beat it; the flyer goes through its skin. BOOM!
 		fox   (0.84)   behind it the fox as long as a train: she flies ahead before a golden moon, a ring of fur with nine
 		               tails, and looks back; the moon opens like a paper door, and one goes through her
 		paws  (dive)   blossoms as large as sails; whoever comes near sees that they are paws of kittens
@@ -189,7 +189,7 @@ local drum = {
 			fx:Burst("petals", data.home * CFrame.new(0, 0, 18), { colour = BLOSSOM, size = 6 })
 			fx:Burst("confetti", data.home * CFrame.new(0, 0, 10), { colour = PAPER, size = 3 })
 			-- Behind it and below the middle: over it stands the name of the world.
-			shout(place, at, "DON!", -20, GOLD, 2.2, 60)
+			shout(place, at, "BOOM!", -20, GOLD, 2.2, 60)
 		end
 		local shake = if through then math.exp(-(since + data.skin) * 4) * math.sin(since * 40) * 0.06 else 0
 		local sway = CFrame.Angles(shake, shake, 0.03 * math.sin(beat * math.pi / 2))

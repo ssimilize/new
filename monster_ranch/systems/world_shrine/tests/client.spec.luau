@@ -119,7 +119,7 @@ return function(t)
 			end
 			stage.Band.Hit, stage.Fx.Pop = hit, pop
 			expect(drums).toBe(12) -- seven gates, four strokes, one flyer
-			expect(table.concat(words, " | ")).toBe("DON! | HELLO, LITTLE ONE. | PAWS UP!")
+			expect(table.concat(words, " | ")).toBe("BOOM! | HELLO, LITTLE ONE. | PAWS UP!")
 			expect(table.concat(c:Problems(), "; ")).toBe("")
 		end)
 

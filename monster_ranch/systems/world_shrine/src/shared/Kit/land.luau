@@ -781,6 +781,11 @@ return Skin.matte({
 			field,
 			{ detail = 6, centre = { 0, -0.6, 0 }, reach = 14, near = 0.12, colour = Feast.SNOW }
 		):Scale(1, 1, 0.76)
+		-- Its palm lies in the shade of the evening: snow turns to dust there, a breath of pink stays clean.
+		paw:Paint(function(px, py, pz)
+			local rim = math.clamp((math.sqrt(px * px + py * py) - 1.6) / 3.4, 0, 1)
+			return Shape.Colour.mix(0xFFF6FA, 0xFFC4DE, math.clamp(rim * 0.75 + (0.4 - pz) * 0.2, 0, 1))
+		end)
 		local plain = paw:Clone()
 		local pieces = make.Craft.toon(
 			paw,
@@ -856,7 +861,7 @@ return Skin.matte({
 				{ wide * 0.95 * sin(i * 3.1), -long },
 				{ -wide * 0.35, -long * 0.6 },
 				{ -wide * 0.8, -long * 0.72 },
-			}, 0.05, { colour = if i % 3 == 0 then 0xFFE2B8 else Feast.PAPER })
+			}, 0.05, { colour = if i % 3 == 0 then 0xE8402F else 0xFFA84E }) -- skin and paint of the drum it was
 			pieces[1].shape:Add(
 				rag:Turn(open + 14 * long, 0, 0):Move(0, 2.42, 0):Turn(0, 0, math.deg(a)):Minor():Calm(0.8),
 				0,

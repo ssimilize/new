@@ -16,7 +16,7 @@ stars, heights and hazards stay the floor's own. No server and no contract: `src
 
 What one tells friends: "I flew through a fox as long as a train, and she looked at me."
 
-Numbers: 313 parts in full (limit 320), 59,933 triangles (limit 60,000), 2.5 s on the way up. **Both are full**: whoever adds something takes something away.
+Numbers: 313 parts in full (limit 320), 59,991 triangles (limit 60,000), 2.5 s on the way up. **Both are full**: whoever adds something takes something away.
 Specs: `tests/client.spec.luau` (budget, every moment once, petals only inside, gone without a trace), `tests/way.spec.luau` (22 free studs from every
 ranch, in every frame), `tests/sight.spec.luau` (nothing fills the picture right before the lens). `tests/Dressed.luau` puts the dream on a floor.
 Pictures: `world_shrine/climb` and `/dive` (WHAT = one view), `/poster`, and sheets `/land`, `/tower`, `/folk`, `/fox`, `/ring`, `/gallery`.
@@ -41,7 +41,10 @@ Pictures: `world_shrine/climb` and `/dive` (WHAT = one view), `/poster`, and she
 - Red curls of cloud on her flank said the title of a known game to a stranger. Blossoms say only "fox at a feast". The same for one red drum with a
   black swirl: a paw is ours.
 
+- White in the shade of an evening is dust. The palms of the paws are painted a breath of pink towards the rim, and they stay clean.
+- A second stranger said "a fox festival in the sky at dusk" from the poster of 256 pixels and named no title for it.
+
 ## Decided
 
 Only the costume changes, never the rules of the floor. The dream is worn on floor 2 or 3 and on the highest open one, never on the first.
-Texts: "DON!", "HELLO, LITTLE ONE.", "PAWS UP!" (`src/shared/Text.luau`, Spanish and Portuguese with them).
+Texts: "BOOM!" (the sound word of a Japanese drum made two strangers name one particular game), "HELLO, LITTLE ONE.", "PAWS UP!" (`src/shared/Text.luau`, Spanish and Portuguese with them).

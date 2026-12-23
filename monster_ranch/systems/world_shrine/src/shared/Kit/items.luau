@@ -208,17 +208,12 @@ return Skin.matte({
 	-- Where a floor puts something one bounces off: a drum with a paw on its skin. Radius 3, its skin to +z.
 	["shrine/drum_small"] = function(make)
 		local Shape = make.Shape
-		local drum = Shape.lathe({
-			{ 0, -1.5 },
-			{ 2.45, -1.5 },
-			{ 2.7, -1.2 },
-			{ 3, 0 },
-			{ 2.7, 1.2 },
-			{ 2.45, 1.5 },
-			{ 0, 1.5 },
-		}, { sides = 28, colour = Feast.LACQUER }):Turn(90, 0, 0)
+		local drum = Shape.lathe(
+			{ { 0, -1.4 }, { 2.6, -1.4 }, { 3, 0 }, { 2.7, 1.2 }, { 2.45, 1.5 }, { 0, 1.5 } },
+			{ sides = 34, colour = Feast.LACQUER }
+		):Turn(90, 0, 0)
 		drum:Split(function(_, _, z)
-			return math.abs(z) - 1.32
+			return z - 1.32 -- its back is never seen from near
 		end, Feast.PAPER)
 		local nails = Shape.new()
 		for i = 0, 7 do
@@ -241,13 +236,25 @@ return Skin.matte({
 		pieces[1].shape:Add(nails:Minor():Calm(0.8))
 		-- A ring of gold around the paw: from near the skin fills the picture.
 		local ring = Shape.lathe(
-			{ { 1.94, 0.02 }, { 2.12, 0 } },
-			{ sides = 28, open = true, colour = Feast.GOLD }
+			{ { 2.2, 0.02 }, { 2.33, 0 } },
+			{ sides = 34, open = true, colour = Feast.GOLD }
 		)
 		pieces[1].shape:Add(ring:Turn(90, 0, 0):Minor():Calm(0.9), 0, 0, 1.55)
-		pieces[1].shape:Add(Feast.paw(Shape, 3.1, Feast.LACQUER, 24), 0, 0, 1.6)
+		pieces[1].shape:Add(Feast.paw(Shape, 2.9, Feast.LACQUER, 24), 0, 0, 1.6)
+		for i = 0, 11 do
+			local a = (i + 0.5) / 12 * 2 * pi
+			pieces[1].shape:Add(
+				Feast.flower(Shape, if i % 2 == 0 then 0.62 else 0.44, 0xFFE9F1, Feast.DEEP)
+					:Turn(0, 0, i * 31)
+					:Minor()
+					:Calm(0.8),
+				cos(a) * 1.86,
+				sin(a) * 1.86,
+				1.58
+			)
+		end
 		-- A light burns in it, as in a lantern: in the evening shade its skin would be a dull brown. Brighter in the middle.
-		local skin = Feast.disc(Shape, 4.86, 4.86, 0x8E6038, 28)
+		local skin = Feast.disc(Shape, 4.86, 4.86, 0x8E6038, 34)
 		skin:Paint(function(x, y, _, _, _, _, colour)
 			return Shape.Colour.mix(0xB08A5C, colour, math.clamp(math.sqrt(x * x + y * y) / 2.4, 0, 1))
 		end)

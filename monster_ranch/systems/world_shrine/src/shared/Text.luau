@@ -1,12 +1,12 @@
 -- What is called out at the feast. English is the key.
 return {
 	es = {
-		["DON!"] = "¡DON!",
+		["BOOM!"] = "¡BUM!",
 		["HELLO, LITTLE ONE."] = "HOLA, PEQUEÑO.",
 		["PAWS UP!"] = "¡PATITAS ARRIBA!",
 	},
 	pt = {
-		["DON!"] = "DOM!",
+		["BOOM!"] = "BUM!",
 		["HELLO, LITTLE ONE."] = "OLÁ, PEQUENO.",
 		["PAWS UP!"] = "PATINHAS PARA CIMA!",
 	},
