@@ -1,0 +1,51 @@
+-- The words of the eggs. English is the key; weather names are in the text of `pets`.
+return {
+	es = {
+		["A new friend!"] = "¡Una nueva amiga!",
+		["The family grows!"] = "¡La familia crece!",
+		["Family step %s"] = "Familia, nivel %s",
+		["A new coat!"] = "¡Un pelaje nuevo!",
+		["A twin!"] = "¡Una gemela!",
+		["%s twins"] = "%s gemelas",
+
+		["Common"] = "Común",
+		["Uncommon"] = "Poco común",
+		["Rare"] = "Rara",
+		["Legendary"] = "Legendaria",
+
+		["Thunder"] = "Trueno",
+		["Frost"] = "Escarcha",
+		["Rainbow"] = "Arcoíris",
+		["Golden"] = "Dorado",
+		["Shadow"] = "Sombra",
+		["Candy"] = "Dulce",
+		["Comet"] = "Cometa",
+		["Aurora"] = "Aurora",
+		["Ember"] = "Brasa",
+		["Prism"] = "Prisma",
+	},
+	pt = {
+		["A new friend!"] = "Uma nova amiga!",
+		["The family grows!"] = "A família cresce!",
+		["Family step %s"] = "Família, nível %s",
+		["A new coat!"] = "Uma pelagem nova!",
+		["A twin!"] = "Uma gêmea!",
+		["%s twins"] = "%s gêmeas",
+
+		["Common"] = "Comum",
+		["Uncommon"] = "Incomum",
+		["Rare"] = "Rara",
+		["Legendary"] = "Lendária",
+
+		["Thunder"] = "Trovão",
+		["Frost"] = "Geada",
+		["Rainbow"] = "Arco-íris",
+		["Golden"] = "Dourado",
+		["Shadow"] = "Sombra",
+		["Candy"] = "Doce",
+		["Comet"] = "Cometa",
+		["Aurora"] = "Aurora",
+		["Ember"] = "Brasa",
+		["Prism"] = "Prisma",
+	},
+}

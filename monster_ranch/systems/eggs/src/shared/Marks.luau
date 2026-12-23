@@ -102,7 +102,7 @@ for level, paths in CRACKS do
 				shifted[index] = { point[1] + FACE, point[2] }
 			end
 			Shell.ribbon(dark, way(shifted), thin(wide + 0.13), { colour = 0x2A1A2E, lift = 0.045 })
-			Shell.ribbon(light, way(shifted), thin(wide), { colour = 0xFFF4C2, lift = 0.075 })
+			Shell.ribbon(light, way(shifted), thin(wide), { colour = 0xFFFFFF, lift = 0.075 })
 		end
 		if level == 3 then
 			local around = {}
@@ -111,7 +111,7 @@ for level, paths in CRACKS do
 				around[index + 1] = { a, Shell.edge(a) }
 			end
 			Shell.ribbon(dark, around, 0.34, { colour = 0x2A1A2E, lift = 0.045 })
-			Shell.ribbon(light, around, 0.2, { colour = 0xFFF4C2, lift = 0.08 })
+			Shell.ribbon(light, around, 0.2, { colour = 0xFFFFFF, lift = 0.08 })
 		end
 		return {
 			make.Craft.piece(light:Plain("ball"), "Neon"),
