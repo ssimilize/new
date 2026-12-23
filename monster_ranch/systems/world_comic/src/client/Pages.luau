@@ -2,7 +2,7 @@
 	Pages: round pages of panels, a gutter between them, as wide as the world. One is the ground of Comic City. The other one is its
 	lid: the world over this one brings its own floor, and nothing of that may hang into a comic before its page is turned.
 	The way always goes through the middle of a panel; a star is punched out of it, and the hole stays, open to the next page.
-	A page = { tiles, y, turn }: place.Data.floorPage and place.Data.lidPage.
+	A page = { tiles, y, turn, shift }: place.Data.floorPage and place.Data.lidPage.
 ]]
 
 type Any = any
@@ -18,11 +18,13 @@ local Pages = {}
 
 local function spot(page: Any, tile: Any): CFrame
 	local angle = tile.angle * TAU + (if tile.outer then page.turn else 0)
-	return CFrame.new(0, page.y, 0) * CFrame.Angles(0, angle, 0) * CFrame.new(0, 0, tile.radius)
+	return CFrame.new(page.shift + Vector3.new(0, page.y, 0))
+		* CFrame.Angles(0, angle, 0)
+		* CFrame.new(0, 0, tile.radius)
 end
 
 local function make(place: Any, y: number, turn: number): Any
-	local page: Any = { tiles = {}, y = y, turn = turn }
+	local page: Any = { tiles = {}, y = y, turn = turn, shift = Vector3.zero }
 	local function add(tile: Any, name: string)
 		tile.thing = place:Put("comic/" .. name, spot(page, tile), { shadow = false, stay = true })
 		table.insert(page.tiles, tile)
@@ -55,6 +57,12 @@ local function turn(page: Any, at: Vector3)
 		end
 	end
 	page.turn = best * TAU
+	if page.mid then
+		-- At the floor the way comes through on a circle everybody knows. Up here it is somewhere else: the page moves there.
+		local flat = Vector3.new(at.X, 0, at.Z)
+		page.shift = flat - flat.Unit * OUTER.radius
+		page.mid:PivotTo(CFrame.new(page.shift + Vector3.new(0, page.y, 0)))
+	end
 	for _, tile in page.tiles do
 		local cframe = spot(page, tile)
 		tile.thing:PivotTo(cframe)
@@ -79,10 +87,12 @@ local function punch(place: Any, page: Any, at: Vector3)
 	end
 end
 
-local function scraps(place: Any, at: Vector3, up: boolean)
+local function scraps(place: Any, at: Vector3, up: boolean, bare: boolean?)
 	local fx = place.Stage.Fx
 	fx:Burst("shatter", at, { colour = Color3.fromRGB(255, 251, 238), size = if up then 5 else 2.5 })
-	fx:Burst("impact", at, { colour = place.Colours.accent, size = 4 })
+	if not bare then
+		fx:Burst("impact", at, { colour = place.Colours.accent, size = 4 })
+	end
 	fx:Wave(at, { size = 6, normal = if up then Vector3.yAxis else -Vector3.yAxis })
 end
 
@@ -139,7 +149,7 @@ end
 function Pages.LidBurst(place: Any, at: Vector3, up: boolean)
 	if place.Data.lidPage then
 		punch(place, place.Data.lidPage, at)
-		scraps(place, at, up)
+		scraps(place, at, up, true)
 	end
 end
 

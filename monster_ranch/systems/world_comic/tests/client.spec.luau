@@ -108,29 +108,41 @@ return function(t)
 					expect(near < 170).toBe(true) -- it came along
 					expect(said).toBe("MY HERO!")
 				else
-					expect(said).toBe("SO FAST! | LOOK UP THERE! | MY HERO! | OOPS! | ALL CLEAN!")
+					expect(said).toBe("SO FAST! | ALL CLEAN!")
 				end
 			end
 			expect(table.concat(c:Problems(), "; ")).toBe("")
 		end)
 
 		it("talks about the flight as it goes", function()
-			local c, Stack, Sky = dressed(PLACE)
-			local way = flight(Sky, 5.4)
-			c.kernel:_cue("Flight.Began"):Fire({})
-			c.kernel:_cue("Flight.Hit"):Fire({})
-			c.kernel:_cue("Flight.Ring"):Fire({ chain = 4, x = 0, y = 0 })
-			Stack:On(way)
-			Stack:Show(PLACE - 0.9, 0)
-			run(c, 200)
-			local said = words(c, function()
-				for at = way:Crossing(PLACE), way:Crossing(PLACE + 1), 1 / 30 do
-					Stack:Show(way:UpZ(at), at)
-					c.world:Frame(1 / 30)
-				end
-			end)
-			expect(string.find(said, "THAT HURT! | WHAT A ROW! | SO FAST!", 1, true) ~= nil).toBe(true)
-			expect(table.concat(c:Problems(), "; ")).toBe("")
+			for line, tell in
+				{
+					["THAT HURT!"] = function(c)
+						c.kernel:_cue("Flight.Hit"):Fire({})
+						c.kernel:_cue("Flight.Ring"):Fire({ chain = 4, x = 0, y = 0 })
+					end,
+					["WHAT A ROW!"] = function(c)
+						c.kernel:_cue("Flight.Ring"):Fire({ chain = 4, x = 0, y = 0 })
+					end,
+				}
+			do
+				local c, Stack, Sky = dressed(PLACE)
+				local way = flight(Sky, 5.4)
+				c.kernel:_cue("Flight.Began"):Fire({})
+				tell(c)
+				Stack:On(way)
+				Stack:Show(PLACE - 0.9, 0)
+				run(c, 200)
+				local said = words(c, function()
+					for at = way:Crossing(PLACE), way:Crossing(PLACE + 1), 1 / 30 do
+						Stack:Show(way:UpZ(at), at)
+						c.world:Frame(1 / 30)
+					end
+				end)
+				expect(string.find(said, line, 1, true) ~= nil).toBe(true)
+				expect(string.find(said, "SO FAST!", 1, true) == nil).toBe(true)
+				expect(table.concat(c:Problems(), "; ")).toBe("")
+			end
 		end)
 
 		it("makes a word of every ring, and only where one can see it", function()
@@ -160,12 +172,10 @@ return function(t)
 			for _, line in
 				{
 					"SO FAST!",
-					"LOOK UP THERE!",
 					"MY HERO!",
 					"SO CLOSE!",
 					"THAT HURT!",
 					"WHAT A ROW!",
-					"OOPS!",
 					"ALL CLEAN!",
 				}
 			do

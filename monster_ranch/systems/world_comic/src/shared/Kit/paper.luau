@@ -49,9 +49,14 @@ local function pane(from: number, to: number, half: number, one: any, two: any, 
 		art:Add(Ink.poly(Shape, less(outline, 7.5), one, 1.95))
 		art:Add(Ink.poly(Shape, Shape.Outline.star(18, (to - from) * 0.42, (to - from) * 0.27, 0), two, 2.2))
 		art:Add(draw(Shape), 0, 0, 2.6)
-		-- On the other side only a field of colour.
-		art:Add(Ink.poly(Shape, less(outline, 5), Ink.INK, 1.7):Turn(0, 180, 0))
-		art:Add(Ink.poly(Shape, less(outline, 7.5), two, 1.95):Turn(0, 180, 0))
+		-- On the other side, for those who come home from above: a star on rays.
+		local high = to - from
+		local top = Ink.poly(Shape, less(outline, 5), Ink.INK, 1.7)
+		top:Add(Ink.poly(Shape, less(outline, 7.5), one, 1.95))
+		top:Add(Ink.poly(Shape, Shape.Outline.star(12, high * 0.45, high * 0.24, 0), two, 2.2))
+		top:Add(Ink.poly(Shape, Shape.Outline.star(5, high * 0.24, high * 0.11, 0), Ink.INK, 2.5))
+		top:Add(Ink.poly(Shape, Shape.Outline.star(5, high * 0.19, high * 0.085, 0), Ink.PAPER, 2.8))
+		art:Add(top:Turn(0, 180, 0))
 		shape:Turn(90, 0, 0)
 		return Ink.make(make, shape, { line = 0.9, more = art:Turn(90, 0, 0) })
 	end
@@ -65,6 +70,12 @@ local function plug(word: string, one: any, two: any): any
 		shape:Add(Ink.poly(Shape, Ink.burst(12, 25, 17, 8, 1.2), Ink.INK, 1.15))
 		shape:Add(Ink.poly(Shape, Ink.burst(12, 23.4, 15.6, 8, 1.2), one, 1.4))
 		shape:Add(Ink.word(Shape, word, 15, Ink.PAPER):Turn(0, 0, 8), 0, 0, 1.8)
+		-- From above it is a bang with a star, like the panels beside it.
+		local top = Ink.poly(Shape, Ink.burst(12, 25, 17, 8, 1.2), Ink.INK, 1.15)
+		top:Add(Ink.poly(Shape, Ink.burst(12, 23.4, 15.6, 8, 1.2), one, 1.4))
+		top:Add(Ink.poly(Shape, Shape.Outline.star(5, 15.5, 7.2, 0), Ink.INK, 1.7))
+		top:Add(Ink.poly(Shape, Shape.Outline.star(5, 12, 5.5, 0), Ink.PAPER, 2))
+		shape:Add(top:Turn(0, 180, 0))
 		return { make.Craft.piece(shape, "SmoothPlastic") }
 	end
 end
@@ -147,7 +158,17 @@ return {
 		out:Add(Ink.torn(Shape, less(outline, 7.5), hole, 2, function(i)
 			return if i % 4 < 2 then Ink.PINK else 0xFF7DBC
 		end))
-		out:Add(Ink.torn(Shape, outline, hole, 1.4, Ink.PAPER):Turn(0, 180, 0):Scale(1, 1, 1))
+		-- The same from above; what is turned round needs the hole the other way round.
+		local other = {}
+		for i, p in hole do
+			other[#hole + 1 - i] = { -p[1], p[2] }
+		end
+		local top = Ink.torn(Shape, outline, other, 1.4, Ink.PAPER)
+		top:Add(Ink.torn(Shape, less(outline, 5), other, 1.7, Ink.INK))
+		top:Add(Ink.torn(Shape, less(outline, 7.5), other, 2, function(i)
+			return if i % 4 < 2 then Ink.CYAN else 0x7ADBFF
+		end))
+		out:Add(top:Turn(0, 180, 0))
 		out:Add(Ink.rags(Shape, hole, 9, 5, Ink.PAPER), 0, 0, 1.6)
 		out:Plain("box")
 		return { make.Craft.piece(out:Turn(90, 0, 0), "SmoothPlastic") }
@@ -198,7 +219,7 @@ return {
 			line[i + 1] = { math.cos(a) * r, math.sin(a) * r }
 		end
 		local shape = Shape.slab(
-			Shape.Outline.smooth(line, 2),
+			Shape.Outline.smooth(line, 1),
 			3,
 			{ puff = 4.5, rings = 2, centre = { 0, 0 }, colour = 0x241C5C }
 		)

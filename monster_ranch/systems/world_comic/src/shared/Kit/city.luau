@@ -56,6 +56,12 @@ local function storey(sides: { any }): any
 			):Move(0, HIGH / 2 - 1, 0)
 			local more = Shape.box(Vector3.new(HALF * 2 - 7, 5, HALF * 2 - 7), { colour = Ink.INK })
 				:Move(0, HIGH - 2, 0)
+			-- What one sees of it on the way home: the stage of the comet.
+			local top = Ink.poly(Shape, Shape.Outline.rect(HALF * 2 - 13, HALF * 2 - 13, 0), Ink.PINK, 0)
+			top:Add(Ink.poly(Shape, Shape.Outline.star(12, 36, 21, 0), 0xFF9CC9, 0.4))
+			top:Add(Ink.poly(Shape, Shape.Outline.star(5, 21, 10, 0), Ink.INK, 0.8))
+			top:Add(Ink.poly(Shape, Shape.Outline.star(5, 17, 8, 0), Ink.YELLOW, 1.2))
+			more:Add(top:Turn(-90, 0, 0):Move(0, HIGH + 0.8, 0))
 			for k, side in sides do
 				local turn = (k - 1) * 90
 				local solid, flat = Shape.new(), panel(Shape, side.one, side.two, 0, -4)

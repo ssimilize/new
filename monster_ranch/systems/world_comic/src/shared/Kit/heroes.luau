@@ -165,7 +165,7 @@ local function kid(kind: string, pose: string): any
 			end
 			return u * wide, 5.2 - 4.7 * v, -1.6 - 1.2 * v - math.cos(u * 6) * 0.35 * v
 		end, 0.24, Shape.Colour.dark(row.cape, 0.18), row.cape))
-		return Ink.make(make, shape, { line = 0.17, more = more })
+		return Ink.make(make, shape, { line = 0.17, more = more, level = -0.45 }) -- little shade: so small, dots look like dirt
 	end
 end
 

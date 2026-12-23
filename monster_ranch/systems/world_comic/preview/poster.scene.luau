@@ -32,27 +32,32 @@ return function(s)
 		return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
 	end
 
-	-- The comet, behind the hero, over everything: one fist up, the cape across the sky.
-	local BIG = 1.75
-	local x, y, z = 6, -84, -215
-	put("comet_cape", x, y + 60 * BIG, z, BIG, turn(6, 0, 4))
+	-- The comet, whole, on its tower: one fist up, the cape in the wind.
+	local BIG = 1.36
+	local x, y, z = 44, -70, -215
+	put("comet_cape", x, y + 60 * BIG, z, BIG, turn(6, -14, 4))
 	put("comet_body", x, y, z, BIG)
-	put("comet_head", x, y + 58 * BIG, z, BIG, turn(8, 0, 5))
+	put("comet_head", x, y + 58 * BIG, z, BIG, turn(6, 0, 5))
 	put("comet_arm", x + 14.5 * BIG, y + 54 * BIG, z, BIG, turn(0, 0, -6))
-	put("storey_one", x, y - 60 * 2.2, z, 2.2)
+	put("storey_one", x, y - 60 * 1.5, z, 1.5, turn(6, -24, 0))
 
-	-- The city: houses, a page, bangs.
-	put("block", -150, -120, -330, 1.7, turn(0, 24, 0))
-	put("block", 160, -130, -330, 1.8, turn(0, -30, 0))
-	put("bang_pow", -86, 66, -210, 2.1, turn(0, 10, 8))
-	put("bang_zap", 88, -10, -200, 1.7, turn(0, -12, -6))
+	-- The city: houses and bangs.
+	put("block", -150, -205, -330, 2.2, turn(0, 24, 0))
+	put("block", 190, -140, -330, 1.8, turn(0, -30, 0))
+	put("bang_pow", -84, 84, -210, 1.9, turn(0, 10, 8))
 
-	-- Two small ones on a book at each hand.
-	for side = -1, 1, 2 do
-		put("book", side * 34, -27, -64, 0.8, turn(12, side * -10, 0))
-		put(if side < 0 then "hero_cat" else "hero_bunny", side * 33, -26, -60, 1.6, turn(0, -side * 20, 0))
+	-- Two small ones: one reads and cheers, one flies along.
+	put("book", 25, -28, -64, 0.7, turn(12, -10, 0))
+	put("hero_bunny", 24, -27, -60, 1.6, turn(0, -16, 0))
+	put("fly_bear", -46, -12, -84, 1.6, turn(0, 24, -24))
+
+	-- What one does here: up through the rings, star after star.
+	for index, p in { { -30, -30, -62 }, { -25, 14, -92 }, { -26, 58, -150 } } do
+		put("ring", p[1], p[2], p[3], 2.6, turn(-24, 24, -28 + index * 6))
 	end
-	put("fly_bear", -44, 6, -84, 1.7, turn(0, 24, -24))
+	for _, p in { { -24, 28, -108 }, { -22, 41, -128 } } do
+		put("star", p[1], p[2], p[3], 2.4, turn(0, 10, 12))
+	end
 
 	-- The hero, a fist up, in print colours.
 	local Hero = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Core.Hero)
@@ -70,7 +75,7 @@ return function(s)
 	}
 	look.face = { eye = 0x7A3DFF, eye2 = 0xFF8AE0, brow = 0x2C6E9F, lash = 0x2A1650, glow = 0x59F3FF }
 	local hero = Hero.New({ look = look, now = true, own = true, stage = s.Core.Stage })
-	hero:Place(at(0, -5.6, -9.4) * CFrame.Angles(0, math.pi - 0.3, 0))
+	hero:Place(at(-3.7, -5.8, -10.9) * CFrame.Angles(0, 0, -0.42) * CFrame.Angles(0, math.pi - 0.25, 0))
 	hero:Pose("hop")
 	hero:Wind(eye:VectorToWorldSpace(Vector3.new(4, 10, -7)))
 	s:Camera(eye, 62)

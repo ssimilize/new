@@ -67,13 +67,20 @@ return function(s)
 	end
 	go(gate * 0.3, "high up")
 	-- Its moments are put up when the flyer turns.
-	local escort = Stack._rows[PLACE].moments[1].at.t
+	local escort = gate - 1
+	for _, one in Stack._rows[PLACE].moments do
+		if one.moment.name == "escort" then
+			escort = one.at.t
+		end
+	end
 	for _, one in
 		{
-			{ escort - 1.3, "in" },
-			{ escort - 0.8, "escort" },
-			{ escort - 0.45, "escort" },
-			{ escort - 0.15, "escort" },
+			{ escort - 1.6, "in" },
+			{ escort - 0.9, "escort" },
+			{ escort - 0.5, "escort" },
+			{ escort - 0.1, "escort" },
+			{ escort + 0.3, "escort" },
+			{ escort + 0.8, "escort" },
 			{ gate - 0.35, "floor" },
 			{ gate + 0.35, "under" },
 		}
