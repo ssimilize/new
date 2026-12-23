@@ -47,4 +47,4 @@ A flight meets three; its height picks one of each pair (`Moments.Pick`, `Moment
 - The bear leans over the way by 33 degrees: upright he shows a climber only his feet and chin. If you change `CHEST`, `LEAN`
   or `ARMS` run `tests/way.spec.luau`: it measures every corner of the meshes at three speeds.
 
-Pictures: `python tools/shot.py world_plush/climb --strip 4 --size 1136x640`, `world_plush/more` (the second of each pair), `world_plush/foot` (from its foot, from above), `world_plush/gate` (the second at the floor), `world_plush/dive`, `world_plush/gallery`, `world_plush/items`.
+Pictures: `python tools/shot.py world_plush/climb --strip 4 --size 1136x640`, `world_plush/more` (the second of each pair), `world_plush/foot` (from its foot, from above), `world_plush/breath` (the second at the floor), `world_plush/dive`, `world_plush/gallery`, `world_plush/items`.

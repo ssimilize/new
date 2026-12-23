@@ -46,4 +46,4 @@ A flight meets three; its height picks one of each pair (`Moments.Pick`, `Moment
 - What stands level shows a climber its shoes. `beside(at, side, dy, bend)` in `Moments` leans a thing down to him.
 - `clay/hand` is hollow: its clearance is measured at the corners of the mesh (`tests/way.spec.luau`), at every speed.
 
-Pictures: `python tools/shot.py world_clay/climb --strip 4 --size 1136x640`, `world_clay/more` (the second of each pair), `world_clay/foot` (from its foot, from above), `world_clay/gate` (the second at the floor), `world_clay/dive`, `world_clay/gallery`, `world_clay/items`.
+Pictures: `python tools/shot.py world_clay/climb --strip 4 --size 1136x640`, `world_clay/more` (the second of each pair), `world_clay/foot` (from its foot, from above), `world_clay/breath` (the second at the floor), `world_clay/dive`, `world_clay/gallery`, `world_clay/items`.
