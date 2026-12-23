@@ -16,6 +16,7 @@ Ranch.RUNUP = Vector3.new(-50, 0, -34) -- small pets start here; giants leap fro
 Ranch.PAD = Vector3.new(38, 0, 2) -- the flower that catches a flyer
 Ranch.PAD_RADIUS = 7
 Ranch.CRADLE = Vector3.new(26, 0, 10) -- where an egg is put down
+Ranch.FORECAST = Vector3.new(33, 0, 19) -- the board of the storm over the eggs; it looks at the pad and the cradle
 Ranch.JAR = Vector3.new(48, 0, -18) -- the jar of stars
 Ranch.PILE = Vector3.new(14, 0, 44) -- what the pets grazed while the player was away
 Ranch.RULER = Vector3.new(24, 0, -55) -- the pole with nine worlds painted on it
