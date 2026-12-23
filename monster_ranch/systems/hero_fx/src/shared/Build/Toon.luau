@@ -25,6 +25,7 @@
 		card.shape                            give it back with { line = 0, tones = false }
 
 	Toon.flame(lean, tall?, wide?) -> path    a candle flame, its foot at 0, its tip at 1
+	Toon.oval(u, v, ru, rv, turn?) -> path     as Brush.oval, with fewer corners when it is small; turn in radians
 	Toon.grow(path, studs) -> path            the same outline, larger all around (or smaller)
 ]]
 
@@ -512,4 +513,18 @@ function Toon.flame(lean: number, tall: number?, wide: number?, steps: number?):
 end
 
 Toon.Card = Card
+-- An oval for drawings with many of them (a pair of wings has two hundred): small ones have fewer corners.
+function Toon.oval(u: number, v: number, ru: number, rv: number, turn: number?): { number }
+	local out = {}
+	local n = math.clamp(math.ceil(12 + 14 * math.min(ru, rv) + 3 * math.max(ru, rv)), 14, 40)
+	local c, s = math.cos(turn or 0), math.sin(turn or 0)
+	for i = 0, n - 1 do
+		local a = i / n * 2 * math.pi
+		local p, q = math.cos(a) * ru, math.sin(a) * rv
+		table.insert(out, u + p * c - q * s)
+		table.insert(out, v + p * s + q * c)
+	end
+	return out
+end
+
 return Toon

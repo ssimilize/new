@@ -525,6 +525,7 @@ local rows: { any } = {
 	{
 		0,
 		function(s)
+			Away.here(s)
 			s.hero:Pose("stand")
 			s:Duck(0.1, 7)
 			s:Sound("whoosh")
@@ -571,7 +572,7 @@ local rows: { any } = {
 			Away.camera(s, "fox.nose", nose)
 			s.hero:Pose("stand")
 			s:Lift(0.7, 0.2)
-			s:Sound("growl")
+			s:Sound("thunder")
 		end,
 	},
 	{

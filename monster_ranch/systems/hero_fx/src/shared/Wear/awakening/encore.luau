@@ -751,6 +751,7 @@ piece.rows = {
 	{
 		0,
 		function(s)
+			Away.here(s)
 			s.hero:Pose("stand")
 			s:Duck(0.1, 7)
 			s:Sound("slide")

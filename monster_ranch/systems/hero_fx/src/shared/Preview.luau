@@ -46,7 +46,6 @@ function Preview.look(set: string): Any
 		colours = own,
 		face = { eye = own.eye, eye2 = own.eye2, brow = own.brow, lash = own.lash, glow = own.glow },
 		pieces = pieces,
-		body = { suit = own.main },
 	}
 end
 
@@ -145,8 +144,13 @@ function Preview.awaken(s: Any, set: string, times: { number }, more: Any?)
 		Versions.of(piece, o.as or "film"),
 		{ film = o.as == nil, say = o.say or string.upper(piece.title or piece.name) }
 	)
+	local waited = 0
 	while not show.state do
 		Preview.run(s, hero, 1 / 30, fly)
+		waited += 1
+		if waited > 900 then
+			error("awakening/" .. set .. " has not begun: its start failed or never ends")
+		end
 	end
 	for _, at in times do
 		while show.time < at do

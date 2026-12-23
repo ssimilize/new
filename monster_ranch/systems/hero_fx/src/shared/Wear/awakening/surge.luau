@@ -725,7 +725,7 @@ piece.rows = {
 	{
 		EYES + 0.55,
 		function(s)
-			s:Sound("growl")
+			s:Sound("thunder")
 		end,
 	},
 	{

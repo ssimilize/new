@@ -67,8 +67,8 @@ local function hash(i: number, n: number): number
 end
 
 -- A line through points as a list of points close together, and how wide it is at each.
-local function trace(points: { Any }, widths: { number }): ({ Any }, { number })
-	local path = Brush.smooth(points, false, 6)
+local function trace(points: { Any }, widths: { number }, steps: number?): ({ Any }, { number })
+	local path = Brush.smooth(points, false, steps or 6)
 	local line, wide = {}, {}
 	local n = #path / 2
 	for i = 1, n do
@@ -269,29 +269,33 @@ local function sock(
 		local u, v = at(p[1], p[2])
 		points[i], widths[i] = { u, v }, FOOT[i] * size
 	end
-	local line, wide = trace(points, widths)
+	-- In a heap one sees colours, not curves: a third of the triangles.
+	local line, wide = trace(points, widths, if fine then 6 else 2)
+	local function round(x2: number, y2: number, r: number): { number }
+		if fine then
+			return Brush.oval(x2, y2, r, r)
+		end
+		local path = {}
+		for i = 0, 7 do
+			table.insert(path, x2 + cos(i * pi / 4) * r)
+			table.insert(path, y2 + sin(i * pi / 4) * r)
+		end
+		return path
+	end
 	local u, v = at(0.52, -0.87)
 	local rim = 0.1 * size
 	piece(card, line, wide, 0, 1, rim, k.ink)
-	card:Fill(Brush.oval(u, v, 0.15 * size + rim / 2, 0.15 * size + rim / 2), k.ink)
+	card:Fill(round(u, v, 0.15 * size + rim / 2), k.ink)
 	piece(card, line, wide, 0.02, 1, 0, one[1])
-	card:Fill(Brush.oval(u, v, 0.15 * size, 0.15 * size), one[2])
+	card:Fill(round(u, v, 0.15 * size), one[2])
 	piece(card, line, wide, 0.88, 1, 0, one[2])
 	-- The heel.
 	local hu, hv = at(-0.01, -0.85)
-	card:Fill(Brush.oval(hu, hv, 0.115 * size, 0.115 * size), one[2])
+	card:Fill(round(hu, hv, 0.115 * size), one[2])
 	if one[3] == "dots" then
 		for i = 0, 3 do
 			local p = line[math.floor((0.27 + i * 0.11) * (#line - 1)) + 1]
-			card:Fill(
-				Brush.oval(
-					p[1] + (if i % 2 == 0 then -0.06 else 0.06) * size,
-					p[2],
-					0.045 * size,
-					0.045 * size
-				),
-				one[2]
-			)
+			card:Fill(round(p[1] + (if i % 2 == 0 then -0.06 else 0.06) * size, p[2], 0.045 * size), one[2])
 		end
 	else
 		for i = 0, if one[3] == "wave" then 1 else 2 do
@@ -325,14 +329,14 @@ function Socks.heap(kit: Any, kind: number): Any
 		local high = ({ 0.62, 1.15, 0.24 })[kind]
 		local hill = {}
 		for i = 0, 16 do
-			local u = -1.08 + i * 0.135
-			local v = high * (math.max(cos(u * 1.42), 0) ^ 0.8) + 0.03 * sin(i * 2.6)
+			local u = -0.94 + i * 0.1175
+			local v = high * 0.9 * (math.max(cos(u * 1.6), 0) ^ 0.8) + 0.02 * sin(i * 2.6)
 			table.insert(hill, { u, v })
 		end
 		local path = Brush.smooth(hill, false, 2)
-		table.insert(path, 1.1)
+		table.insert(path, 0.94)
 		table.insert(path, -0.12)
-		table.insert(path, -1.1)
+		table.insert(path, -0.94)
 		table.insert(path, -0.12)
 		card:Rim(path, 0.02, k.ink)
 		card:Fill(path, mix(k.wine, 0x2A1440, 0.4))
@@ -1008,9 +1012,9 @@ function Socks.fire(kit: Any, layer: number): Any
 	return Toon.thing(kit, "socks.fire" .. layer, function(w, c)
 		local card, k, mix = Toon.card(w), Socks.colours(w, c), w.Colour.mix
 		local colours = {
-			{ mix(k.red, k.ember, 0.4), k.ember },
-			{ k.ember, mix(k.ember, k.light, 0.5) },
-			{ mix(k.ember, k.light, 0.6), mix(k.light, 0xFFFFFF, 0.35) },
+			{ k.ember, mix(k.ember, k.light, 0.45) },
+			{ mix(k.ember, k.light, 0.5), k.light },
+			{ k.light, mix(k.light, 0xFFFFFF, 0.5) },
 		}
 		local own = colours[layer]
 		local high = ({ 5.6, 4.0, 2.4 })[layer]
@@ -1021,9 +1025,10 @@ function Socks.fire(kit: Any, layer: number): Any
 			while x < 14.5 do
 				i += 1
 				local wide = step * (0.75 + 0.6 * hash(i, layer))
-				local tall = high * (0.55 + 0.5 * hash(i, layer + 4)) * much - down
+				local tall = high * ((if layer == 3 then 0.55 else 0.85) + 0.5 * hash(i, layer + 4)) * much
+					- down
 				local lean = 0.35 * sin(i * 2.3 + layer)
-				local foot = high * 0.3 * much - down
+				local foot = high * (if layer == 3 then 0.3 else 0.62) * much - down
 				local tongue = Brush.smooth({
 					{ x, foot },
 					{ x + wide * 0.22, foot + (tall - foot) * 0.42 },

@@ -627,7 +627,7 @@ piece.rows = {
 		WIDE,
 		function(s)
 			s.hero:Pose("hide")
-			s:Sound("growl")
+			s:Sound("thunder")
 			s:Shake(0.3)
 		end,
 	},
@@ -723,7 +723,7 @@ local function awake(when: number): { any }
 		{
 			when * 0.55,
 			function(s)
-				s:Sound("growl")
+				s:Sound("thunder")
 			end,
 		},
 		{

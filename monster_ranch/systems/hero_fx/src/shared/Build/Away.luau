@@ -3,6 +3,9 @@
 	Away: an awakening that is told in a painted room (Build/Room) happens far above the world, where no tree and no fence can
 	stand in the room. Her place, and with it the game, stays where it is; only the pictures are up there.
 
+		Away.here(s)          in the row at 0, before anything closes the picture: the awakening has the camera from now on, and
+		                      it stays where the game has it, only a little nearer. It needs 0.35 s to take it: whoever takes
+		                      it up in the room flies there through 1400 studs
 		Away.go(s)            from the row that closes the room
 		Away.home(s)          back: from the row that opens it. It cuts to a camera before her in the world; the awakening gives
 		                      that one back at its end, or the picture would fall 1400 studs. So no s:Camera(nil) after it
@@ -10,7 +13,7 @@
 		                                softly around the moment it turns bright. Nothing otherwise. Away.calm(kit) -> boolean
 		Away.at(hero) -> CFrame         where the room stands, and her feet, as long as she does not walk in it
 		Away.walk(hero, x, up, z, turn?)   she walks: her place in the room, as the cameras count; turn 0 = looks at us, 90 = to
-		                                the right of the picture
+		                                the left of the picture
 		Away.spot(ground, x, up, z) -> Vector3      a place in the room, as the cameras count
 		Away.title(s, seconds, up?)     the name, down there where she stands
 		Away.camera(s, name, fn)           fn(t, hero, feet) -> from, at, lens in studs before her feet: x to her left as she looks at
@@ -33,6 +36,25 @@ end
 
 function Away.spot(ground: CFrame, x: number, up: number, z: number): Vector3
 	return ground * Vector3.new(-x, up, -z)
+end
+
+function Away.here(s: Any)
+	local camera = workspace and workspace.CurrentCamera
+	if not s._film or not camera then
+		return
+	end
+	local feet = s.hero:Feet()
+	local from = feet:PointToObjectSpace(camera.CFrame.Position)
+	local lens = camera.FieldOfView or 60
+	-- Where the game looks, at the depth where she stands.
+	local ahead = camera.CFrame.LookVector
+	local far = math.max((feet.Position - camera.CFrame.Position):Dot(ahead), 4)
+	local at = feet:PointToObjectSpace(camera.CFrame.Position + ahead * far)
+	s.CAMERAS["away.here"] = function(t: number, hero: Any): (Vector3, Vector3, number)
+		local now = hero:Feet()
+		return now * from:Lerp(at, 0.12 * math.min(t / 0.4, 1)), now * at, lens
+	end
+	s:Camera("away.here")
 end
 
 function Away.go(s: Any)

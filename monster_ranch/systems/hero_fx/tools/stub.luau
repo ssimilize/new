@@ -17,6 +17,20 @@ local Loader = require("../../../scripts/runtime/Loader")
 local CFrame = require("../../../scripts/runtime/FixedCFrame")
 
 local V3 = roblox.Vector3
+
+-- Which pictures and sounds there are: a name that does not exist would let an effect fail in the game.
+local function names(file: string, from: string, to: string?): { [string]: boolean }
+	local text = fs.readFile(file)
+	local a = string.find(text, from, 1, true) or 1
+	local b = to and string.find(text, to, a, true) or #text
+	local found = {}
+	for name in string.gmatch(string.sub(text, a, b), "\n\t(%w+) = ") do
+		found[name] = true
+	end
+	return found
+end
+local SPRITES = names("core/client/Stage/Sprites.luau", "local LIST", "Sprites.List")
+local SOUNDS = names("core/client/Stage/Sounds.luau", "\n\ttap = ")
 type Any = any
 
 -- ─── Instances ───────────────────────────────────────────────────────────────────────
@@ -303,6 +317,9 @@ return function(root: string, ready: boolean?): Any
 		},
 		Camera = {
 			Take = function(_, row)
+				-- The real one needs 0.35 seconds to take it: up to the room it would fly through 1400 studs.
+				local first = row.step(0)
+				assert(math.abs(first.Position.Y - camera.CFrame.Position.Y) < 200, "the camera is taken too late: Away.here(s) at 0")
 				taken = row
 				return {
 					Release = function()
@@ -319,6 +336,7 @@ return function(root: string, ready: boolean?): Any
 		},
 		Fx = {
 			Sprite = function(_, emitter, name)
+				assert(SPRITES[name], "there is no picture called " .. tostring(name))
 				emitter.Sprite = name
 			end,
 			Flash = function(_, colour, seconds, much)
@@ -331,6 +349,7 @@ return function(root: string, ready: boolean?): Any
 		},
 		Sound = {
 			Play = function(_, name)
+				assert(SOUNDS[name], "there is no sound called " .. tostring(name))
 				table.insert(world.sounds, { world.time, name })
 			end,
 		},
