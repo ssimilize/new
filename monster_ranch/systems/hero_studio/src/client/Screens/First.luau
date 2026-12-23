@@ -13,7 +13,6 @@ local Rows = require(shared.Rows)
 
 local client = script.Parent.Parent
 local Photo = require(client.Photo)
-local Portrait = require(client.Portrait)
 local Room = require(client.Room)
 
 local WALLS = { Color3.fromRGB(191, 228, 255), Color3.fromRGB(255, 214, 232), Color3.fromRGB(255, 238, 176) }
@@ -88,24 +87,9 @@ return {
 			local step = Live.Value(1)
 			local turn = Live.Value(0) -- how often the dice were thrown in this step
 			local picked = Live.Value(0)
-			UI.Hud:Mode("off")
-			ctx.Cue:Publish("Open", true)
-			local room = Room.new(ctx, Look.dress(chosen))
-			own.Room = room
-			own.Step = function(dt: number)
-				room:Step(dt)
-			end
+			local room = Room.open(ctx, Look.dress(chosen))
 			room:View("face")
 			room:Share(0.26)
-			Live.Cleanup(function()
-				own.Step, own.Room = nil, nil
-				room:Destroy()
-				Portrait.clear()
-				ctx.Cue:Publish("Open", false)
-				if UI.Hud.Now() == "off" then
-					UI.Hud:Mode("ranch")
-				end
-			end)
 
 			local moving = false
 			local function pick(n: number, look: any)

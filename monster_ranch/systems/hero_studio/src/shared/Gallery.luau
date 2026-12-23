@@ -5,12 +5,22 @@ return function(s, options)
 		systems = { "pets", "worlds", "eggs", "flight", "seesaw", "ranch", "decor", "hero_studio" },
 		clients = { "pets", "flight", "seesaw", "ranch", "hero_studio" },
 		startTime = 86400 * 20000 + 3600,
-		save = o.save,
+		save = function(server, player)
+			local save = server:Section(player, "HeroStudio")
+			save.first = o.first ~= true
+			save.bag = { o.unpack }
+			server:System("Pets"):AddHearts(player, "staticat", 60)
+			if o.save then
+				o.save(server, player, save)
+			end
+		end,
 	})
 	s:Step(0.3)
 	local own = c.kernel:Get("HeroStudio")
 	require(own.Portrait).Budget = 0.5 -- a full PC draws a frame in seconds
-	if o.first then
+	if o.unpack then
+		c.kernel.Router:Open("HeroStudio.Unpack")
+	elseif o.first then
 		own:First()
 	else
 		own:Open(o.page)

@@ -9,6 +9,7 @@
 		toon/gulp_door    one half of its cheeks, hinge at the origin, opening toward +x (Mirror for the other: gulp_door2)
 		toon/gulp_eye     an eyeball that turns; its middle at the origin        toon/gulp_lid   its lid, over the same middle
 		toon/gulp_tongue  the carpet, from the back of the mouth to the front of the stage
+		toon/studio_parcel a gift, its middle at the origin
 		toon/studio_stage the round floor: a little island with a rim of lamps
 ]]
 
@@ -57,6 +58,32 @@ local function door(make: Any, side: number): Any
 end
 
 return {
+	-- What hangs in the sky: a round gift that flaps its ribbon like wings.
+	["toon/studio_parcel"] = function(make: Any): Any
+		local Shape = make.Shape
+		local out = Shape.new()
+		out:Add(block(Shape, 2.1, 1.75, 2.1, 0xFFF3DA, 0.42), 0, 0, 0)
+		out:Add(block(Shape, 2.3, 0.62, 2.3, 0xFF5F8D, 0.28), 0, 0.92, 0)
+		out:Add(
+			Shape.box(Vector3.new(0.5, 2.0, 2.24), { round = 0.1, steps = 1, colour = GOLD }),
+			0,
+			-0.06,
+			0
+		)
+		out:Add(
+			Shape.box(Vector3.new(2.24, 2.0, 0.5), { round = 0.1, steps = 1, colour = GOLD }),
+			0,
+			-0.06,
+			0
+		)
+		for _, side in { -1, 1 } do
+			local bow = Shape.ball(Vector3.new(1.35, 0.85, 0.5), 2):Paint(GOLD)
+			out:Add(bow:Turn(0, 0, side * 24), side * 0.72, 1.62, 0)
+		end
+		out:Add(Shape.ball(Vector3.new(0.6, 0.6, 0.6), 1):Paint(0xFFE58A), 0, 1.45, 0)
+		return make.Craft.toon(out, { seed = 9, unit = 3, strokes = 0 })
+	end,
+
 	["toon/gulp_body"] = {
 		landmark = true,
 		make = function(make: Any): Any

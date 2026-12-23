@@ -11,10 +11,12 @@
 		Look.read(code) -> look?    nil when it is no code: a letter wrong, too short, of a time to come. Spaces and lines do not count
 		Look.dress(look) -> hero    for Hero.New: { colours, face, pieces, body, effects, pose, idle, code }. The same table for the
 		                            same look, so that two who look alike share their meshes
+		Look.glitter(look) -> set?  three pieces of one set are worn: they sparkle (aura/glitter), unless she wears an aura
 		Look.same(a, b)  Look.copy(look)  Look.dice(look, rng, locks, rows)
 ]]
 
 local Colours = require(script.Parent.Colours)
+local Config = require(script.Parent.Config)
 local Numbers = require(script.Parent.Numbers)
 local Rows = require(script.Parent.Rows)
 local Slots = require(script.Parent.Slots)
@@ -308,6 +310,20 @@ end
 
 -- ─── For the figure ──────────────────────────────────────────────────────────────────
 
+function Look.glitter(look: Look): string?
+	local count, best = {}, nil
+	for slot, id in look.wear do
+		local row = Rows.ById[slot .. "/" .. id]
+		if row and row.set and Rows.Set[row.set] then
+			count[row.set] = (count[row.set] or 0) + 1
+			if count[row.set] >= Config.SPARK and (not best or count[row.set] > count[best]) then
+				best = row.set
+			end
+		end
+	end
+	return best
+end
+
 local dressed: { [string]: Any } = {}
 local kept: { string } = {}
 local KEPT = 60 -- looks that are remembered; who forgets one only makes it again
@@ -342,6 +358,9 @@ function Look.dress(look: Look): Any
 				out[slot.id] = id
 			end
 		end
+	end
+	if not out.effects.aura and Look.glitter(look) then
+		out.effects.aura = "aura/glitter"
 	end
 	out.body = { shoes = wear.shoes ~= nil }
 	dressed[code] = out

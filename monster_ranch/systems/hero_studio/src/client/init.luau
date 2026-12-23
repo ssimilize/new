@@ -1,7 +1,7 @@
 --[[
 	HeroStudio, client: the look of the own hero, the studio where one changes it, and the looks of others.
 
-	Reads     profile.HeroStudio       Actions   Save, Wear, Buy, Wish      Event   Got
+	Reads     profile.HeroStudio       Actions   Save, Wear, Buy, Wish, Unpack      Event   Got
 	Cues      Changed { userId, look }, Open { boolean }
 	API       HeroStudio:Look(userId?) -> look for Hero.New      the same table for the same look
 	          HeroStudio:Open(page?)                             opens the studio
@@ -14,9 +14,12 @@ local shared = ReplicatedStorage.Systems.HeroStudio
 local Look = require(shared.Look)
 local Rules = require(shared.Rules)
 
+local Hud = require(script.Hud)
 local Icons = require(script.Icons)
+local Sky = require(script.Sky)
 
-local HeroStudio = { Name = "HeroStudio", Screens = { "Studio", "First" }, Portrait = script.Portrait } :: any
+local HeroStudio =
+	{ Name = "HeroStudio", Screens = { "Studio", "First", "Unpack" }, Portrait = script.Portrait } :: any
 
 local ctx: any
 
@@ -101,6 +104,8 @@ function HeroStudio.Init(context)
 			HeroStudio.Step(dt)
 		end
 	end, { name = "Studio" })
+	ctx.Bin:Add(Hud(ctx))
+	Sky.start(ctx)
 	local before: string? = nil
 	ctx.Store:Watch("profile.HeroStudio", function()
 		local look = HeroStudio:Look()

@@ -11,13 +11,18 @@
 		room:Pose(name?, face?, seconds?)      then back to standing
 		room:Bite()  room:Spit()  room:Love()  what Gulp does: snaps, throws out, is charmed
 		room:Effect(path?)                     shows one effect, whatever she wears
+		room.Home                              the middle of the stage; Gulp looks along +z
 		room.Hero  room.Head                   the hero; a point over Gulp for words
 		room:Destroy()
+		Room.open(ctx, dress)                  the same for a screen: hides the HUD, steps, and ends with the scope it is made in
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage.Systems.HeroStudio
+local Live = require(ReplicatedStorage.Packages.Live)
 local Rows = require(shared.Rows)
+
+local Portrait = require(script.Parent.Portrait)
 
 local HOME = CFrame.new(-5200, 900, 5200)
 local STAND = CFrame.new(0, 0.58, 4.6) -- on the tongue
@@ -32,7 +37,7 @@ local VIEWS = {
 	head = { at = 3.65, far = 10.4, yaw = 7, up = 3, turn = 0 },
 	face = { at = 3.77, far = 8.8, yaw = 5, up = 1, turn = 0 },
 	eyes = { at = 3.8, far = 6.8, yaw = 0, up = 0, turn = 0 },
-	chest = { at = 2.4, far = 9.6, yaw = 6, up = 4, turn = 0 },
+	chest = { at = 2.95, far = 11.2, yaw = 6, up = 4, turn = 0 },
 	legs = { at = 1.7, far = 9.6, yaw = 9, up = 5, turn = 0 },
 	feet = { at = 1.1, far = 8, yaw = 14, up = 10, turn = 0 },
 	back = { at = 2.9, far = 13, yaw = 0, up = 5, turn = 148 },
@@ -53,6 +58,7 @@ function Room.new(ctx: any, dress: any): any
 	local self: any = setmetatable({
 		ctx = ctx,
 		folder = folder,
+		Home = HOME,
 		time = 0,
 		yaw = 0,
 		spin = 0,
@@ -318,6 +324,27 @@ function Room:Destroy()
 	self.lamp:Destroy()
 	self.Head:Destroy()
 	self.folder:Destroy()
+end
+
+function Room.open(ctx: any, dress: any): any
+	local UI, own = ctx.UI, ctx:Get("HeroStudio")
+	UI.Hud:Mode("off")
+	ctx.Cue:Publish("Open", true)
+	local room = Room.new(ctx, dress)
+	own.Room = room
+	own.Step = function(dt: number)
+		room:Step(dt)
+	end
+	Live.Cleanup(function()
+		own.Step, own.Room = nil, nil
+		room:Destroy()
+		Portrait.clear()
+		ctx.Cue:Publish("Open", false)
+		if UI.Hud.Now() == "off" then
+			UI.Hud:Mode("ranch")
+		end
+	end)
+	return room
 end
 
 Room.VIEWS = VIEWS

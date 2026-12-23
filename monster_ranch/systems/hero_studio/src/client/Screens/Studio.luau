@@ -22,7 +22,6 @@ local Slots = require(shared.Slots)
 local client = script.Parent.Parent
 local Line = require(client.Line)
 local Photo = require(client.Photo)
-local Portrait = require(client.Portrait)
 local Room = require(client.Room)
 local State = require(client.State)
 local Words = require(client.Words)
@@ -80,9 +79,7 @@ return {
 			if wanted and wanted.page then
 				state:Go(wanted.page)
 			end
-			UI.Hud:Mode("off")
-			ctx.Cue:Publish("Open", true)
-			local room = Room.new(ctx, Look.dress(peek(state.Look)))
+			local room = Room.open(ctx, Look.dress(peek(state.Look)))
 
 			-- The size of the picture in thumb pixels, and how it is shared.
 			local size = Live.Value(Vector2.new(568, 320))
@@ -188,18 +185,8 @@ return {
 			Live.Cleanup(function()
 				listening:Disconnect()
 				sized:Disconnect()
-				own.Step, own.State, own.Room = nil, nil, nil
-				room:Destroy()
-				Portrait.clear()
-				ctx.Cue:Publish("Open", false)
-				if UI.Hud.Now() == "off" then
-					UI.Hud:Mode("ranch")
-				end
+				own.State = nil
 			end)
-			own.Step = function(dt: number)
-				room:Step(dt)
-			end
-			own.Room = room
 
 			-- ─── A photo ─────────────────────────────────────────────────────────
 

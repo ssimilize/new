@@ -10,7 +10,8 @@
 		Rules.can(save) -> owns(path)     for Look.clean and Look.dice
 		Rules.look(save) -> look          what she wears now; always a whole one
 		Rules.near(save, path, hearts, highest)      not hers, but nearly: affordable soon, or in a sky she flies through
-		Rules.glitter(look) -> set?       three pieces of one set are worn: they sparkle
+		Rules.wish(save, hearts, day) -> share, what, n?      how near the wish is, 0..1; what = "hearts" "sky" "throws"
+		                                  "tomorrow" "set" "book", n = how much is still missing
 
 	Parcels, never by chance: both sides know before the flight what hangs in the sky, and it is always something new.
 		Rules.due(save, day) -> n         how many may still hang in the sky now
@@ -81,20 +82,6 @@ function Rules.look(save: Any): Any
 	local code = save and save.looks and save.looks[save.on or 1]
 	local look = code and Look.read(code)
 	return if look then (Look.clean(look, Rules.can(save))) else Look.first(1)
-end
-
-function Rules.glitter(look: Any): string?
-	local count, best = {}, nil
-	for slot, id in look.wear do
-		local row = Rows.ById[slot .. "/" .. id]
-		if row and row.set and Rows.Set[row.set] then
-			count[row.set] = (count[row.set] or 0) + 1
-			if count[row.set] >= Config.SPARK and (not best or count[row.set] > count[best]) then
-				best = row.set
-			end
-		end
-	end
-	return best
 end
 
 -- ─── Parcels ─────────────────────────────────────────────────────────────────────────
@@ -175,6 +162,30 @@ end
 
 function Rules.parcel(save: Any, day: number, highest: number): string?
 	return if Rules.due(save, day) > 0 then Rules.next(save, highest) else nil
+end
+
+function Rules.wish(save: Any, hearts: number, day: number): (number, string, number?)
+	local row = save.wish and Rows.ById[save.wish]
+	if not row then
+		return 0, "none"
+	end
+	local way = row.way
+	if way.kind == "hearts" then
+		return math.min(1, hearts / way.n), "hearts", math.max(0, way.n - hearts)
+	elseif way.kind == "set" then
+		local found, all = Rules.set(save, row.set)
+		return found / all, "set", all - found
+	elseif way.kind == "book" then
+		local found = Rules.found(save)
+		return math.min(1, found / way.n), "book", math.max(0, way.n - found)
+	elseif Rules.due(save, day) > 0 then
+		return 0.95, "sky"
+	end
+	local at = Config.FIRST[save.got + 1]
+	if at then
+		return math.clamp(save.throws / at, 0, 0.95), "throws", at - save.throws
+	end
+	return 0.5, "tomorrow"
 end
 
 function Rules.fly(save: Any, day: number, highest: number): string?

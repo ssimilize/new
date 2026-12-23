@@ -42,7 +42,7 @@ local VIEWS = {
 
 local kept: { [string]: any } = {} -- key = template
 local waiting: { any } = {}
-local worker: thread? = nil
+local working = false
 
 -- path: a piece, or "set/<id>" for a whole one, or "look/now" for all she wears.
 local function trimmed(look: any, path: string): (any, string, string)
@@ -161,25 +161,25 @@ local function work()
 		if not job.frame.Parent then
 			continue
 		end
-		local template = kept[job.key]
-		if not template then
-			local dress = Look.dress(job.look)
-			local pause = rest()
-			local fine, made = pcall(Make.get, dress, pause, { far = true, side = 256 })
-			if not fine then
-				warn("[HeroStudio] no picture of " .. job.path .. ": " .. tostring(made))
-				if job.failed then
-					job.failed()
-				end
-				continue
+		-- Whatever is wrong with one piece, the next photo is still taken.
+		local fine, problem = pcall(function()
+			local template = kept[job.key]
+			if not template then
+				local pause = rest()
+				template = Make.get(Look.dress(job.look), pause, { far = true, side = 256 })
+				Make.face(template, "happy", pause)
+				kept[job.key] = template
 			end
-			template = made
-			Make.face(template, "happy", pause)
-			kept[job.key] = template
+			show(job.frame, template, job.view, job.pose)
+		end)
+		if not fine then
+			warn("[HeroStudio] no picture of " .. job.path .. ": " .. tostring(problem))
+			if job.failed then
+				job.failed()
+			end
 		end
-		show(job.frame, template, job.view, job.pose)
 	end
-	worker = nil
+	working = false
 end
 
 function Portrait.into(frame: ViewportFrame, look: any, path: string, failed: (() -> ())?)
@@ -193,13 +193,14 @@ function Portrait.into(frame: ViewportFrame, look: any, path: string, failed: ((
 		waiting,
 		{ frame = frame, look = wanted, path = path, key = key, view = view, pose = pose, failed = failed }
 	)
-	if not worker then
-		worker = task.spawn(work)
+	if not working then
+		working = true -- before it starts: it may be done before spawn comes back
+		task.spawn(work)
 	end
 end
 
 function Portrait.waiting(): number
-	return #waiting + (if worker then 1 else 0)
+	return #waiting + (if working then 1 else 0)
 end
 
 function Portrait.clear()

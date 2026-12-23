@@ -96,6 +96,7 @@ function State:Put(path: string)
 		self:_set(look, "off", row)
 	else
 		look.wear[row.slot] = row.id
+		self.last = path
 		self:_set(look, "put", row)
 	end
 end
@@ -159,6 +160,10 @@ function State:Borrowed(): { any }
 			table.insert(out, Rows.ById[path])
 		end
 	end
+	-- What was tapped last is what one wants to know about.
+	table.sort(out, function(a, b)
+		return a.path == self.last and b.path ~= self.last
+	end)
 	return out
 end
 
