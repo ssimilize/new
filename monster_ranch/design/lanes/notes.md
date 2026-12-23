@@ -20,7 +20,7 @@ What the game shows in the engine, lane by lane. Newest first. When a point is d
 1. A red wall fills the picture at 314 m in Clay Canyon: keep the corridor of the way free, up and down, with a spec that walks it.
 
 ### ranch
-1. Star pile and jar burn out to one lemon blob (Neon). Shaded stars, a few of Neon between them, one light on top. The filling of a glass jar must be opaque or Neon.
+1. Star pile and jar burn out to one lemon blob (Neon). Shaded stars, a few of Neon between them, one light on top. The filling of a glass jar must be opaque or Neon. **done** c24b761 (pile), 31cf547 (jar: opaque gold, four rounds of painted stars).
 
 ### pets-in-game
 1. `CreateSurfaceAppearanceAsync(table)` works for normal scripts at run time. Old bodies 79424441311294, 72196174480244, 98698897215898, 117644504824152, 107602255942798, 133494093327927 no longer load.

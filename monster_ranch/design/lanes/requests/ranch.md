@@ -21,4 +21,4 @@ Done: 2 (`Ranch.FORECAST`), 8 (she lies down by now, the quilt follows the hill)
 
 ## Where each request stands (lane glue, 23 Dec 2026)
 
-1 done (`decor/Config.ROUND`). 2 done. 3 open: glue. 4 open: glue (what is out of sight already rests 0.15 s; what is far and seen does not). 5 open: glue. 6 done. 7 done. 8 done. 9 open: ranch, by its own hand.
+1 done (`decor/Config.ROUND`). 2 done. 3 done (`seesaw/Signs.luau`; from afar the goal is a round flag on the pole). 4 done: beyond 60 studs every fourth frame. 5 done (cream dust). 6 done. 7 done. 8 done. 9 done (31cf547).
