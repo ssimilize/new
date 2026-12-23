@@ -438,12 +438,7 @@ return {
 			{ soft = 180 }
 		)
 		out:Add(body, 0, -0.35, 2.75)
-		local small = Shape.new()
-		-- It looks back at whoever holds it.
-		local face = Shape.new()
-		Bits.on(body, Bits.face(Shape, 0.86, { mood = "wow", iris = 0x7A4A2A }), 0, 0.55, face, 0.03)
-		small:Add(face:Turn(0, 180, 0), 0, -0.35, 2.75)
-		return toon(make, out, small, { line = 0.08, trim = false })
+		return toon(make, out, nil, { line = 0.08, trim = false })
 	end,
 
 	-- ─── The paper boats ─────────────────────────────────────────────────────────────
@@ -1032,12 +1027,19 @@ return {
 	-- Two beams of light from the lamp at the origin.
 	["lantern/decor_lighthouse_beam"] = function(make)
 		local Shape = make.Shape
-		local out = Shape.new()
+		-- Two cones in each other, short and faint: light, not a board.
+		local out, core = Shape.new(), Shape.new()
 		for _, side in SIDES do
-			out:Add(Shape.tube({ { side * 0.6, 0, 0 }, { side * 9, -0.6, 0 } }, function(t)
-				return 0.4 + 1.5 * t
-			end, { sides = 12, smooth = 0, cap = "none", colour = 0xFFE9A0, soft = 180 }))
+			for i, cone in { out, core } do
+				local far = if i == 1 then 5.6 else 3.6
+				cone:Add(Shape.tube({ { side * 0.6, 0, 0 }, { side * far, -0.3, 0 } }, function(t)
+					return 0.4 + (if i == 1 then 0.85 else 0.35) * t
+				end, { sides = 12, smooth = 0, cap = "none", colour = 0xFFF0B8, soft = 180 }))
+			end
 		end
-		return { make.Craft.piece(out, "Neon", { transparency = 0.72 }) }
+		return {
+			make.Craft.piece(out, "Neon", { transparency = 0.88 }),
+			make.Craft.piece(core, "Neon", { transparency = 0.8 }),
+		}
 	end,
 }

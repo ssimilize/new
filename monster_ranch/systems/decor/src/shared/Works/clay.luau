@@ -556,32 +556,22 @@ return {
 			return math.sin(math.atan2(z, x) * 12) - 0.2
 		end, 0x86AEFF)
 		cuff:Add(Shape.tube({
-			{ 0, 0.5, -2.2 },
-			{ 0, 3, -3.2 },
-			{ 0, 5.4, -3.7 },
-			{ 0, 7.8, -3.1 },
-			{ 0, 9.3, -1.6 },
-			{ 0, 9.7, -0.2 },
+			{ 0, 0.5, -0.5 },
+			{ 0, 2, -0.5 },
+			{ 0, 3.7, -0.4 },
 		}, function(t)
-			return 1.35 - 0.25 * math.sin(t * math.pi) + 0.1 * t
-		end, { sides = 12, smooth = 1, cap = "round", colour = 0x3CC7B4 }))
+			return 1.4 - 0.25 * t
+		end, { sides = 14, smooth = 1, cap = "round", colour = 0x3CC7B4 }))
 		local on = Shape.new()
-		-- A bracelet of beads, and folds where it bends.
-		for i = 0, 7 do
-			local a = (i + 0.5) / 8 * 2 * math.pi
+		-- A bracelet of beads.
+		for i = 0, 8 do
+			local a = (i + 0.5) / 9 * 2 * math.pi
 			on:Add(
 				Shape.ball(0.8, 2):Soft(180):Paint(({ RED, OCHRE, CREAM, PINK })[i % 4 + 1]),
-				math.cos(a) * 1.32,
-				3.35 + math.sin(a) * 0.32,
-				-3.32 + math.sin(a) * 1.28
+				math.cos(a) * 1.3,
+				2.5 + math.sin(a) * 0.1,
+				-0.46 + math.sin(a) * 1.3
 			)
-		end
-		for i = 0, 1 do
-			on:Add(roll(Shape, {
-				{ -0.85, 6.6 + i * 0.7, -2.78 + i * 0.1 },
-				{ 0, 6.45 + i * 0.7, -2.42 + i * 0.12 },
-				{ 0.85, 6.6 + i * 0.7, -2.78 + i * 0.1 },
-			}, 0.09, 0x1F9C8D, 5, 2))
 		end
 		-- The last one who stood here.
 		local flat =
@@ -598,7 +588,7 @@ return {
 			0,
 			0.14
 		)
-		on:Add(flat:Turn(-68, 0, 0), 0, 1.35, 1.5)
+		on:Add(flat:Turn(-68, 0, 0), 0, 1.35, 2)
 		local button = Shape.lathe(
 			{ { 0, 0.12 }, { 0.36, 0.14 }, { 0.5, 0.18 }, { 0.55, 0 } },
 			{ sides = 16, smooth = 1, colour = OCHRE }
@@ -615,68 +605,46 @@ return {
 		)
 	end),
 	["clay/decor_thumb_tip"] = star(function(make)
-		-- Points down; its top at the origin.
+		-- The open hand, on its wrist at the origin: palm to the front, very glad to see you.
 		local Shape = make.Shape
-		local thumb = Shape.lathe({
-			{ 0, 0.75 },
-			{ 0.8, 0.62 },
-			{ 1.35, 0.2 },
-			{ 1.55, -0.5 },
-			{ 1.58, -1.5 },
-			{ 1.75, -2.3 },
-			{ 1.92, -3 },
-			{ 1.86, -3.7 },
-			{ 1.55, -4.3 },
-			{ 0.9, -4.68 },
-			{ 0, -4.78 },
-		}, { sides = 24, smooth = 0, colour = 0x3CC7B4 }):Scale(1, 1, 0.92)
+		local tone = 0x3CC7B4
+		local hand = Shape.puff({
+			{ 0, 0.5, 0, 1.2 },
+			{ 0, 1.7, 0, 1.6 },
+			{ -1.05, 2.6, 0, 1.25 },
+			{ 1.05, 2.6, 0, 1.25 },
+			{ 0, 3, 0, 1.3 },
+		}, { detail = 4, blend = 0.3, centre = { 0, 2, 0 }, colour = tone }):Scale(1, 1, 0.66)
 		local on = Shape.new()
-		face(Shape, thumb, on, 0, -0.75, 1.2, {
-			look = { 0, -0.7 },
+		for _, side in { -1, 1 } do
+			for _, f in { { 0.62, 0.86, 6.7 }, { 1.72, 2.5, 6 } } do
+				on:Add(roll(Shape, {
+					{ side * f[1], 2.9, 0 },
+					{ side * (f[1] + f[2]) / 2, 4.7, 0.08 },
+					{ side * f[2], f[3], 0.3 },
+				}, function(t)
+					return 0.6 + 0.08 * t
+				end, tone, 10, 1))
+				on:Add(dome(Shape, 0.8, 0.95, 0.16, 0xA6F0E3, 14), side * f[2], f[3] - 0.05, 0.92)
+			end
+		end
+		-- The thumb, far out.
+		on:Add(roll(Shape, { { 1.3, 1.5, 0 }, { 2.7, 1.9, 0.15 }, { 3.5, 3, 0.3 } }, function(t)
+			return 0.72 - 0.06 * t
+		end, tone, 10, 1))
+		on:Add(dome(Shape, 0.76, 0.9, 0.16, 0xA6F0E3, 14):Turn(0, 0, -30), 3.42, 2.92, 0.9)
+		face(Shape, hand, on, 0, 2.75, 1.3, {
+			look = { 0, -0.3 },
 			lid = 0x1F9C8D,
-			heavy = 0.35,
-			mood = "smirk",
-			drop = 0.78,
-			wide = 0.95,
-			brow = -8,
+			heavy = 0.12,
+			mood = "laugh",
+			drop = 0.62,
+			wide = 1.05,
+			brow = -12,
 			hair = BROWN,
 			iris = 0x5B7FD0,
 		})
-		-- The nail: painted, and one corner is off.
-		local nail = Shape.slab(
-			Shape.Outline.circle(1, 24),
-			0.22,
-			{ round = 0.1, steps = 1, puff = 0.12, rings = 2, colour = 0xFF4F78 }
-		):Scale(1.02, 1.12, 1)
-		nail:Split(function(x, y)
-			return 0.42 - math.sqrt((x + 0.75) ^ 2 + (y + 0.95) ^ 2) + 0.05 * math.sin(x * 22)
-		end, 0xC9F5EC)
-		Bits.on(thumb, nail:Soft(100), 0, -3.35, on, 0.02, true)
-		Bits.on(thumb, Bits.disc(Shape, 0.62, 0.24, WHITE, 14):Turn(0, 0, 40), -0.36, -2.9, on, 0.34, true)
-		-- What a thumb is known for: its print, on the pad below.
-		for i = 1, 3 do
-			local points = {}
-			for k = 0, 11 do
-				local a = k / 12 * 2 * math.pi
-				points[k + 1] =
-					{ math.cos(a) * 0.34 * i, -4.76 + 0.07 * i * i * 0.75, math.sin(a) * 0.4 * i * 0.9 }
-			end
-			on:Add(Shape.tube(points, 0.05, { closed = true, smooth = 0, sides = 4, colour = 0xE58F62 }))
-		end
-		-- Folds of the joint on its sides.
-		for _, side in { -1, 1 } do
-			for k = 0, 1 do
-				Bits.on(
-					thumb,
-					line(Shape, { { -0.25, 0.04 }, { 0, -0.04 }, { 0.25, 0.04 } }, 0.05, 0xE58F62),
-					side * 1.15,
-					-1.95 - k * 0.24,
-					on,
-					0.02
-				)
-			end
-		end
-		return clay(make, thumb, shade(make, on), { second = 0x9BEBDD, marks = 0, streaks = 0.25, unit = 4 })
+		return clay(make, hand, shade(make, on), { second = 0x9BEBDD, marks = 1, streaks = 0, unit = 4 })
 	end),
 
 	-- A kiln that bakes cookies in the shape of your pets, more or less. A cook with a fire in his mouth.
@@ -918,10 +886,6 @@ return {
 		sweet:Split(function(_, y)
 			return -0.12 - y
 		end, 0xC98A4E)
-		for _, side in { -1, 1 } do
-			sweet:Add(dome(Shape, 0.11, 0.15, 0.05, INK, 7), side * 0.13, 0.08, 0.4)
-		end
-		sweet:Add(line(Shape, { { -0.07, 0 }, { 0, -0.05 }, { 0.07, 0 } }, 0.025), 0, -0.02, 0.43)
 		stick:Add(sweet:Turn(0, 0, 180), 0, 0, 0)
 		on:Add(stick:Turn(0, 0, 152), 1.35, 6.85, 0.75)
 		-- Two huts at the foot, one with its light on, and rocks.
@@ -1013,30 +977,13 @@ return {
 		local teeth = mouth(Shape, 1.75, 0.62, { teeth = { -0.33, -0.11, 0.11, 0.33 }, tongue = false })
 		Bits.on(head, teeth, 0, 0.72, on, 0.04)
 		on:Add(Shape.ball(Vector3.new(0.85, 0.7, 0.7), 3):Paint(0xFF9A5A), 0, 1.22, 2)
-		-- A row of triangles pressed into his brow; paint on his cheeks; arms that push.
+		-- Dots pressed into his brow; arms that push.
 		for i = -3, 3 do
-			local wedge = Shape.slab(
-				{ { 0, 0.17 }, { -0.21, -0.17 }, { 0.21, -0.17 } },
-				0.1,
-				{ colour = if i % 2 == 0 then CREAM else TEAL }
-			)
+			local wedge = dome(Shape, 0.34, 0.34, 0.1, if i % 2 == 0 then CREAM else TEAL, 10)
 			Bits.on(head, wedge, i * 0.48, 2.72, on, 0.04, true)
 		end
 		for _, side in { -1, 1 } do
-			for k = 0, 1 do
-				Bits.on(
-					head,
-					line(Shape, { { -0.24, 0 }, { 0, 0.03 }, { 0.24, 0 } }, 0.085, CREAM):Turn(
-						0,
-						0,
-						side * 14
-					),
-					side * 1.42,
-					0.95 - k * 0.27,
-					on,
-					0.04
-				)
-			end
+			Bits.on(head, dome(Shape, 0.7, 0.5, 0.12, 0xFF9A8A, 12), side * 1.42, 0.98, on, 0, true)
 			on:Add(roll(Shape, {
 				{ side * 1.85, 1.2, 0.1 },
 				{ side * 2.95, 0.8, 0.4 },
@@ -1144,28 +1091,38 @@ return {
 			0.92,
 			2.2
 		)
-		-- A crown of feathers in a rolled band.
-		on:Add(band(Shape, 1.34, 2.72, 0.2, RED, 24))
-		beads(Shape, on, 10, 1.46, 2.72, 0.32, { CREAM, TEAL }, 0.3)
-		for i = -2, 2 do
-			local long = 2.9 - 0.25 * math.abs(i)
-			local feather = Shape.slab(
-				Shape.Outline.leaf(long, 0.95, 7),
-				0.24,
-				{ round = 0.1, steps = 1, puff = 0.06, rings = 1, colour = ({ TEAL, RED, CREAM })[i % 3 + 1] }
+		-- A flower pot is on its head. Somebody has watered it.
+		on:Add(open(Shape, {
+			{ 1, 2.4 },
+			{ 1.2, 3.3 },
+			{ 1.42, 3.35 },
+			{ 1.42, 3.75 },
+			{ 1.15, 3.75 },
+			{ 1.05, 3.5 },
+			{ 0, 3.5 },
+		}, RED, 20, 0))
+		beads(Shape, on, 9, 1.24, 3.05, 0.3, { CREAM, TEAL }, 0.3)
+		on:Add(roll(Shape, { { 0, 3.4, 0 }, { 0.12, 4.6, 0 }, { 0, 5.4, 0.1 } }, 0.17, 0x4E9A45, 6, 1))
+		for _, side in { -1, 1 } do
+			local leaf = Shape.slab(
+				Shape.Outline.leaf(1.7, 0.85, 6),
+				0.22,
+				{ round = 0.1, steps = 1, puff = 0.06, rings = 1, colour = GREEN }
 			)
-			feather:Split(function(_, y)
-				return y - long * 0.22
-			end, ({ GREEN, OCHRE, RED })[i % 3 + 1])
-			feather:Add(
-				line(Shape, { { 0, -long * 0.38 }, { 0, 0 }, { 0, long * 0.34 } }, 0.05, 0x7A3A22),
-				0,
-				0,
-				0.15
-			)
-			local _, foot = feather:Bounds()
-			on:Add(feather:Move(0, -foot, 0):Turn(-6, 0, -i * 23), i * 0.5, 2.3 - 0.06 * i * i, -0.25)
+			on:Add(leaf:Turn(0, 0, -side * 62):Turn(0, -side * 14, 0), side * 0.85, 4.15, 0.05)
 		end
+		around(7, function(a, i)
+			on:Add(
+				Shape.ball(Vector3.new(0.95, 1.05, 0.34), 2)
+					:Soft(180)
+					:Paint(if i % 2 == 0 then PINK else 0xFFA9C4)
+					:Turn(0, 0, math.deg(a) - 90),
+				math.cos(a) * 0.78,
+				5.75 + math.sin(a) * 0.78,
+				0.12
+			)
+		end)
+		on:Add(dome(Shape, 1.05, 1.05, 0.4, OCHRE, 16), 0, 5.75, 0.24)
 		return clay(make, head, shade(make, on), { second = 0xFFE08A, unit = 4, seed = 3 })
 	end)),
 
@@ -1211,18 +1168,6 @@ return {
 				math.sin(a) * r
 			)
 		end)
-		-- Mud that slopped over.
-		for i, a in { 0.95, 2.35, 4.2 } do
-			local c, s = math.cos(a), math.sin(a)
-			on:Add(roll(Shape, {
-				{ c * 4.5, 1.62, s * 4.5 },
-				{ c * 5.1, 1.74, s * 5.1 },
-				{ c * 5.55, 1.35, s * 5.55 },
-				{ c * 5.62, 0.55 + 0.2 * (i % 2), s * 5.62 },
-			}, function(t)
-				return 0.36 - 0.1 * math.sin(t * math.pi) + 0.06 * t
-			end, 0x9A6244, 7, 1))
-		end
 		-- A duck in a shower cap keeps an eye on the water.
 		local duck = Shape.ball(Vector3.new(1.35, 0.95, 1.7), 2):Soft(180):Paint(0xFFD23F)
 		duck:Add(Shape.ball(1.05, 2):Soft(180):Paint(0xFFD23F), 0, 0.78, 0.5)
@@ -1371,26 +1316,22 @@ return {
 	-- A snail so big that her house is a slide. She has a door, and she is at home.
 	["clay/decor_snail"] = star(lean(function(make)
 		local Shape = make.Shape
-		-- The house: one fat roll, wound up to a point.
-		local points = {}
-		for i = 0, 31 do
-			local t = i / 31
-			local a = -0.5 + t * 3.2 * 2 * math.pi
-			local r = 2.9 * (1 - t) ^ 0.8
-			points[i + 1] = { math.cos(a) * r, 1.45 + 6.6 * t ^ 0.92, math.sin(a) * r - 1 }
-		end
-		local house = Shape.tube(points, function(t)
-			return 1.5 - 1.02 * t
-		end, { sides = 9, smooth = 0, cap = "round", colour = OCHRE, soft = 180, up = Vector3.new(0, 1, 0) })
-		house:Paint(function(_, y)
-			return Shape.Colour.mix(0x8E6BE8, 0xFF9AD0, math.clamp((y - 1.2) / 5.5, 0, 1))
-		end)
-		house:Add(
-			open(Shape, { { 2.9, 0.3 }, { 2.4, 4 }, { 1.1, 7 }, { 0, 7.4 } }, 0x6A4AC0, 12, 0),
-			0,
-			0,
-			-1
-		)
+		-- The house: a round tower with one stripe that winds up to its roof, like a slide at the fair.
+		local house = open(Shape, {
+			{ 4.05, 0.2 },
+			{ 4.35, 1.3 },
+			{ 3.95, 2.5 },
+			{ 3.3, 3.9 },
+			{ 2.65, 5.2 },
+			{ 1.95, 6.5 },
+			{ 1.2, 7.5 },
+			{ 0.5, 8 },
+			{ 0, 8.1 },
+		}, 0x8E6BE8, 32, 1)
+		house:Split(function(x, y, z)
+			return math.sin(math.atan2(z, x) - y * 1.55) - 0.1
+		end, 0xFFC7E2)
+		house:Move(0, 0, -1)
 		-- She herself looks out to the side of the slide.
 		local snail = Shape.tube({
 			{ 3.4, 0.35, -2.4 },
@@ -1760,20 +1701,20 @@ return {
 	end),
 	["clay/decor_lump_clay"] = star(lean(function(make)
 		local Shape = make.Shape
-		local tone = 0xF7B8A0
+		local tone = 0x6FA0F2
 		local lump = Shape.puff(
 			{ { 0, 1.15, 0, 1.7 }, { 0.15, 2.55, 0, 1.4 }, { -1, 0.6, 0.35, 0.85 }, { 1.05, 0.5, 0.3, 0.8 } },
 			{ detail = 5, blend = 0.3, centre = { 0, 1.6, 0 }, colour = tone }
 		)
 		lump:Split(function(x, y)
 			return 1.2 + 0.18 * math.sin(x * 3) - y
-		end, 0xFFD6BE)
+		end, 0xA3C4FF)
 		lump:Flat(0)
 		local on = Shape.new()
 		face(Shape, lump, on, 0.12, 2.55, 1.2, {
 			look = { -0.4, 0.8 },
-			one = { size = 0.72, look = { -0.4, 0.8 }, iris = 0x4F86E0 },
-			iris = 0x4F86E0,
+			one = { size = 0.72, look = { -0.4, 0.8 }, iris = 0x8A5BC8 },
+			iris = 0x8A5BC8,
 			mood = "tongue",
 			wide = 1,
 			drop = 0.78,
@@ -1795,12 +1736,12 @@ return {
 		end
 		-- An ear on the top of its head, and your hat on it.
 		on:Add(Shape.ball(Vector3.new(0.62, 0.78, 0.4), 3):Paint(tone), -0.72, 3.9, 0.1)
-		on:Add(dome(Shape, 0.34, 0.46, 0.06, 0xE8907A, 10), -0.72, 3.92, 0.28)
+		on:Add(dome(Shape, 0.34, 0.46, 0.06, 0xFF9FB4, 10), -0.72, 3.92, 0.28)
 		local cap = open(Shape, { { 0.92, 0 }, { 0.95, 0.3 }, { 0.7, 0.68 }, { 0, 0.85 } }, RED, 20, 1)
 		cap:Add(Shape.ball(Vector3.new(1.35, 0.16, 1.1), 3):Paint(0xC24A2C), 0, 0.06, 0.95)
 		cap:Add(Shape.ball(0.24, 2):Paint(OCHRE), 0, 0.86, 0)
 		on:Add(cap:Turn(-8, 24, -18), 0.62, 3.62, 0)
-		return clay(make, lump, shade(make, on), { second = 0xFF9A8A, marks = 4, unit = 4, seed = 9 })
+		return clay(make, lump, shade(make, on), { second = 0x8DB4FA, marks = 4, unit = 4, seed = 9 })
 	end)),
 
 	-- A cactus strung like a harp. It plays with its eyes closed.

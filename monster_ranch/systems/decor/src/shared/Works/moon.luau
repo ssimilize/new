@@ -224,13 +224,11 @@ return {
 				1.15 - i * 0.95
 			)
 		end
-		-- Stones that have forgotten to fall. One is having the time of its life.
+		-- Two small moons that have forgotten to fall. One is having the time of its life.
 		for i, at in
 			{
-				{ -4.9, 2.6, 1.6, 1.15 },
-				{ 4.7, 3.5, -0.8, 1.35 },
-				{ 4.2, 1.9, 2.4, 0.7 },
-				{ -4.2, 4.4, -1.6, 0.75 },
+				{ -4.6, 2.9, 1.2, 1.75 },
+				{ 4.5, 4.1, -0.4, 2.05 },
 			}
 		do
 			local stone = Shape.ball(at[4], if at[4] > 1 then 3 else 2, 2.5):Lumps(0.09, 0.6, i):Paint(GREY)
@@ -240,7 +238,7 @@ return {
 					stone,
 					Bits.face(
 						Shape,
-						at[4] * 0.8,
+						at[4] * 0.86,
 						{ mood = if i == 1 then "laugh" else "wow", cheeks = false }
 					),
 					0,
@@ -1358,6 +1356,7 @@ return {
 			0.75,
 			{ seed = 9, dome = 0.1, craters = { { -1.9, 0.9, 0.4 }, { 1.9, -1.1, 0.45 } } }
 		)
+		-- The stand carries the dish from behind.
 		base:Add(
 			Bits.open(
 				Shape,
@@ -1365,10 +1364,13 @@ return {
 				PLUM,
 				18,
 				1
-			)
+			),
+			0,
+			0,
+			-1.15
 		)
-		base:Add(hoop(Shape, 1.33, 0.14, GOLD, 18), 0, 0.95, 0)
-		base:Add(hoop(Shape, 0.8, 0.12, GOLD, 16), 0, 3.72, 0)
+		base:Add(hoop(Shape, 1.33, 0.14, GOLD, 18), 0, 0.95, -1.15)
+		base:Add(hoop(Shape, 0.8, 0.12, GOLD, 16), 0, 3.4, -1.15)
 		-- The desk: knobs, a needle, and the button that says do not.
 		local desk = Shape.box(Vector3.new(2, 1.5, 0.9), { round = 0.22, steps = 2, colour = PALE })
 		desk:Add(
@@ -1433,22 +1435,13 @@ return {
 		end, CORAL)
 		dish:Turn(90, 0, 0)
 		dish:Add(hoop(Shape, 3.9, 0.17, GOLD, 32):Turn(90, 0, 0), 0, 0, 1.85)
-		-- Three struts carry its red nose.
-		for i = 0, 2 do
-			local a = math.rad(90 + i * 120)
-			dish:Add(
-				Shape.tube(
-					{ { math.cos(a) * 3.7, math.sin(a) * 3.7, 1.7 }, { 0, 0, 2.75 } },
-					0.09,
-					{ sides = 6, colour = STEEL }
-				)
-			)
-		end
+		-- An aerial on its rim, for the weather.
 		dish:Add(
-			Bits.open(Shape, { { 0.42, -0.35 }, { 0.5, 0.1 }, { 0, 0.15 } }, PLUM, 12, 0):Turn(90, 0, 0),
-			0,
-			0,
-			2.6
+			Shape.tube(
+				{ { 0, 3.9, 1.6 }, { 0.1, 4.7, 1.6 }, { 0, 5.3, 1.6 } },
+				0.1,
+				{ sides = 6, smooth = 1, colour = STEEL }
+			)
 		)
 		local extra = Shape.new()
 		for _, side in { -1, 1 } do
@@ -1467,7 +1460,8 @@ return {
 			)
 		end
 		extra:Add(Bits.mouth(Shape, 1.35, 0.95):Turn(-14, 0, 0), 0, -0.7, 0.62)
-		local nose = Shape.ball(0.85, 3):Paint(CORAL):Move(0, 0, 3)
+		local nose =
+			Shape.ball(0.8, 3):Paint(CORAL):Move(0, 0, 0.6):Add(Shape.ball(0.6, 2):Paint(CORAL), 0, 5.5, 1.6)
 		return made(make, dish, extra, nose, { shine = 0.06 })
 	end),
 

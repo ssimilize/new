@@ -54,9 +54,9 @@ row("bowl", "Bottomless bowl", 2, 4, { { "bowl" }, { "berries", 0, 1.8, 0 } })
 row("cannon", "Hat cannon", 3, 5, { { "cannon" }, { "cannon_barrel", 0, 3, 0.2, 0, -28, as = "barrel" } })
 row("sign", "Dizzy signpost", 1, 3, {
 	{ "sign" },
-	{ "sign_arrow", 0, 5.6, 0, 100, as = "arrow1" },
-	{ "sign_arrow", 0, 4.1, 0, -120, 0, 0, 0.85, as = "arrow2" },
-	{ "sign_arrow", 0, 2.7, 0, 20, 0, 0, 0.75, as = "arrow3" },
+	{ "sign_arrow", 0, 5.65, 0, 100, 0, 0, 0.85, as = "arrow1" },
+	{ "sign_arrow", 0, 3.65, 0, -120, 0, 0, 0.75, as = "arrow2" },
+	{ "sign_arrow", 0, 1.9, 0, 20, 0, 0, 0.65, as = "arrow3" },
 })
 row("tree", "Sneezing tree", 2, 5, { { "tree" }, { "tree_crown", 0, 7.2, 0, as = "crown" } })
 row(
@@ -128,10 +128,10 @@ row("drums", "Pot drums", 2, 6, {
 	{ "drum", 0, 0, -0.6, 0, 0, 0, 1.15, as = "drum2" },
 	{ "drum", 3.6, 0, 0.7, -14, 0, 0, 0.65, as = "drum3" },
 })
-row("thumb", "The big thumb", 3, 5, { { "thumb" }, { "thumb_tip", 0, 9.8, 0.4, as = "tip" } })
+row("thumb", "The big high five", 3, 5, { { "thumb" }, { "thumb_tip", 0, 3.3, -0.4, as = "tip" } })
 row("kiln", "Cookie kiln", 3, 5, { { "kiln" }, { "cookie", 0, 0.1, 5, 0, 0, 0, 0.9 } })
 row("volcano", "Little volcano", 4, 6, { { "volcano" } })
-row("totem", "Totem of faces", 3, 4, {
+row("totem", "Tower of faces", 3, 4, {
 	{ "totem1" },
 	{ "totem2", 0, 2.9, 0 },
 	{ "totem3", 0, 5.8, 0 },
@@ -405,7 +405,7 @@ row("echo", "Echo crystals", 4, 6, {
 row("ufo", "Friendly saucer", 6, 6, { { "ufo_pad", as = "pad" }, { "ufo", 0, 10, 0 }, { "beam", 0, 8.4, 0 } })
 row("rover", "Little rover", 3, 4, { { "rover" } })
 row("cheese", "Moon cheese", 2, 4, { { "cheese" }, { "mouse", -1.4, 2.9, -0.4, 20 } })
-row("catcher", "Shooting-star net", 4, 4, { { "catcher" }, { "star", 0, 8.6, 0, 0, 0, 12 } })
+row("catcher", "Shooting-star net", 4, 4, { { "catcher" }, { "star", 0, 10.5, 0, 0, 0, 12 } })
 row("orbit", "Orbit swing", 5, 6, { { "orbit" }, { "orbit_arms", 0, 7, 0, as = "arms" } })
 row("dish", "Echo dish", 3, 5, { { "dish" }, { "dish_head", 0, 4.4, 0, 0, -22, as = "head" } })
 row("helmets", "Helmet rack", 2, 5, {

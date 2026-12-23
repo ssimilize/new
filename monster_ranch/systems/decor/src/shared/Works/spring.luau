@@ -1,7 +1,7 @@
--- Sneezy Spring: everything wakes up, sprouts and sneezes. In the ink of the ranch, fresh and wet.
+-- Sneezy Spring: everything wakes up, sprouts and sneezes. In the ink of the ranch.
 local Bits = require(script.Parent.Parent.Bits)
 
-local GOLD, INK, WHITE, CREAM = 0xFFD43F, Bits.INK, Bits.WHITE, Bits.CREAM
+local GOLD, INK, WHITE, CREAM = 0xFFDC4A, Bits.INK, Bits.WHITE, Bits.CREAM
 local FRESH, LEAF, PINK, DEEP, BUTTER, SKY, SOIL =
 	0x7ED957, 0x3FA65A, 0xFFA9C9, 0xFF6F9F, 0xFFE27A, 0x8FD8FF, 0x8A5A3C
 local WOOD, STONE, RED, ORANGE, STRAW = 0xD08A4E, 0xB9BFDD, 0xFF5A5F, 0xFF9238, 0xF6CF6A
@@ -13,63 +13,46 @@ local abs, floor, sqrt, clamp, ceil, atan2 =
 	math.abs, math.floor, math.sqrt, math.clamp, math.ceil, math.atan2
 
 --[[
-	The ink line needs fewer triangles than the body it goes around: nobody sees its corners. So each thing is made twice:
-	once with this coarse set of builders for the line (make.rough), once properly.
+	The ink line needs fewer triangles than its body. So each thing is made twice: once with this coarse set of builders
+	for the line (S.Rough), once properly.
 ]]
 local COARSE = { 1, 1, 2, 3, 3, 4 }
 local function coarse(S)
-	local out = { Rough = true }
-	local function whole(shape)
+	local function made(shape)
 		shape.Split = function(self)
 			return self
 		end
 		return shape
 	end
-	local function less(options, more)
-		local copy = table.clone(options or {})
-		for key, value in more(copy) do
-			copy[key] = value
-		end
+	local function with(options, key, value)
+		local copy = table.clone(options)
+		copy[key] = value
 		return copy
 	end
+	local out = { Rough = true }
 	function out.ball(size, detail, square)
 		local wide = if type(size) == "number" then size else max(size.X, size.Y, size.Z)
-		local d = detail or 4
-		return whole(
-			S.ball(size, if (d == 2 and wide > 0.9) or (d == 4 and wide < 1.8) then 2 else COARSE[d], square)
+		local plain = (detail == 2 and wide > 0.9) or (detail == 4 and wide < 1.8)
+		return made(S.ball(size, if plain then 2 else COARSE[detail], square))
+	end
+	function out.tube(points, radius, o)
+		local thin = type(radius) == "number" and radius < 0.17
+		return made(
+			S.tube(
+				points,
+				radius,
+				with(o, "sides", if thin then min(o.sides, 4) else max(5, ceil(o.sides * 0.68)))
+			)
 		)
 	end
-	function out.tube(points, radius, options)
-		return whole(S.tube(
-			points,
-			radius,
-			less(options, function(o)
-				local thin = type(radius) == "number" and radius < 0.17
-				return {
-					sides = if thin then min(o.sides, 4) else max(5, ceil((o.sides or 8) * 0.68)),
-				}
-			end)
-		))
+	function out.lathe(profile, o)
+		return made(S.lathe(profile, with(o, "sides", max(7, ceil(o.sides * 0.7)))))
 	end
-	function out.lathe(profile, options)
-		return whole(S.lathe(
-			profile,
-			less(options, function(o)
-				return { sides = max(7, ceil((o.sides or 14) * 0.7)) }
-			end)
-		))
+	function out.puff(balls, o)
+		return made(S.puff(balls, with(o, "detail", max(3, o.detail - 1))))
 	end
-	for _, name in { "puff", "bunch" } do
-		out[name] = function(balls, options)
-			return whole(S[name](
-				balls,
-				less(options, function(o)
-					return {
-						detail = if name == "puff" then max(3, o.detail - 1) else max(2, o.detail - 2),
-					}
-				end)
-			))
-		end
+	function out.bunch(balls, o)
+		return made(S.bunch(balls, with(o, "detail", max(2, o.detail - 2))))
 	end
 	return setmetatable(out, { __index = S })
 end
@@ -78,7 +61,7 @@ end
 local R = {}
 local function inked(name, build)
 	local function run(make)
-		local rough = { Shape = coarse(make.Shape), Craft = make.Craft, name = make.name, rough = true }
+		local rough = { Shape = coarse(make.Shape), Craft = make.Craft, name = make.name }
 		return build(setmetatable({ twin = build(rough, rough.Shape) }, { __index = make }), make.Shape)
 	end
 	R["spring/decor_" .. name] = run
@@ -88,10 +71,9 @@ local function star(name, build)
 	R["spring/decor_" .. name] = { landmark = true, make = inked(name, build) }
 end
 
-local function cel(make, shape, shade)
-	local S = make.Shape
+local function cel(S, shape, shade)
 	local L = S.LIGHT
-	if make.rough then
+	if S.Rough then
 		return shape
 	end
 	shape:Paint(function(_, _, _, nx, ny, nz, colour)
@@ -101,8 +83,8 @@ local function cel(make, shape, shade)
 	return shape:Calm(0.7):Minor()
 end
 
-local BARE = { trim = false }
--- Two tones with one clean edge, and ink around it. What is drawn on comes after. `scale`: the whole of it, not its line.
+local BARE, GROUND = { trim = false }, { floor = 0 }
+-- Two tones with one edge, ink around it, then what is drawn on. `scale`: of all but the line.
 local function toon(make, shape, face, line, options)
 	local o = options or {}
 	local S = make.Shape
@@ -111,7 +93,7 @@ local function toon(make, shape, face, line, options)
 		Bits.trim(shape, o.floor)
 	end
 	shape:Scale(o.scale or 1)
-	if make.rough then
+	if S.Rough then
 		return shape
 	end
 	-- Shadows of spring are never grey: yellow turns to orange, pink to a deeper pink.
@@ -135,13 +117,13 @@ local function toon(make, shape, face, line, options)
 	local corners = shape:Corners()
 	for i, n in shape.f do
 		local m = corners.id[i]
-		if owner[n] and corners.x[m] * L[1] + corners.y[m] * L[2] + corners.z[m] * L[3] < 0.03 then
+		if owner[n] and corners.x[m] * L[1] + corners.y[m] * L[2] + corners.z[m] * L[3] < 0.12 then
 			shape.c[i] = shadow(shape.c[i])
 		end
 	end
 	shape:Split(
 		function(_, _, _, nx, ny, nz, m)
-			return if owner[corners.v[m]] then 1 else nx * L[1] + ny * L[2] + nz * L[3] - 0.03
+			return if owner[corners.v[m]] then 1 else nx * L[1] + ny * L[2] + nz * L[3] - 0.12
 		end,
 		nil,
 		function(_, _, _, _, _, _, colour)
@@ -155,13 +137,16 @@ local function toon(make, shape, face, line, options)
 	return { make.Craft.piece(shape, "SmoothPlastic") }
 end
 
--- ─── The hand of this file ───────────────────────────────────────────────────────────
+-- == The hand of this file ==
 local disc = Bits.disc
 local function place(x, y, z, tilt, turn, roll)
 	return new(x, y, z) * angles(rad(tilt), rad(turn), rad(roll))
 end
--- Rows of numbers written down: "x y z, x y z"; side = -1 mirrors them.
+-- Rows of numbers written down: "x y z, x y z"; side multiplies the first of each. A table passes.
 local function P(text, side)
+	if type(text) == "table" then
+		return text
+	end
 	local out = {}
 	for point in string.gmatch(text, "[^,]+") do
 		local row = {}
@@ -193,6 +178,17 @@ local function filter(shape, hidden)
 	end
 	shape.f, shape.c, shape.k, shape.g, shape.o = f, c, k, g, o
 	return shape:Touch()
+end
+
+local function under(y)
+	return function(_, py)
+		return py < y
+	end
+end
+local function behind(z)
+	return function(_, _, pz)
+		return pz < z
+	end
 end
 
 -- The same for those that lie wholly where `hidden(x, y, z)` says.
@@ -258,7 +254,7 @@ end
 
 -- cap = "open": without its ends, where they are inside something.
 local function rod(S, points, radius, colour, sides, smooth, cap)
-	return S.tube(if type(points) == "string" then P(points) else points, radius, {
+	return S.tube(P(points), radius, {
 		sides = sides or 6,
 		smooth = smooth or 1,
 		cap = cap or "round",
@@ -329,7 +325,7 @@ end
 -- A leaf or a petal along points, flat, thin at both ends.
 local function leaf(S, points, wide, colour, sides, smooth)
 	return S.tube(
-		if type(points) == "string" then P(points) else points,
+		P(points),
 		function(t)
 			return wide * max(0, sin((0.06 + 0.94 * t) * pi)) ^ 0.75 + 0.015
 		end,
@@ -366,12 +362,27 @@ local function gleam(S, body, x, y, size, into)
 	return on(S, body, disc(S, size, size * 0.5, WHITE, 9):Turn(0, 0, 32), x, y, into, 0.04)
 end
 
+-- Black, a colour that lights up below, black, two lights.
+local function pupil(S, w, colour)
+	local tone = S.Colour.of(colour or 0x2E7FC2)
+	local out = disc(S, w * 1.12, w * 1.22, INK, 16)
+	out:Add(
+		disc(S, w * 0.94, w * 1.04, S.Colour.dark(tone, 0.45), 16, S.Colour.light(tone, 0.35)),
+		0,
+		0,
+		0.015
+	)
+	out:Add(disc(S, w * 0.56, w * 0.68, INK, 12), 0, w * 0.03, 0.03)
+	out:Add(disc(S, w * 0.36, w * 0.4, WHITE, 9), -w * 0.18, w * 0.26, 0.045)
+	out:Add(disc(S, w * 0.16, w * 0.17, WHITE, 7), w * 0.2, -w * 0.22, 0.045)
+	return out
+end
+
 --[[
 	A real eye: a white ball with a lid of skin, a deep iris on it. Gives the ball and what is drawn on it.
 	  lid    0.45 = wide open, 0 = half asleep       skin   colour of the lid      look   { x, y } from -1 to 1
 ]]
-local function eye(make, size, o)
-	local S = make.Shape
+local function eye(S, size, o)
 	local r = size / 2
 	local white = ball(S, size, WHITE, 3)
 	white:Split(function(_, py, pz)
@@ -381,17 +392,10 @@ local function eye(make, size, o)
 		return pz < -0.25 * r
 	end)
 	local small = S.new()
-	if make.rough then
+	if S.Rough then
 		return white, small
 	end
-	local wide = size * (o.iris or 0.64)
-	local tone = S.Colour.of(o.colour or 0x2E7FC2)
-	local iris = disc(S, wide * 1.12, wide * 1.22, INK, 16)
-	local deep, pale = S.Colour.dark(tone, 0.45), S.Colour.light(tone, 0.35)
-	iris:Add(disc(S, wide * 0.94, wide * 1.04, deep, 16, pale), 0, 0, 0.015)
-	iris:Add(disc(S, wide * 0.56, wide * 0.68, INK, 12), 0, wide * 0.03, 0.03)
-	iris:Add(disc(S, wide * 0.36, wide * 0.4, WHITE, 9), -wide * 0.18, wide * 0.26, 0.045)
-	iris:Add(disc(S, wide * 0.16, wide * 0.17, WHITE, 7), wide * 0.2, -wide * 0.22, 0.045)
+	local iris = pupil(S, size * (o.iris or 0.64), o.colour)
 	if o.clip then
 		-- Half shut: the lid lies across the iris, with its line.
 		iris:Warp(function(a, b, c)
@@ -416,20 +420,14 @@ local function cheeks(S, body, x, y, size, into, colour)
 end
 
 -- What the lawn leaves around a foot: "x z height flower?", the flower white, pink or yellow.
-local function lawn(make, small, places)
-	local S = make.Shape
-	if make.rough then
+local function lawn(S, small, places)
+	if S.Rough then
 		return
 	end
 	for i, at in P(places) do
-		small:Add(
-			cel(make, Bits.tuft(S, at[3], if i % 2 == 0 then LEAF else 0x57BF4A, 5, i)),
-			at[1],
-			0,
-			at[2]
-		)
+		small:Add(cel(S, Bits.tuft(S, at[3], if i % 2 == 0 then LEAF else 0x57BF4A, 5, i)), at[1], 0, at[2])
 		if at[4] then
-			local flower = cel(make, Bits.flower(S, 0.85, ({ WHITE, PINK, BUTTER })[at[4]])):Turn(38, 0, 0)
+			local flower = cel(S, Bits.flower(S, 0.85, ({ WHITE, PINK, BUTTER })[at[4]])):Turn(38, 0, 0)
 			small:Add(flower, at[1] + 0.1, at[3] * 0.95, at[2] + 0.25)
 		end
 	end
@@ -453,9 +451,9 @@ local function pool(S, radius, y)
 	return out:Calm(0.95):Minor()
 end
 
--- Rings of light on water, open where the wave breaks: { x, z, radius, from, to }.
+-- Rings of light on water, open where the wave breaks: "x z radius from to".
 local function ripples(S, small, y, places)
-	for _, at in places do
+	for _, at in P(places) do
 		local out = S.new()
 		local count = 12
 		for i = 0, count do
@@ -473,8 +471,7 @@ local function ripples(S, small, y, places)
 end
 
 -- A rubber duck looking to +z, its water line at 0.
-local function duck(make, out, small, place, size)
-	local S = make.Shape
+local function duck(S, out, small, place, size)
 	local body = ball(S, V(0.95, 0.74, 1.2), GOLD, 2):Move(0, 0.2, 0)
 	body:Add(leaf(S, "0 0.25 -0.35, 0 0.5 -0.62, 0 0.85 -0.75", 0.2, GOLD))
 	body:Add(ball(S, 0.78, GOLD, 2):Turn(0, 0, 20), 0, 0.82, 0.3)
@@ -491,59 +488,60 @@ end
 	A frog looking to +z, its seat at the origin. skin, belly, deep = its colours; lid, look, iris of its eyes; big = size of
 	the eyes; draw(body, out, small) adds its mouth and whatever makes it somebody.
 ]]
-local function frog(make, o)
-	local S = make.Shape
-	local w = o.wide or 1
-	local out = S.puff({
-		{ 0, 0.74, -0.12, 0.8 * w },
-		{ -0.4 * w, 1.28, 0.1, 0.62 },
-		{ 0.4 * w, 1.28, 0.1, 0.62 },
-		{ 0, 1.24, 0.2, 0.7 },
-		{ -0.5 * w, 1.78, 0.1, 0.4 },
-		{ 0.5 * w, 1.78, 0.1, 0.4 },
-	}, { detail = o.detail or 4, blend = 0.13, centre = { 0, 1.08, 0 }, colour = o.skin })
-	bib(out, o.belly, 0.42, 0.6 * w, 0.55)
-	local small = S.new()
-	for _, side in SIDES do
-		-- A thigh, a long foot, toes with pads.
-		local knee, foot = side * (0.8 * w + 0.02), side * (0.86 * w + 0.12)
-		out:Add(ball(S, V(0.72, 0.88, 1.2), o.skin, 2):Turn(-18, side * 24, 0), knee, 0.48, -0.12)
-		out:Add(ball(S, V(0.5, 0.22, 0.95), o.deep, 1):Turn(0, side * 22, 0), foot, 0.12, 0.52)
-		for i = -1, 1 do
-			local a = rad(side * 22 + i * 26)
-			local toe = cel(make, ball(S, V(0.27, 0.2, 0.27), o.deep, 1))
-			small:Add(toe, foot + sin(a) * 0.55, 0.11, 0.52 + cos(a) * 0.55)
+local function frog(name, o)
+	star(name, function(make, S)
+		local w = o.wide or 1
+		local parts = P(
+			"0 0.74 -0.12 0.8, -0.4 1.28 0.1 0.62, 0.4 1.28 0.1 0.62, 0 1.24 0.2 0.7, -0.5 1.78 0.1 0.4, 0.5 1.78 0.1 0.4",
+			w
+		)
+		parts[1][4] *= w
+		local out =
+			S.puff(parts, { detail = o.detail or 4, blend = 0.13, centre = { 0, 1.08, 0 }, colour = o.skin })
+		bib(out, o.belly, 0.42, 0.6 * w, 0.55)
+		local small = S.new()
+		for _, side in SIDES do
+			-- A thigh, a long foot, toes with pads.
+			local knee, foot = side * (0.8 * w + 0.02), side * (0.86 * w + 0.12)
+			out:Add(ball(S, V(0.72, 0.88, 1.2), o.skin, 2):Turn(-18, side * 24, 0), knee, 0.48, -0.12)
+			out:Add(ball(S, V(0.5, 0.22, 0.95), o.deep, 1):Turn(0, side * 22, 0), foot, 0.12, 0.52)
+			for i = -1, 1 do
+				local a = rad(side * 22 + i * 26)
+				local toe = cel(S, ball(S, V(0.27, 0.2, 0.27), o.deep, 1))
+				small:Add(toe, foot + sin(a) * 0.55, 0.11, 0.52 + cos(a) * 0.55)
+			end
+			-- Arms: on the ground between the knees, or up in the air.
+			local arm = if o.up
+				then P("0.62 0.95 0.3, 1.1 1.25 0.45, 1.32 1.95 0.5", side)
+				else P("0.52 0.82 0.5, 0.6 0.42 0.82, 0.46 0.12 0.92", side * w)
+			out:Add(rod(S, arm, 0.16, o.skin, 6, 1))
+			local hand = arm[3]
+			local palm = cel(S, ball(S, V(0.5, if o.up then 0.42 else 0.24, 0.34), o.deep, 1))
+			small:Add(
+				palm,
+				hand[1],
+				hand[2] + (if o.up then 0.14 else 0),
+				hand[3] + (if o.up then 0.05 else 0.1)
+			)
+			local white, drawn = eye(S, o.big or 0.72, {
+				lid = o.lid,
+				clip = o.clip,
+				skin = o.skin,
+				colour = o.iris,
+				look = o.look or { -side * 0.25, 0 },
+			})
+			local at = V(side * 0.5 * w, 1.84, 0.26)
+			out:Add(white, at)
+			small:Add(drawn, at)
+			on(S, out, disc(S, 0.07, 0.09, INK, 7), side * 0.1, 1.44, small, 0.03)
 		end
-		-- Arms: on the ground between the knees, or up in the air.
-		local arm = if o.up
-			then P("0.62 0.95 0.3, 1.1 1.25 0.45, 1.32 1.95 0.5", side)
-			else {
-				{ side * 0.52 * w, 0.82, 0.5 },
-				{ side * 0.6 * w, 0.42, 0.82 },
-				{ side * 0.46 * w, 0.12, 0.92 },
-			}
-		out:Add(rod(S, arm, 0.16, o.skin, 6, 1))
-		local hand = arm[3]
-		local palm = cel(make, ball(S, V(0.5, if o.up then 0.42 else 0.24, 0.34), o.deep, 1))
-		small:Add(palm, hand[1], hand[2] + (if o.up then 0.14 else 0), hand[3] + (if o.up then 0.05 else 0.1))
-		local white, drawn = eye(make, o.big or 0.72, {
-			lid = o.lid,
-			clip = o.clip,
-			skin = o.skin,
-			colour = o.iris,
-			look = o.look or { -side * 0.25, 0 },
-		})
-		local at = V(side * 0.5 * w, 1.84, 0.26)
-		out:Add(white, at)
-		small:Add(drawn, at)
-		on(S, out, disc(S, 0.07, 0.09, INK, 7), side * 0.1, 1.44, small, 0.03)
-	end
-	cheeks(S, out, { 0, 0.78 * w }, 1.2, 0.36, small)
-	o.draw(S, out, small)
-	return toon(make, out, small, o.line or 0.11, { scale = o.scale, floor = 0 })
+		cheeks(S, out, { 0, 0.78 * w }, 1.2, 0.36, small)
+		o.draw(S, out, small)
+		return toon(make, out, small, o.line or 0.11, { scale = o.scale, floor = 0 })
+	end)
 end
 
--- ─── The leapfrog pond ───────────────────────────────────────────────────────────
+-- == The leapfrog pond ==
 star("pond", function(make, S)
 	local function shore(a)
 		return 4.6 + 0.3 * sin(2 * a + 1) + 0.18 * sin(3 * a)
@@ -561,7 +559,7 @@ star("pond", function(make, S)
 	out:Split(function(_, py)
 		return 0.26 - py
 	end, 0x3FA850)
-	for i, at in P("4.3 2.5 1.3, 3.4 3.6 0.85, -4.6 1.7 1.3, -4.9 0.4 0.8, 5.1 -1.1 1") do
+	for i, at in P("4.2 2.7 1.5, -3.9 3 1.6, 5.1 -1.1 1.1") do
 		local stone = ball(S, V(at[3] * 1.2, at[3] * 0.8, at[3]), if i % 2 == 0 then 0xDDE0F2 else STONE, 2)
 		out:Add(stone:Turn(0, i * 50, 0), at[1], 0.4, at[2])
 	end
@@ -571,24 +569,22 @@ star("pond", function(make, S)
 		S,
 		small,
 		0.4,
-		P(
-			"-2.3 -0.7 2.05 30 170, 3 -0.4 1.7 -40 100, 0.5 2.3 1.35 40 150, -1.9 3 0.75 -20 200, -1.9 3 1.1 60 170"
-		)
+		"-2.3 -0.7 2.05 30 170, 3 -0.4 1.7 -40 100, 0.5 2.3 1.35 40 150, -1.7 2.6 0.7 -20 200"
 	)
 	-- Reeds at the back.
-	for i, at in P("-3.5 -3.3 3.2, -2.8 -3.8 4.1, -4.1 -2.6 2.5") do
+	for i, at in P("-4.1 -2.7 3.4, -3.3 -3.6 4.7") do
 		local lean, tall = -0.16 * i, at[3]
 		local reed =
 			rod(S, { { 0, 0, 0 }, { 0.08, tall * 0.5, 0 }, { lean, tall, 0 } }, 0.09, LEAF, 5, 1, "open")
 		reed:Add(rod(S, { { lean * 0.7, tall - 0.75, 0 }, { lean, tall + 0.1, 0 } }, 0.26, 0xA8623C, 7))
 		out:Add(reed, at[1], 0.3, at[2])
-		small:Add(cel(make, leaf(S, "0 0 0, 0.3 1.2 0.1, 0.9 2 0.2", 0.22, FRESH)), at[1], 0.3, at[2] + 0.1)
+		small:Add(cel(S, leaf(S, "0 0 0, 0.3 1.2 0.1, 0.9 2 0.2", 0.22, FRESH)), at[1], 0.3, at[2] + 0.1)
 	end
 	-- No jumping in. Nobody here can read.
 	out:Add(rod(S, "0 0 0, 0.08 2.6 0", 0.16, WOOD, 6, 1, "open"), 3.5, 0.2, -3.3)
 	out:Add(rod(S, "0 0 -0.13, 0 0 0.13", 1.1, WHITE, 20, 1, "flat"), 3.6, 3.7, -3.3)
-	local sign = disc(S, 1.9, 1.9, RED, 22)
-	sign:Add(disc(S, 1.6, 1.6, 0xF7F9FF, 20), 0, 0, 0.02)
+	local sign = disc(S, 1.9, 1.9, RED, 18)
+	sign:Add(disc(S, 1.6, 1.6, 0xF7F9FF, 18), 0, 0, 0.02)
 	sign:Add(disc(S, 0.74, 0.44, LEAF, 14):Turn(0, 0, 24), -0.02, 0.02, 0.04)
 	sign:Add(disc(S, 0.36, 0.34, LEAF, 10), 0.36, 0.27, 0.04)
 	sign:Add(stroke(S, P("-0.3 -0.05, -0.62 0.02, -0.34 -0.3, -0.7 -0.4"), 0.15, LEAF), 0, 0, 0.04)
@@ -596,52 +592,23 @@ star("pond", function(make, S)
 	sign:Add(poly(S, P("-0.68 0.48, 0.48 -0.68, 0.68 -0.48, -0.48 0.68"), RED), 0, 0, 0.13)
 	small:Add(sign, 3.6, 3.7, -3.15)
 	-- The judge, and what he thinks of it.
-	duck(make, out, small, place(-4.5, 1.05, 1.75, 0, 35, 0), 1)
-	local card = place(-3.65, 2.35, 2, 0, 12, -7)
-	out:Add(rod(S, "-0.05 -1.15 0, 0 0 0", 0.07, WOOD, 5), card)
-	out:Add(box(S, 1.35, 1.05, 0.14, WHITE, 0.08), card * new(0, 0.35, 0))
-	local ten = stroke(S, P("-0.42 0.18, -0.25 0.32, -0.25 -0.3"), 0.17, RED)
-	ten:Add(disc(S, 0.52, 0.72, RED, 14), 0.2, 0, 0)
-	ten:Add(disc(S, 0.2, 0.38, WHITE, 10), 0.2, 0, 0.02)
-	small:Add(ten, card * new(0, 0.35, 0.1))
-	-- A goldfish who lives below and would like some sleep.
-	local fish = drop(ball(S, V(1.25, 1.25, 1.1), ORANGE, 3), function(_, py)
-		return py < -0.3
-	end)
-	for i = -1, 1 do
-		local fin =
-			{ { i * 0.12, 0.5, -0.1 }, { i * 0.3, 0.78, -0.16 }, { i * 0.5, 0.98 - 0.12 * abs(i), -0.2 } }
-		fish:Add(leaf(S, fin, 0.17, 0xFFC04A, 4))
-		if i ~= 0 then
-			fish:Add(
-				leaf(
-					S,
-					{ { i * 0.5, -0.1, 0.1 }, { i * 0.85, 0.02, 0.16 }, { i * 1.15, 0.3, 0.2 } },
-					0.24,
-					0xFFC04A,
-					4
-				)
-			)
-		end
-	end
-	local drawn = S.new()
-	on(
-		S,
-		fish,
-		mien(S, 0.88, { mood = "grump", iris = 0x3B5FC9, cheeks = 0xFF6F5A, lid = false }),
-		0,
-		0.1,
-		drawn,
-		0.03
-	)
-	out:Add(fish, -1.9, 0.6, 3)
-	small:Add(drawn, -1.9, 0.6, 3)
-	lawn(make, small, "1.6 5.3 0.8 1, -3 4.5 0.9, 5.5 0.9 0.9 2, -5.6 -0.9 1 3")
-	return toon(make, out, small, 0.12, { floor = 0 })
+	duck(S, out, small, place(-3.8, 1.2, 3, 0, 24, 0), 1.35)
+	local card = place(-5, 2.75, 2.3, 0, 10, -5)
+	out:Add(rod(S, "-0.05 -2.3 0, 0 0 0", 0.11, WOOD, 6), card)
+	out:Add(box(S, 2, 1.45, 0.16, WHITE, 0.1), card * new(0, 0.4, 0))
+	-- A one with a foot and a flag, a wide gap, a thin nought: read from far away.
+	local ten = bar(S, -0.5, 0, 0.19, 0.95, RED)
+	ten:Add(bar(S, -0.5, -0.42, 0.52, 0.14, RED))
+	ten:Add(poly(S, P("-0.58 0.47, -0.78 0.24, -0.68 0.14, -0.5 0.3"), RED))
+	ten:Add(disc(S, 0.72, 0.98, RED, 18), 0.42, 0, 0)
+	ten:Add(disc(S, 0.44, 0.68, WHITE, 16), 0.42, 0, 0.02)
+	small:Add(ten, card * new(0, 0.4, 0.11))
+	lawn(S, small, "1.6 5.3 0.9 1, 5.5 0.9 1 2")
+	return toon(make, out, small, 0.12, GROUND)
 end)
 -- A pad, its middle and the water line at the origin.
 inked("pond_pad", function(make, S)
-	local across = if make.rough then 14 else 20
+	local across = if S.Rough then 14 else 20
 	local pad = S.sheet(1, 1, {
 		cells = { across, 3 },
 		thick = 0.14,
@@ -681,100 +648,84 @@ inked("pond_lily", function(make, S)
 			out:Add(leaf(S, way, row[5], row[4], 4))
 		end, ring * 0.4)
 	end
-	local small = cel(make, ball(S, V(0.42, 0.36, 0.42), GOLD, 2)):Move(0, 0.34, 0)
+	local small = cel(S, ball(S, V(0.42, 0.36, 0.42), GOLD, 2)):Move(0, 0.34, 0)
 	return toon(make, out, small, 0.07, BARE)
 end)
 -- The king of the pond: heavy, pleased with himself. His leap is why the others fly.
-star("pond_frog_big", function(make)
-	return frog(make, {
-		skin = 0x45B85C,
-		belly = 0xEAF5A8,
-		deep = 0x2B8F58,
-		detail = 5,
-		wide = 1.2,
-		lid = 0.02,
-		clip = 0.12,
-		look = { 0.1, 0 },
-		iris = 0xE08A2E,
-		scale = 1.42,
-		line = 0.13,
-		draw = function(S, out, small)
-			local smile = P("-0.72 0.08, -0.45 -0.08, 0 -0.15, 0.45 -0.06, 0.76 0.2")
-			on(S, out, stroke(S, smile, 0.09, INK), 0, 1.22, small, 0.03)
-			on(S, out, stroke(S, P("-0.07 0.05, 0 -0.04, 0.07 0.05"), 0.05, 0xB7BC62), 0, 0.5, small, 0.03)
-			local crown = Bits.open(S, P("0.4 0, 0.45 0.32"), GOLD, 10, 0)
-			local at = place(0.06, 1.9, 0.02, 0, 0, -10)
-			Bits.around(5, function(a)
-				local c, s = cos(a) * 0.42, sin(a) * 0.42
-				crown:Add(rod(S, { { c, 0.2, s }, { c * 1.12, 0.62, s * 1.12 } }, function(t)
-					return 0.21 - 0.17 * t
-				end, GOLD, 4, 1, "open"))
-				small:Add(cel(make, ball(S, 0.18, RED, 1)), at * new(c * 1.14, 0.68, s * 1.14))
-			end, 0.3)
-			out:Add(crown, at)
-		end,
-	})
-end)
+frog("pond_frog_big", {
+	skin = 0x45B85C,
+	belly = 0xEAF5A8,
+	deep = 0x2B8F58,
+	detail = 5,
+	wide = 1.2,
+	lid = 0.02,
+	clip = 0.12,
+	look = { 0.1, 0 },
+	iris = 0xE08A2E,
+	scale = 1.68,
+	line = 0.13,
+	draw = function(S, out, small)
+		local smile = P("-0.72 0.08, -0.45 -0.08, 0 -0.15, 0.45 -0.06, 0.76 0.2")
+		on(S, out, stroke(S, smile, 0.09, INK), 0, 1.22, small, 0.03)
+		on(S, out, stroke(S, P("-0.07 0.05, 0 -0.04, 0.07 0.05"), 0.05, 0xB7BC62), 0, 0.5, small, 0.03)
+		local crown = Bits.open(S, P("0.4 0, 0.45 0.32"), GOLD, 10, 0)
+		local at = place(0.06, 1.9, 0.02, 0, 0, -10)
+		Bits.around(5, function(a)
+			local c, s = cos(a) * 0.42, sin(a) * 0.42
+			crown:Add(rod(S, { { c, 0.2, s }, { c * 1.12, 0.62, s * 1.12 } }, function(t)
+				return 0.21 - 0.17 * t
+			end, GOLD, 4, 1, "open"))
+			small:Add(cel(S, ball(S, 0.18, RED, 1)), at * new(c * 1.14, 0.68, s * 1.14))
+		end, 0.3)
+		out:Add(crown, at)
+	end,
+})
 -- The one who trained for this: goggles, a swimming ring, a shout.
-star("pond_frog_mid", function(make)
-	return frog(make, {
-		skin = FRESH,
-		belly = 0xF7FBC8,
-		deep = 0x4FAE3E,
-		lid = 0.5,
-		iris = 0x2E7FC2,
-		scale = 1.12,
-		draw = function(S, out, small)
-			on(S, out, Bits.mouth(S, 0.72, 0.42), 0, 1.3, small, 0.04)
-			local ring = hoop(S, 1.02, 0.25, WHITE, 20, true)
-			dye(ring, function(x, _, z)
-				return floor(atan2(z, x) / pi * 5 + 20) % 2 == 0 and RED
-			end)
-			out:Add(ring:Turn(9, 0, 5), 0, 0.66, 0.04)
-			for _, side in SIDES do
-				small:Add(cel(make, hoop(S, 0.36, 0.09, ORANGE, 13, false, 4)), side * 0.5, 1.84, 0.45)
-				small:Add(
-					cel(
-						make,
-						rod(
-							S,
-							P("0.84 1.86 0.42, 0.98 1.84 0, 0.6 1.9 -0.42, 0 1.92 -0.5", side),
-							0.07,
-							ORANGE,
-							4
-						)
-					)
-				)
-			end
-			small:Add(cel(make, rod(S, "-0.16 1.86 0.5, 0.16 1.86 0.5", 0.07, ORANGE, 4)))
-		end,
-	})
-end)
+frog("pond_frog_mid", {
+	skin = FRESH,
+	belly = 0xF7FBC8,
+	deep = 0x4FAE3E,
+	lid = 0.5,
+	iris = 0x2E7FC2,
+	scale = 1.22,
+	draw = function(S, out, small)
+		on(S, out, Bits.mouth(S, 0.72, 0.42), 0, 1.3, small, 0.04)
+		local ring = hoop(S, 1.02, 0.25, WHITE, 20, true)
+		dye(ring, function(x, _, z)
+			return floor(atan2(z, x) / pi * 5 + 20) % 2 == 0 and RED
+		end)
+		out:Add(ring:Turn(9, 0, 5), 0, 0.66, 0.04)
+		for _, side in SIDES do
+			small:Add(cel(S, hoop(S, 0.36, 0.09, ORANGE, 13, false, 4)), side * 0.5, 1.84, 0.45)
+			local strap = P("0.84 1.86 0.42, 0.98 1.84 0, 0.6 1.9 -0.42, 0 1.92 -0.5", side)
+			small:Add(cel(S, rod(S, strap, 0.07, ORANGE, 4)))
+		end
+		small:Add(cel(S, rod(S, "-0.16 1.86 0.5, 0.16 1.86 0.5", 0.07, ORANGE, 4)))
+	end,
+})
 -- The smallest. Water wings on, both arms up, not at all sure.
-star("pond_frog_small", function(make)
-	return frog(make, {
-		skin = 0xD3EE58,
-		belly = 0xFFFBDD,
-		deep = 0x9CC63A,
-		big = 0.88,
-		lid = 0.8,
-		up = true,
-		look = { -0.3, 0.35 },
-		iris = 0x8E54C9,
-		scale = 0.9,
-		line = 0.1,
-		draw = function(S, out, small)
-			local mouth = disc(S, 0.3, 0.36, INK, 14)
-			mouth:Add(disc(S, 0.18, 0.15, 0xE0526E, 10), 0, -0.08, 0.02)
-			on(S, out, mouth, 0, 1.12, small, 0.04)
-			for _, side in SIDES do
-				out:Add(hoop(S, 0.2, 0.17, DEEP, 10, true):Turn(0, 0, -side * 20), side * 1.19, 1.5, 0.47)
-			end
-		end,
-	})
-end)
+frog("pond_frog_small", {
+	skin = 0xD3EE58,
+	belly = 0xFFFBDD,
+	deep = 0x9CC63A,
+	big = 0.88,
+	lid = 0.8,
+	up = true,
+	look = { -0.3, 0.35 },
+	iris = 0x8E54C9,
+	scale = 1,
+	line = 0.1,
+	draw = function(S, out, small)
+		local mouth = disc(S, 0.3, 0.36, INK, 14)
+		mouth:Add(disc(S, 0.18, 0.15, 0xE0526E, 10), 0, -0.08, 0.02)
+		on(S, out, mouth, 0, 1.12, small, 0.04)
+		for _, side in SIDES do
+			out:Add(hoop(S, 0.2, 0.17, DEEP, 10, true):Turn(0, 0, -side * 20), side * 1.19, 1.5, 0.47)
+		end
+	end,
+})
 
--- ─── The snail with a garden ─────────────────────────────────────────────────────
+-- == The snail with a garden ==
 -- Where it walks: a shining trail, and what fell off on the last round.
 inked("snail_ground", function(make, S)
 	local small = S.new()
@@ -793,32 +744,31 @@ inked("snail_ground", function(make, S)
 		end
 		small:Add(trail:Calm(0.95):Minor())
 	end
-	local radish = ball(S, V(0.85, 0.85, 0.8), DEEP, 2)
-	radish:Split(function(_, py)
-		return -0.2 - py
+	local out = ball(S, V(1.1, 1.1, 1.05), DEEP, 3)
+	out:Split(function(_, py)
+		return -0.26 - py
 	end, WHITE)
-	local out = S.new()
-	out:Add(radish:Turn(0, 0, 65), -3.6, 0.38, 3)
+	out:Turn(0, 0, 65):Move(-3.6, 0.5, 3)
 	for i = -1, 1 do
-		local way = { { -0.36, 0, 0 }, { -0.75, 0.2, i * 0.2 }, { -1.15, 0.1, i * 0.4 } }
-		small:Add(cel(make, leaf(S, way, 0.17, LEAF)), -3.6, 0.55, 3)
+		local way = { { -0.45, 0, 0 }, { -0.9, 0.25, i * 0.25 }, { -1.4, 0.1, i * 0.5 } }
+		small:Add(cel(S, leaf(S, way, 0.22, LEAF)), -3.6, 0.7, 3)
 	end
-	lawn(make, small, "3.9 2.6 0.9 1, -4.6 -1.2 0.9, 0.6 3.5 0.7, 4.6 -1.7 1 3")
-	return toon(make, out, small, 0.09, { floor = 0 })
+	lawn(S, small, "-4.7 -1.2 1 1, 4.8 -1.7 1 3")
+	return toon(make, out, small, 0.09, GROUND)
 end)
 -- It walks towards +x and looks at who stands before it. Its bed lies 4.6 studs up, its middle at x = -0.8.
 star("snail", function(make, S)
-	local skin = 0xFF9FBE
+	local skin = 0xFF9DAF
 	local way = "-4.8 0.1 -0.3, -3.2 0.42 -0.2, -0.8 0.6 0, 1.6 0.68 0.1, 2.9 1.1 0.5, 3.4 2 1, 3.45 2.7 1.15"
 	local out = rod(S, way, function(t)
 		return 0.2 + 1.05 * sin(min(1, t * 1.9) * pi / 2) - 0.35 * max(0, t - 0.6) / 0.4
 	end, skin, 11, 2)
 	-- The frill it walks on.
 	out:Split(function(px, py)
-		return if px > 3 then -1 else 0.5 + 0.13 * sin(px * 4) - py
-	end, 0xFFDDE6)
+		return if px > 3 then -1 else 0.62 + 0.15 * sin(px * 3.4) - py
+	end, 0xFFF0CF)
 	-- The shell: round below, a flower pot on top.
-	local shell = S.ball(V(5.1, 4.2, 4), 5, 2.3):Soft(180):Paint(0x57C2EE)
+	local shell = S.ball(V(5.1, 4.2, 4), 6, 2.3):Soft(180):Paint(0x57C2EE)
 	drop(shell, function(_, py)
 		return py > 1.62
 	end)
@@ -834,89 +784,52 @@ star("snail", function(make, S)
 	out:Add(rod(S, path, function(t)
 		return 0.31 - 0.15 * t
 	end, 0xFFE98A, 5, 1))
-	out:Add(
-		hoop(S, 1, 0.27, 0xF0814C, 18, true, 6):Warp(function(px, py, pz)
-			local far = sqrt(px * px + pz * pz)
-			return px / far * (1.3 + far), py + 4.38, pz / far * (0.85 + far)
-		end),
-		-0.8,
-		0,
-		0
-	)
-	local bed = drop(ball(S, V(4.6, 0.95, 3.7), SOIL, 4), function(_, py)
-		return py < 0.05
+	local pot = hoop(S, 1, 0.27, 0xF0814C, 18, true, 6)
+	pot:Warp(function(px, py, pz)
+		local far = sqrt(px * px + pz * pz)
+		return px / far * (1.3 + far), py + 4.38, pz / far * (0.85 + far)
 	end)
+	out:Add(pot, -0.8, 0, 0)
+	local bed = drop(ball(S, V(4.6, 0.95, 3.7), SOIL, 4), under(0.05))
 	out:Add(bed, -0.8, 4.28, 0)
 	-- The fence: around the back, open to whoever looks.
 	local rail = {}
-	for i = 0, 8 do
-		local a = rad(164 + 212 * i / 8)
+	for i = 0, 6 do
+		local a = rad(166 + 208 * i / 6)
 		local fx, fz = -0.8 + cos(a) * 2.28, sin(a) * 1.84
 		rail[i + 1] = { fx, 5.05, fz }
 		out:Add(
-			S.slab(P("-0.2 0, 0.2 0, 0.2 0.95, 0 1.2, -0.2 0.95"), 0.13, { colour = WHITE }),
+			S.slab(P("-0.28 0, 0.28 0, 0.28 1.05, 0 1.35, -0.28 1.05"), 0.15, { colour = WHITE }),
 			new(fx, 4.35, fz) * angles(0, pi / 2 - a, rad(4 * sin(i * 2.6)))
 		)
 	end
-	small:Add(cel(make, rod(S, rail, 0.07, 0xE3E8F7, 4)))
-	-- Lettuce.
-	for i, at in P("-2.35 -0.25 0.95, 0.95 -0.15 0.95") do
-		local salad = ball(S, V(0.62, 0.6, 0.62), 0xB9F07A, 2):Move(0, 0.24, 0)
-		Bits.around(5, function(a, n)
-			local c, s = cos(a), sin(a)
-			local curl =
-				{ { c * 0.1, 0, s * 0.1 }, { c * 0.46, 0.2, s * 0.46 }, { c * 0.62, 0.58, s * 0.62 } }
-			salad:Add(leaf(S, curl, 0.33, if n % 2 == 0 then FRESH else 0x9BE45F, 4))
-		end, i)
-		small:Add(cel(make, salad:Scale(at[3])), at[1], 4.6, at[2])
-	end
-	-- A rope ladder for the gardener.
-	for _, side in SIDES do
-		local rope = {}
-		for i = 0, 4 do
-			local py = 4.45 - i * 0.52
-			rope[i + 1] = { -2.35 + side * 0.34, py, (out:Front(-2.35 + side * 0.34, py) or 1) + 0.08 }
-		end
-		small:Add(cel(make, rod(S, rope, 0.055, STRAW, 3, 1, "open")))
-	end
-	for i = 0, 3 do
-		local py = 4.1 - i * 0.5
-		local depth = (out:Front(-2.35, py) or 1) + 0.1
-		small:Add(cel(make, rod(S, { { -2.8, py, depth }, { -1.9, py, depth } }, 0.08, WOOD, 4, 1, "flat")))
-	end
-	for i, at in P("1.95 1.15 0.46, 1.5 0.85 0.28, -3.3 0.75 0.4, 2.45 0.85 0.3, -3.9 0.62 0.24") do
-		on(S, out, disc(S, at[3], at[3] * (0.8 + 0.05 * i), 0xFF86AB, 11), at[1], at[2], small, 0.04)
+	small:Add(cel(S, rod(S, rail, 0.07, 0xE3E8F7, 4)))
+	for i, at in P("1.95 1.3 0.55, 1.45 1.05 0.32, -3.2 0.95 0.5, 2.55 1.1 0.36, -3.8 0.85 0.3") do
+		on(S, out, disc(S, at[3], at[3] * (0.8 + 0.05 * i), 0xFF6F96, 11), at[1], at[2], small, 0.04)
 	end
 	-- The head, half turned to us, and one cheek full of something green.
 	local face = S.new()
 	local head = ball(S, V(2.7, 2.3, 2.4), skin, 5):Turn(0, 0, 9)
 	head:Add(ball(S, V(0.9, 0.85, 0.75), skin, 2), 0.84, -0.3, 0.78)
-	on(
-		S,
-		head,
-		stroke(S, P("-0.55 0.04, -0.2 -0.12, 0.12 -0.1, 0.36 0.06"), 0.11, INK),
-		-0.05,
-		-0.3,
-		face,
-		0.05
-	)
+	local smile = stroke(S, P("-0.55 0.04, -0.2 -0.12, 0.12 -0.1, 0.36 0.06"), 0.11, INK)
+	on(S, head, smile, -0.05, -0.3, face, 0.05)
 	cheeks(S, head, { 0, 0.92 }, -0.14, 0.52, face, DEEP)
 	for i, at in P("0.26 -0.36 1.14 24, 0.06 -0.4 1.14 -8") do
 		local bite =
 			leaf(S, "0 0.05 0, 0.12 -0.34 0.2, 0.3 -0.8 0.16", 0.3, if i == 1 then FRESH else LEAF, 5, 1)
-		face:Add(cel(make, bite), place(at[1], at[2], at[3], 0, 0, at[4]))
+		face:Add(cel(S, bite), place(at[1], at[2], at[3], 0, 0, at[4]))
 	end
-	local where = place(3.5, 3, 1.3, 0, 24, 0)
+	local where = place(3.75, 3.2, 1.45, 0, 24, 0)
 	for _, side in SIDES do
 		head:Add(rod(S, P("0.5 0.85 0.1, 0.62 1.4 0.12, 0.6 1.9 0.15", side), 0.2, skin, 7, 1, "open"))
 		local white, drawn =
-			eye(make, 1.25, { lid = 0.3, skin = skin, look = { -0.5, 0.35 }, colour = 0x7A4BC2 })
+			eye(S, 1.25, { lid = 0.3, skin = skin, look = { -0.5, 0.35 }, colour = 0x7A4BC2 })
 		head:Add(white, side * 0.64, 2.15, 0.2)
 		face:Add(drawn, side * 0.64, 2.15, 0.2)
 	end
-	out:Add(head, where)
-	small:Add(face, where)
-	return toon(make, out, small, 0.13, { floor = 0 })
+	out:Add(head:Scale(1.26), where)
+	small:Add(face:Scale(1.26), where)
+	return toon(make, out, small, 0.13, GROUND)
 end)
 -- Its shoulders in the soil at the origin, a long tip below: there is room to duck.
 local function carrot(name, profile, colour, face, size, y, leaves)
@@ -968,7 +881,7 @@ star("snail_scare", function(make, S)
 		-- Straw for hands, buttons for eyes.
 		for i = -1, 1 do
 			local way = { { side * 1.3, 1.55, 0.1 }, { side * 1.8, 1.56 + i * 0.26, 0.14 } }
-			small:Add(cel(make, rod(S, way, 0.07, STRAW, 4, 1, "point")))
+			small:Add(cel(S, rod(S, way, 0.07, STRAW, 4, 1, "point")))
 		end
 		local button = disc(S, 0.42, 0.42, INK, 14)
 		button:Add(disc(S, 0.33, 0.33, if side < 0 then 0x4A7BE8 else 0x4FBF6A, 14), 0, 0, 0.02)
@@ -997,7 +910,7 @@ star("snail_scare", function(make, S)
 	return toon(make, out, small, 0.1)
 end)
 
--- ─── The rain cloud on a string ──────────────────────────────────────────────────
+-- == The rain cloud on a string ==
 star("cloud_post", function(make, S)
 	local out = rod(S, "-3.4 -0.2 0.4, -3.46 1.4 0.4, -3.4 2.7 0.4", function(t)
 		return 0.48 - 0.06 * t
@@ -1005,57 +918,37 @@ star("cloud_post", function(make, S)
 	out:Add(hoop(S, 0.48, 0.13, RED, 12, true), -3.42, 2.2, 0.4)
 	out:Add(hoop(S, 0.26, 0.08, 0xD3D9F0, 10), -3.35, 1.98, 0.92)
 	local small = S.new()
-	small:Add(
-		pool(S, function(a)
-			return 2.6 + 0.25 * sin(3 * a) + 0.16 * sin(5 * a + 1)
-		end, 0.03),
-		0.7,
-		0,
-		0.3
-	)
+	local function shore(a)
+		return 2.6 + 0.25 * sin(3 * a) + 0.16 * sin(5 * a + 1)
+	end
+	small:Add(pool(S, shore, 0.03), 0.7, 0, 0.3)
 	ripples(
 		S,
 		small,
 		0.12,
-		P(
-			"-0.3 0.9 0.62 0 200, -0.3 0.9 0.95 30 170, 1.7 -0.6 0.6 -30 160, 0.9 2 0.35 0 220, 1.7 0.9 0.5 0 200"
-		)
+		"-0.3 0.9 0.62 0 200, -0.3 0.9 0.95 30 170, 1.7 -0.6 0.6 -30 160, 0.9 2 0.35 0 220, 1.7 0.9 0.5 0 200"
 	)
 	-- A bowl, as every good dog has one, with its picture on it.
 	local rim = P("1 0, 0.93 0.32, 0.76 0.66, 0.62 0.62, 0.58 0.4")
 	out:Add(Bits.open(S, rim, RED, 16, 1, { soft = 60 }), -3.2, 0, 2.5)
 	small:Add(disc(S, 1.2, 1.2, SKY, 14):Turn(-90, 0, 0), -3.2, 0.53, 2.5)
-	ripples(S, small, 0.56, P("-3.2 2.5 0.28 20 200"))
+	ripples(S, small, 0.56, "-3.2 2.5 0.28 20 200")
 	local tag = disc(S, 0.24, 0.24, WHITE, 9):Move(-0.16, -0.02, 0)
-	tag:Add(disc(S, 0.32, 0.32, WHITE, 10), 0.02, 0.06, 0)
+	tag:Add(disc(S, 0.32, 0.32, WHITE, 9), 0.02, 0.06, 0)
 	tag:Add(disc(S, 0.24, 0.24, WHITE, 9), 0.2, -0.02, 0)
 	tag:Add(bar(S, 0.02, -0.08, 0.36, 0.12, WHITE))
 	on(S, out, tag, -3.2, 0.3, small, 0.05)
-	-- Boots: one stands, one gave up.
-	for i, at in P("4.1 0 -0.5 8 0, 3.7 0.36 2.2 -30 86") do
-		local spot = place(at[1], at[2], at[3], 0, at[4], at[5])
-		local boot = rod(S, "0 0.2 0, 0 1.25 0", 0.38, BUTTER, 9, 1, "open")
-		boot:Add(ball(S, V(0.82, 0.72, 1.35), BUTTER, 2), 0, 0.32, 0.28)
-		boot:Add(hoop(S, 0.38, 0.11, ORANGE, 9, true, 4), 0, 1.25, 0)
-		out:Add(boot, spot)
-		small:Add(disc(S, 0.7, 0.7, 0x7A4A1E, 11):Turn(-90, 0, 0), spot * new(0, 1.27, 0))
-		if i == 1 then
-			small:Add(cel(make, rod(S, "0 1 0, 0 1.75 0.05", 0.06, LEAF, 4)), spot)
-			small:Add(cel(make, Bits.flower(S, 0.8, PINK)):Turn(40, 0, 0), spot * new(0, 1.75, 0.1))
-		end
-	end
-	duck(make, out, small, place(-0.3, 0.12, 0.9, 0, -24, -5), 0.95)
-	lawn(make, small, "-4.2 0.9 0.9, -2.6 0.9 0.75 1, 4.9 0.2 1, -1.6 -2.3 0.9 3, 2.5 3 0.7")
-	return toon(make, out, small, 0.12, { floor = 0 })
+	lawn(S, small, "-4.3 0.9 0.9, 4.6 1.6 1 2")
+	return toon(make, out, small, 0.12, GROUND)
 end)
--- Its middle at the origin; the leash is tied to the knot of its scarf at (-1.2, -1, 1.5).
+-- Its middle at the origin; the leash is tied to the knot of its scarf at (-1.5, -1.24, 2.1).
 star("cloud", function(make, S)
 	local grey = 0xCBD8F8
 	local out = S.bunch(
 		P(
 			"0 0 0.35 1.85, -1.95 -0.35 0.05 1.2, 1.95 -0.3 0.05 1.25, -1.15 0.95 -0.25 1.25, 0.85 1.2 -0.3 1.4, -2.95 -0.7 -0.1 0.68, 2.95 -0.65 0 0.75, 0 -0.3 -1 1.35"
 		),
-		{ detail = 5, colour = grey, soft = 180 }
+		{ detail = 6, colour = grey, soft = 180 }
 	)
 	-- One curl that never lies down.
 	out:Add(rod(S, "0.5 2.4 0, 0.35 2.95 0.1, 0.85 3.3 0.1, 1.15 2.95 0.15, 0.85 2.8 0.2", function(t)
@@ -1069,7 +962,7 @@ star("cloud", function(make, S)
 	gleam(S, out, -0.1, 0.48, 0.18, small)
 	local drip =
 		Bits.pot(S, P("0 -0.2, 0.12 -0.08, 0.09 0.08, 0 0.26"), 0x5FBDF5, 7, { soft = 180, smooth = 1 })
-	small:Add(cel(make, drip), 0.2, -0.06, 2.42)
+	small:Add(cel(S, drip), 0.2, -0.06, 2.42)
 	-- So it got a scarf, and the leash is tied to that.
 	local band = {}
 	for i = 0, 9 do
@@ -1094,14 +987,14 @@ star("cloud", function(make, S)
 	out:Add(tail)
 	out:Add(ball(S, V(0.62, 0.62, 0.5), RED, 2), -1.2, -1, 1.85)
 	small:Add(bar(S, 0, 0, 0.68, 0.2, CREAM):Turn(0, 0, -4), -1.32, -2.02, 1.88)
-	return toon(make, out, small, 0.14, { trim = false, shade = 0.2 })
+	return toon(make, out, small, 0.15, { trim = false, shade = 0.2, scale = 1.24 })
 end)
 -- From the ring on the post, at the origin, up to the knot of the scarf.
 inked("cloud_string", function(make, S)
 	local blue = 0x3F7BE8
 	local out = rod(
 		S,
-		"0 0 0, 0.35 -0.75 0.25, 1.05 -0.35 0.4, 1.7 1.2 0.5, 2.4 2.9 0.7, 2.85 4.1 0.95",
+		"0 0 0, 0.35 -0.75 0.25, 1.05 -0.35 0.4, 1.6 1.1 0.55, 2.2 2.7 0.9, 2.56 3.88 1.4",
 		0.1,
 		blue,
 		5,
@@ -1111,7 +1004,7 @@ inked("cloud_string", function(make, S)
 	out:Add(hoop(S, 0.22, 0.08, blue, 9), 0.14, -0.32, 0.1)
 	return toon(make, out, nil, 0.08, BARE)
 end)
--- She has never had it so good. Her foot at the origin.
+-- She never had it so good. Her foot at the origin.
 star("cloud_daisy", function(make, S)
 	local out = rod(S, "0 -0.1 0, 0.14 0.9 0, 0 1.9 0", 0.17, LEAF, 7, 2, "open")
 	for _, side in SIDES do
@@ -1139,15 +1032,13 @@ star("cloud_daisy", function(make, S)
 		}))
 	end)
 	local face = S.new()
-	local middle = drop(ball(S, V(1.6, 1.55, 0.85), GOLD, 4), function(_, _, pz)
-		return pz < -0.1
-	end)
+	local middle = drop(ball(S, V(1.6, 1.55, 0.85), GOLD, 4), behind(-0.1))
 	on(S, middle, mien(S, 1.14, { mood = "laugh", cheeks = 0xFF9A4A }), 0, 0.02, face, 0.04)
 	head:Add(middle, 0, 0, 0.12)
 	out:Add(head, tilt)
 	local small = S.new()
 	small:Add(face, tilt * new(0, 0, 0.12))
-	return toon(make, out, small, 0.09, BARE)
+	return toon(make, out, small, 0.11, { trim = false, scale = 1.2 })
 end)
 -- Five drops on their way, the cloud's belly at the origin.
 inked("cloud_drops", function(make, S)
@@ -1156,12 +1047,8 @@ inked("cloud_drops", function(make, S)
 		local size = 0.95 + 0.3 * (i % 2)
 		local line = P("0 -0.3, 0.2 -0.2, 0.22 0, 0.09 0.28, 0 0.5")
 		out:Add(Bits.pot(S, line, 0x5FBDF5, 7, { smooth = 1, soft = 180 }):Scale(size), at[1], at[2], at[3])
-		small:Add(
-			disc(S, 0.09 * size, 0.15 * size, WHITE, 8),
-			at[1] - 0.07,
-			at[2] + 0.02,
-			at[3] + 0.24 * size
-		)
+		local light = disc(S, 0.09 * size, 0.15 * size, WHITE, 8)
+		small:Add(light, at[1] - 0.07, at[2] + 0.02, at[3] + 0.24 * size)
 	end
 	return toon(make, out, small, 0.07, BARE)
 end)
@@ -1174,7 +1061,7 @@ end)
 inked("cloud_rainbow", function(make, S)
 	local tones = { 0xFF6B6B, 0xFFA94D, 0xFFE066, 0x7ED957, 0x5CB8FF, 0xB98CFF }
 	local arch = S.sheet(1, 1, {
-		cells = if make.rough then { 14, 1 } else { 18, 6 },
+		cells = if S.Rough then { 14, 1 } else { 18, 6 },
 		thick = 0.5,
 		at = function(u, v)
 			local a, r = pi * u, 5.4 - 2.3 * v
@@ -1187,16 +1074,13 @@ inked("cloud_rainbow", function(make, S)
 	local out = S.new()
 	out:Add(arch)
 	for _, side in SIDES do
-		out:Add(S.bunch({
-			{ side * 4.25, 0.35, 0.1, 1 },
-			{ side * 3.35, 0.2, 0.25, 0.68 },
-			{ side * 5.1, 0.2, 0.2, 0.72 },
-		}, { detail = 3, colour = WHITE, soft = 180 }))
+		local puffs = P("4.25 0.35 0.1 1, 3.35 0.2 0.25 0.68, 5.1 0.2 0.2 0.72", side)
+		out:Add(S.bunch(puffs, { detail = 3, colour = WHITE, soft = 180 }))
 	end
 	return toon(make, out, nil, 0.11, { trim = false, floor = 0 })
 end)
 
--- ─── The bee post office ─────────────────────────────────────────────────────────
+-- == The bee post office ==
 star("bee_post", function(make, S)
 	local small, out, dark = S.new(), S.new(), 0x53395C
 	-- The post box: a hive with stripes, and its slot is its mouth.
@@ -1208,9 +1092,7 @@ star("bee_post", function(make, S)
 		1,
 		{ soft = 180 }
 	)
-	hive:Paint(dark, function(_, py)
-		return py < 0.55
-	end)
+	hive:Paint(dark, under(0.55))
 	hive:Split(function(_, py)
 		return max(0.5 - py, 0.27 - abs(py - 1.3))
 	end, dark, GOLD)
@@ -1230,11 +1112,8 @@ star("bee_post", function(make, S)
 	-- The counter, and what drips from it when bees are in a hurry.
 	out:Add(box(S, 3.9, 1.8, 1.1, 0xEBA55C, 0.12), 0.75, 0.9, 0.55)
 	out:Add(box(S, 4.3, 0.36, 1.6, 0xFFC52E, 0.14), 0.75, 1.95, 0.6)
-	for _, at in P("-0.75 0.62, -0.4 0.34, 1.75 0.45, 2.1 0.8") do
-		out:Add(rod(S, { { at[1], 1.95, 1.32 }, { at[1], 1.84 - at[2], 1.32 } }, 0.16, 0xFFC52E, 6))
-	end
-	for i = -1, 1 do
-		small:Add(bar(S, 0.75 + i * 1.2, 0.72, 0.06, 1.3, 0xC07A38), 0, 0, 1.12)
+	for _, at in P("-0.7 0.6, 2 0.8") do
+		out:Add(rod(S, { { at[1], 1.95, 1.32 }, { at[1], 1.84 - at[2], 1.32 } }, 0.24, 0xFFC52E, 7))
 	end
 	local stamp = bar(S, 0, 0, 0.92, 0.92, WHITE)
 	stamp:Add(bar(S, 0, 0, 0.74, 0.74, 0xFF9FC0), 0, 0, 0.02)
@@ -1242,14 +1121,14 @@ star("bee_post", function(make, S)
 	small:Add(stamp, place(0.15, 0.82, 1.14, 0, 0, 6))
 	-- Two posts and a roof of cloth.
 	for _, side in SIDES do
-		out:Add(rod(S, P("1.95 0 -0.4, 1.95 5.95 -0.4", side), 0.16, WHITE, 6, 1, "open"), 0.75, 0, 0)
+		out:Add(rod(S, P("1.95 0 -0.4, 1.95 6.6 -0.4", side), 0.16, WHITE, 6, 1, "open"), 0.75, 0, 0)
 	end
 	local cloth = S.sheet(1, 1, {
-		cells = { 18, if make.rough then 2 else 3 },
+		cells = { 18, if S.Rough then 2 else 3 },
 		thick = 0.14,
 		at = function(u, v)
 			local wave = if v > 0.9 then -0.2 * abs(sin(u * 6 * pi)) - 0.05 else 0
-			return (u - 0.5) * (4.6 + 0.5 * v), 6.45 - 0.55 * v - 0.5 * v * v + wave, -0.75 + 2.3 * v
+			return (u - 0.5) * (4.6 + 0.5 * v), 7.1 - 0.55 * v - 0.5 * v * v + wave, -0.75 + 2.3 * v
 		end,
 	})
 	dye(cloth, function(x, _, z)
@@ -1259,8 +1138,7 @@ star("bee_post", function(make, S)
 	out:Add(cloth:Soft(180), 0.75, 0, 0)
 	-- Parcels. One of them looks back.
 	out:Add(box(S, 1.35, 1.1, 1.1, 0xE3A868, 0.1):Turn(0, 14, 0), 2.1, 2.67, 0.35)
-	out:Add(box(S, 0.85, 0.62, 0.8, SKY, 0.1):Turn(0, -20, 0), 2, 3.53, 0.35)
-	small:Add(cel(make, bow(S, 0.8, DEEP)), 2, 3.95, 0.45)
+	small:Add(cel(S, bow(S, 1, DEEP)), 2.1, 3.4, 0.45)
 	local hole = disc(S, 0.95, 0.52, 0x2A1A2E, 16)
 	for _, side in SIDES do
 		local look = disc(S, 0.27, 0.36, WHITE, 11)
@@ -1269,18 +1147,14 @@ star("bee_post", function(make, S)
 		hole:Add(look, side * 0.19, 0, 0.03)
 	end
 	small:Add(hole, place(2.1, 2.72, 0.35, 0, 14, 0) * new(0, 0, 0.58))
-	local gift = place(-1.35, 0.5, 2, 0, 24, 0)
-	out:Add(box(S, 1.25, 1, 1, PINK, 0.1), gift)
-	small:Add(bar(S, 0, 0, 0.2, 0.98, WHITE), gift * new(0, 0, 0.52))
-	small:Add(cel(make, bow(S, 0.85, RED)), gift * new(0, 0.65, 0))
-	lawn(make, small, "-4.9 1.4 1 1, -1.9 0.9 0.7, 3.1 1.1 0.7 2, -2.5 2.4 0.7")
-	return toon(make, out, small, 0.12, { floor = 0 })
+	lawn(S, small, "-5 1.4 1.1 1, -1.6 1.6 0.9")
+	return toon(make, out, small, 0.12, GROUND)
 end)
 -- Hangs from its hinge at the origin.
 inked("bee_flap", function(make, S)
 	local out = box(S, 1.74, 0.48, 0.13, ORANGE, 0.08):Move(0, -0.2, 0.02)
 	out:Add(rod(S, "-0.86 0.03 0, 0.86 0.03 0", 0.1, 0xE0701F, 6))
-	local small = cel(make, ball(S, V(0.32, 0.17, 0.18), WHITE, 1)):Move(0, -0.3, 0.13)
+	local small = cel(S, ball(S, V(0.32, 0.17, 0.18), WHITE, 1)):Move(0, -0.3, 0.13)
 	return toon(make, out, small, 0.08, BARE)
 end)
 -- The clerk. Stands on her box behind the counter; her feet at the origin.
@@ -1299,9 +1173,7 @@ star("bee_bee", function(make, S)
 	-- The cap of the post: blue, with a peak.
 	local cap =
 		Bits.open(S, P("0.72 0, 0.76 0.26, 0.98 0.54, 0.72 0.74, 0 0.82"), 0x4A8BF5, 14, 1, { soft = 60 })
-	cap:Paint(0x2C55B8, function(_, py)
-		return py < 0.27
-	end)
+	cap:Paint(0x2C55B8, under(0.27))
 	cap:Add(ball(S, V(1.25, 0.15, 0.8), 0x2C55B8, 2), 0, 0.05, 0.62)
 	local tilt = place(0.05, 2.72, 0.12, -7, 0, -8)
 	out:Add(cap, tilt)
@@ -1322,11 +1194,11 @@ star("bee_bee", function(make, S)
 	out:Add(rod(S, "-0.95 1.05 1.2, -0.95 1.7 1.2", 0.1, WOOD, 5, 1, "open"))
 	out:Add(ball(S, 0.36, WOOD, 2), -0.95, 1.8, 1.2)
 	out:Add(rod(S, "-0.95 0.92 1.2, -0.95 1.12 1.2", 0.32, RED, 11, 1, "flat"))
-	return toon(make, out, small, 0.11)
+	return toon(make, out, small, 0.12, { scale = 1.24 })
 end)
 -- First in the queue: what he sends is bigger than he is.
 star("bee_beetle_parcel", function(make, S)
-	local dark, coat = 0x3FB9B0, 0x74E6CB
+	local dark, coat = 0x58CDC2, 0x9AF2DC
 	local out = ball(S, V(1.8, 2, 1.65), coat, 3):Move(0, 1.2, -0.1)
 	out:Add(ball(S, V(1.65, 1.38, 1.4), dark, 4), 0, 2.78, 0.05)
 	for _, side in SIDES do
@@ -1341,17 +1213,14 @@ star("bee_beetle_parcel", function(make, S)
 	local small = S.new()
 	small:Add(bar(S, 0, 0, 0.26, 1.48, DEEP), front * new(0.35, 0, 0.57))
 	small:Add(bar(S, 0, 0, 1.83, 0.26, DEEP), front * new(0, 0.1, 0.58))
-	small:Add(cel(make, bow(S, 1, DEEP)), front * new(0.35, 0.92, 0.25))
+	small:Add(cel(S, bow(S, 1, DEEP)), front * new(0.35, 0.92, 0.25))
 	small:Add(heart(S, 0.36, RED), front * new(-0.5, -0.34, 0.58))
-	local mood = { mood = "smile", iris = 0xE08A2E, brows = true, cheeks = 0xFF8FA3 }
+	local mood = { mood = "smile", iris = 0xE08A2E, cheeks = 0xFF8FA3 }
 	on(S, out, mien(S, 1.2, mood), 0, 2.68, small, 0.05)
 	for _, side in SIDES do
-		small:Add(cel(make, ball(S, 0.34, dark, 1)), side * 0.95, 0.88, 1.35)
-		for i, at in P("0.74 1.72, 0.8 1.1") do
-			on(S, out, disc(S, 0.3, 0.3, GOLD, 10), side * at[1], at[2] + 0.05 * i, small, 0.04, true)
-		end
+		small:Add(cel(S, ball(S, 0.34, dark, 1)), side * 0.95, 0.88, 1.35)
 	end
-	return toon(make, out, small, 0.11, { floor = 0 })
+	return toon(make, out, small, 0.11, GROUND)
 end)
 -- Second in the queue, since Tuesday.
 star("bee_beetle_sleepy", function(make, S)
@@ -1377,12 +1246,12 @@ star("bee_beetle_sleepy", function(make, S)
 	out:Add(box(S, 1, 0.68, 0.1, WHITE, 0.05), letter)
 	small:Add(stroke(S, P("-0.44 0.28, 0 -0.04, 0.44 0.28"), 0.06, INK), letter * new(0, 0, 0.08))
 	small:Add(heart(S, 0.28, RED), letter * new(0, -0.08, 0.09))
-	small:Add(cel(make, ball(S, 0.32, dark, 1)), 0.76, 1.1, 1.12)
+	small:Add(cel(S, ball(S, 0.32, dark, 1)), 0.76, 1.1, 1.12)
 	on(S, out, mien(S, 1.25, { mood = "sleep", cheeks = 0xFF8FCB }), 0.06, 2.64, small, 0.05)
 	-- The bubble at his nose.
 	small:Add(ball(S, 0.66, 0xCFF1FF, 2):Calm(0.9):Minor(), 0.42, 2.3, 1.05)
 	small:Add(disc(S, 0.18, 0.11, WHITE, 8):Turn(0, 0, 30), 0.34, 2.45, 1.38)
-	return toon(make, out, small, 0.11, { floor = 0 })
+	return toon(make, out, small, 0.11, GROUND)
 end)
 -- Its middle at the origin, the same on both sides.
 inked("bee_letter", function(make, S)
@@ -1396,7 +1265,7 @@ inked("bee_letter", function(make, S)
 	return toon(make, out, small, 0.07, BARE)
 end)
 
--- ─── The cherry tree that blushes ────────────────────────────────────────────────
+-- == The cherry tree that blushes ==
 star("cherry_trunk", function(make, S)
 	local bark = 0xC67E5C
 	local out = rod(S, "0 -0.2 0, 0.05 1.2 0, -0.05 2.8 0, 0.05 4.4 -0.1, 0 6 -0.2", function(t)
@@ -1413,18 +1282,10 @@ star("cherry_trunk", function(make, S)
 	local small = S.new()
 	-- Both hands at the cheeks: oh, stop it.
 	for _, side in SIDES do
-		out:Add(
-			rod(
-				S,
-				P("1.35 4 0.1, 2.5 3.5 0.45, 2.75 2.3 0.95, 2.05 1.5 1.35, 1.6 1.75 1.5", side),
-				function(t)
-					return 0.36 - 0.14 * t
-				end,
-				bark,
-				7,
-				2
-			)
-		)
+		local arm = P("1.35 4 0.1, 2.5 3.5 0.45, 2.75 2.3 0.95, 2.05 1.5 1.35, 1.6 1.75 1.5", side)
+		out:Add(rod(S, arm, function(t)
+			return 0.36 - 0.14 * t
+		end, bark, 7, 2))
 		for i = -1, 1 do
 			local finger = {
 				{ side * 1.6, 1.7, 1.5 },
@@ -1432,64 +1293,46 @@ star("cherry_trunk", function(make, S)
 			}
 			out:Add(rod(S, finger, 0.15, bark, 5, 1, "point"))
 		end
-		small:Add(cel(make, leaf(S, P("2.75 2.5 0.95, 3.15 2.85 1, 3.5 2.8 1.1", side), 0.26, FRESH)))
-		small:Add(
-			cel(make, Bits.flower(S, 0.7, 0xFFC4DA, DEEP)):Turn(60, side * 30, 0),
-			side * 2.72,
-			3.05,
-			0.95
-		)
 	end
-	cheeks(S, out, { 0, 1.06 }, 2.62, 0.92, small, 0xFF7FA5)
+	cheeks(S, out, { 0, 1.12 }, 2.5, 0.92, small, 0xFF7FA5)
 	local mood = { mood = "cat", iris = 0x5FA84A, lash = true, cheeks = false, look = { 0.35, -0.35 } }
-	on(S, out, mien(S, 2.4, mood), 0, 2.92, small, 0.06)
+	on(S, out, mien(S, 2.7, mood), 0, 2.9, small, 0.06)
 	on(S, out, stroke(S, P("-0.3 0.1, 0 -0.05, 0.32 0.08"), 0.07, 0x945643), -0.2, 0.95, small, 0.04)
 	-- What has already come down.
-	for i, at in
-		P(
-			"2.6 2 0, 1.2 3.1 1, -1.5 2.9 2, -2.9 1.6 0, 3.4 0.5 1, 0.3 2.5 2, -3.6 0.2 1, 2.1 3.3 2, -0.4 3.6 0, -2.4 3 1"
-		)
-	do
-		local petal = disc(S, 0.52, 0.34, ({ DEEP, 0xFFC9DD, 0xFF93BA })[at[3] + 1], 9)
+	for i, at in P("1.2 3.2 1, -1.5 2.9 2, -3.1 1.4 0, 2.2 3.2 2, -0.3 3.6 0") do
+		local petal = disc(S, 0.72, 0.48, ({ DEEP, 0xFFC9DD, 0xFF93BA })[at[3] + 1], 9)
 		small:Add(petal:Turn(-80, 0, 0):Turn(0, i * 71, 0), at[1], 0.12, at[2])
 	end
-	lawn(make, small, "-2.4 2.3 0.9 1, 3 1.3 0.9, -3.2 -0.5 1, 1.9 2.6 0.6")
-	return toon(make, out, small, 0.14, { floor = 0 })
+	lawn(S, small, "-2.6 2.5 1 1, -3.4 -0.5 1.1")
+	return toon(make, out, small, 0.14, GROUND)
 end)
 -- Her hair. Its foot at the origin, on top of the trunk.
 star("cherry_blossom", function(make, S)
-	local pale, fringe = 0xFFBDD6, 0xFF9CC0
-	local out = S.bunch({
-		{ 0, 2.1, -0.1, 2.7 },
-		{ -2.75, 1.25, 0.05, 1.85 },
-		{ 2.75, 1.35, 0, 1.95 },
-		{ -1.5, 3.75, -0.25, 1.8, pale },
-		{ 1.55, 3.65, -0.3, 1.95, pale },
-		{ -1.25, 0.35, 1.45, 1, fringe },
-		{ 0.25, 0.6, 1.75, 1.1, pale },
-		{ 1.6, 0.4, 1.35, 0.95, fringe },
-		{ 0, 1.3, -1.6, 2.1 },
-	}, { detail = 5, colour = PINK, soft = 180 })
-	local small = S.new()
-	for i, at in
-		P(
-			"-0.9 2.7 1, 0.9 2.35 0.8, 0.1 3.7 0.85, -2.1 3.9 0.95, 2.1 3.9 0.9, -3.2 1.4 0.95, 3.3 1.6 1, -1.3 0.5 0.75, 0.4 0.75 0.85, 1.2 4.9 0.7"
-		)
-	do
-		local flower = Bits.flower(S, at[3] * 1.15, if i % 3 == 0 then 0xFFE3EE else WHITE, DEEP)
-		on(S, out, cel(make, flower:Turn(90, 0, 0):Turn(0, 0, i * 31), 0.08), at[1], at[2], small, 0.02, true)
+	local pale, fringe = 0xFFB8D0, 0xFF8FB6
+	local balls = P(
+		"0 2.1 -0.1 2.7, -2.75 1.25 0.05 1.85, 2.75 1.35 0 1.95, -1.5 3.75 -0.25 1.8, 1.55 3.65 -0.3 1.95, -1.25 0.35 1.45 1, 0.25 0.6 1.75 1.1, 1.6 0.4 1.35 0.95, 0 1.3 -1.6 2.1"
+	)
+	for i, colour in { [4] = pale, [5] = pale, [6] = fringe, [7] = pale, [8] = fringe } do
+		balls[i][5] = colour
 	end
-	for _, at in P("-3.9 0.35 0.8 -1, 4.1 0.35 0.7 1, 0.2 5.3 0.2 1") do
+	local out = S.bunch(balls, { detail = 6, colour = 0xFFA0C0, soft = 180 })
+	local small = S.new()
+	for i, at in P("-0.7 2.9 1.3, 1.1 2.2 1, -2 4 1.15, 1.9 4 1.25, -3.2 1.3 1.2, 3.3 1.5 1.1, 0.3 0.75 0.95") do
+		local flower = Bits.flower(S, at[3] * 1.15, if i % 3 == 0 then 0xFFE3EE else WHITE, DEEP)
+		on(S, out, cel(S, flower:Turn(90, 0, 0):Turn(0, 0, i * 31), 0.08), at[1], at[2], small, 0.02, true)
+	end
+	for _, at in P("-3.9 0.45 0.8 -1, 4.1 0.45 0.7 1, 0.2 5.35 0.3 1") do
 		for i = 0, 1 do
-			local way = {
-				{ 0, 0, 0 },
-				{ at[4] * 0.4, 0.2 + 0.25 * i, 0.15 },
-				{ at[4] * 0.95, 0.1 + 0.6 * i, 0.2 },
-			}
-			out:Add(leaf(S, way, 0.3, if i == 0 then LEAF else FRESH), at[1], at[2], at[3])
+			local way = P(
+				if i == 0
+					then "-0.1 0 0, 0.5 0.1 0.15, 1.05 -0.15 0.2"
+					else "0 0 0, 0.3 0.5 0.1, 0.75 0.8 0.1",
+				at[4]
+			)
+			small:Add(cel(S, leaf(S, way, 0.46, if i == 0 then LEAF else FRESH)), at[1], at[2], at[3])
 		end
 	end
-	return toon(make, out, small, 0.15, { trim = false, shade = 0.24 })
+	return toon(make, out, small, 0.15, { trim = false, shade = 0.24, scale = 1.1 })
 end)
 -- He sweeps. He has been sweeping since morning. His feet at the origin.
 star("cherry_bird", function(make, S)
@@ -1503,25 +1346,10 @@ star("cherry_bird", function(make, S)
 	out:Add(leaf(S, "0 0.4 -0.4, 0 0.55 -0.85, 0 0.95 -1.1", 0.22, wing))
 	local small = S.new()
 	for _, side in SIDES do
-		small:Add(cel(make, ball(S, V(0.3, 0.15, 0.44), ORANGE, 1)), side * 0.24, 0.07, 0.12)
-		on(
-			S,
-			out,
-			bead(S, 0.32, { look = { 0.3, 0.7 }, iris = 0x7A4A2A, lid = false }),
-			side * 0.2,
-			1.3,
-			small,
-			0.03
-		)
-		on(
-			S,
-			out,
-			stroke(S, { { -side * 0.13, -0.05 }, { side * 0.13, 0.03 } }, 0.06),
-			side * 0.2,
-			1.52,
-			small,
-			0.04
-		)
+		small:Add(cel(S, ball(S, V(0.3, 0.15, 0.44), ORANGE, 1)), side * 0.24, 0.07, 0.12)
+		local look = bead(S, 0.32, { look = { 0.3, 0.7 }, iris = 0x7A4A2A, lid = false })
+		on(S, out, look, side * 0.2, 1.3, small, 0.03)
+		on(S, out, stroke(S, P("-0.13 0.05, 0.13 -0.04", side), 0.06), side * 0.2, 1.52, small, 0.04)
 	end
 	-- Both wings on a broom as tall as he is.
 	out:Add(rod(S, "-0.5 0.75 0.05, -0.75 0.75 0.35, -0.82 0.95 0.55", 0.14, wing, 5))
@@ -1530,14 +1358,14 @@ star("cherry_bird", function(make, S)
 	out:Add(rod(S, "-1 0.55 0.7, -1.14 0.04 0.82", function(t)
 		return 0.17 + 0.24 * t
 	end, STRAW, 8, 1, "flat"))
-	small:Add(cel(make, hoop(S, 0.21, 0.05, RED, 9, true, 4)), -1.02, 0.42, 0.72)
+	small:Add(cel(S, hoop(S, 0.21, 0.05, RED, 9, true, 4)), -1.02, 0.42, 0.72)
 	-- His heap.
 	out:Add(ball(S, V(1.2, 0.8, 0.95), PINK, 2), -1.8, 0.12, 0.95)
 	for i, at in P("-1.55 0.5 1.25, -2 0.48 1.15, -1.8 0.56 0.85") do
 		local petal = disc(S, 0.38, 0.25, if i == 2 then DEEP else 0xFFD3E4, 8)
 		small:Add(petal:Turn(-40, i * 40, i * 50), at[1], at[2], at[3])
 	end
-	return toon(make, out, small, 0.08, { floor = 0 })
+	return toon(make, out, small, 0.1, { floor = 0, scale = 1.3 })
 end)
 -- To let fall.
 inked("petal", function(make)
@@ -1545,13 +1373,13 @@ inked("petal", function(make)
 	return toon(make, out, nil, 0.05, BARE)
 end)
 
--- ─── The mole who says hello ─────────────────────────────────────────────────────
+-- == The mole who says hello ==
 -- Three holes, 1.3 studs up: (-2.9, 0.2), (0.3, 1.4), (3.2, -0.2).
 star("mole_hills", function(make, S)
 	local out, small = S.new(), S.new()
-	local soil, crumb = 0xA0643C, 0xC98B5A
+	local soil, crumb = 0xB26F45, 0xE0A874
 	for i, at in P("-2.9 0.2 0, 0.3 1.4 0, 3.2 -0.2 0") do
-		local line = P("2.1 -0.1, 1.95 0.42, 1.62 1, 1.24 1.4, 0.98 1.32, 0.9 0.75")
+		local line = P("2.1 -0.1, 1.95 0.42, 1.62 1, 1.3 1.42, 1.08 1.34, 1 0.75")
 		local hill = Bits.open(S, line, soil, 17, 1, {
 			soft = 180,
 			wave = function(a, share)
@@ -1562,28 +1390,19 @@ star("mole_hills", function(make, S)
 			return py - 0.98 + 0.14 * sin(6 * atan2(pz, px) + i)
 		end, crumb)
 		out:Add(hill, at[1], 0, at[2])
-		small:Add(disc(S, 2, 2, 0x46263A, 16):Turn(-90, 0, 0), at[1], 0.95, at[2])
-		-- Crumbs, just thrown out.
-		for k, one in P("1.75 1.4 0.55, -1.5 1.6 0.46, 2.25 0.4 0.4, 0.2 2.25 0.46") do
-			if (k + i) % 4 ~= 0 then
-				local clod = ball(S, V(one[3] * 1.2, one[3], one[3]), if k % 2 == 0 then soil else crumb, 1)
-				out:Add(clod:Turn(0, k * 40, 0), at[1] + one[1], 0.16, at[2] + one[2])
-			end
-		end
+		small:Add(disc(S, 2.2, 2.2, 0x46263A, 16):Turn(-90, 0, 0), at[1], 0.95, at[2])
 		-- Lawn that was lifted with it.
 		for k = 0, 1 do
 			local a = 0.7 + i * 0.5 + k * 1.5
-			small:Add(
-				cel(make, Bits.tuft(S, 0.62, if k == 0 then 0x57BF4A else LEAF, 4, k + i)),
-				at[1] + cos(a) * 1.62,
-				0.8,
-				at[2] + sin(a) * 1.62
-			)
+			local tuft = cel(S, Bits.tuft(S, 0.62, if k == 0 then 0x57BF4A else LEAF, 4, k + i))
+			small:Add(tuft, at[1] + cos(a) * 1.62, 0.8, at[2] + sin(a) * 1.62)
 		end
 	end
+	-- A clod, just thrown out.
+	out:Add(ball(S, V(0.9, 0.75, 0.75), soil, 1):Turn(0, 40, 0), -1.2, 0.16, 3.3)
 	-- He was told to read the lowest line.
-	out:Add(rod(S, "-2 0 -2.1, -1.9 2.6 -2.1", 0.16, WOOD, 6, 1, "open"))
-	local chart = place(-1.95, 4, -2, 0, 0, 4)
+	out:Add(rod(S, "-2.2 0 -2.1, -2.1 3.2 -2.1", 0.16, WOOD, 6, 1, "open"))
+	local chart = place(-2.2, 4.7, -2, 0, 0, 4)
 	out:Add(box(S, 2.5, 3.1, 0.2, WHITE, 0.1), chart)
 	out:Add(rod(S, "-1.32 1.56 0, 1.32 1.56 0", 0.16, WOOD, 6), chart)
 	local signs = S.new()
@@ -1614,30 +1433,20 @@ star("mole_hills", function(make, S)
 	-- A worm in the right hill who can read all of it.
 	out:Add(rod(S, "4.2 0.35 0.7, 4.7 0.75 1.4, 4.65 1.5 1.65, 4.6 2.05 1.75", 0.36, 0xFF9AAE, 10, 2))
 	for _, y in { 1.05, 1.32 } do
-		small:Add(cel(make, hoop(S, 0.36, 0.05, 0xE8738E, 9, true, 3)), 4.68, y, 1.55)
+		small:Add(cel(S, hoop(S, 0.36, 0.05, 0xE8738E, 9, true, 3)), 4.68, y, 1.55)
 	end
 	on(S, out, mien(S, 0.64, { mood = "laugh", cheeks = 0xFF6F8F }), 4.6, 2, small, 0.04)
-	-- The left one is where he lives: a door mat, and the milk.
-	out:Add(box(S, 1.8, 1, 0.14, RED, 0.1):Turn(-90, 8, 0), -3.1, 0.1, 2.75)
-	small:Add(heart(S, 0.6, WHITE):Turn(-90, 8, 0), -3.1, 0.19, 2.75)
-	out:Add(
-		Bits.pot(S, P("0.32 0, 0.34 0.65, 0.17 0.92, 0.18 1.12"), WHITE, 10, { smooth = 1 }),
-		-4.5,
-		0,
-		2.2
-	)
-	out:Add(rod(S, "-4.5 1.08 2.2, -4.5 1.2 2.2", 0.22, 0x3FA9FF, 9, 1, "flat"))
-	lawn(make, small, "-5 0.8 0.9 3, -1.4 2.6 0.7, 2.3 2.9 0.8 1, 5.3 0.4 0.8")
-	return toon(make, out, small, 0.13, { floor = 0 })
+	lawn(S, small, "-4.9 1.3 1 3, 2.2 3 1 1")
+	return toon(make, out, small, 0.13, GROUND)
 end)
 -- Comes out of a hole at the origin; his feet are a stud below it.
 star("mole", function(make, S)
-	local fur, pink = 0x7A6CC0, 0xFFB3BF
+	local fur, pink = 0x9C8CEB, 0xFFB3BF
 	local out = S.puff(
-		P("0 -0.6 0 0.86, 0 0.4 0 0.98, 0 1.6 0.05 1.12"),
-		{ detail = 4, blend = 0.3, centre = { 0, 0.7, 0 }, colour = fur }
+		P("0 -0.6 0 0.8, 0 0.35 0 0.88, 0 1.6 0.05 1.12"),
+		{ detail = 5, blend = 0.3, centre = { 0, 0.7, 0 }, colour = fur }
 	)
-	bib(out, 0xC6BCEB, 0.05, 0.62, 0.72)
+	bib(out, 0xE0D9FF, 0.05, 0.62, 0.72)
 	-- A muzzle, a nose for two, teeth.
 	out:Add(ball(S, V(1.25, 0.9, 1), 0xE3DBF7, 3), 0, 1.12, 0.86)
 	out:Add(ball(S, V(0.76, 0.62, 0.62), DEEP, 3), 0, 1.38, 1.44)
@@ -1652,20 +1461,13 @@ star("mole", function(make, S)
 		end
 		-- The glasses: as thick as the bottom of a bottle, and behind them two enormous eyes.
 		local at = place(side * 0.64, 1.98, 0.94, -4, side * 9, 0)
-		local lens = drop(ball(S, V(1.12, 1.12, 0.5), 0xF2FBFF, 4), function(_, _, pz)
-			return pz < 0.02
-		end)
+		local lens = drop(ball(S, V(1.12, 1.12, 0.5), 0xF2FBFF, 4), behind(0.02))
 		local drawn = S.new()
-		local iris = disc(S, 0.76, 0.82, INK, 18)
-		iris:Add(disc(S, 0.66, 0.72, 0x2A5E3A, 18, 0x7FE08A), 0, 0, 0.02)
-		iris:Add(disc(S, 0.42, 0.5, INK, 14), 0, 0.02, 0.04)
-		iris:Add(disc(S, 0.24, 0.28, WHITE, 10), -0.13, 0.19, 0.06)
-		iris:Add(disc(S, 0.11, 0.12, WHITE, 8), 0.14, -0.17, 0.06)
-		on(S, lens, iris, -side * 0.09, -0.02, drawn, 0.03)
+		on(S, lens, pupil(S, 0.7, 0x4FBF6A), -side * 0.09, -0.02, drawn, 0.03)
 		out:Add(lens, at)
 		small:Add(drawn, at)
 		out:Add(hoop(S, 0.58, 0.13, ORANGE, 17), at * new(0, 0, 0.05))
-		small:Add(cel(make, rod(S, P("1.18 2.05 0.75, 1.2 2 0.1", side), 0.08, ORANGE, 4)))
+		small:Add(cel(S, rod(S, P("1.18 2.05 0.75, 1.2 2 0.1", side), 0.08, ORANGE, 4)))
 		out:Add(ball(S, V(0.42, 0.42, 0.26), pink, 2), side * 0.98, 2.38, -0.1)
 	end
 	out:Add(rod(S, "-0.12 2.02 1.12, 0.12 2.02 1.12", 0.1, ORANGE, 5, 1, "open"))
@@ -1677,30 +1479,23 @@ star("mole", function(make, S)
 	for i = -1, 1 do
 		local low = { { -1.22 + i * 0.24, 0.14, 1.42 }, { -1.24 + i * 0.3, 0.04, 1.7 } }
 		local high = { { 1.7 + i * 0.2, 1.68, 1.04 }, { 1.76 + i * 0.27, 1.92, 1.1 } }
-		small:Add(cel(make, rod(S, low, 0.1, WHITE, 5, 1, "point")))
-		small:Add(cel(make, rod(S, high, 0.095, WHITE, 5, 1, "point")))
+		small:Add(cel(S, rod(S, low, 0.1, WHITE, 5, 1, "point")))
+		small:Add(cel(S, rod(S, high, 0.095, WHITE, 5, 1, "point")))
 	end
 	out:Add(rod(S, "1.55 0.7 1.32, 1.62 1.5 1.35, 1.86 2.5 1.3", 0.09, LEAF, 5, 1))
 	out:Add(leaf(S, "1.6 1.6 1.35, 2 1.8 1.4, 2.4 1.72 1.4", 0.22, FRESH))
 	local bloom = place(1.88, 2.72, 1.32, 0, 0, -9)
 	Bits.around(6, function(a)
 		local c, s = cos(a), sin(a)
-		out:Add(
-			leaf(
-				S,
-				{ { c * 0.1, s * 0.1, 0 }, { c * 0.45, s * 0.45, 0.03 }, { c * 0.72, s * 0.72, 0 } },
-				0.3,
-				0xFF8FB4
-			),
-			bloom
-		)
+		local petal = { { c * 0.1, s * 0.1, 0 }, { c * 0.45, s * 0.45, 0.03 }, { c * 0.8, s * 0.8, 0 } }
+		small:Add(cel(S, leaf(S, petal, 0.42, 0xFF9CC4)), bloom)
 	end)
 	out:Add(ball(S, V(0.46, 0.46, 0.34), GOLD, 2), bloom * new(0, 0, 0.1))
 	-- He took a piece of the lawn along.
 	out:Add(ball(S, V(1.45, 0.46, 1.3), 0xA0643C, 2), place(0.1, 2.68, 0, 0, 0, -6))
-	small:Add(cel(make, Bits.tuft(S, 0.85, 0x57BF4A, 7, 2)), 0.1, 2.8, 0)
-	small:Add(cel(make, Bits.flower(S, 0.66, WHITE)):Turn(45, 0, 0), -0.32, 3.16, 0.3)
-	return toon(make, out, small, 0.11)
+	small:Add(cel(S, Bits.tuft(S, 0.85, 0x57BF4A, 7, 2)), 0.1, 2.8, 0)
+	small:Add(cel(S, Bits.flower(S, 0.66, WHITE)):Turn(45, 0, 0), -0.32, 3.16, 0.3)
+	return toon(make, out, small, 0.12, { scale = 1.16 })
 end)
 
 return R

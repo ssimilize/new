@@ -1,7 +1,7 @@
 {
 	"id": "toys",
 	"name": "Toys",
-	"purpose": "Things to play with by hand on the ranch: 27 foods with real opinions, 12 toys every pet runs after, 29 hats from kitten to giant.",
+	"purpose": "Things to play with by hand on the ranch: 27 foods with real opinions, 14 toys every pet runs after, 47 hats from kitten to giant.",
 	"lane": "props",
 	"milestone": "M2",
 	"moscow": "should",
@@ -16,7 +16,7 @@
 		"content/Toys.luau: a new toy or hat is a row and a recipe",
 		"content/Foods.luau: a new food is a row and a recipe"
 	],
-	"status": "building",
+	"status": "playable",
 	"budget": {
 		"luau_heap_mb": 2,
 		"instances": 120,

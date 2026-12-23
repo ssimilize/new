@@ -13,6 +13,6 @@
 	],
 	"events": ["Topic Bought", "Events Bought, Sent, Present, Waits", "Actions Plan, Send"],
 	"extension_points": ["content/Shop.luau: a new box is a row and a developer product"],
-	"status": "building",
+	"status": "playable",
 	"budget": { "luau_heap_mb": 0.5, "instances": 10, "note": "nothing runs while the shelf is closed" }
 }

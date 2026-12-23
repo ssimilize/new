@@ -85,9 +85,9 @@ return {
 					end,
 				}
 			)
-			p:Goal("all", "tilt", 30)
+			p:Goal("all", "tilt", 20)
 			p:After(0.7, function()
-				p:Goal("tip", "tilt", 38)
+				p:Goal("tip", "tilt", 76)
 				p:Sound("splat", 0.8)
 				p:Burst("dust", V(0, 0.4, 5.6), { size = 1.4 })
 				if who.Body and not who.Body.gone then
@@ -102,7 +102,7 @@ return {
 			end)
 		end,
 		giant = function(p, who)
-			-- Thumbs up.
+			-- High five!
 			p:Kick("all", "fat", 0.4)
 			p:Kick("tip", "tilt", -20)
 			p:Burst("stars", V(0, 13, 0), { size = 3 })

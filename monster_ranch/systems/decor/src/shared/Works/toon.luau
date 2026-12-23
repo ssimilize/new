@@ -850,7 +850,7 @@ return {
 			function(t)
 				return 0.66 - 0.2 * t + 0.25 * math.max(0, 0.15 - t) * 5
 			end,
-			{ sides = 10, smooth = 2, cap = "round", colour = BARK }
+			{ sides = 9, smooth = 1, cap = "round", colour = BARK }
 		)
 		post:Split(function(x, y, z)
 			return 0.1 - math.abs(math.sin(math.atan2(z, x) * 2 + 0.25 * math.sin(y * 2.2))) * 0.6
@@ -864,7 +864,7 @@ return {
 			0
 		)
 		local extra = Shape.new()
-		extra:Add(Bits.disc(Shape, 0.78, 0.78, 0x2A1E4A, 16), 0, 7.25, 0.76)
+		extra:Add(Bits.disc(Shape, 0.78, 0.78, 0x2A1E4A, 12), 0, 7.25, 0.76)
 		extra:Add(Bits.eye(Shape, 0.27, { lid = false }), -0.16, 7.28, 0.79)
 		extra:Add(Bits.eye(Shape, 0.27, { lid = false }), 0.16, 7.28, 0.79)
 		extra:Add(
@@ -873,8 +873,8 @@ return {
 			7.08,
 			0.78
 		)
-		for i = 1, 5 do
-			local a = i / 5 * 2 * math.pi
+		for i = 1, 4 do
+			local a = i / 4 * 2 * math.pi
 			post:Add(
 				Bits.pebble(Shape, 1.3 + 0.2 * (i % 2), if i % 2 == 0 then STONE else 0x97A3BA, i),
 				math.cos(a) * 1.05,
@@ -892,11 +892,11 @@ return {
 			{ -2.6, -0.85 },
 			{ 0, -0.98 },
 			{ 1.4, -0.92 },
-			{ 1.4, -1.6 },
+			{ 1.4, -1.32 },
 			{ 2.6, -0.85 },
 			{ 3.6, 0 },
 			{ 2.6, 0.85 },
-			{ 1.4, 1.6 },
+			{ 1.4, 1.32 },
 			{ 1.4, 0.92 },
 			{ 0, 0.98 },
 			{ -2.6, 0.85 },
@@ -1058,9 +1058,9 @@ return {
 		local rim = Shape.tube(
 			Bits.ring(18, function(a)
 				return 2.6 + 0.12 * math.sin(a * 5 + 1)
-			end, true, 0.1),
-			0.3,
-			{ closed = true, sides = 5, smooth = 0, colour = 0x6A4BE0 }
+			end, true, 0.34),
+			0.52,
+			{ closed = true, sides = 6, smooth = 0, colour = 0x6A4BE0 }
 		)
 		rim:Split(function(x, _, z)
 			return math.sin(math.atan2(z, x) * 12) - 0.1
@@ -1075,7 +1075,7 @@ return {
 				-0.09 * i
 			)
 		end
-		-- Stars that fell in, and two eyes in the dark.
+		-- Stars that fell in. The rim itself looks out for the next guest.
 		for i, at in { { 1.5, 0.9 }, { -1.6, 0.6 }, { 0.9, -1.6 }, { -1, -1.4 }, { 0.2, 1.8 } } do
 			hole:Add(
 				Bits.disc(Shape, 0.16 + 0.07 * (i % 3), 0.16 + 0.07 * (i % 3), 0xBFB2FF, 6):Turn(-90, 0, 0),
@@ -1085,14 +1085,19 @@ return {
 			)
 		end
 		local eyes = Shape.new()
+		local front = Shape.new()
+		Bits.on(rim, Bits.mouth(Shape, 1.25, 0.5), 0, 0.5, front, 0.08)
 		for _, side in { -1, 1 } do
+			rim:Add(Shape.ball(1.35, 2):Paint(0x6A4BE0), side * 0.72, 1.15, 2.5)
 			eyes:Add(
-				Bits.eye(Shape, 0.72, { look = { 0, 0.6 }, iris = 0xFFD23F, lid = false }):Turn(-90, 0, 0),
-				side * 0.46,
-				0.17,
-				-0.35
+				Bits.eye(Shape, 1.2, { look = { -side * 0.2, 0.1 }, iris = 0x35C6A0, lid = false }),
+				side * 0.72,
+				1.2,
+				3.14
 			)
+			Bits.on(rim, Bits.disc(Shape, 0.6, 0.36, Bits.CHEEK, 12), side * 1.25, 0.42, front, 0.08)
 		end
+		eyes:Add(front)
 		local pieces = toon(make, rim, nil, { line = 0.1 })
 		pieces[1].shape:Add(hole:Calm(1)):Add(eyes)
 		return pieces

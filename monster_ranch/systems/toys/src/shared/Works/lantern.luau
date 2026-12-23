@@ -201,7 +201,7 @@ local Kit = {
 	-- Landed head first. It still sees itself.
 	["lantern/hat_star"] = function()
 		local body = star(6, WARM, 0.7, 0.9)
-		body:Turn(0, 0, 174):Move(0, 2, 0)
+		body:Turn(0, 0, -7):Move(0, 2.7, 0)
 		local eyes = Shape.new()
 		for _, side in SIDES do
 			local eye = nest({ { 1.28, 1.36, INK }, { 1.08, 1.16, WHITE } })
@@ -212,20 +212,16 @@ local Kit = {
 			end
 			eye:Add(Shape.tube(swirl, 0.075, { sides = 3, smooth = 0, colour = PLUM, soft = 180 }):Calm(0.95))
 			eyes:Add(eye:Minor(), side * 0.72, 0, 0)
-			-- Legs in the air, in boots.
-			local leg = "0.42 0.45 0, 0.6 0.85 0, 0.75 1.25 0, 1.45 1.2 0.1"
-			local boot = limb(leg, { 0.42, 0.44, 0.48, 0.42 }, CORAL, side, 8, 1)
-			tint(boot, function(_, _, _, n)
-				return n <= 8 and CREAM
-			end)
-			body:Add(boot, side * 1.12, 3.45, 0)
+			-- It sits, its boots stretched out.
+			local leg = "0.7 0.9 0.4, 0.95 0.6 1.1, 1.05 0.55 1.7, 1.1 1 2"
+			body:Add(limb(leg, { 0.42, 0.44, 0.48, 0.42 }, CORAL, side, 8, 1))
 		end
-		spots(body, 0xFF9E6A, "1.45 1.85 0.7 0.42", 2)
-		lay(body, eyes:Turn(0, 0, -6), 0.02, 1.5)
-		lay(body, Bits.mouth(Shape, 1.15, 0.8):Turn(0, 0, 174), 0.1, 2.5)
+		spots(body, 0xFF9E6A, "1.35 2.6 0.6 0.38", 2)
+		lay(body, eyes:Turn(0, 0, -7), 0.05, 3.15)
+		lay(body, Bits.mouth(Shape, 0.95, 0.62):Turn(0, 0, -7), 0, 2.3)
 		local strip = Shape.box(V(1.35, 0.5, 0.1), { round = 0.04, colour = 0xFFE3C2 })
 		strip:Add(Shape.box(V(0.44, 0.44, 0.14), { colour = 0xF0AC7C }))
-		on(body, cel(strip):Turn(0, 0, 58), -1.95, 1.62, face, 0.05, true)
+		on(body, cel(strip):Turn(0, 0, 40), 0.2, 4.3, face, 0.05, true)
 		-- The dust it threw up.
 		local dust = {}
 		Bits.around(7, function(a, i)
@@ -369,9 +365,9 @@ local Kit = {
 			moth:Add(w:Turn(0, -side * 16, 0), 0, 0, -0.75)
 			local feeler = "0.4 4.1 0.3, 0.75 4.85 0.4, 1.5 5.1 0.6"
 			moth:Add(limb(feeler, { 0.12, 0.24, 0.1 }, PAPER, side, 6, 1))
-			for i = 0, 2 do
+			do
 				local leg = "0.9 0.1 0, 1.6 -0.05 0.9, 1.3 -0.22 1.7, 0.86 -0.2 2.1"
-				add(limb(leg, 0.15, DEEP, side, 4, 0), 0, 2 - i * 0.66, 0)
+				add(limb(leg, 0.27, 0xF0CFA4, side, 6, 0), 0, 1.6, 0)
 			end
 			local love = heart(1.12, INK):Add(heart(0.9, 0xFF4668), 0, 0, 0.04)
 			love:Add(disc(0.2, 0.2, WHITE, 8), -0.18, 0.18, 0.08)
@@ -527,9 +523,8 @@ local Kit = {
 		local moon = pot(line, 0xFFE28A, 24)
 		moon:Turn(90, 0, 0)
 		add(limb(Bits.ring(20, 1.78, true), 0.19, RED, 1, 6, 0, true):Turn(8, 0, 6), 0, -0.6, 0)
-		local leash =
-			"1.6 -0.5 -0.85, 1.2 0.2 -1.5, 0.3 0.9 -1.68, -0.6 0.85 -1.65, -0.8 0 -1.75, 0.2 0.7 -1.8"
-		add(limb(leash, 0.14, RED, 1, 5))
+		-- The leash lies wound up on its back.
+		add(limb(Bits.ring(12, 0.55), 0.14, RED, 1, 5, 0, true):Turn(17, 0, 0), 0, 0.12, -1.8)
 		local mood = { mood = "tongue", look = { 0, 0.8 }, iris = 0x5B6FE0, cheeks = 0xFFA070 }
 		lay(moon, Bits.face(Shape, 2.2, mood), 0, 0.5)
 		spots(moon, 0xEFC45C, "-1.15 1.25 0.5 0.44, -0.75 1.5 0.26 0.22, 1.3 1.05 0.34 0.3")

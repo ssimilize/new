@@ -1,4 +1,4 @@
--- Food, toys and hats of the Moon, made four units wide.
+-- Food, toys and hats of the Moon.
 local Bits = require(script.Parent.Parent.Parent.Decor.Bits)
 
 local INK, GOLD, SNOW = Bits.INK, 0xFFC23A, 0xFFFFFF
@@ -126,8 +126,8 @@ local Kit = {
 	["moon/food_cheese"] = function()
 		local wedge = P("-2 0.65, -1.8 0.95, -1.3 1.1, 1.3 1.1, 1.8 0.95, 2 0.65, 0.3 -1.9, -0.3 -1.9")
 		wedge = slab(wedge, 2.3, 0xFFB931, 0.12):Turn(-90, 0, 0):Move(0, 1.15, 0.2)
-		wedge:Paint(function(_, _, _, _, ny)
-			return if ny > 0.5 then 0xFFC93F else 0xFF9A1F
+		wedge:Calm(0.7):Paint(function(_, _, _, _, ny)
+			return if ny > 0.5 then 0xFFD045 else 0xFFA01F
 		end)
 		skin = wedge:Clone()
 		for _, side in SIDES do
@@ -137,12 +137,12 @@ local Kit = {
 		cheeks(0xFF7F5B, 1.12, 1.12, 0.46)
 		put(Bits.mouth(Shape, 0.9, 0.66), 0, 1.1, 0.14)
 		for _, at in P("-1.5 0.45 0.24, 1.42 0.42 0.3, 0.95 0.28 0.14") do
-			crater(at[3], at[1], at[2], 0xFFE08A, 0xE89A2C)
+			crater(at[3], at[1], at[2], 0xFFD65C, 0xE8811F)
 		end
 		skin:Turn(90, 0, 0)
 		late:Turn(90, 0, 0)
 		for _, at in P("-1.15 -0.7 0.4, 0.95 -0.95 0.3, 0.1 1 0.34, -0.8 0.4 0.2") do
-			crater(at[3], at[1], at[2], 0xFFE08A, 0xE89A2C)
+			crater(at[3], at[1], at[2], 0xFFD65C, 0xE8811F)
 		end
 		late:Turn(-90, 0, 0)
 		-- First mouse on it.

@@ -14,6 +14,6 @@
 	],
 	"events": ["Topic Reached", "Events Reached, Opened", "Actions Take, Walk"],
 	"extension_points": ["content/Seasons.luau: a new season is a row; its things are rows in Toys, DecorX and their recipes"],
-	"status": "building",
+	"status": "playable",
 	"budget": { "luau_heap_mb": 0.5, "instances": 10, "note": "nothing runs while the road is closed" }
 }

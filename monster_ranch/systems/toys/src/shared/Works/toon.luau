@@ -142,22 +142,25 @@ local Kit = {
 		local green, face = Shape.new(), Shape.new()
 		for _, side in SIDES do
 			carrot:Add(limb("0.95 1.7 0, 1.65 1.15 0.4, 0.8 1.65 1.15", 0.19, ORANGE, side, 5))
-			-- Its hair stands on end.
 			green:Add(leaf("0.3 3.5 0, 0.7 4.2 0, 1.45 4.45 0.1", 0.27, GREEN, side))
 			green:Add(leaf("0.15 3.5 0, 0.35 4.2 0, 0.78 4.93 0.1", 0.27, 0x43AE49, side))
 			local eye = disc(1, 1.2, INK, 16)
 			eye:Add(disc(0.84, 1.04, WHITE, 16), 0, 0, 0.03)
-			eye:Add(disc(0.3, 0.36, INK, 10), -side * 0.08, 0.08, 0.06)
+			eye:Add(disc(0.56, 0.7, INK, 12), 0, 0.04, 0.06):Add(disc(0.22, 0.24, WHITE, 8), -0.1, 0.2, 0.09)
 			on(carrot, eye, side * 0.51, 2.65, face)
-			on(carrot, line({ { -side * 0.28, 0.14 }, { side * 0.28, -0.14 } }, 0.14), side * 0.6, 3.42, face)
-			local drop = pot("0 0.5, 0.15 0.1, 0.2 -0.1, 0 -0.26", 0x8FDCFF, 8)
-			face:Add(cel(drop):Turn(0, 0, -42 * side), side * 1.78, 3.35, 0.5)
+			on(
+				carrot,
+				line({ { -side * 0.28, 0 }, { 0, 0.1 }, { side * 0.28, 0 } }, 0.13),
+				side * 0.58,
+				3.45,
+				face
+			)
+			on(carrot, disc(0.42, 0.28, 0xFF6F7F, 10), side * 0.98, 2.05, face)
 		end
 		green:Add(leaf("0 3.5 0, 0 4.3 -0.1, 0.05 5.1 0", 0.27, GREEN))
 		face:Add(cel(green))
-		local mouth = disc(0.66, 0.9, INK, 14)
-		mouth:Add(disc(0.42, 0.38, 0xFF7F96, 12), 0, -0.2, 0.03)
-		on(carrot, mouth, 0, 1.6, face)
+		local mouth = Bits.mouth(Shape, 0.85, 0.6)
+		on(carrot, mouth, 0, 1.85, face)
 		for _, at in P("-1.05 3.05 0.5, 0.3 0.85 0.55, -0.25 0.45 0.4") do
 			on(carrot, disc(at[3], 0.13, 0xD9571C, 10), at[1], at[2], face, 0.03)
 		end

@@ -180,25 +180,20 @@ end
 local Kit = {
 	-- All the work is done below. All the pride is above.
 	["spring/hat_sprout"] = function()
-		local balls =
-			"0 0.9 0 1.6, 0.95 0.5 0.3 1.1, -1 0.55 0.2 1.05, 0 0.5 0.7 1.2, 0 0.6 -0.8 1.1, 0.55 1.6 0 0.95, -0.5 1.65 0 0.9"
-		local clod = skin(P(balls), { 0, 0.9, 0 }, 4, SOIL)
+		local clod =
+			pot("0.95 -0.3, 1.2 0.2, 1.52 1.3, 1.8 1.35, 1.84 1.95, 1.5 2, 1.4 1.75, 0 1.8", 0xE07A4E, 20)
+		clod:Add(pot("1.45 1.8, 0.95 2.15, 0 2.25", SOIL, 14))
 		clod:Add(limb("0 2 0, -0.08 2.8 0, 0 3.2 0", 0.3, GREEN, 1, 7))
 		for _, side in SIDES do
-			local arm = "0.15 3 0, 0.75 3.65 0.1, 1.45 4.3 0.15, 2.2 4.55 0.2"
+			local arm = "0.15 2.7 0, 0.8 3.05 0.1, 1.5 3.5 0.15, 2.2 3.5 0.2"
 			clod:Add(leaf(arm, 1.02, GREEN, side, V(-side * 0.5, 0.4, 1)))
-			local rib = "0.65 3.5 0.4, 1.4 4.2 0.5, 2.2 4.55 0.48"
+			local rib = "0.7 2.95 0.4, 1.45 3.42 0.5, 2.2 3.5 0.48"
 			add(limb(rib, 0.07, 0xD8FFA8, side, 4))
-			local shut = { { side * 0.42, 0.34 }, { -side * 0.34, 0 }, { side * 0.42, -0.34 } }
-			lay(clod, Bits.line(Shape, shut, 0.24), side * 0.72, 1.35)
-			drop(1.1, -50 * side, side * 1.95, 2.2, 0.7)
 		end
-		clod:Add(ball(1.05, GREEN), 0, 3.4, 0.1)
-		face:Add(look(0.86, "smirk", 0, -0.8, { bead = true, cheeks = PINK }), 0, 3.42, 0.72)
-		spots(clod, ROSE, "1.3 0.75 0.66 0.44", 2)
-		lay(clod, grit(1.3, 0.72), 0, 0.55)
-		spots(clod, 0xC49A70, "-1.5 1.6 0.4 0.3, 0.75 0 0.36 0.26")
-		spots(clod, 0xC49A70, "-1.1 1.4 0.5 0.36, 0.6 0.6 0.4 0.3", 3)
+		clod:Add(ball(1.7, GREEN), 0, 3.85, 0.1)
+		clod:Add(leaf("0 4.6 0, 0.1 5 0, 0.5 5.4 0.1", 0.4, GREEN))
+		face:Add(look(1.25, "laugh", 0, 0, { cheeks = PINK, open = true }), 0, 3.85, 0.92)
+		lay(clod, look(1.5, "sleep", 0, 0, { cheeks = ROSE }), 0, 0.72)
 		return toon(clod)
 	end,
 
@@ -445,9 +440,12 @@ local Kit = {
 			low:Add(beak:Turn(side * 9, 0, 0), 0, 1.95 - side * 0.15, 1.65)
 		end
 		face:Add(dark:Calm(0.9):Minor())
-		-- One wing out, one finger up.
-		low:Add(limb("1.3 2.2 0.8, 2 2.1 1.3, 2.3 2.6 1.4", { 0.36, 0.42, 0.4 }, BUTTER, 1, 7))
-		low:Add(limb("2.35 2.8 1.4, 2.45 3.7 1.4", { 0.2, 0.17 }, BUTTER, 1, 6))
+		-- A wing held up, all feathers open: wait!
+		low:Add(limb("1.3 2.1 0.8, 2 2.1 1.3, 2.35 2.7 1.4", { 0.36, 0.44, 0.5 }, BUTTER, 1, 7))
+		for k = -1, 1 do
+			local tip = { 2.4 + k * 0.62, 3.65 - math.abs(k) * 0.22, 1.4 }
+			low:Add(limb({ { 2.36 + k * 0.12, 2.7, 1.4 }, tip }, { 0.3, 0.27 }, BUTTER, 1, 6))
+		end
 		return toon(low:Add(high))
 	end,
 
@@ -500,30 +498,17 @@ local Kit = {
 	["spring/toy_ball"] = function()
 		local core = pot("0 -1.2, 0.55 -1.06, 1 -0.65, 1.2 0, 1 0.65, 0.55 1.06, 0 1.2", 0xFFF3C8, 18)
 		core:Turn(90, 0, 0)
-		local straw = { sides = 3, open = true, colour = 0xC9B08A }
-		for i = 0, 49 do
-			-- Seeds in a spiral around the ball, none before the face.
-			local z = 0.55 - 1.53 * i / 49
+		local fluff = {}
+		for i = 0, 23 do
+			-- Tufts in a spiral around it, none before the face.
+			local z = 0.42 - 1.4 * i / 23
 			local a, wide = i * 2.39996, math.sqrt(1 - z * z)
-			local seed = Shape.tube(P("0 1.1 0, 0 1.6 0"), 0.045, straw)
-			local tone = if i % 2 == 0 then 0xDAE4FF else WHITE
-			local top, under, rim = seed:Vertex(0, 1.86, 0), seed:Vertex(0, 1.6, 0), nil
-			for k = 0, 10 do
-				local b, far = k / 5 * math.pi, if k % 2 == 0 then 0.62 else 0.27
-				local tip = seed:Vertex(cos(b) * far, 1.98 - far * 0.2, sin(b) * far)
-				if rim then
-					seed:Triangle(top, tip, rim, tone, -1, 0)
-					seed:Triangle(under, rim, tip, tone, -1, 0)
-				end
-				rim = tip
-			end
-			local x, y = cos(a) * wide, sin(a) * wide
-			seed:Turn(math.deg(math.acos(y)), math.deg(math.atan2(x, z)), 0)
-			face:Add(seed:Calm(0.9):Minor())
+			fluff[i + 1] = { cos(a) * wide * 1.2, sin(a) * wide * 1.2, z * 1.2, 0.52 + 0.1 * (i % 2) }
 		end
+		core:Add(skin(fluff, { 0, 0, -0.3 }, 4, WHITE))
 		face:Add(look(1.5, "wow", 0, -1, { brows = true, iris = 0x6FA84A }), 0, 0.15, 1.22)
 		-- Its farthest point lies one stud from the middle.
-		return toon(core, 2.0439)
+		return toon(core, 2.01)
 	end,
 }
 

@@ -1,7 +1,7 @@
 {
 	"id": "decor",
 	"name": "Decor",
-	"purpose": "The player fills the ranch with 109 toys that pets, giants and neighbours really play with, and gives everybody their favourite food.",
+	"purpose": "The player fills the ranch with 121 toys that pets, giants and neighbours really play with, and gives everybody their favourite food.",
 	"lane": "props",
 	"milestone": "M2",
 	"moscow": "should",
@@ -21,7 +21,7 @@
 		"content/Foods.luau: a new food is a row and a recipe",
 		"src/client/Acts/<world>.luau: what a piece does"
 	],
-	"status": "planned",
+	"status": "playable",
 	"budget": {
 		"luau_heap_mb": 4,
 		"instances": 900,

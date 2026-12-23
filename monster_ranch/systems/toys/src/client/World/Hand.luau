@@ -41,7 +41,7 @@ local REST = Vector3.new(0, -3.1, -8.6) -- of the camera: where the thing waits
 local HELD = 0.62 -- how big it is there
 local SPARE = "toon/toy_ball" -- for what has no model
 local FILL = 0.45 -- seconds until the next one is in the hand
-local VEIL = 0.4 -- seconds between two looks at what stands before the lens
+local VEIL = 0.8 -- seconds between two looks at what stands before the lens
 
 function Hand.new(ctx: any, plot: CFrame, options: any)
 	local folder = Instance.new("Folder")
@@ -132,16 +132,36 @@ local function me(self: any): Vector3?
 	return root and self.plot:PointToObjectSpace(root.Position)
 end
 
+-- What of the ranch stands in a box, the lawn and what lies flat on it aside. Things of the kit answer no queries, so they are looked through.
+function Hand:_within(box: CFrame, size: Vector3): { BasePart }
+	local out = {}
+	local ranch = workspace:FindFirstChild("Ranch")
+	for _, part in if ranch then ranch:GetDescendants() else {} do
+		if part:IsA("BasePart") and part.Transparency < 1 and part.Size.Magnitude < 30 then
+			local at = box:PointToObjectSpace(part.Position)
+			local wide = (size + Vector3.one * math.min(part.Size.X, part.Size.Y, part.Size.Z)) / 2
+			local top = self.plot:PointToObjectSpace(part.Position).Y + part.Size.Y / 2
+			if
+				math.abs(at.X) < wide.X
+				and math.abs(at.Y) < wide.Y
+				and math.abs(at.Z) < wide.Z
+				and top > 1.6
+			then
+				table.insert(out, part)
+			end
+		end
+	end
+	return out
+end
+
 -- The place nearby where the least stands between the lens and the grass: no flower before the eyes.
 function Hand:_clearing(look: Vector3): Vector3
 	local best, least = look, math.huge
 	for index, x in { 0, 9, -9, 18, -18, 27, -27 } do
 		local at = Vector3.new(math.clamp(look.X + x, -32, 32), 0, look.Z)
 		local box = self.plot * CFrame.new(at + Vector3.new(0, 5.2, -8.5))
-		local count = index * 0.8 -- not far away for one blade of grass
-		for _, part in workspace:GetPartBoundsInBox(box, Vector3.new(11, 7, 17)) do
-			count += if part.Transparency < 1 and part.Size.Magnitude < 60 then 1 else 0
-		end
+		-- Not far away for one blade of grass.
+		local count = index * 0.8 + #self:_within(box, Vector3.new(11, 7, 17))
 		if count < least then
 			best, least = at, count
 		end
@@ -149,20 +169,15 @@ function Hand:_clearing(look: Vector3): Vector3
 	return best
 end
 
--- What still stands right before the lens is not seen while she plays: a flower as big as a pet would hide the ball.
+-- What still stands right before the lens is not seen while she plays: a lantern as big as a pet would hide the ball.
 function Hand:_veil(on: boolean)
 	for part in self.veiled do
 		part.LocalTransparencyModifier = 0
 	end
 	table.clear(self.veiled)
-	local ranch = workspace:FindFirstChild("Ranch")
-	if not on or not ranch then
-		return
-	end
-	local box = workspace.CurrentCamera.CFrame * CFrame.new(0, -1, -8.5)
-	for _, part in workspace:GetPartBoundsInBox(box, Vector3.new(10, 7, 14)) do
-		local top = self.plot:PointToObjectSpace(part.Position).Y + part.Size.Y / 2
-		if top > 1.6 and part.Size.Magnitude < 30 and part:IsDescendantOf(ranch) then
+	if on then
+		local box = workspace.CurrentCamera.CFrame * CFrame.new(0, -1, -8.5)
+		for _, part in self:_within(box, Vector3.new(9, 8, 14)) do
 			part.LocalTransparencyModifier = 1
 			self.veiled[part] = true
 		end
