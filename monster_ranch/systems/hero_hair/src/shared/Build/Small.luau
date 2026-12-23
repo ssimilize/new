@@ -4,6 +4,15 @@
 
 		Small.ball(w, r, colour, { sides = 14, rows = 8, flat = 1 (its height), front = 1 })
 		Small.bell(w, r, colour)      a round bell with its band, a hole and a slit, hanging down from the origin
+		Small.ring(w, r, thick, colour, { sides = 20, high = 1, around = 7, half = false })      a round ring around Y
+		Small.disc(w, rows, colour, sides)      turned around Z, looking to -Z: rows of { z, radius } from behind to
+		      the front; colour may be fn(piece): 1 = between the first two rows
+		Small.plate(w, outline, { front = fn(s) -> z, back = fn(s) -> z, rings = 4, middle = { x, y }, colour })
+		      a puffy or hollow plate that looks to -Z: outline = { { x, y } } going around, seen from its middle; s = 1 at the
+		      edge, 0 in the middle. Without front and back a cushion `thick` = 0.12 deep
+		Small.smooth(points, steps) -> outline      a soft closed line through a few points; { x, y, true } stays a corner
+		Small.at(w, offset, turn) -> { on, at, bind, home }      for w:Put: a place counted from the middle of the head, so that
+		      what is painted on the shape is painted in its own space
 ]]
 
 local Small = {}
@@ -42,6 +51,151 @@ function Small.bell(w: any, r: number, colour: number): any
 		return math.max(hole, slit)
 	end, dark)
 	return shape
+end
+
+function Small.ring(w: any, r: number, thick: number, colour: any, options: any?): any
+	local o = options or {}
+	local many = if w.far then 3 else o.around or 7
+	local rows = {}
+	-- half: only its outer side, for a ring that sits on something.
+	local from, way = 0, math.pi * 2
+	if o.half then
+		from, way = math.pi * 0.3, math.pi * 1.4
+	end
+	for i = 0, many do
+		local a = from + way * i / many
+		rows[i + 1] = { -thick * (o.high or 1) * math.sin(a), r - thick * math.cos(a) }
+	end
+	return w.Loft.make(rows, {
+		sides = if w.far then 8 else o.sides or 20,
+		colour = colour,
+		crisp = 80,
+		top = false,
+		bottom = false,
+	})
+end
+
+function Small.disc(w: any, rows: any, colour: any, sides: number?): any
+	local own, many = {}, #rows
+	for i, row in rows do
+		own[many + 1 - i] = { row[1], math.max(row[2], 0.003) }
+	end
+	local tone = colour
+	if type(colour) == "function" then
+		tone = function(row)
+			return colour(many - row)
+		end
+	end
+	-- Laid down: what was below looks to the front.
+	return w.Shape.new():Add(
+		w.Loft.make(own, {
+			sides = if w.far then 8 else sides or 18,
+			colour = tone,
+			crisp = 50,
+			top = false,
+			bottom = false,
+		}),
+		CFrame.Angles(math.rad(90), 0, 0)
+	)
+end
+
+function Small.smooth(points: any, steps: number?): any
+	local n, out, count = #points, {}, steps or 4
+	for i = 1, n do
+		local a, b, c, d = points[(i - 2) % n + 1], points[i], points[i % n + 1], points[(i + 1) % n + 1]
+		-- At a corner the line comes in and goes out straight.
+		local m0x = if b[3] then c[1] - b[1] else (c[1] - a[1]) / 2
+		local m0y = if b[3] then c[2] - b[2] else (c[2] - a[2]) / 2
+		local m1x = if c[3] then c[1] - b[1] else (d[1] - b[1]) / 2
+		local m1y = if c[3] then c[2] - b[2] else (d[2] - b[2]) / 2
+		for s = 0, count - 1 do
+			local t = s / count
+			local t2, t3 = t * t, t * t * t
+			local h0, h1, h2, h3 = 2 * t3 - 3 * t2 + 1, t3 - 2 * t2 + t, 3 * t2 - 2 * t3, t3 - t2
+			table.insert(out, {
+				h0 * b[1] + h1 * m0x + h2 * c[1] + h3 * m1x,
+				h0 * b[2] + h1 * m0y + h2 * c[2] + h3 * m1y,
+			})
+		end
+	end
+	return out
+end
+
+function Small.plate(w: any, outline: any, options: any?): any
+	local o = options or {}
+	local half = (o.thick or 0.12) / 2
+	local function cushion(s: number): number
+		return half * (1 - s ^ 2.4) ^ 0.5
+	end
+	local front = o.front or function(s)
+		return -cushion(s)
+	end
+	local back = o.back or cushion
+	local rings = if w.far then 2 else o.rings or 4
+	local points = outline
+	if w.far and #outline > 10 then
+		points = {}
+		for i = 1, #outline, math.ceil(#outline / 10) do
+			table.insert(points, outline[i])
+		end
+	end
+	local count = #points
+	local mx, my = 0, 0
+	if o.middle then
+		mx, my = o.middle[1], o.middle[2]
+	else
+		for _, p in points do
+			mx += p[1] / count
+			my += p[2] / count
+		end
+	end
+	local shape = w.Shape.new()
+	local owner = shape:Part("ball")
+	local colour = o.colour or 0xFFFFFF
+	local edge = (front(1) + back(1)) / 2
+	for _, p in points do
+		shape:Vertex(p[1], p[2], edge)
+	end
+	for side = 1, 2 do
+		local depth = if side == 1 then front else back
+		local last = 0
+		for r = 1, rings do
+			-- Closer together at the edge, where it bends most.
+			local s = 1 - (r / rings) ^ 1.35
+			local first = #shape.x
+			if r == rings then
+				local tip = shape:Vertex(mx, my, depth(0))
+				for i = 1, count do
+					local j = i % count + 1
+					if side == 1 then
+						shape:Triangle(last + i, tip, last + j, colour, -1, owner)
+					else
+						shape:Triangle(last + i, last + j, tip, colour, -1, owner)
+					end
+				end
+				break
+			end
+			for _, p in points do
+				shape:Vertex(mx + (p[1] - mx) * s, my + (p[2] - my) * s, depth(s))
+			end
+			for i = 1, count do
+				local j = i % count + 1
+				if side == 1 then
+					shape:Quad(last + i, first + i, first + j, last + j, colour, -1, owner)
+				else
+					shape:Quad(last + i, last + j, first + j, first + i, colour, -1, owner)
+				end
+			end
+			last = first
+		end
+	end
+	shape:Touch()
+	return shape:Outward() or shape
+end
+
+function Small.at(w: any, offset: Vector3, turn: CFrame?): any
+	local place = CFrame.new(w.M.head + offset) * (turn or CFrame.identity)
+	return { on = "neck", at = w.Figure.bind("neck"):Inverse() * place, bind = "neck", home = "neck" }
 end
 
 return Small

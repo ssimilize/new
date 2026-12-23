@@ -1,5 +1,6 @@
 -- A set as far as it is built: its colours and every piece of it that any lane has made.
 local fs = require("@lune/fs")
+local process = require("@lune/process")
 local Loader = require("../../../../scripts/runtime/Loader")
 
 return function(id: string, piece: any, more: any?): any
@@ -7,7 +8,11 @@ return function(id: string, piece: any, more: any?): any
 	local pieces = {}
 	for _, system in fs.readDir("systems") do
 		local home = "systems/" .. system .. "/src/shared/Wear"
-		if string.sub(system, 1, 4) ~= "hero" or not fs.isDir(home) then
+		if
+			string.sub(system, 1, 4) ~= "hero"
+			or (process.env.HH_OWN and system ~= "hero_hair")
+			or not fs.isDir(home)
+		then
 			continue
 		end
 		for _, slot in fs.readDir(home) do

@@ -3,16 +3,25 @@
 	Mane: many locks from a few numbers. A hairstyle says where its rows of locks begin and how they fall; Mane sets them.
 
 		Mane.set(hair, defaults) -> lock(name, wide, path, options)       hair:Lock with the same options for all of them
+		                       more: rise = false: it stays down when power lifts all hair; hold = 0.4: that share of its way lies
+		                       on the head and never leaves it (long hair, so that nobody is bald in a dive)
 		Mane.row(lock, name, { turns, wide, path = fn(turn, i) -> { places }, options = table | fn(turn, i) })
 		Mane.WIDE.broad | slim | leaf | strand                                how a lock swells and ends, times `size`
 		Mane.wide(kind, size) -> { ... }
 		Mane.glints(hair, colour, { { degrees wide, { turn, height }, ... } })      instead of the ring of light: strokes of
 		                       a brush across the crown, swollen in the middle, sharp at both ends. colour: 0xRRGGBB or fn(before)
 		Mane.fold(hair, colour, share)      every lock like folded paper: one half in this colour, cut off by a straight line
+		Mane.dip(hair, colour, from, teeth)      ends dipped into colour with a jagged edge
+		Mane.clean(hair, { shade = 0x|fn(before), deep = 0x|fn, lines = 1, calm = 0.04 })      instead of the kit's strands:
+		                       one clean wedge of shade in a colour of its own, few thin lines, no light strand; `deep` is what
+		                       lies under others (a lock's `dark`) and the inside. A lock may say its own `fine` = lines
+		Mane.calm(hair, less)      the shade along every lock is so many studs narrower: smooth hair
 		Mane.strand(hair, colour | fn(colour) -> colour)      the light strand of each lock
 ]]
 
 local Mane = {}
+
+local abs = math.abs
 
 Mane.WIDE = {
 	broad = { 0.36, 0.58, 0.6, 0.42, 0 }, -- strong until late, then a quick sharp end
@@ -43,6 +52,27 @@ function Mane.set(hair: any, defaults: any?): (string, any, any, any?) -> any
 		one.bones = one.bones or 2
 		if hair.w.far and one.ink == nil and hair.w.Lock.pick(one.wide, 0.4) < 0.3 then
 			one.ink = false -- from afar a wisp would be nothing but its line
+		end
+		local bones = one.bones or 0
+		if one.hold and not one.chain and bones > 0 then
+			-- The first share of it lies on the head and stays there, only what hangs down swings.
+			local points, shares = {}, {}
+			for i, p in path do
+				points[i] = if typeof(p) == "Vector3" then p else hair.w.Hair.at(p[1], p[2], p[3] or 0)
+			end
+			for i = 0, bones do
+				shares[i + 1] = one.hold + (1 - one.hold) * i / bones
+			end
+			one.chain = hair.w:Chain({
+				name = "lock",
+				above = "neck",
+				points = hair.w.Lock.along(hair.w.Lock.soft(points, 8), shares),
+				stiff = one.stiff or 0.7,
+				damp = one.damp or 0.5,
+				heavy = one.heavy or 0.25,
+				wind = one.wind or 1,
+				kind = "hair",
+			})
 		end
 		local bind = hair:Lock(one)
 		if one.rise == false and type(bind) == "table" then
@@ -107,6 +137,135 @@ function Mane.fold(hair: any, colour: any, share: number?)
 	end
 end
 
+-- Ends as if dipped into colour, with a jagged edge like flames. A lock says `dip` = from where on (0..1), false = not at all.
+function Mane.dip(hair: any, colour: number, from: number?, teeth: number?)
+	local kit = hair._strands
+	local cut = hair.w.Cut
+	hair._strands = function(self, shape, curve, options, paint, line)
+		kit(self, shape, curve, options, paint, line)
+		local start = if options.dip == nil then from else options.dip
+		if not start then
+			return
+		end
+		local long, seed = shape.long, self.count
+		local high = options.teeth or teeth or 0.22
+		local function edge(q: number): number
+			local t = q * 1.6 + 0.5 + seed * 0.37
+			local saw = abs((t % 1) * 2 - 1) -- 1 at the points of the teeth
+			return high * (saw ^ 1.3 - 0.45) * (if math.floor(t) % 2 == 0 then 1 else 0.6)
+		end
+		table.insert(shape.rules, {
+			field = function(_, _, _, _, _, _, p, q)
+				return ((p - start) * long + edge(q)) * 0.8
+			end,
+			inside = function(_, _, _, _, _, _, before)
+				-- What was in the shade stays in it.
+				local _, _, light = cut.toHsl(before)
+				local _, _, base = cut.toHsl(paint(0))
+				return if light < base - 0.04 then hair.w.Colour.mix(colour, 0x6A0E34, 0.3) else colour
+			end,
+		})
+		local h, pp, f, c = shape.h, shape.p, shape.f, shape.c
+		local inner = hair.w.Colour.mix(colour, 0x6A0E34, 0.42)
+		for i = 1, #f, 3 do
+			if
+				h[f[i]] + h[f[i + 1]] + h[f[i + 2]] < -0.2
+				and pp[f[i]] + pp[f[i + 1]] + pp[f[i + 2]] > start * 3
+			then
+				c[i], c[i + 1], c[i + 2] = inner, inner, inner
+			end
+		end
+	end
+end
+
+function Mane.clean(hair: any, o: any)
+	local w = hair.w
+	local LIGHT = Vector3.new(0.5, 0.75, 0).Unit
+	local cut, pick = w.Cut, w.Lock.pick
+	local function tone(what: any, before: any): any
+		return if type(what) == "function" then what(before) else what
+	end
+	local shade = o.shade or function(before)
+		return cut.shade(before, 0.85)
+	end
+	local deep = o.deep or shade
+	hair.shadeOf = shade
+	hair._strands = function(self, shape, curve, options, paint, line)
+		local wide, long = options.wide or 0.3, shape.long
+		local middle = curve[#curve // 2 + 1]
+		local way = (curve[math.min(#curve // 2 + 2, #curve)] - curve[#curve // 2]).Unit
+		local out = options.out or (middle - w.M.head)
+		local across = way:Cross(out - way * out:Dot(way))
+		local lit = options.lit or (if across:Dot(LIGHT) >= 0 then 1 else -1)
+		local seed = self.count
+		self.count += 1
+		local covered, calm = options.dark or 0, options.calm or o.calm or 0.04
+		local function half(p: number): number
+			return pick(wide, math.clamp(p, 0, 1)) / 2
+		end
+		local lean = 0.5 + 0.12 * math.sin(seed * 2.4)
+		shape.rules = {
+			{
+				field = function(_, _, _, _, _, _, p, q, h)
+					if h < 0 then
+						return 0.05
+					end
+					-- A wedge: nothing at the root, a third of the lock on its way down, the whole of the tip's dark side.
+					local edge = 1 - lean * math.clamp(p * 2.6, 0, 1) ^ 0.8 * (1 - 0.3 * p)
+					-- What lies above throws the shade of its points on it.
+					local saw = if covered > 0
+						then 0.12 * math.abs((q * 1.1 + seed * 0.37) % 1 * 2 - 1) - 0.06
+						else 0
+					return math.max(
+						(-q * lit - edge) * half(p) - calm * (1 - p),
+						(covered + saw - p) * long * 0.8
+					)
+				end,
+				inside = function(_, _, _, _, _, _, before, p)
+					return tone(if p < covered + 0.05 and covered > 0 then deep else shade, before)
+				end,
+			},
+		}
+		local width = pick(wide, 0.45)
+		for i = 1, if width < 0.26 then 0 else options.fine or o.lines or 1 do
+			local at = lit * (0.36 - 0.5 * (i - 1)) + 0.1 * math.sin(seed * 5 + i)
+			local a, b = 0.1 + 0.1 * math.abs(math.sin(seed + i)), 0.72 + 0.14 * math.sin(seed * 3 + i * 2)
+			table.insert(shape.rules, {
+				field = function(_, _, _, _, _, _, p, q, h)
+					local t = (p - a) / (b - a)
+					if t <= 0 or t >= 1 or h < 0 then
+						return -math.max(a - p, p - b, 0.02) * long
+					end
+					return 0.011 * math.sin(math.pi * t ^ 0.8) - math.abs(q - at) * half(p)
+				end,
+				inside = function(_, _, _, _, _, _, _, p)
+					return line(p)
+				end,
+			})
+		end
+		local h, f, c = shape.h, shape.f, shape.c
+		for i = 1, #f, 3 do
+			if h[f[i]] + h[f[i + 1]] + h[f[i + 2]] < -0.2 then
+				local p = (shape.p[f[i]] + shape.p[f[i + 1]] + shape.p[f[i + 2]]) / 3
+				local inner = tone(deep, paint(p))
+				c[i], c[i + 1], c[i + 2] = inner, inner, inner
+			end
+		end
+	end
+end
+
+function Mane.calm(hair: any, less: number)
+	local kit = hair._strands
+	hair._strands = function(self, shape, curve, options, paint, line)
+		kit(self, shape, curve, options, paint, line)
+		local shade = shape.rules[1]
+		local field = shade.field
+		shade.field = function(x, y, z, nx, ny, nz, p, q, h)
+			return field(x, y, z, nx, ny, nz, p, q, h) - (if h < 0 then 0 else less)
+		end
+	end
+end
+
 -- The one light strand beside the lit edge of every lock in a colour of its own: on dark hair a paler one looks grey.
 function Mane.strand(hair: any, colour: any)
 	local kit = hair._strands
@@ -127,7 +286,7 @@ function Mane.glints(hair: any, colour: any, strokes: any)
 	local w = hair.w
 	local HEAD = w.M.head
 	local HX, HY, HZ = HEAD.X, HEAD.Y, HEAD.Z
-	local sqrt, sin, abs, max, min = math.sqrt, math.sin, math.abs, math.max, math.min
+	local sqrt, sin, max, min = math.sqrt, math.sin, math.max, math.min
 	-- Every stroke is a row of numbers: its middle, how far it reaches, how broad it is, its places.
 	local rows = {}
 	for _, one in strokes do
