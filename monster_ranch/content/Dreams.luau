@@ -105,7 +105,7 @@ local All: { Dream } = {
 		craft = "toon",
 		song = "foil",
 		set = "storm",
-		ready = false,
+		ready = true,
 		sky = {
 			top = rgb(0x0A3560),
 			horizon = rgb(0xFF8A3C),
@@ -262,6 +262,60 @@ local All: { Dream } = {
 			stars = 0,
 			sunGlow = 0,
 			sunSize = 0,
+		},
+	},
+	{
+		id = "temple",
+		name = "Temple of the Winds",
+		craft = "clay",
+		song = "painted",
+		set = "laurel",
+		ready = false,
+		sky = {
+			top = rgb(0x1B63D6),
+			horizon = rgb(0xFFDFA6),
+			haze = rgb(0x8CC8F6),
+			sun = rgb(0xFFF0C8),
+			night = 0,
+		},
+		colours = {
+			base = rgb(0xFFF7E8), -- marble
+			second = rgb(0x3F8CF0), -- the sky, and sashes
+			third = rgb(0x5FB04A), -- laurel
+			accent = rgb(0xFFC22E), -- gold
+			ink = rgb(0x2E2A5E),
+		},
+		skin = {
+			paper = rgb(0xFFF9EC),
+			main = rgb(0x2F7BE6),
+			text = rgb(0x2E2A5E),
+			tones = {
+				paper = { 0xFFFFFF, 0xFFF3DC, 0xD9A72C, 0x2E2A5E, 0x2E2A5E },
+				card = { 0xFFFFFF, 0xF4F1FF, 0xC3BFE6, 0x2E2A5E, 0x2E2A5E },
+				main = { 0x5AA4FF, 0x2F7BE6, 0x1A4DA6, 0x2E2A5E, 0xFFFFFF },
+				soft = { 0xFFE07A, 0xFFC22E, 0xC98A12, 0x2E2A5E, 0x2E2A5E },
+				well = { 0xDCDDF6, 0xECEBFC, 0x2E2A5E, 0x2E2A5E, 0x2E2A5E },
+				dark = { 0xFFFFFF, 0xFFEFD0, 0x2E2A5E, 0x2E2A5E, 0x2E2A5E },
+			},
+		},
+		-- A clear morning. The shade is lavender, or white marble is lost on white clouds.
+		light = {
+			clock = 9.4,
+			latitude = 32,
+			bright = 1.75,
+			exposure = 0,
+			contrast = 0.1,
+			colour = 0.14,
+			shade = rgb(0xC9CEFF),
+			shift = rgb(0xFFE6B8),
+			dense = 0.08,
+			offset = 0,
+			clear = 420,
+			bloom = 0.5,
+			bloomSize = 30,
+			bloomFrom = 1.2,
+			stars = 0,
+			sunGlow = 0.5,
 		},
 	},
 }
