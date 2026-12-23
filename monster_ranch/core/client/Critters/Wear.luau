@@ -12,6 +12,7 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Glow = require(ReplicatedStorage.Packages.Craft.Glow)
 local Spring = require(ReplicatedStorage.Packages.Spring)
 
 local Wear = {}
@@ -27,7 +28,7 @@ local function rgb(hex: number): Color3
 	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
 end
 
--- Neon burns out to white unless its colour is deep: the same colour, fuller and a little darker.
+-- What shines looks paler than it is: the same colour, fuller and a little darker. (That it does not burn out: piece.)
 local function rich(colour: Color3, value: number?): Color3
 	local h, s = colour:ToHSV()
 	return Color3.fromHSV(h, min(1, s * 1.5 + 0.12), value or 0.86)
@@ -59,7 +60,7 @@ local function piece(
 	part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 	part.CastShadow = false
 	part.Material = material or SMOOTH
-	part.Color = colour
+	part.Color = if material == NEON then Glow.colour(colour, true) else colour
 	part.Size = size
 	part.Parent = parent
 	return part
@@ -997,7 +998,7 @@ COATS.ribbons = function(critter, folder, coat, full: boolean)
 				)
 				if shade <= 0 then
 					local mix = 0.5 + 0.5 * sin(u * 3 + t * 1.3)
-					slat.Color = low:Lerp(high, mix)
+					slat.Color = Glow.colour(low:Lerp(high, mix), true)
 					slat.Transparency = 0.42 + 0.3 * (0.5 + 0.5 * sin(u * 7 - t * 2.1))
 				end
 			end

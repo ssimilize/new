@@ -10,6 +10,7 @@
 ]]
 
 local Ease = require(game:GetService("ReplicatedStorage").Packages.Ease)
+local Glow = require(game:GetService("ReplicatedStorage").Packages.Craft.Glow)
 local Laws = require(game:GetService("ReplicatedStorage").Content.Laws)
 local Handle = require(script.Parent.Handle)
 local Rig = require(script.Parent.Rig)
@@ -61,8 +62,8 @@ function Show.start(critter, form: number, options)
 			ray = Wear.piece("tube", Vector3.one * 0.05, WHITE, Enum.Material.Neon, folder),
 			at = i,
 		}
-		cracks[i].a.Color = critter.row.colour
-		cracks[i].b.Color = critter.row.colour
+		cracks[i].a.Color = Glow.colour(critter.row.colour, true)
+		cracks[i].b.Color = Glow.colour(critter.row.colour, true)
 		cracks[i].ray.Transparency = 1
 	end
 	local light = Instance.new("PointLight")

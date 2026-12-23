@@ -13,6 +13,8 @@
 local Looks = {}
 Looks.__index = Looks
 
+local Glow = require(game:GetService("ReplicatedStorage").Packages.Craft.Glow)
+
 local v3, cf3 = Vector3.new, CFrame.new
 local sin, cos, pi, max = math.sin, math.cos, math.pi, math.max
 local TAU = 2 * pi
@@ -621,7 +623,8 @@ function Kit:Shards(
 		part.Anchored = true
 		part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = false, false, false, false
 		part.Material = material
-		part.Color = if tones then tones[(i - 1) % #tones + 1] else colour or WHITE
+		local own = if tones then tones[(i - 1) % #tones + 1] else colour or WHITE
+		part.Color = if material == Enum.Material.Neon then Glow.colour(own, true) else own
 		part.Size = (form or v3(0.55, 1.9, 0.55)) * size * self.h
 		part.Parent = self.folder
 		parts[i] = part
