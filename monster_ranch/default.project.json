@@ -36,6 +36,9 @@
 				"Pets": {
 					"$path": "systems/pets/src/shared"
 				},
+				"Postcards": {
+					"$path": "systems/postcards/src/shared"
+				},
 				"Ranch": {
 					"$path": "systems/ranch/src/shared"
 				},
@@ -116,6 +119,9 @@
 				"Pets": {
 					"$path": "systems/pets/src/server"
 				},
+				"Postcards": {
+					"$path": "systems/postcards/src/server"
+				},
 				"Ranch": {
 					"$path": "systems/ranch/src/server"
 				},
@@ -175,6 +181,9 @@
 					},
 					"Pets": {
 						"$path": "systems/pets/src/client"
+					},
+					"Postcards": {
+						"$path": "systems/postcards/src/client"
 					},
 					"Ranch": {
 						"$path": "systems/ranch/src/client"

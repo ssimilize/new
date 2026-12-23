@@ -1,0 +1,17 @@
+{
+	"id": "postcards",
+	"name": "Postcards",
+	"purpose": "Photo mode: the player's pets gather around the player and look into the camera; poses, the frames and stamps of the nine worlds, stickers.",
+	"lane": "start",
+	"milestone": "M1",
+	"moscow": "should",
+	"depends_on": ["pets", "worlds"],
+	"api": ["server Postcards:Stamps(player) -> { places }"],
+	"events": ["Topic Taken", "Action Taken"],
+	"extension_points": [
+		"src/shared/Papers.luau: the paper of a world is a row",
+		"src/shared/Config.luau: poses and stickers are rows"
+	],
+	"status": "playable",
+	"budget": { "luau_heap_mb": 1, "instances": 220 }
+}
