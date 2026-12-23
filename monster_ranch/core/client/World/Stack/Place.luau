@@ -23,7 +23,8 @@
 		place:Own(fn)            runs when this layer goes
 		place:Drop(thing)        earlier than its layer           place:Swap(thing, name)   another recipe in its place
 		place:Moves(thing)       the handle of its movements (after a Swap)
-		place:Clear(at, radius)  makes room: takes away what the body put there
+		place:Clear(at, radius)  makes room: takes away what the body put there, or will put there later; Put with
+		                         { stay = true } is never taken away
 		place:Watch(thing, { near, turn, hop, seen })   it turns its front to the flyer within `near` studs, at `turn` a second
 		                         (6), and jumps `hop` studs when it notices; seen(on) tells the pack
 ]]
@@ -142,6 +143,7 @@ function Place:Put(name: string, cframe: CFrame, options: Any): Any
 		instance = thing,
 		options = dress,
 		live = o.live,
+		stay = o.stay,
 		parts = function()
 			return parts(thing)
 		end,
@@ -218,11 +220,32 @@ end
 
 -- Takes away what stands within `radius` of a spot, for something bigger that comes there.
 function Place:Clear(at: Vector3, radius: number)
+	local mine = self._layer
+	if mine and mine.kind == "moments" then
+		-- On most flights the body is built after the moments: then it makes this room itself (Place:_room).
+		mine.rooms = mine.rooms or {}
+		table.insert(mine.rooms, { at, radius })
+	end
+	self:_empty(at, radius)
+end
+
+function Place:_room()
+	local moments = self._stack._rows[self.Place].layers.moments
+	for _, room in moments and moments.rooms or {} do
+		self:_empty(room[1], room[2])
+	end
+end
+
+function Place:_empty(at: Vector3, radius: number)
 	for _, layer in self._stack._rows[self.Place].layers do
 		if layer.kind == "body" then
 			for index = #layer.things, 1, -1 do
 				local record = layer.things[index]
-				if record.instance and (record.instance:GetPivot().Position - at).Magnitude < radius then
+				if
+					record.instance
+					and not record.stay
+					and (record.instance:GetPivot().Position - at).Magnitude < radius
+				then
 					table.remove(layer.things, index)
 					self:_away(record)
 				end

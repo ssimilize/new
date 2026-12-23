@@ -498,6 +498,9 @@ function Stack:_work()
 				layer.state = "full"
 				table.remove(self._plan, 1)
 				self:_built(layer)
+				if job.kind == "body" then
+					row.place:_room()
+				end
 			end
 		end
 	until clock() - self._start + self._piece > SLICE

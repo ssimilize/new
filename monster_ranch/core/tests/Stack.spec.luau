@@ -289,6 +289,44 @@ return function(t)
 			expect(log.thing.Parent == nil).toBe(true)
 		end)
 
+		it("keeps the room a moment asked for, though the body is built after it", function()
+			local built, spot = {}, nil
+			local c, Stack = client({
+				pack("toon", 0, {
+					Build = function(place)
+						table.insert(built, "body")
+						place:Put("toon/lolly", C(spot + V(10, 0, 0)))
+						place:Put("toon/lolly", C(spot + V(20, 0, 0)), { stay = true })
+						place:Put("toon/lolly", C(spot + V(80, 0, 0)))
+					end,
+					Moments = {
+						{
+							name = "guest",
+							at = 0.5,
+							build = function(place, _, at)
+								table.insert(built, "moment")
+								spot = at.cframe.Position
+								place:Clear(spot, 50)
+							end,
+						},
+					},
+				}),
+			})
+			Stack:On(way(c, 1.9))
+			Stack:Show(0.05, 0)
+			for _ = 1, 120 do
+				c.world:Frame(1 / 60)
+			end
+			expect(table.concat(built, " ")).toBe("moment body")
+			local far = {}
+			for _, record in Stack._rows[1].layers.body.things do
+				table.insert(far, math.round((record.instance:GetPivot().Position - spot).Magnitude))
+			end
+			table.sort(far)
+			expect(table.concat(far, " ")).toBe("20 80")
+			expect(#c:Problems()).toBe(0)
+		end)
+
 		it("survives a pack with a mistake: one warning, and the others stand", function()
 			local c, Stack = client({
 				pack("toon", 3, {
