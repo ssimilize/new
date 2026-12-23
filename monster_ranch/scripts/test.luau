@@ -4,7 +4,7 @@
 		lune run scripts/test                      every spec
 		lune run scripts/test -- seesaw pets core  these systems; core = packages/ and core/
 		lune run scripts/test -- --jobs 3          how many processes at once (default half the cores)
-		lune run scripts/test -- Laws flight/judge single spec files by name
+		lune run scripts/test -- Laws flight/judge single spec files by name; their path does as well
 		lune run scripts/test -- seesaw --trace    failures with their full traceback
 		lune run scripts/test -- seesaw --limit 420   more seconds for a file, on a PC where many work at once
 
@@ -115,6 +115,9 @@ if #ids == 0 then
 end
 for _, id in ids do
 	local before = #files
+	-- systems/flight/tests/judge.spec.luau, flight/tests/judge and flight/judge are the same file.
+	id = string.gsub(string.gsub(id, "%.spec%.luau$", ""), "/tests/", "/")
+	id = string.gsub(string.gsub(id, "^systems/", ""), "/$", "")
 	if id == "core" then
 		findSpecs("packages", files)
 		findSpecs("core", files)
