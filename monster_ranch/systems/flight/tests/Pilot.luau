@@ -236,7 +236,121 @@ return function(t)
 				break
 			end
 		end
-		return { tally = tally, judge = judge, seconds = real }
+		return {
+			tally = tally,
+			judge = judge,
+			seconds = real,
+			way = way,
+			caught = caught,
+			hit = hit,
+			used = used,
+		}
+	end
+
+	-- ─── Against the real server ─────────────────────────────────────────────────────
+
+	-- What of a flown leg lies in (from, to], as a call.
+	local function piece(course, flown, id: number, from: number, to: number)
+		local packet = { id = id, way = {}, caught = {}, hit = {}, used = {} }
+		for i = 1, #flown.way, 3 do
+			local at = flown.way[i] / 100
+			if at > from + 1e-6 and at <= to + 1e-6 then
+				table.move(flown.way, i, i + 2, #packet.way + 1, packet.way)
+			end
+		end
+		for _, name in { "caught", "hit" } do
+			for _, index in flown[name] do
+				local item = course.items[index]
+				if item.kind == "cell" or (item.t >= from - 1e-6 and item.t <= to + 1e-6) then
+					table.insert(packet[name], index)
+				end
+			end
+		end
+		for _, use in flown.used do
+			if use.t / 100 >= from - 1e-6 and use.t / 100 <= to + 1e-6 then
+				table.insert(packet.used, use)
+			end
+		end
+		return packet
+	end
+
+	-- Sends a flown leg while the server's clock runs, up to second `to`. Returns the packet of what is left.
+	local function send(h, player, plan, leg: number, course, flown, to: number)
+		local at = 0
+		while at < to - 1.2 do
+			h:Advance(1)
+			at += 1
+			local packet = piece(course, flown, plan.id, math.max(0, at - 1.4), at)
+			packet.leg = leg
+			h:Call(player, "Flight.Report", packet)
+		end
+		h:Advance(to - at)
+		return piece(course, flown, plan.id, math.max(0, at - 0.4), to)
+	end
+	Pilot.send, Pilot.piece = send, piece
+
+	-- A thumb over the way home: glow rings on its line, the cell when there is one.
+	function Pilot.dive(plan, metres: number, coat: string?, options)
+		local course = Course.dive(plan, metres, coat)
+		local flown = Pilot.fly(plan, course, options)
+		for index, item in course.items do
+			if item.kind == "cell" and options.cell ~= false then
+				-- Over into the cloud after the third ring, and back as soon as it has struck.
+				local from, to = item.t + 0.1, item.t + 0.3 + Config.CELL_STAY
+				for i = 1, #flown.way, 3 do
+					local at = flown.way[i] / 100
+					if at >= from and at <= to then
+						flown.way[i + 1], flown.way[i + 2] = math.floor(item.x * 10), math.floor(item.y * 10)
+					end
+				end
+				local kept = {}
+				for _, caught in flown.caught do
+					if course.items[caught].t < from or course.items[caught].t > to then
+						table.insert(kept, caught)
+					end
+				end
+				flown.caught = kept
+				table.insert(flown.caught, index)
+			end
+		end
+		return course, flown
+	end
+
+	-- A whole flight through the server's own door, after Flight:Start. options: thumb, seed, nest, tap (milliseconds),
+	-- stop ("climb", "top", "dive": goes no further). Returns the Result, or what the last step answered.
+	function Pilot.play(h, player, plan, options)
+		options = options or {}
+		local Scripts = t.Shared("Flight", "Scripts")
+		local how = {
+			thumb = options.thumb or Pilot.GOOD,
+			seed = options.seed or plan.seed,
+			fps = 30,
+			worth = function(place)
+				return h:System("Worlds"):StarValue(player, place)
+			end,
+		}
+		local climb = Scripts.climb(plan) or Course.climb(plan)
+		local up = Pilot.fly(plan, climb, how)
+		if options.stop == "climb" then
+			send(h, player, plan, 1, climb, up, plan.climb / 2)
+			return up
+		end
+		local last = send(h, player, plan, 1, climb, up, plan.climb)
+		last.t = math.floor(plan.climb * 100 + 0.5)
+		local top = h:Call(player, "Flight.Top", last)
+		h:Advance(plan.turn)
+		if options.stop == "top" then
+			return top, up
+		end
+		local pick = h:Call(player, "Flight.Pick", { id = plan.id, nest = options.nest or top.nest })
+		local dive, down = Pilot.dive(plan, top.metres, pick.coat or nil, how)
+		if options.stop == "dive" then
+			send(h, player, plan, 2, dive, down, dive.seconds / 2)
+			return pick, top, up
+		end
+		last = send(h, player, plan, 2, dive, down, dive.seconds)
+		last.tap = options.tap
+		return h:Call(player, "Flight.Land", last), pick, top, up
 	end
 
 	return Pilot

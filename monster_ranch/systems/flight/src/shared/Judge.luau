@@ -5,6 +5,7 @@
 
 		local judge = Judge.new(plan, Course.climb(plan), worth)
 		local at = Judge.feed(judge, packet, seconds since the launch + Config.EARLY)     judged up to here
+		Judge.close(judge, t)                                                             the climb ended at second t
 		Judge.dive(judge, Course.dive(plan, metres, coat))                                the second leg
 		judge.tally                                                                       what it is worth
 
@@ -264,6 +265,18 @@ function Judge.feed(judge: Judge, packet: any, latest: number): number
 	end
 	judge.at = horizon
 	return horizon
+end
+
+-- The leg ended at second `to`: whatever was not reported up to there went by uncaught.
+function Judge.close(judge: Judge, to: number)
+	local items = judge.course.items
+	while items[judge.index] and items[judge.index].t <= to do
+		if items[judge.index].kind ~= "cell" then
+			Tally.pass(judge.tally, items[judge.index], false)
+		end
+		judge.index += 1
+	end
+	judge.at = math.max(judge.at, to)
 end
 
 return Judge
