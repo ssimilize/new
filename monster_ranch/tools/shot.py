@@ -33,7 +33,7 @@ ART = Path("C:/Users/sim/Documents/monster ranch/monster-ranch-idle/art")
 LUNE = Path.home() / ".rokit/bin/lune.exe"
 SLOTS = 4
 WAIT = 900  # seconds to wait for a slot
-LUNE_LIMIT, DRAW_LIMIT = 330, 200  # seconds after which a run is given up; long, because it runs at low priority on a full PC
+LUNE_LIMIT, DRAW_LIMIT = 420, 420  # seconds after which a run is given up; long, because it runs at low priority on a full PC
 
 
 def find_scene(name: str) -> Path:
