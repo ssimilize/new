@@ -13,11 +13,27 @@ local function crowd(make, seed: number, free: number)
 	for i = 1, 11 do
 		local r = 54 * math.sqrt((i - 0.35) / 11)
 		local a = i * 2.39996 + seed
-		local size = 36 + 14 * random()
+		local size = (if i % 3 == 1 then 46 else 27) + 10 * random() -- large and small ones, or it is a heap of beads
 		if r < free then
 			continue
 		end
 		count += 1
+		if i == 2 or i == 6 or i == 9 then
+			-- What everybody carries home from a fair: a star, a heart. They float flat, to be known from above and below.
+			local star = i ~= 6
+			local shape = Shape.slab(
+				if star then Shape.Outline.star(5, 31, 15, 0.7) else Shape.Outline.heart(56, 20),
+				1,
+				{ puff = 8, rings = 3, colour = if star then Tin.GOLD else Tin.PINK }
+			)
+			body:Add(
+				shape:Turn(-90 + 9 * (i % 3), i * 50, 0),
+				math.cos(a) * r,
+				if star then 3 else 1,
+				math.sin(a) * r
+			)
+			continue
+		end
 		local x, z = math.cos(a) * r, math.sin(a) * r
 		local y = -size * 0.5 - 5 * random()
 		local awake = i % 4 == 1
@@ -128,7 +144,7 @@ return {
 			})
 			roof:Split(function(x, _, z)
 				return math.sin(math.atan2(z, x) * 4)
-			end, 0xFFAE1E)
+			end, Tin.GOLD)
 			-- Its underside is what one flies towards: calm, two blues.
 			roof:Paint(function(x, y, z, _, ny, _, colour)
 				if ny > -0.2 or y > 2 then
@@ -169,7 +185,7 @@ return {
 			end
 			return Tin.with(
 				make,
-				Tin.sheen(make, roof, { soft = 35 }),
+				Tin.sheen(make, roof, { soft = 35, grain = 7 }),
 				nil,
 				Tin.lamps(Shape, lamps, 3.2, { Tin.WARM })
 			)

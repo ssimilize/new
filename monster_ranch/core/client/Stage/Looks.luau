@@ -79,7 +79,7 @@ local OWN: { [string]: any } = {
 		dense = 0.2,
 		clear = 260,
 		sunGlow = 0.35,
-		shade = rgb(0x8FA6D8),
+		shade = rgb(0xCEC6CE), -- a blue shade made yellow fur olive (seen in Studio)
 		drift = 1,
 	},
 	-- Light from everywhere, as inside a sweet: pink shadows, wet shine, a big bloom.
