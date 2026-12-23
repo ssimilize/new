@@ -37,4 +37,5 @@ if process.args[#process.args] ~= "--look" and #fresh > 0 then
 	local text = fs.readFile(FILE)
 	local head = string.match(text, "^(.-return {\n)")
 	fs.writeFile(FILE, head .. table.concat(out, "\n") .. "\n} :: { [string]: { string } }\n")
+	process.exec("stylua", { FILE })
 end

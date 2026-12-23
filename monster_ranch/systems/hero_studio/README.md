@@ -35,7 +35,7 @@ Gulp, a hungry wardrobe, eats what one takes off and spits out what one wants.
 ## Proofs
 
 `lune run systems/hero_studio/tools/pace -- hour` and `-- week` play the real servers.
-Specs: `look server show`, and `client_first wear hangers pages pages2 pages3 parcel photos sky show rounds words story`.
+Specs: `look server show sets` (`sets` compares names and ideas with design/hero/sets.json), and `client_first wear hangers pages pages2 pages3 parcel photos sky show rounds words story`.
 Scenes: `python tools/shot.py hero_studio/studio_tour --size 568x320 --strip 2` (also `_first _unpack _show _hair _sets`).
 
 ## Not done

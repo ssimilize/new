@@ -1,6 +1,7 @@
 --!strict
 --[[
-	Sets: themes over several slots, from design/hero/sets.json. A piece belongs to one by its own `set`. A set nobody has
+	Sets: themes over several slots, from design/hero/sets.json, which has the last word on names and ideas
+	(tests/sets.spec compares them; a new wording there needs its es and pt in Text.luau). A piece belongs to one by its own `set`. A set nobody has
 	built a piece for yet is not shown. `world` is where its parcels hang: a floor of the tower, or a dream.
 	Three pieces give its spark, all of them its entrance, aura and awakening (whatever of the set lies in those slots).
 
@@ -25,11 +26,11 @@ local Sets = {
 		),
 		set(
 			"surge",
-			"Golden Surge",
+			"Candlelight",
 			"comic",
 			0xFFC93C,
 			"sparks",
-			"A fighter of light whose hair burns like a candle"
+			"A living candle that is not afraid of the dark; the hair is its flame"
 		),
 		set(
 			"shadowking",
@@ -37,7 +38,7 @@ local Sets = {
 			"film",
 			0x3A2F6B,
 			"smoke",
-			"A silent king; his shadow has cat ears"
+			"The king of shadows is a sleepy cat, and it naps on your back"
 		),
 		set(
 			"paperwind",
@@ -97,7 +98,7 @@ local Sets = {
 			"jelly",
 			0xC4472A,
 			"splash",
-			"A sky pirate who flies with their own sails"
+			"A sky pirate who flies with his own sails"
 		),
 		set(
 			"gemqueen",
@@ -131,10 +132,17 @@ local Sets = {
 			"clay",
 			0xFFD257,
 			"dust",
-			"An explorer of endless rooms with doors for wings"
+			"An explorer of endless yellow rooms; wears the wallpaper, a ceiling lamp and two doors for wings"
 		),
 		set("comet", "The Comet", "comic", 0x2C6E8F, "embers", "A masked comic hero with a burning cape"),
-		set("laurel", "Winged Laurel", "fluff", 0xE8CE86, "petals", "A young god with wings on their shoes"),
+		set(
+			"laurel",
+			"Off the Pedestal",
+			"fluff",
+			0xE8CE86,
+			"petals",
+			"A marble statue that got bored and left its temple; a piece of the pedestal still sticks to each foot"
+		),
 		set("stitches", "Stitches", "plush", 0xFF86B2, "hearts", "A cuddly mascot with one thing wrong"),
 	} :: { Set },
 	ById = {} :: { [string]: Set },
