@@ -32,6 +32,7 @@ local exp, clamp, min, rad = math.exp, math.clamp, math.min, math.rad
 local V3 = Vector3.new
 
 local FOOT, HEIGHT = Wear.Figure.FOOT, Wear.Figure.HEIGHT
+local RISE = 18 -- degrees her chest is up while she lies in the air: the camera follows her, and her back is what she shows
 local UP, DOWN = CFrame.new(0, FOOT, 0), CFrame.new(0, -FOOT, 0)
 local CHEST = CFrame.new(0, 0.45, 0) -- from the waist to the middle of her body
 local KITTEN = 1.45 -- studs: what a friend on her back measures
@@ -83,6 +84,7 @@ function Flyer.new(Hero: any, options: any): any
 		_lean = { 0, 0, 0, 0 },
 		_legs = { 0, 0 },
 		_kick = 0,
+		_rise = RISE,
 		_kickSpeed = 0,
 		_seen = true,
 		_wind = nil,
@@ -99,12 +101,12 @@ function Flyer.new(Hero: any, options: any): any
 	scarf.CastShadow = false
 	scarf.Parent = folder
 	self._scarf = scarf
-	-- The white rim of a sticker: in front of any sky she is the first thing one sees.
+	-- A breath of light around her, for dark hair in front of a dark sky; her ink line does the rest. The flight fills it.
 	local rim = Instance.new("Highlight")
 	rim.Name = "Rim"
 	rim.FillTransparency = 1
 	rim.OutlineColor = Color3.new(1, 1, 1)
-	rim.OutlineTransparency = 0.1
+	rim.OutlineTransparency = 0.7
 	rim.DepthMode = Enum.HighlightDepthMode.Occluded
 	rim.Adornee = hero.Model
 	rim.Parent = folder
@@ -131,7 +133,8 @@ end
 -- ─── What others say ─────────────────────────────────────────────────────────────────
 
 function Flyer:Pose(name: string, share: number?)
-	self.Hero:Pose(NAMES[name] or name, share)
+	self._pose = NAMES[name] or name
+	self.Hero:Pose(self._pose, share)
 end
 
 function Flyer:Pass(dt: number)
@@ -247,7 +250,8 @@ function Flyer:Place(cframe: CFrame)
 	self._dt = 0
 	self._place = cframe
 	local hero = self.Hero
-	hero.Shift = UP * self:_leans(dt) * DOWN
+	self._rise += ((if self._pose == "arrow" then 5 else RISE) - self._rise) * (1 - exp(-dt * 9))
+	hero.Shift = UP * self:_leans(dt) * CFrame.Angles(rad(self._rise), 0, 0) * DOWN
 	hero:Place(cframe)
 	hero:Step(dt)
 	self.Doll.Parts = hero.Parts

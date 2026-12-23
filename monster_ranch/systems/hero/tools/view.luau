@@ -6,7 +6,7 @@
 		lune run systems/hero/tools/view <look> [views] [out]
 	look    a file of systems/hero*/preview/looks, without .luau, or a name of systems/hero Looks. With other pieces on:
 	        storm+wings/ember+hair/spark:front+hair/starfall:back
-	views   a word: turn (default), wide, head, face, hands, poses, moves, close, awake
+	views   a word: turn (default), wide, head, face, hands, poses, moves (needs a pose), close, awake
 	out     name of the picture in build/shots (default hero_view)
 
 	It is a rough lamp (no shadows, no glow); what counts at the end is tools/shot.py.
@@ -129,6 +129,13 @@ local function hand(yaw: number, hands: any, more: any?): any
 	return view
 end
 local FIST = V3.new(1, 1, 1)
+-- Legs and arms apart, so that nothing covers the trousers.
+local SPREAD = {
+	lefthip = V3.new(0, 0, -16),
+	righthip = V3.new(0, 0, 16),
+	leftshoulder = V3.new(0, 0, -44),
+	rightshoulder = V3.new(0, 0, 44),
+}
 local SETS = {
 	hands = {
 		hand(180, 0.2),
@@ -192,32 +199,23 @@ end
 table.insert(SETS.hands, pose("star", 180, { tall = 2.2, at = V3.new(1.5, 4.3, 0) }))
 table.insert(SETS.hands, pose("stand", 158, { tall = 2.6, at = V3.new(0, 1.6, 0) }))
 SETS.close = {
-	turn(
-		180,
-		{
-			tall = 2.4,
-			at = V3.new(0, 1.7, 0),
-			angles = { lefthip = V3.new(0, 0, -16), righthip = V3.new(0, 0, 16) },
-		}
-	),
-	turn(
-		180,
-		{
-			tall = 2.4,
-			at = V3.new(0, 1.7, 0),
-			up = -25,
-			angles = { lefthip = V3.new(50, 0, -10), leftknee = V3.new(-60, 0, 0) },
-		}
-	),
+	turn(180, {
+		tall = 2.4,
+		at = V3.new(0, 1.7, 0),
+		angles = SPREAD,
+	}),
+	turn(180, {
+		tall = 2.4,
+		at = V3.new(0, 1.7, 0),
+		up = -25,
+		angles = { lefthip = V3.new(50, 0, -10), leftknee = V3.new(-60, 0, 0) },
+	}),
 	turn(140, { tall = 2.4, at = V3.new(0, 2.5, 0), angles = { rightshoulder = V3.new(40, 0, 20) } }),
-	turn(
-		20,
-		{
-			tall = 2.4,
-			at = V3.new(0, 1.7, 0),
-			angles = { lefthip = V3.new(0, 0, -16), righthip = V3.new(0, 0, 16) },
-		}
-	),
+	turn(20, {
+		tall = 2.4,
+		at = V3.new(0, 1.7, 0),
+		angles = SPREAD,
+	}),
 }
 SETS.awake = {
 	pose("power", 180, { lift = 0.35 }),
@@ -260,7 +258,11 @@ local function draw(view: any): buffer
 		for _ = 1, steps do
 			mover:Step(1 / 60)
 			now = Figure.solve(mover:Root(CFrame.new()), mover.angles, {})
-			sway:Step(1 / 60, now, { wings = mover.wings, hands = mover.hands, wind = view.wind, lift = view.lift })
+			sway:Step(
+				1 / 60,
+				now,
+				{ wings = mover.wings, hands = mover.hands, wind = view.wind, lift = view.lift }
+			)
 		end
 		warps = sway.warps
 		view.face = view.face or mover.face
@@ -335,13 +337,15 @@ local function draw(view: any): buffer
 					return value // 65536 / 255, value // 256 % 256 / 255, value % 256 / 255
 				end, function() end)
 				painted[group.sheet] = one
-				print(string.format(
-					"%s: %d islands, %.0f texels a stud, painted in %.2f s",
-					group.sheet,
-					#sheet.islands,
-					sheet.scale,
-					os.clock() - began
-				))
+				print(
+					string.format(
+						"%s: %d islands, %.0f texels a stud, painted in %.2f s",
+						group.sheet,
+						#sheet.islands,
+						sheet.scale,
+						os.clock() - began
+					)
+				)
 				png("build/shots/" .. out .. "_" .. group.sheet .. ".png", one, sheet.side, sheet.side)
 			end
 			picture = one
@@ -383,7 +387,8 @@ local function draw(view: any): buffer
 				return 0.86 + 0.2 * math.max(-0.3, nx * lx + ny * ly + nz * lz)
 			end
 			local l0, l1, l2 = lamp(t, i), lamp(t + 1, j), lamp(t + 2, k)
-			local c0, c1, c2 = colours[fc[t]] % 16777216, colours[fc[t + 1]] % 16777216, colours[fc[t + 2]] % 16777216
+			local c0, c1, c2 =
+				colours[fc[t]] % 16777216, colours[fc[t + 1]] % 16777216, colours[fc[t + 2]] % 16777216
 			local r0, g0, b0 = c0 // 65536, c0 // 256 % 256, c0 % 256
 			local r1, g1, b1 = c1 // 65536, c1 // 256 % 256, c1 % 256
 			local r2, g2, b2 = c2 // 65536, c2 // 256 % 256, c2 % 256

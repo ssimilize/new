@@ -133,6 +133,14 @@ function Hand.make(worker: Any, options: Any?)
 		{ w + 0.08, 0.172, 0.172, 0.172, 0, 0, 2 },
 	}, { sides = if fine then 20 else 8, colour = glove or skin, top = false, crisp = 80 })
 	shade(palm)
+	if glove and fine then
+		-- A soft pad inside: all in the shade the palm would look like a hole.
+		local function pad(x: number, y: number, z: number): number
+			return math.min(0.135 - math.sqrt(((y - w + 0.15) * 1.1) ^ 2 + (z * 0.9) ^ 2), -x - 0.05)
+		end
+		record.split(palm, pad, glove)
+		record.line(palm, pad, 0.014, Cut.shade(glove, 1.3))
+	end
 	if glove then
 		-- Two stitched seams on its back, towards the gaps between the fingers.
 		for _, at in { -0.068, 0.084 } do

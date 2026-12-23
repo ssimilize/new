@@ -26,13 +26,13 @@ return {
 	awake = function(look, mix)
 		local new = table.clone(look)
 		local c = table.clone(look.colours)
-		-- White gold with lilac shade that ends in fire, with a dark violet line: it stands against every sky.
-		c.hair, c.tip = mix(c.metal, 0xFFFFFF, 0.8), mix(c.metal, c.accent, 0.2)
+		-- Starlight: ice white that runs out into the glow of her storm, with a dark violet line. No gold: that is somebody else's.
+		c.hair, c.tip = mix(c.glow, 0xFFFFFF, 0.86), mix(c.glow, 0x3A7BFF, 0.3)
 		c.main = mix(c.main, 0xFFFFFF, 0.6)
 		c.ink = mix(mix(c.accent, 0x2A1580, 0.8), 0x100A30, 0.35)
 		new.colours, new.awake = c, true
 		new.face = table.clone(look.face or {})
-		new.face.brow = mix(c.metal, 0x7A3A20, 0.55)
+		new.face.brow = mix(c.glow, 0x3A2F9B, 0.7)
 		new.pieces = table.clone(look.pieces)
 		table.insert(new.pieces, "halo/starcrown")
 		return new

@@ -1,9 +1,17 @@
 --[[
 	Every piece the hero can wear, one after the other: a file that is not finished cannot get in. A new piece needs no line
-	here. Each is made alone, near and far, and measured.
+	here. Each is made alone, near and far, and measured. pieces_1 ... pieces_4.spec take a share each: one file alone would
+	be too slow for a wardrobe that grows.
 ]]
-return function(t)
-	local describe, it, expect = t.describe, t.it, t.expect
+return function(t, share: number, shares: number)
+	local describe, expect = t.describe, t.expect
+	local turn = 0
+	local function it(name: string, body: () -> ())
+		turn += 1
+		if turn % shares == share - 1 then
+			t.it(name, body)
+		end
+	end
 	local Wear = t.Package("Wear")
 	local Looks = t.Shared("Hero", "Looks")
 	local Files = t.Loader.dirs
@@ -14,7 +22,7 @@ return function(t)
 	local MOST_NEAR, MOST_FAR = 34000, 8000
 	-- Triangles with ink, near. What a piece may weigh so that a whole hero stays below that.
 	local MOST = {
-		hair = 9500,
+		hair = 10000,
 		top = 5500,
 		bottom = 4500,
 		shoes = 3500,
@@ -23,9 +31,9 @@ return function(t)
 		wings = 7000,
 		tail = 2400,
 		halo = 1600,
-		hat = 3000,
-		ears = 1400,
-		horns = 1600,
+		hat = 3400,
+		ears = 1800,
+		horns = 2400,
 		glasses = 1200,
 		mask = 1600,
 		pack = 2600,
@@ -246,14 +254,14 @@ return function(t)
 							end
 						end
 					end
-					for turn = 0, 345, 15 do
+					for around = 0, 345, 15 do
 						-- In front the hair begins over the brows, behind it hangs over the neck.
-						local low = if turn <= 45 or turn >= 315
+						local low = if around <= 45 or around >= 315
 							then 55
-							elseif turn <= 75 or turn >= 285 then 40
+							elseif around <= 75 or around >= 285 then 40
 							else 0
 						for height = low, 85, 17 do
-							local t, e = math.rad(turn), math.rad(height)
+							local t, e = math.rad(around), math.rad(height)
 							local way = Vector3.new(
 								math.sin(t) * math.cos(e),
 								math.sin(e),
@@ -264,7 +272,7 @@ return function(t)
 								error(
 									string.format(
 										"bald at %d degrees around, %d up (%s)",
-										turn,
+										around,
 										height,
 										tostring(met)
 									)

@@ -65,7 +65,7 @@ return {
 		}, {
 			sides = 28,
 			top = false,
-			colour = { c.second, 0xFFFFFF, 0xFFFFFF },
+			colour = { w.Colour.mix(c.main, 0xFFFFFF, 0.4), 0xFFFFFF, 0xFFFFFF },
 			lift = function(degrees, row)
 				return if row == 1 then 0.05 * math.max(0, math.cos(math.rad(degrees))) ^ 4 else 0
 			end,
@@ -74,10 +74,27 @@ return {
 		Cut.line(sole, function(_, y)
 			return y - g - 0.098
 		end, 0.03, c.accent)
+		-- In the flight the soles are what one sees first: a big star in a coloured bed.
+		local function under(_: number, y: number, _z: number): number
+			return if y < g + 0.05 then 0 else 1
+		end
+		Cut.line(sole, function(x, y, z)
+			return under(x, y, z) + math.sqrt((x * 1.95) ^ 2 + (z + 0.12) ^ 2) - 0.5
+		end, 0.05, c.accent)
+		Cut.line(sole, function(x, y, z)
+			local u, v = x, z + 0.2
+			-- From the point (0) to the notch (a fifth of half a turn) the edge is straight.
+			local turn = math.abs((math.atan2(u, -v) + math.pi / 5) % (math.pi * 2 / 5) - math.pi / 5)
+			local edge = 0.24
+				* 0.11
+				* math.sin(math.pi / 5)
+				/ (0.11 * math.sin(math.pi / 5 - turn) + 0.24 * math.sin(turn))
+			return under(x, y, z) + math.max(0, math.sqrt(u * u + v * v) - edge)
+		end, 0.012, c.accent)
 		w:Put(sole, { name = "sole", on = "leg", bind = "limb" })
 		-- The rim the trousers fall into, and the strap.
 		local rim = Loft.ring(
-			{ y = g + 0.72, wide = 0.235, high = 0.17, thick = 0.07, z = 0.03 },
+			{ y = g + 0.69, wide = 0.225, high = 0.13, thick = 0.045, z = 0.03 },
 			{ sides = 20, colour = c.accent }
 		)
 		w:Put(rim, { name = "rim", on = "leg", bind = "limb" })

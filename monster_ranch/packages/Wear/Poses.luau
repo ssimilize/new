@@ -213,10 +213,10 @@ local ROWS: { [string]: Any } = {
 		knee = 8,
 		ground = false,
 		high = 0.9,
-		tilt = -76,
-		waist = 16,
-		neck = 50,
-		foot = -46,
+		tilt = -58, -- the chest up: the camera follows behind her, and her back is what she shows
+		waist = 14,
+		neck = 34,
+		foot = -76,
 		quick = 14,
 		face = "determined",
 		wings = { up = -10, sweep = 20, bend = -3, beat = 24, pace = 5.6, flat = 1 },
@@ -422,14 +422,14 @@ local ROWS: { [string]: Any } = {
 	-- Awake: fists low, chest out, the ground lets go of her.
 	power = {
 		hand = 1,
-		arm = { -10, 34 },
-		elbow = 34,
-		leg = { -4, 12 },
-		knee = 14,
+		arm = { -26, 52 },
+		elbow = 46,
+		leg = { 14, 20 },
+		knee = 44,
 		ground = false,
 		high = 0.8,
-		waist = 13,
-		neck = 6,
+		waist = 18,
+		neck = 2,
 		foot = -34,
 		quick = 20,
 		face = "power",
@@ -470,17 +470,17 @@ local ROWS: { [string]: Any } = {
 		wings = FOLDED,
 		face = "joy",
 		more = {
-			rightshoulder = v(-16, 0, 88),
-			rightelbow = v(4, 0, 40),
-			waist = v(1, 4, -4),
+			rightshoulder = v(-10, 0, 104),
+			rightelbow = v(4, 0, 8),
+			waist = v(1, 4, -8),
 			neck = v(4, 0, -7),
 			lefthip = v(8, 0, -6),
 			leftknee = v(-10),
 		},
 		move = function(t, add)
 			breath(t, add)
-			add("rightshoulder", 0, 0, 5 * sin(t * 11))
-			add("rightelbow", 0, 0, 22 * sin(t * 11 - 0.6))
+			add("rightshoulder", 0, 0, 7 * sin(t * 11))
+			add("rightelbow", 0, 0, 18 * sin(t * 11 - 0.6))
 			add("rightwrist", 0, 0, 14 * sin(t * 11 - 1.3))
 		end,
 	},

@@ -35,7 +35,7 @@ A set is one look with its own colours; every piece must also work in other colo
 - **Own designs only** (`design/HERO.md`, section 11). Genre and archetype are free; characters, names, logos, costumes, songs of somebody are not. The test: a fan names the genre, never a title. When a drawn sheet looks like somebody we know: change it.
 - Looks only: no piece changes weight, height, stars or luck. No chance for money, no "never again".
 - Colours come from channels (`hair tip main second accent metal glow skin`), never fixed numbers, except eyes, food and such.
-- Limits are in `systems/hero/tests/pieces.spec.luau` (triangles with ink near and far, four bones a vertex, nothing over the eyes). They fail the piece, not the spec.
+- Limits are in `systems/hero/tests/Pieces.luau` (triangles with ink near and far, four bones a vertex, nothing over the eyes). They fail the piece, not the spec.
 - `packages/Wear`, `core/client/Hero`, `systems/hero` belong to the session `hero` (`yard msg lane:hero`), who still changes how clothes get their colours. Need a new way to build something? First in a file of your own (`systems/<yours>/src/shared/Build/`);
   when two lanes want it, ask hero to take it in. A fault in the kit: `yard msg` with the exact line.
 - Name and one sentence of every piece in English, Spanish and Portuguese (`Text.luau`). Its row says set, tier (1 to 5) and how one gets it (parcel, set, milestone, hearts, season): `design/HERO.md`, section 9.
