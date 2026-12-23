@@ -1,0 +1,36 @@
+# Plush Hills
+
+The fourth world: everything was sewn by somebody who meant well, and the ground is a bed. A pack like Toon Meadows
+(`systems/world_toon/README.md` says how packs work); no server, no contract.
+
+| File | Holds |
+|---|---|
+| `src/shared/Plush.luau` | button eyes, sewn mouths, whole faces, cushions, pompoms, threads; helper of all recipes |
+| `src/shared/Kit/items.luau` | star, ring, glow, yarn (hazard), nest, weather cell |
+| `src/shared/Kit/tower.luau` | 100 studs of cushions, its three faces, the knitting with the cat, the needles |
+| `src/shared/Kit/land.luau` | the quilt, its zip, islands that are hats and stools, hills, sun, lamp, tree, spool |
+| `src/shared/Kit/folk.luau` | sheep, bunny, elephant, pincushion, owl, caterpillar, whale, octopus, mouse, moth, duck |
+| `src/shared/Kit/moments.luau` | needle and thread, bear, washing machine, she who sleeps, mobile |
+| `src/client/Quilt.luau` | the ground: it breathes, the zip opens at the bang, feet below, a face above |
+| `src/client/Place.luau` | tower, islands, sheep, silhouette, item names |
+| `src/client/Moments.luau` | what one flies through |
+| `src/client/Tangle.luau` | a ball of yarn that hit the flyer leaves its thread on the glass for two seconds |
+
+## What makes it different
+
+- **The ground is somebody's blanket.** From below one sees two enormous feet that itch. From above, on the dive, her face:
+  she sleeps, breathes, and wakes up for whoever falls home. The quilt goes up and down with her lungs.
+- **The zip.** A mouse pulls it as the flyer comes nearer; at the bang both halves fly aside, stuffing and stars come out.
+- **The rule of the world: yarn catches.** Seen and heard: its thread hangs on the glass, is pulled tight and jumps off with a
+  twang. For the hand: a thread holds the flyer to the spot where he was hit until he has steered 8 studs away and it snaps. That
+  half needs a hook in the flight: `design/lanes/requests/worlds-b.md`.
+
+## Traps
+
+- A face is a recipe of its own (`Plush.mask`) wherever one body has several moods: two bears would be 2,600 triangles more.
+- A cushion is `Shape.ball(size, detail, square)`: 3 = cushion, 4.5 = patch of a quilt.
+- Stitches along a seam between two patches must be taller than the patches, or the valley swallows them.
+- The bear leans over the way by 33 degrees: upright he shows a climber only his feet and chin. If you change `CHEST`, `LEAN`
+  or `ARMS` run `tests/way.spec.luau`: it measures every corner of the meshes at three speeds.
+
+Pictures: `python tools/shot.py world_plush/climb --strip 4 --size 1136x640`, `world_plush/dive`, `world_plush/gallery`, `world_plush/items`.

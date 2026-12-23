@@ -45,6 +45,9 @@
 				"WorldFilm": {
 					"$path": "systems/world_film/src/shared"
 				},
+				"WorldFluff": {
+					"$path": "systems/world_fluff/src/shared"
+				},
 				"WorldFoil": {
 					"$path": "systems/world_foil/src/shared"
 				},
@@ -53,6 +56,9 @@
 				},
 				"WorldMoon": {
 					"$path": "systems/world_moon/src/shared"
+				},
+				"WorldPainted": {
+					"$path": "systems/world_painted/src/shared"
 				},
 				"WorldPlush": {
 					"$path": "systems/world_plush/src/shared"
@@ -122,6 +128,9 @@
 				},
 				"Systems": {
 					"$className": "Folder",
+					"Decor": {
+						"$path": "systems/decor/src/client"
+					},
 					"Eggs": {
 						"$path": "systems/eggs/src/client"
 					},
@@ -157,6 +166,9 @@
 					},
 					"WorldMoon": {
 						"$path": "systems/world_moon/src/client"
+					},
+					"WorldPlush": {
+						"$path": "systems/world_plush/src/client"
 					},
 					"WorldToon": {
 						"$path": "systems/world_toon/src/client"
