@@ -12,6 +12,7 @@
 		Bake.template(name, parts) -> MeshPart or Model    several pieces become one Model
 		Bake.plain(plain) -> { Part }                      the plain version of a recipe, placed around the origin
 		Bake.memory(limit) -> { Add(triangles), Budget }   how many MB the baked things take, through MemoryBudget
+		Bake.megabytes(triangles) -> number                what so many triangles weigh
 
 	An EditableMesh lives only from its first vertex to the end of its bake. All work of a line together stays under
 	`slice` seconds a frame: long computations stop in Shape.Rest, long lists are handed over in chunks.
@@ -226,12 +227,16 @@ end
 
 local PER_TRIANGLE = 90 -- bytes, with three corners of its own at worst (engine-facts 1)
 
+function Bake.megabytes(triangles: number): number
+	return triangles * PER_TRIANGLE / 1048576
+end
+
 function Bake.memory(limit: number): Any
 	local triangles = 0
 	local budget = MemoryBudget.new({
 		budgets = { tags = { Kit = limit } },
 		sampler = function()
-			return { tags = { Kit = triangles * PER_TRIANGLE / 1048576 } }
+			return { tags = { Kit = Bake.megabytes(triangles) } }
 		end,
 	})
 	return {

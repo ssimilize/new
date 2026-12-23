@@ -5,25 +5,17 @@ return function(t)
 	local V, C = t.Roblox.Vector3.new, t.Roblox.CFrame.new
 	t.Loader.mount("core/tests/fixtures")
 
-	-- before(c) runs in the finished world, before the client boots.
-	local function client(before: ((any) -> ())?)
-		local h = t.TestKernel.new({ systems = {} })
+	-- before(c, h) runs in the finished world, before the client boots.
+	local function client(before: ((any, any) -> ())?, systems: { string }?)
+		local h = t.TestKernel.new({ systems = systems or {} })
 		local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
 		if before then
-			before(c)
+			before(c, h)
 		end
 		c:Boot()
 		return c, c.kernel.Core.World
 	end
-	-- The server's kit in the world of this client: what it makes is there for the client like in the game.
-	local function serverKit(c)
-		c:Substitute(c.core.QABridge, "core/server/Kit.luau")
-		local started
-		c.world:Run(function()
-			started = c:require(c.core.QABridge).Start()
-		end)
-		return started
-	end
+	local serverKit = require("./lib/ServerKit")
 	local function count(folder, class: string): number
 		local n = 0
 		for _, item in folder:GetDescendants() do
@@ -96,11 +88,17 @@ return function(t)
 	end)
 
 	describe("The server's kit", function()
-		it("bakes everything, Toon first, and keeps no editable mesh", function()
-			local c, World = client(serverKit)
-			local folder = c.world.game:GetService("ReplicatedStorage").Kit
+		it("bakes everything, what is asked for first, and sends a client only that", function()
+			local server
+			local c, World = client(function(c, h)
+				server = serverKit(c, h)
+			end, { "things" })
+			local tree = World.Kit:Put("toon/fx_tree", C(0, 10, 0))
+			local rock = World.Kit:Put("moon/fx_rock", C(9, 10, 0))
+			c:Advance(0.5, 1 / 30)
+			expect(count(rock, "MeshPart") > 0).toBe(true) -- the last world of all, and it did not have to wait
 			c:Advance(30, 1 / 30)
-			local made = folder:GetChildren()
+			local made = server.Kit.Folder:GetChildren()
 			local asleep = 0 -- dreams that nobody wears today (content/Dreams)
 			for _, dream in t.Content("Dreams").All do
 				if dream ~= t.Content("Dreams").of(os.time() // 86400) then
@@ -108,13 +106,19 @@ return function(t)
 				end
 			end
 			expect(#made).toBe(#World.Kit:Names() - asleep)
-			expect(string.sub(made[1].Name, 1, 5)).toBe("toon/")
-			expect(folder:GetAttribute("Done")).toBe(true)
+			expect(server.Kit.Folder:GetAttribute("Done")).toBe(true)
+			expect(server.Kit.Memory:Report().breaches).toBe(0)
 			expect(c.world.liveMeshes).toBe(0)
 			expect(c:Problems()).toEqual({})
-			-- The client uses them as they are and bakes nothing.
-			local tree = World.Kit:Put("toon/fx_tree", C(0, 10, 0))
-			expect(tree.ClassName).toBe("MeshPart")
+			-- Nothing of it lies where every client would get it.
+			expect(c.world.game:GetService("ReplicatedStorage"):FindFirstChild("Kit") == nil).toBe(true)
+			expect(server.Kit.Folder.Parent == nil).toBe(true)
+			expect(count(tree, "MeshPart")).toBe(1)
+			-- The client uses them as they are and bakes nothing. It has what it placed, what belongs to home, and no more.
+			expect(World.Kit:Put("toon/fx_tree", C(0, 10, 0)).ClassName).toBe("MeshPart")
+			local box = c.playerGui:FindFirstChild("Kit")
+			expect(box:FindFirstChild("moon/fx_rock") ~= nil).toBe(true)
+			expect(box:FindFirstChild("moon/fx_tree") == nil).toBe(true)
 			expect(World.Kit.Memory:Report().sample.tags.Kit > 5).toBe(true)
 			expect(World.Kit.Memory:Report().breaches).toBe(0)
 		end)
@@ -122,10 +126,11 @@ return function(t)
 		it("works in bites: one long recipe never holds a frame", function()
 			local real = os.clock
 			local longest = 0
-			local c = client(function(c)
+			local server
+			local c = client(function(c, h)
 				c.globals.os.clock = real
-				serverKit(c)
-			end)
+				server = serverKit(c, h)
+			end, { "things" })
 			local bites = 0
 			for _ = 1, 40 do
 				local before = real()
@@ -135,20 +140,21 @@ return function(t)
 			end
 			-- 4 ms, and what one step of a computation takes on top (this PC runs without native code).
 			expect(longest < 0.12).toBe(true)
-			expect(#c.world.game:GetService("ReplicatedStorage").Kit:GetChildren() < 20).toBe(true)
+			expect(#server.Kit.Folder:GetChildren() < 20).toBe(true)
 		end)
 
 		it("gives up quietly where baking is not allowed; the client then stays plain", function()
-			local c, World = client(function(c)
+			local server
+			local c, World = client(function(c, h)
 				c.globals.Content = setmetatable({
 					fromObject = function()
 						error("this place may not use editable meshes")
 					end,
 				}, { __index = c.globals.Content })
-				serverKit(c)
-			end)
+				server = serverKit(c, h)
+			end, { "things" })
 			c:Advance(5, 1 / 30)
-			expect(c.world.game:GetService("ReplicatedStorage").Kit:GetAttribute("Done")).toBe(true)
+			expect(server.Kit.Folder:GetAttribute("Done")).toBe(true)
 			local tree = World.Kit:Put("toon/fx_tree", C(5, 0, 0), { scale = 2 })
 			c:Advance(5, 1 / 30)
 			expect(tree.ClassName).toBe("Model")

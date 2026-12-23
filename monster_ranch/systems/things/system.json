@@ -1,0 +1,14 @@
+{
+	"id": "things",
+	"name": "Things",
+	"purpose": "Hands a client the baked things of the worlds it is about to see, by name, and takes back what it no longer needs.",
+	"lane": "pets-in-game",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [],
+	"api": ["none: core/client/World/Kit asks by the action Get"],
+	"events": ["Action Get"],
+	"extension_points": ["a new recipe in any system's Kit is there by itself; nothing to enter here"],
+	"status": "planned",
+	"budget": { "luau_heap_mb": 1, "instances": 3000, "note": "server: up to 700 parts a player in their PlayerGui; the meshes are shared" }
+}

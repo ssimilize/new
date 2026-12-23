@@ -57,6 +57,9 @@
 				"Starbirth": {
 					"$path": "systems/starbirth/src/shared"
 				},
+				"Things": {
+					"$path": "systems/things/src/shared"
+				},
 				"Together": {
 					"$path": "systems/together/src/shared"
 				},
@@ -142,6 +145,9 @@
 				},
 				"Starbirth": {
 					"$path": "systems/starbirth/src/server"
+				},
+				"Things": {
+					"$path": "systems/things/src/server"
 				},
 				"Together": {
 					"$path": "systems/together/src/server"

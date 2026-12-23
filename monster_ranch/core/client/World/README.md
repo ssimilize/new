@@ -1,6 +1,6 @@
 # The kit: making the things of a world
 
-A thing is a **recipe**: code that makes a shape, and a craft that dresses it. The server bakes every recipe once when it starts; everybody clones the result. Where baking fails, a plain version made of up to 12 parts appears by itself.
+A thing is a **recipe**: code that makes a shape, and a craft that dresses it. The server bakes every recipe once when it starts and keeps it; a client gets the things it is about to see (below) and clones them. Where baking fails, a plain version made of up to 12 parts appears by itself.
 
 ```sh
 lune run scripts/kit -- toon/          # triangles, plain parts, compute time, mistakes (WRONG)
@@ -93,6 +93,9 @@ local tree = Kit:Put("toon/tree", cframe, { parent = folder, scale = 1.2, colour
 Life:Add(tree, { sway = 3 })                  -- moves around the place it has now
 Kit:Drop(tree)                                -- gives it back; the next Put is free
 ```
+**What is here and what is not.** All things together are more than 120 MB, a phone has 64 for them. The ranch, Toon Meadows, the flight and the night of the stars are always here. The Stack says which worlds are next (`Kit:Soon`), and their things are loaded before they are built. Whatever you `Put` is asked for by its name and comes in about the time of one question to the server; until then it is plain. Decor is only ever asked for like that. What nobody has used for three minutes goes again, sooner when the room is needed; what stands somewhere never goes. For you nothing changes: `Put`, and `Drop` when you are done. A thing that is destroyed instead of dropped, or held for no reason, keeps its room.
+A moment that must not begin plain calls `Kit:Ready(names, 3)` a few seconds ahead, in a `task.spawn`. Proof of all this: `core/tests/KitWorlds.spec`.
+
 `Put` gives a MeshPart or a Model: use `PivotTo`, and never hold on to its children, the plain ones are swapped for the baked ones. `Kit:Get(name)` the same without a place; `Has` `Names(world)` `Watch(thing, fn)`. `colour` multiplies: only darker or tinted. A name without a recipe is an error.
 `Life:Add(thing, { bob = studs, drift = studs, sway = degrees, swing = degrees, flap = degrees, spin = turns, hop = studs, breathe = share, blink = beats, period = 4 beats, phase, poses, far }) -> handle`, `handle:Move(cframe)`, `handle:Stop()`. Everything is on the beat, clay moves in 12 poses a second, far things rest. Add it to what stands still by itself, not to what your code moves every frame.
 

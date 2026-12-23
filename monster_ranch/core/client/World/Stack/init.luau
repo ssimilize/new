@@ -16,6 +16,7 @@
 		Stack:Picture(place, parent) -> stop   the place once more, small and still, for a picture of it: what the pack
 		                               draws with Picture(place), at most 16 parts, or else its silhouette
 		Stack:Clear()                  takes everything down at once
+	It tells the kit which worlds are next (Kit:Soon), so that their things are here before they are built.
 
 	A place has layers, and each is built and taken down for itself, at most SLICE of work a frame:
 		floor     what lies under it, seen from below as a ceiling and from above on the dive
@@ -99,6 +100,7 @@ function Stack:Wear(day: number?, highest: number?)
 		return
 	end
 	self._day, self._highest = day, highest
+	self:_tell()
 	for place, row in table.clone(self._rows) do
 		if row.place.World ~= self:Look(place) then
 			for kind in table.clone(row.layers) do
@@ -155,6 +157,7 @@ function Stack:Show(z: number, t: number?)
 	if place ~= self._place then
 		self._place = place
 		self._plan = nil
+		self:_tell()
 	elseif self._edge and math.abs(Laws.studs(z) - self._edge) > BEHIND then
 		self._edge = nil
 		self._plan = nil
@@ -169,6 +172,7 @@ function Stack:On(way: Any, down: boolean?)
 	self._times = {}
 	self._plan = nil
 	if not way then
+		self:_tell()
 		return
 	end
 	self._dir = if down then -1 else 1
@@ -190,6 +194,7 @@ function Stack:On(way: Any, down: boolean?)
 			self._times[place] = { low or 0, high or last }
 		end
 	end
+	self:_tell()
 	for _, row in self._rows do
 		self:_turn(row)
 	end
@@ -227,6 +232,40 @@ end
 function Stack:Preload(place: number)
 	self._wanted = { [place] = true }
 	self._plan = nil
+	self:_tell()
+end
+
+-- The kit loads the things of the worlds that are next: here and the two above, then what this climb stays in for long,
+-- then what it only shoots through. On the way home what still lies below. How much of it fits, the kit knows.
+function Stack:_tell()
+	local here = self._place or 1
+	local list = {}
+	local function add(place: number)
+		if place >= 1 and place <= Laws.LAST_PLACE then
+			table.insert(list, self:Look(place).id)
+		end
+	end
+	for place in self._wanted do
+		add(place)
+	end
+	if self._way and self._down then
+		for place = here, 1, -1 do
+			add(place)
+		end
+	else
+		for place = here, here + 2 do
+			add(place)
+		end
+		local top = if self._way then math.floor(self._way.Top) + 2 else 0 -- the floor over the highest is seen, too
+		for _, worth in { true, false } do
+			for place = here + 3, top do
+				if self:_worth(place) == worth then
+					add(place)
+				end
+			end
+		end
+	end
+	self._world.Kit:Soon(list)
 end
 
 -- [place] = { [kind] = true }, and the order in which to build.

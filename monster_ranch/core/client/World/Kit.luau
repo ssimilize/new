@@ -1,22 +1,29 @@
 --[[
-	Kit: the things of the worlds, made by the recipes in systems/<id>/src/shared/Kit. The server bakes them
-	(core/server/Kit); what it does not deliver is baked here, one at a time; what cannot be baked stays plain.
+	Kit: the things of the worlds, made by the recipes in systems/<id>/src/shared/Kit. The server bakes and keeps them
+	(core/server/Kit) and sends what is asked for here (system things); what it will not send is baked here, one at a time;
+	what cannot be baked stays plain.
 
 		Kit:Put(name, cframe, { scale, colour, parent, shadow }) -> instance
 		      parent   default workspace, false = none        colour   multiplies what is painted on it (Color3)
 		      shadow   default: only things bigger than SHADOW studs, and none on weak phones
 		    A MeshPart, or a Model for several pieces: move it with PivotTo, its pivot is the origin of the recipe.
-		    A thing that is not baked yet comes as a Model that shows its plain version first and changes by itself.
+		    A thing that is not here yet comes as a Model that shows its plain version first and changes by itself.
 		Kit:Get(name) -> instance             the same, not placed and without a parent
 		Kit:Drop(instance)                    gives it back; the next Put of that name uses it again
-		Kit:Ready(names?, seconds?) -> bool   waits until these (or all) are baked; false = some are still plain
+		Kit:Soon({ world })                   these are next, the nearest first: Stack says it. Loads them ahead
+		Kit:Ready(names?, seconds?) -> bool   waits until these (or those of home) are here; false = some are still plain
 		Kit:Has(name)                         is there such a recipe?
 		Kit:Names(world?) -> { string }       all recipes, or those of one world
 		Kit:Watch(instance, fn) -> stop       fn() when a plain thing has become the real one (Life uses it)
+		Kit:Plain() -> count                  how many placed things still wait for their real form
 		Kit.Memory                            MemoryBudget with the tag Kit: megabytes of baked meshes
 		Kit:Destroy()
 
 	A baked thing is a MeshPart at the full detail of its recipe; clones share the mesh, so 100 trees cost one.
+
+	What is here: everything of HOME for good; the worlds of Soon, as many as fit; what is placed, always; anything else
+	until nobody has used it for KEEP seconds, or until the room is needed: the longest unused goes first. The things of
+	the systems in ALONE belong to no journey, they are asked for one by one when they are placed.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -34,7 +41,15 @@ Kit.__index = Kit
 local SLICE = 0.003 -- seconds of work a frame while things are missing
 local SHADOW = 5
 local SHELF = 24 -- idle ones kept of each thing
-local MEGABYTES = 96 -- of the 600 a small phone has: about 1.1 million triangles, all worlds and the ranch together
+local MEGABYTES = 64 -- of the 600 a small phone has: about 740,000 triangles
+local HOME = { toon = true, flight = true, birth = true } -- the ranch, everybody's flight, the night of the stars
+local ALONE = { Decor = true, Toys = true, Shop = true }
+local KEEP = 180 -- seconds without use until a thing goes
+local AT_A_TIME = 32 -- things asked for ahead with one question; a question for placed things takes twice as many
+local ON_THE_WAY = 20 -- no more is asked for ahead while so many have not arrived
+local GUESS = 0.1 -- megabytes of a thing that is not here yet
+local LOST = 40 -- seconds until something the server sent and that never came is baked here
+local AGAIN = 10 -- seconds until the server is asked once more for what it was still baking
 
 function Kit.new(kernel: Any)
 	local self = setmetatable({
@@ -49,6 +64,14 @@ function Kit.new(kernel: Any)
 		_shelf = {}, -- [name] = { instance }
 		_idle = Instance.new("Folder"), -- holds the plain forms; never in the world
 		_half = {}, -- templates whose pieces have not all come over the network yet
+		_urgent = {}, -- placed, and not asked for yet
+		_groups = {}, -- [world] = { entry }, what is loaded ahead of it; [""] = home
+		_soon = {}, -- worlds, the nearest first
+		_rank = {}, -- [world] = its place in that list
+		_back = {}, -- names the server may take away again
+		_due = {}, -- [entry] = asked for and not here
+		_dues = 0,
+		_megabytes = 0,
 	}, Kit)
 	self._bin:Add(self._idle)
 	self._memory = Bake.memory(MEGABYTES)
@@ -63,22 +86,25 @@ function Kit.new(kernel: Any)
 			self:_computed(entry, result)
 		end,
 		wants = function(entry)
-			return not entry.form and self:_alone()
+			return not entry.form and self:_alone(entry)
 		end,
 		done = function(entry, template, problem)
 			self:_done(entry, template, problem)
 		end,
 	}))
-	local folder = ReplicatedStorage:FindFirstChild("Kit")
-	if folder then
-		self:_listen(folder)
-	else
-		self._bin:Add(ReplicatedStorage.ChildAdded:Connect(function(child)
-			if child.Name == "Kit" then
-				self:_listen(child)
-			end
-		end))
+	local gui = kernel.Player:WaitForChild("PlayerGui")
+	self._bin:Add(gui.ChildAdded:Connect(function(child)
+		if child.Name == "Kit" then
+			self:_listen(child)
+		end
+	end))
+	local box = gui:FindFirstChild("Kit")
+	if box then
+		self:_listen(box)
 	end
+	self._job = self._bin:Add(kernel.Steps:Add(function()
+		self:_tidy()
+	end, { name = "World.Kit", hz = 0.5 }))
 	return self
 end
 
@@ -93,8 +119,14 @@ function Kit:_all(): Any
 		end
 		for _, entry in list :: { Any } do
 			entry.open = {}
+			entry.used = -math.huge
 			self._entries[entry.name] = entry
 			table.insert(self._order, entry.name)
+			if not ALONE[entry.system] then
+				local world = if HOME[entry.world] then "" else entry.world
+				self._groups[world] = self._groups[world] or {}
+				table.insert(self._groups[world], entry)
+			end
 		end
 	end
 	return self._entries
@@ -108,17 +140,13 @@ function Kit:_entry(name: string): Any
 	return entry
 end
 
-function Kit:_listen(folder: Instance)
-	self._folder = folder
-	self._bin:Add(folder.ChildAdded:Connect(function(child)
+function Kit:_listen(box: Instance)
+	self._bin:Add(box.ChildAdded:Connect(function(child)
 		self:_arrived(child)
 	end))
-	for _, child in folder:GetChildren() do
+	for _, child in box:GetChildren() do
 		self:_arrived(child)
 	end
-	self._bin:Add(folder:GetAttributeChangedSignal("Done"):Connect(function()
-		self:_missing()
-	end))
 end
 
 -- A Model may come before its pieces do.
@@ -142,36 +170,261 @@ function Kit:_arrived(template: Any)
 		self._bin:Remove(waiting)
 		waiting:Disconnect()
 	end
+	self:_landed(entry)
+	entry.first = nil
 	self:_real(entry, template)
+	self:_ask()
 end
 
 -- Is nobody else going to bake?
-function Kit:_alone(): boolean
-	local folder = self._folder
-	if folder then
-		return folder:GetAttribute("Done") == true
-	end
-	return game:IsLoaded()
-end
-
--- The server is done: what somebody asked for and did not get is ours now.
-function Kit:_missing()
-	for _, name in self._order do
-		local entry = self._entries[name]
-		if entry.wanted and not entry.form and not entry.failed then
-			self:_want(entry)
-		end
-	end
+function Kit:_alone(entry: Any): boolean
+	return (self._nobody or entry.never) and game:IsLoaded()
 end
 
 function Kit:_want(entry: Any)
 	entry.wanted = true
-	if entry.form or entry.failed or entry.queued or (entry.plain and not self:_alone()) then
+	if entry.form or entry.failed then
 		return
 	end
-	entry.queued = true
-	table.insert(self._queue, entry)
-	self._line:Go()
+	if not self:_alone(entry) then
+		if not entry.asked and not entry.urgent then
+			entry.urgent = true
+			table.insert(self._urgent, entry)
+			self:_ask()
+		end
+		if entry.plain then
+			return
+		end
+	end
+	if not entry.queued then
+		entry.queued = true
+		table.insert(self._queue, entry)
+		self._line:Go()
+	end
+end
+
+-- ─── Asking the server ──────────────────────────────────────────────────────────
+
+function Kit:_landed(entry: Any)
+	if self._due[entry] then
+		self._due[entry] = nil
+		self._dues -= 1
+	end
+end
+
+-- The server will not send it: whoever needs it now gets it made here.
+function Kit:_never(entry: Any)
+	self:_landed(entry)
+	entry.never = true
+	if entry.wanted and not entry.form then
+		self:_want(entry)
+	end
+end
+
+function Kit:_batch(): { any }
+	local list = {}
+	while #self._urgent > 0 and #list < 2 * AT_A_TIME do
+		local entry = table.remove(self._urgent, 1)
+		entry.urgent = nil
+		if not entry.form and not entry.asked and not entry.never then
+			table.insert(list, entry)
+		end
+	end
+	if #list > 0 or self._dues > ON_THE_WAY then
+		return list
+	end
+	local checked
+	local most = AT_A_TIME
+	for rank = 0, #self._soon do
+		for _, entry in self._groups[if rank == 0 then "" else self._soon[rank]] or {} do
+			if entry.form or entry.asked or entry.never or entry.failed then
+				continue
+			end
+			if rank > 0 and rank ~= checked then
+				checked = rank
+				if not self:_room((self._dues + AT_A_TIME) * GUESS, rank) then
+					most = (MEGABYTES - self._megabytes) // GUESS - self._dues -- the half of a world is better than none
+				end
+			end
+			if #list >= most then
+				return list
+			end
+			table.insert(list, entry)
+		end
+	end
+	return list
+end
+
+-- One question at a time, as long as there is something to ask.
+function Kit:_ask()
+	if self._asking or self._nobody or self._dead then
+		return
+	end
+	self._asking = true
+	task.defer(function() -- all that is placed in this frame goes into one question
+		local failures = 0
+		while not self._dead do
+			local list, back = self:_batch(), {}
+			table.move(self._back, 1, math.min(#self._back, 256), 1, back)
+			if #list == 0 and #back == 0 then
+				break
+			end
+			local names = {}
+			for index, entry in list do
+				names[index] = entry.name
+				entry.asked = os.clock()
+				self._due[entry] = true
+				self._dues += 1
+			end
+			local ok, answer = self._kernel.Net:Request("Things.Get", { names = names, back = back })
+			if ok then
+				failures = 0
+				self._baked = answer.done
+				table.move(self._back, #back + 1, #self._back + #back, 1)
+				for _, name in answer.never do
+					self:_never(self._entries[name])
+				end
+				continue
+			end
+			for index = #list, 1, -1 do
+				local entry = list[index]
+				self:_landed(entry)
+				entry.asked = nil
+				if not entry.form then
+					entry.urgent = true
+					table.insert(self._urgent, 1, entry)
+				end
+			end
+			failures += 1
+			if
+				answer == "UnknownAction"
+				or answer == "NotAvailable"
+				or answer == "BadRequest"
+				or failures > 20
+			then
+				self._nobody = true
+				table.clear(self._urgent)
+				for _, name in self._order do
+					local entry = self._entries[name]
+					entry.urgent = nil
+					if entry.wanted and not entry.form then
+						self:_want(entry)
+					end
+				end
+				break
+			end
+			task.wait(0.25)
+		end
+		self._asking = false
+	end)
+end
+
+function Kit:Soon(worlds: { string })
+	self:_all()
+	self._soon, self._rank = {}, {}
+	for _, world in worlds do
+		if not HOME[world] and not self._rank[world] then
+			table.insert(self._soon, world)
+			self._rank[world] = #self._soon
+		end
+	end
+	self:_ask()
+end
+
+-- ─── Letting go ─────────────────────────────────────────────────────────────────
+
+-- Marks what stands somewhere as used now.
+function Kit:_look(): number
+	local now = os.clock()
+	for _, record in self._put do
+		record.entry.used = now
+	end
+	return now
+end
+
+function Kit:_forget(entry: Any)
+	local template = entry.form.template
+	entry.form = nil
+	entry.wanted, entry.asked = nil, nil
+	for _, instance in self._shelf[entry.name] or {} do
+		instance:Destroy()
+	end
+	self._shelf[entry.name] = nil
+	if entry.own then
+		entry.own = nil
+		self._bin:Remove(template)
+	else
+		table.insert(self._back, entry.name)
+	end
+	template:Destroy()
+	self:_weigh(-entry.triangles)
+end
+
+function Kit:_weigh(triangles: number)
+	self._megabytes += Bake.megabytes(triangles)
+	self._memory.Add(triangles)
+end
+
+-- Makes room for so many megabytes: the longest unused goes first, then the farthest of the worlds that are next, but
+-- none that comes before `rank`. Nothing of home and nothing that stands somewhere. False = there is not enough.
+function Kit:_room(megabytes: number, rank: number): boolean
+	if self._megabytes + megabytes <= MEGABYTES then
+		return true
+	end
+	local now = self:_look()
+	local list = {}
+	for _, name in self._order do
+		local entry = self._entries[name]
+		if entry.form and entry.used < now then
+			local alone = ALONE[entry.system]
+			local own = if alone then nil else self._rank[entry.world]
+			if alone or (not HOME[entry.world] and (not own or own > rank)) then
+				table.insert(list, { entry = entry, rank = own or math.huge })
+			end
+		end
+	end
+	table.sort(list, function(a, b)
+		if a.rank ~= b.rank then
+			return a.rank > b.rank
+		elseif a.entry.used ~= b.entry.used then
+			return a.entry.used < b.entry.used
+		end
+		return a.entry.name < b.entry.name
+	end)
+	for _, one in list do
+		self:_forget(one.entry)
+		if self._megabytes + megabytes <= MEGABYTES then
+			return true
+		end
+	end
+	return false
+end
+
+function Kit:_tidy()
+	if not self._entries then
+		return
+	end
+	local now = self:_look()
+	for _, name in self._order do
+		local entry = self._entries[name]
+		if entry.form then
+			local ahead = not ALONE[entry.system] and (HOME[entry.world] or self._rank[entry.world])
+			if not ahead and now - entry.used > KEEP then
+				self:_forget(entry)
+			end
+		elseif entry.asked and not entry.never and now - entry.asked > AGAIN then
+			-- Still being baked there, or lost on the way.
+			entry.first = entry.first or entry.asked
+			entry.asked = nil
+			self:_landed(entry)
+			if self._baked and now - entry.first > LOST then
+				self:_never(entry)
+			elseif entry.wanted then
+				self:_want(entry)
+			end
+		end
+	end
+	self:_ask()
 end
 
 function Kit:_next(): Any
@@ -230,8 +483,11 @@ function Kit:_computed(entry: Any, result: Any)
 end
 
 function Kit:_real(entry: Any, template: Any)
+	entry.triangles = template:GetAttribute("Triangles") or 0
+	entry.used = os.clock()
+	self:_room(Bake.megabytes(entry.triangles), 0)
 	entry.form = formOf(template)
-	self._memory.Add(template:GetAttribute("Triangles") or 0)
+	self:_weigh(entry.triangles)
 	local open = entry.open
 	entry.open = {}
 	for instance in open do
@@ -251,13 +507,14 @@ function Kit:_done(entry: Any, template: Any, problem: string?)
 		end
 	elseif template then
 		self._bin:Add(template)
+		entry.own = true
 		self:_real(entry, template)
 	elseif problem then
 		entry.failed = true
 		entry.open = {}
 		warn(string.format("[Kit] %s stays plain: %s", entry.name, problem))
-	elseif self:_alone() then
-		self:_want(entry) -- the server finished while the numbers were made
+	elseif self:_alone(entry) then
+		self:_want(entry) -- the server said no while the numbers were made
 	end
 end
 
@@ -420,17 +677,34 @@ function Kit:Names(world: string?): { string }
 	return out
 end
 
+function Kit:Plain(): number
+	local count = 0
+	for _, record in self._put do
+		if not record.entry.form and not record.entry.failed then
+			count += 1
+		end
+	end
+	return count
+end
+
 function Kit:Ready(names: any, seconds: number?): boolean
 	local list = {}
-	for _, name in if type(names) == "string" then { names } else names or self:Names() do
-		local entry = self:_entry(name)
-		table.insert(list, entry)
+	if names then
+		for _, name in if type(names) == "string" then { names } else names do
+			table.insert(list, self:_entry(name))
+		end
+	else
+		self:_all()
+		list = table.clone(self._groups[""] or {})
+	end
+	for _, entry in list do
 		self:_want(entry)
 	end
 	local till = os.clock() + (seconds or 10)
 	while true do
 		local real, open = true, false
 		for _, entry in list do
+			entry.used = os.clock() -- the first does not go again while the last is on its way
 			if not entry.form then
 				real = false
 				open = open or not entry.failed
@@ -444,6 +718,7 @@ function Kit:Ready(names: any, seconds: number?): boolean
 end
 
 function Kit:Destroy()
+	self._dead = true
 	for _, shelf in self._shelf do
 		for _, instance in shelf do
 			instance:Destroy()

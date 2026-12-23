@@ -1,12 +1,17 @@
 --[[
-	Kit: bakes the recipes of all systems when the server starts and puts them into ReplicatedStorage.Kit, where
-	every client finds them (core/client/World/Kit). Toon Meadows and the ranch first, then upward. Of the dreams
-	(content/Dreams) only today's: another one, met in the Deep Sky or after midnight, a client bakes for itself.
+	Kit: bakes the recipes of all systems when the server starts, and keeps them. A client gets only what it asks for
+	(system things): a copy in its own PlayerGui, which no other client receives. What somebody waits for is baked first,
+	then Toon Meadows and the ranch, then upward. Of the dreams (content/Dreams) only today's: another one, met in the
+	Deep Sky or after midnight, a client bakes for itself.
 
 		Kit.Start() -> { Line, Memory, Folder } or nil      nil where there is no engine (specs in Lune)
+		Kit.Give(player, names) -> { name }, done           puts them there; the answer: those that will never come,
+		                                                    and whether everything is baked
+		Kit.Take(player, names)                             away with those again
 
-	ReplicatedStorage.Kit: one MeshPart or Model per recipe, named like it. Its attribute Done says that nothing more
-	will come: what is missing then, a client bakes for itself.
+	Folder: one MeshPart or Model per recipe, named like it, not in the world and not in the DataModel: nothing of it is
+	sent. Its attribute Done says that everything is baked. The box in PlayerGui is a ScreenGui, because that is what
+	Roblox leaves alone when a character comes back.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,8 +22,74 @@ local Kit = {}
 
 local SLICE = 0.004 -- seconds of work a frame
 local AT_ONCE = 5
-local MEGABYTES = 64
+local MEGABYTES = 150 -- all worlds, all decor; the engine ends at 200 for a server
 local HOPELESS = 4 -- so many failures in a row, and nothing at all worked: baking is not allowed here
+
+local ready: { [string]: any } = {} -- [name] = template
+local coming: { [string]: any } = {} -- [name] = its recipe, not baked yet
+local wishes: { [string]: { any } } = {} -- [name] = players who wait for it
+local first: { any } = {} -- recipes that somebody waits for, in the order they were asked for
+
+local function box(player: any): any
+	local gui = player:FindFirstChildOfClass("PlayerGui")
+	if not gui then
+		return nil
+	end
+	local mine = gui:FindFirstChild("Kit")
+	if not mine then
+		mine = Instance.new("ScreenGui")
+		mine.Name = "Kit"
+		mine.ResetOnSpawn = false
+		mine.Enabled = false
+		mine.Parent = gui
+	end
+	return mine
+end
+
+local function send(player: any, template: any)
+	local mine = player.Parent and box(player)
+	if mine and not mine:FindFirstChild(template.Name) then
+		template:Clone().Parent = mine
+	end
+end
+
+function Kit.Give(player: any, names: { string }): ({ string }, boolean)
+	local never = {}
+	for _, name in names do
+		local template, entry = ready[name], coming[name]
+		if template then
+			send(player, template)
+		elseif entry then
+			local list = wishes[name]
+			if not list then
+				list = {}
+				wishes[name] = list
+				table.insert(first, entry)
+			end
+			if not table.find(list, player) then
+				table.insert(list, player)
+			end
+		else
+			table.insert(never, name)
+		end
+	end
+	return never, next(coming) == nil
+end
+
+function Kit.Take(player: any, names: { string })
+	local mine = next(ready) ~= nil and box(player)
+	for _, name in names do
+		local list = wishes[name]
+		local at = list and table.find(list, player)
+		if at then
+			table.remove(list, at)
+		end
+		local thing = mine and mine:FindFirstChild(name)
+		if thing then
+			thing:Destroy()
+		end
+	end
+end
 
 function Kit.Start(): any
 	if not pcall(function()
@@ -43,14 +114,17 @@ function Kit.Start(): any
 			end
 		end
 	end
+	for _, entry in list do
+		coming[entry.name] = entry
+	end
 	local folder = Instance.new("Folder")
 	folder.Name = "Kit"
-	folder.Parent = ReplicatedStorage
 
 	local memory = Bake.memory(MEGABYTES)
 	local at, open, made, failed = 0, 0, 0, 0
+	local hopeless = false
 	local function finish()
-		if open == 0 and at >= #list then
+		if open == 0 and next(coming) == nil then
 			folder:SetAttribute("Done", true)
 		end
 	end
@@ -58,24 +132,40 @@ function Kit.Start(): any
 		slice = SLICE,
 		atOnce = AT_ONCE,
 		next = function()
-			at += 1
-			local entry = list[at]
+			local entry
+			repeat
+				entry = table.remove(first, 1)
+				if not entry then
+					at += 1
+					entry = list[at]
+				end
+			until not entry or (coming[entry.name] and not entry.started)
 			if entry then
+				entry.started = true
 				open += 1
 			end
 			return entry
 		end,
 		done = function(entry, template, problem)
 			open -= 1
+			coming[entry.name] = nil
+			local waiting = wishes[entry.name]
+			wishes[entry.name] = nil
 			if template then
 				made += 1
 				memory.Add(template:GetAttribute("Triangles"))
 				template.Parent = folder
+				ready[entry.name] = template
+				for _, player in waiting or {} do
+					send(player, template)
+				end
 			else
 				failed += 1
 				warn(string.format("[Kit] %s was not baked: %s", entry.name, tostring(problem)))
-				if made == 0 and failed >= HOPELESS then
-					at = #list
+				if made == 0 and failed >= HOPELESS and not hopeless then
+					hopeless = true
+					table.clear(coming)
+					table.clear(wishes)
 				end
 			end
 			finish()
