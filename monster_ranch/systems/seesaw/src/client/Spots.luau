@@ -2,7 +2,7 @@
 	Spots: the next place on the ramp and the next seat on the plank, as an empty glowing nest with its price. Only what the
 	player may already have is shown. The tag breathes when the jar can pay. Tapped, or walked onto: bought.
 
-		local spots = Spots.new(ctx, stage)      stage = { plank, plot, offers = Live, jar = Live, best = Live, buy = fn(offer) }
+		local spots = Spots.new(ctx, stage)      stage = { plank, plot, signs, offers = Live, jar = Live, best = Live, buy = fn(offer) }
 		spots:Step(dt)      spots:Bang(offer)    spots:Destroy()
 	An offer: { what = "place" | "seat", n, stars }
 ]]
@@ -95,13 +95,23 @@ function Spots:_put(what: string, offer: any, pays: () -> boolean)
 			self:_want(row)
 		end,
 	})
-	-- The tag is made anew when the jar can pay: only then it breathes.
+	-- The tag is made anew when the jar can pay: only then it breathes. From afar it is only its picture.
+	local wide = self.stage.signs:Add(anchor)
 	Live.Effect(function()
 		if UI.Hud.Current() ~= "ranch" then
 			return
 		end
 		local can = pays()
 		local breathes = can and self.stage.best() == what
+		if not wide() then
+			self.stage.signs:Round(anchor, ICONS[what], {
+				Up = 3.4 * scale + 0.6,
+				Kind = if can then "main" else "dark",
+				Wants = breathes,
+				Far = if can then 110 else 55,
+			})
+			return
+		end
 		UI.Bubble({
 			At = anchor,
 			Up = 3.4 * scale + 0.6,

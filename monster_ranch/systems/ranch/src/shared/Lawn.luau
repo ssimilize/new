@@ -35,6 +35,7 @@ local OVER = {
 	{ -53, 12, 7, 0.7 },
 	{ -7.6, -60, 4.5, 0.7 }, -- the feet of the gate
 	{ 7.6, -60, 4.5, 0.7 },
+	{ 51.5, -49.5, 12.5, 0.3 }, -- the medal shelf: nothing grows in front of it
 }
 
 local function soft(t: number): number

@@ -2,7 +2,7 @@
 	Ruler: the pole of nine worlds beside the seesaw. A flag at the height of the next jump, a pale one where it would be
 	after feeding the jar, the next world above them, and at most two ways to get there, as pictures.
 
-		local ruler = Ruler.new(ctx, stage)      stage = { plot, height, fed, goal } (Live)
+		local ruler = Ruler.new(ctx, stage)      stage = { plot, signs, height, fed, goal } (Live)
 		ruler:Step(dt)     ruler:Destroy()
 	Above the Moon the scale moves on: the pole always shows nine places, the next one among them.
 ]]
@@ -49,7 +49,10 @@ function Ruler.new(ctx: any, stage: any)
 		low = -1,
 		flag = Spring.new(0, 1.6, 0.5),
 		ghost = Spring.new(0, 1.2, 0.8),
+		best = Spring.new(0, 1.4, 0.45),
 		passed = 0,
+		wait = 0,
+		room = Live.Value(true),
 		time = 0,
 		dirty = true,
 	}, Ruler)
@@ -58,6 +61,9 @@ function Ruler.new(ctx: any, stage: any)
 	self.folder.Name = "Ruler"
 	self.folder.Parent = workspace
 	self.foot = Kit:Put("toon/ruler", self.base, { parent = self.folder })
+	self.top =
+		Kit:Put("toon/ruler_top", self.base * CFrame.new(0, FOOT + SHOWN * TALL, 0), { parent = self.folder })
+	self.hero = Kit:Put("toon/best", self.base, { parent = self.folder })
 	self.pointer = Kit:Put("toon/flag", self.base, { parent = self.folder })
 	self.shade = Kit:Put("toon/flag", self.base, { parent = self.folder, colour = PALE, shadow = false })
 	see(self.shade, 0.45)
@@ -185,8 +191,10 @@ function Ruler:_signs()
 	local metres = Live.Map(function()
 		return Text.height(stage.height())
 	end)
+	-- Beside the post its two signs speak together, one over the other. From afar the arrow alone shows the height.
+	local wide = stage.signs:Add(self.next)
 	Live.Effect(function()
-		if not home() then
+		if not home() or not wide() then
 			return
 		end
 		UI.Bubble({
@@ -228,6 +236,11 @@ function Ruler:_signs()
 		end
 		word()
 		local goal = peek(stage.goal)
+		if not wide() then
+			-- From afar one picture; the numbers wait for whoever comes closer.
+			stage.signs:Round(self.next, "flag", { Side = "left", String = true, Far = 150 })
+			return
+		end
 		local children = {
 			UI.Icon("flag", { Size = 24, Position = UDim2.fromOffset(8, 5) }),
 			UI.Text({
@@ -243,15 +256,23 @@ function Ruler:_signs()
 		for index, way in goal.ways do
 			table.insert(children, self:_way(way, 34 + (index - 1) * 42))
 		end
-		UI.Bubble({
-			At = self.next,
-			Side = "left",
+		-- On the far side of the post, over the height: on the other side stands whoever wants to jump.
+		local tall = 40 + 42 * #goal.ways
+		-- Where the glass ends there it changes sides, a little higher than the mark, over the heads.
+		local right = self.room()
+		local card = UI.Bubble({
+			At = if right then self.mark else self.next,
+			Side = if right then "right" else "left",
 			Kind = "dark",
 			String = true,
 			Far = 150,
-			Size = Vector2.new(144, 40 + 42 * #goal.ways),
+			Size = Vector2.new(144, tall),
 			Children = children,
 		})
+		card.SizeOffset = Vector2.new(
+			if right then 0.5 else -0.5,
+			(if right then tall / 2 + 30 else 12) / card.Size.Y.Offset
+		)
 	end)
 end
 
@@ -264,9 +285,7 @@ function Ruler:_paint(low: number)
 	for index = 1, SHOWN do
 		self.panels[index] = Kit:Put(
 			"toon/ruler_" .. Laws.art(low + index),
-			self.base
-				* CFrame.new(0, FOOT + (index - 1) * TALL, 0)
-				* CFrame.Angles(0, 0, math.rad(0.8 * math.sin(index * 2.1))),
+			self.base * CFrame.new(0, FOOT + (index - 1) * TALL, 0),
 			{ parent = self.folder }
 		)
 	end
@@ -280,7 +299,48 @@ function Ruler:_y(z: number): number
 	return FOOT + math.clamp(z - self.low, 0, SHOWN) * TALL
 end
 
+function Ruler:_record(): number
+	return Laws.z(self.ctx.Store:Get("profile.Worlds.best") or 0)
+end
+
+-- The carved one stands at the height of the best flight and hops on every fourth beat; a new record throws him up.
+function Ruler:_hero(dt: number)
+	local best = self.best
+	local goal = self:_record()
+	if goal > best.Goal + 0.001 then
+		best:Kick(1.2)
+		self.ctx.Stage.Sound:Play("squeak", { at = self.hero:GetPivot().Position })
+	end
+	best.Goal = goal
+	best:Step(dt)
+	local beat = self.ctx.Stage.Beat() / 4 % 1
+	local up = if beat < 0.12 then math.sin(beat / 0.12 * math.pi) else 0
+	if up == self.up and best:Asleep() and self.low == self.stood then
+		return
+	end
+	self.up, self.stood = up, self.low
+	self.hero:PivotTo(
+		self.base
+			* CFrame.new(-2.2, self:_y(best.Position) + 0.3 + 0.35 * up, 0)
+			* CFrame.Angles(0, 0, 0.06 * up)
+	)
+end
+
+-- Is there room for a card on the far side of the post? Looked at now and then, with a little patience.
+function Ruler:_look(dt: number)
+	self.wait -= dt
+	local camera = workspace.CurrentCamera
+	if self.wait > 0 or not camera then
+		return
+	end
+	self.wait = 0.4
+	local at = camera:WorldToViewportPoint(self.mark.Position)
+	local need = 190 -- a bubble is as many points wide on every glass
+	self.room(at.X + need + (if peek(self.room) then 0 else 40) < camera.ViewportSize.X)
+end
+
 function Ruler:Step(dt: number)
+	self:_look(dt)
 	local stage = self.stage
 	local z, fed = Laws.z(peek(stage.height)), Laws.z(peek(stage.fed))
 	local goal = peek(stage.goal).place
@@ -294,9 +354,11 @@ function Ruler:Step(dt: number)
 		self.first = true
 		self.flag:Set(z)
 		self.ghost:Set(fed)
+		self.best:Set(self:_record())
 		self.passed = Laws.place(peek(stage.height))
 	end
 	self.flag.Goal, self.ghost.Goal = z, math.max(fed, z)
+	self:_hero(dt)
 	local near = goal - 1 - z < NEAR
 	if near and self.panels[goal - low] and self.ctx.UI.Hud.Current() == "ranch" then
 		-- The next world cannot wait: it leans out of the pole, on the beat.
@@ -322,7 +384,7 @@ function Ruler:Step(dt: number)
 	end
 	self.passed = place
 	local wag = math.rad(math.clamp(self.flag.Velocity * 30, -25, 25))
-	local at = self.base * CFrame.new(1.9, self:_y(self.flag.Position), 0.9)
+	local at = self.base * CFrame.new(2.1, self:_y(self.flag.Position), 0.9)
 	self.pointer:PivotTo(at * CFrame.Angles(0, 0, wag))
 	self.mark.CFrame = at * CFrame.new(5.4, 0, 0)
 	local apart = self.ghost.Position - self.flag.Position > 0.03
@@ -338,6 +400,8 @@ function Ruler:Destroy()
 		Kit:Drop(thing)
 	end
 	Kit:Drop(self.foot)
+	Kit:Drop(self.top)
+	Kit:Drop(self.hero)
 	Kit:Drop(self.pointer)
 	see(self.shade, 0)
 	Kit:Drop(self.shade)

@@ -61,6 +61,9 @@ Ground.DAISIES = {
 	{ -53, -28, 1 },
 	{ 26, 50, 1.2 },
 	{ -10, -12, 0.9 },
+	{ 54, 30, 1.1 },
+	{ -14, -53, 1 },
+	{ -53, 52, 1.2 },
 }
 
 function Ground.near(put: any, own: boolean?)

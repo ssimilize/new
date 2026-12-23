@@ -16,7 +16,7 @@ day. Pets with thought bubbles. Keepsakes of finished worlds. The neighbours' gi
 | Grazing | each second `0.009 x sqrt(points) x Worlds:StarValue(highest open place) x (1 + team shine + coats)`. Points: form (1 to 4) of each jumper + 1 for each line that lives here |
 | Eight hours | online and away count the same into `grazed`; at 28,800 s the pile stops. Only a landed flight sets `grazed` to 0, never the collecting |
 | Settling | the pile is counted up to now before anything in the formula changes, before a collect, a save, a leave |
-| Big Mama | one jump for each UTC day. Ruler height: `Laws.metres(Laws.z(best) + 1)`, so a world above the best. Egg: size of the best place + 1, 4 at most. Opens nothing, is no record. The day is spent when her flight starts, not at the button |
+| Big Mama | one jump for each UTC day, and once in the life of a ranch a second one on the same day: when `MAMA_AGAIN` own jumps have landed (minute 29 to 30 for a usual thumb, `scripts/play`). Ruler height: `Laws.metres(Laws.z(best) + 1)`, so a world above the best. Egg: size of the best place + 1, 4 at most. Opens nothing, is no record. The day is spent when her flight starts, not at the button |
 | Morning wind | the first six landed flights of a UTC day pay double (factor 2), hers too |
 | Wishes | from 8 eggs on; three open at a time, six paid for each UTC day; a new one comes with the next landing while open + paid < 6. Open ones stay over night |
 | A wish pays | `Flight:Last` stars and one heart |

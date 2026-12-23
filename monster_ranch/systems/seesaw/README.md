@@ -93,7 +93,9 @@ its own action; the taps always come in with `Seesaw.Taps`. A guest that changed
   stands 62 + her size behind the plank with a long lens, so that she comes over our head into the picture.
 - **Launches of others**: `Seesaw:Launch(launch, { bodies, done })`; nil while one runs. Without `handle:Answer` nothing is sent.
 - **Ruler.** Nine places from `low + 1` on; above the Moon it moves on so that the next place is on it. The pale flag: the whole jar in the
-  pet that Feed means. Tap: `Worlds.Tower` if the router has it.
+  pet that Feed means. Tap: `Worlds.Tower` if the router has it. A carved flyer stands at the height of the best flight.
+- **Signs** (`client/Signs.luau`). Only the sign nearest to the player speaks, the others are one round picture. The goal card stands on the
+  far side of the post, over the height; where the glass ends there it changes sides (568x320).
 - **Buying.** Tap the nest or walk onto it; who stands there already has to leave it first. The bang is shown at once; if the server says no, the
   nest is back without a word.
 - HUD ids are shared by all systems: ours begin with `seesaw_` (and `jump`).

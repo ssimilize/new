@@ -23,6 +23,7 @@ local Rules = require(shared.Rules)
 local Horizon = require(script.Horizon)
 local Plank = require(script.Plank)
 local Ruler = require(script.Ruler)
+local Signs = require(script.Signs)
 local Show = require(script.Show)
 local Spots = require(script.Spots)
 
@@ -54,7 +55,7 @@ local Seesaw = { Name = "Seesaw", Screens = {} }
 
 local ctx: any
 local plot: CFrame
-local plank: any, ruler: any, spots: any, show: any
+local plank: any, ruler: any, signs: any, spots: any, show: any
 local golden: ((number) -> boolean)?
 local ready = Live.Value(false)
 local running = Live.Value(false)
@@ -416,6 +417,7 @@ local function step(dt: number)
 	end
 	plank:Step(still)
 	ruler:Step(still)
+	signs:Step(dt)
 	if golden and golden(dt) then
 		golden = nil
 	end
@@ -425,10 +427,13 @@ local function open()
 	plot = Sky.plot(ctx.Store:Get("session.Ranch.plot") or 1)
 	plank = ctx.Bin:Add(Plank.new(ctx, plot))
 	plank:Size(biggest())
-	ruler = ctx.Bin:Add(Ruler.new(ctx, { plot = plot, height = height, fed = fed, goal = goal }))
+	signs = Signs.new(ctx)
+	ruler =
+		ctx.Bin:Add(Ruler.new(ctx, { plot = plot, signs = signs, height = height, fed = fed, goal = goal }))
 	spots = ctx.Bin:Add(Spots.new(ctx, {
 		plot = plot,
 		plank = plank,
+		signs = signs,
 		offers = offers,
 		best = best,
 		jar = jar,

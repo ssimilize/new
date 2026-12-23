@@ -6,6 +6,9 @@ return {
 
 	-- Big Mama
 	MAMA = { body = "bigmama", fall = 1.4, eggs = 1 }, -- eggs = sizes above the own
+	-- Once in the life of a ranch she wakes a second time on the same day: after so many own jumps that landed.
+	-- A usual thumb is there after 28 to 32 minutes (scripts/play --minutes 34).
+	MAMA_AGAIN = 42,
 
 	-- Morning wind
 	WIND = 6, -- landed flights of a day

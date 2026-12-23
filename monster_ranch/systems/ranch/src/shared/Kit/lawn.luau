@@ -91,7 +91,7 @@ return {
 				end
 			end
 			-- Ticks: three blades from one foot, darker or lighter than what they lie on.
-			for index = 1, 240 do
+			for index = 1, 190 do
 				local x, z = (random() - 0.5) * 114, (random() - 0.5) * 114
 				if Lawn.free(x, z, -0.6) then
 					local size = 1 + 0.9 * random()
@@ -109,7 +109,7 @@ return {
 				end
 			end
 			-- Families: a middle, and the others around it, further apart the further out.
-			for family = 1, 20 do
+			for family = 1, 19 do
 				local mx, mz = (random() - 0.5) * 104, (random() - 0.5) * 104
 				local kind = family % 3
 				local tint = ({ 0xFFFDF5, 0xFFD966, 0xF6A6C9, 0xB9A2F0 })[family % 4 + 1]
@@ -131,7 +131,7 @@ return {
 								size * 0.88,
 								0x8FDC82,
 								0x3FA65A,
-								7,
+								6,
 								0.004 * leaf
 							)
 						end

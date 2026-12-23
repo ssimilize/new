@@ -71,6 +71,26 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("woken a second time she yawns and says what she would like, until she jumps", function()
+			local h, p, c, _, parts = Yard.world({
+				clients = WITH,
+				before = function(h, p)
+					h:System("Ranch"):SpendMama(p)
+				end,
+			})
+			local mama = parts.mama
+			expect(mama.State).toBe("sleep")
+			h:Section(p, "Ranch").mama = 0
+			c:Advance(6, FRAME) -- the server looks every three seconds
+			expect(mama.State).toBe("doze")
+			expect(mama.unsay ~= nil).toBe(true)
+			c:Click(Yard.named(c, "Mama"))
+			c:Advance(0.3, FRAME)
+			expect(mama.State).toBe("up")
+			expect(mama.unsay).toBe(nil)
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("lent to another show: a body, quiet, no jump of the day, and back to bed", function()
 			local h, p, c, ranch, parts = Yard.world({ clients = WITH })
 			local mama = parts.mama

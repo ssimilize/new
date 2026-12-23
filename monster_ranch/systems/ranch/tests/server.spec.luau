@@ -114,6 +114,26 @@ return function(t)
 			expect(h:Reject(p, "Ranch.Mama", { id = launch.id + 1 })).toContain("asleep")
 		end)
 
+		it("she wakes once more on the first day, for whoever jumped enough", function()
+			local h, p, ranch = start(nil, DAY * 20001 + 60)
+			ranch:SpendMama(p)
+			local save, many = h:Section(p, "Ranch"), t.Shared("Ranch", "Config").MAMA_AGAIN
+			save.jumps = many - 2
+			hop(h, p, { pay = 0 })
+			hop(h, p, { pay = 0, by = "visit" }) -- somebody else's jump does not count
+			h:Step()
+			expect(h:Client(p).session.Ranch.mama).toBe(false)
+			hop(h, p, { pay = 0 })
+			h:Step()
+			expect(h:Client(p).session.Ranch.mama).toBe(true)
+			ranch:SpendMama(p) -- and never again
+			for _ = 1, 3 do
+				hop(h, p, { pay = 0 })
+			end
+			expect(ranch:MamaAwake(p)).toBe(false)
+			expect(save.jumps).toBe(-1)
+		end)
+
 		it("she wakes at midnight, also for who is there", function()
 			local h, p, ranch = start(nil, DAY * 20001 - 120)
 			ranch:SpendMama(p)

@@ -143,10 +143,6 @@ function Plot:_garden()
 	local Kit = self.ctx.World.Kit
 	for _, row in
 		{
-			{ "toon/flowers", 53, -46, 0.55 },
-			{ "toon/flowers", 54, 30, 0.6 },
-			{ "toon/flowers", -13, -55, 0.5 },
-			{ "toon/flowers", -54, 52, 0.6 },
 			{ "toon/lolly", 51, 48, 1.1 },
 			{ "toon/lolly", -53, 12, 0.8 },
 		}

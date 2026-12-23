@@ -14,6 +14,7 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
+local Live = require(replicated.Packages.Live)
 local Ranch = require(replicated.Content.Ranch)
 local Config = require(replicated.Systems.Ranch.Config)
 local Rules = require(replicated.Systems.Ranch.Rules)
@@ -423,6 +424,48 @@ function Mama:_flock(dt: number, breath: number)
 	end
 end
 
+-- She woke while somebody was away or beside her: when they stand on the ranch again she yawns so that hats fly, and
+-- a picture over her says what she would like to do.
+function Mama:_greet(dt: number)
+	local ctx = self.ctx
+	local Flight = ctx:Get("Flight")
+	if ctx.UI.Hud.Current() ~= "ranch" or Flight and Flight:Busy() then
+		self.fresh = 0
+		return
+	end
+	self.fresh += dt
+	if self.fresh < 1.2 then
+		return
+	end
+	self.fresh = nil
+	self:Yawn()
+	ctx.Stage.Fx:Burst("dust", self.bed.Position, { size = 5 })
+	self:_unsay()
+	local _, unsay = Live.Scope(function()
+		ctx.UI.Bubble({
+			At = self.body:Anchor("head"),
+			Up = 9,
+			Kind = "main",
+			Wants = true,
+			Far = 220,
+			Size = Vector2.new(58, 54),
+			Children = ctx.UI.Icon("jump", {
+				Size = 40,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+			}),
+		})
+	end)
+	self.unsay = unsay
+end
+
+function Mama:_unsay()
+	if self.unsay then
+		self.unsay()
+		self.unsay = nil
+	end
+end
+
 function Mama:Step(dt: number, me: Vector3?)
 	self.time += dt
 	local session = self.ctx.Store:Get("session.Ranch")
@@ -433,15 +476,22 @@ function Mama:Step(dt: number, me: Vector3?)
 		self:_around(dt)
 	end
 	local lies = self.State == "sleep" or self.State == "doze"
+	if self.unsay and self.State ~= "doze" then
+		self:_unsay()
+	end
 	local breath = 0.28 * math.sin(self.time * 1.5)
 	if lies then
 		local state = if self:Awake() then "doze" else "sleep"
 		if state ~= self.State then
+			self.fresh = state == "doze" and 0 or nil
 			self.State = state
 			self.body:Stop()
 			self.body:Do(state)
 		end
 		if state == "doze" then
+			if self.fresh then
+				self:_greet(dt)
+			end
 			-- The open eye goes with the player.
 			local part = me and self.ctx.Player.Character and self.ctx.Player.Character.PrimaryPart
 			if part ~= self.eyes then
@@ -469,6 +519,7 @@ function Mama:Step(dt: number, me: Vector3?)
 end
 
 function Mama:Destroy()
+	self:_unsay()
 	self.stop()
 	if not self.body.gone then
 		self.body:Destroy()

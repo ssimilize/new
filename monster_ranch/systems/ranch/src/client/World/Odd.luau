@@ -128,7 +128,7 @@ local HAUNTS = {
 	Vector3.new(21, 0, 35),
 	Vector3.new(-14, 0, 26),
 	Vector3.new(-24, 0, -20),
-	Vector3.new(53, 0, -50),
+	Vector3.new(34, 0, -30),
 }
 function THINGS.gnome(self)
 	local gnome: any = { spot = HAUNTS[1], size = 4, icon = "question", wait = 6, moves = 0 }
@@ -462,7 +462,7 @@ function THINGS.snail(self)
 		return nil
 	end
 	-- From the sunflower along the fence to the giants and back.
-	local A, B = Vector3.new(55, 0, -54), Vector3.new(55, 0, -4)
+	local A, B = Vector3.new(55, 0, -36), Vector3.new(55, 0, -2)
 	local long = (B - A).Magnitude
 	snail.way = 1
 	function snail.at()

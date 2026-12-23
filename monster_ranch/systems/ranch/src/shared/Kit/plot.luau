@@ -229,7 +229,11 @@ local function print(Shape: any, r: number, index: number, colour: any): any
 		for i, at in line do
 			out:Vertex(at[1] * r, (at[2] + at[3]) * r, 0)
 			out:Vertex(at[1] * r, (at[2] - at[3]) * r, 0)
-			if i > 1 then
+			if i == 2 then
+				out:Triangle(1, 4, 3, colour, -1, 0)
+			elseif i == #line then
+				out:Triangle(i * 2 - 3, i * 2 - 2, i * 2, colour, -1, 0)
+			elseif i > 1 then
 				out:Quad(i * 2 - 3, i * 2 - 2, i * 2, i * 2 - 1, colour, -1, 0)
 			end
 		end

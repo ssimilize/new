@@ -169,7 +169,7 @@ local function open()
 		end,
 	}
 	pile = Pile.new(ctx, plot, tools)
-	slices:Add(own, function()
+	slices:First(own, function()
 		mama = Mama.new(ctx, plot, tools)
 	end)
 	keepsakes = Keepsakes.new(ctx, plot, tools)

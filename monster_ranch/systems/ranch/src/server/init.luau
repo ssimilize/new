@@ -1,7 +1,7 @@
 --[[
 	Ranch, server: plots, the pile, Big Mama's day, morning wind, wishes, and what others see of a ranch.
 
-	Save      pile, grazed, at (the pile up to that second); mama (day of her last jump); wind = { day, used };
+	Save      pile, grazed, at (the pile up to that second); mama (day of her last jump), jumps (own ones, till she woke again); wind = { day, used };
 	          wishes = { { line, kind, place? } }; granted = { day, paid }
 	Session   plot, mama, windLeft, rate (stars a second)
 	Global    plots.p<n> = { user, name, best, pages, pile, pets, <more views> }
@@ -31,6 +31,7 @@ local Ranch = {
 				grazed = 0,
 				at = 0,
 				mama = 0,
+				jumps = 0,
 				wind = { day = 0, used = 0 },
 				wishes = {},
 				granted = { day = 0, paid = 0 },
@@ -241,8 +242,27 @@ local function pat(player, args)
 	end
 end
 
+-- Earned, not waited for: when enough own jumps have landed she wakes once more. If she is awake anyhow, it stays owed.
+local function again(player, by: string)
+	local save = ctx:Section(player)
+	local count = save.jumps or 0
+	if count < 0 or by ~= "jump" then
+		return
+	end
+	count += 1
+	if count >= Config.MAMA_AGAIN and not Ranch:MamaAwake(player) then
+		count = -1 -- that was the once
+		save.mama = 0
+		ctx:Dirty(player, "mama")
+		tellDay(player)
+	end
+	save.jumps = count
+	ctx:Dirty(player, "jumps")
+end
+
 local function landed(player, result)
 	local save = ctx:Section(player)
+	again(player, result.by)
 	settle(player)
 	save.grazed = 0
 	tellPile(player)

@@ -3,6 +3,7 @@
 
 		local slices = Slices.new()
 		slices:Add(owner, fn)        fn() runs in one of the next frames; the order stays
+		slices:First(owner, fn)      the same, but before all that waits
 		slices:Drop(owner)           forgets what this owner still has in the line
 		slices:Step()                every frame: at most SLICE seconds, or MOST pieces
 		slices:Flush()               everything at once (specs, and before a picture)
@@ -20,6 +21,11 @@ end
 
 function Slices:Add(owner: any, fn: () -> ())
 	table.insert(self._line, { owner = owner, fn = fn })
+end
+
+-- Before everything that waits: what the first picture cannot do without.
+function Slices:First(owner: any, fn: () -> ())
+	table.insert(self._line, self._first, { owner = owner, fn = fn })
 end
 
 function Slices:Drop(owner: any)

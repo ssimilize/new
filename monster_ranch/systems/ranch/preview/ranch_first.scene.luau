@@ -16,6 +16,13 @@ return function(s)
 		look("from the gate " .. when, plot * CFrame.lookAt(Vector3.new(6, 16, -72), Vector3.new(-2, 0, 20)))
 		look("from above " .. when, plot * CFrame.lookAt(Vector3.new(70, 62, 76), Vector3.new(-4, 0, -4)))
 	end
+	if s.size.X < 700 then
+		look("first look", Ranch.View(plot), 70)
+		s:Avatar(plot * CFrame.new(20, 0.1, -40))
+		c.character:PivotTo(plot * CFrame.new(20, 3, -40))
+		look("at the seesaw", plot * CFrame.lookAt(Vector3.new(30, 9, -22), Vector3.new(16, 5, -50)))
+		return
+	end
 	Ranch:_parts().air:Hour("day")
 	s:Step(1)
 	round("day")

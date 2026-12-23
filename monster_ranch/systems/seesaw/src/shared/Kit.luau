@@ -125,10 +125,14 @@ end
 -- Five studs of the pole: one world, its colours and its sign. The front is +z, the origin its lower edge.
 local SIGNS: { [string]: (any, any) -> any } = {
 	toon = function(Shape, c)
-		return Shape.slab(Shape.Outline.cloud(2.5, 1.5, 4, 1), 0.34, { puff = 0.3, colour = c.third })
+		return Shape.slab(
+			Shape.Outline.cloud(2.5, 1.5, 4, 1),
+			0.34,
+			{ puff = 0.3, rings = 1, colour = c.third }
+		)
 	end,
 	jelly = function(Shape, c)
-		return Shape.slab(Shape.Outline.drop(1.15, 10), 0.4, { puff = 0.5, colour = c.second })
+		return Shape.slab(Shape.Outline.drop(1.15, 10), 0.4, { puff = 0.5, rings = 1, colour = c.second })
 	end,
 	clay = function(Shape, c)
 		local rock = Shape.Outline.smooth({
@@ -140,20 +144,25 @@ local SIGNS: { [string]: (any, any) -> any } = {
 			{ -0.7, -0.1 },
 			{ -1.3, -0.95 },
 		}, 2)
-		return Shape.slab(rock, 0.4, { puff = 0.25, colour = c.third })
+		return Shape.slab(rock, 0.4, { puff = 0.25, rings = 1, colour = c.third })
 	end,
 	plush = function(Shape, c)
-		return Shape.slab(Shape.Outline.heart(1.15, 12), 0.4, { puff = 0.6, colour = c.third })
+		return Shape.slab(Shape.Outline.heart(1.15, 12), 0.4, { puff = 0.6, rings = 1, colour = c.third })
 	end,
 	foil = function(Shape, c)
-		return Shape.slab(Shape.Outline.star(5, 1.35, 0.7, 0.35), 0.36, { puff = 0.5, colour = c.base })
+		return Shape.slab(
+			Shape.Outline.star(5, 1.35, 0.7, 0.35),
+			0.36,
+			{ puff = 0.5, rings = 1, colour = c.base }
+		)
 	end,
 	painted = function(Shape, c)
-		return Shape.slab(Shape.Outline.leaf(2.6, 1.3, 8), 0.34, { puff = 0.3, colour = c.third })
+		return Shape.slab(Shape.Outline.leaf(2.6, 1.3, 8), 0.34, { puff = 0.3, rings = 1, colour = c.third })
 			:Turn(0, 0, 32)
 	end,
 	film = function(Shape, c)
-		local reel = Shape.slab(Shape.Outline.circle(1.25, 12), 0.3, { puff = 0.1, colour = c.third })
+		local reel =
+			Shape.slab(Shape.Outline.circle(1.25, 12), 0.3, { puff = 0.1, rings = 1, colour = c.third })
 		for index = 1, 5 do
 			local a = index / 5 * 2 * math.pi
 			reel:Add(
@@ -166,42 +175,172 @@ local SIGNS: { [string]: (any, any) -> any } = {
 		return reel
 	end,
 	fluff = function(Shape, c)
-		return Shape.slab(Shape.Outline.gear(6, 1.35, 1), 0.44, { puff = 0.7, colour = c.base }):Soft(180)
+		return Shape.slab(Shape.Outline.gear(6, 1.35, 1), 0.44, { puff = 0.7, rings = 1, colour = c.base })
+			:Soft(180)
 	end,
 	moon = function(Shape, c)
-		return Shape.slab(Shape.Outline.crescent(1.25, 0.72, 10), 0.36, { puff = 0.3, colour = c.accent })
+		return Shape.slab(
+			Shape.Outline.crescent(1.25, 0.72, 10),
+			0.36,
+			{ puff = 0.3, rings = 1, colour = c.accent }
+		)
 	end,
 }
+
+-- The picture behind the sign, flat: an inked rim, the sky of that world, a round light in it, its ground as a wavy line.
+local function picture(Shape: any, world: any): any
+	local Colour, c = Shape.Colour, world.colours
+	local dark = world.id == "foil" or world.id == "moon" or world.id == "film"
+	local back = Colour.of(if dark then c.ink elseif world.id == "fluff" then c.second else c.base)
+	local out = Shape.new()
+	local function flat(points: any, colour: number, z: number)
+		local middle = out:Vertex(0, -1.5, z)
+		for _, at in points do
+			out:Vertex(at[1], at[2], z)
+		end
+		for i = 1, #points do
+			out:Triangle(middle, middle + i, middle + i % #points + 1, colour, -1, 0)
+		end
+	end
+	flat(Shape.Outline.rect(3.44, 4.4, 0.78, 3), 0x3A2B3F, 0)
+	flat(Shape.Outline.rect(3.16, 4.12, 0.64, 3), if dark then Colour.light(back, 0.1) else back, 0.03)
+	local ground = {}
+	for i = 0, 10 do
+		local x = 1.58 - i * 0.316
+		ground[i + 1] = { x, -1.0 + 0.24 * math.sin(x * 1.7 + #world.id) + 0.1 * math.sin(x * 4) }
+	end
+	for _, at in
+		{ { -1.58, -1.5 }, { -1.4, -1.9 }, { -1, -2.06 }, { 1, -2.06 }, { 1.4, -1.9 }, { 1.58, -1.5 } }
+	do
+		table.insert(ground, at)
+	end
+	flat(ground, Colour.mix(back, if dark then c.third else c.second, 0.6), 0.09)
+	local light, count = out:Vertex(0, 0.35, 0.06), 20
+	for i = 1, count do
+		local a = i / count * 2 * math.pi
+		out:Vertex(math.cos(a) * 1.4, 0.35 + math.sin(a) * 1.4, 0.06)
+	end
+	for i = 1, count do
+		out:Triangle(
+			light,
+			light + i,
+			light + i % count + 1,
+			Colour.light(back, if dark then 0.24 else 0.5),
+			-1,
+			0
+		)
+	end
+	return out:Calm(0.95)
+end
 
 for index, world in Worlds.List do
 	recipes["toon/ruler_" .. index] = function(make)
 		local Shape, c = make.Shape, world.colours
-		local face = if world.id == "foil"
-				or world.id == "moon"
-				or world.id == "film"
-			then c.ink
-			elseif world.id == "fluff" then c.second
-			else c.base
-		local wide = 3.5 + 0.3 * math.sin(index * 2.3)
-		local pole = Shape.box(
-			Vector3.new(wide, 4.94, 1.5),
-			{ round = 0.28, steps = 1, cells = 1, colour = Shape.Colour.of(face) }
-		):Move(0, 2.5, 0)
-		-- The scale on its right edge.
-		for tick = 0, 4 do
-			pole:Add(
-				Shape.box(
-					Vector3.new(if tick == 0 then 1.3 else 0.75, if tick == 0 then 0.3 else 0.2, 0.3),
-					{ colour = Shape.Colour.of(if face == c.ink then c.third else 0xFFFFFF) }
-				):Minor(),
-				wide / 2 - (if tick == 0 then 0.75 else 0.48),
-				tick + 0.22,
-				0.75
-			)
+		-- One post from the ground to the ninth world; a groove tells where one ends.
+		local post = Shape.box(Vector3.new(4.5, 5, 1.2), { colour = 0xF6CC8E }):Move(0, 2.5, 0)
+		post:Add(Shape.box(Vector3.new(4.62, 0.14, 1.32), { colour = 0x9A5E38 }):Minor(), 0, 0.02, 0)
+		local marks = Shape.new()
+		for _, side in { 0, 180 } do
+			local sign = SIGNS[world.id](Shape, c):Scale(1.08)
+			post:Add(sign:Move(-0.4, 2.9, 0.86):Turn(0, side, 0):Minor())
+			marks:Add(picture(Shape, world):Move(-0.4, 2.55, 0.64):Turn(0, side, 0))
 		end
-		pole:Add(SIGNS[world.id](Shape, c):Minor(), -0.25, 2.75, 0.85)
-		return make.Craft.toon(pole, { unit = 3, strokes = 0, shine = false, seed = index })
+		local pieces = make.Craft.toon(
+			post,
+			{ unit = 3, line = 0.1, strokes = 0, shine = false, shade = 0.2, seed = index }
+		)
+		-- The marks, burnt into the wood: a long one at every world, a middle one half way, short ones between.
+		for tick = 0, 9 do
+			local long = if tick == 0 then 0.95 elseif tick == 5 then 0.7 else 0.42
+			for _, z in { 1, -1 } do
+				local mark = Shape.new()
+				local y, half = tick * 0.5 + 0.16, if tick == 0 then 0.09 else 0.055
+				mark:Vertex(2.2 - long, y - half * 0.6, 0)
+				mark:Vertex(2.2, y - half, 0)
+				mark:Vertex(2.2, y + half, 0)
+				mark:Vertex(2.2 - long, y + half * 0.6, 0)
+				mark:Quad(1, 2, 3, 4, 0x5B3A26, -1, 0)
+				marks:Add(mark:Move(0, 0, 0.63):Turn(0, if z == 1 then 0 else 180, 0))
+			end
+		end
+		pieces[1].shape:Add(marks:Calm(0.8))
+		return pieces
 	end
+end
+
+-- The end of the post, on top of the ninth world: a round head with a golden star that looks both ways.
+recipes["toon/ruler_top"] = function(make)
+	local Shape = make.Shape
+	local top = Shape.slab(
+		Shape.Outline.smooth(
+			{ { -2.25, 0 }, { 2.25, 0 }, { 2.1, 1.1 }, { 0.9, 2 }, { -0.9, 2 }, { -2.1, 1.1 } },
+			3
+		),
+		1.2,
+		{ colour = 0xF6CC8E }
+	)
+	top:Add(Shape.box(Vector3.new(5.2, 0.5, 1.8), { round = 0.2, steps = 2, colour = RED }), 0, 0.1, 0)
+	local star =
+		Shape.slab(Shape.Outline.star(5, 1.9, 1, 0.5), 0.8, { puff = 0.35, colour = GOLD, soft = 180 })
+	top:Add(star:Turn(0, 0, 8), 0, 3.4, 0)
+	return make.Craft.toon(top, { unit = 3, line = 0.12, strokes = 0, shine = true, shade = 0.2, seed = 2 })
+end
+
+-- Whoever flew best, as somebody carved it: stands with both arms up on a peg that sticks out of the post to -x.
+-- The origin is the edge of the post at the height of that flight.
+recipes["toon/best"] = function(make)
+	local Shape = make.Shape
+	local all = Shape.tube(
+		{ { 0.5, -0.25, 0 }, { -3, -0.2, 0 } },
+		0.24,
+		{ sides = 7, cap = "round", colour = DARK }
+	)
+	local me = Shape.new()
+	me:Add(Shape.lathe({ { 0, 1.5 }, { 0.42, 1.4 }, { 0.62, 0.6 }, { 0.5, 0.15 }, { 0, 0.1 } }, {
+		sides = 9,
+		smooth = 1,
+		colour = 0x4DA3FF,
+	}))
+	for _, side in { -1, 1 } do
+		me:Add(
+			Shape.tube({ { side * 0.35, 1.15, 0 }, { side * 0.85, 1.5, 0 }, { side * 1.05, 2.2, 0 } }, 0.2, {
+				sides = 6,
+				cap = "round",
+				smooth = 1,
+				colour = 0x4DA3FF,
+			})
+		)
+		me:Add(Shape.ball(0.52, 2):Paint(0xFFE0BD), side * 1.08, 2.35, 0)
+		me:Add(Shape.ball(Vector3.new(0.5, 0.36, 0.7), 2):Paint(0x2F3E73), side * 0.3, 0.16, 0.08)
+	end
+	-- A cape that blows to one side, a helmet with goggles pushed up.
+	me:Add(
+		Shape.slab(
+			{ { -0.4, 1.4 }, { 0.4, 1.4 }, { 0.95, 0.1 }, { 0.3, 0.3 }, { -0.3, -0.05 }, { -0.9, 0.25 } },
+			0.14,
+			{ colour = RED }
+		):Turn(16, 0, 0),
+		0,
+		0,
+		-0.42
+	)
+	me:Add(Shape.ball(Vector3.new(1.5, 1.4, 1.4), 2):Paint(0xFFE0BD), 0, 2.1, 0)
+	local cap = Shape.ball(Vector3.new(1.66, 1.5, 1.56), 2):Paint(GOLD)
+	cap:Flat(0.12)
+	me:Add(cap, 0, 2.18, -0.06)
+	all:Add(me, -1.9, 0, 0)
+	local pieces =
+		make.Craft.toon(all, { unit = 1.8, line = 0.07, strokes = 0, shine = false, shade = 0.2, seed = 3 })
+	do
+		local face = Shape.new()
+		for _, side in { -1, 1 } do
+			local eye = Shape.slab(Shape.Outline.circle(0.13, 8), 0.05, { colour = 0x1B1B2F })
+				:Scale(1, 1.35, 1)
+			face:Add(eye:Minor(), side * 0.28, 2.02, 0.68)
+		end
+		pieces[1].shape:Add(face:Move(-1.9, 0, 0))
+	end
+	return pieces
 end
 
 -- Hangs on the pole with its tip at the height; points to -x.
