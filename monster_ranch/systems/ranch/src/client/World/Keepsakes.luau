@@ -140,11 +140,17 @@ SHOWS.toon = {
 			for index, one in show.stand.cats do
 				if index == cat or show.all or n == 15 then
 					one.up = 1
-					Stage.Sound:Play("squeak", {
+					-- The note is a bell: a voice does not interrupt itself, so meows alone would lose the tune.
+					Stage.Sound:Play("good", {
 						at = show.middle,
-						pitch = 0.62 * 2 ^ (({ 0, 2, 4, 7, 9 })[index] / 12),
+						pitch = 2 ^ (({ 0, 2, 4, 7, 9 })[index] / 12),
 						volume = 0.7,
 					})
+					Stage.Sound:Voice(
+						"staticat",
+						"squeak",
+						{ at = show.middle, kg = 40 * index, volume = 0.6 }
+					)
 					if index % 2 == 0 or show.all then
 						Stage.Fx:Burst(
 							"stars",

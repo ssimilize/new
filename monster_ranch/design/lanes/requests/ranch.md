@@ -1,5 +1,7 @@
 # Requests of lane ranch
 
+Done: 2 (`Ranch.FORECAST`), 8 (she lies down by now, the quilt follows the hill). 5 went to lane effects. The lead took 1, 3, 4, 6, 7.
+
 1. **`systems/decor/src/shared/Config.luau`, blocked circles.** Players can put a toy on top of what stands there from the start. Please add (x, z, radius):
    keepsakes `(-18,-20,4) (-20,-5,4) (-30,-23,4) (-25,8,4) (-42,-25,4) (-36,12,4) (-53,-20,4) (-47,11,4) (-54.5,1,4)` (`World/Marks.luau`);
    lanterns `(28,10) (24,-21) (-9,-8) (5,27) (9,-51)`, radius 2; carrot `(11,-12,2)`, sprinkler `(14,4,2)`, sunflower `(31,-19,2)`, scarecrow `(47,-36,3)`;

@@ -8,6 +8,18 @@ local function dress(make: any, shape: any, unit: number, line: number): any
 	return make.Craft.toon(shape, { unit = unit, line = line, strokes = 0, shine = false, shade = 0.26 })
 end
 
+-- How far the grass of her hill has fallen at this distance from its middle (World/Mama.luau has the same numbers).
+local FALL = { { 0, 0 }, { 9, 0.2 }, { 13.4, 1.4 }, { 16.4, 4 }, { 18, 6 } }
+local function fallen(far: number): number
+	for index = 2, #FALL do
+		local a, b = FALL[index - 1], FALL[index]
+		if far <= b[1] then
+			return a[2] + (b[2] - a[2]) * (far - a[1]) / (b[1] - a[1])
+		end
+	end
+	return FALL[#FALL][2]
+end
+
 -- Squares sewn together: a cloth of `n` by `m` patches over the height y = high(u, v), u and v from -1 to 1.
 local function cloth(Shape: any, wide: number, long: number, n: number, m: number, high: any): any
 	local out = Shape.new()
@@ -40,7 +52,7 @@ local function cloth(Shape: any, wide: number, long: number, n: number, m: numbe
 end
 
 return {
-	-- Lies over her while she sleeps: 27 across, 36 long, head end at -z; stands on the grass all around.
+	-- Lies over her while she sleeps: 27 across, 36 long, head end at -z; its hem lies on the slope all around.
 	["toon/quilt"] = function(make)
 		local Shape = make.Shape
 		local quilt = cloth(Shape, 27, 34, 6, 7, function(u, v)
@@ -53,7 +65,9 @@ return {
 			local hem = if y < 0.4 then 1 else 0
 			local round = math.atan2(v, u)
 			local out = 1 + hem * 0.06 * math.sin(round * 13)
-			return wide * out, y + 0.12 + hem * 0.5 * math.abs(math.sin(round * 6.5)), v * out
+			-- The hem follows the hill down.
+			local down = fallen(math.sqrt((wide * out * 13.5) ^ 2 + (v * out * 17) ^ 2)) * (1 - y / top)
+			return wide * out, y + 0.12 + hem * 0.5 * math.abs(math.sin(round * 6.5)) - down, v * out
 		end)
 		quilt:Add(Shape.ball(Vector3.new(20, 14, 27), 1):Paint(PATCHES[1]):Move(0, 1, 0)) -- all of it that a weak phone sees first
 		-- One heart, sewn on.

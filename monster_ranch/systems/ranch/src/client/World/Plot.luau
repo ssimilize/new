@@ -204,9 +204,11 @@ function Plot:Socks(count: number)
 			local at = (self.plot * sock.hang).Position
 			if on then
 				Stage.Fx:Burst("feathers", at, { size = 1 })
+				Stage.Sound:Play("gust", { at = at })
 			else
 				-- The wind has gone along with a flight.
 				Stage.Fx:Burst("dust", at, { size = 0.8 })
+				Stage.Sound:Play("deflate", { at = at })
 			end
 		end
 	end

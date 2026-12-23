@@ -86,7 +86,7 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 | `World/Slices.luau` | building in pieces of a millisecond |
 | `World/Ground.luau`, `World/Plot.luau` | what stands on every ranch; flower, socks, bell |
 | `World/Pile.luau`, `World/Mama.luau`, `World/Wishes.luau` | the pile, Big Mama, the bubbles |
-| `World/Neighbours.luau` | the others: far 7 things, near a ranch, 6, 9 or 12 bodies by quality |
+| `World/Neighbours.luau` | the others: far 7 things, near a ranch, 6, 9 or 12 bodies by quality; who is out for a walk (`global.Rides.riders`) is not at home |
 | `World/Keepsakes.luau`, `World/Marks.luau` | nine shows of ten seconds, and where they stand |
 | `World/Morning.luau`, `World/Small.luau` | the first minute of a day; fish, frog king, bell, footprints, belly |
 | `World/Odd.luau` | thirteen things nobody asked for. **Extension point: a function in `THINGS`** |

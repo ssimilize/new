@@ -234,7 +234,7 @@ function Neighbours:_arrive(home: any, line: string, pet: any)
 		Icon = "heart",
 		Do = function()
 			body:Do("pet", { seconds = 1.6 })
-			ctx.Stage.Sound:Play("purr", { at = body.place.Position })
+			ctx.Stage.Sound:Voice(line, "purr", { at = body.place.Position, kg = guest.pet.kg })
 			ctx.Stage.Fx:Burst("hearts", body:Anchor("head"), { size = math.max(0.6, body.height / 6) })
 			ctx.Stage.Buzz("light")
 		end,
@@ -254,11 +254,15 @@ end
 -- The bodies go to whoever looks biggest from here; whoever has one keeps it unless somebody looks a good deal bigger.
 function Neighbours:_cast(at: Vector3)
 	local list = {}
+	local riders = self.ctx.Store:Get("global.Rides.riders") or {}
 	for _, home in self.Homes do
+		-- Who is out for a walk with her player is not at home as well (system rides draws her).
+		local out = riders["u" .. home.user]
+		local walks = out and out.line
 		local far = math.max(20, (home.plot.Position - at).Magnitude)
 		for line, pet in home.row.pets or {} do
 			local height = Laws.bodyStuds(pet.kg)
-			if Lines.ById[line] and (home.near or height >= Ranch.GIANT * 0.6) then
+			if line ~= walks and Lines.ById[line] and (home.near or height >= Ranch.GIANT * 0.6) then
 				local score = (height + 2) / far * (if home.bodies[line] then 1.35 else 1)
 				table.insert(list, { home = home, line = line, pet = pet, score = score })
 			end
@@ -413,17 +417,21 @@ end
 function Neighbours:_greet(home: any)
 	local part = self.ctx.Player.Character and self.ctx.Player.Character.PrimaryPart
 	local count = 0
-	for _, guest in home.bodies do
+	for line, guest in home.bodies do
 		if count < 4 and guest.body.height < Ranch.GIANT then
 			count += 1
+			if count == 1 then
+				self.ctx.Stage.Sound:Voice(
+					line,
+					"happy",
+					{ at = guest.body.place.Position, kg = guest.pet.kg }
+				)
+			end
 			guest.body:Face(part)
 			guest.body:Do("wave")
 			guest.body:LookAt(part)
 			guest.shy = self.time + 6
 		end
-	end
-	if count > 0 then
-		self.ctx.Stage.Sound:Play("squeak", { at = home.plot.Position })
 	end
 end
 

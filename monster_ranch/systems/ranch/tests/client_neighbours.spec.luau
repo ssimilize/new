@@ -72,8 +72,20 @@ return function(t)
 			h.kernel.State:DirtyGlobal({ "Flight", "flyers", "u9002" })
 			c:Advance(3, FRAME)
 			expect(home.tilt.Goal).toBe(1)
-			-- A tap on somebody else's pet strokes her.
+			-- Whoever is out for a walk with her player is not at home, and is again when they are back.
 			local line = next(home.bodies)
+			local function walk(value: any)
+				local root = h.kernel.State:GlobalRoot("Rides")
+				root.riders = root.riders or {}
+				root.riders.u9002 = value
+				h.kernel.State:DirtyGlobal({ "Rides", "riders", "u9002" })
+				c:Advance(8, FRAME)
+			end
+			walk({ user = 9002, name = "Player9002", line = line, kg = 60, with = false, x = 0, z = 0, r = 0 })
+			expect(home.bodies[line]).toBe(nil)
+			walk(nil)
+			expect(home.bodies[line] ~= nil).toBe(true)
+			-- A tap on somebody else's pet strokes her.
 			c:Click(Yard.named(c, "Neighbour_p2_" .. line))
 			expect(home.bodies[line].body:Doing()).toBe("pet")
 			expect(c:Problems()).toEqual({})
