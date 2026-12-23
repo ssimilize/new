@@ -1,11 +1,27 @@
 --!native
--- A huge soft witch's hat: the tip bends over, a silver crescent holds the band, stars shine on the underside of the brim.
+-- A huge soft witch's hat: the brim hangs in waves, stars sit on its underside, the tip bends over and curls up at its end.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 local Small = require(Build.Small)
 local Tube = require(Build.Tube)
+
+-- The brim, from the head outwards: how far out, how high its underside lies.
+local OUT = { { 1, 0.02 }, { 1.5, -0.01 }, { 2.05, -0.03 }, { 2.52, -0.06 } }
+-- Waves of the cloth: up beside her brow, down over her right ear, a deep dip in the middle of the front edge.
+local function wave(degrees: number, share: number): number
+	local a = math.rad(degrees)
+	local soft = share * share
+	return soft
+		* (
+			0.12 * math.cos(2 * a)
+			- 0.16 * math.max(math.sin(a), 0) ^ 2
+			+ 0.05 * math.sin(3 * a + 0.8)
+			- 0.46 * math.max(math.cos(a), 0) ^ 7
+			- 0.1
+		)
+end
 
 return {
 	id = "moonhat",
@@ -17,11 +33,11 @@ return {
 	make = function(w)
 		Painted(w)
 		local c = w.colours
-		local set = CFrame.new(0, 0.7, 0.08)
-			* CFrame.Angles(math.rad(15), 0, 0)
-			* CFrame.Angles(0, 0, math.rad(4))
+		-- Pushed back a little and down over her right ear.
+		local set = CFrame.new(0.02, 0.6, 0.06)
+			* CFrame.Angles(math.rad(12), 0, 0)
+			* CFrame.Angles(0, 0, math.rad(-7))
 		local back = set:Inverse()
-		local WIDE = { 1.12, 1.02, 0.84, 0.6, 0.4, 0.25, 0.13, 0.03 }
 		Press(w, function(a, b, z)
 			local p = back * V(a, b, z)
 			if p.Y < -0.06 then
@@ -38,82 +54,118 @@ return {
 			end
 			w:Put(shape, own)
 		end
-		-- The brim: soft, a little lower at the sides and behind.
 		local under = w.Colour.mix(c.main, 0x1A0C3A, 0.34)
-		local brim = w.Loft.make({
-			{ 0.02, 1, 1 },
-			{ -0.02, 1.5, 1.52 },
-			{ -0.05, 1.92, 1.96 },
-			{ -0.01, 2.06, 2.1 },
-			{ 0.05, 2.02, 2.06 },
-			{ 0.08, 1.6, 1.62 },
-			{ 0.16, 1.04, 1.04 },
-		}, {
-			sides = if w.far then 12 else 30,
-			colour = { under, under, c.accent, c.accent, c.main, c.main },
+		local last = OUT[#OUT]
+		local rows, shares = {}, {}
+		local function row(r: number, y: number)
+			table.insert(rows, { y, r, r * 1.02 })
+			table.insert(shares, math.clamp((r - 1) / (last[1] - 1), 0, 1))
+		end
+		for i, one in OUT do
+			if not (w.far and i == 3) then
+				row(one[1], one[2])
+			end
+		end
+		row(last[1] + 0.08, last[2] + 0.05)
+		row(last[1] + 0.01, last[2] + 0.13)
+		row(1.9, 0.1)
+		row(1.04, 0.16)
+		local edge = #rows - 4 -- the piece from which on it is the round hem
+		local brim = w.Loft.make(rows, {
+			sides = if w.far then 14 else 34,
+			colour = function(r)
+				return if r < edge then under elseif r < edge + 2 then c.accent else c.main
+			end,
 			crisp = 60,
 			bottom = false,
 			top = false,
-			lift = function(degrees, row)
-				local far = math.clamp((if row < 5 then row - 1 else 7 - row) / 3, 0, 1)
-				local a = math.rad(degrees)
-				return far
-					* (
-						0.1 * math.cos(2 * a)
-						- 0.04
-						+ 0.04 * math.sin(3 * a + 1)
-						- 0.24 * math.max(math.cos(a), 0) ^ 3
-					)
+			lift = function(degrees, r)
+				return wave(degrees, shares[r])
 			end,
 		})
+		put("brim", brim, { tones = false })
 		if not w.far then
-			-- Five-pointed stars, painted.
-			local stars = {
-				{ 1.22, -0.98, 0.24, 0.2 },
-				{ 1.5, -0.42, 0.2, 0.6 },
-				{ -1.36, -0.8, 0.23, 0.1 },
-				{ 1.2, 0.95, 0.2, 0 },
-				{ -1.1, 1.16, 0.23, 0.5 },
-				{ -1.62, 0.2, 0.19, 0.9 },
-				{ 0.1, 1.62, 0.2, 0.3 },
-			}
-			local function star(x: number, z: number): number
-				local best = -1
-				for _, s in stars do
-					local a, b = x - s[1], z - s[2]
-					local size = s[3] * 1.25
-					local r = math.sqrt(a * a + b * b)
-					if r < size * 1.4 then
-						local t = ((math.atan2(a, -b) + s[4]) / (math.pi * 2) * 5) % 1
-						local edge = size * (0.52 + 0.48 * math.abs(t * 2 - 1) ^ 1.25)
-						best = math.max(best, (edge - r) * 0.8)
+			-- Stars of felt under the edge, big enough to read from afar.
+			local gold = w.Colour.mix(c.glow, 0xFFC22A, 0.72)
+			local outline = {}
+			for i = 0, 9 do
+				local a = math.rad(i * 36)
+				local r = if i % 2 == 0 then 0.33 else 0.19
+				outline[i + 1] = { math.sin(a) * r, math.cos(a) * r }
+			end
+			local star = Small.plate(
+				w,
+				outline,
+				{ rings = 2, middle = { 0, 0 }, colour = gold, thick = 0.13, back = false }
+			)
+			w.Cut.split(star, function(x, y)
+				return -0.05 - x * 0.6 - y * 0.75
+			end, w.Colour.mix(gold, 0xE8801C, 0.55))
+			local function on(degrees: number, r: number): Vector3
+				local a, y = math.rad(degrees), last[2]
+				for i = 1, #OUT - 1 do
+					if r <= OUT[i + 1][1] then
+						y = OUT[i][2]
+							+ (OUT[i + 1][2] - OUT[i][2]) * (r - OUT[i][1]) / (OUT[i + 1][1] - OUT[i][1])
+						break
 					end
 				end
-				return best
+				return V(math.sin(a) * r, y + wave(degrees, (r - 1) / (last[1] - 1)), -math.cos(a) * r)
 			end
-			w.Cut.split(brim, function(x, _, z, _, ny)
-				return if ny < 0 then star(x, z) + 0.032 else -0.2
-			end, 0x1E0F38)
-			w.Cut.split(brim, function(x, _, z, _, ny)
-				return if ny < 0 then star(x, z) else -0.2
-			end, w.Colour.mix(c.glow, 0xFFD23C, 0.6))
+			for _, one in
+				{
+					{ -38, 2.06, 10, 1 },
+					{ -66, 1.94, 40, 0.86 },
+					{ 52, 2.08, -20, 1 },
+					{ 100, 2.02, 15, 0.8 },
+					{ -112, 2.06, -10, 0.9 },
+					{ -158, 2, 30, 0.8 },
+					{ 150, 2.06, 0, 0.92 },
+				}
+			do
+				local d, r = one[1], one[2]
+				local p = on(d, r)
+				local along, outwards =
+					(on(d + 4, r) - on(d - 4, r)).Unit, (on(d, r + 0.1) - on(d, r - 0.1)).Unit
+				local down = along:Cross(outwards).Unit
+				if down.Y > 0 then
+					down = -down
+				end
+				if math.abs(d) < 105 then
+					-- Those in front lean to whoever looks at her.
+					local cloth = down
+					down = (down + V(0, 0, -0.55)).Unit
+					p += cloth * 0.1
+				end
+				-- A plate looks to -Z: that is down, away from the cloth.
+				local up = (outwards - down * outwards:Dot(down)).Unit
+				local turn = CFrame.fromMatrix(p + down * 0.02, up:Cross(-down).Unit, up, -down)
+					* CFrame.Angles(0, 0, math.rad(one[3]))
+				put("star", w.Shape.new():Place(star, one[4], w.Shape.components(CFrame.identity)), {
+					at = place.at * turn,
+					line = 0.022,
+					far = false,
+					tones = false,
+				})
+			end
 		end
-		put("brim", brim, { tones = false })
-		-- The cone, with folds where it bends.
+		-- The cone: fat below, folded where it bends to her right and back, thin and curled up at the end.
 		local cone = Tube.make(w, {
 			path = {
 				V(0, 0.02, 0),
-				V(0, 0.42, 0.01),
-				V(0.04, 0.92, 0.06),
-				V(0.24, 1.36, 0.16),
-				V(0.66, 1.58, 0.28),
-				V(1.12, 1.44, 0.38),
-				V(1.42, 1.08, 0.42),
-				V(1.72, 0.92, 0.4),
+				V(-0.02, 0.46, 0.01),
+				V(-0.04, 0.98, 0.05),
+				V(0.08, 1.46, 0.16),
+				V(0.5, 1.76, 0.3),
+				V(0.98, 1.62, 0.42),
+				V(1.32, 1.28, 0.5),
+				V(1.6, 1.04, 0.56),
+				V(1.92, 1.08, 0.62),
+				V(2.06, 1.36, 0.66),
 			},
-			wide = WIDE,
+			wide = { 1.12, 1.02, 0.88, 0.72, 0.52, 0.34, 0.24, 0.17, 0.12, 0.03 },
 			sides = 16,
-			rings = 15,
+			rings = 20,
 			colour = c.main,
 			up = V(0, 0, 1),
 		})
@@ -121,18 +173,18 @@ return {
 		w.Cut.split(cone, function(x, y, z, nx, ny, nz)
 			-- Shade below and on the side away from the light, and two folds in the bend.
 			local fold = math.max(
-				0.03 - math.abs(y - 1.02 - 0.32 * x - 0.1 * math.sin(z * 4)) - math.max(x - 0.42, 0),
-				0.024 - math.abs(y - 0.72 + 0.24 * x) - math.max(0.02 - x, 0)
+				0.03 - math.abs(y - 1.12 - 0.36 * x - 0.1 * math.sin(z * 4)) - math.max(x - 0.3, 0) * 0.5,
+				0.024 - math.abs(y - 0.76 + 0.24 * x) - math.max(0.02 - x, 0)
 			)
 			return math.max(fold, (-0.5 * nx * 0.4 - ny * 0.7 - nz * 0.12 - 0.42) * 0.3)
 		end, dusk)
 		put("cone", cone, {})
 		-- The band and its buckle.
 		local band = w.Loft.make({
-			{ 0.12, 1.12 },
-			{ 0.17, 1.16 },
-			{ 0.5, 1.05 },
-			{ 0.54, 0.98 },
+			{ 0.12, 1.13 },
+			{ 0.17, 1.17 },
+			{ 0.52, 1.08 },
+			{ 0.56, 1.01 },
 		}, { sides = if w.far then 10 else 24, colour = c.accent, crisp = 60, bottom = false, top = false })
 		w.Cut.split(band, function(_, y, _, nx, _, nz)
 			return 0.012 - math.abs(y - 0.33 - 0.05 * math.sin(math.atan2(nx, nz) * 3))
@@ -140,21 +192,23 @@ return {
 		put("band", band, {})
 		local arc = {}
 		for i = 0, 8 do
-			local a = math.rad(-124 + 248 * i / 8)
-			arc[i + 1] = V(0.24 * math.cos(a) - 0.05, 0.24 * math.sin(a), 0)
+			local a = math.rad(-128 + 256 * i / 8)
+			arc[i + 1] = V(0.33 * math.cos(a) - 0.05, 0.33 * math.sin(a), 0)
 		end
 		local buckle = Tube.make(w, {
 			path = arc,
-			wide = { 0.012, 0.06, 0.1, 0.115, 0.1, 0.06, 0.012 },
+			wide = { 0.014, 0.1, 0.165, 0.19, 0.165, 0.1, 0.014 },
 			sides = 8,
 			rings = 12,
 			colour = c.metal,
 			up = V(0, 0, 1),
 		})
 		put("buckle", buckle, {
-			at = place.at * CFrame.new(-0.06, 0.42, -1.14) * CFrame.Angles(math.rad(-10), 0, math.rad(-32)),
+			at = place.at
+				* CFrame.new(-0.2, 0.44, -1.16)
+				* CFrame.Angles(math.rad(-10), math.rad(-6), math.rad(24)),
 			finish = "shine",
-			line = 0.024,
+			line = 0.026,
 			far = false,
 		})
 	end,

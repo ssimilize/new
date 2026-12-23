@@ -1,5 +1,5 @@
 --!native
--- Lavender, down to the hip in slow waves that curl in at their ends; the fringe parts over the brows.
+-- Lavender, down to the hip in big slow waves, wide as a cloud; the ends curl; the fringe parts over the brows.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
 local Fan = require(Build.Fan)
@@ -9,9 +9,10 @@ local function start(w: any, hair: any): any
 	return Mane.begin(w, hair, {
 		line = w.Colour.mix(w.colours.hair, 0x4A2A8A, 0.6),
 		dusk = 0x7A4AC8,
-		much = 0.36,
+		much = 0.27,
 		lines = 1,
 		calm = 0.06,
+		light = w.Colour.mix(w.colours.hair, 0xFFFFFF, 0.34),
 	}, { stiff = 0.6, tipFrom = 0.45, thick = 0.4 })
 end
 
@@ -29,19 +30,29 @@ return {
 		local function fall(name: string, turn: number, low: number, size: number, o: any)
 			lock(
 				name,
-				{ size * 0.5, size * 0.92, size, size * 0.96, size * 1.04, size, size * 0.86, 0 },
+				{
+					size * 0.5,
+					size * 0.9,
+					size,
+					size * 0.9,
+					size * 1.12,
+					size * 0.92,
+					size * 1.02,
+					size * 0.56,
+					0,
+				},
 				Mane.fall(w, {
 					turn = turn,
 					low = low,
 					lift = o.lift,
-					spread = 1.3,
+					spread = o.spread or 1.34,
 					back = o.back or 0.24,
-					waves = 1.7,
-					much = o.much or 0.17,
-					swell = o.swell or 0.8,
-					phase = 1 + (turn - 180) * 0.006,
-					flick = -0.16,
-					steps = 16,
+					waves = 2.4,
+					much = o.much or 0.25,
+					swell = o.swell or 0.95,
+					phase = o.phase or -1.9,
+					flick = o.flick or -0.12,
+					steps = 20,
 				}),
 				{
 					bones = 3,
@@ -50,24 +61,43 @@ return {
 					damp = 0.5,
 					heavy = 0.5,
 					wind = 0.9,
-					rings = o.rings or 17,
+					rings = o.rings or 22,
 					dark = o.dark,
 					fine = o.fine,
+					light = o.light,
 					thick = 0.4,
 				}
 			)
 		end
 		for _, t in { 114, 158, 202, 246 } do
-			fall(
-				"under",
-				t,
-				-2.1,
-				0.98,
-				{ lift = 0, back = -0.06, much = 0.08, swell = 0.3, dark = 1, fine = 0, rings = 11 }
-			)
+			fall("under", t, -2.7, 1.24, {
+				lift = 0,
+				back = -0.1,
+				spread = 1.02,
+				light = false,
+				much = 0.1,
+				swell = 0.3,
+				dark = 1,
+				fine = 0,
+				rings = 11,
+			})
 		end
 		for i, t in { 94, 266, 120, 240, 150, 210, 180 } do
-			fall("fall", t, -2.5 + 0.14 * (i % 3), 0.96, { lift = 0.13 })
+			local side = if t > 180 then -1 else 1
+			fall(
+				"fall",
+				t,
+				if t == 180 then -3.15 elseif i < 3 then -3.1 else -2.85 + 0.14 * (i % 3),
+				if t == 180 then 1.3 else 1.08,
+				{
+					lift = 0.14,
+					-- Both sides wave alike, as in a mirror.
+					phase = if t == 180 then -0.4 else -1.9,
+					flick = if i < 3 then -0.22 else -0.12,
+					much = if side < 0 and i > 2 then -0.25 else 0.25,
+					swell = if side < 0 and i > 2 then -0.95 else 0.95,
+				}
+			)
 		end
 	end,
 	front = function(w, hair)

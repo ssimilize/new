@@ -6,7 +6,11 @@ local Build = script.Parent.Parent.Parent.Build
 local Blaze = require(Build.Blaze)
 local Shell = require(Build.Shell)
 
+-- The corners of a lock of the front, one less a side: any heavy back has to fit behind it.
+local LEAN = { -1, -0.5, 0.5, 1 }
+
 -- Its hair line: a point in the middle of the forehead, down before the ears.
+
 local PEAK = Shell.line({
 	{ 0, 0.33 },
 	{ 7, 0.42 },
@@ -91,7 +95,7 @@ return {
 	end,
 	front = function(w, hair)
 		local lick, root = start(w, hair)
-		Blaze.scalp(w, hair, { line = PEAK, colour = root, from = -100, to = 100, step = 6 })
+		Blaze.scalp(w, hair, { line = PEAK, colour = root, from = -100, to = 100, step = 10, rows = 4 })
 		-- Away from the forehead, up and back.
 		lick({
 			from = { 2, 40 },
@@ -101,6 +105,7 @@ return {
 			along = 0.3,
 			first = 0.16,
 			second = 0.52,
+			across = LEAN,
 		})
 		for s = -1, 1, 2 do
 			for _, one in
@@ -119,6 +124,7 @@ return {
 					along = 0.3,
 					first = 0.18,
 					second = 0.52,
+					across = LEAN,
 				})
 			end
 			-- Before the ear it runs down, white.
@@ -132,11 +138,12 @@ return {
 				},
 				wide = { 0.2, 0.42, 0.34, 0 },
 				thick = 0.4,
-				rings = 9,
+				rings = 7,
 				bones = 0,
 				flat = true,
 				first = 0.7,
 				second = 1.4,
+				across = LEAN,
 				base = root,
 				tip = root,
 			})

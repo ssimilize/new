@@ -56,17 +56,19 @@ return {
 				{ turn - i * 1.5, low - 24, 0.02 },
 			}, { thick = 0.2, bones = 0, tipMuch = 0, ink = false })
 		end
-		-- The tail: up, over, and down behind her right shoulder. Its curls lie around one row of bones.
+		-- The tail: up, over, and down beside her right shoulder in two big waves, so that it shows from the front too.
+		-- Its curls lie around one row of bones.
 		local knot = w.Hair.at(KNOT[1], KNOT[2], 0.16)
 		local spine = {
 			knot,
 			knot + V(0.22, 0.52, 0.24),
-			knot + V(0.5, 0.56, 0.78),
-			knot + V(0.72, -0.06, 1.16),
-			knot + V(0.76, -0.94, 1.14),
-			knot + V(0.72, -1.84, 1.06),
-			knot + V(0.7, -2.86, 1.06),
-			knot + V(0.62, -3.9, 1.2),
+			knot + V(0.62, 0.6, 0.62),
+			knot + V(1.18, 0.02, 0.86),
+			knot + V(1.46, -0.8, 0.84),
+			knot + V(1.14, -1.62, 0.84),
+			knot + V(1.44, -2.44, 0.86),
+			knot + V(1.12, -3.2, 0.96),
+			knot + V(1.36, -3.86, 1.08),
 		}
 		local chain = hair:Chain({
 			name = "tail",
@@ -111,12 +113,12 @@ return {
 				deep = 0.22,
 			})
 		end
-		local FAT = { 0.18, 0.36, 0.43, 0.42, 0.4, 0.38, 0.37, 0.34, 0.27, 0.15, 0.02 }
-		curl("curl", 0, 1, 2.45, 0, { 0.1, 0.4, 0.46, 0.44, 0.42, 0.4, 0.4, 0.36, 0.3 }, FAT)
-		curl("curl", 0, 0.92, 2.2, 120, { 0.1, 0.4, 0.46, 0.44, 0.42, 0.42, 0.46, 0.56 }, FAT)
-		curl("curl", 0, 0.82, 1.95, 240, { 0.1, 0.4, 0.46, 0.44, 0.44, 0.46, 0.58, 0.78 }, FAT)
-		curl("loose", 0.34, 0.7, 0.9, 20, { 0.3, 0.72, 0.84, 1 }, { 0.12, 0.22, 0.21, 0.15, 0.02 }, {})
-		curl("loose", 0.52, 0.9, 0.9, 200, { 0.3, 0.7, 0.8, 0.96 }, { 0.12, 0.21, 0.2, 0.14, 0.02 }, {})
+		local FAT = { 0.18, 0.38, 0.44, 0.4, 0.34, 0.31, 0.3, 0.29, 0.26, 0.17, 0.02 }
+		curl("curl", 0, 1, 2.45, 0, { 0.1, 0.42, 0.46, 0.36, 0.28, 0.25, 0.25, 0.24, 0.2 }, FAT)
+		curl("curl", 0, 0.92, 2.2, 120, { 0.1, 0.42, 0.46, 0.36, 0.28, 0.26, 0.28, 0.34 }, FAT)
+		curl("curl", 0, 0.82, 1.95, 240, { 0.1, 0.42, 0.46, 0.36, 0.29, 0.28, 0.34, 0.46 }, FAT)
+		curl("loose", 0.34, 0.7, 0.9, 20, { 0.3, 0.5, 0.56, 0.64 }, { 0.12, 0.22, 0.21, 0.15, 0.02 }, {})
+		curl("loose", 0.52, 0.9, 0.9, 200, { 0.24, 0.44, 0.5, 0.6 }, { 0.12, 0.21, 0.2, 0.14, 0.02 }, {})
 
 		-- The bow stands on the crown like a hair band, the loudspeaker in its middle.
 		local stand = CFrame.Angles(math.rad(-8), 0, math.rad(-3))

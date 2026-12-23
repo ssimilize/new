@@ -1,32 +1,27 @@
 --!native
--- Short, messy and dark, slept in: parted over her left eye, every end flicks outwards and burns violet.
-local Mane = require(script.Parent.Parent.Parent.Build.Mane)
-local wide = Mane.wide
+-- Short and slept in: nearly black, parted over her left eye, thick clumps that flare out at the ears and burn violet at their ends.
 
-local function start(w: any, hair: any): any
+local Build = script.Parent.Parent.Parent.Build
+local Fan = require(Build.Fan)
+local Mane = require(Build.Mane)
+
+local function start(w: any, hair: any): (any, any)
 	local dark, tip = w.colours.hair, w.colours.tip
-	hair.line = w.Colour.mix(dark, tip, 0.16)
-	-- No ring of light: strokes of violet, as if a lamp stood behind her.
-	Mane.glints(hair, w.Colour.mix(dark, tip, 0.72), {
-		{ 5, { -12, 62 }, { 8, 53 }, { 27, 41 } },
-		{ 4.5, { 24, 60 }, { 42, 48 }, { 54, 36 } },
-		{ 3, { 38, 63 }, { 56, 53 }, { 66, 43 } },
-		{ 4, { -36, 60 }, { -50, 48 }, { -58, 36 } },
-		{ 4, { 84, 58 }, { 96, 44 }, { 101, 30 } },
-		{ 4, { -86, 56 }, { -98, 42 }, { -103, 28 } },
-		{ 5, { 134, 58 }, { 144, 42 }, { 146, 28 } },
-		{ 5, { 196, 60 }, { 202, 44 }, { 203, 28 } },
-		{ 4, { 228, 52 }, { 236, 38 }, { 238, 26 } },
-	})
-	Mane.strand(hair, function(colour)
-		return w.Colour.mix(colour, tip, 0.55)
-	end)
-	return Mane.set(hair, { stiff = 0.75, tipFrom = 0.36, thick = 0.5 })
-end
-
--- What lies lower has more of the violet.
-local function low(w: any, much: number): number
-	return w.Colour.mix(w.colours.hair, w.colours.tip, much)
+	local lock = Mane.begin(w, hair, {
+		line = w.Colour.mix(dark, 0x05030A, 0.72),
+		dusk = 0x0E0720,
+		much = 0.42,
+		lines = 1,
+		calm = 0.07,
+	}, { stiff = 0.8, tipFrom = 0.12, tipMuch = 1, thick = 0.42 })
+	-- Violet at the points, black before the middle; the lower a lock ends the more of it burns.
+	local function glow(far: number): any
+		return function(_, p)
+			local t = math.clamp(1 - (p - 0.03) / far, 0, 1)
+			return w.Colour.mix(dark, tip, t * t * (3 - 2 * t))
+		end
+	end
+	return lock, glow
 end
 
 return {
@@ -36,171 +31,140 @@ return {
 	set = "shadowking",
 	tier = 2,
 	channels = { "hair", "tip" },
-	line = { front = 0.72, side = 0.3, shade = 0.34 },
-	cap = { back = -0.5, lift = 0.1, cell = 0.24, ink = false, ring = 200 },
+	line = { front = 0.74, side = 0.2, shade = 0.2 },
+	cap = { back = -0.5, lift = 0.12, cell = 0.24, ink = false, ring = 200 },
 	back = function(w, hair)
-		local lock = start(w, hair)
-		-- The nape: short points in the neck.
-		Mane.row(lock, "nape", {
-			turns = { 116, 144, 172, 200, 228, 250 },
-			wide = wide("broad", 0.92),
-			path = function(t, i)
-				local more = if i % 2 == 0 then 6 else 0
-				return {
-					{ t, 0, 0.04 },
-					{ t + 1, -26, 0.14 },
-					{ t + 5, -46, 0.24 },
-					{ t + 12, -56 - more, 0.4 },
-					{ t + 18, -58 - more, 0.66 },
-				}
-			end,
-			options = { dark = 0.35, rings = 8, bones = 0, tipFrom = 0.3, base = low(w, 0.2) },
+		local lock, glow = start(w, hair)
+		-- The nape: short points that lie in the neck.
+		local function points(name: string, o: any)
+			local cuts, tips, many = {}, {}, o.many
+			for i = 0, many do
+				local t = o.from + (360 - 2 * o.from) * i / many
+				cuts[i + 1] = { t, o.cut }
+				if i < many then
+					local half = (360 - 2 * o.from) / many / 2
+					local s = if t + half > 180 then 1 else -1
+					tips[i + 1] = { t + half - 3 * s, o.low - o.step * (i % 2), 5 * s, 1.1 }
+				end
+			end
+			Fan.put(w, hair, {
+				name = name,
+				part = { 180, 88 },
+				crown = o.crown,
+				cuts = cuts,
+				tips = tips,
+				lift = o.lift,
+				puff = 0.1,
+				step = 0.05,
+				fade = 6,
+				rows = o.rows or 6,
+				colour = glow(o.glow),
+				shade = hair.shadeOf,
+				dark = 0.36,
+				lines = 0,
+				throw = false,
+			})
+		end
+		points(
+			"nape",
+			{ from = 84, many = 8, cut = -0.38, low = -0.82, step = 0.12, lift = 0.13, glow = 0.3 }
+		)
+		points("crown", {
+			from = 86,
+			many = 6,
+			cut = 0.2,
+			low = -0.3,
+			step = 0.16,
+			lift = 0.3,
+			glow = 0.24,
+			crown = true,
 		})
-		-- Over it a row that flicks up at the ends.
-		Mane.row(lock, "back", {
-			turns = { 112, 136, 160, 184, 208, 232, 254 },
-			wide = function(_, i)
-				return wide("leaf", if i % 2 == 0 then 1.05 else 0.9)
-			end,
-			path = function(t, i)
-				local low = if i % 2 == 0 then -8 else 2
-				local s = if t > 180 then -1 else 1
-				return {
-					{ 180 + (t - 180) * 0.86, 44, 0.08 },
-					{ t, 24, 0.26 },
-					{ t - s * 2, 4 + low * 0.4, 0.34 },
-					{ t - s * 6, -16 + low, 0.42 },
-					{ t - s * 11, -24 + low, 0.62 },
-					{ t - s * 15, -24 + low, 0.86 },
-				}
-			end,
-			options = function(_, i)
-				return {
-					lines = { if i % 2 == 0 then 0.25 else -0.25 },
-					base = low(w, 0.1),
-					tipFrom = 0.4,
-					rise = false,
-				}
-			end,
-		})
-		-- The crown: from the whorl in all directions, close to the head.
-		Mane.row(lock, "crown", {
-			turns = { 92, 124, 156, 190, 224, 262 },
-			wide = function(_, i)
-				return wide("broad", if i % 2 == 0 then 1.22 else 1.08)
-			end,
-			path = function(t, i)
-				local low = if i % 2 == 0 then 4 else 0
-				return {
-					{ 170, 86, 0.16 },
-					{ t, 68, 0.26 },
-					{ t + 3, 46 - low, 0.34 },
-					{ t + 6, 24 - low, 0.44 },
-					{ t + 9, 10 - low, 0.7 },
-				}
-			end,
-			options = function()
-				return { lines = { 0.2, -0.3 }, stiff = 0.85, tipFrom = 0.55, rings = 8, tipMuch = 0.75 }
-			end,
-		})
-		-- The sides: three steps over each ear.
-		for s = -1, 1, 2 do
-			lock("side", wide("leaf", 0.9), {
-				{ 84 * s, 52, 0.1 },
-				{ 94 * s, 32, 0.32 },
-				{ 99 * s, 12, 0.42 },
-				{ 104 * s, -6, 0.48 },
-				{ 109 * s, -17, 0.62 },
-				{ 114 * s, -18, 0.9 },
-			}, { lines = { 0.2 * s }, tipFrom = 0.45 })
-			lock("side", wide("broad", 0.95), {
-				{ 98 * s, 14, 0.14 },
-				{ 100 * s, -8, 0.28 },
-				{ 103 * s, -26, 0.32 },
-				{ 109 * s, -38, 0.46 },
-				{ 116 * s, -40, 0.74 },
-			}, { lines = { -0.2 * s }, dark = 0.2, base = low(w, 0.15), tipFrom = 0.3, rise = false })
+		-- Clumps that flare: over, at and under each ear, and three behind.
+		for _, one in
+			{
+				{ 92, 20, 0.5, 0.04, 1.3 },
+				{ 101, 0, 0.6, -0.08, 1.42, 0xF0C8FF },
+				{ 111, -20, 0.42, -0.22, 1.2 },
+				{ 266, 24, 0.5, 0.1, 1.28 },
+				{ 258, 3, 0.58, -0.04, 1.4 },
+				{ 249, -18, 0.38, -0.22, 1.16 },
+				{ 138, 6, 0.42, -0.02, 1.34 },
+				{ 222, 8, 0.42, 0, 1.34 },
+				{ 180, 2, 0.4, -0.04, 1.36 },
+				{ 156, -16, 0.32, -0.12, 0.92 },
+				{ 204, -15, 0.32, -0.12, 0.92 },
+			}
+		do
+			Mane.flick(lock, w, {
+				turn = one[1],
+				high = one[2],
+				reach = one[3],
+				up = one[4],
+				size = one[5],
+				tip = if one[6] then w.Colour.mix(w.colours.tip, one[6], 0.5) else nil,
+				lift = 0.26,
+				root = 40,
+				bones = 0,
+				rings = 8,
+				tipFrom = 0.42,
+			})
 		end
 	end,
 	front = function(w, hair)
-		local lock = start(w, hair)
-		local part = -20
-		-- Before the ears: ends that turn outwards.
-		for s = -1, 1, 2 do
-			lock("side", wide("leaf", 0.86), {
-				{ 58 * s, 50, 0.1 },
-				{ 72 * s, 30, 0.22 },
-				{ 78 * s, 8, 0.22 },
-				{ 78 * s, -14, 0.18 },
-				{ 80 * s, -30, 0.2 },
-				{ 86 * s, -38, 0.34 },
-			}, { lines = { -0.2 * s }, tipFrom = 0.32 })
-		end
-		-- From the parting to her right: long and heavy, one over the other.
-		lock("fringe", wide("leaf", 0.98), {
-			{ part + 12, 74, 0.14 },
-			{ 34, 58, 0.32 },
-			{ 56, 36, 0.32 },
-			{ 65, 16, 0.26 },
-			{ 68, -2, 0.2 },
-			{ 71, -20, 0.24 },
-		}, { lines = { -0.2, 0.3 } })
-		lock("fringe", wide("leaf", 0.9), {
-			{ part + 10, 74, 0.12 },
-			{ 27, 56, 0.26 },
-			{ 44, 36, 0.27 },
-			{ 50, 18, 0.22 },
-			{ 53, 0, 0.17 },
-			{ 55, -16, 0.13 },
-			{ 58, -32, 0.12 },
-		}, { lines = { -0.2, 0.3 }, dark = 0.25 })
-		lock("fringe", wide("leaf", 1.06), {
-			{ part + 8, 74, 0.16 },
-			{ 18, 58, 0.36 },
-			{ 34, 40, 0.36 },
-			{ 43, 25, 0.28 },
-			{ 47, 12, 0.2 },
-			{ 48, 1, 0.15 },
-		}, { lines = { 0.22, -0.36 } })
-		lock("fringe", wide("leaf", 1.04), {
-			{ part + 3, 74, 0.18 },
-			{ 0, 58, 0.4 },
-			{ 18, 38, 0.38 },
-			{ 26, 23, 0.28 },
-			{ 27, 12, 0.18 },
-			{ 24, 4, 0.12 },
-		}, { lines = { 0.2, -0.3 } })
-		lock("fringe", wide("leaf", 0.92), {
-			{ part, 73, 0.2 },
-			{ -12, 56, 0.4 },
-			{ 0, 36, 0.36 },
-			{ 5, 20, 0.26 },
-			{ 4, 5, 0.16 },
-			{ 0, -6, 0.11 },
-		}, { lines = { 0.2, -0.36 } })
-		-- And to her left.
-		lock("fringe", wide("leaf", 0.92), {
-			{ part - 10, 74, 0.14 },
-			{ -46, 56, 0.28 },
-			{ -62, 34, 0.26 },
-			{ -68, 14, 0.2 },
-			{ -70, -4, 0.16 },
-			{ -74, -16, 0.24 },
-		}, { lines = { 0.2 } })
-		lock("fringe", wide("leaf", 0.78), {
-			{ part - 5, 74, 0.16 },
-			{ -34, 56, 0.32 },
-			{ -46, 38, 0.3 },
-			{ -54, 24, 0.22 },
-			{ -58, 12, 0.16 },
-			{ -61, 4, 0.18 },
-		}, { lines = { -0.2, 0.36 } })
-		-- One that stands off the crown.
-		lock("wisp", wide("slim", 0.95), {
-			{ part + 20, 76, 0.24 },
-			{ 40, 66, 0.44 },
-			{ 58, 52, 0.56 },
-			{ 68, 41, 0.72 },
-		}, { rings = 8, tipFrom = 0.3, bones = 0 })
+		local lock, glow = start(w, hair)
+		Fan.put(w, hair, {
+			part = { -22, 84 },
+			cuts = {
+				{ -92, 0.06 },
+				{ -66, 0.4 },
+				{ -27, 0.84 },
+				{ 21, 0.36 },
+				{ 46, 0.24 },
+				{ 70, 0.08 },
+				{ 94, 0 },
+			},
+			tips = {
+				{ -80, -0.2, -6, 1.1 },
+				{ -54, 0.3, -9, 0.9 },
+				{ 7, -0.2, 6, 1.05 },
+				{ 35, 0.14, 7, 0.95 },
+				{ 60, -0.44, 4, 1.05 },
+				{ 82, -0.6, 5, 1.1 },
+			},
+			sweep = 5,
+			across = 7,
+			lift = 0.24,
+			puff = 0.12,
+			step = 0.07,
+			colour = glow(0.3),
+			shade = hair.shadeOf,
+			dark = 0.24,
+			lines = 0,
+			shine = w.Colour.mix(w.colours.hair, w.colours.tip, 0.62),
+			shineAt = 0.62,
+		})
+		-- Over the temples petals that lift off the head.
+		Mane.flick(lock, w, {
+			turn = -76,
+			high = 32,
+			reach = 0.42,
+			up = 0.1,
+			size = 0.92,
+			root = 38,
+			lift = 0.3,
+			bones = 0,
+			tipFrom = 0.34,
+		})
+		Mane.flick(lock, w, {
+			turn = 78,
+			high = 26,
+			reach = 0.34,
+			up = -0.04,
+			size = 0.96,
+			root = 42,
+			lift = 0.32,
+			bones = 0,
+			tipFrom = 0.34,
+		})
 	end,
 }

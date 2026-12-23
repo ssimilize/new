@@ -136,7 +136,7 @@ return {
 			puff = 0.08,
 			step = 0.03,
 			hug = 0.4,
-			across = 7,
+			across = 6,
 			rows = 6,
 			lines = 1,
 			shine = c.tip,
@@ -161,7 +161,7 @@ return {
 					{ one[1] * s, -4, 0.24 },
 					w.M.head + V(x * (1.06 + one[4] * 0.5), (one[2] - 0.2) * 0.62, z * 1.04),
 					w.M.head + V(x * (1.06 + one[4] + one[5]), one[2], z * 1.04 - 0.02),
-				}, { bones = 1, hold = 0.5, rings = 11, thick = 0.5, rise = false })
+				}, { bones = 1, hold = 0.5, rings = 10, thick = 0.5, rise = false })
 			end
 		end
 	end,

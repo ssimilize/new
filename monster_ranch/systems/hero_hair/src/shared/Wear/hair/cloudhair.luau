@@ -75,6 +75,7 @@ return {
 		local o = start(w, hair)
 		o.name, o.balls, o.form, o.at = "brim", {}, false, Vector3.zero
 		o.middle = V(0, 0.3, 0)
+		o.domes, o.fine = 13, 4
 		o.cloud = 0.3
 		for _, one in
 			{
@@ -104,8 +105,8 @@ return {
 			lit = 0xFFFFFF,
 			line = w.Colour.mix(c.tip, 0x7A54B8, 0.4),
 			stroke = 0.028,
-			sides = 20,
-			rows = 9,
+			sides = 18,
+			rows = 8,
 			round = 160,
 		})
 		for s = -1, 1, 2 do
@@ -122,8 +123,8 @@ return {
 				lit = 0xFFFFFF,
 				line = w.Colour.mix(c.tip, 0x7A54B8, 0.4),
 				stroke = 0.026,
-				sides = 18,
-				rows = 8,
+				sides = 15,
+				rows = 7,
 				round = 160,
 			})
 		end

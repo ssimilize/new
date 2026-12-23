@@ -66,6 +66,7 @@ function Blaze.begin(w: any, hair: any, o: any): (any) -> any
 				inside = o.body,
 			},
 		}
+
 		-- What one sees of it from behind.
 		local h, f, c, pp = shape.h, shape.f, shape.c, shape.p
 		for i = 1, #f, 3 do
@@ -116,6 +117,7 @@ function Blaze.begin(w: any, hair: any, o: any): (any) -> any
 			tip = o.root,
 			first = one.first,
 			second = one.second,
+			across = one.across,
 		})
 	end
 end
@@ -147,7 +149,7 @@ function Blaze.scalp(w: any, hair: any, o: any)
 			soft = 0.4,
 			step = o.step or 8,
 			back = 12,
-			rows = 7,
+			rows = o.rows or 7,
 			from = o.from,
 			to = o.to,
 		}),

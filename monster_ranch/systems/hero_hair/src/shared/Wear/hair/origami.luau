@@ -40,7 +40,7 @@ return {
 					{ t + (t - 180) * 0.08, -58, 0.46 },
 				}
 			end,
-			options = { dark = 0.3, rings = 6, bones = 0 },
+			options = { rings = 6, bones = 0 },
 		})
 		-- Points that stand out like the rays of a star. lean: degrees from straight up, seen from behind her; far: from the
 		-- middle of the head to the tip; z, back: how far behind her its root and its tip are.
@@ -207,7 +207,7 @@ return {
 			})
 		end
 		-- The one that always stands up.
-		lock("curl", { 0.1, 0.13, 0.12, 0.08, 0 }, {
+		lock("curl", { 0.24, 0.27, 0.22, 0.13, 0 }, {
 			{ -22, 78, 0.12 },
 			head + V(-0.42, 1.44, -0.5),
 			head + V(-0.74, 1.66, -0.82),

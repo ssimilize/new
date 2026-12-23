@@ -129,11 +129,11 @@ return {
 	name = "Beaded Braids",
 	tier = 2,
 	channels = { "hair" },
-	line = { front = 0.6, side = 0.2, shade = 0.06 },
+	line = { front = 0.86, side = 0.2, shade = 0 },
 	cap = { back = -0.5, lift = 0.02, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		local _, lit = look(w, hair)
-		scalp(w, 0.07, { step = 13, back = 16, rows = 5, ink = false })
+		scalp(w, 0.07, { step = 15, back = 18, rows = 5, ink = false })
 		for i = -MANY, MANY do
 			local whole = way(w, i)
 			lying(w, hair, table.move(whole, 6, 11, 1, {}), { 0.1, 0.106, 0.108, 0.108 }, lit)
@@ -143,7 +143,7 @@ return {
 				path = table.move(whole, 10, #whole, 1, {}),
 				wide = { 0.1, 0.11, 0.108, 0.104, 0.095 },
 				turns = 6.5,
-				rings = 13,
+				rings = 12,
 				sides = 5,
 				bump = 0.16,
 				bones = 3,

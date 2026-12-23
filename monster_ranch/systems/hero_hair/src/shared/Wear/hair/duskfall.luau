@@ -142,7 +142,7 @@ return {
 			}, {
 				bones = 3,
 				hold = 0.45,
-				rings = 22,
+				rings = 20,
 				thick = 0.42,
 				rise = false,
 				stiff = 0.4,

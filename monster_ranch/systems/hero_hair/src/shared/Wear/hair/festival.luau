@@ -12,7 +12,7 @@ local function start(w: any, hair: any): any
 	Mane.clean(hair, {
 		shade = w.Colour.mix(w.colours.hair, 0xA9A0CC, 0.42),
 		deep = w.Colour.mix(w.colours.hair, 0x9A90C0, 0.6),
-		calm = 0.08,
+		calm = 0.03,
 	})
 	Mane.dip(hair, w.colours.tip, 0.78, 0.3)
 	return Mane.set(hair, { stiff = 0.5, tipMuch = 0, thick = 0.3, lines = {}, bones = 0 })
@@ -54,6 +54,7 @@ return {
 				strands = options.strands,
 				dip = options.dip,
 				thick = 0.24,
+				fine = if options.name == "fall" then 1 else 0,
 			})
 		end
 		for _, t in { 118, 150, 180, 210, 242 } do
@@ -68,12 +69,12 @@ return {
 		local head = w.M.head
 		-- The two before the ears, first: the fringe lies on them.
 		for s = -1, 1, 2 do
-			lock("side", { 0.3, 0.5, 0.5, 0.44, 0.42, 0.42, 0.36, 0.08 }, {
-				{ 14 * s, 82, 0.14 },
-				{ 44 * s, 60, 0.27 },
-				{ 60 * s, 34, 0.29 },
-				{ 67 * s, 4, 0.24 },
-				{ 69 * s, -26, 0.16 },
+			lock("side", { 0.36, 0.56, 0.56, 0.5, 0.45, 0.42, 0.36, 0.08 }, {
+				{ 8 * s, 86, 0.07 },
+				{ 46 * s, 60, 0.16 },
+				{ 63 * s, 34, 0.18 },
+				{ 69 * s, 4, 0.17 },
+				{ 70 * s, -26, 0.14 },
 				head + V(0.88 * s, -1.02, -0.42),
 				head + V(0.84 * s, -1.42, -0.5),
 				head + V(0.78 * s, -1.78, -0.48),
@@ -90,13 +91,13 @@ return {
 		end
 		-- The fringe: cut in one line over the lashes, three slits.
 		Fan.put(w, hair, {
-			cuts = { { -74, 0.16 }, { -34, 0.3 }, { -12, 0.35 }, { 13, 0.33 }, { 33, 0.3 }, { 74, 0.16 } },
+			cuts = { { -74, 0.16 }, { -42, 0.28 }, { -15, 0.36 }, { 19, 0.34 }, { 35, 0.3 }, { 74, 0.16 } },
 			tips = {
-				{ -52, 0.18, 0, 0.16 },
-				{ -22, 0.205, 0, 0.16 },
-				{ 1, 0.205, 0, 0.16 },
-				{ 24, 0.205, 0, 0.16 },
-				{ 52, 0.18, 0, 0.16 },
+				{ -56, 0.12, 0, 0.16 },
+				{ -28, 0.2, 0, 0.14 },
+				{ 3, 0.16, 0, 0.12 },
+				{ 27, 0.215, 0, 0.16 },
+				{ 54, 0.13, 0, 0.16 },
 			},
 			lift = 0.16,
 			puff = 0.025,

@@ -17,15 +17,17 @@ return {
 	make = function(w)
 		Painted(w)
 		local c, head = w.colours, w.M.head
+		-- A big round head with cheeks and a soft snout over her brow; widest beside her eyes, drawn in at the neck.
 		local form = w.Field.join(
-			0.5,
-			w.Field.egg(0, 0.3, 0.02, 1.36, 1.2, 1.36),
-			w.Field.egg(0, -0.44, 0.08, 1.58, 0.66, 1.22)
+			0.34,
+			w.Field.egg(0, 0.34, 0.12, 1.5, 1.18, 1.42),
+			w.Field.egg(0, -0.17, 0.16, 1.72, 1.02, 1.42),
+			w.Field.egg(0, 0.82, -0.62, 0.96, 0.44, 0.66)
 		)
 		Press(w, function(a, b, z)
 			if z < -0.55 then
 				-- The fringe makes room for the teeth.
-				return if b > 0.58 then math.sqrt(a * a + b * b + z * z) - 1.13 else -1
+				return if b > 0.56 then math.sqrt(a * a + b * b + z * z) - 1.13 else -1
 			end
 			return form(a, b, z) + 0.16
 		end)
@@ -34,25 +36,25 @@ return {
 			form = form,
 			from = { 0, -0.08, 0.1 },
 			open = function(way)
-				-- High over the brows, narrow under the chin.
+				-- The upper jaw hangs over the brow, the cheeks stand far apart, the lower one holds the chin.
 				local k = math.cos(math.rad(way))
-				return if k > 0 then 57 - 11 * k else 57 - 4 * k * k
+				return if k > 0 then 62 - 24 * k ^ 1.4 else 62 - 8 * k * k
 			end,
-			columns = 24,
-			rows = 6,
+			columns = 28,
+			rows = 8,
 			lining = 0.34,
-			thick = 0.12,
+			thick = 0.14,
 			colour = c.main,
 			inner = w.Colour.mix(c.main, 0x14504E, 0.62),
 		})
 		w.Cut.split(shape, function(x, y, z, nx, ny)
-			-- Folds of plush: shade below, and dents at the cheeks.
+			-- Folds of plush: shade below, and a dent where the cheek is sewn to the neck.
 			local a, b = math.abs(x - head.X), y - head.Y
-			local low = (-0.8 * ny - 0.3 * nx - 0.34) * 0.5
-			local dent = 0.02
-				- math.abs(a - 1.12 - 0.28 * math.sin((b + 0.9) * 2.2))
-				- math.max(b + 0.12, 0)
-				- math.max(-0.95 - b, 0)
+			local low = (-0.85 * ny - 0.22 * nx - 0.44) * 0.5
+			local dent = 0.022
+				- math.abs(a - 1.2 - 0.3 * math.sin((b + 1.1) * 2.1))
+				- math.max(b + 0.34, 0)
+				- math.max(-0.96 - b, 0)
 			return math.max(low, if z > 0.2 then dent else -1)
 		end, dusk)
 		w:Put(
@@ -60,31 +62,32 @@ return {
 			{ name = "hood", bind = "neck", home = "neck", finish = "matt", line = 0.032, far = true }
 		)
 		-- Teeth of felt: little cushions, their points to the middle.
-		local outline = {
-			{ -0.1, 0.13 },
-			{ -0.17, 0.02 },
-			{ -0.12, -0.12 },
-			{ 0, -0.2 },
-			{ 0.12, -0.12 },
-			{ 0.17, 0.02 },
-			{ 0.1, 0.13 },
-			{ 0, 0.16 },
-		}
+		local outline = Small.smooth({
+			{ -0.12, 0.17 },
+			{ -0.215, 0.05 },
+			{ -0.185, -0.09 },
+			{ -0.085, -0.225 },
+			{ 0, -0.265 },
+			{ 0.085, -0.225 },
+			{ 0.185, -0.09 },
+			{ 0.215, 0.05 },
+			{ 0.12, 0.17 },
+		}, 1)
 		local tooth = Small.plate(w, outline, {
 			rings = 2,
 			middle = { 0, 0 },
 			colour = c.second,
 			back = false,
 			front = function(s)
-				return -0.15 * (1 - s ^ 2.2) ^ 0.5
+				return -0.19 * (1 - s ^ 2.2) ^ 0.5
 			end,
 		})
 		local cream = w.Colour.mix(c.second, 0xC89A7A, 0.42)
-		local WAYS = { -56, -34, -12, 11, 33, 56, 78, 100, 121, 142, 163, 184, 205, 226, 247, 268, 287 }
+		local WAYS = { -78, -52, -26, 0, 26, 52, 78, 106, 134, 158, 181, 204, 228, 256 }
 		for i, way in WAYS do
-			local at = rim(way, 0.02)
+			local at = rim(way, -0.05)
 			local a = math.rad(way)
-			local size = 0.96 + 0.12 * math.sin(i * 2.7)
+			local size = 1 + 0.1 * math.sin(i * 2.7)
 			local own = w.Shape.new():Place(tooth, size, w.Shape.components(CFrame.identity))
 			-- Shade on the side that looks down, wherever that is after the turn.
 			w.Cut.split(own, function(x, y)
@@ -92,51 +95,69 @@ return {
 			end, cream)
 			local place = Small.at(
 				w,
-				at - head - V(math.sin(a), math.cos(a), 0) * 0.07,
+				at - head - V(math.sin(a), math.cos(a), 0) * 0.13,
 				CFrame.Angles(0, 0, -a) * CFrame.Angles(math.rad(-14), 0, 0)
 			)
 			place.name, place.finish, place.tones, place.line = "teeth", "matt", false, 0.024
 			w:Put(own, place)
 		end
-		-- The eyes: half asleep.
-		local eye = Small.ball(w, 0.38, c.second, { sides = 11, rows = 6, front = 0.96 })
+		-- The eyes: big soft balls, half asleep.
+		local eye = Small.ball(w, 0.43, c.second, { sides = 13, rows = 8, front = 0.96 })
 		w.Cut.split(eye, function(x, y, z)
-			return if z > 0 then -0.2 else 0.17 - math.sqrt((x + 0.05) ^ 2 * 0.8 + (y - 0.02) ^ 2)
+			return if z > 0 then -0.2 else 0.215 - math.sqrt((x + 0.03) ^ 2 * 0.72 + (y - 0.02) ^ 2)
 		end, 0x1C1626)
-		w.Cut.split(eye, function(_, y, z)
-			-- The lid hangs half over it, all behind is fur too.
-			return math.max(y - 0.035, z - 0.06)
+		-- The lid hangs over the upper half, lower outside; all behind is fur too.
+		local function lid(x: number, y: number): number
+			return y - 0.05 - 0.05 * math.cos(x * 4)
+		end
+		w.Cut.split(eye, function(x, y, z)
+			return math.max(lid(x, y), z - 0.2)
 		end, c.main)
-		w.Cut.split(eye, function(_, y, z)
-			return if z > 0.06 then -0.2 else 0.016 - math.abs(y - 0.03)
+		w.Cut.split(eye, function(x, y, z)
+			return if z > 0.2 then -0.2 else 0.021 - math.abs(lid(x, y) + 0.01)
 		end, w.Colour.mix(c.main, 0x10303A, 0.8))
 		for s = -1, 1, 2 do
 			local place = Small.at(
 				w,
-				V(0.66 * s, 1.3, -0.52),
-				CFrame.Angles(math.rad(-8), math.rad(-14 * s), math.rad(-7 * s))
+				V(0.74 * s, 1.4, -0.56),
+				CFrame.Angles(math.rad(-4), math.rad(-9 * s), math.rad(-7 * s))
 			)
 			place.name, place.finish, place.line, place.far = "eye", "matt", 0.03, true
 			w:Put(eye, place)
 		end
-		-- Soft plates from the crown down the back: eggs of felt.
-		local one = Small.ball(w, 0.4, c.accent, { sides = 8, rows = 6, flat = 1.35, front = 0.9 })
+		-- Soft plates from the crown down the back: eggs of felt, a little pointed, each touching the next.
+		local rows, many = {}, if w.far then 3 else 5
+		for i = 0, many do
+			local a = math.pi * (0.32 + 0.68 * i / many) -- what lies in the hood is left out
+			local up = -math.cos(a)
+			local r = math.max(0.5 * math.sin(a) * (1 - 0.2 * up), 0.004)
+			rows[i + 1] = { 0.62 * up, r, r }
+		end
+		local one = w.Shape.new():Add(
+			w.Loft.make(rows, {
+				sides = if w.far then 7 else 10,
+				colour = c.accent,
+				crisp = 80,
+				bottom = false,
+				top = false,
+			}),
+			CFrame.identity
+		)
 		w.Cut.split(one, function(x, y)
-			return -0.1 - x * 0.7 - y * 0.55
+			return -0.16 - x * 0.8 - y * 0.3
 		end, w.Colour.mix(c.accent, 0xE0601C, 0.7))
-		for i, up in { 74, 45, 17, -11 } do
-			local e = math.rad(up)
+		for i, plate in { { 72, 1 }, { 33, 1.02 }, { -5, 0.94 }, { -40, 0.72 } } do
+			local e = math.rad(plate[1])
 			local way = V(0, math.sin(e), math.cos(e))
-			local r = 1.6
-			for _ = 1, 30 do
+			local r = 2
+			for _ = 1, 40 do
 				r -= form(0, way.Y * r, 0.1 + way.Z * r) * 0.8
 			end
 			-- It stands in the middle plane: its broad side looks to the side.
-			local at = V(0, way.Y * (r + 0.12), 0.1 + way.Z * (r + 0.12))
+			local at = V(0, way.Y * (r + 0.14), 0.1 + way.Z * (r + 0.14))
 			local place = Small.at(w, at, CFrame.fromMatrix(Vector3.zero, V(0, -way.Z, way.Y), way))
-			local size = 1.12 - 0.09 * i
-			place.name, place.finish, place.line, place.far = "plate", "matt", 0.03, i < 3
-			w:Put(w.Shape.new():Place(one, size, w.Shape.components(CFrame.identity)), place)
+			place.name, place.finish, place.line, place.far = "plate", "matt", 0.03, i < 4
+			w:Put(w.Shape.new():Place(one, plate[2], w.Shape.components(CFrame.identity)), place)
 		end
 	end,
 }

@@ -18,7 +18,7 @@ local function start(w: any, hair: any): any
 end
 
 -- { x, y, z, r, long, lean, turns }
-local function heap(w: any, hair: any, list: any)
+local function heap(w: any, hair: any, list: any, rows_: number?)
 	local rows = {}
 	for i, one in list do
 		local hand = if i % 2 == 0 then 1 else -1
@@ -32,7 +32,8 @@ local function heap(w: any, hair: any, list: any)
 			eye = if spiral then nil else { 0.42 * hand, -0.06 },
 			hand = hand,
 			out = one[8],
-			sides = if one[4] > 0.5 then 13 else 11,
+			sides = if one[4] > 0.5 then 13 elseif rows_ then 10 else 11,
+			rows = rows_,
 		}
 	end
 	local bodies = Snail.bodies(w, rows)
@@ -123,8 +124,8 @@ return {
 			puff = 0.06,
 			step = 0.02,
 			hug = 0.4,
-			across = 6,
-			rows = 6,
+			across = 5,
+			rows = 5,
 			lines = 1,
 			shine = c.tip,
 			shineAt = 0.5,
@@ -142,7 +143,7 @@ return {
 			{ -1.24, -0.5, -0.36, 0.46, 1.12, -10, 2.1, V(-0.7, 0, -1) },
 			{ 1.3, 0.06, -0.2, 0.4, 1.2, -10 },
 			{ -1.3, 0.06, -0.2, 0.4, 1.2, 10 },
-		})
+		}, 4)
 		-- One small curl that has escaped onto the forehead.
 		for i = -1, 1, 2 do
 			Snail.put(w, hair, {

@@ -30,6 +30,9 @@ return {
 	back = function(w, hair)
 		local lock = start(w, hair)
 		local head = w.M.head
+		-- What lies on top is brighter, so that the mane does not become one dark lump.
+		local bright, lit =
+			w.Colour.mix(w.colours.hair, 0xF0384E, 0.36), w.Colour.mix(w.colours.hair, 0xFF7A80, 0.34)
 		-- The fall: from the crown to the hips in three tiers, every lock ends in a point that turns out.
 		local function fall(a: number, low: number, out: number, size: number, o: any)
 			lock(o.name, { size * 0.5, size * 0.95, size, size * 0.9, size * 0.56, 0 }, {
@@ -49,6 +52,8 @@ return {
 				rings = 9,
 				dark = o.dark,
 				fine = o.fine,
+				base = o.base,
+				light = o.light,
 				thick = 0.4,
 			})
 		end
@@ -77,7 +82,13 @@ return {
 		for _, one in
 			{ { -0.8, -0.5, -0.5 }, { 0.86, -0.6, 0.5 }, { -0.28, -0.86, -0.3 }, { 0.32, -1.02, 0.26 } }
 		do
-			fall(one[1], one[2], one[3], 1.02, { name = "fall", from = 60, lift = 0.38 })
+			fall(
+				one[1],
+				one[2],
+				one[3],
+				1.02,
+				{ name = "fall", from = 60, lift = 0.38, base = bright, light = lit }
+			)
 		end
 		-- Points that burst out behind the ears: long, straight out, their ends turned up.
 		local function burst(t: number, high: number, reach: number, up: number, size: number, o: any)
@@ -96,16 +107,18 @@ return {
 				stiff = 0.8,
 				out = V(-z * s, 0.55, x * s),
 				dark = o and o.dark,
+				base = o and o.base,
+				light = o and o.light,
 				rings = 9,
 				thick = 0.6,
 			})
 		end
 		for s = -1, 1, 2 do
-			burst(180 - s * 88, 20, 1.02, 0.12, 1.2)
+			burst(180 - s * 88, 20, 1.02, 0.12, 1.2, { base = bright })
 			burst(180 - s * 74, -8, 0.86, 0.02, 1.08, { dark = 0.3 })
-			burst(180 - s * 54, 42, 1.04, 0.26, 1.24)
+			burst(180 - s * 54, 42, 1.04, 0.26, 1.24, { base = bright, light = lit })
 			burst(180 - s * 44, 10, 1.12, 0.1, 1.2, { dark = 0.24 })
-			burst(180 - s * 24, 30, 0.96, 0.16, 1.1)
+			burst(180 - s * 24, 30, 0.96, 0.16, 1.1, { base = bright, light = lit })
 		end
 		-- Over the ears, whatever front she wears.
 		for s = -1, 1, 2 do

@@ -102,7 +102,7 @@ return {
 				},
 				wide = { 0.32, 0.38, 0.52, 0.62, 0.64, 0.52, 0.38, 0.36, 0.38, 0.28, 0.14, 0.01 },
 				up = V(0, 0, 1),
-				rings = 38,
+				rings = 30,
 				bones = 5,
 				tipFrom = 0.46,
 				lit = w.Colour.mix(c.hair, 0xFFFFFF, 0.55),

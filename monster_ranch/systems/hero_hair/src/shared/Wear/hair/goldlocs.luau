@@ -144,7 +144,9 @@ return {
 		start(w, hair)
 		for s = -1, 1, 2 do
 			local chain, tube = loc(w, hair, { turn = 74 * s, low = -1.12, top = 78, first = 46 })
-			cuff(w, chain, tube, 0.6)
+			if not w.far then
+				cuff(w, chain, tube, 0.6)
+			end
 			loc(w, hair, { turn = 60 * s, low = -1.04, top = 72, first = 24 })
 			loc(w, hair, { turn = 47 * s, low = -0.36, top = 66, first = 9, out = 0.1 })
 			-- A short one that turns away from the parting: the forehead is not bare up to the crown.

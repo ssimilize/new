@@ -91,7 +91,7 @@ return {
 	end,
 	front = function(w, hair)
 		local lick, root = start(w, hair)
-		Blaze.scalp(w, hair, { line = PEAK, colour = root, from = -100, to = 100, step = 6 })
+		Blaze.scalp(w, hair, { line = PEAK, colour = root, from = -100, to = 100, step = 8, rows = 5 })
 		lick({
 			from = { 3, 40 },
 			to = V(0.06, 2.04, 0.04),
