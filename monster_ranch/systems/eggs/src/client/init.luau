@@ -10,6 +10,7 @@ local Worlds = require(ReplicatedStorage.Content.Worlds)
 local Weather = require(ReplicatedStorage.Systems.Eggs.Weather)
 local Rules = require(ReplicatedStorage.Systems.Eggs.Rules)
 
+local Album = require(script.Album)
 local Nests = require(script.Nests)
 local Cell = require(script.World.Cell)
 local Egg = require(script.World.Egg)
@@ -19,6 +20,8 @@ type Any = any
 
 local Eggs = {
 	Name = "Eggs",
+	Screens = { "Book" },
+	Album = Album,
 }
 
 local LOST = "Connection problem"
@@ -125,6 +128,7 @@ local function arrive(plot: CFrame)
 	ctx.World.Kit:Put("toon/cradle", plot * CFrame.new(Ranch.CRADLE), { parent = home })
 	hatch = Hatch.new(ctx, plot, {
 		opened = opened,
+		landed = Album.add,
 		egg = function(shell)
 			return Eggs:Make(shell.nest, shell.size).Egg
 		end,
@@ -140,7 +144,35 @@ function Eggs.Init(context)
 	ctx = context
 end
 
+-- The round button on the left. A sticker that lands makes it hop, one that waits for its page puts a number on it.
+local function button()
+	local UI = ctx.UI
+	ctx.Bin:Add(UI.Hud:Add({
+		id = "eggs_book",
+		slot = "left",
+		order = 2,
+		build = function()
+			return UI.Round({
+				Icon = "book",
+				Name = "Book",
+				Text = "Book",
+				Named = true,
+				New = function()
+					return Album.Hops() > 0
+				end,
+				Badge = function()
+					return Album.waiting()
+				end,
+				Do = function()
+					ctx.Router:Open("Book")
+				end,
+			})
+		end,
+	}))
+end
+
 function Eggs.Start()
+	button()
 	ctx:OnStep(function(dt)
 		local step = dt * ctx.Stage.Time()
 		if hatch then

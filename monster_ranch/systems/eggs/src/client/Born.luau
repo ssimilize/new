@@ -155,9 +155,6 @@ function Born:Fly()
 		ctx.Stage.Sound:Play("sticker", { pitch = 1.2 })
 		ctx.Stage.Buzz("light")
 		self:Destroy()
-		if self.Landed then
-			self.Landed()
-		end
 	end)
 end
 
@@ -165,6 +162,9 @@ function Born:Destroy()
 	if not self._gone then
 		self._gone = true
 		self._destroy()
+		if self.Landed then -- also when it never flew
+			self.Landed()
+		end
 	end
 end
 

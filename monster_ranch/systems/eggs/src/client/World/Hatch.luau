@@ -475,6 +475,11 @@ function Hatch:_open(show: Any)
 	show.long = if show.quick then 2 elseif shell.new then LONG.new else LONG.twin
 	if not show.quick or shell.new then
 		show.born = Born.new(ctx, shell)
+		if show.born then
+			show.born.Landed = function()
+				self._hooks.landed(shell)
+			end
+		end
 	end
 end
 
