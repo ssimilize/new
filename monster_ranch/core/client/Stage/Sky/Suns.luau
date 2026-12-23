@@ -806,4 +806,84 @@ Suns.shrine = {
 	}, { SHADES }),
 }
 
+-- The sun of the bay plays monster: a hood of cardboard, teeth cut with scissors, two eyes painted on it, and under them its
+-- own face, very pleased.
+Suns.kaiju = {
+	Size = 17,
+	Layers = with({
+		{
+			Name = "Rays",
+			Size = 2.3,
+			Pixels = 384,
+			Spin = 3,
+			Pulse = 0.05,
+			Draw = function(pen)
+				for i = 0, 11 do
+					local a = i / 12 * 2 * math.pi
+					local far = if i % 2 == 0 then 0.96 else 0.78
+					pen:Line({ 0, 0, cos(a) * far, sin(a) * far }, 0.16, rgb(0xFFD85A), 0.05)
+				end
+			end,
+		},
+		{
+			Name = "Body",
+			Size = 1.5,
+			Pixels = 448,
+			Tilt = -5,
+			Draw = function(pen)
+				local ink, board, dark, cream = rgb(0x4A2418), rgb(0xE0A266), rgb(0xB9773F), rgb(0xFFF6DC)
+				for _, pass in { { 0.045, ink }, { 0, board } } do
+					local more, colour = pass[1], pass[2]
+					for side = -1, 1, 2 do -- horns
+						pen:Line(
+							{ side * 0.42, 0.6, side * 0.6, 0.78, side * 0.58, 0.93 },
+							0.24 + more * 2,
+							colour,
+							0.03 + more
+						)
+					end
+					pen:Box(0, 0.32, 1.36 + more * 2, 0.86 + more * 2, colour)
+				end
+				pen:Dot(0, -0.16, 0.7, ink)
+				pen:Ball(0, -0.16, 0.65, rgb(0xFFB930), rgb(0xFFE27A), 14)
+				-- The edge of the hood over its brow, and the teeth that hang from it.
+				pen:Box(0, 0.5, 1.36, 0.5, board)
+				pen:Box(0, 0.7, 1.36, 0.1, dark)
+				for k = -3, 3 do
+					for i = 0, 16 do
+						pen:Box(k * 0.19, 0.27 - i / 16 * 0.2, 0.2 * (1 - i / 16) + 0.01, 0.02, ink)
+					end
+					for i = 0, 14 do
+						pen:Box(k * 0.19, 0.28 - i / 14 * 0.16, 0.15 * (1 - i / 14) + 0.005, 0.02, cream)
+					end
+				end
+				for side = -1, 1, 2 do
+					pen:Dot(side * 0.33, 0.5, 0.17, ink)
+					pen:Dot(side * 0.33, 0.5, 0.135, cream)
+					pen:Dot(side * 0.33 + 0.045, 0.5 + side * 0.045, 0.06, ink)
+					pen:Dot(side * 0.42, -0.34, 0.1, rgb(0xFF7A3C), 0.75)
+				end
+			end,
+		},
+		{
+			Name = "Eyes",
+			Size = 0.8,
+			Pixels = 224,
+			At = { 0, -0.12 },
+			Tilt = -5,
+			Blink = true,
+			Draw = eyes(rgb(0x4A2418), 0.17, 0.42),
+		},
+		{
+			Name = "Mouth",
+			Size = 0.46,
+			Pixels = 160,
+			At = { 0, -0.44 },
+			Tilt = -5,
+			Draw = smile(rgb(0x4A2418), 0.14),
+			Open = laugh(rgb(0x4A2418), rgb(0xFF7F6A)),
+		},
+	}, { SHADES }),
+}
+
 return Suns

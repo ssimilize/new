@@ -100,6 +100,60 @@ local All: { Dream } = {
 		},
 	},
 	{
+		id = "kaiju",
+		name = "Kaiju Bay",
+		craft = "toon",
+		song = "foil",
+		set = "storm",
+		ready = false,
+		sky = {
+			top = rgb(0x0A3560),
+			horizon = rgb(0xFF8A3C),
+			haze = rgb(0xE9A070),
+			sun = rgb(0xFFE3A0),
+			night = 0.3,
+		},
+		colours = {
+			base = rgb(0x18A7A6), -- the sea
+			second = rgb(0xFF6A2E), -- the sky on fire, and every siren
+			third = rgb(0xFFF1D0), -- walls
+			accent = rgb(0xFFC93A), -- windows, lamps, searchlights
+			ink = rgb(0x0C2238),
+		},
+		skin = {
+			paper = rgb(0xFFF4D8),
+			main = rgb(0xFF6A2E),
+			text = rgb(0x12304A),
+			tones = {
+				paper = { 0xFFF8E4, 0xFFE9BC, 0x0F6C8C, 0x0C2238, 0x12304A },
+				card = { 0xFFFFFF, 0xFFF3D6, 0xD9B98A, 0x0C2238, 0x12304A },
+				main = { 0xFF8E4A, 0xF85A24, 0xA8301C, 0x0C2238, 0xFFFFFF },
+				soft = { 0x5FDCD2, 0x22B2B4, 0x0F6C8C, 0x0C2238, 0x0C2238 },
+				well = { 0xE8D3A6, 0xF6E6C2, 0x0C2238, 0x0C2238, 0x12304A },
+				dark = { 0xFFF8E4, 0xFFE9BC, 0x0C2238, 0x0C2238, 0x12304A },
+			},
+		},
+		-- The sun stands low and golden; what lies in shade is lit by the sea.
+		light = {
+			clock = 16.2,
+			latitude = 24,
+			bright = 2.4,
+			exposure = 0,
+			contrast = 0.12,
+			colour = 0.16,
+			shade = rgb(0xD8ECEC),
+			shift = rgb(0xFFD79A),
+			dense = 0.06,
+			offset = 0,
+			clear = 340,
+			bloom = 0.7,
+			bloomSize = 28,
+			bloomFrom = 1.2,
+			stars = 0.3,
+			sunGlow = 0.6,
+		},
+	},
+	{
 		id = "neon",
 		name = "Neon Stage",
 		craft = "foil",
