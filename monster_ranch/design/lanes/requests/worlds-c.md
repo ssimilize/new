@@ -11,3 +11,6 @@
    flight passes it, two flights of the same height show the same three.
 4. **The memory of the kit** (`core/tests/Kit.spec.luau`, "bakes everything"): with the recipes of all lanes together it touches its budget of 64 MB
    (`tag:Kit at 64.0 MB is over its 64.0 MB budget`). Not caused by one system; somebody has to decide whether far worlds are baked later or thrown away.
+5. **For lane worlds-d: the burn of the film is never seen, I think** (`systems/world_film/src/client/Place.luau`, `film.burn`). A `Light:Push(...)` that is released
+   in the same frame does nothing: its share is still 0, and `Light:_draw` takes it away. The ink of the Painted Forest had the same fault. Remedy: keep the
+   handle and release it some frames later, from `Step`.

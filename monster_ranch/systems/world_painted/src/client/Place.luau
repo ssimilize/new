@@ -17,6 +17,8 @@ local TAU = 2 * math.pi
 -- The shadows of the look are deep green; one flies towards undersides here, so they get the colour of paper in the evening.
 -- (Laid over the look, like in Film City and Fluff Peaks; asked for in design/lanes/requests/worlds-c.md.)
 local AIR = { shade = Color3.fromRGB(196, 176, 188), exposure = 0.04 }
+-- What a blot does to the light.
+local INK = { colour = -1, contrast = 0.3, exposure = -0.15 }
 local PIECE = 98 -- studs of one piece of the trunk
 
 local BIRDS = { 0xFF7A5C, 0xFFD24A, 0x5FB4F0, 0xFFA0C4, 0x7FD89A }
@@ -266,6 +268,10 @@ local Pack = {
 				data.air:Release(0.3)
 				data.air = nil
 			end
+			if data.ink then
+				data.ink:Release(0.3)
+				data.ink = nil
+			end
 			if here == place then
 				here = nil
 			end
@@ -282,6 +288,13 @@ local Pack = {
 		elseif data.air then
 			data.air:Release(0.3)
 			data.air = nil
+		end
+		if data.ink then
+			data.dry -= dt
+			if data.dry <= 0 or not on then
+				data.ink:Release(2.4)
+				data.ink = nil
+			end
 		end
 		Season.Step(place, dt)
 	end,
@@ -326,11 +339,10 @@ local Pack = {
 function Pack.Bump()
 	if here then
 		Season.Wash(here, here:Eye(), 300)
-		-- For a moment there is no colour anywhere; it seeps back.
+		-- For a moment there is no colour anywhere; Step lets it seep back.
 		local stage = here.Stage
-		stage.Light
-			:Push("painted.ink", { colour = -0.95, contrast = 0.3, exposure = -0.15 }, 0.05)
-			:Release(2.6)
+		here.Data.ink = stage.Light:Push("painted.ink", INK, 0.05)
+		here.Data.dry = 0.35
 		stage.Sound:Play("splat", { pitch = 0.6, volume = 0.9 })
 	end
 end
