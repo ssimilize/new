@@ -6,8 +6,8 @@ Everything on the head of the player's own hero. Looks only: no piece changes we
 
 | Part | File |
 |---|---|
-| Hairstyles, ears, horns, halos, hats, masks: one file each | `src/shared/Wear/<slot>/<id>.luau` |
-| Ways to build: `Fan` (smooth hair with cut points), `Mane` (locks), `Curl`, `Rope`, `Braid`, `Tail`, `Snail`, `Puff`, `Blaze`, `Slick`, `Shell`, `Band`, `Hood`, `Small`, `Tube`, `Domino` (masks around the eyes) | `src/shared/Build/`, each with its use in its first lines |
+| Hairstyles, ears, horns, halos, hats, masks, glasses: one file each | `src/shared/Wear/<slot>/<id>.luau` |
+| Ways to build: `Fan` (smooth hair with cut points), `Mane` (locks), `Curl`, `Rope`, `Braid`, `Tail`, `Snail`, `Puff`, `Blaze`, `Slick`, `Shell`, `Band`, `Hood`, `Small`, `Tube`, `Domino` (masks around the eyes), `Specs` (glasses of any outline: frame, glass, glints, bridge, arms) | `src/shared/Build/`, each with its use in its first lines |
 | Hats on any hair: `Press` (hair under a hat goes down and lies still), `Ride` (a wreath or crown lies on whatever hair is worn) | `src/shared/Build/` |
 | Shades that hold in every hair colour: `Tone` | `src/shared/Build/Tone.luau` |
 | Names in Spanish and Portuguese, pieces and faces | `src/shared/Text.luau` |
@@ -53,7 +53,7 @@ and 3000 far. `hero/pieces_1` to `_8` make every piece alone. Pictures: `preview
 ## Pieces
 
 Triangles with outline; limits near / far: hair 10000 / 3000, hat 4000 / 1200, ears 1800 / 540, horns 2400 / 720,
-halo 1600 / 480, mask 1600 / 480.
+halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 
 | Piece | Name | Set | Tier | Near | Far | State |
 |---|---|---|---|---|---|---|
@@ -88,6 +88,12 @@ halo 1600 / 480, mask 1600 / 480.
 | `mask/cometmask` | Hero Mask | comet | 2 | 772 | 40 | built, waits for the lead |
 | `hat/laurelcrown` | Golden Laurel | laurel | 3 | 2598 | 318 | built, waits for the lead |
 | `hat/patchbunny` | Patched Bunny Hood | stitches | 3 | 3030 | 236 | built, waits for the lead |
+| `glasses/heartshades` | Heart Shades | - | 2 | 1084 | 105 | built, waits for the lead |
+| `glasses/starshades` | Sunset Stars | - | 3 | 988 | 113 | built, waits for the lead |
+| `glasses/pixelshades` | Eight-Bit Shades | - | 2 | 742 | 89 | built, waits for the lead |
+| `glasses/skygoggles` | Tailwind Goggles | - | 3 | 1178 | 115 | built, waits for the lead |
+| `glasses/moonwire` | Moon Wire | - | 2 | 1178 | 91 | built, waits for the lead |
+| `glasses/neonvisor` | Night Drive Visor | - | 4 | 906 | 80 | built, waits for the lead |
 | `hair/beadbraids` | Beaded Braids | - | 2 | 8818 | 2158 | passed as a design |
 | `hair/blazehair` | Campfire Crown | - | 4 | 8260 | 1866 | passed as a design |
 | `hair/bobbraid` | Braided Bob | - | 1 | 6668 | 950 | passed as a design |

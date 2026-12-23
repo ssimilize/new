@@ -2,6 +2,12 @@
 -- The names of the hairstyles and of everything a face is painted with (packages/Wear/Features) in Spanish and Portuguese; the English one is the key.
 return {
 	es = {
+		["Heart Shades"] = "Gafas de corazón",
+		["Sunset Stars"] = "Estrellas del ocaso",
+		["Eight-Bit Shades"] = "Gafas de ocho bits",
+		["Tailwind Goggles"] = "Gafas de viento a favor",
+		["Moon Wire"] = "Alambre de luna",
+		["Night Drive Visor"] = "Visera nocturna",
 		["Captain's Three Corners"] = "Tricornio de capitán",
 		["Tiara of Cut Ice"] = "Tiara de hielo tallado",
 		["Still in the Shell"] = "Aún en el cascarón",
@@ -159,6 +165,12 @@ return {
 		["Frost Lashes"] = "Pestañas de escarcha",
 	},
 	pt = {
+		["Heart Shades"] = "Óculos de coração",
+		["Sunset Stars"] = "Estrelas do pôr do sol",
+		["Eight-Bit Shades"] = "Óculos de oito bits",
+		["Tailwind Goggles"] = "Óculos de vento a favor",
+		["Moon Wire"] = "Aro de lua",
+		["Night Drive Visor"] = "Visor noturno",
 		["Captain's Three Corners"] = "Tricórnio de capitão",
 		["Tiara of Cut Ice"] = "Tiara de gelo lapidado",
 		["Still in the Shell"] = "Ainda na casca",

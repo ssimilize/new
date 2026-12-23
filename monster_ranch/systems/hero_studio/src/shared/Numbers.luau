@@ -66,6 +66,7 @@ return {
 	ears = { "lanternfox" },
 	horns = { "crownhorn" },
 	halo = { "starcrown", "twinhalo" },
+	glasses = { "heartshades", "moonwire", "pixelshades", "skygoggles", "starshades", "neonvisor" },
 	mask = { "windscarf", "cometmask" },
 	wings = {
 		"starfeather",
