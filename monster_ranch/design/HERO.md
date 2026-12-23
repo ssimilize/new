@@ -77,7 +77,8 @@ neutral, blink, happy, joy (closed arcs), determined, surprised, wink, sad, slee
 Whoever builds a piece reads the header of `packages/Wear/init.luau` first; this is what it does not say.
 
 - **Frozen**: `Figure` (measures, joints), the nets of head, ears and cap, `Head`, `Face`, `Hand`, `Hair`, `Lock`, `Kit`, the names of `Poses`. They may be added to, never changed.
-- **Body**: what no piece covers is skin in a plain one-piece (`suit`). Its ink follows her own skin corner by corner (a function as `line`): a larger form closed the gap between her legs with a black web. A piece with a narrow gap does the same.
+- **Never undressed** (`Suit`): this is a game for children. Under everything every hero wears a grey blue T-shirt (0x4E7CA6) and navy shorts, painted on the skin and as cloth over it, near and far, in the studio, while clothes are being made and when a piece fails (`hero.failed`). No option leaves them out or colours them; `hero/suit.spec` measures them against every skin. Where a piece says `w:Cover`, their cloth goes away; a piece may count on them (a skirt over the shorts, an open jacket over the shirt).
+- **Body**: what no piece covers is skin. Its ink follows her own skin corner by corner (a function as `line`): a larger form closed the gap between her legs with a black web. A piece with a narrow gap does the same.
   Skin and whatever lies close around both legs (tights) is bound with `bind = "skin"`: it parts below the crotch. `"body"` lets both legs pull at the middle, which is right for a skirt and stretched bare thighs into each other.
   `face.tooth = false` takes the small tooth out of the smile, `look.ears = false` the ears.
 - **Hand**: a plump palm, three round fingers and a thumb, two bones each. `mover.hands[side]` = Vector3(front fingers, last finger, thumb), 0 open, 1 closed, so two fingers up is `(0, 1, 1)`. What she holds stands along the Y of `Hand.GRIP` (space of the arm).

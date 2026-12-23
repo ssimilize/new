@@ -5,13 +5,15 @@
 
 		Body.fields -> { torso, arm(side), leg(side), hand(side), foot(side), all }      in the space of the bind pose
 		Body.limb   -> { arm, hand, leg, foot }                       of the right limb, hanging straight down from its joint
-		Body.make(w, { suit = colour, glove = colour, tip = colour })   puts the skin on, without what clothes cover (Hand)
+		Body.make(w, { glove = colour, tip = colour, gloves, shoes })   puts the skin on, without what clothes cover (Hand), and
+		                                              over it always a T-shirt and shorts (Suit)
 ]]
 
 local Field = require(script.Parent.Field)
 local Figure = require(script.Parent.Figure)
 local Finishes = require(script.Parent.Finishes)
 local Hand = require(script.Parent.Hand)
+local Suit = require(script.Parent.Suit)
 
 type Any = any
 
@@ -146,15 +148,7 @@ function Body.make(worker: Any, options: Any)
 		CELL,
 		{ colour = skin, keep = keep }
 	)
-	if options.suit then
-		-- A plain one-piece: whoever wears nothing else is still dressed.
-		worker.Cut.split(body, function(x, y, z)
-			local neck = 2.86 - 0.12 * math.clamp(-z * 3, -1, 1) - y
-			local leg = y - 1.52
-			local sleeve = 0.66 - math.abs(x)
-			return math.min(neck, leg, sleeve)
-		end, options.suit)
-	end
+	Suit.paint(worker, body) -- always: nobody is ever undressed
 	-- The ink follows her own skin, corner by corner: a larger form would close the gap between her legs with a black web.
 	local line = Finishes.skin.line
 	worker:Put(body, {
@@ -168,6 +162,7 @@ function Body.make(worker: Any, options: Any)
 				return line
 			end,
 	})
+	Suit.make(worker)
 	if #body.f > 0 and not options.gloves then
 		Hand.make(worker, { glove = options.glove, tip = options.tip })
 	end

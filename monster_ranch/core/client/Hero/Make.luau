@@ -121,6 +121,9 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 	local fine, problem = pcall(function()
 		local side = o.side or 1024
 		local hero = Wear.dress(look, Make.piece, o.far, side)
+		for _, why in hero.failed do
+			warn("Hero: a piece is left out: " .. why)
+		end
 		rest()
 		template.groups, template.parts = {}, {}
 		template.chains, template.triangles, template.pieces = hero.chains, 0, hero.pieces

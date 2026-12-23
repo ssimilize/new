@@ -1,7 +1,7 @@
 -- The body without clothes, from four sides and bent: gaps, tones, ink.
 return function(s)
 	local Hero = require(game:GetService("Players").LocalPlayer.PlayerScripts.Core.Hero)
-	local look = { colours = { skin = 0xFFD6B8 }, pieces = {}, body = { suit = 0xF4F0FF } }
+	local look = { colours = { skin = 0xFFD6B8 }, pieces = {} }
 	local v = Vector3.new
 	local POSES = {
 		{ leftshoulder = v(0, 0, -14), rightshoulder = v(0, 0, 14) },

@@ -63,6 +63,7 @@ local Poses = require(script.Poses)
 local Sheet = require(script.Sheet)
 local Skin = require(script.Skin)
 local Thin = require(script.Thin)
+local Suit = require(script.Suit)
 local Sway = require(script.Sway)
 
 type Any = any
@@ -85,6 +86,7 @@ local Wear = {
 	Patch = Patch,
 	Poses = Poses,
 	Sheet = Sheet,
+	Suit = Suit,
 	Sway = Sway,
 	Finishes = Finishes,
 	Shape = Shape,
@@ -695,8 +697,9 @@ end
 
 --[[
 	A whole hero from a look: { colours, face = { eye, eye2, lash, brow, glow, eyes, mouth, marks }, pieces = { piece or
-	id, of hair also "hair/<id>:front" and "hair/<id>:back" }, body = { suit, gloves, shoes }, head = { ears } }. find(id) -> piece, for looks that hold only names. far: for
-	heroes of others, a sixth of the triangles and no ink.
+	id, of hair also "hair/<id>:front" and "hair/<id>:back" }, body = { gloves, shoes }, head = { ears } }. find(id) -> piece, for looks that hold only names. far: for
+	heroes of others, a sixth of the triangles and no ink. A piece that fails is left out and stands in hero.failed = { why }:
+	she then wears what everybody has under their clothes (Suit), never nothing.
 ]]
 function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: number?): Any
 	local w = Wear.new(look.colours)
@@ -707,7 +710,19 @@ function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: nu
 	w.awake = look.awake == true -- pieces may answer: feathers become light
 	-- "hair/spark:front" and "hair/starfall:back" are two halves of one head of hair; one alone brings its other half.
 	local halves: Any = {}
-	for _, piece in look.pieces or {} do
+	local failed: { string } = {}
+	local function try(work: () -> ())
+		local covers = #w.covers
+		local fine, why = pcall(work)
+		if not fine then
+			table.insert(failed, tostring(why))
+			w.piece, w.sheet, w.Cut = nil, nil, Cut
+			while #w.covers > covers do
+				table.remove(w.covers)
+			end
+		end
+	end
+	local function wear(piece: any)
 		local half: string? = nil
 		if type(piece) == "string" then
 			local path, part = string.match(piece, "^([^:]+):?(%a*)$")
@@ -724,14 +739,22 @@ function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: nu
 			w:Make(piece, look)
 		end
 	end
+	for _, piece in look.pieces or {} do
+		try(function()
+			wear(piece)
+		end)
+	end
 	if halves.front or halves.back then
-		w:Make(halves.front or halves.back, look, halves.back or halves.front)
+		try(function()
+			w:Make(halves.front or halves.back, look, halves.back or halves.front)
+		end)
 	end
 	w.piece, w.sheet, w.Cut = nil, "cloth", Cut.record
 	Body.make(w, look.body)
 	w.sheet, w.Cut = nil, Cut
 	Head.make(w, look.head)
 	local hero = w:Finish()
+	hero.failed = failed
 	hero.face = table.clone(look.face or {})
 	hero.face.skin, hero.face.fringe = w.colours.skin, w.fringe
 	return hero

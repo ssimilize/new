@@ -290,6 +290,7 @@ return function(t, share: number, shares: number)
 			it(name .. " is a whole hero within the budget", function()
 				local near = Wear.dress(look, piece)
 				local far = Wear.dress(look, piece, true)
+				expect(#near.failed + #far.failed).toBe(0)
 				if near.triangles > MOST_NEAR or far.triangles > MOST_FAR then
 					error(string.format("%d near, %d far", near.triangles, far.triangles))
 				end
