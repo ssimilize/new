@@ -167,25 +167,6 @@ return {
 			end
 		end
 		local function codes(): any
-			local box: any
-			box = UI.Make("TextBox", {
-				Name = "CodeBox",
-				BackgroundTransparency = 1,
-				TextTransparency = 1,
-				Text = Live.Untrack(function()
-					return typed()
-				end),
-				ClearTextOnFocus = false,
-				Size = UDim2.fromScale(1, 1),
-				ZIndex = 5,
-				Changed = {
-					Text = function()
-						if box then -- not while it is made
-							typed(string.sub(box.Text, 1, 24))
-						end
-					end,
-				},
-			})
 			return UI.Card({
 				Name = "Codes",
 				Pad = 0,
@@ -218,7 +199,13 @@ return {
 								Position = UDim2.fromOffset(8, 5),
 								Size = UDim2.new(1, -16, 0, 38),
 							}),
-							box,
+							UI.Field({
+								Name = "CodeBox",
+								Value = typed,
+								Clean = function(text)
+									return string.sub(text, 1, 24)
+								end,
+							}),
 						},
 					}),
 					UI.Button({

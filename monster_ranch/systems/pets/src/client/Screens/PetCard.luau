@@ -449,43 +449,6 @@ return {
 
 		local function name(line: string, row: () -> any)
 			local typed = Live.Value(nil :: string?)
-			local box
-			box = UI.Make("TextBox", {
-				Name = "Rename",
-				BackgroundTransparency = 1,
-				TextTransparency = 1,
-				Text = "",
-				ClearTextOnFocus = false,
-				Size = UDim2.new(1, -44, 0, 36),
-				Position = UDim2.fromOffset(0, -4),
-				ZIndex = 5,
-				On = {
-					Focused = function()
-						box.Text = Look.name(line, row())
-						typed(box.Text)
-					end,
-					FocusLost = function()
-						local new = short(box.Text)
-						local same = new == Look.name(line, row())
-						if same or typed() == nil then
-							typed(nil)
-							return
-						end
-						typed(new) -- stays until the server has said yes or no
-						task.spawn(function()
-							Pets:Rename(line, new)
-							typed(nil)
-						end)
-					end,
-				},
-				Changed = {
-					Text = function()
-						if typed() ~= nil then
-							typed(short(box.Text))
-						end
-					end,
-				},
-			})
 			return {
 				UI.Text({
 					Name = "PetName",
@@ -500,7 +463,27 @@ return {
 					Position = UDim2.fromOffset(2, -4),
 					Wrap = false,
 				}),
-				box,
+				UI.Field({
+					Name = "Rename",
+					Size = UDim2.new(1, -44, 0, 36),
+					Position = UDim2.fromOffset(0, -4),
+					Value = typed,
+					Clean = short,
+					Start = function()
+						return Look.name(line, row())
+					end,
+					Done = function(new)
+						if new == Look.name(line, row()) or typed() == nil then
+							typed(nil)
+							return
+						end
+						typed(new) -- stays until the server has said yes or no
+						task.spawn(function()
+							Pets:Rename(line, new)
+							typed(nil)
+						end)
+					end,
+				}),
 			}
 		end
 

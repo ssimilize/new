@@ -99,6 +99,7 @@ return function(t)
 			w.click("Send")
 			expect(w.h:System("Decor"):Count(w.p, "toon_box")).toBe(1)
 			expect(w.c:HasText("A present for your ranch!")).toBe(true)
+			expect(w.find("CodeBox").Text).toBe("") -- ready for the next one
 			expect(w.c:Problems()).toEqual({})
 		end)
 

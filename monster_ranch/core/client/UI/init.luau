@@ -74,6 +74,7 @@ local UI = {
 	Ring = Blocks.Ring,
 	Stars = Blocks.Stars,
 	Portrait = Blocks.Portrait,
+	Field = Blocks.Field,
 	Grid = Lists.Grid,
 	List = Lists.List,
 	Sticker = Sticker,

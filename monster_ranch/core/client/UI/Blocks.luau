@@ -7,6 +7,8 @@
 		Stars{ Value = live, Icon = "star" }                the small tag of a currency or a weight
 		Portrait{ Pet = { line, form, coat, rank }, Size }  a pet in a frame, breathing
 		Row / Column{ Gap, Children }                       things side by side or below each other
+		Field{ Value = Live.Value, Clean = fn?, Start = fn?, Done = fn?, Size }   where one types. It is not seen: whoever makes
+		                                                    it shows Value in a Text below it, in the letters of the game
 ]]
 
 local Live = require(game:GetService("ReplicatedStorage").Packages.Live)
@@ -70,6 +72,59 @@ end
 
 function Blocks.Row(props: any): any
 	return line(Enum.FillDirection.Horizontal, props)
+end
+
+-- Value holds what is typed, after Clean; what somebody else puts into Value stands in the box too. With Start the box is a
+-- name one changes: Value is nil until a finger comes, then Start() is in it; Done(text) hears how it ended.
+function Blocks.Field(props: any): any
+	local value, clean = props.Value, props.Clean or function(text: string)
+		return text
+	end
+	local box: any
+	local typing = props.Start == nil
+	box = Make(
+		"TextBox",
+		place(props, {
+			BackgroundTransparency = 1,
+			TextTransparency = 1,
+			Text = Live.Untrack(function()
+				return value() or ""
+			end),
+			ClearTextOnFocus = false,
+			Size = props.Size or UDim2.fromScale(1, 1),
+			ZIndex = props.ZIndex or 5,
+			On = {
+				Focused = function()
+					if props.Start then
+						typing = true
+						box.Text = props.Start()
+						value(clean(box.Text))
+					end
+				end,
+				FocusLost = function()
+					typing = props.Start == nil
+					if props.Done then
+						props.Done(clean(box.Text))
+					end
+				end,
+			},
+			Changed = {
+				Text = function()
+					if box and typing then -- not while it is made
+						value(clean(box.Text))
+					end
+				end,
+			},
+		})
+	)
+	Make.adopt(box, function()
+		local now = value()
+		if now ~= nil and now ~= clean(box.Text) then
+			box.Text = now
+		end
+		return nil
+	end)
+	return box
 end
 
 function Blocks.Column(props: any): any

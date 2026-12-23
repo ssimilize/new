@@ -51,6 +51,7 @@ what has no line. Numbers: `packages/Text` (`stars weight height time clock perc
 
 ## Holding things
 ```lua
+UI.Field({ Value = typed, Clean = fn, Start = fn, Done = fn })   -- one types here; it is not seen: show `typed` in a UI.Text below it
 UI.Card({ Size = UDim2.fromOffset(200, 90), Children = {...}, Do = fn })  -- with Do it can be pressed
 UI.Row({ Gap = 8, Children = {...} })  UI.Column({ Gap = 8, Children = {...} })
 UI.Grid({ Items = list, Key = function(pet) return pet.id end, Cell = Vector2.new(84, 90),
