@@ -5,19 +5,35 @@ return function(t)
 	local start, draw, land, till = nest.start, nest.draw, nest.land, nest.till
 
 	describe("Eggs client, words", function()
-		it("every word is there in Spanish and Portuguese", function()
-			for _, locale in { "es-mx", "pt-br" } do
+		for language, locale in { Spanish = "es-mx", Portuguese = "pt-br" } do
+			it("the hatch speaks " .. language, function()
 				local w = start({ localeId = locale })
 				for rarity = 1, 4 do
-					land(w, true)(draw(w, { new = true, rarity = rarity, nest = 2 * rarity }))
-					till(w, nil)
+					local coat = if rarity == 2 then "frost" else nil
 					land(w, true)(
-						draw(w, { new = false, rarity = rarity, nest = 2 * rarity, coat = "frost" })
+						draw(w, { new = rarity < 4, rarity = rarity, nest = 2 * rarity, coat = coat })
 					)
 					till(w, nil)
 				end
+				land(w, true)(draw(w, { new = false, rarity = 1, nest = 2 }))
+				till(w, nil)
 				expect(w.c.kernel.Core.UI.Gaps()).toEqual({})
-			end
-		end)
+			end)
+
+			it("the book speaks " .. language, function()
+				local w = start({
+					localeId = locale,
+					lines = { "staticat", "budling", "inklet", "cometkit" },
+					clients = { "eggs" },
+				})
+				for _, page in { 1, 3, 10 } do
+					w.c.kernel.Router:Open("Eggs.Book", { place = page })
+					w.c:Advance(0.6)
+					w.c.kernel.Router:Close()
+					w.c:Advance(0.4)
+				end
+				expect(w.c.kernel.Core.UI.Gaps()).toEqual({})
+			end)
+		end
 	end)
 end

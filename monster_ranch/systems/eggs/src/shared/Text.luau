@@ -8,6 +8,7 @@ return {
 		["A twin!"] = "¡Una gemela!",
 		["%s twins"] = "%s gemelas",
 
+		["in %s min"] = "en %s min",
 		["Book"] = "Álbum",
 		["Eggs"] = "Huevos",
 		["On the meadow"] = "En la pradera",
@@ -46,6 +47,7 @@ return {
 		["A twin!"] = "Uma gêmea!",
 		["%s twins"] = "%s gêmeas",
 
+		["in %s min"] = "em %s min",
 		["Book"] = "Álbum",
 		["Eggs"] = "Ovos",
 		["On the meadow"] = "Na campina",

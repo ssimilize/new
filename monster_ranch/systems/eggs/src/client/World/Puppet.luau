@@ -8,7 +8,7 @@
 		puppet:Draw(cframe, wide, tall)                                every frame that it moves
 		puppet:Destroy()
 
-	rigid: is not squashed (a key, a ring).
+	rigid: is not squashed (a key, a ring).      layers.<id>.grown, .long: larger, taller, for this layer alone
 ]]
 
 local Puppet = {}
@@ -111,6 +111,7 @@ function Puppet:Draw(cframe: CFrame, wide: number, tall: number)
 	for _, layer in self.layers do
 		local grown = layer.grown
 		local w, t = if layer.rigid then grown else wide * grown, if layer.rigid then grown else tall * grown
+		t *= layer.long or 1
 		local place = cframe * layer.offset
 		-- Sizes are dear: only when it shows.
 		local sizes = math.abs(w - layer.wide) + math.abs(t - layer.tall) > 0.006

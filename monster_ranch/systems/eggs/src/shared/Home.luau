@@ -3,6 +3,9 @@
 
 		toon/cradle        a nest of straw with a cushion; its pivot is on the ground, the hollow is Home.FLOOR high
 		toon/egg_eye       somebody looks out through a crack
+		toon/forecast      the board with the weather; its pivot is on the ground, front +z; the picture is Home.SCREEN
+		toon/forecast_coil      a spring, its foot at the pivot; on the board they stand at Home.COILS
+		toon/forecast_sun       turned by hand around z, at Home.SUN
 ]]
 
 type Any = any
@@ -10,6 +13,10 @@ type Any = any
 local Home = { Recipes = {} }
 
 Home.FLOOR = 0.62
+Home.SCREEN = { at = Vector3.new(0, 3.95, 0.42), size = Vector2.new(8.8, 5) }
+Home.COILS = { Vector3.new(-2.9, 6.85, 0), Vector3.new(0, 7.05, 0), Vector3.new(2.9, 6.85, 0) }
+Home.COIL = 1.5 -- how tall one is
+Home.SUN = Vector3.new(5.15, 3.9, 0.55)
 
 local TAU = 2 * math.pi
 
@@ -100,6 +107,83 @@ Home.Recipes["toon/egg_eye"] = function(make: Any)
 	eye:Add(Shape.ball(Vector3.new(0.42, 0.5, 0.14), 2):Paint(0x2A1036), 0.04, 0.02, 0.12)
 	eye:Add(Shape.ball(Vector3.new(0.15, 0.17, 0.08), 1):Paint(0xFFFFFF), 0.13, 0.13, 0.19)
 	return { make.Craft.piece(eye:Calm(0.8), "SmoothPlastic") }
+end
+
+Home.Recipes["toon/forecast"] = function(make: Any)
+	local Shape = make.Shape
+	local WOOD, DARK = 0xE8A65A, 0xC98242
+	local board = Shape.new()
+	-- Two crooked legs that somebody hammered into the grass.
+	for _, side in { -1, 1 } do
+		board:Add(
+			Shape.tube(
+				{ { side * 3.5, -0.3, -0.3 }, { side * 3.2, 1.6, -0.25 }, { side * 3.35, 6.3, -0.25 } },
+				{ 0.48, 0.4, 0.36 },
+				{ sides = 5, smooth = 1, colour = DARK }
+			)
+		)
+	end
+	-- The frame: a fat plank with soft corners, a bit wider on top.
+	local frame = Shape.box(Vector3.new(10.2, 6.1, 0.7), { round = 0.3, steps = 1, colour = WOOD })
+	frame:Taper(1.04, 0.97)
+	board:Add(frame, 0, 3.95, 0)
+	board:Add(Shape.box(Vector3.new(9, 5.2, 0.2), { colour = 0x2C5FC4 }), 0, 3.95, 0.29)
+	-- A little roof of cloud, so that the weather has something to sit on.
+	for index, ball in
+		{
+			{ -4.1, 6.9, 1.5 },
+			{ -2.6, 7.05, 1.8 },
+			{ -0.95, 7.2, 2 },
+			{ 0.9, 7.2, 2 },
+			{ 2.6, 7.05, 1.8 },
+			{ 4.1, 6.9, 1.5 },
+		}
+	do
+		board:Add(
+			Shape.ball(Vector3.new(ball[3] * 1.15, ball[3] * 0.72, 1.35), 2)
+				:Paint(if index % 2 == 0 then 0xFFFFFF else 0xE6F4FF),
+			ball[1],
+			ball[2] - 0.15,
+			0
+		)
+	end
+	board:Shade({ contact = 0.2 })
+	return make.Craft.toon(board, { unit = 5, line = 0.09, strokes = 0, shine = false })
+end
+
+Home.Recipes["toon/forecast_coil"] = function(make: Any)
+	local Shape = make.Shape
+	local points = {}
+	for index = 0, 15 do
+		local u = index / 15
+		local a = u * 3 * TAU
+		points[index + 1] = { math.cos(a) * 0.36, u * Home.COIL, math.sin(a) * 0.36 }
+	end
+	return {
+		make.Craft.piece(
+			Shape.tube(points, 0.09, { sides = 4, smooth = 1, colour = 0xFF6B70 }),
+			"SmoothPlastic"
+		),
+	}
+end
+
+Home.Recipes["toon/forecast_sun"] = function(make: Any)
+	local Shape = make.Shape
+	-- A sun to turn by its rays; its face stays friendly upside down.
+	local rays = {}
+	for index = 0, 17 do
+		local a = index / 18 * TAU
+		local r = if index % 2 == 0 then 1.25 else 0.82
+		rays[index + 1] = { math.cos(a) * r, math.sin(a) * r }
+	end
+	local sun = Shape.slab(rays, 0.26, { colour = 0xFF9A2E })
+	sun:Add(Shape.ball(Vector3.new(1.6, 1.6, 0.55), 2):Paint(0xFFD84A), 0, 0, 0.12)
+	for _, side in { -1, 1 } do
+		sun:Add(Shape.ball(Vector3.new(0.2, 0.3, 0.12), 1):Paint(0x2B1E3C):Minor(), side * 0.27, 0.12, 0.38)
+		sun:Add(Shape.ball(Vector3.new(0.26, 0.16, 0.1), 1):Paint(0xFF8A7A):Minor(), side * 0.48, -0.1, 0.33)
+	end
+	sun:Add(Shape.ball(Vector3.new(0.26, 0.15, 0.1), 1):Paint(0x2B1E3C):Minor(), 0, -0.16, 0.39)
+	return make.Craft.toon(sun, { unit = 2, line = 0.08, strokes = 0, shine = false })
 end
 
 return Home

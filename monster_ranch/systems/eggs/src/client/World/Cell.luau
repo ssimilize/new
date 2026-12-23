@@ -24,7 +24,7 @@ local RUSH = 0.4 -- seconds into the egg
 local TAU = 2 * math.pi
 
 -- What falls and flies inside: an effect of Stage and how much of it.
-local INSIDE = {
+Cell.INSIDE = {
 	thunder = { "sparks", 1.4 },
 	frost = { "snow", 2 },
 	rainbow = { "bubbles", 1.2 },
@@ -69,7 +69,7 @@ function Cell.new(ctx: Any, coat: string, radius: number): Any
 		})
 		self._puppet:Shade(id, DULL)
 	end
-	local inside = INSIDE[row.id]
+	local inside = Cell.INSIDE[row.id]
 	self._loop =
 		ctx.Stage.Fx:Loop(inside[1], host, { colour = row.glow, size = radius / 5, count = inside[2] })
 	return self

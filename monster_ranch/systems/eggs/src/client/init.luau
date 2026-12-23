@@ -8,10 +8,12 @@ local Ranch = require(ReplicatedStorage.Content.Ranch)
 local Sky = require(ReplicatedStorage.Content.Sky)
 local Worlds = require(ReplicatedStorage.Content.Worlds)
 local Weather = require(ReplicatedStorage.Systems.Eggs.Weather)
+local Config = require(ReplicatedStorage.Systems.Eggs.Config)
 local Rules = require(ReplicatedStorage.Systems.Eggs.Rules)
 
 local Album = require(script.Album)
 local Nests = require(script.Nests)
+local Board = require(script.World.Board)
 local Cell = require(script.World.Cell)
 local Egg = require(script.World.Egg)
 local Hatch = require(script.World.Hatch)
@@ -26,9 +28,11 @@ local Eggs = {
 
 local LOST = "Connection problem"
 local EMPTY = function() end
+local FORECAST = (Ranch :: Any).FORECAST or Vector3.new(33, 0, 19) -- it looks at the pad and the cradle
 
 local ctx: Any
 local hatch: Any -- nil until the ranch is known
+local board: Any -- the forecast, once there is weather for this player
 local over: Any -- the weather of now
 local home: Any -- the folder of what stands there
 local alive: { [Any]: boolean } = {} -- every egg there is
@@ -136,6 +140,21 @@ local function arrive(plot: CFrame)
 	local function saved(shell: any)
 		hatch:Saved(if type(shell) == "table" then shell else nil)
 	end
+	-- The forecast comes with the first weather.
+	local spot = plot * CFrame.new(FORECAST) * CFrame.Angles(0, math.pi, 0)
+	local first = true
+	local function weather(place: any)
+		if not board and (place or 1) >= Config.WEATHER_FROM then
+			board = Board.new(ctx, spot)
+			if not first then
+				ctx.Stage.Fx:Burst("poof", spot.Position + Vector3.yAxis * 3, { size = 2 })
+				ctx.Stage.Sound:Play("pop")
+			end
+		end
+		first = false
+	end
+	weather(ctx.Store:Get("profile.Worlds.open"))
+	ctx.Store:Watch("profile.Worlds.open", weather)
 	saved(ctx.Store:Get("profile.Eggs.shell"))
 	ctx.Store:Watch("profile.Eggs.shell", saved)
 end
@@ -181,6 +200,9 @@ function Eggs.Start()
 		for egg in alive do
 			egg:Step(step)
 		end
+		if board then
+			board:Step(step)
+		end
 		for cell in cells do
 			cell:Step(step)
 		end
@@ -205,6 +227,10 @@ end
 -- For pictures and specs.
 function Eggs.Show(): Any
 	return hatch
+end
+
+function Eggs.Forecast(): Any
+	return board
 end
 
 return Eggs
