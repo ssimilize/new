@@ -1,5 +1,6 @@
 --!native
--- The Moon: no air. The milky way, a planet with rings, the stars as pets, and the whole world small underneath.
+-- The Moon: no air. The milky way, a planet that sleeps in its rings, the stars as pets with a whale over everybody, and
+-- the whole world small underneath, with one light on: the ranch.
 
 local Brushes = require(script.Parent.Parent.Brushes)
 
@@ -11,6 +12,48 @@ local FIGURES = {
 	{ -9, -2, -8, 3, -5, 6, -3, 3, 3, 3, 5, 6, 8, 3, 9, -2, 5, -6, -5, -6, -9, -2 },
 	{ 0, 9, 6, 1, 0, -9, -6, 1, 0, 9, 0, -9, 3, -13, -1, -16, 3, -19 },
 	{ 0, 8, 4, 4, 6, -2, 4, -7, 0, -9, -4, -7, -6, -2, -4, 4, 0, 8 },
+}
+
+-- Straight overhead, where a climb looks: back, tail, belly, head of a whale, and what she blows.
+local WHALE = {
+	{
+		-15,
+		1,
+		-12,
+		6,
+		-5,
+		8.5,
+		3,
+		7,
+		9,
+		3,
+		13,
+		4,
+		15,
+		9,
+		18,
+		6.5,
+		21,
+		8,
+		19,
+		2.5,
+		14.5,
+		0.5,
+		9,
+		-4,
+		1,
+		-7,
+		-8,
+		-7,
+		-14,
+		-4,
+		-15,
+		1,
+	},
+	{ -7, 10.5, -7.6, 13.5, -10.5, 15, -12, 13.4 },
+	{ -7, 10.5, -6.2, 13.5, -3.4, 15, -2, 13.4 },
+	{ -1, -3, 3, -9.5, 6, -6 },
+	{ -14.2, -2, -11, -3.4, -8, -2.6 },
 }
 
 return {
@@ -82,6 +125,26 @@ return {
 			end
 		end
 
+		do
+			local az, el = 28, 63
+			for _, figure in WHALE do
+				local points = {}
+				for i = 1, #figure, 2 do
+					local a, e = c:At(az, el, figure[i], figure[i + 1])
+					table.insert(points, a)
+					table.insert(points, e)
+				end
+				c:Line(points, 0.2, look.paint.third, 0.75)
+				for i = 1, #points, 2 do
+					c:Glow(points[i], points[i + 1], 1.3, 1.3, look.paint.accent, 0.85)
+					c:Disc(points[i], points[i + 1], 0.32, WHITE)
+				end
+			end
+			local a, e = c:At(az, el, -9.5, 0.6)
+			c:Glow(a, e, 2, 2, look.paint.accent, 0.8)
+			c:Disc(a, e, 0.75, look.paint.accent)
+		end
+
 		-- A spiral of far stars.
 		do
 			local az, el = 246, 40
@@ -129,6 +192,35 @@ return {
 				return tone.R * light, tone.G * light, tone.B * light
 			end)
 			ring(180, 360)
+			-- Asleep, cheeks and all. The rings are its hammock.
+			local ink = Color3.fromRGB(92, 32, 66)
+			for _, x in { -4.6, 1.4 } do
+				local lid = {}
+				for k = 0, 8 do
+					local t = k / 8 * 2 - 1
+					local a, e = c:At(az, el, x + t * 1.7, 2.2 + t * t * 1.1)
+					table.insert(lid, a)
+					table.insert(lid, e)
+				end
+				c:Line(lid, 0.34, ink)
+			end
+			for _, x in { -6.6, 3.6 } do
+				local a, e = c:At(az, el, x, 0.4)
+				c:Glow(a, e, 2.2, 1.6, Color3.fromRGB(255, 120, 150), 0.8)
+			end
+			local a, e = c:At(az, el, -1.6, 0.5)
+			c:Disc(a, e, 0.75, ink)
+			for i = 1, 3 do -- what it says
+				local z = 0.9 + 0.55 * i
+				local x, y = 6 + 4.6 * i, 5 + 4.8 * i
+				local line = {}
+				for _, p in { { -z, z }, { z, z }, { -z, -z }, { z, -z } } do
+					local pa, pe = c:At(az, el, x + p[1], y + p[2])
+					table.insert(line, pa)
+					table.insert(line, pe)
+				end
+				c:Line(line, 0.3, WHITE, 0.95 - 0.15 * i)
+			end
 		end
 
 		-- Two small moons.
@@ -155,7 +247,11 @@ return {
 				)
 			end
 			c:Glow(az, el, 3.4, 3.4, Color3.fromRGB(190, 230, 255), 0.9)
-			c:Disc(az, el, 0.75, WHITE)
+			c:Disc(az, el, 1.5, WHITE)
+			for _, x in { -0.6, 0.35 } do
+				local a, e = c:At(az, el, x, 0.15)
+				c:Disc(a, e, 0.24, look.ground)
+			end
 		end
 
 		-- Home: the whole world under the feet, in its own colours, with a rim of air.
@@ -181,5 +277,14 @@ return {
 				blue * light + (1 - blue * light) * rim,
 				1
 		end)
+		-- Somebody left the light on at the ranch.
+		do
+			local az, el = 0, -58
+			local warm = Color3.fromRGB(255, 214, 110)
+			c:Glow(az, el, 9, 9, warm, 0.55)
+			c:Glow(az, el, 3.6, 3.6, warm, 0.9)
+			c:Shape(az, el, { -1.5, -1.2, 1.5, -1.2, 1.5, 0.5, 2, 0.5, 0, 2.3, -2, 0.5, -1.5, 0.5 }, WHITE)
+			c:Shape(az, el, { -0.45, -1.2, 0.45, -1.2, 0.45, 0.1, -0.45, 0.1 }, Color3.fromRGB(240, 120, 60))
+		end
 	end,
 }

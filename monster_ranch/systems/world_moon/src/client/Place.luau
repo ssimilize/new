@@ -261,6 +261,7 @@ return {
 		ring = "moon/ring",
 		glow = "moon/glow",
 		hazard = "moon/meteor",
+		falls = true, -- the rule of this world: it comes across the way
 		nest = "moon/nest",
 		cell = "moon/cell",
 	},
