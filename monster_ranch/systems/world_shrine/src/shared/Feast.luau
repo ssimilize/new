@@ -14,7 +14,7 @@ Feast.INK = 0x2A1638
 Feast.LACQUER, Feast.WINE = 0xEE3B2B, 0xB01E33
 Feast.INDIGO, Feast.NIGHT = 0x3F3A92, 0x2C2766
 Feast.GOLD, Feast.PAPER, Feast.FLAME = 0xFFC23D, 0xFFF3DF, 0xFF7430
-Feast.BLOSSOM, Feast.PALE, Feast.DEEP = 0xFF9EC8, 0xFFD2E6, 0xF2659F
+Feast.BLOSSOM, Feast.PALE, Feast.DEEP = 0xFF84BE, 0xFFC4E0, 0xF04C92
 Feast.WOOD, Feast.BARK = 0xC98254, 0x6A4364
 Feast.STONE, Feast.MOSS = 0xA7A0D6, 0x59B58A
 Feast.STRAW = 0xF6D98C
@@ -70,8 +70,8 @@ function Feast.leaf(Shape: Any, outline: { { number } }, colour: any, high: numb
 end
 
 -- The print of a paw, `size` across: the crest of this place, and what a blossom turns into.
-function Feast.paw(Shape: Any, size: number, colour: any): Any
-	local out = Feast.disc(Shape, size * 0.56, size * 0.46, colour, 12):Move(0, -size * 0.16, 0)
+function Feast.paw(Shape: Any, size: number, colour: any, fine: number?): Any
+	local out = Feast.disc(Shape, size * 0.56, size * 0.46, colour, fine or 12):Move(0, -size * 0.16, 0)
 	for i = 0, 3 do
 		local a = math.rad(150 - i * 40)
 		out:Add(
@@ -466,7 +466,7 @@ function Feast.crown(Shape: Any, balls: { { number } }, options: any?): (Any, An
 	local size = balls[1][4]
 	local field = Skin.field(lumps, size * 0.012)
 	for _, lump in lumps do
-		lump[5] = Feast.BLOSSOM
+		lump[5] = 0xFFA4CD -- one mostly flies below them: a deep underside reads grey
 	end
 	local body = Shape.bunch(lumps, { detail = o.detail or 3 })
 	for _, lump in lumps do

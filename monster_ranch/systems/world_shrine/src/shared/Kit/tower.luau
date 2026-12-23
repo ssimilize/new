@@ -116,7 +116,7 @@ local function shadow(Shape: any, kind: number, size: number): any
 	return out
 end
 
-return {
+return Skin.matte({
 	["shrine/storey"] = { landmark = true, make = storey },
 	-- Paper windows with a lattice; behind them somebody dances.
 	["shrine/window"] = function(make)
@@ -246,4 +246,4 @@ return {
 			return pieces
 		end,
 	},
-}
+})

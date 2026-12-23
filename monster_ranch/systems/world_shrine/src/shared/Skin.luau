@@ -8,6 +8,7 @@
 	                                            a dent into what stands before it in the list
 	  Skin.make(Shape, field, { detail, centre, reach, fine, colour }) -> shape   seen from `centre` every ray must meet the
 	                                            skin once. fine = the longest edge
+	  Skin.matte(recipes, wet) -> recipes       their smooth plastic becomes dull
 	  Skin.smooth(shape, field, near)           gives every vertex on the skin the normal of the field. Call it again after a
 	                                            craft: Split puts new vertices in, and their own normals show every facet
 ]]
@@ -99,6 +100,32 @@ function Skin.make(Shape: Any, field: Field, options: Any): Any
 	end
 	shape:Paint(options.colour or 0xFFFFFF):Plain("ball"):Soft(180)
 	return Skin.smooth(shape, field, options.near)
+end
+
+-- Large things of this world are dull as chalk: on smooth plastic the low sun burns white spots into them. Takes a whole
+-- list of recipes; those named in `wet` keep their shine.
+function Skin.matte(list: { [string]: any }, wet: { [string]: boolean }?): { [string]: any }
+	for name, recipe in list do
+		if wet and wet[name] then
+			continue
+		end
+		local make = if type(recipe) == "table" then recipe.make else recipe
+		local function dull(...)
+			local pieces = make(...)
+			for _, piece in pieces do
+				if piece.material == "SmoothPlastic" then
+					piece.material = "Plaster"
+				end
+			end
+			return pieces
+		end
+		if type(recipe) == "table" then
+			recipe.make = dull
+		else
+			list[name] = dull
+		end
+	end
+	return list
 end
 
 return Skin

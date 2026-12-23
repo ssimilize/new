@@ -103,7 +103,7 @@ local function finish(make: any, body: any, field: any, near: number?): any
 	return pieces
 end
 
-return {
+return Skin.matte({
 	-- Its origin is where the neck joins.
 	["shrine/fox_head"] = {
 		landmark = true,
@@ -129,8 +129,8 @@ return {
 			neck:Add(mane(Shape))
 			-- A ruff in two layers, long below: tongues of fur, blown back.
 			for layer = 0, 1 do
-				for i = 1, 7 do
-					local a = (i - 0.5 + layer * 0.5) / 7 * 2 * pi
+				for i = 1, 6 do
+					local a = (i - 0.5 + layer * 0.5) / 6 * 2 * pi
 					local low = 0.5 - 0.5 * sin(a) -- 1 below
 					local long = 9 + 6.5 * low - layer * 1.5
 					local fur = Fox
@@ -267,4 +267,4 @@ return {
 			make.Craft.piece(lamp:Move(0, -9, 0), "Neon", { light = true }),
 		}
 	end,
-}
+}, { ["shrine/fox_head"] = true, ["shrine/fox_lids"] = true })

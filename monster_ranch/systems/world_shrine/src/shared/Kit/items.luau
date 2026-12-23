@@ -1,5 +1,6 @@
 -- What a flight through Blossom Shrine meets: star, ring (a round red gate), glow ring of the dive, what gets in the way,
 -- nest and weather cell. All of them face +z and wear a pale rim outside their ink line.
+local Skin = require(script.Parent.Parent.Skin)
 local Feast = require(script.Parent.Parent.Feast)
 local Fox = require(script.Parent.Parent.Fox)
 
@@ -21,7 +22,7 @@ local function ring(count: number, bend: (number) -> (number, number?)): { { num
 	return points
 end
 
-return {
+return Skin.matte({
 	-- 3.4 studs across: a star folded of gold paper, one side of each ray in the light.
 	["shrine/star"] = function(make)
 		local Shape = make.Shape
@@ -215,7 +216,7 @@ return {
 			{ 2.7, 1.2 },
 			{ 2.45, 1.5 },
 			{ 0, 1.5 },
-		}, { sides = 14, colour = Feast.LACQUER }):Turn(90, 0, 0)
+		}, { sides = 22, colour = Feast.LACQUER }):Turn(90, 0, 0)
 		drum:Split(function(_, _, z)
 			return math.abs(z) - 1.32
 		end, Feast.PAPER)
@@ -238,7 +239,13 @@ return {
 		)
 		sticker(pieces, plain, 0.15, 0.13)
 		pieces[1].shape:Add(nails:Minor():Calm(0.8))
-		pieces[1].shape:Add(Feast.paw(Shape, 3.1, Feast.LACQUER), 0, 0, 1.56)
+		-- A ring of gold around the paw: from near the skin fills the picture.
+		local ring = Shape.lathe(
+			{ { 1.94, 0.02 }, { 2.12, 0 } },
+			{ sides = 22, open = true, colour = Feast.GOLD }
+		)
+		pieces[1].shape:Add(ring:Turn(90, 0, 0):Minor():Calm(0.9), 0, 0, 1.55)
+		pieces[1].shape:Add(Feast.paw(Shape, 3.1, Feast.LACQUER, 20), 0, 0, 1.58)
 		pieces[1].shape:Add(Feast.paw(Shape, 3.1, Feast.LACQUER):Turn(0, 180, 0), 0, 0, -1.56)
 		return pieces
 	end,
@@ -300,10 +307,10 @@ return {
 	["shrine/cell"] = function(make)
 		local Shape = make.Shape
 		local wreath = Shape.new()
-		for i = 0, 15 do
-			local a = i / 16 * 2 * pi
+		for i = 0, 11 do
+			local a = i / 12 * 2 * pi
 			local r = 4.5 + 0.7 * sin(i * 2.4)
-			local petal = Shape.slab(Shape.Outline.leaf(2.4 + 0.5 * (i % 3), 1.5, 3), 0.14, {
+			local petal = Shape.slab(Shape.Outline.leaf(2.9 + 0.5 * (i % 3), 1.8, 3), 0.14, {
 				puff = 0.16,
 				rings = 1,
 				colour = if i % 3 == 0 then 0xFFFFFF elseif i % 3 == 1 then Feast.PALE else Feast.BLOSSOM,
@@ -320,4 +327,4 @@ return {
 			{ unit = 7, line = 0.12, strokes = 0, shade = 0.16, shine = false, ink = Feast.INK }
 		)
 	end,
-}
+})

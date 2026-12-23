@@ -133,7 +133,7 @@ local function carp(make: any): any
 	return pieces
 end
 
-return {
+return Skin.matte({
 	-- A small fox with a red bib who rides on cold fire. 7 high.
 	["shrine/foxlet"] = {
 		landmark = true,
@@ -527,4 +527,4 @@ return {
 			{ unit = 4, line = 0.13, strokes = 0, shine = false, shade = 0.1, level = -3, ink = Feast.INK }
 		)
 	end,
-}
+})

@@ -1,4 +1,5 @@
 -- Islands, what hangs and floats, and the ceiling: ponds that clouds carry, seen from below.
+local Skin = require(script.Parent.Parent.Skin)
 local Feast = require(script.Parent.Parent.Feast)
 local Fox = require(script.Parent.Parent.Fox)
 
@@ -106,7 +107,7 @@ local function pond(make: any): any
 		local far = if big then 46 else 43
 		shore[i + 1] = { cos(a) * far, (if big then 0 else -3) + 1.5 * sin(i * 1.7), sin(a) * far, r }
 	end
-	local clouds = Shape.bunch(shore, { detail = 2, colour = 0xFFC2DE }):Scale(1, 0.74, 1)
+	local clouds = Shape.bunch(shore, { detail = 2, colour = 0xFFB6DB }):Scale(1, 0.74, 1)
 	local pieces = make.Craft.toon(clouds, {
 		unit = 24,
 		line = 0.6,
@@ -149,8 +150,25 @@ local function lean(shape: any): any
 	return shape
 end
 
--- The pond gives way: a bag of water, and in its roof the old catfish who sleeps at its bottom.
-local function dough(awake: boolean): any
+-- Light that comes in where it tears: jagged lines from the roof down the walls of the bag.
+local function cracks(Shape: any): any
+	local out = Shape.new()
+	for i = 1, 7 do
+		local points = {}
+		for k = 0, 4 do
+			local a = (i / 7 + (if k % 2 == 0 then 0.012 else -0.014) * (1 + i % 3)) * 2 * pi
+			local wide = 46 * ({ 0.66, 0.8, 0.9, 0.94, 0.96 })[k + 1]
+			points[k + 1] = { cos(a) * wide, 90 - k * (9 + i % 4 * 3), sin(a) * wide }
+		end
+		out:Add(Shape.tube(points, function(t)
+			return 1.7 * (1 - t) + 0.15
+		end, { sides = 3, smooth = 1, colour = 0xFFE7B0 }))
+	end
+	return out
+end
+
+-- The pond gives way: a bag of water, and in its roof the old catfish who sleeps at its bottom. kind "bag", "nap" or "wide".
+local function dough(kind: string): any
 	return function(make)
 		local Shape = make.Shape
 		local bag = Shape.lathe({
@@ -173,44 +191,56 @@ local function dough(awake: boolean): any
 			end
 			return Shape.Colour.mix(WATER, 0x9FEAFF, thin * thin)
 		end)
-		bag:Calm(0.9):Turn(-90, 0, 0)
+		bag:Calm(0.9)
+		if kind == "bag" then
+			return { make.Craft.piece(lean(bag), "SmoothPlastic") }
+		end
+		bag:Turn(-90, 0, 0) -- its roof is the front now
+		local awake = kind == "wide"
+		local face = Shape.new()
 		for side = -1, 1, 2 do
 			local eye = if awake
-				then Feast.eye(Shape, 15, { 0, 0.2 }, Feast.GOLD)
+				then Feast.eye(Shape, 13, { 0, 0.2 }, Feast.GOLD)
 				else Feast.line(Shape, { { -8, 1.6 }, { -3, -2.2 }, { 3, -2.2 }, { 8, 1.6 } }, 1.7)
-			Fox.on(bag, eye, side * 19, 7, bag, 2)
-			Fox.on(bag, Feast.disc(Shape, 10, 6, 0xFF9CC0, 10):Minor(), side * 27, -7, bag, 2)
+			Fox.on(bag, eye, side * (if awake then 12 else 19), if awake then 16 else 7, face, 2)
+			Fox.on(
+				bag,
+				Feast.disc(Shape, 10, 6, 0xFF9CC0, 10):Plain("ball"),
+				side * (if awake then 20 else 27),
+				if awake then 6 else -7,
+				face,
+				2
+			)
 			-- Whiskers, long ones, as he has always worn them.
 			local list = {}
-			for k, p in { { 13, -9 }, { 22, -15 }, { 31, -14 }, { 37, -7 } } do
-				local z = bag:Front(side * p[1], p[2]) or 60
-				list[k] = { side * p[1], p[2], z + 2.5 }
+			for k, p in { { 11, -7 }, { 20, -13 }, { 29, -12 }, { 35, -5 } } do
+				local y = p[2] + (if awake then 9 else 0)
+				local z = bag:Front(side * p[1], y) or 60
+				list[k] = { side * p[1], y, z + 2.5 }
 			end
-			bag:Add(
+			face:Add(
 				Shape.tube(list, { 1.9, 1.5, 1.1, 0.5 }, { sides = 4, smooth = 2, colour = DEEP })
 					:Minor()
 					:Calm(0.9)
 			)
 		end
 		if awake then
-			Fox.on(bag, Feast.disc(Shape, 15, 17, 0x7A1838, 14):Minor(), 0, -15, bag, 2)
-			Fox.on(bag, Feast.disc(Shape, 9, 7, 0xFF6F9A, 10):Minor(), 0, -20, bag, 2.6)
+			Fox.on(bag, Feast.disc(Shape, 11, 13, 0x7A1838, 14):Minor(), 0, 0, face, 2)
+			Fox.on(bag, Feast.disc(Shape, 7, 5, 0xFF6F9A, 10):Minor(), 0, -4, face, 2.6)
 		else
-			Fox.on(
-				bag,
-				Feast.line(Shape, { { -15, 1.6 }, { -7, -2 }, { 0, -0.6 }, { 7, -2 }, { 15, 1.6 } }, 1.7),
-				0,
-				-10,
-				bag,
-				2
-			)
+			local mouth =
+				Feast.line(Shape, { { -15, 1.6 }, { -7, -2 }, { 0, -0.6 }, { 7, -2 }, { 15, 1.6 } }, 1.7)
+			Fox.on(bag, mouth, 0, -10, face, 2)
 		end
-		bag:Turn(90, 0, 0)
-		return { make.Craft.piece(lean(bag), "SmoothPlastic") }
+		local pieces = { make.Craft.piece(lean(face:Turn(90, 0, 0)), "SmoothPlastic") }
+		if awake then
+			pieces[2] = make.Craft.piece(lean(cracks(Shape)), "Neon", { light = true })
+		end
+		return pieces
 	end
 end
 
-return {
+return Skin.matte({
 	-- A garden with a shrine for somebody small. 32 across; its top at 0. Lanterns hang from its rock.
 	["shrine/isle"] = {
 		landmark = true,
@@ -344,8 +374,9 @@ return {
 		}
 	end,
 	["shrine/pond"] = { landmark = true, make = pond },
-	["shrine/pond_bag"] = { landmark = true, make = dough(false) },
-	["shrine/pond_bag_wide"] = { landmark = true, make = dough(true) },
+	["shrine/pond_bag"] = dough("bag"),
+	["shrine/pond_nap"] = dough("nap"),
+	["shrine/pond_wide"] = dough("wide"),
 	-- What is left of a pond when somebody has gone through: a crown of water that stands still for a moment.
 	["shrine/splash"] = function(make)
 		local Shape = make.Shape
@@ -519,15 +550,15 @@ return {
 		local Shape = make.Shape
 		local drum = Shape.lathe({
 			{ 2.45, -1.5 },
-			{ 2.7, -1.2 },
-			{ 3, 0 },
-			{ 2.7, 1.2 },
-			{ 2.45, 1.5 },
-			{ 2.25, 1.4 },
-			{ 2.5, 0 },
 			{ 2.25, -1.4 },
+			{ 2.5, 0 },
+			{ 2.25, 1.4 },
+			{ 2.45, 1.5 },
+			{ 2.7, 1.2 },
+			{ 3, 0 },
+			{ 2.7, -1.2 },
 			{ 2.45, -1.5 },
-		}, { sides = 14, open = true, colour = Feast.LACQUER }):Turn(90, 0, 0)
+		}, { sides = 22, open = true, colour = Feast.LACQUER }):Turn(90, 0, 0)
 		local pieces = make.Craft.toon(
 			drum,
 			{ unit = 5, line = 0.15, strokes = 0, shine = false, shade = 0.26, ink = Feast.INK }
@@ -548,4 +579,11 @@ return {
 		end
 		return pieces
 	end,
-}
+}, {
+	["shrine/pond"] = true,
+	["shrine/pond_bag"] = true,
+	["shrine/pond_nap"] = true,
+	["shrine/pond_wide"] = true,
+	["shrine/koi"] = true,
+	["shrine/splash"] = true,
+})

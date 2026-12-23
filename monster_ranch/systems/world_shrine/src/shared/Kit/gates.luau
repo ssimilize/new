@@ -1,16 +1,17 @@
 -- The red gates: a large one for the row up the sky, and the light that runs along it when somebody comes.
+local Skin = require(script.Parent.Parent.Skin)
 local Feast = require(script.Parent.Parent.Feast)
 
 local WIDE, HIGH, THICK = 54, 58, 5
 
-return {
+return Skin.matte({
 	-- 54 studs between its feet, 58 high; the middle of its opening is 28 over its foot.
 	["shrine/gate"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
 			local gate, hooks = Feast.gate(Shape, WIDE, HIGH, THICK)
-			local rope, hung = Feast.rope(Shape, WIDE * 0.47, HIGH * 0.7, 4.6, 1.25, 4)
+			local rope, hung = Feast.rope(Shape, WIDE * 0.47, HIGH * 0.74, 2.6, 1, 4)
 			gate:Add(rope)
 			local pieces = make.Craft.toon(gate, {
 				unit = 20,
@@ -32,4 +33,4 @@ return {
 			return make.Craft.pieces(pieces, { make.Craft.piece(light, "Neon", { light = true }) })
 		end,
 	},
-}
+})
