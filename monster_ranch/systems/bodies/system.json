@@ -1,0 +1,14 @@
+{
+	"id": "bodies",
+	"name": "Bodies",
+	"purpose": "Keeps the packed shapes of the pets (content/pets) on the server and hands a client the ones it is about to see, a piece at a time.",
+	"lane": "pets-in-game",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [],
+	"api": ["none: core/client/Critters/Shapes asks by the action Get"],
+	"events": ["Action Get"],
+	"extension_points": ["python tools/pets.py <line> brings another line; nothing to enter here"],
+	"status": "planned",
+	"budget": { "luau_heap_mb": 1, "instances": 0, "note": "server: 1.1 MB for a line that somebody has asked for" }
+}

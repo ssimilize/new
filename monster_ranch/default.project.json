@@ -15,6 +15,9 @@
 				"Band": {
 					"$path": "systems/band/src/shared"
 				},
+				"Bodies": {
+					"$path": "systems/bodies/src/shared"
+				},
 				"Decor": {
 					"$path": "systems/decor/src/shared"
 				},
@@ -88,6 +91,9 @@
 				"$className": "Folder",
 				"Band": {
 					"$path": "systems/band/src/server"
+				},
+				"Bodies": {
+					"$path": "systems/bodies/src/server"
 				},
 				"Decor": {
 					"$path": "systems/decor/src/server"

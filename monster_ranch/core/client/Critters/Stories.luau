@@ -1,3 +1,4 @@
+--# selene: allow(mixed_table)
 --[[
 	Stories: how a line of the workshop evolves in its own way, instead of the ball of light (Show). Every story is written
 	after the line's Story.luau there, but plays with one body: the old one goes in, the new one comes out.

@@ -706,7 +706,7 @@ function Looks:Paint()
 				self.painted = true
 				(mesh :: any).TextureContent = content
 			end
-		end, puppet ~= nil and critter.level == "light")
+		end, puppet ~= nil and critter.light == true)
 	end
 end
 

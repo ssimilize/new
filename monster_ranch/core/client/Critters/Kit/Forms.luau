@@ -93,6 +93,35 @@ local Forms = {
 		end
 		return solver
 	end,
+	hands = function(solver, form: string) -- where hands, hats and riders go on this one: INTERFACE.md 5. What its line says comes first, then its body's own measures, then the four-legged way of Friend.luau
+		local V, at, f, o = solver.V, solver.at, of(form), {}
+		o.touch = f.touch or solver.touch or { top = V(0, 0.30, 0.02), cheek = V(0.27, 0.05, -0.06) }
+		o.paw = solver.paw
+			or {
+				bone = "armR3",
+				at = V(0, -0.045, -0.05),
+				far = 0.42 * solver.leg - (if at.armL3 then at.armL3.Z else 0),
+			}
+		o.hat, o.plush, o.wide =
+			solver.hat or "lie",
+			solver.plush or false,
+			solver.wide or (if at.armR1 then math.abs(at.armR1.X) + 0.10 else 0.22) + (f.broad or 0)
+		o.under = if f.under
+			then { bone = "chest", at = f.under }
+			else solver.under or { bone = "chest", at = V(0.04, -0.215, 0.175) }
+		local spine = at.spine or at.hips
+		local back = solver.back or f.back or spine.Y + 0.2
+		o.saddle = f.saddle
+			or solver.saddle
+			or {
+				bone = "spine",
+				at = V(0, back - spine.Y, 0.10),
+				grip = "chest",
+				hands = V(0.09, back - at.chest.Y + 0.05, 0.03),
+				wide = o.wide,
+			}
+		return o
+	end,
 }
 -- meal: where its mouth comes down to a bowl, in front of it;  back: how high the back is where a rider sits;  saddle: where the rider sits, if not behind the shoulders;  calm: how its eyes are when nothing happens
 -- touch: where a hand strokes it;  under: where the hands of a player hold a wide one;  life: what it does all the time;  studs, play: how big it is in films and beside a player;  tricks: its own moves

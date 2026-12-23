@@ -3,6 +3,7 @@
 	Unpack: what tools/pets.py packed -> the numbers a mesh and a picture are made of.
 
 		Unpack.open({ StringValue }) -> buffer                     base64 and zstd undone
+		Unpack.inflate(buffer) -> buffer                           only zstd
 		Unpack.parts(data, rest?) -> { part }                      in the order they lie in the file
 		    part = { name, rigid, width, pixels (RGBA), places, normals, uvs, faces, bones, weights, low, high, triangles }
 		    places normals uvs   one entry a corner: Vector3, Vector3, Vector2;  1 = body height
@@ -30,10 +31,11 @@ function Unpack.open(pieces: { any }): buffer
 	for i, piece in pieces do
 		text[i] = piece.Value
 	end
-	return EncodingService:DecompressBuffer(
-		EncodingService:Base64Decode(buffer.fromstring(table.concat(text))),
-		(Enum :: any).CompressionAlgorithm.Zstd
-	)
+	return Unpack.inflate(EncodingService:Base64Decode(buffer.fromstring(table.concat(text))))
+end
+
+function Unpack.inflate(packed: buffer): buffer
+	return EncodingService:DecompressBuffer(packed, (Enum :: any).CompressionAlgorithm.Zstd)
 end
 
 local function nothing() end

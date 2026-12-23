@@ -667,7 +667,7 @@ local function solver(T: any): any
 	local V, CF, ANG, ZERO, ID = T.V, T.CF, T.ANG, T.ZERO, T.ID
 	local rad, sin, cos, max, min, abs, asin, atan2 =
 		math.rad, math.sin, math.cos, math.max, math.min, math.abs, math.asin, math.atan2
-	local P = { states = true, legless = true, free = { F = true, H = true }, paw = { "tail", 0, 0, 0 } }
+	local P = { states = true, legless = true, free = { F = true, H = true } }
 
 	function P.setup(s, rig)
 		local at, tip = s.at, s.tip
@@ -675,6 +675,15 @@ local function solver(T: any): any
 		for _, t in s.tails do
 			table.insert(J, t)
 		end
+		local last = s.tails[#s.tails]
+		if last then
+			s.paw = {
+				last,
+				(tip[last].X - at[last].X) * 0.7,
+				(tip[last].Y - at[last].Y) * 0.7 + 0.02,
+				(tip[last].Z - at[last].Z) * 0.7,
+			}
+		end -- the end of its tail is its hand
 		local n = #J
 		local d, rest = {}, {}
 		for i, name in J do

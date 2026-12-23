@@ -326,7 +326,7 @@ return function(t)
 					expect(name .. tostring(heard[name])).toBe(name .. "true")
 				end
 				for _, name in
-					{ "dust", "zzz", "hearts", "stars", "crumbs", "step", "land", "rare", "evolve" }
+					{ "dust", "zzz", "hearts", "stars", "crumbs", "step", "land", "rare", "evolve.toon" }
 				do
 					expect(name .. tostring(seen[name])).toBe(name .. "true")
 				end
@@ -407,13 +407,19 @@ return function(t)
 			local folder = Critters.World.folder
 			expect(#folder:GetDescendants()).toBe(0)
 			t.Collect()
-			local before = gcinfo()
-			life(100)
-			steps(c, 0.5)
-			expect(#folder:GetDescendants()).toBe(0)
-			expect(#Critters.List()).toBe(0)
-			t.Collect()
-			expect(gcinfo() - before).toBeLessThan(900)
+			-- What leaks grows in every round; what another test still loads comes once.
+			local before, least, most = gcinfo(), math.huge, 0
+			for _ = 1, 3 do
+				life(100)
+				steps(c, 0.5)
+				expect(#folder:GetDescendants()).toBe(0)
+				expect(#Critters.List()).toBe(0)
+				t.Collect()
+				local now = gcinfo()
+				least, most, before = math.min(least, now - before), math.max(most, now - before), now
+			end
+			expect(least).toBeLessThan(300)
+			expect(most).toBeLessThan(9000)
 			Critters.Detach()
 			expect(folder.Parent).toBe(nil)
 		end)

@@ -250,6 +250,12 @@ def copy(source, target):
         ):
             text, n = re.subn(old, new, text)
             assert n == 1, "the workshop's Fx.luau is written in another way now: " + old
+    if re.search(r"\bRandom\b", text):  # not everywhere this code runs has it
+        up = "script.Parent" if source.count("/") == 0 else "script.Parent.Parent"
+        if source.startswith("lines/"):
+            up = "script.Parent.Parent.Parent"
+        text = re.sub(r"\bRandom and Random\.new", "Random.new", text)
+        text = f"local Random = require({up}.Parent.Dice)\n" + text
     write(target, NOTE.format("petkit/" + source) + text)
     return target
 
@@ -307,11 +313,11 @@ def marks(rig, d, q):
     return out
 
 
-WAYS = np.array([(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if (x, y, z) != (0, 0, 0)], float)
+WAYS = np.array([(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if abs(x) + abs(y) + abs(z) in (1, 3)], float)  # six sides, eight corners
 
 
 def outline(rig, d, parts):
-    """The outermost corners of every bone, as text (four numbers each): number of the bone (from 1), then the place."""
+    """The outermost corners of every bone, as text (four numbers each): number of the bone (from 1), then the place in thousandths."""
     out = []
     for p in parts:
         if p in ("face", "burr", "volt", "sac"):
@@ -320,7 +326,7 @@ def outline(rig, d, parts):
         for bone in np.unique(of):
             mine = q[of == bone]
             for i in sorted(set((mine @ WAYS.T).argmax(0).tolist())):
-                out += [str(int(bone) + 1), *(f"{v:.3f}" for v in mine[i])]
+                out += [str(int(bone) + 1), *(str(round(v * 1000)) for v in mine[i])]
     return " ".join(out)
 
 
@@ -430,9 +436,22 @@ def bring(line):
             for i in range(0, len(text), PIECE):
                 write(os.path.join(folder, f"{stem}-{i // PIECE + 1:02d}.txt"), text[i : i + PIECE])
             print(f"{line} {stem}: {raw / 1e3:.0f} KB -> {len(packed) / 1e3:.0f} KB")
+    for r in rigs.values():
+        r["bones"] = threads(r["bones"])
     body = ",\n".join(f'\t["{k}"] = {luau(r)}' for k, r in rigs.items())
     write(os.path.join(folder, "Rigs.luau"), NOTE.split("\n", 1)[1].format(f"rigs of {line}") + "return {\n" + body + ",\n}\n")
     tidy(made + [os.path.join(folder, "Rigs.luau")])
+
+
+def threads(bones):
+    """The bones as one text, a fifth of the length: name, number of the parent, at, tip and hide in ten thousandths."""
+    names = [b["name"] for b in bones]
+    rows = []
+    for b in bones:
+        numbers = [round(x * 10000) for x in [*b["at"], *b["tip"], *(b.get("hide") or [])]]
+        rows.append(" ".join([b["name"], str(names.index(b["parent"]) + 1 if b.get("parent") else 0), *map(str, numbers)]))
+        assert set(b) <= {"name", "parent", "at", "tip", "hide"}, set(b)
+    return ";".join(rows)
 
 
 def sizes():

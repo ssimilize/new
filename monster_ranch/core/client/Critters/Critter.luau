@@ -260,7 +260,9 @@ function Critter:_level(level: string)
 	self.level = level
 	self.body.full = level == "full"
 	self.settle = true
-	self:_drop()
+	if level == "off" or not self.puppet then
+		self:_drop() -- a body from the workshop stays until the other copy is there
+	end
 	if level == "off" then
 		self:_openEyes()
 		self.model.Parent = nil
@@ -291,13 +293,22 @@ end
 function Critter:_fetch()
 	local name, light = self.name, self.level == "light"
 	local meshes = self.world.meshes
-	local function put(template)
-		if self.gone or self.name ~= name or self.level == "off" or (self.level == "light") ~= light then
+	-- standIn: the light copy, shown near until the full one is there.
+	local function put(template, standIn: boolean?)
+		if self.gone or self.name ~= name or self.level == "off" then
 			return
 		end
+		if not standIn and (self.level == "light") ~= light then
+			return
+		end
+		local copy = light or standIn == true
 		if self.mesh then
-			return
+			if standIn or not self.puppet or self.light == copy then
+				return
+			end
+			self:_drop()
 		end
+		self.light = copy
 		local b, puppet = self.body, self.puppet
 		local mesh, bones
 		if puppet then
@@ -325,6 +336,17 @@ function Critter:_fetch()
 		end
 		if not puppet then
 			mesh.Parent = self.model
+		end
+	end
+	if self.puppet and self.mesh and self.light == light then
+		return
+	end
+	if self.puppet and not light and not self.mesh and not meshes:Has(name, false) then
+		local small = meshes:Get(name, true, function(template)
+			put(template, true)
+		end)
+		if small then
+			put(small, true)
 		end
 	end
 	local template = meshes:Get(name, light, put)

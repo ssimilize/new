@@ -11,6 +11,8 @@
 		Shapes.pixels(line, stage, far, rest) -> buffer, side, coat     only the picture, to paint a coat on
 		Shapes.paint(pixels, side) -> content   a baked picture
 
+		Shapes.Ask = fn(line, copy, from) -> { data, of }?   how to get shapes the server keeps (system bodies); yields
+
 	A form has two copies (tools/pets.py): one for near, and a light one with few drawings on its face for far away.
 
 	Everything that bends is one mesh with one picture ("skin"), so a pet is one skinned part and one or two stiff
@@ -28,6 +30,8 @@ local Shapes = {}
 
 Shapes.Live = 0 -- editable meshes that had to stay
 Shapes.Bakes = nil :: boolean? -- does a baked mesh keep its bones? Found out with the first one
+Shapes.Ask = nil :: ((string, string, number) -> any)?
+Shapes.Fetched = 0 -- bytes that came from the server
 
 local CHUNK = 900 -- corners or triangles handed over at a time: about a millisecond
 local MOST = 1024 -- pixels, the largest picture there is
@@ -44,8 +48,39 @@ function Shapes.has(line: string): boolean
 	return folder ~= nil and folder:FindFirstChild("Rigs") ~= nil
 end
 
+-- "name parent x y z x y z ..;" -> what the workshop's solver reads (tools/pets.py, threads)
+local function bones(text: string): { any }
+	local list = {}
+	for row in string.gmatch(text, "[^;]+") do
+		local word = string.split(row, " ")
+		local function three(i: number): { number }?
+			if not word[i] then
+				return nil
+			end
+			return {
+				tonumber(word[i]) :: number / 10000,
+				tonumber(word[i + 1]) :: number / 10000,
+				tonumber(word[i + 2]) :: number / 10000,
+			}
+		end
+		local above = list[tonumber(word[2]) :: number]
+		table.insert(list, {
+			name = word[1],
+			parent = above and above.name,
+			at = three(3),
+			tip = three(6),
+			hide = three(9),
+		})
+	end
+	return list
+end
+
 function Shapes.rig(line: string, stage: string): any
-	return if Shapes.has(line) then (require(store()[line].Rigs) :: any)[stage] else nil
+	local rig = if Shapes.has(line) then (require(store()[line].Rigs) :: any)[stage] else nil
+	if rig and type(rig.bones) == "string" then
+		rig.bones = bones(rig.bones)
+	end
+	return rig
 end
 
 local function pieces(line: string, stem: string): { any }
@@ -56,6 +91,49 @@ local function pieces(line: string, stem: string): { any }
 		end
 	end
 	return out
+end
+
+-- What came from the server lately: a coat needs the same shapes again a moment later.
+local RECENT = 6
+local recent: { { any } } = {}
+
+local function ask(line: string, copy: string): buffer?
+	if not Shapes.Ask then
+		return nil
+	end
+	local key = line .. "/" .. copy
+	for i, one in recent do
+		if one[1] == key then
+			table.insert(recent, table.remove(recent, i) :: any)
+			return one[2]
+		end
+	end
+	local list, of, size, misses = {}, 1, 0, 0
+	while #list < of do
+		local answer = Shapes.Ask(line, copy, #list + 1)
+		if answer then
+			table.insert(list, answer.data)
+			of = answer.of
+			size += buffer.len(answer.data)
+		else
+			misses += 1
+			if misses > 5 then
+				error("the server did not send " .. key, 0)
+			end
+			task.wait(0.4 * misses)
+		end
+	end
+	local whole, at = buffer.create(size), 0
+	for _, data in list do
+		buffer.copy(whole, at, data)
+		at += buffer.len(data)
+	end
+	Shapes.Fetched += size
+	table.insert(recent, { key, whole })
+	if #recent > RECENT then
+		table.remove(recent, 1)
+	end
+	return whole
 end
 
 -- Hands over `count` things in chunks and gives all their ids.
@@ -296,7 +374,16 @@ local function open(
 	if #found == 0 then
 		found = pieces(line, stage)
 	end
-	local data = Unpack.open(found)
+	local data
+	if #found > 0 then
+		data = Unpack.open(found)
+	else
+		local packed = ask(line, if far and stage ~= "egg" then stage .. "_far" else stage)
+		if not packed then
+			error("there are no shapes of " .. line .. "/" .. stage, 0)
+		end
+		data = Unpack.inflate(packed)
+	end
 	rest()
 	local parts = Unpack.parts(data, rest)
 	local at, side = lay(parts)

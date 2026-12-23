@@ -3,6 +3,7 @@
 	new, hand-made one. Each mesh is fetched once, kept as a template and cloned.
 
 		meshes:Get(form, light, fn?)   -> template or nil; nil starts loading, fn runs when it is there
+		meshes:Has(form, light)        -> boolean
 		meshes:Clone(template, k)      -> MeshPart, { Bone }   k = studs for one body height
 		meshes:Destroy()
 
@@ -125,6 +126,10 @@ function Meshes:Get(form: string, light: boolean, fn: ((any) -> ())?): any
 		table.insert(waiting, fn)
 	end
 	return nil
+end
+
+function Meshes:Has(form: string, light: boolean): boolean
+	return self.ready[if light then form .. "/light" else form] ~= nil
 end
 
 function Meshes:Clone(template: MeshPart, form: string, k: number): (MeshPart, { Bone })

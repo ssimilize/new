@@ -730,7 +730,7 @@ function Puppet:Outline(): { Vector3 }
 		local numbers = string.split(rig.body.outline, " ")
 		for i = 1, #numbers, 4 do
 			local bone = tonumber(numbers[i]) :: number
-			local at = v3(tonumber(numbers[i + 1]), tonumber(numbers[i + 2]), tonumber(numbers[i + 3]))
+			local at = v3(tonumber(numbers[i + 1]), tonumber(numbers[i + 2]), tonumber(numbers[i + 3])) / 1000
 			table.insert(list, { name = rig.names[bone], at = at - rig.p[bone] })
 		end
 		outlines[rig] = list

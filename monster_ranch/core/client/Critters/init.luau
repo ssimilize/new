@@ -58,6 +58,7 @@ local Pose = require(script.Pose)
 local Picture = require(script.Picture)
 local Rig = require(script.Rig)
 local Skins = require(script.Skins)
+local Shapes = require(script.Shapes)
 local Sparks = require(script.Sparks)
 local Meshes = require(script.Meshes)
 local Wear = require(script.Wear)
@@ -191,6 +192,7 @@ local IDEAS = {
 	scared = { "shiver", "shake" },
 	proud = { "proud", "stretch", "shake" },
 }
+local SOON = 1.6 -- from this share of the next form's weight on it is fetched ahead
 local OWN = { calm = true, happy = true, excited = true, proud = true }
 
 -- Her own moves need air around her: not in a pile, not beside somebody's face.
@@ -294,7 +296,7 @@ function World:_cue(stage, name: string, critter, power: number, show: boolean?)
 		end
 	elseif name == "evolve" or name == "burst" then
 		local middle = at + Vector3.new(0, h * 0.5, 0)
-		local options = { size = size, colour = critter.row.glow }
+		local options = { size = size, colour = critter.row.glow, craft = critter.row.world }
 		if show and name == "evolve" then
 			critter.moment = stage.Moment("evolve", middle, options)
 		elseif not show and name == "burst" then
@@ -407,6 +409,18 @@ function World:_rank()
 			elseif pixels >= 60 then 1 / 30
 			elseif pixels >= 25 then 1 / 15
 			else 1 / 8
+		if
+			critter.puppet
+			and critter.own
+			and critter.form < 4
+			and level == "full"
+			and not critter.portrait
+		then
+			-- She will need her next body soon: it is fetched while she still eats.
+			if Laws.form(critter.kg * SOON) > critter.form then
+				self.meshes:Get(Rig.formOf(critter.line, critter.form + 1), false)
+			end
+		end
 		if critter.puppet then
 			critter.every = if pixels >= 200
 				then 0
@@ -528,6 +542,12 @@ function Critters.Attach(kernel)
 		Critters.Detach()
 	end
 	local bin = Bin.new()
+	-- Shapes the server keeps (system bodies) are asked for when they are needed.
+	Shapes.Ask = kernel.Net
+		and function(line: string, copy: string, from: number)
+			local ok, answer = kernel.Net:Request("Bodies.Get", { line = line, copy = copy, from = from })
+			return if ok then answer else nil
+		end
 	local folder = Instance.new("Folder")
 	folder.Name = "Critters"
 	folder.Parent = Workspace

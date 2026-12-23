@@ -547,7 +547,7 @@ return function(CFrame: any, Vector3: any)
 	--- one limb to where the pose wants its end: planted on the ground, or hanging from the body. more: added to its place
 	function Solver:_limb(k: string, leg, g, W, pose, dt, more)
 		local L, M, at = self.leg, self.M, self.at
-		local far = pose.stretch or 1.5
+		local far = max(pose.stretch or 1.5, 1) -- a move that says 0 means: not longer than it is
 		local w = if leg.free then g(k .. "hold") else pose[k .. "w"] or 1
 		local d = V(g(k .. "x") * leg.out, g(k .. "y"), -g(k .. "z")) * L
 		d += more
@@ -632,19 +632,69 @@ return function(CFrame: any, Vector3: any)
 
 	--- pose: see above; world: where the pet stands (its own units); face: { eyeL, eyeR, mouth }. Fills self.M: where every bone is, in the space world is given in.
 	--- self.far = 1: a pet far away: what hangs on it follows without springs, brows and cheeks keep still (tools/cost.luau)
+	--- Soft all through (self.wobble 0 .. 1): the body stays behind when it starts, runs on when it stops, sinks in when it lands, and rings on. What the hips do goes up through the body to the head, a moment later.
+	--- Only pushes count, not places: it is the same at 15 and at 60 pictures a second, and a pet that is put somewhere else does not shake.
+	function Solver:_jelly(pose, W, dt: number)
+		local w = self.wobble * (pose.jelly or 1) -- a move that wobbles by itself may turn it down
+		local at = W.Position / self.leg + V(0, 0.8 * (pose.y or 0), 0)
+		local j = self.jelly
+		if not j or dt <= 0 or self.far or (at - j.at).Magnitude > 3 then
+			self.jelly = if self.far
+				then nil
+				else { at = at, go = ZERO, low = ZERO, lowV = ZERO, up = ZERO, upV = ZERO }
+			return
+		end
+		local go = (at - j.at) / dt
+		local push = W:VectorToObjectSpace(go - j.go)
+		j.at, j.go = at, go
+		if push.Magnitude > 7 then
+			push = push.Unit * 7
+		end
+		j.lowV -= push
+		local n = math.ceil(dt * 90)
+		local h = dt / n
+		for _ = 1, n do -- the lower half swings freely, the upper half hangs on it
+			j.lowV += (j.low * -230 - j.lowV * 4.4) * h
+			j.low += j.lowV * h
+			j.upV += ((j.low - j.up) * 330 - j.upV * 6.5) * h
+			j.up += j.upV * h
+		end
+		local function soft(x, most)
+			return most * math.tanh(x * w / most)
+		end
+		local low, up = j.low, j.up
+		local function put(k, x)
+			pose[k] = (pose[k] or 0) + x
+		end
+		put("squash", soft(low.Y * 1.5, 0.45))
+		put("hy", soft((up.Y - low.Y) * 0.8, 0.10))
+		put("x", soft(low.X * 0.5, 0.10))
+		put("z", soft(-low.Z * 0.5, 0.10))
+		put("roll", soft(low.X * -34, 7))
+		put("pitch", soft(low.Z * 34, 7))
+		put("side", soft((up.X - low.X) * -60, 12))
+		put("arch", soft((up.Z - low.Z) * -40, 8))
+		put("tilt", soft(up.X * -44, 10))
+		put("nod", soft(up.Z * 44, 9))
+		put("cheeks", soft(abs(up.Y) * 1.6, 0.5))
+	end
+
 	function Solver:Solve(pose, world, dt: number, face)
 		self.pose, self.shown = pose, face -- the hooks of a line may read both and change the pose (lines/README.md)
 		local L, H, M, at, off = self.leg, self.head, self.M, self.at, self.offset
 		local function g(k)
 			return pose[k] or 0
 		end
-		local sq = max(-1, min(1, g("squash")))
 		local W = world
 			* CF(g("gx") * L, g("ry") * L, -g("gz") * L)
 			* ANG(0, rad(g("ryaw")), 0)
 			* CF(0, self.pivot.Y, 0)
 			* ANG(rad(g("rpitch")), 0, rad(g("rroll")))
 			* CF(0, -self.pivot.Y, 0)
+		if self.wobble and self.wobble > 0 then
+			self:_jelly(pose, W, dt)
+		end
+		local sq = max(-1, min(1, g("squash")))
 		table.clear(M)
 		M.root = W
 		self.ground, self.world = self.floor or world.Position.Y, world -- floor: how high the ground really is, for one that is carried
