@@ -75,6 +75,12 @@ return {
 		["A lantern opens like a flower, and its petals fly away."] = "Un farol se abre como una flor y sus pétalos echan a volar.",
 		["One Cut"] = "Un solo corte",
 		["Silence. One line through the night. It was only painted on paper."] = "Silencio. Una línea cruza la noche. Solo estaba pintada en papel.",
+		["Reads Along"] = "Lee en voz alta",
+		["Your book reads itself aloud, and what it says sails round your knees."] = "Tu libro se lee solo en voz alta, y lo que cuenta navega alrededor de tus rodillas.",
+		["Wrong Page"] = "Página equivocada",
+		["Your book opens. A frog. It turns the page."] = "Tu libro se abre. Una rana. Pasa la página.",
+		["Moon on a String"] = "Luna con hilo",
+		["You fish on a roof. What bites is the moon, and it sulks."] = "Pescas en un tejado. Lo que pica es la luna, y está enfurruñada.",
 	},
 	pt = {
 		-- surge
@@ -151,5 +157,11 @@ return {
 		["A lantern opens like a flower, and its petals fly away."] = "Uma lanterna se abre como uma flor, e as pétalas saem voando.",
 		["One Cut"] = "Um só corte",
 		["Silence. One line through the night. It was only painted on paper."] = "Silêncio. Uma linha atravessa a noite. Ela só estava pintada no papel.",
+		["Reads Along"] = "Lê em voz alta",
+		["Your book reads itself aloud, and what it says sails round your knees."] = "Seu livro lê a si mesmo em voz alta, e o que ele conta navega em volta dos seus joelhos.",
+		["Wrong Page"] = "Página errada",
+		["Your book opens. A frog. It turns the page."] = "Seu livro se abre. Um sapo. Ele vira a página.",
+		["Moon on a String"] = "Lua no barbante",
+		["You fish on a roof. What bites is the moon, and it sulks."] = "Você pesca num telhado. Quem morde a isca é a lua, e ela está emburrada.",
 	},
 }

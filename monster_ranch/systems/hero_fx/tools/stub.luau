@@ -237,6 +237,7 @@ return function(root: string, ready: boolean?): Any
 	end
 	local real = Loader.game
 	local lighting = new("Lighting")
+	lighting.OutdoorAmbient, lighting.Brightness = roblox.Color3.fromRGB(150, 150, 160), 2
 	local core = {}
 	local players: Any = { LocalPlayer = { PlayerScripts = { Core = core } } }
 	setmetatable(core, {

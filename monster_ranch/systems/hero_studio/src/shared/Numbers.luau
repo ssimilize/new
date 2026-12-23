@@ -275,6 +275,7 @@ return {
 		"lanternmoth",
 		"moonwitch",
 	},
+	trail = { "pencil" },
 	entrance = {
 		"surge",
 		"shadowking",

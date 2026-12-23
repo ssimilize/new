@@ -17,6 +17,9 @@
 		Away.walk(hero, x, up, z, turn?)   she walks: her place in the room, as the cameras count; turn 0 = looks at us, 90 = to
 		                                the left of the picture
 		Away.spot(ground, x, up, z) -> Vector3      a place in the room, as the cameras count
+		Away.gaze(hero, eye, share, up?)   in an awakening she looks at the camera, always. share 1: she looks where her body goes
+		                                (0.75: at somebody beside her, and we still see her face); up: degrees higher.
+		                                Every step; share nil lets go
 		Away.title(s, seconds, up?)     the name, down there where she stands
 		Away.camera(s, name, fn)           fn(t, hero, feet) -> from, at, lens in studs before her feet: x to her left as she looks at
 		                                us (right in the picture), y up, z nearer to us. Then s:Camera(name)
@@ -34,6 +37,20 @@ end
 
 function Away.walk(hero: Any, x: number, up: number, z: number, turn: number?)
 	hero.Shift = UP * CFrame.new(-x, up, -z) * CFrame.Angles(0, -math.rad(turn or 0), 0)
+end
+
+-- The neck goes after the camera as far as it can (Hero:LookAt), and what is added to it counts for a third: so this much more.
+function Away.gaze(hero: Any, eye: Any, share: number?, up: number?)
+	if not share or not eye or not hero.Shift then
+		hero.More = nil
+		return
+	end
+	local seen = (hero:Feet() * hero.Shift * CFrame.new(0, 3.4, 0)):PointToObjectSpace(eye.CFrame.Position)
+	local side = 0
+	if seen.Z < 0.4 * math.sqrt(seen.X * seen.X + seen.Z * seen.Z) then
+		side = math.clamp(math.deg(math.atan2(-seen.X, -seen.Z)), -62, 62)
+	end
+	hero.More = { neck = Vector3.new((up or 0) / 0.35, -side * share / 0.35, 0) }
 end
 
 function Away.spot(ground: CFrame, x: number, up: number, z: number): Vector3
@@ -118,6 +135,7 @@ end
 
 function Away.home(s: Any)
 	s.hero.Shift = nil
+	s.hero.More = nil
 	Away.camera(s, "away.home", home)
 end
 
