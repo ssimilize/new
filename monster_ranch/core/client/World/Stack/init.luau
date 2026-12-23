@@ -9,6 +9,8 @@
 		Stack:Burst(place, cframe, up) the floor under `place` breaks here
 		Stack:Ready(place) -> bool     stands in full                Stack:Preload(place)   build it next, whoever flies where
 		Stack:Items(place) -> { star, ring, glow, hazard, nest, cell, colour? }    Kit names, and the tint of a zone
+		Stack:Wear(day?, highest?)     from now on some places wear the dream of that day (content/Dreams): between flights only
+		Stack:Look(place) -> row       whose art stands there: its row of content/Worlds, or of the dream it wears
 		Stack:Count() -> parts, bodies   what stands now             Stack.Stats            { slices, worst, over, built }
 		Stack:Picture(place, parent) -> stop   the place once more, small and still, for a picture of it: what the pack
 		                               draws with Picture(place), at most 16 parts, or else its silhouette
@@ -54,6 +56,8 @@ function Stack.new(kernel: Any, world: Any)
 		_down = false,
 		_times = {}, -- [place] = { from, to }: seconds on the way
 		_wanted = {}, -- [place] = true: Preload
+		_day = nil :: number?, -- whose dream is worn, and up to where the player has been: Wear
+		_highest = nil :: number?,
 		_plan = nil :: Any, -- { { row, kind, up } }, the first is worked on
 		_start = 0,
 		_piece = 0, -- what one step of building costs, seconds
@@ -82,21 +86,39 @@ end
 
 -- ─── Places ─────────────────────────────────────────────────────────────────────
 
-local function artOf(place: number): string
-	return Worlds.List[Laws.art(place)].id
+-- A dream whose pack is not here (switched off, broken) is not worn.
+function Stack:Look(place: number): Any
+	local look = Laws.look(place, self._day, self._highest)
+	return if self._packs[look.id] then look else Worlds.List[Laws.art(place)]
+end
+
+-- What wears something else now is taken down at once and built anew.
+function Stack:Wear(day: number?, highest: number?)
+	if self._day == day and self._highest == highest then
+		return
+	end
+	self._day, self._highest = day, highest
+	for place, row in table.clone(self._rows) do
+		if row.place.World ~= self:Look(place) then
+			for kind in table.clone(row.layers) do
+				self:_strip(row, kind)
+			end
+			self._plan = nil
+		end
+	end
 end
 
 function Stack:_pack(place: number): Any
-	return self._packs[artOf(place)] or Plain
+	return self._packs[self:Look(place).id] or Plain
 end
 
 -- Who makes the floor under a place: its own world, or the one below when that one brings a ceiling.
 function Stack:_floorPack(place: number): Any
-	local own = self._packs[artOf(place)]
+	local own = self._packs[self:Look(place).id]
 	if own and own.Floor then
 		return own
 	end
-	local below = place > 1 and self._packs[artOf(place - 1)]
+	local below = place > 1 and self._packs[self:Look(place - 1).id]
 	return if below and below.Ceiling then below else Plain
 end
 
@@ -108,7 +130,7 @@ function Stack:_row(place: number): Any
 			self._folder.Name = "Stack"
 			self._folder.Parent = workspace
 		end
-		row = { place = Place.new(self, place, Worlds.ById[artOf(place)]), layers = {} }
+		row = { place = Place.new(self, place, self:Look(place)), layers = {} }
 		self._rows[place] = row
 		self:_turn(row) -- a place that is first seen in the middle of a climb: a zone of the Deep Sky
 	end
@@ -402,6 +424,8 @@ function Stack:_work()
 		return
 	end
 	local clock = self._clock
+	-- One slow thing (a hiccup of the phone) counts for this frame only, or next to nothing would be built for seconds.
+	self._piece = math.min(self._piece, SLICE / 2)
 	self._start = clock()
 	local started = self._start
 	repeat
@@ -488,15 +512,19 @@ end
 -- Takes one kind of layer down at once: only for the few things on a way that is over.
 function Stack:_drop(kind: string)
 	for _, row in table.clone(self._rows) do
-		local layer = row.layers[kind]
-		if layer then
-			for _, thing in layer.things do
-				row.place:_away(thing)
-			end
-			table.clear(layer.things)
-			self:_forget(row, kind)
+		if row.layers[kind] then
+			self:_strip(row, kind)
 		end
 	end
+end
+
+function Stack:_strip(row: Any, kind: string)
+	local things = row.layers[kind].things
+	for _, thing in things do
+		row.place:_away(thing)
+	end
+	table.clear(things)
+	self:_forget(row, kind)
 end
 
 function Stack:Clear()
@@ -520,7 +548,8 @@ function Stack:_moments(row: Any)
 		if (moment.down == true) ~= self._down then
 			continue
 		end
-		local z = place.Place - 1 + (moment.at or 0.5)
+		local share = if type(moment.at) == "function" then moment.at(way) else moment.at -- it may depend on the flight
+		local z = place.Place - 1 + (share or 0.5)
 		if z > (if self._down then way.Peak else way.Top) - 0.02 then
 			continue
 		end
@@ -633,7 +662,7 @@ function Stack:Burst(place: number, cframe: CFrame, up: boolean)
 end
 
 function Stack:Picture(number: number, parent: Instance): () -> ()
-	local place = Place.new(self, number, Worlds.ById[artOf(number)])
+	local place = Place.new(self, number, self:Look(number))
 	place.Folder.Parent = parent
 	place.Still, place.Rng = true, Rng.new(Rng.hash("picture " .. number))
 	local layer = { kind = "picture", things = {} }
@@ -675,6 +704,9 @@ function Stack:Items(place: number): Any
 	local toon = self._packs.toon
 	local own = self:_pack(place).Items or (toon and toon.Items) or {}
 	local items = table.clone(own)
+	-- What gets in the way behaves as on the floor underneath; a dream may have a costume for each kind of it.
+	items.hazard = own.hazards and own.hazards[Worlds.List[Laws.art(place)].hazard] or own.hazard
+	items.hazards = nil
 	items.colour = Place.tint(place)
 	return items
 end

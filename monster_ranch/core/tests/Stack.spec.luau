@@ -233,7 +233,8 @@ return function(t)
 			Stack:Show(7.5)
 			settle(c, 1)
 			expect(Stack:Ready(8)).toBe(true)
-			expect(#Stack._rows[8].layers.floor.things > 0).toBe(true)
+			-- Every world has its own tower by now, so of the plain one only the islands are left.
+			expect(#Stack._rows[8].layers.body.things > 0).toBe(true)
 			expect(table.concat(c:Problems(), "; ")).toBe("")
 		end)
 
