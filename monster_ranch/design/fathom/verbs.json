@@ -16,7 +16,7 @@
         "The height decides which world the flight ends in"
       ],
       "fail": "No tap counts as Good: the flight always goes up, only without the extra 15%.",
-      "frequency": "Once every 45 to 65 seconds; one tap at first, six in a row late.",
+      "frequency": "Once every 40 seconds in the first hour, every 45 to 65 later; one tap at first, six in a row late.",
       "system": "seesaw"
     },
     {

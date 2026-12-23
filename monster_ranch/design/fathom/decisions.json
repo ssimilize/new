@@ -574,6 +574,22 @@
       "at": "2026-12-23T14:02Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D27",
+      "question": "How long a flight takes",
+      "choice": "About 35 seconds in the first hour (40 from landing to landing), 45 to 65 later",
+      "why": "Measured with bots by lane start: the short flight keeps the thumb in the air; the sentence of the pillar was wrong, not Laws.climbSeconds",
+      "pillar": "sky",
+      "options": [
+        "correct the sentence",
+        "make the first flights longer"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-23T14:30Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }

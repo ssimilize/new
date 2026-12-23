@@ -8,7 +8,7 @@ Grow pets so heavy that their jump flings you off a seesaw into nine sky worlds.
 You are the small kid on a ranch of giants. The kitten you hatched in your hands outgrows you, then your house, and when she jumps on the seesaw you fly higher than any plane.
 
 ## Core loop
-- **micro** (45 to 65 seconds): seesaw → flight → eggs → pets. Brake: Ten times the weight costs 21 times the stars while stars of the next world are worth 2.55 times as much, so growth slows by itself; it cannot stall because every flight adds kilograms.
+- **micro** (40 seconds in the first hour, 45 to 65 later): seesaw → flight → eggs → pets. Brake: Ten times the weight costs 21 times the stars while stars of the next world are worth 2.55 times as much, so growth slows by itself; it cannot stall because every flight adds kilograms.
 - **session** (10 minutes at first, 1 to 5 hours later): pets → seesaw → worlds → flight. Brake: Each floor is three to four times higher, from Deep Sky on ten times; places and seats come only at certain floors.
 - **day** (one day): ranch → seesaw → flight → ranch. Brake: Morning wind, Big Mama, the pile and wishes are worth most to those who play least; the pile stops after 8 hours.
 - **meta** (1 to 2 hours per birth from hour 6): pets → starbirth → seesaw → worlds. Brake: A birth takes up to half the team's weight, and the others must outweigh the one who leaves; it cannot stall because she eats four times as well.
