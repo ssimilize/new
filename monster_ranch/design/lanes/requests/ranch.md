@@ -15,3 +15,6 @@ Done: 2 (`Ranch.FORECAST`), 8 (she lies down by now, the quilt follows the hill)
 7. `systems/*/preview/*` is git-ignored: every scene exists only on this PC. If that is not meant, `!systems/*/preview/*.scene.luau`.
 8. **Big Mama's new body** (Staticat from the workshop) sleeps sitting up; the quilt on the hill was drawn for one that lies flat and now covers only her feet. Lane pets-in-game: does `lie` / `sleep` bring
    the belly to the ground? Otherwise I draw a quilt that hangs over her shoulders.
+9. **`systems/pets/src/client/Jar.luau`, the filling.** In the first picture of a rich player the jar is a flat, burning yellow block (`build/shots/rich_1`, day and evening). Neon shines twice as
+   bright as its colour (`design/engine-facts.md`): `fill.Color = GOLD:Lerp(Color3.new(), 0.45)` gives true gold without a bloom, and `SEEN = 9` stars could be 14 with scale 0.9 to 1.2, so that
+   it is stars in there and not a lamp. Not mine, I touched nothing.

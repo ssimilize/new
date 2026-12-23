@@ -78,6 +78,7 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 | `src/shared/Rules.luau` | pure: `points(jump, kg)`, `rate(points, value, share)`, `graze(pile, grazed, seconds, rate) -> pile, grazed`, `pileHours`, `mamaHeight(best)`, `possible(kind, line, state)`, `wish(rng, wishes, state)`, `granted(wish, result, best)`, `petView`, `roughKg` |
 | `src/shared/Text.luau` | Spanish, Portuguese |
 | `src/shared/Stones.luau` | the stepping stones: the recipe of the paths and the tune on them |
+| `src/shared/Lawn.luau`, `src/shared/Gate.luau` | the tones of the meadow (what throws shade, where it is worn: `OVER`), where head, ears and eyes of the gate sit |
 | `src/shared/Homes.luau` | a ranch as somebody has it, for the scenes |
 | `src/shared/Kit/` | the shapes: `plot`, `pile`, `pond`, `mama`, `keepsakes`, `odd` ... |
 | `src/server/init.luau` | plots, pile, day, wishes, public view |
@@ -85,6 +86,7 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 | `src/client/World/Ask.luau` | an action that is asked again until the server answers |
 | `World/Slices.luau` | building in pieces of a millisecond |
 | `World/Ground.luau`, `World/Plot.luau` | what stands on every ranch; flower, socks, bell |
+| `World/Cat.luau` | the gate is a cat: eyes follow who comes within 48 studs, ears twitch, she blinks and purrs over whoever walks through |
 | `World/Pile.luau`, `World/Mama.luau`, `World/Wishes.luau` | the pile, Big Mama, the bubbles |
 | `World/Neighbours.luau` | the others: far 7 things, near a ranch, 6, 9 or 12 bodies by quality; who is out for a walk (`global.Rides.riders`) is not at home |
 | `World/Keepsakes.luau`, `World/Marks.luau` | nine shows of ten seconds, and where they stand |
@@ -103,6 +105,9 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 - **Day.** 780 seconds of server time: day, from 560 evening, 625 night, 735 dawn, the same for everybody; who has never flown stays in the day. A small pet walks to each lantern and switches it on; without pets they light themselves.
   Whoever flies takes neither night nor weather along.
 - **Weather** is `Eggs.Weather.over(1, ...)`: the storm over the eggs of the first world. Rain keeps footprints full (`Small.wet`), wind turns the socks (`Plot.gust`).
+- **The meadow** is one painted sheet (`toon/lawn`) with flat drawings on it (`toon/turf`). Colours sit on corners, so tones run softly; a new big thing gets a row in `Lawn.OVER`: shade under it, no
+  clover in it. Small things (stones, daisies) are painted the same way, without an ink shell: that is what they cost a third for.
+- **She woke again**: `Mama:_greet` yawns so that hats fly, and one picture stands over her until she jumps.
 - **Light.** Stars of the pile are solid, only a few have a small core of Neon: as Neon they would burn into one yellow blob. Neon made by hand takes its colour from `Craft.Glow.colour`.
 - **Growth.** What is there at the join just stands there. What is new falls from the sky with confetti.
 - **Cues** `PileBurst`, `WishShown`, `WishGranted`, `MamaStirred`, `CameHome`. Screen: `Wishes`. Its button exists from the eighth egg on.
@@ -113,7 +118,7 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 | | Allowed | Now |
 |---|---|---|
 | Parts of the own plot | 160 | under it with all nine keepsakes' lawn, growth and odd things (spec) |
-| A near neighbour, a far one | 60, 12 | in the spec |
+| A near neighbour, a far one | 68, 12 | in the spec |
 | Script a frame | 0.5 ms | about 0.45 ms in Lune, not compiled, on a busy PC, with everything there is |
 | One keepsake | 2,500 triangles | 786 to 2,320 |
 
