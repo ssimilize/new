@@ -78,6 +78,7 @@ function Fx.new(steps: any, speed: () -> number, sprites: any)
 		_pillars = {},
 		_lamps = {},
 		_trails = {},
+		Sent = 0, -- particles sent by bursts since the start, for the cost table
 	}, Fx)
 	self:World("toon")
 	return self
@@ -321,6 +322,7 @@ function Fx:_puff(element: any, place: any)
 	entry.host.CFrame = place.cframe
 	entry.emitter.TimeScale = self._speed()
 	entry.emitter:Emit(n)
+	self.Sent += n
 	entry.ends = self._time + element.life[2] * slow + 0.1
 	entry.ride = place.ride
 end

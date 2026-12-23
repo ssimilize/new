@@ -66,10 +66,35 @@ Stage.Fx:Pop(ctx.UI.Say("PERFECT"), where, { colour = gold, size = 2 })     -- t
 Stage.Fx:Lines(1); Stage.Fx:Edge(gold, 0.5)                           -- both stay until you set 0
 Stage.Fx:Flash(colour, 0.2, 0.4); Stage.Fx:Confetti()
 ```
+Along with a thing that moves: `Burst(name, part, { ride = part, stream = wind })`, `Loop(name, part, { ride = true, stream, life, count })`,
+`loop:Stream(wind)`; ribbons `Trail(part, { at = aside, solid = true })` (paint, not light). At 100 studs a second whatever does not ride is gone at once.
 Burst: dust step land wave impact · stars ring chain fever coin comet rocket sparks · bubbles crumbs feathers smoke splash paint
 snow embers petals hearts zzz shatter · crack hatch rare legendary evolve birth confetti. Loop: comet fever sparks bubbles smoke
-snow embers petals hearts zzz. Kinds of Fly: star coin heart crumb. Size 1 is the player; a pet of 20 studs is about 4.
-A new effect is a recipe in `Effects.luau`.
+snow embers petals hearts zzz rain fireflies, `trail.<loop>` (`content/Trails.luau`, recipes in `Tails.luau`). Kinds of Fly: star coin heart crumb. Size 1 is the player; a pet of 20 studs is about 4.
+A new effect is a recipe in `Effects.luau`; `floor.<craft>` and `evolve.<craft>` are made in `Crafts.luau`, `fever.<craft>` in `Fevers.luau`.
+
+## Big moments
+
+One call has sound, effect, lens, held picture and buzz. `craft` is a world's id (left out: where the player is), `size` 1 = the player.
+
+```lua
+Stage.Moment("bang", feet, { kg = 4000 })            -- a sock at 20 kg, the picture jumps at 100 t
+Stage.Moment("floor", flyer, { craft = "jelly", ride = part, stream = wind })
+Stage.Moment("evolve", pet, { craft = her.world, size = 1.5, colour = her.glow })
+Stage.Moment("hatch", egg, { rarity = "legendary", colour = glow })
+Stage.Moment("fever", flyer, { craft = "clay" })
+-- fullbeat record bullseye together (24 at once) birth (she goes to the stars) first page land.light land.heavy land.giant hazard
+```
+
+## The ground
+
+```lua
+local remove = Stage.Ground:Add(model)               -- it hops when a giant lands ("land.giant", bangs from 8 t on), and stands where it stood
+Stage.Ground:Add(function(rise, tilt) end)           -- for a thing that moves by itself
+Stage.Ground:Print(feet, 5, { craft = "moon" })      -- a footprint that heals, in nine crafts
+```
+
+All of it in one picture: `python tools/shot.py fx_gallery --strip 8 --size 568x320`. The ranch that hops: `fx_snowglobe`; the ten coats: `fx_coats`.
 
 ## Light
 
@@ -109,3 +134,35 @@ of `Music.luau`. The air of a place (birds, wind, a projector, the echo) follows
 At most 40 emitters, 48 chunks of debris, 3 lamps, 8 trails, 12 effect voices, 8 for caught stars, 12 for
 the air, 32 for the band (14, 10, 0, 8, 8, 5, 4, 16 on quality 1). Pools empty 8 s after
 the last effect. Reduced motion: no shake, kick, lean, lines or confetti, weak flashes, and `Fly` arrives at once.
+
+## What moments cost
+
+Measured without Studio on a PC (`core/tests/StageCost.spec.luau` writes `build/effects/costs_moments.md` and fails over 160 particles on a
+weak phone, 420 on the best). A phone needs three to six times as long for the script. Debris are parts, taken from a pool.
+
+| Moment | Particles, weak / best | Debris | Emitters | Worst frame of script, ms |
+|---|---|---|---|---|
+| bang, 20 kg | 3 / 6 | 0 / 0 | 2 / 2 | 0.3 / 0.2 |
+| bang, 4 t | 15 / 34 | 5 / 12 | 4 / 4 | 0.9 / 0.8 |
+| bang, 100 t | 33 / 75 | 10 / 30 | 8 / 8 | 1.6 / 4.9 |
+| fullbeat | 20 / 43 | 0 / 0 | 7 / 7 | 0.4 / 0.2 |
+| record | 27 / 64 | 0 / 0 | 6 / 6 | 0.3 / 0.3 |
+| bullseye | 17 / 39 | 0 / 0 | 5 / 5 | 0.2 / 0.2 |
+| together | 62 / 148 | 0 / 0 | 7 / 7 | 0.4 / 0.4 |
+| birth | 43 / 100 | 0 / 0 | 8 / 8 | 0.2 / 0.3 |
+| first | 30 / 70 | 0 / 0 | 6 / 6 | 0.3 / 0.3 |
+| page | 15 / 34 | 4 / 10 | 4 / 4 | 0.6 / 0.9 |
+| land.light | 6 / 13 | 2 / 6 | 2 / 2 | 0.4 / 0.6 |
+| land.heavy | 16 / 37 | 5 / 12 | 6 / 6 | 0.7 / 0.8 |
+| land.giant | 16 / 37 | 5 / 12 | 6 / 6 | 0.6 / 0.8 |
+| hazard | 7 / 18 | 2 / 5 | 2 / 2 | 0.4 / 0.5 |
+| hatch, common | 6 / 14 | 4 / 9 | 2 / 2 | 1.1 / 0.8 |
+| hatch, uncommon | 11 / 23 | 4 / 11 | 4 / 4 | 0.6 / 0.9 |
+| hatch, rare | 20 / 44 | 6 / 14 | 6 / 6 | 0.8 / 0.9 |
+| hatch, legendary | 33 / 77 | 7 / 18 | 7 / 7 | 0.6 / 1.8 |
+| floor (the dearest of nine crafts) | 19 / 45 | 6 / 14 | 4 / 4 | 0.9 / 1.3 |
+| evolve (the dearest of nine crafts) | 42 / 97 | 6 / 14 | 9 / 9 | 2.8 / 1.0 |
+| fever (the dearest of nine crafts) | 23 / 51 | 5 / 12 | 5 / 5 | 0.6 / 0.7 |
+
+A coat adds 11 to 29 parts and 2 to 8 lights and emitters to one pet (`core/client/Critters/Wear.luau`). A jolt of the ground moves 16, 40 or 80 things
+by quality, for about a second; nothing while all is still. Footprints: at most 14, four parts each.
