@@ -50,19 +50,16 @@ local function castle(kit: any, kind: number): any
 				{ u - r * 0.9, 0.04, u - r * 0.6, 0.04, u - r * 0.54, high - 0.06, u - r * 0.8, high - 0.06 },
 				pale
 			)
-			card:Fill(
-				{
-					u + r * 0.66,
-					0.02,
-					u + r * 0.97,
-					0.02,
-					u + r * 0.84,
-					high - 0.04,
-					u + r * 0.6,
-					high - 0.04,
-				},
-				dark
-			)
+			card:Fill({
+				u + r * 0.66,
+				0.02,
+				u + r * 0.97,
+				0.02,
+				u + r * 0.84,
+				high - 0.04,
+				u + r * 0.6,
+				high - 0.04,
+			}, dark)
 		end
 		if kind == 1 then
 			tower(-0.72, 0.34, 0.8)

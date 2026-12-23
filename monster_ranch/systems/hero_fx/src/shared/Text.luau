@@ -131,6 +131,14 @@ return {
 		["Somebody had just got warm under there."] = "Alguien acababa de entrar en calor ahí abajo.",
 		["Building Permit"] = "Permiso de obra",
 		["One foot, one castle, one very short king."] = "Un pie, un castillo, un rey muy bajito.",
+		["Look Out"] = "¡Cuidado!",
+		["Something very heavy falls from the sky. It is made of foam."] = "Algo muy pesado cae del cielo. Está hecho de espuma.",
+		["Lost Property"] = "Objetos perdidos",
+		["They bring back a cow. Then they look at the list again."] = "Traen de vuelta una vaca. Luego miran otra vez la lista.",
+		["Dramatic Pause"] = "Pausa dramática",
+		["Three, two, one, pff. Wait for it."] = "Tres, dos, uno, pff. Espera un poco.",
+		["Special Delivery"] = "Entrega especial",
+		["Sent by air, stamped too hard, and you were inside."] = "Por correo aéreo, sellado con demasiada fuerza y tú estabas dentro.",
 	},
 	pt = {
 		-- surge
@@ -263,5 +271,13 @@ return {
 		["Somebody had just got warm under there."] = "Alguém tinha acabado de se esquentar aí embaixo.",
 		["Building Permit"] = "Alvará de construção",
 		["One foot, one castle, one very short king."] = "Um pé, um castelo, um rei muito baixinho.",
+		["Look Out"] = "Cuidado Aí",
+		["Something very heavy falls from the sky. It is made of foam."] = "Algo muito pesado cai do céu. É feito de espuma.",
+		["Lost Property"] = "Achados e Perdidos",
+		["They bring back a cow. Then they look at the list again."] = "Eles devolvem uma vaca. Depois olham a lista de novo.",
+		["Dramatic Pause"] = "Pausa Dramática",
+		["Three, two, one, pff. Wait for it."] = "Três, dois, um, pff. Espere só.",
+		["Special Delivery"] = "Entrega Especial",
+		["Sent by air, stamped too hard, and you were inside."] = "Por correio aéreo, carimbada com força demais, e você estava dentro.",
 	},
 }

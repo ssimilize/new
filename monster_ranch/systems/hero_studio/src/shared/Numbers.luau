@@ -313,6 +313,10 @@ return {
 		"tinyterror",
 		"lanternmoth",
 		"moonwitch",
+		"anvil",
+		"letter",
+		"cannon",
+		"saucer",
 	},
 	awakening = {
 		"starstorm",

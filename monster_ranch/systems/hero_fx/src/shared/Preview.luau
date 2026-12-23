@@ -10,6 +10,7 @@
 		P.trail(s, id, { set?, world?, clock? })     a trail in eight pictures: five as she sees it herself on the way up, fast
 		                                      and weaving, with the camera of the flight; three from the side, slower
 		P.steps(s, id, { set?, world?, clock?, speed? })     footsteps in eight pictures: she runs in a ring, four from behind, four from outside
+		P.come(s, id, times, { set?, world?, wide? })      an entrance, a picture at each of these seconds
 		P.awaken(s, set, times, { as?, world?, clock? })     an awakening, a picture at each of these seconds;
 		                                      as = "flight": she flies and the camera is behind her, as in the game
 ]]
@@ -215,6 +216,21 @@ function Preview.trail(s: Any, id: string, more: Any?)
 	for i = 1, 3 do
 		s:Shot("side " .. i)
 		Preview.run(s, hero, 0.45, fly(26, 0.1, 1.4, side))
+	end
+	return hero
+end
+
+function Preview.come(s: Any, id: string, times: { number }, more: Any?)
+	local o: Any = more or {}
+	local hero = Preview.hero(s, { set = o.set or "surge", world = o.world, clock = o.clock })
+	Preview.run(s, hero, 0.1)
+	hero:Effect("entrance/" .. id)
+	s:Camera(CFrame.lookAt(Vector3.new(-2, 4.4, -15), Vector3.new(0, 3.9, 0)), o.wide or 48)
+	local clock = 0
+	for _, time in times do
+		Preview.run(s, hero, time - clock)
+		clock = time
+		s:Shot(string.format("%.2f", time))
 	end
 	return hero
 end
