@@ -206,6 +206,7 @@ function Troupe:_drop(slot: string)
 			guest.Give()
 		end
 	end
+	piece.still()
 	piece:Destroy()
 end
 
@@ -241,6 +242,9 @@ function Troupe:_add(slot: string, spot: any, piece: any?)
 	piece = piece or Piece.new(self, spot.id, self:Frame(spot))
 	self.pieces[slot] = piece
 	piece.Slot = slot
+	piece.still = self.ctx.Stage.Ground:Add(function(rise, tilt)
+		piece:Hop(rise, tilt)
+	end)
 	self:_touch(slot)
 	if self.settled and new then
 		self:Pop(piece)

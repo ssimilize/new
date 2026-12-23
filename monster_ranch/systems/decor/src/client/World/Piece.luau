@@ -177,6 +177,9 @@ local function whole(self: any): CFrame
 	if s.up then
 		at *= CFrame.new(0, s.up.Position, 0)
 	end
+	if self.hop then
+		at *= self.hop
+	end
 	if s.turn or s.tilt or s.roll then
 		at *= CFrame.Angles(0, if s.turn then s.turn.Position else 0, 0) * CFrame.Angles(
 			if s.tilt then s.tilt.Position else 0,
@@ -185,6 +188,12 @@ local function whole(self: any): CFrame
 		)
 	end
 	return at
+end
+
+-- The ground shook: up and crooked for a moment (Stage.Ground).
+function Piece:Hop(rise: number, tilt: CFrame)
+	self.hop = if rise > 0 then CFrame.new(0, rise, 0) * tilt else nil
+	self.all.moved = true
 end
 
 function Piece:Frame(name: string): CFrame

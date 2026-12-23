@@ -50,6 +50,22 @@ return function(t)
 			clean(c)
 		end)
 
+		it("a giant lands: everything hops and stands again as it stood", function()
+			local _, _, c, _, parts = Yard.world({ before = toys })
+			Yard.stand(c, Vector3.new(4, 0, 20))
+			local piece = parts.troupe.pieces.s1
+			c:Advance(1, FRAME)
+			local before, highest = piece:Frame("all").Position.Y, 0
+			c.kernel.Core.Stage.Ground:Jolt(piece.At.Position, 1)
+			for _ = 1, 90 do
+				c:Advance(FRAME, FRAME)
+				highest = math.max(highest, piece:Frame("all").Position.Y - before)
+			end
+			expect(highest > 0.5).toBe(true)
+			expect(math.abs(piece:Frame("all").Position.Y - before) < 0.01).toBe(true)
+			clean(c)
+		end)
+
 		it("another picture of the game calls every pet back in the same frame", function()
 			local _, _, c, _, parts = Yard.world({ lines = { "staticat", "cindlet" }, before = toys })
 			Yard.stand(c, Vector3.new(4, 0, 20))
