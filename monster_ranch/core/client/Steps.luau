@@ -5,6 +5,7 @@
 		local job = steps:Add(function(dt) ... end, { name = "Seesaw.Arm", hz = 30 })
 		job:Disconnect()
 		steps:Costs()   { { name, hz, calls, averageMs, peakMs } }, dearest first
+		steps:Reset()   counts from here
 
 	hz runs the job at most that often; dt is always the true time since its own last run. A job that
 	fails is reported once, until it has worked again, and never stops the others. It must not yield.
@@ -12,7 +13,7 @@
 
 local RunService = game:GetService("RunService")
 
-local Steps = {}
+local Steps = { Clock = os.clock } -- tests put a real clock here: their os.clock is the game's time
 Steps.__index = Steps
 
 function Steps.new()
@@ -70,9 +71,10 @@ function Steps:_step(dt: number)
 		local elapsed = job.elapsed
 		job.elapsed = 0
 		debug.profilebegin(job.name)
-		local started = os.clock()
+		local clock = Steps.Clock
+		local started = clock()
 		local ok, err = xpcall(job.fn, debug.traceback, elapsed)
-		local cost = os.clock() - started
+		local cost = clock() - started
 		debug.profileend()
 		job.calls += 1
 		job.total += cost
@@ -91,7 +93,13 @@ function Steps:_step(dt: number)
 	end
 end
 
--- What each job costs, for the performance page. Averages run since the job was added.
+function Steps:Reset()
+	for _, job in self._jobs do
+		job.calls, job.total, job.peak = 0, 0, 0
+	end
+end
+
+-- What each job costs, for the performance page. Averages run since the job was added or since Reset.
 function Steps:Costs(): { { name: string, hz: number?, calls: number, averageMs: number, peakMs: number } }
 	local list = {}
 	for _, job in self._jobs do

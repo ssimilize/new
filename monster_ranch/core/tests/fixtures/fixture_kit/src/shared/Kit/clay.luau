@@ -1,7 +1,7 @@
 local Forms = require(script.Parent.Parent.Forms)
 
 return {
-	["clay/island"] = {
+	["clay/fx_island"] = {
 		landmark = true,
 		make = function(make)
 			local Shape, c = make.Shape, make.colours
@@ -40,7 +40,7 @@ return {
 			)
 		end,
 	},
-	["clay/tree"] = function(make)
+	["clay/fx_tree"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		-- A rolled sausage and three flattened balls.
 		local tree = Shape.tube({ { 0, 0, 0 }, { 0.6, 3, 0 }, { -0.2, 7, 0 } }, function(t)
@@ -74,7 +74,7 @@ return {
 		end
 		return make.Craft.clay(tree, { seed = 3, dents = 5, second = 0x4F7A3A, fine = 0.24 })
 	end,
-	["clay/rock"] = function(make)
+	["clay/fx_rock"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local rock = Shape.ball(Vector3.new(5.2, 3.8, 4.4), 7, 2.6)
 			:Paint(c.accent)
@@ -84,7 +84,7 @@ return {
 		rock:Add(Shape.ball(Vector3.new(2.4, 1.8, 2.2), 4, 2.6):Paint(c.third), 2.9, 0.8, 1)
 		return make.Craft.clay(rock, { seed = 4, second = c.third, dents = 5, print = 0.17 })
 	end,
-	["clay/cloud"] = function(make)
+	["clay/fx_cloud"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		-- Balls squashed together, seams still there.
 		local cloud = Shape.new()
@@ -107,7 +107,7 @@ return {
 		end
 		return make.Craft.clay(cloud, { seed = 5, dents = 6, print = 0.11, streaks = 0 })
 	end,
-	["clay/gate"] = function(make)
+	["clay/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		-- Two rolls twisted around each other.
 		local gate = Shape.new()
@@ -128,7 +128,7 @@ return {
 			{ unit = 7, seed = 6, dents = 3, print = 0.12, streaks = 0, lumps = 0.012, fine = 0.4 }
 		)
 	end,
-	["clay/lamp"] = function(make)
+	["clay/fx_lamp"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local lamp = Shape.ball(Vector3.new(3, 1.3, 2.8), 5, 2.4):Paint(c.base):Move(0, 0.45, 0):Flat(0)
 		lamp:Add(Shape.tube({ { 0, 0.4, 0 }, { 0.5, 2.6, 0 }, { -0.3, 5.2, 0 } }, function(t)
@@ -156,7 +156,7 @@ return {
 			make.Craft.piece(Shape.ball(2.2, 4):Paint(0xFFE3A0):Move(-0.3, 6.7, 0), "Neon", { light = true }),
 		})
 	end,
-	["clay/house"] = {
+	["clay/fx_house"] = {
 		landmark = true,
 		make = function(make)
 			local Shape, c = make.Shape, make.colours

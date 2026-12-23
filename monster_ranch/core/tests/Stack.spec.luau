@@ -1,0 +1,325 @@
+-- The tower of worlds: from the ranch to the Moon and back, ten times, without a hitch and without leaving anything behind.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local C, V = t.Roblox.CFrame.new, t.Roblox.Vector3.new
+	local real = os.clock
+	local SLICE = 0.0015
+
+	-- A client with nothing in it but the core. pack(...) = the world packs to add.
+	local function client(packs: { any }?)
+		local h = t.TestKernel.new({ systems = {} })
+		local c = t.ClientHarness.new(h, h:Join(), {})
+		local Stack = c.kernel.Core.World.Stack
+		for _, pack in packs or {} do
+			Stack:Add(pack)
+		end
+		return c, Stack, c.kernel.Core.World.Kit
+	end
+	-- A clock that only work moves: `cost` seconds for each thing that is put up or taken down.
+	local function counting(Stack, Kit, cost: number)
+		local now = 0
+		Stack._clock = function()
+			return now
+		end
+		local put, drop = Kit.Put, Kit.Drop
+		Kit.Put = function(...)
+			now += cost
+			return put(...)
+		end
+		Kit.Drop = function(...)
+			now += cost
+			return drop(...)
+		end
+	end
+	-- A pack of simple parts: `count` things in the body.
+	local function pack(id: string, count: number, more: any?): any
+		local out = {
+			Id = id,
+			Floor = function(place)
+				for index = 1, 4 do
+					place:Put("clay/plain_isle", place:At(0, index / 4, 200))
+				end
+			end,
+			Build = function(place)
+				for index = 1, count do
+					place:Put("clay/plain_isle", place:At(index / count, index * 0.38, 130))
+				end
+			end,
+		}
+		for key, value in more or {} do
+			out[key] = value
+		end
+		return out
+	end
+	local function way(c, top: number)
+		local Sky = c:require(c.world.game:GetService("ReplicatedStorage").Content.Sky)
+		return Sky.way({ from = V(222, 8, 0), to = V(214, 1, 6), top = top })
+	end
+	-- One flight, each(phase, t) after every frame.
+	local function fly(c, Stack, top: number, dt: number, each: ((string, number) -> ())?)
+		local path = way(c, top)
+		local camera = c.world.workspace.CurrentCamera
+		local function frame(cframe, z: number, time: number, phase: string)
+			camera.CFrame = cframe * C(0, 6, 22)
+			Stack:Show(z, time)
+			c.world:Frame(dt)
+			if each then
+				each(phase, time)
+			end
+		end
+		Stack:On(path)
+		local time = 0
+		while time < path.Climb do
+			frame(path:Up(time), path:UpZ(time), time, "up")
+			time += dt
+		end
+		path:Rocket(top)
+		Stack:On(path, true)
+		time = 0
+		while time < path.Dive do
+			frame(path:Down(time), path:DownZ(time), time, "down")
+			time += dt
+		end
+		Stack:On(nil)
+		Stack:Show(0)
+		return path
+	end
+	local function settle(c, seconds: number)
+		for _ = 1, seconds * 30 do
+			c.world:Frame(1 / 30)
+		end
+	end
+
+	describe("Stack", function()
+		it("flies to the Moon and back ten times and leaves nothing behind", function()
+			local c, Stack, Kit = client()
+			Stack._clock = real
+			Stack:Show(0)
+			settle(c, 1)
+			c.world:Run(function()
+				Kit:Ready(nil, 120)
+			end)
+			settle(c, 20)
+			local most, bodies, worst = 0, 0, 0
+			local after = {}
+			for round = 1, 10 do
+				local frames = 0
+				fly(c, Stack, 8.6, 1 / 20, function()
+					frames += 1
+					local parts, full = Stack:Count()
+					most, bodies = math.max(most, parts), math.max(bodies, full)
+				end)
+				settle(c, 2)
+				after[round] = #c.world.workspace:GetDescendants()
+				worst = math.max(worst, Stack.Stats.worst)
+			end
+			local stats = Stack.Stats
+			print(
+				string.format(
+					"      Stack: %d slices, longest %.2f ms, %d of them over %.1f ms; at most %d parts, %d places in full; %d instances after each round",
+					stats.slices,
+					worst * 1000,
+					stats.over,
+					SLICE * 1000,
+					most,
+					bodies,
+					after[10]
+				)
+			)
+			expect(bodies).toBe(2)
+			for round = 2, 10 do
+				expect(after[round]).toBe(after[1])
+			end
+			-- Real time on a shared PC jumps now and then; the counted clock below is the exact proof.
+			expect(stats.over / stats.slices < 0.08).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("never works longer than its slice, whatever a thing costs", function()
+			for _, cost in { 0.0001, 0.0004, 0.0007 } do
+				local c, Stack, Kit = client({ pack("toon", 200), pack("jelly", 200) })
+				counting(Stack, Kit, cost)
+				Stack:Show(0)
+				settle(c, 2)
+				fly(c, Stack, 3.5, 1 / 30)
+				settle(c, 2)
+				expect(Stack.Stats.worst <= SLICE + 1e-9).toBe(true)
+				expect(Stack.Stats.slices > 100).toBe(true)
+			end
+		end)
+
+		it("has the next floor ready two seconds before it breaks, at every crossing", function()
+			local c, Stack, Kit = client({ pack("toon", 250), pack("jelly", 250), pack("clay", 250) })
+			counting(Stack, Kit, 0.0004)
+			Stack:Show(0)
+			settle(c, 4)
+			local path = way(c, 6.5)
+			local late = {}
+			fly(c, Stack, 6.5, 1 / 30, function(phase, time)
+				for place = 2, 7 do
+					local at = if phase == "up" then path:Crossing(place) else nil
+					if at and at - time < 2 and at - time > 1.96 then
+						local row = Stack._rows[place]
+						if not (row and row.layers.floor and row.layers.floor.state == "full") then
+							table.insert(late, place)
+						end
+					end
+				end
+			end)
+			expect(late).toEqual({})
+		end)
+
+		it("skips what a fast flight cannot see and shows its silhouette", function()
+			local built = {}
+			local packs = {}
+			for index, id in { "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" } do
+				packs[index] = pack(id, 100)
+				local build = packs[index].Build
+				packs[index].Build = function(place)
+					built[place.Place] = (built[place.Place] or 0) + 1
+					build(place)
+				end
+			end
+			local c, Stack, Kit = client(packs)
+			counting(Stack, Kit, 0.0004)
+			Stack:Show(0)
+			settle(c, 4)
+			table.clear(built)
+			local empty = 0
+			-- Fourteen: four seconds of warp through ten places, then four worlds of the Deep Sky.
+			fly(c, Stack, 13.5, 1 / 30, function()
+				local here = Stack._rows[Stack._place]
+				if not here or next(here.layers) == nil then
+					empty += 1
+				end
+			end)
+			local count = 0
+			for _ in built do
+				count += 1
+			end
+			expect(built[14]).toBe(1)
+			expect(count < 14).toBe(true)
+			expect(empty <= 2).toBe(true)
+		end)
+
+		it("turns the colours of a world in the Deep Sky, and tells the items", function()
+			local seen
+			local c, Stack = client({
+				pack("toon", 3, {
+					Items = { star = "toon/star" },
+					Build = function(place)
+						seen = place
+						place:Put("clay/plain_isle", place:At(0.5, 0, 130))
+					end,
+				}),
+			})
+			Stack:Show(9.5)
+			settle(c, 1)
+			expect(seen.Place).toBe(10)
+			expect(seen.Zone).toBe(1)
+			expect(seen.Tint ~= nil).toBe(true)
+			expect(Stack:Items(10).star).toBe("toon/star")
+			expect(Stack:Items(10).colour).toBe(seen.Tint)
+			expect(Stack:Items(1).colour == nil).toBe(true)
+			expect(Stack:Items(2).star).toBe("toon/star") -- a world without a pack borrows
+			expect(Stack:Ready(10)).toBe(true)
+			expect(Stack:Ready(5)).toBe(false)
+		end)
+
+		it("puts moments on the way, tells them the time, and takes them along", function()
+			local log = {}
+			local c, Stack = client({
+				pack("toon", 3, {
+					Moments = {
+						{
+							name = "geese",
+							at = 0.5,
+							build = function(place, _, at)
+								log.thing = place:Put("clay/plain_thing", at.cframe)
+								log.at = at
+							end,
+							step = function(_, _, since)
+								log.first = log.first or since
+								log.last = since
+							end,
+						},
+						{
+							name = "never this low",
+							at = 0.9,
+							build = function()
+								log.high = true
+							end,
+						},
+					},
+				}),
+			})
+			Stack:Show(0)
+			settle(c, 1)
+			local path = way(c, 0.7)
+			Stack:On(path)
+			for time = 0, path.Climb, 1 / 30 do
+				Stack:Show(path:UpZ(time), time)
+				c.world:Frame(1 / 30)
+			end
+			expect(math.abs(path:UpZ(log.at.t) - 0.5) < 0.001).toBe(true)
+			expect(log.first < 0 and log.last > 0).toBe(true)
+			expect(log.high == nil).toBe(true)
+			expect(log.thing.Parent ~= nil).toBe(true)
+			Stack:On(nil)
+			expect(log.thing.Parent == nil).toBe(true)
+		end)
+
+		it("survives a pack with a mistake: one warning, and the others stand", function()
+			local c, Stack = client({
+				pack("toon", 3, {
+					Build = function(place)
+						place:Put("clay/plain_isle", place:At(0.5, 0, 130))
+						error("the baker forgot the salt")
+					end,
+					Step = function()
+						error("again and again")
+					end,
+				}),
+			})
+			Stack:Show(0.5)
+			settle(c, 1)
+			local problems = c:Problems()
+			expect(#problems).toBe(2)
+			expect(string.find(problems[1], "salt", 1, true) ~= nil).toBe(true)
+			expect(Stack:Ready(1)).toBe(true)
+			c:ClearProblems()
+			Stack:Clear()
+			settle(c, 1)
+			expect(c.world.workspace:FindFirstChild("Stack") == nil).toBe(true)
+		end)
+
+		it("lets inhabitants turn to the flyer and jump when they notice", function()
+			local thing, noticed
+			local c, Stack = client({
+				pack("toon", 1, {
+					Build = function(place)
+						thing = place:Put("clay/plain_thing", C(0, 100, 0))
+						place:Watch(thing, {
+							near = 50,
+							hop = 3,
+							seen = function(on)
+								noticed = on
+							end,
+						})
+					end,
+				}),
+			})
+			c.world.workspace.CurrentCamera.CFrame = C(300, 100, 0)
+			Stack:Show(0.1)
+			settle(c, 0.5)
+			expect(noticed == nil).toBe(true)
+			c.world.workspace.CurrentCamera.CFrame = C(30, 100, 16) -- the flyer is 16 studs before it
+			settle(c, 0.2)
+			expect(noticed).toBe(true)
+			expect(thing:GetPivot().Position.Y > 101).toBe(true)
+			settle(c, 2)
+			expect(thing:GetPivot():VectorToWorldSpace(V(0, 0, 1)).X > 0.99).toBe(true)
+			expect(math.abs(thing:GetPivot().Position.Y - 100) < 0.01).toBe(true)
+		end)
+	end)
+end

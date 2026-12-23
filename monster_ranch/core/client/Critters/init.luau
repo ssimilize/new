@@ -31,6 +31,7 @@
 	critter:LookAt(target?)                  nil = looks around by herself
 	critter:Mood(name)                       calm happy excited hungry sleepy sad scared proud
 	critter:Squash(amount)                   1 = flat; negative = tall; springs back
+	critter:Quiet(on)                        no sound, dust or shaking from her for a while
 	critter:Dress(outfit)  critter:Coat(id?)  critter:Rank(number)
 	critter:Anchor("head"|"back"|"mouth"|"neck"|"feet"|"eyes") -> Attachment that moves with her
 	critter:Attach(instance, anchor, offset?) -> function that lets go

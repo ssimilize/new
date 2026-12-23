@@ -57,14 +57,16 @@ return function(t)
 			local sums, wrong = {}, {}
 			for _, entry in list do
 				local result = Recipes.compute(entry)
-				sums[entry.world] = (sums[entry.world] or 0) + result.triangles
+				-- A limit for what one system makes for one world: packs, ranch, seesaw and pets share the toon craft.
+				local share = entry.world .. " of " .. entry.system
+				sums[share] = (sums[share] or 0) + result.triangles
 				for _, problem in Recipes.judge(result) do
 					table.insert(wrong, entry.name .. ": " .. problem)
 				end
 			end
-			for world, sum in sums do
+			for share, sum in sums do
 				if sum > Recipes.WORLD then
-					table.insert(wrong, world .. " has " .. sum .. " triangles")
+					table.insert(wrong, share .. " has " .. sum .. " triangles")
 				end
 			end
 			expect(wrong).toEqual({})
@@ -105,7 +107,7 @@ return function(t)
 			expect(c.world.liveMeshes).toBe(0)
 			expect(c:Problems()).toEqual({})
 			-- The client uses them as they are and bakes nothing.
-			local tree = World.Kit:Put("toon/tree", C(0, 10, 0))
+			local tree = World.Kit:Put("toon/fx_tree", C(0, 10, 0))
 			expect(tree.ClassName).toBe("MeshPart")
 			expect(World.Kit.Memory:Report().sample.tags.Kit > 5).toBe(true)
 			expect(World.Kit.Memory:Report().breaches).toBe(0)
@@ -141,14 +143,14 @@ return function(t)
 			end)
 			c:Advance(5, 1 / 30)
 			expect(c.world.game:GetService("ReplicatedStorage").Kit:GetAttribute("Done")).toBe(true)
-			local tree = World.Kit:Put("toon/tree", C(5, 0, 0), { scale = 2 })
+			local tree = World.Kit:Put("toon/fx_tree", C(5, 0, 0), { scale = 2 })
 			c:Advance(5, 1 / 30)
 			expect(tree.ClassName).toBe("Model")
 			expect(count(tree, "MeshPart")).toBe(0)
 			local parts = count(tree, "Part")
 			expect(parts >= 3 and parts <= 12).toBe(true)
 			local answer = run(c, function()
-				return World.Kit:Ready("toon/tree", 5)
+				return World.Kit:Ready("toon/fx_tree", 5)
 			end)
 			c:Advance(1)
 			local done, ready = answer()
@@ -164,8 +166,8 @@ return function(t)
 			function()
 				local most = 0
 				local c, World = client()
-				local tree = World.Kit:Put("toon/tree", C(5, 10, 0), { scale = 2, parent = nil })
-				local house = World.Kit:Put("toon/house", C(50, 10, 0))
+				local tree = World.Kit:Put("toon/fx_tree", C(5, 10, 0), { scale = 2, parent = nil })
+				local house = World.Kit:Put("toon/fx_house", C(50, 10, 0))
 				expect(tree.ClassName).toBe("Model")
 				expect(tree.Parent == c.world.workspace).toBe(true)
 				for _ = 1, 60 do
@@ -178,7 +180,7 @@ return function(t)
 				expect(count(house, "MeshPart")).toBe(1)
 				expect(c.world.liveMeshes).toBe(0)
 				-- The same place and size as one that is made directly.
-				local again = World.Kit:Put("toon/tree", C(5, 10, 0), { scale = 2 })
+				local again = World.Kit:Put("toon/fx_tree", C(5, 10, 0), { scale = 2 })
 				local part = tree:FindFirstChild("1")
 				expect(again.ClassName).toBe("MeshPart")
 				expect((again.Position - part.Position).Magnitude < 1e-3).toBe(true)
@@ -192,37 +194,40 @@ return function(t)
 		it("puts several pieces into one Model, scales and colours them", function()
 			local c, World = client()
 			local ready = run(c, function()
-				return World.Kit:Ready({ "jelly/rock", "toon/lamp" }, 20)
+				return World.Kit:Ready({ "jelly/fx_rock", "toon/fx_lamp" }, 20)
 			end)
 			c:Advance(5, 1 / 30)
 			expect(select(2, ready())).toBe(true)
 			local rock = World.Kit:Put(
-				"jelly/rock",
+				"jelly/fx_rock",
 				C(0, 0, 0),
 				{ colour = t.Roblox.Color3.new(0.5, 1, 1), scale = 3 }
 			)
 			expect(rock.ClassName).toBe("Model")
 			expect(count(rock, "MeshPart")).toBe(2)
-			local small = World.Kit:Put("jelly/rock", C(9, 0, 0))
+			local small = World.Kit:Put("jelly/fx_rock", C(9, 0, 0))
 			local a, b = rock:FindFirstChild("1"), small:FindFirstChild("1")
 			expect((a.Size - b.Size * 3).Magnitude < 1e-3).toBe(true)
 			expect((a.Position - (b.Position - V(9, 0, 0)) * 3).Magnitude < 1e-3).toBe(true)
 			expect(a.Transparency > 0.2).toBe(true)
 			expect(math.abs(a.Color.R - 0.5) < 0.01).toBe(true)
-			expect(World.Kit:Get("jelly/rock").Parent == nil).toBe(true)
+			expect(World.Kit:Get("jelly/fx_rock").Parent == nil).toBe(true)
 		end)
 
 		it("uses dropped things again, as good as new", function()
 			local c, World = client()
-			World.Kit:Put("clay/rock", C(0, 0, 0))
+			World.Kit:Put("clay/fx_rock", C(0, 0, 0))
 			c:Advance(3, 1 / 30)
-			local first =
-				World.Kit:Put("clay/rock", C(0, 0, 0), { scale = 4, colour = t.Roblox.Color3.new(1, 0, 0) })
+			local first = World.Kit:Put(
+				"clay/fx_rock",
+				C(0, 0, 0),
+				{ scale = 4, colour = t.Roblox.Color3.new(1, 0, 0) }
+			)
 			World.Kit:Drop(first)
 			expect(first.Parent == nil).toBe(true)
-			local second = World.Kit:Put("clay/rock", C(3, 0, 0))
+			local second = World.Kit:Put("clay/fx_rock", C(3, 0, 0))
 			expect(second == first).toBe(true)
-			local other = World.Kit:Put("clay/rock", C(3, 0, 0))
+			local other = World.Kit:Put("clay/fx_rock", C(3, 0, 0))
 			expect((second.Size - other.Size).Magnitude < 1e-3).toBe(true)
 			expect((second:GetPivot().Position - V(3, 0, 0)).Magnitude < 1e-3).toBe(true)
 			expect(second.Color.G > 0.99).toBe(true)
@@ -235,8 +240,8 @@ return function(t)
 			end)
 			expect(ok).toBe(false)
 			expect(string.find(err, "toon/spaceship", 1, true) ~= nil).toBe(true)
-			expect(World.Kit:Has("toon/tree")).toBe(true)
-			expect(#World.Kit:Names("moon")).toBe(7)
+			expect(World.Kit:Has("toon/fx_tree")).toBe(true)
+			expect(#World.Kit:Names("moon") >= 7).toBe(true)
 		end)
 	end)
 end

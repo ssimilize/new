@@ -112,6 +112,8 @@ the thirtieth time?
 | | sound | source | should sound like | listen for |
 |---|---|---|---|---|
 | [ ] | eat / gulp / grow | crack vowel thump / sine thump / sine thump | crunch / down it goes / the belly swells | hold Feed for ten seconds |
+| [ ] | burp | vowel vowel sine | the end of a good meal; a giant's goes over the whole meadow | hold Feed for ten seconds |
+| [ ] | clink | see Sounds.luau | new on 23 Dec | play it by name |
 | [ ] | evolve | boom crack bar hiss | bursts out of the light | |
 | [ ] | step.light / step.heavy / step.giant | thump / thump boom / boom thump hiss | paws / a cow / an earthquake | walk beside her: too much after a minute? |
 | [ ] | squeak | vowel | the smallest voice | does it still sound like "oof"? |

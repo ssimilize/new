@@ -1,0 +1,249 @@
+--[[
+	Worlds, client: where the player is in the sky, and what changes when that changes.
+
+	Reads     profile.Worlds.open (what was open at the launch), session.Ranch.plot
+	Actions   none
+	Cues      Entered { place, art, rule }, Opened place
+	Screens   Tower
+	API (design/CLIENTS.md, section 7)
+		Worlds:Begin(way, { opens, rule, by })   the bang: what comes when. opens = false: this height opens nothing
+		Worlds:Climb(t) -> hold?                 every frame. A number: a floor breaks that was closed until now; the course
+		                                         clock waits so many seconds
+		Worlds:Turn(way, nest)  Worlds:Fall(t)   the way down
+		Worlds:Home()                            the ranch again
+		Worlds:Items(place)                      names for World.Kit
+		Worlds:Rule(place) -> id?                the rule of a zone of the Deep Sky
+
+	One gate: the floor bursts, light, song and interface change, the band starts its bar, all in one frame. Four worlds a
+	second (the warp under a flight into the Deep Sky): only the bursts and the light.
+]]
+
+local replicated = game:GetService("ReplicatedStorage")
+local Laws = require(replicated.Content.Laws)
+local Sky = require(replicated.Content.Sky)
+local SkyRules = require(replicated.Content.SkyRules)
+local WorldList = require(replicated.Content.Worlds).List
+
+local Banner = require(script.Banner)
+local Vista = require(script.Vista)
+
+type Any = any
+
+local HOLD = 2 * Laws.BEAT -- the picture almost stands before a floor that was never broken
+local STILL = 0.06 -- speed of the world meanwhile
+local QUICK = 0.9 -- seconds: two gates closer than this are the warp
+
+local Worlds = { Name = "Worlds", Screens = { "Tower" } } :: Any
+
+local ctx: Any
+local vista: Any
+local place = 0 -- where the player is
+local open = 1 -- the highest place that was open at the launch
+local way: Any
+local gates: { Any } = {} -- { place, t, first } of this climb or dive, in order
+local nextGate = 1
+local held: Any = nil -- { gate, left } while a new world holds its breath
+local falling = false
+local rule: string? = nil
+
+local function artOf(number: number): string
+	return WorldList[Laws.art(number)].id
+end
+
+function Worlds:Rule(number: number): string?
+	local row = SkyRules.ofZone(Laws.zone(number))
+	return if row then row.id else nil
+end
+
+function Worlds:Items(number: number): Any
+	return ctx.World.Stack:Items(number)
+end
+
+-- ─── A new place ─────────────────────────────────────────────────────────────────
+
+-- Light, dust, music, interface. `seconds` for the light.
+local function enter(number: number, seconds: number)
+	if number == place then
+		return
+	end
+	place = number
+	local id, zone = artOf(number), Laws.zone(number)
+	local stage = ctx.Stage
+	stage.World(id, seconds)
+	if zone > 0 then
+		stage.Light:Look(stage.Light.deep(id, zone), seconds)
+	end
+	ctx.UI.Skin(id)
+	ctx.Cue:Publish("Entered", { place = number, art = id, rule = rule or Worlds:Rule(number) })
+end
+
+local function burst(gate: Any)
+	local cframe = if falling then way:Down(gate.t) else way:Up(gate.t)
+	ctx.World.Stack:Burst(gate.place, cframe, not falling)
+	return cframe.Position
+end
+
+local function through(gate: Any)
+	local at = burst(gate)
+	local stage = ctx.Stage
+	local to = if falling then gate.place - 1 else gate.place
+	if gate.quick then
+		enter(to, 0.2)
+		stage.Fx:Flash(Color3.new(1, 1, 1), 0.12, 0.25)
+		return
+	end
+	enter(to, 0.35)
+	if falling then
+		stage.Sound:Play("floor", { volume = 0.6 })
+		stage.Fx:Flash(WorldList[Laws.art(to)].sky.horizon, 0.25, 0.4)
+	else
+		stage.Band:Bang()
+		stage.Moment("floor", at, { colour = WorldList[Laws.art(to)].colours.base, normal = Vector3.yAxis })
+		if not gate.first then
+			Banner.Small(ctx, to)
+		end
+	end
+end
+
+-- ─── The way ─────────────────────────────────────────────────────────────────────
+
+local function sortGates()
+	table.sort(gates, function(a, b)
+		return a.t < b.t
+	end)
+	for index, gate in gates do
+		local before, after = gates[index - 1], gates[index + 1]
+		gate.quick = (before ~= nil and gate.t - before.t < QUICK)
+			or (after ~= nil and after.t - gate.t < QUICK)
+		gate.first = gate.first and not gate.quick
+	end
+	nextGate = 1
+end
+
+function Worlds:Begin(newWay: Any, options: Any)
+	local o = options or {}
+	way, falling, held, rule = newWay, false, nil, o.rule
+	open = if o.opens == false then math.huge else ctx.Store:Get("profile.Worlds.open") or 1
+	gates = {}
+	for number = 2, math.floor(way.Top) + 1 do
+		local t = way:Crossing(number)
+		if t then
+			table.insert(gates, { place = number, t = t, first = number > open })
+		end
+	end
+	sortGates()
+	enter(1, 0.3)
+	vista:Leave()
+	ctx.World.Stack:On(way)
+	ctx.World.Stack:Show(0, 0)
+end
+
+function Worlds:Climb(t: number): number?
+	if not way or falling then
+		return nil
+	end
+	ctx.World.Stack:Show(way:UpZ(t), t)
+	local gate = gates[nextGate]
+	if held or not gate or t < gate.t then
+		return nil
+	end
+	nextGate += 1
+	if not gate.first then
+		through(gate)
+		return nil
+	end
+	-- Never seen before: silence, the name, then the bang.
+	held = { gate = gate, left = HOLD }
+	open = math.max(open, gate.place)
+	ctx.Stage.Slow(STILL, HOLD)
+	ctx.Stage.Band:Hush({ roll = HOLD })
+	Banner.Big(ctx, gate.place, HOLD)
+	ctx.Cue:Publish("Opened", gate.place)
+	return HOLD
+end
+
+function Worlds:Turn(newWay: Any, _nest: Any)
+	if held then
+		local gate = held.gate
+		held = nil
+		through(gate)
+	end
+	way, falling = newWay, true
+	gates = {}
+	for number = 2, math.floor(way.Peak) + 1 do
+		local t = way:Falling(number)
+		if t then
+			table.insert(gates, { place = number, t = t })
+		end
+	end
+	sortGates()
+	-- The last rings may have carried on into the next place.
+	local top = math.floor(way.Peak) + 1
+	if top > place then
+		for number = place + 1, top do
+			ctx.World.Stack:Burst(number, way:Down(0), true)
+		end
+		enter(top, 0.3)
+	end
+	ctx.World.Stack:On(way, true)
+end
+
+function Worlds:Fall(t: number)
+	if not way or not falling then
+		return
+	end
+	ctx.World.Stack:Show(way:DownZ(t), t)
+	while gates[nextGate] and t >= gates[nextGate].t do
+		through(gates[nextGate])
+		nextGate += 1
+	end
+end
+
+function Worlds:Home()
+	way, held, falling, rule = nil, nil, false, nil
+	gates = {}
+	ctx.World.Stack:On(nil)
+	ctx.World.Stack:Show(0)
+	enter(1, 0.4)
+	vista:Come()
+end
+
+-- The place the player is in, for screens.
+function Worlds:Here(): number
+	return math.max(1, place)
+end
+
+local function step(dt: number)
+	if held then
+		held.left -= dt
+		if held.left <= 0 then
+			local gate = held.gate
+			held = nil
+			through(gate)
+		end
+	end
+	vista:Step(dt)
+end
+
+function Worlds.Init(context: Any)
+	ctx = context
+	place = 0
+	way = nil
+	vista = Vista.new(ctx)
+	ctx.Bin:Add(function()
+		vista:Destroy()
+		Banner.Clear()
+	end)
+end
+
+function Worlds.Start()
+	ctx.World.Stack:Show(0)
+	enter(1, 0)
+	ctx.Store:WhenReady(function()
+		vista:At(Sky.plot(ctx.Store:Get("session.Ranch.plot") or 1))
+		vista:Come()
+	end)
+	ctx:OnStep(step, { name = "Gates" })
+end
+
+return Worlds

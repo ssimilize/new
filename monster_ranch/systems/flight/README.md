@@ -79,32 +79,28 @@ local plan = ctx:GetSystem("Flight"):Fly(player, { by = "great", base = 900, fac
 | `src/shared/Judge.luau` | yes | `new(plan, course, worth?)`, `feed(judge, packet, latest) -> at`, `close(judge, t)` (the climb is over), `dive(judge, course)`: could the body have been there; then `Tally` |
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | start, reports, top, pick, land, settle, flyers |
-| `src/client/init.luau` | no | begin, steer, send, end |
-| `src/client/Steer.luau`, `Sender.luau` | no | thumb, mouse, stick to body; packets and repeats |
-| `src/client/World/Flyer.luau`, `World/Items.luau`, `World/Others.luau` | no | body and trail; pooled stars, rings, hazards; other players' flights |
+| `src/shared/Kit.luau` | yes | recipes `flight/...`: parachute, pad ring, gust, black hole, tiny planet, catch ring, and plain items for a sky without worlds |
+| `src/client/init.luau` | no | the API, the phases `climb rocket ladder dive down`, one step a frame, HUD, sounds, the hidden character |
+| `src/client/Leg.luau` | nearly | one way up or down as the phone lives it: clock, body on its spring, catches, packets, `Rebase` when the server's plan was another one |
+| `src/client/Sender.luau` | no | reports, and questions that are asked again until they are answered |
+| `src/client/Steer.luau` | no | thumb, mouse, keys, stick: one point of the window |
+| `src/client/Film.luau` | no | the three cameras |
+| `src/client/Tricks.luau` | no | twelve rows: what a crew pet shows. **A new trick is a row** |
+| `src/client/Ladder.luau` | no | the nests, with the ring that runs out |
+| `src/client/World/` | no | `Doll` (avatar of any rig as an anchored body), `Flyer` (poses, wind, scarf, friends, egg), `Items`, `Things` (shelves with a maximum, one BulkMoveTo a frame), `Others`, `Hidden` |
+| `src/client/Preview.luau` | no | pictures only: the hand and the plain sky of the scenes. Nothing in the game asks for it |
 
-## For the client builder
+## The client
 
-- **Touch.** A thumb anywhere drags the body relative to where it touched down; the crew's up to three buttons stand
-  at the right edge, reachable by the same hand's fingers; nests on a ladder at the right; a tap anywhere for the landing.
-  Mouse, WASD, 1 2 3; left stick, X Y B, A.
-- **Client API**: `design/CLIENTS.md` section 5. `Flight:Begin(start)` is called by the seesaw's client at the last landing, before any answer. Course time is 0 there; no item hangs before
-  1.0 s. When the server's plan has another `base`, build again and jump to the same course time.
-- **Catch at the item's own moment**: take the body's place between the two frames around `t`. Doing it at the next frame makes the
-  server refuse catches on slow phones. `tests/Pilot.luau` is a whole client without a picture: copy its order of things. In each frame: `now = Tally.advance(...)`,
-  the body moves 60 studs a **real** second at most, pass every item with `t <= floor(now * 100) / 100`, then the tricks tapped in this frame at that second.
-- `Tally.pass` says what an item was: `star, ring, fever, miss, hit, smash, swallow, glow, cell`. Under Bolt the body is `Course.lineAt`.
-- **Sender**: sample every 0.2 s on course time (in a long frame also the places between), call every 0.4 s with everything since the last `at`; at most 100 samples
-  a call (more than that go in `Report`s first, `Top` and `Land` carry the rest); calls never block a frame. The claim of the cell goes into every call until the landing.
-  `Top`, `Pick`, `Land` repeat until answered. `{ wait }`: again after that many seconds. `{ gone }` or `Settled`: go home, show the Result.
-- **Never wait**: fire the rings, show the nests and dive from the own numbers; correct the height while it counts.
-- `Worlds:Climb(t)` and `Worlds:Fall(t)` with every frame; worlds changes light, music and interface at the floors.
-- The player's character stays at the pad, hidden for others while `flyers` holds the player; the flyer is a body of this system.
-- **Cues** as in the contract: `Ring { chain }` is the note's step in the scale, `Fever`, `RingFired`, `Touchdown` for stage and sound.
-- **Needed from the kit**: a round button that empties and fills like a glass, a ladder of pictures with a 4 second edge, a result card, a counter. From the stage:
-  a camera on a rail that spirals round landmarks, speed lines, gold sky, freeze. From the bodies: ride on the back, leap off, come back, the player with scarf and egg. Pools
-  with a maximum: 40 stars, 12 rings, 8 hazards, 8 glow rings.
-- Screens: `Result`. Everything else is drawn over the sky and goes with the flight.
+- **API**: `design/CLIENTS.md` section 5. The flight begins with the player's own numbers; the Answer only corrects it. Without neighbours it flies as well.
+- **Order inside a step** is the judge's: clock, body, items at their own moment, places, tricks. `Leg`, `tests/Pilot.luau` and `Judge` change together or not at all.
+- **The clock never waits for the picture.** `Stage.Freeze` holds the picture; it runs after the course within a tenth of a second. Only a number from `Worlds:Climb` (a gate opens) holds the course.
+- **Never wait for the server.** Rings fire, nests stand and the dive starts from the own numbers; `_correct` builds the dive again when height or weather was another one.
+- **Camera**: always 26 degrees flatter than the way, so what comes stands above the flyer, also where the way levels off. In a floor it goes onto the way itself, through the same hole.
+- **Words** stand on the screen (HUD part `word`), not in the world: at 200 studs a second nobody can read a sign.
+- **Sky rules** here: `mirror` turns picture and thumb, `planet` rolls the window around a planet and lets x go round, `twins` and Echo show a second flyer, `tide` leans the picture, `night` puts a lamp on the scarf, `thick` makes the body slow. Light and surroundings are `worlds`'.
+- **One connection of its own**: `InputChanged` for the left stick, only during a flight. The kit does not pass the stick on.
+- **HUD** in mode `flight`: `height caught chain word`, `trick1..3` during the climb, `nests` at the top. `result` afterwards in mode `ranch`, gone after 3.6 s.
 
 ## Tests
 
@@ -113,4 +109,8 @@ Written: `course.spec` (200 seeds over all places, digests of 50 plans in `tests
 
 `server.spec` (18 cases through the server's own door with `Pilot.play`: whole flights, everything at once, twice, late or forged, leaving on every leg, shutdown, silence, pot and factors, storm, rules, flyers, an error in the draw).
 
-To write. Client: a scripted thumb flies a whole climb with a slow server and ends with the server's sum; no thumb at all lands; trick buttons, nest by default and by tap; pools return to 0 after ten flights; reduced motion; 568 x 320.
+The phone, with `tests/Phone.luau` (real client, real server, a finger): `client.spec` (the sum on the screen is the server's, also with 250 ms and 15% lost calls; nobody touches anything),
+`client_hands.spec` (tricks by button and key, another plan, refused, settled, nest and Bullseye by key, mouse, keys, stick, calm pictures), `client_long.spec` (six sky rules, ten flights without
+a leak, languages, cost of a frame), `client_others.spec` (R6, R15, AnimationConstraint; another player's flight).
+
+Pictures: `python tools/shot.py flight/<scene> --strip 4 --size 1136x640` for `flight_climb flight_fever flight_tricks flight_top flight_dive flight_land flight_rules flight_whole` (with all neighbours).

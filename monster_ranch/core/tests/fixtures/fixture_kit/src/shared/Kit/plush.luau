@@ -1,7 +1,7 @@
 local Forms = require(script.Parent.Parent.Forms)
 
 return {
-	["plush/island"] = {
+	["plush/fx_island"] = {
 		landmark = true,
 		make = function(make)
 			local Shape, c = make.Shape, make.colours
@@ -44,7 +44,7 @@ return {
 			})
 		end,
 	},
-	["plush/tree"] = function(make)
+	["plush/fx_tree"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local tree = Shape.tube({ { 0, 0, 0 }, { 0.2, 2, 0 }, { 0, 4.5, 0 } }, function(t)
 			return 1.1 - 0.2 * t
@@ -70,12 +70,12 @@ return {
 			},
 		})
 	end,
-	["plush/rock"] = function(make)
+	["plush/fx_rock"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local rock = Shape.ball(Vector3.new(5.4, 3.6, 4.6), 7, 2.4):Paint(c.accent):Move(0, 1.6, 0)
 		return make.Craft.plush(rock, { seed = 0.5, patch = c.third, stitch = 0.07 })
 	end,
-	["plush/cloud"] = function(make)
+	["plush/fx_cloud"] = function(make)
 		local cloud = make.Shape.slab(
 			make.Shape.Outline.cloud(12, 6.4, 5, 3),
 			0.8,
@@ -93,7 +93,7 @@ return {
 			stitch = 0.07,
 		})
 	end,
-	["plush/gate"] = function(make)
+	["plush/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local ring = Shape.tube(
 			Forms.ring(16, function()
@@ -118,7 +118,7 @@ return {
 			stitch = 0.09,
 		})
 	end,
-	["plush/lamp"] = function(make)
+	["plush/fx_lamp"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local lamp = Shape.ball(Vector3.new(3.2, 1.6, 3.2), 5, 2.4):Paint(c.accent):Move(0, 0.7, 0)
 		lamp:Add(
@@ -155,7 +155,7 @@ return {
 		end
 		return make.Craft.pieces(pieces, { make.Craft.piece(eyes:Minor(), "SmoothPlastic") })
 	end,
-	["plush/house"] = {
+	["plush/fx_house"] = {
 		landmark = true,
 		make = function(make)
 			local Shape, c = make.Shape, make.colours

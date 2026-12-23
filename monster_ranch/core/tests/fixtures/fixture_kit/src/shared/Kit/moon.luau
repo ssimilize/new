@@ -1,7 +1,7 @@
 local Forms = require(script.Parent.Parent.Forms)
 
 return {
-	["moon/island"] = {
+	["moon/fx_island"] = {
 		landmark = true,
 		make = function(make)
 			local c = make.colours
@@ -16,7 +16,7 @@ return {
 			)
 		end,
 	},
-	["moon/tree"] = function(make)
+	["moon/fx_tree"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		-- Balanced stones with crystals for leaves.
 		local tree = Shape.new()
@@ -46,12 +46,12 @@ return {
 		end
 		return make.Craft.moon(tree, { unit = 7, craters = 0, crystals = 0, dust = false })
 	end,
-	["moon/rock"] = function(make)
+	["moon/fx_rock"] = function(make)
 		local c = make.colours
 		local rock = make.Shape.ball(Vector3.new(6, 4.6, 5), 7, 2.5):Paint(c.base):Move(0, 1.9, 0)
 		return make.Craft.moon(rock, { seed = 2, craters = 5, crater = 0.24, crystals = 1 })
 	end,
-	["moon/cloud"] = function(make)
+	["moon/fx_cloud"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		-- Rubble that floats together.
 		local cloud = Shape.new()
@@ -77,7 +77,7 @@ return {
 		end
 		return make.Craft.moon(cloud, { seed = 5, craters = 5, crater = 0.13, crystals = 1, veins = false })
 	end,
-	["moon/gate"] = function(make)
+	["moon/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		-- Cut blocks in a circle, a thread of light through all of them.
 		local gate = Shape.new()
@@ -109,7 +109,7 @@ return {
 		local light = Shape.new():Add(thread, 0, 0, 1.22):Add(thread, 0, 0, -1.22)
 		return make.Craft.pieces(pieces, { make.Craft.piece(light:Minor(), "Neon", { light = true }) })
 	end,
-	["moon/lamp"] = function(make)
+	["moon/fx_lamp"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local lamp = Shape.lathe(
 			{ { 0, 0 }, { 1.5, 0 }, { 1.4, 0.6 }, { 0.7, 0.9 }, { 0.5, 4.6 }, { 0.9, 5.2 }, { 0, 5.4 } },
@@ -119,7 +119,7 @@ return {
 		local glow = make.Craft.Details.crystal(3.4, 1.5, 0x9FD0FF, 2):Plain("ball"):Move(0, 5.2, 0)
 		return make.Craft.pieces(pieces, { make.Craft.piece(glow, "Neon", { light = true }) })
 	end,
-	["moon/house"] = {
+	["moon/fx_house"] = {
 		landmark = true,
 		make = function(make)
 			local Shape, c = make.Shape, make.colours

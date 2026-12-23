@@ -3,7 +3,7 @@ local Forms = require(script.Parent.Parent.Forms)
 local BARK = 0xB5703F
 
 return {
-	["toon/island"] = {
+	["toon/fx_island"] = {
 		landmark = true,
 		make = function(make)
 			local c = make.colours
@@ -16,7 +16,7 @@ return {
 			return make.Craft.toon(isle, { unit = 26, line = 0.3, strokes = 9, shine = false })
 		end,
 	},
-	["toon/tree"] = function(make)
+	["toon/fx_tree"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local tree = Shape.tube({ { 0, 0, 0 }, { -0.7, 3, 0 }, { 0.5, 6, 0.2 }, { 0.2, 8, 0 } }, function(t)
 			return 1.05 - 0.55 * t + 0.7 * math.max(0, 0.22 - t) * 4
@@ -47,7 +47,7 @@ return {
 			make.Craft.toon(fruit:Minor(), { unit = 6, strokes = 0, shine = false })
 		)
 	end,
-	["toon/rock"] = function(make)
+	["toon/fx_rock"] = function(make)
 		local Shape = make.Shape
 		local rock = Shape.ball(Vector3.new(5.4, 4.2, 4.4), 5, 3)
 			:Paint(0xA9B4C8)
@@ -63,7 +63,7 @@ return {
 		)
 		return make.Craft.toon(rock, { seed = 2, strokes = 4 })
 	end,
-	["toon/cloud"] = function(make)
+	["toon/fx_cloud"] = function(make)
 		local cloud = make.Shape.bunch({
 			{ 0, 0.6, 0, 2.9 },
 			{ 3.4, 0, 0.4, 2.2 },
@@ -75,7 +75,7 @@ return {
 		cloud:Flat(-1.7)
 		return make.Craft.toon(cloud, { seed = 4, shade = 0.17, level = -0.05, strokes = 3, shine = false })
 	end,
-	["toon/gate"] = function(make)
+	["toon/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local points = Forms.ring(18, function(a)
 			return 6 + 0.35 * math.sin(a * 3 + 1)
@@ -90,7 +90,7 @@ return {
 		ring:Add(star:Turn(0, 0, 8), 0, 6.8, 1.1)
 		return make.Craft.toon(ring, { unit = 11, seed = 5, strokes = 0, level = 0 })
 	end,
-	["toon/lamp"] = function(make)
+	["toon/fx_lamp"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local lamp = Shape.lathe(
 			{ { 1.3, 0 }, { 1.35, 0.35 }, { 0.6, 0.75 }, { 0.34, 1.2 } },
@@ -118,7 +118,7 @@ return {
 		local bulb = Shape.ball(1.5, 4):Paint(0xFFE58A):Move(2.9, 5.7, 0)
 		return make.Craft.pieces(pieces, { make.Craft.piece(bulb, "Neon", { light = true }) })
 	end,
-	["toon/house"] = {
+	["toon/fx_house"] = {
 		landmark = true,
 		make = function(make)
 			local Shape, c = make.Shape, make.colours

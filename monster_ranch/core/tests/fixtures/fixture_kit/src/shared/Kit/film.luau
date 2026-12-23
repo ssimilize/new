@@ -3,7 +3,7 @@ local Forms = require(script.Parent.Parent.Forms)
 local BLACK, DARK, MID, PALE = 0x1C1C1F, 0x3A3A3E, 0x8C8982, 0xEFEBE0
 
 return {
-	["film/island"] = {
+	["film/fx_island"] = {
 		landmark = true,
 		make = function(make)
 			local isle = make.Shape.isle(
@@ -17,7 +17,7 @@ return {
 			)
 		end,
 	},
-	["film/tree"] = function(make)
+	["film/fx_tree"] = function(make)
 		local Shape = make.Shape
 		local tree = Shape.tube({ { 0, 0, 0 }, { 0.5, 3, 0 }, { -0.4, 6, 0 }, { 0, 7.4, 0 } }, function(t)
 			return 0.95 - 0.25 * t + math.max(0, 0.2 - t) * 4
@@ -43,11 +43,11 @@ return {
 		end
 		return make.Craft.pieces(pieces, { make.Craft.piece(hands, "SmoothPlastic") })
 	end,
-	["film/rock"] = function(make)
+	["film/fx_rock"] = function(make)
 		local rock = make.Shape.ball(Vector3.new(5.4, 4.4, 4.4), 6, 2.6):Paint(MID):Taper(0.8):Move(0, 1.9, 0)
 		return make.Craft.film(rock, { face = { 0.2, 2.6, 2.05, 1.3 } })
 	end,
-	["film/cloud"] = function(make)
+	["film/fx_cloud"] = function(make)
 		local cloud = make.Shape.bunch({
 			{ 0, 0.5, 0, 2.8 },
 			{ 3.2, 0, 0.3, 2.1 },
@@ -58,7 +58,7 @@ return {
 		}, { detail = 4, colour = PALE })
 		return make.Craft.film(cloud, { face = { 0, 0.7, 2.95, 1.5 } })
 	end,
-	["film/gate"] = function(make)
+	["film/fx_gate"] = function(make)
 		local Shape = make.Shape
 		-- A reel standing on its edge; the film hangs out of it.
 		local ring = Shape.tube(
@@ -81,7 +81,7 @@ return {
 		ring:Add(star, 0, 6.2, 1.2)
 		return make.Craft.film(ring, { unit = 10, gold = make.colours.accent })
 	end,
-	["film/lamp"] = function(make)
+	["film/fx_lamp"] = function(make)
 		local Shape = make.Shape
 		local lamp = Shape.lathe(
 			{ { 0, 0 }, { 1.4, 0 }, { 1.45, 0.4 }, { 0.5, 0.9 }, { 0.3, 1.4 } },
@@ -121,7 +121,7 @@ return {
 			make.Craft.piece(face:Minor(), "SmoothPlastic"),
 		})
 	end,
-	["film/house"] = {
+	["film/fx_house"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape

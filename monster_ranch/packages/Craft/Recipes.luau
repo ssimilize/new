@@ -80,6 +80,7 @@ function Recipes.collect(systems: Any): ({ Any }, { string })
 					local world = string.match(name, "^[^/]+") or name
 					table.insert(list, {
 						name = name,
+						system = system.Name,
 						world = world,
 						make = make,
 						landmark = type(recipe) == "table" and recipe.landmark == true,

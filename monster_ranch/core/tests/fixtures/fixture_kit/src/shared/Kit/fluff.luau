@@ -1,7 +1,7 @@
 local Forms = require(script.Parent.Parent.Forms)
 
 return {
-	["fluff/island"] = {
+	["fluff/fx_island"] = {
 		landmark = true,
 		make = function(make)
 			local Shape, c = make.Shape, make.colours
@@ -27,7 +27,7 @@ return {
 			return make.Craft.fluff(isle, { unit = 22, puffs = 230, length = 0.17 })
 		end,
 	},
-	["fluff/tree"] = function(make)
+	["fluff/fx_tree"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local tree = Shape.tube({ { 0, 0, 0 }, { 0.6, 3, 0 }, { 0, 7, 0 } }, function(t)
 			return 0.85 - 0.25 * t
@@ -42,11 +42,11 @@ return {
 			end,
 		})
 	end,
-	["fluff/rock"] = function(make)
+	["fluff/fx_rock"] = function(make)
 		local rock = make.Shape.ball(Vector3.new(5, 3.8, 4.4), 5):Paint(make.colours.third):Move(0, 1.8, 0)
 		return make.Craft.fluff(rock, { puffs = 95, length = 0.3 })
 	end,
-	["fluff/cloud"] = function(make)
+	["fluff/fx_cloud"] = function(make)
 		local cloud = make.Shape.puff({
 			{ 0, 0.4, 0, 2.6 },
 			{ 3.1, 0, 0.3, 2 },
@@ -56,7 +56,7 @@ return {
 		}, { detail = 5, blend = 0.3, colour = 0xFFFFFF })
 		return make.Craft.fluff(cloud, { puffs = 95, length = 0.26 })
 	end,
-	["fluff/gate"] = function(make)
+	["fluff/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local ring = Shape.tube(
 			Forms.ring(20, function(a)
@@ -74,7 +74,7 @@ return {
 		end)
 		return make.Craft.fluff(ring, { unit = 8, locks = 330, length = 0.17 })
 	end,
-	["fluff/lamp"] = function(make)
+	["fluff/fx_lamp"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local lamp = Shape.ball(Vector3.new(3.2, 1.6, 3), 4):Paint(c.second):Move(0, 0.7, 0)
 		lamp:Add(
@@ -109,7 +109,7 @@ return {
 			{ make.Craft.piece(Shape.ball(2, 4):Paint(0xFFF0B8):Move(0, 6.8, 0), "Neon", { light = true }) }
 		)
 	end,
-	["fluff/house"] = {
+	["fluff/fx_house"] = {
 		landmark = true,
 		make = function(make)
 			local Shape, c = make.Shape, make.colours

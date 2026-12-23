@@ -67,28 +67,43 @@ its own action; the taps always come in with `Seesaw.Taps`. A guest that changed
 | `src/shared/Rules.luau` | yes | `timetable(falls) -> { leaps, landings }`, `judge(taps, count) -> grades, beat, full`, `base(ruler, beat)`, `match(tapTime, landings, used)`, `price(what, n)`, `goal({ open, places, jump, home, crew, jar })` -> the next world and one or two ways to it: `fly { rings }`, `alone`, `join { line }`, `place { n, stars }`, `feed { line, stars }` |
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | launch, taps, buying, ruler |
-| `src/client/init.luau` | no | the launch from button to snap |
-| `src/client/World/Seesaw.luau`, `World/Ruler.luau` | no | plank, ramp, shadow rings, empty spots; mast, flag, goal |
+| `src/shared/Kit.luau` | yes | recipes `toon/`: `plank` `plank_end` `block` `ramp` `ruler` `ruler_1` to `ruler_9` `flag` `spot` |
+| `src/client/init.luau` | no | live values (height, goal, offers), the API, asking the server, buying, the one step a frame |
+| `src/client/Show.luau` | no | one launch from the tap to the bang: bodies, run-up, leaps, landings, the drum, the camera |
+| `src/client/Plank.luau` | no | block, nine boards on one bending line, ramp, the light in the cracks |
+| `src/client/Aim.luau` | no | the shadow that runs ahead, the closing ring, the hand for who has not tapped yet |
+| `src/client/Beads.luau`, `Word.luau`, `Horizon.luau` | no | one bead a jumper; the last word; the golden ring of a Full Beat |
+| `src/client/Ruler.luau`, `Spots.luau` | no | pole, flags, goal card; the empty place and seat with their price |
+| `src/client/Doll.luau` | no | stands in when there is no `Flight:Flyer()` |
 
-## For the client builder
+## How the client works
 
-- **Touch.** Jump sits bottom right. During the launch the whole screen is the drum; the button is gone. Order of jumps is set on the pets
-  (`Pets` card, order of taps); the numbers stand on their backs here. Buying: walk to the empty spot or tap it, one button with the price.
-- **Never wait.** Jump starts the run from `session.Flight.next`, the own team and `Rules.timetable`. At the last landing plus the late
-  half of the Great window (0.15 s) send `Taps`, but let the body fly at the landing; hand `{ id, seed, base, ... }` to `Flight:Begin` at once and
-  give it the server's plan when it comes. If Jump was refused, the pets trot back and the reason is shown.
-- **Feel.** Tap: sound and word in the same frame, judged on the touch's own time, not the frame's. Snap: three frames of stillness, dust, camera kick.
-  Reduced motion: no kick, no stillness.
-- **Client API**: `design/CLIENTS.md` section 4: ranch and later systems show their own launch with the same code. `Rules.goal` is for the ruler.
-- **Cues** `Called`, `Leapt`, `Tapped`, `Landing`, `Launched`, `Bought`: camera and sound live on these (drum pitch by kilograms, one step up a landing).
-- **Needed from the kit**: the big button with a held-back state, a word that pops in the world, a price tag. From the stage: camera that
-  follows a leap, freeze, kick, dust. From the bodies: borrowed from `Pets`; run, wriggle, leap, land, pile up on a plank, wave. A body `bigmama`.
-- Screens: none.
+- **Never wait.** The show starts in the frame of the tap from `session.Flight.next`, the own team and `Rules.timetable`. `Jump` and `Taps`
+  carry the id and are sent every 0.55 s until one real answer is there, without waiting for a call that hangs. `Taps` leave 0.15 s after the
+  last landing, and never earlier after the first answer than the server allows. Only the three sentences a player can do something about are
+  shown; everything else is silent.
+- **Two clocks.** Landings and the drum run on real time from the tap. Bodies move on stage time, which stands still in a held picture; a leap that
+  meets one is started that much shorter, so feet and ring stay together (`Show:_held`).
+- **The drum.** The glass takes a touch, Space or A on the moment it arrives. `Rules.match` finds the landing. Sound, word, ring, bead, squash
+  and buzz come in the same call. After the bang the glass stays on top for the 0.15 s of a late last tap.
+- **Read before heard.** The ring closes at even speed on a still one and meets it at the landing; it turns gold for the last quarter. The next
+  ring becomes clear only when the one before has landed. The hand shows until four Greats or better in a session.
+- **The pile.** The biggest lies below. When somebody bigger lands, the small ones shoot up and come down on top of her.
+- **Giants** (`Ranch.GIANT`) leap from where they stand. Alone, or first, she is looked in the eye over the player's shoulder; then the camera
+  stands 62 + her size behind the plank with a long lens, so that she comes over our head into the picture.
+- **Launches of others**: `Seesaw:Launch(launch, { bodies, done })`; nil while one runs. Without `handle:Answer` nothing is sent.
+- **Ruler.** Nine places from `low + 1` on; above the Moon it moves on so that the next place is on it. The pale flag: the whole jar in the
+  pet that Feed means. Tap: `Worlds.Tower` if the router has it.
+- **Buying.** Tap the nest or walk onto it; who stands there already has to leave it first. The bang is shown at once; if the server says no, the
+  nest is back without a word.
+- HUD ids are shared by all systems: ours begin with `seesaw_` (and `jump`).
 
 ## Tests
 
-Written: `rules.spec` (time table, landings of any six lines, grades on their edges, prices, the ruler's advice), `server.spec` (weights and crew, Full Beat, doubled,
-early and missing taps, feeding on the way, places and seats, a guest, launches of other systems).
+`rules.spec` (time table, landings of any six lines, grades on their edges, prices, the ruler's advice), `server.spec` (weights and crew, Full
+Beat, doubled, early and missing taps, feeding on the way, places and seats, a guest, launches of other systems), `client.spec` (start in the
+frame of the tap with 1 s lag, a drummer's Full Beat, landings on the time table, no tap, touch, Space, mouse and pad, a lossy network,
+a refusal, a forgotten launch, Big Mama, ten launches without a rest, buying by foot and by finger, cost of the step), `client_together.spec`
+(with the real pets and flight).
 
-To write, client: the show starts in the frame of the tap with a server that answers after 1 s; six jumpers played by a script for a Full Beat; no tap flies too;
-gamepad A, space, click.
+Pictures: `python tools/shot.py seesaw_launch` (also `seesaw_six`, `seesaw_giant`, `seesaw_ruler`, `seesaw_spots`, `seesaw_together`).

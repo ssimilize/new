@@ -133,6 +133,7 @@ local Sounds: { [string]: any } = {
 	-- ─── Stars, rings, chain ─────────────────────────────────────────────────────────
 	tick = { bar(96, 0, 0.3, 0.012), noise(0.35, 2.2, 0.012, 7000) }, -- the instant answer under Sound:Note
 	star = { bar(91, 0, 0.55, 0.06), bar(96, 0.03, 0.35) },
+	clink = { bar(100, 0, 0.5, 0.01), bar(107, 0, 0.25, 0.02), noise(0.25, 2.4, 0.015, 8000), vary = 0.05 }, -- on glass
 	coin = {
 		bar(88, 0, 0.55, 0.04),
 		bar(93, 0.05, 0.7),
@@ -334,6 +335,12 @@ local Sounds: { [string]: any } = {
 		pick = { snap(0.5, 1.4, 0.07), snap(0.5, 2, 0.06), thump(2, 1.9, 0.06) },
 	},
 	gulp = { sweep(55, 9, 0.12, 1.2), thump(2, 1.1, 0.08), vary = 0.08 },
+	burp = {
+		voice(43, -4, 0.3, 1.2),
+		voice(38, 3, 0.26, 0.7, 0.02),
+		sweep(48, 7, 0.09, 0.6, 0.26),
+		vary = 0.12,
+	},
 	grow = { sweep(60, -7, 0.3, 0.7), sweep(67, -7, 0.3, 0.5, 0.05), thump(3, 0.9, 0.25) },
 	evolve = {
 		deep(1.5, 0.7, 0.35),

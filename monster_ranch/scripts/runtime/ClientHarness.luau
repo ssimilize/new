@@ -26,7 +26,6 @@
 ]]
 
 local fs = require("@lune/fs")
-local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 
 local Layout = require("../lib/layout")
@@ -391,11 +390,7 @@ function ClientHarness:_env(scriptInstance)
 end
 
 function ClientHarness:_run(scriptInstance, path: string)
-	local chunk = luau.load(Loader.bytecode(path), {
-		debugName = Loader.chunkName(path),
-		environment = self:_env(scriptInstance),
-	})
-	return chunk()
+	return Loader.chunk(path, self:_env(scriptInstance))()
 end
 
 -- The same part default.project.json gives the server.
@@ -432,6 +427,7 @@ function ClientHarness:Boot()
 	local replicated = self.world.game:GetService("ReplicatedStorage")
 	table.clear(self:require(replicated.Content.Release).Off)
 	local kernelModule = self:require(self.core.ClientKernel)
+	self:require(self.core.Steps).Clock = os.clock
 	local originalNew = kernelModule.new
 	kernelModule.new = function(...)
 		local k = originalNew(...)
@@ -481,6 +477,25 @@ function ClientHarness:Advance(seconds: number, dt: number?)
 	for _, harness in worlds do
 		harness:Settle()
 	end
+end
+
+-- What the step jobs cost on this PC while `seconds` go by, in real milliseconds a frame:
+-- { [name] = { average, peak } } and the sum of all averages. The engine is several times faster at most of it.
+function ClientHarness:Costs(
+	seconds: number,
+	dt: number?
+): ({ [string]: { average: number, peak: number } }, number)
+	local steps = self.kernel.Steps
+	steps:Reset()
+	self:Advance(seconds, dt or 1 / 60)
+	local frames = math.max(1, math.floor(seconds / (dt or 1 / 60) + 0.5))
+	local list, sum = {}, 0
+	for _, job in steps:Costs() do
+		local average = job.averageMs * job.calls / frames
+		list[job.name] = { average = average, peak = job.peakMs }
+		sum += average
+	end
+	return list, sum
 end
 
 -- ─── Queries and input ──────────────────────────────────────────────────────────────

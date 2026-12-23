@@ -1,7 +1,7 @@
 local Forms = require(script.Parent.Parent.Forms)
 
 return {
-	["painted/island"] = {
+	["painted/fx_island"] = {
 		landmark = true,
 		make = function(make)
 			local c = make.colours
@@ -19,7 +19,7 @@ return {
 			})
 		end,
 	},
-	["painted/tree"] = function(make)
+	["painted/fx_tree"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local tree = Shape.tube({ { 0, 0, 0 }, { -0.8, 3, 0 }, { 0.6, 6, 0 }, { 0, 8, 0 } }, function(t)
 			return 1.1 - 0.6 * t + math.max(0, 0.2 - t) * 3
@@ -34,7 +34,7 @@ return {
 			{ seed = 3, strokes = 48, drips = 5, accents = { 0xF2C14E, c.base, c.third } }
 		)
 	end,
-	["painted/rock"] = function(make)
+	["painted/fx_rock"] = function(make)
 		local Shape = make.Shape
 		local rock =
 			Shape.ball(Vector3.new(5.6, 4.2, 4.6), 5, 2.8):Paint(0x6E8FC4):Lumps(0.4, 2.4, 3):Move(0, 1.7, 0)
@@ -43,7 +43,7 @@ return {
 			{ seed = 6, strokes = 30, size = 0.42, drips = 2, accents = { 0xE9D8B4, 0xB06BA0 } }
 		)
 	end,
-	["painted/cloud"] = function(make)
+	["painted/fx_cloud"] = function(make)
 		local cloud = make.Shape.puff({
 			{ 0, 0.4, 0, 2.7 },
 			{ 3.2, 0, 0.4, 2.1 },
@@ -64,7 +64,7 @@ return {
 			end,
 		})
 	end,
-	["painted/gate"] = function(make)
+	["painted/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local ring = Shape.tube(
 			Forms.ring(18, function(a)
@@ -89,7 +89,7 @@ return {
 			end,
 		})
 	end,
-	["painted/lamp"] = function(make)
+	["painted/fx_lamp"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local lamp = Shape.lathe(
 			{ { 0, 0 }, { 1.4, 0 }, { 1.2, 0.5 }, { 0.4, 1.1 }, { 0.32, 5.4 }, { 0, 5.5 } },
@@ -109,7 +109,7 @@ return {
 			make.Craft.piece(Shape.ball(1.9, 4):Paint(0xFFE08A):Move(-0.5, 5.4, 0), "Neon", { light = true }),
 		})
 	end,
-	["painted/house"] = {
+	["painted/fx_house"] = {
 		landmark = true,
 		make = function(make)
 			local Shape, c = make.Shape, make.colours

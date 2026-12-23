@@ -95,3 +95,47 @@ Kit:Drop(tree)                                -- gives it back; the next Put is 
 ```
 `Put` gives a MeshPart or a Model: use `PivotTo`, and never hold on to its children, the plain ones are swapped for the baked ones. `Kit:Get(name)` the same without a place; `Has` `Names(world)` `Watch(thing, fn)`. `colour` multiplies: only darker or tinted. A name without a recipe is an error.
 `Life:Add(thing, { bob = studs, drift = studs, sway = degrees, swing = degrees, flap = degrees, spin = turns, hop = studs, breathe = share, blink = beats, period = 4 beats, phase, poses, far }) -> handle`, `handle:Move(cframe)`, `handle:Stop()`. Everything is on the beat, clay moves in 12 poses a second, far things rest. Add it to what stands still by itself, not to what your code moves every frame.
+
+## Stack: worlds that are built while one flies through them
+
+`ctx.World.Stack` (`Stack/init.luau`, `Stack/Place.luau`, `Stack/Plain.luau`). `worlds` drives it, packs feed it.
+
+```lua
+Stack:Add(pack)                      -- a pack gives itself in, in its Init
+Stack:On(way?, down?)                -- the way of this flight; nil = at home. Places and moments are planned from it
+Stack:Show(z, t?)                    -- every frame: height in places, second of the course
+Stack:Burst(place, cframe, up)       -- the floor of that place breaks there
+Stack:Ready(place)  Stack:Preload(place)  Stack:Items(place) -> names for Kit and .colour in the Deep Sky
+Stack:Count() -> parts, places in full     Stack.Stats { slices, worst, over, built }     Stack:Clear()
+```
+
+A place has five layers, each built by its own coroutine: `floor`, `body`, `moments`, and as a silhouette `farFloor`,
+`farBody`. At most two bodies stand. Order of the work: floors on the way, then what has to go, then moments, bodies,
+silhouettes. One slice a frame of 1.5 ms: `place:Put` and `place:Breathe` give the frame back. One `Put` is never cut in
+two, so a single heavy one can go over; the clock learns from it (`_piece`). At the speed of a dive a place that cannot
+be ready 1.4 s ahead stays a silhouette.
+
+```lua
+return {
+	Id = "toon",
+	Floor = fn(place),                 -- what one stands on, or breaks through from below
+	Ceiling = fn(place),               -- the floor of the world above, as long as that has no pack
+	Build = fn(place),                 -- tower, islands, inhabitants
+	Gate = fn(place, position)?,       -- the spot where the way breaks this floor: turn a tile there
+	Burst = fn(place, cframe, up)?,    Step = fn(place, beat, dt)?,    FloorStep = fn(place, beat, dt)?,
+	Outline = fn(place, "floor" | "body")?,    -- 12 parts at most
+	Moments = { { name = "mill", at = 0.5, down = false?, build = fn(place, way, at), step = fn(place, at, since, beat, dt)? } },
+	Items = { star = "toon/star", ring = ..., glow = ..., hazard = ..., nest = ..., cell = ... },
+}
+```
+
+`at` of a moment is `{ t, z, cframe, down, data }`: `cframe` lies on the way and looks along it; `since` is 0 when the
+flyer is there. `step` is called only after `build` is done.
+
+`place` is the hand of a pack: `At(share, turns, radius, dy)` a spot around the tower, its front towards the way;
+`Put(name, cframe, { scale, colour, shadow, live })`; `Watch(thing, { near, turn, hop, tilt, seen, life })` it looks at
+the flyer; `Swap(thing, name)`; `Clear(at, radius)` makes room; `Few(n)` less on weak phones; `Own(fn)`, `Drop(thing)`;
+`Rng Height Floor Data Colours Stage`. All of it goes with its layer. Use nothing else to make things.
+
+A world without a pack is `Plain` in its own craft. Deep Sky zones reuse the packs, tinted by zone. A mistake in a pack
+warns once (`[Stack] place 3: ...`) and ends nothing else.

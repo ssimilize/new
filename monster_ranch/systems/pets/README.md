@@ -5,9 +5,10 @@ The whole loop, message by message: `design/CORE_LOOP.md`. Schemas: `src/shared/
 
 ## What the player sees
 
-One jar of stars at the edge of the screen and up to 36 pets, one of each line, on the own ranch. Hold a thumb on a pet or
-on the big Feed button: stars pour into her, she chews, swells, bursts into her next form. A tap on a pet offers
-Jump, Fly along, Stay home, Swap bowls (and Star Birth, later), her name and her coats.
+One jar of stars and up to 36 pets, one of each line, on the own ranch: small ones in the meadow, the team near the
+seesaw, giants behind the fence. They stroll, rest, play, greet, sneeze (a giant blows the small ones over) and ride on
+each other's heads. Hold a thumb on a pet or on the big Feed button: stars fly into her mouth, she swells, bursts into
+her next form. A tap opens her card, a stroke pats her.
 
 ## Rules
 
@@ -66,26 +67,33 @@ Every change marks only its own path dirty (`Dirty(player, "pets", line)`), then
 | `src/shared/Rules.luau` | yes | `family(twins)`, `shine(line, twins)`, `teamShine`, `pour(jar, held)`, `gift(hearts)`, `checkTeam(team, owned, places, seats)`, `suggest(pets, team)`: whom the Feed button means (lightest jumper; the first pet always) |
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | save, actions, API |
-| `src/client/init.luau` | no | bodies of the own pets, jar, Feed button, pouring |
-| `src/client/World/Herd.luau` | no | the bodies: place, walk, look, lend and take back |
-| `src/client/Screens/PetCard.luau`, `Team.luau` | no | the card of one pet; who jumps and who flies along |
+| `src/shared/Kit.luau` | yes | recipes `toon/jar`, `toon/jar_heap`, `toon/jar_star` |
+| `src/client/init.luau` | no | what is shown (store plus what is under way), the client API, HUD buttons, a finger on a pet, the one step |
+| `src/client/Pour.luau` | yes | the ledger of stars under way: one call in the air, nothing twice, nothing lost |
+| `src/client/Order.luau` | yes | changing a team by hand: `put`, `remove`, `best` (heaviest jump, keeps the crew) |
+| `src/client/Spots.luau`, `Look.luau`, `Shot.luau` | yes | homes on the plot; outfit, trick icon and name; where the camera stands |
+| `src/client/Herd.luau` | no | bodies: homes, ideas, lend and take back, visits, out of the egg, twins |
+| `src/client/Jar.luau`, `Feeding.luau` | no | the glass jar; a meal, the gauge, growing up |
+| `src/client/Strip.luau` | no | a row of pets that scrolls sideways |
+| `src/client/Screens/PetCard.luau`, `Team.luau` | no | the card of one pet; the seesaw from the side |
 
-## For the client builder
+## How the client works
 
-- **Touch.** Hold on a pet or on Feed (bottom right, beside Jump, both under the right thumb). A short tap on a pet
-  opens her card near her body: big buttons in one column. Swap bowls: tap, then tap the other pet; both ruler flags show first.
-- **Pouring is predicted.** From the first frame stars leave the jar, kilograms climb by `Rules.pour`, the ruler moves. Every
-  0.25 s, and on release, send what was poured since the last answer; keep one call in the air at a time. Correct
-  quietly to the answer. An evolution breaks the pour for the show, the thumb may stay down.
-- **Client API** (`ctx:Get("Pets")`): `design/CLIENTS.md` section 3. A lent body is never moved by the herd.
-- **Cues** `PourStarted`, `Poured`, `PourEnded`, `Evolved`, `Swapped`, `TeamShown`, `Reacted`: camera leans in while pouring, one
-  chew sound a star group with rising pitch, a drum at each doubling.
-- **Needed from the kit**: a jar that shows a very large number shortly (1.2M), a hold button with a filling edge, a card that points at
-  a thing in the world, a text field. From the bodies: a pet by line, form, coat, gift, kg and star rank that can swell smoothly; eat,
-  chew, burst into the next form, swap with another, look at the player; a light copy; a hit area of at least 44 px for newborns.
-- Screens: `PetCard`, `Team`. Jar and Feed button always stand there, except in the air.
+- **What is shown** = the store, plus `Pour` (stars under way), plus a swap and a team the server has not confirmed.
+  The answer wins, quietly. Everything the player sees reads `Pets:Kg`, `Pets:Row`, `Pets:Team`, `Pets:Jar`.
+- **Pouring.** Kilograms climb in the first frame by `Rules.pour`. A call every 0.25 s and on release, one at a time. Patches
+  in a lost answer never come again, so after a lost call `Pour` asks with `Dress { line }` (changes nothing, returns her
+  row) what has really arrived, and only then sends the rest.
+- **Lending.** `Borrow` / `GiveBack` (`design/CLIENTS.md` section 3): one borrower at a time, the herd never moves a lent
+  body. The open card is only a pose: feeding or a borrower takes her from it.
+- **Card.** `Modal = false`, hangs on a string at her side. Pages: her, wear, swap (both new weights and the new height first).
+- **Team.** Tap below: first free place, or she waits for a place to be tapped. Tap on the plank: home. Drag: anywhere. The
+  change goes to the server 0.35 s after the last one. The last jumper stays.
+- **Without neighbours.** No seesaw: the height is `Laws.ruler`. No ranch: a pat is only seen. No eggs: nobody is hidden.
+- **Cost** (36 pets, headless, on a PC): 0.08 ms a frame at rest, 0.7 ms while feeding.
+- **Pictures**: `python tools/shot.py pets_ranch` (also `pets_pour`, `pets_evolve`, `pets_card`, `pets_team`, `pets_touch`).
 
-## Tests to write
+## Tests
 
 Rules: weight table of the design; family steps; shine 18% and 1,620%; pour never gives more than the jar; suggestion.
 Server:
@@ -98,5 +106,9 @@ Server:
 - `TakeStars` with too little takes nothing; `AddStars` with a fraction, NaN or a negative number adds nothing wrong
 - a name the filter refuses is not saved; private data of others never leaves
 - a save with 36 pets loads, an unknown line in it is kept and not drawn
-Client: hold Feed for 1 s with a slow server: kilograms climb in the first frame, end at the server's number; card buttons fit 568 x 320;
-gamepad and reduced motion; every text in three languages.
+Client:
+- `client_herd`: 36 on the plot with room, giants behind the fence, a minute of life, lending
+- `client_pour`: first frame, slow net, six lossy nets, empty jar, across 100 kg under one thumb, `Expect`
+- `client_play`: a finger on a pet (thumb size, tap, hold, stroke), card (swap over a lossy net, name, coats), team (by hand, best,
+  dragged with finger and mouse), egg, Spanish and Portuguese without gaps, reduced motion, left hand, pad, and nothing left
+  behind after ten meals, cards and teams

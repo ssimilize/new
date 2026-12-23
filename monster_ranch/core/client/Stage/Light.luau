@@ -6,21 +6,21 @@
 		light:Push("fever", nil, 0.6) -> handle       lays Looks.Changes.fever over it (storm, birth, morning, dark), or
 		light:Push("mine", { exposure = -1 }, 0.6)    your own numbers; handle:Release(seconds)
 		light.Now                        the look on the screen, mixed: read it, never write it
+		light.Sky                        the painted sky and its sun (Sky/): :Ahead(look) :Cheer(seconds)
 
-	Quality 1 has no real shadows, depth of field or sunbeams, and fewer stars. The day of a look with `drift` runs from
-	morning to late afternoon and back in 16 minutes: it is never night at home.
+	Quality 1 has no real shadows, depth of field or sunbeams. The day of a look with `drift` runs from morning to late
+	afternoon and back in 16 minutes: it is never night at home.
 ]]
 
 local Lighting = game:GetService("Lighting")
 
 local Ease = require(game:GetService("ReplicatedStorage").Packages.Ease)
 
-local Backdrop = require(script.Parent.Backdrop)
 local Looks = require(script.Parent.Looks)
+local Sky = require(script.Parent.Sky)
 
 local DAY = 16 * 60 -- seconds from morning to morning
 local MORNING, EVENING = 9.3, 16.7
-local STARS = { 40, 80, 120 } -- by quality
 
 local Light = {}
 Light.__index = Light
@@ -43,7 +43,7 @@ local function make(class: string, parent: Instance, props: { [string]: any }?):
 end
 
 -- screen: Screen.luau, for grain and vignette
-function Light.new(steps: any, prefs: any, screen: any)
+function Light.new(steps: any, prefs: any, screen: any, beat: any)
 	local terrain = workspace:FindFirstChildOfClass("Terrain")
 	local self = setmetatable({
 		Now = nil :: any,
@@ -57,14 +57,13 @@ function Light.new(steps: any, prefs: any, screen: any)
 		_pushes = {}, -- in order: { name, change, share, goal, speed }
 		_written = {}, -- [instance] = { [property] = value }
 		_clock = DAY * 0.3,
-		_air = make("Atmosphere", Lighting),
-		_sky = make("Sky", Lighting, { CelestialBodiesShown = false, StarCount = 0 }),
+		_air = make("Atmosphere", Lighting, { Haze = 0, Glare = 0 }),
 		_bloom = make("BloomEffect", Lighting),
 		_grade = make("ColorCorrectionEffect", Lighting),
 		_depth = make("DepthOfFieldEffect", Lighting, { Enabled = false }), -- both are on by themselves otherwise
 		_rays = make("SunRaysEffect", Lighting, { Enabled = false }),
 		_clouds = terrain and make("Clouds", terrain),
-		_backdrop = Backdrop.new(steps),
+		Sky = Sky.new(steps, beat),
 	}, Light)
 	return self
 end
@@ -82,6 +81,7 @@ function Light:Look(look: any, seconds: number?)
 	self._from = if self._to and seconds ~= 0 then self:_base() else wanted
 	self._to = wanted
 	self._time, self._length = 0, if self.Now then seconds or 1.5 else 0
+	self.Sky:Show(wanted, self._length)
 	self:_wake()
 	if self._length == 0 then
 		self:_draw(0)
@@ -114,7 +114,7 @@ end
 
 function Light:Quality(level: number)
 	self._level = level
-	self._backdrop:Stars(STARS[level])
+	self.Sky:Quality(level)
 	if self._to then
 		self:_draw(0)
 	end
@@ -128,7 +128,7 @@ function Light:_base(): any
 	end
 	local now = {}
 	for key, value in to do
-		if key ~= "id" then
+		if key ~= "id" and key ~= "paint" then
 			now[key] = mix(from[key], value, u)
 		end
 	end
@@ -190,6 +190,7 @@ function Light:_draw(dt: number)
 		now.shift = base.shift:Lerp(Color3.new(1, 0.78, 0.5), gold * 0.6)
 		now.tint = base.tint:Lerp(Color3.new(1, 0.96, 0.89), gold)
 		now.low = base.low:Lerp(Color3.new(1, 0.88, 0.72), gold * 0.7)
+		now.wash = gold * 0.35
 	end
 	if #self._pushes > 0 then
 		if now == base then
@@ -235,10 +236,7 @@ function Light:_apply(look: any)
 	})
 	self:_write(self._air, {
 		Color = look.air,
-		Decay = look.air2,
 		Density = look.dense,
-		Haze = look.haze,
-		Glare = look.glare,
 		Offset = look.offset,
 	})
 	if self._clearFails == nil then
@@ -274,19 +272,7 @@ function Light:_apply(look: any)
 	})
 	self._screen:Grain(look.grain)
 	self._screen:Vignette(look.vignette)
-	-- The sky is one panel: painted again only when its colours moved.
-	local key = {}
-	for index, name in { "top", "high", "low", "ground", "sun", "sunSize", "sunGlow", "stars" } do
-		key[index] = look[name]
-	end
-	local last = self._paint
-	for index, value in key do
-		if not last or last[index] ~= value then
-			self._paint = key
-			self._backdrop:Paint(look)
-			break
-		end
-	end
+	self.Sky:Draw(look)
 end
 
 return Light

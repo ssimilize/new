@@ -490,6 +490,19 @@
       "at": "2026-12-23T07:23Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D22",
+      "question": "The owner approves the core loop",
+      "choice": "Jump, climb, pick a nest, dive with the egg, hatch, feed, jump higher; worlds per session, Big Mama, pile, wind and wishes per day, starbirth in the long run",
+      "why": "Shown to the owner in plain words on 2026-12-23 with the question whether this is the loop they want; the answer was: Keep building",
+      "pillar": "weight",
+      "options": [],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-23T08:45Z",
+      "reopened": 0,
+      "owner_locked": true
     }
   ]
 }

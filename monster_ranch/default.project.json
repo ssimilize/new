@@ -27,6 +27,9 @@
 				"Seesaw": {
 					"$path": "systems/seesaw/src/shared"
 				},
+				"WorldToon": {
+					"$path": "systems/world_toon/src/shared"
+				},
 				"Worlds": {
 					"$path": "systems/worlds/src/shared"
 				}
@@ -77,8 +80,20 @@
 				},
 				"Systems": {
 					"$className": "Folder",
+					"Flight": {
+						"$path": "systems/flight/src/client"
+					},
+					"Pets": {
+						"$path": "systems/pets/src/client"
+					},
+					"Seesaw": {
+						"$path": "systems/seesaw/src/client"
+					},
 					"WorldToon": {
 						"$path": "systems/world_toon/src/client"
+					},
+					"Worlds": {
+						"$path": "systems/worlds/src/client"
 					}
 				},
 				"Boot": {

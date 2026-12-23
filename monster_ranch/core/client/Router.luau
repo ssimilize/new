@@ -37,6 +37,7 @@ function Router.new(kernel)
 		_open = {}, -- [name] = true
 		_turn = {}, -- [name] = how often it opened or closed: an old Hide may not hide a new Show
 		_current = nil,
+		_small = {}, -- names of the open ones that are not modal, in the order they opened
 		Layer = nil,
 		Presenter = nil,
 		Opened = Signal.new(), -- (name, params)
@@ -127,6 +128,9 @@ function Router:Open(name: string, params: any?)
 		screen.Close()
 	end
 	self._open[name] = true
+	if not modal and not table.find(self._small, name) then
+		table.insert(self._small, name)
+	end
 	self:_nextTurn(name)
 	screen.Root.Visible = true
 	self:_present("Show", screen.Root, { name = name, modal = modal, params = params, swap = swap })
@@ -142,6 +146,10 @@ function Router:_close(name: string, swap: boolean)
 		return
 	end
 	self._open[name] = nil
+	local small = table.find(self._small, name)
+	if small then
+		table.remove(self._small, small)
+	end
 	local turn = self:_nextTurn(name)
 	local function done()
 		if self._turn[name] == turn then
@@ -167,6 +175,15 @@ function Router:Close(name: string?)
 	if target then
 		self:_close(target, false)
 	end
+end
+
+-- One step back: the open modal, else what opened last. False when nothing was open.
+function Router:Back(): boolean
+	local target = self._current or self._small[#self._small]
+	if target then
+		self:_close(target, false)
+	end
+	return target ~= nil
 end
 
 function Router:Toggle(name: string, params: any?)

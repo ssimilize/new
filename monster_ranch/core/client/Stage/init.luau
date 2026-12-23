@@ -12,10 +12,11 @@
 		Stage.ToBeat(every?) -> seconds       until the next beat (or eighth: 0.5, bar: 4)
 		Stage.Fx                              :Burst :Wave :Loop :Trail                                       Fx, Effects
 		                                      :Fly :Pop :Flash :Lines :Edge :Confetti                             Screen
-		Stage.Light                           :Look :Push .deep .Now                                      Light, Looks
+		Stage.Light                           :Look :Push .deep .Now .Sky                                Light, Looks, Sky
 		Stage.Moment(name, where, options)    sound, effect, lens, held picture and buzz in one: "land.giant",
 		                                      "bang", "legendary" ...                                         Moments
-		Stage.World(id, seconds?)             light, dust and music of a world together
+		Stage.World(id, seconds?)             light, sky, dust and music of a world together
+		Stage.Ahead(id, zone?)                paints that world's sky in the background, before the player gets there
 		Stage.Sound                           :Play :Note :Loop :Names                                  Sound, Sounds
 		Stage.Band                            :World :Energy :Drop :Hush :Bang :Resume :Hit :Duck :Chord        Band
 		Stage.Buzz("light" | "medium" | "heavy")                                                                Buzz
@@ -34,6 +35,7 @@ local Buzz = require(script.Buzz)
 local Camera = require(script.Camera)
 local Fx = require(script.Fx)
 local Light = require(script.Light)
+local Looks = require(script.Looks)
 local Moments = require(script.Moments)
 local Quality = require(script.Quality)
 local Screen = require(script.Screen)
@@ -155,6 +157,11 @@ function Stage.World(id: string, seconds: number?)
 	Stage.Band:World(id)
 end
 
+-- zone: of the Deep Sky
+function Stage.Ahead(id: string, zone: number?)
+	Stage.Light.Sky:Ahead(if zone then Stage.Light.deep(id, zone) else Looks[id])
+end
+
 function Stage.Attach(kernel: any)
 	local prefs, steps = kernel.Prefs, kernel.Steps
 
@@ -194,7 +201,7 @@ function Stage.Attach(kernel: any)
 			return screen[name](screen, ...)
 		end
 	end
-	local light = Light.new(steps, prefs, screen)
+	local light = Light.new(steps, prefs, screen, beat)
 	Stage.Fx = fx
 	Stage.Light = light
 

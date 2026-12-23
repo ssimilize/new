@@ -659,6 +659,11 @@ function Critter:Gulp(size: number?)
 end
 
 -- Positive presses her flat, negative pulls her tall; she springs back by herself.
+-- No sound, no dust, no shaking ground from her while somebody else tells the story.
+function Critter:Quiet(on: boolean)
+	self.quiet = on
+end
+
 function Critter:Squash(amount: number)
 	self.squashV -= amount * 3 * self.pace * TAU * 1.95
 	self.now = true

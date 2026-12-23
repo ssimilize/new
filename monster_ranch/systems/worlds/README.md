@@ -55,15 +55,21 @@ local reached = ctx:GetSystem("Worlds"):Reach(player, 104.2)
 | `systems/world_<id>/` | | one pack for each world: recipes, landmark, floor, islands, moments. **Extension point: a row in `content/Worlds` and its pack** |
 | `src/client/Screens/Tower.luau` | no | the whole tower as one picture, with the medals of the zones |
 
-## For the client builder
+## The client
 
-- **Touch.** Nothing to touch in the sky. On the result card: how many metres were missing to the next floor and one thing that would have done it (`Rules.missing`).
-- **Client API**: `design/CLIENTS.md` section 7, with the Stack and the world packs. Flight never builds sky, this system never moves the flyer.
-- Build the next world while the current one is crossed, a few pieces a frame, never in one step; keep two; take down behind. The first flight shows silhouettes except its start and the Moon.
-- **Cues** `Entered { place, art, rule }`: music, light and interface skin change on it within a second (`content/Worlds` has sky and skin). `Opened`: banner and fanfare, at the top of the climb, over the running flight.
-- **Needed from the world building**: a chunk that can be built over several frames, taken down and counted; silhouettes; recolouring a chunk; the landmark on a spiral way. From the stage: sky, haze, sun and
-  night blended between two worlds; a music change on the beat. From the kit: a banner, a skin that recolours panels.
-- Screens: `Tower`.
+| File | Holds |
+|---|---|
+| `src/client/init.luau` | `Begin Climb Turn Fall Home Items Rule Here`; which floor breaks when; cues `Entered`, `Opened` |
+| `src/client/Banner.luau` | the name of a world: big and letter by letter the first time, small afterwards |
+| `src/client/Vista.luau` | eight small worlds in the sky behind the tower: the real ones hide behind the first ceiling. They rush up at the launch |
+| `src/client/Screens/Tower.luau` | the whole tower: star value, nest (2/4), own record flag, shadows with their height, medals of the zones; tap a floor for who lives there |
+| `src/shared/Kit/plain.luau` | four recipes for each world without a pack. **When a pack arrives, take its id out of `WORLDS` there** |
+
+- One gate = one frame: `Stack:Burst`, `Stage.World`, `UI.Skin`, `Entered`, `Band:Bang`, `Stage.Moment("floor")`, on the beat.
+- A floor above `profile.Worlds.open` holds first: `Climb` returns 1 (two beats), the caller stops its course clock so long.
+  `Begin(way, { opens = false })` never holds. `open` is read at the launch: the server raises it during the flight.
+- Two gates closer than 0.9 s (the warp): only burst, light and skin.
+- See it: `python tools/shot.py worlds/tower --strip 2 --size 568x320`, `worlds/plain`, `world_toon/climb`.
 
 ## Tests to write
 
@@ -76,4 +82,4 @@ Server:
 - a height above `LAST_PLACE`, NaN or a negative one leaves the save whole
 - a client has no action here at all; `Flight.Top` with a forged height opens what the server computed
 - a save whose `open` is above what `best` says after a floor was tuned keeps it
-Client: `Show` from 0 to the Moon and back ten times: instances return to the start, never more than two worlds; every world and all eight rules drawn once; reduced motion; banner in three languages.
+Client (`tests/client.spec.luau`, `core/tests/Stack.spec.luau`): gates on the beat, the hold once, home through the same floors, warp and rule, ten flights without a leak, the Tower screen in three languages. Missing: reduced motion.

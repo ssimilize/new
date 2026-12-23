@@ -1,7 +1,7 @@
 local Forms = require(script.Parent.Parent.Forms)
 
 return {
-	["foil/island"] = {
+	["foil/fx_island"] = {
 		landmark = true,
 		make = function(make)
 			local Shape, c = make.Shape, make.colours
@@ -28,7 +28,7 @@ return {
 			})
 		end,
 	},
-	["foil/tree"] = function(make)
+	["foil/fx_tree"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local tree =
 			Shape.slab(Shape.Outline.cloud(9.4, 8, 6, 4), 0.1, { puff = 2.5, rings = 4, colour = 0x39E39B })
@@ -45,7 +45,7 @@ return {
 		)
 		return make.Craft.foil(tree, { seed = 2, wrinkles = 16, fine = 0.24 })
 	end,
-	["foil/rock"] = function(make)
+	["foil/fx_rock"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local rock =
 			Shape.slab(Shape.Outline.star(5, 3, 1.7, 0.9), 0.1, { puff = 1.5, rings = 6, colour = c.accent })
@@ -53,7 +53,7 @@ return {
 				:Move(0, 2.4, 0)
 		return make.Craft.foil(rock, { seed = 3, wrinkles = 26 })
 	end,
-	["foil/cloud"] = function(make)
+	["foil/fx_cloud"] = function(make)
 		local cloud = make.Shape.slab(
 			make.Shape.Outline.cloud(12, 6.4, 5, 3),
 			0.1,
@@ -61,7 +61,7 @@ return {
 		)
 		return make.Craft.foil(cloud, { seed = 4, wrinkles = 18, fine = 0.24 })
 	end,
-	["foil/gate"] = function(make)
+	["foil/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		-- A ring balloon, its seam inside and outside.
 		local ring = Shape.tube(
@@ -73,7 +73,7 @@ return {
 		)
 		return make.Craft.foil(ring, { unit = 10, bulbs = 0.095, wrinkles = 8, fine = 0.4, gloss = 2 })
 	end,
-	["foil/lamp"] = function(make)
+	["foil/fx_lamp"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local lamp = Shape.lathe(
 			{ { 0, 0 }, { 1.4, 0 }, { 1.5, 0.5 }, { 0.5, 1.1 }, { 0.3, 5.6 }, { 0, 5.7 } },
@@ -94,7 +94,7 @@ return {
 			wrinkles = 10,
 		})
 	end,
-	["foil/house"] = {
+	["foil/fx_house"] = {
 		landmark = true,
 		make = function(make)
 			local Shape, c = make.Shape, make.colours

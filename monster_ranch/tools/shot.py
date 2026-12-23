@@ -6,7 +6,7 @@
     python tools/shot.py some/file.luau --gif --size 568x320
 
 Prints the path of every PNG (and of the strip and the GIF), or what went wrong. tools/snapshot/README.md says
-how to write a scene. At most two pictures are drawn at the same time on this PC; a third waits for its turn.
+how to write a scene. At most four pictures are drawn at the same time on this PC; a fifth waits for its turn.
 """
 
 from __future__ import annotations
@@ -28,8 +28,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT = ROOT / "tools/snapshot"
 ART = Path("C:/Users/sim/Documents/monster ranch/monster-ranch-idle/art")
 LUNE = Path.home() / ".rokit/bin/lune.exe"
-SLOTS = 2
-WAIT = 180  # seconds to wait for a slot
+SLOTS = 4
+WAIT = 900  # seconds to wait for a slot
 LUNE_LIMIT, DRAW_LIMIT = 120, 90  # seconds after which a run is given up
 
 

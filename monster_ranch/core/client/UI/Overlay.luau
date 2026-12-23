@@ -831,8 +831,8 @@ function Overlay.attach(dimGui: any)
 		end
 		if Env.Layer.Top:FindFirstChild("Ask") and Overlay.cancel then
 			Overlay.cancel()
-		elseif Env.kernel.Router:Current() then
-			Env.kernel.Router:Close()
+		else
+			Env.kernel.Router:Back()
 		end
 	end)
 end

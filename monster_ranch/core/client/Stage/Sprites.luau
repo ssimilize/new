@@ -11,7 +11,7 @@
 	a sticker of it, `shade` the darker lower half.
 ]]
 
-local AssetService = game:GetService("AssetService")
+local Picture = require(script.Parent.Picture)
 
 local SIZE = 64
 local BUDGET = 0.002 -- seconds a frame
@@ -410,21 +410,11 @@ function Sprites.new()
 		end
 		for _, name in names do
 			local pixels = Sprites.draw(name, between)
-			local ok = pcall(function()
-				local service = AssetService :: any
-				local size = Vector2.new(SIZE, SIZE)
-				local image = service:CreateEditableImage({ Size = size })
-				image:WritePixelsBuffer(Vector2.zero, size, pixels)
-				local result, content =
-					service:CreateDataModelContentAsync((Content :: any).fromObject(image))
-				if result == (Enum :: any).CreateContentResult.Success then
-					self._ready[name] = content
-				end
-				image:Destroy()
-			end)
-			if not ok then
+			local content = Picture.from(pixels, SIZE)
+			if not content then
 				return -- images may not be made here: the built-in files do it
 			end
+			self._ready[name] = content
 			task.wait()
 			started = os.clock()
 		end

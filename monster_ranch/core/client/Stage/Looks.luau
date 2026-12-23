@@ -5,12 +5,15 @@
 	  clock, latitude   where the sun stands       bright, exposure    strength of the sun, of the picture
 	  shade, indoor     colour of shadows outside, under a roof        shift  tint on what the sun hits
 	  soft              softness of shadows        mirror              how much sky the shiny things show
-	  air, air2         colour of the haze, and away from the sun      dense, haze, glare, offset, clear   (Atmosphere)
+	  air               colour far things fade into                    dense, offset, clear   (Atmosphere). Its Haze stays 0:
+	                    the smallest bit of it would cover the painted sky
 	  bloom, bloomSize, bloomFrom                  rays                sunbeams
 	  light, contrast, colour, tint                colour correction (colour = saturation)
 	  blurFar, blurNear, focus, sharp              depth of field
-	  top, high, low, ground                       the painted sky: overhead, above the horizon, at it, below it
-	  stars             0 to 1                     sun, sunSize, sunGlow   the disc in the painted sky
+	  top, high, low, ground                       the air: overhead, above the horizon, at it, below it. The painters of
+	                    Sky/ begin with them; wash (0 to 1) is how much of them lies over the painted sky
+	  stars             0 to 1, painted in         sun, sunGlow   the light around the sun     sunSize   0 = it has gone
+	  shades            1 = the sun wears its sunglasses
 	  clouds, cloudColour                          drift               share of the slow day (0 = the sun stands still)
 	  grain, vignette                              the old film
 
@@ -35,8 +38,6 @@ local BASE = {
 	soft = 0.3,
 	mirror = 0.5,
 	dense = 0.26,
-	haze = 1.2,
-	glare = 0.1,
 	offset = 0.1,
 	clear = 120,
 	bloom = 0.35,
@@ -52,7 +53,9 @@ local BASE = {
 	focus = 60,
 	sharp = 60,
 	stars = 0,
-	sunSize = 0.1,
+	wash = 0,
+	shades = 0,
+	sunSize = 1,
 	sunGlow = 0.5,
 	clouds = 0,
 	cloudColour = WHITE,
@@ -69,9 +72,7 @@ local OWN: { [string]: any } = {
 		contrast = 0.1,
 		colour = 0.04,
 		dense = 0.2,
-		haze = 0.6,
 		clear = 260,
-		sunSize = 0.15,
 		sunGlow = 0.35,
 		shade = rgb(0x8FA6D8),
 		drift = 1,
@@ -87,7 +88,6 @@ local OWN: { [string]: any } = {
 		colour = 0.1,
 		shade = rgb(0xC79BE6),
 		shift = rgb(0xFFC9E8),
-		haze = 2,
 		sunGlow = 0.9,
 	},
 	-- A lamp on a modelling table: low warm sun, long soft shadows, no shine.
@@ -102,9 +102,7 @@ local OWN: { [string]: any } = {
 		shade = rgb(0xB08A86),
 		shift = rgb(0xFFD3A0),
 		dense = 0.34,
-		haze = 2.2,
 		bloom = 0.15,
-		sunSize = 0.13,
 	},
 	-- Nursery light: high, milky, nothing dark anywhere.
 	plush = {
@@ -117,7 +115,6 @@ local OWN: { [string]: any } = {
 		colour = 0.08,
 		shade = rgb(0xC3B3DA),
 		dense = 0.36,
-		haze = 2.4,
 		clear = 60,
 		bloom = 0.45,
 		bloomFrom = 1.2,
@@ -134,13 +131,10 @@ local OWN: { [string]: any } = {
 		shade = rgb(0x8466C8),
 		shift = rgb(0xFF9AD6),
 		dense = 0.32,
-		haze = 2.6,
-		glare = 0.6,
 		bloom = 1.1,
 		bloomSize = 40,
 		bloomFrom = 0.95,
 		stars = 0.5,
-		sunSize = 0.2,
 		sunGlow = 1,
 	},
 	-- Late sun through leaves on wet paint.
@@ -154,7 +148,6 @@ local OWN: { [string]: any } = {
 		shade = rgb(0x5F8C97),
 		shift = rgb(0xFFE08A),
 		dense = 0.34,
-		haze = 1.8,
 		rays = 0.14,
 		sunGlow = 0.8,
 	},
@@ -171,13 +164,11 @@ local OWN: { [string]: any } = {
 		tint = rgb(0xFFF6E3),
 		shade = rgb(0x6E6E74),
 		dense = 0.36,
-		haze = 1.6,
 		clear = 60,
 		bloom = 0.5,
 		bloomFrom = 1.1,
 		grain = 0.45,
 		vignette = 0.42,
-		sunSize = 0.24,
 		sunGlow = 0.25,
 		exposure = 0.5,
 	},
@@ -194,7 +185,6 @@ local OWN: { [string]: any } = {
 		shade = rgb(0xB9B4EA),
 		shift = rgb(0xFFD9C2),
 		dense = 0.44,
-		haze = 2.8,
 		clear = 30,
 		offset = 0.3,
 		bloom = 0.6,
@@ -217,11 +207,9 @@ local OWN: { [string]: any } = {
 		shade = rgb(0x2C3560),
 		indoor = rgb(0x1A2044),
 		dense = 0,
-		haze = 0,
 		bloom = 0.8,
 		bloomFrom = 1.2,
 		stars = 1,
-		sunSize = 0.08,
 		sunGlow = 0.7,
 		exposure = -0.05,
 	},
@@ -234,7 +222,6 @@ for _, world in Worlds.List do
 	look.shade = sky.top:Lerp(sky.haze, 0.45)
 	look.shift = sky.sun
 	look.air = sky.haze
-	look.air2 = sky.horizon
 	look.top = sky.top:Lerp(Color3.new(), 0.12)
 	look.high = sky.top:Lerp(sky.horizon, 0.4)
 	look.low = sky.horizon
@@ -244,10 +231,11 @@ for _, world in Worlds.List do
 		look[key] = value
 	end
 	look.indoor = look.indoor or look.shade:Lerp(Color3.new(), 0.25)
+	look.paint = world.colours -- for the painters; never mixed
 	Looks[world.id] = look
 end
 
-local COLOURS = { "shade", "indoor", "shift", "air", "air2", "top", "high", "low", "ground", "sun" }
+local COLOURS = { "shade", "indoor", "shift", "air", "top", "high", "low", "ground", "sun" }
 
 local made: { [string]: any } = {}
 function Looks.deep(id: string, zone: number): any
@@ -257,12 +245,18 @@ function Looks.deep(id: string, zone: number): any
 	end
 	local look = table.clone(Looks[id])
 	local turn = (0.13 + zone * 0.17) % 1
-	for _, name in COLOURS do
-		local h, s, v = (look[name] :: Color3):ToHSV()
-		local sky = name == "top" or name == "high" or name == "low" or name == "ground"
+	local function turned(colour: Color3, light: number): Color3
+		local h, s, v = colour:ToHSV()
 		-- Greys take on the colour too, or the film would look the same up there.
-		s = math.clamp(s * 0.8 + 0.28, 0, 0.9)
-		look[name] = Color3.fromHSV((h + turn) % 1, s, v * (if sky then 0.42 else 0.85))
+		return Color3.fromHSV((h + turn) % 1, math.clamp(s * 0.8 + 0.28, 0, 0.9), v * light)
+	end
+	for _, name in COLOURS do
+		local sky = name == "top" or name == "high" or name == "low" or name == "ground"
+		look[name] = turned(look[name], if sky then 0.42 else 0.85)
+	end
+	look.paint = {}
+	for name, colour in Looks[id].paint do
+		look.paint[name] = turned(colour, 0.85)
 	end
 	look.id = key
 	look.top = look.top:Lerp(rgb(0x05060F), 0.55)
@@ -292,6 +286,8 @@ Looks.Changes = {
 		low = rgb(0xFFF0A8),
 		ground = rgb(0xFFD978),
 		shift = rgb(0xFFD24A),
+		wash = 0.6,
+		shades = 1,
 		sunGlow = 1,
 		rays = 0.12,
 	},
@@ -302,8 +298,8 @@ Looks.Changes = {
 		contrast = 0.12,
 		tint = rgb(0xD2DCF5),
 		dense = 0.5,
-		haze = 3,
 		air = rgb(0x5C6785),
+		wash = 0.85,
 		top = rgb(0x2B3148),
 		high = rgb(0x465070),
 		low = rgb(0x7D89A8),
@@ -324,16 +320,18 @@ Looks.Changes = {
 		high = rgb(0x1D1B4E),
 		low = rgb(0x4B3D8C),
 		ground = rgb(0x2A2458),
+		wash = 1,
 		sunGlow = 0,
+		sunSize = 0,
 	},
 	-- First visit of the day: low warm sun.
 	morning = {
 		clock = 7.2,
 		shift = rgb(0xFFC27A),
 		tint = rgb(0xFFF1DC),
-		haze = 2.4,
 		dense = 0.36,
 		air = rgb(0xFFE3BF),
+		wash = 0.45,
 		high = rgb(0x9CD3FF),
 		low = rgb(0xFFE0B0),
 		rays = 0.12,

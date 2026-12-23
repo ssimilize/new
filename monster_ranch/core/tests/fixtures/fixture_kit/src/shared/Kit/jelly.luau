@@ -1,7 +1,7 @@
 local Forms = require(script.Parent.Parent.Forms)
 
 return {
-	["jelly/island"] = {
+	["jelly/fx_island"] = {
 		landmark = true,
 		make = function(make)
 			local c = make.colours
@@ -32,7 +32,7 @@ return {
 			)
 		end,
 	},
-	["jelly/tree"] = function(make)
+	["jelly/fx_tree"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		-- Gumdrops on a stick.
 		local tree = Shape.new()
@@ -57,14 +57,14 @@ return {
 		end, { sides = 10, smooth = 2, cap = "round", colour = c.accent }))
 		return make.Craft.jelly(tree, { unit = 8, bubbles = 6 })
 	end,
-	["jelly/rock"] = function(make)
+	["jelly/fx_rock"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local rock =
 			Shape.ball(Vector3.new(4.6, 3.4, 4), 5, 3.4):Paint(c.accent):Turn(0, 20, 0):Move(0, 1.6, 0)
 		rock:Add(Shape.ball(Vector3.new(2.6, 2.2, 2.5), 4, 3.4):Paint(c.second):Turn(8, -30, 0), 2.8, 1, 1.2)
 		return make.Craft.jelly(rock, { gloss = 3 })
 	end,
-	["jelly/cloud"] = function(make)
+	["jelly/fx_cloud"] = function(make)
 		local cloud = make.Shape.puff({
 			{ 0, 0.4, 0, 2.6 },
 			{ 3.1, -0.2, 0.3, 2 },
@@ -74,7 +74,7 @@ return {
 		}, { detail = 6, blend = 0.35, colour = 0xFFC9EC })
 		return make.Craft.jelly(cloud, { glow = make.colours.second, bubbles = 9, gloss = 4 })
 	end,
-	["jelly/gate"] = function(make)
+	["jelly/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local ring = Shape.tube(
 			Forms.ring(26, function(a)
@@ -85,7 +85,7 @@ return {
 		)
 		return make.Craft.jelly(ring, { unit = 9, glow = c.accent, gloss = 5, bubbles = 14, core = 0.35 })
 	end,
-	["jelly/lamp"] = function(make)
+	["jelly/fx_lamp"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local lamp = Shape.lathe(
 			{ { 0, 0 }, { 1.4, 0 }, { 1.5, 0.4 }, { 1.1, 0.8 }, { 0, 0.95 } },
@@ -103,7 +103,7 @@ return {
 		local heart = Shape.ball(1.3, 3):Paint(0xFFF2B0):Move(0, 6.6, 0)
 		return make.Craft.pieces(pieces, { make.Craft.piece(heart, "Neon", { light = true }) })
 	end,
-	["jelly/house"] = {
+	["jelly/fx_house"] = {
 		landmark = true,
 		make = function(make)
 			local Shape, c = make.Shape, make.colours

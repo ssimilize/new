@@ -3,6 +3,7 @@
 
 		local remove = Hud:Add{ id = "jar", slot = "topLeft", order = 1, modes = { "ranch" }, build = function() return ... end }
 		Hud:Mode("flight")          ranch flight show off: what does not belong to the mode slides out
+		Hud:Aside("hatch", true)    everything steps aside as long as somebody asks for it, whatever the mode
 		Hud.Current()               the mode (Live)
 		Hud:Find("jar")             the control, for things that fly into it
 
@@ -46,6 +47,7 @@ local SLOTS = {
 }
 
 local items: { [string]: any } = {}
+local aside: { [string]: boolean } = {}
 local layer: any = nil
 local arrange: () -> ()
 
@@ -55,7 +57,7 @@ function Hud.scale(size: Vector2): number
 end
 
 local function visible(item: any, mode: string): boolean
-	return mode ~= "off" and (item.modes == nil or table.find(item.modes, mode) ~= nil)
+	return mode ~= "off" and next(aside) == nil and (item.modes == nil or table.find(item.modes, mode) ~= nil)
 end
 
 local function slotOf(item: any): string
@@ -221,6 +223,14 @@ function Hud.Mode(_, mode: string)
 	)
 	if Hud.Now() ~= mode then
 		Hud.Now(mode)
+		refresh()
+	end
+end
+
+function Hud.Aside(_, who: string, on: boolean)
+	local before = next(aside) ~= nil
+	aside[who] = if on then true else nil
+	if (next(aside) ~= nil) ~= before then
 		refresh()
 	end
 end

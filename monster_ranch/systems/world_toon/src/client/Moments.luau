@@ -1,0 +1,110 @@
+--[[
+	Moments of Toon Meadows, in the order in which a climb meets them. Everything follows the course clock (`since` =
+	seconds until the flyer is there, negative before), so it is always in the right place when the flyer comes, also after
+	a pause. 22 studs around the way stay free.
+]]
+
+type Any = any
+
+local TAU = 2 * math.pi
+
+-- Seven geese practise a ring in the air. Then somebody comes.
+local GEESE = 7
+local geese = {
+	name = "geese",
+	at = 0.2,
+	build = function(place: Any, _: Any, at: Any)
+		at.data.flock = {}
+		for index = 1, GEESE do
+			at.data.flock[index] = {
+				body = place:Put("toon/goose", at.cframe, { scale = 1.25, shadow = false }),
+				left = place:Put("toon/goose_wing", at.cframe, { scale = 1.25, shadow = false }),
+				right = place:Put("toon/goose_wing", at.cframe, { scale = 1.25, shadow = false }),
+			}
+		end
+	end,
+	step = function(_place: Any, at: Any, since: number, beat: number)
+		if since > 3 or since < -7 then
+			return
+		end
+		local fright = math.max(0, since + 0.55)
+		for index, goose in at.data.flock do
+			local a = index / GEESE * TAU + beat * 0.16
+			local wild = index * 2.4
+			local radius = 25 + 3 * math.sin(beat * math.pi / 2) + 46 * fright
+			-- In formation they fly around the ring; frightened ones tumble head over heels.
+			local cframe = at.cframe
+				* CFrame.Angles(0, 0, a)
+				* CFrame.new(radius, 0, math.sin(wild) * 26 * fright)
+				* CFrame.Angles(math.rad(-90) + fright * (5 + index % 3), 0, fright * wild)
+			goose.body:PivotTo(cframe)
+			local flap = math.sin((beat * (1 + math.min(fright, 1) * 3) + index * 0.2) * TAU) * 0.7
+			goose.right:PivotTo(cframe * CFrame.new(2.2, 0.8, 0) * CFrame.Angles(0, 0, flap))
+			goose.left:PivotTo(
+				cframe * CFrame.new(-2.2, 0.8, 0) * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(0, 0, flap)
+			)
+		end
+	end,
+}
+
+-- The windmill whose nose is its hub. Its sails sweep over the way; when the flyer comes there is just a gap.
+local ARM = 58 -- from the way to the hub
+local mill = {
+	name = "windmill",
+	at = 0.5,
+	build = function(place: Any, _: Any, at: Any)
+		local look = at.cframe.LookVector
+		local flat = Vector3.new(look.X, 0, look.Z).Unit
+		-- Level, square to the way, on the side of the tower.
+		local side = look:Cross(Vector3.yAxis).Unit
+		if side:Dot(at.cframe.Position) > 0 then
+			side = -side
+		end
+		local hub = at.cframe.Position + side * ARM
+		-- No island stands in its way.
+		for _, isle in place.Data.isles or {} do
+			if (isle.at - hub).Magnitude < 100 then
+				place:Clear(isle.at, 26)
+			end
+		end
+		-- It bends down to whoever comes: its front looks along the way.
+		at.data.hub = CFrame.lookAt(hub, hub + look:Lerp(flat, 0.15))
+		place:Put("toon/mill", at.data.hub, {})
+		at.data.sails = place:Put("toon/mill_sails", at.data.hub, { shadow = false })
+	end,
+	step = function(_place: Any, at: Any, since: number)
+		if since < 5 and since > -9 then
+			at.data.sails:PivotTo(
+				at.data.hub * CFrame.new(0, 0, 4) * CFrame.Angles(0, 0, math.pi / 4 + since * math.pi / 4)
+			)
+		end
+	end,
+}
+
+-- The washing of a giant. One flies in at a leg and out at the waist.
+local laundry = {
+	name = "underpants",
+	at = 0.78,
+	build = function(place: Any, _: Any, at: Any)
+		at.data.pants = place:Put("toon/pants", at.cframe, { shadow = false })
+		at.data.line = at.cframe * CFrame.new(31, 47, -30)
+		place:Put("toon/laundry", at.data.line, { shadow = false })
+		for side = -1, 1, 2 do
+			place:Put(
+				"toon/puffy",
+				CFrame.new((at.data.line * CFrame.new(side * 92, 8, 0)).Position),
+				{ shadow = false }
+			)
+		end
+	end,
+	step = function(_place: Any, at: Any, since: number, beat: number)
+		if since < 5 and since > -9 then
+			local wind = math.sin(beat * math.pi / 2)
+			at.data.pants:PivotTo(
+				at.cframe * CFrame.Angles(0.03 * wind, 0.04 * math.sin(beat * 1.1), 0.03 * wind)
+			)
+		end
+	end,
+}
+
+return { geese, mill, laundry } :: { Any }

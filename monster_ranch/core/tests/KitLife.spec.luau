@@ -3,6 +3,7 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local V, C = t.Roblox.Vector3.new, t.Roblox.CFrame.new
 	t.Loader.mount("core/tests/fixtures")
+	t.Loader.Loose["core/client/World/Life.luau"] = true -- one test changes the names it sees
 
 	local function client()
 		local h = t.TestKernel.new({ systems = {} })
@@ -80,7 +81,7 @@ return function(t)
 
 		it("clay moves in twelve poses a second", function()
 			local c, Life = client()
-			local part = block(c, C(0, 10, -30), "clay/tree")
+			local part = block(c, C(0, 10, -30), "clay/fx_tree")
 			Life:Add(part, { spin = 1, period = 4 })
 			local poses, last = 0, part.CFrame
 			for _ = 1, 120 do
@@ -95,7 +96,7 @@ return function(t)
 
 		it("follows a thing of the kit when the plain one becomes the real one, and lamps run", function()
 			local c, Life, World = client()
-			local lamp = World.Kit:Put("foil/lamp", C(0, 8, -30))
+			local lamp = World.Kit:Put("foil/fx_lamp", C(0, 8, -30))
 			Life:Add(lamp, { sway = 5, blink = 1, period = 2 })
 			c:Advance(3, 1 / 60)
 			local part = lamp:FindFirstChild("1")
@@ -121,10 +122,10 @@ return function(t)
 
 		it("forgets what is destroyed, stopped or given back", function()
 			local c, Life, World = client()
-			World.Kit:Put("toon/rock", C(0, 0, 0))
+			World.Kit:Put("toon/fx_rock", C(0, 0, 0))
 			c:Advance(2, 1 / 30)
 			local gone, stopped = block(c, C(0, 10, -30)), block(c, C(5, 10, -30))
-			local dropped = World.Kit:Put("toon/rock", C(9, 10, -30))
+			local dropped = World.Kit:Put("toon/fx_rock", C(9, 10, -30))
 			Life:Add(gone, { bob = 1 })
 			local handle = Life:Add(stopped, { bob = 1 })
 			Life:Add(dropped, { bob = 1 })
@@ -174,7 +175,7 @@ return function(t)
 			function bulk:BulkMoveTo(parts)
 				moved = #parts
 			end
-			getfenv(own).workspace = bulk
+			getfenv(own).workspace = bulk -- Life is loaded loosely for this, see the top
 			c:Advance(1, 1 / 60)
 			t.Collect()
 			local before = gcinfo()

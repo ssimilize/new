@@ -233,10 +233,50 @@ function Loader.bytecode(path: string): string
 end
 Loader.files, Loader.dirs = FILES, DIRS -- the scanned sources, for ClientHarness
 
+-- Runs a file with these names as the engine's globals. A chunk with an environment table of its own runs without
+-- Luau's fast calls, many times slower; so the names a file uses stand in front of it as locals instead. Loader.Loose
+-- holds the paths (from the root) of files whose environment a spec wants to change.
+Loader.Loose = {}
+local fast: { [string]: any } = {}
+function Loader.chunk(path: string, env: { [string]: any }): () -> any
+	local name = Loader.chunkName(path)
+	if Loader.Loose[name] then
+		return luau.load(Loader.bytecode(path), { debugName = name, environment = env })
+	end
+	local made = fast[path]
+	if not made then
+		local source, names, met = FILES[path], {}, {}
+		for word in string.gmatch(source, "[%a_][%w_]*") do
+			if not met[word] then
+				met[word] = true
+				if env[word] ~= nil then
+					table.insert(names, word)
+				end
+			end
+		end
+		local head = if #names > 0 then "local " .. table.concat(names, ",") .. "=... " else ""
+		made = {
+			names = names,
+			native = string.find(source, "^%-%-!native") ~= nil,
+			code = luau.compile(head .. source, { optimizationLevel = 2 }),
+		}
+		fast[path] = made
+	end
+	local values = {}
+	for index, key in made.names do
+		values[index] = env[key]
+	end
+	local run = luau.load(made.code, { debugName = name, codegenEnabled = made.native })
+	return function()
+		return run(table.unpack(values, 1, #made.names))
+	end
+end
+
 -- Specs of the boot scripts: pretend a file says something else.
 function Loader.setSource(path: string, source: string)
 	FILES[path] = source
 	bytecode[path] = nil
+	fast[path] = nil
 	moduleCache[path] = nil
 end
 
@@ -275,11 +315,7 @@ function Loader.require(proxy)
 		error("cyclic require: " .. path, 2)
 	end
 	loading[path] = true
-	local chunk = luau.load(Loader.bytecode(path), {
-		debugName = Loader.chunkName(path),
-		environment = makeEnv(proxy),
-	})
-	local ok, result = xpcall(chunk, function(err)
+	local ok, result = xpcall(Loader.chunk(path, makeEnv(proxy)), function(err)
 		return err
 	end)
 	loading[path] = nil
@@ -432,7 +468,7 @@ function Loader.run(proxy, extra: { [string]: any }?)
 	for key, value in extra or {} do
 		env[key] = value
 	end
-	luau.load(Loader.bytecode(path), { debugName = Loader.chunkName(path), environment = env })()
+	Loader.chunk(path, env)()
 end
 
 return Loader
