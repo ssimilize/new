@@ -27,6 +27,22 @@ import struct
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
+import multiprocessing as _mp
+import os as _os
+import sys as _sys
+import threading as _th
+import time as _tm
+
+
+def _leave_with_parent():  # helpers of a process pool stay for ever (110 MB each) when the program that started them is stopped: this ends them
+    while _mp.parent_process() is None:
+        _tm.sleep(0.5)
+    _mp.parent_process().join()
+    _os._exit(1)
+
+
+if "--multiprocessing-fork" in _sys.orig_argv:
+    _th.Thread(target=_leave_with_parent, daemon=True).start()
 
 import numpy as np
 from PIL import Image
