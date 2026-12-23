@@ -116,6 +116,10 @@ end
 local function boot(options)
 	local server = TestKernel.new(options)
 	local player = server:Join()
+	if options.save then
+		options.save(server, player)
+		player = server:Rejoin(player, 1)
+	end
 	local harness = ClientHarness.new(server, player, {
 		viewport = s.size,
 		touch = options.touch,
@@ -203,7 +207,7 @@ function s:Shot(label: string?)
 end
 
 -- The real server and client of some systems: fn(clientHarness, testKernel, player). options.clients = { ids }: only
--- the client halves of these.
+-- the client halves of these. options.save = fn(testKernel, player): changes the save before the client starts.
 function s:Play(options, fn)
 	for _, problem in self.c:Problems() do
 		say("warn", problem)
