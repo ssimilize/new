@@ -69,6 +69,12 @@ return {
 		["A giant foot comes down on the town. Somebody looks out of it."] = "Un pie gigante cae sobre la ciudad. Alguien se asoma desde dentro.",
 		["Giant for a Moment"] = "Gigante por un momento",
 		["A city trembles, until somebody makes light. But your shadow has got claws."] = "Una ciudad tiembla, hasta que alguien enciende la luz. Pero tu sombra tiene garras.",
+		["House of Moths"] = "Casa de polillas",
+		["Paper moths circle your lantern. One of them likes your hair."] = "Polillas de papel rondan tu farol. A una le gusta tu pelo.",
+		["Unfolded"] = "Desplegado",
+		["A lantern opens like a flower, and its petals fly away."] = "Un farol se abre como una flor y sus pétalos echan a volar.",
+		["One Cut"] = "Un solo corte",
+		["Silence. One line through the night. It was only painted on paper."] = "Silencio. Una línea cruza la noche. Solo estaba pintada en papel.",
 	},
 	pt = {
 		-- surge
@@ -139,5 +145,11 @@ return {
 		["A giant foot comes down on the town. Somebody looks out of it."] = "Um pé gigante cai sobre a cidade. Alguém espia lá de dentro.",
 		["Giant for a Moment"] = "Gigante por um momento",
 		["A city trembles, until somebody makes light. But your shadow has got claws."] = "Uma cidade treme, até alguém acender a luz. Mas a sua sombra tem garras.",
+		["House of Moths"] = "Casa das mariposas",
+		["Paper moths circle your lantern. One of them likes your hair."] = "Mariposas de papel rodeiam a sua lanterna. Uma delas gosta do seu cabelo.",
+		["Unfolded"] = "Desdobrado",
+		["A lantern opens like a flower, and its petals fly away."] = "Uma lanterna se abre como uma flor, e as pétalas saem voando.",
+		["One Cut"] = "Um só corte",
+		["Silence. One line through the night. It was only painted on paper."] = "Silêncio. Uma linha atravessa a noite. Ela só estava pintada no papel.",
 	},
 }

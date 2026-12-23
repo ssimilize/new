@@ -9,6 +9,9 @@
 		nod       asleep on her feet
 		dangle    held by the scruff
 		patted    a hand on her head: she ducks a little and likes it
+		still     both hands on what stands before her on the ground
+		draw      low, one hand (her left) at the other hip: before the cut
+		cut       after it: a long step, that arm out and up
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -143,6 +146,62 @@ local Moves: { [string]: any } = {
 		quick = 26,
 		wings = FOLDED,
 		face = "happy",
+	},
+	still = {
+		hand = 0.8,
+		arm = { 34, -10 },
+		elbow = 38,
+		leg = { 0, 5 },
+		neck = -4,
+		quick = 10,
+		wings = FOLDED,
+		face = "sleepy",
+		move = function(t, add)
+			add("waist", 0.8 * sin(t * 1.6))
+			add("neck", -0.8 * sin(t * 1.6))
+		end,
+	},
+	draw = {
+		hand = { 1, 0.6 },
+		arm = { 10, 22 },
+		elbow = 30,
+		leg = { 34, 14 },
+		knee = 62,
+		foot = 24,
+		waist = -16,
+		neck = 12,
+		quick = 26,
+		wings = FOLDED,
+		face = "determined",
+		more = {
+			leftshoulder = v(52, 0, 34),
+			leftelbow = v(48),
+			rightshoulder = v(-12, 0, 24),
+			waist = v(-16, 22, 0),
+			neck = v(12, -18, 0),
+		},
+	},
+	cut = {
+		hand = { 1, 0.3 },
+		arm = { 0, 40 },
+		elbow = 16,
+		leg = { 6, 26 },
+		knee = 8,
+		waist = -4,
+		neck = 6,
+		quick = 60,
+		wings = FOLDED,
+		face = "neutral",
+		more = {
+			leftshoulder = v(12, 0, -100),
+			leftelbow = v(6),
+			rightshoulder = v(-26, 0, 46),
+			lefthip = v(26, 0, -34),
+			leftknee = v(-46),
+			righthip = v(-8, 0, 36),
+			waist = v(-4, 0, -12),
+			neck = v(6, 0, 10),
+		},
 	},
 }
 for name, one in Moves do
