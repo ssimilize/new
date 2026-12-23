@@ -318,6 +318,61 @@ local All: { Dream } = {
 			sunGlow = 0.5,
 		},
 	},
+	{
+		id = "halls",
+		name = "Lost Halls",
+		craft = "plush",
+		song = "moon",
+		set = "lost",
+		ready = false,
+		sky = {
+			top = rgb(0xFFD95A),
+			horizon = rgb(0xFFF1B8),
+			haze = rgb(0xFFE79A),
+			sun = rgb(0xFFFBE6),
+			night = 0,
+		},
+		colours = {
+			base = rgb(0xFFDC5E), -- wallpaper
+			second = rgb(0x2FC4BE), -- the pools
+			third = rgb(0xFFF6DA), -- frames, tiles
+			accent = rgb(0xF0437A), -- socks and swim rings
+			ink = rgb(0x5A3420),
+		},
+		skin = {
+			paper = rgb(0xFFFAE6),
+			main = rgb(0xF0437A),
+			text = rgb(0x5A3420),
+			tones = {
+				paper = { 0xFFFFFF, 0xFFF4CC, 0xE0A92E, 0x5A3420, 0x5A3420 },
+				card = { 0xFFFFFF, 0xFFF8E2, 0xE8CD8A, 0x5A3420, 0x5A3420 },
+				main = { 0xFF7AA2, 0xF0437A, 0xA81F50, 0x5A3420, 0xFFFFFF },
+				soft = { 0x7FE6DE, 0x2FC4BE, 0x178580, 0x5A3420, 0x5A3420 },
+				well = { 0xF6E2A6, 0xFFF1C8, 0x5A3420, 0x5A3420, 0x5A3420 },
+				dark = { 0xFFFFFF, 0xFFEFC2, 0x5A3420, 0x5A3420, 0x5A3420 },
+			},
+		},
+		-- Lamps in the ceiling: light from above, warm, everywhere the same. The shade stays warm, or yellow gets dirty.
+		light = {
+			clock = 12.6,
+			latitude = 28,
+			bright = 1.7,
+			exposure = 0,
+			contrast = 0.08,
+			colour = 0.12,
+			shade = rgb(0xFFE6C4),
+			shift = rgb(0xFFEBB0),
+			dense = 0.1,
+			offset = 0,
+			clear = 420,
+			bloom = 0.4,
+			bloomSize = 26,
+			bloomFrom = 1.3,
+			stars = 0,
+			sunGlow = 0,
+			sunSize = 0,
+		},
+	},
 }
 
 local List: { Dream } = {}

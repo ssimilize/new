@@ -105,6 +105,9 @@
 				"WorldFoil": {
 					"$path": "systems/world_foil/src/shared"
 				},
+				"WorldHalls": {
+					"$path": "systems/world_halls/src/shared"
+				},
 				"WorldJelly": {
 					"$path": "systems/world_jelly/src/shared"
 				},
@@ -298,6 +301,9 @@
 					},
 					"WorldFoil": {
 						"$path": "systems/world_foil/src/client"
+					},
+					"WorldHalls": {
+						"$path": "systems/world_halls/src/client"
 					},
 					"WorldJelly": {
 						"$path": "systems/world_jelly/src/client"
