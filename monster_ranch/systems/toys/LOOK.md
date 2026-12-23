@@ -4,7 +4,7 @@ First read `systems/decor/LOOK.md` (the owner: "push prop quality way further") 
 `few_jelly_2/*.png`, `few_clay_1/*.png`: that is the bar. These things are small in the world and **big in the picture**: a hat sits on a
 giant of forty studs, a food is held before the lens. So: round outlines, a face with a feeling wherever one fits, one joke.
 
-Recipes live in `src/shared/Kit/<world>.luau` (returns `{ ["<world>/food_apple"] = function(make) ... }`), in the craft of their world, with
+Recipes live in `src/shared/Works/<world>.luau` (returns `{ ["<world>/food_apple"] = function(make) ... }`), in the craft of their world, with
 the helpers of `require(script.Parent.Parent.Parent.Decor.Bits)`; look at the head of `systems/decor/src/shared/Works/<world>.luau` for
 how that world makes its bodies and copy the few lines you need. Front is +z, up is +y.
 

@@ -156,9 +156,21 @@ return {
 			})
 		end
 
+		-- The rows of a page; what a season gave her comes first.
+		local function rows(kind: string): { any }
+			local list = {}
+			for _, row in
+				if kind == "hat" then Toys.SeasonHats elseif kind == "toy" then Toys.SeasonToys else {}
+			do
+				if has(kind, row) then
+					table.insert(list, row)
+				end
+			end
+			return table.move(LIST[kind], 1, #LIST[kind], #list + 1, list)
+		end
 		local function card(kind: string, row: any): any
 			local function shut(): boolean
-				return not open(kind, row)
+				return not has(kind, row) and not open(kind, row)
 			end
 			local picture
 			if kind == "trail" then
@@ -268,7 +280,7 @@ return {
 					}),
 					UI.Grid({
 						Items = function()
-							return LIST[kind]
+							return rows(kind)
 						end,
 						Key = function(row)
 							return row.id

@@ -46,7 +46,7 @@ function Rules.price(id: string): number
 end
 
 function Rules.open(id: string, highest: number): boolean
-	return PLACE[Rules.row(id).world] <= highest
+	return (PLACE[Rules.row(id).world] or math.huge) <= highest -- things of a season have no place in the sky
 end
 
 local SHELF = { toy = "toys", hat = "hats", trail = "trails" }

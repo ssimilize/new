@@ -1,4 +1,4 @@
--- Food, toys and hats of Toon Meadows. Everything is built four units wide and made small at the end (see toon).
+-- Food, toys and hats of Toon Meadows. Built four units wide, made small at the end.
 local Bits = require(script.Parent.Parent.Parent.Decor.Bits)
 
 local GOLD, INK, WHITE = Bits.GOLD, Bits.INK, Bits.WHITE
@@ -13,7 +13,6 @@ end
 local function line(...)
 	return Bits.line(Shape, ...)
 end
--- A face laid on a body at x, y.
 local function smile(body, into, size, x, y, options)
 	return on(body, Bits.face(Shape, size, options), x, y, into)
 end
@@ -32,7 +31,6 @@ local function P(text, side)
 	return out
 end
 
--- Turned on a lathe.
 local function pot(text, colour, sides, wave)
 	return Bits.open(Shape, P(text), colour, sides or 22, 1, { soft = 180, wave = wave })
 end
@@ -45,7 +43,6 @@ local function limb(text, radius, colour, side, sides)
 	)
 end
 
--- Thick in its middle.
 local function leaf(text, wide, colour, side)
 	return Shape.tube(P(text, side), function(t)
 		return wide * (0.25 + 0.75 * math.sin(math.min(1, t * 0.86 + 0.12) * math.pi))
@@ -88,7 +85,7 @@ local function toon(size, shape, face, options)
 	return { Craft.piece(shape:Add(face):Scale(size), "SmoothPlastic") }
 end
 
--- Two dots and a smile for those who only live there. glass: a lens for sunglasses.
+-- For those who only live there. glass: a lens for sunglasses.
 local function tiny(size, x, y, z, glass)
 	local out = disc(1.3, 1.5, INK, 10):Warp(function(a, b, c)
 		return a, math.min(b, b * 0.2) - 0.75, c
@@ -164,7 +161,7 @@ local Kit = {
 		for _, at in P("-1.05 3.05 0.5, 0.3 0.85 0.55, -0.25 0.45 0.4") do
 			on(carrot, disc(at[3], 0.13, 0xD9571C, 10), at[1], at[2], face, 0.03)
 		end
-		return toon(FOOD, carrot, face)
+		return toon(0.46, carrot, face)
 	end,
 
 	-- A cell so full of honey that it licks its own lips, and a bee that had some too.
@@ -198,7 +195,7 @@ local Kit = {
 		end, INK)
 		cel(bee:Add(small)):Add(tiny(0.18, -0.02, 0.05, 0.53))
 		face:Add(bee:Turn(0, 0, -12), 1.2, 4.45, 0.1)
-		return toon(FOOD, wax, face, { floor = 0 })
+		return toon(0.43, wax, face, { floor = 0 })
 	end,
 
 	-- Laughs whatever happens to it. Behind: a plaster from the last pet that had it in its teeth.
@@ -216,7 +213,7 @@ local Kit = {
 		end
 		face:Calm(0.9):Turn(0, 180, 0)
 		smile(skin, face, 2.3, 0, 0.1, { mood = "laugh" })
-		return toon(FOOD, skin, face, { trim = false })
+		return toon(0.48, skin, face, { trim = false })
 	end,
 
 	-- A pan that wants to be a flying saucer. Its pilot is an egg.

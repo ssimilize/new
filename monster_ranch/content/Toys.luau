@@ -87,14 +87,54 @@ hat("moon", "helmet", "Goldfish helmet", 7)
 hat("moon", "ufo", "Visitors", 6)
 hat("moon", "antenna", "Star antennas", 4)
 
+-- ─── The seasons ─────────────────────────────────────────────────────────────────────
+-- Found on the road of a season (content/Seasons.luau), never sold: hearts 0, and not in the lists above.
+local shelfToys, shelfHats = Toys, Hats
+Toys, Hats = {}, {}
+toy("lantern", "ball", "Moon on a leash", 0, "ball", { bounce = 0.86, fall = 0.2, roll = 1 })
+hat("lantern", "lamp", "Bedside lamp", 0)
+hat("lantern", "star", "Fallen star", 0)
+hat("lantern", "jar", "Jar of fireflies", 0)
+hat("lantern", "owl", "Owl, not awake", 0)
+hat("lantern", "moon", "Moon in a nightcap", 0)
+hat("lantern", "moth", "Moth in love", 0)
+hat("lantern", "cake", "Moon cake", 0)
+hat("lantern", "dragon", "Paper dragon", 0)
+hat("lantern", "tower", "Lantern tower", 0)
+toy("spring", "ball", "Dandelion", 0, "ball", { bounce = 0.35, fall = 0.18, roll = 0.6, breaks = "petals" })
+hat("spring", "sprout", "First sprout", 0)
+hat("spring", "can", "Watering can", 0)
+hat("spring", "beehive", "Beehive", 0)
+hat("spring", "frog", "Frog with an umbrella", 0)
+hat("spring", "tulip", "Grumpy tulip", 0)
+hat("spring", "ladybird", "Ladybird family", 0)
+hat("spring", "worm", "Worm with a flat", 0)
+hat("spring", "egg", "Almost hatched", 0)
+hat("spring", "butterfly", "Butterfly bow", 0)
+local SeasonToys, SeasonHats = Toys, Hats
+Toys, Hats = shelfToys, shelfHats
+
 local ById: { [string]: any } = {}
 for _, row in Toys do
 	ById[row.id] = row
 end
+for _, row in SeasonToys do
+	ById[row.id] = row
+end
 local HatById: { [string]: Hat } = {}
+for _, row in SeasonHats do
+	HatById[row.id] = row
+end
 for _, row in Hats do
 	HatById[row.id] = row
 	assert(ById[row.id] == nil, "a toy and a hat share the id " .. row.id)
 end
 
-return { Toys = Toys, Hats = Hats, ById = ById, HatById = HatById }
+return {
+	Toys = Toys,
+	Hats = Hats,
+	ById = ById,
+	HatById = HatById,
+	SeasonToys = SeasonToys,
+	SeasonHats = SeasonHats,
+}

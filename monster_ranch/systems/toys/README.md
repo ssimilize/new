@@ -13,6 +13,7 @@ thing is big before the lens. Kittens: the lens goes close; horses: it steps bac
 
 **The basket** (`Toys.Basket`): food, toys, hats, trails as they look. A hat is tried on by a pet of your own; one hat fits all pets at every size
 and all may wear it at once. Prices are hearts (`content/Toys.luau`, `content/Trails.luau`). The first hat of a world comes with its full page.
+Hats and balls of a season (`SeasonHats`, `SeasonToys`) have no price: they are found on the road of `Season` and then lie in the basket like all others.
 
 ## Contract
 | | |
@@ -30,10 +31,10 @@ back in the same frame.
 
 ## Files
 `client/World/Hand` camera, finger, thing before the lens; `Ball`, `Lure`, `Meal` what pets do with it; `Crew` who plays along; `Aim` finger to
-grass; `Hats`; `Screens/Basket`. Models: `src/shared/Kit/<world>.luau`, how they must look `LOOK.md`, looking at them `look.sh`.
+grass; `Hats`; `Screens/Basket`. Models: `src/shared/Works/<world>.luau`, read when one of them is made (`Kit/index.luau` has only their names: `lune run systems/decor/tools/names`), how they must look `LOOK.md`, looking at them `look.sh`.
 
 A new food, toy or hat is a row in `content/` with two translations in `Text.luau` and a recipe. Without a recipe the laughing ball stands in.
 
 ## Seen and proven
-`python tools/shot.py toys/toys_play --strip 3 --size 568x320`; specs `toys` (18): prices, cheats, lost answers, the way of every ball, all
+`python tools/shot.py toys/toys_play --strip 3 --size 568x320`; specs `toys`: prices, cheats, lost answers, the way of every ball, all
 games played through by finger on 568x320, ten rounds without a leak, under 1 ms a frame in the mock.

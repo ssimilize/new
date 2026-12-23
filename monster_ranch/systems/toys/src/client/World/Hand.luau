@@ -41,6 +41,7 @@ local REST = Vector3.new(0, -3.1, -8.6) -- of the camera: where the thing waits
 local HELD = 0.62 -- how big it is there
 local SPARE = "toon/toy_ball" -- for what has no model
 local FILL = 0.45 -- seconds until the next one is in the hand
+local VEIL = 0.4 -- seconds between two looks at what stands before the lens
 
 function Hand.new(ctx: any, plot: CFrame, options: any)
 	local folder = Instance.new("Folder")
@@ -60,9 +61,10 @@ function Hand.new(ctx: any, plot: CFrame, options: any)
 		near = 0.5,
 		clock = 0,
 		filled = 0,
+		veiled = {},
+		looked = 0,
 		learned = {},
 	}, Hand)
-	self:_bar()
 	return self
 end
 
@@ -147,6 +149,26 @@ function Hand:_clearing(look: Vector3): Vector3
 	return best
 end
 
+-- What still stands right before the lens is not seen while she plays: a flower as big as a pet would hide the ball.
+function Hand:_veil(on: boolean)
+	for part in self.veiled do
+		part.LocalTransparencyModifier = 0
+	end
+	table.clear(self.veiled)
+	local ranch = workspace:FindFirstChild("Ranch")
+	if not on or not ranch then
+		return
+	end
+	local box = workspace.CurrentCamera.CFrame * CFrame.new(0, -1, -8.5)
+	for _, part in workspace:GetPartBoundsInBox(box, Vector3.new(10, 7, 14)) do
+		local top = self.plot:PointToObjectSpace(part.Position).Y + part.Size.Y / 2
+		if top > 1.6 and part.Size.Magnitude < 30 and part:IsDescendantOf(ranch) then
+			part.LocalTransparencyModifier = 1
+			self.veiled[part] = true
+		end
+	end
+end
+
 function Hand:Open(kind: string, id: string)
 	local ctx = self.ctx
 	local row = if kind == "food" then Foods.ById[id] else Toys.ById[id]
@@ -195,6 +217,10 @@ function Hand:Open(kind: string, id: string)
 				end
 			end,
 		})
+		if not self.bar then -- built when it is first needed, not at the start
+			self.bar = true
+			self:_bar()
+		end
 		self.On(true)
 		ctx.Cue:Publish("Playing", true)
 	end
@@ -250,6 +276,7 @@ function Hand:Close()
 	self:_clear()
 	self.crew:Clear()
 	self.glass()
+	self:_veil(false)
 	self.camera:Release(0.5)
 	self.camera, self.glass = nil, nil
 	self.hint(false)
@@ -314,6 +341,10 @@ function Hand:Step(dt: number)
 			self.filled = self.clock
 			self.ctx.Stage.Sound:Play("pop", { pitch = 1.2, volume = 0.5 })
 		end
+	end
+	if self.clock >= self.looked then
+		self.looked = self.clock + VEIL
+		self:_veil(true)
 	end
 	self.crew:Step(dt, self.look)
 	local place = self.game:Step(dt)

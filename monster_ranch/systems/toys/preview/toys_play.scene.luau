@@ -32,7 +32,11 @@ return function(s)
 		end
 	end)
 	s:Avatar(plot * CFrame.new(30, 3, 0))
-	c:Advance(4, 1 / 20)
+	c:Advance(3, 1 / 20)
+	-- The meadow and everything one can hold are made, and the words about the presents are gone, before the first picture.
+	local Kit = c.kernel.Core.World.Kit
+	Kit:Ready(Kit:Names("toon"), 90)
+	c:Advance(16, 1 / 10)
 	local toys = c.kernel:Get("Toys")
 	local hand = toys:_parts().hand
 	local V = Vector3.new
@@ -53,7 +57,12 @@ return function(s)
 	s:Shot("fetched")
 	toys:Play("food", "carrot")
 	c:Advance(3, 1 / 20)
-	local member = hand.crew.all.staticat
+	local member
+	for _, one in hand.crew.all do
+		if not one.giant and (not member or one.line < member.line) then
+			member = one
+		end
+	end
 	finger = c:Finger(at(hand.look + V(-1, 1, -3)))
 	finger:Move(at(member:At() + V(0, member.body.height / 2, 0)))
 	c:Advance(0.3, 1 / 30)
