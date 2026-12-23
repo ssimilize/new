@@ -25,6 +25,35 @@ local function move(tile: Any, cframe: CFrame)
 	end
 end
 
+-- Which tile of the outer ring is over this spot.
+local function nearest(place: Any, at: Vector3): number?
+	local best, least = nil, math.huge
+	for index, tile in place.Data.tiles do
+		local off = spot(place, tile).Position - at
+		local far = off.X * off.X + off.Z * off.Z
+		if tile.outer and far < least then
+			best, least = index, far
+		end
+	end
+	return best
+end
+
+-- The tile in the way of somebody who comes from below is dough: it gives way, and at a new floor it is pushed up on the beat.
+local function lay(place: Any)
+	local data, eye = place.Data, place:Eye()
+	if data.dough or data.broken or not data.gate or not eye or place.Floor - eye.Y < 60 then
+		return
+	end
+	local best = nearest(place, data.gate)
+	if best then
+		place:Drop((table.remove(data.tiles, best) :: Any).thing)
+	end
+	local at = Vector3.new(data.gate.X, place.Floor, data.gate.Z)
+	-- The way goes round the tower: along here it leaves.
+	local along = Vector3.new(at.Z, 0, -at.X)
+	data.dough = place:Dough("jelly/dough", "jelly/dough_wide", CFrame.lookAt(at, at + along))
+end
+
 function Ceiling.Build(place: Any)
 	local tiles = {}
 	place.Data.tiles = tiles
@@ -67,7 +96,7 @@ end
 function Ceiling.Gate(place: Any, at: Vector3)
 	local step = 1 / RINGS[1].count
 	local angle = math.atan2(at.Z, at.X) / TAU
-	place.Data.gate = at
+	place.Data.gate, place.Data.broken = at, false
 	place.Data.turn = (angle + step / 2) % step - step / 2
 	for _, tile in place.Data.tiles do
 		local cframe = spot(place, tile)
@@ -77,70 +106,40 @@ end
 
 function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 	local at = Vector3.new(cframe.Position.X, place.Floor, cframe.Position.Z)
-	local hole = TINTS[1]
-	local best, nearest = nil, math.huge
-	for index, tile in place.Data.tiles do
-		local far = (spot(place, tile).Position - at).Magnitude
-		if tile.outer and far < nearest then
-			best, nearest = index, far
+	local data = place.Data
+	local colour = TINTS[1]
+	if data.dough then
+		data.dough:Break()
+		data.dough = nil
+	else
+		local best = nearest(place, at)
+		if best then
+			local tile = table.remove(data.tiles, best) :: Any
+			colour = tile.colour
+			place:Drop(tile.thing)
 		end
 	end
-	if best then
-		local tile = table.remove(place.Data.tiles, best) :: Any
-		hole = tile.colour
-		place:Drop(tile.thing)
-		local look = Vector3.new(cframe.LookVector.X, 0, cframe.LookVector.Z)
-		if look.Magnitude < 0.05 then
-			look = Vector3.xAxis
-		end
-		place:Put("jelly/ceil_hole", CFrame.lookAt(at, at + look), { colour = hole, shadow = false })
+	local look = Vector3.new(cframe.LookVector.X, 0, cframe.LookVector.Z)
+	if look.Magnitude < 0.05 then
+		look = Vector3.xAxis
 	end
+	place:Put("jelly/ceil_hole", CFrame.lookAt(at, at + look), { colour = colour, shadow = false })
 	-- The blow runs outwards through the goo.
-	place.Data.blow, place.Data.below = { at = at, left = 4 }, nil
+	data.blow, data.broken = { at = at, left = 4 }, true
 	local fx = place.Stage.Fx
-	local colour = place.Colours.second
-	fx:Burst("splash", cframe.Position, { colour = colour, size = if up then 6 else 3 })
+	fx:Burst("splash", cframe.Position, { colour = place.Colours.second, size = if up then 6 else 3 })
 	fx:Burst("bubbles", cframe.Position, { size = if up then 4 else 2 })
 	fx:Wave(cframe.Position, { size = 5, normal = if up then Vector3.yAxis else -Vector3.yAxis })
 end
 
--- The goo gives way before it breaks: the pool in the way is stretched upwards ahead of whoever comes from below, else it
--- would stand right before the lens while the picture holds its breath at a floor nobody has seen yet.
-local STRETCH = 105 -- studs
-local function press(place: Any)
-	local data = place.Data
-	local eye = place:Eye()
-	if not eye or not data.gate then
-		return
-	end
-	local under = place.Floor - eye.Y
-	if under > 60 then
-		data.below = true
-	end
-	if not data.below then
-		return
-	end
-	local best, nearest = nil, math.huge
-	for _, tile in data.tiles do
-		local spot_ = spot(place, tile).Position
-		local far = math.sqrt((spot_.X - data.gate.X) ^ 2 + (spot_.Z - data.gate.Z) ^ 2)
-		if tile.outer and far < nearest then
-			best, nearest = tile, far
-		end
-	end
-	local x = math.clamp((170 - under) / 120, 0, 1)
-	local lift = STRETCH * x * x * (3 - 2 * x) + math.max(0, -under) -- and stays ahead of the lens
-	if best and (lift > 0 or data.lifted) then
-		data.lifted = lift > 0
-		move(best, spot(place, best) + Vector3.new(0, lift, 0))
-	end
-end
-
 -- After a burst: every pool swings up and down, later and weaker the farther it is.
-function Ceiling.Step(place: Any, _: number, dt: number)
+function Ceiling.Step(place: Any, beat: number, dt: number)
 	local blow = place.Data.blow
 	if not blow then
-		press(place)
+		lay(place)
+		if place.Data.dough then
+			place.Data.dough:Step(beat)
+		end
 		return
 	end
 	blow.left -= dt

@@ -4,12 +4,6 @@ local Ink = require(script.Parent.Parent.Ink)
 local GRASS, FRESH, EARTH, CLAY = 0x86EC58, 0xC4F76A, 0xE6A468, 0xBE7A4A
 local SKYBLUE, PINK, TEAL = 0x5CC6FF, 0xFF7FC0, 0x25E0D0
 
-local function flower(Shape, size: number, colour, petals: number): any
-	local out = Shape.slab(Shape.Outline.star(petals, size, size * 0.62), size * 0.22, { colour = colour })
-	out:Add(Ink.disc(Shape, size * 0.8, size * 0.8, Ink.GOLD, 8), 0, 0, size * 0.13)
-	return out:Minor()
-end
-
 -- Ground with a hanging foot of earth: the underside is what a climber sees.
 local function isle(Shape, radius: number, depth: number, seed: number): any
 	local out = Shape.isle(radius, depth, {
@@ -55,7 +49,7 @@ local function ceiling(Shape): any
 		{ 15, 2, -33, 27 },
 		{ -20, 2, -31, 25 },
 		{ 4, 2, 37, 26 },
-	}, { detail = 3, colour = 0xFFF6FC })
+	}, { detail = 2, colour = 0xFFF6FC })
 	return cloud:Scale(1, 0.52, 1)
 end
 
@@ -68,6 +62,86 @@ local function land(distance: (number, number) -> number): any
 			return Shape.Colour.mix(0x7ADE52, 0xE4F9FF, share)
 		end)
 		return { make.Craft.piece(flat, "SmoothPlastic") }
+	end
+end
+
+-- Light that comes in where it tears: jagged lines from the roof down the walls of a bag.
+local function cracks(Shape, r: number, colour): any
+	local out = Shape.new()
+	for i = 1, 7 do
+		local points = {}
+		for k = 0, 4 do
+			local a = (i / 7 + (if k % 2 == 0 then 0.012 else -0.014) * (1 + i % 3)) * 2 * math.pi
+			local wide = r * ({ 0.66, 0.8, 0.9, 0.94, 0.96 })[k + 1]
+			points[k + 1] = { math.cos(a) * wide, 90 - k * (9 + i % 4 * 3), math.sin(a) * wide }
+		end
+		out:Add(Shape.tube(points, function(t)
+			return 1.7 * (1 - t) + 0.15
+		end, { sides = 3, smooth = 1, colour = colour }))
+	end
+	return out
+end
+
+-- The roof leans to where the flyer is in the picture.
+local function lean(shape: any): any
+	for i = 1, #shape.z do
+		shape.z[i] -= 0.24 * shape.y[i]
+	end
+	return shape
+end
+
+local function dough(awake: boolean): any
+	return function(make)
+		local Shape = make.Shape
+		local bag = Shape.lathe({
+			{ 60, 2 },
+			{ 63, -7 },
+			{ 55, -13 },
+			{ 49, -4 },
+			{ 50, 14 },
+			{ 45, 24 },
+			{ 49, 44 },
+			{ 43, 56 },
+			{ 45, 76 },
+			{ 34, 90 },
+			{ 18, 98 },
+			{ 0, 100 },
+		}, {
+			sides = 22,
+			open = true,
+			soft = 180,
+			colour = 0xFFFFFF,
+			wave = function(a)
+				return 1 + 0.07 * math.abs(math.sin(a * 4 + 0.6))
+			end,
+		})
+		bag:Paint(function(_, y)
+			local thin = math.clamp(y / 100, 0, 1)
+			if y > 12 and y < 28 or y > 48 and y < 60 then
+				return Shape.Colour.mix(0x5F9BE8, 0x9CC8FF, thin) -- the folds
+			end
+			return Shape.Colour.mix(0x9CC8FF, 0xFFF4CF, thin * thin)
+		end)
+		bag:Calm(0.9)
+		bag:Turn(-90, 0, 0) -- its roof is the front now
+		for _, side in { -1, 1 } do
+			local eye = if awake
+				then Ink.eye(Shape, 17)
+				else Ink.line(Shape, { { -8, 2 }, { -3, -2.4 }, { 3, -2.4 }, { 8, 2 } }, 1.8)
+			Ink.on(bag, eye, side * 16, 4, bag, 2)
+			Ink.on(bag, Ink.disc(Shape, 11, 7, Ink.CHEEK, 10):Minor(), side * 25, -10, bag, 2)
+		end
+		if awake then
+			Ink.on(bag, Ink.disc(Shape, 9, 13, Ink.INK, 12):Minor(), 0, -17, bag, 2)
+		else
+			Ink.on(bag, Ink.mouth(Shape, 12, 12), 0, -10, bag, 2)
+		end
+		bag:Turn(90, 0, 0)
+		local pieces = { make.Craft.piece(lean(bag), "SmoothPlastic") }
+		if awake then
+			pieces[2] = make.Craft.piece(lean(cracks(Shape, 46, 0xFFF0B0)), "Neon", { light = true })
+		end
+		return pieces
 	end
 end
 
@@ -308,27 +382,77 @@ return {
 		return make.Craft.toon(tree, { unit = 9, line = 0.26, strokes = 0, shine = false, shade = 0.28 })
 	end,
 
-	-- An island of 34 with roots that look for something to drink.
+	-- An island of 34. From below: two stout roots like the feet of somebody who dangles them, one in a striped sock, and a
+	-- bat that hangs between them and sleeps.
 	["toon/isle_root"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local land = isle(Shape, 17, 17, 3)
-			for i = 0, 3 do
-				local a = i / 4 * 2 * math.pi + 0.4
-				local c, s = math.cos(a), math.sin(a)
-				land:Add(Shape.tube({
-					{ c * 9, -5, s * 9 },
-					{ c * 12, -12, s * 12 },
-					{ c * 8, -19 - i, s * 8 },
-					{ c * 11, -25 - i * 2, s * 11 },
-				}, function(t)
-					return 1.5 - 1.1 * t
-				end, { sides = 3, smooth = 1, colour = Ink.BARK }))
+			local land = isle(Shape, 17, 13, 3):Calm(0.45)
+			for side = -1, 1, 2 do
+				local sock = side == 1
+				local x = side * 9
+				local leg = Shape.lathe({ { 3.4, 3 }, { 3.1, -3 }, { 3.6, -9 }, { 0, -11 } }, {
+					sides = 6,
+					open = true,
+					colour = if sock then 0xFFFFFF else Ink.BARK,
+				})
+				-- The foot points outwards.
+				leg:Add(
+					Shape.ball(Vector3.new(7, 5, 10), 1):Paint(if sock then 0xFF4F58 else Ink.BARK),
+					0,
+					-9.6,
+					3
+				)
+				if sock then
+					for i = 0, 1 do
+						leg:Add(
+							Shape.lathe(
+								{ { 3.7, 1.2 }, { 3.8, -1.2 } },
+								{ sides = 6, open = true, colour = 0xFF4F58 }
+							),
+							0,
+							0.4 - i * 4.4,
+							0
+						)
+					end
+				else
+					leg:Add(Shape.ball(2.6, 1):Paint(Ink.BARK), -1.6, -10, 7.8)
+				end
+				land:Add(leg:Turn(0, side * 40, side * 8):Calm(0.85), x, -10, 3)
 			end
-			land:Add(flower(Shape, 3, 0xFF5A5F, 6):Turn(-60, 30, 0), 9, 3.2, 8)
-
-			return make.Craft.toon(land, { unit = 22, line = 0.4, strokes = 0, shine = false, shade = 0.28 })
+			-- Upside down from the tip: wings folded, ears down.
+			local bat = Shape.ball(Vector3.new(6, 9, 5.4), 1):Paint(0x8A66E0)
+			for side = -1, 1, 2 do
+				bat:Add(
+					Shape.lathe({ { 0, -3.4 }, { 1.5, 0 } }, { sides = 3, open = true, colour = 0x5A3FA6 }),
+					side * 1.9,
+					-3.6,
+					0
+				)
+				bat:Add(
+					Shape.lathe({ { 0, 5.4 }, { 2.4, 1.6 }, { 0, -4.6 } }, { sides = 4, colour = 0x5A3FA6 })
+						:Scale(0.5, 1, 1.2),
+					side * 3,
+					1,
+					0
+				)
+			end
+			land:Add(bat:Calm(0.85), 0, -18.5, 0)
+			local eyes = Shape.new() -- it sleeps on both sides: one passes it on either
+			for i = 0, 3 do
+				local front = i // 2 * 2 - 1
+				eyes:Add(
+					Ink.disc(Shape, 1.9, 0.6, Ink.INK, 6):Turn(0, if front == 1 then 0 else 180, 0),
+					(i % 2 - 0.5) * 2.6,
+					-19.6,
+					front * 3.2
+				)
+			end
+			local pieces =
+				make.Craft.toon(land, { unit = 22, line = 0.4, strokes = 0, shine = false, shade = 0.28 })
+			pieces[1].shape:Add(eyes)
+			return pieces
 		end,
 	},
 
@@ -440,8 +564,8 @@ return {
 						{ 4.6, -6 - long },
 						{ 0, -11 - long },
 					}, {
-						sides = 8,
-						smooth = 2,
+						sides = 7,
+						smooth = 1,
 						colour = if i == 2 then TEAL else PINK,
 					}),
 					at[1],
@@ -452,6 +576,9 @@ return {
 			return make.Craft.toon(cloud, { unit = 60, line = 1.1, strokes = 0, shine = false, shade = 0.2 })
 		end,
 	},
+	-- The one in the way, pushed up by a head: a cloud open below, 100 up, seen from inside. It gets thinner, light comes in.
+	["toon/dough"] = { landmark = true, make = dough(false) },
+	["toon/dough_wide"] = { landmark = true, make = dough(true) },
 	-- One of them has a face and sleeps; its nose points down.
 	["toon/ceil_nap"] = {
 		landmark = true,
@@ -538,10 +665,10 @@ return {
 				end
 			end
 			plate:Outward()
-			for i = 0, 7 do
-				local a = i / 8 * 2 * math.pi
+			for i = 0, 6 do
+				local a = i / 7 * 2 * math.pi
 				plate:Add(
-					Shape.ball(Vector3.new(38, 28 + 5 * (i % 2), 38), 2):Paint(0xFFFFFF),
+					Shape.ball(Vector3.new(43, 28 + 5 * (i % 2), 43), 2):Paint(0xFFFFFF),
 					math.cos(a) * 52,
 					0,
 					math.sin(a) * 52

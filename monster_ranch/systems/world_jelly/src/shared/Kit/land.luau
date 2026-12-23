@@ -79,6 +79,82 @@ local function solid(make, shape: any): any
 	return { make.Craft.piece(shape:Shade(), "SmoothPlastic", { reflectance = 0.03 }) }
 end
 
+-- Light that comes in where it tears: jagged lines from the roof down the walls of a bag.
+local function cracks(Shape, r: number, colour): any
+	local out = Shape.new()
+	for i = 1, 9 do
+		local points = {}
+		for k = 0, 4 do
+			local a = (i / 9 + (if k % 2 == 0 then 0.012 else -0.014) * (1 + i % 3)) * 2 * math.pi
+			local wide = r * ({ 0.66, 0.8, 0.9, 0.94, 0.96 })[k + 1]
+			points[k + 1] = { math.cos(a) * wide, 90 - k * (9 + i % 4 * 3), math.sin(a) * wide }
+		end
+		out:Add(Shape.tube(points, function(t)
+			return 1.7 * (1 - t) + 0.15
+		end, { sides = 3, smooth = 1, colour = colour }))
+	end
+	return out
+end
+
+-- The roof leans to where the flyer is in the picture.
+local function lean(shape: any): any
+	for i = 1, #shape.z do
+		shape.z[i] -= 0.24 * shape.y[i]
+	end
+	return shape
+end
+
+local function dough(mood: string): any
+	return function(make)
+		local Shape = make.Shape
+		local bag = Shape.lathe({
+			{ 61, 1 },
+			{ 63, -4 },
+			{ 57, -8 },
+			{ 50, -2 },
+			{ 47, 14 },
+			{ 46, 40 },
+			{ 44, 64 },
+			{ 38, 84 },
+			{ 26, 96 },
+			{ 0, 100 },
+		}, {
+			sides = 30,
+			open = true,
+			soft = 180,
+			colour = Goo.PINK,
+			wave = function(a)
+				return 1 + 0.035 * math.sin(a * 5 + 1) + 0.03 * math.sin(a * 9)
+			end,
+		})
+		bag:Paint(function(x, y, z)
+			local thin = math.clamp(y / 100, 0, 1)
+			local fold = 0.5 + 0.5 * math.sin(math.atan2(z, x) * 10)
+			local deep = Shape.Colour.mix(0xA82A92, 0xFF62B0, thin * 0.7 + 0.45 * fold)
+			return Shape.Colour.mix(deep, 0xFFE3BE, math.clamp((thin - 0.7) * 3.2, 0, 0.9))
+		end)
+		bag:Calm(0.9)
+		bag:Turn(-90, 0, 0) -- its roof is the front now
+		Goo.look(bag, bag, Shape, {
+			y = 4,
+			apart = 17,
+			size = if mood == "sleep" then 15 else 14,
+			mood = mood,
+			white = true,
+			wide = if mood == "sleep" then 13 else 18,
+			low = 1.15,
+			lift = 2,
+			cheek = Goo.CHEEK,
+		})
+		bag:Turn(90, 0, 0)
+		local pieces = { make.Craft.piece(lean(bag), "SmoothPlastic") }
+		if mood ~= "sleep" then
+			pieces[2] = make.Craft.piece(lean(cracks(Shape, 45, 0xFFF0B0)), "Neon", { light = true })
+		end
+		return pieces
+	end
+end
+
 return {
 	-- An island of 34: teal goo with pink running down on all sides.
 	["jelly/isle_drip"] = {
@@ -381,6 +457,9 @@ return {
 			return Goo.glaze(make, pool, nil, { unit = 90, glow = Goo.GOLD, gloss = 6 })
 		end,
 	},
+	-- The one in the way, pushed up by a head: a bag open below, 100 up, seen from inside. Thin goo is lighter: it glows at the top.
+	["jelly/dough"] = { landmark = true, make = dough("sleep") },
+	["jelly/dough_wide"] = { landmark = true, make = dough("oh") },
 	-- One of them has a face and sleeps, nose down; what hangs from its mouth is not goo.
 	["jelly/ceil_nap"] = {
 		landmark = true,

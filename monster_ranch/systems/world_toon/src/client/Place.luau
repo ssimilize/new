@@ -181,6 +181,8 @@ return {
 	FloorStep = function(place: Any, beat: number)
 		if place.Place == 1 then
 			Meadow.Step(place, beat)
+		elseif place.Data.tiles then
+			Ceiling.Step(place, beat)
 		end
 	end,
 

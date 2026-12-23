@@ -15,6 +15,35 @@ local function spot(place: Any, tile: Any): CFrame
 		* CFrame.Angles(0, tile.yaw, 0)
 end
 
+-- Which tile of the outer ring is over this spot.
+local function nearest(place: Any, at: Vector3): number?
+	local best, least = nil, math.huge
+	for index, tile in place.Data.tiles do
+		local off = spot(place, tile).Position - at
+		local far = off.X * off.X + off.Z * off.Z
+		if tile.outer and far < least then
+			best, least = index, far
+		end
+	end
+	return best
+end
+
+-- The tile in the way of somebody who comes from below is dough: it gives way, and at a new floor it is pushed up on the beat.
+local function lay(place: Any)
+	local data, eye = place.Data, place:Eye()
+	if data.dough or data.broken or not data.gate or not eye or place.Floor - eye.Y < 60 then
+		return
+	end
+	local best = nearest(place, data.gate)
+	if best then
+		place:Drop((table.remove(data.tiles, best) :: Any).thing)
+	end
+	local at = Vector3.new(data.gate.X, place.Floor, data.gate.Z)
+	-- The way goes round the tower: along here it leaves.
+	local along = Vector3.new(at.Z, 0, -at.X)
+	data.dough = place:Dough("toon/dough", "toon/dough_wide", CFrame.lookAt(at, at + along))
+end
+
 function Ceiling.Build(place: Any)
 	local tiles = {}
 	place.Data.tiles = tiles
@@ -42,6 +71,7 @@ end
 function Ceiling.Gate(place: Any, at: Vector3)
 	local step = 1 / RINGS[1].count
 	local angle = math.atan2(at.Z, at.X) / TAU
+	place.Data.gate, place.Data.broken = at, false
 	place.Data.turn = (angle + step / 2) % step - step / 2
 	for _, tile in place.Data.tiles do
 		tile.life:Move(spot(place, tile))
@@ -53,26 +83,33 @@ end
 
 function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 	local at = Vector3.new(cframe.Position.X, place.Floor, cframe.Position.Z)
-	local best, nearest = nil, math.huge
-	for index, tile in place.Data.tiles do
-		local far = (spot(place, tile).Position - at).Magnitude
-		if tile.outer and far < nearest then
-			best, nearest = index, far
+	local data = place.Data
+	if data.dough then
+		data.dough:Break()
+		data.dough = nil
+	else
+		local best = nearest(place, at)
+		if best then
+			place:Drop((table.remove(data.tiles, best) :: Any).thing)
 		end
 	end
-	if best then
-		local tile = table.remove(place.Data.tiles, best) :: Any
-		place:Drop(tile.thing)
-		-- The head of the hole points where the flyer went.
-		local look = Vector3.new(cframe.LookVector.X, 0, cframe.LookVector.Z)
-		if look.Magnitude < 0.05 then
-			look = Vector3.xAxis
-		end
-		place:Put("toon/ceil_hole", CFrame.lookAt(at, at + look), { shadow = false })
+	data.broken = true
+	-- The head of the hole points where the flyer went.
+	local look = Vector3.new(cframe.LookVector.X, 0, cframe.LookVector.Z)
+	if look.Magnitude < 0.05 then
+		look = Vector3.xAxis
 	end
+	place:Put("toon/ceil_hole", CFrame.lookAt(at, at + look), { shadow = false })
 	local fx = place.Stage.Fx
 	fx:Burst("shatter", cframe.Position, { colour = Color3.new(1, 1, 1), size = if up then 5 else 2.5 })
 	fx:Wave(cframe.Position, { size = 5, normal = if up then Vector3.yAxis else -Vector3.yAxis })
+end
+
+function Ceiling.Step(place: Any, beat: number)
+	lay(place)
+	if place.Data.dough then
+		place.Data.dough:Step(beat)
+	end
 end
 
 return Ceiling

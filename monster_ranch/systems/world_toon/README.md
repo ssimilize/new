@@ -60,6 +60,10 @@ What cost me time:
 - Faces are added to `pieces[1].shape` after the craft: no ink around every eyelash, half the triangles.
 - What floats above 100 studs throws no shadow by itself (`place:Put` sees to it); lower down say `shadow = false` for everything big.
 - In a scene, things that were behind the camera need about a second to move again: `s:Step(2)` after a cut.
+- **A floor must not stand before the lens.** At a floor nobody has seen yet the picture holds its breath for a second while the flyer is in it. `place:Dough(asleep,
+  awake, cframe)` (`core/client/World/Stack/Dough.luau`) is a lid that is pushed up on the beat and wakes before it breaks: lay it in `FloorStep` while somebody comes from
+  below, `Step(beat)` it, `Break()` it in `Burst` (`Ceiling.luau` here and in `world_jelly`). Its recipes are bags open below (`open = true`, or a lathe closes them), 100
+  tall, faces inwards. Look at it with `world_toon/breath`, test it with `tests/breath.spec.luau`.
 - Whatever `Moments` and `Watch` move must be moved with its pivot, or it jumps back when Kit changes its detail.
 
 Pictures: `python tools/shot.py world_toon/climb --strip 4`, `world_toon/more` (second plays), `world_toon/dive`, `world_toon/home`, `world_toon/meadow`, `world_toon/gallery`, `world_toon/items`; about 15 s each,

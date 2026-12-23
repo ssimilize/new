@@ -9,6 +9,9 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local PACK, PLACE, FOLDER = "world_jelly", 2, "WorldJelly"
 	local NEAR = 45 -- studs from the lens
+	-- The lid that gives way fills the picture on purpose, for one second, with a face in it; but it never comes between the
+	-- lens and the flyer, who is 14.5 studs away.
+	local LID = { ["jelly/dough"] = 16, ["jelly/dough_wide"] = 16 }
 	local FULL = 0.4 -- of the picture
 	local WAIT = 0.25 -- seconds
 	local WIDE, HIGH = 32, 18
@@ -102,7 +105,7 @@ return function(t)
 						local corners = { f[index], f[index + 1], f[index + 2] }
 						local nearest = math.min(z[corners[1]], z[corners[2]], z[corners[3]])
 						local farthest = math.max(z[corners[1]], z[corners[2]], z[corners[3]])
-						if nearest > NEAR or farthest < 0.5 then
+						if nearest > (LID[thing.Name] or NEAR) or farthest < 0.5 then
 							continue
 						end
 						-- What lies behind the lens is cut off.
@@ -195,7 +198,7 @@ return function(t)
 		local at, clock, still, broken = first, 0, 0, false
 		while at < till + (if down then 0.4 else 0) do
 			local before = at
-			at += STEP * (if still > 0 then 0.06 else 1)
+			at += if still > 0 then 0 else STEP -- the flight stops its course there
 			clock += STEP
 			if before < hole and at >= hole and not broken and still <= 0 and not down then
 				still = 1
