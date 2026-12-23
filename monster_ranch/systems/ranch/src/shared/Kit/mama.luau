@@ -101,12 +101,12 @@ return {
 				local a = i / 12 * 2 * math.pi
 				ring[i + 1] = { side * 2.4 + math.cos(a) * 1.9, math.sin(a) * 1.6, 0 }
 			end
-			glasses:Add(Shape.tube(ring, 0.24, { sides = 5, colour = 0xFF5A7A }))
+			glasses:Add(Shape.tube(ring, 0.24, { sides = 5, smooth = 1, colour = 0xFF5A7A }))
 			glasses:Add(
 				Shape.tube(
 					{ { side * 4.3, 0.3, 0 }, { side * 5, 0.7, 3 }, { side * 5, 0.2, 6 } },
 					0.2,
-					{ sides = 4, colour = 0xFF5A7A }
+					{ sides = 4, smooth = 2, colour = 0xFF5A7A }
 				)
 			)
 		end

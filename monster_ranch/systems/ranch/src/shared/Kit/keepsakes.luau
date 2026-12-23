@@ -15,7 +15,7 @@ return {
 	-- ─── Toon Meadows: the meow organ. Five cats sit in five pipes and each knows one note. ──────────
 	["toon/keepsake"] = function(make)
 		local Shape = make.Shape
-		local organ = Shape.box(Vector3.new(8.6, 2.2, 3), { round = 0.5, steps = 2, colour = 0xB78BFF })
+		local organ = Shape.box(Vector3.new(8.6, 2.2, 3), { round = 0.5, steps = 1, colour = 0xB78BFF })
 			:Move(0, 1.2, 0)
 		organ:Split(function(_, y)
 			return y - 1.9

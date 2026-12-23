@@ -1,12 +1,14 @@
 --[[
 	Ground: what stands on every ranch, the own one and those of the neighbours, in the frame of the plot.
 
-		Ground.near(put)     put(name, cframe, options) for each thing; 41 things
-		Ground.far(put)      what is seen of it from the other side of the plaza: 7 things
+		Ground.near(put, own)   put(name, cframe, options) for each thing; 50 things
+		Ground.far(put)      what is seen of it from the other side of the plaza: 3 things
 		Ground.POND ...      places that content/Ranch.luau does not know
 ]]
 
 local Ranch = require(game:GetService("ReplicatedStorage").Content.Ranch)
+
+local Cat = require(script.Parent.Cat)
 
 local Ground = {}
 
@@ -61,10 +63,11 @@ Ground.DAISIES = {
 	{ -10, -12, 0.9 },
 }
 
-function Ground.near(put: any)
+function Ground.near(put: any, own: boolean?)
 	put("toon/lawn", CFrame.identity, { shadow = false })
+	put("toon/turf", CFrame.identity, { shadow = false })
 	put("toon/paths", CFrame.new(0, 0.12, 0), { shadow = false })
-	put("toon/gate", CFrame.new(Ranch.GATE))
+	Cat.put(put, own)
 	put(
 		"toon/hill",
 		CFrame.new(Ranch.HILL),
@@ -74,16 +77,16 @@ function Ground.near(put: any)
 	fence(put, 20)
 	for index, row in Ground.DAISIES do
 		put(
-			"toon/daisies",
-			CFrame.new(row[1], 0.1, row[2]) * yaw(index * 77),
+			({ "toon/daisies", "toon/daisies_pink", "toon/daisies_blue" })[index % 3 + 1],
+			CFrame.new(row[1], 0.1, row[2]) * yaw(35 + 50 * math.sin(index * 2.2)),
 			{ scale = row[3], shadow = false }
 		)
 	end
 end
 
 function Ground.far(put: any)
-	put("toon/lawn", CFrame.identity, { shadow = false })
-	put("toon/gate", CFrame.new(Ranch.GATE), { shadow = false })
+	put("toon/lawn_far", CFrame.identity, { shadow = false })
+	put("toon/gate_far", CFrame.new(Ranch.GATE), { shadow = false })
 	put("toon/hill", CFrame.new(Ranch.HILL), { shadow = false })
 end
 

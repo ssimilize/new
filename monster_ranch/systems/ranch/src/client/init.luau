@@ -108,7 +108,7 @@ local function step(real: number)
 	local at = me()
 	-- High up nobody sees whether a sock flutters.
 	local seen = at ~= nil or time < 2
-	own:Step(dt, seen)
+	own:Step(dt, seen, at)
 	friends:Step(dt)
 	pile:Step(dt, at)
 	toss:Step(dt)

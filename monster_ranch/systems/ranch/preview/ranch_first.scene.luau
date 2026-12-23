@@ -1,0 +1,25 @@
+--# selene: allow(unused_variable)
+-- The first picture: what a new player sees, and the plot from the gate and from above, morning and evening.
+return function(s)
+	local Sky = s.Content.Sky
+	local plot = Sky.plot(1)
+	local home = require(game:GetService("ReplicatedStorage").Systems.Ranch.Homes)(s)
+	local c, h, player, Ranch = home({ pets = { { "staticat", 21 } }, jump = { "staticat" }, hours = 0.2 })
+	s:Avatar(plot * CFrame.new(47, 0.1, 10) * CFrame.Angles(0, math.rad(41.7), 0))
+	local function look(label, view, fov)
+		s:Camera(view, fov or 65)
+		s:Step(0.6)
+		s:Shot(label)
+	end
+	local function round(when)
+		look("first look " .. when, Ranch.View(plot), 70)
+		look("from the gate " .. when, plot * CFrame.lookAt(Vector3.new(6, 16, -72), Vector3.new(-2, 0, 20)))
+		look("from above " .. when, plot * CFrame.lookAt(Vector3.new(70, 62, 76), Vector3.new(-4, 0, -4)))
+	end
+	Ranch:_parts().air:Hour("day")
+	s:Step(1)
+	round("day")
+	Ranch:_parts().air:Hour("evening")
+	s:Step(3)
+	round("evening")
+end

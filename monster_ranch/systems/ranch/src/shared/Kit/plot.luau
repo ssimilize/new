@@ -41,80 +41,233 @@ local function fence(make: any, seed: number, paint: any): (any, number)
 	return panel, 4.5
 end
 
-local function stone(Shape: any, size: number, colour: any, seed: number): any
-	return Shape.lathe({ { 0, 0.42 }, { size * 0.44, 0.36 }, { size * 0.5, -0.1 } }, {
-		sides = 7,
-		colour = colour,
-		wave = function(a)
-			return 1 + 0.12 * math.sin(a * 2 + seed) + 0.05 * math.sin(a * 5 + seed)
-		end,
-	})
+-- One flower: petals in a cup around a round heart, held at the foot of its stem. `tilt` = how far it nods to +z.
+local function daisy(
+	make: any,
+	size: number,
+	tall: number,
+	tilt: number,
+	tint: any,
+	heart: any,
+	open: number
+): (any, any)
+	local Shape = make.Shape
+	local bloom = Shape.new()
+	local count = 8
+	for i = 1, count do
+		-- A spoon: narrow at the heart, round at its end, its rim bent up.
+		local petal = Shape.sheet(1, 1, {
+			cells = { 2, 2 },
+			colour = tint,
+			at = function(u, v)
+				local along = 0.16 + 0.84 * v
+				local wide = 0.2 + 0.24 * math.sin(math.min(1, v * 1.15) * math.pi * 0.78)
+				if v == 1 then
+					wide *= 0.55
+				end
+				local across = (u - 0.5) * 2 * wide
+				return across * size, (open * along * along + 0.35 * across * across) * size, along * size
+			end,
+		})
+		petal:Paint(function(_, _, z)
+			return Shape.Colour.mix(
+				Shape.Colour.mix(tint, heart, 0.45),
+				tint,
+				math.clamp(z / size * 1.9 - 0.15, 0, 1)
+			)
+		end)
+		-- Seen from below too.
+		local under = petal:Clone():Flip():Paint(Shape.Colour.dark(tint, 0.12)):Move(0, -0.03, 0)
+		petal:Add(under)
+		bloom:Add(petal:Turn(0, i / count * 360 + 3 * math.sin(i * 5), 0), 0, 0.02 * (i % 2), 0)
+	end
+	bloom:Add(Shape.ball(Vector3.new(0.62, 0.4, 0.62) * size, 2):Paint(heart), 0, 0.08 * size, 0)
+	bloom:Turn(tilt, 0, 0)
+	local lean = math.sin(math.rad(tilt)) * 0.35
+	local stem = Shape.tube(
+		{ { 0, 0, -lean }, { 0, tall * 0.6, -lean * 0.9 }, { 0, tall, 0 } },
+		0.075,
+		{ sides = 4, smooth = 1, colour = 0x4E9E45 }
+	)
+	return stem, bloom:Move(0, tall, 0)
+end
+
+-- A clump: blades that bend, `tints` flowers among them, a bud. The outline is thin: these stand close to the eye.
+local function clump(seed: number, tints: { any }, heart: any): any
+	return function(make)
+		local Shape = make.Shape
+		local green, blooms = Shape.new(), Shape.new()
+		for i = 0, 8 do
+			local a, r = i * 2.4 + seed, 0.5 + 0.62 * math.sqrt(i)
+			local tall = 1.15 + 0.5 * math.sin(i * 1.9 + seed * 2)
+			local bend = 0.45 + 0.3 * math.sin(i * 3.1)
+			local tone = ({ 0x5DB84F, 0x79CC5A, 0x479F4B })[i % 3 + 1]
+			local blade = Shape.sheet(1, 1, {
+				cells = { 2, 2 },
+				colour = tone,
+				at = function(u, v)
+					local wide = 0.24 * (1 - v) ^ 0.7 + 0.01
+					return (u - 0.5) * 2 * wide,
+						tall * v * (1 - 0.18 * v * bend),
+						bend * v * v + (if u == 0.5 then -0.09 * (1 - v) else 0)
+				end,
+			})
+			blade:Paint(function(_, y)
+				return Shape.Colour.mix(
+					Shape.Colour.dark(tone, 0.22),
+					Shape.Colour.light(tone, 0.18),
+					math.clamp(y / tall, 0, 1)
+				)
+			end)
+			blade:Add(blade:Clone():Flip():Move(0, 0, -0.03))
+			green:Add(blade:Turn(0, 90 - math.deg(a), 0), math.cos(a) * r, 0, math.sin(a) * r)
+		end
+		for i, tint in tints do
+			local a, r = i * 2.1 + seed * 1.3, 0.5 + 0.42 * i
+			local size = 0.78 + 0.2 * math.sin(i * 2.7 + seed)
+			local tall = 1.15 + 0.32 * math.sin(i * 4.1 + seed * 3)
+			local stem, bloom = daisy(
+				make,
+				size,
+				tall,
+				34 + 14 * math.sin(i * 1.7 + seed),
+				tint,
+				heart,
+				0.34 + 0.16 * (i % 3)
+			)
+			local place = CFrame.new(math.cos(a) * r, 0, math.sin(a) * r * 0.8)
+				* CFrame.Angles(0, 0.7 * math.sin(i * 2.9 + seed), 0)
+			green:Add(stem, place)
+			blooms:Add(bloom, place)
+		end
+		green:Add(Shape.ball(Vector3.new(0.34, 0.5, 0.34), 2):Paint(tints[1]), -1.1, 0.95, 0.9)
+		green:Add(Shape.tube({ { -1, 0, 0.8 }, { -1.1, 0.8, 0.9 } }, 0.06, { sides = 3, colour = 0x4E9E45 }))
+		green:Add(blooms)
+		return { make.Craft.piece(green:Calm(0.55), "SmoothPlastic") }
+	end
+end
+
+-- A stepping stone somebody rounded by walking on it: a cushion with moss at its foot. Painted, not inked: there are many.
+local function stone(
+	into: any,
+	owner: number,
+	Colour: any,
+	place: { number },
+	size: number,
+	colour: number,
+	index: number
+)
+	local r, sides = size / 2, 14
+	local moss, deep = 0x7CC25C, 0x3F8F4F
+	local rows = {}
+	-- radius, height, how far moss lifts it on its side
+	for k, row in { { 0, 0.68, 0 }, { 0.9, 0.52, 0 }, { 1.01, 0.2, 0.2 }, { 1.05, -0.1, 0 } } do
+		rows[k] = {}
+		for i = 1, if k == 1 then 1 else sides do
+			local a = i / sides * 2 * math.pi
+			local wave = 1 + 0.07 * math.sin(a * 2 + index) + 0.035 * math.sin(a * 3 + index * 2)
+			local lift = row[3] * math.max(0, math.cos(a - index * 2.4))
+			rows[k][i] = into:Vertex(
+				place[1] + math.cos(a) * r * row[1] * wave,
+				row[2] + lift,
+				place[2] + math.sin(a) * r * row[1] * wave
+			)
+		end
+	end
+	local light, low = Colour.light(colour, 0.35), Colour.dark(colour, 0.16, 0.6)
+	local tones = { { light, colour }, { colour, low }, { moss, deep } }
+	for k, tone in tones do
+		for i = 1, sides do
+			local n = i % sides + 1
+			local from = #into.f
+			if k == 1 then
+				into:Triangle(rows[1][1], rows[2][n], rows[2][i], colour, -1, owner)
+			else
+				into:Quad(
+					rows[k][i],
+					rows[k][n],
+					rows[k + 1][n],
+					rows[k + 1][i],
+					colour,
+					if k == 3 then 0.6 else -1,
+					owner
+				)
+			end
+			for c = from + 1, #into.f do
+				local v = into.f[c]
+				into.c[c] = if k == 1 and v == rows[1][1]
+						or k > 1 and (v == rows[k][i] or v == rows[k][n])
+					then tone[1]
+					else tone[2]
+			end
+		end
+	end
+end
+
+-- Pressed into a stone, flat: a paw, or the crack of somebody heavy.
+local function print(Shape: any, r: number, index: number, colour: any): any
+	local out = Shape.new()
+	if index % 3 == 0 then
+		out:Add(Ink.disc(Shape, r * 0.62, r * 0.5, colour, 8), 0, -r * 0.16, 0)
+		for k = -1.5, 1.5 do
+			out:Add(
+				Ink.disc(Shape, r * 0.23, r * 0.28, colour, 6),
+				k * r * 0.25,
+				r * (0.34 - 0.07 * k * k),
+				0
+			)
+		end
+	else
+		-- A crack: wide in the middle, a point at both ends.
+		local line = {
+			{ -0.7, 0.3, 0 },
+			{ -0.25, 0.05, 0.05 },
+			{ 0, 0.2, 0.06 },
+			{ 0.32, -0.1, 0.045 },
+			{ 0.6, -0.05, 0 },
+		}
+		for i, at in line do
+			out:Vertex(at[1] * r, (at[2] + at[3]) * r, 0)
+			out:Vertex(at[1] * r, (at[2] - at[3]) * r, 0)
+			if i > 1 then
+				out:Quad(i * 2 - 3, i * 2 - 2, i * 2, i * 2 - 1, colour, -1, 0)
+			end
+		end
+	end
+	return out:Turn(-90, index * 97, 0):Minor()
 end
 
 return {
-	-- Mown in stripes that point at the tower; 0.2 thick, its top at 0.14.
-	["toon/lawn"] = function(make)
-		local Shape = make.Shape
-		local lawn = Shape.slab(Shape.Outline.rect(119, 119, 9, 3), 0.2, { colour = 0x72D64C })
-		lawn:Split(function(x)
-			return math.sin(x * math.pi / 8.5)
-		end, 0x93EC66)
-		return { make.Craft.piece(lawn:Turn(-90, 0, 0):Move(0, 0.04, 0), "SmoothPlastic") }
-	end,
-
-	-- Blades and daisies that stand in the lawn, about 6 across, nothing higher than 1.6.
-	["toon/daisies"] = function(make)
-		local Shape = make.Shape
-		local all = Shape.new()
-		for i = 0, 4 do
-			local a, r = i * 2.4, 0.7 + i * 0.5
-			local x, z = math.cos(a) * r, math.sin(a) * r
-			for k = -1, 1 do
-				local blade = Shape.slab(
-					{ { -0.2, 0 }, { 0.2, 0 }, { 0.28 * k, 1.2 - 0.3 * math.abs(k) } },
-					0.12,
-					{ colour = if k == 0 then 0x4FBF3F else 0x66D14A }
-				)
-				all:Add(blade:Turn(0, a * 40, -k * 16), x + k * 0.22, 0, z)
-			end
-		end
-		for i = 0, 3 do
-			local a, r = i * 1.75 + 0.6, 1.1 + 0.55 * i
-			local tall = 0.9 + 0.35 * (i % 2)
-			local daisy = Shape.slab(Shape.Outline.star(6, 0.62, 0.34), 0.16, { colour = WHITE })
-			daisy:Add(Ink.disc(Shape, 0.5, 0.5, 0xFFD23F, 6), 0, 0, 0.1)
-			local x, z = math.cos(a) * r, math.sin(a) * r
-			all:Add(Shape.tube({ { x, 0, z }, { x, tall, z } }, 0.07, { sides = 3, colour = 0x3FA63A }))
-			all:Add(daisy:Turn(-50, 25 * math.sin(i * 3), 0):Minor(), x, tall, z)
-		end
-		return dress(make, all, 3, 0.07)
-	end,
+	-- Three different clumps, about 6 across, nothing higher than 2.2. Their front (+z) is where somebody walks by.
+	["toon/daisies"] = clump(1, { WHITE, WHITE, WHITE, WHITE }, 0xFFC93C),
+	["toon/daisies_pink"] = clump(2, { 0xFFB3D4, WHITE, 0xFF8FBE }, 0xFFD95A),
+	["toon/daisies_blue"] = clump(3, { 0x9CB8FF, 0xC3B2FF, WHITE, 0x9CB8FF, 0xC3B2FF }, 0xFFE07A),
 
 	-- All paths of a ranch in one piece, in the frame of the plot.
 	["toon/paths"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local all = Shape.new()
+			local all, prints = Shape.new(), Shape.new()
+			local owner = all:Part("box")
 			local index = 0
 			for _, path in require(script.Parent.Parent.Stones) do
 				for _, at in path do
 					index += 1
-					local tone = index % 5
-					all:Add(
-						stone(
-							Shape,
-							4.1 + 0.8 * math.sin(index * 2.3),
-							if tone == 0 then 0xFFB9A0 elseif tone % 2 == 1 then CREAM else 0xFFE3A8,
-							index
-						),
-						at[1],
-						0,
-						at[2]
-					)
+					local size = 4.2 + 0.7 * math.sin(index * 2.3)
+					local colour = ({ 0xF4E6C8, 0xF0C9B4, 0xE8DCC4, 0xF7DDA6, 0xDCD6D2 })[index % 5 + 1]
+					stone(all, owner, Shape.Colour, at, size, colour, index)
+					if index % 3 ~= 1 then
+						prints:Add(
+							print(Shape, size / 2, index, Shape.Colour.dark(colour, 0.24, 0.8)),
+							at[1],
+							0.69,
+							at[2]
+						)
+					end
 				end
 			end
-			return dress(make, all, 6, 0.2)
+			return { make.Craft.piece(all:Add(prints):Calm(0.35), "SmoothPlastic") }
 		end,
 	},
 
@@ -137,79 +290,6 @@ return {
 		pieces[1].shape:Add(face)
 		return pieces
 	end,
-
-	-- The gate is a cat who is glad to see everybody. 16 wide, one walks through under its chin; the same from both sides.
-	-- The board it holds in its teeth hangs from (0, 11, 0): 10 wide, 2.8 high, for the name.
-	["toon/gate"] = {
-		landmark = true,
-		make = function(make)
-			local Shape = make.Shape
-			local gate = Shape.new()
-			for _, side in { -1, 1 } do
-				local post = Shape.tube(
-					{ { side * 7.6, 0, 0 }, { side * 7.1, 6, 0 }, { side * 7.4, 12.6, 0 } },
-					function(t)
-						return 1.25 - 0.3 * t
-					end,
-					{ sides = 8, smooth = 1, colour = WHITE }
-				)
-				post:Split(function(x, y, z)
-					return math.sin(y * 1.35 + math.atan2(z, x - side * 7.3) * side)
-				end, RED)
-				gate:Add(post)
-				-- Paws on the ground.
-				gate:Add(Shape.ball(Vector3.new(4, 2, 4.4), 2, 2.4):Paint(0xFFB45C), side * 7.6, 0.6, 0)
-			end
-			local head = Shape.ball(Vector3.new(18.4, 7.2, 5), 3, 2.6):Paint(0xFFC67A)
-			head:Split(function(x, y)
-				return math.sin(x * 1.5) * 1.1 + y - 2.7
-			end, 0xF08A3C)
-			for _, side in { -1, 1 } do
-				local ear = Shape.slab(
-					{ { -2, 0 }, { 2, 0 }, { 0.7 * side, 4.2 } },
-					1.5,
-					{ colour = 0xFFB45C }
-				)
-				ear:Paint(PINK, function(_, _, _, _, _, nz)
-					return math.abs(nz) > 0.9
-				end)
-				head:Add(ear:Turn(0, 0, -side * 12), side * 5.8, 2.5, 0)
-			end
-			gate:Add(head, 0, 15.2, 0)
-			gate:Add(
-				Shape.slab(Shape.Outline.rect(11, 3.2, 0.7, 1), 0.7, { colour = 0xFFD98A }):Turn(0, 0, -1.6),
-				0,
-				10.8,
-				0
-			)
-			for _, x in { -3.4, 3.4 } do
-				gate:Add(
-					Shape.tube({ { x, 12, 0 }, { x * 0.9, 13.4, 0 } }, 0.24, { sides = 4, colour = DARK })
-				)
-			end
-			local face = Shape.new()
-			for _, side in { -1, 1 } do
-				face:Add(Ink.eye(Shape, 2.1, { look = { 0, -0.7 } }), side * 3.7, 16, 2.55)
-				face:Add(Ink.disc(Shape, 1.8, 1.1, 0xFF8FA3, 9):Minor(), side * 6, 14.2, 2.2)
-			end
-			face:Add(
-				Shape.slab(Shape.Outline.heart(1.5, 6), 0.3, { colour = PINK }):Turn(0, 0, 180):Minor(),
-				0,
-				15.3,
-				2.75
-			)
-			face:Add(
-				Ink.line(Shape, { { -2, 0.7 }, { -1.1, -0.2 }, { 0, 0.5 }, { 1.1, -0.2 }, { 2, 0.7 } }, 0.2),
-				0,
-				13.9,
-				2.72
-			)
-			local pieces = dress(make, gate, 12, 0.26, { shade = 0.12 })
-			pieces[1].shape:Add(face:Clone():Turn(0, 180, 0))
-			pieces[1].shape:Add(face)
-			return pieces
-		end,
-	},
 
 	-- Hangs from the origin; 3.4 tall.
 	["toon/bell"] = function(make)

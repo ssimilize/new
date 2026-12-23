@@ -5,7 +5,7 @@
 		local own = Plot.new(ctx, slices, plot)
 		own:Socks(count, quick)      so many of them blow
 		own:Catch(hard)              somebody lands on the flower: it closes around him and lets him go
-		own:Step(dt, me)             me = where the player stands, in the frame of the plot, or nil
+		own:Step(dt, seen, me)       me = where the player stands, in the frame of the plot, or nil
 		own.Folder   own:At(vector) -> Vector3 in the world   own:Put(name, cframe, options) -> thing, life
 ]]
 
@@ -13,6 +13,7 @@ local replicated = game:GetService("ReplicatedStorage")
 local Ranch = require(replicated.Content.Ranch)
 local Spring = require(replicated.Packages.Spring)
 
+local Cat = require(script.Parent.Cat)
 local Ground = require(script.Parent.Ground)
 
 local Plot = {}
@@ -51,6 +52,7 @@ function Plot.new(ctx: any, slices: any, plot: CFrame)
 		Folder = folder,
 		things = {},
 		petals = {},
+		pieces = {}, -- of the gate
 		bloom = Spring.new(0, 2.2, 0.35), -- 0 = open, 1 = closed around somebody
 		socks = {},
 		bell = Spring.new(0, 1.1, 0.12),
@@ -58,9 +60,13 @@ function Plot.new(ctx: any, slices: any, plot: CFrame)
 	}, Plot)
 	Ground.near(function(name, cframe, options)
 		slices:Add(self, function()
-			self:Put(name, cframe, options)
+			local thing = self:Put(name, cframe, options)
+			if options and options.as then
+				self.pieces[options.as] = thing
+			end
 		end)
-	end)
+	end, true)
+	self.cat = Cat.new(ctx, plot, self.pieces)
 	slices:Add(self, function()
 		-- She can be climbed: a part of a ball, as round as the hill.
 		local r, h = Ranch.HILL_RADIUS - 1.5, Ground.HILL - 0.3
@@ -246,7 +252,7 @@ end
 
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────
 
-function Plot:Step(dt: number, seen: boolean)
+function Plot:Step(dt: number, seen: boolean, me: Vector3?)
 	if self.moving then
 		self.bloom:Step(dt)
 		local closed = math.clamp(self.bloom.Position, -0.12, 1)
@@ -261,6 +267,7 @@ function Plot:Step(dt: number, seen: boolean)
 		self.ringing = not self.bell:Asleep()
 	end
 	if seen then
+		self.cat:Step(dt, me)
 		windy(self, dt)
 	end
 end

@@ -97,13 +97,17 @@ return {
 	-- 7 tall, arms out, a bucket for a hat; front +z.
 	["toon/scarecrow"] = function(make)
 		local Shape = make.Shape
-		local crow = Shape.tube({ { 0, 0, 0 }, { 0.1, 3.4, 0 } }, 0.3, { sides = 6, colour = 0xA8683A })
+		local crow = Shape.tube(
+			{ { 0, 0, 0 }, { 0.1, 3.4, 0 } },
+			0.3,
+			{ sides = 5, smooth = 1, colour = 0xA8683A }
+		)
 		crow:Add(Shape.ball(Vector3.new(2.1, 2.6, 1.6), 2, 2.4):Paint(0xFF8AC8), 0, 3.3, 0)
 		crow:Add(
 			Shape.tube(
 				{ { -2.9, 4.2, 0 }, { 0, 3.9, 0 }, { 2.9, 4.4, 0 } },
 				0.42,
-				{ sides = 6, colour = 0xFFD98A }
+				{ sides = 6, smooth = 1, colour = 0xFFD98A }
 			)
 		)
 		for _, side in { -1, 1 } do
@@ -144,6 +148,7 @@ return {
 		thing:Add(
 			Shape.tube({ { -1.5, 1.8, 0 }, { -0.7, 1.35, 0 }, { 0.7, 1.35, 0 }, { 1.5, 1.8, 0 } }, 0.24, {
 				sides = 6,
+				smooth = 1,
 				colour = GOLD,
 			})
 		)
@@ -269,9 +274,12 @@ return {
 				end,
 				{ sides = 8, smooth = 1, colour = 0x9A5E38 }
 			)
-			for _, puff in { { 0, 14.6, -0.8, 4.6 }, { -3.6, 12.4, -1, 3.2 }, { 3.6, 12.8, -1.2, 3.4 } } do
-				tree:Add(Shape.ball(puff[4] * 2, 2):Paint(0x4CC75E), puff[1], puff[2], puff[3])
-			end
+			tree:Add(
+				Shape.bunch(
+					{ { 0, 14.6, -0.8, 4.6 }, { -3.6, 12.4, -1, 3.2 }, { 3.6, 12.8, -1.2, 3.4 } },
+					{ detail = 2, colour = 0x4CC75E }
+				)
+			)
 			-- The house sits a little crooked, as it should.
 			local house = Shape.box(Vector3.new(5.6, 4, 4.4), { round = 0.3, colour = 0xFFD98A })
 			house:Add(Shape.slab({ { -3.7, 0 }, { 3.7, 0 }, { 0, 2.9 } }, 5.4, { colour = RED }), 0, 1.9, 0)
@@ -321,25 +329,40 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local bow = Shape.new()
-			for i, colour in { RED, GOLD, 0x62D96B, 0x5CC6FF, 0xB78BFF } do
-				local r = 17 - (i - 1) * 1.15
-				local line = {}
-				for k = 0, 11 do
-					local a = math.pi * k / 11
-					line[k + 1] = { math.cos(a) * r, math.sin(a) * r, 0 }
+			-- One arch with five bands, a little rounded: smooth where one looks, and nothing between the bands.
+			local bow, steps = Shape.new(), 26
+			local owner = bow:Part("box")
+			local bands = { RED, GOLD, 0x62D96B, 0x5CC6FF, 0xB78BFF }
+			local rows = {}
+			for k = 0, steps do
+				local a = math.pi * k / steps
+				local row = {}
+				for i = 0, #bands do
+					local r, deep = 17.6 - i * 1.16, 0.85 - 0.05 * (i - 2.5) ^ 2
+					row[i] = bow:Vertex(math.cos(a) * r, math.sin(a) * r, deep)
+					row[-1 - i] = bow:Vertex(math.cos(a) * r, math.sin(a) * r, -deep)
 				end
-				bow:Add(Shape.tube(line, 0.64, { sides = 5, smooth = 0, colour = colour }))
+				rows[k] = row
+			end
+			for k = 1, steps do
+				local a, b = rows[k - 1], rows[k]
+				for i, colour in bands do
+					bow:Quad(a[i - 1], b[i - 1], b[i], a[i], colour, 0.5, owner)
+					bow:Quad(a[-1 - i], b[-1 - i], b[-i], a[-i], colour, 0.5, owner)
+				end
+				bow:Quad(a[-1], b[-1], b[0], a[0], bands[1], 0.5, owner)
+				bow:Quad(a[5], b[5], b[-6], a[-6], bands[5], 0.5, owner)
 			end
 			for _, side in { -1, 1 } do
-				for k, puff in { { 0, 1, 0, 2 }, { -2, 0.6, 0.6, 1.5 }, { 2, 0.7, 0.3, 1.6 } } do
-					bow:Add(
-						Shape.ball(puff[4] * 2, 2):Paint(WHITE),
-						side * 14.6 + puff[1],
-						puff[2],
-						puff[3] + 0.1 * k
-					)
-				end
+				bow:Add(
+					Shape.bunch(
+						{ { 0, 1, 0.1, 2 }, { -2, 0.6, 0.8, 1.5 }, { 2, 0.7, 0.6, 1.6 } },
+						{ detail = 2, colour = WHITE }
+					),
+					side * 14.6,
+					0,
+					0
+				)
 			end
 			return dress(make, bow, 9, 0.18, { shade = 0.1 })
 		end,
