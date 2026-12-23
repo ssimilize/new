@@ -212,6 +212,41 @@ function Stone.crescent(r: number, bite: number, inner: number, steps: number?):
 	return points
 end
 
+-- The same crescent as a body, as thick as `deep`: a tube that is fat in the middle and thin at its tips.
+function Stone.sickle(Shape: any, r: number, bite: number, inner: number, deep: number, options: any?): any
+	local o = options or {}
+	local d, r2 = bite * r, inner * r
+	local x = (d * d + r * r - r2 * r2) / (2 * d)
+	local from = math.atan2(math.sqrt(math.max(r * r - x * x, 0)), x) + (o.tips or 0.05)
+	local count = o.steps or 12
+	local points, half = {}, {}
+	for i = 0, count do
+		local a = from + (2 * math.pi - 2 * from) * i / count
+		-- From the outside inwards, along the ray to the middle, until the other circle begins.
+		local cx, cy = math.cos(a), math.sin(a)
+		local b = -cx * d
+		local near = -b + math.sqrt(math.max(b * b - d * d + r2 * r2, 0))
+		half[i + 1] = math.max((r - near) / 2, r * 0.02)
+		points[i + 1] = { cx * (r + near) / 2, cy * (r + near) / 2, 0 }
+	end
+	local most = 0
+	for _, w in half do
+		most = math.max(most, w)
+	end
+	return Shape.tube(points, function(t)
+		local at = t * count
+		local i = math.min(math.floor(at), count - 1)
+		return half[i + 1] + (half[i + 2] - half[i + 1]) * (at - i)
+	end, {
+		sides = o.sides or 8,
+		smooth = 1,
+		cap = "point",
+		flat = deep / (2 * most),
+		up = Vector3.zAxis,
+		colour = o.colour,
+	})
+end
+
 -- Stone with a face, or anything of several parts: the first list is the body.
 function Stone.join(make: Any, pieces: Any, face: Any?, light: Any?): Any
 	if face then

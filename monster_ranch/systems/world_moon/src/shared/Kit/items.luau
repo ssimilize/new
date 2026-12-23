@@ -178,17 +178,23 @@ return {
 			local size = 1.3 + 1.7 * i / 10
 			ring:Add(
 				Shape.ball(Vector3.new(size * 1.2, size, size), 2, 2.4)
-					:Paint(if i % 3 == 0 then Stone.DEEP else 0xA9B1D6)
+					:Paint(if i % 3 == 0 then 0x9A86F0 else 0xD8DEFA)
 					:Turn(i * 40, i * 70, 0),
 				math.cos(a) * 4.5,
 				math.sin(a) * 4.5,
 				0.4 * math.sin(a * 3)
 			)
 		end
-		local pieces = make.Craft.moon(
-			ring,
-			{ unit = 8, craters = 4, crater = 0.07, crystals = 0, veins = false, dust = false, seed = 2 }
-		)
+		local pieces = make.Craft.moon(ring, {
+			unit = 8,
+			craters = 2,
+			crater = 0.07,
+			crystals = 0,
+			veins = false,
+			dust = false,
+			seed = 2,
+			fine = 0.4,
+		})
 		local light = Shape.new()
 		for k = 0, 2 do
 			local points = {}
@@ -197,7 +203,7 @@ return {
 				points[i + 1] = { math.cos(a) * (3.4 + i * 0.08), math.sin(a) * (3.4 + i * 0.08), 0 }
 			end
 			light:Add(Shape.tube(points, function(t)
-				return 0.05 + 0.24 * t
+				return 0.07 + 0.36 * t
 			end, { sides = 4, smooth = 1, colour = 0x7CC4FF }))
 		end
 		return Stone.join(make, pieces, nil, light)
