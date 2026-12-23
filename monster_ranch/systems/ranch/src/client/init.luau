@@ -16,12 +16,15 @@ local Config = require(ReplicatedStorage.Systems.Ranch.Config)
 
 local Friends = require(script.World.Friends)
 local Ground = require(script.World.Ground)
+local Growth = require(script.World.Growth)
 local Keepsakes = require(script.World.Keepsakes)
 local Mama = require(script.World.Mama)
 local Morning = require(script.World.Morning)
 local Neighbours = require(script.World.Neighbours)
+local Odd = require(script.World.Odd)
 local Pile = require(script.World.Pile)
 local Plot = require(script.World.Plot)
+local Air = require(script.World.Sky)
 local Slices = require(script.World.Slices)
 local Small = require(script.World.Small)
 local Toss = require(script.World.Toss)
@@ -35,7 +38,8 @@ local ctx: any
 local plot: CFrame
 local slices: any, own: any, friends: any, pile: any
 local toss: any, mama: any, wishes: any
-local keepsakes: any, small: any, morning: any, neighbours: any
+local keepsakes: any, small: any, morning: any, neighbours: any, odd: any
+local growth: any, air: any
 local time = 0
 
 -- ─── The player ──────────────────────────────────────────────────────────────────────
@@ -110,6 +114,9 @@ local function step(real: number)
 	wishes:Step(dt)
 	keepsakes:Step(dt, at)
 	morning:Step(dt, at)
+	odd:Step(dt, at)
+	growth:Step(dt)
+	air:Step(dt, at)
 	if small then
 		small:Step(dt, at)
 	end
@@ -122,6 +129,14 @@ end
 local function wind()
 	local session = ctx.Store:Get("session.Ranch")
 	morning:Wind(session and session.windLeft or 0)
+end
+
+local function count()
+	local lines = 0
+	for _ in ctx.Store:Get("profile.Pets.pets") or {} do
+		lines += 1
+	end
+	growth:Count(lines, #(ctx.Store:Get("profile.Worlds.pages") or {}))
 end
 
 local function pages()
@@ -148,6 +163,9 @@ local function open()
 		drop = function(thing)
 			own:Drop(thing)
 		end,
+		small = function()
+			return small
+		end,
 	}
 	pile = Pile.new(ctx, plot, tools)
 	slices:Add(own, function()
@@ -159,6 +177,11 @@ local function open()
 		small = Small.new(ctx, plot, tools)
 	end)
 	slices:Add(own, pages)
+	odd = Odd.new(ctx, plot, slices, tools)
+	growth = Growth.new(ctx, plot, slices, tools)
+	air = Air.new(ctx, plot, slices, tools)
+	count()
+	ctx.Store:Watch("profile.Pets.pets", count)
 	neighbours = Neighbours.new(ctx, slices, ctx.Store:Get("session.Ranch.plot") or 1, toss)
 	wishes = Wishes.new(ctx)
 	ctx.Net:On("WishGranted", function(news)
@@ -197,6 +220,7 @@ local function open()
 		if keepsakes.known then
 			pages()
 		end
+		count()
 	end)
 	ctx.Cue:Subscribe("Flight.Touchdown", function(hit)
 		own:Catch(if hit then 1.6 else 1)
@@ -213,6 +237,8 @@ local function open()
 		keepsakes:Destroy()
 		morning:Destroy()
 		neighbours:Destroy()
+		odd:Destroy()
+		air:Destroy()
 		if small then
 			small:Destroy()
 		end
@@ -253,6 +279,9 @@ function Home:_parts(): any
 		small = small,
 		morning = morning,
 		neighbours = neighbours,
+		odd = odd,
+		growth = growth,
+		air = air,
 	}
 end
 

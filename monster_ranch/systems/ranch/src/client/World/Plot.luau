@@ -217,8 +217,12 @@ local function windy(self: any, dt: number)
 	local beat = self.ctx.Stage.Beat()
 	local much = if self.ctx.Prefs.Motion() then 1 else 0.3
 	local turn = self.gust or 0
-	for _, sock in self.socks do
+	self.frame = (self.frame or 0) + 1
+	for index, sock in self.socks do
 		sock.up:Step(dt)
+		if (index + self.frame) % 2 == 0 then
+			continue
+		end
 		local up = sock.up.Position
 		local wave = beat * math.pi * (0.25 + 0.75 * math.clamp(up, 0, 1)) + sock.phase * 6
 		local wag = (0.1 + 0.12 * math.clamp(up, 0, 1)) * much

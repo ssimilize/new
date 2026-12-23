@@ -46,7 +46,7 @@ local function fence(put: any, wide: number)
 end
 
 -- Where daisies stand: x, z, size. Around the places where somebody stands and looks.
-local DAISIES = {
+Ground.DAISIES = {
 	{ 40.5, 13, 1 },
 	{ 52.5, 8, 1.2 },
 	{ 47, 19, 0.9 },
@@ -72,7 +72,7 @@ function Ground.near(put: any)
 	)
 	put("toon/pond", CFrame.new(Ground.POND))
 	fence(put, 20)
-	for index, row in DAISIES do
+	for index, row in Ground.DAISIES do
 		put(
 			"toon/daisies",
 			CFrame.new(row[1], 0.1, row[2]) * yaw(index * 77),

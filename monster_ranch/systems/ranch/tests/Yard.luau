@@ -2,7 +2,7 @@
 	Yard: what the client specs of the ranch share.
 
 		local Yard = require("./Yard")(t)
-		local h, p, c, ranch, parts = Yard.world({ lines, before = fn(h, p), wait, clients, viewport, network, localeId, touch })
+		local h, p, c, ranch, parts = Yard.world({ lines, before = fn(h, p), wait, clients, viewport, network, localeId, touch, sky = true: by the clock })
 		Yard.stand(c, spot)      the player stands there, in the frame of the plot       Yard.named(c, name) -> instance
 		Yard.count(c) -> number  instances in the world and on the screen                Yard.inside(c, fn) runs in the client
 ]]
@@ -31,7 +31,15 @@ return function(t)
 		})
 		c:Advance(o.settle or 1.5, Yard.FRAME)
 		local ranch = c.kernel:Get("Ranch")
-		return h, p, c, ranch, ranch:_parts()
+		local parts = ranch:_parts()
+		if not o.sky then
+			-- Noon and no weather, whatever the clock of this computer says.
+			Yard.inside(c, function()
+				parts.air:Hour("day")
+				parts.air:Weather(false)
+			end)
+		end
+		return h, p, c, ranch, parts
 	end
 
 	function Yard.stand(c, spot)
@@ -58,14 +66,11 @@ return function(t)
 	end
 
 	function Yard.count(c): number
-		-- Without the effects' pool: a snore fills it, and it empties itself.
-		local fx = c.world.workspace:FindFirstChild("StageFx", true)
 		-- Without the pool of effects: a fish that jumps just now is no leak, and core counts that pool itself.
 		local pool = c.world.workspace:FindFirstChild("StageFx", true)
 		return #c.world.workspace:GetDescendants()
 			+ #c.playerGui:GetDescendants()
 			- (if pool then #pool:GetDescendants() else 0)
-			- (if fx then #fx:GetDescendants() else 0)
 	end
 
 	function Yard.heard(c, name: string): { any }

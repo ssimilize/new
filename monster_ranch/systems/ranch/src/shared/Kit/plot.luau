@@ -1,7 +1,6 @@
 -- What a ranch is made of: lawn, paths, fence, gate and bell, the hill, the flower that catches a flyer, wind socks.
 local replicated = game:GetService("ReplicatedStorage")
 local Ink = require(replicated.Systems.WorldToon.Ink)
-local Ranch = require(replicated.Content.Ranch)
 
 local CREAM, WHITE, RED, PINK = 0xFFF3DC, 0xFFFDF5, 0xFF5A5F, 0xFF7FC0
 local SKY, TEAL, WOOD, DARK = 0x5CC6FF, 0x25E0D0, 0xE0A45C, 0xB5703F
@@ -98,54 +97,23 @@ return {
 			local Shape = make.Shape
 			local all = Shape.new()
 			local index = 0
-			local function path(points: { { number } })
-				local list = {}
-				for i, p in points do
-					list[i] = { p[1], 0, p[2] }
-				end
-				-- Even steps along a soft line.
-				local count = 0
-				local last
-				for i = 1, #list - 1 do
-					local a, b = list[math.max(1, i - 1)], list[i]
-					local c, d = list[i + 1], list[math.min(#list, i + 2)]
-					for step = 0, 30 do
-						local t = step / 30
-						local function mix(k: number): number
-							return b[k]
-								+ (c[k] - a[k]) / 2 * t
-								+ (a[k] - 2.5 * b[k] + 2 * c[k] - d[k] / 2) * t * t
-								+ ((d[k] - a[k]) / 2 + 1.5 * (b[k] - c[k])) * t * t * t
-						end
-						local x, z = mix(1), mix(3)
-						if not last or (x - last[1]) ^ 2 + (z - last[2]) ^ 2 > 4.3 ^ 2 then
-							index += 1
-							count += 1
-							local side = if count % 2 == 0 then 0.8 else -0.8
-							local tx, tz = c[1] - b[1], c[3] - b[3]
-							local long = math.sqrt(tx * tx + tz * tz)
-							local tone = index % 5
-							all:Add(
-								stone(
-									Shape,
-									4.1 + 0.8 * math.sin(index * 2.3),
-									if tone == 0 then 0xFFB9A0 elseif tone % 2 == 1 then CREAM else 0xFFE3A8,
-									index
-								),
-								x - tz / long * side,
-								0,
-								z + tx / long * side
-							)
-							last = { x, z }
-						end
-					end
+			for _, path in require(script.Parent.Parent.Stones) do
+				for _, at in path do
+					index += 1
+					local tone = index % 5
+					all:Add(
+						stone(
+							Shape,
+							4.1 + 0.8 * math.sin(index * 2.3),
+							if tone == 0 then 0xFFB9A0 elseif tone % 2 == 1 then CREAM else 0xFFE3A8,
+							index
+						),
+						at[1],
+						0,
+						at[2]
+					)
 				end
 			end
-			local pad, pile = Ranch.PAD, Ranch.PILE
-			path({ { 0, -57 }, { 9, -49 }, { 32, -46 }, { 41, -32 }, { pad.X, pad.Z - 8 } })
-			path({ { pad.X - 8, pad.Z + 5 }, { 24, 21 }, { pile.X + 3, pile.Z - 14 } })
-			path({ { 19, 23 }, { 2, 12 }, { -14, 4 }, { -27, -3 } })
-			path({ { -9, 8 }, { -17, 20 }, { -23, 27 } })
 			return dress(make, all, 6, 0.2)
 		end,
 	},
@@ -192,7 +160,7 @@ return {
 				-- Paws on the ground.
 				gate:Add(Shape.ball(Vector3.new(4, 2, 4.4), 2, 2.4):Paint(0xFFB45C), side * 7.6, 0.6, 0)
 			end
-			local head = Shape.ball(Vector3.new(18.4, 7.2, 5), 3, 2.6):Paint(0xFFB45C)
+			local head = Shape.ball(Vector3.new(18.4, 7.2, 5), 3, 2.6):Paint(0xFFC67A)
 			head:Split(function(x, y)
 				return math.sin(x * 1.5) * 1.1 + y - 2.7
 			end, 0xF08A3C)
@@ -236,7 +204,7 @@ return {
 				13.9,
 				2.72
 			)
-			local pieces = dress(make, gate, 12, 0.26)
+			local pieces = dress(make, gate, 12, 0.26, { shade = 0.12 })
 			pieces[1].shape:Add(face:Clone():Turn(0, 180, 0))
 			pieces[1].shape:Add(face)
 			return pieces
