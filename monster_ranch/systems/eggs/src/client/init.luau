@@ -7,8 +7,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Ranch = require(ReplicatedStorage.Content.Ranch)
 local Sky = require(ReplicatedStorage.Content.Sky)
 local Worlds = require(ReplicatedStorage.Content.Worlds)
+local Weather = require(ReplicatedStorage.Systems.Eggs.Weather)
 local Rules = require(ReplicatedStorage.Systems.Eggs.Rules)
 
+local Nests = require(script.Nests)
+local Cell = require(script.World.Cell)
 local Egg = require(script.World.Egg)
 local Hatch = require(script.World.Hatch)
 
@@ -23,8 +26,10 @@ local EMPTY = function() end
 
 local ctx: Any
 local hatch: Any -- nil until the ranch is known
+local over: Any -- the weather of now
 local home: Any -- the folder of what stands there
 local alive: { [Any]: boolean } = {} -- every egg there is
+local cells: { [Any]: boolean } = {}
 
 local function track(egg: Any): Any
 	alive[egg] = true
@@ -62,6 +67,21 @@ end
 -- place = how high the flight came (Laws.place): the higher, the bigger the egg.
 function Eggs:New(nest: number, place: number): Any
 	return self:Make(nest, Rules.size(math.max(1, place)))
+end
+
+-- One rung of the ladder at the top. Size = the place reached; Best may be a function.
+function Eggs:Card(options: Any): Any
+	return Nests.card(ctx, options)
+end
+
+-- The weather beside the way down.
+function Eggs:Cell(coat: string, radius: number): Any
+	local cell = Cell.new(ctx, coat, radius)
+	cells[cell] = true
+	cell.Gone = function()
+		cells[cell] = nil
+	end
+	return cell
 end
 
 -- Takes the egg over: into the cradle, three taps, and somebody is there. Returns tell(shell): what the server drew.
@@ -129,7 +149,18 @@ function Eggs.Start()
 		for egg in alive do
 			egg:Step(step)
 		end
+		for cell in cells do
+			cell:Step(step)
+		end
 	end, { name = "Eggs" })
+	-- The weather is a matter of the clock; whoever shows it wants to know when it turns.
+	ctx:OnStep(function()
+		local sky = Weather.sky(ctx:Now())
+		if sky ~= over then
+			over = sky
+			ctx.Cue:Publish("WeatherChanged", table.clone(sky))
+		end
+	end, { name = "Weather", hz = 1 })
 	ctx.Store:WhenReady(function()
 		arrive(Sky.plot(ctx.Store:Get("session.Ranch.plot") or 1))
 	end)

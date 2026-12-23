@@ -1,4 +1,5 @@
 -- The egg of Toon Meadows: fat ink, bold patches, a curled sprout on its head.
+local Clouds = require(script.Parent.Parent.Clouds)
 local Home = require(script.Parent.Parent.Home)
 local Marks = require(script.Parent.Parent.Marks)
 local Shell = require(script.Parent.Parent.Shell)
@@ -45,6 +46,9 @@ local kit = Shell.halves("toon", { inside = 0xFFE9B8, edge = 0xFFFDF5 }, functio
 end)
 
 -- What lies on every shell, whatever its world: cracks, light and the pattern of the weather.
+for name, recipe in Clouds do
+	kit["toon/cloud_" .. name] = recipe
+end
 for name, recipe in Marks do
 	kit["toon/egg_" .. name] = recipe
 end

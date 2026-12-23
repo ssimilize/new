@@ -125,7 +125,7 @@ function Hatch:Land(egg: Any, at: CFrame, bullseye: boolean): (Any) -> ()
 		math.max(1, math.floor(Vector3.new(way.X, 0, way.Z).Magnitude / (math.pi * egg.Studs * 0.85) + 0.5))
 	show.rolls = rolls
 	show.axis = Vector3.new(way.Z, 0, -way.X).Unit
-	self:_film(show)
+	show.landing = true -- the flight has the camera until the player stands
 	return function(shell: Any)
 		if shell then
 			self:_told(show, shell)
@@ -333,6 +333,10 @@ function Hatch:_watch(show: Any, dt: number)
 	local walks = human and human.MoveDirection.Magnitude > 0.1
 	show.walked = if walks then (show.walked or 0) + dt else 0
 	local mode = ctx.UI.Hud.Now()
+	if show.landing and (mode ~= "flight" or show.time > 2) then
+		show.landing = nil
+		self:_film(show)
+	end
 	if show.camera and (show.walked > 0.3 or self:_away() > FAR or mode == "flight" or mode == "off") then
 		self:_hurry(show)
 	end
