@@ -143,7 +143,7 @@ function Spots:_want(row: any)
 	if not peek(row.pays) then
 		-- Not yet. The nest gives way under the finger and shows what is missing by staying empty.
 		row.press = 1
-		self.ctx.Stage.Sound:Play("squeak", { at = row.anchor.Position })
+		self.ctx.Stage.Sound:Play("nope", { at = row.anchor.Position })
 		return
 	end
 	row.bought = true

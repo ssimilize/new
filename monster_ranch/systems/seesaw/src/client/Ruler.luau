@@ -74,6 +74,7 @@ function Ruler.new(ctx: any, stage: any)
 	end)
 	self.mark = self:_anchor("Mark")
 	self.next = self:_anchor("Next")
+	self.low_ = self:_anchor("NextLow") -- on the pole at the place of the goal, but under the star counter
 	local _, stop = Live.Scope(function()
 		self:_signs()
 		return nil
@@ -184,7 +185,7 @@ function Ruler:_signs()
 			else
 				-- Nothing behind it yet: the flag waves.
 				self.flag:Kick(1.5)
-				ctx.Stage.Sound:Play("squeak", { at = self.mark.Position })
+				ctx.Stage.Sound:Play("nope", { at = self.mark.Position })
 			end
 		end,
 	})
@@ -237,8 +238,9 @@ function Ruler:_signs()
 		word()
 		local goal = peek(stage.goal)
 		if not wide() then
-			-- From afar one picture; the numbers wait for whoever comes closer.
-			stage.signs:Round(self.next, "flag", { Side = "left", String = true, Far = 150 })
+			-- From afar one picture, on the pole itself: beside it the feather and the head of the player are in the way.
+			-- The numbers wait for whoever comes closer.
+			stage.signs:Round(self.low_, "flag", { Far = 150 })
 			return
 		end
 		local children = {
@@ -290,7 +292,9 @@ function Ruler:_paint(low: number)
 		)
 	end
 	if self.low >= 0 then
-		self.ctx.Stage.Fx:Burst("evolve", (self.base * CFrame.new(0, 20, 0)).Position, { size = 3 })
+		local middle = (self.base * CFrame.new(0, 20, 0)).Position
+		self.ctx.Stage.Sound:Play("trick.float", { at = middle, volume = 0.5 })
+		self.ctx.Stage.Fx:Burst("evolve", middle, { size = 3 })
 	end
 	self.low = low
 end
@@ -379,7 +383,7 @@ function Ruler:Step(dt: number)
 	-- A click for every world the flag climbs past.
 	local place = math.floor(math.max(0, self.flag.Position)) + 1
 	if place > self.passed then
-		self.ctx.Stage.Sound:Play("floor", { at = self.mark.Position, volume = 0.5, pitch = 1.3 })
+		self.ctx.Stage.Sound:Play("ratchet", { at = self.mark.Position })
 		self.ctx.Stage.Fx:Burst("stars", self.mark.Position, { size = 3 })
 	end
 	self.passed = place
@@ -390,6 +394,7 @@ function Ruler:Step(dt: number)
 	local apart = self.ghost.Position - self.flag.Position > 0.03
 	self.shade:PivotTo(self.base * CFrame.new(1.8, if apart then self:_y(self.ghost.Position) else -20, 0.6))
 	self.next.CFrame = self.base * CFrame.new(-2.2, self:_y(goal - 1) + 2.5, 0.8)
+	self.low_.CFrame = self.base * CFrame.new(0, math.min(self:_y(goal - 1) + 2.5, 15), 0.8)
 end
 
 function Ruler:Destroy()
