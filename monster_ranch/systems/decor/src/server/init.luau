@@ -98,6 +98,9 @@ local function buy(player, args)
 	if Server:Count(player, args.id) > args.have then
 		return { count = Server:Count(player, args.id), hearts = Server:Hearts(player) } -- bought already, the answer got lost
 	end
+	if row.hearts <= 0 then
+		ctx:Fail("You find it on the road of its season.")
+	end
 	if not Rules.open(args.id, Highest(player)) then
 		ctx:Fail("Fly to its world first.")
 	end

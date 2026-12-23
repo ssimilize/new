@@ -4,12 +4,13 @@ local Bits = require(script.Parent.Parent.Bits)
 
 local PINK, GOLD, SILVER, CYAN, GREEN, VIOLET = 0xFF6AB0, 0xFFC638, 0xE6EDFA, 0x3FD2FF, 0x4BEBA2, 0xA874FF
 local RED, WHITE, ORANGE, INK, CREAM = 0xFF6470, 0xFFFFFF, 0xFFA544, Bits.INK, Bits.CREAM
-local WARM, NIGHT = 0xFFD966, 0x2A1C6E
+local WARM, NIGHT, DUCK = 0xFFD966, 0x2A1C6E, 0xFFE83D
 
 -- What each colour turns to in the dark line of the mirrored horizon: its own deep tone, never grey or brown.
 local DEEP = {
 	[PINK] = 0xE83A9A,
 	[GOLD] = 0xFFB032,
+	[DUCK] = 0xFFC93A,
 	[SILVER] = 0x8F9FD6,
 	[CYAN] = 0x1779E6,
 	[GREEN] = 0x0E9E92,
@@ -1959,9 +1960,9 @@ return {
 	["foil/decor_duck"] = function(make)
 		-- Swims with y = 0 at the water.
 		local Shape = make.Shape
-		local duck = Shape.ball(Vector3.new(1.95, 1.35, 2.3), 3):Paint(GOLD):Move(0, 0.32, -0.1)
-		duck:Add(Shape.ball(Vector3.new(1.55, 1.5, 1.5), 3):Paint(GOLD), 0, 1.45, 0.45)
-		duck:Add(Shape.ball(Vector3.new(0.6, 0.5, 1.1), 2):Paint(GOLD):Turn(48, 0, 0), 0, 0.92, -1.15)
+		local duck = Shape.ball(Vector3.new(1.95, 1.35, 2.3), 3):Paint(DUCK):Move(0, 0.32, -0.1)
+		duck:Add(Shape.ball(Vector3.new(1.55, 1.5, 1.5), 3):Paint(DUCK), 0, 1.45, 0.45)
+		duck:Add(Shape.ball(Vector3.new(0.6, 0.5, 1.1), 2):Paint(DUCK):Turn(48, 0, 0), 0, 0.92, -1.15)
 		for _, side in { -1, 1 } do
 			duck:Add(
 				Shape.ball(Vector3.new(0.34, 0.75, 1.25), 2):Paint(ORANGE):Turn(0, 0, -side * 14),

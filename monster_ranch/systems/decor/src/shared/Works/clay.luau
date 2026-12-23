@@ -13,6 +13,17 @@ local function star(make)
 	return { landmark = true, make = make }
 end
 
+-- Without the triangles that lie deep inside another body.
+local function lean(make)
+	return function(kitchen)
+		local pieces = make(kitchen)
+		for _, piece in pieces do
+			Bits.trim(piece.shape)
+		end
+		return pieces
+	end
+end
+
 -- Light and shade for what is put on after the craft.
 local function shade(make, shape)
 	local Colour, light = make.Shape.Colour, make.Shape.LIGHT
@@ -977,7 +988,7 @@ return {
 	end),
 
 	-- Three heads on top of each other that copy the face of whoever looks at them. The one below has carried the others for years.
-	["clay/decor_totem1"] = star(function(make)
+	["clay/decor_totem1"] = star(lean(function(make)
 		local Shape = make.Shape
 		local head = Shape.box(
 			Vector3.new(4, 3, 3.6),
@@ -1043,7 +1054,7 @@ return {
 			on:Add(band(Shape, 0.46, 0, 0.13, OCHRE, 12):Turn(0, 0, side * 70), side * 2.4, 1, 0.22)
 		end
 		return clay(make, head, shade(make, on), { second = 0xFFA76B, unit = 4, seed = 2, fine = 0.8 })
-	end),
+	end)),
 	["clay/decor_totem2"] = star(function(make)
 		-- The middle one has a wonderful time.
 		local Shape = make.Shape
@@ -1078,7 +1089,7 @@ return {
 		end
 		return clay(make, head, shade(make, on), { second = 0x7FE8D6, unit = 4, seed = 7 })
 	end),
-	["clay/decor_totem3"] = star(function(make)
+	["clay/decor_totem3"] = star(lean(function(make)
 		-- The one on top is a bird, and always gets it wrong.
 		local Shape = make.Shape
 		local head = Shape.ball(Vector3.new(3.6, 3, 3.4), 5, 2.6):Paint(OCHRE):Move(0, 1.5, 0)
@@ -1156,7 +1167,7 @@ return {
 			on:Add(feather:Move(0, -foot, 0):Turn(-6, 0, -i * 23), i * 0.5, 2.3 - 0.06 * i * i, -0.25)
 		end
 		return clay(make, head, shade(make, on), { second = 0xFFE08A, unit = 4, seed = 3 })
-	end),
+	end)),
 
 	-- Mud, warm, and it blops. The best guest never leaves.
 	["clay/decor_mud"] = star(function(make)
@@ -1244,7 +1255,7 @@ return {
 			{ second = 0xFFD0A0, unit = 6, marks = 3, fine = 0.7, seed = 4 }
 		)
 	end),
-	["clay/decor_mud_top"] = star(function(make)
+	["clay/decor_mud_top"] = star(lean(function(make)
 		local Shape = make.Shape
 		local mud = open(
 			Shape,
@@ -1355,10 +1366,10 @@ return {
 		mud:Add(shade(make, hippo:Add(on)):Scale(1.22), 0, 0, -2.1)
 		mud:Calm(0.5)
 		return { make.Craft.piece(mud, "SmoothPlastic", { reflectance = 0.04 }) }
-	end),
+	end)),
 
 	-- A snail so big that her house is a slide. She has a door, and she is at home.
-	["clay/decor_snail"] = star(function(make)
+	["clay/decor_snail"] = star(lean(function(make)
 		local Shape = make.Shape
 		-- The house: one fat roll, wound up to a point.
 		local points = {}
@@ -1501,10 +1512,10 @@ return {
 			on:Add(shade(make, gutter):Calm(0.92)),
 			{ unit = 7, marks = 1, streaks = 0, seed = 5, fine = 0.8, lumps = 0.004 }
 		)
-	end),
+	end)),
 
 	-- A triceratops on rockers. She has been a rocking horse in her dreams.
-	["clay/decor_rocker"] = star(function(make)
+	["clay/decor_rocker"] = star(lean(function(make)
 		local Shape = make.Shape
 		local dino = Shape.puff(
 			{ { 0, 3.35, -1.1, 1.75 }, { 0, 3.3, 0.7, 1.55 } },
@@ -1526,7 +1537,7 @@ return {
 		local frill = Shape.lathe(
 			{ { 0, 0.15 }, { 1.7, 0.3 }, { 2.3, 0.62 }, { 2.42, 0.42 }, { 2.1, 0.05 }, { 0, -0.2 } },
 			{
-				sides = 36,
+				sides = 27,
 				smooth = 0,
 				colour = 0xFF9A5A,
 				soft = 90,
@@ -1661,7 +1672,7 @@ return {
 			shade(make, on),
 			{ second = 0x7FE8D6, unit = 6, marks = 2, fine = 0.8, seed = 6, streaks = 0.12 }
 		)
-	end),
+	end)),
 
 	-- A lump that makes a clay copy of whoever stands in front of it, and always gets one thing wrong.
 	["clay/decor_lump"] = star(function(make)
@@ -1747,7 +1758,7 @@ return {
 			{ second = 0xFFD98A, unit = 5, seed = 2, marks = 2, streaks = 0.12 }
 		)
 	end),
-	["clay/decor_lump_clay"] = star(function(make)
+	["clay/decor_lump_clay"] = star(lean(function(make)
 		local Shape = make.Shape
 		local tone = 0xF7B8A0
 		local lump = Shape.puff(
@@ -1790,7 +1801,7 @@ return {
 		cap:Add(Shape.ball(0.24, 2):Paint(OCHRE), 0, 0.86, 0)
 		on:Add(cap:Turn(-8, 24, -18), 0.62, 3.62, 0)
 		return clay(make, lump, shade(make, on), { second = 0xFF9A8A, marks = 4, unit = 4, seed = 9 })
-	end),
+	end)),
 
 	-- A cactus strung like a harp. It plays with its eyes closed.
 	["clay/decor_harp"] = star(function(make)
@@ -1938,7 +1949,7 @@ return {
 	end,
 
 	-- A bed of earth. Worms look out, say something, and are gone.
-	["clay/decor_worms"] = star(function(make)
+	["clay/decor_worms"] = star(lean(function(make)
 		local Shape = make.Shape
 		local bed = Shape.box(
 			Vector3.new(9, 1.4, 5),
@@ -2069,8 +2080,8 @@ return {
 			on:Add(cap:Scale(at[3]), at[1], 1.4, at[2])
 		end
 		return clay(make, bed, shade(make, on), { second = 0xFFD98A, unit = 5, marks = 3, seed = 6 })
-	end),
-	["clay/decor_worm"] = function(make)
+	end)),
+	["clay/decor_worm"] = lean(function(make)
 		-- Stands on the origin.
 		local Shape = make.Shape
 		local worm = Shape.tube(
@@ -2098,5 +2109,5 @@ return {
 		on:Add(roll(Shape, { { 0, 2.95, 0.1 }, { 0.05, 3.3, 0.1 }, { 0.35, 3.35, 0.15 } }, 0.05, INK, 5, 3))
 		on:Add(Bits.bow(Shape, 0.95, NIGHT), 0, 1.22, 0.62)
 		return clay(make, worm, shade(make, on), { second = 0xFFC2CC, marks = 0, unit = 2.5, streaks = 0.15 })
-	end,
+	end),
 }

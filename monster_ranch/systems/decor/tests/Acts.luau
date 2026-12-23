@@ -11,7 +11,9 @@ return function(t, worlds: { string })
 				local troupe = parts.troupe
 				parts.play.next, parts.play.giant = math.huge, math.huge -- nobody comes unasked
 				local bad = {}
-				for index, row in Decor.List do
+				local all = table.clone(Decor.List)
+				table.move(Decor.Season, 1, #Decor.Season, #all + 1, all)
+				for index, row in all do
 					if row.world ~= world then
 						continue
 					end

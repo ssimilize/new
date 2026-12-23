@@ -246,7 +246,7 @@ return {
 			p:Kick("mirror", "fat", 0.1)
 			p:Sound("star", 1.5)
 			p:Burst("stars", V(0, 5, 0.6), { size = 1.2 })
-			if not open(p, "Hero") then
+			if not open(p, "HeroStudio") then
 				who:Do("proud", 1.5)
 				p:Say(one(p, PRAISE), { long = true })
 			end

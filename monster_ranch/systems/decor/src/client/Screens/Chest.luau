@@ -78,7 +78,7 @@ return {
 		local function card(row: any): any
 			local id = row.id
 			local function shut(): boolean
-				return not open(id)
+				return row.hearts > 0 and not open(id)
 			end
 			return UI.Card({
 				Name = "Piece_" .. id,
@@ -89,7 +89,9 @@ return {
 					return if count > 0 then count else nil
 				end,
 				Off = function()
-					if shut() then
+					if row.hearts == 0 then
+						return if left(id) == 0 then "It stands on your ranch." else nil
+					elseif shut() then
 						return "Fly to its world first."
 					elseif left(id) == 0 and has(id) >= Config.OWNED then
 						return "Your chest is full of those."
@@ -129,6 +131,9 @@ return {
 									}),
 								}
 							end
+							if row.hearts == 0 then
+								return { UI.Icon("check", { Size = 24 }) }
+							end
 							return {
 								UI.Icon("heart", { Size = 22, LayoutOrder = 1 }),
 								UI.Text({
@@ -146,9 +151,25 @@ return {
 			})
 		end
 
-		local tabs = {}
-		for _, one in Worlds.List do
-			table.insert(tabs, { id = one.id, icon = ICONS[one.id] })
+		-- What the road of a season gave her: a page of its own as soon as there is something on it.
+		local function found(): { any }
+			local list = {}
+			for _, row in Decor.Season do
+				if has(row.id) > 0 then
+					table.insert(list, row)
+				end
+			end
+			return list
+		end
+		local function tabs(): { any }
+			local list = {}
+			for _, one in Worlds.List do
+				table.insert(list, { id = one.id, icon = ICONS[one.id] })
+			end
+			if #Live.Untrack(found) > 0 then
+				table.insert(list, { id = "season", icon = "calendar" })
+			end
+			return list
 		end
 		local root = UI.Make("Frame", {
 			Name = "Chest",
@@ -182,7 +203,7 @@ return {
 							ctx:Get("Decor"):Arrange()
 						end,
 					}),
-					UI.Tabs({ Value = world, Tabs = tabs, Size = UDim2.new(1, 0, 0, 46) }),
+					UI.Tabs({ Value = world, Tabs = tabs(), Size = UDim2.new(1, 0, 0, 46) }),
 					UI.Make("ScrollingFrame", {
 						Name = "Things",
 						Position = UDim2.fromOffset(-4, 52),
@@ -207,8 +228,12 @@ return {
 								Size = UDim2.fromScale(1, 0),
 								Children = function()
 									local list = {}
+									local page = world()
+									if page == "season" then
+										list = Live.Untrack(found)
+									end
 									for _, row in Decor.List do
-										if row.world == world() then
+										if row.world == page then
 											table.insert(list, row)
 										end
 									end

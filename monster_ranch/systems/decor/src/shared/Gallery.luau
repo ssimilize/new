@@ -52,6 +52,7 @@ return function(s: any, world: string, only: string?)
 	for _, row in Decor.Corner do
 		table.insert(all, row)
 	end
+	table.move(Decor.Season, 1, #Decor.Season, #all + 1, all)
 	for _, row in all do
 		if
 			row.world == world

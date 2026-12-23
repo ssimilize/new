@@ -143,7 +143,7 @@ end
 
 -- A piece can be had once its world is open.
 function Rules.open(id: string, highest: number): boolean
-	return PLACE[Decor.ById[id].world] <= highest
+	return (PLACE[Decor.ById[id].world] or math.huge) <= highest -- things of a season have no place in the sky
 end
 
 -- ─── Food ────────────────────────────────────────────────────────────────────────────

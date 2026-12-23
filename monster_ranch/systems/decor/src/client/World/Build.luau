@@ -39,7 +39,6 @@ function Build.new(ctx: any, troupe: any, options: any)
 		look = Vector3.zero,
 		seen = Vector3.zero,
 	}, Build)
-	self:_bar()
 	return self
 end
 
@@ -154,6 +153,10 @@ function Build:Open(id: string?)
 		self.me = at
 		self.look = Vector3.new(math.clamp(at.X, -46, 46), 0, math.clamp(at.Z - AHEAD, -46, 46))
 		self.seen = self.look
+		if not self.bar then -- built when it is first needed, not at the start
+			self.bar = true
+			self:_bar()
+		end
 		self.On(true)
 		self.troupe:Quiet(true)
 		ctx.UI.Hud:Only("decor", { "decor_bar" })

@@ -11,6 +11,8 @@
 	          is "<world>/decor_" and this name; angles in degrees; the part is called after its recipe without `as`
 ]]
 
+local replicated = game:GetService("ReplicatedStorage")
+
 export type Part = { [any]: any }
 export type Row = { id: string, name: string, world: string, hearts: number, size: number, parts: { Part } }
 
@@ -437,9 +439,22 @@ for _, one in List do
 end
 List = shelf
 
+-- ─── The seasons ─────────────────────────────────────────────────────────────────────
+-- Found on the road of a season (content/Seasons.luau), never sold: not in the list, but placed like all others.
+List = {}
+for _, module in { replicated.Content.DecorLantern, replicated.Content.DecorSpring } do
+	world = string.lower(string.sub(module.Name, 6))
+	require(module)(row)
+end
+local Season = List
+List = shelf
+
 local ById: { [string]: Row } = {}
 for _, entry in List do
 	ById[entry.id] = entry
 end
+for _, entry in Season do
+	ById[entry.id] = entry
+end
 
-return { List = List, ById = ById, Corner = Corner }
+return { List = List, ById = ById, Corner = Corner, Season = Season }

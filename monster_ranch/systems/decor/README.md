@@ -1,6 +1,6 @@
 # Decor
 
-109 things for the ranch, at least twelve for each world, and every one of them does something: when the player runs into it or
+121 things for the ranch, at least twelve for each world and six for each season, and every one of them does something: when the player runs into it or
 taps it, when a small pet comes, and when a giant steps on it. Pets go to them by themselves. How good they have to look: `LOOK.md`.
 
 ## What the player sees
@@ -25,7 +25,8 @@ hide in the chest and are burped out again; when a giant comes, Hermann is close
 | Most | 40 on the grass, 20 of one kind |
 | Price | hearts, 2 to 12. Hearts of the pets are only counted: what is spent is saved here, no pet ever loses one |
 | Open | the things of a world can be bought once that world is open |
-| Presents | the first thing of a world when it opens, two when its page is full, more from the season |
+| Presents | the first thing of a world when it opens, two when its page is full |
+| Seasons | the things of `content/DecorLantern.luau` and `DecorSpring.luau` are found on the road of `Season`, never sold; the chest shows them once she has one |
 
 ## Save (version 1)
 
@@ -64,6 +65,8 @@ Decor:Open(world?)      the chest               Decor:Arrange(id?)      look dow
 | `World/Troupe.luau` | all things of one ranch, and the stage the acts talk to |
 | `World/Play.luau` | pets that go to a thing by themselves; a giant now and then |
 | `World/Build.luau` | arranging. `World/Picture.luau`: a thing on a card |
+
+The bar for arranging (`DecorBar`) is built when it is needed for the first time.
 
 A new thing is a row in `content/Decor.luau`, recipes `<world>/decor_*` in `src/shared/Works/<world>.luau`, an act, and its name in
 `Text.luau`; then `lune run systems/decor/tools/names`, which writes the list of recipes (`Kit/index.luau`): a phone reads that at
