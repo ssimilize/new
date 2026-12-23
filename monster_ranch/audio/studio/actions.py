@@ -12,7 +12,7 @@ MOMENTS = {}
 for block in re.split(r"\n\t(?=\S+ = \{)", moments)[1:]:
     name = re.match(r'(?:\["([\w.]+)"\]|(\w+))', block)
     MOMENTS[name.group(1) or name.group(2)] = re.findall(r'sound = "([\w.]+)"', block)
-CALL = re.compile(r'(Sound:Play|Sound:Voice|Sound:Note|Sound:Loop|:Sound|Moment|Env\.sound|Env\.buzz|Buzz|Band:\w+|:_?cue)\s*\(')
+CALL = re.compile(r'(Sound:Play|Sound:Voice|Sound:Note|Sound:Loop|:Sound|place:Say|Moment|Env\.sound|Env\.buzz|Buzz|Band:\w+|:_?cue)\s*\(')
 used, unknown, out = set(), [], []
 for folder in sorted(glob.glob(path("systems", "*"))) + [path("core", "client", "UI"), path("core", "client", "Critters")]:
     rows = []
@@ -33,12 +33,13 @@ for folder in sorted(glob.glob(path("systems", "*"))) + [path("core", "client", 
                     break
                 k += 1
             args = re.sub(r"\s+", " ", text[m.end() : k])
-            kind, first = m.group(1), re.split(r",(?![^()]*\))", args)[0]
+            kind, parts = m.group(1), re.split(r",(?![^()]*\))", args)
+            first = parts[3] if kind == "place:Say" and len(parts) > 3 else parts[0]  # (moment, since, when, sound)
             said = re.findall(r'"([\w.]+)"', re.sub(r'(?:[=~]=|\bor) "\w+"\)?(?= *[=~]=| *then|$)|[=~]= "\w+"', "", first))
             if kind == "Moment":
                 sounds = [s for name in said for s in MOMENTS.get(name.rstrip("."), ["?"] if not name.endswith(".") else [])]
                 unknown += [f"{short}:{line} moment {n}" for n in said if n not in MOMENTS and not n.endswith(".")]
-            elif kind in ("Sound:Play", ":Sound", "Env.sound"):
+            elif kind in ("Sound:Play", ":Sound", "Env.sound", "place:Say"):
                 sounds = said
                 unknown += [f"{short}:{line} sound {n}" for n in said if n not in NAMES and not n.endswith(".")]
             else:

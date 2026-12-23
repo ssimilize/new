@@ -16,13 +16,17 @@
 		place:At(share, angle, radius, dy?) -> CFrame   share 0 to 1 of the height, angle in turns (0 to 1) around the tower. Its front
 		                         (+z) looks to the way: outwards inside of it, inwards outside
 		place:Around(radius, count, fn)   fn(cframe at the floor, index, angle in turns)
-		place:Put(name, cframe, { scale, colour, shadow, live }) -> thing    a Kit thing; live = movements of World.Life;
-		                         above 100 studs it throws no shadow unless shadow = true
+		place:Put(name, cframe, { scale, colour, shadow, live, hop }) -> thing    a Kit thing; live = movements of World.Life;
+		                         above 100 studs it throws no shadow unless shadow = true; hop = true: it stands on the
+		                         grass and jumps when a giant lands (Stage.Ground)
 		place:Dough({ bag, asleep, awake }, cframe)   the piece of a floor that gives way to a head: Dough.luau
 		place:Few(count)         fewer on weak phones                     place:Breathe()  between two steps of long work; Put does it
 		place:Own(fn)            runs when this layer goes
+		place:Say(at, since, when, sound, { at, pitch, volume })   a sound once, as `since` of the moment `at` comes to `when`;
+		                         from its middle unless told where. Call it in every step
 		place:Drop(thing)        earlier than its layer           place:Swap(thing, name)   another recipe in its place
 		place:Moves(thing)       the handle of its movements (after a Swap)
+		place:Carry(thing, cframe)   it lives somewhere else now, with its movements, also after a Swap
 		place:Clear(at, radius)  makes room: takes away what the body put there, or will put there later; Put with
 		                         { stay = true } is never taken away
 		place:Watch(thing, { near, turn, hop, seen })   it turns its front to the flyer within `near` studs, at `turn` a second
@@ -115,6 +119,27 @@ function Place:Own(fn: () -> ())
 	table.insert(self._layer.things, { gone = fn })
 end
 
+-- Going back in time (a new way) arms it again; whoever comes too late does not hear it.
+function Place:Say(at: Any, since: number, when: number, name: string, options: Any?)
+	local said = at.data.said
+	if not said then
+		said = {}
+		at.data.said = said
+	end
+	local own = said[name]
+	if not own then
+		own = {}
+		said[name] = own
+	end
+	local was = own[when]
+	own[when] = since
+	if not was or was >= when or since < when or since >= when + 0.5 or self.Still then
+		return
+	end
+	local o = options or {}
+	self.Stage.Sound:Play(name, { at = o.at or at.cframe.Position, pitch = o.pitch, volume = o.volume })
+end
+
 local function multiply(a: Color3?, b: Color3?): Color3?
 	if a and b then
 		return Color3.new(a.R * b.R, a.G * b.G, a.B * b.B)
@@ -150,6 +175,15 @@ function Place:Put(name: string, cframe: CFrame, options: Any): Any
 	}
 	if o.live and not self.Still then
 		record.life = self.Life:Add(thing, o.live)
+	end
+	if o.hop and not self.Still then
+		local life = record.life
+		local jumps: any = if life
+			then function(rise: number, tilt: CFrame)
+				life:Move((cframe + Vector3.new(0, rise, 0)) * tilt)
+			end
+			else thing
+		record.hop = self.Stage.Ground:Add(jumps, cframe.Position)
 	end
 	table.insert(self._layer.things, record)
 	self:Breathe()
@@ -218,6 +252,27 @@ function Place:Moves(thing: Any): Any
 	return nil
 end
 
+-- Another place for something that moves by itself, also after a Swap: `thing` may be what Put gave at first.
+function Place:Carry(thing: Any, cframe: CFrame)
+	for _, layer in self._stack._rows[self.Place].layers do
+		for _, record in layer.things do
+			local now = record.instance
+			if now and (now == thing or record.first == thing) then
+				if record.life then
+					record.life:Move(cframe)
+				end
+				-- Life moves the parts; the pivot of a model has to be told.
+				if not record.life then
+					now:PivotTo(cframe)
+				elseif now:IsA("Model") then
+					now.WorldPivot = cframe
+				end
+				return
+			end
+		end
+	end
+end
+
 -- Takes away what stands within `radius` of a spot, for something bigger that comes there.
 function Place:Clear(at: Vector3, radius: number)
 	local mine = self._layer
@@ -255,6 +310,9 @@ function Place:_empty(at: Vector3, radius: number)
 end
 
 function Place:_away(record: Any)
+	if record.hop then
+		record.hop()
+	end
 	if record.life then
 		record.life:Stop()
 	end

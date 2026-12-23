@@ -131,6 +131,7 @@ function Wheel.Burst(place: Any, cframe: CFrame, up: boolean)
 	if face and face.thing.Name == "clay/wheel_face" then
 		face.thing = place:Swap(face.thing, "clay/wheel_hole")
 	end
+	place.Stage.Sound:Play("splat", { at = cframe.Position })
 	local fx = place.Stage.Fx
 	for index, colour in { place.Colours.base, place.Colours.third, place.Colours.accent } do
 		if up or index == 1 then

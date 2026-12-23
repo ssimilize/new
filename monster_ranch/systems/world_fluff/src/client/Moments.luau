@@ -119,7 +119,10 @@ local fight = {
 						at.cframe * CFrame.new(side * -66, high * 14, -14),
 						{ size = 4 }
 					)
-					place.Stage.Sound:Play("thud", { at = at.cframe.Position, volume = 0.5, pitch = 1.3 })
+					if since - (at.data.thud or -9) > 0.35 then -- eight pillows land in a second: every third is heard
+						at.data.thud = since
+						place.Stage.Sound:Play("thud", { at = at.cframe.Position, volume = 0.5, pitch = 1.3 })
+					end
 				end
 				at.data["turn" .. index] = turn
 			end

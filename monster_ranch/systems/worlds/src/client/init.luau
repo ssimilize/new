@@ -39,6 +39,7 @@ local HOLD = 2 * Laws.BEAT -- the picture almost stands before a floor that was 
 local EARLY = Laws.BEAT -- a whole beat, or the bang after it would miss the music
 local STILL = 0.06 -- speed of the world meanwhile
 local QUICK = 0.9 -- seconds: two gates closer than this are the warp
+local BLIP = 0.33 -- seconds between two blips of the warp: more in a row is a buzz
 
 local MEDALS = { "Bronze medal: %s!", "Silver medal: %s!", "Gold medal: %s!" }
 
@@ -53,6 +54,7 @@ local gates: { Any } = {} -- { place, t, first } of this climb or dive, in order
 local nextGate = 1
 local held: Any = nil -- { gate, left } while a new world holds its breath
 local falling = false
+local blip = 0 -- when on the way the last blip was
 local rule: string? = nil
 
 -- Its row of content/Worlds, or of the dream it wears today.
@@ -114,6 +116,11 @@ local function through(gate: Any)
 	local stage = ctx.Stage
 	local to = if falling then gate.place - 1 else gate.place
 	if gate.quick then
+		if math.abs(gate.t - blip) >= BLIP then
+			blip = gate.t
+			local index = table.find(gates, gate) or 1
+			stage.Sound:Play("blip", { pitch = math.min(2, 1 + 0.1 * (index - 1)) })
+		end
 		enter(to, 0.2)
 		stage.Fx:Flash(Color3.new(1, 1, 1), 0.12, 0.25)
 		return

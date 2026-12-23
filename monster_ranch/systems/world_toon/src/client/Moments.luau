@@ -25,10 +25,13 @@ local geese = {
 			}
 		end
 	end,
-	step = function(_place: Any, at: Any, since: number, beat: number)
+	step = function(place: Any, at: Any, since: number, beat: number)
 		if since > 3 or since < -7 then
 			return
 		end
+		place:Say(at, since, -3, "honk", { volume = 0.6 })
+		place:Say(at, since, -0.55, "honk", { pitch = 1.25 })
+		place:Say(at, since, -0.35, "flap")
 		local fright = math.max(0, since + 0.55)
 		for index, goose in at.data.flock do
 			local a = index / GEESE * TAU + beat * 0.16
@@ -74,8 +77,12 @@ local mill = {
 		place:Put("toon/mill", at.data.hub, {})
 		at.data.sails = place:Put("toon/mill_sails", at.data.hub, { shadow = false })
 	end,
-	step = function(_place: Any, at: Any, since: number)
+	step = function(place: Any, at: Any, since: number)
 		if since < 5 and since > -9 then
+			-- A sail goes past the way every two seconds.
+			place:Say(at, since, -3, "sweep")
+			place:Say(at, since, -1, "sweep")
+			place:Say(at, since, 1, "sweep")
 			at.data.sails:PivotTo(
 				at.data.hub * CFrame.new(0, 0, 4) * CFrame.Angles(0, 0, math.pi / 4 + since * math.pi / 4)
 			)
@@ -99,8 +106,10 @@ local laundry = {
 			)
 		end
 	end,
-	step = function(_place: Any, at: Any, since: number, beat: number)
+	step = function(place: Any, at: Any, since: number, beat: number)
 		if since < 5 and since > -9 then
+			place:Say(at, since, -1.4, "flap", { pitch = 0.7 })
+			place:Say(at, since, 0, "bounce", { pitch = 0.7 })
 			local wind = math.sin(beat * math.pi / 2)
 			at.data.pants:PivotTo(
 				at.cframe * CFrame.Angles(0.03 * wind, 0.04 * math.sin(beat * 1.1), 0.03 * wind)

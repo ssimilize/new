@@ -149,7 +149,7 @@ flyer is there. `step` is called only after `build` is done.
 
 `place` is the hand of a pack: `At(share, turns, radius, dy)` a spot around the tower, its front towards the way;
 `Put(name, cframe, { scale, colour, shadow, live })`; `Watch(thing, { near, turn, hop, tilt, seen, life })` it looks at
-the flyer; `Swap(thing, name)`; `Clear(at, radius)` makes room; `Few(n)` less on weak phones; `Own(fn)`, `Drop(thing)`;
+the flyer; `Swap(thing, name)`; `Say(at, since, when, sound, { at, pitch, volume })` once, when the moment is there; `hop = true` in `Put`: it jumps when a giant lands; `Clear(at, radius)` makes room; `Few(n)` less on weak phones; `Own(fn)`, `Drop(thing)`;
 `Rng Height Floor Data Colours Stage`. All of it goes with its layer. Use nothing else to make things.
 
 **A dream** is a pack like any other whose `Id` is a row of `content/Dreams` instead of `content/Worlds`. A floor wears it for a day: only the look changes, never stars, heights or hazards. `place.Place` says on which floor it stands today, so nothing may count on one height. In a spec: `systems/world_shrine/tests/Dressed.luau`.

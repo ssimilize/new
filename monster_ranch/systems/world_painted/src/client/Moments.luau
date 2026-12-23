@@ -91,7 +91,9 @@ local brush = {
 					tip,
 					{ colour = colour(TONES[(index - 1) % #TONES + 1]), size = 2.6 }
 				)
-				place.Stage.Sound:Play("whoosh", { at = tip, pitch = 0.8 + index * 0.06, volume = 0.5 })
+				if index % 6 == 1 then -- fourteen strokes in a second: only some are heard
+					place.Stage.Sound:Play("whoosh", { at = tip, pitch = 0.8 + index * 0.06, volume = 0.7 })
+				end
 			end
 		end
 		-- Where its tip is on the screw line of the strokes.
@@ -390,6 +392,7 @@ local deer = {
 }
 
 -- ─── The lake: from below a town of cubes hangs down from it, one dives up through the water, and it stands there in oil ──
+local OPENS = -0.35 -- seconds: the water jumps aside before the flyer is there, or it would be a wall before the lens
 local lake = {
 	name = "lake",
 	build = function(place: Any, _: Any, at: Any)
@@ -406,8 +409,9 @@ local lake = {
 			return
 		end
 		local data = at.data
-		if since > -0.04 and not data.wet then
+		if since > OPENS and not data.wet then
 			data.wet = true
+			data.water = place:Swap(data.water, "painted/lake_open")
 			local fx = place.Stage.Fx
 			fx:Burst("splash", at.cframe.Position, { size = 9, colour = colour(0x9FDCFF) })
 			fx:Wave(at.cframe.Position + V(0, 1, 0), { size = 8, normal = Vector3.yAxis })

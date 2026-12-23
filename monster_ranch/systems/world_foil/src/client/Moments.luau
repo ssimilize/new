@@ -58,10 +58,11 @@ local wheel = {
 		-- The cabins look at whoever comes.
 		data.face = CFrame.lookAt(Vector3.zero, flat:Lerp(look, 0.55))
 	end,
-	step = function(_: Any, at: Any, since: number, beat: number)
+	step = function(place: Any, at: Any, since: number, beat: number)
 		if not near(since) then
 			return
 		end
+		place:Say(at, since, -1.3, "creak", { pitch = 0.8 })
 		local data = at.data
 		local turn = data.phase + since * 0.42
 		data.wheel:PivotTo(data.hub * CFrame.Angles(0, 0, turn))
@@ -175,11 +176,14 @@ local train = {
 			})
 		end
 	end,
-	step = function(_: Any, at: Any, since: number, beat: number)
+	step = function(place: Any, at: Any, since: number, beat: number)
 		if not near(since) then
 			return
 		end
 		local data = at.data
+		place:Say(at, since, -2.4, "chuff")
+		-- The first car comes to the end of the rails.
+		place:Say(at, since, (REACH - 65) / data.speed, "cheer", { at = data.rail(REACH - 6).Position })
 		for index, car in data.cars do
 			local s = since * data.speed + 72 - index * 13
 			if s < REACH - 6 then
@@ -245,6 +249,8 @@ local parade = {
 		local diva = spot(58, 66, -58 + 5 * hop, 1.1)
 			* CFrame.Angles(0.2, 0, 0.09 * math.sin(beat * math.pi / 2))
 		data.diva:PivotTo(diva)
+		place:Say(at, since, -1.4, "proud", { at = diva.Position, pitch = 0.7 })
+		place:Say(at, since, 0.2, "proud", { at = diva.Position, pitch = 1.05 })
 		-- A long high note on every fourth beat.
 		local note = if beat % 4 > 2
 			then 0.5 + 0.06 * math.sin(beat * 40)
@@ -291,10 +297,11 @@ local ball = {
 			})
 		end
 	end,
-	step = function(_: Any, at: Any, since: number, beat: number)
+	step = function(place: Any, at: Any, since: number, beat: number)
 		if not near(since) then
 			return
 		end
+		place:Say(at, since, -1.2, "shatter", { volume = 0.6 })
 		local data = at.data
 		local open = smooth((since + 1.2) / 0.55) * (1 - smooth((since - 1.4) / 0.8))
 		local whirl = beat * 0.12
@@ -350,7 +357,7 @@ local claws = {
 		end
 		data.prize = place:Put("foil/head_bear", at.cframe, { shadow = false, scale = 1.5 })
 	end,
-	step = function(_: Any, at: Any, since: number, beat: number)
+	step = function(place: Any, at: Any, since: number, beat: number)
 		if not near(since) then
 			return
 		end
@@ -372,6 +379,9 @@ local claws = {
 					0
 				)
 			claw.thing:PivotTo(cframe)
+			if index % 2 == 1 then -- all five would be a rattle
+				place:Say(at, since, claw.s / data.speed + 0.12, "clank", { at = tip })
+			end
 			if index == 4 then
 				-- This one has already caught somebody, who thinks it is a lift.
 				data.prize:PivotTo(

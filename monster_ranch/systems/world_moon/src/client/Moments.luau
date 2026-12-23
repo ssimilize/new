@@ -21,10 +21,11 @@ local cow = {
 		at.data.cow =
 			place:Put("moon/cow", at.cframe * CFrame.new(0, -4000, 0), { scale = COW, shadow = false })
 	end,
-	step = function(_place: Any, at: Any, since: number, beat: number)
+	step = function(place: Any, at: Any, since: number, beat: number)
 		if since < -5 or since > 4 then
 			return
 		end
+		place:Say(at, since, -1.7, "moo")
 		-- From the outside to the tower: she crosses the way 1.35 s before the flyer does.
 		local s = since + 1.35
 		local side = at.data.side
@@ -74,10 +75,12 @@ local oven = {
 				place:Put("moon/flour", data.oven * CFrame.new(20, 130, -27), { shadow = false })
 		end
 	end,
-	step = function(_place: Any, at: Any, since: number, beat: number)
+	step = function(place: Any, at: Any, since: number, beat: number)
 		if since < -9 or since > 6 then
 			return
 		end
+		place:Say(at, since, -2.1, "ding")
+		place:Say(at, since, -0.3, "sizzle")
 		local data = at.data
 		-- Out within a second, a little too far, and back.
 		local u = math.clamp((since + 2.1) / 1.4, 0, 1)
@@ -117,6 +120,8 @@ local scope = {
 		if since < -9 or since > 6 then
 			return
 		end
+		place:Say(at, since, -1.8, "creak", { pitch = 0.8 })
+		place:Say(at, since, -0.7, "surprised", { pitch = 0.8 })
 		local data = at.data
 		local seen = since > -0.75
 		if seen ~= data.seen then

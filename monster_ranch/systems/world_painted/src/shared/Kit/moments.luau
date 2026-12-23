@@ -260,6 +260,45 @@ return {
 			return { make.Craft.piece(out, "SmoothPlastic", { reflectance = 0.12, transparency = 0.2 }) }
 		end,
 	},
+	-- The same lake at the moment somebody comes up through it: the water jumps aside and stands as a crown around the hole.
+	["painted/lake_open"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local mix = Shape.Colour.mix
+			local out = Shape.lathe({
+				{ 27, 7 },
+				{ 31, 1.5 },
+				{ 40, 0 },
+				{ 52, 0 },
+				{ 63, 0.4 },
+				{ 64, -1 },
+				{ 61, -2.4 },
+				{ 40, -2 },
+				{ 28, -0.5 },
+				{ 26, 6.4 },
+				{ 27, 7 },
+			}, { sides = 24, colour = 0x4FA8D8, open = true })
+			out:Fine(16)
+			out:Warp(function(x, y, z)
+				-- Drops at the tips of the crown.
+				local tall = if y > 1 then 1 + 0.6 * math.sin(math.atan2(z, x) * 9) else 1
+				return x, y * tall, z
+			end)
+			out:Paint(function(x, y, z, _, ny)
+				local r = math.sqrt(x * x + z * z)
+				if y > 3 then
+					return 0xE8F6FF
+				elseif ny < 0 and y < -0.5 then
+					local odd = (math.floor(x / 11) + math.floor(z / 11)) % 2
+					return if odd == 0 then 0x5FBCF5 else 0x9FE2FF
+				end
+				local s = math.sin(r * 0.42 + math.sin(math.atan2(z, x) * 5) * 0.7)
+				return if s > 0.6 then 0xE8F6FF else mix(0x2E7FC0, 0x7FD0E0, 0.5 + 0.5 * s)
+			end)
+			return { make.Craft.piece(out, "SmoothPlastic", { reflectance = 0.12, transparency = 0.2 }) }
+		end,
+	},
 	-- What stands on it, in thick paint. Nothing within 26 studs of the middle.
 	["painted/lake_town"] = {
 		landmark = true,
