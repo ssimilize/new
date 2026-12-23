@@ -14,7 +14,7 @@
     sits = true                     it sits and dips the way four legs do
     go(player, pose, dt, pace, v, add) -> face or nil     its own way of going, instead of the gaits
     life(player, pose, dt, add, still)                     what it does all the time
-    paw = { bone, x, y, z }         what it gives when it is asked for its paw (hands, a tail, a wing), and where a hand takes it
+    paw = { bone, x, y, z }         (or solver.paw, set in setup) what it gives when it is asked for its paw (hands, a tail, a wing), and where a hand takes it
 A rig says which one it is with "body"; nothing there: four legs. The same file runs in lune and in Studio. ]]
 local Bodies = {}
 local folder: any = if script then (script :: any).Parent:WaitForChild("bodies") else nil
@@ -56,6 +56,78 @@ function Bodies.plan(name: string, T: any): any
 	T.plans = T.plans or {}
 	T.plans[name] = T.plans[name] or f.solver(T)
 	return T.plans[name]
+end
+
+--- Where a player touches it, for a body that is not four-legged and whose line says nothing itself: out of the measures in the rig file. All in the pet's own units, from the bone named.
+---   touch { top, cheek }  a hand strokes there    paw { bone, x, y, z, far }  what it gives, and how far in front of it that is    hat  how it stays on a player's head
+---   under { bone, x, y, z }  where two hands hold it    plush  true: held from behind, its face to the front (upright ones)    saddle, back, wide  for a rider
+function Bodies.hands(s: any, rig: any, V: any)
+	local name = Bodies.of(rig)
+	if name == "four" or not s.at.mOpen then
+		return
+	end
+	local plan, at = s.plan, s.at
+	local function fat(bone, i, guess)
+		local f = rig.fat and rig.fat[bone]
+		return if f then f[i] else guess
+	end -- front back down up side
+	local up, side, front = fat("head", 4, 0.28), fat("head", 5, 0.22), fat("head", 1, 0.2)
+	local size = rig.size or 1 -- points at the head are given for a head of size 1
+	s.touch = { top = V(0, up * 0.98, 0.02) / size, cheek = V(side * 0.92, up * 0.25, -front * 0.35) / size }
+	s.wide = math.max(fat("chest", 5, 0.2), fat("hips", 5, 0.2), fat("head", 5, 0.2), fat("shell", 5, 0))
+	local mouth = -at.mOpen.Z
+	local paw = s.paw or plan.paw or { "armR3", 0, -0.03, -0.02 }
+	s.paw = { bone = paw[1], at = V(paw[2], paw[3], paw[4]), far = mouth + 0.06 }
+	s.hat = ({
+		two = "sit",
+		wings = if at.legL1 then "perch" else "sit",
+		many = "lie",
+		snail = "stand",
+		none = "sit",
+		soft = "sit",
+	})[name] or "sit"
+	local upright = name == "two" or name == "wings" or name == "soft"
+	s.plush = upright
+	if upright then
+		s.under = { bone = "chest", at = V(fat("chest", 5, 0.2) * 0.92, -fat("chest", 3, 0.05) * 0.5, -0.04) }
+		s.saddle = {
+			bone = "head",
+			at = V(0, up * 0.93, 0.03),
+			grip = "head",
+			hands = V(side * 0.55, up * 0.80, -front * 0.35) / size,
+			bend = 30,
+			wide = s.wide,
+		}
+	elseif name == "snail" then
+		local top = fat("shell", 4, 0.4)
+		s.under = { bone = "hips", at = V(0, -at.hips.Y, 0) }
+		s.saddle = {
+			bone = "shell",
+			at = V(0, top * 0.97, 0),
+			grip = "shell",
+			hands = V(0.10, top * 0.86, -0.14),
+			wide = s.wide,
+		}
+	elseif name == "none" then
+		s.under = { bone = "hips", at = V(0, -fat("hips", 3, 0.08), 0) }
+		s.saddle = {
+			bone = "hips",
+			at = V(0, fat("hips", 4, 0.09) * 0.95, 0),
+			grip = "spine",
+			hands = V(fat("spine", 5, 0.09) * 0.8, fat("spine", 4, 0.09) * 0.7, 0),
+			wide = s.wide,
+		}
+	else -- many: behind the head, before the covers
+		s.under = { bone = "chest", at = V(0.03, -fat("chest", 3, 0.12), 0) }
+		s.back = at.chest.Y + fat("chest", 4, 0.2)
+		s.saddle = {
+			bone = "chest",
+			at = V(0, fat("chest", 4, 0.2) * 0.97, 0.05),
+			grip = "head",
+			hands = V(side * 0.6, up * 0.5, 0.10) / size,
+			wide = s.wide,
+		}
+	end
 end
 
 return Bodies

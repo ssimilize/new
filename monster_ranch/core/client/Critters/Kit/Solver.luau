@@ -65,6 +65,7 @@ return function(CFrame: any, Vector3: any)
 	function Solver.new(rig)
 		local self = setmetatable({}, Solver)
 		self.body = Bodies.of(rig)
+		self.rig = rig
 		self.plan = Bodies.plan(self.body, T)
 		self.fixed = {} -- bones a line keeps where they hang, whatever the solver would do
 		self.at, self.tip, self.parent, self.hide, self.names = {}, {}, {}, {}, {}
@@ -621,7 +622,7 @@ return function(CFrame: any, Vector3: any)
 
 	--- pose: see above; world: where the pet stands (its own units); face: { eyeL, eyeR, mouth }. Fills self.T with each bone's Transform.
 	function Solver:Solve(pose, world, dt: number, face)
-		self.pose = pose -- the hooks of a line may change it (lines/README.md)
+		self.pose, self.shown = pose, face -- the hooks of a line may read both and change the pose (lines/README.md)
 		local L, H, M, at, off = self.leg, self.head, self.M, self.at, self.offset
 		local function g(k)
 			return pose[k] or 0
@@ -634,7 +635,7 @@ return function(CFrame: any, Vector3: any)
 			* ANG(rad(g("rpitch")), 0, rad(g("rroll")))
 			* CF(0, -self.pivot.Y, 0)
 		M.root = W
-		self.ground, self.world = world.Position.Y, world
+		self.ground, self.world = self.floor or world.Position.Y, world -- floor: how high the ground really is, for one that is carried
 		local soft, dip = pose.soft or 1, g("dip")
 		if self.plan.before then
 			self.plan.before(self, g, W, dt, pose)
@@ -962,6 +963,18 @@ return function(CFrame: any, Vector3: any)
 				M["iris" .. s] = M["open" .. s]
 					* ANG(rad(11 * down), rad(side), 0)
 					* CF(0, 0, -self.dome * (0.48 * far + 0.05 * abs(side) / 17))
+				continue
+			end
+			local bead = self.rig.bead -- a glass ball that stands out of the head: the pupil rolls on it
+			if bead then
+				M["iris" .. s] = M["open" .. s]
+					* CF(0, 0, bead.r)
+					* ANG(
+						rad(bead.up * max(-1, min(1, g("lookY")))),
+						rad(bead.side * max(-1, min(1, g("lookX")))),
+						0
+					)
+					* CF(0, 0, -bead.r)
 				continue
 			end
 			local c = V(-at["open" .. s].X, 0, at.head.Z + 0.02 * H - at["open" .. s].Z) -- the iris slides round the head, not straight across it

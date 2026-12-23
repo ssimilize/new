@@ -73,7 +73,8 @@ moves.lookAround = vary("lookAround", {
 moves.scratch = { -- the end of its tail scratches it behind the ear
 	len = 2.4,
 	keys = {
-		offer = { 0, 0, 0.4, 0.80, 1.9, 0.80, 2.4, 0 },
+		offer = { 0, 0, 0.4, 0.86, 1.9, 0.86, 2.4, 0 },
+		tipUp = { 0, 0, 0.4, 0.34, 1.9, 0.34, 2.4, 0 },
 		itch = beat(0.4, 1.8, 0.10, 1, 0, 0, 2.4),
 		tilt = { 0, 0, 0.4, 20, 1.8, 20, 2.4, 0 },
 		side = { 0, 0, 0.4, 12, 1.8, 12, 2.4, 0 },
@@ -720,7 +721,7 @@ local function solver(T: any): any
 			local l = k / 50 * 1.0
 			local h, e = 0, 0
 			for i = 1, base - 1 do
-				local a = rad(c.shape[i] * l)
+				local a = rad(P.bend(c, i, l))
 				h += d[i] * sin(a)
 				e += d[i] * cos(a)
 			end
@@ -740,10 +741,14 @@ local function solver(T: any): any
 		c.long = len
 		s.chain = c
 		s.slide, s.fast, s.go = 0, 0, 0
-		s.under = 0
 		local mouth = at.mOpen
 		s.bow = mouth and max(0, mouth.Y - 0.15) or 0
 		s.pivot = V(0, 0.10, 0)
+	end
+
+	--- how steep piece i stands: the head end comes up first, the rest only when it wants to be tall (an S, not a stick)
+	function P.bend(c, i, l)
+		return c.shape[i] * max(0, min(1, 1.9 * l - 0.9 * (i - 0.5) / (c.base - 1)))
 	end
 
 	function P.pick(c, height)
@@ -888,7 +893,7 @@ local function solver(T: any): any
 		high = max(0, high * (1 - dip) + dip * -0.02)
 		local pick = P.pick(c, high)
 		local flat = 1 - min(1, high / max(c.rise, 0.05))
-		local curl = g("curl") * rad(255)
+		local curl = if c.stiff then 0 else g("curl") * rad(255)
 		local pitch, arch, side, yaw, roll =
 			rad(g("pitch")), rad(g("arch")), rad(g("side")), rad(g("yaw")), rad(g("roll"))
 		local R, f = {}, {}
@@ -907,7 +912,7 @@ local function solver(T: any): any
 			local u = (i - 0.5) / (base - 1) -- 0 at the head, 1 at the base
 			local a = if c.stiff
 				then pitch + rad(16) * lift * (1 - dip) - rad(12) * dip
-				else rad(c.shape[i] * pick[1]) + pitch * (1 - 0.8 * u) + arch * (u - 0.45)
+				else rad(P.bend(c, i, pick[1])) + pitch * (1 - 0.8 * u) + arch * (u - 0.45)
 			local turn = face
 				+ yaw * (1 - u)
 				+ side * 0.55 * (1 - 2.0 * u) * (1 - u) * 0.6
@@ -975,13 +980,13 @@ local function solver(T: any): any
 				local q = world * V(-sin(a) * r, 0, cos(a) * r * 1.05)
 				local e = max(0, (v - 0.55) / 0.45)
 				p = p:Lerp(
-					V(q.X, b0.Y + h + e * e * (0.36 + 0.07 * g("itch")), q.Z),
+					V(q.X, b0.Y + h + e * e * (0.36 + 0.07 * g("itch") + 0.5 * max(0, g("tipUp"))), q.Z),
 					min(1, offer) * min(1, v * 2.2)
 				)
 			end
 			local prev = Q[i - 1]
 			if droop > 0 then
-				local low = b0.Y + h
+				local low = (s.floor or b0.Y) + h
 				local q = V(prev.X, prev.Y - d[i - 1], prev.Z)
 					+ ahead * (-0.03 + 0.05 * sin(c.time + phase - x * 5))
 					- ahead * tailUp * tail * 0.10

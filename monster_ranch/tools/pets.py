@@ -267,15 +267,20 @@ def marks(rig, d, q):
     head = at["head"]
     top = q[(np.abs(q[:, 0]) < 0.05) & np.isin(of, ["head", "crown", "domeL", "domeR"])]
     crown = top[top[:, 1].argmax()]
-    out = {"crown": [0.0, float(crown[1]), float((crown[2] + head[2]) / 2)], "mouth": at["mOpen"].tolist() if "mOpen" in at else [0.0, float(head[1]), float(q[:, 2].min())]}
+    if "crown" in at:  # a tuft of hair: a hat sits where it grows, not on its tip
+        crown = np.array([0.0, min(float(at["crown"][1]) + 0.035, float(crown[1])), float(at["crown"][2]) + 0.03])
+    else:
+        crown = np.array([0.0, float(crown[1]), float((crown[2] + head[2]) / 2)])
+    out = {"crown": crown.tolist(), "mouth": at["mOpen"].tolist() if "mOpen" in at else [0.0, float(head[1]), float(q[:, 2].min())]}
     neck, tip = at["neck"], next(np.array(b["tip"], float) for b in rig["bones"] if b["name"] == "neck")
-    ring = q[(np.abs(q[:, 1] - neck[1]) < 0.035) & np.isin(of, ["neck", "chest", "spine", "bib", "head"])]
+    high = neck + (tip - neck) * 0.6  # close under the chin; at the neck's root a scarf hangs round the chest
+    ring = q[(np.abs(q[:, 1] - high[1] + 0.05) < 0.05) & np.isin(of, ["neck", "chest", "bib"])]  # the fluff the collar lies on counts too
     if len(ring) < 8:
-        ring = q[np.abs(q[:, 1] - neck[1]) < 0.06]
-    front, rear = float(ring[:, 2].min()), min(float(ring[:, 2].max()), float(neck[2]) + 0.16)
-    out["neck"] = [0.0, float(neck[1]), (front + rear) / 2]
+        ring = q[np.abs(q[:, 1] - high[1]) < 0.06]
+    front, rear = np.percentile(ring[:, 2], 2), min(np.percentile(ring[:, 2], 96), high[2] + 0.12)
+    out["neck"] = [0.0, float(high[1]), float(front + rear) / 2]
     out["neckDir"] = (tip - neck).tolist()
-    out["neckHalf"] = [float(np.percentile(np.abs(ring[:, 0]), 95)), (rear - front) / 2]
+    out["neckHalf"] = [float(np.percentile(np.abs(ring[:, 0]), 88)), float(rear - front) / 2]
     trunk = q[(np.abs(q[:, 0]) < 0.06) & np.isin(of, ["spine", "chest", "hips"])]
     middle = float((at["chest"][2] + at["hips"][2]) / 2)
     near = trunk[np.abs(trunk[:, 2] - middle) < 0.07]

@@ -87,6 +87,9 @@ local Forms = {
 		if type(solver.hook) == "function" then
 			solver.hook = { bones = solver.hook }
 		end
+		if solver.rig and not solver.touch then
+			Bodies.hands(solver, solver.rig, solver.V)
+		end
 		return solver
 	end,
 }

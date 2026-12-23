@@ -570,7 +570,7 @@ local function solver(T: any): any
 		s.high = at.head.Y - at.hips.Y
 		local mouth = at.mOpen
 		s.bow = mouth and max(0, mouth.Y - 0.15) or 0 -- how far the head must come down to a bowl
-		s.under = at.head.Y - Kit.fat(rig, "head", "down", 0.05) -- how far it can sink until the chin is on the ground
+		s.chin = at.head.Y - Kit.fat(rig, "head", "down", 0.05) -- how far it can sink until the chin is on the ground
 	end
 
 	--- goes: the player tells how fast, everything else comes from the foot
@@ -655,7 +655,7 @@ local function solver(T: any): any
 			* CF(off.neck * k + far * 0.8)
 			* ANG(rad(0.6 * g("neck") - 20 * dip - 18 * flat) - lift * 0.45, bend * 0.2, bend * 0.4)
 		-- how far the head still has to go down for a bowl, or for the ground, or in under its house
-		local down = dip * (s.bow + 0.02) * 0.82 + flat * s.under * 0.62 + tuck * 0.06
+		local down = dip * (s.bow + 0.02) * 0.82 + flat * s.chin * 0.62 + tuck * 0.06
 		pose.hy = g("hy") - down / s.lean
 		pose.hz = g("hz") + (dip * 0.09 + flat * 0.05 - tuck * 0.13) / s.lean
 		pose.nod = g("nod") - 10 * dip

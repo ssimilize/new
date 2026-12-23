@@ -190,7 +190,7 @@ function Wear:Dress()
 		scarf = if outfit.scarf == true then critter.row.glow else outfit.scarf,
 		hat = outfit.hat and Wear.HATS[outfit.hat],
 		back = outfit.back and Wear.BACKS[outfit.back],
-		mega = critter.form == 4,
+		mega = critter.form == 4 and not critter.puppet, -- the workshop's megas bring their own signs
 		rank = math.clamp(critter.rank or 0, 0, 9),
 	}
 end
