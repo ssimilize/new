@@ -55,7 +55,7 @@ return {
 	-- A goose of the flying school: goggles, a red scarf, no idea where to. 9 long, flies towards +z.
 	["toon/goose"] = function(make)
 		local Shape = make.Shape
-		local goose = Shape.ball(Vector3.new(4.2, 3.8, 6.4), 3):Paint(WOOL)
+		local goose = Shape.ball(Vector3.new(4.2, 3.8, 6.4), 2):Paint(WOOL)
 		goose:Add(
 			Shape.tube(
 				{ { 0, 0.7, 2 }, { 0, 2.2, 3.6 }, { 0, 3.6, 3.9 } },
@@ -146,7 +146,7 @@ return {
 	-- A frog who fishes for stars from the edge of an island. The end of his line hangs 34 below.
 	["toon/frog"] = function(make)
 		local Shape = make.Shape
-		local frog = Shape.ball(Vector3.new(6, 5, 5), 3):Paint(0x57D66B):Move(0, 2.4, 0)
+		local frog = Shape.ball(Vector3.new(6, 5, 5), 2):Paint(0x57D66B):Move(0, 2.4, 0)
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
 			frog:Add(Shape.ball(2.4, 2):Paint(0x57D66B), side * 1.5, 4.9, 0.7)
@@ -285,7 +285,7 @@ return {
 				{ 21, -52 },
 				{ 0, -52 },
 			}, {
-				sides = 12,
+				sides = 10,
 				colour = CREAM,
 			})
 			mill:Paint(RED, function(_, y)
@@ -313,7 +313,7 @@ return {
 				Shape.isle(
 					32,
 					34,
-					{ top = 0x86EC58, side = 0xE6A468, seed = 11, dome = 2, lip = 8, teeth = 3, sides = 12 }
+					{ top = 0x86EC58, side = 0xE6A468, seed = 11, dome = 2, lip = 8, teeth = 2, sides = 8 }
 				),
 				0,
 				-52,
@@ -341,7 +341,7 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local wheel = Shape.ball(Vector3.new(10, 10, 9), 3):Paint(0xFF8A5B)
+			local wheel = Shape.ball(Vector3.new(10, 10, 9), 2):Paint(0xFF8A5B)
 			for i = 0, 3 do
 				local arm = Shape.box(Vector3.new(3, 86, 2.4), { colour = Ink.BARK }):Move(0, 45, 0)
 				local cloth = Shape.sheet(
@@ -391,7 +391,7 @@ return {
 			pants:Add(hose(31, -8, 34, 18):Turn(0, 7, 0), 62, 0, 0)
 			local waist = Shape.lathe(
 				{ { 34, 6 }, { 32, -34 }, { 30.4, -34 }, { 32.4, 6 }, { 34, 6 } },
-				{ sides = 22, colour = CREAM, open = true }
+				{ sides = 16, colour = CREAM, open = true }
 			)
 				:Turn(90, 0, 0)
 				:Scale(1.92, 1, 1)

@@ -7,13 +7,15 @@ A pack has no server and no contract; it gives `src/client/Place.luau` to the St
 |---|---|
 | `src/shared/Kit/items.luau` | star, ring, glow, cloud (hazard), nest, weather cell |
 | `src/shared/Kit/beanstalk.luau`, `land.luau`, `folk.luau` | tower; ground, islands, ceiling; inhabitants, mill, washing |
+| `src/shared/Kit/meadow.luau` | what fills the ground: river, brooks, street, rails, sheep express, cottages, fields, sunflowers, moles, ducks |
+| `src/shared/Flat.luau` | long flat things in one piece: `ribbon` (a road or river of stripes along points), `arc`, `dash` |
 | `src/shared/Ink.luau` | eyes, mouths, cheeks, white sticker edge |
 | `src/client/Place.luau` | tower, islands, clouds, silhouette, item names |
-| `src/client/Meadow.luau` | only the first world: `workspace.Ground`, plaza, steps to the gates, hills, sleeping giants, Grandpa |
+| `src/client/Meadow.luau` | only the first world: `workspace.Ground`, plaza, villages, brooks, fields, hills, sleeping giants, Grandpa; `Step` drives train, ducks and the mole on his bale from the beat alone |
 | `src/client/Ceiling.luau` | the floor of the world above: turns so that the way hits the middle of a cloud; the hole has the shape of a flyer |
 | `src/client/Moments.luau` | geese at 0.2, windmill at 0.5, underpants at 0.78 |
 
-Numbers: at most 320 parts in full, 6 as a silhouette, 39 recipes with 59,564 triangles (limit 60,000 for one system in one world).
+Numbers: at most 320 parts in full, 6 as a silhouette, 52 recipes with 59,512 triangles (limit 60,000 for one system in one world).
 Specs: `tests/client.spec.luau` (budget, who wakes up, gone without a trace), `tests/way.spec.luau` (22 free studs from every ranch, the gap in the mill).
 
 ## How to build the next world
@@ -42,6 +44,8 @@ Specs: `tests/client.spec.luau` (budget, who wakes up, gone without a trace), `t
   then the gap between the sails is always where the flyer is. Put it square to the way with `look:Cross(Vector3.yAxis)`; the right side of `at.cframe` is tilted.
 - One joke a second. Faces that notice the flyer cost one line (`place:Watch`) and are worth more than ten islands.
 - The dive sees tops, and three worlds at once. Draw for it: the faces mown into the grass are invisible from the ranch.
+- Ground that is not empty costs little: a river is eight clones of one `Flat.ribbon` drawn in the frame of the map (`CFrame.Angles(0, -turn * TAU, 0)`), and
+  three things that go round (a train, a duck, somebody on a bale) make a plain of 1,000 studs feel lived in.
 - Limits: 320 parts in full, 12 as a silhouette, 60,000 triangles, a recipe 2,500 or `landmark = true` 6,000. Clones are free, new recipes are not: twelve
   islands from three recipes in other sizes and turns. `lune run scripts/kit -- <id>/` counts.
 
@@ -55,5 +59,5 @@ What cost me time:
 - In a scene, things that were behind the camera need about a second to move again: `s:Step(2)` after a cut.
 - Whatever `Moments` and `Watch` move must be moved with its pivot, or it jumps back when Kit changes its detail.
 
-Pictures: `python tools/shot.py world_toon/climb --strip 4`, `world_toon/dive`, `world_toon/home`, `world_toon/gallery`, `world_toon/items`; about 15 s each,
+Pictures: `python tools/shot.py world_toon/climb --strip 4`, `world_toon/dive`, `world_toon/home`, `world_toon/meadow`, `world_toon/gallery`, `world_toon/items`; about 15 s each,
 two at a time.

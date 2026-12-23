@@ -151,7 +151,7 @@ return {
 			{ 1.9, 1.3 },
 			{ 0, 1.05 },
 		}, {
-			sides = 11,
+			sides = 9,
 			colour = 0xD69A54,
 			wave = function(a, t)
 				return 1 + 0.045 * math.sin(a * 7 + t * 9)
@@ -189,9 +189,9 @@ return {
 	["toon/cell"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local balls = {}
-		for i = 0, 7 do
-			local a = i / 8 * 2 * math.pi
-			local r = 1.15 + 0.75 * i / 8
+		for i = 0, 6 do
+			local a = i / 7 * 2 * math.pi
+			local r = 1.35 + 0.8 * i / 7
 			table.insert(balls, { math.cos(a) * 4.5, math.sin(a) * 4.5, 0.4 * math.sin(a * 3), r })
 		end
 		local wreath = Shape.bunch(balls, { detail = 2, colour = 0xFFFFFF })

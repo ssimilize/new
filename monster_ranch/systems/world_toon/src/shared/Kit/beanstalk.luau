@@ -15,7 +15,7 @@ end
 -- What all knots share: the bulge with its collar of leaves.
 local function knot(make): any
 	local Shape = make.Shape
-	local body = Shape.ball(Vector3.new(62, 48, 60), 5, 2.3):Paint(GREEN)
+	local body = Shape.ball(Vector3.new(62, 48, 60), 4, 2.3):Paint(GREEN)
 	-- A lighter face, its edge in waves like on a mask.
 	body:Split(function(x, y, z)
 		return if z < 0 then -9 else 21 + 2 * math.sin(x * 0.4) - math.sqrt(x * x * 0.62 + (y + 2) ^ 2 * 1.3)
@@ -94,7 +94,7 @@ return {
 				Ink.on(body, Ink.disc(Shape, 7, 4.6, Ink.CHEEK, 10):Minor(), side * 19, -7, face, 0.7)
 			end
 			Ink.on(body, Ink.disc(Shape, 5, 6, 0x8E1F3C, 10):Minor(), 0, -10, face, 0.8)
-			face:Add(Shape.ball(Vector3.new(9, 8, 8), 3):Paint(DEEP), 0, -1.5, 30)
+			face:Add(Shape.ball(Vector3.new(9, 8, 8), 2):Paint(DEEP), 0, -1.5, 30)
 			local pieces =
 				make.Craft.toon(body, { unit = 34, line = 0.8, strokes = 0, shine = false, shade = 0.28 })
 			pieces[1].shape:Add(face)
@@ -120,7 +120,7 @@ return {
 			end
 			local z = body:Front(0, -9)
 			face:Add(Ink.mouth(Shape, 15, 9), 0, -8, z + 0.9)
-			face:Add(Shape.ball(Vector3.new(9, 8, 8), 3):Paint(DEEP), 0, -2.5, 30)
+			face:Add(Shape.ball(Vector3.new(9, 8, 8), 2):Paint(DEEP), 0, -2.5, 30)
 			local pieces =
 				make.Craft.toon(body, { unit = 34, line = 0.8, strokes = 0, shine = false, shade = 0.28 })
 			pieces[1].shape:Add(face)
@@ -148,7 +148,7 @@ return {
 			local roots = Shape.lathe(
 				{ { 0, 30 }, { 24, 30 }, { 27, 14 }, { 36, 2 }, { 38, -2 }, { 0, -2 } },
 				{
-					sides = 14,
+					sides = 11,
 					colour = DEEP,
 				}
 			)
@@ -203,7 +203,7 @@ return {
 					)
 				end
 			end
-			face:Add(Shape.ball(Vector3.new(14, 12, 12), 3):Paint(0xFF8A5B), 0, 22, 33)
+			face:Add(Shape.ball(Vector3.new(14, 12, 12), 2):Paint(0xFF8A5B), 0, 22, 33)
 			-- A sprout for hair.
 			for i = -1, 1 do
 				face:Add(

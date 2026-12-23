@@ -18,12 +18,31 @@ local function isle(Shape, radius: number, depth: number, seed: number): any
 		seed = seed,
 		dome = radius * 0.1,
 		lip = radius * 0.24,
-		teeth = 2,
-		sides = if radius > 20 then 13 else 11,
+		teeth = 1,
+		sides = if radius > 20 then 10 else 8,
 	})
 	out:Split(function(_, y)
 		return -depth * 0.62 - y
 	end, CLAY)
+	return out
+end
+
+-- A flat stone as if drawn: a dark plate, a light one on it. Nobody sees more of it.
+local function stone(Shape, size: number, colour, sides: number, seed: number): any
+	local function bend(a)
+		return 1 + 0.1 * math.sin(a * 2 + seed) + 0.06 * math.sin(a * 5 + seed)
+	end
+	local out = Shape.lathe({ { 0, 0.5 }, { size * 0.5 + 0.34, 0.5 }, { size * 0.5 + 0.34, -0.3 } }, {
+		sides = sides,
+		colour = Ink.INK,
+		wave = bend,
+	})
+	out:Add(
+		Shape.lathe(
+			{ { 0, 0.78 }, { size * 0.5, 0.66 }, { size * 0.5, 0.5 } },
+			{ sides = sides, colour = colour, wave = bend }
+		)
+	)
 	return out
 end
 
@@ -43,9 +62,9 @@ end
 local function land(distance: (number, number) -> number): any
 	return function(make)
 		local Shape = make.Shape
-		local flat = Shape.sheet(2048, 2048, { cells = { 4, 4 }, thick = 1, colour = 0x7ADE52 })
+		local flat = Shape.sheet(2048, 2048, { cells = { 6, 6 }, thick = 1, colour = 0x7ADE52 })
 		flat:Paint(function(x, _, z)
-			local share = math.clamp(distance(x, z) / 1500, 0, 1) ^ 0.7
+			local share = math.clamp(distance(x, z) / 1500, 0, 1) ^ 1.5
 			return Shape.Colour.mix(0x7ADE52, 0xE4F9FF, share)
 		end)
 		return { make.Craft.piece(flat, "SmoothPlastic") }
@@ -53,22 +72,58 @@ local function land(distance: (number, number) -> number): any
 end
 
 return {
-	-- Rolling hills for the horizon, 300 wide, front +z.
-	["toon/downs"] = function(make)
-		local Shape = make.Shape
-		local downs = Shape.new()
-		for _, hill in
-			{
-				{ 0, -18, 0, 150, 116, GRASS },
-				{ -96, -14, 26, 112, 76, 0x66D857 },
-				{ 92, -10, 34, 100, 58, FRESH },
-			}
-		do
-			local one = Shape.ball(Vector3.new(hill[4], hill[5] * 1.6, hill[4] * 0.8), 3):Paint(hill[6])
-			downs:Add(one, hill[1], hill[2], hill[3])
-		end
-		return make.Craft.toon(downs, { unit = 90, line = 1.4, strokes = 0, shine = false, shade = 0.28 })
-	end,
+	-- Rolling hills for the horizon, 300 wide, front +z: fields in rows, a road that cannot decide, three trees and a house.
+	["toon/downs"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local downs = Shape.new()
+			for index, hill in
+				{
+					{ 0, -18, 0, 150, 116, GRASS, FRESH },
+					{ -96, -14, 26, 112, 76, 0x66D857, 0x4FC24F },
+					{ 92, -10, 34, 100, 58, FRESH, 0xFFE07A },
+				}
+			do
+				local one = Shape.ball(Vector3.new(hill[4], hill[5] * 1.6, hill[4] * 0.8), 3, 2.3)
+					:Paint(hill[6])
+				-- Rows on one flank of each, and around them a hedge line of the first colour.
+				one:Split(function(x, y, z)
+					local along = x * 0.8 + y * 0.6
+					local field = 1
+						- ((along - hill[4] * 0.1) / (hill[4] * 0.3)) ^ 2
+						- ((y - x * 0.4) / (hill[5] * 0.62)) ^ 2
+					return math.min(field * 9, if z > 0 then 9 else -9, math.sin(along * 0.42 + index) + 0.35)
+				end, hill[7])
+				downs:Add(one, hill[1], hill[2], hill[3])
+			end
+			local thing = Shape.new()
+			for i, at in { { -24, 8 }, { 30, 30 }, { -112, 44 } } do
+				local size = 15 - 2 * i
+				local y = downs:Top(at[1], at[2])
+				thing:Add(
+					Shape.lathe(
+						{ { 0, size * 1.9 }, { size * 0.55, size * 0.3 }, { 0, -size * 0.3 } },
+						{ sides = 6, colour = 0x2F9E4F }
+					),
+					at[1],
+					y,
+					at[2]
+				)
+			end
+			local y = downs:Top(92, 44)
+			thing:Add(Shape.box(Vector3.new(16, 18, 12), { colour = Ink.CREAM }), 92, y + 4, 44)
+			thing:Add(
+				Shape.lathe({ { 0, 13 }, { 13.6, 0 }, { 0, 0 } }, { sides = 4, colour = 0xFF5A5F })
+					:Turn(0, 45, 0),
+				92,
+				y + 13,
+				44
+			)
+			downs:Add(thing)
+			return make.Craft.toon(downs, { unit = 90, line = 1.4, strokes = 0, shine = false, shade = 0.28 })
+		end,
+	},
 
 	-- A giant asleep under the meadow as under a blanket. 170 long, front +z.
 	["toon/sleeper"] = {
@@ -78,7 +133,7 @@ return {
 			local body = Shape.puff(
 				{ { 58, 6, 0, 46 }, { 14, 4, 0, 44 }, { -28, 2, 0, 36 }, { -62, 0, 0, 28 } },
 				{
-					detail = 4,
+					detail = 3,
 					blend = 0.35,
 					colour = GRASS,
 				}
@@ -158,45 +213,50 @@ return {
 		return math.sqrt((x + 1024) ^ 2 + (z + 1024) ^ 2) + 60
 	end),
 
-	-- Flowers and grass, 16 across: one drawing for a whole bed.
+	-- A bed of tall flowers and grass, 34 across: one drawing for all of it.
 	["toon/flowers"] = function(make)
 		local Shape = make.Shape
 		local bed = Shape.new()
-		for i, at in { { -5, 0, 3.4 }, { 1, 3.6, 4.6 }, { 5.4, -1, 3 } } do
-			local x, z, tall = at[1], at[2], at[3]
+		local tones = { 0xFF5A5F, 0xFFFDF5, PINK, 0xB78BFF, Ink.GOLD }
+		for i = 0, 7 do
+			local a, r = i * 2.4, 4.6 * math.sqrt(i) + 1
+			local x, z, tall =
+				math.cos(a) * r, math.sin(a) * r * 0.72, 3.2 + 1.9 * math.abs(math.sin(i * 1.7))
 			bed:Add(
-				Shape.tube(
-					{ { x, 0, z }, { x + 0.3, tall * 0.5, z }, { x, tall, z } },
-					0.26,
-					{ sides = 4, colour = 0x2F9E4F }
-				):Minor()
+				Shape.tube({ { x, 0, z }, { x + 0.3, tall, z } }, 0.24, { sides = 3, colour = 0x2F9E4F })
+					:Minor()
 			)
-			bed:Add(
-				flower(Shape, 1.9, ({ 0xFF5A5F, 0xFFFDF5, PINK, 0xB78BFF })[i], 5 + i % 2):Turn(
-					-48,
-					i * 70,
-					0
-				),
-				x,
-				tall,
-				z
+			local size = 1.5 + 0.5 * (i % 3)
+			local head =
+				Shape.slab(Shape.Outline.star(5, size + 0.26, size * 0.62 + 0.2), 0.3, { colour = Ink.INK })
+			head:Add(
+				Shape.slab(Shape.Outline.star(5, size, size * 0.62), 0.44, { colour = tones[i % 5 + 1] })
 			)
-		end
-		for i = 0, 4 do
-			local a = i * 2.4
-			local blade = Shape.slab(
-				Shape.Outline.leaf(3.6, 1.1, 3),
-				0.18,
-				{ colour = if i % 2 == 0 then 0x4DBD3E else FRESH }
-			)
-			bed:Add(
-				blade:Move(0, 1.7, 0):Turn(-14, i * 77, 12),
-				math.cos(a) * (2 + i * 0.8),
+			head:Add(
+				Ink.disc(Shape, size * 0.8, size * 0.8, if i % 5 == 4 then 0xFF8A5B else Ink.GOLD, 6),
 				0,
-				math.sin(a) * (2 + i * 0.8)
+				0,
+				0.26
+			)
+			bed:Add(head:Turn(-52, i * 70, 0):Minor(), x + 0.3, tall, z)
+		end
+		for i = 0, 7 do
+			local a = i * 2.4 + 1
+			local r = 3.4 * math.sqrt(i) + 2
+			bed:Add(
+				Shape.slab(
+					Shape.Outline.leaf(4.4, 1.5, 2),
+					0.2,
+					{ colour = if i % 2 == 0 then 0x3FB53A else FRESH }
+				)
+					:Move(0, 2, 0)
+					:Turn(-14, i * 77, 12),
+				math.cos(a) * r,
+				0,
+				math.sin(a) * r * 0.72
 			)
 		end
-		return make.Craft.toon(bed, { unit = 7, line = 0.14, strokes = 0, shine = false, shade = 0.28 })
+		return { make.Craft.piece(bed:Calm(0.5), "SmoothPlastic") }
 	end,
 
 	-- Stepping stones along z, 100 long and 14 wide: from the plaza to a ranch.
@@ -204,23 +264,13 @@ return {
 		local Shape = make.Shape
 		local steps = Shape.new()
 		for i = 0, 8 do
-			local size = 12 - 3 * (i % 2)
-			local stone = Shape.lathe(
-				{ { 0, 0.9 }, { size * 0.42, 0.8 }, { size * 0.5, 0.2 }, { size * 0.5, -0.4 } },
-				{
-					sides = 8,
-					colour = if i % 3 == 0 then 0xFFE3A8 elseif i % 3 == 1 then 0xFFF3DC else 0xFFCF8F,
-					wave = function(a)
-						return 1 + 0.1 * math.sin(a * 2 + i) + 0.06 * math.sin(a * 5 + i)
-					end,
-				}
-			)
-			steps:Add(stone, (i % 2 - 0.5) * 5, 0, -45 + i * 11.2)
+			local colour = if i % 3 == 0 then 0xFFE3A8 elseif i % 3 == 1 then 0xFFF3DC else 0xFFCF8F
+			steps:Add(stone(Shape, 12 - 3 * (i % 2), colour, 9, i), (i % 2 - 0.5) * 5, 0, -45 + i * 11.2)
 		end
-		return make.Craft.toon(steps, { unit = 9, line = 0.25, strokes = 0, shine = false, shade = 0.28 })
+		return { make.Craft.piece(steps:Calm(0.6), "SmoothPlastic") }
 	end,
 
-	-- A quarter of the plaza around the stalk: from 58 to 82 studs, big round slabs in three rows.
+	-- A quarter of the plaza around the stalk: from 58 to 82 studs, big round slabs in two rows.
 	["toon/plaza"] = function(make)
 		local Shape = make.Shape
 		local plaza = Shape.new()
@@ -230,21 +280,11 @@ return {
 				local a = (i + 0.5 + row * 0.2) / (count + row * 0.2) * math.pi / 2
 				local r = 63 + row * 14
 				local tone = (i + row * 2) % 3
-				plaza:Add(
-					Shape.lathe({ { 0, 0.8 }, { 5.6, 0.7 }, { 6.5, 0.1 }, { 6.5, -0.4 } }, {
-						sides = 8,
-						colour = if tone == 0 then 0xFFE3A8 elseif tone == 1 then 0xFFF3DC else 0xFFB9A0,
-						wave = function(b)
-							return 1 + 0.08 * math.sin(b * 3 + i * 2)
-						end,
-					}),
-					math.cos(a) * r,
-					0,
-					math.sin(a) * r
-				)
+				local colour = if tone == 0 then 0xFFE3A8 elseif tone == 1 then 0xFFF3DC else 0xFFB9A0
+				plaza:Add(stone(Shape, 12.6, colour, 9, i * 2), math.cos(a) * r, 0, math.sin(a) * r)
 			end
 		end
-		return make.Craft.toon(plaza, { unit = 10, line = 0.25, strokes = 0, shine = false, shade = 0.28 })
+		return { make.Craft.piece(plaza:Calm(0.6), "SmoothPlastic") }
 	end,
 
 	-- A tree like a lollipop that melted a little, 18 tall.
@@ -256,7 +296,7 @@ return {
 		local crown = Shape.bunch(
 			{ { 0, 13, 0, 5 }, { 3.6, 10.6, 0.5, 3.2 }, { -3.6, 10.4, 0, 3.4 }, { 0.4, 10.4, 3, 3.1 } },
 			{
-				detail = 3,
+				detail = 2,
 				colour = 0x46C94F,
 			}
 		)
@@ -284,7 +324,7 @@ return {
 					{ c * 11, -25 - i * 2, s * 11 },
 				}, function(t)
 					return 1.5 - 1.1 * t
-				end, { sides = 4, smooth = 1, colour = Ink.BARK }))
+				end, { sides = 3, smooth = 1, colour = Ink.BARK }))
 			end
 			land:Add(flower(Shape, 3, 0xFF5A5F, 6):Turn(-60, 30, 0), 9, 3.2, 8)
 
@@ -361,10 +401,9 @@ return {
 			)
 			local tree = Shape.lathe(
 				{ { 0, 30 }, { 7, 20 }, { 4, 19 }, { 9, 10 }, { 0, 10 } },
-				{ sides = 7, colour = 0x2F9E4F }
+				{ sides = 6, colour = 0x2F9E4F }
 			)
 			land:Add(tree, -14, 0, -6)
-			land:Add(tree:Clone():Scale(0.72), -3, 1, -15)
 			return make.Craft.toon(land, { unit = 40, line = 0.6, strokes = 0, shine = false, shade = 0.28 })
 		end,
 	},
@@ -379,7 +418,7 @@ return {
 			{ 4, 6.4, -1, 6.8 },
 			{ 19, -1.4, 0, 4.6 },
 			{ -19, -1, 0, 4.8 },
-		}, { detail = 3, colour = 0xFFFFFF })
+		}, { detail = 2, colour = 0xFFFFFF })
 		cloud:Flat(-5)
 		return make.Craft.toon(cloud, { unit = 22, line = 0.4, strokes = 0, shine = false, shade = 0.26 })
 	end,
