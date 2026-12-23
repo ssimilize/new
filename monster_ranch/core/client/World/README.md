@@ -72,21 +72,23 @@ All know `unit` (how big "big" is, in studs; line, print and stroke sizes follow
 
 | Craft | Options | Use it for | It does badly |
 |---|---|---|---|
-| toon (x2 + strokes) | line strokes shade level shine ink | fat simple forms, `bunch` crowns, stripes with `Split` | thin twigs: the ink eats them; soft colour changes |
+| toon (x2 + strokes) | line strokes shade level shine ink fine | fat simple forms, `bunch` crowns, stripes with `Split` | thin twigs: the ink eats them; soft colour changes |
 | jelly (x2) | clear core gloss bubbles glow wobble | closed round forms, gumdrops, few and big | flat walls, things in things, detail inside; `core = false` when thin |
 | clay | dents print lumps streaks second fine | rolls, slabs, coils pressed together | clean lettering, doors: give those `dents = 0`; big flat tops: `streaks = 0` |
-| plush | seams stitch thread patch button depth fine | cushions, felt leaves; put seams where a tailor would | small parts (stitches of 20 triangles each), hard edges |
+| plush | seams stitch thread patch button depth fine | cushions, felt leaves; put seams where a tailor would | small parts (stitches of 16 triangles each), hard edges |
 | foil | seam rim wrinkles bulbs gloss sky deep fine | `slab` with `puff`: a front and a back sheet | anything not flat front to back: set `seam` or `false` |
 | painted (~18 a stroke) | strokes size flow drips accents where | big calm forms; `flow` along the form | faces, windows: keep strokes away with `where` |
 | film (x2) | rim face contrast shine gold ink paper | black shapes with faces, gloves, hats; one gold thing | colour: only the exact colour `gold` stays |
-| fluff (lock 5, curl 18) | locks length width puffs comb where | crowns, animals; `puffs` for clouds and grounds | writing, thin things, doors: `where` |
+| fluff (lock 5, curl 18) | locks length width puffs comb where | crowns, animals; `puffs` (short dense wool) for clouds and grounds | writing, thin things, doors: `where` |
 | moon | craters crater veins glow crystals dust facet fine | chunks, blocks, columns; veins lead to the way | smooth curves; many small stones |
 
 Several looks in one thing: `Craft.pieces(Craft.toon(a), { Craft.piece(bulb, "Neon", { light = true }) })`. `Craft.piece(shape, material, { transparency, reflectance, light, blink = 1..3 })`. Each piece is one MeshPart: three at most. Paint a glowing thing darker than it should look.
 **Surfaces come by themselves.** Clay, plush, foil, painted, fluff, jelly and moon lay their picture on (`packages/Craft/Tiles`, painted in code): thumb dents, pile, creases, bristles, locks, bubbles, craters. Smooth and painted-in everywhere; with relief and shine on things near the camera, at most three crafts at a time. So do not model prints, pile or bristles any more: spend those triangles on the outline.
 - `grain = 2` in the options makes the pattern twice as big, `0.5` half. The usual size follows `unit`.
-- A hand-made `Craft.piece` of Plaster, Snow, Foil or Limestone gets the picture too. Eyes, glass, teeth, letters: own piece with `tile = false`, or SmoothPlastic.
+- A hand-made `Craft.piece` of Plaster, Snow, Foil or Limestone gets the picture too.
+- **Eyes, teeth, letters, threads, buttons:** `shape:Bare()` before you `Add` them to a finished piece. No picture lies on them, they stay smooth and in their own colour, and they cost no piece of their own. Glass wants its own piece with `tile = false`.
 - A thing `Put` with `colour` goes without its far picture (the engine would ignore the tint).
+- `where` (fluff, painted) keeps a door, a window or a face free: also of the tips of the locks beside it.
 - `round = true` (or `{ close = studs beside the curve, most = triangles }`) makes low-sided bodies truly round, the worst corners first. For whatever is seen nearer than 40 studs. Walls bulge a little, so set doors and eyes on afterwards (`Front`, `Top`).
 
 `Craft.Details` (all `Minor`, y away from the surface): `stitches button knot bulbs drip lock puff crystal eye smile glove`.

@@ -336,6 +336,42 @@ return function(t)
 			expect((ball:Front(20, 5))).toBeNil()
 		end)
 
+		it("finds the nearest skin from inside and outside", function()
+			local ball = Shape.ball(10, 10):Move(0, 5, 0)
+			for _, far in { 3, 9 } do
+				local x, y, z, nx, _, nz = ball:Near(far * 0.6, 5, far * 0.8)
+				expect(math.sqrt(x * x + (y - 5) ^ 2 + z * z)).toBeNear(5, 0.12)
+				expect(x).toBeNear(3, 0.3)
+				expect(nx * 0.6 + nz * 0.8 > 0.95).toBe(true)
+			end
+		end)
+
+		it("keeps the picture off what is bare, whatever it is added to", function()
+			local eye = Shape.ball(1, 4):Paint(0x112233):Bare()
+			local body = Shape.ball(8, 6):Paint(0xFFEEDD):Add(Shape.new():Add(eye):Minor(), 0, 0, 4)
+			local mesh = body:Finish(6)
+			local bare, wide = 0, 0
+			for t = 1, mesh.triangles do
+				local dark = mesh.colours[mesh.faceColour[t * 3]] == 0x112233
+				for i = t * 3 - 2, t * 3 do
+					local at = mesh.faceUv[i]
+					local far = math.max(
+						math.abs(mesh.uvs[at * 2 - 1] - Shape.STILL),
+						math.abs(mesh.uvs[at * 2] - Shape.STILL)
+					)
+					if dark then
+						bare += 1
+						expect(far <= 3 / 256).toBe(true)
+					else
+						wide = math.max(wide, far)
+					end
+				end
+			end
+			expect(bare).toBe(eye:Stats().triangles * 3)
+			expect(wide > 0.4).toBe(true)
+			expect(body:Problems().inside).toBe(0)
+		end)
+
 		it("scatters copies that stand on the skin, outside out", function()
 			local ground = Shape.ball(10, 6)
 			local before = ground:Stats().triangles

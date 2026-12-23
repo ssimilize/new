@@ -36,7 +36,7 @@ return {
 			end
 			return make.Craft.clay(
 				isle,
-				{ unit = 24, dents = 8, print = 0.12, lumps = 0.018, seed = 2, streaks = 0, fine = 0.19 }
+				{ unit = 24, dents = 5, print = 0.1, lumps = 0.018, seed = 2, streaks = 0, fine = 0.19 }
 			)
 		end,
 	},
@@ -74,7 +74,7 @@ return {
 		end
 		return make.Craft.clay(
 			tree,
-			{ seed = 3, dents = 3, second = 0x4F7A3A, fine = 0.24, round = { close = 0.03, most = 1100 } }
+			{ seed = 3, dents = 3, second = 0x4F7A3A, fine = 0.28, round = { close = 0.02, most = 1750 } }
 		)
 	end,
 	["clay/fx_rock"] = function(make)
@@ -85,7 +85,14 @@ return {
 			:Move(0, 1.6, 0)
 			:Flat(0)
 		rock:Add(Shape.ball(Vector3.new(2.4, 1.8, 2.2), 4, 2.6):Paint(c.third), 2.9, 0.8, 1)
-		return make.Craft.clay(rock, { seed = 4, second = c.third, dents = 3, print = 0.17, round = true })
+		return make.Craft.clay(rock, {
+			seed = 4,
+			second = 0x7FC4B4,
+			dents = 3,
+			print = 0.17,
+			fine = 0.2,
+			round = { close = 0.01, most = 1700 },
+		})
 	end,
 	["clay/fx_cloud"] = function(make)
 		local Shape, c = make.Shape, make.colours
@@ -108,7 +115,10 @@ return {
 				b[3]
 			)
 		end
-		return make.Craft.clay(cloud, { seed = 5, dents = 4, print = 0.11, streaks = 0, round = true })
+		return make.Craft.clay(
+			cloud,
+			{ seed = 5, dents = 4, print = 0.11, streaks = 0, round = { close = 0.02, most = 2000 } }
+		)
 	end,
 	["clay/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
@@ -118,7 +128,7 @@ return {
 			local points = {}
 			for s = 0, 47 do
 				local a = s / 48 * 2 * math.pi
-				local t = a * 7 + i * math.pi
+				local t = a * 5 + i * math.pi
 				local r = 6 + 0.75 * math.cos(t)
 				points[s + 1] = { math.cos(a) * r, math.sin(a) * r, 0.75 * math.sin(t) }
 			end
@@ -130,10 +140,16 @@ return {
 				)
 			)
 		end
-		return make.Craft.clay(
-			gate,
-			{ unit = 7, seed = 6, dents = 3, print = 0.12, streaks = 0, lumps = 0.012, fine = 0.6 }
-		)
+		return make.Craft.clay(gate, {
+			unit = 7,
+			seed = 6,
+			dents = 2,
+			print = 0.12,
+			streaks = 0,
+			lumps = 0.012,
+			fine = 0.6,
+			round = { close = 0.02, most = 2350 },
+		})
 	end,
 	["clay/fx_lamp"] = function(make)
 		local Shape, c = make.Shape, make.colours
@@ -203,7 +219,7 @@ return {
 				lumps = 0.011,
 				streaks = 0,
 				fine = 0.24,
-				round = { close = 0.03, most = 3400 },
+				round = { close = 0.02, most = 3400 },
 			})
 			-- Pressed on afterwards: no thumb has been on the door.
 			local front = Shape.new()

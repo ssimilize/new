@@ -29,10 +29,13 @@ return {
 			{ detail = 5, blend = 0.3, colour = c.second }
 		)
 		tree:Add(crown, 0, 9.4, 0)
-		return make.Craft.painted(
-			tree,
-			{ seed = 3, strokes = 48, drips = 5, accents = { 0xF2C14E, c.base, c.third } }
-		)
+		return make.Craft.painted(tree, {
+			seed = 3,
+			round = { close = 0.05, most = 950 },
+			strokes = 38,
+			drips = 5,
+			accents = { 0xF2C14E, c.base, c.third },
+		})
 	end,
 	["painted/fx_rock"] = function(make)
 		local Shape = make.Shape
@@ -67,18 +70,18 @@ return {
 	["painted/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local ring = Shape.tube(
-			Forms.ring(18, function(a)
+			Forms.ring(24, function(a)
 				return 5.9 + 0.3 * math.sin(a * 2 + 0.5)
 			end),
 			function(t)
 				return 1.3 + 0.35 * math.sin(t * 2 * math.pi)
 			end,
-			{ closed = true, sides = 9, smooth = 1, colour = c.third }
+			{ closed = true, sides = 10, smooth = 1, colour = c.third }
 		)
 		return make.Craft.painted(ring, {
 			unit = 9,
 			seed = 4,
-			strokes = 52,
+			strokes = 46,
 			size = 0.36,
 			drips = 8,
 			accents = { 0xF2C14E, c.accent },
@@ -138,7 +141,8 @@ return {
 			Forms.hang(house, Forms.window(Shape, 1.6, { frame = c.accent, glass = 0xFFE9A8 }), 2, 3.3, 0)
 			return make.Craft.painted(house, {
 				seed = 8,
-				strokes = 90,
+				round = { close = 0.05, most = 1250 },
+				strokes = 82,
 				size = 0.26,
 				drips = 8,
 				accents = { 0xF2C14E, 0xE9A7A0 },

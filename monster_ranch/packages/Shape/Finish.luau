@@ -9,7 +9,8 @@
 	              flat    triangles without area        open    edges with one triangle only
 	              twice   edges with more than two, or two that disagree      inside  bodies turned inside out
 	  Finish(studs)  what an EditableMesh is filled with, moved so that the middle of its bounds is the origin; one
-	              picture (Craft.Tiles) covers so many studs, default 6:
+	              picture (Craft.Tiles) covers so many studs, default 6. What is Bare lies on a spot of it where nothing is
+	              painted (Shape.STILL, in shares of the picture):
 	              { vertices, normals, colours, uvs (lists of numbers, 3 3 1 2 each), face, faceNormal, faceColour,
 	                faceUv (three each per triangle), triangles, centre = { x, y, z }, size = { x, y, z } }
 ]]
@@ -172,10 +173,13 @@ return function(Shape: Any)
 		return { flat = flat, open = open, twice = twice, inside = inside }
 	end
 
+	Shape.STILL = 8 / 256
+	local GRAIN = 3 / 256 -- so much of the picture lies on all bare things together: next to nothing, but not a point
+
 	function Shape.Finish(self: Any, studs: number?): Any
 		Shape.Rest()
 		local LIGHT = 1 / (studs or 6) -- uv per stud: a material repeats every six
-		local x, y, z, f, c, g = self.x, self.y, self.z, self.f, self.c, self.g
+		local x, y, z, f, c, g, o = self.x, self.y, self.z, self.f, self.c, self.g, self.o
 		local ax, ay, az, bx, by, bz = self:Bounds()
 		local mx, my, mz = (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2
 		local corners = self:Corners()
@@ -218,6 +222,7 @@ return function(Shape: Any)
 		local faceColour = table.create(#f, 0)
 		local uvs, knownUv = {}, {}
 		local faceUv = table.create(#f, 0)
+		local tiny = GRAIN / math.max(bx - ax, by - ay, bz - az, 1e-6)
 		for i = 1, #f, 3 do
 			local a, b, d = f[i], f[i + 1], f[i + 2]
 			-- The map lies on the side the triangle faces most, as wide as the shape is.
@@ -226,6 +231,7 @@ return function(Shape: Any)
 			local px, py, pz =
 				math.abs(uy * vz - uz * vy), math.abs(uz * vx - ux * vz), math.abs(ux * vy - uy * vx)
 			local axis = if px > py and px > pz then 0 elseif py > pz then 1 else 2
+			local bare = o[(i + 2) // 3] == -2
 			for j = i, i + 2 do
 				local colour = c[j]
 				local at = known[colour]
@@ -236,13 +242,19 @@ return function(Shape: Any)
 				end
 				faceColour[j] = at
 				local n = f[j]
-				local key = n * 3 + axis
+				local key = (n * 3 + axis) * 2 + (if bare then 1 else 0)
 				local uv = knownUv[key]
 				if not uv then
 					uv = #uvs // 2 + 1
 					knownUv[key] = uv
-					uvs[uv * 2 - 1] = (if axis == 0 then z[n] else x[n]) * LIGHT
-					uvs[uv * 2] = (if axis == 1 then z[n] else y[n]) * LIGHT
+					local across, up = if axis == 0 then z[n] else x[n], if axis == 1 then z[n] else y[n]
+					if bare then
+						across = Shape.STILL + (across - (if axis == 0 then mz else mx)) * tiny
+						up = Shape.STILL + (up - (if axis == 1 then mz else my)) * tiny
+					else
+						across, up = across * LIGHT, up * LIGHT
+					end
+					uvs[uv * 2 - 1], uvs[uv * 2] = across, up
 				end
 				faceUv[j] = uv
 			end

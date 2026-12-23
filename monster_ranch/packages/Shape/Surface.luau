@@ -20,6 +20,7 @@
 	                                 stitches and lamps along it
 	  Front(x, y) -> z, nx, ny, nz   the skin that faces the viewer there; Top(x, z) -> y, ...  what one stands on.
 	                                 nil beside the shape. For doors, windows, faces, flowers
+	  Near(x, y, z) -> x, y, z, nx, ny, nz       the nearest point of the skin and its normal
 	  Shape.along(loop, spacing)     even steps along such a line: { x, y, z, nx, ny, nz, tx, ty, tz }
 	  Spots(count, seed, { apart, where })     places spread over the skin: { x, y, z, nx, ny, nz, colour }
 	  Scatter(other, count, seed, { where, size = { low, high }, up, sink, apart, turn })   copies of another shape standing on
@@ -865,6 +866,15 @@ return function(Shape: Any)
 		end
 		self._skin = { of = self._smooth, slide = slide }
 		return slide
+	end
+
+	function Shape.Near(
+		self: Any,
+		x: number,
+		y: number,
+		z: number
+	): (number, number, number, number, number, number)
+		return skin(self)(x, y, z)
 	end
 
 	--[[

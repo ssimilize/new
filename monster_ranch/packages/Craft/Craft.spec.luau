@@ -149,6 +149,27 @@ return function(t)
 		end)
 	end)
 
+	describe("What must stay free", function()
+		it("stays free of the fur of its neighbours", function()
+			local Shape = t.Package("Shape")
+			local function free(x: number, y: number, z: number): boolean
+				return not (z > 0 and x * x + y * y < 4)
+			end
+			local ball = Shape.ball(10, 8):Paint(0xFFFFFF)
+			local bare = #ball.x
+			local fur = Craft.fluff(ball, { locks = 400, where = free })[1].shape
+			local locks = 0
+			for n = bare + 1, #fur.x do
+				locks += 1
+				-- A lock is as wide as it is: its middle stays out, its edge may touch.
+				if not free(fur.x[n] * 1.35, fur.y[n] * 1.35, fur.z[n]) then
+					error(string.format("a lock at %.1f %.1f", fur.x[n], fur.y[n]))
+				end
+			end
+			expect(locks > 400).toBe(true)
+		end)
+	end)
+
 	describe("Recipes", function()
 		it("say what is wrong: too many triangles, inside out, nothing at all", function()
 			local good = compute(function(make)

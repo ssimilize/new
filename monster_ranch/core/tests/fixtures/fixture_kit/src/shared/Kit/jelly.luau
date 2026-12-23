@@ -28,7 +28,7 @@ return {
 			})
 			return make.Craft.jelly(
 				isle,
-				{ unit = 22, glow = c.second, bubbles = 16, gloss = 3, core = 0.12 }
+				{ unit = 22, glow = c.second, bubbles = 16, gloss = 1, core = 0.12 }
 			)
 		end,
 	},
@@ -127,7 +127,10 @@ return {
 				6.9,
 				0
 			)
-			local pieces = make.Craft.jelly(house, { bubbles = 10, gloss = 4, core = 0.16 })
+			local pieces = make.Craft.jelly(
+				house,
+				{ bubbles = 10, gloss = 3, core = 0.16, round = { close = 0.02, most = 1500 } }
+			)
 			local wall, solid = pieces[1].shape, Shape.new()
 			Forms.hang(
 				wall,

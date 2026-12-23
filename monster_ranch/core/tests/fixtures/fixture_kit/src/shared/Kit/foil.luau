@@ -8,7 +8,7 @@ return {
 			-- A flat round balloon with a cone balloon tied under it.
 			local isle = Shape.lathe(
 				{ { 0, 1.5 }, { 9, 1.2 }, { 15, -0.2 }, { 17, -2.6 }, { 15, -5 }, { 9, -6.4 }, { 0, -6.8 } },
-				{ sides = 32, smooth = 2, colour = c.base }
+				{ sides = 40, smooth = 2, colour = c.accent }
 			)
 			isle:Add(
 				Shape.lathe(
@@ -25,6 +25,7 @@ return {
 				bulbs = 0.035,
 				wrinkles = 30,
 				fine = 0.24,
+				grain = 1.7,
 			})
 		end,
 	},
@@ -43,12 +44,15 @@ return {
 				{ puff = 0.9, rings = 3, colour = c.second }
 			):Move(0, 0, 0)
 		)
-		return make.Craft.foil(tree, { seed = 2, wrinkles = 16, fine = 0.24 })
+		return make.Craft.foil(
+			tree,
+			{ seed = 2, wrinkles = 16, fine = 0.24, round = { close = 0.05, most = 1000 } }
+		)
 	end,
 	["foil/fx_rock"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local rock =
-			Shape.slab(Shape.Outline.star(5, 3, 1.7, 0.9), 0.1, { puff = 1.5, rings = 6, colour = c.accent })
+			Shape.slab(Shape.Outline.star(5, 3, 1.7, 0.9), 0.1, { puff = 1.5, rings = 6, colour = c.base })
 				:Turn(0, 0, 12)
 				:Move(0, 2.4, 0)
 		return make.Craft.foil(rock, { seed = 3, wrinkles = 26 })
@@ -59,19 +63,22 @@ return {
 			0.1,
 			{ puff = 2.7, rings = 4, colour = make.colours.third }
 		)
-		return make.Craft.foil(cloud, { seed = 4, wrinkles = 18, fine = 0.24 })
+		return make.Craft.foil(
+			cloud,
+			{ seed = 4, wrinkles = 18, fine = 0.24, round = { close = 0.05, most = 1000 } }
+		)
 	end,
 	["foil/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		-- A ring balloon, its seam inside and outside.
 		local ring = Shape.tube(
-			Forms.ring(28, function(a)
+			Forms.ring(24, function(a)
 				return 5.9 + 0.12 * math.sin(a * 10)
 			end),
 			1.45,
-			{ closed = true, sides = 10, smooth = 1, colour = c.second }
+			{ closed = true, sides = 12, smooth = 2, colour = c.second }
 		)
-		return make.Craft.foil(ring, { unit = 10, bulbs = 0.095, wrinkles = 8, fine = 0.4, gloss = 2 })
+		return make.Craft.foil(ring, { unit = 10, bulbs = 0.1, wrinkles = 5, fine = 0.4, gloss = 2 })
 	end,
 	["foil/fx_lamp"] = function(make)
 		local Shape, c = make.Shape, make.colours
@@ -112,7 +119,10 @@ return {
 				{ 0, -1.4 },
 			}, 3)
 			body:Add(Shape.slab(outline, 1.4, { puff = 2.7, rings = 5, colour = c.second }), 0, 6.5, 0)
-			local pieces = make.Craft.foil(body, { bulbs = 0.045, wrinkles = 20, fine = 0.22 })
+			local pieces = make.Craft.foil(
+				body,
+				{ bulbs = 0.045, wrinkles = 20, fine = 0.22, round = { close = 0.03, most = 2200 } }
+			)
 			local wall, solid = pieces[1].shape, Shape.new()
 			Forms.hang(
 				wall,
@@ -130,7 +140,10 @@ return {
 				0,
 				solid
 			)
-			return make.Craft.pieces(pieces, { make.Craft.piece(solid:Shade(), "SmoothPlastic") })
+			return make.Craft.pieces(
+				pieces,
+				{ make.Craft.piece(solid:Shade(), "Foil", { reflectance = 0.12, unit = 5 }) }
+			)
 		end,
 	},
 }

@@ -20,12 +20,12 @@ return {
 		local Shape, c = make.Shape, make.colours
 		local tree = Shape.tube({ { 0, 0, 0 }, { -0.7, 3, 0 }, { 0.5, 6, 0.2 }, { 0.2, 8, 0 } }, function(t)
 			return 1.05 - 0.55 * t + 0.7 * math.max(0, 0.22 - t) * 4
-		end, { sides = 6, smooth = 1, colour = BARK })
+		end, { sides = 8, smooth = 1, colour = BARK })
 		tree:Add(
 			Shape.tube(
 				{ { -0.1, 4.6, 0 }, { 2, 6, 0.6 }, { 2.7, 7.4, 0.7 } },
 				0.36,
-				{ sides = 5, colour = BARK }
+				{ sides = 7, colour = BARK }
 			)
 				:Minor()
 		)
@@ -35,9 +35,12 @@ return {
 			{ -3, -0.6, 0.3, 2.6 },
 			{ -0.7, 2.6, 0, 2.6 },
 			{ 1.4, 1.7, 1.4, 2 },
-		}, { detail = 3.4, colour = c.base })
+		}, { detail = 3, colour = c.base })
 		tree:Add(crown, 0, 9.6, 0)
-		local pieces = make.Craft.toon(tree, { seed = 3, strokes = 3, shine = true })
+		local pieces = make.Craft.toon(
+			tree,
+			{ seed = 3, strokes = 3, shine = true, round = { close = 0.08, most = 620 } }
+		)
 		local fruit = Shape.new()
 		for _, at in { { 2.6, 9.5, 2.9 }, { -2.4, 8.4, 2.6 }, { -0.4, 11.4, 2.6 } } do
 			fruit:Add(Shape.ball(1.15, 2):Paint(c.accent), at[1], at[2], at[3])
@@ -61,7 +64,10 @@ return {
 			0.75,
 			1.1
 		)
-		return make.Craft.toon(rock, { seed = 2, strokes = 4 })
+		return make.Craft.toon(
+			rock,
+			{ seed = 2, strokes = 4, fine = 0.15, round = { close = 0.02, most = 700 } }
+		)
 	end,
 	["toon/fx_cloud"] = function(make)
 		local cloud = make.Shape.bunch({
@@ -73,11 +79,19 @@ return {
 			{ -1.3, 1.6, 0.8, 2.1 },
 		}, { detail = 4, colour = make.colours.third })
 		cloud:Flat(-1.7)
-		return make.Craft.toon(cloud, { seed = 4, shade = 0.17, level = -0.05, strokes = 3, shine = false })
+		return make.Craft.toon(cloud, {
+			seed = 4,
+			shade = 0.17,
+			level = -0.05,
+			strokes = 3,
+			shine = false,
+			fine = 0.16,
+			round = { close = 0.03, most = 900 },
+		})
 	end,
 	["toon/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
-		local points = Forms.ring(18, function(a)
+		local points = Forms.ring(20, function(a)
 			return 6 + 0.35 * math.sin(a * 3 + 1)
 		end)
 		local ring = Shape.tube(points, function(t)
@@ -124,7 +138,7 @@ return {
 			local Shape, c = make.Shape, make.colours
 			local house = Shape.box(
 				Vector3.new(7, 6.4, 6),
-				{ round = 1.1, steps = 2, cells = 3, bulge = 0.5, colour = 0xFFF0CE }
+				{ round = 1.1, steps = 2, cells = 2, bulge = 0.5, colour = 0xFFF0CE }
 			)
 			house:Taper(1.14, 0.92):Move(0, 3, 0)
 			local roof = Shape.lathe({
@@ -137,7 +151,7 @@ return {
 				{ 4, -0.5 },
 				{ 0, -0.2 },
 			}, {
-				sides = 18,
+				sides = 15,
 				smooth = 2,
 				colour = c.accent,
 				wave = function(a, t)
@@ -148,7 +162,7 @@ return {
 			house:Add(
 				Shape.tube({ { 0, 0, 0 }, { 0.2, 1.6, 0 }, { 0.7, 2.7, 0 } }, function(t)
 					return 0.62 + 0.25 * t * t
-				end, { sides = 8, smooth = 2, colour = 0xC98B5C }),
+				end, { sides = 7, smooth = 1, colour = 0xC98B5C }),
 				-2.6,
 				7.6,
 				1
@@ -161,7 +175,7 @@ return {
 				1.6
 			)
 			Forms.hang(house, Forms.window(Shape, 1.7, { frame = 0xC98B5C, glass = 0x9BE1FF }), 2, 3.3, 0)
-			return make.Craft.toon(house, { seed = 7, strokes = 6 })
+			return make.Craft.toon(house, { seed = 7, strokes = 3, round = { close = 0.08, most = 780 } })
 		end,
 	},
 }

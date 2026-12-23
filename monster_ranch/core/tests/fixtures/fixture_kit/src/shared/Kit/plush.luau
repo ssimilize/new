@@ -39,8 +39,9 @@ return {
 				thread = 0xFFF6E0,
 				patch = c.accent,
 				button = c.third,
-				stitch = 0.056,
-				fine = 0.37,
+				stitch = 0.045,
+				fine = 0.34,
+				round = { close = 0.08, most = 1300 },
 			})
 		end,
 	},
@@ -62,6 +63,7 @@ return {
 			patch = c.third,
 			button = c.base,
 			fine = 0.22,
+			round = { close = 0.03, most = 1100 },
 			-- The seam runs over the leaf, not down the trunk.
 			seams = {
 				function(x, y, z)
@@ -73,7 +75,7 @@ return {
 	["plush/fx_rock"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local rock = Shape.ball(Vector3.new(5.4, 3.6, 4.6), 7, 2.4):Paint(c.accent):Move(0, 1.6, 0)
-		return make.Craft.plush(rock, { seed = 0.5, patch = c.third, stitch = 0.07 })
+		return make.Craft.plush(rock, { seed = 0.5, patch = c.third, stitch = 0.07, round = true })
 	end,
 	["plush/fx_cloud"] = function(make)
 		local cloud = make.Shape.slab(
@@ -100,7 +102,7 @@ return {
 				return 5.9
 			end),
 			1.6,
-			{ closed = true, sides = 12, smooth = 2, colour = c.base }
+			{ closed = true, sides = 14, smooth = 3, colour = c.base }
 		)
 		-- Sewn from eight pieces of two cloths.
 		ring:Split(function(x, y)
@@ -188,8 +190,9 @@ return {
 						return if y > 5.4 and z > 0 then x + 0.25 * math.sin(y * 1.3) else 1
 					end,
 				},
-				stitch = 0.055,
+				stitch = 0.045,
 				button = c.accent,
+				round = { close = 0.05, most = 1200 },
 			})
 			local wall, felt = pieces[1].shape, Shape.new()
 			Forms.hang(

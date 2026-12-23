@@ -2,9 +2,10 @@
 --!optimize 2
 --[[
 	Details: the small things that make a craft what it is, as shapes of their own to Add or Scatter. All of them
-	are left out of the plain version. y points away from the surface they stand on.
+	are left out of the plain version; threads, buttons and faces carry no picture. y points away from the surface they stand on.
 
-	  stitches(shape, field, { spacing, length, width, colour })   a row of threads across the line where field = 0
+	  stitches(shape, field, { spacing, length, width, colour })   a row of flat threads across the line where field = 0,
+	                                         a little askew, each in its own small shadow; they follow the skin
 	  button(size, colour, thread)           four holes and a cross of thread
 	  knot(size, colour)                     the tied end of a balloon, hanging down
 	  bulbs(points, size)                    { shape, shape, shape }: lamps on the points, every third in one shape,
@@ -66,20 +67,96 @@ return function(Shape: Any)
 
 	function Details.stitches(shape: Any, field: any, options: any): Any
 		local length, width = options.length or 0.5, options.width or 0.12
-		local bead = Shape.ball(Vector3.new(length * 1.15, width * 1.1, width * 1.2), 1, 3)
-			:Paint(options.colour or 0xFFFFFF)
-			:Soft(180)
+		local thread = Colour.of(options.colour or 0xFFFFFF)
 		local out = Shape.new()
+		local x, y, z, f, c = shape.x, shape.y, shape.z, shape.f, shape.c
+		-- What the cloth looks like there: its shadow is a deeper tone of it.
+		local function cloth(at: { number }): number
+			local best, colour = math.huge, 0x808080
+			for i = 1, #f, 3 do
+				local n = f[i]
+				local far = (x[n] - at[1]) ^ 2 + (y[n] - at[2]) ^ 2 + (z[n] - at[3]) ^ 2
+				if far < best then
+					best, colour = far, c[i]
+				end
+			end
+			return colour
+		end
+		-- Round ends: narrow, wide, wide, narrow.
+		local function shadow(share: number): number
+			return width * (if share < 0.1 or share > 0.9 then 0.7 else 1.5)
+		end
 		for _, loop in shape:Trace(field) do
 			for i, at in Shape.along(loop, options.spacing or length * 1.3) do
 				-- Across the seam, and a little askew: a hand made them.
 				local tx, ty, tz = at[7], at[8], at[9]
 				local cx, cy, cz = at[5] * tz - at[6] * ty, at[6] * tx - at[4] * tz, at[4] * ty - at[5] * tx
-				local skew = 0.2 + 0.4 * math.noise(i * 0.7, 0.3)
-				stand(out, bead, at, 1, cx + tx * skew, cy + ty * skew, cz + tz * skew, width * 0.15)
+				local skew = 0.32 + 0.3 * math.noise(i * 0.7, 0.3)
+				local way = { cx + tx * skew, cy + ty * skew, cz + tz * skew }
+				local long = length * (0.95 + 0.2 * math.noise(i * 1.3, 4.1))
+				local size = math.sqrt(way[1] ^ 2 + way[2] ^ 2 + way[3] ^ 2)
+				local ux, uy, uz = way[1] / size, way[2] / size, way[3] / size
+				out:Add(shape:Strip(
+					{
+						at[1] - ux * long * 0.54,
+						at[2] - uy * long * 0.54 - width * 0.22,
+						at[3] - uz * long * 0.54,
+					},
+					way,
+					long * 1.08,
+					shadow,
+					{
+						cells = { 1, 2 },
+						height = 0,
+						lift = width * 0.06,
+						colour = Colour.dark(cloth(at), 0.17, 0.5),
+					}
+				))
+				-- The thread comes out of the cloth on one side, lies on it, spans the dent of the seam and goes in on the
+				-- other. On either side it lies as high as the cloth is, however fat that is stuffed.
+				local line = {}
+				for step, far in { -0.5, -0.27, 0.27, 0.5 } do
+					far *= long
+					local x1, y1, z1, nx, ny, nz =
+						shape:Near(at[1] + ux * far, at[2] + uy * far, at[3] + uz * far)
+					local lift = width * (if step == 1 or step == 4 then 0.04 else 0.36)
+					line[step] = { x1 + nx * lift, y1 + ny * lift, z1 + nz * lift, nx, ny, nz }
+				end
+				local left, right = line[2], line[3]
+				local nx, ny, nz = left[4] + right[4], left[5] + right[5], left[6] + right[6]
+				local up = math.max(math.sqrt(nx * nx + ny * ny + nz * nz), 1e-6)
+				nx, ny, nz = nx / up, ny / up, nz / up
+				local dx, dy, dz = right[1] - left[1], right[2] - left[2], right[3] - left[3]
+				local sx, sy, sz = ny * dz - nz * dy, nz * dx - nx * dz, nx * dy - ny * dx
+				local across = math.max(math.sqrt(sx * sx + sy * sy + sz * sz), 1e-6)
+				sx, sy, sz = sx / across, sy / across, sz / across
+				local before
+				for step, p in line do
+					local half = width * (if step == 1 or step == 4 then 0.26 else 0.5)
+					local low = width * 0.3
+					local row = {
+						out:Vertex(
+							p[1] - sx * half - nx * low,
+							p[2] - sy * half - ny * low,
+							p[3] - sz * half - nz * low
+						),
+						out:Vertex(p[1], p[2], p[3]),
+						out:Vertex(
+							p[1] + sx * half - nx * low,
+							p[2] + sy * half - ny * low,
+							p[3] + sz * half - nz * low
+						),
+					}
+					if before then
+						for k = 1, 2 do
+							out:Quad(before[k], row[k], row[k + 1], before[k + 1], thread, -1, 0)
+						end
+					end
+					before = row
+				end
 			end
 		end
-		return out:Minor()
+		return out:Bare()
 	end
 
 	function Details.button(size: number, colour: any, thread: any): Any
@@ -102,7 +179,7 @@ return function(Shape: Any)
 				0
 			)
 		end
-		return button:Minor()
+		return button:Bare()
 	end
 
 	function Details.knot(size: number, colour: any): Any
@@ -159,15 +236,15 @@ return function(Shape: Any)
 
 	function Details.lock(length: number, width: number, root: any, tip: any): Any
 		local out = Shape.new()
-		-- A flat curl, bent over towards +x. Only its outside is drawn (-x).
+		-- A slim tuft, broad below its middle, that ends in a point bent up a little. Only its outside is drawn (-x).
 		local rows = {}
-		for i, row in { { 0, 0.7, 0 }, { 0.5, 1, 0 }, { 0.88, 0.6, 0.1 } } do
+		for i, row in { { 0, 0.62, 0 }, { 0.42, 1, 0.03 }, { 0.78, 0.56, 0.02 } } do
 			rows[i] = {
 				out:Vertex(row[3] * length, row[1] * length, -row[2] * width / 2),
 				out:Vertex(row[3] * length, row[1] * length, row[2] * width / 2),
 			}
 		end
-		local peak = out:Vertex(length * 0.16, length, 0)
+		local peak = out:Vertex(-length * 0.05, length * 1.12, width * 0.12)
 		local low, high = Colour.of(root), Colour.of(tip)
 		local tones = { low, Colour.mix(low, high, 0.6), high, high }
 		for i = 1, 2 do
@@ -262,7 +339,7 @@ return function(Shape: Any)
 		disc(size * 0.88, size * 1.22, 0, ink)
 		disc(size * 0.72, size * 1.06, size * 0.03, white)
 		disc(size * 0.44, size * 0.74, size * 0.06, ink, look + 28, look + 332)
-		return out:Calm(0.9)
+		return out:Bare():Calm(0.9)
 	end
 
 	function Details.smile(width: number, options: any): Any
@@ -307,7 +384,7 @@ return function(Shape: Any)
 			mouth:Triangle(middle, before, 2, Colour.of(ink), -1, 0)
 			out:Add(mouth)
 		end
-		return out:Minor():Calm(0.9)
+		return out:Bare():Calm(0.9)
 	end
 
 	function Details.glove(size: number, options: any): Any

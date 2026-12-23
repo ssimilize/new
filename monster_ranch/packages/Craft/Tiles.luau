@@ -16,6 +16,7 @@
 		    rest()   is called every few thousand pixels: the caller may stop there for a frame
 
 	Which way up: the maps lie on a wall with v = height, so the FIRST ROW IS THE LOWEST. "Up" below means more y.
+	Around STILL (in pixels, from both edges) nothing is painted: what is Shape:Bare lies there.
 	The light and dark of the relief are painted into `over` and `base`, because weak devices show no relief at all.
 ]]
 
@@ -30,6 +31,8 @@ local N = 256
 local MASK = N - 1
 Tiles.SIZE = N
 Tiles.SHINE, Tiles.METAL = 64, 8
+local STILL, CALM, EDGE = 8, 4, 8 -- the still spot: its middle, calm up to so many pixels, all there again after so many
+Tiles.STILL = STILL
 
 local MIDDLE = (150 / 255) ^ 2.2 -- the light of a middling paint
 
@@ -256,6 +259,8 @@ end
 	  hollow   how dark what lies deeper than its surroundings (within `reach` pixels) gets
 	  tone     how much of the painter's own tone      dark, pale   the two colours of the overlay
 	  rough, metal   shine                             grain    size of the picture against Tiles.studs
+	  sink     how much darker than the paint the picture is as a whole, so that light on the relief never bleaches it (0)
+	  glow     how much of what is lighter than the paint stays (1)
 	  bright   how much of the paint's light the craft's material lets through (Plaster, Snow and Limestone 0.85; default 1):
 	           a surface puts the material out of use, so `over` darkens by as much and near and far are the same
 ]]
@@ -265,16 +270,18 @@ local Painters: { [string]: (Rest) -> Any } = {}
 
 Of.clay = {
 	relief = 0.95,
-	light = 0.46,
-	hollow = 0.045,
+	light = 0.4,
+	hollow = 0.04,
 	reach = 9,
 	tone = 1,
-	dark = 0x3A1208,
-	pale = 0xFFEBCB,
-	rough = 0.58,
+	glow = 0.7,
+	dark = 0x2A100A,
+	pale = 0xFFF0D8,
+	rough = 0.72,
 	grain = 1.35,
 	bright = 0.85,
 }
+local PRINTS = 2 -- of so many thumbs one sees the lines
 function Painters.clay(rest)
 	local bendX, bendY = field(), field()
 	cloud(bendX, 3, 3, 15, 3, rest)
@@ -309,25 +316,28 @@ function Painters.clay(rest)
 	local slip = field()
 	cloud(slip, 12, 12, 1, 23, rest)
 	local warp = field()
-	cloud(warp, 10, 10, 2.6, 24, rest)
-	for n = 0, 16 do
-		local size = if n < 4 then 27 + 9 * random() else 24 + 26 * random()
+	cloud(warp, 7, 7, 5.5, 24, rest)
+	cloud(warp, 15, 15, 1.4, 25, rest)
+	for n = 0, 10 do
+		local size = if n < PRINTS then 22 + 16 * n else 22 + 34 * random()
 		local x = (n * 0.382 % 1 + 0.08 * random()) * N
 		local y = ((n * 0.7549 + 0.2 + 0.06 * random()) % 1) * N
 		local turn, wave = random() * TAU, TAU / (4 + 0.6 * random())
 		local c, s = cos(turn), sin(turn)
-		local deep = if n < 4 then 0.1 + 0.07 * random() else 0
-		local press = 1.6 + 2.4 * random()
+		local deep = if n < PRINTS then 0.17 else 0
+		local press = 1.2 + 1.6 * random()
+		local slim = if n < PRINTS then 1.35 else 1.2 + 1.1 * random() -- the longer ones are smears
 		spot(x, y, size, function(at, _, across, up)
-			local a, b = (across * c + up * s) * 1.35, up * c - across * s
+			local a, b = (across * c + up * s) * slim, up * c - across * s
 			local far = a * a + b * b
 			if far < 1 then
 				-- A bowl with a soft edge: what lies in the shade shows only the light that is painted in.
 				local rise = min(1, (1 - sqrt(far)) * 1.9)
 				height[at] -= press * rise * rise * (3 - 2 * rise)
 				if deep > 0 then
-					local loop = sqrt(a * a + (b + 0.35) ^ 2 * 0.55) * size + warp[at]
-					local clear = min(1, (1 - far) * 2.2) * math.clamp(0.65 + slip[at], 0, 1)
+					-- Loops that open to one side. The finger rolled off there, so the print ends in the middle of its lines.
+					local loop = sqrt(a * a * 1.5 + (b + 0.55) ^ 2 * 0.5) * size + warp[at]
+					local clear = min(1, (1 - far) * 2.2) * math.clamp(0.35 + slip[at] * 1.6 + 0.9 * b, 0, 1)
 					height[at] += cos(loop * wave) * deep * clear
 				end
 			end
@@ -362,11 +372,13 @@ end
 
 Of.plush = {
 	relief = 0.9,
-	light = 0.22,
+	light = 0.26,
 	hollow = 0.085,
 	reach = 5,
-	tone = 1,
-	dark = 0x2B1640,
+	tone = 1.2,
+	sink = 0.05,
+	glow = 0.4,
+	dark = 0x331C38,
 	pale = 0xFFF8F0,
 	rough = 0.95,
 	grain = 0.8,
@@ -409,7 +421,9 @@ Of.fluff = {
 	hollow = 0.06,
 	reach = 7,
 	tone = 1,
-	dark = 0x2A1B4A,
+	sink = 0.03,
+	glow = 0.6,
+	dark = 0x3A2A62,
 	pale = 0xFFFDF6,
 	rough = 0.9,
 	grain = 1.35,
@@ -453,8 +467,8 @@ end
 
 Of.foil = {
 	relief = 1.15,
-	light = 0.5,
-	hollow = 0.04,
+	light = 0.36,
+	hollow = 0.02,
 	reach = 10,
 	tone = 1,
 	dark = 0x2A0A5A,
@@ -638,7 +652,36 @@ function Painters.paper(rest)
 	return { height = height, tone = tone }
 end
 
-Tiles.List = { "clay", "plush", "foil", "painted", "fluff", "jelly", "moon", "paper" }
+-- The shade of a printed comic: eight dots across, every second row shifted. For Comic City.
+Of.dots = {
+	relief = 0,
+	light = 0,
+	hollow = 0,
+	reach = 1,
+	tone = 1,
+	dark = 0x15122E,
+	pale = 0xFFFFFF,
+	rough = 0.7,
+	grain = 1,
+}
+function Painters.dots(rest)
+	local tone = field()
+	local STEP = N / 8
+	for y = 0, MASK do
+		local shift = (floor(y / STEP) % 2) * STEP / 2
+		local dy = y % STEP - STEP / 2
+		for x = 0, MASK do
+			local dx = (x + shift) % STEP - STEP / 2
+			tone[y * N + x + 1] = -0.5 * math.clamp((STEP * 0.33 - sqrt(dx * dx + dy * dy)) / 2 + 0.5, 0, 1)
+		end
+		if y % 16 == 15 then
+			rest()
+		end
+	end
+	return { height = field(), tone = tone }
+end
+
+Tiles.List = { "clay", "plush", "foil", "painted", "fluff", "jelly", "moon", "paper", "dots" }
 
 local LX, LY, LZ = -0.38, 0.62, 0.68 -- the light painted in: from the upper left
 
@@ -652,6 +695,14 @@ function Tiles.paint(name: string, pause: Rest?): Any
 	local dr, dg, db = look.dark // 65536, look.dark // 256 % 256, look.dark % 256
 	local pr, pg, pb = look.pale // 65536, look.pale // 256 % 256, look.pale % 256
 	local steep = look.relief * 0.5
+	-- 0 in the still spot, 1 outside of it.
+	local function lively(x: number, y: number): number
+		if x > STILL + EDGE or y > STILL + EDGE then
+			return 1
+		end
+		local far = sqrt((x - STILL) ^ 2 + (y - STILL) ^ 2)
+		return math.clamp((far - CALM) / (EDGE - CALM), 0, 1)
+	end
 	-- What the relief and the tone add up to, first as numbers: its mean must be nothing, or near and far would differ.
 	local shade = table.create(N * N, 0)
 	local sum = 0
@@ -661,6 +712,8 @@ function Tiles.paint(name: string, pause: Rest?): Any
 			local i = row + x
 			local gx = (height[row + band(x + 1, MASK)] - height[row + band(x - 1, MASK)]) * steep
 			local gy = (height[above + x] - height[below + x]) * steep
+			local alive = lively(x, y)
+			gx, gy = gx * alive, gy * alive
 			local size = 1 / sqrt(1 + gx * gx + gy * gy)
 			local nx, ny, nz = -gx * size, -gy * size, size
 			local light = nx * LX + ny * LY + nz * LZ - LZ
@@ -685,7 +738,17 @@ function Tiles.paint(name: string, pause: Rest?): Any
 			rest()
 		end
 	end
-	local mean = sum / (N * N)
+	local mean = sum / (N * N) + (look.sink or 0)
+	local glow = look.glow or 1
+	for y = 0, STILL + EDGE do
+		for x = 0, STILL + EDGE do
+			local i, alive = y * N + x + 1, lively(x, y)
+			shade[i] = mean + (shade[i] - mean) * alive
+			if warm then
+				warm[i] *= alive
+			end
+		end
+	end
 	-- How bright a middling paint comes out under either picture, in light and not in numbers of a picture.
 	local near, far = 0, 0
 	for i = 1, N * N do
@@ -695,7 +758,7 @@ function Tiles.paint(name: string, pause: Rest?): Any
 		if value < 0 then
 			r, g, b, a = dr, dg, db, min(0.85, -value)
 		else
-			r, g, b, a = pr, pg, pb, min(0.8, value)
+			r, g, b, a = pr, pg, pb, min(0.8, value * glow)
 		end
 		if warm then
 			-- Every stroke its own hue: a veil of warm or cold over the paint.

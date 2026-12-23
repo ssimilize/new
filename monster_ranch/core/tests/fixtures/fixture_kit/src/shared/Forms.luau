@@ -6,8 +6,8 @@ function Forms.arch(Shape, width: number, height: number, thick: number, colour,
 	local outline = {}
 	local r = width / 2
 	table.insert(outline, { r, 0 })
-	for i = 0, 8 do
-		local a = i / 8 * math.pi
+	for i = 0, 18 do
+		local a = i / 18 * math.pi
 		table.insert(outline, { math.cos(a) * r, height - r + math.sin(a) * r })
 	end
 	table.insert(outline, { -r, 0 })
@@ -28,12 +28,12 @@ end
 
 function Forms.window(Shape, size: number, colours)
 	local ring = {}
-	for i = 0, 11 do
-		local a = i / 12 * 2 * math.pi
+	for i = 0, 23 do
+		local a = i / 24 * 2 * math.pi
 		ring[i + 1] = { math.cos(a) * size / 2, math.sin(a) * size / 2, 0.1 }
 	end
 	local out = Shape.tube(ring, size * 0.12, { closed = true, sides = 6, colour = colours.frame }):Minor()
-	out:Add(Shape.slab(Shape.Outline.circle(size * 0.48, 14), 0.2, { colour = colours.glass }):Minor())
+	out:Add(Shape.slab(Shape.Outline.circle(size * 0.48, 24), 0.2, { colour = colours.glass }):Minor())
 	local bar = Shape.box(Vector3.new(size * 0.94, size * 0.11, 0.2), { colour = colours.frame }):Minor()
 	out:Add(bar, 0, 0, 0.1)
 	out:Add(bar:Turn(0, 0, 90), 0, 0, 0.12)

@@ -8,6 +8,7 @@
 		Colour.mix(a, b, 0.3)            30 % on the way from a to b
 		Colour.light(c, 0.2)             nearer to a warm white
 		Colour.strong(c, 0.2)            brighter without turning pale
+		Colour.rich(c, 0.3)              the same brightness, less grey in it (negative: more)
 		Colour.dark(c, 0.3, warm)        darker the way paint is: deeper and more violet, never grey; warm = 1: browner
 		Colour.vary(c, u, amount)        a neighbour of c; u from -1 to 1 (a stroke, a tuft, a shingle)
 		Colour.grey(c)                   how bright it looks, as a grey
@@ -60,6 +61,12 @@ function Colour.strong(colour: number, share: number): number
 		math.min(255, g * (1 + share)),
 		math.min(255, b * (1 + share))
 	)
+end
+
+function Colour.rich(value: Any, share: number): number
+	local r, g, b = split(of(value))
+	local grey = r * 0.3 + g * 0.59 + b * 0.11
+	return join(r + (r - grey) * share, g + (g - grey) * share, b + (b - grey) * share)
 end
 
 function Colour.light(value: Any, amount: number): number

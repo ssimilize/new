@@ -78,6 +78,31 @@ return function(t)
 			end
 		end)
 
+		it("have a still spot, where eyes and threads lie", function()
+			local spot = t.Package("Shape").STILL * N
+			for _, name in Tiles.List do
+				local made = paint(name)
+				for dy = -2, 2 do
+					for dx = -2, 2 do
+						local i = (math.floor(spot + dy) * N + math.floor(spot + dx)) * 4
+						-- Only the even veil that makes near as bright as far; the far picture leaves the paint alone.
+						if buffer.readu8(made.over, i + 3) > 80 or buffer.readu8(made.base, i + 1) < 249 then
+							error(
+								string.format(
+									"%s is painted at %d %d: %d over, %d under",
+									name,
+									dx,
+									dy,
+									buffer.readu8(made.over, i + 3),
+									buffer.readu8(made.base, i + 1)
+								)
+							)
+						end
+					end
+				end
+			end
+		end)
+
 		it("are the same every time, and let others work in between", function()
 			local rests = 0
 			local again = Tiles.paint("clay", function()

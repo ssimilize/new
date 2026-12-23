@@ -41,7 +41,7 @@ type Any = any
 	  c          a colour per corner          k  per triangle, cosine of the angle from which an edge is hard
 	  g          per triangle, how much its light is evened out (toon, fluff), 0 to 1
 	  o          per triangle, the plain part it belongs to (0 = left out of the
-	             plain version, -1 = ink, inside out on purpose)
+	             plain version, -1 = ink, inside out on purpose, -2 = left out too, and no picture lies on it)
 	  u v w      per vertex a given normal, or nil when none is given
 	  parts      { kind, r = { nine numbers, the axes of the part } }
 ]]
@@ -279,6 +279,16 @@ function Shape.Minor(self: Any): Any
 	end
 	self.parts = {}
 	return self:Touch()
+end
+
+-- Minor, and the picture of the craft does not lie on it: eyes, threads, buttons, gloss. In the same piece as the rest.
+function Shape.Bare(self: Any): Any
+	self:Minor()
+	local o = self.o
+	for t = 1, #o do
+		o[t] = if o[t] == -1 then -1 else -2
+	end
+	return self
 end
 
 -- Says that this shape is one plain part: "ball", "box" or "rod" (a cylinder standing up).

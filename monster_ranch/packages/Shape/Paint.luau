@@ -174,7 +174,7 @@ return function(Shape: Any)
 		local corners = self:Corners()
 		local c, o, id, ny = self.c, self.o, corners.id, corners.y
 		for i = 1, #c do
-			if o[(i + 2) // 3] >= 0 then
+			if o[(i + 2) // 3] ~= -1 then
 				local m = id[i]
 				local value, k, l = c[i], dark[m], light[m]
 				local r, g, b = value // 65536, value // 256 % 256, value % 256

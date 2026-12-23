@@ -6,13 +6,15 @@
 		Craft.toon(shape, options) -> pieces       also Craft[worldId]; the shape is used up
 		Craft.pieces(a, b, ...)                    pieces of several calls as one list, equal ones joined
 		Craft.lamp(shape, { depth, spot })          a glowing piece whose roundness is painted on it: stars, lamps
-		Craft.Details                              stitches, buttons, bulbs, locks of wool, crystals, eyes ...
+		Craft.Details                              stitches, buttons, bulbs, locks of wool, crystals ...
+		Craft.Faces                                eyes with lids, mouths, brows, cheeks: whoever is alive
 
 	The shape comes painted with its own flat colours and nothing else: a craft paints the light, adds what is typical
 	for it and picks the material. A piece is what becomes one MeshPart:
 		{ shape, material = "SmoothPlastic", transparency = 0, reflectance = 0, light = nil or true, blink = nil or 1..3,
 		  tile = the picture that lies on it (Tiles.luau), unit = the size its scale follows, grain = 1 }
-	Plaster, Snow, Foil and Limestone get their picture by themselves; tile = false keeps a piece bare (eyes, glass).
+	Plaster, Snow, Foil and Limestone get their picture by themselves; tile = false keeps a piece bare (glass), and
+	what is Shape:Bare() stays bare within its piece (eyes, threads, buttons).
 	light = it glows (Neon); blink = its place in a running row of lamps (World.Life). Neon is dimmed by itself so that it
 	keeps its colour (Glow.luau): paint it in the colour it shall have, and give shapes that must be read a solid body.
 
@@ -40,7 +42,12 @@ export type Piece = {
 	grain: number?,
 }
 
-local Craft = { Details = Details, Glow = require(script.Glow), Tiles = require(script.Tiles) }
+local Craft = {
+	Details = Details,
+	Faces = require(script.Faces)(Shape),
+	Glow = require(script.Glow),
+	Tiles = require(script.Tiles),
+}
 
 local PICTURE = { Plaster = "clay", Snow = "plush", Foil = "foil", Limestone = "moon" }
 
@@ -146,6 +153,29 @@ local function even(shape: Any, unit: number, wish: number?, usual: number, most
 	return shape:Fine(unit * share)
 end
 
+-- Takes the corners out of a line of points: each goes a little towards the middle of its neighbours, a few times.
+local function calm(points: any, closed: boolean?): any
+	local count = #points
+	for _ = 1, 5 do
+		local new = table.create(count)
+		for i, at in points do
+			local a, b = points[i - 1], points[i + 1]
+			if closed then
+				a, b = a or points[count], b or points[1]
+			end
+			new[i] = if a and b
+				then {
+					(a[1] + 2 * at[1] + b[1]) / 4,
+					(a[2] + 2 * at[2] + b[2]) / 4,
+					(a[3] + 2 * at[3] + b[3]) / 4,
+				}
+				else at
+		end
+		points = new
+	end
+	return points
+end
+
 -- White window light: an oval and a dot beside it, where the light comes from. How things look wet or blown up.
 local function gloss(shape: Any, into: Any, unit: number, count: number, seed: number)
 	if count <= 0 then
@@ -163,18 +193,22 @@ local function gloss(shape: Any, into: Any, unit: number, count: number, seed: n
 			return long * 0.52 * math.sqrt(math.max(0.004, 1 - (share * 2 - 1) ^ 2))
 		end
 		into:Add(
-			shape:Strip(
-				at,
-				{ 0.9, 0.2, 0.3 },
-				long,
-				oval,
-				{ cells = { 2, 9 }, height = unit * 0.01, colour = 0xFFFFFF }
-			)
+			shape
+				:Strip(
+					at,
+					{ 0.9, 0.2, 0.3 },
+					long,
+					oval,
+					{ cells = { 2, 9 }, height = unit * 0.01, colour = 0xFFFFFF }
+				)
+				:Bare()
 		)
 		local beside = { at[1] - long * 0.85, at[2] - long * 0.35, at[3] - long * 0.1 }
-		into:Add(shape:Strip(beside, { 0.9, 0.2, 0.3 }, long * 0.28, function(share)
-			return oval(share) * 0.5
-		end, { cells = { 2, 6 }, height = unit * 0.01, colour = 0xFFFFFF }))
+		into:Add(shape
+			:Strip(beside, { 0.9, 0.2, 0.3 }, long * 0.28, function(share)
+				return oval(share) * 0.5
+			end, { cells = { 2, 6 }, height = unit * 0.01, colour = 0xFFFFFF })
+			:Bare())
 	end
 end
 
@@ -185,6 +219,8 @@ end
 	  line      thickness of the ink in studs            strokes  how many short lines (default 4, 0 = none)
 	  shade     how dark the dark tone is (0.36)          level    where it starts: higher = more shade (0.1)
 	  shine     false = no light spot                    ink      its colour
+	  fine      a share of unit (0.12): more triangles for what is seen near, so that the shade has a clean edge. The ink
+	            line stays as coarse as the body was
 ]]
 function Craft.toon(shape: Any, options: any): { Piece }
 	options = options or {}
@@ -194,6 +230,9 @@ function Craft.toon(shape: Any, options: any): { Piece }
 	local ink = options.ink or 0x1B1B2F
 	shape:Shade({ top = 0, bottom = 0, hollow = 0, contact = 0, edge = 0, fall = 0.08, under = 0.9 })
 	local plain = shape:Clone()
+	if options.fine then
+		shape:Fine(unit * options.fine)
+	end
 	local level, wave = options.level or 0.1, 2.2 / unit
 	local shade = options.shade or 0.36
 	-- Creases and touching bodies push the edge of the shade, so there is one tone boundary and no smudge.
@@ -353,7 +392,7 @@ function Craft.clay(shape: Any, options: any): { Piece }
 			places[i] = { at[1], at[2], at[3], 0.8 + 0.4 * ((i * 0.618) % 1) }
 		end
 		shape:Fine(size * 0.8, near(places, size * 1.5))
-		shape:Dents(places, size, size * 0.42, seed, 0.55)
+		shape:Dents(places, size, size * 0.34, seed, 0.22)
 		prints = places
 	end
 	local streaks = options.streaks or 0.3
@@ -361,10 +400,10 @@ function Craft.clay(shape: Any, options: any): { Piece }
 		local wave, s = 1.5 / unit, seed * 3.1
 		local second = options.second
 		shape:Split(function(x, y, z)
-			local warp = math.noise(x * wave + s, y * wave, z * wave) * 2.6
-			return math.sin((y * 1.5 + x * 0.7 + z * 0.5) * wave * 3.4 + warp) - (1 - streaks * 1.1)
+			local warp = math.noise(x * wave + s, y * wave, z * wave) * 4.5
+			return math.sin((y * 1.5 + x * 0.7 + z * 0.5) * wave * 4.6 + warp) - (1 - streaks * 0.7)
 		end, function(_, _, _, _, _, _, colour)
-			return if second then Colour.mix(colour, second, 0.5) else Colour.vary(colour, 1, 0.13)
+			return if second then Colour.mix(colour, second, 0.42) else Colour.vary(colour, 1, 0.13)
 		end)
 	end
 	if type(prints) == "table" then
@@ -374,9 +413,9 @@ function Craft.clay(shape: Any, options: any): { Piece }
 			for _, at in prints do
 				local far = math.sqrt((x - at[1]) ^ 2 + (y - at[2]) ^ 2 + (z - at[3]) ^ 2) / (size * at[4])
 				if far < 0.8 then
-					return Colour.dark(colour, 0.2, 1)
+					return Colour.dark(colour, 0.13, 0.8)
 				elseif far < 1.35 then
-					return Colour.light(colour, 0.2 * (1 - math.abs(far - 1.05) / 0.3))
+					return Colour.light(colour, 0.08 * (1 - math.abs(far - 1.05) / 0.3))
 				end
 			end
 			return colour
@@ -443,7 +482,7 @@ function Craft.plush(shape: Any, options: any): { Piece }
 			Details.stitches(
 				shape,
 				field,
-				{ spacing = long * 2.3, length = long * 1.7, width = long * 0.5, colour = thread }
+				{ spacing = long * 2.4, length = long * 1.9, width = long * 0.36, colour = thread }
 			)
 		)
 	end
@@ -468,20 +507,24 @@ function Craft.plush(shape: Any, options: any): { Piece }
 				Details.stitches(
 					shape,
 					square(0.97),
-					{ spacing = long * 1.5, length = long * 1.2, width = long * 0.45, colour = thread }
+					{ spacing = long * 1.8, length = long * 1.2, width = long * 0.3, colour = thread }
 				)
 			)
 		end
 	end
+	-- Dyed cloth: full colours, and light that never bleaches them.
 	shape
+		:Paint(function(_, _, _, _, _, _, colour)
+			return Colour.strong(Colour.rich(colour, 0.24), 0.12)
+		end)
 		:Shade({
-			top = 0.14,
+			top = 0.05,
 			bottom = 0.05,
-			hollow = 0.6,
-			contact = 0.26,
-			edge = 0.05,
-			fall = 0.05,
-			warm = 0.4,
+			hollow = 0.55,
+			contact = 0.22,
+			edge = 0,
+			fall = 0.03,
+			warm = 0.75,
 		})
 		:Calm(0.3)
 	if options.button then
@@ -511,7 +554,7 @@ end
 	  rim       width of the welded edge (0.045)          wrinkles   how many (22)
 	  bulbs     size of a row of running lamps on the seam, as a share of unit, or nil
 	  fine      longest edge as a share of unit (0.17)    gloss  number of white spots (2)
-	  sky, deep colours that are mirrored above and in the dark line of the horizon
+	  sky, deep colours that are mirrored above and at the horizon
 ]]
 function Craft.foil(shape: Any, options: any): { Piece }
 	options = options or {}
@@ -529,44 +572,26 @@ function Craft.foil(shape: Any, options: any): { Piece }
 	local extra = Shape.new()
 	local lamps = {}
 
-	-- What a mirror shows, by where the skin looks: sky, a sharp dark horizon, and warm ground light.
+	-- What a mirror shows, by where the skin looks: sky, a horizon, the ground.
 	local wave, s = 2.6 / unit, seed * 2.3
 	local function look(x: number, y: number, z: number, nx: number, ny: number): number
-		return ny + 0.22 * nx + 0.05 * math.noise(x * wave + s, y * wave, z * wave)
+		return ny + 0.22 * nx + 0.3 * math.noise(x * wave * 0.6 + s, y * wave * 0.6, z * wave * 0.6)
 	end
 	local function mirror(target: Any)
 		even(target, unit, options.fine, 0.17, 700)
-		-- Cut above the horizon and below it; between the two lies the dark line.
-		local was = {}
-		target:Split(
-			function(x, y, z, nx, ny)
-				return look(x, y, z, nx, ny) + 0.14
-			end,
-			nil,
-			function(_, _, _, _, _, _, colour)
-				local dark = Colour.mix(colour, deep, 0.42)
-				was[dark] = colour
-				return dark
-			end
-		)
-		target:Split(
-			function(x, y, z, nx, ny)
-				return look(x, y, z, nx, ny) + 0.3
-			end,
-			nil,
-			function(_, _, _, _, _, _, colour)
-				return was[colour] or colour
-			end
-		)
+		-- Soft and bent, as on a balloon: light from above, a deep band where the horizon is, its own colour from below.
 		target:Paint(function(x, y, z, nx, ny, _, colour)
-			if was[colour] then
-				return colour
-			end
 			local up = look(x, y, z, nx, ny)
-			if up > -0.2 then
-				return Colour.mix(colour, sky, 0.1 + 0.42 * math.clamp(up - 0.2, 0, 1) ^ 1.3)
+			local full = Colour.rich(colour, 0.2)
+			local band = math.exp(-((up + 0.16) / 0.2) ^ 2)
+			local r, _, b = Colour.split(full)
+			local under = Colour.mix(Colour.dark(full, 0.5, math.clamp((r - b) / 170, 0, 1)), deep, 0.15)
+			if up > -0.16 then
+				full = Colour.mix(full, sky, 0.62 * math.clamp((up - 0.25) / 0.75, 0, 1) ^ 1.6)
+			else
+				full = Colour.strong(full, 0.18 * math.clamp(-up, 0, 1))
 			end
-			return Colour.mix(colour, 0xFFB08A, 0.25 * math.clamp(-up, 0, 1))
+			return Colour.mix(full, under, 0.42 * band)
 		end)
 	end
 
@@ -666,7 +691,7 @@ function Craft.foil(shape: Any, options: any): { Piece }
 	local base = shape:Fit()[1]
 	local tone = if base then base.colour else 0xFFFFFF
 	for i = 1, #extra.c do
-		extra.c[i] = Colour.mix(tone, extra.c[i], if extra.c[i] == deep then 0.4 else 0.55)
+		extra.c[i] = Colour.mix(tone, extra.c[i], if extra.c[i] == deep then 0.24 else 0.55)
 	end
 	mirror(shape)
 	shape:Shade({ top = 0.1, bottom = 0.05, hollow = 0.4, contact = 0.35, fall = 0 })
@@ -844,66 +869,71 @@ end
 -- ─── Fluff ──────────────────────────────────────────────────────────────────────
 
 --[[
-	Tufts all over, dark at the root and light at the tip, lit as one soft body. Two kinds: locks of long fur, or tight
-	curls like a lamb's (puffs), which are calmer on big things and clouds.
-	  locks    how many (340)         length  as a share of unit (0.13)       width  as a share of the length (0.8)
-	  puffs    how many curls instead of locks; 18 triangles each, a lock has 5       length  their size
+	Slim tufts all over, combed one way with slow swirls, lit as one soft body. Two kinds: locks of long fur, or short
+	wool (puffs), which is calmer on big things and clouds.
+	  locks    how many (340)         length  as a share of unit (0.13)       width  as a share of the length (0.62)
+	  puffs    wool instead of locks: how many places; each has 13 triangles, a lock 5       length  their size
 	  comb     { x, y, z }: which way they lie (default down)                 where  field-like function: only there
 ]]
 function Craft.fluff(shape: Any, options: any): { Piece }
 	options = options or {}
 	local unit = sizes(shape, options)
 	local seed = options.seed or 1
-	shape:Shade({ top = 0.12, bottom = 0.1, hollow = 0.4, contact = 0.26, edge = 0, fall = 0.05 })
+	shape:Shade({ top = 0.1, bottom = 0.1, hollow = 0.2, contact = 0.22, edge = 0, fall = 0.05 })
+	shape:Paint(function(_, _, _, _, _, _, colour)
+		return Colour.strong(Colour.rich(colour, 0.2), 0.05)
+	end)
 	local body = shape:Clone()
 	local many, long = options.locks or 340, unit * (options.length or 0.13)
-	local wide = long * (options.width or 0.8)
-	local comb = options.comb or { 0, -1, 0 }
+	local wide = long * (options.width or 0.62)
+	local comb = options.comb or { 0.35, -1, 0.5 }
 	local random = Shape.stream(seed * 7 + 4)
 	local fur = Shape.new()
 	fur.u, fur.v, fur.w = {}, {}, {}
+	-- Which way the hair lies: along the comb, with slow swirls, so that neighbours lie side by side.
+	local wave, s = 1.7 / unit, seed * 2.7
 	if options.puffs then
-		for _, at in body:Spots(options.puffs, seed, { where = options.where, apart = long * 0.55 }) do
-			local tone = Colour.vary(at[7], random() * 2 - 1, 0.02)
-			local puff = Details.puff(1, Colour.dark(tone, 0.12), Colour.light(tone, 0.2))
-			local first = #fur.x
-			local size = long * (0.95 + 0.6 * random())
-			Details.stand(fur, puff, at, size, random() - 0.5, random() - 0.5, random() - 0.5, -size * 0.12)
-			-- Half the light of its own roundness, half that of the body.
-			for n = first + 1, #fur.x do
-				local x, y, z = fur.x[n] - at[1], fur.y[n] - at[2], fur.z[n] - at[3]
-				local far = math.max(math.sqrt(x * x + y * y + z * z), 1e-6)
-				x, y, z = x / far + at[4] * 0.8, y / far + at[5] * 0.8, z / far + at[6] * 0.8
-				far = math.max(math.sqrt(x * x + y * y + z * z), 1e-6)
-				fur.u[n], fur.v[n], fur.w[n] = x / far, y / far, z / far
-			end
-		end
-		many = 0
+		-- Short and dense: a woolly blanket of flat tufts.
+		many, long, wide = math.floor(options.puffs * 2.6), long * 0.72, long * 0.5
 	end
-	for _, at in body:Spots(many, seed, { where = options.where }) do
-		local tone = at[7]
-		local lock = Details.lock(
-			1,
-			wide / long,
-			Colour.dark(tone, 0.07),
-			Colour.light(Colour.vary(tone, random() * 2 - 1, 0.02), 0.16)
-		)
-		-- Leaning along the comb, each its own way.
+	for _, at in
+		body:Spots(many, seed, { where = options.where, apart = if options.puffs then long * 0.3 else nil })
+	do
+		local tone = Colour.vary(at[7], random() * 2 - 1, 0.025)
+		local lock =
+			Details.lock(1, wide / long, at[7], Colour.light(tone, if options.puffs then 0.07 else 0.12))
 		local nx, ny, nz = at[4], at[5], at[6]
+		local px, py, pz = at[1] * wave, at[2] * wave, at[3] * wave
 		local dx, dy, dz =
-			comb[1] + (random() - 0.5) * 2.6,
-			comb[2] + (random() - 0.5) * 1.8,
-			comb[3] + (random() - 0.5) * 2.6
+			comb[1] + 1.5 * math.noise(px + s, py, pz) + (random() - 0.5) * 0.7,
+			comb[2] + 1.1 * math.noise(px, py + s, pz) + (random() - 0.5) * 0.5,
+			comb[3] + 1.5 * math.noise(px, py, pz + s) + (random() - 0.5) * 0.7
 		local d = dx * nx + dy * ny + dz * nz
 		dx, dy, dz = dx - nx * d, dy - ny * d, dz - nz * d
 		local size = math.max(math.sqrt(dx * dx + dy * dy + dz * dz), 1e-3)
 		dx, dy, dz = dx / size, dy / size, dz / size
-		local lean = 0.7 + 0.8 * random()
+		-- Nearly flat: only the tips stand off, that is what one sees against the sky.
+		local lean = (if options.puffs then 3.4 else 2.2) + 1.6 * random() + 3 * math.max(ny, 0) ^ 3
 		local lx, ly, lz = nx + dx * lean, ny + dy * lean, nz + dz * lean
 		size = math.sqrt(lx * lx + ly * ly + lz * lz)
 		local place = { at[1], at[2], at[3], lx / size, ly / size, lz / size }
-		local first = #fur.x
-		Details.stand(fur, lock, place, long * (0.75 + 0.5 * random()), dx, dy, dz, -long * 0.12)
+		local first, tall = #fur.x, long * (0.8 + 0.5 * random())
+		-- What must stay free (a door, a window) stays free of the tips of its neighbours too.
+		local where = options.where
+		if
+			where
+			and not where(
+				at[1] + place[4] * tall,
+				at[2] + place[5] * tall,
+				at[3] + place[6] * tall,
+				nx,
+				ny,
+				nz
+			)
+		then
+			continue
+		end
+		Details.stand(fur, lock, place, tall, dx, dy, dz, -long * 0.1)
 		-- The light of the body, not of the lock: soft, no flicker of tiny faces.
 		for n = first + 1, #fur.x do
 			fur.u[n], fur.v[n], fur.w[n] = nx, ny, nz
@@ -992,9 +1022,10 @@ function Craft.moon(shape: Any, options: any): { Piece }
 	if veins then
 		for _, loop in shape:Trace(veins) do
 			local points = {}
-			for i, at in Shape.along(loop, unit * 0.055) do
+			for i, at in calm(Shape.along(loop, unit * 0.055), loop.closed) do
+				local x, y, z, nx, ny, nz = shape:Near(at[1], at[2], at[3])
 				local off = unit * 0.005
-				points[i] = { at[1] + at[4] * off, at[2] + at[5] * off, at[3] + at[6] * off }
+				points[i] = { x + nx * off, y + ny * off, z + nz * off }
 			end
 			if #points > 3 then
 				light:Add(

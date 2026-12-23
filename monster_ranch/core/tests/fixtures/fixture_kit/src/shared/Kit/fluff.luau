@@ -125,12 +125,13 @@ return {
 			)
 			local wall = house:Clone()
 			local pieces = make.Craft.fluff(house, {
-				locks = 680,
+				locks = 590,
 				length = 0.11,
 				-- Not in front of the door and the window.
 				where = function(x, y, z)
 					return not (
-						z > 2 and ((x + 0.7) ^ 2 + (y - 1.9) ^ 2 < 7 or (x - 2) ^ 2 + (y - 3.4) ^ 2 < 1.6)
+						z > 1.6
+						and (math.abs(x + 0.7) < 1.7 and y < 4.2 or (x - 2) ^ 2 + (y - 3.3) ^ 2 < 1.5)
 					)
 				end,
 			})
