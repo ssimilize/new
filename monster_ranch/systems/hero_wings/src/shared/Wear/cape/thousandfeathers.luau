@@ -65,8 +65,17 @@ return {
 				local x = ((u + 1) / 2 * ACROSS + (if ROWS % 2 == 0 then 0 else 0.5)) % 1 - 0.5
 				return 0.17 * math.sqrt(math.max(0, 1 - 4 * x * x)) - 0.05
 			end,
-			outer = row(0),
-			inner = row(0),
+			-- From afar there are no single feathers: there the colour runs down.
+			outer = if w.far
+				then function(_, v)
+					return row(v)
+				end
+				else row(0),
+			inner = if w.far
+				then function(_, v)
+					return row(v)
+				end
+				else row(0),
 			shade = false,
 			paint = paint,
 			fly = { lift = 15, curl = 13, spread = 24, ripple = 14 },

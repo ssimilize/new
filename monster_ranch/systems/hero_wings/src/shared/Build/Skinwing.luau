@@ -8,7 +8,7 @@
 			          shut = degrees it closes from there in a dive } }        from the outermost to the innermost
 			side    { from the root .. down her back }: where the skin ends at the body
 			scallop 0.24: how deep the skin is cut out between two fingers      armWide = { ... }
-			bone, skin, claw = colours; shade = colour of the skin in the shade (default: by itself)
+			bone, claw = colours; skin = a colour or fn(u) -> colour, u from the wrist to the hem (skinCells = shares of u); shade = colour of the skin in the shade (default: by itself)
 			hook    { points }: the claw at the wrist
 			move    { tilt = 58, tiltDive = 82, arm = 8 degrees the arm goes up in the flight, beat = 30, cup = 14,
 			          rest = 1 how much it moves when she stands, long = 0.4 studs arm and fingers grow when they unfold }
@@ -230,7 +230,7 @@ function Skinwing.put(w: Any, o: Any): Any
 		w:Put(
 			Leaf.make({
 				at = at,
-				cells = if few then { 3, 2 } else { 6, 4 },
+				cells = if few then { 3, 2 } else { o.skinCells or 6, 4 },
 				thick = if few then 0.07 else 0.035,
 				colour = o.skin,
 			}),

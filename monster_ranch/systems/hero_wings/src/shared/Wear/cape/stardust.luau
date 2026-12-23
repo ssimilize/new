@@ -15,11 +15,11 @@ return {
 	channels = { "main", "accent", "glow" },
 	make = function(w)
 		local c, mix = w.colours, w.Shape.Colour.mix
-		local spots = {}
-		for n = 0, 20 do
-			local a, b = (n * 0.618034 + 0.13) % 1, (n * 0.754877) % 1
-			spots[n + 1] = { a * 2 - 1, 0.25 + 0.7 * b, 0.045 + 0.075 * ((n * 7) % 5) / 4 }
+		local sizes = {}
+		for n = 1, 20 do
+			sizes[n] = if n < 5 then 0.12 elseif n < 11 then 0.08 else 0.05
 		end
+		local spots = Cape.sky(sizes, 0.4, 1.7, 0.4, 0.95)
 		local peaks = 6
 		local _, place, bind = Cape.put(w, {
 			long = 2.05,
@@ -46,13 +46,10 @@ return {
 			end,
 			paint = {
 				{
-					function(u, v)
+					function(_, _, across, down)
 						local best = -1
 						for _, one in spots do
-							best = math.max(
-								best,
-								Cape.star((u - one[1]) * 1.05, (v - one[2]) * 2.05, one[3], one[3] * 90)
-							)
+							best = math.max(best, Cape.star(across - one[1], down - one[2], one[3], one[4]))
 						end
 						return best
 					end,

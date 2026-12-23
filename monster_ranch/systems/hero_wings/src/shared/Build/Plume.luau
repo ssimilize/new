@@ -170,7 +170,7 @@ end
 -- A whole wing as one draws it: long feathers side by side, their ends in steps along the lower edge, and short ones over
 -- their roots, on both sides. It is laid out as seen from the front and then swept back in a bow, so that hair lies over it.
 --		o = { name, from, to = { x, y } root and tip as seen from the front, long, short = colours, first = colour of the inner
---		half of the leading feather, wide = 1, sweep = 0.4, z = 0.62, move }
+--		half of the leading feather, ends, shorts = other lists of ends, feather = 0.081 half a feather, wide = 1, sweep = 0.4, z = 0.62, move }
 local ENDS = { { 1, 0 }, { 0.92, -0.1 }, { 0.8, -0.185 }, { 0.655, -0.245 }, { 0.49, -0.27 } }
 local SHORT = { { 0.73, -0.035 }, { 0.63, -0.125 }, { 0.48, -0.195 } }
 function Plume.wing(w: Any, o: Any): Any
@@ -206,7 +206,8 @@ function Plume.wing(w: Any, o: Any): Any
 		return list
 	end
 	local wide = o.wide or 1
-	local main = row(ENDS, 0.085, 0.081 * wide, 0.06)
+	local ends, shorts = o.ends or ENDS, o.shorts or SHORT
+	local main = row(ends, 0.085, (o.feather or 0.081) * wide, 0.06)
 	for n, one in main do
 		one.edge = if n == 1 and o.first then 0.66 else 0.3
 	end
@@ -268,11 +269,11 @@ function Plume.wing(w: Any, o: Any): Any
 			)
 		end
 		local edge = { { 0, 0.05 }, { 0.36, 0.13 }, { 0.72, 0.125 }, { 0.95, 0.06 } }
-		for n, one in ENDS do
+		for n, one in ends do
 			-- Each end is round; between two of them the edge goes in a little.
 			table.insert(edge, { one[1] + 0.02, one[2] + 0.015 })
 			table.insert(edge, { one[1] - 0.03, one[2] - 0.055 })
-			table.insert(edge, { one[1] - (if n == #ENDS then 0.13 else 0.11), one[2] - 0.055 })
+			table.insert(edge, { one[1] - (if n == #ends then 0.13 else 0.11), one[2] - 0.055 })
 		end
 		table.insert(edge, { 0.05, -0.1 })
 		sheet(edge, 0.09, { 0.45, -0.06 }, o.long, "wing", 0.02)
@@ -301,7 +302,7 @@ function Plume.wing(w: Any, o: Any): Any
 			root = put(0, 0),
 			reach = long,
 			face = face,
-			feathers = row(SHORT, 0.075, 0.086 * wide, 0.03),
+			feathers = row(shorts, 0.075, (o.feather or 0.081) * 1.06 * wide, 0.03),
 			inner = o.short,
 			outer = o.short,
 			step = 0.02,

@@ -14,17 +14,11 @@ return {
 	make = function(w)
 		local c, mix = w.colours, w.Shape.Colour.mix
 		local night, dawn = 0x1C1A4E, 0x6A48B8
-		-- The stars: always at the same places, large ones between small ones.
-		local stars = {}
-		for n = 0, 25 do
-			local a, b = (n * 0.618034) % 1, (n * 0.381966 + 0.07 * (n % 3)) % 1
-			stars[n + 1] = {
-				(a * 2 - 1) * (0.42 + 0.85 * b),
-				0.3 + b * 2.05,
-				if n % 4 == 0 then 0.17 elseif n % 2 == 0 then 0.095 else 0.05,
-				n * 0.7,
-			}
+		local sizes = {}
+		for n = 1, 30 do
+			sizes[n] = if n < 6 then 0.19 elseif n < 14 then 0.12 else 0.065
 		end
+		local stars = Cape.sky(sizes, 0.7, 2.3, 0.55, 1.2)
 		Cape.put(w, {
 			long = 2.55,
 			wide = 1.25,
@@ -46,16 +40,10 @@ return {
 				},
 				{
 					function(_, _, across, down)
+						-- Drawn longer than wide: in the flight one looks at them aslant.
 						local best = -1
 						for _, s in stars do
-							local x, y = across - s[1], down - s[2]
-							local d = math.sqrt(x * x + y * y)
-							if d < s[3] * 1.05 then
-								-- Four points, drawn in to the middle.
-								local a = math.atan2(y, x) + s[4]
-								local r = s[3] * (0.36 + 0.64 * math.abs(math.cos(2 * a)) ^ 5)
-								best = math.max(best, r - d)
-							end
+							best = math.max(best, Cape.star(across - s[1], (down - s[2]) / 1.5, s[3], s[4]))
 						end
 						return best
 					end,

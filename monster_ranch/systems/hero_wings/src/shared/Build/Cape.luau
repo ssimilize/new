@@ -260,4 +260,27 @@ function Cape.star(x: number, y: number, size: number, turn: number?): number
 	return size * (1 - 0.52 * (1 - abs(share * 2 - 1))) - far
 end
 
+-- Where stars lie on a cape: { across, down, size, turn }, never one on another. `sizes` the large ones first; from, to = how
+-- far down; narrow = half its width at the neck, broad = half its width at the hem.
+function Cape.sky(sizes: { number }, from: number, to: number, narrow: number, broad: number): { { number } }
+	local list: { { number } } = {}
+	local n = 0
+	for _, size in sizes do
+		for _ = 1, 40 do
+			n += 1
+			local a, b = (n * 0.618034 + 0.3) % 1, (n * 0.754877 + 0.4) % 1
+			local x, y = (a * 2 - 1) * (narrow + (broad - narrow) * b), from + (to - from) * b
+			local free = true
+			for _, one in list do
+				free = free and math.sqrt((x - one[1]) ^ 2 + (y - one[2]) ^ 2) > (size + one[3]) * 1.35 + 0.05
+			end
+			if free then
+				table.insert(list, { x, y, size, n * 0.7 })
+				break
+			end
+		end
+	end
+	return list
+end
+
 return Cape

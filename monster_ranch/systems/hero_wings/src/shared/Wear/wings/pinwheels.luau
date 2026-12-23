@@ -11,9 +11,9 @@ local Sweep = require(Build.Sweep)
 local V = Vector3.new
 local rad, sin, cos = math.rad, math.sin, math.cos
 
-local ROOT, HUB = V(0.34, 2.5, 0.62), V(1.62, 3.05, 1.12)
+local ROOT, HUB = V(0.34, 2.5, 0.62), V(2.0, 3.12, 1.16)
 local TURN, LEAN = 25, 24 -- degrees its face looks to the outside, and up in front
-local ROUND, TIP = 1, 1.36
+local ROUND, TIP = 1.2, 1.62
 
 return {
 	id = "pinwheels",
@@ -139,7 +139,7 @@ return {
 				shade(tip, -1, 0.02, 0.13)
 			)
 		end
-		local knob = w.Shape.ball(V(0.3, 0.3, 0.36), if few then 1 else 3):Paint(c.metal)
+		local knob = w.Shape.ball(V(0.36, 0.36, 0.42), if few then 1 else 3):Paint(c.metal)
 		w:Put(w.Shape.new():Add(knob, place), {
 			name = "knob",
 			pair = true,
@@ -156,7 +156,7 @@ return {
 					V(-0.3, 2.2, 0.68),
 					V(0.12, 2.46, 0.76),
 					V(0.6, 2.62, 0.9),
-					V(1.2, 2.7, 1.1),
+					V(1.42, 2.72, 1.12),
 					HUB,
 				},
 				wide = 0.065,
