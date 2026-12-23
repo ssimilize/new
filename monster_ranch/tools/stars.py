@@ -134,14 +134,14 @@ def main():
     board.save("build/stars.png")
     text = [
         "-- Made by tools/stars.py from the bodies of the pets. Do not edit by hand.",
-        "-- [line] = { eyes = { x, y }, closed outlines { x, y, star 1 or 0, ... } }: 20 units in the longer direction, 0 in the",
+        "-- [line] = { { x, y } of her eyes, closed outlines { x, y, star 1 or 0, ... } }: 20 units in the longer direction, 0 in the",
         "-- middle. Three numbers a corner.",
         "-- stylua: ignore",
         "return {",
     ]
     for line, strokes, eye in rows:
         text.append(f"\t{line} = {{")
-        text.append("\t\teyes = { %g, %g }," % (eye or (0, 4)))
+        text.append("\t\t{ %g, %g }," % (eye or (0, 4)))
         for stroke in strokes:
             text.append("\t\t{ " + ", ".join("%g, %g, %d" % p for p in stroke) + " },")
         text.append("\t},")
