@@ -36,7 +36,9 @@
 	Fill. hero.sheets = { [name] = Sheet }, packed; whoever makes the parts lets them paint.
 
 	Chain { name, above = joint, points = { Vector3 } in the bind pose, stiff, damp, heavy, wind } -> the same with
-	`bones` = their numbers. Bone i sits on point i and carries what lies up to point i + 1.
+	`bones` = their numbers. Bone i sits on point i and carries what lies up to point i + 1. More: side, kind = "hair" "cloth"
+	"tail" "wing" "own" (says itself how it moves: from, move, see Move), even = { Vector3 } where the light of each bone comes
+	from in the bind pose (above, seen by the piece as it is held most of the time).
 ]]
 
 local Shape = require(script.Parent.Shape)
@@ -54,6 +56,7 @@ local Hand = require(script.Hand)
 local Head = require(script.Head)
 local Lock = require(script.Lock)
 local Loft = require(script.Loft)
+local Move = require(script.Move)
 local Patch = require(script.Patch)
 local Poses = require(script.Poses)
 local Sheet = require(script.Sheet)
@@ -76,6 +79,7 @@ local Wear = {
 	Hand = Hand,
 	Head = Head,
 	Lock = Lock,
+	Move = Move,
 	Loft = Loft,
 	Patch = Patch,
 	Poses = Poses,
@@ -92,8 +96,9 @@ local Wear = {
 local Worker = {}
 Worker.__index = Worker
 
--- Evened out light comes from here, nearly from above: so she is lit alike whichever way she looks. A limb turns its own
--- light with it, so it gets the direction that is above in the middle of how it is held.
+-- Only for finishes the world lights (gold; everything if Finishes.PAINT is SmoothPlastic). Evened out light comes from here,
+-- nearly from above: so she is lit alike whichever way she looks. A limb turns its own light with it, so it gets the
+-- direction that is above in the middle of how it is held.
 local EVEN = V3(0, 0.96, -0.28)
 local OF: { Vector3 } = {}
 for index, joint in Figure.JOINTS do
@@ -109,6 +114,7 @@ for index, joint in Figure.JOINTS do
 		)
 		else EVEN
 end
+Wear.EVEN = OF -- per joint, in its own axes: where its light comes from
 local JOINTS = #Figure.JOINTS
 -- Pieces of these slots are painted (Sheet): one picture for all clothes.
 local SHEETS: { [string]: string } = {
@@ -144,6 +150,7 @@ function Wear.new(colours: Any): Any
 		Hair = Hair,
 		Head = Head,
 		Lock = Lock,
+		Move = Move,
 		Loft = Loft,
 		Patch = Patch,
 		M = Figure.M,
@@ -175,8 +182,13 @@ function Worker:Chain(options: Any): Any
 		chain.bones[i] = self._bones + i
 		-- A folded wing hangs, the outer part more than the inner one.
 		local down = math.rad(8 + 6 * i)
-		self._even[self._bones + i] = if chain.kind == "wing"
-			then V3(-math.sin(down) * (chain.side or 1), math.cos(down), -0.15)
+		self._even[self._bones + i] = if chain.even
+			then chain.even[i]
+			elseif chain.kind == "wing" then V3(
+				-math.sin(down) * (chain.side or 1),
+				math.cos(down),
+				-0.15
+			)
 			else EVEN
 	end
 	self._bones += count
@@ -488,6 +500,7 @@ function Worker:_add(
 			material = finish.material,
 			light = finish.light,
 			ink = finish.ink,
+			painted = finish.painted,
 			base = options.over, -- what its picture is painted on
 			sheet = nil,
 			transparency = finish.transparency or 0,

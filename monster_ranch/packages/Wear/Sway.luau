@@ -12,10 +12,12 @@
 		sway.warps[bone] = CFrame      what moves the skin of this bone from the bind pose into the world
 
 	A chain is a row of points. Each one is drawn back to where the modelled shape has it, comes late, falls when she leans,
-	streams away from where she flies, never gets longer and stays out of head and body.
+	streams away from where she flies, never gets longer and stays out of head and body. A chain of the kind "own" says itself
+	how it moves (Move).
 ]]
 
 local Figure = require(script.Parent.Figure)
+local Move = require(script.Parent.Move)
 
 type Any = any
 
@@ -31,7 +33,7 @@ local DOWN = V3(0, -1, 0)
 local MOST = { hair = 70, cloth = 95, tail = 80, wing = 0, hand = 0 }
 
 function Sway.new(chains: { Any }): Any
-	local self = setmetatable({ chains = {}, warps = {}, time = 0 }, Sway)
+	local self = setmetatable({ chains = {}, warps = {}, time = 0, feel = Move.new() }, Sway)
 	for n, chain in chains do
 		local points, count = chain.points, #chain.bones
 		local stiff = chain.stiff or 0.5
@@ -48,6 +50,7 @@ function Sway.new(chains: { Any }): Any
 			head = {},
 			body = {},
 			behind = {},
+			keep = {},
 			turn = n * 1.7,
 			rise = Sway.rise(points[1], points[#points], n),
 		}
@@ -155,7 +158,7 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 		return warp
 	end
 	head, body = joint(NECK) * HEAD, joint(WAIST) * BODY
-	local warps = self.warps
+	local warps, felt = self.warps, false
 	for _, own in self.chains do
 		local row = own.row
 		local warp = joint(row.above)
@@ -182,6 +185,21 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 		end
 		if row.kind == "hand" then
 			hand(self, own, warp, hands)
+			continue
+		end
+		if row.kind == "own" then
+			if not felt then
+				felt = true
+				Move.feel(self.feel, dt, {
+					time = time,
+					phase = self.beat,
+					wings = wings,
+					wind = wind,
+					lift = lift,
+					body = joint(WAIST),
+				})
+			end
+			Move.run(self.feel, row, own.keep, warp, warps)
 			continue
 		end
 		if row.kind == "wing" then

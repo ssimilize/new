@@ -58,7 +58,7 @@ local CAMERAS: { [string]: (number, Any) -> (Vector3, Vector3, number) } = {
 	-- The peak: close at first, thrown back until she and her wings fill the picture, seen from below; room for the name.
 	peak = function(t, hero)
 		local feet = hero:Feet()
-		local far = 4.4 + 2.5 * (1 - exp(-t * 8)) + 0.1 * t
+		local far = 5.9 + 1.4 * (1 - exp(-t * 8)) + 0.1 * t
 		local a = rad(186 - 5 * t)
 		return (feet * CFrame.new(sin(a) * far, 1.1, cos(a) * far)).Position,
 			(feet * CFrame.new(0, 2.62, 0)).Position,
@@ -307,7 +307,16 @@ function Awaken:Title(seconds: number?)
 	label.AnchorPoint, label.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 	label.Size, label.BackgroundTransparency = UDim2.fromScale(1, 1), 1
 	label.FontFace, label.Text = Font.new(FONT), self._o.say
-	label.TextColor3 = color3(Wear.Shape.Colour.mix(c.metal, 0xFFFFFF, 0.7))
+	label.TextColor3 = Color3.new(1, 1, 1)
+	local gold = Instance.new("UIGradient")
+	gold.Rotation = 90
+	gold.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+		ColorSequenceKeypoint.new(0.45, color3(Wear.Shape.Colour.mix(c.metal, 0xFFFFFF, 0.75))),
+		ColorSequenceKeypoint.new(0.75, color3(c.metal)),
+		ColorSequenceKeypoint.new(1, color3(c.metal)),
+	})
+	gold.Parent = label
 	local stroke = Instance.new("UIStroke")
 	stroke.LineJoinMode = Enum.LineJoinMode.Round
 	stroke.Color, stroke.Thickness = color3(Wear.Shape.Colour.mix(c.accent, 0x1A0C50, 0.8)), tall * 0.13

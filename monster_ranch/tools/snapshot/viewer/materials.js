@@ -227,7 +227,11 @@ export function material(want) {
 				}
 				#endif`)
 			.replace('#include <opaque_fragment>', `
-				#ifdef NEON
+				#if defined(NEON) && defined(USE_MAP) && !defined(CUT)
+					// A baked picture on Neon: Part.Color, which the dump corrects, does not count there. Measured in Studio
+					// (packages/Craft/Glow): 0.56 of a colour looks as it was painted, more than that shines.
+					outgoingLight = diffuseColor.rgb / 0.279;
+				#elif defined(NEON)
 					outgoingLight = diffuseColor.rgb * max(vec3(1.0), 5.0 * diffuseColor.rgb);
 				#endif
 				#if defined(FORCEFIELD) || defined(GLASS)

@@ -6,7 +6,7 @@
 		mover:Set(name, share?)        blends by itself, with a little too much of it at the end, as a body does
 		mover:Step(dt)
 		mover.angles                   { [joint] = Vector3 in degrees }: for Figure.solve
-		mover:Root(feet) -> CFrame     where the root stands: the lower foot (or knee) is on the ground, or she floats
+		mover:Root(feet, laid?) -> CFrame     where the root stands: the lower foot (or knee) is on the ground, or she floats
 		mover.wings                    { up, sweep, bend, beat, pace, flat }: see Sway
 		mover.hands                    { [-1] = left, [1] = right }: Vector3 of front fingers, last finger, thumb: 0 open,
 		                               1 closed: see Sway
@@ -508,6 +508,188 @@ local ROWS: { [string]: Any } = {
 			rightankle = v(-22),
 		},
 	},
+	-- On something: the root is on the seat, the legs hang over its edge and dangle.
+	sit = {
+		hand = 0.1,
+		arm = { 22, 24 },
+		elbow = 26,
+		leg = { 80, 15 },
+		knee = 6,
+		ground = false,
+		high = -1.3, -- on the floor or on a bench: her legs lie in front of her
+		waist = -4,
+		neck = 6,
+		foot = 4,
+		wings = HALF,
+		face = "happy",
+		move = function(t, add)
+			breath(t, add)
+			add("leftankle", 14 * sin(t * 3.4))
+			add("rightankle", 14 * sin(t * 3.4 + 2.2))
+			add("neck", 0, 7 * sin(t * 0.8))
+		end,
+	},
+
+	-- ── For the flight: who places her there lays her down himself (Root, laid) ──
+
+	-- On top of an egg, arms and legs around it, the eyes ahead.
+	clasp = {
+		hand = 0.1,
+		arm = { 74, 30 },
+		elbow = 38,
+		leg = { 48, 34 },
+		knee = 76,
+		ground = false,
+		high = 0.3,
+		waist = -12,
+		neck = 46,
+		quick = 16,
+		wings = { up = -6, sweep = 24, bend = -4, beat = 18, pace = 7, flat = 1 },
+		face = "joy",
+		move = function(t, add)
+			add("neck", 2 * sin(t * 4), 5 * sin(t * 1.7))
+			add("leftknee", 5 * sin(t * 6))
+			add("rightknee", -5 * sin(t * 6))
+		end,
+	},
+	-- Everything wide open against the air, just before the ground.
+	flare = {
+		hand = 0,
+		arm = { -6, 116 },
+		elbow = 10,
+		leg = { 24, 12 },
+		knee = 36,
+		ground = false,
+		high = 0.3,
+		neck = 14,
+		foot = -18,
+		quick = 18,
+		wings = { up = 16, sweep = -8, bend = 6, beat = 16, pace = 11, flat = 0.3 },
+		face = "surprised",
+		move = function(t, add)
+			add("leftshoulder", 0, 0, 5 * sin(t * 13))
+			add("rightshoulder", 0, 0, 5 * sin(t * 13 + 1))
+		end,
+	},
+	-- An egg floats down: both arms up to it.
+	reach = {
+		hand = 0,
+		arm = { 130, 24 },
+		elbow = 18,
+		leg = { 14, 8 },
+		knee = 30,
+		ground = false,
+		high = 0.3,
+		neck = 32,
+		foot = -28,
+		quick = 13,
+		wings = HALF,
+		face = "joy",
+	},
+	hug = {
+		hand = 0.25,
+		arm = { 74, -2 },
+		elbow = 62,
+		leg = { 34, 8 },
+		knee = 60,
+		ground = false,
+		high = 0.3,
+		waist = -8,
+		neck = -10,
+		foot = -18,
+		quick = 15,
+		wings = { up = -6, sweep = -12, bend = -8, beat = 3, pace = 3, flat = 0 },
+		face = "joy",
+	},
+	-- Six ways through a floor.
+	fist = {
+		hand = { 0.9, 1 },
+		arm = { -14, 16 },
+		elbow = 34,
+		leg = { -8, 4 },
+		knee = 10,
+		ground = false,
+		high = 0.3,
+		neck = 24,
+		foot = -50,
+		quick = 26,
+		wings = { up = -30, sweep = 46, bend = -8, beat = 2, pace = 12, flat = 1 },
+		face = "power",
+		more = {
+			rightshoulder = v(-20, 0, 128),
+			rightelbow = v(6, 0, 18),
+			lefthip = v(24, 0, -4),
+			leftknee = v(-74),
+		},
+	},
+	arrow = {
+		hand = 0.1,
+		arm = { -20, 130 }, -- past the big head, not through it
+		elbow = 4,
+		leg = { -4, 1 },
+		knee = 2,
+		ground = false,
+		high = 0.3,
+		neck = 10,
+		foot = -56,
+		quick = 26,
+		wings = { up = -34, sweep = 50, bend = -10, beat = 1, pace = 14, flat = 1 },
+		face = "determined",
+		more = { leftelbow = v(6, 0, -22), rightelbow = v(6, 0, 22) },
+	},
+	stuck = {
+		hand = 0,
+		arm = { 58, 92 },
+		elbow = 56,
+		leg = { 10, 28 },
+		knee = 42,
+		ground = false,
+		high = 0.3,
+		waist = 14,
+		neck = 28,
+		quick = 22,
+		wings = { up = 8, sweep = 0, bend = 6, beat = 22, pace = 22, flat = 0.4 },
+		face = "surprised",
+		move = function(t, add)
+			for side, sign in { left = -1, right = 1 } do
+				add(side .. "shoulder", 14 * sin(t * 19 + sign), 0, 8 * sin(t * 17))
+				add(side .. "hip", 16 * sign * sin(t * 18))
+				add(side .. "knee", 18 * sin(t * 18 + sign))
+			end
+		end,
+	},
+	knock = {
+		hand = { 0.5, 1 },
+		arm = { 4, 12 },
+		elbow = 22,
+		leg = { 4, 3 },
+		knee = 8,
+		ground = false,
+		high = 0.3,
+		neck = 10,
+		quick = 22,
+		wings = HALF,
+		face = "happy",
+		more = { rightshoulder = v(100, 0, 40), rightelbow = v(70) },
+		move = function(t, add)
+			add("rightelbow", 26 * max(0, sin(t * 16)))
+		end,
+	},
+	hide = {
+		hand = 0.4,
+		arm = { 128, -6 },
+		elbow = 104,
+		leg = { 86, 6 },
+		knee = 112,
+		ground = false,
+		high = 0.3,
+		waist = -30,
+		neck = -16,
+		foot = 18,
+		quick = 24,
+		wings = { up = -10, sweep = -46, bend = -14, beat = 1, pace = 8, flat = 0 },
+		face = "surprised",
+	},
 }
 
 Poses.ROWS = ROWS
@@ -655,9 +837,11 @@ end
 local SOLES = { v(0, -0.35, -0.55), v(0, -0.35, 0.27) }
 local out = {}
 
--- Feet or knees touch the ground of `feet`; with `high` she is so much above it.
-function Poses:Root(feet: CFrame): CFrame
-	local turn = CFrame.Angles(math.rad(self.tilt), 0, math.rad(self.roll))
+-- Feet or knees touch the ground of `feet`; with `high` she is so much above it. laid: who places her in the air lays her
+-- down himself, so there she neither tilts nor rises by herself.
+function Poses:Root(feet: CFrame, laid: boolean?): CFrame
+	local own = if laid then self._ground else 1
+	local turn = CFrame.Angles(math.rad(self.tilt * own), 0, math.rad(self.roll * own))
 	Figure.solve(turn, self.angles, out)
 	local low = 0
 	for _, side in { "left", "right" } do
@@ -668,7 +852,7 @@ function Poses:Root(feet: CFrame): CFrame
 		low = min(low, out[Figure.INDEX[side .. "knee"]].Position.Y - 0.3)
 	end
 	local ground = self._ground
-	local lift = -low * ground + Figure.FOOT * (1 - ground) + self.high
+	local lift = -low * ground + Figure.FOOT * (1 - ground) + self.high * own
 	return feet * CFrame.new(0, lift, 0) * turn
 end
 

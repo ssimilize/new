@@ -12,6 +12,14 @@ local Figure = require(script.Parent.Figure)
 
 local LINE = 0.026
 
+--[[
+	What is painted has its light and shade in the picture, so the light of the world must not lie over it a second time: with
+	SmoothPlastic a raised arm went grey, because its light turned with it, and the blue of the sky lay on everything seen at a
+	flat angle. Neon at the strength of Fill.tone looks as it was painted, from every side and in every light, like her ink.
+	"SmoothPlastic" here gives the lit hero back; Fill knows both.
+]]
+local PAINT = "Neon"
+
 -- The line of hair seen from afar: none where locks grow close to the head and lie over each other, full at the tips.
 local HEAD = Figure.M.head
 local function crown(x: number, y: number, z: number): number
@@ -24,39 +32,45 @@ local Finishes = {
 	LINE = LINE,
 	matt = {
 		sheet = true,
-		material = "SmoothPlastic",
+		material = PAINT,
+		painted = true,
 		tones = { level = 0.06, depth = 1 },
 		calm = 1,
 		line = LINE,
 	},
 	satin = {
 		sheet = true,
-		material = "SmoothPlastic",
+		material = PAINT,
+		painted = true,
 		tones = { level = 0.06, depth = 1, shine = 0.8 },
 		calm = 1,
 		line = LINE,
 	},
 	skin = {
 		sheet = true,
-		material = "SmoothPlastic",
+		material = PAINT,
+		painted = true,
 		tones = { level = 0, tint = Cut.skin },
 		calm = 1,
 		line = LINE,
 	},
 	hair = {
 		sheet = true,
-		material = "SmoothPlastic",
+		material = PAINT,
+		painted = true,
 		tones = { level = 0.1, depth = 1 },
 		calm = 1,
 		line = LINE,
 		crown = crown,
 	},
-	gold = {
-		material = "SmoothPlastic",
+	gold = { -- its shine is painted as well: lit by the world it was brown at night
+		sheet = true,
+		material = PAINT,
+		painted = true,
 		tones = { level = 0.16, depth = 1.25, shine = 1.3 },
 		calm = 0.7,
 		line = LINE,
-		reflectance = 0.08,
+		reflectance = if PAINT == "Neon" then 0 else 0.08,
 	},
 	-- Neon in a dark colour is the same from every side: ink that took light had a grey-green shine at the edges.
 	ink = { material = "Neon", tones = false, calm = 0, line = false, ink = true },
@@ -64,6 +78,7 @@ local Finishes = {
 	shine = {
 		sheet = true,
 		material = "Neon",
+		painted = true,
 		tones = { level = 0.1, depth = 1 },
 		calm = 0,
 		line = LINE,

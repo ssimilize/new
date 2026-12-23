@@ -350,6 +350,7 @@ local function draw(view: any): buffer
 		local face, fn, fc, fu = group.face, group.faceNormal, group.faceColour, group.faceUv
 		local uvs, colours = group.uvs, group.colours
 		local bright = group.light
+		local neon = group.painted and group.material == "Neon" -- as painted; see Fill.tone
 		local clear = group.transparency
 		for t = 1, #face, 3 do
 			local i, j, k = face[t], face[t + 1], face[t + 2]
@@ -369,7 +370,9 @@ local function draw(view: any): buffer
 			end
 			local d0, d1, d2 = sd[i], sd[j], sd[k]
 			local function lamp(corner: number, vertex: number): number
-				if bright then
+				if neon then
+					return if group.finish == "shine" then 0.6 / 0.56 else 1 -- the picture here is not dimmed
+				elseif bright then
 					return 1.12
 				end
 				local m = px[vertex]

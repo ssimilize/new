@@ -6,6 +6,7 @@
 		local shade = Shade.new(parent, skip)       skip: what the ray to the ground passes through
 		shade:Step(dt, feet, often, floor?)         feet: a CFrame between the soles; often = false looks for the ground
 		                                            eight times a second only; floor: its height, where it is known
+		shade:Hide()                                until the next step
 		shade:Destroy()
 ]]
 
@@ -84,6 +85,10 @@ function Shade.new(parent: Instance, skip: { Instance }): any
 		end
 	end)
 	return self
+end
+
+function Shade:Hide()
+	self._part.CFrame = AWAY
 end
 
 function Shade:Step(dt: number, feet: CFrame, often: boolean, floor: number?)

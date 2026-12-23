@@ -6,7 +6,10 @@
 		    template = { groups, parts = { MeshPart }, chains, faces = { [name] = content }, triangles, pieces }
 		Make.face(template, name, rest) -> content    a face is painted when it is asked for the first time
 		Make.warm(look, far, side) .ready(look, far)  made ahead, in the background
-		Make.forget(look)                             its meshes are let go when nobody wears them any more
+		Make.hold(template) .leave(template)          a hero puts it on, takes it off. The last few that nobody wears are
+		                                              kept (12 MB each, near), older ones are let go by themselves
+		Make.forget(look)                             lets go of a look at once; who wears it keeps wearing it
+		Make.kept() -> near, far                      so many are there now
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -42,6 +45,59 @@ end
 
 local known: { [Any]: Any } = {}
 
+-- What nobody wears, the oldest first.
+local KEEP = { near = 3, far = 6 }
+local idle: { near: { Any }, far: { Any } } = { near = {}, far = {} }
+
+-- Only the thread to it is cut: its parts hang nowhere, so what nobody holds any more is gone, and who still holds the
+-- template (a picture in the studio) can go on with it.
+local function drop(template: Any)
+	local own = known[template.look]
+	if own and own[template.key] == template then
+		own[template.key] = nil
+		if next(own) == nil then
+			known[template.look] = nil
+		end
+	end
+end
+
+local function rests(template: Any)
+	local row = idle[template.key]
+	table.insert(row, template)
+	while #row > KEEP[template.key] do
+		drop(table.remove(row, 1))
+	end
+end
+
+function Make.hold(template: Any)
+	template.users += 1
+	local row = idle[template.key]
+	local at = table.find(row, template)
+	if at then
+		table.remove(row, at)
+	end
+end
+
+function Make.leave(template: Any)
+	template.users -= 1
+	if template.users == 0 then
+		if template.gone then
+			drop(template)
+		else
+			rests(template)
+		end
+	end
+end
+
+function Make.kept(): (number, number)
+	local near, far = 0, 0
+	for _, own in known do
+		near += if own.near then 1 else 0
+		far += if own.far then 1 else 0
+	end
+	return near, far
+end
+
 function Make.get(look: Any, rest: () -> (), options: Any?): Any
 	local o: Any = options or {}
 	local key = if o.far then "far" else "near"
@@ -60,7 +116,7 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 		end
 		return template
 	end
-	template = { ready = false }
+	template = { ready = false, look = look, key = key, users = 0 }
 	own[key] = template
 	local fine, problem = pcall(function()
 		local side = o.side or 1024
@@ -89,6 +145,7 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 		error(problem, 0)
 	end
 	template.ready = true
+	rests(template)
 	return template
 end
 
@@ -121,12 +178,20 @@ function Make.face(template: Any, name: string, rest: () -> ()): Any
 end
 
 function Make.forget(look: Any)
-	for _, template in known[look] or {} do
-		for _, part in template.parts or {} do
-			part:Destroy()
+	for key, template in table.clone(known[look] or {}) do
+		if not template.ready then
+			continue
+		end
+		if template.users > 0 then
+			template.gone = true
+		else
+			local at = table.find(idle[key], template)
+			if at then
+				table.remove(idle[key], at)
+			end
+			drop(template)
 		end
 	end
-	known[look] = nil
 end
 
 return Make

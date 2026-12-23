@@ -46,7 +46,7 @@ hero **awakens**: hair lifts and glows, wings unfold, the ground ring burns, and
 - Budget (spec `hero/pieces`): your own hero **34,000 triangles and 120 bones**, everybody else **8,000**. Up from 16,000 and 5,000, on purpose: there is only one own hero, in front of the camera the whole flight, and roundness of an
   outline is made of triangles; and others have their ink line now (see 5b). Two heroes of the same look share their meshes and pictures.
 - The ink line is an inverted hull of **even** thickness (0.014 on a star to 0.026 on clothes), skinned with the same weights as what it surrounds, none inside the face. All ink is one mesh.
-- Shading is painted in hard steps from a light nearly straight above (`Worker` EVEN), so she is lit alike whichever way she looks; two tones and one light. Clothes, hair and wings are **painted pictures** (5b); the rest carries its colours on the corners.
+- Shading is painted in hard steps from a light nearly straight above, as she stands; two tones and one light. The light of the world does not touch what is painted (5b, "As painted"), so a colour on the sheet is the colour in the game. Clothes, hair and wings are **painted pictures** (5b); the rest carries its colours on the corners.
 - Colours are channels: main, second, accent, glow, each 0xRRGGBB, plus skin, hair base, hair tip. They are put in when the mesh is filled; a new colour is a new bake of 0.2 to 0.3 s behind a small pop of sparkles.
 - **Finishes** (material, tone rule, extras) multiply every piece: matt, satin, gold, chrome, glass, crystal, jelly, plush, clay, foil, lava, ice, shadow, galaxy, holo, neon line, pixel, paper, wood, pearl. **Patterns** (stripes, dots, checks,
   stars, flames, hearts, clouds, waves, circuit, bones, half and half) are fields for `Split`.
@@ -88,6 +88,12 @@ Whoever builds a piece reads the header of `packages/Wear/init.luau` first; this
 - **Awake**: `look.awake = true` tells the pieces; hair and feathers get the finish `shine` (own light, the shade still drawn). Pale colours with lilac shade stand out against day and night, saturated gold turns to mud.
 - **An awakening** keeps its night until she stands calm. One white frame, then she is the brightest thing: beams and rings behind her stay darker than she is. Camera `peak` leaves room for the name below her feet (`s:Title`).
 - Draw it in four seconds: `lune run systems/hero/tools/view "storm+wings/x+hair/a:front+hair/b:back" [turn wide head face hands poses moves close awake] [name]`; a name with `far` in it shows the version for others. It finds the pieces of every `systems/hero*`.
+- **As painted, in every light.** Cloth, skin, hair and feathers are Neon at 0.56 of their colour, which looks as it was painted (measured in Studio on coloured parts; on a picture not yet). Lit, a raised arm went grey, because
+  its light turned with it, and the blue of the sky lay over everything seen at a flat angle. So the light and the shade of a piece are only what the piece paints (`tones`, `shade`), and no lamp is needed. Metal stays lit. `PAINT` in `Finishes` turns it back.
+- **In other hands.** `Hero.Flyer({ look, own, ... })` has every function of the flight's own flyer, with her poses, face, hair and wings; `Hero.Walker({ character, look, own })` puts her in place of a character of Roblox, which goes on walking unseen.
+  `systems/hero/src/client` does that for everybody on the ranch once `HeroStudio` is there. The lines for the flight stand in `design/lanes/requests/hero.md`.
+- **For scenes**: `hero.Shift` (a CFrame over her place), `hero:Show(0..1)`, `hero.More` (degrees over the pose), `hero.Laid` (who places her in the air lays her down).
+- **Memory**: `Hero.Make` keeps the looks that are worn, and of those nobody wears the last 3 near and 6 far. A page that holds templates itself has to limit itself.
 
 ## 5c. How wings, tails and packs move (contract between `hero` and `hero-wings`, 23 Dec 2026)
 

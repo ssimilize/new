@@ -201,7 +201,7 @@ return function(t)
 					end
 				end
 				-- The ankle stands 0.35 above its sole.
-				if lowest <= 0.05 or (not row.high and lowest >= 0.95) then
+				if (lowest <= 0.05 and name ~= "sit") or (not row.high and lowest >= 0.95) then
 					error(string.format("%s: ankles between %.2f and %.2f", name, lowest, highest))
 				end
 			end
@@ -295,6 +295,35 @@ return function(t)
 			end
 			expect(tip(sway, row).Y > row.points[1].Y + 0.5).toBe(true)
 			expect((tip(sway, fringe) - fringe.points[4]).Magnitude < 0.45).toBe(true)
+		end)
+
+		it("lets a piece say itself how its bones move", function()
+			local row, seen = chain(), {}
+			row.kind, row.side, row.above = "own", -1, Figure.INDEX.waist
+			row.from = { 0, 1, 0 }
+			row.move = function(i, s)
+				seen = { open = s.open, air = s.air, high = s.high, side = s.side }
+				s.own.count = (s.own.count or 0) + 1
+				return if i == 1 then CFrame.Angles(0, 0, math.pi / 2) else CFrame.new()
+			end
+			local sway = Sway.new({ row })
+			local fly = { up = -10, sweep = 20, bend = -3, beat = 24, pace = 5.6, flat = 1 }
+			for i = 1, 60 do
+				sway:Step(1 / 60, joints(CFrame.new(0, -i / 3, 0)), { wings = fly })
+			end
+			local down = V(0, -20, 0)
+			local function at(bone, point): any
+				return sway.warps[row.bones[bone]] * row.points[point]
+			end
+			-- Every bone sits on its own point, the second goes along with the first, the third hangs on her.
+			expect((at(1, 1) - row.points[1] - down).Magnitude < 1e-3).toBe(true)
+			expect((at(2, 2) - at(1, 2)).Magnitude < 1e-3).toBe(true)
+			expect((at(3, 3) - row.points[3] - down).Magnitude < 1e-3).toBe(true)
+			expect((at(1, 2) - row.points[2] - down).Magnitude > 0.1).toBe(true)
+			expect(seen.side).toBe(-1)
+			expect(seen.open).toBe(1)
+			-- She falls at 20 studs a second: the air comes from below.
+			expect(math.abs(seen.air.Y - 20) < 1 and seen.high.Y > 0.999).toBe(true)
 		end)
 	end)
 

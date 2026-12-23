@@ -22,7 +22,7 @@ A set is one look with its own colours; every piece must also work in other colo
    views, and write down the five worst differences and everything that looks cheap: corners one can count on a round outline, thin or doubled ink, muddy tones, a flat card seen from the side, parts that float or poke, a bald spot, a hole at the root.
    Mend, look again. Ten rounds are normal, three are suspicious.
 5. **Move it**: run, fly, dive, fall, cheer, carry. Nothing cuts through head, hair, arms or ground; soft things follow with their bones and come to rest; wings open and fold. Look at the strip, not only at the still.
-6. **From afar and small**: the far version (4,000 triangles for the whole hero) and a picture of 256 px: it is still the same thing.
+6. **From afar and small**: the far version (8,000 triangles for the whole hero, with its ink line) and a picture of 256 px: it is still the same thing.
 7. **A judge who did not build it**, for every three pieces: `yard-verifier` (sonnet, high) gets sheet, pictures and this page: "the ten clearest differences, worst first, and everything that looks cheap". Mend, then a new judge.
 8. **Then the lead**: `SendMessage` to `local_f224f2a0-5494-4a0d-b236-758b1de0b42a`, one line and the path of one picture (sheet above, model below). Your first three pieces at once, later in groups of five. Go on while you wait.
 

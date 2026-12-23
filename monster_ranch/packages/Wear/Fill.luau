@@ -13,6 +13,7 @@
 
 local AssetService = game:GetService("AssetService") :: any
 
+local Finishes = require(script.Parent.Finishes)
 local Glow = require(script.Parent.Parent.Craft.Glow)
 local Shape = require(script.Parent.Parent.Shape)
 
@@ -60,21 +61,26 @@ end
 -- The light from above is a little blue: white would look like ice and skin grey. Paint takes it out again.
 function Fill.tone(value: number, kind: string?): (number, number, number)
 	local r, g, b = value // 65536, value // 256 % 256, value % 256
+	if kind == "shine" or Finishes.matt.material == "Neon" then
+		-- Neon looks as painted at 0.56 and has a soft shine at 0.64 (Craft.Glow). Between them white stays white, and what is
+		-- drawn on it can be read.
+		local share = (if kind == "shine" then 0.6 else Glow.PAINT) / 255
+		return r * share, g * share, b * share
+	end
 	local share = dim(value)
 	if kind == "skin" then
 		share = (0.5 + share * 0.5) / 255
 		return r * share, g * share * 0.965, b * share * 0.88
-	end
-	if kind == "shine" then
-		-- Neon is half as bright again as its picture: so white stays white, and what is drawn on it can be read.
-		share = 0.68
 	end
 	share /= 255
 	return r * share, g * share * 0.985, b * share * 0.93
 end
 
 local function fill(mesh: Any, group: Any, rest: () -> ())
-	local plain = not group.light
+	-- Painted on Neon: the paint is as it is, and only where a picture lies under it (a face) does it dim, because a part with
+	-- a picture does not listen to its Color.
+	local neon = group.painted and group.material == "Neon"
+	local plain = not group.light and not neon
 	-- The skin of a face is in its picture, and a part with a picture does not listen to its own Color: paint does.
 	local all = if group.base then dim(group.base) else nil
 	local Attribute = Enum.MeshAttribute :: any
@@ -102,6 +108,8 @@ local function fill(mesh: Any, group: Any, rest: () -> ())
 				local share = all or dim(value)
 				share = if skin then 0.5 + share * 0.5 else share
 				colour = Color3.new(colour.R * share, colour.G * share * green, colour.B * share * blue)
+			elseif neon and group.base and value >= 0 then
+				colour = Color3.new(colour.R * Glow.PAINT, colour.G * Glow.PAINT, colour.B * Glow.PAINT)
 			end
 			out[i - a + 1] = colour
 		end

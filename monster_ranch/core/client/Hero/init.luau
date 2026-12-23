@@ -9,17 +9,25 @@
 		                            now = true: made at once, in this frame; else it appears when it is made (hero:Ready())
 		hero:Place(cframe)          feet; she looks along -Z. Every frame, by whoever holds her
 		hero:Pose(name, share?)     packages/Wear/Poses: stand run hop ready brace fly dive tuck fall carry open land cheer
-		                            float power gather wave star. It blends by itself and brings its own face
+		                            float power gather wave star sit; in the flight also clasp flare reach hug fist arrow stuck
+		                            knock hide. It blends by itself and brings its own face
 		hero:Face(name, seconds?)   a look of her own over that of the pose; nil gives it back
 		hero:LookAt(place?)         the head follows a place, as far as a neck goes
 		hero:Wind(way?)             how the air moves, studs a second: hair, scarf and wings stream with it
 		hero:Step(dt)               everything that lives by itself
 		hero.Floor = number?        how high the ground is, where one knows it: spares the ray for her shade
+		hero.Shift = CFrame?        laid over her place, in her own space: an entrance that falls from the sky or spins. Her
+		                            place, her feet and her shade stay where she is put
+		hero.Laid = true            who places her in the air lays her down himself: her poses there do not tilt her
+		hero.More = { [joint] = Vector3 }?   degrees over those of the pose: she leans into a turn, her legs come after
+		hero:Show(much)             1 = there, 0 = nothing of her to see; also after a change of clothes
 		hero:Awaken(id?) -> show    systems/hero: the second everybody waits for
 		hero:Effect(piece) -> { Stop }       an aura, a trail, a footstep
 		hero:Look(look)             other clothes; the old ones stay on until the new ones are made
 		hero:At(joint) -> CFrame    a joint now, in the world, in the axes of the body
 		hero:Destroy()
+		Hero.Flyer({ look, own?, critters?, ... }) -> flyer      stands in for the flyer of the flight (Flyer)
+		Hero.Walker({ character, look, own? }) -> walker         in place of a character of Roblox (Walker)
 
 	In place of the Doll of the flight: .Joints .Index .Parts .CFrames .Height .Foot .Model and hero:Solve(root, angles), which
 	poses her with somebody else's angles; Step then only does hair, wings and face.
@@ -32,9 +40,11 @@ local Workspace = game:GetService("Workspace")
 local Packages = ReplicatedStorage.Packages
 local Wear = require(Packages.Wear)
 local Awaken = require(script.Awaken)
+local Flyer = require(script.Flyer)
 local Kit = require(script.Kit)
 local Make = require(script.Make)
 local Shade = require(script.Shade)
+local Walker = require(script.Walker)
 
 local Figure, Poses, Sway = Wear.Figure, Wear.Poses, Wear.Sway
 
@@ -97,6 +107,10 @@ end
 
 function Hero:_wear(template: Any)
 	local old = self.Parts
+	Make.hold(template)
+	if self._template then
+		Make.leave(self._template)
+	end
 	self.Parts, self._groups, self._bones, self._cframes = {}, {}, {}, {}
 	self._template = template
 	self.Triangles, self.Pieces = template.triangles, template.pieces
@@ -123,6 +137,7 @@ function Hero:_wear(template: Any)
 	self:_faceNow(true)
 	self:_solve(0)
 	for _, part in self.Parts do
+		part.LocalTransparencyModifier = 1 - (self._seen or 1)
 		part.Parent = self.Model
 	end
 	for _, part in old do
@@ -177,6 +192,13 @@ function Hero:Place(cframe: CFrame)
 	self._own = true
 	if self._time == 0 then
 		self:Step(0)
+	end
+end
+
+function Hero:Show(much: number)
+	self._seen = clamp(much, 0, 1)
+	for _, part in self.Parts do
+		part.LocalTransparencyModifier = 1 - self._seen
 	end
 end
 
@@ -291,8 +313,14 @@ function Hero:Step(dt: number)
 	if self._own ~= false then
 		local mover = self._mover
 		mover:Step(dt)
-		local root = mover:Root(self._place)
+		local root = mover:Root(if self.Shift then self._place * self.Shift else self._place, self.Laid)
 		local angles = mover.angles
+		if self.More then
+			angles = table.clone(angles)
+			for name, more in self.More do
+				angles[name] = (angles[name] or Vector3.zero) + more
+			end
+		end
 		-- The head goes after what she looks at.
 		local want = Vector2.zero
 		if self._at then
@@ -318,7 +346,11 @@ function Hero:Step(dt: number)
 	else
 		self._late = (self._late or 0) + dt
 	end
-	self._shade:Step(dt, self:Feet(), self.Own, self.Floor)
+	if (self._seen or 1) > 0.5 then
+		self._shade:Step(dt, self:Feet(), self.Own, self.Floor)
+	else
+		self._shade:Hide()
+	end
 	self:_live(dt)
 	-- One face after the other is painted ahead, so that no swap waits.
 	if not self._far and (self._painted or 0) < #QUICK and time > 0.4 + (self._painted or 0) * 0.2 then
@@ -420,9 +452,23 @@ function Hero:Destroy()
 	for effect in table.clone(self._effects) do
 		effect:Stop(true)
 	end
+	if self._template then
+		Make.leave(self._template)
+		self._template = nil
+	end
 	self.Model:Destroy()
 end
 
 Hero.Make = Make
+
+-- She in the hands of the flight: the same functions as its own flyer (Flyer).
+function Hero.Flyer(options: Any): Any
+	return Flyer.new(Hero, options)
+end
+
+-- She in place of a character of Roblox (Walker).
+function Hero.Walker(options: Any): Any
+	return Walker.new(Hero, options)
+end
 
 return Hero

@@ -108,6 +108,39 @@ Lock.pick = pick
 local ACROSS = { -1, -0.62, 0, 0.62, 1 }
 local HULL = { -1, -0.5, 0.5, 1 }
 
+-- Where the rings go: half of them evenly, half of them where the outline turns, by its width or by its way. So a blade
+-- that is wide until just before its tip has no corner there, with the same number of rings.
+local STEPS = 36
+local function spread(path: { Vector3 }, wide: any, rings: number): { number }
+	local points, turns, all = Lock.along(path, STEPS + 1), table.create(STEPS, 0), 1e-6
+	local before, way
+	for i = 1, STEPS do
+		local step = points[i + 1] - points[i]
+		local long = math.max(step.Magnitude, 1e-6)
+		local slope = math.atan2((pick(wide, i / STEPS) - pick(wide, (i - 1) / STEPS)) / 2, long)
+		if before then
+			local turn = math.abs(slope - before) + math.acos(math.clamp(way:Dot(step / long), -1, 1)) * 0.7
+			turns[i - 1] += turn / 2
+			turns[i] += turn / 2
+			all += turn
+		end
+		before, way = slope, step / long
+	end
+	local out, sum, at = { 0 }, 0, 1
+	local even = math.max(0.5, 1 - all) / STEPS -- what hardly turns is spread evenly
+	local rest = 1 - even * STEPS
+	for r = 1, rings - 1 do
+		local goal = r / rings
+		while at < STEPS and sum + even + rest * turns[at] / all < goal do
+			sum += even + rest * turns[at] / all
+			at += 1
+		end
+		out[r + 1] = (at - 1 + math.clamp((goal - sum) / (even + rest * turns[at] / all), 0, 1)) / STEPS
+	end
+	out[rings + 1] = 1
+	return out
+end
+
 function Lock.make(options: Any): (Any, { Vector3 })
 	Shape.Rest()
 	local path = Lock.soft(options.path, 8)
@@ -120,6 +153,9 @@ function Lock.make(options: Any): (Any, { Vector3 })
 			then r / rings
 			elseif r <= rings - soft then (1 - round) * r / (rings - soft)
 			else 1 - round + round * math.sin((r - rings + soft) / soft * math.pi / 2)
+	end
+	if not round and rings > 2 then
+		shares = spread(path, options.wide or 0.3, rings)
 	end
 	local spine = Lock.along(path, shares)
 	local wide, thick = options.wide or 0.3, options.thick or 0.5
