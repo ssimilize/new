@@ -28,7 +28,7 @@ At home: the book with nine pages of four lines, Big Mama's promise on the nest,
 worlds have weather; within 15 minutes each world has it once: `order = shuffle(1..9, Rng.seed("weather", floor(now / 900)))`, slot `floor(now / 300) % 3` takes three of them.
 The coat: one of the first nine by `Rng.seed("coat", slot number, place)`; in the last 10 minutes of each UTC day it is `prism` everywhere it storms.
 There is no weather before place 3 is open. Where Storm Season holds there is always a cell. For 5 s after a change the old weather is still accepted.
-**The first storm waits for you**: from the 40th egg on, as long as the player has no coat at all, every dive from place 3 up has a cell (`rain`), whatever the clock says.
+**The first storm waits for you**: from the 40th egg on, as long as the player has no coat at all, every dive has a cell (`thunder`) once place 3 is open, whatever the clock says. Storm Season uses the same coat.
 The forecast shows this slot and the next three; it stands on the ranch from z 2.5 on.
 
 ## API (server)
@@ -41,7 +41,8 @@ type Order = { nest: number, size: number, glow: number, coat: string | false, c
 Eggs:DefaultNest(player, place: number): number
 Eggs:MayPick(player, nest: number, place: number): boolean
 Eggs:Size(place: number): number
-Eggs:Weather(player, place: number, seen: string?): string?  -- coat id; `seen` = what the client saw, for the 5 s of grace
+Eggs:Weather(player, place: number, seen: string?, storm: boolean?): string? -- coat id; `seen` = what the client saw, for the
+                                                             -- 5 s of grace; `storm` = the climb ended under Storm Season
 Eggs:Draw(player, order: Order): Shell                       -- draws, moves her in through Pets:Welcome, keeps the shell
 Eggs:Shell(player): Shell | false                            -- drawn and not opened yet
 Eggs:Hatched(player): number                                 -- eggs ever
@@ -59,8 +60,8 @@ The draw uses `ctx.Rng` on the server when the flight lands. No seed the client 
 | File | Pure | Holds |
 |---|---|---|
 | `src/shared/Config.luau` | yes | odds, sizes, glow, promise, slot lengths. **Extension point: a coat is a row in `content/Coats`** |
-| `src/shared/Rules.luau` | yes | `size(place)`, `odds(size, glow)`, `rarity(odds, roll)`, `defaultNest(place, owned)`, `book(pets)` |
-| `src/shared/Weather.luau` | yes | `at(place, now) -> coat?`, `forecast(now, slots)`, `changesAt(now)` |
+| `src/shared/Rules.luau` | yes | `size(place)`, `odds(size, glow, factor?)`, `rarity(odds, roll)`, `line(nest, rarity)`, `defaultNest(place, has)`, `promise(misses)`, `book(pets)` |
+| `src/shared/Weather.luau` | yes | `at(place, now) -> coat?`, `sky(now) -> { [place] = coat }`, `over(place, now, { open, hatched, coats, storm? })` for one player, `forecast(now, slots)`, `changesAt(now)` |
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | draw, promise, shell |
 | `src/client/init.luau` | no | hatch show, nests on the ladder, weather in the sky |
@@ -73,7 +74,7 @@ The draw uses `ctx.Rng` on the server when the flight lands. No seed the client 
   first, the egg opens by itself on the way. The ladder of nests belongs to the flight's screen; this system gives it the pictures: `Eggs:Card(place)`.
 - **The hatch is only a show.** The pet lives in the save since the landing. Tell `Pets:HidePet(line)` until `Hatched`, or the newborn stands there before the egg is open.
   `profile.Eggs.shell` after a join means: an egg wobbles in the nest at home, same show. Send `Open` when the show has begun.
-- **Odds** are computed on the client with `Rules.odds` at each glow ring; `Weather.at(place, ctx:Now())` gives the clouds and the cell before the server answers.
+- **Odds** are computed on the client with `Rules.odds` at each glow ring; `Weather.over(place, ctx:Now(), who)` with the own save gives the clouds and the cell before the server answers.
 - **Client API**: `Card(place)`, `OddsLabel(size, glow)`, `ShowEgg(shell, cframe)`.
 - **Cues** `Wobbling`, `Cracked`, `Hatched`, `HatchOver`, `WeatherChanged`: darken the ranch and light the cracks, colour by rarity, a sneeze at the end.
 - **Needed from the kit**: a page with four round pictures and shadows, four odds that count up and down, a card with a line's name and rarity. From the stage: spotlight on a

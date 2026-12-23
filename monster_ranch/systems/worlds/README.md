@@ -48,7 +48,7 @@ local reached = ctx:GetSystem("Worlds"):Reach(player, 104.2)
 | File | Pure | Holds |
 |---|---|---|
 | `src/shared/Config.luau` | yes | page bonus, medal steps |
-| `src/shared/Rules.luau` | yes | `opened(before, metres)`, `pageDone(place, owned)`, `medal(share, stars)`, `missing(metres, floor)`: what would have crossed the next floor |
+| `src/shared/Rules.luau` | yes | `opened(before, metres)`, `pageDone(place, owned)`, `medal(caught, of)`, `missing({ metres, rings, ringsOf, beat, kg }) -> { place, metres, by, count }`: the cheapest thing that would have crossed the next floor (`rings`, `beat` in percent, `weight` in kg) |
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | save, `Reach`, pages, medals |
 | `src/client/init.luau` | no | what of the sky is built now, banner |

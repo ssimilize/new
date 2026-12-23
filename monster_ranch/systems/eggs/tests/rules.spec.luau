@@ -1,0 +1,187 @@
+-- Eggs, the rules: sizes, odds, nests, the book and the weather of the whole day.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Rules = t.Shared("Eggs", "Rules")
+	local Weather = t.Shared("Eggs", "Weather")
+	local Config = t.Shared("Eggs", "Config")
+	local Lines = t.Content("Lines")
+	local Coats = t.Content("Coats")
+	local Worlds = t.Content("Worlds")
+
+	local DAY = 86400 * 20000 -- a midnight
+
+	describe("Eggs rules", function()
+		it("the size grows every second place", function()
+			local sizes = {}
+			for place = 1, 10 do
+				table.insert(sizes, Rules.size(place))
+			end
+			expect(sizes).toEqual({ 1, 1, 2, 2, 3, 3, 4, 4, 4, 4 })
+			expect(Rules.size(120)).toBe(4)
+		end)
+
+		it("odds always add up to a hundred, and glow rings are paid by the common ones", function()
+			for size = 1, 4 do
+				local last = nil
+				for glow = 0, 8 do
+					local odds = Rules.odds(size, glow)
+					expect(odds[1] + odds[2] + odds[3] + odds[4]).toBeCloseTo(100, 9)
+					if last then
+						expect(odds[1] < last[1] and odds[3] > last[3] and odds[4] > last[4]).toBe(true)
+						expect(odds[2]).toBe(last[2])
+					end
+					last = odds
+				end
+			end
+			local giant = Rules.odds(4, 8)
+			expect(giant[4]).toBeCloseTo(1.8, 9)
+			expect(giant[3]).toBeCloseTo(27, 9)
+			expect(Rules.odds(4, 99)).toEqual(giant)
+			-- However wild an event: no odds below zero.
+			local wild = Rules.odds(4, 8, 50)
+			expect(wild[1]).toBeCloseTo(0, 9)
+			expect(wild[1] + wild[2] + wild[3] + wild[4]).toBeCloseTo(100, 9)
+		end)
+
+		it("a lower roll is never worse, and both ends are right", function()
+			local odds = Rules.odds(1, 0)
+			expect(Rules.rarity(odds, 0)).toBe(4)
+			expect(Rules.rarity(odds, 0.000999)).toBe(4)
+			expect(Rules.rarity(odds, 0.0011)).toBe(3)
+			expect(Rules.rarity(odds, 0.0399)).toBe(3)
+			expect(Rules.rarity(odds, 0.041)).toBe(2)
+			expect(Rules.rarity(odds, 0.281)).toBe(1)
+			expect(Rules.rarity(odds, 0.9999999)).toBe(1)
+		end)
+
+		it("every nest has a line of every rarity", function()
+			local seen = {}
+			for nest = 1, 9 do
+				for rarity = 1, 4 do
+					local line = Rules.line(nest, rarity)
+					expect(Lines.ById[line].world).toBe(Worlds.List[nest].id)
+					expect(seen[line]).toBe(nil)
+					seen[line] = true
+				end
+			end
+		end)
+
+		it("without a tap the highest nest with a missing line is meant", function()
+			local here = {}
+			local function has(line: string): boolean
+				return here[line] == true
+			end
+			expect(Rules.defaultNest(1, has)).toBe(1)
+			expect(Rules.defaultNest(5, has)).toBe(5)
+			expect(Rules.defaultNest(14, has)).toBe(9)
+			for _, row in Lines.ByWorld.foil do
+				here[row.id] = true
+			end
+			expect(Rules.defaultNest(5, has)).toBe(4)
+			for _, row in Lines.List do
+				here[row.id] = true
+			end
+			expect(Rules.defaultNest(5, has)).toBe(5)
+		end)
+
+		it("the book reads its pages off the pets", function()
+			local empty = Rules.book({})
+			expect(#empty.pages).toBe(9)
+			expect(empty.found).toBe(0)
+			local pets = {}
+			for _, row in Lines.List do
+				pets[row.id] = { coats = { "frost" } }
+			end
+			pets.staticat.coats = { "frost", "prism" }
+			local full = Rules.book(pets)
+			expect(full.found).toBe(36)
+			expect(full.coats).toBe(37)
+			expect(full.pages[1].lines).toEqual({ "staticat", "budling", "inklet", "cometkit" })
+			expect(full.pages[1].coats).toBe(5)
+		end)
+	end)
+
+	describe("Weather", function()
+		it("three worlds at a time, and all nine once within fifteen minutes", function()
+			for round = 0, 200 do
+				local start = DAY + round * 900
+				local seen, count = {}, 0
+				for slot = 0, 2 do
+					local now = start + slot * 300 + 17
+					local storms = 0
+					for place, coat in Weather.sky(now) do
+						expect(seen[place]).toBe(nil)
+						expect(Coats.ById[coat] ~= nil).toBe(true)
+						seen[place] = true
+						storms += 1
+						count += 1
+					end
+					expect(storms).toBe(3)
+				end
+				expect(count).toBe(9)
+			end
+		end)
+
+		it("is the same for the same second and changes on the five minutes", function()
+			for index = 0, 40 do
+				local now = DAY + 1234 + index * 311
+				local place = index % 9 + 1
+				expect(Weather.at(place, now)).toBe(Weather.at(place, now))
+				local to = Weather.changesAt(now)
+				expect(to > now and to - now <= 300 and to % 300 == 0).toBe(true)
+				expect(Weather.at(place, to - 0.01)).toBe(Weather.at(place, now))
+			end
+		end)
+
+		it(
+			"prism in the last ten minutes of the day and only then, and every other coat has its turn",
+			function()
+				local seen = {}
+				for minute = 0, 24 * 60 * 6 - 1 do
+					local now = DAY + minute * 60 + 30
+					local late = minute % 1440 >= 1430
+					for _, coat in Weather.sky(now) do
+						expect(coat == "prism").toBe(late)
+						seen[coat] = true
+					end
+				end
+				expect(t.Package("TableUtil").count(seen)).toBe(#Coats.List)
+			end
+		)
+
+		it("the forecast is what will be", function()
+			local now = DAY + 777
+			local slots = Weather.forecast(now, 3)
+			expect(#slots).toBe(4)
+			expect(slots[1].from <= now and slots[1].to > now).toBe(true)
+			for _, slot in slots do
+				for place = 1, 9 do
+					expect(slot.sky[place]).toBe(Weather.at(place, slot.from + 1))
+				end
+			end
+		end)
+
+		it("closed worlds have none, the first storm waits, and Storm Season always has one", function()
+			local now, calm, stormy = DAY + 100, nil, nil
+			for place = 1, 9 do
+				if Weather.at(place, now) then
+					stormy = place
+				else
+					calm = place
+				end
+			end
+			local new = { open = 2, hatched = 60, coats = 0 }
+			expect(Weather.over(stormy, now, new)).toBe(nil)
+			local young = { open = 3, hatched = 38, coats = 0 }
+			expect(Weather.over(stormy, now, young)).toBe(Weather.at(stormy, now))
+			expect(Weather.over(calm, now, young)).toBe(nil)
+			local ready = { open = 3, hatched = Config.FIRST_COAT_EGG - 1, coats = 0 }
+			expect(Weather.over(calm, now, ready)).toBe("thunder")
+			expect(Weather.over(stormy, now, ready)).toBe(Weather.at(stormy, now))
+			expect(Weather.over(calm, now, { open = 9, hatched = 90, coats = 1 })).toBe(nil)
+			expect(Weather.over(calm, now, { open = 13, hatched = 90, coats = 1, storm = true })).toBe(
+				"thunder"
+			)
+		end)
+	end)
+end

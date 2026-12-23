@@ -49,8 +49,9 @@ type Plan = { id: number, seed: number, by: string, base: number, top: number, c
 type Result = { id: number, by: string, left: boolean, metres: number, place: number, record: boolean,
 	stars: number, plain: number, caught: number, of: number, rings: number, ringsOf: number, run: number,
 	fevers: number, duets: { string }, full: boolean, jumpers: { string }, crew: { string }, nest: number, size: number,
-	glow: number, coat: string | false, bullseye: boolean, counts: boolean, rules: { [string]: number },
-	egg: any }                        -- duets = lines that took part; rules = share of stars caught under each sky rule; egg = Shell
+	glow: number, coat: string | false, bullseye: boolean, counts: boolean,
+	rules: { [string]: { caught: number, of: number } },
+	egg: any }                        -- duets = lines that took part; rules = star places under each sky rule; egg = Shell
 
 Flight:Next(player): { id: number, seed: number }          -- what session.Flight.next shows
 Flight:Spend(player): { id: number, seed: number }         -- takes it and deals the next one
