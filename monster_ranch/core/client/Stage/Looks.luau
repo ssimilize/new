@@ -9,7 +9,8 @@
 	                    the smallest bit of it would cover the painted sky
 	  bloom, bloomSize, bloomFrom                  rays                sunbeams
 	  light, contrast, colour, tint                colour correction (colour = saturation)
-	  blurFar, blurNear, focus, sharp              depth of field
+	  blurFar, blurNear, focus, sharp              depth of field. blurFar stays 0 in every look: it smears the painted
+	                    sky, which is always the farthest thing. For a close-up only, with Light:Push
 	  top, high, low, ground                       the air: overhead, above the horizon, at it, below it. The painters of
 	                    Sky/ begin with them; wash (0 to 1) is how much of them lies over the painted sky
 	  stars             0 to 1, painted in         sun, sunGlow   the light around the sun     sunSize   0 = it has gone
@@ -193,8 +194,6 @@ local OWN: { [string]: any } = {
 		bloom = 0.6,
 		bloomFrom = 1.2,
 		bloomSize = 40,
-		blurFar = 0.35,
-		sharp = 110,
 		sunGlow = 0.9,
 		exposure = -0.08,
 	},
@@ -310,8 +309,6 @@ local RULES: { [string]: any } = {
 		bloom = 0.8,
 		bloomFrom = 1.1,
 		tint = rgb(0xFFEBC4),
-		blurFar = 0.3,
-		sharp = 90,
 	},
 	-- Violet lid, a strip of yellow under it, no shadows but in the flash.
 	storm = {

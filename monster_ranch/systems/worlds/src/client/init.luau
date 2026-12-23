@@ -59,6 +59,12 @@ function Worlds:Items(number: number): Any
 	return ctx.World.Stack:Items(number)
 end
 
+-- Paints the sky of a place before the player gets there: about a second of work, a little of it in every frame.
+local function ahead(number: number)
+	local zone = Laws.zone(number)
+	ctx.Stage.Ahead(artOf(number), if zone > 0 then zone else nil)
+end
+
 -- ─── A new place ─────────────────────────────────────────────────────────────────
 
 -- Light, dust, music, interface. `seconds` for the light.
@@ -132,6 +138,11 @@ function Worlds:Begin(newWay: Any, options: Any)
 		end
 	end
 	sortGates()
+	for index, gate in gates do
+		if not gate.quick or index == #gates then -- nobody sees the skies of the warp
+			ahead(gate.place)
+		end
+	end
 	enter(1, 0.3)
 	vista:Leave()
 	ctx.World.Stack:On(way)
@@ -206,6 +217,7 @@ function Worlds:Home()
 	ctx.World.Stack:Show(0)
 	enter(1, 0.4)
 	vista:Come()
+	ahead(open + 1)
 end
 
 -- The place the player is in, for screens.
@@ -242,6 +254,11 @@ function Worlds.Start()
 	ctx.Store:WhenReady(function()
 		vista:At(Sky.plot(ctx.Store:Get("session.Ranch.plot") or 1))
 		vista:Come()
+		-- While the player looks round at home: every sky that is known, and the next one.
+		local known = ctx.Store:Get("profile.Worlds.open") or 1
+		for number = 2, math.min(known + 1, #WorldList) do
+			ahead(number)
+		end
 	end)
 	ctx:OnStep(step, { name = "Gates" })
 end

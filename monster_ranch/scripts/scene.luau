@@ -153,8 +153,8 @@ local FACES = {
 	Right = { 0, 90 },
 	Back = { 0, 180 },
 	Left = { 0, -90 },
-	Up = { 90, 0 },
-	Down = { -90, 0 },
+	Up = { 90, 90 }, -- as the engine turns them, see Canvas:_cap
+	Down = { -90, 90 },
 }
 local FAR = 1500
 local function hangSky()

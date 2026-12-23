@@ -33,9 +33,10 @@ local Suns = require(script.Suns)
 local Sky = {}
 Sky.__index = Sky
 
--- By quality: pixels along the edge of a face, and how many finished skies stay in memory (3.6 MB each at 512).
+-- By quality: pixels along the edge of a face, and how many finished skies stay in memory (3.6 MB each at 512). All
+-- nine worlds and one zone: a flight passes them on the way up and again on the way down.
 Sky.SIDES = { 256, 512, 512 }
-Sky.KEEP = { 10, 6, 10 }
+Sky.KEEP = { 10, 10, 10 }
 
 local WANTED, LATER = 0.003, 0.001 -- seconds of a frame
 local FACES = { "Front", "Back", "Left", "Right", "Up", "Down" }

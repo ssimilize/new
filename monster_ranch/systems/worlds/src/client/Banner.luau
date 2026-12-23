@@ -96,7 +96,17 @@ function Banner.Big(ctx: Any, place: number, hold: number)
 				BackgroundTransparency = 1,
 				LayoutOrder = index,
 				Rotation = if index % 2 == 0 then 4 else -4,
-				Children = { scale, UI.Text({ Text = letter, Raw = true, Style = "huge", On = "sky" }) },
+				Children = {
+					scale,
+					UI.Text({
+						Text = letter,
+						Raw = true,
+						Style = "huge",
+						On = "sky",
+						Size = UDim2.fromScale(0, 1),
+						AutomaticSize = Enum.AutomaticSize.X, -- a share of a box that asks its content would be nothing
+					}),
+				},
 			})
 		end
 		return Make("Frame", {

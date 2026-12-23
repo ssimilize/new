@@ -21,6 +21,7 @@ local AssetService = game:GetService("AssetService")
 local RunService = game:GetService("RunService")
 
 local MemoryBudget = require(script.Parent.Parent.MemoryBudget)
+local Glow = require(script.Parent.Glow)
 local Recipes = require(script.Parent.Recipes)
 local Shape = require(script.Parent.Parent.Shape)
 
@@ -156,7 +157,9 @@ function Bake:_piece(piece: Any): BasePart
 	)
 	self:_rest(true)
 	settle(part)
-	part.Color = Color3.new(1, 1, 1) -- the paint of the vertices is multiplied with it; new parts are grey
+	-- The paint of the vertices is multiplied with it; new parts are grey.
+	local share = Glow.of(piece.material, piece.light)
+	part.Color = Color3.new(share, share, share)
 	part.Material = (Enum.Material :: Any)[piece.material]
 	part.Transparency, part.Reflectance = piece.transparency, piece.reflectance
 	local size, centre = piece.mesh.size, piece.mesh.centre
@@ -199,7 +202,8 @@ function Bake.plain(plain: { Any }): { BasePart }
 		settle(part)
 		part.Material = (Enum.Material :: Any)[one.material]
 		part.Transparency = one.transparency
-		part.Color = Shape.Colour.color3(one.colour)
+		local colour = Shape.Colour.color3(one.colour)
+		part.Color = if one.material == "Neon" then Glow.colour(colour, true) else colour
 		part.TopSurface, part.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 		if one.kind == "rod" then
 			part.Shape = Enum.PartType.Cylinder

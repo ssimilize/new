@@ -134,6 +134,18 @@ for _, id in ids do
 	end
 end
 
+do -- a file named twice, or a folder in two spellings (Windows finds both), runs once
+	local known, once = {}, {}
+	for _, file in files do
+		local key = string.lower(file)
+		if not known[key] then
+			known[key] = true
+			table.insert(once, file)
+		end
+	end
+	files = once
+end
+
 local times: { [string]: number } = {}
 if fs.isFile(TIMES) then
 	local ok, saved = pcall(serde.decode, "json", fs.readFile(TIMES))

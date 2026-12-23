@@ -968,8 +968,70 @@ function ClientHarness:Store(path: string)
 end
 
 -- Errors and warnings that indicate bugs (ignores warnings listed in `allow` patterns).
+--[[
+	Boxes on the screen that take their width (or height) from their content while nothing in them has one: a child whose
+	size is a share of the box adds nothing, so the engine draws both with no width at all, and scaled text in there shrinks
+	to its smallest size. The mock measures no text, so this is found by the numbers.
+]]
+function ClientHarness:Hollow(): { string }
+	local list = {}
+	local function gives(child: any, axis: string): boolean
+		local auto = child.AutomaticSize.Name
+		return child.Visible and (child.Size[axis].Offset > 0 or auto == axis or auto == "XY")
+	end
+	local function look(thing: any)
+		if thing:IsA("GuiObject") then
+			if not thing.Visible then
+				return
+			end
+			local auto = thing.AutomaticSize.Name
+			for _, axis in { "X", "Y" } do
+				local own = thing.Size[axis]
+				if
+					(auto == axis or auto == "XY")
+					and own.Scale == 0
+					and own.Offset == 0
+					and not thing:IsA("TextLabel")
+				then
+					local children, wide = 0, thing:IsA("TextButton") and thing.Text ~= ""
+					for _, child in thing:GetChildren() do
+						if child:IsA("GuiObject") and child.Visible then
+							children += 1
+							wide = wide or gives(child, axis)
+						end
+					end
+					if children > 0 and not wide then
+						table.insert(
+							list,
+							string.format(
+								"%s has no %s",
+								thing:GetFullName(),
+								if axis == "X" then "width" else "height"
+							)
+						)
+					end
+				end
+			end
+		elseif thing:IsA("LayerCollector") and not thing.Enabled then
+			return
+		end
+		for _, child in thing:GetChildren() do
+			look(child)
+		end
+	end
+	if self.playerGui then
+		for _, gui in self.playerGui:GetChildren() do
+			look(gui)
+		end
+	end
+	return list
+end
+
 function ClientHarness:Problems(allow: { string }?)
 	local list = {}
+	for _, box in self:Hollow() do
+		table.insert(list, "layout: " .. box)
+	end
 	for _, e in self.world.errors do
 		table.insert(list, "error: " .. e)
 	end

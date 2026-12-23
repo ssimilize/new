@@ -783,7 +783,8 @@ function Canvas:_side(side: number, turned: number): buffer
 	return out
 end
 
--- up: 1 overhead, -1 underfoot. Seen from below with the head towards +Z (overhead) or -Z (underfoot).
+-- up: 1 overhead, -1 underfoot. Measured in Studio with a sky of compass lines: overhead the top edge of the picture
+-- meets the face towards +X, underfoot the one towards -X, and neither is mirrored.
 function Canvas:_cap(side: number, up: number): buffer
 	local wide, tall, unit, px = self.Wide, self.Tall, self.Unit, self._px
 	local out = buffer.create(side * side * 4)
@@ -793,8 +794,7 @@ function Canvas:_cap(side: number, up: number): buffer
 			local u = (x + 0.5) / side * 2 - 1
 			local flat = sqrt(u * u + v * v)
 			local el = up * deg(atan2(1, flat))
-			-- Overhead the picture's top edge meets the back face, underfoot the front face.
-			local az = deg(atan2(u, if up > 0 then -v else v)) % 360
+			local az = (deg(atan2(u, if up > 0 then -v else v)) - 90) % 360
 			local row = clamp((90 - el) * unit - 0.5, 0, tall - 1.001)
 			local column = (az * unit - 0.5) % wide
 			local r0, x0 = floor(row), floor(column)

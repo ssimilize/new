@@ -204,10 +204,17 @@ function Dump:_part(out, rec)
 		end
 	end
 	local class = rec.class.Name
+	local colour: any = get(rec, "Color")
+	if name(get(rec, "Material")) == "Neon" then -- it shines brighter than its colour, see packages/Craft/Glow
+		local function lit(x: number): number
+			return math.min(1, x / 0.56)
+		end
+		colour = { R = lit(colour.R), G = lit(colour.G), B = lit(colour.B) }
+	end
 	local part: any = {
 		cf = frame(rec.props.CFrame or CFrame.identity),
 		s = v3(get(rec, "Size")),
-		c = rgb(get(rec, "Color")),
+		c = rgb(colour),
 		m = name(get(rec, "Material")),
 		t = transparency,
 		r = get(rec, "Reflectance"),

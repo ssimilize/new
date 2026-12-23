@@ -10,7 +10,8 @@
 	The shape comes painted with its own flat colours and nothing else: a craft paints the light, adds what is typical
 	for it and picks the material. A piece is what becomes one MeshPart:
 		{ shape, material = "SmoothPlastic", transparency = 0, reflectance = 0, light = nil or true, blink = nil or 1..3 }
-	light = it glows (Neon); blink = its place in a running row of lamps (World.Life).
+	light = it glows (Neon); blink = its place in a running row of lamps (World.Life). Neon is dimmed by itself so that it
+	keeps its colour (Glow.luau): paint it in the colour it shall have, and give shapes that must be read a solid body.
 
 	Options every craft knows: unit = how big "big" is for this thing, in studs (default: the mean of its three
 	sizes): lines, threads and strokes follow it. seed. Each craft's own options stand at its function.
@@ -32,7 +33,7 @@ export type Piece = {
 	blink: number?,
 }
 
-local Craft = { Details = Details }
+local Craft = { Details = Details, Glow = require(script.Glow) }
 
 local function piece(shape: Any, material: string, more: any?): Piece
 	local out: Any = { shape = shape, material = material, transparency = 0, reflectance = 0 }
