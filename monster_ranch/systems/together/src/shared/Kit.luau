@@ -272,4 +272,171 @@ recipes["toon/five_glove"] = function(make)
 	return make.Craft.toon(glove, { unit = 2.2, strokes = 0, line = 0.09, seed = 3 })
 end
 
+-- ─── For those who wait ─────────────────────────────────────────────────────────────
+
+-- White: Put gives it a colour. Its top is at y = 1.15.
+recipes["toon/plaza_cushion"] = function(make)
+	local Shape = make.Shape
+	local cushion = Shape.lathe(
+		{ { 0, 0 }, { 1.7, 0.05 }, { 2.05, 0.5 }, { 1.8, 1.05 }, { 0.5, 1.12 }, { 0, 0.98 } },
+		{ sides = 12, smooth = 1, colour = WHITE }
+	)
+	cushion:Add(Shape.ball(Vector3.new(0.6, 0.3, 0.6), 2):Paint(0xD8D2E8):Minor(), 0, 1.06, 0)
+	for index = 0, 3 do
+		local a = index / 4 * 2 * math.pi + 0.4
+		cushion:Add(
+			Shape.ball(Vector3.new(0.5, 0.5, 0.5), 1):Paint(0xD8D2E8),
+			math.cos(a) * 2.05,
+			0.5,
+			math.sin(a) * 2.05
+		)
+	end
+	return make.Craft.toon(cushion, { unit = 3, strokes = 0, line = 0.08, seed = 2 })
+end
+
+recipes["toon/plaza_fire"] = function(make)
+	local Shape = make.Shape
+	local fire = Shape.lathe(
+		{ { 0, 0 }, { 1.9, 0 }, { 1.6, 0.25 }, { 0, 0.3 } },
+		{ sides = 9, colour = 0x6B4A3A }
+	)
+	for index = 0, 7 do
+		local a = index / 8 * 2 * math.pi
+		local size = 0.95 + 0.22 * math.sin(index * 2.3)
+		fire:Add(
+			Shape.ball(Vector3.new(size, size * 0.8, size), 1, 2.4)
+				:Paint(if index % 3 == 0 then 0xB9B2E6 elseif index % 3 == 1 then 0xF2EEFF else 0xE9A9A0),
+			math.cos(a) * 2.15,
+			0.28,
+			math.sin(a) * 2.15
+		)
+	end
+	for index = 0, 2 do
+		local a = index / 3 * 2 * math.pi + 0.5
+		fire:Add(Shape.tube({
+			{ math.cos(a) * 1.5, 0.3, math.sin(a) * 1.5 },
+			{ -math.cos(a) * 0.35, 1.5, -math.sin(a) * 0.35 },
+		}, 0.34, { sides = 6, cap = "round", colour = WOOD }))
+	end
+	return make.Craft.toon(fire, { unit = 3, strokes = 0, line = 0.08, seed = 7 })
+end
+
+-- With a face: it is glad about everybody who sits down.
+recipes["toon/plaza_flame"] = function(make)
+	local Shape = make.Shape
+	local function tongue(size: number, colour: number): any
+		return Shape.lathe(
+			{ { 0, 0 }, { 0.72, 0.25 }, { 0.98, 0.9 }, { 0.72, 1.7 }, { 0.3, 2.45 }, { 0, 3, true } },
+			{ sides = 9, smooth = 1, colour = colour }
+		):Scale(size, size, size)
+	end
+	local flame = tongue(1, 0xFF8A2B)
+	flame:Add(tongue(0.55, 0xFF6A3D):Turn(0, 0, -16), 0.75, 0.05, 0)
+	flame:Add(tongue(0.5, 0xFF6A3D):Turn(0, 0, 18), -0.75, 0.05, -0.1)
+	flame:Add(Shape.ball(Vector3.new(1.2, 1.5, 0.5), 2):Paint(0xFFD95A):Minor(), 0, 0.85, 0.72)
+	for _, side in { -1, 1 } do
+		flame:Add(Shape.ball(Vector3.new(0.22, 0.32, 0.16), 2):Paint(INK):Minor(), side * 0.27, 1.05, 0.98)
+	end
+	flame:Add(Shape.tube({ { -0.18, 0.76, 0.98 }, { 0, 0.66, 1.02 }, { 0.18, 0.76, 0.98 } }, 0.05, {
+		sides = 4,
+		smooth = 2,
+		colour = INK,
+	}):Minor())
+	return make.Craft.toon(flame, { unit = 2, strokes = 0, line = 0.07, seed = 1 })
+end
+
+-- Two frames under one roof. Left: 8.6 x 6.4 around (-5.4, 5.9); right: 11 x 6.4 around (5.2, 5.9); both at z = 0.42.
+recipes["toon/plaza_wall"] = {
+	landmark = true,
+	make = function(make)
+		local Shape = make.Shape
+		local wall =
+			Shape.box(Vector3.new(22.4, 7.6, 0.6), { round = 0.2, steps = 1, cells = 2, colour = WOOD })
+				:Move(0, 5.9, 0)
+		wall:Add(Shape.box(Vector3.new(8.6, 6.4, 0.3), { colour = CREAM }), -5.6, 5.9, 0.27)
+		wall:Add(Shape.box(Vector3.new(11, 6.4, 0.3), { colour = CREAM }), 5, 5.9, 0.27)
+		for _, x in { -10.4, -0.9, 10.4 } do
+			wall:Add(Shape.tube({ { x, 0, -0.5 }, { x, 9.4, -0.5 } }, 0.5, { sides = 7, colour = RED }))
+			wall:Add(Shape.ball(Vector3.new(1.5, 1.5, 1.5), 2):Paint(GOLD), x, 9.9, -0.5)
+		end
+		-- Pennants from post to post.
+		for part = 0, 1 do
+			local from, to = if part == 0 then -10.4 else -0.9, if part == 0 then -0.9 else 10.4
+			for index = 0, 5 do
+				local u = (index + 0.5) / 6
+				local x = from + (to - from) * u
+				local y = 10 - 1.1 * 4 * u * (1 - u)
+				local flag = Shape.slab({ { -0.62, 0 }, { 0, -1.2 }, { 0.62, 0 } }, 0.14, {
+					colour = ({ RED, GOLD, BLUE, PINK, GREEN, CREAM })[index % 6 + 1],
+				})
+				wall:Add(flag, x, y, 0.2)
+			end
+		end
+		return make.Craft.toon(wall, { unit = 6, line = 0.1, strokes = 2, seed = 5 })
+	end,
+}
+
+-- What floats in the bubble of bubble tag: two hearts crosswise, so it is a heart from every side.
+recipes["toon/plaza_heart"] = function(make)
+	local Shape = make.Shape
+	local heart = Shape.slab(Shape.Outline.heart(1.5, 12), 0.7, { puff = 0.5, colour = 0xFF5C8A })
+	heart:Add(Shape.slab(Shape.Outline.heart(1.5, 12), 0.7, { puff = 0.5, colour = 0xFF5C8A }):Turn(0, 90, 0))
+	return make.Craft.toon(heart, { unit = 2, strokes = 0, line = 0.1, seed = 6 })
+end
+
+-- A drum of a pad. Its top is at y = 1.3.
+recipes["toon/plaza_pad"] = function(make)
+	local Shape = make.Shape
+	local pad = Shape.lathe({
+		{ 0, 0 },
+		{ 3.9, 0 },
+		{ 3.9, 0.3 },
+		{ 3.6, 0.45 },
+		{ 3.6, 0.95 },
+		{ 3.8, 1.1 },
+		{ 3.5, 1.3 },
+		{ 0, 1.3 },
+	}, { sides = 14, colour = BLUE })
+	pad:Add(
+		Shape.slab(Shape.Outline.star(5, 2.3, 1.2, 0.3), 0.2, { puff = 0.2, colour = GOLD }):Turn(-90, 0, 0),
+		0,
+		1.32,
+		0
+	)
+	for index = 0, 6 do
+		local a = index / 7 * 2 * math.pi
+		pad:Add(
+			Shape.ball(Vector3.new(0.6, 0.6, 0.3), 2):Paint(CREAM):Minor():Turn(0, 90 - math.deg(a), 0),
+			math.cos(a) * 3.6,
+			0.7,
+			math.sin(a) * 3.6
+		)
+	end
+	return make.Craft.toon(pad, { unit = 5, strokes = 0, line = 0.09, seed = 3 })
+end
+
+-- Its string ends at the origin: it holds a pet by the scruff.
+recipes["toon/plaza_balloon"] = function(make)
+	local Shape = make.Shape
+	local balloon = Shape.tube(
+		{ { 0, 0, 0 }, { 0.12, 1.4, 0 }, { 0, 2.8, 0 } },
+		0.07,
+		{ sides = 4, smooth = 1, colour = INK }
+	)
+	balloon:Add(Shape.ball(Vector3.new(3, 3.5, 3), 3):Paint(RED), 0, 4.6, 0)
+	balloon:Add(
+		Shape.ball(Vector3.new(0.55, 0.9, 0.3), 2):Paint(WHITE):Minor():Turn(0, 0, 25),
+		-0.72,
+		5.4,
+		1.16
+	)
+	balloon:Add(
+		Shape.lathe({ { 0.36, 0 }, { 0.1, 0.4 }, { 0, 0.4 } }, { sides = 6, colour = RED }),
+		0,
+		2.6,
+		0
+	)
+	return make.Craft.toon(balloon, { unit = 3, strokes = 0, line = 0.08, seed = 4 })
+end
+
 return recipes

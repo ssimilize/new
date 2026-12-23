@@ -49,6 +49,12 @@ return function(T, Content)
 			Heart = { args = T.struct({ line = line }), rate = 3 },
 			-- I fly along on the owner's next jump; user nil = no
 			Along = { args = T.struct({ user = T.optional(T.userId) }), rate = 2 },
+			-- One of my pets onto the tower; x = hundredths of half the width below -> { x } where she stands
+			Stack = { args = T.struct({ line = line, x = T.integer(-100, 100) }), rate = 2 },
+			-- I play bubble tag, or no more
+			Tag = { args = T.struct({ on = T.boolean }), rate = 3 },
+			-- I had the bubble and touched somebody
+			Pass = { args = T.struct({ user = T.userId }), rate = 4 },
 		},
 		Events = {
 			"Helped", -- { stars, metres, name, line, mine }: mine = I was the helper
@@ -61,12 +67,15 @@ return function(T, Content)
 			"Hand", -- { user, to }
 			"Clap", -- { a, b }
 			"Stuck", -- { user, name, sticker, heart }: on my ranch
+			"Popped", -- { user, name }: the bubble is gone, this one gets the hearts
 			"Aboard", -- { user, plan }: the owner jumped, I am in the air too
 		},
 		Topics = {
 			"Helped", -- player = the helper, { owner, stars }
 			"GreatOver", -- player = a rider, { riders, order, last }
 			"CourseDone", -- { week, points, share, medal, new }
+			"TowerBuilt", -- player = who has a pet in a full tower, { pets }
+			"TagPlayed", -- player, { players }: a round of bubble tag to its end
 			"StickerLeft", -- player = the visitor, { owner, sticker }
 		},
 		Cues = {

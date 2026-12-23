@@ -41,8 +41,8 @@ return function(s)
 		figures[index] = s:Avatar(at)
 		return figures[index]
 	end
-	c.character:PivotTo(Spots.PLAZA * CFrame.new(-14, 3, 24))
-	view(Vector3.new(0, 14, 2), Vector3.new(-4, 3, 48), 66)
+	c.character:PivotTo(Spots.PLAZA * CFrame.new(-4, 3, 14))
+	view(Vector3.new(0, 16, -14), Vector3.new(0, 3, 34), 70)
 	s:Step(2)
 	s:Shot("the garden")
 
@@ -54,10 +54,13 @@ return function(s)
 	stand(1, c.character.PrimaryPart.CFrame * CFrame.new(0, -3, 0))
 	stand(2, Spots.cushion(5, 7) * CFrame.new(0, 0, 0))
 	parts.circle.count = 1
-	view(Vector3.new(-30, 10, 16), Vector3.new(-25, 2, 42), 62)
+	view(Vector3.new(-16, 10, 6), Vector3.new(-21, 2, 32), 62)
 	s:Step(1.2)
 	s:Shot("by the fire")
-	view(Vector3.new(-22, 7, 34), Vector3.new(-27, 5.6, 58), 60)
+	view(Vector3.new(-23.5, 4.6, 36.5), Vector3.new(-20, 2.4, 27), 60)
+	s:Step(0.4)
+	s:Shot("the flame")
+	view(Vector3.new(-14, 7, 17), Vector3.new(-25, 5.6, 40), 60)
 	s:Step(0.3)
 	s:Shot("the wall")
 	c.world:Run(function()
@@ -70,7 +73,7 @@ return function(s)
 		h:Call(players[(index - 1) % 4 + 2], "Together.Stack", { line = LINES[index], x = x })
 		s:Step(1)
 	end
-	s:Camera(lookAt(Spots.PLAZA * Vector3.new(18, 14, 8), Spots.PLAZA * Vector3.new(24, 11, 38)), 62)
+	s:Camera(lookAt(Spots.PLAZA * Vector3.new(10, 14, 0), Spots.PLAZA * Vector3.new(15, 11, 31)), 62)
 	s:Step(0.3)
 	s:Shot("five pets")
 	c.world:Run(function()
@@ -97,7 +100,13 @@ return function(s)
 	getmetatable(parts.catch).Who = function(user)
 		for index = 1, 3 do
 			if players[index].UserId == user then
-				return if index == 1 then c.character.PrimaryPart else figures[index].PrimaryPart
+				return if index == 1
+					then c.character.PrimaryPart
+					else {
+						Position = Spots.PLAZA
+							* (if index == 2 then Vector3.new(-6, 3, 22) else Vector3.new(10, 3, 28)),
+						Parent = true,
+					}
 			end
 		end
 		return nil
@@ -110,6 +119,8 @@ return function(s)
 	view(Vector3.new(14, 11, -4), Vector3.new(0, 4, 22), 62)
 	s:Step(2.2)
 	s:Shot("bubble tag")
-	s:Step(48.2)
+	s:Step(41)
+	s:Shot("it trembles")
+	s:Step(7.6)
 	s:Shot("pop")
 end

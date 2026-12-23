@@ -38,6 +38,16 @@ return function(t)
 			assert(here[row.user], "a musician of somebody who is gone")
 			assert(not seats[row.user .. row.line], "one pet in two places: " .. part)
 		end
+		for _, row in global.Together.tower.rows do
+			assert(here[row.user], "a pet of somebody who is gone in the tower")
+		end
+		local tag, playing = global.Together.tag, 0
+		for who, row in tag and tag.players or {} do
+			assert(here[row.user] and not global.Flight.flyers[who], "plays tag and is not here")
+			playing += 1
+		end
+		assert(not tag or not tag.it or (playing >= 2 and tag.players["u" .. tag.it]), "a bubble over nobody")
+		assert(not tag or playing > 0, "a game of nobody")
 		local stick = global.Band.stick
 		assert(not stick or here[stick.user], "the stick of somebody who is gone")
 		for _, run in global.Rides.races do
@@ -106,6 +116,15 @@ return function(t)
 				end,
 				function()
 					return "Together.Five", { user = rng:Pick(kids).UserId }
+				end,
+				function(kid)
+					return "Together.Stack", { line = line(kid), x = rng:Int(-60, 60) }
+				end,
+				function()
+					return "Together.Tag", { on = rng:Chance(0.8) }
+				end,
+				function()
+					return "Together.Pass", { user = rng:Pick(kids).UserId }
 				end,
 				-- What a cheat would try first.
 				function()

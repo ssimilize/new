@@ -16,8 +16,8 @@
 		"Together:Hearts(player) -> number that wait to be given to a pet"
 	],
 	"events": [
-		"Topics Helped, GreatOver, CourseDone, StickerLeft",
-		"Actions Help, Decline, Join, Side, Course, Way, Wave, Five, Sticker, Heart, Along"
+		"Topics Helped, GreatOver, CourseDone, StickerLeft, TowerBuilt, TagPlayed",
+		"Actions Help, Decline, Join, Side, Course, Way, Wave, Five, Sticker, Heart, Along, Stack, Tag, Pass"
 	],
 	"extension_points": [
 		"src/shared/Config.luau: stickers, medals, times"
@@ -26,6 +26,6 @@
 	"budget": {
 		"luau_heap_mb": 2,
 		"instances": 400,
-		"note": "client: plaza seesaw, seven companions, five ghosts, stickers"
+		"note": "client: plaza seesaw, seven companions, five ghosts, stickers, a tower of ten small pets"
 	}
 }

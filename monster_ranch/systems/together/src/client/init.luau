@@ -22,6 +22,9 @@ local Spots = require(shared.Spots)
 
 local Ask = require(script.Ask)
 local Bubble = require(script.Bubble)
+local Catch = require(script.Catch)
+local Circle = require(script.Circle)
+local Games = require(script.Games)
 local Gather = require(script.Gather)
 local Hello = require(script.Hello)
 local Hud = require(script.Hud)
@@ -29,7 +32,9 @@ local Mates = require(script.Mates)
 local Names = require(script.Names)
 local Near = require(script.Near)
 local Plaza = require(script.Plaza)
+local Tower = require(script.Tower)
 local Visit = require(script.Visit)
+local Wall = require(script.Wall)
 local Weekly = require(script.Weekly)
 
 local Together = { Name = "Together", Screens = { "Plaza" } } :: any
@@ -37,6 +42,7 @@ local Together = { Name = "Together", Screens = { "Plaza" } } :: any
 local ctx: any
 local world: any
 local plaza: any, bubble: any, mates: any, gather: any, weekly: any, visit: any, hello: any, names: any
+local circle: any, tower: any, catch: any, wall: any -- for those who wait
 local rings: { number } = {}
 local sideAt = 0
 local looked = 0
@@ -49,6 +55,7 @@ local live = {
 	Company = Live.Value(false), -- somebody near enough to see a wave
 	Away = Live.Value(false), -- not on the own ranch
 	Busy = Live.Value(false),
+	Plaza = Live.Value(false), -- on the plaza
 }
 
 local function peek(value: any): any
@@ -167,6 +174,7 @@ local function look()
 	put(live.Close, close)
 	put(live.Company, company)
 	local home = world.plot:PointToObjectSpace(feet)
+	put(live.Plaza, (Spots.PLAZA:PointToObjectSpace(feet) - Vector3.new(0, 0, 10)).Magnitude < 75)
 	put(live.Away, math.abs(home.X) > 70 or math.abs(home.Z) > 70)
 end
 
@@ -180,6 +188,9 @@ local function step(real: number)
 	names:Step()
 	visit:Step(real)
 	hello:Step(real)
+	circle:Step(dt)
+	tower:Step(dt)
+	catch:Step(real)
 	tell(Near.now(ctx))
 	looked -= real
 	if looked <= 0 then
@@ -252,6 +263,9 @@ local function news()
 			local index = visit:PlotOf(way.user)
 			weekly:Aboard(way.plan, if index then Sky.plot(index) else world.plot)
 		end,
+		Popped = function(who: any)
+			catch:Popped(who)
+		end,
 		Helped = function(sum: any)
 			if sum.mine then
 				UI.Toast({
@@ -312,8 +326,19 @@ local function open()
 	weekly = Weekly.new(world, plaza, mates, bubble)
 	visit = Visit.new(world, bubble)
 	hello = Hello.new(world)
+	circle = Circle.new(world)
+	tower = Tower.new(world)
+	catch = Catch.new(world)
+	wall = Wall.new(world)
 	news()
 	Hud(ctx, Together, live, { visit = visit, hello = hello, weekly = weekly })
+	Games(ctx, { circle = circle, tower = tower, catch = catch, live = live })
+	ctx.Store:Watch("global.Together.tower", function(now)
+		tower:Sync(now)
+	end)
+	ctx.Store:Watch("global.Together.tag", function(now)
+		catch:Sync(now)
+	end)
 	ctx.Cue:Subscribe("Flight.Ring", function()
 		local now = Near.now(ctx)
 		if now and now.plan.by == "great" then
@@ -347,6 +372,10 @@ local function open()
 		names:Clear()
 		visit:Destroy()
 		hello:Destroy()
+		circle:Destroy()
+		tower:Destroy()
+		catch:Destroy()
+		wall:Destroy()
 		plaza:Destroy()
 		folder:Destroy()
 	end)
@@ -390,6 +419,10 @@ function Together:_parts(): any
 		visit = visit,
 		hello = hello,
 		names = names,
+		circle = circle,
+		tower = tower,
+		catch = catch,
+		wall = wall,
 	}
 end
 

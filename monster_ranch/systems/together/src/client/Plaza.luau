@@ -105,7 +105,7 @@ function Plaza:Step(dt: number)
 		if awake then
 			ctx.Cue:Publish("GreatSoon", left)
 			if near then
-				Stage.Sound:Play("ready", { at = self.clockAt.Position, pitch = 0.7 })
+				Stage.Sound:Play("alarm", { at = self.clockAt.Position, pitch = 0.7 })
 			end
 		end
 	end

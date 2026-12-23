@@ -6,7 +6,7 @@
 	Session   helping = false | user; along = false | user; friends[u<id>] = { user, name, best, week, points, way }
 	Global    offers[u<owner>] = { { user, name, line } }: the first one jumps next
 	          great = { at, riders[u<id>] = { user, name, line, kg, state = "in" | "up" | "home" | "off", order } }
-	          photo = false | { at, riders }; wall = { { user, name, value } }
+	          photo = false | { at, riders }; wall = { { user, name, value } }; tower, tag: Play.luau
 	Actions, events, topics: Contract.luau          API and every rule: README.md
 
 	Nobody can hold anybody back: a guest is one of several in a row, a rider who does not tap stays on the ground alone,
@@ -19,6 +19,8 @@ local shared = replicated.Systems.Together
 local Config = require(shared.Config)
 local Rules = require(shared.Rules)
 local SeesawRules = require(replicated.Systems.Seesaw.Rules)
+
+local Play = require(script.Play)
 
 local Together = {
 	Name = "Together",
@@ -55,6 +57,7 @@ type Rider = {
 }
 
 local ctx, Pets, Worlds, Flight, Seesaw, Ranch
+local play: any
 local offers: { [any]: { Offer } } = {} -- by owner
 local helping: { [any]: any } = {} -- helper -> owner
 local thrown: { [any]: { id: number, helper: any, line: string } } = {} -- owner in the air with a guest's push
@@ -943,6 +946,11 @@ function Together.Init(context)
 		ctx.Net:Handle(name, fn)
 	end
 
+	play = Play(ctx, Pets, Flight)
+	for _, name in { "Stack", "Tag", "Pass" } do
+		ctx.Net:Handle(name, play[name])
+	end
+
 	Seesaw:RegisterGuest("Together", function(player)
 		local first = (offers[player] or {})[1]
 		return first and { line = first.line, name = first.helper.DisplayName, userId = first.helper.UserId }
@@ -957,6 +965,7 @@ function Together.Init(context)
 
 	ctx.Bus:Subscribe("Seesaw.Launched", launched)
 	ctx.Bus:Subscribe("Flight.Started", started)
+	ctx.Bus:Subscribe("Flight.Started", play.Up)
 	ctx.Bus:Subscribe("Flight.Landed", landed)
 	ctx.Bus:Subscribe("Kernel.PlayerReady", askFriends)
 	-- After the flight system, which settles a flight on the same topic: the stars of the last landing count.
@@ -1014,6 +1023,7 @@ function Together.PlayerAdded(player)
 end
 
 function Together.PlayerRemoving(player)
+	play.Gone(player)
 	local run = great
 	if run and run.riders[player] then
 		local rider = run.riders[player]

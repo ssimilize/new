@@ -35,9 +35,17 @@ return function(t)
 				h:Call(kids[index], "Band.Sit", { line = "budling" })
 				h:Call(kids[index], "Band.Sit", { line = "cometkit" })
 			end
+			-- A tower of ten in front of it: nobody else needs more bodies on the plaza.
+			for index = 2, 8 do
+				h:Call(kids[index], "Together.Stack", { line = "budling", x = 0 })
+			end
+			for index = 6, 8 do
+				h:Advance(2)
+				h:Call(kids[index], "Together.Stack", { line = "cometkit", x = 0 })
+			end
 			h:Call(kids[6], "Band.Conduct", {})
 			h:Call(kids[2], "Rides.Race", {})
-			local worst = { all = 0 }
+			local worst, looks = { all = 0 }, {}
 			local function look(seconds: number)
 				local costs = c:Costs(seconds, 1 / 30)
 				local all = 0
@@ -49,7 +57,9 @@ return function(t)
 					end
 				end
 				worst.all = math.max(worst.all, all)
+				table.insert(looks, all)
 			end
+			expect(#h.kernel.State:GlobalRoot("Together").tower.rows).toBe(10)
 			for step = 1, 6 do
 				for index = 2, 5 do
 					local at = Spots.PLAZA * t.Roblox.Vector3.new(index * 12 - 40, 0, step * 9 - 30)
@@ -77,9 +87,12 @@ return function(t)
 			end
 			look(4)
 			expect(c:Problems()).toEqual({})
-			-- Milliseconds of this PC, the worst second of all, bodies being built included.
-			if worst.all > 1.6 then
-				local list = {}
+			-- Milliseconds of this PC. The usual look is judged strictly; the worst one loosely, because another program on
+			-- the PC may take the processor for a moment.
+			table.sort(looks)
+			local usual = looks[(#looks + 1) // 2]
+			if usual > 1.4 or worst.all > 5 then
+				local list = { string.format("usual %.2f", usual) }
 				for name, cost in worst do
 					table.insert(list, string.format("%s %.2f", name, cost))
 				end

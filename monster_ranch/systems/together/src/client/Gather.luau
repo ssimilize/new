@@ -92,6 +92,7 @@ function Gather:_leave(key: string, softly: boolean?)
 	critter.quiet = entry.quiet
 	critter:LookAt(nil)
 	if softly then
+		self.world.ctx.Stage.Sound:Play("poof", { at = critter.place.Position })
 		self.world.ctx.Stage.Fx:Burst("smoke", critter.place.Position, { size = critter.height / 5 })
 	end
 	if entry.mine then
@@ -380,7 +381,7 @@ function Gather:_puppets()
 			-- Only sound and dust: the band goes on playing for those who stay.
 			ctx.Stage.Fx:Burst("impact", plank:High().Position, { size = 3 })
 			ctx.Stage.Fx:Burst("rocket", plank:Low().Position, { size = 3 })
-			ctx.Stage.Sound:Play("whoosh", { pitch = 0.6 })
+			ctx.Stage.Sound:Play("bang", { at = plank:High().Position })
 			ctx.Stage.Camera:Shake(0.4, plank:High().Position)
 		end
 		for _, row in puppet.rows do

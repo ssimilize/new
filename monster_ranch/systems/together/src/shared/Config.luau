@@ -44,6 +44,23 @@ return {
 	HEARTS_A_DAY = 8, -- a ranch gets at most so many from visitors
 	ALONG_LASTS = 180,
 
+	-- For those who wait on the plaza
+	TOWER_PAD = 7, -- studs
+	TOWER_MOST = 10, -- pets; then everybody cheers and they climb down
+	TOWER_HOLD = 0.8, -- of half the width: so far out the middle of all above may be
+	TOWER_IDLE = 90,
+	TOWER_KIND = 60, -- who knocked it over gets help so long
+	TOWER_FELL = 3,
+	TOWER_FULL = 7,
+	TAG_LASTS = 50,
+	TAG_AGAIN = 7, -- between two rounds
+	TAG_REST = 0.8, -- before the bubble can be given on
+	TAG_BACK = 2.5, -- to the one it came from
+	TAG_FLOATS = 14, -- a bubble nobody gives on goes by itself
+	TAG_TOUCH = 5.5, -- studs
+	TAG_FAR = 120, -- from the plaza: who walks so far has stopped playing
+	CUSHIONS = 7,
+
 	FIVE_WITHIN = 5, -- both hold up a hand
 	WALL = 8, -- rows of the week's best chains
 	WALL_EVERY = 120,

@@ -202,6 +202,7 @@ function Visit:_send(key: string)
 	if critter.gone then
 		return
 	end
+	self.world.ctx.Stage.Sound:Play("poof", { at = critter.place.Position })
 	self.world.ctx.Stage.Fx:Burst(
 		"smoke",
 		critter.place.Position,
