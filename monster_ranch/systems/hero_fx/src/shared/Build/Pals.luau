@@ -6,6 +6,7 @@
 		                          eye to the other; gap 1 = as said, more = further apart; look = -1..1, where the eyes go
 		    moods: smile open oh sulk happy sleep grr shy wink blink
 		Pals.colours(w, c) -> { ink, main, deep, pale, second, accent, soft, glow, metal, white, cheek }   the usual tones
+		Pals.bright(w, colour) -> colour       the same tone, light enough for a dark face to be read on it
 		Pals.moods(kit, key, fn, moods) -> flip       a face as its own drawing, one for each mood, for Toon's flip:
 		                          face:Show("oh", place, scale). fn(card, w, c, mood) draws; nil = a plain face of 1 stud
 		Pals.box(x0, y0, x1, y1, r) -> path           a box with round corners
@@ -36,6 +37,12 @@ function Pals.colours(w: Any, c: Any): Any
 		white = 0xFFFDF6,
 		cheek = 0xFF8FA8,
 	}
+end
+
+function Pals.bright(w: Any, colour: number): number
+	local r, g, b = colour // 65536 % 256, colour // 256 % 256, colour % 256
+	local light = (0.3 * r + 0.59 * g + 0.11 * b) / 255
+	return if light < 0.52 then w.Colour.mix(colour, 0xFFFFFF, (0.52 - light) / (1 - light)) else colour
 end
 
 function Pals.face(card: Any, _w: Any, o: Any)

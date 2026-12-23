@@ -23,6 +23,9 @@
 		wake:End(thing, s, wide, near?)     what closes a band at s: a card with its band above it (v = 0 is the cut), one wide.
 		                          At the front of the band it lies the other way round: give s = 0
 		wake:Seat(s) -> size                how large somebody is who keeps his place s (in her sizes) behind her; 0 = no room
+		wake:Queue(things, { first, gap, close }, fn(thing, i, own, size, s))      a row of figures that keep their places behind her:
+		                          the first at `first`, then every `gap` (`close` when seen from behind). own = upright, who is
+		                          nearer to us lies before the others. No room: hidden
 		wake:Each(things, fn(thing, mark, share))   a thing for every mark; the same one as long as the mark lives. share = how
 		                          much it is there: it pops up when it is laid and shrinks at the end. Not called: hidden
 ]]
@@ -281,6 +284,27 @@ function Wake:Seat(s: number): number
 	end
 	local size = min(1, math.max(0, self.long / self.scale - s - 0.4) / 1.2) * self.scale
 	return if size < 0.03 then 0 else size
+end
+
+function Wake:Queue(things: { Any }, o: Any, fn: (Any, number, CFrame, number, number) -> ())
+	local behind = self.near > 0.5
+	local gap = if behind then o.close or o.gap * 0.85 else o.gap
+	for i, thing in things do
+		local s = o.first + gap * (i - 1)
+		local size = self:Seat(s)
+		if size == 0 then
+			thing:Hide()
+		else
+			fn(
+				thing,
+				i,
+				self:Upright(s * self.scale)
+					* CFrame.new(0, 0, if behind then -0.12 - 0.09 * i else -0.12 - 0.04 * i),
+				size,
+				s
+			)
+		end
+	end
 end
 
 function Wake:Each(things: { Any }, fn: (Any, Any, number) -> ())

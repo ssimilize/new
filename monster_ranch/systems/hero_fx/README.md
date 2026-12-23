@@ -42,7 +42,7 @@ Colours: what is drawn here shines by itself, and the light of the worlds makes 
 
 State: built, judged (by this lane, by day and night), passed (by the lead).
 
-12 aura, 16 entrance, 12 awakening, 15 trail, 10 steps.
+12 aura, 16 entrance, 12 awakening, 30 trail, 20 steps.
 
 | Set | Slot | Id | Name | Tier | In one sentence | State |
 |---|---|---|---|---|---|---|
@@ -87,27 +87,52 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | - | entrance | letter | Special Delivery | 3 | Sent by air, stamped too hard, and you were inside. | judged |
 | - | entrance | saucer | Lost Property | 4 | They bring back a cow. Then they look at the list again. | judged |
 | - | trail | ants | Picnic Thieves | 3 | They have the cake, and they are leaving by air. | judged |
+| - | trail | balloons | Nearly a Giraffe | 3 | Somebody learned to twist balloons this morning. The last one is a snake. | judged |
 | - | trail | bean | Growth Spurt | 4 | One bean, one second, and no gardener. | judged |
+| - | trail | bubbles | Handle With Care | 4 | Five passengers, very thin walls, and one of them is a hedgehog. | judged |
+| - | trail | carpet | Red Carpet | 4 | For you. The duck has not been told. | judged |
 | - | trail | coat | Fresh Coat | 4 | Three colours, one stroke. Please do not sit on the sky. | judged |
+| - | trail | domino | Chain Reaction | 3 | It took the snail a week to set them up. It took you one second. | judged |
 | - | trail | ghosts | Day Trip | 4 | Hold on to the rope, everybody. Everybody! Who has the wrong side in front? | judged |
+| - | trail | hoover | Somebody Has To | 4 | You throw confetti at the sky. This is who cleans up after you. | judged |
 | - | trail | koi | Upstream | 4 | A brook runs after you, and two fish have an opinion about it. | judged |
+| - | trail | lights | Garden Party | 3 | The lamps are lit one by one. The moth would like to be introduced. | judged |
+| - | trail | paste | Say Aah | 3 | Three minutes, twice a day, and once around the sky. | judged |
+| - | trail | paws | It Was Not Me | 3 | Somebody has walked through the paint. Nobody has seen anything, says the cat. | judged |
 | - | trail | pencil | Pencil and Rubber | 3 | One draws on the sky behind you. The other one tidies up. | judged |
 | - | trail | penguins | Belly First | 4 | You left a slide of ice. Of course there is a queue. | judged |
+| - | trail | pigeons | No Bread | 3 | You dropped one crumb. They have told the others. | judged |
+| - | trail | reel | Director's Cut | 4 | A film about a cat. It has a banana in it, and no happy end. | judged |
 | - | trail | shoes | Forty Sneakers | 3 | A caterpillar runs after you. Its last feet did not vote for this. | judged |
+| - | trail | socks | Going South | 4 | Every sock you ever lost. They are fine. They have wings now. | judged |
+| - | trail | stars | Made-Up Constellations | 5 | The Teapot, the Whale, and the Cat Who Would Not Move. | judged |
 | - | trail | stitches | Mended | 3 | The sky had a tear. You had a needle. | judged |
+| - | trail | sushi | Next Please | 4 | The belt never stops. Neither does the cat at the end of it. | judged |
+| - | trail | tea | Tea Time | 3 | You knocked over the cup. The sugar has been waiting for this all week. | judged |
 | - | trail | train | Last Train | 4 | It runs on rails that are not there yet, and it is late. | judged |
 | - | trail | tune | Catchy Tune | 3 | It is stuck in the sky now. Sorry about that. | judged |
 | - | trail | washing | Washing Day | 3 | You flew through a garden. The garden noticed. | judged |
 | - | trail | wool | Almost Got It | 3 | A ball of wool rolls off with you. Somebody wants it back. | judged |
 | - | trail | words | Sound Effects | 3 | Everybody can read how fast you are. | judged |
+| - | trail | wrap | Just One More | 3 | Bubble wrap, a mile of it. Two friends have cancelled everything else. | judged |
 | - | trail | zip | Unzipped | 4 | The sky was only a jacket. You left it open. | judged |
 | - | steps | bloom | Bless You | 2 | Flowers grow where you walk. They are allergic to each other. | judged |
 | - | steps | boing | Boing | 1 | Mushrooms, freshly sprung. | judged |
+| - | steps | book | Once Upon A Step | 4 | A castle, a ship, a dragon with two folds. To be continued. | judged |
+| - | steps | cactus | Free Hugs | 3 | It has practised all week. Nobody has said yes so far. | judged |
+| - | steps | cake | Make A Wish | 3 | You blew out the candle. The candle disagrees. | judged |
+| - | steps | camp | Small Camp Fire | 3 | White, golden, golden, golden, oh no. | judged |
 | - | steps | ducks | Duck Weather | 2 | Puddles where you walk. The ducks came with them. | judged |
 | - | steps | ice | Thin Ice | 3 | Somebody had just got warm under there. | judged |
+| - | steps | jelly | Do Not Shake | 2 | It will stop in a minute. The cherry does not believe that. | judged |
+| - | steps | lily | Stepping Stones | 3 | Every leaf had somebody asleep on it. Had. | judged |
 | - | steps | mole | Upstairs Neighbour | 3 | Somebody lives down there. Somebody works nights. | judged |
+| - | steps | octopus | Lost And Found | 4 | It has your boot, your umbrella, and a fish. Is this your fish? | judged |
 | - | steps | piano | Pavement Piano | 3 | You walk, it plays. Nobody said it plays well. | judged |
 | - | steps | pillow | Five More Minutes | 2 | Soft underfoot. Please do not wake it properly. | judged |
+| - | steps | popcorn | Hot Pan | 2 | Angry, angry, angry, pop, happy. | judged |
 | - | steps | sand | Building Permit | 3 | One foot, one castle, one very short king. | judged |
+| - | steps | snowman | Some Assembly | 3 | Heap, ball, ball, head. The head is always the last to know. | judged |
 | - | steps | toast | Breakfast Is Up | 2 | Step, clack, toast. It lands on the good side. | judged |
 | - | steps | town | Small Town | 4 | The houses duck when you come. Afterwards they have a word with you. | judged |
+| - | steps | whale | Deep Puddle | 4 | It looked like a puddle. The whale thought so too. | judged |

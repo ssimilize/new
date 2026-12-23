@@ -3,7 +3,8 @@
 	Steps: what a hero leaves on the ground. It hears when a foot comes down, remembers the last few places and how old they
 	are, and says how something lies or stands there. Nothing is left in the air, on the spot or while she sleeps.
 
-		local steps = Steps.new(kit, { most = 7, life = 2.2 })      so many places at once, so many seconds each
+		local steps = Steps.new(kit, { most = 7, life = 2.2, few = 5 })      so many places at once (few: for others), so many seconds each
+		steps:Make(fn(slot) -> thing) -> things       in start: one for every place (it rests in between)
 		steps:Step(dt)
 		steps.fresh                the place that was trodden on in this very step, or nil
 		steps.prints               newest first: { id, slot, side (1 left, -1 right), place, way, right, age, left, size }
@@ -31,7 +32,7 @@ function Steps.new(kit: Any, row: Any?): Any
 	local o: Any = row or {}
 	local most = o.most or 7
 	if not kit.own then
-		most = math.min(most, 5)
+		most = math.min(most, o.few or 5)
 	end
 	return setmetatable({
 		kit = kit,
@@ -44,6 +45,17 @@ function Steps.new(kit: Any, row: Any?): Any
 		_last = -1,
 		_feet = { { low = 0.5, up = false }, { low = 0.5, up = false } },
 	}, Steps)
+end
+
+function Steps:Make(fn: (number) -> Any): { Any }
+	local things = {}
+	for i = 1, self.most do
+		things[i] = fn(i)
+		if i % 2 == 0 then
+			Toon.rest()
+		end
+	end
+	return things
 end
 
 function Steps:Step(dt: number)
