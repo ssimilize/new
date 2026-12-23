@@ -13,6 +13,7 @@
 		                         life: times as long as written; count: times as many
 		fx:Trail(part, { colour, width, life, glow, solid, at, a, b }) -> { Stop(self) }
 		                         at: aside; a, b: ends of the ribbon in the part; solid: paint instead of light
+		fx:Sprite(emitter, name) one of the little pictures for an emitter of your own
 		fx:World(id)             colours, dust and debris of this world
 		fx:Craft(id?) -> id      what this world (nil: the one here) is made of; a dream (content/Dreams) names one of the nine
 		fx:Clear()               everything gone now
@@ -622,6 +623,11 @@ function Fx:Loop(name: string, parent: Instance, options: any?): any
 	end
 	handle.Destroy = handle.Stop
 	return handle
+end
+
+-- One of the little pictures on somebody else's emitter, beam or label (the hero's auras keep their own particles).
+function Fx:Sprite(instance: Instance, name: string)
+	self._sprites:Put(instance, name)
 end
 
 function Fx:Trail(part: Instance, options: any?): any
