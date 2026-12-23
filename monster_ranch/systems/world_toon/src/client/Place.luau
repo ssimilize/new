@@ -250,7 +250,7 @@ return {
 		end
 	end,
 
-	Moments = Moments,
+	Moments = Moments.List,
 
 	Items = {
 		star = "toon/star",

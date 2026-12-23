@@ -17,6 +17,14 @@ local function spot(place: Any, tile: Any): CFrame
 		* CFrame.Angles(0, tile.yaw, 0)
 end
 
+-- Life moves the parts; the pivot of a model has to be told.
+local function move(tile: Any, cframe: CFrame)
+	tile.life:Move(cframe)
+	if tile.thing:IsA("Model") then
+		tile.thing.WorldPivot = cframe
+	end
+end
+
 function Ceiling.Build(place: Any)
 	local tiles = {}
 	place.Data.tiles = tiles
@@ -59,13 +67,11 @@ end
 function Ceiling.Gate(place: Any, at: Vector3)
 	local step = 1 / RINGS[1].count
 	local angle = math.atan2(at.Z, at.X) / TAU
+	place.Data.gate = at
 	place.Data.turn = (angle + step / 2) % step - step / 2
 	for _, tile in place.Data.tiles do
 		local cframe = spot(place, tile)
-		tile.life:Move(cframe)
-		if tile.thing:IsA("Model") then
-			tile.thing.WorldPivot = cframe
-		end
+		move(tile, cframe)
 	end
 end
 
@@ -90,7 +96,7 @@ function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 		place:Put("jelly/ceil_hole", CFrame.lookAt(at, at + look), { colour = hole, shadow = false })
 	end
 	-- The blow runs outwards through the goo.
-	place.Data.blow = { at = at, left = 4 }
+	place.Data.blow, place.Data.below = { at = at, left = 4 }, nil
 	local fx = place.Stage.Fx
 	local colour = place.Colours.second
 	fx:Burst("splash", cframe.Position, { colour = colour, size = if up then 6 else 3 })
@@ -98,10 +104,43 @@ function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 	fx:Wave(cframe.Position, { size = 5, normal = if up then Vector3.yAxis else -Vector3.yAxis })
 end
 
+-- The goo gives way before it breaks: the pool in the way is stretched upwards ahead of whoever comes from below, else it
+-- would stand right before the lens while the picture holds its breath at a floor nobody has seen yet.
+local STRETCH = 105 -- studs
+local function press(place: Any)
+	local data = place.Data
+	local eye = place:Eye()
+	if not eye or not data.gate then
+		return
+	end
+	local under = place.Floor - eye.Y
+	if under > 60 then
+		data.below = true
+	end
+	if not data.below then
+		return
+	end
+	local best, nearest = nil, math.huge
+	for _, tile in data.tiles do
+		local spot_ = spot(place, tile).Position
+		local far = math.sqrt((spot_.X - data.gate.X) ^ 2 + (spot_.Z - data.gate.Z) ^ 2)
+		if tile.outer and far < nearest then
+			best, nearest = tile, far
+		end
+	end
+	local x = math.clamp((170 - under) / 120, 0, 1)
+	local lift = STRETCH * x * x * (3 - 2 * x) + math.max(0, -under) -- and stays ahead of the lens
+	if best and (lift > 0 or data.lifted) then
+		data.lifted = lift > 0
+		move(best, spot(place, best) + Vector3.new(0, lift, 0))
+	end
+end
+
 -- After a burst: every pool swings up and down, later and weaker the farther it is.
 function Ceiling.Step(place: Any, _: number, dt: number)
 	local blow = place.Data.blow
 	if not blow then
+		press(place)
 		return
 	end
 	blow.left -= dt
@@ -113,7 +152,7 @@ function Ceiling.Step(place: Any, _: number, dt: number)
 		local lift = if t > 0 and blow.left > 0
 			then 26 * math.exp(-t * 1.6) * math.sin(t * TAU) * math.exp(-far / 330)
 			else 0
-		tile.life:Move(cframe + Vector3.new(0, lift, 0))
+		move(tile, cframe + Vector3.new(0, lift, 0))
 	end
 	if blow.left <= 0 then
 		place.Data.blow = nil

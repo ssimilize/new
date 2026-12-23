@@ -13,10 +13,11 @@ A pack has no server and no contract; it gives `src/client/Place.luau` to the St
 | `src/client/Place.luau` | tower, islands, clouds, silhouette, item names |
 | `src/client/Meadow.luau` | only the first world: `workspace.Ground`, plaza, villages, brooks, fields, hills, sleeping giants, Grandpa; `Step` drives train, ducks and the mole on his bale from the beat alone |
 | `src/client/Ceiling.luau` | the floor of the world above: turns so that the way hits the middle of a cloud; the hole has the shape of a flyer |
-| `src/client/Moments.luau` | geese at 0.2, windmill at 0.5, underpants at 0.78 |
+| `src/client/Moments.luau` | three acts, two plays each; the height of the flight picks (`Moments.Pick`): geese at 0.2, windmill at 0.5, underpants at 0.78 |
+| `src/client/More.luau` | the second plays, all from animals that are there already: counting sheep at 0.27, the train that chases itself at 0.5, the door of sunflowers at 0.76 |
 
 Numbers: at most 320 parts in full, 6 as a silhouette, 52 recipes with 59,512 triangles (limit 60,000 for one system in one world).
-Specs: `tests/client.spec.luau` (budget, who wakes up, gone without a trace), `tests/way.spec.luau` (22 free studs from every ranch, the gap in the mill).
+Specs: `tests/client.spec.luau` (budget, who wakes up, gone without a trace), `tests/way.spec.luau` (22 free studs from every ranch, the gap in the mill, the second plays while they move), `tests/sight.spec.luau` (nothing fills the picture right before the lens).
 
 ## How to build the next world
 
@@ -29,6 +30,8 @@ Specs: `tests/client.spec.luau` (budget, who wakes up, gone without a trace), `t
    only `Id` and `Items`: what else is missing the Stack takes from the plain world, so the game never has a hole.
 4. **Ceiling, tower, moments, islands, folk**, in this order: the ceiling is looked at longest. The tower goes into `Kit/tower.luau`: once that file is
    there the plain tower and floor of your world are gone, so add it together with `Build`, `Floor` and `Outline`. Nobody edits `systems/worlds`.
+   A second set of moments (`More.luau`): `Moments = Moments.List`, `moment.at` may be a function of the way, `Moments.Force = 2` in specs and scenes.
+   `Picture(place)`: what of your world stands on the Tower screen, 16 things at most, the lowest 300 studs seen from +x; without it `Outline` is used.
 5. **Specs**: in `tests/way.spec.luau` change the lines above `FREE` (`PACK`, `PLACE`, what is hollow or moves) and replace the case of the mill by one for
    your own moments; in `tests/client.spec.luau` change `world_toon` and the place: `Stack:Show(place - 0.9)`, rows `Stack._rows[place]`.
    Keep each file under about 15 s: one client for many ways, `Stack:Clear()` between them; the runner runs files side by side.
@@ -59,5 +62,5 @@ What cost me time:
 - In a scene, things that were behind the camera need about a second to move again: `s:Step(2)` after a cut.
 - Whatever `Moments` and `Watch` move must be moved with its pivot, or it jumps back when Kit changes its detail.
 
-Pictures: `python tools/shot.py world_toon/climb --strip 4`, `world_toon/dive`, `world_toon/home`, `world_toon/meadow`, `world_toon/gallery`, `world_toon/items`; about 15 s each,
+Pictures: `python tools/shot.py world_toon/climb --strip 4`, `world_toon/more` (second plays), `world_toon/dive`, `world_toon/home`, `world_toon/meadow`, `world_toon/gallery`, `world_toon/items`; about 15 s each,
 two at a time.

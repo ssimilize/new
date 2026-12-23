@@ -8,11 +8,13 @@ return function(t)
 	local PACK, PLACE = "world_toon", 1
 	-- Hollow or moving: these have a case of their own.
 	local OWN = {
+		["toon/sunflower"] = true, -- a door: closed until he is nearly there
 		["toon/pants"] = true,
 		["toon/mill_sails"] = true,
 		["toon/goose"] = true,
 		["toon/goose_wing"] = true,
 	}
+	local Vector3 = t.Roblox.Vector3
 	local FREE = 22 -- studs around the way
 
 	local function client()
@@ -56,11 +58,59 @@ return function(t)
 		return out
 	end
 
+	-- Which of the two plays of every act.
+	local function choose(c, which: number)
+		c:require(c.systems:FindFirstChild("WorldToon").Moments).Force = which
+	end
+
 	describe(PACK .. ", the way", function()
+		it("stays free while the second plays move, at every speed", function()
+			local c, Stack, Sky = client()
+			choose(c, 2)
+			local bad = {}
+			for index, top in { PLACE + 0.97, PLACE + 3, 9 } do
+				local way = flight(Sky, index * 2, top)
+				Stack:Clear()
+				Stack:On(way)
+				Stack:Show(PLACE - 0.99, 0)
+				stand(c, Stack)
+				local worst, who = math.huge, "nobody"
+				for at = way:Crossing(PLACE) or 0.5, way:Crossing(PLACE + 1) or way.Climb, 1 / 40 do
+					Stack:Show(way:UpZ(at), at)
+					c.world:Frame(1 / 40)
+					local layer = Stack._rows[PLACE] and Stack._rows[PLACE].layers.moments
+					local here = way:Up(at).Position
+					for _, record in if layer then layer.things else {} do
+						local thing = record.instance
+						if not thing or (thing:GetPivot().Position - here).Magnitude > 160 then
+							continue
+						end
+						for _, part in parts(thing) do
+							local p, half = part.CFrame:PointToObjectSpace(here), part.Size / 2
+							local far = Vector3.new(
+								math.max(0, math.abs(p.X) - half.X),
+								math.max(0, math.abs(p.Y) - half.Y),
+								math.max(0, math.abs(p.Z) - half.Z)
+							).Magnitude
+							if far < worst then
+								worst, who = far, string.format("%s at z %.2f", thing.Name, way:UpZ(at))
+							end
+						end
+					end
+				end
+				if worst < 14 then
+					table.insert(bad, string.format("top %.1f: %.0f studs (%s)", top, worst, who))
+				end
+			end
+			expect(table.concat(bad, "; ")).toBe("")
+			expect(table.concat(c:Problems(), "; ")).toBe("")
+		end)
+
 		it("is free for 22 studs around, from every ranch", function()
 			local c, Stack, Sky = client()
 			local bad = {}
 			for slot = 1, 8 do
+				choose(c, slot % 2 + 1) -- both sets of moments, from four ranches each
 				local way = flight(Sky, slot, PLACE + 1.4)
 				Stack:Clear()
 				Stack:On(way)
@@ -113,6 +163,7 @@ return function(t)
 
 		it("goes between two sails of the mill, at every speed", function()
 			local c, Stack, Sky = client()
+			choose(c, 1)
 			for _, top in { 1.2, 3.5, 9 } do
 				local way = flight(Sky, 3, top)
 				Stack:Clear()

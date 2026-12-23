@@ -31,6 +31,20 @@ return function(t)
 	end
 
 	describe("Toon Meadows", function()
+		it("shows other moments on another flight, and the same ones to everybody who watches it", function()
+			local c = client()
+			local Moments = c:require(c.systems:FindFirstChild("WorldToon").Moments)
+			for act = 1, 3 do
+				local seen = { 0, 0 }
+				for top = 30, 129 do
+					local which = Moments.Pick({ Top = top / 10 }, act, 2)
+					expect(Moments.Pick({ Top = top / 10 }, act, 2)).toBe(which)
+					seen[which] += 1
+				end
+				expect(math.min(seen[1], seen[2]) >= 30).toBe(true) -- neither is a rarity
+			end
+		end)
+
 		it("stands in full with at most 320 parts, as a silhouette with at most 12", function()
 			local c, Stack = client()
 			Stack:Show(0.1)

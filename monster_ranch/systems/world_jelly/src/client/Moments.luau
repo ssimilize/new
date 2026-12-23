@@ -1,7 +1,10 @@
 --[[
 	Moments of Jelly Lagoon. Everything follows the course clock (`since` = seconds until the flyer is there, negative
 	before). 22 studs around the way stay free; the whale is hollow and travels with the flyer.
+	Each of the three acts has two plays (the others: More.luau); the flight decides which one.
 ]]
+
+local More = require(script.Parent.More)
 
 type Any = any
 
@@ -245,4 +248,40 @@ local spoon = {
 	end,
 }
 
-return { bears, whale, spoon } :: { Any }
+-- ─── Which one ──────────────────────────────────────────────────────────────────────
+
+-- Force = 1 or 2: always that one (specs and pictures).
+local Moments = { Force = nil :: number? }
+
+-- Every flight goes to another height; whoever watches from below sees the same as the flyer.
+function Moments.Pick(way: Any, act: number, count: number): number
+	local n = math.floor((way.Top or 0) * 997 + 0.5) + act * 5
+	return (n * 31 // 7 + n) % count + 1
+end
+
+local function act(number: number, list: { Any }): Any
+	local function choice(way: Any): Any
+		return list[Moments.Force or Moments.Pick(way, number, #list)]
+	end
+	return {
+		name = "act " .. number,
+		at = function(way: Any): number
+			return choice(way).at
+		end,
+		build = function(place: Any, way: Any, at: Any)
+			at.data.play = choice(way)
+			at.data.play.build(place, way, at)
+		end,
+		step = function(place: Any, at: Any, since: number, beat: number)
+			at.data.play.step(place, at, since, beat)
+		end,
+	}
+end
+
+Moments.List = {
+	act(1, { bears, More.cow }),
+	act(2, { whale, More.juggler }),
+	act(3, { spoon, More.swimmers }),
+} :: { Any }
+
+return Moments
