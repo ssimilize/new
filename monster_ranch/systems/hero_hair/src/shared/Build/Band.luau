@@ -38,7 +38,8 @@ function Band.make(w: any, o: any): any
 	local whole = to - from >= 360
 	local step, rows = o.step or 7, o.rows or 7
 	if w.far then
-		step, rows = step * 2.6, math.max(2, math.ceil(rows * 0.45))
+		local less = o.far or 2.6 -- how much coarser it is from afar; over a face that stands out, little
+		step, rows = step * less, math.max(2, math.ceil(rows * 1.17 / less))
 	end
 	local count = math.ceil((to - from) / step)
 	local round, least = o.round or 0.3, o.least or 0

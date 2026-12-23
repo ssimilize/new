@@ -36,7 +36,7 @@ return {
 					{ field = Shell.folds(folds), colour = crease },
 				},
 				ink = 0.03,
-				thin = 0.4,
+				thin = if w.far then false else 0.4, -- or the chin comes through
 				tones = if w.far then false else nil,
 				shade = if w.far
 					then nil
@@ -69,6 +69,7 @@ return {
 				round = 0.5,
 				rows = 5,
 				step = 14,
+				far = 2,
 				colour = c.main,
 			})
 		)
@@ -106,6 +107,7 @@ return {
 				round = 0.2,
 				rows = 6,
 				step = 12,
+				far = 1.6,
 				colour = c.main,
 			})
 		)

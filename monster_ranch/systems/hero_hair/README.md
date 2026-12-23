@@ -1,0 +1,101 @@
+# Hero: hair, head and face
+
+Everything on the head of the player's own hero. Looks only: no piece changes weight, height, stars or luck.
+
+## What there is
+
+| Part | File |
+|---|---|
+| Hairstyles, ears, horns, halos, hats, masks: one file each | `src/shared/Wear/<slot>/<id>.luau` |
+| Ways to build: `Fan` (smooth hair with cut points), `Mane` (locks), `Curl`, `Rope`, `Braid`, `Tail`, `Snail`, `Puff`, `Blaze`, `Slick`, `Shell`, `Band`, `Hood`, `Small` | `src/shared/Build/`, each with its use in its first lines |
+| Names in Spanish and Portuguese, pieces and faces | `src/shared/Text.luau` |
+| The painted face: 28 eyes, 21 pupils, 14 brows, 20 mouths, 31 marks, 12 make-ups, one row each | `packages/Wear/Features/`, put together by `packages/Wear/Face.luau` |
+
+A style of hair is a cap, a back and a front. None of the three looks at the others, so every front goes with every back
+(`hair/a:front` + `hair/b:back`). `line` says where the hair line of a front lies, `cap` how the neck of a back is cut.
+
+## A new piece
+
+1. Put the file into `Wear/<slot>/`; look at it beside its sheet: `python systems/hero_hair/tools/beside.py <out> <set>`.
+2. `lune run systems/hero_hair/tools/weigh hair/<id>`: triangles, bones, eyes free, no bald spot.
+3. `lune run scripts/test -- hero_hair hero/pieces_1 ... pieces_8` for all of it. Name in `Text.luau`, number with
+   `lune run systems/hero_studio/tools/numbers`.
+
+What it learned the hard way:
+- A lock always has at least nine rings where it is painted (`Hair:Lock`); fewer `rings` save nothing, fewer corners
+  `across` do. Strokes are in the picture and cost no triangles.
+- A front of more than about 2900 triangles does not go before the heavy backs.
+- Locks before the ears lie at most 0.18 off the scalp, or they stand off the head like a hoop.
+
+## Tools
+
+| Tool | What for |
+|---|---|
+| `tools/weigh.luau` | limits and bald spots of single pieces |
+| `tools/style.py <id>` | one style beside its target, four views and eight of the head; `--poses`, `--mix 1` |
+| `tools/board.py <out> <id> ...` | many styles in one picture |
+| `tools/beside.py <out> <set> ...` | heads of sets under their sheets |
+| `tools/faces.luau`, `tools/heads.py` | painted faces flat, and on real heads |
+
+## Proofs
+
+`mix_1` to `mix_4`: all 35 fronts with all 35 backs, 1225 pairs: nothing bald, no eye covered, at most 10000 triangles near
+and 3000 far. `hero/pieces_1` to `_8` make every piece alone. Pictures: `preview/hair.jpg`, `heads_1.jpg`, `heads_2.jpg`
+(sheet beside model), `eyes.jpg`, `faces.jpg`.
+
+## Pieces
+
+Triangles with outline; limits near / far: hair 10000 / 3000, hat 4000 / 1200, ears 1800 / 540, horns 2400 / 720,
+halo 1600 / 480, mask 1600 / 480.
+
+| Piece | Name | Set | Tier | Near | Far | State |
+|---|---|---|---|---|---|---|
+| `hair/candle` | Candle Flame | surge | 2 | 5034 | 576 | passed |
+| `hair/catnap` | Catnap | shadowking | 2 | 7870 | 2036 | passed; small mends since |
+| `hair/origami` | Paper Star | paperwind | 2 | 8932 | 2236 | passed; small mends since |
+| `mask/windscarf` | Quiet Scarf | paperwind | 2 | 1226 | 148 | passed |
+| `hair/encore` | Encore Tail | encore | 3 | 8934 | 1412 | passed; small mends since |
+| `hat/onair` | On Air Headset | encore | 2 | 2416 | 220 | passed |
+| `ears/lanternfox` | Lantern Fox Ears | foxlantern | 2 | 992 | 56 | passed |
+| `hair/festival` | Festival Silk | foxlantern | 2 | 6780 | 1770 | passed; small mends since |
+| `hair/wildfire` | Wildfire Mane | dragonlord | 3 | 9244 | 2480 | passed; small mends since |
+| `horns/crownhorn` | Ringed Dragon Horns | dragonlord | 3 | 1600 | 148 | passed |
+| `hair/sunwave` | Sunlit Waves | sixwings | 2 | 7834 | 1910 | passed |
+| `halo/twinhalo` | Halo and Star Ring | sixwings | 4 | 1495 | 232 | passed |
+| `hair/pilotmop` | Helmet Hair | cometunit | 1 | 7618 | 1866 | passed |
+| `hat/cometcap` | Comet Helmet | cometunit | 3 | 2974 | 272 | passed |
+| `hair/peachfluff` | Just Woke Up | streamcat | 2 | 9378 | 2258 | passed |
+| `hat/purrphones` | Purr Phones | streamcat | 3 | 2620 | 250 | passed |
+| `hair/bedhead` | Never Combed | tinyterror | 1 | 7296 | 1810 | passed |
+| `hat/terrorhood` | Sleepy Monster Hood | tinyterror | 3 | 3564 | 302 | sent back, mended, waits for the lead |
+| `hair/moonlow` | Midnight Knot | lanternmoth | 2 | 9414 | 2192 | passed |
+| `hair/moonveil` | Moonlit Veil | moonwitch | 2 | 8074 | 2046 | sent back, mended, waits for the lead |
+| `hat/moonhat` | Crescent Hat | moonwitch | 3 | 3154 | 167 | sent back, mended, waits for the lead |
+| `hair/beadbraids` | Beaded Braids | - | 2 | 8818 | 2158 | passed as a design |
+| `hair/blazehair` | Campfire Crown | - | 4 | 8260 | 1866 | passed as a design |
+| `hair/bobbraid` | Braided Bob | - | 1 | 6668 | 954 | passed as a design |
+| `hair/cloudcrown` | Cloud Crown | - | 2 | 7264 | 2154 | passed as a design |
+| `hair/cloudhair` | Cumulus | - | 3 | 7436 | 1082 | passed as a design |
+| `hair/duskfall` | Falling Dusk | - | 3 | 8312 | 2252 | passed as a design |
+| `hair/fluffcat` | Whipped Cream Cat | - | 3 | 9800 | 2586 | passed as a design |
+| `hair/goldlocs` | Golden Locs | - | 2 | 8224 | 2790 | passed as a design |
+| `hair/highpony` | Sky Ponytail | - | 1 | 5642 | 636 | passed as a design |
+| `hair/moontails` | Moon Tails | - | 4 | 9326 | 1414 | passed as a design |
+| `hair/ringlets` | Ginger Snails | - | 2 | 8192 | 898 | passed as a design |
+| `hair/sideshave` | Lightning Shave | - | 2 | 8100 | 1998 | passed as a design |
+| `hair/springtop` | Springy Coils | - | 2 | 9492 | 1034 | passed as a design |
+| `hair/starfallhair` | Night Sky | - | 4 | 9162 | 2206 | passed as a design |
+| `hair/stormhair` | Living Lightning | - | 4 | 8364 | 1968 | passed as a design |
+| `hair/straightcut` | Ink Straight Cut | - | 1 | 4450 | 1080 | passed as a design |
+| `hair/twinbuns` | Candy Buns | - | 1 | 6302 | 950 | passed as a design |
+| `hair/twobraids` | Shoulder Braids | - | 1 | 8238 | 1324 | passed as a design |
+| `hair/twopuffs` | Two Puffs | - | 2 | 7562 | 1424 | passed as a design |
+| `hair/wavehair` | Breaking Wave | - | 4 | 9758 | 1502 | passed as a design |
+| `hair/wolfcut` | Silver Wolf Cut | - | 2 | 9718 | 2846 | passed as a design |
+
+## Not done
+
+- Heads of the last ten sets: crosswind, gemqueen, hatched, windup, toasted, firstcheese, yellowrooms, comet, laurel, stitches.
+  First what is no hair (hats, tiara, helmet, mask, marks); their hair waits for the owner's word on hair from Blender.
+- The faces are painted and tested, the lead has not judged them yet.
+- Comet helmet: the stripes behind are straight, on the sheet curved. The star ring of `twinhalo` touches the halo from afar.
