@@ -716,7 +716,7 @@ local function build(ctx: Any): Any
 				Style = "small",
 				On = "paper",
 				Align = "left",
-				Position = UDim2.fromOffset(172, 18 * index - 54),
+				Position = UDim2.fromOffset(172, 17 * index - 58), -- the frame of the picture begins at -3
 				Size = UDim2.new(1, -236, 0, 18),
 			})
 		end
