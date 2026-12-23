@@ -209,6 +209,7 @@ return function(t)
 				{ by = "opening", base = 90, pay = 240, opens = false, egg = { line = "staticat", size = 1 } }
 			)
 		)
+		Ranch:SpendMama(p) -- as systems/opening does: that throw was her jump of the day
 		local seconds, pause = options.minutes * 60, options.rejoin and options.rejoin * 60
 		while at() < seconds do
 			home()
