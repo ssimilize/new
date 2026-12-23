@@ -150,7 +150,48 @@ return Skin.matte({
 			end
 			return make.Craft.pieces(pieces, { make.Craft.piece(light, "Neon", { light = true }) })
 		end,
-	},
+	}, -- Half a sun of cardboard, 80 across, rays painted on it: its straight side is x = 0, it goes to +x. Two of them hang behind the mask.
+	["kaiju/burst"] = function(make)
+		local Shape = make.Shape
+		local RAYS = 10
+		local function fan(size: number, z: number, colour: (number) -> any, back: boolean?)
+			local out = Shape.new()
+			local middle = out:Vertex(0, 0, z)
+			local last = nil
+			for i = 0, RAYS * 2 do
+				local a = (i / (RAYS * 2) - 0.5) * math.pi
+				-- Points and notches in turn, the way scissors go.
+				local r = size * (if i % 2 == 1 then 1 else 0.84)
+				local here = out:Vertex(math.cos(a) * r, sin(a) * r, z)
+				if last then
+					local of = Shape.Colour.of(colour(i))
+					if back then
+						out:Triangle(middle, here, last, of, -1, 0)
+					else
+						out:Triangle(middle, last, here, of, -1, 0)
+					end
+				end
+				last = here
+			end
+			return out:Calm(0.95)
+		end
+		local out = fan(41.4, -0.5, function()
+			return Bay.INK
+		end)
+		out:Add(fan(41.4, -0.7, function()
+			return Bay.BOARD
+		end, true))
+		out:Add(fan(40, 0, function(i)
+			return if (i + 1) // 2 % 2 == 0 then 0xFFC93A else 0xFF9A34
+		end))
+		out:Add(fan(21, 0.5, function()
+			return 0xFFE9A6
+		end))
+		for i = -1, 1 do
+			out:Add(Bay.tape(Shape, 9, 2.6, 90 + i * 14), 2.2, i * 12, 0.9)
+		end
+		return { make.Craft.piece(out:Plain("ball"), "SmoothPlastic", { tile = false }) }
+	end,
 	["kaiju/mask_jaw"] = function(make)
 		local Shape = make.Shape
 		local jaw = Shape.new()

@@ -55,37 +55,70 @@ local function tower(place: Any)
 	end
 end
 
--- Somebody giant: sits, waves with one arm, one wave in two beats.
+-- Somebody giant: sits, waves with one arm, and turns to whoever flies past (`look`, every frame).
 local function giant(place: Any, who: number, cframe: CFrame, scale: number, side: number)
 	local cast = CAST[(who - 1) % #CAST + 1]
-	local live = { breathe = 0.012, period = 4, far = 900 }
-	place:Put(cast.body, cframe, { scale = scale, shadow = false, live = live })
-	place:Put(cast.face, cframe, { scale = scale, shadow = false, live = live })
+	local pieces = {}
+	local function put(name: string, offset: CFrame, live: Any)
+		live.far = 900
+		local thing, life = place:Put(name, cframe * offset, { scale = scale, shadow = false, live = live })
+		if life then
+			table.insert(pieces, { thing = thing, life = life, offset = offset })
+		end
+	end
+	put(cast.body, CFrame.identity, { breathe = 0.012, period = 4, phase = 0 })
+	put(cast.face, CFrame.identity, { breathe = 0.012, period = 4, phase = 0 })
 	for x = -1, 1, 2 do
-		place:Put(
+		put(
 			cast.arm,
-			cframe
-				* CFrame.new(x * 5.8 * scale, 9.6 * scale, 1.9 * scale)
+			CFrame.new(x * 5.8 * scale, 9.6 * scale, 1.9 * scale)
 				* CFrame.Angles(0, 0, -x * (if x == side then 0.35 else 0.95)),
-			{
-				scale = scale,
-				shadow = false,
-				live = if x == side
-					then { swing = 24, period = 2, phase = who * 0.3, far = 900 }
-					else { swing = 6, period = 4, far = 900 },
-			}
+			if x == side then { swing = 24, period = 2, phase = who * 0.3 } else { swing = 6, period = 4 }
 		)
+	end
+	place.Data.giants = place.Data.giants or {}
+	table.insert(
+		place.Data.giants,
+		{ home = cframe, pieces = pieces, turn = 0, near = 130 + 45 * scale, up = 0 }
+	)
+end
+
+local function look(place: Any, eye: Vector3, dt: number)
+	for _, one in place.Data.giants or {} do
+		local to = one.home:PointToObjectSpace(eye)
+		local seen = to.Magnitude < one.near
+		if not seen and one.turn == 0 and one.up == 0 then
+			one.seen = false
+			continue
+		end
+		-- As far as a neck goes; and a start when they notice.
+		local want = if seen then math.clamp(math.atan2(to.X, to.Z), -0.75, 0.75) else 0
+		one.turn += (want - one.turn) * math.min(1, dt * 7)
+		one.up = if seen and not one.seen then 1 else math.max(0, one.up - dt * 1.8)
+		one.seen = seen
+		if not seen and math.abs(one.turn) < 0.002 then
+			one.turn = 0
+		end
+		local now = one.home
+			* CFrame.new(0, 5 * math.sin(one.up * math.pi), 0)
+			* CFrame.Angles(0, one.turn, 0)
+		for _, piece in one.pieces do
+			piece.life:Move(now * piece.offset)
+		end
 	end
 end
 
 -- A helicopter: its blades turn by themselves, its lamp shines on something below.
 local function copter(place: Any, cframe: CFrame, scale: number, lamp: boolean?)
-	local live = { bob = 3, period = 5, phase = scale, far = 600 }
-	local thing, life = place:Put("kaiju/copter", cframe, { scale = scale, shadow = false, live = live })
+	place:Put("kaiju/copter", cframe, {
+		scale = scale,
+		shadow = false,
+		live = { sway = 5, period = 5, phase = scale, far = 600 },
+	})
 	place:Put("kaiju/rotor", cframe * CFrame.new(0, 6 * scale, 0), {
 		scale = scale,
 		shadow = false,
-		live = { bob = 3, spin = 1, period = 0.5, phase = scale, far = 600 },
+		live = { spin = 1, period = 0.5, phase = scale, far = 600 },
 	})
 	if lamp then
 		place:Put("kaiju/beam", cframe * CFrame.new(0, -4 * scale, 2 * scale) * CFrame.Angles(-0.35, 0, 0), {
@@ -94,7 +127,6 @@ local function copter(place: Any, cframe: CFrame, scale: number, lamp: boolean?)
 			live = { swing = 16, period = 8, phase = scale, far = 600 },
 		})
 	end
-	return thing, life
 end
 
 local function near(place: Any)
@@ -143,14 +175,12 @@ local function near(place: Any)
 					* CFrame.new(side * 15 * size, side * 7 * size, -side * 5)
 					* CFrame.Angles(0, -side * 0.3, side * 0.08)
 				local live = { hop = 3.4, period = 1, phase = 0.25 + side * 0.25, far = 500 }
-				local house, life =
-					place:Put("kaiju/house", own, { scale = size * 1.12, shadow = false, live = live })
+				place:Put("kaiju/house", own, { scale = size * 1.12, shadow = false, live = live })
 				place:Put("kaiju/roof", own * CFrame.new(0, 13.6 * size * 1.12, 0), {
 					scale = size * 1.12,
 					shadow = false,
 					live = { hop = 7, period = 1, phase = 0.25 + side * 0.25, far = 500 },
 				})
-				place:Watch(house, { life = life, near = 190, turn = 0, hop = 0 })
 			end
 		else
 			copter(place, cframe * CFrame.new(0, 14 * size, 0), size * 2, true)
@@ -278,6 +308,7 @@ local function step(place: Any, beat: number, dt: number)
 	if place.Data.scraps then
 		blow(place, eye, dt)
 	end
+	look(place, eye, dt)
 	local rail = place.Data.rail
 	if rail then
 		local all = (rail.steps - 1) / PIECES -- turns from the foot to the top

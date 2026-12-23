@@ -76,15 +76,15 @@ end
 
 -- A round eye. look = { x, y } from -1 to 1.
 function Bay.eye(Shape: Any, size: number, look: { number }?, iris: any?): Any
-	local out = Bay.disc(Shape, size * 1.2, size * 1.28, Bay.INK, 16)
+	local out = Bay.disc(Shape, size * 1.2, size * 1.28, Bay.INK, 24)
 	local x, y = (look and look[1] or 0) * size * 0.17, (look and look[2] or 0) * size * 0.17
-	out:Add(Bay.disc(Shape, size, size * 1.08, 0xFFFFFF, 16), 0, 0, size * 0.04)
+	out:Add(Bay.disc(Shape, size, size * 1.08, 0xFFFFFF, 24), 0, 0, size * 0.04)
 	if iris then
-		out:Add(Bay.disc(Shape, size * 0.74, size * 0.8, iris, 14), x, y, size * 0.08)
+		out:Add(Bay.disc(Shape, size * 0.74, size * 0.8, iris, 20), x, y, size * 0.08)
 	end
-	out:Add(Bay.disc(Shape, size * 0.5, size * 0.58, Bay.INK, 12), x, y, size * 0.12)
+	out:Add(Bay.disc(Shape, size * 0.5, size * 0.58, Bay.INK, 18), x, y, size * 0.12)
 	out:Add(
-		Bay.disc(Shape, size * 0.22, size * 0.24, 0xFFFFFF, 8),
+		Bay.disc(Shape, size * 0.22, size * 0.24, 0xFFFFFF, 10),
 		x - size * 0.13,
 		y + size * 0.16,
 		size * 0.16
@@ -104,8 +104,8 @@ end
 
 -- The mouth of somebody who sees something large: an O, a tongue in it.
 function Bay.gasp(Shape: Any, wide: number, high: number): Any
-	local out = Bay.disc(Shape, wide, high, 0x6E1F33, 14)
-	out:Add(Bay.disc(Shape, wide * 0.62, high * 0.36, 0xFF7F7A, 10), 0, -high * 0.24, wide * 0.04)
+	local out = Bay.disc(Shape, wide, high, 0x6E1F33, 22)
+	out:Add(Bay.disc(Shape, wide * 0.62, high * 0.36, 0xFF7F7A, 14), 0, -high * 0.24, wide * 0.04)
 	return out:Minor()
 end
 

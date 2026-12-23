@@ -114,14 +114,22 @@ local function gaping(Shape: any, size: number, look: { number }?): any
 	local out = Shape.new()
 	for side = -1, 1, 2 do
 		out:Add(Bay.eye(Shape, size, look or { 0, 0.5 }), side * size * 0.82, 0, 0)
-		out:Add(Bay.disc(Shape, size * 0.52, size * 0.32, 0xFF8E86, 8), side * size * 1.3, -size * 0.84, 0)
+		out:Add(Bay.disc(Shape, size * 0.52, size * 0.32, 0xFF8E86, 14), side * size * 1.3, -size * 0.84, 0)
 	end
 	out:Add(Bay.gasp(Shape, size * 0.72, size * 0.86), 0, -size * 1.06, 0)
 	return out:Minor()
 end
 
 -- Two arms from the walls up to the roof, w apart, from height y to height top, a mitten at each end.
-local function arms(Shape: any, w: number, y: number, top: number, thick: number, colour: any): any
+local function arms(
+	Shape: any,
+	w: number,
+	y: number,
+	top: number,
+	thick: number,
+	colour: any,
+	fine: number?
+): any
 	local out = Shape.new()
 	for side = -1, 1, 2 do
 		out:Add(Shape.tube({
@@ -129,9 +137,9 @@ local function arms(Shape: any, w: number, y: number, top: number, thick: number
 			{ side * w * 0.72, y + (top - y) * 0.2, thick },
 			{ side * w * 0.72, y + (top - y) * 0.7, thick * 2 },
 			{ side * w * 0.56, top, thick * 3 },
-		}, thick, { sides = 5, smooth = 1, cap = "flat", colour = colour }))
+		}, thick, { sides = if fine then 7 else 5, smooth = fine or 1, cap = "flat", colour = colour }))
 		out:Add(
-			Shape.ball(V(thick * 4, thick * 4.4, thick * 3.4), 1):Paint(Bay.CREAM),
+			Shape.ball(V(thick * 4, thick * 4.4, thick * 3.4), fine or 1):Paint(Bay.CREAM),
 			side * w * 0.53,
 			top + thick,
 			thick * 3.4
@@ -291,44 +299,53 @@ return Skin.matte({
 		return make.Craft.toon(rail, Bay.look(12, 0.28))
 	end,
 	-- A house alone in the sky, 16 wide, 13 to the roof: it holds on to that with both hands. Feet dangle under it.
-	["kaiju/house"] = function(make)
-		local Shape = make.Shape
-		local house =
-			Bay.box(Shape, 16, 13.4, 14, { round = 2, wall = Bay.CREAM, band = 0x24A89E, high = 2.2 })
-		house:Add(arms(Shape, 16, 5, 13.4, 0.85, 0x24A89E))
-		for side = -1, 1, 2 do
-			house:Add(
-				Shape.tube(
-					{ { side * 3.6, 0.4, 1 }, { side * 4, -3.4, 1.6 }, { side * 4.2, -5.2, 2.4 } },
-					0.85,
-					{ sides = 5, cap = "flat", colour = 0x24A89E }
+	["kaiju/house"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local house =
+				Bay.box(Shape, 16, 13.4, 14, { round = 2, wall = Bay.CREAM, band = 0x24A89E, high = 2.2 })
+			house:Add(arms(Shape, 16, 5, 13.4, 0.85, 0x24A89E, 2))
+			for side = -1, 1, 2 do
+				house:Add(
+					Shape.tube(
+						{ { side * 3.6, 0.4, 1 }, { side * 4, -3.4, 1.6 }, { side * 4.2, -5.2, 2.4 } },
+						0.85,
+						{ sides = 5, cap = "flat", colour = 0x24A89E }
+					)
 				)
-			)
-			house:Add(Shape.ball(V(3.4, 2.4, 4.8), 2):Paint(Bay.RED), side * 4.3, -6, 3.4)
-		end
-		local light, dark = Shape.new(), gaping(Shape, 5, { 0.2, 0.6 }):Move(0, 8.8, 7.35)
-		for side = -1, 1, 2 do
-			local lit, off = Shape.new(), Shape.new()
-			Bay.windows(
-				Shape,
-				lit,
-				off,
-				{ across = 2, up = 1, step = 6, y = 7.4, w = 3.2, h = 4.4, z = 8.35, seed = side + 1 }
-			)
-			light:Add(lit:Turn(0, side * 90, 0))
-			dark:Add(off:Turn(0, side * 90, 0))
-		end
-		local pieces = make.Craft.toon(house, Bay.look(11, 0.26))
-		pieces[1].shape:Add(dark:Minor())
-		return make.Craft.pieces(pieces, { make.Craft.piece(light, "Neon", { light = true }) })
-	end,
+				house:Add(Shape.ball(V(3.4, 2.4, 4.8), 3):Paint(Bay.RED), side * 4.3, -6, 3.4)
+			end
+			local light, dark = Shape.new(), gaping(Shape, 5, { 0.2, 0.6 }):Move(0, 8.8, 7.35)
+			for side = -1, 1, 2 do
+				local lit, off = Shape.new(), Shape.new()
+				Bay.windows(
+					Shape,
+					lit,
+					off,
+					{ across = 2, up = 1, step = 6, y = 7.4, w = 3.2, h = 4.4, z = 8.35, seed = side + 1 }
+				)
+				light:Add(lit:Turn(0, side * 90, 0))
+				dark:Add(off:Turn(0, side * 90, 0))
+			end
+			local pieces = make.Craft.toon(house, Bay.look(11, 0.26))
+			pieces[1].shape:Add(dark:Minor())
+			return make.Craft.pieces(pieces, { make.Craft.piece(light, "Neon", { light = true }) })
+		end,
+	},
 	-- Its roof, held at its foot; it flies off and comes back.
 	["kaiju/roof"] = function(make)
 		local Shape = make.Shape
 		local top = roof(Shape, 16, 9, 14, Bay.RED)
 		top:Add(Shape.box(V(3.2, 7, 3.2), { colour = Bay.CORAL }), 4, 8, -1)
 		top:Add(Shape.box(V(4.2, 1.4, 4.2), { colour = Bay.CREAM }), 4, 11.6, -1)
-		return make.Craft.toon(top, Bay.look(11, 0.26))
+		local pieces = make.Craft.toon(top, Bay.look(11, 0.26))
+		-- One sees it from below more often than from above: bare cardboard, and which side is up.
+		local under = pieces[1].shape
+		under:Add(Bay.pane(Shape, 18.4, 15.2, Bay.BOARD):Turn(90, 0, 0), 0, -0.55, 0)
+		under:Add(Bay.arrows(Shape, 7):Turn(90, 0, 0), -4, -0.65, 0)
+		under:Add(Bay.tape(Shape, 9, 2.4, 24):Turn(90, 0, 0), 5, -0.65, 2)
+		return pieces
 	end,
 	["kaiju/floor"] = floor(0xFFE0A8, Bay.CORAL, false),
 	["kaiju/floor_top"] = floor(0xFFE0A8, Bay.CORAL, true),
@@ -340,11 +357,21 @@ return Skin.matte({
 			local Shape = make.Shape
 			local rng = 0
 			local ground = Shape.new()
-			local function layer(size: number, top: number, high: number, colour: any, turn: number)
+			local function layer(
+				size: number,
+				top: number,
+				high: number,
+				colour: any,
+				turn: number,
+				plain: boolean?
+			)
 				rng += 1
 				ground:Add(
-					Shape.box(V(size, high, size * 0.86), { round = high * 0.34, steps = 1, colour = colour })
-						:Turn(0, turn, 0),
+					Shape.box(V(size, high, size * 0.86), {
+						round = if plain then nil else high * 0.34,
+						steps = 1,
+						colour = colour,
+					}):Turn(0, turn, 0),
 					1.2 * sin(rng * 2.4),
 					top - high / 2,
 					1.2 * cos(rng * 2.4)
@@ -353,8 +380,8 @@ return Skin.matte({
 			layer(52, 0, 3.4, Bay.CREAM, 0)
 			layer(47, -3, 5.4, Bay.ROAD, 3)
 			layer(41, -8, 6.4, Bay.CORAL, -4)
-			layer(31, -14, 6.6, Bay.PLUM, 5)
-			layer(18, -20, 6, Bay.PIPE, -6)
+			layer(31, -14, 6.6, Bay.PLUM, 5, true)
+			layer(18, -20, 6, Bay.PIPE, -6, true)
 			-- Pipes that hang out of it.
 			for i, p in
 				{

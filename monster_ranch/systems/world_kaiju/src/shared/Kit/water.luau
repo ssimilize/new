@@ -100,8 +100,8 @@ local FLOOR = { { 0, 0 }, { 13, 0x16A2B4 }, { 25, 0x1CB2BE }, { 34, 0x2BC6C6 }, 
 
 local function pool(make: any): any
 	local Shape = make.Shape
-	local rings = tyre(Shape, 44, 6.6, 12, Bay.RED, Bay.CREAM, 7)
-	rings:Add(tyre(Shape, 45, 6.6, 12, Bay.CREAM, 0xFF8A3C, 7), 0, 11, 0)
+	local rings = tyre(Shape, 44, 6.6, 12, Bay.RED, Bay.CREAM, 9)
+	rings:Add(tyre(Shape, 45, 6.6, 12, Bay.CREAM, 0xFF8A3C, 9), 0, 11, 0)
 	-- The plug through which it was blown up.
 	rings:Add(
 		Shape.lathe({ { 0, 0 }, { 1.7, 0 }, { 1.7, 2.6 }, { 0, 3 } }, { sides = 7, colour = Bay.GOLD })
@@ -111,7 +111,7 @@ local function pool(make: any): any
 		0
 	)
 	local body, dark = Shape.new(), Shape.new()
-	for i, at in { { 16, 18, 11, 200 }, { -21, -11, 8, 70 } } do
+	for i, at in { { 16, 18, 12, 200 } } do
 		local toy, face = duck(Shape, at[3])
 		body:Add(toy:Turn(0, at[4], 0), at[1], 7.4, at[2])
 		dark:Add(face:Turn(0, at[4], 0), at[1], 7.4 + i * 0, at[2])
@@ -141,7 +141,7 @@ local function pool(make: any): any
 			20
 		)
 	)
-	for i, at in { { 16, 18, 10 }, { -21, -11, 8 }, { -8, 22, 6 } } do
+	for i, at in { { 16, 18, 11 }, { -21, -11, 8 }, { -8, 22, 6 } } do
 		all:Add(
 			Shape.lathe(
 				{ { at[3] + 0.9, 0 }, { at[3], 0.02 } },
@@ -299,25 +299,26 @@ return Skin.matte({
 	["kaiju/splash"] = function(make)
 		local Shape = make.Shape
 		local crown = Shape.lathe(
-			{ { 30, -2 }, { 33, 4 }, { 41, 22 }, { 38, 21 }, { 29, 5 }, { 25, -2 }, { 30, -2 } },
-			{ sides = 24, open = true, colour = Bay.SEA }
+			{ { 30, -2 }, { 34, 6 }, { 40, 22 }, { 38, 22 }, { 29, 6 }, { 25, -2 }, { 30, -2 } },
+			{ sides = 42, open = true, colour = Bay.SEA }
 		)
 		crown:Warp(function(x, y, z)
 			if y > 12 then
 				local a = math.atan2(z, x)
-				local tip = math.abs(sin(a * 3.5 + 0.3)) ^ 2
-				return x * (1 + 0.12 * tip), y - 9 + 22 * tip, z * (1 + 0.12 * tip)
+				local tip = 0.5 + 0.5 * sin(a * 6 + 0.3) -- six round tongues of water, no spikes
+				local out = 1 + 0.2 * tip
+				return x * out, y - 10 + (15 + 5 * sin(a * 2)) * tip, z * out
 			end
 			return x, y, z
 		end)
 		crown:Split(function(_, y)
-			return y - 17
+			return y - 15
 		end, Bay.FOAM)
 		local pieces = { make.Craft.piece(crown:Calm(0.8), "SmoothPlastic") }
-		for i = 0, 8 do
-			local a = (i + 0.5) / 9 * 2 * pi
+		for i = 0, 5 do
+			local a = (i + 0.2) / 6 * 2 * pi
 			pieces[1].shape:Add(
-				Shape.ball(4 + 2 * (i % 3), 1):Paint(if i % 2 == 0 then Bay.FOAM else Bay.SEA):Minor(),
+				Shape.ball(4 + 2 * (i % 3), 2):Paint(if i % 2 == 0 then Bay.FOAM else Bay.SEA):Minor(),
 				cos(a) * 46,
 				32 + 7 * sin(i * 2.1),
 				sin(a) * 46

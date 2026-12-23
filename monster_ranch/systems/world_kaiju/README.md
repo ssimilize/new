@@ -1,0 +1,29 @@
+# Kaiju Bay
+
+The second dream (`content/Dreams.luau`, rules in `design/DREAMS.md`): an old film about monsters, up in the sky, and everybody plays along.
+The monsters are pets in suits of cardboard, the sea is a row of paddling pools, and the most dreadful monster of all is held up by the
+player's **own pets**. No server and no contract: `src/client/Place.luau` goes to the Stack like any world pack.
+
+| File | Holds |
+|---|---|
+| `src/shared/Kit/giants.luau` | cat, bun and duck in their suits (one common head), their arms, five faces that fit all three, the sole that treads on the pool |
+| `src/shared/Kit/city.luau` | storey, windows with neighbours, railway around the tower, house and its roof, floors of rubber, floating block of streets |
+| `src/shared/Kit/water.luau` | paddling pool, the bag of water with the octopus asleep in it, splash, ship |
+| `src/shared/Kit/air.luau` | helicopter, rotor, beam, engine, carriage, loop of rails |
+| `src/shared/Kit/mask.luau` | the mask and its jaw: painted in front, bare cardboard behind |
+| `src/shared/Kit/items.luau` | star with fangs, swimming ring, sirens (dive), hazard (a toy tank), `ball` (to bounce off), nest (a parcel), cell |
+| `src/shared/Bay.luau` | colours and small parts: boards with a cut edge, tape, teeth, eyes, windows, "this side up" |
+| `src/client/Place.luau` | tower and its two trains, near and far islands, helicopters, scraps and sparks that fly with the lens |
+| `src/client/Ceiling.luau` | the floor: two rings of pools, soles that tread on the beat, giants who stand in the inner ring |
+| `src/client/Moments.luau` | roofs (0.24), sneeze (0.53), mask (0.84), trains on the dive |
+
+What one tells friends: "I flew into the mouth of the monster, and in it stood my own cat, as high as a house, and waved."
+
+## Traps
+
+- Faces are things of their own and lie on the head at the same pivot. Whoever changes `BODY` in `giants.luau` changes it for all three and all faces.
+- A house and its roof hop in the same phase; the roof hops higher. Give both the same `phase`, or it looks like a mistake.
+- `Moments.Pets` is set by `init.luau`. Who owns fewer than three pets sees neighbours in the free places, so the moment never stands empty.
+- Own pets are Critters, not Kit things: `place:Own` destroys them with their layer.
+- The tower of rubber stands in the way and is bent aside 0.6 s before the flyer. Its lean grows from floor to floor (`each`), so it bows and does not fall.
+- The mask opens at the pivot of each half: upper edge at y = 0 for both, 4.2 times as large in the moment.

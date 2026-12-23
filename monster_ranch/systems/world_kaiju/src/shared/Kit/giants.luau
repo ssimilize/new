@@ -344,10 +344,10 @@ local function arm(fur: number, pad: number): any
 		)
 		local pieces = make.Craft.toon(limb, Bay.look(9, 0.26, { shade = 0.17 }))
 		local paw = pieces[1].shape
-		paw:Add(Bay.disc(Shape, 1.9, 1.5, pad, 10):Turn(8, 0, 0):Minor(), 0, 6.8, 3.4)
+		paw:Add(Bay.disc(Shape, 1.9, 1.5, pad, 18):Turn(8, 0, 0):Minor(), 0, 6.8, 3.4)
 		for k = -1, 1 do
 			paw:Add(
-				Bay.disc(Shape, 0.8, 0.95, pad, 7):Turn(4, 0, 0):Minor(),
+				Bay.disc(Shape, 0.8, 0.95, pad, 12):Turn(4, 0, 0):Minor(),
 				k * 1.05,
 				8.3 - 0.25 * math.abs(k),
 				3.55

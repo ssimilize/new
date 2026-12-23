@@ -27,7 +27,10 @@ return function(s)
 	put("mask", 0, 44, -170, 4.4, A(0.1, 0, 0.03))
 	put("mask_jaw", 0, -44, -166, 4.4, A(0.2, 0, -0.03))
 	put("cat", 0, -62, -262, 5.4, A(0, 0, 0))
-	put("face_happy", 0, -62, -262, 5.4)
+	put("face_happy", 0, -62, -262, 5.4) -- A sun of cardboard behind them all.
+	for side = 0, 1 do
+		put("burst", 0, 16, -330, 6.4, A(0, 0, side * math.pi + 0.12))
+	end
 	-- The other two of the crew.
 	put("bun", -112, -92, -230, 4.4, A(0, 0.4, 0))
 	put("face_gasp", -112, -92, -230, 4.4, A(0, 0.4, 0))

@@ -3,7 +3,7 @@
 	until the flyer is there, negative before). 22 studs around the way stay free. In the frame of the way: x away from the
 	tower, y up in the picture, -z ahead.
 
-		roofs  (0.24)   a street in the air: the wind of the flyer takes one roof after the other, the houses catch them again
+		roofs  (0.2)    a street in the air: the wind of the flyer takes one roof after the other, the houses catch them again
 		sneeze (0.53)   a skyscraper of rubber in the way, a baby as large as a mountain beside it: AH... AH... CHOO! and it bends
 		mask   (0.84)   the most dreadful monster of all opens its mouth; in it, on sticks, the player's own pets hold it up and cheer
 		trains (dive)   three loops of rails around the way, a train goes round in each
@@ -59,12 +59,14 @@ local function shout(
 	up: number,
 	colour: Color3?,
 	size: number?,
-	far: number?
+	far: number?,
+	right: number?,
+	life: number?
 )
 	place.Stage.Fx:Pop(
 		Moments.Say(words),
-		facing(at.cframe) * CFrame.new(0, up, -(far or 0)),
-		{ colour = colour or CREAM, size = size or 1.15, life = 1 }
+		facing(at.cframe) * CFrame.new(right or 0, up, -(far or 0)),
+		{ colour = colour or CREAM, size = size or 1.15, life = life or 1 }
 	)
 end
 
@@ -80,12 +82,12 @@ local GONE = CFrame.new(0, -4000, 0)
 
 -- ─── The roofs ──────────────────────────────────────────────────────────────────────
 
-local HOUSES, APART = 8, 32 -- studs from one to the next
+local HOUSES, APART = 6, 31 -- studs from one to the next
 local SIZE_HOUSE = 2
 
 local roofs = {
 	name = "roofs",
-	at = 0.24,
+	at = 0.2,
 	build = function(place: Any, way: Any, at: Any)
 		place:Clear(at.cframe.Position, 120)
 		at.data.houses = {}
@@ -110,8 +112,8 @@ local roofs = {
 		if idle(since) then
 			return
 		end
-		if once(at, "title", since, -0.55) then
-			shout(place, at, "HOLD ON!", -44)
+		if once(at, "title", since, -0.45) then
+			shout(place, at, "HOLD ON!", -44, nil, nil, nil, -8, 0.7)
 		end
 		for index, one in at.data.houses do
 			local own = since - one.when
@@ -190,8 +192,8 @@ local sneeze = {
 			return
 		end
 		local data = at.data
-		if once(at, "ah", since, -1.75) then
-			shout(place, at, "AH... AH...", -58)
+		if once(at, "ah", since, -1.12) then
+			shout(place, at, "AH... AH...", -14, nil, 1.5, 20, 62, 0.8)
 			place.Stage.Sound:Play("whoosh", { at = at.cframe.Position, volume = 0.7, pitch = 0.6 })
 		end
 		local out = since - CHOO -- seconds since the sneeze
@@ -257,21 +259,28 @@ local sneeze = {
 
 -- ─── The mask ───────────────────────────────────────────────────────────────────────
 
-local MASK = 4.2
-local ROAR = -1.15 -- from then on its mouth opens
-local PETS = 74 -- studs high
+local MASK = 5
+local ROAR = -1.1 -- from then on its mouth opens: a gap first, in which somebody stands; then wide enough to fly through
+local LUNGE = 0.3 -- it jumps at the flyer by this share of a second and backs away again: so it is large for longer
+local BURST = 128 -- studs, half of the sun of cardboard behind it: what stands before it is seen against any sky
 
--- Where they stand behind it: one in the middle, two beside.
-local STAND = { { 0, -76, -150 }, { -78, -62, -96 }, { 78, -62, -96 } }
+-- Where they stand behind it, and how high they are: two beside, and the heaviest in the middle, further back, over their heads.
+local STAND = { { 0, -58, -112, 122 }, { -80, -64, -62, 92 }, { 80, -64, -62, 92 } }
 
 local mask = {
 	name = "mask",
 	at = 0.84,
 	build = function(place: Any, way: Any, at: Any)
 		place:Clear(at.cframe.Position, 130)
+		place:Clear(at.cframe.Position + at.cframe.LookVector * 110, 120)
 		local data = at.data
 		data.pace, data.low = speed(way, at), facing(at.cframe).LookVector - at.cframe.LookVector
 		data.home = facing(at.cframe)
+		data.suns = {}
+		for side = 1, 2 do
+			data.suns[side] =
+				place:Put("kaiju/burst", at.cframe * GONE, { scale = BURST / 40, shadow = false })
+		end
 		data.head = place:Put("kaiju/mask", at.cframe, { scale = MASK, shadow = false })
 		data.jaw = place:Put("kaiju/mask_jaw", at.cframe, { scale = MASK, shadow = false })
 		data.pets = {}
@@ -284,7 +293,7 @@ local mask = {
 					line = pet.line,
 					kg = pet.kg,
 					coat = pet.coat,
-					size = PETS * (if index == 1 then 1.1 else 1),
+					size = spot[4],
 					own = true,
 					quiet = true,
 					still = true,
@@ -306,7 +315,7 @@ local mask = {
 						({ "kaiju/cat", "kaiju/duck", "kaiju/bun" })[index],
 						at.cframe * GONE,
 						{
-							scale = 3.4,
+							scale = spot[4] / 21,
 							shadow = false,
 						}
 					),
@@ -316,7 +325,7 @@ local mask = {
 						({ "kaiju/face_happy", "kaiju/face_beak", "kaiju/face_happy" })[index],
 						at.cframe * GONE,
 						{
-							scale = 3.4,
+							scale = spot[4] / 21,
 							shadow = false,
 						}
 					),
@@ -333,28 +342,43 @@ local mask = {
 			place.Stage.Sound:Play("thud", { at = at.cframe.Position, volume = 1.2, pitch = 0.5 })
 			place.Stage.Camera:Kick({ fov = 4 })
 		end
-		if once(at, "title", since, -0.42) then
-			shout(place, at, "IT'S YOU!", -62, GOLD, 1.7, 40)
+		if once(at, "title", since, -0.75) then
+			shout(place, at, "IT'S YOU!", -72, GOLD, 2, 0)
 		end
 		local far = math.clamp(-since - 0.3, 0, 1.2)
-		local home = data.home + data.low * (0.8 * data.pace * far)
-		local wide = soft((since - ROAR) / 0.4)
+		local lunge = LUNGE * data.pace * soft((since + 1.3) / 0.45) * soft(-(since + 0.2) / 0.6)
+		local home = data.home + data.low * (0.8 * data.pace * far) - data.home.LookVector * lunge
+		local wide = 0.5 * soft((since - ROAR) / 0.28) + 0.5 * soft((since + 0.55) / 0.33)
 		-- It shakes while it roars, as something does that is held up on sticks.
-		local shake = if since > ROAR and since < -0.4
+		local shake = if since > ROAR and since < -0.55
 			then 0.02 * math.sin(since * 47)
 			else 0.015 * math.sin(beat * math.pi)
 		local held = home * CFrame.Angles(0, shake, shake)
-		data.head:PivotTo(held * CFrame.new(0, 22 + 42 * wide, 0) * CFrame.Angles(-0.16 * wide, 0, 0))
-		data.jaw:PivotTo(held * CFrame.new(0, -16 - 40 * wide, 0) * CFrame.Angles(0.3 * wide, 0, 0))
-		-- Its lamps are out until it roars; and who stands behind it is only seen through the open mouth.
+		data.head:PivotTo(held * CFrame.new(0, 26 + 78 * wide, 0) * CFrame.Angles(-0.16 * wide, 0, 0))
+		data.jaw:PivotTo(held * CFrame.new(0, -20 - 74 * wide, 0) * CFrame.Angles(0.24 * wide, 0, 0))
+		-- The sun behind it is two halves, they part like a curtain.
+		local part = 175 * soft((since + 0.5) / 0.38)
+		for side, half in data.suns do
+			local x = if side == 1 then 1 else -1
+			half:PivotTo(
+				home
+					* CFrame.new(x * part, 14, -170)
+					* CFrame.Angles(
+						0,
+						0,
+						0.04 * math.sin(beat * math.pi / 2) + (if side == 1 then 0 else math.pi)
+					)
+			)
+		end
+		-- Who stands behind it is only seen through the open mouth.
 		local seen = since > ROAR + 0.05
 		for index, one in data.pets do
 			local spot = one.spot
 			local jump = 9 * math.abs(math.sin(beat * math.pi + index * 1.1))
-			-- The one in the middle hops aside when somebody comes through.
-			local aside = if index == 1 then soft((since + 0.22) / 0.3) else 0
+			-- The one in the middle ducks when somebody comes through.
+			local duck = if index == 1 then 150 * soft((since + 0.2) / 0.32) else 0
 			local stand = home
-				* CFrame.new(spot[1] - 84 * aside, spot[2] + jump, spot[3])
+				* CFrame.new(spot[1], spot[2] + jump - duck, spot[3])
 				* CFrame.Angles(0, 0, 0.05 * math.sin(beat * math.pi + index))
 			if one.pet then
 				-- Pets look along -z, the lens is at +z.
