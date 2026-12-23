@@ -88,7 +88,14 @@ local ICONS = {
 }
 local PLAIN = { star = "star", ring = "ring", glow = "glow", hazard = "cloud", nest = "nest", cell = "cell" }
 local GOLD, WHITE = Color3.fromRGB(255, 207, 56), Color3.new(1, 1, 1)
+local LIGHT = Color3.fromRGB(127, 255, 224) -- what a twin is made of
 local LYING = CFrame.Angles(-math.pi / 2, 0, 0) -- head along the way, back to the camera
+
+-- How far the body stands up in the wind: the camera always sees the back from about 54 degrees, never only the soles.
+local function rise(frame: CFrame): CFrame
+	local steep = math.deg(math.asin(math.clamp(frame.LookVector.Y, -1, 1)))
+	return LYING * CFrame.Angles(math.rad(math.clamp(56 - math.max(26, steep - 52), 8, 30)), 0, 0)
+end
 
 local clamp, exp, floor, max, min, sin = math.clamp, math.exp, math.floor, math.max, math.min, math.sin
 
@@ -285,11 +292,16 @@ local function shouting(dt: number)
 	end
 end
 
--- A hoop of light around the flyer that opens and is gone: every catch has one.
+-- Every catch lights the flyer up for a moment; a big one opens a hoop of light around it as well. (A hoop at every star
+-- stood around the flyer all the time.)
 local function blink(big: boolean)
+	now.shine = max(now.shine, if big then 1 else 0.55)
+	if not big then
+		return
+	end
 	local row = now.blinks[now.blinkNext]
 	now.blinkNext = now.blinkNext % #now.blinks + 1
-	row.age, row.big, row.on = 0, big, true
+	row.age, row.on = 0, true
 end
 
 local function fever(on: boolean)
@@ -426,11 +438,13 @@ local function twin(on: boolean)
 		flight.twin = Flyer.new({ parent = folder, reduced = reduced(), character = nil })
 		for _, part in flight.twin.Folder:GetDescendants() do
 			if part:IsA("BasePart") then
-				part.Color = Color3.fromRGB(150, 255, 236)
+				part.Color = LIGHT
 				part.Material = Enum.Material.SmoothPlastic
-				part.Transparency = max(part.Transparency, 0.4)
+				part.Transparency = max(part.Transparency, 0.12)
 			end
 		end
+		local rim = flight.twin.Rim
+		rim.FillColor, rim.FillTransparency, rim.OutlineColor = LIGHT, 0.45, WHITE
 		flight.twin:Pose("fly")
 	end
 	flight.twins = on
@@ -449,21 +463,22 @@ local function wear(flyer: any, frame: CFrame, body: CFrame, wind: Vector3, vx: 
 end
 
 local function blinks(dt: number, frame: CFrame, x: number, y: number)
+	local rim, shine = now.flyer.Rim, now.shine
+	if shine > 0 then
+		now.shine = max(0, shine - dt * 7)
+		rim.FillTransparency = 1 - 0.6 * now.shine
+	end
 	for _, row in now.blinks do
 		if row.on then
 			row.age += dt
-			local u = row.age / (if row.big then 0.24 else 0.15)
+			local u = row.age / 0.24
 			if u >= 1 then
 				row.on = false
 				things:Move(row.thing, CFrame.new(0, -5000, 0))
 			else
 				local open = 1 - (1 - u) ^ 2
-				local wide = if row.big then 0.45 + 0.75 * open else 0.25 + 0.35 * open
-				things:Move(
-					row.thing,
-					frame * Items.fold(x, y, items.Bend) * CFrame.new(0, 0, 1 + 2 * u),
-					wide
-				)
+				local spot = frame * Items.fold(x, y, items.Bend) * CFrame.new(0, 0, 1 + 2 * u)
+				things:Move(row.thing, spot, 0.45 + 0.75 * open)
 			end
 		end
 	end
@@ -506,7 +521,7 @@ local function draw(dt: number, t: number)
 		view.X, view.Y = x * (1 - bend), y
 		view.Lift = Items.Planet * bend
 		view.Turn = if bend > 0 then -x / Config.PLANET * 2 * math.pi * bend else 0
-		body = frame * spot * LYING * CFrame.Angles(math.rad(-14), 0, 0)
+		body = frame * spot * rise(frame)
 		local early = smooth(t / 0.5)
 		if early < 1 then -- out of the stand on the plank
 			local from = flight.start.from.Rotation
@@ -517,7 +532,7 @@ local function draw(dt: number, t: number)
 	end
 	flight.body = body
 	if flight.twins and flight.twin then
-		local other = frame * CFrame.new(-x, y, 0) * LYING * CFrame.Angles(math.rad(-14), 0, 0)
+		local other = frame * CFrame.new(-x, y, 0) * rise(frame)
 		flight.twin:Pass(dt)
 		wear(flight.twin, frame, other, wind, -leg.VX, leg.VY)
 	end
@@ -1347,6 +1362,7 @@ function Flight:Begin(start: any)
 		removes = {},
 		blinks = {},
 		blinkNext = 1,
+		shine = 0,
 	}
 	now = flight
 	local plan = guess(start)
@@ -1397,6 +1413,7 @@ function Flight:Begin(start: any)
 		flyer:Crew(start.crew or {})
 	end
 	flyer:Pose("fly")
+	flyer.Rim.FillColor = GOLD
 	items:Clear()
 	items.Tilt = CFrame.Angles(math.rad(-32), 0, 0)
 	items:Course(course, upAt)

@@ -9,6 +9,7 @@
 		flyer:Hold(egg?)               in the arms: anything with :Place(cframe)
 		flyer:Seen(boolean)            the whole flyer is there, or not
 		flyer.Middle() .Back() .Arms() -> CFrame
+		flyer.Rim .Lamp                the white outline (a Highlight) and the soft light on the back
 
 	For the flight itself:
 		flyer:Pass(dt)                 so much time went by; the next Place uses it up
@@ -29,15 +30,16 @@ local Flyer = {}
 Flyer.__index = Flyer
 
 local KITTEN = 1.55 -- studs: what a friend on the back measures, whatever she weighs
+-- On the shoulders and the lower back: the head of the flyer stays free, or nobody sees that it is a child.
 local SEATS = {
-	CFrame.new(0, 0.75, 0.62),
-	CFrame.new(-0.82, -0.55, 0.5) * CFrame.Angles(0, 0, math.rad(9)),
-	CFrame.new(0.82, -0.6, 0.5) * CFrame.Angles(0, 0, math.rad(-9)),
+	CFrame.new(0.78, 0.35, 0.72) * CFrame.Angles(0, 0, math.rad(-16)),
+	CFrame.new(-0.78, 0.35, 0.72) * CFrame.Angles(0, 0, math.rad(16)),
+	CFrame.new(0, -0.75, 0.75),
 }
 local LYING = CFrame.Angles(math.rad(82), 0, 0) -- a pet on a back: belly down, nose where the head goes
 local CLOTH = 8 -- pieces of the scarf
 local LINK = 0.82 -- studs of each
-local RED, CREAM = Color3.fromRGB(255, 77, 84), Color3.fromRGB(255, 247, 226)
+local RED, CREAM = Color3.fromRGB(255, 92, 88), Color3.fromRGB(255, 250, 236)
 local AWAY = CFrame.new(0, -5000, 0)
 
 local sin, cos, exp, clamp, min = math.sin, math.cos, math.exp, math.clamp, math.min
@@ -87,12 +89,12 @@ local POSES = {
 		foot = 28,
 	}),
 	run = pose({ arm = { 0, 10 }, elbow = 84, leg = { 0, 2 }, waist = -8, neck = 6 }),
-	-- Up: head first, arms along the sides like a diver's, back hollow, feet stretched, eyes on the way.
+	-- Up: a child that plays aeroplane: arms out like wings, legs apart, back hollow, feet stretched, eyes on the way.
 	fly = pose({
-		arm = { -24, 30 },
-		elbow = 12,
-		leg = { -8, 5 },
-		knee = 16,
+		arm = { -14, 76 },
+		elbow = 10,
+		leg = { -8, 15 },
+		knee = 14,
 		waist = 9,
 		neck = 30,
 		foot = -42,
@@ -220,9 +222,9 @@ function Flyer.new(options: any)
 		part.Name = "Scarf"
 		part.Material = Enum.Material.SmoothPlastic
 		part.Color = if index % 3 == 0 then CREAM else RED
-		local wide = 0.62 + 0.09 * index
+		local wide = 0.42 + 0.07 * index
 		part.Size = if index == CLOTH + 1
-			then Vector3.new(1.18, 0.42, 1.18) * self.Up
+			then Vector3.new(1.1, 0.42, 1.1) * self.Up
 			else Vector3.new(wide, 0.13, LINK * 1.12) * self.Up
 		part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = true, false, false, false
 		part.CastShadow = false
@@ -232,6 +234,30 @@ function Flyer.new(options: any)
 		table.insert(self._parts, part)
 		table.insert(self._cframes, AWAY)
 	end
+	-- A white rim, like every sticker of this game: in front of any sky the flyer is the first thing one sees.
+	local rim = Instance.new("Highlight")
+	rim.Name = "Rim"
+	rim.FillTransparency = 1
+	rim.OutlineColor = Color3.new(1, 1, 1)
+	rim.OutlineTransparency = 0.1
+	rim.DepthMode = Enum.HighlightDepthMode.Occluded
+	rim.Adornee = doll.Model
+	rim.Parent = folder
+	self.Rim = rim
+	-- Its own soft light, from where the camera is: a back is never a dark block.
+	local glow = Instance.new("Part")
+	glow.Name = "Glow"
+	glow.Size, glow.Transparency = Vector3.one * 0.05, 1
+	glow.Anchored, glow.CanCollide, glow.CanTouch, glow.CanQuery = true, false, false, false
+	glow.CastShadow = false
+	local lamp = Instance.new("PointLight")
+	lamp.Color, lamp.Range, lamp.Brightness = Color3.fromRGB(255, 246, 228), 13 * self.Up, 1.1
+	lamp.Shadows = false
+	lamp.Parent = glow
+	glow.Parent = folder
+	self.Lamp = lamp
+	table.insert(self._parts, glow)
+	table.insert(self._cframes, AWAY)
 	local count = #doll.Parts
 	local waist = doll.Index.waist or 1
 	local size = self.Up
@@ -359,6 +385,7 @@ function Flyer:_scarf(dt: number)
 	at += (from.ZVector * 0.5) * size
 	local vx, vy = self._vx or 0, self._vy or 0
 	local time = self._time
+	local aside = if self._wind then -0.42 else 0 -- past the legs, not over them
 	local quick = 1 - exp(-dt * 22)
 	for index = 1, CLOTH do
 		-- Each piece does a moment later what the one before it did.
@@ -369,7 +396,7 @@ function Flyer:_scarf(dt: number)
 		local loose = (0.08 + 0.035 * index) * speed * calm
 		local wx = sin(time * 13 - index * 0.95) * loose - vx * 0.02
 		local wy = cos(time * 10 - index * 0.8) * loose * 1.1 - vy * 0.02 + 0.1 * speed
-		local way = (wind + right * wx + over * wy).Unit
+		local way = (wind + right * (wx + aside) + over * wy).Unit
 		local next = at + way * LINK * size
 		local side = right - way * way:Dot(right)
 		side = side.Unit
@@ -458,6 +485,7 @@ function Flyer:Place(cframe: CFrame)
 	doll:Solve(cframe * CFrame.new(0, doll.Foot, 0) * turn, angles)
 	table.move(doll.CFrames, 1, #doll.CFrames, 1, self._cframes)
 	self:_scarf(dt)
+	self._cframes[self._first + CLOTH + 2] = self.Middle() * CFrame.new(0, -2.4 * self.Up, 6.5 * self.Up)
 	if self._seen then
 		Workspace:BulkMoveTo(self._parts, self._cframes, Enum.BulkMoveMode.FireCFrameChanged)
 	end
