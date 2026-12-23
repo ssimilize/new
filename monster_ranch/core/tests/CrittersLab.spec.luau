@@ -10,6 +10,7 @@ return function(t)
 			for _, part in { "clear", "forms", "sizes", "crowd" } do
 				space:SetAttribute("LabPart", part)
 				space:SetAttribute("LabForm", 1)
+				space:SetAttribute("LabLine", "staticat") -- one line: this is about the lab, the lines have specs of their own
 				local done = false
 				c.world:Run(function()
 					Lab.Round()

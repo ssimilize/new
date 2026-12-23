@@ -377,10 +377,11 @@ def rig_of(form):
 
 
 def thin(m, keep, over):
-    """The workshop's thinning. It takes up to a minute, so what it gave is kept in build/ for as long as its input stays the same."""
+    """The workshop's thinning. It takes some seconds, so what it gave is kept in build/ for as long as its input stays the same."""
     code = hashlib.sha256(repr(keep).encode())
-    with open(thinner.__file__, "rb") as fh:
-        code.update(fh.read())
+    for tool in (thinner.__file__, os.path.join(SHOP, "thin.mjs")):
+        with open(tool, "rb") as fh:
+            code.update(fh.read())
     for k in sorted(m):
         code.update(np.ascontiguousarray(m[k]).tobytes())
     if over is not None:

@@ -365,8 +365,11 @@ function Rig.formOf(line: string, form: number): string
 	local row = Lines.ById[line]
 	assert(row, "Critters: there is no line called " .. tostring(line))
 	form = math.clamp(form, 1, 4)
-	if Shapes.rig(line, tostring(form)) then
-		return line .. "/" .. form
+	-- A line of the workshop without a mega of its own shows its adult there, not the old body.
+	for _, own in if form == 4 then { 4, 3 } else { form } do
+		if Shapes.rig(line, tostring(own)) then
+			return line .. "/" .. own
+		end
 	end
 	return (string.gsub(string.lower(row.names[math.clamp(form, 1, 3)]), " ", ""))
 end

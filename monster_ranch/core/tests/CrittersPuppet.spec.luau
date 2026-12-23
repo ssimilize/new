@@ -80,7 +80,7 @@ return function(t)
 		end)
 
 		it(
-			"every line has four forms and an egg, their own mega, and all marks where a pet has them",
+			"every line has three forms and an egg, a mega or her adult in its place, and all marks where a pet has them",
 			function()
 				local c = client()
 				local Rig = c:require(c.core.Critters.Rig)
@@ -89,7 +89,8 @@ return function(t)
 					expect(Shapes.rig(line, "egg") ~= nil).toBe(true)
 					for form = 1, 4 do
 						local rig = Rig.get(Rig.formOf(line, form))
-						expect(rig.kit.stage).toBe(tostring(form))
+						local own = form < 4 or Shapes.rig(line, "4") ~= nil
+						expect(rig.kit.stage).toBe(tostring(if own then form else 3))
 						expect(#rig.eyes).toBe(2)
 						local marks = rig.marks
 						expect(marks.head.at.Y > marks.mouth.at.Y).toBe(true)
@@ -296,8 +297,9 @@ return function(t)
 			expect(seen[2]).toBeGreaterThan(0.15)
 		end)
 
-		it("evolves into every form of her line, up to her own mega", function()
+		it("evolves into every form of her line, up to the mega", function()
 			local c, Critters, g = client()
+			local Rig = c:require(c.core.Critters.Rig)
 			for _, line in lines(c) do
 				local pet = Critters.New({ line = line, kg = 20, still = true })
 				pet:Place(g.CFrame.identity)
@@ -306,7 +308,7 @@ return function(t)
 					local handle = pet:Evolve(form, { seconds = 2 })
 					steps(c, 6)
 					expect(handle.Done).toBe(true)
-					expect(pet.name).toBe(line .. "/" .. form)
+					expect(pet.name).toBe(Rig.formOf(line, form))
 					expect(pet.mesh ~= nil and pet.egg == nil).toBe(true)
 				end
 				pet:Destroy()

@@ -43,10 +43,10 @@ return function(t)
 						expect(rig.parent[i] < i).toBe(true)
 					end
 				end
-				-- The old megas wear the grown-up's mesh, the workshop's have their own.
-				expect(Rig.formOf(line.id, 4) == Rig.formOf(line.id, 3)).toBe(
-					Rig.get(Rig.formOf(line.id, 4)).kit == nil
-				)
+				-- A mega without a body of its own wears the grown-up's, the old one or the workshop's.
+				local mega = Rig.formOf(line.id, 4)
+				expect(mega == Rig.formOf(line.id, 3)).toBe(mega ~= line.id .. "/4")
+				expect(Rig.get(mega).kit ~= nil).toBe(Rig.get(Rig.formOf(line.id, 3)).kit ~= nil)
 			end
 			expect(count).toBe(108)
 		end)
