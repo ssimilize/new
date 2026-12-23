@@ -144,6 +144,46 @@ local Effects: { [string]: any } = {
 			from = "ball", room = 0.5, drag = 2, glow = 1 },
 	},
 
+	-- ─── In the air, upright: for shows and jokes ────────────────────────────────────
+	sparkle = {
+		{ sprite = "glow", n = 1, life = { 0.18, 0.18 }, size = { { 0, 1 }, { 1, 4 } }, see = FLASH, colour = "light", glow = 1 },
+		{ sprite = "spark", n = 9, life = { 0.3, 0.7 }, speed = { 5, 13 }, size = pop(1.1), colour = { "white", "main" },
+			from = "ball", room = 0.8, drag = 3, turn = 90, glow = 1 },
+		{ sprite = "spark", rate = 14, life = { 0.4, 0.8 }, speed = { 2, 6 }, size = pop(0.9), colour = { "white", "main" },
+			from = "ball", room = 1.2, drag = 2, gravity = 6, glow = 1 },
+	},
+	poof = {
+		{ sprite = "puff", n = 8, life = { 0.35, 0.7 }, speed = { 5, 11 }, size = grow(2.4), see = FADE, colour = { "white", "light" },
+			from = "ball", room = 0.8, drag = 4, turn = 60 },
+	},
+	splat = {
+		{ sprite = "splat", n = 1, life = { 0.6, 0.6 }, size = { { 0, 1 }, { 0.1, 5.5 }, { 1, 5 } }, see = { { 0, 1 }, { 0.6, 0.9 }, { 1, 0 } },
+			colour = "main" },
+		{ sprite = "drop", n = 8, life = { 0.4, 0.7 }, speed = { 9, 18 }, size = pop(0.7), colour = "main", from = "ball", gravity = 50, aim = true },
+	},
+	-- The star of a blow, as in a comic, and what flies off.
+	smack = {
+		{ sprite = "wave", n = 1, life = { 0.3, 0.3 }, size = { { 0, 1 }, { 0.4, 4.6 }, { 1, 6 } }, see = FLASH, colour = "white", glow = 0.4 },
+		{ sprite = "rays", n = 1, life = { 0.26, 0.26 }, size = { { 0, 2 }, { 0.3, 6 }, { 1, 6.5 } }, see = FLASH, colour = "light", turn = 40, glow = 0.6 },
+		{ sprite = "puff", n = 8, life = { 0.4, 0.8 }, speed = { 8, 15 }, size = grow(1.7), see = FADE, colour = "light", from = "ball", room = 1,
+			drag = 4, turn = 60 },
+		{ sprite = "streak", n = 8, life = { 0.2, 0.4 }, speed = { 22, 38 }, size = shrink(2), colour = { "white", "main" }, from = "ball",
+			drag = 3, aim = true, glow = 0.6 },
+	},
+	dizzy = {
+		{ sprite = "star", n = 5, life = { 0.7, 0.9 }, speed = { 2, 4 }, size = pop(1), colour = "gold", from = "ring", room = 1.6, turn = 300, glow = 0.4 },
+	},
+
+	-- Far behind everything (200 studs and more): the sky itself answers. It covers nothing.
+	skyburst = {
+		{ sprite = "rays", behind = true, n = 1, life = { 1, 1 }, size = { { 0, 20 }, { 0.14, 190 }, { 1, 250 } },
+			see = { { 0, 0.6 }, { 0.5, 0.4 }, { 1, 0 } }, colour = "main", turn = 24, glow = 1 },
+		{ sprite = "wave", n = 1, delay = 0.05, life = { 0.8, 0.8 }, size = { { 0, 20 }, { 1, 330 } },
+			see = { { 0, 0.5 }, { 1, 0 } }, colour = "main", glow = 1 },
+		{ sprite = "star", n = 14, delay = 0.05, life = { 0.8, 1.3 }, speed = { 90, 170 }, size = pop(11),
+			colour = { "white", "main" }, from = "ball", room = 8, drag = 1.4, turn = 120, glow = 0.7 },
+	},
+
 	-- ─── Flying ──────────────────────────────────────────────────────────────────────
 	comet = {
 		{ sprite = "wave", n = 1, life = { 0.35, 0.35 }, size = { { 0, 1 }, { 1, 12 } }, see = FLASH,
