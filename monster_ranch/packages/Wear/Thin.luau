@@ -330,6 +330,10 @@ function Thin.shape(shape: Any, far: number, options: Any?): Any
 	if normals then
 		out.u, out.v, out.w = {}, {}, {}
 	end
+	local along = shape.p ~= nil -- where a corner is on a swept blade (Lock)
+	if along then
+		out.p, out.q, out.h = {}, {}, {}
+	end
 	local place = table.create(count, 0)
 	local g, owner = shape.g, shape.o
 	local at, gone = 0, own.gone
@@ -347,6 +351,10 @@ function Thin.shape(shape: Any, far: number, options: Any?): Any
 				if normals then
 					local m = place[n]
 					out.u[m], out.v[m], out.w[m] = shape.u[n], shape.v[n], shape.w[n]
+				end
+				if along then
+					local m = place[n]
+					out.p[m], out.q[m], out.h[m] = shape.p[n], shape.q[n], shape.h[n]
 				end
 			end
 			out.f[to], out.c[to] = place[n], c[i]

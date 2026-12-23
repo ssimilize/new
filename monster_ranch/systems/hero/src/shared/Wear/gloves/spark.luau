@@ -14,7 +14,7 @@ return {
 		local wrist = -w.M.upper - w.M.fore
 		local band = w.Loft.ring(
 			{ y = wrist - 0.02, wide = 0.17, high = 0.12, thick = 0.05 },
-			{ sides = 12, colour = c.accent }
+			{ sides = 20, colour = c.accent }
 		)
 		w:Put(band, { name = "wrist", on = "arm", bind = "limb", line = 0.018 })
 	end,

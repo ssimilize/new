@@ -11,12 +11,14 @@
 		                           on her own face. The shade on her is drawn, the one on the ground painted (Core/Hero)
 		w.hairShadow(x, y, z)      set by the hair: from the middle of the head, below 0 where the skin lies in its shade
 		w.fringe                   { { points, widths } }: the shade of the locks, painted into the face
+		w:Make(piece, look)        a piece of clothing (systems/hero*/src/shared/Wear/<slot>/<id>), as the game makes it
 		w:Finish() -> hero         { groups = { group }, chains = { chain }, triangles }
 
 	Put knows
 	  on       nil: the shape stands in the space of the bind pose. "arm", "leg": it is cut for the right limb, hanging
 	           straight down from its first joint; side = 1 right, -1 left, nil = both, the left one mirrored
 	           any joint, "neck": its origin is that joint
+	  at       CFrame: its place in that space (a hand that is turned on its arm)
 	  pair     true: it is one half (her right one) and comes a second time mirrored
 	  bind     "body" (default) by what is nearest; "half" the same for one half of a pair; "limb"; a joint = stiff; a chain; or a function of Bind
 	  finish   a row of Finishes ("matt")                line    ink in studs, false = none
@@ -25,9 +27,13 @@
 	                                                             finish are one mesh
 	  after    function(shape): the last touch, over the tones (a stripe of light, a pattern)
 	  mesh     a word of its own: a mesh for itself (the face)   uv  function(x, y, z, nx, ny, nz) -> u, v
+	  far      seen from afar: true = there however small it is, false = without a line (thin cloth, what lies under others)
+	  sheet    false: a piece of clothing whose colours stay on its corners (small flat ones); the rest is painted (Sheet)
+		  base, open   of a painted blade: see Sheet:Chart
 
 	A group: { key, home = joint, finish, name, vertices, normals, colours, uvs, face, faceNormal, faceColour, faceUv, bones =
-	{ ids }, at = { Vector3 }, ids = { { bone } }, shares = { { share } }, centre, size, triangles }: see Fill.
+	{ ids }, at = { Vector3 }, ids = { { bone } }, shares = { { share } }, centre, size, triangles, sheet = its picture }: see
+	Fill. hero.sheets = { [name] = Sheet }, packed; whoever makes the parts lets them paint.
 
 	Chain { name, above = joint, points = { Vector3 } in the bind pose, stiff, damp, heavy, wind } -> the same with
 	`bones` = their numbers. Bone i sits on point i and carries what lies up to point i + 1.
@@ -44,11 +50,13 @@ local Face = require(script.Face)
 local Figure = require(script.Figure)
 local Finishes = require(script.Finishes)
 local Hair = require(script.Hair)
+local Hand = require(script.Hand)
 local Head = require(script.Head)
 local Lock = require(script.Lock)
 local Loft = require(script.Loft)
 local Patch = require(script.Patch)
 local Poses = require(script.Poses)
+local Sheet = require(script.Sheet)
 local Skin = require(script.Skin)
 local Thin = require(script.Thin)
 local Sway = require(script.Sway)
@@ -65,17 +73,20 @@ local Wear = {
 	Face = Face,
 	Figure = Figure,
 	Hair = Hair,
+	Hand = Hand,
 	Head = Head,
 	Lock = Lock,
 	Loft = Loft,
 	Patch = Patch,
 	Poses = Poses,
+	Sheet = Sheet,
 	Sway = Sway,
 	Finishes = Finishes,
 	Shape = Shape,
 	Skin = Skin,
 	INK = 0x241A3A,
-	THIN = 0.01, -- studs the skin may move to save triangles
+	THIN = 0.008, -- studs the skin may move to save triangles
+	NET = 0.84, -- of the cells a piece asks for: round outlines come from here, Thin takes back what is flat
 }
 
 local Worker = {}
@@ -99,16 +110,34 @@ for index, joint in Figure.JOINTS do
 		else EVEN
 end
 local JOINTS = #Figure.JOINTS
+-- Pieces of these slots are painted (Sheet): one picture for all clothes.
+local SHEETS: { [string]: string } = {
+	top = "cloth",
+	bottom = "cloth",
+	shoes = "cloth",
+	gloves = "cloth",
+	neck = "cloth",
+	back = "cloth",
+	hair = "hair",
+	wings = "wings",
+}
 
 function Wear.new(colours: Any): Any
 	local c = {}
 	for key, value in colours or {} do
 		c[key] = Shape.Colour.of(value)
 	end
-	return setmetatable({
+	local self
+	self = setmetatable({
 		Shape = Shape,
 		Field = Field,
-		Skin = Skin,
+		-- The net over a form as fine as this hero needs it: small near the camera, wide far away.
+		Skin = setmetatable({
+			over = function(field: any, box: any, cell: number, options: any): Any
+				return Skin.over(field, box, cell * (options and options.net or self.net), options)
+			end,
+		}, { __index = Skin }),
+		net = Wear.NET,
 		Cut = Cut,
 		Bind = Bind,
 		Figure = Figure,
@@ -129,10 +158,13 @@ function Wear.new(colours: Any): Any
 		_groups = {},
 		_order = {},
 		_chains = {},
+		_sheets = {},
+		side = 512, -- texels of a picture
 		_bones = JOINTS,
 		_fields = Body.fields,
 		_even = table.clone(OF),
 	}, Worker)
+	return self
 end
 
 function Worker:Chain(options: Any): Any
@@ -162,6 +194,7 @@ function Worker:_binding(bind: Any, limb: string?, side: number): (Any, string)
 	if type(bind) == "function" then
 		return bind, "waist"
 	elseif type(bind) == "table" then
+		bind = if bind.pair then bind[side] else bind
 		return Bind.chain(bind, bind.up), bind.joint
 	elseif bind == "limb" then
 		return Bind.limb(limb or "arm", side, 0.5), "waist"
@@ -175,35 +208,57 @@ function Worker:_binding(bind: Any, limb: string?, side: number): (Any, string)
 	return Bind.bone(Figure.INDEX[name]), if name == "neck" then "neck" else "waist"
 end
 
-local function small(shape: Any): boolean
-	local low, high = math.huge, 0
+-- Whether nothing of it is longer than that.
+local function small(shape: Any, most: number?): boolean
+	local high = 0
 	for _, list in { shape.x, shape.y, shape.z } do
 		local a, b = math.huge, -math.huge
 		for _, value in list do
 			a, b = math.min(a, value), math.max(b, value)
 		end
-		low, high = math.min(low, b - a), math.max(high, b - a)
+		high = math.max(high, b - a)
 	end
-	return high < 0.3
+	return high < (most or 0.3)
 end
 
 function Worker:Put(shape: Any, options: Any): Any
 	options = options or {}
-	if self.far and not options.uv and small(shape) then
+	if self.far and not options.uv and not options.far and small(shape) then
 		return shape -- a zip or a buckle is less than a point of light from there
 	end
 	local on = options.on
 	local limb = if on == "arm" or on == "leg" then on else nil
 	local finish = Finishes[options.finish or "matt"]
 	assert(finish, "Wear: there is no finish called " .. tostring(options.finish))
+	local painted = self.sheet
+		and finish.sheet
+		and options.sheet ~= false
+		and (shape.rules or not small(shape))
+	if shape.rules and not painted then
+		Cut.play(shape)
+	end
 	local line = if options.line == nil then finish.line else options.line
-	local hull = if line and self.inked then self:_hull(shape, line) else nil
+	-- From afar only what is large has a line, and a bolder one: it is less than a point of light otherwise.
+	local inked = line
+		and self.inked
+		and not (self.far and (options.far == false or type(line) ~= "number" or small(shape, 0.62)))
+	local hull: any = nil
+	if inked then
+		hull = if not self.far
+			then self:_hull(shape, line)
+			elseif finish.crown then finish.crown
+			else line * 1.6
+		-- (a number or a function: made later, over the few triangles left)
+	end
+	if painted then
+		return self:_paint(shape, hull, options, limb, finish)
+	end
 	if (limb or options.pair) and not options.side then
 		local other = table.clone(options)
 		other.side = -1
 		self:_put(
 			Cut.mirror(shape:Clone()),
-			if hull then Cut.mirror(hull:Clone()) else nil,
+			if type(hull) == "table" then Cut.mirror(hull:Clone()) else hull,
 			other,
 			limb,
 			finish
@@ -221,7 +276,15 @@ local function placed(shape: Any, place: CFrame): Any
 	if settled then
 		out._settled = out.f
 	end
+	-- Where a corner is on a swept blade stays with it.
+	out.p, out.q, out.h, out.long = shape.p, shape.q, shape.h, shape.long
 	return out
+end
+
+-- A place seen in the mirror, left to right.
+local function mirrored(place: CFrame): CFrame
+	local x, y, z, a, b, c, d, e, f, g, h, i = place:GetComponents()
+	return CFrame.new(-x, y, z, a, -b, -c, -d, e, f, -g, h, i)
 end
 
 function Worker:_put(shape: Any, hull: Any, options: Any, limb: string?, finish: Any): Any
@@ -231,8 +294,12 @@ function Worker:_put(shape: Any, hull: Any, options: Any, limb: string?, finish:
 		local first = if limb
 			then (if side > 0 then "right" else "left") .. (if limb == "arm" then "shoulder" else "hip")
 			else on
-		shape = placed(shape, Figure.bind(first))
-		hull = if hull then placed(hull, Figure.bind(first)) else nil
+		local at = Figure.bind(first)
+		if options.at then
+			at *= if side < 0 and (limb or options.pair) then mirrored(options.at) else options.at
+		end
+		shape = placed(shape, at)
+		hull = if type(hull) == "table" then placed(hull, at) else hull
 	end
 	local bind, home = self:_binding(options.bind, limb, side)
 	home = options.home or home
@@ -243,7 +310,12 @@ function Worker:_put(shape: Any, hull: Any, options: Any, limb: string?, finish:
 			soft = self.soft,
 			most = if self.far then math.max(8, #shape.f // 3 * 0.3) else nil,
 		})
-		hull = if hull then Thin.shape(hull, much * 1.5, { bind = bind, soft = self.soft * 1.5 }) else nil
+		if type(hull) == "table" then
+			hull = Thin.shape(hull, much * 1.5, { bind = bind, soft = self.soft * 1.5 })
+		end
+	end
+	if hull and type(hull) ~= "table" then
+		hull = self:_hull(shape, hull)
 	end
 	local base = if options.tones == nil then finish.tones else options.tones
 	if base then
@@ -271,8 +343,90 @@ function Worker:_put(shape: Any, hull: Any, options: Any, limb: string?, finish:
 	return shape
 end
 
+-- A painted piece. Both halves of a pair are one painting: the left one is the mirror image of the right one.
+function Worker:_paint(shape: Any, hull: Any, options: Any, limb: string?, finish: Any): Any
+	Shape.Rest()
+	local rules, side = shape.rules, options.side or 1
+	local at: CFrame? = nil
+	if options.on then
+		local first = if limb
+			then (if side > 0 then "right" else "left") .. (if limb == "arm" then "shoulder" else "hip")
+			else options.on
+		at = Figure.bind(first) * (options.at or CFrame.identity)
+		shape = placed(shape, at :: CFrame)
+		hull = if type(hull) == "table" then placed(hull, at :: CFrame) else hull
+	end
+	local bind, home = self:_binding(options.bind, limb, side)
+	home = options.home or home
+	if options.thin ~= false and self.thin > 0 then
+		local much = self.thin * (options.thin or 1)
+		local small = { bind = bind, soft = self.soft, most = nil :: number? }
+		if self.far then
+			small.most = math.max(8, #shape.f // 3 * 0.3)
+		end
+		shape = Thin.shape(shape, much, small)
+		if type(hull) == "table" then
+			hull = Thin.shape(hull, much * 1.5, { bind = bind, soft = self.soft * 1.5 })
+		end
+	end
+	if hull and type(hull) ~= "table" then
+		hull = self:_hull(shape, hull)
+	end
+	local tones: Any = false
+	if options.tones ~= false and finish.tones then
+		tones = table.clone(finish.tones)
+		for key, value in options.tones or {} do
+			tones[key] = value
+		end
+	end
+	local sheet = self._sheets[self.sheet]
+	if not sheet then
+		sheet = Sheet.new(self.sheet)
+		self._sheets[self.sheet] = sheet
+	end
+	local late
+	if options.after then
+		shape.rules = nil
+		options.after(shape)
+		late = shape.rules
+	end
+	local chart = sheet:Chart(shape, {
+		rules = rules,
+		late = late,
+		base = options.base,
+		open = options.open,
+		kind = options.finish or "matt",
+		back = if at then (at :: CFrame):Inverse() else nil,
+		tones = tones,
+	})
+	local calm = if options.calm == nil then finish.calm else options.calm
+	local both = (limb or options.pair) and not options.side
+	for turn = 1, if both then 2 else 1 do
+		if turn == 2 then
+			shape, hull = Cut.mirror(shape:Clone()), if hull then Cut.mirror(hull:Clone()) else nil
+			bind = self:_binding(options.bind, limb, -1)
+		end
+		self:_add(shape, bind, home, options.finish or "matt", finish, calm, {
+			mesh = options.mesh,
+			sheet = sheet,
+			chart = chart,
+			mirrored = turn == 2,
+		})
+		if hull then
+			self:_add(hull, bind, home, "ink", Finishes.ink, 0, { mesh = "ink" })
+		end
+		table.insert(self.pieces, {
+			name = options.name or options.finish or "matt",
+			piece = self.piece,
+			triangles = #shape.f // 3,
+			ink = if hull then #hull.f // 3 else 0,
+		})
+	end
+	return shape
+end
+
 -- The ink: the same skin a little larger and inside out, of even thickness. All ink of the hero is a mesh of its own: it
--- throws no shadow on what it surrounds, and heroes far away do without it.
+-- throws no shadow on what it surrounds.
 function Worker:_hull(plain: Any, line: Any): Any
 	Shape.Rest()
 	local even = type(line) == "number"
@@ -320,7 +474,10 @@ function Worker:_add(
 	calm: number,
 	options: Any
 )
-	local key = (options.mesh or name) .. " " .. home
+	local key = (options.mesh or name)
+		.. " "
+		.. home
+		.. (if options.sheet then " " .. options.sheet.name else "")
 	local group = self._groups[key]
 	if not group then
 		group = {
@@ -332,6 +489,7 @@ function Worker:_add(
 			light = finish.light,
 			ink = finish.ink,
 			base = options.over, -- what its picture is painted on
+			sheet = nil,
 			transparency = finish.transparency or 0,
 			reflectance = finish.reflectance or 0,
 			vertices = {},
@@ -358,6 +516,10 @@ function Worker:_add(
 	local even, ox, oy, oz = self._even, table.create(#x, 0), table.create(#x, 0), table.create(#x, 0)
 	local out = table.create(16, 0)
 	local uv, over = options.uv, options.over
+	local sheet, chart, spots = options.sheet, options.chart, {}
+	if sheet then
+		group.sheet = sheet.name
+	end
 	local at = #face
 	local vertexCount, normalCount = #vertices // 3, #normals // 3
 	for i = 1, #f do
@@ -390,7 +552,8 @@ function Worker:_add(
 			end
 			normals[own * 3 - 2], normals[own * 3 - 1], normals[own * 3] = a, b, d
 		end
-		local colour = c[i]
+		local inside = chart ~= nil and chart.island[(i + 2) // 3] > 0
+		local colour = if inside then Sheet.WHITE else c[i]
 		local tint = group._colour[colour]
 		if not tint then
 			table.insert(group.colours, if over then Head.over(colour, over) else colour)
@@ -398,7 +561,9 @@ function Worker:_add(
 			group._colour[colour] = tint
 		end
 		face[at + i], faceNormal[at + i], faceColour[at + i] = index, own, tint
-		if not uv then
+		if inside then
+			faceUv[at + i] = sheet:Slot(chart, i, uvs, spots, options.mirrored)
+		elseif not uv then
 			faceUv[at + i] = 1
 		end
 	end
@@ -429,8 +594,28 @@ function Worker:_add(
 	Shape.Rest()
 end
 
+-- For a hero somebody else plays: a wide net, few triangles, a bold line around what is large.
+function Worker:Far()
+	self.far, self.thin, self.soft, self.net = true, 0.03, 0.6, 1.15
+end
+
+-- One piece of a look, painted when its slot is. back: a second hairstyle, whose back half goes with the front of this one.
+function Worker:Make(piece: Any, look: Any, back: Any?)
+	self.piece, self.sheet = piece.id, SHEETS[piece.slot]
+	self.Cut = if self.sheet then Cut.record else Cut
+	if piece.front then
+		Hair.style(self, piece, back or piece, look)
+	else
+		piece.make(self, look)
+	end
+	self.piece, self.sheet, self.Cut = nil, nil, Cut
+end
+
 function Worker:Finish(): Any
 	local triangles = 0
+	for _, sheet in self._sheets do
+		sheet:Pack(self.side)
+	end
 	for _, group in self._order do
 		local v = group.vertices
 		local ax, ay, az, bx, by, bz = math.huge, math.huge, math.huge, -math.huge, -math.huge, -math.huge
@@ -471,6 +656,7 @@ function Worker:Finish(): Any
 	return {
 		groups = self._order,
 		chains = self._chains,
+		sheets = self._sheets,
 		triangles = triangles,
 		bones = self._bones,
 		pieces = self.pieces,
@@ -493,24 +679,41 @@ end
 
 --[[
 	A whole hero from a look: { colours, face = { eye, eye2, lash, brow, glow, eyes, mouth, marks }, pieces = { piece or
-	id }, body = { suit, gloves, shoes }, head = { ears } }. find(id) -> piece, for looks that hold only names. far: for
+	id, of hair also "hair/<id>:front" and "hair/<id>:back" }, body = { suit, gloves, shoes }, head = { ears } }. find(id) -> piece, for looks that hold only names. far: for
 	heroes of others, a sixth of the triangles and no ink.
 ]]
-function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?): Any
+function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: number?): Any
 	local w = Wear.new(look.colours)
 	if far then
-		w.far, w.inked, w.thin, w.soft = true, false, 0.03, 0.6
+		w:Far()
 	end
+	w.side = side or (if far then 256 else 1024)
 	w.awake = look.awake == true -- pieces may answer: feathers become light
+	-- "hair/spark:front" and "hair/starfall:back" are two halves of one head of hair; one alone brings its other half.
+	local halves: Any = {}
 	for _, piece in look.pieces or {} do
+		local half: string? = nil
 		if type(piece) == "string" then
-			piece = (find :: any)(piece)
+			local path, part = string.match(piece, "^([^:]+):?(%a*)$")
+			piece, half = (find :: any)(path), part
 		end
-		w.piece = piece.id
-		piece.make(w, look)
+		if piece.front then
+			if half ~= "back" then
+				halves.front = piece
+			end
+			if half ~= "front" then
+				halves.back = piece
+			end
+		else
+			w:Make(piece, look)
+		end
 	end
-	w.piece = nil
+	if halves.front or halves.back then
+		w:Make(halves.front or halves.back, look, halves.back or halves.front)
+	end
+	w.piece, w.sheet, w.Cut = nil, "cloth", Cut.record
 	Body.make(w, look.body)
+	w.sheet, w.Cut = nil, Cut
 	Head.make(w, look.head)
 	local hero = w:Finish()
 	hero.face = table.clone(look.face or {})

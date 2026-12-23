@@ -11,6 +11,8 @@
 		    crisp    degrees: edges sharper than this stay hard (cut hems, soles). Default none
 		    even     rounds of evening out the triangles (default 2)
 		    keep     function(x, y, z) -> boolean: false leaves the triangles there out (skin under a jacket)
+		    rim      how much wider the net of its ink is (1)
+		    net      with w.Skin: its share of `cell`, instead of what the hero says (Wear.NET near, more from afar)
 ]]
 
 local Shape = require(script.Parent.Parent.Shape)
@@ -247,14 +249,15 @@ function Skin.over(field: Field, box: { number }, cell: number, options: Any): A
 			return colour(px, py, pz, ax, ay, az)
 		end)
 	end
-	-- The ink around it: the same form a little larger, from a wider net. Nobody sees its corners.
+	-- The ink around it: the same form a little larger. Its rim is the outline of the hero against the sky, so its net is as
+	-- fine as that of the form.
 	out._hull = function(line: number): Any
 		return Skin.over(
 			function(px: number, py: number, pz: number): number
 				return field(px, py, pz) - line
 			end,
 			{ box[1] - line, box[2] - line, box[3] - line, box[4] + line, box[5] + line, box[6] + line },
-			cell * 1.4,
+			cell * (options.rim or 1),
 			{ even = 1, keep = keep }
 		)
 	end

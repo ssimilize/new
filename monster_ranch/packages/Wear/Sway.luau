@@ -7,6 +7,7 @@
 		sway:Step(dt, out, { wind?, wings?, lift?, fast? })
 			out     CFrames of the joints in the world, as Figure.solve gives them
 			wind    Vector3: how the air moves, studs a second (the way she makes herself is added by itself)
+			hands   { [1] = right, [-1] = left }: Vector3 of the two front fingers, the last one and the thumb: 0 open, 1 closed
 			wings   { up, sweep, bend, beat, pace, flat } of the pose: flat = 1 beats towards the back, for one who lies in the air    lift  0..1: hair rises (awakening)
 		sway.warps[bone] = CFrame      what moves the skin of this bone from the bind pose into the world
 
@@ -27,7 +28,7 @@ local HEAD, BODY = Figure.M.head, V3(0, 2.35, 0)
 local NECK, WAIST = Figure.INDEX.neck, Figure.INDEX.waist
 local DOWN = V3(0, -1, 0)
 
-local MOST = { hair = 70, cloth = 95, tail = 80, wing = 0 }
+local MOST = { hair = 70, cloth = 95, tail = 80, wing = 0, hand = 0 }
 
 function Sway.new(chains: { Any }): Any
 	local self = setmetatable({ chains = {}, warps = {}, time = 0 }, Sway)
@@ -110,12 +111,27 @@ local function wing(self: Any, own: Any, warp: CFrame, wings: Any)
 	end
 end
 
+-- A finger or a thumb closes: every bone turns around its own axis (Hand says which and how far).
+local function hand(self: Any, own: Any, warp: CFrame, hands: any)
+	local row = own.row
+	local much = hands[row.side]
+	if typeof(much) == "Vector3" then
+		much = if row.part == "thumb" then much.Z elseif row.part == "last" then much.Y else much.X
+	end
+	for i, id in row.bones do
+		local p, turn = row.points[i], row.turns[i]
+		warp *= CFrame.new(p) * CFrame.fromAxisAngle(turn[1], turn[2] * much) * CFrame.new(-p)
+		self.warps[id] = warp
+	end
+end
+
 local function push(x: Vector3, middle: Vector3, far: number): Vector3
 	local away = x - middle
 	local long = away.Magnitude
 	return if long < far and long > 1e-4 then middle + away * (far / long) else x
 end
 
+local REST_HANDS = { [1] = 0.2, [-1] = 0.2 }
 local REST_WINGS = { up = 0, sweep = 0, bend = 0, beat = 0, pace = 1 }
 
 function Sway:Step(dt: number, out: { CFrame }, options: Any?)
@@ -123,7 +139,7 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 	dt = min(dt, 0.1)
 	self.time += dt
 	local time = self.time
-	local wings = o.wings or REST_WINGS
+	local wings, hands = o.wings or REST_WINGS, o.hands or REST_HANDS
 	self.beat = (self.beat or 0) + dt * wings.pace
 	local steps = max(1, math.ceil(dt * 60))
 	local h = dt / steps
@@ -163,6 +179,10 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 		own.pace = pace
 		if jolt.Magnitude > 9 then
 			jolt = jolt.Unit * 9
+		end
+		if row.kind == "hand" then
+			hand(self, own, warp, hands)
+			continue
 		end
 		if row.kind == "wing" then
 			local sag = -((pace.Y > 0 and 1 or 0.6) * pace.Y) * 0.5 - jolt.Y * 2

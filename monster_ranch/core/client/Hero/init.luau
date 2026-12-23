@@ -2,7 +2,8 @@
 --[[
 	Hero: the player's own character on the screen, made of numbers (packages/Wear). design/HERO.md has the whole plan.
 
-		local hero = Hero.New({ look, parent?, detail? = "own" | "far", own?, stage?, now?, skip? })
+		local hero = Hero.New({ look, parent?, detail? = "own" | "far", own?, stage?, now?, skip?, sheet? })
+		                            sheet: texels of the pictures of her clothes (1024 near, 256 far)
 		                            skip: what the ray for her shade on the ground passes through (her invisible body)
 		                            look: { colours, face, pieces = { "hair/spark", ... }, body, head }
 		                            now = true: made at once, in this frame; else it appears when it is made (hero:Ready())
@@ -72,6 +73,7 @@ function Hero.New(options: Any): Any
 		Own = options.own == true,
 		Lift = 0, -- 0..1: the hair rises
 		_far = options.detail == "far",
+		_side = options.sheet or (if options.detail == "far" then 256 else 1024),
 		_place = CFrame.new(),
 		_mover = Poses.new("stand"),
 		_cframes = {},
@@ -132,7 +134,7 @@ function Hero:Look(look: Any, now: boolean?)
 	self._serial += 1
 	local serial = self._serial
 	self._look = look
-	local options = { far = self._far, side = if self._far then 256 else 512 }
+	local options = { far = self._far, side = self._side }
 	local function make()
 		local template = Make.get(look, slices(now), options)
 		if serial == self._serial and not self._gone then
@@ -204,7 +206,11 @@ function Hero:_solve(dt: number)
 		return
 	end
 	local out = self.CFrames
-	sway:Step(dt, out, { wings = self._mover.wings, wind = self._wind, lift = self.Lift })
+	sway:Step(
+		dt,
+		out,
+		{ wings = self._mover.wings, hands = self._mover.hands, wind = self._wind, lift = self.Lift }
+	)
 	local warps, joints = sway.warps, #Figure.JOINTS
 	local now = {}
 	for i = 1, joints do

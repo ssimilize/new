@@ -5,7 +5,7 @@
 		Make.get(look, rest, options?) -> template    yields; rest() lets a frame pass. options: { far = true, side = 256 }
 		    template = { groups, parts = { MeshPart }, chains, faces = { [name] = content }, triangles, pieces }
 		Make.face(template, name, rest) -> content    a face is painted when it is asked for the first time
-		Make.warm(look, far) .ready(look, far)        made ahead, in the background
+		Make.warm(look, far, side) .ready(look, far)  made ahead, in the background
 		Make.forget(look)                             its meshes are let go when nobody wears them any more
 ]]
 
@@ -63,18 +63,24 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 	template = { ready = false }
 	own[key] = template
 	local fine, problem = pcall(function()
-		local hero = Wear.dress(look, Make.piece, o.far)
+		local side = o.side or 1024
+		local hero = Wear.dress(look, Make.piece, o.far, side)
 		rest()
 		template.groups, template.parts = {}, {}
 		template.chains, template.triangles, template.pieces = hero.chains, 0, hero.pieces
-		template.face, template.faces, template.side = hero.face, {}, o.side or 512
+		template.face, template.faces, template.side = hero.face, {}, if o.far then 256 else 512
 		for _, group in hero.groups do
-			-- From afar nobody sees the ink.
-			if not (o.far and group.name == "ink") then
-				local part = Fill.part(group, rest)
-				table.insert(template.groups, group)
-				table.insert(template.parts, part)
-				template.triangles += group.triangles
+			local part = Fill.part(group, rest)
+			table.insert(template.groups, group)
+			table.insert(template.parts, part)
+			template.triangles += group.triangles
+		end
+		for name, sheet in hero.sheets do
+			local picture = Fill.picture(sheet:Paint(Fill.tone, rest), side, rest)
+			for i, group in template.groups do
+				if group.sheet == name then
+					template.parts[i].TextureContent = picture
+				end
 			end
 		end
 	end)
@@ -87,14 +93,14 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 end
 
 -- Makes it in the background, for a change of clothes that must not wait.
-function Make.warm(look: Any, far: boolean?)
+function Make.warm(look: Any, far: boolean?, side: number?)
 	local began = os.clock()
 	task.spawn(Make.get, look, function()
 		if os.clock() - began > 0.003 then
 			RunService.Heartbeat:Wait()
 			began = os.clock()
 		end
-	end, { far = far, side = if far then 256 else 512 })
+	end, { far = far, side = side or (if far then 256 else 1024) })
 end
 
 function Make.ready(look: Any, far: boolean?): boolean

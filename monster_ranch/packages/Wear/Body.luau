@@ -5,11 +5,12 @@
 
 		Body.fields -> { torso, arm(side), leg(side), hand(side), foot(side), all }      in the space of the bind pose
 		Body.limb   -> { arm, hand, leg, foot }                       of the right limb, hanging straight down from its joint
-		Body.make(w, { suit = colour })                               puts the skin on, without what clothes cover
+		Body.make(w, { suit = colour, glove = colour, tip = colour })   puts the skin on, without what clothes cover (Hand)
 ]]
 
 local Field = require(script.Parent.Field)
 local Figure = require(script.Parent.Figure)
+local Hand = require(script.Parent.Hand)
 
 type Any = any
 
@@ -155,22 +156,7 @@ function Body.make(worker: Any, options: Any)
 	end
 	worker:Put(body, { name = "body", finish = "skin", bind = "body", tones = { drawn = under } })
 	if #body.f > 0 and not options.gloves then
-		local palm = Skin.over(hand, { -0.25, w - 0.62, -0.46, 0.2, w + 0.12, 0.3 }, 0.066, { colour = skin })
-		if options.glove then
-			-- A glove without fingers is only paint.
-			worker.Cut.split(palm, function(_, y, z)
-				return y - w + 0.29 - 0.5 * math.max(0, -z - 0.2)
-			end, options.glove)
-		end
-		worker:Put(palm, {
-			name = "hand",
-			on = "arm",
-			finish = "skin",
-			bind = "limb",
-			line = 0.02,
-			thin = 1.4,
-			tones = false,
-		})
+		Hand.make(worker, { glove = options.glove, tip = options.tip })
 	end
 	if not options.shoes then
 		local sole = Skin.over(foot, { -0.3, a - 0.4, -0.6, 0.32, a + 0.28, 0.4 }, 0.09, { colour = skin })

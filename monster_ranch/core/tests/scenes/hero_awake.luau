@@ -10,7 +10,7 @@ return function(s)
 	s:Step(0.3)
 	local show = hero:Awaken("awakening/starstorm", { film = true, say = "STARSTORM" })
 	local time = 0
-	for _, at in { 0.35, 0.95, 1.7, 2.6, 3.4, 4.2, 4.5, 5.0, 5.8, 7.2 } do
+	for _, at in { 0.35, 0.95, 2.6, 3.6, 4.5, 5.1, 6.1, 7.5 } do
 		while time < at do
 			s:Step(1 / 30)
 			hero:Step(1 / 30)
@@ -18,5 +18,5 @@ return function(s)
 		end
 		s:Shot(string.format("%.1f", at))
 	end
-	assert(show)
+	assert(show, "the awakening did not begin")
 end

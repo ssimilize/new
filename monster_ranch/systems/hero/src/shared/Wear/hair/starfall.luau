@@ -2,29 +2,30 @@
 -- Long: a parted fringe, two locks that frame the face, and a high tail held by a star, that swings to the hips.
 local V = Vector3.new
 
+local function locks(hair: any): (string, any, any, any?) -> ()
+	return function(name, wide, path, options)
+		local one = options or {}
+		one.name, one.wide, one.path = name, wide, path
+		one.thick = one.thick or 0.5
+		one.lines = one.lines or { 0.25 }
+		one.bones = one.bones or 2
+		one.thin = one.thin or if name == "fringe" then 1 else 2.2
+		one.ring = name ~= "under" and name ~= "nape"
+		hair:Lock(one)
+	end
+end
+
 return {
 	id = "starfall",
 	slot = "hair",
 	name = "Starfall Tail",
 	tier = 2,
 	channels = { "hair", "tip", "metal" },
-	make = function(w)
-		local hair = w.Hair.new(w, { ringAt = 42 })
-		local head = w.M.head
-		local c = w.colours
-		-- The hair is combed up to the tail: the cap itself is seen at the back and gets strands.
-		hair:Cap({ front = 0.74, back = -0.46, lift = 0.13, side = 0.02, cell = 0.215, shade = 0.3 })
-		local function lock(name: string, wide: any, path: any, options: any?)
-			local one = options or {}
-			one.name, one.wide, one.path = name, wide, path
-			one.thick = one.thick or 0.5
-			one.lines = one.lines or { 0.25 }
-			one.bones = one.bones or 2
-			one.thin = one.thin or if name == "fringe" then 1 else 2.2
-			one.ring = name ~= "under" and name ~= "nape"
-			hair:Lock(one)
-		end
-
+	line = { front = 0.74, side = 0.02, shade = 0.3 },
+	-- The hair is combed up to the tail: the cap itself is seen at the back and gets strands.
+	cap = { back = -0.46, lift = 0.13, cell = 0.215, ring = 42 },
+	back = function(w, hair)
+		local c, lock = w.colours, locks(hair)
 		-- Combed strands: flat locks that lie on the cap and meet at the knot.
 		local KNOT = { 180, 52 }
 		for i = -4, 4 do
@@ -44,83 +45,6 @@ return {
 				tipMuch = 0,
 				ink = false, -- it lies so close that its outline would break through as black slashes
 			})
-		end
-
-		-- The fringe: parted a little left of the middle, long at the sides. Behind it a second row, so that no cap is seen.
-		for _, one in
-			{
-				{ 34, 60, 0.13, 30 },
-				{ 12, 62, 0.13, 24 },
-				{ -12, 62, 0.13, 24 },
-				{ -36, 60, 0.13, 28 },
-				{ 54, 56, 0.12, 14 },
-				{ -56, 56, 0.12, 14 },
-			}
-		do
-			local turn = one[1]
-			lock("under", { 0.34, 0.6, 0.56, 0.3, 0 }, {
-				{ turn * 0.7, one[2] + 8, 0.06 },
-				{ turn * 0.9, 50, one[3] },
-				{ turn, 36, one[3] },
-				{ turn * 1.04, one[4], 0.1 },
-				{ turn * 1.06, one[4] - 9, 0.07 },
-			}, { thick = 0.3, bones = 0, stiff = 1, lines = {}, tipMuch = 0.35, ink = false, rings = 4 })
-		end
-		local BANG = { 0.34, 0.6, 0.62, 0.42, 0 }
-		lock(
-			"fringe",
-			BANG,
-			{ { -8, 74, 0.1 }, { 16, 54, 0.27 }, { 40, 31, 0.27 }, { 55, 10, 0.19 }, { 61, -8, 0.12 } },
-			{ stiff = 0.9, lines = { 0.2, -0.4 } }
-		)
-		lock(
-			"fringe",
-			BANG,
-			{ { -14, 74, 0.1 }, { -38, 54, 0.26 }, { -54, 31, 0.26 }, { -62, 10, 0.18 }, { -65, -10, 0.12 } },
-			{ stiff = 0.9, lines = { -0.2, 0.42 } }
-		)
-		lock(
-			"fringe",
-			{ 0.3, 0.54, 0.54, 0.34, 0 },
-			{ { -10, 74, 0.12 }, { 2, 54, 0.32 }, { 19, 34, 0.32 }, { 32, 18, 0.22 }, { 35, 7, 0.14 } },
-			{ stiff = 0.9 }
-		)
-		lock(
-			"fringe",
-			{ 0.28, 0.5, 0.5, 0.3, 0 },
-			{ { -13, 74, 0.12 }, { -23, 54, 0.32 }, { -32, 35, 0.32 }, { -39, 18, 0.22 }, { -39, 8, 0.14 } },
-			{ stiff = 0.9, lines = { -0.25 } }
-		)
-		lock(
-			"fringe",
-			{ 0.22, 0.42, 0.44, 0.27, 0 },
-			{ { -12, 73, 0.14 }, { -11, 52, 0.36 }, { -6, 32, 0.35 }, { 1, 14, 0.24 }, { 2, 0, 0.13 } },
-			{ stiff = 0.85, lines = { 0.15 } }
-		)
-		lock(
-			"fringe",
-			{ 0.1, 0.18, 0.18, 0.1, 0 },
-			{ { -12, 72, 0.16 }, { -16, 52, 0.38 }, { -17, 34, 0.37 }, { -14, 19, 0.26 }, { -17, 9, 0.16 } },
-			{ stiff = 0.8, lines = {}, rings = 5 }
-		)
-
-		-- The two that frame the face: down to the chest, curling in at the end.
-		for side = -1, 1, 2 do
-			lock("frame", { 0.32, 0.5, 0.5, 0.42, 0.3, 0 }, {
-				{ 54 * side, 60, 0.08 },
-				{ 66 * side, 32, 0.2 },
-				{ 70 * side, -4, 0.18 },
-				head + V(0.93 * side, -0.86, -0.34),
-				head + V(0.86 * side, -1.42, -0.52),
-				head + V(0.62 * side, -1.78, -0.5),
-			}, { rings = 9, bones = 4, stiff = 0.4, heavy = 0.5, lines = { 0.2 * side }, tipFrom = 0.5 })
-			lock("frame", { 0.28, 0.44, 0.42, 0.26, 0 }, {
-				{ 74 * side, 52, 0.08 },
-				{ 90 * side, 22, 0.19 },
-				{ 93 * side, -14, 0.15 },
-				head + V(0.96 * side, -0.9, 0.02),
-				head + V(0.92 * side, -1.24, -0.1),
-			}, { rings = 6, bones = 3, stiff = 0.45, heavy = 0.45, lines = {} })
 		end
 
 		-- The nape: soft short ends that hang over the hair line, from ear to ear. No bare skin from behind.
@@ -203,12 +127,13 @@ return {
 		)
 		w:Put(band, { name = "band", bind = "neck" })
 		for side = -1, 1, 2 do
-			local at = knot + V(0.3 * side, 0.16, 0.05)
+			-- Turned halfway to the front, so it is a star from there too.
+			local at = knot + V(0.3 * side, 0.24, -0.04)
 			local plate = w.Field.ball(at.X, at.Y, at.Z, 0.1)
 			w:Put(
 				w.Patch.on(plate, {
-					at = at + V(0.6 * side, 0.1, -0.1),
-					way = V(-side, -0.15, 0.2),
+					at = at + V(0.5 * side, 0.12, -0.45),
+					way = V(-0.72 * side, -0.16, 0.66),
 					outline = w.Patch.star(0.27, 0.52, 5, 10 * side),
 					lift = 0.07,
 					dome = 0.03,
@@ -219,6 +144,85 @@ return {
 				}),
 				{ name = "star", finish = "gold", bind = "neck", line = 0.018 }
 			)
+		end
+	end,
+	front = function(w, hair)
+		local head, lock = w.M.head, locks(hair)
+		-- The fringe: parted a little left of the middle, long at the sides. Behind it a second row, so that no cap is seen.
+		for _, one in
+			{
+				{ 34, 60, 0.13, 30 },
+				{ 12, 62, 0.13, 24 },
+				{ -12, 62, 0.13, 24 },
+				{ -36, 60, 0.13, 28 },
+				{ 54, 56, 0.12, 14 },
+				{ -56, 56, 0.12, 14 },
+			}
+		do
+			local turn = one[1]
+			lock("under", { 0.34, 0.6, 0.56, 0.3, 0 }, {
+				{ turn * 0.7, one[2] + 8, 0.06 },
+				{ turn * 0.9, 50, one[3] },
+				{ turn, 36, one[3] },
+				{ turn * 1.04, one[4], 0.1 },
+				{ turn * 1.06, one[4] - 9, 0.07 },
+			}, { thick = 0.3, bones = 0, stiff = 1, lines = {}, tipMuch = 0.35, ink = false, rings = 4 })
+		end
+		local BANG = { 0.34, 0.6, 0.62, 0.42, 0 }
+		lock(
+			"fringe",
+			BANG,
+			{ { -8, 74, 0.1 }, { 16, 54, 0.27 }, { 40, 31, 0.27 }, { 55, 10, 0.19 }, { 61, -8, 0.12 } },
+			{ stiff = 0.9, lines = { 0.2, -0.4 } }
+		)
+		lock(
+			"fringe",
+			BANG,
+			{ { -14, 74, 0.1 }, { -38, 54, 0.26 }, { -54, 31, 0.26 }, { -62, 10, 0.18 }, { -65, -10, 0.12 } },
+			{ stiff = 0.9, lines = { -0.2, 0.42 } }
+		)
+		lock(
+			"fringe",
+			{ 0.3, 0.54, 0.54, 0.34, 0 },
+			{ { -10, 74, 0.12 }, { 2, 54, 0.32 }, { 19, 34, 0.32 }, { 32, 18, 0.22 }, { 35, 7, 0.14 } },
+			{ stiff = 0.9 }
+		)
+		lock(
+			"fringe",
+			{ 0.28, 0.5, 0.5, 0.3, 0 },
+			{ { -13, 74, 0.12 }, { -23, 54, 0.32 }, { -32, 35, 0.32 }, { -39, 18, 0.22 }, { -39, 8, 0.14 } },
+			{ stiff = 0.9, lines = { -0.25 } }
+		)
+		lock(
+			"fringe",
+			{ 0.22, 0.42, 0.44, 0.27, 0 },
+			{ { -12, 73, 0.14 }, { -11, 52, 0.36 }, { -6, 32, 0.35 }, { 1, 14, 0.24 }, { 2, 0, 0.13 } },
+			{ stiff = 0.85, lines = { 0.15 } }
+		)
+		lock(
+			"fringe",
+			{ 0.1, 0.18, 0.18, 0.1, 0 },
+			{ { -12, 72, 0.16 }, { -16, 52, 0.38 }, { -17, 34, 0.37 }, { -14, 19, 0.26 }, { -17, 9, 0.16 } },
+			{ stiff = 0.8, lines = {}, rings = 5 }
+		)
+
+		-- The two that frame the face: down to the chest, curling in at the end.
+		for side = -1, 1, 2 do
+			lock("frame", { 0.32, 0.5, 0.5, 0.42, 0.3, 0 }, {
+				{ 54 * side, 60, 0.08 },
+				{ 66 * side, 32, 0.2 },
+				{ 70 * side, -4, 0.18 },
+				head + V(0.93 * side, -0.86, -0.34),
+				head + V(0.86 * side, -1.42, -0.52),
+				head + V(0.62 * side, -1.78, -0.5),
+			}, { rings = 9, bones = 4, stiff = 0.4, heavy = 0.5, lines = { 0.2 * side }, tipFrom = 0.5 })
+			lock("frame", { 0.28, 0.44, 0.42, 0.26, 0 }, {
+				{ 74 * side, 52, 0.08 },
+				{ 90 * side, 22, 0.19 },
+				{ 93 * side, -14, 0.15 },
+				head + V(0.96 * side, -0.9, 0.02),
+				head + V(0.92 * side, -1.24, -0.1),
+			}, { rings = 6, bones = 3, stiff = 0.45, heavy = 0.45, lines = {} })
 		end
 	end,
 }

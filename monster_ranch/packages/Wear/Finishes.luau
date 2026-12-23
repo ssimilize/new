@@ -2,26 +2,55 @@
 	Finishes: what a piece is made of. Everything with the same finish on the same part of the body becomes one mesh.
 
 		{ material, tones = options for Cut.tones, line = ink in studs or false, light = it glows (Neon), calm, transparency,
-		  reflectance, tint = function(colour) -> colour }
+		  reflectance, tint = function(colour) -> colour, sheet = clothes of it are painted, crown = the line from afar }
 
 	calm: how much the light of the engine is evened out, so that the painted light is what one sees (0 to 1).
 ]]
 
 local Cut = require(script.Parent.Cut)
+local Figure = require(script.Parent.Figure)
 
 local LINE = 0.026
 
+-- The line of hair seen from afar: none where locks grow close to the head and lie over each other, full at the tips.
+local HEAD = Figure.M.head
+local function crown(x: number, y: number, z: number): number
+	local a, b, c = x - HEAD.X, y - HEAD.Y, z - HEAD.Z
+	local out = math.clamp((math.sqrt(a * a + b * b + c * c) - 1.13) / 0.16, 0, 1)
+	return 0.03 * out * math.clamp((c + 0.95) / 0.25, 0, 1) -- none in the fringe: its shade on the face does it
+end
+
 local Finishes = {
 	LINE = LINE,
-	matt = { material = "SmoothPlastic", tones = { level = 0.06, depth = 1 }, calm = 1, line = LINE },
+	matt = {
+		sheet = true,
+		material = "SmoothPlastic",
+		tones = { level = 0.06, depth = 1 },
+		calm = 1,
+		line = LINE,
+	},
 	satin = {
+		sheet = true,
 		material = "SmoothPlastic",
 		tones = { level = 0.06, depth = 1, shine = 0.8 },
 		calm = 1,
 		line = LINE,
 	},
-	skin = { material = "SmoothPlastic", tones = { level = 0, tint = Cut.skin }, calm = 1, line = LINE },
-	hair = { material = "SmoothPlastic", tones = { level = 0.1, depth = 1 }, calm = 1, line = LINE },
+	skin = {
+		sheet = true,
+		material = "SmoothPlastic",
+		tones = { level = 0, tint = Cut.skin },
+		calm = 1,
+		line = LINE,
+	},
+	hair = {
+		sheet = true,
+		material = "SmoothPlastic",
+		tones = { level = 0.1, depth = 1 },
+		calm = 1,
+		line = LINE,
+		crown = crown,
+	},
 	gold = {
 		material = "SmoothPlastic",
 		tones = { level = 0.16, depth = 1.25, shine = 1.3 },
@@ -32,7 +61,14 @@ local Finishes = {
 	-- Neon in a dark colour is the same from every side: ink that took light had a grey-green shine at the edges.
 	ink = { material = "Neon", tones = false, calm = 0, line = false, ink = true },
 	-- Hair and feathers of one who is awake: they shine by themselves, with the shade still drawn on them.
-	shine = { material = "Neon", tones = { level = 0.1, depth = 1 }, calm = 0, line = LINE },
+	shine = {
+		sheet = true,
+		material = "Neon",
+		tones = { level = 0.1, depth = 1 },
+		calm = 0,
+		line = LINE,
+		crown = crown,
+	},
 	glow = { material = "Neon", tones = false, calm = 0, line = false, light = true },
 	flame = { material = "Neon", tones = false, calm = 0, line = false, light = true, transparency = 0.35 },
 	night = { material = "Neon", tones = false, calm = 0, line = false }, -- painted, and the same in every light

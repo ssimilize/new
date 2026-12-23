@@ -14,7 +14,7 @@ local now
 for _ = 1, 90 do
 	mover:Step(1 / 30)
 	now = Wear.Figure.solve(mover:Root(CFrame.new()), mover.angles, {})
-	sway:Step(1 / 30, now, { wings = mover.wings })
+	sway:Step(1 / 30, now, { wings = mover.wings, hands = mover.hands })
 end
 local function say(p)
 	return string.format("(%.2f %.2f %.2f)", p.X, p.Y, p.Z)

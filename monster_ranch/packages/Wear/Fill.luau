@@ -5,6 +5,7 @@
 		Fill.part(group, rest) -> MeshPart     baked; its bones hang in it, named "b<number>", without a turn of their own
 		Fill.picture(pixels, side, rest) -> content     a baked picture, RGBA
 		Fill.colour(group) -> Color3           what the paint is multiplied with (Neon is dimmed)
+		Fill.tone(colour, finish) -> r, g, b   a colour as it has to be handed over to look right in the light
 
 	A part stands where its home joint is: part.CFrame = Figure.warp(now, world, home) * CFrame.new(group.centre).
 	A bone moves by Transform = CFrame.new(-at) * (home's warp):Inverse() * (its own warp) * CFrame.new(at).
@@ -56,12 +57,27 @@ dim = function(value: number): number
 	return share
 end
 
+-- The light from above is a little blue: white would look like ice and skin grey. Paint takes it out again.
+function Fill.tone(value: number, kind: string?): (number, number, number)
+	local r, g, b = value // 65536, value // 256 % 256, value % 256
+	local share = dim(value)
+	if kind == "skin" then
+		share = (0.5 + share * 0.5) / 255
+		return r * share, g * share * 0.965, b * share * 0.88
+	end
+	if kind == "shine" then
+		-- Neon is half as bright again as its picture: so white stays white, and what is drawn on it can be read.
+		share = 0.68
+	end
+	share /= 255
+	return r * share, g * share * 0.985, b * share * 0.93
+end
+
 local function fill(mesh: Any, group: Any, rest: () -> ())
 	local plain = not group.light
 	-- The skin of a face is in its picture, and a part with a picture does not listen to its own Color: paint does.
 	local all = if group.base then dim(group.base) else nil
 	local Attribute = Enum.MeshAttribute :: any
-	-- The light from above is a little blue: white would look like ice and skin grey. Paint takes it out again.
 	local skin = group.base ~= nil or group.finish == "skin"
 	local green, blue = if skin then 0.965 else 0.985, if skin then 0.88 else 0.93
 	local vertices = hand(#group.vertices // 3, rest, function(a, b)
@@ -81,8 +97,8 @@ local function fill(mesh: Any, group: Any, rest: () -> ())
 		local out, solid = table.create(b - a + 1), table.create(b - a + 1, 1)
 		for i = a, b do
 			local value = group.colours[i]
-			local colour = Shape.Colour.color3(value)
-			if plain then
+			local colour = if value < 0 then Color3.new(1, 1, 1) else Shape.Colour.color3(value)
+			if plain and value >= 0 then
 				local share = all or dim(value)
 				share = if skin then 0.5 + share * 0.5 else share
 				colour = Color3.new(colour.R * share, colour.G * share * green, colour.B * share * blue)

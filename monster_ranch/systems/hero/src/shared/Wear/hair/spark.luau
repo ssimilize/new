@@ -2,28 +2,32 @@
 -- Short and wild: everything grows from one whorl and is blown to one side like the tail of a comet.
 local V = Vector3.new
 
+-- Strong until late, then a quick sharp end.
+local BROAD = { 0.36, 0.58, 0.6, 0.42, 0 }
+local SLIM = { 0.2, 0.3, 0.28, 0.16, 0 }
+
+local function locks(hair: any): (string, any, any, any?) -> ()
+	return function(name, wide, path, options)
+		local one = options or {}
+		one.name, one.wide, one.path = name, wide, path
+		one.thick = one.thick or 0.5
+		one.lines = one.lines or { 0.25 }
+		one.bones = one.bones or 2
+		hair:Lock(one)
+	end
+end
+
 return {
 	id = "spark",
 	slot = "hair",
 	name = "Comet Crest",
 	tier = 1,
 	channels = { "hair", "tip" },
-	make = function(w)
-		local hair = w.Hair.new(w)
-		local head = w.M.head
-		hair:Cap({ front = 0.74, back = -0.5, lift = 0.1, side = 0.3, cell = 0.24, ink = false, shade = 0.36 })
-		-- Strong until late, then a quick sharp end.
-		local BROAD = { 0.36, 0.58, 0.6, 0.42, 0 }
-		local SLIM = { 0.2, 0.3, 0.28, 0.16, 0 }
-		local function lock(name: string, wide: any, path: any, options: any?)
-			local one = options or {}
-			one.name, one.wide, one.path = name, wide, path
-			one.thick = one.thick or 0.5
-			one.lines = one.lines or { 0.25 }
-			one.bones = one.bones or 2
-			hair:Lock(one)
-		end
-
+	-- The hair line over the face belongs to the front, the cap to the back.
+	line = { front = 0.74, side = 0.3, shade = 0.36 },
+	cap = { back = -0.5, lift = 0.1, cell = 0.24, ink = false },
+	back = function(w, hair)
+		local head, lock = w.M.head, locks(hair)
 		-- The nape, under everything.
 		for i = -2, 2 do
 			local turn = 180 + i * 30
@@ -46,7 +50,7 @@ return {
 				{ turn + i * 3, -20, 0.86 + more },
 			}, { lines = { if i % 2 == 0 then 0.25 else -0.25 }, stiff = 0.7 })
 		end
-		-- The sides: over the ears, then one before each ear.
+		-- The sides: over the ears.
 		for side = -1, 1, 2 do
 			lock("side", { 0.44, 0.62, 0.54, 0.3, 0 }, {
 				{ 84 * side, 50, 0.06 },
@@ -55,13 +59,6 @@ return {
 				{ 106 * side, -10, 0.42 },
 				{ 108 * side, -17, 0.7 },
 			}, { lines = { 0.2 * side }, stiff = 0.7 })
-			lock("side", { 0.34, 0.5, 0.44, 0.25, 0 }, {
-				{ 62 * side, 56, 0.06 },
-				{ 76 * side, 30, 0.2 },
-				{ 78 * side, 0, 0.2 },
-				{ 72 * side, -28, 0.14 },
-				{ 63 * side, -44, 0.1 },
-			}, { lines = { -0.2 * side }, stiff = 0.7 })
 		end
 
 		-- The crown: a fan from ear to ear, all blown towards her right, and a second one behind it. lean: degrees from
@@ -105,6 +102,19 @@ return {
 		spike(-22, 1.62, 0.7, 1.4, 0.84, -0.2, 4)
 		spike(22, 1.68, 0.7, 1.4, 0.84, 0.2, 10)
 		spike(64, 1.56, 0.75, 1.35, 0.76, -0.2, 10)
+	end,
+	front = function(w, hair)
+		local head, lock = w.M.head, locks(hair)
+		-- One before each ear.
+		for side = -1, 1, 2 do
+			lock("side", { 0.34, 0.5, 0.44, 0.25, 0 }, {
+				{ 62 * side, 56, 0.06 },
+				{ 76 * side, 30, 0.2 },
+				{ 78 * side, 0, 0.2 },
+				{ 72 * side, -28, 0.14 },
+				{ 63 * side, -44, 0.1 },
+			}, { lines = { -0.2 * side }, stiff = 0.7 })
+		end
 
 		-- The fringe: from the parting above her left eye. The tips stay off the eyes.
 		local top = -22

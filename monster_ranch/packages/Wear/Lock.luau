@@ -12,12 +12,15 @@
 			from = Vector3             the middle it lies around (default: the middle of the head)
 			twist = 0                  degrees from root to tip
 			rings = 8                  pieces along it
-			round = 0.2                the last share of the way ends round like a thumb (then wide ends as it is there)
+			round = 0.2                the last share of the way ends round like a thumb (then wide ends as it is there), in
+			                           `soft` = 4 steps
 			lines = { -0.3, 0.35 }     strand lines, across from -1 to 1; lineWide = 0.09 of the width; lineTo = 0.8 of the way
 			colour = fn(t, across) -> 0xRRGGBB or a colour;     line = the same for the lines
 			flat = false               true: both sides alike (feathers, ribbons)
-		grow = 0                   studs larger on every side: what the ink is made of
+				grow = 0                   studs larger on every side: what the ink is made of
 		}) -> Shape, points            points: the soft curve, for a chain of bones
+		                               shape.p .q .h: per vertex how far along (0..1), across (-1..1) and up (below 0: the inside),
+		                               for painted ones (Sheet); shape.long: its length
 		Lock.along(points, count) -> { Vector3 }     so many points evenly along a curve
 		Lock.soft(points, steps) -> { Vector3 }
 ]]
@@ -111,7 +114,7 @@ function Lock.make(options: Any): (Any, { Vector3 })
 	local rings = options.rings or 6
 	local grow = options.grow or 0
 	local round, shares = options.round, table.create(rings + 1)
-	local soft = if round then math.min(3, rings - 1) else 0
+	local soft = if round then math.min(options.soft or 4, rings - 1) else 0
 	for r = 0, rings do
 		shares[r + 1] = if not round
 			then r / rings
@@ -168,6 +171,12 @@ function Lock.make(options: Any): (Any, { Vector3 })
 	local many = #section
 
 	local shape = Shape.new()
+	local pp, qq, hh = {}, {}, {}
+	shape.p, shape.q, shape.h = pp, qq, hh
+	shape.long = 0
+	for i = 2, #path do
+		shape.long += (path[i] - path[i - 1]).Magnitude
+	end
 	local first = {}
 	local tangent = (spine[2] - spine[1]).Unit
 	local out = options.out or (spine[1] - from)
@@ -189,6 +198,7 @@ function Lock.make(options: Any): (Any, { Vector3 })
 		if r == rings and tipped then
 			at += now * grow * (if round then 1 else 1.6)
 			first[r] = shape:Vertex(at.X, at.Y, at.Z)
+			pp[first[r]], qq[first[r]], hh[first[r]] = 1, 0, 0
 			break
 		end
 		local side = now:Cross(out)
@@ -203,6 +213,7 @@ function Lock.make(options: Any): (Any, { Vector3 })
 		for i, p in section do
 			local v = at + a * (p[1] * w) + o * (p[2] * h)
 			local index = shape:Vertex(v.X, v.Y, v.Z)
+			pp[index], qq[index], hh[index] = t, p[1], p[2]
 			if i == 1 then
 				first[r] = index
 			end

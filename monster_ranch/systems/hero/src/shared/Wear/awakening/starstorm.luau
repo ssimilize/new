@@ -1,7 +1,8 @@
 --!native
 --[[
 	Starstorm, the awakening of the storm fighter: a night full of stars closes around her, she opens eyes of light, the stars
-	come down into her, and she breaks out into the day with hair of pale gold, a crown of stars and wings of light. The
+	come down into her, and in one white frame she is born: hair of white gold, a crown of stars, wings of light, with beams
+	and rings of light behind her and her name below. Only when she stands there calmly does the day come back. The
 	night is a painted room around her, not a dark world: she stands in full light the whole time.
 
 	rows: seconds, what happens. `s` is the show: s.hero, s.stage, s.kit (Core/Hero/Kit), s.aura, s:Camera(name).
@@ -9,6 +10,7 @@
 local V = Vector3.new
 local sin, cos, rad = math.sin, math.cos, math.rad
 local FAR = 13 -- the night is so wide; every camera of the show stands inside
+local BORN, DAY = 4.4, 6.5 -- the white frame; when the night is gone
 
 return {
 	id = "starstorm",
@@ -19,13 +21,13 @@ return {
 	channels = { "glow" },
 	aura = "aura/starstorm",
 	budget = { particles = 150, parts = 30, lights = 1 },
-	seconds = 7.4,
+	seconds = 7.6,
 	-- What she wears from the white second on.
 	awake = function(look, mix)
 		local new = table.clone(look)
 		local c = table.clone(look.colours)
-		-- Warm against every sky: pale gold that burns out in the accent, with a dark violet line.
-		c.hair, c.tip = mix(c.metal, 0xFFFFFF, 0.12), mix(c.accent, c.metal, 0.12)
+		-- White gold with lilac shade that ends in fire, with a dark violet line: it stands against every sky.
+		c.hair, c.tip = mix(c.metal, 0xFFFFFF, 0.8), mix(c.metal, c.accent, 0.2)
 		c.main = mix(c.main, 0xFFFFFF, 0.6)
 		c.ink = mix(mix(c.accent, 0x2A1580, 0.8), 0x100A30, 0.35)
 		new.colours, new.awake = c, true
@@ -192,48 +194,129 @@ return {
 			turn = 220,
 			behind = 1.5,
 		})
-		-- Rays of light behind her in the second she is born.
-		state.rays = kit:Spray(state.body, {
-			picture = kit:Picture("starstorm.rays", {
-				side = 128,
-				draw = function(b, B)
-					for i = 0, 17 do
-						local a, wide = rad(i * 20 + (i * 7 % 5) * 2), rad(3 + (i * 5 % 4) * 1.6)
-						local far = 0.8 + 0.2 * (i * 3 % 4) / 3
-						b:Fill({
-							sin(a) * 0.05,
-							cos(a) * 0.05,
-							sin(a - wide) * far,
-							cos(a - wide) * far,
-							sin(a + wide) * far,
-							cos(a + wide) * far,
-						}, 0xFFFFFF)
+		-- What stands behind her when she is born: beams, and two rings of light that turn against each other. Darker than she
+		-- is, all of it: the brightest thing in the picture is her.
+		if kit.own then
+			local deep = mix(mix(c.accent, 0x5A2BE8, 0.72), 0x120A38, 0.42)
+			state.beams = kit:Mesh("awake.beams", function(w)
+				local shape = w.Shape.new()
+				local owner = shape:Part("ball")
+				local function at(degrees: number, r: number, z: number): Vector3
+					return V(sin(rad(degrees)) * r, cos(rad(degrees)) * r, z)
+				end
+				local function face(points: { Vector3 }, tones: { number })
+					for k = 3, #points do
+						local n = #shape.c
+						local p, q, o = points[1], points[k - 1], points[k]
+						shape:Triangle(
+							shape:Vertex(p.X, p.Y, p.Z),
+							shape:Vertex(q.X, q.Y, q.Z),
+							shape:Vertex(o.X, o.Y, o.Z),
+							tones[1],
+							-1,
+							owner
+						)
+						shape.c[n + 1], shape.c[n + 2], shape.c[n + 3] = tones[1], tones[k - 1], tones[k]
 					end
-					_ = B
-				end,
-				tone = mix(c.metal, 0xFFFFFF, 0.55),
-				soft = function(u, v, much)
-					local r = math.sqrt(u * u + v * v)
-					local glow = 0.7 * math.clamp(1 - r / 0.5, 0, 1) ^ 2
-					return math.max(much * math.clamp((1 - r) / 0.7, 0, 1), glow)
-				end,
-			}),
-			n = 1,
-			life = { 2.2, 2.2 },
-			size = { { 0, 8 }, { 0.1, 22 }, { 1, 30 } },
-			see = { { 0, 0 }, { 0.6, 0.25 }, { 1, 1 } },
-			colour = 0xFFFFFF,
-			turn = 14,
-			glow = 0.4,
-			behind = 3,
-		})
+				end
+				for i = 0, 21 do
+					local middle = i * 360 / 22 + (i * 7 % 5) * 1.5
+					local wide = 2.6 + (i * 5 % 4) * 1.5
+					local far = 9 + (i * 3 % 4) * 1.4
+					local near = mix(if i % 3 == 0 then c.glow else c.accent, 0x5A2BE8, 0.35)
+					face(
+						{ at(middle, 0.4, 0), at(middle - wide, far, 0), at(middle + wide, far, 0) },
+						{ near, deep, deep }
+					)
+				end
+				w:Put(shape, { finish = "night", bind = "root", thin = false })
+			end)
+			local function ring(key: string, make: (any, any, (number, number, number) -> Vector3) -> ())
+				return kit:Mesh(key, function(w)
+					local shape = w.Shape.new()
+					make(w, shape, function(degrees, r, z)
+						return V(sin(rad(degrees)) * r, cos(rad(degrees)) * r, z)
+					end)
+					w:Put(shape, { finish = "night", bind = "root", thin = false })
+				end)
+			end
+			local function band(shape: any, at: any, r: number, wide: number, tone: number, z: number)
+				local owner = shape:Part("ball")
+				for i = 0, 47 do
+					local a, b = i * 7.5, (i + 1) * 7.5
+					local p, q = at(a, r, z), at(b, r, z)
+					local o, u = at(b, r + wide, z), at(a, r + wide, z)
+					local one, two = shape:Vertex(p.X, p.Y, p.Z), shape:Vertex(q.X, q.Y, q.Z)
+					local three, four = shape:Vertex(o.X, o.Y, o.Z), shape:Vertex(u.X, u.Y, u.Z)
+					shape:Triangle(one, three, two, tone, -1, owner)
+					shape:Triangle(one, four, three, tone, -1, owner)
+				end
+			end
+			local function star(
+				shape: any,
+				at: any,
+				turn: number,
+				r: number,
+				size: number,
+				tone: number,
+				z: number
+			)
+				local owner = shape:Part("ball")
+				local middle = at(turn, r, z)
+				local points = {}
+				for k = 0, 7 do
+					local p = middle
+						+ at(
+							turn + k * 45,
+							if k % 2 == 1 then size * 0.26 elseif k % 4 == 0 then size * 1.4 else size,
+							0
+						)
+					points[k] = shape:Vertex(p.X, p.Y, p.Z)
+				end
+				local own = shape:Vertex(middle.X, middle.Y, middle.Z)
+				for k = 0, 7 do
+					shape:Triangle(own, points[k], points[(k + 1) % 8], tone, -1, owner)
+				end
+			end
+			state.inner = ring("awake.inner", function(_, shape, at)
+				band(shape, at, 3.5, 0.13, mix(c.metal, 0xFFFFFF, 0.2), 0)
+				band(shape, at, 3.78, 0.05, c.glow, 0)
+				for i = 0, 7 do
+					star(
+						shape,
+						at,
+						i * 45,
+						3.62,
+						if i % 2 == 0 then 0.42 else 0.24,
+						mix(c.metal, 0xFFFFFF, 0.45),
+						-0.05
+					)
+				end
+			end)
+			state.outer = ring("awake.outer", function(_, shape, at)
+				band(shape, at, 5, 0.06, mix(c.glow, 0x5A2BE8, 0.25), 0)
+				band(shape, at, 5.5, 0.1, mix(c.accent, 0x5A2BE8, 0.3), 0)
+				for i = 0, 23 do
+					local turn = i * 15
+					star(
+						shape,
+						at,
+						turn,
+						5.29,
+						if i % 6 == 0 then 0.5 else 0.13,
+						if i % 6 == 0 then 0xFFFFFF else c.glow,
+						-0.05
+					)
+				end
+			end)
+		end
 		state.into:Rate(0)
 		state.body.Size = V(17, 17, 17)
 		-- A mesh stands where its middle is; the night turns around her.
 		state.nightAt = CFrame.new(0, FAR / 2, 0)
 		return state
 	end,
-	-- Stars far outside, spiralling into her from 1.9 s on; gone at 4.4.
+	-- Stars far outside, spiralling into her from 1.9 s on; gone at 4.4. The night stays until she stands there, awake.
 	step = function(state)
 		local kit = state.kit
 		local t = kit.time
@@ -242,7 +325,7 @@ return {
 		local feet = kit.hero:Feet()
 		local night = state.night
 		if night then
-			local there = if t < 4.4 then math.clamp(t / 0.3, 0, 1) else 0
+			local there = math.clamp(t / 0.3, 0, 1) * math.clamp((DAY - t) / 0.35, 0, 1)
 			night.Transparency = 1 - there
 			kit:Put(
 				night,
@@ -250,6 +333,26 @@ return {
 					then CFrame.new(feet.Position) * CFrame.Angles(0, t * 0.16, 0) * state.nightAt
 					else CFrame.new(0, -500, 0)
 			)
+		end
+		if state.beams and state.outer then
+			local own = t - BORN
+			for i, part in { state.beams, state.inner, state.outer } do
+				state[part] = state[part] or part.Size
+				local late = own - (i - 1) * 0.07
+				local gone = math.clamp((DAY - t) / 0.3, 0, 1)
+				if late <= 0 or gone <= 0 then
+					kit:Put(part, CFrame.new(0, -500, 0))
+				else
+					-- Out with a jump, then breathing slowly wider; at dawn they run out to all sides.
+					local grown = (1 - math.exp(-late * 11)) * (1 + 0.12 * math.exp(-late * 5)) + 0.025 * late
+					local open = grown * (1 + (1 - gone) * 1.4)
+					local facing = kit:Facing(middle)
+					local place = facing * CFrame.new(0, 0, 3.4 - i * 0.2)
+					local turn = ({ 0.09, -0.35, 0.22 })[i] * t
+					part.Transparency = 1 - gone
+					kit:Put(part, place * CFrame.Angles(0, 0, turn), state[part] * open)
+				end
+			end
 		end
 		local ahead = feet.LookVector
 		for _, one in state.stars do
@@ -266,7 +369,7 @@ return {
 				kit:Put(
 					one.part,
 					kit:Facing(middle + way * far + V(0, high, 0)) * CFrame.Angles(0, 0, t * 5),
-					one.size * (0.3 + 0.9 * math.min(1, own * 4) * (1 - own * 0.45))
+					one.size * (0.3 + 0.9 * math.min(1, own * 4) * (1 - own * 0.45)) * (1 - 0.55 * front)
 				)
 			end
 		end
@@ -325,31 +428,36 @@ return {
 			end,
 		},
 		{
-			4.4,
+			BORN,
 			function(s)
 				s:Awake()
 				s.hero:Pose("power")
-				s:Flash(0xFFFFFF, 0.1, 0.85)
-				s:Dark(0, 0.2)
-				s:Camera("wide")
+				s:Flash(0xFFFFFF, 0.1, 1)
+				s:Camera("peak")
 				s:Shake(0.9)
 				s:Sound("legendary")
 				s:Sound("thunder")
-				s.state.rays:Burst(1)
+				s:Rim(0, 0.2)
+				s:Lift(0.7, 0.3)
 				s.state.out:Burst(60)
-				s:Aura(1.5)
+				s:Aura(0.2)
 			end,
 		},
 		{
-			4.95,
+			4.85,
 			function(s)
-				s:Title()
-				s:Rim(0, 0.8)
-				s:Lift(0.3, 1)
+				s:Title(1.7)
+				s:Lift(0.35, 1)
 			end,
 		},
 		{
-			6.3,
+			DAY - 0.3,
+			function(s)
+				s:Dark(0, 0.3)
+			end,
+		},
+		{
+			DAY,
 			function(s)
 				s.hero:Face("determined")
 				s.hero:Pose("star")

@@ -10,6 +10,16 @@
 		                                              ring = false: it lies under others and gets no light
 		hair:Chain({ path, bones, stiff, damp, heavy, wind }) -> chain       bones several locks share
 		Hair.at(turn, height, lift) -> Vector3                               in the space of the bind pose
+		Hair.style(w, front, back)                     a whole head of hair from two files, or twice the same
+
+	A hairstyle is one file in two halves with one parting line, so that a look can wear the front of one and the back of
+	another ("hair/spark:front", "hair/starfall:back"):
+		front = function(w, hair, look)    the fringe and the locks before the ears: roots between -62 and 62 degrees, 50 and
+		                                   more up, under the crown
+		back = function(w, hair, look)     crown, sides over the ears, nape, tails, and what holds them
+		line = { front, side, shade }      the hair line over the face and its shade (Cap): the front's
+		cap = { back, lift, cell, ink, bulk, ring = 47 }      the rest of the cap, and how high the ring of light runs
+	The cap lies closed under both, so there is never a bald spot; the spec puts every front with every back.
 
 	Colours: hair, tip (channel colours of the look). A lock runs from one into the other from `tipFrom` of its way on. All
 	hair is lit alike: hard shade, and one bright ring around the crown that jumps from lock to lock.
@@ -90,8 +100,9 @@ function Hair:_ring(shape: Any)
 		local edge = half * (1 + 0.55 * wave(turn + 0.2, 8)) - math.abs(up - middle)
 		return if share <= 0 then -1 else math.rad(edge) * far
 	end
-	Cut.fine(shape, band, 0.1, 0.02)
-	Cut.split(shape, function(x, y, z, nx, ny, nz)
+	local cut = self.w.Cut
+	cut.fine(shape, band, 0.1, 0.02)
+	cut.split(shape, function(x, y, z, nx, ny, nz)
 		-- Only what looks outwards.
 		local a, b, c = x - HEAD.X, y - HEAD.Y, z - HEAD.Z
 		local outside = (nx * a + ny * b + nz * c) / math.max(math.sqrt(a * a + b * b + c * c), 1e-6)
@@ -116,6 +127,80 @@ function Hair:_shade(curve: { Vector3 }, wide: any)
 	if front and low > -0.42 then
 		self.w.fringe = self.w.fringe or {}
 		table.insert(self.w.fringe, { points = points, widths = widths })
+	end
+end
+
+--[[
+	How a lock is painted (Sheet): dark where it comes out from under the others, one hard crescent of shade along the side
+	that looks away from the light, thin strands that swell and end in points, one light strand beside the lit edge.
+]]
+local LIGHT = V3(0.5, 0.75, 0).Unit
+function Hair:_strands(shape: Any, curve: { Vector3 }, options: Any, paint: any, paintLine: any)
+	local wide, long = options.wide or 0.3, shape.long
+	local middle = curve[#curve // 2 + 1]
+	local way = (curve[math.min(#curve // 2 + 2, #curve)] - curve[#curve // 2]).Unit
+	local out = options.out or (middle - M.head)
+	local across = way:Cross(out - way * out:Dot(way))
+	-- Which side is the dark one; a lock that points at the light has its shade on the left.
+	local lit = if across:Dot(LIGHT) >= 0 then 1 else -1
+	local seed = self.count * 0.618 + (options.lines and options.lines[1] or 0) * 3.7
+	self.count += 1
+	local function half(p: number): number
+		return Lock.pick(wide, math.clamp(p, 0, 1)) / 2
+	end
+	local function bump(p: number, a: number, b: number): number
+		local t = (p - a) / (b - a)
+		return if t <= 0 or t >= 1 then 0 else math.sin(math.pi * t ^ 0.8)
+	end
+	local deep, covered = options.deep or 1, options.dark or 0
+	shape.rules = {
+		{
+			-- The crescent, broadest in the middle of the way, with one tooth.
+			field = function(_, _, _, _, _, _, p, q, h)
+				local w = half(p)
+				local edge = 1.02 - 0.72 * bump(p, 0.04, 0.98) + 0.2 * bump(p, 0.4, 0.62)
+				local root = (options.dark or 0.1) + 0.05 * math.sin(q * 7 + seed * 5) - p
+				local value = math.max((-q * lit - edge) * w, root * long)
+				return if h < 0 then 0.05 else value
+			end,
+			inside = function(_, _, _, _, _, _, colour, p)
+				-- What lies in the shade already gets a dusky violet: shaded twice, pink hair would glare in magenta.
+				return if p < covered then mix(colour, 0x35246E, 0.38) else Cut.shade(colour, 0.85 * deep)
+			end,
+		},
+	}
+	if options.strands == false then
+		return
+	end
+	local width = Lock.pick(wide, 0.45)
+	local many = if width > 0.62 then 4 elseif width > 0.4 then 3 elseif width > 0.22 then 2 else 1
+	for i = 1, many do
+		local at = if many == 1
+			then 0.1
+			else -0.62 + 1.24 * (i - 0.5) / many + 0.14 * math.sin(seed * 9 + i * 4)
+		local from = 0.06 + 0.34 * ((seed * 1.7 + i * 0.41) % 1)
+		local to = math.min(0.94, from + 0.42 + 0.3 * ((seed * 2.3 + i * 0.77) % 1))
+		local thick = 0.008 + 0.007 * ((seed * 3.1 + i * 0.37) % 1)
+		table.insert(shape.rules, {
+			field = function(_, _, _, _, _, _, p, q, h)
+				local own = bump(p, from, to)
+				return if own <= 0 or h < 0 then -0.05 else thick * own - math.abs(q - at) * half(p)
+			end,
+			inside = function(_, _, _, _, _, _, _, p)
+				return paintLine(p)
+			end,
+		})
+	end
+	if width > 0.3 then
+		table.insert(shape.rules, {
+			field = function(_, _, _, _, _, _, p, q, h)
+				local own = bump(p, 0.24, 0.8)
+				return if own <= 0 or h < 0 then -0.05 else 0.016 * own - math.abs(q - lit * 0.7) * half(p)
+			end,
+			inside = function(_, _, _, _, _, _, _, p)
+				return Cut.lit(paint(p), 0.06)
+			end,
+		})
 	end
 end
 
@@ -160,8 +245,20 @@ function Hair:Lock(options: Any): Any
 	local made = table.clone(options)
 	made.path = points
 	made.colour = paint(base, tip)
+	made.base = made.colour
 	made.line = paint(self.line, Cut.shade(tip, 0.8))
+	local painted = w.Cut ~= Cut
+	if painted then
+		-- All colour is in the picture: the triangles are there for a round outline.
+		made.lines, made.rings = {}, math.max(options.rings or 6, 9)
+		made.colour = function(t: number): number
+			return Cut.shade(made.base(t), 1)
+		end
+	end
 	local shape, curve = Lock.make(made)
+	if painted then
+		self:_strands(shape, curve, made, paint(base, tip), made.line)
+	end
 	self:_shade(curve, made.wide or 0.3)
 	local bind: any = "neck"
 	if options.chain then
@@ -184,9 +281,11 @@ function Hair:Lock(options: Any): Any
 		finish = options.finish or self.finish,
 		bind = bind,
 		home = "neck",
-		tones = options.tones,
+		tones = if painted then false else options.tones,
 		line = options.ink,
 		thin = options.thin,
+		base = if painted then made.base else nil,
+		open = true,
 		after = function(done: Any)
 			if options.ring ~= false then
 				self:_ring(done)
@@ -225,6 +324,7 @@ function Hair:Cap(options: Any?): Any
 		{ -1.4, M.head.Y - 1.1, -1.4, 1.4, M.head.Y + 1.45, 1.4 },
 		options.cell or 0.15,
 		{
+			net = if w.far then nil else 1,
 			colour = base,
 			keep = function(x, y, z)
 				return Head.field(x, y, z) > -0.09
@@ -235,6 +335,7 @@ function Hair:Cap(options: Any?): Any
 		name = "cap",
 		finish = self.finish,
 		bind = "neck",
+		far = false,
 		line = options.ink,
 		after = function(done: Any)
 			self:_ring(done)
@@ -277,6 +378,17 @@ function Hair:Cap(options: Any?): Any
 	w.fringe = w.fringe or {}
 	table.insert(w.fringe, 1, { area = area })
 	return cap
+end
+
+function Hair.style(w: Any, front: Any, back: Any, look: Any?)
+	local cap = table.clone(back.cap or {})
+	local hair = Hair.new(w, { ringAt = cap.ring })
+	for _, key in { "front", "side", "shade", "shadow" } do
+		cap[key] = (front.line or {})[key]
+	end
+	hair:Cap(cap)
+	back.back(w, hair, look)
+	front.front(w, hair, look)
 end
 
 -- Bones for a thing that hangs in the hair (a clip, a bow): stiff on the bone of the chain that is nearest to the place.

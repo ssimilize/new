@@ -81,7 +81,7 @@ local function ear(w: Any, skin: number)
 			if side > 0 then to else -from,
 			HY + 0.14,
 			HZ + 0.3,
-		}, 0.08, { colour = skin })
+		}, 0.08, { colour = skin, net = if w.far then nil else 1, rim = 1.25 })
 		w:Put(shape, { finish = "skin", bind = "neck", line = 0.018, name = "ear", tones = false })
 	end
 end
@@ -91,6 +91,7 @@ function Head.make(w: Any, look: Any?)
 	local skin = w.colours.skin
 	local covers = w.covers
 	local head = w.Skin.over(Head.field, { -1.12, HY - 1.02, -1.05, 1.12, HY + 1.05, 1.05 }, CELL, {
+		net = if w.far then nil else 1, -- frozen
 		colour = skin,
 		keep = function(x, y, z)
 			for _, cover in covers do

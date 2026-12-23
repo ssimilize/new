@@ -20,7 +20,9 @@
 	    refined for it, and the function gets the normal as well
 		Cut.strokes({ { { Vector3 }, { half widths } } }, field?)    such a function: folds, crescents
 		Cut.fine(shape, field, size)      smaller triangles along the 0 of a field
+		Cut.poly(points) Cut.star(r, thin, points, turn) Cut.ribs(many, radius, wide)     emblems and ribbing
 		Cut.shade(colour, depth) -> colour         the shade of a colour, the way a cartoonist picks it
+		Cut.record, Cut.play(shape)                the rules written down instead, for a painted piece (Sheet)
 ]]
 
 local Lock = require(script.Parent.Lock)
@@ -33,6 +35,7 @@ local Cut = {}
 local floor, sqrt, abs = math.floor, math.sqrt, math.abs
 local Colour = Shape.Colour
 local BIG = 1048576
+local FAR = 0.3 -- studs: beyond it a stroke or an emblem only says that it is far
 
 local function blend(a: number, b: number, t: number): number
 	return if a == b then a else Colour.mix(a, b, t)
@@ -146,6 +149,11 @@ end
 local function between(shape: Any, a: number, b: number, t: number): number
 	local x, y, z, u, v, w = shape.x, shape.y, shape.z, shape.u, shape.v, shape.w
 	local n = shape:Vertex(x[a] + (x[b] - x[a]) * t, y[a] + (y[b] - y[a]) * t, z[a] + (z[b] - z[a]) * t)
+	local pp, qq, hh = shape.p, shape.q, shape.h
+	if pp then
+		pp[n], qq[n], hh[n] =
+			pp[a] + (pp[b] - pp[a]) * t, qq[a] + (qq[b] - qq[a]) * t, hh[a] + (hh[b] - hh[a]) * t
+	end
 	local la = u[a] * u[a] + v[a] * v[a] + w[a] * w[a]
 	local lb = u[b] * u[b] + v[b] * v[b] + w[b] * w[b]
 	if la > 0.01 and lb > 0.01 then
@@ -208,7 +216,7 @@ end
 	are bowed and laid onto it. A third entry `true` in a stroke leaves it where it is (a ball beside the body: a crescent).
 ]]
 function Cut.strokes(list: { any }, field: any?): (number, number, number) -> number
-	local rows = {}
+	local groups = {}
 	for _, one in list do
 		local path, wide = one[1], one[2]
 		if field and not one[3] then
@@ -232,6 +240,15 @@ function Cut.strokes(list: { any }, field: any?): (number, number, number) -> nu
 			end
 			path, wide = fine, widths
 		end
+		-- A ball around the whole stroke: whoever is far from it need not ask its pieces.
+		local rows, middle, reach = {}, Vector3.zero, 0
+		for _, p in path do
+			middle += p / #path
+		end
+		for i, p in path do
+			reach = math.max(reach, (p - middle).Magnitude + wide[i])
+		end
+		table.insert(groups, { middle.X, middle.Y, middle.Z, reach, rows })
 		for i = 1, #path - 1 do
 			local a, b = path[i], path[i + 1]
 			local dx, dy, dz = b.X - a.X, b.Y - a.Y, b.Z - a.Z
@@ -249,20 +266,80 @@ function Cut.strokes(list: { any }, field: any?): (number, number, number) -> nu
 		end
 	end
 	return function(x: number, y: number, z: number): number
-		local best = -math.huge
-		for _, r in rows do
-			local px, py, pz = x - r[1], y - r[2], z - r[3]
-			local t = math.clamp((px * r[4] + py * r[5] + pz * r[6]) * r[7], 0, 1)
-			local ax, ay, az = px - r[4] * t, py - r[5] * t, pz - r[6] * t
-			local value = r[8] + r[9] * t - sqrt(ax * ax + ay * ay + az * az)
-			if value > best then
-				best = value
+		local best = -FAR
+		for _, group in groups do
+			local gx, gy, gz, reach = x - group[1], y - group[2], z - group[3], group[4] - best
+			if gx * gx + gy * gy + gz * gz < reach * reach then
+				for _, r in group[5] do
+					local px, py, pz = x - r[1], y - r[2], z - r[3]
+					local t = math.clamp((px * r[4] + py * r[5] + pz * r[6]) * r[7], 0, 1)
+					local ax, ay, az = px - r[4] * t, py - r[5] * t, pz - r[6] * t
+					local value = r[8] + r[9] * t - sqrt(ax * ax + ay * ay + az * az)
+					if value > best then
+						best = value
+					end
+				end
 			end
 		end
 		return best
 	end
 end
 
+--[[
+	An emblem: a closed outline { { u, v } ... } as function(u, v) -> above 0 inside, a distance in studs. For a picture on the
+	back, say: Cut.split(cloth, function(x, y, z) return if z > 0 then star(-x, y - 2.4) else -1 end, colour).
+]]
+function Cut.poly(points: { { number } }): (number, number) -> number
+	local rows, mu, mv, round = {}, 0, 0, 0
+	for _, a in points do
+		mu, mv = mu + a[1] / #points, mv + a[2] / #points
+	end
+	for _, a in points do
+		round = math.max(round, sqrt((a[1] - mu) ^ 2 + (a[2] - mv) ^ 2))
+	end
+	for i, a in points do
+		local b = points[i % #points + 1]
+		local dx, dy = b[1] - a[1], b[2] - a[2]
+		rows[i] = { a[1], a[2], dx, dy, 1 / math.max(dx * dx + dy * dy, 1e-12), b[2] }
+	end
+	return function(u: number, v: number): number
+		if (u - mu) ^ 2 + (v - mv) ^ 2 > (round + FAR) ^ 2 then
+			return -FAR
+		end
+		local best, inside = math.huge, false
+		for _, r in rows do
+			local px, py = u - r[1], v - r[2]
+			local t = math.clamp((px * r[3] + py * r[4]) * r[5], 0, 1)
+			local ax, ay = px - r[3] * t, py - r[4] * t
+			best = math.min(best, ax * ax + ay * ay)
+			if (r[2] > v) ~= (r[6] > v) and u < r[1] + r[3] * (v - r[2]) / r[4] then
+				inside = not inside
+			end
+		end
+		return if inside then sqrt(best) else -sqrt(best)
+	end
+end
+
+-- The outline of a star for Cut.poly. thin: how deep it goes in between two points.
+function Cut.star(r: number, thin: number, points: number?, turn: number?): { { number } }
+	local out, many = {}, (points or 5) * 2
+	for i = 0, many - 1 do
+		local a = i / many * 2 * math.pi + math.rad(turn or 0)
+		local far = if i % 2 == 0 then r else r * thin
+		out[i + 1] = { math.sin(a) * far, math.cos(a) * far }
+	end
+	return out
+end
+
+-- Ribs: thin lines so many times around the axis x, z; for a cuff or a hem. radius: how far out they are.
+function Cut.ribs(many: number, radius: number, wide: number, x0: number?, z0: number?): any
+	return function(x: number, _: number, z: number): number
+		local a = math.atan2(x - (x0 or 0), z - (z0 or 0)) / (2 * math.pi) * many
+		return wide / 2 - abs(a - floor(a) - 0.5) / many * 2 * math.pi * radius
+	end
+end
+
+local NONE = {}
 -- Cuts all triangles along the 0 of the field; gives per triangle whether it is inside.
 local function along(shape: Any, field: any): { boolean }
 	settle(shape)
@@ -270,9 +347,10 @@ local function along(shape: Any, field: any): { boolean }
 	local x, y, z, f = shape.x, shape.y, shape.z, shape.f
 	local id, of, nx, ny, nz = corners.id, corners.v, corners.x, corners.y, corners.z
 	local each = table.create(#of, 0)
+	local pp, qq, hh = shape.p or NONE, shape.q or NONE, shape.h or NONE
 	for m = 1, #of do
 		local n = of[m]
-		each[m] = field(x[n], y[n], z[n], nx[m], ny[m], nz[m])
+		each[m] = field(x[n], y[n], z[n], nx[m], ny[m], nz[m], pp[n], qq[n], hh[n])
 	end
 	local snap = {}
 	for i = 1, #f, 3 do
@@ -342,11 +420,12 @@ local function fill(shape: Any, side: { boolean }, which: boolean, what: any, on
 	local corners = shape:Corners()
 	local x, y, z, f = shape.x, shape.y, shape.z, shape.f
 	local id, nx, ny, nz = corners.id, corners.x, corners.y, corners.z
+	local pp, qq, hh = shape.p or NONE, shape.q or NONE, shape.h or NONE
 	for t = 1, #side do
 		if side[t] == which then
 			for i = t * 3 - 2, t * 3 do
 				local n, m = f[i], id[i]
-				c[i] = what(x[n], y[n], z[n], nx[m], ny[m], nz[m], c[i])
+				c[i] = what(x[n], y[n], z[n], nx[m], ny[m], nz[m], c[i], pp[n], qq[n], hh[n])
 			end
 		end
 	end
@@ -363,11 +442,11 @@ end
 function Cut.line(shape: Any, field: any, width: number, colour: any): Any
 	local half = width / 2
 	-- One side after the other: a line thinner than a triangle would be missed in one go.
-	Cut.split(shape, function(x, y, z, nx, ny, nz)
-		return field(x, y, z, nx, ny, nz) - half
+	Cut.split(shape, function(x, y, z, nx, ny, nz, p, q, h)
+		return field(x, y, z, nx, ny, nz, p, q, h) - half
 	end)
-	return Cut.split(shape, function(x, y, z, nx, ny, nz)
-		local d = field(x, y, z, nx, ny, nz)
+	return Cut.split(shape, function(x, y, z, nx, ny, nz, p, q, h)
+		local d = field(x, y, z, nx, ny, nz, p, q, h)
 		return if d > half * 0.999 then -(d - half) - 1e-7 else d + half
 	end, colour)
 end
@@ -591,6 +670,49 @@ function Cut.tones(shape: Any, options: Any): Any
 		end, function(_, _, _, _, _, _, colour)
 			return Cut.lit(colour, 0.35)
 		end)
+	end
+	return shape
+end
+
+--[[
+	Cut.record: the same functions for a piece that is painted (Sheet). Nothing is cut: every rule is written down in
+	shape.rules, in the space the shape has then, and asked for every pixel. Cut.play cuts what was written down after all.
+]]
+local record = {}
+Cut.record = setmetatable(record, { __index = Cut })
+
+local function note(shape: Any, rule: Any): Any
+	local rules = shape.rules or {}
+	shape.rules = rules
+	table.insert(rules, rule)
+	return shape
+end
+
+local function paint(what: any): any
+	return if what == nil or type(what) == "function" then what else Colour.of(what)
+end
+
+function record.split(shape: Any, field: any, inside: any, outside: any, only: any?): Any
+	return note(shape, { field = field, inside = paint(inside), outside = paint(outside), only = only })
+end
+
+function record.line(shape: Any, field: any, width: number, colour: any): Any
+	return note(shape, { field = field, inside = paint(colour), half = width / 2 })
+end
+
+function record.fine(shape: Any): Any
+	return shape
+end
+
+function Cut.play(shape: Any): Any
+	local rules = shape.rules
+	shape.rules = nil
+	for _, rule in rules or {} do
+		if rule.half then
+			Cut.line(shape, rule.field, rule.half * 2, rule.inside)
+		else
+			Cut.split(shape, rule.field, rule.inside, rule.outside, rule.only)
+		end
 	end
 	return shape
 end

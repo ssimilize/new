@@ -9,10 +9,11 @@
 
 	For the rows: s.hero .stage .state (what start gave back) and s:Camera(name | nil) s:Aura(strength) s:Awake() s:Lift(to, seconds)
 	s:Dark(much, seconds) s:Rim(much, seconds) s:Flash(colour, seconds, much) s:Shake(much) s:Slow(factor, seconds) s:Sound(name) s:Burst(name, where,
-	size) s:Duck(volume, seconds) s:Title()
+	size) s:Duck(volume, seconds) s:Title(seconds)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 local Wear = require(ReplicatedStorage.Packages.Wear)
 
 type Any = any
@@ -22,6 +23,7 @@ Awaken.__index = Awaken
 
 local V3 = Vector3.new
 local color3 = Wear.Shape.Colour.color3
+local FONT = "rbxasset://fonts/families/LuckiestGuy.json"
 local rad, sin, cos, exp = math.rad, math.sin, math.cos, math.exp
 
 -- The world is covered by the night of the piece, not darkened: she stands in full light, the brightest thing there is.
@@ -52,6 +54,15 @@ local CAMERAS: { [string]: (number, Any) -> (Vector3, Vector3, number) } = {
 		return (feet * CFrame.new(sin(a) * far, 1.7, cos(a) * far)).Position,
 			(feet * CFrame.new(0, 4.1, 0)).Position,
 			56
+	end,
+	-- The peak: close at first, thrown back until she and her wings fill the picture, seen from below; room for the name.
+	peak = function(t, hero)
+		local feet = hero:Feet()
+		local far = 4.4 + 2.5 * (1 - exp(-t * 8)) + 0.1 * t
+		local a = rad(186 - 5 * t)
+		return (feet * CFrame.new(sin(a) * far, 1.1, cos(a) * far)).Position,
+			(feet * CFrame.new(0, 2.62, 0)).Position,
+			60
 	end,
 	-- Thrown back by the burst.
 	wide = function(t, hero)
@@ -84,7 +95,7 @@ function Awaken.new(hero: Any, piece: Any, options: Any?): Any
 	}, Awaken)
 	-- The new clothes are made while she gathers herself.
 	self._new = piece.awake(hero._look, Wear.Shape.Colour.mix)
-	hero.Make.warm(self._new, hero._far)
+	hero.Make.warm(self._new, hero._far, hero._side)
 	self.effect = hero:Effect(piece, true)
 	if piece.aura then
 		self.aura = hero:Effect(piece.aura, true)
@@ -112,6 +123,9 @@ function Awaken:_step(dt: number)
 	end
 	self._lift += (self._liftTo - self._lift) * (1 - exp(-dt * 3 / self._liftIn))
 	self.hero.Lift = self._lift
+	if self._title then
+		self:_drawTitle(dt)
+	end
 	if self._rim then
 		self._shine += (self._shineTo - self._shine) * (1 - exp(-dt * 3 / self._shineIn))
 		self._rim.OutlineTransparency = 1 - math.min(1, self._shine)
@@ -127,6 +141,10 @@ function Awaken:_end()
 	if self._rim then
 		self._rim:Destroy()
 		self._rim = nil
+	end
+	if self._title then
+		self._title.gui:Destroy()
+		self._title = nil
 	end
 	self:Camera(nil)
 	self:Dark(0, 0.3)
@@ -274,14 +292,46 @@ function Awaken:Burst(name: string, where: any, size: number?)
 	end
 end
 
-function Awaken:Title()
-	if self._film and self._o.say then
-		self.stage.Fx:Pop(
-			self._o.say,
-			self.hero:Head().Position + V3(0, 2.6, 0),
-			{ colour = color3(self.hero._look.colours.metal), size = 1.5, life = 1.5 }
-		)
+-- Her name, big below her feet: it lands, stands still and goes.
+function Awaken:Title(seconds: number?)
+	if not self._film or not self._o.say or self._title then
+		return
 	end
+	local c = self.hero._look.colours
+	local tall = Workspace.CurrentCamera.ViewportSize.Y * 0.15
+	local gui = Instance.new("BillboardGui")
+	gui.Name, gui.AlwaysOnTop, gui.LightInfluence = "Title", true, 0
+	gui.Size = UDim2.fromOffset(tall * (#self._o.say * 0.8 + 2), tall * 2)
+	gui.StudsOffsetWorldSpace = V3(0, -0.35, 0)
+	local label = Instance.new("TextLabel")
+	label.AnchorPoint, label.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+	label.Size, label.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+	label.FontFace, label.Text = Font.new(FONT), self._o.say
+	label.TextColor3 = color3(Wear.Shape.Colour.mix(c.metal, 0xFFFFFF, 0.7))
+	local stroke = Instance.new("UIStroke")
+	stroke.LineJoinMode = Enum.LineJoinMode.Round
+	stroke.Color, stroke.Thickness = color3(Wear.Shape.Colour.mix(c.accent, 0x1A0C50, 0.8)), tall * 0.13
+	stroke.Parent, label.Parent = label, gui
+	self._title = { gui = gui, label = label, stroke = stroke, tall = tall, time = 0, long = seconds or 1.6 }
+	self:_drawTitle(0)
+	-- It stands on the floor under her, wherever she hovers.
+	local place = Instance.new("Part")
+	place.Name, place.Anchored, place.CanCollide, place.CanQuery, place.CanTouch =
+		"Title", true, false, false, false
+	place.Size, place.Transparency, place.CFrame = V3(0.05, 0.05, 0.05), 1, self.hero:Feet()
+	place.Parent = self.hero.Model
+	gui.Adornee, gui.Parent = place, place
+	self._title.gui = place
+end
+
+function Awaken:_drawTitle(dt: number)
+	local title = self._title
+	title.time += dt
+	local t, out = title.time, math.clamp((title.time - title.long + 0.2) / 0.2, 0, 1)
+	-- Three times as big when it comes, there within a sixth of a second, one small rebound.
+	local size = 1 + 1.6 * exp(-t * 16) - 0.12 * exp(-t * 7) * sin(math.min(t * 14, math.pi))
+	title.label.TextSize = math.max(1, title.tall * size * (1 + 0.03 * t))
+	title.label.TextTransparency, title.stroke.Transparency = out, out
 end
 
 return Awaken

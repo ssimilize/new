@@ -4,11 +4,14 @@
 	A quick look at a hero, in seconds and without a browser: numbers of packages/Wear -> triangles -> one PNG.
 
 		lune run systems/hero/tools/view <look> [views] [out]
-	look    a file of systems/hero/preview/looks, without .luau        views   a word: turn (default), head, back, poses
+	look    a file of systems/hero*/preview/looks, without .luau, or a name of systems/hero Looks. With other pieces on:
+	        storm+wings/ember+hair/spark:front+hair/starfall:back
+	views   a word: turn (default), wide, head, face, hands, poses, moves, close, awake
 	out     name of the picture in build/shots (default hero_view)
 
 	It is a rough lamp (no shadows, no glow); what counts at the end is tools/shot.py.
 ]]
+local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local Loader = require("../../../scripts/runtime/Loader")
@@ -18,13 +21,54 @@ local V3, CFrame = roblox.Vector3, require("../../../scripts/runtime/FixedCFrame
 Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local Wear = Loader.get("Packages.Wear")
 local Figure = Wear.Figure
-Wear.THIN = tonumber(process.env.THIN) or Wear.THIN
+Wear.THIN, Wear.NET = tonumber(process.env.THIN) or Wear.THIN, tonumber(process.env.NET) or Wear.NET
 
 local name, set, out = process.args[1] or "bare", process.args[2] or "turn", process.args[3] or "hero_view"
-local function piece(path: string): any
-	return Loader.get("Systems.Hero.Wear." .. string.gsub(path, "/", "."))
+-- A piece by its path, "hair/spark": a file of any system whose name begins with hero (as the game's Make.piece).
+local systems = {}
+for _, folder in fs.readDir("systems") do
+	if string.sub(folder, 1, 4) == "hero" and fs.isDir("systems/" .. folder .. "/src/shared/Wear") then
+		table.insert(systems, folder)
+	end
 end
-local look = require("../preview/looks/" .. name)(Wear, piece, Loader.get("Systems.Hero.Looks"))
+table.sort(systems)
+local function piece(path: string): any
+	for _, system in systems do
+		if fs.isFile("systems/" .. system .. "/src/shared/Wear/" .. path .. ".luau") then
+			local name = string.gsub("_" .. system, "_(%l)", string.upper)
+			return Loader.get("Systems." .. name .. ".Wear." .. string.gsub(path, "/", "."))
+		end
+	end
+	error("no system hero* has a piece " .. path, 0)
+end
+-- A look is a file of any preview/looks of theirs, or a name in Systems/Hero/Looks.
+local function lookOf(name: string): any
+	for _, system in systems do
+		if fs.isFile("systems/" .. system .. "/preview/looks/" .. name .. ".luau") then
+			return require("../../" .. system .. "/preview/looks/" .. name)(
+				Wear,
+				piece,
+				Loader.get("Systems.Hero.Looks")
+			)
+		end
+	end
+	return Loader.get("Systems.Hero.Looks")[name] or error("there is no look " .. name, 0)
+end
+-- "storm+wings/ember+hair/spark:front": the look with other pieces in place of those of the same slot.
+local words = string.split(name, "+")
+local look = table.clone(lookOf(words[1]))
+if #words > 1 then
+	local slots, pieces = {}, {}
+	for i = 2, #words do
+		slots[string.match(words[i], "^%w+")] = true
+	end
+	for _, one in look.pieces do
+		if not slots[if type(one) == "string" then string.match(one, "^%w+") else one.slot] then
+			table.insert(pieces, one)
+		end
+	end
+	look.pieces = table.move(words, 2, #words, #pieces + 1, pieces)
+end
 local began = os.clock()
 local far = string.find(out, "far") ~= nil
 local hero = Wear.dress(look, piece, far)
@@ -45,12 +89,12 @@ for _, piece in hero.pieces do
 	sum[1] += piece.triangles
 	sum[2] += piece.ink
 end
-local words = {}
+local said = {}
 for key, sum in sums do
-	table.insert(words, string.format("%s %d+%d", key, sum[1], sum[2]))
+	table.insert(said, string.format("%s %d+%d", key, sum[1], sum[2]))
 end
-table.sort(words)
-print(table.concat(words, "  "))
+table.sort(said)
+print(table.concat(said, "  "))
 
 local rad = math.rad
 local ONE = { angles = { leftshoulder = V3.new(4, 0, -13), rightshoulder = V3.new(4, 0, 13) } }
@@ -70,10 +114,30 @@ local function head(yaw: number, more: any?): any
 	return view
 end
 local WIDER = { tall = 8.2, at = V3.new(0, 2.9, 0) }
-local HAND = { tall = 1.1, at = V3.new(0.98, 1.6, 0) }
-local PALM = { tall = 1.1, at = V3.new(-0.98, 1.6, 0) }
+-- Close to her right hand; whatever stands before it is cut away.
+local function hand(yaw: number, hands: any, more: any?): any
+	local view = turn(yaw, {
+		tall = 1.25,
+		at = V3.new(1.62, 1.74, 0),
+		clip = 0.62,
+		hands = hands,
+		angles = { rightshoulder = V3.new(0, 0, 47), leftshoulder = V3.new(0, 0, -47) },
+	})
+	for key, value in more or {} do
+		view[key] = value
+	end
+	return view
+end
+local FIST = V3.new(1, 1, 1)
 local SETS = {
-	hands = { turn(180, HAND), turn(130, HAND), turn(100, HAND), turn(110, PALM) },
+	hands = {
+		hand(180, 0.2),
+		hand(130, 0.2),
+		hand(20, 0.2),
+		hand(180, FIST),
+		hand(130, FIST),
+		hand(20, FIST),
+	},
 	turn = { turn(180), turn(145), turn(90), turn(0) },
 	wide = { turn(180, WIDER), turn(140, WIDER), turn(0, WIDER), turn(-35, WIDER) },
 	head = {
@@ -125,6 +189,8 @@ if chosen then
 		SETS.moves[i] = pose(chosen, 110, { after = 1 + i * 0.06 })
 	end
 end
+table.insert(SETS.hands, pose("star", 180, { tall = 2.2, at = V3.new(1.5, 4.3, 0) }))
+table.insert(SETS.hands, pose("stand", 158, { tall = 2.6, at = V3.new(0, 1.6, 0) }))
 SETS.close = {
 	turn(
 		180,
@@ -168,6 +234,7 @@ local WIDE, TALL, SS =
 	if set == "face" then 440 else 520,
 	2
 local FACE = 512
+local painted = {}
 local faces = {}
 
 local function clampByte(v: number): number
@@ -193,17 +260,16 @@ local function draw(view: any): buffer
 		for _ = 1, steps do
 			mover:Step(1 / 60)
 			now = Figure.solve(mover:Root(CFrame.new()), mover.angles, {})
-			sway:Step(1 / 60, now, { wings = mover.wings, wind = view.wind, lift = view.lift })
+			sway:Step(1 / 60, now, { wings = mover.wings, hands = mover.hands, wind = view.wind, lift = view.lift })
 		end
 		warps = sway.warps
 		view.face = view.face or mover.face
 	else
 		now = Figure.solve(CFrame.new(0, Figure.FOOT, 0), view.angles or {}, {})
-		for _, chain in hero.chains do
-			for _, id in chain.bones do
-				warps[id] = Figure.warp(now, CFrame.new(), chain.above)
-			end
-		end
+		local sway = Wear.Sway.new(hero.chains)
+		local hands = view.hands and { [1] = view.hands, [-1] = view.hands }
+		sway:Step(0, now, { hands = hands })
+		warps = sway.warps
 	end
 	for i = 1, #Figure.JOINTS do
 		warps[i] = Figure.warp(now, CFrame.new(), i)
@@ -215,6 +281,7 @@ local function draw(view: any): buffer
 		* CFrame.new(0, 0, far)
 	-- The hero looks along -Z; yaw 180 shows the front.
 	local back = eye:Inverse()
+	local nearest = if view.clip then 1 / (far - view.clip) else math.huge
 	local focus = h / 2 / math.tan(rad(14))
 	local lx, ly, lz = (eye.RightVector * -0.45 + eye.UpVector * 0.75 - eye.LookVector * 0.6).Unit.X, 0, 0
 	do
@@ -259,7 +326,27 @@ local function draw(view: any): buffer
 			local which = view.face or "neutral"
 			faces[which] = faces[which] or Wear.Face.paint(hero.face, which, FACE)
 			picture = faces[which]
+		elseif group.sheet then
+			local one = painted[group.sheet]
+			if not one then
+				local began = os.clock()
+				local sheet = hero.sheets[group.sheet]
+				one = sheet:Paint(function(value)
+					return value // 65536 / 255, value // 256 % 256 / 255, value % 256 / 255
+				end, function() end)
+				painted[group.sheet] = one
+				print(string.format(
+					"%s: %d islands, %.0f texels a stud, painted in %.2f s",
+					group.sheet,
+					#sheet.islands,
+					sheet.scale,
+					os.clock() - began
+				))
+				png("build/shots/" .. out .. "_" .. group.sheet .. ".png", one, sheet.side, sheet.side)
+			end
+			picture = one
 		end
+		local wide = if picture then math.sqrt(buffer.len(picture) / 4) // 1 else 0
 		local face, fn, fc, fu = group.face, group.faceNormal, group.faceColour, group.faceUv
 		local uvs, colours = group.uvs, group.colours
 		local bright = group.light
@@ -293,7 +380,7 @@ local function draw(view: any): buffer
 				return 0.86 + 0.2 * math.max(-0.3, nx * lx + ny * ly + nz * lz)
 			end
 			local l0, l1, l2 = lamp(t, i), lamp(t + 1, j), lamp(t + 2, k)
-			local c0, c1, c2 = colours[fc[t]], colours[fc[t + 1]], colours[fc[t + 2]]
+			local c0, c1, c2 = colours[fc[t]] % 16777216, colours[fc[t + 1]] % 16777216, colours[fc[t + 2]] % 16777216
 			local r0, g0, b0 = c0 // 65536, c0 // 256 % 256, c0 % 256
 			local r1, g1, b1 = c1 // 65536, c1 // 256 % 256, c1 % 256
 			local r2, g2, b2 = c2 // 65536, c2 // 256 % 256, c2 % 256
@@ -323,7 +410,7 @@ local function draw(view: any): buffer
 					end
 					local d = w0 * d0 + w1 * d1 + w2 * d2
 					local at = (y * w + x) * 4
-					if d <= buffer.readf32(depth, at) then
+					if d <= buffer.readf32(depth, at) or d > nearest then
 						continue
 					end
 					w0, w1, w2 = w0 * d0 / d, w1 * d1 / d, w2 * d2 / d
@@ -333,13 +420,27 @@ local function draw(view: any): buffer
 						(w0 * g0 + w1 * g1 + w2 * g2) * light,
 						(w0 * b0 + w1 * b1 + w2 * b2) * light
 					if picture then
-						local u = math.clamp((w0 * u0 + w1 * u1 + w2 * u2) * FACE, 0, FACE - 1) // 1
-						local vv = math.clamp((w0 * v0 + w1 * v1 + w2 * v2) * FACE, 0, FACE - 1) // 1
-						local p = (vv * FACE + u) * 4
-						r, g, bl =
-							r * buffer.readu8(picture, p) / 255,
-							g * buffer.readu8(picture, p + 1) / 255,
-							bl * buffer.readu8(picture, p + 2) / 255
+						-- Between four texels, as the engine does it.
+						local u = math.clamp((w0 * u0 + w1 * u1 + w2 * u2) * wide - 0.5, 0, wide - 1.001)
+						local vv = math.clamp((w0 * v0 + w1 * v1 + w2 * v2) * wide - 0.5, 0, wide - 1.001)
+						local iu, iv = u // 1, vv // 1
+						local su, sv = u - iu, vv - iv
+						local p = (iv * wide + iu) * 4
+						local q = p + wide * 4
+						local a, b, e, f = (1 - su) * (1 - sv), su * (1 - sv), (1 - su) * sv, su * sv
+						local pr = buffer.readu8(picture, p) * a
+							+ buffer.readu8(picture, p + 4) * b
+							+ buffer.readu8(picture, q) * e
+							+ buffer.readu8(picture, q + 4) * f
+						local pg = buffer.readu8(picture, p + 1) * a
+							+ buffer.readu8(picture, p + 5) * b
+							+ buffer.readu8(picture, q + 1) * e
+							+ buffer.readu8(picture, q + 5) * f
+						local pb = buffer.readu8(picture, p + 2) * a
+							+ buffer.readu8(picture, p + 6) * b
+							+ buffer.readu8(picture, q + 2) * e
+							+ buffer.readu8(picture, q + 6) * f
+						r, g, bl = r * pr / 255, g * pg / 255, bl * pb / 255
 					end
 					if clear > 0 then
 						r = r * (1 - clear) + buffer.readu8(colour, at) * clear

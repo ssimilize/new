@@ -7,9 +7,12 @@ return function(t)
 	local Wear = t.Package("Wear")
 	local Looks = t.Shared("Hero", "Looks")
 	local Files = t.Loader.dirs
+	local Vector3 = t.Roblox.Vector3
 
 	local CHANNELS = { skin = 1, hair = 1, tip = 1, main = 1, second = 1, accent = 1, metal = 1, glow = 1 }
-	-- Triangles with ink, near. What a piece may weigh so that a whole hero stays below 32,000.
+	-- A whole hero. Near there is only your own, with an outline round enough for a close-up; everybody else is far.
+	local MOST_NEAR, MOST_FAR = 34000, 8000
+	-- Triangles with ink, near. What a piece may weigh so that a whole hero stays below that.
 	local MOST = {
 		hair = 9500,
 		top = 5500,
@@ -105,7 +108,11 @@ return function(t)
 				for _, channel in one.channels or {} do
 					expect(CHANNELS[channel]).toBe(1)
 				end
-				expect((one.make ~= nil) ~= (one.start ~= nil)).toBe(true)
+				-- Hair comes in two halves with one hair line.
+				local made = one.make ~= nil
+					or (one.front ~= nil and one.back ~= nil and one.line ~= nil and one.cap ~= nil)
+				expect(made ~= (one.start ~= nil)).toBe(true)
+				expect(slot ~= "hair" or one.front ~= nil).toBe(true)
 				expect(one.start ~= nil).toBe(EFFECT[slot] == true)
 			end)
 			if EFFECT[slot] then
@@ -119,10 +126,9 @@ return function(t)
 				for _, far in { false, true } do
 					local w = Wear.new(Looks.storm.colours)
 					if far then
-						w.far, w.inked, w.thin, w.soft = true, false, 0.03, 0.6
+						w:Far()
 					end
-					w.piece = id
-					piece(path).make(w, Looks.storm)
+					w:Make(piece(path), Looks.storm)
 					local hero = w:Finish()
 					local most = MOST[slot]
 					assert(most, "MOST has no row for the slot " .. slot)
@@ -171,12 +177,112 @@ return function(t)
 		end
 	end)
 
+	-- Every front with two backs and every back with two fronts: from no side may one see skin where hair belongs.
+	describe("Hair", function()
+		local styles = {}
+		for _, path in paths do
+			if string.match(path, "^hair/") then
+				table.insert(styles, path)
+			end
+		end
+		-- What a ray from outside to the middle of the head meets first: the name of the group.
+		local function first(rows: any, way: any): string?
+			local M = Wear.Figure.M.head
+			local up = if math.abs(way.Y) > 0.9 then Vector3.xAxis else Vector3.yAxis
+			local a = way:Cross(up).Unit
+			local b = way:Cross(a)
+			local best, name = -math.huge, nil
+			for _, row in rows do
+				local group, tri = row[1], row[2]
+				for k = 1, #tri, 9 do
+					local px, py, pz = tri[k] - M.X, tri[k + 1] - M.Y, tri[k + 2] - M.Z
+					local qx, qy, qz = tri[k + 3] - M.X, tri[k + 4] - M.Y, tri[k + 5] - M.Z
+					local rx, ry, rz = tri[k + 6] - M.X, tri[k + 7] - M.Y, tri[k + 8] - M.Z
+					local au, av = px * a.X + py * a.Y + pz * a.Z, px * b.X + py * b.Y + pz * b.Z
+					local bu, bv = qx * a.X + qy * a.Y + qz * a.Z, qx * b.X + qy * b.Y + qz * b.Z
+					local cu, cv = rx * a.X + ry * a.Y + rz * a.Z, rx * b.X + ry * b.Y + rz * b.Z
+					local one, two, three = au * bv - av * bu, bu * cv - bv * cu, cu * av - cv * au
+					if (one >= 0 and two >= 0 and three >= 0) or (one <= 0 and two <= 0 and three <= 0) then
+						local sum = one + two + three
+						if math.abs(sum) > 1e-9 then
+							local depth = (
+								three * (qx * way.X + qy * way.Y + qz * way.Z)
+								+ two * (px * way.X + py * way.Y + pz * way.Z)
+								+ one * (rx * way.X + ry * way.Y + rz * way.Z)
+							) / sum
+							if depth > best then
+								best, name = depth, group
+							end
+						end
+					end
+				end
+			end
+			return name
+		end
+		for i, front in styles do
+			for step = 0, math.min(2, #styles - 1) do
+				local back = styles[(i + step - 1) % #styles + 1]
+				it(front .. " in front of " .. back, function()
+					local w = Wear.new(Looks.storm.colours)
+					w:Make(piece(front), Looks.storm, piece(back))
+					Wear.Head.make(w)
+					local hero = w:Finish()
+					local rows = {}
+					for _, group in hero.groups do
+						if group.ink then
+							continue
+						end
+						local v, c, out = group.vertices, group.centre, table.create(#group.face * 3)
+						for _, n in group.face do
+							table.insert(out, v[n * 3 - 2] + c.X)
+							table.insert(out, v[n * 3 - 1] + c.Y)
+							table.insert(out, v[n * 3] + c.Z)
+						end
+						table.insert(rows, { group.name, out })
+						if group.name ~= "face" and not group.core then
+							local much = covers(group)
+							if much > FRONT.hair then
+								error(string.format("it hides %d %% of the eyes", much * 100))
+							end
+						end
+					end
+					for turn = 0, 345, 15 do
+						-- In front the hair begins over the brows, behind it hangs over the neck.
+						local low = if turn <= 45 or turn >= 315
+							then 55
+							elseif turn <= 75 or turn >= 285 then 40
+							else 0
+						for height = low, 85, 17 do
+							local t, e = math.rad(turn), math.rad(height)
+							local way = Vector3.new(
+								math.sin(t) * math.cos(e),
+								math.sin(e),
+								-math.cos(t) * math.cos(e)
+							)
+							local met = first(rows, way)
+							if met == nil or met == "face" or met == "skin" then
+								error(
+									string.format(
+										"bald at %d degrees around, %d up (%s)",
+										turn,
+										height,
+										tostring(met)
+									)
+								)
+							end
+						end
+					end
+				end)
+			end
+		end
+	end)
+
 	describe("Looks", function()
 		for name, look in Looks do
 			it(name .. " is a whole hero within the budget", function()
 				local near = Wear.dress(look, piece)
 				local far = Wear.dress(look, piece, true)
-				if near.triangles > 32000 or far.triangles > 5000 then
+				if near.triangles > MOST_NEAR or far.triangles > MOST_FAR then
 					error(string.format("%d near, %d far", near.triangles, far.triangles))
 				end
 				expect(#near.groups <= 14).toBe(true)

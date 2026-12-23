@@ -42,10 +42,11 @@ hero **awakens**: hair lifts and glows, wings unfold, the ground ring burns, and
 - Shapes come from `packages/Shape` (read `Build`, `Surface`, `Form`, `Finish`). `shape:Finish()` gives vertices, normals, colours, uvs, face lists: bone weights are worked out from the finished vertex positions,
   then everything of the same finish is fused into one mesh and filled in chunks (`packages/Craft/Bake.luau`, `_fill`).
 - Bindings: `bone` (stiff on one bone), `limb` (automatic weights along the body's limbs, soft over about 0.12 studs around a joint), `chain` (along a row of own bones: hair lock, cape, tail, wing, ribbon).
-- About 8 to 12 MeshParts a hero: body and clothes (one mesh), head with its face picture, hair, cape or tail, wings, things that glow, things that are see-through, metal. Not one part per piece.
-- Budget: 16,000 triangles for your own hero, 5,000 for others at a distance (no ink, fewer cells). 40 to 60 bones near, 20 far. Two heroes of the same look share their meshes.
-- The ink line is an inverted hull (`Shape.Hull`) with **even** thickness (`uneven = 0`, about 0.022 studs), skinned with the same weights as what it surrounds, thinner on small parts, none inside the face.
-- Shading is painted in hard steps (`Split` with the light of `Shape.LIGHT`), two tones and one light, the way the thunder cat does it. Soft gradients only where a finish asks for them (galaxy, jelly, holo).
+- At most 14 MeshParts a hero, one for each finish and home joint: clothes, head with its face picture, hair, wings, metal, what glows, all ink together. Not one part per piece.
+- Budget (spec `hero/pieces`): your own hero **34,000 triangles and 120 bones**, everybody else **8,000**. Up from 16,000 and 5,000, on purpose: there is only one own hero, in front of the camera the whole flight, and roundness of an
+  outline is made of triangles; and others have their ink line now (see 5b). Two heroes of the same look share their meshes and pictures.
+- The ink line is an inverted hull of **even** thickness (0.014 on a star to 0.026 on clothes), skinned with the same weights as what it surrounds, none inside the face. All ink is one mesh.
+- Shading is painted in hard steps from a light nearly straight above (`Worker` EVEN), so she is lit alike whichever way she looks; two tones and one light. Clothes, hair and wings are **painted pictures** (5b); the rest carries its colours on the corners.
 - Colours are channels: main, second, accent, glow, each 0xRRGGBB, plus skin, hair base, hair tip. They are put in when the mesh is filled; a new colour is a new bake of 0.2 to 0.3 s behind a small pop of sparkles.
 - **Finishes** (material, tone rule, extras) multiply every piece: matt, satin, gold, chrome, glass, crystal, jelly, plush, clay, foil, lava, ice, shadow, galaxy, holo, neon line, pixel, paper, wood, pearl. **Patterns** (stripes, dots, checks,
   stars, flames, hearts, clouds, waves, circuit, bones, half and half) are fields for `Split`.
@@ -70,6 +71,23 @@ flight, the seesaw, the opening, the ranch and `together` can put the hero where
 neutral, blink, happy, joy (closed arcs), determined, surprised, wink, sad, sleepy, dizzy, and **power** (iris bright, light running along the lids). The head's UVs are a front projection. Never may skin, hair or a hat cut through an eye.
 
 **Hair.** A cap that fits the skull plus tapered flat locks (`tube` with `flat`), each with a base shadow, a light ring and a tip colour, 3 to 5 bones a lock group with springs. No bald spot from any side, also seen from above and below (the camera of the flight looks from below).
+
+## 5b. The figure as it stands (frozen 23 Dec 2026)
+
+Whoever builds a piece reads the header of `packages/Wear/init.luau` first; this is what it does not say.
+
+- **Frozen**: `Figure` (measures, joints), the nets of head, ears and cap, `Head`, `Face`, `Hand`, `Hair`, `Lock`, `Kit`, the names of `Poses`. They may be added to, never changed.
+- **Hand**: a plump palm, three round fingers and a thumb, two bones each. `mover.hands[side]` = Vector3(front fingers, last finger, thumb), 0 open, 1 closed, so two fingers up is `(0, 1, 1)`. What she holds stands along the Y of `Hand.GRIP` (space of the arm).
+- **Roundness** comes from the net, not from Thin: `Wear.NET = 0.84` of the cell a piece asks for, `Wear.THIN = 0.008` takes back only what is flat. A piece may set `net` (cells) and `rim` (cells of its ink, which is the outline against the sky) in `w.Skin.over`, and
+  `rings`, `soft` (steps of the round end) on a blade (`Lock`). Measured on the storm fighter: net 1 = 26,000 triangles with corners one can count, 0.84 = 32,500, 0.72 = 38,600, 0.6 = 48,500; past 0.84 nobody sees the difference at 1136x640.
+- **Painted clothes** (`Sheet`): stripes, folds, seams, shade are rules asked for every pixel of a picture, so they are crisp whatever the triangles. One picture each for clothes, hair, wings. `Cut.split`, `Cut.line` and the tones of a piece do it by themselves when its slot is painted.
+  - Size: **1024 for your own hero** (129 to 152 texels a stud: a seam of 0.012 studs is still two texels wide), **256 for everybody else** (24 to 30 a stud: stripes and stars stay readable at the distance others are seen from). `Hero.New({ sheet = })` overrides it; specs use 256.
+  - Cost: 4 MB a picture at 1024, so 12 MB for your own hero, 0.26 MB at 256, 0.8 MB for each other. Painting in Lune: 0.4 to 0.9 s a picture at 1024, in slices between frames (`rest`), 0.02 to 0.09 s at 256. Not measured on a phone.
+- **Others** (`Worker:Far`): wide net, 5,300 to 6,800 triangles with a bold ink line around whatever is longer than 0.62 studs; none in the fringe and none between locks close to the head (it made blots). `far = true` on a small thing keeps it (the star on the chest), `far = false` leaves out its line (thin cloth).
+- **Hair is two halves.** `hair/<id>` has `line` (hair line over the face), `cap`, `front`, `back`; no `make`. A look says `"hair/spark:front", "hair/starfall:back"`; one name alone brings both. The spec puts every front with up to three backs and shoots rays at the head from 24 sides: no skin where hair belongs.
+- **Awake**: `look.awake = true` tells the pieces; hair and feathers get the finish `shine` (own light, the shade still drawn). Pale colours with lilac shade stand out against day and night, saturated gold turns to mud.
+- **An awakening** keeps its night until she stands calm. One white frame, then she is the brightest thing: beams and rings behind her stay darker than she is. Camera `peak` leaves room for the name below her feet (`s:Title`).
+- Draw it in four seconds: `lune run systems/hero/tools/view "storm+wings/x+hair/a:front+hair/b:back" [turn wide head face hands poses moves close awake] [name]`; a name with `far` in it shows the version for others. It finds the pieces of every `systems/hero*`.
 
 ## 6. What one can choose
 
@@ -119,7 +137,7 @@ First visit: a face, a hair, a colour, done in 40 seconds, then straight back to
 - `core/client/Hero/` (lane hero): `Hero.New({ look, parent?, detail?, own? }) -> hero`; `hero:Place(cframe) :Pose(name, share?) :Step(dt) :Solve(root, angles) :Face(name, seconds?) :LookAt(target?) :Look(newLook) :Awaken(id?) :Destroy()`, `hero.Joints .Height .Foot`, `Hero.Portrait(look, crop) -> ViewportFrame, hero`.
 - `packages/Wear/` (lane hero): skeleton, bindings, weights, fuse, finishes, patterns, fill. No Roblox objects in the rules, so tests and the picture tool run it headless. Used by server and client.
 - `systems/hero/` : server (look code, ownership, checks, save, what others see), client (studio, book, parcel at home, mirror), shared (rows, rules, text).
-- **A piece is a file, no shared code changes.** `systems/hero*/src/shared/Wear/<slot>/<id>.luau` returns `{ id, slot, name, set?, tier, channels, make = function(w) ... end }` where `w` gives the shapes, the figure's measures and the binding calls; effects return `{ start, step, stop }` with their budgets. A spec walks all files:
+- **A piece is a file, no shared code changes.** `systems/hero*/src/shared/Wear/<slot>/<id>.luau` returns `{ id, slot, name, set?, tier, channels, make = function(w, look) ... end }` (hair: `line, cap, front, back`, see 5b) where `w` gives the shapes, the figure's measures and the binding calls; effects return `{ start, step, stop }` with their budgets. A spec walks all files:
   loads, fits in all three builds, closed, triangles, four bones a vertex, no part through the face, not twice the same id, name in three languages.
 - The flight, seesaw, opening, ranch, decor, eggs and together read the player's character in about 45 places (`Character`, `HumanoidRootPart`). The invisible Roblox character stays the body for walking and the camera; the hero follows it, so those places keep working. In the launch and the flight `Doll.new` gives way to the hero.
 

@@ -28,15 +28,31 @@ return {
 			boot,
 			{ -0.36, g + 0.1, -0.68, 0.38, g + 0.92, 0.42 },
 			0.115,
-			{ colour = c.main }
+			{ colour = c.main, net = if w.far then nil else 1 }
 		)
 		-- The cap of the toe, the heel.
-		Cut.split(upper, function(_, y, z)
+		local ink = w.ink
+		local function toe(_: number, y: number, z: number): number
 			return -z - 0.34 - 0.25 * (y - g - 0.2)
-		end, c.accent)
-		Cut.split(upper, function(_, y, z)
+		end
+		Cut.split(upper, toe, c.accent)
+		Cut.line(upper, toe, 0.022, ink)
+		Cut.line(upper, function(x, y, z)
+			return toe(x, y, z) + 0.045
+		end, 0.011, Cut.shade(c.main, 1.2))
+		-- A light on the cap, as on a toy.
+		local spot =
+			Cut.strokes({ { { V(-0.1, g + 0.46, -0.44), V(-0.14, g + 0.4, -0.54) }, { 0.026, 0.02 } } })
+		Cut.split(upper, spot, w.Colour.mix(c.accent, 0xFFFFFF, 0.75))
+		local function heel(_: number, y: number, z: number): number
 			return z - 0.2 - 0.3 * math.max(0, y - g - 0.4)
-		end, c.second)
+		end
+		Cut.split(upper, heel, c.second)
+		Cut.line(upper, heel, 0.02, ink)
+		-- The seam up the middle, and one crease where the foot bends.
+		Cut.line(upper, function(x, y, z)
+			return if z < 0.1 and toe(x, y, z) < -0.05 and y > g + 0.45 then x else 1
+		end, 0.012, ink)
 		w:Put(upper, { name = "boot", on = "leg", bind = "limb" })
 		local inside = Field.put(boot, w.Figure.bind("righthip"))
 		w:Cover(Field.pair(inside))
@@ -47,18 +63,22 @@ return {
 			{ g + 0.135, 0.325, 0.68, 0.385, 0.01, 0, 2.4 },
 			{ g + 0.18, 0.3, 0.64, 0.36, 0.01, 0, 2.4 },
 		}, {
-			sides = 20,
+			sides = 28,
 			top = false,
 			colour = { c.second, 0xFFFFFF, 0xFFFFFF },
 			lift = function(degrees, row)
 				return if row == 1 then 0.05 * math.max(0, math.cos(math.rad(degrees))) ^ 4 else 0
 			end,
 		})
+		-- A stripe around the sole, and grooves under it.
+		Cut.line(sole, function(_, y)
+			return y - g - 0.098
+		end, 0.03, c.accent)
 		w:Put(sole, { name = "sole", on = "leg", bind = "limb" })
 		-- The rim the trousers fall into, and the strap.
 		local rim = Loft.ring(
 			{ y = g + 0.72, wide = 0.235, high = 0.17, thick = 0.07, z = 0.03 },
-			{ sides = 14, colour = c.accent }
+			{ sides = 20, colour = c.accent }
 		)
 		w:Put(rim, { name = "rim", on = "leg", bind = "limb" })
 		local strap = Patch.strip(boot, {
