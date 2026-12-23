@@ -34,7 +34,7 @@ local read = Env.read
 
 local function radius(skin: any, shape: string): UDim
 	if shape == "round" or shape == "thumb" or shape == "tag" or shape == "well" then
-		return if skin.id == "film"
+		return if skin.craft == "film"
 				and shape ~= "thumb"
 				and shape ~= "round"
 			then UDim.new(0, 5)
@@ -261,7 +261,8 @@ local function Sticker(props: any): (any, any)
 				ZIndex = 0,
 				Children = {
 					corner(),
-					if skin.id == "toon" and (shape == "button" or shape == "round" or shape == "thumb")
+					if skin.craft == "toon"
+							and (shape == "button" or shape == "round" or shape == "thumb")
 						then cel(tone)
 						else light(tone),
 					line > 0 and Skins.stroke(tone.rim, line),

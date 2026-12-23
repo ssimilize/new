@@ -95,7 +95,7 @@ local function outline(props: any, style: any): any
 		local line, thick
 		if name == "sky" then
 			line, thick = skin.ink, style.stroke * 1.15
-		elseif tone.text.R + tone.text.G + tone.text.B > 2.4 and skin.id ~= "moon" and style.head then
+		elseif tone.text.R + tone.text.G + tone.text.B > 2.4 and skin.craft ~= "moon" and style.head then
 			line, thick = if skin.line > 0 then skin.ink else tone.side, style.stroke
 		else
 			return nil

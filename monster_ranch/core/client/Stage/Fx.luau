@@ -11,6 +11,7 @@
 		fx:Loop("comet", part or attachment, options) -> { Set(self, strength 0..1), Stop(self) }
 		fx:Trail(part, { colour, width, life, glow, a, b }) -> { Stop(self) }       a, b: ends of the ribbon in the part
 		fx:World(id)             colours, dust and debris of this world
+		fx:Craft(id?) -> id      what this world (nil: the one here) is made of; a dream (content/Dreams) names one of the nine
 		fx:Clear()               everything gone now
 
 	Everything runs on the time of the stage. Counts follow the quality and fall with distance; when the pools are
@@ -82,7 +83,7 @@ function Fx:World(id: string)
 	local world = Worlds.ById[id]
 	if world then
 		self._world = world
-		self._craft = Fx.CRAFT[id]
+		self._craft = Fx.CRAFT[self:Craft()]
 		-- Dust is what the ground is made of, well lighter than the ground, or darker where the ground is white.
 		local base = world.colours.base
 		local _, s, v = base:ToHSV()
@@ -90,6 +91,11 @@ function Fx:World(id: string)
 			then world.colours.second
 			else base:Lerp(world.colours.third, 0.25):Lerp(WHITE, 0.55)
 	end
+end
+
+function Fx:Craft(id: string?): string
+	local world: any = if id then Worlds.ById[id] else self._world
+	return world and world.craft or id or world.id
 end
 
 -- The colours of one effect.
@@ -511,7 +517,7 @@ function Fx:_place(recipe: any, where: any, options: any): any
 		ground = options.ground,
 		count = (options.count or 1) * (if away > 250 then 0.35 elseif away > 100 then 0.6 else 1),
 		palette = self:_palette(options.colour, options.craft),
-		craft = Fx.CRAFT[options.craft] or self._craft,
+		craft = Fx.CRAFT[options.craft and self:Craft(options.craft)] or self._craft,
 		big = #recipe >= BIG,
 		far = away > 500,
 	}

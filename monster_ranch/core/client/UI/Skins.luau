@@ -12,7 +12,9 @@
 	  dress    lays the craft's own details over a face: see Sticker
 ]]
 
-local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
+local Content = game:GetService("ReplicatedStorage").Content
+local Dreams = require(Content.Dreams)
+local Worlds = require(Content.Worlds)
 
 local Make = require(script.Parent.Make)
 local Paint = require(script.Parent.Paint)
@@ -135,6 +137,7 @@ end
 local function skin(id: string, row: any)
 	local world = Worlds.ById[id]
 	row.id = id
+	row.craft = row.craft or id -- a dream wears the stickers of another world
 	row.world = world
 	row.ink = row.ink or world.colours.ink
 	row.accent = row.accent or world.colours.accent
@@ -765,6 +768,22 @@ do -- Moon: dark glass, one thin line of light, dust; the button to press is the
 			return list
 		end,
 	})
+end
+
+-- ─── The dreams ─────────────────────────────────────────────────────────────────────
+
+-- A dream (content/Dreams) wears the stickers of its craft in its own colours; good and bad keep theirs. Not in Skins.List:
+-- those are the nine.
+for _, dream in Dreams.All do
+	local own = Skins.ById[dream.craft]
+	local tones = table.clone(own.tones)
+	for name, five in dream.skin.tones do
+		tones[name] = tone(five[1], five[2], five[3], five[4], five[5])
+	end
+	local row = table.clone(own)
+	row.tones, row.ink, row.accent, row.dim, row.iconLine = tones, nil, nil, nil, nil
+	skin(dream.id, row)
+	table.remove(Skins.List)
 end
 
 Skins.mix, Skins.numbers, Skins.colours, Skins.stroke, Skins.inset = mix, numbers, colours, stroke, inset

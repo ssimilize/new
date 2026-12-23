@@ -24,6 +24,7 @@
 ]]
 
 local Content = game:GetService("ReplicatedStorage").Content
+local Dreams = require(Content.Dreams)
 local SkyRules = require(Content.SkyRules)
 local Worlds = require(Content.Worlds)
 
@@ -218,7 +219,7 @@ local OWN: { [string]: any } = {
 	},
 }
 
-for _, world in Worlds.List do
+local function lookOf(world: any)
 	local sky = world.sky
 	local look: any = table.clone(BASE)
 	look.id = world.id
@@ -230,12 +231,17 @@ for _, world in Worlds.List do
 	look.low = sky.horizon
 	look.ground = sky.haze:Lerp(sky.horizon, 0.3)
 	look.sun = sky.sun
-	for key, value in OWN[world.id] or {} do
+	for key, value in OWN[world.id] or world.light or {} do
 		look[key] = value
 	end
 	look.indoor = look.indoor or look.shade:Lerp(Color3.new(), 0.25)
 	look.paint = world.colours -- for the painters; never mixed
 	Looks[world.id] = look
+end
+for _, list in { Worlds.List, Dreams.All } :: { any } do -- a dream brings its light in its row
+	for _, world in list do
+		lookOf(world)
+	end
 end
 
 -- What a sky rule makes of any place: its own air, light and shadows. The world whose art stands there only keeps its

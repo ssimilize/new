@@ -1,6 +1,7 @@
 --[[
 	Kit: bakes the recipes of all systems when the server starts and puts them into ReplicatedStorage.Kit, where
-	every client finds them (core/client/World/Kit). Toon Meadows and the ranch first, then upward.
+	every client finds them (core/client/World/Kit). Toon Meadows and the ranch first, then upward. Of the dreams
+	(content/Dreams) only today's: another one, met in the Deep Sky or after midnight, a client bakes for itself.
 
 		Kit.Start() -> { Line, Memory, Folder } or nil      nil where there is no engine (specs in Lune)
 
@@ -9,6 +10,8 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Dreams = require(ReplicatedStorage.Content.Dreams)
 
 local Kit = {}
 
@@ -30,6 +33,15 @@ function Kit.Start(): any
 	local list, problems = Recipes.collect(ReplicatedStorage.Systems)
 	for _, problem in problems do
 		warn("[Kit] " .. problem)
+	end
+	local today = Dreams.of(os.time() // 86400)
+	for index = #list, 1, -1 do
+		for _, dream in Dreams.All do
+			if dream.id == list[index].world and dream ~= today then
+				table.remove(list, index)
+				break
+			end
+		end
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = "Kit"

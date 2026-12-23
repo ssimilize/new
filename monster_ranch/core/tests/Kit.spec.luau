@@ -101,7 +101,13 @@ return function(t)
 			local folder = c.world.game:GetService("ReplicatedStorage").Kit
 			c:Advance(30, 1 / 30)
 			local made = folder:GetChildren()
-			expect(#made).toBe(#World.Kit:Names())
+			local asleep = 0 -- dreams that nobody wears today (content/Dreams)
+			for _, dream in t.Content("Dreams").All do
+				if dream ~= t.Content("Dreams").of(os.time() // 86400) then
+					asleep += #World.Kit:Names(dream.id)
+				end
+			end
+			expect(#made).toBe(#World.Kit:Names() - asleep)
 			expect(string.sub(made[1].Name, 1, 5)).toBe("toon/")
 			expect(folder:GetAttribute("Done")).toBe(true)
 			expect(c.world.liveMeshes).toBe(0)

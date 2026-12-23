@@ -3,6 +3,7 @@ return function(t)
 	local Laws = t.Content("Laws")
 	local Worlds, Lines, Tricks = t.Content("Worlds"), t.Content("Lines"), t.Content("Tricks")
 	local Coats, SkyRules = t.Content("Coats"), t.Content("SkyRules")
+	local Dreams = t.Content("Dreams")
 	local describe, it, expect = t.describe, t.it, t.expect
 
 	local function near(a: number, b: number, share: number): boolean
@@ -146,6 +147,114 @@ return function(t)
 				5000,
 				5600,
 			})
+		end)
+	end)
+
+	describe("Laws: dreams", function()
+		-- Three dreams that are finished, whatever the table holds today.
+		local function dreaming(fn: ({ any }) -> ())
+			local list, on = Dreams.List, Dreams.On
+			local three = {}
+			for index, id in { "one", "two", "three" } do
+				three[index] = { id = id }
+			end
+			Dreams.List, Dreams.On = three :: any, true
+			local ok, problem = pcall(fn, three)
+			Dreams.List, Dreams.On = list, on
+			assert(ok, problem)
+		end
+
+		it("changes nothing without a day, without a finished dream, or switched off", function()
+			local function own()
+				for day = 20000, 20020 do
+					for place = 1, 60 do
+						expect(Laws.look(place, day, 9)).toBe(Worlds.List[Laws.art(place)])
+					end
+				end
+			end
+			dreaming(function(three)
+				for place = 1, 60 do
+					expect(Laws.look(place)).toBe(Worlds.List[Laws.art(place)])
+				end
+				Dreams.On = false
+				own()
+				Dreams.On = true
+				table.clear(three)
+				own()
+			end)
+		end)
+
+		it("dreams the same for everybody, every dream equally often and never twice in a row", function()
+			dreaming(function(three)
+				local count, floors, before = {}, {}, nil
+				for day = 20800, 20800 + 59 do
+					local dream, floor = Dreams.of(day)
+					local id = (dream :: any).id
+					expect(id ~= before).toBe(true)
+					expect(table.find(Dreams.FLOORS, floor) ~= nil).toBe(true)
+					count[id] = (count[id] or 0) + 1
+					floors[id .. floor] = true
+					-- Two players of the same day, one far up, one just beginning: the same on the floor both know.
+					expect(Laws.look(floor, day, 3)).toBe(dream)
+					expect(Laws.look(floor, day, 8)).toBe(dream)
+					before = id
+				end
+				expect(count).toEqual({ one = 20, two = 20, three = 20 })
+				for _, dream in three do
+					for _, floor in Dreams.FLOORS do
+						expect(floors[dream.id .. floor]).toBe(true)
+					end
+				end
+			end)
+		end)
+
+		it("is worn on two floors at most, one of them the highest, and never where nobody was", function()
+			dreaming(function()
+				for day = 20800, 20820 do
+					local dream, floor = Dreams.of(day)
+					for highest = 1, 14 do
+						for place = 1, 18 do
+							local look = Laws.look(place, day, highest)
+							local wears = place > 1
+								and place <= highest
+								and (place == highest or place == floor)
+							expect(look == dream).toBe(wears)
+							if not wears then
+								expect(look).toBe(Worlds.List[Laws.art(place)])
+							end
+						end
+					end
+					expect(Laws.look(2, day)).toBe(Worlds.List[2]) -- who was nowhere yet
+				end
+			end)
+		end)
+
+		it("lets the zones walk through all dreams once the nine worlds have passed", function()
+			dreaming(function()
+				local seen = {}
+				for zone = 1, 40 do
+					local look = Laws.look(Laws.WORLDS + zone, 20800, 1)
+					if table.find(Dreams.List :: { any }, look) then
+						expect(zone > Laws.WORLDS).toBe(true)
+						seen[look.id] = true
+					end
+				end
+				expect(seen).toEqual({ one = true, two = true, three = true })
+			end)
+		end)
+
+		it("has everything a floor asks of a row", function()
+			for _, dream in Dreams.All do
+				expect(string.match(dream.id, "^%l+$")).toBe(dream.id)
+				expect(Worlds.ById[dream.id]).toBe(dream)
+				expect(table.find(Worlds.List, dream :: any)).toBe(nil)
+				for _, borrowed in { dream.craft, dream.song } do
+					expect(table.find(Worlds.List, Worlds.ById[borrowed]) ~= nil).toBe(true)
+				end
+				for _, five in dream.skin.tones do
+					expect(#five).toBe(5)
+				end
+			end
 		end)
 	end)
 

@@ -1,6 +1,8 @@
 --[[
 	Worlds: the nine worlds, bottom to top, and the look every layer takes from them. The Deep Sky above the
 	Moon has no rows of its own: Laws.art(place) names the world whose art a zone borrows.
+	List is the nine floors. ById also knows the costumes they can wear for a day (content/Dreams): those have no floor, star
+	or hazard of their own. What stands at a place today: Laws.look.
 
 	  floor    metres where the world begins          star   what one star caught there is worth
 	  hazard   the one thing that gets in the way
@@ -8,6 +10,8 @@
 	  colours  what everything in it is made of: base, second, third, accent, and ink for lines and text
 	  skin     the interface while the player is there: paper = panels, main = the big button
 ]]
+
+local Dreams = require(script.Parent.Dreams)
 
 local function rgb(hex: number): Color3
 	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
@@ -228,6 +232,9 @@ local List: { World } = {
 local ById: { [string]: World } = {}
 for _, world in List do
 	ById[world.id] = world
+end
+for _, dream in Dreams.All do
+	ById[dream.id] = dream :: any
 end
 
 return { List = List, ById = ById }

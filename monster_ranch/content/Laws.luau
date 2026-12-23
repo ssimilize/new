@@ -9,6 +9,7 @@
 	second world, 8.5 halfway up the Moon (counted in tenfolds, not metres).
 ]]
 
+local Dreams = require(script.Parent.Dreams)
 local Worlds = require(script.Parent.Worlds)
 
 local Laws = {}
@@ -169,6 +170,24 @@ end
 -- The world whose art stands here. Zones walk through all nine, one step a zone.
 function Laws.art(place: number): number
 	return if place <= Laws.WORLDS then place else (place - Laws.WORLDS - 1) % Laws.WORLDS + 1
+end
+
+-- The row whose art stands at a place today: its own world, or the dream it wears (content/Dreams). `day` = ctx:Day(), for
+-- everybody the same; `highest` = the highest place this player has opened. Without a day: always its own.
+-- A dream is worn on one of the first floors and on the highest open one, never where the player has not been: a new world
+-- is met as itself. High in the Deep Sky, after the nine worlds have passed once, every third zone wears one for good.
+function Laws.look(place: number, day: number?, highest: number?): Worlds.World
+	local dream, floor = Dreams.of(day)
+	if dream and place > 1 then
+		if place <= (highest or 1) and (place == floor or place == highest) then
+			return dream :: any
+		end
+		local zone = place - Laws.WORLDS
+		if zone > Laws.WORLDS and zone % 3 == 2 then
+			return Dreams.List[zone // 3 % #Dreams.List + 1] :: any
+		end
+	end
+	return Worlds.List[Laws.art(place)]
 end
 
 -- ─── Time ────────────────────────────────────────────────────────────────────────────

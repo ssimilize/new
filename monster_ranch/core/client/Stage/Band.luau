@@ -26,6 +26,8 @@
 		band:Pause(on)               fades out and stops; comes back in on the grid (the window lost the focus)
 ]]
 
+local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
+
 local Instruments = require(script.Parent.Instruments)
 local Music = require(script.Parent.Music)
 
@@ -69,8 +71,10 @@ function Band:Quality(quality: number)
 	self._audio.Reverb.Bypass = quality == 1
 end
 
+-- A dream (content/Dreams) borrows the song, and with it the air, of a world until it has its own.
 function Band:World(id: string)
-	self._music:World(id)
+	local dream: any = Worlds.ById[id]
+	self._music:World(if self._songs[id] or not dream then id else dream.song or id)
 	if not self._playing and self._music.Id then
 		self._playing = true
 		self:_begin("Begin") -- the first song

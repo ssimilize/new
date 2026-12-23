@@ -371,7 +371,7 @@ function Blocks.Bar(props: any): any
 			Children = {
 				Make("UICorner", {
 					CornerRadius = function()
-						return if Env.Skin().id == "film" then UDim.new(0, 3) else UDim.new(0.5, 0)
+						return if Env.Skin().craft == "film" then UDim.new(0, 3) else UDim.new(0.5, 0)
 					end,
 				}),
 				Make("UIGradient", {
