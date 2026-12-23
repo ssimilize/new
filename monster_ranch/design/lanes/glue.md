@@ -26,7 +26,7 @@ the code is free). `yard who` first, one line by `yard msg` when you need someth
 5. **A wall in front of the eyes** (`requests/worlds-b.md` 3): in jelly, foil, painted, film, fluff and moon a single thing fills the picture for 0.3 to 1.4 s when one enters. Measure again with the sight spec of `world_clay` (copy it once, for all worlds, into
    `systems/worlds/tests`), then open what is still closed, as Clay and Plush did.
 6. **A record is a record** (`requests/start.md` 1): "NEW RECORD!" is shouted in flights that open nothing (Big Mama's throw). And "best of today" beside it: new thumbs see no new record in 37 of 91 flights.
-7. **Smaller:** `toon/plaza_pad` 2,668 of 2,500 triangles (`systems/together/src/shared/Kit.luau`); greenish smoke at the seesaw (`requests/ranch.md` 5); the burning yellow block in the jar (`ranch.md` 9); `Critters.Portrait` up to 95 ms in one frame
+7. **Smaller:** `toon/plaza_pad` 2,668 of 2,500 triangles (`systems/together/src/shared/Kit.luau`); greenish smoke at the seesaw (`requests/ranch.md` 5; the jar, point 9, is done by lane ranch itself); `Critters.Portrait` up to 95 ms in one frame
    (`eggs.md` 4: keep the camera of a line, form and outfit once it is measured); `UI/Touch` looks at far things every fourth frame (`ranch.md` 4); a walking pet is not at home too (`together.md` 6, lane ranch); `more.quiet` and `more.nest`
    for lane start (`start.md`, the hero's first shot); `scripts/kit` counts each system for itself (`worlds-c.md` 2); `Wardrobe:Give` on the server (`start.md` 6); the light push that is released in its own frame (`worlds-c.md` 5).
 8. **Promised helpers:** `UI.Hud:Aside(id, on)`, `UI.Field`, `c:Costs(seconds)`: only if somebody uses a stand-in today; replace the stand-ins in the same commit.
