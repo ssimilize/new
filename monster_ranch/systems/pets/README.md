@@ -68,7 +68,7 @@ Every change marks only its own path dirty (`Dirty(player, "pets", line)`), then
 | `src/server/init.luau` | no | save, actions, API |
 | `src/client/init.luau` | no | bodies of the own pets, jar, Feed button, pouring |
 | `src/client/World/Herd.luau` | no | the bodies: place, walk, look, lend and take back |
-| `src/client/Screens/PetCard.luau` | no | the card of one pet |
+| `src/client/Screens/PetCard.luau`, `Team.luau` | no | the card of one pet; who jumps and who flies along |
 
 ## For the client builder
 
@@ -77,14 +77,13 @@ Every change marks only its own path dirty (`Dirty(player, "pets", line)`), then
 - **Pouring is predicted.** From the first frame stars leave the jar, kilograms climb by `Rules.pour`, the ruler moves. Every
   0.25 s, and on release, send what was poured since the last answer; keep one call in the air at a time. Correct
   quietly to the answer. An evolution breaks the pour for the show, the thumb may stay down.
-- **Client API** (`ctx:Get("Pets")`): `Team()`, `Kg(line)` with the predicted value, `Borrow(line, who) -> body`, `GiveBack(line)`,
-  `SetHome(cframe, size)` (ranch), `HidePet(line)` until `Eggs.Hatched`. A lent body is never moved by the herd.
+- **Client API** (`ctx:Get("Pets")`): `design/CLIENTS.md` section 3. A lent body is never moved by the herd.
 - **Cues** `PourStarted`, `Poured`, `PourEnded`, `Evolved`, `Swapped`, `TeamShown`, `Reacted`: camera leans in while pouring, one
   chew sound a star group with rising pitch, a drum at each doubling.
 - **Needed from the kit**: a jar that shows a very large number shortly (1.2M), a hold button with a filling edge, a card that points at
   a thing in the world, a text field. From the bodies: a pet by line, form, coat, gift, kg and star rank that can swell smoothly; eat,
   chew, burst into the next form, swap with another, look at the player; a light copy; a hit area of at least 44 px for newborns.
-- Screens: `PetCard`. Jar and Feed button always stand there, except in the air.
+- Screens: `PetCard`, `Team`. Jar and Feed button always stand there, except in the air.
 
 ## Tests to write
 

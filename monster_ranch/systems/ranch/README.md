@@ -79,12 +79,12 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 - **Touch.** Walk with the thumb stick; running into the pile collects it, no button. Tap Big Mama for her jump when her eye is open. Stroke a pet with the thumb for a pat. Tap a bubble: the wish in one
   sentence. Tap a keepsake: it does its thing, for this player only.
 - **At once**: the pile bursts in the frame of the touch with `Rules.graze(save.pile, save.grazed, now - save.at, session.Ranch.rate)`; the answer corrects it. Mama stirs at the tap and `Seesaw:Launch(launch)` shows her jump with the same code as a normal one.
-- Own pets: tell `Pets:SetHome(cframe, size)`; their bodies are pets' business. Others: at most 12 light copies in view, the nearest first; own and others together at most 20 in full detail.
+- **What it calls**: `design/CLIENTS.md` section 8. The bodies of the own pets are pets' business. Others: at most 12 light copies in view, the nearest first; own and others together at most 20 in full detail.
 - No text mentions how long the player was away. The pile shows it.
 - **Cues** `PileBurst`, `WishShown`, `WishGranted`, `MamaStirred`, `CameHome`: stars fly into the jar in an arc, one drum for a wish.
 - **Needed from the world building**: a plot that is built in steps, an own and a far version; a pile with 9 sizes that bursts; a hill. From the bodies: Big Mama (sleep, eye open, yawn, jump), light copies, graze, trot behind, lie along the horizon, a thought bubble over a head.
   From the kit: a small bubble that points at a pet. From the stage: home camera behind the player.
-- Screens: none.
+- Screens: `Wishes`.
 
 ## Tests
 

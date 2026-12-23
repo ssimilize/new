@@ -71,11 +71,11 @@ The draw uses `ctx.Rng` on the server when the flight lands. No seed the client 
 ## For the client builder
 
 - **Touch.** The egg lies on the pad: tap anywhere three times (once more to skip the show). After a Bullseye it opens by itself. If the player jumps or feeds
-  first, the egg opens by itself on the way. The ladder of nests belongs to the flight's screen; this system gives it the pictures: `Eggs:Card(place)`.
-- **The hatch is only a show.** The pet lives in the save since the landing. Tell `Pets:HidePet(line)` until `Hatched`, or the newborn stands there before the egg is open.
+  first, the egg opens by itself on the way. The ladder of nests belongs to flight; this system gives it the pictures: `Eggs:Card`.
+- **The hatch is only a show.** The pet lives in the save since the landing. Pets hides a new line by itself until `Hatched`.
   `profile.Eggs.shell` after a join means: an egg wobbles in the nest at home, same show. Send `Open` when the show has begun.
 - **Odds** are computed on the client with `Rules.odds` at each glow ring; `Weather.over(place, ctx:Now(), who)` with the own save gives the clouds and the cell before the server answers.
-- **Client API**: `Card(place)`, `OddsLabel(size, glow)`, `ShowEgg(shell, cframe)`.
+- **Client API**: `design/CLIENTS.md` section 6.
 - **Cues** `Wobbling`, `Cracked`, `Hatched`, `HatchOver`, `WeatherChanged`: darken the ranch and light the cracks, colour by rarity, a sneeze at the end.
 - **Needed from the kit**: a page with four round pictures and shadows, four odds that count up and down, a card with a line's name and rarity. From the stage: spotlight on a
   thing, burst, slow camera. From the bodies: newborn, wet, sneeze, fall over, meet her sister; a line as a shadow. From the world: a cloud cell for each of the ten coats.

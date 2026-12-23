@@ -67,7 +67,10 @@
 					"$path": "core/client"
 				},
 				"Systems": {
-					"$className": "Folder"
+					"$className": "Folder",
+					"WorldToon": {
+						"$path": "systems/world_toon/src/client"
+					}
 				},
 				"Boot": {
 					"$path": "boot/client"

@@ -88,7 +88,7 @@ local plan = ctx:GetSystem("Flight"):Fly(player, { by = "great", base = 900, fac
 - **Touch.** A thumb anywhere drags the body relative to where it touched down; the crew's up to three buttons stand
   at the right edge, reachable by the same hand's fingers; nests on a ladder at the right; a tap anywhere for the landing.
   Mouse, WASD, 1 2 3; left stick, X Y B, A.
-- **`Flight:Begin(launch, base, grades)`** is called by the seesaw's client at the landing, before any answer. Course time is 0 there; no item hangs before
+- **Client API**: `design/CLIENTS.md` section 5. `Flight:Begin(start)` is called by the seesaw's client at the last landing, before any answer. Course time is 0 there; no item hangs before
   1.0 s. When the server's plan has another `base`, build again and jump to the same course time.
 - **Catch at the item's own moment**: take the body's place between the two frames around `t`. Doing it at the next frame makes the
   server refuse catches on slow phones. `tests/Pilot.luau` is a whole client without a picture: copy its order of things. In each frame: `now = Tally.advance(...)`,
@@ -98,7 +98,7 @@ local plan = ctx:GetSystem("Flight"):Fly(player, { by = "great", base = 900, fac
   a call (more than that go in `Report`s first, `Top` and `Land` carry the rest); calls never block a frame. The claim of the cell goes into every call until the landing.
   `Top`, `Pick`, `Land` repeat until answered. `{ wait }`: again after that many seconds. `{ gone }` or `Settled`: go home, show the Result.
 - **Never wait**: fire the rings, show the nests and dive from the own numbers; correct the height while it counts.
-- Tell `Worlds` where the camera is with every frame (`Worlds:Show(z)`); its cue `Entered` changes music and light.
+- `Worlds:Climb(t)` and `Worlds:Fall(t)` with every frame; worlds changes light, music and interface at the floors.
 - The player's character stays at the pad, hidden for others while `flyers` holds the player; the flyer is a body of this system.
 - **Cues** as in the contract: `Ring { chain }` is the note's step in the scale, `Fever`, `RingFired`, `Touchdown` for stage and sound.
 - **Needed from the kit**: a round button that empties and fills like a glass, a ladder of pictures with a 4 second edge, a result card, a counter. From the stage:

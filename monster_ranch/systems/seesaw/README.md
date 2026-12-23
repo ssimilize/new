@@ -79,7 +79,7 @@ its own action; the taps always come in with `Seesaw.Taps`. A guest that changed
   give it the server's plan when it comes. If Jump was refused, the pets trot back and the reason is shown.
 - **Feel.** Tap: sound and word in the same frame, judged on the touch's own time, not the frame's. Snap: three frames of stillness, dust, camera kick.
   Reduced motion: no kick, no stillness.
-- **Client API**: `Rules.goal` for the ruler, `Launch(launch)` so that ranch and later systems show their own launch with the same code.
+- **Client API**: `design/CLIENTS.md` section 4: ranch and later systems show their own launch with the same code. `Rules.goal` is for the ruler.
 - **Cues** `Called`, `Leapt`, `Tapped`, `Landing`, `Launched`, `Bought`: camera and sound live on these (drum pitch by kilograms, one step up a landing).
 - **Needed from the kit**: the big button with a held-back state, a word that pops in the world, a price tag. From the stage: camera that
   follows a leap, freeze, kick, dust. From the bodies: borrowed from `Pets`; run, wriggle, leap, land, pile up on a plank, wave. A body `bigmama`.

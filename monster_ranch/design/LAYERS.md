@@ -233,8 +233,8 @@ at most 12 parts, no degenerate triangle, outward winding.
 
 ### 7.5 Stack: the tower of worlds
 
-`World.Stack` keeps the current and the next place built, everything else as silhouettes, and builds in slices of at most 1.5 ms a frame. A world is one module,
-`systems/worlds/src/client/Places/<Id>.luau`:
+`World.Stack` keeps the current and the next place built, everything else as silhouettes, and builds in slices of at most 1.5 ms a frame. A world is a pack of its own,
+`systems/world_<id>` (functions of the Stack and rules for packs: `design/CLIENTS.md` section 7), with one module `src/client/Place.luau`:
 
 ```lua
 return {

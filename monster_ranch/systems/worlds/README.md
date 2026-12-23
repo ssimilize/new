@@ -5,7 +5,7 @@ The whole loop, message by message: `design/CORE_LOOP.md`. Schemas: `src/shared/
 
 ## What the player sees
 
-Nine worlds stacked over the ranch, each with its own art, light, drum, landmark and hazard, changing within one second when the flyer
+Nine worlds stacked over the ranch, each with its own art, light, song, landmark and hazard, changing within one second when the flyer
 crosses a floor. Above them the Deep Sky: known worlds in new colours under a sky rule. A new world unrolls a banner, for good.
 
 ## Rules
@@ -52,20 +52,18 @@ local reached = ctx:GetSystem("Worlds"):Reach(player, 104.2)
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | save, `Reach`, pages, medals |
 | `src/client/init.luau` | no | what of the sky is built now, banner |
-| `src/client/World/<WorldId>.luau` | no | one file for each world: landmark, floor, clutter, colours for zones. **Extension point: a row in `content/Worlds` and its file** |
-| `src/client/World/Hazards.luau` | no | the look of the nine hazards and the pillars; what they do is flight's |
-| `src/client/Screens/Medals.luau` | no | eight rules, their medals |
+| `systems/world_<id>/` | | one pack for each world: recipes, landmark, floor, islands, moments. **Extension point: a row in `content/Worlds` and its pack** |
+| `src/client/Screens/Tower.luau` | no | the whole tower as one picture, with the medals of the zones |
 
 ## For the client builder
 
 - **Touch.** Nothing to touch in the sky. On the result card: how many metres were missing to the next floor and one thing that would have done it (`Rules.missing`).
-- **Client API**: `Show(z, options)` every frame of a flight (cheap: it moves what is there), `Hide()` at the landing, `Preload(place)`, `SetZoneLook(place)`,
-  `Hazard(kind) -> template`. Flight never builds sky, this system never moves the flyer.
+- **Client API**: `design/CLIENTS.md` section 7, with the Stack and the world packs. Flight never builds sky, this system never moves the flyer.
 - Build the next world while the current one is crossed, a few pieces a frame, never in one step; keep two; take down behind. The first flight shows silhouettes except its start and the Moon.
-- **Cues** `Entered { place, art, rule }`: music, light and interface skin change on it within a second (`content/Worlds` has drum, sky, skin). `Opened`: banner and fanfare, at the top of the climb, over the running flight.
+- **Cues** `Entered { place, art, rule }`: music, light and interface skin change on it within a second (`content/Worlds` has sky and skin). `Opened`: banner and fanfare, at the top of the climb, over the running flight.
 - **Needed from the world building**: a chunk that can be built over several frames, taken down and counted; silhouettes; recolouring a chunk; the landmark on a spiral way. From the stage: sky, haze, sun and
   night blended between two worlds; a music change on the beat. From the kit: a banner, a skin that recolours panels.
-- Screens: `Medals`.
+- Screens: `Tower`.
 
 ## Tests to write
 

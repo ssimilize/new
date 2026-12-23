@@ -1,7 +1,7 @@
 # Direction: the loop, second by second
 
 What the player sees, hears and feels, written for everyone who builds a client half. Rules and numbers: `design/fathom/`.
-Messages: `design/CORE_LOOP.md`. Tools: `design/LAYERS.md`. Places: `content/Sky.luau`, `content/Ranch.luau`. One beat is 0.5 seconds.
+Messages: `design/CORE_LOOP.md`. Who calls whom: `design/CLIENTS.md`. Tools: `design/LAYERS.md`. Places: `content/Sky.luau`, `content/Ranch.luau`. One beat is 0.5 seconds.
 
 Three laws: **the player's touch answers in the same frame** (never wait for the server to show something); **the biggest thing on
 the screen is always alive**; **after every high comes a breath** (silence before the drop makes the drop).
@@ -40,7 +40,7 @@ No tap is Good. Every perfect in a row paints the word one step hotter; all perf
   flyer's own movement, leans with it (8 degrees), and leans 4 degrees into the curve. Field of view 76 plus up to 14 with speed.
 - The flyer lies in the wind like a diver, arms back, turns the body into every movement; the scarf streams. Crew pets, as small as
   kittens under their feather scarves, hold on to the back and look where the flight goes.
-- **Stars** hang in phrases on the eighths and spin on the beat; within reach they jump to the hand; each one is the next tick on the scale.
+- **Stars** hang in phrases on the sixteenths, rings on the eighths, and spin on the beat; within reach they jump to the hand; each one is the next tick on the scale.
 - **Rings**: a hoop as big as a door; through its middle it closes around the trail and stays there: caught rings swing behind the flyer
   like beads on a string. The chain is therefore something you see, not a number (a small number helps).
 - **Fever** (ten in a row): the sky turns gold from the flyer outward, stars come from everywhere, the band plays everything.
@@ -55,12 +55,12 @@ No tap is Good. Every perfect in a row paints the word one step hotter; all perf
 The flyer slows down, floats, turns to the view. The beads on the string line up under the feet and fire one by one like a rocket, a drum
 roll, metres run up on a big counter. A record paints a line in the sky with the date and the pet who did it. Then it is quiet: wind, one
 chord. The ladder of nests slides in from the thumb's side: each world passed, what still hides there (dark shapes), odds, weather. The best one
-breathes; a ring around it runs out in 4 seconds. Tap: the nest jumps to the middle and the flyer tips over.
+breathes; a ring around it runs out in 4 seconds. Tap: the nest jumps to the flyer, who takes the egg and tips over.
 
 ## The dive (8 to 16 seconds)
 
 - Camera above the flyer looking down past it, never steeper than 68 degrees; far below, the ranch is a warm light that grows.
-- In the chosen world the egg floats out of its nest into the arms: half a second of slowness, its shell shows its odds as a coloured band.
+- At the tap the nest swings in front of the flyer and the egg floats into the arms, so it is there for the whole dive: its shell shows the odds as coloured bands.
 - Eight glow rings lie in the floors and between them; each one makes the rare part of the band visibly wider. A weather cell beside the line
   (thunder, frost, rainbow...) hits the egg and leaves its pattern on the shell for good.
 - Two seconds before the ground the scarf opens like a parachute; on the flower a ring closes. Tap: BULLSEYE, petals and light, and the egg cracks at once.
