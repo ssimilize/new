@@ -59,7 +59,7 @@ local CAMERAS: { [string]: (number, Any) -> (Vector3, Vector3, number) } = {
 		local far = 8 + 5.2 * (1 - exp(-t * 7))
 		local a = rad(180 - 7 * t)
 		return (feet * CFrame.new(sin(a) * far, 2.0, cos(a) * far)).Position,
-			(feet * CFrame.new(0, 3.5, 0)).Position,
+			(feet * CFrame.new(0, 4.05, 0)).Position,
 			50
 	end,
 }
@@ -83,7 +83,7 @@ function Awaken.new(hero: Any, piece: Any, options: Any?): Any
 		_liftIn = 1,
 	}, Awaken)
 	-- The new clothes are made while she gathers herself.
-	self._new = piece.awake(hero._look)
+	self._new = piece.awake(hero._look, Wear.Shape.Colour.mix)
 	hero.Make.warm(self._new, hero._far)
 	self.effect = hero:Effect(piece)
 	self.state = self.effect.state
@@ -107,7 +107,7 @@ function Awaken:_step(dt: number)
 	if self._rim then
 		self._shine += (self._shineTo - self._shine) * (1 - exp(-dt * 3 / self._shineIn))
 		self._rim.OutlineTransparency = 1 - math.min(1, self._shine)
-		self._rim.FillTransparency = 1 - 0.22 * self._shine
+		self._rim.FillTransparency = 1 - 0.07 * self._shine
 	end
 	if self.time >= self.piece.seconds then
 		self:_end()

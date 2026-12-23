@@ -97,6 +97,10 @@ SETS.close = {
 	turn(140, { tall = 2.4, at = V3.new(0, 2.5, 0), angles = { rightshoulder = V3.new(40, 0, 20) } }),
 	turn(20, { tall = 2.4, at = V3.new(0, 1.7, 0), angles = { lefthip = V3.new(0, 0, -16), righthip = V3.new(0, 0, 16) } }),
 }
+SETS.awake = {
+	pose("power", 180, { lift = 0.35 }), pose("star", 160, { lift = 0.35 }), pose("power", 0, { lift = 0.35 }),
+	pose("power", 180, { lift = 1, tall = 5, at = V3.new(0, 4.6, 0) }), pose("float", 130, { lift = 1, tall = 5, at = V3.new(0, 4.6, 0) }), pose("gather", 90, { lift = 1, tall = 5, at = V3.new(0, 4.4, 0) }),
+}
 local views = SETS[set]
 
 local WIDE, TALL, SS = if set == "wide" then 560 elseif set == "poses" or set == "moves" then 480 else 440, if set == "face" then 440 else 520, 2
@@ -126,7 +130,7 @@ local function draw(view: any): buffer
 		for _ = 1, steps do
 			mover:Step(1 / 60)
 			now = Figure.solve(mover:Root(CFrame.new()), mover.angles, {})
-			sway:Step(1 / 60, now, { wings = mover.wings, wind = view.wind })
+			sway:Step(1 / 60, now, { wings = mover.wings, wind = view.wind, lift = view.lift })
 		end
 		warps = sway.warps
 		view.face = view.face or mover.face

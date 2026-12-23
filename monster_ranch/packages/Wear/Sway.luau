@@ -48,6 +48,7 @@ function Sway.new(chains: { Any }): Any
 			body = {},
 			behind = {},
 			turn = n * 1.7,
+			rise = Sway.rise(points[1], points[#points], n),
 		}
 		for i = 1, count do
 			own.long[i] = (points[i + 1] - points[i]).Magnitude
@@ -62,6 +63,19 @@ function Sway.new(chains: { Any }): Any
 		self.chains[n] = own
 	end
 	return self
+end
+
+-- Where a lock points when power lifts it: away from the head and up, like a flame that burns out of its root. What ends in
+-- front of the face only stirs, or she would be bald.
+function Sway.rise(root: Vector3, tip: Vector3, n: number): { way: Vector3, much: number }
+	local out = (root - HEAD) * V3(1, 0, 1)
+	out = if out.Magnitude > 0.05 then out.Unit else V3(0, 0, 1)
+	local low = math.clamp((HEAD.Y + 0.9 - root.Y) / 1.6, 0, 1)
+	local face = math.clamp((-0.15 - tip.Z) / 0.5, 0, 1) * math.clamp((HEAD.Y + 1.35 - tip.Y) / 0.3, 0, 1)
+	return {
+		way = (V3(0, 1, 0) + out * (0.42 + 0.75 * low) + V3(0, 0, 0.12 * (n % 3 - 1))).Unit,
+		much = 1 - 0.9 * face,
+	}
 end
 
 -- Everything back to the modelled shape (after a jump to another place).
@@ -166,8 +180,10 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 		local k, c = quick * quick, 2 * calm * quick
 		-- The modelled shape already hangs: only what is new pulls.
 		local fall = (DOWN - warp:VectorToWorldSpace(DOWN)) * own.heavy * (1 - lift)
-			+ Vector3.yAxis * (lift * (30 + 1.2 * k))
-		local flutter = own.wind * (0.5 + strong * 0.9)
+		local much = if row.kind == "hair" or row.kind == nil then lift * own.rise.much else lift * 0.35
+		local flame = joint(row.above):VectorToWorldSpace(own.rise.way)
+		local most = if much > 0 then min(own.most, cos(rad(40 + 105 * much))) else own.most
+		local flutter = own.wind * (0.5 + strong * 0.9 + much * 5)
 		local sideways = warp.RightVector
 		local back = joint(if row.kind == "cloth" then WAIST else NECK)
 		for i, id in row.bones do
@@ -175,12 +191,16 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 			-- Half as the bone before it says, half as it was modelled: or a long row would curl up from the smallest breeze.
 			local way = points[i + 1] - points[i]
 			local rest = base + (warp:VectorToWorldSpace(way) + first:VectorToWorldSpace(way)) * 0.5
+			if much > 0 then
+				local aim = (rest - base).Unit:Lerp(flame, much * (0.5 + 0.5 * i / #row.bones))
+				rest = base + (if aim.Magnitude > 1e-3 then aim.Unit else flame) * own.long[i]
+			end
 			local short = min(1, own.long[i] / 0.75)
 			local x = own.at[i]
 			local speed = (own.speed[i] or Vector3.zero) - jolt * 0.75
 			if x then
 				x += moved
-				local t = time * (3.1 + strong * 0.22) + own.turn - i * 0.8
+				local t = time * (3.1 + strong * 0.22 + much * 4) + own.turn - i * 0.8
 				local force = fall
 					+ air * (own.wind * 3.4)
 					+ sideways * (flutter * sin(t))
@@ -206,11 +226,11 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 			local want, is = warp:VectorToWorldSpace(way).Unit, x - base
 			is = if is.Magnitude > 1e-4 then is.Unit else want
 			local turn = want:Dot(is)
-			if turn < own.most then
+			if turn < most then
 				local aside = is - want * turn
 				if aside.Magnitude > 1e-5 then
-					is = want * own.most + aside.Unit * math.sqrt(1 - own.most * own.most)
-					turn = own.most
+					is = want * most + aside.Unit * math.sqrt(1 - most * most)
+					turn = most
 				else
 					is, turn = want, 1
 				end

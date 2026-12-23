@@ -7,7 +7,6 @@
 ]]
 local V = Vector3.new
 local sin, cos, rad = math.sin, math.cos, math.rad
-local mix = require(game:GetService("ReplicatedStorage").Packages.Shape).Colour.mix
 
 return {
 	id = "starstorm",
@@ -20,13 +19,13 @@ return {
 	budget = { particles = 150, parts = 30, lights = 1 },
 	seconds = 7.4,
 	-- What she wears from the white second on.
-	awake = function(look)
+	awake = function(look, mix)
 		local new = table.clone(look)
 		local c = table.clone(look.colours)
-		c.hair, c.tip = mix(c.glow, 0xFFFFFF, 0.42), c.accent
+		c.hair, c.tip = mix(c.glow, 0xFFFFFF, 0.8), c.accent
 		c.main = mix(c.main, 0xFFFFFF, 0.6)
 		c.ink = mix(mix(c.glow, 0x1A2BD0, 0.62), 0x100A30, 0.3)
-		new.colours = c
+		new.colours, new.awake = c, true
 		new.face = table.clone(look.face or {})
 		new.face.brow = mix(c.glow, 0x2A2A6A, 0.45)
 		new.pieces = table.clone(look.pieces)
@@ -185,7 +184,7 @@ return {
 			function(s)
 				s:Title()
 				s:Rim(0, 0.8)
-				s:Lift(0.35, 1)
+				s:Lift(0.3, 1)
 			end,
 		},
 		{

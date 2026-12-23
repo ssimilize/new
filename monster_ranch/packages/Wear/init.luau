@@ -479,6 +479,7 @@ end
 ]]
 function Wear.dress(look: Any, find: ((string) -> Any)?): Any
 	local w = Wear.new(look.colours)
+	w.awake = look.awake == true -- pieces may answer: feathers become light
 	for _, piece in look.pieces or {} do
 		if type(piece) == "string" then
 			piece = (find :: any)(piece)

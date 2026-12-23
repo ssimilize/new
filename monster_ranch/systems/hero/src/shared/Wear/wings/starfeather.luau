@@ -70,7 +70,8 @@ return {
 				long: number,
 				wide: number,
 				depth: number,
-				tones: Any
+				tones: Any,
+				finish: string?
 			)
 				local root = on(t) + V(0, 0, depth)
 				local a = math.rad(way)
@@ -99,7 +100,13 @@ return {
 					end,
 					line = tones[4] or Cut.shade(tones[1], 0.6),
 				})
-				w:Put(shape, { name = "feather", bind = bindAt(t), home = "waist", line = 0.022 })
+				w:Put(shape, {
+					name = if finish then "light" else "feather",
+					bind = bindAt(t),
+					home = "waist",
+					finish = finish,
+					line = if finish then false else 0.022,
+				})
 			end
 			local white, gold, pink = c.main, c.metal, c.accent
 			-- Long ones: from the hand inwards, each a little shorter.
@@ -114,7 +121,20 @@ return {
 				{ 0.29, 5, 1.12, 0.46 },
 			}
 			for i, f in LONG do
-				feather(f[1], f[2], f[3], f[4], -0.05 - 0.012 * i, { mix(white, pink, 0.12), pink, 0.35 })
+				if w.awake then
+					-- Awake they are light itself, and a third longer.
+					feather(
+						f[1],
+						f[2],
+						f[3] * 1.34,
+						f[4] * 0.96,
+						-0.05 - 0.012 * i,
+						{ c.glow, pink, 0.3, mix(c.glow, 0xFFFFFF, 0.7) },
+						"glow"
+					)
+				else
+					feather(f[1], f[2], f[3], f[4], -0.05 - 0.012 * i, { mix(white, pink, 0.12), pink, 0.35 })
+				end
 			end
 			-- The middle row: gold at the tips.
 			for i = 1, 6 do
