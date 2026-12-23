@@ -1,0 +1,131 @@
+--!native
+-- A summer cloud that rests on the head, lilac below, with one white roll over the forehead and one at each cheek.
+local V = Vector3.new
+local Build = script.Parent.Parent.Parent.Build
+local Mane = require(Build.Mane)
+local Puff = require(Build.Puff)
+local Shell = require(Build.Shell)
+local Snail = require(Build.Snail)
+
+local LINE = Shell.line({
+	{ 0, 0.78 },
+	{ 30, 0.72 },
+	{ 52, 0.46 },
+	{ 66, 0.02 },
+	{ 78, -0.36 },
+	{ 96, -0.6 },
+	{ 130, -0.74 },
+	{ 180, -0.78 },
+})
+local MIDDLE = V(0, 0.62, 0.3)
+
+local function start(w: any, hair: any): any
+	local c = w.colours
+	Mane.begin(w, hair, {
+		line = w.Colour.mix(c.tip, 0x3A2468, 0.62),
+		shade = w.Colour.mix(c.hair, c.tip, 0.9),
+		deep = w.Colour.mix(c.tip, 0x7A54B8, 0.3),
+	})
+	return {
+		colour = w.Colour.mix(c.hair, c.tip, 0.3),
+		lit = c.hair,
+		deep = c.tip,
+		cloud = 0.42,
+		domes = 15,
+		fine = 5,
+		middle = MIDDLE,
+	}
+end
+
+return {
+	id = "cloudhair",
+	slot = "hair",
+	name = "Cumulus",
+	tier = 3,
+	channels = { "hair", "tip" },
+	line = { front = 0.78, side = 0.16, shade = 0.12 },
+	cap = { back = -0.6, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
+	back = function(w, hair)
+		local o = start(w, hair)
+		o.name = "cloud"
+		-- Few and large, as clouds are: x, y, z, how large.
+		o.balls = {
+			{ 0.06, 1.36, 0.34, 0.94 },
+			{ 0.96, 1.06, 0.2, 0.7 },
+			{ -0.92, 1.1, 0.16, 0.7 },
+			{ 1.3, 0.34, 0.36, 0.76 },
+			{ -1.32, 0.34, 0.32, 0.76 },
+			{ 1.12, -0.22, 0.62, 0.58 },
+			{ -1.14, -0.22, 0.6, 0.58 },
+			{ 1.1, -0.1, 0.06, 0.4 },
+			{ -1.1, -0.1, 0.04, 0.4 },
+			{ 0.16, 0.86, 1.02, 0.98 },
+			{ -0.82, 0.66, 0.98, 0.76 },
+			{ 0.92, 0.5, 1.0, 0.72 },
+			{ 0.62, -0.06, 1.12, 0.7 },
+			{ -0.5, 0.0, 1.22, 0.76 },
+			{ -1.0, -0.12, 0.96, 0.58 },
+		}
+		o.form = Puff.egg(MIDDLE, 1.5, 1.16, 1.34)
+		o.line = LINE
+		o.step, o.back, o.rows, o.soft = 9, 14, 7, 0.45
+		Puff.head(w, hair, o)
+	end,
+	front = function(w, hair)
+		local o = start(w, hair)
+		o.name, o.balls, o.form, o.at = "brim", {}, false, Vector3.zero
+		o.middle = V(0, 0.3, 0)
+		o.cloud = 0.3
+		for _, one in
+			{
+				{ 0, 1.06, -0.52, 0.5 },
+				{ 0.6, 0.94, -0.54, 0.48 },
+				{ -0.6, 0.94, -0.54, 0.48 },
+				{ 0.98, 0.48, -0.34, 0.46 },
+				{ -0.98, 0.48, -0.34, 0.46 },
+				{ 1.1, 0.02, -0.24, 0.36 },
+				{ -1.1, 0.02, -0.24, 0.36 },
+			}
+		do
+			table.insert(o.balls, one)
+		end
+		Puff.free(w, hair, o)
+		local c, head = w.colours, w.M.head
+		Snail.put(w, hair, {
+			name = "roll",
+			at = head + V(0.02, 0.76, -0.98),
+			out = V(0.05, 0.22, -1),
+			r = 0.42,
+			long = 1.12,
+			flat = 0.8,
+			turns = 1.7,
+			hand = -1,
+			colour = c.hair,
+			lit = 0xFFFFFF,
+			line = w.Colour.mix(c.tip, 0x7A54B8, 0.4),
+			stroke = 0.028,
+			sides = 20,
+			rows = 9,
+			round = 160,
+		})
+		for s = -1, 1, 2 do
+			Snail.put(w, hair, {
+				name = "roll",
+				at = head + V(0.98 * s, -0.4, -0.52),
+				out = V(0.55 * s, 0, -1),
+				r = 0.3,
+				long = 1.05,
+				flat = 0.8,
+				turns = 1.6,
+				hand = s,
+				colour = c.hair,
+				lit = 0xFFFFFF,
+				line = w.Colour.mix(c.tip, 0x7A54B8, 0.4),
+				stroke = 0.026,
+				sides = 18,
+				rows = 8,
+				round = 160,
+			})
+		end
+	end,
+}

@@ -14,7 +14,8 @@
 		          one that stands on its own
 	look:     name, colour = 0x | fn(a, b, c) -> 0x (the calm middle), lit = 0x (the bumps in the light), deep = 0x (the underside),
 		      high = 0.5, low = -0.3 (from where on a bump is lit, below which it is deep: 1 = straight to the light .. -1),
-		      ticks = false: no small marks, middle = Vector3 (of the whole), finish, domes = 9 (sides of a dome), ink
+		      ticks = false: no small marks, middle = Vector3 (of the whole), finish, domes = 9 (sides of a dome), fine = 3 (its rows), ink
+		      cloud = 0.4: every ball white above, `colour` in between, `deep` below, and all of it deeper below that height
 ]]
 
 local Shell = require(script.Parent.Shell)
@@ -132,6 +133,42 @@ local function paint(w: any, hair: any, shape: any, o: any, origin: Vector3)
 	local function base(x: number, y: number, z: number): any
 		return if type(colour) == "function" then colour(x - ox, y - oy, z - oz) else colour
 	end
+	if o.cloud then
+		local level, balls = o.cloud, o.balls
+		local function high(x: number, y: number, z: number): number
+			local a, b, c = x - ox, y - oy, z - oz
+			local best, up = 9, 0
+			for _, one in balls do
+				local ex, ey, ez = a - one[1], b - one[2], c - one[3]
+				local d = sqrt(ex * ex + ey * ey + ez * ez)
+				if d - one[4] < best then
+					best, up = d - one[4], (ex * 0.24 + ey * 0.92 - ez * 0.2) / max(d, 1e-3)
+				end
+			end
+			return (up * 0.72 + (b - level) * 0.3) * 0.8
+		end
+		shape:Paint(function(x, y, z)
+			local value = high(x, y, z)
+			return if not w.far then deep elseif value > 0.06 then lit elseif value > -0.1 then colour else deep
+		end)
+		if not w.far then
+			shape.rules = {
+				{
+					field = function(x, y, z)
+						return high(x, y, z) + 0.1
+					end,
+					inside = colour,
+				},
+				{
+					field = function(x, y, z)
+						return high(x, y, z) - 0.06
+					end,
+					inside = lit,
+				},
+			}
+		end
+		return
+	end
 	if w.far then
 		shape:Paint(function(x, y, z)
 			find(x, y, z)
@@ -180,7 +217,7 @@ local function domes(
 	local shape = w.Shape.new()
 	local balls = o.balls
 	local sides = if w.far then 5 else o.domes or 9
-	local many = if w.far then 2 else 3
+	local many = if w.far then 2 else o.fine or 3
 	local ox, oy, oz = origin.X, origin.Y, origin.Z
 	for index, one in balls do
 		local centre = Vector3.new(one[1], one[2], one[3])
@@ -215,7 +252,7 @@ local function domes(
 		end
 		local rings = { { add(centre + pole * r) } }
 		for k = 1, many do
-			local e = math.rad(k * (if w.far then 46 else 33))
+			local e = math.rad(k * (if w.far then 46 else 99 / many))
 			local ring = {}
 			for q = 0, sides - 1 do
 				local a = math.pi * 2 * (q + (k % 2) * 0.5) / sides
