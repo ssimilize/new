@@ -89,6 +89,20 @@ Whoever builds a piece reads the header of `packages/Wear/init.luau` first; this
 - **An awakening** keeps its night until she stands calm. One white frame, then she is the brightest thing: beams and rings behind her stay darker than she is. Camera `peak` leaves room for the name below her feet (`s:Title`).
 - Draw it in four seconds: `lune run systems/hero/tools/view "storm+wings/x+hair/a:front+hair/b:back" [turn wide head face hands poses moves close awake] [name]`; a name with `far` in it shows the version for others. It finds the pieces of every `systems/hero*`.
 
+## 5c. How wings, tails and packs move (contract between `hero` and `hero-wings`, 23 Dec 2026)
+
+Four kinds of chain are moved by the kit (`Sway`): `hair`, `cloth` and `tail` hang, come late and stream; `wing` beats as one stiff row. Everything that has a way of its own (a pinwheel turns, a cat breathes, a hand waves, an umbrella
+opens) is a chain with **`kind = "own"`**: the piece itself says how each bone stands, `packages/Wear/Move.luau` tells it what happens to the hero. Nobody touches `Sway` for a new pair.
+
+- `w:Chain({ kind = "own", above, points, from = { 0, 1, 0, 3 }, move = function(i, s) -> CFrame })`: bone i turned and shifted around its own point, in the axes of the body (+X her right, +Y up, +Z behind her); `from` = the bone it hangs on, 0 = the joint. No scale: a bone cannot shrink. What must vanish moves inside something.
+- `s` is what the piece may know: `time`, `phase` (one stroke = one round), `open` 0..1, `flat` (1 = lies in the air), the raw pose numbers, `air`, `speed`, `turn`, `jolt`, `high` (where the sky is), `lift` (awakening), `own` (its memory), `side`. Never a random number: two screens show the same hero.
+- **Every pair has five states and its own answer for each**: *rests* (folded, still alive: it breathes, burns, naps), *opens* (its own way: unfolds, fans out, pops up, slides out; at most 0.6 s), *glides* (`flat` 1, little beat), *beats* (`Move.beat(s.phase)`), *dives* (`sweep` over 30: close to her, never over the way). The way between
+  them is a `Move.spring`, so nothing jumps when the pose changes. What is loose answers `s.jolt` and `s.turn`.
+- **As modelled = as drawn = at rest.** The sheet is the standing hero; the flight shape is a second set of places and turns in the piece.
+- **Built for the camera behind and below her.** She flies head first with her back up, so on the picture "up" is +Z (away from her back) with a little +Y; what streams along -Y points into the camera and looks like a ball. Wings spread along X and stand up along Z. On a phone she is 70 px high: a pair is read by its outline.
+- Looks only. The stroke says nothing about height or speed; the pose does not change with the piece.
+- To look at it: `lune run systems/hero_wings/tools/back <set or look> sheet|flight|phone|beat|rest|poses|back|far` (four to ten seconds, no browser).
+
 ## 6. What one can choose
 
 Slots, with the number to reach for launch of the feature, all combinable, no "one thing per slot" where it makes sense (two pins, three marks):

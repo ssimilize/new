@@ -1,0 +1,16 @@
+{
+	"id": "hero_wings",
+	"name": "Hero wings",
+	"purpose": "Wings, tails, capes and what the player's own hero carries on the back; each moves in a way of its own.",
+	"lane": "hero-wings",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["hero"],
+	"api": [],
+	"events": [],
+	"extension_points": [
+		"src/shared/Wear/<wings|tail|cape|pack>/<id>.luau: a new piece is a file, nothing else changes"
+	],
+	"status": "planned",
+	"budget": { "luau_heap_mb": 4, "instances": 60, "note": "one to three meshes a piece, at most 24 bones" }
+}
