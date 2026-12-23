@@ -26,6 +26,7 @@ local LENS, FAR, LOW, EYES = 36, 14.8, 1.4, 2.75 -- degrees; studs away; how hig
 local HALF, ROUND = math.rad(68), 26 -- half of the half circle, and the seconds there and back
 local TWIRL, EVERY = 1.5, 8 -- seconds: once around herself, so often
 local FLY = 1.15 -- seconds a heart needs
+local PATIENCE = 8 -- seconds a hero may take to be made; then the show goes on without waiting
 local STEP = 5 -- studs: so far from where one stood is walking off
 local FRONT = CFrame.Angles(0, math.pi, 0)
 
@@ -40,7 +41,7 @@ end
 function Show.start(ctx: any): () -> ()
 	local UI, Stage = ctx.UI, ctx.Stage
 	local gulp: any, folder: any, hero: any = nil, nil, nil
-	local shown = { code = "", user = 0, hearts = 0, awake = 0 }
+	local shown = { code = "", user = 0, hearts = 0, awake = 0, here = false, wait = 0 }
 	local turn, posed = 0, 0
 	local near = false
 	local place = Live.Value(0) -- of mine in the row
@@ -92,7 +93,7 @@ function Show.start(ctx: any): () -> ()
 			hero:Destroy()
 			hero = nil
 		end
-		shown.code, shown.user = "", 0
+		shown.code, shown.user, shown.here = "", 0, false
 	end
 	local function clear()
 		away()
@@ -185,10 +186,7 @@ function Show.start(ctx: any): () -> ()
 					stage = Stage,
 				})
 				hero.Floor = (Spots.STAGE * STAND).Position.Y
-				hide(stage.user)
-				gulp:Spit()
-				Stage.Fx:Burst("stars", Spots.STAGE * STAND * CFrame.new(0, 3, 0), { size = 1.2 })
-				Stage.Sound:Play("cheer", { at = Spots.STAGE.Position })
+				shown.wait = PATIENCE
 				shown.hearts, shown.awake = stage.hearts, stage.awake
 			end
 			if shown.aura then
@@ -210,6 +208,20 @@ function Show.start(ctx: any): () -> ()
 			posed = 8
 		end
 		shown.hearts, shown.awake = stage.hearts, stage.awake
+	end
+
+	-- She is made in the background, a slice in every frame. Until then her player is seen where the player stands.
+	local function arrive(dt: number)
+		if hero and not shown.here then
+			shown.wait -= dt
+			if hero:Ready() or shown.wait <= 0 then
+				shown.here = true
+				hide(shown.user)
+				gulp:Spit()
+				Stage.Fx:Burst("stars", Spots.STAGE * STAND * CFrame.new(0, 3, 0), { size = 1.2 })
+				Stage.Sound:Play("cheer", { at = Spots.STAGE.Position })
+			end
+		end
 	end
 
 	-- A heart has arrived.
@@ -486,8 +498,9 @@ function Show.start(ctx: any): () -> ()
 					build()
 				end
 				sync(stage)
+				arrive(dt)
 			end
-			local mine = stage and stage.user == ctx.Player.UserId and hero ~= nil and root ~= nil
+			local mine = stage and stage.user == ctx.Player.UserId and shown.here and root ~= nil
 			if mine and not film then
 				climb(root)
 			elseif film and not mine then

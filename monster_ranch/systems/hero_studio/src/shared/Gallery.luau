@@ -1,5 +1,26 @@
 -- For systems/hero_studio/preview only. What the scenes of the studio share: a player at home with the studio open, and fingers.
-return function(s, options)
+local Gallery = {}
+
+-- A scene has few frames, so heroes are made at once in it and not a slice in every frame.
+function Gallery.quick(c)
+	local Hero = c:require(c.localPlayer.PlayerScripts.Core.Hero)
+	local look, get = Hero.Look, Hero.Make.get
+	function Hero:Look(to)
+		return look(self, to, true)
+	end
+	function Hero.Make.warm(to, far, side, done)
+		local template = get(
+			to,
+			function() end,
+			{ far = far, side = side or (if far then 256 else 1024), live = true }
+		)
+		if done then
+			done(template)
+		end
+	end
+end
+
+function Gallery.open(s, options)
 	local o = options or {}
 	local c, h = s:Play({
 		systems = { "pets", "worlds", "eggs", "flight", "seesaw", "ranch", "decor", "hero_studio" },
@@ -15,6 +36,7 @@ return function(s, options)
 			end
 		end,
 	})
+	Gallery.quick(c)
 	s:Step(0.3)
 	local own = c.kernel:Get("HeroStudio")
 	local room = own.Portrait.Parent.Room
@@ -72,3 +94,9 @@ return function(s, options)
 	end
 	return play
 end
+
+return setmetatable(Gallery, {
+	__call = function(_, s, options)
+		return Gallery.open(s, options)
+	end,
+})

@@ -107,6 +107,15 @@ function Room:Dress(dress: any)
 	self:_effects(dress)
 end
 
+-- A look made ahead in the background; dressed in it later, she changes at once.
+function Room:Warm(dress: any)
+	local hero = self.Hero
+	hero.Make.warm(dress, hero._far, hero._side)
+end
+function Room:Warmed(dress: any): boolean
+	return self.Hero.Make.ready(dress, self.Hero._far)
+end
+
 local STAYS = { "aura" } -- what is there while she stands; the others are shown when they are chosen
 function Room:_effects(dress: any)
 	for _, slot in STAYS do

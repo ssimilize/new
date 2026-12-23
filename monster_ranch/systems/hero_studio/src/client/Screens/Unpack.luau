@@ -63,12 +63,17 @@ return {
 				})
 				local row: any = nil
 				local asked = false
+				local new: any = nil -- she with the piece, made while Gulp chews
 				task.spawn(function()
 					local fine, answer = ctx.Net:Request("Unpack")
 					asked = true
 					row = fine and Rows.ById[answer.path]
+					if row and mine == serial then
+						new = Look.dress(wearing(row))
+						room:Warm(new)
+					end
 				end)
-				local time, done, patience = 0, {}, 3
+				local time, done, patience, chews = 0, {}, 6, 6
 				local function once(name: string, at: number, fn: () -> ()): boolean
 					if time >= at and not done[name] then
 						done[name] = true
@@ -88,13 +93,16 @@ return {
 						drop()
 						return false
 					end
-					-- Nothing begins before Gulp is there, unless the phone is hopeless.
-					if time == 0 and patience > 0 and not Room.ready(ctx) then
+					-- Nothing begins before Gulp and she are there, unless the phone is hopeless.
+					if time == 0 and patience > 0 and not (Room.ready(ctx) and room.Hero:Ready()) then
 						patience -= dt
 						return true
 					end
-					-- The answer of the server is waited for with the parcel still on the stage.
-					if time + dt < JUMPS or asked then
+					-- The answer of the server is waited for with the parcel still on the stage, and Gulp chews until the new
+					-- piece is made: it is on her in the moment she is seen again.
+					if time + dt >= BACK and not done.back and new and chews > 0 and not room:Warmed(new) then
+						chews -= dt
+					elseif time + dt < JUMPS or asked then
 						time += dt
 					end
 					if asked and not row then
@@ -122,7 +130,7 @@ return {
 					end)
 					once("back", BACK, function()
 						room:Spit()
-						room:Dress(Look.dress(wearing(row)))
+						room:Dress(new)
 						local view = Slots.ById[row.slot].view
 						room:View(if view == "back" then "behind" else view)
 						room:Pose("star", "joy", 1.6)

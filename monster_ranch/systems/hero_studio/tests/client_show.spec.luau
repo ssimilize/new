@@ -5,6 +5,36 @@ return function(t)
 	local start, FRAME = require("./lib/Client")(t)
 
 	describe("HeroStudio client, the stage", function()
+		it("a hero that is still being made: the player stays to be seen, and a parcel waits", function()
+			local Spots = t.Shared("HeroStudio", "Spots")
+			local w = start({ bag = { "wings/starfeather" } })
+			local Hero = w.c:require(w.c.localPlayer.PlayerScripts.Core.Hero)
+			local ready, made = Hero.Ready, false
+			function Hero:Ready()
+				return made and ready(self)
+			end
+			w.h:Section(w.p, "HeroStudio").first = true
+			w.c.character:PivotTo(Spots.STAGE * CFrame.new(0, 3, 10))
+			w.c:Advance(0.6, FRAME)
+			local human = w.c.character:FindFirstChildOfClass("Humanoid")
+			local none = t.Roblox.Enum.HumanoidDisplayDistanceType.None
+			w.click("ShowMe", 2)
+			expect(human.DisplayDistanceType ~= none).toBe(true)
+			expect(w.find("ShowDown") == nil).toBe(true)
+			made = true
+			w.c:Advance(1, FRAME)
+			expect(human.DisplayDistanceType).toBe(none)
+			w.click("ShowDown", 2.4)
+			made = false
+			w.Router:Open("HeroStudio.Unpack")
+			w.c:Advance(4.5, FRAME)
+			expect(w.find("Found") == nil).toBe(true)
+			made = true
+			w.c:Advance(4.5, FRAME)
+			expect(w.find("Found") ~= nil).toBe(true)
+			expect(w.c:Problems({ "left out" })).toEqual({})
+		end)
+
 		it("only near by; one shows the hero, others give a heart, walking away makes room", function()
 			local Spots = t.Shared("HeroStudio", "Spots")
 			local w = start({ clients = { "pets", "ranch", "seesaw", "flight", "rides", "hero_studio" } })

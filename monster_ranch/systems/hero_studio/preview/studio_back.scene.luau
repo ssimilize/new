@@ -22,9 +22,6 @@ return function(s)
 	local Rows = play.c:require(shared.Rows)
 	s:Step(1.6)
 	local hero = play.own.Room.Hero
-	function hero:Look(look) -- made at once, not a slice in every frame
-		getmetatable(self).__index.Look(self, look, true)
-	end
 	local function put(path)
 		local before = hero._template
 		play.c.world:Run(function()

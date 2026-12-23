@@ -35,6 +35,7 @@ return function(s)
 			h:System("Pets"):Welcome(p, "staticat")
 		end
 	end)
+	require(shared.Gallery).quick(c)
 	local shared_ = s.game:GetService("ReplicatedStorage").Systems.HeroStudio
 	local Spots = c:require(s.game:GetService("ReplicatedStorage").Systems.HeroStudio.Spots)
 	local CFrame, Vector3 = c.globals.CFrame, c.globals.Vector3
