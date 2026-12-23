@@ -10,7 +10,7 @@
 
 type Any = any
 
-local GRASS = Color3.fromRGB(122, 222, 82)
+local GRASS = Color3.fromRGB(134, 202, 98) -- as in Kit/land: 0x86CA62
 local TAU = 2 * math.pi
 local RAILS, RIVER, BALE = 412, 470, 440
 
@@ -151,9 +151,16 @@ function Meadow.Build(place: Any)
 			)
 		end
 	end
+	-- Two rows of hills: the painted ones with trees, and between them the pale ones behind.
 	for index = 1, 12 do
 		place:Put("toon/downs", place:At(0, index / 12, 760 + 60 * (index % 2)), {
-			scale = 1.7 + 0.35 * (index % 3),
+			scale = 1.5 + 0.3 * (index % 3),
+			shadow = false,
+		})
+	end
+	for index = 1, 8 do
+		place:Put("toon/downs_far", place:At(0, (index + 0.4) / 8, 985), {
+			scale = 2.3 + 0.3 * (index * 2 % 3),
 			shadow = false,
 		})
 	end

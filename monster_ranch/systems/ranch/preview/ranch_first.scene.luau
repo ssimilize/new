@@ -13,7 +13,7 @@ return function(s)
 	end
 	local function round(when)
 		look("first look " .. when, Ranch.View(plot), 70)
-		look("from the gate " .. when, plot * CFrame.lookAt(Vector3.new(6, 16, -72), Vector3.new(-2, 0, 20)))
+		look("from the gate " .. when, plot * CFrame.lookAt(Vector3.new(5, 15, -96), Vector3.new(0, 8, -40)))
 		look("from above " .. when, plot * CFrame.lookAt(Vector3.new(70, 62, 76), Vector3.new(-4, 0, -4)))
 	end
 	if s.size.X < 700 then

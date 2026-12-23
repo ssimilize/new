@@ -56,13 +56,62 @@ end
 local function land(distance: (number, number) -> number): any
 	return function(make)
 		local Shape = make.Shape
-		local flat = Shape.sheet(2048, 2048, { cells = { 6, 6 }, thick = 1, colour = 0x7ADE52 })
+		local flat = Shape.sheet(2048, 2048, { cells = { 6, 6 }, thick = 1, colour = 0x86CA62 })
 		flat:Paint(function(x, _, z)
 			local share = math.clamp(distance(x, z) / 1500, 0, 1) ^ 1.5
-			return Shape.Colour.mix(0x7ADE52, 0xE4F9FF, share)
+			return Shape.Colour.mix(0x86CA62, 0xE4F9FF, share)
 		end)
 		return { make.Craft.piece(flat, "SmoothPlastic") }
 	end
+end
+
+-- Hills as one painted sheet, 340 wide and 2 * `deep` deep. `list`: middle, width, height of each. `haze` 0 to 1: how far
+-- into the air. Colours are painted on the corners, so every tone runs softly into the next.
+local HAZE = 0xC4EAF6
+local function hills(Shape, wide: number, rows: number, list: any, deep: number, haze: number): (any, any)
+	local Colour = Shape.Colour
+	local function high(x: number, z: number): number
+		local sum = 0
+		for _, hill in list do
+			local u = (x - hill[1]) / hill[2]
+			local v = (z - 0.12 * hill[1]) / deep
+			local d = 1 - u * u - v * v
+			if d > 0 then
+				sum += (hill[3] * d ^ 0.8) ^ 3
+			end
+		end
+		return sum ^ (1 / 3) + 2.5 * math.noise(x / 46, z / 46, 3.3) - 4
+	end
+	local function tone(x: number, y: number, z: number): number
+		local wave = math.noise(x / 52 + 7.7, z / 30 + y / 40, 1.3) + 0.4 * math.noise(x / 21, y / 17, 5.1)
+		local c = Colour.mix(0x7FCE62, 0xB9E672, math.clamp(y / 46, 0, 1))
+		c = Colour.mix(c, 0xE6EE8A, 0.6 * math.clamp((wave - 0.05) * 2.2, 0, 1))
+		c = Colour.mix(c, 0x55B67A, 0.6 * math.clamp((-wave - 0.05) * 2.2, 0, 1))
+		-- Away from the sun it is cool, and mist lies at its foot.
+		c = Colour.mix(c, 0x5DB99A, 0.3 * math.clamp(x / 340 + 0.5 - y / 90, 0, 1))
+		return Colour.mix(c, HAZE, haze + (1 - haze) * 0.3 * math.clamp(1 - y / 20, 0, 1))
+	end
+	local out = Shape.new()
+	local owner = out:Part("ball")
+	local grid = {}
+	for r = 0, rows do
+		grid[r] = {}
+		for i = 0, wide do
+			local x, z = (i / wide - 0.5) * 340, (r / rows * 2 - 1) * deep * 1.06
+			grid[r][i] = out:Vertex(x, high(x, z), z)
+		end
+	end
+	for r = 1, rows do
+		for i = 1, wide do
+			local from = #out.f
+			out:Quad(grid[r - 1][i - 1], grid[r][i - 1], grid[r][i], grid[r - 1][i], 0xFFFFFF, -1, owner)
+			for k = from + 1, #out.f do
+				local v = out.f[k]
+				out.c[k] = tone(out.x[v], out.y[v], out.z[v])
+			end
+		end
+	end
+	return out:Calm(0.8), high
 end
 
 -- Light that comes in where it tears: jagged lines from the roof down the walls of a bag.
@@ -151,56 +200,56 @@ local function dough(awake: boolean?): any
 end
 
 return {
-	-- Rolling hills for the horizon, 300 wide, front +z: fields in rows, a road that cannot decide, three trees and a house.
+	-- Rolling hills for the horizon, 340 wide, front +z: painted meadows, a line of trees, a house. No ink so far away.
 	["toon/downs"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local downs = Shape.new()
-			for index, hill in
-				{
-					{ 0, -18, 0, 150, 116, GRASS, FRESH },
-					{ -96, -14, 26, 112, 76, 0x66D857, 0x4FC24F },
-					{ 92, -10, 34, 100, 58, FRESH, 0xFFE07A },
-				}
-			do
-				local one = Shape.ball(Vector3.new(hill[4], hill[5] * 1.6, hill[4] * 0.8), 3, 2.3)
-					:Paint(hill[6])
-				-- Rows on one flank of each, and around them a hedge line of the first colour.
-				one:Split(function(x, y, z)
-					local along = x * 0.8 + y * 0.6
-					local field = 1
-						- ((along - hill[4] * 0.1) / (hill[4] * 0.3)) ^ 2
-						- ((y - x * 0.4) / (hill[5] * 0.62)) ^ 2
-					return math.min(field * 9, if z > 0 then 9 else -9, math.sin(along * 0.42 + index) + 0.35)
-				end, hill[7])
-				downs:Add(one, hill[1], hill[2], hill[3])
+			local downs, high =
+				hills(Shape, 26, 9, { { 0, 150, 52 }, { -104, 92, 34 }, { 98, 104, 40 } }, 62, 0)
+			-- Trees in a line that comes over the hill, and a few that stand alone.
+			local function crown(x: number, z: number, size: number, tone: number)
+				local r = size * 0.5
+				local ball = Shape.lathe({
+					{ 0, r * 1.12 },
+					{ r * 0.62, r * 0.9 },
+					{ r * 0.98, r * 0.3 },
+					{ r * 0.94, -r * 0.35 },
+					{ r * 0.5, -r * 0.95 },
+				}, { sides = 9, smooth = 1, open = true, soft = 180, colour = tone })
+				local top, low = Shape.Colour.mix(tone, 0xE4F28C, 0.42), Shape.Colour.mix(tone, 0x2C8C6C, 0.4)
+				ball:Paint(function(_, y)
+					return Shape.Colour.mix(low, top, math.clamp(y / size + 0.5, 0, 1))
+				end)
+				downs:Add(ball:Calm(0.9), x, high(x, z) + size * 0.36, z)
 			end
-			local thing = Shape.new()
-			for i, at in { { -24, 8 }, { 30, 30 }, { -112, 44 } } do
-				local size = 15 - 2 * i
-				local y = downs:Top(at[1], at[2])
-				thing:Add(
-					Shape.lathe(
-						{ { 0, size * 1.9 }, { size * 0.55, size * 0.3 }, { 0, -size * 0.3 } },
-						{ sides = 6, colour = 0x2F9E4F }
-					),
-					at[1],
-					y,
-					at[2]
-				)
+			for i = 0, 5 do
+				local size = 15 - 4 * math.abs(math.sin(i * 1.9))
+				crown(-58 + i * 14.5, 16 - i * 3.4 + 3 * math.sin(i * 2.6), size, 0x5FBE62)
 			end
-			local y = downs:Top(92, 44)
-			thing:Add(Shape.box(Vector3.new(16, 18, 12), { colour = Ink.CREAM }), 92, y + 4, 44)
-			thing:Add(
-				Shape.lathe({ { 0, 13 }, { 13.6, 0 }, { 0, 0 } }, { sides = 4, colour = 0xFF5A5F })
+			for i, at in { { 74, 26, 17 }, { 128, 12, 13 }, { -118, 22, 16 }, { 14, 44, 12 } } do
+				crown(at[1], at[2], at[3], if i % 2 == 0 then 0x74CB62 else 0x57B56A)
+			end
+			local x, z = 97, 26
+			local y = high(x, z)
+			downs:Add(Shape.box(Vector3.new(13, 14, 11), { colour = 0xFFF3DC }), x, y + 4, z)
+			downs:Add(
+				Shape.lathe({ { 0, 11 }, { 12, 0 }, { 0, 0 } }, { sides = 4, colour = 0xF0847C })
 					:Turn(0, 45, 0),
-				92,
-				y + 13,
-				44
+				x,
+				y + 10.6,
+				z
 			)
-			downs:Add(thing)
-			return make.Craft.toon(downs, { unit = 90, line = 1.4, strokes = 0, shine = false, shade = 0.28 })
+			return { make.Craft.piece(downs, "SmoothPlastic") }
+		end,
+	},
+	-- What stands behind them: taller, paler, almost sky.
+	["toon/downs_far"] = {
+		landmark = true,
+		make = function(make)
+			local far =
+				hills(make.Shape, 22, 5, { { -20, 150, 74 }, { -120, 100, 50 }, { 104, 120, 60 } }, 60, 0.62)
+			return { make.Craft.piece(far, "SmoothPlastic") }
 		end,
 	},
 
@@ -254,9 +303,36 @@ return {
 	-- A patch of other grass, 100 across, for lying on the ground.
 	["toon/patch"] = function(make)
 		local Shape = make.Shape
-		local patch = Shape.slab(Shape.Outline.cloud(100, 66, 7, 4), 0.3, { colour = 0x8FE65A })
-			:Turn(-90, 0, 0)
-		return { make.Craft.piece(patch, "SmoothPlastic") }
+		local patch = Shape.new()
+		local owner = patch:Part("box")
+		-- Lighter towards its middle; at its rim it is the grass around it, so that nobody sees where it ends.
+		local rows = { { 1, 0x86CA62 }, { 0.72, 0x93D269 }, { 0.36, 0xAEDC76 } }
+		local count = 22
+		for r, row in rows do
+			for i = 1, count do
+				local a = i / count * 2 * math.pi
+				local wave = 1 + 0.12 * math.sin(a * 3 + r) + 0.07 * math.sin(a * 5 + 2)
+				patch:Vertex(math.cos(a) * 50 * row[1] * wave, 0.05 * r, math.sin(a) * 33 * row[1] * wave)
+			end
+		end
+		local middle = patch:Vertex(0, 0.2, 0)
+		for r = 1, 3 do
+			for i = 1, count do
+				local n = i % count + 1
+				local a, b = (r - 1) * count + i, (r - 1) * count + n
+				local from = #patch.f
+				if r < 3 then
+					patch:Quad(a, a + count, b + count, b, 0xFFFFFF, -1, owner)
+				else
+					patch:Triangle(a, middle, b, 0xFFFFFF, -1, owner)
+				end
+				for k = from + 1, #patch.f do
+					local ring = math.min(3, (patch.f[k] - 1) // count + 1)
+					patch.c[k] = rows[ring][2]
+				end
+			end
+		end
+		return { make.Craft.piece(patch:Calm(0.4), "SmoothPlastic") }
 	end,
 
 	-- A face in the grass, 90 across, for lying on the ground; its chin towards +z.
