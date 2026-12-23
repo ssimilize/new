@@ -15,7 +15,7 @@ pets and the stars have a colour. Built after `systems/world_toon/README.md`; no
 | `src/client/Moments.luau` | six moments, a flight meets three |
 | `core/client/Stage/Sky/Painters/film.luau` | the painted sky: countdown leader, search lights, theatre curtain |
 
-**Moments**, one of each pair, picked by the height of the flight (`Moments.Pick`; `Moments.Force = 1 or 2` in specs and scenes):
+**Moments**, one of each pair, picked by the seed of the flight (`Moments.Pick`; by its height while the way has no `Seed`; `Moments.Force = 1 or 2` in specs and scenes):
 at 0.22 the piano that falls on the flyer mouth first, or two clapperboards that bite; at 0.5 the train that chases its own
 smoke, or ten applauding gloves; at 0.78 the iris that closes on the flyer, or the projector whose light finds them.
 Each has a title card.

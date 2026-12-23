@@ -268,17 +268,20 @@ export type Way = typeof(setmetatable(
 		_last: Vector3,
 		_peak: Vector3,
 		_side: number,
+		Seed: number?, -- of the flight: which moments a world plays
 	},
 	Way
 ))
 
-function Sky.way(options: { from: Vector3, to: Vector3, top: number }): Way
+function Sky.way(options: { from: Vector3, to: Vector3, top: number, seed: number? }): Way
 	local from, top = options.from, options.top
 	local seconds = Laws.climbSeconds(top)
 	local start = math.atan2(from.Z, from.X)
 	local distance = Vector3.new(from.X, 0, from.Z).Magnitude
-	local self: any =
-		setmetatable({ Top = top, Peak = top, Climb = seconds, Dive = 0, _to = options.to }, Way)
+	local self: any = setmetatable(
+		{ Top = top, Seed = options.seed, Peak = top, Climb = seconds, Dive = 0, _to = options.to },
+		Way
+	)
 	self._up = track(seconds, function(t)
 		local angle = start - TURN * (t - LEAN * (1 - math.exp(-t / LEAN)))
 		local radius = Sky.RING + (distance - Sky.RING) * math.exp(-t / 2)

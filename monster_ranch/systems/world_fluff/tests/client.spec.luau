@@ -150,7 +150,7 @@ return function(t)
 		end)
 
 		it(
-			"sneezes once in a flight, after the flyer has passed the nose, and asks for a lift of 100 studs",
+			"sneezes once in a flight, when the flyer is at the nose, and asks for a lift of 100 studs",
 			function()
 				local c, Stack = client()
 				local Moments = c:require(c.systems:FindFirstChild("WorldFluff").Moments)
@@ -174,7 +174,7 @@ return function(t)
 				for at = way:Crossing(8), way:Crossing(9), 1 / 30 do
 					Stack:Show(way:UpZ(at), at)
 					run(c, 2)
-					early = early and (#lifts == 0 or way:UpZ(at) > 7.49)
+					early = early and (#lifts == 0 or way:UpZ(at) > 7.46)
 				end
 				Moments.Force, Moments.Lift = nil, nil
 				expect(#lifts).toBe(1)
@@ -183,6 +183,25 @@ return function(t)
 				expect(table.concat(c:Problems(), "; ")).toBe("")
 			end
 		)
+
+		it("picks its three moments by the seed of the flight, and every combination comes up", function()
+			local c = client()
+			local Moments = c:require(c.systems:FindFirstChild("WorldFluff").Moments)
+			local seen, many = {}, 0
+			for seed = 1, 200 do
+				local key = ""
+				for act = 1, 3 do
+					local choice = Moments.Pick({ Top = 9.4, Seed = seed }, act, 2)
+					expect(choice).toBe(Moments.Pick({ Top = 9.4, Seed = seed }, act, 2))
+					key ..= choice
+				end
+				if not seen[key] then
+					seen[key] = true
+					many += 1
+				end
+			end
+			expect(many).toBe(8)
+		end)
 
 		it("leaves nothing behind after ten rounds", function()
 			local c, Stack = client()

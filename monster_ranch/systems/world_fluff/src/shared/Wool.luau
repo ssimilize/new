@@ -126,7 +126,7 @@ function Wool.face(make: Any, size: number, options: Any?): Any
 		if o.blush ~= false then
 			out:Add(
 				Wool.disc(Shape, size * 0.8, size * 0.5, o.blush or Wool.ROSE, 10),
-				side * far * 1.75,
+				side * far * (o.cheek or 1.75),
 				-size * 0.62,
 				-size * 0.02
 			)
@@ -178,6 +178,17 @@ function Wool.on(body: Any, thing: Any, x: number, y: number, into: Any, lift: n
 			y + ny * out,
 			z + nz * out
 		)
+	end
+	return into
+end
+
+-- The same, but the face lies on the skin like a sticker: for a small or strongly curved head.
+function Wool.wrap(body: Any, thing: Any, x: number, y: number, into: Any, lift: number?): Any
+	local middle = body:Front(x, y)
+	if middle then
+		into:Add(thing:Move(x, y, 0):Warp(function(px, py, pz)
+			return px, py, (body:Front(px, py) or middle) + pz + (lift or 0.05)
+		end))
 	end
 	return into
 end

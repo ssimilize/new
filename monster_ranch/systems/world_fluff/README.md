@@ -17,7 +17,7 @@ no contract.
 | `src/client/Moments.luau` | six moments, a flight meets three |
 | `core/client/Stage/Sky/Painters/fluff.luau` | the painted sky: banks with golden rims, sleepers, feather cirrus, a sun with a sleeping cap |
 
-**Moments**, one of each pair, picked by the height of the flight (`Moments.Pick`; `Moments.Force = 1 or 2` in specs and scenes):
+**Moments**, one of each pair, picked by the seed of the flight (`Moments.Pick`; by its height while the way has no `Seed`; `Moments.Force = 1 or 2` in specs and scenes):
 at 0.22 a pillow fight between two mountains, or three sheep that jump over the way and count (the flyer is number 4); at 0.5
 a beast 90 studs across whose ear twitches and who sneezes, or a cat's tail that curls around the flyer; at 0.78 a comb as big
 as a bridge (the flyer goes between two teeth), or a baby's mobile with a music box.

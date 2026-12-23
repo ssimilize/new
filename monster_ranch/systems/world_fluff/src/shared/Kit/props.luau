@@ -28,7 +28,7 @@ return {
 		return Wool.done(
 			make,
 			body,
-			{ locks = 150, length = 0.11, where = Wool.bare({ 0, 2, 5.5, 2.8 }) },
+			{ locks = 135, length = 0.11, where = Wool.bare({ 0, 2, 5.5, 2.8 }) },
 			bare:Minor()
 		)
 	end,

@@ -227,9 +227,9 @@ return {
 			end
 			local muzzle = Shape.ball(Vector3.new(10, 8, 7), 3):Paint(Wool.CREAM):Move(0, 0, 30)
 			bare:Add(muzzle)
-			Wool.on(
+			Wool.wrap(
 				body,
-				Wool.face(make, 4, { nap = true, nose = false, mouth = "none", apart = 1.4 }),
+				Wool.face(make, 4, { nap = true, nose = false, mouth = "none", apart = 1.4, cheek = 1.35 }),
 				0,
 				6,
 				bare,
@@ -275,7 +275,7 @@ return {
 					3,
 					17
 				)
-				bare:Add(Wool.disc(Shape, 4, 2.6, Wool.PAD, 9):Turn(0, side * 58, 0), side * 14.3, -0.4, 18.4)
+				bare:Add(Wool.disc(Shape, 4, 2.6, Wool.PAD, 9):Turn(0, side * 58, 0), side * 14.7, -0.4, 18.6)
 			end
 			-- The folds of his throat.
 			for k = -2, 2 do

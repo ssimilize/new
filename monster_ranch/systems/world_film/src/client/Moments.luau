@@ -8,6 +8,8 @@
 		act 3 (0.8)   iris: closes on the flyer                      projector: its beam is the way
 ]]
 
+local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
+
 type Any = any
 
 local TAU = 2 * math.pi
@@ -235,7 +237,7 @@ local applause = {
 		room(place, at.cframe.Position, 90)
 		at.data.gloves = {}
 		for index = 1, GLOVES do
-			at.data.gloves[index] = place:Put("film/glove", at.cframe, { scale = 3.1, shadow = false })
+			at.data.gloves[index] = place:Put("film/glove", at.cframe, { scale = 2.8, shadow = false })
 		end
 	end,
 	step = function(place: Any, at: Any, since: number, beat: number)
@@ -255,7 +257,7 @@ local applause = {
 		for index, glove in at.data.gloves do
 			local pair, side = (index - 1) // 2, (index - 1) % 2 * 2 - 1
 			local a = pair / (GLOVES / 2) * TAU + 0.3
-			local apart = 0.12 + 0.16 * clap
+			local apart = 0.22 + 0.13 * clap
 			glove:PivotTo(
 				at.cframe
 					* CFrame.Angles(0, 0, a + side * apart)
@@ -348,10 +350,10 @@ local projector = {
 
 -- ─── Which one ──────────────────────────────────────────────────────────────────────
 
--- Every flight goes to another height; whoever watches from below sees the same film as the flyer.
+-- By the seed of the flight; a way without one is told apart by its height. All who watch it see the same.
 function Moments.Pick(way: Any, act: number, count: number): number
-	local n = math.floor((way.Top or 0) * 997 + 0.5) + act * 7
-	return (n * 31 // 7 + n) % count + 1
+	local n = way.Seed or math.floor((way.Top or 0) * 997 + 0.5)
+	return Rng.new(Rng.seed(n, "film", act)):Int(1, count)
 end
 
 local function act(number: number, z: number, list: { Any }): Any

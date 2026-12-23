@@ -8,6 +8,8 @@
 		act 3 (0.78)  comb: as big as a bridge; the flyer goes between two teeth     mobile: everybody turns, a music box
 ]]
 
+local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
+
 type Any = any
 
 local TAU = 2 * math.pi
@@ -36,11 +38,15 @@ end
 
 local function shout(place: Any, at: Any, words: string, up: number, options: Any?)
 	local o = options or {}
-	place.Stage.Fx:Pop(if o.raw then words else Moments.Say(words), at.cframe * CFrame.new(o.x or 0, up, 0), {
-		colour = o.colour or CREAM,
-		size = o.size or 1.15,
-		life = o.life or 1,
-	})
+	place.Stage.Fx:Pop(
+		if o.raw then words else Moments.Say(words),
+		at.cframe * CFrame.new(o.x or 0, up, o.z or 0),
+		{
+			colour = o.colour or CREAM,
+			size = o.size or 1.15,
+			life = o.life or 1,
+		}
+	)
 end
 
 local function idle(since: number): boolean
@@ -168,8 +174,8 @@ local count = {
 
 -- ─── Act 2 ──────────────────────────────────────────────────────────────────────────
 
--- Seconds after the flyer passed the nose. The flight may lift the flyer then (design/lanes/requests/worlds-d.md).
-Moments.SNEEZE = 0.12
+-- Seconds from the nose: just before the flyer passes, or nobody would see it. The flight may lift the flyer then (design/lanes/requests/worlds-d.md).
+Moments.SNEEZE = -0.08
 Moments.Lift = nil :: ((studs: number) -> ())?
 
 local sneeze = {
@@ -194,7 +200,7 @@ local sneeze = {
 		end
 		local when = Moments.SNEEZE
 		if once(at, "ah", since, -0.75) then
-			shout(place, at, "Ah... ah...", 48, { x = -50, size = 1 })
+			shout(place, at, "Ah... ah...", 14, { x = -50, size = 1 })
 			place.Stage.Sound:Play("breath", { at = at.data.home.Position, volume = 1, pitch = 0.6 })
 		end
 		if since >= -0.3 and not at.data.open then
@@ -203,11 +209,11 @@ local sneeze = {
 		end
 		if once(at, "choo", since, when) then
 			local stage = place.Stage
-			shout(place, at, "CHOO!", 26, { x = -10, size = 2 })
+			shout(place, at, "CHOO!", 20, { x = -8, z = -130, size = 2.4, life = 0.4 })
 			stage.Sound:Play("sneeze", { at = at.data.home.Position, volume = 1.3, pitch = 0.55 })
-			stage.Fx:Burst("feathers", at.cframe.Position, { size = 9 })
+			stage.Fx:Burst("feathers", at.cframe * CFrame.new(0, 0, -60), { size = 9 })
 			stage.Fx:Burst("poof", at.data.home * CFrame.new(0, -18, 48), { size = 7 })
-			stage.Fx:Wave(at.cframe.Position, { size = 7, normal = at.cframe.LookVector })
+			stage.Fx:Wave(at.cframe * CFrame.new(0, 0, -40), { size = 7, normal = at.cframe.LookVector })
 			stage.Camera:Kick({ fov = 9 })
 			stage.Buzz("heavy")
 			if Moments.Lift then
@@ -371,10 +377,10 @@ local mobile = {
 
 -- ─── Which one ──────────────────────────────────────────────────────────────────────
 
--- Every flight goes to another height; whoever watches from below sees the same as the flyer.
-function Moments.Pick(way: Any, act: number, many: number): number
-	local n = math.floor((way.Top or 0) * 997 + 0.5) + act * 5
-	return (n * 29 // 7 + n) % many + 1
+-- By the seed of the flight; a way without one is told apart by its height. All who watch it see the same.
+function Moments.Pick(way: Any, act: number, count: number): number
+	local n = way.Seed or math.floor((way.Top or 0) * 997 + 0.5)
+	return Rng.new(Rng.seed(n, "fluff", act)):Int(1, count)
 end
 
 local function act(number: number, z: number, list: { Any }): Any

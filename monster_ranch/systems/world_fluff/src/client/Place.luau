@@ -48,7 +48,7 @@ local function tower(place: Any)
 	for side = -1, 1, 2 do
 		local ear, life = place:Put(
 			"fluff/llama_ear",
-			head * CFrame.new(side * 9 * size, 12 * size, 54 * size) * CFrame.Angles(0, 0, side * -0.3),
+			head * CFrame.new(side * 12 * size, 9 * size, 55 * size) * CFrame.Angles(0, 0, side * -0.95),
 			{
 				scale = size,
 				shadow = false,

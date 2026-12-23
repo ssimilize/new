@@ -156,6 +156,25 @@ return function(t)
 			expect(#c:Problems()).toBe(0)
 		end)
 
+		it("picks its three moments by the seed of the flight, and every combination comes up", function()
+			local c = client()
+			local Moments = c:require(c.systems:FindFirstChild("WorldFilm").Moments)
+			local seen, many = {}, 0
+			for seed = 1, 200 do
+				local key = ""
+				for act = 1, 3 do
+					local choice = Moments.Pick({ Top = 9.4, Seed = seed }, act, 2)
+					expect(choice).toBe(Moments.Pick({ Top = 9.4, Seed = seed }, act, 2))
+					key ..= choice
+				end
+				if not seen[key] then
+					seen[key] = true
+					many += 1
+				end
+			end
+			expect(many).toBe(8)
+		end)
+
 		it("leaves nothing behind after ten rounds", function()
 			local c, Stack = client()
 			local workspace = c.world.workspace

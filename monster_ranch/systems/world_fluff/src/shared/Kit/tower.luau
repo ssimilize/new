@@ -135,7 +135,7 @@ return {
 			bare:Add(face)
 			Wool.on(
 				face,
-				Wool.face(make, 5.4, { half = Wool.LILAC, nose = 0.75, apart = 1.15 }),
+				Wool.face(make, 5.4, { half = Wool.LILAC, nose = 0.75, apart = 1.15, cheek = 1.5 }),
 				0,
 				-4.5,
 				bare,
@@ -165,11 +165,9 @@ return {
 		local Shape = make.Shape
 		local ear =
 			Shape.slab(Shape.Outline.leaf(17, 7.5, 12), 3, { puff = 1.2, rings = 1, colour = Wool.LILAC })
-				:Turn(0, 0, 90)
-				:Move(0, 8, 0)
+				:Move(0, -1, 0)
 		local inner = Shape.slab(Shape.Outline.leaf(12, 4, 8), 0.8, { rings = 1, colour = Wool.PAD })
-			:Turn(0, 0, 90)
-			:Move(0, 7.5, 1.9)
+			:Move(0, 1.5, 1.9)
 		return Wool.done(
 			make,
 			ear,
@@ -188,9 +186,9 @@ return {
 			{ 7, 58 },
 			{ 4, 74 },
 			{ 0, 75 },
-		}, { sides = 14, smooth = 1, colour = Wool.NIGHT }):Paint(function(_, y)
-			return if math.floor(y / 9) % 2 == 0 then Wool.NIGHT else Wool.BLUE
-		end)
+		}, { sides = 14, smooth = 1, colour = Wool.LEMON })
+		cap:Add(Shape.ball(Vector3.new(14, 14, 14), 2):Paint(Wool.CREAM), 0, 78, 0)
+		cap:Bend(115) -- the tip hangs down
 		local brim = Shape.tube(
 			Wool.ring(16, function()
 				return 21
