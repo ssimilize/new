@@ -41,6 +41,8 @@ The desktop app froze and killed every session of the morning. The owner: "do no
   to the lead: write what only Studio can show into your report.
 - Heavy commands take a slot: `python tools/slot.py test lune run scripts/test -- <your specs> --jobs 3`. `tools/shot.py` queues by itself. Keep one command under about a minute; split
   longer ones. Never run the full check: the lead does.
+- Triangles of a system in two seconds, without a test: `lune run scripts/kit -- --of WorldKaiju [part of a name]` (the system's `Name` in `src/client/init.luau`).
+  It prints every recipe with triangles, parts and seconds, names what breaks a limit with WRONG, and the sum against 60,000.
 - You may use up to two helpers at a time (Agent tool) when pieces are truly independent. State model and effort: `yard-builder` (sonnet, high) for clear pieces,
   `yard-builder-hard` (opus, high) for hard ones, `yard-verifier` (sonnet, high) for a fresh pair of eyes. A helper gets one folder of its own. You answer for its work.
 - Do not ask the owner anything and do not stop to report half-way. Decide in the spirit of the pillars, write the decision down (`fathom decide` from PowerShell, or your README), go on.
