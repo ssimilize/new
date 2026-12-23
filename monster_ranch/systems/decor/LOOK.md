@@ -35,5 +35,5 @@ A row in `content/Decor.luau` changes only through the lane.
 
 ## Look
 
-`bash few.sh <world> <id,id,id,id> [<id,...> ...]`: two pieces a picture, every group drawn at the same time. At least four rounds
+`bash systems/decor/look.sh <world> <id,id,id,id> [<id,...> ...]`: two pieces a picture, every group drawn at the same time. At least four rounds
 for each piece: look at the picture itself, write down the worst three things, fix them, look again.

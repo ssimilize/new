@@ -6,8 +6,9 @@ return function(T, Content)
 	local cell = T.integer(-28, 28) -- two studs each, in the frame of the plot
 	return {
 		Actions = {
-			-- One more of this piece for its price in hearts -> { count, hearts }
-			Buy = { args = T.struct({ id = T.key(Content.Decor.ById) }), rate = 4 },
+			-- One more of this piece for its price in hearts -> { count, hearts }. `have`: how many the phone knows of, so
+			-- the same question asked twice over a bad line buys one, not two
+			Buy = { args = T.struct({ id = T.key(Content.Decor.ById), have = T.integer(0, 99) }), rate = 4 },
 			-- One that lies in the chest gets a place -> { slot, x, z, turn }
 			Place = {
 				args = T.struct({

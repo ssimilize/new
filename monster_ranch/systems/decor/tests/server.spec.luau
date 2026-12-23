@@ -19,7 +19,16 @@ return function(t)
 		it("a piece costs hearts once; her own hearts stay with her", function()
 			local h, p, decor, save = start(5)
 			expect(decor:Hearts(p)).toBe(5)
-			expect(h:Call(p, "Decor.Buy", { id = "toon_bouncer" })).toEqual({ count = 2, hearts = 4 })
+			expect(h:Call(p, "Decor.Buy", { id = "toon_bouncer", have = 1 })).toEqual({
+				count = 2,
+				hearts = 4,
+			})
+			-- The answer got lost and the phone asks again: still one, paid once.
+			h:Advance(2)
+			expect(h:Call(p, "Decor.Buy", { id = "toon_bouncer", have = 1 })).toEqual({
+				count = 2,
+				hearts = 4,
+			})
 			expect(h:System("Pets"):Get(p, "staticat").hearts).toBe(5)
 			expect(save.spent).toBe(1)
 			expect(decor:SpendHearts(p, 4.5, "x")).toBe(false)
@@ -33,14 +42,14 @@ return function(t)
 			"no hearts, no piece; a world that is shut sells nothing; nobody orders what does not exist",
 			function()
 				local h, p, _, save = start(0)
-				expect(h:Reject(p, "Decor.Buy", { id = "toon_bouncer" })).toContain("hearts")
+				expect(h:Reject(p, "Decor.Buy", { id = "toon_bouncer", have = 1 })).toContain("hearts")
 				h:System("Pets"):AddHearts(p, "staticat", 50)
 				h:Advance(2)
-				expect(h:Reject(p, "Decor.Buy", { id = "moon_ufo" })).toContain("Fly to its world")
+				expect(h:Reject(p, "Decor.Buy", { id = "moon_ufo", have = 0 })).toContain("Fly to its world")
 				h:Advance(2)
-				h:Reject(p, "Decor.Buy", { id = "toon_castle" })
-				h:Reject(p, "Decor.Buy", { id = "toon_box", count = 99 })
-				h:Reject(p, "Decor.Buy", { id = "toon_box", hearts = 0 })
+				h:Reject(p, "Decor.Buy", { id = "toon_castle", have = 0 })
+				h:Reject(p, "Decor.Buy", { id = "toon_box", have = 0, count = 99 })
+				h:Reject(p, "Decor.Buy", { id = "toon_box", have = 0, hearts = 0 })
 				expect(save.spent).toBe(0)
 				expect(save.owned).toEqual({ toon_bouncer = 1 })
 			end
@@ -73,6 +82,9 @@ return function(t)
 		it("place, move, put away; the count never changes and neighbours see it", function()
 			local h, p, _, save = start(0)
 			local spot = h:Call(p, "Decor.Place", { id = "toon_bouncer", x = 0, z = 8, turn = 2 })
+			h:Advance(2)
+			-- Asked again because the answer got lost: the same one.
+			expect(h:Call(p, "Decor.Place", { id = "toon_bouncer", x = 0, z = 8, turn = 2 })).toEqual(spot)
 			expect(spot).toEqual({ slot = "s1", x = 0, z = 8, turn = 2 })
 			h:Advance(3)
 			local plot = "p" .. h:Session(p, "Ranch").plot
@@ -102,7 +114,7 @@ return function(t)
 				decor:Give(p, "toon_bouncer", 5, "test")
 				h:Advance(1)
 				for _, at in
-					{ { 0, 8 }, { 2, -17 }, { 28, 28 }, { 29, 0 }, { 0.5, 8 }, { 0 / 0, 8 }, { 1e9, 8 } }
+					{ { 1, 8 }, { 2, -17 }, { 28, 28 }, { 29, 0 }, { 0.5, 8 }, { 0 / 0, 8 }, { 1e9, 8 } }
 				do
 					h:Reject(p, "Decor.Place", { id = "toon_bouncer", x = at[1], z = at[2], turn = 0 })
 					h:Advance(1)

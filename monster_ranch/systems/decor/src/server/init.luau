@@ -95,6 +95,9 @@ end
 
 local function buy(player, args)
 	local row = Decor.ById[args.id]
+	if Server:Count(player, args.id) > args.have then
+		return { count = Server:Count(player, args.id), hearts = Server:Hearts(player) } -- bought already, the answer got lost
+	end
 	if not Rules.open(args.id, Highest(player)) then
 		ctx:Fail("Fly to its world first.")
 	end
@@ -121,6 +124,11 @@ end
 
 local function place(player, args)
 	local save = ctx:Section(player)
+	for slot, spot in save.placed do
+		if spot.id == args.id and spot.x == args.x and spot.z == args.z and spot.turn == args.turn then
+			return { slot = slot, x = spot.x, z = spot.z, turn = spot.turn } -- it stands there already, the answer got lost
+		end
+	end
 	if Rules.count(save.placed, args.id) >= Server:Count(player, args.id) then
 		ctx:Fail("That one is not in your chest.")
 	end

@@ -1,0 +1,78 @@
+# Decor
+
+109 things for the ranch, at least twelve for each world, and every one of them does something: when the player runs into it or
+taps it, when a small pet comes, and when a giant steps on it. Pets go to them by themselves. How good they have to look: `LOOK.md`.
+
+## What the player sees
+
+A chest with all things as they look; shut worlds show outlines. One tap puts a thing into the hand, a thumb pushes it over the
+grass seen from above, it always sits on a free place, `Here!` sets it down. A tap picks up what stands. Nothing is ever lost: what
+is put away lies in the chest again. After `Done` the nearest pet runs to the new thing first.
+
+## Rules (`src/shared/Rules.luau`, numbers in `Config.luau`)
+
+| Rule | Numbers |
+|---|---|
+| Grid | cells of 2 studs, -28 to 28 each way, eight directions |
+| Room | a circle for each thing (`size` in content), 0.8 of both circles may not touch; the ranch's own places are kept free |
+| Nearest place | `Rules.near(placed, id, x, z, except)`: a finger is never told "no", the thing goes to the nearest free cell |
+| Most | 40 on the grass, 20 of one kind |
+| Price | hearts, 2 to 12. Hearts of the pets are only counted: what is spent is saved here, no pet ever loses one |
+| Open | the things of a world can be bought once that world is open |
+| Presents | the first thing of a world when it opens, two when its page is full, more from the season |
+
+## Save (version 1)
+
+`{ spent, owned = { [id] = count }, placed = { s1 = { id, x, z, turn } }, seen = { open, pages }, loved = { [line] = food } }`.
+`owned` counts all, also what stands. Neighbours see `global.Ranch.plots.p<n>.decor`, the same as `placed`.
+
+## Actions
+
+| Action | Takes | Answers | Refuses |
+|---|---|---|---|
+| `Buy` | `id, have` (how many the phone knows of) | `count, hearts`; asked twice it buys one | shut world, 20 already, too few hearts |
+| `Place` | `id, x, z, turn` | `slot, x, z, turn`; asked twice it places one | nothing in the chest, 40 stand, no room |
+| `Move` | `slot, x, z, turn` | the same | no such slot, no room |
+| `Away` | `slot` | `slot`, also when it is away already | |
+| `Treat` | `line, food` | `taste, first, hearts` | a pet that does not live here |
+
+Event `Gift { ids, why }`. Topics `Bought Given Placed Loved`. Cues `Played(id, "touch" | "pet" | "giant")`, `Placing(on)`.
+
+## API
+
+```lua
+Decor:Hearts(player): number                    Decor:SpendHearts(player, count, why): boolean      -- the wardrobe pays here too
+Decor:Give(player, id, count, why): number      Decor:Count(player, id): number      Decor:Placed(player)
+-- client
+Decor:Open(world?)      the chest               Decor:Arrange(id?)      look down on the grass, with this thing in the hand
+```
+
+## How a thing works (client)
+
+| File | What it does |
+|---|---|
+| `Acts/<world>.luau` | what each thing does: `{ touch, pet, giant, step, idle, seat ... }`. Pieces of an act: `Acts/Kit.luau` |
+| `World/Piece.luau` | one thing: its parts on springs, runs, throws, sounds, rides |
+| `World/Guest.luau` | whoever plays with it, the player or a pet: rides, is thrown, wears, says |
+| `World/Cast.luau` | pets borrowed from `Pets`; giants leap home before they are given back |
+| `World/Troupe.luau` | all things of one ranch, and the stage the acts talk to |
+| `World/Play.luau` | pets that go to a thing by themselves; a giant now and then |
+| `World/Build.luau` | arranging. `World/Picture.luau`: a thing on a card |
+
+A new thing is a row in `content/Decor.luau`, recipes `<world>/decor_*` in `src/shared/Kit/<world>.luau`, an act, and its name in
+`Text.luau`. `tests/acts_<world>.spec` plays it as player, pet and giant without being told.
+Whatever another system owns may be missing: hats (`Wardrobe`) are left out, pets stay at home without `Pets`.
+All pets go home in the same frame when the picture leaves the ranch (`UI.Hud.Now()`), so the seesaw always gets her jumpers.
+Things of neighbours are built within 105 studs and dropped beyond 135, 30 of each.
+
+## Triangles (`lune run scripts/kit -- <world>/decor`), at most 60,000 for a world
+
+| World | Triangles | World | Triangles |
+|---|---|---|---|
+| toon | 59,587 | painted | 58,605 |
+| jelly | 59,887 | film | 59,647 |
+| clay | 59,949 | fluff | 59,889 |
+| plush | 59,941 | moon | 59,357 |
+| foil | 59,920 | | |
+
+40 things on the grass cost about 1 ms a frame in the mock on this PC, the engine is several times faster.

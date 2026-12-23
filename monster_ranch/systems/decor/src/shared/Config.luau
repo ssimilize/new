@@ -23,6 +23,27 @@ return {
 		{ -40, -6, 9 }, -- pond
 		{ 47, 10, 4 }, -- where the player comes home
 		{ 45, 41, 13 }, -- the wagon, the mirror and the chest (Corner)
+		-- What the ranch itself puts there (systems/ranch, World/Marks.luau): keepsakes, lanterns, ...
+		{ -18, -20, 4 },
+		{ -20, -5, 4 },
+		{ -30, -23, 4 },
+		{ -25, 8, 4 },
+		{ -42, -25, 4 },
+		{ -36, 12, 4 },
+		{ -53, -20, 4 },
+		{ -47, 11, 4 },
+		{ -54.5, 1, 4 },
+		{ 28, 10, 2 },
+		{ 24, -21, 2 },
+		{ -9, -8, 2 },
+		{ 5, 27, 2 },
+		{ 9, -51, 2 },
+		{ 11, -12, 2 }, -- carrot
+		{ 14, 4, 2 }, -- sprinkler
+		{ 31, -19, 2 }, -- sunflower
+		{ 47, -36, 3 }, -- scarecrow
+		{ -3, 51, 5 }, -- treehouse
+		{ -6, -17, 4 }, -- monument
 	},
 	-- ... and boxes { x from, x to, z from, z to }: the ramp, the plank and its place in the air
 	BOXES = { { -58, 34, -43, -25 } },

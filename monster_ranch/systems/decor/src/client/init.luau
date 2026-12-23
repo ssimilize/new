@@ -1,0 +1,174 @@
+--[[
+	Decor, client: the things on the ranch, who plays with them, and how they get there. README.md says what each file does.
+
+	Hears     profile.Decor, global.Ranch.plots, Seesaw.Called, the event Gift
+	Asks      Pets: Body Borrow GiveBack    Wardrobe: Act Try Head    Flight: Busy      all of them may be missing
+	Cues      Played(id, how), Placing(on)
+	API       Decor:Arrange(id?)  Decor:Buy(id, have) -> ok, why    Decor:Open(world?)
+]]
+
+local replicated = game:GetService("ReplicatedStorage")
+local DecorRows = require(replicated.Content.Decor)
+local Live = require(replicated.Packages.Live)
+local Sky = require(replicated.Content.Sky)
+
+local Build = require(script.World.Build)
+local Play = require(script.World.Play)
+local Troupe = require(script.World.Troupe)
+
+local LOST = "Connection problem"
+local IN, OUT = 105, 135 -- studs from the middle of a neighbour's plot: their things are built, and taken away again
+local GUESTS = 30 -- pieces of a neighbour
+
+local Decor = { Name = "Decor", Screens = { "Chest" } } :: any
+
+local ctx: any
+local troupe: any, play: any, build: any
+local mine: string
+local others: { [string]: any } = {}
+local look = 0
+
+-- ─── Neighbours ──────────────────────────────────────────────────────────────────────
+
+local function visit(at: Vector3?)
+	local plots = ctx.Store:Get("global.Ranch.plots") or {}
+	for key, one in others do
+		local far = if at then (one.plot.Position - at).Magnitude else 0
+		if not plots[key] or not plots[key].decor or far > OUT then
+			others[key] = nil
+			one:Destroy()
+		end
+	end
+	if not at then
+		return
+	end
+	for key, row in plots do
+		if key ~= mine and row.decor then
+			local one = others[key]
+			if not one then
+				local plot = Sky.plot(tonumber(string.sub(key, 2)) or 1)
+				if (plot.Position - at).Magnitude > IN then
+					continue
+				end
+				one = Troupe.new(ctx, plot, { most = GUESTS })
+				others[key] = one
+			end
+			if one.row ~= row.decor then
+				one.row = row.decor
+				one:Sync(row.decor)
+			end
+		end
+	end
+end
+
+-- ─── Every frame ─────────────────────────────────────────────────────────────────────
+
+local function step(real: number)
+	local dt = real * ctx.Stage.Time()
+	local beat = ctx.Stage.Beat()
+	build:Step(dt)
+	local at = build:Focus() or troupe.me()
+	troupe:Step(dt, beat, at)
+	play:Step(dt)
+	look -= real
+	if look <= 0 then
+		look = 0.5
+		visit(at)
+	end
+	for _, one in others do
+		one:Step(dt, beat, at)
+	end
+end
+
+local function open()
+	local number = ctx.Store:Get("session.Ranch.plot") or 1
+	mine = "p" .. number
+	troupe = Troupe.new(ctx, Sky.plot(number), { own = true })
+	play = Play.new(ctx, troupe)
+	build = Build.new(ctx, troupe, {
+		chest = function()
+			Decor:Open()
+		end,
+		welcome = function(piece)
+			play:Welcome(piece)
+		end,
+	})
+	local function sync()
+		troupe:Sync(ctx.Store:Get("profile.Decor.placed"))
+	end
+	sync()
+	ctx.Store:Watch("profile.Decor.placed", sync)
+	-- The seesaw needs her now, not in a second.
+	Live.Effect(function()
+		if ctx.UI.Hud.Now() ~= "ranch" then
+			Live.Untrack(function()
+				troupe:Clear()
+			end)
+		end
+	end)
+	ctx:OnStep(step, { name = "World" })
+	ctx.Net:On("Gift", function(news)
+		if #news.ids == 1 then
+			ctx.UI.Toast({
+				Text = { "New in your chest: %s", ctx.UI.Say(DecorRows.ById[news.ids[1]].name) },
+				Icon = "gift",
+				Kind = "good",
+			})
+		else
+			ctx.UI.Toast({
+				Text = { "%s new things in your chest!", #news.ids },
+				Icon = "gift",
+				Kind = "good",
+			})
+		end
+	end)
+	ctx.Bin:Add(function()
+		build:Close()
+		for key, one in others do
+			others[key] = nil
+			one:Destroy()
+		end
+		troupe:Destroy()
+	end)
+end
+
+-- ─── For others ──────────────────────────────────────────────────────────────────────
+
+-- Looks down on the grass, with this piece in the hand.
+function Decor:Arrange(id: string?)
+	if build then
+		build:Open(id)
+	end
+end
+
+function Decor:Open(world: string?)
+	ctx.Router:Open("Chest", { world = world })
+end
+
+-- Waits for the answer. `have`: how many she had when she asked, so a lost answer never costs twice.
+function Decor:Buy(id: string, have: number): (boolean, any)
+	local ok, data
+	for try = 1, 3 do
+		ok, data = ctx.Net:Request("Buy", { id = id, have = have })
+		if ok or string.sub(tostring(data), 1, #LOST) ~= LOST then
+			break
+		end
+		task.wait(0.4 * try)
+	end
+	return ok, data
+end
+
+-- For scenes and specs.
+function Decor:_parts(): any
+	return { troupe = troupe, play = play, build = build, others = others }
+end
+
+function Decor.Init(context: any)
+	ctx = context
+end
+
+function Decor.Start()
+	ctx.Store:WhenReady(open)
+end
+
+return Decor
