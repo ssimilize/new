@@ -1,0 +1,1154 @@
+--[[
+	Critter: one pet. The public methods are listed in init.luau; the methods with an underscore belong to World.
+
+	Two halves. `_move(dt)` runs every frame and says where she is: walking, following, leaping, growing. `_pose(dt)`
+	runs as often as her size on the screen is worth and says what her body does: it adds up breathing, steps, acts and
+	looking (Moves, Acts), lets Pose write the bones, and puts everything that hangs on her in its place.
+	All parts of a pet are anchored; what moves goes through one BulkMoveTo for all pets (World).
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Laws = require(ReplicatedStorage.Content.Laws)
+local Lines = require(ReplicatedStorage.Content.Lines)
+local Coats = require(ReplicatedStorage.Content.Coats)
+local Spring = require(ReplicatedStorage.Packages.Spring)
+
+local Acts = require(script.Parent.Acts)
+local Handle = require(script.Parent.Handle)
+local Looks = require(script.Parent.Looks)
+local Moves = require(script.Parent.Moves)
+local Pose = require(script.Parent.Pose)
+local Rig = require(script.Parent.Rig)
+local Show = require(script.Parent.Show)
+local Wear = require(script.Parent.Wear)
+
+local Critter = {}
+Critter.__index = Critter
+
+local v3, cf3 = Vector3.new, CFrame.new
+local clamp, sqrt, max, min, abs, exp = math.clamp, math.sqrt, math.max, math.min, math.abs, math.exp
+local sin, cos, atan2, pi = math.sin, math.cos, math.atan2, math.pi
+local TAU, ZERO = 2 * pi, Vector3.zero
+local GRAVITY = 60 -- of the leaps she decides on herself; told jumps take the time they are given
+
+local MOODS = { -- joy: tail and little hops; droop: how low the head hangs; lids: how far they are shut
+	calm = { joy = 0, droop = 0, lids = 0, quick = 1 },
+	happy = { joy = 0.6, droop = -0.06, lids = 0, quick = 1.1 },
+	excited = { joy = 1, droop = -0.1, lids = 0, quick = 1.3 },
+	hungry = { joy = 0.3, droop = 0.05, lids = 0, quick = 1.05 },
+	sleepy = { joy = 0, droop = 0.22, lids = 0.45, quick = 0.75 },
+	sad = { joy = 0, droop = 0.32, lids = 0.2, quick = 0.8 },
+	scared = { joy = 0, droop = 0.12, lids = 0, quick = 1.5 },
+	proud = { joy = 0.35, droop = -0.16, lids = 0.12, quick = 0.9 },
+}
+
+local function wrap(angle: number): number
+	return (angle + pi) % TAU - pi
+end
+
+local function yawOf(cf: CFrame): number
+	local look = cf.LookVector
+	return atan2(-look.X, -look.Z)
+end
+
+local function smooth(u: number): number
+	u = clamp(u, 0, 1)
+	return u * u * (3 - 2 * u)
+end
+
+-- ─── Birth and end ───────────────────────────────────────────────────────────────────
+
+function Critter.new(world, options)
+	world.made += 1
+	local line = options.line
+	local kg = options.kg or (if options.form then Laws.FORMS[options.form].kg * 1.6 + 20 else 20)
+	local form = options.form or Laws.form(kg)
+	local rng = world.rng
+	local self = setmetatable({
+		world = world,
+		id = world.made,
+		line = line,
+		row = Lines.ById[line],
+		form = form,
+		kg = kg,
+		own = options.own ~= false,
+		detail = options.detail, -- "full" or "light" keeps it that way
+		still = options.still == true, -- no ideas of her own
+		quiet = options.quiet == true, -- no sound, dust or shaking ground
+		portrait = options.portrait, -- in a frame: true, then her Picture
+		level = nil :: string?,
+		every = 1 / 60,
+		since = rng:Next() / 30,
+		place = CFrame.identity,
+		placed = false,
+		moved = true,
+		speed = 0,
+		turn = 0,
+		mood = MOODS.calm,
+		moodName = "calm",
+		acts = {},
+		squashX = 0,
+		squashV = 0,
+		shrink = 1,
+		override = options.size,
+		parts = {},
+		locals = {},
+		count = 0,
+		hitLocal = CFrame.identity,
+		anchors = {},
+		held = {},
+		gone = false,
+	}, Critter) :: any
+	assert(self.row, "Critters: there is no line called " .. tostring(line))
+
+	self.model = Instance.new("Model")
+	self.model.Name = line
+	-- What is touched and looked for: the body itself is left out of ray casts, they would hit its rest pose.
+	local hit = Instance.new("Part")
+	hit.Name = "Hit"
+	hit.Transparency = 1
+	hit.Anchored = true
+	hit.CanCollide, hit.CanTouch = false, false
+	hit.CanQuery = true
+	hit.CastShadow = false
+	hit.Parent = self.model
+	self.model.PrimaryPart = hit
+	self.hit = hit
+
+	self.body = {
+		t = rng:Next() * 40,
+		seed = rng:Next(),
+		wing = rng:Next() * TAU,
+		flap = 0,
+		phase = rng:Next(),
+		run = 0,
+		leap = 1,
+		way = 0,
+		yaw = 0,
+		pitch = 0,
+		tilt = 0,
+		joy = 0,
+		happy = 0,
+		lidL = 0,
+		lidR = 0,
+		beat = 0,
+		mouthful = 1,
+		gulp = { -99, -99, -99 },
+		full = false,
+		force = ZERO,
+		twist = 0,
+		coarse = 0.004,
+	}
+	self.yawV, self.pitchV, self.tiltTo = 0, 0, 0
+	self.nextLook = rng:Next() * 2
+	self.nextBlink = rng:Next() * 3
+	self.blinkAt = -9
+	self.nextIdea = 4 + rng:Next() * 9
+	self.gulpSlot = 1
+
+	self:_wearForm(form)
+	self.height, self.heightV = self:_wanted(), 0
+	self:_scale()
+
+	self.looks = Looks.new(self)
+	self.wear = Wear.new(self)
+	self.coat = options.coat and Coats.ById[options.coat]
+	self.rank = options.rank or 0
+	self.outfit = options.outfit or {}
+	self.looks:Coat(self.coat)
+	self.wear:Dress()
+	self.model.Parent = options.parent or world.folder
+	self:_level(options.detail or "full")
+	if options.mood then
+		self:Mood(options.mood)
+	end
+	return self
+end
+
+-- Everything that belongs to a form: the rig and room for its bones.
+function Critter:_wearForm(form: number)
+	self.form = form
+	self.name = Rig.formOf(self.line, form)
+	local rig = Rig.get(self.name)
+	self.rig = rig
+	local b = self.body
+	b.rig = rig
+	local n = rig.n
+	b.r, b.o = table.create(n, ZERO), table.create(n, ZERO)
+	b.lastR, b.lastE = table.create(n, ZERO), table.create(n, ZERO)
+	b.at = table.create(n, CFrame.identity)
+	local legs = #rig.legs
+	b.fz, b.fy, b.fc, b.free =
+		table.create(legs, 0), table.create(legs, 0), table.create(legs, 0), table.create(legs, 0)
+	b.softX, b.softV = table.create(#rig.soft, ZERO), table.create(#rig.soft, ZERO)
+	b.scale, b.kWritten, b.kBuilt, b.resized = Vector3.one, 0, 1, true
+	b.pivot = v3(0, rig.low.Y + rig.tall * 0.4, 0)
+	b.bones = nil
+	b.body = CFrame.identity
+	Pose.clear(b)
+	for i = 1, #rig.core do
+		b.at[rig.core[i]] = cf3(rig.p[rig.core[i]])
+	end
+	self.lag, self.roWas = ZERO, ZERO
+	self.settle = true
+	self.refit = self.portrait ~= nil
+	self.walkSpeed, self.runSpeed = Moves.speeds(rig)
+end
+
+function Critter:_wanted(): number
+	return self.override or Laws.bodyStuds(self.kg)
+end
+
+function Critter:_scale()
+	local h = self.height * self.shrink
+	self.body.k = h * self.rig.scale / self.rig.tall
+	-- Big is slow: everything that swings or steps goes with the root of the height, like real legs do.
+	local pace = clamp(sqrt(3 / max(self.height, 0.1)), 0.26, 1.35)
+	self.pace = pace * (if self.form == 4 then 0.85 else 1)
+	self.body.pace = self.pace
+end
+
+function Critter:Destroy()
+	if self.gone then
+		return
+	end
+	self.gone = true
+	for _, act in self.acts do
+		act.handle:_finish(true)
+	end
+	table.clear(self.acts)
+	if self.goal and self.goal.handle then
+		self.goal.handle:_finish(true)
+	end
+	if self.show then
+		Show.stop(self)
+	end
+	self.wear:Destroy()
+	self.looks:Destroy()
+	self:_openEyes()
+	self.world:Forget(self)
+	self.model:Destroy()
+	table.clear(self.parts)
+	table.clear(self.held)
+	self.body.bones = nil
+end
+
+-- ─── The mesh ────────────────────────────────────────────────────────────────────────
+
+-- level: "full", "light" or "off".
+function Critter:_level(level: string)
+	if self.level == level then
+		return
+	end
+	self.level = level
+	self.body.full = level == "full"
+	self.settle = true
+	self:_drop()
+	if level == "off" then
+		self:_openEyes()
+		self.model.Parent = nil
+		self.away = true
+	elseif self.away then
+		self.away = false
+		self.model.Parent = self.home or self.world.folder
+	end
+	self.looks:Level(level)
+	self.wear:Level(level)
+	if level ~= "off" then
+		self:_fetch()
+	end
+end
+
+function Critter:_drop()
+	if self.mesh then
+		self.mesh:Destroy()
+		self.mesh = nil
+		self.body.bones = nil
+	end
+end
+
+function Critter:_fetch()
+	local name, light = self.name, self.level == "light"
+	local meshes = self.world.meshes
+	local function put(template)
+		if self.gone or self.name ~= name or self.level == "off" or (self.level == "light") ~= light then
+			return
+		end
+		if self.mesh then
+			return
+		end
+		local b = self.body
+		local mesh, bones = meshes:Clone(template, name, b.k)
+		self.mesh = mesh
+		mesh.CastShadow = not light or self.height > 6
+		b.bones, b.kBuilt = bones, b.k
+		for i = 1, self.rig.n do
+			b.lastR[i], b.lastE[i] = ZERO, ZERO
+		end
+		b.resized = true
+		self.fresh = true
+		self.looks:Paint()
+		if self.egg then
+			self.egg:Destroy()
+			self.egg = nil
+			self:Squash(-0.14) -- she hatches out of the blob with a wobble
+		end
+		if self.hidden then
+			mesh.Transparency = 1
+		end
+		mesh.Parent = self.model
+	end
+	local template = meshes:Get(name, light, put)
+	if template then
+		put(template)
+	elseif not self.egg and not self.mesh then
+		self.egg = Wear.egg(self)
+	end
+end
+
+-- ─── Where she is ────────────────────────────────────────────────────────────────────
+
+function Critter:Place(cframe: CFrame)
+	local far = (cframe.Position - self.place.Position).Magnitude
+	if not self.placed or far > 4 * self.height + 8 then
+		self.settle = true -- a jump cut: nothing swings after it
+	end
+	self.placed = true
+	self.place = cframe
+	self.moved = true
+	return self
+end
+
+function Critter:_endWalk(cut: boolean)
+	local goal = self.goal
+	self.goal = nil
+	if goal and goal.handle then
+		goal.handle:_finish(cut)
+	end
+end
+
+function Critter:WalkTo(position: Vector3, options)
+	options = options or {}
+	self:_endWalk(true)
+	local handle
+	handle = Handle.new(function()
+		if self.goal and self.goal.handle == handle then
+			self.goal = nil
+		end
+	end)
+	self.follow = nil
+	self.goal = { at = position, speed = options.speed, face = options.face, handle = handle }
+	self:_calm()
+	return handle
+end
+
+function Critter:Follow(target, distance: number?)
+	self:_endWalk(true)
+	self.follow =
+		{ target = target, distance = distance or self.height * 0.8 + 4, side = self.body.seed * TAU }
+	return self
+end
+
+function Critter:Stop()
+	self.follow = nil
+	self.facing = nil
+	self:_endWalk(true)
+	self:_calm()
+	return self
+end
+
+-- Turns on the spot until she faces it.
+function Critter:Face(target)
+	local at = self.world:Where(target)
+	if at then
+		local d = at - self.place.Position
+		self.facing = atan2(-d.X, -d.Z)
+	end
+	return self
+end
+
+-- Ends the acts that have no end of their own (sleep, sit, dance ...).
+function Critter:_calm()
+	for _, act in self.acts do
+		if not act.seconds and not act.stopping then
+			act.stopping = true
+			act.handle:_finish(true)
+		end
+	end
+end
+
+function Critter:_walk(dt: number)
+	local place, h = self.place, self.height
+	local root = sqrt(3 * h) -- speed grows with the root of the height
+	local slow, fast = self.walkSpeed * root, self.runSpeed * root
+	local follow = self.follow
+	local goal = self.goal
+	if follow then
+		local at = self.world:Where(follow.target)
+		if at then
+			local away = place.Position - at
+			local flat = v3(away.X, 0, away.Z)
+			local dist = flat.Magnitude
+			if self.goal == nil and dist > follow.distance * 1.35 + 1 then
+				goal = { at = at }
+				self.goal = goal
+				self:_calm()
+			end
+			if goal then
+				-- A place of her own around the target, so a team does not stand inside itself.
+				local side = follow.side
+				goal.at = at + v3(cos(side), 0, sin(side)) * follow.distance * 0.75
+				goal.speed = clamp((goal.at - place.Position).Magnitude * 1.1, slow, max(fast * 1.8, 20))
+			end
+		end
+	end
+
+	local yaw = yawOf(place)
+	local want, diff, dist, aim = 0, 0, 0, ZERO
+	if goal then
+		local d = goal.at - place.Position
+		aim = v3(d.X, 0, d.Z)
+		dist = aim.Magnitude
+		if dist < 0.01 * h + 0.005 then
+			self.place = cf3(goal.at) * CFrame.Angles(0, yaw, 0)
+			self.moved = true
+			self.speed = 0
+			if goal.face then
+				self:Face(goal.face)
+			end
+			self:_endWalk(false)
+			return
+		end
+		diff = wrap(atan2(-aim.X, -aim.Z) - yaw)
+		local speed = goal.speed
+		want = if speed == "run" then fast elseif type(speed) == "number" then speed else slow
+		want *= clamp(cos(diff) * 1.6 - 0.35, 0, 1)
+		want = min(want, sqrt(2 * want * 2.2 * self.pace * dist) + 0.02 * h)
+	elseif self.facing then
+		diff = wrap(self.facing - yaw)
+		if abs(diff) < 0.02 then
+			self.facing = nil
+			diff = 0
+		end
+	end
+	self.speed += (want - self.speed) * (1 - exp(-dt * (if want > self.speed then 5 else 9) * self.pace))
+	local rate = clamp(diff * 5, -4.5, 4.5) * self.pace
+	self.turn += (rate - self.turn) * (1 - exp(-dt * 12))
+	if goal == nil and self.facing == nil and abs(self.turn) < 0.01 then
+		self.turn = 0
+	end
+	local turned = self.turn * dt
+	if abs(turned) > abs(diff) and turned * diff > 0 then
+		turned = diff
+	end
+	local step = if goal then min(self.speed * dt, dist) else 0
+	if goal == nil then
+		self.speed *= exp(-dt * 12)
+		if self.speed < 0.01 then
+			self.speed = 0
+		end
+	end
+	if step > 0 or turned ~= 0 then
+		yaw += turned
+		local position = place.Position
+		if step > 0 and goal then
+			-- Along her nose; close to the goal straight to it, so she arrives instead of circling.
+			local near = clamp(1.4 - dist / (1.5 * h), 0, 1)
+			local way = (v3(-sin(yaw), 0, -cos(yaw)):Lerp(aim / dist, near)).Unit
+			position += way * step + v3(0, (goal.at.Y - position.Y) * min(1, step / dist), 0)
+		end
+		self.place = cf3(position) * CFrame.Angles(0, yaw, 0)
+		self.moved = true
+	end
+
+	-- The step belongs to the way she makes, not to time: that is what keeps the feet where they stand.
+	local b = self.body
+	b.run = clamp((self.speed - slow) / max(0.01, fast - slow), 0, 1)
+	b.leap = max(1, self.speed / fast)
+	local before = b.phase
+	local walking = clamp(self.speed / (0.25 * slow), 0, 1)
+	local treading = if walking < 1
+		then min(1, abs(self.turn) * 0.6 / self.pace) * (1 - walking) * 0.55
+		else 0
+	self.gait = max(walking, treading)
+	b.way = if self.gait > 0 then walking / self.gait else 0
+	if step > 0 then
+		b.phase += min(step / (Moves.stride(self.rig, b.run, b.leap) * b.k), dt * 4)
+	elseif treading > 0.02 then
+		b.phase += dt * 1.6 * self.pace
+	end
+	if b.phase ~= before then
+		local falls = Moves.footfalls(self.rig.kind, before, b.phase)
+		if falls > 0 and walking > 0.5 then
+			self.world:Cue("step", self, 0.35 + 0.4 * b.run)
+		end
+		if b.phase > 1e4 then
+			b.phase %= 1
+		end
+	end
+end
+
+-- ─── Leaping ─────────────────────────────────────────────────────────────────────────
+
+function Critter:_startJump(act, options)
+	local from = options.from or self.place.Position
+	local to = options.to or (self.place * cf3(0, 0, -self.height * 1.2)).Position
+	local flat = v3(to.X - from.X, 0, to.Z - from.Z)
+	local up = options.height or (self.height * 0.8 + flat.Magnitude * 0.2)
+	local apex = max(from.Y, to.Y) + up
+	local rise, fall = sqrt(apex - from.Y), sqrt(max(0, apex - to.Y))
+	local seconds = options.seconds
+	local crouch = options.crouch
+	if not seconds then
+		crouch = crouch or 0.42 / sqrt(self.pace)
+		seconds = crouch + (rise + fall) * sqrt(2 / GRAVITY)
+	end
+	crouch = clamp(crouch or min(seconds * 0.3, 0.42 / sqrt(self.pace)), 0, seconds * 0.8)
+	local air = max(1e-3, seconds - crouch)
+	self:_endWalk(true)
+	self.follow, self.facing = nil, nil
+	self.speed, self.turn = 0, 0
+	act.seconds = seconds
+	act.jump = {
+		start = self.place.Position,
+		from = from,
+		to = to,
+		apex = apex,
+		crouch = crouch,
+		up = max(1e-3, air * rise / max(1e-4, rise + fall)),
+		down = max(1e-3, air * fall / max(1e-4, rise + fall)),
+		yaw0 = yawOf(self.place),
+		yaw = if options.face
+			then atan2(-(options.face - from).X, -(options.face - from).Z)
+			elseif flat.Magnitude > 0.05 then atan2(-flat.X, -flat.Z)
+			else yawOf(self.place),
+	}
+	act.wait, act.rise, act.fall = 0, 0, 0
+	act.nose = clamp((apex - from.Y) / (flat.Magnitude + 0.1), 0.25, 1)
+end
+
+function Critter:_leap(act, dt: number)
+	local j = act.jump
+	act.t += dt
+	local t = act.t
+	if t >= act.seconds then
+		-- Lands exactly where and when she was told to; the rest of this frame is already the landing.
+		self.place = cf3(j.to) * CFrame.Angles(0, j.yaw, 0)
+		self.moved, self.now = true, true
+		act.fall = 1
+		self:_end(act, false)
+		self:_landed(act.options, t - act.seconds, 2 * (j.apex - j.to.Y) / j.down)
+		return
+	end
+	local yaw = j.yaw0 + wrap(j.yaw - j.yaw0) * smooth(t / max(1e-3, j.crouch * 0.6))
+	local at
+	if t < j.crouch then
+		act.wait = t / j.crouch
+		at = j.start:Lerp(j.from, smooth(act.wait * 1.6))
+	else
+		local s = t - j.crouch
+		act.away = s * self.pace
+		if act.wait < 1 then
+			act.wait = 1
+			self.now = true
+			self:Squash(0.16)
+			self.world:Cue("jump", self, 0.6)
+		end
+		local along = j.from:Lerp(j.to, s / (j.up + j.down))
+		local y
+		if s < j.up then
+			act.rise = max(1e-3, s / j.up)
+			y = j.apex - (j.apex - j.from.Y) * (1 - s / j.up) ^ 2
+		else
+			act.rise, act.fall = 1, (s - j.up) / j.down
+			y = j.apex - (j.apex - j.to.Y) * act.fall ^ 2
+		end
+		at = v3(along.X, y, along.Z)
+	end
+	self.place = cf3(at) * CFrame.Angles(0, yaw, 0)
+	self.moved = true
+end
+
+-- speed: how fast she hit the ground.
+function Critter:_landed(options, late: number, speed: number)
+	local force = options.force or clamp(speed / (7 * sqrt(self.height)), 0.3, 1)
+	if options.land ~= false then
+		local act = self:_begin("land", { force = force })
+		act.t = late
+	end
+	self:Squash(0.52 * force)
+	self.world:Cue("land", self, force, options.show)
+end
+
+-- ─── Acting ──────────────────────────────────────────────────────────────────────────
+
+function Critter:_begin(name: string, options)
+	local spec = Acts.list[name]
+	assert(spec, "Critters: she cannot " .. tostring(name))
+	for _, act in self.acts do
+		if not act.stopping then
+			act.stopping = true
+			act.handle:_finish(true)
+		end
+	end
+	local act
+	act = {
+		name = name,
+		spec = spec,
+		options = options,
+		t = 0,
+		w = 0,
+		seconds = options.seconds or (spec.seconds and spec.seconds / self.pace ^ 0.8),
+		force = options.force,
+		side = options.side,
+		mark = 1,
+		heard = 1,
+		handle = Handle.new(function()
+			act.stopping = true
+		end),
+	}
+	if name == "jump" then
+		self:_startJump(act, options)
+	end
+	if spec.cue then
+		self.world:Cue(spec.cue, self, 0.5)
+	end
+	table.insert(self.acts, act)
+	if #self.acts > 3 then
+		table.remove(self.acts, 1)
+	end
+	self.since = 1 -- show the first moment of it at once
+	return act
+end
+
+function Critter:_end(act, cut: boolean)
+	act.stopping = true
+	act.handle:_finish(cut)
+end
+
+function Critter:Do(name: string, options)
+	options = options or {}
+	if self.goal and name ~= "eat" and name ~= "wave" then
+		self:_endWalk(true)
+	end
+	if options.from and name == "eat" then
+		self:LookAt(options.from)
+		self.fed = true
+	end
+	return self:_begin(name, options).handle
+end
+
+-- Is she doing this right now?
+function Critter:Doing(): string?
+	for i = #self.acts, 1, -1 do
+		if not self.acts[i].stopping then
+			return self.acts[i].name
+		end
+	end
+	return nil
+end
+
+-- A mouthful: from the mouth down to the belly. size 1 is a normal one.
+function Critter:Gulp(size: number?)
+	local b = self.body
+	b.gulp[self.gulpSlot] = b.t
+	b.mouthful = clamp(size or 1, 0.3, 2)
+	self.gulpSlot = self.gulpSlot % 3 + 1
+	self.world:Cue("gulp", self, 0.5)
+	return self
+end
+
+-- Positive presses her flat, negative pulls her tall; she springs back by herself.
+function Critter:Squash(amount: number)
+	self.squashV -= amount * 3 * self.pace * TAU * 1.95
+	self.now = true
+	return self
+end
+
+function Critter:Mood(name: string)
+	self.mood = MOODS[name] or MOODS.calm
+	self.moodName = if MOODS[name] then name else "calm"
+	return self
+end
+
+function Critter:LookAt(target)
+	self.looking = target
+	self.fed = false
+	self.nextLook = 0
+	return self
+end
+
+-- ─── Growing ─────────────────────────────────────────────────────────────────────────
+
+function Critter:Grow(kg: number, seconds: number?)
+	if kg > self.kg * 1.02 then
+		self.world:Cue("grow", self, 0.3)
+	end
+	self.kg = kg
+	self.override = nil
+	return self:_growTo(seconds)
+end
+
+-- A height of its own whatever she weighs (small on the player's back, real size for a trick); nil: the real one again.
+function Critter:Resize(studs: number?, seconds: number?)
+	self.override = studs
+	return self:_growTo(seconds)
+end
+
+function Critter:_growTo(seconds: number?)
+	seconds = seconds or 0.6
+	if seconds <= 0 then
+		self.height, self.heightV = self:_wanted(), 0
+		self.growing = nil
+	else
+		self.growing = 1.15 / seconds
+	end
+	self:_scale()
+	self.moved = true
+	return self
+end
+
+function Critter:Evolve(form: number, options)
+	return Show.start(self, form, options or {})
+end
+
+-- ─── Things on her ───────────────────────────────────────────────────────────────────
+
+function Critter:Anchor(name: string): Attachment
+	local anchor = self.anchors[name]
+	if not anchor then
+		assert(self.rig.marks[name], "Critters: there is no anchor called " .. tostring(name))
+		anchor = Instance.new("Attachment")
+		anchor.Name = name
+		anchor.Parent = self.hit
+		self.anchors[name] = anchor
+		self.now = true
+		self:_anchor(name, anchor)
+	end
+	return anchor
+end
+
+-- The anchor's place, in studs from where she stands. Its -z looks the way the pet looks, its y out of the body.
+function Critter:Local(name: string): CFrame
+	return Pose.mark(self.body, self.rig.marks[name] or self.rig.marks.back)
+end
+
+function Critter:_anchor(name: string, anchor: Attachment)
+	anchor.CFrame = self.hitLocal:ToObjectSpace(self:Local(name))
+end
+
+-- Holds a part, a model or an effect at an anchor until the returned function is called. offset: from the anchor.
+function Critter:Attach(instance: Instance, name: string, offset: CFrame?): () -> ()
+	offset = offset or CFrame.identity
+	local held = { instance = instance, name = name, parts = {}, offsets = {} }
+	if instance:IsA("PVInstance") then
+		local pivot = (instance :: PVInstance):GetPivot()
+		local list = instance:GetDescendants()
+		table.insert(list, instance)
+		for _, part in list do
+			if part:IsA("BasePart") then
+				part.Anchored = true
+				part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+				table.insert(held.parts, part)
+				table.insert(held.offsets, offset * pivot:ToObjectSpace(part.CFrame))
+			end
+		end
+		instance.Parent = self.model
+	else
+		instance.Parent = self:Anchor(name)
+	end
+	self.held[held] = true
+	self.now = true
+	return function()
+		if self.held[held] then
+			self.held[held] = nil
+			instance.Parent = nil
+		end
+	end
+end
+
+function Critter:Bounds(): (CFrame, Vector3)
+	local size = self.rig.size * self.body.k * self.body.scale
+	return self.place * self.hitLocal, size
+end
+
+function Critter:Dress(outfit)
+	self.outfit = outfit or {}
+	self.wear:Dress()
+	self.wear:Level(self.level)
+	self.now = true
+	self.refit = self.portrait ~= nil
+	return self
+end
+
+function Critter:Coat(id: string?)
+	self.coat = id and Coats.ById[id]
+	self.looks:Coat(self.coat)
+	self.looks:Level(self.level)
+	self.looks:Paint()
+	self.now = true
+	return self
+end
+
+function Critter:Rank(rank: number)
+	self.rank = rank
+	return self:Dress(self.outfit)
+end
+
+-- For what hangs on her: this part goes there with her from now until the next pose. In studs from her place.
+function Critter:_put(part: BasePart, at: CFrame)
+	local count = self.count + 1
+	self.count = count
+	self.parts[count], self.locals[count] = part, at
+end
+
+-- ─── Every frame ─────────────────────────────────────────────────────────────────────
+
+function Critter:_move(dt: number)
+	local leaping = false
+	for i = 1, #self.acts do
+		local act = self.acts[i]
+		if act and act.jump and not act.stopping then
+			leaping = true
+			self:_leap(act, dt)
+		end
+	end
+	if self.show then
+		Show.step(self, dt)
+	elseif self.growing then
+		local goal = self:_wanted()
+		-- Swells a little too far and settles.
+		self.height, self.heightV = Spring.solve(self.height, self.heightV, goal, self.growing, 0.55, dt)
+		if abs(self.height - goal) < goal * 0.002 and abs(self.heightV) < goal * 0.01 then
+			self.height, self.heightV, self.growing = goal, 0, nil
+		end
+		self:_scale()
+		self.moved = true
+	end
+	if self.spin then -- a portrait on its turntable
+		self.place *= CFrame.Angles(0, self.spin * dt, 0)
+		self.moved = true
+	end
+	if not leaping then
+		if self.goal or self.follow or self.facing or self.speed > 0 or self.turn ~= 0 then
+			self:_walk(dt)
+		else
+			self.gait = 0
+		end
+	else
+		self.gait = 0
+	end
+end
+
+-- Where she looks: at what she was told to, or at what is interesting right now.
+function Critter:_look(dt: number, weight: number)
+	local b, world = self.body, self.world
+	local target = self.looking
+	self.nextLook -= dt
+	if not target then
+		if self.nextLook <= 0 then
+			self.nextLook = 1.4 + world.rng:Next() * 3 / self.mood.quick
+			self.seen = world:Interest(self)
+			self.tiltTo = if world.rng:Next() < 0.3 then (world.rng:Next() - 0.5) * 0.7 else 0
+			if world.rng:Next() < 0.6 then
+				self.blinkAt = b.t -- eyes shut while the head turns
+			end
+		end
+		target = self.seen
+	end
+	local yaw, pitch = 0, 0
+	local at = target and world:Where(target)
+	if at then
+		local d = self.place:PointToObjectSpace(at) - v3(0, self.height * 0.72, -self.rig.size.Z * b.k * 0.3)
+		yaw = atan2(-d.X, -d.Z)
+		pitch = atan2(d.Y, sqrt(d.X * d.X + d.Z * d.Z) + 0.3 * self.height)
+		if abs(yaw) > 1.75 and self.looking and self.gait == 0 and #self.acts == 0 and not self.still then
+			self.facing = yawOf(self.place) + yaw * 0.7
+		elseif abs(yaw) > 2.2 then
+			yaw = 0
+		end
+		yaw = clamp(yaw, -1.2, 1.2)
+		pitch = clamp(pitch, -0.95, 0.75)
+	end
+	-- The head of a big one arrives last.
+	local quick = 1.9 * self.pace * self.mood.quick
+	b.yaw, self.yawV = Spring.solve(b.yaw, self.yawV, yaw, quick, 0.72, dt)
+	b.pitch, self.pitchV = Spring.solve(b.pitch, self.pitchV, pitch, quick, 0.8, dt)
+	self.tilted = (self.tilted or 0) + (self.tiltTo - (self.tilted or 0)) * (1 - exp(-dt * 5 * self.pace))
+	b.tilt += self.tilted * weight
+	Moves.gaze(b, weight)
+end
+
+-- What the air and her own speed do to everything that hangs.
+function Critter:_forces(dt: number)
+	local b, h = self.body, self.height
+	local at = self.place.Position
+	if self.settle or dt <= 0 or not self.was then
+		self.was, self.yawWas = at, yawOf(self.place)
+		self.lag, self.roWas = ZERO, b.ro
+		b.force, b.twist = ZERO, 0
+		return
+	end
+	local unit = 1 / (4 * sqrt(h))
+	local v = self.place:VectorToObjectSpace(at - self.was) * (unit / dt)
+	v += (b.ro - self.roWas) * (0.6 * h * unit / dt)
+	self.lag += (v - self.lag) * (1 - exp(-dt * 7 * self.pace))
+	local force = (self.lag - v) * 0.95 - v * 0.24
+	local size = force.Magnitude
+	b.force = if size > 1.9 then force * (1.9 / size) else force
+	local yaw = yawOf(self.place)
+	b.twist = clamp(-wrap(yaw - self.yawWas) / dt * 0.16, -1, 1)
+	self.was, self.yawWas, self.roWas = at, yaw, b.ro
+end
+
+function Critter:_pose(dt: number)
+	local b, rig, world = self.body, self.rig, self.world
+	local pace, mood = self.pace, self.mood
+	b.t += dt * pace * mood.quick
+	b.wing += dt * TAU * b.flap * sqrt(pace)
+	b.flap = 0
+	b.lidL, b.lidR, b.happy, b.tilt = mood.lids, mood.lids, 0, 0
+	b.joy += (mood.joy - b.joy) * (1 - exp(-dt * 3))
+	b.beat = world:Beat()
+	local quality = world.quality
+	b.coarse = if self.height > 12 or quality > 1 then 0.003 else 0.006
+	Pose.clear(b)
+
+	-- What the acts leave to standing, walking and looking.
+	local free, gaze = 1, 1
+	local acts = self.acts
+	for i = #acts, 1, -1 do
+		local act = acts[i]
+		local spec = act.spec
+		if not act.jump then
+			act.t += dt
+			if act.seconds and act.t >= act.seconds and not act.stopping then
+				self:_end(act, false)
+			end
+		end
+		local quick = if act.name == "land" or act.name == "jump" then 16 else 6.5 * sqrt(pace)
+		act.w = clamp(act.w + (if act.stopping then -dt else dt) * quick, 0, 1)
+		if act.stopping and act.w <= 0 then
+			table.remove(acts, i)
+		else
+			local w = smooth(act.w)
+			free *= 1 - (spec.own or 0) * w
+			gaze *= 1 - (1 - (spec.gaze or 0)) * w
+			b.joy = max(b.joy, (spec.joy or 0) * w)
+		end
+	end
+	local clips = rig.body.clips
+	local gait = self.gait or 0
+	if clips and clips.idle then
+		Moves.clip(b, clips.idle, b.t / clips.idle.seconds, free * (1 - gait))
+	else
+		Moves.life(b, max(0.12, free) * (1 - 0.75 * gait))
+	end
+	if gait > 0.01 then
+		local clip = clips and (if b.run > 0.5 then clips.run or clips.walk else clips.walk)
+		if clip then
+			Moves.clip(b, clip, b.phase, gait * free)
+		else
+			Moves.walk[rig.kind](b, gait * free)
+		end
+	end
+	for i = 1, #acts do
+		local act = acts[i]
+		local seconds = act.seconds
+		local u = if seconds then min(1, act.t / seconds) else act.t * pace
+		local clip = clips and clips[act.name]
+		if clip then
+			Moves.clip(b, clip, if seconds then u else act.t / clip.seconds, smooth(act.w))
+		else
+			act.spec.pose(b, smooth(act.w), u, act.t * pace, act)
+		end
+		local mark = act.spec.marks and act.spec.marks[act.mark]
+		if mark and u >= mark and not act.stopping then
+			act.mark += 1
+			self:_mark(act.name)
+		end
+		local every = act.spec.every
+		if every and not act.stopping and act.t * pace >= act.heard * every[1] then
+			act.heard += 1
+			world:Cue(every[2], self, 0.35)
+		end
+	end
+	Acts.gulps(b, 1)
+	self:_look(dt, gaze)
+	if mood.droop ~= 0 then
+		Moves.add(b.r, rig.neck or rig.head, -mood.droop * gaze, 0, 0)
+		for _, ear in rig.ears do
+			Moves.add(b.r, ear.bone, max(0, mood.droop) * 1.6, 0, 0)
+		end
+	end
+	if self.form == 4 then -- mega: carries the head high
+		Moves.add(b.r, rig.chest, 0.06 * free, 0, 0)
+		b.sq += 0.015 * free
+	end
+
+	-- The one spring of the whole body.
+	self.squashX, self.squashV =
+		Spring.solve(self.squashX, self.squashV, 0, 3 * pace, 0.27 + 0.1 * (1 - min(1, pace)), dt)
+	b.sq += self.squashX
+	self:_forces(dt)
+	b.rr += v3(clamp(b.force.Z * 0.09, -0.16, 0.16), 0, clamp(self.turn * 0.05 * (self.gait or 0), -0.2, 0.2))
+	local settle = self.settle
+	if settle then
+		Pose.settle(b)
+		self.settle = false
+	end
+
+	Pose.solve(b, dt)
+	self:_dressed(dt)
+
+	-- Ideas of her own.
+	if not self.still and #acts == 0 and gait == 0 and not self.show and not self.looking then
+		self.nextIdea -= dt * mood.quick
+		if self.nextIdea <= 0 then
+			self.nextIdea = 5 + world.rng:Next() * 11
+			local idea = world:Idea(self)
+			if idea then
+				self:_begin(idea, {})
+			end
+		end
+	end
+end
+
+function Critter:_mark(name: string)
+	if name == "sneeze" then
+		self:Squash(0.2)
+		self.world:Cue("sneeze", self, 0.5)
+	elseif name == "tumble" then
+		self:Squash(0.22)
+		self.world:Cue("land", self, 0.3)
+	elseif name == "bump" then
+		self:Squash(-0.15)
+		self.world:Cue("bump", self, 0.5)
+	elseif name == "trick" then
+		self:Squash(0.2)
+		self.world:Cue("land", self, 0.4)
+	end
+end
+
+-- Puts the mesh, the invisible box, eyelids, outfit and held things where the pose says.
+function Critter:_dressed(dt: number)
+	local b, rig = self.body, self.rig
+	local k = b.k
+	self.count = 0
+	local at = Pose.part(b)
+	if self.mesh then
+		if b.resized or self.fresh then
+			self.mesh.Size = rig.size * b.scale * k
+			Pose.Sizes += 1
+		end
+		self:_put(self.mesh, at)
+	elseif self.egg then
+		self.egg:Step(at, k)
+	end
+	if b.resized or self.hitK == nil then
+		if self.hitK ~= k then
+			self.hitK = k
+			self.hit.Size = (rig.size * k):Max(v3(0.8, 0.8, 0.8))
+		end
+		b.resized, self.fresh = false, false
+	end
+	self.hitLocal = cf3((rig.centre * b.scale + b.ro) * k)
+	self:_put(self.hit, self.hitLocal)
+	for name, anchor in self.anchors do
+		self:_anchor(name, anchor)
+	end
+	for held in self.held do
+		local base = self:Local(held.name)
+		for i, part in held.parts do
+			self:_put(part, base * held.offsets[i])
+		end
+	end
+	if b.full then
+		self:_eyes(dt)
+	end
+	self.wear:Step(dt)
+	self.looks:Step(dt)
+	self.moved = true
+end
+
+-- ─── Eyelids ─────────────────────────────────────────────────────────────────────────
+
+function Critter:_eyes(dt: number)
+	local b, rig = self.body, self.rig
+	if not rig.eyes or self.hidden or not self.mesh then
+		return
+	end
+	local rng = self.world.rng
+	self.nextBlink -= dt * self.mood.quick
+	if self.nextBlink <= 0 then
+		self.nextBlink = 1.6 + rng:Next() * 4
+		self.blinkAt = b.t
+		if rng:Next() < 0.2 then
+			self.nextBlink = 0.28 -- twice in a row now and then
+		end
+	end
+	local u = (b.t - self.blinkAt) / 0.17
+	local blink = if u >= 0 and u < 1 then sin(u * pi) ^ 0.6 else 0
+	local left = max(blink, b.lidL, b.happy)
+	local right = max(blink, b.lidR, b.happy)
+	if left < 0.06 and right < 0.06 then
+		if self.lids then
+			self:_openEyes()
+		end
+		return
+	end
+	local lids = self.lids
+	if not lids then
+		lids = self.world.lids:Acquire()
+		if not lids then
+			return
+		end
+		self.lids = lids
+		for _, eye in lids do
+			eye.lid.Color = self.looks:Tint(rig.lid)
+			eye.closed = -1
+			eye.lid.Parent, eye.a.Parent, eye.b.Parent = self.model, self.model, self.model
+		end
+	end
+	local k, scale = b.k, b.scale
+	for i = 1, 2 do
+		local eye, set = rig.eyes[i], lids[i]
+		local closed = min(1, if i == 1 then left else right)
+		if closed < 0.06 then
+			closed = 0
+		end
+		local wide, high = eye.half.X * 1.42 * k * scale.X, eye.half.Y * 1.38 * k * scale.Y
+		if abs(set.closed - closed) > 0.02 or set.k ~= k then
+			set.closed, set.k = closed, k
+			local hide = if closed == 0 then 1 else 0
+			set.lid.Transparency, set.a.Transparency, set.b.Transparency = hide, hide, hide
+			set.lid.Size = v3(wide * 2, max(0.02, high * 2 * closed), wide * 0.9)
+			set.a.Size = v3(wide * 1.12, max(0.02, high * 0.17), max(0.02, wide * 0.16))
+			set.b.Size = set.a.Size
+		end
+		if closed > 0 then
+			local at = Pose.on(b, rig.marks.eyes, eye.at)
+			local out = at:VectorToWorldSpace(eye.out)
+			local up = at.UpVector
+			at = CFrame.lookAt(at.Position * k, at.Position * k + out, up)
+			-- Comes down from the top like a blind; the line is its lower edge.
+			self:_put(set.lid, at * cf3(0, high * (1 - closed), wide * 0.1))
+			local edge = high * (1 - 2 * closed) + high * (if closed > 0.9 then 0.62 else 0.1)
+			-- Asleep the lashes hang like a smile; a happy eye is a roof.
+			local bow = (if b.happy > 0.4 then -0.5 else 0.42) * closed
+			local line = at * cf3(0, edge, -wide * (0.28 + 0.12 * closed))
+			self:_put(set.a, line * cf3(-wide * 0.46, 0, 0) * CFrame.Angles(0, 0.18, -bow))
+			self:_put(set.b, line * cf3(wide * 0.46, 0, 0) * CFrame.Angles(0, -0.18, bow))
+		end
+	end
+end
+
+function Critter:_openEyes()
+	local lids = self.lids
+	if lids then
+		self.lids = nil
+		self.world.lids:Release(lids)
+	end
+end
+
+return Critter

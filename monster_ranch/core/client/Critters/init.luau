@@ -1,0 +1,635 @@
+--[[
+	Critters: every pet body in the game, alive at every size. How to use it: README.md in this folder.
+
+	Critters.New{ line, form?, kg?, coat?, rank?, outfit?, detail?, own?, size?, mood?, still?, quiet?, parent? } -> critter
+		form 1 baby, 2 teen, 3 adult, 4 mega (from kg if left out); coat an id of content/Coats; rank 0 to 9;
+		outfit { scarf = true | Color3, hat, back }; detail "full" or "light" keeps it so; own = false for others' pets;
+		size a fixed height in studs; still = true no ideas of her own; quiet = true no sound, dust or shaking
+	Critters.Portrait(line, form, { turn?, act?, coat?, rank?, outfit?, zoom? }) -> ViewportFrame, critter
+	Critters.Treat(position, seconds?)       something to eat lies here: pets near it look
+	Critters.FromPart(part) -> critter?      whose body a ray hit (the part called Hit)
+	Critters.Near(position, radius) -> { critter }
+	Critters.Thump(position, power)          the ground shakes here: small pets hop (0 to 1)
+	Critters.List() -> { critter }           Critters.Stats() -> { all, full, light, bones, writes, sizes }
+	Critters.Preload(line, form)             fetches a body before it is needed
+	Critters.Height(kg) -> studs
+
+	critter:Place(cframe)                    where her feet stand, at once (also every frame, to carry her)
+	critter:WalkTo(position, { speed? = studs a second or "run", face? }) -> handle
+	critter:Follow(target, distance?)        keeps near a part, critter, position or function
+	critter:Stop()                           stands still and ends sitting, sleeping, dancing
+	critter:Face(target)                     turns on the spot
+	critter:Do(name, options) -> handle      jump fall land fly eat sleep doze lie sit yawn stretch cheer wave pet shy proud shake
+	                                         sneeze tumble bump shove peek shiver curl hop trick roll dance; { seconds?, side? }
+	  Do("jump", { seconds, from?, to, height, crouch?, face?, land?, force?, show? })   seconds from now until she touches
+	      `to`; show = true lands with Stage.Moment("land.light" | "land.heavy" | "land.giant"): lens, held picture, buzz
+	critter:Doing() -> name?
+	critter:Gulp(size?)                      a mouthful travels from mouth to belly
+	critter:Grow(kg, seconds?)               swells to her new weight; may be called again and again while she eats
+	critter:Resize(studs?, seconds?)         a height whatever her weight; nil = the real one
+	critter:Evolve(form, { seconds? = 6, kg?, onBurst?, show? }) -> handle      show: with Stage.Moment("evolve")
+	critter:LookAt(target?)                  nil = looks around by herself
+	critter:Mood(name)                       calm happy excited hungry sleepy sad scared proud
+	critter:Squash(amount)                   1 = flat; negative = tall; springs back
+	critter:Dress(outfit)  critter:Coat(id?)  critter:Rank(number)
+	critter:Anchor("head"|"back"|"mouth"|"neck"|"feet"|"eyes") -> Attachment that moves with her
+	critter:Attach(instance, anchor, offset?) -> function that lets go
+	critter:Bounds() -> CFrame, size         critter:Destroy()
+	Fields to read: line, form, kg, height, place, rig.kind
+
+	A handle: Done, Cut, Then(fn), Wait(), Stop().
+
+	All pets run in the one step `Critters.Pose`. The nearest 20 have full bodies and 12 more light ones, own pets
+	first; how often a body is posed goes by its size on the screen.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Laws = require(ReplicatedStorage.Content.Laws)
+local Bin = require(ReplicatedStorage.Packages.Bin)
+local Pool = require(ReplicatedStorage.Packages.Pool)
+local Rng = require(ReplicatedStorage.Packages.Rng)
+
+local Critter = require(script.Critter)
+local Pose = require(script.Pose)
+local Picture = require(script.Picture)
+local Rig = require(script.Rig)
+local Skins = require(script.Skins)
+local Meshes = require(script.Meshes)
+local Wear = require(script.Wear)
+
+local Critters = {}
+
+local FULL = { 9, 15, 20 } -- by Prefs.Quality
+local LIGHT = { 6, 10, 12 }
+local THIN = { 0.35, 0.7, 1 }
+local FAR = 420 -- studs, for a pet of 3 studs; bigger ones are seen from further away
+local RANK_EVERY = 0.25
+
+local clamp, max, min, sqrt = math.clamp, math.max, math.min, math.sqrt
+
+-- ─── The world of all pets on this client ────────────────────────────────────────────
+
+local World = {}
+World.__index = World
+
+-- A preference right now; the kernel keeps them as Live values, a test may put in plain ones.
+function World:Pref(name: string, default)
+	local value = self.kernel.Prefs[name]
+	if type(value) == "table" or type(value) == "function" then
+		value = value()
+	end
+	return if value == nil then default else value
+end
+
+function World:Forget(critter)
+	local list = self.list
+	local i = table.find(list, critter)
+	if i then
+		list[i] = list[#list]
+		list[#list] = nil
+	end
+	self.byPart[critter.hit] = nil
+end
+
+function World:Stage()
+	return self.kernel.Core and self.kernel.Core.Stage
+end
+
+function World:Beat(): number
+	local stage = self:Stage()
+	return if stage and stage.Beat then stage.Beat() else self.now * 2
+end
+
+function World:Thin(): number
+	return THIN[self.quality]
+end
+
+-- Where something is: Vector3, CFrame, critter, instance or a function that says it.
+function World:Where(target): Vector3?
+	local kind = typeof(target)
+	if kind == "Vector3" then
+		return target
+	elseif kind == "CFrame" then
+		return target.Position
+	elseif kind == "function" then
+		return self:Where(target())
+	elseif kind == "Instance" then
+		if target:IsA("Attachment") then
+			return target.WorldPosition
+		elseif target:IsA("PVInstance") then
+			return target:GetPivot().Position
+		end
+	elseif kind == "table" and target.place then
+		if target.gone then
+			return nil
+		end
+		return target.place.Position + Vector3.new(0, target.height * 0.7, 0)
+	end
+	return nil
+end
+
+function World:Player(): Vector3?
+	local player = self.kernel.Player
+	local body = player and player.Character
+	if body then
+		local at = body:GetPivot().Position
+		return at + Vector3.new(0, 1.5, 0)
+	end
+	return nil
+end
+
+-- What a pet would look at now: food first, then the player, another pet, or just the air.
+function World:Interest(critter)
+	local at, h = critter.place.Position, critter.height
+	for treat, till in self.treats do
+		if self.now > till then
+			self.treats[treat] = nil
+		elseif (treat - at).Magnitude < 14 + 5 * h then
+			return treat
+		end
+	end
+	local roll = self.rng:Next()
+	if roll < 0.42 then
+		local player = self:Player()
+		if player and (player - at).Magnitude < 40 + 8 * h then
+			return self.player
+		end
+		return self.eyeOf
+	elseif roll < 0.68 and #self.list > 1 then
+		local other = self.list[self.rng:Int(1, #self.list)]
+		if other ~= critter and (other.place.Position - at).Magnitude < 12 + 5 * max(h, other.height) then
+			return other
+		end
+	elseif roll < 0.8 then
+		return nil
+	end
+	local a = (self.rng:Next() - 0.5) * 2.2
+	return (
+		critter.place
+		* CFrame.Angles(0, a, 0)
+		* CFrame.new(0, h * (0.35 + self.rng:Next() * 0.8), -4 * h)
+	).Position
+end
+
+-- Small things she does because she feels like it.
+local IDEAS = {
+	calm = { "shake", "stretch", "yawn", "sneeze", "sit" },
+	happy = { "hop", "shake", "stretch", "roll", "cheer" },
+	excited = { "hop", "cheer", "hop", "roll" },
+	hungry = { "hop", "shake", "stretch" },
+	sleepy = { "yawn", "yawn", "sit" },
+	sad = { "sit", "yawn" },
+	scared = { "shiver", "shake" },
+	proud = { "proud", "stretch", "shake" },
+}
+function World:Idea(critter): string?
+	if self:Pref("Motion") == false then
+		return nil
+	end
+	local list = IDEAS[critter.moodName]
+	local idea = list[self.rng:Int(1, #list)]
+	if critter.height > 9 and (idea == "roll" or idea == "hop" or idea == "cheer") then
+		idea = "stretch" -- the big ones know that the ground would answer
+	end
+	if idea == "sit" then
+		task.delay(4 + self.rng:Next() * 6, function()
+			if not critter.gone and critter:Doing() == "sit" then
+				critter:Stop()
+			end
+		end)
+	end
+	return idea
+end
+
+function World:Thump(position: Vector3, power: number, by)
+	local reach = 14 + 60 * power
+	for _, critter in self.list do
+		if critter ~= by and critter.level ~= "off" then
+			local away = (critter.place.Position - position).Magnitude
+			if away < reach then
+				local near = power * (1 - away / reach) * clamp(6 / critter.height, 0, 1)
+				if near > 0.03 then
+					critter:Squash(-0.35 * near)
+				end
+			end
+		end
+	end
+end
+
+-- What is heard and seen: { sound, effect, size of the effect, anchor it comes from }. "step" and "land" are below.
+local CUES: { [string]: { any } } = {
+	jump = { "jump" },
+	gulp = { "gulp" },
+	eat = { "eat", "crumbs", 0.6, "mouth" },
+	grow = { "grow" },
+	sneeze = { "sneeze", "dust", 0.6, "mouth" },
+	yawn = { "yawn" },
+	snore = { "snore", "zzz", 0.6, "head" },
+	cheer = { "cheer" },
+	pet = { "purr", "hearts", 0.6, "head" },
+	bump = { "bump", "stars", 0.5, "mouth" },
+	trick = { "whoosh" },
+}
+-- Which landing and step she makes: "light", "heavy" or "giant".
+local function weight(height: number): string
+	return if height > 14 then "giant" elseif height > 5 then "heavy" else "light"
+end
+
+function World:_cue(stage, name: string, critter, power: number, show: boolean?)
+	local h = critter.height
+	local at = critter.place.Position
+	-- Effects are made for something as big as the player; big bodies speak low and slowly.
+	local size = h / 5
+	local sound = { at = at, pitch = clamp(1.5 / sqrt(sqrt(h)), 0.45, 1.6), volume = 0.35 + 0.5 * power }
+	if name == "step" then
+		sound.pitch = 1
+		stage.Sound:Play("step." .. weight(h), sound)
+		if h > 5 then
+			stage.Fx:Burst("step", at, { size = size * 0.7 })
+			stage.Camera:Shake(0.3 * clamp(h / 34, 0, 1) * power, at)
+		end
+	elseif name == "land" then
+		if show then
+			stage.Moment("land." .. weight(h), at, { size = clamp(h / 12, 0.6, 3) })
+			return
+		end
+		stage.Sound:Play(if h > 5 then "thud" else "land", sound)
+		stage.Fx:Burst("land", at, { size = size * (0.45 + 0.35 * power) })
+		if h > 5 then
+			stage.Camera:Shake((0.15 + 0.5 * clamp(h / 34, 0, 1)) * power, at)
+		end
+	elseif name == "evolve" or name == "burst" then
+		local middle = at + Vector3.new(0, h * 0.5, 0)
+		local options = { size = size, colour = critter.row.glow }
+		if show and name == "evolve" then
+			critter.moment = stage.Moment("evolve", middle, options)
+		elseif not show and name == "burst" then
+			stage.Sound:Play("evolve", sound)
+			stage.Fx:Burst("rare", middle, options)
+			stage.Fx:Wave(at, options)
+			stage.Camera:Shake(0.3, at)
+		end
+	else
+		local cue = CUES[name]
+		stage.Sound:Play(cue[1], sound)
+		if cue[2] then
+			stage.Fx:Burst(cue[2], critter.place * critter:Local(cue[4]), { size = size * cue[3] })
+		end
+	end
+end
+
+-- Something happened that is heard, seen or felt. The one place where critters talk to the stage.
+-- show: this is the player's own big moment, with the lens, the held picture and the buzz.
+function World:Cue(name: string, critter, power: number, show: boolean?)
+	local h = critter.height
+	if critter.quiet or critter.level == "off" or name == "step" and h < 2.5 then
+		return
+	end
+	local at = critter.place.Position
+	if h > 9 and (name == "step" or name == "land") then
+		self:Thump(at, clamp(h / 40, 0, 1) * power, critter)
+	elseif name == "burst" then
+		self:Thump(at, 0.3 + 0.5 * clamp(h / 34, 0, 1), critter)
+	end
+	local stage = self:Stage()
+	if not stage or not show and h / max(1, (at - self.eye).Magnitude) < 0.01 then
+		return
+	end
+	local ok, problem = pcall(self._cue, self, stage, name, critter, power, show)
+	if not ok and not self.told then
+		self.told = true
+		warn("[Critters] the stage did not like a cue: " .. tostring(problem))
+	end
+end
+
+-- Who may have a full body, who a light one, and how often each is posed.
+function World:_rank()
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local cf = camera.CFrame
+	self.eye = cf.Position
+	local look = cf.LookVector
+	local focal = camera.ViewportSize.Y / 2 / math.tan(math.rad(camera.FieldOfView) / 2)
+	local list = table.clone(self.list)
+	for _, critter in list do
+		local to = critter.place.Position + Vector3.new(0, critter.height / 2, 0) - self.eye
+		local away = to.Magnitude
+		local size = critter.height
+		local behind = away > size * 2 and to:Dot(look) < -size
+		local pixels = size * focal / max(1, away - size * 0.5)
+		critter.pixels = if behind then pixels * 0.05 else pixels
+		critter.score = if critter.portrait
+			then 1e9
+			elseif away > FAR * max(1, size / 3) then -1
+			else critter.pixels * (if critter.own then 4 else 1) + (if critter.show
+					or #critter.acts > 0
+				then 30
+				else 0)
+	end
+	table.sort(list, function(a, b)
+		if a.score == b.score then
+			return a.id < b.id
+		end
+		return a.score > b.score
+	end)
+	local fulls, lights = FULL[self.quality], LIGHT[self.quality]
+	for _, critter in list do
+		local level = critter.detail
+		if critter.portrait then
+			level = "full"
+		elseif critter.score < 0 then
+			level = "off"
+		elseif level == "light" or (fulls <= 0 and level ~= "full") then
+			level = if lights > 0 then "light" else "off"
+			lights -= 1
+		elseif critter.level == "light" and critter.pixels < 45 and level ~= "full" then
+			level = "light" -- too small to be worth the change
+			lights -= 1
+		else
+			level = "full"
+			fulls -= 1
+		end
+		if critter.level ~= level then
+			critter:_level(level)
+		end
+		local pixels = critter.pixels
+		critter.every = if pixels >= 120
+			then 0
+			elseif pixels >= 60 then 1 / 30
+			elseif pixels >= 25 then 1 / 15
+			else 1 / 8
+		if critter.portrait then
+			critter.every = 1 / 30
+		end
+	end
+end
+
+function World:_step(dt: number)
+	local stage = self:Stage()
+	if stage and stage.Time then
+		dt *= stage.Time()
+	end
+	dt = min(dt, 0.25)
+	self.now += dt
+	local quality = clamp(self:Pref("Quality", 3), 1, 3)
+	if quality ~= self.quality then
+		self.quality = quality
+		self.rankIn = 0
+		for _, critter in self.list do
+			critter.looks:Level(critter.level)
+			critter.wear:Level(critter.level)
+		end
+	end
+	self.rankIn -= dt
+	if self.rankIn <= 0 then
+		self.rankIn = RANK_EVERY
+		self:_rank()
+	elseif Workspace.CurrentCamera then
+		self.eye = Workspace.CurrentCamera.CFrame.Position
+	end
+
+	local parts, frames = self.parts, self.frames
+	table.clear(parts)
+	table.clear(frames)
+	local count = 0
+	local list = self.list
+	for i = #list, 1, -1 do
+		local critter = list[i]
+		if critter then
+			critter:_move(dt)
+			if critter.level == "off" then
+				continue
+			end
+			critter.since += dt
+			if critter.now or critter.since >= critter.every then
+				local since = if critter.since > 0.3 then dt else critter.since
+				critter.since = 0
+				critter.now = false
+				critter:_pose(since)
+			end
+			if critter.moved then
+				critter.moved = false
+				local place = critter.place
+				local own, locals = critter.parts, critter.locals
+				if critter.portrait then
+					for n = 1, critter.count do
+						own[n].CFrame = place * locals[n]
+					end
+					if critter.refit then
+						critter.refit = false
+						critter.portrait:Measure()
+					end
+				else
+					for n = 1, critter.count do
+						count += 1
+						parts[count], frames[count] = own[n], place * locals[n]
+					end
+				end
+			end
+		end
+	end
+	if count > 0 then
+		Workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+end
+
+-- ─── The layer ───────────────────────────────────────────────────────────────────────
+
+local world
+
+local function lidSet()
+	local set = {}
+	for i = 1, 2 do
+		set[i] = {
+			lid = Wear.piece("ball", Vector3.one * 0.1, Color3.new(1, 1, 1)),
+			a = Wear.piece("ball", Vector3.one * 0.1, Color3.fromRGB(38, 28, 48)),
+			b = Wear.piece("ball", Vector3.one * 0.1, Color3.fromRGB(38, 28, 48)),
+			closed = -1,
+		}
+	end
+	return set
+end
+
+function Critters.Attach(kernel)
+	if world then
+		Critters.Detach()
+	end
+	local bin = Bin.new()
+	local folder = Instance.new("Folder")
+	folder.Name = "Critters"
+	folder.Parent = Workspace
+	bin:Add(folder)
+	world = setmetatable({
+		kernel = kernel,
+		bin = bin,
+		folder = folder,
+		meshes = Meshes.new(),
+		skins = Skins.new(),
+		rng = Rng.new(Rng.seed("critters")),
+		list = {},
+		byPart = setmetatable({}, { __mode = "k" }),
+		treats = {},
+		measured = {}, -- how much room a form takes in a picture (Picture)
+		parts = {},
+		frames = {},
+		made = 0,
+		now = 0,
+		rankIn = 0,
+		quality = 3,
+		eye = Vector3.zero,
+	}, World)
+	local mine = world
+	mine.player = function()
+		return mine:Player()
+	end
+	mine.eyeOf = function()
+		return mine.eye
+	end
+	mine.lids = Pool.new({
+		max = 32,
+		create = lidSet,
+		reset = function(set)
+			for _, eye in set do
+				eye.lid.Parent, eye.a.Parent, eye.b.Parent = nil, nil, nil
+			end
+		end,
+		free = function(set)
+			for _, eye in set do
+				eye.lid:Destroy()
+				eye.a:Destroy()
+				eye.b:Destroy()
+			end
+		end,
+	})
+	bin:Add(function()
+		for _, critter in table.clone(mine.list) do
+			critter:Destroy()
+		end
+		mine.lids:Destroy()
+		mine.meshes:Destroy()
+		mine.skins:Destroy()
+	end)
+	bin:Add(kernel.Steps:Add(function(dt)
+		mine:_step(dt)
+	end, { name = "Critters.Pose" }))
+	Critters.World = mine
+end
+
+-- Ends everything (tests, and a second Attach).
+function Critters.Detach()
+	if world then
+		local old = world
+		world = nil
+		Critters.World = nil
+		old.bin:Destroy()
+	end
+end
+
+function Critters.New(options)
+	assert(world, "Critters.Attach(kernel) has not run")
+	local critter = Critter.new(world, options)
+	table.insert(world.list, critter)
+	world.byPart[critter.hit] = critter
+	world.rankIn = 0
+	return critter
+end
+
+function Critters.Portrait(line: string, form: number, options)
+	options = options or {}
+	local frame = Instance.new("ViewportFrame")
+	frame.Name = "Portrait"
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.fromScale(1, 1)
+	frame.Ambient = Color3.fromRGB(196, 190, 214)
+	frame.LightColor = Color3.fromRGB(255, 250, 238)
+	frame.LightDirection = Vector3.new(-0.5, -1, 0.7)
+	local room = Instance.new("WorldModel")
+	room.Parent = frame
+	local critter = Critters.New({
+		line = line,
+		form = form,
+		coat = options.coat,
+		rank = options.rank,
+		outfit = options.outfit,
+		size = 4,
+		quiet = true,
+		still = true,
+		portrait = true,
+		parent = room,
+	})
+	critter.home = room
+	critter.spin = if options.turn == true then 0.5 else options.turn or nil
+	local picture = Picture.new(critter, frame, options.zoom and Picture.SHARE * options.zoom)
+	critter.portrait = picture
+	if not critter.spin then -- at whoever looks at the picture
+		critter:LookAt(function()
+			return picture.camera.CFrame.Position
+		end)
+	end
+	critter:Place(CFrame.identity)
+	picture.camera.CFrame = CFrame.new(Picture.SIDE * 20) -- her eyes know where to look before she is measured
+	picture:Measure()
+	if options.act then
+		critter:Do(options.act, options)
+	end
+	frame.Destroying:Connect(function()
+		critter:Destroy()
+	end)
+	return frame, critter
+end
+
+function Critters.Treat(position: Vector3, seconds: number?)
+	if world then
+		world.treats[position] = world.now + (seconds or 4)
+	end
+end
+
+function Critters.FromPart(part: Instance?)
+	return world and part and world.byPart[part]
+end
+
+function Critters.Near(position: Vector3, radius: number)
+	local out = {}
+	for _, critter in if world then world.list else {} do
+		if (critter.place.Position - position).Magnitude <= radius then
+			table.insert(out, critter)
+		end
+	end
+	return out
+end
+
+function Critters.Thump(position: Vector3, power: number)
+	if world then
+		world:Thump(position, power)
+	end
+end
+
+function Critters.List()
+	return if world then table.clone(world.list) else {}
+end
+
+function Critters.Preload(line: string, form: number)
+	if world then
+		world.meshes:Get(Rig.formOf(line, form), false)
+	end
+end
+
+function Critters.Height(kg: number): number
+	return Laws.bodyStuds(kg)
+end
+
+function Critters.Stats()
+	local stats = { all = 0, full = 0, light = 0, off = 0 } :: any
+	for _, critter in if world then world.list else {} do
+		stats.all += 1
+		stats[critter.level] += 1
+	end
+	stats.writes, stats.sizes, stats.bones = Pose.count()
+	return stats
+end
+
+return Critters
