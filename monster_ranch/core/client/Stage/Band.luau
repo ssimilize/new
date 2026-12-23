@@ -17,6 +17,7 @@
 		band:Catch() -> instrument   who plays the caught stars in this world
 		band:Where() -> id, mode, energy   the world that plays; home climb top dive land free (Rooms.luau)
 		band:Hit(instrument, { pitch, gain })   one stroke right now ("kick", "tom", "crash", ...: Instruments.luau)
+		band:Hit("hum", { midi, length, gain }) one note of an instrument that has notes; without midi C5, 0.3 s
 		band:Duck(volume, seconds)   down at once, back up over the seconds: room for something bigger
 		band:Guest(player)           somebody else plays: { Step(self, step) -> notes, Near, Chord, Catch } like Music.luau,
 		                             from now on; nil: the song again, which kept its place. A Hush, Drop or Bang sends
@@ -178,15 +179,18 @@ function Band:Duck(volume: number, seconds: number)
 	end
 end
 
-function Band:Hit(instrument: string, options: { pitch: number?, gain: number? }?)
+function Band:Hit(
+	instrument: string,
+	options: { pitch: number?, gain: number?, midi: number?, length: number? }?
+)
 	local row = Instruments[instrument]
 	if row then
 		local given = options or {}
 		self._pool:Start(row, {
 			pitch = given.pitch,
 			gain = given.gain,
-			midi = if row.pitch then nil else 72,
-			length = if row.pitch then nil else 0.3,
+			midi = if row.pitch then nil else given.midi or 72,
+			length = if row.pitch then nil else given.length or 0.3,
 		})
 	end
 end
