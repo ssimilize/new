@@ -1,0 +1,16 @@
+{
+	"id": "hero_hair",
+	"name": "Hero: hair, head and face",
+	"purpose": "Everything on the head of the player's own hero: hairstyles whose fronts and backs mix, ears, horns, halos, hats, masks, and the rows the face is painted with.",
+	"lane": "hero-hair",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["hero"],
+	"api": [],
+	"events": [],
+	"extension_points": [
+		"src/shared/Wear/<slot>/<id>.luau: a new piece is a file, nothing else changes"
+	],
+	"status": "building",
+	"budget": { "luau_heap_mb": 2, "instances": 0, "note": "only recipes: what they become counts for hero" }
+}
