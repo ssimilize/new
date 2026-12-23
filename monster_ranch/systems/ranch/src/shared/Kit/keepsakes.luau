@@ -187,7 +187,7 @@ return {
 		end, { sides = 8, smooth = 2, colour = grey }))
 		for _, side in { -1, 1 } do
 			body:Add(
-				Shape.ball(Vector3.new(3, 3.2, 0.8), 1, 2.2):Paint(0xFFB3CF):Turn(0, side * 28, side * 8),
+				Shape.ball(Vector3.new(3, 3.2, 0.8), 2, 2.2):Paint(0xFFB3CF):Turn(0, side * 28, side * 8),
 				side * 2.6,
 				4.1,
 				0.7

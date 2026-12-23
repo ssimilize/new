@@ -11,3 +11,5 @@
 5. **Greenish smoke** when somebody lands on the seesaw: `impact` takes the dust of the toon world; cream would look like dust.
 6. **Triangles**: `lune run scripts/kit -- toon/` counts the recipes of all systems together, so the limit of a world is broken without anybody being too heavy. Count each system for itself.
 7. `systems/*/preview/*` is git-ignored: every scene exists only on this PC. If that is not meant, `!systems/*/preview/*.scene.luau`.
+8. **Big Mama's new body** (Staticat from the workshop) sleeps sitting up; the quilt on the hill was drawn for one that lies flat and now covers only her feet. Lane pets-in-game: does `lie` / `sleep` bring
+   the belly to the ground? Otherwise I draw a quilt that hangs over her shoulders.

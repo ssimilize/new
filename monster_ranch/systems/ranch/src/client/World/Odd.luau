@@ -122,6 +122,7 @@ end
 -- ─── The gnome ───────────────────────────────────────────────────────────────────────
 
 local HAUNTS = {
+	Vector3.new(38.5, 0, 13), -- in the first picture of the ranch
 	Vector3.new(29, 0, -13),
 	Vector3.new(55, 0, 24),
 	Vector3.new(21, 0, 35),
