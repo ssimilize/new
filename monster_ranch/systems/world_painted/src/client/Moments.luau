@@ -8,6 +8,8 @@
 	the flyer comes; canvas and water are soft. Moments.Force = 1 or 2 picks for scenes and specs.
 ]]
 
+local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
+
 local Season = require(script.Parent.Season)
 
 type Any = any
@@ -423,15 +425,18 @@ local lake = {
 	end,
 }
 
--- One of two, by the flight. Everything that tells flights apart goes in: the ranch and how high it goes.
-local function either(name: string, at: number, salt: number, list: { Any }): Any
+-- By the seed of the flight; a way without one is told apart by its height. All who watch it see the same.
+function Moments.Pick(way: Any, act: number, count: number): number
+	local n = way.Seed or math.floor((way.Top or 0) * 997 + 0.5)
+	return Rng.new(Rng.seed(n, "painted", act)):Int(1, count)
+end
+
+local function either(name: string, at: number, act: number, list: { Any }): Any
 	return {
 		name = name,
 		at = at,
 		build = function(place: Any, way: Any, spot: Any)
-			local first = way:Up(0).Position
-			local seed = math.floor(way.Top * 1000 + first.X * 3 + first.Z * 7 + place.Place * 13) * 31 + salt
-			local pick = list[Moments.Force or (seed // 7 % #list + 1)]
+			local pick = list[Moments.Force or Moments.Pick(way, act, #list)]
 			spot.data.pick = pick
 			pick.build(place, way, spot)
 		end,
@@ -442,9 +447,9 @@ local function either(name: string, at: number, salt: number, list: { Any }): An
 end
 
 Moments.List = {
-	either("brush or fireflies", 0.22, 5, { brush, fireflies }),
-	either("picture or birds", 0.5, 17, { picture, birds }),
-	either("deer or lake", 0.8, 23, { deer, lake }),
+	either("brush or fireflies", 0.22, 1, { brush, fireflies }),
+	either("picture or birds", 0.5, 2, { picture, birds }),
+	either("deer or lake", 0.8, 3, { deer, lake }),
 }
 
 return Moments

@@ -7,7 +7,7 @@ Fifth world: a fair at night, blown up and full of light. A pack for the Stack (
 - **The floor, from below**: every balloon that anybody ever let go ends here, pressed against the bottom of the sky, half of them awake and curious; between them merry-go-round roofs with unicorns. The way always goes through a crowd of balloons.
 - **The tower is a high striker**, 600 studs high. Its puck has a face and races the flyer; whoever breaks through the floor above makes the bell ring.
 - **Balloon animals are full of air**: come nearer than 74 studs and they squeak, let go and shoot away; after nine seconds they come home. Bump into a cross balloon (`Flight.Hit`, hazard `balloon`) and everybody within 260 studs lets go.
-- **Six moments**, three on every flight. Which ones follows from the flight (ranch and height), so everybody who watches sees the same.
+- **Six moments**, three on every flight. Which ones is decided by the seed of the flight (`Moments.Pick`), so everybody who watches sees the same; a way without a seed is told apart by its height.
 
 | Share | First | Second |
 |---|---|---|

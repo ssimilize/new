@@ -155,6 +155,21 @@ return function(t)
 			end
 		)
 
+		it("shows other moments on other flights, and everybody who watches one the same", function()
+			local c = client()
+			local Moments = c:require(c.systems:FindFirstChild("WorldFoil").Moments)
+			for act = 1, 3 do
+				local seen = { 0, 0 }
+				for seed = 1, 200 do
+					local way = { Seed = seed, Top = 8 }
+					local pick = Moments.Pick(way, act, 2)
+					expect(Moments.Pick({ Seed = seed, Top = 3 }, act, 2)).toBe(pick)
+					seen[pick] += 1
+				end
+				expect(seen[1] > 70 and seen[2] > 70).toBe(true)
+			end
+		end)
+
 		it("comes and goes ten times without leaving anything", function()
 			local c, Stack = client()
 			local function count(): number

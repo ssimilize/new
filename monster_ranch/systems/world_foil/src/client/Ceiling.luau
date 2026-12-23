@@ -107,7 +107,7 @@ function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 	local fx, colours = place.Stage.Fx, { 0xFF3FA4, 0x35E0FF, 0xFFD35A }
 	for index, colour in colours do
 		local a = index / 3 * TAU
-		fx:Burst("confetti", cframe.Position + Vector3.new(math.cos(a), 0, math.sin(a)) * 9, {
+		fx:Burst("confetti", cframe.Position + Vector3.new(math.cos(a), 0, math.sin(a)) * 24, {
 			colour = Color3.fromHex(string.format("%06X", colour)),
 			size = if up then 4 else 2.5,
 		})

@@ -89,5 +89,18 @@ return function(t)
 			expect(crowns()).toBe("autumn winter spring summer")
 			expect(table.concat(c:Problems(), "; ")).toBe("")
 		end)
+
+		it("costs next to nothing while it paints", function()
+			local c, Stack = client()
+			local low = floor(c)
+			c.world.workspace.CurrentCamera.CFrame = t.Roblox.CFrame.new(4000, low - 400, 0)
+			Stack:Show(PLACE - 0.9)
+			run(c, 300)
+			c.world.workspace.CurrentCamera.CFrame = t.Roblox.CFrame.new(240, low + 590, 0)
+			-- Two seconds in which one thing after the other is painted.
+			local _, sum = c:Costs(2, 1 / 60)
+			expect(if sum < 3 then "" else string.format("%.2f ms a frame", sum)).toBe("")
+			expect(table.concat(c:Problems(), "; ")).toBe("")
+		end)
 	end)
 end

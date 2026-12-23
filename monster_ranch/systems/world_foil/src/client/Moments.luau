@@ -8,6 +8,8 @@
 	the flyer comes. Moments.Force = 1 or 2 picks for scenes and specs.
 ]]
 
+local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
+
 type Any = any
 
 local TAU = 2 * math.pi
@@ -380,15 +382,18 @@ local claws = {
 	end,
 }
 
--- One of two, by the flight. Everything that tells flights apart goes in: the ranch and how high it goes.
-local function either(name: string, at: number, salt: number, list: { Any }): Any
+-- By the seed of the flight; a way without one is told apart by its height. All who watch it see the same.
+function Moments.Pick(way: Any, act: number, count: number): number
+	local n = way.Seed or math.floor((way.Top or 0) * 997 + 0.5)
+	return Rng.new(Rng.seed(n, "foil", act)):Int(1, count)
+end
+
+local function either(name: string, at: number, act: number, list: { Any }): Any
 	return {
 		name = name,
 		at = at,
 		build = function(place: Any, way: Any, spot: Any)
-			local first = way:Up(0).Position
-			local seed = math.floor(way.Top * 1000 + first.X * 3 + first.Z * 7 + place.Place * 13) * 31 + salt
-			local pick = list[Moments.Force or (seed // 7 % #list + 1)]
+			local pick = list[Moments.Force or Moments.Pick(way, act, #list)]
 			spot.data.pick = pick
 			pick.build(place, way, spot)
 		end,
@@ -399,9 +404,9 @@ local function either(name: string, at: number, salt: number, list: { Any }): An
 end
 
 Moments.List = {
-	either("wheel or cannon", 0.22, 3, { wheel, cannon }),
-	either("train or parade", 0.5, 11, { train, parade }),
-	either("mirror ball or claws", 0.8, 29, { ball, claws }),
+	either("wheel or cannon", 0.22, 1, { wheel, cannon }),
+	either("train or parade", 0.5, 2, { train, parade }),
+	either("mirror ball or claws", 0.8, 3, { ball, claws }),
 }
 
 return Moments
