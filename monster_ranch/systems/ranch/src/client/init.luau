@@ -16,10 +16,14 @@ local Config = require(ReplicatedStorage.Systems.Ranch.Config)
 
 local Friends = require(script.World.Friends)
 local Ground = require(script.World.Ground)
+local Keepsakes = require(script.World.Keepsakes)
 local Mama = require(script.World.Mama)
+local Morning = require(script.World.Morning)
+local Neighbours = require(script.World.Neighbours)
 local Pile = require(script.World.Pile)
 local Plot = require(script.World.Plot)
 local Slices = require(script.World.Slices)
+local Small = require(script.World.Small)
 local Toss = require(script.World.Toss)
 local Wishes = require(script.World.Wishes)
 
@@ -31,6 +35,7 @@ local ctx: any
 local plot: CFrame
 local slices: any, own: any, friends: any, pile: any
 local toss: any, mama: any, wishes: any
+local keepsakes: any, small: any, morning: any, neighbours: any
 local time = 0
 
 -- ─── The player ──────────────────────────────────────────────────────────────────────
@@ -103,14 +108,24 @@ local function step(real: number)
 	pile:Step(dt, at)
 	toss:Step(dt)
 	wishes:Step(dt)
+	keepsakes:Step(dt, at)
+	morning:Step(dt, at)
+	if small then
+		small:Step(dt, at)
+	end
 	if mama then
 		mama:Step(dt, at)
 	end
+	neighbours:Step(dt, at and (plot * CFrame.new(at)).Position)
 end
 
 local function wind()
 	local session = ctx.Store:Get("session.Ranch")
-	own:Socks(session and session.windLeft or 0)
+	morning:Wind(session and session.windLeft or 0)
+end
+
+local function pages()
+	keepsakes:Pages(ctx.Store:Get("profile.Worlds.pages") or {})
 end
 
 local function open()
@@ -122,6 +137,11 @@ local function open()
 	local tools = {
 		friends = friends,
 		toss = toss,
+		own = own,
+		folder = own.Folder,
+		mama = function()
+			return mama
+		end,
 		put = function(name, cframe, options)
 			return own:Put(name, cframe, options)
 		end,
@@ -133,6 +153,13 @@ local function open()
 	slices:Add(own, function()
 		mama = Mama.new(ctx, plot, tools)
 	end)
+	keepsakes = Keepsakes.new(ctx, plot, tools)
+	morning = Morning.new(ctx, plot, tools)
+	slices:Add(own, function()
+		small = Small.new(ctx, plot, tools)
+	end)
+	slices:Add(own, pages)
+	neighbours = Neighbours.new(ctx, slices, ctx.Store:Get("session.Ranch.plot") or 1, toss)
 	wishes = Wishes.new(ctx)
 	ctx.Net:On("WishGranted", function(news)
 		wishes:Granted(news)
@@ -166,6 +193,11 @@ local function open()
 	}))
 	wind()
 	ctx.Store:Watch("session.Ranch", wind)
+	ctx.Store:Watch("profile.Worlds.pages", function()
+		if keepsakes.known then
+			pages()
+		end
+	end)
 	ctx.Cue:Subscribe("Flight.Touchdown", function(hit)
 		own:Catch(if hit then 1.6 else 1)
 	end)
@@ -173,10 +205,17 @@ local function open()
 		ctx.Cue:Publish("CameHome")
 	end)
 	ctx.Cue:Subscribe("Seesaw.Called", function()
+		keepsakes:End()
 		friends:Clear()
 	end)
 	ctx:OnStep(step, { name = "World" })
 	ctx.Bin:Add(function()
+		keepsakes:Destroy()
+		morning:Destroy()
+		neighbours:Destroy()
+		if small then
+			small:Destroy()
+		end
 		friends:Clear()
 		pile:Destroy()
 		toss:Clear()
@@ -210,6 +249,10 @@ function Home:_parts(): any
 		toss = toss,
 		mama = mama,
 		wishes = wishes,
+		keepsakes = keepsakes,
+		small = small,
+		morning = morning,
+		neighbours = neighbours,
 	}
 end
 

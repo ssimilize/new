@@ -3,13 +3,14 @@
 
 		local home = require(game:GetService("ReplicatedStorage").Systems.Ranch.Homes)(s)
 		local c, h, player, Ranch, plot = home({ pets = { { line, kg, rank, coat, gift } }, jump, fly, jar, pages, open, hours,
-			eggs, wishes, mama = false (jumped today), clients, wait })
+			eggs, wishes, mama = false (jumped today), clients, wait,
+			others = { [slot] = a row of global.Ranch.plots } })
 ]]
 return function(s)
 	local Laws, Sky = s.Content.Laws, s.Content.Sky
 	local plot = Sky.plot(1)
 	-- save = { pets = { { line, kg, rank, coat, gift } }, jump, fly, jar, pages, open, hours, eggs, wishes, mama, wind }
-	return function(save)
+	local function home(save)
 		local c, h, player = s:Play({
 			systems = { "pets", "worlds", "eggs", "flight", "seesaw", "ranch" },
 			clients = save.clients or { "pets", "worlds", "world_toon", "flight", "seesaw", "ranch" },
@@ -52,12 +53,64 @@ return function(s)
 			local session = h:Session(player, "Ranch")
 			ranch.pile = (session.rate or 0) * 3600 * (save.hours or 0)
 			h.kernel.State:Dirty(player, { "profile", "Ranch", "pile" })
+			for slot, row in save.others or {} do
+				h.kernel.State:GlobalRoot("Ranch").plots["p" .. slot] = row
+				h.kernel.State:DirtyGlobal({ "Ranch", "plots", "p" .. slot })
+			end
 			h.kernel.State:FlushAll()
 			c:Advance(0.1)
 		end)
 		local Kit = s.Core.World.Kit
 		Kit:Ready(Kit:Names("toon"), 100)
+		for _, id in { "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" } do
+			for _, name in if save.pages or save.others then Kit:Names(id) else {} do
+				if string.find(name, "keepsake", 1, true) then
+					Kit:Ready({ name }, 20)
+				end
+			end
+		end
 		s:Step(save.wait or 3)
 		return c, h, player, c.kernel:Get("Ranch"), plot
 	end
+
+	-- Keepsakes at work: shows({ 1, 2, 3 }) takes a picture of each.
+	local function shows(places)
+		local pets = {}
+		for index, line in
+			{ "staticat", "budling", "inklet", "cometkit", "bubblin", "pebblet", "cindlet", "eclipsette" }
+		do
+			pets[index] = { line, 1 + index * index * 1.4, 0, nil, index % 3 }
+		end
+		local c, _, _, Ranch = home({
+			pets = pets,
+			jump = { "staticat" },
+			open = 9,
+			pages = { 1, 2, 3, 4, 5, 6, 7, 8, 9 },
+			mama = false,
+		})
+		local keepsakes = Ranch:_parts().keepsakes
+		for _, place in places do
+			local at = plot * keepsakes.stands[place].at
+			local me = at * CFrame.new(-6, 0, 10) * CFrame.Angles(0, math.rad(-30), 0)
+			c.character:PivotTo(me * CFrame.new(0, 3, 0))
+			s:Avatar(me)
+			s:Step(0.2)
+			c.world:Run(function()
+				keepsakes:Touch(place)
+			end)
+			s:Step(4.3)
+			s:Camera(
+				CFrame.lookAt((at * CFrame.new(9, 10, 27)).Position, (at * CFrame.new(0, 3.5, 2)).Position),
+				55
+			)
+			s:Step(0.1)
+			s:Shot(keepsakes.stands[place].id)
+			c.world:Run(function()
+				keepsakes:End()
+			end)
+			s:Step(1.4)
+		end
+		return plot
+	end
+	return home, shows
 end

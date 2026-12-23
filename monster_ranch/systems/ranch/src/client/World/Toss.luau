@@ -2,7 +2,8 @@
 	Toss: small things that fly through the air by themselves: hats, birds, frogs, fish, stars. Thrown, falling, turning, gone.
 
 		local toss = Toss.new(ctx, folder)
-		toss:Throw(name, from, velocity, { colour, scale, gravity, spin, seconds, ground, bounce, done, thing })
+		toss:Throw(name, from, velocity, { colour, scale, gravity, spin, seconds, ground, bounce, done, thing, trail })
+			trail   a burst of Stage.Fx it leaves behind, twelve a second
 			thing   something that is already there; it is not dropped, done(thing) gets it back
 			ground  height on which it bounces (bounce 0..1) or, without bounce, ends
 		toss:Step(dt)     toss:Clear()
@@ -30,6 +31,8 @@ function Toss:Throw(name: string?, from: CFrame, velocity: Vector3, options: any
 			shadow = false,
 		})
 	table.insert(self.all, {
+		trail = o.trail,
+		puff = 0,
 		thing = thing,
 		own = o.thing == nil,
 		at = from.Position,
@@ -47,6 +50,7 @@ end
 function Toss:_end(index: number)
 	local one = self.all[index]
 	table.remove(self.all, index)
+
 	if one.done then
 		one.done(one.thing, one.at)
 	end
@@ -76,6 +80,13 @@ function Toss:Step(dt: number)
 			self:_end(index)
 		else
 			one.thing:PivotTo(one.turn + one.at)
+			if one.trail then
+				one.puff -= dt
+				if one.puff <= 0 then
+					one.puff = 1 / 12
+					self.ctx.Stage.Fx:Burst(one.trail, one.at, { size = 0.8, count = 0.4 })
+				end
+			end
 		end
 	end
 end
