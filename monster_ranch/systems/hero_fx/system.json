@@ -1,0 +1,16 @@
+{
+	"id": "hero_fx",
+	"name": "Hero effects",
+	"purpose": "Auras, trails, footsteps, entrances and awakenings of the player's own hero: every one a small drawn story, seen by everybody near.",
+	"lane": "hero-fx",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["hero"],
+	"api": [],
+	"events": [],
+	"extension_points": [
+		"src/shared/Wear/{aura,trail,steps,entrance,awakening}/<id>.luau: a new effect is a file, nothing else changes"
+	],
+	"status": "building",
+	"budget": { "luau_heap_mb": 4, "instances": 220, "note": "own hero: 150 living particles, one light, two trails; others 40; nothing left ten seconds after the end" }
+}
