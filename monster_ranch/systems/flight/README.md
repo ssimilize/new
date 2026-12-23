@@ -108,6 +108,7 @@ local plan = ctx:GetSystem("Flight"):Fly(player, { by = "great", base = 900, fac
 - **Sky rules** here: `mirror` turns picture and thumb, `planet` rolls the window around a planet and lets x go round, `twins` and Echo show a second flyer, `tide` leans the picture, `night` puts a lamp on the scarf, `thick` makes the body slow. Light and surroundings are `worlds`'.
 - **One connection of its own**: `InputChanged` for the left stick, only during a flight. The kit does not pass the stick on.
 - **For the others**: `Flight:Now()` the running flight, `Flight:Someone(character)` a flyer from outside; `Flight:Flyer()` ends a flight. Cue `Flight.Free { hazard }`: clay or thread has let go.
+- **The hero**: where system `hero_studio` is there, `Flyer`, `Someone` and everybody else in the air are `Hero.Flyer` with the look of that player, made ahead on `HeroStudio.Changed`; without it, or when she breaks, the doll.
 - **Nobody else can stop a flight**: what other systems do is called through `outside` (client) and `safely` (server); it warns and goes on. Home, the server is asked for the sum first.
 - **A floor that was never broken**: the course stands still, the run-up of `Smash` plays meanwhile in real time, and the hit is when it goes on. `view.Named` hangs the flyer below the name.
 - **Hair and hats** of an avatar come along however they are held (weld, constraint, or only the name of their attachment): `Doll.luau`.

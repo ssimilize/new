@@ -23,6 +23,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
 local Content, Packages = ReplicatedStorage.Content, ReplicatedStorage.Packages
@@ -177,6 +178,40 @@ end
 local function person(): (any, any)
 	local character = ctx.Player.Character
 	return character, character and character:FindFirstChild("HumanoidRootPart")
+end
+
+-- The hero of a player where there is one, the doll of the flight where there is not. userId nil: the player's own.
+local function body(options: any, userId: number?): any
+	local studio = ctx:Get("HeroStudio")
+	if studio then
+		local ok, flyer = pcall(function()
+			local all = table.clone(options)
+			all.look, all.own, all.stage = studio:Look(userId), userId == nil, stage
+			return (require(ctx.Player.PlayerScripts.Core.Hero) :: any).Flyer(all)
+		end)
+		if ok then
+			return flyer
+		end
+		warn("[Flight] no hero, the doll flies: " .. tostring(flyer))
+	end
+	return Flyer.new(options)
+end
+
+-- The eyes of a hero follow `place` (nil: straight on); the doll has none that move.
+local function gaze(flyer: any, place: Vector3?)
+	if flyer.Hero then
+		flyer.Hero:LookAt(place)
+	end
+end
+
+-- Made ahead, or she would come half a second after the throw.
+local function warm()
+	local studio = ctx:Get("HeroStudio")
+	if studio then
+		pcall(function()
+			(require(ctx.Player.PlayerScripts.Core.Hero) :: any).Make.warm(studio:Look())
+		end)
+	end
 end
 
 local function smooth(share: number): number
@@ -924,6 +959,7 @@ local function giving()
 			* arms.Rotation
 			* CFrame.Angles(0, (1 - u) * 5, sin(u * 7.5) * 0.35 * off)
 		outside(flight.egg, "Place", cframe)
+		gaze(flyer, cframe.Position)
 		if u > 0.55 and not flight.reach then
 			flight.reach = true
 			flyer:Pose("reach")
@@ -937,6 +973,9 @@ local function giving()
 		stage.Fx:Burst("hearts", flyer.Arms().Position, { size = 1.2 })
 		stage.Fx:Burst("sparkle", flyer.Arms().Position, { size = 1.4, colour = GOLD })
 		stage.Buzz("light")
+	end
+	if flight.given then
+		gaze(flyer, flyer.Arms().Position)
 	end
 	flight.view.Close = smooth(age / 1.2)
 	if age >= GIFT then
@@ -1094,6 +1133,7 @@ function Flight._dive()
 	local flight = now
 	local plan, nest = flight.plan, flight.nest
 	flight.phase, flight.age, flight.near = "dive", 0, 0
+	gaze(flight.flyer, nil)
 	local empty = plan.egg == false
 	flight.coat = if empty then nil else coatOver(nest)
 	local course = Course.dive(plan, flight.metres, flight.coat)
@@ -1509,7 +1549,9 @@ end
 
 -- Another player as a flyer, to be posed and thrown away by who asks: { Place, Pose, Pass, Wind, Seen, Middle, Destroy }.
 function Flight:Someone(character: Model): any
-	return Flyer.new({ character = character, critters = ctx.Critters, parent = folder, reduced = reduced() })
+	local whose = Players:GetPlayerFromCharacter(character)
+	local options = { character = character, critters = ctx.Critters, parent = folder, reduced = reduced() }
+	return if whose then body(options, whose.UserId) else Flyer.new(options)
 end
 
 function Flight:Busy(): boolean
@@ -1525,7 +1567,7 @@ function Flight:Flyer(): any
 	end
 	shows.busy(true)
 	local character = person()
-	ready = Flyer.new({
+	ready = body({
 		character = character,
 		critters = ctx.Critters,
 		parent = folder,
@@ -1957,7 +1999,7 @@ function Flight.Init(context: any)
 	things = Things.new(ctx.World.Kit, folder)
 	items = Items.new({ things = things, stage = stage, look = look })
 	steer = Steer.new()
-	others = Others.new(ctx, folder, things)
+	others = Others.new(ctx, folder, things, body)
 
 	local UI = ctx.UI
 	UI.Hud:Add({
@@ -2037,6 +2079,7 @@ function Flight.Init(context: any)
 		end
 	end)
 	ctx:OnStep(step, { name = "Fly" })
+	ctx.Cue:Subscribe("HeroStudio.Changed", warm)
 end
 
 return Flight

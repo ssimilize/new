@@ -89,3 +89,9 @@ task.wait(3) hero:Pose("run") task.wait(2) hero:Pose("cheer") task.wait(2) hero:
    To look at: do the arms bend, does the skin follow without holes, does the hair swing; is white cloth white, or burnt out; is the ink a thin even line.
 2. `hero:Awaken()` after that: is the light behind her or in front of her face; can the title be read; how many frames a second.
 3. The same with `Hero.New({ look = look, detail = "far", now = true })` twelve times in a row: seconds, memory (`Stats:GetTotalMemoryUsageMb()` before and after).
+
+## Words (glue, 23 Dec)
+
+Flight: done, 1 to 6, for the seesaw and `together` as well (`Flight:Flyer`, `Flight:Someone`); made ahead on `HeroStudio.Changed`; she looks at the egg
+until the dive begins; a hero that cannot be made leaves the doll (`flight/client_hero`, picture `flight/flight_hero`). Opening: open: start. Ranch: nothing to do.
+Light: open: surfaces, only a hint. Studio: open: lead.

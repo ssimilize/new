@@ -2,7 +2,7 @@
 	Others: whoever else is in the air. A small flyer with a ribbon winds around the tower where `global.Flight.flyers`
 	says; the character on the ground is unseen meanwhile. The same way as the player's own, only without items.
 
-		local others = Others.new(ctx, parent, things)
+		local others = Others.new(ctx, parent, things, body)      body(options, userId) -> flyer: a hero or the doll
 		others:Step(dt, busy)       busy: the player flies too; then the others move at half the rate
 ]]
 
@@ -12,7 +12,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Ranch = require(ReplicatedStorage.Content.Ranch)
 local Sky = require(ReplicatedStorage.Content.Sky)
 
-local Flyer = require(script.Parent.Flyer)
 local Hidden = require(script.Parent.Hidden)
 local Tail = require(script.Parent.Tail)
 
@@ -30,9 +29,9 @@ local COLOURS = {
 	Color3.fromRGB(190, 130, 255),
 }
 
-function Others.new(ctx: any, parent: Instance, things: any)
+function Others.new(ctx: any, parent: Instance, things: any, body: (any, number) -> any)
 	return setmetatable(
-		{ _ctx = ctx, _parent = parent, _things = things, _all = {}, _look = 0, _wait = 0 },
+		{ _ctx = ctx, _parent = parent, _things = things, _body = body, _all = {}, _look = 0, _wait = 0 },
 		Others
 	)
 end
@@ -56,7 +55,7 @@ function Others:_start(key: string, row: any)
 	local from = (plot * CFrame.new((Ranch.ends(4)))).Position
 	local one = {
 		way = Sky.way({ from = from, to = (plot * CFrame.new(Ranch.PAD)).Position, top = row.top }),
-		flyer = Flyer.new({ character = character, critters = nil, parent = self._parent, reduced = true }),
+		flyer = self._body({ character = character, parent = self._parent, reduced = true }, userId),
 		hidden = if character then Hidden.new(character) else nil,
 		row = row,
 	}
