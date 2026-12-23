@@ -7,6 +7,9 @@
 		P.run(s, hero, seconds, fn?)   30 frames a second; fn(t, dt) every frame
 		P.film(s, hero, { from, to, count, fn, label })      count pictures, evenly spread
 		P.board(s, set, fn(kit) -> { { thing, x, y, scale, turn? } }, high?)      drawings beside each other
+		P.trail(s, id, { set?, world?, clock? })     a trail in eight pictures: five as she sees it herself on the way up, fast
+		                                      and weaving, with the camera of the flight; three from the side, slower
+		P.steps(s, id, { set?, world?, clock?, speed? })     footsteps in eight pictures: she runs in a ring, four from behind, four from outside
 		P.awaken(s, set, times, { as?, world?, clock? })     an awakening, a picture at each of these seconds;
 		                                      as = "flight": she flies and the camera is behind her, as in the game
 ]]
@@ -162,6 +165,97 @@ function Preview.awaken(s: Any, set: string, times: { number }, more: Any?)
 		s:Shot(string.format("%.1f", at))
 	end
 	return hero, show
+end
+
+-- As in the flight (systems/flight/src/client: Film.climb and rise): she lies on the wind with her head along the way.
+local LYING = CFrame.Angles(-math.pi / 2, 0, 0) * CFrame.Angles(math.rad(30), 0, 0)
+
+function Preview.trail(s: Any, id: string, more: Any?)
+	local o: Any = more or {}
+	local hero = Preview.hero(s, { set = o.set or "surge", world = o.world, clock = o.clock })
+	hero.Floor = nil
+	hero.Laid = true
+	hero:Pose("fly")
+	hero:Effect("trail/" .. id)
+	local at, clock = Vector3.new(0, 300, 0), 0
+	local steep = math.rad(62)
+	local function fly(
+		speed: number,
+		up: number,
+		weave: number,
+		camera: (CFrame) -> (CFrame, number)
+	): (number, number) -> ()
+		return function(_, dt)
+			clock += dt
+			local way = Vector3.new(0, math.sin(up), -math.cos(up))
+			at += way * speed * dt
+			local frame = CFrame.lookAt(at, at + way)
+			local x = weave * math.sin(clock * 2.1)
+			local lean = CFrame.Angles(0, 0, -0.35 * math.cos(clock * 2.1) * math.min(weave, 2) / 2)
+			hero:Place(frame * CFrame.new(x, 0, 0) * lean * LYING * CFrame.new(0, -2.86, 0))
+			s:Camera(camera(frame * CFrame.new(x * 0.6, 0, 0)))
+		end
+	end
+	local function climb(frame: CFrame): (CFrame, number)
+		local pitch = steep - math.rad(26)
+		local look = Vector3.new(0, math.sin(pitch), -math.cos(pitch))
+		local from = frame.Position - look * 14.5
+		return CFrame.lookAt(from, from + look) * CFrame.Angles(math.rad(10), 0, 0), 76
+	end
+	local function side(frame: CFrame): (CFrame, number)
+		local from = frame.Position + Vector3.new(-15, 3, -1)
+		return CFrame.lookAt(from, frame.Position + Vector3.new(0, 0, 6.5)), 62
+	end
+	Preview.run(s, hero, 1.4, fly(150, steep, 3.2, climb))
+	for i = 1, 5 do
+		s:Shot("mine " .. i)
+		Preview.run(s, hero, if i == 5 then 0.03 else 0.37, fly(150, steep, 3.2, climb))
+	end
+	Preview.run(s, hero, 1.6, fly(26, 0.1, 1.4, side))
+	for i = 1, 3 do
+		s:Shot("side " .. i)
+		Preview.run(s, hero, 0.45, fly(26, 0.1, 1.4, side))
+	end
+	return hero
+end
+
+-- She runs in a ring: four pictures from behind her as in the game, four from the middle of the meadow's edge.
+function Preview.steps(s: Any, id: string, more: Any?)
+	local o: Any = more or {}
+	local hero = Preview.hero(s, { set = o.set or "surge", world = o.world, clock = o.clock })
+	hero:Pose("run")
+	hero:Effect("steps/" .. id)
+	local ring, angle = 7, 0
+	local speed = o.speed or 11
+	local function run(mine: boolean): (number, number) -> ()
+		return function(_, dt)
+			angle += speed / ring * dt
+			local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
+			local way = Vector3.new(-math.sin(angle), 0, math.cos(angle))
+			local at = out * ring
+			hero:Place(CFrame.lookAt(at, at + way) * CFrame.Angles(0, 0, -0.08))
+			if mine then
+				-- A camera follows late: one sees her from behind and a little from the side.
+				local late = angle - 0.5
+				local back = Vector3.new(-math.sin(late), 0, math.cos(late))
+				local from = at - back * 10.5 + Vector3.new(0, 6.5, 0)
+				s:Camera(CFrame.lookAt(from, at + Vector3.new(0, 1.6, 0)), 60)
+			else
+				s:Camera(CFrame.lookAt(Vector3.new(0, 8.5, 17), Vector3.new(0, 0.9, 0.6)), 50)
+			end
+		end
+	end
+	Preview.run(s, hero, 2.4, run(true))
+	for i = 1, 4 do
+		s:Shot("mine " .. i)
+		Preview.run(s, hero, 0.3, run(true))
+	end
+	Preview.run(s, hero, 0.2, run(false))
+	for i = 1, 4 do
+		s:Shot("side " .. i)
+		Preview.run(s, hero, 0.5, run(false))
+	end
+	return hero
 end
 
 -- A board of drawings: list(kit) gives { { thing, x, y, scale }, ... } in studs, 12 wide and 7 high.
