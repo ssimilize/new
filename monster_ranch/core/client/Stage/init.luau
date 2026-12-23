@@ -17,8 +17,9 @@
 		                                      "bang", "legendary" ...                                         Moments
 		Stage.World(id, seconds?)             light, sky, dust and music of a world together
 		Stage.Ahead(id, zone?)                paints that world's sky in the background, before the player gets there
-		Stage.Sound                           :Play :Note :Loop :Names                                  Sound, Sounds
-		Stage.Band                            :World :Energy :Drop :Hush :Bang :Resume :Hit :Duck :Chord        Band
+		Stage.Sound                           :Play :Note :Voice :Loop :Names                    Sound, Sounds, Voices
+		Stage.Band                            :World :Energy :Drop :Hush :Bang :Resume :Section :Hit :Duck      Band
+		                                      the air of every place follows by itself                          Rooms
 		Stage.Buzz("light" | "medium" | "heavy")                                                                Buzz
 		Stage.Quality.Rate                    frames a second, measured over 5 seconds                       Quality
 ]]
@@ -38,6 +39,7 @@ local Light = require(script.Light)
 local Looks = require(script.Looks)
 local Moments = require(script.Moments)
 local Quality = require(script.Quality)
+local Rooms = require(script.Rooms)
 local Screen = require(script.Screen)
 local Show = require(script.Show)
 local Songs = require(script.Songs)
@@ -170,6 +172,7 @@ function Stage.Attach(kernel: any)
 	local beat = Beat.new(audio.Now)
 	local band = Band.new(audio, beat, Songs)
 
+	local rooms = Rooms.new(audio, band)
 	local quality = Quality.new(prefs)
 	local held = time.Speed
 	steps:Add(function(dt)
@@ -177,6 +180,8 @@ function Stage.Attach(kernel: any)
 		time:Tick()
 		beat:Step(dt, held() == 0)
 		band:Step(dt)
+		local now, camera = Stage.Light and Stage.Light.Now, workspace.CurrentCamera
+		rooms:Step(dt, now and now.clock or 12, camera and camera.CFrame.Position)
 	end, { name = "Stage.Clock" })
 
 	-- Effects are drawn only while one sounds.
@@ -212,6 +217,7 @@ function Stage.Attach(kernel: any)
 	end
 	Stage.Sound = sound
 	Stage.Band = band
+	Stage.Rooms = rooms
 	Stage.Buzz = Buzz(prefs)
 	Stage.Quality = quality
 
@@ -240,6 +246,7 @@ function Stage.Attach(kernel: any)
 		local level = prefs.Quality()
 		sound:Quality(level)
 		band:Quality(level)
+		rooms:Quality(level)
 		fx:Quality(level)
 		screen:Quality(level)
 		light:Quality(level)

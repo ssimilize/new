@@ -1,12 +1,19 @@
 --[[
-	Sound: plays the effects of Sounds.luau, at most 12 voices at once (8 on quality 1). A sound that is missing or
-	did not load is silent, never an error.
+	Sound: plays the effects of Sounds.luau, at most 12 voices at once (8 on quality 1), and caught stars on 8 of their own
+	(5), so that a long chain never silences a ring, a bump or a pet. A sound that is missing or
+	did not load is silent, never an error. Whatever has a note is moved into the key of the song that plays, and stays on
+	the five tones that fit every chord; only noises vary by chance.
 
 		sound:Play("land", { at = part, pitch = 0.6, volume = 1, delay = 0 })
-		                             at: Vector3, CFrame, part or attachment: farther is softer and duller
+		                             at: Vector3, CFrame, part or attachment: farther is softer and duller;
+		                             line, kg: who does it. Then she says it in her own voice (Voices.luau)
+		sound:Voice("staticat", "asks", { kg, at, volume, delay }) -> seconds
+		                             happy asks eats effort giggle snore proud surprised sad purr yawn sneeze squeak:
+		                             in the key of the song, happy, asks and proud also on its beat
 		sound:Note(step, { volume, grid }) -> midi, seconds until it sounds
 		                             a tick at once, and note `step` of the running scale on the next eighth of the
-		                             music (grid 0.5 beats; 0.25 = sixteenth)
+		                             music (grid 0.5 beats; 0.25 = sixteenth); from the fifth on in two voices, from
+		                             the tenth on as a chord
 		sound:Loop("wind", { volume, pitch }) -> { Set(self, volume, pitch?), Stop(self, seconds?) }
 		sound:Names() -> { string }
 ]]
@@ -17,10 +24,14 @@ local Instruments = require(script.Parent.Instruments)
 local Music = require(script.Parent.Music)
 local Samples = require(script.Parent.Samples)
 local Sounds = require(script.Parent.Sounds)
+local Voices = require(script.Parent.Voices)
 local Where = require(script.Parent.Where)
 
 local VOICES = { 8, 12, 12 } -- by quality
+local NOTES = { 5, 8, 10 }
 local AGAIN = 0.03 -- the same sound sooner than this is the same sound
+local TALKERS = { 2, 3, 4 } -- pets that may speak at once, by quality
+local STRANGER = "budling" -- whose voice it is when nobody says
 local LATE = 0.1 -- beats a note may be behind the grid and still count as on it
 
 local Sound = {}
@@ -33,15 +44,20 @@ function Sound.new(audio: any, beat: any, band: any, wake: () -> ())
 		_band = band,
 		_wake = wake, -- starts the step job while something sounds
 		_pool = audio.Pool("effects", VOICES[2]),
+		_notes = audio.Pool("effects", NOTES[2]),
 		_rng = Rng.new(),
 		_last = {}, -- [name] = { at, vary, pick }
 		_shy = VOICES[2] // 4, -- voices that small sounds leave free for big ones
+		_talk = {}, -- when each of those who speak is done
+		_talkers = TALKERS[2],
 	}, Sound)
 end
 
 function Sound:Quality(quality: number)
 	self._pool:Max(VOICES[quality])
 	self._shy = VOICES[quality] // 4
+	self._notes:Max(NOTES[quality])
+	self._talkers = TALKERS[quality]
 end
 
 -- What has to be loaded before the first use, the built-in files first.
@@ -77,6 +93,64 @@ function Sound:Names(): { string }
 	return names
 end
 
+-- A place in the world: how loud, how dull; nil when too far away to be heard.
+local function away(at: any, far: number, gain: number): (number?, number?, number)
+	if not at then
+		return gain, nil, 0
+	end
+	local studs = Where.distance(at)
+	local share = studs / far
+	gain /= 1 + share * share
+	if gain < 0.02 then
+		return nil, nil, studs
+	end
+	return gain, if share > 1 then math.clamp(9000 / share, 400, 9000) else nil, studs
+end
+
+function Sound:Voice(line: string, what: string, options: any?): number
+	local given = options or {}
+	local kg = given.kg or 100
+	local u = Voices.size(kg)
+	local gain, dull, studs = away(given.at, 40 + 160 * u, given.volume or 1)
+	local now = self._audio.Now()
+	local talk = self._talk
+	for index = #talk, 1, -1 do
+		if talk[index].ends <= now then
+			table.remove(talk, index)
+		end
+	end
+	if not gain or #talk >= self._talkers then
+		return 0
+	end
+	for _, one in talk do -- she finishes what she says
+		if one.line == line and now < one.starts + 0.25 then
+			return 0
+		end
+	end
+	local start = now + (given.delay or 0)
+	local band = self._band
+	local layers, seconds = Voices.say(line, what, kg, {
+		key = band:Key(),
+		phase = (self._beat:Exact() * 4 + (given.delay or 0) / Music.STEP) % 1,
+		near = if given.at then 1.4 - studs / (15 + 40 * u) else 0,
+	})
+	if #layers == 0 then
+		return 0
+	end
+	table.insert(talk, { line = line, starts = start, ends = start + seconds })
+	for index, layer in layers do
+		self._pool:Start(layer.row, {
+			at = start + layer.delay,
+			midi = layer.midi,
+			gain = gain,
+			dull = dull,
+			keep = self._shy + (if index > 1 then 1 else 0),
+		})
+	end
+	self._wake()
+	return seconds
+end
+
 function Sound:Play(name: string, options: any?)
 	local sound = Sounds[name]
 	if not sound then
@@ -94,16 +168,19 @@ function Sound:Play(name: string, options: any?)
 	end
 	last.at = now
 
-	local gain, dull = given.volume or 1, nil
-	if given.at then
-		local away = Where.distance(given.at) / (sound.far or 40)
-		gain /= 1 + away * away
-		if gain < 0.02 then
-			return
-		end
-		if away > 1 then
-			dull = math.clamp(9000 / away, 400, 9000)
-		end
+	local says = sound.says
+	if says and (says.alone or self._rng:Float(0, 1) < says.often) then
+		-- Without a line the pitch tells how big she is: the critters' own rule turned round.
+		self:Voice(given.line or STRANGER, says[1], {
+			kg = given.kg or 100 * (given.pitch or 1) ^ -6,
+			at = given.at,
+			delay = given.delay,
+			volume = (given.volume or 1) * says[2],
+		})
+	end
+	local gain, dull = away(given.at, sound.far or 40, given.volume or 1)
+	if not gain then
+		return
 	end
 
 	-- Never the same pitch twice in a row: at least a fifth of the range away from the last one.
@@ -113,14 +190,18 @@ function Sound:Play(name: string, options: any?)
 	end
 	last.vary = vary
 	local pitch = (given.pitch or 1) * (1 + vary * (sound.vary or 0.04))
+	local key = self._band:Key()
+	local steps = 12 * math.log(given.pitch or 1, 2)
 
 	local pool = self._pool
 	local function start(layer: any)
 		local note = {
 			at = now + (given.delay or 0) + (layer.delay or 0),
-			midi = layer.midi,
-			gain = gain,
-			pitch = pitch,
+			midi = layer.midi
+				and (if math.abs(steps) < 0.3 then layer.midi + key else Music.tone(layer.midi + steps, key)),
+			length = if layer.loop then 1 else nil, -- a loop belongs to Sound:Loop; here it is only shown
+			gain = gain * (if layer.id then 1 else sound.loud or 1),
+			pitch = if layer.midi then 1 else pitch,
 			dull = dull,
 			keep = if sound.big then 0 else self._shy,
 		}
@@ -149,15 +230,37 @@ function Sound:Note(step: number, options: any?): (number, number)
 	local given = options or {}
 	local grid = given.grid or 0.5
 	local volume = given.volume or 1
-	local midi = Music.ladder(step)
+	local band, beat = self._band, self._beat
+	local midi = Music.ladder(step, band:Key())
 	self:Play("tick", { volume = volume })
-	local beat = self._beat
-	local at = beat:At(math.ceil((beat:Exact() - LATE) / grid) * grid)
-	self._pool:Start(Instruments.bell, { at = at, midi = midi, gain = 0.75 * volume, length = 0.4 })
+	local when = math.ceil((beat:Exact() - LATE) / grid) * grid
+	local at = beat:At(when)
+	local pool = self._notes
+	local instrument = Instruments[band:Catch()]
+	local note = { at = at, midi = midi, gain = 0.75 * volume, length = 0.3, thin = step >= 5 }
+	if not pool:Start(instrument, note) and pool:Full() then
+		pool:Steal()
+		pool:Start(instrument, note)
+	end
+	local chord = if step >= 5 then band:Chord(when) else nil
+	if chord then -- a chain is not alone any more
+		local below = Music.near(chord, midi - 2, "down")
+		pool:Start(
+			instrument,
+			{ at = at, midi = below, gain = 0.42 * volume, length = 0.3, keep = 2, thin = true }
+		)
+		if step >= 10 then
+			below = Music.near(chord, below - 2, "down")
+			pool:Start(
+				instrument,
+				{ at = at, midi = below, gain = 0.36 * volume, length = 0.3, keep = 3, thin = true }
+			)
+		end
+	end
 	if step % 5 == 0 then -- every fifth one shines
-		self._pool:Start(
+		pool:Start(
 			Instruments.glock,
-			{ at = at, midi = midi, gain = 0.5 * volume, length = 0.4, keep = 1 }
+			{ at = at, midi = midi + 12, gain = 0.4 * volume, length = 0.4, keep = 1 }
 		)
 	end
 	self._wake()
@@ -196,7 +299,8 @@ end
 
 -- Draws what sounds; false when it is quiet.
 function Sound:Step(): boolean
-	return self._pool:Step() > 0
+	local notes = self._notes:Step()
+	return self._pool:Step() + notes > 0
 end
 
 return Sound

@@ -1,0 +1,466 @@
+--[[
+	Rooms: the air of every place. Under the music lies a bed (wind, water, a projector), now and then somebody is heard
+	far away (a bird, a cow bell, a crackle), and the room itself answers: a canyon, a cupboard, a cathedral of ice. Nobody
+	has to call it: the place follows from the song and what the band does, the hour from Light, the wind from how fast the
+	camera moves.
+
+		rooms:Step(dt, hour, position)    once a frame: hour of the look on the screen, position of the camera
+		rooms:Quality(1..3)               1: only the bed and the wind
+		rooms.Place                       "ranch.morning" "ranch.day" "ranch.evening" "ranch.night", a world, or "top"
+		Rooms.List                        what each place has: { room, bed = { row, ... }, calls = { { from, to, fn }, ... } }
+
+	The calls sing in the key of the song, so a bird is never a wrong note.
+]]
+
+local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
+
+local Music = require(script.Parent.Music)
+
+local VOICES = { 4, 10, 12 } -- by quality
+local CHANGE = 1.5 -- seconds from one air to the next
+local JUMP = 40 -- studs in one frame: the camera was cut, not moved
+local BED, CALL = 1.7, 2.4 -- how loud in all
+local FAST = 130 -- studs a second at which the wind is full
+
+local Rooms = {}
+Rooms.__index = Rooms
+
+-- ─── What it is made of ──────────────────────────────────────────────────────────────
+
+local function wind(gain: number, pitch: number, kind: string, hz: number, shake: any?): any
+	return {
+		sample = "wind",
+		loop = true,
+		gain = gain,
+		pitch = pitch,
+		attack = CHANGE,
+		filter = { kind, hz, 0.7 },
+		shake = shake,
+	}
+end
+
+type Note = { row: any, midi: number?, delay: number?, gain: number? }
+
+-- Somebody sings a few short notes: { { seconds, semitones up, how long, slide }, ... }
+local function song(
+	sample: string,
+	midi: number,
+	gain: number,
+	notes: { { number } },
+	more: any?
+): (any, number) -> { Note }
+	return function(rng, key)
+		local out = {}
+		local up = midi + 2 * rng:Int(-1, 2)
+		for index, note in notes do
+			local row = {
+				sample = sample,
+				gain = gain * (0.8 + 0.2 * rng:Float(0, 1)),
+				attack = 0.008,
+				long = note[3],
+				release = 0.04,
+				bend = { { 0, note[4] or 0 }, { note[3], 0 } },
+			}
+			for word, value in more or {} do
+				row[word] = value
+			end
+			out[index] = { row = row, midi = Music.tone(up + note[2], key), delay = note[1] }
+		end
+		return out
+	end
+end
+
+local function once(row: any): (any, number) -> { Note }
+	return function(rng)
+		return { { row = row, gain = rng:Float(0.6, 1) } }
+	end
+end
+
+-- Many small ones, scattered over some seconds.
+local function many(row: any, count: number, seconds: number, midi: number?): (any, number) -> { Note }
+	return function(rng, key)
+		local out = {}
+		for index = 1, count do
+			out[index] = {
+				row = row,
+				delay = rng:Float(0, seconds),
+				gain = rng:Float(0.3, 1),
+				midi = if midi then Music.tone(midi + rng:Int(-5, 9), key) else nil,
+			}
+		end
+		return out
+	end
+end
+
+local tit = song(
+	"sine",
+	103,
+	0.05,
+	{ { 0, 0, 0.07, 3 }, { 0.14, -3, 0.09, 2 }, { 0.3, 0, 0.07, 3 }, { 0.44, -3, 0.12, 2 } }
+)
+local finch = song(
+	"sine",
+	98,
+	0.045,
+	{ { 0, 7, 0.05, -4 }, { 0.09, 5, 0.05, -4 }, { 0.18, 4, 0.05, -4 }, { 0.27, 0, 0.22, 5 } }
+)
+local blackbird = song(
+	"sine",
+	86,
+	0.055,
+	{ { 0, 0, 0.16, -2 }, { 0.2, 4, 0.2, 1 }, { 0.46, 2, 0.1, 3 }, { 0.6, 9, 0.25, -5 } }
+)
+local cuckoo = song(
+	"pipe",
+	76,
+	0.02,
+	{ { 0, 4, 0.22 }, { 0.42, 0, 0.32 } },
+	{ filter = { "Lowpass12dB", 1400 } }
+)
+local owl = song(
+	"pipe",
+	62,
+	0.035,
+	{ { 0, 0, 0.3, -1 }, { 0.75, 0, 0.14 }, { 0.98, 0, 0.6, 1 } },
+	{ filter = { "Lowpass12dB", 900 }, attack = 0.05 }
+)
+local rooster = song(
+	"nose",
+	74,
+	0.2,
+	{ { 0, 0, 0.12 }, { 0.17, 4, 0.12 }, { 0.33, 9, 0.2 }, { 0.58, 5, 0.6, 5 } },
+	{ filter = { "Bandpass", 1500, 0.7 } }
+)
+local cricket = once({
+	sample = "sine",
+	pitch = 11.2,
+	gain = 0.028,
+	shake = { 21, 1 },
+	swell = { { 0, 0 }, { 0.1, 1 }, { 0.9, 1 }, { 1, 0 } },
+	long = 1,
+})
+local cricket2 = once({
+	sample = "sine",
+	pitch = 9.8,
+	gain = 0.024,
+	shake = { 16, 1 },
+	swell = { { 0, 0 }, { 0.1, 1 }, { 0.6, 1 }, { 0.7, 0 } },
+	long = 0.7,
+})
+local frog = song(
+	"reed",
+	45,
+	0.09,
+	{ { 0, 0, 0.12, -3 }, { 0.3, 0, 0.12, -3 }, { 0.62, 2, 0.16, -4 } },
+	{ shake = { 34, 0.8 }, filter = { "Bandpass", 800, 1 } }
+)
+local bee = once({
+	sample = "reed",
+	pitch = 0.42,
+	gain = 0.07,
+	attack = 0.8,
+	long = 1.8,
+	release = 0.8,
+	bend = { { 0, 1 }, { 1, 0 }, { 1.6, 1.5 }, { 2.6, -2 } },
+	filter = { "Bandpass", 900, 0.8 },
+})
+local drip =
+	once({ sample = "sine", pitch = 2.4, gain = 0.09, slide = { -10, 0.06 }, decay = 0.05, long = 0.13 })
+local bubbles =
+	many({ sample = "sine", gain = 0.07, slide = { -8, 0.09 }, decay = 0.07, long = 0.14 }, 7, 1.6, 79)
+local plinks = many({ sample = "sine", gain = 0.035, decay = 0.3, long = 0.8, release = 0.1 }, 4, 2.5, 93)
+local chimes = many({ sample = "sine", gain = 0.04, decay = 0.6, long = 1.5, release = 0.2 }, 6, 2, 89)
+local bells =
+	many({ sample = "bar", gain = 0.09, twin = { 5.1, 0.4 }, long = 0.12, release = 0.08 }, 5, 1.8, 74) -- round a sheep's neck
+local crackle =
+	many({ sample = "crack", pitch = 3, gain = 0.07, long = 0.006, filter = { "Highpass12dB", 2500 } }, 6, 1)
+local pebbles = many({ sample = "bar", pitch = 2.2, gain = 0.09, long = 0.012, release = 0.02 }, 5, 0.7)
+local woodpecker = song("bar", 81, 0.1, {
+	{ 0, 0, 0.02 },
+	{ 0.06, 0, 0.02 },
+	{ 0.12, 0, 0.02 },
+	{ 0.18, 0, 0.02 },
+	{ 0.24, 0, 0.02 },
+	{ 0.3, 0, 0.02 },
+})
+local distant = once({
+	sample = "rumble",
+	pitch = 0.55,
+	gain = 0.09,
+	long = 1.6,
+	release = 1.4,
+	attack = 0.05,
+	filter = { "Lowpass12dB", 420 },
+})
+local firework = function(): { Note }
+	return {
+		{
+			row = {
+				sample = "sine",
+				pitch = 2,
+				gain = 0.03,
+				bend = { { 0, -6 }, { 0.7, 7 } },
+				swell = { { 0, 0 }, { 0.5, 1 }, { 0.7, 0 } },
+				long = 0.7,
+			},
+		},
+		{
+			row = {
+				sample = "boom",
+				pitch = 0.9,
+				gain = 0.05,
+				long = 0.2,
+				release = 0.3,
+				filter = { "Lowpass12dB", 900 },
+			},
+			delay = 0.95,
+		},
+		{
+			row = {
+				sample = "hiss",
+				pitch = 1.6,
+				gain = 0.05,
+				attack = 0.05,
+				long = 0.5,
+				release = 0.6,
+				shake = { 23, 0.8 },
+				filter = { "Highpass12dB", 4000 },
+			},
+			delay = 1,
+		},
+	}
+end
+local shout = song(
+	"vowel",
+	74,
+	0.03,
+	{ { 0, 0, 0.35, -4 }, { 0.4, 5, 0.6, -5 } },
+	{ filter = { "Lowpass12dB", 1300 }, attack = 0.05, vibrato = { 0.5, 6, 0.1 } }
+)
+local tram = song("sine", 91, 0.05, { { 0, 0, 0.5 }, { 0.3, 0, 0.7 } }, { decay = 0.3 })
+local baa = song(
+	"nose",
+	60,
+	0.2,
+	{ { 0, 0, 0.7, 1 } },
+	{ shake = { 8, 0.7 }, filter = { "Bandpass", 900, 0.7 }, attack = 0.05 }
+)
+local bleep =
+	song("sine", 91, 0.03, { { 0, 0, 0.06 }, { 0.12, 7, 0.06 }, { 0.24, 0, 0.06 }, { 0.48, 12, 0.1 } })
+local whale = song(
+	"horn",
+	45,
+	0.05,
+	{ { 0, 0, 1.6, -5 }, { 1.7, 5, 1.8, -3 } },
+	{ attack = 0.4, release = 0.6, filter = { "Lowpass12dB", 700 } }
+)
+local star = once({ sample = "sine", pitch = 5.45, gain = 0.02, decay = 0.7, long = 2, release = 0.3 })
+
+local function room(decay: number, wet: number, dull: number): any
+	return { decay = decay, wet = wet, dull = dull }
+end
+
+local List: { [string]: any } = {
+	["ranch.morning"] = {
+		room = room(0.5, -23, 5000),
+		bed = { wind(0.22, 1.4, "Highpass12dB", 1800) },
+		calls = { { 2, 6, tit }, { 4, 9, blackbird }, { 3, 8, finch }, { 35, 90, rooster } },
+	},
+	["ranch.day"] = {
+		room = room(0.4, -25, 5000),
+		bed = { wind(0.3, 1, "Bandpass", 700) },
+		calls = { { 7, 18, finch }, { 9, 20, bee }, { 20, 45, cuckoo } },
+	},
+	["ranch.evening"] = {
+		room = room(0.7, -22, 4000),
+		bed = { wind(0.22, 0.8, "Bandpass", 500) },
+		calls = { { 6, 14, blackbird }, { 2, 5, cricket }, { 12, 26, frog } },
+	},
+	["ranch.night"] = {
+		room = room(1, -21, 3500),
+		bed = { wind(0.16, 0.7, "Lowpass12dB", 500) },
+		calls = { { 1.2, 3, cricket }, { 1.8, 4, cricket2 }, { 14, 34, owl }, { 9, 20, frog } },
+	},
+
+	toon = {
+		room = room(0.5, -22, 5000),
+		bed = { wind(0.3, 1.1, "Bandpass", 800) },
+		calls = { { 3, 8, finch }, { 5, 12, tit }, { 8, 18, bee } },
+	},
+	jelly = { -- under water: dull, near, round
+		room = room(1.8, -13, 1800),
+		bed = { wind(0.5, 0.45, "Lowpass12dB", 420, { 0.3, 0.5 }) },
+		calls = { { 1.5, 4, bubbles }, { 2, 5, drip }, { 14, 30, whale } },
+	},
+	clay = { -- a canyon answers
+		room = room(2.2, -15, 3500),
+		bed = { wind(0.5, 0.9, "Bandpass", 560, { 0.13, 0.7 }) },
+		calls = { { 4, 10, pebbles }, { 8, 18, woodpecker }, { 5, 12, cricket2 } },
+	},
+	plush = { -- in a drawer full of wool
+		room = room(0.3, -30, 2500),
+		bed = { wind(0.3, 0.6, "Lowpass12dB", 380) },
+		calls = { { 4, 9, plinks }, { 9, 20, bells } },
+	},
+	foil = { -- the fair is always one street away
+		room = room(1.1, -17, 7000),
+		bed = { wind(0.3, 1.8, "Bandpass", 1100, { 2.1, 0.5 }) },
+		calls = { { 5, 12, firework }, { 6, 14, shout }, { 9, 20, bells } },
+	},
+	painted = {
+		room = room(1.6, -15, 3500),
+		bed = { wind(0.28, 2, "Highpass12dB", 2400, { 0.22, 0.6 }) },
+		calls = { { 7, 16, owl }, { 6, 13, chimes }, { 4, 9, blackbird }, { 9, 18, frog } },
+	},
+	film = { -- the projector runs, the copy is old
+		room = room(0.8, -18, 2800),
+		bed = {
+			{
+				sample = "wind",
+				loop = true,
+				gain = 0.5,
+				pitch = 2.2,
+				attack = CHANGE,
+				filter = { "Bandpass", 2600, 0.8 },
+				shake = { 12, 0.9 },
+			},
+		},
+		calls = { { 0.5, 1.1, crackle }, { 12, 26, tram } },
+	},
+	fluff = {
+		room = room(2.6, -16, 6000),
+		bed = { wind(0.45, 1.3, "Bandpass", 950, { 0.17, 0.6 }) },
+		calls = { { 5, 12, bells }, { 9, 20, baa }, { 22, 45, distant } },
+	},
+	moon = { -- there is no air here: a hum in the helmet, and somebody far away sends
+		room = room(4, -14, 7000),
+		bed = {
+			{ sample = "sine", loop = true, midi = 36, gain = 0.09, attack = CHANGE, shake = { 0.11, 0.6 } },
+		},
+		calls = { { 7, 16, bleep }, { 3, 7, star } },
+	},
+	top = { -- the quiet: a thin high wind and all the time in the world
+		room = room(4.5, -11, 6000),
+		bed = { wind(0.14, 1.7, "Bandpass", 1900, { 0.1, 0.8 }) },
+		calls = { { 1.5, 3.5, star } },
+	},
+}
+Rooms.List = List
+
+local RUSH =
+	{ sample = "wind", loop = true, gain = 1, pitch = 1, attack = 0.2, filter = { "Bandpass", 900, 0.6 } }
+
+-- The place, from the song of the world, what the band is doing and the hour.
+function Rooms.place(id: string?, mode: string, energy: number, hour: number): string?
+	if not id then
+		return nil
+	elseif mode == "top" then
+		return "top"
+	elseif mode == "home" then
+		return if hour < 6.5 or hour >= 19
+			then "ranch.night"
+			elseif hour < 11 then "ranch.morning"
+			elseif hour < 14.8 then "ranch.day"
+			else "ranch.evening"
+	end
+	return if energy > 0 and List[id] then id else nil
+end
+
+function Rooms.new(audio: any, band: any)
+	return setmetatable({
+		_audio = audio,
+		_band = band,
+		_pool = audio.Pool("effects", VOICES[2]),
+		_rng = Rng.new(),
+		_few = false,
+		_beds = {},
+		_calls = {}, -- when each of the calls comes next
+		_speed = 0,
+		_look = 0, -- when the beds are looked after
+		Place = nil,
+	}, Rooms)
+end
+
+function Rooms:Quality(quality: number)
+	self._few = quality == 1
+	self._pool:Max(VOICES[quality])
+end
+
+function Rooms:_enter(place: string)
+	self.Place = place
+	local pool = self._pool
+	for _, voice in self._beds do
+		pool:Cut(voice, CHANGE)
+	end
+	table.clear(self._beds)
+	local row = List[place]
+	self._audio.Room(row.room)
+	local now = self._audio.Now()
+	self._look = now
+	for index, call in row.calls do
+		self._calls[index] = now + self._rng:Float(call[1], call[2]) * 0.5
+	end
+end
+
+function Rooms:Step(dt: number, hour: number, position: Vector3?)
+	local audio, band, pool = self._audio, self._band, self._pool
+	local id, mode, energy = band:Where()
+	local place = Rooms.place(id, mode, energy, hour)
+	if place and place ~= self.Place then
+		self:_enter(place)
+	end
+
+	-- The wind of the flight: from the way the camera went since the last frame.
+	if position and dt > 0 then
+		local went = if self._was then (position - self._was).Magnitude else 0
+		self._was = position
+		local speed = if went > JUMP or mode == "home" then 0 else went / dt
+		self._speed += (speed - self._speed) * math.min(1, dt * (if speed > self._speed then 6 else 3))
+	end
+	local share = math.min(self._speed / FAST, 1)
+	local rush = self._rush
+	if share > 0.06 and not rush then
+		rush = pool:Start(RUSH, { gain = 0.01, pitch = 0.7 })
+		self._rush = rush
+	end
+	if rush then
+		rush.gain = 5 * share * share
+		local pitch = 0.6 + 0.9 * share
+		if math.abs(pitch - rush.speed) > 0.01 then
+			rush.speed = pitch
+			rush.player.PlaybackSpeed = pitch
+		end
+		if share < 0.03 then
+			pool:Cut(rush, 0.4)
+			self._rush = nil
+		end
+	end
+
+	local now, row = audio.Now(), List[self.Place or ""]
+	if row and now >= self._look then -- a bed whose file was not loaded yet is made a little later
+		self._look = now + 1
+		for index, bed in row.bed do
+			if not self._beds[index] then
+				self._beds[index] = pool:Start(bed, { midi = bed.midi and bed.midi + band:Key(), gain = BED })
+			end
+		end
+	end
+	if row and not self._few then
+		for index, call in row.calls do
+			if now >= self._calls[index] then
+				self._calls[index] = now + self._rng:Float(call[1], call[2])
+				for _, note in call[3](self._rng, band:Key()) do
+					pool:Start(note.row, {
+						at = now + (note.delay or 0),
+						midi = note.midi,
+						gain = (note.gain or 1) * CALL,
+						keep = 2,
+					})
+				end
+			end
+		end
+	end
+	pool:Step()
+end
+
+return Rooms

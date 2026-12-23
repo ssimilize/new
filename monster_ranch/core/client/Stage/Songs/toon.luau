@@ -32,6 +32,7 @@ return {
 	hat = "..x...x...x...x.",
 	extra = { "x..x..x...x.x...", "..x..x....x..xx." },
 	band = {
+		catch = "glock",
 		tune = "toypiano",
 		other = "kazoo",
 		under = "kazoo",

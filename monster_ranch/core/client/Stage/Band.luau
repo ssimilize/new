@@ -13,7 +13,9 @@
 		band:Resume()                the breath is over at the next bar line, gently
 		band:Section("land")         a page of the song by name (Music.luau): from the next bar line on, or at once when
 		                             the bar has just begun; nil: by energy again
-		band:Key() -> semitones      how far the song that plays is above C
+		band:Key() -> semitones      how far whoever plays along moves from C to be in tune with the song: -5 to 6
+		band:Catch() -> instrument   who plays the caught stars in this world
+		band:Where() -> id, mode, energy   the world that plays; home climb top dive land free (Rooms.luau)
 		band:Hit(instrument, { pitch, gain })   one stroke right now ("kick", "tom", "crash", ...: Instruments.luau)
 		band:Duck(volume, seconds)   down at once, back up over the seconds: room for something bigger
 		band:Pause(on)               fades out and stops; comes back in on the grid (the window lost the focus)
@@ -117,7 +119,16 @@ function Band:Section(name: string?)
 end
 
 function Band:Key(): number
-	return self._music:Key()
+	return self._music:Near()
+end
+
+-- The world of the song, what is played of it ("home", "climb", "top", "dive", "land", "free") and the energy.
+function Band:Where(): (string?, string, number)
+	return self._music:Where()
+end
+
+function Band:Catch(): string
+	return self._music:Catch()
 end
 
 function Band:Pause(on: boolean)
@@ -144,9 +155,9 @@ function Band:Hit(instrument: string, options: { pitch: number?, gain: number? }
 	end
 end
 
--- The chord that sounds now, as pitch classes: for whoever plays along.
-function Band:Chord(): { number }?
-	return self._music:Chord(math.max(0, self._beat:Exact() * 4 // 1))
+-- The chord that sounds now or at a beat soon to come, as pitch classes: for whoever plays along.
+function Band:Chord(beat: number?): { number }?
+	return self._music:Chord(math.max(0, (beat or self._beat:Exact()) * 4 // 1))
 end
 
 function Band:_schedule()

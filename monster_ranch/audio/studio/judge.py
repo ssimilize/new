@@ -3,6 +3,7 @@
   python audio/studio/judge.py songs [name ...]    loudness of every section and part, how clear the tune is, harmony, melody;
                                                    a picture of every bar in build/listen/<name>.png, and the wav
   python audio/studio/judge.py harmony [name ...]  rubs of a semitone, how much of the tune comes back
+  python audio/studio/judge.py masking flight      which effects drown in the music on a phone
   python audio/studio/judge.py notes               loudness and pitch of one note of every instrument
   python audio/studio/judge.py list <score>        every marked thing in a score: loudness, length, brightness, click
 
@@ -245,6 +246,40 @@ def picture(name, score, y, w):
     img.save(path("build", "listen", name + ".png"))
 
 
+def masking(name):
+    """Every named effect against all that sounds with it, on a phone: how far it stands out in its own strongest thirds of an octave."""
+    score = load(name)
+    groups = {}
+    for v in score["voices"]:
+        if v[9] == "effects" and v[10]:
+            key = (v[10], round(v[1] * 8) if v[10] != "note" else round(v[1] * 16))
+            groups.setdefault(key, []).append(v)
+    everything = mix(score, wet=False)
+    edges = 350 * 2 ** (np.arange(0, 14) / 3)
+    found = {}
+    n = int(0.18 * SR)
+    window = np.hanning(n * 2)[n // 2 : n // 2 + n]
+    f = np.fft.rfftfreq(n, 1 / SR)
+    for (what, _), voices in groups.items():
+        a = int(min(v[1] for v in voices) * SR)
+        own = np.zeros(n)
+        for v in voices:
+            at, y, *_ = voice(score, v)
+            i = int(at * SR) - a
+            if i < n:
+                own[i : i + len(y)] += y[: n - i] * 0.8
+        rest = everything[a : a + n]
+        rest = np.pad(rest, (0, n - len(rest))) - own
+        A, B = np.abs(np.fft.rfft(own * window)) ** 2, np.abs(np.fft.rfft(rest * window)) ** 2
+        bands = [((f >= lo) & (f < hi)) for lo, hi in zip(edges, edges[1:])]
+        A, B = np.array([A[b].sum() for b in bands]), np.array([B[b].sum() for b in bands])
+        best = np.argsort(A)[-3:]
+        found.setdefault(what, []).append(10 * np.log10((A[best] / (B[best] + 1e-9)).max() + 1e-9))
+    print(f"{name}: dB above everything else in its best third of an octave, on a phone: median, worst")
+    for what, db in sorted(found.items(), key=lambda x: np.median(x[1])):
+        print(f"  {what:18}{len(db):4}x {np.median(db):6.1f} {min(db):6.1f}")
+
+
 def table(name):
     score = load(name)
     y = mix(score)
@@ -274,6 +309,9 @@ if __name__ == "__main__":
     elif what == "harmony":
         for name in names or "toon jelly clay plush foil painted film fluff moon".split():
             print(harmony(name))
+    elif what == "masking":
+        for name in names:
+            masking(name)
     else:
         for row in table(names[0]):
             print("%-18s %6.1f LUFS phone %6.1f  %.2f s  bright %5.0f  peak %.2f first %.2f" % row)

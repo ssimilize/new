@@ -31,6 +31,7 @@ return {
 	hat = { "..X...X...X...X.", "x.X.x.X.x.X.x.Xx" },
 	extra = { "x.ox..o.x.ox..o.", "x.xx..x.x.xx..x." },
 	band = {
+		catch = "bell",
 		tune = "organ",
 		other = "accordion",
 		under = "strings",

@@ -17,7 +17,7 @@
 	            bass, chop and arp: eight eighths or sixteen sixteenths, also a list of such bars
 	  kick, snare, hat, extra  "x...x...x...x..."  sixteen sixteenths, or a list; X is louder, x normal, o soft
 	  band      { tune = "marimba", pad = "choir", ... }   which instrument plays which part (Instruments.luau);
-	            `other` plays the tune on every second take
+	            `other` plays the tune on every second take, `catch` the notes of caught stars (Sound:Note)
 	  lift      { tune = 12 }           semitones up or down for a part
 	  mix       { arp = 0.8 }           louder or softer than usual for a part
 	  from      { bass = 0 }            another energy from which a part plays
@@ -171,7 +171,7 @@ local BASS_LOW = 40 -- E2: below it a phone plays nothing
 local ARP_LOW = 67
 
 -- The scale rings and stars climb: five tones that fit every chord of every song.
-Music.LADDER = { 67, 69, 72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96 }
+Music.LADDER = { 72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96, 98, 100 }
 
 -- Note `step` (1, 2, 3, ...) of a chain, in C or `key` semitones above. Past the top it swings over the last five.
 function Music.ladder(step: number, key: number?): number
@@ -182,6 +182,19 @@ function Music.ladder(step: number, key: number?): number
 	end
 	local swing = (step - #ladder) % 8
 	return ladder[#ladder - (if swing <= 4 then swing else 8 - swing)] + (key or 0)
+end
+
+-- The nearest of the five tones that every chord bears.
+function Music.tone(midi: number, key: number): number
+	local best, away = midi, math.huge
+	for _, step in { 0, 2, 4, 7, 9 } do
+		local class = (step + key) % 12
+		local note = math.round((midi - class) / 12) * 12 + class
+		if math.abs(note - midi) < away then
+			best, away = note, math.abs(note - midi)
+		end
+	end
+	return best
 end
 
 -- The note of a chord nearest to `midi`, or the nearest one below or above it.
@@ -404,6 +417,27 @@ end
 function Music.Key(self: any): number
 	local song = self._song
 	return if song then song.key else 0
+end
+
+-- The same between a fourth below and a tritone above: how far the effects move to be in tune.
+function Music.Near(self: any): number
+	return (Music.Key(self) + 5) % 12 - 5
+end
+
+function Music.Where(self: any): (string?, string, number)
+	local mode = self._mode
+	if self._hush and self._hush.chord then
+		mode = "top"
+	elseif mode == "free" and self._energy < HOME then
+		mode = "home"
+	end
+	return self.Id, mode, self._energy
+end
+
+-- Who plays the caught stars in this world.
+function Music.Catch(self: any): string
+	local song = self._song
+	return song and song.pages.theme.band.catch or "bell"
 end
 
 function Music.Drop(self: any)

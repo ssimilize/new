@@ -23,7 +23,7 @@ Loader.init(".")
 local function stage(name: string)
 	return Loader.get("ClientCore.Stage." .. name)
 end
-local Band, Beat, Music = stage("Band"), stage("Beat"), stage("Music")
+local Band, Beat = stage("Band"), stage("Beat")
 local Samples, Songs = stage("Samples"), stage("Songs")
 local Instruments = stage("Instruments")
 
@@ -164,7 +164,7 @@ local function studio(quality: number?)
 	band:Quality(quality or 3)
 	band:Volume(0.55)
 	local sound
-	local room = { Beat = beat, Band = band, Voices = voices }
+	local room: any = { Beat = beat, Band = band, Voices = voices, Audio = audio }
 	function room.Sound()
 		if not sound then
 			sound = stage("Sound").new(audio, beat, band, function() end)
@@ -178,6 +178,9 @@ local function studio(quality: number?)
 			clock += FRAME
 			beat:Step(FRAME, false)
 			band:Step(FRAME)
+			if room.Rooms then
+				room.Rooms:Step(FRAME, room.Hour or 12, room.Camera)
+			end
 			if sound then
 				sound:Step()
 			end

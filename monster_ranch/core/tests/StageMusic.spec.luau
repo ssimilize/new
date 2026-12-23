@@ -3,11 +3,15 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 
-	local function client()
+	local function client(air: boolean?)
 		local h = t.TestKernel.new({ systems = {} })
 		local c = t.ClientHarness.new(h, h:Join())
 		c:Advance(0.2)
-		return c, c.kernel.Core.Stage
+		local Stage = c.kernel.Core.Stage
+		if not air then
+			function Stage.Rooms.Step() end -- birds come when they like; here only the notes count
+		end
+		return c, Stage
 	end
 	local function load(c, name: string)
 		return c:require(c.core.Stage[name])
@@ -356,7 +360,123 @@ return function(t)
 		end)
 	end)
 
+	describe("Voices", function()
+		it(
+			"gives every line a throat and a tune of its own, and every saying a voice at every weight",
+			function()
+				local c = client()
+				local Voices = load(c, "Voices")
+				local lines = c:require(c.world.game:GetService("ReplicatedStorage").Content.Lines)
+				local tunes = {}
+				for _, line in lines.List do
+					local row = Voices.Lines[line.id]
+					if not row then
+						error("no voice for " .. line.id)
+					end
+					expect(#row[3]).toBe(#row[4])
+					local tune = row[1]
+						.. table.concat(row[3], ",")
+						.. ":"
+						.. table.concat(row[4], ",")
+						.. row[5]
+					expect(tunes[tune]).toBe(nil)
+					tunes[tune] = true
+					local before = math.huge
+					for _, kg in { 20, 300, 4000, 100000 } do
+						local layers, seconds = Voices.say(line.id, "happy", kg, { key = 3 })
+						expect(layers[1].midi < before).toBe(true) -- heavier is lower
+						before = layers[1].midi
+						expect(seconds > 0.2 and seconds < 6).toBe(true)
+						for what in Voices.Sayings do
+							local said, long = Voices.say(line.id, what, kg, {})
+							expect(#said >= 1 and long > 0.05 and long < 8).toBe(true)
+						end
+					end
+					-- A kitten of 20 kg squeaks above 500 Hz, a mountain hums below 110.
+					expect(load(c, "Music").hz(Voices.say(line.id, "happy", 20, {})[1].midi) > 500).toBe(true)
+					expect(load(c, "Music").hz(Voices.say(line.id, "happy", 100000, {})[1].midi) < 110).toBe(
+						true
+					)
+				end
+			end
+		)
+
+		it("is sad for one second only, whispers when a giant is near, and sings on the grid", function()
+			local c = client()
+			local Voices = load(c, "Voices")
+			for _, kg in { 20, 2000, 100000 } do
+				local _, long = Voices.say("mossbun", "sad", kg, {})
+				close(long, 1)
+			end
+			local loud = Voices.say("mossbun", "happy", 100000, {})[1].row.gain
+			local soft = Voices.say("mossbun", "happy", 100000, { near = 1 })[1].row.gain
+			expect(soft < loud * 0.5).toBe(true)
+			-- The first note ends on a sixteenth, whatever the moment.
+			for _, phase in { 0, 0.3, 0.9 } do
+				local bend = Voices.say("staticat", "happy", 20, { phase = phase })[1].row.bend
+				local steps = bend[4][1] / 0.125 + phase
+				close(steps, math.round(steps), 0.001)
+			end
+		end)
+
+		it("speaks through the names the pets already use, and only a few at a time", function()
+			local c, Stage = client()
+			c:Advance(1)
+			c.world.log.notes = {}
+			Stage.Sound:Play("cheer", { line = "boolet", kg = 30 })
+			expect(#c.world.log.notes >= 1).toBe(true)
+			for _, line in { "budling", "inklet", "pebblet", "silklet", "yetikit", "moonless" } do
+				Stage.Sound:Voice(line, "happy", { kg = 200 })
+			end
+			expect(#Stage.Sound._talk <= 4).toBe(true)
+			expect(problems(c)).toEqual({})
+		end)
+	end)
+
+	describe("Rooms", function()
+		it("knows the place from the song and the hour, and breathes everywhere", function()
+			local c, Stage = client(true)
+			local Rooms = load(c, "Rooms")
+			expect(Rooms.place("toon", "home", 0.1, 9.3)).toBe("ranch.morning")
+			expect(Rooms.place("toon", "home", 0.1, 16)).toBe("ranch.evening")
+			expect(Rooms.place("toon", "home", 0.1, 23)).toBe("ranch.night")
+			expect(Rooms.place("clay", "climb", 0.7, 12)).toBe("clay")
+			expect(Rooms.place("moon", "top", 0.7, 12)).toBe("top")
+			for id in load(c, "Songs") do
+				if not Rooms.List[id] then
+					error("no air for " .. id)
+				end
+				Stage.Band:World(id)
+				Stage.Band:Energy(0.7)
+				c:Advance(4)
+				expect(Stage.Rooms.Place).toBe(id)
+				expect(Stage.Rooms._pool:Count() <= 12).toBe(true)
+			end
+			Stage.Band:Hush({ chord = true })
+			c:Advance(0.2)
+			expect(Stage.Rooms.Place).toBe("top")
+			expect(problems(c)).toEqual({})
+		end)
+	end)
+
 	describe("Sound", function()
+		it("moves every note into the key of the song", function()
+			local c, Stage = client()
+			local Music = load(c, "Music")
+			local five = { [0] = true, [2] = true, [4] = true, [7] = true, [9] = true }
+			for id, song in load(c, "Songs") do
+				Stage.Band:World(id)
+				Stage.Band:Energy(0.7)
+				c:Advance(2.2)
+				expect((Stage.Band:Key() - song.key) % 12).toBe(0)
+				for step = 1, 12 do
+					local midi = Stage.Sound:Note(step)
+					expect(five[(midi - song.key) % 12] == true).toBe(true)
+				end
+				expect(five[(Music.tone(67.4, Stage.Band:Key()) - song.key) % 12] == true).toBe(true)
+			end
+		end)
+
 		it("has every sound on the list to be judged by ear", function()
 			local c = client()
 			local list = require("@lune/fs").readFile(t.Root .. "/tools/listen.md")
