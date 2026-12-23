@@ -396,15 +396,15 @@ recipes["toon/plaza_pad"] = function(make)
 		{ 3.8, 1.1 },
 		{ 3.5, 1.3 },
 		{ 0, 1.3 },
-	}, { sides = 14, colour = BLUE })
+	}, { sides = 13, colour = BLUE })
 	pad:Add(
 		Shape.slab(Shape.Outline.star(5, 2.3, 1.2, 0.3), 0.2, { puff = 0.2, colour = GOLD }):Turn(-90, 0, 0),
 		0,
 		1.32,
 		0
 	)
-	for index = 0, 6 do
-		local a = index / 7 * 2 * math.pi
+	for index = 0, 5 do
+		local a = index / 6 * 2 * math.pi
 		pad:Add(
 			Shape.ball(Vector3.new(0.6, 0.6, 0.3), 2):Paint(CREAM):Minor():Turn(0, 90 - math.deg(a), 0),
 			math.cos(a) * 3.6,
