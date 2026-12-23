@@ -7,12 +7,14 @@
 	The flag is the best flight, the faces are the best flights of everybody who is here; the highest wears the crown. The
 	narrow tower at the left is all of it at once: tap it to get there. Tap a floor: who hatches there, or which rule holds.
 
-	A floor is drawn when it comes near the window, and stays.
+	A floor is drawn when it comes near the window, and stays. A floor that dreams (content/Dreams) shows its costume; the head
+	of the panel says what the sky dreams today and tomorrow.
 ]]
 
 local Players = game:GetService("Players")
 
 local replicated = game:GetService("ReplicatedStorage")
+local Dreams = require(replicated.Content.Dreams)
 local Laws = require(replicated.Content.Laws)
 local Lines = require(replicated.Content.Lines)
 local Live = require(replicated.Packages.Live)
@@ -83,14 +85,19 @@ local function build(ctx: Any): Any
 
 	-- The sky and the tower of a floor.
 	local function scene(place: number, known: () -> boolean): Any
-		local world = WorldList[Laws.art(place)]
+		local world = ctx.World.Stack:Look(place)
 		local zone = Laws.zone(place)
 		local night = world.colours.ink
 		local sky = Live.Value(nil :: any)
 		Live.Cleanup(
-			ctx.Stage.Card(world.id, if zone > 0 then zone else nil, SKIES[world.id] or 0, function(content)
-				sky(content)
-			end)
+			ctx.Stage.Card(
+				world.id,
+				if zone > 0 then zone else nil,
+				SKIES[world.id] or world.card or 0,
+				function(content)
+					sky(content)
+				end
+			)
 		)
 		local lens = Instance.new("Camera")
 		lens.FieldOfView = FOV
@@ -147,7 +154,7 @@ local function build(ctx: Any): Any
 	end
 
 	local function floor(place: number): Any
-		local world = WorldList[Laws.art(place)]
+		local world = ctx.World.Stack:Look(place)
 		local zone = Laws.zone(place)
 		local function known(): boolean
 			return place <= open()
@@ -511,7 +518,7 @@ local function build(ctx: Any): Any
 
 	local rooms = {}
 	for place = 1, last do
-		local world = WorldList[Laws.art(place)]
+		local world = ctx.World.Stack:Look(place)
 		rooms[place] = Make("TextButton", {
 			Name = "Slim" .. place,
 			Position = UDim2.fromScale(0, 1 - place / last),
@@ -679,11 +686,29 @@ local function build(ctx: Any): Any
 		return rows
 	end
 
+	-- What is dreamt today and tomorrow, beside the title.
+	local dreams = {}
+	for index, words in { "Today: %s", "Tomorrow: %s" } do
+		local dream = Dreams.of(ctx:Now() // 86400 + index - 1)
+		if dream then
+			dreams[index] = UI.Text({
+				Name = if index == 1 then "Today" else "Tomorrow",
+				Text = { words, UI.Say(dream.name) },
+				Style = "small",
+				On = "paper",
+				Align = "left",
+				Position = UDim2.fromOffset(172, 18 * index - 54),
+				Size = UDim2.new(1, -236, 0, 18),
+			})
+		end
+	end
+
 	return UI.Panel({
 		Title = "Tower",
 		Icon = "flag",
 		Scroll = false,
 		Children = {
+			dreams,
 			slim,
 			picture,
 			-- The frame of the picture.

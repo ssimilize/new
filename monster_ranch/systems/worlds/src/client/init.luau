@@ -12,7 +12,8 @@
 		                                         clock waits so many seconds
 		Worlds:Turn(way, nest)  Worlds:Fall(t)   the way down
 		Worlds:Home()                            the ranch again
-		Worlds:Items(place)                      names for World.Kit
+		Worlds:Items(place)                      names for World.Kit; may be others on the next flight
+		Worlds:Look(place) -> row                whose art stands there today: a world, or the dream it wears (content/Dreams)
 		Worlds:Rule(place) -> id?                the rule of a zone of the Deep Sky
 
 	One gate: the floor bursts, light, song and interface change, the band starts its bar, all in one frame. Four worlds a
@@ -24,6 +25,8 @@ local Laws = require(replicated.Content.Laws)
 local Sky = require(replicated.Content.Sky)
 local SkyRules = require(replicated.Content.SkyRules)
 local WorldList = require(replicated.Content.Worlds).List
+
+local DAY = 86400
 
 local Banner = require(script.Banner)
 local Vista = require(script.Vista)
@@ -49,8 +52,18 @@ local held: Any = nil -- { gate, left } while a new world holds its breath
 local falling = false
 local rule: string? = nil
 
+-- Its row of content/Worlds, or of the dream it wears today.
+function Worlds:Look(number: number): Any
+	return ctx.World.Stack:Look(number)
+end
+
 local function artOf(number: number): string
-	return WorldList[Laws.art(number)].id
+	return Worlds:Look(number).id
+end
+
+-- What the sky dreams today, up to where this player has been. Never while somebody flies.
+local function wear()
+	ctx.World.Stack:Wear(ctx:Now() // DAY, ctx.Store:Get("profile.Worlds.open") or 1)
 end
 
 function Worlds:Rule(number: number): string?
@@ -104,10 +117,10 @@ local function through(gate: Any)
 	enter(to, 0.35)
 	if falling then
 		stage.Sound:Play("floor", { volume = 0.6 })
-		stage.Fx:Flash(WorldList[Laws.art(to)].sky.horizon, 0.25, 0.4)
+		stage.Fx:Flash(Worlds:Look(to).sky.horizon, 0.25, 0.4)
 	else
 		stage.Band:Bang()
-		stage.Moment("floor", at, { colour = WorldList[Laws.art(to)].colours.base, normal = Vector3.yAxis })
+		stage.Moment("floor", at, { colour = Worlds:Look(to).colours.base, normal = Vector3.yAxis })
 		if not gate.first then
 			Banner.Small(ctx, to)
 		end
@@ -132,6 +145,7 @@ end
 function Worlds:Begin(newWay: Any, options: Any)
 	local o = options or {}
 	way, falling, held, rule = newWay, false, nil, o.rule
+	wear()
 	open = if o.opens == false then math.huge else ctx.Store:Get("profile.Worlds.open") or 1
 	gates = {}
 	for number = 2, math.floor(way.Top) + 1 do
@@ -216,6 +230,7 @@ end
 function Worlds:Home()
 	way, held, falling, rule = nil, nil, false, nil
 	gates = {}
+	wear()
 	ctx.World.Stack:On(nil)
 	ctx.World.Stack:Show(0)
 	enter(1, 0.4)
@@ -264,6 +279,7 @@ function Worlds.Start()
 	ctx.World.Stack:Show(0)
 	enter(1, 0)
 	ctx.Store:WhenReady(function()
+		wear()
 		vista:At(Sky.plot(ctx.Store:Get("session.Ranch.plot") or 1))
 		vista:Come()
 		-- While the player looks round at home: every sky that is known, and the next one.

@@ -1,7 +1,8 @@
 --[[
 	Banner: the name of a world.
 		Banner.Big(ctx, place, hold)    a new one: letter by letter in `hold` seconds, stays 1.6 s longer
-		Banner.Small(ctx, place)        a known one: its name for a moment, high up, out of the way of the thumb
+		Banner.Small(ctx, place)        a known one: its name for a moment, high up, out of the way of the thumb; in a dream
+		                                "Today: Blossom Shrine"
 		Banner.Name(ctx, place) -> title, line      in the player's language
 		Banner.Clear()
 ]]
@@ -138,6 +139,10 @@ end
 function Banner.Small(ctx: Any, place: number)
 	local UI, Make = ctx.UI, ctx.UI.Make
 	local title = Banner.Name(ctx, place)
+	local look = ctx.World.Stack:Look(place)
+	if look.craft then -- a dream
+		title = UI.Say("Today: %s", UI.Say(look.name))
+	end
 	show(ctx, 1.4, function()
 		local scale = Make("UIScale", { Scale = 0.6 })
 		local spring = UI.Motion.spring(0.6, 5, 0.5, function(value)

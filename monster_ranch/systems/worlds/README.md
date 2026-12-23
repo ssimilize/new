@@ -62,14 +62,14 @@ local reached = ctx:GetSystem("Worlds"):Reach(player, 104.2)
 | `src/client/init.luau` | `Begin Climb Turn Fall Home Items Rule Here`; which floor breaks when; cues `Entered`, `Opened` |
 | `src/client/Banner.luau` | the name of a world: big and letter by letter the first time, small afterwards |
 | `src/client/Vista.luau` | eight small worlds in the sky behind the tower: the real ones hide behind the first ceiling. They rush up at the launch |
-| `src/client/Screens/Tower.luau` | the whole tower: star value, nest (2/4), own record flag, shadows with their height, medals of the zones; tap a floor for who lives there |
+| `src/client/Screens/Tower.luau` | the whole tower as one tall picture: each floor a cut of its painted sky (`Stage.Card`) and in front its own tower (`World.Stack:Picture`), drawn when it comes near the window. Star value, nest (2/4), medals; unknown floors are dark, with their height. The flag is the own record, faces are the records of everybody who is here (`global.Worlds.best["u" .. id]`, gone when they leave), the highest wears the crown. The narrow tower at the left leads anywhere. Tap a floor: it shakes, sounds, and shows who lives there |
 | `src/shared/Kit/plain.luau` | four recipes for each world without a pack; tower and floor go by themselves once its pack has `Kit/tower.luau`, island and thing stay for `Vista` |
 
 - One gate = one frame: `Stack:Burst`, `Stage.World`, `UI.Skin`, `Entered`, `Band:Bang`, `Stage.Moment("floor")`, on the beat.
 - A floor above `profile.Worlds.open` holds first: `Climb` returns 1 (two beats), the caller stops its course clock so long.
   `Begin(way, { opens = false })` never holds. `open` is read at the launch: the server raises it during the flight.
 - Two gates closer than 0.9 s (the warp): only burst, light and skin.
-- See it: `python tools/shot.py worlds/tower --strip 2 --size 568x320`, `worlds/plain`, `world_toon/climb`.
+- See it: `python tools/shot.py worlds/tower --strip 1 --size 568x320`, `worlds/tower_high`, `worlds/plain`, `world_toon/climb`.
 
 ## Tests to write
 
