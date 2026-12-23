@@ -10,6 +10,7 @@ local Sky = require(ReplicatedStorage.Content.Sky)
 local Worlds = require(ReplicatedStorage.Content.Worlds)
 local Weather = require(ReplicatedStorage.Systems.Eggs.Weather)
 local Config = require(ReplicatedStorage.Systems.Eggs.Config)
+local Home = require(ReplicatedStorage.Systems.Eggs.Home)
 local Rules = require(ReplicatedStorage.Systems.Eggs.Rules)
 
 local Album = require(script.Album)
@@ -54,8 +55,10 @@ end
 function Eggs:Make(nest: number, size: number): Any
 	nest = math.clamp(nest, 1, #Worlds.List)
 	local egg = track(Egg.new(ctx, Worlds.List[nest].id, math.clamp(size, 1, 4)))
-	local twin = Live.Untrack(function()
-		return Rules.twin(nest, Sight.pets(ctx))
+	-- As it is now: this egg was drawn before anybody moves in or leaves a print.
+	local pets, prints
+	Live.Untrack(function()
+		pets, prints = table.clone(Sight.pets(ctx)), table.clone(Sight.prints(ctx))
 	end)
 	return {
 		Studs = egg.Studs,
@@ -65,7 +68,7 @@ function Eggs:Make(nest: number, size: number): Any
 			egg:Place(cframe)
 		end,
 		Odds = function(_, glow: number?)
-			egg:Odds(Rules.odds(size, glow or 0, nil, twin))
+			egg:Odds(Rules.chances(nest, size, glow or 0, pets, prints))
 		end,
 		Charge = function(_, coat: string)
 			egg:Charge(coat)
@@ -147,7 +150,9 @@ local function arrive(plot: CFrame)
 	home = Instance.new("Folder")
 	home.Name = "EggsHome"
 	home.Parent = workspace
-	ctx.World.Kit:Put("toon/cradle", plot * CFrame.new(Ranch.CRADLE), { parent = home })
+	for _, name in Home.CRADLE do
+		ctx.World.Kit:Put(name, plot * CFrame.new(Ranch.CRADLE), { parent = home })
+	end
 	hatch = Hatch.new(ctx, plot, {
 		opened = opened,
 		landed = Album.add,
@@ -176,6 +181,11 @@ local function arrive(plot: CFrame)
 	lights = Lights.new(ctx, ctx.Store:Get("session.Ranch.plot") or 1)
 	saved(ctx.Store:Get("profile.Eggs.shell"))
 	ctx.Store:Watch("profile.Eggs.shell", saved)
+	for _, path in { "profile.Eggs.prints", "profile.Pets.pets" } do
+		ctx.Store:Watch(path, function()
+			hatch:Prints()
+		end)
+	end
 end
 
 function Eggs.Init(context)

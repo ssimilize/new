@@ -1,7 +1,8 @@
 --[[
 	Eggs, server: the draw, the promise, the weather a player finds and the shell that waits to be opened.
 
-	Save      hatched, misses (counting eggs since the last legendary), shell = Shell | false
+	Save      hatched, misses (counting eggs since the last legendary), shell = Shell | false,
+	          prints = { [world id] = paw prints of twins }
 	Actions   Open                 Topics   Drawn
 	API       README.md. Draw runs inside the landing of a flight: it never yields.
 ]]
@@ -14,6 +15,7 @@ local shared = replicated.Systems.Eggs
 local Config = require(shared.Config)
 local Rules = require(shared.Rules)
 local Weather = require(shared.Weather)
+local Places = require(replicated.Content.Worlds).List
 
 local Eggs = {
 	Name = "Eggs",
@@ -21,7 +23,7 @@ local Eggs = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { hatched = 0, misses = 0, shell = false }
+			return { hatched = 0, misses = 0, shell = false, prints = {} }
 		end,
 	},
 }
@@ -45,6 +47,15 @@ end
 
 -- ─── Nests and weather ───────────────────────────────────────────────────────────────
 
+-- Who lives on the ranch.
+local function home(player): { [string]: boolean }
+	local here = {}
+	for _, id in Pets:Lines(player) do
+		here[id] = true
+	end
+	return here
+end
+
 function Eggs:Size(place: number): number
 	return Rules.size(place)
 end
@@ -54,9 +65,12 @@ function Eggs:MayPick(_player, nest: number, place: number): boolean
 end
 
 function Eggs:DefaultNest(player, place: number): number
-	return Rules.defaultNest(place, function(line)
-		return Pets:Has(player, line)
-	end)
+	return Rules.defaultNest(place, home(player))
+end
+
+-- Paw prints on a nest, 0 to 8; nil when nobody is missing there whom they could bring.
+function Eggs:Prints(player, nest: number): number?
+	return Rules.prints(nest, home(player), ctx:Section(player).prints)
 end
 
 -- Coat over a nest for this player. `seen` = what the client saw: right for some seconds after a change.
@@ -96,32 +110,51 @@ function Eggs:RegisterOdds(name: string, fn)
 	return better:Register(name, fn)
 end
 
+-- A twin presses her paw onto the nest of her world. Returns how many there are now, or false when it collects none.
+local function printed(player, save, line: string, new: boolean): number | false
+	local world = Lines.ById[line].world
+	local count = Rules.prints(Rules.nest(line), home(player), save.prints)
+	if not count then
+		save.prints[world] = nil -- everybody is here
+		return false
+	elseif new then
+		return false
+	end
+	count = math.min(count + 1, Config.PRINTS)
+	save.prints[world] = count
+	return count
+end
+
 -- An egg came home: draws what is in it and lets her move in. The shell stays until the player opened it.
 function Eggs:Draw(player, order: Order): Rules.Shell
 	local save = ctx:Section(player)
 	local nest = Rules.highestNest(order.nest)
 	local line = order.line
+	local called = false
 	if not line then
-		local rarity
-		local here = {}
-		for _, id in Pets:Lines(player) do
-			here[id] = true
-		end
-		local twin = Rules.twin(nest, here)
-		if order.counts and Rules.promise(save.misses) == 1 then
+		local here = home(player)
+		local rarity = Rules.due(nest, here, save.prints)
+		if rarity then
+			-- Eight twins have called her. A promised legendary is due again with the next egg.
+			save.prints[Places[nest].id] = nil
+			called = true
+		elseif order.counts and Rules.promise(save.misses) == 1 then
+			local twin = Rules.twin(nest, here)
 			rarity = #Lines.Rarities
 			if rarity == twin then
 				rarity = Rules.instead(twin) -- the promise holds: the next egg is due again
 			end
 		else
 			local factor = math.clamp(better:Product(player, order), 0, 1000)
-			rarity = Rules.rarity(Rules.odds(order.size, order.glow, factor, twin), ctx.Rng:Next())
+			local odds = Rules.chances(nest, order.size, order.glow, here, save.prints, factor)
+			rarity = Rules.rarity(odds, ctx.Rng:Next())
 		end
 		line = Rules.line(nest, rarity)
 	end
 	local rarity = Lines.ById[line].rarity
 	local coat = if order.coat and Coats.ById[order.coat] then order.coat else nil
 	local welcome = Pets:Welcome(player, line, coat)
+	local prints = printed(player, save, line, welcome.new)
 
 	local shell: Rules.Shell = {
 		line = line,
@@ -134,6 +167,8 @@ function Eggs:Draw(player, order: Order): Rules.Shell
 		newCoat = welcome.newCoat,
 		size = order.size,
 		nest = nest,
+		prints = prints,
+		called = called,
 	}
 	save.hatched += 1
 	if rarity == #Lines.Rarities then
@@ -144,6 +179,7 @@ function Eggs:Draw(player, order: Order): Rules.Shell
 	save.shell = shell
 	ctx:Dirty(player, "hatched")
 	ctx:Dirty(player, "misses")
+	ctx:Dirty(player, "prints")
 	ctx:Dirty(player, "shell")
 	ctx.Bus:Publish("Drawn", player, table.clone(shell))
 	return table.clone(shell)

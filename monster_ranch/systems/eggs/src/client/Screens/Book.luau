@@ -21,6 +21,7 @@ local WorldRules = require(replicated.Systems.Worlds.Config)
 
 local Album = require(script.Parent.Parent.Album)
 local Glitter = require(script.Parent.Parent.Glitter)
+local Prints = require(script.Parent.Parent.Prints)
 local Sight = require(script.Parent.Parent.Sight)
 
 type Any = any
@@ -95,7 +96,13 @@ return {
 
 			-- ─── One sticker ─────────────────────────────────────────────────────────
 
-			local function sticker(place: number, rarity: number, full: () -> boolean): Any
+			-- `prints`: the paw prints on the nest, for the one they call.
+			local function sticker(
+				place: number,
+				rarity: number,
+				full: () -> boolean,
+				prints: () -> number?
+			): Any
 				local line = Rules.line(place, rarity)
 				local row, kind = Lines.ById[line], Lines.Rarities[rarity]
 				local slot: Any, size: Any = nil, nil
@@ -222,9 +229,12 @@ return {
 									}),
 									not here and UI.Text({
 										Name = "Hint",
-										Text = if place == 1
-											then "On the meadow"
-											else { "From %s", Text.height(Laws.floor(place)) },
+										Text = function()
+											return if prints() == Config.PRINTS
+												then "In the next egg!"
+												elseif place == 1 then "On the meadow"
+												else { "From %s", Text.height(Laws.floor(place)) }
+										end,
 										Style = "small",
 										On = "sky",
 										AnchorPoint = Vector2.new(0.5, 1),
@@ -233,6 +243,23 @@ return {
 										Wrap = false,
 										ZIndex = 5,
 									}),
+									not here and function()
+										-- Beside her shadow: the way to her.
+										if not prints() then
+											return nil
+										end
+										return Prints(ctx, {
+											World = Worlds.List[place].id,
+											Count = function()
+												return prints() or 0
+											end,
+											Size = 13,
+											Step = 12.5,
+											AnchorPoint = Vector2.new(0.5, 0),
+											Position = UDim2.new(0.5, 0, 0, 3),
+											ZIndex = 6,
+										})
+									end,
 									here and now.worn and Glitter(ctx, now.worn, FACE, rarity * 0.45),
 									here and now.twins > 0 and UI.Make("Frame", {
 										Name = "Twins",
@@ -331,7 +358,13 @@ return {
 					end,
 				}
 				for rarity = 1, #Lines.Rarities do
-					table.insert(children, sticker(place, rarity, full))
+					local prints = Live.Map(function()
+						local pets = Sight.pets(ctx)
+						return if Rules.lacks(place, pets) == rarity
+							then Rules.prints(place, pets, Sight.prints(ctx))
+							else nil
+					end)
+					table.insert(children, sticker(place, rarity, full, prints))
 				end
 				-- The stamps: a coat is here as soon as one of the four has it.
 				for index, coat in Coats.List do
@@ -461,7 +494,7 @@ return {
 					)
 				end
 				for size, name in Config.SIZES do
-					local top = 23 + (size - 1) * (if twin then 21 else 24) -- one more line has to fit below
+					local top = 23 + (size - 1) * 21
 					table.insert(
 						children,
 						UI.Icon("egg", {
@@ -498,23 +531,31 @@ return {
 						)
 					end
 				end
-				if twin then
-					table.insert(
-						children,
-						UI.Text({
-							Name = "Second",
-							Text = {
-								"No twins while %s is alone: these are the eggs of her world",
-								alone.name,
-							},
-							Style = "small",
-							On = "paper",
-							Position = UDim2.fromOffset(0, 127),
-							Size = UDim2.new(1, 0, 0, 20),
-							Wrap = false,
-						})
-					)
+				-- What changes these odds for this player, the most pressing first.
+				local called
+				for place, world in Worlds.List do
+					if place <= Sight.open(ctx) and Rules.due(place, pets, Sight.prints(ctx)) then
+						called = world
+					end
 				end
+				table.insert(
+					children,
+					UI.Text({
+						Name = if twin then "Second" else "Prints",
+						Text = if twin
+							then { "No twins while %s is alone: these are the eggs of her world", alone.name }
+							elseif called then {
+								"Eight paw prints: the next egg from %s is somebody new",
+								UI.Say(called.name),
+							}
+							else "Twins leave paw prints: after eight, somebody new hatches there",
+						Style = "small",
+						On = "paper",
+						Position = UDim2.fromOffset(0, 127),
+						Size = UDim2.new(1, 0, 0, 20),
+						Wrap = false,
+					})
+				)
 				table.insert(
 					children,
 					UI.Text({
@@ -525,7 +566,7 @@ return {
 						},
 						Style = "small",
 						On = "paper",
-						Position = UDim2.fromOffset(0, if twin then 108 else 122),
+						Position = UDim2.fromOffset(0, 108),
 						Size = UDim2.new(1, 0, 0, 20),
 						Wrap = false,
 					})

@@ -3,7 +3,7 @@
 
 		local born = Born.new(ctx, shell)      not seen yet: her portrait is the dearest thing of the whole show, so it is
 		                                       made while the egg still wobbles, not in the frame in which she comes out
-		born:Show()       slaps onto the glass
+		born:Show()       slaps onto the glass; with a twin the row of paw prints gets hers
 		born:Fly()        into the book button, then it is gone
 		born:Destroy()
 ]]
@@ -11,6 +11,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Coats = require(ReplicatedStorage.Content.Coats)
 local Lines = require(ReplicatedStorage.Content.Lines)
+local Live = require(ReplicatedStorage.Packages.Live)
+
+local Prints = require(script.Parent.Prints)
 
 type Any = any
 
@@ -18,10 +21,13 @@ local Born = {}
 Born.__index = Born
 
 local WIDE, TALL = 292, 96
+local PRESSED = 0.38 -- seconds after she is out her paw lies on the nest (World/Hatch, World/Rim)
 
 local function words(shell: Any): (Any, Any, string)
 	local coat = shell.coat and Coats.ById[shell.coat]
-	if shell.new then
+	if shell.called then
+		return "The paw prints called her!", Lines.Rarities[shell.rarity].name, "paw"
+	elseif shell.new then
 		return "A new friend!", Lines.Rarities[shell.rarity].name, "sticker"
 	elseif shell.up then
 		return "The family grows!", { "Family step %s", tostring(shell.family) }, "crown"
@@ -97,6 +103,20 @@ function Born.new(ctx: Any, shell: Any): Any
 			},
 		})
 		self._paper.Parent = place
+		if shell.prints then
+			self._prints = Live.Value(shell.prints - 1)
+			self._count = shell.prints
+			local row = Prints(ctx, {
+				World = line.world,
+				Count = self._prints,
+				Size = 17,
+				Step = 17,
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, -16, 0, 3),
+				ZIndex = 5,
+			})
+			row.Parent = place
+		end
 		-- The sticker itself: white rim, a little askew.
 		local sticker = UI.Portrait({
 			Name = "Sticker",
@@ -129,6 +149,13 @@ function Born:Show()
 	self._place.Visible = true
 	self._pop:To(1)
 	self._ctx.Stage.Sound:Play("sticker", { volume = 0.9 })
+	if self._prints then
+		self._ctx.UI.Motion.after(PRESSED, function()
+			if not self._gone then
+				self._prints(self._count)
+			end
+		end)
+	end
 end
 
 function Born:Fly()

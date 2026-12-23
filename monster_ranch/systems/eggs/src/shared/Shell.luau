@@ -9,11 +9,14 @@
 		Shell.at(angle, y) -> radius, nx, ny                              the skin there; angle 90 degrees is the face
 		Shell.ribbon(into, path, width, { colour, lift })                 a flat band on the skin; path = { { angle, y } }
 		Shell.edge(angle) -> y                                            where the shell breaks
-		Shell.halves(world, build) -> { recipe }                          <world>/egg, <world>/egg_top, <world>/egg_cup
+		Shell.halves(world, build) -> { recipe }                          <world>/egg, <world>/egg_top, <world>/egg_cup,
+		                                                                  and the print of a paw, <world>/egg_paw
 			build(make) -> pieces                                         the whole egg, dressed
 ]]
 
 type Any = any
+
+local Paws = require(script.Parent.Paws)
 
 local Shell = {}
 
@@ -197,11 +200,15 @@ local function half(build: Any, lid: boolean, look: Any)
 end
 
 function Shell.halves(world: string, look: Any, build: Any): { [string]: Any }
-	return {
+	local kit: { [string]: Any } = {
 		[world .. "/egg"] = build,
 		[world .. "/egg_top"] = half(build, true, look),
 		[world .. "/egg_cup"] = half(build, false, look),
 	}
+	if Paws.has(world) then
+		kit[world .. "/egg_paw"] = Paws.recipe(world)
+	end
+	return kit
 end
 
 return Shell

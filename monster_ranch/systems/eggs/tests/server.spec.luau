@@ -3,7 +3,6 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Rules = t.Shared("Eggs", "Rules")
 	local Weather = t.Shared("Eggs", "Weather")
-	local Lines = t.Content("Lines")
 
 	local function start()
 		local h = t.TestKernel.new({ systems = { "pets", "worlds", "eggs" } })
@@ -100,8 +99,9 @@ return function(t)
 
 		it("the hundredth counting egg without a legendary is one", function()
 			local h, p, eggs, pets = start()
-			pets:Welcome(p, "staticat")
-			pets:Welcome(p, "budling")
+			for _, line in { "staticat", "budling", "inklet" } do -- nobody is missing whom twins could bring
+				pets:Welcome(p, line)
+			end
 			h.kernel.Rng.Next = function()
 				return 0.99 -- always a common
 			end
@@ -182,8 +182,8 @@ return function(t)
 			expect(eggs:MayPick(p, 9, 12)).toBe(true)
 			expect(eggs:MayPick(p, 10, 12)).toBe(false)
 			expect(eggs:DefaultNest(p, 3)).toBe(3)
-			for _, row in Lines.ByWorld.clay do
-				pets:Welcome(p, row.id)
+			for rarity = 1, 3 do
+				pets:Welcome(p, Rules.line(3, rarity))
 			end
 			expect(eggs:DefaultNest(p, 3)).toBe(2)
 			-- Whatever nest an order names, the egg comes from a world.
@@ -229,6 +229,150 @@ return function(t)
 				expect(eggs:Weather(p, calm)).toBe(nil)
 			end
 		)
+
+		it(
+			"every twin leaves a print, the egg after the eighth is the missing one, and then it begins anew",
+			function()
+				local h, p, eggs, pets = start()
+				local save = h:Section(p, "Eggs")
+				pets:Welcome(p, "staticat")
+				pets:Welcome(p, "budling")
+				h.kernel.Rng.Next = function()
+					return 0.99 -- always a common
+				end
+				for count = 1, 8 do
+					-- A hop counts as well, and an egg with a name.
+					local shell = eggs:Draw(
+						p,
+						order({
+							counts = count % 2 == 0,
+							line = if count == 5 then "budling" else nil,
+						})
+					)
+					expect(shell.new).toBe(false)
+					expect(shell.prints).toBe(count)
+					expect(shell.called).toBe(false)
+					expect(eggs:Prints(p, 1)).toBe(count)
+					expect(eggs:Prints(p, 2)).toBe(0)
+				end
+				expect(h:Client(p).profile.Eggs.prints.toon).toBe(8)
+				-- Other nests know nothing of it; a named egg leaves the full nest alone.
+				expect(eggs:Draw(p, order({ nest = 2 })).line).toBe("bubblin")
+				expect(eggs:Draw(p, order({ line = "staticat" })).prints).toBe(8)
+				save.misses = 99 -- even a promised legendary lets her go first ...
+				local shell = eggs:Draw(p, order())
+				expect(shell.line).toBe("inklet")
+				expect(shell.new).toBe(true)
+				expect(shell.called).toBe(true)
+				expect(shell.prints).toBe(false)
+				expect(eggs:Draw(p, order()).line).toBe("cometkit") -- ... and is the next one
+				expect(eggs:Prints(p, 1)).toBe(nil)
+				expect(eggs:Draw(p, order()).prints).toBe(false)
+				expect(save.prints).toEqual({})
+				-- The second world: common is here, uncommon and rare come one after the other.
+				for _, want in { 2, 3 } do
+					for count = 1, 8 do
+						expect(eggs:Draw(p, order({ nest = 2, line = "bubblin" })).prints).toBe(count)
+					end
+					expect(eggs:Draw(p, order({ nest = 2 })).rarity).toBe(want)
+				end
+				expect(eggs:Prints(p, 2)).toBe(nil)
+				h.kernel.Rng.Next = nil
+			end
+		)
+
+		it("somebody who comes by luck takes no print away while another one is missing", function()
+			local h, p, eggs, pets = start()
+			pets:Welcome(p, "staticat")
+			pets:Welcome(p, "bubblin")
+			for _ = 1, 5 do
+				eggs:Draw(p, order({ line = "staticat" }))
+			end
+			eggs:Draw(p, order({ line = "inklet" }))
+			expect(eggs:Prints(p, 1)).toBe(5)
+			eggs:Draw(p, order({ line = "cometkit" }))
+			eggs:Draw(p, order({ line = "cometkit" })) -- the twin of a legendary is a twin
+			expect(eggs:Prints(p, 1)).toBe(6)
+			eggs:Draw(p, order({ line = "budling" }))
+			expect(eggs:Prints(p, 1)).toBe(nil)
+			expect(h:Section(p, "Eggs").prints.toon).toBe(nil)
+		end)
+
+		it("25,000 eggs with any number of prints are what the cards said before each of them", function()
+			local h, p, eggs, pets = start()
+			local save, home = h:Section(p, "Eggs"), h:Section(p, "Pets")
+			local rng = t.Package("Rng").new(77)
+			local seen, want, spread = { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }
+			local called, legends = 0, 0
+			for _ = 1, 25000 do
+				local nest, size, glow = rng:Int(1, 9), rng:Int(1, 4), rng:Int(0, 8)
+				local id = t.Content("Worlds").List[nest].id
+				home.pets = {}
+				for rarity = 1, 4 do
+					if rng:Next() < 0.6 then
+						pets:Welcome(p, Rules.line(nest, rarity))
+					end
+				end
+				if rng:Next() < 0.5 then
+					pets:Welcome(p, Rules.line(nest % 9 + 1, 1))
+				end
+				save.misses = 0
+				save.prints = { [id] = rng:Int(0, 8) }
+				local before = save.prints[id]
+				local due = Rules.due(nest, home.pets, save.prints)
+				local odds = Rules.chances(nest, size, glow, home.pets, save.prints)
+				local shell = eggs:Draw(p, order({ nest = nest, size = size, glow = glow, counts = false }))
+				if due then
+					called += 1
+					legends += if shell.rarity == 4 then 1 else 0
+					if not shell.new or shell.rarity ~= due or save.prints[id] then
+						error("the full nest gave the wrong one")
+					end
+				elseif not shell.new and shell.prints and shell.prints ~= before + 1 then
+					error("a print got lost")
+				end
+				for rarity = 1, 4 do
+					local share = odds[rarity] / 100
+					seen[rarity] += if shell.rarity == rarity then 1 else 0
+					want[rarity] += share
+					spread[rarity] += share * (1 - share)
+				end
+			end
+			expect(called > 1500).toBe(true)
+			expect(legends).toBe(0)
+			for rarity = 1, 4 do
+				expect(math.abs(seen[rarity] - want[rarity]) <= 4.5 * math.sqrt(spread[rarity]) + 1).toBe(
+					true
+				)
+			end
+		end)
+
+		it("prints survive a rejoin, come out of an old save as none, and no message can make one", function()
+			local h, p, eggs, pets = start()
+			pets:Welcome(p, "staticat")
+			pets:Welcome(p, "budling")
+			for _ = 1, 3 do
+				eggs:Draw(p, order({ line = "staticat" }))
+			end
+			-- The server dies between the egg and the show: shell, twin and print are in the same save.
+			local again = h:Rejoin(p, 600)
+			expect(eggs:Prints(again, 1)).toBe(3)
+			expect(eggs:Shell(again).prints).toBe(3)
+			expect(pets:Get(again, "staticat").twins).toBe(3)
+			for _, payload in { {}, { prints = 8 }, { 8 }, "toon", { prints = { toon = 8 } } } do
+				h:Invoke(again, "Eggs.Open", payload)
+				h:Advance(1)
+			end
+			for _, action in { "Eggs.Print", "Eggs.Prints", "Eggs.Drawn" } do
+				h:Reject(again, action, { nest = 1 })
+			end
+			expect(eggs:Prints(again, 1)).toBe(3)
+			-- A save from before there were prints.
+			h:Section(again, "Eggs").prints = nil
+			local old = h:Rejoin(again, 60)
+			expect(eggs:Prints(old, 1)).toBe(0)
+			expect(eggs:Draw(old, order({ line = "budling" })).prints).toBe(1)
+		end)
 
 		it("events may make rare eggs likelier", function()
 			local h, p, eggs = start()

@@ -83,6 +83,24 @@ return function(t)
 			fine(w)
 		end)
 
+		it("large pictures from the pad, everything from close by", function()
+			local w = start(9)
+			local plot = nest.Plot
+			local camera = w.c.world.workspace.CurrentCamera
+			local at = plot * t.Roblox.CFrame.new(33, 5, 19)
+			local function faces(far: number): (boolean, boolean)
+				camera.CFrame = at * t.Roblox.CFrame.new(0, 0, -far)
+				w.c:Advance(0.7)
+				return board(w):FindFirstChild("Field3", true) ~= nil,
+					board(w):FindFirstChild("Next3", true) ~= nil
+			end
+			expect({ faces(30) }).toEqual({ true, false })
+			expect({ faces(12) }).toEqual({ false, true })
+			expect({ faces(18.5) }).toEqual({ false, true }) -- it does not flicker at the border
+			expect({ faces(26) }).toEqual({ true, false })
+			fine(w)
+		end)
+
 		it("an hour of weather leaves nothing", function()
 			local w = start(9)
 			w.c:Advance(1)

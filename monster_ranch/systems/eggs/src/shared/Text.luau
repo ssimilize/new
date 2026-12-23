@@ -7,6 +7,11 @@ return {
 		["A new coat!"] = "¡Un pelaje nuevo!",
 		["A twin!"] = "¡Una gemela!",
 		["%s twins"] = "%s gemelas",
+		["Somebody new!"] = "¡Alguien nuevo!",
+		["In the next egg!"] = "¡Próximo huevo!",
+		["The paw prints called her!"] = "¡Las huellas la llamaron!",
+		["Twins leave paw prints: after eight, somebody new hatches there"] = "Las gemelas dejan huellas: tras ocho, nace alguien nuevo",
+		["Eight paw prints: the next egg from %s is somebody new"] = "Ocho huellas: el próximo huevo de %s es alguien nuevo",
 
 		["in %s min"] = "en %s min",
 		["A legendary egg at %s's ranch!"] = "¡Un huevo legendario en el rancho de %s!",
@@ -49,6 +54,11 @@ return {
 		["A new coat!"] = "Uma pelagem nova!",
 		["A twin!"] = "Uma gêmea!",
 		["%s twins"] = "%s gêmeas",
+		["Somebody new!"] = "Alguém novo!",
+		["In the next egg!"] = "No próximo ovo!",
+		["The paw prints called her!"] = "As pegadas a chamaram!",
+		["Twins leave paw prints: after eight, somebody new hatches there"] = "As gêmeas deixam pegadas: após oito, nasce alguém novo",
+		["Eight paw prints: the next egg from %s is somebody new"] = "Oito pegadas: o próximo ovo de %s é alguém novo",
 
 		["in %s min"] = "em %s min",
 		["A legendary egg at %s's ranch!"] = "Um ovo lendário no rancho de %s!",

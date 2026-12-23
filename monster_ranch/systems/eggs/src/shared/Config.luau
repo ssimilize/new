@@ -10,6 +10,7 @@ return {
 	SIZES = { "Small egg", "Middle egg", "Big egg", "Giant egg" },
 	GLOW = 0.1, -- each glow ring adds this share to rare and legendary
 	GLOW_RINGS = 8,
+	PRINTS = 8, -- so many twins in a world and its next egg is somebody who is missing there (never the legendary)
 	PROMISE = 100, -- so many counting eggs without a legendary and the last of them is one
 
 	SLOT = 300, -- seconds one weather stays; three worlds have it at a time, all nine within 15 minutes

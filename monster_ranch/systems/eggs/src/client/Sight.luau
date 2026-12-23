@@ -6,6 +6,7 @@
 		Sight.open(ctx) -> place                  the highest world that is open
 		Sight.coat(ctx, place) -> coat id?        the weather this player finds there now
 		Sight.misses(ctx) -> number
+		Sight.prints(ctx) -> { [world] = count }  paw prints on the nests
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,6 +36,10 @@ function Sight.coat(ctx: Any, place: number): string?
 		hatched = ctx.Store:Get("profile.Eggs.hatched") or 0,
 		coats = Rules.book(Sight.pets(ctx)).coats,
 	})
+end
+
+function Sight.prints(ctx: Any): { [string]: number }
+	return ctx.Store:Get("profile.Eggs.prints") or {}
 end
 
 -- 0.1 stays 0.1 and 72 has no point; Spanish and Portuguese write 0,1.

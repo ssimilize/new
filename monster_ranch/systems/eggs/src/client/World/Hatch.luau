@@ -8,6 +8,7 @@
 		                                                    (after a join) lies in the cradle and wobbles
 		hatch:Knock() -> boolean                            one tap from outside, only on an egg that lies there
 		hatch:Waiting() -> Vector3?                         the middle of that egg, wherever a whim has taken it
+		hatch:Prints()                                      the save changed: which paw prints stand on the nest?
 		hatch:Step(dt)   hatch:Destroy()
 
 	A show goes through these states; each has a function of the same name below.
@@ -18,18 +19,25 @@
 
 	It never blocks. Whoever walks away, feeds or jumps gets the short show: no camera, no taps, open in two seconds.
 	What Pets does by itself on the cue Hatched: a newborn jumps out, sneezes, falls over and finds the player; a twin runs to her
-	sister. This file adds what the shell does meanwhile (ENDINGS) and who comes to look (Crew).
+	sister. This file adds what the shell does meanwhile (ENDINGS), who comes to look (Crew) and the paw print that a twin
+	leaves on the nest (Rim).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Laws = require(ReplicatedStorage.Content.Laws)
 local Lines = require(ReplicatedStorage.Content.Lines)
+local Live = require(ReplicatedStorage.Packages.Live)
 local Ranch = require(ReplicatedStorage.Content.Ranch)
 local Rng = require(ReplicatedStorage.Packages.Rng)
+local Worlds = require(ReplicatedStorage.Content.Worlds)
+local Config = require(ReplicatedStorage.Systems.Eggs.Config)
 local Home = require(ReplicatedStorage.Systems.Eggs.Home)
+local Rules = require(ReplicatedStorage.Systems.Eggs.Rules)
 
 local Born = require(script.Parent.Parent.Born)
+local Sight = require(script.Parent.Parent.Sight)
 local Crew = require(script.Parent.Crew)
+local Rim = require(script.Parent.Rim)
 local Runs = require(script.Parent.Runs)
 local Toys = require(script.Parent.Toys)
 local Whims = require(script.Parent.Whims)
@@ -45,6 +53,9 @@ local PATIENT, HURRIED = 2.6, 0.4 -- seconds until it cracks by itself: with the
 local HOME = 11 -- after a join nobody has to tap; Pets waits 15 s
 local LOST = 20 -- seconds without an answer and without a shell in the save: then there is none
 local LONG = { new = 6, twin = 2 }
+-- A twin pushes herself off with one paw: when it leaves her, and how long the picture stays there before it runs along; the
+-- last print has a show of its own.
+local PAW = { from = 0.12, stay = 0.72, last = 1.3, lower = 0.75 }
 local STRAY = 3 -- seconds a shell may be in the save before its flight has said so
 local AGAIN = 6 -- seconds until the server is told once more that it was opened
 local FAR = 34 -- studs: further away nobody is watching
@@ -75,6 +86,8 @@ function Hatch.new(ctx: Any, plot: CFrame, hooks: Any)
 		_last = "",
 		_deck = {},
 		Toys = Toys.new(ctx, plot),
+		Rim = Rim.new(ctx, plot * CFrame.new(Ranch.CRADLE)),
+		_fresh = true,
 		Now = nil :: Any,
 	}, Hatch) :: Any
 end
@@ -180,6 +193,7 @@ end
 
 function Hatch:Saved(shell: Any)
 	self._saved = shell or nil
+	self._fresh = true
 	self._stray = 0
 	local show = self.Now
 	if show and show.lost and shell and not show.shell then
@@ -192,6 +206,7 @@ function Hatch:_told(show: Any, shell: Any)
 		return
 	end
 	show.shell = shell
+	self._fresh = true
 	self._ctx.Critters.Preload(shell.line, 1)
 	show.crew:Without(shell.line)
 	if shell.coat and show.egg and not show.egg.Coat then
@@ -200,6 +215,64 @@ function Hatch:_told(show: Any, shell: Any)
 	if show.state ~= "roll" then
 		self:_wobbling(show)
 	end
+end
+
+-- ─── Paw prints ─────────────────────────────────────────────────────────────────────
+
+-- The save counts the print of a twin as soon as she is drawn; the nest shows it when she has pressed it.
+function Hatch:Prints()
+	self._fresh = true
+end
+
+local function world(nest: number): string
+	return Worlds.List[nest].id
+end
+
+function Hatch:_prints()
+	local show = self.Now
+	local shell = show and show.shell or self._saved
+	if show and (not shell or show.pressed or show.gave) then
+		return -- not said yet who it is, or the nest shows more than the save knows
+	end
+	self._fresh = nil
+	local ctx = self._ctx
+	local pets, prints
+	Live.Untrack(function()
+		pets, prints = Sight.pets(ctx), Sight.prints(ctx)
+	end)
+	if shell and key(shell) ~= self._done then
+		local nest = Rules.nest(shell.line)
+		local count = if shell.called
+			then Config.PRINTS
+			elseif shell.prints then shell.prints - 1
+			else Rules.prints(nest, pets, prints) or 0
+		self.Rim:Set(world(nest), count)
+		return
+	end
+	-- Nobody waits: the prints that were there last, or those of the nest that is closest to somebody new.
+	local best, most = nil, 0
+	for nest = #Worlds.List, 1, -1 do
+		local count = Rules.prints(nest, pets, prints) or 0
+		if count > most or (count == most and count > 0 and world(nest) == self.Rim.World) then
+			best, most = nest, count
+		end
+	end
+	local here = self._pressed
+	if here and (Rules.prints(here, pets, prints) or 0) > 0 and most < Config.PRINTS then
+		best, most = here, Rules.prints(here, pets, prints) :: number
+	end
+	self.Rim:Set(if best then world(best) else self.Rim.World or world(1), most)
+end
+
+-- She pushes herself off the nest, and her paw stays there.
+function Hatch:_press(show: Any)
+	local shell = show.shell
+	if show.pressed or not shell.prints or show.time < PAW.from then
+		return
+	end
+	show.pressed = true
+	self._pressed = Rules.nest(shell.line)
+	self.Rim:Stamp(world(self._pressed), shell.prints)
 end
 
 function Hatch:_help(show: Any)
@@ -344,11 +417,19 @@ function Hatch:_film(show: Any)
 			-- Closer with every crack, and back again when she is out.
 			show.near = (show.near or 0) + (show.close - (show.near or 0)) * math.min(1, dt * 4)
 			local look = (cradle * CFrame.new(BEFORE:Lerp(Vector3.new(0, 2.1, 0), show.near))).Position
+			if show.stay then
+				-- The cloth with the prints stands above the card with her name.
+				show.low = math.min(1, (show.low or 0) + dt / 0.3)
+				look -= Vector3.new(0, PAW.lower * smooth(show.low), 0)
+			end
 			local sister = show.sister
 			local sisterAt, sisterFar
 			if sister and not sister.gone then
 				-- A twin runs to her: the picture runs along and is there when they meet.
-				show.pan = math.min(1, (show.pan or 0) + dt / 1.3)
+				if show.time > (show.stay or 0) then
+					show.pan = math.min(1, (show.pan or 0) + dt / 1.3)
+				end
+				show.pan = show.pan or 0
 				local tall = sister.height
 				sisterAt = sister.place.Position + Vector3.new(0, tall * 0.4, 0)
 				sisterFar = 5 + 2.4 * tall
@@ -531,6 +612,11 @@ function Hatch:_light(show: Any)
 	egg:Light(rarity.colour)
 	egg:Shake(1)
 	show.close = 1
+	if shell.called then
+		-- What the twins left on the nest goes into the egg.
+		show.gave = true
+		self.Rim:Give(egg)
+	end
 	Stage.Sound:Play("charge", { at = egg.Host, pitch = 0.9 + 0.12 * shell.rarity })
 	Stage.Fx:Burst("ring", egg.Host, { colour = rarity.colour, size = 1.3 * egg.Scale })
 	if not show.quick then
@@ -605,6 +691,12 @@ function Hatch:_open(show: Any)
 		-- A sister who is far away: a little longer, or nobody would see them meet (Pets lets her run at least this fast).
 		local way = ((show.sister.place.Position - self._cradle.Position) * Vector3.new(1, 0, 1)).Magnitude
 		show.long = math.clamp(way / math.max(16, way / 2.2) + 0.45, LONG.twin, LONG.twin + 0.6)
+	end
+	if shell.prints then
+		show.stay = if shell.prints == Config.PRINTS then PAW.last else PAW.stay
+		if shell.prints == Config.PRINTS then
+			show.long += PAW.last - PAW.stay
+		end
 	end
 	if not show.quick or shell.new then
 		self:_paint(show)
@@ -870,6 +962,11 @@ function Hatch:_finish(show: Any)
 	if show.shell then
 		self._ctx.Cue:Publish("HatchOver", show.shell)
 	end
+	if show.shell and show.shell.prints and not show.pressed then
+		self._pressed = Rules.nest(show.shell.line)
+		self.Rim:Set(world(self._pressed), show.shell.prints)
+	end
+	self._fresh = true
 	if self.Now == show then
 		self.Now = nil
 	end
@@ -1006,6 +1103,7 @@ function States.love(self: Any, show: Any, dt: number)
 		show.run = nil
 	end
 	self:_speak(show)
+	self:_press(show)
 	Endings[show.ending](self, show)
 	if show.time >= show.long then
 		self:_finish(show)
@@ -1017,7 +1115,13 @@ function Hatch:Step(dt: number)
 	local show = self.Now
 	if dt <= 0 then
 		return
-	elseif not show then
+	end
+	-- The save and its shell come together, but not in one line: looked at once a frame.
+	if self._fresh and not self.Rim:Busy() then
+		self:_prints()
+	end
+	self.Rim:Step(dt)
+	if not show then
 		self:_look(dt)
 		return
 	end
@@ -1035,6 +1139,7 @@ function Hatch:Destroy()
 		self:_finish(self.Now)
 	end
 	self.Toys:Destroy()
+	self.Rim:Destroy()
 end
 
 return Hatch

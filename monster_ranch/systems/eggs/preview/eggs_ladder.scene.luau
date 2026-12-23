@@ -9,6 +9,9 @@ return function(s)
 			h:System("Pets"):Welcome(player, line, false)
 		end
 		h:Section(player, "Worlds").open = 9
+		h:Section(player, "Eggs").prints =
+			{ toon = 5, jelly = 8, clay = 7, plush = 8, foil = 0, painted = 3, film = 6, fluff = 4, moon = 8 }
+		h.kernel.State:Dirty(player, { "profile", "Eggs", "prints" })
 		h.kernel.State:Dirty(player, { "profile", "Worlds", "open" })
 		h.kernel.State:FlushAll()
 		c:Advance(0.2)
@@ -56,4 +59,7 @@ return function(s)
 	end)
 	s:Step(1.5)
 	s:Shot("nests")
+	best(2)
+	s:Step(0.4)
+	s:Shot("somebody new")
 end

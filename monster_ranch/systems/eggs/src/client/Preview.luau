@@ -2,7 +2,7 @@
 	Preview: puts a ranch with some pets into a scene and lands an egg on it. Only for pictures (preview/*.scene.luau).
 
 		local film = Preview(s, c, h, player, { crew = { { "budling", 14 } }, book = { "staticat", ... } })
-		film:Egg{ nest, size, line, coat, new, twins, up, bullseye, ending, late }      flies in, as after a flight
+		film:Egg{ nest, size, line, coat, new, twins, up, bullseye, ending, late, prints, called }      flies in, as after a flight
 		film:Tap()   film:On(seconds, label?)   film:Until("love")
 ]]
 
@@ -31,7 +31,15 @@ return function(Eggs: Any, s: Any, c: Any, h: Any, player: Any, options: Any): A
 		return result
 	end
 	local function send()
-		for _, path in { { "Pets", "pets" }, { "Pets", "team" }, { "Eggs", "shell" }, { "Eggs", "misses" } } do
+		for _, path in
+			{
+				{ "Pets", "pets" },
+				{ "Pets", "team" },
+				{ "Eggs", "shell" },
+				{ "Eggs", "misses" },
+				{ "Eggs", "prints" },
+			}
+		do
 			h.kernel.State:Dirty(player, { "profile", path[1], path[2] })
 		end
 		h.kernel.State:FlushAll()
@@ -85,7 +93,10 @@ return function(Eggs: Any, s: Any, c: Any, h: Any, player: Any, options: Any): A
 			newCoat = result.newCoat,
 			size = size,
 			nest = nest,
+			prints = egg.prints or false,
+			called = egg.called or false,
 		}
+		h:Section(player, "Eggs").prints[row.world] = egg.prints or 0
 		h:Section(player, "Eggs").shell = shell
 		send()
 		Eggs.Show().Ending = egg.ending or "plain"

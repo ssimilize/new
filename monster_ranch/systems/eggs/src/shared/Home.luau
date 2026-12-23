@@ -1,18 +1,25 @@
 --[[
 	Home: what stands on the ranch for the eggs, in the craft of the Toon Meadows.
 
-		toon/cradle        a nest of straw with a cushion; its pivot is on the ground, the hollow is Home.FLOOR high
+		toon/cradle        a wreath of straw; its pivot is on the ground
+		toon/cradle_bed    the cushion in it, Home.FLOOR high, and flowers; same pivot
+		toon/egg_paw_lit   a paw of white light, for a nest that is full; coloured when it is placed
+		toon/egg_basket    a handful of straw for one egg on a card
+		toon/cradle_band   the cloth around it with eight hollows for paw prints (Paws); same pivot
 		toon/egg_eye       somebody looks out through a crack
 		toon/forecast      the board with the weather; its pivot is on the ground, front +z; the picture is Home.SCREEN
 		toon/forecast_coil      a spring, its foot at the pivot; on the board they stand at Home.COILS
 		toon/forecast_sun       turned by hand around z, at Home.SUN
 ]]
 
+local Paws = require(script.Parent.Paws)
+
 type Any = any
 
 local Home = { Recipes = {} }
 
 Home.FLOOR = 0.62
+Home.CRADLE = { "toon/cradle", "toon/cradle_bed", "toon/cradle_band" }
 Home.SCREEN = { at = Vector3.new(0, 3.95, 0.42), size = Vector2.new(8.8, 5) }
 Home.COILS = { Vector3.new(-2.9, 6.85, 0), Vector3.new(0, 7.05, 0), Vector3.new(2.9, 6.85, 0) }
 Home.COIL = 1.5 -- how tall one is
@@ -21,46 +28,52 @@ Home.SUN = Vector3.new(5.15, 3.9, 0.55)
 local TAU = 2 * math.pi
 
 Home.Recipes["toon/cradle"] = function(make: Any)
-	local Shape, c = make.Shape, make.colours
+	local Shape = make.Shape
 	local nest = Shape.new()
-	-- A bundle of straw, wound around a few times, no strand on top of the other.
-	for row = 1, 5 do
+	-- A wreath of straw, four strands wound around each other like a rope, and a thin one that lies on the grass.
+	local COLOURS = { 0xFFD254, 0xFFE89C, 0xF2B93C, 0xFFDF78, 0xF7C94A }
+	for strand = 1, 4 do
 		local points = {}
-		local count = 10
+		local count = 24
 		for index = 1, count do
-			local a = index / count * TAU + row * 0.5
-			local r = 1.95 + (if row % 2 == 0 then 0.32 else 0) + 0.09 * math.sin(a * 3 + row * 2)
-			points[index] =
-				{ math.cos(a) * r, 0.02 + row * 0.2 + 0.1 * math.sin(a * 2 + row * 1.7), math.sin(a) * r }
+			local a = index / count * TAU
+			local turn = a * 6 + strand / 4 * TAU
+			local r = 2.24 + 0.2 * math.cos(turn) + 0.04 * math.sin(a * 5 + strand)
+			points[index] = { math.cos(a) * r, 1.24 + 0.17 * math.sin(turn), math.sin(a) * r }
 		end
-		nest:Add(Shape.tube(points, 0.21, {
-			closed = true,
-			sides = 4,
-			smooth = 1,
-			colour = ({ 0xE9B24A, 0xFFD977, 0xF2C04F, 0xFFE59A, 0xFFD35E })[row],
-		}))
+		nest:Add(Shape.tube(points, 0.22, { closed = true, sides = 4, smooth = 1, colour = COLOURS[strand] }))
 	end
-	-- Ends that stick out all around.
-	for index = 1, 22 do
-		local a = index / 22 * TAU + 0.35 * math.sin(index * 3)
+	local foot = {}
+	for index = 1, 14 do
+		local a = index / 14 * TAU
+		foot[index] = { math.cos(a) * 2.72, 0.1 + 0.03 * math.sin(a * 3), math.sin(a) * 2.72 }
+	end
+	nest:Add(Shape.tube(foot, 0.24, { closed = true, sides = 3, smooth = 1, colour = 0xF2B93C }))
+	-- Ends that stick out of it.
+	for index = 1, 10 do
+		local a = index / 10 * TAU + 0.3 * math.sin(index * 3)
 		local lean = math.sin(index * 7)
-		local low = 0.35 + 0.35 * (index % 3) / 2
 		nest:Add(Shape.tube({
-			{ math.cos(a) * 2, low, math.sin(a) * 2 },
+			{ math.cos(a) * 2.3, 1.3, math.sin(a) * 2.3 },
 			{
-				math.cos(a + 0.2) * (2.75 + lean * 0.25),
-				low + 0.35 + lean * 0.35,
-				math.sin(a + 0.2) * (2.75 + lean * 0.25),
+				math.cos(a + 0.22) * (2.86 + lean * 0.2),
+				1.5 + lean * 0.24,
+				math.sin(a + 0.22) * (2.86 + lean * 0.2),
 			},
-		}, { 0.09, 0.03 }, {
+		}, { 0.12, 0.04 }, {
 			sides = 3,
 			smooth = 1,
 			cap = "flat",
-			colour = if index % 2 == 0 then 0xFFE59A else 0xF2C04F,
+			colour = COLOURS[index % 5 + 1],
 		}))
 	end
-	local pieces = make.Craft.toon(nest, { unit = 3.6, line = 0.07, strokes = 0, shine = false })
-	-- The cushion.
+	local pieces =
+		make.Craft.toon(nest, { unit = 3.6, line = 0.06, strokes = 0, shine = false, shade = 0.26 })
+	return pieces
+end
+
+Home.Recipes["toon/cradle_bed"] = function(make: Any)
+	local Shape, c = make.Shape, make.colours
 	local soft = Shape.lathe(
 		{ { 0, 0.5 }, { 0.9, 0.53 }, { 1.5, 0.72 }, { 1.95, 1.05 }, { 2.05, 0.6 } },
 		{ sides = 14, smooth = 1, colour = 0xFF9CC4 }
@@ -70,7 +83,7 @@ Home.Recipes["toon/cradle"] = function(make: Any)
 	end, 0xFFC7DD)
 	-- Flowers that somebody stuck between the straw.
 	for index, colour in { 0xFFFFFF, c.accent, c.second, 0xFFE14D } do
-		local a = index * 1.55 + 0.4
+		local a = ({ 0.42, 1.7, 3, 3.9 })[index] -- not over the prints
 		local flower = Shape.new()
 		for leaf = 0, 4 do
 			local b = leaf / 5 * TAU
@@ -88,9 +101,45 @@ Home.Recipes["toon/cradle"] = function(make: Any)
 			0.08
 		)
 		flower:Turn(-28, 90 - math.deg(a), 0)
-		soft:Add(flower, math.cos(a) * 2.42, 0.74, math.sin(a) * 2.42)
+		soft:Add(flower, math.cos(a) * 2.5, 1.4, math.sin(a) * 2.5)
 	end
-	return make.Craft.pieces(pieces, { make.Craft.piece(soft:Shade({ contact = 0.2 }), "SmoothPlastic") })
+	return { make.Craft.piece(soft:Shade({ contact = 0.2 }), "SmoothPlastic") }
+end
+
+Home.Recipes["toon/egg_paw_lit"] = function(make: Any)
+	return { make.Craft.lamp(Paws.shape(make.Shape, 0xFFFFFF, 0.3), { depth = 0.6 }) }
+end
+
+Home.Recipes["toon/egg_basket"] = function(make: Any)
+	local Shape = make.Shape
+	local straw = Shape.new()
+	for strand = 1, 3 do
+		local points = {}
+		for index = 1, 15 do
+			local a = index / 15 * TAU
+			local turn = a * 4 + strand / 3 * TAU
+			local r = 1.42 + 0.2 * math.cos(turn)
+			points[index] = { math.cos(a) * r, 0.34 + 0.2 * math.sin(turn), math.sin(a) * r }
+		end
+		straw:Add(Shape.tube(points, 0.24, {
+			closed = true,
+			sides = 4,
+			smooth = 1,
+			colour = ({ 0xFFD254, 0xFFE89C, 0xF2B93C })[strand],
+		}))
+	end
+	return make.Craft.toon(straw, { unit = 2.4, line = 0.08, strokes = 0, shine = false, shade = 0.26 })
+end
+
+-- The cloth around it, with a hollow for each paw.
+Home.Recipes["toon/cradle_band"] = function(make: Any)
+	return make.Craft.pieces(
+		make.Craft.toon(
+			Paws.band(make.Shape),
+			{ unit = 3.6, line = 0.06, strokes = 0, shine = false, shade = 0.16 }
+		),
+		{ make.Craft.piece(Paws.hollows(make.Shape), "SmoothPlastic") }
+	)
 end
 
 Home.Recipes["toon/egg_eye"] = function(make: Any)

@@ -21,12 +21,19 @@ export type Shell = {
 	newCoat: boolean,
 	size: number,
 	nest: number,
+	prints: number | false, -- a twin: paw prints on the nest of her world, hers included; false when it collects none
+	called: boolean, -- eight prints brought her
 }
 export type Page = { place: number, lines: { string }, found: number, coats: number }
 
 local Rules = {}
 
 local NESTS = #Worlds.List
+local NEST: { [string]: number } = {}
+for nest, world in Worlds.List do
+	NEST[world.id] = nest
+end
+local WANTED = #Lines.Rarities - 1 -- paw prints bring everybody but the legendary
 
 -- 1 small to 4 giant, by the place the flight reached.
 function Rules.size(place: number): number
@@ -73,6 +80,52 @@ function Rules.instead(twin: number): number
 	return if twin == 2 then 1 else 2
 end
 
+-- ─── Paw prints ──────────────────────────────────────────────────────────────────────
+-- Every twin leaves one on the nest of her world; the egg after the last one is somebody who is still missing there.
+-- `prints` = the save: how many, by world id.
+
+-- The lowest rarity that is missing in a nest, the legendary left out. nil: nobody a print could bring.
+function Rules.lacks(nest: number, pets: { [string]: any }): number?
+	for rarity = 1, WANTED do
+		if not pets[Rules.line(nest, rarity)] then
+			return rarity
+		end
+	end
+	return nil
+end
+
+-- Prints on a nest, or nil when it collects none.
+function Rules.prints(nest: number, pets: { [string]: any }, prints: { [string]: number }?): number?
+	if not Rules.lacks(nest, pets) then
+		return nil
+	end
+	local count = prints and prints[Worlds.List[nest].id]
+	return if type(count) == "number" then math.clamp(count, 0, Config.PRINTS) else 0
+end
+
+-- The nest is full: this rarity is in its next egg, whatever its size.
+function Rules.due(nest: number, pets: { [string]: any }, prints: { [string]: number }?): number?
+	return if Rules.prints(nest, pets, prints) == Config.PRINTS then Rules.lacks(nest, pets) else nil
+end
+
+-- What this player finds in the next egg of a nest. The server draws with it, and cards, shell and book show it.
+function Rules.chances(
+	nest: number,
+	size: number,
+	glow: number,
+	pets: { [string]: any },
+	prints: { [string]: number }?,
+	factor: number?
+): Odds
+	local due = Rules.due(nest, pets, prints)
+	if due then
+		local odds = table.create(#Lines.Rarities, 0)
+		odds[due] = 100
+		return odds
+	end
+	return Rules.odds(size, glow, factor, Rules.twin(nest, pets))
+end
+
 -- The rarity for a roll from 0 to 1. Legendaries lie at the bottom, so a lower roll is never worse.
 function Rules.rarity(odds: Odds, roll: number): number
 	local left = roll * 100
@@ -95,22 +148,29 @@ function Rules.line(nest: number, rarity: number): string
 	error(string.format("no line of rarity %d in world %d", rarity, nest))
 end
 
+-- The nest a line comes from.
+function Rules.nest(line: string): number
+	return NEST[Lines.ById[line].world]
+end
+
 -- The highest nest that was passed.
 function Rules.highestNest(place: number): number
 	return math.clamp(math.floor(place), 1, NESTS)
 end
 
--- The nest a hand would pick: the highest passed one where a line is still missing, else the highest.
-function Rules.defaultNest(place: number, has: (string) -> boolean): number
+-- The nest a hand would pick: the highest passed one where somebody is missing whom twins can bring, then one where only
+-- the legendary is, else the highest.
+function Rules.defaultNest(place: number, pets: { [string]: any }): number
 	local highest = Rules.highestNest(place)
+	local legend
 	for nest = highest, 1, -1 do
-		for _, row in Lines.ByWorld[Worlds.List[nest].id] do
-			if not has(row.id) then
-				return nest
-			end
+		if Rules.lacks(nest, pets) then
+			return nest
+		elseif not legend and not pets[Rules.line(nest, #Lines.Rarities)] then
+			legend = nest
 		end
 	end
-	return highest
+	return legend or highest
 end
 
 -- Counting eggs until the promised legendary, the promised one included.

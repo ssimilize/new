@@ -97,22 +97,70 @@ return function(t)
 			end
 		end)
 
-		it("without a tap the highest nest with a missing line is meant", function()
-			local here = {}
-			local function has(line: string): boolean
-				return here[line] == true
+		it(
+			"without a tap the highest nest is meant where twins can bring somebody, then a missing legendary",
+			function()
+				local here = {}
+				expect(Rules.defaultNest(1, here)).toBe(1)
+				expect(Rules.defaultNest(5, here)).toBe(5)
+				expect(Rules.defaultNest(14, here)).toBe(9)
+				for rarity = 1, 3 do
+					here[Rules.line(5, rarity)] = true
+				end
+				expect(Rules.defaultNest(5, here)).toBe(4) -- up there only the legendary is missing
+				for nest = 1, 4 do
+					for rarity = 1, 3 do
+						here[Rules.line(nest, rarity)] = true
+					end
+				end
+				expect(Rules.defaultNest(5, here)).toBe(5)
+				here[Rules.line(5, 4)] = true
+				expect(Rules.defaultNest(5, here)).toBe(4)
+				for _, row in Lines.List do
+					here[row.id] = true
+				end
+				expect(Rules.defaultNest(5, here)).toBe(5)
 			end
-			expect(Rules.defaultNest(1, has)).toBe(1)
-			expect(Rules.defaultNest(5, has)).toBe(5)
-			expect(Rules.defaultNest(14, has)).toBe(9)
-			for _, row in Lines.ByWorld.foil do
-				here[row.id] = true
+		)
+
+		it("eight paw prints bring the lowest one who is missing, and never the legendary", function()
+			for nest = 1, 9 do
+				local id = Worlds.List[nest].id
+				for mask = 0, 15 do
+					local here, lowest = {}, nil
+					for rarity = 4, 1, -1 do
+						if bit32.btest(mask, 2 ^ (rarity - 1)) then
+							here[Rules.line(nest, rarity)] = true
+						elseif rarity < 4 then
+							lowest = rarity
+						end
+					end
+					expect(Rules.lacks(nest, here)).toBe(lowest)
+					for count = 0, 8 do
+						local prints = { [id] = count }
+						expect(Rules.prints(nest, here, prints)).toBe(if lowest then count else nil)
+						local due = if count == 8 then lowest else nil
+						expect(Rules.due(nest, here, prints)).toBe(due)
+						local odds = Rules.chances(nest, 2, 3, here, prints)
+						expect(odds[1] + odds[2] + odds[3] + odds[4]).toBeCloseTo(100, 9)
+						if due then
+							expect(odds[due]).toBe(100)
+							expect(due < 4).toBe(true)
+							for step = 0, 20 do
+								expect(Rules.rarity(odds, math.min(step / 20, 1 - 2 ^ -53))).toBe(due)
+							end
+						else
+							expect(odds).toEqual(Rules.odds(2, 3, nil, Rules.twin(nest, here)))
+						end
+					end
+				end
 			end
-			expect(Rules.defaultNest(5, has)).toBe(4)
-			for _, row in Lines.List do
-				here[row.id] = true
-			end
-			expect(Rules.defaultNest(5, has)).toBe(5)
+			-- A save from before, and one that somebody broke.
+			expect(Rules.prints(1, {}, nil)).toBe(0)
+			expect(Rules.prints(1, {}, { toon = "many" } :: any)).toBe(0)
+			expect(Rules.prints(1, {}, { toon = 900 })).toBe(8)
+			expect(Rules.nest("staticat")).toBe(1)
+			expect(Rules.nest(Rules.line(9, 2))).toBe(9)
 		end)
 
 		it("the book reads its pages off the pets", function()

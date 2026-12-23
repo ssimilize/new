@@ -1,6 +1,7 @@
 --[[
-	Nests: one rung of the ladder at the top of the climb. The egg of the world, the four who live there (dark while they are
-	missing) and under each how likely she is, in percent; the weather hangs on the egg.
+	Nests: one rung of the ladder at the top of the climb. The egg of the world in its straw, the four who live there (dark
+	while they are missing) and under each how likely she is, in percent; the weather hangs on the egg. Along the upper edge
+	the paw prints of the twins. When all are there the four make room for the one who comes: somebody new, for certain.
 
 		Nests.card(ctx, { Nest, Size, Best, Do }) -> GuiObject      Size = the place that was reached
 
@@ -14,6 +15,8 @@ local Live = require(ReplicatedStorage.Packages.Live)
 local Worlds = require(ReplicatedStorage.Content.Worlds)
 local Rules = require(ReplicatedStorage.Systems.Eggs.Rules)
 
+local Basket = require(script.Parent.Basket)
+local Prints = require(script.Parent.Prints)
 local Sight = require(script.Parent.Sight)
 
 type Any = any
@@ -22,8 +25,8 @@ local Nests = {}
 
 local WIDE, TALL = 196, 42
 local FACE = 31 -- pixels of one pet
-local LEFT = 34
-local CLOSE, LOOSE = 29, 38 -- from pet to pet: beside the ring that runs out, and without it
+local LEFT = 38
+local CLOSE, LOOSE = 28, 37 -- from pet to pet: beside the ring that runs out, and without it
 
 function Nests.card(ctx: Any, options: Any): Any
 	local UI = ctx.UI
@@ -31,17 +34,19 @@ function Nests.card(ctx: Any, options: Any): Any
 	local world = Worlds.List[nest]
 	local coat = Sight.coat(ctx, nest)
 	local pets = Sight.pets(ctx)
-	local odds = Rules.odds(Rules.size(options.Size or nest), 0, nil, Rules.twin(nest, pets))
+	local prints = Sight.prints(ctx)
+	local odds = Rules.chances(nest, Rules.size(options.Size or nest), 0, pets, prints)
+	local count, due = Rules.prints(nest, pets, prints), Rules.due(nest, pets, prints)
 	local function best(): boolean
 		local marked = options.Best
 		return if type(marked) == "function" then marked() else marked == true
 	end
 	local children: { Any } = {
-		UI.Icon("egg", {
-			Name = "Egg",
-			Size = 34,
-			Position = UDim2.fromOffset(-2, 0),
-			Colour = world.colours.base,
+		Basket(ctx, {
+			World = world.id,
+			Size = 54,
+			Position = UDim2.fromOffset(-11, -14),
+			ZIndex = 3,
 		}),
 	}
 	if coat then
@@ -62,7 +67,40 @@ function Nests.card(ctx: Any, options: Any): Any
 			})
 		)
 	end
-	for rarity = 1, #Lines.Rarities do
+	if count then
+		table.insert(
+			children,
+			Prints(ctx, {
+				World = world.id,
+				Count = function()
+					return count
+				end,
+				Size = 13,
+				Step = 13,
+				Position = UDim2.fromOffset(LEFT + 2, -11),
+				ZIndex = 5,
+			})
+		)
+	end
+	if due then
+		table.insert(
+			children,
+			UI.Text({
+				Name = "Due",
+				Text = "Somebody new!",
+				Style = "small",
+				On = "sky",
+				Colour = Lines.Rarities[due].colour,
+				Position = UDim2.fromOffset(LEFT + 38, 1),
+				-- Two lines beside the ring that runs out.
+				Size = function()
+					return UDim2.fromOffset(if best() then 70 else 108, 34)
+				end,
+				ZIndex = 3,
+			})
+		)
+	end
+	for rarity = if due then due else 1, if due then due else #Lines.Rarities do
 		local line = Rules.line(nest, rarity)
 		local here = pets[line] ~= nil
 		local ready = Live.Value(false)
@@ -77,6 +115,9 @@ function Nests.card(ctx: Any, options: Any): Any
 				BackgroundTransparency = 1,
 				Size = UDim2.fromOffset(FACE, 34),
 				Position = function()
+					if due then
+						return UDim2.fromOffset(LEFT + 4, 0)
+					end
 					return UDim2.fromOffset(LEFT + (rarity - 1) * (if best() then CLOSE else LOOSE), 0)
 				end,
 				ZIndex = 2,
@@ -86,8 +127,9 @@ function Nests.card(ctx: Any, options: Any): Any
 							return nil
 						end
 						local picture = ctx.Critters.Portrait(line, 1, {})
-						picture.Size = UDim2.fromOffset(FACE, FACE)
-						picture.Position = UDim2.fromOffset(0, -5)
+						local face = if due then 38 else FACE
+						picture.Size = UDim2.fromOffset(face, face)
+						picture.Position = UDim2.fromOffset((FACE - face) / 2, if due then -6 else -4)
 						if not here then
 							picture.ImageColor3 = Color3.fromRGB(40, 28, 66)
 							picture.ImageTransparency = 0.25
@@ -98,7 +140,7 @@ function Nests.card(ctx: Any, options: Any): Any
 						Name = "Odds",
 						Text = function()
 							-- Beside the ring there is no room for the sign.
-							return Sight.percent(odds[rarity]) .. (if best() then "" else "%")
+							return Sight.percent(odds[rarity]) .. (if best() and not due then "" else "%")
 						end,
 						Raw = true,
 						Style = "small",
