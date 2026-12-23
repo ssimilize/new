@@ -55,6 +55,53 @@ return function(t)
 			local count = c.server:Section(c.player, "FixtureCounter").count
 			expect(count > 1 + answered and count < 41).toBe(true)
 		end)
+
+		it("has the state again after a lost answer, whatever else gets lost", function()
+			local h, p, c = boot()
+			local function add()
+				c.world:Run(function()
+					c.kernel.Net:Request("FixtureCounter.Add", { amount = 1 })
+				end)
+			end
+			local wrong = {}
+			local ways = { "fine", "call", "answer" }
+			for number = 0, 26 do
+				-- The call itself, then the questions that ask for what it missed.
+				local order =
+					{ ways[number // 9 + 1], ways[number // 3 % 3 + 1], ways[number % 3 + 1], "answer" }
+				local said = table.concat(order, " ")
+				c.network = { lag = 0.1, order = order }
+				add()
+				if number % 2 == 0 then -- another one, while the first is still on its way
+					add()
+				end
+				c:Advance(16)
+				local have, is = c:Store("profile.FixtureCounter.count"), h:Section(p, "FixtureCounter").count
+				if have ~= is then
+					table.insert(wrong, string.format("%s: %s instead of %d", said, tostring(have), is))
+				end
+			end
+			expect(table.concat(wrong, "; ")).toBe("")
+		end)
+
+		it("asks for what it missed once, and only then", function()
+			local _, _, c = boot({ network = { order = { "answer" } } })
+			local function count(name)
+				local n = 0
+				for _, action in c.requests or {} do
+					n += if action == name then 1 else 0
+				end
+				return n
+			end
+			c.world:Run(function()
+				c.kernel.Net:Request("FixtureCounter.Add", { amount = 1 })
+			end)
+			c:Advance(5)
+			expect(count("Kernel.Again")).toBe(1)
+			c:Request("FixtureCounter.Add", { amount = 1 })
+			c:Advance(5)
+			expect(count("Kernel.Again")).toBe(1)
+		end)
 	end)
 
 	describe("Client", function()

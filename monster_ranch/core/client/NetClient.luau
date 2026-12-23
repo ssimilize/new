@@ -6,7 +6,8 @@
 		net:On("Eggs.Hatched", function(payload) ... end)
 
 	Requests yield. Patches attached to a response are applied to the Store before the
-	request returns, so UI reading the Store right after sees the new values.
+	request returns, so UI reading the Store right after sees the new values. When an answer gets lost its patches are lost
+	with it: the client then asks "Kernel.Again", as often as it takes, and has the values of now (core/server/State).
 
 	Events that come while the systems are still starting wait until net:Open(): the start runs over several frames, and
 	nobody may miss what was said meanwhile.
@@ -17,6 +18,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local NetClient = {}
 NetClient.__index = NetClient
 
+local AGAIN, LONGEST = 1, 8 -- seconds until a lost question is asked again, twice as long each time
+
 function NetClient.new(store)
 	local folder = ReplicatedStorage:WaitForChild("KernelRemotes")
 	local self = setmetatable({
@@ -25,6 +28,8 @@ function NetClient.new(store)
 		_handlers = {},
 		_pending = {}, -- actions currently in flight (debounce)
 		_held = {} :: any, -- { { name, payload } } until Open
+		_since = nil :: number?, -- when the oldest call began whose answer never came
+		_asking = false,
 	}, NetClient)
 
 	folder:WaitForChild("Event").OnClientEvent:Connect(function(name, payload)
@@ -59,16 +64,50 @@ function NetClient:Open()
 	end
 end
 
--- Returns (true, data) or (false, errorMessage). Never throws.
-function NetClient:Request(action: string, payload: any?): (boolean, any)
+-- What the server said, its patches already in the Store; nil when nothing came back.
+function NetClient:_call(action: string, payload: any?): any
 	local ok, response = pcall(function()
 		return self._request:InvokeServer(action, payload)
 	end)
 	if not ok or type(response) ~= "table" then
-		return false, "Connection problem. Try again."
+		return nil
 	end
 	if response.patches then
 		self._store:ApplyPatches(response.patches)
+	end
+	return response
+end
+
+-- A call that began at `since` has no answer: what changed may have left with it. One question at a time, for all of them.
+function NetClient:_missed(since: number)
+	self._since = math.min(self._since or since, since)
+	if self._asking then
+		return
+	end
+	self._asking = true
+	task.spawn(function()
+		local wait = AGAIN
+		while self._since do
+			local from = self._since
+			self._since = nil
+			local response = self:_call("Kernel.Again", os.clock() - from)
+			if not response or response.err == "TooFast" then
+				self._since = math.min(self._since or from, from)
+				task.wait(wait)
+				wait = math.min(wait * 2, LONGEST)
+			end
+		end
+		self._asking = false
+	end)
+end
+
+-- Returns (true, data) or (false, errorMessage). Never throws.
+function NetClient:Request(action: string, payload: any?): (boolean, any)
+	local began = os.clock()
+	local response = self:_call(action, payload)
+	if not response then
+		self:_missed(began)
+		return false, "Connection problem. Try again."
 	end
 	if response.ok then
 		return true, response.data

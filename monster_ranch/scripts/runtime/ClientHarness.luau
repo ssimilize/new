@@ -165,9 +165,10 @@ end
 	  cover = boolean?,           -- run boot/first too, before everything else, as the engine does: the cover over the
 	                              -- first seconds. Default no: it would lie over every picture
 	  localeId = string?,         -- Player.LocaleId (default "en-us"), e.g. "es-mx", "pt-br"
-	  network = { lag = number?, loss = number?, seed = number? }?,
+	  network = { lag = number?, loss = number?, seed = number?, order = { "fine" | "call" | "answer" }? }?,
 	                              -- seconds for the way there and back, and the share of calls that get lost: half
 	                              -- of those never arrive, half are done but their answer is lost (default none).
+	                              -- `order`: what gets lost of the next calls, one after the other; then `loss` again
 	                              -- c.network can be changed while the test runs
 	}
 ]]
@@ -201,8 +202,8 @@ function ClientHarness.new(testKernel, player, options)
 				table.insert(self.requests, action)
 				local network = self.network
 				local lag, sent = network.lag or 0, world:Clock()
-				local lost = nil
-				if (network.loss or 0) > 0 then
+				local lost = network.order and table.remove(network.order, 1)
+				if not lost and (network.loss or 0) > 0 then
 					self._luck = self._luck or luck(network.seed)
 					if self._luck() < network.loss then
 						lost = if self._luck() < 0.5 then "call" else "answer"

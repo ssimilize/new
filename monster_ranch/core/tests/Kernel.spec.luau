@@ -334,6 +334,43 @@ return function(t)
 			expect(kernel.State:TakePatches(player)).toEqual({})
 		end)
 
+		it(
+			"sends again what left with answers since then, with the values of now, and to nobody else",
+			function()
+				local h = boot({ fixtures = "core/tests/fixtures", systems = { "fixture_counter" } })
+				local p, q = h:Join(), h:Join()
+				local net = h.kernel.Net
+				h:Advance(1)
+				net:Invoke(p, "FixtureCounter.Add", { amount = 1 })
+				h:Advance(10)
+				net:Invoke(p, "FixtureCounter.Add", { amount = 1 })
+				local function again(player, seconds)
+					h:Advance(3)
+					local answer = net:Invoke(player, "Kernel.Again", seconds)
+					expect(answer.ok).toBe(true)
+					local got = {}
+					for _, patch in answer.patches do
+						got[patch[1]] = patch[2]
+					end
+					return got
+				end
+				expect(again(p, 4)["profile.FixtureCounter"].count).toBe(2)
+				expect(next(again(q, 300))).toBeNil()
+				h:Advance(60)
+				expect(next(again(p, 1))).toBeNil()
+				-- A cheat asks for nonsense, and all the time.
+				for _, payload in { "x", 0 / 0, {} } do
+					expect(net:Invoke(p, "Kernel.Again", payload).ok).toBe(false)
+				end
+				expect(net:Invoke(p, "Kernel.Again", nil).ok).toBe(false)
+				local passed = 0
+				for _ = 1, 50 do
+					passed += if net:Invoke(p, "Kernel.Again", 1e9).ok then 1 else 0
+				end
+				expect(passed <= 3).toBe(true)
+			end
+		)
+
 		it("lets a system listen to one that is switched off", function()
 			local h = boot({
 				systems = { "fixture_bonus" },
