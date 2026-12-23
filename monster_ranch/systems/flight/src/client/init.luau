@@ -51,6 +51,7 @@ local Flyer = require(script.World.Flyer)
 local Hidden = require(script.World.Hidden)
 local Items = require(script.World.Items)
 local Others = require(script.World.Others)
+local Tail = require(script.World.Tail)
 local Things = require(script.World.Things)
 
 local Flight = { Name = "Flight" }
@@ -512,6 +513,15 @@ local function blinks(dt: number, frame: CFrame, x: number, y: number)
 	end
 end
 
+-- The trail this player wears. On the way up it is seen from right behind, on the way down from the front.
+local function tail(flight: any)
+	if flight.trail then
+		flight.trail:Stop()
+	end
+	local scarf = flight.flyer.Folder:FindFirstChild("Scarf")
+	flight.trail = Tail.new(stage, things, scarf, flight.plan.trail, { near = true, size = flight.flyer.Up })
+end
+
 -- The picture of a leg at the moment `t` of its course.
 local function draw(dt: number, t: number)
 	local flight = now
@@ -573,6 +583,9 @@ local function draw(dt: number, t: number)
 	flight.last = frame.Position
 
 	items:Step(dt, t, leg, flyer.Middle())
+	if flight.trail then
+		flight.trail:Step(dt, frame, body.Position)
+	end
 	blinks(dt, frame, x, y)
 end
 
@@ -858,6 +871,9 @@ local function topping(real: number, dt: number)
 		wear(flight.flyer, flight.frame, flight.body, wind, 0, 0)
 		flight.leg.X, flight.leg.Y = 0, 0
 		items:Step(dt, flight.leg.Now + age, flight.leg, flight.flyer.Middle())
+		if flight.trail then
+			flight.trail:Step(dt, flight.frame, flight.body.Position)
+		end
 		blinks(dt, flight.frame, 0, 0)
 	end
 	things:Flush()
@@ -995,6 +1011,9 @@ function Flight._dive()
 	flight.topCamera:Release(0) -- the camera of the dive swings over from there by itself
 	flight.trail:Stop()
 	flight.trail = nil
+	if plan.trail then
+		tail(flight)
+	end
 	flight.climbCamera, flight.topCamera = nil, nil
 	cue("DiveBegan", { nest = nest, coat = flight.coat })
 end
@@ -1560,8 +1579,7 @@ function Flight:Begin(start: any)
 		end
 	end)
 
-	flight.trail =
-		stage.Fx:Trail(flyer.Folder:FindFirstChild("Scarf"), { width = 0.6, life = 0.09, colour = GOLD })
+	tail(flight)
 	flight.climbCamera = stage.Camera:Take({
 		name = "FlightClimb",
 		priority = 30,
@@ -1622,6 +1640,9 @@ function Flight:Answer(id: number, ok: boolean, answer: any)
 		shows.chain(flight.chain)
 	end
 	flight.leg.Plan = plan
+	if plan.trail ~= before.trail and flight.phase == "climb" then
+		tail(flight)
+	end
 	shows.stars(stars())
 end
 
@@ -1716,6 +1737,12 @@ function Flight._show(...: any)
 	require(script.Preview).show(Flight, ...)
 end
 
+-- Another trail in the running flight, for specs and pictures.
+function Flight._trail(id: string?)
+	now.plan.trail = id
+	tail(now)
+end
+
 -- A flyer alone, for specs.
 function Flight._flyer(character: any): any
 	return Flyer.new({ character = character, critters = ctx.Critters, parent = folder, reduced = false })
@@ -1748,7 +1775,7 @@ function Flight.Init(context: any)
 	things = Things.new(ctx.World.Kit, folder)
 	items = Items.new({ things = things, stage = stage, look = look })
 	steer = Steer.new()
-	others = Others.new(ctx, folder)
+	others = Others.new(ctx, folder, things)
 
 	local UI = ctx.UI
 	UI.Hud:Add({

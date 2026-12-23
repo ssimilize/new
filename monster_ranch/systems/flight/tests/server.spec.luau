@@ -290,6 +290,24 @@ return function(t)
 			expect(h:System("Eggs"):Hatched(p)).toBe(1)
 		end)
 
+		it(
+			"who wears what: the trail stands in the plan and in what others see, nonsense is left out",
+			function()
+				local h, p, flight = start()
+				local worn = "ducks"
+				flight:RegisterTrail("Test", function(player)
+					return if player == p then worn else nil
+				end)
+				local plan = flight:Fly(p, launch())
+				expect(plan.trail).toBe("ducks")
+				local row = h.kernel.State:GlobalRoot("Flight").flyers["u" .. p.UserId]
+				expect(row.trail).toBe("ducks")
+				flight:Settle(p)
+				worn = "<b>gold"
+				expect(flight:Fly(p, launch()).trail).toBe(nil)
+			end
+		)
+
 		it("the promise counts only flights that reached their third ring", function()
 			local h, p, flight = start()
 			flight:Fly(p, launch())

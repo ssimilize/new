@@ -36,6 +36,37 @@ return function(t)
 			expect(counts[10]).toBe(counts[2])
 		end)
 
+		it("all eighteen trails: worn, changed, gone; three flights leave as much as one", function()
+			local h, p, c, flight = start()
+			local Trails = t.Content("Trails").List
+			expect(#Trails).toBe(18)
+			h:System("Flight"):RegisterTrail("Test", function()
+				return "ducks"
+			end)
+			local counts = {}
+			for round = 1, 3 do
+				local plan = launch(h, p, c, flight, { seconds = SHORT })
+				answer(c, flight, plan)
+				local next, seen = 0, false
+				play(c, flight, plan, {
+					each = function(inside)
+						seen = seen or inside.plan.trail == "ducks"
+						if inside.phase == "climb" and inside.leg.Now > 0.6 and next < #Trails then
+							next += 1
+							c.world:Run(function()
+								flight._trail(Trails[next].id)
+							end)
+						end
+					end,
+				})
+				expect({ seen, next }).toEqual({ true, #Trails })
+				c:Advance(4)
+				counts[round] = #c.world.workspace:GetDescendants()
+			end
+			expect(c:Problems()).toEqual({})
+			expect(counts[3]).toBe(counts[1])
+		end)
+
 		it("every word is there in Spanish and Portuguese", function()
 			local _, _, c = start()
 			expect(c.kernel.Core.UI.Gaps()).toEqual({})

@@ -25,6 +25,7 @@
 ]]
 
 local Crafts = require(script.Parent.Crafts)
+local Tails = require(script.Parent.Tails)
 local Curves = require(script.Parent.Curves)
 
 local pop, grow, shrink, swell = Curves.pop, Curves.grow, Curves.shrink, Curves.swell
@@ -405,6 +406,9 @@ local Effects: { [string]: any } = {
 
 -- What is different in each of the nine worlds, and the big moments.
 for name, recipe in Crafts do
+	Effects[name] = recipe
+end
+for name, recipe in Tails do
 	Effects[name] = recipe
 end
 

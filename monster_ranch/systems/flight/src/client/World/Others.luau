@@ -2,7 +2,7 @@
 	Others: whoever else is in the air. A small flyer with a ribbon winds around the tower where `global.Flight.flyers`
 	says; the character on the ground is unseen meanwhile. The same way as the player's own, only without items.
 
-		local others = Others.new(ctx, parent)
+		local others = Others.new(ctx, parent, things)
 		others:Step(dt, busy)       busy: the player flies too; then the others move at half the rate
 ]]
 
@@ -14,10 +14,12 @@ local Sky = require(ReplicatedStorage.Content.Sky)
 
 local Flyer = require(script.Parent.Flyer)
 local Hidden = require(script.Parent.Hidden)
+local Tail = require(script.Parent.Tail)
 
 local Others = {}
 Others.__index = Others
 
+local LOOPS = 4 -- so many of the others may drop bubbles, hearts and so on
 local LOOK = 0.25 -- seconds between looks at who flies
 local LYING = CFrame.Angles(-math.pi / 2, 0, 0)
 local COLOURS = {
@@ -28,8 +30,11 @@ local COLOURS = {
 	Color3.fromRGB(190, 130, 255),
 }
 
-function Others.new(ctx: any, parent: Instance)
-	return setmetatable({ _ctx = ctx, _parent = parent, _all = {}, _look = 0, _wait = 0 }, Others)
+function Others.new(ctx: any, parent: Instance, things: any)
+	return setmetatable(
+		{ _ctx = ctx, _parent = parent, _things = things, _all = {}, _look = 0, _wait = 0 },
+		Others
+	)
 end
 
 function Others:_plot(userId: number): number?
@@ -56,9 +61,16 @@ function Others:_start(key: string, row: any)
 		row = row,
 	}
 	one.flyer:Pose("fly")
-	one.trail = self._ctx.Stage.Fx:Trail(
+	local loops = 0
+	for _, other in self._all do
+		loops += if other.row.trail then 1 else 0
+	end
+	one.trail = Tail.new(
+		self._ctx.Stage,
+		self._things,
 		one.flyer.Folder:FindFirstChild("Scarf"),
-		{ width = 2.4, life = 1.4, colour = COLOURS[userId % #COLOURS + 1] }
+		row.trail,
+		{ colour = COLOURS[userId % #COLOURS + 1], loop = loops < LOOPS }
 	)
 	self._all[key] = one
 end
@@ -129,9 +141,13 @@ function Others:Step(dt: number, busy: boolean)
 		flyer:Wind(-frame.LookVector, math.cos(clock * 1.7 + row.at) * 12, 0, frame.XVector, frame.YVector)
 		local body = frame * CFrame.new(x, y, 0) * (if row.leg == 2 then CFrame.identity else LYING)
 		flyer:Place(body * CFrame.new(0, -flyer.Doll.Height * 0.5, 0))
+		one.trail:Step(passed, frame, body.Position)
 		if one.hidden then
 			one.hidden:Step(passed)
 		end
+	end
+	if not busy then
+		self._things:Flush()
 	end
 end
 

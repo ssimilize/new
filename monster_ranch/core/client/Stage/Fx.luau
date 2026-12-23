@@ -9,7 +9,9 @@
 		                         craft: colours, dust and debris of that world instead of the one the player is in
 		fx:Wave(where, options)  the ring that goes over the ground
 		fx:Loop("comet", part or attachment, options) -> { Set(self, strength 0..1), Stop(self) }
-		fx:Trail(part, { colour, width, life, glow, a, b }) -> { Stop(self) }       a, b: ends of the ribbon in the part
+		                         life: times as long as written; count: times as many
+		fx:Trail(part, { colour, width, life, glow, solid, at, a, b }) -> { Stop(self) }
+		                         at: aside; a, b: ends of the ribbon in the part; solid: paint instead of light
 		fx:World(id)             colours, dust and debris of this world
 		fx:Craft(id?) -> id      what this world (nil: the one here) is made of; a dream (content/Dreams) names one of the nine
 		fx:Clear()               everything gone now
@@ -28,7 +30,8 @@ local Where = require(script.Parent.Where)
 local EMITTERS = { 14, 26, 40 } -- by quality
 local CHUNKS = { 10, 24, 48 }
 local COUNT = { 0.4, 0.75, 1 }
-local LAMPS, PILLARS, TRAILS = 3, 3, 8
+local LAMPS, PILLARS = 3, 3
+local TRAILS = { 6, 10, 14 }
 local BIG = 5 -- a recipe with this many elements may use the last quarter of a pool
 local IDLE = 8
 
@@ -170,6 +173,8 @@ end
 local function colours(palette: any, wanted: any): ColorSequence
 	if type(wanted) == "table" then
 		return ColorSequence.new(palette[wanted[1]], palette[wanted[2]])
+	elseif typeof(wanted) == "Color3" then
+		return ColorSequence.new(wanted)
 	end
 	return ColorSequence.new(palette[wanted or "main"])
 end
@@ -562,9 +567,14 @@ function Fx:Loop(name: string, parent: Instance, options: any?): any
 			local entry = self:_emitter(EMITTERS[self._level])
 			if entry then
 				self:_dress(entry.emitter, element, place)
+				local life = given.life or 1
+				if life ~= 1 then
+					local whole = entry.emitter.Lifetime
+					entry.emitter.Lifetime = NumberRange.new(whole.Min * life, whole.Max * life)
+				end
 				entry.loop = true
 				entry.rate = element.rate * COUNT[self._level] * (given.count or 1)
-				entry.life = element.life[2] * place.size ^ 0.4
+				entry.life = element.life[2] * place.size ^ 0.4 * life
 				entry.emitter.Rate = entry.rate
 				entry.emitter.TimeScale = self._speed()
 				entry.emitter.Parent = parent
@@ -605,24 +615,28 @@ function Fx:Trail(part: Instance, options: any?): any
 		count += if entry.on then 1 else 0
 	end
 	local handle: any = {}
-	if count >= TRAILS then
+	if count >= TRAILS[self._level] then
 		function handle.Stop() end
 		handle.Destroy = handle.Stop
 		return handle
 	end
 	local wide = given.width or 1.2
 	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
-	a.Position = given.a or Vector3.new(0, wide / 2, 0)
-	b.Position = given.b or Vector3.new(0, -wide / 2, 0)
+	local across = given.at or 0
+	a.Position = given.a or Vector3.new(0, across + wide / 2, 0)
+	b.Position = given.b or Vector3.new(0, across - wide / 2, 0)
 	local trail = Instance.new("Trail")
 	trail.Attachment0, trail.Attachment1 = a, b
-	trail.Color = ColorSequence.new(palette.light, palette.main)
+	local solid = given.solid
+	trail.Color = if solid
+		then ColorSequence.new(palette.main)
+		else ColorSequence.new(palette.light, palette.main)
 	trail.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.3),
-		NumberSequenceKeypoint.new(0.4, 0.65),
+		NumberSequenceKeypoint.new(0, if solid then 0.05 else 0.3),
+		NumberSequenceKeypoint.new(if solid then 0.7 else 0.4, if solid then 0.25 else 0.65),
 		NumberSequenceKeypoint.new(1, 1),
 	})
-	trail.WidthScale = NumberSequence.new(1, 0.1)
+	trail.WidthScale = NumberSequence.new(1, if solid then 0.5 else 0.1)
 	trail.Lifetime = given.life or 0.5
 	trail.FaceCamera = given.a == nil
 	trail.LightEmission = given.glow or 0.5

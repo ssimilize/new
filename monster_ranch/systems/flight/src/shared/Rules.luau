@@ -31,6 +31,7 @@ export type Plan = {
 	opens: boolean,
 	rule: string?, -- a sky rule for the whole climb, whatever the place
 	script: string?,
+	trail: string?, -- what the flyer wears (content/Trails.luau)
 	egg: boolean?, -- false: nobody picks an egg up there, straight down again
 }
 
@@ -73,6 +74,7 @@ function Rules.plan(source: { [string]: any }): Plan
 		opens = source.opens ~= false,
 		rule = source.rule,
 		script = source.script,
+		trail = source.trail,
 		egg = if source.egg == false then false else nil,
 	}
 	plan.climb = seconds.climb

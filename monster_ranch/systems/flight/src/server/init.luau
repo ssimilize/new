@@ -3,7 +3,7 @@
 
 	Save      flights, last (stars of the last normal flight before factors: the price of a wish)
 	Session   next = { id, seed }, running = false | { id, by, leg }
-	Global    flyers.u<id> = { at, top, seconds, leg, crew } for the eyes of others
+	Global    flyers.u<id> = { at, top, seconds, leg, crew, trail } for the eyes of others
 	Actions   Report, Top, Pick, Land            Event   Settled
 	Topics    Started, Topped, Landed
 	API       README.md. What happens when something is late, lost or forged: design/CORE_LOOP.md sections 1, 6, 10.
@@ -16,6 +16,7 @@
 local replicated = game:GetService("ReplicatedStorage")
 local Laws = require(replicated.Content.Laws)
 local Lines = require(replicated.Content.Lines)
+local Trails = require(replicated.Content.Trails)
 local Providers = require(replicated.Packages.Providers)
 local shared = replicated.Systems.Flight
 local Config = require(shared.Config)
@@ -75,6 +76,7 @@ local flights: { [any]: Running } = {}
 local kept: { [any]: { id: number, result: any } } = {} -- the last Result, for a Land whose answer got lost
 local factors = Providers.new("Flight.StarFactor")
 local shares = Providers.new("Flight.StarShare")
+local worn = Providers.new("Flight.Trail")
 
 -- ─── Flights ahead ───────────────────────────────────────────────────────────────────
 
@@ -166,6 +168,7 @@ local function pick(player, flight: Running, nest: number?, seen: string?)
 		seconds = dive.seconds,
 		leg = 2,
 		crew = flight.crew,
+		trail = plan.trail,
 	})
 end
 
@@ -269,6 +272,11 @@ function Flight:RegisterStarShare(name: string, fn)
 	return shares:Register(name, fn)
 end
 
+-- fn(player) -> the id of the trail this player wears, or nil. The first answer counts.
+function Flight:RegisterTrail(name: string, fn)
+	return worn:Register(name, fn)
+end
+
 -- Ends a flight as if the player had left: what was judged so far counts, the default nest, no Bullseye.
 function Flight:Settle(player)
 	local flight = flights[player]
@@ -320,6 +328,7 @@ function Flight:Fly(player, options: Options): (Rules.Plan?, string?)
 		+ Pets:Shine(player, options.shine or aboard)
 		+ Eggs:CoatShare(player)
 		+ shares:Sum(player, options.by)
+	local trail = worn:List(player)[1]
 	local plan = Rules.plan({
 		id = dealt.id,
 		seed = dealt.seed,
@@ -332,6 +341,7 @@ function Flight:Fly(player, options: Options): (Rules.Plan?, string?)
 		rule = options.rule,
 		script = options.script,
 		seconds = options.seconds,
+		trail = if Trails.ById[trail] then trail else nil,
 		egg = if options.egg == false then false else nil,
 	})
 
@@ -369,7 +379,10 @@ function Flight:Fly(player, options: Options): (Rules.Plan?, string?)
 		pick = nil,
 	}
 	running(player, { id = plan.id, by = plan.by, leg = 1 })
-	flyer(player, { at = now, top = plan.top, seconds = plan.climb, leg = 1, crew = lines })
+	flyer(
+		player,
+		{ at = now, top = plan.top, seconds = plan.climb, leg = 1, crew = lines, trail = plan.trail }
+	)
 	ctx.Bus:Publish("Started", player, { id = plan.id, by = plan.by, base = plan.base, crew = lines })
 	return plan, nil
 end
