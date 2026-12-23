@@ -14,3 +14,7 @@
 5. **For lane worlds-d: the burn of the film is never seen, I think** (`systems/world_film/src/client/Place.luau`, `film.burn`). A `Light:Push(...)` that is released
    in the same frame does nothing: its share is still 0, and `Light:_draw` takes it away. The ink of the Painted Forest had the same fault. Remedy: keep the
    handle and release it some frames later, from `Step`.
+
+## Where each request stands (lane glue, 23 Dec 2026)
+
+1 done. 2 done (`scripts/kit` counts each system for itself). 3 done. 4 open: lead, the same as `worlds-a.md` 2. 5 open: glue.

@@ -75,3 +75,7 @@ To use it: copy the spec, change the line `PACK, PLACE, FOLDER`; the pack needs 
 hold the breath about 0.4 s before the floor instead of in it (systems/worlds): not tried.
 
 Done by effects (23 Dec): 1 (clay lags at most 1.2 studs; cue `Flight.Free { hazard }`) and 2 (lumps fall onto `clay/print`, yarn rolls across).
+
+## Where each request stands (lane glue, 23 Dec 2026)
+
+1 done. 2 done. 3 jelly is open now (`world_jelly/tests/sight.spec.luau`); foil, painted, film, fluff and moon: open: glue.

@@ -18,3 +18,7 @@ Done: 2 (`Ranch.FORECAST`), 8 (she lies down by now, the quilt follows the hill)
 9. **`systems/pets/src/client/Jar.luau`, the filling.** In the first picture of a rich player the jar is a flat, burning yellow block (`build/shots/rich_1`, day and evening). Neon shines twice as
    bright as its colour (`design/engine-facts.md`): `fill.Color = GOLD:Lerp(Color3.new(), 0.45)` gives true gold without a bloom, and `SEEN = 9` stars could be 14 with scale 0.9 to 1.2, so that
    it is stars in there and not a lamp. Not mine, I touched nothing.
+
+## Where each request stands (lane glue, 23 Dec 2026)
+
+1 done (`decor/Config.ROUND`). 2 done. 3 open: glue. 4 open: glue (what is out of sight already rests 0.15 s; what is far and seen does not). 5 open: glue. 6 done. 7 done. 8 done. 9 open: ranch, by its own hand.

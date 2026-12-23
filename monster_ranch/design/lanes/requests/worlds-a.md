@@ -21,3 +21,7 @@ Worlds pick by the height of the flight (`Moments.Pick(way, act, count)`), as Cl
 same. If `Sky.way` carried `Seed`, a flight of exactly the same height would differ too: one line in each `Pick`.
 
 Done by effects (23 Dec): 1, five stars on the measured arc of the throw. A floor with a lid: the flyer's run-up plays during the breath, the hit is its end, the camera hangs the flyer below the name.
+
+## Where each request stands (lane glue, 23 Dec 2026)
+
+1 done. 2 open: lead (budget of `tag:Kit`; decor and toys are not baked at the start any more, which took 680,000 triangles off the server). 3 done (`seed = plan.seed`).

@@ -11,3 +11,7 @@ over its 150 MB. Nobody has all of them on the screen, most are never placed on 
 it at once, before everything else (as today); `finish` and the second answer of `Give` count only what bakes by itself. `core/tests/Kit.spec`:
 "bakes everything" becomes "everything but what waits to be asked for". The phone sees no difference: it already asks for those one by one
 (`ALONE` in `core/client/World/Kit.luau`). It also leaves room for the seasons (two more sets, about 100,000).
+
+## Where each request stands (lane glue, 23 Dec 2026)
+
+- Dim stays: done (`Overlay.Show`). The server bakes decor and toys when somebody asks: done (`ASKED` in `core/server/Kit.luau`).

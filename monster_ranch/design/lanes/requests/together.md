@@ -22,3 +22,8 @@ Each wish says what stands in for it today. Nothing here blocks us.
 ## To lane `ranch`
 6. **A pet that is out for a walk** should not stand at home on the neighbours' phones: `Neighbours` could leave out `line` while
    `global.Rides.riders["u" .. row.user].line == line` (one `if` where `Neighbours` chooses its bodies). Stand-in: she is seen twice.
+
+## Where each request stands (lane glue, 23 Dec 2026)
+
+1 not worth it: `Near.luau` borrows the parts in one place, and the spec of together fails when one of them changes. 2 done (`Flight:Now`); 4 done (`Flight:Someone`). `Near` still reads the inside for `way` and `plan`, which `Now` does not tell: not worth it.
+3 done (`plan.egg == false`: no ladder, no egg). 5 done, nothing tall stands there. 6 done (`Neighbours` reads `global.Rides.riders`).

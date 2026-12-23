@@ -34,3 +34,12 @@ The 36 shows and 12 finales use the sounds there are. Own sounds would make each
 `trick.<line>` for the 36 lines (one joke each: the anvil, the can opener, the burp of the black hole ...) and
 `finale.<popcorn | strike | bath | disco | cheese | burp | boing | catch | storm | tornado | candy | sun>`. As soon as a
 name exists the flight plays it (Tricks/Act asks `Stage.Sound:Names()` first).
+
+## Where each request stands (lane glue, 23 Dec 2026)
+
+- evolve with `craft`: done (`Critters/init.luau`).
+- bang with `kg`: done (`Show:_bang`). `together` for a launch of many: open: glue.
+- hatch with four rungs: not worth it: the hatch of lane eggs has its own show for every rarity.
+- everything small hops: done for decor, toys and ranch (`hop = true`); open: glue for the worlds and the plaza. Footprint of a giant: done on the ranch (`Small:Print`), open: glue for `Stage.Ground:Print` elsewhere. Pets under 6 studs: done by `Thump`.
+- trails to sell: done (`Toys` registers the trail that is worn).
+- own sounds for 36 tricks and 12 finales: open: lead. The hook is there (`trick.<line>`); somebody has to write 48 sounds. The twelve kinds of trick have theirs.

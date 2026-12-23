@@ -22,3 +22,7 @@
    Its tail points up and to one side; if it should follow the fall, turn it by `side` around z. Three lines, no new instances.
 
 Done by effects (23 Dec): 1, meteors come across the way and are in their place 0.35 s before.
+
+## Where each request stands (lane glue, 23 Dec 2026)
+
+1 done.

@@ -11,3 +11,7 @@
 
 ## To lane `petkit` (the workshop)
 See `petkit/lanes/requests/pets-in-game.md` there.
+
+## Where each request stands (lane glue, 23 Dec 2026)
+
+1 done (`Flyer.new` and `Flyer:Destroy`). 2 done (`Own` and `Tricks` are there; the shows of the flight have their own acts).

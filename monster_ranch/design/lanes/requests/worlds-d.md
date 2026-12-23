@@ -19,3 +19,7 @@ Done by the lead, 23 December: `s:PaintedSky()` is committed with my edit of scr
      and `Rules.metres` returns `... + (if Rules.sneezed(plan) then 100 else 0)`. Client and server both call it already.
    - seen at once: in the frame of the sneeze "+100 m" beside the height, and half a second of more field of view.
    Decide first whether 100 m still counts for something at that height (balance is not mine).
+
+## Where each request stands (lane glue, 23 Dec 2026)
+
+1 done. 2 done. 3 done (`Rules.sneezed`, "+100 m" in the frame of the nose).

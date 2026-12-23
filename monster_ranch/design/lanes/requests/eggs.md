@@ -33,3 +33,8 @@ Decided by the lead: an egg keeps its draw unless it is the line that already li
 nest (`Rules.twin`, `Rules.odds`). Shell, ladder and book say so.
 
 Done by effects (23 Dec): 1 (only `flight.cell` is drawn) and 3 (nothing to do); 2 was solved in `Critters/Picture`: what hangs about her is not measured.
+
+## Where each request stands (lane glue, 23 Dec 2026)
+
+1 done. 2 done. 3 done. 5 done. 6 done.
+4 done: `Picture` keeps the camera of a line, form, rank, coat and outfit for the session (`world.measured`). What is left is the first time of a form: open: glue, only if it can be spread without a jump.
