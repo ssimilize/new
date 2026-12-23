@@ -23,9 +23,9 @@ Plot.__index = Plot
 local SIGN = Font.new("rbxasset://fonts/families/FredokaOne.json")
 local PETALS = 9
 local SOCKS = {
-	{ x = -47, tint = 0xFF8E86 },
-	{ x = -34, tint = 0xFFE47C },
-	{ x = -21, tint = 0x93F2AC },
+	{ x = -47, tint = 0xFF86AC },
+	{ x = -34, tint = 0xFFBE55 },
+	{ x = -21, tint = 0x6CF5DC },
 	{ x = 17, tint = 0x7FCEFF },
 	{ x = 36, tint = 0xCDAEFF },
 	{ x = 50, tint = 0xFFB8DE },

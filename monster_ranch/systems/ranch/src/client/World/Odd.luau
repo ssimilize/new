@@ -122,7 +122,7 @@ end
 -- ─── The gnome ───────────────────────────────────────────────────────────────────────
 
 local HAUNTS = {
-	Vector3.new(38.5, 0, 13), -- in the first picture of the ranch
+	Vector3.new(39.5, 0, 16.5), -- in the first picture of the ranch, looking into it
 	Vector3.new(29, 0, -13),
 	Vector3.new(55, 0, 24),
 	Vector3.new(21, 0, 35),
@@ -136,7 +136,10 @@ function THINGS.gnome(self)
 	if not gnome.thing then
 		return nil
 	end
-	gnome.place = self.plot * CFrame.new(gnome.spot)
+	gnome.place = self.plot
+		* CFrame.new(gnome.spot)
+		* CFrame.Angles(0, yaw(gnome.spot, Vector3.new(57, 0, 21)), 0)
+	gnome.thing:PivotTo(gnome.place)
 	-- A giant lands: he hops higher than anybody, and pretends that it was nothing.
 	table.insert(
 		self.stops,
@@ -560,7 +563,7 @@ end
 -- ─── The sunflower and the scarecrow ─────────────────────────────────────────────────
 
 function THINGS.sunflower(self)
-	local spot = Vector3.new(31, 0, -19)
+	local spot = Vector3.new(38, 0, -26) -- between ruler and jar: nothing hides the gate in the first picture
 	local flower: any = { size = 4, icon = "heart", turn = 0, nod = 0 }
 	flower.thing = self:_put("toon/sunflower", CFrame.new(spot), { scale = 0.55 })
 	if not flower.thing then

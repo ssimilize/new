@@ -16,7 +16,7 @@ local Cat = {}
 Cat.__index = Cat
 
 local AT = CFrame.new(Ranch.GATE)
-local TAIL = CFrame.new(9.2, 0, 1.6)
+local TAIL = CFrame.new(7.4, 0, 1.8)
 local NEAR = 48 -- so far she looks after somebody
 local AWAY = CFrame.new(0, -60, 0)
 

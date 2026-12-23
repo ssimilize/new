@@ -111,7 +111,7 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 - **Evening light.** The sun stays at 15.2 o'clock: lower, and the meadow mirrors it as a white sheet. Violet shade, half-orange light: green under full orange looks like army green.
 - **Morning light.** The first minute of a day has the sun at 8.4 o'clock and a cream tint with violet shade; the dawn of the day before it is the same, a little paler (`Morning.GOLD`, `Sky`).
 - **Socks** are five pieces of wool, each colour a tube of its own: a border painted into one tube frays when the shade cuts through it.
-- **Free ground.** Nothing of the ranch stands before the medal shelf: the gnome does not haunt its diagonal, the snail turns 20 studs before it.
+- **Free ground.** Nothing of the ranch stands before the medal shelf: the gnome does not haunt its diagonal, the snail turns 20 studs before it. The line from the spawn to the gate is free too: the board with the name is in the first picture.
 - **Weather** is `Eggs.Weather.over(1, ...)`: the storm over the eggs of the first world. Rain keeps footprints full (`Small.wet`), wind turns the socks (`Plot.gust`).
 - **The meadow** is one painted sheet (`toon/lawn`) with flat drawings on it (`toon/turf`). Colours sit on corners, so tones run softly; a new big thing gets a row in `Lawn.OVER`: shade under it, no
   clover in it. Small things (stones, daisies) are painted the same way, without an ink shell: that is what they cost a third for.
