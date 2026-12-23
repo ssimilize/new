@@ -105,8 +105,18 @@ return function(t)
 					asleep += #World.Kit:Names(dream.id)
 				end
 			end
-			expect(#made).toBe(#World.Kit:Names() - asleep)
+			local waiting = 0 -- decor and toys nobody has put up
+			for _, entry in
+				t.Package("Craft.Recipes").collect(t.Loader.game:GetService("ReplicatedStorage").Systems)
+			do
+				waiting += if entry.system == "Decor" or entry.system == "Toys" then 1 else 0
+			end
+			expect(#made).toBe(#World.Kit:Names() - asleep - waiting)
 			expect(server.Kit.Folder:GetAttribute("Done")).toBe(true)
+			expect(server.Kit.Folder:FindFirstChild("toon/decor_gong")).toBe(nil)
+			World.Kit:Put("toon/decor_gong", C(20, 10, 0))
+			c:Advance(1, 1 / 30)
+			expect(server.Kit.Folder:FindFirstChild("toon/decor_gong") ~= nil).toBe(true)
 			expect(server.Kit.Memory:Report().breaches).toBe(0)
 			expect(c.world.liveMeshes).toBe(0)
 			expect(c:Problems()).toEqual({})
