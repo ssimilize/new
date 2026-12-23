@@ -11,15 +11,17 @@
 		thing:On(cframe, scale?)      the place just before this drawing, for what is drawn on it (a face)
 		Toon.flip(kit, things)        several drawings of the same thing: :Show(i, cframe, scale) shows one of them
 
+		Toon.shade(kit) -> thing      a dark spot on the ground, one stud to its edge
 		Toon.along(kit, from, to) -> cframe       for what goes from one place to another: its origin at `from`, its -Y at `to`
 
 	Flat drawings, one lies on the other, seen from the front (-Z, as kit:Facing turns them). u to the right, v up, in studs
-		local card = Toon.card(w)
+		local card = Toon.card(w, mirrored?)      mirrored: right and left change places
 		card:Fill(path, colour, inside?)      path of Brush (oval, star, smooth ...); colour = 0xRRGGBB or function(u, v)
 		card:Ring(path, width, colour)        the even outline of a path
 		card:Line(points, widths, colour)     a line that swells
 		card:Rim(path, width, colour)         the dark rim around a drawing: Fill of the path made larger. First of all
-		card:Up(studs)                        what follows lies so much nearer to the viewer
+		card:Up(studs)                        what follows lies so much nearer to the viewer; card.step = how much each drawing
+		                                      does so by itself (0.012; less for a picture of hundreds)
 		card.shape                            give it back with { line = 0, tones = false }
 
 	Toon.flame(lean, tall?, wide?) -> path    a candle flame, its foot at 0, its tip at 1
@@ -53,7 +55,10 @@ function Toon.fit(value: number): number
 		v = light + (v - light) / 1.18
 		return math.clamp(if v > 126 then 128 + (v - 126) * much else v, 0, 255) // 1
 	end
-	own = value - base + back(r, 0.52) * 65536 + back(g, 0.52) * 256 + back(b, 0.58)
+	-- Near white the light eats the blue first: white came out as cream (preview/white).
+	local near = math.clamp((math.min(r, g, b) - 215) / 30, 0, 1)
+	local warm = 0.52 + 0.075 * near
+	own = value - base + back(r, warm) * 65536 + back(g, warm) * 256 + back(b, 0.58 + 0.13 * near)
 	fitted[value] = own
 	return own
 end
@@ -205,6 +210,22 @@ function Toon.along(kit: Any, from: Vector3, to: Vector3): CFrame
 	return CFrame.fromMatrix(from, y:Cross(z), y, z)
 end
 
+-- A soft dark spot under what stands on the ground: one stud to its edge.
+function Toon.shade(kit: Any): Any
+	local thing = Toon.thing(kit, "toon.shade", function(w, c)
+		local card, path = Toon.card(w), {}
+		for i = 0, 23 do
+			local a = i / 24 * 2 * math.pi
+			table.insert(path, math.cos(a))
+			table.insert(path, math.sin(a))
+		end
+		card:Fill(path, Toon.ink(c))
+		return card.shape:Turn(90, 0, 0)
+	end, { line = 0, tones = false })
+	thing.part.Transparency = 0.7
+	return thing
+end
+
 local began = 0
 function Toon.rest()
 	if os.clock() - began > 0.004 then
@@ -225,9 +246,12 @@ Card.__index = Card
 
 local STEP = 0.012
 
-function Toon.card(w: Any): Any
+function Toon.card(w: Any, mirrored: boolean?): Any
 	local shape = w.Shape.new()
-	return setmetatable({ shape = shape, owner = shape:Part("ball"), z = 0 }, Card)
+	return setmetatable(
+		{ shape = shape, owner = shape:Part("ball"), z = 0, way = if mirrored then 1 else -1 },
+		Card
+	)
 end
 
 local function area(path: { number }): number
@@ -336,9 +360,16 @@ function Card:_triangle(points: { number }, colour: any)
 	local shape, n = self.shape, #self.shape.c
 	local ids = {}
 	for k = 1, 3 do
-		ids[k] = shape:Vertex(-points[k * 2 - 1], points[k * 2], self.z)
+		ids[k] = shape:Vertex(self.way * points[k * 2 - 1], points[k * 2], self.z)
 	end
-	shape:Triangle(ids[1], ids[2], ids[3], tone(colour, points[1], points[2]), -1, self.owner)
+	shape:Triangle(
+		ids[1],
+		ids[if self.way < 0 then 2 else 3],
+		ids[if self.way < 0 then 3 else 2],
+		tone(colour, points[1], points[2]),
+		-1,
+		self.owner
+	)
 	if type(colour) == "function" then
 		for k = 1, 3 do
 			shape.c[n + k] = colour(points[k * 2 - 1], points[k * 2])
@@ -361,7 +392,7 @@ function Card:Fill(path: any, colour: any): Any
 			colour
 		)
 	end
-	return self:Up(STEP)
+	return self:Up(self.step or STEP)
 end
 
 function Card:Ring(path: { number }, width: number, colour: any): Any
@@ -372,7 +403,7 @@ function Card:Ring(path: { number }, width: number, colour: any): Any
 		self:_triangle({ outer[i], outer[i + 1], outer[j], outer[j + 1], inner[j], inner[j + 1] }, colour)
 		self:_triangle({ outer[i], outer[i + 1], inner[j], inner[j + 1], inner[i], inner[i + 1] }, colour)
 	end
-	return self:Up(STEP)
+	return self:Up(self.step or STEP)
 end
 
 function Card:Line(points: { Any }, widths: any, colour: any, steps: number?): Any
