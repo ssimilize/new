@@ -1,0 +1,131 @@
+{
+	"name": "critters_lab",
+	"globIgnorePaths": [
+		"**/*.spec.luau"
+	],
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"Packages": {
+				"$path": "../../packages"
+			},
+			"Content": {
+				"$path": "../../content"
+			},
+			"Systems": {
+				"$className": "Folder",
+				"Bodies": {
+					"$path": "../../systems/bodies/src/shared"
+				}
+			}
+		},
+		"ServerScriptService": {
+			"Core": {
+				"$path": "../../core/server"
+			},
+			"Systems": {
+				"$className": "Folder",
+				"Bodies": {
+					"$path": "../../systems/bodies/src/server"
+				}
+			},
+			"Boot": {
+				"$path": "../../boot/server"
+			}
+		},
+		"StarterPlayer": {
+			"$properties": {
+				"CharacterWalkSpeed": 22,
+				"CameraMinZoomDistance": 8,
+				"CameraMaxZoomDistance": 60,
+				"AutoJumpEnabled": false,
+				"EnableMouseLockOption": false,
+				"HealthDisplayDistance": 0,
+				"NameDisplayDistance": 60
+			},
+			"StarterPlayerScripts": {
+				"Core": {
+					"$path": "../../core/client"
+				},
+				"Systems": {
+					"$className": "Folder",
+					"Lab": {
+						"$path": "../../labs/critters/systems/lab/src/client"
+					}
+				},
+				"Boot": {
+					"$path": "../../boot/client"
+				}
+			}
+		},
+		"Workspace": {
+			"$properties": {
+				"StreamingEnabled": false,
+				"SignalBehavior": "Deferred"
+			},
+			"Ground": {
+				"$className": "Part",
+				"$properties": {
+					"Anchored": true,
+					"Size": [
+						2048,
+						4,
+						2048
+					],
+					"CFrame": {
+						"CFrame": {
+							"position": [
+								0,
+								-2,
+								0
+							],
+							"orientation": [
+								[
+									1,
+									0,
+									0
+								],
+								[
+									0,
+									1,
+									0
+								],
+								[
+									0,
+									0,
+									1
+								]
+							]
+						}
+					}
+				}
+			}
+		},
+		"Lighting": {
+			"$properties": {
+				"LightingStyle": "Realistic",
+				"Technology": "Future",
+				"GlobalShadows": true,
+				"PrioritizeLightingQuality": false
+			},
+			"$attributes": {
+				"RBX_LightingTechnologyUnifiedMigration": true
+			}
+		},
+		"Players": {
+			"$properties": {
+				"RespawnTime": 1
+			}
+		},
+		"StarterGui": {
+			"$properties": {
+				"ScreenOrientation": "LandscapeSensor"
+			}
+		},
+		"HttpService": {
+			"$properties": {
+				"HttpEnabled": false
+			}
+		}
+	}
+}

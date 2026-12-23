@@ -436,9 +436,6 @@ function Puppet:Step(dt: number)
 		self.tale = nil
 	end
 
-	if dt * quick > 0.04 then
-		table.clear(solver.kick) -- the blows on the drums are the one spring of the workshop that bursts in long steps
-	end
 	local home = place.Rotation + self.home
 	local _, face = player:Step(dt * quick, home)
 	self.face = face

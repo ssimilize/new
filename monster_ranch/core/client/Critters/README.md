@@ -99,21 +99,66 @@ A ViewportFrame with all of her in it, crown, hat and stars too: centred, about 
 always from the front three quarters and a little above. Beams, particles and lights do not show in ViewportFrames, so
 the light of a coat does not either. Destroy the frame and she is gone. She stays large if the card changes shape.
 
-## Replacing a body, adding animation
-
-A body is one entry in `Bodies.luau`, which `python tools/bodies.py` writes. A pet animated by hand replaces a line with
-an entry of her own: `mesh`, `light?`, `texture`, `bounds`, `bones`, and if there are any, `clips`:
+## Her own moves, and who flies
 
 ```lua
-clips = { walk = { seconds = 0.8, loop = true, bones = { head = { x, y, z, x, y, z, ... } }, shift = {} } }
+pet:Tricks()                    -- { "zapped", "ride", ... }: moves only her line has in this form
+pet:Own("ride"):Then(fn)        -- without a name the next one; a line without any does her usual trick
+Critters.Watch(flyer, function() return flyer.Position end)   -- pets near look up at her; nil ends it
 ```
 
-A clip with the name of an act, or `idle`, `walk`, `run`, takes the place of the computed movement; springs, looking, blinks,
-squash and jump timing stay. Turns are radians in her own axes: x nose up, y to her left, z leaning to her left.
+By herself she shows one when she is well, has room around her and is large enough on the screen, at most one pet every nine seconds.
+
+## Bodies from the workshop
+
+A line with a folder in `content/pets/` has the hand-made bodies of the pet workshop, moved by the workshop's own solver. For whoever
+uses `Critters` nothing changes. To bring in a line, or one that was changed:
+
+```sh
+python tools/pets.py staticat       # shapes, bones, moves and the shared runtime, all in one; then run the specs Critters* and bodies
+```
+
+| File | What it does |
+|---|---|
+| `Puppet` | one body: turns acts, leaps, weight and looks into the workshop's channels, poses the bones |
+| `Stunts` | the game's acts in the workshop's words |
+| `Stories` | how a line evolves in its own way; a line without a story closes into the ball of light (`Show`) |
+| `Sparks`, `Kit/Fx` | the drawn effects of its moves, made on the device, one at a time, gone after 8 seconds |
+| `Shapes`, `Unpack` | packed shapes and pictures into baked meshes, 3 ms a frame |
+| `Dice` | the workshop's `Random`, thrown with `Packages.Rng` |
+| `Kit/**` | generated from the workshop: change it there |
+
+The shapes stay on the server (`systems/bodies`) and are sent when a client is about to see them: the light copy first, then the full
+one; her next form while she still eats. Bodies nobody wears go after a minute, except the last ten.
+
+A line without a folder keeps its old mesh: one entry in `Bodies.luau`, written by `python tools/bodies.py`.
+
+### What it weighs (Staticat, measured 23 Dec 2026; 36 lines are 36 times that)
+
+| | One line | 36 lines |
+|---|---|---|
+| On disk and in the place file | 1.45 MB | 52 MB (budget for the whole place: 80) |
+| Sent to everybody at the door (bones) | 38 KB | 1.4 MB |
+| Sent for a form when she is seen | light 51 to 128 KB, full 130 to 266 KB, egg 67 KB | only what is seen: about 2.5 MB if all 36 stand there |
+| Triangles, near / far | 12,300 to 22,700 / 3,700 to 8,400 | |
+| Memory of one body, estimated | near 1.1 to 2 MB of mesh + up to 5.6 MB of picture; far 0.3 to 0.8 + up to 1.4 | the crowd below: at most about 165 MB on quality 3, 85 MB on quality 1, if every pet is another form |
+
+The memory is computed from 0.09 KB a triangle (measured) and pictures without compression; `labs/critters` shows the real one. What an upload would change: `design/pets-upload.md`.
+
+### Distances
+
+| | Full body | Light body | Hidden |
+|---|---|---|---|
+| By size on the screen | from 72 pixels (back to light under 50) | below | beyond 420 studs, large ones further |
+| A pet of 3 studs on a PC / on a phone of 568x320 | to 32 / 10 studs | beyond | |
+| Most at once, quality 1 / 2 / 3 | 9 / 15 / 20 | 6 / 10 / 12 | the rest |
+
+Posed every frame from 200 pixels, 30 times a second from 110, 20 from 50, else 10. At most 4 / 8 / 14 of them in one frame, plus those
+over 260 pixels; nobody waits longer than a sixth of a second. `CrittersCrowd.spec` holds this with 20 own pets, 12 neighbours' and six giants.
 
 ## Budget
 
 One step (`Critters.Pose`) for all: 20 full bodies, 12 light ones, the rest hidden, own pets first; posed 60, 30, 15 or 8 times
 a second by size on the screen. 32 walking pets write about 105 bones a frame. Nothing here needs a connection of your own.
-Pictures: `python tools/shot.py critters_moves` (also `_lines _sizes _coats _evolve _portraits`); painted coats need
+Pictures: `python tools/shot.py critters_moves` (also `_lines _sizes _coats _evolve _portraits`, `critters_puppet_life _own _evolve _faces _wear`); painted coats need
 `PET_PICTURES`, see `scripts/runtime/MockPictures.luau`.

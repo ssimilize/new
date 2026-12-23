@@ -1,0 +1,1 @@
+{ "id": "lab", "name": "Lab", "purpose": "Shows a pet from the workshop in every state by itself, and measures what only the engine can tell.", "lane": "pets-in-game", "status": "lab" }
