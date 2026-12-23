@@ -12,6 +12,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage.Systems.HeroStudio
 local Look = require(shared.Look)
+local Rows = require(shared.Rows)
 local Rules = require(shared.Rules)
 
 local Hud = require(script.Hud)
@@ -115,6 +116,17 @@ function HeroStudio.Init(context)
 		end
 	end)
 	Sky.start(ctx)
+	-- What others give (a milestone, a season, a finished set) says so itself. The studio and the parcel show their own.
+	ctx.Net:On("Got", function(news)
+		if news.why == "hearts" or news.why == "parcel" and #news.paths == 1 then
+			return
+		end
+		local row = Rows.ById[news.paths[#news.paths]]
+		if row then
+			ctx.UI.Toast({ Text = { "New for your hero: %s", row.name }, Icon = "hanger", Kind = "good" })
+			ctx.Stage.Sound:Play("unlock")
+		end
+	end)
 	ctx.Bin:Add(Show.start(ctx))
 	local before: string? = nil
 	ctx.Store:Watch("profile.HeroStudio", function()

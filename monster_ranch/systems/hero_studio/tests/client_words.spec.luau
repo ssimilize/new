@@ -31,7 +31,7 @@ return function(t)
 					table.insert(missing, text)
 				end
 			end
-			for _, set in Rows.Sets do
+			for _, set in t.Shared("HeroStudio", "Sets").List do
 				has(set.name)
 				has(set.idea)
 			end

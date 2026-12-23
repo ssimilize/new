@@ -30,10 +30,10 @@ return function(ctx: any): () -> ()
 				Name = "HeroStudioPlace",
 				BackgroundTransparency = 1,
 				Size = UDim2.fromOffset(52, 52),
-				-- Whoever has not said who she is meets it first in the opening.
+				-- The opening asks who somebody is; whoever slipped past it is asked by this button after the first jump.
 				Visible = function()
 					local now = save()
-					return now ~= nil and (now.first or #now.bag > 0)
+					return now ~= nil and (now.first or now.throws > 0 or #now.bag > 0)
 				end,
 				Children = {
 					function()
@@ -80,7 +80,9 @@ return function(ctx: any): () -> ()
 						Position = UDim2.fromScale(0.5, 0.5),
 						Do = function()
 							local now = ctx.Store:Get("profile.HeroStudio")
-							if now and #now.bag > 0 then
+							if now and not now.first then
+								ctx:Get("HeroStudio"):First()
+							elseif now and #now.bag > 0 then
 								ctx.Router:Open("Unpack")
 							else
 								ctx:Get("HeroStudio"):Open()

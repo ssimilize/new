@@ -23,11 +23,11 @@ local shared = ReplicatedStorage.Systems.HeroStudio
 local Live = require(ReplicatedStorage.Packages.Live)
 local Rows = require(shared.Rows)
 
+local Gulp = require(script.Parent.Gulp)
 local Portrait = require(script.Parent.Portrait)
 
 local HOME = CFrame.new(-5200, 900, 5200)
 local STAND = CFrame.new(0, 0.58, 4.6) -- on the tongue
-local GULP = CFrame.new(0, 0, -4.4)
 local LENS = 34
 local TAN = math.tan(math.rad(LENS / 2))
 
@@ -49,7 +49,7 @@ local FRONT = CFrame.Angles(0, math.pi, 0) -- a hero looks along -z
 local Room = {}
 Room.__index = Room
 
-local exp, sin, rad = math.exp, math.sin, math.rad
+local exp, rad = math.exp, math.rad
 
 function Room.new(ctx: any, dress: any): any
 	local Hero = require(ctx.Player.PlayerScripts.Core.Hero)
@@ -66,32 +66,9 @@ function Room.new(ctx: any, dress: any): any
 		share = 0.21,
 		view = VIEWS.whole,
 		eye = { at = 3.05, far = 26, yaw = -24, up = 10, share = 0.36 },
-		jaw = 0,
-		jawTo = 0,
-		door = 0,
-		doorWay = 0,
-		hop = 0,
-		hopWay = 0,
-		blink = 2,
-		things = {},
 		effects = {},
 	}, Room)
-	local Kit = ctx.World.Kit
-	local function put(key: string, name: string)
-		self.things[key] = Kit:Put(name, HOME, { parent = folder, shadow = false })
-	end
-	put("stage", "toon/studio_stage")
-	put("tongue", "toon/gulp_tongue")
-	put("body", "toon/gulp_body")
-	put("eaten", "toon/gulp_eaten")
-	put("top", "toon/gulp_top")
-	put("left", "toon/gulp_door2")
-	put("right", "toon/gulp_door")
-	for _, side in { "L", "R" } do
-		put("eye" .. side, "toon/gulp_eye")
-		put("lid" .. side, "toon/gulp_lid")
-	end
-	self.things.stage:PivotTo(HOME)
+	self.gulp = Gulp.new(ctx, HOME, folder)
 	-- A soft lamp from the front left, so that no face lies in the shade whatever the sky does.
 	local lamp = Instance.new("Attachment")
 	lamp.Name = "StudioLamp"
@@ -161,7 +138,7 @@ function Room:Effect(path: string?)
 		return
 	end
 	if row.slot == "awakening" then
-		self.Hero:Awaken(path)
+		self.awake = self.Hero:Awaken(path)
 	elseif row.slot ~= "aura" then
 		self.shown = self.Hero:Effect(path, true)
 		self.shownEnds = self.time + 4
@@ -187,66 +164,15 @@ end
 -- ─── Gulp ────────────────────────────────────────────────────────────────────────────
 
 function Room:Bite()
-	self.jaw, self.jawTo = 1, 0
-	self.bite = self.time
-	self.doorWay = 9
+	self.gulp:Bite()
 end
 
 function Room:Spit()
-	self.jawTo = 0
-	self.jaw = -0.8
-	self.hopWay = 9
-	self.doorWay = -7
+	self.gulp:Spit()
 end
 
 function Room:Love()
-	self.hopWay = 6
-	self.love = self.time + 1.6
-end
-
-function Room:_gulp(dt: number)
-	local things, time = self.things, self.time
-	local beat = self.ctx.Stage.Beat()
-	local base = HOME * GULP
-	-- It hops on its feet and breathes with the beat.
-	self.hopWay += (-self.hop * 90 - self.hopWay * 7) * dt
-	self.hop += self.hopWay * dt
-	local sway = sin(beat * math.pi) * 1.1
-	local body = base
-		* CFrame.new(0, math.max(0, self.hop), 0)
-		* CFrame.Angles(rad(self.hop * -3), 0, rad(sway))
-	things.tongue:PivotTo(base)
-	things.body:PivotTo(body)
-	things.eaten:PivotTo(body * CFrame.Angles(0, 0, rad(sin(beat * math.pi - 0.6) * 0.5)))
-	-- The jaw: a little open, shut when it bites, wide when it spits.
-	self.jaw += (self.jawTo - self.jaw) * (1 - exp(-dt * 9))
-	local open = 10 - self.jaw * 12 + 1.2 * sin(beat * math.pi * 2)
-	local top = body * CFrame.new(0, 9, -2.2) * CFrame.Angles(rad(-open), 0, 0)
-	things.top:PivotTo(top)
-	self.doorWay += (-self.door * 80 - self.doorWay * 6) * dt
-	self.door += self.doorWay * dt
-	local wide = 58 + 4 * sin(beat * math.pi + 0.8) - self.door * 34
-	things.left:PivotTo(body * CFrame.new(4.55, 5.4, 2.5) * CFrame.Angles(0, rad(wide), 0))
-	things.right:PivotTo(body * CFrame.new(-4.55, 5.4, 2.5) * CFrame.Angles(0, rad(-wide), 0))
-	-- It looks at her, now and then at whoever sits in front of the screen.
-	if time > self.blink then
-		self.shut = time + 0.14
-		self.blink = time + 2.2 + (time * 7.3) % 2.4
-	end
-	local shut = if self.shut and time < self.shut then 1 else 0
-	local camera = workspace.CurrentCamera
-	local at = if (time % 7) < 4.4 or not camera
-		then (HOME * STAND * CFrame.new(0, 4.4, 0)).Position
-		else camera.CFrame.Position
-	self.gaze = if self.gaze then self.gaze:Lerp(at, 1 - exp(-dt * 7)) else at
-	for index, side in { "L", "R" } do
-		local way = if index == 1 then -1 else 1
-		local place = top * CFrame.new(way * 1.75, 3.2, 2.9)
-		local ball = CFrame.lookAt(place.Position, self.gaze, top.UpVector) * FRONT
-		things["eye" .. side]:PivotTo(ball)
-		local lid = if self.love and time < self.love then 30 else -34
-		things["lid" .. side]:PivotTo(place * CFrame.Angles(rad(lid + (62 - lid) * shut), 0, rad(way * -9)))
-	end
+	self.gulp:Love()
 end
 
 -- ─── The camera ──────────────────────────────────────────────────────────────────────
@@ -304,7 +230,14 @@ function Room:Step(dt: number)
 		self.shown:Stop()
 		self.shown = nil
 	end
-	self:_gulp(dt)
+	-- It looks at her, now and then at whoever sits in front of the screen.
+	local eye = workspace.CurrentCamera
+	self.gulp:Step(
+		dt,
+		if (self.time % 7) < 4.4 or not eye
+			then (HOME * STAND * CFrame.new(0, 4.4, 0)).Position
+			else eye.CFrame.Position
+	)
 	local hero = self.Hero
 	hero:Place(HOME * STAND * FRONT * CFrame.Angles(0, self.yaw, 0))
 	local camera = workspace.CurrentCamera
@@ -313,32 +246,41 @@ function Room:Step(dt: number)
 	else
 		hero:LookAt(nil)
 	end
-	hero:Step(dt)
+	-- A piece that breaks is taken off; the studio goes on.
+	local fine, problem = pcall(hero.Step, hero, dt)
+	if not fine then
+		self:_calm()
+		warn("[HeroStudio] a piece broke and was stopped: " .. tostring(problem))
+	end
+end
+
+function Room:_calm()
+	if self.shown then
+		self.shown:Stop(true)
+		self.shown = nil
+	end
+	for slot, now in self.effects do
+		now.effect:Stop(true)
+		self.effects[slot] = { path = now.path, colours = now.colours, effect = { Stop = function() end } }
+	end
+	if self.awake then
+		pcall(self.awake.Home, self.awake)
+		self.awake = nil
+	end
+	self.Hero._show = nil
 end
 
 function Room:Destroy()
 	self.camera:Release(0)
 	self.Hero:Destroy()
-	for _, thing in self.things do
-		self.ctx.World.Kit:Drop(thing)
-	end
+	self.gulp:Destroy()
 	self.lamp:Destroy()
 	self.Head:Destroy()
 	self.folder:Destroy()
 end
 
-local THINGS = {
-	"toon/studio_stage",
-	"toon/gulp_tongue",
-	"toon/gulp_body",
-	"toon/gulp_eaten",
-	"toon/gulp_top",
-	"toon/gulp_door",
-	"toon/gulp_door2",
-	"toon/gulp_eye",
-	"toon/gulp_lid",
-	"toon/studio_parcel",
-}
+local THINGS = table.clone(Gulp.THINGS)
+table.insert(THINGS, "toon/studio_parcel")
 function Room.ready(ctx: any): boolean
 	return ctx.World.Kit:Ready(THINGS, 0)
 end
