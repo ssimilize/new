@@ -210,6 +210,7 @@ function Bits.face(Shape: Any, size: number, options: any?): Any
 				white = o.white,
 				iris = o.iris,
 				bead = o.bead,
+				lid = o.lid,
 				lash = if o.lash then side else nil,
 				happy = mood == "laugh" and not o.open,
 			})
@@ -476,8 +477,8 @@ end
 function Bits.badge(Shape: Any, kind: string, size: number, colour: any, thick: number?): Any
 	local outline = {}
 	if kind == "heart" then
-		for i = 0, 27 do
-			local a = i / 28 * 2 * math.pi
+		for i = 0, 23 do
+			local a = i / 24 * 2 * math.pi
 			outline[i + 1] = {
 				size * 0.5 * math.sin(a) ^ 3,
 				size
@@ -490,8 +491,8 @@ function Bits.badge(Shape: Any, kind: string, size: number, colour: any, thick: 
 			}
 		end
 	else
-		for i = 0, 29 do
-			local a = i / 30 * 2 * math.pi + math.pi / 2
+		for i = 0, 24 do
+			local a = i / 25 * 2 * math.pi + math.pi / 2
 			local r = size * (0.39 + 0.11 * math.cos(5 * (a - math.pi / 2)))
 			outline[i + 1] = { math.cos(a) * r, math.sin(a) * r }
 		end
@@ -499,7 +500,7 @@ function Bits.badge(Shape: Any, kind: string, size: number, colour: any, thick: 
 	return Shape.slab(
 		outline,
 		thick or size * 0.25,
-		{ round = size * 0.07, steps = 2, puff = size * 0.08, rings = 2, colour = colour }
+		{ round = size * 0.07, steps = 1, puff = size * 0.08, rings = 2, colour = colour }
 	)
 end
 

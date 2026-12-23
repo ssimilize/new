@@ -342,20 +342,20 @@ row("igloo", "Roomy igloo", 3, 6, { { "igloo" } })
 row("sheep", "Sheep counter", 3, 6, { { "gate" }, { "sheep", -4.6, 0, 1.4, 90 } })
 row("dandelion", "Giant dandelion", 2, 4, {
 	{ "dandelion" },
-	{ "seed", 0.21, 8.56, 0.00, 90, 20, as = "seed1" },
-	{ "seed", -0.25, 8.49, 0.23, -47, 35, as = "seed2" },
-	{ "seed", 0.04, 8.42, -0.43, 174, 45, as = "seed3" },
-	{ "seed", 0.30, 8.35, 0.39, 37, 54, as = "seed4" },
-	{ "seed", -0.53, 8.27, -0.09, -100, 63, as = "seed5" },
-	{ "seed", 0.48, 8.20, -0.30, 122, 70, as = "seed6" },
-	{ "seed", -0.15, 8.13, 0.57, -15, 77, as = "seed7" },
-	{ "seed", -0.28, 8.05, -0.53, -152, 84, as = "seed8" },
-	{ "seed", 0.56, 7.98, 0.21, 69, 91, as = "seed9" },
-	{ "seed", -0.55, 7.91, 0.23, -67, 98, as = "seed10" },
-	{ "seed", 0.24, 7.83, -0.52, 154, 105, as = "seed11" },
-	{ "seed", 0.16, 7.76, 0.53, 17, 113, as = "seed12" },
-	{ "seed", -0.44, 7.69, -0.26, -120, 121, as = "seed13" },
-	{ "seed", 0.45, 7.62, -0.10, 102, 129, as = "seed14" },
+	{ "seed", 0.00, 8.86, 0.26, 0, 17, as = "seed1" },
+	{ "seed", 0.31, 8.78, -0.33, 138, 30, as = "seed2" },
+	{ "seed", -0.57, 8.70, 0.05, -85, 39, as = "seed3" },
+	{ "seed", 0.53, 8.62, 0.39, 53, 46, as = "seed4" },
+	{ "seed", -0.13, 8.55, -0.70, -170, 53, as = "seed5" },
+	{ "seed", 0.80, 8.39, -0.21, 105, 64, as = "seed6" },
+	{ "seed", -0.77, 8.31, -0.39, -117, 70, as = "seed7" },
+	{ "seed", 0.35, 8.15, -0.82, 158, 80, as = "seed8" },
+	{ "seed", -0.83, 8.07, 0.38, -65, 85, as = "seed9" },
+	{ "seed", 0.88, 7.99, 0.27, 73, 90, as = "seed10" },
+	{ "seed", -0.46, 7.92, -0.78, -150, 95, as = "seed11" },
+	{ "seed", 0.72, 7.76, -0.50, 125, 106, as = "seed12" },
+	{ "seed", -0.85, 7.68, -0.11, -97, 111, as = "seed13" },
+	{ "seed", 0.03, 7.52, -0.76, 178, 122, as = "seed14" },
 })
 row("aurora", "Aurora harp", 4, 6, {
 	{ "aurora" },
@@ -395,10 +395,10 @@ row("craters", "Hello craters", 3, 6, {
 })
 row("echo", "Echo crystals", 4, 6, {
 	{ "echo" },
-	{ "crystal", -2.9, 0.7, -0.4, 20, 0, 0, 0.85, as = "crystal1", colour = 0xFF7A8A },
-	{ "crystal", -1.1, 0.8, -1.7, 80, 0, 0, 1.1, as = "crystal2", colour = 0xFFD66B },
-	{ "crystal", 1.1, 0.8, -1.7, 160, 0, 0, 1, as = "crystal3", colour = 0x7DF0D0 },
-	{ "crystal", 2.9, 0.7, -0.4, 240, 0, 0, 0.75, as = "crystal4", colour = 0x9B7BFF },
+	{ "crystal", -2.9, 0.7, -0.4, 14, 0, 0, 0.85, as = "crystal1", colour = 0xFF7A8A },
+	{ "crystal", -1.1, 0.8, -1.7, 5, 0, 0, 1.1, as = "crystal2", colour = 0xFFD66B },
+	{ "crystal", 1.1, 0.8, -1.7, -7, 0, 0, 1, as = "crystal3", colour = 0x7DF0D0 },
+	{ "crystal", 2.9, 0.7, -0.4, -16, 0, 0, 0.75, as = "crystal4", colour = 0x9B7BFF },
 })
 row("ufo", "Friendly saucer", 6, 6, { { "ufo_pad", as = "pad" }, { "ufo", 0, 10, 0 }, { "beam", 0, 8.4, 0 } })
 row("rover", "Little rover", 3, 4, { { "rover" } })

@@ -8,12 +8,17 @@ local Rig = require(script.Parent.Rig)
 local FLOOR = 300
 local EACH = 2
 -- Long things are seen from the side.
+-- How far a part reaches above its own origin, where that is a lot.
+local TALL = { ufo = 6.8, rocket = 7.8, orbit_arms = 5.2 }
 local TURN = { toon_snail = 58 }
 
 local function tall(row: any): number
 	local most = 5
 	for _, part in row.parts do
-		most = math.max(most, (part[3] or 0) + 3.5)
+		most = math.max(
+			most,
+			(part[3] or 0) + (TALL[part[1]] or if string.find(part[1], "3$") then 5.5 else 3.5)
+		)
 	end
 	return math.max(most, row.tall or 0)
 end
