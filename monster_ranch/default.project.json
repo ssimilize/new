@@ -12,11 +12,17 @@
 			},
 			"Systems": {
 				"$className": "Folder",
+				"Decor": {
+					"$path": "systems/decor/src/shared"
+				},
 				"Eggs": {
 					"$path": "systems/eggs/src/shared"
 				},
 				"Flight": {
 					"$path": "systems/flight/src/shared"
+				},
+				"Opening": {
+					"$path": "systems/opening/src/shared"
 				},
 				"Pets": {
 					"$path": "systems/pets/src/shared"
@@ -26,6 +32,18 @@
 				},
 				"Seesaw": {
 					"$path": "systems/seesaw/src/shared"
+				},
+				"Together": {
+					"$path": "systems/together/src/shared"
+				},
+				"WorldClay": {
+					"$path": "systems/world_clay/src/shared"
+				},
+				"WorldFilm": {
+					"$path": "systems/world_film/src/shared"
+				},
+				"WorldFoil": {
+					"$path": "systems/world_foil/src/shared"
 				},
 				"WorldToon": {
 					"$path": "systems/world_toon/src/shared"
@@ -47,6 +65,9 @@
 				"Flight": {
 					"$path": "systems/flight/src/server"
 				},
+				"Opening": {
+					"$path": "systems/opening/src/server"
+				},
 				"Pets": {
 					"$path": "systems/pets/src/server"
 				},
@@ -55,6 +76,9 @@
 				},
 				"Seesaw": {
 					"$path": "systems/seesaw/src/server"
+				},
+				"Together": {
+					"$path": "systems/together/src/server"
 				},
 				"Worlds": {
 					"$path": "systems/worlds/src/server"
@@ -80,11 +104,17 @@
 				},
 				"Systems": {
 					"$className": "Folder",
+					"Eggs": {
+						"$path": "systems/eggs/src/client"
+					},
 					"Flight": {
 						"$path": "systems/flight/src/client"
 					},
 					"Pets": {
 						"$path": "systems/pets/src/client"
+					},
+					"Ranch": {
+						"$path": "systems/ranch/src/client"
 					},
 					"Seesaw": {
 						"$path": "systems/seesaw/src/client"
@@ -122,6 +152,7 @@
 		},
 		"Lighting": {
 			"$properties": {
+				"LightingStyle": "Realistic",
 				"GlobalShadows": true,
 				"PrioritizeLightingQuality": false
 			}

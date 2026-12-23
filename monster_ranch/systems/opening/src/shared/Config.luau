@@ -1,0 +1,31 @@
+--!strict
+--[[
+	Opening, the numbers. Seconds are counted from the first picture; what the seesaw and the flight do in between is
+	their own clock (design/fathom/verbs.json, minute one).
+]]
+
+return {
+	-- The throw: right to the floor of the Moon. The rings carry the player through it.
+	BASE = 400000, -- metres
+	PAY = 240, -- stars, whatever was caught: they turn a newborn into 40 kg
+	LINE = "staticat", -- Big Mama's own kitten is in the egg
+	SIZE = 1,
+	BODY = "bigmama",
+	FALL = 1.4, -- seconds she is in the air
+	SECONDS = { climb = 22, top = 2, dive = 8 },
+	SCRIPT = "opening",
+
+	-- The first picture
+	TILT = 3.2, -- seconds the camera needs from her tail up to her face
+	READY = 2.6, -- from here on the button is there
+	SLEEPY = 9, -- so long nobody touched anything: she wakes by herself
+
+	-- The ghost thumb, and help for hands that do nothing
+	GHOST = 1.5, -- seconds without a finger: it shows how
+	HELP = 8, -- seconds the thumb has shown it and nobody did it: it does it itself
+	POUR = 4, -- seconds it holds the food
+
+	-- The steps after it
+	TEEN_NEAR = 0.8, -- share of the kilograms to the next form: she shivers
+	RAIN = 20, -- seconds of jelly drops over the ranch after the first time in the Lagoon
+}
