@@ -31,6 +31,52 @@ return function(t)
 			expect(#c.playerGui:GetDescendants() <= before).toBe(true)
 		end)
 
+		it(
+			"shows the others at their height with a crown on the highest, and the narrow tower leads there",
+			function()
+				local c = world({ save = { open = 3, best = 610 } })
+				local h, mates = c.server, {}
+				for index, metres in { 200, 4000 } do
+					local mate = h:Join(700 + index, "Mate" .. index)
+					mates[index] = mate
+					local there = c.Instance.new("Player")
+					there.Name, there.DisplayName, there.UserId = mate.Name, mate.Name, mate.UserId
+					there.Parent = c.world.game:GetService("Players")
+					h:System("Worlds"):Reach(mate, metres)
+				end
+				h.kernel.State:FlushAll()
+				c:Open("Worlds.Tower")
+				c:Advance(1, FRAME)
+				local gui = c.playerGui
+				local function mark(player): any
+					return gui:FindFirstChild("Mark" .. player.UserId, true)
+				end
+				expect(mark(mates[2]).Position.Y.Offset < mark(mates[1]).Position.Y.Offset).toBe(true)
+				expect(mark(mates[2]):FindFirstChild("Crown", true) ~= nil).toBe(true)
+				expect(mark(mates[1]):FindFirstChild("Crown", true)).toBe(nil)
+				expect(mark(c.player)).toBe(nil) -- the own mark is the flag
+				-- The narrow tower: the first floor, then far up.
+				local picture = gui:FindFirstChild("Picture", true)
+				c:Click(gui:FindFirstChild("Slim1", true))
+				c:Advance(0.2, FRAME)
+				local bottom = picture.CanvasPosition.Y
+				c:Click(gui:FindFirstChild("Slim9", true))
+				c:Advance(0.2, FRAME)
+				expect(picture.CanvasPosition.Y < bottom).toBe(true)
+				-- Who leaves takes the mark along, and while the screen is open the next one wins the crown.
+				h:Leave(mates[2])
+				h.kernel.State:FlushAll()
+				c:Advance(0.2, FRAME)
+				expect(mark(mates[2])).toBe(nil)
+				expect(mark(mates[1]):FindFirstChild("Crown", true)).toBe(nil)
+				h:System("Worlds"):Reach(mates[1], 900)
+				h.kernel.State:FlushAll()
+				c:Advance(0.2, FRAME)
+				expect(mark(mates[1]):FindFirstChild("Crown", true) ~= nil).toBe(true)
+				expect(table.concat(c:Problems(), "; ")).toBe("")
+			end
+		)
+
 		it("speaks Spanish and Portuguese", function()
 			for locale, words in { ["es-mx"] = "Prados Toon", ["pt-br"] = "Campos Toon" } do
 				local c = world({ save = { open = 11, best = Laws.metres(10.4) }, localeId = locale })

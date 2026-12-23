@@ -222,6 +222,34 @@ return {
 		end
 	end,
 
+	-- For the Tower screen: the lowest 300 studs, seen from +x.
+	Picture = function(place: Any)
+		local at = place:At(0, 0, 0)
+		for _, row in
+			{
+				{ "toon/stalk", 0, 0, 0, 1, 0 },
+				{ "toon/roots", 0, 0, 0, 1, 0 },
+				{ "toon/stalk", 0, STALK, 0, 1, -TAU / 3 },
+				{ "toon/stalk", 0, STALK * 2, 0, 1, -TAU * 2 / 3 },
+				{ "toon/leaf", 14, 60, 6, 1.2, 1.2 },
+				{ "toon/leaf", -14, 128, 6, 1.1, -1.2 },
+				{ "toon/leaf", 14, 232, 6, 1.1, 1.2 },
+				{ "toon/knot", 0, 96, 0, 1.25, 0.15 },
+				{ "toon/knot_nap", 0, STALK * 2 + 40, 0, 1.15, -0.1 },
+				{ "toon/snail", 20, 176, 18, 2, 0.6 },
+				{ "toon/isle_root", 108, 110, 0, 1.4, 0 },
+				{ "toon/sheep", 108, 112, 0, 4, 0.4 },
+				{ "toon/balloon", -100, 150, 20, 1.5, 0.3 },
+			}
+		do
+			place:Put(
+				row[1],
+				at * CFrame.new(row[2], row[3], row[4]) * CFrame.Angles(0, row[6], 0),
+				{ scale = row[5], shadow = false }
+			)
+		end
+	end,
+
 	Moments = Moments,
 
 	Items = {

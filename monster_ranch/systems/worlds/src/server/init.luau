@@ -2,6 +2,7 @@
 	Worlds, server: which places are open, the best height, pages and medals.
 
 	Save      open, best, pages = { place }, medals[rule] = 1..3
+	Global    best["u" .. userId] = metres of everybody who is here, for the marks on the Tower screen
 	Actions   none: a player opens a world by flying there, never by asking
 	Events    PageDone, Medal          Topics   Opened, Record, PageDone, Medal
 	Hears     Pets.Arrived (is a page complete?), Flight.Landed (medals)
@@ -71,10 +72,24 @@ function Worlds.Init(context)
 	end)
 end
 
+-- The mark of somebody on the tower all others see; nil takes it away.
+local function mark(player, metres: number?)
+	local id = "u" .. player.UserId
+	local all = ctx:Global()
+	all.best = all.best or {}
+	all.best[id] = metres
+	ctx:DirtyGlobal("best", id)
+end
+
 function Worlds.PlayerAdded(player)
+	mark(player, ctx:Section(player).best)
 	for place = 1, Laws.WORLDS do
 		checkPage(player, place, true)
 	end
+end
+
+function Worlds.PlayerRemoving(player)
+	mark(player, nil)
 end
 
 -- ─── API ─────────────────────────────────────────────────────────────────────────────
@@ -104,6 +119,7 @@ function Worlds:Reach(player, metres: number): Reached
 	if reached.record then
 		save.best = metres
 		ctx:Dirty(player, "best")
+		mark(player, metres)
 	end
 	if #reached.opened > 0 then
 		save.open = reached.opened[#reached.opened]

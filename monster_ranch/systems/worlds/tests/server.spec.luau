@@ -21,6 +21,24 @@ return function(t)
 	end
 
 	describe("Worlds server", function()
+		it("everybody sees how high the others were, as long as they are here", function()
+			local h, p, worlds = start()
+			local other = h:Join()
+			local mine, theirs = "u" .. p.UserId, "u" .. other.UserId
+			worlds:Reach(p, 340)
+			h:Advance(1)
+			expect(h:Client(other).global.Worlds.best).toEqual({ [mine] = 340, [theirs] = 0 })
+			worlds:Reach(p, 120) -- lower: the mark stays
+			h:Advance(1)
+			expect(h:Client(other).global.Worlds.best[mine]).toBe(340)
+			h:Leave(p)
+			h:Advance(1)
+			expect(h:Client(other).global.Worlds.best).toEqual({ [theirs] = 0 })
+			h:Join(p.UserId, p.Name) -- back again, with the old record
+			h:Advance(1)
+			expect(h:Client(other).global.Worlds.best[mine]).toBe(340)
+		end)
+
 		it("a height opens every place below it, once in a life, and says the record first", function()
 			local h, p, worlds, heard = start()
 			expect(worlds:Highest(p)).toBe(1)

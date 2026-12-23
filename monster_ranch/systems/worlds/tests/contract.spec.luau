@@ -7,7 +7,7 @@ return function(t)
 	describe("Worlds contract", function()
 		it("is accepted by the registry and replicates only its own roots", function()
 			expect(contracts.Failed.Worlds).toBe(nil)
-			expect(contracts.State.Worlds).toEqual({ profile = true, session = false, global = false })
+			expect(contracts.State.Worlds).toEqual({ profile = true, session = false, global = true })
 			expect((function()
 				local count = 0
 				for _, action in contracts.Actions do

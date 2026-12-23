@@ -2,6 +2,7 @@
 	Worlds, client: where the player is in the sky, and what changes when that changes.
 
 	Reads     profile.Worlds.open (what was open at the launch), session.Ranch.plot
+	Hears     Medal { rule, medal }: a toast
 	Actions   none
 	Cues      Entered { place, art, rule }, Opened place
 	Screens   Tower
@@ -32,6 +33,8 @@ type Any = any
 local HOLD = 2 * Laws.BEAT -- the picture almost stands before a floor that was never broken
 local STILL = 0.06 -- speed of the world meanwhile
 local QUICK = 0.9 -- seconds: two gates closer than this are the warp
+
+local MEDALS = { "Bronze medal: %s!", "Silver medal: %s!", "Gold medal: %s!" }
 
 local Worlds = { Name = "Worlds", Screens = { "Tower" } } :: Any
 
@@ -245,6 +248,15 @@ function Worlds.Init(context: Any)
 	ctx.Bin:Add(function()
 		vista:Destroy()
 		Banner.Clear()
+	end)
+	-- A medal is won at the landing; it is told on the ranch, where the player can look it up on the tower.
+	ctx.Net:On("Medal", function(won)
+		local row = type(won) == "table" and SkyRules.ById[won.rule]
+		local text = row and MEDALS[won.medal]
+		if text then
+			ctx.UI.Toast({ Text = { text, ctx.UI.Say(row.name) }, Icon = "crown", Kind = "good" })
+			ctx.Stage.Sound:Play("tally", { pitch = 0.9 + 0.1 * won.medal })
+		end
 	end)
 end
 

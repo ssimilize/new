@@ -19,6 +19,6 @@ return function(_T, _Content)
 			"Entered", -- { place, art, rule }: the flyer (or the camera) crossed into this place
 			"Opened", -- place: the banner of a new world unrolls
 		},
-		State = { profile = true },
+		State = { profile = true, global = true },
 	}
 end

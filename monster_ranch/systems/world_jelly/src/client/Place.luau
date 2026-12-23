@@ -282,6 +282,35 @@ return {
 		end
 	end,
 
+	-- For the Tower screen: the lowest 300 studs, seen from +x.
+	Picture = function(place: Any)
+		local at = place:At(0, 0, 0)
+		for index, row in
+			{
+				{ "jelly/plate", 0, 0, 0, 0.94 },
+				{ "jelly/mould", 0, 0, 0, 1, TINTS[1] },
+				{ "jelly/piano", 0, 40, 6, 1.05 },
+				{ "jelly/plate", 0, 107, 0, 0.94 },
+				{ "jelly/mould_step", 0, 107, 0, 1, TINTS[2] },
+				{ "jelly/fish", 0, 158, 0, 1.3 },
+				{ "jelly/plate", 0, 214, 0, 0.94 },
+				{ "jelly/mould", 0, 214, 0, 1, TINTS[3] },
+				{ "jelly/bear", 0, 262, 0, 9, C(255, 90, 120) },
+				{ "jelly/medusa", -92, 190, 40, 2.6 },
+				{ "jelly/arms", -92, 190, 40, 2.6 },
+				{ "jelly/isle_cake", 104, 82, 0, 1.4 },
+				{ "jelly/bear_glad", 104, 110, 10, 6, C(120, 230, 90) },
+			}
+		do
+			local turn = if index % 2 == 0 then 0.3 else -0.2
+			place:Put(row[1], at * CFrame.new(row[2], row[3], row[4]) * CFrame.Angles(0, turn, 0), {
+				scale = row[5],
+				colour = row[6],
+				shadow = false,
+			})
+		end
+	end,
+
 	Moments = Moments,
 
 	Items = {

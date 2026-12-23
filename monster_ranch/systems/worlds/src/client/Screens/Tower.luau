@@ -1,10 +1,16 @@
 --[[
-	Tower: the whole tower as one tall picture, the ranch at the bottom. A floor for every world, above the Moon the zones
-	of the Deep Sky with their medals. Who was never there sees shadows in the light of the right sky, and how high it is.
-	The line with the flag is the best flight. Tap a floor: who hatches there, or which rule holds.
+	Tower: the whole tower as one tall picture, the ranch at the bottom. Every floor is its world in small: a piece of its
+	painted sky (Stage.Card) and in front of it the tower itself, built by the world's own pack (World.Stack:Picture), so it
+	is always made of what the player flies past. Above the Moon the zones of the Deep Sky with their medals. Who was never
+	there sees shadows, and how high it is.
 
-	The picture is made of a few round frames a floor: all of it has to fit into a phone's memory next to the world.
+	The flag is the best flight, the faces are the best flights of everybody who is here; the highest wears the crown. The
+	narrow tower at the left is all of it at once: tap it to get there. Tap a floor: who hatches there, or which rule holds.
+
+	A floor is drawn when it comes near the window, and stays.
 ]]
+
+local Players = game:GetService("Players")
 
 local replicated = game:GetService("ReplicatedStorage")
 local Laws = require(replicated.Content.Laws)
@@ -18,26 +24,47 @@ local Banner = require(script.Parent.Parent.Banner)
 
 type Any = any
 
-local TALL = 96 -- of a floor
+local TALL = 132 -- of a floor
 local GROUND = 26 -- meadow under the first
 local AHEAD = 2 -- zones one sees above the highest open place
 local CARD = 196 -- width of the card on the right
+local SLIM = 30 -- width of the narrow tower on the left
+local AXIS = 0.27 -- where the tower stands in the picture
+local VIEW = 480 -- width of the small stage it stands on
 local ROUND = UDim.new(1, 0)
 local MEDALS = { "Bronze", "Silver", "Gold" }
+local GOLD, WHITE, INK = Color3.fromRGB(255, 222, 70), Color3.new(1, 1, 1), Color3.fromRGB(28, 26, 48)
 
--- What stands on a floor: { x share, width, height, sunk } of round tops, and what hangs under it.
-local HILLS = { { 0.05, 90, 34 }, { 0.8, 120, 44 }, { 0.6, 60, 20 }, { 0.97, 70, 60 } }
-local DROPS = { { 0.05, 20, 12 }, { 0.15, 14, 22 }, { 0.46, 18, 8 }, { 0.84, 16, 24 }, { 0.93, 28, 14 } }
+-- The lens in front of a floor: 300 studs high, from far away, so that one tower stands on the other.
+local HIGH, FOV = 300, 14
+local FAR = HIGH / 2 / math.tan(math.rad(FOV / 2))
+-- From where a tower is seen best (where its face is), in degrees.
+local TURN = { clay = 45 }
+-- What of each sky is the best: degrees to the right from its front.
+local SKIES = {
+	toon = 150,
+	jelly = 0,
+	clay = 20,
+	plush = 250,
+	foil = 10,
+	painted = 30,
+	film = 0,
+	fluff = 40,
+	moon = 40,
+}
 
 local function build(ctx: Any): Any
 	local UI = ctx.UI
 	local Make = UI.Make
 
+	-- Followed while the screen is open: a friend's record rises before one's eyes.
+	local openNow, bestNow = ctx:Use("profile.Worlds.open"), ctx:Use("profile.Worlds.best")
+	local everybody = ctx:Use("global.Worlds.best")
 	local function open(): number
-		return ctx.Store:Get("profile.Worlds.open") or 1
+		return openNow() or 1
 	end
 	local function best(): number
-		return ctx.Store:Get("profile.Worlds.best") or 0
+		return bestNow() or 0
 	end
 	local function has(line: string): boolean
 		return ctx.Store:Get("profile.Pets.pets." .. line) ~= nil
@@ -50,81 +77,115 @@ local function build(ctx: Any): Any
 	local last = math.min(math.max(Laws.WORLDS + AHEAD, now + AHEAD), Laws.LAST_PLACE)
 	local all = last * TALL + GROUND
 
-	local function round(colour: Any, x: number, width: number, height: number, y: UDim, order: number): Any
-		return Make("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(UDim.new(x, 0), y),
-			Size = UDim2.fromOffset(width, height * 2),
-			BackgroundColor3 = colour,
-			ZIndex = order,
-			Children = { Make("UICorner", { CornerRadius = ROUND }) },
-		})
+	-- Which floors are near the window: only those are drawn.
+	local window = Live.Value({ 0, 0 })
+	local tower: Any
+
+	-- The sky and the tower of a floor.
+	local function scene(place: number, known: () -> boolean): Any
+		local world = WorldList[Laws.art(place)]
+		local zone = Laws.zone(place)
+		local night = world.colours.ink
+		local sky = Live.Value(nil :: any)
+		Live.Cleanup(
+			ctx.Stage.Card(world.id, if zone > 0 then zone else nil, SKIES[world.id] or 0, function(content)
+				sky(content)
+			end)
+		)
+		local lens = Instance.new("Camera")
+		lens.FieldOfView = FOV
+		local turn = CFrame.Angles(0, -math.rad(TURN[world.id] or 0), 0)
+		local middle = Vector3.new(0, Laws.floorStuds(place) + HIGH / 2 - 8, 0)
+		lens.CFrame = CFrame.lookAt(middle + turn * Vector3.new(FAR, 0, 0), middle)
+		local size = Live.Value(1)
+		local spring = UI.Motion.spring(1, 14, 0.35, function(value)
+			size(value)
+		end)
+		return {
+			Make("ImageLabel", {
+				Name = "Sky",
+				Size = UDim2.fromScale(1, 1),
+				ScaleType = Enum.ScaleType.Crop,
+				ImageContent = function()
+					return sky() or Content.none
+				end,
+				ImageColor3 = function()
+					return if known() then WHITE else night:Lerp(WHITE, 0.32)
+				end,
+				ZIndex = 1,
+			}),
+			Make("ViewportFrame", {
+				Name = "Stage",
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.fromScale(AXIS, 1),
+				Size = function()
+					return UDim2.fromOffset(VIEW * (2 - size()), TALL * size())
+				end,
+				Ambient = Color3.fromRGB(176, 170, 190),
+				LightColor = Color3.fromRGB(255, 248, 232),
+				LightDirection = turn * Vector3.new(-0.7, -0.8, -0.45),
+				ImageColor3 = function()
+					return if known() then WHITE else night
+				end,
+				ImageTransparency = function()
+					return if known() then 0 else 0.25
+				end,
+				ZIndex = 2,
+				Ref = function(view)
+					lens.Parent = view
+					view.CurrentCamera = lens
+					Live.Cleanup(ctx.World.Stack:Picture(place, view))
+				end,
+			}),
+			function() -- it shakes when it is chosen
+				if chosen() == place then
+					spring:Kick(2.2)
+				end
+				return nil
+			end,
+		}
 	end
 
 	local function floor(place: number): Any
 		local world = WorldList[Laws.art(place)]
 		local zone = Laws.zone(place)
-		local ink = world.colours.ink:Lerp(world.sky.top, 0.18)
 		local function known(): boolean
 			return place <= open()
 		end
-		local function tint(colour: Color3): () -> Color3
-			return function()
-				return if known() then colour else ink
+		local seen = Live.Value(false)
+		Live.Effect(function()
+			local from, till = window()[1], window()[2]
+			local y = all - GROUND - place * TALL
+			if y < till + TALL and y + TALL > from - TALL then
+				seen(true)
 			end
-		end
-		local base = tint(world.colours.base)
+		end)
 		local children: { Any } = {
 			Make("UIGradient", {
 				Rotation = 90,
 				Color = ColorSequence.new(world.sky.top, world.sky.horizon),
 			}),
-			-- The tower, a little thinner on every floor, with a ring and a window.
-			Make("Frame", {
-				Name = "Tower",
-				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.fromScale(0.3, 0),
-				Size = UDim2.new(0, math.max(24, 48 - 2 * place), 1, 0),
-				BackgroundColor3 = tint(world.colours.second),
-				ZIndex = 2,
-			}),
-			round(base, 0.3, 62 - 2 * math.min(place, 12), 9, UDim.new(0.45, 0), 3),
-			round(tint(world.colours.accent), 0.3, 13, 8, UDim.new(0.72, 0), 3),
-		}
-		for index, hill in HILLS do
-			local colour = if index % 2 == 0 then world.colours.third else world.colours.base
-			table.insert(children, round(tint(colour), hill[1], hill[2], hill[3], UDim.new(1, 0), 2))
-		end
-		-- Its floor.
-		table.insert(
-			children,
+			function()
+				return if seen() then scene(place, known) else nil
+			end,
+			-- The edge between two worlds.
 			Make("Frame", {
 				Name = "Floor",
-				Position = UDim2.new(0, 0, 1, -9),
-				Size = UDim2.new(1, 0, 0, 9),
-				BackgroundColor3 = base,
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.fromScale(0, 1),
+				Size = UDim2.new(1, 0, 0, 3),
+				BackgroundColor3 = function()
+					return if known() then world.colours.base else world.colours.ink
+				end,
 				ZIndex = 4,
-			})
-		)
-		-- What hangs down from the world above.
-		if place < last then
-			local above = WorldList[Laws.art(place + 1)].colours
-			for _, drop in DROPS do
-				table.insert(
-					children,
-					round(function()
-						return if place < open() then above.base else above.ink:Lerp(world.sky.top, 0.18)
-					end, drop[1], drop[2], drop[3], UDim.new(0, 0), 4)
-				)
-			end
-		end
-
+			}),
+		}
 		table.insert(
 			children,
 			Make("Frame", {
 				Name = "Words",
-				Position = UDim2.new(0.3, 36, 0, 14),
-				Size = UDim2.new(0.7, -40, 0, 62),
+				Position = UDim2.new(AXIS, 44, 0, 26),
+				Size = UDim2.new(1 - AXIS, -50, 0, 62),
 				BackgroundTransparency = 1,
 				ZIndex = 6,
 				Children = {
@@ -178,7 +239,7 @@ local function build(ctx: Any): Any
 					UI.Icon("egg", {
 						Name = "Nest",
 						Size = 26,
-						Position = UDim2.new(0.3, 112, 0, 45),
+						Position = UDim2.new(AXIS, 116, 0, 57),
 						ZIndex = 6,
 					}),
 					UI.Text({
@@ -188,7 +249,7 @@ local function build(ctx: Any): Any
 						Style = "body",
 						On = "sky",
 						Align = "left",
-						Position = UDim2.new(0.3, 142, 0, 46),
+						Position = UDim2.new(AXIS, 146, 0, 58),
 						Size = UDim2.fromOffset(44, 24),
 						ZIndex = 6,
 					}),
@@ -246,16 +307,159 @@ local function build(ctx: Any): Any
 	for place = 1, last do
 		floors[place] = floor(place)
 	end
+	local function high(metres: number): number -- pixels from the top of the picture
+		return all - GROUND - Laws.z(metres) * TALL
+	end
+
+	-- ─── Who was how high ────────────────────────────────────────────────────
+
+	local function face(id: number, size: number, props: Any): Any
+		props.Size = UDim2.fromOffset(size, size)
+		props.AnchorPoint = Vector2.new(0.5, 0.5)
+		props.BackgroundColor3 = WHITE
+		props.Children = {
+			Make("UICorner", { CornerRadius = ROUND }),
+			UI.Icon("friends", {
+				Size = size * 0.7,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+			}),
+			Make("ImageLabel", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.new(1, -4, 1, -4),
+				ZIndex = 2,
+				Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", id),
+				Children = { Make("UICorner", { CornerRadius = ROUND }) },
+			}),
+			props.Crown and UI.Icon("crown", {
+				Name = "Crown",
+				Size = size * 0.72,
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.new(0.5, 0, 0, size * 0.22),
+				ZIndex = 3,
+			}),
+		}
+		props.Crown = nil
+		return Make("Frame", props)
+	end
+
+	-- Everybody else who is here, the highest first: { id, name, metres, crown }.
+	local function others(): { Any }
+		local list = {}
+		for key, metres in everybody() or {} do
+			local id = tonumber(string.sub(key, 2))
+			local player = id and Players:GetPlayerByUserId(id)
+			if player and player ~= ctx.Player and metres > 0 then
+				table.insert(list, { id = id, name = player.DisplayName, metres = metres })
+			end
+		end
+		table.sort(list, function(a, b)
+			return if a.metres == b.metres then a.id < b.id else a.metres > b.metres
+		end)
+		if list[1] then
+			list[1].crown = list[1].metres > best()
+		end
+		return list
+	end
+
+	local function marks(): Any
+		local faces, y, column = {}, -math.huge, 0
+		for index, one in others() do
+			local here = high(one.metres)
+			-- Close together: side by side, up to the tower.
+			column = if here - y < 34 then column + 1 else 0
+			y = here
+			if column > 2 then
+				continue
+			end
+			table.insert(
+				faces,
+				face(one.id, 34, {
+					Name = "Mark" .. one.id,
+					Position = UDim2.fromOffset(24 + column * 26, here),
+					ZIndex = 200 - index,
+					Crown = one.crown,
+				})
+			)
+			if column == 0 then
+				table.insert(
+					faces,
+					UI.Text({
+						Name = "Who" .. one.id,
+						Text = one.name,
+						Raw = true,
+						Style = "small",
+						On = "sky",
+						Align = "left",
+						Position = UDim2.fromOffset(6, here + 15),
+						Size = UDim2.fromOffset(92, 18),
+						ZIndex = 210,
+					})
+				)
+			end
+		end
+		return faces
+	end
+
 	local toon = WorldList[1].colours
-	local tower
-	tower = Make("ScrollingFrame", {
+	local wide = UDim2.new(1, -CARD - SLIM - 18, 1, 0)
+	-- Pixels of the screen for one of ours: a panel may be smaller than the rest of the interface.
+	local function zoom(): number
+		local real = floors[1].AbsoluteSize.Y / TALL
+		return if real > 0 then real else UI.Hud.scale(workspace.CurrentCamera.ViewportSize)
+	end
+	local function moved()
+		local scale = zoom()
+		local size = if tower then tower.AbsoluteWindowSize.Y / scale else 0
+		local from = if tower then tower.CanvasPosition.Y / scale else 0
+		window({ from, from + (if size > 0 then size else 220) })
+	end
+	-- `aim` comes to stand a little under the middle of the window, and stays there while the panel grows; until
+	-- somebody scrolls.
+	local aim: number? = now - 0.5
+	local ours = false
+	local function look(z: number?)
+		aim = z or aim
+		if not tower or not aim then
+			return
+		end
+		local tall, scale = tower.AbsoluteWindowSize.Y, zoom()
+		tall = if tall > 0 then tall / scale else 220
+		local y = all - GROUND - (aim :: number) * TALL - tall * 0.55
+		ours = true
+		tower.CanvasPosition = Vector2.new(0, math.clamp(y, 0, math.max(0, all - tall)) * scale)
+		ours = false
+		moved()
+	end
+	local picture = Make("ScrollingFrame", {
 		Name = "Picture",
-		Size = UDim2.new(1, -CARD - 10, 1, 0),
+		Position = UDim2.fromOffset(SLIM + 8, 0),
+		Size = wide,
 		CanvasSize = UDim2.fromOffset(0, all),
 		ScrollingDirection = Enum.ScrollingDirection.Y,
-		ScrollBarImageTransparency = 0.4,
+		ScrollBarThickness = 0,
+		Changed = {
+			CanvasPosition = function()
+				if not ours then
+					moved()
+				end
+			end,
+			AbsoluteWindowSize = function()
+				look()
+			end,
+		},
+		On = {
+			InputBegan = function() -- a finger or the wheel: now it is theirs
+				aim = nil
+			end,
+		},
+		Ref = function(gui)
+			tower = gui
+		end,
 		Children = {
 			floors,
+			marks,
 			Make("Frame", {
 				Name = "Meadow",
 				Position = UDim2.fromOffset(0, all - GROUND),
@@ -266,10 +470,10 @@ local function build(ctx: Any): Any
 				Name = "Record",
 				AnchorPoint = Vector2.new(0, 0.5),
 				Position = function()
-					return UDim2.fromOffset(0, all - GROUND - Laws.z(best()) * TALL)
+					return UDim2.fromOffset(0, high(best()))
 				end,
-				Size = UDim2.new(0.3, 30, 0, 4), -- up to the tower, clear of the words
-				BackgroundColor3 = Color3.fromRGB(255, 222, 70),
+				Size = UDim2.new(AXIS, 26, 0, 4), -- up to the tower, clear of the words
+				BackgroundColor3 = GOLD,
 				Visible = function()
 					return best() > 0
 				end,
@@ -298,16 +502,87 @@ local function build(ctx: Any): Any
 			}),
 		},
 	})
-	-- It opens where the player stands; the next floor peeps in above.
-	local function look()
-		local high = tower.AbsoluteWindowSize.Y
-		local scale = UI.Hud.scale(workspace.CurrentCamera.ViewportSize)
-		high = if high > 0 then high / scale else 220
-		tower.CanvasPosition =
-			Vector2.new(0, math.max(0, all - GROUND - (now + 0.7) * TALL - high * 0.2) * scale)
-	end
 	look()
-	UI.Motion.after(0.02, look)
+	for _, seconds in { 0.02, 0.25, 0.6 } do -- the panel grows open: its size on the screen comes late
+		UI.Motion.after(seconds, look)
+	end
+
+	-- ─── All of it at once ───────────────────────────────────────────────────
+
+	local rooms = {}
+	for place = 1, last do
+		local world = WorldList[Laws.art(place)]
+		rooms[place] = Make("TextButton", {
+			Name = "Slim" .. place,
+			Position = UDim2.fromScale(0, 1 - place / last),
+			Size = UDim2.fromScale(1, 1 / last),
+			BackgroundTransparency = 0,
+			BackgroundColor3 = function()
+				return if place <= open() then world.colours.base else world.colours.ink
+			end,
+			On = {
+				Activated = function()
+					look(place - 0.5)
+					chosen(place)
+					ctx.Stage.Sound:Note(place)
+				end,
+			},
+		})
+	end
+	local function height(metres: number): UDim2
+		return UDim2.fromScale(0.5, 1 - math.clamp(Laws.z(metres) / last, 0, 1))
+	end
+	local slim = Make("Frame", {
+		Name = "Slim",
+		Size = UDim2.new(0, SLIM, 1, 0),
+		BackgroundTransparency = 1,
+		Children = {
+			Make("Frame", {
+				Size = UDim2.fromScale(1, 1),
+				Children = { rooms, Make("UIStroke", { Thickness = 3, Color = INK }) },
+			}),
+			-- What the big picture shows.
+			Make("Frame", {
+				Name = "Window",
+				AnchorPoint = Vector2.new(0.5, 0),
+				BackgroundTransparency = 1,
+				Position = function()
+					return UDim2.fromScale(0.5, math.clamp(window()[1] / all, 0, 1))
+				end,
+				Size = function()
+					return UDim2.new(1, 4, math.min(1, (window()[2] - window()[1]) / all), 0)
+				end,
+				ZIndex = 5,
+				Children = {
+					Make("UIStroke", { Thickness = 3, Color = WHITE }),
+					Make("UICorner", { CornerRadius = UDim.new(0, 6) }),
+				},
+			}),
+			function()
+				local faces = {}
+				for index, one in others() do
+					if index <= 5 then
+						faces[index] = face(one.id, 20, {
+							Name = "Small" .. one.id,
+							Position = height(one.metres)
+								+ UDim2.fromOffset(if index % 2 == 0 then -5 else 5, 0),
+							ZIndex = 10 - index,
+						})
+					end
+				end
+				return faces
+			end,
+			UI.Icon("flag", {
+				Name = "Flag",
+				Size = 24,
+				AnchorPoint = Vector2.new(0.2, 1),
+				Position = function()
+					return height(best())
+				end,
+				ZIndex = 12,
+			}),
+		},
+	})
 
 	-- ─── Who is at home there ────────────────────────────────────────────────
 
@@ -409,7 +684,20 @@ local function build(ctx: Any): Any
 		Icon = "flag",
 		Scroll = false,
 		Children = {
-			tower,
+			slim,
+			picture,
+			-- The frame of the picture.
+			Make("Frame", {
+				Name = "Edge",
+				Position = UDim2.fromOffset(SLIM + 8, 0),
+				Size = wide,
+				BackgroundTransparency = 1,
+				ZIndex = 5,
+				Children = {
+					Make("UIStroke", { Thickness = 3, Color = INK }),
+					Make("UICorner", { CornerRadius = UDim.new(0, 5) }),
+				},
+			}),
 			UI.Card({
 				Name = "Home",
 				AnchorPoint = Vector2.new(1, 0),
