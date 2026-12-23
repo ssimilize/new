@@ -1,5 +1,6 @@
 -- The jar of stars: `toon/jar` (empty, of glass), `toon/jar_heap` (what lies on top of the stars in it, so the level is
--- never flat) and `toon/jar_star` (one star, on its way into a mouth).
+-- never flat), `toon/jar_round` (nine stars against the glass, sinking with the level) and `toon/jar_star` (one star, on
+-- its way into a mouth).
 local GOLD, WOOD, ROPE = 0xFFD23F, 0xC98B5C, 0xFFF0CE
 
 local function star(Shape: any, r: number, thick: number, colour: number, fine: number): any
@@ -61,6 +62,24 @@ return {
 			)
 		end
 		return make.Craft.toon(heap, { unit = 6, seed = 9, strokes = 0, shine = true })
+	end,
+	-- One round of stars that press against the glass from inside. They are paint and not light: light has no edges.
+	["toon/jar_round"] = function(make)
+		local Shape = make.Shape
+		local round = Shape.new()
+		for index = 1, 9 do
+			local a = index / 9 * 2 * math.pi
+			local big = 1.05 + 0.2 * ((index * 5) % 3) / 2
+			round:Add(
+				star(Shape, big, 0.36, if index % 3 == 0 then 0xFFE48A else GOLD, 1)
+					:Turn(0, 0, (index * 47) % 72)
+					:Turn(0, 90 - math.deg(a), 0),
+				3.72 * math.cos(a),
+				0.4 * math.sin(index * 2.4),
+				3.72 * math.sin(a)
+			)
+		end
+		return make.Craft.toon(round, { unit = 6, seed = 4, strokes = 0, shine = true })
 	end,
 	["toon/jar_star"] = function(make)
 		-- Of light: it must be seen against sky, grass and fur.

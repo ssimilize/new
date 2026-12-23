@@ -21,11 +21,13 @@ local Jar = {}
 Jar.__index = Jar
 
 local LOW, HIGH = 1.3, 6.3 -- the floor of the glass, and how high the stars can stand
+local FOOT = -0.6 -- in here nobody sees a star any more
 local WIDE = 7.7
 local PATIENCE = 10 -- seconds an expected payment may take
 local ARCS = { 6, 10, 14 } -- stars in the air, by quality
-local GOLD, GLOW = Color3.fromRGB(206, 118, 8), Color3.fromRGB(242, 156, 24)
-local SEEN = 9 -- stars that press against the glass, so it is stars in there and not honey
+local GLOW = Color3.fromRGB(242, 156, 24)
+local DEEP, GLAD = Color3.fromRGB(240, 166, 46), Color3.fromRGB(255, 208, 96) -- between the stars; when it is worth feeding
+local ROUNDS, APART = 4, 1.45 -- stars that press against the glass, so it is stars in there and not honey
 
 function Jar.new(ctx: any, plot: CFrame, model: any)
 	local at = plot * CFrame.new(Ranch.JAR) * CFrame.Angles(0, math.rad(-62), 0)
@@ -39,8 +41,8 @@ function Jar.new(ctx: any, plot: CFrame, model: any)
 	fill.Anchored = true
 	fill.CanCollide, fill.CanQuery, fill.CanTouch = false, false, false
 	fill.CastShadow = false
-	fill.Material = Enum.Material.Neon -- of light: glass over anything else is grey
-	fill.Color = GOLD
+	fill.Material = Enum.Material.SmoothPlastic -- never see-through behind glass, and as light it was one burning block
+	fill.Color = DEEP
 	fill.Parent = folder
 	local light = Instance.new("PointLight")
 	light.Color = Color3.fromRGB(255, 226, 120)
@@ -49,16 +51,11 @@ function Jar.new(ctx: any, plot: CFrame, model: any)
 	light.Shadows = false
 	light.Parent = fill
 	local seen = {}
-	for index = 1, SEEN do
-		local a = index * 2.39996
+	for index = 1, ROUNDS do
 		seen[index] = {
-			star = kit:Put(
-				"toon/jar_star",
-				at,
-				{ parent = folder, shadow = false, scale = 0.7 + index % 3 * 0.12 }
-			),
-			at = CFrame.Angles(0, a, 0) * CFrame.new(0, 0, 3.72) * CFrame.Angles(0, 0, index),
-			high = LOW + 0.7 + (HIGH - LOW - 1.2) * (index - 1) / (SEEN - 1),
+			stars = kit:Put("toon/jar_round", at, { parent = folder, shadow = false }),
+			turn = CFrame.Angles(0, index * 0.83, 0),
+			deep = 0.75 + (index - 1) * APART, -- below the top
 		}
 	end
 	local self = setmetatable({
@@ -90,7 +87,7 @@ function Jar.new(ctx: any, plot: CFrame, model: any)
 			kit:Drop(arc.star)
 		end
 		for _, thing in seen do
-			kit:Drop(thing.star)
+			kit:Drop(thing.stars)
 		end
 		kit:Drop(self._glass)
 		kit:Drop(self._heap)
@@ -280,7 +277,7 @@ function Jar:Step(dt: number)
 	local wants = self._model.wants()
 	local pulse = if wants then 0.8 + 0.5 * math.sin(self._ctx.Stage.Beat() * math.pi) else 0
 	self._light.Brightness = pulse
-	self._fill.Color = GOLD:Lerp(GLOW, pulse / 1.3)
+	self._fill.Color = DEEP:Lerp(GLAD, math.max(0, pulse) / 1.3)
 	self._knock *= math.exp(-dt * 5)
 	self._knocked += dt
 	if self._knock < 0.01 then
@@ -300,8 +297,8 @@ function Jar:Step(dt: number)
 	self._fill.Size = Vector3.new(math.max(0.05, high), WIDE, WIDE)
 	self._fill.CFrame = at * CFrame.new(0, LOW + high / 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
 	for _, thing in self._seen do
-		local inside = thing.high < LOW + high
-		thing.star:PivotTo(at * CFrame.new(0, if inside then thing.high else -40, 0) * thing.at)
+		-- They sink with the filling, and at the end into the wooden foot.
+		thing.stars:PivotTo(at * CFrame.new(0, math.max(FOOT, LOW + high - thing.deep), 0) * thing.turn)
 	end
 	self._heap:PivotTo(at * CFrame.new(0, if full then LOW + high - 0.25 else -40, 0))
 end

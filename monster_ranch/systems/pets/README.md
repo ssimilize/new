@@ -67,7 +67,7 @@ Every change marks only its own path dirty (`Dirty(player, "pets", line)`), then
 | `src/shared/Rules.luau` | yes | `family(twins)`, `shine(line, twins)`, `teamShine`, `pour(jar, held)`, `gift(hearts)`, `checkTeam(team, owned, places, seats)`, `suggest(pets, team)`: whom the Feed button means (lightest jumper; the first pet always) |
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | save, actions, API |
-| `src/shared/Kit.luau` | yes | recipes `toon/jar`, `toon/jar_heap`, `toon/jar_star` |
+| `src/shared/Kit.luau` | yes | recipes `toon/jar`, `toon/jar_heap`, `toon/jar_round`, `toon/jar_star` |
 | `src/client/init.luau` | no | what is shown (store plus what is under way), the client API, HUD buttons, a finger on a pet, the one step |
 | `src/client/Pour.luau` | yes | the ledger of stars under way: one call in the air, nothing twice, nothing lost |
 | `src/client/Order.luau` | yes | changing a team by hand: `put`, `remove`, `best` (heaviest jump, keeps the crew) |
