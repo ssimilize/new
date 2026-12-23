@@ -185,12 +185,13 @@ return {
 		local hole = Ink.hole(HOLE.points, HOLE.outer, HOLE.inner, HOLE.seed)
 		local out = Ink.torn(Shape, Shape.Outline.rect(135, 105, 3, 2), hole, 0, Ink.INK)
 		out:Add(Ink.torn(Shape, outline, hole, 0.5, Ink.PAPER))
-		out:Add(Ink.torn(Shape, Shape.Outline.rect(121, 91, 0), hole, 0.9, Ink.INK))
-		out:Add(Ink.torn(Shape, Shape.Outline.rect(118, 88, 0), hole, 1.3, function(i)
-			return if i % 4 < 2 then Ink.CYAN else 0x7ADBFF
+		out:Add(Ink.torn(Shape, Shape.Outline.rect(126, 96, 0), hole, 0.9, Ink.INK))
+		out:Add(Ink.torn(Shape, Shape.Outline.rect(123, 93, 0), hole, 1.3, function(i)
+			return if i % 4 < 2 then Ink.CYAN else 0x3CC0FF -- soft: three of them sweep past in half a second (tools/flashes.py)
 		end))
 		out:Add(Ink.torn(Shape, Shape.Outline.rect(135, 105, 3, 2), hole, 0.5, Ink.PAPER):Turn(0, 180, 0))
-		out:Add(Ink.rags(Shape, hole, 10, 6, Ink.PAPER), 0, 0, 1.4)
+		-- A narrow rim and pale blue rags: white ones flashed four times a second over a quarter of the picture.
+		out:Add(Ink.rags(Shape, hole, 10, 6, 0x7AD4FF), 0, 0, 1.4)
 		out:Plain("box")
 		return { make.Craft.piece(out, "SmoothPlastic") }
 	end,

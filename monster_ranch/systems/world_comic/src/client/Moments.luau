@@ -47,7 +47,7 @@ end
 -- ─── Act 1 ──────────────────────────────────────────────────────────────────────────
 
 local PLUGS = { "pow", "bam", "wow" }
-local GAP = 0.24 -- seconds between two pages
+local GAP = 0.3 -- seconds between two pages
 local LEAD = 0.75 -- seconds the small hero is ahead
 local pages = {
 	name = "pages",
