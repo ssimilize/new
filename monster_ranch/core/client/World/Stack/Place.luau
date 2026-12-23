@@ -18,9 +18,11 @@
 		place:Around(radius, count, fn)   fn(cframe at the floor, index, angle in turns)
 		place:Put(name, cframe, { scale, colour, shadow, live }) -> thing    a Kit thing; live = movements of World.Life;
 		                         above 100 studs it throws no shadow unless shadow = true
+		place:Dough(asleep, awake, cframe, options)   the piece of a floor that gives way to a head: Dough.luau
 		place:Few(count)         fewer on weak phones                     place:Breathe()  between two steps of long work; Put does it
 		place:Own(fn)            runs when this layer goes
 		place:Drop(thing)        earlier than its layer           place:Swap(thing, name)   another recipe in its place
+		place:Moves(thing)       the handle of its movements (after a Swap)
 		place:Clear(at, radius)  makes room: takes away what the body put there
 		place:Watch(thing, { near, turn, hop, seen })   it turns its front to the flyer within `near` studs, at `turn` a second
 		                         (6), and jumps `hop` studs when it notices; seen(on) tells the pack
@@ -31,6 +33,8 @@ local Content = game:GetService("ReplicatedStorage").Content
 local Laws = require(Content.Laws)
 local Sky = require(Content.Sky)
 local SkyRules = require(Content.SkyRules)
+
+local Dough = require(script.Parent.Dough)
 
 type Any = any
 
@@ -195,6 +199,21 @@ function Place:Swap(thing: Any, name: string): Any
 		end
 	end
 	return thing
+end
+
+function Place:Dough(asleep: string, awake: string, cframe: CFrame, options: Any?): Any
+	return Dough.new(self, asleep, awake, cframe, options)
+end
+
+function Place:Moves(thing: Any): Any
+	for _, layer in self._stack._rows[self.Place].layers do
+		for _, record in layer.things do
+			if record.instance == thing then
+				return record.life
+			end
+		end
+	end
+	return nil
 end
 
 -- Takes away what stands within `radius` of a spot, for something bigger that comes there.

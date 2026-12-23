@@ -16,6 +16,7 @@
 		    poses = 12        moves in steps, so many a second (default for things of the clay world)
 		    far = 200         studs up to which it moves (default: by its size)
 		handle:Move(cframe)       its middle is here now       handle:Stop()     ends it; the thing stays where it is
+		handle:Stretch(vector)    longer or flatter from its pivot, for things whose pieces are not turned
 		Life:Count() -> all, moving
 		Life:Destroy()
 
@@ -90,6 +91,7 @@ local function gather(row: Any)
 	row.count = #parts
 	row.size = if #parts > 0 then (high - low).Magnitude else 1
 	row.grown = 1
+	row.stretched = nil
 end
 
 local Handle = {}
@@ -97,6 +99,20 @@ Handle.__index = Handle
 
 function Handle:Move(cframe: CFrame)
 	self._row.base = cframe
+end
+
+function Handle:Stretch(by: Vector3)
+	local row = self._row
+	row.stretch = by
+	-- The first time at once, or it would be seen for one frame as it was made.
+	if not row.stretched then
+		row.stretched = by
+		for i = 1, row.count do
+			local offset = row.offsets[i]
+			row.parts[i].Size = row.sizes[i] * by
+			row.parts[i].CFrame = row.base * (offset + offset.Position * (by - Vector3.one))
+		end
+	end
 end
 
 function Handle:Stop()
@@ -283,7 +299,20 @@ function Life:_step(dt: number)
 		end
 		local here = row.base * (CFrame.fromEulerAnglesXYZ(rx, ry, rz) + Vector3.new(x, y, z))
 		local own, offsets = row.parts, row.offsets
-		if row.breathe ~= 0 then
+		local stretch = row.stretch
+		if stretch then
+			if row.stretched ~= stretch then
+				row.stretched = stretch
+				for i = 1, row.count do
+					own[i].Size = row.sizes[i] * stretch
+				end
+			end
+			for i = 1, row.count do
+				local offset = offsets[i]
+				n += 1
+				parts[n], places[n] = own[i], here * (offset + offset.Position * (stretch - Vector3.one))
+			end
+		elseif row.breathe ~= 0 then
 			local grown = 1 + row.breathe * wave * much
 			-- Sizes are dear: only when it shows.
 			if math.abs(grown - row.grown) > 0.004 then
