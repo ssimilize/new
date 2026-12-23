@@ -1,0 +1,115 @@
+{
+ "what": "Colours of the hero sets, measured from art/hero/sets/*.jpg. Pieces of a set read channels only; this table is what the set wears. Change a colour here, and tell the other hero lanes.",
+ "sets": {
+  "surge": {
+   "colours": { "skin": "FBDCC0", "hair": "FDF0D0", "tip": "FCA848", "main": "85233D", "second": "FDF0D0", "accent": "FDD181", "metal": "4A2210", "glow": "FFC861" },
+   "face": { "eye": "E88410", "eye2": "FFCF4A", "brow": "4A2210" },
+   "what": "hair = flame and wax below, tip = apricot end of every flame, main = plum cloth, second = wax and trousers, accent = middle of a flame, metal = wick"
+  },
+  "shadowking": {
+   "colours": { "skin": "FDE3CE", "hair": "1E0F33", "tip": "7B08B4", "main": "241A38", "second": "3A2F55", "accent": "7B08B4", "metal": "C6C4D1", "glow": "BE5CF2" },
+   "face": { "eye": "9B2FE0", "eye2": "D9A0FF", "brow": "1E0F33" },
+   "what": "hair = night (hair and the cat), tip = violet edge of hair and cat, main = black coat, second = trousers and lining, accent = violet, metal = silver, glow = eyes and wisps"
+  },
+  "paperwind": {
+   "colours": { "skin": "FBE3CF", "hair": "E9FFF5", "tip": "92E8BA", "main": "F8FBF9", "second": "26513B", "accent": "FB827C", "metal": "F2C230", "glow": "92E8BA" },
+   "face": { "eye": "5DB81E", "eye2": "C4F05A", "brow": "2E5A44" },
+   "what": "hair = mint white, tip = mint, main = white cloth and paper, second = pine green, accent = coral, metal = yellow brass, glow = mint"
+  },
+  "encore": {
+   "colours": { "skin": "FCE4CA", "hair": "FC8776", "tip": "8949CF", "main": "F6F9FB", "second": "6543AA", "accent": "FA66D9", "metal": "2A2440", "glow": "18EAF6" },
+   "face": { "eye": "D8259A", "eye2": "FF8AD8", "brow": "8A3558" },
+   "what": "hair = coral, tip = violet, main = white jacket, second = violet skirt and boots, accent = pink, metal = night black (top, headset), glow = cyan"
+  },
+  "foxlantern": {
+   "colours": { "skin": "FCD7BE", "hair": "F8EFEA", "tip": "E6392E", "main": "FBF4EF", "second": "792026", "accent": "E6392E", "metal": "E2A21C", "glow": "FFB84A" },
+   "face": { "eye": "D9780E", "eye2": "FFC24A", "brow": "8A6A66" },
+   "what": "hair = white (hair, ears, tails), tip = vermilion flame ends, main = white jacket, second = dark red trousers, accent = vermilion lining, metal = gold rope and bell, glow = lantern light"
+  },
+  "dragonlord": {
+   "colours": { "skin": "F9DFB8", "hair": "A31235", "tip": "CB1D47", "main": "322A2F", "second": "C41A44", "accent": "F3E3C0", "metal": "E9A31E", "glow": "FF5A3C" },
+   "face": { "eye": "E0A010", "eye2": "FFE066", "brow": "5A0F20" },
+   "what": "hair = dark red mane, main = black scales and wing arms, second = crimson cloth and wing skin, accent = cream horn and claw, metal = gold, glow = ember"
+  },
+  "sixwings": {
+   "colours": { "skin": "FCE8D5", "hair": "FDE8AE", "tip": "EFBA67", "main": "FBFCFC", "second": "8CD7FB", "accent": "4FB4F0", "metal": "FBCB30", "glow": "FFF3B0" },
+   "face": { "eye": "2F7FD6", "eye2": "8CD7FB", "brow": "B98A3A" },
+   "what": "hair = pale gold, main = white robe and feathers, second = sky blue ends of the feathers, accent = ribbon, metal = gold"
+  },
+  "cometunit": {
+   "colours": { "skin": "FCE0C4", "hair": "FA731A", "tip": "D9540C", "main": "FCE8C5", "second": "6D2554", "accent": "FA731A", "metal": "23274B", "glow": "1BF3F3" },
+   "face": { "eye": "17A9C4", "eye2": "7DF4F4", "brow": "A8480C" },
+   "what": "hair = orange, main = cream plates, second = plum plates, accent = orange stripes, metal = dark glass and joints, glow = cyan core and nozzles"
+  },
+  "streamcat": {
+   "colours": { "skin": "FCE3CD", "hair": "FC9D96", "tip": "FEECCD", "main": "D0A5F0", "second": "F6ECF6", "accent": "FB65B7", "metal": "2A0A36", "glow": "FF7EC8" },
+   "face": { "eye": "28B8B0", "eye2": "8AF0E0", "brow": "B8605E" },
+   "what": "hair = peach, tip = cream inside, main = lilac hoodie and headphones, second = white shoes and socks, accent = pink hearts and stripes, metal = black cable and shorts, glow = pink"
+  },
+  "tinyterror": {
+   "colours": { "skin": "FCDCC2", "hair": "7A4430", "tip": "9A5A3C", "main": "80E5A3", "second": "FBEFD3", "accent": "FD982F", "metal": "B57F4D", "glow": "FFD84A" },
+   "face": { "eye": "8A4A1C", "eye2": "D89048", "brow": "5A362C" },
+   "what": "hair = brown, main = mint fleece, second = cream belly, teeth and claws, accent = orange plates, metal = cardboard, glow = lit windows"
+  },
+  "lanternmoth": {
+   "colours": { "skin": "F9DFC4", "hair": "303168", "tip": "C3BFBD", "main": "34356E", "second": "F8E5CC", "accent": "FCEFA4", "metal": "5A3727", "glow": "FFE27A" },
+   "face": { "eye": "D9B520", "eye2": "FFF08A", "brow": "1D1D42" },
+   "what": "hair = midnight, tip = silver strands, main = midnight coat, second = cream shirt and moth spots, accent = lit paper, metal = dark wood, glow = lantern light"
+  },
+  "moonwitch": {
+   "colours": { "skin": "FDE6D4", "hair": "C7A4F3", "tip": "9C76D5", "main": "462C7D", "second": "F9E9DB", "accent": "FCE98B", "metal": "CDC7D3", "glow": "FFD84A" },
+   "face": { "eye": "E0268C", "eye2": "FF9AD0", "brow": "6948A4" },
+   "what": "hair = lavender, main = dark violet cloth, second = cream trim, accent = pale moon yellow, metal = silver, glow = golden stars"
+  },
+  "crosswind": {
+   "colours": { "skin": "F9DCC0", "hair": "C43F33", "tip": "E0623F", "main": "9C1B2A", "second": "F9E0BD", "accent": "2D324E", "metal": "EEB135", "glow": "FFD84A" },
+   "face": { "eye": "1F9E84", "eye2": "8AF0C8", "brow": "7A2418" },
+   "what": "hair = copper red, main = crimson coat, second = cream shirt and sails, accent = blue breeches and black hat, metal = gold, glow = gold"
+  },
+  "gemqueen": {
+   "colours": { "skin": "FDD6C4", "hair": "FB9E96", "tip": "CF5668", "main": "DD148A", "second": "F5F4FB", "accent": "98D1FC", "metal": "DDE8FC", "glow": "FD86D7" },
+   "face": { "eye": "8A3FC8", "eye2": "D9A0FF", "brow": "9A3F52" },
+   "what": "hair = rose gold, main = magenta gown, second = white gloves, accent = ice blue crystal, metal = clear diamond, glow = pink crystal"
+  },
+  "hatched": {
+   "colours": { "skin": "FDDDCB", "hair": "FDDE0E", "tip": "E59F08", "main": "FAF5F5", "second": "FDDE0E", "accent": "FC7B13", "metal": "FBCB30", "glow": "FFE86A" },
+   "face": { "eye": "3E1A12", "eye2": "8A4A30", "brow": "9A6A08" },
+   "what": "hair = yellow down (hair and wings), main = white shell and shirt, second = yellow toes, accent = orange, metal = golden buttons"
+  },
+  "windup": {
+   "colours": { "skin": "FADEC5", "hair": "7C2B19", "tip": "A5482C", "main": "0594A0", "second": "F4EFEC", "accent": "E03028", "metal": "EEB60F", "glow": "FFD84A" },
+   "face": { "eye": "2478C8", "eye2": "9AD8FF", "brow": "571D0E" },
+   "what": "hair = chestnut, main = turquoise, second = white and cream, accent = red cheeks, metal = brass"
+  },
+  "toasted": {
+   "colours": { "skin": "FCDDC8", "hair": "F5CF62", "tip": "E0A83A", "main": "B3B6CE", "second": "FDCA50", "accent": "C16E21", "metal": "444252", "glow": "FEF088" },
+   "face": { "eye": "A0641A", "eye2": "F0B850", "brow": "9A6A20" },
+   "what": "hair = blond, main = silver suit, second = toasted bread, accent = crust, metal = dark plastic, glow = butter"
+  },
+  "firstcheese": {
+   "colours": { "skin": "FCDDC3", "hair": "4A2A38", "tip": "6A4450", "main": "F6F6F7", "second": "1E52A9", "accent": "FC8106", "metal": "AFAFC7", "glow": "FFD84A" },
+   "face": { "eye": "5A3018", "eye2": "B07040", "brow": "3A1E28" },
+   "what": "hair = dark brown curls, main = white suit and pack, second = blue solar panels, accent = orange rings, metal = grey steel, glow = cheese yellow"
+  },
+  "yellowrooms": {
+   "colours": { "skin": "FBD9BD", "hair": "D5BB9A", "tip": "B29376", "main": "F5CA6B", "second": "FAF2DD", "accent": "FB7143", "metal": "DCAB43", "glow": "FFF6C8" },
+   "face": { "eye": "6A7A66", "eye2": "B8C4A4", "brow": "7A6248" },
+   "what": "hair = ash blond, main = mustard wallpaper, second = white doors and duck, accent = swim ring red, metal = brass, glow = lamp light; leather is 573C34, gloves are 363C2D"
+  },
+  "comet": {
+   "colours": { "skin": "FBDCBC", "hair": "0D3A6E", "tip": "FBFBFC", "main": "0B4668", "second": "FC7103", "accent": "FDCB05", "metal": "FBE8C0", "glow": "FFB020" },
+   "face": { "eye": "E0621A", "eye2": "FFB44A", "brow": "061D3F" },
+   "what": "hair = dark blue, tip = white streak, main = petrol blue, second = orange, accent = yellow fire, metal = cream belt, mask and star"
+  },
+  "laurel": {
+   "colours": { "skin": "FCE4CC", "hair": "F5F8FC", "tip": "A1BEEB", "main": "F5F8FC", "second": "38A8F0", "accent": "E0322A", "metal": "F5C012", "glow": "FFE27A" },
+   "face": { "eye": "2A86D8", "eye2": "9AD8FF", "brow": "8A98B8" },
+   "what": "hair = marble, tip = its blue shade, main = marble cloth, second = sky blue sash, accent = red berries, metal = gold; the underside of the leaves is A3A60C"
+  },
+  "stitches": {
+   "colours": { "skin": "FBDECC", "hair": "D3B2F2", "tip": "9671BA", "main": "F18CB2", "second": "BAD6C6", "accent": "77459A", "metal": "E5B020", "glow": "FFE27A" },
+   "face": { "eye": "9A6AC8", "eye2": "D9B8F8", "brow": "77459A" },
+   "what": "hair = pale lilac, main = pink plush, second = mint plush, accent = violet wing cloth, metal = golden zip, glow = eyes in the belly; stitches are cream F7EBDD"
+  }
+ }
+}
