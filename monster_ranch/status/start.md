@@ -13,7 +13,7 @@ Newest last. A session that takes this lane over reads the tail first.
 ## The start on a weak phone: before and after (Lune, this PC, 23 Dec 2026)
 
 Before = `36700c2`; after = `19405c8` or this lane's edits shortly before it, with other lanes' work of the morning in it. Old and new in turns, about 25 other sessions working,
-except the last three runs of the new one, which ran alone. "Jobs" = what the game registers in `core/client/Steps`; "whole" = the frame with every side thread and the mock's own work.
+except the last three runs of the new one, which had no old run beside them (so a quieter or fuller PC may show in them). "Jobs" = what the game registers in `core/client/Steps`; "whole" = the frame with every side thread and the mock's own work.
 Each frame counts with the least it took in any run, because other programs only add. That is fair for jobs, which do the same thing in the same frame every time. It flatters work
 that is cut by the clock (baking, painting): it falls into another frame in each run.
 
