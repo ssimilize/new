@@ -1,0 +1,18 @@
+{
+	"id": "shop",
+	"name": "Shop",
+	"purpose": "Looks for Robux, for oneself or for a friend: fixed prices, tried on before, never power, never chance. Off until the owner says so.",
+	"lane": "props",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["toys"],
+	"api": [
+		"client Shop:Open(id?)",
+		"client Shop:Buy(id, to) -> ok, why",
+		"client Shop:Price(id) -> number or nil"
+	],
+	"events": ["Topic Bought", "Events Bought, Sent, Present, Waits", "Actions Plan, Send"],
+	"extension_points": ["content/Shop.luau: a new box is a row and a developer product"],
+	"status": "building",
+	"budget": { "luau_heap_mb": 0.5, "instances": 10, "note": "nothing runs while the shelf is closed" }
+}

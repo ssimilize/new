@@ -6,14 +6,12 @@
 local replicated = game:GetService("ReplicatedStorage")
 local DecorRules = require(replicated.Systems.Decor.Rules)
 local Foods = require(replicated.Content.Foods)
-local Laws = require(replicated.Content.Laws)
-local Lines = require(replicated.Content.Lines)
 local Live = require(replicated.Packages.Live)
 local Rules = require(replicated.Systems.Toys.Rules)
 local Toys = require(replicated.Content.Toys)
 local Trails = require(replicated.Content.Trails)
 
-local Hats = require(script.Parent.Parent.World.Hats)
+local Stand = require(script.Parent.Parent.World.Stand)
 
 local CELL = Vector2.new(112, 138)
 local TABS = {
@@ -23,7 +21,6 @@ local TABS = {
 	{ id = "trail", icon = "comet", text = "Trails" },
 }
 local LIST = { food = Foods.List, toy = Toys.Toys, hat = Toys.Hats, trail = Trails.List }
-local TALLEST = 150 -- pixels of the picture of the model
 
 local function recipe(kind: string, row: any): string
 	return row.world
@@ -56,22 +53,6 @@ return {
 		end
 		local function has(kind: string, row: any): boolean
 			return kind == "food" or Rules.has(save() or {}, row.id)
-		end
-		local function lines(): { string }
-			local list = {}
-			for line, pet in pets() or {} do
-				if Lines.ById[line] then
-					table.insert(list, { line = line, eaten = pet.eaten or 0 })
-				end
-			end
-			table.sort(list, function(a, b)
-				return if a.eaten == b.eaten then a.line < b.line else a.eaten > b.eaten
-			end)
-			local out = {}
-			for index, one in list do
-				out[index] = one.line
-			end
-			return out
 		end
 		local function worn(): string?
 			local line = model()
@@ -258,83 +239,12 @@ return {
 			})
 		end
 
-		-- ─── The model ───────────────────────────────────────────────────────────
-
-		local function step(by: number)
-			local list = Live.Untrack(lines)
-			local index = table.find(list, model()) or 1
-			model(list[(index - 1 + by) % #list + 1] or false)
-			ctx.Stage.Sound:Play("page")
-		end
-		local function portrait(): any
-			local line = model()
-			if not line then
-				return nil
-			end
-			return Live.Untrack(function()
-				local pet = (pets() or {})[line]
-				local kg = Laws.kg(pet.eaten or 0, pet.rank)
-				local frame, critter =
-					ctx.Critters.Portrait(line, Laws.form(kg), { coat = pet.coat or nil, zoom = 0.8 })
-				frame.Name = "Model"
-				local off: any = nil
-				Live.Effect(function()
-					local id = worn()
-					Live.Untrack(function()
-						if off then
-							off()
-							off = nil
-							critter:Squash(0.12)
-						end
-						if id then
-							off = Hats.put(ctx, critter, id)
-							critter:Do("proud")
-						end
-					end)
-				end)
-				Live.Scope(function()
-					Live.Cleanup(function()
-						if off then
-							off()
-						end
-						frame:Destroy()
-					end)
-				end)
-				return frame
-			end)
-		end
 		local function stand(): any
-			return UI.Make("Frame", {
-				Name = "Stand",
-				BackgroundTransparency = 1,
+			return Stand(ctx, {
+				Line = model,
+				Hat = worn,
 				Size = UDim2.new(0, 148, 1, -54),
 				Position = UDim2.fromOffset(0, 54),
-				Children = {
-					UI.Make("Frame", {
-						BackgroundTransparency = 1,
-						Size = UDim2.new(1, 0, 0, TALLEST),
-						Children = portrait,
-					}),
-					UI.Round({
-						Name = "HatBack",
-						Icon = "arrowLeft",
-						Size = 46,
-						Position = UDim2.new(0, 0, 1, -50),
-						Do = function()
-							step(-1)
-						end,
-					}),
-					UI.Round({
-						Name = "HatNext",
-						Icon = "arrowRight",
-						Size = 46,
-						AnchorPoint = Vector2.new(1, 0),
-						Position = UDim2.new(1, 0, 1, -50),
-						Do = function()
-							step(1)
-						end,
-					}),
-				},
 			})
 		end
 
@@ -419,7 +329,7 @@ return {
 					tab(params.tab)
 				end
 				if not model() or not (pets() or {})[model()] then
-					model(lines()[1] or false)
+					model(Stand.lines(ctx)[1] or false)
 				end
 				stop = UI.Mount(root, build)
 			end,

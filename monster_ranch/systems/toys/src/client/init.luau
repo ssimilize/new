@@ -5,7 +5,7 @@
 	Asks      Decor: Cast Treat Picture Hearts    Pets: Body
 	Cues      Playing(on), Threw(id), Fetched(line), Ate(line, food, taste)
 	API       Toys:Open(tab?)    Toys:Play(kind, id)    Toys:Buy(id) -> ok, why    Toys:Wear(line, hat or "none") -> ok, why
-	          Toys:Trail(id or "none") -> ok, why
+	          Toys:Trail(id or "none") -> ok, why    Toys:Stand(props) -> an own pet as a model (World/Stand.luau); Toys:First()
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -15,6 +15,7 @@ local Sky = require(replicated.Content.Sky)
 
 local Hand = require(script.World.Hand)
 local Hats = require(script.World.Hats)
+local Stand = require(script.World.Stand)
 
 local LOST = "Connection problem"
 
@@ -49,6 +50,9 @@ local function open()
 		hand:Step(dt)
 	end, { name = "World" })
 	ctx.Net:On("Gift", function(news)
+		if news.why == "shop" or news.why == "friend" or news.why == "season" then
+			return -- they say it themselves
+		end
 		for _, id in news.ids do
 			ctx.UI.Toast({
 				Text = { "New in your basket: %s", ctx.UI.Say(Rules.row(id).name) },
@@ -96,6 +100,16 @@ end
 
 function Toys:Trail(id: string): (boolean, any)
 	return ask("Trail", { id = id })
+end
+
+-- For screens that let somebody try things on: the shop, the season.
+function Toys:Stand(props: any): any
+	return Stand(ctx, props)
+end
+
+-- The pet that stands there first, or false.
+function Toys:First(): any
+	return Stand.lines(ctx)[1] or false
 end
 
 function Toys:_parts(): any

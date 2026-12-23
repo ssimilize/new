@@ -7,6 +7,8 @@
 		return { Off = { Market = true } }
 ]]
 
-local Off: { [string]: boolean } = {}
+local Off: { [string]: boolean } = {
+	Shop = true, -- Robux: the owner decides when, and makes the products first (content/Shop.luau)
+}
 
 return { Off = Off }
