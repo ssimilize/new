@@ -33,6 +33,9 @@
 				"Seesaw": {
 					"$path": "systems/seesaw/src/shared"
 				},
+				"Settings": {
+					"$path": "systems/settings/src/shared"
+				},
 				"Starbirth": {
 					"$path": "systems/starbirth/src/shared"
 				},
@@ -98,6 +101,9 @@
 				"Seesaw": {
 					"$path": "systems/seesaw/src/server"
 				},
+				"Settings": {
+					"$path": "systems/settings/src/server"
+				},
 				"Starbirth": {
 					"$path": "systems/starbirth/src/server"
 				},
@@ -128,9 +134,6 @@
 				},
 				"Systems": {
 					"$className": "Folder",
-					"Decor": {
-						"$path": "systems/decor/src/client"
-					},
 					"Eggs": {
 						"$path": "systems/eggs/src/client"
 					},
@@ -149,8 +152,8 @@
 					"Seesaw": {
 						"$path": "systems/seesaw/src/client"
 					},
-					"Starbirth": {
-						"$path": "systems/starbirth/src/client"
+					"Settings": {
+						"$path": "systems/settings/src/client"
 					},
 					"Together": {
 						"$path": "systems/together/src/client"

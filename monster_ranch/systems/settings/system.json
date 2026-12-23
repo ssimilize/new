@@ -1,0 +1,16 @@
+{
+	"id": "settings",
+	"name": "Settings",
+	"purpose": "What the player prefers (music, sounds, buzz, movement, picture, hand, language), kept with the save, and the fan of round buttons behind More.",
+	"lane": "start",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [],
+	"api": [
+		"client: a system in Config.FAN shows up in the fan as soon as its client runs: its OpenMore() is called, else its first screen opens; its MoreNew() -> boolean lets the button wobble"
+	],
+	"events": ["Action Set"],
+	"extension_points": ["src/shared/Config.luau: FAN, one row a button"],
+	"status": "planned",
+	"budget": { "luau_heap_mb": 1, "instances": 260 }
+}
