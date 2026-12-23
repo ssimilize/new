@@ -45,6 +45,9 @@
 				"WorldFoil": {
 					"$path": "systems/world_foil/src/shared"
 				},
+				"WorldMoon": {
+					"$path": "systems/world_moon/src/shared"
+				},
 				"WorldToon": {
 					"$path": "systems/world_toon/src/shared"
 				},
@@ -118,6 +121,9 @@
 					},
 					"Seesaw": {
 						"$path": "systems/seesaw/src/client"
+					},
+					"WorldMoon": {
+						"$path": "systems/world_moon/src/client"
 					},
 					"WorldToon": {
 						"$path": "systems/world_toon/src/client"

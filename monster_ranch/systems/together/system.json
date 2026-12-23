@@ -1,0 +1,31 @@
+{
+	"id": "together",
+	"name": "Together",
+	"purpose": "Players help each other: a guest pet on the ramp, the Great Launch every quarter of an hour, one course a week for everybody, visits that leave something nice.",
+	"lane": "together",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": [
+		"pets",
+		"worlds",
+		"flight",
+		"seesaw",
+		"ranch"
+	],
+	"api": [
+		"Together:Hearts(player) -> number that wait to be given to a pet"
+	],
+	"events": [
+		"Topics Helped, GreatOver, CourseDone, StickerLeft",
+		"Actions Help, Decline, Join, Side, Course, Way, Wave, Five, Sticker, Heart, Along"
+	],
+	"extension_points": [
+		"src/shared/Config.luau: stickers, medals, times"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 2,
+		"instances": 400,
+		"note": "client: plaza seesaw, seven companions, five ghosts, stickers"
+	}
+}
