@@ -10,6 +10,7 @@
 		place.Quality            1 weak phone, 2, 3                       place.Data       a table for the pack
 		place.Gate               where the way goes through its floor, when somebody is coming
 		place.Eye()              where the watcher is, about: camera and a little ahead
+		place.Still              true in a picture (Stack:Picture): nothing moves there
 		place.Folder, .Kit, .Life, .Stage, .Critters
 
 		place:At(share, angle, radius, dy?) -> CFrame   share 0 to 1 of the height, angle in turns (0 to 1) around the tower. Its front
@@ -141,7 +142,7 @@ function Place:Put(name: string, cframe: CFrame, options: Any): Any
 			return parts(thing)
 		end,
 	}
-	if o.live then
+	if o.live and not self.Still then
 		record.life = self.Life:Add(thing, o.live)
 	end
 	table.insert(self._layer.things, record)

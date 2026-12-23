@@ -10,6 +10,8 @@
 		Stack:Ready(place) -> bool     stands in full                Stack:Preload(place)   build it next, whoever flies where
 		Stack:Items(place) -> { star, ring, glow, hazard, nest, cell, colour? }    Kit names, and the tint of a zone
 		Stack:Count() -> parts, bodies   what stands now             Stack.Stats            { slices, worst, over, built }
+		Stack:Picture(place, parent) -> stop   the place once more, small and still, for a picture of it: what the pack
+		                               draws with Picture(place), at most 16 parts, or else its silhouette
 		Stack:Clear()                  takes everything down at once
 
 	A place has layers, and each is built and taken down for itself, at most SLICE of work a frame:
@@ -627,6 +629,35 @@ function Stack:Burst(place: number, cframe: CFrame, up: boolean)
 	local pack = self:_floorPack(place)
 	if row and row.layers.floor and pack.Burst then
 		self:_call(row, "floor", pack.Burst, row.place, cframe, up)
+	end
+end
+
+function Stack:Picture(number: number, parent: Instance): () -> ()
+	local place = Place.new(self, number, Worlds.ById[artOf(number)])
+	place.Folder.Parent = parent
+	place.Still, place.Rng = true, Rng.new(Rng.hash("picture " .. number))
+	local layer = { kind = "picture", things = {} }
+	place._layer = layer
+	local ok, problem = pcall(function()
+		if number > 1 then -- under the first there is the meadow, too wide for a picture
+			(self:_floorPack(number).Outline or Plain.Outline)(place, "floor")
+		end
+		local pack = self:_pack(number)
+		if pack.Picture then
+			pack.Picture(place)
+		else
+			(pack.Outline or Plain.Outline)(place, "body")
+		end
+	end)
+	if not ok then
+		warn(string.format("[Stack] picture of place %d: %s", number, tostring(problem)))
+	end
+	return function()
+		for _, record in layer.things do
+			place:_away(record)
+		end
+		table.clear(layer.things)
+		place:_destroy()
 	end
 end
 

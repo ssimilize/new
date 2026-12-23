@@ -10,6 +10,7 @@
 		sky:Cheer(seconds?)         the sun laughs
 		sky:Quality(level)
 
+		Sky.Card(look, az, done) -> stop     a small piece of it for the interface (Card.luau)
 		Sky.Paint(look, side, pause?) -> canvas        Sky.Sun(look, share?, pause?) -> sun         for tools and specs
 
 	A sky costs about a second of work: 3 ms of a frame while it is waited for, 1 ms when it is for later. Until it is there
@@ -25,6 +26,7 @@ local Rng = require(Packages.Rng)
 local Picture = require(script.Parent.Picture)
 local Brushes = require(script.Brushes)
 local Canvas = require(script.Canvas)
+local Card = require(script.Card)
 local Pen = require(script.Pen)
 local Signs = require(script.Signs)
 local Sun = require(script.Sun)
@@ -62,6 +64,10 @@ function Sky.Paint(look: any, side: number, pause: (() -> ())?): any
 		Signs[look.rule].Paint(canvas, look, rng)
 	end
 	return canvas
+end
+
+function Sky.Card(look: any, az: number, done: (any) -> ()): () -> ()
+	return Card.Get(Sky.Paint, look, az, done)
 end
 
 -- share: of the pixels it is meant to have.

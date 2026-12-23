@@ -16,6 +16,7 @@
 		Stage.Moment(name, where, options)    sound, effect, lens, held picture and buzz in one: "land.giant",
 		                                      "bang", "legendary" ...                                         Moments
 		Stage.World(id, seconds?)             light, sky, dust and music of a world together
+		Stage.Card(id, zone?, az, done) -> stop   a small picture of that sky for the interface
 		Stage.Ahead(id, zone?)                paints that world's sky in the background, before the player gets there
 		Stage.Sound                           :Play :Note :Voice :Loop :Names                    Sound, Sounds, Voices
 		Stage.Band                            :World :Energy :Drop :Hush :Bang :Resume :Section :Hit :Duck      Band
@@ -162,6 +163,10 @@ end
 -- zone: of the Deep Sky
 function Stage.Ahead(id: string, zone: number?)
 	Stage.Light.Sky:Ahead(if zone then Stage.Light.deep(id, zone) else Looks[id])
+end
+
+function Stage.Card(id: string, zone: number?, az: number, done: (any) -> ()): () -> ()
+	return Stage.Light.Sky.Card(if zone then Stage.Light.deep(id, zone) else Looks[id], az, done)
 end
 
 function Stage.Attach(kernel: any)
