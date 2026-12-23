@@ -178,7 +178,8 @@ local function hangSky()
 		if not panel then
 			panel = make.new("Part")
 			panel.Name, panel.Anchored, panel.CastShadow, panel.CanQuery = name, true, false, false
-			panel.Size, panel.Color = Vector3.new(FAR * 2, FAR * 2, 1), Color3.new()
+			-- A little larger than its side of the box: edge to edge a bright hairline shows between two of them.
+			panel.Size, panel.Color = Vector3.new(FAR * 2 + 24, FAR * 2 + 24, 1), Color3.new()
 			panel.Material = roblox.Enum.Material.Neon
 			local gui = make.new("SurfaceGui")
 			gui.Face, gui.LightInfluence = roblox.Enum.NormalId.Back, 0
@@ -202,6 +203,11 @@ end
 function s:Shot(label: string?)
 	if self._painted then
 		hangSky()
+	end
+	-- The things of the kit wear their surfaces, however short the scene has been going on.
+	local world = self.kernel and self.kernel.Core.World
+	if world and world.Kit then
+		world.Kit:Coat()
 	end
 	local shot = self._dump:Shot()
 	shot.label = label or tostring(#shots + 1)
