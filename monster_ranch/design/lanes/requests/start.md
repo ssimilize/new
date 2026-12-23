@@ -22,7 +22,7 @@ a child needs more. "+20 s" adds twenty seconds to each stay. Times of seed 1; t
 
 **What drags: nobody new for twenty minutes.** The longest time without a new pet in the first hour, in all nine runs: NEW 19, 29, 22 minutes, USUAL 20, 21, 20, GOOD 18, 19, 22.
 It is always the same hole: a world gives its common and its uncommon pet within two or three flights, and then its nest only has twins until the next world opens.
-USUAL from 20:00 to 39:26: 26 flights, no world, no pet, no seat; one or two coats. This is where a child leaves. The new rule for the second pet does not touch it.
+USUAL from 20:00 to 39:26: 27 flights, no world, no pet, no seat; one or two coats. This is where a child leaves. The new rule for the second pet does not touch it.
 Proposals, cheapest first; each needs a decision with `fathom decide` because the odds are locked:
 1. Twins fill a visible paw print: the sixth twin in a world brings the line that is missing there (common before rare). Kind, no hidden odds, and it can stand on the nest.
 2. Between Clay and Plush (300 to 1,000 m) and Plush and Foil (1,000 to 3,000 m) one named thing every 250 m or 500 m on the height sign: a toy for the ranch, a keepsake. Milestones has medals for that; they are quiet.
@@ -31,7 +31,7 @@ Proposals, cheapest first; each needs a decision with `fathom decide` because th
 **What runs away: the first ten minutes.** Seven or eight new things in 8:19 (USUAL), designed for 36 minutes. With twenty more seconds at home it is still twice as fast. That is not bad
 in itself (a child decides in the first ten minutes), but the four worlds that come after it then have nothing to give. Not faster at the start: slower is no better either; the hole above is what to fill.
 
-**A good thumb** flies 6,400 to 7,200 m at the end of the hour, the usual one 4,100 to 4,300, a new one 1,400 to 2,300. The good one is 1.6 times as high as the usual one: fine. NEW with seed 2 ends at 1,408 m
+**A good thumb** flies 6,700 to 7,200 m at the end of the hour, the usual one 4,100 to 4,300, a new one 1,400 to 2,300. The good one is 1.6 times as high as the usual one: fine. NEW with seed 2 ends at 1,408 m
 and sees no new record in 37 of 91 flights; in minutes 30 to 60 six records in fourteen or fifteen flights each ten minutes. A record is the main cheer: a "best of today" or "best with this team" would cost nothing.
 
 **Pillar `sky` says a flight takes 45 to 65 s.** Landing to landing is 40 to 43 s, home included, so a flight in the first hour is about 35 s. Either the pillar or `Laws.climbSeconds` is wrong; I would keep the
