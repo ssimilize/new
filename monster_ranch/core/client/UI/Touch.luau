@@ -50,6 +50,7 @@ local HOLD = 0.25
 local STILL = 14 -- a finger that moved less is still a tap
 local RUB = 40
 local REST = 0.15 -- seconds between looks at what is out of sight
+local AFAR, TURNS = 60, 4 -- what is further away (studs) follows the picture every fourth frame only
 
 local things: { [any]: any } = {}
 local fingers: { [any]: any } = {} -- by InputObject, or by the name of a key
@@ -156,6 +157,7 @@ function Touch.Thing(thing: any): () -> ()
 	thing.Modes = thing.Modes or { "ranch" }
 	thing.Order = thing.Order or 0
 	thing.rest = 0
+	thing.skip, thing.seen = 0, nil :: Vector3?
 	Live.Untrack(function()
 		thing.button = Make("TextButton", {
 			Name = thing.Name or "Thing",
@@ -201,8 +203,13 @@ end
 
 local function show(camera: Camera, thing: any, dt: number): Vector3?
 	thing.rest -= dt
-	if thing.rest > 0 and not thing.button.Visible then
-		return nil
+	if not thing.button.Visible then
+		if thing.rest > 0 then
+			return nil
+		end
+	elseif thing.skip > 0 and not thing.pressed then
+		thing.skip -= 1
+		return thing.seen
 	end
 	thing.rest = REST
 	if not usable(thing) then
@@ -236,6 +243,8 @@ local function show(camera: Camera, thing: any, dt: number): Vector3?
 		thing.button.Visible = false
 		return at
 	end
+	thing.seen = at
+	thing.skip = if depth > AFAR then TURNS - 1 else 0
 	thing.button.Visible = true
 	thing.button.Position = UDim2.fromOffset(point.X, point.Y)
 	thing.button.Size = UDim2.fromOffset(pixels, pixels)

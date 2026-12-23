@@ -54,6 +54,27 @@ return function(t)
 	end
 
 	describe("A thing of the world", function()
+		it("is looked at every fourth frame when it is far, in every frame when it is near", function()
+			local c, UI = boot()
+			local far, near = block(c, Vector3.new(0, 5, -80)), block(c, Vector3.new(0, 5, 0))
+			thing(c, UI, far, { Name = "Far" })
+			thing(c, UI, near, { Name = "Near" })
+			local moves = { Far = 0, Near = 0 }
+			for name in moves do
+				local button = c.playerGui:FindFirstChild(name, true)
+				local last = button.Position
+				for _ = 1, 12 do
+					far.Position += Vector3.xAxis
+					near.Position += Vector3.xAxis * 0.1
+					c:Advance(1 / 60, 1 / 60)
+					moves[name] += if button.Position ~= last then 1 else 0
+					last = button.Position
+				end
+			end
+			expect(moves.Near).toBe(12)
+			expect(moves.Far >= 2 and moves.Far <= 6).toBe(true)
+		end)
+
 		it("is touched where it stands, never smaller than a thumb", function()
 			local c, UI = boot()
 			local log = thing(c, UI, block(c, Vector3.new(0, 5, -60)), { Name = "Far" })
