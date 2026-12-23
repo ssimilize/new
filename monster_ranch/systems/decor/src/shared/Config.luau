@@ -40,7 +40,7 @@ return {
 		{ 9, -51, 2 },
 		{ 11, -12, 2 }, -- carrot
 		{ 14, 4, 2 }, -- sprinkler
-		{ 31, -19, 2 }, -- sunflower
+		{ 38, -26, 2 }, -- sunflower
 		{ 47, -36, 3 }, -- scarecrow
 		{ 51.5, -49.5, 10 }, -- the medal shelf (milestones/Config.WALL)
 		{ -3, 51, 5 }, -- treehouse
