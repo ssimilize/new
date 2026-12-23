@@ -74,7 +74,7 @@ return {
 					{ t - s * 15, -24 + low, 0.86 },
 				}
 			end,
-			options = function()
+			options = function(_, i)
 				return {
 					lines = { if i % 2 == 0 then 0.25 else -0.25 },
 					base = low(w, 0.1),

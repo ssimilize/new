@@ -17,6 +17,8 @@ systems/*/preview/*
 !systems/*/preview/*.scene.luau
 !systems/*/preview/make.luau
 !systems/*/preview/preview.json
+# the looks of the hero (systems/hero/tools/view draws them) are written by hand too
+!systems/*/preview/looks/
 
 # local state
 *.log
