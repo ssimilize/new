@@ -143,6 +143,53 @@ return function(t)
 		end)
 	end)
 
+	describe("Around the camera", function()
+		it(
+			"butterflies and the cloud never come close to it, wherever it stands, and stay above the lawn",
+			function()
+				local h, p, c, ranch, parts = Yard.world({ settle = 3 })
+				local things = parts.odd.things
+				local plot = parts.odd.plot
+				local bugs = things.butterflies.list
+				Yard.stand(c, Vector3.new(4, 0, 4))
+				local near, low, met = math.huge, math.huge, 0
+				for index = 1, 240 do
+					-- The camera goes and stands exactly where one of them is, high and low.
+					local who = ({ bugs[1], bugs[2], things.drizzle })[index // 20 % 3 + 1]
+					if index % 20 == 0 then
+						local eye = who.place * Vector3.new(1, if index % 40 == 0 then 0.4 else 1, 1)
+						look(c, plot, eye, eye + Vector3.new(0, 0, -10))
+						met += 1
+					end
+					c:Advance(FRAME * 2, FRAME)
+					local eye = plot:PointToObjectSpace(c.world.workspace.CurrentCamera.CFrame.Position)
+					for _, bug in bugs do
+						near = math.min(near, (bug.place - eye).Magnitude)
+						low = math.min(low, bug.place.Y)
+					end
+					near = math.min(near, (things.drizzle.place - eye).Magnitude - 2)
+				end
+				expect(met).toBe(12)
+				expect(near > 5.9).toBe(true)
+				expect(low >= 0.99).toBe(true)
+				expect(c:Problems()).toEqual({})
+			end
+		)
+
+		it("the round grass is open: nothing the ranch puts there stands on it", function()
+			local h, p, c, ranch, parts = Yard.world({ settle = 3 })
+			-- 20 to the left and 43 ahead of the first look (labs/film)
+			local from, to = Vector3.new(47, 0, 10), Vector3.new(6, 0, -36)
+			local spot = (t.Roblox.CFrame.lookAt(from, to) * CFrame.new(-20, 0, -43)).Position
+			for name, thing in parts.odd.things do
+				if name ~= "mole" and name ~= "gnome" and name ~= "drizzle" and thing.at then
+					local way = (thing.at() - spot) * Vector3.new(1, 0, 1)
+					expect(way.Magnitude > 10).toBe(true)
+				end
+			end
+		end)
+	end)
+
 	describe("Growth", function()
 		it("stands there at once for who has it, and falls from the sky when it is new", function()
 			local h, p, c, ranch, parts = Yard.world({ settle = 2 })

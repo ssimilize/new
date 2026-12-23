@@ -42,4 +42,13 @@ return function(s)
 	shot("scarecrow", Vector3.new(34, 7, -20), Vector3.new(47, 4, -37), 1)
 	me(8, 14, 150)
 	shot("cloud, mole, butterfly", Vector3.new(8, 8, 30), Vector3.new(8, 4, 12), 9)
+	-- The round grass, where pets are looked at and filmed (labs/film), and a camera that stands in a butterfly.
+	me(3.5, -8.8, 200)
+	s:Camera(plot * CFrame.lookAt(Vector3.new(10, 4, 5), Vector3.new(3.5, 2.2, -8.8)), 42)
+	s:Step(0.5)
+	s:Shot("round grass")
+	s:Step(7) -- she holds still: the butterfly sits down
+	shot("butterfly on her head", Vector3.new(7, 6.5, -2), Vector3.new(3.5, 5.4, -8.8), 0.3)
+	local bug = things.butterflies.list[2]
+	shot("camera in a butterfly", bug.place, bug.place + Vector3.new(-4, 0.4, -8), 0.5)
 end

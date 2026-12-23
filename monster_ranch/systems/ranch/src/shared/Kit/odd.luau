@@ -178,7 +178,8 @@ return {
 		return pieces
 	end,
 
-	-- One wing, 1.7 long, from the origin to +x; two of them are a butterfly. White.
+	-- One wing, 1.7 long, from the origin to +x, its big lobe towards -z, with half of the body and one feeler.
+	-- Two of them, the second turned over, are a butterfly. White.
 	["toon/flutter"] = function(make)
 		local Shape = make.Shape
 		local wing = Shape.slab({
@@ -193,6 +194,12 @@ return {
 		wing:Split(function(x, y)
 			return 0.35 - math.sqrt((x - 1) ^ 2 + (y - 0.35) ^ 2)
 		end, GOLD)
+		wing:Add(Shape.tube({ { 0, -0.85, 0 }, { 0, 0.95, 0 } }, function(t)
+			return 0.1 + 0.12 * t
+		end, { sides = 4, colour = 0x4A3550 }):Minor())
+		wing:Add(
+			Shape.tube({ { 0.04, 0.9, 0 }, { 0.45, 1.7, 0 } }, 0.05, { sides = 3, colour = 0x4A3550 }):Minor()
+		)
 		return dress(make, wing:Turn(-90, 0, 0), 1.6, 0.07)
 	end,
 

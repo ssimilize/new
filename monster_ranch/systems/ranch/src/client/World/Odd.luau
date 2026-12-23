@@ -45,6 +45,7 @@ local FLAT = Vector3.new(1, 0, 1)
 local EVERY =
 	{ gnome = 8, duck = 3, drizzle = 2, snail = 4, butterflies = 2, sunflower = 3, scarecrow = 2, mole = 2 }
 local HOT = 4
+local EYE = 6 -- what flies keeps so far away from the camera, or one wing is half the picture
 local WATER = Color3.fromRGB(150, 222, 255)
 
 local function rgb(hex: number): Color3
@@ -110,6 +111,24 @@ function Odd:_burst(name: string, at: Vector3, options: any?)
 end
 
 -- Can the player see this spot of the plot?
+-- Where something that wants to be at `at` may be: not closer to the camera than `room`, and not in the ground.
+function Odd:_clear(at: Vector3, room: number): Vector3
+	local eye = self.plot:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position)
+	local way = at - eye
+	if way.Magnitude >= room then
+		return at
+	end
+	local to = eye + (if way.Magnitude > 0.01 then way.Unit else Vector3.xAxis) * room
+	if to.Y >= 1 then
+		return to
+	end
+	-- Pushed down onto the lawn: the rest of the way goes to the side.
+	local flat = way * FLAT
+	local down = eye.Y - 1
+	local out = math.sqrt(math.max(room * room - down * down, 0))
+	return Vector3.new(eye.X, 1, eye.Z) + (if flat.Magnitude > 0.01 then flat.Unit else Vector3.xAxis) * out
+end
+
 function Odd:_seen(at: Vector3): boolean
 	local camera = workspace.CurrentCamera
 	if not camera then
@@ -317,7 +336,7 @@ end
 -- ─── The carrot ──────────────────────────────────────────────────────────────────────
 
 function THINGS.carrot(self)
-	local spot = Vector3.new(11, 0, -12)
+	local spot = Vector3.new(13, 0, -13) -- outside the round grass, where pets are looked at and filmed
 	local carrot: any = { out = 0, goal = 0, size = 3, icon = "leaf", tugs = 0 }
 	carrot.thing = self:_put("toon/carrot", CFrame.new(spot))
 	if not carrot.thing then
@@ -446,7 +465,7 @@ function THINGS.drizzle(self)
 			end
 		end
 		local to = under(me)
-		cloud.place += (to - cloud.place) * math.min(1, dt * 1.1)
+		cloud.place = self:_clear(cloud.place + (to - cloud.place) * math.min(1, dt * 1.1), EYE + 2) -- it is 2 thick
 		cloud.drop -= dt
 		if cloud.drop <= 0 then
 			cloud.drop = if cloud.glad > 0 then 0.8 else 0.35
@@ -518,9 +537,14 @@ end
 
 function THINGS.butterflies(self)
 	local all: any = { list = {} }
-	for index, tint in { 0xFF9A3C, 0x5CC6FF } do
-		local one: any =
-			{ place = Vector3.new(38 - index * 22, 3, 4 + index * 6), wings = {}, turn = 0, wait = 3 * index }
+	for index, tint in { 0xC4EEFF, 0xFFA94D } do -- the first one sits on heads: light, so its shady side is too
+		local one: any = {
+			place = Vector3.new(38 - index * 22, 3, 4 + index * 6),
+			wings = {},
+			turn = 0,
+			tip = 0,
+			wait = 3 * index,
+		}
 		for side = 1, 2 do
 			one.wings[side] = self:_put(
 				"toon/flutter",
@@ -540,21 +564,32 @@ function THINGS.butterflies(self)
 				Vector3.new(24 * math.sin(t * 0.7) + 14, 3.4 + math.sin(t * 2.3), 20 * math.cos(t * 0.45))
 			-- A head that holds still is a flower.
 			if index == 1 and self.still > 5 then
-				to = me + Vector3.new(0, 2.7, 0)
+				to = me + Vector3.new(0, 3.05, 0)
 			end
 			local way = to - one.place
 			one.sits = way.Magnitude < 0.4 and self.still > 5
-			local step = way * math.min(1, dt * (if index == 1 and self.still > 5 then 2.2 else 0.9))
-			one.place += step
-			if (step * FLAT).Magnitude > 0.004 then
-				one.turn = yaw(Vector3.zero, step)
+			local pull = math.min(1, dt * (if index == 1 and self.still > 5 then 2.2 else 0.9))
+			local place = self:_clear(one.place + way * pull, EYE)
+			local step = place - one.place
+			one.place = place
+			if one.sits then
+				-- It rests with its open wings towards whoever looks; seen from the edge it would be a propeller.
+				local eye = self.plot:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position)
+				local off = (yaw(one.place, eye) - one.turn + math.pi) % (2 * math.pi) - math.pi
+				one.turn += off * math.min(1, dt * 4)
+			elseif (step * FLAT).Magnitude > 0.004 then
+				one.turn = yaw(step, Vector3.zero) -- its big wings, which lie towards -z, go first
 			end
+			one.tip += ((if one.sits then 0.95 else 0) - one.tip) * math.min(1, dt * 4)
 			local flap = if one.sits
-				then 0.9 + 0.3 * math.sin(self.time * 2)
+				then 0.3 + 0.16 * math.sin(self.time * 1.7) -- open, a flat V: closed wings look like a stick
 				else 0.5 + 0.8 * math.sin(self.time * 17 + index)
-			local at = self.plot * CFrame.new(one.place) * CFrame.Angles(0, one.turn, 0)
+			local at = self.plot
+				* CFrame.new(one.place)
+				* CFrame.Angles(0, one.turn, 0)
+				* CFrame.Angles(one.tip, 0, 0)
 			one.wings[1]:PivotTo(at * CFrame.Angles(0, 0, flap))
-			one.wings[2]:PivotTo(at * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(0, 0, flap))
+			one.wings[2]:PivotTo(at * CFrame.Angles(0, 0, math.pi - flap)) -- turned over, so both are the same way round
 		end
 	end
 	return all
