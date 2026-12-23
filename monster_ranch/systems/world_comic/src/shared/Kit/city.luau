@@ -310,6 +310,16 @@ return {
 							0.06
 						)
 					)
+					cell:Add(
+						Ink.poly(
+							Shape,
+							if row * side > 0
+								then Ink.burst(9, 5, 3, 4, 1.4)
+								else Shape.Outline.star(5, 4.8, 2.2, 0),
+							if row * side > 0 then Ink.RED else Ink.VIOLET,
+							0.12
+						)
+					)
 					more:Add(cell:Turn(-90, 0, 0):Move(side * 11.4, -0.1, row * 7):Turn(0, 0, side * 5))
 				end
 			end

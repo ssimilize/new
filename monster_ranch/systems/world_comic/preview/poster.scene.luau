@@ -10,7 +10,7 @@ return function(s)
 
 	-- Everything hangs in front of one lens: x right, y up, z towards it.
 	local eye = CFrame.new(300, 1000, 60)
-		* CFrame.Angles(0, math.rad(20), 0)
+		* CFrame.Angles(0, math.rad(-3), 0)
 		* CFrame.Angles(math.rad(16), 0, 0)
 	local function put(name: string, x: number, y: number, z: number, scale: number, turn: any?, colour: any?)
 		local flat = CFrame.fromMatrix(
@@ -39,7 +39,7 @@ return function(s)
 	put("comet_body", x, y, z, BIG)
 	put("comet_head", x, y + 58 * BIG, z, BIG, turn(6, 0, 5))
 	put("comet_arm", x + 14.5 * BIG, y + 54 * BIG, z, BIG, turn(0, 0, -6))
-	put("storey_one", x, y - 60 * 1.5, z, 1.5, turn(6, -24, 0))
+	put("storey_one", x, y - 60 * 1.5, z, 1.5, turn(6, 66, 0))
 
 	-- The city: houses and bangs.
 	put("block", -150, -205, -330, 2.2, turn(0, 24, 0))

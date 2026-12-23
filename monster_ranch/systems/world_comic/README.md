@@ -21,6 +21,7 @@ colours a comic is printed in: cyan, pink, yellow.
 - What a bubble says comes from the flight itself (`Moments.Flight`, filled in `init`): hit, row broken, long row, or else that it is fast. One shout, once the title of the day is gone: more cannot be read in two seconds. Every line is in `Text.luau` in Spanish and Portuguese.
 - The lid's page moves to where the way comes through (`shift` in `Pages`): up there it is not on the circle of the floor.
 - Panels, plugs and the tower have drawings on top as well: that is what one sees on the way home.
+- A bang in the air is flat, so it turns to the flyer all the time (`face` in `Place`). What is seen from every side carries no word: "WOW!" upside down is "MOM!".
 - Own heroes only: no known mask, letter on a chest, city, sound word in a known form.
 
 **Look at it:** `python tools/shot.py world_comic/<scene> --strip 3 --size 1136x640`. Scenes: `gallery` (heroes, items), `city`, `paper` (pages, floor, hand), `climb`, `dive`, `poster` (`--strip 0 --size 1024x1024`).

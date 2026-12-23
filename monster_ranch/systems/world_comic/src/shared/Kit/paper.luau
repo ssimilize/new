@@ -10,7 +10,7 @@ local Ink = require(script.Parent.Parent.Ink)
 type Any = any
 
 local HOLE = { points = 11, outer = 37, inner = 27, seed = 3 }
-local SKIN, SLEEVE = 0xFFC9A3, Ink.BLUE
+local SKIN, SLEEVE = 0xFFDCC0, Ink.BLUE
 
 -- A piece of a ring, corners cut: from, to = radius; half = half its angle in degrees. Its middle is 0.
 local function sector(from: number, to: number, half: number, steps: number): { { number } }
@@ -69,7 +69,7 @@ local function plug(word: string, one: any, two: any): any
 		local shape = Shape.slab(hole, 2, { colour = two }):Calm(0.9)
 		shape:Add(Ink.poly(Shape, Ink.burst(12, 25, 17, 8, 1.2), Ink.INK, 1.15))
 		shape:Add(Ink.poly(Shape, Ink.burst(12, 23.4, 15.6, 8, 1.2), one, 1.4))
-		shape:Add(Ink.word(Shape, word, 15, Ink.PAPER):Turn(0, 0, 8), 0, 0, 1.8)
+		shape:Add(Ink.word(Shape, word, 15, Ink.PAPER):Turn(0, 0, 98), 0, 0, 1.8) -- upright for who comes up the way
 		-- From above it is a bang with a star, like the panels beside it.
 		local top = Ink.poly(Shape, Ink.burst(12, 25, 17, 8, 1.2), Ink.INK, 1.15)
 		top:Add(Ink.poly(Shape, Ink.burst(12, 23.4, 15.6, 8, 1.2), one, 1.4))
@@ -105,7 +105,13 @@ return {
 		return Ink.comet(Shape, 46, Ink.YELLOW, Ink.PAPER)
 	end),
 	["comic/pane_bang"] = pane(197, 327, 14.3, Ink.RED, Ink.ORANGE, function(Shape)
-		return Ink.bang(Shape, 27, "WOW!", Ink.CYAN, Ink.YELLOW, 21, 1)
+		-- No word: one sees this panel from every side, and "WOW!" upside down is "MOM!".
+		local out = Ink.poly(Shape, Ink.burst(13, 28, 19, 21, 1.36), Ink.INK, 0)
+		out:Add(Ink.poly(Shape, Ink.burst(13, 26.4, 17.6, 21, 1.36), Ink.YELLOW, 0.25))
+		out:Add(Ink.poly(Shape, Ink.burst(11, 20, 13.5, 61, 1.36), Ink.CYAN, 0.5))
+		out:Add(Ink.poly(Shape, Shape.Outline.star(5, 14, 6.5, 0), Ink.INK, 0.75))
+		out:Add(Ink.poly(Shape, Shape.Outline.star(5, 11, 5, 0), Ink.PAPER, 1))
+		return out
 	end),
 	["comic/pane_in"] = pane(70, 191, 25, Ink.YELLOW, 0xFFEE96, function(Shape)
 		-- Somebody looks through his mask at whoever comes from below.
@@ -272,7 +278,7 @@ return {
 			end
 			shape:Add(finger(Shape, { { 17, 41, -4 }, { 7, 37, -3 }, { 0, 30, 2 } }, 3.9))
 			shape:Add(sleeve(Shape):Turn(0, 0, -42), 27, 41, -5)
-			return Ink.make(make, shape, { line = 0.8 })
+			return Ink.make(make, shape, { line = 0.8, level = -0.4 }) -- one looks at it from its dark side
 		end,
 	},
 	["comic/hand_thumb"] = {
@@ -290,7 +296,7 @@ return {
 			end
 			shape:Add(finger(Shape, { { 2, 6, 2 }, { -2, 15, 3 }, { -4, 23, 2 }, { -6, 29, 1 } }, 4.1))
 			shape:Add(sleeve(Shape):Turn(0, 0, -98), 13, -2, -1)
-			return Ink.make(make, shape, { line = 0.8 })
+			return Ink.make(make, shape, { line = 0.8, level = -0.4 }) -- one looks at it from its dark side
 		end,
 	},
 }

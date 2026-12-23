@@ -38,17 +38,19 @@ end
 local function near(place: Any)
 	local rng = place.Rng
 	local count = place:Few(math.floor(place.Height / 50))
+	place.Data.bangs = {}
 	for index = 1, count do
 		local size = rng:Float(0.95, 1.25)
 		local share = 0.06 + (index - 0.5) / count * 0.72
 		local cframe = place:At(share, index * 0.382 + 0.1, rng:Float(112, 170 - 20 * size))
 		if index % 4 == 0 then
 			-- A bang on its own, big, on the beat.
-			place:Put("comic/bang_" .. BANGS[(index // 4) % 3 + 1], cframe, {
+			local thing, life = place:Put("comic/bang_" .. BANGS[(index // 4) % 3 + 1], cframe, {
 				scale = size * 1.7,
 				shadow = false,
 				live = { breathe = 0.09, sway = 6, period = 1, phase = index * 0.3, far = 700 },
 			})
+			table.insert(place.Data.bangs, { thing = thing, life = life, at = cframe.Position })
 			continue
 		end
 		place:Put("comic/book", cframe, {
@@ -95,6 +97,17 @@ local function far(place: Any)
 	end
 end
 
+-- A bang is flat: from its edge it is a stick, from behind a black hole. So it always shows its front to the flyer.
+local function face(place: Any)
+	local eye = place:Eye()
+	for _, bang in place.Data.bangs or {} do
+		local to = eye - bang.at
+		if bang.thing.Parent and to.Magnitude < 700 and Vector3.new(to.X, 0, to.Z).Magnitude > 1 then
+			bang.life:Move(CFrame.lookAt(bang.at, eye) * CFrame.Angles(0, math.pi, 0))
+		end
+	end
+end
+
 local Pack
 local function step(place: Any, beat: number, dt: number?)
 	if Pack.Bang then
@@ -112,6 +125,7 @@ local function step(place: Any, beat: number, dt: number?)
 			Pack.Bang = false
 		end
 	end
+	face(place)
 	Comet.Step(place, beat, dt or 1 / 60)
 end
 

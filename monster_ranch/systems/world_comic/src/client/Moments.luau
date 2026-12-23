@@ -274,10 +274,10 @@ local artist = {
 -- { side, up, ahead, who, scale }
 local FRIENDS = {
 	{ -1, 6, 60, "fly_cat", 2.6 },
-	{ -1.35, -24, 96, "fly_bear", 2.6 },
-	{ -1.7, 34, 120, "fly_bear", 2.4 },
+	{ -2.2, -44, 100, "fly_bear", 2.6 },
+	{ -2.5, 66, 120, "fly_bear", 2.4 },
 	{ 0.9, 40, 78, "fly_cat", 2.2 },
-}
+} -- seen from behind the flyer none of them hides another
 local escort = {
 	name = "escort",
 	at = 0.5,
@@ -288,6 +288,11 @@ local escort = {
 		local right = at.cframe.RightVector
 		at.data.side = if right:Dot(at.cframe.Position * Vector3.new(1, 0, 1)) > 0 then 1 else -1
 		place:Clear((at.cframe * CFrame.new(at.data.side * 120, 0, -80)).Position, 130)
+		-- No house right behind them.
+		for ahead = 0.35, 1.05, 0.35 do
+			local cframe = way:Down(at.t + ahead)
+			place:Clear((cframe * CFrame.new(at.data.side * 90, 0, 0)).Position, 110)
+		end
 		at.data.friends = {}
 		for index, row in FRIENDS do
 			at.data.friends[index] = place:Put("comic/" .. row[4], AWAY, { scale = row[5], shadow = false })

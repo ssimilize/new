@@ -291,7 +291,7 @@ return {
 					return lock[2] * (1 - t) ^ 0.85 + 0.25
 				end, { sides = 8, smooth = 3, cap = "point", colour = 0xFF5A1F }))
 			end
-			return Ink.make(make, body, { line = 0.95, more = more })
+			return Ink.make(make, body, { line = 0.95, more = more, level = -0.3 }) -- or its dots look like a beard
 		end,
 	},
 
