@@ -4,6 +4,15 @@
 ]]
 local Brush = require(script.Parent.Parent.Brush)
 
+-- One colour a triangle: paint laid on with a knife, not mist.
+local function knife(shape)
+	local c = shape.c
+	for i = 1, #c, 3 do
+		c[i + 1], c[i + 2] = c[i], c[i]
+	end
+	return shape
+end
+
 -- A picture lying on its back: linen `w` by `h`, face up at 0. free = radius of a hole torn into its middle.
 -- season = nil: its own summer; or { sky = four colours, land = two, tree = colour }.
 local function canvas(make, w, h, free, seed, season)
@@ -32,8 +41,8 @@ local function canvas(make, w, h, free, seed, season)
 				return if river
 					then 0x6FB8EE
 					else mix(
-						0x3E8F55,
-						0xC8D85A,
+						look.land[1],
+						look.land[2],
 						math.clamp(0.5 + wave * 1.6 + math.sin(u * 30 + v * 22) * 0.3, 0, 1)
 					)
 			elseif far < 0.1 then
@@ -58,6 +67,7 @@ local function canvas(make, w, h, free, seed, season)
 		end
 		return mix(colour, 0xD9BE92, 0.5 + 0.5 * math.sin(x * 1.2) * math.sin(z * 1.2))
 	end)
+	knife(linen)
 	local out = Shape.new()
 	if free > 0 then
 		-- Only the triangles outside of the hole stay.
@@ -236,6 +246,7 @@ return {
 			body:Paint(0x3E86D8, function(x, _, z)
 				return math.sin(math.atan2(z, x) * 2 + math.sqrt(x * x + z * z) * 0.08) < -0.55
 			end)
+			knife(body)
 			local face = Shape.new()
 			local drops = {
 				{ 4, 10, 15, 46, 0xE4572E, "laugh" },

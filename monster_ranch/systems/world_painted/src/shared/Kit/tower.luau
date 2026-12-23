@@ -45,7 +45,7 @@ local function painted(make, tones, accents, o)
 	return Brush.paint(make, body, {
 		unit = 62,
 		seed = o.seed,
-		strokes = 56,
+		strokes = 48,
 		size = 0.27,
 		tones = tones,
 		drips = 3,
@@ -61,8 +61,8 @@ return {
 			local out = trunk(make.Shape, 0x8A5A44, { 0xE4572E, 0xF6C445, 0x3E86D8 })
 			return Brush.paint(make, out, {
 				unit = 42,
-				strokes = 48,
-				size = 0.5,
+				strokes = 40,
+				size = 0.54,
 				accents = { 0x5B3A6B, 0xE8A05A, 0x3E8F7B },
 				flow = function(x, _, z)
 					return -z * 0.02, 1, x * 0.02

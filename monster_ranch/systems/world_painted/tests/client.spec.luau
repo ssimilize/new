@@ -39,10 +39,6 @@ return function(t)
 			top = top,
 		})
 	end
-	local function floor(c): number
-		return c:require(c.world.game:GetService("ReplicatedStorage").Content.Laws).floorStuds(PLACE)
-	end
-
 	describe("Painted Forest", function()
 		it(
 			"stands in full with its moments with at most 320 parts, as a silhouette with at most 12",

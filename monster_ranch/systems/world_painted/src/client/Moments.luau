@@ -114,7 +114,7 @@ do
 		table.insert(CAT, { at = V(x, y, 0), size = size, colour = tone, eye = eye })
 	end
 	-- Half of the outline, from the chin to between the ears; the other half is its mirror.
-	local HALF = { { 14, -50 }, { 40, -40 }, { 57, -14 }, { 60, 18 }, { 63, 72 }, { 36, 53 }, { 13, 51 } }
+	local HALF = { { 14, -50 }, { 40, -40 }, { 57, -14 }, { 60, 16 }, { 60, 62 }, { 36, 47 }, { 13, 45 } }
 	for _, side in { -1, 1 } do
 		for _, p in HALF do
 			add(side * p[1], p[2], 1.35, GOLD)
@@ -134,8 +134,8 @@ do
 	end
 end
 local DUSK = {
-	exposure = -0.9,
-	bright = 0.8,
+	exposure = -0.55,
+	bright = 1,
 	tint = colour(0xB4C0FF),
 	colour = 0.1,
 	bloom = 0.9,
@@ -156,7 +156,7 @@ local fireflies = {
 		data.frame = straight(at) * CFrame.Angles(0, math.pi, 0)
 		place:Own(function()
 			if data.dusk then
-				data.dusk:Release(0.5)
+				data.dusk:Release(0.35)
 				data.dusk = nil
 			end
 		end)
@@ -176,10 +176,10 @@ local fireflies = {
 		local data = at.data
 		local form = smooth((since + 3.6) / 1.1) * (1 - smooth((since - 0.25) / 0.7))
 		-- Dusk falls, or nobody would see them.
-		if since < 0.1 and place:Eye().Y > place.Floor + 6 then
+		if since < -0.15 and place:Eye().Y > place.Floor + 6 then
 			data.dusk = data.dusk or place.Stage.Light:Push("painted.dusk", DUSK, 0.35)
 		elseif data.dusk then
-			data.dusk:Release(0.5)
+			data.dusk:Release(0.35)
 			data.dusk = nil
 		end
 		-- When all are in their places, the line between them lights up.
@@ -317,7 +317,7 @@ local birds = {
 				local s = since * data.speed * 0.55 + (index - 7) * 24
 				local on = data.way:Ahead(data.t, s)
 				local a = index * 1.9 + since * (if index % 2 == 0 then 0.5 else -0.4)
-				local r = 42 + 5 * (index % 3)
+				local r = 50 + 5 * (index % 3)
 				local spot = (on * CFrame.new(math.cos(a) * r, math.sin(a) * r, 0)).Position
 				flap = 0.6 * math.sin(beat * math.pi + index)
 				cframe = CFrame.lookAt(spot, spot - on.LookVector, on.UpVector)

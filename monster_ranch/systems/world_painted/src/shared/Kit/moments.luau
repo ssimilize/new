@@ -198,7 +198,7 @@ return {
 		make = function(make)
 			local Shape = make.Shape
 			local half =
-				{ { 14, -50 }, { 40, -40 }, { 57, -14 }, { 60, 18 }, { 63, 72 }, { 36, 53 }, { 13, 51 } }
+				{ { 14, -50 }, { 40, -40 }, { 57, -14 }, { 60, 16 }, { 60, 62 }, { 36, 47 }, { 13, 45 } }
 			local round = {}
 			for i, p in half do
 				round[i] = { p[1], p[2], 0 }

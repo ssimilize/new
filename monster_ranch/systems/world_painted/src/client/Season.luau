@@ -113,7 +113,8 @@ function Season.Step(place: Any, dt: number)
 	if not best then
 		return
 	end
-	data.wait = PER
+	-- Who comes from above gets it finished.
+	data.wait = if eye.Y > best.cframe.Position.Y then PER / 2 else PER
 	best.drawn, best.washed = false, nil
 	best.season = Season.at(place, best.share)
 	Season._show(place, best)
