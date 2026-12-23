@@ -73,3 +73,5 @@ It counts triangles and knows nothing of glass, so what is see-through (perhaps 
 
 To use it: copy the spec, change the line `PACK, PLACE, FOLDER`; the pack needs `Moments.Force`, or drop that line. One cure for all would be to
 hold the breath about 0.4 s before the floor instead of in it (systems/worlds): not tried.
+
+Done by effects (23 Dec): 1 (clay lags at most 1.2 studs; cue `Flight.Free { hazard }`) and 2 (lumps fall onto `clay/print`, yarn rolls across).

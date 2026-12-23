@@ -31,3 +31,5 @@ The client already reads it and uses the same numbers while the row is missing.
 
 Decided by the lead: an egg keeps its draw unless it is the line that already lives on the ranch alone; only then it becomes the uncommon line of its
 nest (`Rules.twin`, `Rules.odds`). Shell, ladder and book say so.
+
+Done by effects (23 Dec): 1 (only `flight.cell` is drawn) and 3 (nothing to do); 2 was solved in `Critters/Picture`: what hangs about her is not measured.

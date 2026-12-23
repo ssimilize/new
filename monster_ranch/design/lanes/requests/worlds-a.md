@@ -19,3 +19,5 @@ together. Nothing of Toon or Jelly was added for it (their second moments have n
 
 Worlds pick by the height of the flight (`Moments.Pick(way, act, count)`), as Clay and Plush do: other flights show other plays, and watchers see the
 same. If `Sky.way` carried `Seed`, a flight of exactly the same height would differ too: one line in each `Pick`.
+
+Done by effects (23 Dec): 1, five stars on the measured arc of the throw. A floor with a lid: the flyer's run-up plays during the breath, the hit is its end, the camera hangs the flyer below the name.
