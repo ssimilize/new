@@ -76,7 +76,13 @@ for _, system in ReplicatedStorage.Systems:GetChildren() do
 		end
 		for _, file in slot:GetChildren() do
 			if file:IsA("ModuleScript") then
-				add(slot.Name, file.Name, (require :: any)(file))
+				-- One broken file is one piece less, never a hero less.
+				local fine, piece = pcall(require :: any, file)
+				if fine and type(piece) == "table" then
+					add(slot.Name, file.Name, piece)
+				else
+					warn("[HeroStudio] left out " .. slot.Name .. "/" .. file.Name .. ": " .. tostring(piece))
+				end
 			end
 		end
 	end

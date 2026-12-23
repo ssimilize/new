@@ -8,8 +8,11 @@
 		state:Put(path)             on, or off again when she wears it and may do without
 		state:Colour(part, n)       state:Palette(parts, row)       state:Dice()      state:Undo()     state:Set(set)
 		state:Owns(path)            Live-aware        state:Borrowed() -> { row }     what she only tries on
+		state:Wear(n)               the outfit of hanger n; an empty hanger takes what she wears now. Tells the server
+		state:Keep()                what she wears goes to its hanger on the server, if it is another than before
+		state:Near(path)            Live-aware
 		state:Code()                the look as it will be kept: without what is borrowed
-		state.Changed               signal (what, row?): "put" "off" "colour" "dice" "undo" "set"
+		state.Changed               signal (what, row?): "put" "off" "colour" "dice" "undo" "set" "wear"
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -37,6 +40,7 @@ function State.new(ctx: any): any
 		ctx = ctx,
 		Save = save,
 		Look = Live.Value(Rules.look(peek(save))),
+		On = Live.Value(peek(save).on),
 		Page = Live.Value("outfit"),
 		Slot = Live.Value("top"),
 		Paint = Live.Value(nil :: string?),
@@ -156,6 +160,47 @@ function State:Borrowed(): { any }
 		end
 	end
 	return out
+end
+
+function State:Near(path: string): boolean
+	local decor = self.ctx:Get("Decor")
+	local highest = self.ctx:Use("profile.Worlds.open")() or 1
+	return Rules.near(self.Save(), path, if decor then decor:Hearts() else 0, highest)
+end
+
+function State:Keep()
+	local save = peek(self.Save)
+	local code = self:Code()
+	if save and code ~= Look.code(Rules.look(save)) then
+		task.spawn(function()
+			self.ctx.Net:Request("Save", { outfit = peek(self.On), code = code })
+		end)
+	end
+end
+
+function State:Wear(n: number)
+	if n == peek(self.On) then
+		return
+	end
+	self:Keep()
+	local save = peek(self.Save)
+	local hung = save.looks[n] and Look.read(save.looks[n])
+	self.On(n)
+	if hung then
+		self:_set(Look.clean(hung, Rules.can(save)), "wear")
+		task.spawn(function()
+			self.ctx.Net:Request("Wear", { outfit = n })
+		end)
+	else
+		local code = self:Code()
+		self.Changed:Fire("hang")
+		task.spawn(function()
+			self.ctx.Net:Request("Save", { outfit = n, code = code })
+		end)
+	end
+	-- What was tried before belongs to another hanger.
+	table.clear(self.undo)
+	self.Depth(0)
 end
 
 function State:Code(): string

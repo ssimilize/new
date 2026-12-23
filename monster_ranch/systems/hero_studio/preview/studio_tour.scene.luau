@@ -1,0 +1,23 @@
+-- Every page once, in one run: tops, paint, hair, wings, sets.
+return function(s)
+	local play =
+		require(game:GetService("ReplicatedStorage").Systems.HeroStudio.Gallery)(s, { page = "outfit" })
+	play.wait(1.4)
+	s:Shot("outfit")
+	play.click("Paint", 0.4)
+	play.click("Palette_7", 1.2)
+	play.wait(0.4)
+	s:Shot("paint")
+	play.click("Paint", 0.3)
+	play.click("Page_hair", 0.8)
+	play.click("Piece_hair_starfall", 1)
+	play.wait(0.6)
+	s:Shot("hair")
+	play.click("Page_back", 0.8)
+	play.click("Piece_wings_starfeather", 1)
+	play.wait(0.8)
+	s:Shot("wings")
+	play.click("Page_sets", 1)
+	play.wait(0.8)
+	s:Shot("sets")
+end

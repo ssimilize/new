@@ -6,5 +6,7 @@ return {
 	off = { "Gulp. Gone!", "Tasty!", "I will keep it warm." },
 	dice = { "Bleargh! Look what came up!", "Surprise from my belly!", "I shook myself for you!" },
 	set = { "The whole set! I am so full!", "Now THAT is a hero." },
+	wear = { "I pressed it with my tongue!", "One of my favourites!" },
+	hang = { "A copy on a new hanger!", "Hung up. Now change it!" },
 	keep = { "Not that one, it is cold outside!", "Pick another one first." },
 } :: { [string]: { string } }

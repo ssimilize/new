@@ -9,7 +9,12 @@ return function(s, options)
 	})
 	s:Step(0.3)
 	local own = c.kernel:Get("HeroStudio")
-	own:Open(o.page)
+	require(own.Portrait).Budget = 0.5 -- a full PC draws a frame in seconds
+	if o.first then
+		own:First()
+	else
+		own:Open(o.page)
+	end
 	local Portrait = require(own.Portrait)
 	local play = { c = c, h = h, own = own }
 	-- Until every photo hangs there.
@@ -24,6 +29,13 @@ return function(s, options)
 		s:Step(0.4)
 	end
 	function play.click(name, seconds)
+		local line = c.playerGui:FindFirstChild("Line", true)
+		for at = 0, if line then line.CanvasSize.X.Offset else 0, 90 do
+			if c.playerGui:FindFirstChild(name, true) then
+				break
+			end
+			line.CanvasPosition = Vector2.new(at, 0)
+		end
 		c:Click(c.playerGui:FindFirstChild(name, true))
 		s:Step(seconds or 0.6)
 	end

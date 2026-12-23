@@ -18,7 +18,7 @@ local Slots = require(shared.Slots)
 
 local Figure = Wear.Figure
 
-local Portrait = {}
+local Portrait = { Budget = 0.003 } -- seconds a frame
 
 -- What stands beside a piece in its picture; the rest of the outfit is left out, it only costs.
 local BESIDE = {
@@ -33,7 +33,7 @@ local VIEWS = {
 	head = { 4.15, 11.5, 24, 4 },
 	face = { 3.85, 9, 10, 2 },
 	eyes = { 3.75, 7, 0, 0 },
-	chest = { 2.35, 10, 24, 4 },
+	chest = { 2.7, 12, 22, 4 },
 	legs = { 1.35, 9.5, 28, 5 },
 	feet = { 0.55, 7.2, 38, 14 },
 	back = { 3.2, 19, 155, 6 },
@@ -87,7 +87,7 @@ end
 local function rest(): () -> ()
 	local began = os.clock()
 	return function()
-		if os.clock() - began > 0.003 then
+		if os.clock() - began > Portrait.Budget then
 			RunService.Heartbeat:Wait()
 			began = os.clock()
 		end

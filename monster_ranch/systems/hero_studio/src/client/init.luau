@@ -5,6 +5,8 @@
 	Cues      Changed { userId, look }, Open { boolean }
 	API       HeroStudio:Look(userId?) -> look for Hero.New      the same table for the same look
 	          HeroStudio:Open(page?)                             opens the studio
+	          HeroStudio:First(done?)                            "Who are you?", forty seconds; done() when it is closed
+	          HeroStudio:New() -> boolean                        has never chosen: First is still to come
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,7 +16,7 @@ local Rules = require(shared.Rules)
 
 local Icons = require(script.Icons)
 
-local HeroStudio = { Name = "HeroStudio", Screens = { "Studio" }, Portrait = script.Portrait } :: any
+local HeroStudio = { Name = "HeroStudio", Screens = { "Studio", "First" }, Portrait = script.Portrait } :: any
 
 local ctx: any
 
@@ -41,16 +43,30 @@ end
 
 -- The studio closes: what she wears and owns goes to the server, what was only borrowed stays with Gulp.
 function HeroStudio:Leave()
-	local state = self.State
-	if not state then
-		return
+	if self.State then
+		self.State:Keep()
 	end
+end
+
+function HeroStudio:New(): boolean
 	local save = ctx.Store:Get("profile.HeroStudio")
-	local code = state:Code()
-	if save and code ~= Look.code(Rules.look(save)) then
-		task.spawn(function()
-			ctx.Net:Request("Save", { outfit = save.on, code = code })
-		end)
+	return save ~= nil and not save.first
+end
+
+local after: (() -> ())? = nil
+function HeroStudio:First(done: (() -> ())?)
+	after = done
+	ctx.Router:Open("First")
+end
+
+function HeroStudio:Chose(look: any)
+	local done = after
+	after = nil
+	task.spawn(function()
+		ctx.Net:Request("Save", { outfit = 1, code = Look.code(look) })
+	end)
+	if done then
+		task.spawn(done)
 	end
 end
 

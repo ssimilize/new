@@ -2,8 +2,8 @@
 	Line: a clothes line. Things hang on ropes by a peg and swing when the line is pulled; two or three ropes, one finger.
 	Only what is seen exists, so a hundred hats cost as much as eight.
 
-		Line({ UI, Items = live list, Key = fn(item), Cell = Vector2, Rows = live number, Height = live number, Width = live number,
-		       Build = fn(item) -> GuiObject,     what hangs there; it ends when it leaves the screen
+		Line({ UI, Items = live list, Key = fn(item), Cell = Vector2 or live, Rows = live number, Height = live number, Width = live number,
+		       Build = fn(item, kick, cell) -> GuiObject,     what hangs there; it ends when it leaves the screen
 		       Peg = fn(item) -> Color3 or Live, Name, Rope = Color3, Again = live anything: from the beginning when it changes })
 ]]
 
@@ -15,7 +15,12 @@ local AHEAD = 40
 return function(props: any): any
 	local UI = props.UI
 	local Make, Motion = UI.Make, UI.Motion
-	local cell = props.Cell
+	local size = if typeof(props.Cell) == "Vector2"
+		then function()
+			return props.Cell
+		end
+		else props.Cell
+	local cell = Vector2.new(78, 92)
 	local items, rows, width = props.Items, props.Rows, props.Width
 	local cells: { [any]: any } = {}
 	local swing, pull, last, lean = 0, 0, 0, 0
@@ -62,6 +67,13 @@ return function(props: any): any
 
 	local function fill()
 		local list, across = items(), rows()
+		if size() ~= cell then -- all of them again, larger or smaller
+			cell = size()
+			for key, entry in cells do
+				entry.stop()
+				cells[key] = nil
+			end
+		end
 		local left = scroller.CanvasPosition.X - AHEAD
 		local right = scroller.CanvasPosition.X + width() + AHEAD
 		local seen = {}
@@ -88,7 +100,7 @@ return function(props: any): any
 							props.Build(item, function(speed: number)
 								entry.speed = speed
 								wake()
-							end),
+							end, cell),
 							Make("Frame", {
 								Name = "Peg",
 								Size = UDim2.fromOffset(9, 20),
@@ -166,9 +178,10 @@ return function(props: any): any
 		rows()
 		width()
 		props.Height()
+		size()
 	end, function()
-		scroller.CanvasSize = UDim2.fromOffset(math.ceil(#items() / rows()) * cell.X, 0)
 		fill()
+		scroller.CanvasSize = UDim2.fromOffset(math.ceil(#items() / rows()) * cell.X, 0)
 	end)
 	scroller:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
 		local x = scroller.CanvasPosition.X

@@ -29,12 +29,12 @@ local TAN = math.tan(math.rad(LENS / 2))
 -- is Gulp: she shows her back herself, turn = degrees.
 local VIEWS = {
 	whole = { at = 2.85, far = 13.6, yaw = 0, up = 4, turn = 0 },
-	head = { at = 3.95, far = 8.4, yaw = 16, up = 3, turn = 0 },
-	face = { at = 3.75, far = 6.8, yaw = 6, up = 1, turn = 0 },
-	eyes = { at = 3.65, far = 5.4, yaw = 0, up = 0, turn = 0 },
-	chest = { at = 2.4, far = 9.6, yaw = 14, up = 4, turn = 0 },
-	legs = { at = 1.7, far = 9.6, yaw = 18, up = 5, turn = 0 },
-	feet = { at = 1.1, far = 8, yaw = 26, up = 10, turn = 0 },
+	head = { at = 3.65, far = 10.4, yaw = 7, up = 3, turn = 0 },
+	face = { at = 3.77, far = 8.8, yaw = 5, up = 1, turn = 0 },
+	eyes = { at = 3.8, far = 6.8, yaw = 0, up = 0, turn = 0 },
+	chest = { at = 2.4, far = 9.6, yaw = 6, up = 4, turn = 0 },
+	legs = { at = 1.7, far = 9.6, yaw = 9, up = 5, turn = 0 },
+	feet = { at = 1.1, far = 8, yaw = 14, up = 10, turn = 0 },
 	back = { at = 2.9, far = 13, yaw = 0, up = 5, turn = 148 },
 }
 
@@ -265,12 +265,15 @@ function Room:_film(dt: number): (CFrame, number)
 	local size = if camera then camera.ViewportSize else Vector2.new(568, 320)
 	local ratio = size.X / math.max(1, size.Y)
 	local far = eye.far * math.max(1, 1.5 / ratio)
+	-- She stands beside the middle of the picture, so the camera turns as much the other way: it looks straight into her face,
+	-- and what is behind her, Gulp, stays behind her instead of sliding under the board.
+	local aside = (0.5 - eye.share) * 2 * TAN * ratio
 	local turn = HOME
 		* STAND
 		* CFrame.new(0, eye.at, 0)
-		* CFrame.Angles(0, rad(eye.yaw), 0)
+		* CFrame.Angles(0, rad(eye.yaw) - math.atan(aside), 0)
 		* CFrame.Angles(rad(-eye.up), 0, 0)
-	return turn * CFrame.new((0.5 - eye.share) * 2 * far * TAN * ratio, 0, far), LENS
+	return turn * CFrame.new(aside * far, 0, far), LENS
 end
 
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────

@@ -293,6 +293,9 @@
 					"WorldJelly": {
 						"$path": "systems/world_jelly/src/client"
 					},
+					"WorldKaiju": {
+						"$path": "systems/world_kaiju/src/client"
+					},
 					"WorldMoon": {
 						"$path": "systems/world_moon/src/client"
 					},

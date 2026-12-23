@@ -12,6 +12,7 @@ local Live = require(ReplicatedStorage.Packages.Live)
 local Worlds = require(ReplicatedStorage.Content.Worlds)
 local shared = ReplicatedStorage.Systems.HeroStudio
 local Colours = require(shared.Colours)
+local Config = require(shared.Config)
 local Look = require(shared.Look)
 local Rows = require(shared.Rows)
 local Rules = require(shared.Rules)
@@ -20,6 +21,7 @@ local Slots = require(shared.Slots)
 
 local client = script.Parent.Parent
 local Line = require(client.Line)
+local Photo = require(client.Photo)
 local Portrait = require(client.Portrait)
 local Room = require(client.Room)
 local State = require(client.State)
@@ -160,7 +162,7 @@ return {
 				elseif row and Slots.ById[row.slot].kind == "fx" and what == "put" then
 					room:Effect(row.path)
 					room:Pose("power", "power", 1.6)
-				elseif what == "put" or what == "set" then
+				elseif what == "put" or what == "set" or what == "wear" or what == "hang" then
 					room:Bite()
 					room:Pose(if what == "set" then "star" else "cheer", "joy", 1.1)
 				elseif what == "dice" then
@@ -215,79 +217,12 @@ return {
 				end)
 			end)
 
-			local function picture(path: string): any
-				local frame = Make("ViewportFrame", {
-					Name = "Picture",
-					Size = UDim2.fromScale(1, 1),
-					ZIndex = 2,
-					Ambient = Color3.fromRGB(190, 186, 200),
-					LightColor = Color3.fromRGB(255, 250, 240),
-					LightDirection = Vector3.new(-0.5, -0.8, 0.9),
-				})
-				local shown = ""
-				Motion.watch(function()
-					calm()
-				end, function()
-					local look = peek(calm)
-					local key = Portrait.key(look, path)
-					if key ~= shown then
-						shown = key
-						Motion.after(0, function()
-							Portrait.into(frame, look, path, function()
-								if frame.Parent then
-									local row = Rows.ById[path]
-									UI.Mount(frame.Parent, function()
-										return UI.Icon(if row then Slots.ById[row.slot].icon else "crown", {
-											Size = 40,
-											AnchorPoint = CENTRE,
-											Position = UDim2.fromScale(0.5, 0.5),
-											ZIndex = 3,
-										})
-									end)
-								end
-							end)
-						end)
-					end
-				end)
-				return frame
-			end
-
-			local CELL = Vector2.new(78, 92)
+			local CELL = Photo.CELL
 			local function photo(options: any): any
-				local wall, on = options.wall, options.on
-				local wide = options.size or CELL - Vector2.new(8, 8)
-				return UI.Card({
-					Name = options.name,
-					Pad = 0,
-					Kind = function()
-						return if on and on() then "main" else "paper"
-					end,
-					Position = UDim2.fromScale(0.5, 0.5),
-					AnchorPoint = CENTRE,
-					Size = UDim2.fromOffset(wide.X, wide.Y),
-					Do = options.press,
-					Children = {
-						Make("Frame", {
-							Name = "Wall",
-							Position = UDim2.fromOffset(5, 6),
-							Size = UDim2.new(1, -10, 1, -(options.foot or 24)),
-							BackgroundColor3 = wall,
-							ClipsDescendants = true,
-							Children = {
-								Make("UICorner", { CornerRadius = UDim.new(0, 8) }),
-								Make("UIGradient", {
-									Rotation = 90,
-									Color = ColorSequence.new(
-										Color3.new(1, 1, 1),
-										Color3.fromRGB(196, 190, 214)
-									),
-								}),
-								options.picture,
-							},
-						}),
-						options.under,
-					},
-				})
+				return Photo.card(UI, options)
+			end
+			local function picture(path: string): any
+				return Photo.picture(UI, calm, path)
 			end
 
 			-- Under a photo: worn, hers, or how one gets it.
@@ -338,7 +273,7 @@ return {
 				end
 			end
 
-			local function piece(row: any, kick: (number) -> ()): any
+			local function piece(row: any, kick: (number) -> (), room_: Vector2): any
 				local slot = Slots.ById[row.slot]
 				local face
 				if slot.kind == "fx" then
@@ -354,6 +289,7 @@ return {
 					face = picture(row.path)
 				end
 				return photo({
+					size = room_ - Vector2.new(8, 10),
 					name = "Piece_" .. row.slot .. "_" .. row.id,
 					wall = if slot.kind == "fx" then hex(0x4A3F8C) else hex(WALLS[row.tier]),
 					picture = face,
@@ -373,9 +309,6 @@ return {
 			local high = Live.Map(function() -- of what hangs between the slots and the pages
 				return size().Y - 8 - STRIP - 58 - TEETH - 6
 			end)
-			local rows = Live.Map(function()
-				return math.max(1, math.floor(high() / CELL.Y))
-			end)
 			local wide = Live.Map(function()
 				return board() - 20
 			end)
@@ -384,11 +317,30 @@ return {
 				local filter, out = state.Filter(), {}
 				for _, row in Rows.Slot[state.Slot()] or {} do
 					local mine = state:Owns(row.path)
-					if filter == "all" or (filter == "mine") == mine then
+					if
+						filter == "all"
+						or filter == "mine" and mine
+						or filter == "near" and state:Near(row.path)
+					then
 						table.insert(out, row)
 					end
 				end
 				return out
+			end)
+			-- Few things hang large, many hang small: as few ropes as they need.
+			local rows, cell = Live.Value(1), Live.Value(CELL)
+			Live.Effect(function()
+				local most = math.max(1, math.floor(high() / CELL.Y))
+				local many = #items()
+				for ropes = 1, most do
+					local tall = math.min(188, math.floor(high() / ropes))
+					local broad = math.floor(tall * CELL.X / CELL.Y)
+					if ropes == most or math.ceil(many / ropes) * broad <= wide() then
+						rows(ropes)
+						cell(if ropes == most and tall < 110 then CELL else Vector2.new(broad, tall))
+						break
+					end
+				end
 			end)
 			local function lines(): any
 				return {
@@ -399,7 +351,7 @@ return {
 						Key = function(row)
 							return row.path
 						end,
-						Cell = CELL,
+						Cell = cell,
 						Rows = rows,
 						Height = high,
 						Width = wide,
@@ -494,6 +446,65 @@ return {
 									ZIndex = 4,
 								}),
 							},
+						})
+					end,
+				})
+			end
+
+			-- ─── Eight hangers ───────────────────────────────────────────────────
+
+			local function hangers(): any
+				local list = {}
+				for n = 1, Config.LOOKS do
+					list[n] = n
+				end
+				local across = Config.LOOKS / 2
+				local tall = Live.Map(function()
+					return math.min(150, math.floor(high() / 2))
+				end)
+				return Line({
+					UI = UI,
+					Name = "Hangers",
+					Items = Live.Value(list),
+					Key = function(n)
+						return n
+					end,
+					Cell = Live.Map(function()
+						return Vector2.new(math.floor(wide() / across), tall())
+					end),
+					Rows = Live.Value(2),
+					Height = high,
+					Width = wide,
+					Rope = Color3.fromRGB(255, 214, 120),
+					Peg = function(n)
+						return hex(TIERS[(n - 1) % #TIERS + 1])
+					end,
+					Build = function(n, kick, room_)
+						return photo({
+							name = "Hanger_" .. n,
+							size = Vector2.new(math.min(room_.X - 6, 112), room_.Y - 10),
+							foot = 12,
+							wall = hex(WALLS[(n - 1) % #WALLS + 1]),
+							on = function()
+								return state.On() == n
+							end,
+							picture = function()
+								local code = state.Save().looks[n]
+								local look = if state.On() == n then state.Look else code and Look.read(code)
+								if not look then
+									return UI.Icon("hanger", {
+										Size = 40,
+										Shadow = true,
+										AnchorPoint = CENTRE,
+										Position = UDim2.fromScale(0.5, 0.5),
+									})
+								end
+								return Photo.picture(UI, if state.On() == n then calm else look, "look/now")
+							end,
+							press = function()
+								kick(130)
+								state:Wear(n)
+							end,
 						})
 					end,
 				})
@@ -669,15 +680,14 @@ return {
 				})
 			end
 
-			local FILTERS =
-				{ all = { "mine", "hanger" }, mine = { "missing", "check" }, missing = { "all", "gift" } }
+			local FILTERS = { all = { "mine", "star" }, mine = { "near", "check" }, near = { "all", "gift" } }
 			local pages = {}
 			for n, info in Slots.PAGES do
 				pages[n] = UI.Round({
 					Name = "Page_" .. info.id,
 					Icon = info.icon,
 					Text = info.name,
-					Size = 46,
+					Size = 44,
 					Kind = function()
 						return if state.Page() == info.id then "main" else "soft"
 					end,
@@ -791,12 +801,18 @@ return {
 													Icon = "paint",
 													Size = 44,
 													Kind = function()
-														return if state.Paint() then "main" else "soft"
+														return if state.Paint() == "pots"
+															then "main"
+															else "soft"
 													end,
 													AnchorPoint = Vector2.new(1, 0),
 													Position = UDim2.new(1, -48, 0, 2),
 													Do = function()
-														state.Paint(if peek(state.Paint) then nil else "pots")
+														state.Paint(
+															if peek(state.Paint) == "pots"
+																then nil
+																else "pots"
+														)
 														Stage.Sound:Play("page")
 													end,
 												})
@@ -829,8 +845,9 @@ return {
 								Size = UDim2.new(1, -20, 1, -STRIP - TEETH - 6),
 								ZIndex = 3,
 								Children = function()
-									if state.Paint() then
-										return pots()
+									local open = state.Paint()
+									if open then
+										return if open == "hangers" then hangers() else pots()
 									end
 									return if state.Page() == "sets" then sets() else lines()
 								end,
@@ -959,6 +976,17 @@ return {
 						Stage.Sound:Play("lock")
 					end,
 				},
+				{
+					"Hangers",
+					"hanger",
+					function()
+						return if state.Paint() == "hangers" then "main" else "soft"
+					end,
+					function()
+						state.Paint(if peek(state.Paint) == "hangers" then nil else "hangers")
+						Stage.Sound:Play("page")
+					end,
+				},
 			}
 			local buttons = {}
 			for n, tool in tools do
@@ -966,10 +994,10 @@ return {
 					Name = "Tool_" .. tool[1],
 					Icon = tool[2],
 					Kind = tool[3],
-					Size = if n == 2 then 56 else 46,
+					Size = if n == 2 then 54 else 44,
 					Off = tool[5],
 					AnchorPoint = Vector2.new(0.5, 1),
-					Position = UDim2.new(0, 34 + (n - 1) * 60, 1, -6),
+					Position = UDim2.new(0, 31 + (n - 1) * 56, 1, -6),
 					ZIndex = 5,
 					Do = tool[4],
 				})

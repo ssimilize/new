@@ -9,6 +9,8 @@
 		Rules.price(path) -> hearts?      Rules.set(save, set) -> found, all
 		Rules.can(save) -> owns(path)     for Look.clean and Look.dice
 		Rules.look(save) -> look          what she wears now; always a whole one
+		Rules.near(save, path, hearts, highest)      not hers, but nearly: affordable soon, or in a sky she flies through
+		Rules.glitter(look) -> set?       three pieces of one set are worn: they sparkle
 
 	Parcels, never by chance: both sides know before the flight what hangs in the sky, and it is always something new.
 		Rules.due(save, day) -> n         how many may still hang in the sky now
@@ -81,11 +83,42 @@ function Rules.look(save: Any): Any
 	return if look then (Look.clean(look, Rules.can(save))) else Look.first(1)
 end
 
+function Rules.glitter(look: Any): string?
+	local count, best = {}, nil
+	for slot, id in look.wear do
+		local row = Rows.ById[slot .. "/" .. id]
+		if row and row.set and Rows.Set[row.set] then
+			count[row.set] = (count[row.set] or 0) + 1
+			if count[row.set] >= Config.SPARK and (not best or count[row.set] > count[best]) then
+				best = row.set
+			end
+		end
+	end
+	return best
+end
+
 -- ─── Parcels ─────────────────────────────────────────────────────────────────────────
 
 local function floor(world: string): number
 	-- The dreams hang on the floors one has; from the third world on everybody meets them.
 	return table.find(Worlds.List, Worlds.ById[world]) or 3
+end
+
+function Rules.near(save: Any, path: string, hearts: number, highest: number): boolean
+	local row = Rows.ById[path]
+	if Rules.owns(save, path) then
+		return false
+	end
+	local way = row.way
+	if way.kind == "hearts" then
+		return way.n <= hearts + Config.NEAR
+	elseif way.kind == "book" then
+		return way.n <= (Rules.found(save)) + 10
+	elseif way.kind == "set" then
+		local found, all = Rules.set(save, row.set)
+		return found * 2 >= all
+	end
+	return floor(way.world) <= highest
 end
 
 function Rules.due(save: Any, day: number): number
