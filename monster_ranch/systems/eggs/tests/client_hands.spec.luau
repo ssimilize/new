@@ -58,6 +58,43 @@ return function(t)
 			fine(w)
 		end)
 
+		it("every part of the show is heard, and the picture goes to the newborn", function()
+			local w = start()
+			local Sound = w.c.kernel.Core.Stage.Sound
+			local play, voice, heard = Sound.Play, Sound.Voice, {}
+			Sound.Play = function(self, name, ...)
+				heard[name] = (heard[name] or 0) + 1
+				return play(self, name, ...)
+			end
+			Sound.Voice = function(self, line, what, ...)
+				heard[what] = (heard[what] or 0) + 1
+				return voice(self, line, what, ...)
+			end
+			for index, case in { { "roll", "roll" }, { "spin", "spin" }, { "hat", "flick" } } do
+				table.clear(heard)
+				w.Eggs.Show().Ending = case[1]
+				local shell = draw(w, { new = true, nest = index })
+				land(w, true)(shell)
+				till(w, "love")
+				w.c:Advance(2.4)
+				if case[1] == "spin" then
+					nest.show(w).lid.Still = true -- how long it rolls before that is chance
+				end
+				w.c:Advance(0.2)
+				local body = w.c.kernel:Get("Pets"):Body(shell.line)
+				local eye = w.c.globals.workspace.CurrentCamera.CFrame
+				local to = body.place.Position - eye.Position
+				expect(to.Unit:Dot(eye.LookVector) > 0.9).toBe(true)
+				expect(to.Magnitude < 13).toBe(true)
+				till(w, nil)
+				w.c:Advance(1)
+				expect({ case[1], heard[case[2]], heard.surprised }).toEqual({ case[1], 1, 1 })
+				expect((heard.happy or 0) >= 1).toBe(true) -- her cheer, said by Critters
+			end
+			Sound.Play, Sound.Voice = play, voice
+			fine(w)
+		end)
+
 		it("keys, pad and mouse crack it too", function()
 			for _, how in { "Space", "ButtonA", "mouse" } do
 				local w = start({ touch = false })

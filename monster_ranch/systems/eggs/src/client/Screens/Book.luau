@@ -430,6 +430,15 @@ return {
 
 			local function odds(): Any
 				local children: { Any } = {}
+				-- With one single pet the page is about her world: there the next egg is never her twin.
+				local pets = Sight.pets(ctx)
+				local alone = Lines.ById[next(pets) or ""]
+				local twin
+				for place, world in Worlds.List do
+					if alone and world.id == alone.world then
+						twin = Rules.twin(place, pets)
+					end
+				end
 				for rarity, kind in Lines.Rarities do
 					table.insert(
 						children,
@@ -452,7 +461,7 @@ return {
 					)
 				end
 				for size, name in Config.SIZES do
-					local top = 23 + (size - 1) * 24
+					local top = 23 + (size - 1) * (if twin then 21 else 24) -- one more line has to fit below
 					table.insert(
 						children,
 						UI.Icon("egg", {
@@ -473,7 +482,7 @@ return {
 							Wrap = false,
 						})
 					)
-					for rarity, value in Rules.odds(size, 0) do
+					for rarity, value in Rules.odds(size, 0, nil, twin) do
 						table.insert(
 							children,
 							UI.Text({
@@ -489,6 +498,23 @@ return {
 						)
 					end
 				end
+				if twin then
+					table.insert(
+						children,
+						UI.Text({
+							Name = "Second",
+							Text = {
+								"No twins while %s is alone: these are the eggs of her world",
+								alone.name,
+							},
+							Style = "small",
+							On = "paper",
+							Position = UDim2.fromOffset(0, 127),
+							Size = UDim2.new(1, 0, 0, 20),
+							Wrap = false,
+						})
+					)
+				end
 				table.insert(
 					children,
 					UI.Text({
@@ -499,7 +525,7 @@ return {
 						},
 						Style = "small",
 						On = "paper",
-						Position = UDim2.fromOffset(0, 122),
+						Position = UDim2.fromOffset(0, if twin then 108 else 122),
 						Size = UDim2.new(1, 0, 0, 20),
 						Wrap = false,
 					})

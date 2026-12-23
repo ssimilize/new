@@ -27,13 +27,7 @@ the session), or spread the moments over frames. Meanwhile the hatch paints its 
 `Ranch.FORECAST = Vector3.new(33, 0, 19)` in `content/Ranch.luau`, so that nobody else builds there; the board is 11 wide and looks to -z.
 The client already reads it and uses the same numbers while the row is missing.
 
-## 6. To the lead: the second pet is somebody new (wish of lane `opening`, 23 Dec)
+## 6. The second pet is somebody new (done, 23 Dec)
 
-With a size-1 egg 72 of 100 second eggs are a twin of Staticat, and COMPASS wants the second pet at 3 minutes. The wish: while one line lives on the
-ranch, the next egg that counts is somebody new. This is a rule of the draw (`systems/eggs/src/server`, `Rules`), so it is yours to decide.
-One nest has one line of each rarity, so "never Staticat" in nest 1 means "never common", and the way it is done changes the odds:
-- Fixed: such an egg brings the uncommon line of its nest. Rare and legendary cannot come out of it, unless the promise is due.
-- Drawn again without common: the other three keep their proportions, so a legendary is about 3.6 times as likely in that one egg.
-- Kept as drawn unless it is the line that lives there; only then the uncommon one. Rare and legendary keep exactly their odds. My pick.
-In all three the shell, the ladder and the page with the odds must say so in the same commit (`Rules.odds` feeds them; the client half is mine).
-Doing it with `order.line` from another system would leave the shown odds wrong. Nothing is changed so far.
+Decided by the lead: an egg keeps its draw unless it is the line that already lives on the ranch alone; only then it becomes the uncommon line of its
+nest (`Rules.twin`, `Rules.odds`). Shell, ladder and book say so.

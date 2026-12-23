@@ -24,6 +24,8 @@ return {
 		["Each glow ring on the way down: rare and legendary +%s"] = "Cada anillo de luz al bajar: raras y legendarias +%s",
 		["Big Mama's promise: a legendary in %s eggs at the latest"] = "Promesa de Big Mama: una legendaria en %s huevos o antes",
 
+		["No twins while %s is alone: these are the eggs of her world"] = "%s está sola: aún sin gemelas. Así son los huevos de su mundo",
+
 		["Common"] = "Común",
 		["Uncommon"] = "Poco común",
 		["Rare"] = "Rara",
@@ -63,6 +65,8 @@ return {
 		["Giant egg"] = "Gigante",
 		["Each glow ring on the way down: rare and legendary +%s"] = "Cada anel de luz na descida: raras e lendárias +%s",
 		["Big Mama's promise: a legendary in %s eggs at the latest"] = "Promessa da Big Mama: uma lendária em %s ovos ou antes",
+
+		["No twins while %s is alone: these are the eggs of her world"] = "%s está sozinha: ainda sem gêmeas. Assim são os ovos do mundo dela",
 
 		["Common"] = "Comum",
 		["Uncommon"] = "Incomum",

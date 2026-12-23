@@ -9,6 +9,7 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Text = require(ReplicatedStorage.Packages.Text)
 local Rules = require(ReplicatedStorage.Systems.Eggs.Rules)
 local Weather = require(ReplicatedStorage.Systems.Eggs.Weather)
 
@@ -36,12 +37,13 @@ function Sight.coat(ctx: Any, place: number): string?
 	})
 end
 
--- 0.1 stays 0.1 and 72 has no point.
+-- 0.1 stays 0.1 and 72 has no point; Spanish and Portuguese write 0,1.
 function Sight.percent(value: number): string
 	if value >= 9.95 then
 		return string.format("%d", math.floor(value + 0.5))
 	end
-	return (string.gsub(string.format("%.1f", value), "%.0$", ""))
+	local text = string.gsub(string.format("%.1f", value), "%.0$", "")
+	return if Text.Language() == "en" then text else (string.gsub(text, "%.", ","))
 end
 
 -- The small picture of a coat.

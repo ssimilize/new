@@ -34,7 +34,8 @@ function Rules.size(place: number): number
 end
 
 -- `glow` = glow rings caught on the way down, `factor` = events that make rare ones likelier. Common pays for it.
-function Rules.odds(size: number, glow: number, factor: number?): Odds
+-- `twin` = the rarity this nest does not give to a player with one single line (Rules.twin): its share goes to uncommon.
+function Rules.odds(size: number, glow: number, factor: number?, twin: number?): Odds
 	local row = Config.ODDS[math.clamp(size, 1, #Config.ODDS)]
 	local better = (1 + Config.GLOW * math.clamp(glow, 0, Config.GLOW_RINGS)) * (factor or 1)
 	local rare, legendary = row[3] * better, row[4] * better
@@ -43,7 +44,33 @@ function Rules.odds(size: number, glow: number, factor: number?): Odds
 		local fit = room / (rare + legendary)
 		rare, legendary = rare * fit, legendary * fit
 	end
-	return { room - rare - legendary, row[2], rare, legendary }
+	local odds = { room - rare - legendary, row[2], rare, legendary }
+	if twin then
+		local other = Rules.instead(twin)
+		odds[other] += odds[twin]
+		odds[twin] = 0
+	end
+	return odds
+end
+
+-- The second pet is somebody new: while one single line lives on the ranch, the nest she comes from has no twin of her.
+-- `pets` = the save, by line. Returns her rarity, or nil when this nest gives everybody.
+function Rules.twin(nest: number, pets: { [string]: any }): number?
+	local line = next(pets)
+	if line == nil or next(pets, line) ~= nil then
+		return nil
+	end
+	for _, row in Lines.ByWorld[Worlds.List[nest].id] do
+		if row.id == line then
+			return row.rarity
+		end
+	end
+	return nil
+end
+
+-- Who comes instead of the twin: the uncommon one, or the common one when the uncommon one is the single pet.
+function Rules.instead(twin: number): number
+	return if twin == 2 then 1 else 2
 end
 
 -- The rarity for a roll from 0 to 1. Legendaries lie at the bottom, so a lower roll is never worse.
@@ -55,7 +82,7 @@ function Rules.rarity(odds: Odds, roll: number): number
 			return rarity
 		end
 	end
-	return 1
+	return if odds[1] > 0 then 1 else 2
 end
 
 -- Each nest has one line of each rarity.

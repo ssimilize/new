@@ -103,11 +103,19 @@ function Eggs:Draw(player, order: Order): Rules.Shell
 	local line = order.line
 	if not line then
 		local rarity
+		local here = {}
+		for _, id in Pets:Lines(player) do
+			here[id] = true
+		end
+		local twin = Rules.twin(nest, here)
 		if order.counts and Rules.promise(save.misses) == 1 then
 			rarity = #Lines.Rarities
+			if rarity == twin then
+				rarity = Rules.instead(twin) -- the promise holds: the next egg is due again
+			end
 		else
 			local factor = math.clamp(better:Product(player, order), 0, 1000)
-			rarity = Rules.rarity(Rules.odds(order.size, order.glow, factor), ctx.Rng:Next())
+			rarity = Rules.rarity(Rules.odds(order.size, order.glow, factor, twin), ctx.Rng:Next())
 		end
 		line = Rules.line(nest, rarity)
 	end

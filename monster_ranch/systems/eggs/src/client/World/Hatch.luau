@@ -50,6 +50,11 @@ local AGAIN = 6 -- seconds until the server is told once more that it was opened
 local FAR = 34 -- studs: further away nobody is watching
 local EYE = CFrame.new(6.6, 4.1, -10.6) -- of the camera, from the cradle
 local BEFORE = Vector3.new(-0.7, 1.25, -1.4)
+local FILLS = 0.44 -- of the height of the picture: the egg in the second of light
+local WAITS = 0.3 -- so much of the way there while it lies and wobbles
+-- When she is out the picture goes to her: when, how long it takes, and how far of the way when her shell plays its own part.
+local HER = { from = 0.45, takes = 1.1, back = 0.8, roll = 0.55 }
+local OH = 0.2 -- seconds after she is out she says her first word
 local STEP = 2 ^ (2 / 12)
 -- A whim: seconds of quiet before one, and how many of the shells that somebody carries home have one.
 local DRESSED = 2.6 -- seconds after she is out: she has sneezed and tumbled, and looks up
@@ -325,7 +330,11 @@ function Hatch:_film(show: Any)
 	end
 	local cradle = self._cradle
 	local time = 0
-	show.close = 0
+	show.close = math.max(show.close or 0, WAITS)
+	-- A small egg is taken nearer than a giant one, so that each of them fills the same part of a small screen.
+	local far = (EYE.Position - Vector3.new(0, 2.1, 0)).Magnitude
+	local near = show.egg.Studs / (2 * math.tan(math.rad(22)) * FILLS)
+	local pull = math.clamp(1 - near / far, 0.15, 0.5)
 	show.camera = self._ctx.Stage.Camera:Take({
 		name = "Eggs.Hatch",
 		priority = 50,
@@ -336,16 +345,24 @@ function Hatch:_film(show: Any)
 			show.near = (show.near or 0) + (show.close - (show.near or 0)) * math.min(1, dt * 4)
 			local look = (cradle * CFrame.new(BEFORE:Lerp(Vector3.new(0, 2.1, 0), show.near))).Position
 			local sister = show.sister
+			local sisterAt, sisterFar
 			if sister and not sister.gone then
-				-- A twin runs to her: the picture goes with them.
+				-- A twin runs to her: the picture runs along and is there when they meet.
 				show.pan = math.min(1, (show.pan or 0) + dt / 1.3)
-				look = look:Lerp(
-					sister.place.Position + Vector3.new(0, sister.height * 0.4, 0),
-					0.7 * smooth(show.pan)
-				)
+				local tall = sister.height
+				sisterAt = sister.place.Position + Vector3.new(0, tall * 0.4, 0)
+				sisterFar = 5 + 2.4 * tall
 			end
 			local eye = (cradle * EYE).Position
-			eye = eye:Lerp(look, 0.24 * show.near) + Vector3.new(0, 0.15 * math.sin(time * 0.8), 0)
+			eye = eye:Lerp(look, pull * show.near)
+			if sisterAt then
+				local share = smooth(show.pan)
+				local away = eye - sisterAt
+				eye = eye:Lerp(sisterAt + away.Unit * math.min(away.Magnitude, sisterFar), 0.85 * share)
+				look = look:Lerp(sisterAt, 0.9 * share)
+			end
+			eye, look = self:_toHer(show, dt, eye, look)
+			eye += Vector3.new(0, 0.15 * math.sin(time * 0.8), 0)
 			return CFrame.lookAt(eye, look), 50 - 6 * show.near
 		end,
 	})
@@ -362,6 +379,29 @@ function Hatch:_film(show: Any)
 			end
 		end,
 	})
+end
+
+-- The newborn is who this is all about: the picture finds her, close enough to see her face under the hat, and her feet
+-- stay above the card with her name.
+function Hatch:_toHer(show: Any, dt: number, eye: Vector3, look: Vector3): (Vector3, Vector3)
+	if show.state ~= "love" or not show.shell.new or show.time < HER.from then
+		return eye, look
+	end
+	local body = self:_she(show)
+	if body and not body.gone then
+		local at = body.place.Position
+		-- Jumps and tumbles are hers, not the camera's.
+		show.her = if show.her then show.her:Lerp(at, math.min(1, dt * 5)) else at
+		show.tall = body.height
+	end
+	if not show.her then
+		return eye, look
+	end
+	local share = smooth(math.min(1, (show.time - HER.from) / HER.takes)) * ((HER :: Any)[show.ending] or 1)
+	local her = show.her + Vector3.new(0, 0.35 * show.tall, 0)
+	local away = 2.6 + 2.9 * show.tall
+	local close = her + (eye - her).Unit * away
+	return eye:Lerp(close, share), look:Lerp(her, share)
 end
 
 function Hatch:_letGo(show: Any, seconds: number)
@@ -532,7 +572,8 @@ function Hatch:_open(show: Any)
 	end
 	show.edge = nil
 	if shell.rarity < 3 then
-		Stage.Moment("hatch", middle, { size = 1.1 * scale + 0.3, colour = rarity.colour })
+		-- The picture is close: a larger flash would hide the very thing one waited for.
+		Stage.Moment("hatch", middle, { size = 0.7 * scale + 0.2, colour = rarity.colour })
 	end
 	if shell.rarity == 2 then
 		Stage.Fx:Burst("sparks", middle, { colour = rarity.colour, size = 1.6 })
@@ -560,6 +601,11 @@ function Hatch:_open(show: Any)
 		show.sister = pets:Body(shell.line)
 	end
 	show.long = if show.quick then 2 elseif shell.new then LONG.new else LONG.twin
+	if show.sister then
+		-- A sister who is far away: a little longer, or nobody would see them meet (Pets lets her run at least this fast).
+		local way = ((show.sister.place.Position - self._cradle.Position) * Vector3.new(1, 0, 1)).Magnitude
+		show.long = math.clamp(way / math.max(16, way / 2.2) + 0.45, LONG.twin, LONG.twin + 0.6)
+	end
 	if not show.quick or shell.new then
 		self:_paint(show)
 		if show.born then
@@ -570,6 +616,19 @@ function Hatch:_open(show: Any)
 		show.born:Destroy()
 		show.born = nil
 	end
+end
+
+-- Her first word. The sneeze, and how happy she is when she sees the player, are said by Critters with her own voice.
+function Hatch:_speak(show: Any)
+	if show.spoke or show.time < OH then
+		return
+	end
+	show.spoke = true
+	local body = self:_she(show)
+	self._ctx.Stage.Sound:Voice(show.shell.line, "surprised", {
+		kg = Laws.NEWBORN_KG,
+		at = if body and not body.gone then body.place.Position else self._cradle.Position,
+	})
 end
 
 -- Her sticker, painted while nobody looks.
@@ -678,6 +737,7 @@ function Endings.hat(self: Any, show: Any)
 			lid:Place(CFrame.new(crown) * CFrame.Angles(0, 0.4, tilt))
 		else
 			lid.Held = false
+			self._ctx.Stage.Sound:Play("flick", { at = lid.Host })
 			lid:Kick(self._plot:VectorToWorldSpace(Vector3.new(-7, 15, 3)))
 		end
 	end
@@ -691,6 +751,7 @@ function Endings.roll(self: Any, show: Any)
 	end
 	if not show.rolled and show.time > 0.35 then
 		show.rolled = true
+		self._ctx.Stage.Sound:Play("roll", { at = cup.Host })
 		cup:Kick(self._plot:VectorToWorldSpace(Vector3.new(9, 6, 5)))
 	elseif show.rolled and not show.chase and show.time > 0.8 then
 		show.chase = true
@@ -742,10 +803,14 @@ end
 
 function Endings.upside() end
 function Endings.helper() end
-function Endings.spin(_: Any, show: Any)
+function Endings.spin(self: Any, show: Any)
 	local lid = show.lid
 	if lid and not lid._gone and lid.Still and show.time < 4 then
 		-- Once more, like a coin that will not lie down.
+		if not show.coin then
+			show.coin = true
+			self._ctx.Stage.Sound:Play("spin", { at = lid.Host })
+		end
 		lid._turn = CFrame.Angles(0, 0.35, 0) * lid._turn
 		lid:_draw()
 	end
@@ -772,6 +837,7 @@ function Hatch:_finish(show: Any)
 	self:_letGo(show, 0.9)
 	if show.lid and show.lid.Held then
 		show.lid.Held = false
+		self._ctx.Stage.Sound:Play("flick", { at = show.lid.Host })
 		show.lid:Kick(Vector3.new(-6, 12, 3))
 	end
 	if show.borrowed then
@@ -903,6 +969,7 @@ function States.sit(self: Any, show: Any, dt: number)
 		if show.time > LOST then
 			-- There was never an egg on the server.
 			self._ctx.Stage.Fx:Burst("smoke", egg.Host.Position, { size = egg.Scale })
+			self._ctx.Stage.Sound:Play("poof", { at = egg.Host.Position })
 			self:_finish(show)
 		end
 	end
@@ -938,6 +1005,7 @@ function States.love(self: Any, show: Any, dt: number)
 	if show.run and not show.run:Step(dt) then
 		show.run = nil
 	end
+	self:_speak(show)
 	Endings[show.ending](self, show)
 	if show.time >= show.long then
 		self:_finish(show)

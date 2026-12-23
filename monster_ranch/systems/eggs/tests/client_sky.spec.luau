@@ -54,6 +54,54 @@ return function(t)
 			fine(w)
 		end)
 
+		it("one single pet at home: her card, her shell and the book leave out the twin", function()
+			local w = nest.start({ lines = { "staticat" }, clients = { "eggs" } })
+			local want = Rules.odds(1, 0, nil, 1)
+			expect(want[1]).toBe(0)
+			local function card(place: number, odds: any)
+				local made, stop = cards(w, 1, {})
+				for rarity = 1, 4 do
+					local text =
+						made[place]:FindFirstChild("Rarity" .. rarity, true):FindFirstChild("Odds", true).Text
+					expect(tonumber((string.gsub(text, "%%", "")))).toBe(odds[rarity])
+				end
+				stop()
+			end
+			card(1, want)
+			card(2, Rules.odds(1, 0))
+			local egg = w.Eggs:New(1, 1)
+			egg:Odds(2)
+			expect(egg.Egg._bands[1].to).toBe(0)
+			expect(egg.Egg._bands[1].part.Transparency).toBe(1)
+			-- The next one moves in: this egg was drawn before that, so its bands stay as they are.
+			local function find(name: string): any
+				return w.c.playerGui:FindFirstChild(name, true)
+			end
+			local function book(): (any, any)
+				w.c.kernel.Router:Open("Eggs.Book", { place = 10 })
+				w.c:Advance(0.6)
+				local second, common = find("Second"), find("Odds1_1").Text
+				local text = second and second.Text
+				w.c.kernel.Router:Close()
+				w.c:Advance(0.5)
+				return text, common
+			end
+			local text, common = book()
+			expect(string.find(text, "Staticat", 1, true) ~= nil).toBe(true)
+			expect(common).toBe("0%")
+			w.h:System("Pets"):Welcome(w.p, "budling")
+			w.h.kernel.State:FlushAll()
+			w.c:Advance(0.3)
+			egg:Odds(3)
+			expect(egg.Egg._bands[1].to).toBe(0)
+			egg:Destroy()
+			card(1, Rules.odds(1, 0))
+			text, common = book()
+			expect(text).toBe(nil)
+			expect(common).toBe("72%")
+			fine(w)
+		end)
+
 		it("the weather on a card is the one the server gives", function()
 			local w = nest.start({
 				clients = { "eggs" },

@@ -59,7 +59,7 @@ return function(t)
 			land(w)(draw(w, { new = false }))
 			local alone = till(w, "love")
 			expect(alone > 5 and alone < 13).toBe(true)
-			expect(till(w, nil) < 2.3).toBe(true)
+			expect(till(w, nil) < 2.7).toBe(true) -- two seconds, and a little more for a sister far away
 			fine(w)
 		end)
 

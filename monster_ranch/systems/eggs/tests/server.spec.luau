@@ -43,8 +43,65 @@ return function(t)
 			expect(eggs:Hatched(p)).toBe(100000)
 		end)
 
+		it("the second pet is never a twin, and comes as often as the shell says", function()
+			local h, p, eggs, pets = start()
+			local save = h:Section(p, "Pets")
+			local DRAWS = 6000
+			for _, case in
+				{ { "staticat", 1, 1 }, { "staticat", 1, 4 }, { "staticat", 2, 2 }, { "budling", 1, 1 } }
+			do
+				local line, nest, size = case[1], case[2], case[3]
+				local seen = { 0, 0, 0, 0 }
+				local odds = Rules.odds(size, 4, nil, Rules.twin(nest, { [line] = true }))
+				for index = 1, DRAWS do
+					save.pets = {}
+					pets:Welcome(p, line)
+					-- Counting or not makes no difference; the promise is kept away.
+					h:Section(p, "Eggs").misses = 0
+					local shell =
+						eggs:Draw(p, order({ nest = nest, size = size, glow = 4, counts = index % 2 == 0 }))
+					if not shell.new or shell.line == line then
+						error(line .. " got a twin")
+					end
+					seen[shell.rarity] += 1
+				end
+				for rarity = 1, 4 do
+					local wait = odds[rarity] / 100 * DRAWS
+					local off = math.abs(seen[rarity] - wait)
+					expect(
+						off <= 4.5 * math.sqrt(wait * (1 - odds[rarity] / 100)) + (if wait > 0 then 1 else 0)
+					).toBe(true)
+				end
+			end
+		end)
+
+		it("with two lines at home twins come again, and a named egg is always who was named", function()
+			local h, p, eggs, pets = start()
+			h.kernel.Rng.Next = function()
+				return 0.99
+			end
+			expect(eggs:Draw(p, order()).line).toBe("staticat") -- the very first one is anybody
+			expect(eggs:Draw(p, order({ line = "staticat" })).twins).toBe(1)
+			expect(eggs:Draw(p, order()).line).toBe("budling")
+			expect(#pets:Lines(p)).toBe(2)
+			expect(eggs:Draw(p, order()).line).toBe("staticat")
+			h.kernel.Rng.Next = nil
+		end)
+
+		it("a promised legendary who already lives there alone stays promised", function()
+			local h, p, eggs, pets = start()
+			pets:Welcome(p, "cometkit")
+			h:Section(p, "Eggs").misses = 99
+			expect(eggs:Draw(p, order()).line).toBe("budling")
+			local next = eggs:Draw(p, order({ nest = 2 }))
+			expect(next.rarity).toBe(4)
+			expect(next.new).toBe(true)
+		end)
+
 		it("the hundredth counting egg without a legendary is one", function()
-			local h, p, eggs = start()
+			local h, p, eggs, pets = start()
+			pets:Welcome(p, "staticat")
+			pets:Welcome(p, "budling")
 			h.kernel.Rng.Next = function()
 				return 0.99 -- always a common
 			end

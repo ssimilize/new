@@ -26,7 +26,11 @@ return function(t)
 					lines = { "staticat", "budling", "inklet", "cometkit" },
 					clients = { "eggs" },
 				})
-				for _, page in { 1, 3, 10 } do
+				for _, page in { 1, 3, 10, 0 } do
+					if page == 0 then -- once more with one single pet: the page with the odds has a line for that
+						w = start({ localeId = locale, lines = { "staticat" }, clients = { "eggs" } })
+						page = 10
+					end
 					w.c.kernel.Router:Open("Eggs.Book", { place = page })
 					w.c:Advance(0.6)
 					w.c.kernel.Router:Close()

@@ -29,9 +29,9 @@ function Nests.card(ctx: Any, options: Any): Any
 	local UI = ctx.UI
 	local nest = options.Nest
 	local world = Worlds.List[nest]
-	local odds = Rules.odds(Rules.size(options.Size or nest), 0)
 	local coat = Sight.coat(ctx, nest)
 	local pets = Sight.pets(ctx)
+	local odds = Rules.odds(Rules.size(options.Size or nest), 0, nil, Rules.twin(nest, pets))
 	local function best(): boolean
 		local marked = options.Best
 		return if type(marked) == "function" then marked() else marked == true

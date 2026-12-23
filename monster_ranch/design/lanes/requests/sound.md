@@ -30,7 +30,7 @@ and the file belongs to another lane. Line numbers of 23 Dec 2026.
 **Lane ranch**: `World/Pile.luau:197` `plink` when the pile grows, `:208` `plink` at volume 0.5; `World/Plot.luau:206` `gust`, `:209` `deflate`; wishes: `Sound:Voice(line, "asks", ...)`;
 Big Mama: give `line` and `kg` with every squeak, purr and yawn.
 
-**Lane eggs**: `World/Hatch.luau:581` `roll`, `:568` and `:656` `flick`, `:636` `spin`, `:781` `poof`; the newborn: `Sound:Voice(line, "surprised", { kg = kg })`, then `"happy"`.
+**Lane eggs**: done 23 Dec: `roll`, `flick`, `spin`, `poof` and the newborn's "surprised". Her "happy" was there already: `cheer` from Critters says it with her voice.
 
 **Seesaw, worlds, together, opening**
 

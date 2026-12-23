@@ -4,6 +4,7 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Live = require(ReplicatedStorage.Packages.Live)
 local Ranch = require(ReplicatedStorage.Content.Ranch)
 local Sky = require(ReplicatedStorage.Content.Sky)
 local Worlds = require(ReplicatedStorage.Content.Worlds)
@@ -13,6 +14,7 @@ local Rules = require(ReplicatedStorage.Systems.Eggs.Rules)
 
 local Album = require(script.Album)
 local Nests = require(script.Nests)
+local Sight = require(script.Sight)
 local Board = require(script.World.Board)
 local Cell = require(script.World.Cell)
 local Egg = require(script.World.Egg)
@@ -50,7 +52,11 @@ end
 
 -- One of the four sizes by hand: for the book, the show and pictures.
 function Eggs:Make(nest: number, size: number): Any
-	local egg = track(Egg.new(ctx, Worlds.List[math.clamp(nest, 1, #Worlds.List)].id, math.clamp(size, 1, 4)))
+	nest = math.clamp(nest, 1, #Worlds.List)
+	local egg = track(Egg.new(ctx, Worlds.List[nest].id, math.clamp(size, 1, 4)))
+	local twin = Live.Untrack(function()
+		return Rules.twin(nest, Sight.pets(ctx))
+	end)
 	return {
 		Studs = egg.Studs,
 		Scale = egg.Scale,
@@ -59,7 +65,7 @@ function Eggs:Make(nest: number, size: number): Any
 			egg:Place(cframe)
 		end,
 		Odds = function(_, glow: number?)
-			egg:Odds(Rules.odds(size, glow or 0))
+			egg:Odds(Rules.odds(size, glow or 0, nil, twin))
 		end,
 		Charge = function(_, coat: string)
 			egg:Charge(coat)

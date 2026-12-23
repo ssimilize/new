@@ -54,6 +54,37 @@ return function(t)
 			expect(Rules.rarity(odds, 0.9999999)).toBe(1)
 		end)
 
+		it(
+			"one single pet: her nest has no twin of her, everybody else keeps the odds to the last roll",
+			function()
+				expect(Rules.twin(1, {})).toBe(nil)
+				expect(Rules.twin(1, { staticat = {} })).toBe(1)
+				expect(Rules.twin(2, { staticat = {} })).toBe(nil)
+				expect(Rules.twin(1, { staticat = {}, bubblin = {} })).toBe(nil)
+				for size = 1, 4 do
+					for twin = 1, 4 do
+						local plain, odds = Rules.odds(size, 3), Rules.odds(size, 3, nil, twin)
+						local other = if twin == 2 then 1 else 2
+						expect(Rules.instead(twin)).toBe(other)
+						expect(odds[1] + odds[2] + odds[3] + odds[4]).toBeCloseTo(100, 9)
+						for rarity = 1, 4 do
+							expect(odds[rarity]).toBe(
+								if rarity == twin
+									then 0
+									elseif rarity == other then plain[other] + plain[twin]
+									else plain[rarity]
+							)
+						end
+					end
+					local plain, odds = Rules.odds(size, 3), Rules.odds(size, 3, nil, 1)
+					for step = 0, 5000 do
+						local roll = math.min(step / 5000, 1 - 2 ^ -53)
+						expect(Rules.rarity(odds, roll)).toBe(math.max(2, Rules.rarity(plain, roll)))
+					end
+				end
+			end
+		)
+
 		it("every nest has a line of every rarity", function()
 			local seen = {}
 			for nest = 1, 9 do

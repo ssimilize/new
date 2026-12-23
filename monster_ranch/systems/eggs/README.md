@@ -17,12 +17,13 @@ At home: the book with nine pages of four lines, Big Mama's promise on the nest,
 | Default nest | the highest passed nest with a missing line; none missing: the highest |
 | Size by the place reached | 1 small: places 1 and 2; 2 middle: 3 and 4; 3 big: 5 and 6; 4 giant: 7 and above. A launch may set it |
 | Odds in percent, common / uncommon / rare / legendary | small 72 / 24 / 3.9 / 0.1; middle 64 / 29 / 6.7 / 0.3; big 56 / 33 / 10.4 / 0.6; giant 48 / 36 / 15 / 1 |
+| The second pet | is never a twin: while one single line lives on the ranch, an egg that would be her becomes the uncommon line of the same nest. So her world says 0 / 96 / 3.9 / 0.1 on a small egg; rare and legendary keep their odds, other nests keep all of theirs, and an egg with a fixed `line` (opening) is who it is |
 | Glow ring | rare and legendary x (1 + 0.1 for each ring), 1.8 at most; common pays for it |
 | Line | each nest has one line of each rarity: the rarity is the line |
 | Promise | after 99 counting eggs without a legendary the next counting egg is one. Any legendary sets it to 0. Counting: the flight passed the third ring's time (`Result.counts`) |
 | Charge | 1.5 s in the cell: the line hatches in that coat |
 | Coats | `Coats.EACH` = 1% each to the pot of all stars |
-| Shows | new line 6 s, twin 2 s, tapping skips; three taps or a Bullseye |
+| Shows | new line 6 s, twin 2 s (up to 2.6 s when her sister is far away, until they meet), tapping skips; three taps or a Bullseye |
 
 **Weather comes from the server's clock alone**, so it is the same on every server and nobody hops for it. Every 5 minutes three of the nine
 worlds have weather; within 15 minutes each world has it once: `order = shuffle(1..9, Rng.seed("weather", floor(now / 900)))`, slot `floor(now / 300) % 3` takes three of them.
@@ -60,7 +61,7 @@ The draw uses `ctx.Rng` on the server when the flight lands. No seed the client 
 | File | Pure | Holds |
 |---|---|---|
 | `src/shared/Config.luau` | yes | odds, sizes, glow, promise, slot lengths. **Extension point: a coat is a row in `content/Coats`** |
-| `src/shared/Rules.luau` | yes | `size(place)`, `odds(size, glow, factor?)`, `rarity(odds, roll)`, `line(nest, rarity)`, `defaultNest(place, has)`, `promise(misses)`, `book(pets)` |
+| `src/shared/Rules.luau` | yes | `size(place)`, `odds(size, glow, factor?, twin?)`, `twin(nest, pets)` = the rarity a nest leaves out for a single pet, `rarity(odds, roll)`, `line(nest, rarity)`, `defaultNest(place, has)`, `promise(misses)`, `book(pets)` |
 | `src/shared/Weather.luau` | yes | `at(place, now) -> coat?`, `sky(now) -> { [place] = coat }`, `over(place, now, { open, hatched, coats, storm? })` for one player, `forecast(now, slots)`, `changesAt(now)` |
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | draw, promise, shell |
@@ -101,6 +102,8 @@ Router:Open("Book")    Router:Open("Eggs.Book", { place = 3 })   10 = the odds
   after a join: the egg wobbles in the cradle and has whims; nobody comes, and it opens by itself after 11 s.
 - **Never longer than the player wants.** Every tap counts, also while the egg still rolls; a tap ends a whim; walking away hands the camera back at once.
   Only a third of the shells that are brought home have a whim, and only if nobody taps for 1.5 s. No whim says anything about who is in there.
+- **The picture goes to who matters.** An egg fills the same part of a phone whatever its size; the newborn is taken close, above the card with her
+  name; with a twin the camera runs along until she meets her sister.
 - **Nothing pretends.** No reels, no near misses. The second of light has the colour of what is already decided. All odds stand on the cards, on the
   shell and on page 10 of the book, with the promise.
 - **A coat** is already on the shell; she comes out in her own colours, and 2.6 s later her weather finds her.
@@ -120,10 +123,10 @@ measuring her in `Critters/Picture`): it is painted while the egg still wobbles,
 
 | File | Holds |
 |---|---|
-| `rules`, `contract`, `server` | odds, promise, weather, book, 100,000 draws a size, shells after crashes and rejoins, a client that lies |
+| `rules`, `contract`, `server` | odds, promise, weather, book, 25,000 draws a size, 24,000 second pets without one twin, shells after crashes and rejoins, a client that lies |
 | `client` | three taps, Bullseye, after a rejoin, hidden until she is out, tapping through |
 | `client_long` | every ending for every rarity, new and twin |
-| `client_hands` | keys, pad, mouse; reduced motion; a slow and lossy line |
+| `client_hands` | keys, pad, mouse, somebody else's knock; what is heard; the camera at the newborn; reduced motion; a slow and lossy line |
 | `client_whims` | whims begin, end and stop at a tap; coats that run; lights next door |
 | `client_sky`, `client_board` | cards, cells; the forecast equals the clock, now and three ahead |
 | `client_book`, `client_words` | 0, 7 and 36 lines, slapped on, 568 x 320; Spanish and Portuguese |

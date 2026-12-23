@@ -194,12 +194,17 @@ function Egg:Odds(odds: { number })
 		self._flare = 1
 		ctx.Stage.Fx:Burst("ring", self.Host, { size = 0.5 * self.Scale, colour = Lines.Rarities[3].colour })
 	end
+	-- A small chance is still a band one can see; no chance is none.
+	local function wide(index: number): number
+		return if odds[index] > 0 then math.max(odds[index], BANDS.least * 100) else 0
+	end
 	local whole = 0
 	for index in self._bands do
-		whole += math.max(odds[index], BANDS.least * 100)
+		whole += wide(index)
 	end
 	for index, band in self._bands do
-		band.to = math.max(odds[index], BANDS.least * 100) / whole
+		band.to = wide(index) / whole
+		band.part.Transparency = if odds[index] > 0 then 0 else 1
 	end
 end
 
