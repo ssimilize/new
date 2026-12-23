@@ -17,15 +17,14 @@ local Ranch = require(replicated.Content.Ranch)
 local Rules = require(replicated.Systems.Ranch.Rules)
 local Spring = require(replicated.Packages.Spring)
 
+local Ask = require(script.Parent.Ask)
+
 local Pile = {}
 Pile.__index = Pile
 
 local SIZES = 9
 local RADIUS = { 1.5, 2.3, 3.2, 4.2, 5.2, 6.3, 7.5, 8.9, 10.6 } -- of the recipes
 local TOP = { 2.6, 3.6, 4.8, 6, 7, 8.2, 9.6, 11.2, 13.2 } -- where the star on top ends
-local LOST = { ["Connection problem. Try again."] = true, TooFast = true, NotReady = true, Busy = true }
-local TRIES = 14
-local AGAIN = 1.05 -- the server takes one a second
 local BED = 6 -- from this size on somebody sleeps on it
 local LOOK = 0.25 -- seconds between two looks at how much there is
 
@@ -111,29 +110,6 @@ end
 
 -- ─── The burst ───────────────────────────────────────────────────────────────────────
 
-function Pile:_ask()
-	local settled = false
-	for try = 1, TRIES do
-		task.spawn(function()
-			local ok, answer = self.ctx.Net:Request("Collect")
-			if not settled and (ok or not LOST[answer]) then
-				settled = true
-			end
-		end)
-		local till = os.clock() + if try == TRIES then 3 else AGAIN
-		repeat
-			task.wait(0.05)
-		until settled or os.clock() >= till
-		if settled then
-			break
-		end
-	end
-	local stand = self.stand
-	if stand then
-		stand.answered = os.clock()
-	end
-end
-
 function Pile:Burst()
 	local index = self.index
 	if index == 0 or self.stand and not self.stand.answered then
@@ -169,7 +145,10 @@ function Pile:Burst()
 	self:_wake()
 	ctx.Cue:Publish("PileBurst", amount)
 	task.spawn(function()
-		self:_ask()
+		Ask(ctx, "Collect")
+		if self.stand then
+			self.stand.answered = os.clock()
+		end
 	end)
 end
 

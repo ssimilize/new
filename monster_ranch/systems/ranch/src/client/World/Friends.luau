@@ -64,7 +64,7 @@ function Friends:Take(line: string, seconds: number, over: (() -> ())?): any
 		Icon = "paw",
 		Do = function()
 			self:Free(line)
-			self.ctx.Router:Open("PetCard", { line = line })
+			self.ctx.Router:Open("Pets.PetCard", { line = line })
 		end,
 	})
 	function guest.Give()

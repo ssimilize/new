@@ -12,20 +12,25 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Sky = require(ReplicatedStorage.Content.Sky)
+local Config = require(ReplicatedStorage.Systems.Ranch.Config)
 
 local Friends = require(script.World.Friends)
 local Ground = require(script.World.Ground)
+local Mama = require(script.World.Mama)
 local Pile = require(script.World.Pile)
 local Plot = require(script.World.Plot)
 local Slices = require(script.World.Slices)
+local Toss = require(script.World.Toss)
+local Wishes = require(script.World.Wishes)
 
 local WALK = 22
 
-local Home = { Name = "Ranch", Screens = {} } :: any
+local Home = { Name = "Ranch", Screens = { "Wishes" } } :: any
 
 local ctx: any
 local plot: CFrame
 local slices: any, own: any, friends: any, pile: any
+local toss: any, mama: any, wishes: any
 local time = 0
 
 -- ─── The player ──────────────────────────────────────────────────────────────────────
@@ -96,6 +101,11 @@ local function step(real: number)
 	own:Step(dt, seen)
 	friends:Step(dt)
 	pile:Step(dt, at)
+	toss:Step(dt)
+	wishes:Step(dt)
+	if mama then
+		mama:Step(dt, at)
+	end
 end
 
 local function wind()
@@ -108,15 +118,52 @@ local function open()
 	slices = Slices.new()
 	friends = Friends.new(ctx)
 	own = Plot.new(ctx, slices, plot)
-	pile = Pile.new(ctx, plot, {
+	toss = Toss.new(ctx, own.Folder)
+	local tools = {
 		friends = friends,
+		toss = toss,
 		put = function(name, cframe, options)
 			return own:Put(name, cframe, options)
 		end,
 		drop = function(thing)
 			own:Drop(thing)
 		end,
-	})
+	}
+	pile = Pile.new(ctx, plot, tools)
+	slices:Add(own, function()
+		mama = Mama.new(ctx, plot, tools)
+	end)
+	wishes = Wishes.new(ctx)
+	ctx.Net:On("WishGranted", function(news)
+		wishes:Granted(news)
+	end)
+	ctx.Bin:Add(ctx.UI.Hud:Add({
+		id = "ranch_wishes",
+		slot = "left",
+		order = 3,
+		build = function()
+			local eggs = ctx:Use("profile.Eggs.hatched")
+			-- With air above it, for the name under the button over it.
+			return ctx.UI.Make("Frame", {
+				Name = "WishesPlace",
+				BackgroundTransparency = 1,
+				Size = UDim2.fromOffset(48, 62),
+				Visible = function()
+					return (eggs() or 0) >= Config.WISHES_FROM
+				end,
+				Children = ctx.UI.Round({
+					Icon = "heart",
+					Name = "Wishes",
+					Text = "Wishes",
+					Named = true,
+					Position = UDim2.fromOffset(0, 14),
+					Do = function()
+						ctx.Router:Open("Wishes")
+					end,
+				}),
+			})
+		end,
+	}))
 	wind()
 	ctx.Store:Watch("session.Ranch", wind)
 	ctx.Cue:Subscribe("Flight.Touchdown", function(hit)
@@ -132,6 +179,11 @@ local function open()
 	ctx.Bin:Add(function()
 		friends:Clear()
 		pile:Destroy()
+		toss:Clear()
+		wishes:Destroy()
+		if mama then
+			mama:Destroy()
+		end
 		own:Destroy()
 	end)
 	ctx.Bin:Add(ctx.Player.CharacterAdded:Connect(settle))
@@ -140,9 +192,25 @@ local function open()
 	end
 end
 
+-- For the screen: the camera goes to this pet.
+function Home:FlyTo(line: string)
+	if wishes then
+		wishes:Fly(line)
+	end
+end
+
 -- For scenes and specs.
 function Home:_parts(): any
-	return { slices = slices, own = own, friends = friends, pile = pile, plot = plot }
+	return {
+		slices = slices,
+		own = own,
+		friends = friends,
+		pile = pile,
+		plot = plot,
+		toss = toss,
+		mama = mama,
+		wishes = wishes,
+	}
 end
 
 function Home.Init(context: any)
