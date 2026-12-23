@@ -240,10 +240,17 @@ local function sky(kit: any): any
 		table.insert(rows, { 90, high })
 		room:Wall(rows)
 		-- Rays from behind her.
-		for i = -4, 4 do
-			if i ~= 0 then
-				room:Ray(180 + i * 21, 7, 70, mix(low, 0xFFFFFF, 0.65), mix(high, 0xFFFFFF, 0.12), 0.2)
-			end
+		for i = 0, 12 do
+			local a = rad(-4 + i * 15.7)
+			room:Beam(
+				{ 180 + 9 * cos(a), 16 + 9 * sin(a) },
+				{ 180 + 84 * cos(a), min(16 + 66 * sin(a), 84) },
+				1.6,
+				10,
+				mix(low, 0xFFFFFF, 0.65),
+				mix(high, 0xFFFFFF, 0.16),
+				0.2
+			)
 		end
 		local cloud = { c = 0xFFFFFF, s = mix(low, k.lilac, 0.55) }
 		for i, row in

@@ -63,6 +63,12 @@ return {
 		["First you are four blocks. Then a pointer brings the corner that is missing."] = "Primero eres cuatro bloques. Luego un puntero trae la esquina que falta.",
 		["Raid"] = "La avalancha",
 		["Three look on, one of them is asleep. Then all the cats of the world arrive at once."] = "Tres te miran y uno está dormido. Luego llegan de golpe todos los gatos del mundo.",
+		["Tiny City"] = "Ciudad diminuta",
+		["Cardboard houses round your feet. When you run, they run too."] = "Casas de cartón a tus pies. Cuando corres, ellas también corren.",
+		["Stomp"] = "Pisotón",
+		["A giant foot comes down on the town. Somebody looks out of it."] = "Un pie gigante cae sobre la ciudad. Alguien se asoma desde dentro.",
+		["Giant for a Moment"] = "Gigante por un momento",
+		["A city trembles, until somebody makes light. But your shadow has got claws."] = "Una ciudad tiembla, hasta que alguien enciende la luz. Pero tu sombra tiene garras.",
 	},
 	pt = {
 		-- surge
@@ -127,5 +133,11 @@ return {
 		["First you are four blocks. Then a pointer brings the corner that is missing."] = "Primeiro você é quatro blocos. Depois um ponteiro traz o canto que falta.",
 		["Raid"] = "A invasão",
 		["Three look on, one of them is asleep. Then all the cats of the world arrive at once."] = "Três assistem, um deles dormindo. Aí chegam de uma vez todos os gatos do mundo.",
+		["Tiny City"] = "Cidadezinha",
+		["Cardboard houses round your feet. When you run, they run too."] = "Casas de papelão aos seus pés. Quando você corre, elas correm também.",
+		["Stomp"] = "Pisão",
+		["A giant foot comes down on the town. Somebody looks out of it."] = "Um pé gigante cai sobre a cidade. Alguém espia lá de dentro.",
+		["Giant for a Moment"] = "Gigante por um momento",
+		["A city trembles, until somebody makes light. But your shadow has got claws."] = "Uma cidade treme, até alguém acender a luz. Mas a sua sombra tem garras.",
 	},
 }

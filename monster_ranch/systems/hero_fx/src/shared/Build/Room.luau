@@ -8,6 +8,8 @@
 			room:Wall({ { degrees up, colour }, ... })          from the horizon to the top; two rows at one height = a hard edge
 			room:Floor({ { studs from the middle, colour }, ... })
 			room:Ray(turn, wide, tall, colour, end colour, depth?)      a blade of light that stands on the horizon
+			room:Beam(from, to, wide, wider, colour, end colour, depth?)      a ray in pieces, from { turn, up } to { turn,
+			                                                    up }: use it when anything is drawn behind or before it
 			room:Draw(path, turn, up, colour, depth?)           a flat drawing on the wall, one unit = one stud; turn 0 = before
 			                                                    her, 90 = her right, 180 = behind her
 			return room.shape
@@ -32,6 +34,7 @@ function Room.new(w: Any, options: Any?): Any
 		far = options and options.far or 13,
 		sides = options and options.sides or 32,
 		up = 0.03,
+		mix = w.Colour.mix,
 	}, Room)
 end
 
@@ -109,6 +112,38 @@ function Room:Ray(turn: number, wide: number, tall: number, colour: number, over
 		colour,
 		over
 	)
+	return self
+end
+
+-- A ray that follows the wall, in pieces: from = { turn, up }, to = { turn, up }, how wide it is at both ends (degrees).
+function Room:Beam(
+	from: { number },
+	to: { number },
+	wide: number,
+	wider: number,
+	colour: number,
+	over: number,
+	depth: number?
+): Any
+	local far = self.far - (depth or 0.25)
+	local many = math.ceil(math.max(math.abs(to[1] - from[1]), math.abs(to[2] - from[2])) / 7)
+	local dx, dy = to[1] - from[1], to[2] - from[2]
+	local long = math.max(math.sqrt(dx * dx + dy * dy), 0.01)
+	local nx, ny = -dy / long, dx / long
+	local mix = self.mix
+	local function edge(s: number): (Vector3, Vector3, number)
+		local x, y, half = from[1] + dx * s, from[2] + dy * s, (wide + (wider - wide) * s) / 2
+		return on(x + nx * half, y + ny * half, far),
+			on(x - nx * half, y - ny * half, far),
+			mix(colour, over, s)
+	end
+	local a, b, one = edge(0)
+	for i = 1, many do
+		local c, d, two = edge(i / many)
+		self:_face(a, b, c, one, one, two)
+		self:_face(b, d, c, one, two, two)
+		a, b, one = c, d, two
+	end
 	return self
 end
 
