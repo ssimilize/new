@@ -24,6 +24,7 @@ type Any = any
 return function(Shape: Any)
 	local Colour = Shape.Colour
 	local INK, WHITE, DEEP, TONGUE = 0x241726, 0xFFFDF6, 0x4A1018, 0xF2707C
+	local MARK = 0x010203 -- nobody paints with it
 	local TAU, rad, sin, cos, max, min = 2 * math.pi, math.rad, math.sin, math.cos, math.max, math.min
 
 	-- An open mouth between two lines, u from -1 to 1, in its height; a closed one is a crease along a line, in its width.
@@ -230,6 +231,10 @@ return function(Shape: Any)
 
 		-- ─── The skin gives way ─────────────────────────────────────────────────────
 		local lowest = min(my - high - size * 0.4, y - size * 1.2)
+		if line then
+			-- Well below the line too: along a very long edge a cut this narrow is taken for a splinter and left out.
+			lowest = min(lowest, my + min(line(0), line(1)) * width - size * 0.7)
+		end
 		local function here(px: number, py: number, pz: number): boolean
 			return math.abs(px - x) < apart + size * 0.95
 				and py < y + size * 1.05
@@ -239,15 +244,20 @@ return function(Shape: Any)
 		local cell = size * (o.cell or 0.36)
 		body:Fine(cell, here)
 		if line then
-			body:Fine(size * 0.12, function(px, py, pz)
+			body:Fine(size * 0.2, function(px, py, pz)
 				local u = (px - mx) / width * 2
-				return math.abs(u) < 1.1
-					and math.abs(py - my - line(math.clamp(u, -1, 1)) * width) < size * 0.12
+				return math.abs(u) < 1.15
+					and math.abs(py - my - line(math.clamp(u, -1, 1)) * width) < size * 0.3
 					and here(px, py, pz)
 			end)
 		end
 		local ridge, lump, muzzle, jaw = o.ridge or 0.2, o.lump or 0.3, o.muzzle or 0.5, o.jaw or 0.5
-		local chin = my - (if open then high * 0.95 else size * 0.3)
+		-- The muzzle carries the mouth: a smile that hangs low must not end up on its underside.
+		local chin, snout = my - high * 0.95, (my + y - size * 0.5) / 2
+		if line then
+			snout = my + (line(0) + line(1)) / 2 * width + size * 0.12
+			chin = my + min(line(0), line(1)) * width - size * 0.36
+		end
 		local function hill(px: number, py: number, cx: number, cy: number, rx: number, ry: number): number
 			return math.exp(-((px - cx) / (rx * size)) ^ 2 - ((py - cy) / (ry * size)) ^ 2)
 		end
@@ -256,8 +266,7 @@ return function(Shape: Any)
 			for n = 1, #body.x do
 				local px, py = body.x[n], body.y[n]
 				if nz[n] > 0.05 and body.z[n] > front - size * 1.6 then
-					local up = muzzle
-							* hill(px, py, mx, (my + y - size * 0.5) / 2, 0.36 * (o.wide or 1.4) + 0.1, 0.55)
+					local up = muzzle * hill(px, py, mx, snout, 0.36 * (o.wide or 1.4) + 0.1, 0.55)
 						+ jaw * hill(px, py, mx, chin, 0.34 * (o.wide or 1.4) + 0.1, 0.42)
 					for _, side in { -1, 1 } do
 						local ex = x + side * apart
@@ -359,12 +368,16 @@ return function(Shape: Any)
 				local points = {}
 				for i = 1, count - 1 do
 					local u = -cos(i / count * math.pi)
-					local a = rad(upper(u) - 4)
-					local across = math.sqrt(1 - u * u) * r * 1.14
-					points[i] = { u * r * 1.14, across * sin(a) * tall, across * cos(a) }
+					-- Under the rim of an open lid; on the line where two closed ones meet.
+					local a, out =
+						rad(upper(u) - (if shut then 2.5 else 4)), r * (if shut then 1.23 else 1.14)
+					local across = math.sqrt(1 - u * u) * out
+					points[i] = { u * out, across * sin(a) * tall, across * cos(a) }
 				end
 				local dark = Shape.tube(points, function(share)
-					return size * (0.014 + 0.026 * sin(math.clamp(share, 0, 1) * math.pi))
+					return size
+						* (if shut then 1.5 else 1)
+						* (0.014 + 0.026 * sin(math.clamp(share, 0, 1) * math.pi))
 				end, { sides = 3, smooth = 1, soft = 180, cap = "point", colour = o.lash or INK })
 				table.insert(later, { dark:Bare():Calm(0.5), eye.middle })
 			end
@@ -466,32 +479,42 @@ return function(Shape: Any)
 				)
 			end
 		elseif line then
+			local groove = Colour.of(o.lip or Colour.mix(Colour.dark(skin, 0.6), INK, 0.5))
+			-- First a cut along its middle: a groove narrower than a triangle would slip through between the corners.
+			body:Split(function(px, py, _, _, _, nz)
+				local u = (px - mx) / width * 2
+				local far = py - my - line(math.clamp(u, -1, 1)) * width
+				return if nz < 0.1 or math.abs(u) > 1.05 or math.abs(far) > size then -size else far
+			end)
 			body:Raise(function(px, py, _, _, _, nz)
 				local u = (px - mx) / width * 2
 				if nz < 0.1 or math.abs(u) >= 1 then
 					return -max(0.02, math.abs(u) - 1) * size
 				end
-				return size * 0.055 * (1 - u ^ 4) - math.abs(py - my - line(u) * width)
-			end, -size * 0.16, { colour = o.lip or Colour.mix(Colour.dark(skin, 0.6), INK, 0.5) })
-			-- Below it the lower lip, and a dimple of pushed clay at both ends.
+				return size * 0.062 * (1 - u ^ 4) - math.abs(py - my - line(u) * width)
+			end, -size * 0.01, { colour = MARK, side = groove })
+			-- Pressed in straight from the front: along a skin that leans, its floor would slide out of sight.
+			local floor = {}
+			for i = 1, #body.f do
+				if body.c[i] == MARK then
+					body.c[i] = groove
+					floor[body.f[i]] = true
+				end
+			end
+			for n in floor do
+				body.z[n] -= size * 0.15
+			end
+			body:Touch()
+			-- Below it the lower lip.
 			local points = {}
 			for i = 0, 6 do
 				local u = (i / 3 - 1) * 0.62
-				local px, py = mx + u * width / 2, my + line(u) * width - size * 0.13
+				local px, py = mx + u * width / 2, my + line(u) * width - size * 0.18
 				points[i + 1] = { px, py, skinAt(px, py) - size * 0.02 }
 			end
 			more:Add(Shape.tube(points, function(share)
-				return size * 0.11 * (0.35 + 0.65 * sin(math.clamp(share, 0, 1) * math.pi))
+				return size * 0.1 * (0.35 + 0.65 * sin(math.clamp(share, 0, 1) * math.pi))
 			end, { sides = 8, smooth = 1, cap = "round", soft = 180, colour = skin }))
-			for _, side in { -1, 1 } do
-				local px, py = mx + side * width * 0.54, my + line(side) * width
-				more:Add(
-					Shape.ball(Vector3.new(0.2, 0.34, 0.2) * size, 2):Paint(skin),
-					px,
-					py,
-					skinAt(px, py) + size * 0.01
-				)
-			end
 		end
 
 		if o.nose then
@@ -508,10 +531,17 @@ return function(Shape: Any)
 		end
 		body:Add(more:Minor())
 
+		-- Where the mouth lies, from its upper to its lower edge.
+		local mouth = { my, high + size * 0.2 } -- more above than below: wool hangs down
+		if line then
+			local one, two = line(0) * width, line(1) * width
+			mouth = { my + (one + two) / 2, math.abs(one - two) / 2 + size * 0.4 }
+		end
 		return {
 			-- True where a print, a seam or a lock of wool may be.
-			free = function(px: number, py: number, _: number?, _: number?, _: number?, nz: number?): boolean
-				if nz and nz <= 0 then
+			free = function(px: number, py: number, pz: number?): boolean
+				-- Behind the face; not by the normal: the back of a lip looks backwards too.
+				if pz and pz < front - size * 1.6 then
 					return true
 				end
 				for _, eye in eyes do
@@ -519,8 +549,7 @@ return function(Shape: Any)
 						return false
 					end
 				end
-				return not kind
-					or ((px - mx) / (width * 0.62)) ^ 2 + ((py - my) / (high + size * 0.2)) ^ 2 >= 1
+				return not kind or ((px - mx) / (width * 0.62)) ^ 2 + ((py - mouth[1]) / mouth[2]) ^ 2 >= 1
 			end,
 			finish = function(shape: Any): Any
 				for _, part in later do

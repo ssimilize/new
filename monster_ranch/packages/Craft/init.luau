@@ -179,15 +179,31 @@ local function calm(points: any, closed: boolean?): any
 	return points
 end
 
+-- May something `long` lie here in this direction? The middle and both ends must be outside of eyes and mouths.
+local function clear(where: any, at: any, dx: number, dy: number, dz: number, long: number): boolean
+	if not where then
+		return true
+	end
+	for _, share in { -0.5, -0.25, 0, 0.25, 0.5 } do
+		local off = long * share
+		if not where(at[1] + dx * off, at[2] + dy * off, at[3] + dz * off, at[4], at[5], at[6]) then
+			return false
+		end
+	end
+	return true
+end
+
 -- White window light: an oval and a dot beside it, where the light comes from. How things look wet or blown up.
-local function gloss(shape: Any, into: Any, unit: number, count: number, seed: number)
+local function gloss(shape: Any, into: Any, unit: number, count: number, seed: number, keep: any)
 	if count <= 0 then
 		return
 	end
 	local spots = shape:Spots(count, seed + 1, {
 		apart = unit * 0.3,
-		where = function(_, _, _, nx, ny, nz)
+		where = function(x, y, z, nx, ny, nz)
+			-- It lies to the right of its place, its dot to the left.
 			return nx * -0.5 + ny * 0.72 + nz * 0.48 > 0.86
+				and clear(keep, { x, y, z, nx, ny, nz }, 0.95, 0.21, 0, unit * 0.4)
 		end,
 	})
 	for i, at in spots do
@@ -352,7 +368,7 @@ function Craft.jelly(shape: Any, options: any): { Piece }
 			)
 		end
 	end
-	gloss(shape, inside, unit, options.gloss or 3, seed)
+	gloss(shape, inside, unit, options.gloss or 3, seed, options.where)
 	-- Light gathers at the bottom of clear things, and their rim is the deepest colour.
 	shape:Paint(function(_, y, _, _, ny, _, colour)
 		local share = math.clamp((y - cy) / tall + 0.5, 0, 1)
@@ -451,7 +467,14 @@ function Craft.plush(shape: Any, options: any): { Piece }
 	local seed = options.seed or 1
 	local thread = Colour.of(options.thread or 0xFFF6E0)
 	local seams = options.seams
-	if seams == nil then
+	if seams == nil and options.face then
+		-- Whoever has a face is sewn together from ear to ear and not across the nose.
+		seams = {
+			function(_, y, z)
+				return z - cz + unit * 0.03 * math.sin((y - cy) * 5 / unit)
+			end,
+		}
+	elseif seams == nil then
 		local a = seed * 1.3
 		local c, s = math.cos(a), math.sin(a)
 		seams = {
@@ -470,6 +493,9 @@ function Craft.plush(shape: Any, options: any): { Piece }
 		local nx, ny, nz = shape:Smooth()
 		local x, y, z = shape.x, shape.y, shape.z
 		for n = 1, #x do
+			if options.where and not options.where(x[n], y[n], z[n], nx[n], ny[n], nz[n]) then
+				continue -- the filling would press a mouth shut
+			end
 			local far = field(x[n], y[n], z[n], nx[n], ny[n], nz[n]) / wide
 			local pull = depth * math.exp(-math.abs(far) * 1.3) - depth * 0.22
 			x[n] -= nx[n] * pull
@@ -672,7 +698,7 @@ function Craft.foil(shape: Any, options: any): { Piece }
 								{ dx, dy, dz },
 								long * (if half == 1 then 1 else 0.8),
 								function(share)
-									return wide * (1 - share) ^ 0.8 + 0.002
+									return wide * (1 - share) ^ 0.8 + math.max(0.002, unit * 0.0003)
 								end,
 								{
 									cells = { 1, 3 },
@@ -698,7 +724,7 @@ function Craft.foil(shape: Any, options: any): { Piece }
 	end
 	mirror(shape)
 	shape:Shade({ top = 0.1, bottom = 0.05, hollow = 0.4, contact = 0.35, fall = 0 })
-	gloss(shape, extra, unit, options.gloss or 2, seed)
+	gloss(shape, extra, unit, options.gloss or 2, seed, options.where)
 	shape:Add(extra:Minor())
 	local out = { piece(shape, "Foil", { reflectance = 0.12, unit = unit, grain = options.grain }) }
 	if #lamps > 0 then
@@ -754,6 +780,9 @@ function Craft.painted(shape: Any, options: any): { Piece }
 		local size1 = math.max(math.sqrt(dx * dx + dy * dy + dz * dz), 1e-6)
 		dx, dy, dz = dx / size1, dy / size1, dz / size1
 		local long, wide = size * (0.7 + 0.6 * random()), size * (0.3 + 0.16 * random())
+		if not clear(options.where, at, dx, dy, dz, long * 1.1) then
+			continue
+		end
 		-- The brush starts half a stroke before the place it was meant for.
 		local from = { at[1] - dx * long / 2, at[2] - dy * long / 2, at[3] - dz * long / 2 }
 		shape:Add(canvas:Strip(from, { dx, dy, dz }, long, function(share)
@@ -969,7 +998,16 @@ function Craft.moon(shape: Any, options: any): { Piece }
 		local size = unit * (options.crater or 0.13)
 		local spots = shape:Spots(craters, seed + 1, {
 			apart = size * 1.9,
-			where = function(_, _, _, _, ny)
+			where = function(x, y, z, nx, ny, nz)
+				local at = { x, y, z, nx, ny, nz }
+				if
+					not (
+						clear(options.where, at, 1, 0, 0, size * 3.2)
+						and clear(options.where, at, 0, 1, 0, size * 3.2)
+					)
+				then
+					return 0 -- not even its rim in a face
+				end
 				return 0.35 + 0.65 * math.max(ny, 0) -- most of them where they are seen
 			end,
 		})
@@ -1001,7 +1039,10 @@ function Craft.moon(shape: Any, options: any): { Piece }
 	if dust then
 		shape:Split(function(x, y, z, _, ny)
 			return ny - 0.62 + 0.4 * math.noise(x * wave + s, y * wave, z * wave)
-		end, function(_, _, _, _, _, _, colour)
+		end, function(x, y, z, nx, ny, nz, colour)
+			if options.where and not options.where(x, y, z, nx, ny, nz) then
+				return colour
+			end
 			return Colour.mix(colour, dust, 0.62)
 		end)
 	end
@@ -1025,29 +1066,38 @@ function Craft.moon(shape: Any, options: any): { Piece }
 	end
 	if veins then
 		for _, loop in shape:Trace(veins) do
-			local points = {}
-			for i, at in calm(Shape.along(loop, unit * 0.055), loop.closed) do
-				local x, y, z, nx, ny, nz = shape:Near(at[1], at[2], at[3])
-				local off = unit * 0.005
-				points[i] = { x + nx * off, y + ny * off, z + nz * off }
-			end
-			if #points > 3 then
-				light:Add(
-					Shape.tube(
-						points,
-						unit * 0.006,
-						{ sides = 3, smooth = 1, closed = loop.closed, colour = glow }
+			local points, whole = {}, loop.closed
+			local function lay()
+				if #points > 3 then
+					light:Add(
+						Shape.tube(
+							points,
+							unit * 0.006,
+							{ sides = 3, smooth = 1, closed = whole, colour = glow }
+						)
 					)
-				)
+				end
+				points = {}
 			end
+			for _, at in calm(Shape.along(loop, unit * 0.055), loop.closed) do
+				local x, y, z, nx, ny, nz = shape:Near(at[1], at[2], at[3])
+				if options.where and not options.where(x, y, z, nx, ny, nz) then
+					whole = false -- the crack stops at a face and goes on behind it
+					lay()
+					continue
+				end
+				local off = unit * 0.005
+				table.insert(points, { x + nx * off, y + ny * off, z + nz * off })
+			end
+			lay()
 		end
 	end
 	local crystals = options.crystals or 3
 	if crystals > 0 then
 		for i, at in
 			shape:Spots(crystals, seed + 6, {
-				where = function(_, _, _, _, ny)
-					return ny > 0.1
+				where = function(x, y, z, nx, ny, nz)
+					return ny > 0.1 and clear(options.where, { x, y, z, nx, ny, nz }, 0, 1, 0, unit * 0.44) -- it stands up
 				end,
 			})
 		do

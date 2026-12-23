@@ -48,6 +48,38 @@ return function(t)
 		return not with.happy and (with.lid or 0) < 1
 	end
 
+	local LINE = {
+		smile = function(u)
+			return 0.3 * u * u - 0.3
+		end,
+		grump = function(u)
+			return -0.26 * u * u
+		end,
+		wave = function(u)
+			return 0.1 * math.sin(u * 2 * math.pi)
+		end,
+	}
+	-- The colour one sees at a place from the front.
+	local function seen(shape, px, py)
+		local x, y, z, f = shape.x, shape.y, shape.z, shape.f
+		local best, colour = -math.huge, nil
+		for i = 1, #f, 3 do
+			local a, b, c = f[i], f[i + 1], f[i + 2]
+			local whole = (x[b] - x[a]) * (y[c] - y[a]) - (x[c] - x[a]) * (y[b] - y[a])
+			if whole > 1e-9 then
+				local v = ((px - x[a]) * (y[c] - y[a]) - (x[c] - x[a]) * (py - y[a])) / whole
+				local w = ((x[b] - x[a]) * (py - y[a]) - (px - x[a]) * (y[b] - y[a])) / whole
+				if v >= 0 and w >= 0 and v + w <= 1 then
+					local at = z[a] + (z[b] - z[a]) * v + (z[c] - z[a]) * w
+					if at > best then
+						best, colour = at, shape.c[i]
+					end
+				end
+			end
+		end
+		return colour
+	end
+
 	describe("Carve", function()
 		it("sets eyeballs into hollows: the ball is in front of the skin, its edge behind it", function()
 			each(function(name, _, before, whole, options)
@@ -79,6 +111,72 @@ return function(t)
 					end
 				end
 			end)
+		end)
+
+		it("shows the line of a closed mouth along its whole length", function()
+			for name, make in HEADS do
+				for kind, line in LINE do
+					for _, wide in { 1.1, 1.4, 1.8 } do
+						local head = make():Paint(0xD9694A)
+						Craft.Faces.carve(
+							head,
+							{ y = Y, size = SIZE, mouth = kind, wide = wide, lip = 0x000001 }
+						)
+						local gone = 0
+						for i = -7, 7 do -- the ends run out softly
+							local u = i / 10
+							local x, y = u * SIZE * wide / 2, Y - SIZE * 1.15 + line(u) * SIZE * wide
+							local found = false
+							for k = -3, 3 do
+								found = found or seen(head, x, y + k * SIZE * 0.025) == 0x000001
+							end
+							gone += if found then 0 else 1
+						end
+						if gone > 0 then
+							error(
+								string.format(
+									"%s, %s, %.1f wide: %d of 15 places without a line",
+									name,
+									kind,
+									wide,
+									gone
+								)
+							)
+						end
+					end
+				end
+			end
+		end)
+
+		it("keeps that line in every craft: nothing puffs it shut or paints it over", function()
+			local Colour = Shape.Colour
+			local function light(colour)
+				local r, g, b = Colour.split(colour)
+				return r * 0.3 + g * 0.59 + b * 0.11
+			end
+			for _, world in { "toon", "jelly", "clay", "plush", "foil", "painted", "fluff", "moon" } do
+				for kind, line in LINE do
+					local face = { y = Y, size = SIZE, mouth = kind }
+					local shape = Craft[world](
+						HEADS.pot():Paint(0xE8A33D),
+						{ unit = 80, seed = 4, face = face }
+					)[1].shape
+					local gone = 0
+					for i = -6, 6 do
+						local u = i / 10
+						local x, y = u * SIZE * 0.7, Y - SIZE * 1.15 + line(u) * SIZE * 1.4
+						local dark, bright = 255, 0
+						for k = -6, 6 do
+							local value = light(seen(shape, x, y + k * SIZE * 0.025) or 0xFFFFFF)
+							dark, bright = math.min(dark, value), math.max(bright, value)
+						end
+						gone += if dark < bright * 0.62 then 0 else 1
+					end
+					if gone > 1 then
+						error(string.format("%s, %s: %d of 13 places without a line", world, kind, gone))
+					end
+				end
+			end
 		end)
 
 		it("shapes the profile: muzzle and chin stand out of the body", function()
