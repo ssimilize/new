@@ -62,7 +62,7 @@ return {
 		return make.Craft.toon(dome, { unit = 11, line = 0.16, strokes = 0, shine = false })
 	end,
 	["flight/target"] = function(make)
-		return { make.Craft.piece(hoop(make, 5, 0.3, GOLD, 28), "Neon", { light = true }) }
+		return { make.Craft.lamp(hoop(make, 5, 0.3, GOLD, 28)) }
 	end,
 	-- What opens around the flyer at every catch.
 	["flight/pop"] = function(make)
@@ -76,11 +76,7 @@ return {
 	end,
 	["flight/gust"] = function(make)
 		return {
-			make.Craft.piece(
-				hoop(make, 4.6, 0.22, 0xE9FBFF, 20),
-				"Neon",
-				{ light = true, transparency = 0.25 }
-			),
+			make.Craft.lamp(hoop(make, 4.6, 0.22, 0xE9FBFF, 20), { transparency = 0.25 }),
 		}
 	end,
 	["flight/hole"] = function(make)
@@ -91,7 +87,7 @@ return {
 		disc:Split(function(x, y)
 			return math.sin(math.atan2(y, x) * 3 + math.sqrt(x * x + y * y) * 1.6)
 		end, 0xFFD9FF)
-		return { make.Craft.piece(ball, "SmoothPlastic"), make.Craft.piece(disc, "Neon", { light = true }) }
+		return { make.Craft.piece(ball, "SmoothPlastic"), make.Craft.lamp(disc) }
 	end,
 	-- The tiny planet one flies around: sea, land, a wood, one house with a red roof, a snow cap. It rolls along x.
 	["flight/planet"] = function(make)
@@ -170,7 +166,7 @@ return {
 		)
 	end,
 	["flight/glow"] = function(make)
-		return { make.Craft.piece(hoop(make, 4.2, 0.5, 0xFFD95A), "Neon", { light = true }) }
+		return { make.Craft.lamp(hoop(make, 4.2, 0.5, 0xFFD95A)) }
 	end,
 	["flight/hazard"] = function(make)
 		local ball = make.Shape.ball(6, 5):Paint(0x7A6CE0):Lumps(0.6, 2, 3)
@@ -185,11 +181,7 @@ return {
 	end,
 	["flight/cell"] = function(make)
 		return {
-			make.Craft.piece(
-				hoop(make, 4.5, 0.9, 0xDDF3FF, 16),
-				"Neon",
-				{ light = true, transparency = 0.2 }
-			),
+			make.Craft.lamp(hoop(make, 4.5, 0.9, 0xDDF3FF, 16), { transparency = 0.2 }),
 		}
 	end,
 }

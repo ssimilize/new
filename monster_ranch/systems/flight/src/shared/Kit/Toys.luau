@@ -30,7 +30,7 @@ local function glass(make, shape, colour: number?, clear: number?)
 end
 
 local function neon(make, shape, clear: number?)
-	return make.Craft.piece(shape, "Neon", { light = true, transparency = clear or 0 })
+	return make.Craft.lamp(shape, { transparency = clear or 0 })
 end
 
 -- Two eyes and a smile on the front of a round thing.

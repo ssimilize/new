@@ -125,6 +125,11 @@ local function ease(share: number): number
 	return share * share * (3 - 2 * share)
 end
 
+-- What was not caught gets small before it would fly through the lens and fill the picture.
+local function passed(wait: number): number
+	return clamp(1 + (wait + 0.03) / 0.07, 0.02, 1)
+end
+
 function Items:_take(index: number, item: any): any
 	local look = self:Look(item.place)
 	local kind = item.kind
@@ -216,6 +221,9 @@ function Items:Step(dt: number, now: number, leg: any, body: CFrame)
 					row.haloAge = 0
 				end
 			end
+			if wait < 0 then
+				scale *= passed(wait)
+			end
 			things:Move(thing, frame * tilt * CFrame.Angles(0, turn + item.t * 2, 0), scale)
 			if row.halo then -- opens like a flower around it
 				row.haloAge += dt
@@ -249,6 +257,9 @@ function Items:Step(dt: number, now: number, leg: any, body: CFrame)
 				local wild = 1 - wait / WARN
 				shake = sin(now * 34) * 0.16 * (0.4 + wild)
 				scale *= 1 + 0.14 * sin(now * 17) * wild + 0.12 * wild
+			end
+			if wait < 0 then
+				scale *= passed(wait)
 			end
 			local comes, away = row.comes, wait - SETTLED
 			if comes == "drop" then
