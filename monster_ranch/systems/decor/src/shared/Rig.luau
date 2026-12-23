@@ -13,6 +13,11 @@ local Rig = {}
 
 local rad = math.rad
 
+-- Also of those who are not for sale.
+function Rig.Row(id: string): any
+	return Decor.ById[id] or Decor.Corner[id]
+end
+
 function Rig.Name(part: any): string
 	return part.as or part[1]
 end
@@ -37,14 +42,15 @@ end
 
 function Rig.Names(id: string): { string }
 	local names = {}
-	for _, part in Decor.ById[id].parts do
-		table.insert(names, Rig.Recipe(Decor.ById[id], part))
+	local row = Rig.Row(id)
+	for _, part in row.parts do
+		table.insert(names, Rig.Recipe(row, part))
 	end
 	return names
 end
 
 function Rig.Put(Kit: any, id: string, cframe: CFrame, options: any?): (any, { string })
-	local row = Decor.ById[id]
+	local row = Rig.Row(id)
 	local o = options or {}
 	local scale = o.scale or 1
 	local things = {}

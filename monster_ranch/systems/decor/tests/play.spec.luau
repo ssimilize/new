@@ -27,6 +27,7 @@ return function(t)
 			end
 			expect(#heard > 0).toBe(true)
 			expect(heard[1][2]).toBe("pet")
+			parts.play.next = math.huge -- nobody else goes now
 			for _ = 1, 40 do
 				c:Advance(0.5, 0.1)
 				if parts.troupe.cast:Count() == 0 then

@@ -5,6 +5,7 @@
 		troupe:Sync(placed)              what stands now: { [slot] = { id, x, z, turn } }. Only differences are touched
 		troupe:Step(dt, beat, at)        at = where the player is, in the world; nil while flying
 		troupe.pieces[slot]              Piece
+		troupe:Settle()                  the shop corner moves in
 		troupe:Expect(piece, spot)       this piece, already drawn, becomes the new slot with that spot
 		troupe:Forget(piece)             it will not come after all
 		troupe:Arrived(piece, slot, spot)   the server said where
@@ -22,6 +23,8 @@ local replicated = game:GetService("ReplicatedStorage")
 local Acts = script.Parent.Parent.Acts
 local Rules = require(replicated.Systems.Decor.Rules)
 local Decor = require(replicated.Content.Decor)
+local Config = require(replicated.Systems.Decor.Config)
+local Rig = require(replicated.Systems.Decor.Rig)
 
 local Cast = require(script.Parent.Cast)
 local Guest = require(script.Parent.Guest)
@@ -38,7 +41,7 @@ local GOLD = Color3.fromRGB(255, 241, 190)
 
 local books: { [string]: any } = {}
 local function act(id: string): any
-	local row = Decor.ById[id]
+	local row = Rig.Row(id)
 	if books[row.world] == nil then
 		local module = Acts:FindFirstChild(row.world)
 		books[row.world] = if module then require(module) :: any else {}
@@ -58,6 +61,7 @@ function Troupe.new(ctx: any, plot: CFrame, options: any?)
 		most = o.most or 40,
 		folder = folder,
 		pieces = {},
+		corner = {},
 		want = {},
 		queue = {},
 		coming = {},
@@ -231,7 +235,7 @@ function Troupe:_touch(slot: string)
 			end
 		end,
 		Do = function()
-			piece:Touch(self.player, "touch")
+			piece:Touch(self.player, "tap")
 			self.since[slot] = self.clock
 		end,
 	})
@@ -307,6 +311,9 @@ function Troupe:Sync(placed: any?)
 	end
 	self.want = want
 	for slot, piece in table.clone(self.pieces) do
+		if self.corner[slot] then
+			continue
+		end
 		local spot = want[slot]
 		if not spot or spot.id ~= piece.Id then
 			self:_drop(slot)
@@ -336,6 +343,22 @@ function Troupe:Sync(placed: any?)
 		end
 	end
 	table.sort(self.queue)
+end
+
+-- Those who live on every ranch: Hermann, the chest, the mirror. No Sync touches them, nobody can move them.
+function Troupe:Settle()
+	for id, spot in Config.CORNER do
+		self.corner[id] = true
+		self:_add(
+			id,
+			{ id = id },
+			Piece.new(
+				self,
+				id,
+				self.plot * CFrame.new(spot.x, 0, spot.z) * CFrame.Angles(0, math.rad(spot.turn), 0)
+			)
+		)
+	end
 end
 
 function Troupe:Quiet(on: boolean)

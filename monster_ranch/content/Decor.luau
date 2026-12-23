@@ -413,9 +413,33 @@ row("helmets", "Helmet rack", 2, 5, {
 	{ "helmet", 2.2, 3.4, 0, -10, as = "helmet3", colour = 0xBFF2E4 },
 })
 
+-- ─── The shop corner ─────────────────────────────────────────────────────────────────
+-- Three who live on every ranch. Not in the list: nobody can buy, move or lose them (systems/decor/Config CORNER).
+local shelf = List
+List = {}
+world = "corner"
+row("wagon", "Hermann's caravan", 0, 6, {
+	{ "wagon" },
+	{ "keeper", -5.2, 0, 5.2, -24 },
+	{ "eye", -5.9, 3.5, 5, -24, 0, 10, as = "eye1" },
+	{ "eye", -4.6, 3.5, 5.55, -24, 0, -10, as = "eye2" },
+	{ "claw", -3.7, 1.7, 5.9, -24 },
+	{ "lantern", -4.8, 8.4, 2.6 },
+	{ "awning", -3.8, 6.3, 2.6, -33 },
+	{ "wheel", 3.3, 1.95, 2.35, as = "wheel1" },
+	{ "wheel", 3.3, 1.95, -2.8, as = "wheel2" },
+})
+row("chest", "The chest", 0, 3.5, { { "chest" }, { "chest_lid", 0, 3.05, -1.75, 0, -28, as = "lid" } })
+row("mirror", "The mirror", 0, 3, { { "mirror" } })
+local Corner: { [string]: Row } = {}
+for _, one in List do
+	Corner[one.id] = one
+end
+List = shelf
+
 local ById: { [string]: Row } = {}
 for _, entry in List do
 	ById[entry.id] = entry
 end
 
-return { List = List, ById = ById }
+return { List = List, ById = ById, Corner = Corner }

@@ -9,6 +9,12 @@ A chest with all things as they look; shut worlds show outlines. One tap puts a 
 grass seen from above, it always sits on a free place, `Here!` sets it down. A tap picks up what stands. Nothing is ever lost: what
 is put away lies in the chest again. After `Done` the nearest pet runs to the new thing first.
 
+**The shop corner** (47, 43 on every ranch): Hermann, a hermit crab whose shell is a painted caravan, a chest that eats benches, and
+a mirror that thinks you look great. A finger on them opens the toy basket (`Toys:Open`), the chest, and the hero's room
+(`Hero:Open`, when that is there; until then she only pays a compliment). Walk past and they talk; pets get an apple on the house, or
+hide in the chest and are burped out again; when a giant comes, Hermann is closed, until one eye has had a look. Rows in
+`content/Decor.Corner`, places in `Config.CORNER`, acts in `Acts/corner.luau`: not for sale, not movable, in no save.
+
 ## Rules (`src/shared/Rules.luau`, numbers in `Config.luau`)
 
 | Rule | Numbers |

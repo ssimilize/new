@@ -3,7 +3,7 @@
 	them with springs and short runs, so two things at once never fight and all of it comes back to rest by itself.
 
 		local piece = Piece.new(stage, id, cframe, { ghost? })     stage: see Troupe
-		piece:Touch(guest, how)      how = "touch" | "pet" | "giant"
+		piece:Touch(guest, how)      how = "touch" (walked into it) | "tap" (a finger; else touch) | "pet" | "giant"
 		piece:Step(dt, beat, out)    out = { parts, places }: what moves this frame, for one BulkMoveTo
 		piece:Move(cframe)           piece:Destroy()
 
@@ -24,7 +24,6 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
-local Decor = require(replicated.Content.Decor)
 local Rig = require(replicated.Systems.Decor.Rig)
 local Spring = require(replicated.Packages.Spring)
 
@@ -68,7 +67,7 @@ end
 
 function Piece.new(stage: any, id: string, cframe: CFrame, options: any?)
 	local o = options or {}
-	local row = Decor.ById[id]
+	local row = Rig.Row(id)
 	local self = setmetatable({
 		Id = id,
 		Row = row,
@@ -308,7 +307,7 @@ end
 
 -- ─── Touched ─────────────────────────────────────────────────────────────────────────
 
-local HOW = { touch = "touch", pet = "pet", giant = "giant" }
+local HOW = { touch = "touch", tap = "tap", pet = "pet", giant = "giant" }
 
 function Piece:Touch(guest: any, how: string): boolean
 	guest.piece = self

@@ -160,7 +160,7 @@ return function(t)
 				drawn += 1
 			end
 			expect(count).toBe(1)
-			expect(drawn).toBe(1)
+			expect(drawn).toBe(1 + 3) -- and the shop corner
 			expect(#parts.troupe.coming).toBe(0)
 		end)
 

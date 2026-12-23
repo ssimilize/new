@@ -239,7 +239,7 @@ end
 -- Rosy cheeks where the skin still looks at the viewer; for heads too small for those of Bits.face.
 local function cheeks(Shape, body, into, x, y, size, colour)
 	for _, side in { -1, 1 } do
-		Bits.on(body, Bits.disc(Shape, size, size * 0.64, colour or Bits.CHEEK, 14), side * x, y, into, 0.05)
+		Bits.on(body, Bits.disc(Shape, size, size * 0.64, colour or Bits.CHEEK, 10), side * x, y, into, 0.05)
 	end
 	return into
 end
@@ -826,7 +826,7 @@ return {
 				{ side * 0.9, 0.1, -0.12 },
 			}, function(t)
 				return 0.17 - 0.12 * t
-			end, { sides = 6, smooth = 1, cap = "round", colour = CREAM }))
+			end, { sides = 5, smooth = 1, cap = "round", colour = CREAM }))
 		end
 		Bits.on(body, glaze(make, beard), 0, 3.02, on, 0.12, true)
 	end),

@@ -42,16 +42,18 @@ return {
 		{ 14, 4, 2 }, -- sprinkler
 		{ 31, -19, 2 }, -- sunflower
 		{ 47, -36, 3 }, -- scarecrow
+		{ 51.5, -49.5, 10 }, -- the medal shelf (milestones/Config.WALL)
 		{ -3, 51, 5 }, -- treehouse
 		{ -6, -17, 4 }, -- monument
 	},
 	-- ... and boxes { x from, x to, z from, z to }: the ramp, the plank and its place in the air
 	BOXES = { { -58, 34, -43, -25 } },
 
+	-- Who lives on every ranch (content/Decor.Corner): in studs and degrees.
 	CORNER = {
-		WAGON = Vector3.new(47, 0, 43),
-		MIRROR = Vector3.new(36, 0, 48),
-		CHEST = Vector3.new(37, 0, 35),
+		corner_wagon = { x = 47, z = 43, turn = -125 },
+		corner_chest = { x = 36, z = 34, turn = -150 },
+		corner_mirror = { x = 35, z = 47, turn = -118 },
 	},
 
 	-- The first piece of a world comes when the world opens, three when its page is full.

@@ -9,7 +9,7 @@ local FLOOR = 300
 local EACH = 2
 -- Long things are seen from the side.
 -- How far a part reaches above its own origin, where that is a lot.
-local TALL = { ufo = 6.8, rocket = 7.8, orbit_arms = 5.2 }
+local TALL = { ufo = 6.8, rocket = 7.8, orbit_arms = 5.2, wagon = 13, mirror = 10.5 }
 local TURN = { toon_snail = 58 }
 
 local function tall(row: any): number
@@ -48,8 +48,11 @@ return function(s: any, world: string, only: string?)
 	local Kit = s.Core.World.Kit
 	s.Core.Stage.World("toon", 0)
 	Kit:Ready(set(Kit), 60)
-	local rows = {}
-	for _, row in Decor.List do
+	local rows, all = {}, table.clone(Decor.List)
+	for _, row in Decor.Corner do
+		table.insert(all, row)
+	end
+	for _, row in all do
 		if
 			row.world == world
 			and (not only or table.find(string.split(only, ","), string.match(row.id, "_(.+)$") :: string))

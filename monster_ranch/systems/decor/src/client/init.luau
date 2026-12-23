@@ -88,6 +88,7 @@ local function open()
 	local number = ctx.Store:Get("session.Ranch.plot") or 1
 	mine = "p" .. number
 	troupe = Troupe.new(ctx, Sky.plot(number), { own = true })
+	troupe:Settle()
 	play = Play.new(ctx, troupe)
 	build = Build.new(ctx, troupe, {
 		chest = function()
