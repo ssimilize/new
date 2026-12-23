@@ -169,6 +169,26 @@ function Adapters.Roblox()
 			end)
 			return ok and result == true
 		end,
+		-- User ids of friends, at most `most`; empty when Roblox does not answer. Yields.
+		FriendsOf = function(userId: number, most: number): { number }
+			local out = {}
+			pcall(function()
+				local pages = Players:GetFriendsAsync(userId)
+				while true do
+					for _, row in pages:GetCurrentPage() do
+						if #out >= most then
+							return
+						end
+						table.insert(out, row.Id)
+					end
+					if pages.IsFinished then
+						return
+					end
+					pages:AdvanceToNextPageAsync()
+				end
+			end)
+			return out
+		end,
 		IsInGroup = function(player, groupId: number): boolean
 			if groupId == 0 then
 				return false

@@ -134,6 +134,14 @@ function MockAdapters.new(options: { startTime: number?, network: any? }?)
 			local f = a.friends[player.UserId]
 			return f ~= nil and f[userId] == true
 		end,
+		FriendsOf = function(userId, most)
+			local out = {}
+			for id in a.friends[userId] or {} do
+				table.insert(out, id)
+			end
+			table.sort(out)
+			return table.move(out, 1, math.min(most, #out), 1, {})
+		end,
 		IsInGroup = function(player, groupId)
 			local g = a.groups[player.UserId]
 			return g ~= nil and g[groupId] == true
