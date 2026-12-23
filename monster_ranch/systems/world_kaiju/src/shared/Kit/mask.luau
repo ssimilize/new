@@ -182,10 +182,10 @@ return Skin.matte({
 			return Bay.BOARD
 		end, true)) -- Its front is light, painted darker than it shall look: one half hangs upside down, and lit by the sun it was the darker one.
 		local light = fan(40, 0, function(i)
-			return if (i + 1) // 2 % 2 == 0 then 0xC4932A else 0xC46A22
+			return if (i + 1) // 2 % 2 == 0 then 0xBDB4A2 else 0x1C858C
 		end)
 		light:Add(fan(21, 0.5, function()
-			return 0xC8B078
+			return 0xC4932A
 		end))
 		for i = -1, 1 do
 			out:Add(Bay.tape(Shape, 9, 2.6, 90 + i * 14), 2.2, i * 12, 0.9)
@@ -226,7 +226,7 @@ return Skin.matte({
 			return Shape.Colour.mix(0x6FA0AC, 0xB9B39F, math.clamp((y + x * 0.35 + 3.6) / 4.6, 0, 1))
 		end)
 		-- Two curls, drawn with a pen: a large white thing without them is a hole in the picture.
-		for _, curl in { { -1.5, 0.6, 1.5, 0.2 }, { 1.9, -0.2, 1.25, 1.1 } } do
+		for _, curl in { { -2.5, -1, 0.95, 2.4 }, { 1.2, 0.7, 1.9, -0.9 } } do
 			local line = {}
 			for k = 0, 5 do
 				local a = curl[4] + k / 5 * 3.6

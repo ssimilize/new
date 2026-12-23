@@ -3,13 +3,13 @@ return {
 	es = {
 		["AH... AH..."] = "AH... AH...",
 		["CHOO!"] = "¡CHÍS!",
-		["IT'S YOU!"] = "¡ERES TÚ!",
-		["CHOO CHOO!"] = "¡CHU CHU!",
+		["SURPRISE!"] = "¡SORPRESA!",
+		["TOOT TOOT!"] = "¡PIII, PIII!",
 	},
 	pt = {
 		["AH... AH..."] = "AH... AH...",
 		["CHOO!"] = "TCHIM!",
-		["IT'S YOU!"] = "É VOCÊ!",
-		["CHOO CHOO!"] = "PIUÍ!",
+		["SURPRISE!"] = "SURPRESA!",
+		["TOOT TOOT!"] = "PIUÍ!",
 	},
 }

@@ -17,6 +17,9 @@ local Moments = {}
 Moments.Say = function(english: string): string -- init.luau puts the player's language here
 	return english
 end
+Moments.Calm = function(): boolean -- reduced motion: nothing flashes
+	return false
+end
 Moments.Pets = function(): { any } -- and the player's own pets here: { line, kg, coat }, the heaviest first
 	return {}
 end
@@ -24,6 +27,7 @@ end
 local CREAM = Color3.fromRGB(255, 241, 208)
 local GOLD = Color3.fromRGB(255, 201, 58)
 local BOARD = Color3.fromRGB(226, 165, 100)
+local SPRAY = Color3.fromRGB(150, 226, 244)
 
 local function soft(x: number): number
 	x = math.clamp(x, 0, 1)
@@ -95,13 +99,10 @@ local roofs = {
 		for index = 1, HOUSES do
 			local when = (index - (HOUSES + 1) / 2) * APART / pace
 			local side = if index % 2 == 0 then 1 else -1
-			-- Left and right of the way in turn, no two at the same height, their faces to whoever comes.
+			-- Left and right of the way in turn, no two at the same height, their faces to whoever comes. The street grows wider
+			-- towards its end: there one shall see who is about to sneeze.
 			local home = facing(way:Up(at.t + when))
-				* CFrame.new(
-					side * (56 + 4 * math.abs(math.sin(index * 2.1))),
-					-26 + 9 * math.sin(index * 1.7),
-					0
-				)
+				* CFrame.new(side * (47 + 10 * index), -26 + 9 * math.sin(index * 1.7), 0)
 				* CFrame.Angles(0.1, -side * 0.42, side * -0.07)
 			at.data.houses[index] = {
 				when = when,
@@ -167,6 +168,10 @@ local BABY = 5.2
 local BLAST =
 	{ { 0, 6, 0 }, { 40, 5, 0.04 }, { -36, 6.5, 0.07 }, { 66, 4, 0.11 }, { 10, 7, 0.15 }, { -66, 4.5, 0.18 } }
 local BLOWN = 3 -- roofs
+-- Studs which the baby comes nearer before it sneezes: it is what one shall look at. Less for who flies slowly, they are near themselves.
+local function closer(pace: number): number
+	return math.min(60, 0.2 * pace)
+end
 
 local sneeze = {
 	name = "sneeze",
@@ -215,10 +220,15 @@ local sneeze = {
 			place.Stage.Band:Hit("tom", { pitch = 0.5, gain = 1.3 })
 			place.Stage.Sound:Play("thud", { at = at.cframe.Position, volume = 1.2, pitch = 0.7 })
 			place.Stage.Camera:Kick({ fov = 5 })
-			local mouth = data.home * CFrame.new(64, -34, 26)
-			place.Stage.Fx:Burst("splash", mouth, { colour = CREAM, size = 5 })
-			place.Stage.Fx:Burst("confetti", mouth, { colour = GOLD, size = 3 })
-			shout(place, at, "CHOO!", -44, GOLD, 2.2, 50, 0, 0.62)
+			-- Spray, out to the left. The word stands beside the face, never on it.
+			local mouth = data.home
+				* CFrame.new(44, -34, 26 + closer(data.pace))
+				* CFrame.Angles(0, 0, math.pi / 2)
+			if not Moments.Calm() then
+				place.Stage.Fx:Burst("splash", mouth, { colour = SPRAY, size = 9, count = 2 })
+				place.Stage.Fx:Burst("splash", mouth, { colour = CREAM, size = 6 })
+			end
+			shout(place, at, "CHOO!", -26, GOLD, 2.4, 50, -46, 0.62)
 		elseif out > 1.7 and data.out == true then
 			data.out = "done"
 			data.face = place:Swap(data.face, "kaiju/face_happy") or data.face
@@ -230,12 +240,12 @@ local sneeze = {
 		local breath = soft((since + 2.2) / 1.5)
 		local lean = if out < 0
 			then 0.3 * breath + 0.03 * math.sin(since * 34) * breath
-			else 0.3
-				- 0.72 * soft(out / 0.12)
-				+ 0.5 * soft((out - 0.2) / 0.4) -- It is thrown back by its own sneeze, out of the way of what comes next.
-		local back = 46 * soft((out - 0.22) / 0.4)
+			else 0.3 - 0.72 * soft(out / 0.12) + 0.5 * soft((out - 0.2) / 0.4)
+		-- It comes close with its nose full, and its own sneeze throws it back, out of the way of what comes next.
+		local thrown = soft((out - 0.07) / 0.28)
+		local close = closer(data.pace) * soft((since + 1.6) / 0.5) * (1 - thrown)
 		local baby = home
-			* CFrame.new(98 + back, -96, -26)
+			* CFrame.new(98 + 56 * thrown, -96, -26 + close)
 			* CFrame.Angles(0, -0.72, 0)
 			* CFrame.Angles(-lean, 0, 0)
 			* CFrame.new(0, 2 * breath, 0)
@@ -271,9 +281,9 @@ local sneeze = {
 		end
 
 		-- The blast: clouds of paper from the mouth across the whole picture, gone before the flyer is there; roofs tumble with them.
-		local mouth = Vector3.new(66, -34, 14)
+		local mouth = Vector3.new(40, -34, 14 + closer(data.pace))
 		for index, one in BLAST do
-			local u = (out - one[3]) / 0.42
+			local u = (out - one[3]) / 0.36
 			local gone = u <= 0 or u >= 1
 			local far = 1 - (1 - math.clamp(u, 0, 1)) ^ 2
 			data.blast[index]:PivotTo(
@@ -287,7 +297,7 @@ local sneeze = {
 			)
 		end
 		for index, thing in data.roofs do
-			local u = (out - 0.03 * index) / 0.55
+			local u = (out - 0.03 * index) / 0.42
 			local gone = u <= 0 or u >= 1
 			thing:PivotTo(
 				home
@@ -295,7 +305,7 @@ local sneeze = {
 						if gone
 							then GONE
 							else CFrame.new(
-								mouth:Lerp(Vector3.new(-230, 60 * index - 100, 60), u)
+								Vector3.new(40, -34, -20):Lerp(Vector3.new(-230, 60 * index - 100, -50), u) -- behind the clouds
 									+ Vector3.yAxis * 40 * math.sin(u * math.pi)
 							) * CFrame.Angles(u * 7 + index, u * 5, u * 3)
 					)
@@ -308,11 +318,12 @@ local sneeze = {
 
 local MASK = 5
 local ROAR = -1.1 -- from then on its mouth opens: a gap first, in which somebody stands; then wide enough to fly through
-local LUNGE = 0.3 -- it jumps at the flyer by this share of a second and backs away again: so it is large for longer
+local LUNGE = 0.16 -- it jumps at the flyer by this share of a second and backs away again: so it is large for longer
+local LOWER = 16 -- studs, while one looks into its mouth
 local BURST = 140 -- studs, half of the sun of cardboard behind it: what stands before it is seen against any sky
 
 -- Where they stand behind it, and how high they are: two beside, and the heaviest in the middle, further back, over their heads.
-local STAND = { { 0, -58, -92, 122 }, { -80, -64, -48, 92 }, { 80, -64, -48, 92 } }
+local STAND = { { 0, -74, -92, 136 }, { -84, -66, -48, 108 }, { 84, -66, -48, 108 } }
 
 local mask = {
 	name = "mask",
@@ -385,24 +396,31 @@ local mask = {
 			return
 		end
 		local data = at.data
-		if once(at, "roar", since, ROAR) then
+		-- Who flies slowly is near for longer: for them it opens earlier.
+		local slow = math.clamp(290 / data.pace, 1, 1.35)
+		if once(at, "roar", since, ROAR * slow) then
 			place.Stage.Band:Hit("tom", { pitch = 0.4, gain = 1.4 })
 			place.Stage.Sound:Play("thud", { at = at.cframe.Position, volume = 1.2, pitch = 0.5 })
 			place.Stage.Camera:Kick({ fov = 4 })
 		end
 		if once(at, "title", since, -0.75) then
-			shout(place, at, "IT'S YOU!", -112, GOLD, 2.2, 0, 0, 0.7)
+			shout(place, at, "SURPRISE!", -94, GOLD, 2.1, 0, 0, 0.66)
 		end
 		local far = math.clamp(-since - 0.3, 0, 1.2)
 		local lunge = LUNGE * data.pace * soft((since + 1.3) / 0.45) * soft(-(since + 0.2) / 0.6)
-		local home = data.home + data.low * (0.8 * data.pace * far) - data.home.LookVector * lunge
-		local wide = 0.6 * soft((since - ROAR) / 0.28) + 0.4 * soft((since + 0.7) / 0.3)
+		local gap, open = soft((since - ROAR * slow) / 0.28), soft((since + 0.7 * slow) / 0.3)
+		local wide = 0.6 * gap + 0.4 * open
+		local up = 0.34 * gap + 0.66 * open -- the upper teeth stay in the picture: without them the lower ones are a fence
+		local home = data.home
+			+ data.low * (0.8 * data.pace * far)
+			- data.home.LookVector * lunge
+			- data.home.UpVector * (LOWER * gap * (1 - open))
 		-- It shakes while it roars, as something does that is held up on sticks.
-		local shake = if since > ROAR and since < -0.55
+		local shake = if since > ROAR * slow and since < -0.55
 			then 0.02 * math.sin(since * 47)
 			else 0.015 * math.sin(beat * math.pi)
 		local held = home * CFrame.Angles(0, shake, shake)
-		data.head:PivotTo(held * CFrame.new(0, 26 + 78 * wide, 0) * CFrame.Angles(-0.16 * wide, 0, 0))
+		data.head:PivotTo(held * CFrame.new(0, 26 + 78 * up, 0) * CFrame.Angles(-0.16 * up, 0, 0))
 		data.jaw:PivotTo(held * CFrame.new(0, -20 - 126 * wide, 0) * CFrame.Angles(0.06 * wide, 0, 0))
 		-- The sun behind it is two halves, they part like a curtain.
 		local part = 200 * soft((since + 0.32) / 0.34)
@@ -419,7 +437,7 @@ local mask = {
 			)
 		end
 		-- Who stands behind it is only seen through the open mouth.
-		local seen = since > ROAR + 0.05
+		local seen = since > ROAR * slow + 0.05
 		for index, one in data.pets do
 			local spot = one.spot
 			local jump = 9 * math.abs(math.sin(beat * math.pi + index * 1.1))
@@ -446,7 +464,7 @@ local mask = {
 					then home * CFrame.new(
 						spot[1] * (if one.pet then 1 else 1.3 + aside),
 						spot[2] - 12 - duck + 3 * math.sin(beat * math.pi / 2 + index),
-						spot[3] + 24
+						spot[3] + 38
 					)
 					else home * GONE
 			)
@@ -495,7 +513,7 @@ local trains = {
 			return
 		end
 		if once(at, "title", since, -0.6) then
-			shout(place, at, "CHOO CHOO!", -30, GOLD)
+			shout(place, at, "TOOT TOOT!", -30, GOLD)
 			place.Stage.Sound:Play("bell", { at = at.cframe.Position, volume = 0.8, pitch = 0.8 })
 		end
 		for index, one in at.data.loops do

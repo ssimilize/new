@@ -14,11 +14,14 @@ end
 
 local FIRE, GOLD, CREAM, MINT = rgb(0xFF6A2E), rgb(0xFFB43E), rgb(0xFFE9A8), rgb(0xA8E8C8)
 local AQUA, TEAL, NIGHT = rgb(0x35BDBD), rgb(0x0F6C8C), rgb(0x0A3560)
--- The city in three depths: glowing, wine, ink.
-local FAR, MID, NEAR = rgb(0xEE5A38), rgb(0x8C2F4E), rgb(0x0C2C48)
+-- The city in three depths: glowing, coral, plum. None as dark as the ink around the things one flies past: they were as loud
+-- as the actors in front of them and looked like wallpaper. The ships on the water keep the ink.
+local FAR, MID, NEAR, INK = rgb(0xF68A4E), rgb(0xDB6A58), rgb(0x9A5570), rgb(0x0C2C48)
 local WINDOW = rgb(0xFFE07A)
+-- Teeth, eyes and faces of the giant ones, seen through the evening air.
+local TOOTH, SKIN, MIST = rgb(0xF9D3A4), rgb(0xB56A7E), rgb(0xEC8C6A)
 -- A cloud from its cold side to its edge in the light.
-local COLD, HALF, WARM, EDGE = rgb(0x1A6582), rgb(0xD9503F), rgb(0xFF8A4A), rgb(0xFFE3A0)
+local COLD, HALF, WARM, EDGE = rgb(0xC96A68), rgb(0xEE8058), rgb(0xFFA868), rgb(0xFFE3A0)
 
 -- Those far behind: pale, as the air has made them.
 local PALE = { rgb(0x6FC9C4), rgb(0xFFB27A), rgb(0xFFCB8E), rgb(0xFFF0C4) }
@@ -172,7 +175,7 @@ end
 -- Somebody round in a suit of cardboard, 1 high from the water to the hood. o = { ears, back, tail, face, holds, flip }
 local function giant(c: any, az: number, el: number, size: number, o: any)
 	local flip = if o.flip then -1 else 1
-	local body, rim, fur = o.colour or NEAR, o.rim or FIRE, o.fur or rgb(0x14506C)
+	local body, rim, fur = o.colour or NEAR, o.rim or FIRE, o.fur or SKIN
 	local function shape(points: { number }, colour: Color3, dx: number?, dy: number?)
 		local moved = {}
 		for k = 1, #points, 2 do
@@ -298,21 +301,21 @@ local function giant(c: any, az: number, el: number, size: number, o: any)
 	-- The mouth of the box, with teeth cut out by scissors; in it the face of the one who wears it.
 	oval(0, 0.77, 0.28, 0.17, fur)
 	for k = -3, 3 do
-		shape({ k * 0.085 - 0.043, 0.97, k * 0.085 + 0.043, 0.97, k * 0.085, 0.87 }, CREAM)
+		shape({ k * 0.085 - 0.043, 0.97, k * 0.085 + 0.043, 0.97, k * 0.085, 0.87 }, TOOTH)
 	end
 	-- Two eyes painted on the box, each looks somewhere else.
 	for side = -1, 1, 2 do
-		oval(side * 0.17, 1.02, 0.055, 0.05, CREAM)
+		oval(side * 0.17, 1.02, 0.055, 0.05, TOOTH)
 		oval(side * 0.17 + 0.016, 1.015 + side * 0.012, 0.022, 0.024, body)
 	end
 	for side = -1, 1, 2 do
 		if o.face == "asleep" then
 			local a, e = c:At(az, el, side * 0.12 * size, 0.79 * size)
-			c:Arc(a, e, 0.05 * size, 0.02 * size, 200, 340, CREAM)
+			c:Arc(a, e, 0.05 * size, 0.02 * size, 200, 340, TOOTH)
 		else
-			oval(side * 0.12, 0.79, 0.056, 0.066, CREAM)
+			oval(side * 0.12, 0.79, 0.056, 0.066, TOOTH)
 			oval(side * 0.12 + 0.012 * toSun, 0.785, 0.032, 0.044, body)
-			oval(side * 0.12 + 0.024, 0.805, 0.012, 0.014, CREAM)
+			oval(side * 0.12 + 0.024, 0.805, 0.012, 0.014, TOOTH)
 		end
 		oval(side * 0.2, 0.715, 0.045, 0.026, rgb(0xFF7A5A), 0.8)
 	end
@@ -341,14 +344,14 @@ local function giant(c: any, az: number, el: number, size: number, o: any)
 					0.475,
 					x + w * 0.075 - 0.026,
 					0.475,
-				}, CREAM)
+				}, TOOTH)
 			end
 		end
 		oval(-0.22, 0.42, 0.075, 0.08, body)
 		oval(0.22, 0.42, 0.075, 0.08, body)
 	elseif o.holds == "ring" then
 		-- A swim ring: the sea is deep.
-		oval(0, 0.16, 0.46, 0.12, CREAM)
+		oval(0, 0.16, 0.46, 0.12, TOOTH)
 		for k = -2, 2 do
 			shape(
 				{ k * 0.19 - 0.05, 0.08, k * 0.19 + 0.04, 0.08, k * 0.19 + 0.05, 0.25, k * 0.19 - 0.04, 0.25 },
@@ -527,22 +530,16 @@ return {
 			318,
 			-3,
 			27,
-			{ colour = MID, rim = GOLD, fur = rgb(0xC24A4A), ears = "horns", back = "wings", tail = false }
+			{ colour = MID, rim = GOLD, fur = MIST, ears = "horns", back = "wings", tail = false }
 		)
 		giant(
 			c,
 			62,
 			-3,
 			25,
-			{ colour = MID, rim = GOLD, fur = rgb(0xC24A4A), ears = "crest", back = "spines", flip = true }
+			{ colour = MID, rim = GOLD, fur = MIST, ears = "crest", back = "spines", flip = true }
 		)
-		giant(
-			c,
-			184,
-			-3,
-			24,
-			{ colour = MID, rim = GOLD, fur = rgb(0xC24A4A), ears = "long", back = "spines" }
-		)
+		giant(c, 184, -3, 24, { colour = MID, rim = GOLD, fur = MIST, ears = "long", back = "spines" })
 		city(c, rng, {
 			seed = 4,
 			heaps = 5,
@@ -581,7 +578,7 @@ return {
 		giant(c, 26, -4, 33, { ears = "cat", back = "spines", holds = "train" })
 		giant(c, 118, -4, 30, { ears = "long", back = "wings", tail = false, flip = true })
 		giant(c, 226, -4, 34, { ears = "horns", back = "spines", holds = "ring", flip = true })
-		giant(c, 286, -3, 25, { ears = "cat", back = "spines", rim = CREAM })
+		giant(c, 286, -3, 25, { ears = "cat", back = "spines", rim = GOLD })
 		city(c, rng, {
 			seed = 2,
 			heaps = 6,
@@ -589,9 +586,9 @@ return {
 			high = 12.5,
 			wide = { 2.8, 6 },
 			colour = NEAR,
-			lit = 0.5,
+			lit = 0.36,
 			window = 1,
-			light = 1,
+			light = 0.7,
 			masts = true,
 		})
 
@@ -651,7 +648,7 @@ return {
 				az,
 				el,
 				{ -1.5 * way, 0.1, 1.9 * way, 0.25, 1.35 * way, -0.55, -1.2 * way, -0.55 },
-				NEAR,
+				INK,
 				1,
 				0,
 				size

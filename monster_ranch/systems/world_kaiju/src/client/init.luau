@@ -1,6 +1,7 @@
 -- Kaiju Bay, client: gives the world to the Stack, which builds it when a floor wears it and somebody comes near.
 local Systems = game:GetService("ReplicatedStorage").Systems
 
+local Ceiling = require(script.Ceiling)
 local Moments = require(script.Moments)
 local Place = require(script.Place)
 
@@ -12,6 +13,10 @@ function WorldKaiju.Init(ctx: any)
 		return
 	end
 	Moments.Say = ctx.UI.Say
+	local function calm(): boolean
+		return not ctx.Prefs.Motion()
+	end
+	Ceiling.Calm, Moments.Calm = calm, calm
 	-- The player's own, the heaviest first: they play in the last scene.
 	Moments.Pets = function(): { { line: string, kg: number, coat: string? } }
 		local folder = Systems:FindFirstChild("Pets")

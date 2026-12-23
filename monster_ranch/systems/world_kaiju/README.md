@@ -34,12 +34,20 @@ What one tells friends: "I flew into the mouth of the monster, and in it stood m
   shall look: under `Calm` a half that hangs upside down is lit from below and was the darker one.
 - A face with > < and a wide mouth laughs. A sneeze is a small round mouth, a red nose, spit to both sides, and something that flies away.
 - The blast (`BLAST`, clouds of paper) is over before the flyer is there, and the baby is thrown back by it: its box reaches 90 studs to the side.
+- Before it sneezes the baby comes up to 60 studs nearer (`closer`, by the speed of the flight): a slow flyer is near anyway.
+- A mouth is a mouth only with both rows of teeth in the picture: the upper half opens less than the lower one at first, and the mask keeps its
+  distance (`LUNGE`, `LOWER`). Nearer, the lower teeth alone were a fence. Who flies slowly sees it open earlier (`slow`).
 - `tests/way.spec.luau` names only the nearest thing: with that one mended the next may show. The jaw is nearest from ranches of middle height, while
   the mask lunges and its mouth is still at the first stage.
+- The sky (`core/client/Stage/Sky/Painters/kaiju.luau`) stays warm and without ink: painted as dark as the outlines in front, its giants were as
+  loud as the actors.
 - The next world begins at 1.0 of the way. What stands 150 studs behind a moment at 0.84 hangs in its floor; the mask stands at 0.8 for that.
 - The teeth of the hood end above the eyes. At 256 pixels teeth over eyes are only noise.
 
-A stranger said of the poster "cute giant monster attacks the toy city" and named no title for the world.
+Three strangers saw the poster at 256 pixels: "cute giant monster attacks the toy city", "a children's take on a kaiju film, in papercraft",
+"a kaiju parody". None named a title for the world. The sun behind the crew is teal and cream: on an orange one an orange pet was lost.
+
+**Flashes:** at most three a second, none with reduced motion (`Calm` in `Ceiling` and `Moments`): spec `flash`.
 
 ## Numbers
 
