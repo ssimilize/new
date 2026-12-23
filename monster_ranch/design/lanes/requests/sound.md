@@ -79,9 +79,9 @@ Uploads need the owner's word; so does the choice between recording, a bought li
 ## Where each request stands (lane glue, 23 Dec 2026)
 
 - **Flight**: done, all nine rows (voices in `Act:Do`, sum, countdown, near, nest, rule, weather, rewind, ladder). The stars of the sum have one fanfare when all were caught, not one each: three stars a sum do not exist any more.
-- **Pets**: open: glue (gulp, unwrap, voices of dance, wave and greeting).
+- **Pets**: done (gulp every fourth note, `unwrap`, voices of dance, wave and greeting).
 - **Ranch**: done (pile, socks, wishes, Mama). **Eggs**: done. **Opening**: done (`First.luau`).
-- **Seesaw**: open: glue (`nope` three times, `ratchet`, `trick.float`). **Worlds**: open: glue (`blip`).
+- **Seesaw**: done (`nope` three times, `ratchet`, `trick.float`). **Worlds**: done (`blip`, at most three a second).
 - **Together**: done (`alarm`, `poof` twice, `bang` as a sound: the whole moment would stop the band of those who stay).
-- **World lanes**: open: glue (toon, moon, foil, clay).
+- **World lanes**: done (toon, moon, foil, clay, and the singing hippo of foil): `place:Say`, `worlds/tests/client_moments.spec.luau`.
 - Twenty recordings: open: owner.

@@ -78,4 +78,4 @@ Done by effects (23 Dec): 1 (clay lags at most 1.2 studs; cue `Flight.Free { haz
 
 ## Where each request stands (lane glue, 23 Dec 2026)
 
-1 done. 2 done. 3 jelly is open now (`world_jelly/tests/sight.spec.luau`); foil, painted, film, fluff and moon: open: glue.
+1 done. 2 done. 3 jelly is open now (`world_jelly/tests/sight.spec.luau`); foil, painted, film, fluff and moon: done. One spec for all: `systems/worlds/tests/Sight.luau`.

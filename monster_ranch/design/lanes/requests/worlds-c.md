@@ -17,4 +17,4 @@
 
 ## Where each request stands (lane glue, 23 Dec 2026)
 
-1 done. 2 done (`scripts/kit` counts each system for itself). 3 done. 4 open: lead, the same as `worlds-a.md` 2. 5 open: glue.
+1 done. 2 done (`scripts/kit` counts each system for itself). 3 done. 4 open: lead, the same as `worlds-a.md` 2. 5 done: `Light:Push` keeps a push that is released in its own frame for a moment.

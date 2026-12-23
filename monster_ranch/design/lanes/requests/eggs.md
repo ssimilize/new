@@ -37,4 +37,4 @@ Done by effects (23 Dec): 1 (only `flight.cell` is drawn) and 3 (nothing to do);
 ## Where each request stands (lane glue, 23 Dec 2026)
 
 1 done. 2 done. 3 done. 5 done. 6 done.
-4 done: `Picture` keeps the camera of a line, form, rank, coat and outfit for the session (`world.measured`). What is left is the first time of a form: open: glue, only if it can be spread without a jump.
+4 done: `Picture` keeps the camera of a line, form, rank, coat and outfit for the session (`world.measured`). What is left is the first time of a form: not worth it: spread over frames she would grow or jump in her picture, and hatch and book already paint one at a time.

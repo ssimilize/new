@@ -38,8 +38,8 @@ name exists the flight plays it (Tricks/Act asks `Stage.Sound:Names()` first).
 ## Where each request stands (lane glue, 23 Dec 2026)
 
 - evolve with `craft`: done (`Critters/init.luau`).
-- bang with `kg`: done (`Show:_bang`). `together` for a launch of many: open: glue.
+- bang with `kg`: done (`Show:_bang`). `together` for a launch of many: done, once for all from three riders on (`together/Gather.luau`); whoever looks on gets cheer, bang and a jolt.
 - hatch with four rungs: not worth it: the hatch of lane eggs has its own show for every rarity.
-- everything small hops: done for decor, toys and ranch (`hop = true`); open: glue for the worlds and the plaza. Footprint of a giant: done on the ranch (`Small:Print`), open: glue for `Stage.Ground:Print` elsewhere. Pets under 6 studs: done by `Thump`.
+- everything small hops: done for decor, toys and ranch (`hop = true`); done for Toon Meadows and the plaza too (`place:Put(..., { hop = true })`). Footprint of a giant: done on the ranch (`Small:Print`), done on the plaza (`Gather.luau`). Pets under 6 studs: done by `Thump`.
 - trails to sell: done (`Toys` registers the trail that is worn).
 - own sounds for 36 tricks and 12 finales: open: lead. The hook is there (`trick.<line>`); somebody has to write 48 sounds. The twelve kinds of trick have theirs.
