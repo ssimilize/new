@@ -11,12 +11,14 @@ local Bodies = { Name = "Bodies" }
 
 local PIECE = 32768
 
+local hidden = false
 local store -- a folder a line, StringValues in it
 local packed: { [string]: buffer } = {}
 
 -- Out of what every client gets at the door. Only an engine has a place to put it.
 local function hide(from: any): any
 	local fine, vault = pcall(function()
+		local home = game:GetService("ServerStorage")
 		local folder = Instance.new("Folder")
 		folder.Name = "Bodies"
 		for _, line in from:GetChildren() do
@@ -29,9 +31,10 @@ local function hide(from: any): any
 			end
 			mine.Parent = folder
 		end
-		folder.Parent = game:GetService("ServerStorage")
+		folder.Parent = home
 		return folder
 	end)
+	hidden = fine
 	return if fine then vault else from
 end
 
@@ -62,11 +65,17 @@ local function get(line: string, copy: string): buffer?
 	table.sort(found, function(a, b)
 		return a.Name < b.Name
 	end)
+	local text = {}
 	for i, piece in found do
-		found[i] = piece.Value
+		text[i] = piece.Value
 	end
-	whole = Bodies.Decode(table.concat(found))
+	whole = Bodies.Decode(table.concat(text))
 	packed[key] = whole :: buffer
+	if hidden then
+		for _, piece in found do
+			piece:Destroy() -- the text is a third longer, and it is never asked for again
+		end
+	end
 	return whole
 end
 

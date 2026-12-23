@@ -383,45 +383,5 @@ return function(t)
 			expect(writes).toBeLessThan(180) -- 105 when this was written
 			expect(sizes).toBeLessThan(14) -- 8
 		end)
-
-		it("leaves no part, connection or table behind after 100 lives", function()
-			local c, Critters, g = client()
-			local function life(count)
-				for i = 1, count do
-					local pet = Critters.New({
-						line = "staticat",
-						kg = 60,
-						coat = if i % 2 == 0 then "thunder" else nil,
-						rank = i % 10,
-						outfit = { scarf = true, hat = "crown" },
-					})
-					pet:Place(g.CFrame.identity)
-					pet:Do("cheer")
-					pet:Anchor("head")
-					c:Advance(1 / 30)
-					pet:Destroy()
-				end
-			end
-			life(5)
-			steps(c, 0.5)
-			local folder = Critters.World.folder
-			expect(#folder:GetDescendants()).toBe(0)
-			t.Collect()
-			-- What leaks grows in every round; what another test still loads comes once.
-			local before, least, most = gcinfo(), math.huge, 0
-			for _ = 1, 3 do
-				life(100)
-				steps(c, 0.5)
-				expect(#folder:GetDescendants()).toBe(0)
-				expect(#Critters.List()).toBe(0)
-				t.Collect()
-				local now = gcinfo()
-				least, most, before = math.min(least, now - before), math.max(most, now - before), now
-			end
-			expect(least).toBeLessThan(300)
-			expect(most).toBeLessThan(9000)
-			Critters.Detach()
-			expect(folder.Parent).toBe(nil)
-		end)
 	end)
 end

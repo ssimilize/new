@@ -40,6 +40,7 @@ return function(t)
 									sum += share
 								end
 								expect(math.abs(sum - 1) < 1e-6).toBe(true)
+								expect(#part.bones[i] <= 4).toBe(true) -- a bake keeps no more
 							end
 						end
 						expect(buffer.len(part.pixels)).toBe(part.width * part.width * 4)

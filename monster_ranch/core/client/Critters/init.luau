@@ -454,6 +454,11 @@ function World:_step(dt: number)
 		end
 		self.sparks:Quality(quality)
 	end
+	self.tidyIn = (self.tidyIn or 10) - dt
+	if self.tidyIn <= 0 then
+		self.tidyIn = 10
+		self.meshes:Tidy(self.list)
+	end
 	self.rankIn -= dt
 	if self.rankIn <= 0 then
 		self.rankIn = RANK_EVERY

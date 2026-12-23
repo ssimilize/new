@@ -320,6 +320,43 @@ return function(t)
 			expect(problems(c)).toBe("")
 		end)
 
+		it("has her next body ready before she needs it", function()
+			local c, Critters, g = client()
+			local pet = Critters.New({ line = "staticat", kg = 40, own = true })
+			pet:Place(g.CFrame.identity)
+			steps(c, 1, 20)
+			local meshes = Critters.World.meshes
+			expect(meshes:Has("staticat/1", false)).toBe(true)
+			expect(meshes:Has("staticat/2", false)).toBe(false)
+			pet:Grow(70)
+			steps(c, 2, 20)
+			expect(pet.form).toBe(1)
+			expect(meshes:Has("staticat/2", false)).toBe(true)
+		end)
+
+		it("lets go of bodies nobody wears, but not of the last ten and never of one that is worn", function()
+			local c, Critters, g = client()
+			local pet = Critters.New({ line = "staticat", form = 1, size = 4, own = true, still = true })
+			pet:Place(g.CFrame.identity)
+			steps(c, 1, 20)
+			local meshes = Critters.World.meshes
+			local gone = 0
+			for i = 1, 14 do
+				meshes.ready["old" .. i] = {
+					parts = {},
+					Destroy = function()
+						gone += 1
+					end,
+				}
+				meshes.asked["old" .. i] = c.globals.os.clock() - 500 - i
+			end
+			steps(c, 75, 4)
+			-- 15 are spare with her light copy, which came later than the old ones: ten stay.
+			expect(gone).toBe(5)
+			expect(meshes.ready[pet.name] ~= nil and pet.mesh ~= nil).toBe(true)
+			expect(meshes.ready.old14).toBeNil()
+		end)
+
 		it("leaves no part, connection or table behind after ten rounds", function()
 			local c, Critters, g = client()
 			local function round()

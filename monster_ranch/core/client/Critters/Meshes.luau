@@ -5,6 +5,7 @@
 		meshes:Get(form, light, fn?)   -> template or nil; nil starts loading, fn runs when it is there
 		meshes:Has(form, light)        -> boolean
 		meshes:Clone(template, k)      -> MeshPart, { Bone }   k = studs for one body height
+		meshes:Tidy(critters)          lets go of workshop bodies that none of these wears and nobody asked for lately
 		meshes:Destroy()
 
 	For a body from the workshop the template is what Shapes gives, and Puppet puts it on.
@@ -22,10 +23,12 @@ Meshes.__index = Meshes
 
 local AT_ONCE = 4 -- fetching everything at the same time makes the first seconds of a game stutter
 local TRIES = 3
+local KEEP = 10 -- workshop bodies that stay although nobody wears them: a pet that comes back is there at once
+local IDLE = 60 -- seconds before one more than that goes
 local SLICE = 0.003 -- seconds a frame for all bodies that are built here (Shapes)
 
 function Meshes.new()
-	return setmetatable({ ready = {}, waiting = {}, queue = {}, busy = 0, dead = false }, Meshes)
+	return setmetatable({ ready = {}, asked = {}, waiting = {}, queue = {}, busy = 0, dead = false }, Meshes)
 end
 
 -- Lets a frame pass when this one has had its share. Whoever wakes first in a frame starts its clock.
@@ -107,6 +110,7 @@ end
 
 function Meshes:Get(form: string, light: boolean, fn: ((any) -> ())?): any
 	local key = if light then form .. "/light" else form
+	self.asked[key] = os.clock()
 	local part = self.ready[key]
 	if part then
 		return part
@@ -145,6 +149,32 @@ function Meshes:Clone(template: MeshPart, form: string, k: number): (MeshPart, {
 		bones[i] = bone
 	end
 	return part, bones
+end
+
+function Meshes:Tidy(critters: { any })
+	local worn = {}
+	for _, critter in critters do
+		if critter.mesh then
+			worn[if critter.light then critter.name .. "/light" else critter.name] = true
+		end
+	end
+	local spare = {}
+	for key, template in self.ready do
+		if type(template) == "table" and template.parts and not worn[key] then
+			table.insert(spare, key)
+		end
+	end
+	table.sort(spare, function(a, b)
+		return self.asked[a] > self.asked[b]
+	end)
+	local now = os.clock()
+	for i = KEEP + 1, #spare do
+		local key = spare[i]
+		if now - self.asked[key] > IDLE then
+			self.ready[key]:Destroy()
+			self.ready[key], self.asked[key] = nil, nil
+		end
+	end
 end
 
 function Meshes:Destroy()
