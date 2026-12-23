@@ -689,4 +689,121 @@ Suns.moon = {
 	},
 }
 
+-- The moon of the feast: she has the ears of a fox, red marks on her cheeks, and looks as if she had stolen something.
+Suns.shrine = {
+	Size = 17,
+	Layers = with({
+		{
+			Name = "Halo",
+			Size = 2.4,
+			Pixels = 384,
+			Pulse = 0.04,
+			Clear = 0.3,
+			Draw = function(pen)
+				for i = 0, 11 do
+					pen:Dot(0, 0, 0.98 - i * 0.05, rgb(0xFFE3B8), 0.045)
+				end
+				for i = 0, 15 do -- a ring of small flames
+					local a = i / 16 * 2 * math.pi
+					pen:Dot(cos(a) * 0.72, sin(a) * 0.72, 0.034, rgb(0xFFF3D0))
+				end
+			end,
+		},
+		{
+			Name = "Body",
+			Size = 1.5,
+			Pixels = 448,
+			Tilt = -7,
+			Draw = function(pen)
+				local ink, paper, cold, red = rgb(0x3A2468), rgb(0xFFF6E0), rgb(0xE9C9E8), rgb(0xE8392B)
+				for _, pass in { { 0.04, ink }, { 0, paper } } do
+					for side = -1, 1, 2 do -- an ear: its rows get shorter towards the tip
+						for i = 0, 60 do
+							local u = i / 60
+							local wide = (0.5 * (1 - u) ^ 0.8 + 0.03) + pass[1] * 2.2
+							pen:Box(
+								side * (0.33 + 0.2 * u),
+								0.24 + 0.62 * u + pass[1] * u,
+								wide,
+								0.02,
+								pass[2]
+							)
+						end
+					end
+					pen:Dot(0, 0, 0.66 + pass[1], pass[2])
+				end
+				for side = -1, 1, 2 do
+					for i = 0, 40 do
+						local u = i / 40
+						pen:Box(
+							side * (0.41 + 0.1 * u),
+							0.42 + 0.35 * u,
+							0.24 * (1 - u) ^ 0.8 + 0.01,
+							0.02,
+							red
+						)
+					end
+				end
+				-- Her cold side: a crescent, and three craters.
+				for i = 0, 20 do
+					local a = rad(-112 + i * 5.6)
+					pen:Dot(cos(a) * 0.57, sin(a) * 0.57, 0.085 * sin(i / 20 * math.pi) ^ 0.7 + 0.004, cold)
+				end
+				pen:Dot(-0.4, -0.38, 0.07, cold)
+				pen:Dot(-0.25, -0.47, 0.035, cold)
+				pen:Dot(0.42, -0.28, 0.06, rgb(0xD9B0DE))
+				-- Marks: one on the brow, two strokes on each cheek.
+				pen:Line({ 0, 0.42, 0, 0.27 }, 0.11, red, 0.03)
+				for side = -1, 1, 2 do
+					pen:Line({ side * 0.56, -0.02, side * 0.38, -0.08 }, 0.05, red, 0.015)
+					pen:Line({ side * 0.54, -0.15, side * 0.38, -0.17 }, 0.045, red, 0.015)
+				end
+			end,
+		},
+		{
+			Name = "Eyes",
+			Size = 0.86,
+			Pixels = 224,
+			At = { 0, 0.07 },
+			Tilt = -7,
+			Draw = function(pen)
+				for side = -1, 1, 2 do -- two bows: she smiles with her eyes shut
+					pen:Arc(side * 0.44, -0.16, 0.27, 28, 152, 0.1, rgb(0x3A2468), 0.1)
+				end
+			end,
+		},
+		{
+			Name = "Mouth",
+			Size = 0.5,
+			Pixels = 160,
+			At = { 0, -0.2 },
+			Tilt = -7,
+			Draw = function(pen)
+				local ink = rgb(0x3A2468)
+				pen:Dot(0, 0.42, 0.13, ink)
+				for side = -1, 1, 2 do
+					pen:Arc(
+						side * 0.25,
+						0.3,
+						0.25,
+						if side < 0 then 185 else 230,
+						if side < 0 then 310 else 355,
+						0.09,
+						ink
+					)
+				end
+			end,
+			Open = function(pen)
+				local ink = rgb(0x3A2468)
+				pen:Dot(0, 0.42, 0.13, ink)
+				for i = 0, 16 do
+					local t = i / 16
+					pen:Box(0, 0.14 - t * 0.68, 0.94 * math.sqrt(math.max(1 - t ^ 2.2, 0)), 0.06, ink)
+				end
+				pen:Dot(0, -0.32, 0.18, rgb(0xFF7F96))
+			end,
+		},
+	}, { SHADES }),
+}
+
 return Suns
