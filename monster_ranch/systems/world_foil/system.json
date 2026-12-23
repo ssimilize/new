@@ -1,0 +1,22 @@
+{
+	"id": "world_foil",
+	"name": "Foil Fair",
+	"purpose": "Foil Fair: a fair at night of foil and lamps, its high striker with the bell, rides, balloon animals, six moments, flight items, and the lost balloons under its floor.",
+	"lane": "world",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [],
+	"api": [
+		"Place.luau for core/client/World/Stack: Id, Build, Step, Burst, Moments, Items (design/LAYERS.md 7.5, design/CLIENTS.md 7)"
+	],
+	"events": [],
+	"extension_points": [
+		"src/shared/Kit: a new thing of this world is a recipe"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 3,
+		"instances": 700,
+		"note": "320 parts in full, 12 as silhouette; at most two worlds stand at a time"
+	}
+}
