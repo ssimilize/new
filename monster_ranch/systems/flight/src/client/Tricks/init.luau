@@ -4,7 +4,7 @@
 	one file each (Tricks/<line>.luau), played with the hands of Act.luau.
 
 		local tricks = Tricks.new({ stage, things, items, flyer, kg, twin, parent })
-		tricks:Start(use, line)
+		tricks:Start(use, line) -> act?     act.finale.name: what two of them make together (Duets.luau)
 		tricks:Step(dt, scene)     scene = { now, leg, at(t, studs), frame, body, real }
 		tricks:Count()             pets that are out        tricks:Clear()
 
@@ -229,13 +229,13 @@ function Tricks:Start(use: any, line: string)
 	if use.duet then
 		sound:Play("duet")
 		if other then
-			act.finale = Duets.Of(other.line, row)
-			if act.finale then
-				act.partner = other
-			end
+			act.finale = Duets.Of(act, other)
+			self:_watch(act)
+			self:_watch(other)
 		end
 	end
 	table.insert(self._acts, act)
+	return act
 end
 
 local names: { [string]: boolean }? = nil
@@ -249,6 +249,30 @@ function Tricks:_has(name: string): boolean
 		names = known
 	end
 	return (known :: any)[name] == true
+end
+
+-- In a duet both put their own things away, step aside and watch: the sky belongs to what they made together.
+local AUDIENCE = {
+	show = function(s)
+		local pull = min(1, s.dt * 11)
+		s.grow += (0.74 - s.grow) * pull
+		s.x += (s.home + 0.1 - s.x) * pull
+		s.y += (-0.1 - s.y) * pull
+		s.yaw += (-42 - s.yaw) * pull
+		s.roll *= 1 - pull
+		s.pitch += (8 - s.pitch) * pull
+		s.lift += (0.1 * math.abs(sin(s.life * 9 + s.side)) - s.lift) * pull
+	end,
+}
+
+function Tricks:_watch(act: any)
+	act:_release("show")
+	act.show = { seconds = max(0, act.t) + Duets.SECONDS - 0.7, show = AUDIENCE.show }
+	if act.life > LEAP then
+		act.critter:Resize(act.tall, 0.15)
+		act.critter:Do("hop")
+	end
+	act.critter:Mood("excited")
 end
 
 -- She is back on the back; nothing of her show is left.
@@ -287,6 +311,10 @@ function Tricks:_over(act: any)
 end
 
 function Tricks:_finish(act: any)
+	if act.finale then
+		act.finale:Close()
+		act.finale = nil
+	end
 	self:_home(act)
 	self:_over(act)
 	act:_release()
@@ -364,6 +392,10 @@ function Tricks:Step(dt: number, scene: any)
 	self._frame = scene.frame
 	self.tan = math.tan(math.rad(camera.FieldOfView) / 2)
 	local real = scene.real or dt
+	local stage = false -- a finale is on: the things of the gifts wait until it is over
+	for _, act in self._acts do
+		stage = stage or act.finale ~= nil
+	end
 	for index = #self._acts, 1, -1 do
 		local act = self._acts[index]
 		act.dt = real
@@ -389,18 +421,19 @@ function Tricks:Step(dt: number, scene: any)
 				if act.common and act.common.run then
 					act.common.run(act, act.since, rest)
 				end
-				if act.gift.gift then
+				if act.gift.gift and not stage then
 					act.gift.gift(act, act.since, rest)
+				elseif stage then
+					act:_clear("gift", "gust")
 				end
 			end
 		end
 		if act.finale then
 			act._owner = "finale"
-			if act.life > act.finale.seconds then
+			if act.finale:Step() then
+				act.finale:Close()
 				act.finale = nil
 				act:_release("finale")
-			else
-				act.finale.play(act, act.partner, act.life)
 			end
 		end
 		if act.landed and act.done and not act.finale then

@@ -72,5 +72,53 @@ return function(t)
 		return rows, c, flight
 	end
 
-	return { watch = watch }
+	-- One flight, a duet of each of these pairs of lines, then whatever is left of them. Returns rows and the client.
+	local function duets(pairs: { { string } })
+		local h, p, c, flight =
+			phone.start({ lines = { "budling", "inklet" }, viewport = t.Roblox.Vector2.new(568, 320) })
+		local plan = phone.launch(
+			h,
+			p,
+			c,
+			flight,
+			{ base = 420, crew = { "budling", "inklet" }, seconds = { climb = 400 } }
+		)
+		phone.answer(c, flight, plan)
+		c:Advance(1, 1 / 30)
+		local rows = {}
+		for _, pair in pairs do
+			local inside = flight._now()
+			local tricks = inside.tricks
+			c.world:Run(function()
+				inside.plan.crew[2] = { line = pair[2], trick = "bolt", strength = 4 }
+				flight._show(pair[1], 4, 1)
+			end)
+			c:Advance(0.8, 1 / 30)
+			c.world:Run(function()
+				flight._show(pair[2], 4, 2, true)
+			end)
+			local act = tricks._acts[#tricks._acts]
+			local row = {
+				name = act.finale and act.finale.name or "none",
+				seconds = 0,
+				both = #tricks._acts,
+				lights = 0,
+			}
+			while (act.finale or not act.landed) and row.seconds < 5 do
+				c:Advance(1 / 30, 1 / 30)
+				row.seconds += 1 / 30
+				row.lights = math.max(
+					row.lights,
+					act.finale and act.finale.high and #tricks._folder:GetChildren() or 0
+				)
+			end
+			c:Advance(6, 1 / 10) -- the gifts run out
+			row.left = tricks:Count()
+			row.things = #tricks._folder:GetChildren() - tricks._made
+			table.insert(rows, row)
+		end
+		return rows, c
+	end
+
+	return { watch = watch, duets = duets }
 end

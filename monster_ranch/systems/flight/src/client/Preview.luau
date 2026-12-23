@@ -161,6 +161,8 @@ function Preview.show(system: any, line: string, strength: number, slot: number?
 	lines[at] = line
 	local function kg(name: string): number
 		return if name == line
+				or duet
+				or name == (flight.plan.crew[2] or {}).line
 			then math.max(Laws.NEWBORN_KG, Laws.FORMS[strength].kg * 1.5)
 			else Laws.NEWBORN_KG
 	end
@@ -203,6 +205,20 @@ function Preview:Shows(world: string)
 			end
 		end
 	end
+end
+
+-- The finale of two lines: before the punch line, at it, and after.
+function Preview:Duet(first: string, second: string, strength: number?)
+	local flight = self.Flight._now()
+	flight.plan.crew[2] = { line = second, trick = Lines.ById[second].trick, strength = strength or 3 }
+	self:Show(first, strength or 3, 1)
+	self:On(0.7)
+	Preview.show(self.Flight, second, strength or 3, 2, true)
+	local name = flight.tricks._acts[#flight.tricks._acts].finale.name
+	for _, at in { 0.7, 0.4, 0.4, 0.4 } do
+		self:On(at, name)
+	end
+	self:On(1.2)
 end
 
 return Preview

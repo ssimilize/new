@@ -414,10 +414,15 @@ function Flight._trick(slot: number)
 		return
 	end
 	local pet = flight.plan.crew[slot]
-	flight.tricks:Start(use, pet.line)
+	local act = flight.tricks:Start(use, pet.line)
+	local finale = act and act.finale
 	flight.waiting[slot] = true
 	stage.Buzz("medium")
-	shout(if use.duet then "DUET!" else TrickRows.ById[use.id].name, Lines.ById[pet.line].glow)
+	shout(
+		if finale then finale.name elseif use.duet then "DUET!" else TrickRows.ById[use.id].name,
+		Lines.ById[pet.line].glow,
+		if use.duet then 0.95 else nil
+	)
 	if use.id == "updraft" or (use.duet and flight.tally.chain ~= flight.chain) then
 		items:Fill(flight.tally.chain, Laws.place(Laws.metres(flight.way:UpZ(flight.leg.Now * flight.pace))))
 		shows.chain(flight.tally.chain)

@@ -396,6 +396,16 @@ function Act:_age(dt: number)
 	end
 end
 
+-- The things of one half go, its fires and sounds stay on; not those whose name begins with `but`.
+function Act:_clear(owner: string, but: string)
+	local spared = owner .. "/" .. but
+	for key, entry in self._props do
+		if entry.owner == owner and string.sub(key, 1, #spared) ~= spared then
+			self:_drop(key)
+		end
+	end
+end
+
 -- Everything one half (show or gift) has put out goes; all of it without a name.
 function Act:_release(owner: string?)
 	for key, entry in self._props do
