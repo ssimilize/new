@@ -8,7 +8,7 @@
 	"depends_on": ["pets", "ranch"],
 	"api": ["Rides:Riding(player) -> line of the pet they sit on, or nil"],
 	"events": [
-		"Topics RideBegan, RaceRun",
+		"Topics RideBegan, RaceRun; hears Flight.Started, Band.Seated",
 		"Actions Mount, Climb, Off, Walk, Trick, Race, Cheer"
 	],
 	"extension_points": ["src/shared/Config.luau: STOPS, what may happen to a runner on the way"],

@@ -90,6 +90,20 @@ return function(t)
 			a:Advance(0.6, FRAME)
 			Phones.press(b, "Ride")
 			a:Advance(1.5, FRAME)
+			-- Her pet is called to the stage: the server ends the ride, and both phones follow. Then once more.
+			h.kernel.Bus:Publish("Band.Seated", players[1], { line = "aurowl" })
+			a:Advance(2, FRAME)
+			for _, c in phones do
+				expect(c.character.PrimaryPart.Anchored).toBe(false)
+			end
+			Phones.stand(a, owl.place * CFrame.new(5, 3, -4))
+			a:Advance(0.6, FRAME)
+			Phones.press(a, "Ride")
+			a:Advance(1.5, FRAME)
+			Phones.stand(b, owl.place * CFrame.new(-5, 3, -4))
+			a:Advance(0.6, FRAME)
+			Phones.press(b, "Ride")
+			a:Advance(1.5, FRAME)
 			a.world:Run(function()
 				a.kernel.Core.UI.Hud:Mode("show") -- a launch takes the player away
 			end)

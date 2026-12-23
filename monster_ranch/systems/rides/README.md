@@ -43,6 +43,8 @@ Nothing here pays stars or hearts and nothing is saved, so there is nothing to c
 - **The pet is lent by `pets`** (`Borrow`), so she is never seen twice by her owner. A launch, a show or the feeding of somebody else ends the ride.
 - **A race is a seed and a start time.** Position is a pure function of the seconds and the cheers: every phone shows the same, nothing is sent
   while they run but the cheers (eight each).
+- **One pet is in one place.** Whoever flies has got off and cannot climb up; a pet called to the band's stage puts her rider down, and one that
+  is ridden leaves the stage. The newest wish counts, and the server says so, not the phone.
 - **Whoever leaves takes only themselves**: the passenger leaves, the seat is free; the driver leaves, the passenger stands on the lawn.
 - A pet in an egg nobody has opened neither runs nor carries: it is a surprise.
 

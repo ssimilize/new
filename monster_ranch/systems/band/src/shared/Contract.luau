@@ -31,6 +31,7 @@ return function(T, Content)
 			"Taped", -- { name, mine, song }: a recording is ready
 		},
 		Topics = {
+			"Seated", -- player, { line }: a pet of theirs took a place
 			"BandPlayed", -- player = the conductor, { pets, players, song }
 		},
 		Cues = {},

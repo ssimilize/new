@@ -170,6 +170,17 @@ local function open()
 
 	local function riders(now: any)
 		others:Sync(now or {})
+		-- The server let me down (she plays in the band now, or I fly): so does my phone.
+		local mine = (now or {})["u" .. ctx.Player.UserId]
+		if mine then
+			rider.known = mine.line
+		elseif rider.known then
+			local known = rider.known
+			rider.known = nil
+			if rider.Line == known then
+				rider:End()
+			end
+		end
 		if rider.host then
 			local row = (now or {})["u" .. rider.host]
 			local with = row and row.with

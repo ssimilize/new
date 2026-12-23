@@ -15,7 +15,8 @@ local shared = replicated.Systems.Rides
 local Config = require(shared.Config)
 local Rules = require(shared.Rules)
 
-local Rides = { Name = "Rides", Dependencies = { "Pets", "Ranch" }, OptionalDependencies = { "Eggs" } }
+local Rides =
+	{ Name = "Rides", Dependencies = { "Pets", "Ranch" }, OptionalDependencies = { "Eggs", "Flight" } }
 
 local ctx, Pets, Ranch
 local cheered: { [string]: { [number]: number } } = {} -- by race: how often each player has cheered
@@ -84,7 +85,15 @@ local function rough(kg: number): number
 	return math.floor(kg / unit + 0.5) * unit
 end
 
+local function grounded(player)
+	local Flight = ctx:GetSystem("Flight")
+	if Flight and Flight:Running(player) then
+		ctx:Fail("You are still in the air.")
+	end
+end
+
 local function mount(player, args)
+	grounded(player)
 	if not here(player, args.line) then
 		ctx:Fail("Choose one of your own pets.")
 	elseif not Rules.can(Pets:Kg(player, args.line)) then
@@ -105,6 +114,7 @@ local function mount(player, args)
 end
 
 local function climb(player, args)
+	grounded(player)
 	local who = "u" .. args.user
 	local row = riders()[who]
 	if args.user == player.UserId or not row then
@@ -230,6 +240,15 @@ function Rides.Start()
 				cheered[at] = nil
 				ctx:DirtyGlobal("races", at)
 			end
+		end
+	end)
+	-- Whoever flies has got off, also when their phone forgot to say so.
+	ctx.Bus:Subscribe("Flight.Started", off)
+	-- One pet is in one place: on the stage she carries nobody. The newest wish counts.
+	ctx.Bus:Subscribe("Band.Seated", function(player, detail)
+		local row = riders()[key(player)]
+		if row and row.line == detail.line then
+			off(player)
 		end
 	end)
 	-- She grew, or became a star: the picture of the others follows.

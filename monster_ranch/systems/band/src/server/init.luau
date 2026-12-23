@@ -106,6 +106,7 @@ local function sit(player, args)
 		line = args.line,
 		kg = math.floor(Pets:Kg(player, args.line)),
 	})
+	ctx.Bus:Publish("Seated", player, { line = args.line })
 	return { part = part }
 end
 
@@ -259,6 +260,18 @@ function Band.Init(context)
 		ctx.Net:Handle(name, fn)
 	end
 	ctx.Bus:Subscribe("Kernel.PlayerLeaving", leaving)
+	-- A pet that carries somebody for a walk leaves the stage: one pet is in one place.
+	ctx.Bus:Subscribe("Rides.RideBegan", function(player, detail)
+		if detail.with then
+			return -- on a friend's pet
+		end
+		for part, row in ctx:Global().seats do
+			if row.user == player.UserId and row.line == detail.line then
+				stand(player, { part = part })
+				break
+			end
+		end
+	end)
 end
 
 function Band.Start()

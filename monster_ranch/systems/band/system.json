@@ -8,7 +8,7 @@
 	"depends_on": ["pets", "worlds", "ranch"],
 	"api": ["Band:Tape(player) -> what their ranch can play, or nil"],
 	"events": [
-		"Topics BandPlayed",
+		"Topics BandPlayed, Seated; hears Rides.RideBegan",
 		"Actions Sit, Stand, Song, Conduct, Lead, Tape, Keep, Play"
 	],
 	"extension_points": ["src/shared/Config.luau: which line plays what"],

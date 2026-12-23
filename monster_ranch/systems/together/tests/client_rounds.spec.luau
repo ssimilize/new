@@ -36,17 +36,24 @@ return function(t)
 			end
 			local function count(): (number, number)
 				c:Advance(8, FRAME) -- the last toast is gone
-				return #parts.world.folder:GetDescendants(), #c.playerGui:GetDescendants()
+				-- A pet in a portrait is drawn in full or light, as she comes: her parts are not counted.
+				local glass = 0
+				for _, thing in c.playerGui:GetDescendants() do
+					if not thing:FindFirstAncestorOfClass("WorldModel") then
+						glass += 1
+					end
+				end
+				return #parts.world.folder:GetDescendants(), glass
 			end
 			round()
 			round()
 			local things, glass = count()
-			for _ = 1, 10 do
+			for _ = 1, 12 do
 				round()
 			end
 			local thingsNow, glassNow = count()
 			expect(thingsNow <= things + 2).toBe(true)
-			expect(math.max(glassNow, glass + 10)).toBe(glass + 10) -- a thought of a pet more or less
+			expect(math.max(glassNow, glass + 10)).toBe(glass + 10) -- one leaked thing in a round would be ten and more
 			expect(things < 400).toBe(true)
 			expect(c:Problems()).toEqual({})
 			local costs = c:Costs(2, 1 / 60)

@@ -23,10 +23,11 @@ Others.__index = Others
 
 local MOST = 4 -- bodies
 local FAR = 280
+local APART = 0.25 -- seconds between two new bodies: building one takes a moment of a frame
 local AHEAD = 0.9 -- of the last step
 
 function Others.new(world: any)
-	return setmetatable({ world = world, rows = {}, held = {} }, Others)
+	return setmetatable({ world = world, rows = {}, held = {}, newIn = 0 }, Others)
 end
 
 local function rootOf(user: number): any
@@ -146,14 +147,16 @@ end
 function Others:Step(dt: number)
 	local world = self.world
 	local eye, count = world.feet(), 0
+	self.newIn = math.max(0, self.newIn - dt)
 	for _, row in self.rows do
 		count += if row.mount then 1 else 0
 	end
 	for _, row in self.rows do
 		local far = (row.to.Position - eye).Magnitude
 		local mount = row.mount
-		if not mount and far < FAR and count < MOST then
+		if not mount and far < FAR and count < MOST and self.newIn <= 0 then
 			count += 1
+			self.newIn = APART
 			mount = Mount.new(world, {
 				line = row.data.line,
 				kg = row.data.kg,
