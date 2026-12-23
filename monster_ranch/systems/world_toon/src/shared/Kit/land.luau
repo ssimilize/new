@@ -21,22 +21,61 @@ local function isle(Shape, radius: number, depth: number, seed: number): any
 	return out
 end
 
--- A flat stone as if drawn: a dark plate, a light one on it. Nobody sees more of it.
-local function stone(Shape, size: number, colour, sides: number, seed: number): any
-	local function bend(a)
-		return 1 + 0.1 * math.sin(a * 2 + seed) + 0.06 * math.sin(a * 5 + seed)
+-- A stepping stone somebody rounded by walking on it: a cushion, moss where it meets the grass. Painted on its corners.
+local function stone(Shape, size: number, colour: number, sides: number, seed: number): any
+	local Colour = Shape.Colour
+	local out = Shape.new()
+	local owner = out:Part("box")
+	local light, low = Colour.light(colour, 0.35), Colour.dark(colour, 0.14, 0.6)
+	local rows = {
+		{ 0, 0.86, light, 0 },
+		{ 0.86, 0.74, colour, 0 },
+		{ 1.01, 0.36, low, 0.16 },
+		{ 1.05, -0.3, 0x4B9A55, 0 },
+	}
+	local grid = {}
+	for k, row in rows do
+		grid[k] = {}
+		for i = 1, sides do
+			local a = i / sides * 2 * math.pi
+			local r = (size * 0.5 + 0.3)
+				* row[1]
+				* (1 + 0.08 * math.sin(a * 2 + seed) + 0.03 * math.sin(a * 3 + seed))
+			grid[k][i] = if k == 1 and i > 1
+				then grid[1][1]
+				else out:Vertex(
+					math.cos(a) * r,
+					row[2] + row[4] * math.cos(a - seed * 2.4),
+					math.sin(a) * r
+				)
+		end
 	end
-	local out = Shape.lathe({ { 0, 0.5 }, { size * 0.5 + 0.34, 0.5 }, { size * 0.5 + 0.34, -0.3 } }, {
-		sides = sides,
-		colour = Ink.INK,
-		wave = bend,
-	})
-	out:Add(
-		Shape.lathe(
-			{ { 0, 0.78 }, { size * 0.5, 0.66 }, { size * 0.5, 0.5 } },
-			{ sides = sides, colour = colour, wave = bend }
-		)
-	)
+	for k = 2, #rows do
+		for i = 1, sides do
+			local n = i % sides + 1
+			local from = #out.f
+			if k == 2 then
+				out:Triangle(grid[1][1], grid[2][n], grid[2][i], colour, -1, owner)
+			else
+				out:Quad(
+					grid[k - 1][i],
+					grid[k - 1][n],
+					grid[k][n],
+					grid[k][i],
+					colour,
+					if k == 4 then 0.6 else -1,
+					owner
+				)
+			end
+			for c = from + 1, #out.f do
+				local v = out.f[c]
+				local upper = v == grid[k - 1][i] or v == grid[k - 1][n]
+				out.c[c] = if k == 4
+					then (if upper then 0x86CA62 else rows[4][3])
+					else rows[if upper then k - 1 else k][3]
+			end
+		end
+	end
 	return out
 end
 
@@ -199,6 +238,38 @@ local function dough(awake: boolean?): any
 	end
 end
 
+-- Grass that is lighter towards its middle; at its rim it is the grass around it, so that nobody sees where it ends.
+local function glade(Shape, wide: number, deep: number, count: number): any
+	local patch = Shape.new()
+	local owner = patch:Part("box")
+	local rows = { { 1, 0x86CA62 }, { 0.72, 0x93D269 }, { 0.36, 0xAEDC76 } }
+	for r, row in rows do
+		for i = 1, count do
+			local a = i / count * 2 * math.pi
+			local wave = 1 + 0.12 * math.sin(a * 3 + r) + 0.07 * math.sin(a * 5 + 2)
+			patch:Vertex(math.cos(a) * wide * row[1] * wave, 0.05 * r, math.sin(a) * deep * row[1] * wave)
+		end
+	end
+	local middle = patch:Vertex(0, 0.2, 0)
+	for r = 1, 3 do
+		for i = 1, count do
+			local n = i % count + 1
+			local a, b = (r - 1) * count + i, (r - 1) * count + n
+			local from = #patch.f
+			if r < 3 then
+				patch:Quad(a, a + count, b + count, b, 0xFFFFFF, -1, owner)
+			else
+				patch:Triangle(a, middle, b, 0xFFFFFF, -1, owner)
+			end
+			for k = from + 1, #patch.f do
+				local ring = math.min(3, (patch.f[k] - 1) // count + 1)
+				patch.c[k] = rows[ring][2]
+			end
+		end
+	end
+	return patch
+end
+
 return {
 	-- Rolling hills for the horizon, 340 wide, front +z: painted meadows, a line of trees, a house. No ink so far away.
 	["toon/downs"] = {
@@ -302,37 +373,7 @@ return {
 
 	-- A patch of other grass, 100 across, for lying on the ground.
 	["toon/patch"] = function(make)
-		local Shape = make.Shape
-		local patch = Shape.new()
-		local owner = patch:Part("box")
-		-- Lighter towards its middle; at its rim it is the grass around it, so that nobody sees where it ends.
-		local rows = { { 1, 0x86CA62 }, { 0.72, 0x93D269 }, { 0.36, 0xAEDC76 } }
-		local count = 22
-		for r, row in rows do
-			for i = 1, count do
-				local a = i / count * 2 * math.pi
-				local wave = 1 + 0.12 * math.sin(a * 3 + r) + 0.07 * math.sin(a * 5 + 2)
-				patch:Vertex(math.cos(a) * 50 * row[1] * wave, 0.05 * r, math.sin(a) * 33 * row[1] * wave)
-			end
-		end
-		local middle = patch:Vertex(0, 0.2, 0)
-		for r = 1, 3 do
-			for i = 1, count do
-				local n = i % count + 1
-				local a, b = (r - 1) * count + i, (r - 1) * count + n
-				local from = #patch.f
-				if r < 3 then
-					patch:Quad(a, a + count, b + count, b, 0xFFFFFF, -1, owner)
-				else
-					patch:Triangle(a, middle, b, 0xFFFFFF, -1, owner)
-				end
-				for k = from + 1, #patch.f do
-					local ring = math.min(3, (patch.f[k] - 1) // count + 1)
-					patch.c[k] = rows[ring][2]
-				end
-			end
-		end
-		return { make.Craft.piece(patch:Calm(0.4), "SmoothPlastic") }
+		return { make.Craft.piece(glade(make.Shape, 50, 33, 22):Calm(0.4), "SmoothPlastic") }
 	end,
 
 	-- A face in the grass, 90 across, for lying on the ground; its chin towards +z.
@@ -368,44 +409,63 @@ return {
 		return math.sqrt((x + 1024) ^ 2 + (z + 1024) ^ 2) + 60
 	end),
 
-	-- A bed of tall flowers and grass, 34 across: one drawing for all of it.
+	-- A bed of tall flowers and grass, 34 across: one drawing for all of it. Every flower is a cup of five petals.
 	["toon/flowers"] = function(make)
 		local Shape = make.Shape
 		local bed = Shape.new()
-		local tones = { 0xFF5A5F, 0xFFFDF5, PINK, 0xB78BFF, Ink.GOLD }
+		local tones = { 0xFF8A8F, 0xFFFDF5, 0xFFA3CF, 0xC3A6FF, 0xFFD968 }
 		for i = 0, 7 do
 			local a, r = i * 2.4, 4.6 * math.sqrt(i) + 1
-			local x, z, tall =
-				math.cos(a) * r, math.sin(a) * r * 0.72, 3.2 + 1.9 * math.abs(math.sin(i * 1.7))
+			local x, z = math.cos(a) * r, math.sin(a) * r * 0.72
+			local tall = 2.8 + 1.7 * math.abs(math.sin(i * 1.7))
 			bed:Add(
-				Shape.tube({ { x, 0, z }, { x + 0.3, tall, z } }, 0.24, { sides = 3, colour = 0x2F9E4F })
+				Shape.tube({ { x - 0.4, 0, z }, { x, tall, z } }, 0.24, { sides = 3, colour = 0x4E9E45 })
 					:Minor()
 			)
-			local size = 1.5 + 0.5 * (i % 3)
-			local head =
-				Shape.slab(Shape.Outline.star(5, size + 0.26, size * 0.62 + 0.2), 0.3, { colour = Ink.INK })
-			head:Add(
-				Shape.slab(Shape.Outline.star(5, size, size * 0.62), 0.44, { colour = tones[i % 5 + 1] })
+			local size = 1.7 + 0.45 * (i % 3)
+			local tint = tones[i % 5 + 1]
+			local heart = if i % 5 == 4 then 0xF08A3C else Ink.GOLD
+			local cup = Shape.lathe(
+				{ { size, 0.5 * size }, { size * 0.36, 0.06 * size }, { 0, 0.16 * size } },
+				{
+					sides = 15,
+					open = true,
+					soft = 180,
+					colour = tint,
+					wave = function(b)
+						return 0.86 + 0.2 * math.cos(b * 5)
+					end,
+				}
 			)
-			head:Add(
-				Ink.disc(Shape, size * 0.8, size * 0.8, if i % 5 == 4 then 0xFF8A5B else Ink.GOLD, 6),
-				0,
-				0,
-				0.26
-			)
-			bed:Add(head:Turn(-52, i * 70, 0):Minor(), x + 0.3, tall, z)
+			cup:Paint(function(cx, _, cz)
+				local far = math.sqrt(cx * cx + cz * cz) / size
+				return if far < 0.2
+					then heart
+					else Shape.Colour.mix(heart, tint, math.clamp(far * 1.5 - 0.1, 0, 1))
+			end)
+			local under = Shape.lathe({ { 0, 0 }, { size, 0.46 * size } }, {
+				sides = 15,
+				open = true,
+				soft = 180,
+				colour = Shape.Colour.dark(tint, 0.14),
+				wave = function(b)
+					return 0.86 + 0.2 * math.cos(b * 5)
+				end,
+			})
+			cup:Add(under)
+			bed:Add(cup:Turn(26 + 12 * math.sin(i * 1.7), i * 70, 0):Minor(), x, tall, z)
 		end
-		for i = 0, 7 do
+		for i = 0, 8 do
 			local a = i * 2.4 + 1
 			local r = 3.4 * math.sqrt(i) + 2
 			bed:Add(
 				Shape.slab(
-					Shape.Outline.leaf(4.4, 1.5, 2),
+					Shape.Outline.leaf(3.8, 1.1, 2),
 					0.2,
-					{ colour = if i % 2 == 0 then 0x3FB53A else FRESH }
+					{ colour = if i % 2 == 0 then 0x5DB84F else 0x8AD063 }
 				)
-					:Move(0, 2, 0)
-					:Turn(-14, i * 77, 12),
+					:Move(0, 1.7, 0)
+					:Turn(-16, i * 77, 12),
 				math.cos(a) * r,
 				0,
 				math.sin(a) * r * 0.72
@@ -417,10 +477,21 @@ return {
 	-- Stepping stones along z, 100 long and 14 wide: from the plaza to a ranch.
 	["toon/steps"] = function(make)
 		local Shape = make.Shape
-		local steps = Shape.new()
+		local steps = glade(Shape, 21, 46, 16) -- the grass is trodden light where everybody walks
 		for i = 0, 8 do
 			local colour = if i % 3 == 0 then 0xFFE3A8 elseif i % 3 == 1 then 0xFFF3DC else 0xFFCF8F
-			steps:Add(stone(Shape, 12 - 3 * (i % 2), colour, 9, i), (i % 2 - 0.5) * 5, 0, -45 + i * 11.2)
+			local step = stone(Shape, 12 - 3 * (i % 2), colour, 13, i)
+			if i % 8 == 0 then
+				-- Somebody heavy went in and out here: a print on the first and on the last one.
+				local tone = Shape.Colour.dark(colour, 0.2, 0.7)
+				local print = Ink.disc(Shape, 4.6, 3.6, tone, 9)
+				for toe = 0, 3 do
+					local a = math.rad(35 + toe * 36.7)
+					print:Add(Ink.disc(Shape, 1.6, 2, tone, 5), math.cos(a) * 3.3, math.sin(a) * 3.1 + 0.4, 0)
+				end
+				step:Add(print:Turn(-90, 14, 0):Minor(), 0.2, 0.93, 0.9)
+			end
+			steps:Add(step, (i % 2 - 0.5) * 5, 0, -45 + i * 11.2)
 		end
 		return { make.Craft.piece(steps:Calm(0.6), "SmoothPlastic") }
 	end,
@@ -436,7 +507,7 @@ return {
 				local r = 63 + row * 14
 				local tone = (i + row * 2) % 3
 				local colour = if tone == 0 then 0xFFE3A8 elseif tone == 1 then 0xFFF3DC else 0xFFB9A0
-				plaza:Add(stone(Shape, 12.6, colour, 9, i * 2), math.cos(a) * r, 0, math.sin(a) * r)
+				plaza:Add(stone(Shape, 12.6, colour, 10, i * 2), math.cos(a) * r, 0, math.sin(a) * r)
 			end
 		end
 		return { make.Craft.piece(plaza:Calm(0.6), "SmoothPlastic") }
