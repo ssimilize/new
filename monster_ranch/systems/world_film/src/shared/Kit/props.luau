@@ -210,6 +210,12 @@ return {
 
 	-- A glove by itself, for applause: 10 high, the wrist at the origin, the palm towards +z.
 	["film/glove"] = function(make)
-		return { make.Craft.piece(Cel.hand(make, 9, 0):Plain("box"), "SmoothPlastic") }
+		local Shape = make.Shape
+		local glove = Cel.hand(make, 9, 0):Plain("box")
+		-- It shines a little: it is seen from below, against the light.
+		glove:Paint(function(_, _, _, _, _, _, colour)
+			return Shape.Colour.dark(colour, 0.22)
+		end)
+		return { make.Craft.piece(glove, "Neon") }
 	end,
 }

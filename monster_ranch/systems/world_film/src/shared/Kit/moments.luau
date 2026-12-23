@@ -295,9 +295,9 @@ return {
 	["film/beam"] = function(make)
 		local Shape = make.Shape
 		local beam = Shape.lathe(
-			{ { 5, 0 }, { 30, 160 }, { 30.2, 160 }, { 5.2, 0 }, { 5, 0 } },
-			{ sides = 16, smooth = 1, colour = 0xFFF2CE, open = true }
+			{ { 30, 160 }, { 17.5, 80 }, { 5, 0 } },
+			{ sides = 16, smooth = 1, colour = 0xE8DDBE, open = true }
 		):Turn(90, 0, 0)
-		return { make.Craft.piece(beam:Calm(1), "Neon", { transparency = 0.86 }) }
+		return { make.Craft.piece(beam:Calm(1), "Neon", { transparency = 0.9 }) }
 	end,
 }
