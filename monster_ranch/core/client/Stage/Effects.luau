@@ -413,6 +413,15 @@ local Effects: { [string]: any } = {
 		{ sprite = "star", n = 6, life = { 0.9, 1.6 }, speed = { 14, 26 }, size = pop(0.8), colour = "white",
 			from = "up", spread = 34, drag = 2, gravity = 16, turn = 240 },
 	},
+	-- ─── Weather: only for Fx:Loop, in a wide flat part ─────────────────────────────
+	rain = {
+		{ sprite = "drop", rate = 14, life = { 0.45, 0.6 }, speed = { 46, 58 }, size = 0.75,
+			colour = "light", from = "down", spread = 4, aim = true, glow = 0.2 },
+	},
+	fireflies = {
+		{ sprite = "glow", rate = 5, life = { 2.2, 4 }, speed = { 0.5, 2.2 }, size = swell(0.8),
+			colour = { "gold", "main" }, from = "box", room = 6, gravity = -0.4, glow = 1 },
+	},
 }
 -- stylua: ignore end
 
