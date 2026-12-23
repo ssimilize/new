@@ -285,6 +285,7 @@ local function sheet(): BasePart
 end
 
 -- Seven ways to a picture one can see through. Where the stripes of the wall show through the disc, the way works.
+-- A baked picture inside a surface works in Studio but not in live games (design/engine-facts.md): only 1, 4, 5, 7 count.
 local function clear()
 	local live = disc()
 	local picture = { live = (Content :: any).fromObject(live) }
@@ -305,13 +306,13 @@ local function clear()
 			end,
 		},
 		{
-			"baked, mode in the table",
+			"STUDIO ONLY: baked, mode in the table",
 			function(part)
 				made("baked", Transparency).Parent = part
 			end,
 		},
 		{
-			"baked, mode written after",
+			"STUDIO ONLY: baked, mode written after",
 			function(part)
 				local look = made("baked")
 				look.Parent = part
@@ -333,7 +334,7 @@ local function clear()
 			end,
 		},
 		{
-			"saved in the place, baked map written",
+			"STUDIO ONLY: saved in the place, baked map written",
 			function(part)
 				local look = (saved :: any):Clone()
 				look.Parent = part
