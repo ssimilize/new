@@ -2,16 +2,16 @@
  {
   "order": 1,
   "id": "surge",
-  "name": "Golden Surge",
-  "idea": "a fighter of light whose hair burns upwards like a candle",
-  "brief": "A complete new costume from head to toe instead of the old one: hair, colours of the eyes, clothes, shoes and everything behind the back change, only the small figure and its face stay. A martial artist of light. HAIR: white gold, standing straight up like one great candle flame made of seven thick locks with pale lemon tips, two short locks before the ears. EYES: bright cyan. CLOTHES: a sleeveless deep teal wrap jacket with a thick cream belt tied in a big knot at the back whose two ends hang down to the knees, wide cream trousers gathered at the ankles, cream bandages around the forearms, soft teal boots. BEHIND: no wings, but five round golden stars float in a half circle behind the shoulders."
+  "name": "Candlelight",
+  "idea": "a living candle that is not afraid of the dark; the hair is its flame",
+  "brief": "A complete new costume from head to toe instead of the old one: hair, colours of the eyes, clothes, shoes and everything behind the back change, only the small figure and its face stay. A living candle. HAIR: one big smooth candle flame that leans a little to one side, cream white below and apricot at the tip, a short dark curled wick grows out of its top. EYES: warm amber. CLOTHES: a plum red tunic with short wide sleeves, its collar, belt and lower hem are thick cream wax that runs down in round drops, cream puffy trousers, plum red boots with a rim of wax, round wax cuffs at the wrists. BEHIND: no wings, but five small candle flames, cream with apricot tips, float in an arc behind the shoulders."
  },
  {
   "order": 2,
   "id": "shadowking",
   "name": "King of Shadows",
-  "idea": "a silent king; his shadow has cat ears",
-  "brief": "A complete new costume from head to toe instead of the old one: hair, colours of the eyes, clothes, shoes and everything behind the back change, only the small figure and its face stay. A young king of the night. HAIR: black with violet tips, half long, swept to one side over one eyebrow. EYES: glowing violet. HEAD: three small silver crescent moons float above the hair like a crown. CLOTHES: a long black coat with a high collar, open in front, its lining is a violet sky full of small stars, silver buttons, black shirt, slim black trousers, black boots with silver tips. BEHIND: two tall wings like torn silk made of black shadow with glowing violet edges; at the top each of them ends in the shape of a cat's ear."
+  "idea": "the king of shadows is a sleepy cat, and it naps on your back",
+  "brief": "A complete new costume from head to toe instead of the old one: hair, colours of the eyes, clothes, shoes and everything behind the back change, only the small figure and its face stay. A silent hero who carries a king. ON THE BACK: one big soft shadow cat made of night, dark violet with a lighter violet edge, sits on the hero's back and looks over the head: round head with two ears, two sleepy glowing violet eyes and a tiny smile, its round paws hang over the shoulders like a scarf, its long tail curls out at one side near the ground and ends in small wisps; from behind one sees the cat's round back and not the coat. A small crooked silver crown sits on the head of the CAT. HAIR: short and messy, black with violet tips, both eyes visible. EYES: glowing violet. CLOTHES: a short black coat with a high collar that ends at the hip, silver edge and buttons, its lining is a violet sky with stars, dark trousers, dark boots with silver caps."
  },
  {
   "order": 3,
@@ -129,8 +129,8 @@
   "order": 19,
   "id": "yellowrooms",
   "name": "Lost in Yellow",
-  "idea": "an explorer of endless rooms with doors for wings",
-  "brief": "A complete new costume from head to toe instead of the old one: hair, colours of the eyes, clothes, shoes and everything behind the back change, only the small figure and its face stay. An explorer of endless empty rooms. HAIR: dark brown, chin long, under a hood. EYES: grey green, wide awake. CLOTHES: a bright yellow raincoat with the hood up and big black buckles, a round lamp on the chest that shines, dark green rubber boots, thick gloves; around the hips an inflated swim ring with the head of a white duck in front. BEHIND: a small brown backpack with a rolled map, and on each side of it a small white wooden door with a golden knob, half open like wings."
+  "idea": "an explorer of endless yellow rooms; wears the wallpaper, a ceiling lamp and two doors for wings",
+  "brief": "A complete new costume from head to toe instead of the old one: hair, colours of the eyes, clothes, shoes and everything behind the back change, only the small figure and its face stay. An explorer of endless empty rooms. HAIR: light ash blond, two short pigtails. HEAD: a flat square ceiling lamp as a hat, a white glowing panel in a thin grey frame with a short pull cord on one side. EYES: grey green, wide awake. CLOTHES: a coat sewn from old wallpaper, pale mustard with thin darker vertical stripes and a few small faded flowers, buttoned with round brass door knobs, a round lamp on the chest that shines, dark green gloves, brown laced boots with yellow soles; around the hips an inflated swim ring with the head of a white duck in front. BEHIND: a small brown backpack with a rolled map, and on each side of it a small white wooden door with a golden knob, half open like wings."
  },
  {
   "order": 20,
@@ -142,9 +142,9 @@
  {
   "order": 21,
   "id": "laurel",
-  "name": "Winged Laurel",
-  "idea": "a young god with wings on his shoes",
-  "brief": "A complete new costume from head to toe instead of the old one: hair, colours of the eyes, clothes, shoes and everything behind the back change, only the small figure and its face stay. A young hero of a temple in the clouds. HAIR: honey blond, short thick curls, a golden laurel wreath. EYES: light blue. CLOTHES: a white short tunic with a golden wave border, a golden breast plate with a simple sun, one short sky blue cloak over one shoulder, golden bracers, high laced golden sandals with a small white wing at each ankle. BEHIND: two white wings with golden shoulders, short, round and strong, the lowest feathers golden."
+  "name": "Off the Pedestal",
+  "idea": "a marble statue that got bored and left its temple; a piece of the pedestal still sticks to each foot",
+  "brief": "A complete new costume from head to toe instead of the old one: hair, colours of the eyes, clothes, shoes and everything behind the back change, only the small figure and its face stay. A marble statue that came alive. HAIR: short thick curls of white marble with pale blue shade, a golden laurel wreath. EYES: light blue. CLOTHES: a short tunic of white marble cloth with pale blue shade and two golden cracks that were mended with gold, a sky blue sash over one shoulder with a round golden clasp, golden bracers, high laced golden sandals with a small pair of gold leaves at each ankle; under each sandal sticks a small broken piece of a white marble pedestal like a low platform sole. BEHIND: two great wings of golden laurel twigs, each wing one curved twig with eight to ten big pointed leaves, gold above, green gold below, and small red berries where the twig begins at the back."
  },
  {
   "order": 22,
