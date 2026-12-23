@@ -44,7 +44,7 @@ return function(t)
 				for frame = 1, math.floor(way.Climb * 60) do
 					local nextUp = way:Up(frame / 60)
 					local speed = (nextUp.Position - up.Position).Magnitude * 60
-					expect(speed < 1500 or frame < 3 * 60).toBe(true)
+					expect(speed < 1500 or frame < Laws.WARP * 60).toBe(true)
 					local a, b = Vector3.new(up.X, 0, up.Z).Unit, Vector3.new(nextUp.X, 0, nextUp.Z).Unit
 					expect(math.acos(math.min(1, a:Dot(b))) * 60 < 0.35).toBe(true)
 					expect(nextUp.LookVector:Dot(up.LookVector) > 0.99).toBe(true)

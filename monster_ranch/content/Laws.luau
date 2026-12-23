@@ -172,32 +172,131 @@ function Laws.art(place: number): number
 end
 
 -- ─── Time ────────────────────────────────────────────────────────────────────────────
+-- The music counts 120 beats a minute from the moment of the launch. Climbs and dives last whole bars and the
+-- floors of the worlds break on a beat, so the ring in the hole, the crash and the new song are one moment.
 
-Laws.WARP = 3 -- seconds in which a flight above eight worlds passes everything below its top four
+Laws.BEAT = 0.5 -- seconds
+Laws.BAR = 2
+Laws.WARP = 4 -- seconds in which a flight above eight worlds passes everything below its top four
+
+local function bars(seconds: number): number
+	return math.floor(seconds / Laws.BAR + 0.5) * Laws.BAR
+end
 
 function Laws.climbSeconds(z: number): number
-	return 12 + 1.5 * math.min(z, 9)
+	return bars(12 + 1.5 * math.min(z, 9))
 end
 
 function Laws.diveSeconds(z: number): number
-	return math.min(16, 8 + 0.9 * z)
+	return bars(math.min(16, 8 + 0.9 * z))
 end
 
--- Where a climb to `top` is after the share `u` (0 to 1) of its time, as z. Quick at first, slow at the top.
+local CURVE = 2.2 -- quick at first, slow at the top
+
+-- One climb: knots of its clock. `raw` runs along the plain curve; between the knots the clock is stretched a
+-- little so that every floor comes on its beat.
+type Climb = {
+	top: number,
+	seconds: number,
+	at: { number }, -- share of the time ...
+	raw: { number }, -- ... at which the plain curve stands at this share
+	slope: { number },
+	floors: { { place: number, t: number } },
+}
+
+local function plain(x: number, top: number, warp: number): number
+	if warp == 0 then
+		return top * (1 - (1 - x) ^ CURVE)
+	end
+	local low = top - 4
+	if x < warp then
+		-- Off with a jerk, through everything at once, and out of the warp at the speed of the rest.
+		local s, off = x / warp, 0.4
+		local on = math.min(3, 4 * CURVE / (1 - warp) * warp / low)
+		return low * (((off + on - 2) * s + 3 - 2 * off - on) * s + off) * s
+	end
+	return low + 4 * (1 - (1 - (x - warp) / (1 - warp)) ^ CURVE)
+end
+
+local climbs: { [number]: Climb } = {}
+local kept = 0
+
+local function climbTo(top: number): Climb
+	local known = climbs[top]
+	if known then
+		return known
+	end
+	local seconds = Laws.climbSeconds(top)
+	local warp = if top > 8 then Laws.WARP / seconds else 0
+	local low = if warp > 0 then top - 4 else 0
+	local at, raw = { 0 }, { 0 }
+	local floors = {}
+	if warp > 0 then
+		table.insert(at, warp)
+		table.insert(raw, warp)
+	end
+	for floor = math.floor(low) + 1, math.ceil(top) - 1 do
+		local share = (floor - low) / (top - low)
+		local x = warp + (1 - warp) * (1 - (1 - share) ^ (1 / CURVE))
+		local t = math.floor(x * seconds / Laws.BEAT + 0.5) * Laws.BEAT
+		-- Two floors on one beat, or one on the first or last: only a flight that just touches it.
+		if t / seconds - at[#at] > 0.2 / seconds and seconds - t > 0.2 then
+			table.insert(at, t / seconds)
+			table.insert(raw, x)
+			table.insert(floors, { place = floor + 1, t = t })
+		end
+	end
+	table.insert(at, 1)
+	table.insert(raw, 1)
+
+	-- Slopes that never turn back (Fritsch and Carlson).
+	local count = #at
+	local step, slope = {}, table.create(count, 1)
+	for index = 1, count - 1 do
+		step[index] = (raw[index + 1] - raw[index]) / (at[index + 1] - at[index])
+	end
+	slope[1], slope[count] = step[1], step[count - 1]
+	for index = 2, count - 1 do
+		slope[index] = 2 * step[index - 1] * step[index] / (step[index - 1] + step[index])
+	end
+
+	local climb = { top = top, seconds = seconds, at = at, raw = raw, slope = slope, floors = floors }
+	if kept >= 64 then
+		table.clear(climbs)
+		kept = 0
+	end
+	climbs[top] = climb
+	kept += 1
+	return climb
+end
+
+-- Where a climb to `top` is after the share `u` (0 to 1) of its time, as z.
 function Laws.climbAt(u: number, top: number): number
 	u = math.clamp(u, 0, 1)
-	if top <= 8 then
-		return top * (1 - (1 - u) ^ 2.2)
+	if top <= 0 or u <= 0 then
+		return 0
+	elseif u >= 1 then
+		return top
 	end
-	local warp = Laws.WARP / Laws.climbSeconds(top)
-	local low = top - 4
-	if u < warp then
-		-- Off with a jerk, through everything at once, and out of the warp at the speed of the rest.
-		local x, off = u / warp, 0.4
-		local on = math.min(3, 4 * 2.2 / (1 - warp) * warp / low)
-		return low * (((off + on - 2) * x + 3 - 2 * off - on) * x + off) * x
+	local climb = climbTo(top)
+	local at, raw = climb.at, climb.raw
+	local index = 1
+	while at[index + 1] <= u do
+		index += 1
 	end
-	return low + 4 * (1 - (1 - (u - warp) / (1 - warp)) ^ 2.2)
+	local span = at[index + 1] - at[index]
+	local s = (u - at[index]) / span
+	local s2, s3 = s * s, s * s * s
+	local x = raw[index] * (2 * s3 - 3 * s2 + 1)
+		+ climb.slope[index] * span * (s3 - 2 * s2 + s)
+		+ raw[index + 1] * (3 * s2 - 2 * s3)
+		+ climb.slope[index + 1] * span * (s3 - s2)
+	return plain(x, top, if top > 8 then Laws.WARP / climb.seconds else 0)
+end
+
+-- The floors a climb to `top` breaks through after its warp, in order: { place, t }, t always on a beat.
+function Laws.crossings(top: number): { { place: number, t: number } }
+	return if top > 1 then climbTo(top).floors else {}
 end
 
 -- ─── The stack in studs ──────────────────────────────────────────────────────────────

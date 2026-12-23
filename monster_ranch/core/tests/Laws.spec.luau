@@ -111,10 +111,30 @@ return function(t)
 			end
 		end)
 
-		it("passes everything below the top four worlds in three seconds", function()
+		it("passes everything below the top four worlds in two bars", function()
 			local top = 12
 			local u = Laws.WARP / Laws.climbSeconds(top)
 			expect(near(Laws.climbAt(u, top), top - 4, 1e-6)).toBe(true)
+		end)
+
+		it("lasts whole bars and breaks every floor on a beat", function()
+			for step = 0, 240 do
+				local top = 0.05 + step * 0.05
+				expect(Laws.climbSeconds(top) % Laws.BAR).toBe(0)
+				expect(Laws.diveSeconds(top) % Laws.BAR).toBe(0)
+				local last = if top > 8 then Laws.WARP else 0
+				for _, floor in Laws.crossings(top) do
+					expect(floor.t % Laws.BEAT).toBe(0)
+					expect(floor.t > last).toBe(true)
+					expect(near(Laws.climbAt(floor.t / Laws.climbSeconds(top), top), floor.place - 1, 1e-9)).toBe(
+						true
+					)
+					last = floor.t
+				end
+			end
+			expect(#Laws.crossings(0.9)).toBe(0)
+			expect(#Laws.crossings(5.5)).toBe(5)
+			expect(#Laws.crossings(9.5)).toBe(4)
 		end)
 
 		it("builds Toon Meadows 800 studs high and the rest 600", function()
