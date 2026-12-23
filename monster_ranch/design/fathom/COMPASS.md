@@ -86,9 +86,10 @@ Every flight brings one egg home from a nest the player chose, with its odds wri
 Owns: nests, odds and egg sizes, Big Mama's promise, the book: lines found, twins and coats
 
 Rules:
-- When the flyer turns at the top, then one nest of all worlds passed on this flight can be chosen (one egg a flight; without a choice the nest with a missing line, else the highest, is taken after 4 seconds.)
+- When the flyer turns at the top, then one nest of all worlds passed on this flight can be chosen (one egg a flight; without a choice the highest nest passed where a common, uncommon or rare line is missing is taken after 4 seconds, then one where only the legendary is, else the highest.)
 - When the height reached is known, then it sets the size of the egg, in whatever nest it lies (small up to Jelly, middle from Clay, big from Foil, giant from Film City. Odds common/uncommon/rare/legendary: 72/24/3.9/0.1, 64/29/6.7/0.3, 56/33/10.4/0.6, 48/36/15/1 in percent.)
 - When a glow ring is caught on the dive, then the chances for rare and legendary rise and the shell shows the new numbers (+10% of their value each, 80% at most; the common share shrinks by the same amount.)
+- When an egg hatches a line the player has already, then the twin leaves a paw print on the nest of her world (8 prints: the next egg from that nest is the lowest rarity still missing there out of common, uncommon and rare, and the prints are used up; legendaries stay with their odds and Big Mama's promise.)
 - When 99 eggs in a row were no legendary, then the next one is (Big Mama's promise: the counter stands on the nest at home, and a legendary found earlier sets it back to 0.)
 - When an egg is carried through a weather cell for 1.5 seconds, then it takes that charge and hatches the line in that coat (10 coats for each of the 36 lines; every coat found adds 1% to all stars for good.)
 - When the egg cracks, then a new line gets a show of 6 seconds, a twin one of 2 seconds (three taps or a Bullseye landing; tapping skips.)

@@ -503,6 +503,58 @@
       "at": "2026-12-23T08:45Z",
       "reopened": 0,
       "owner_locked": true
+    },
+    {
+      "id": "D23",
+      "question": "Paw prints: eight twins bring the one who is missing",
+      "choice": "Every twin leaves a paw print on the nest of her world. With eight prints the next egg from that nest is the lowest rarity still missing there out of common, uncommon and rare; the prints are then used up. Legendaries stay with their odds and Big Mama's promise. The prints stand on the nest at home and on the ladder card; the shown odds do not change until the eighth print, then the card says who comes. The default nest is the highest passed one where a common, uncommon or rare is missing, then one where only the legendary is.",
+      "why": "Nine simulated first hours (NEW, USUAL, GOOD, three seeds each): 18 to 29 minutes without a new pet between Clay Canyon and Plush Hills, because a nest gives its common and uncommon in two or three flights and then only twins. Eight is above the median wait for a rare on giant eggs and below it on small ones, so it only helps where the hole is. A twin is never a blank any more.",
+      "pillar": "kind",
+      "options": [
+        "sixth twin brings the missing line",
+        "eight visible paw prints, legendaries excluded",
+        "keepsakes every 250 m on the height sign",
+        "leave it"
+      ],
+      "kills": "a first hour with twenty minutes of nothing but twins",
+      "q": [],
+      "at": "2026-12-23T12:10Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D24",
+      "question": "A character creator of our own: the hero",
+      "choice": "Players build their own hero (face, hair, outfit, wings, tail, aura, trail, awakening), hundreds of pieces, inspired by the looks people love (anime, fantasy, idols, knights, space), all designs our own, nothing copied from a named work. Pieces are found, earned and collected by playing and can be shown off in flight; they change looks only, never power, never chance for money.",
+      "why": "Owner, 23 Dec 2026: 'can we try creating a full character creator for the player character fully customizable with insane effects ... players should be able to choose from 100s of customization options from hair to wings, this can be another feature players play for, they can collect and earn skin and cosmetics'. A look of one's own is seen by everybody on every flight and is the picture players post.",
+      "pillar": null,
+      "options": [
+        "Roblox avatars only",
+        "hats for pets only",
+        "a hero of our own"
+      ],
+      "kills": "copied characters, power from clothes, paid chance",
+      "q": [],
+      "at": "2026-12-23T13:00Z",
+      "reopened": 0,
+      "owner_locked": true
+    },
+    {
+      "id": "D25",
+      "question": "Dream worlds: worlds with a recognizable look",
+      "choice": "Beside the nine craft worlds there are dream worlds that anybody recognizes at a glance by their genre (blossom shrine with a giant fox, neon city with a giant singer, giant monsters in a bay, comic city, sky temple ...). They are visited as dreams over an existing height, bring pictures, music, stickers and hero pieces, and their posters are the game's thumbnails. Own designs only.",
+      "why": "Owner, 23 Dec 2026: 'make skin inspired by viral ideas like anime and popular media, do the same for the games worlds, this would be an easy way to advertise the game with recognizable look players would click on'.",
+      "pillar": null,
+      "options": [
+        "nine craft worlds only",
+        "replace the craft worlds",
+        "dreams on top of them"
+      ],
+      "kills": "names, logos, characters or music of existing works",
+      "q": [],
+      "at": "2026-12-23T13:00Z",
+      "reopened": 0,
+      "owner_locked": true
     }
   ]
 }

@@ -191,6 +191,26 @@
       "milestone": null,
       "status": "planned",
       "why": ""
+    },
+    {
+      "id": "hero_a_character_creator_of_our_own_hund",
+      "title": "Hero: a character creator of our own, hundreds of pieces from hair to wings, found and earned by playing",
+      "moscow": "should",
+      "points": 13,
+      "system": "hero",
+      "milestone": null,
+      "status": "planned",
+      "why": "Owner, 23 Dec 2026; decision D24, design/HERO.md"
+    },
+    {
+      "id": "dream_worlds_recognizable_genre_worlds_o",
+      "title": "Dream worlds: recognizable genre worlds over the nine floors, the posters of the game",
+      "moscow": "should",
+      "points": 13,
+      "system": "worlds",
+      "milestone": null,
+      "status": "planned",
+      "why": "Owner, 23 Dec 2026; decision D25, design/DREAMS.md"
     }
   ],
   "parked": [
@@ -462,6 +482,20 @@
       "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
       "op": "add",
       "id": "rides_walk_the_ranch_on_a_giant_s_head",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T13:00:37Z",
+      "by": "\"Game pets, props, and effects\" [lead] (58b08724)",
+      "op": "add",
+      "id": "hero_a_character_creator_of_our_own_hund",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T13:00:38Z",
+      "by": "\"Game pets, props, and effects\" [lead] (58b08724)",
+      "op": "add",
+      "id": "dream_worlds_recognizable_genre_worlds_o",
       "swap": null
     }
   ]

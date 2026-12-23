@@ -325,7 +325,7 @@
         {
           "when": "the flyer turns at the top",
           "then": "one nest of all worlds passed on this flight can be chosen",
-          "numbers": "one egg a flight; without a choice the nest with a missing line, else the highest, is taken after 4 seconds."
+          "numbers": "one egg a flight; without a choice the highest nest passed where a common, uncommon or rare line is missing is taken after 4 seconds, then one where only the legendary is, else the highest."
         },
         {
           "when": "the height reached is known",
@@ -336,6 +336,11 @@
           "when": "a glow ring is caught on the dive",
           "then": "the chances for rare and legendary rise and the shell shows the new numbers",
           "numbers": "+10% of their value each, 80% at most; the common share shrinks by the same amount."
+        },
+        {
+          "when": "an egg hatches a line the player has already",
+          "then": "the twin leaves a paw print on the nest of her world",
+          "numbers": "8 prints: the next egg from that nest is the lowest rarity still missing there out of common, uncommon and rare, and the prints are used up; legendaries stay with their odds and Big Mama's promise."
         },
         {
           "when": "99 eggs in a row were no legendary",
