@@ -4,7 +4,7 @@
 
 local Brushes = require(script.Parent.Parent.Brushes)
 
-local sin, cos, rad, clamp, exp = math.sin, math.cos, math.rad, math.clamp, math.exp
+local sin, cos, rad, clamp = math.sin, math.cos, math.rad, math.clamp
 local WHITE = Color3.new(1, 1, 1)
 
 -- Sleepers, as circles { x, y, radius, flatness } from -1 to 1: bodies first, then what lies in front (a head, a paw).
