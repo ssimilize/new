@@ -3,6 +3,7 @@
 
 		local crew = Crew.new(ctx, cradle)
 		crew:Come()   crew:Without(line)   crew:Startle(level)   crew:Chase(toy)   crew:Step(dt)   crew:Home()
+		crew:Fetch(at) -> body?   crew:Calm(body)   crew:Dance()      the nearest runs there; she joins the others again; all dance
 
 	They are borrowed from Pets and always given back; without Pets nobody comes.
 ]]
@@ -124,6 +125,43 @@ function Crew:Chase(toy: Any)
 	if one and not one.body.gone then
 		one.chase = toy
 		one.next = 0
+	end
+end
+
+function Crew:Fetch(at: Vector3): Any
+	local best, far = nil, math.huge
+	for _, one in self._list do
+		local away = (one.body.place.Position - at).Magnitude
+		if not one.body.gone and not one.chase and away < far then
+			best, far = one, away
+		end
+	end
+	if not best then
+		return nil
+	end
+	best.calm = math.huge
+	local body = best.body
+	-- She stops behind it, so that the push goes home.
+	local way = (at - self._cradle.Position) * Vector3.new(1, 0, 1)
+	local spot = at + way.Unit * (1.4 + 0.35 * body.height)
+	body:WalkTo(Vector3.new(spot.X, self._cradle.Y, spot.Z), { speed = "run", face = self._cradle.Position })
+	return body
+end
+
+function Crew:Calm(body: Any)
+	for _, one in self._list do
+		if one.body == body then
+			one.calm = 0.7
+		end
+	end
+end
+
+function Crew:Dance()
+	for index, one in self._list do
+		if not one.body.gone and not one.chase then
+			one.calm = 2.4 + 0.2 * index
+			one.body:Do("dance", { seconds = 2.2 })
+		end
 	end
 end
 

@@ -184,9 +184,9 @@ function Egg:Odds(odds: { number })
 			part.Shape = Enum.PartType.Cylinder
 			part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow =
 				true, false, false, false, false
-			part.Material = Enum.Material.Neon
-			part.Color = row.colour
-			part.Transparency = if index == 1 then 0.45 else 0.1
+			-- Common does not shine. The others are painted darker than their colour: neon makes them bright again.
+			part.Material = if index == 1 then Enum.Material.SmoothPlastic else Enum.Material.Neon
+			part.Color = row.colour:Lerp(Color3.new(0, 0, 0), if index == 1 then 0.1 else 0.42)
 			part.Parent = self._folder
 			self._bands[index] = { part = part, share = 0, to = 0 }
 		end

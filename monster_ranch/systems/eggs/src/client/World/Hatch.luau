@@ -28,7 +28,9 @@ local Home = require(ReplicatedStorage.Systems.Eggs.Home)
 
 local Born = require(script.Parent.Parent.Born)
 local Crew = require(script.Parent.Crew)
+local Runs = require(script.Parent.Runs)
 local Toys = require(script.Parent.Toys)
+local Whims = require(script.Parent.Whims)
 
 type Any = any
 
@@ -47,6 +49,9 @@ local FAR = 34 -- studs: further away nobody is watching
 local EYE = CFrame.new(6.6, 4.1, -10.6) -- of the camera, from the cradle
 local BEFORE = Vector3.new(-0.7, 1.25, -1.4)
 local STEP = 2 ^ (2 / 12)
+-- A whim: seconds of quiet before one, and how many of the shells that somebody carries home have one.
+local DRESSED = 2.6 -- seconds after she is out: she has sneezed and tumbled, and looks up
+local QUIET, WHIMS = { home = 2.4, here = 1.5 }, 0.34
 
 -- A twin has a sister who may come and help from outside.
 local HELPED = 0.4
@@ -61,6 +66,7 @@ function Hatch.new(ctx: Any, plot: CFrame, hooks: Any)
 		_hooks = hooks,
 		_rng = Rng.new(),
 		_last = "",
+		_deck = {},
 		Toys = Toys.new(ctx, plot),
 		Now = nil :: Any,
 	}, Hatch) :: Any
@@ -249,6 +255,62 @@ end
 
 -- ─── Camera and fingers ─────────────────────────────────────────────────────────────
 
+-- The egg sits in the straw again, whatever it was up to.
+function Hatch:_calm(show: Any)
+	if show.whim then
+		show.whim:Stop()
+		show.whim = nil
+	end
+end
+
+-- A shell that waits has ideas; `Whim` = one of them by name, or false for none: for pictures and specs.
+function Hatch:_whims(show: Any, dt: number): boolean
+	if show.whim then
+		if show.whim:Step(dt) then
+			return true
+		end
+		self:_calm(show)
+		show.idle = if show.home then show.idle else 1
+		show.rest = show.time
+		return false
+	end
+	if
+		show.level > 0
+		or show.quick
+		or show.bullseye
+		or not show.shell
+		or show.time - (show.rest or 0) < 0.1
+	then
+		return false
+	end
+	local alone = show.home and not show.camera
+	if show.whims == nil then
+		show.whims = if self.Whim == false
+			then 0
+			elseif self.Whim or show.home then 3
+			elseif self._rng:Next() < WHIMS then 1
+			else 0
+	end
+	if show.whims <= 0 or show.time - (show.rest or 0) < (if alone then QUIET.home else QUIET.here) then
+		return false
+	end
+	show.whims -= 1
+	-- Every one has its turn before one comes again.
+	if #self._deck == 0 then
+		self._deck = table.clone(Whims.LIST)
+	end
+	local which = self.Whim or table.remove(self._deck, 1 + math.floor(self._rng:Next() * #self._deck))
+	show.whim = Whims.new(self._ctx, {
+		egg = show.egg,
+		seat = show.seat,
+		cradle = self._cradle,
+		crew = show.crew,
+		world = show.egg.World,
+		side = if self._rng:Next() < 0.5 then -1 else 1,
+	}, which)
+	return true
+end
+
 function Hatch:_away(): number
 	local character = self._ctx.Player.Character
 	local root = character and character.PrimaryPart
@@ -319,6 +381,7 @@ end
 function Hatch:_hurry(show: Any)
 	if not show.quick then
 		show.quick = true
+		self:_calm(show)
 		self:_letGo(show, 0.5)
 	end
 end
@@ -365,6 +428,7 @@ end
 function Hatch:_crack(show: Any)
 	local ctx, egg = self._ctx, show.egg
 	show.idle = 0
+	self:_calm(show)
 	if show.level == 2 and not show.shell then
 		-- The server has not said yet who it is. Somebody in there giggles.
 		egg:Touch(workspace.CurrentCamera.CFrame.Position)
@@ -469,16 +533,39 @@ function Hatch:_open(show: Any)
 	end
 	show.crew:Startle(4)
 	local pets = ctx:Get("Pets")
+	local body = shell.coat and shell.new and not show.quick and self:_she(show)
+	if body and not body.gone then
+		-- She comes in her own colours; the weather finds her when she looks up.
+		body:Coat(nil)
+		show.bare = body
+	end
 	if pets and not shell.new and not show.quick then
 		show.sister = pets:Body(shell.line)
 	end
 	show.long = if show.quick then 2 elseif shell.new then LONG.new else LONG.twin
 	if not show.quick or shell.new then
-		show.born = Born.new(ctx, shell)
+		self:_paint(show)
 		if show.born then
-			show.born.Landed = function()
-				self._hooks.landed(shell)
-			end
+			show.born:Show()
+		end
+	elseif show.born then
+		show.born.Landed = nil
+		show.born:Destroy()
+		show.born = nil
+	end
+end
+
+-- Her sticker, painted while nobody looks.
+function Hatch:_paint(show: Any)
+	local shell = show.shell
+	if show.born or show.painted or not shell then
+		return
+	end
+	show.painted = true
+	show.born = Born.new(self._ctx, shell)
+	if show.born then
+		show.born.Landed = function()
+			self._hooks.landed(shell)
 		end
 	end
 end
@@ -653,6 +740,12 @@ function Hatch:_finish(show: Any)
 		return
 	end
 	show.over = true
+	self:_calm(show)
+	if show.run then
+		show.run:Destroy()
+	elseif show.bare and not show.bare.gone then
+		show.bare:Coat(show.shell.coat)
+	end
 	if show.moment then
 		show.moment:Skip()
 	end
@@ -681,7 +774,9 @@ function Hatch:_finish(show: Any)
 			self:_opened(show.shell)
 		end
 	end
-	if show.born then
+	if show.born and not show.born.Seen then
+		show.born:Destroy()
+	elseif show.born then
 		show.born:Fly()
 	end
 	if show.guest then
@@ -763,6 +858,9 @@ function States.sit(self: Any, show: Any, dt: number)
 	if show.home and not show.camera and not show.quick and self:_away() < 15 and show.time > 0.6 then
 		self:_film(show)
 	end
+	if self:_whims(show, dt) and (not show.home or show.idle < HOME) then
+		return
+	end
 	if show.eye then
 		-- It looks around, and blinks.
 		show.blink += dt
@@ -811,10 +909,17 @@ function States.glow(self: Any, show: Any)
 	end
 end
 
-function States.love(self: Any, show: Any)
+function States.love(self: Any, show: Any, dt: number)
 	if show.aside and show.time > 1.4 then
 		show.aside = nil
 		self._ctx.UI.Hud:Aside("eggs", false)
+	end
+	if show.bare and not show.run and show.time >= DRESSED then
+		show.run = Runs.new(self._ctx, show.bare, show.shell.coat)
+		show.bare = nil
+	end
+	if show.run and not show.run:Step(dt) then
+		show.run = nil
 	end
 	Endings[show.ending](self, show)
 	if show.time >= show.long then
@@ -832,6 +937,9 @@ function Hatch:Step(dt: number)
 		return
 	end
 	show.time += dt
+	if show.shell and show.time > 0.25 and (show.state == "roll" or show.state == "sit") then
+		self:_paint(show)
+	end
 	self:_watch(show, dt)
 	show.crew:Step(dt)
 	States[show.state](self, show, dt)

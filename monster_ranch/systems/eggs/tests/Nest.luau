@@ -32,7 +32,12 @@ return function(t)
 				table.insert(cues, { name, what })
 			end)
 		end
-		return { h = h, p = p, c = c, cues = cues, Eggs = c.kernel:Get("Eggs") }
+		-- Whims come by chance and take their time: only their own spec wants them.
+		local Eggs = c.kernel:Get("Eggs")
+		if Eggs.Show() then
+			Eggs.Show().Whim = false
+		end
+		return { h = h, p = p, c = c, cues = cues, Eggs = Eggs }
 	end
 
 	-- The server draws until this kind comes out: { new, rarity }; the shell is then in the save.

@@ -13,6 +13,8 @@ local Ranch = require(ReplicatedStorage.Content.Ranch)
 local Sky = require(ReplicatedStorage.Content.Sky)
 local Worlds = require(ReplicatedStorage.Content.Worlds)
 
+local Runs = require(script.Parent.World.Runs)
+
 type Any = any
 
 return function(Eggs: Any, s: Any, c: Any, h: Any, player: Any, options: Any): Any
@@ -87,6 +89,7 @@ return function(Eggs: Any, s: Any, c: Any, h: Any, player: Any, options: Any): A
 		h:Section(player, "Eggs").shell = shell
 		send()
 		Eggs.Show().Ending = egg.ending or "plain"
+		Eggs.Show().Whim = egg.whim
 		local made = Eggs:Make(nest, size)
 		made:Odds(egg.glow or 3)
 		if egg.coat then
@@ -104,6 +107,10 @@ return function(Eggs: Any, s: Any, c: Any, h: Any, player: Any, options: Any): A
 			tell(shell)
 		end
 		return shell
+	end
+	-- One coat runs over one body, for a picture of all ten.
+	function film.Run(body: Any, coat: string): Any
+		return Runs.new(Eggs.Show()._ctx, body, coat)
 	end
 	return film
 end

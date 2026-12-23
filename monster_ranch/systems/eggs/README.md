@@ -64,31 +64,65 @@ The draw uses `ctx.Rng` on the server when the flight lands. No seed the client 
 | `src/shared/Weather.luau` | yes | `at(place, now) -> coat?`, `sky(now) -> { [place] = coat }`, `over(place, now, { open, hatched, coats, storm? })` for one player, `forecast(now, slots)`, `changesAt(now)` |
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | draw, promise, shell |
-| `src/client/init.luau` | no | hatch show, nests on the ladder, weather in the sky |
-| `src/client/World/Egg.luau`, `World/Forecast.luau` | no | the egg in every state; the board on the ranch |
-| `src/client/Screens/Book.luau` | no | nine pages |
+| `src/shared/Shell.luau`, `Marks.luau`, `Clouds.luau`, `Home.luau`, `Kit/<world>.luau` | yes | how it is all modelled: nine shells with cup, lid and three stages of cracks; ten patterns for the weather on a shell; ten clouds; cradle and forecast. Baked by the kit |
+| `src/client/init.luau` | no | the API below, the book's button, one step for everything that lives |
+| `src/client/World/Egg.luau` | no | the egg in every state: wobble, hop, squash, odds as bands of light, charge, cracks. `Puppet.luau` holds its layers |
+| `src/client/World/Hatch.luau` | no | the show: rolls into the cradle, waits, three taps, one second of light, seven endings, the newborn |
+| `src/client/World/Whims.luau` | no | what a waiting shell comes up with: sneezes, rolls away, hums the song of its world, dreams aloud |
+| `src/client/World/Runs.luau` | no | ten ways a coat runs over a newborn. **A new coat needs a row here, in `Glitter` and in `Sight.ICONS`** |
+| `src/client/World/Crew.luau`, `Toys.luau` | no | the pets who come to look; the halves of the shell as toys |
+| `src/client/World/Cell.luau` | no | the weather cell beside the way down |
+| `src/client/World/Board.luau` | no | the forecast on the ranch: three clouds on springs that sing, a sun that turns the sky ahead |
+| `src/client/World/Lights.luau` | no | a light over the ranch of somebody else who hatched a rare or legendary one, read from `global.Ranch.plots` |
+| `src/client/Nests.luau`, `Sight.luau` | no | the rungs of the ladder; what the player has and what the sky does |
+| `src/client/Born.luau`, `Album.luau`, `Glitter.luau` | no | the sticker of a newborn that flies to the book; which stickers wait; the weather on a sticker |
+| `src/client/Screens/Book.luau` | no | nine pages, each in the craft of its world, and one with the odds and the promise |
+| `src/client/Preview.luau` | no | only for pictures (`preview/*.scene.luau`) |
 
-## For the client builder
+## API (client)
 
-- **Touch.** The egg lies on the pad: tap anywhere three times (once more to skip the show). After a Bullseye it opens by itself. If the player jumps or feeds
-  first, the egg opens by itself on the way. The ladder of nests belongs to flight; this system gives it the pictures: `Eggs:Card`.
-- **The hatch is only a show.** The pet lives in the save since the landing. Pets hides a new line by itself until `Hatched`.
-  `profile.Eggs.shell` after a join means: an egg wobbles in the nest at home, same show. Send `Open` when the show has begun.
-- **Odds** are computed on the client with `Rules.odds` at each glow ring; `Weather.over(place, ctx:Now(), who)` with the own save gives the clouds and the cell before the server answers.
-- **Client API**: `design/CLIENTS.md` section 6.
-- **Cues** `Wobbling`, `Cracked`, `Hatched`, `HatchOver`, `WeatherChanged`: darken the ranch and light the cracks, colour by rarity, a sneeze at the end.
-- **Needed from the kit**: a page with four round pictures and shadows, four odds that count up and down, a card with a line's name and rarity. From the stage: spotlight on a
-  thing, burst, slow camera. From the bodies: newborn, wet, sneeze, fall over, meet her sister; a line as a shadow. From the world: a cloud cell for each of the ten coats.
-- Screens: `Book`.
+`design/CLIENTS.md` section 6 fixes the first four; the others are for pictures, specs and this system.
 
-## Tests to write
+```lua
+Eggs:Card({ Nest, Size, Best, Do }) -> GuiObject                 Size = the place reached, 1 to 9
+Eggs:New(nest, place) -> egg                                     egg:Place(cframe) :Odds(glow) :Charge(coat) :Crack(1..3) :Destroy(), .Studs
+Eggs:Make(nest, size) -> egg                                     size of the egg itself, 1 to 4
+Eggs:Cell(coat, radius) -> cell                                  cell:Place(cframe) :Fill(0..1) :Destroy()
+Eggs:Land({ egg, at, bullseye }) -> tell                         tell(shell) when the server has answered; tell(nil): it never will
+Eggs.Album.waiting(place?) -> number                             stickers that are not on their page yet
+Router:Open("Book")    Router:Open("Eggs.Book", { place = 3 })   10 = the odds
+```
 
-Rules: odds add up to 100 for every size and 0 to 8 rings; 8 rings on giant: legendary 1.8, rare 27; default nest; size at every floor; weather: each world once in 15 minutes, three at a time, prism in the last ten minutes, same answer for the same second.
-Server:
-- 100,000 draws of each size lie within 5% of the odds (legendaries 15%)
-- 99 misses, then a legendary; a legendary before sets it back; eggs that do not count move nothing and are never the promised one
-- a line that is here is a twin, family steps reported; a coat on a twin goes to her sister; a coat she has already changes nothing
-- an egg is drawn once for each flight: `Open` ten times, rejoin before `Open` and after it, crash between: same shell or none, never a second pet
-- a client that says "legendary", another nest, other weather, more glow rings than it caught: the server's own values
-- weather before place 3: none; 4 s after the change: old one accepted, 6 s after: not
-Client: hatch by three taps, by Bullseye, skipped, after a rejoin; the pet is hidden until she is out; book with 0, 1 and 36 lines; 568 x 320; three languages.
+## How it plays
+
+- **The hatch is only a show.** The pet lives in the save since the landing; Pets hides a new line until `Hatched`. `profile.Eggs.shell`
+  after a join: the egg wobbles in the cradle and has whims; nobody comes, and it opens by itself after 11 s.
+- **Never longer than the player wants.** Every tap counts, also while the egg still rolls; a tap ends a whim; walking away hands the camera back at once.
+  Only a third of the shells that are brought home have a whim, and only if nobody taps for 1.5 s. No whim says anything about who is in there.
+- **Nothing pretends.** No reels, no near misses. The second of light has the colour of what is already decided. All odds stand on the cards, on the
+  shell and on page 10 of the book, with the promise.
+- **A coat** is already on the shell; she comes out in her own colours, and 2.6 s later her weather finds her.
+- **Others** see blue or gold light over the ranch 4.5 s after the row there has changed: nothing is sent for it.
+- **The forecast** stands at `Ranch.FORECAST`, or `(33, 0, 19)` of the plot while content has no such row, and comes when place 3 opens.
+- Slow line: the show goes to the second crack and waits there for the server; after 20 s without an answer the egg goes up in smoke.
+- Reduced motion: no camera shake or swing, stickers and pages without flight, one still picture instead of weather on a sticker.
+
+## Budget
+
+An egg has at most 1,500 triangles with its cracks and coat; cradle 2,380, forecast 2,708 with sun and springs, plus three clouds of 100 to 768.
+Client time, measured without Studio on this PC: 0.01 ms a frame at rest with the forecast, 0.15 ms in the middle while an egg waits and opens
+(`tests/client_budget.spec.luau`; limits 0.3 and 1.5). The dearest single thing is the portrait on the newborn's sticker (8 to 95 ms, most of it
+measuring her in `Critters/Picture`): it is painted while the egg still wobbles, never in the frame in which she comes out.
+
+## Tests
+
+| File | Holds |
+|---|---|
+| `rules`, `contract`, `server` | odds, promise, weather, book, 100,000 draws a size, shells after crashes and rejoins, a client that lies |
+| `client` | three taps, Bullseye, after a rejoin, hidden until she is out, tapping through |
+| `client_long` | every ending for every rarity, new and twin |
+| `client_hands` | keys, pad, mouse; reduced motion; a slow and lossy line |
+| `client_whims` | whims begin, end and stop at a tap; coats that run; lights next door |
+| `client_sky`, `client_board` | cards, cells; the forecast equals the clock, now and three ahead |
+| `client_book`, `client_words` | 0, 7 and 36 lines, slapped on, 568 x 320; Spanish and Portuguese |
+| `client_budget` | ten eggs leave nothing behind; what a frame costs |

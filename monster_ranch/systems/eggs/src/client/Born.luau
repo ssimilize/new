@@ -1,7 +1,9 @@
 --[[
 	Born: the sticker of a newborn. It slaps onto the glass, says who she is, and flies into the book.
 
-		local born = Born.new(ctx, shell)
+		local born = Born.new(ctx, shell)      not seen yet: her portrait is the dearest thing of the whole show, so it is
+		                                       made while the egg still wobbles, not in the frame in which she comes out
+		born:Show()       slaps onto the glass
 		born:Fly()        into the book button, then it is gone
 		born:Destroy()
 ]]
@@ -43,6 +45,7 @@ function Born.new(ctx: Any, shell: Any): Any
 	self._destroy = UI.Mount(layer, function()
 		local place = UI.Make("Frame", {
 			Name = "Born",
+			Visible = false,
 			BackgroundTransparency = 1,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0.37, 0, 1, -TALL / 2 - 10),
@@ -116,11 +119,16 @@ function Born.new(ctx: Any, shell: Any): Any
 		self._pop = UI.Motion.spring(0.2, 3.4, 0.42, function(value)
 			size.Scale = math.max(0.01, value)
 		end)
-		self._pop:To(1)
 		return place
 	end)
-	ctx.Stage.Sound:Play("sticker", { volume = 0.9 })
 	return self
+end
+
+function Born:Show()
+	self.Seen = true
+	self._place.Visible = true
+	self._pop:To(1)
+	self._ctx.Stage.Sound:Play("sticker", { volume = 0.9 })
 end
 
 function Born:Fly()

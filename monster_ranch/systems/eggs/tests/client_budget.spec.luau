@@ -40,11 +40,21 @@ return function(t)
 		end)
 
 		it("a frame of it is cheap, and an empty cradle costs next to nothing", function()
-			local w = start({ lines = { "staticat", "budling", "inklet", "cometkit" } })
+			-- With the forecast on the lawn, a whim before the tap and a coat that runs over her.
+			local w = start({
+				lines = { "staticat", "budling", "inklet", "cometkit" },
+				before = function(h, p)
+					h:Section(p, "Worlds").open = 9
+					h.kernel.State:Dirty(p, { "profile", "Worlds", "open" })
+				end,
+			})
 			local job
+			local names = ""
 			for _, one in w.c.kernel.Steps._jobs do
-				job = if string.find(one.name, "Eggs") then one else job
+				names ..= one.name .. " "
+				job = if one.name == "Eggs" or one.name == "Eggs.Eggs" then one else job
 			end
+			expect({ names, job ~= nil }).toEqual({ names, true })
 			local inner, times = job.fn, {}
 			job.fn = function(dt)
 				local from = os.clock()
@@ -59,11 +69,12 @@ return function(t)
 			end
 			w.c:Advance(2)
 			local rest = middle()
-			land(w, true)(draw(w))
+			land(w)(draw(w, { new = true, nest = 4, coat = "candy" }))
+			w.Eggs.Show().Whim = "roll"
 			till(w, nil)
 			local busy = middle()
 			print(string.format("eggs: %.3f ms at rest, %.3f ms while one opens", rest, busy))
-			expect(rest < 0.1).toBe(true)
+			expect(rest < 0.3).toBe(true)
 			expect(busy < 1.5).toBe(true)
 		end)
 	end)

@@ -9,6 +9,7 @@ return {
 		["%s twins"] = "%s gemelas",
 
 		["in %s min"] = "en %s min",
+		["A legendary egg at %s's ranch!"] = "¡Un huevo legendario en el rancho de %s!",
 		["Book"] = "Álbum",
 		["Eggs"] = "Huevos",
 		["On the meadow"] = "En la pradera",
@@ -48,6 +49,7 @@ return {
 		["%s twins"] = "%s gêmeas",
 
 		["in %s min"] = "em %s min",
+		["A legendary egg at %s's ranch!"] = "Um ovo lendário no rancho de %s!",
 		["Book"] = "Álbum",
 		["Eggs"] = "Ovos",
 		["On the meadow"] = "Na campina",

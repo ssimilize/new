@@ -17,6 +17,7 @@ local Board = require(script.World.Board)
 local Cell = require(script.World.Cell)
 local Egg = require(script.World.Egg)
 local Hatch = require(script.World.Hatch)
+local Lights = require(script.World.Lights)
 
 type Any = any
 
@@ -33,6 +34,7 @@ local FORECAST = (Ranch :: Any).FORECAST or Vector3.new(33, 0, 19) -- it looks a
 local ctx: Any
 local hatch: Any -- nil until the ranch is known
 local board: Any -- the forecast, once there is weather for this player
+local lights: Any -- over the ranches of the others, when somebody rare hatches there
 local over: Any -- the weather of now
 local home: Any -- the folder of what stands there
 local alive: { [Any]: boolean } = {} -- every egg there is
@@ -155,6 +157,7 @@ local function arrive(plot: CFrame)
 	end
 	weather(ctx.Store:Get("profile.Worlds.open"))
 	ctx.Store:Watch("profile.Worlds.open", weather)
+	lights = Lights.new(ctx, ctx.Store:Get("session.Ranch.plot") or 1)
 	saved(ctx.Store:Get("profile.Eggs.shell"))
 	ctx.Store:Watch("profile.Eggs.shell", saved)
 end
@@ -179,9 +182,13 @@ local function button()
 				New = function()
 					return Album.Hops() > 0
 				end,
-				Badge = function()
-					return Album.waiting()
-				end,
+				-- At the bottom: the name of the button above lies over the top.
+				Children = UI.Badge({
+					Value = function()
+						return Album.waiting()
+					end,
+					Position = UDim2.new(1, -3, 0.62, 0),
+				}),
 				Do = function()
 					ctx.Router:Open("Book")
 				end,
@@ -202,6 +209,9 @@ function Eggs.Start()
 		end
 		if board then
 			board:Step(step)
+		end
+		if lights then
+			lights:Step(step)
 		end
 		for cell in cells do
 			cell:Step(step)
@@ -231,6 +241,10 @@ end
 
 function Eggs.Forecast(): Any
 	return board
+end
+
+function Eggs.Lights(): Any
+	return lights
 end
 
 return Eggs

@@ -10,6 +10,27 @@ return function(t)
 	end
 
 	describe("Eggs client, hands and lines", function()
+		it("the frame she comes out in paints no portrait: that was done before", function()
+			local w = start({})
+			local critters = w.c.kernel.Core.Critters
+			local portrait, state, painted = critters.Portrait, nil, {}
+			critters.Portrait = function(...)
+				state = w.Eggs.Show().Now and w.Eggs.Show().Now.state
+				table.insert(painted, state)
+				return portrait(...)
+			end
+			land(w, true)(draw(w, { new = true }))
+			till(w, "love")
+			w.c:Advance(0.2)
+			critters.Portrait = portrait
+			expect(#painted).toBe(1)
+			expect(painted[1] ~= "love" and painted[1] ~= "glow").toBe(true)
+			local born = w.c.playerGui:FindFirstChild("Born", true)
+			expect(born ~= nil and born.Visible).toBe(true)
+			till(w, nil)
+			fine(w)
+		end)
+
 		it("keys, pad and mouse crack it too", function()
 			for _, how in { "Space", "ButtonA", "mouse" } do
 				local w = start({ touch = false })

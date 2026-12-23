@@ -20,6 +20,7 @@ local Rules = require(replicated.Systems.Eggs.Rules)
 local WorldRules = require(replicated.Systems.Worlds.Config)
 
 local Album = require(script.Parent.Parent.Album)
+local Glitter = require(script.Parent.Parent.Glitter)
 local Sight = require(script.Parent.Parent.Sight)
 
 type Any = any
@@ -232,6 +233,7 @@ return {
 										Wrap = false,
 										ZIndex = 5,
 									}),
+									here and now.worn and Glitter(ctx, now.worn, FACE, rarity * 0.45),
 									here and now.twins > 0 and UI.Make("Frame", {
 										Name = "Twins",
 										BackgroundTransparency = 1,

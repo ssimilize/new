@@ -2,12 +2,7 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local nest = require("./Nest")(t)
-	local start, draw, land, till, tap, count =
-		nest.start, nest.draw, nest.land, nest.till, nest.tap, nest.count
-
-	local function fine(w)
-		expect(table.concat(w.c:Problems(), "\n")).toBe("")
-	end
+	local start, draw, land, till, count = nest.start, nest.draw, nest.land, nest.till, nest.count
 
 	describe("Eggs client, long", function()
 		it("every ending, for every rarity, new and twin", function()
