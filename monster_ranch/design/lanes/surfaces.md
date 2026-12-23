@@ -35,7 +35,7 @@ The engine lets normal scripts make a surface at run time: `AssetService:CreateS
 5. Our picture tool must show the same as the engine (`tools/shot.py`): teach it these maps, then compare one still life with the engine once. A picture that lies is worse than none.
 6. Cost: at most 6 MB for all tiles on a client, only the crafts of the worlds that are loaded; no draw call more. Below the middle graphics level the plain look is fine.
 
-Proof: `python tools/shot.py world_crafts` before and after, one thing of each craft large enough to fill a phone. A stranger names the material at once. Show the lead (`yard msg 58b08724`, path of the
+Proof: `python tools/shot.py world_crafts` before and after, one thing of each craft large enough to fill a phone. A stranger names the material at once. Show the lead (`yard msg lane `lead``, path of the
 picture) before anything is rolled out. Then all ten worlds, the decor, food and toys get it by themselves.
 
 ## Part 2: world by world

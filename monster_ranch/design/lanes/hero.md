@@ -15,7 +15,7 @@ Not yours: `systems/decor`, toys, food, shop, season (lane `props`; its wardrobe
 3. Body and head. The head is the hardest and the most important piece: round, soft, a chin, cheeks, the face painted as one picture with ten looks. Then two hairs (one short and spiky, one long with a tail that swings), one outfit from section 11's first twelve, one pair of wings, one aura, one awakening.
 4. Scenes: turntable (front, three-quarter, side, back, from below), all looks of the face close up, ten poses, one flight, the awakening as a strip, and a **256 px test**. Open every picture yourself and write down what is ugly: gaps at joints, poking parts, facets, muddy tones, thin or uneven ink, bald spots,
    dead eyes. At least six rounds on the head, four on everything else. Then let a `yard-verifier` (sonnet, high) that has not seen it before judge it beside the thunder cat, and mend what it finds.
-5. Tell the lead when it stands (`SendMessage` to `local_826babd0-cb84-4b34-ae75-0c2f7a5f909d`), with the three pictures. What only Studio can answer goes to the lead as exact lines of code to run: bones after a server bake that replicates, time of `SetVertexBones` for 9,000 vertices, the hero in the real light.
+5. Tell the lead when it stands (`SendMessage` to `local_f224f2a0-5494-4a0d-b236-758b1de0b42a`), with the three pictures. What only Studio can answer goes to the lead as exact lines of code to run: bones after a server bake that replicates, time of `SetVertexBones` for 9,000 vertices, the hero in the real light.
 
 ## Then
 

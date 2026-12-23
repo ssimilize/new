@@ -12,7 +12,7 @@ and if nobody holds the file right now (`yard who`) make the change yourself, ru
 2. **The mechanism first** (half a day of work at most): rows, `Laws.look(place, day?, highest?)`, the same answer on server and client, fallback to the floor's own art, specs (same dream for all players of a day, never a floor that is not open, course and picture agree, switched off = nothing changes).
 3. **Blossom Shrine**, alone, until it is better than the best world we have. Sky, items, gates that are rings, tower, islands, folk, ceiling, three moments, weather of petals, its hazard. Then the eight pictures of `DREAMS.md` section 3, among them the poster at 256 px. At least five rounds on sky, gates and the fox. A `yard-verifier` (sonnet, high) who has not seen it
    must name the genre from the 256 px poster and list what looks cheap; mend that, ask again.
-4. Send the lead the poster and two pictures (`SendMessage` to `local_826babd0-cb84-4b34-ae75-0c2f7a5f909d`). Then **Kaiju Bay** the same way.
+4. Send the lead the poster and two pictures (`SendMessage` to `local_f224f2a0-5494-4a0d-b236-758b1de0b42a`). Then **Kaiju Bay** the same way.
 5. Write into `systems/world_shrine/README.md` what you would tell the next session that builds a dream (what made it look expensive, what cost time, sizes, traps).
 
 Quality before number: nobody counts dreams, everybody sees a cheap one. Budget 60,000 triangles a world and 320 parts as everywhere.

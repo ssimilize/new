@@ -6,11 +6,12 @@
 Kinds: test (lune test runs), shot (pictures, a browser each), codex (painting), heavy (anything else that takes all cores).
 Blender has its own queue in atelier.py, Studio its lease in the Foundry bridge. A slot is a locked file in the temp folder:
 when a process dies, Windows frees it. No slot is given while less than FREE GB of memory are left.
+Whoever takes a slot runs below normal priority with everything it starts: the desktop app froze on 23 Dec 2026 with all cores busy.
 """
 import ctypes, msvcrt, os, subprocess, sys, tempfile, time
 
 KINDS = {"test": 5, "shot": 3, "codex": 4, "heavy": 2}
-FREE = 2.0  # GB of memory that must be free before something new starts
+FREE = 3.0  # GB of memory that must be free before something new starts
 HOME = os.path.join(tempfile.gettempdir(), "monster_ranch_slots")
 
 
@@ -25,6 +26,13 @@ def free_gb():
     m.size = ctypes.sizeof(m)
     ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
     return m.free / 2**30
+
+
+def polite():
+    """Below normal priority for this process and all it starts, so that the desktop app always gets its share."""
+    k = ctypes.windll.kernel32
+    k.GetCurrentProcess.restype = ctypes.c_void_p
+    k.SetPriorityClass(ctypes.c_void_p(k.GetCurrentProcess()), 0x4000)
 
 
 def _try(kind):
@@ -42,6 +50,7 @@ def _try(kind):
 
 def take(kind, say=True):
     """Returns the open file that is the slot. Close it to give it back."""
+    polite()
     started, told = time.time(), False
     while True:
         if free_gb() >= FREE or time.time() - started > 900:

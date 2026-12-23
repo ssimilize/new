@@ -4,13 +4,24 @@ The owner, 23 Dec 2026: "go all out you have the whole computer to yourself you 
 all props all effects everything go all out no limits". This page is for every session that builds the game. Your own page is `design/lanes/<lane>.md`.
 Where a lane page says something else about commits, helpers or who may change what, **this page wins**.
 
-Lead: session "Game pets, props, and effects", id `local_826babd0-cb84-4b34-ae75-0c2f7a5f909d` (yard lane `lead`). There is only one lead.
+Lead: session "Resume interrupted development", id `local_f224f2a0-5494-4a0d-b236-758b1de0b42a` (yard lane `lead`). There is only one lead.
 
 ## The game in one breath
 
 Pets have real kilograms, from a 20 kg kitten to a 100 t mountain. They leap onto a seesaw, the player shoots into a sky of nine worlds stacked on top of each
 other, steers through stars and rings, picks an egg at the top, dives home with it, hatches it, feeds the stars to the pets, who grow and throw higher.
 Four pillars: weight is the only power; everything ends in the next launch; pets are bodies, not cards; the game is kind (nothing lost, no paid chance, no pressure).
+
+## Since 23 Dec, 13:15Z: fresh sessions
+
+The desktop app froze and killed every session of the morning. The owner: "do not start idle session create brief and handoff to finish what they where doing". So:
+
+- The sessions of the morning stay asleep for good. Never message or wake one by an id you find on a page; reach the others by lane: `yard msg lane:<lane> "..."` (`yard who` shows them). `worlds-a` is now lane `dreams-b`.
+- Your predecessor's brief is `C:\Users\sim\.claude\handoffs\2026-12-23-1330-mania\<lane>.md`; its whole record lies beside it in `records\<lane>.txt` (its own last summary, every step after it, the board's messages). Look there before you guess.
+- What was not committed at the crash is safe: `git show refs/backup/crash-2026-12-23:monster_ranch/<path>` shows a file as it was then.
+- **Pictures you open land in your session's record; records of 300 MB froze the app.** Never open a large PNG: `python "C:/Users/sim/Documents/monster ranch/.claude/worktrees/mania/monster_ranch/tools/look.py" a.png [b.png ...]` makes one small JPG of them (`--crop l,t,r,b` for a sharp part), open that. One sheet instead of six pictures.
+- Heavy commands always through their queue (`tools/slot.py`, `atelier.py`): they then run at low priority and wait while memory is short. Anything longer than a minute runs in the background with a log file.
+- Finish what your predecessor had in its hands first, then the list of your page.
 
 ## Where and how
 
