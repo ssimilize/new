@@ -343,6 +343,11 @@
           "numbers": "8 prints: the next egg from that nest is the lowest rarity still missing there out of common, uncommon and rare, and the prints are used up; legendaries stay with their odds and Big Mama's promise."
         },
         {
+          "when": "eight paw prints lie on a nest where no common, uncommon or rare is missing",
+          "then": "the next egg from that nest wears a coat its pet does not have yet",
+          "numbers": "the odds of the legendary and Big Mama's promise stay as they are. A storm that is new to her counts and the prints wait. Who has all ten coats gives way to a common, uncommon or rare of that nest who lacks one; when those three have all, the prints rest and the card says so. 40 simulated first hours, USUAL: nine of ten never go longer than 6:43 without a new pet or coat, the worst 7:03."
+        },
+        {
           "when": "99 eggs in a row were no legendary",
           "then": "the next one is",
           "numbers": "Big Mama's promise: the counter stands on the nest at home, and a legendary found earlier sets it back to 0."

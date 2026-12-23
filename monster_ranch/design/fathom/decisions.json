@@ -555,6 +555,25 @@
       "at": "2026-12-23T13:00Z",
       "reopened": 0,
       "owner_locked": true
+    },
+    {
+      "id": "D26",
+      "question": "Paw prints where only the legendary is missing: a coat",
+      "choice": "When a nest calls nobody any more (common, uncommon and rare are at home), eight paw prints make its next egg wear a weather coat its pet does not have yet. Same eight prints, same stamp; the odds of legendaries and Big Mama's promise are untouched. The goal of D23 becomes: for USUAL, nine of ten first hours never go longer than 7 minutes without a new pet or a new coat. A new PET can still take 15 to 20 minutes there.",
+      "why": "40 simulated first hours a rule, each with its own dice. Today: 10:40 in the middle, 14:41 for nine of ten; with the coat 6:11 and 6:43, worst 7:03, legendaries and stars unchanged. Only about 12 prints to a legendary came near 9 minutes for a new pet, and that made four legendaries of the first hour. Decided by the lead, 23 Dec 2026.",
+      "pillar": "kind",
+      "options": [
+        "a coat",
+        "12 prints bring the legendary",
+        "a warmer trail for the legendary",
+        "twins count more for the promise",
+        "leave it"
+      ],
+      "kills": "legendaries by the dozen, a counter that leads nowhere",
+      "q": [],
+      "at": "2026-12-23T14:02Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }
