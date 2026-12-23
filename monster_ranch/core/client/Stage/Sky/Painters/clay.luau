@@ -156,16 +156,16 @@ local function snail(
 	roll(c, path(coil), size * 0.34, tone, ink)
 end
 
--- Upper edge of table hills: flat tops, steep sides with a round shoulder.
+-- Upper edge of table hills: flat tops, sides with a round shoulder.
 local function tables(rng: any, count: number, low: number, high: number): ((number) -> number, { any })
 	local step = 360 / count
 	local list = {}
 	for i = 1, count do
 		list[i] = {
 			(i + rng:Float(-0.28, 0.28)) * step,
-			step * rng:Float(0.3, 0.62),
+			step * rng:Float(0.4, 0.66),
 			rng:Float(0.35, 1),
-			rng:Float(1.2, 3.4),
+			rng:Float(5, 9),
 		}
 	end
 	return function(az: number): number
@@ -174,10 +174,10 @@ local function tables(rng: any, count: number, low: number, high: number): ((num
 			local d = math.abs((az - hill[1] + 180) % 360 - 180)
 			local share = math.clamp((hill[2] - d) / hill[4], 0, 1)
 			if share > 0 then
-				-- A ledge halfway.
-				local rise = if share < 0.45
-					then sin(share / 0.45 * pi / 2) * 0.55
-					else 0.55 + 0.45 * sin((share - 0.45) / 0.55 * pi / 2)
+				-- Pressed by hand: a soft foot, a ledge halfway, a round shoulder.
+				local rise = if share < 0.4
+					then 0.5 * (0.5 - 0.5 * cos(share / 0.4 * pi)) ^ 0.7
+					else 0.5 + 0.5 * sin((share - 0.4) / 0.6 * pi / 2)
 				best = math.max(best, rise * hill[3])
 			end
 		end

@@ -34,7 +34,7 @@ local function opened(Shape, lift: number): any
 	local half = math.sin(math.rad(15.2))
 	return wheel(Shape, 242, OUTER, 30.4, 13, function(x, y, z, outside)
 		local r = math.sqrt(x * x + (z + 242) ^ 2)
-		local much = (1 - math.min(1, math.abs(x) / (r * half)) ^ 4) ^ 2
+		local much = (1 - math.min(1, math.abs(x) / (r * half)) ^ 2.7) ^ 2
 		local aside = if math.abs(r - 242) < 40 then 27 else 15
 		return x, y + lift * much, z + (if outside then aside else -aside) * much
 	end)
