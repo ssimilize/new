@@ -184,6 +184,9 @@ export function material(want) {
 					grain.x = heightAt(at, wNormal);
 					grain.y = heightAt(at + dFdx(at), wNormal) - grain.x;
 					grain.z = heightAt(at + dFdy(at), wNormal) - grain.x;
+					// Far away one grain is smaller than a pixel: there the engine's normal map has averaged out, and so must this one,
+					// or a dull thing in raking light is full of pepper.
+					grain.yz *= 1.0 - smoothstep(0.008, 0.026, max(length(dFdx(at)), length(dFdy(at))));
 				#endif
 				#ifdef USE_MAP
 					vec4 picture = texture2D(map, vMapUv);
