@@ -490,13 +490,20 @@ function Critters.Attach(kernel)
 	mine.eyeOf = function()
 		return mine.eye
 	end
+	-- Lids at rest lie in a folder nobody sees. Those that went down with a pet's model (a screen that closed destroys
+	-- the picture before the pet in it hears of it) cannot go there any more and are dropped.
+	local drawer = bin:Add(Instance.new("Folder"))
 	mine.lids = Pool.new({
 		max = 32,
 		create = lidSet,
 		reset = function(set)
-			for _, eye in set do
-				eye.lid.Parent, eye.a.Parent, eye.b.Parent = nil, nil, nil
-			end
+			return (
+				pcall(function()
+					for _, eye in set do
+						eye.lid.Parent, eye.a.Parent, eye.b.Parent = drawer, drawer, drawer
+					end
+				end)
+			)
 		end,
 		free = function(set)
 			for _, eye in set do

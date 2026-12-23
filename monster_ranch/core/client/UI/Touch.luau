@@ -223,7 +223,9 @@ local function show(camera: Camera, thing: any, dt: number): Vector3?
 	local view = camera.ViewportSize
 	local studs = widthOf(thing)
 	local pixels = studs * view.Y / 2 / math.tan(math.rad(camera.FieldOfView) / 2) / depth
-	pixels = math.clamp(pixels, THUMB * scale(), view.Y * 0.8)
+	-- The first frames have a screen of one pixel.
+	local least = THUMB * scale()
+	pixels = math.clamp(pixels, least, math.max(least, view.Y * 0.8))
 	if
 		not seen
 		and (

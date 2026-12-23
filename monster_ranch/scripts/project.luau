@@ -139,7 +139,13 @@ local project = {
 					{ "Ground", ground },
 				},
 			},
-			{ "Lighting", { { "$properties", Layout.Settings.Lighting } } },
+			{
+				"Lighting",
+				{
+					{ "$properties", Layout.Settings.Lighting },
+					{ "$attributes", Layout.Attributes.Lighting },
+				},
+			},
 			{ "Players", { { "$properties", Layout.Settings.Players } } },
 			{ "StarterGui", { { "$properties", Layout.Settings.StarterGui } } },
 			{ "HttpService", { { "$properties", { { "HttpEnabled", false } } } } },

@@ -113,8 +113,21 @@ return function(t)
 			corner.BottomRightRadius = g.UDim.new(0, 0)
 			g.Instance.new("UIGradient").Type = g.Enum.GradientType.Radial
 			g.Instance.new("ColorGradingEffect").TonemapperPreset = g.Enum.TonemapperPreset.Default
-			g.game:GetService("Lighting").LightingStyle = g.Enum.LightingStyle.Soft
-			expect(g.game:GetService("Lighting").LightingStyle).toBe(g.Enum.LightingStyle.Soft)
+		end)
+
+		it("keeps scripts out of what only the place file may hold", function()
+			local g = world()
+			local lighting = g.game:GetService("Lighting")
+			expect(lighting.LightingStyle).toBe(g.Enum.LightingStyle.Realistic)
+			expect(function()
+				lighting.LightingStyle = g.Enum.LightingStyle.Soft
+			end).toThrow("cannot write 'LightingStyle'")
+			expect(function()
+				g.Instance.new("SurfaceAppearance").ColorMapContent = g.Content.none
+			end).toThrow("cannot write 'ColorMapContent'")
+			expect(function()
+				g.Instance.new("MeshPart").RenderFidelity = g.Enum.RenderFidelity.Performance
+			end).toThrow("cannot write 'RenderFidelity'")
 		end)
 
 		it("aims a CFrame the way the engine does", function()

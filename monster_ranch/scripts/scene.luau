@@ -100,12 +100,8 @@ local function use(harness, server, player)
 		kernel.Prefs.Auto(false)
 		kernel.Prefs.Quality(3)
 	end
-	-- The base look of the game until Core.Stage puts on a look of its own.
-	local lighting = world.game:GetService("Lighting")
-	if lighting.LightingStyle == roblox.Enum.LightingStyle.Soft then
-		lighting.LightingStyle = roblox.Enum.LightingStyle.Realistic
-		lighting.GlobalShadows, lighting.ShadowSoftness = true, 0.3
-	end
+	-- Soft shadows until Core.Stage puts on a look of its own.
+	world.game:GetService("Lighting").ShadowSoftness = 0.3
 	local stage = kernel and kernel.Core.Stage
 	if stage and stage.World then
 		stage.World("toon", 0)
@@ -146,7 +142,60 @@ function s:Step(seconds: number, dt: number?)
 	coroutine.yield()
 end
 
+-- The viewer draws no skybox. After s:PaintedSky() the six painted faces of Stage/Sky hang around the camera of every shot.
+function s:PaintedSky(on: boolean?)
+	self._painted = on ~= false
+	self:Step(0.1)
+end
+
+local FACES = {
+	Front = { 0, 0 },
+	Right = { 0, 90 },
+	Back = { 0, 180 },
+	Left = { 0, -90 },
+	Up = { 90, 0 },
+	Down = { -90, 0 },
+}
+local FAR = 1500
+local function hangSky()
+	local make = s.c.Instance
+	local box = s.game:GetService("Lighting"):FindFirstChildOfClass("Sky")
+	local folder = s.workspace:FindFirstChild("PaintedSky")
+	if not folder then
+		folder = make.new("Folder")
+		folder.Name = "PaintedSky"
+		folder.Parent = s.workspace
+	end
+	for name, turn in FACES do
+		local panel = folder:FindFirstChild(name)
+		if not panel then
+			panel = make.new("Part")
+			panel.Name, panel.Anchored, panel.CastShadow, panel.CanQuery = name, true, false, false
+			panel.Size, panel.Color = Vector3.new(FAR * 2, FAR * 2, 1), Color3.new()
+			panel.Material = roblox.Enum.Material.Neon
+			local gui = make.new("SurfaceGui")
+			gui.Face, gui.LightInfluence = roblox.Enum.NormalId.Back, 0
+			gui.SizingMode = roblox.Enum.SurfaceGuiSizingMode.FixedSize
+			gui.CanvasSize = Vector2.new(512, 512)
+			local image = make.new("ImageLabel")
+			image.Size, image.BorderSizePixel = roblox.UDim2.fromScale(1, 1), 0
+			image.Parent = gui
+			gui.Parent = panel
+			panel.Parent = folder
+		end
+		local gui = panel:FindFirstChildOfClass("SurfaceGui")
+		gui:FindFirstChildOfClass("ImageLabel").ImageContent = box["Skybox" .. name .. "Content"]
+		panel.CFrame = CFrame.new(s.workspace.CurrentCamera.CFrame.Position)
+			* CFrame.Angles(0, math.rad(turn[2]), 0)
+			* CFrame.Angles(math.rad(turn[1]), 0, 0)
+			* CFrame.new(0, 0, -FAR)
+	end
+end
+
 function s:Shot(label: string?)
+	if self._painted then
+		hangSky()
+	end
 	local shot = self._dump:Shot()
 	shot.label = label or tostring(#shots + 1)
 	shot.dump = self._dump

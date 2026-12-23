@@ -33,6 +33,8 @@
 
 local roblox = require("@lune/roblox")
 
+local Layout = require("../lib/layout")
+
 local GuiLayout = require("./GuiLayout")
 local MockAssets = require("./MockAssets")
 local MockPictures = require("./MockPictures")
@@ -59,7 +61,6 @@ local OVERLAY_ENUMS = {
 }
 
 local OVERLAY = {
-	-- The database calls it read-only; the docs let scripts write it.
 	Lighting = { props = { LightingStyle = { "Enum.LightingStyle" } } },
 	Atmosphere = { props = { StartDistance = { "Float32", 0 } } },
 	UIShadow = {
@@ -108,6 +109,31 @@ local OVERLAY = {
 			ZIndex = { "Int32", 1 },
 		},
 	},
+}
+
+--[[
+	What a place file may hold and no script of the game may write: "The current thread cannot write 'LightingStyle'
+	(lacking capability PluginOrOpenCloud)". Asked from the engine itself on 23 December 2026, in Play: every property that
+	ReflectionService:GetPropertiesOfClass lists as Serialized and without Permits.Write. Surfaces, decals and meshes get
+	their pictures through AssetService (CreateSurfaceAppearanceAsync, CreateDecalAsync, CreateMeshPartAsync).
+]]
+local LOCKED = {
+	BaseScript = "RunContext",
+	Decal = "EmissiveMaskContent MetalnessMapContent NormalMapContent RoughnessMapContent",
+	HttpService = "HttpEnabled",
+	Lighting = "ExtendLightRangeTo120 LightAttenuationMode LightingStyle PrioritizeLightingQuality",
+	MaterialVariant = "BaseMaterial TexturePackContent",
+	MeshPart = "HasJointOffset HasSkinnedMesh JointOffset MeshContent MeshId RenderFidelity",
+	PartOperation = "RenderFidelity SmoothingAngle",
+	SoundService = "CharacterSoundsUseNewApi VolumetricAudio",
+	StarterGui = "RtlTextSupport",
+	StarterPlayer = "AllowCustomAnimations EnableDynamicHeads LoadCharacterLayeredClothing",
+	SurfaceAppearance = "ColorMapContent EmissiveMaskContent MetalnessMapContent NormalMapContent RoughnessMapContent",
+	Terrain = "Decoration GrassLength MaterialColors",
+	TextChatService = "ChatVersion CreateDefaultCommands CreateDefaultTextChannels",
+	Workspace = "AuthorityMode AvatarUnificationMode FallHeightEnabled FallenPartsDestroyHeight FluidForces "
+		.. "ModelStreamingBehavior PhysicsSteppingMethod PlayerCharacterDestroyBehavior RejectCharacterDeletions "
+		.. "SandboxedInstanceMode SignalBehavior StreamingEnabled TouchesUseCollisionGroups UseFixedSimulation",
 }
 
 local overlayItems = {} -- [item] = true
@@ -197,12 +223,15 @@ local function classInfo(name: string)
 		end
 		cursor = if cursor.Superclass then DB:GetClass(cursor.Superclass) else nil
 	end
-	local isA = {}
+	local isA, locked = {}, {}
 	for _, n in chain do
 		isA[n] = true
 		for propName, prop in OVERLAY[n] and OVERLAY[n].props or {} do
 			props[propName] = { Datatype = prop[1], Scriptability = "ReadWrite" }
 			defaults[propName] = if prop[2] ~= nil then prop[2] else defaults[propName]
+		end
+		for propName in string.gmatch(LOCKED[n] or "", "%S+") do
+			locked[propName] = true
 		end
 	end
 	local tags = def and def.Tags
@@ -212,6 +241,7 @@ local function classInfo(name: string)
 		isA = isA,
 		props = props,
 		defaults = defaults,
+		locked = locked,
 		isGui = isA.GuiBase or isA.UIBase or isA.UIComponent,
 		isSpatial = isA.PVInstance or isA.JointInstance or isA.WeldConstraint,
 		creatable = not hasTag(tags, "NotCreatable") and not hasTag(tags, "Service"),
@@ -733,7 +763,7 @@ local function firePropChanged(rec, key: string)
 end
 
 local function setParent(rec, newParent)
-	if rec.parentLocked then
+	if rec.parentLocked and newParent ~= nil then
 		error(
 			string.format(
 				"The Parent property of %s is locked, current parent: NULL, new parent %s",
@@ -843,13 +873,19 @@ instanceMeta.__newindex = function(proxy, key, value)
 		firePropChanged(rec, "Name")
 		return
 	end
+	local prop = rec.class.props[key]
+	if rec.class.locked[key] then
+		error(
+			string.format("The current thread cannot write '%s' (lacking capability PluginOrOpenCloud)", key),
+			2
+		)
+	end
 	local setter = findMember(rec, "set", key)
 	if setter then
 		setter(rec, value)
 		firePropChanged(rec, key)
 		return
 	end
-	local prop = rec.class.props[key]
 	if not prop or prop.Scriptability == "None" then
 		error(
 			string.format("%s is not a valid member of %s %q", tostring(key), rec.class.Name, fullName(rec)),
@@ -981,9 +1017,6 @@ local function destroy(rec)
 		return
 	end
 	rec.destroyed = true
-	if rec.signals.Destroying then
-		rec.signals.Destroying:_fire()
-	end
 	for _, child in table.clone(rec.children) do
 		destroy(records[child])
 	end
@@ -991,6 +1024,10 @@ local function destroy(rec)
 		setParent(rec, nil)
 	end
 	rec.parentLocked = true
+	-- Signals are deferred in our place: whoever listens to Destroying finds everything gone already.
+	if rec.signals.Destroying then
+		rec.signals.Destroying:_fire()
+	end
 	for _, sig in rec.signals do
 		sig:_disconnectAll()
 	end
@@ -2381,6 +2418,17 @@ function World:_service(name: string)
 	-- Live values the reflection database has no default for.
 	for key, value in SERVICE_DEFAULTS[name] or {} do
 		RobloxMock.rawSet(service, key, value)
+	end
+	-- What the place file says, as in the game that is built from it.
+	for _, setting in Layout.Settings[name] or {} do
+		local prop = info.props[setting[1]]
+		if prop then
+			local value = setting[2]
+			local enum = if type(prop.Datatype) == "string"
+				then string.match(prop.Datatype, "^Enum%.(%w+)$")
+				else nil
+			RobloxMock.rawSet(service, setting[1], if enum then (roblox.Enum :: any)[enum][value] else value)
+		end
 	end
 	records[service].parent = self.game
 	table.insert(records[self.game].children, service)

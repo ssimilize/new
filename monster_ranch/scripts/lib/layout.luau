@@ -46,11 +46,19 @@ Layout.Settings = {
 		{ "NameDisplayDistance", 60 },
 	},
 	Lighting = {
+		-- Only the place file can set the style, no script may. A file without the old Technology field and the mark
+		-- below is "migrated" when it is opened: to the Soft style, with another Brightness.
+		{ "LightingStyle", "Realistic" },
+		{ "Technology", "Future" },
 		{ "GlobalShadows", true },
 		{ "PrioritizeLightingQuality", false }, -- a weak phone gives up shadows before it gives up the tower
 	},
 	Players = { { "RespawnTime", 1 } },
 	StarterGui = { { "ScreenOrientation", "LandscapeSensor" } },
+}
+
+Layout.Attributes = {
+	Lighting = { { "RBX_LightingTechnologyUnifiedMigration", true } },
 }
 
 function Layout.pascal(id: string): string

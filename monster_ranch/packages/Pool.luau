@@ -12,7 +12,7 @@
 
 export type Options<T> = {
 	create: () -> T,
-	reset: ((T) -> ())?, -- called on release, before the object goes idle
+	reset: ((T) -> any)?, -- called on release, before the object goes idle; false: it is spoilt, drop it
 	free: ((T) -> ())?, -- called when the pool drops an object (default: Destroy if present)
 	max: number,
 	prewarm: number?,
@@ -70,8 +70,9 @@ function Pool.new<T>(opts: Options<T>): Pool<T>
 			free(obj)
 			return
 		end
-		if opts.reset then
-			opts.reset(obj)
+		if opts.reset and opts.reset(obj) == false then
+			free(obj)
+			return
 		end
 		table.insert(idle, obj)
 	end
