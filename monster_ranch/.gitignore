@@ -12,8 +12,9 @@ sourcemap.json
 !/previews/index.html
 !/previews/reports/
 
-# per-system preview output: only preview.json (the system's preview index) is kept
+# per-system preview output: kept are the scenes (they are written by hand) and preview.json, the system's preview index
 systems/*/preview/*
+!systems/*/preview/*.scene.luau
 !systems/*/preview/make.luau
 !systems/*/preview/preview.json
 

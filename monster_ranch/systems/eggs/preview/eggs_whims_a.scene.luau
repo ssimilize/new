@@ -1,0 +1,33 @@
+-- What a shell that waits comes up with: sneeze, roll.  python tools/shot.py eggs_whims_a --strip 3 --size 1136x640
+return function(s)
+	local film
+	s:Play({ systems = { "pets", "worlds", "eggs" }, clients = { "eggs", "pets" } }, function(c, h, player)
+		film = c.kernel:Get("Eggs").Preview(s, c, h, player, {
+			crew = { { "budling", 12 }, { "bubblin", 30 }, { "inklet", 60 } },
+		})
+	end)
+	s.Core.World.Kit:Ready({ "toon/cradle", "toon/egg", "jelly/egg", "toon/egg_crack3" }, 40)
+	s:Step(1)
+	film:Egg({ line = "staticat", size = 2, whim = "sneeze" })
+	film:Until("sit")
+	film:On(1.45)
+	film:On(0.95, "holds its breath")
+	film:On(0.17, "sneezes")
+	film:On(0.35, "feathers")
+	film:Tap()
+	film:Tap()
+	film:Tap()
+	film:Until("love")
+	film:On(0.5)
+	film:Tap()
+	film:On(0.3)
+	film:Egg({ line = "jellow", size = 3, whim = "roll" })
+	film:Until("sit")
+	film:On(1.5)
+	film:On(0.4, "hops out")
+	film:On(0.6, "rolls away")
+	film:On(0.8, "somebody runs")
+	film:On(0.6, "caught")
+	film:On(0.8, "shoved home")
+	film:On(0.9, "sits again")
+end

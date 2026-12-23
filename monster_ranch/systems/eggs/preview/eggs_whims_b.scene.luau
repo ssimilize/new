@@ -1,0 +1,31 @@
+-- What a shell that waits comes up with: hum, dream.  python tools/shot.py eggs_whims_b --strip 3 --size 1136x640
+return function(s)
+	local film
+	s:Play({ systems = { "pets", "worlds", "eggs" }, clients = { "eggs", "pets" } }, function(c, h, player)
+		film = c.kernel:Get("Eggs").Preview(s, c, h, player, {
+			crew = { { "budling", 12 }, { "bubblin", 30 }, { "inklet", 60 } },
+		})
+	end)
+	s.Core.World.Kit:Ready({ "toon/cradle", "toon/egg", "jelly/egg", "toon/egg_crack3" }, 40)
+	s:Step(1)
+	film:Egg({ line = "staticat", size = 2, whim = "hum" })
+	film:Until("sit")
+	film:On(1.5)
+	film:On(0.7, "hums")
+	film:On(0.7, "they dance")
+	film:On(0.7)
+	film:Tap()
+	film:Tap()
+	film:Tap()
+	film:Until("love")
+	film:On(0.5)
+	film:Tap()
+	film:On(0.3)
+	film:Egg({ line = "jellow", size = 3, whim = "dream" })
+	film:Until("sit")
+	film:On(1.5)
+	film:On(0.7, "dreams")
+	film:On(1.1, "dreams on")
+	film:Tap()
+	film:On(0.2, "awake")
+end
