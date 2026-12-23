@@ -28,6 +28,7 @@ local CROPS = {
 	Color3.fromRGB(255, 150, 120),
 }
 
+local worn: Any = setmetatable({}, { __mode = "k" }) -- [the ground] = { count = who dressed it, colour, material }
 local Meadow = {}
 
 -- On the ground at `angle` turns, turned to look at the tower (+z), plus `yaw` turns.
@@ -86,15 +87,31 @@ function Meadow.Land(place: Any, quarter: number)
 	place:Put("toon/land_corner", turn * CFrame.new(2040, -1, 2040), { shadow = false })
 end
 
-function Meadow.Build(place: Any)
+-- The ground wears grass while the meadow stands, near or as a silhouette. From two worlds up neither stands: a bare slab of
+-- 2048 studs would hang in that sky, so it is not seen until somebody comes back. One still stands on it.
+function Meadow.Ground(place: Any)
 	local ground = workspace:FindFirstChild("Ground") :: Any
-	if ground then
-		local colour, material = ground.Color, ground.Material
-		ground.Color, ground.Material = GRASS, Enum.Material.SmoothPlastic
-		place:Own(function()
-			ground.Color, ground.Material = colour, material
-		end)
+	if not ground then
+		return
 	end
+	local was = worn[ground]
+	if not was then
+		was = { count = 0, colour = ground.Color, material = ground.Material }
+		worn[ground] = was
+	end
+	was.count += 1
+	ground.Color, ground.Material, ground.Transparency = GRASS, Enum.Material.SmoothPlastic, 0
+	place:Own(function()
+		was.count -= 1
+		if was.count == 0 then
+			ground.Color, ground.Material, ground.Transparency = was.colour, was.material, 1
+			worn[ground] = nil
+		end
+	end)
+end
+
+function Meadow.Build(place: Any)
+	Meadow.Ground(place)
 	-- First of all: whoever dives sees the edge of the map before anything else.
 	for quarter = 0, 3 do
 		Meadow.Land(place, quarter)

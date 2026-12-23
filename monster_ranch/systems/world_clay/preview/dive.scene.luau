@@ -4,11 +4,17 @@ local PLACE = 3
 
 local function start(s, slot: number)
 	local out
-	s:Play({ systems = { "pets", "worlds" }, clients = { "worlds", "world_clay" } }, function(c)
-		out = c
-	end)
+	s:Play(
+		{
+			systems = { "pets", "worlds" },
+			clients = { "worlds", "world_toon", "world_jelly", "world_clay", "world_plush" },
+		},
+		function(c)
+			out = c
+		end
+	)
 	local Kit = s.Core.World.Kit
-	for _, world in { "clay", "jelly", "plush" } do -- also what one sees above and below it, or it stands there plain
+	for _, world in { "clay", "jelly", "plush", "toon" } do -- also what one sees above and below it, or it stands there plain
 		Kit:Ready(Kit:Names(world), 100)
 	end
 	s:PaintedSky()

@@ -5,11 +5,19 @@ local PLACE = 3
 
 local function start(s, slot: number)
 	local out
-	s:Play({ systems = { "pets", "worlds" }, clients = { "worlds", "world_clay" } }, function(c)
-		out = c
-	end)
+	s:Play(
+		{
+			systems = { "pets", "worlds" },
+			clients = { "worlds", "world_toon", "world_jelly", "world_clay", "world_plush" },
+		},
+		function(c)
+			out = c
+		end
+	)
 	local Kit = s.Core.World.Kit
-	Kit:Ready(Kit:Names("clay"), 100)
+	for _, world in { "clay", "jelly", "plush", "toon" } do -- also what one sees above and below it, or it stands there plain
+		Kit:Ready(Kit:Names(world), 100)
+	end
 	s.c:require(s.c.systems:FindFirstChild("WorldClay").Moments).Force = FORCE
 	s:PaintedSky()
 	s:Step(1)

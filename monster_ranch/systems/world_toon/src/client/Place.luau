@@ -200,6 +200,9 @@ return {
 	-- From far away: a stalk, a few islands, the clouds of the floor. At most 12 parts, both together.
 	Outline = function(place: Any, kind: string)
 		if kind == "floor" then
+			if place.Place == 1 then
+				Meadow.Ground(place)
+			end
 			for index = 0, 3 do
 				if place.Place > 1 then
 					place:Put("toon/ceil", place:At(0, index / 4, 215), { scale = 1.7, shadow = false })
