@@ -7,6 +7,7 @@
 	  Name.luau               → ModuleScript "Name"
 	  Name.server.luau        → Script "Name"      (never required)
 	  Name.client.luau        → LocalScript "Name" (never required)
+	  Name.txt                → StringValue "Name", its text in Value
 
 	Only what server/shared code needs is emulated: Name, Parent, FindFirstChild,
 	WaitForChild, GetChildren, IsA, GetFullName and child access by name. The datatypes (Color3,
@@ -50,7 +51,7 @@ local function scan(path: string)
 		local full = path .. "/" .. entry
 		if fs.isDir(full) then
 			scan(full)
-		elseif string.match(entry, "%.luau$") then
+		elseif string.match(entry, "%.luau$") or string.match(entry, "%.txt$") then
 			FILES[full] = fs.readFile(full)
 		end
 	end
@@ -76,6 +77,10 @@ local function stripName(file: string): (string?, string?)
 	base = string.match(file, "^(.+)%.luau$")
 	if base then
 		return base, "ModuleScript"
+	end
+	base = string.match(file, "^(.+)%.txt$")
+	if base then
+		return base, "StringValue"
 	end
 	return nil, nil
 end
@@ -135,6 +140,8 @@ function makeProxy(path: string, name: string, parent, kind: string, cls: string
 				return node.parent
 			elseif key == "ClassName" then
 				return className(node)
+			elseif key == "Value" and node.className == "StringValue" then
+				return FILES[node.path]
 			elseif key == "FindFirstChild" then
 				return function(_, childName)
 					return childrenOf(node)[childName]

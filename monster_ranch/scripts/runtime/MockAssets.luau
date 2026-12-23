@@ -17,6 +17,7 @@
 
 local roblox = require("@lune/roblox")
 local MeshAssets = require("./MeshAssets")
+local MockEncoding = require("./MockEncoding")
 
 local Vector2, Vector3, Color3 = roblox.Vector2, roblox.Vector3, roblox.Color3
 local CFrame = require("./FixedCFrame")
@@ -236,6 +237,7 @@ end
 -- mock: what RobloxMock hands its extensions (define, recOf, records, newInstance, isInstance, rawSet).
 function MockAssets.install(mock)
 	local define, recOf, newInstance = mock.define, mock.recOf, mock.newInstance
+	MockEncoding.install(mock)
 
 	local function meshOf(self)
 		local rec = recOf(self)

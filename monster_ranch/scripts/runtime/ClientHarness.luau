@@ -52,6 +52,10 @@ local function stripName(file: string): (string?, string?)
 	if base then
 		return base, "ModuleScript"
 	end
+	base = string.match(file, "^(.+)%.txt$")
+	if base then
+		return base, "StringValue"
+	end
 	return nil, nil
 end
 
@@ -72,7 +76,11 @@ local function mountTree(world, path: string, name: string, parent)
 			if childName and childName ~= "init" and className then
 				local child = Instance.new(className)
 				child.Name = childName
-				RobloxMock.records[child].extra.source = full
+				if className == "StringValue" then
+					child.Value = FILES[full]
+				else
+					RobloxMock.records[child].extra.source = full
+				end
 				child.Parent = node
 			end
 		end
