@@ -126,14 +126,14 @@ return function(t)
 		end)
 
 		-- Every frame of the flight: nothing of a moment comes nearer than FREE to the middle of the flyer's window.
-		local function plays(force: number)
+		local function plays()
 			local c, Stack, Sky = client()
 			local Moments = c:require(c.systems:FindFirstChild("WorldFilm").Moments)
-			return c, Stack, Sky, Moments, force
+			return c, Stack, Sky, Moments
 		end
 		for force, title in { "piano, railway, iris", "clapperboards, gloves, projector" } do
 			it("is free in the middle of " .. title .. ", slow and fast", function()
-				local c, Stack, Sky, Moments = plays(force)
+				local c, Stack, Sky, Moments = plays()
 				Moments.Force = force
 				local bad = {}
 				for _, top in { 7.95, 10.5 } do

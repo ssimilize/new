@@ -158,6 +158,9 @@
 					"WorldFilm": {
 						"$path": "systems/world_film/src/client"
 					},
+					"WorldFluff": {
+						"$path": "systems/world_fluff/src/client"
+					},
 					"WorldFoil": {
 						"$path": "systems/world_foil/src/client"
 					},

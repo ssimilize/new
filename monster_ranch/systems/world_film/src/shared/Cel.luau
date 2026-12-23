@@ -32,7 +32,7 @@ Cel.GOLD = 0xE0B84C
 Cel.AIR = {
 	colour = 0,
 	mirror = 0,
-	shade = Color3.fromRGB(112, 110, 106),
+	shade = Color3.fromRGB(168, 163, 154),
 	shift = Color3.new(1, 1, 1),
 }
 
