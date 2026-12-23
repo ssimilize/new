@@ -1,0 +1,377 @@
+--!native
+--[[
+	Shapes: the bodies that tools/pets.py packed, made into parts. Meshes asks here for every form that has data in
+	Content.pets; nothing is uploaded, all of it is built on this client, a little per frame.
+
+		Shapes.has(line) -> boolean             there is data for this line
+		Shapes.rig(line, stage) -> table?       what Rigs.luau says about a form
+		Shapes.make(line, stage, far, rest) -> template      yields; rest() lets a frame pass when this one had its share
+		    template = { parts = { piece }, picture, side, triangles, Destroy() }
+		    piece    = { name, part, mid, size, rigid, bones = { number of a rig bone } }   1 = body height
+		Shapes.pixels(line, stage, far, rest) -> buffer, side, coat     only the picture, to paint a coat on
+		Shapes.paint(pixels, side) -> content   a baked picture
+
+	A form has two copies (tools/pets.py): one for near, and a light one with few drawings on its face for far away.
+
+	Everything that bends is one mesh with one picture ("skin"), so a pet is one skinned part and one or two stiff
+	ones (her cloud); lines that glow ("volt") are a mesh of their own, in neon. A mesh is baked, which frees the
+	memory for editing. Where a bake loses the bones the editable mesh stays; a client holds only few of those, so
+	`Shapes.Live` counts them.
+]]
+
+local AssetService = game:GetService("AssetService") :: any
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Unpack = require(script.Parent.Unpack)
+
+local Shapes = {}
+
+Shapes.Live = 0 -- editable meshes that had to stay
+Shapes.Bakes = nil :: boolean? -- does a baked mesh keep its bones? Found out with the first one
+
+local CHUNK = 900 -- corners or triangles handed over at a time: about a millisecond
+local MOST = 1024 -- pixels, the largest picture there is
+local GLOWS = { volt = true }
+
+local function store(): any
+	local content = ReplicatedStorage:FindFirstChild("Content")
+	return content and content:FindFirstChild("pets")
+end
+
+function Shapes.has(line: string): boolean
+	local all = store()
+	local folder = all and all:FindFirstChild(line)
+	return folder ~= nil and folder:FindFirstChild("Rigs") ~= nil
+end
+
+function Shapes.rig(line: string, stage: string): any
+	return if Shapes.has(line) then (require(store()[line].Rigs) :: any)[stage] else nil
+end
+
+local function pieces(line: string, stem: string): { any }
+	local out = {}
+	for _, piece in store()[line]:GetChildren() do
+		if string.match(piece.Name, "^(.+)%-%d+$") == stem then
+			table.insert(out, piece)
+		end
+	end
+	return out
+end
+
+-- Hands over `count` things in chunks and gives all their ids.
+local function hand(count: number, rest: () -> (), add: (number, number) -> { number }): { number }
+	local ids = table.create(count)
+	for from = 1, count, CHUNK do
+		table.move(add(from, math.min(from + CHUNK - 1, count)), 1, CHUNK, from, ids)
+		rest()
+	end
+	return ids
+end
+
+-- Several unpacked parts -> one editable mesh around its middle, and which bones it has. at: name -> { x, y, share } in
+-- the picture they all have in common.
+local function fill(
+	mesh: any,
+	list: { any },
+	rig: any,
+	at: any,
+	rest: () -> ()
+): (Vector3, Vector3, { number })
+	local low, high = list[1].low, list[1].high
+	for _, one in list do
+		low, high = low:Min(one.low), high:Max(one.high)
+	end
+	local mid = (low + high) / 2
+	local Attribute = Enum.MeshAttribute :: any
+	local ids, used = {}, {}
+	for _, one in list do
+		if one.bones then
+			for _, bones in one.bones do
+				for _, bone in bones do
+					if not ids[bone] then
+						ids[bone] = true
+						table.insert(used, bone)
+					end
+				end
+			end
+		end
+	end
+	table.sort(used)
+	for _, bone in used do
+		local x = rig.bones[bone]
+		ids[bone] = mesh:AddBone({
+			Name = x.name,
+			CFrame = CFrame.new(Vector3.new(x.at[1], x.at[2], x.at[3]) - mid),
+			Virtual = false,
+		})
+	end
+	for _, one in list do
+		local place = at[one.name]
+		local places, normals, uvs, faces = one.places, one.normals, one.uvs, one.faces
+		local count = #places
+		local vertex = hand(count, rest, function(a, b)
+			local out = table.create(b - a + 1)
+			for i = a, b do
+				out[i - a + 1] = places[i] - mid
+			end
+			return mesh:BatchAdd(Attribute.Vertex, out)
+		end)
+		local normal = hand(count, rest, function(a, b)
+			return mesh:BatchAdd(Attribute.Normal, table.move(normals, a, b, 1, table.create(b - a + 1)))
+		end)
+		local uv = hand(count, rest, function(a, b)
+			local out = table.create(b - a + 1)
+			for i = a, b do
+				out[i - a + 1] =
+					Vector2.new(place.x + uvs[i].X * place.share, place.y + uvs[i].Y * place.share)
+			end
+			return mesh:BatchAdd(Attribute.UV, out)
+		end)
+		local function corners(of: { number }, a: number, b: number)
+			local out = table.create(b - a + 1)
+			for i = a, b do
+				local face = faces[i]
+				out[i - a + 1] = { of[face[1]], of[face[2]], of[face[3]] }
+			end
+			return out
+		end
+		hand(#faces, rest, function(a, b)
+			local made = mesh:BatchAdd(Attribute.Face, corners(vertex, a, b))
+			mesh:BatchSetFaceAttributes(made, corners(normal, a, b))
+			mesh:BatchSetFaceAttributes(made, corners(uv, a, b))
+			return made
+		end)
+		if one.bones then
+			for i = 1, count do
+				local bones = one.bones[i]
+				local own = table.create(#bones)
+				for n, bone in bones do
+					own[n] = ids[bone]
+				end
+				mesh:SetVertexBones(vertex[i], own)
+				mesh:SetVertexBoneWeights(vertex[i], one.weights[i])
+				if i % 300 == 0 then
+					rest()
+				end
+			end
+		end
+	end
+	return mid, high - low, used
+end
+
+local OPTIONS = {
+	CollisionFidelity = Enum.CollisionFidelity.Box,
+	RenderFidelity = Enum.RenderFidelity.Automatic,
+}
+
+local function bake(object: any): any
+	local result, content = AssetService:CreateDataModelContentAsync((Content :: any).fromObject(object))
+	if result ~= (Enum :: any).CreateContentResult.Success then
+		error("the bake gave " .. tostring(result), 0)
+	end
+	return content
+end
+
+-- One mesh of the pet. live: the list the editable mesh goes into when it has to stay.
+local function piece(name: string, list: { any }, rig: any, at: any, live: { any }, rest: () -> ()): any
+	local mesh = AssetService:CreateEditableMesh()
+	if not mesh then
+		error("no memory left for editable meshes", 0)
+	end
+	local kept = false
+	local fine, result = pcall(function()
+		local mid, size, bones = fill(mesh, list, rig, at, rest)
+		local part
+		if #bones == 0 or Shapes.Bakes ~= false then
+			part = AssetService:CreateMeshPartAsync(bake(mesh), OPTIONS)
+			if #bones > 0 then
+				Shapes.Bakes = part.HasSkinnedMesh
+				if not Shapes.Bakes then
+					part:Destroy()
+					part = nil
+				end
+			end
+		end
+		if not part then
+			part = AssetService:CreateMeshPartAsync((Content :: any).fromObject(mesh), OPTIONS)
+			kept = true
+			Shapes.Live += 1
+			table.insert(live, mesh)
+		end
+		part.Name = name
+		part.Anchored = true
+		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+		part.Material = Enum.Material.SmoothPlastic
+		part.Color = Color3.new(1, 1, 1)
+		part.Size = size
+		return { name = name, part = part, mid = mid, size = size, rigid = list[1].rigid, bones = bones }
+	end)
+	if not kept then
+		mesh:Destroy()
+	end
+	if not fine then
+		error(result, 0)
+	end
+	rest()
+	return result
+end
+
+-- Every second pixel of the largest pictures: these are flat colours, nothing is lost that is seen.
+local function halve(order: { any })
+	local width = order[1].width
+	for _, one in order do
+		if one.width == width then
+			local half = width // 2
+			local small = buffer.create(half * half * 4)
+			for y = 0, half - 1 do
+				for x = 0, half - 1 do
+					buffer.writeu32(
+						small,
+						(y * half + x) * 4,
+						buffer.readu32(one.pixels, (y * 2 * width + x * 2) * 4)
+					)
+				end
+			end
+			one.pixels, one.width = small, half
+		end
+	end
+end
+
+-- Where each square picture lies in the common one: largest first, in rows.
+local function lay(parts: { any }): (any, number)
+	local order = {}
+	for _, one in parts do
+		if not GLOWS[one.name] then
+			table.insert(order, one)
+		end
+	end
+	table.sort(order, function(a, b)
+		return if a.width == b.width then a.name < b.name else a.width > b.width
+	end)
+	local side = order[1].width
+	while true do
+		local at, x, y, row = {}, 0, 0, 0
+		for _, one in order do
+			if x + one.width > side then
+				x, y, row = 0, y + row, 0
+			end
+			at[one.name] = { x = x, y = y, width = one.width }
+			x += one.width
+			row = math.max(row, one.width)
+		end
+		if y + row <= side then
+			return at, side
+		end
+		side *= 2
+		if side > MOST then
+			halve(order)
+			side = order[1].width
+		end
+	end
+end
+
+local function paint(pixels: buffer, side: number): any
+	local image = AssetService:CreateEditableImage({ Size = Vector2.new(side, side) })
+	if not image then
+		error("no memory left for editable pictures", 0)
+	end
+	image:WritePixelsBuffer(Vector2.zero, Vector2.new(side, side), pixels)
+	local fine, content = pcall(bake, image)
+	image:Destroy()
+	if not fine then
+		error(content, 0)
+	end
+	return content
+end
+Shapes.paint = paint
+
+-- The parts of a copy with all their pictures in one; at[name] = where a part's own picture lies in it, as shares.
+local function open(
+	line: string,
+	stage: string,
+	far: boolean,
+	rest: () -> ()
+): ({ any }, any, buffer, number, { any })
+	local found = if far then pieces(line, stage .. "_far") else {}
+	if #found == 0 then
+		found = pieces(line, stage)
+	end
+	local data = Unpack.open(found)
+	rest()
+	local parts = Unpack.parts(data, rest)
+	local at, side = lay(parts)
+	local pixels = buffer.create(side * side * 4)
+	local coat = {}
+	for _, one in parts do
+		local place = at[one.name]
+		if place then
+			local row = one.width * 4
+			for y = 0, one.width - 1 do
+				buffer.copy(pixels, ((place.y + y) * side + place.x) * 4, one.pixels, y * row, row)
+			end
+			one.pixels = nil
+			if one.name ~= "face" and one.name ~= "cloud" then
+				table.insert(coat, { x = place.x, y = place.y, side = place.width })
+			end
+			place.x, place.y, place.share = place.x / side, place.y / side, place.width / side
+			rest()
+		else
+			at[one.name] = { x = 0, y = 0, share = 1 }
+		end
+	end
+	return parts, at, pixels, side, coat
+end
+
+function Shapes.pixels(line: string, stage: string, far: boolean, rest: () -> ()): (buffer, number, { any })
+	local _, _, pixels, side, coat = open(line, stage, far, rest)
+	return pixels, side, coat
+end
+
+function Shapes.make(line: string, stage: string, far: boolean, rest: () -> ()): any
+	local rig = Shapes.rig(line, stage)
+	assert(rig, "Critters: there is no packed body " .. line .. "/" .. stage)
+	local parts, at, pixels, side = open(line, stage, far, rest)
+	local template: any = { parts = {}, side = side, triangles = 0, live = {} }
+	local groups: { { any } } = { {} }
+	for _, one in parts do
+		template.triangles += one.triangles
+		if one.rigid or GLOWS[one.name] then
+			table.insert(groups, { one })
+		else
+			table.insert(groups[1], one)
+		end
+	end
+	function template.Destroy()
+		for _, one in template.parts do
+			one.part:Destroy()
+		end
+		for _, mesh in template.live do
+			mesh:Destroy()
+			Shapes.Live -= 1
+		end
+		table.clear(template.live)
+	end
+	local fine, problem = pcall(function()
+		template.picture = paint(pixels, side)
+		rest()
+		for _, group in groups do
+			if #group > 0 then
+				local name = if group == groups[1] then "skin" else group[1].name
+				local one = piece(name, group, rig, at, template.live, rest)
+				table.insert(template.parts, one)
+				if GLOWS[name] then
+					one.part.Material = Enum.Material.Neon
+				else
+					one.part.TextureContent = template.picture
+				end
+			end
+		end
+	end)
+	if not fine then
+		template.Destroy()
+		error(problem, 0)
+	end
+	return template
+end
+
+return Shapes

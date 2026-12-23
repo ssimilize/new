@@ -6,25 +6,43 @@
 		meshes:Clone(template, k)      -> MeshPart, { Bone }   k = studs for one body height
 		meshes:Destroy()
 
+	For a body from the workshop the template is what Shapes gives, and Puppet puts it on.
+
 	A mesh that does not come is tried again three times; until then its pets are soft eggs (Critter).
 ]]
 
 local AssetService = game:GetService("AssetService")
 
 local Rig = require(script.Parent.Rig)
+local Shapes = require(script.Parent.Shapes)
 
 local Meshes = {}
 Meshes.__index = Meshes
 
 local AT_ONCE = 4 -- fetching everything at the same time makes the first seconds of a game stutter
 local TRIES = 3
+local SLICE = 0.003 -- seconds a frame for all bodies that are built here (Shapes)
 
 function Meshes.new()
 	return setmetatable({ ready = {}, waiting = {}, queue = {}, busy = 0, dead = false }, Meshes)
 end
 
-local function make(form: string, light: boolean): MeshPart
+-- Lets a frame pass when this one has had its share. Whoever wakes first in a frame starts its clock.
+local started = 0
+local function rest()
+	while os.clock() - started > SLICE do
+		task.wait()
+		if os.clock() - started > 0.007 then
+			started = os.clock()
+		end
+	end
+end
+
+local function make(form: string, light: boolean): any
 	local rig = Rig.get(form)
+	if rig.kit then
+		return Shapes.make(rig.kit.line, rig.kit.stage, light, rest)
+	end
 	local body = rig.body
 	local id = if light then body.light or body.mesh else body.mesh
 	local part = (AssetService :: any):CreateMeshPartAsync(
@@ -86,7 +104,7 @@ function Meshes:_next()
 	end
 end
 
-function Meshes:Get(form: string, light: boolean, fn: ((MeshPart) -> ())?): MeshPart?
+function Meshes:Get(form: string, light: boolean, fn: ((any) -> ())?): any
 	local key = if light then form .. "/light" else form
 	local part = self.ready[key]
 	if part then

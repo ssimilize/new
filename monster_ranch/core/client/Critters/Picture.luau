@@ -98,7 +98,12 @@ function Picture:_worn(points: { Vector3 })
 	local critter = self.critter
 	for i = 1, critter.count do
 		local part, at = critter.parts[i], critter.locals[i]
-		if part ~= critter.mesh and part ~= critter.hit and part.Transparency < 1 then
+		if
+			part ~= critter.mesh
+			and part ~= critter.hit
+			and not (critter.puppet and critter.puppet:Owns(part))
+			and part.Transparency < 1
+		then
 			local half = part.Size / 2
 			-- Round things have no corners.
 			local reach = if part:IsA("Part") and part.Shape == Enum.PartType.Block then 1 else 0.7
@@ -112,7 +117,7 @@ end
 
 -- Everything of her that is seen now.
 function Picture:Points(): { Vector3 }
-	local points = Pose.outline(self.critter.body)
+	local points = Pose.outline(self.critter.body, self.critter.puppet)
 	self:_worn(points)
 	return points
 end
@@ -164,7 +169,7 @@ function Picture:Measure()
 		local points = {}
 		for _ = 1, MOMENTS do
 			critter:_pose(MOMENT)
-			local now = Pose.outline(critter.body)
+			local now = Pose.outline(critter.body, critter.puppet)
 			table.move(now, 1, #now, #points + 1, points)
 			self:_worn(points)
 		end

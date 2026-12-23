@@ -37,6 +37,7 @@ local Layout = require("../lib/layout")
 
 local GuiLayout = require("./GuiLayout")
 local MockAssets = require("./MockAssets")
+local MockEncoding = require("./MockEncoding")
 local MockPictures = require("./MockPictures")
 local MockSpace = require("./MockSpace")
 
@@ -338,7 +339,10 @@ function Scheduler:_resume(thread: thread, ...)
 	if self.cancelled[thread] or coroutine.status(thread) ~= "suspended" then
 		return
 	end
+	local outer = self.running
+	self.running = thread
 	local ok, err = coroutine.resume(thread, ...)
+	self.running = outer
 	if not ok then
 		self.world:_error(debug.traceback(thread, tostring(err)))
 	end
@@ -2584,6 +2588,7 @@ end
 -- Moves the client forward one frame: timers, deferred work, then the frame signals.
 function World:Frame(dt: number)
 	self.elapsed += dt
+	MockEncoding.pump(self)
 	self.sched:runDeferred()
 	MockSpace.before(self)
 	self.sched:runTimers()

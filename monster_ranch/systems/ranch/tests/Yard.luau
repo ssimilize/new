@@ -58,7 +58,14 @@ return function(t)
 	end
 
 	function Yard.count(c): number
-		return #c.world.workspace:GetDescendants() + #c.playerGui:GetDescendants()
+		-- Without the effects' pool: a snore fills it, and it empties itself.
+		local fx = c.world.workspace:FindFirstChild("StageFx", true)
+		-- Without the pool of effects: a fish that jumps just now is no leak, and core counts that pool itself.
+		local pool = c.world.workspace:FindFirstChild("StageFx", true)
+		return #c.world.workspace:GetDescendants()
+			+ #c.playerGui:GetDescendants()
+			- (if pool then #pool:GetDescendants() else 0)
+			- (if fx then #fx:GetDescendants() else 0)
 	end
 
 	function Yard.heard(c, name: string): { any }

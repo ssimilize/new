@@ -67,6 +67,10 @@ local LIGHT = { 6, 10, 12 }
 local THIN = { 0.35, 0.7, 1 }
 local FAR = 420 -- studs, for a pet of 3 studs; bigger ones are seen from further away
 local RANK_EVERY = 0.25
+-- A body from the workshop costs about eight times what an old one does (its solver), so small ones move at a lower rate
+-- and use their far copy, and only so many are moved in one frame; whoever is large on the screen is always among them.
+local PUPPETS = { 4, 8, 14 }
+local LARGE = 260 -- pixels
 
 local clamp, max, min, sqrt = math.clamp, math.max, math.min, math.sqrt
 
@@ -351,6 +355,19 @@ function World:_rank()
 		elseif critter.level == "light" and critter.pixels < 45 and level ~= "full" then
 			level = "light" -- too small to be worth the change
 			lights -= 1
+		elseif
+			critter.puppet
+			and level ~= "full"
+			and critter.pixels < (if critter.level == "light" then 72 else 50)
+		then
+			level = "light" -- in the place of a full one when all light ones are given away
+			if lights > 0 then
+				lights -= 1
+			elseif fulls > 0 then
+				fulls -= 1
+			else
+				level = "off"
+			end
 		else
 			level = "full"
 			fulls -= 1
@@ -364,6 +381,16 @@ function World:_rank()
 			elseif pixels >= 60 then 1 / 30
 			elseif pixels >= 25 then 1 / 15
 			else 1 / 8
+		if critter.puppet then
+			critter.every = if pixels >= 200
+				then 0
+				elseif pixels >= 110 then 1 / 30
+				elseif pixels >= 50 then 1 / 20
+				else 1 / 10
+			if critter.every < 1 / 20 and critter:Doing() == "sleep" then
+				critter.every = 1 / 20 -- breathing is slow
+			end
+		end
 		if critter.portrait then
 			critter.every = 1 / 30
 		end
@@ -399,15 +426,27 @@ function World:_step(dt: number)
 	table.clear(frames)
 	local count = 0
 	local list = self.list
-	for i = #list, 1, -1 do
-		local critter = list[i]
+	local left = PUPPETS[self.quality]
+	local all = #list
+	self.turn = if all > 0 then (self.turn or 0) % all + 1 else 0
+	for n = all, 1, -1 do
+		-- Another one begins every frame, so that nobody always comes too late. (Whoever goes in the middle of this moves
+		-- the last one to its place: that one waits a frame.)
+		local critter = list[(n + self.turn) % all + 1]
 		if critter then
 			critter:_move(dt)
 			if critter.level == "off" then
 				continue
 			end
 			critter.since += dt
-			if critter.now or critter.since >= critter.every then
+			local due = critter.now or critter.since >= critter.every
+			if due and critter.puppet and not critter.portrait and not critter.show then
+				if left <= 0 and critter.pixels < LARGE then
+					due = false
+				end
+				left -= if due then 1 else 0
+			end
+			if due then
 				local since = if critter.since > 0.3 then dt else critter.since
 				critter.since = 0
 				critter.now = false

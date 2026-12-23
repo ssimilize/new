@@ -711,7 +711,10 @@ function Looks:Paint()
 	end
 	local rig = critter.rig
 	self.painted = false
-	mesh.TextureID = "rbxassetid://" .. rig.body.texture
+	local puppet = critter.puppet
+	if not puppet then
+		mesh.TextureID = "rbxassetid://" .. rig.body.texture
+	end
 	local coat = self.coat
 	local recipe = coat and RECIPES[coat.look]
 	mesh.Reflectance = recipe and recipe.reflect or 0
@@ -721,7 +724,7 @@ function Looks:Paint()
 	local name, look
 	if recipe then
 		name, look = coat.id, recipe.skin(coat.colour, coat.glow)
-	elseif critter.form == 4 then
+	elseif critter.form == 4 and not puppet then -- the workshop's megas have a body of their own
 		name, look = "mega", megaSkin(critter.row.colour, critter.row.glow)
 	end
 	self.look = look
@@ -731,7 +734,7 @@ function Looks:Paint()
 				self.painted = true
 				(mesh :: any).TextureContent = content
 			end
-		end)
+		end, puppet ~= nil and critter.level == "light")
 	end
 end
 
@@ -836,7 +839,9 @@ end
 -- While she is a ball of light nothing of this shows.
 function Looks:Hide(hidden: boolean)
 	local critter = self.critter
-	if critter.mesh then
+	if critter.puppet then
+		critter.puppet:Hide(hidden, self.clear)
+	elseif critter.mesh then
 		critter.mesh.Transparency = if hidden then 1 else self.clear or 0
 	end
 	self:Level(self.level)

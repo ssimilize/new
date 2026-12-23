@@ -3,16 +3,20 @@
 	colour its brightness stands for, and the result is baked, shared by all pets of that form in that coat. Eyes
 	stay dark, light spots stay light, so a coat never blurs a face.
 
-		skins:Get(form, look, fn)   fn(content) when it is painted; returns a function that gives it back
+		skins:Get(form, name, look, fn, far?)   fn(content) when it is painted; returns a function that gives it back
 		skins:Destroy()
 
 	Painting is cut in slices of at most SLICE seconds a frame. Where the game may not read its textures (or an old
 	client cannot) fn is never called and the pet keeps her own colours: the coat's lights and effects do not need it.
+
+	A body from the workshop brings its picture along (Shapes); only the skin on it is painted, not face and cloud. Its two
+	copies have pictures of their own (`far`).
 ]]
 
 local AssetService = game:GetService("AssetService")
 
 local Rig = require(script.Parent.Rig)
+local Shapes = require(script.Parent.Shapes)
 
 local Skins = {}
 Skins.__index = Skins
@@ -55,10 +59,18 @@ function Skins.ramp(look: Look): { number }
 	return out
 end
 
--- Recolours rows first to last of an RGBA picture. Pure, so a spec can look at it.
-function Skins.paint(pixels: buffer, width: number, first: number, last: number, ramp: { number })
+-- Recolours rows first to last of an RGBA picture, or of one row the pixels from..to. Pure, so a spec can look at it.
+function Skins.paint(
+	pixels: buffer,
+	width: number,
+	first: number,
+	last: number,
+	ramp: { number },
+	from: number?,
+	to: number?
+)
 	local read, write = buffer.readu8, buffer.writeu8
-	for at = first * width * 4, (last + 1) * width * 4 - 4, 4 do
+	for at = (first * width + (from or 0)) * 4, (last * width + (to or width - 1)) * 4, 4 do
 		local r, g, b = read(pixels, at), read(pixels, at + 1), read(pixels, at + 2)
 		local i = (r * 77 + g * 141 + b * 38) // 256 * 4
 		local stay = ramp[i + 1]
@@ -70,9 +82,37 @@ function Skins.paint(pixels: buffer, width: number, first: number, last: number,
 	end
 end
 
-function Skins:_make(form: string, look: Look): Content?
+-- Lets a frame pass whenever this one has had its share.
+local function pacer(): () -> ()
+	local since = os.clock()
+	return function()
+		if os.clock() - since > SLICE then
+			task.wait()
+			since = os.clock()
+		end
+	end
+end
+
+function Skins:_packed(kit, look: Look, far: boolean): Content?
+	local rest = pacer()
+	local pixels, side, coat = Shapes.pixels(kit.line, kit.stage, far, rest)
+	local ramp = Skins.ramp(look)
+	for _, square in coat do
+		for row = square.y, square.y + square.side - 1 do
+			Skins.paint(pixels, side, row, row, ramp, square.x, square.x + square.side - 1)
+			rest()
+		end
+	end
+	return Shapes.paint(pixels, side)
+end
+
+function Skins:_make(form: string, look: Look, far: boolean): Content?
+	local rig = Rig.get(form)
+	if rig.kit then
+		return self:_packed(rig.kit, look, far)
+	end
 	local assets = AssetService :: any
-	local uri = "rbxassetid://" .. Rig.get(form).body.texture
+	local uri = "rbxassetid://" .. rig.body.texture
 	local source = assets:CreateEditableImageAsync(Content.fromUri(uri))
 	assert(source, "no room for the picture")
 	local image, size = source, source.Size
@@ -94,13 +134,10 @@ function Skins:_make(form: string, look: Look): Content?
 	end
 	local pixels = image:ReadPixelsBuffer(Vector2.zero, size)
 	local ramp = Skins.ramp(look)
-	local since = os.clock()
+	local rest = pacer()
 	for row = 0, size.Y - 1 do
 		Skins.paint(pixels, size.X, row, row, ramp)
-		if os.clock() - since > SLICE then
-			task.wait()
-			since = os.clock()
-		end
+		rest()
 	end
 	image:WritePixelsBuffer(Vector2.zero, size, pixels)
 	local result, content = assets:CreateDataModelContentAsync((Content :: any).fromObject(image))
@@ -118,7 +155,7 @@ function Skins:_work()
 		while #self.queue > 0 and not self.dead do
 			local skin = table.remove(self.queue, 1)
 			if skin.users > 0 then
-				local ok, content = pcall(self._make, self, skin.form, skin.look)
+				local ok, content = pcall(self._make, self, skin.form, skin.look, skin.far)
 				if ok and not self.dead then
 					skin.content = content
 					for fn in skin.waiting do
@@ -137,11 +174,11 @@ function Skins:_work()
 	end)
 end
 
-function Skins:Get(form: string, name: string, look: Look, fn: (Content) -> ()): () -> ()
-	local key = form .. "/" .. name
+function Skins:Get(form: string, name: string, look: Look, fn: (Content) -> (), far: boolean?): () -> ()
+	local key = form .. "/" .. name .. (if far then "/far" else "")
 	local skin = self.made[key]
 	if not skin then
-		skin = { key = key, form = form, look = look, users = 0, waiting = {} }
+		skin = { key = key, form = form, far = far == true, look = look, users = 0, waiting = {} }
 		self.made[key] = skin
 		table.insert(self.queue, skin)
 	elseif skin.users == 0 and skin.content then

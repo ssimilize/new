@@ -56,6 +56,9 @@ return function(t)
 			local called, stirred = Yard.heard(c, "Seesaw.Called"), Yard.heard(c, "Ranch.MamaStirred")
 			expect(parts.mama.State).toBe("sleep")
 			c:Advance(8, FRAME)
+			c:Click(Yard.named(c, "Mama")) -- the first tap makes what is kept: the buzz in the hand
+			c:Advance(12, FRAME)
+			table.clear(stirred)
 			local before = Yard.count(c)
 			for _ = 1, 10 do
 				c:Click(Yard.named(c, "Mama"))

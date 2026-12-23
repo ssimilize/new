@@ -265,7 +265,10 @@ end
 
 -- The outermost points of the skin as she is posed now, in studs from where she stands. For pictures, not for every
 -- frame: it works out all bones, not only those that hold something.
-function Pose.outline(b): { Vector3 }
+function Pose.outline(b, puppet: any?): { Vector3 }
+	if puppet then
+		return puppet:Outline()
+	end
 	local rig, r, o, scale, k = b.rig, b.r, b.o, b.scale, b.k
 	local parent, p, d = rig.parent, rig.p, rig.d
 	local at, out = table.create(rig.n), {}

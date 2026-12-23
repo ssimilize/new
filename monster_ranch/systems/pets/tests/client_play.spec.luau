@@ -353,6 +353,9 @@ return function(t)
 				local list = {}
 				for _, root in { c.playerGui, c.world.workspace } do
 					for _, instance in root:GetDescendants() do
+						if instance:FindFirstAncestor("StageFx") then
+							continue -- the pool of the stage: a yawn somewhere fills it, and it empties itself
+						end
 						local name = instance.ClassName .. " " .. instance.Parent.Name .. "." .. instance.Name
 						list[name] = (list[name] or 0) + 1
 					end

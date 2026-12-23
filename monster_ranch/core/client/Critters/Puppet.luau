@@ -1,0 +1,728 @@
+--!native
+--[[
+	Puppet: the body of a pet that comes from the workshop (tools/pets.py). A Critter whose form has such a body gives
+	it the word for what she does; the workshop's own Player and Solver (Kit) move it, so she moves in the game exactly
+	as in the workshop's films. Where she is, how she leaps, grows, thinks and is heard stays with Critter.
+
+		Puppet.rig(line, form) -> rig?          the numbers other files ask a rig for (see Rig), with `kit`
+		Puppet.new(critter) -> puppet
+		puppet:Wear(template)                   puts the parts on (Shapes)       puppet:Strip()   takes them off
+		puppet:Look(point?)                     world space; nil = straight ahead
+		puppet:Step(dt)                         after Critter has set b.sq; moves the bones and fills b.at for the anchors
+		puppet:Put()                            hands every part to critter:_put
+		puppet:Hide(hidden)                     a ball of light has no cat in it
+		puppet:Own(name) -> seconds?            one of the line's own moves (Kit/lines/<line>/Line.luau, `tricks`)
+
+	Lengths: 1 = body height. Time inside runs with critter.pace, so a big one is slow in everything at once.
+	The pet's own space has no place in the world, only a way: `home` is how far she has come since the last jump cut.
+	That is what tail, ears and cloud swing after.
+]]
+
+local Kit = script.Parent.Kit
+local Forms = require(Kit.Forms)
+
+local Player = require(Kit.Player)
+local Pose = require(script.Parent.Pose)
+local Shapes = require(script.Parent.Shapes)
+local Stunts = require(script.Parent.Stunts)
+
+local Solver = require(Kit.Solver)(CFrame, Vector3)
+
+local Puppet = {}
+Puppet.__index = Puppet
+
+local v3, cf3 = Vector3.new, CFrame.new
+local ZERO = Vector3.zero
+local abs, clamp, exp, max, min, sin, sqrt =
+	math.abs, math.clamp, math.exp, math.max, math.min, math.sin, math.sqrt
+local AWAY = CFrame.new(0, -500, 0)
+local FAR = 60 -- so many body heights from the start the count begins again
+local WALK, RUN = 2.3, 7.6 -- leg lengths a second in her own time: in the middle of the workshop's walk and run
+local TAKEOFF, TOP, TOUCH = 0.24, 0.5, 0.76 -- where these moments lie in the workshop's jump
+local LONG = 0.12 -- a step longer than this is no movement but another moment: nothing swings (and no spring bursts)
+local GULP = 0.62 -- seconds a mouthful travels
+
+local function vector(list: { number }): Vector3
+	return v3(list[1], list[2], list[3])
+end
+
+local function window(t: number, a: number, b: number, c: number, d: number): number
+	return clamp((t - a) / (b - a), 0, 1) * clamp((d - t) / (d - c), 0, 1)
+end
+
+-- ─── What other files ask a rig for ──────────────────────────────────────────────────
+
+local EGG = 5
+
+function Puppet.stage(form: number): string
+	return if form == EGG then "egg" else tostring(form)
+end
+
+local HOLDS = { back = "spine", head = "head", mouth = "head", neck = "neck", eyes = "head" }
+
+function Puppet.rig(line: string, form: number): any
+	local stage = Puppet.stage(form)
+	local data = Shapes.rig(line, stage)
+	if not data or not data.marks then
+		return nil
+	end
+	local low, high = vector(data.bodyLow), vector(data.bodyHigh)
+	local n = #data.bones
+	local index, names, parent, p = {}, table.create(n), table.create(n), table.create(n)
+	for i, bone in data.bones do
+		index[bone.name], names[i], p[i] = i, bone.name, vector(bone.at)
+		parent[i] = if bone.parent then index[bone.parent] else 0
+	end
+	local solver = Forms.tune(Solver.new(data), data.form)
+	local marks = data.marks
+	local rig: any = {
+		form = line .. "/" .. stage,
+		kind = "fox", -- for the scarf: her back is long, its ends lie on it
+		body = { outline = data.outline },
+		n = n,
+		names = names,
+		parent = parent,
+		index = index,
+		p = p,
+		low = low,
+		high = high,
+		size = high - low,
+		centre = (low + high) / 2,
+		tall = 1,
+		scale = 1,
+		hover = 0,
+		headRoom = 1,
+		lean = 0,
+		head = index.head,
+		hips = index.hips,
+		chest = index.chest,
+		neck = index.neck,
+		stiff = {},
+		legs = {},
+		legLong = solver.leg,
+		arms = {},
+		wings = {},
+		ears = {},
+		tail = {},
+		soft = {},
+		core = {},
+		marks = { feet = { bones = { 0 }, shares = { 1 }, at = ZERO, dir = Vector3.yAxis } },
+		neckHalf = Vector2.new(marks.neckHalf[1], marks.neckHalf[2]),
+		lid = Color3.new(1, 1, 1),
+		-- Walking and running speed in body heights a second at 3 studs of height.
+		speeds = { WALK * solver.leg, RUN * solver.leg },
+		kit = { line = line, stage = stage, form = data.form, data = data, leg = solver.leg },
+	}
+	local function mark(name: string, at: { number }, dir: Vector3)
+		local bone = index[HOLDS[name]]
+		rig.marks[name] = { bones = { bone }, shares = { 1 }, at = vector(at), dir = dir.Unit }
+		if not table.find(rig.core, bone) then
+			table.insert(rig.core, bone)
+		end
+	end
+	mark("head", marks.crown, Vector3.yAxis)
+	mark("mouth", marks.mouth, -Vector3.zAxis)
+	mark("neck", marks.neck, vector(marks.neckDir))
+	mark("back", marks.back, Vector3.yAxis)
+	if marks.eyes then
+		rig.eyes = {}
+		for i, eye in marks.eyes do
+			rig.eyes[i] = {
+				at = vector(eye),
+				out = v3(eye[1] * 0.6, 0, -0.4).Unit,
+				half = Vector2.new(eye[4], eye[5]),
+			}
+		end
+		local middle = (rig.eyes[1].at + rig.eyes[2].at) / 2
+		mark("eyes", { middle.X, middle.Y, middle.Z }, -Vector3.zAxis)
+	end
+	return rig
+end
+
+-- ─── One body ────────────────────────────────────────────────────────────────────────
+
+local libraries: { [string]: any } = {}
+
+function Puppet.new(critter)
+	local kit = critter.rig.kit
+	local form = kit.form
+	local solver: any = Forms.tune(Solver.new(kit.data), form)
+	solver.back = Forms.back(form) or critter.rig.marks.back.at.Y
+	local library = libraries[form]
+	if not library then
+		library = Stunts.clips(Forms.clips(form, kit.data), solver)
+		libraries[form] = library
+	end
+	local self: any = setmetatable({
+		critter = critter,
+		solver = solver,
+		tricks = Forms.tricks(form) or {},
+		home = ZERO,
+		entries = {},
+		tone = {},
+		parts = {},
+		mine = {},
+		rigid = {},
+		bones = {},
+		drawn = {},
+		has = {},
+		wag = 0,
+		size = 1,
+	}, Puppet)
+	self.player = Player.new(solver, library, {
+		seed = critter.id * 7919 % 99991 + 1,
+		onMark = function(name, clip)
+			self:_mark(name, clip)
+		end,
+	})
+	self.player.life, self.player.calm = Forms.life(form), Forms.calm(form)
+	-- The last word before the bones: moods, mouthfuls, the spring of the whole body.
+	solver.Solve = function(this, pose, world, dt, face)
+		self:_over(pose, face, dt)
+		return Solver.Solve(this, pose, world, dt, face)
+	end
+	return self
+end
+
+-- Moments of the workshop's moves that are heard or felt.
+function Puppet:_mark(name: string, clip: string)
+	local critter = self.critter
+	if name == "step" and clip == "gait" then
+		if (critter.gait or 0) < 0.5 or critter.speed < 0.05 then
+			return -- she only turns on the spot
+		end
+		critter.world:Cue("step", critter, 0.35 + 0.4 * critter.body.run)
+	elseif self.own and self.own.name == clip then
+		if name == "land" then
+			critter.world:Cue("land", critter, 0.4)
+		elseif name == "jump" then
+			critter.world:Cue("jump", critter, 0.4)
+		end
+	end
+	if self.onMark then
+		self.onMark(name, clip)
+	end
+end
+
+function Puppet:Own(name: string): number?
+	local clip = self.player.clips[name]
+	return clip and clip.len
+end
+
+-- ─── What she does ───────────────────────────────────────────────────────────────────
+
+function Puppet:_begin(act)
+	local player = self.player
+	local stunt = Stunts.list[act.name]
+	local quick = self.critter.pace * self.critter.mood.quick
+	if act.own then
+		stunt = { clip = act.own }
+	end
+	if not stunt then
+		return
+	end
+	self.eyes = stunt.eyes
+	if stunt.posture then
+		player:Stop()
+		player:Posture(stunt.posture)
+		return
+	end
+	if player.posture ~= "stand" then
+		player:Posture("stand")
+	end
+	if stunt.clip == "leap" and self.entry and self.entry.name == "leap" and not self.entry.ending then
+		return -- she lands out of the same leap
+	end
+	local entry = player:Play(stunt.clip, { side = act.side })
+	self.entry = entry
+	if stunt.clip == "leap" or act.name == "dance" then
+		entry.speed = 0
+	elseif act.seconds and not entry.clip.loop then
+		entry.speed = entry.clip.len / (act.seconds * quick)
+	end
+	if act.own then
+		self.own = { name = act.own }
+	end
+end
+
+function Puppet:_finish(act, next)
+	self.eyes, self.own = nil, nil
+	local stunt = Stunts.list[act.name]
+	if stunt and stunt.posture then
+		if not (next and Stunts.list[next.name] and Stunts.list[next.name].posture) then
+			self.player:Posture("stand")
+		end
+		return
+	end
+	local entry = self.entry
+	if entry and not (entry.name == "leap" and next and next.name == "land") then
+		entry.ending = entry.ending or entry.away
+		self.entry = nil
+	end
+end
+
+function Puppet:_acts()
+	local acts = self.critter.acts
+	local now = nil
+	for i = #acts, 1, -1 do
+		if not acts[i].stopping then
+			now = acts[i]
+			break
+		end
+	end
+	local was = self.act
+	if now ~= was then
+		if was then
+			self:_finish(was, now)
+		end
+		self.act = now
+		if now then
+			self:_begin(now)
+		end
+	end
+	local entry = self.entry
+	if now and entry then
+		if now.jump then
+			entry.t = if now.fall > 0
+				then TOP + (TOUCH - TOP) * now.fall
+				elseif now.rise > 0 then TAKEOFF + (TOP - TAKEOFF) * now.rise
+				else TAKEOFF * now.wait
+		elseif now.name == "land" and entry.name == "leap" then
+			entry.t = TOUCH + (entry.clip.len - TOUCH) * min(1, now.t / now.seconds)
+			entry.w = 1
+		elseif now.name == "dance" then
+			entry.t = (self.critter.body.beat * 0.48) % entry.clip.len
+		end
+	end
+end
+
+local FIXED = { eyes = true, mouth = true }
+
+function Puppet:_over(pose, face, dt: number)
+	local critter = self.critter
+	local b, player = critter.body, self.player
+	local function add(name: string, amount: number)
+		pose[name] = (pose[name] or 0) + amount
+	end
+	-- How she feels, softly from one to the next.
+	local mood = Stunts.moods[critter.moodName]
+	local tone, ease = self.tone, 1 - exp(-dt * 4)
+	for name in mood do
+		if not FIXED[name] and not tone[name] then
+			tone[name] = 0
+		end
+	end
+	local calm = if player.posture == "sleep" then 0 else 1
+	for name, amount in tone do
+		local now = amount + ((mood[name] or 0) - amount) * ease
+		tone[name] = if mood[name] == nil and abs(now) < 0.002 then nil else now
+		add(name, now * calm)
+	end
+	self.wag += dt * (7 + 5 * b.joy)
+	add("tailWag", 24 * b.joy * calm * sin(self.wag))
+	if critter.moodName == "excited" and critter.gait == 0 and #critter.acts == 0 then
+		add("y", 0.10 * abs(sin(self.wag * 0.8)))
+	end
+	-- The one spring of the whole body; the parts are stretched a little as well (Step).
+	add("squash", clamp(critter.squashX * 1.6, -1, 1))
+
+	local eyes, mouth = self.eyes or (calm == 1 and mood.eyes) or nil, mood.mouth
+	if #player.acts > 0 or calm == 0 then
+		mouth = nil
+		eyes = self.eyes
+	end
+	if eyes then
+		for _, side in { "eyeL", "eyeR" } do
+			if face[side] == "open" then
+				face[side] = eyes
+			end
+		end
+	end
+	face.mouth = mouth or face.mouth
+
+	-- A mouthful: snap, chew, and a bump that goes down to the belly.
+	local wide = 0
+	for slot = 1, 3 do
+		local u = (b.t - b.gulp[slot]) / GULP
+		if u >= 0 and u < 1.5 then
+			local much = b.mouthful
+			add("nod", 14 * window(u, 0, 0.08, 0.10, 0.30) - 11 * window(u, 0.16, 0.32, 0.36, 0.60))
+			add("cheeks", 1.6 * much * window(u, 0.04, 0.16, 0.40, 0.62))
+			add("chest", 5 * window(u, 0.30, 0.46, 0.50, 0.72))
+			wide = max(wide, 0.07 * much * window(u, 0.46, 0.66, 0.70, 1.3))
+			add("squash", -0.35 * window(u, 0.02, 0.10, 0.12, 0.3))
+			if u < 0.10 then
+				face.mouth = "mShout"
+			elseif u < 0.62 then
+				face.mouth = if u % 0.26 < 0.13 then "mChew" else "mSmile"
+				if u > 0.16 then
+					face.eyeL, face.eyeR = "happy", "happy"
+				end
+			end
+		end
+	end
+	self.wide = wide
+end
+
+function Puppet:Look(point: Vector3?)
+	local critter = self.critter
+	if point then
+		self.player:Look(self.home + (point - critter.place.Position) / critter.body.k)
+	else
+		self.player:Look(nil)
+	end
+end
+
+-- She stands somewhere else at once: nothing swings after that.
+function Puppet:_cut()
+	table.clear(self.solver.state)
+	self.home = ZERO
+end
+
+function Puppet:Step(dt: number)
+	local critter = self.critter
+	local b, solver, player = critter.body, self.solver, self.player
+	local k = b.k
+	local quick = critter.pace * critter.mood.quick
+	local place = critter.place
+	local at = place.Position
+	if critter.settle or not self.was or dt * quick > LONG then
+		self:_cut()
+	else
+		self.home += (at - self.was) / k
+		if self.home.Magnitude > FAR then
+			local off = self.home
+			for _, state in solver.state do
+				if type(state) == "table" and typeof(state.p) == "Vector3" then
+					state.p -= off
+				end
+			end
+			if player.target then
+				player.target -= off
+			end
+			self.home = ZERO
+		end
+	end
+	self.was = at
+
+	-- How fast the legs go: the ground's speed in leg lengths and in her own time, so no foot slides.
+	local going = (critter.gait or 0) > 0.01
+	local speed = if going then critter.speed / (solver.leg * k * quick) else 0
+	local turn = if going then math.deg(critter.turn) / quick else 0
+	if speed > 0.05 or abs(turn) > 4 then
+		player:Move(speed, turn)
+		player.speedNow, player.turnNow = speed, turn
+	elseif player.speed ~= 0 or player.turn ~= 0 then
+		player:Move(0, 0)
+	end
+	self:_acts()
+
+	if dt * quick > 0.04 then
+		table.clear(solver.kick) -- the blows on the drums are the one spring of the workshop that bursts in long steps
+	end
+	local home = place.Rotation + self.home
+	local _, face = player:Step(dt * quick, home)
+	self.face = face
+	b.phase = player.phase
+
+	-- Bones cannot be scaled: a squash is the parts' size, with every joint moved to where it is then.
+	local tall = clamp(1 + critter.squashX * 0.5, 0.7, 1.35)
+	local width = 1 / sqrt(tall) + (self.wide or 0)
+	local scale = v3(width, tall, width)
+	local old = b.scale
+	if abs(scale.X - old.X) + abs(scale.Y - old.Y) < b.coarse and k == b.kWritten then
+		scale = old
+	else
+		b.scale, b.kWritten, b.resized = scale, k, true
+	end
+
+	local back = home:Inverse()
+	self.back = back
+	local M = solver.M
+	local core, names, all = b.rig.core, b.rig.names, b.at
+	for i = 1, #core do
+		local cf = back * M[names[core[i]]]
+		all[core[i]] = cf.Rotation + cf.Position * scale
+	end
+	self:_write(back, scale, k, face)
+end
+
+-- ─── Parts and bones ─────────────────────────────────────────────────────────────────
+
+-- Stiff parts: the bone they hang on and how large they are now.
+local STIFF: { [string]: any } = {
+	cloud = {
+		bone = "cloud",
+		size = function(pose)
+			return 1 + (pose.puff or 0)
+		end,
+	},
+	burr = { -- all fur on end
+		bone = "head",
+		size = function(pose)
+			local spiky = pose.spiky or 0
+			return if spiky > 0.05 then spiky else 0
+		end,
+	},
+	swirl = {
+		bone = "hole",
+		size = function(pose)
+			return 1 + (pose.swell or 0)
+		end,
+	},
+	halo = {
+		bone = "halo",
+		size = function(pose)
+			return if (pose.bare or 0) > 0.5 then 0 else 1 + (pose.haloGrow or 0)
+		end,
+	},
+	sac = {
+		bone = "bib",
+		size = function(pose)
+			local sac = pose.sac or 0
+			return if sac > 0.03 then sac else 0
+		end,
+	},
+}
+
+function Puppet:Wear(template: any)
+	self:Strip()
+	local critter = self.critter
+	local rig = critter.rig
+	local bones, k = rig.kit.data.bones, critter.body.k
+	local hide = self.solver.hide
+	self.kB = k
+	for _, one in template.parts do
+		local part = one.part:Clone()
+		part.Size = one.size * k
+		local mine = { part = part, mid = one.mid, size = one.size, name = one.name, hidden = false }
+		if one.rigid then
+			mine.stiff = STIFF[one.name] or { bone = "root" }
+			mine.at = self.solver.at[mine.stiff.bone] or ZERO
+			mine.scaled = 1
+			table.insert(self.rigid, mine)
+		else
+			local made = {}
+			for _, i in one.bones do
+				local name = bones[i].name
+				local bone = part:FindFirstChild(name, true) or Instance.new("Bone")
+				bone.Name = name
+				made[name] = bone
+			end
+			for _, i in one.bones do
+				local name = bones[i].name
+				local bone = made[name]
+				local above = hide[name] and made[bones[i].parent]
+				if above then
+					-- A drawing (open eye, shut eye, every mouth) goes with the head by itself.
+					local off = self.solver.offset[name]
+					bone.CFrame, bone.Parent = cf3(off * k), above
+					self.has[name] = true
+					table.insert(self.drawn, { bone = bone, name = name, off = off, away = hide[name] })
+				else
+					local rest = (vector(bones[i].at) - one.mid) * k
+					bone.CFrame, bone.Parent = cf3(rest), part
+					table.insert(self.bones, {
+						bone = bone,
+						name = name,
+						rest = rest,
+						mid = one.mid,
+						p = v3(math.huge, 0, 0),
+						m = CFrame.identity,
+					})
+				end
+			end
+			if one.name == "volt" then
+				self.volt = part
+				part.CastShadow = false
+			end
+		end
+		part.Parent = critter.model
+		self.mine[part] = true
+		self.parts[#self.parts + 1] = mine
+	end
+	self.main = self.parts[1].part
+	critter.body.resized = true
+	if critter.hidden then
+		self:Hide(true)
+	end
+	return self.main
+end
+
+function Puppet:Strip()
+	for _, one in self.parts do
+		one.part:Destroy()
+	end
+	table.clear(self.parts)
+	table.clear(self.mine)
+	table.clear(self.rigid)
+	table.clear(self.bones)
+	table.clear(self.drawn)
+	table.clear(self.has)
+	self.main, self.volt, self.kB = nil, nil, nil
+end
+
+function Puppet:Shadow(on: boolean)
+	for _, one in self.parts do
+		one.part.CastShadow = on and one.name ~= "volt"
+	end
+end
+
+function Puppet:Hide(hidden: boolean, clear: number?)
+	self.hidden = hidden
+	for _, one in self.parts do
+		one.part.Transparency = if hidden or one.hidden then 1 elseif one.name == "skin" then clear or 0 else 0
+	end
+end
+
+-- The far copy has only a few drawings: the nearest one it has.
+local INSTEAD = {
+	happy = "shut",
+	mOh = "mOpen",
+	mShout = "mOpen",
+	mChew = "mSmile",
+	mSad = "mSmile",
+}
+
+function Puppet:_drawing(name: string, side: string): string
+	if self.has[name .. side] then
+		return name .. side
+	end
+	return (INSTEAD[name] or "open") .. side
+end
+
+function Puppet:_write(back: CFrame, scale: Vector3, k: number, face)
+	local kB = self.kB
+	if not kB then
+		return
+	end
+	local M = self.solver.M
+	local studs = scale * k
+	local near = (k * 0.0008) ^ 2
+	local written = 0
+	for _, one in self.bones do
+		local m = back * M[one.name]
+		local p = (m.Position - one.mid) * studs - one.rest
+		local dp = p - one.p
+		local moved = dp:Dot(dp) > near
+		if not moved then
+			local old = one.m
+			local dl = m.LookVector - old.LookVector
+			moved = dl:Dot(dl) > 1e-6
+			if not moved then
+				local du = m.UpVector - old.UpVector
+				moved = du:Dot(du) > 1e-6
+			end
+		end
+		if moved then
+			one.p, one.m = p, m
+			one.bone.Transform = m.Rotation + p
+			written += 1
+		end
+	end
+	local resized = self.critter.body.resized
+	local left, right, mouth =
+		self:_drawing(face.eyeL, "L"), self:_drawing(face.eyeR, "R"), self:_drawing(face.mouth, "")
+	for _, one in self.drawn do
+		local seen = one.name == left or one.name == right or one.name == mouth
+		if resized or seen ~= one.seen then
+			one.seen = seen
+			one.bone.Transform = cf3((if seen then one.off else one.off + one.away) * studs - one.off * kB)
+			written += 1
+		end
+	end
+	Pose.Writes += written
+	Pose.Bones += #self.bones
+	if resized then
+		for _, one in self.parts do
+			if not one.stiff then
+				one.part.Size = one.size * studs
+				Pose.Sizes += 1
+			end
+		end
+	end
+end
+
+-- Every part's place, in studs from where she stands.
+function Puppet:Put()
+	local critter, pose = self.critter, self.player.pose
+	local b, back = critter.body, self.back
+	if not back or not pose then
+		return
+	end
+	local studs, k = b.scale * b.k, b.k
+	local gone = (pose.gone or 0) > 0.5 or (pose.void or 0) > 0.5
+	local M = self.solver.M
+	for _, one in self.parts do
+		if not one.stiff then
+			critter:_put(one.part, if gone then AWAY else cf3(one.mid * studs))
+		end
+	end
+	for _, one in self.rigid do
+		local size = if one.stiff.size then one.stiff.size(pose) else 1
+		local hidden = size <= 0
+		if hidden ~= one.hidden then
+			one.hidden = hidden
+			one.part.Transparency = if hidden or self.hidden then 1 else 0
+		end
+		if not hidden then
+			if abs(size - one.scaled) > 0.012 or b.resized then
+				one.scaled = size
+				one.part.Size = one.size * k * size
+				Pose.Sizes += 1
+			end
+			local m = back * (M[one.stiff.bone] or M.root)
+			critter:_put(
+				one.part,
+				if gone
+					then AWAY
+					else (m.Rotation + m.Position * studs) * cf3((one.mid - one.at) * (k * size))
+			)
+		else
+			critter:_put(one.part, cf3(one.mid * studs))
+		end
+	end
+	local volt = self.volt
+	if volt then -- the lines light up with every beat
+		local charge = math.floor(clamp(pose.charge or 0, 0, 1) * 8 + 0.5) / 8
+		if charge ~= self.charge then
+			self.charge = charge
+			volt.Color = critter.row.glow:Lerp(Color3.new(1, 1, 1), 0.15 + 0.75 * charge)
+		end
+	end
+end
+
+function Puppet:Owns(part: Instance): boolean
+	return self.volt == part or self.main == part or self.mine[part] == true
+end
+
+local outlines: { [any]: { any } } = {}
+
+-- The outermost points of her as she is now, in studs from where she stands. For pictures, not for every frame.
+function Puppet:Outline(): { Vector3 }
+	local rig = self.critter.rig
+	local list = outlines[rig]
+	if not list then
+		list = {}
+		local numbers = string.split(rig.body.outline, " ")
+		for i = 1, #numbers, 4 do
+			local bone = tonumber(numbers[i]) :: number
+			local at = v3(tonumber(numbers[i + 1]), tonumber(numbers[i + 2]), tonumber(numbers[i + 3]))
+			table.insert(list, { name = rig.names[bone], at = at - rig.p[bone] })
+		end
+		outlines[rig] = list
+	end
+	local out, back, M = table.create(#list), self.back or CFrame.identity, self.solver.M
+	local studs = self.critter.body.scale * self.critter.body.k
+	for i, one in list do
+		out[i] = (back * M[one.name] * one.at) * studs
+	end
+	return out
+end
+
+function Puppet:Destroy()
+	self:Strip()
+	self.critter = nil
+end
+
+return Puppet

@@ -5,6 +5,10 @@
 	Lune has no zstd of its own, but it reads binary model files, whose chunks may be zstd frames. So a frame is
 	wrapped into the smallest such file, as the value of one BinaryStringValue, and Lune unpacks it.
 	Compressing is not done: no game code needs it.
+
+	Lune reads a model file in the background, which only the thread of the test itself may wait for. A game thread
+	that asks sleeps until the next frame begins (MockEncoding.pump, called by World:Frame); what was unpacked once is
+	kept for the whole process.
 ]]
 
 local roblox = require("@lune/roblox")
@@ -91,17 +95,46 @@ function MockEncoding.unbase64(input: buffer): buffer
 	return short
 end
 
+local known: { [string]: string } = {}
+local waiting: { any } = {}
+
+local function open(frame: string): string
+	local out = known[frame]
+	if not out then
+		out = MockEncoding.unzstd(frame)
+		known[frame] = out
+	end
+	return out
+end
+
+-- Does what game threads of this world asked for. Runs in the thread of the test.
+function MockEncoding.pump(world)
+	for i = #waiting, 1, -1 do
+		local job = waiting[i]
+		if job.world == world then
+			table.remove(waiting, i)
+			open(job.frame)
+			world.sched:spawn(job.thread)
+		end
+	end
+end
+
 function MockEncoding.install(mock)
 	mock.define("EncodingService", {
 		methods = {
 			Base64Decode = function(_, input: buffer): buffer
 				return MockEncoding.unbase64(input)
 			end,
-			DecompressBuffer = function(_, input: buffer, algorithm): buffer
+			DecompressBuffer = function(self, input: buffer, algorithm): buffer
 				if algorithm.Name ~= "Zstd" then
 					error("the mock only knows Zstd", 2)
 				end
-				return buffer.fromstring(MockEncoding.unzstd(buffer.tostring(input)))
+				local frame, world = buffer.tostring(input), mock.recOf(self).world
+				if not known[frame] and world.sched.running then
+					table.insert(waiting, { world = world, frame = frame, thread = coroutine.running() })
+					coroutine.yield()
+				end
+				return buffer.fromstring(open(frame))
 			end,
 		},
 	})

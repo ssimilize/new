@@ -5,6 +5,10 @@
 	runs as often as her size on the screen is worth and says what her body does: it adds up breathing, steps, acts and
 	looking (Moves, Acts), lets Pose write the bones, and puts everything that hangs on her in its place.
 	All parts of a pet are anchored; what moves goes through one BulkMoveTo for all pets (World).
+
+	There are two kinds of bodies. The old ones are one uploaded mesh moved by Moves, Acts and Pose. A form that came
+	from the workshop has a Puppet instead (`self.puppet`): everything about where she is stays here, how she looks doing
+	it is the puppet's.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +22,7 @@ local Handle = require(script.Parent.Handle)
 local Looks = require(script.Parent.Looks)
 local Moves = require(script.Parent.Moves)
 local Pose = require(script.Parent.Pose)
+local Puppet = require(script.Parent.Puppet)
 local Rig = require(script.Parent.Rig)
 local Show = require(script.Parent.Show)
 local Wear = require(script.Parent.Wear)
@@ -192,7 +197,16 @@ function Critter:_wearForm(form: number)
 	self.lag, self.roWas = ZERO, ZERO
 	self.settle = true
 	self.refit = self.portrait ~= nil
-	self.walkSpeed, self.runSpeed = Moves.speeds(rig)
+	if self.puppet then
+		self.puppet:Destroy()
+		self.puppet = nil
+	end
+	if rig.kit then
+		self.puppet = Puppet.new(self)
+		self.walkSpeed, self.runSpeed = rig.speeds[1], rig.speeds[2]
+	else
+		self.walkSpeed, self.runSpeed = Moves.speeds(rig)
+	end
 end
 
 function Critter:_wanted(): number
@@ -225,6 +239,9 @@ function Critter:Destroy()
 	end
 	self.wear:Destroy()
 	self.looks:Destroy()
+	if self.puppet then
+		self.puppet:Destroy()
+	end
 	self:_openEyes()
 	self.world:Forget(self)
 	self.model:Destroy()
@@ -261,7 +278,11 @@ end
 
 function Critter:_drop()
 	if self.mesh then
-		self.mesh:Destroy()
+		if self.puppet then
+			self.puppet:Strip()
+		else
+			self.mesh:Destroy()
+		end
 		self.mesh = nil
 		self.body.bones = nil
 	end
@@ -277,10 +298,16 @@ function Critter:_fetch()
 		if self.mesh then
 			return
 		end
-		local b = self.body
-		local mesh, bones = meshes:Clone(template, name, b.k)
+		local b, puppet = self.body, self.puppet
+		local mesh, bones
+		if puppet then
+			mesh = puppet:Wear(template)
+			puppet:Shadow(not light or self.height > 6)
+		else
+			mesh, bones = meshes:Clone(template, name, b.k)
+			mesh.CastShadow = not light or self.height > 6
+		end
 		self.mesh = mesh
-		mesh.CastShadow = not light or self.height > 6
 		b.bones, b.kBuilt = bones, b.k
 		for i = 1, self.rig.n do
 			b.lastR[i], b.lastE[i] = ZERO, ZERO
@@ -296,7 +323,9 @@ function Critter:_fetch()
 		if self.hidden then
 			mesh.Transparency = 1
 		end
-		mesh.Parent = self.model
+		if not puppet then
+			mesh.Parent = self.model
+		end
 	end
 	local template = meshes:Get(name, light, put)
 	if template then
@@ -472,6 +501,9 @@ function Critter:_walk(dt: number)
 		else 0
 	self.gait = max(walking, treading)
 	b.way = if self.gait > 0 then walking / self.gait else 0
+	if self.puppet then
+		return -- its feet count for themselves
+	end
 	if step > 0 then
 		b.phase += min(step / (Moves.stride(self.rig, b.run, b.leap) * b.k), dt * 4)
 	elseif treading > 0.02 then
@@ -861,7 +893,7 @@ function Critter:_look(dt: number, weight: number)
 		end
 		target = self.seen
 	end
-	local yaw, pitch = 0, 0
+	local yaw, pitch, away = 0, 0, false
 	local at = target and world:Where(target)
 	if at then
 		local d = self.place:PointToObjectSpace(at) - v3(0, self.height * 0.72, -self.rig.size.Z * b.k * 0.3)
@@ -870,10 +902,14 @@ function Critter:_look(dt: number, weight: number)
 		if abs(yaw) > 1.75 and self.looking and self.gait == 0 and #self.acts == 0 and not self.still then
 			self.facing = yawOf(self.place) + yaw * 0.7
 		elseif abs(yaw) > 2.2 then
-			yaw = 0
+			yaw, away = 0, true
 		end
 		yaw = clamp(yaw, -1.2, 1.2)
 		pitch = clamp(pitch, -0.95, 0.75)
+	end
+	if self.puppet then
+		self.puppet:Look(if at and weight > 0.05 and not away then at else nil)
+		return
 	end
 	-- The head of a big one arrives last.
 	local quick = 1.9 * self.pace * self.mood.quick
@@ -917,6 +953,7 @@ function Critter:_pose(dt: number)
 	b.beat = world:Beat()
 	local quality = world.quality
 	b.coarse = if self.height > 12 or quality > 1 then 0.003 else 0.006
+	local puppet = self.puppet
 	Pose.clear(b)
 
 	-- What the acts leave to standing, walking and looking.
@@ -944,12 +981,14 @@ function Critter:_pose(dt: number)
 	end
 	local clips = rig.body.clips
 	local gait = self.gait or 0
-	if clips and clips.idle then
+	if puppet then
+		clips = nil
+	elseif clips and clips.idle then
 		Moves.clip(b, clips.idle, b.t / clips.idle.seconds, free * (1 - gait))
 	else
 		Moves.life(b, max(0.12, free) * (1 - 0.75 * gait))
 	end
-	if gait > 0.01 then
+	if gait > 0.01 and not puppet then
 		local clip = clips and (if b.run > 0.5 then clips.run or clips.walk else clips.walk)
 		if clip then
 			Moves.clip(b, clip, b.phase, gait * free)
@@ -962,7 +1001,9 @@ function Critter:_pose(dt: number)
 		local seconds = act.seconds
 		local u = if seconds then min(1, act.t / seconds) else act.t * pace
 		local clip = clips and clips[act.name]
-		if clip then
+		if puppet then
+			clip = nil
+		elseif clip then
 			Moves.clip(b, clip, if seconds then u else act.t / clip.seconds, smooth(act.w))
 		else
 			act.spec.pose(b, smooth(act.w), u, act.t * pace, act)
@@ -978,15 +1019,19 @@ function Critter:_pose(dt: number)
 			world:Cue(every[2], self, 0.35)
 		end
 	end
-	Acts.gulps(b, 1)
+	if not puppet then
+		Acts.gulps(b, 1)
+	end
 	self:_look(dt, gaze)
-	if mood.droop ~= 0 then
+	if puppet then
+		clips = nil
+	elseif mood.droop ~= 0 then
 		Moves.add(b.r, rig.neck or rig.head, -mood.droop * gaze, 0, 0)
 		for _, ear in rig.ears do
 			Moves.add(b.r, ear.bone, max(0, mood.droop) * 1.6, 0, 0)
 		end
 	end
-	if self.form == 4 then -- mega: carries the head high
+	if self.form == 4 and not puppet then -- mega: carries the head high
 		Moves.add(b.r, rig.chest, 0.06 * free, 0, 0)
 		b.sq += 0.015 * free
 	end
@@ -997,13 +1042,17 @@ function Critter:_pose(dt: number)
 	b.sq += self.squashX
 	self:_forces(dt)
 	b.rr += v3(clamp(b.force.Z * 0.09, -0.16, 0.16), 0, clamp(self.turn * 0.05 * (self.gait or 0), -0.2, 0.2))
-	local settle = self.settle
-	if settle then
-		Pose.settle(b)
+	if puppet then
+		puppet:Step(dt)
 		self.settle = false
+		b.ro, b.rr = ZERO, ZERO
+	else
+		if self.settle then
+			Pose.settle(b)
+			self.settle = false
+		end
+		Pose.solve(b, dt)
 	end
-
-	Pose.solve(b, dt)
 	self:_dressed(dt)
 
 	-- Ideas of her own.
@@ -1041,7 +1090,9 @@ function Critter:_dressed(dt: number)
 	local k = b.k
 	self.count = 0
 	local at = Pose.part(b)
-	if self.mesh then
+	if self.mesh and self.puppet then
+		self.puppet:Put()
+	elseif self.mesh then
 		if b.resized or self.fresh then
 			self.mesh.Size = rig.size * b.scale * k
 			Pose.Sizes += 1
@@ -1068,7 +1119,7 @@ function Critter:_dressed(dt: number)
 			self:_put(part, base * held.offsets[i])
 		end
 	end
-	if b.full then
+	if b.full and not self.puppet then
 		self:_eyes(dt)
 	end
 	self.wear:Step(dt)

@@ -9,11 +9,16 @@
 	bone is written as a vector in the axes of the whole pet (x = nose up, y = to her left, z = leaning to her
 	left; its length is the angle), whatever way the bone itself points. `bx by bz` turn that into the bone's axes.
 
+	A line that came from the workshop (data in Content.pets, see Shapes) has a rig of another kind: the same fields for
+	marks, sizes and names, nothing for Moves, and `kit`. Its forms are called "staticat/1" to "staticat/4".
+
 	Some forms miss single bones, so Moves asks for roles (hips, head, legs, ears ...) and takes nil for an answer.
 ]]
 
 local Lines = require(game:GetService("ReplicatedStorage").Content.Lines)
 local Bodies = require(script.Parent.Bodies)
+local Puppet = require(script.Parent.Puppet)
+local Shapes = require(script.Parent.Shapes)
 
 local Rig = {}
 
@@ -341,6 +346,13 @@ local cache: { [string]: Rig } = {}
 function Rig.get(form: string): Rig
 	local rig = cache[form]
 	if not rig then
+		local line, stage = string.match(form, "^(.+)/(%d)$")
+		if line then
+			rig = Puppet.rig(line, tonumber(stage) :: number)
+			assert(rig, "Critters: there is no packed body " .. form)
+			cache[form] = rig
+			return rig
+		end
 		local body = (Bodies :: any)[form]
 		assert(body, "Critters: there is no body called " .. tostring(form))
 		rig = Rig.of(form, body)
@@ -352,6 +364,10 @@ end
 function Rig.formOf(line: string, form: number): string
 	local row = Lines.ById[line]
 	assert(row, "Critters: there is no line called " .. tostring(line))
+	form = math.clamp(form, 1, 4)
+	if Shapes.rig(line, tostring(form)) then
+		return line .. "/" .. form
+	end
 	return (string.gsub(string.lower(row.names[math.clamp(form, 1, 3)]), " ", ""))
 end
 
