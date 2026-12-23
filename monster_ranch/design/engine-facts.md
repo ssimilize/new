@@ -25,6 +25,10 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 | Fact | Numbers |
 |---|---|
 | A baked mesh keeps its bones | Tried with 30, 60, 100 and 200 bones: after `CreateDataModelContentAsync` the part bends with its `Bone` instances, and each clone bends alone. At most 4 bones a vertex. So clothes, hair and wings can be made from numbers on the client and move like uploaded ones. |
+| A picture on Neon does not glow | `MeshPart.TextureContent` on Material Neon is drawn as lit SmoothPlastic; Color and Material count for nothing. Cream 255,248,238 painted at 0.56 comes out 147,162,177 in the shade (Play, client, quality 1 and 21). |
+| A surface with a glow map does | `CreateSurfaceAppearanceAsync({ ColorMap = picture, EmissiveMask = white })` and `EmissiveStrength = 3`, paint at 0.56: cream 229,228,225, skin 230,211,195, scarf 232,86,113, trousers 45,48,166: as painted, in shade and sun, at quality 1 too. Strength 4 needs paint at 0.5, 8 needs 0.35. A white picture of 8 x 8, one for all, is enough as mask. |
+| What counts under it | `Color` and `EmissiveStrength`, both can be written by scripts at any time. Not the vertex paint: a corner without a place in the picture shows the texel it points at, times 3 (white = a glaring patch). Maps cannot be swapped: write into the live picture (`WritePixelsBuffer`). |
+| What it costs | 4 bytes a texel for as long as any clone shows it (1024 = 4 MB, 512 = 1 MB, 256 = 0.25 MB). `core/client/Hero/Live` counts them. |
 | A picture on it | A baked picture ignores its own transparency on the part and ignores the part's `Color`; vertex paint multiplies it. See-through hair needs a `SurfaceAppearance`, and its `AlphaMode` can only be written while editing: keep a saved template with `Transparency` in the place and clone it. |
 
 ### Pictures and relief on things made in the game (23 Dec, Studio 0.751, Edit mode, a ball of 2,000 triangles)

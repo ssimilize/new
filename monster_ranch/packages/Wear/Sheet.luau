@@ -11,12 +11,14 @@
 		    base = fn(p, q, h) -> colour     instead of the colours of the corners, for a swept blade (Lock)
 		    open = true                      its inside is left out: it keeps the colour of its corners
 		sheet:Slot(chart, i, uvs, known, mirrored) -> index       where corner i lies: its place in uvs is filled in by Pack
-		sheet:Pack(side) -> texels a stud                          lays everything into the square
+		sheet:Flat(colour, kind, uvs, known) -> index             the middle of a small field of that colour: what is in no
+		    island (the inside of a lock). Under a glowing surface the paint of a corner counts for nothing
+		sheet:Pack(side) -> texels a stud                          lays everything into the square. Again with another side:
+		    the places in uvs follow, as long as no mesh is made of them
 		sheet:Paint(tone(colour, kind) -> r, g, b, rest) -> buffer, RGBA
 
 	Rules are functions (x, y, z, nx, ny, nz, p, q, h) of the space the shape was cut in; back brings a place of the bind pose
-	there. p, q, h only on a blade: how far along, across and up. The corner at 0, 0 is white: whatever is not in the picture
-	looks there.
+	there. p, q, h only on a blade: how far along, across and up. The corner at 0, 0 is white, beside it lie the flat fields.
 ]]
 
 local Cut = require(script.Parent.Cut)
@@ -32,10 +34,21 @@ local mix = Shape.Colour.mix
 local PAD = 2 -- texels around every island
 local BIG = 1048576
 local CELL = 0.12 -- studs: how finely one looks for triangles that lie on each other
+local FIELD = 6 -- texels: a flat colour, and the white corner
+local FIELDS = 80 -- more flat colours than that share the nearest one
+Sheet.FIELDS = FIELDS
 Sheet.WHITE = -1 -- a colour of a corner whose colour is in the picture
 
 function Sheet.new(name: string): Any
-	return setmetatable({ name = name, charts = {}, islands = {}, slots = {} }, Sheet)
+	return setmetatable({
+		name = name,
+		charts = {},
+		islands = {},
+		slots = {},
+		flats = {}, -- { colour, kind, x, y }
+		flatOf = {},
+		flatSlots = {},
+	}, Sheet)
 end
 
 -- Do two triangles of the plane lie on each other? { x1, y1, x2, y2, x3, y3 }: no line between them, no.
@@ -274,12 +287,47 @@ function Sheet:Slot(chart: Any, i: number, uvs: { number }, known: Any, mirrored
 	return slot
 end
 
+function Sheet:Flat(colour: number, kind: string?, uvs: { number }, known: Any): number
+	local key = (kind or "") .. colour
+	local number = self.flatOf[key]
+	if not number then
+		if #self.flats < FIELDS then
+			number = #self.flats + 1
+			self.flats[number] = { colour = colour, kind = kind, x = 0, y = 0 }
+		else
+			local least = math.huge
+			for i, one in self.flats do
+				local dr = one.colour // 65536 - colour // 65536
+				local dg = one.colour // 256 % 256 - colour // 256 % 256
+				local db = one.colour % 256 - colour % 256
+				local far = dr * dr + dg * dg + db * db + (if one.kind == kind then 0 else 200)
+				if far < least then
+					least, number = far, i
+				end
+			end
+		end
+		self.flatOf[key] = number
+	end
+	local slot = known[number]
+	if not slot then
+		slot = #uvs // 2 + 1
+		uvs[slot * 2 - 1], uvs[slot * 2] = 0, 0
+		known[number] = slot
+		table.insert(self.flatSlots, { uvs, slot, number })
+	end
+	return slot
+end
+
 --[[
 	One island after the other, the big ones first, each where its top stays lowest on the skyline { x, y, wide } of what
 	lies already; turned by a quarter when that is better. true when all fit at so many texels a stud.
 ]]
-local function lay(islands: { Any }, order: { number }, side: number, scale: number): boolean
-	local line = { { 0, 6, 6 }, { 6, 0, side - 6 } }
+local function lay(islands: { Any }, order: { number }, side: number, scale: number, fields: number): boolean
+	-- The white corner and the flat fields lie in the first rows.
+	local row = side // FIELD
+	local line = if fields < row
+		then { { 0, FIELD, fields * FIELD }, { fields * FIELD, 0, side - fields * FIELD } }
+		else { { 0, ceil(fields / row) * FIELD, side } }
 	for _, number in order do
 		local one = islands[number]
 		local a, b = ceil(one.wide * scale) + 1 + PAD * 2, ceil(one.tall * scale) + 1 + PAD * 2
@@ -353,16 +401,24 @@ function Sheet:Pack(side: number): number
 		local p, q = max(islands[a].tall, islands[a].wide), max(islands[b].tall, islands[b].wide)
 		return if p == q then a < b else p > q
 	end)
+	local fields = #self.flats + 1
 	local low, high = 4, 600
 	for _ = 1, 12 do
 		local middle = (low + high) / 2
-		if lay(islands, order, side, middle) then
+		if lay(islands, order, side, middle, fields) then
 			low = middle
 		else
 			high = middle
 		end
 	end
-	lay(islands, order, side, low)
+	lay(islands, order, side, low, fields)
+	for i, flat in self.flats do
+		flat.x, flat.y = i % (side // FIELD) * FIELD, i // (side // FIELD) * FIELD
+	end
+	for _, one in self.flatSlots do
+		local flat = self.flats[one[3]]
+		one[1][one[2] * 2 - 1], one[1][one[2] * 2] = (flat.x + FIELD / 2) / side, (flat.y + FIELD / 2) / side
+	end
 	for _, one in self.slots do
 		local own = islands[one[3]]
 		local u, v = spot(own, one[4], one[5], low)
@@ -471,6 +527,15 @@ function Sheet:Paint(tone: (number, string?) -> (number, number, number), rest: 
 	end
 	for i = 0, side * side - 1 do
 		buffer.writeu32(pixels, i * 4, 0xFFFFFFFF)
+	end
+	for _, flat in self.flats do
+		open(flat.kind)
+		local colour = word(flat.colour)
+		for y = flat.y, flat.y + FIELD - 1 do
+			for x = flat.x, flat.x + FIELD - 1 do
+				buffer.writeu32(pixels, (y * side + x) * 4, colour)
+			end
+		end
 	end
 	for _, one in self.islands do
 		open(one.chart.options.kind)

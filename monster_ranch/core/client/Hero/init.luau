@@ -3,7 +3,7 @@
 	Hero: the player's own character on the screen, made of numbers (packages/Wear). design/HERO.md has the whole plan.
 
 		local hero = Hero.New({ look, parent?, detail? = "own" | "far", own?, stage?, now?, skip?, sheet? })
-		                            sheet: texels of the pictures of her clothes (1024 near, 256 far)
+		                            sheet: texels of the pictures of her clothes (1024 near, 512 on a phone, 256 far)
 		                            skip: what the ray for her shade on the ground passes through (her invisible body)
 		                            look: { colours, face, pieces = { "hair/spark", ... }, body, head }
 		                            now = true: made at once, in this frame; else it appears when it is made (hero:Ready())
@@ -31,6 +31,9 @@
 
 	In place of the Doll of the flight: .Joints .Index .Parts .CFrames .Height .Foot .Model and hero:Solve(root, angles), which
 	poses her with somebody else's angles; Step then only does hair, wings and face.
+
+	Her pictures glow by themselves (Live), or the engine would light them a second time: she looks as painted by day, and
+	half as bright at night. Without memory for that she is lit plastic, nearly in full colour.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -38,10 +41,12 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Packages = ReplicatedStorage.Packages
+local Glow = require(Packages.Craft.Glow)
 local Wear = require(Packages.Wear)
 local Awaken = require(script.Awaken)
 local Flyer = require(script.Flyer)
 local Kit = require(script.Kit)
+local Live = require(script.Live)
 local Make = require(script.Make)
 local Shade = require(script.Shade)
 local Walker = require(script.Walker)
@@ -83,13 +88,14 @@ function Hero.New(options: Any): Any
 		Own = options.own == true,
 		Lift = 0, -- 0..1: the hair rises
 		_far = options.detail == "far",
-		_side = options.sheet or (if options.detail == "far" then 256 else 1024),
+		_side = options.sheet or (if options.detail == "far" then 256 else Live.side()),
 		_place = CFrame.new(),
 		_mover = Poses.new("stand"),
 		_cframes = {},
 		_groups = {},
 		_bones = {},
 		_effects = {},
+		_glows = {},
 		_wind = Vector3.zero,
 		_turn = Vector2.zero,
 		_blink = 2,
@@ -105,17 +111,34 @@ end
 
 -- ─── Clothes ─────────────────────────────────────────────────────────────────────────
 
-function Hero:_wear(template: Any)
-	local old = self.Parts
-	Make.hold(template)
-	if self._template then
-		Make.leave(self._template)
+-- Her face as she shows it: one live picture, kept through all changes of clothes. nil: there is no memory for it.
+local function mask(template: Any): Any
+	local side = template.side
+	local image = if template.live then Live.image(side, template.key == "nearLive") else nil
+	if not image then
+		return nil
 	end
+	local fine, surface = pcall(function()
+		image:WritePixelsBuffer(Vector2.zero, Vector2.new(side, side), template.rows.neutral.pixels)
+		return Live.surface(image, Glow.PAINT)
+	end)
+	if not fine then
+		Live.free(image)
+		return nil
+	end
+	return { image = image, surface = surface, side = side, shows = nil }
+end
+
+-- The template is held already; face is what mask() gave.
+function Hero:_wear(template: Any, face: Any)
+	local old, before, last = self.Parts, self._template, self._mask
+	self._mask = face
 	self.Parts, self._groups, self._bones, self._cframes = {}, {}, {}, {}
 	self._template = template
 	self.Triangles, self.Pieces = template.triangles, template.pieces
 	self._sway = Sway.new(template.chains)
 	self._facePart, self._shown = nil, nil
+	self._glows = {}
 	for i, group in template.groups do
 		local part = template.parts[i]:Clone()
 		local bones = {}
@@ -132,8 +155,14 @@ function Hero:_wear(template: Any)
 		self._cframes[i] = CFrame.identity
 		if group.name == "face" then
 			self._facePart = part
+			if face then
+				face.fresh = true
+				face.surface.Parent = part
+			end
 		end
+		table.insert(self._glows, part:FindFirstChild("Glow"))
 	end
+	self:_light()
 	self:_faceNow(true)
 	self:_solve(0)
 	for _, part in self.Parts do
@@ -143,18 +172,44 @@ function Hero:_wear(template: Any)
 	for _, part in old do
 		part:Destroy()
 	end
+	-- Only now: no part shows their pictures any more.
+	if last and last ~= face then
+		Live.free(last.image)
+	end
+	if before then
+		Make.leave(before)
+	end
+end
+
+-- As bright as the place she is in.
+function Hero:_light()
+	local strength = Live.strength()
+	self._strength = strength
+	for _, surface in self._glows do
+		surface.EmissiveStrength = strength
+	end
 end
 
 function Hero:Look(look: Any, now: boolean?)
 	self._serial += 1
 	local serial = self._serial
 	self._look = look
-	local options = { far = self._far, side = self._side }
+	local options = { far = self._far, side = self._side, live = true }
 	local function make()
 		local template = Make.get(look, slices(now), options)
-		if serial == self._serial and not self._gone then
-			self:_wear(template)
+		Make.hold(template)
+		local face = self._mask
+		if not face or face.side ~= template.side then
+			face = mask(template)
 		end
+		if serial == self._serial and not self._gone then
+			self:_wear(template, face)
+			return
+		end
+		if face and face ~= self._mask then -- another look was faster
+			Live.free(face.image)
+		end
+		Make.leave(template)
 	end
 	if now then
 		make()
@@ -259,6 +314,33 @@ function Hero:Solve(root: CFrame, angles: { [string]: Vector3 })
 	end
 end
 
+-- Writes a face into her picture: the rows it has of its own, and the plain ones where the last face had some.
+local function show(live: Any, plain: Any, face: Any)
+	local side, last = live.side, live.shows
+	live.shows = if face == plain then nil else face
+	local pixels, from, count = face.pixels, face.from, face.count
+	if live.fresh then -- other clothes, perhaps another skin
+		live.fresh = false
+		from, count = 0, side
+	elseif face == plain then
+		if not last then
+			return
+		end
+		from, count = last.from, last.count
+	elseif last then
+		from = math.min(face.from, last.from)
+		count = math.max(face.from + face.count, last.from + last.count) - from
+	end
+	if from ~= face.from or count ~= face.count then
+		pixels = buffer.create(count * side * 4)
+		buffer.copy(pixels, 0, plain.pixels, from * side * 4, count * side * 4)
+		if face ~= plain then
+			buffer.copy(pixels, (face.from - from) * side * 4, face.pixels)
+		end
+	end
+	live.image:WritePixelsBuffer(Vector2.new(0, from), Vector2.new(side, count), pixels)
+end
+
 local QUICK = { "neutral", "blink", "happy", "joy", "determined", "power" }
 
 function Hero:_faceNow(at_once: boolean?)
@@ -276,18 +358,25 @@ function Hero:_faceNow(at_once: boolean?)
 	if name == self._shown then
 		return
 	end
-	local face = template.faces[name]
+	local live = self._mask
+	local face = (if live then template.rows else template.faces)[name]
 	if face == nil then
+		local paint = if live then Make.rows else Make.face
 		if at_once then
-			face = Make.face(template, name, function() end)
+			face = paint(template, name, function() end)
 		else
-			task.spawn(Make.face, template, name, slices())
+			task.spawn(paint, template, name, slices())
 			return
 		end
 	end
-	if face then
-		part.TextureContent = face
-		self._shown = name
+	if not face then
+		return
+	end
+	self._shown = name
+	if live then
+		show(live, template.rows.neutral, face)
+	else
+		Make.bare(part, face)
 	end
 end
 
@@ -310,6 +399,9 @@ function Hero:Step(dt: number)
 			)
 	end
 	self:_faceNow()
+	if self._strength ~= Live.strength() then
+		self:_light()
+	end
 	if self._own ~= false then
 		local mover = self._mover
 		mover:Step(dt)
@@ -356,8 +448,9 @@ function Hero:Step(dt: number)
 	if not self._far and (self._painted or 0) < #QUICK and time > 0.4 + (self._painted or 0) * 0.2 then
 		self._painted = (self._painted or 0) + 1
 		local name = QUICK[self._painted]
-		if self._template.faces[name] == nil then
-			task.spawn(Make.face, self._template, name, slices())
+		local live = self._mask ~= nil
+		if (if live then self._template.rows else self._template.faces)[name] == nil then
+			task.spawn(if live then Make.rows else Make.face, self._template, name, slices())
 		end
 	end
 end
@@ -452,14 +545,22 @@ function Hero:Destroy()
 	for effect in table.clone(self._effects) do
 		effect:Stop(true)
 	end
+	self.Model:Destroy()
+	if self._show then
+		self._show:_drop()
+	end
 	if self._template then
 		Make.leave(self._template)
 		self._template = nil
 	end
-	self.Model:Destroy()
+	if self._mask then
+		self._mask.surface:Destroy()
+		Live.free(self._mask.image)
+		self._mask = nil
+	end
 end
 
-Hero.Make = Make
+Hero.Make, Hero.Live = Make, Live
 
 -- She in the hands of the flight: the same functions as its own flyer (Flyer).
 function Hero.Flyer(options: Any): Any

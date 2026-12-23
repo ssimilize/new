@@ -124,7 +124,8 @@ export class World {
 			const made = this.meshOf(part.mesh, size, part.bones);
 			if (made) {
 				({ geometry, scale } = made);
-				vertex = Boolean(made.source.color);
+				vertex = Boolean(made.source.color) && !part.bare;
+				tint = part.bare === true;
 			} else kind = 'block';
 		}
 		geometry ??= shape(kind);

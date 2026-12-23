@@ -2406,6 +2406,7 @@ function RobloxMock.newWorld(options)
 	world.tweenCount = 0
 	world.watched = {} -- [record] = { [layout property] = last value }
 	world.liveMeshes = 0 -- EditableMeshes neither baked away nor destroyed
+	world.livePictures, world.livePixels = 0, 0 -- EditableImages that nobody destroyed; world.maxPixels: a small device
 	world.record = false -- the snapshot tool keeps what emitters were told
 	world.task = world.sched:taskLibrary()
 

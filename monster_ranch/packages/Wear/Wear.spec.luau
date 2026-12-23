@@ -484,6 +484,116 @@ return function(t)
 		end)
 	end)
 
+	-- Under a surface that glows only the pictures count (core/client/Hero/Live).
+	describe("Pictures", function()
+		local function none() end
+		local function plain(value: number): (number, number, number)
+			return value // 65536 / 255, value // 256 % 256 / 255, value % 256 / 255
+		end
+		local GOLD, INSIDE, SKIN = 0xF2B32A, 0x31506B, 0x8A5A3C
+		local function dressed(): any
+			return Wear.dress({
+				colours = { skin = SKIN, main = 0x85233C, second = 0xFCF0D0 },
+				pieces = {
+					{
+						id = "bits",
+						slot = "hat",
+						make = function(w)
+							-- A thing whose colours are only in its corners, one of them in two colours.
+							local ball = Shape.new():Add(Shape.ball(V(0.3, 0.3, 0.3), 8), V(0, 5, 0))
+							for i = 1, #ball.f do
+								local first = i - (i - 1) % 3
+								ball.c[i] = if ball.y[ball.f[first]] > 5 then GOLD else INSIDE
+							end
+							w:Put(ball, { bind = "neck", tones = false, line = false, name = "bits" })
+						end,
+					},
+				},
+			}, nil, false, 512)
+		end
+		local function word(pixels: buffer, side: number, u: number, v: number): number
+			local at = (math.floor(v * side) * side + math.floor(u * side)) * 4
+			return buffer.readu8(pixels, at) * 65536
+				+ buffer.readu8(pixels, at + 1) * 256
+				+ buffer.readu8(pixels, at + 2)
+		end
+
+		it("hold every colour of her: nothing painted counts on its corners", function()
+			local hero = dressed()
+			expect(hero.failed).toEqual({})
+			for _, side in { 512, 256 } do -- a sheet can be packed again, as long as no mesh is made of it
+				local painted, seen = {}, {}
+				for name, sheet in hero.sheets do
+					sheet:Pack(side)
+					painted[name] = sheet:Paint(plain, none)
+				end
+				for _, group in hero.groups do
+					if not group.painted or group.base then
+						continue
+					end
+					assert(group.sheet, group.name .. " has no picture")
+					for _, colour in group.colours do
+						expect(colour).toBe(Wear.Sheet.WHITE)
+					end
+					for i, slot in group.faceUv do
+						assert(slot > 1, group.name .. " looks at the white corner")
+						if group.home == "neck" then
+							local u, v = group.uvs[slot * 2 - 1], group.uvs[slot * 2]
+							seen[word(painted[group.sheet], side, u, v)] = true
+						end
+						if i % 3 == 0 and #hero.sheets[group.sheet].flats > 0 then
+							local a, b = group.faceUv[i - 2], group.faceUv[i - 1]
+							for _, flat in hero.sheets[group.sheet].flatSlots do
+								if flat[1] == group.uvs and flat[2] == slot then
+									assert(a == slot and b == slot, "a triangle between two fields")
+								end
+							end
+						end
+					end
+				end
+				expect(seen[GOLD] and seen[INSIDE] and seen[SKIN]).toBe(true) -- the bits, and the ears
+			end
+		end)
+
+		it("hold the skin beside the face and the shade under the jaw", function()
+			local hero = dressed()
+			local face = nil
+			for _, group in hero.groups do
+				face = if group.base then group else face
+			end
+			local raw = Wear.Face.paint(hero.face, "neutral", 256)
+			local laid = Wear.Face.paint(hero.face, "neutral", 256)
+			expect(Wear.Front.new(face, 256, none)(laid)).toBe(laid)
+			local fields = 0
+			for t = 1, #face.face, 3 do
+				local slot = face.faceUv[t]
+				local u, v = face.uvs[slot * 2 - 1], face.uvs[slot * 2]
+				assert(slot > 1, "the head looks at a corner")
+				for _, flat in face.flats do
+					if flat.slot == slot then
+						expect(word(laid, 256, u, v)).toBe(flat.colour)
+						expect(word(raw, 256, u, v)).toBe(SKIN) -- so painted corners still work without a surface
+						expect(face.colours[face.faceColour[t]]).toBe(Wear.Head.over(flat.colour, SKIN))
+						fields += 1
+					end
+				end
+			end
+			expect(fields > 50).toBe(true)
+			-- Under the chin it is darker, between the eyes as it was.
+			local function at(pixels: buffer, x: number, y: number): number
+				local u, v = Wear.Face.uv(x, y)
+				local r, g, b = Shape.Colour.split(word(pixels, 256, u, v))
+				return r + g + b
+			end
+			expect(at(laid, 0, 0)).toBe(at(raw, 0, 0))
+			local low = math.huge
+			for y = -1, -0.8, 0.01 do
+				low = math.min(low, at(laid, 0, y) / at(raw, 0, y))
+			end
+			expect(low < 0.93).toBe(true)
+		end)
+	end)
+
 	describe("Faces", function()
 		it("are painted without a hole, every look of them", function()
 			local Face = Wear.Face

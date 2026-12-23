@@ -2,12 +2,17 @@
 --[[
 	Make: from a look to the parts of a hero. Every look is made once; heroes of the same look share its meshes and faces.
 
-		Make.get(look, rest, options?) -> template    yields; rest() lets a frame pass. options: { far = true, side = 256 }
-		    template = { groups, parts = { MeshPart }, chains, faces = { [name] = content }, triangles, pieces }
-		Make.face(template, name, rest) -> content    a face is painted when it is asked for the first time
-		Make.warm(look, far, side) .ready(look, far)  made ahead, in the background
-		Make.hold(template) .leave(template)          a hero puts it on, takes it off. The last few that nobody wears are
-		                                              kept (12 MB each, near), older ones are let go by themselves
+		Make.get(look, rest, options?) -> template    yields; rest() lets a frame pass. options: { far, side, live }
+		    template = { groups, parts = { MeshPart }, chains, faces = { [name] = content }, triangles, pieces, live, side }
+		    live: for a hero in the world. Its sheets are live pictures and glow by themselves (Live); they are gone when
+		    the template is, so whoever clones its parts holds it. Without: baked pictures, lit by what is around, for a
+		    ViewportFrame; whoever has the template can go on with it for ever
+		Make.face(template, name, rest) -> content    a face as a baked picture, painted when it is asked for the first time
+		Make.rows(template, name, rest) -> rows       the same for a live one: { pixels, from, count, side }, the rows of the
+		                                              picture that are not as in "neutral" (that one is there from the start)
+		Make.warm(look, far, side, done?) .ready(look, far)      made ahead, in the background, for a hero in the world
+		Make.hold(template) .leave(template)          a hero puts it on, takes it off. The last ones that nobody wears are
+		                                              kept, live ones (12 MB near) for LINGER seconds, then they are let go
 		Make.forget(look)                             lets go of a look at once; who wears it keeps wearing it
 		Make.kept() -> near, far                      so many are there now
 ]]
@@ -17,6 +22,7 @@ local RunService = game:GetService("RunService")
 local Packages = ReplicatedStorage.Packages
 
 local Fill = require(Packages.Wear.Fill)
+local Live = require(script.Parent.Live)
 local Wear = require(Packages.Wear)
 
 type Any = any
@@ -46,11 +52,11 @@ end
 local known: { [Any]: Any } = {}
 
 -- What nobody wears, the oldest first.
-local KEEP = { near = 3, far = 6 }
-local idle: { near: { Any }, far: { Any } } = { near = {}, far = {} }
+local KEEP = { near = 3, far = 6, nearLive = 1, farLive = 3 }
+local LINGER = 20
+local idle: { [string]: { Any } } = { near = {}, far = {}, nearLive = {}, farLive = {} }
 
--- Only the thread to it is cut: its parts hang nowhere, so what nobody holds any more is gone, and who still holds the
--- template (a picture in the studio) can go on with it.
+-- The thread to it is cut: its parts hang nowhere, so what nobody holds any more is gone. Live pictures have to be told.
 local function drop(template: Any)
 	local own = known[template.look]
 	if own and own[template.key] == template then
@@ -59,6 +65,11 @@ local function drop(template: Any)
 			known[template.look] = nil
 		end
 	end
+	template.dropped = true
+	for _, image in template.images do
+		Live.free(image)
+	end
+	table.clear(template.images)
 end
 
 local function rests(template: Any)
@@ -80,27 +91,72 @@ end
 
 function Make.leave(template: Any)
 	template.users -= 1
-	if template.users == 0 then
-		if template.gone then
-			drop(template)
-		else
-			rests(template)
-		end
+	if template.users > 0 then
+		return
 	end
+	if template.gone then
+		drop(template)
+		return
+	end
+	rests(template)
+	if template.live and not template.dropped then
+		template.turn += 1
+		local turn = template.turn
+		task.delay(LINGER, function()
+			local row = idle[template.key]
+			local at = table.find(row, template)
+			if at and template.turn == turn then
+				table.remove(row, at)
+				drop(template)
+			end
+		end)
+	end
+end
+
+-- A picture for a sheet: as large as asked for, or smaller. Looks that nobody wears make room first. Without any: the side
+-- of a picture that can still be baked.
+local function picture(most: number, near: boolean, spare: number): (Any, number)
+	local side = most
+	while side >= 128 do
+		local image = Live.image(side, near, spare)
+		while not image do
+			local old = table.remove(idle.nearLive, 1) or table.remove(idle.farLive, 1)
+			if not old then
+				break
+			end
+			drop(old)
+			image = Live.image(side, near, spare)
+		end
+		if image then
+			return image, side
+		end
+		side //= 2
+	end
+	side = most
+	while side > 128 and not Live.room(side) do
+		side //= 2
+	end
+	return nil, side
 end
 
 function Make.kept(): (number, number)
 	local near, far = 0, 0
 	for _, own in known do
-		near += if own.near then 1 else 0
-		far += if own.far then 1 else 0
+		near += (if own.near then 1 else 0) + (if own.nearLive then 1 else 0)
+		far += (if own.far then 1 else 0) + (if own.farLive then 1 else 0)
 	end
 	return near, far
 end
 
+-- A picture without a surface: the engine lights it, whatever the part is made of.
+function Make.bare(part: MeshPart, baked: Any)
+	part.Material, part.Color = Enum.Material.SmoothPlastic, Color3.new(1, 1, 1);
+	(part :: any).TextureContent = baked
+end
+
 function Make.get(look: Any, rest: () -> (), options: Any?): Any
 	local o: Any = options or {}
-	local key = if o.far then "far" else "near"
+	local key = (if o.far then "far" else "near") .. (if o.live then "Live" else "")
 	local own = known[look]
 	if not own then
 		own = {}
@@ -114,9 +170,13 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 			end
 			task.wait(0)
 		end
+		if template.dropped then -- while this one waited for its turn
+			return Make.get(look, rest, options)
+		end
 		return template
 	end
-	template = { ready = false, look = look, key = key, users = 0 }
+	template =
+		{ ready = false, look = look, key = key, users = 0, turn = 0, images = {}, live = o.live == true }
 	own[key] = template
 	local fine, problem = pcall(function()
 		local side = o.side or 1024
@@ -128,23 +188,73 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 		template.groups, template.parts = {}, {}
 		template.chains, template.triangles, template.pieces = hero.chains, 0, hero.pieces
 		template.face, template.faces, template.side = hero.face, {}, if o.far then 256 else 512
+		while template.side > 128 and not Live.room(template.side) do
+			template.side //= 2
+		end
+		-- The pictures first: a smaller one moves every place in the meshes.
+		local names = {}
+		for name in hero.sheets do
+			table.insert(names, name)
+		end
+		table.sort(names)
+		for _, name in if o.live then names else {} do
+			local image, size = picture(side, not o.far, template.side)
+			template.images[name] = image
+			if size ~= side then
+				hero.sheets[name]:Pack(size)
+				rest()
+			end
+		end
 		for _, group in hero.groups do
 			local part = Fill.part(group, rest)
 			table.insert(template.groups, group)
 			table.insert(template.parts, part)
 			template.triangles += group.triangles
+			if group.name == "face" and o.live then
+				template.over = Wear.Front.new(group, template.side, rest)
+				template.rows = {}
+				Make.rows(template, "neutral", rest)
+			elseif group.name == "face" then -- whoever clones it lays a face on it
+				part.Material, part.Color = Enum.Material.SmoothPlastic, Color3.new(1, 1, 1)
+			end
 		end
-		for name, sheet in hero.sheets do
-			local picture = Fill.picture(sheet:Paint(Fill.tone, rest), side, rest)
+		for _, name in names do
+			local sheet, image = hero.sheets[name], template.images[name]
+			local size = sheet.side
+			local pixels = sheet:Paint(if image then Fill.tone else Fill.lit, rest)
+			local surface, baked = nil, nil
+			if image then
+				image:WritePixelsBuffer(Vector2.zero, Vector2.new(size, size), pixels)
+				rest()
+				local made, given = pcall(Live.surface, image)
+				if made then
+					surface = given
+				else
+					warn("Hero: her clothes do not glow: " .. tostring(given))
+					Live.free(image)
+					template.images[name] = nil
+					pixels = sheet:Paint(Fill.lit, rest)
+				end
+			end
+			if not surface then
+				baked = Fill.picture(pixels, size, rest)
+			end
 			for i, group in template.groups do
-				if group.sheet == name then
-					template.parts[i].TextureContent = picture
+				if group.sheet ~= name then
+					continue
+				end
+				local part = template.parts[i]
+				if surface then
+					(if surface.Parent then surface:Clone() else surface).Parent = part
+				else
+					Make.bare(part, baked)
 				end
 			end
 		end
 	end)
 	if not fine then
-		template.broken, own[key] = problem, nil
+		drop(template)
+		template.broken = problem
 		error(problem, 0)
 	end
 	template.ready = true
@@ -152,21 +262,65 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 	return template
 end
 
--- Makes it in the background, for a change of clothes that must not wait.
-function Make.warm(look: Any, far: boolean?, side: number?)
+-- Makes it in the background, for a change of clothes that must not wait. done(template) comes in the same breath.
+function Make.warm(look: Any, far: boolean?, side: number?, done: ((Any) -> ())?)
 	local began = os.clock()
-	task.spawn(Make.get, look, function()
-		if os.clock() - began > 0.003 then
-			RunService.Heartbeat:Wait()
-			began = os.clock()
+	task.spawn(function()
+		local template = Make.get(look, function()
+			if os.clock() - began > 0.003 then
+				RunService.Heartbeat:Wait()
+				began = os.clock()
+			end
+		end, { far = far, side = side or (if far then 256 else Live.side()), live = true })
+		if done then
+			done(template)
 		end
-	end, { far = far, side = side or (if far then 256 else 1024) })
+	end)
 end
 
 function Make.ready(look: Any, far: boolean?): boolean
 	local own = known[look]
-	local template = own and own[if far then "far" else "near"]
+	local template = own and own[if far then "farLive" else "nearLive"]
 	return template ~= nil and template.ready
+end
+
+function Make.rows(template: Any, name: string, rest: () -> ()): Any
+	local all = template.rows
+	local own = all[name]
+	if own ~= nil then
+		return own
+	end
+	all[name] = false -- being painted
+	local side = template.side
+	local pixels = template.over(Wear.Face.paint(template.face, name, side))
+	rest()
+	local first = all.neutral
+	local from, to = 0, side - 1
+	if first then
+		-- Only what is different: brows, eyes, mouth. Half of it need not be kept or sent.
+		local function same(y: number): boolean
+			for at = y * side * 4, (y + 1) * side * 4 - 4, 4 do
+				if buffer.readu32(pixels, at) ~= buffer.readu32(first.pixels, at) then
+					return false
+				end
+			end
+			return true
+		end
+		while from < to and same(from) do
+			from += 1
+		end
+		while to > from and same(to) do
+			to -= 1
+		end
+		rest()
+	end
+	own = { pixels = pixels, from = from, count = to - from + 1, side = side }
+	if own.count < side then
+		own.pixels = buffer.create(own.count * side * 4)
+		buffer.copy(own.pixels, 0, pixels, from * side * 4, own.count * side * 4)
+	end
+	all[name] = own
+	return own
 end
 
 function Make.face(template: Any, name: string, rest: () -> ()): Any

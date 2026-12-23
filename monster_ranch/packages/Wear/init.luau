@@ -52,6 +52,7 @@ local Field = require(script.Field)
 local Face = require(script.Face)
 local Figure = require(script.Figure)
 local Finishes = require(script.Finishes)
+local Front = require(script.Front)
 local Hair = require(script.Hair)
 local Hand = require(script.Hand)
 local Head = require(script.Head)
@@ -91,6 +92,7 @@ local Wear = {
 	Suit = Suit,
 	Sway = Sway,
 	Finishes = Finishes,
+	Front = Front,
 	Shape = Shape,
 	Skin = Skin,
 	INK = 0x241A3A,
@@ -412,11 +414,7 @@ function Worker:_paint(shape: Any, hull: Any, options: Any, limb: string?, finis
 			tones[key] = value
 		end
 	end
-	local sheet = self._sheets[self.sheet]
-	if not sheet then
-		sheet = Sheet.new(self.sheet)
-		self._sheets[self.sheet] = sheet
-	end
+	local sheet = self:_sheet(self.sheet)
 	local late
 	if options.after then
 		shape.rules = nil
@@ -497,6 +495,15 @@ function Worker:_hull(plain: Any, line: Any): Any
 	return out
 end
 
+function Worker:_sheet(name: string): Any
+	local sheet = self._sheets[name]
+	if not sheet then
+		sheet = Sheet.new(name)
+		self._sheets[name] = sheet
+	end
+	return sheet
+end
+
 -- Appends a shape to the mesh of its group.
 function Worker:_add(
 	shape: Any,
@@ -507,10 +514,12 @@ function Worker:_add(
 	calm: number,
 	options: Any
 )
-	local key = (options.mesh or name)
-		.. " "
-		.. home
-		.. (if options.sheet then " " .. options.sheet.name else "")
+	-- An ear, a buckle: painted by its corners. On a hero each of its colours gets a field in a sheet, and it glows as they do.
+	local sheet, chart = options.sheet, options.chart
+	if not sheet and self.flat and finish.painted and not options.uv then
+		sheet = self:_sheet(self.flat)
+	end
+	local key = (options.mesh or name) .. " " .. home .. (if sheet then " " .. sheet.name else "")
 	local group = self._groups[key]
 	if not group then
 		group = {
@@ -550,7 +559,7 @@ function Worker:_add(
 	local even, ox, oy, oz = self._even, table.create(#x, 0), table.create(#x, 0), table.create(#x, 0)
 	local out = table.create(16, 0)
 	local uv, over = options.uv, options.over
-	local sheet, chart, spots = options.sheet, options.chart, {}
+	local spots, flats = {}, {}
 	if sheet then
 		group.sheet = sheet.name
 	end
@@ -590,7 +599,7 @@ function Worker:_add(
 			normals[own * 3 - 2], normals[own * 3 - 1], normals[own * 3] = a, b, d
 		end
 		local inside = chart ~= nil and chart.island[(i + 2) // 3] > 0
-		local colour = if inside then Sheet.WHITE else c[i]
+		local colour = if sheet then Sheet.WHITE else c[i]
 		local tint = group._colour[colour]
 		if not tint then
 			table.insert(group.colours, if over then Head.over(colour, over) else colour)
@@ -600,6 +609,10 @@ function Worker:_add(
 		face[at + i], faceNormal[at + i], faceColour[at + i] = index, own, tint
 		if inside then
 			faceUv[at + i] = sheet:Slot(chart, i, uvs, spots, options.mirrored)
+		elseif sheet then
+			-- One colour for the whole triangle: between two fields lie all the others.
+			local first = c[i - (i - 1) % 3]
+			faceUv[at + i] = if first == Sheet.WHITE then 1 else sheet:Flat(first, name, uvs, flats)
 		elseif not uv then
 			faceUv[at + i] = 1
 		end
@@ -623,7 +636,7 @@ function Worker:_add(
 					end
 					faceUv[at + j] = slot
 				else
-					faceUv[at + j] = 1
+					faceUv[at + j] = Front.flat(group, c[i])
 				end
 			end
 		end
@@ -748,6 +761,7 @@ local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: num
 	end
 	w.side = side or (if far then 256 else 1024)
 	w.awake = look.awake == true -- pieces may answer: feathers become light
+	w.flat = "cloth"
 	-- "hair/spark:front" and "hair/starfall:back" are two halves of one head of hair; one alone brings its other half.
 	local halves: Any = {}
 	local failed: { string } = {}

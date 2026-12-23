@@ -93,9 +93,14 @@ function Awaken.new(hero: Any, piece: Any, options: Any?): Any
 		_liftTo = 0,
 		_liftIn = 1,
 	}, Awaken)
-	-- The new clothes are made while she gathers herself.
+	-- The new clothes are made while she gathers herself, and nobody clears them away before she has them on.
 	self._new = piece.awake(hero._look, Wear.Shape.Colour.mix)
-	hero.Make.warm(self._new, hero._far, hero._side)
+	hero.Make.warm(self._new, hero._far, hero._side, function(template: Any)
+		if not self.Done and not hero._gone and not self.Awakened then
+			hero.Make.hold(template)
+			self._spare = template
+		end
+	end)
 	self.effect = hero:Effect(piece, true)
 	if piece.aura then
 		self.aura = hero:Effect(piece.aura, true)
@@ -137,6 +142,7 @@ end
 
 function Awaken:_end()
 	self.Done = true
+	self:_drop()
 	self.effect:Stop()
 	if self._rim then
 		self._rim:Destroy()
@@ -187,6 +193,14 @@ function Awaken:Awake()
 	if not self.Awakened then
 		self.Awakened = true
 		self.hero:Look(self._new, self.hero.Make.ready(self._new, self.hero._far))
+		self:_drop()
+	end
+end
+
+function Awaken:_drop()
+	if self._spare then
+		self.hero.Make.leave(self._spare)
+		self._spare = nil
 	end
 end
 

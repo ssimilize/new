@@ -290,6 +290,13 @@ function Dump:_part(out, rec)
 						else nil,
 				})
 			end
+		elseif kind == "SurfaceAppearance" and c.props.EmissiveMaskContent then
+			-- It glows by itself (core/client/Hero/Live): at strength 3 a paint of 0.56 is as it was painted, and no light, no
+			-- material and no paint of a corner counts. Weaker at night.
+			local colour, much = get(c, "Color"), (get(c, "EmissiveStrength") / 3) ^ (1 / 2.2)
+			part.c = rgb({ R = colour.R * much, G = colour.G * much, B = colour.B * much })
+			part.m, part.r, part.bare = "Neon", 0, true
+			part.tex = self:_picture(c, "ColorMap", "ColorMapContent")
 		elseif kind == "SurfaceAppearance" then
 			part.surface = {
 				c = rgb(get(c, "Color")),

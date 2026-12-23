@@ -5,7 +5,9 @@
 		Fill.part(group, rest) -> MeshPart     baked; its bones hang in it, named "b<number>", without a turn of their own
 		Fill.picture(pixels, side, rest) -> content     a baked picture, RGBA
 		Fill.colour(group) -> Color3           what the paint is multiplied with (Neon is dimmed)
-		Fill.tone(colour, finish) -> r, g, b   a colour as it has to be handed over to look right in the light
+		Fill.tone(colour, finish) -> r, g, b   a colour as it is painted into a picture that glows by itself (core/client/Hero/Live)
+		Fill.lit(colour, finish) -> r, g, b    the same for a baked picture. The engine lights it like plastic, whatever the
+		                                       material says: there it is painted nearly in full
 
 	A part stands where its home joint is: part.CFrame = Figure.warp(now, world, home) * CFrame.new(group.centre).
 	A bone moves by Transform = CFrame.new(-at) * (home's warp):Inverse() * (its own warp) * CFrame.new(at).
@@ -13,7 +15,6 @@
 
 local AssetService = game:GetService("AssetService") :: any
 
-local Finishes = require(script.Parent.Finishes)
 local Glow = require(script.Parent.Parent.Craft.Glow)
 local Shape = require(script.Parent.Parent.Shape)
 
@@ -58,15 +59,16 @@ dim = function(value: number): number
 	return share
 end
 
--- The light from above is a little blue: white would look like ice and skin grey. Paint takes it out again.
 function Fill.tone(value: number, kind: string?): (number, number, number)
+	-- Neon looks as painted at 0.56 and has a soft shine at 0.64 (Craft.Glow), and so does a surface with a glow map of
+	-- strength 3. Between them white stays white, and what is drawn on it can be read.
+	local share = (if kind == "shine" then 0.6 else Glow.PAINT) / 255
+	return value // 65536 * share, value // 256 % 256 * share, value % 256 * share
+end
+
+-- The light from above is a little blue: white would look like ice and skin grey. Paint takes it out again.
+function Fill.lit(value: number, kind: string?): (number, number, number)
 	local r, g, b = value // 65536, value // 256 % 256, value % 256
-	if kind == "shine" or Finishes.matt.material == "Neon" then
-		-- Neon looks as painted at 0.56 and has a soft shine at 0.64 (Craft.Glow). Between them white stays white, and what is
-		-- drawn on it can be read.
-		local share = (if kind == "shine" then 0.6 else Glow.PAINT) / 255
-		return r * share, g * share, b * share
-	end
 	local share = dim(value)
 	if kind == "skin" then
 		share = (0.5 + share * 0.5) / 255
@@ -77,9 +79,9 @@ function Fill.tone(value: number, kind: string?): (number, number, number)
 end
 
 local function fill(mesh: Any, group: Any, rest: () -> ())
-	-- Painted on Neon: the paint is as it is, and only where a picture lies under it (a face) does it dim, because a part with
-	-- a picture does not listen to its Color.
-	local neon = group.painted and group.material == "Neon"
+	-- Painted on Neon: the paint is as it is. Only over a picture (a face) is it made for the light: under a glowing surface
+	-- it counts for nothing, and without one the engine lights the picture.
+	local neon = group.painted and group.material == "Neon" and not group.base
 	local plain = not group.light and not neon
 	-- The skin of a face is in its picture, and a part with a picture does not listen to its own Color: paint does.
 	local all = if group.base then dim(group.base) else nil
@@ -108,8 +110,6 @@ local function fill(mesh: Any, group: Any, rest: () -> ())
 				local share = all or dim(value)
 				share = if skin then 0.5 + share * 0.5 else share
 				colour = Color3.new(colour.R * share, colour.G * share * green, colour.B * share * blue)
-			elseif neon and group.base and value >= 0 then
-				colour = Color3.new(colour.R * Glow.PAINT, colour.G * Glow.PAINT, colour.B * Glow.PAINT)
 			end
 			out[i - a + 1] = colour
 		end

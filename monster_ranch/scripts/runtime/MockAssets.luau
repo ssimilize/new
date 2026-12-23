@@ -25,6 +25,7 @@ local CFrame = require("./FixedCFrame")
 local MockAssets = {}
 
 MockAssets.MAX_LIVE = 8
+MockAssets.MAX_PIXELS = 20 * 1048576 -- of live pictures: 80 MB, as on this PC; world.maxPixels for a smaller device
 
 -- ─── Content that holds an object ───────────────────────────────────────────────────
 
@@ -781,7 +782,12 @@ function MockAssets.install(mock)
 		},
 		methods = {
 			Destroy = function(self)
-				recOf(self).destroyed = true
+				local rec = recOf(self)
+				if not rec.destroyed then
+					rec.destroyed = true
+					rec.world.livePictures -= 1
+					rec.world.livePixels -= rec.extra.width * rec.extra.height
+				end
 			end,
 			ReadPixelsBuffer = function(self, position, size)
 				local image = recOf(self).extra
@@ -948,7 +954,16 @@ function MockAssets.install(mock)
 				if size.X < 1 or size.Y < 1 or size.X > 1024 or size.Y > 1024 then
 					error("EditableImage size must be between 1 and 1024 pixels", 2)
 				end
-				local image, rec = newInstance(recOf(self).world, "EditableImage")
+				local world = recOf(self).world
+				local many = math.floor(size.X) * math.floor(size.Y)
+				if
+					world.livePixels + many > (world.maxPixels or MockAssets.MAX_PIXELS) and not world.server
+				then
+					return nil
+				end
+				world.livePictures += 1
+				world.livePixels += many
+				local image, rec = newInstance(world, "EditableImage")
 				rec.extra = {
 					width = math.floor(size.X),
 					height = math.floor(size.Y),

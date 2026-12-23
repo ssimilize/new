@@ -255,7 +255,16 @@ return function(t, share: number, shares: number)
 							)
 						)
 					end
+					-- Under the surface that glows only pictures count (core/client/Hero/Live).
+					for name, sheet in hero.sheets do
+						if #sheet.flats >= Wear.Sheet.FIELDS then
+							error(#sheet.flats .. " single colours in the picture of the " .. name)
+						end
+					end
 					for _, group in hero.groups do
+						if group.painted and not group.base and not group.sheet then
+							error("no picture holds the colours of " .. group.key)
+						end
 						expect(#group.face // 3 <= 20000).toBe(true)
 						for _, value in group.vertices do
 							if value ~= value or math.abs(value) > 12 then

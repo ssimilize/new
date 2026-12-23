@@ -16,7 +16,8 @@ local LINE = 0.026
 	What is painted has its light and shade in the picture, so the light of the world must not lie over it a second time: with
 	SmoothPlastic a raised arm went grey, because its light turned with it, and the blue of the sky lay on everything seen at a
 	flat angle. Neon at the strength of Fill.tone looks as it was painted, from every side and in every light, like her ink.
-	"SmoothPlastic" here gives the lit hero back; Fill knows both.
+	That holds for Neon without a picture. What is painted in a sheet gets a surface that glows as strongly by itself
+	(core/client/Hero/Live), or the engine would light it like plastic: measured on 23 December 2026.
 ]]
 local PAINT = "Neon"
 
