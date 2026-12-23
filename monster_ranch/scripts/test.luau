@@ -6,6 +6,7 @@
 		lune run scripts/test -- --jobs 3          how many processes at once (default half the cores)
 		lune run scripts/test -- Laws flight/judge single spec files by name
 		lune run scripts/test -- seesaw --trace    failures with their full traceback
+		lune run scripts/test -- seesaw --limit 420   more seconds for a file, on a PC where many work at once
 
 	Every spec file runs in a process of its own (scripts/runtime/worker.luau), the longest first, by the
 	times of the last run (build/test-times.json). A file that dies or runs for more than 180 seconds is
@@ -24,7 +25,7 @@ local task = require("@lune/task")
 local Json = require("./lib/json")
 local Tools = require("./lib/tools")
 
-local TIMEOUT = 180
+local TIMEOUT = 180 -- --limit changes it
 local TIMES = "build/test-times.json"
 
 -- ─── Arguments ──────────────────────────────────────────────────────────────────────
@@ -38,6 +39,9 @@ do
 	while i <= #args do
 		if args[i] == "--jobs" then
 			jobs = math.max(1, math.floor(tonumber(args[i + 1]) or jobs))
+			i += 1
+		elseif args[i] == "--limit" then
+			TIMEOUT = math.max(10, tonumber(args[i + 1]) or TIMEOUT)
 			i += 1
 		elseif args[i] == "--trace" then
 			trace = true
