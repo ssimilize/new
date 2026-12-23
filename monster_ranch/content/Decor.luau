@@ -294,7 +294,7 @@ row("bananas", "Banana trouble", 2, 5, { { "bananas" }, { "peel", 3.4, 0, 3 } })
 row("plunger", "Big red bang", 3, 5, {
 	{ "plunger" },
 	{ "plunger_top", 0, 3, 0, as = "top" },
-	{ "flag", 3.8, 0.2, 0, 0, 0, 0, 0.01 },
+	{ "flag", 3.8, 0.2, 0 },
 })
 row("cloud", "Rain cloud on a string", 2, 4, { { "cloud_peg", as = "peg" }, { "cloud", 0, 6.4, 0 } })
 row(

@@ -1,39 +1,74 @@
--- The galleries of preview/decor_<world>: every piece of a world on grass, three to a picture, a player beside them.
+-- The galleries of preview/decor_<world>: every piece of a world on the ranch's own lawn before its fence, two to a
+-- picture and big in it, a player beside them. `only`: "box,tree", to
+-- look at a few.
 local replicated = game:GetService("ReplicatedStorage")
 local Decor = require(replicated.Content.Decor)
 local Rig = require(script.Parent.Rig)
 
+local FLOOR = 300
+local EACH = 2
+-- Long things are seen from the side.
+local TURN = { toon_snail = 58 }
+
+local function tall(row: any): number
+	local most = 5
+	for _, part in row.parts do
+		most = math.max(most, (part[3] or 0) + 3.5)
+	end
+	return math.max(most, row.tall or 0)
+end
+
+-- What stands around: grass that rolls a little, the fence, some flowers.
+local function set(Kit: any): { any }
+	local ground = Instance.new("Part")
+	ground.Anchored, ground.Size, ground.Position =
+		true, Vector3.new(600, 2, 600), Vector3.new(0, FLOOR - 1.05, 0)
+	ground.Color, ground.Material = Color3.fromHex("7FCF62"), Enum.Material.SmoothPlastic
+	ground.Parent = workspace
+	local names = {}
+	local function put(name: string, x: number, z: number, turn: number?, y: number?)
+		if Kit:Has(name) then
+			Kit:Put(name, CFrame.new(x, FLOOR + (y or 0), z) * CFrame.Angles(0, math.rad(turn or 0), 0))
+			table.insert(names, name)
+		end
+	end
+	put("toon/lawn", 0, 0, 0, -0.14)
+	for i = -4, 4 do
+		put("toon/fence", i * 20, 17, 180)
+	end
+	return names
+end
+
 return function(s: any, world: string, only: string?)
 	local Kit = s.Core.World.Kit
-	local ground = Instance.new("Part")
-	ground.Anchored, ground.Size, ground.Position = true, Vector3.new(400, 2, 400), Vector3.new(0, 299, 0)
-	ground.Color, ground.Material = Color3.fromHex("8EDB6A"), Enum.Material.SmoothPlastic
-	ground.Parent = workspace
 	s.Core.Stage.World("toon", 0)
+	Kit:Ready(set(Kit), 60)
 	local rows = {}
 	for _, row in Decor.List do
-		if row.world == world and (not only or string.find(only, row.id, 1, true)) then
+		if
+			row.world == world
+			and (not only or table.find(string.split(only, ","), string.match(row.id, "_(.+)$") :: string))
+		then
 			table.insert(rows, row)
 		end
 	end
-	for first = 1, #rows, 3 do
+	for first = 1, #rows, EACH do
 		local made, names, label = {}, {}, {}
-		local width, tall = 0, 9
-		for i = first, math.min(first + 2, #rows) do
+		local last = math.min(first + EACH - 1, #rows)
+		local width, high = 0, 0
+		for i = first, last do
 			width += rows[i].size * 2 + 1
-			for _, part in rows[i].parts do
-				tall = math.max(tall, (part[3] or 0) + 4)
-			end
-			tall = math.max(tall, rows[i].tall or 0)
+			high = math.max(high, tall(rows[i]))
 		end
 		local x = -width / 2
-		for i = first, math.min(first + 2, #rows) do
+		for i = first, last do
 			local row = rows[i]
 			x += row.size + 0.5
+			local turn = TURN[row.id] or (if i == first then 16 else -14)
 			local things, list = Rig.Put(
 				Kit,
 				row.id,
-				CFrame.new(-x, 300, 0) * CFrame.Angles(0, math.rad(180 - x * 1.2 + 24), 0)
+				CFrame.new(-x, FLOOR, 0) * CFrame.Angles(0, math.rad(180 + turn - x * 1.1), 0)
 			)
 			x += row.size + 0.5
 			for _, thing in things do
@@ -42,12 +77,17 @@ return function(s: any, world: string, only: string?)
 			table.move(list, 1, #list, #names + 1, names)
 			table.insert(label, row.name)
 		end
-		local avatar = s:Avatar(CFrame.new(width / 2 + 1, 303, -4) * CFrame.Angles(0, math.rad(-20), 0))
+		local avatar =
+			s:Avatar(CFrame.new(width / 2 + 0.6, FLOOR + 3, 1.5) * CFrame.Angles(0, math.rad(-28), 0))
 		Kit:Ready(names, 60)
-		local far = math.max(26, width * 0.92)
+		-- As close as the wider of width and height allows; a little from above.
+		local far = math.max(width * 0.98 + 3, high * 2.05)
 		s:Camera(
-			CFrame.lookAt(Vector3.new(0, 300 + far * 0.3, -far), Vector3.new(0, 300 + far * 0.16, 0)),
-			35
+			CFrame.lookAt(
+				Vector3.new(0.6, FLOOR + high * 0.5 + far * 0.2, -far),
+				Vector3.new(0.6, FLOOR + high * 0.45, 0)
+			),
+			30
 		)
 		s:Step(0.2)
 		s:Shot(table.concat(label, ", "))
