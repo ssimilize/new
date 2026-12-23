@@ -3,23 +3,19 @@ local Plush = require(script.Parent.Parent.Plush)
 
 local PINK, MINT, BUTTER, LILAC = Plush.PINK, Plush.MINT, Plush.BUTTER, Plush.LILAC
 local CREAM, BERRY, SKY, CORAL = Plush.CREAM, Plush.BERRY, Plush.SKY, Plush.CORAL
-local FUR, BELLY = 0xC98B5C, 0xF6DDB4
+local GINGER, TABBY = 0xF5A565, 0xDB7B3E
+local FUR, BELLY = 0xCDA077, 0xFFEFD6
 
+-- The bear's head without its ears: a ball stuffed too full, a muzzle of paler cloth.
 local function bearHead(Shape: any)
-	return Plush.cushion(Shape, 92, 80, 74, FUR, 2.3, 4)
-		:Move(0, 66, -34)
-		:Add(Plush.cushion(Shape, 42, 30, 24, BELLY, 2.2, 3), 0, 54, 4)
+	return Plush.cushion(Shape, 108, 92, 84, FUR, 2.2, 4)
+		:Move(0, 72, -36)
+		:Add(Plush.cushion(Shape, 46, 34, 30, BELLY, 2.1, 3), 0, 54, 2)
 end
 
--- His face, a thing of its own at the same place as he.
-local function bearFace(options: any)
-	return Plush.mask(bearHead, 0, 74, 14, options)
-end
-
--- She who sleeps under the quilt, without face and cap.
+-- She who sleeps under the quilt, without face, ears and cap: a rabbit.
 local function sleeperHead(Shape: any)
-	return Plush.cushion(Shape, 104, 92, 78, LILAC, 2.3, 4)
-		:Add(Plush.cushion(Shape, 40, 28, 24, CREAM, 2.2, 3), 0, -12, 34)
+	return Plush.cushion(Shape, 108, 94, 80, CREAM, 2.2, 5)
 end
 
 -- A box with a round hole of radius 47 through it, half of it: the front, 150 across. Outline as fields would tear, so it is laid
@@ -119,57 +115,98 @@ return {
 		)
 	end,
 
-	-- The bear, sitting, 190 high; the origin is in the middle of his chest, on its skin. He looks to +z. He has no eyes yet.
+	-- The bear, sitting, 200 high; the origin is in the middle of his chest, on its skin. He looks to +z and cannot believe that
+	-- somebody comes.
 	["plush/bear"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local body = Plush.cushion(Shape, 104, 116, 84, FUR, 2.3, 4):Move(0, -20, -42)
-			body:Add(Plush.cushion(Shape, 66, 74, 24, BELLY, 2.3, 3), 0, -26, -10)
-			local head = bearHead(Shape)
+			local body = Plush.cushion(Shape, 108, 118, 88, FUR, 2.2, 3):Move(0, -20, -44)
+			body:Add(Plush.cushion(Shape, 70, 78, 26, BELLY, 2.2, 3), 0, -24, -11)
+			body:Add(bearHead(Shape))
 			for _, side in { -1, 1 } do
-				head:Add(Plush.cushion(Shape, 32, 32, 16, FUR, 2.1, 3), side * 38, 102, -36)
-				head:Add(Plush.dome(Shape, 20, 20, 4, PINK, 10), side * 38, 102, -28)
+				body:Add(Shape.ball(Vector3.new(38, 38, 20), 3):Paint(FUR):Soft(180), side * 42, 112, -38)
 				body:Add(
-					Plush.limb(
-						Shape,
-						{ { side * 30, -62, -34 }, { side * 46, -70, -4 }, { side * 50, -66, 22 } },
-						19,
-						FUR,
-						8
+					Shape.ball(Vector3.new(25, 25, 10), 2):Paint(0xF7B6A0):Soft(180),
+					side * 42,
+					112,
+					-30
+				)
+				body:Add(
+					Shape.tube(
+						{ { side * 30, -62, -34 }, { side * 46, -68, -2 }, { side * 50, -64, 24 } },
+						function(t)
+							return 19 + 5 * t
+						end,
+						{ sides = 10, smooth = 0, cap = "round", colour = FUR, soft = 180 }
 					)
 				)
-				body:Add(Plush.dome(Shape, 26, 28, 5, BELLY, 10), side * 50, -66, 40)
+				body:Add(Shape.ball(Vector3.new(34, 36, 12), 2):Paint(BELLY):Soft(180), side * 51, -63, 43)
 			end
-			body:Add(head)
-			local front = Plush.dome(Shape, 16, 11, 7, Plush.INK, 9):Move(0, 63, 14)
 			-- The patch where somebody hugged him through.
-			front:Add(
-				Shape.slab({ { 11, -10 }, { 10, 11 }, { -11, 10 }, { -10, -11 } }, 4, { colour = BERRY })
-					:Turn(0, 30, 8),
-				38,
-				-14,
-				-6
-			)
-			return Plush.done(make, body, front, { unit = 110, stitch = 0.075, fine = 0.6 })
+			local pieces = make.Craft.plush(body, {
+				unit = 110,
+				stitch = 0.085,
+				depth = 0.03,
+				fine = 0.6,
+				thread = 0xFFE3BC,
+				seams = {
+					function(x, y, z)
+						return if y > -70 and math.abs(x) < 53 then z + 42 + 3 * math.sin(y * 0.05) else 60
+					end,
+				},
+				face = {
+					cute = true,
+					cell = 0.72,
+					y = 77,
+					size = 27,
+					apart = 0.98,
+					mouth = "smile",
+					wide = 0.62,
+					drop = 1.04,
+					muzzle = 0,
+					jaw = 0,
+					lashes = false,
+					iris = 0x6B3E1E,
+					cheeks = 0xF58A78,
+					skin = FUR,
+					look = { 0, -0.2 },
+				},
+			})
+			local out = pieces[1].shape
+			local nose = Shape.ball(Vector3.new(17, 11.5, 9), 3):Paint(Plush.INK):Soft(180)
+			nose:Add(Shape.ball(Vector3.new(5, 2.6, 2), 2):Paint(0xB9A6C9):Soft(180), -3, 3.2, 3.6)
+			Plush.on(bearHead(Shape), nose, 0, 61, out, 1)
+			local patch = Shape.slab(
+				{ { 11, -10 }, { 10, 11 }, { -11, 10 }, { -10, -11 } },
+				3,
+				{ puff = 2, rings = 1, colour = BERRY }
+			):Turn(0, 26, 8)
+			out:Add(patch, 38, 4, -5)
+			return pieces
 		end,
 	},
-	["plush/bear_awake"] = bearFace({
-		apart = 1.25,
-		mouth = "cat",
-		wide = 1.2,
-		drop = 1.7,
-		look = { 0, -0.5 },
-		cheeks = PINK,
-	}),
-	["plush/bear_happy"] = bearFace({
-		apart = 1.25,
-		sleep = true,
-		mouth = "laugh",
-		wide = 1.2,
-		drop = 1.7,
-		cheeks = CORAL,
-	}),
+	-- When somebody is in his arms he shuts his eyes: two lids that lie over the open ones, at the place of the bear.
+	["plush/bear_shut"] = function(make)
+		local Shape = make.Shape
+		local head, out = bearHead(Shape), Shape.new()
+		for _, side in { -1, 1 } do
+			local x = side * 26.5
+			local z = head:Front(x, 77) or 0
+			local lid = Shape.ball(Vector3.new(34, 34, 26), 4):Paint(FUR):Soft(180):Move(x, 77, z - 1)
+			out:Add(lid)
+			local arc = {}
+			for i = 0, 6 do
+				local u = i / 3 - 1
+				local ax, ay = x + u * 11, 74 + 8 * (1 - u * u)
+				arc[i + 1] = { ax, ay, (lid:Front(ax, ay) or z) + 0.7 }
+			end
+			out:Add(
+				Shape.tube(arc, 1.7, { sides = 6, smooth = 1, cap = "round", colour = Plush.INK, soft = 180 })
+			)
+		end
+		return Plush.plain(make, out)
+	end,
 	-- His arm: from the shoulder at the origin forward (+z) and around to -x, where the two paws meet. The other one is turned over.
 	["plush/bear_arm"] = {
 		landmark = true,
@@ -179,7 +216,7 @@ return {
 				Shape,
 				{ { 0, 0, 0 }, { 14, -2, 36 }, { 6, 0, 78 }, { -26, 0, 102 }, { -48, 0, 104 } },
 				function(t)
-					return 17 - 2.5 * math.sin(t * math.pi)
+					return 19 - 2 * math.sin(t * math.pi)
 				end,
 				FUR,
 				9
@@ -194,8 +231,9 @@ return {
 			end
 			return Plush.done(make, arm, nil, {
 				unit = 90,
-				stitch = 0.08,
+				stitch = 0.045,
 				fine = 0.8,
+				thread = 0xFFE3BC,
 				seams = {
 					function(_, y)
 						return y
@@ -302,68 +340,127 @@ return {
 		return Plush.plain(make, sock, face)
 	end,
 
-	-- Who sleeps under the quilt: she wears a nightcap and has never seen the sky, only felt it. A head of 104 on a
-	-- pillow of 190, looks to +z; her faces are things of their own.
+	-- Who sleeps under the quilt: a rabbit with a nightcap, she has never seen the sky, only felt it. A head of 108 on a
+	-- pillow of 190, looks to +z; her closed eyes and her open ones are things of their own.
 	["plush/sleeper"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
 			local head = sleeperHead(Shape)
 			for _, side in { -1, 1 } do
-				head:Add(Plush.cushion(Shape, 34, 36, 18, LILAC, 2.1, 3), side * 44, 38, -4)
+				-- Long ears that lie on the pillow, rose inside.
+				local ear = Shape.slab(
+					Shape.Outline.smooth(
+						{ { -11, 0 }, { -17, 34 }, { -13, 62 }, { 0, 74 }, { 13, 62 }, { 17, 34 }, { 11, 0 } },
+						2
+					),
+					6,
+					{ puff = 6, rings = 2, colour = CREAM }
+				):Soft(180)
+				ear:Add(Shape.ball(Vector3.new(19, 52, 9), 3):Paint(PINK):Soft(180), 0, 38, 8.4)
+				head:Add(ear:Turn(0, 0, -side * 52), side * 36, 24, -12)
 			end
-			local cap = Shape.lathe(
-				{ { 0, 84 }, { 5, 78 }, { 20, 44 }, { 42, 8 }, { 46, 0 }, { 44, -6 }, { 0, -4 } },
-				{ sides = 14, smooth = 1, colour = BERRY }
+			local cap = Shape.tube(
+				{ { 0, 34, -8 }, { 2, 56, -8 }, { 14, 78, -6 }, { 34, 86, 2 }, { 50, 76, 10 } },
+				function(t)
+					return 40 - 33 * t ^ 0.8
+				end,
+				{ sides = 14, smooth = 2, colour = 0xFFDC8C, soft = 180 }
 			)
-			cap:Split(function(_, y)
-				return 10 - y
-			end, CREAM)
-			cap:Bend(70, 0)
-			head:Add(cap, 0, 38, 0)
-			local face = Plush.dome(Shape, 15, 10, 6, Plush.INK, 9):Move(0, -4, 45)
-			local pillow = Plush.cushion(Shape, 190, 116, 44, CREAM, 3.6, 4):Move(0, -4, -46)
-			for k = 0, 3 do
-				local sx, sy = if k % 2 == 0 then 1 else -1, if k < 2 then 1 else -1
-				pillow:Add(Plush.pompom(Shape, 20, BUTTER, k, 2), sx * 92, -4 + sy * 54, -46)
+			head:Add(cap)
+			local rim = {}
+			for i = 0, 15 do
+				local a = i / 16 * 2 * math.pi
+				rim[i + 1] = { math.cos(a) * 41, 36, math.sin(a) * 34 - 6 }
 			end
-			return Plush.plain(make, head:Add(pillow), face)
+			head:Add(
+				Shape.tube(rim, 7, { closed = true, sides = 7, smooth = 0, colour = Plush.WHITE, soft = 180 })
+			)
+			head:Add(Plush.pompom(Shape, 19, Plush.WHITE, 3, 3), 54, 68, 12)
+			local pillow = Plush.cushion(Shape, 196, 122, 46, PINK, 3, 4):Move(0, 4, -48)
+			local out = Plush.plain(make, head:Add(pillow))
+			local face = Shape.new()
+			for _, side in { -1, 1 } do
+				Plush.on(
+					sleeperHead(Shape),
+					Shape.ball(Vector3.new(19, 14, 6), 2):Paint(0xF9A3B8):Soft(180):Minor(),
+					side * 32,
+					-12,
+					face
+				)
+			end
+
+			out[1].shape:Add(face)
+			return out
 		end,
 	},
-	["plush/sleeper_nap"] = Plush.mask(
-		sleeperHead,
-		0,
-		10,
-		20,
-		{ apart = 1.15, sleep = true, mouth = "o", wide = 0.7, drop = 1.6, cheeks = PINK }
-	),
-	["plush/sleeper_wake"] = Plush.mask(
-		sleeperHead,
-		0,
-		10,
-		22,
-		{ apart = 1.05, mouth = "laugh", wide = 0.8, drop = 1.35, cheeks = CORAL, look = { 0, 0.3 } }
-	),
-	-- Her feet, which are too long for the blanket: one of them, 90 long, sole to +z, toes up. They wiggle.
+	["plush/sleeper_nap"] = function(make)
+		local Shape = make.Shape
+		return Plush.plain(
+			make,
+			Plush.asleep(
+				Shape,
+				sleeperHead(Shape),
+				Shape.new(),
+				{ y = 4, size = 28, cheeks = false, nose = 0xE0568A }
+			)
+		)
+	end,
+	["plush/sleeper_wake"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local head = sleeperHead(Shape)
+			local eyes = make.Craft.Faces
+				.carve(head, {
+					cute = true,
+					y = 5,
+					size = 31,
+					apart = 0.8,
+					sink = 0.2,
+					lid = 0,
+					ring = 0.3,
+					lashes = false,
+					pupil = 0.62,
+					mouth = false,
+					iris = 0x4E86E6,
+				})
+				.finish(Shape.new())
+			local plain = sleeperHead(Shape)
+			Plush.on(plain, Shape.ball(Vector3.new(13, 9, 8), 2):Paint(0xE0568A):Soft(180), 0, -9, eyes, 1)
+			Plush.on(plain, Plush.mouth(Shape, 22, 15), 0, -18, eyes, 1.4)
+			return { make.Craft.piece(eyes, "Snow") }
+		end,
+	},
+	-- Her feet, which are too long for the blanket: one of them in its sock, 90 long, sole to +z, toes up. It wiggles.
 	["plush/foot"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local foot = Plush.cushion(Shape, 46, 74, 30, LILAC, 2.4, 3):Move(0, 30, 0)
-			foot:Add(Plush.limb(Shape, { { 0, 4, -8 }, { 0, 0, -44 }, { 0, -4, -80 } }, 19, LILAC, 8))
-			local front = Plush.dome(Shape, 32, 38, 5, PINK, 11):Move(0, 20, 13)
-			for i = -1, 1 do
-				foot:Add(Shape.ball(18, 2):Paint(LILAC), i * 15, 66 - math.abs(i) * 4, 2)
-				front:Add(Plush.dome(Shape, 11, 11, 3, PINK, 8), i * 15, 65 - math.abs(i) * 4, 10)
-			end
-			-- A hole in the sock would have been worse.
-			front:Add(
-				Shape.slab({ { 7, -6 }, { 6, 7 }, { -7, 6 }, { -6, -7 } }, 2.4, { colour = BUTTER }),
-				9,
-				44,
-				15
+			local sock = Shape.tube(
+				{ { 0, 0, -84 }, { 0, 0, -56 }, { 0, 0, -28 }, { 0, 5, -4 }, { 0, 28, 5 }, { 0, 54, 2 } },
+				function(t)
+					return 18 + 5 * math.sin(math.clamp(t * 1.2 - 0.3, 0, 1) * math.pi)
+				end,
+				{ sides = 12, smooth = 3, cap = "round", colour = 0x7DB6EC, soft = 180 }
 			)
-			return Plush.plain(make, foot, front)
+			-- A cap for the toes.
+			sock:Split(function(_, y)
+				return y - 46
+			end, CREAM)
+			-- A hole in it would have been worse.
+			sock:Add(
+				Shape.slab(
+					{ { 8, -7 }, { 7, 8 }, { -8, 7 }, { -7, -8 } },
+					3,
+					{ puff = 2, rings = 1, colour = BUTTER }
+				)
+					:Turn(0, 0, 12),
+				3,
+				26,
+				25
+			)
+			return Plush.plain(make, sock)
 		end,
 	},
 	-- One arm of the mobile with felt stars on threads; it hangs from the quilt and turns. 90 across, 60 high, top at 0.
@@ -474,62 +571,104 @@ return {
 			return Plush.plain(make, thing, face:Minor())
 		end,
 	},
-	-- The cat, awake: her head, 100 across, front +z. Everything about her is pupils.
+	-- The cat, awake: her head, 104 across, front +z. Everything about her is pupils.
 	["plush/cat"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local head = Plush.cushion(Shape, 100, 82, 80, CORAL, 2.3, 4)
-			for _, side in { -1, 1 } do
-				for _, row in { { 24, 0, CORAL }, { 15, 5, PINK } } do
-					head:Add(
-						Shape.lathe(
-							{ { 0, row[1] * 1.7 }, { row[1] * 0.9, 0 }, { 0, 0 } },
-							{ sides = 7, colour = row[3] }
-						)
-							:Scale(1, 1, 0.5)
-							:Turn(0, 0, -side * 18),
-						side * 31,
-						28,
-						row[2]
-					)
-				end
+			local function skull(): any
+				return Plush.cushion(Shape, 104, 84, 80, GINGER, 2.2, 5)
 			end
-			local face = Plush.face(Shape, head, 0, 4, 27, {
-				apart = 0.78,
-				mouth = "cat",
-				nose = BERRY,
-				pupil = 0.82,
-				drop = 0.72,
-				wide = 0.8,
-				cheeks = PINK,
-				sides = 13,
+			local head = skull()
+			-- Stripes on the crown, as somebody sewed them on.
+			for i = -1, 1 do
+				local line = {}
+				for k = 0, 3 do
+					local x, y = i * (15 - k * 1.2), 27 + k * 4
+					line[k + 1] = { x, y, (head:Front(x, y) or 20) + 0.4 }
+				end
+				head:Add(Shape.tube(line, function(t)
+					return 1.2 + 2.6 * math.sin(math.clamp(t, 0.08, 0.92) * math.pi)
+				end, { sides = 6, smooth = 1, cap = "round", colour = TABBY, soft = 180 }):Minor())
+			end
+			for _, side in { -1, 1 } do
+				for _, row in { { 1, 0, GINGER }, { 0.6, 6, 0xF9A8B4 } } do
+					local k = row[1]
+					local ear = Shape.slab(
+						Shape.Outline.smooth({
+							{ -17 * k, -10 * k },
+							{ -11 * k, 13 * k },
+							{ 0, 28 * k },
+							{ 11 * k, 13 * k },
+							{ 17 * k, -10 * k },
+						}, 2),
+						5 * k,
+						{ puff = 5 * k, rings = if k == 1 then 2 else 1, colour = row[3] }
+					):Soft(180)
+					head:Add(ear:Turn(-6, 0, side * -20), side * 34, 39, row[2] - 8)
+				end
+				head:Add(Plush.cushion(Shape, 26, 20, 18, CREAM, 2.1, 3), side * 10, -17, 33)
+			end
+			local out = Plush.plain(make, head)
+			local body = out[1].shape
+			make.Craft.Faces.put(body, {
+				y = 6,
+				size = 33,
+				apart = 0.8,
+				sides = 18,
+				lid = 0,
+				lashes = false,
+				pupil = 0.8,
+				mouth = false,
+				iris = 0x3FB48A,
+				cheeks = false,
+				lash = TABBY,
 			})
+			local front = skull():Add(Plush.cushion(Shape, 40, 20, 18, CREAM, 2.1, 3), 0, -17, 33)
+			Plush.on(front, Shape.ball(Vector3.new(12, 8, 7), 2):Paint(0xE0568A):Soft(180), 0, -8, body, 0.6)
+			local line = {}
+			for i = 0, 8 do
+				local u = i / 4 - 1
+				line[i + 1] = { u * 11, 1.4 - 4.6 * math.abs(math.sin(u * math.pi)), 0 }
+			end
+			Plush.on(
+				front,
+				Shape.tube(line, 1.3, { sides = 5, cap = "round", colour = Plush.INK, soft = 180 }):Minor(),
+				0,
+				-15,
+				body,
+				1
+			)
 			for _, side in { -1, 1 } do
 				for k = 0, 1 do
-					face:Add(
+					body:Add(
 						Plush.thread(
 							Shape,
-							{ { side * 34, -12 - k * 7, 28 }, { side * 66, -6 - k * 14, 30 } },
-							0.8,
-							CREAM
+							{ { side * 24, -14 - k * 6, 36 }, { side * 58, -9 - k * 12, 32 } },
+							0.9,
+							Plush.WHITE
 						)
 					)
 				end
 			end
-			return Plush.plain(make, head, face)
+			return out
 		end,
 	},
 	-- Her paw with a bit of arm, 100 long: the paw at the origin, its pads to +z, the arm towards -y.
 	["plush/paw"] = function(make)
 		local Shape = make.Shape
-		local paw = Plush.cushion(Shape, 38, 34, 24, CREAM, 2.3, 3)
-		paw:Add(Plush.limb(Shape, { { 0, -8, -3 }, { 2, -46, -8 }, { 0, -96, -6 } }, 14, CORAL, 7))
-		local pads = Plush.dome(Shape, 18, 14, 4, PINK, 9):Move(0, -4, 11)
+		local arm = Shape.tube({ { 0, -96, -8 }, { 2, -46, -9 }, { 0, -6, -4 } }, function(t)
+			return 21 - 5 * t
+		end, { sides = 11, smooth = 5, cap = "round", colour = GINGER, soft = 180 })
+		arm:Paint(TABBY, function(_, y)
+			return y < -26 and math.floor(-y / 10) % 2 == 0
+		end)
+		local paw = Plush.cushion(Shape, 42, 36, 27, CREAM, 2.2, 3)
+		local pads = Plush.dome(Shape, 18, 14, 4, 0xF9A8B4, 10):Move(0, -4, 12.4)
 		for i = -1, 1 do
-			paw:Add(Shape.ball(15, 1):Paint(CREAM):Soft(180), i * 12, 15 - math.abs(i) * 3, 3)
-			pads:Add(Plush.dome(Shape, 8, 8, 3, PINK, 6), i * 11, 13 - math.abs(i) * 3, 10)
+			paw:Add(Shape.ball(17, 2):Paint(CREAM):Soft(180), i * 12.5, 15 - math.abs(i) * 3, 3)
+			pads:Add(Plush.dome(Shape, 8, 8, 3, 0xF9A8B4, 7), i * 11.5, 14 - math.abs(i) * 3, 10.6)
 		end
-		return Plush.plain(make, paw, pads)
+		return Plush.plain(make, arm:Add(paw), pads)
 	end,
 }

@@ -22,10 +22,9 @@ return function(s)
 	s.Core.Stage.World("plush", 0)
 	local V = Vector3.new
 	shot("tower", {
-		{ "tower", -55, -50 },
-		{ "tower_smile", -55, -50 },
-		{ "tower", 60, -50 },
-		{ "tower_nap", 60, -50 },
+		{ "pal_pig", -90, -50 },
+		{ "pal_sheep", 30, -50 },
+		{ "sheep_nap", 30, -50 },
 		{ "knitting", 170, -20 },
 		{ "needle", 150, 30, 0, 0 },
 	}, V(60, -30, 230), V(60, 5, 0), 60)
@@ -49,16 +48,16 @@ return function(s)
 	shot("islands", {
 		{ "isle_hat", -48 },
 		{ "isle_cap", 0 },
-		{ "isle_stool", 50 },
+
 		{ "tree", -52, 0, -4 },
 		{ "flowers", -40, 0, 8 },
 		{ "spool", 0, 0, -2 },
 		{ "cloud", 22, 30, -20 },
-		{ "bunny", 50, 0, 6 },
+		{ "bunny", 6, 0, 8 },
 	}, V(0, -26, 92), V(0, -4, 0), 66)
 	shot(
 		"far things",
-		{ { "hill", -80, 0, 0, 20 }, { "sun", 50, 20, 0, -12 }, { "lamp", 130, 0, 20, -20, 1.4 } },
+		{ { "hill", -80, 0, 0, 20 }, { "pal_chick", 50, -30, 0, -12 }, { "lamp", 130, 0, 20, -20, 1.4 } },
 		V(20, 0, 190),
 		V(20, 12, 0),
 		66
@@ -72,9 +71,9 @@ return function(s)
 	}, V(8, 9, 46), V(8, 8, 0), 62)
 	shot("more folk", {
 		{ "caterpillar", -20, 0, 0, 40 },
-		{ "octopus", 0, 10, 0 },
+
 		{ "mouse", 13, 0, 0 },
-		{ "moth", 28, 8, 0, -10 },
+
 		{ "duck", 42, 0, 0, -30 },
 	}, V(8, 9, 46), V(9, 8, 0), 62)
 	shot("whale, sock, needle", {
@@ -85,9 +84,9 @@ return function(s)
 	}, V(10, 8, 78), V(10, 8, 0), 62)
 	shot("bear", {
 		{ "bear", -100, 0, 0, 14 },
-		{ "bear_awake", -100, 0, 0, 14 },
+
 		{ "bear", 90, 0, 0, -6 },
-		{ "bear_happy", 90, 0, 0, -6 },
+		{ "bear_shut", 90, 0, 0, -6 },
 		{ "bear_arm", 146, 14, -30, 0 },
 	}, V(0, -10, 290), V(0, 14, 0), 62)
 	shot(

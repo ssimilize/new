@@ -102,10 +102,10 @@ local List: { World } = {
 		star = 8,
 		hazard = "yarn",
 		sky = {
-			top = rgb(0x8CCBF2),
-			horizon = rgb(0xFDE8F4),
-			haze = rgb(0xFFF6EC),
-			sun = rgb(0xFFF1DC),
+			top = rgb(0x4FA6EC),
+			horizon = rgb(0xFBE6EA),
+			haze = rgb(0xE4EFFA),
+			sun = rgb(0xFFF0D8),
 			night = 0,
 		},
 		colours = {

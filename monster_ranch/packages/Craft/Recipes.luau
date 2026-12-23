@@ -32,7 +32,7 @@ Recipes.LANDMARK = 6000
 Recipes.WORLD = 60000
 -- Exceptions, by the world's name: its giants have carved faces (Craft.Faces.carve), 2500 triangles each where a flat one has
 -- 700. In return fewer things stand there: never more than 45,000 of them in one picture (tests/crowd.spec of each).
-Recipes.CARVED = { clay = 80000, foil = 75000 }
+Recipes.CARVED = { clay = 80000, plush = 72000, foil = 75000 }
 Recipes.PLAIN = 12
 
 -- What one system may make for one world.

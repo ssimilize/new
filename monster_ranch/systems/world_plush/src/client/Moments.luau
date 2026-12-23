@@ -6,6 +6,7 @@
 type Any = any
 
 local TAU = 2 * math.pi
+local AWAY = CFrame.new(0, -4000, 0)
 
 local Moments = {}
 
@@ -99,7 +100,7 @@ local bear = {
 		data.bear = CFrame.lookAt(chest, chest - front, up)
 		place:Clear(chest + out * 40, 150)
 		place:Put("plush/bear", data.bear, { scale = BEAR, shadow = false })
-		data.face = place:Put("plush/bear_awake", data.bear, { scale = BEAR, shadow = false })
+		data.shut = place:Put("plush/bear_shut", AWAY, { scale = BEAR, shadow = false })
 		data.arms = {
 			place:Put("plush/bear_arm", data.bear, { scale = ARMS, shadow = false }),
 			place:Put("plush/bear_arm", data.bear, { scale = ARMS, shadow = false }),
@@ -111,8 +112,9 @@ local bear = {
 		end
 		local data = at.data
 		local happy = since > -0.12 and since < 3.5
-		if happy ~= (data.face.Name == "plush/bear_happy") then
-			data.face = place:Swap(data.face, if happy then "plush/bear_happy" else "plush/bear_awake")
+		if happy ~= (data.happy == true) then
+			data.happy = happy
+			data.shut:PivotTo(if happy then data.bear else AWAY)
 			if happy then
 				place.Stage.Fx:Burst("hearts", (data.bear * CFrame.new(0, 40, 40)).Position, { size = 9 })
 			end
@@ -244,7 +246,6 @@ local mobile = {
 
 -- Something is there in the dark. Then somebody finds the switch.
 local LIGHT = -0.9
-local AWAY = CFrame.new(0, -4000, 0)
 local dark = {
 	build = function(place: Any, _: Any, at: Any)
 		local data = at.data

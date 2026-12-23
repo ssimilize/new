@@ -18,32 +18,17 @@ local SOON = 0.6 -- seconds before the flyer is there: at the floor the picture 
 
 -- Who is on it: name, angle in turns from the zip, radius, scale, yaw in degrees.
 local ABOVE = {
-	{ "plush/tree", 0.1, 292, 3.4, 0 },
-	{ "plush/tree", 0.13, 270, 2.4, 0 },
-	{ "plush/spool", 0.21, 276, 2.6, 40 },
-	{ "plush/flowers", 0.29, 262, 5, 0 },
-	{ "plush/tree", 0.42, 288, 3.8, 0 },
-	{ "plush/flowers", 0.5, 280, 5.4, 160 },
-	{ "plush/spool", 0.7, 286, 2.2, 200 },
-	{ "plush/tree", 0.92, 284, 3, 0 },
-	{ "plush/bunny", 0.17, 224, 3, 140 },
-	{ "plush/duck", 0.34, 232, 3.4, 60 },
-	{ "plush/elephant", 0.62, 240, 3.2, -90 },
-	{ "plush/bunny", 0.3, 112, 3, 0 },
-	{ "plush/flowers", 0.56, 110, 4, 0 },
+	{ "plush/tree", 0.11, 288, 3.4, 0 },
+	{ "plush/bunny", 0.17, 228, 3.2, 140 },
+	{ "plush/spool", 0.32, 282, 2.6, 40 },
+	{ "plush/tree", 0.46, 288, 3.8, 0 },
+	{ "plush/elephant", 0.6, 240, 3.4, -90 },
+	{ "plush/tree", 0.9, 284, 3, 0 },
 }
--- Who hangs below it. drop = studs below the quilt.
+-- Who hangs below it. drop = studs below the quilt. Few: from below the cloth itself is the picture.
 local BELOW = {
-	{ "plush/octopus", 0.945, 292, 2.4, 0, 40 },
-	{ "plush/mobile", 0.84, 262, 0.9, 20, 12 },
-	{ "plush/lamp", 0.78, 214, 1, 200, 88 },
-	{ "plush/octopus", 0.7, 262, 3.2, 60, 56 },
-	{ "plush/mobile", 0.6, 236, 1.1, 0, 12 },
-	{ "plush/lamp", 0.5, 262, 1.2, 180, 104 },
-	{ "plush/octopus", 0.4, 220, 2.8, 0, 44 },
-	{ "plush/mobile", 0.27, 250, 1, 50, 12 },
-	{ "plush/lamp", 0.17, 262, 1, 150, 88 },
-	{ "plush/octopus", 0.08, 218, 3, 180, 48 },
+
+	{ "plush/mobile", 0.5, 236, 1.3, 0, 12 },
 }
 
 local Quilt = {}

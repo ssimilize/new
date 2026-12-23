@@ -128,14 +128,22 @@ function Plush.eye(Shape: Any, size: number, options: any?): Any
 	local look = o.look or { 0, 0 }
 	local out = Plush.dome(Shape, size, size, size * 0.14, o.white or Plush.WHITE, o.sides or 10)
 	local pupil = size * (o.pupil or 0.62)
-	local x, y = look[1] * size * 0.15, look[2] * size * 0.15
-	out:Add(Plush.dome(Shape, pupil, pupil, size * 0.26, Plush.INK, 9), x, y, size * 0.08)
+	local x, y = look[1] * size * 0.13, look[2] * size * 0.13
 	out:Add(
-		Plush.dome(Shape, pupil * 0.34, pupil * 0.34, size * 0.06, 0xFFFFFF, 5),
-		x - pupil * 0.18,
-		y + pupil * 0.2,
-		size * 0.29
+		Plush.dome(Shape, pupil * 1.26, pupil * 1.26, size * 0.2, o.iris or 0x5B7BE0, 10),
+		x,
+		y,
+		size * 0.07
 	)
+	out:Add(Plush.dome(Shape, pupil, pupil, size * 0.2, Plush.INK, 9), x, y, size * 0.13)
+	for _, lamp in { { -0.2, 0.22, 0.36 }, { 0.2, -0.2, 0.17 } } do
+		out:Add(
+			Plush.dome(Shape, pupil * lamp[3], pupil * lamp[3], size * 0.06, 0xFFFFFF, 5),
+			x + pupil * lamp[1],
+			y + pupil * lamp[2],
+			size * 0.29
+		)
+	end
 	return out
 end
 
@@ -284,6 +292,84 @@ function Plush.mask(fn: (any) -> any, x: number, y: number, size: number, option
 		end
 		return Plush.plain(make, eyes, Plush.face(Shape, body, x, y, size, options))
 	end
+end
+
+-- A face asleep, sewn onto the front of `head` with thick thread and laid into `into`: two arcs with lashes, a nose, a mouth like a
+-- small w, two round cheeks. x, y = the middle between the eyes; size = how wide one eye is; apart = of an eye from the middle.
+-- happy = the arcs the other way up, without lashes: somebody who laughs.
+function Plush.asleep(Shape: Any, head: Any, into: Any, o: any): Any
+	local k = o.size / 18
+	local x, y = o.x or 0, o.y
+	local apart = o.apart or 15 * k
+	for _, side in { -1, 1 } do
+		local eye
+		if o.happy then
+			eye = Shape.tube({
+				{ -8 * k, -3 * k, 0 },
+				{ -4.4 * k, 2 * k, 0 },
+				{ 0, 4 * k, 0 },
+				{ 4.4 * k, 2 * k, 0 },
+				{ 8 * k, -3 * k, 0 },
+			}, 1.6 * k, { sides = 6, smooth = 1, cap = "round", colour = Plush.INK, soft = 180 })
+		else
+			eye = Shape.tube({
+				{ -9 * k, 3 * k, 0 },
+				{ -5 * k, -1.4 * k, 0 },
+				{ 0, -3 * k, 0 },
+				{ 5 * k, -1.4 * k, 0 },
+				{ 9 * k, 3 * k, 0 },
+			}, 1.35 * k, { sides = 6, smooth = 1, cap = "round", colour = Plush.INK, soft = 180 })
+			for i = -1, 1 do
+				eye:Add(
+					Shape.tube(
+						{ { i * 5 * k, -2.4 * k, 0 }, { i * 8 * k, (-7 + math.abs(i) * 1.6) * k, 0.6 * k } },
+						0.95 * k,
+						{ sides = 5, colour = Plush.INK, soft = 180 }
+					)
+				)
+			end
+		end
+		Plush.on(head, eye:Minor(), x + side * apart, y, into, 0.6 * k)
+		if o.cheeks ~= false then
+			Plush.on(
+				head,
+				Shape.ball(Vector3.new(12, 9, 4) * k, 2):Paint(o.cheeks or 0xF77F9E):Soft(180):Minor(),
+				x + side * (apart + 5 * k),
+				y - 12 * k,
+				into
+			)
+		end
+	end
+	if o.nose then
+		Plush.on(
+			head,
+			Shape.ball(Vector3.new(8, 5.4, 5) * k, 2):Paint(o.nose):Soft(180),
+			x,
+			y - 6 * k,
+			into,
+			0.6 * k
+		)
+	end
+	if o.mouth ~= false then
+		local line = {}
+		for i = 0, 8 do
+			local u = i / 4 - 1
+			line[i + 1] = { u * 6 * k, (0.8 - 2.6 * math.abs(math.sin(u * math.pi))) * k, 0 }
+		end
+		Plush.on(
+			head,
+			Shape.tube(
+				line,
+				0.95 * k,
+				{ sides = 5, smooth = 0, cap = "round", colour = o.mouth or 0x8E2C55, soft = 180 }
+			):Minor(),
+			x,
+			y - 11.4 * k,
+			into,
+			0.5 * k
+		)
+	end
+	return into
 end
 
 -- A pompom: a ball that was cut with blunt scissors.

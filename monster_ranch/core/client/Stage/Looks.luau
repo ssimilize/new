@@ -109,20 +109,23 @@ local OWN: { [string]: any } = {
 		dense = 0.24,
 		bloom = 0.15,
 	},
-	-- Nursery light: high, milky, nothing dark anywhere.
+	-- A nursery in the morning: a warm lamp from the upper left, clear air, soft shadows of rose. The haze stays thin, or
+	-- everything has one and the same pale colour.
 	plush = {
-		clock = 12.6,
-		bright = 2,
+		clock = 9.4,
+		latitude = 28,
+		bright = 2.7,
 		mirror = 0.1,
-		soft = 0.8,
+		soft = 0.7,
 		light = 0,
-		contrast = 0.04,
-		colour = 0.16,
-		shade = rgb(0xF2E2CE),
-		dense = 0.36,
-		clear = 60,
-		bloom = 0.45,
-		bloomFrom = 1.2,
+		contrast = 0.08,
+		colour = 0.14,
+		shade = rgb(0xDCC6CE),
+		shift = rgb(0xFFEBCF),
+		dense = 0.16,
+		clear = 200,
+		bloom = 0.15,
+		bloomFrom = 1.6,
 	},
 	-- A fair at night: dark, everything that shines blooms, spotlights in the haze.
 	foil = {

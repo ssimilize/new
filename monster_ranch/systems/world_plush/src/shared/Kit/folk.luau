@@ -16,17 +16,12 @@ return {
 			{ -3.6, 0.6, -3.8, 3.8 },
 			{ 0, 3.6, -1, 4 },
 		}, { detail = 3, blend = 0.7 }):Paint(Plush.WHITE)
-		local head = Plush.cushion(Shape, 7.8, 8.8, 7, LILAC, 2.3, 3):Move(0, 2.6, 9.6)
+		local head = Plush.cushion(Shape, 7.8, 8.8, 7, PINK, 2.3, 2):Move(0, 2.6, 9.6)
 		for _, side in { -1, 1 } do
 			for _, z in { 3, -3.6 } do
-				sheep:Add(Plush.limb(Shape, { { side * 3, -3, z }, { side * 3.6, -9.4, z } }, 1.3, LILAC, 6))
+				sheep:Add(Plush.limb(Shape, { { side * 3, -3, z }, { side * 3.6, -9.4, z } }, 1.3, PINK, 5))
 			end
-			head:Add(
-				Plush.cushion(Shape, 5, 2, 2.6, LILAC, 2.2, 2):Turn(0, 0, -side * 16),
-				side * 5.4,
-				5,
-				8.6
-			)
+			head:Add(Plush.cushion(Shape, 5, 2, 2.6, PINK, 2.2, 2):Turn(0, 0, -side * 16), side * 5.4, 5, 8.6)
 		end
 		sheep:Add(head)
 		sheep:Add(Plush.pompom(Shape, 6, Plush.WHITE, 4, 2), 0, 7.8, 8.6)
@@ -91,7 +86,7 @@ return {
 			)
 		)
 		local face = Plush.face(Shape, body, 0, 11.6, 1.9, { apart = 1, mouth = false, cheeks = PINK })
-		return Plush.done(make, body, face, { unit = 12, stitch = 0.1 })
+		return Plush.done(make, body, face, { unit = 12, stitch = 0.14 })
 	end,
 	-- A hedgehog who is a pincushion and proud of it, 10 long, front +z.
 	["plush/pincushion"] = function(make)
@@ -208,70 +203,74 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local whale = Shape.tube({ { 0, 5, -24 }, { 0, 0, -14 }, { 0, -2, 0 }, { 0, 0, 14 } }, function(t)
-				return 4.4 + 7.4 * math.sin(math.min(1, t * 1.15) * math.pi * 0.62)
-			end, { sides = 12, smooth = 3, cap = "round", colour = SKY, soft = 180 })
+			local whale = Shape.tube(
+				{ { 0, 6, -25 }, { 0, 0.6, -15 }, { 0, -2, 0 }, { 0, 0, 13 } },
+				function(t)
+					return 4 + 9.4 * math.sin(math.min(1, t * 1.12) * math.pi * 0.6)
+				end,
+				{ sides = 13, smooth = 2, cap = "round", colour = 0x5FA4E6, soft = 180 }
+			)
 			whale:Split(function(_, y, z)
-				return -y - 5 + z * 0.1
+				return -y - 4.4 + z * 0.12
 			end, CREAM)
 			whale:Split(function(_, _, z)
 				return -z - 20
-			end, BERRY)
+			end, BUTTER)
 			for _, side in { -1, 1 } do
 				whale:Add(
-					Plush.cushion(Shape, 13, 2.6, 8, BERRY, 2.3, 2):Turn(0, side * 24, side * 8),
-					side * 7,
-					7,
-					-27
+					Plush.cushion(Shape, 15, 3.4, 9, BUTTER, 2.2, 3):Turn(0, side * 24, side * 10),
+					side * 7.4,
+					8.4,
+					-28
 				)
 				whale:Add(
-					Plush.cushion(Shape, 12, 2.4, 6.6, SKY, 2.3, 2):Turn(0, side * 30, -side * 24),
-					side * 14,
-					-5,
+					Plush.cushion(Shape, 14, 3.2, 8, 0x5FA4E6, 2.2, 3):Turn(0, side * 30, -side * 24),
+					side * 15.4,
+					-6,
 					4
 				)
 			end
-			local face = Plush.face(
-				Shape,
-				whale,
-				0,
-				1,
-				5,
-				{ apart = 1.3, mouth = "laugh", wide = 1.7, drop = 0.5, cheeks = PINK }
-			)
+			local pieces = Plush.craft(make, whale, {
+				unit = 34,
+				stitch = 0.1,
+				fine = 0.9,
+				seams = {
+					function(x, y, z)
+						return if z < 4 and y > 0 then x else 40
+					end,
+				},
+			})
+			local body = pieces[1].shape
+			make.Craft.Faces.put(body, {
+				y = 3,
+				size = 8.4,
+				apart = 0.86,
+				sides = 14,
+				mouth = "laugh",
+				wide = 0.8,
+				drop = 0.86,
+				iris = 0xE0568A,
+				lid = 0,
+				angle = -0.4,
+				lash = 0x3F7FC4,
+				cheeks = false,
+				look = { 0, 0.1 },
+			})
 			-- What it blows out is thread.
 			for i = -1, 1 do
-				face:Add(
+				body:Add(
 					Plush.thread(
 						Shape,
-						{ { 0, 10, 4 }, { i * 2, 17, 4 }, { i * 6, 18, 4 }, { i * 8, 13, 4 } },
-						0.5,
+						{ { 0, 11, 2 }, { i * 2, 19, 2 }, { i * 6, 20, 2 }, { i * 8, 15, 2 } },
+						0.6,
 						Plush.WHITE,
 						3
 					)
 				)
 			end
-			return Plush.done(make, whale, face, { unit = 34, stitch = 0.075, fine = 0.6 })
+			return pieces
 		end,
 	},
-	-- An octopus who hangs from a thread, 17 high with the arms, thread not included. All eight arms are braids.
-	["plush/octopus"] = function(make)
-		local Shape = make.Shape
-		local body = Plush.cushion(Shape, 11, 11, 11, CORAL, 2.2, 3):Move(0, 4, 0)
-		for i = 0, 7 do
-			local a = i / 8 * 2 * math.pi
-			local c, s = math.cos(a), math.sin(a)
-			body:Add(Plush.limb(Shape, {
-				{ c * 3.4, 0.4, s * 3.4 },
-				{ c * 5.4, -4, s * 5.4 },
-				{ c * 4, -8, s * 4 },
-				{ c * 6.4, -10.6, s * 6.4 },
-			}, 0.95, if i % 2 == 0 then CORAL else BUTTER, 5))
-		end
-		body:Add(Plush.pompom(Shape, 4, BERRY, 1, 2), 0, 10, 0)
-		local face = Plush.face(Shape, body, 0, 4.6, 2.6, { mouth = "o", wide = 0.9, drop = 0.7 })
-		return Plush.plain(make, body, face)
-	end,
 	-- A mouse with a thimble for a hat and a pin for a sword, 11 high.
 	["plush/mouse"] = function(make)
 		local Shape = make.Shape
@@ -298,41 +297,6 @@ return {
 		mouse:Add(Plush.limb(Shape, { { 0, 1.4, -2 }, { 3, 0.8, -5 }, { 1, 1.4, -7.4 } }, 0.4, PINK, 4))
 		local face = Plush.face(Shape, mouse, 0, 7.8, 1.5, { mouth = "smile", nose = BERRY, drop = 0.9 })
 		return Plush.plain(make, mouse, face)
-	end,
-	-- A moth who has eaten a hole into everything and is sorry, 18 across, front +z.
-	["plush/moth"] = function(make)
-		local Shape = make.Shape
-		local moth = Plush.cushion(Shape, 4.6, 6, 4.4, CREAM, 2.2, 3)
-		for _, side in { -1, 1 } do
-			local wing = Shape.slab(
-				Shape.Outline.smooth(
-					{ { 0, -1 }, { 5, -4 }, { 8, -1.6 }, { 6.6, 1 }, { 9, 5 }, { 4, 6 }, { 0, 2 } },
-					2
-				),
-				0.5,
-				{ puff = 0.5, rings = 1, colour = BUTTER }
-			)
-			wing:Add(Plush.dome(Shape, 2.6, 2.6, 0.5, BERRY, 8), 5.4, 3, 0.6)
-			wing:Add(Plush.dome(Shape, 1.8, 1.8, 0.4, Plush.INK, 7), 5.2, -1.6, 0.6)
-			moth:Add(
-				if side == 1 then wing:Turn(0, -18, 0) else wing:Turn(0, -18, 0):Mirror("x"),
-				side * 1.4,
-				0,
-				-0.6
-			)
-			moth:Add(
-				Plush.thread(
-					Shape,
-					{ { side * 0.8, 2.6, 0.6 }, { side * 2.4, 5, 1 }, { side * 3.4, 5, 1.4 } },
-					0.2,
-					Plush.INK,
-					2
-				)
-			)
-		end
-		local face =
-			Plush.face(Shape, moth, 0, 0.9, 1.6, { mouth = "flat", drop = 1, brow = -16, look = { 0, 0.4 } })
-		return Plush.plain(make, moth, face)
 	end,
 	-- A duck on a string with two buttons as wheels, 13 long, front +z.
 	["plush/duck"] = function(make)

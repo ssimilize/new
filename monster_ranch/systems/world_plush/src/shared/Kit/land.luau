@@ -1,8 +1,11 @@
 -- The quilt that is the ground of Plush Hills, with its zip; islands that are hats and cushions; what stands on them.
 local Plush = require(script.Parent.Parent.Plush)
 
-local PINK, MINT, BUTTER, LILAC = Plush.PINK, Plush.MINT, Plush.BUTTER, Plush.LILAC
+local PINK, BUTTER, LILAC = Plush.PINK, Plush.BUTTER, Plush.LILAC
 local CREAM, BERRY, SKY, CORAL = Plush.CREAM, Plush.BERRY, Plush.SKY, Plush.CORAL
+
+-- The quilt has two colours, laid like a chessboard, pale enough that what stands on it is seen: rose and sky.
+local WARM, COOL = 0xF9B9CC, 0xA6D2F2
 
 local WAY = 242 -- studs from the tower to the middle of the outer patches
 
@@ -19,18 +22,54 @@ local function patch(
 	thick: number,
 	straight: string?
 )
-	local out = Shape.ball(2, 3, 4.5):Paint(colour)
-	return out:Warp(function(x, y, z)
-		-- The ball reaches 1; its corners are a little short of that.
-		local a = math.rad((a0 + a1) / 2 + math.clamp(x * 1.04, -1, 1) * (a1 - a0) / 2)
-		local t = (math.clamp(z * 1.04, -1, 1) + 1) / 2
-		local r = r0 + t * (r1 - r0)
-		if straight then
-			local line = WAY / math.cos(a)
-			r = if straight == "out" then r0 + t * (line - r0) else line + t * (r1 - line)
+	-- Two skins of cloth, sewn together at the edge and stuffed: they meet their neighbours in a valley.
+	local out = Shape.new()
+	local GRID = 4
+	local tone = Shape.Colour.of(colour)
+	local deep = Shape.Colour.dark(tone, 0.24)
+	local skins = {}
+	for index, side in { 1, -1 } do
+		local rows = {}
+		for i = 0, GRID do
+			rows[i] = {}
+			for k = 0, GRID do
+				-- Lines closer to the edge than to each other: there it is round.
+				local x, z =
+					math.sin((i / GRID * 2 - 1) * math.pi / 2), math.sin((k / GRID * 2 - 1) * math.pi / 2)
+				local up = 0.16 + 0.84 * ((1 - x ^ 4) * (1 - z ^ 4)) ^ 0.5
+				local a = math.rad((a0 + a1) / 2 + x * (a1 - a0) / 2)
+				local t = (z + 1) / 2
+				local r = r0 + t * (r1 - r0)
+				if straight then
+					local line = WAY / math.cos(a)
+					r = if straight == "out" then r0 + t * (line - r0) else line + t * (r1 - line)
+				end
+				rows[i][k] = out:Vertex(math.sin(a) * r, side * up * thick, math.cos(a) * r - middle)
+			end
 		end
-		return math.sin(a) * r, y * thick, math.cos(a) * r - middle
-	end)
+		skins[index] = rows
+		for i = 0, GRID - 1 do
+			for k = 0, GRID - 1 do
+				local a, b, c, d = rows[i][k], rows[i + 1][k], rows[i + 1][k + 1], rows[i][k + 1]
+				local edge = i == 0 or k == 0 or i == GRID - 1 or k == GRID - 1
+				local cloth = if edge then Shape.Colour.mix(tone, deep, 0.35) else tone
+				if side == 1 then
+					out:Quad(a, d, c, b, cloth, -1, 0)
+				else
+					out:Quad(a, b, c, d, cloth, -1, 0)
+				end
+			end
+		end
+	end
+	-- The edge between both, narrow, seen only where the quilt ends.
+	local top, low = skins[1], skins[2]
+	for i = 0, GRID - 1 do
+		out:Quad(top[i][0], top[i + 1][0], low[i + 1][0], low[i][0], deep, -1, 0)
+		out:Quad(top[i + 1][GRID], top[i][GRID], low[i][GRID], low[i + 1][GRID], deep, -1, 0)
+		out:Quad(top[0][i + 1], top[0][i], low[0][i], low[0][i + 1], deep, -1, 0)
+		out:Quad(top[GRID][i], top[GRID][i + 1], low[GRID][i + 1], low[GRID][i], deep, -1, 0)
+	end
+	return out:Soft(180)
 end
 
 -- Big stitches along a line, both sides.
@@ -40,7 +79,7 @@ local function sew(Shape, into: any, from: { number }, to: { number }, count: nu
 	for i = 1, count do
 		local t = (i - 0.5) / count
 		into:Add(
-			Shape.box(Vector3.new(size * 1.1, size * 2.15, size * 0.3), { colour = colour })
+			Shape.box(Vector3.new(size * 0.95, size * 1.5, size * 0.2), { colour = colour })
 				:Turn(0, turn, 0)
 				:Minor(),
 			from[1] + dx * t,
@@ -181,10 +220,9 @@ return {
 				172,
 				312,
 				WAY,
-				{ PINK, CREAM, MINT, BUTTER, LILAC, CORAL },
+				{ WARM, COOL, WARM, COOL, WARM, COOL },
 				function(Shape, into)
-					badge(into, Plush.star(Shape, 15, BERRY, 2), 0, -35, 13)
-					badge(into, Plush.button(Shape, 24, SKY, CREAM), 0, 34, 12)
+					badge(into, Plush.star(Shape, 17, BUTTER, 3), 0, -35, 15)
 				end
 			)
 		end,
@@ -198,26 +236,14 @@ return {
 				172,
 				312,
 				WAY,
-				{ LILAC, BUTTER, SKY, CREAM, PINK, MINT },
+				{ COOL, WARM, COOL, WARM, COOL, WARM },
 				function(Shape, into)
 					badge(
 						into,
-						Shape.slab(Shape.Outline.heart(32), 2, { puff = 3, rings = 1, colour = CORAL }),
+						Shape.slab(Shape.Outline.heart(34, 22), 3, { puff = 4, rings = 1, colour = 0xEF6A92 }),
 						0,
-						32,
-						13
-					)
-					-- Somebody mended it.
-					badge(
-						into,
-						Shape.slab(
-							{ { 13, -11 }, { 14, 12 }, { -13, 13 }, { -12, -12 } },
-							3,
-							{ colour = BERRY }
-						),
-						-36,
-						-30,
-						12
+						33,
+						14
 					)
 				end
 			)
@@ -233,9 +259,9 @@ return {
 				52,
 				172,
 				114,
-				{ MINT, PINK, SKY, LILAC, CREAM, BUTTER },
+				{ COOL, WARM, COOL, WARM, COOL, WARM },
 				function(Shape, into)
-					badge(into, Plush.button(Shape, 20, BERRY, CREAM), 0, 28, 12)
+					badge(into, Plush.button(Shape, 20, BUTTER, BERRY), 0, 28, 14)
 				end
 			)
 		end,
@@ -243,13 +269,13 @@ return {
 	["plush/zip_in"] = {
 		landmark = true,
 		make = function(make)
-			return half(make, "in", { BUTTER, PINK, MINT })
+			return half(make, "in", { COOL, WARM, COOL })
 		end,
 	},
 	["plush/zip_out"] = {
 		landmark = true,
 		make = function(make)
-			return half(make, "out", { SKY, LILAC, CORAL })
+			return half(make, "out", { WARM, COOL, WARM })
 		end,
 	},
 	-- What runs along the teeth, 24 wide, and who hangs on it and thinks she is pulling: a mouse. Runs along x.
@@ -316,10 +342,10 @@ return {
 	["plush/quilt_far"] = function(make)
 		local Shape = make.Shape
 		local out = Shape.new()
-		local tones = { PINK, MINT, LILAC, BUTTER }
+		local tones = { WARM, COOL }
 		for i = 0, 7 do
 			out:Add(
-				Plush.cushion(Shape, 200, 30, 190, tones[i % 4 + 1], 3, 2):Turn(0, -i * 45, 0),
+				Plush.cushion(Shape, 200, 30, 190, tones[i % 2 + 1], 3, 2):Turn(0, -i * 45, 0),
 				math.cos(i * math.pi / 4) * 215,
 				0,
 				math.sin(i * math.pi / 4) * 215
@@ -332,7 +358,7 @@ return {
 	["plush/isle_hat"] = {
 		landmark = true,
 		make = function(make)
-			return Plush.plain(make, hat(make, { MINT, BERRY, CREAM }, 27))
+			return Plush.plain(make, hat(make, { PINK, CREAM, BUTTER }, 27))
 		end,
 	},
 	["plush/isle_cap"] = {
@@ -364,115 +390,59 @@ return {
 			return Plush.plain(make, cap, face)
 		end,
 	},
-	["plush/isle_stool"] = {
-		landmark = true,
-		make = function(make)
-			local Shape = make.Shape
-			local stool = Plush.cushion(Shape, 44, 17, 44, LILAC, 3, 4):Move(0, -7.6, 0)
-			for i = 0, 3 do
-				local a = (i + 0.5) * math.pi / 2
-				stool:Add(
-					Shape.lathe(
-						{ { 0, -34 }, { 3.6, -33 }, { 2.4, -28 }, { 4.4, -22 }, { 3.4, -10 } },
-						{ sides = 8, smooth = 1, colour = Plush.BROWN }
-					),
-					math.cos(a) * 14,
-					0,
-					math.sin(a) * 14
-				)
-			end
-			local extra = Plush.button(Shape, 9, BERRY, CREAM):Turn(-90, 0, 0):Move(0, 0.4, 0)
-			extra:Add(Plush.button(Shape, 14, BUTTER, Plush.INK):Turn(90, 0, 0), 0, -16, 0)
-			return Plush.done(make, stool, extra, { unit = 32, stitch = 0.09, fine = 0.7 })
-		end,
-	},
-	-- A hill of patches that is somebody's back, 110 across and 60 high; below it hangs his blanket. Far away.
+	-- A hill that is somebody's back, 118 across and 60 high: she has pulled the blanket up to her chin and sleeps. Far away.
 	["plush/hill"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local hill = Plush.cushion(Shape, 108, 84, 86, MINT, 2.4, 4)
-			hill:Split(function(x, y)
-				return x * 0.8 + y * 0.6 - 4
-			end, SKY)
-			hill:Split(function(x, y)
-				return y * 0.8 - x * 0.6 - 16
-			end, BUTTER)
-			hill:Split(function(x, y)
-				return -y - 0.2 * x - 18
-			end, BERRY)
+			local function back(): any
+				return Plush.cushion(Shape, 110, 86, 88, PINK, 2.2, 4)
+			end
+			local hill = back()
 			for _, side in { -1, 1 } do
 				hill:Add(
-					Plush.cushion(Shape, 26, 30, 16, MINT, 2.2, 3):Turn(0, 0, side * -14),
+					Shape.ball(Vector3.new(30, 32, 18), 3):Paint(PINK):Soft(180):Turn(0, 0, side * -16),
 					side * 34,
 					42,
 					0
 				)
-			end
-			local face = Plush.face(Shape, hill, 0, 12, 14, {
-				apart = 1.1,
-				mouth = "cat",
-				nose = BERRY,
-				drop = 0.9,
-				wide = 1.2,
-				look = { 0, -0.3 },
-				lift = 1.6,
-			})
-			for k = 0, 6 do
-				face:Add(
-					Plush.pompom(Shape, 9, CREAM, k, 1),
-					(k - 3) * 14,
-					-34 + 0.16 * ((k - 3) * 4) ^ 2 / 4,
-					16
+				hill:Add(
+					Shape.ball(Vector3.new(19, 21, 10), 2):Paint(0xFFD3DD):Soft(180):Turn(0, 0, side * -16),
+					side * 34.5,
+					42,
+					6
 				)
 			end
-			return Plush.done(make, hill, face, {
+			-- The blanket, its hem folded over.
+			local cover = Plush.cushion(Shape, 122, 60, 100, 0x8CC3EE, 2.7, 3):Move(0, -30, 0)
+			local hem = {}
+			for i = 0, 23 do
+				local a = i / 24 * 2 * math.pi
+				local c, s = math.cos(a), math.sin(a)
+				local k = 1 / (math.abs(c) ^ 2.6 + math.abs(s) ^ 2.6) ^ (1 / 2.6)
+				hem[i + 1] = { c * k * 56, -9 + 2.4 * math.sin(a * 5), s * k * 46 }
+			end
+			cover:Add(
+				Shape.tube(hem, 7, { closed = true, sides = 6, smooth = 0, colour = CREAM, soft = 180 })
+			)
+			hill:Add(cover)
+			local pieces = Plush.craft(make, hill, {
 				unit = 80,
-				stitch = 0.1,
-				fine = 0.9,
+				fine = 0.8,
+				stitch = 0.12,
 				seams = {
-					function(x, y)
-						return x * 0.8 + y * 0.6 - 4
-					end,
-					function(x, y)
-						return y * 0.8 - x * 0.6 - 16
+					function(x, y, z)
+						return if y > 0 and math.abs(x) < 52 then z + 8 else 40
 					end,
 				},
 			})
-		end,
-	},
-	-- A sun that fell off somebody's coat: a button of 70 studs with a smile, its thread still in it.
-	["plush/sun"] = {
-		landmark = true,
-		make = function(make)
-			local Shape = make.Shape
-			local sun = Shape.lathe({
-				{ 0, 3 },
-				{ 26, 3 },
-				{ 28.5, 7 },
-				{ 34, 6 },
-				{ 36, 1 },
-				{ 34, -4 },
-				{ 26, -4 },
-				{ 0, -3 },
-			}, { sides = 22, colour = BUTTER }):Turn(90, 0, 0)
-			local face = Plush.face(
+			Plush.asleep(
 				Shape,
-				sun,
-				0,
-				3,
-				13,
-				{ apart = 0.72, mouth = "laugh", wide = 1.2, drop = 0.7, sides = 13 }
+				back(),
+				pieces[1].shape,
+				{ y = 20, size = 24, nose = 0xB8436F, cheeks = 0xF26F95 }
 			)
-			for i = 0, 11 do
-				local a = i / 12 * 2 * math.pi
-				local far = if i % 2 == 0 then 56 else 49
-				face:Add(Plush.limb(Shape, {
-					{ math.cos(a) * 36, math.sin(a) * 36, 0 },
-					{ math.cos(a) * far, math.sin(a) * far, 0 },
-				}, if i % 2 == 0 then 3.6 else 2.6, if i % 2 == 0 then CORAL else CREAM, 5))
-			end
-			return Plush.plain(make, sun, face)
+			return pieces
 		end,
 	},
 	-- A night light, 46 high, hanging from a thread of 40. Somebody is afraid of the dark, and it is not you.

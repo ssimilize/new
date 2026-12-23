@@ -62,7 +62,7 @@ return function(t)
 				end
 			end
 			print(string.format("Plush Hills in full: %d parts, everything that stands: %d", full, all))
-			expect(full > 150).toBe(true)
+			expect(full > 50).toBe(true)
 			expect(full <= 320).toBe(true)
 			-- Coming home from far above.
 			Stack:Show(PLACE + 2.5)
@@ -87,7 +87,7 @@ return function(t)
 			local function awake(): number
 				local count = 0
 				for _, record in Stack._rows[PLACE].layers.body.things do
-					if record.instance and record.instance.Name == "plush/tower_wow" then
+					if record.instance and record.instance.Name == "plush/sheep_wake" then
 						count += 1
 					end
 				end

@@ -1,10 +1,15 @@
 -- Plush Hills from its foot and from above. python tools/shot.py world_plush/foot --strip 2 --size 852x480
 return function(s)
 	local out
-	s:Play({ systems = { "pets", "worlds" }, clients = { "worlds", "world_plush" } }, function(c)
-		out = c
-	end)
-	s.Core.World.Kit:Ready(s.Core.World.Kit:Names("plush"), 100)
+	s:Play(
+		{ systems = { "pets", "worlds" }, clients = { "worlds", "world_clay", "world_plush", "world_foil" } },
+		function(c)
+			out = c
+		end
+	)
+	for _, world in { "plush", "clay", "foil" } do
+		s.Core.World.Kit:Ready(s.Core.World.Kit:Names(world), 100)
+	end
 	s:PaintedSky()
 	s:Step(1)
 	local Worlds, Sky = out.kernel:Get("Worlds"), s.Content.Sky
