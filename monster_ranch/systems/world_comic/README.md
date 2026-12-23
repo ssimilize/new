@@ -26,3 +26,5 @@ colours a comic is printed in: cyan, pink, yellow.
 
 **Look at it:** `python tools/shot.py world_comic/<scene> --strip 3 --size 1136x640`. Scenes: `gallery` (heroes, items), `city`, `paper` (pages, floor, hand), `climb`, `dive`, `poster` (`--strip 0 --size 1024x1024`).
 **Specs:** `way`, `sight`, `client`, as in `systems/world_neon`.
+
+**Flashes:** at most three a second, none with reduced motion (`Calm` in `Pages`): spec `flash`; the picture itself is measured by scene `flash` and `python tools/flashes.py`.

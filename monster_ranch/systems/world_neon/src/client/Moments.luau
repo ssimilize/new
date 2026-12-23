@@ -17,6 +17,9 @@ type Any = any
 local TAU = 2 * math.pi
 
 local Moments = {}
+Moments.Calm = function(): boolean -- the same: reduced motion
+	return false
+end
 Moments.Say = function(english: string): string -- init.luau puts the player's language here
 	return english
 end
@@ -188,7 +191,9 @@ local note = {
 		end
 		if once(at, "top", since, 0) then
 			place.Stage.Camera:Kick({ fov = 4 })
-			place.Stage.Fx:Wave(at.cframe.Position, { size = 6, normal = at.cframe.LookVector })
+			if not Moments.Calm() then
+				place.Stage.Fx:Wave(at.cframe.Position, { size = 6, normal = at.cframe.LookVector })
+			end
 		end
 		-- She leaves her tower, flies ahead of the flyer for a while, half as fast as they are, and goes back.
 		local share = soft((since + 2) / 0.9) * (1 - soft((since - 1) / 1.5))
@@ -242,7 +247,9 @@ local encore = {
 			place.Stage.Sound:Play("cheer", { at = at.cframe.Position, volume = 0.8 })
 		end
 		if once(at, "through", since, 0) then
-			place.Stage.Fx:Wave(at.cframe.Position, { size = 7, normal = at.cframe.LookVector })
+			if not Moments.Calm() then
+				place.Stage.Fx:Wave(at.cframe.Position, { size = 7, normal = at.cframe.LookVector })
+			end
 			place.Stage.Sound:Play("heart", { at = at.cframe.Position, volume = 0.7 })
 		end
 		-- It beats, and it only becomes a heart when somebody comes: before that the sticks turn in a ring.

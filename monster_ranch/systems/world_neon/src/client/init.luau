@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Laws = require(ReplicatedStorage.Content.Laws)
 local Sky = require(ReplicatedStorage.Content.Sky)
 
+local Ceiling = require(script.Ceiling)
 local Idol = require(script.Idol)
 local Moments = require(script.Moments)
 local Place = require(script.Place)
@@ -16,6 +17,10 @@ function WorldNeon.Init(ctx: any)
 		return
 	end
 	Moments.Say = ctx.UI.Say
+	local function calm(): boolean
+		return not ctx.Prefs.Motion()
+	end
+	Ceiling.Calm, Moments.Calm = calm, calm
 	Idol.Say = ctx.UI.Say
 	Idol.Metres = function(studs: number): number
 		return Laws.metres(Sky.z(studs))

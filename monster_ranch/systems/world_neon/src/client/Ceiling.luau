@@ -11,6 +11,9 @@ local RINGS = { { radius = 262, count = 12 }, { radius = 148, count = 7 } }
 local WIDE = 1.3 -- scale of a lamp in the floor
 
 local Ceiling = {}
+Ceiling.Calm = function(): boolean -- init.luau: reduced motion, then nothing flashes
+	return false
+end
 
 local function spot(place: Any, tile: Any): CFrame
 	local at = place:At(0, tile.angle + (place.Data.turn or 0), tile.radius, tile.dy)
@@ -39,7 +42,8 @@ function Ceiling.Build(place: Any)
 				then "neon/spot"
 				elseif index % 2 == 0 then "neon/pad_star"
 				else "neon/pad_heart"
-			tile.thing, tile.life = place:Put(tile.name, spot(place, tile), {
+			local life
+			tile.thing, life = place:Put(tile.name, spot(place, tile), {
 				scale = if lamp then 1.7 else WIDE,
 				shadow = false,
 				live = if lamp
@@ -47,7 +51,7 @@ function Ceiling.Build(place: Any)
 					else { breathe = 0.02, bob = 1.5, period = 2, phase = index * 0.14, far = 1200 },
 			})
 			if lamp then
-				place:Watch(tile.thing, { life = tile.life, near = 420, turn = 4 })
+				place:Watch(tile.thing, { life = life, near = 420, turn = 4 })
 			end
 			table.insert(tiles, tile)
 		end
@@ -70,11 +74,8 @@ function Ceiling.Gate(place: Any, at: Vector3)
 	place.Data.ahead = math.atan2(math.sin(angle * TAU), -math.cos(angle * TAU))
 	place.Data.turn = if math.abs(turn) < 3 / RINGS[1].count then turn else 0
 	for _, tile in place.Data.tiles do
-		local cframe = spot(place, tile)
-		tile.life:Move(cframe)
-		if tile.thing:IsA("Model") then
-			tile.thing.WorldPivot = cframe
-		end
+		-- Whoever woke up while the floor was built has another body by now: Carry knows it.
+		place:Carry(tile.thing, spot(place, tile))
 	end
 end
 
@@ -98,6 +99,9 @@ function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 	end
 	local fx = place.Stage.Fx
 	fx:Burst("shatter", cframe.Position, { colour = place.Colours.base, size = if up then 5 else 2.5 })
+	if Ceiling.Calm() then
+		return
+	end
 	fx:Burst("impact", cframe.Position, { colour = place.Colours.accent, size = 4 })
 	fx:Wave(cframe.Position, { size = 6, normal = if up then Vector3.yAxis else -Vector3.yAxis })
 end

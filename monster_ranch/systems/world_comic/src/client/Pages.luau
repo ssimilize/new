@@ -15,6 +15,9 @@ local DOWN = CFrame.Angles(math.pi / 2, 0, 0) -- a plug faces +z; in a page it l
 local PLUGS = { "pow", "bam", "wow" }
 
 local Pages = {}
+Pages.Calm = function(): boolean -- init.luau: reduced motion, then nothing flashes
+	return false
+end
 
 local function spot(page: Any, tile: Any): CFrame
 	local angle = tile.angle * TAU + (if tile.outer then page.turn else 0)
@@ -90,6 +93,9 @@ end
 local function scraps(place: Any, at: Vector3, up: boolean, bare: boolean?)
 	local fx = place.Stage.Fx
 	fx:Burst("shatter", at, { colour = Color3.fromRGB(255, 251, 238), size = if up then 5 else 2.5 })
+	if Pages.Calm() then
+		return
+	end
 	if not bare then
 		fx:Burst("impact", at, { colour = place.Colours.accent, size = 4 })
 	end

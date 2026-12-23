@@ -1,5 +1,6 @@
 -- Comic City, client: gives the world to the Stack, which builds it when somebody comes near.
 local Moments = require(script.Moments)
+local Pages = require(script.Pages)
 local Place = require(script.Place)
 
 local WorldComic = { Name = "WorldComic" }
@@ -10,6 +11,9 @@ function WorldComic.Init(ctx: any)
 		return
 	end
 	Moments.Say = ctx.UI.Say
+	Pages.Calm = function(): boolean
+		return not ctx.Prefs.Motion()
+	end
 	stack:Add(Place)
 	-- What the bubbles talk about: how this flight goes.
 	local flight = Moments.Flight

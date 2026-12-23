@@ -27,3 +27,5 @@ floor wears it (`content/Dreams.luau`, `Laws.look`). Everything below the client
 
 **Look at it:** `python tools/shot.py world_neon/<scene> --strip 3 --size 1136x640`. Scenes: `climb`, `dive`, `idol`, `crowd` (her, from the last row), `gallery`,
 `poster` (`--strip 0 --size 1024x1024`). **Specs:** `way` (22 free studs, all eight ranches), `sight` (nothing stands before the lens), `client` (parts, moments, words, nothing left behind).
+
+**Flashes:** at most three a second, none with reduced motion (`Calm` in `Ceiling` and `Moments`): spec `flash`; the picture itself is measured by scene `flash` and `python tools/flashes.py`.
