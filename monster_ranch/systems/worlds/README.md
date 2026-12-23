@@ -6,7 +6,9 @@ The whole loop, message by message: `design/CORE_LOOP.md`. Schemas: `src/shared/
 ## What the player sees
 
 Nine worlds stacked over the ranch, each with its own art, light, song, landmark and hazard, changing within one second when the flyer
-crosses a floor. Above them the Deep Sky: known worlds in new colours under a sky rule. A new world unrolls a banner, for good.
+crosses a floor. Above them the Deep Sky: known worlds in new colours under a sky rule. A new world unrolls a banner, for good:
+the picture stands still for two beats, a beat before the floor, which is open by then (`EARLY` in `src/client/init.luau`; a pack with `Lid = true` breaks its own floor
+and is held in it). Look at all of them with `python tools/shot.py worlds/gates --strip 4 --size 852x480`, at the names with `worlds/names --size 568x320`.
 
 ## Rules
 

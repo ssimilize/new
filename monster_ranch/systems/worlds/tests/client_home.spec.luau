@@ -13,9 +13,14 @@ return function(t)
 				seen = seen or c.playerGui:FindFirstChild("NewWorld", true) ~= nil
 			end)
 			expect(#holds).toBe(2)
-			for _, hold in holds do
+			for index, hold in holds do
 				local beats = hold.seconds / Laws.BEAT
 				expect(math.abs(beats - math.round(beats)) < 1e-4).toBe(true)
+				-- In the floor where it has a lid (Toon's clouds); else a beat before it, open already, or one thing would
+				-- fill the picture.
+				local early = (path:Crossing(index + 1) - hold.t) / Laws.BEAT
+				local want = if index == 1 then 0 else 1
+				expect(math.abs(early - want) < 1.5 * fly.FRAME / Laws.BEAT).toBe(true)
 			end
 			expect(seen).toBe(true)
 			expect(#heard.Opened).toBe(2)

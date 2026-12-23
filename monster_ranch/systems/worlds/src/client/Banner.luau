@@ -44,6 +44,21 @@ local function letters(text: string): { string }
 	return list
 end
 
+-- The letter height with which a name of `count` letters is as wide as WIDE of the screen: it is read in a second, on a
+-- phone too, or it need not be there.
+local WIDE, TALL = 0.86, 0.3 -- of the screen
+local LETTER = 0.62 -- width of a letter, of its height, with its rim
+local function fit(ctx: Any, count: number, least: number, most: number): number
+	local layer = ctx.Player.PlayerGui:FindFirstChild("Top")
+	layer = layer and layer:FindFirstChild("Layer")
+	if not layer then
+		return least
+	end
+	local scale = layer:FindFirstChildOfClass("UIScale")
+	local room = layer.AbsoluteSize / math.max(if scale then scale.Scale else 1, 0.01)
+	return math.clamp(math.min(room.X * WIDE / math.max(count, 1) / LETTER, room.Y * TALL), least, most)
+end
+
 local function show(ctx: Any, seconds: number, build: () -> Any)
 	Banner.Clear()
 	local layer = ctx.Player.PlayerGui:FindFirstChild("Top")
@@ -70,7 +85,7 @@ function Banner.Big(ctx: Any, place: number, hold: number)
 	local list = letters(title)
 	local still = not ctx.Prefs.Motion()
 	show(ctx, hold + 1.6, function()
-		local size = math.clamp(math.floor(520 / math.max(#list, 1) * 1.55), 34, 74)
+		local size = fit(ctx, #list, 22, 120)
 		local children: { Any } = {
 			Make("UIListLayout", {
 				FillDirection = Enum.FillDirection.Horizontal,
@@ -93,7 +108,7 @@ function Banner.Big(ctx: Any, place: number, hold: number)
 			children[index + 1] = Make("Frame", {
 				Name = "Letter",
 				AutomaticSize = Enum.AutomaticSize.X,
-				Size = UDim2.fromOffset(if letter == " " then 14 else 0, 60),
+				Size = UDim2.fromOffset(if letter == " " then 12 else 0, size * 1.3),
 				BackgroundTransparency = 1,
 				LayoutOrder = index,
 				Rotation = if index % 2 == 0 then 4 else -4,
@@ -113,23 +128,23 @@ function Banner.Big(ctx: Any, place: number, hold: number)
 		return Make("Frame", {
 			Name = "NewWorld",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.36),
-			Size = UDim2.new(1, -20, 0, 150),
+			Position = UDim2.fromScale(0.5, 0.33),
+			Size = UDim2.new(1, 0, 0, size * 1.3 + 40),
 			BackgroundTransparency = 1,
 			Children = {
 				Make("Frame", {
 					Name = "Name",
-					Size = UDim2.new(1, 0, 0, 90),
+					Size = UDim2.new(1, 0, 0, size * 1.3),
 					BackgroundTransparency = 1,
 					Children = children,
 				}),
 				UI.Text({
 					Text = line,
 					Raw = true,
-					Style = "head",
+					Style = "title",
 					On = "sky",
-					Position = UDim2.fromOffset(0, 96),
-					Size = UDim2.new(1, 0, 0, 30),
+					Position = UDim2.fromOffset(0, size * 1.3 + 2),
+					Size = UDim2.new(1, 0, 0, 36),
 				}),
 			},
 		})
@@ -144,23 +159,24 @@ function Banner.Small(ctx: Any, place: number)
 		title = UI.Say("Today: %s", UI.Say(look.name))
 	end
 	show(ctx, 1.4, function()
-		local scale = Make("UIScale", { Scale = 0.6 })
+		local size = fit(ctx, #letters(title), 22, 84) / 46
+		local scale = Make("UIScale", { Scale = 0.6 * size })
 		local spring = UI.Motion.spring(0.6, 5, 0.5, function(value)
-			scale.Scale = value
+			scale.Scale = value * size
 		end)
 		spring:To(1)
 		return Make("Frame", {
 			Name = "World",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.3),
-			Size = UDim2.new(1, -40, 0, 40),
+			Position = UDim2.fromScale(0.5, 0.26),
+			Size = UDim2.new(1 / size, 0, 0, 60),
 			BackgroundTransparency = 1,
 			Children = {
 				scale,
 				UI.Text({
 					Text = title,
 					Raw = true,
-					Style = "title",
+					Style = "huge",
 					On = "sky",
 					Size = UDim2.fromScale(1, 1),
 				}),
