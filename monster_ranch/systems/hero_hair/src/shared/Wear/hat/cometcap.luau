@@ -36,10 +36,21 @@ return {
 			local rim = line(Shell.turn(a, z))
 			return if b > rim + 0.02 then form(a, b, z) + 0.09 else -1
 		end)
-		local shell = Shell.make(
-			w,
-			{ form = form, line = line, edge = 0.05, thin = 0.7, soft = 0.2, step = 11, back = 14, rows = 6 }
-		)
+		local shell = Shell.make(w, {
+			-- From afar it has few corners: a little wider, so that the hair stays under the flats between them.
+			form = if w.far
+				then function(a, b, z)
+					return form(a, b, z) - 0.07
+				end
+				else form,
+			line = line,
+			edge = 0.05,
+			thin = 0.7,
+			soft = 0.2,
+			step = 11,
+			back = 14,
+			rows = 6,
+		})
 		local plum = c.second
 		local function turn(a: number, z: number): number
 			return math.abs(Shell.turn(a, z))

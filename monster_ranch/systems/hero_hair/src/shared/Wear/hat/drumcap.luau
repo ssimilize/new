@@ -23,7 +23,9 @@ return {
 		local back = set:Inverse()
 		Press(w, function(a, b, z)
 			local p = back * V(a, b, z)
-			return if p.Y < 0.06 then -1 else math.sqrt(p.X * p.X + p.Z * p.Z) - 0.5
+			local far = math.sqrt(p.X * p.X + p.Z * p.Z)
+			-- It is small: what stands beside it stays as it is.
+			return if p.Y < 0.06 or far > 1 then -1 else math.max(far - 0.5, p.Y - 0.8)
 		end)
 		local place = Small.at(w, V(0, 0, 0), set)
 		local function put(name: string, shape: any, o: any)

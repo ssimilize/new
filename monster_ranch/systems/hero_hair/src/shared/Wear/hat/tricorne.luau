@@ -41,7 +41,10 @@ return {
 			local free = math.max(low + 0.1 - p.Y, 0)
 			return if free > 0.3
 				then -1
-				else math.sqrt(p.X * p.X + p.Z * p.Z) - (1.12 - 0.3 * math.max(p.Y - 1, 0)) - free * 0.9
+				else math.max(
+					math.sqrt(p.X * p.X + p.Z * p.Z) - (1.12 - 0.3 * math.max(p.Y - 1, 0)) - free * 0.9,
+					(p.X * p.X + p.Z * p.Z) * 0.55 + p.Y - 1.55 -- the crown is closed
+				)
 		end)
 		-- How much a direction is a corner (1) or the middle of a side (0), and what lies there.
 		local function brim(turn: number): (number, number, number)

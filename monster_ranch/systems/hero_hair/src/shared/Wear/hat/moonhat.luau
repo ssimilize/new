@@ -40,10 +40,18 @@ return {
 		local back = set:Inverse()
 		Press(w, function(a, b, z)
 			local p = back * V(a, b, z)
-			if p.Y < -0.06 then
+			local far = math.sqrt(p.X * p.X + p.Z * p.Z)
+			-- Under the brim, which hangs in waves; what comes close to it from below makes a little room.
+			local out = math.clamp((far - 1) / 1.52, 0, 1)
+			local low = -0.03 - 0.05 * out + wave(math.deg(math.atan2(p.X, -p.Z)), out)
+			local free = math.max(low - p.Y, 0)
+			if free > 0.2 then
 				return -1
 			end
-			return math.sqrt(p.X * p.X + p.Z * p.Z) - math.max(1.04 - 0.36 * math.max(p.Y, 0) ^ 1.5, 0.1)
+			return math.max(
+				far - math.max(0.98 - 0.36 * math.max(p.Y, 0) ^ 1.5, 0.1) - free * 7,
+				p.Y - 1.1 -- its tip leans over: nothing goes up there
+			)
 		end)
 		local place = Small.at(w, V(0, 0, 0), set)
 		local function put(name: string, shape: any, o: any)

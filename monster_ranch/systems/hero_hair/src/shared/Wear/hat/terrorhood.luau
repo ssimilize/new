@@ -27,7 +27,12 @@ return {
 		Press(w, function(a, b, z)
 			if z < -0.55 then
 				-- The fringe makes room for the teeth.
-				return if b > 0.56 then math.sqrt(a * a + b * b + z * z) - 1.13 else -1
+				if b > 0.56 then
+					return math.sqrt(a * a + b * b + z * z) - 1.13
+				end
+				-- Beside the cheeks it lies under the cloth.
+				local off = math.deg(math.atan2(math.sqrt(a * a + (b + 0.08) ^ 2), 0.1 - z))
+				return if off > 52 then form(a, b, z) + 0.16 else -1
 			end
 			return form(a, b, z) + 0.16
 		end)
@@ -57,10 +62,14 @@ return {
 				- math.max(-0.96 - b, 0)
 			return math.max(low, if z > 0.2 then dent else -1)
 		end, dusk)
-		w:Put(
-			shape,
-			{ name = "hood", bind = "neck", home = "neck", finish = "matt", line = 0.032, far = true }
-		)
+		w:Put(shape, {
+			name = "hood",
+			bind = "neck",
+			home = "neck",
+			finish = "matt",
+			line = 0.032,
+			far = true,
+		})
 		-- Teeth of felt: little cushions, their points to the middle.
 		local outline = Small.smooth({
 			{ -0.12, 0.17 },

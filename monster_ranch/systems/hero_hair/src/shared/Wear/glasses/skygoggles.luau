@@ -107,6 +107,7 @@ return {
 				finish = "matt",
 				tones = false,
 				line = if w.far then false else 0.02,
+				thin = 1,
 				far = true,
 			})
 			-- Its buckle, behind on her left.

@@ -23,6 +23,7 @@ return {
 				home = "neck",
 				finish = "gold",
 				line = line,
+				thin = if w.far then false else nil, -- few faces already: thinned again a ring tears
 				far = far,
 			})
 		end
@@ -45,7 +46,7 @@ return {
 				place * CFrame.Angles(0, a, 0) * CFrame.new(0, 0.6, -1) * CFrame.Angles(math.rad(-90), 0, 0)
 			)
 		end
-		put("stars", stars, 0.02, true)
+		put("stars", stars, 0.02, false)
 		if not w.far then
 			put(
 				"thread",

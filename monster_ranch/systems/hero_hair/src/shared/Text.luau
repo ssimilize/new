@@ -2,6 +2,12 @@
 -- The names of the hairstyles and of everything a face is painted with (packages/Wear/Features) in Spanish and Portuguese; the English one is the key.
 return {
 	es = {
+		["Sleepy Frog"] = "Rana dormilona",
+		["Toadstool"] = "Seta roja",
+		["Strawberry Beret"] = "Boina de fresa",
+		["Propeller Cap"] = "Gorra con hélice",
+		["Sunflower Straw Hat"] = "Sombrero de paja con girasol",
+		["Shark Hood"] = "Capucha de tiburón",
 		["Heart Shades"] = "Gafas de corazón",
 		["Sunset Stars"] = "Estrellas del ocaso",
 		["Eight-Bit Shades"] = "Gafas de ocho bits",
@@ -165,6 +171,12 @@ return {
 		["Frost Lashes"] = "Pestañas de escarcha",
 	},
 	pt = {
+		["Sleepy Frog"] = "Sapo sonolento",
+		["Toadstool"] = "Cogumelo vermelho",
+		["Strawberry Beret"] = "Boina de morango",
+		["Propeller Cap"] = "Boné com hélice",
+		["Sunflower Straw Hat"] = "Chapéu de palha com girassol",
+		["Shark Hood"] = "Capuz de tubarão",
 		["Heart Shades"] = "Óculos de coração",
 		["Sunset Stars"] = "Estrelas do pôr do sol",
 		["Eight-Bit Shades"] = "Óculos de oito bits",

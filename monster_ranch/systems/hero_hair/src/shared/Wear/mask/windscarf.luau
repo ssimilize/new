@@ -107,7 +107,7 @@ return {
 				round = 0.2,
 				rows = 6,
 				step = 12,
-				far = 1.6,
+				far = 1.9,
 				colour = c.main,
 			})
 		)

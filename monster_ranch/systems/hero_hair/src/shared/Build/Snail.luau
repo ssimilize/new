@@ -165,6 +165,7 @@ function Snail.put(w: any, hair: any, o: any)
 		})
 	end
 	local put = Small.on(w, place, o.bind or "neck")
+	put.lies = true -- under a hat it is pressed flat
 	put.name, put.finish, put.tones, put.line = o.name or "curl", hair.finish, false, o.ink
 	w:Put(ball, put)
 end

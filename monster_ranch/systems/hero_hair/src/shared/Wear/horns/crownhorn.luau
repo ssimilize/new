@@ -53,9 +53,14 @@ return {
 				at * lean
 			)
 		end
-		w:Put(
-			rings,
-			{ name = "horn rings", bind = "neck", home = "neck", pair = true, finish = "gold", line = 0.02 }
-		)
+		w:Put(rings, {
+			name = "horn rings",
+			bind = "neck",
+			home = "neck",
+			pair = true,
+			finish = "gold",
+			line = 0.02,
+			far = false,
+		})
 	end,
 }

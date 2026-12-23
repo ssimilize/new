@@ -116,6 +116,7 @@ function Specs.make(w: any, o: any): any
 		w:Put(shape, options)
 	end
 	local ring, glass = w.Shape.new(), w.Shape.new()
+	local inside = o.inside ~= false and not w.far -- from afar nobody sees the wall inside a ring
 	local gu, gv = {}, {} -- where on the glass a vertex lies
 	local ringOwner, glassOwner = ring:Part("ball"), glass:Part("ball")
 	for hand = 1, -1, -2 do
@@ -141,7 +142,7 @@ function Specs.make(w: any, o: any): any
 		end
 		for i = 1, n do
 			local a, b = base + (i - 1) * 4, base + i % n * 4
-			if o.inside ~= false then
+			if inside then
 				quad(ring, a + 1, b + 1, b + 2, a + 2, side, ringOwner)
 			end
 			quad(ring, a + 2, b + 2, b + 3, a + 3, frame, ringOwner)
@@ -191,7 +192,7 @@ function Specs.make(w: any, o: any): any
 			shape:Touch()
 		end
 	end
-	front(ring, if o.inside == false then 1 else 7)
+	front(ring, if inside then 7 else 1)
 	-- A line of light on the upper side of thick frames.
 	if o.gloss and not w.far then
 		local mid, hx = grown(outline, wide * 0.5), w.M.head.X
@@ -336,7 +337,7 @@ function Specs.make(w: any, o: any): any
 			sides = 5,
 			rings = 4,
 			colour = b.colour or frame,
-		})))
+		})), { far = false })
 	end
 	if o.arms ~= false then
 		local a = o.arms or {}
