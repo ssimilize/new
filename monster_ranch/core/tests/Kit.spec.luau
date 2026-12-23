@@ -1,0 +1,242 @@
+-- The kit of the worlds: recipes within their limits, baked by the server in small bites, baked by the client when the
+-- server does not deliver, plain when nobody can.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local V, C = t.Roblox.Vector3.new, t.Roblox.CFrame.new
+	t.Loader.mount("core/tests/fixtures")
+
+	-- before(c) runs in the finished world, before the client boots.
+	local function client(before: ((any) -> ())?)
+		local h = t.TestKernel.new({ systems = {} })
+		local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
+		if before then
+			before(c)
+		end
+		c:Boot()
+		return c, c.kernel.Core.World
+	end
+	-- The server's kit in the world of this client: what it makes is there for the client like in the game.
+	local function serverKit(c)
+		c:Substitute(c.core.QABridge, "core/server/Kit.luau")
+		local started
+		c.world:Run(function()
+			started = c:require(c.core.QABridge).Start()
+		end)
+		return started
+	end
+	local function count(folder, class: string): number
+		local n = 0
+		for _, item in folder:GetDescendants() do
+			n += if item:IsA(class) then 1 else 0
+		end
+		return n
+	end
+	local function run(c, fn)
+		local done, result = false, nil
+		c.world:Run(function()
+			result = fn()
+			done = true
+		end)
+		return function()
+			return done, result
+		end
+	end
+
+	describe("Recipes", function()
+		local Recipes = t.Package("Craft.Recipes")
+		local list, problems = Recipes.collect(t.Loader.game:GetService("ReplicatedStorage").Systems)
+
+		it("load, in every system", function()
+			expect(problems).toEqual({})
+			expect(#list >= 63).toBe(true)
+			expect(list[1].world).toBe("toon")
+			expect(list[#list].world).toBe("moon")
+		end)
+
+		it("stay inside the limits: triangles, plain parts, no splinters, outside out", function()
+			local sums, wrong = {}, {}
+			for _, entry in list do
+				local result = Recipes.compute(entry)
+				sums[entry.world] = (sums[entry.world] or 0) + result.triangles
+				for _, problem in Recipes.judge(result) do
+					table.insert(wrong, entry.name .. ": " .. problem)
+				end
+			end
+			for world, sum in sums do
+				if sum > Recipes.WORLD then
+					table.insert(wrong, world .. " has " .. sum .. " triangles")
+				end
+			end
+			expect(wrong).toEqual({})
+		end)
+
+		it("in the README work as they stand there", function()
+			local text = require("@lune/fs").readFile("core/client/World/README.md")
+			local source = string.match(text, "```luau\n(return {.-\n})\n```")
+			local made = 0
+			for name, make in require("@lune/luau").load(source :: string, { environment = t.Roblox })() do
+				local world = string.match(name, "^%a+")
+				local result =
+					Recipes.compute({ name = name, world = world, make = make, landmark = false, order = 1 })
+				expect(Recipes.judge(result)).toEqual({})
+				made += 1
+			end
+			expect(made).toBe(3)
+		end)
+
+		it("make the same thing every time", function()
+			for _, index in { 3, 20, 40 } do
+				local a, b = Recipes.compute(list[index]), Recipes.compute(list[index])
+				expect(a.pieces[1].mesh.vertices).toEqual(b.pieces[1].mesh.vertices)
+				expect(a.pieces[1].mesh.colours).toEqual(b.pieces[1].mesh.colours)
+			end
+		end)
+	end)
+
+	describe("The server's kit", function()
+		it("bakes everything, Toon first, and keeps no editable mesh", function()
+			local c, World = client(serverKit)
+			local folder = c.world.game:GetService("ReplicatedStorage").Kit
+			c:Advance(30, 1 / 30)
+			local made = folder:GetChildren()
+			expect(#made).toBe(#World.Kit:Names())
+			expect(string.sub(made[1].Name, 1, 5)).toBe("toon/")
+			expect(folder:GetAttribute("Done")).toBe(true)
+			expect(c.world.liveMeshes).toBe(0)
+			expect(c:Problems()).toEqual({})
+			-- The client uses them as they are and bakes nothing.
+			local tree = World.Kit:Put("toon/tree", C(0, 10, 0))
+			expect(tree.ClassName).toBe("MeshPart")
+			expect(World.Kit.Memory:Report().sample.tags.Kit > 5).toBe(true)
+			expect(World.Kit.Memory:Report().breaches).toBe(0)
+		end)
+
+		it("works in bites: one long recipe never holds a frame", function()
+			local real = os.clock
+			local longest = 0
+			local c = client(function(c)
+				c.globals.os.clock = real
+				serverKit(c)
+			end)
+			local bites = 0
+			for _ = 1, 40 do
+				local before = real()
+				c.world:Frame(1 / 60)
+				longest = math.max(longest, real() - before)
+				bites += 1
+			end
+			-- 4 ms, and what one step of a computation takes on top (this PC runs without native code).
+			expect(longest < 0.12).toBe(true)
+			expect(#c.world.game:GetService("ReplicatedStorage").Kit:GetChildren() < 20).toBe(true)
+		end)
+
+		it("gives up quietly where baking is not allowed; the client then stays plain", function()
+			local c, World = client(function(c)
+				c.globals.Content = setmetatable({
+					fromObject = function()
+						error("this place may not use editable meshes")
+					end,
+				}, { __index = c.globals.Content })
+				serverKit(c)
+			end)
+			c:Advance(5, 1 / 30)
+			expect(c.world.game:GetService("ReplicatedStorage").Kit:GetAttribute("Done")).toBe(true)
+			local tree = World.Kit:Put("toon/tree", C(5, 0, 0), { scale = 2 })
+			c:Advance(5, 1 / 30)
+			expect(tree.ClassName).toBe("Model")
+			expect(count(tree, "MeshPart")).toBe(0)
+			local parts = count(tree, "Part")
+			expect(parts >= 3 and parts <= 12).toBe(true)
+			local answer = run(c, function()
+				return World.Kit:Ready("toon/tree", 5)
+			end)
+			c:Advance(1)
+			local done, ready = answer()
+			expect(done).toBe(true)
+			expect(ready).toBe(false)
+			c:ClearProblems()
+		end)
+	end)
+
+	describe("World.Kit", function()
+		it(
+			"bakes a missing thing itself, one at a time, and turns the plain one into the real one",
+			function()
+				local most = 0
+				local c, World = client()
+				local tree = World.Kit:Put("toon/tree", C(5, 10, 0), { scale = 2, parent = nil })
+				local house = World.Kit:Put("toon/house", C(50, 10, 0))
+				expect(tree.ClassName).toBe("Model")
+				expect(tree.Parent == c.world.workspace).toBe(true)
+				for _ = 1, 60 do
+					c:Advance(1 / 30, 1 / 30)
+					most = math.max(most, c.world.liveMeshes)
+				end
+				expect(most <= 1).toBe(true)
+				expect(count(tree, "MeshPart")).toBe(1)
+				expect(count(tree, "Part")).toBe(0)
+				expect(count(house, "MeshPart")).toBe(1)
+				expect(c.world.liveMeshes).toBe(0)
+				-- The same place and size as one that is made directly.
+				local again = World.Kit:Put("toon/tree", C(5, 10, 0), { scale = 2 })
+				local part = tree:FindFirstChild("1")
+				expect(again.ClassName).toBe("MeshPart")
+				expect((again.Position - part.Position).Magnitude < 1e-3).toBe(true)
+				expect((again.Size - part.Size).Magnitude < 1e-3).toBe(true)
+				expect((again:GetPivot().Position - V(5, 10, 0)).Magnitude < 1e-3).toBe(true)
+				expect(again.CanCollide or again.CanQuery or again.CanTouch).toBe(false)
+				expect(c:Problems()).toEqual({})
+			end
+		)
+
+		it("puts several pieces into one Model, scales and colours them", function()
+			local c, World = client()
+			local ready = run(c, function()
+				return World.Kit:Ready({ "jelly/rock", "toon/lamp" }, 20)
+			end)
+			c:Advance(5, 1 / 30)
+			expect(select(2, ready())).toBe(true)
+			local rock = World.Kit:Put(
+				"jelly/rock",
+				C(0, 0, 0),
+				{ colour = t.Roblox.Color3.new(0.5, 1, 1), scale = 3 }
+			)
+			expect(rock.ClassName).toBe("Model")
+			expect(count(rock, "MeshPart")).toBe(2)
+			local small = World.Kit:Put("jelly/rock", C(9, 0, 0))
+			local a, b = rock:FindFirstChild("1"), small:FindFirstChild("1")
+			expect((a.Size - b.Size * 3).Magnitude < 1e-3).toBe(true)
+			expect((a.Position - (b.Position - V(9, 0, 0)) * 3).Magnitude < 1e-3).toBe(true)
+			expect(a.Transparency > 0.2).toBe(true)
+			expect(math.abs(a.Color.R - 0.5) < 0.01).toBe(true)
+			expect(World.Kit:Get("jelly/rock").Parent == nil).toBe(true)
+		end)
+
+		it("uses dropped things again, as good as new", function()
+			local c, World = client()
+			World.Kit:Put("clay/rock", C(0, 0, 0))
+			c:Advance(3, 1 / 30)
+			local first =
+				World.Kit:Put("clay/rock", C(0, 0, 0), { scale = 4, colour = t.Roblox.Color3.new(1, 0, 0) })
+			World.Kit:Drop(first)
+			expect(first.Parent == nil).toBe(true)
+			local second = World.Kit:Put("clay/rock", C(3, 0, 0))
+			expect(second == first).toBe(true)
+			local other = World.Kit:Put("clay/rock", C(3, 0, 0))
+			expect((second.Size - other.Size).Magnitude < 1e-3).toBe(true)
+			expect((second:GetPivot().Position - V(3, 0, 0)).Magnitude < 1e-3).toBe(true)
+			expect(second.Color.G > 0.99).toBe(true)
+		end)
+
+		it("names a recipe that does not exist, and knows the ones that do", function()
+			local _, World = client()
+			local ok, err = pcall(function()
+				World.Kit:Put("toon/spaceship", C(0, 0, 0))
+			end)
+			expect(ok).toBe(false)
+			expect(string.find(err, "toon/spaceship", 1, true) ~= nil).toBe(true)
+			expect(World.Kit:Has("toon/tree")).toBe(true)
+			expect(#World.Kit:Names("moon")).toBe(7)
+		end)
+	end)
+end

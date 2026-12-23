@@ -1,0 +1,185 @@
+--!strict
+--[[
+	Recipes: from the recipe files of all systems to finished numbers. Pure, shared by the server's kit, the
+	client's kit, the specs and scripts/kit.luau.
+
+		Recipes.collect(ReplicatedStorage.Systems) -> list, problems      every system's module or folder `Kit`
+		    list = { { name, world, make, landmark, order } } in the order they are baked
+		Recipes.compute(entry) -> { name, landmark, pieces, plain, triangles }
+		    pieces = { { mesh = numbers for an EditableMesh, material, transparency, reflectance, light, blink } }
+		    plain = { { kind, cframe-ready numbers, size, colour, material, ... } } at most Recipes.PLAIN
+		Recipes.judge(result) -> { "what is wrong", ... }
+
+	A recipe is a function(make) -> pieces, or { make = function, landmark = true } for the big things (island, house).
+	make = { Shape, Craft, name, world = its row of content/Worlds, colours = its colours as numbers, random = Rng }.
+	The word before the first slash is the world; any other word ("ranch/fence") gets the look of Toon Meadows.
+]]
+
+local Packages = script.Parent.Parent
+local Content = Packages.Parent.Content
+
+local Craft = require(script.Parent)
+local Rng = require(Packages.Rng)
+local Shape = require(Packages.Shape)
+local Worlds = require(Content.Worlds)
+
+type Any = any
+
+local Recipes = {}
+
+Recipes.TRIANGLES = 2500
+Recipes.LANDMARK = 6000
+Recipes.WORLD = 60000
+Recipes.PLAIN = 12
+
+local function rank(world: string): number
+	for i, row in Worlds.List :: { Any } do
+		if row.id == world then
+			return if i == 1 then 0 else i + 1
+		end
+	end
+	return 1 -- the ranch and everything else that is on the ground: straight after Toon Meadows
+end
+
+function Recipes.collect(systems: Any): ({ Any }, { string })
+	local list, problems, seen = {}, {}, {}
+	for _, system in systems:GetChildren() do
+		local kit = system:FindFirstChild("Kit")
+		if not kit then
+			continue
+		end
+		local modules = {}
+		if kit:IsA("ModuleScript") then
+			table.insert(modules, kit)
+		end
+		for _, child in kit:GetChildren() do
+			if child:IsA("ModuleScript") then
+				table.insert(modules, child)
+			end
+		end
+		for _, module in modules do
+			local ok, recipes = pcall(require, module)
+			if not ok or type(recipes) ~= "table" then
+				table.insert(
+					problems,
+					string.format("%s: %s does not load: %s", system.Name, module.Name, tostring(recipes))
+				)
+				continue
+			end
+			for name, recipe in recipes :: { [string]: Any } do
+				local make = if type(recipe) == "table" then recipe.make else recipe
+				if type(make) ~= "function" then
+					table.insert(problems, string.format("%s: %s is not a recipe", system.Name, name))
+				elseif seen[name] then
+					table.insert(
+						problems,
+						string.format("%s is made twice: in %s and in %s", name, seen[name], system.Name)
+					)
+				else
+					seen[name] = system.Name
+					local world = string.match(name, "^[^/]+") or name
+					table.insert(list, {
+						name = name,
+						world = world,
+						make = make,
+						landmark = type(recipe) == "table" and recipe.landmark == true,
+						order = rank(world),
+					})
+				end
+			end
+		end
+	end
+	table.sort(list, function(a, b)
+		return if a.order ~= b.order then a.order < b.order else a.name < b.name
+	end)
+	return list, problems
+end
+
+local function kitchen(entry: Any): Any
+	local world: Any = Worlds.ById[entry.world] or Worlds.ById.toon
+	local colours = {}
+	for key, value in world.colours :: Any do
+		colours[key] = Shape.Colour.of(value)
+	end
+	return {
+		Shape = Shape,
+		Craft = Craft,
+		name = entry.name,
+		world = world,
+		colours = colours,
+		random = Rng.new(Rng.hash(entry.name)), -- the same on every server and in every test
+	}
+end
+
+function Recipes.compute(entry: Any): Any
+	local pieces = entry.make(kitchen(entry))
+	if type(pieces) == "table" and pieces.shape then
+		pieces = { pieces }
+	end
+	if type(pieces) ~= "table" or #pieces == 0 then
+		error(entry.name .. " gave no pieces", 0)
+	end
+	local out =
+		{ name = entry.name, landmark = entry.landmark, pieces = {}, plain = {}, triangles = 0, bad = {} }
+	local plain = {}
+	for _, one in pieces :: { Any } do
+		for _, part in one.shape:Fit() do
+			-- Thinner than this is a detail nobody misses.
+			if math.min(part.sx, part.sy, part.sz) > 0.02 then
+				table.insert(plain, {
+					kind = part.kind,
+					position = { part.x, part.y, part.z },
+					size = { part.sx, part.sy, part.sz },
+					r = part.r,
+					colour = part.colour,
+					volume = part.volume,
+					material = if one.light then "Neon" else "SmoothPlastic",
+					transparency = one.transparency,
+				})
+			end
+		end
+		local mesh = one.shape:Finish()
+		out.triangles += mesh.triangles
+		table.insert(out.pieces, {
+			mesh = mesh,
+			material = one.material,
+			transparency = one.transparency or 0,
+			reflectance = one.reflectance or 0,
+			light = one.light,
+			blink = one.blink,
+			problems = nil,
+			shape = one.shape,
+		})
+	end
+	table.sort(plain, function(a, b)
+		return a.volume > b.volume
+	end)
+	for i = 1, math.min(#plain, Recipes.PLAIN) do
+		out.plain[i] = plain[i]
+	end
+	return out
+end
+
+-- For the specs and scripts/kit.luau; costs more than the recipe itself.
+function Recipes.judge(result: Any): { string }
+	local problems = {}
+	local limit = if result.landmark then Recipes.LANDMARK else Recipes.TRIANGLES
+	if result.triangles > limit then
+		table.insert(problems, string.format("%d triangles, at most %d", result.triangles, limit))
+	end
+	if #result.plain == 0 then
+		table.insert(problems, "no plain version: every body is marked Minor")
+	end
+	for i, piece in result.pieces do
+		local bad = piece.shape:Problems()
+		if bad.flat > 0 then
+			table.insert(problems, string.format("piece %d: %d triangles without area", i, bad.flat))
+		end
+		if bad.inside > 0 then
+			table.insert(problems, string.format("piece %d: %d bodies inside out", i, bad.inside))
+		end
+	end
+	return problems
+end
+
+return Recipes

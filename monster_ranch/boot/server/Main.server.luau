@@ -31,6 +31,7 @@ for _, folder in ServerScriptService.Systems:GetChildren() do
 end
 
 kernel:Start()
+require(Core.Kit).Start() -- bakes the things of all worlds, a little per frame
 
 -- Studio only: the QA bridge (ServerStorage.QABridge) for staged checks, see core/server/QABridge.
 if kernel.Adapters.IsStudio then
