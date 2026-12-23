@@ -16,3 +16,4 @@ Newest last. A session that takes this lane over reads the tail first.
   - `together/client_eight` can fail on a full PC: 7.46 ms once, at most 1.56 ms in three runs after it
   - new since the first pass: `requests/hero.md`: the player's own hero flies (`flight` `body()`, spec `client_hero`, picture `flight/flight_hero`)
 - 2026-12-23T15:32:16Z doing: glue: done; all requests have their word, points 1 to 9 and the hero in the flight are committed
+- 2026-12-23T15:50Z state: Painted Forest 908 triangles less (5935fd7), `core/Kit` 11 of 11 on a clean copy; write to others with `python tools/tell.py`
