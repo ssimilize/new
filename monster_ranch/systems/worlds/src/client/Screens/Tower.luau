@@ -240,7 +240,7 @@ local function build(ctx: Any): Any
 				if not known() then
 					return nil
 				end
-				local count, line4 = 0, Lines.ByWorld[world.id]
+				local count, line4 = 0, Lines.ByWorld[WorldList[place].id] -- a dream is only a costume
 				for _, pet in line4 do
 					count += if has(pet.id) then 1 else 0
 				end

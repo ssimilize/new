@@ -334,7 +334,7 @@ function Feast.gate(
 	end
 	for side = -1, 1, 2 do
 		-- A band of dark lacquer between two rims of gold: from near, a post is not just a red wall.
-		local r = thick * 0.58
+		local r = thick * 0.67
 		local band = Shape.lathe({
 			{ r * 0.8, 0 },
 			{ r * 1.1, thick * 0.08 },

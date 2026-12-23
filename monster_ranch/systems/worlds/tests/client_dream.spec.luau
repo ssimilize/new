@@ -58,6 +58,20 @@ return function(t)
 			expect(table.concat(on.c:Problems(), "; ")).toBe("")
 		end)
 
+		it("keeps its own nest in the Tower: a dream is only a costume", function()
+			local c = dressed(true, 3)
+			c:Open("Worlds.Tower")
+			c:Advance(2, FRAME)
+			local nests = {}
+			for _, label in c.playerGui:GetDescendants() do
+				if label.Name == "Found" then
+					table.insert(nests, label.Text)
+				end
+			end
+			expect(#nests).toBe(3)
+			expect(table.concat(c:Problems(), "; ")).toBe("")
+		end)
+
 		it("says so when somebody comes in, and is met as itself the first time", function()
 			local c, Worlds = dressed(true, 2)
 			local path = F.way(c, 2.6)
