@@ -8,6 +8,8 @@
 	  air               colour far things fade into                    dense, offset, clear   (Atmosphere). Its Haze stays 0:
 	                    the smallest bit of it would cover the painted sky
 	  bloom, bloomSize, bloomFrom                  rays                sunbeams
+	                    White burns out in the engine, not in the viewer: a light shade (above 0xC0) wants a sun of at most 2.2,
+	                    bloomFrom is never under 1.5, exposure at most 0.15. Lamps of neon still bloom at 1.6
 	  light, contrast, colour, tint                colour correction (colour = saturation)
 	  blurFar, blurNear, focus, sharp              depth of field. blurFar stays 0 in every look: it smears the painted
 	                    sky, which is always the farthest thing. For a close-up only, with Light:Push
@@ -114,7 +116,7 @@ local OWN: { [string]: any } = {
 	plush = {
 		clock = 9.4,
 		latitude = 28,
-		bright = 2.7,
+		bright = 2.2,
 		mirror = 0.1,
 		soft = 0.7,
 		light = 0,
@@ -131,17 +133,17 @@ local OWN: { [string]: any } = {
 	foil = {
 		clock = 16.6,
 		latitude = 35,
-		bright = 2.4,
+		bright = 2,
 		mirror = 1,
 		exposure = 0.04,
 		contrast = 0.16,
 		colour = 0.16,
-		shade = rgb(0x8F92D2),
+		shade = rgb(0xA89ECC),
 		shift = rgb(0xDCE6FF), -- a cool white lamp from the upper right; gold and pink bring the warmth themselves
 		dense = 0.14,
-		bloom = 1.1,
+		bloom = 0.6,
 		bloomSize = 40,
-		bloomFrom = 0.95,
+		bloomFrom = 1.6,
 		stars = 0.5,
 		sunGlow = 1,
 	},
@@ -164,7 +166,7 @@ local OWN: { [string]: any } = {
 	film = {
 		clock = 14.2,
 		latitude = 30,
-		bright = 2.7,
+		bright = 2.2,
 		mirror = 0.2,
 		soft = 0.15,
 		contrast = 0.24,
@@ -174,12 +176,12 @@ local OWN: { [string]: any } = {
 		shade = rgb(0x6E6E74),
 		dense = 0.36,
 		clear = 60,
-		bloom = 0.5,
-		bloomFrom = 1.1,
+		bloom = 0.4,
+		bloomFrom = 1.7,
 		grain = 0.45,
 		vignette = 0.42,
 		sunGlow = 0.25,
-		exposure = 0.5,
+		exposure = 0.12,
 	},
 	-- Morning above the clouds: soft, everything far melts away.
 	fluff = {
@@ -207,7 +209,7 @@ local OWN: { [string]: any } = {
 	moon = {
 		clock = 14.6,
 		latitude = 50,
-		bright = 2.9,
+		bright = 2.2,
 		mirror = 0.3,
 		soft = 0,
 		contrast = 0.18,
@@ -215,8 +217,8 @@ local OWN: { [string]: any } = {
 		shade = rgb(0x8590D6),
 		indoor = rgb(0x626DB4),
 		dense = 0,
-		bloom = 0.8,
-		bloomFrom = 1.2,
+		bloom = 0.6,
+		bloomFrom = 1.6,
 		stars = 1,
 		sunGlow = 0.7,
 		exposure = -0.05,
