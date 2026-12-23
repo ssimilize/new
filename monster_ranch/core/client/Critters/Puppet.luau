@@ -12,6 +12,8 @@
 		puppet:Put()                            hands every part to critter:_put
 		puppet:Hide(hidden)                     a ball of light has no cat in it
 		puppet:Own(name) -> seconds?            one of the line's own moves (Kit/lines/<line>/Line.luau, `tricks`)
+		puppet:Spark(mark)                      a drawn effect at her (Sparks)
+		puppet.tale = fn(dt) -> done?           goes on every frame until it says it is done (Stories)
 
 	Lengths: 1 = body height. Time inside runs with critter.pace, so a big one is slow in everything at once.
 	The pet's own space has no place in the world, only a way: `home` is how far she has come since the last jump cut.
@@ -199,14 +201,26 @@ function Puppet:_mark(name: string, clip: string)
 			critter.world:Cue("jump", critter, 0.4)
 		end
 	end
-	if self.onMark then
-		self.onMark(name, clip)
+	if self.own and self.own.name == clip then
+		self:Spark(name, self.player.speedNow)
 	end
 end
 
-function Puppet:Own(name: string): number?
+function Puppet:Spark(name: string, ...)
+	local critter = self.critter
+	if critter and critter.level == "full" and not critter.portrait and not critter.quiet then
+		self.sparks = self.sparks or critter.world.sparks:Pet(self)
+		self.sparks.size = critter.body.k
+		critter.world.sparks:Mark(self.sparks, name, ...)
+	end
+end
+
+function Puppet:Own(name: string): (number?, boolean?)
 	local clip = self.player.clips[name]
-	return clip and clip.len
+	if not clip then
+		return nil
+	end
+	return clip.len, clip.loop == true
 end
 
 -- ─── What she does ───────────────────────────────────────────────────────────────────
@@ -242,6 +256,7 @@ function Puppet:_begin(act)
 	end
 	if act.own then
 		self.own = { name = act.own }
+		self.sparks = self.sparks or self.critter.world.sparks:Pet(self)
 	end
 end
 
@@ -416,6 +431,9 @@ function Puppet:Step(dt: number)
 		player:Move(0, 0)
 	end
 	self:_acts()
+	if self.tale and self.tale(dt) then
+		self.tale = nil
+	end
 
 	if dt * quick > 0.04 then
 		table.clear(solver.kick) -- the blows on the drums are the one spring of the workshop that bursts in long steps
@@ -424,6 +442,11 @@ function Puppet:Step(dt: number)
 	local _, face = player:Step(dt * quick, home)
 	self.face = face
 	b.phase = player.phase
+	local sparks = self.sparks
+	if sparks and (self.own or self.tale or player.extra) and critter.level == "full" then
+		sparks.size, sparks.speed = k, abs(player.speedNow)
+		critter.world.sparks:Alive(sparks, player.pose, face, dt)
+	end
 
 	-- Bones cannot be scaled: a squash is the parts' size, with every joint moved to where it is then.
 	local tall = clamp(1 + critter.squashX * 0.5, 0.7, 1.35)
@@ -722,6 +745,10 @@ end
 
 function Puppet:Destroy()
 	self:Strip()
+	self.tale, self.own, self.player.extra = nil, nil, nil
+	if self.sparks then
+		self.sparks.dizzy, self.sparks.ball = false, false -- what turns round her head ends
+	end
 	self.critter = nil
 end
 

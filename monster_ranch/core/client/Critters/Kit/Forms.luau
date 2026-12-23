@@ -63,6 +63,7 @@ end
 
 local Forms = {
 	of = of,
+	plain = plain,
 	clips = clips,
 	body = body,
 	style = function(form: string)

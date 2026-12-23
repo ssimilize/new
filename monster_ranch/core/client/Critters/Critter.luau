@@ -670,6 +670,36 @@ function Critter:Do(name: string, options)
 	return self:_begin(name, options).handle
 end
 
+-- One of the moves only her line has (Tricks lists them); without a name the next one. A body without any does a trick.
+function Critter:Own(name: string?, options)
+	options = options or {}
+	local puppet = self.puppet
+	if not puppet or not name and #puppet.tricks == 0 then
+		return self:Do("trick", options)
+	end
+	if not name then
+		self.nextOwn = (self.nextOwn or 0) % #puppet.tricks + 1
+		name = puppet.tricks[self.nextOwn]
+	end
+	local seconds, loops = puppet:Own(name)
+	if not seconds then
+		return self:Do("trick", options)
+	end
+	if self.goal then
+		self:_endWalk(true)
+	end
+	if not loops then
+		seconds /= self.pace * self.mood.quick
+	end
+	local act = self:_begin("own", { seconds = options.seconds or (if loops then nil else seconds) })
+	act.own = name
+	return act.handle
+end
+
+function Critter:Tricks(): { string }
+	return if self.puppet then table.clone(self.puppet.tricks) else {}
+end
+
 -- Is she doing this right now?
 function Critter:Doing(): string?
 	for i = #self.acts, 1, -1 do

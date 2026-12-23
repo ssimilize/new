@@ -4,11 +4,16 @@
 
 		Show.start(critter, form, { seconds = 6, kg = nil, onBurst = fn }) -> handle    2 seconds are enough the second time
 
-	Times below are shares of the whole, so a short show has every beat of the long one.
+	Times below are shares of the whole, so a short show has every beat of the long one. A line of the workshop may have
+	a story of its own for the way until she bursts (Stories). She never bursts into a body that is not there yet: the
+	light waits for it, PATIENCE seconds at most.
 ]]
 
 local Ease = require(game:GetService("ReplicatedStorage").Packages.Ease)
+local Laws = require(game:GetService("ReplicatedStorage").Content.Laws)
 local Handle = require(script.Parent.Handle)
+local Rig = require(script.Parent.Rig)
+local Stories = require(script.Parent.Stories)
 local Wear = require(script.Parent.Wear)
 
 local Show = {}
@@ -18,6 +23,7 @@ local sin, cos, pi, clamp = math.sin, math.cos, math.pi, math.clamp
 local WHITE = Color3.new(1, 1, 1)
 local CURL, SHUT, BURST = 0.14, 0.34, 0.74 -- shiver until CURL, light closed at SHUT, open again at BURST
 local CRACKS = 9
+local PATIENCE = 4
 
 local function smooth(u: number): number
 	u = clamp(u, 0, 1)
@@ -30,6 +36,11 @@ function Show.start(critter, form: number, options)
 	end
 	critter:Stop()
 	local seconds = math.max(0.5, options.seconds or 6)
+	local story = critter.puppet
+		and critter.mesh
+		and form > critter.form
+		and seconds >= 1.5
+		and Stories[critter.line]
 	local folder = Instance.new("Folder")
 	folder.Name = "Light"
 	folder.Parent = critter.model
@@ -78,11 +89,18 @@ function Show.start(critter, form: number, options)
 		handle = handle,
 		from = critter.height,
 		beat = 0,
-		act = critter:_begin("shiver", { seconds = seconds * CURL }),
+		act = not story and critter:_begin("shiver", { seconds = seconds * CURL }) or nil,
 	}
+	if story then
+		folder.Parent = nil
+		critter.show.story = story
+		critter.show.tall = critter.override or Laws.bodyStuds(options.kg or critter.kg)
+		critter.show.tale = story.start(critter, critter.show)
+		critter.world.sparks:Ready(critter.line)
+	end
 	critter.growing = nil
 	-- The next body is fetched while she still shivers, so the light never opens on an egg.
-	critter.world.meshes:Get(require(script.Parent.Rig).formOf(critter.line, form), critter.level == "light")
+	critter.world.meshes:Get(Rig.formOf(critter.line, form), critter.level == "light")
 	return handle
 end
 
@@ -117,6 +135,9 @@ local function burst(critter, show)
 		act.stopping, act.w = true, 0
 	end
 	critter:_begin("proud", { seconds = show.seconds * (1 - BURST) + 0.4 })
+	if show.story and critter.puppet then
+		critter.puppet.tale = show.story.after(critter)
+	end
 	critter:Squash(-0.3)
 	critter.world:Cue("burst", critter, 1, show.big)
 	if show.onBurst then
@@ -133,6 +154,18 @@ end
 
 function Show.step(critter, dt: number)
 	local show = critter.show
+	local ready = show.seconds * BURST - 0.65
+	if
+		show.t < ready
+		and show.t + dt >= ready
+		and (show.waited or 0) < PATIENCE
+		and critter.level ~= "off"
+	then
+		if not critter.world.meshes:Get(Rig.formOf(critter.line, show.form), critter.level == "light") then
+			show.waited = (show.waited or 0) + dt
+			show.t -= dt
+		end
+	end
 	show.t += dt
 	local u = show.t / show.seconds
 	if u >= 1 then
@@ -144,7 +177,10 @@ function Show.step(critter, dt: number)
 	end
 	critter.moved = true
 	critter.now = true -- every frame: this is what everybody looks at
-	if u >= CURL and not show.curled then
+	if show.story and not show.open and u < BURST then
+		show.story.step(critter, show.tale, u / BURST, dt)
+	end
+	if u >= CURL and not show.curled and not show.story then
 		show.curled = true
 		critter:_begin("curl", {})
 	end
@@ -157,6 +193,9 @@ function Show.step(critter, dt: number)
 		burst(critter, show)
 	end
 
+	if show.story then
+		return
+	end
 	local h = show.from
 	local next = critter.height
 	local shut = smooth((u - CURL) / (SHUT - CURL))

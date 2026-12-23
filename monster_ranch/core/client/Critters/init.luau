@@ -23,6 +23,7 @@
 	                                         sneeze tumble bump shove peek shiver curl hop trick roll dance; { seconds?, side? }
 	  Do("jump", { seconds, from?, to, height, crouch?, face?, land?, force?, show? })   seconds from now until she touches
 	      `to`; show = true lands with Stage.Moment("land.light" | "land.heavy" | "land.giant"): lens, held picture, buzz
+	critter:Own(name?, { seconds? }) -> handle      a move only her line has; critter:Tricks() -> { name }; no name: the next one
 	critter:Doing() -> name?
 	critter:Gulp(size?)                      a mouthful travels from mouth to belly
 	critter:Grow(kg, seconds?)               swells to her new weight; may be called again and again while she eats
@@ -57,6 +58,7 @@ local Pose = require(script.Pose)
 local Picture = require(script.Picture)
 local Rig = require(script.Rig)
 local Skins = require(script.Skins)
+local Sparks = require(script.Sparks)
 local Meshes = require(script.Meshes)
 local Wear = require(script.Wear)
 
@@ -189,9 +191,33 @@ local IDEAS = {
 	scared = { "shiver", "shake" },
 	proud = { "proud", "stretch", "shake" },
 }
+local OWN = { calm = true, happy = true, excited = true, proud = true }
+
+-- Her own moves need air around her: not in a pile, not beside somebody's face.
+function World:_room(critter): boolean
+	local at = critter.place.Position
+	for _, other in self.list do
+		if
+			other ~= critter
+			and (other.place.Position - at).Magnitude < 0.8 * (critter.height + other.height)
+		then
+			return false
+		end
+	end
+	return true
+end
+
 function World:Idea(critter): string?
 	if self:Pref("Motion") == false then
 		return nil
+	end
+	if critter.puppet and OWN[critter.moodName] and critter.pixels > 60 and self.rng:Next() < 0.4 then
+		self.ownFrom = self.ownFrom or 0
+		if self.now >= self.ownFrom and self:_room(critter) then
+			self.ownFrom = self.now + 9 -- one show at a time, or nobody knows where to look
+			critter:Own()
+			return nil
+		end
 	end
 	local list = IDEAS[critter.moodName]
 	local idea = list[self.rng:Int(1, #list)]
@@ -412,6 +438,7 @@ function World:_step(dt: number)
 			critter.looks:Level(critter.level)
 			critter.wear:Level(critter.level)
 		end
+		self.sparks:Quality(quality)
 	end
 	self.rankIn -= dt
 	if self.rankIn <= 0 then
@@ -476,6 +503,7 @@ function World:_step(dt: number)
 	if count > 0 then
 		Workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 	end
+	self.sparks:Step(dt)
 end
 
 -- ─── The layer ───────────────────────────────────────────────────────────────────────
@@ -510,6 +538,7 @@ function Critters.Attach(kernel)
 		folder = folder,
 		meshes = Meshes.new(),
 		skins = Skins.new(),
+		sparks = Sparks.new(folder),
 		rng = Rng.new(Rng.seed("critters")),
 		list = {},
 		byPart = setmetatable({}, { __mode = "k" }),
@@ -557,6 +586,7 @@ function Critters.Attach(kernel)
 		for _, critter in table.clone(mine.list) do
 			critter:Destroy()
 		end
+		mine.sparks:Destroy()
 		mine.lids:Destroy()
 		mine.meshes:Destroy()
 		mine.skins:Destroy()

@@ -921,6 +921,9 @@ list.trick = {
 	end,
 }
 
+-- One of her line's own moves (Critter:Own): the workshop's body does it, so there is nothing to compute here.
+list.own = { own = 1, gaze = 0, joy = 0.5, pose = function() end }
+
 -- Over her back and up again, on the ground.
 list.roll = {
 	seconds = 1.6,

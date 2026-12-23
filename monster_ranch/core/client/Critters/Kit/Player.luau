@@ -9,6 +9,8 @@
   p:Play("jump", { speed = 1, side = 1 })   side = -1 mirrors it;  p:Stop() ends a loop
   p:Look(point or nil)     in the pet's own units, world space
   p.extra = { ry = 1 }     channels added from outside, until set to nil
+  p.tone = { nod = -4 }    how it carries itself (Life.luau)
+  p.beat = 12.25           beats since the music began: it bobs along, whatever it does; nil: quiet
   p:Step(dt, world) -> transforms by bone name, face
 ]]
 local Player = {}
@@ -621,6 +623,23 @@ function Player:Step(dt, world)
 	end
 	if self.life then
 		self.life(self, pose, dt, add)
+	end
+	for k, x in self.tone or {} do
+		add(pose, k, x * (1 - 0.6 * busy))
+	end
+	self.bob = (self.bob or 0)
+		+ ((if self.beat and not base.calm then 1 - busy else 0) - (self.bob or 0))
+			* (1 - math.exp(-dt * 4))
+	if self.beat and self.bob > 0.01 then -- down on the beat, the head a little later, the weight from side to side over two beats
+		local u, w = self.beat * math.pi, self.bob * (if pace > 0.06 then 0.35 else 1)
+		local down = math.abs(math.cos(u)) ^ 2
+		add(pose, "y", -0.10 * down * w)
+		add(pose, "squash", -0.22 * down * w)
+		add(pose, "nod", -7 * math.abs(math.cos(u - 0.5)) ^ 2 * w)
+		add(pose, "roll", 4 * math.sin(u) * w)
+		add(pose, "tilt", -7 * math.sin(u - 0.3) * w)
+		add(pose, "tailWag", 22 * math.sin(u - 0.6) * w)
+		add(pose, "ear", 8 * down * w)
 	end
 	if (self.lifted or 0) ~= 0 then
 		add(pose, "haloY", self.lifted)

@@ -1947,6 +1947,28 @@ TweenInfoMeta.__index = function(_, key)
 end
 local tweenInfoRegistry = setmetatable({}, { __mode = "k" })
 
+-- Random: the same seed gives the same numbers, though not the engine's.
+local function newRandom(seed: number?)
+	local state = (math.floor(seed or os.clock() * 1e6) * 2654435 + 12345) % 2147483647
+	local random = {}
+	local function next(): number
+		state = (state * 48271 + 11) % 2147483647
+		return state / 2147483647
+	end
+	function random:NextNumber(low: number?, high: number?)
+		return (low or 0) + next() * ((high or 1) - (low or 0))
+	end
+	function random:NextInteger(low: number, high: number)
+		return math.min(high, low + math.floor(next() * (high - low + 1)))
+	end
+	function random:NextUnitVector()
+		local y, a = next() * 2 - 1, next() * 2 * math.pi
+		local r = math.sqrt(1 - y * y)
+		return Vector3.new(math.cos(a) * r, y, math.sin(a) * r)
+	end
+	return random
+end
+
 local function newTweenInfo(time, style, direction, repeatCount, reverses, delayTime)
 	local function checkEnum(value, enum, name)
 		if value ~= nil and (luneTypeof(value) ~= "EnumItem" or value.EnumType ~= enum) then
@@ -2549,6 +2571,7 @@ function World:Globals()
 		Vector2int16 = roblox.Vector2int16,
 		Vector3int16 = roblox.Vector3int16,
 		TweenInfo = { new = newTweenInfo },
+		Random = { new = newRandom },
 		Content = MockAssets.contentLibrary(isInstance),
 		Path2DControlPoint = MockSpace.Path2DControlPoint,
 		-- What the engine's debug library has and Lune's lacks. The mock counts open profiler labels.

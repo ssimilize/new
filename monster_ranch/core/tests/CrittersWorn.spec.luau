@@ -29,7 +29,7 @@ return function(t)
 		it("evolves: rolls up, is only light for a while, and stands there in the next form", function()
 			local c, Critters, g = client()
 			local pet = Critters.New({
-				line = "staticat",
+				line = lineOf(c, "fox"), -- the ball of light; a line with a story of its own: CrittersOwn
 				kg = 990,
 				rank = 2,
 				outfit = { scarf = true, hat = "party" },

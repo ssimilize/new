@@ -153,7 +153,7 @@ return function(CFrame: any, Vector3: any)
 				table.insert(self.tails, "tail" .. i)
 			end
 		end
-		self.state, self.M, self.T = {}, {}, {}
+		self.state, self.M = {}, {}
 		if self.at.featL1 then -- each feather knows its way from the resting fan to the open wing
 			self.wings = {}
 			for _, s in { "L", "R" } do
@@ -232,6 +232,10 @@ return function(CFrame: any, Vector3: any)
 	function Solver:_swing(name: string, kind: any, goal, dt: number, soft: number) -- kind: the name of a family, or { hz, damping, degrees }
 		local p = if type(kind) == "table" then kind else LOOSE[kind]
 		local arm = self.tip[name] - self.at[name]
+		if self.far then
+			self.state[name] = nil
+			return goal
+		end
 		local g = goal * arm
 		local s = self.state[name]
 		if not s or dt <= 0 then
@@ -363,8 +367,11 @@ return function(CFrame: any, Vector3: any)
 			end
 			local k = self.kick[i]
 			if k then
-				k.v += (-k.x * 900 - k.v * 16) * dt
-				k.x += k.v * dt
+				local n = if dt > 0.04 then math.ceil(dt * 90) else 1 -- a stiff spring bursts in one long step
+				for _ = 1, n do
+					k.v += (-k.x * 900 - k.v * 16) * (dt / n)
+					k.x += k.v * (dt / n)
+				end
 				if abs(k.x) + abs(k.v) < 0.001 then
 					self.kick[i] = nil
 				end
@@ -603,6 +610,9 @@ return function(CFrame: any, Vector3: any)
 
 	--- a point on a spring: where it is when it wants to be at goal. lim: how far it may be behind
 	function Solver:_late(name: string, goal, hz: number, damp: number, lim: number, dt: number)
+		if self.far then
+			return goal
+		end
 		local s = self.state["@" .. name]
 		if not s or dt <= 0 or (goal - s.p).Magnitude > 12 * lim then
 			self.state["@" .. name] = { p = goal, v = ZERO }
@@ -620,7 +630,8 @@ return function(CFrame: any, Vector3: any)
 		return s.p
 	end
 
-	--- pose: see above; world: where the pet stands (its own units); face: { eyeL, eyeR, mouth }. Fills self.T with each bone's Transform.
+	--- pose: see above; world: where the pet stands (its own units); face: { eyeL, eyeR, mouth }. Fills self.M: where every bone is, in the space world is given in.
+	--- self.far = 1: a pet far away: what hangs on it follows without springs, brows and cheeks keep still (tools/cost.luau)
 	function Solver:Solve(pose, world, dt: number, face)
 		self.pose, self.shown = pose, face -- the hooks of a line may read both and change the pose (lines/README.md)
 		local L, H, M, at, off = self.leg, self.head, self.M, self.at, self.offset
@@ -634,6 +645,7 @@ return function(CFrame: any, Vector3: any)
 			* CF(0, self.pivot.Y, 0)
 			* ANG(rad(g("rpitch")), 0, rad(g("rroll")))
 			* CF(0, -self.pivot.Y, 0)
+		table.clear(M)
 		M.root = W
 		self.ground, self.world = self.floor or world.Position.Y, world -- floor: how high the ground really is, for one that is carried
 		local soft, dip = pose.soft or 1, g("dip")
@@ -731,7 +743,7 @@ return function(CFrame: any, Vector3: any)
 					)
 			end
 			local c = "cheek" .. s
-			if off[c] then
+			if off[c] and not self.far then
 				M[c] = self:_swing(
 					c,
 					"cheek",
@@ -741,7 +753,7 @@ return function(CFrame: any, Vector3: any)
 				)
 			end
 			local b = "brow" .. s
-			if off[b] then
+			if off[b] and not self.far then
 				M[b] = M[self.parent[b]]
 					* CF(
 						off[b]
@@ -926,10 +938,20 @@ return function(CFrame: any, Vector3: any)
 		-- the face
 		local seen = { ["open" .. "L"] = false }
 		seen[face.eyeL .. "L"], seen[face.eyeR .. "R"], seen[face.mouth] = true, true, true
-		for name, h in self.hide do
-			M[name] = if seen[name] or not self.hold
-				then M[self.parent[name]] * CF(off[name] + (if seen[name] then ZERO else h))
-				else M[self.hold] * CF(h) -- a rig may name the bone that keeps them
+		if not self.wait then -- where each drawing lies when it is shown, and where it waits
+			self.wait, self.lies = {}, {}
+			for name, p in self.parent do
+				self.lies[name] = CF(off[name])
+			end
+			for name, h in self.hide do
+				self.wait[name] = CF(if self.hold then h else off[name] + h)
+			end -- a rig may name the bone that keeps them
+		end
+		local lies, wait, keeper, parent = self.lies, self.wait, self.hold and M[self.hold], self.parent
+		for name in self.hide do
+			M[name] = if seen[name]
+				then M[parent[name]] * lies[name]
+				else (keeper or M[parent[name]]) * wait[name]
 		end
 		for _, s in { "L", "R" } do
 			if off["dome" .. s] then -- an eye on a ball: the iris rolls round it
@@ -988,19 +1010,13 @@ return function(CFrame: any, Vector3: any)
 				* CF(-c + V(0, 0, -H * (0.024 * abs(lx) + 0.012 * abs(g("lookY")))))
 		end
 
-		local T = self.T
 		local fixed = self.fixed
-		for _, name in self.names do
-			local p = self.parent[name]
-			local m = (not fixed[name] and M[name]) or (M[p] * CF(off[name]))
-			M[name] = m
-			if p then
-				T[name] = (M[p] * CF(off[name])):ToObjectSpace(m)
-			else
-				T[name] = world:ToObjectSpace(m)
+		for _, name in self.names do -- a bone that nothing moved in this picture hangs still on its parent
+			if not M[name] or fixed[name] then
+				M[name] = M[parent[name]] * lies[name]
 			end
 		end
-		return T
+		return M
 	end
 
 	return Solver
