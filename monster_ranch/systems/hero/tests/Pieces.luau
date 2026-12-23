@@ -274,7 +274,8 @@ return function(t, share: number, shares: number)
 						if low.Y < -0.12 then
 							error("it goes through the ground: " .. low.Y)
 						end
-						if not group.core and not group.ink then
+						-- Clear glass (the bubble of a helmet) hides nothing.
+						if not group.core and not group.ink and (group.transparency or 0) < 0.7 then
 							local much = covers(group)
 							if much > (FRONT[slot] or 0) then
 								error(string.format("it hides %d %% of the eyes", much * 100))
@@ -368,7 +369,7 @@ return function(t, share: number, shares: number)
 							table.insert(out, v[n * 3] + c.Z)
 						end
 						table.insert(rows, { group.name, out })
-						if group.name ~= "face" and not group.core then
+						if group.name ~= "face" and not group.core and (group.transparency or 0) < 0.7 then
 							local much = covers(group)
 							if much > FRONT.hair then
 								error(string.format("it hides %d %% of the eyes", much * 100))
