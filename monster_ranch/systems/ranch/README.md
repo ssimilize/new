@@ -144,7 +144,7 @@ Slow things (`EVERY` in Odd) move every second to eighth frame, and every frame 
 | `client_mama` | leap in the frame of the tap, one jump with a lossy server, ten times without a leak, no seesaw, lent three times |
 | `client_wishes` | twelve kinds in three languages, granting, the screen, ten times |
 | `client_neighbours` | far and near, twelve bodies, their flights, ten visitors |
-| `client_keepsakes` | nine shows, guests go home, ends when the seesaw calls |
+| `client_keepsakes`, `_middle`, `_last`, `_leak` | nine shows, three a file; guests go home; ten rounds that the seesaw ends, without a leak (`Keepsakes.luau`: what they share) |
 | `client_small` | fish, frog, bell, prints, belly, morning |
 | `client_odd` | thirteen odd things, what hops under a giant, growth, ten kinds of weather, the lanterns |
 | `client_proof` | pad, left hand, calm motion, nothing left in English, ten collects, script time |
