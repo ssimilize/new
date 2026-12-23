@@ -548,6 +548,9 @@ function Worker:_add(
 	local at = #face
 	local vertexCount, normalCount = #vertices // 3, #normals // 3
 	for i = 1, #f do
+		if i % 768 == 0 then
+			Shape.Rest()
+		end
 		local n, m = f[i], id[i]
 		local index = place[n]
 		if index == 0 then
@@ -707,8 +710,27 @@ end
 	id, of hair also "hair/<id>:front" and "hair/<id>:back" }, body = { gloves, shoes }, head = { ears } }. find(id) -> piece, for looks that hold only names. far: for
 	heroes of others, a sixth of the triangles and no ink. A piece that fails is left out and stands in hero.failed = { why }:
 	she then wears what everybody has under their clothes (Suit), never nothing.
+	rest: called every few milliseconds, may wait for the next frame. A hero is half a second of work on a PC: a game always
+	gives one. Several may be made at the same time, each thread with a rest of its own.
 ]]
-function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: number?): Any
+local resting: { [thread]: () -> () } = setmetatable({}, { __mode = "k" }) :: any
+local before: () -> () = Shape.Rest
+local function pause()
+	local rest = resting[coroutine.running()]
+	if rest then
+		rest()
+	else
+		before()
+	end
+end
+-- Craft.Bake puts a function of its own there whenever it begins: this one goes in front of it again.
+local function listen()
+	if Shape.Rest ~= pause then
+		before, Shape.Rest = Shape.Rest, pause
+	end
+end
+
+local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: number?): Any
 	local w = Wear.new(look.colours)
 	if far then
 		w:Far()
@@ -719,7 +741,12 @@ function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: nu
 	local halves: Any = {}
 	local failed: { string } = {}
 	local shod: boolean? = nil -- wears shoes that were made: no bare foot inside them; a pair that failed leaves the foot
+	local paused = resting[coroutine.running()] ~= nil
 	local function try(work: () -> ())
+		if paused then
+			listen()
+			pause()
+		end
 		local covers = #w.covers
 		local fine, why = pcall(work)
 		if not fine then
@@ -773,6 +800,21 @@ function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: nu
 	hero.failed = failed
 	hero.face = table.clone(look.face or {})
 	hero.face.skin, hero.face.fringe = w.colours.skin, w.fringe
+	return hero
+end
+
+function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: number?, rest: (() -> ())?): Any
+	if not rest then
+		return sew(look, find, far, side)
+	end
+	local thread = coroutine.running()
+	resting[thread] = rest
+	listen()
+	local fine, hero = pcall(sew, look, find, far, side)
+	resting[thread] = nil
+	if not fine then
+		error(hero, 0)
+	end
 	return hero
 end
 

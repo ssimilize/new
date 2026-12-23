@@ -327,6 +327,102 @@ return function(t)
 		end)
 	end)
 
+	describe("Pauses", function()
+		-- Two outfits with a net, rings, painted cloth and a piece that fails halfway.
+		local function look(skin: number, wide: number): any
+			return {
+				colours = { skin = skin, main = 0x85233C, second = 0xFCF0D0 },
+				pieces = {
+					{
+						id = "tunic",
+						slot = "top",
+						make = function(w)
+							local form =
+								w.Field.column({ { 1.8, wide, 0.45, 0.45 }, { 2.9, 0.4, 0.34, 0.34 } }, 0.1)
+							local net = w.Skin.over(
+								form,
+								{ -1, 1.7, -0.7, 1, 3, 0.7 },
+								0.13,
+								{ colour = w.colours.main }
+							)
+							w.Cut.split(net, function(_, y)
+								return y - 2.4
+							end, w.colours.second)
+							w:Put(net, { name = "tunic" })
+							w:Cover(form)
+						end,
+					},
+					{
+						id = "torn",
+						slot = "bottom",
+						make = function()
+							error("not finished yet")
+						end,
+					},
+				},
+			}
+		end
+		-- Everything that reaches the game, as one number.
+		local function sum(hero: any): string
+			local total, many = 0, 0
+			for _, group in hero.groups do
+				for _, list in { group.vertices, group.normals, group.face, group.faceColour, group.uvs } do
+					many += #list
+					for i, value in list do
+						total = (total * 31 + value * 1000 + i) % 1e9
+					end
+				end
+			end
+			return string.format("%d %d %.3f %d", hero.triangles, many, total, #hero.failed)
+		end
+
+		it("two heroes made in turns, step by step, are the same as made in one go", function()
+			local looks = { look(0xFFE0C8, 0.6), look(0x74432A, 0.75) }
+			local whole = {}
+			for i, one in looks do
+				whole[i] = sum(Wear.dress(one, nil, false, 256))
+			end
+			expect(whole[1] ~= whole[2]).toBe(true)
+			local made, turns, threads = {}, { 0, 0 }, {}
+			for i, one in looks do
+				threads[i] = coroutine.create(function()
+					made[i] = sum(Wear.dress(one, nil, false, 256, function()
+						turns[i] += 1
+						coroutine.yield()
+					end))
+				end)
+			end
+			while coroutine.status(threads[1]) ~= "dead" or coroutine.status(threads[2]) ~= "dead" do
+				for _, thread in threads do
+					if coroutine.status(thread) ~= "dead" then
+						local fine, why = coroutine.resume(thread)
+						if not fine then
+							error(why, 0)
+						end
+					end
+				end
+			end
+			expect(turns[1] > 100 and turns[2] > 100).toBe(true)
+			expect(made).toEqual(whole)
+		end)
+
+		it("leave others alone: who bakes keeps its own pause, before and after", function()
+			local old, baked = Shape.Rest, 0
+			Shape.Rest = function()
+				baked += 1
+			end
+			local own = 0
+			Wear.dress(look(0xFFE0C8, 0.6), nil, true, 64, function()
+				own += 1
+			end)
+			expect(own > 50).toBe(true)
+			expect(baked).toBe(0)
+			Shape.Rest()
+			expect(baked).toBe(1)
+			Shape.Rest = old
+		end)
+	end)
+
 	describe("Faces", function()
 		it("are painted without a hole, every look of them", function()
 			local Face = Wear.Face

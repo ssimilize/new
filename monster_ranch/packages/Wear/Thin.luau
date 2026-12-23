@@ -132,6 +132,9 @@ local function pass(own: Any, limit: number, soft: number, turn: number): number
 	end
 
 	for t = 1, #f // 3 do
+		if t % 512 == 0 then
+			Shape.Rest()
+		end
 		if gone[t] then
 			continue
 		end
@@ -232,6 +235,9 @@ function Thin.shape(shape: Any, far: number, options: Any?): Any
 	end
 	local edges = {}
 	for t = 1, triangles do
+		if t % 256 == 0 then
+			Shape.Rest()
+		end
 		local i = t * 3 - 2
 		local a, b, d = f[i], f[i + 1], f[i + 2]
 		local ux, uy, uz = x[b] - x[a], y[b] - y[a], z[b] - z[a]
@@ -261,6 +267,7 @@ function Thin.shape(shape: Any, far: number, options: Any?): Any
 		end
 	end
 	-- Borders of colours, hard edges and open edges: a wall stands on them, so corners only slide along.
+	Shape.Rest()
 	local k = shape.k
 	for key, both in edges do
 		local t, other = both, 0
@@ -294,6 +301,9 @@ function Thin.shape(shape: Any, far: number, options: Any?): Any
 	if o.bind then
 		local weights, out = table.create(count), table.create(16, 0)
 		for n = 1, count do
+			if n % 128 == 1 then
+				Shape.Rest()
+			end
 			local have = {}
 			for i = 1, o.bind(x[n], y[n], z[n], out) do
 				local bone, share = out[i * 2 - 1], out[i * 2]
@@ -310,6 +320,7 @@ function Thin.shape(shape: Any, far: number, options: Any?): Any
 	local limit = far * far
 	for _, share in { 0.02, 0.1, 0.3, 0.6, 1, 1 } do
 		left -= pass(own, limit * share, soft, 0.55)
+		Shape.Rest()
 	end
 	local most = o.most
 	for _ = 1, 26 do
@@ -318,6 +329,7 @@ function Thin.shape(shape: Any, far: number, options: Any?): Any
 		end
 		limit = max(limit, 1e-6) * 2
 		left -= pass(own, limit, max(soft, 0.5), 0.25)
+		Shape.Rest()
 	end
 	Shape.Rest()
 	if left == triangles then

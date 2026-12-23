@@ -169,6 +169,9 @@ function Skin.over(field: Field, box: { number }, cell: number, options: Any): A
 	local most = cell * 0.6
 	local function onto(rounds: number)
 		for n = 1, count do
+			if n % 64 == 0 then
+				Shape.Rest()
+			end
 			for _ = 1, rounds do
 				local far = field(x[n], y[n], z[n])
 				if abs(far) < 1e-4 then
@@ -201,6 +204,9 @@ function Skin.over(field: Field, box: { number }, cell: number, options: Any): A
 			end
 		end
 		for n = 1, count do
+			if n % 64 == 0 then
+				Shape.Rest()
+			end
 			if many[n] > 0 then
 				local dx, dy, dz = mx[n] / many[n] - x[n], my[n] / many[n] - y[n], mz[n] / many[n] - z[n]
 				local ax, ay, az = lean(n)
@@ -213,6 +219,9 @@ function Skin.over(field: Field, box: { number }, cell: number, options: Any): A
 		onto(1)
 	end
 	for n = 1, count do
+		if n % 64 == 0 then
+			Shape.Rest()
+		end
 		gx[n], gy[n], gz[n] = lean(n)
 	end
 	Shape.Rest()
