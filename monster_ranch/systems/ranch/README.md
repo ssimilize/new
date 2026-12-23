@@ -127,4 +127,4 @@ Slow things (`EVERY` in Odd) move every second to eighth frame, and every frame 
 | `client_odd` | thirteen odd things, growth, ten kinds of weather, the lanterns |
 | `client_proof` | pad, left hand, calm motion, nothing left in English, ten collects, script time |
 
-Scenes (on this PC only, `preview/` is not in git): `ranch_home`, `ranch_pile`, `ranch_mama`, `ranch_wishes`, `ranch_neighbours`, `ranch_keepsakes` (three files), `ranch_morning`, `ranch_odd`, `ranch_grows`, `ranch_sky`, `ranch_kit`.
+Scenes (on this PC only, `preview/` is not in git): `ranch_home`, `ranch_pile`, `ranch_mama`, `ranch_wishes`, `ranch_neighbours`, `ranch_keepsakes` (three files), `ranch_morning`, `ranch_odd`, `ranch_grows` and `ranch_grows2`, `ranch_sky`, `ranch_kit`.
