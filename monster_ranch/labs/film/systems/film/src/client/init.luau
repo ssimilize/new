@@ -8,6 +8,7 @@
 	  FilmSays   what is played right now
 	  FilmLeft   how many tricks of this form have not been shown yet
 	  FilmGo     true: the recording runs, she may begin (after 4 s she begins anyway)
+	  FilmLook   "moon" or "moon 3": the light and sky of that place (Stage/Looks.luau), of the Deep Sky zone 3; "" the ranch's
 	  FilmX, FilmZ, FilmTurn   where she stands beside the first look of the game, and how far the picture is turned (by
 	             itself so that the sun is on her face)
 ]]
@@ -377,6 +378,16 @@ function Film.Start()
 	if not RunService:IsStudio() then
 		return
 	end
+	local home
+	Workspace:GetAttributeChangedSignal("FilmLook"):Connect(function()
+		local light = ctx.Stage.Light
+		home = home or light.Now and light.Now.id
+		local id, zone = string.match(tostring(Workspace:GetAttribute("FilmLook")), "^(%S+)%s*(%d*)$")
+		light:Look(
+			if not id then home or "toon" elseif zone ~= "" then light.deep(id, tonumber(zone)) else id,
+			0.5
+		)
+	end)
 	task.spawn(function()
 		task.wait(3)
 		Workspace:SetAttribute("FilmState", "ready")

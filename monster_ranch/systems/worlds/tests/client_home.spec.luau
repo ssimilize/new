@@ -32,6 +32,21 @@ return function(t)
 			expect(table.concat(c:Problems(), "; ")).toBe("")
 		end)
 
+		it(
+			"comes home from a flight that opens nothing (the first one, a gift) without a complaint",
+			function()
+				local c, Worlds = world({ save = { open = 2 } })
+				local path = way(c, 2.4)
+				climb(c, Worlds, path, { opens = false })
+				c.world:Run(function()
+					Worlds:Home()
+				end)
+				c:Advance(1, fly.FRAME)
+				expect(Worlds:Here()).toBe(1)
+				expect(table.concat(c:Problems(), "; ")).toBe("")
+			end
+		)
+
 		it("comes home through the same floors", function()
 			local c, Worlds, heard = world({ save = { open = 4 } })
 			local path = way(c, 3.4)

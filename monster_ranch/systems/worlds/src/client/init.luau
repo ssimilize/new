@@ -250,7 +250,7 @@ function Worlds:Home()
 	ctx.World.Stack:Show(0)
 	enter(1, 0.4)
 	vista:Come()
-	ahead(open + 1)
+	ahead((if open < math.huge then open else ctx.Store:Get("profile.Worlds.open") or 1) + 1) -- a gift flight opens nothing
 end
 
 -- The place the player is in, for screens.
