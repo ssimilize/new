@@ -23,6 +23,8 @@ return {
 	-- The ghost thumb, and help for hands that do nothing
 	GHOST = 1.5, -- seconds without a finger: it shows how
 	HELP = 8, -- seconds the thumb has shown it and nobody did it: it does it itself
+	LATE = 18, -- seconds in one step with fingers everywhere but there: it does it itself as well
+	ENOUGH = 60, -- stars that may be left in the jar when the thumb goes up: she has eaten, the jump is there
 	BORN = 4.6, -- until she stands on her feet and has seen the player
 	POUR = 4, -- seconds it holds the food
 

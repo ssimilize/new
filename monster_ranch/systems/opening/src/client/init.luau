@@ -226,7 +226,7 @@ end
 
 local function release()
 	if pressed then
-		ctx.UI.Press(pressed, false)
+		task.spawn(ctx.UI.Press, pressed, false) -- what it does may wait for the server
 		pressed = nil
 	end
 end
@@ -240,9 +240,9 @@ local function press(id: string, seconds: number): boolean
 			quiet = Config.GHOST
 		end
 		return true
-	elseif gui and quiet >= Config.HELP then
+	elseif gui and (quiet >= Config.HELP or time >= Config.LATE and not next(held)) then
 		pressed, letGo = gui, time + seconds
-		ctx.UI.Press(gui, true)
+		task.spawn(ctx.UI.Press, gui, true)
 		return true
 	end
 	return false
@@ -344,8 +344,8 @@ function during.first(dt: number)
 		end
 		show("tap", "Opening.Jump")
 	end
-	if time >= Config.SLEEPY and quiet >= Config.GHOST then
-		throw()
+	if time >= Config.SLEEPY and quiet >= Config.GHOST or time >= Config.LATE then
+		task.spawn(throw) -- it waits for the server, a frame does not
 	end
 end
 
@@ -430,10 +430,11 @@ function during.feed(dt: number)
 	press("Pets.Feed", Config.POUR)
 	show("hold", "Pets.Feed")
 	local Pets = ctx:Get("Pets")
-	local hungry = Pets ~= nil and Live.Untrack(function()
-		return Pets:FeedFirst()
-	end)
-	-- The jar is empty and the thumb is up: she has eaten.
+	local hungry = Pets ~= nil
+		and Live.Untrack(function()
+			return Pets:Jar() > Config.ENOUGH and Pets:FeedFirst()
+		end)
+	-- The thumb is up and most of it is eaten: Feed stays where it is, and now there is Jump.
 	sated = if hungry or pressed or next(held) then 0 else sated + dt
 	if sated > 0.5 then
 		ctx.Cue:Publish("Fed")
@@ -552,7 +553,7 @@ local function listen()
 			local gui = id and button(id)
 			if gui then
 				held[input] = gui
-				ctx.UI.Press(gui, true)
+				task.spawn(ctx.UI.Press, gui, true)
 			end
 		end
 	end))

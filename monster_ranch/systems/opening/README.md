@@ -12,7 +12,10 @@ comes only when it is needed. Script second by second: `design/fathom/verbs.json
 | `jump` | and Jump | she jumps | Jump is pressed after 8 s |
 | `fly` | Her own flight over the fence | landed: `done` | flies in the middle |
 
-Measured with the real client (seconds to her own jump): one thumb 55, a pad 53, nobody at all 75.
+Measured with the real client (seconds to her own jump): one thumb 55, a pad 53, nobody at all 75; to the second pet 81.
+
+Feed asks for most of the stars, not for the last one: 60 may stay in the jar. And whoever taps for 18 s, only never the thing that
+is shown, gets the same help as somebody who does nothing.
 
 ## The steps after it
 
@@ -21,7 +24,7 @@ word: a pet shows it. She is let go the moment the player jumps or opens a scree
 
 | Step | Begins when | What the player sees | Ends |
 |---|---|---|---|
-| `friend` | two pets, seat free | the new one runs to the plank, sits, waves, a feather over her | a touch, or she takes the seat after 9 s |
+| `friend` | two pets, seat free | the new one runs to the plank, sits, waves, a feather over her | a touch, or she takes the seat after 9 s; somebody who jumps at once finds her in it on the way back |
 | `trick` | first flight with a passenger | the ghost thumb on the trick when it is ready | the trick, or the dive |
 | `place` | the jar pays the second place | a pet that has nothing to do sits beside the empty nest and looks from it to the player | bought: she takes the place |
 | `teen` | 80 of 100 kg | she shivers and sparks; grown: Big Mama gets up, is proud, lies down | the first evolution |
@@ -41,5 +44,6 @@ save (`Opening:_from`), so leaving anywhere is safe. `UI.Hud:Only` hides every o
 
 **Specs**: rules, server, contract; `client_nobody` (nothing is touched), `client_thumb` (a phone), `client_pad`, `client_slow` and
 `client_slow_home` (0.3 s, one call in ten lost), `client_leaving` and `client_leaving_later`; `client_beats_team` and
-`client_beats_grow` (the steps after it, from a prepared save: `Later.luau`). `LOOK=<folder>` writes the times.
+`client_beats_grow` (the steps after it, from a prepared save: `Later.luau`); `client_second_pet` (from joining to the second pet in her
+seat, in one go); `client_rounds` (ten guides, nothing stays). `LOOK=<folder>` writes the times.
 **Pictures**: `opening_first`, `opening_home`, `opening_beats`.

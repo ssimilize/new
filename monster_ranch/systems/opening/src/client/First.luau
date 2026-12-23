@@ -15,6 +15,7 @@ local Config = require(ReplicatedStorage.Systems.Opening.Config)
 local First = {}
 First.__index = First
 First.STUDS = 34 -- Big Mama
+local SLEEPER = 90000 -- kg: how deep she snores
 First.MAMA = Vector3.new(-6, 0, 2) -- she sits between the player and the hill
 local NEAR = 28 -- the player stands this near: her face is the sky
 
@@ -79,9 +80,17 @@ function First:Step(dt: number)
 	if root and (root ~= self.root or ((root.Position - stand) * Vector3.new(1, 0, 1)).Magnitude > 1) then
 		self:Put()
 	end
+	local sound = self.ctx.Stage.Sound
+	local head = self.mama.place.Position + Vector3.new(0, self.mama.height * 0.7, 0)
+	-- Ninety tonnes asleep: long breaths.
+	if self.Time > (self.snore or 0.6) then
+		self.snore = self.Time + 5
+		sound:Voice("staticat", "snore", { kg = SLEEPER, at = head, volume = 0.8 })
+	end
 	-- Now and then she sniffs in her sleep: she is alive, and she could wake.
 	if self.Time > (self.sniff or 4.2) then
 		self.sniff = self.Time + 5
+		sound:Play("sniff", { at = head })
 		self.mama:Squash(0.06)
 		self.ctx.Stage.Buzz("light")
 	end

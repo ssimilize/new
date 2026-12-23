@@ -52,6 +52,8 @@ function Beats.new(ctx: any, plot: CFrame, thumb: any)
 	end
 	hear("Seesaw.Called", function()
 		self:_drop() -- before the show looks for its jumpers
+		-- Somebody quick: she has waited for one jump in vain. Back home she takes the seat without asking.
+		self.hurried = not self.seen.friend and self:_idle() ~= nil
 	end)
 	hear("Seesaw.Bought", function(what)
 		if what == "place" then
@@ -152,15 +154,17 @@ function Beats:_idle(): string?
 	end)
 end
 
+function Beats:_landed(): boolean
+	local Flight = self.ctx:Get("Flight")
+	return self.ctx.UI.Hud.Now() == "ranch" and not (Flight and plain(function()
+		return Flight:Busy()
+	end))
+end
+
 function Beats:_home(): boolean
-	local ctx = self.ctx
-	local Flight = ctx:Get("Flight")
-	return ctx.UI.Hud.Now() == "ranch"
-		and ctx.Router:Current() == nil
-		and not ctx.Store:Get("profile.Eggs.shell")
-		and not (Flight and plain(function()
-			return Flight:Busy()
-		end))
+	return self:_landed()
+		and self.ctx.Router:Current() == nil
+		and not self.ctx.Store:Get("profile.Eggs.shell")
 end
 
 function Beats:_drop()
@@ -212,6 +216,10 @@ function Beats:_friend(): boolean
 	if not line or #team.jump == 0 or seats < 1 then
 		return false
 	end
+	if self.hurried then
+		self:_sit(line)
+		return true
+	end
 	local low = Ranch.ends(4)
 	return self:_send("friend", {
 		line = line,
@@ -226,7 +234,7 @@ end
 
 function Beats:_sit(line: string)
 	local Pets = self.ctx:Get("Pets")
-	local body = self.guide and self.guide.body
+	local body = if self.guide then self.guide.body else Pets:Body(line)
 	self:_drop()
 	if body and not body.gone then
 		body:Do("cheer")
@@ -388,6 +396,9 @@ function Beats:Step(dt: number)
 		return
 	end
 	self.wait = EVERY
+	if self.hurried and not self.seen.friend and not self.guide and self:_landed() then
+		self:_friend()
+	end
 	if not self:_home() then
 		return
 	end
