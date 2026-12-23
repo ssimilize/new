@@ -157,6 +157,54 @@ return function(t)
 			expect(pet.form).toBe(2)
 		end)
 
+		it("bursts into her light copy when the full body takes long, and gets the full one later", function()
+			local c, Critters = client()
+			local pet = Critters.New({
+				line = "staticat",
+				form = 1,
+				kg = 60,
+				own = true,
+				still = true,
+				detail = "full",
+			})
+			steps(c, 3)
+			local meshes = pet.world.meshes
+			local late, light, eggs = {}, nil, 0
+			function meshes:Get(form: string, small: boolean, fn: any): any
+				if form ~= pet.name and not small then
+					late.form = form
+				end
+				if form == late.form and not small then
+					table.insert(late, fn or function() end)
+					return nil -- the full one is still on its way
+				end
+				return getmetatable(self).Get(self, form, small, fn)
+			end
+			pet:Evolve(2, {
+				seconds = 2,
+				onBurst = function()
+					light = pet.mesh ~= nil and pet.light
+				end,
+			})
+			steps(c, 9, 60, function()
+				eggs += if pet.egg then 1 else 0
+			end)
+			expect(pet.form).toBe(2)
+			expect(light).toBe(true)
+			expect(eggs).toBe(0)
+			meshes.Get = nil
+			for _, fn in late do
+				if typeof(fn) == "function" then
+					local body = meshes:Get(pet.name, false, fn)
+					if body then
+						fn(body)
+					end
+				end
+			end
+			steps(c, 6)
+			expect(pet.mesh ~= nil and pet.light == false).toBe(true)
+		end)
+
 		it("can be cut short at any moment", function()
 			local c, Critters = client()
 			for _, after in { 0.1, 1, 2.2, 3.4, 4.6 } do

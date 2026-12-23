@@ -6,7 +6,8 @@
 
 	Times below are shares of the whole, so a short show has every beat of the long one. A line of the workshop may have
 	a story of its own for the way until she bursts (Stories). She never bursts into a body that is not there yet: the
-	light waits for it, PATIENCE seconds at most.
+	light waits for it. After PATIENCE seconds her light copy will do (it is there long before the full one, and the full
+	one takes its place without a sound); only when nothing at all comes for ENOUGH seconds does she burst without it.
 ]]
 
 local Ease = require(game:GetService("ReplicatedStorage").Packages.Ease)
@@ -24,11 +25,22 @@ local sin, cos, pi, clamp = math.sin, math.cos, math.pi, math.clamp
 local WHITE = Color3.new(1, 1, 1)
 local CURL, SHUT, BURST = 0.14, 0.34, 0.74 -- shiver until CURL, light closed at SHUT, open again at BURST
 local CRACKS = 9
-local PATIENCE = 4
+local PATIENCE, ENOUGH = 2.5, 15
 
 local function smooth(u: number): number
 	u = clamp(u, 0, 1)
 	return u * u * (3 - 2 * u)
+end
+
+-- Is there something for her to burst into? nil: nothing, false: only the light copy, true: the one she needs.
+local function dressed(critter, form: number): boolean?
+	local meshes, name = critter.world.meshes, Rig.formOf(critter.line, form)
+	local light = critter.level == "light"
+	if light or meshes:Has(name, false) or not Rig.get(name).kit then
+		return if meshes:Get(name, light) then true else nil
+	end
+	local small = meshes:Get(name, true) -- asked for first, so that it comes first
+	return if meshes:Get(name, false) then true elseif small then false else nil
 end
 
 function Show.start(critter, form: number, options)
@@ -101,7 +113,7 @@ function Show.start(critter, form: number, options)
 	end
 	critter.growing = nil
 	-- The next body is fetched while she still shivers, so the light never opens on an egg.
-	critter.world.meshes:Get(Rig.formOf(critter.line, form), critter.level == "light")
+	dressed(critter, form)
 	return handle
 end
 
@@ -156,14 +168,10 @@ end
 function Show.step(critter, dt: number)
 	local show = critter.show
 	local ready = show.seconds * BURST - 0.65
-	if
-		show.t < ready
-		and show.t + dt >= ready
-		and (show.waited or 0) < PATIENCE
-		and critter.level ~= "off"
-	then
-		if not critter.world.meshes:Get(Rig.formOf(critter.line, show.form), critter.level == "light") then
-			show.waited = (show.waited or 0) + dt
+	if show.t < ready and show.t + dt >= ready and critter.level ~= "off" then
+		local waited, there = show.waited or 0, dressed(critter, show.form)
+		if waited < ENOUGH and (there == nil or (there == false and waited < PATIENCE)) then
+			show.waited = waited + dt
 			show.t -= dt
 		end
 	end

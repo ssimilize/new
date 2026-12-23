@@ -2,13 +2,17 @@
 	Film: directs one line of pets on the player's real ranch, for a recording in Studio (labs/film/README.md).
 
 	Attributes of Workspace on the client:
-	  Film       "<line> <clip>"   starts a clip: 1 the baby, 2 she becomes a teen, 3 she becomes an adult
+	  Film       "<line> <clip>"   starts a clip: 1 the baby, 2 she becomes a teen, 3 she becomes an adult; 4, 5 and 6 go on
+	             with the tricks of the three for which there was no time left (a recording ends at 30 s)
 	  FilmState  "ready", "runs" or "done"
 	  FilmSays   what is played right now
+	  FilmLeft   how many tricks of this form have not been shown yet
 	  FilmGo     true: the recording runs, she may begin (after 4 s she begins anyway)
-	  FilmX, FilmZ, FilmTurn   where she stands beside the first look of the game, and how far the picture is turned
+	  FilmX, FilmZ, FilmTurn   where she stands beside the first look of the game, and how far the picture is turned (by
+	             itself so that the sun is on her face)
 ]]
 
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -23,7 +27,8 @@ local V = Vector3.new
 
 local KG = { 44, 300, 1200 } -- 2.6, 4.9 and 7.8 studs high
 local SPAWN, LOOK = V(47, 0, 10), V(6, 0, -36) -- the first look of the game (systems/ranch, World/Ground)
-local TRICK = 7 -- seconds a trick may take
+local TRICK = 8 -- seconds a trick may take
+local ROOM = 26 -- seconds of a clip
 
 local eye = { pet = nil :: any, wide = 1, lens = 42, at = nil :: Vector3?, turn = 0 }
 
@@ -32,28 +37,56 @@ local function say(text: string)
 	print("[Film] " .. text)
 end
 
+-- How far ears and tips reach above the highest bone while she stands.
+local air = { name = "", till = 0, above = 0 }
+local function above(pet: any): number
+	if air.name ~= pet.name or os.clock() > air.till then
+		local top, bone = -math.huge, -math.huge
+		for _, part in pet.model:GetDescendants() do
+			if part:IsA("MeshPart") and part.Transparency < 1 then
+				top = math.max(top, part.Position.Y + part.Size.Y / 2)
+			end
+		end
+		for _, one in pet.puppet.bones do
+			bone = math.max(bone, one.bone.WorldPosition.Y) -- without what she does right now
+		end
+		air.name, air.till = pet.name, os.clock() + 1
+		air.above = math.clamp(top - bone, 0, 0.6 * pet.height)
+	end
+	return air.above
+end
+
 -- How far she reaches from the place she stands on, with all that hangs on her: down, up, and to both sides of the picture.
 local function reach(pet: any, right: Vector3): (number, number, number, number)
-	local low, high, left, wide = 0, pet.height or 3, 0, 0
+	local tall = pet.height or 3
 	local puppet = pet.puppet
-	if not puppet then
-		return low, high, left, wide
+	if not puppet or not puppet.bones[1] then
+		return 0, tall, 0, 0
 	end
-	local base, most = pet.place.Position, 5 * high
+	local base = pet.place.Position
+	local heart = puppet.bones[1].bone.TransformedWorldCFrame.Position
+	for _, one in puppet.bones do
+		if one.bone.Name == "hips" then
+			heart = one.bone.TransformedWorldCFrame.Position
+		end
+	end
+	if (heart - base).Magnitude > 3 * tall then
+		return 0, tall, 0, 0 -- gone through a hole: the picture waits for her where she was
+	end
+	local low, high, left, wide, lowest = 0, 0, 0, 0, math.huge
 	local function hold(place: Vector3)
-		local off = place - base
-		if off.Magnitude < most then
+		if (place - heart).Magnitude < 1.6 * tall then
+			local off = place - base
 			local side = off:Dot(right)
 			low, high = math.min(low, off.Y), math.max(high, off.Y)
 			left, wide = math.min(left, side), math.max(wide, side)
+			lowest = math.min(lowest, off.Y)
 		end
 	end
-	local lowest = math.huge
 	for _, one in puppet.bones do
-		local place = one.bone.TransformedWorldCFrame.Position
-		lowest = math.min(lowest, place.Y - base.Y)
-		hold(place)
+		hold(one.bone.TransformedWorldCFrame.Position)
 	end
+	high += above(pet)
 	for _, one in puppet.rigid do
 		if one.part.Transparency < 1 then
 			hold(one.part.Position + V(0, one.part.Size.Y / 2, 0))
@@ -114,17 +147,23 @@ local function until_(handle: any, most: number)
 	handle:Stop()
 end
 
-local function tricks(pet: any, only: { [string]: boolean }?)
-	for _, name in pet:Tricks() do
-		if not only or only[name] then
-			say(name)
-			until_(pet:Own(name), TRICK)
-			task.wait(0.5)
+local shown: { [string]: number } = {} -- [form] = so many of her tricks have been filmed
+local function tricks(pet: any, till: number)
+	local list = pet:Tricks()
+	for index = (shown[pet.name] or 0) + 1, #list do
+		if os.clock() > till - TRICK then
+			break -- the next clip goes on here
 		end
+		say(list[index])
+		until_(pet:Own(list[index]), TRICK)
+		shown[pet.name] = index
+		task.wait(0.5)
 	end
+	Workspace:SetAttribute("FilmLeft", #list - (shown[pet.name] or 0))
 end
 
 local function evolve(pet: any, form: number)
+	ctx.Critters.Preload(pet.line, form) -- as in the game, where she is fetched while the last one still eats
 	say("becomes " .. form)
 	pet:Do("eat", { seconds = 1.6 })
 	for i = 1, 2 do
@@ -148,7 +187,8 @@ local CLIPS = {
 		pet:Place(at * CFrame.new(-8, 0, 7) * CFrame.Angles(0, math.rad(-50), 0))
 		eye.pet = pet
 		return pet,
-			function()
+			function(till: number)
+				shown[pet.name] = nil
 				say("runs to you")
 				until_(
 					pet:WalkTo(at.Position, { speed = "run", face = (at * CFrame.new(0, 0, -20)).Position }),
@@ -163,10 +203,7 @@ local CLIPS = {
 				task.wait(2.6)
 				pet:LookAt(nil)
 				aside(at)
-				tricks(pet)
-				say("falls asleep")
-				pet:Do("sleep")
-				task.wait(3)
+				tricks(pet, till)
 			end
 	end,
 	function(line: string, at: CFrame)
@@ -174,15 +211,22 @@ local CLIPS = {
 		pet:Place(at)
 		eye.pet = pet
 		return pet,
-			function()
+			function(till: number)
 				evolve(pet, 2)
+				shown[pet.name] = nil
 				say("trots and leaps")
 				until_(pet:WalkTo((at * CFrame.new(-6, 0, 3)).Position), 3)
-				until_(pet:Do("jump", { seconds = 1.2, crouch = 0.35, to = at.Position, height = 6, show = true }), 2)
+				until_(
+					pet:Do(
+						"jump",
+						{ seconds = 1.2, crouch = 0.35, to = at.Position, height = 6, show = true }
+					),
+					2
+				)
 				task.wait(0.8)
 				pet:Place(at)
 				aside(at)
-				tricks(pet)
+				tricks(pet, till)
 			end
 	end,
 	function(line: string, at: CFrame)
@@ -190,16 +234,41 @@ local CLIPS = {
 		pet:Place(at)
 		eye.pet = pet
 		return pet,
-			function()
+			function(till: number)
 				evolve(pet, 3)
-				tricks(pet)
-				say("lies down beside you")
-				pet:LookAt((at * CFrame.new(4.5, 2, -1)).Position)
-				pet:Do("lie")
-				task.wait(3)
+				shown[pet.name] = nil
+				tricks(pet, till)
 			end
 	end,
 }
+for form = 1, 3 do
+	CLIPS[form + 3] = function(line: string, at: CFrame)
+		local pet = ctx.Critters.New({
+			line = line,
+			form = form,
+			kg = KG[form],
+			own = true,
+			still = true,
+			detail = "full",
+		})
+		pet:Place(at)
+		eye.pet, eye.wide = pet, if form == 3 then 1.05 else 0.85
+		return pet,
+			function(till: number)
+				tricks(pet, till - 4)
+				say("rests beside you")
+				eye.wide = 1.1
+				stand(
+					at
+						* CFrame.new(if form == 3 then 5.4 else 3.4, 0, -0.8)
+						* CFrame.Angles(0, math.rad(70), 0)
+				)
+				pet:LookAt((at * CFrame.new(4, 2.5, -1)).Position)
+				pet:Do(if form == 1 then "sleep" else "lie")
+				task.wait(3.6)
+			end
+	end
+end
 
 function Film.Play(line: string, clip: number)
 	Workspace:SetAttribute("FilmState", "runs")
@@ -208,7 +277,13 @@ function Film.Play(line: string, clip: number)
 		return if type(value) == "number" then value else usual
 	end
 	local first = CFrame.lookAt(SPAWN, LOOK) * CFrame.new(number("FilmX", -20), 0, number("FilmZ", -43))
-	local at = Sky.plot(1) * first * CFrame.Angles(0, math.rad(number("FilmTurn", -12)) + math.pi, 0)
+	local at = Sky.plot(1)
+		* first
+		* CFrame.Angles(
+			0,
+			math.rad(number("FilmTurn", if Lighting.ClockTime < 13 then -12 else 150)) + math.pi,
+			0
+		)
 	local hidden = {}
 	for _, gui in Players.LocalPlayer:WaitForChild("PlayerGui"):GetChildren() do
 		if gui:IsA("LayerCollector") and gui.Enabled then
@@ -218,7 +293,11 @@ function Film.Play(line: string, clip: number)
 	local mole = ctx:Get("Ranch"):_parts().odd.things.mole
 	mole.goal, mole.wait = 0, 1e9 -- he pops up beside whoever stands still
 	eye.wide, eye.lens, eye.at = 1.15, 42, nil
-	stand(at * CFrame.new(if clip == 3 then 5.4 else 3.4, 0, -0.8) * CFrame.Angles(0, math.rad(70), 0))
+	stand(
+		at
+			* (if clip > 3 then CFrame.new(9, 0, -14) else CFrame.new(if clip == 3 then 5.4 else 3.4, 0, -0.8))
+			* CFrame.Angles(0, math.rad(70), 0)
+	)
 	ctx.UI.Hud:Only("Film", {})
 	local pet, play = CLIPS[clip](line, at)
 	local near = eye.wide
@@ -238,11 +317,13 @@ function Film.Play(line: string, clip: number)
 			local broad = half * size.X / math.max(size.Y, 1)
 			local low, high, left, right = reach(pet, -face.RightVector)
 			-- The picture holds all of her with some air around: it steps back first, then it looks up or to the side.
+			local usual = math.max(tall * 2.1, 5.6) * near * 1.15
 			local wants = math.max(
-				math.max(tall * 2.1, 5.6) * near * 1.15,
-				(high - low + tall * 0.12) / 2 / 0.86 / half,
+				usual,
+				(high - low + tall * 0.16) / 2 / 0.86 / half,
 				(right - left + tall * 0.5) / 2 / 0.86 / broad
 			)
+			wants = math.min(wants, usual * 2)
 			far = if far
 				then far + (wants - far) * (1 - math.exp(-dt * (if wants > far then 7 else 1.6)))
 				else wants
@@ -273,7 +354,7 @@ function Film.Play(line: string, clip: number)
 	until Workspace:GetAttribute("FilmGo") or os.clock() > till
 	Workspace:SetAttribute("FilmGo", nil)
 	task.wait(0.3)
-	local ok, problem = pcall(play)
+	local ok, problem = pcall(play, os.clock() + ROOM)
 	if not ok then
 		warn("[Film] " .. tostring(problem))
 	end

@@ -1,6 +1,6 @@
 # Films of the pets in the real game
 
-The whole game without the opening, plus one client system that directs: a line of pets on the player's ranch, with the hero, in three clips.
+The whole game without the opening, plus one client system that directs: a line of pets on the player's ranch, with the hero, in six clips.
 The owner asked for it on 23 December 2026: "film them in game".
 
 ```sh
@@ -20,11 +20,12 @@ python labs/film/studio.py --close        # closes only that Studio
 |---|---|
 | 1 | The hatchling runs in, cheers, is petted; the hero steps aside; all her own tricks; she falls asleep |
 | 2 | She eats and becomes a teen, trots, leaps, all tricks |
-| 3 | She becomes an adult, all tricks, lies down beside the hero |
+| 3 | She becomes an adult, her tricks |
+| 4, 5, 6 | The tricks of baby, teen and adult that did not fit in (`FilmLeft` says how many), then she rests beside the hero |
 
 The camera holds the whole pet: it steps back and looks up when she jumps or grows, and what stands or flies between her and the camera is out of
 the picture for that time. The place is the round open grass of the plot (`FilmX`, `FilmZ`, `FilmTurn` move it).
-**The sun**: a day at home runs from 9.3 to 16.7 o'clock and back in 16 minutes. Her face is in the sun in the morning (`Lighting.ClockTime` below 13);
-in the afternoon set `FilmTurn` to 150.
+**The sun**: a day at home runs from 9.3 to 16.7 o'clock and back in 16 minutes. The camera looks from the sunny side by itself (`FilmTurn` -12 in the
+morning, 150 in the afternoon). Turn it the other way once for each line: in the shade her colours must still be hers.
 A form fails only by what a film shows: something through an eye, a mouth or another part, a hole or a spike, eyes that look wrong, feet that float
 or sink, a part that is missing.
