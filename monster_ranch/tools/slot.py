@@ -4,14 +4,15 @@
   python tools/slot.py --show                   who holds what
 
 Kinds: test (lune test runs), shot (pictures, a browser each), codex (painting), heavy (anything else that takes all cores),
-draw (taken by shot.py itself for the browser). First come, first served: a process that waits keeps a file open in the line of its kind.
+draw (taken by shot.py itself for the browser), look (one quick look at one form: under a minute and under 2 GB, one at a time in a lane).
+First come, first served: a process that waits keeps a file open in the line of its kind.
 Blender has its own queue in atelier.py, Studio its lease in the Foundry bridge. A slot is a locked file in the temp folder:
 when a process dies, Windows frees it. No slot is given while less than FREE GB of memory are left.
 Whoever takes a slot leaves two cores free, with everything it starts: the desktop app froze on 23 Dec 2026 with all cores busy.
 """
 import ctypes, msvcrt, os, subprocess, sys, tempfile, time
 
-KINDS = {"test": 5, "shot": 3, "codex": 4, "heavy": 2, "draw": 4}
+KINDS = {"test": 5, "shot": 3, "codex": 4, "heavy": 2, "draw": 4, "look": 3}
 FREE = 3.0  # GB of memory that must be free before something new starts
 HOME = os.path.join(tempfile.gettempdir(), "monster_ranch_slots")
 
