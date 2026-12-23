@@ -31,6 +31,7 @@ local Packages = ReplicatedStorage.Packages
 
 local Bake = require(Packages.Craft.Bake)
 local Bin = require(Packages.Bin)
+local Cover = require(script.Parent.Parent.Cover)
 local Recipes = require(Packages.Craft.Recipes)
 
 type Any = any
@@ -39,6 +40,7 @@ local Kit = {}
 Kit.__index = Kit
 
 local SLICE = 0.003 -- seconds of work a frame while things are missing
+local CHANGE, COVERED = 0.002, 0.01 -- seconds a frame for plain things that become real, and behind the cover
 local SHADOW = 5
 local SHELF = 24 -- idle ones kept of each thing
 local MEGABYTES = 64 -- of the 600 a small phone has: about 740,000 triangles
@@ -64,6 +66,8 @@ function Kit.new(kernel: Any)
 		_shelf = {}, -- [name] = { instance }
 		_idle = Instance.new("Folder"), -- holds the plain forms; never in the world
 		_half = {}, -- templates whose pieces have not all come over the network yet
+		_changing = {}, -- plain ones whose real form is here: a hundred trees do not change in one frame
+		_spent = 0, -- seconds of this frame that went into it
 		_urgent = {}, -- placed, and not asked for yet
 		_groups = {}, -- [world] = { entry }, what is loaded ahead of it; [""] = home
 		_soon = {}, -- worlds, the nearest first
@@ -105,6 +109,12 @@ function Kit.new(kernel: Any)
 	self._job = self._bin:Add(kernel.Steps:Add(function()
 		self:_tidy()
 	end, { name = "World.Kit", hz = 0.5 }))
+	self._change = self._bin:Add(kernel.Steps:Add(function()
+		self._spent = 0
+		while #self._changing > 0 and self:_turn(self._changing[#self._changing]) do
+			table.remove(self._changing)
+		end
+	end, { name = "World.Kit.Change" }))
 	return self
 end
 
@@ -482,6 +492,17 @@ function Kit:_computed(entry: Any, result: Any)
 	end
 end
 
+-- Gives a thing its real form, if this frame still has time for it.
+function Kit:_turn(instance: Any): boolean
+	if self._spent > Cover.Share(CHANGE, COVERED) then
+		return false
+	end
+	local from = os.clock()
+	self:_fill(instance)
+	self._spent += os.clock() - from
+	return true
+end
+
 function Kit:_real(entry: Any, template: Any)
 	entry.triangles = template:GetAttribute("Triangles") or 0
 	entry.used = os.clock()
@@ -491,7 +512,9 @@ function Kit:_real(entry: Any, template: Any)
 	local open = entry.open
 	entry.open = {}
 	for instance in open do
-		self:_fill(instance)
+		if #self._changing > 0 or not self:_turn(instance) then
+			table.insert(self._changing, instance)
+		end
 	end
 	if entry.plain then
 		entry.plain.template:Destroy()

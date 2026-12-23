@@ -86,9 +86,12 @@ return function(t)
 				first:SetAttribute("Ready", how)
 				c:Advance(0.25, 1 / 60)
 				expect(lid(c) < shut - 0.3).toBe(true)
-				expect({ cover(c).Fur.BackgroundTransparency, first:GetAttribute("Open") }).toEqual({ 0 })
+				expect({ cover(c).Fur.BackgroundTransparency, first:GetAttribute("Covered") }).toEqual({
+					0,
+					true,
+				})
 				c:Advance(0.3, 1 / 60)
-				expect(first:GetAttribute("Open")).toBe(true)
+				expect(first:GetAttribute("Covered")).toBe(false)
 				if how == "asleep" then
 					expect(math.abs(lid(c) - shut) < 0.01).toBe(true) -- she sleeps again before one sees her
 				end
@@ -103,7 +106,7 @@ return function(t)
 			c:Advance(19.5)
 			expect(cover(c) ~= nil).toBe(true)
 			c:Advance(1.8, 1 / 60)
-			expect({ cover(c) == nil, first:GetAttribute("Open") }).toEqual({ true, true })
+			expect({ cover(c) == nil, first:GetAttribute("Covered") }).toEqual({ true, false })
 		end)
 
 		it("goes when the game runs without the opening", function()
@@ -126,6 +129,48 @@ return function(t)
 			for _, word in { "require", 'WaitForChild%("Packages', "rbxassetid", "ReplicatedStorage" } do
 				expect(string.find(source, word)).toBeNil()
 			end
+		end)
+
+		it("a hundred plain things become real over several frames, faster behind the cover", function()
+			t.Loader.mount("core/tests/fixtures")
+			local function frames(closed: boolean): (number, number)
+				local h = t.TestKernel.new({ systems = {} })
+				local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
+				-- A clock that runs while something is cloned: a tenth of a millisecond at every look.
+				local extra, real = 0, c.globals.os.clock
+				c.globals.os = setmetatable({
+					clock = function()
+						extra += 0.0001
+						return real() + extra
+					end,
+				}, { __index = c.globals.os })
+				c:Boot()
+				c.world.game:GetService("ReplicatedFirst"):SetAttribute("Covered", closed)
+				local Kit = c.kernel.Core.World.Kit
+				local list = {}
+				for i = 1, 100 do
+					list[i] = Kit:Put("foil/fx_lamp", c.globals.CFrame.new(i * 4, 0, 0))
+				end
+				local took, most, before = 0, 0, 0
+				for _ = 1, 600 do
+					c.world:Frame(1 / 60)
+					local now = 0
+					for _, one in list do
+						now += if one:FindFirstChildWhichIsA("MeshPart") then 1 else 0
+					end
+					if now > before then
+						took += 1
+						most = math.max(most, now - before)
+						before = now
+					end
+				end
+				expect(before).toBe(100)
+				expect(#Kit._changing).toBe(0)
+				return took, most
+			end
+			local open, most = frames(false)
+			local closed = frames(true)
+			expect({ open >= 4, most <= 40, closed < open }).toEqual({ true, true, true })
 		end)
 	end)
 end
