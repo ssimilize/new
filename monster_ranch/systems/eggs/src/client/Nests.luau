@@ -44,8 +44,8 @@ function Nests.card(ctx: Any, options: Any): Any
 	local children: { Any } = {
 		Basket(ctx, {
 			World = world.id,
-			Size = 54,
-			Position = UDim2.fromOffset(-11, -14),
+			Size = 50,
+			Position = UDim2.fromOffset(-9, -9),
 			ZIndex = 3,
 		}),
 	}
@@ -77,7 +77,7 @@ function Nests.card(ctx: Any, options: Any): Any
 				end,
 				Size = 13,
 				Step = 13,
-				Position = UDim2.fromOffset(LEFT + 2, -11),
+				Position = UDim2.fromOffset(LEFT + 2, -7), -- the list of the flight cuts off what stands out further
 				ZIndex = 5,
 			})
 		)
@@ -91,7 +91,7 @@ function Nests.card(ctx: Any, options: Any): Any
 				Style = "small",
 				On = "sky",
 				Colour = Lines.Rarities[due].colour,
-				Position = UDim2.fromOffset(LEFT + 38, 1),
+				Position = UDim2.fromOffset(LEFT + 38, 4),
 				-- Two lines beside the ring that runs out.
 				Size = function()
 					return UDim2.fromOffset(if best() then 70 else 108, 34)
