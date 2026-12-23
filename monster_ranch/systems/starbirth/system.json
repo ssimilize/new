@@ -1,0 +1,17 @@
+{
+	"id": "starbirth",
+	"name": "Starbirth",
+	"purpose": "A pet that weighs a hundred tonnes leaves for the stars, thrown by her friends, and comes back as a newborn who grows four times as fast.",
+	"lane": "starbirth",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [],
+	"api": [],
+	"events": [],
+	"extension_points": [],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 2,
+		"instances": 50
+	}
+}

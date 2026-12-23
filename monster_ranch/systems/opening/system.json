@@ -1,0 +1,17 @@
+{
+	"id": "opening",
+	"name": "Opening",
+	"purpose": "The first minute: one feather, one weight, one jump, one flight that cannot fail, and the first pet; then it is over for good.",
+	"lane": "opening",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [],
+	"api": [],
+	"events": [],
+	"extension_points": [],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 2,
+		"instances": 50
+	}
+}

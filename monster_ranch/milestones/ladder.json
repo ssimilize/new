@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "current": "M0",
+  "current": "M1",
   "milestones": [
     {
       "id": "M0",
@@ -13,7 +13,7 @@
         "any tool"
       ],
       "entered": "2026-12-23T05:20:58Z",
-      "passed": null,
+      "passed": "2026-12-23T06:52:51Z",
       "criteria": [
         {
           "id": "M0.1",
@@ -39,10 +39,10 @@
           "id": "M0.3",
           "text": "Every Must item has a system folder with a purpose and a lane (yard system new).",
           "kind": "auto",
-          "passes": false,
-          "evidence": "no system folder (or no purpose) for: eggs, flight, opening, pets, ranch, seesaw",
+          "passes": true,
+          "evidence": "every Must has a system",
           "by": "auto",
-          "at": null,
+          "at": "2026-12-23T06:52:44Z",
           "check": "systems_declared"
         }
       ]
@@ -60,7 +60,7 @@
         "tools that no blocked gate needs",
         "more than 3 systems in building at once"
       ],
-      "entered": null,
+      "entered": "2026-12-23T06:52:51Z",
       "passed": null,
       "criteria": [
         {
@@ -68,7 +68,7 @@
           "text": "yard check is green: lint, format, tests, build, static budgets.",
           "kind": "auto",
           "passes": false,
-          "evidence": null,
+          "evidence": "source changed since the last green `yard check`: run it again",
           "by": null,
           "at": null,
           "check": "check"
@@ -86,10 +86,10 @@
           "id": "M1.3",
           "text": "Every system that is building or done has a fresh preview (yard preview).",
           "kind": "auto",
-          "passes": false,
-          "evidence": null,
-          "by": null,
-          "at": null,
+          "passes": true,
+          "evidence": "previews fresh",
+          "by": "auto",
+          "at": "2026-12-23T06:52:51Z",
           "check": "previews"
         },
         {
@@ -406,5 +406,11 @@
       ]
     }
   ],
-  "history": []
+  "history": [
+    {
+      "at": "2026-12-23T06:52:51Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "passed": "M0"
+    }
+  ]
 }
