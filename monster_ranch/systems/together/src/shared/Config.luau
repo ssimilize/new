@@ -38,7 +38,7 @@ return {
 	FRIEND_CARDS = 24, -- so many friends are looked up when somebody comes
 
 	-- Visits
-	STICKERS = { "star", "heart", "paw", "cake", "crown", "rainbow", "comet", "flower" },
+	STICKERS = { "star", "heart", "paw", "crown", "moon", "cloud", "leaf", "egg" },
 	STICKERS_KEPT = 24,
 	STICKERS_SHOWN = 12,
 	HEARTS_A_DAY = 8, -- a ranch gets at most so many from visitors

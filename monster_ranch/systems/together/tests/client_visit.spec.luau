@@ -1,0 +1,32 @@
+-- Together on a phone: a neighbour gets help and a sticker.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Phone = require("./Phone")(t)
+	local FRAME = Phone.FRAME
+
+	describe("Together on a phone", function()
+		it("visits a neighbour, helps, leaves a sticker and goes home", function()
+			local h, players, c = Phone.world(2, Phone.QUARTER + 60)
+			c:Click(Phone.button(c, "Together"))
+			c:Advance(1, FRAME)
+			c:Click(Phone.button(c, "Tab_ranches"))
+			c:Advance(0.5, FRAME)
+			c:Click(Phone.button(c, "VisitTo"))
+			c:Advance(4, FRAME)
+			c:Click(Phone.button(c, "Help"))
+			c:Advance(3, FRAME)
+			expect(c:Store("session.Together.helping")).toBe(players[2].UserId)
+			c:Click(Phone.button(c, "Stickers"))
+			c:Advance(0.5, FRAME)
+			c:Click(Phone.button(c, "Stick_crown"))
+			c:Advance(2, FRAME)
+			expect(h:Section(players[2], "Together").stickers[1].s).toBe("crown")
+			c:Click(Phone.button(c, "GoHome"))
+			c:Advance(4, FRAME)
+			expect(c:Problems()).toEqual({})
+			h:Call(players[2], "Together.Wave", { kind = "heart" })
+			c:Advance(4, FRAME)
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+end

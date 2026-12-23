@@ -387,14 +387,14 @@ return function(t)
 			local h = server()
 			local mia, ben = come(h, "Mia", { staticat = 60 }), come(h, "Ben", { pebblet = 300 })
 			local hearts = h:System("Pets"):Get(ben, "pebblet").hearts
-			h:Call(ben, "Together.Sticker", { user = mia.UserId, sticker = "cake" })
+			h:Call(ben, "Together.Sticker", { user = mia.UserId, sticker = "crown" })
 			expect(h:System("Pets"):Get(ben, "pebblet").hearts).toBe(hearts + 1)
 			expect(h:LastEvent(mia, "Together.Stuck").payload.name).toBe("Ben")
 			expect(h:Section(mia, "Together").hearts).toBe(1)
 			h:Advance(3)
 			local plot = "p" .. h:System("Ranch"):PlotOf(mia)
 			expect(h:Client(ben).global.Ranch.plots[plot].together.stickers).toEqual({
-				{ s = "cake", n = "Ben" },
+				{ s = "crown", n = "Ben" },
 			})
 			expect(h:Reject(ben, "Together.Sticker", { user = mia.UserId, sticker = "star" })).toContain(
 				"today"
