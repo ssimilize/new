@@ -6,6 +6,9 @@ local Mane = require(Build.Mane)
 local Puff = require(Build.Puff)
 local Shell = require(Build.Shell)
 local Snail = require(Build.Snail)
+local Tone = require(Build.Tone)
+
+local OWN = 0xFFFBF6 -- the hair it was drawn in
 
 local LINE = Shell.line({
 	{ 0, 0.54 },
@@ -21,15 +24,17 @@ local MIDDLE = V(0, 0.62, 0.3)
 
 local function start(w: any, hair: any): any
 	local c = w.colours
+	local low = Tone.under(w, OWN, c.tip, 0.74)
 	Mane.begin(w, hair, {
-		line = w.Colour.mix(c.tip, 0x3A2468, 0.62),
-		shade = w.Colour.mix(c.hair, c.tip, 0.9),
-		deep = w.Colour.mix(c.tip, 0x7A54B8, 0.3),
+		own = OWN,
+		line = Tone.mix(w, OWN, low, 0x3A2468, 0.62),
+		shade = w.Colour.mix(c.hair, low, 0.9),
+		deep = Tone.mix(w, OWN, low, 0x7A54B8, 0.3),
 	})
 	return {
-		colour = w.Colour.mix(c.hair, c.tip, 0.3),
+		colour = w.Colour.mix(c.hair, low, 0.3),
 		lit = c.hair,
-		deep = c.tip,
+		deep = low,
 		cloud = 0.42,
 		domes = 15,
 		fine = 5,
@@ -103,7 +108,7 @@ return {
 			hand = -1,
 			colour = c.hair,
 			lit = 0xFFFFFF,
-			line = w.Colour.mix(c.tip, 0x7A54B8, 0.4),
+			line = Tone.mix(w, OWN, Tone.under(w, OWN, c.tip, 0.74), 0x7A54B8, 0.4),
 			stroke = 0.028,
 			sides = 18,
 			rows = 8,
@@ -121,7 +126,7 @@ return {
 				hand = s,
 				colour = c.hair,
 				lit = 0xFFFFFF,
-				line = w.Colour.mix(c.tip, 0x7A54B8, 0.4),
+				line = Tone.mix(w, OWN, Tone.under(w, OWN, c.tip, 0.74), 0x7A54B8, 0.4),
 				stroke = 0.026,
 				sides = 15,
 				rows = 7,

@@ -5,9 +5,12 @@ local Build = script.Parent.Parent.Parent.Build
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 
+local OWN = 0x2A1C40 -- the hair it was drawn in
+
 local function start(w: any, hair: any): (any, any)
 	local dark, tip = w.colours.hair, w.colours.tip
 	local lock = Mane.begin(w, hair, {
+		own = OWN,
 		line = w.Colour.mix(dark, 0x05030A, 0.72),
 		dusk = 0x0E0720,
 		much = 0.42,

@@ -5,15 +5,19 @@ local Build = script.Parent.Parent.Parent.Build
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Small = require(Build.Small)
+local Tone = require(Build.Tone)
+
+local OWN = 0x1678DC -- the hair it was drawn in
 
 local FOAM = 0xFFFFFF
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x061048, 0.62),
-		shade = w.Colour.mix(c.hair, 0x0A2A9A, 0.4),
-		deep = w.Colour.mix(c.hair, 0x0A2284, 0.58),
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x061048, 0.62),
+		shade = Tone.mix(w, OWN, c.hair, 0x0A2A9A, 0.4),
+		deep = Tone.mix(w, OWN, c.hair, 0x0A2284, 0.58),
 	}, { tipMuch = 0, thick = 0.5 })
 end
 
@@ -38,7 +42,7 @@ local function wave(w: any, hair: any, o: any): any
 				field = function(_, _, _, _, _, _, _, _, h)
 					return if h < 0 then 0.05 else -0.05
 				end,
-				inside = w.Colour.mix(c.hair, 0x0A2A9A, 0.36),
+				inside = Tone.mix(w, OWN, c.hair, 0x0A2A9A, 0.36),
 			},
 			{
 				field = function(_, _, _, _, _, _, p, q)
@@ -57,7 +61,7 @@ local function wave(w: any, hair: any, o: any): any
 					return (0.1 * math.sin(math.pi * t) - math.abs(v + 0.44 + 0.08 * math.sin(p * 8)))
 						* half(p)
 				end,
-				inside = w.Colour.mix(c.hair, 0x0A2A9A, 0.4),
+				inside = Tone.mix(w, OWN, c.hair, 0x0A2A9A, 0.4),
 			},
 			{
 				field = function(_, _, _, _, _, _, p, q)
@@ -82,7 +86,7 @@ local function wave(w: any, hair: any, o: any): any
 				local v = (qq[f[i]] + qq[f[i + 1]] + qq[f[i + 2]]) / 3 * o.side
 				local inner = if v > 0.5
 					then w.Colour.mix(FOAM, c.tip, 0.3)
-					else w.Colour.mix(c.hair, 0x0A2A9A, 0.3)
+					else Tone.mix(w, OWN, c.hair, 0x0A2A9A, 0.3)
 				k[i], k[i + 1], k[i + 2] = inner, inner, inner
 			end
 		end
@@ -206,7 +210,7 @@ return {
 	cap = { back = -0.5, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		start(w, hair)
-		local c, head = w.colours, w.M.head
+		local head = w.M.head
 		local cuts, tips = {}, {}
 		for i = 0, 7 do
 			cuts[i + 1] = { 78 + i * 29.2, -0.66 }
@@ -229,7 +233,7 @@ return {
 			shade = hair.shadeOf,
 			dark = 0.28,
 			lines = 1,
-			shine = c.tip,
+			shine = Tone.glint(w, OWN),
 			shineAt = 0.6,
 			throw = false,
 		})
@@ -270,7 +274,7 @@ return {
 	end,
 	front = function(w, hair)
 		local lock = start(w, hair)
-		local c, head = w.colours, w.M.head
+		local head = w.M.head
 		Fan.put(w, hair, {
 			name = "fringe",
 			cuts = { { -78, 0.08 }, { -46, 0.42 }, { -22, 0.58 }, { 4, 0.6 }, { 30, 0.5 }, { 78, 0.08 } },
@@ -320,7 +324,7 @@ return {
 				head + V(1.14 * s, -0.72, -0.34),
 				head + V(1.3 * s, -1.02, -0.34),
 				head + V(1.46 * s, -0.94, -0.34),
-			}, { bones = 1, hold = 0.5, rings = 13, rise = false, light = c.tip })
+			}, { bones = 1, hold = 0.5, rings = 13, rise = false, light = Tone.glint(w, OWN) })
 		end
 	end,
 }

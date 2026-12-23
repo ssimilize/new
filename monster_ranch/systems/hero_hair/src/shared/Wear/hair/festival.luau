@@ -4,14 +4,17 @@ local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
+local Tone = require(Build.Tone)
+
+local OWN = 0xF8F2F4 -- the hair it was drawn in
 local wide = Mane.wide
 
 local function start(w: any, hair: any): any
 	hair.ring = false
-	hair.line = w.Colour.mix(w.colours.hair, 0x8C84B4, 0.4)
+	hair.line = Tone.line(w, OWN, w.colours.hair, 0x8C84B4, 0.4)
 	Mane.clean(hair, {
-		shade = w.Colour.mix(w.colours.hair, 0xA9A0CC, 0.42),
-		deep = w.Colour.mix(w.colours.hair, 0x9A90C0, 0.6),
+		shade = Tone.mix(w, OWN, w.colours.hair, 0xA9A0CC, 0.42),
+		deep = Tone.mix(w, OWN, w.colours.hair, 0x9A90C0, 0.6),
 		calm = 0.03,
 	})
 	Mane.dip(hair, w.colours.tip, 0.78, 0.3)

@@ -5,6 +5,9 @@ local Curl = require(Build.Curl)
 local Mane = require(Build.Mane)
 local Puff = require(Build.Puff)
 local Shell = require(Build.Shell)
+local Tone = require(Build.Tone)
+
+local OWN = 0xA83238 -- the hair it was drawn in
 
 local LINE = Shell.line({
 	{ 0, 0.52 },
@@ -21,11 +24,13 @@ local LINE = Shell.line({
 })
 
 local function start(w: any, hair: any): any
-	return Mane.begin(
-		w,
-		hair,
-		{ line = w.Colour.mix(w.colours.hair, 0x30060E, 0.7), dusk = 0x4A0C18, much = 0.5, lines = 0 }
-	)
+	return Mane.begin(w, hair, {
+		own = OWN,
+		line = Tone.line(w, OWN, w.colours.hair, 0x30060E, 0.7),
+		dusk = 0x4A0C18,
+		much = 0.5,
+		lines = 0,
+	})
 end
 
 -- One curl: { turn, height, size, lean?, reach? }: a broad band that comes out of the head, rolls over and in, and swings.
@@ -120,9 +125,9 @@ return {
 			name = "short",
 			balls = balls,
 			line = LINE,
-			colour = w.Colour.mix(c.hair, 0x30060E, 0.5),
-			lit = w.Colour.mix(c.hair, 0x30060E, 0.32),
-			deep = w.Colour.mix(c.hair, 0x24040A, 0.68),
+			colour = Tone.mix(w, OWN, c.hair, 0x30060E, 0.5),
+			lit = Tone.mix(w, OWN, c.hair, 0x30060E, 0.32),
+			deep = Tone.mix(w, OWN, c.hair, 0x24040A, 0.68),
 			middle = Vector3.zero,
 			ink = 0.018,
 			step = 11,
@@ -158,7 +163,7 @@ return {
 			{
 				name = "temple",
 				form = near,
-				colour = w.Colour.mix(w.colours.hair, 0x30060E, 0.5),
+				colour = Tone.mix(w, OWN, w.colours.hair, 0x30060E, 0.5),
 				tones = false,
 				ink = false,
 				finish = hair.finish,

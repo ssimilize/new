@@ -92,29 +92,21 @@ return {
 				for i, p in line do
 					own[i] = head + p
 				end
-				w:Put(
-					(
-						Tube.make(
-							w,
-							{
-								path = own,
-								wide = { 0.05, 0.045, 0.03 },
-								sides = 5,
-								rings = 12,
-								colour = shade,
-							}
-						)
-					),
-					{
-						name = "twig",
-						bind = "neck",
-						home = "neck",
-						finish = "matt",
-						tones = false,
-						line = 0.02,
-						far = false,
-					}
-				)
+				w:Put((Tube.make(w, {
+					path = own,
+					wide = { 0.05, 0.045, 0.03 },
+					sides = 5,
+					rings = 12,
+					colour = shade,
+				})), {
+					name = "twig",
+					bind = "neck",
+					home = "neck",
+					finish = "matt",
+					tones = false,
+					line = 0.02,
+					far = false,
+				})
 				local along = w.Lock.along(line, 21)
 				local function put(k: number, tilt: number, size: number, more: number)
 					-- Its tip along the twig, turned by `tilt` to one side; its face outwards, root and tip on the hair.

@@ -6,6 +6,9 @@ local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Shell = require(Build.Shell)
 local Slick = require(Build.Slick)
+local Tone = require(Build.Tone)
+
+local OWN = 0x1FC4C4 -- the hair it was drawn in
 
 -- A spike that starts at the ridge over her left temple, lies over the crown and leaves the head on her right side.
 -- z: where across the head; leave: degrees from straight up where it lets go; long: so far on; rise: studs it goes up there
@@ -50,11 +53,18 @@ end
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x04223A, 0.6),
-		shade = w.Colour.mix(c.hair, 0x064A66, 0.5),
-		deep = w.Colour.mix(c.hair, 0x05405A, 0.66),
-		light = c.tip,
-	}, { base = c.second, tip = c.hair, tipFrom = 0.06, tipMuch = 1.25, thick = 0.42 })
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x04223A, 0.6),
+		shade = Tone.mix(w, OWN, c.hair, 0x064A66, 0.5),
+		deep = Tone.mix(w, OWN, c.hair, 0x05405A, 0.66),
+		light = Tone.glint(w, OWN),
+	}, {
+		base = Tone.dark(w, OWN, 0x123048, 0.5),
+		tip = c.hair,
+		tipFrom = 0.06,
+		tipMuch = 1.25,
+		thick = 0.42,
+	})
 end
 
 return {
@@ -62,7 +72,7 @@ return {
 	slot = "hair",
 	name = "Lightning Shave",
 	tier = 2,
-	channels = { "hair", "tip", "second" },
+	channels = { "hair", "tip" },
 	line = { front = 0.76, side = 0.18, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.0, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
@@ -70,7 +80,7 @@ return {
 		local c, head = w.colours, w.M.head
 		local near = w.Head.near
 		-- Shaved: a skin of short hair, darker than her skin, and two lines cut into it that rise to the front.
-		local stubble = w.Colour.mix(c.skin, c.second, 0.62)
+		local stubble = w.Colour.mix(c.skin, Tone.dark(w, OWN, 0x123048), 0.62)
 		local function form(a: number, b: number, z: number): number
 			return near(a, b, z) - 0.055
 		end
@@ -94,7 +104,7 @@ return {
 				tones = false,
 				shapes = {
 					{
-						colour = w.Colour.mix(stubble, c.second, 0.35),
+						colour = w.Colour.mix(stubble, Tone.dark(w, OWN, 0x123048), 0.35),
 						field = function(_, b, _, _, ny)
 							return (-0.95 * ny - 0.42 - math.max(b, 0) * 0.5) * 0.8
 						end,
@@ -210,10 +220,10 @@ return {
 			rows = 7,
 			fade = 5,
 			colour = function(_, p)
-				return if p > 0.72 then c.second else c.hair
+				return if p > 0.72 then Tone.dark(w, OWN, 0x123048, 0.5) else c.hair
 			end,
 			lines = 1,
-			shine = c.tip,
+			shine = Tone.glint(w, OWN),
 			shineAt = 0.4,
 			shade = hair.shadeOf,
 			dark = 0.26,

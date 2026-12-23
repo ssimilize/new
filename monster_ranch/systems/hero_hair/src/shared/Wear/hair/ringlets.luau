@@ -7,13 +7,17 @@ local Mane = require(Build.Mane)
 local Shell = require(Build.Shell)
 local Slick = require(Build.Slick)
 local Snail = require(Build.Snail)
+local Tone = require(Build.Tone)
+
+local OWN = 0xC43C1A -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x3A0A0A, 0.62),
-		shade = w.Colour.mix(c.hair, 0x6E140C, 0.42),
-		deep = w.Colour.mix(c.hair, 0x5E100A, 0.58),
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x3A0A0A, 0.62),
+		shade = Tone.mix(w, OWN, c.hair, 0x6E140C, 0.42),
+		deep = Tone.mix(w, OWN, c.hair, 0x5E100A, 0.58),
 	}, { tipMuch = 0 })
 end
 
@@ -38,7 +42,7 @@ local function heap(w: any, hair: any, list: any, rows_: number?)
 	end
 	local bodies = Snail.bodies(w, rows)
 	for _, row in rows do
-		(row :: any).near = bodies
+		(row :: any).near, (row :: any).lit = bodies, Tone.glint(w, OWN)
 		Snail.put(w, hair, row)
 	end
 end
@@ -67,7 +71,7 @@ return {
 			{
 				name = "under",
 				form = form,
-				colour = w.Colour.mix(w.colours.hair, 0x5E100A, 0.58),
+				colour = Tone.mix(w, OWN, w.colours.hair, 0x5E100A, 0.58),
 				tones = false,
 				finish = hair.finish,
 			}
@@ -98,7 +102,6 @@ return {
 	end,
 	front = function(w, hair)
 		start(w, hair)
-		local c = w.colours
 		-- Under the curls smooth hair to both sides.
 		Fan.put(w, hair, {
 			name = "fringe",
@@ -127,7 +130,7 @@ return {
 			across = 5,
 			rows = 5,
 			lines = 1,
-			shine = c.tip,
+			shine = Tone.glint(w, OWN),
 			shineAt = 0.5,
 			shade = hair.shadeOf,
 			dark = 0.26,
@@ -147,6 +150,7 @@ return {
 		-- One small curl that has escaped onto the forehead.
 		for i = -1, 1, 2 do
 			Snail.put(w, hair, {
+				lit = Tone.glint(w, OWN),
 				name = "kiss",
 				at = w.Hair.at(-3 + 5 * i, 27 + 1.5 * i, 0.05),
 				r = 0.12,

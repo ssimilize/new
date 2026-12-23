@@ -1,6 +1,7 @@
 -- A hairstyle everybody can wear, on our hero in the clothes of the first look and in colours of its own:
 --   HH_STYLE=cloudcrown lune run systems/hero/tools/view style turn <out>
 -- HH_FACE=eyes=cat,pupils=star,brows=bold,mouth=grin,marks=star,makeup=rose,eye=0x2F7FF0,eye2=0x8FE0FF,skin=0xA25C33: another face.
+-- HH_TINT=<n>: hair, tip and brows of row n of the paint box (Systems.HeroStudio.Colours.HAIR).
 -- HH_FRONT / HH_BACK: the front or the back of another style.  HH_BARE=1: without the clothes (faster).
 local process = require("@lune/process")
 
@@ -82,7 +83,14 @@ local PLAIN = { skin = WARM, hair = 0x5B46B8, tip = 0x8E6BFF, eye = AMBER, brow 
 return function(_, _, looks)
 	local env = process.env
 	local id = env.HH_STYLE or "cloudcrown"
-	local own = COLOURS[id] or PLAIN
+	local own = table.clone(COLOURS[id] or PLAIN)
+	local row = require("../../../../scripts/runtime/Loader").get("Systems.HeroStudio.Colours").HAIR[tonumber(
+		env.HH_TINT
+	) or 0]
+	if row then
+		local box = require("../../../../scripts/runtime/Loader").get("Systems.HeroStudio.Colours").BOX
+		own.hair, own.tip, own.brow = box[row.hair].hex, box[row.tip].hex, box[row.brow].hex
+	end
 	local look = table.clone(looks.storm)
 	look.colours = table.clone(look.colours)
 	look.colours.skin, look.colours.hair, look.colours.tip = own.skin, own.hair, own.tip

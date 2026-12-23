@@ -6,6 +6,9 @@ local Mane = require(Build.Mane)
 local Puff = require(Build.Puff)
 local Shell = require(Build.Shell)
 local Tube = require(Build.Tube)
+local Tone = require(Build.Tone)
+
+local OWN = 0x4E261C -- the hair it was drawn in
 
 -- Clean over the forehead, down before the ears, around the neck.
 local LINE = Shell.line({
@@ -25,8 +28,8 @@ local function look(w: any): any
 	local c = w.colours
 	return {
 		colour = c.hair,
-		lit = c.tip,
-		deep = Puff.deep(w, c.hair, 0x140608, 0.42),
+		lit = Tone.glint(w, OWN),
+		deep = Tone.mix(w, OWN, c.hair, 0x140608, 0.42),
 		high = 0.52,
 		low = -0.32,
 		middle = MIDDLE,
@@ -62,7 +65,7 @@ return {
 		Puff.head(w, hair, o)
 	end,
 	front = function(w, hair)
-		Mane.begin(w, hair, {})
+		Mane.begin(w, hair, { own = OWN })
 		local o = look(w)
 		local head = w.M.head
 		-- The row of curls over the forehead: one closed edge that sinks into the crown.

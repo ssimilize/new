@@ -4,15 +4,18 @@ local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
+local Tone = require(Build.Tone)
+
+local OWN = 0xA91538 -- the hair it was drawn in
 local wide = Mane.wide
 
 local function start(w: any, hair: any): any
 	local c = w.colours
-	hair.line = w.Colour.mix(c.hair, 0x24041A, 0.62)
+	hair.line = Tone.line(w, OWN, c.hair, 0x24041A, 0.62)
 	hair.ring = false
 	Mane.clean(hair, {
-		shade = w.Colour.mix(c.hair, 0x3E0424, 0.46),
-		deep = w.Colour.mix(c.hair, 0x34041F, 0.68),
+		shade = Tone.mix(w, OWN, c.hair, 0x3E0424, 0.46),
+		deep = Tone.mix(w, OWN, c.hair, 0x34041F, 0.68),
 		lines = 1,
 	})
 	return Mane.set(hair, { stiff = 0.72, tipFrom = 0.5, thick = 0.46 })
@@ -31,8 +34,12 @@ return {
 		local lock = start(w, hair)
 		local head = w.M.head
 		-- What lies on top is brighter, so that the mane does not become one dark lump.
-		local bright, lit =
-			w.Colour.mix(w.colours.hair, 0xF0384E, 0.36), w.Colour.mix(w.colours.hair, 0xFF7A80, 0.34)
+		local hue = w.colours.hair
+		local bright = Tone.glint(w, OWN, w.Colour.mix(hue, 0xF0384E, 0.36))
+		local lit = Tone.glint(w, OWN, w.Colour.mix(hue, 0xFF7A80, 0.34))
+		if bright == lit then -- another hair than its own: the top only a little lighter than the rest
+			bright, lit = w.Colour.mix(hue, lit, 0.3), w.Colour.mix(hue, lit, 0.55)
+		end
 		-- The fall: from the crown to the hips in three tiers, every lock ends in a point that turns out.
 		local function fall(a: number, low: number, out: number, size: number, o: any)
 			lock(o.name, { size * 0.5, size * 0.95, size, size * 0.9, size * 0.56, 0 }, {
@@ -199,7 +206,7 @@ return {
 			puff = 0.08,
 			step = 0.06,
 			shade = hair.shadeOf,
-			shine = w.Colour.mix(w.colours.hair, 0xFF5A78, 0.5),
+			shine = Tone.glint(w, OWN, w.Colour.mix(w.colours.hair, 0xFF5A78, 0.5)),
 			shineAt = 0.62,
 		})
 		-- Two that stand off the brow and the big one on top.

@@ -4,16 +4,20 @@ local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
+local Tone = require(Build.Tone)
+
+local OWN = 0x2A2E98 -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x0A0830, 0.55),
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x0A0830, 0.55),
 		shade = function(before)
-			return w.Colour.mix(before, 0x1A1060, 0.36)
+			return Tone.mix(w, OWN, before, 0x1A1060, 0.36)
 		end,
 		deep = function(before)
-			return w.Colour.mix(before, 0x140C50, 0.54)
+			return Tone.mix(w, OWN, before, 0x140C50, 0.54)
 		end,
 	}, { tipFrom = 0.22, tipMuch = 1, thick = 0.4 })
 end
@@ -23,12 +27,11 @@ return {
 	slot = "hair",
 	name = "Falling Dusk",
 	tier = 3,
-	channels = { "hair", "tip", "second" },
+	channels = { "hair", "tip" },
 	line = { front = 0.8, side = 0.16, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		local lock = start(w, hair)
-		local c = w.colours
 		local function fall(name: string, turn: number, low: number, size: number, o: any)
 			lock(
 				name,
@@ -95,14 +98,14 @@ return {
 			shade = hair.shadeOf,
 			dark = 0.22,
 			lines = 1,
-			shine = c.second,
+			shine = Tone.glint(w, OWN, 0x5A78E8),
 			shineAt = 0.62,
 			throw = false,
 		})
 	end,
 	front = function(w, hair)
 		local lock = start(w, hair)
-		local c, head = w.colours, w.M.head
+		local head = w.M.head
 		Fan.put(w, hair, {
 			name = "fringe",
 			part = { 0, 88 },
@@ -122,7 +125,7 @@ return {
 			across = 8,
 			rows = 8,
 			lines = 1,
-			shine = c.second,
+			shine = Tone.glint(w, OWN, 0x5A78E8),
 			shineAt = 0.62,
 			shade = hair.shadeOf,
 			dark = 0.24,
@@ -148,7 +151,7 @@ return {
 				stiff = 0.4,
 				tipFrom = 0.2,
 				tipMuch = 1.1,
-				light = c.second,
+				light = Tone.glint(w, OWN, 0x5A78E8),
 			})
 			lock("strand", { 0.04, 0.3, 0.42, 0.4, 0.3, 0.2, 0 }, {
 				{ 62 * s, 50, 0.05 },

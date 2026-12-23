@@ -1,0 +1,150 @@
+--!native
+-- A space helmet for somebody who wants the first cheese of the moon: a bubble of glass in a white frame, with the ears of a cat.
+local V = Vector3.new
+local Build = script.Parent.Parent.Parent.Build
+local Ear = require(Build.Ear)
+local Painted = require(Build.Painted)
+local Press = require(Build.Press)
+local Small = require(Build.Small)
+local Tube = require(Build.Tube)
+
+local HIGH = 0.3 -- the middle of the bubble over the middle of the head
+
+return {
+	id = "bubblehelm",
+	slot = "hat",
+	name = "Moon Cat Helmet",
+	set = "firstcheese",
+	tier = 4,
+	channels = { "main", "accent" },
+	make = function(w)
+		Painted(w)
+		local c, head = w.colours, w.M.head
+		local mix = w.Colour.mix
+		Press(w, function(a, b, z)
+			b -= HIGH
+			z -= 0.1
+			return math.sqrt((a / 1.42) ^ 2 + (b / 1.32) ^ 2 + (z / 1.34) ^ 2) * 1.38 - 1.38
+		end)
+		-- Turned around the axis from front to back: rows of { z, wide, high }.
+		local lay = CFrame.new(head + V(0, HIGH, 0)) * CFrame.Angles(math.rad(90), 0, 0)
+		local function turned(rows: any, sides: number, colour: any): any
+			local own = {}
+			for i, row in rows do
+				own[i] = { row[1], math.max(row[2], 0.004), math.max(row[3], 0.004) }
+			end
+			return w.Shape.new():Add(
+				w.Loft.make(own, {
+					sides = if w.far then 12 else sides,
+					colour = colour,
+					crisp = 70,
+					bottom = false,
+					top = false,
+				}),
+				lay
+			)
+		end
+		local grey = mix(c.main, 0x9AA3CC, 0.55)
+		local frame = turned({
+			{ 0.42, 1.44, 1.24 },
+			{ 0.26, 1.49, 1.3 },
+			{ 0.2, 1.58, 1.38 },
+			{ 0.28, 1.66, 1.45 },
+			{ 0.5, 1.68, 1.47 },
+			{ 0.78, 1.6, 1.41 },
+			{ 0.98, 1.46, 1.3 },
+			{ 1.05, 1.34, 1.19 },
+			{ 1.02, 1.26, 1.11 },
+			{ 0.9, 1.24, 1.09 },
+		}, 34, c.main)
+		w.Cut.split(frame, function(x, y, z)
+			local a, b, k = x - head.X, y - head.Y - HIGH, z - head.Z
+			return (-0.75 * b - 0.35 * a + 0.12 * k - 0.62) * 0.6
+		end, grey)
+		w:Put(frame, {
+			name = "frame",
+			bind = "neck",
+			home = "neck",
+			finish = "matt",
+			tones = false,
+			line = 0.034,
+			far = true,
+		})
+		-- The glass: before her face, and a round window behind.
+		local function bubble(from: number, long: number, wide: number, high: number, many: number): any
+			local rows = {}
+			for i = 0, many do
+				local a = math.pi / 2 * i / many
+				rows[i + 1] = { from + long * math.sin(a), wide * math.cos(a), high * math.cos(a) }
+			end
+			return turned(rows, 20, 0xCFE8FF)
+		end
+		if not w.far then
+			w:Put(
+				bubble(0.3, -1.62, 1.5, 1.31, 6),
+				{ name = "glass", bind = "neck", home = "neck", finish = "glass", line = false, far = false }
+			)
+			w:Put(
+				bubble(0.98, 0.56, 1.28, 1.13, 3),
+				{ name = "glass", bind = "neck", home = "neck", finish = "glass", line = false, far = false }
+			)
+		end
+		-- What makes glass of it: a soft light above, a small one beside it, a pale edge on the other side.
+		local function on(degrees: number, up: number, more: number): (Vector3, Vector3)
+			local a, e = math.rad(degrees), math.rad(up)
+			local way = V(math.sin(a) * math.cos(e), math.sin(e), -math.cos(a) * math.cos(e))
+			local p = V(way.X * (1.5 + more), HIGH + way.Y * (1.31 + more), 0.3 + way.Z * (1.62 + more))
+			return p, V(way.X / 1.5, way.Y / 1.31, way.Z / 1.62).Unit
+		end
+		local function light(degrees: number, up: number, wide: number, high: number, turn: number)
+			local outline = {}
+			for i = 0, 11 do
+				local a = math.pi * 2 * i / 12
+				outline[i + 1] = { math.cos(a) * wide, math.sin(a) * high }
+			end
+			local p, out = on(degrees, up, 0.012)
+			local plate = Small.plate(
+				w,
+				outline,
+				{ rings = 2, middle = { 0, 0 }, colour = 0xFFFFFF, thick = 0.03, back = false }
+			)
+			local place =
+				Small.at(w, p, CFrame.lookAt(Vector3.zero, out) * CFrame.Angles(0, 0, math.rad(turn)))
+			place.name, place.finish, place.line, place.far = "light", "night", false, false
+			w:Put(plate, place)
+		end
+		light(38, 40, 0.3, 0.17, 38)
+		light(60, 20, 0.09, 0.07, 30)
+		local arc = {}
+		for i = 0, 8 do
+			local a = math.rad(-62 + 100 * i / 8)
+			arc[i + 1] = head + V(-1.4 * math.cos(a), HIGH + 1.22 * math.sin(a), 0.02)
+		end
+		w:Put((Tube.make(w, {
+			path = arc,
+			wide = { 0.01, 0.09, 0.13, 0.12, 0.08, 0.01 },
+			sides = 6,
+			rings = 14,
+			flat = 0.4,
+			up = V(0, 0, 1),
+			colour = 0xB9DBFA,
+		})), { name = "gleam", bind = "neck", home = "neck", finish = "clear", line = false, far = false })
+		Ear.put(w, {
+			at = { 0.98, 1.32, 0.52 },
+			high = 0.8,
+			wide = 0.86,
+			outline = Ear.CAT,
+			lean = 17,
+			back = 0,
+			look = 8,
+			colour = c.main,
+			inner = c.accent,
+			inset = 0.66,
+			tuft = 0,
+			deep = 0.1,
+			thick = 0.2,
+			rings = 3,
+			stiff = 1,
+		})
+	end,
+}

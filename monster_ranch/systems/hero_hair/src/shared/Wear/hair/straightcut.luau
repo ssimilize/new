@@ -3,27 +3,32 @@
 local Build = script.Parent.Parent.Parent.Build
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
+local Tone = require(Build.Tone)
+
+local OWN = 0x14162E -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, c.tip, 0.3),
-		shade = w.Colour.mix(c.hair, 0x02020A, 0.5),
-		deep = w.Colour.mix(c.hair, 0x02020A, 0.7),
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, c.tip, 0.3),
+		shade = Tone.mix(w, OWN, c.hair, 0x02020A, 0.5),
+		deep = Tone.mix(w, OWN, c.hair, 0x02020A, 0.7),
 	}, { tipMuch = 0 })
 end
 
 -- The ring: broad in the middle of a lock, ragged below, a darker rim above.
 local function ring(w: any, from: number, wide: number): any
 	local c = w.colours
-	local soft = w.Colour.mix(c.hair, c.tip, 0.45)
+	local bright = Tone.glint(w, OWN)
+	local soft = w.Colour.mix(c.hair, bright, 0.45)
 	return function(q: number, p: number): number
 		local v = q % 1
 		local tooth = math.abs((q * 3.1 + 0.2) % 1 * 2 - 1)
 		local low = from - 0.05 * tooth - 0.03 * math.sin(q * 2.3)
 		local high = from + wide * (0.8 + 0.2 * math.sin(math.pi * v))
 		if p > low and p < high then
-			return c.tip
+			return bright
 		elseif p > low - 0.05 * tooth and p < high + 0.025 then
 			return soft
 		end
@@ -122,7 +127,7 @@ return {
 			rows = 7,
 			fade = 5,
 			colour = ring(w, 0.4, 0.2),
-			line = w.Colour.mix(c.hair, c.tip, 0.35),
+			line = Tone.line(w, OWN, c.hair, c.tip, 0.35),
 			shade = hair.shadeOf,
 			dark = 0.12,
 			lines = 0,

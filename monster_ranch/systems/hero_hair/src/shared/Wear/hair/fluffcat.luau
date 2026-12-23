@@ -5,13 +5,17 @@ local Build = script.Parent.Parent.Parent.Build
 local Ear = require(Build.Ear)
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
+local Tone = require(Build.Tone)
+
+local OWN = 0xFBF4E8 -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x4A4060, 0.62),
-		shade = w.Colour.mix(c.hair, 0xA79CC0, 0.46),
-		deep = w.Colour.mix(c.hair, 0x8D82AC, 0.56),
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x4A4060, 0.62),
+		shade = Tone.mix(w, OWN, c.hair, 0xA79CC0, 0.46),
+		deep = Tone.mix(w, OWN, c.hair, 0x8D82AC, 0.56),
 	}, { tipMuch = 0, thick = 0.5 })
 end
 
@@ -20,7 +24,7 @@ return {
 	slot = "hair",
 	name = "Whipped Cream Cat",
 	tier = 3,
-	channels = { "hair", "tip", "second" },
+	channels = { "hair", "tip" },
 	line = { front = 0.76, side = 0.16, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.12, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
@@ -110,7 +114,7 @@ return {
 			back = 4,
 			look = 14,
 			colour = c.hair,
-			inner = c.second,
+			inner = w.Colour.mix(Tone.dark(w, OWN, 0xB4A8BC, 0.72), 0xFF9CB4, 0.35),
 			inset = 0.62,
 			tuft = 2,
 			deep = 0.1,

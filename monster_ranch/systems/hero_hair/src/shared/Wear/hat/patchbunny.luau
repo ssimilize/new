@@ -125,7 +125,7 @@ return {
 			return -math.min(one, two)
 		end, thread)
 		do
-			local out = V(0.42, 0.7, -0.72).Unit
+			local out = V(0.52, 0.86, -0.66).Unit
 			local r = 2
 			for _ = 1, 40 do
 				r -= form(out.X * r, out.Y * r + 0.2, out.Z * r) * 0.8
@@ -155,7 +155,7 @@ return {
 				head + V(2.2, -0.96, 0.12),
 			},
 			wide = { 0.24, 0.33, 0.42, 0.5, 0.58, 0.58, 0.5 },
-			flat = 0.76,
+			flat = 0.98,
 			sides = 12,
 			rings = 12,
 			blunt = true,
@@ -167,8 +167,9 @@ return {
 		end, mix(rose, 0xB23A7C, 0.42))
 		for i, at in { V(2.02, 0.36, 0), V(2.12, -0.26, 0) } do
 			for k, more in { 0.026, 0 } do
-				cut(long, function(x, y)
-					local u, v = x - head.X - at.X, y - head.Y - at.Y
+				cut(long, function(x, y, z, nx)
+					-- On its front, its back and, seen from the side, on its outside.
+					local u, v = if nx > 0.72 then z - head.Z - 0.14 else x - head.X - at.X, y - head.Y - at.Y
 					local tilt = 0.12 * (if i == 1 then 1 else -1)
 					u, v = u + v * tilt, v - u * tilt
 					local bar = math.max(math.abs(v) - 0.05, math.abs(u) - 0.17)

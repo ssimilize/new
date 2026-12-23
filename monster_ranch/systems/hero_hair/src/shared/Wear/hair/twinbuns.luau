@@ -7,14 +7,18 @@ local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Slick = require(Build.Slick)
 local Small = require(Build.Small)
+local Tone = require(Build.Tone)
+
+local OWN = 0xF573BE -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x6A0A5A, 0.66),
-		shade = w.Colour.mix(c.hair, 0xA0148C, 0.36),
-		deep = w.Colour.mix(c.hair, 0x8A1080, 0.52),
-		light = c.tip,
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x6A0A5A, 0.66),
+		shade = Tone.mix(w, OWN, c.hair, 0xA0148C, 0.36),
+		deep = Tone.mix(w, OWN, c.hair, 0x8A1080, 0.52),
+		light = Tone.glint(w, OWN),
 	}, { tipMuch = 0 })
 end
 
@@ -34,7 +38,7 @@ return {
 			line = Slick.COVER,
 			knots = { { 122, 42 }, { 238, 42 } },
 			both = true,
-			lit = c.tip,
+			lit = Tone.glint(w, OWN),
 			from = {
 				{ 72, -6 },
 				{ 92, -20 },
@@ -56,7 +60,7 @@ return {
 			local r = 0.62
 			local ball = Small.ball(w, r, c.hair, { sides = 16, rows = 10 })
 			-- Rolled: a spiral that winds up from the head, a crescent of shade, a stroke of light.
-			local line, dark = hair.line, w.Colour.mix(c.hair, 0xA0148C, 0.36)
+			local line, dark = hair.line, Tone.mix(w, OWN, c.hair, 0xA0148C, 0.36)
 			local function light(x: number, y: number, z: number): number
 				return (0.46 * x * s * 0.6 + 0.79 * y - 0.4 * z) / r
 			end
@@ -71,7 +75,7 @@ return {
 					field = function(x, y, z)
 						return (light(x, y, z) - 0.9) * r * 1.6
 					end,
-					inside = c.tip,
+					inside = Tone.glint(w, OWN),
 				},
 				{
 					field = function(x, y, z)
@@ -112,7 +116,6 @@ return {
 	end,
 	front = function(w, hair)
 		local lock = start(w, hair)
-		local c = w.colours
 		Fan.put(w, hair, {
 			name = "fringe",
 			cuts = {
@@ -139,7 +142,7 @@ return {
 			across = 6,
 			rows = 6,
 			lines = 1,
-			shine = c.tip,
+			shine = Tone.glint(w, OWN),
 			shineAt = 0.6,
 			shade = hair.shadeOf,
 			dark = 0.26,

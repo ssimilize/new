@@ -5,14 +5,18 @@ local Build = script.Parent.Parent.Parent.Build
 local Braid = require(Build.Braid)
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
+local Tone = require(Build.Tone)
+
+local OWN = 0xF2B82C -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x6A2A08, 0.66),
-		shade = w.Colour.mix(c.hair, 0xC06A10, 0.5),
-		deep = w.Colour.mix(c.hair, 0xA85408, 0.62),
-		light = c.tip,
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x6A2A08, 0.66),
+		shade = Tone.mix(w, OWN, c.hair, 0xC06A10, 0.5),
+		deep = Tone.mix(w, OWN, c.hair, 0xA85408, 0.62),
+		light = Tone.glint(w, OWN),
 	}, { tipMuch = 0 })
 end
 
@@ -51,7 +55,7 @@ return {
 			shade = hair.shadeOf,
 			dark = 0.24,
 			lines = 1,
-			shine = c.tip,
+			shine = Tone.glint(w, OWN),
 			shineAt = 0.66,
 			throw = false,
 		})
@@ -73,7 +77,7 @@ return {
 			links = 9,
 			colour = w.Colour.mix(c.hair, c.tip, 0.25),
 			shade = hair.shadeOf,
-			lit = c.tip,
+			lit = Tone.glint(w, OWN),
 			rings = 5,
 		})
 		w:Put(shape, {
@@ -88,7 +92,6 @@ return {
 	end,
 	front = function(w, hair)
 		local lock = start(w, hair)
-		local c = w.colours
 		Fan.put(w, hair, {
 			name = "fringe",
 			part = { -26, 74 },
@@ -109,7 +112,7 @@ return {
 			across = 8,
 			rows = 8,
 			lines = 1,
-			shine = c.tip,
+			shine = Tone.glint(w, OWN),
 			shineAt = 0.55,
 			shade = hair.shadeOf,
 			dark = 0.24,

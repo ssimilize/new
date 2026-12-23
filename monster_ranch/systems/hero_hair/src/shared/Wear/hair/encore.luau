@@ -6,15 +6,18 @@ local Curl = require(Build.Curl)
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Small = require(Build.Small)
+local Tone = require(Build.Tone)
+
+local OWN = 0xF67E68 -- the hair it was drawn in
 local wide = Mane.wide
 
 local function start(w: any, hair: any): any
 	local c = w.colours
-	hair.line = w.Colour.mix(c.hair, 0x7A1E5A, 0.5)
+	hair.line = Tone.line(w, OWN, c.hair, 0x7A1E5A, 0.5)
 	hair.ring = false
 	Mane.clean(hair, {
 		shade = function(before)
-			return w.Colour.mix(before, 0xA02A6A, 0.36)
+			return Tone.mix(w, OWN, before, 0xA02A6A, 0.36)
 		end,
 		lines = 1,
 	})
@@ -214,7 +217,7 @@ return {
 			step = -0.025,
 			shade = hair.shadeOf,
 			lines = 2,
-			shine = w.Colour.mix(c.hair, 0xFFD8B0, 0.5),
+			shine = Tone.glint(w, OWN, w.Colour.mix(c.hair, 0xFFD8B0, 0.5)),
 			shineAt = 0.6,
 		})
 		lock("wisp", { 0.13, 0.18, 0.17, 0.12, 0 }, {

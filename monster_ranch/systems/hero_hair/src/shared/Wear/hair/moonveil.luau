@@ -4,10 +4,14 @@ local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
+local Tone = require(Build.Tone)
+
+local OWN = 0xCCA9F5 -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(w.colours.hair, 0x4A2A8A, 0.6),
+		own = OWN,
+		line = Tone.line(w, OWN, w.colours.hair, 0x4A2A8A, 0.6),
 		dusk = 0x7A4AC8,
 		much = 0.27,
 		lines = 1,

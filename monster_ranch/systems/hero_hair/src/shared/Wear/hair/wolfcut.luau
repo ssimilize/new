@@ -4,14 +4,18 @@ local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
+local Tone = require(Build.Tone)
+
+local OWN = 0xDCDCF8 -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x1E1A48, 0.6),
-		shade = w.Colour.mix(c.hair, 0x6A66B4, 0.44),
-		deep = w.Colour.mix(c.hair, 0x5A56A4, 0.6),
-		light = c.tip,
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x1E1A48, 0.6),
+		shade = Tone.mix(w, OWN, c.hair, 0x6A66B4, 0.44),
+		deep = Tone.mix(w, OWN, c.hair, 0x5A56A4, 0.6),
+		light = Tone.glint(w, OWN),
 	}, { tipMuch = 0, thick = 0.4 })
 end
 
@@ -20,13 +24,13 @@ return {
 	slot = "hair",
 	name = "Silver Wolf Cut",
 	tier = 2,
-	channels = { "hair", "tip", "second" },
+	channels = { "hair", "tip" },
 	line = { front = 0.76, side = 0.16, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		local lock = start(w, hair)
-		local c, head = w.colours, w.M.head
-		local dark = c.second
+		local head = w.M.head
+		local dark = Tone.under(w, OWN, 0x363A60)
 		local deep = w.Colour.mix(dark, 0x0A0820, 0.5)
 		-- The dark hair below, ragged, on the shoulders.
 		Fan.put(w, hair, {
@@ -72,7 +76,7 @@ return {
 			lines = 1,
 			throw = false,
 		})
-		for _, one in { { 100, -1.36, 1.42 }, { 260, -1.36, 1.42 } } do
+		for _, one in if w.far then {} else { { 100, -1.36, 1.42 }, { 260, -1.36, 1.42 } } do
 			local a = math.rad(one[1])
 			local x, z = math.sin(a), -math.cos(a)
 			lock("under", { 0.3, 0.42, 0.36, 0 }, {
@@ -187,7 +191,7 @@ return {
 			across = 6,
 			rows = 6,
 			lines = 1,
-			shine = w.colours.tip,
+			shine = Tone.glint(w, OWN),
 			shineAt = 0.6,
 			shade = hair.shadeOf,
 			dark = 0.26,

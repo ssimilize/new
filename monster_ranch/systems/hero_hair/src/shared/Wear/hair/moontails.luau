@@ -7,16 +7,20 @@ local Mane = require(Build.Mane)
 local Slick = require(Build.Slick)
 local Small = require(Build.Small)
 local Tail = require(Build.Tail)
+local Tone = require(Build.Tone)
+
+local OWN = 0xC9C6F4 -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x2A2468, 0.55),
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x2A2468, 0.55),
 		shade = function(before)
-			return w.Colour.mix(before, 0x5A50C0, 0.3)
+			return Tone.mix(w, OWN, before, 0x5A50C0, 0.3)
 		end,
 		deep = function(before)
-			return w.Colour.mix(before, 0x4A40A8, 0.45)
+			return Tone.mix(w, OWN, before, 0x4A40A8, 0.45)
 		end,
 		light = w.Colour.mix(c.hair, 0xFFFFFF, 0.6),
 	}, { tipMuch = 0 })

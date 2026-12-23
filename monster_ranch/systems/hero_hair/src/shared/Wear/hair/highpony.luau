@@ -7,13 +7,17 @@ local Mane = require(Build.Mane)
 local Slick = require(Build.Slick)
 local Small = require(Build.Small)
 local Tail = require(Build.Tail)
+local Tone = require(Build.Tone)
+
+local OWN = 0x0E5A6E -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x04142A, 0.62),
-		shade = w.Colour.mix(c.hair, 0x061A3A, 0.42),
-		deep = w.Colour.mix(c.hair, 0x061A3A, 0.6),
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x04142A, 0.62),
+		shade = Tone.mix(w, OWN, c.hair, 0x061A3A, 0.42),
+		deep = Tone.mix(w, OWN, c.hair, 0x061A3A, 0.6),
 	}, { tipMuch = 0.5 })
 end
 
@@ -22,7 +26,7 @@ return {
 	slot = "hair",
 	name = "Sky Ponytail",
 	tier = 1,
-	channels = { "hair", "tip", "second" },
+	channels = { "hair", "tip" },
 	line = { front = 0.76, side = 0.18, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.05, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
@@ -32,7 +36,7 @@ return {
 		Slick.put(w, hair, {
 			lift = 0.13,
 			knots = { { 168, 52 } },
-			lit = c.tip,
+			lit = Tone.glint(w, OWN),
 			from = {
 				{ 60, 24 },
 				{ 78, 4 },
@@ -84,7 +88,6 @@ return {
 	end,
 	front = function(w, hair)
 		start(w, hair)
-		local c = w.colours
 		-- Swept from a parting over her left eye to the right.
 		Fan.put(w, hair, {
 			name = "fringe",
@@ -105,7 +108,7 @@ return {
 			across = 9,
 			rows = 8,
 			lines = 1,
-			shine = c.tip,
+			shine = Tone.glint(w, OWN),
 			shineAt = 0.6,
 			shade = hair.shadeOf,
 			dark = 0.24,

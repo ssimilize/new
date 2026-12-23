@@ -44,14 +44,18 @@ return {
 		local dusk = mix(c.main, 0x5C6090, 0.42)
 		w.Cut.split(shape, function(x, y, z)
 			local a, b, k = x - head.X, y - head.Y, z - head.Z
-			return (-0.62 * b - 0.3 * a - 0.1 * k - 0.2) * 0.7
+			return (-0.66 * b - 0.22 * a - 0.02 * k - 0.1 + 0.16 * math.sqrt(a * a + 0.12)) * 0.7
 		end, dusk)
 		local function streak(x: number, y: number, z: number, side: number): number
 			local a, b, k = (x - head.X) * side, y - head.Y, z - head.Z
 			-- On a band of one height, from the side to the front, thin at both ends.
 			local along = math.deg(math.atan2(a, -k))
-			local s = (along - 62) / 44
-			return if a < 0 then -0.1 else 0.15 * (1 - s * s) - math.abs(b - 1.02 - 0.18 * (1 - s * s))
+			local s = (along - 88) / 56
+			-- Broad behind, where it runs down the side a little.
+			local fat = 0.13 + 0.09 * math.clamp(s, -1, 1)
+			return if a < 0
+				then -0.1
+				else fat * (1 - s * s) - math.abs(b - 1.0 - 0.16 * (1 - s * s) + 0.14 * math.max(s, 0))
 		end
 		w.Cut.split(shape, function(x, y, z)
 			return streak(x, y, z, 1)

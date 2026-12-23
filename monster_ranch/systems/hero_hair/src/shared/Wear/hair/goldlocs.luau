@@ -6,14 +6,19 @@ local Curl = require(Build.Curl)
 local Mane = require(Build.Mane)
 local Rope = require(Build.Rope)
 local Small = require(Build.Small)
+local Tone = require(Build.Tone)
+
+local OWN = 0x4A2A20 -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	hair.ring = false
-	return Mane.begin(
-		w,
-		hair,
-		{ line = w.Colour.mix(w.colours.hair, 0x140608, 0.7), dusk = 0x2A1010, much = 0.5, lines = 0 }
-	)
+	return Mane.begin(w, hair, {
+		own = OWN,
+		line = Tone.line(w, OWN, w.colours.hair, 0x140608, 0.7),
+		dusk = 0x2A1010,
+		much = 0.5,
+		lines = 0,
+	})
 end
 
 -- One loc over the head and down. turn = where it hangs, low = where it ends, first and top = where it begins.
@@ -56,9 +61,9 @@ local function loc(w: any, hair: any, o: any): (any, any)
 		tipFrom = 0.6,
 		tipMuch = if o.short then 0 else 1,
 		shade = function(before)
-			return w.Colour.mix(before, 0x4A1408, 0.42)
+			return Tone.mix(w, OWN, before, 0x4A1408, 0.42)
 		end,
-		lit = w.Colour.mix(w.colours.hair, 0xC98A60, 0.3),
+		lit = Tone.glint(w, OWN, w.Colour.mix(w.colours.hair, 0xC98A60, 0.3)),
 		deep = 0.02,
 	})
 end
@@ -104,7 +109,7 @@ local function knot(w: any, hair: any)
 			deep = -0.1,
 			tipMuch = 0,
 			blunt = true,
-			glow = w.Colour.mix(w.colours.hair, 0xC98A60, 0.4),
+			glow = Tone.glint(w, OWN, w.Colour.mix(w.colours.hair, 0xC98A60, 0.4)),
 		})
 	end
 	-- One to each side, one over the top.

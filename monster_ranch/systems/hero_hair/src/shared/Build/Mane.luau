@@ -5,7 +5,7 @@
 		Mane.set(hair, defaults) -> lock(name, wide, path, options)       hair:Lock with the same options for all of them
 		                       more: rise = false: it stays down when power lifts all hair; hold = 0.4: that share of its way lies
 		                       on the head and never leaves it (long hair, so that nobody is bald in a dive)
-		Mane.begin(w, hair, { line, shade, deep | dusk, much, lines, calm, light }, defaults) -> lock      clean locks in one go
+		Mane.begin(w, hair, { own, line, shade, deep | dusk, much, lines, calm, light }, defaults) -> lock      clean locks in one go
 		Mane.fall(w, { turn, low, waves ... }) -> path      a long lock from the crown to the hips
 		Mane.on(w, turn, height, lift) -> place        Mane.flick(lock, w, { turn, high, reach, up, size })      a petal at the side
 		Mane.row(lock, name, { turns, wide, path = fn(turn, i) -> { places }, options = table | fn(turn, i) })
@@ -23,6 +23,8 @@
 ]]
 
 local Shell = require(script.Parent.Shell)
+
+local Tone = require(script.Parent.Tone)
 
 local Mane = {}
 
@@ -99,14 +101,15 @@ end
 function Mane.begin(w: any, hair: any, o: any, defaults: any?): any
 	local base = w.colours.hair
 	hair.ring = false
-	hair.line = o.line or w.Colour.mix(base, o.ink or 0x2A1038, 0.58)
+	local own = o.own or base
+	hair.line = o.line or Tone.line(w, own, base, o.ink or 0x2A1038, 0.58)
 	local much = o.much or 0.4
 	Mane.clean(hair, {
 		shade = o.shade or function(before)
-			return w.Colour.mix(before, o.dusk or 0x4A2070, much)
+			return Tone.mix(w, own, before, o.dusk or 0x4A2070, much)
 		end,
 		deep = o.deep or function(before)
-			return w.Colour.mix(before, o.dusk or 0x4A2070, math.min(1, much * 1.5))
+			return Tone.mix(w, own, before, o.dusk or 0x4A2070, math.min(1, much * 1.5))
 		end,
 		lines = o.lines or 1,
 		calm = o.calm,

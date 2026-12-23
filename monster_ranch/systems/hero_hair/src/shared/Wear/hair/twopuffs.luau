@@ -8,6 +8,9 @@ local Puff = require(Build.Puff)
 local Shell = require(Build.Shell)
 local Small = require(Build.Small)
 local Tube = require(Build.Tube)
+local Tone = require(Build.Tone)
+
+local OWN = 0x2A2432 -- the hair it was drawn in
 
 local LINE = Shell.line({
 	{ 0, 0.5 },
@@ -35,7 +38,7 @@ return {
 	back = function(w, hair)
 		hair.ring = false
 		local c, near = w.colours, w.Head.near
-		local line = w.Colour.mix(c.hair, 0x08060E, 0.6)
+		local line = Tone.line(w, OWN, c.hair, 0x08060E, 0.6)
 		local function form(a: number, b: number, z: number): number
 			return near(a, b, z) - 0.1
 		end
@@ -56,7 +59,7 @@ return {
 						{ KNOT[1] * s, KNOT[2], 0.1 },
 					},
 					wide = if i % 3 == 0 then { 0, 0.04, 0.03, 0 } else { 0, 0.014, 0.012, 0.004 },
-					colour = if i % 3 == 0 then c.tip else line,
+					colour = if i % 3 == 0 then Tone.glint(w, OWN) else line,
 				})
 			end
 		end
@@ -134,8 +137,8 @@ return {
 				middle = Vector3.zero,
 				chain = chain,
 				colour = c.hair,
-				lit = c.tip,
-				deep = Puff.deep(w, c.hair, 0x08060E, 0.45),
+				lit = Tone.glint(w, OWN),
+				deep = Tone.mix(w, OWN, c.hair, 0x08060E, 0.45),
 				high = 0.42,
 				low = -0.25,
 			})

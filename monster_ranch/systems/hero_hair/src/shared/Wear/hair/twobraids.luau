@@ -6,14 +6,18 @@ local Braid = require(Build.Braid)
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Small = require(Build.Small)
+local Tone = require(Build.Tone)
+
+local OWN = 0x7A3A1E -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x20080A, 0.68),
-		shade = w.Colour.mix(c.hair, 0x38100C, 0.46),
-		deep = w.Colour.mix(c.hair, 0x300C0A, 0.62),
-		light = c.tip,
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x20080A, 0.68),
+		shade = Tone.mix(w, OWN, c.hair, 0x38100C, 0.46),
+		deep = Tone.mix(w, OWN, c.hair, 0x300C0A, 0.62),
+		light = Tone.glint(w, OWN),
 	}, { tipMuch = 0 })
 end
 
@@ -32,7 +36,7 @@ local function bow(w: any, colour: number): any
 		whole:Add(wing, CFrame.new(0.03 * s, 0, 0) * CFrame.Angles(0, if s < 0 then math.pi else 0, 0))
 	end
 	whole:Add(
-		Small.bead(w, 0.09, w.Colour.mix(colour, 0x8A1030, 0.25), { sides = 7, rows = 4 }),
+		Small.bead(w, 0.09, Tone.mix(w, OWN, colour, 0x8A1030, 0.25), { sides = 7, rows = 4 }),
 		CFrame.new(0, 0, -0.06)
 	)
 	return whole
@@ -83,7 +87,7 @@ return {
 			shade = hair.shadeOf,
 			dark = 0.26,
 			lines = 1,
-			shine = c.tip,
+			shine = Tone.glint(w, OWN),
 			shineAt = 0.66,
 			throw = false,
 		})
@@ -111,7 +115,7 @@ return {
 				links = 4,
 				colour = c.hair,
 				shade = hair.shadeOf,
-				lit = c.tip,
+				lit = Tone.glint(w, OWN),
 				out = V(0.5 * s, 0, -1),
 				rings = 5,
 			})
@@ -151,7 +155,6 @@ return {
 	end,
 	front = function(w, hair)
 		local lock = start(w, hair)
-		local c = w.colours
 		-- Two curtains from the parting, open in the middle.
 		Fan.put(w, hair, {
 			name = "fringe",
@@ -182,7 +185,7 @@ return {
 			across = 8,
 			rows = 8,
 			lines = 1,
-			shine = c.tip,
+			shine = Tone.glint(w, OWN),
 			shineAt = 0.6,
 			shade = hair.shadeOf,
 			dark = 0.24,

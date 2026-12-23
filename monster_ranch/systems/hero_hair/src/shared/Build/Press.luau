@@ -9,6 +9,7 @@
 ]]
 
 local KEEP = 0.06 -- so far apart (studs) stay the locks that are pressed down
+local HELD, FREE = -0.22, -0.46 -- as near to the cloth as this a lock lies still with the head; so far from it, it swings
 
 local function press(w: any, over: (number, number, number) -> number, keep: boolean?)
 	local HEAD, near = w.M.head, w.Head.near
@@ -29,6 +30,22 @@ local function press(w: any, over: (number, number, number) -> number, keep: boo
 			low += 0.03
 		end
 		return math.min(low, 1)
+	end
+	-- What the hat holds does not swing: a lock would come out through it in the first turn. Below the hat it hangs as before.
+	local function held(bind: any): any
+		local swing, neck = w.Bind.chain(bind, bind.up), w.Figure.INDEX.neck
+		return function(x: number, y: number, z: number, out: { number }): number
+			local n = swing(x, y, z, out)
+			local much = math.clamp((over(x - hx, y - hy, z - hz) - FREE) / (HELD - FREE), 0, 1)
+			if much > 0 then
+				for i = 1, n do
+					out[i * 2] *= 1 - much
+				end
+				n += 1
+				out[n * 2 - 1], out[n * 2] = neck, much
+			end
+			return n
+		end
 	end
 	local make = w.Make
 	w.Make = function(self: any, piece: any, look: any, back: any)
@@ -67,6 +84,11 @@ local function press(w: any, over: (number, number, number) -> number, keep: boo
 				shape._hull = function(line)
 					return down(hull(line), 0.04) -- a little deeper, or it would come through
 				end
+			end
+			local bind = options.bind
+			if type(bind) == "table" and not bind.rigid and not bind.pair then
+				options = table.clone(options)
+				options.bind, options.home = held(bind), options.home or bind.joint
 			end
 			return put(me, shape, options)
 		end

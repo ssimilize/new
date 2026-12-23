@@ -56,7 +56,7 @@ return {
 		Press(w, function(a, b, z)
 			-- Hair just under the edge is drawn in with it.
 			local free = math.max(line(Shell.turn(a, z)) + 0.06 - b, 0)
-			return if free > 0.34 then -1 else form(a, b, z) + 0.14 - free * 0.45
+			return if free > 0.34 then -1 else form(a, b, z) + 0.1 - free * 0.45
 		end)
 		local shell = Shell.make(w, {
 			form = form,
@@ -67,7 +67,7 @@ return {
 			step = 180 / many,
 			back = 180 / many,
 			rows = 6,
-			wall = 0.2,
+			wall = 0.13,
 		})
 		local shade = mix(c.main, 0xB9A6E4, 0.62)
 		Shell.put(w, shell, {
@@ -98,9 +98,16 @@ return {
 					colour = 0xFFFFFF,
 				},
 				{
+					-- How thick the shell is, seen from below.
+					field = function(a, b, z)
+						return math.min(0.045 - (b - line(Shell.turn(a, z))), -0.05 - form(a, b, z))
+					end,
+					colour = mix(shade, 0x6E5AA8, 0.35),
+				},
+				{
 					-- The broken edge, drawn: hair lies so close under it that no outline would show.
 					field = function(a, b, z)
-						return 0.05 - (b - line(Shell.turn(a, z)))
+						return math.min(0.045 - (b - line(Shell.turn(a, z))), form(a, b, z) + 0.05)
 					end,
 					colour = 0x2B1D3C,
 				},

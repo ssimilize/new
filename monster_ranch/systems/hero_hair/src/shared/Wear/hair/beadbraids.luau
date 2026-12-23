@@ -6,6 +6,9 @@ local Mane = require(Build.Mane)
 local Rope = require(Build.Rope)
 local Shell = require(Build.Shell)
 local Small = require(Build.Small)
+local Tone = require(Build.Tone)
+
+local OWN = 0x2A2432 -- the hair it was drawn in
 
 local LINE = Shell.line({
 	{ 0, 0.5 },
@@ -48,8 +51,8 @@ end
 
 local function look(w: any, hair: any): (any, any)
 	hair.ring = false
-	local line = w.Colour.mix(w.colours.hair, 0x08060E, 0.62)
-	Mane.begin(w, hair, { line = line, dusk = 0x14101E, much = 0.6, lines = 0 })
+	local line = Tone.line(w, OWN, w.colours.hair, 0x08060E, 0.62)
+	Mane.begin(w, hair, { own = OWN, line = line, dusk = 0x14101E, much = 0.6, lines = 0 })
 	return line, w.Colour.mix(w.colours.hair, 0xB8B0D8, 0.4)
 end
 
@@ -117,7 +120,7 @@ local function scalp(w: any, lift: number, o: any)
 	Shell.put(w, Shell.make(w, o), {
 		name = "scalp",
 		ink = o.ink,
-		colour = w.Colour.mix(w.colours.hair, 0x08060E, 0.35),
+		colour = Tone.mix(w, OWN, w.colours.hair, 0x08060E, 0.35),
 		strands = strands,
 		form = form,
 	})

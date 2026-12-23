@@ -5,18 +5,22 @@ local Build = script.Parent.Parent.Parent.Build
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Small = require(Build.Small)
+local Tone = require(Build.Tone)
+
+local OWN = 0x2C2480 -- the hair it was drawn in
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x0A0428, 0.6),
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x0A0428, 0.6),
 		shade = function(before)
-			return w.Colour.mix(before, 0x140840, 0.36)
+			return Tone.mix(w, OWN, before, 0x140840, 0.36)
 		end,
 		deep = function(before)
-			return w.Colour.mix(before, 0x100634, 0.54)
+			return Tone.mix(w, OWN, before, 0x100634, 0.54)
 		end,
-		light = 0x5A4AC8,
+		light = Tone.glint(w, OWN, 0x5A4AC8),
 	}, { tipFrom = 0.3, tipMuch = 1, thick = 0.42 })
 end
 
@@ -157,7 +161,7 @@ return {
 			shade = hair.shadeOf,
 			dark = 0.22,
 			lines = 1,
-			shine = w.Colour.mix(c.hair, 0xA8A0FF, 0.5),
+			shine = Tone.glint(w, OWN, w.Colour.mix(c.hair, 0xA8A0FF, 0.5)),
 			shineAt = 0.66,
 			throw = false,
 		})
@@ -241,7 +245,7 @@ return {
 				return w.Colour.mix(c.hair, c.tip, 0.7 * (1 - math.clamp(p / 0.5, 0, 1)) ^ 1.4)
 			end,
 			lines = 1,
-			shine = w.Colour.mix(c.hair, 0xA8A0FF, 0.5),
+			shine = Tone.glint(w, OWN, w.Colour.mix(c.hair, 0xA8A0FF, 0.5)),
 			shineAt = 0.62,
 			shade = hair.shadeOf,
 			dark = 0.26,

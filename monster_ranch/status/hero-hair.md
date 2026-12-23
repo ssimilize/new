@@ -7,3 +7,4 @@ Newest last. A session that takes this lane over reads the tail first.
 - 2026-12-23T16:11:08Z doing: hero-hair: twenty hairstyles built and committed; mixing fronts and backs, then the faces
 - 2026-12-23T16:21:25Z doing: hero-hair: 21 hairstyles done, mixed, named and committed; now the faces (28 eyes, 20 pupils, brows, mouths, marks)
 - 2026-12-23T17:18:12Z doing: hero-hair: set heads mended and committed, faces committed, all 35 fronts with all 35 backs proven, README written; now hats, tiara and marks of sets 13 to 22
+- 2026-12-23T18:04:08Z doing: hero-hair: head pieces of sets 13 to 22 done, hair holds in every hair colour, hair under hats lies still; now glasses and fun hats (Codex quota used up until 26 Dec: no drawn targets)

@@ -4,14 +4,18 @@ local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
+local Tone = require(Build.Tone)
+
+local OWN = 0x333A8A -- the hair it was drawn in
 local wide = Mane.wide
 
 local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
-		line = w.Colour.mix(c.hair, 0x0A0A24, 0.6),
-		shade = w.Colour.mix(c.hair, 0x0E0E34, 0.5),
-		deep = w.Colour.mix(c.hair, 0x0E0E34, 0.72),
+		own = OWN,
+		line = Tone.line(w, OWN, c.hair, 0x0A0A24, 0.6),
+		shade = Tone.mix(w, OWN, c.hair, 0x0E0E34, 0.5),
+		deep = Tone.mix(w, OWN, c.hair, 0x0E0E34, 0.72),
 	}, { stiff = 0.8, tipMuch = 0, thick = 0.46 })
 end
 
@@ -49,7 +53,7 @@ return {
 			shade = hair.shadeOf,
 			dark = 0.24,
 			lines = 1,
-			shine = w.Colour.mix(c.hair, 0x8C9CF0, 0.5),
+			shine = Tone.glint(w, OWN, w.Colour.mix(c.hair, 0x8C9CF0, 0.5)),
 			shineAt = 0.62,
 			throw = false,
 		})
@@ -186,7 +190,7 @@ return {
 			puff = 0.08,
 			step = 0.05,
 			shade = hair.shadeOf,
-			shine = w.Colour.mix(w.colours.hair, 0x8C9CF0, 0.55),
+			shine = Tone.glint(w, OWN, w.Colour.mix(w.colours.hair, 0x8C9CF0, 0.55)),
 			shineAt = 0.58,
 		})
 		lock("wisp", { 0.2, 0.28, 0.24, 0.15, 0 }, {
