@@ -5,6 +5,7 @@
 		light.deep("moon", 3)            the same place in zone 3 of the Deep Sky
 		light:Push("fever", nil, 0.6) -> handle       lays Looks.Changes.fever over it (storm, birth, morning, dark), or
 		light:Push("mine", { exposure = -1 }, 0.6)    your own numbers; handle:Release(seconds)
+		light:Push("burn", { exposure = 1 }, 0.02):Release(0.5)      a flash: all of it at once, gone in half a second
 		light.Now                        the look on the screen, mixed: read it, never write it
 		light.Sky                        the painted sky and its sun (Sky/): :Ahead(look) :Cheer(seconds)
 
@@ -21,6 +22,7 @@ local Sky = require(script.Parent.Sky)
 
 local DAY = 16 * 60 -- seconds from morning to morning
 local MORNING, EVENING = 9.3, 16.7
+local FLASH = 20 -- a push this quick (a twentieth of a second) counts as a flash
 
 local Light = {}
 Light.__index = Light
@@ -105,6 +107,9 @@ function Light:Push(name: string, change: any?, seconds: number?): any
 	self:_wake()
 	local handle = {}
 	function handle.Release(_, out: number?)
+		if not push.seen and push.speed >= FLASH then
+			push.share = 1 -- let go in the frame it came in: without this nobody would ever see it
+		end
 		push.goal, push.speed = 0, 1 / math.max(out or 0.6, 0.01)
 		self:_wake()
 	end
@@ -177,6 +182,7 @@ function Light:_draw(dt: number)
 	for index = #self._pushes, 1, -1 do
 		local push = self._pushes[index]
 		push.share += math.clamp(push.goal - push.share, -push.speed * dt, push.speed * dt)
+		push.seen = true
 		busy = busy or push.share ~= push.goal
 		if push.share == 0 and push.goal == 0 then
 			table.remove(self._pushes, index)

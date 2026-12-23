@@ -3,7 +3,7 @@
 
 	AssetService:CreateEditableMesh / CreateEditableImage and what they return remember everything that was
 	built, so a picture can be drawn from it. CreateDataModelContentAsync bakes a copy that no later change
-	reaches (and, as in the engine, without its bones), CreateMeshPartAsync makes the part.
+	reaches (bones and weights go with it: measured in Studio, 23 Dec 2026), CreateMeshPartAsync makes the part.
 
 	records[part].extra.shape is what a MeshPart shows: { mesh = the EditableMesh's record } while it is live, or
 	{ data = compiled } once baked. MockAssets.compile(record) gives the triangles:
@@ -96,9 +96,9 @@ local function sortedIds(mesh, kind: string)
 	return out
 end
 
-function MockAssets.compile(rec, withBones: boolean?)
+function MockAssets.compile(rec)
 	local mesh = rec.extra
-	if mesh.compiled and mesh.compiled.version == mesh.version and withBones ~= false then
+	if mesh.compiled and mesh.compiled.version == mesh.version then
 		return mesh.compiled
 	end
 	local value, faces = mesh.value, mesh.faces
@@ -125,7 +125,7 @@ function MockAssets.compile(rec, withBones: boolean?)
 	end
 	local positions, normals = buffer.create(corners * 12), buffer.create(corners * 12)
 	local uvs, colors = buffer.create(corners * 8), buffer.create(corners * 4)
-	local boneIds = if withBones == false then {} else sortedIds(mesh, "b")
+	local boneIds = sortedIds(mesh, "b")
 	local skin = if #boneIds > 0 then buffer.create(corners * 8) else nil
 	local boneIndex = {}
 	for i, id in boneIds do
@@ -226,9 +226,7 @@ function MockAssets.compile(rec, withBones: boolean?)
 		skin = skin,
 		bones = bones,
 	}
-	if withBones ~= false then
-		mesh.compiled = data
-	end
+	mesh.compiled = data
 	return data
 end
 
@@ -623,6 +621,9 @@ function MockAssets.install(mock)
 		end,
 		SetVertexBones = function(self, vertex, ids)
 			local mesh = meshOf(self)
+			if #ids > 4 then
+				error("Too many bone ids provided", 2)
+			end
 			mesh.skin[need(mesh, vertex, "v")] = { bones = table.clone(ids), weights = {} }
 			touch(mesh)
 		end,
@@ -964,7 +965,7 @@ function MockAssets.install(mock)
 				local rec = mock.records[object]
 				local baked
 				if rec.class.Name == "EditableMesh" then
-					baked = MockAssets.compile(rec, false) -- baking drops the bones
+					baked = MockAssets.compile(rec) -- a finished table: later changes make a new one
 				else
 					local copy = buffer.create(buffer.len(rec.extra.pixels))
 					buffer.copy(copy, 0, rec.extra.pixels)
@@ -983,6 +984,7 @@ function MockAssets.install(mock)
 					rec.props.MeshId = shape.uri
 				end
 				rec.props.HasSkinnedMesh = (shape.mesh ~= nil and next(shape.mesh.extra.bones) ~= nil)
+					or (shape.data ~= nil and shape.data.bones ~= nil)
 					or shape.asset ~= nil
 				return part
 			end,

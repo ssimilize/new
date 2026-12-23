@@ -281,6 +281,24 @@ return function(t)
 			expect(Stage.Light.Now.exposure).toBeNear(exposure, 0.001)
 		end)
 
+		it(
+			"shows a flash that is let go in the same frame, and a slow change that was let go not at all",
+			function()
+				local c, Stage = client()
+				Stage.Light:Look("film", 0)
+				c:Advance(0.2)
+				local exposure = Stage.Light.Now.exposure
+				Stage.Light:Push("burn", { exposure = exposure + 1 }, 0.02):Release(0.5)
+				c:Advance(1 / 60, 1 / 60)
+				expect(Stage.Light.Now.exposure > exposure + 0.9).toBe(true)
+				c:Advance(0.6, 1 / 60)
+				expect(Stage.Light.Now.exposure).toBeNear(exposure, 0.001)
+				Stage.Light:Push("slow", { exposure = exposure + 1 }, 0.5):Release(0.5)
+				c:Advance(1 / 60, 1 / 60)
+				expect(Stage.Light.Now.exposure).toBeNear(exposure, 0.001)
+			end
+		)
+
 		it("has shadows on good devices and none on a weak phone", function()
 			local c, Stage = client()
 			c.kernel.Prefs.Auto(false)

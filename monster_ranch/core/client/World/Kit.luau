@@ -34,7 +34,7 @@ Kit.__index = Kit
 local SLICE = 0.003 -- seconds of work a frame while things are missing
 local SHADOW = 5
 local SHELF = 24 -- idle ones kept of each thing
-local MEGABYTES = 64
+local MEGABYTES = 96 -- of the 600 a small phone has: about 1.1 million triangles, all worlds and the ranch together
 
 function Kit.new(kernel: Any)
 	local self = setmetatable({
