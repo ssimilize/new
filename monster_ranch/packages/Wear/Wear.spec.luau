@@ -1,0 +1,317 @@
+-- Wear: what the hero is made of holds together: closed forms, four bones at most, feet on the ground, hair that settles.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Wear = t.Package("Wear")
+	local Bind = t.Package("Wear.Bind")
+	local Thin = t.Package("Wear.Thin")
+	local Figure, Loft, Lock, Shape, Poses, Sway =
+		Wear.Figure, Wear.Loft, Wear.Lock, Wear.Shape, Wear.Poses, Wear.Sway
+	local V = t.Roblox.Vector3.new
+	local CFrame = t.Roblox.CFrame
+
+	local function finite(v): boolean
+		local sum = v.X + v.Y + v.Z
+		return sum == sum and math.abs(sum) < 1e4
+	end
+
+	describe("Forms", function()
+		local forms = {
+			hoop = function()
+				return Loft.hoop(1.6, 0.12, 0.06, { sides = 24, colour = 0xFFFFFF })
+			end,
+			ring = function()
+				return Loft.ring(
+					{ y = 0, wide = 0.5, high = 0.2, thick = 0.05 },
+					{ sides = 16, colour = 0xFFFFFF }
+				)
+			end,
+			star = function()
+				return Loft.star(0.4, 0.5, 0.1, 0xFFFFFF)
+			end,
+			zig = function()
+				return Lock.zig(
+					{ V(0, 0, 0), V(0.2, 0.4, 0), V(-0.1, 0.8, 0.1), V(0, 1.2, 0) },
+					0.1,
+					0xFFFFFF
+				)
+			end,
+			lock = function()
+				return Lock.make({
+					path = { V(0, 0, 0), V(0, 0.5, 0.1), V(0.2, 1, 0.3), V(0.5, 1.4, 0.2) },
+					wide = { 0.2, 0.4, 0.3, 0 },
+					out = V(0, 0, 1),
+					colour = 0xFF0000,
+				})
+			end,
+		}
+		for name, make in forms do
+			it("the " .. name .. " has its outside out and no holes that show", function()
+				local shape = make()
+				expect(#shape.f > 0).toBe(true)
+				expect(#shape.f % 3).toBe(0)
+				for i = 1, #shape.x do
+					expect(finite(V(shape.x[i], shape.y[i], shape.z[i]))).toBe(true)
+				end
+				if name ~= "zig" then -- its two ends are points
+					expect(shape:Volume() > 0).toBe(true)
+				end
+			end)
+		end
+	end)
+
+	describe("Thin", function()
+		local function edges(shape): number
+			local open = {}
+			local f = shape.f
+			for i = 1, #f, 3 do
+				for e = 0, 2 do
+					local a, b = f[i + e], f[i + (e + 1) % 3]
+					local key = math.min(a, b) * 1e6 + math.max(a, b)
+					open[key] = (open[key] or 0) + (if a < b then 1 else -1)
+				end
+			end
+			local n = 0
+			for _, value in open do
+				n += if value ~= 0 then 1 else 0
+			end
+			return n
+		end
+
+		it("takes triangles away without a hole and without changing the size", function()
+			local ball = Shape.ball(V(2, 2, 2), 12)
+			local before, volume = #ball.f // 3, ball:Volume()
+			expect(edges(ball)).toBe(0)
+			local thin = Thin.shape(ball, 0.02)
+			expect(#thin.f // 3 < before * 0.8).toBe(true)
+			expect(edges(thin)).toBe(0)
+			expect(math.abs(thin:Volume() / volume - 1) < 0.04).toBe(true)
+		end)
+
+		it("goes down to the number it is told", function()
+			local ball = Shape.ball(V(2, 2, 2), 12)
+			local thin = Thin.shape(ball, 0.02, { most = 80 })
+			if #thin.f // 3 > 80 or #thin.f // 3 < 8 then
+				error("left: " .. #thin.f // 3 .. " of " .. #ball.f // 3)
+			end
+			expect(edges(thin)).toBe(0)
+		end)
+
+		it("keeps the rings of a joint that bends", function()
+			local tube = Shape.tube(
+				{ V(0, 0, 0), V(0, 1, 0), V(0, 2, 0), V(0, 3, 0), V(0, 4, 0) },
+				0.4,
+				{ cap = "round" }
+			)
+			local function bend(_, y, _, out): number
+				local share = math.clamp((y - 1.4) / 1.2, 0, 1)
+				out[1], out[2], out[3], out[4] = 1, 1 - share, 2, share
+				return 2
+			end
+			local loose = Thin.shape(tube, 0.05)
+			local held = Thin.shape(tube, 0.05, { bind = bend, soft = 0.12 })
+			local function middle(shape): number
+				local n = 0
+				for _, y in shape.y do
+					n += if y > 1.4 and y < 2.6 then 1 else 0
+				end
+				return n
+			end
+			expect(middle(held) >= middle(loose)).toBe(true)
+			expect(middle(held) > 0).toBe(true)
+		end)
+
+		it("leaves a border between two colours where it is", function()
+			local sheet = Shape.ball(V(2, 2, 2), 10)
+			for i = 1, #sheet.f, 3 do
+				local y = (sheet.y[sheet.f[i]] + sheet.y[sheet.f[i + 1]] + sheet.y[sheet.f[i + 2]]) / 3
+				for e = 0, 2 do
+					sheet.c[i + e] = if y > 0 then 0xFF0000 else 0x0000FF
+				end
+			end
+			local function red(shape): number
+				local sum = 0
+				for i = 1, #shape.f, 3 do
+					if shape.c[i] == 0xFF0000 then
+						local a, b, c = shape.f[i], shape.f[i + 1], shape.f[i + 2]
+						local p = V(shape.x[a], shape.y[a], shape.z[a])
+						local q = V(shape.x[b], shape.y[b], shape.z[b])
+						local r = V(shape.x[c], shape.y[c], shape.z[c])
+						sum += (q - p):Cross(r - p).Magnitude / 2
+					end
+				end
+				return sum
+			end
+			local before = red(sheet)
+			expect(math.abs(red(Thin.shape(sheet, 0.02)) / before - 1) < 0.05).toBe(true)
+		end)
+	end)
+
+	describe("Bones", function()
+		it("are at most four a corner and add up to one", function()
+			local w = Wear.new({ skin = 0xFFD9BE })
+			local all =
+				{ Bind.body(w._fields), Bind.limb("arm", 1, 0.5), Bind.limb("leg", -1, 0.5), Bind.bone(3) }
+			local out = {}
+			for _, bind in all do
+				for i = 0, 400 do
+					local x, y, z = (i * 37 % 41) / 20 - 1, (i * 13 % 53) / 10, (i * 7 % 23) / 20 - 0.5
+					local ids, shares = Bind.pack(out, bind(x, y, z, out))
+					expect(#ids >= 1 and #ids <= 4).toBe(true)
+					local sum = 0
+					for _, share in shares do
+						expect(share >= 0).toBe(true)
+						sum += share
+					end
+					expect(math.abs(sum - 1) < 1e-6).toBe(true)
+				end
+			end
+		end)
+
+		it("stand still when nothing moves: the skin of the bind pose stays where it was cut", function()
+			local out = Figure.solve(CFrame.new(0, Figure.FOOT, 0), {
+				rightshoulder = V(0, 0, Figure.SPREAD),
+				leftshoulder = V(0, 0, -Figure.SPREAD),
+			}, {})
+			for _, name in { "waist", "neck", "rightwrist", "leftankle" } do
+				local warp = Figure.warp(out, CFrame.new(), Figure.INDEX[name])
+				-- The shoulder itself lifts a little when an arm is raised; at rest it is where the bind pose has it.
+				expect((warp.Position - V(0, 0, 0)).Magnitude < 0.12).toBe(true)
+			end
+		end)
+	end)
+
+	describe("Poses", function()
+		it("keep a foot, a knee or a hand on the ground, and never come through it", function()
+			for name, row in Poses.ROWS do
+				local mover = Poses.new("stand")
+				mover:Set(name)
+				local lowest, highest = math.huge, -math.huge
+				for i = 1, 150 do
+					mover:Step(1 / 60)
+					local joints = Figure.solve(mover:Root(CFrame.new()), mover.angles, {})
+					for _, joint in joints do
+						expect(finite(joint.Position)).toBe(true)
+					end
+					if i > 90 then
+						local low = math.huge
+						for _, foot in { "leftankle", "rightankle" } do
+							low = math.min(low, joints[Figure.INDEX[foot]].Position.Y)
+						end
+						lowest, highest = math.min(lowest, low), math.max(highest, low)
+					end
+				end
+				-- The ankle stands 0.35 above its sole.
+				if lowest <= 0.05 or (not row.high and lowest >= 0.95) then
+					error(string.format("%s: ankles between %.2f and %.2f", name, lowest, highest))
+				end
+			end
+		end)
+
+		it("survive a slow frame and a change in every frame", function()
+			local mover = Poses.new("stand")
+			local names = {}
+			for name in Poses.ROWS do
+				table.insert(names, name)
+			end
+			table.sort(names)
+			for i = 1, 200 do
+				mover:Set(names[i % #names + 1])
+				mover:Step(if i % 9 == 0 then 0.4 else 1 / 60)
+				for _, angle in mover.angles do
+					expect(finite(angle)).toBe(true)
+					expect(angle.Magnitude < 400).toBe(true)
+				end
+			end
+		end)
+	end)
+
+	describe("Hair", function()
+		local function chain(): any
+			return {
+				name = "tail",
+				kind = "hair",
+				above = Figure.INDEX.neck,
+				bones = { 101, 102, 103 },
+				points = { V(0, 5, 0.5), V(0, 4.6, 1.2), V(0, 4, 1.4), V(0, 3.2, 1.4) },
+				stiff = 0.3,
+				damp = 0.5,
+				heavy = 0.4,
+				wind = 1,
+			}
+		end
+		local function joints(place): { any }
+			return Figure.solve(place * CFrame.new(0, Figure.FOOT, 0), {}, {})
+		end
+		local function tip(sway, row): any
+			return sway.warps[row.bones[3]] * row.points[4]
+		end
+
+		it("comes to rest close to how it was modelled", function()
+			local row = chain()
+			local sway = Sway.new({ row })
+			for _ = 1, 240 do
+				sway:Step(1 / 60, joints(CFrame.new()), {})
+			end
+			expect((tip(sway, row) - row.points[4]).Magnitude < 0.3).toBe(true)
+		end)
+
+		it("never gets longer, whatever she does", function()
+			local row = chain()
+			local sway = Sway.new({ row })
+			for i = 1, 400 do
+				local place = CFrame.new(math.sin(i * 0.3) * 9, math.abs(math.sin(i * 0.17)) * 12, i * 0.8)
+					* CFrame.Angles(math.sin(i * 0.21), i * 0.05, math.cos(i * 0.13))
+				sway:Step(
+					if i % 17 == 0 then 0.2 else 1 / 60,
+					joints(place),
+					{ lift = (i % 100) / 100, wind = V(9, 0, 4) }
+				)
+				for n = 1, 3 do
+					local warp = sway.warps[row.bones[n]]
+					local long = (warp * row.points[n + 1] - warp * row.points[n]).Magnitude
+					expect(math.abs(long - (row.points[n + 1] - row.points[n]).Magnitude) < 1e-3).toBe(true)
+				end
+				expect(finite(tip(sway, row) - place.Position)).toBe(true)
+			end
+		end)
+
+		it("hangs as it was modelled after a jump to another place", function()
+			local row = chain()
+			local sway = Sway.new({ row })
+			sway:Step(1 / 60, joints(CFrame.new()), {})
+			local place = CFrame.new(900, 40, -300)
+			sway:Step(1 / 60, joints(place), {})
+			expect((tip(sway, row) - place * row.points[4]).Magnitude < 0.25).toBe(true)
+		end)
+
+		it("rises when power lifts it, but not in front of the face", function()
+			local row = chain()
+			local fringe = chain()
+			fringe.points = { V(0, 5, -0.4), V(0.1, 4.9, -0.9), V(0.1, 4.6, -1.1), V(0.1, 4.4, -1.1) }
+			fringe.bones = { 104, 105, 106 }
+			local sway = Sway.new({ row, fringe })
+			for _ = 1, 150 do
+				sway:Step(1 / 60, joints(CFrame.new()), { lift = 1 })
+			end
+			expect(tip(sway, row).Y > row.points[1].Y + 0.5).toBe(true)
+			expect((tip(sway, fringe) - fringe.points[4]).Magnitude < 0.45).toBe(true)
+		end)
+	end)
+
+	describe("Faces", function()
+		it("are painted without a hole, every look of them", function()
+			local Face = Wear.Face
+			local names = Face.LOOKS
+			expect(#names >= 10).toBe(true)
+			for _, name in names do
+				local picture = Face.paint({ skin = 0xFFD9BE, eye = 0xF2673A, eye2 = 0xFFD257 }, name, 64)
+				expect(buffer.len(picture)).toBe(64 * 64 * 4)
+				for i = 3, 64 * 64 * 4 - 1, 4 do
+					if buffer.readu8(picture, i) ~= 255 then
+						error("the face " .. name .. " has a hole at " .. i)
+					end
+				end
+			end
+		end)
+	end)
+end

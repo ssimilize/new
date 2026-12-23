@@ -88,10 +88,10 @@ return {
 					wide = { wide * 0.55, wide * 0.95, wide * 1.05, wide * 0.86, 0 },
 					thick = 0.3,
 					out = V(0, 0, 1),
-					rings = 5,
+					rings = if long > 1 then 5 else 4,
 					flat = true,
 					across = { -1, 1 },
-					lines = { 0 },
+					lines = if long > 1 then { 0 } else nil,
 					lineWide = 0.05,
 					lineTo = 0.8,
 					colour = function(s)

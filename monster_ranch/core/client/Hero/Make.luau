@@ -63,7 +63,7 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 	template = { ready = false }
 	own[key] = template
 	local fine, problem = pcall(function()
-		local hero = Wear.dress(look, Make.piece)
+		local hero = Wear.dress(look, Make.piece, o.far)
 		rest()
 		template.groups, template.parts = {}, {}
 		template.chains, template.triangles, template.pieces = hero.chains, 0, hero.pieces

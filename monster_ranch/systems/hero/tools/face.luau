@@ -12,7 +12,8 @@ local png = require("./png")
 Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local Face = Loader.get("Packages.Wear.Face")
 
-local face = { skin = 0xFFD9BE, eye = 0xF2673A, eye2 = 0xFFD257, lash = 0x24133A, brow = 0x3A2F6B, glow = 0x59F3FF }
+local face =
+	{ skin = 0xFFD9BE, eye = 0xF2673A, eye2 = 0xFFD257, lash = 0x24133A, brow = 0x3A2F6B, glow = 0x59F3FF }
 local SIDE = 512
 local names = if process.args[1] then { process.args[1] } else Face.LOOKS
 local columns = math.min(#names, 4)
@@ -29,4 +30,9 @@ for i, name in names do
 	end
 end
 print(string.format("%d looks in %.2f s", #names, os.clock() - began))
-png(if process.args[1] then `build/shots/hero_face_{names[1]}.png` else "build/shots/hero_faces.png", sheet, wide, tall)
+png(
+	if process.args[1] then `build/shots/hero_face_{names[1]}.png` else "build/shots/hero_faces.png",
+	sheet,
+	wide,
+	tall
+)

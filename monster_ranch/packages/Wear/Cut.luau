@@ -376,8 +376,38 @@ function Cut.lit(value: number, amount: number): number
 	return Colour.mix(fromHsl(h, s, math.min(0.97, l + (1 - l) * 0.45)), 0xFFFFFF, amount)
 end
 
+-- For far away: every triangle is all light or all shade, nothing is cut.
+local function whole(shape: Any, options: Any): Any
+	local x, y, z, f, c = shape.x, shape.y, shape.z, shape.f, shape.c
+	local level, depth = (options.level or 0.06) + 0.04, options.depth or 1
+	local u, v, w = shape.u, shape.v, shape.w
+	if not u then
+		u, v, w = shape:Smooth()
+	end
+	for i = 1, #f, 3 do
+		local a, b, d = f[i], f[i + 1], f[i + 2]
+		local nx, ny, nz = (u[a] + u[b] + u[d]) / 3, (v[a] + v[b] + v[d]) / 3, (w[a] + w[b] + w[d]) / 3
+		local light = nx * LX + ny * LY + both(nz) * LZ - level
+		if options.shade or options.lit then
+			local px, py, pz = (x[a] + x[b] + x[d]) / 3, (y[a] + y[b] + y[d]) / 3, (z[a] + z[b] + z[d]) / 3
+			light = if options.lit
+				then options.lit(px, py, pz, nx, ny, nz, light)
+				else light - options.shade(px, py, pz, nx, ny, nz)
+		end
+		if light < 0 then
+			for j = i, i + 2 do
+				c[j] = if options.tint then options.tint(c[j]) else Cut.shade(c[j], depth)
+			end
+		end
+	end
+	return shape
+end
+
 function Cut.tones(shape: Any, options: Any): Any
 	options = options or {}
+	if options.whole then
+		return if (options.depth or 1) > 0 then whole(shape, options) else shape
+	end
 	local level, depth = options.level or 0.06, options.depth or 1
 	local push, tint, own = options.shade, options.tint, options.lit
 	if depth > 0 then

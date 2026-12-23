@@ -49,6 +49,7 @@ local Loft = require(script.Loft)
 local Patch = require(script.Patch)
 local Poses = require(script.Poses)
 local Skin = require(script.Skin)
+local Thin = require(script.Thin)
 local Sway = require(script.Sway)
 
 type Any = any
@@ -72,6 +73,7 @@ local Wear = {
 	Shape = Shape,
 	Skin = Skin,
 	INK = 0x241A3A,
+	THIN = 0.01, -- studs the skin may move to save triangles
 }
 
 local Worker = {}
@@ -105,6 +107,8 @@ function Wear.new(colours: Any): Any
 		cores = {},
 		pieces = {},
 		inked = true,
+		thin = Wear.THIN,
+		soft = 0.12,
 		_groups = {},
 		_order = {},
 		_chains = {},
@@ -152,8 +156,23 @@ function Worker:_binding(bind: Any, limb: string?, side: number): (Any, string)
 	return Bind.bone(Figure.INDEX[name]), if name == "neck" then "neck" else "waist"
 end
 
+local function small(shape: Any): boolean
+	local low, high = math.huge, 0
+	for _, list in { shape.x, shape.y, shape.z } do
+		local a, b = math.huge, -math.huge
+		for _, value in list do
+			a, b = math.min(a, value), math.max(b, value)
+		end
+		low, high = math.min(low, b - a), math.max(high, b - a)
+	end
+	return high < 0.3
+end
+
 function Worker:Put(shape: Any, options: Any): Any
 	options = options or {}
+	if self.far and not options.uv and small(shape) then
+		return shape -- a zip or a buckle is less than a point of light from there
+	end
 	local on = options.on
 	local limb = if on == "arm" or on == "leg" then on else nil
 	local finish = Finishes[options.finish or "matt"]
@@ -196,19 +215,29 @@ function Worker:_put(shape: Any, hull: Any, options: Any, limb: string?, finish:
 		shape = placed(shape, Figure.bind(first))
 		hull = if hull then placed(hull, Figure.bind(first)) else nil
 	end
+	local bind, home = self:_binding(options.bind, limb, side)
+	home = options.home or home
+	if options.thin ~= false and self.thin > 0 then
+		local much = self.thin * (options.thin or 1)
+		shape = Thin.shape(shape, much, {
+			bind = bind,
+			soft = self.soft,
+			most = if self.far then math.max(8, #shape.f // 3 * 0.3) else nil,
+		})
+		hull = if hull then Thin.shape(hull, much * 1.5, { bind = bind, soft = self.soft * 1.5 }) else nil
+	end
 	local base = if options.tones == nil then finish.tones else options.tones
 	if base then
 		local tones = table.clone(finish.tones or {})
 		for key, value in base do
 			tones[key] = value
 		end
+		tones.whole = self.far
 		Cut.tones(shape, tones)
 	end
 	if options.after then
 		options.after(shape)
 	end
-	local bind, home = self:_binding(options.bind, limb, side)
-	home = options.home or home
 	local calm = if options.calm == nil then finish.calm else options.calm
 	self:_add(shape, bind, home, options.finish or "matt", finish, calm, options)
 	if hull then
@@ -404,7 +433,12 @@ function Worker:Finish(): Any
 		if not core then
 			continue
 		end
-		local shape = Skin.over(Field.join(0, table.unpack(core.fields)), core.box, 0.22, { even = 1 })
+		local shape = Skin.over(
+			Field.join(0, table.unpack(core.fields)),
+			core.box,
+			if self.far then 0.34 else 0.24,
+			{ even = 1 }
+		)
 		self:Put(shape, {
 			finish = "core",
 			bind = if core.home == "neck" then "neck" else "body",
@@ -475,10 +509,14 @@ end
 
 --[[
 	A whole hero from a look: { colours, face = { eye, eye2, lash, brow, glow, eyes, mouth, marks }, pieces = { piece or
-	id }, body = { suit, gloves, shoes }, head = { ears } }. find(id) -> piece, for looks that hold only names.
+	id }, body = { suit, gloves, shoes }, head = { ears } }. find(id) -> piece, for looks that hold only names. far: for
+	heroes of others, a sixth of the triangles and no ink.
 ]]
-function Wear.dress(look: Any, find: ((string) -> Any)?): Any
+function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?): Any
 	local w = Wear.new(look.colours)
+	if far then
+		w.far, w.inked, w.thin, w.soft = true, false, 0.03, 0.6
+	end
 	w.awake = look.awake == true -- pieces may answer: feathers become light
 	for _, piece in look.pieces or {} do
 		if type(piece) == "string" then

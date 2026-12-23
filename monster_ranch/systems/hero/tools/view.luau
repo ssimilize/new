@@ -18,6 +18,7 @@ local V3, CFrame = roblox.Vector3, require("../../../scripts/runtime/FixedCFrame
 Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local Wear = Loader.get("Packages.Wear")
 local Figure = Wear.Figure
+Wear.THIN = tonumber(process.env.THIN) or Wear.THIN
 
 local name, set, out = process.args[1] or "bare", process.args[2] or "turn", process.args[3] or "hero_view"
 local function piece(path: string): any
@@ -25,9 +26,18 @@ local function piece(path: string): any
 end
 local look = require("../preview/looks/" .. name)(Wear, piece, Loader.get("Systems.Hero.Looks"))
 local began = os.clock()
-local hero = Wear.dress(look, piece)
+local far = string.find(out, "far") ~= nil
+local hero = Wear.dress(look, piece, far)
 local made = os.clock()
-print(string.format("%s: %d triangles, %d bones, made in %.2f s", name, hero.triangles, hero.bones, made - began))
+print(
+	string.format(
+		"%s: %d triangles, %d bones, made in %.2f s",
+		name,
+		hero.triangles,
+		hero.bones,
+		made - began
+	)
+)
 local sums: { [string]: { number } } = {}
 for _, piece in hero.pieces do
 	local sum = sums[piece.name] or { 0, 0 }
@@ -63,7 +73,16 @@ local WIDER = { tall = 8.2, at = V3.new(0, 2.9, 0) }
 local SETS = {
 	turn = { turn(180), turn(145), turn(90), turn(0) },
 	wide = { turn(180, WIDER), turn(140, WIDER), turn(0, WIDER), turn(-35, WIDER) },
-	head = { head(180), head(145), head(95), head(0), head(150, { up = -35 }), head(215, { up = 45 }), head(180, { face = "joy" }), head(160, { face = "determined" }) },
+	head = {
+		head(180),
+		head(145),
+		head(95),
+		head(0),
+		head(150, { up = -35 }),
+		head(215, { up = 45 }),
+		head(180, { face = "joy" }),
+		head(160, { face = "determined" }),
+	},
 	face = { head(180, { tall = 2.3 }), head(148, { tall = 2.3 }) },
 	poses = {},
 	moves = {},
@@ -77,10 +96,22 @@ local function pose(name: string, yaw: number, more: any?): any
 	return view
 end
 SETS.poses = {
-	pose("stand", 158), pose("run", 122), pose("hop", 150), pose("ready", 128),
-	pose("fly", 128, { wind = V3.new(0, 0, 22) }), pose("dive", 105, { at = V3.new(0, 3.6, 0), wind = V3.new(0, 24, 0) }), pose("tuck", 130), pose("fall", 130, { wind = V3.new(0, 18, 0) }),
-	pose("carry", 160), pose("land", 140), pose("cheer", 170), pose("float", 150),
-	pose("power", 165), pose("gather", 150), pose("wave", 170), pose("star", 165),
+	pose("stand", 158),
+	pose("run", 122),
+	pose("hop", 150),
+	pose("ready", 128),
+	pose("fly", 128, { wind = V3.new(0, 0, 22) }),
+	pose("dive", 105, { at = V3.new(0, 3.6, 0), wind = V3.new(0, 24, 0) }),
+	pose("tuck", 130),
+	pose("fall", 130, { wind = V3.new(0, 18, 0) }),
+	pose("carry", 160),
+	pose("land", 140),
+	pose("cheer", 170),
+	pose("float", 150),
+	pose("power", 165),
+	pose("gather", 150),
+	pose("wave", 170),
+	pose("star", 165),
 }
 local chosen = process.args[4]
 if chosen then
@@ -92,18 +123,47 @@ if chosen then
 	end
 end
 SETS.close = {
-	turn(180, { tall = 2.4, at = V3.new(0, 1.7, 0), angles = { lefthip = V3.new(0, 0, -16), righthip = V3.new(0, 0, 16) } }),
-	turn(180, { tall = 2.4, at = V3.new(0, 1.7, 0), up = -25, angles = { lefthip = V3.new(50, 0, -10), leftknee = V3.new(-60, 0, 0) } }),
+	turn(
+		180,
+		{
+			tall = 2.4,
+			at = V3.new(0, 1.7, 0),
+			angles = { lefthip = V3.new(0, 0, -16), righthip = V3.new(0, 0, 16) },
+		}
+	),
+	turn(
+		180,
+		{
+			tall = 2.4,
+			at = V3.new(0, 1.7, 0),
+			up = -25,
+			angles = { lefthip = V3.new(50, 0, -10), leftknee = V3.new(-60, 0, 0) },
+		}
+	),
 	turn(140, { tall = 2.4, at = V3.new(0, 2.5, 0), angles = { rightshoulder = V3.new(40, 0, 20) } }),
-	turn(20, { tall = 2.4, at = V3.new(0, 1.7, 0), angles = { lefthip = V3.new(0, 0, -16), righthip = V3.new(0, 0, 16) } }),
+	turn(
+		20,
+		{
+			tall = 2.4,
+			at = V3.new(0, 1.7, 0),
+			angles = { lefthip = V3.new(0, 0, -16), righthip = V3.new(0, 0, 16) },
+		}
+	),
 }
 SETS.awake = {
-	pose("power", 180, { lift = 0.35 }), pose("star", 160, { lift = 0.35 }), pose("power", 0, { lift = 0.35 }),
-	pose("power", 180, { lift = 1, tall = 5, at = V3.new(0, 4.6, 0) }), pose("float", 130, { lift = 1, tall = 5, at = V3.new(0, 4.6, 0) }), pose("gather", 90, { lift = 1, tall = 5, at = V3.new(0, 4.4, 0) }),
+	pose("power", 180, { lift = 0.35 }),
+	pose("star", 160, { lift = 0.35 }),
+	pose("power", 0, { lift = 0.35 }),
+	pose("power", 180, { lift = 1, tall = 5, at = V3.new(0, 4.6, 0) }),
+	pose("float", 130, { lift = 1, tall = 5, at = V3.new(0, 4.6, 0) }),
+	pose("gather", 90, { lift = 1, tall = 5, at = V3.new(0, 4.4, 0) }),
 }
 local views = SETS[set]
 
-local WIDE, TALL, SS = if set == "wide" then 560 elseif set == "poses" or set == "moves" then 480 else 440, if set == "face" then 440 else 520, 2
+local WIDE, TALL, SS =
+	if set == "wide" then 560 elseif set == "poses" or set == "moves" then 480 else 440,
+	if set == "face" then 440 else 520,
+	2
 local FACE = 512
 local faces = {}
 
@@ -146,7 +206,10 @@ local function draw(view: any): buffer
 		warps[i] = Figure.warp(now, CFrame.new(), i)
 	end
 	local far = view.tall / 2 / math.tan(rad(14))
-	local eye = CFrame.new(view.at) * CFrame.Angles(0, rad(view.yaw), 0) * CFrame.Angles(rad(-view.up), 0, 0) * CFrame.new(0, 0, far)
+	local eye = CFrame.new(view.at)
+		* CFrame.Angles(0, rad(view.yaw), 0)
+		* CFrame.Angles(rad(-view.up), 0, 0)
+		* CFrame.new(0, 0, far)
 	-- The hero looks along -Z; yaw 180 shows the front.
 	local back = eye:Inverse()
 	local focus = h / 2 / math.tan(rad(14))
@@ -205,8 +268,12 @@ local function draw(view: any): buffer
 			if area >= 0 then
 				continue -- seen from behind
 			end
-			local minx, maxx = math.max(0, math.floor(math.min(x0, x1, x2))), math.min(w - 1, math.ceil(math.max(x0, x1, x2)))
-			local miny, maxy = math.max(0, math.floor(math.min(y0, y1, y2))), math.min(h - 1, math.ceil(math.max(y0, y1, y2)))
+			local minx, maxx =
+				math.max(0, math.floor(math.min(x0, x1, x2))),
+				math.min(w - 1, math.ceil(math.max(x0, x1, x2)))
+			local miny, maxy =
+				math.max(0, math.floor(math.min(y0, y1, y2))),
+				math.min(h - 1, math.ceil(math.max(y0, y1, y2)))
 			if minx > maxx or miny > maxy then
 				continue
 			end
@@ -227,7 +294,13 @@ local function draw(view: any): buffer
 			local r0, g0, b0 = c0 // 65536, c0 // 256 % 256, c0 % 256
 			local r1, g1, b1 = c1 // 65536, c1 // 256 % 256, c1 % 256
 			local r2, g2, b2 = c2 // 65536, c2 // 256 % 256, c2 % 256
-			local u0, v0, u1, v1, u2, v2 = uvs[fu[t] * 2 - 1], uvs[fu[t] * 2], uvs[fu[t + 1] * 2 - 1], uvs[fu[t + 1] * 2], uvs[fu[t + 2] * 2 - 1], uvs[fu[t + 2] * 2]
+			local u0, v0, u1, v1, u2, v2 =
+				uvs[fu[t] * 2 - 1],
+				uvs[fu[t] * 2],
+				uvs[fu[t + 1] * 2 - 1],
+				uvs[fu[t + 1] * 2],
+				uvs[fu[t + 2] * 2 - 1],
+				uvs[fu[t + 2] * 2]
 			local inv = 1 / area
 			for y = miny, maxy do
 				local fy = y + 0.5
@@ -252,12 +325,18 @@ local function draw(view: any): buffer
 					end
 					w0, w1, w2 = w0 * d0 / d, w1 * d1 / d, w2 * d2 / d
 					local light = w0 * l0 + w1 * l1 + w2 * l2
-					local r, g, bl = (w0 * r0 + w1 * r1 + w2 * r2) * light, (w0 * g0 + w1 * g1 + w2 * g2) * light, (w0 * b0 + w1 * b1 + w2 * b2) * light
+					local r, g, bl =
+						(w0 * r0 + w1 * r1 + w2 * r2) * light,
+						(w0 * g0 + w1 * g1 + w2 * g2) * light,
+						(w0 * b0 + w1 * b1 + w2 * b2) * light
 					if picture then
 						local u = math.clamp((w0 * u0 + w1 * u1 + w2 * u2) * FACE, 0, FACE - 1) // 1
 						local vv = math.clamp((w0 * v0 + w1 * v1 + w2 * v2) * FACE, 0, FACE - 1) // 1
 						local p = (vv * FACE + u) * 4
-						r, g, bl = r * buffer.readu8(picture, p) / 255, g * buffer.readu8(picture, p + 1) / 255, bl * buffer.readu8(picture, p + 2) / 255
+						r, g, bl =
+							r * buffer.readu8(picture, p) / 255,
+							g * buffer.readu8(picture, p + 1) / 255,
+							bl * buffer.readu8(picture, p + 2) / 255
 					end
 					if clear > 0 then
 						r = r * (1 - clear) + buffer.readu8(colour, at) * clear
@@ -279,7 +358,10 @@ local function draw(view: any): buffer
 		for x = 0, WIDE - 1 do
 			local a = (y * 2 * w + x * 2) * 4
 			for k = 0, 2 do
-				local sum = buffer.readu8(colour, a + k) + buffer.readu8(colour, a + 4 + k) + buffer.readu8(colour, a + w * 4 + k) + buffer.readu8(colour, a + w * 4 + 4 + k)
+				local sum = buffer.readu8(colour, a + k)
+					+ buffer.readu8(colour, a + 4 + k)
+					+ buffer.readu8(colour, a + w * 4 + k)
+					+ buffer.readu8(colour, a + w * 4 + 4 + k)
 				buffer.writeu8(small, (y * WIDE + x) * 4 + k, sum / 4)
 			end
 			buffer.writeu8(small, (y * WIDE + x) * 4 + 3, 255)
