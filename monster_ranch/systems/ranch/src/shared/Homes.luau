@@ -1,10 +1,13 @@
 --[[
 	Homes: a ranch as somebody has it, for the scenes in preview/; the game never asks for it.
 
-		local home = require(game:GetService("ReplicatedStorage").Systems.Ranch.Homes)(s)
+		local home, shows, rests = require(game:GetService("ReplicatedStorage").Systems.Ranch.Homes)(s)
 		local c, h, player, Ranch, plot = home({ pets = { { line, kg, rank, coat, gift } }, jump, fly, jar, pages, open, hours,
 			eggs, wishes, mama = false (jumped today), clients, wait, cover = true (closed until everything stands: she greets),
-			others = { [slot] = a row of global.Ranch.plots } })
+			others = { [slot] = a row of global.Ranch.plots },
+			hero = 1..3 (which of the first looks she wears; false: nobody's hero, the grey figure of the scenes) })
+
+	The player is their hero, as in the game: s:Avatar(feet) puts her there.
 ]]
 return function(s)
 	local Laws, Sky = s.Content.Laws, s.Content.Sky
@@ -12,10 +15,17 @@ return function(s)
 	-- save = { pets = { { line, kg, rank, coat, gift } }, jump, fly, jar, pages, open, hours, eggs, wishes, mama, wind }
 	local function home(save)
 		local First
-		local c, h, player = s:Play({
-			systems = { "pets", "worlds", "eggs", "flight", "seesaw", "ranch" },
-			clients = save.clients or { "pets", "worlds", "world_toon", "flight", "seesaw", "ranch" },
-		}, function(c, h, player)
+		local systems = { "pets", "worlds", "eggs", "flight", "seesaw", "ranch" }
+		local clients =
+			table.clone(save.clients or { "pets", "worlds", "world_toon", "flight", "seesaw", "ranch" })
+		local hero = save.hero ~= false
+		for _, id in if hero then { "decor", "hero_studio" } else {} do
+			table.insert(systems, id)
+		end
+		for _, id in if hero then { "hero", "hero_studio" } else {} do
+			table.insert(clients, id)
+		end
+		local c, h, player = s:Play({ systems = systems, clients = clients }, function(c, h, player)
 			First = c.world.game:GetService("ReplicatedFirst")
 			First:SetAttribute("Covered", save.cover)
 			local pets, worlds = h:Section(player, "Pets"), h:Section(player, "Worlds")
@@ -52,6 +62,15 @@ return function(s)
 					h.kernel.State:Dirty(player, { "profile", section, key })
 				end
 			end
+			if hero then
+				local Look = require(game:GetService("ReplicatedStorage").Systems.HeroStudio.Look) :: any
+				local wardrobe = h:Section(player, "HeroStudio")
+				wardrobe.looks[1], wardrobe.on = Look.code(Look.first(save.hero or 2)), 1
+				wardrobe.first = true
+				for _, key in { "looks", "on", "first" } do
+					h.kernel.State:Dirty(player, { "profile", "HeroStudio", key })
+				end
+			end
 			h.kernel.Bus:Publish("Pets.Changed", player, {})
 			local session = h:Session(player, "Ranch")
 			ranch.pile = (session.rate or 0) * 3600 * (save.hours or 0)
@@ -74,6 +93,21 @@ return function(s)
 		end
 		if save.cover then
 			First:SetAttribute("Covered", false)
+		end
+		if hero then
+			s.Avatar = function(_, feet)
+				c.character:PivotTo(feet * CFrame.new(0, 3, 0))
+				local mine = c.kernel:Get("Hero"):Mine()
+				for _ = 1, 100 do
+					if mine and mine:Ready() then
+						break
+					end
+					s:Step(0.1)
+					mine = c.kernel:Get("Hero"):Mine()
+				end
+				s:Step(0.1)
+				return c.character
+			end
 		end
 		s:Step(save.wait or 3)
 		return c, h, player, c.kernel:Get("Ranch"), plot
@@ -118,5 +152,43 @@ return function(s)
 		end
 		return plot
 	end
-	return home, shows
+
+	-- A pet of this form at rest beside the player, close from the side of her face; with view also as the player sees her.
+	local function rests(ranch, form, size, view)
+		local C = s.Core.Critters
+		local at = plot
+			* CFrame.new(if view then Vector3.new(52.4, 0, 9.2) else Vector3.new(51, 0, 13))
+			* CFrame.Angles(0, math.rad(151), 0)
+		local mole = ranch:_parts().odd.things.mole
+		mole.goal, mole.wait = 0, 1e9 -- he pops up beside whoever stands still, and that is here
+		local pet = C.New({
+			line = "staticat",
+			form = form,
+			size = size,
+			own = true,
+			still = true,
+			detail = "full",
+		})
+		pet:Place(at)
+		s:Step(2)
+		local middle = (at * CFrame.new(0, size * 0.42, -size * 0.12)).Position
+		local close =
+			CFrame.lookAt((at * CFrame.new(-size * 1.25, size * 0.62, -size * 1.7)).Position, middle)
+		for _, act in { "sit", "lie", "sleep", "eat" } do
+			s:Camera(close, 40)
+			local handle = if act == "eat" then pet:Own("eat") else pet:Do(act)
+			s:Step(if act == "eat" then 0.84 / (pet.pace * pet.mood.quick) else 2.6)
+			s:Shot(act .. ", close")
+			if view then
+				s:Camera(view, 70)
+				s:Step(0.05)
+				s:Shot(act .. ", as the player sees it")
+			end
+			handle:Stop()
+			s:Step(1.6)
+		end
+		pet:Destroy()
+		s:Step(0.3)
+	end
+	return home, shows, rests
 end
