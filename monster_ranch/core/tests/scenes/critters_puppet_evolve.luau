@@ -1,7 +1,7 @@
 -- The kittens' own evolution: the cloud swallows her, a storm rages in it, it bursts.
 return function(s)
 	local C = s.Core.Critters
-	for i, form in { 1, 3 } do
+	for _, form in { 1, 3 } do
 		local kg = if form == 1 then 60 else 2600
 		local pet =
 			C.New({ line = "staticat", form = form, kg = kg, own = true, still = true, detail = "full" })

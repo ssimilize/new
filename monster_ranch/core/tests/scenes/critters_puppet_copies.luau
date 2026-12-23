@@ -2,7 +2,7 @@
 return function(s)
 	local C = s.Core.Critters
 	local x = 0
-	for i, row in { { 1, "full" }, { 1, "light" }, { 3, "full" }, { 3, "light" } } do
+	for _, row in { { 1, "full" }, { 1, "light" }, { 3, "full" }, { 3, "light" } } do
 		local pet = C.New({ line = "staticat", form = row[1], size = 6, still = true, detail = row[2] })
 		pet:Place(CFrame.new(x, 0, 0) * CFrame.Angles(0, math.pi + 0.35, 0))
 		x += 6.5

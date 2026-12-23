@@ -22,7 +22,7 @@ return function(s)
 		{ "tumble", 1.7 },
 	}
 	local pets = {}
-	for i, act in ACTS do
+	for i in ACTS do
 		local pet =
 			C.New({ line = "staticat", form = 1, size = 3, still = true, detail = "full", alive = false })
 		local col, row = (i - 1) % 6, (i - 1) // 6

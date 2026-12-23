@@ -2,7 +2,7 @@
 return function(s)
 	local Laws = s.Content.Laws
 	local TON = 1000
-	local c, h, player = s:Play({
+	local c, _, player = s:Play({
 		systems = { "pets", "worlds", "eggs", "flight", "seesaw", "ranch", "starbirth" },
 		clients = { "pets", "seesaw", "ranch", "starbirth" },
 	}, function(_, h, player)

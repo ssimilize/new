@@ -5,7 +5,7 @@ return function(s)
 	local plot = s.Packages and s.Content.Sky.plot(1)
 	local lines = s.Content.Lines.List
 	local names = {}
-	for slot, line in lines do
+	for _, line in lines do
 		table.insert(names, "birth/" .. line.id)
 	end
 	Kit:Ready(names, 40)
