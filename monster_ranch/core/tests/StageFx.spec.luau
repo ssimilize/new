@@ -1,0 +1,324 @@
+-- Effects, screen effects, light and moments of core/client/Stage: they play, stay bounded and leave nothing behind.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local roblox = require("@lune/roblox")
+	local Vector3, Color3, Vector2 = roblox.Vector3, roblox.Color3, roblox.Vector2
+
+	local function client()
+		local h = t.TestKernel.new({ systems = {} })
+		local c = t.ClientHarness.new(h, h:Join())
+		c:Advance(3) -- the little pictures are drawn
+		return c, c.kernel.Core.Stage
+	end
+	local function problems(c)
+		local mine = {}
+		for _, text in c:Problems() do
+			if string.find(text, "Stage", 1, true) then
+				table.insert(mine, text)
+			end
+		end
+		return mine
+	end
+	local function jobs(c): { string }
+		local names = {}
+		for _, job in c.kernel.Steps:Costs() do
+			if string.find(job.name, "Stage.", 1, true) then
+				table.insert(names, job.name)
+			end
+		end
+		table.sort(names)
+		return names
+	end
+	local function count(folder, class: string): number
+		local n = 0
+		for _, item in folder:GetDescendants() do
+			n += if item.ClassName == class then 1 else 0
+		end
+		return n
+	end
+	-- Everything the stage may own: world, light, sound, interface.
+	local function instances(c): number
+		local game = c.world.game
+		return #game:GetService("Workspace"):GetDescendants()
+			+ #game:GetService("Lighting"):GetDescendants()
+			+ #c.playerGui:GetDescendants()
+	end
+
+	describe("Effects", function()
+		it("has every effect the game asks for, and each one plays", function()
+			local c, Stage = client()
+			local Effects = c:require(c.core.Stage.Effects)
+			local wanted = "dust step land stars ring chain fever comet sparks bubbles crumbs feathers smoke splash paint "
+				.. "snow embers petals hearts zzz shatter evolve hatch rare legendary rocket birth coin confetti wave impact crack"
+			for name in string.gmatch(wanted, "%a+") do
+				expect(Effects[name] ~= nil).toBe(true)
+				Stage.Fx:Burst(name, Vector3.new(0, 1, 0), { colour = Color3.new(1, 0.5, 0) })
+				c:Advance(1.2, 1 / 30)
+			end
+			expect(problems(c)).toEqual({})
+		end)
+
+		it("leaves nothing behind after 200 bursts, and never grows past its pools", function()
+			local c, Stage = client()
+			c:Advance(1)
+			local before, running = instances(c), jobs(c)
+			local names = {}
+			for name in c:require(c.core.Stage.Effects) do
+				table.insert(names, name)
+			end
+			table.sort(names)
+			local workspace = c.world.game:GetService("Workspace")
+			local emitters = 0
+			for index = 1, 200 do
+				Stage.Fx:Burst(names[index % #names + 1], Vector3.new(index % 7, 1, 0))
+				c:Advance(1 / 30, 1 / 30)
+				emitters = math.max(emitters, count(workspace.StageFx, "ParticleEmitter"))
+				expect(count(workspace.StageFx, "PointLight") <= 3).toBe(true)
+			end
+			expect(emitters > 10 and emitters <= 40).toBe(true)
+			c:Advance(20)
+			expect(#workspace.StageFx:GetChildren()).toBe(0)
+			expect(instances(c)).toBe(before)
+			expect(jobs(c)).toEqual(running)
+		end)
+
+		it("draws less on a weak phone", function()
+			local most = {}
+			for level = 1, 3, 2 do
+				local c, Stage = client()
+				c.kernel.Prefs.Auto(false)
+				c.kernel.Prefs.Quality(level)
+				local folder = c.world.game:GetService("Workspace").StageFx
+				most[level] = 0
+				for _ = 1, 40 do
+					Stage.Fx:Burst("impact", Vector3.zero, { size = 2 })
+					c:Advance(1 / 30, 1 / 30)
+					most[level] = math.max(most[level], #folder:GetDescendants())
+				end
+			end
+			expect(most[1] < most[3] * 0.6).toBe(true)
+		end)
+
+		it("holds still while the picture is held", function()
+			local c, Stage = client()
+			Stage.Fx:Burst("impact", Vector3.zero)
+			c:Advance(0.1, 1 / 60)
+			local folder = c.world.game:GetService("Workspace").StageFx
+			local chunk = folder:FindFirstChild("Debris")
+			Stage.Freeze(0.1)
+			c:Advance(1 / 60, 1 / 60)
+			local at = chunk.Position
+			expect(folder:FindFirstChildWhichIsA("ParticleEmitter", true).TimeScale).toBe(0)
+			c:Advance(0.05, 1 / 60)
+			expect(chunk.Position).toBe(at)
+			c:Advance(0.2, 1 / 60)
+			expect(chunk.Position == at).toBe(false)
+		end)
+
+		it("ends loops and trails, also when what they hang on is destroyed", function()
+			local c, Stage = client()
+			c:Advance(1)
+			local before = instances(c)
+			local workspace = c.world.game:GetService("Workspace")
+			for index = 1, 6 do
+				local part = c.Instance.new("Part")
+				part.Parent = workspace
+				local loop = Stage.Fx:Loop("comet", part, { size = 2 })
+				local trail = Stage.Fx:Trail(part, { width = 2 })
+				expect(count(part, "Trail")).toBe(1)
+				c:Advance(0.5, 1 / 30)
+				if index % 2 == 0 then
+					part:Destroy()
+				end
+				loop:Stop()
+				trail:Stop()
+				c:Advance(2, 1 / 30)
+				if index % 2 == 1 then
+					expect(#part:GetChildren()).toBe(0)
+					part:Destroy()
+				end
+			end
+			c:Advance(20)
+			expect(instances(c)).toBe(before)
+			expect(problems(c)).toEqual({})
+		end)
+	end)
+
+	describe("Screen effects", function()
+		it("flies everything home and says so, one by one", function()
+			local c, Stage = client()
+			c:Advance(1)
+			local before = instances(c)
+			local got, calls, ended = 0, 0, 0
+			Stage.Fx:Fly({
+				from = Vector2.new(100, 200),
+				to = Vector2.new(20, 20),
+				count = 500,
+				kind = "star",
+				each = function(amount, index)
+					got += amount
+					calls += 1
+					expect(index).toBe(calls)
+				end,
+				done = function()
+					ended += 1
+				end,
+			})
+			c:Advance(0.5, 1 / 30)
+			expect(got < 500).toBe(true)
+			c:Advance(6, 1 / 30)
+			expect(got).toBe(500)
+			expect(ended).toBe(1)
+			expect(calls > 20 and calls <= 96).toBe(true)
+			c:Advance(20)
+			expect(instances(c)).toBe(before)
+		end)
+
+		it("brings everything at once with reduced motion, and shows no lines or confetti", function()
+			local c, Stage = client()
+			c.kernel.Prefs.Motion(false)
+			local got = 0
+			Stage.Fx:Fly({
+				from = Vector2.new(100, 200),
+				to = Vector2.new(20, 20),
+				count = 12,
+				each = function(amount)
+					got += amount
+				end,
+			})
+			expect(got).toBe(12)
+			Stage.Fx:Lines(1)
+			Stage.Fx:Confetti()
+			c:Advance(0.3, 1 / 30)
+			expect(count(c.playerGui.StageBack, "ImageLabel")).toBe(0)
+			expect(count(c.playerGui.StageFront, "ImageLabel")).toBe(0)
+		end)
+
+		it("pops words, draws lines and a rim, and cleans up", function()
+			local c, Stage = client()
+			c:Advance(1)
+			local before = instances(c)
+			for index = 1, 25 do
+				Stage.Fx:Pop("+" .. index, Vector3.new(index, 3, -10), { colour = Color3.new(1, 0.8, 0) })
+				c:Advance(0.05, 0.05)
+			end
+			Stage.Fx:Lines(1)
+			Stage.Fx:Edge(Color3.new(1, 0, 0), 0.8)
+			c:Advance(0.5, 1 / 30)
+			expect(count(c.playerGui.StageBack, "ImageLabel") >= 10).toBe(true)
+			expect(c.playerGui.StageBack.Edge.Visible).toBe(true)
+			Stage.Fx:Lines(0)
+			Stage.Fx:Edge(Color3.new(1, 0, 0), 0)
+			c:Advance(20)
+			expect(instances(c)).toBe(before)
+			expect(c.playerGui.StageBack.Edge.Visible).toBe(false)
+		end)
+
+		it("flashes at most three times a second", function()
+			local c, Stage = client()
+			local flashes, bright = 0, false
+			for _ = 1, 60 do
+				Stage.Fx:Flash(Color3.new(1, 1, 1), 0.05)
+				c:Advance(1 / 60, 1 / 60)
+				local now = c.playerGui.StageFront.Flash.Visible
+				flashes += if now and not bright then 1 else 0
+				bright = now
+			end
+			expect(flashes <= 3).toBe(true)
+		end)
+	end)
+
+	describe("Light", function()
+		it("has nine looks, turns them for the Deep Sky, and blends without a jump", function()
+			local c, Stage = client()
+			local Worlds = c:require(c.world.game:GetService("ReplicatedStorage").Content.Worlds)
+			local lighting = c.world.game:GetService("Lighting")
+			Stage.Light:Look("toon", 0)
+			c:Advance(0.1)
+			for _, world in Worlds.List do
+				Stage.Light:Look(world.id, 1)
+				local bright = lighting.Brightness
+				for _ = 1, 40 do
+					c:Advance(1 / 30, 1 / 30)
+					expect(math.abs(lighting.Brightness - bright) < 0.25).toBe(true)
+					bright = lighting.Brightness
+				end
+				local deep = Stage.Light.deep(world.id, 2)
+				expect(deep.top == Stage.Light.Now.top).toBe(false)
+				expect(deep == Stage.Light.deep(world.id, 2)).toBe(true)
+			end
+			expect(jobs(c)).toEqual({ "Stage.Clock", "Stage.Sky" })
+			expect(problems(c)).toEqual({})
+		end)
+
+		it("is never night at home, and the day costs two steps a second", function()
+			local c, Stage = client()
+			Stage.Light:Look("toon", 0)
+			local lighting = c.world.game:GetService("Lighting")
+			local low, high = 24, 0
+			for _ = 1, 100 do
+				c:Advance(10, 0.5)
+				low, high = math.min(low, lighting.ClockTime), math.max(high, lighting.ClockTime)
+			end
+			expect(low > 9 and high < 17).toBe(true)
+			expect(high - low > 5).toBe(true)
+		end)
+
+		it("lays changes over a look and takes them away again", function()
+			local c, Stage = client()
+			Stage.Light:Look("moon", 0)
+			c:Advance(0.2)
+			local exposure = Stage.Light.Now.exposure
+			local dark = Stage.Light:Push("dark", nil, 0.3)
+			local mine = Stage.Light:Push("mine", { exposure = 1 }, 0.3)
+			c:Advance(0.5, 1 / 30)
+			expect(Stage.Light.Now.exposure).toBeNear(1, 0.001)
+			mine:Release(0.2)
+			c:Advance(0.4, 1 / 30)
+			expect(Stage.Light.Now.exposure).toBeNear(-1.1, 0.001)
+			dark:Release(0.2)
+			c:Advance(0.4, 1 / 30)
+			expect(Stage.Light.Now.exposure).toBeNear(exposure, 0.001)
+		end)
+
+		it("has soft shadows on good devices and none on a weak phone", function()
+			local c, Stage = client()
+			c.kernel.Prefs.Auto(false)
+			Stage.Light:Look("toon", 0)
+			local lighting = c.world.game:GetService("Lighting")
+			c.kernel.Prefs.Quality(3)
+			expect(lighting.LightingStyle.Name).toBe("Realistic")
+			c.kernel.Prefs.Quality(1)
+			expect(lighting.LightingStyle.Name).toBe("Soft")
+			expect(lighting.GlobalShadows).toBe(false)
+		end)
+	end)
+
+	describe("Moments", function()
+		it("all play, and a skip loses nothing the game hangs on", function()
+			local c, Stage = client()
+			Stage.World("toon", 0)
+			for name in c:require(c.core.Stage.Moments) do
+				Stage.Moment(name, Vector3.new(0, 1, -20), { colour = Color3.new(1, 0.7, 0.1) })
+				c:Advance(3.5, 1 / 30)
+				expect(Stage.Time()).toBe(1)
+			end
+			local show = Stage.Moment("legendary", Vector3.new(0, 1, -20))
+			show:Skip()
+			c:Advance(4, 1 / 30)
+			expect(c.playerGui.StageBack.Edge.Visible).toBe(false)
+			c.world.log.notes = {}
+			c:Advance(2.2)
+			expect(#c.world.log.notes > 0).toBe(true) -- the band plays again
+			expect(problems(c)).toEqual({})
+		end)
+	end)
+
+	describe("At rest", function()
+		it("does nothing at all when nothing happens", function()
+			local c = client()
+			c:Advance(12)
+			expect(jobs(c)).toEqual({ "Stage.Clock", "Stage.Sky" })
+		end)
+	end)
+end

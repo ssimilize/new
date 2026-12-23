@@ -1,0 +1,33 @@
+-- Painted Forest: a flute that wanders between wet trees, a harp under it.
+return {
+	chords = "F C Dm G",
+	tune = {
+		"C5 . A4 C5 F5 . E5 .",
+		"E5 . C5 . G4 . . .",
+		"D5 . A4 D5 F5 . E5 .",
+		"D5 . B4 . G4 . . .",
+		"C5 . A4 C5 A5 . G5 .",
+		"G5 . E5 . C5 . . .",
+		"F5 . E5 . D5 . A4 .",
+		"B4 . A4 . G4 . . .",
+	},
+	bass = "1 . . 5 . . 8 .",
+	chop = "x . . x . . x .",
+	arp = "1 3 5 8 5 3 1 3",
+	kick = "X.....x.....x...",
+	snare = "............x...",
+	hat = "x.o.o.x.o.o.x.o.",
+	extra = "....x.....x.....",
+	band = {
+		tune = "ocarina",
+		pad = "choir",
+		bass = "round",
+		chop = "harp",
+		arp = "harp",
+		kick = "tom",
+		snare = "snap",
+		hat = "shaker",
+		extra = "drip",
+		crash = "chimes",
+	},
+}

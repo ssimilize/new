@@ -1,0 +1,260 @@
+--[[
+	Stage: everything the player sees, hears and feels that is not a thing. Get it as ctx.Stage. README.md has an example
+	for each part; the header of the file named here has the details.
+
+		Stage.Time()                          Live number: speed of the world (0 while the picture is held)    Time
+		Stage.Freeze(seconds)                 holds the picture: 0.03 for a hazard, 0.05 a landing, 0.08 a giant's
+		Stage.Slow(factor, seconds) -> cancel
+		Stage.Camera                          :Take :Shake :Kick :Play .look                                  Camera
+		Stage.Show({ { 0, fn }, { 0.4, fn }, hide = true }) -> handle   :Skip :Stop :Then .Done                 Show
+		Stage.Beat() -> number                beats of 120 a minute since the start; its fraction is the place in the beat
+		Stage.OnBeat(fn, every?) -> stop      fn(number) on every beat, or every 0.5, 2, 4 ...                  Beat
+		Stage.ToBeat(every?) -> seconds       until the next beat (or eighth: 0.5, bar: 4)
+		Stage.Fx                              :Burst :Wave :Loop :Trail                                       Fx, Effects
+		                                      :Fly :Pop :Flash :Lines :Edge :Confetti                             Screen
+		Stage.Light                           :Look :Push .deep .Now                                      Light, Looks
+		Stage.Moment(name, where, options)    sound, effect, lens, held picture and buzz in one: "land.giant",
+		                                      "bang", "legendary" ...                                         Moments
+		Stage.World(id, seconds?)             light, dust and music of a world together
+		Stage.Sound                           :Play :Note :Loop :Names                                  Sound, Sounds
+		Stage.Band                            :World :Energy :Drop :Hush :Bang :Resume :Hit :Duck :Chord        Band
+		Stage.Buzz("light" | "medium" | "heavy")                                                                Buzz
+		Stage.Quality.Rate                    frames a second, measured over 5 seconds                       Quality
+]]
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local Live = require(game:GetService("ReplicatedStorage").Packages.Live)
+
+local Audio = require(script.Audio)
+local Band = require(script.Band)
+local Beat = require(script.Beat)
+local Buzz = require(script.Buzz)
+local Camera = require(script.Camera)
+local Fx = require(script.Fx)
+local Light = require(script.Light)
+local Moments = require(script.Moments)
+local Quality = require(script.Quality)
+local Screen = require(script.Screen)
+local Show = require(script.Show)
+local Songs = require(script.Songs)
+local Sound = require(script.Sound)
+local Sprites = require(script.Sprites)
+local Time = require(script.Time)
+
+local LOUD = { effects = 0.8, music = 0.55 } -- of the busses when the player's slider is at 1
+
+local Stage = {}
+
+-- The interface leaves for a show and comes back as it was.
+local function hudOf(kernel: any): (boolean) -> ()
+	local before: any = nil
+	return function(on: boolean)
+		local hud = kernel.Core.UI and kernel.Core.UI.Hud
+		if not hud then
+			return
+		end
+		if on then
+			hud:Mode(before or "ranch")
+			before = nil
+		elseif not before then
+			before = Live.IsLive(hud.Current) and hud.Current() or "ranch"
+			hud:Mode("show")
+		end
+	end
+end
+
+-- One row of Moments.luau, right now.
+local function play(row: any, where: any, options: any, skipped: boolean)
+	local band = Stage.Band
+	-- What the rest of the game hangs on happens also when the show is skipped.
+	if row.bang then
+		band:Bang()
+	elseif row.hush and not skipped then
+		band:Hush(if row.hush == true then nil else row.hush)
+	elseif row.resume then
+		band:Resume()
+	end
+	local colour = options.colour
+	if row.edge then
+		Stage.Fx:Edge(colour or Color3.fromRGB(255, 207, 56), if skipped then 0 else row.edge)
+	end
+	if row.lines then
+		Stage.Fx:Lines(if skipped then 0 else row.lines)
+	end
+	if skipped then
+		return
+	end
+	if row.sound then
+		Stage.Sound:Play(row.sound, {
+			at = where,
+			pitch = (row.pitch or 1) * (options.pitch or 1),
+			volume = (row.volume or 1) * (options.volume or 1),
+		})
+	end
+	if row.fx then
+		Stage.Fx:Burst(row.fx, where, {
+			colour = colour,
+			size = (row.size or 1) * (options.size or 1),
+			ground = options.ground,
+			normal = options.normal,
+		})
+	end
+	if row.duck then
+		band:Duck(row.duck[1], row.duck[2])
+	end
+	if row.light then
+		local push = Stage.Light:Push(row.light[1], nil, row.light[2])
+		task.delay(row.light[3], function()
+			push:Release(row.light[4])
+		end)
+	end
+	if row.flash then
+		Stage.Fx:Flash(
+			(colour or Color3.new(1, 1, 1)):Lerp(Color3.new(1, 1, 1), 0.6),
+			row.flash[1],
+			row.flash[2]
+		)
+	end
+	if row.confetti then
+		Stage.Fx:Confetti()
+	end
+	if row.shake then
+		Stage.Camera:Shake(row.shake, where)
+	end
+	if row.kick then
+		Stage.Camera:Kick(row.kick)
+	end
+	if row.freeze then
+		Stage.Freeze(row.freeze)
+	end
+	if row.buzz then
+		Stage.Buzz(row.buzz)
+	end
+end
+
+function Stage.Moment(name: string, where: any, options: any?): any
+	local rows = Moments[name]
+	assert(rows, "Stage.Moment: there is no moment called " .. tostring(name))
+	local show = {}
+	for index, row in rows do
+		show[index] = {
+			row[1],
+			function(skipped)
+				play(row, where, options or {}, skipped)
+			end,
+		}
+	end
+	return Stage.Show(show)
+end
+
+function Stage.World(id: string, seconds: number?)
+	Stage.Light:Look(id, seconds)
+	Stage.Fx:World(id)
+	Stage.Band:World(id)
+end
+
+function Stage.Attach(kernel: any)
+	local prefs, steps = kernel.Prefs, kernel.Steps
+
+	local time = Time.new()
+	local audio = Audio.new()
+	local beat = Beat.new(audio.Now)
+	local band = Band.new(audio, beat, Songs)
+
+	local quality = Quality.new(prefs)
+	local held = time.Speed
+	steps:Add(function(dt)
+		quality:Frame(dt)
+		time:Tick()
+		beat:Step(dt, held() == 0)
+		band:Step(dt)
+	end, { name = "Stage.Clock" })
+
+	-- Effects are drawn only while one sounds.
+	local sound, sounding
+	sound = Sound.new(audio, beat, band, function()
+		if not sounding then
+			sounding = steps:Add(function()
+				if not sound:Step() then
+					sounding:Disconnect()
+					sounding = nil
+				end
+			end, { name = "Stage.Sound" })
+		end
+	end)
+
+	local sprites = Sprites.new()
+	local screen =
+		Screen.new(steps, time.Speed, prefs, sprites, (Players.LocalPlayer :: any):WaitForChild("PlayerGui"))
+	local fx: any = Fx.new(steps, time.Speed, sprites)
+	for _, name in { "Fly", "Pop", "Flash", "Lines", "Edge", "Confetti" } do
+		fx[name] = function(_, ...)
+			return screen[name](screen, ...)
+		end
+	end
+	local light = Light.new(steps, prefs, screen)
+	Stage.Fx = fx
+	Stage.Light = light
+
+	Stage.Time = time.Speed
+	Stage.Camera = Camera.new(steps, time.Speed, prefs)
+	Stage.Beat = function()
+		return beat:Now()
+	end
+	Stage.Sound = sound
+	Stage.Band = band
+	Stage.Buzz = Buzz(prefs)
+	Stage.Quality = quality
+
+	local hud = hudOf(kernel)
+	function Stage.Freeze(seconds: number)
+		time:Freeze(seconds)
+	end
+	function Stage.Slow(factor: number, seconds: number)
+		return time:Slow(factor, seconds)
+	end
+	function Stage.Show(show: any)
+		return Show.run(steps, time.Speed, hud, show)
+	end
+	function Stage.OnBeat(fn: (number) -> (), every: number?)
+		return beat:On(fn, every)
+	end
+	function Stage.ToBeat(every: number?): number
+		return beat:Until(every or 1)
+	end
+
+	Live.Effect(function()
+		audio.Volume("effects", prefs.Effects() * LOUD.effects)
+		band:Volume(prefs.Music() * LOUD.music)
+	end)
+	Live.Effect(function()
+		local level = prefs.Quality()
+		sound:Quality(level)
+		band:Quality(level)
+		fx:Quality(level)
+		screen:Quality(level)
+		light:Quality(level)
+	end)
+
+	-- Without the window the music stops; it comes back on the grid.
+	UserInputService.WindowFocusReleased:Connect(function()
+		band:Pause(true)
+	end)
+	UserInputService.WindowFocused:Connect(function()
+		band:Pause(false)
+	end)
+
+	-- Everything that will be heard is loaded in the background, two files a frame.
+	task.spawn(function()
+		for index, url in sound:Files() do
+			audio.Warm(url)
+			if index % 2 == 0 then
+				task.wait()
+			end
+		end
+	end)
+end
+
+return Stage

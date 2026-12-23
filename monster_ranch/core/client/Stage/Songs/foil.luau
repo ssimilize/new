@@ -1,0 +1,33 @@
+-- Foil Fair: the organ of a merry-go-round that found the disco. Four on the floor.
+return {
+	chords = "Am F C G",
+	tune = {
+		"A4 A4 . C5 . E5 . C5",
+		"F5 . E5 . C5 . A4 .",
+		"G4 G4 . C5 . E5 . G5",
+		"D5 . E5 . D5 . B4 .",
+		"A4 A4 . C5 . E5 . A5",
+		"A5 . G5 . F5 . C5 .",
+		"E5 . E5 D5 . C5 . G4",
+		"B4 . C5 . D5 . . .",
+	},
+	bass = "1 8 1 8 1 8 1 8",
+	chop = ". x . x . x . x",
+	arp = "1 5 8 5 3 5 8 5",
+	kick = "X...X...X...X...",
+	snare = "....X.......X...",
+	hat = "..X...X...X...X.",
+	extra = "x.ox..o.x.ox..o.",
+	band = {
+		tune = "organ",
+		pad = "glass",
+		bass = "round",
+		chop = "organ",
+		arp = "glock",
+		kick = "kick",
+		snare = "clap",
+		hat = "hat",
+		extra = "shaker",
+		crash = "crash",
+	},
+}

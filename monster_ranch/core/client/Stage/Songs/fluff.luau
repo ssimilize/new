@@ -1,0 +1,33 @@
+-- Fluff Peaks: sheep hum on a cloud. Few notes, long ones.
+return {
+	chords = "F Am G C",
+	tune = {
+		"A4 . . C5 . . A4 .",
+		"C5 . . . E5 . . .",
+		"D5 . . B4 . . G4 .",
+		"C5 . . . . . . .",
+		"A4 . . C5 . . F5 .",
+		"E5 . . . A5 . . .",
+		"G5 . . D5 . . B4 .",
+		"C5 . . . . . . .",
+	},
+	bass = "1 . . . . . 5 .",
+	chop = "x . . . x . . .",
+	arp = "1 5 8 5 3 5 8 5",
+	kick = "x.........o.....",
+	snare = "........x.......",
+	hat = "o..o..o..o..o..o",
+	extra = "............x...",
+	band = {
+		tune = "choir",
+		pad = "hum",
+		bass = "round",
+		chop = "harp",
+		arp = "musicbox",
+		kick = "soft",
+		snare = "brush",
+		hat = "shaker",
+		extra = "bell",
+		crash = "chimes",
+	},
+}

@@ -1,0 +1,181 @@
+--[[
+	Band: plays the songs of Music.luau on the clock of Beat.luau. It looks 0.2 seconds ahead and gives every note
+	its exact time, so a slow frame does not shift a note; after a longer one it leaves out what is over and stays
+	on the grid.
+
+		band:World(id)               this world's song from the next bar line on, over the same chord grid and key
+		band:Energy(0..1)            ranch 0.1, walking out 0.4, climb 0.5 to 0.8, fever 1
+		band:Drop({ now })           only the tune until the next bar line, then a crash and everything; now = true
+		                             is a Bang (the dive)
+		band:Hush({ roll = 0.3 })    the band holds its breath: a drum roll, or { chord = true }, or silence
+		band:Bang()                  the breath is over and THIS INSTANT is the downbeat: the clock moves with it
+		                             (Beat:Mark), a crash, everything (the plank snaps up; course time 0)
+		band:Resume()                the breath is over at the next bar line, gently
+		band:Hit(instrument, { pitch, gain })   one stroke right now ("kick", "tom", "crash", ...: Instruments.luau)
+		band:Duck(volume, seconds)   down at once, back up over the seconds: room for something bigger
+		band:Pause(on)               fades out and stops; comes back in on the grid (the window lost the focus)
+]]
+
+local Instruments = require(script.Parent.Instruments)
+local Music = require(script.Parent.Music)
+
+local AHEAD = 0.2
+local VOICES = { 12, 18, 24 } -- by quality
+-- These wait when voices run short; the tune, the bass and the drum never do.
+local SPARE = { pad = 1, chop = 4, arp = 5, octave = 6, extra = 3, hat = 2 }
+
+local Band = {}
+Band.__index = Band
+
+function Band.new(audio: any, beat: any, songs: { [string]: any })
+	return setmetatable({
+		_audio = audio,
+		_beat = beat,
+		_pool = audio.Pool("music", VOICES[2]),
+		_music = Music.new(songs),
+		_next = 0, -- the next sixteenth to play
+		_playing = false,
+		_paused = false,
+		_volume = 0, -- what the player set
+		_duck = 1,
+		_duckBack = 0, -- a second
+		_fade = 1,
+		_shown = -1, -- the volume the bus has
+	}, Band)
+end
+
+function Band:Volume(volume: number)
+	self._volume = volume
+end
+
+function Band:Quality(quality: number)
+	self._pool:Max(VOICES[quality])
+	self._audio.Echo.Bypass = quality == 1
+end
+
+function Band:World(id: string)
+	self._music:World(id)
+	if not self._playing and self._music.Id then
+		self._playing = true
+		self:_begin("Begin") -- the first song
+	end
+end
+
+-- A song starts with this instant: "Begin" or "Bang" of Music.
+function Band:_begin(how: string)
+	self._next = self._beat:Mark() * 4
+	self._music[how](self._music, self._next)
+	if self._playing and self._volume > 0 and not self._paused then
+		self:_schedule() -- not in the next frame: now
+	end
+end
+
+function Band:Energy(energy: number)
+	self._music:Energy(energy)
+end
+
+function Band:Drop(options: { now: boolean? }?)
+	if options and options.now then
+		self:Bang()
+	else
+		self._music:Drop()
+	end
+end
+
+function Band:Hush(what: { roll: number?, chord: boolean? }?)
+	self._music:Hush(what)
+	-- What was planned ahead is not played; the hush begins with the next sixteenth.
+	self._pool:Silence(0.08)
+	self._next = math.max(0, math.ceil(self._beat:Exact() * 4))
+end
+
+function Band:Bang()
+	self._pool:Silence(0.03) -- also what was planned on the old grid
+	self:_begin("Bang")
+end
+
+function Band:Resume()
+	self._music:Resume()
+end
+
+function Band:Pause(on: boolean)
+	self._paused = on
+end
+
+function Band:Duck(volume: number, seconds: number)
+	if volume < self._duck then
+		self._duck = math.max(0, volume)
+		self._duckBack = (1 - self._duck) / math.max(seconds, 0.05)
+	end
+end
+
+function Band:Hit(instrument: string, options: { pitch: number?, gain: number? }?)
+	local row = Instruments[instrument]
+	if row then
+		local given = options or {}
+		self._pool:Start(row, {
+			pitch = given.pitch,
+			gain = given.gain,
+			midi = if row.pitch then nil else 72,
+			length = if row.pitch then nil else 0.3,
+		})
+	end
+end
+
+-- The chord that sounds now, as pitch classes: for whoever plays along.
+function Band:Chord(): { number }?
+	return self._music:Chord(math.max(0, self._beat:Exact() * 4 // 1))
+end
+
+function Band:_schedule()
+	local beat = self._beat
+	local now = beat:Exact() * 4
+	-- What is over by more than 30 ms is left out, but the song keeps its place.
+	local first = now - 0.25
+	local last = now + (if self._audio.Exact then AHEAD else 0) / Music.STEP
+	while self._next <= last do
+		local step = self._next
+		self._next += 1
+		local notes = self._music:Step(step) -- also when late: a bar line may change the world
+		if step >= first then
+			local at = beat:At(step / 4)
+			for _, note in notes do
+				self._pool:Start(Instruments[note.instrument], {
+					at = at + (note.late or 0),
+					midi = note.midi,
+					length = if note.midi then note.length else nil,
+					gain = note.gain,
+					keep = SPARE[note.part] or 0,
+				})
+			end
+		end
+	end
+end
+
+function Band:Step(dt: number)
+	if self._duck < 1 then
+		self._duck = math.min(1, self._duck + self._duckBack * dt)
+	end
+	local wanted = if self._paused then 0 else 1
+	if self._fade ~= wanted then
+		self._fade += math.clamp(wanted - self._fade, -dt * 4, dt * 4)
+	end
+	local volume = self._volume * self._duck * self._fade
+	if math.abs(volume - self._shown) > 0.003 or (volume == 0 and self._shown ~= 0) then
+		self._shown = volume
+		self._audio.Volume("music", volume)
+	end
+	if self._playing then
+		if self._volume > 0 and (not self._paused or self._fade > 0) then
+			self:_schedule()
+		else -- silent: only keep the place, so it comes back on the grid
+			while self._next <= self._beat:Exact() * 4 do
+				self._music:Step(self._next)
+				self._next += 1
+			end
+		end
+	end
+	self._pool:Step()
+end
+
+return Band

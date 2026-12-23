@@ -1,0 +1,33 @@
+-- The Moon: single bells, a long way apart, and their echo.
+return {
+	chords = "Am F Em G",
+	tune = {
+		"E5 . . . . . A5 .",
+		"C5 . . . . . . .",
+		"B4 . . . . . E5 .",
+		"D5 . . . . . . .",
+		"E5 . . . A5 . C6 .",
+		"A5 . . . F5 . . .",
+		"G5 . . . E5 . B4 .",
+		"D5 . . . . . . .",
+	},
+	bass = "1 . . . . . . .",
+	chop = ". . . . x . . .",
+	arp = "1 . 5 . 8 . 5 .",
+	kick = "X.........x.....",
+	snare = "........x.......",
+	hat = "x...o...x...o...",
+	extra = "......x.........",
+	band = {
+		tune = "bell",
+		pad = "glass",
+		bass = "wobble",
+		chop = "glass",
+		arp = "glock",
+		kick = "soft",
+		snare = "snap",
+		hat = "tick",
+		extra = "drip",
+		crash = "chimes",
+	},
+}

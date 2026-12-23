@@ -1,0 +1,33 @@
+-- Toon Meadows: a skipping song on a toy marimba, question and answer. Hop, hop, hop.
+return {
+	chords = "C G Am F",
+	tune = {
+		"C5 . E5 G5 . E5 C5 .",
+		"D5 . D5 E5 D5 . B4 .",
+		"C5 . E5 A5 . G5 E5 .",
+		"F5 E5 D5 . C5 . . .",
+		"C5 . E5 G5 . E5 C5 .",
+		"D5 . D5 E5 D5 . G5 .",
+		"A5 . G5 E5 . D5 C5 .",
+		"A4 . C5 D5 C5 . . .",
+	},
+	bass = "1 . 5 . 1 . 5 .",
+	chop = ". x . x . x . x",
+	arp = "1 3 5 8 5 3 5 8",
+	kick = "X...x...X...x...",
+	snare = "....x.......x..o",
+	hat = "..x...x...x...x.",
+	extra = "x..x..x...x.x...",
+	band = {
+		tune = "marimba",
+		pad = "hum",
+		bass = "round",
+		chop = "ukulele",
+		arp = "glock",
+		kick = "kick",
+		snare = "clap",
+		hat = "shaker",
+		extra = "block",
+		crash = "crash",
+	},
+}

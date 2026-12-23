@@ -1,0 +1,33 @@
+-- Film City: the piano player under the silent screen. Oom-pah, and always a little too fast.
+return {
+	chords = "C Am Dm G",
+	tune = {
+		"E5 . C5 E5 . C5 E5 G5",
+		"A5 . . E5 . . C5 .",
+		"D5 . F5 A5 . F5 D5 .",
+		"B4 D5 . G5 . . . .",
+		"E5 . C5 E5 . C5 E5 G5",
+		"A5 . G5 E5 . C5 A4 .",
+		"A4 . D5 F5 . E5 D5 .",
+		"G5 . F5 . D5 . B4 .",
+	},
+	bass = "1 . 5 . 1 . 5 .",
+	chop = ". x . x . x . x",
+	arp = "8 5 3 5 8 5 3 5",
+	kick = "x...x...x...x...",
+	snare = "..x...x...x...x.",
+	hat = "....x.o.....x.o.",
+	extra = "x..x..x.x..x..x.",
+	band = {
+		tune = "piano",
+		pad = "hum",
+		bass = "round",
+		chop = "piano",
+		arp = "piano",
+		kick = "soft",
+		snare = "brush",
+		hat = "block",
+		extra = "clop",
+		crash = "crash",
+	},
+}

@@ -1,0 +1,33 @@
+-- Jelly Lagoon: bubbles that bounce up three steps and slip back down.
+return {
+	chords = "F G C Am",
+	tune = {
+		"A4 C5 . A4 C5 . F5 .",
+		"G5 . F5 D5 . B4 . .",
+		"G4 C5 . G4 C5 . E5 .",
+		"E5 . D5 C5 . A4 . .",
+		"A4 C5 . A4 C5 . F5 .",
+		"G5 . A5 G5 . D5 . .",
+		"E5 . G5 E5 . D5 C5 .",
+		"C5 . B4 . A4 . . .",
+	},
+	bass = "1 . . 1 . 5 8 .",
+	chop = ". . x . . x . .",
+	arp = "8 5 3 5 8 5 3 1",
+	kick = "X.....x...X.....",
+	snare = "....x.......x...",
+	hat = "x.o.x.o.x.o.x.o.",
+	extra = "...x......x...x.",
+	band = {
+		tune = "bubble",
+		pad = "glass",
+		bass = "wobble",
+		chop = "bubble",
+		arp = "glock",
+		kick = "kick",
+		snare = "snap",
+		hat = "shaker",
+		extra = "drip",
+		crash = "splash",
+	},
+}

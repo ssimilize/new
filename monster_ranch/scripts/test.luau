@@ -4,6 +4,7 @@
 		lune run scripts/test                      every spec
 		lune run scripts/test -- seesaw pets core  these systems; core = packages/ and core/
 		lune run scripts/test -- --jobs 3          how many processes at once (default half the cores)
+		lune run scripts/test -- Laws flight/judge single spec files by name
 		lune run scripts/test -- seesaw --trace    failures with their full traceback
 
 	Every spec file runs in a process of its own (scripts/runtime/worker.luau), the longest first, by the
@@ -113,8 +114,20 @@ for _, id in ids do
 	if id == "core" then
 		findSpecs("packages", files)
 		findSpecs("core", files)
-	else
+	elseif fs.isDir("systems/" .. id) then
 		findSpecs("systems/" .. id, files)
+	else -- one file by its name: Laws for core/tests/Laws.spec.luau, flight/judge for one of a system
+		local all: { string } = {}
+		for _, dir in { "packages", "core", "systems" } do
+			findSpecs(dir, all)
+		end
+		for _, file in all do
+			local system, name = string.match(file, "([^/]*)/tests/([^/]+)%.spec%.luau$")
+			name = name or string.match(file, "([^/]+)%.spec%.luau$")
+			if name == id or (system and system .. "/" .. name == id) then
+				table.insert(files, file)
+			end
+		end
 	end
 	if #files == before then
 		fail("", "discover", "no spec files found for " .. id)

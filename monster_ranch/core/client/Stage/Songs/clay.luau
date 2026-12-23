@@ -1,0 +1,33 @@
+-- Clay Canyon: a mule plods along the rim, clip, clop. Every bar steps one chord down.
+return {
+	chords = "Am G F Em",
+	tune = {
+		"A4 . A4 . C5 . A4 .",
+		"B4 . D5 . B4 G4 . .",
+		"A4 . A4 . C5 . F5 .",
+		"E5 . D5 . B4 . . .",
+		"A4 . A4 . C5 . E5 .",
+		"D5 . B4 . D5 G5 . .",
+		"F5 . E5 . C5 . A4 .",
+		"B4 . G4 . E4 . . .",
+	},
+	bass = "1 . . . 5 . . 5",
+	chop = ". . x . . . x .",
+	arp = "1 5 8 5 1 5 8 5",
+	kick = "X.......x.......",
+	snare = "........x.......",
+	hat = "x..xx..xx..xx..x",
+	extra = "....x...x...x.o.",
+	band = {
+		tune = "ocarina",
+		pad = "hum",
+		bass = "round",
+		chop = "ukulele",
+		arp = "ukulele",
+		kick = "tom",
+		snare = "clap",
+		hat = "clop",
+		extra = "tom",
+		crash = "crash",
+	},
+}
