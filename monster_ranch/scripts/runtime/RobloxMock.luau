@@ -33,6 +33,11 @@
 
 local roblox = require("@lune/roblox")
 
+local GuiLayout = require("./GuiLayout")
+local MockAssets = require("./MockAssets")
+local MockPictures = require("./MockPictures")
+local MockSpace = require("./MockSpace")
+
 local DB = roblox.getReflectionDatabase()
 
 -- ─── Newer than the database ────────────────────────────────────────────────────────
@@ -46,11 +51,27 @@ local DB = roblox.getReflectionDatabase()
 	Already known to that database, so not listed: UIShadow, UIGradient.Type, UIStroke BorderOffset,
 	BorderStrokePosition and StrokeSizingMode, UICorner's four radii, ColorGradingEffect.
 ]]
-local OVERLAY_ENUMS = { ParticleEmitter2DEmissionMode = { Point = 0, BoundingBox = 1 } }
+local OVERLAY_ENUMS = {
+	ParticleEmitter2DEmissionMode = { Point = 0, BoundingBox = 1 },
+	MeshAttribute = { Vertex = 0, Face = 1, Normal = 2, UV = 3, Color = 4 },
+	GradientType = { Elliptical = 3 }, -- the other three are in the database
+	ApplyShadowMode = { Shape = 0, Text = 1 },
+}
 
 local OVERLAY = {
 	-- The database calls it read-only; the docs let scripts write it.
 	Lighting = { props = { LightingStyle = { "Enum.LightingStyle" } } },
+	Atmosphere = { props = { StartDistance = { "Float32", 0 } } },
+	UIShadow = {
+		props = {
+			Inset = { "Bool", false },
+			Mode = { "Enum.ApplyShadowMode" },
+			ShowBehindParent = { "Bool", true },
+		},
+	},
+	ParticleEmitter = { props = { TextureContent = { "Content", roblox.Content.none } } },
+	Beam = { props = { TextureContent = { "Content", roblox.Content.none } } },
+	Trail = { props = { TextureContent = { "Content", roblox.Content.none } } },
 	ParticleEmitter2D = {
 		super = "Instance",
 		props = {
@@ -91,6 +112,7 @@ local OVERLAY = {
 
 local overlayItems = {} -- [item] = true
 local overlayEnums = {}
+local extended = {} -- [enum name] = the engine's own enum, where OVERLAY_ENUMS only adds items
 for enumName, items in OVERLAY_ENUMS do
 	local enum = {}
 	local list = {}
@@ -100,8 +122,21 @@ for enumName, items in OVERLAY_ENUMS do
 		enum[name] = item
 		table.insert(list, item)
 	end
+	-- An enum the engine has already keeps its own items and gains these.
+	local known, real = pcall(function()
+		return (roblox.Enum :: any)[enumName]
+	end)
 	function enum.GetEnumItems()
-		return list
+		local all = if known then real:GetEnumItems() else {}
+		return table.move(list, 1, #list, #all + 1, all)
+	end
+	if known then
+		extended[enumName] = real
+		setmetatable(enum, {
+			__index = function(_, key)
+				return real[key]
+			end,
+		})
 	end
 	overlayEnums[enumName] = enum
 end
@@ -112,7 +147,7 @@ local Enum = setmetatable(overlayEnums, {
 }) :: any
 local Vector2 = roblox.Vector2
 local Vector3 = roblox.Vector3
-local CFrame = roblox.CFrame
+local CFrame = require("./FixedCFrame")
 local UDim2 = roblox.UDim2
 local Color3 = roblox.Color3
 
@@ -177,6 +212,8 @@ local function classInfo(name: string)
 		isA = isA,
 		props = props,
 		defaults = defaults,
+		isGui = isA.GuiBase or isA.UIBase or isA.UIComponent,
+		isSpatial = isA.PVInstance or isA.JointInstance or isA.WeldConstraint,
 		creatable = not hasTag(tags, "NotCreatable") and not hasTag(tags, "Service"),
 		service = hasTag(tags, "Service"),
 	}
@@ -553,7 +590,7 @@ local function coerce(rec, key: string, prop, value)
 		local enumName = string.sub(datatype, 6)
 		local enum = Enum[enumName]
 		if luneTypeof(value) == "EnumItem" or overlayItems[value] then
-			if value.EnumType ~= enum then
+			if value.EnumType ~= enum and value.EnumType ~= extended[enumName] then
 				typeError(rec, key, datatype, value)
 			end
 			return value
@@ -575,7 +612,7 @@ local function coerce(rec, key: string, prop, value)
 	local simple = SIMPLE_TYPES[datatype]
 	if simple then
 		if datatype == "Content" then -- ImageContent and its like take Content.fromUri(...), no string
-			if luneTypeof(value) == "Content" then
+			if luneTypeof(value) == "Content" or MockAssets.isContent(value) then
 				return value
 			end
 			typeError(rec, key, "Content", value)
@@ -665,7 +702,26 @@ local function signalFor(rec, name: string)
 	return rec.signals[name]
 end
 
+-- Changes of these move nothing in the interface.
+local PAINT = {
+	BackgroundColor3 = true,
+	BackgroundTransparency = true,
+	TextColor3 = true,
+	TextTransparency = true,
+	ImageColor3 = true,
+	ImageTransparency = true,
+	Color = true,
+	Transparency = true,
+	Rotation = true,
+	ZIndex = true,
+	Offset = true,
+	GroupTransparency = true,
+}
+
 local function firePropChanged(rec, key: string)
+	if rec.class.isGui and not PAINT[key] then
+		rec.world.layout._dirty = true
+	end
 	local sig = rec.propSignals[key]
 	if sig then
 		sig:_fire()
@@ -731,6 +787,9 @@ local function setParent(rec, newParent)
 		rec.signals.AncestryChanged:_fire(rec.proxy, newParent)
 	end
 	firePropChanged(rec, "Parent")
+	if newParent and rec.class.isSpatial then
+		MockSpace.entered(rec)
+	end
 end
 
 local instanceMeta = {}
@@ -1145,6 +1204,7 @@ define("Instance", {
 				)
 			end
 			rec.propSignals[name] = rec.propSignals[name] or Signal.new(rec.world, name)
+			MockSpace.watch(rec, name)
 			return rec.propSignals[name]
 		end,
 		AddTag = function(self, tag: string)
@@ -1717,6 +1777,24 @@ define("Workspace", {
 			end
 			return recOf(self).world.raycastResult
 		end,
+		-- As Raycast: what the test put in world.raycastResult, or fn(origin, direction) in world.raycast.
+		Spherecast = function(self, origin, radius, direction, params)
+			if
+				typeof(origin) ~= "Vector3"
+				or type(radius) ~= "number"
+				or typeof(direction) ~= "Vector3"
+				or (params ~= nil and recOf(self).world:typeof(params) ~= "RaycastParams")
+			then
+				error("Spherecast expects (Vector3, number, Vector3, RaycastParams?)", 2)
+			end
+			local world = recOf(self).world
+			return if world.raycast then world.raycast(origin, direction) else world.raycastResult
+		end,
+		BulkMoveTo = function(_, parts, cframes, _mode)
+			for index, part in parts do
+				part.CFrame = cframes[index]
+			end
+		end,
 		GetPartBoundsInBox = function()
 			return {}
 		end,
@@ -2075,11 +2153,70 @@ define("Debris", {
 	},
 })
 
+-- Sound: every file is there at once and lasts a second. AudioPlayer:Play(atTime) runs on the clock of
+-- SoundService:GetMixerTime(); what was started is in world.log.notes: { at, stop?, asset, speed, player }.
+local MIXER_START = 1000 -- the engine's clock does not begin at 0 either
+
 define("SoundService", {
 	methods = {
+		GetMixerTime = function(self)
+			return MIXER_START + recOf(self).world.elapsed
+		end,
 		PlayLocalSound = function(self, sound)
 			table.insert(recOf(self).world.log.sounds, sound.SoundId)
 		end,
+	},
+})
+
+define("AudioPlayer", {
+	events = { "Ended", "Looped" },
+	get = {
+		IsReady = function(rec)
+			return (rec.props.Asset or "") ~= "" and not rec.world.muteAssets[rec.props.Asset]
+		end,
+		IsPlaying = function(rec)
+			local note, now = rec.extra.note, MIXER_START + rec.world.elapsed
+			return note ~= nil and note.at <= now and (note.stop == nil or note.stop > now)
+		end,
+		TimeLength = function()
+			return 1
+		end,
+	},
+	methods = {
+		Play = function(self, atTime: number?)
+			local rec = recOf(self)
+			local now = MIXER_START + rec.world.elapsed
+			local note = {
+				at = math.max(atTime or now, now),
+				asset = rec.props.Asset,
+				speed = rec.props.PlaybackSpeed or 1,
+				player = self,
+			}
+			rec.extra.note = note
+			rec.world.log.notes = rec.world.log.notes or {}
+			table.insert(rec.world.log.notes, note)
+		end,
+		Stop = function(self, atTime: number?)
+			local rec = recOf(self)
+			local note = rec.extra.note
+			if note then
+				note.stop = atTime or MIXER_START + rec.world.elapsed
+				note.cancelled = note.stop < note.at
+			end
+		end,
+	},
+})
+
+-- What buzzed is in world.log.buzzes, by the name of its type.
+define("HapticEffect", {
+	events = { "Ended" },
+	methods = {
+		Play = function(self)
+			local rec = recOf(self)
+			rec.world.log.buzzes = rec.world.log.buzzes or {}
+			table.insert(rec.world.log.buzzes, self.Type.Name)
+		end,
+		Stop = function() end,
 	},
 })
 
@@ -2122,6 +2259,24 @@ define("HttpService", {
 
 define("Lighting", { events = { "LightingChanged" } })
 
+-- ─── Extensions ─────────────────────────────────────────────────────────────────────
+
+-- They define after everything above, so where both have a member theirs counts.
+do
+	local mock = {
+		define = define,
+		recOf = recOf,
+		records = records,
+		newInstance = newInstance,
+		isInstance = isInstance,
+		signalFor = signalFor,
+		changed = firePropChanged,
+	}
+	MockAssets.install(mock)
+	MockPictures.install(mock)
+	MockSpace.install(mock)
+end
+
 -- ─── World (one client) ─────────────────────────────────────────────────────────────
 
 local World = {}
@@ -2148,9 +2303,16 @@ function RobloxMock.newWorld(options)
 	world.guid = 0
 	world.profiling = 0
 	world.raycastResult = nil
+	world.muteAssets = {} -- [url] = true: this sound never loads
 	-- Input devices: a touch phone with no pad until a test plugs one in.
 	world.input = { lastType = Enum.UserInputType.Touch, gamepads = {}, actions = {}, bindCount = 0 }
 	world.sched = Scheduler.new(world)
+	world.layout = GuiLayout.new(world, records)
+	world.tweens = {} -- [record] = true while it plays
+	world.tweenCount = 0
+	world.watched = {} -- [record] = { [layout property] = last value }
+	world.liveMeshes = 0 -- EditableMeshes neither baked away nor destroyed
+	world.record = false -- the snapshot tool keeps what emitters were told
 	world.task = world.sched:taskLibrary()
 
 	local game = newInstance(world, "DataModel")
@@ -2236,6 +2398,11 @@ function World:typeof(value): string
 	elseif type(value) == "table" and getmetatable(value) == RobloxMock.RaycastParamsMeta then
 		return "RaycastParams"
 	end
+	if MockAssets.isContent(value) then
+		return "Content"
+	elseif MockSpace.isPathPoint(value) then
+		return "Path2DControlPoint"
+	end
 	return if overlayItems[value] then "EnumItem" else luneTypeof(value)
 end
 
@@ -2307,7 +2474,8 @@ function World:Globals()
 		Vector2int16 = roblox.Vector2int16,
 		Vector3int16 = roblox.Vector3int16,
 		TweenInfo = { new = newTweenInfo },
-		Content = roblox.Content,
+		Content = MockAssets.contentLibrary(isInstance),
+		Path2DControlPoint = MockSpace.Path2DControlPoint,
 		-- What the engine's debug library has and Lune's lacks. The mock counts open profiler labels.
 		debug = setmetatable({
 			profilebegin = function(label: string)
@@ -2346,6 +2514,7 @@ end
 function World:Frame(dt: number)
 	self.elapsed += dt
 	self.sched:runDeferred()
+	MockSpace.before(self)
 	self.sched:runTimers()
 	local run = self.services.RunService
 	if run then
@@ -2369,6 +2538,7 @@ function World:Frame(dt: number)
 			end
 		end
 	end
+	MockSpace.after(self)
 	self.sched:runDeferred()
 end
 

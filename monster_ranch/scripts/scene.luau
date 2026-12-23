@@ -1,0 +1,331 @@
+--[[
+	Runs a snapshot scene in the Roblox mock and writes down what it shows. tools/shot.py calls it and draws the
+	result; tools/snapshot/README.md says how to write a scene.
+
+		lune run scripts/scene -- <scene file> <out folder> <width> <height>
+
+	Writes <out>/scene.json and <out>/scene.dat. Prints "#shots <n>"; what went wrong goes to "#warn" lines.
+]]
+
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
+
+local Loader = require("./runtime/Loader")
+
+local args = process.args
+local FILE, OUT = args[#args - 3], args[#args - 2]
+local WIDTH, HEIGHT = tonumber(args[#args - 1]) :: number, tonumber(args[#args]) :: number
+local ROOT = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
+Loader.init(ROOT)
+
+local ClientHarness = require("./runtime/ClientHarness")
+local Dump = require("./lib/scene_dump")
+local Live = require("./lib/scene_live")
+local RobloxMock = require("./runtime/RobloxMock")
+local TestKernel = require("./runtime/TestKernel")
+
+local Vector2, Vector3, Color3 = roblox.Vector2, roblox.Vector3, roblox.Color3
+local CFrame = require("./runtime/FixedCFrame")
+
+local FRAME = 1 / 60
+local LONGEST = 120 -- seconds of game time a scene may wait for something
+
+local function say(kind: string, text: string)
+	for line in string.gmatch(text, "[^\n]+") do
+		print("#" .. kind .. " " .. line)
+	end
+end
+
+Loader.setGlobal("warn", function(...)
+	local parts = {}
+	for i = 1, select("#", ...) do
+		parts[i] = tostring((select(i, ...)))
+	end
+	say("warn", "server: " .. table.concat(parts, " "))
+end)
+Loader.setGlobal("print", function() end)
+
+local shots = {}
+local request: any = nil -- what the scene's thread waits for: { seconds, dt, thread }
+local s: any = { size = Vector2.new(WIDTH, HEIGHT) }
+
+-- ─── The world of a scene ───────────────────────────────────────────────────────────
+
+local function folder(harness, where, kind: string)
+	return setmetatable({}, {
+		__index = function(_, name: string)
+			local module = where:FindFirstChild(name)
+			if not module then
+				error(string.format("there is no %s called %s", kind, name), 2)
+			end
+			return harness:require(module)
+		end,
+	})
+end
+
+local sceneEnv: any = nil -- the globals of the scene file; they follow the world
+
+local function use(harness, server, player)
+	local world = harness.world
+	if sceneEnv then
+		for key, value in harness:_env(nil) do
+			if key ~= "require" and key ~= "print" then
+				sceneEnv[key] = value
+			end
+		end
+	end
+	local replicated = world.game:GetService("ReplicatedStorage")
+	s.c, s.h, s.player = harness, server, player
+	local kernel = harness.kernel -- nil after s:Bare()
+	s.kernel = kernel
+	s.Core = setmetatable({}, {
+		__index = function(_, name: string)
+			local part = kernel and kernel.Core[name]
+			if part == nil then
+				error(string.format("Core.%s is not there (yet): core/client/%s", name, name), 2)
+			end
+			return part
+		end,
+	})
+	s.Content = folder(harness, replicated.Content, "content table")
+	s.Packages = folder(harness, replicated.Packages, "package")
+	s.game, s.workspace, s.gui = world.game, world.workspace, harness.playerGui
+	s._live = Live.new(world, RobloxMock.records)
+	s._dump = Dump.new(world, RobloxMock.records, s._live)
+	-- The best quality, and it stays there: pictures must not depend on how fast this PC ran the scene.
+	if kernel and kernel.Prefs then
+		kernel.Prefs.Auto(false)
+		kernel.Prefs.Quality(3)
+	end
+	-- The base look of the game until Core.Stage puts on a look of its own.
+	local lighting = world.game:GetService("Lighting")
+	if lighting.LightingStyle == roblox.Enum.LightingStyle.Soft then
+		lighting.LightingStyle = roblox.Enum.LightingStyle.Realistic
+		lighting.GlobalShadows, lighting.ShadowSoftness = true, 0.3
+	end
+	-- Without a look the painted sky of Core.Stage is a white wall at the origin.
+	local stage = kernel and kernel.Core.Stage
+	if stage and stage.World then
+		stage.World("toon", 0)
+	end
+	-- The harness's player is one grey block; s:Avatar() shows a real figure instead.
+	local root = harness.character and harness.character:FindFirstChild("HumanoidRootPart")
+	if root then
+		root.Transparency = 1
+	end
+end
+
+local function boot(options)
+	local server = TestKernel.new(options)
+	local player = server:Join()
+	local harness = ClientHarness.new(server, player, {
+		viewport = s.size,
+		touch = options.touch,
+		localeId = options.localeId,
+		noBoot = options.noBoot,
+	})
+	use(harness, server, player)
+	return harness, server, player
+end
+
+-- ─── What a scene can ask for ───────────────────────────────────────────────────────
+
+function s:Camera(cframe, fov: number?)
+	local camera = self.workspace.CurrentCamera
+	camera.CameraType = roblox.Enum.CameraType.Scriptable
+	camera.CFrame = cframe
+	camera.FieldOfView = fov or 70
+end
+
+-- Lets the game run for so many seconds, frame by frame.
+function s:Step(seconds: number, dt: number?)
+	request = { seconds = seconds, dt = dt or FRAME, thread = coroutine.running() }
+	coroutine.yield()
+end
+
+function s:Shot(label: string?)
+	local shot = self._dump:Shot()
+	shot.label = label or tostring(#shots + 1)
+	shot.dump = self._dump
+	table.insert(shots, shot)
+end
+
+-- The real server and client of some systems: fn(clientHarness, testKernel, player).
+function s:Play(options, fn)
+	for _, problem in self.c:Problems() do
+		say("warn", problem)
+	end
+	local harness, server, player = boot(options)
+	if fn then
+		fn(harness, server, player)
+	end
+	return harness, server, player
+end
+
+-- An empty world: none of the game's client code, only the engine with its own sky. For tests of the drawing itself.
+function s:Bare()
+	return boot({ systems = {}, noBoot = true })
+end
+
+-- A blocky player figure, 5 studs tall, feet at `cframe`. For scale, and to stand in for the player.
+function s:Avatar(cframe, colors: any?)
+	local c = colors or {}
+	local skin = c.skin or Color3.fromRGB(255, 204, 153)
+	local shirt = c.shirt or Color3.fromRGB(43, 126, 214)
+	local trousers = c.trousers or Color3.fromRGB(52, 62, 84)
+	local Instance = self.c.Instance
+	local model = Instance.new("Model")
+	model.Name = "Avatar"
+	local function part(name: string, size, at, color, shape: string?)
+		local p = Instance.new("Part")
+		p.Name, p.Size, p.Color, p.Anchored = name, size, color, true
+		p.Material = roblox.Enum.Material.SmoothPlastic
+		p.CFrame = cframe * CFrame.new(at)
+		if shape then
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = roblox.Enum.MeshType.Head
+			mesh.Scale = Vector3.new(1.25, 1.25, 1.25)
+			mesh.Parent = p
+		end
+		p.Parent = model
+		return p
+	end
+	part("Torso", Vector3.new(2, 2, 1), Vector3.new(0, 3, 0), shirt)
+	part("Head", Vector3.new(2, 1, 1), Vector3.new(0, 4.5, 0), skin, "Head")
+	for side = -1, 1, 2 do
+		part("Arm", Vector3.new(1, 2, 1), Vector3.new(1.5 * side, 3, 0), skin)
+		part("Leg", Vector3.new(1, 2, 1), Vector3.new(0.5 * side, 1, 0), trousers)
+	end
+	model.Parent = self.workspace
+	return model
+end
+
+-- ─── Run ────────────────────────────────────────────────────────────────────────────
+
+local function frames(seconds: number, dt: number)
+	local server, live = s.h, s._live
+	local left = seconds
+	while left > 1e-9 do
+		local step = math.min(dt, left)
+		left -= step
+		server.adapters.advance(step)
+		s._second = (s._second or 0) + step
+		if s._second >= 1 - 1e-9 then
+			s._second = 0
+			if server.adapters._step then
+				server.adapters._step()
+			end
+			server.kernel.State:FlushAll()
+		end
+		s.c.world:Frame(step)
+		live:Step(step)
+	end
+end
+
+local failed = false
+local function main()
+	if string.find(fs.readFile(FILE), "core/tests/fixtures", 1, true) then
+		Loader.mount("core/tests/fixtures") -- a scene that names this folder gets the systems (and Kit recipes) in it
+	end
+	boot({ systems = {} })
+	local env = s.c:_env(nil)
+	-- luau.load copies this table; the scene hands us its own copy, so that s:Bare and s:Play can change it.
+	env.__globals = function()
+		sceneEnv = getfenv(2)
+	end
+	env.require = function(target)
+		return if type(target) == "table" and not RobloxMock.isInstance(target)
+			then target
+			else s.c:require(target)
+	end
+	env.print = function(...)
+		local parts = {}
+		for i = 1, select("#", ...) do
+			parts[i] = tostring((select(i, ...)))
+		end
+		say("print", table.concat(parts, " "))
+	end
+	local scene = luau.load("__globals() " .. fs.readFile(FILE), {
+		debugName = "@" .. string.gsub(FILE, "%.luau$", ""),
+		environment = env,
+	})()
+	assert(type(scene) == "function", "a scene file must return function(s) ... end")
+
+	local thread = coroutine.create(scene)
+	local waited = 0
+	local ok, err = coroutine.resume(thread, s)
+	while ok and coroutine.status(thread) ~= "dead" do
+		if request then
+			local now = request
+			request = nil
+			waited = 0
+			frames(now.seconds, now.dt)
+			ok, err = coroutine.resume(now.thread)
+		else
+			-- The scene waits for the game itself (task.wait, a signal, ...).
+			frames(FRAME, FRAME)
+			waited += FRAME
+			if waited > LONGEST then
+				ok, err = false, "the scene still waits for something after " .. LONGEST .. " seconds"
+			end
+		end
+	end
+	if not ok then
+		error(debug.traceback(thread, tostring(err)), 0)
+	end
+end
+local ok, err = xpcall(main, function(message)
+	return debug.traceback(tostring(message), 2)
+end)
+if not ok then
+	failed = true
+	say("error", tostring(err))
+end
+if s.c then
+	for _, problem in s.c:Problems() do
+		say("warn", problem)
+	end
+end
+
+-- Every dump (one a world) keeps its own meshes and images; the viewer gets them as separate groups.
+local groups, blobs, order = {}, {}, {}
+local missing = {}
+local length = 0
+for _, shot in shots do
+	local dump = shot.dump
+	if not order[dump] then
+		local group, blob = dump:Finish()
+		group.base = length
+		length += math.ceil(buffer.len(blob) / 4) * 4
+		table.insert(groups, group)
+		table.insert(blobs, blob)
+		order[dump] = #groups - 1
+		for name in dump.missing do
+			missing[name] = true
+		end
+	end
+	shot.dump = nil
+	shot.group = order[dump]
+end
+local bin = buffer.create(math.max(length, 4))
+for i, blob in blobs do
+	buffer.copy(bin, groups[i].base, blob)
+end
+for name in missing do
+	say("warn", "cannot be drawn: " .. name)
+end
+if #shots > 0 then
+	fs.writeFile(OUT .. "/scene.dat", buffer.tostring(bin))
+	fs.writeFile(
+		OUT .. "/scene.json",
+		serde.encode("json", { size = { WIDTH, HEIGHT }, shots = shots, groups = groups })
+	)
+elseif not failed then
+	failed = true
+	say("error", "the scene made no picture: call s:Shot()")
+end
+print("#shots " .. #shots)
+process.exit(if failed then 1 else 0)

@@ -207,7 +207,9 @@ return function(t)
 			local bonus = c.kernel:Get("FixtureBonus")
 			local names = {}
 			for _, cost in bonus.ctx:StepCosts() do
-				table.insert(names, cost.name)
+				if string.find(cost.name, "Fixture", 1, true) then -- the core layers have jobs of their own
+					table.insert(names, cost.name)
+				end
 			end
 			table.sort(names)
 			expect(names).toEqual({ "FixtureBonus.Frames", "FixtureBonus.Slow" })
@@ -218,7 +220,9 @@ return function(t)
 			bonus.job.Disconnect()
 			expect(bonus.ctx.Bin:Count()).toBe(count)
 			bonus.ctx.Bin:Destroy()
-			expect(#bonus.ctx:StepCosts()).toBe(0)
+			for _, cost in bonus.ctx:StepCosts() do
+				expect(string.find(cost.name, "Fixture", 1, true)).toBeNil()
+			end
 		end)
 
 		it("reports a failing job once and runs the others", function()

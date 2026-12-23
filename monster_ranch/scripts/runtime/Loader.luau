@@ -23,6 +23,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local task = require("@lune/task")
 
+local FixedCFrame = require("./FixedCFrame")
 local Layout = require("../lib/layout")
 
 local Loader = {}
@@ -255,6 +256,7 @@ local function makeEnv(scriptProxy)
 	for _, name in DATATYPES do
 		env[name] = (roblox :: any)[name]
 	end
+	env.CFrame = FixedCFrame
 	for k, v in environmentExtras do
 		env[k] = v
 	end

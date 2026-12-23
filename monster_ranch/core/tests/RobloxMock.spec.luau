@@ -117,6 +117,28 @@ return function(t)
 			expect(g.game:GetService("Lighting").LightingStyle).toBe(g.Enum.LightingStyle.Soft)
 		end)
 
+		it("aims a CFrame the way the engine does", function()
+			local g = world()
+			local V, C = g.Vector3, g.CFrame
+			local function near(a, b)
+				expect((a - b).Magnitude < 1e-4).toBe(true)
+			end
+			local at = V.new(1, 2, 3)
+			for _, look in
+				{ V.new(0, 0, -1), V.new(0, 0, 1), V.new(3, -2, 1), V.new(0, -1, 0), V.new(0, 1, 0) }
+			do
+				for _, cf in { C.lookAt(at, at + look), C.lookAlong(at, look), C.new(at, at + look) } do
+					expect(g.typeof(cf)).toBe("CFrame")
+					near(cf.Position, at)
+					near(cf.LookVector, look.Unit)
+					near(cf.RightVector:Cross(cf.UpVector), -look.Unit)
+					expect(cf.UpVector.Y > -1e-4).toBe(true)
+				end
+			end
+			near(C.lookAt(at, at - V.zAxis).RightVector, V.xAxis)
+			near((C.new(1, 2, 3) * C.Angles(0, math.pi / 2, 0)).LookVector, -V.xAxis)
+		end)
+
 		it("has the 2D particle emitter from the overlay, checked like any class", function()
 			local g = world()
 			local emitter = g.Instance.new("ParticleEmitter2D")

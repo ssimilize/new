@@ -3,7 +3,7 @@
   "id": "monster_ranch",
   "name": "Monster Ranch",
   "created": "2026-12-23",
-  "milestone": "M0",
+  "milestone": "M1",
   "layout": "standard",
   "enforce": "deny",
   "lanes": {

@@ -37,7 +37,16 @@
 				"$path": "core/server"
 			},
 			"Systems": {
-				"$className": "Folder"
+				"$className": "Folder",
+				"Eggs": {
+					"$path": "systems/eggs/src/server"
+				},
+				"Pets": {
+					"$path": "systems/pets/src/server"
+				},
+				"Worlds": {
+					"$path": "systems/worlds/src/server"
+				}
 			},
 			"Boot": {
 				"$path": "boot/server"
