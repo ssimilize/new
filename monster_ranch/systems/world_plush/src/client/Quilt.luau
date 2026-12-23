@@ -2,8 +2,8 @@
 	Quilt: the ground of Plush Hills is somebody's blanket. She sleeps under it, it goes up and down with her breath, her
 	feet look out below, and whoever comes home from above falls towards her face. She wakes up for that.
 
-	Where the way goes through there is a zip. A mouse pulls it along as the flyer comes nearer, and at the bang it flies open:
-	stuffing, and the stars that were in it.
+	Where the way goes through there is a zip. A mouse pulls it along as the flyer comes nearer, and half a second before he is there it flies open.
+	At the bang: stuffing, and the stars that were in it.
 ]]
 
 type Any = any
@@ -14,6 +14,7 @@ local REACH = 700 -- studs up and down in which it breathes
 local BREATH = 8 -- beats for in and out
 local BED = -0.21 -- where she lies, in turns from the zip
 local OPEN = 40 -- studs each half goes aside
+local SOON = 0.6 -- seconds before the flyer is there: at the floor the picture stands for a second, and must not be cloth
 
 -- Who is on it: name, angle in turns from the zip, radius, scale, yaw in degrees.
 local ABOVE = {
@@ -148,11 +149,19 @@ local function zip(place: Any, quilt: Any, eye: Vector3, dt: number)
 		z.open = OPEN * (1 - math.exp(-6 * z.since) * math.cos(9 * z.since))
 		z.x = math.min(74, z.x + 420 * dt)
 	else
-		-- As the flyer comes nearer the mouse pulls harder. It does not help, but she believes it does.
+		-- As the flyer comes nearer the mouse pulls harder. It does not help, and then, just in time, it does.
 		local far = (eye - z.in_.thing:GetPivot().Position).Magnitude
 		local near = math.clamp(1 - (far - 60) / 420, 0, 1)
 		z.x = -58 + 96 * near + 2 * math.sin(quilt.clock * 9) * near
 		z.open = 2.5 * near
+		local speed = if z.far and dt > 0 then (z.far - far) / dt else 0
+		z.far = far
+		if speed > 60 and far < 400 and far / speed < SOON then
+			z.since = 0
+			if place.Stage.Sound then
+				place.Stage.Sound:Play("rip")
+			end
+		end
 	end
 	z.in_.turn = CFrame.new(0, 0, -z.open)
 	z.out.turn = CFrame.new(0, 0, z.open)

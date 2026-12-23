@@ -54,3 +54,22 @@ Meanwhile: thread and lump stay for a fixed two seconds.
 The bible: "Clay lumps fall onto a shadow shown 1 second before", "Yarn sweeps across". `systems/flight` puts both where they are and lets them
 be. If the course can say how an item comes (`item.from`, one second before `t`), the recipes `clay/lump`, `clay/print` (the shadow) and
 `plush/yarn` are ready for it; the place where it counts would stay the same, so `Judge` would not change.
+
+## 3. The same wall stands in the other worlds (for the lead and the other world lanes)
+
+The red wall at 314 m was no island: it was the closed throat of the mouth in the wheel, 100 % of the picture for 1.3 s. When a world is new, the
+picture stands still for a second (`HOLD`, systems/worlds) exactly in its floor. Clay and Plush are open there now.
+Measured with `systems/world_clay/tests/sight.spec.luau` on 23 Dec 2026 (first way of moments, three heights, up and down; nothing found on any dive).
+It counts triangles and knows nothing of glass, so what is see-through (perhaps `film/beam`, `painted/lake`) has to be looked at:
+
+| World | Fills the picture | How much | How long | From z |
+|---|---|---|---|---|
+| jelly | `jelly/ceil` | 100 % | 1.3 s | 0.93 |
+| foil | `foil/lost` | 100 % | 0.7 to 0.8 s | 3.90 |
+| painted | `painted/canvas`; `painted/lake` | 100 %; 100 % | 0.3 to 0.8 s; 0.3 to 0.5 s | 4.95; 5.75 |
+| film | `film/reel`; `film/beam` | 100 %; 90 to 94 % | 1.0 to 1.2 s; 0.7 to 0.9 s | 5.95; 6.60 |
+| fluff | `fluff/floor_pillow`; `fluff/cat_awake` | 100 % | 1.1 to 1.4 s | 6.94 |
+| moon (in work) | `moon/tile`; `moon/scope` | 100 %; 70 % | 0.9 to 1.4 s; 0.9 to 1.5 s | 7.92; 8.69 |
+
+To use it: copy the spec, change the line `PACK, PLACE, FOLDER`; the pack needs `Moments.Force`, or drop that line. One cure for all would be to
+hold the breath about 0.4 s before the floor instead of in it (systems/worlds): not tried.

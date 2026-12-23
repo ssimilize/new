@@ -40,6 +40,22 @@ local function wheel(
 	return out
 end
 
+-- The same thirty degrees with a hole of 64 in the middle: the ropes have made room, their edges are `lift` studs up.
+local function opened(Shape, lift: number): any
+	return wheel(Shape, 242, 174, 310, 30.4, 12, function(x, y, z, outside)
+		-- A rope stays on its side of the hole.
+		z = if outside then math.max(z, 3) else math.min(z, -3)
+		local far = math.max(math.sqrt(x * x + z * z), 1)
+		if far > 74 then
+			return x, y, z
+		end
+		local a = math.atan2(z, x)
+		local open = 32 * (1 + 0.16 * math.sin(a * 5))
+		local new = open + (74 - open) * (far / 74) ^ 0.8
+		return x / far * new, y + lift * (1 - far / 74) ^ 1.4, z / far * new
+	end)
+end
+
 -- Slabs pressed on top of each other, each a little off: the ground at 0, a belly that gets narrow.
 local function strata(Shape, rows: any, seed: number, sides: number): any
 	local out = Shape.new()
@@ -92,48 +108,68 @@ return {
 			)
 		end,
 	},
-	-- The same with somebody in it, seen from below. His mouth is in the middle and 62 wide: that is where the way goes.
+	-- The same with somebody in it, seen from below. His mouth is a real hole, 64 wide: that is where the way goes, and the
+	-- picture stands still there for a second, so the lens looks through him and not at him.
 	-- The one who comes flies towards +x and looks up: for him up is -x.
 	["clay/wheel_face"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local plate = wheel(Shape, 242, 174, 310, 30.4, 5):Turn(0, 90, 0):Turn(-90, 0, 0) -- what was below is the front
+			local plate = opened(Shape, 9)
 			local face = Shape.new()
 			local z = 12.5
 			for _, side in { -1, 1 } do
 				face:Add(
 					Clay.eye(Shape, 46, { look = { -side * 0.45, -0.75 }, sides = 14 }),
-					side * 32,
-					42,
+					side * 31,
+					61,
 					z
 				)
 				face:Add(
 					Clay.roll(Shape, { { -24, 0, 0 }, { 24, 0, 0 } }, 4.5, Clay.INK, 5):Turn(0, 0, side * -9),
-					side * 34,
-					72,
+					side * 33,
+					90,
 					z
 				)
-				face:Add(Clay.dome(Shape, 26, 19, 4, Clay.PINK, 9), side * 50, 6, z)
+				face:Add(Clay.dome(Shape, 26, 19, 4, Clay.PINK, 9), side * 56, 18, z)
+				-- Two teeth in the upper lip, short enough to fly past.
+				face:Add(
+					Shape.box(Vector3.new(15, 15, 7), { round = 3, steps = 1, colour = Clay.WHITE })
+						:Turn(0, 0, side * -14),
+					side * 9.5,
+					33,
+					7
+				)
 			end
-			face:Add(Clay.mouth(Shape, 74, 58, { teeth = 2, deep = 0x3A0F12 }), 0, 12, z + 1)
-			-- One sees far down into him.
-			face:Add(Clay.dome(Shape, 52, 36, 1, 0x1E0608, 12), 0, -9, z + 1.2)
+			local lips = {}
+			for i = 0, 13 do
+				local a = i / 14 * 2 * math.pi
+				lips[i + 1] = { math.cos(a) * 41, math.sin(a) * 40, 9 }
+			end
 			face:Add(
-				Clay.roll(Shape, { { 0, 14, 0 }, { 0, 0, 5 }, { 0, -10, 6 } }, function(t)
-					return 2.4 + 3 * t
-				end, 0xE2574F),
-				0,
-				-2,
-				z + 2
+				Shape.tube(lips, 6.5, { closed = true, sides = 6, smooth = 1, colour = 0x8E2F2A, soft = 180 })
 			)
-			plate:Turn(90, 0, 0):Turn(0, -90, 0)
+			-- The tongue hangs out over the lower lip, towards whoever comes.
+			face:Add(
+				Clay.roll(
+					Shape,
+					{ { 0, -34, 6 }, { 0, -45, 18 }, { 0, -62, 19 }, { 2, -76, 15 } },
+					function(t)
+						return 9 + 3 * math.sin(t * math.pi)
+					end,
+					0xE2574F,
+					7
+				),
+				0,
+				0,
+				0
+			)
 			face:Turn(90, 0, 0):Turn(0, -90, 0)
 			return Clay.done(
 				make,
 				plate,
 				face,
-				{ unit = 60, dents = 4, print = 0.17, fine = 0.62, lumps = 0.012, seed = 5 }
+				{ unit = 60, dents = 4, print = 0.17, fine = 0.9, lumps = 0.02, seed = 5 }
 			)
 		end,
 	},
@@ -142,18 +178,7 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local plate = wheel(Shape, 242, 174, 310, 30.4, 12, function(x, y, z, outside)
-				-- A rope stays on its side of the hole.
-				z = if outside then math.max(z, 3) else math.min(z, -3)
-				local far = math.max(math.sqrt(x * x + z * z), 1)
-				if far > 74 then
-					return x, y, z
-				end
-				local a = math.atan2(z, x)
-				local open = 32 * (1 + 0.16 * math.sin(a * 5))
-				local new = open + (74 - open) * (far / 74) ^ 0.8
-				return x / far * new, y + 13 * (1 - far / 74) ^ 1.4, z / far * new
-			end)
+			local plate = opened(Shape, 13)
 			return Clay.craft(
 				make,
 				plate,

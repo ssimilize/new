@@ -38,10 +38,13 @@ A flight meets three; its height picks one of each pair (`Moments.Pick`, `Moment
 
 ## Traps
 
+- **The picture stands still for one second in the floor** (`HOLD` in systems/worlds, first visit): a floor that is closed then is a wall
+  before the lens. The zip flies open `SOON` = 0.6 s before the flyer is there, not at the bang. `tests/sight.spec.luau` flies with the flight's own camera, up
+  and down, and fails when something nearer than 45 studs fills more than 40 % of the picture for longer than 0.25 s.
 - A face is a recipe of its own (`Plush.mask`) wherever one body has several moods: two bears would be 2,600 triangles more.
 - A cushion is `Shape.ball(size, detail, square)`: 3 = cushion, 4.5 = patch of a quilt.
 - Stitches along a seam between two patches must be taller than the patches, or the valley swallows them.
 - The bear leans over the way by 33 degrees: upright he shows a climber only his feet and chin. If you change `CHEST`, `LEAN`
   or `ARMS` run `tests/way.spec.luau`: it measures every corner of the meshes at three speeds.
 
-Pictures: `python tools/shot.py world_plush/climb --strip 4 --size 1136x640`, `world_plush/more` (the second of each pair), `world_plush/foot` (from its foot, from above), `world_plush/dive`, `world_plush/gallery`, `world_plush/items`.
+Pictures: `python tools/shot.py world_plush/climb --strip 4 --size 1136x640`, `world_plush/more` (the second of each pair), `world_plush/foot` (from its foot, from above), `world_plush/gate` (the second at the floor), `world_plush/dive`, `world_plush/gallery`, `world_plush/items`.
