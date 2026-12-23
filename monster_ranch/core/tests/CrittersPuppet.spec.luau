@@ -64,20 +64,18 @@ return function(t)
 		it("may be taken away in the very frame in which she arrives", function()
 			local c, Critters, G = client()
 			local gone = 0
-			for index = 1, 3 do
+			for index = 1, 5 do -- one after the other: only the player's own pet near the camera moves in every frame
 				local pet = Critters.New({ line = "staticat", form = 1, size = 5, own = true })
-				pet:Place(G.CFrame.new(index * 6, 0, 0))
-				local other = Critters.New({ line = "staticat", form = 1, size = 5, still = true })
-				other:Place(G.CFrame.new(index * 6, 0, 12))
-				steps(c, 0.5, 30)
-				pet:LookAt(other) -- as a twin does who runs to her sister
-				pet:WalkTo(G.Vector3.new(index * 6, 0, 8), { speed = 16 }):Then(function()
+				pet:Place(G.CFrame.new(0, 0, 0))
+				steps(c, 0.5)
+				pet:LookAt(pet.place.Position + G.Vector3.new(0, 0, 9)) -- as a twin does who runs to her sister
+				pet:WalkTo(G.Vector3.new(0, 0, 8 + index * 0.13), { speed = 16 }):Then(function()
 					pet:Destroy()
 					gone += 1
 				end)
+				steps(c, 2.5)
 			end
-			steps(c, 4, 30)
-			expect(gone).toBe(3)
+			expect(gone).toBe(5)
 			expect(problems(c)).toBe("")
 		end)
 
