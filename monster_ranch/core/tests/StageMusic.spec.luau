@@ -30,7 +30,7 @@ return function(t)
 	end
 
 	describe("Songs", function()
-		it("all nine stay in C major, fill eight bars and play their parts by energy", function()
+		it("all nine stay in their key, sit on their chords and play their parts by energy", function()
 			local c = client()
 			local Music, Songs, Instruments = load(c, "Music"), load(c, "Songs"), load(c, "Instruments")
 			local inKey =
@@ -56,7 +56,7 @@ return function(t)
 								error(id .. " has no instrument " .. note.instrument)
 							end
 							if note.midi then
-								if not inKey[note.midi % 12] then
+								if not inKey[(note.midi - song.key) % 12] and not chord[note.midi % 12] then
 									error(
 										string.format(
 											"%s: %s plays %d, out of the key",
@@ -94,6 +94,12 @@ return function(t)
 				end
 				expect(heard[1] >= 2 and heard[1] < heard[2] and heard[2] < heard[3]).toBe(true)
 				expect(#song.tune).toBe(Music.BARS)
+				expect(#song.hook.tune).toBe(Music.BARS)
+				for _, page in { "home", "top", "dive", "land" } do
+					if not song[page] then
+						error(id .. " has no page " .. page)
+					end
+				end
 			end
 			expect(count).toBe(9)
 		end)
@@ -119,6 +125,121 @@ return function(t)
 				expect(rest < 4).toBe(true)
 			end
 			expect(from).toBe(32)
+		end)
+
+		it("follows a whole flight: home, roll, climb, fever, top, dive, landing, home", function()
+			local c = client()
+			local Music, Songs = load(c, "Music"), load(c, "Songs")
+			for id in Songs do
+				local player, step = Music.new(Songs), 0
+				local parts
+				local function play(bars: number): string
+					parts = {}
+					for _ = 1, bars * Music.STEPS do
+						for _, note in player:Step(step) do
+							parts[note.part] = true
+						end
+						step += 1
+					end
+					return (player:Now(step - 1))
+				end
+				player:World(id)
+				player:Energy(0.1)
+				expect(play(2)).toBe("home")
+				expect(parts.kick).toBe(nil)
+				player:Hush({ roll = 0.6 })
+				play(1)
+				expect(parts.roll).toBe(true)
+				expect(parts.tune).toBe(nil)
+				player:Energy(0.7)
+				player:Bang(step)
+				expect(play(8)).toBe("theme")
+				expect(play(8)).toBe("hook")
+				player:Bang(step) -- a new floor: from the beginning
+				expect(play(1)).toBe("theme")
+				player:Energy(1)
+				expect(play(1)).toBe("hook")
+				expect(parts.octave).toBe(true)
+				player:Hush({ chord = true })
+				expect(play(2)).toBe("top")
+				expect(parts.kick).toBe(nil)
+				player:Bang(step)
+				expect(play(8)).toBe("dive")
+				player:Section("land", step)
+				expect(play(4)).toBe("land")
+				player:Energy(0.1)
+				expect(play(1)).toBe("home")
+			end
+		end)
+
+		it("every world is a lift from the one below, and later takes are not the first again", function()
+			local c = client()
+			local Music, Songs = load(c, "Music"), load(c, "Songs")
+			local before
+			for _, id in { "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" } do
+				local key = Songs[id].key % 12
+				-- Up by a step to a fourth; a minor song shares its home with the major a third above.
+				expect(before == nil or ((key - before) % 12 >= 1 and (key - before) % 12 <= 6)).toBe(true)
+				before = key
+				local takes = {}
+				local player, step = Music.new(Songs), 0
+				player:World(id)
+				for take = 1, 6 do
+					player:Hush({ roll = 0.5 })
+					player:Energy(0.7)
+					player:Bang(step)
+					local line = {}
+					for _ = 1, 4 * Music.STEPS do
+						for _, note in player:Step(step) do
+							if note.part ~= "crash" then
+								table.insert(
+									line,
+									note.part .. note.instrument .. (note.midi or "") .. step % 64
+								)
+							end
+						end
+						step += 1
+					end
+					takes[take] = table.concat(line, " ")
+					player:Section("land") -- down, and home again
+					player:Energy(0.1)
+					for _ = 1, 6 * Music.STEPS do
+						player:Step(step)
+						step += 1
+					end
+				end
+				expect(takes[1] ~= takes[2] and takes[2] ~= takes[3] and takes[3] ~= takes[4]).toBe(true)
+				expect(takes[1] ~= takes[6]).toBe(true)
+			end
+		end)
+
+		it("remembers at home the worlds of this visit", function()
+			local c = client()
+			local Music, Songs = load(c, "Music"), load(c, "Songs")
+			local player, step = Music.new(Songs), 0
+			player:World("toon")
+			local function play(bars: number)
+				local keys = {}
+				for _ = 1, bars * Music.STEPS do
+					player:Step(step)
+					keys[player:Key()] = true
+					step += 1
+				end
+				return keys
+			end
+			player:Hush({ roll = 0.5 })
+			player:Energy(0.7)
+			for _, id in { "toon", "jelly", "clay" } do
+				player:World(id)
+				player:Bang(step)
+				play(2)
+			end
+			player:World("toon")
+			player:Section("land", step)
+			play(4)
+			player:Energy(0.1)
+			local keys = play(80)
+			expect(keys[Songs.toon.key] and keys[Songs.jelly.key] and keys[Songs.clay.key]).toBe(true)
 		end)
 	end)
 

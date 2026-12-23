@@ -8,12 +8,14 @@
 		audio.Exact                             false on a client without that clock: notes then start on frames
 		audio.Volume(bus, volume)               audio.Warm(url)          loads a file before it is needed
 		local pool = audio.Pool("effects", 12)  voices on a bus ("effects" or "music"), at most 12
-		pool:Start(row, { at, midi, length, gain, pitch, dull, keep }) -> voice or nil
-		                                        row: Instruments.luau; nil when no voice is free or the file is missing
+		pool:Start(row, { at, midi, length, gain, pitch, dull, keep, thin }) -> voice or nil
+		                                        row: Instruments.luau; nil when no voice is free or the file is missing;
+		                                        keep: voices it leaves free; thin: without `with` and `twin`
 		pool:Step() -> number                   draws envelopes; how many voices still sound
 		pool:Cut(voice, seconds)                fades a voice out        pool:Silence(seconds)   all of them
 		pool:Max(count)                         changes the maximum
 		pool:Full() -> boolean                  pool:Steal()             frees the voice that is over soonest
+		audio.Room({ decay, wet, dull })        the room both busses stand in: seconds, dB, Hz (Rooms.luau)
 ]]
 
 local SoundService = game:GetService("SoundService")
@@ -21,8 +23,7 @@ local SoundService = game:GetService("SoundService")
 local Music = require(script.Parent.Music)
 local Samples = require(script.Parent.Samples)
 
-local CLICK = 0.012 -- seconds of fade at the end of a slice that is cut
-local LOUDEST = 3 -- of an AudioFader
+local FADER = 3 -- the most an AudioFader does; the player does the rest
 
 local Audio = {}
 
@@ -49,6 +50,19 @@ function Audio.new()
 		busses[name] = make("AudioFader", root, { Name = name })
 		wire(busses[name], limiter)
 	end
+	-- One room for both. The dry sound goes past it, and nothing low goes in.
+	local room = make("AudioReverb", root, {
+		DryLevel = -80,
+		WetLevel = -16,
+		DecayTime = 1,
+		LowShelfFrequency = 300,
+		LowShelfGain = -30,
+		HighCutFrequency = 6000,
+	})
+	wire(room, limiter)
+	for _, name in { "effects", "music" } do
+		wire(busses[name], room)
+	end
 	-- One echo for all: what goes in also goes straight on to the music bus.
 	local echo =
 		make("AudioEcho", root, { DelayTime = Music.STEP * 3, Feedback = 0.32, WetLevel = -9, DryLevel = 0 })
@@ -59,7 +73,13 @@ function Audio.new()
 		return mixer:GetMixerTime() + 0
 	end)
 
-	local audio = { Exact = exact, Root = root, Echo = echo }
+	local audio = { Exact = exact, Root = root, Echo = echo, Reverb = room }
+
+	function audio.Room(row: { decay: number, wet: number, dull: number })
+		room.DecayTime = row.decay
+		room.WetLevel = row.wet
+		room.HighCutFrequency = row.dull
+	end
 
 	function audio.Now(): number
 		return if exact then mixer:GetMixerTime() else os.clock()
@@ -78,7 +98,7 @@ function Audio.new()
 
 	function audio.Pool(bus: string, max: number)
 		local voices: { any } = {}
-		local pool = {}
+		local pool = { Thin = false } -- true: only the first layer of an instrument
 
 		function pool:Max(count: number)
 			max = count
@@ -98,6 +118,29 @@ function Audio.new()
 			voice.out = wire(voice.fader, busses[bus])
 			table.insert(voices, voice)
 			return voice
+		end
+
+		-- One frame of a voice: loudness, pitch and mouth, `t` seconds after its start.
+		local function draw(voice: any, t: number)
+			local row = voice.row
+			local volume = voice.gain * Samples.level(row, voice, t) / voice.boost
+			if math.abs(volume - voice.volume) > 0.002 then
+				voice.volume = volume
+				voice.fader.Volume = volume
+			end
+			if voice.moves then
+				local speed = voice.speed * 2 ^ (Samples.bent(row, t) / 12)
+				if speed ~= voice.drawn then
+					voice.drawn = speed
+					voice.player.PlaybackSpeed = speed
+				end
+			elseif t == 0 then
+				voice.drawn = voice.speed
+				voice.player.PlaybackSpeed = voice.speed
+			end
+			if row.mouth and voice.dull == nil then
+				voice.filter.Frequency = Samples.along(row.mouth, t)
+			end
 		end
 
 		-- A silent voice, one that played the same row before if there is one; nil when only `keep` are left.
@@ -164,35 +207,18 @@ function Audio.new()
 				return nil -- not loaded, or never will be: silence, no error
 			end
 
-			local speed = (options.pitch or 1) * 2 ^ (shift / 12)
-			if options.midi then
-				speed *= Samples.speed(sample, Music.hz(options.midi + (row.semis or 0)))
-			else
-				speed *= row.pitch or 1
-			end
+			local plan = Samples.plan(row, options, gain, shift, player.TimeLength)
 			local at = math.max(options.at or now, now)
-			local attack, release = row.attack or 0, math.max(row.release or 0, CLICK)
-			local length = options.length or row.long or math.huge
-			local from = sample.from or 0
-			if sample.count then
-				from = Samples.region(sample)
-				length = if length == math.huge then 1 else length
-			elseif not row.loop then
-				local natural = ((sample.to or player.TimeLength) - from) / speed
-				if length + release >= natural then
-					release = CLICK
-					length = math.max(0, natural - CLICK)
-				end
-			end
-
-			voice.at, voice.attack, voice.length, voice.release = at, attack, length, release
-			voice.ends = at + length + release
-			voice.gain, voice.speed, voice.slide = math.min(gain, LOUDEST), speed, row.slide
-			-- Before it starts nobody hears the fader: a note without attack is at its loudness already.
-			voice.volume = if attack > 0 then 0 else voice.gain
-			voice.fader.Volume = voice.volume
-			player.PlaybackSpeed = if voice.slide then speed * 2 ^ (voice.slide[1] / 12) else speed
-			player.TimePosition = from
+			voice.at, voice.ends = at, at + plan.length + plan.release
+			voice.attack, voice.length, voice.release = plan.attack, plan.length, plan.release
+			voice.gain, voice.speed = plan.gain, plan.speed
+			voice.moves = row.slide or row.bend or row.vibrato
+			player.Volume = math.max(1, plan.gain / FADER)
+			voice.boost = player.Volume
+			-- Before it starts nobody hears the fader: it already stands where the note begins.
+			voice.volume = -1
+			draw(voice, 0)
+			player.TimePosition = plan.from
 			if exact then
 				player:Play(at)
 				if voice.ends < math.huge then
@@ -207,8 +233,13 @@ function Audio.new()
 		function pool:Start(row: any, options: any): any
 			local gain = (options.gain or 1) * (row.gain or 1)
 			local voice = start(row, options, gain, 0)
-			if voice and row.twin then
+			if voice and row.twin and not options.thin then
 				start(row, options, gain * row.twin[2], row.twin[1])
+			end
+			if voice and row.with and not (pool.Thin or options.thin) then
+				for _, layer in row.with do
+					start(layer, options, gain * (layer.gain or 1), 0)
+				end
 			end
 			return voice
 		end
@@ -257,30 +288,6 @@ function Audio.new()
 				busy += if voice.ends > now then 1 else 0
 			end
 			return busy >= max
-		end
-
-		-- One frame of a voice: loudness and slide.
-		local function draw(voice: any, t: number)
-			local level = 1
-			if t < voice.attack then
-				level = t / voice.attack
-			end
-			if t > voice.length then
-				level = math.max(0, math.min(level, 1 - (t - voice.length) / voice.release))
-			end
-			local volume = voice.gain * level
-			if math.abs(volume - voice.volume) > 0.002 then
-				voice.volume = volume
-				voice.fader.Volume = volume
-			end
-			local slide = voice.slide
-			if slide then
-				local left = math.max(0, 1 - t / slide[2])
-				voice.player.PlaybackSpeed = voice.speed * 2 ^ (slide[1] * left / 12)
-				if left == 0 then
-					voice.slide = nil
-				end
-			end
 		end
 
 		function pool:Step(): number

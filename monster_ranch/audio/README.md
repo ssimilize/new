@@ -1,3 +1,20 @@
 # audio
 
-Music and sound. List what exists in a `preview/preview.json` (kind `table` or `html`).
+Music, voices and noises are code: `core/client/Stage/{Songs,Music,Band,Instruments,Sounds,Voices,Rooms,Samples}.luau`, played from slices of the
+sound files every Roblox client already carries. Nothing is uploaded. What a person still has to judge by ear: `tools/listen.md`.
+
+`studio/` hears them without Roblox. The score comes from the real Band and Sound on a clock of its own; the renderer uses the same lines for loudness,
+pitch and filters as the game (`Samples.plan`, `level`, `bent`).
+
+```sh
+lune run audio/studio/score songs            # build/score/<song>.json: home, roll, climb, fever, top, dive, landing
+python audio/studio/judge.py songs toon foil # build/listen/<song>.wav and .png (every bar), loudness of every part, is the tune clear, its key
+python audio/studio/judge.py harmony         # rubs of a semitone, how much of the tune comes back
+lune run audio/studio/score takes toon       # eight launches in a row
+lune run audio/studio/score lift             # nine worlds, one gate after the other
+lune run audio/studio/score instruments && python audio/studio/tune.py    # one loudness for all instruments, written into the table
+python audio/studio/level.py                 # one loudness for all climbs, written into the songs
+python audio/studio/render.py lift           # only the wav
+```
+
+Not in the renderer: what the engine's own echo, reverb and limiter do exactly (they are imitated), and public sounds by number.

@@ -11,6 +11,9 @@
 		band:Bang()                  the breath is over and THIS INSTANT is the downbeat: the clock moves with it
 		                             (Beat:Mark), a crash, everything (the plank snaps up; course time 0)
 		band:Resume()                the breath is over at the next bar line, gently
+		band:Section("land")         a page of the song by name (Music.luau): from the next bar line on, or at once when
+		                             the bar has just begun; nil: by energy again
+		band:Key() -> semitones      how far the song that plays is above C
 		band:Hit(instrument, { pitch, gain })   one stroke right now ("kick", "tom", "crash", ...: Instruments.luau)
 		band:Duck(volume, seconds)   down at once, back up over the seconds: room for something bigger
 		band:Pause(on)               fades out and stops; comes back in on the grid (the window lost the focus)
@@ -20,9 +23,11 @@ local Instruments = require(script.Parent.Instruments)
 local Music = require(script.Parent.Music)
 
 local AHEAD = 0.2
-local VOICES = { 12, 18, 24 } -- by quality
+local VOICES = { 16, 28, 32 } -- by quality
+local EARLY = 3 -- sixteenths after a bar line in which a section still begins at once
 -- These wait when voices run short; the tune, the bass and the drum never do.
-local SPARE = { pad = 1, chop = 4, arp = 5, octave = 6, extra = 3, hat = 2 }
+local THIN = { chop = true, arp = true, octave = true, third = true } -- behind the others: one layer is enough
+local SPARE = { pad = 3, chop = 5, arp = 7, octave = 9, third = 8, under = 4, extra = 7, hat = 5, snare = 1 }
 
 local Band = {}
 Band.__index = Band
@@ -50,7 +55,9 @@ end
 
 function Band:Quality(quality: number)
 	self._pool:Max(VOICES[quality])
+	self._pool.Thin = quality == 1
 	self._audio.Echo.Bypass = quality == 1
+	self._audio.Reverb.Bypass = quality == 1
 end
 
 function Band:World(id: string)
@@ -96,6 +103,21 @@ end
 
 function Band:Resume()
 	self._music:Resume()
+end
+
+function Band:Section(name: string?)
+	local place = self._beat:Exact() * 4
+	if name and self._playing and place % Music.STEPS < EARLY then
+		self._pool:Silence(0.1)
+		self._next = math.max(0, math.ceil(place))
+		self._music:Section(name, self._next)
+	else
+		self._music:Section(name)
+	end
+end
+
+function Band:Key(): number
+	return self._music:Key()
 end
 
 function Band:Pause(on: boolean)
@@ -146,6 +168,8 @@ function Band:_schedule()
 					length = if note.midi then note.length else nil,
 					gain = note.gain,
 					keep = SPARE[note.part] or 0,
+					part = note.part,
+					thin = THIN[note.part],
 				})
 			end
 		end
