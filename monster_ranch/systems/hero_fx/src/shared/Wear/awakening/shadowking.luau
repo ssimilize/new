@@ -216,6 +216,7 @@ function piece.start(kit: any): any
 		glow = 0.5,
 		behind = 1.8,
 	})
+	state.soft = if as == "film" then Away.soft(kit) else nil
 	if as ~= "film" then
 		state.guard = Umbra.small(kit, 2)
 		state.faces =
@@ -311,6 +312,7 @@ function piece.step(state: any, dt: number)
 	end
 	local ground = Away.at(hero)
 	local eye = workspace and workspace.CurrentCamera
+	state.soft:Step(eye, t, BORN)
 	local function spot(x: number, y: number, z: number): Vector3
 		return Away.spot(ground, x, y, z)
 	end

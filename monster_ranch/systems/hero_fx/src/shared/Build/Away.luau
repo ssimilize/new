@@ -6,6 +6,8 @@
 		Away.go(s)            from the row that closes the room
 		Away.home(s)          back: from the row that opens it. It cuts to a camera before her in the world; the awakening gives
 		                      that one back at its end, or the picture would fall 1400 studs. So no s:Camera(nil) after it
+		Away.soft(kit) -> soft; soft:Step(camera, t, when)      with less motion (Prefs.Motion off) the picture closes and opens
+		                                softly around the moment it turns bright. Nothing otherwise. Away.calm(kit) -> boolean
 		Away.at(hero) -> CFrame         where the room stands, and her feet, as long as she does not walk in it
 		Away.walk(hero, x, up, z, turn?)   she walks: her place in the room, as the cameras count; turn 0 = looks at us, 90 = to
 		                                the right of the picture
@@ -14,6 +16,8 @@
 		Away.camera(s, name, fn)           fn(t, hero, feet) -> from, at, lens in studs before her feet: x to her left as she looks at
 		                                us (right in the picture), y up, z nearer to us. Then s:Camera(name)
 ]]
+
+local Toon = require(script.Parent.Toon)
 
 type Any = any
 local Away = {}
@@ -34,6 +38,45 @@ end
 function Away.go(s: Any)
 	if s._film then
 		s.hero.Shift = UP
+	end
+end
+
+-- Who has asked for less motion gets no jump from dark to bright: the picture closes softly before it and opens softly after.
+function Away.calm(kit: Any): boolean
+	local camera = kit.stage and kit.stage.Camera
+	local prefs = camera and camera._prefs
+	return prefs ~= nil and not prefs.Motion()
+end
+
+local Soft = {}
+Soft.__index = Soft
+
+function Away.soft(kit: Any): Any
+	if not Away.calm(kit) then
+		return setmetatable({}, Soft)
+	end
+	local thing = Toon.thing(kit, "away.soft", function(w, c)
+		local card = Toon.card(w)
+		card:Fill({ -9, -6, 9, -6, 9, 6, -9, 6 }, w.Colour.mix(c.ink or 0x1A0E24, 0x120A1C, 0.6))
+		return card.shape
+	end, { line = 0, tones = false })
+	thing.part.Name = "Soft"
+	return setmetatable({ thing = thing }, Soft)
+end
+
+function Soft:Step(eye: Any, t: number, when: number)
+	local thing = self.thing
+	if not thing or not eye then
+		return
+	end
+	local much = if t < when
+		then math.clamp((t - when + 0.4) / 0.35, 0, 1)
+		else 1 - math.clamp((t - when - 0.05) / 0.7, 0, 1)
+	if much > 0.01 then
+		thing.part.Transparency = 1 - much
+		thing:Put(eye.CFrame * CFrame.new(0, 0, -1.2) * CFrame.Angles(0, math.pi, 0))
+	else
+		thing:Hide()
 	end
 end
 

@@ -33,6 +33,12 @@ return {
 		["One More Song"] = "Una canción más",
 		["The whole hall counts for you with its lights: three, two, one."] = "Toda la sala cuenta para ti con sus luces: tres, dos, uno.",
 		["ONE MORE SONG"] = "UNA CANCIÓN MÁS",
+		["Nobody Looked"] = "Nadie miraba",
+		["Five fox masks hang around you and change their faces when they turn."] = "Cinco máscaras de zorro flotan a tu alrededor y cambian de cara al girar.",
+		["Leaf Trick"] = "Truco de la hoja",
+		["A leaf, a puff, a tea kettle with fox ears. It was you all along."] = "Una hoja, una nube, una tetera con orejas de zorro. Eras tú todo el tiempo.",
+		["Road of Gates"] = "Camino de los portales",
+		["The lanterns light up one by one, and at the end of the road two eyes open."] = "Los faroles se encienden uno a uno, y al final del camino se abren dos ojos.",
 	},
 	pt = {
 		-- surge
@@ -67,5 +73,11 @@ return {
 		["One More Song"] = "Só mais uma",
 		["The whole hall counts for you with its lights: three, two, one."] = "A plateia inteira conta para você com suas luzes: três, dois, um.",
 		["ONE MORE SONG"] = "SÓ MAIS UMA",
+		["Nobody Looked"] = "Ninguém olhou",
+		["Five fox masks hang around you and change their faces when they turn."] = "Cinco máscaras de raposa flutuam ao seu redor e mudam de cara ao girar.",
+		["Leaf Trick"] = "Truque da folha",
+		["A leaf, a puff, a tea kettle with fox ears. It was you all along."] = "Uma folha, uma nuvem, uma chaleira com orelhas de raposa. Era você o tempo todo.",
+		["Road of Gates"] = "Caminho dos portais",
+		["The lanterns light up one by one, and at the end of the road two eyes open."] = "As lanternas se acendem uma a uma, e no fim do caminho dois olhos se abrem.",
 	},
 }

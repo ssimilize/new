@@ -405,6 +405,7 @@ function piece.start(kit: any): any
 			glow = 0,
 		})
 	end
+	state.soft = if as == "film" then Away.soft(kit) else nil
 	if as ~= "film" then
 		return state
 	end
@@ -504,6 +505,7 @@ function piece.step(state: any, dt: number)
 		state.holder:Hide()
 	end
 	local eye = workspace and workspace.CurrentCamera
+	state.soft:Step(eye, t, BORN)
 	if eye and t > DAY and t < DAY + 2 * COVER then
 		local s = (t - DAY) / (2 * COVER)
 		state.wipe:Put(eye.CFrame * CFrame.new(0, -4.5 + 9 * s, -1.3) * CFrame.Angles(0, math.pi, 0))

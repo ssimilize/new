@@ -445,6 +445,7 @@ function piece.start(kit: any): any
 		})
 	end
 	state.crane, state.sheet = Paper.great(kit), Paper.sheet(kit, 2)
+	state.soft = if as == "film" then Away.soft(kit) else nil
 	if as ~= "film" then
 		return state
 	end
@@ -521,6 +522,7 @@ function piece.step(state: any, dt: number)
 	end
 	local ground = Away.at(hero)
 	local eye = workspace and workspace.CurrentCamera
+	state.soft:Step(eye, t, BORN)
 	local inside = t >= HALL and t < DAY
 	local coloured = t >= BORN
 	local function spot(x: number, y: number, z: number): CFrame

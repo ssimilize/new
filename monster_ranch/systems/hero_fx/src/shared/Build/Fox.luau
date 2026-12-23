@@ -15,6 +15,7 @@
 		Fox.body(kit) -> thing                how it lies: a white hill 7 wide with its paws, its foot at the origin
 		Fox.tail(kit) -> thing                one tail, 3.4 long, its root at the origin, pointing up
 		Fox.eyes(kit) -> thing                two eyes far away in the dark, 2 wide
+		Fox.wisp(kit, turn 1 | -1) -> thing   a small fire that floats, one stud high, its foot at the origin
 		Fox.flower(kit, kind 1..3, old) -> thing         a flower of fire, one stud to its edge; old = it falls to pieces
 ]]
 
@@ -246,6 +247,24 @@ function Fox.puff(kit: Any, stage: number): Any
 		end
 		if stage == 1 then
 			table.insert(balls, { 0, 0, 0.66 })
+		elseif stage == 3 then
+			-- Rags of cloud, no two alike: each of three balls.
+			balls = {}
+			for i, rag in
+				{
+					{ 0.2, 0.92, 0.2 },
+					{ 1.35, 1.08, 0.13 },
+					{ 2.3, 0.88, 0.24 },
+					{ 3.35, 1.05, 0.15 },
+					{ 4.3, 0.8, 0.12 },
+					{ 5.35, 1.0, 0.21 },
+				}
+			do
+				local x, y, r = cos(rag[1]) * rag[2], sin(rag[1]) * rag[2] * 0.86, rag[3]
+				table.insert(balls, { x, y, r })
+				table.insert(balls, { x - r * 1.05, y - r * 0.32, r * 0.66 })
+				table.insert(balls, { x + r * 1.0, y - r * 0.25 + 0.02 * (i % 2), r * 0.58 })
+			end
 		end
 		for _, b in balls do
 			card.z = 0
@@ -716,6 +735,25 @@ function Fox.eyes(kit: Any): Any
 			card:Fill(lid, k.light)
 			card:Fill(Brush.oval(x + side * 0.04, 0.07, 0.05, 0.16), k.ink)
 		end
+		return card.shape
+	end, CARD)
+end
+
+function Fox.wisp(kit: Any, turn: number): Any
+	return Toon.thing(kit, "fox.wisp" .. turn, function(w, c)
+		local card, k = Toon.card(w), Fox.colours(w, c)
+		local path = Toon.flame(0.26 * turn, 1, 0.3)
+		card:Rim(path, 0.05, k.deep)
+		card:Fill(path, k.red)
+		local function smaller(much: number, colour: number)
+			local own = {}
+			for i = 1, #path, 2 do
+				own[i], own[i + 1] = path[i] * much, path[i + 1] * much + 0.04
+			end
+			card:Fill(own, colour)
+		end
+		smaller(0.76, k.light)
+		smaller(0.46, k.cream)
 		return card.shape
 	end, CARD)
 end

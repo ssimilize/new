@@ -435,6 +435,7 @@ function piece.start(kit: any): any
 			stick = Fans.stick(kit, stick),
 		}
 	end
+	state.soft = if as == "film" then Away.soft(kit) else nil
 	if as ~= "film" then
 		local low = as == "flight"
 		state.crown = Toon.flip(kit, { crown(kit, 1, low), crown(kit, 2, low), crown(kit, 3, low) })
@@ -560,6 +561,7 @@ function piece.step(state: any, dt: number)
 	end
 	local ground = Away.at(hero)
 	local eye = workspace and workspace.CurrentCamera
+	state.soft:Step(eye, t, BORN)
 	local inside = t >= HALL and t < DAY
 	local loud = t >= BORN
 	local function spot(x: number, y: number, z: number): CFrame

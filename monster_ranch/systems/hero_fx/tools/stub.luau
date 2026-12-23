@@ -311,6 +311,11 @@ return function(root: string, ready: boolean?): Any
 				}
 			end,
 			Shake = function() end,
+			_prefs = {
+				Motion = function()
+					return not world.calm
+				end,
+			},
 		},
 		Fx = {
 			Sprite = function(_, emitter, name)
