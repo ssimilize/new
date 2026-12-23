@@ -7,6 +7,7 @@
 		Stack:On(way?, down?)          the way of this climb (or dive): puts its moments there and says which places are
 		                               passed too quickly to be built. nil = nobody flies any more
 		Stack:Burst(place, cframe, up) the floor under `place` breaks here
+		Stack:Lid(place)               that floor has a lid that shows its own breaking (Pack.Lid = true)
 		Stack:Ready(place) -> bool     stands in full                Stack:Preload(place)   build it next, whoever flies where
 		Stack:Items(place) -> { star, ring, glow, hazard, nest, cell, colour? }    Kit names, and the tint of a zone
 		Stack:Wear(day?, highest?)     from now on some places wear the dream of that day (content/Dreams): between flights only
@@ -659,6 +660,10 @@ function Stack:Burst(place: number, cframe: CFrame, up: boolean)
 	if row and row.layers.floor and pack.Burst then
 		self:_call(row, "floor", pack.Burst, row.place, cframe, up)
 	end
+end
+
+function Stack:Lid(place: number): boolean
+	return self:_floorPack(place).Lid == true
 end
 
 function Stack:Picture(number: number, parent: Instance): () -> ()
