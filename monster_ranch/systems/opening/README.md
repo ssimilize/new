@@ -55,6 +55,7 @@ draws everything with frames, needs nothing of ours and takes Roblox's own loadi
 
 - The game says `ReplicatedFirst:SetAttribute("Ready", how)`, once. A new player: `"asleep"`, as soon as Big Mama lies there; half an eye, and it falls shut in front of the real face
   that sleeps. Somebody who comes back: `"awake"`, when `Ranch:Standing()` or after `Config.WAIT` seconds. Without the opening `boot/client` says it.
-- `Open` is true from the moment one can see through the fur: heavy work belongs in front of it.
+- `Covered` is true until one can see through the fur: heavy work belongs before that. `core/client/Cover` asks it: slices are larger behind the cover, and the client starts over
+  several frames, so that she breathes on.
 - Nobody is locked in: 20 s after everything has arrived it goes by itself, and after 60 s even when things still have not arrived.
 - In specs and scenes it is off; `cover = true` (ClientHarness, `s:Play`) switches it on. Scene: `opening_cover`. Specs: `core/tests/Cover.spec`, `client_cover.spec`.

@@ -9,7 +9,7 @@ return function(t)
 			local me = Child.join({ cover = true, clients = ALL })
 			local first = me.c.world.game:GetService("ReplicatedFirst")
 			local waited = 0
-			while not first:GetAttribute("Open") and waited < 5 do
+			while first:GetAttribute("Covered") and waited < 5 do
 				me.c:Advance(0.05, 1 / 60)
 				waited += 0.05
 			end

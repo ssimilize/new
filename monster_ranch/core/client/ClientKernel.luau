@@ -37,6 +37,7 @@ local Bin = require(Packages.Bin)
 local Live = require(Packages.Live)
 local Signal = require(Packages.Signal)
 
+local Cover = require(script.Parent.Cover)
 local NetClient = require(script.Parent.NetClient)
 local Prefs = require(script.Parent.Prefs)
 local Router = require(script.Parent.Router)
@@ -248,6 +249,7 @@ function ClientKernel:_loadCore()
 			if not ok then
 				warn(string.format("[ClientKernel] Core.%s failed: %s", name, tostring(err)))
 			end
+			Cover.Rest()
 		end
 	end
 end
@@ -295,11 +297,13 @@ function ClientKernel:_init(name: string)
 	self:_registerScreens(entry)
 end
 
+-- Behind the cover, over as many frames as it needs (Cover.Rest).
 function ClientKernel:Start()
 	self:_loadCore()
 	self._order = order(self._systems)
 	for _, name in self._order do
 		self:_init(name)
+		Cover.Rest()
 	end
 	for _, name in self._order do
 		local entry = self._systems[name]
@@ -310,8 +314,10 @@ function ClientKernel:Start()
 					warn(string.format("[ClientKernel] %s.Start failed: %s", name, tostring(err)))
 				end
 			end)
+			Cover.Rest()
 		end
 	end
+	self.Net:Open()
 end
 
 return ClientKernel

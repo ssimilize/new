@@ -17,6 +17,8 @@ return {
 
 	-- The first picture
 	WAIT = 2.5, -- seconds a player who comes back waits behind the cover for the last pieces of the ranch, at most
+	FINE = 1.5, -- seconds behind the cover for her fine body; after that the plain one will do
+	BODILY = 6, -- and for any body at all
 	LID = 0.9, -- seconds nothing but a sleeping face: the ranch behind it is still being built
 	TILT = 3.2, -- seconds until the camera has gone back behind the player
 	READY = 2.6, -- from here on the button is there

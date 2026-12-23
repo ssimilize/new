@@ -15,6 +15,7 @@
 
 local AssetService = game:GetService("AssetService")
 
+local Cover = require(script.Parent.Parent.Cover)
 local Rig = require(script.Parent.Rig)
 local Shapes = require(script.Parent.Shapes)
 
@@ -25,7 +26,7 @@ local AT_ONCE = 4 -- fetching everything at the same time makes the first second
 local TRIES = 3
 local KEEP = 10 -- workshop bodies that stay although nobody wears them: a pet that comes back is there at once
 local IDLE = 60 -- seconds before one more than that goes
-local SLICE = 0.003 -- seconds a frame for all bodies that are built here (Shapes)
+local SLICE, COVERED = 0.003, 0.012 -- seconds a frame for all bodies that are built here (Shapes), and behind the cover
 
 function Meshes.new()
 	return setmetatable({ ready = {}, asked = {}, waiting = {}, queue = {}, busy = 0, dead = false }, Meshes)
@@ -34,9 +35,9 @@ end
 -- Lets a frame pass when this one has had its share. Whoever wakes first in a frame starts its clock.
 local started = 0
 local function rest()
-	while os.clock() - started > SLICE do
+	while os.clock() - started > Cover.Share(SLICE, COVERED) do
 		task.wait()
-		if os.clock() - started > 0.007 then
+		if os.clock() - started > Cover.Share(0.007, 0.014) then
 			started = os.clock()
 		end
 	end

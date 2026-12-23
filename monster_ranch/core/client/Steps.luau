@@ -6,6 +6,8 @@
 		job:Disconnect()
 		steps:Costs()   { { name, hz, calls, averageMs, peakMs } }, dearest first
 		steps:Reset()   counts from here
+		steps:Long()    the long frames, in order: { at, frame, ours, name, ms, covered }: seconds since the start, ms from the
+		                frame before, ms of all jobs together, the dearest job and its ms, and was the cover still closed
 
 	hz runs the job at most that often; dt is always the true time since its own last run. A job that
 	fails is reported once, until it has worked again, and never stops the others.
@@ -15,11 +17,18 @@
 
 local RunService = game:GetService("RunService")
 
+local Cover = require(script.Parent.Cover)
+
+local LONG = { ours = 0.008, frame = 0.034, most = 200 } -- what is written down, and how much of it
+
 local Steps = { Clock = os.clock } -- tests put a real clock here: their os.clock is the game's time
 Steps.__index = Steps
 
 function Steps.new()
-	return setmetatable({ _jobs = {}, _connection = nil, _turn = 0, _at = nil :: number? }, Steps)
+	return setmetatable(
+		{ _jobs = {}, _connection = nil, _turn = 0, _at = nil :: number?, _long = {}, _born = os.clock() },
+		Steps
+	)
 end
 
 function Steps:Add(fn: (number) -> (), options: { name: string, hz: number? })
@@ -70,6 +79,7 @@ function Steps:_step(dt: number, first: number)
 	local jobs = self._jobs
 	local gone = false
 	local turn = self._turn
+	local ours, dearest, most = 0, "", 0
 	-- Jobs added by a job start in the next frame.
 	for i = first, #jobs do
 		local job = jobs[i]
@@ -103,11 +113,25 @@ function Steps:_step(dt: number, first: number)
 		self._at = nil
 		job.calls += 1
 		job.total += cost
+		ours += cost
+		if cost > most then
+			dearest, most = job.name, cost
+		end
 		job.peak = math.max(job.peak, cost)
 		if not ok and not job.failing then
 			warn(string.format("[Steps] %s failed: %s", job.name, tostring(err)))
 		end
 		job.failing = not ok
+	end
+	if (ours > LONG.ours or dt > LONG.frame) and #self._long < LONG.most then
+		table.insert(self._long, {
+			at = os.clock() - self._born,
+			frame = dt * 1000,
+			ours = ours * 1000,
+			name = dearest,
+			ms = most * 1000,
+			covered = Cover.Closed(),
+		})
 	end
 	if gone then
 		for i = #jobs, 1, -1 do
@@ -118,7 +142,12 @@ function Steps:_step(dt: number, first: number)
 	end
 end
 
+function Steps:Long(): { any }
+	return self._long
+end
+
 function Steps:Reset()
+	table.clear(self._long)
 	for _, job in self._jobs do
 		job.calls, job.total, job.peak = 0, 0, 0
 	end

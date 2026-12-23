@@ -348,8 +348,15 @@ function during.first(dt: number)
 		time = 0
 		begin()
 	end
+	-- Behind the cover: until her mesh has come she is a soft egg, and nobody shall see that.
+	if covered and not (mama.mesh and (not mama.light or time > Config.FINE)) and time < Config.BODILY then
+		first:Step(0)
+		return
+	elseif covered then
+		time = 0
+		uncover("asleep")
+	end
 	first:Step(dt)
-	uncover("asleep")
 	if time >= Config.READY then
 		if first.there then
 			first.there(true)

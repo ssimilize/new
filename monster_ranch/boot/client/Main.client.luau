@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Core = script.Parent.Parent:WaitForChild("Core")
 local ClientKernel = require(Core.ClientKernel)
+local Cover = require(Core.Cover)
 local Contracts = require(ReplicatedStorage.Packages.Contracts)
 local Release = require(ReplicatedStorage.Content.Release)
 
@@ -24,6 +25,7 @@ for _, folder in script.Parent.Parent:WaitForChild("Systems"):GetChildren() do
 		if not ok then
 			warn(string.format("[Boot] client system %s failed to load: %s", folder.Name, tostring(err)))
 		end
+		Cover.Rest() -- she breathes on while all this is read
 	end
 end
 

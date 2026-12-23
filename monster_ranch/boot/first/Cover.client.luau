@@ -7,7 +7,7 @@
 
 		Ready   the game sets it, once: "awake"    she looks at the player and the picture opens
 		                                "asleep"   she blinks at the player and falls asleep again: behind it she sleeps
-		Open    the cover sets it to true as soon as something can be seen through it
+		Covered the cover sets it: true from the first frame on, false as soon as something can be seen through it
 
 	Nobody can be locked in: LEAVES seconds after everything has arrived it goes by itself, whatever has happened to the
 	game; and after LONGEST seconds also when things still have not arrived.
@@ -19,6 +19,7 @@ local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local RunService = game:GetService("RunService")
 
 ReplicatedFirst:RemoveDefaultLoadingScreen()
+ReplicatedFirst:SetAttribute("Covered", true)
 
 local LEAVES, LONGEST = 20, 60
 local PATIENCE = 6 -- seconds without a word
@@ -291,15 +292,14 @@ connection = RunService.RenderStepped:Connect(function(dt)
 	local t = since
 	local open = math.clamp(t / WAKES, 0, 1)
 	open = 1 - (1 - open) ^ 3
-	local u = math.clamp((t - WAKES - LOOKS) / OPENS, 0, 1)
+	local looks = if how == "asleep" then 0 else LOOKS
+	local u = math.clamp((t - WAKES - looks) / OPENS, 0, 1)
 	if how == "asleep" then
-		open *= 0.4 * (1 - math.clamp((t - WAKES - LOOKS) / 0.16, 0, 1)) -- half an eye, and it falls shut again
+		open *= 0.4 * (1 - math.clamp((t - WAKES) / 0.16, 0, 1)) -- half an eye, and it falls shut again
 	end
 	look(open)
 	if u > 0 then
-		if not ReplicatedFirst:GetAttribute("Open") then
-			ReplicatedFirst:SetAttribute("Open", true)
-		end
+		ReplicatedFirst:SetAttribute("Covered", false)
 		grown.Scale = fits * (1.02 + (if still then 0 else u * u * 0.5))
 		fade(u)
 	end

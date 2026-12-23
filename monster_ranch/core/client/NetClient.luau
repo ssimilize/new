@@ -7,6 +7,9 @@
 
 	Requests yield. Patches attached to a response are applied to the Store before the
 	request returns, so UI reading the Store right after sees the new values.
+
+	Events that come while the systems are still starting wait until net:Open(): the start runs over several frames, and
+	nobody may miss what was said meanwhile.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,14 +24,14 @@ function NetClient.new(store)
 		_request = folder:WaitForChild("Request"),
 		_handlers = {},
 		_pending = {}, -- actions currently in flight (debounce)
+		_held = {} :: any, -- { { name, payload } } until Open
 	}, NetClient)
 
 	folder:WaitForChild("Event").OnClientEvent:Connect(function(name, payload)
-		local list = self._handlers[name]
-		if list then
-			for _, fn in table.clone(list) do
-				task.spawn(fn, payload)
-			end
+		if self._held then
+			table.insert(self._held, { name, payload })
+		else
+			self:_tell(name, payload)
 		end
 	end)
 	folder:WaitForChild("State").OnClientEvent:Connect(function(message)
@@ -39,6 +42,21 @@ function NetClient.new(store)
 		end
 	end)
 	return self
+end
+
+function NetClient:_tell(name: string, payload: any)
+	for _, fn in table.clone(self._handlers[name] or {}) do
+		task.spawn(fn, payload)
+	end
+end
+
+-- Everybody listens now.
+function NetClient:Open()
+	local held = self._held
+	self._held = nil
+	for _, one in held or {} do
+		self:_tell(one[1], one[2])
+	end
 end
 
 -- Returns (true, data) or (false, errorMessage). Never throws.

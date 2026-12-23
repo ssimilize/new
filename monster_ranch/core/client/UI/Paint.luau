@@ -11,6 +11,7 @@
 
 local AssetService = game:GetService("AssetService")
 
+local Cover = require(script.Parent.Parent.Cover)
 local Pictures = require(script.Parent.Pictures)
 local Shapes = require(script.Parent.Shapes)
 local Tiles = require(script.Parent.Tiles)
@@ -27,7 +28,6 @@ local pictures: { [string]: any } = {}
 local tiles: { [string]: any } = {}
 local queue: { () -> () } = {}
 local worker: thread? = nil
-local age = 0
 
 local function newImage(width: number, height: number): any
 	if not Paint.On then
@@ -101,14 +101,13 @@ function Paint.tile(name: string): (any, Vector2?)
 	return tiles[name].content, size
 end
 
--- One frame's share of the work. Generous in the first seconds, while the game is still loading anyway.
-function Paint.step(dt: number)
-	age += dt
+-- One frame's share of the work. Generous behind the cover, while the game is still loading anyway.
+function Paint.step(_dt: number)
 	if #queue == 0 and not worker then
 		return
 	end
 	local began = os.clock()
-	local share = if age < 4 then 0.007 else 0.002
+	local share = Cover.Share(0.002, 0.008)
 	repeat
 		local thread = worker
 		if not thread then
