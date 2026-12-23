@@ -868,52 +868,60 @@ return {
 		return whole(make, out)
 	end),
 	["film/decor_peel"] = function(make)
-		-- Lies on the ground, waiting. It has patience and two eyes.
+		-- Stands on its flaps, stalk up, waiting. It has patience and two eyes.
 		local Shape = make.Shape
 		local gold = goldOf(make)
 		local peel = pot(Shape, {
-			{ 0, 1.42 },
-			{ 0.12, 1.4 },
-			{ 0.16, 1.1 },
-			{ 0.42, 0.8 },
-			{ 0.56, 0.42 },
-			{ 0.4, 0.2 },
-			{ 0, 0.2 },
-		}, gold, 10, { smooth = 1 })
+			{ 0, 3.05 },
+			{ 0.2, 3.02 },
+			{ 0.19, 2.6 },
+			{ 0.5, 2.3 },
+			{ 0.98, 1.95 },
+			{ 1.08, 1.5 },
+			{ 0.8, 1 },
+			{ 0, 0.85 },
+		}, gold, 14, { smooth = 1 })
 		peel:Paint(function(_, y, _, _, _, _, colour)
-			return if y > 1.2 then INK else colour
+			return if y > 2.7 then INK else colour
 		end)
 		local flaps = Shape.new()
+		-- No flap in front of its mouth.
 		Bits.around(5, function(a, i)
 			local c, s = math.cos(a), math.sin(a)
-			local far = 1.6 + 0.22 * (i % 2)
+			local far = 1.72 + 0.14 * (i % 2)
 			flaps:Add(Shape.tube({
-				{ c * 0.15, 0.72, s * 0.15 },
-				{ c * 0.75, 0.68, s * 0.75 },
-				{ c * 1.25, 0.24, s * 1.25 },
-				{ c * far, 0.1, s * far },
+				{ c * 0.5, 1.22, s * 0.5 },
+				{ c * 1.1, 0.98, s * 1.1 },
+				{ c * 1.4, 0.5, s * 1.4 },
+				{ c * 1.55, 0.14, s * 1.55 },
+				{ c * (far + 0.12), 0.2, s * (far + 0.12) },
 			}, function(t)
-				return 0.42 * (1 - t) ^ 0.7 + 0.06
+				return 0.6 * (1 - t) ^ 0.6 + 0.09
 			end, {
 				sides = 6,
 				smooth = 1,
-				flat = 0.34,
+				flat = 0.32,
 				up = Vector3.yAxis,
 				cap = "round",
 				colour = gold,
 				soft = 180,
 			}))
-		end, 0.35)
+		end, math.pi / 2 + math.pi / 5)
 		flaps:Paint(function(x, _, z, _, ny, _, colour)
-			if x * x + z * z > 2.4 then
+			if x * x + z * z > 2.75 then
 				return INK
 			end
 			return if ny < -0.2 then PALE else colour
 		end)
-		local out = draw(make, peel, { rim = 0.05, soft = 180, line = INK })
+		local out = draw(make, peel, { rim = 0.08, soft = 180, line = INK })
 		out:Add(draw(make, flaps, { rim = 0.05, soft = 180, line = INK }))
-		out:Add(eyes(make, 0.46, { look = 140, lid = 0.24, tilt = 0.15, skin = 0xC99A34 }), 0, 0.82, 0.56)
-		out:Add(Bits.line(Shape, { { -0.2, 0.02 }, { 0, -0.06 }, { 0.24, 0.08 } }, 0.06, INK), 0, 0.42, 0.6)
+		out:Add(eyes(make, 0.8, { look = 40, lid = 0.16, skin = 0xD9A63A }):Turn(-8, 0, 0), 0, 2.02, 1.08)
+		out:Add(
+			Bits.line(Shape, { { -0.42, 0.08 }, { -0.12, -0.1 }, { 0.2, -0.06 }, { 0.46, 0.16 } }, 0.12, INK),
+			0,
+			1.36,
+			1.12
+		)
 		return whole(make, out)
 	end,
 

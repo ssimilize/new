@@ -619,7 +619,7 @@ return {
 					180
 				)
 			local on = glaze(make, gum:Clone(), 0xFFF3C0)
-			sugar(Shape, gum, on, 5, 0.13, i, function(_, y)
+			sugar(Shape, gum, on, 3, 0.15, i, function(_, y)
 				return y > 0.2
 			end)
 			solid:Add(on, math.cos(a) * 4.85, 0.84, math.sin(a) * 4.85)
@@ -663,7 +663,7 @@ return {
 			{ 3.6, -0.15 },
 			{ 0, 0.4 },
 		}, {
-			sides = 32,
+			sides = 30,
 			smooth = 0,
 			colour = PINK,
 			wave = hem,
@@ -690,34 +690,27 @@ return {
 				):Turn(0, turn, 0)
 			)
 		end
-		-- A string of sugar pearls round the hem, a star on top.
-		Bits.around(18, function(a, i)
-			local w = 5.1 * hem(a, 0.8)
-			solid:Add(
-				Shape.ball(0.46, 1):Soft(180):Paint(if i % 3 == 0 then LEMON else WHITE):Calm(0.6):Minor(),
-				math.cos(a) * w,
-				-0.32,
-				math.sin(a) * w
-			)
-		end)
+		-- A star on top.
 		solid:Add(glaze(make, Bits.badge(Shape, "star", 1.5, LEMON, 0.35)), 0, 3.75, 0)
 		shine(Shape, bell, solid, -2.6, 2.3, 1.1, 38)
-		-- Frilly arms in the middle.
+		-- Fat curly arms in the middle.
 		local arms = Shape.new()
-		Bits.around(5, function(a, i)
+		Bits.around(3, function(a, i)
 			local c, s = math.cos(a), math.sin(a)
 			arms:Add(Shape.tube({
-				{ c * 1.3, 0.2, s * 1.3 },
-				{ c * 1.7, -0.9, s * 1.7 },
-				{ c * 1.1, -1.8, s * 1.1 },
-				{ c * 1.5, -2.6 - 0.3 * (i % 2), s * 1.5 },
+				{ c * 1.35, 0.2, s * 1.35 },
+				{ c * 1.5, -0.9, s * 1.5 },
+				{ c * 1.35, -1.8, s * 1.35 },
+				{ c * 1.75, -2.35, s * 1.75 },
+				{ c * 2.2, -1.95, s * 2.2 },
 			}, function(t)
-				return 0.34 - 0.2 * t
+				return 0.46 - 0.2 * t
 			end, {
-				sides = 5,
+				sides = 6,
 				smooth = 1,
 				cap = "point",
 				colour = if i % 2 == 0 then 0xFFB3E0 else 0xFF7FBE,
+				soft = 180,
 			}))
 		end, 0.3)
 		solid:Add(glaze(make, arms))
@@ -736,7 +729,7 @@ return {
 				Shape,
 				{ { 1.1, -0.2 }, { 1.42, -0.05 }, { 1.4, 0.45 }, { 1.05, 1.1 }, { 0.5, 1.45 }, { 0, 1.5 } },
 				colour,
-				16,
+				14,
 				0,
 				{
 					wave = function(b, t)
@@ -755,22 +748,28 @@ return {
 				0.06
 			)
 			shine(Shape, small, own, -0.6, 1.15, 0.4, 30)
-			for k = -1, 1 do
-				small:Add((Shape.tube({
-					{ k * 0.6, 0, 0.2 * k * k },
-					{ k * 0.65 + 0.2, -0.45, 0.1 },
-					{ k * 0.65 - 0.15, -0.9, 0 },
-					{ k * 0.7 + 0.1, -1.25, 0.1 },
+			-- Three fat arms, each with a round curl at its end: a jellyfish, no insect.
+			Bits.around(3, function(b, k)
+				local c, s = math.cos(b), math.sin(b)
+				local low = -1.15 - 0.12 * (k % 2)
+				small:Add(Shape.tube({
+					{ c * 0.62, 0.1, s * 0.62 },
+					{ c * 0.7, low * 0.5, s * 0.7 },
+					{ c * 0.82, low * 0.92, s * 0.82 },
+					{ c * 1.12, low - 0.1, s * 1.12 },
+					{ c * 1.48, low + 0.02, s * 1.48 },
+					{ c * 1.58, low + 0.38, s * 1.58 },
 				}, function(t)
-					return 0.2 - 0.1 * t
-				end, { sides = 4, smooth = 0, cap = "point", colour = colour })))
-			end
+					return 0.5 - 0.2 * t
+				end, { sides = 6, smooth = 0, cap = "flat", colour = colour, soft = 180 }))
+				small:Add(Shape.ball(0.62, 1):Soft(180):Paint(colour), c * 1.57, low + 0.36, s * 1.57)
+			end, math.pi / 6)
 			solid:Add(own:Turn(0, 90 - math.deg(a), 0), x, -5.6, z)
 			little:Add(shade(small, 0xFFFBE8):Turn(0, 90 - math.deg(a), 0), x, -5.6, z)
 			local rope = Shape.tube(
 				{ { x, -4.2, z }, { x, -2, z }, { x, 0, z } },
 				0.15,
-				{ sides = 5, smooth = 2, colour = WHITE }
+				{ sides = 4, smooth = 2, colour = WHITE }
 			)
 			rope:Split(function(_, y)
 				return math.sin(y * 6)

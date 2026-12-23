@@ -417,33 +417,30 @@ return {
 				0.5,
 				-4.4
 			)
-			-- Cheeks with whiskers, tusks below.
+			-- Two fat pads with whiskers, a thick tusk out of each.
 			solid:Add(
-				Shape.ball(Vector3.new(1.75, 1.35, 1.3), 2, 2.2):Soft(180):Paint(pale),
-				side * 0.78,
-				3.95,
-				1.75
+				Shape.ball(Vector3.new(1.95, 1.5, 1.6), 2, 2.2)
+					:Soft(180)
+					:Paint(pale)
+					:Turn(0, side * 14, side * 8),
+				side * 0.8,
+				4.02,
+				1.85
 			)
 			for k = -1, 1 do
-				solid:Add(
-					Bits.disc(Shape, 0.13, 0.13, 0x5B69B0, 8):Turn(0, side * 26, 0),
-					side * (0.95 + 0.24 * k),
-					3.95 + 0.18 * (k % 2),
-					2.42 - 0.07 * (k + 1)
-				)
 				solid:Add(Bits.line(Shape, {
-					{ side * 1.4, 4 + k * 0.16, 2 },
-					{ side * 2.1, 4.02 + k * 0.3, 2.1 },
-					{ side * 2.7, 3.86 + k * 0.42, 1.9 },
-				}, 0.07, SNOW))
+					{ side * 1.35, 3.95 + k * 0.2, 2.35 },
+					{ side * 2.1, 4 + k * 0.36, 2.45 },
+					{ side * 2.8, 3.8 + k * 0.5, 2.15 },
+				}, 0.09, SNOW))
 			end
 			solid:Add(
 				Shape.tube(
-					{ { side * 0.72, 3.6, 2.3 }, { side * 0.8, 2.7, 2.95 }, { side * 0.68, 1.9, 3.1 } },
+					{ { side * 0.72, 3.7, 2.1 }, { side * 0.8, 2.75, 2.7 }, { side * 0.7, 1.95, 2.8 } },
 					function(t)
-						return 0.27 - 0.17 * t
+						return 0.4 - 0.2 * t
 					end,
-					{ sides = 7, smooth = 2, cap = "round", colour = CREAM }
+					{ sides = 9, smooth = 1, cap = "round", colour = CREAM }
 				)
 			)
 			-- Raised eyebrows: he takes his work seriously.
@@ -466,33 +463,50 @@ return {
 			)
 			Bits.on(walrus, Bits.disc(Shape, 0.6, 0.36, Bits.CHEEK, 14), side * 1.55, 4.55, extra, 0.08)
 		end
-		-- The dryer: a cream ring, a red pipe, a glowing coil inside.
-		local pipe = Bits.open(Shape, {
-			{ 0.92, 0 },
-			{ 0.78, 0.8 },
-			{ 0.86, 1.6, true },
-			{ 1.1, 1.75 },
-			{ 1.1, 2.05 },
-			{ 0.95, 2.12 },
-			{ 0.76, 1.9 },
-			{ 0.68, 1.4 },
+		-- A smile under the nose.
+		solid:Add(Shape.ball(Vector3.new(1.05, 0.72, 0.66), 2, 2.2):Soft(180):Paint(0x34396B), 0, 4.62, 2.5)
+		solid:Add(Bits.disc(Shape, 0.3, 0.17, 0xAEB9F0, 9):Turn(-30, 0, 0), -0.17, 4.83, 2.79)
+		solid:Add(Shape.ball(Vector3.new(0.95, 0.8, 0.9), 2, 2.2):Soft(180):Paint(0xF0607F), 0, 3.3, 2.05)
+		-- The dryer in his flipper: a red barrel with a cream mouth and a warm coil, a handle, its lead to the plug.
+		solid:Add(Shape.tube({ { 1.5, 3.1, 0.7 }, { 2.4, 2.45, 1.4 }, { 3.05, 2.75, 1.75 } }, function(t)
+			return 0.62 - 0.14 * t
+		end, { sides = 9, smooth = 1, cap = "round", flat = 0.72, colour = 0x6377CC }))
+		local gun = Bits.open(Shape, {
+			{ 0, -0.95 },
+			{ 0.55, -0.85 },
+			{ 0.88, -0.35 },
+			{ 0.86, 0.35 },
+			{ 0.6, 1.05 },
+			{ 0.62, 1.5, true },
+			{ 0.8, 1.55 },
+			{ 0.8, 1.9 },
+			{ 0.62, 1.92 },
+			{ 0.5, 1.4 },
 		}, RED, 16, 0)
-		pipe:Paint(function(_, y, _, _, _, _, colour)
-			return if y > 1.98 then CREAM else colour
+		gun:Paint(function(_, y, _, _, _, _, colour)
+			return if y > 1.52 then CREAM elseif y < -0.6 then GOLD else colour
 		end)
-		pipe:Add(Bits.disc(Shape, 1.35, 1.35, 0x3A1420, 16):Turn(-90, 0, 0), 0, 1.45, 0)
-		for _, r in { 0.5, 0.26 } do
-			pipe:Add(
-				Shape.tube(
-					Bits.ring(14, r, true, 1.62),
-					0.07,
-					{ closed = true, sides = 4, smooth = 0, colour = 0xFFA63D }
-				)
-					:Calm(1)
-					:Minor()
+		gun:Add(Bits.disc(Shape, 1.06, 1.06, 0x5A1A2C, 14):Turn(-90, 0, 0), 0, 1.45, 0)
+		gun:Add(
+			Shape.tube(
+				Bits.ring(12, 0.3, true, 1.56),
+				0.09,
+				{ closed = true, sides = 4, smooth = 0, colour = 0xFFA63D }
 			)
-		end
-		solid:Add(pipe:Turn(82, 0, 0), 0, 4.5, 1.8)
+				:Calm(1)
+				:Minor()
+		)
+		gun:Turn(90, 0, 0)
+		gun:Add(
+			Shape.tube(
+				{ { 0, -0.6, -0.1 }, { 0, -1.9, -0.35 } },
+				0.32,
+				{ sides = 8, smooth = 0, cap = "round", colour = RED }
+			)
+		)
+		gun:Add(Bits.badge(Shape, "star", 0.8, GOLD, 0.14):Turn(0, 90, 0), 0.86, 0, 0)
+
+		solid:Add(gun:Turn(-8, 34, 0), 3.2, 4.3, 1.8)
 		-- Curlers: he has done his own hair first.
 		for i = -1, 1 do
 			local curl = Shape.tube(
@@ -513,12 +527,12 @@ return {
 		end
 		-- And the plug.
 		solid:Add(Shape.tube({
-			{ 0.8, 0.3, -4.6 },
-			{ 2.6, 0.16, -4.6 },
-			{ 3.4, 0.16, -3 },
-			{ 4.2, 0.2, -1.4 },
-			{ 4, 0.25, 0.2 },
-		}, 0.12, { sides = 4, smooth = 2, colour = 0x3D4468 }))
+			{ 3, 2.4, 1.3 },
+			{ 3.5, 0.9, 0.7 },
+			{ 4.3, 0.16, -0.9 },
+			{ 4.9, 0.18, -0.2 },
+			{ 4.1, 0.25, 0.3 },
+		}, 0.12, { sides = 4, smooth = 1, colour = 0x3D4468 }))
 		solid:Add(
 			Shape.box(Vector3.new(0.6, 0.5, 0.7), { round = 0.14, steps = 1, colour = 0x3D4468 }),
 			4,
@@ -534,8 +548,8 @@ return {
 		extra:Add(solid)
 		return made(make, walrus, extra, {
 			fur = {
-				many = 90,
-				long = 1.05,
+				many = 78,
+				long = 1.1,
 				wide = 0.62,
 				tip = 0xA9B7F5,
 				where = function(x, y, z)
@@ -595,7 +609,7 @@ return {
 			end, 0xD9B07A)
 			solid:Add(horn)
 			-- Big feet, three toes each.
-			solid:Add(Shape.ball(Vector3.new(2.1, 1.1, 2.5), 4, 2.4):Paint(SKY), side * 1.45, 0.45, 1.15)
+			solid:Add(Shape.ball(Vector3.new(2.1, 1.1, 2.5), 3, 2.4):Paint(SKY), side * 1.45, 0.45, 1.15)
 			for k = -1, 1 do
 				solid:Add(
 					Shape.ball(Vector3.new(0.72, 0.68, 0.74), 2):Paint(0x9AD2FF),
@@ -647,7 +661,7 @@ return {
 			return 0.78 + 0.2 * t
 		end, { sides = 10, smooth = 2, cap = "round", colour = 0xF6FAFF })
 		frost(Shape, arm, 0.55)
-		local hand = Shape.ball(Vector3.new(1.5, 1.1, 1.5), 4):Paint(SKY):Move(0, -0.1, 3.75)
+		local hand = Shape.ball(Vector3.new(1.5, 1.1, 1.5), 3):Paint(SKY):Move(0, -0.1, 3.75)
 		for k = -1, 1 do
 			hand:Add(
 				Shape.ball(Vector3.new(0.56, 0.56, 0.95), 2):Paint(SKY):Turn(0, k * 24, 0),
@@ -1066,68 +1080,77 @@ return {
 	["fluff/decor_sheep"] = star(function(make)
 		-- Feet on the origin.
 		local Shape = make.Shape
-		local skin = 0x5A527E
+		local skin, hoof = 0xFFE3C2, 0x7D70AE
 		local body = Shape.puff(
 			{ { 0, 1.75, 0.1, 1 }, { 0, 1.75, -0.8, 0.95 } },
 			{ detail = 3, blend = 0.3, centre = { 0, 1.75, -0.4 }, colour = SNOW }
 		)
 		wool(Shape, body, 24, 1.08, 3)
 		frost(Shape, body, 0.5)
-		local solid = Shape.ball(Vector3.new(1.2, 1.35, 1.2), 4):Paint(skin):Move(0, 2.25, 1.25)
-		local extra = Shape.new()
-		Bits.on(
-			solid,
-			Bits.face(Shape, 1.12, { mood = "smile", iris = 0xF0A74A, ink = 0x2A2440, cheeks = 0xE58BB5 }),
-			0,
-			2.3,
-			extra,
-			0.04
-		)
+		local solid = Shape.new()
 		for _, side in { -1, 1 } do
-			solid:Add(
-				Shape.ball(Vector3.new(0.85, 0.34, 0.46), 2):Paint(skin):Turn(0, 0, side * -24),
-				side * 0.82,
-				2.42,
-				1.1
-			)
-			solid:Add(
-				Shape.ball(Vector3.new(0.55, 0.16, 0.3), 1):Paint(ROSE):Turn(0, 0, side * -24),
-				side * 0.84,
-				2.39,
-				1.24
-			)
 			for _, z in { -1, 0.5 } do
 				solid:Add(Shape.tube({ { side * 0.45, 0.1, z }, { side * 0.45, 1.2, z } }, function(t)
-					return 0.24 - 0.05 * t
-				end, { sides = 7, cap = "round", colour = skin }))
+					return 0.27 - 0.05 * t
+				end, { sides = 7, cap = "round", colour = hoof }))
 			end
+		end
+		-- A big pale face: that is what one counts.
+		local head = Shape.puff(
+			{ { 0, 0.15, 0, 1.06 }, { 0, -0.36, 0.42, 0.78 } },
+			{ detail = 5, blend = 0.35, centre = { 0, 0, 0.1 }, colour = skin }
+		)
+		local drawn = Shape.new()
+		Bits.on(
+			head,
+			Bits.face(Shape, 1.56, { mood = "smile", iris = 0x8A5BD6, cheeks = false }),
+			0,
+			0.02,
+			drawn,
+			0.04
+		)
+		Bits.on(head, Bits.disc(Shape, 0.34, 0.22, 0xF0708F, 12), 0, -0.02, drawn, 0.09)
+		for _, side in { -1, 1 } do
+			head:Add(
+				Shape.ball(Vector3.new(1, 0.4, 0.52), 2):Soft(180):Paint(0xFFC2C4):Turn(0, 0, side * -22),
+				side * 1.25,
+				0.2,
+				-0.15
+			)
+			Bits.on(head, Bits.disc(Shape, 0.42, 0.27, 0xFF9DB4, 12), side * 0.68, -0.3, drawn, 0.05)
 		end
 		-- Curls between the ears, a collar, a bell.
 		for _, at in
 			{
-				{ 0, 3, 1.1, 0.72 },
-				{ -0.4, 2.86, 1.05, 0.55 },
-				{ 0.4, 2.86, 1.05, 0.55 },
-				{ 0, 2.8, 0.8, 0.8 },
-				{ 0.05, 2.9, 1.5, 0.42 },
+				{ 0, 1.02, 0, 0.95 },
+				{ -0.55, 0.88, 0, 0.75 },
+				{ 0.55, 0.88, 0, 0.75 },
+				{ 0.05, 0.92, 0.5, 0.6 },
+				{ 0, 0.8, -0.6, 1 },
 			}
 		do
-			solid:Add(frost(Shape, Shape.ball(at[4], 2):Paint(SNOW), 0.35), at[1], at[2], at[3])
+			head:Add(frost(Shape, Shape.ball(at[4], 2):Paint(SNOW), 0.35), at[1], at[2], at[3])
 		end
+		Bits.trim(head)
+			:Shade({ top = 0.12, bottom = 0.08, hollow = 0.12, contact = 0.08, fall = 0, warm = 1 })
+		head:Add(drawn)
+		-- She looks at who counts her, whichever way she jumps (the act turns her).
 		solid:Add(
 			Shape.tube(
-				Bits.ring(12, 0.55, true),
-				0.11,
+				Bits.ring(12, 0.68, true),
+				0.13,
 				{ closed = true, sides = 5, smooth = 0, colour = RED }
 			)
 				:Turn(38, 0, 0),
 			0,
 			1.68,
-			1.02
+			1
 		)
-		solid:Add(Shape.ball(0.42, 2):Paint(GOLD), 0, 1.36, 1.6)
+		solid:Add(Shape.ball(0.48, 2):Paint(GOLD), 0, 1.22, 1.72)
 		Bits.trim(solid):Shade()
-		extra:Add(solid)
+		solid:Add(head:Turn(0, -32, 0), -0.1, 2.5, 1.35)
+		local extra = solid:Turn(0, -40, 0)
+		body:Turn(0, -40, 0)
 		return made(make, body, extra)
 	end),
 
@@ -1803,7 +1826,7 @@ return {
 				{ sides = 6, smooth = 2, cap = "round", colour = skin }
 			)
 		)
-		Bits.trim(solid):Shade()
+		Bits.trim(solid):Shade({ warm = 1 })
 		drift(Shape, extra, { { -2.6, 2.2, 2, 0.9 }, { 2.7, 1.9, 1.7 }, { 2.3, -3, 2.2, 1, SKY } })
 		extra:Add(solid)
 		return made(make, body, extra, {
@@ -1821,25 +1844,78 @@ return {
 		})
 	end),
 	["fluff/decor_trunk"] = function(make)
-		-- From the forehead at the origin: down, forward and up.
+		-- Out of the forehead, between the eyes, over the origin: down, and curled up at its end to one side. In rings.
 		local Shape = make.Shape
-		local trunk = Shape.tube({
-			{ 0, 0.2, -0.3 },
-			{ 0, -1.3, 0.9 },
-			{ 0, -1.9, 2.3 },
-			{ 0, -0.8, 3.5 },
-			{ 0, 0.7, 3.7 },
-		}, function(t)
-			-- Rings of soft skin.
-			return 0.78 - 0.32 * t + 0.045 * math.sin(t * 60) + 0.12 * math.max(0, t - 0.9) * 10
-		end, { sides = 12, smooth = 5, cap = "round", colour = 0xC68461 })
-		trunk:Paint(function(_, _, _, _, _, nz, colour)
-			return if nz > 0.55 then 0xE3AE8C else colour
+		local Colour = Shape.Colour
+		local coat = 0xB07452
+		local bones = {
+			{ 0, 0.95, -0.75, 0.62 },
+			{ 0, 0.35, 0, 0.86 },
+			{ 0, -0.7, 0.62, 0.84 },
+			{ 0, -1.9, 1.05, 0.72 },
+			{ 0.15, -2.9, 1.85, 0.62 },
+			{ 0.7, -3.1, 2.95, 0.55 },
+			{ 1.3, -2.3, 3.6, 0.5 },
+			{ 1.5, -1.3, 3.55, 0.56 },
+		}
+		-- The curve through them, then points on it that are equally far apart: every second one is a crease.
+		local fine, long = {}, { 0 }
+		for i = 0, 140 do
+			local at = i / 140 * (#bones - 1)
+			local n = math.min(math.floor(at), #bones - 2)
+			local t = at - n
+			local p, a, b, q =
+				bones[math.max(n, 1)], bones[n + 1], bones[n + 2], bones[math.min(n + 3, #bones)]
+			local row = {}
+			for k = 1, 4 do
+				local bend = (2 * p[k] - 5 * a[k] + 4 * b[k] - q[k]) * t * t
+				local rest = (3 * a[k] - p[k] - 3 * b[k] + q[k]) * t * t * t
+				row[k] = 0.5 * (2 * a[k] + (b[k] - p[k]) * t + bend + rest)
+			end
+			fine[i + 1] = row
+			local old = fine[i]
+			if old then
+				long[i + 1] = long[i]
+					+ math.sqrt((row[1] - old[1]) ^ 2 + (row[2] - old[2]) ^ 2 + (row[3] - old[3]) ^ 2)
+			end
+		end
+		local rows, wide = {}, {}
+		local count, at = 25, 1
+		for i = 0, count - 1 do
+			while at < #fine and long[at] < i / (count - 1) * long[#fine] - 1e-6 do
+				at += 1
+			end
+			local row = fine[at]
+			rows[i + 1] = { row[1], row[2], row[3] }
+			wide[i + 1] = row[4] * (if i > 4 and i < count - 1 and i % 2 == 0 then 0.83 else 1)
+		end
+		local trunk = Shape.tube(rows, wide, { sides = 12, smooth = 0, cap = "round", colour = coat })
+		trunk:Soft(180)
+		local deep = Colour.dark(coat, 0.34)
+		trunk:Paint(function(x, y, z, _, _, _, colour)
+			local best, near = 1e9, 1
+			for i, row in rows do
+				local far = (x - row[1]) ^ 2 + (y - row[2]) ^ 2 + (z - row[3]) ^ 2 - wide[i] ^ 2
+				if far < best then
+					best, near = far, i
+				end
+			end
+			return if near > 5 and near < count and near % 2 == 1 then deep else colour
 		end)
 		-- Two nostrils that look up.
+		local holes = Shape.new()
 		for _, side in { -1, 1 } do
-			trunk:Add(Bits.disc(Shape, 0.22, 0.26, 0x7A4633, 9):Turn(-84, 0, 0), side * 0.2, 1.22, 3.74)
+			local x, z = 1.46 + side * 0.17, 3.58
+			local y, nx, _, nz = trunk:Top(x, z)
+			holes:Add(
+				Bits.disc(Shape, 0.2, 0.27, 0x6A3D30, 9)
+					:Turn(-90 + math.deg(math.asin(nz or 0)), 0, -math.deg(math.asin(nx or 0))),
+				x,
+				(y or -0.8) + 0.03,
+				z
+			)
 		end
+		trunk:Add(holes)
 		return made(make, trunk)
 	end,
 }

@@ -3,8 +3,8 @@
 What a player does with one thumb between two flights. Nothing here is needed, nothing is lost, nothing costs money.
 
 **The hand.** `Toys:Play("toy" | "food", id)`: the camera goes down to the pets, the nearest four come and sit in a half circle, and the
-thing is big before the lens. Kittens: the lens goes close; horses: it steps back.
-- Balls (nine) and a disc: touch the grass and it flies there; the nearest runs, two more run after her, she brings it back and the count
+thing is big before the lens. Whatever of the ranch stands between the lens and the ball is not seen while she plays. Kittens: the lens goes close; horses: it steps back.
+- Balls (nine, two more of the seasons) and a disc: touch the grass and it flies there; the nearest runs, two more run after her, she brings it back and the count
   pops up. Jelly bounces, wool rolls, the balloon and the moon float, a snowball, a paint ball and the bomb burst on whoever stands there.
   Now and then a giant leaps over the fence onto the ball, and everything flies.
 - A feather on a string, a spot of light: pets creep after the finger and pounce.

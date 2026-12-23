@@ -357,7 +357,7 @@ return {
 						Style = "head",
 						On = "card",
 						Align = "left",
-						Size = UDim2.new(1, -196, 1, 0),
+						Size = UDim2.new(1, -206, 1, 0),
 						Text = function()
 							return row(thing()).name
 						end,

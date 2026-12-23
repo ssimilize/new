@@ -1,10 +1,11 @@
 -- Decor of the Painted Forest: a picture book in thick wet paint. What each does: src/client/Acts/painted.luau.
--- Every body is laid in with strokes of several hues (paint): a ladder of tones per colour, and now and then an odd one.
+-- Every body is laid in with few broad strokes in lighter and deeper tones of its own colour (paint); near white on a
+-- coloured body looks like a scratch, so the last step of a ladder is only ever mixed in.
 local Bits = require(script.Parent.Parent.Bits)
 
 local RED, ORANGE, GOLD, GREEN, BLUE, VIOLET = 0xEE5570, 0xF7933F, 0xFFBC2E, 0x62C46F, 0x3F86EA, 0x9468DE
 local ROSE, NIGHT, CREAM, WOOD, SNOW, INK = 0xF2689A, 0x3049AE, 0xFFF1D6, 0xCB8854, 0xFFFFFF, Bits.INK
-local ROCK, STEEL, LINEN = 0x7F93D6, 0xCDD8EE, 0xFFEFC4
+local ROCK, STEEL, LINEN, CLOUD = 0x7F93D6, 0xCDD8EE, 0xFFEFC4, 0xD9E4FF
 local ALL = { RED, ORANGE, GOLD, GREEN, BLUE, VIOLET }
 
 -- What a painter has on the brush for a colour: shadow, middle, light, spark, and two that surprise.
@@ -20,8 +21,9 @@ local LADDER = {
 	[CREAM] = { 0xF6D7B0, 0xFFF1D6, 0xFFFFFF, 0xFFFFFF, 0xB9D8FF, 0xFFC4D0 },
 	[LINEN] = { 0xFFD79E, 0xFFEFC4, 0xFFF6DC, 0xFFFFFF, 0xC4E4FF, 0xFFB8C4 },
 	[WOOD] = { 0x96573F, 0xCB8854, 0xEBB478, 0xFFDDA6, 0xDD7058, 0xF3BE5A },
-	[ROCK] = { 0x4E5DB4, 0x7F93D6, 0xA9C1F3, 0xDDEBFF, 0x9C7BD8, 0x6FC7CF },
-	[STEEL] = { 0x93A3D0, 0xCDD8EE, 0xF1F6FF, 0xFFFFFF, 0xB9B4EC, 0xBFE8F2 },
+	[ROCK] = { 0x4E5DB4, 0x7F93D6, 0x9BB1EA, 0xC4D6FA, 0x9C7BD8, 0x6FC7CF },
+	[STEEL] = { 0xA3B1DA, 0xCDD8EE, 0xDFE8F8, 0xEEF3FC, 0xC2C2EE, 0xC4E0F2 },
+	[CLOUD] = { 0x9DB2F2, 0xD9E4FF, 0xF4F7FF, 0xFFFFFF, 0xC9C4FA, 0xBFE6F8 },
 	[SNOW] = { 0xA6A6A6, 0xDCDCDC, 0xFFFFFF, 0xFFFFFF, 0xB8B8B8, 0xF4F4F4 },
 }
 
@@ -31,7 +33,7 @@ end
 
 --[[
 	A thing in thick paint. face = function(body, out): what is drawn on it afterwards, clean.
-	  strokes (40), size as a share of unit (0.26), seed, drips, flow(x, y, z, nx, ny, nz) -> direction
+	  strokes (22), size as a share of unit (0.26), seed, drips, flow(x, y, z, nx, ny, nz) -> direction
 	  keep = { { x, y, z, r } }: no strokes there     where(x, y, z, nx, ny, nz) -> boolean
 	  tone(x, y, z) -> a colour of the ladder instead of the body's own     late: a shape added without strokes
 ]]
@@ -73,7 +75,7 @@ local function paint(make, shape, face, options)
 			local turn = math.noise(x * wave, y * wave + seed, z * wave) * 3 + 0.5
 			return -nz * math.cos(turn), -math.sin(turn), nx * math.cos(turn)
 		end
-	local spots = canvas:Spots(o.strokes or 40, seed, {
+	local spots = canvas:Spots(o.strokes or 22, seed, {
 		where = function(x, y, z, nx, ny, nz)
 			for _, k in o.keep or {} do
 				if (x - k[1]) ^ 2 + (y - k[2]) ^ 2 + (z - k[3]) ^ 2 < k[4] * k[4] then
@@ -90,34 +92,35 @@ local function paint(make, shape, face, options)
 		local tone
 		if not ladder then
 			tone = vary(own, random() * 2 - 0.8, 0.2)
-		elseif i % 7 == 3 then
-			tone = ladder[5]
-		elseif i % 11 == 5 then
-			tone = ladder[6]
+		elseif i % 9 == 4 then
+			tone = mix(own, ladder[5], 0.4)
 		else
-			local level = 0.42 + 0.3 * at[5] - 0.14 * at[4] + 0.08 * at[6] + 0.62 * (random() - 0.5)
-			tone = ladder[math.clamp(math.ceil(level * 4), 1, 4)]
+			local level = 0.5 + 0.3 * at[5] - 0.14 * at[4] + 0.08 * at[6] + 0.5 * (random() - 0.5)
+			tone = if level < 0.3
+				then mix(own, ladder[1], 0.28)
+				elseif level < 0.6 then mix(own, ladder[3], 0.4)
+				elseif level < 0.86 then mix(own, ladder[3], 0.75)
+				else mix(ladder[3], ladder[4], 0.12)
 		end
 		local dx, dy, dz = flow(at[1], at[2], at[3], at[4], at[5], at[6])
 		local far = math.max(math.sqrt(dx * dx + dy * dy + dz * dz), 1e-6)
 		dx, dy, dz = dx / far, dy / far, dz / far
-		local long, wide = size * (0.75 + 0.6 * random()), size * (0.24 + 0.14 * random())
+		local long, wide = size * (1 + 0.5 * random()), size * (0.46 + 0.2 * random())
 		layer:Add(
 			canvas:Strip(
 				{ at[1] - dx * long / 2, at[2] - dy * long / 2, at[3] - dz * long / 2 },
 				{ dx, dy, dz },
 				long,
 				function(share)
-					return wide
-						* (0.6 + 0.4 * math.sin(math.min(share * 2.4, 1) * 1.57))
-						* (1 - 0.35 * math.max(0, share - 0.6) / 0.4)
+					-- Round at both ends, like a daub of a wide brush.
+					return wide * math.sqrt(math.max(0.08, 1 - (2 * share - 1) ^ 2 * 0.92))
 				end,
 				{
-					cells = { 3, 3 },
+					cells = { 3, 4 },
 					height = size * 0.05,
-					lift = size * 0.025,
-					ragged = 0.8,
-					bristles = 0.12,
+					lift = size * 0.03,
+					ragged = 0.12,
+					bristles = 0.05,
 					colour = tone,
 					turn = (random() - 0.5) * (o.curl or 0.9),
 					seed = i + seed * 100,
@@ -387,7 +390,7 @@ return {
 		late:Add(Shape.ball(0.8, 2):Paint(CREAM), -3.4, 4.35, 1.5)
 		return paint(make, easel, nil, {
 			unit = 6,
-			strokes = 26,
+			strokes = 14,
 			size = 0.2,
 			drips = 2,
 			late = late,
@@ -404,6 +407,25 @@ return {
 		local Shape = make.Shape
 		local canvas = Shape.box(Vector3.new(4.8, 4.8, 0.4), { round = 0.1, steps = 1, colour = CREAM })
 			:Move(0, 2.4, 0)
+		-- What is on it: a sky, a sun in the corner, a meadow, and a pale round place for the face.
+		canvas:Fine(0.85, function(_, _, z)
+			return z > 0.15
+		end)
+		local function front(z, field)
+			return if z > 0.12 then field else -1
+		end
+		canvas:Split(function(x, y, z)
+			return front(z, math.min(2.2 - math.abs(x), 2.2 - math.abs(y - 2.4)))
+		end, BLUE)
+		canvas:Split(function(x, y, z)
+			return front(z, math.min(1.05 + 0.2 * math.sin(x * 2) - y, y - 0.2, 2.2 - math.abs(x)))
+		end, GREEN)
+		canvas:Split(function(x, y, z)
+			return front(z, math.min(0.95 - math.sqrt((x - 1.7) ^ 2 + (y - 4.1) ^ 2), 2.2 - x, 4.6 - y))
+		end, GOLD)
+		canvas:Split(function(x, y, z)
+			return front(z, 1.72 - math.sqrt(x * x * 0.86 + (y - 2.62) ^ 2))
+		end, LINEN)
 		return paint(make, canvas, function(_, out)
 			out:Add(
 				Bits.face(
@@ -417,21 +439,15 @@ return {
 			)
 		end, {
 			unit = 4.8,
-			strokes = 64,
+			strokes = 35,
 			size = 0.24,
 			drips = 3,
 			wet = 0.02,
-			keep = { { 0, 2.65, 0.2, 1.62 } },
-			where = function(_, _, _, _, _, nz)
-				return nz > 0.5
+			keep = { { 0, 2.62, 0.2, 1.95 } },
+			where = function(x, y, _, _, _, nz)
+				return nz > 0.5 and math.abs(x) < 1.85 and y > 0.45 and y < 4.35
 			end,
-			-- A sky that swims around the head, a meadow, a sun in the corner.
-			tone = function(x, y)
-				if (x - 1.75) ^ 2 + (y - 4.15) ^ 2 < 0.75 then
-					return GOLD
-				end
-				return if y < 1.15 + 0.2 * math.sin(x * 2) then GREEN else BLUE
-			end,
+
 			flow = function(x, y)
 				if y < 1.15 then
 					return 1, 0.25 * math.cos(x * 2), 0
@@ -489,7 +505,7 @@ return {
 			end
 		end, {
 			unit = 7,
-			strokes = 58,
+			strokes = 32,
 			size = 0.17,
 			wet = 0.1,
 			where = function(_, y, _, _, ny)
@@ -513,14 +529,11 @@ return {
 	["painted/decor_falls"] = star(function(make)
 		local Shape = make.Shape
 		local rock = Shape.bunch({
-			{ -3.7, 4, -1, 2.5 },
-			{ 3.7, 4.4, -1, 2.6 },
+			{ -3.7, 3.7, -1, 2.4 },
+			{ 3.7, 4, -1, 2.5 },
 			{ -3.5, 1.2, -0.6, 2.6 },
 			{ 3.6, 1.2, -0.6, 2.7 },
-			{ 0, 7.4, -1.5, 2.9 },
-			{ -2.1, 6.4, -1.4, 2.2 },
-			{ 2.2, 6.7, -1.4, 2.2 },
-		}, { detail = 3, colour = ROCK })
+		}, { detail = 4, colour = ROCK })
 		rock:Flat(0)
 		rock:Add(
 			Bits.open(
@@ -552,28 +565,23 @@ return {
 					{ 0.22, high * 0.9 },
 					{ 0, high },
 				}, GREEN, 10, { smooth = 1 }):Bend(side * 14, 0),
-				side * 4,
-				6,
-				-1.2
+				side * 5.1,
+				if side < 0 then 4.6 else 5.2,
+				-1
 			)
 		end
+		-- A happy cloud lies on the rocks; the colours rain out from under it.
+		rock:Add(Shape.puff({
+			{ 0, 8, -0.5, 2.55 },
+			{ -2.6, 6.95, -0.7, 1.85 },
+			{ 2.7, 7.1, -0.7, 1.95 },
+			{ -4.1, 6.3, -0.8, 1.2 },
+			{ 4.2, 6.45, -0.8, 1.2 },
+			{ -1.7, 5.95, 0.5, 1.3 },
+			{ 0, 5.75, 0.8, 1.35 },
+			{ 1.7, 5.95, 0.5, 1.3 },
+		}, { detail = 7, blend = 0.22, centre = { 0, 6.9, -0.4 }, colour = CLOUD }))
 		local late = Shape.new()
-		-- The mouth the paint runs out of, with its upper teeth.
-		late:Add(Bits.disc(Shape, 5.5, 2.5, INK, 24), 0, 6.75, 1.3)
-		late:Add(Bits.disc(Shape, 5.1, 2.1, 0x8E1F3C, 24), 0, 6.75, 1.33)
-		for i = -2, 2 do
-			late:Add(
-				Shape.slab(
-					Shape.Outline.rect(0.62, 0.55 - 0.05 * math.abs(i), 0.12, 1),
-					0.14,
-					{ colour = SNOW }
-				)
-					:Calm(0.8),
-				i * 0.66,
-				7.5 - 0.07 * i * i,
-				1.62
-			)
-		end
 		-- Six ribbons, each with a light and a deep side, waving on their own.
 		for i, colour in ALL do
 			local ladder = LADDER[colour]
@@ -583,12 +591,12 @@ return {
 				colour = colour,
 				at = function(u, v)
 					local drop = math.max(0, v - 0.16) / 0.84
-					local wide = 0.84 * (1 + 0.62 * drop) * (1 + 0.08 * math.sin(i * 3 + v * 16))
+					local wide = 0.95 * (1 + 0.5 * drop) * (1 + 0.08 * math.sin(i * 3 + v * 16))
 					return x * (1 + 0.5 * drop) + (u - 0.5) * wide,
-						7 - 6.2 * drop ^ 1.35,
-						1.3
-							+ 0.75 * math.min(1, v * 4)
-							+ 0.5 * drop
+						6.6 - 5.8 * drop ^ 1.35,
+						0.2
+							+ 1.6 * math.min(1, v * 2.2)
+							+ 0.7 * drop
 							+ 0.24 * math.sin(u * math.pi)
 							+ 0.14 * math.sin(i * 2 + v * 9)
 				end,
@@ -613,10 +621,10 @@ return {
 			end
 			late:Add(ribbon:Soft(180))
 			-- Where it lands it foams in its own colour.
-			for k = 0, 2 do
+			for k = 0, 1 do
 				late:Add(
-					Shape.ball(0.95 - 0.16 * k, 1):Paint(if k == 1 then ladder[4] else ladder[3]):Soft(180),
-					x * 1.52 + (k - 1) * 0.42,
+					Shape.ball(1.05 - 0.2 * k, 1):Paint(if k == 1 then ladder[4] else ladder[3]):Soft(180),
+					x * 1.52 + (k - 0.5) * 0.5,
 					0.86,
 					2.75 + 0.22 * math.sin(k * 3 + i)
 				)
@@ -654,31 +662,29 @@ return {
 		end
 		late:Add(duck:Soft(180):Turn(0, -34, 0), 2.9, 1.02, 3.5)
 		return paint(make, rock, function(body, out)
-			for _, side in { -1, 1 } do
-				Bits.on(
-					body,
-					Bits.eye(Shape, 1.45, { look = { -side * 0.3, -0.8 }, iris = 0x8A5BE8, lash = side }),
-					side * 0.92,
-					8.75,
-					out
-				)
-				Bits.on(body, Bits.disc(Shape, 0.8, 0.5, 0xFFA3C4, 14), side * 2.1, 7.75, out)
-			end
+			Bits.on(
+				body,
+				Bits.face(Shape, 3.3, { iris = 0x8A5BE8, look = { 0, -0.3 }, lash = true, cheeks = 0xFFA3C4 }),
+				0,
+				7.95,
+				out,
+				0.09
+			)
 			for i, at in { { -4.4, 2.4, 0.9 }, { 4.8, 2.2, 0.8 }, { -5.3, 1, 0.7 } } do
 				out:Add(Bits.tuft(Shape, at[3], 0x4FAE52, 5, i), at[1], 0, at[2] + 1)
 			end
 		end, {
 			unit = 9,
-			strokes = 88,
+			strokes = 48,
 			size = 0.19,
 			late = late,
-			keep = { { 0, 8.7, 1, 1.9 }, { 0, 6.6, 1.2, 2.6 }, { 0, 3, 1.5, 2.4 } },
+			keep = { { 0, 7.9, 1.4, 2.5 }, { 0, 3, 1.5, 2.4 } },
 			where = function(_, _, _, _, ny, nz)
 				return nz > -0.25 or ny > 0.7
 			end,
 			-- Around each boulder, like wool on a ball.
 			flow = function(x, y, _, nx, ny, nz)
-				if y > 6 and math.abs(x) > 3.2 then
+				if y > 4.8 and math.abs(x) > 4.6 then
 					return 0.3 * nz, 1, -0.3 * nx
 				end
 				return -nz - 0.4 * ny, 0.5 * nx, nx
@@ -760,7 +766,7 @@ return {
 			end
 		end, {
 			unit = 8,
-			strokes = 74,
+			strokes = 41,
 			size = 0.19,
 			drips = 4,
 			late = late,
@@ -829,7 +835,7 @@ return {
 			out:Add(Bits.face(Shape, 1, { mood = "cat", bead = true }), 0, -6.6, 1.22)
 		end, {
 			unit = 4,
-			strokes = 30,
+			strokes = 16,
 			size = 0.24,
 			drips = 3,
 			late = late,
@@ -893,7 +899,7 @@ return {
 			end
 		end, {
 			unit = 8,
-			strokes = 62,
+			strokes = 34,
 			size = 0.2,
 			drips = 3,
 			late = late,
@@ -1047,7 +1053,7 @@ return {
 			out:Add(Bits.tuft(Shape, 1, GREEN, 6, 2), -2.5, 0, 1.5)
 			out:Add(Bits.flower(Shape, 1, GOLD, ORANGE), 2.7, 0.05, 2.1)
 		end, {
-			strokes = 74,
+			strokes = 41,
 			size = 0.24,
 			drips = 2,
 			late = late,
@@ -1194,7 +1200,7 @@ return {
 			unit = 8,
 			hollow = 0.05,
 			contact = 0.03,
-			strokes = 110,
+			strokes = 61,
 			size = 0.18,
 			drips = 3,
 			late = late,
@@ -1285,7 +1291,31 @@ return {
 			0.4,
 			1.5
 		)
+		-- In the middle of the village the watchtower: the winds are wound around it, on its top the moon lies down to sleep.
+		hill:Add(Bits.open(Shape, {
+			{ 1, 0.7 },
+			{ 0.78, 1.6 },
+			{ 0.62, 3.4 },
+			{ 0.56, 5 },
+			{ 0.62, 5.5 },
+			{ 1, 5.95, true },
+			{ 1.05, 6.3, true },
+			{ 0.85, 6.35 },
+			{ 0, 6.2 },
+		}, VIOLET, 14, 0))
 		local late = Shape.new()
+		for i, y in { 1.75, 3.1, 4.4 } do
+			for turn = 0, 1 do
+				local a = i * 0.9 + turn * math.pi
+				local r = ({ 0.81, 0.69, 0.63 })[i]
+				late:Add(
+					Bits.disc(Shape, 0.36, 0.52, 0xFFE27A, 10):Turn(-5, 90 - math.deg(a), 0),
+					math.cos(a) * r,
+					y,
+					math.sin(a) * r
+				)
+			end
+		end
 		-- Houses with one light on; one of them has a tower.
 		for i, a in { 0.55, 1.05, 2.1, 3.6, 5.3 } do
 			local house = Shape.box(
@@ -1329,9 +1359,13 @@ return {
 			out:Add(Bits.tuft(Shape, 0.8, 0x3E8F62, 5, 1), 4.2, 0, 1.8)
 		end, {
 			unit = 8,
-			strokes = 118,
+			strokes = 65,
 			size = 0.17,
 			late = late,
+			-- The tower stays clean: its strokes would stick out at the windows.
+			where = function(x, y, z)
+				return y < 1.05 or x * x + z * z > 1.8
+			end,
 			curl = 0.7,
 			flow = function(x, y, z, _, ny)
 				if x < -2.4 and y > 1.1 then
@@ -1352,43 +1386,57 @@ return {
 				{ 0x6B8FF0, 0x4C5FD8, 0xBB95F7 },
 			}
 		do
+			-- Up from the grass between the houses, once around the tower, to its top. No end of it hangs in the air.
+			local function wind(t, out)
+				local a = k * 2.1 + t * 5
+				local r = 3.75 - 3.15 * t ^ 0.8 + 0.3 * math.sin(t * math.pi) + (out or 0)
+				return math.cos(a) * r, -0.42 + 5.5 * t ^ 1.15, math.sin(a) * r, a
+			end
 			for lane = -1, 1 do
 				local points = {}
-				local first = if lane == 0 then 0 else 1
-				for i = first, 12 - (lane + 1) // 2 do
-					local t = i / 12
-					local a = k * 2.1 + t * 4.4
-					local r = 3.5 - 2 * t + 0.35 * math.sin(t * math.pi * 2)
-					points[#points + 1] = {
-						math.cos(a) * r,
-						0.4 + t * 5.6 + lane * (0.3 + 0.12 * math.sin(t * math.pi)),
-						math.sin(a) * r,
+				for i = 0, 13 do
+					local t = i / 13
+					local x, y, z = wind(t)
+					points[i + 1] = {
+						x,
+						y + lane * 0.4 * math.sin(math.min(1, 0.16 + t * 2) * math.pi / 2) * (1 - 0.45 * t),
+						z,
 					}
 				end
 				sky:Add(Shape.tube(points, function(t)
-					return 0.21 * math.min(1, 0.12 + 3.2 * t) * math.min(1, 0.1 + 2.6 * (1 - t))
-				end, { sides = 6, smooth = 1, cap = "round", colour = tones[lane + 2], soft = 180 }))
+					return 0.3 * math.min(1, 0.45 + 2.6 * t) * (1 - 0.45 * t)
+				end, { sides = 5, smooth = 1, cap = "flat", colour = tones[lane + 2], soft = 180 }))
 			end
-			for i, t in { 0.25, 0.62 } do
-				local a = k * 2.1 + t * 4.4
-				local r = 3.5 - 2 * t + 0.35 * math.sin(t * math.pi * 2) + 0.2
-				for turn = 0, 1 do
-					sky:Add(
-						spark(Shape, 1.05 - 0.2 * i, if k == 2 then CREAM else GOLD):Turn(
-							0,
-							90 - math.deg(a) + turn * 180,
-							0
-						),
-						math.cos(a) * (r + 0.12 - 0.5 * turn),
-						0.4 + t * 5.6,
-						math.sin(a) * (r + 0.12 - 0.5 * turn)
-					)
-				end
+			for i, t in { 0.3, 0.6 } do
+				local x, y, z, a = wind(t, 0.3)
+				sky:Add(
+					spark(Shape, 1.2 - 0.22 * i, if k == 2 then CREAM else GOLD):Turn(0, 90 - math.deg(a), 0),
+					x,
+					y,
+					z
+				)
 			end
 		end
-		-- The moon sleeps through all of it.
-		local moon = Shape.slab(Shape.Outline.crescent(1.15, 0.45, 14), 0.4, { colour = 0xFFC636 }):Calm(0.6)
-		sky:Add(moon:Turn(0, 0, -20), 0, 6.9, 0)
+		-- The moon sleeps through all of it, on the tower, in a nightcap, a face to each side.
+		local moon = Shape.ball(2.3, 4):Paint(0xFFE9A6)
+		local nap = Shape.new()
+		-- Shut eyes without lashes: from afar those are a tangle.
+		for _, side in { -1, 1 } do
+			Bits.on(moon, Bits.arc(Shape, 0.62, -0.26, 0.065), side * 0.42, 0.14, nap, 0.09, true)
+			Bits.on(moon, Bits.disc(Shape, 0.36, 0.24, 0xFF9F86, 10), side * 0.7, -0.24, nap, 0.05, true)
+		end
+		Bits.on(moon, Bits.arc(Shape, 0.5, -0.2, 0.06), 0, -0.36, nap, 0.09, true)
+		Bits.on(moon, Bits.disc(Shape, 0.34, 0.3, 0xF2CE74, 8), -0.72, 0.52, nap, 0.03)
+		Bits.on(moon, Bits.disc(Shape, 0.22, 0.2, 0xF2CE74, 7), 0.5, -0.72, nap, 0.03)
+		nap:Add(nap:Clone():Turn(0, 180, 0))
+		moon:Add(nap)
+		moon:Add(
+			Shape.tube({ { 0.1, 0.72, 0 }, { 0.35, 1.5, 0 }, { 1.05, 1.75, 0 }, { 1.4, 1.2, 0 } }, function(t)
+				return 0.86 * (1 - t) ^ 0.9 + 0.06
+			end, { sides = 7, smooth = 1, cap = "flat", colour = BLUE, soft = 180 })
+		)
+		moon:Add(Shape.ball(0.42, 1):Soft(180):Paint(SNOW), 1.42, 1.1, 0)
+		sky:Add(moon:Turn(0, 0, 6), 0, 6.4, 0)
 		return {
 			make.Craft.piece(sky:Calm(0.25), "SmoothPlastic", { transparency = 0.04, reflectance = 0.03 }),
 		}
@@ -1495,7 +1543,7 @@ return {
 			)
 		end, {
 			unit = 8,
-			strokes = 84,
+			strokes = 46,
 			size = 0.17,
 			drips = 4,
 			late = late,
@@ -1560,49 +1608,57 @@ return {
 		for i, colour in { ROSE, GOLD, BLUE } do
 			late:Add(Bits.disc(Shape, 0.52, 0.52, colour, 12), -0.75 + (i - 1) * 0.75, 7.35, 0.45)
 		end
-		-- Arms: both hands to its cheeks.
+		-- Arms up, hands wide open: hooray, a rocket!
 		for _, side in { -1, 1 } do
 			late:Add(Shape.tube({
-				{ side * 1.9, 2.7, 0.2 },
-				{ side * 2.75, 3, 1 },
-				{ side * 2.3, 3.5, 1.7 },
-				{ side * 1.42, 3.95, 1.85 },
-			}, 0.2, { sides = 7, smooth = 2, cap = "round", colour = STEEL, soft = 180 }))
-			local hand = Shape.ball(Vector3.new(0.72, 0.95, 0.42), 2):Paint(CREAM)
-			for i = 0, 2 do
+				{ side * 1.75, 3.1, 0.3 },
+				{ side * 2.75, 3.3, 0.75 },
+				{ side * 3.15, 4.3, 0.95 },
+				{ side * 3, 5.1, 0.95 },
+			}, 0.23, { sides = 7, smooth = 2, cap = "round", colour = STEEL, soft = 180 }))
+			local hand = Shape.ball(Vector3.new(0.92, 0.95, 0.5), 2):Paint(CREAM)
+			for i = -1, 1 do
 				hand:Add(
-					Shape.ball(Vector3.new(0.24, 0.6, 0.26), 1):Paint(CREAM):Turn(0, 0, side * (18 - i * 22)),
-					side * (-0.2 + 0.22 * i),
-					0.5,
-					0.02
+					Shape.ball(Vector3.new(0.32, 0.72, 0.34), 1):Paint(CREAM):Turn(0, 0, -i * 24),
+					i * 0.32,
+					0.58 - 0.08 * i * i,
+					0
 				)
 			end
-			late:Add(hand:Soft(180):Turn(0, side * 34, side * 14), side * 1.42, 3.95, 1.78)
+			hand:Add(
+				Shape.ball(Vector3.new(0.32, 0.62, 0.34), 1):Paint(CREAM):Turn(0, 0, side * 66),
+				-side * 0.55,
+				0.06,
+				0
+			)
+			hand:Add(Bits.disc(Shape, 0.4, 0.42, 0xFFB9A8, 10), 0, -0.02, 0.27)
+			late:Add(hand:Soft(180):Turn(0, 0, side * -10), side * 2.98, 5.45, 0.95)
 		end
 		return paint(make, tube, function(body, out)
 			Bits.on(
 				body,
-				Bits.face(
-					Shape,
-					2.05,
-					{ mood = "wow", brows = true, look = { 0, 0.9 }, cheeks = false, iris = 0x4C79DE }
-				),
+				Bits.face(Shape, 2.35, {
+					mood = "laugh",
+					open = true,
+					brows = true,
+					look = { 0, 0.5 },
+					cheeks = 0xFFB3C8,
+					iris = 0x4C79DE,
+				}),
 				0,
-				4.65,
+				4.5,
 				out
 			)
-			-- What it says: only a long, long O.
-			local cover = Bits.disc(Shape, 1.02, 1.5, INK, 22)
-			cover:Add(Bits.disc(Shape, 0.8, 1.24, 0x8E1F3C, 20), 0, 0, 0.03)
-			cover:Add(Bits.disc(Shape, 0.56, 0.5, 0xFF7F96, 14), 0, -0.32, 0.06)
-			Bits.on(body, cover, 0, 3.75, out, 0.2)
 		end, {
-			strokes = 78,
+			strokes = 43,
 			unit = 6,
 			size = 0.21,
 			drips = 3,
 			late = late,
-			keep = { { 0, 4.5, 1.8, 1.5 }, { 0, 3.6, 2, 1 } },
+			keep = { { 0, 4.6, 1.8, 1.7 }, { 0, 3.8, 2, 1.3 } },
+			where = function(_, y)
+				return y < 6.5 -- above it is folded flat
+			end,
 			flow = function(_, _, _, nx, _, nz)
 				return -nz, -0.25, nx
 			end,
@@ -1624,7 +1680,7 @@ return {
 		return paint(make, foot, function(_, out)
 			out:Add(Bits.flower(Shape, 0.9, GOLD), -2.5, 0.05, 2.6)
 			out:Add(Bits.tuft(Shape, 0.8, GREEN, 5, 2), 3.1, 0, 1.6)
-		end, { strokes = 56, size = 0.24, unit = 4.4, wet = 0.08, flow = whirl(0, 0, 0.1) })
+		end, { strokes = 31, size = 0.24, unit = 4.4, wet = 0.08, flow = whirl(0, 0, 0.1) })
 	end,
 
 	-- A chameleon who wants to look like you.
@@ -1707,7 +1763,7 @@ return {
 			end
 		end, {
 			unit = 7,
-			strokes = 38,
+			strokes = 21,
 			size = 0.2,
 			flow = function(_, _, _, nx, ny, nz)
 				return 0.3 * ny, 0.3 * nz - 0.2 * nx, 1 - 0.6 * math.abs(nz)
@@ -1800,7 +1856,7 @@ return {
 		late:Add(Bits.disc(Shape, 0.1, 0.16, INK, 7), 0.7, 2.46, 5.31)
 		late:Add(Bits.disc(Shape, 0.1, 0.16, INK, 7), 0.92, 2.46, 5.3)
 		return paint(make, branch, nil, {
-			strokes = 34,
+			strokes = 19,
 			unit = 5,
 			size = 0.22,
 			late = late,
@@ -1870,7 +1926,7 @@ return {
 			out:Add(Bits.tuft(Shape, 0.9, GREEN, 6, 3), -2.9, 0, 1.6)
 		end, {
 			unit = 6.4,
-			strokes = 96,
+			strokes = 53,
 			size = 0.2,
 			drips = 2,
 			late = late,

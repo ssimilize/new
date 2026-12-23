@@ -79,10 +79,11 @@ Things of neighbours are built within 105 studs and dropped beyond 135, 30 of ea
 
 | World | Triangles | World | Triangles |
 |---|---|---|---|
-| toon | 59,587 | painted | 58,605 |
-| jelly | 59,887 | film | 59,647 |
-| clay | 59,949 | fluff | 59,889 |
-| plush | 59,941 | moon | 59,357 |
-| foil | 59,920 | | |
+| toon | 59,889 | film | 59,945 |
+| jelly | 59,849 | fluff | 59,952 |
+| clay | 59,743 | moon | 59,137 |
+| plush | 59,923 | lantern (season) | 59,056 |
+| foil | 58,804 | spring (season) | 55,850 |
+| painted | 55,539 | | |
 
 40 things on the grass cost about 1 ms a frame in the mock on this PC, the engine is several times faster.

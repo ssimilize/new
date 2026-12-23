@@ -2037,7 +2037,7 @@ return {
 				{ { 0, 0.55 }, { 0.3, 0.4 }, { 0.42, 0 }, { 0.26, -0.45 }, { 0, -0.65 } },
 				{ sides = 9, smooth = 0, colour = 0xC07A44, soft = 180 }
 			)
-			for k = -1, 1 do
+			for k = -1, 0 do
 				cone:Add(
 					Shape.tube(
 						ring(8, 0.4 - 0.1 * math.abs(k), true, k * 0.26),
@@ -2060,20 +2060,14 @@ return {
 		on:Add(felt(Shape, "heart", 1.15, HONEY, 0.3), 0, 8.95, 1.62)
 		-- The dial.
 		on:Add(
-			open(
-				Shape,
-				{ { 0, 0.34 }, { 1.62, 0.34 }, { 1.7, 0.4 }, { 1.9, 0.34 }, { 1.95, 0 } },
-				CREAM,
-				30,
-				0
-			):Turn(90, 0, 0),
+			open(Shape, { { 0, 0.34 }, { 1.96, 0.34 }, { 2.08, 0 } }, CREAM, 30, 0):Turn(90, 0, 0),
 			0,
 			4,
 			1.35
 		)
 		on:Add(
 			Shape.tube(
-				ring(28, 1.84),
+				ring(28, 1.98),
 				0.14,
 				{ closed = true, smooth = 0, sides = 4, colour = HONEY, soft = 180 }
 			),
@@ -2085,38 +2079,31 @@ return {
 			local big = if i % 3 == 1 then 0.32 else 0.17
 			on:Add(
 				Bits.disc(Shape, big, big, if i % 3 == 1 then RED else 0x8A5FD8, 9),
-				math.sin(a) * 1.42,
-				4 + math.cos(a) * 1.42,
+				math.sin(a) * 1.66,
+				4 + math.cos(a) * 1.66,
 				1.71
 			)
 		end)
-		-- What it thinks of it: flat, under the hands.
-		for _, side in { -1, 1 } do
-			on:Add(
-				Bits.eye(Shape, 0.62, { look = { 0.6, 0.35 }, iris = 0x8A5FD8, lid = false }),
-				side * 0.5,
-				4.3,
-				1.7
-			)
-			local lid = Shape.new()
-			local middle = lid:Vertex(0, 0.08, 0)
-			for i = 0, 8 do
-				local a = i / 8 * math.pi
-				lid:Vertex(math.cos(a) * 0.36, 0.08 + math.sin(a) * 0.36, 0)
-			end
-			for i = 1, 8 do
-				lid:Triangle(middle, middle + i, middle + i + 1, Shape.Colour.of(0xF2CFA0), -1, 0)
-			end
-			on:Add(lid:Calm(0.9), side * 0.5, 4.3, 1.79)
-			on:Add(Bits.disc(Shape, 0.8, 0.07, INK, 8), side * 0.5, 4.39, 1.795)
-			on:Add(Bits.disc(Shape, 0.4, 0.25, 0xFF9FB0, 12), side * 0.92, 3.75, 1.71)
-		end
-		on:Add(
-			Bits.line(Shape, { { -0.34, -0.06 }, { 0, 0.02 }, { 0.34, -0.1 } }, 0.08, INK):Scale(1, 1, 0.4),
-			0,
-			3.42,
-			1.72
-		)
+		-- What it thinks of it: on a cushion of its own in the middle, and the hands run behind that.
+		local head = open(Shape, {
+				{ 0, 0.52 },
+				{ 0.56, 0.48 },
+				{ 0.83, 0.3 },
+				{ 0.93, 0.08 },
+				{ 0.88, 0 },
+			}, FELT, 22, 0)
+			:Soft(180)
+			:Turn(90, 0, 0)
+			:Move(0, 4, 1.98)
+		face(Shape, head, on, 0, 4.17, 0.6, {
+			look = { 0.5, 0.2 },
+			iris = 0x8A5FD8,
+			lid = 0xF2B98A,
+			mood = "flat",
+			apart = 0.62,
+			drop = 0.95,
+		})
+		on:Add(head)
 		-- The door of the cuckoo with a balcony.
 		on:Add(Bits.arch(Shape, 1.9, 1.95, 0.3, HONEY), 0, 5.92, 1.3)
 		on:Add(Bits.arch(Shape, 1.55, 1.7, 0.2, 0x4A2E70), 0, 6.02, 1.42)
@@ -2151,17 +2138,17 @@ return {
 		return plush(make, house, shade(make, on), { unit = 7 })
 	end),
 	["plush/decor_hand"] = function(make)
-		-- Points up from the origin, one stud long.
+		-- Points up from the origin, a stud and a half long: what is under the face is not seen.
 		local Shape = make.Shape
 		local hand = Shape.slab({
-			{ 0, 1.1 },
-			{ -0.2, 0.78 },
-			{ -0.08, 0.8 },
-			{ -0.07, 0 },
+			{ 0, 1.68 },
+			{ -0.27, 1.32 },
+			{ -0.11, 1.34 },
+			{ -0.1, 0 },
 			{ 0, -0.1 },
-			{ 0.07, 0 },
-			{ 0.08, 0.8 },
-			{ 0.2, 0.78 },
+			{ 0.1, 0 },
+			{ 0.11, 1.34 },
+			{ 0.27, 1.32 },
 		}, 0.12, { round = 0.03, steps = 1, colour = RED })
 		hand:Add(dome(Shape, 0.26, 0.26, 0.1, HONEY, 10), 0, 0, 0.05)
 		return { make.Craft.piece(hand, "SmoothPlastic") }

@@ -362,7 +362,8 @@ return {
 									up + 0.3 * math.abs(math.sin(share * 12)),
 									1.4
 								)
-								* CFrame.Angles(0, side * math.pi / 2, 0)
+								-- Body and head lie 40 and 72 degrees off in the recipe: both ways she shows her face.
+								* CFrame.Angles(0, math.rad(if side > 0 then 90 else 30), 0)
 						)
 					end, function()
 						p:Kick("sheep", "fat", -0.2)

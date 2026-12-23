@@ -5,6 +5,7 @@ local Bits = require(script.Parent.Parent.Bits)
 local PINK, GOLD, SILVER, CYAN, GREEN, VIOLET = 0xFF6AB0, 0xFFC638, 0xE6EDFA, 0x3FD2FF, 0x4BEBA2, 0xA874FF
 local RED, WHITE, ORANGE, INK, CREAM = 0xFF6470, 0xFFFFFF, 0xFFA544, Bits.INK, Bits.CREAM
 local WARM, NIGHT, DUCK = 0xFFD966, 0x2A1C6E, 0xFFE83D
+local FRAME = 0x6A2CE2 -- the ferris wheel: one strong colour, so that its cars are what is colourful
 
 -- What each colour turns to in the dark line of the mirrored horizon: its own deep tone, never grey or brown.
 local DEEP = {
@@ -18,6 +19,7 @@ local DEEP = {
 	[RED] = 0xC41650,
 	[WHITE] = 0xB4BCEB,
 	[ORANGE] = 0xE0541C,
+	[FRAME] = 0x4313B4,
 }
 
 local open, pot = Bits.open, Bits.pot
@@ -94,6 +96,7 @@ local function sticker(Shape, kind, size, colour, thick)
 end
 
 -- Light on foil. cut = false: only the soft run of light, for small things; line: where the horizon lies;
+-- pale: how white the top gets (0.55);
 -- glint = "streak" along a sausage, a number = size of the window of light, false = none.
 local function skin(make, shape, options)
 	local o = options or {}
@@ -105,7 +108,11 @@ local function skin(make, shape, options)
 	local function above(_, _, _, nx, ny, nz, colour)
 		-- Bright on top, a little deeper on the side away from the light.
 		local far = 0.3 * math.clamp(0.55 * nx - 0.45 * nz - 0.2 * ny, 0, 1)
-		return mix(mix(colour, deep(colour), far), WHITE, 0.55 * math.clamp((ny - 0.05) / 0.95, 0, 1) ^ 1.3)
+		return mix(
+			mix(colour, deep(colour), far),
+			WHITE,
+			(o.pale or 0.55) * math.clamp((ny - 0.05) / 0.95, 0, 1) ^ 1.3
+		)
 	end
 	local line = o.line or -0.24
 	local function below(_, _, _, _, ny, _, colour)
@@ -1510,22 +1517,24 @@ return {
 	["foil/decor_ferris"] = star(function(make)
 		local Shape = make.Shape
 		local stand = Shape.new()
-		for _, z in { -1.75, 1.75 } do
+		for _, z in { -2.1, 2.1 } do
 			for _, side in { -1, 1 } do
-				stand:Add(skin(
-					make,
-					chain(Shape, {
-						{ side * 0.15, 8, z },
-						{ side * 1.9, 4.5, z * 1.1 },
-						{ side * 3.7, 0.7, z * 1.22 },
-					}, 0.5, { VIOLET, PINK }, 9),
-					{ cut = false, soft = 180 }
-				))
 				stand:Add(
-					skin(make, Shape.ball(Vector3.new(1.5, 1, 1.4), 3, 2.4):Paint(CYAN), { cut = false }),
+					skin(
+						make,
+						sausage(Shape, { side * 0.2, 8, z }, { side * 3.7, 0.7, z * 1.16 }, 0.46, SILVER, 10),
+						{ cut = false, soft = 180 }
+					)
+				)
+				stand:Add(
+					skin(
+						make,
+						Shape.ball(Vector3.new(1.6, 1.1, 1.4), 3, 2.4):Paint(GOLD),
+						{ cut = false, soft = 180 }
+					),
 					side * 3.8,
-					0.6,
-					z * 1.22
+					0.62,
+					z * 1.2
 				)
 			end
 			stand:Add(tin(make, Shape.ball(1.3, 2):Paint(GOLD)), 0, 8, z)
@@ -1535,95 +1544,88 @@ return {
 			stand:Add(
 				skin(
 					make,
-					Shape.box(Vector3.new(9.2, 0.72, 0.9), { round = 0.34, steps = 2, colour = PINK })
-						:Move(0, 0.36, side * 2.15),
-					{ cut = false }
+					Shape.box(Vector3.new(9.2, 0.76, 0.95), { round = 0.36, steps = 2, colour = FRAME })
+						:Move(0, 0.38, side * 2.45),
+					{ cut = false, pale = 0.25 }
 				)
 			)
 			stand:Add(
 				skin(
 					make,
-					Shape.box(Vector3.new(0.9, 0.72, 4.6), { round = 0.34, steps = 2, colour = PINK })
-						:Move(side * 4.4, 0.36, 0),
-					{ cut = false }
+					Shape.box(Vector3.new(0.95, 0.76, 5.2), { round = 0.36, steps = 2, colour = FRAME })
+						:Move(side * 4.4, 0.38, 0),
+					{ cut = false, pale = 0.25 }
 				)
 			)
 		end
 		local face = Shape.new()
 		face:Add(
-			Shape.slab(Shape.Outline.rect(8.4, 3.6, 0.2, 1), 0.08, { colour = 0x7A4BD8 })
+			Shape.slab(Shape.Outline.rect(8.4, 4.4, 0.2, 1), 0.08, { colour = 0xC9B4FF })
 				:Turn(-90, 0, 0)
 				:Minor(),
 			0,
 			0.06,
 			0
 		)
-		for i = -2, 2 do
-			face:Add(sticker(Shape, "star", 0.68, if i % 2 == 0 then GOLD else CYAN), i * 1.35, 0.38, 2.6)
+		for i = -1, 1 do
+			face:Add(sticker(Shape, "star", 0.8, GOLD), i * 1.9, 0.4, 2.95)
 		end
 		litter(Shape, face, 4.6, 7, 6)
-		local list = {}
-		for i = 0, 5 do
-			table.insert(list, { -2.6 + i * 1.04, 0.76, 2.2 })
-		end
-		return done(make, stand, face, { points = list, size = 0.34 })
+		return done(make, stand, face)
 	end),
 	["foil/decor_ferris_wheel"] = star(function(make)
 		-- Turns around z at the origin.
 		local Shape = make.Shape
 		local wheel = Shape.new()
-		for _, z in { -1, 1 } do
-			local ring =
-				Shape.tube(Bits.ring(36, 5.4), 0.27, { closed = true, sides = 6, smooth = 0, colour = GOLD })
-			facet(ring, function(x, y)
-				return if math.floor((math.atan2(y, x) / math.pi + 1) * 18) % 6 < 3 then GOLD else RED
-			end)
-			wheel:Add(skin(make, ring, { cut = false }), 0, 0, z)
+		-- Two rims and six fat spokes in front: no more, or the cars get lost behind it.
+		for _, z in { -1.55, 1.55 } do
+			local ring = Shape.tube(
+				Bits.ring(40, 5.4),
+				if z > 0 then 0.34 else 0.26,
+				{ closed = true, sides = if z > 0 then 8 else 6, smooth = 0, colour = FRAME }
+			)
+			wheel:Add(skin(make, ring, { cut = false, soft = 180, pale = 0.25 }), 0, 0, z)
 		end
-		local inner =
-			Shape.tube(Bits.ring(24, 3.1), 0.14, { closed = true, sides = 5, smooth = 0, colour = PINK })
-		wheel:Add(skin(make, inner, { cut = false }), 0, 0, 1)
 		local list = {}
-		Bits.around(6, function(a, i)
+		Bits.around(6, function(a)
 			local x, y = math.cos(a), math.sin(a)
-			for _, z in { -1, 1 } do
-				wheel:Add(
-					skin(
-						make,
-						sausage(
-							Shape,
-							{ x * 1.1, y * 1.1, z },
-							{ x * 5.3, y * 5.3, z },
-							0.26,
-							if i % 2 == 0 then CYAN else VIOLET,
-							if z > 0 then 6 else 5
-						),
-						{ cut = false }
-					)
+			wheel:Add(
+				skin(
+					make,
+					Shape.tube({ { x * 0.9, y * 0.9, 1.6 }, { x * 5.3, y * 5.3, 1.55 } }, function(t)
+						return 0.5 - 0.16 * t
+					end, { sides = 10, smooth = 1, cap = "flat", colour = FRAME, soft = 180 }),
+					{ cut = false, soft = 180, pale = 0.25 }
 				)
-			end
+			)
 			wheel:Add(
 				tin(
 					make,
-					Bits.post(Shape, { x * 5.4, y * 5.4, -1.25 }, { x * 5.4, y * 5.4, 1.25 }, 0.18, SILVER, 6)
+					Bits.post(Shape, { x * 5.4, y * 5.4, -1.8 }, { x * 5.4, y * 5.4, 1.8 }, 0.2, GOLD, 8)
 				)
 			)
-			for k = 1, 3 do
-				local b = a + k * math.pi / 12
-				table.insert(list, { math.cos(b) * 5.42, math.sin(b) * 5.42, 1.3 })
+			wheel:Add(tin(make, Shape.ball(Vector3.new(1, 1, 0.5), 2):Paint(GOLD)), x * 5.4, y * 5.4, 1.85)
+			for k = 1, 2 do
+				local b = a + k * math.pi / 9
+				table.insert(list, { math.cos(b) * 5.4, math.sin(b) * 5.4, 1.92 })
 			end
-			-- A star half way out, between the spokes.
-			local c = a + math.pi / 6
-			wheel:Add(
-				sticker(Shape, "star", 0.95, GOLD):Turn(0, 0, i * 25),
-				math.cos(c) * 3.1,
-				math.sin(c) * 3.1,
-				1.1
-			)
 		end)
-		wheel:Add(skin(make, Bits.post(Shape, { 0, 0, -2 }, { 0, 0, 2 }, 0.42, VIOLET, 10), { cut = false }))
+		wheel:Add(
+			skin(
+				make,
+				Bits.post(Shape, { 0, 0, -2.6 }, { 0, 0, 2.6 }, 0.42, GOLD, 10),
+				{ cut = false, soft = 180 }
+			)
+		)
+		wheel:Add(
+			skin(
+				make,
+				Bits.post(Shape, { 0, 0, 1.2 }, { 0, 0, 2 }, 1.15, FRAME, 18),
+				{ cut = false, pale = 0.25 }
+			)
+		)
 		-- The hub goes round all day: its eyes too.
-		local hub = pillow(make, starline(4.1), 0.72, PINK, { step = 0.34, rim = 0.2 })
+		local hub = pillow(make, starline(4.1), 0.72, GOLD, { step = 0.34, rim = 0.2 })
 		local dizzy = Shape.new()
 		for _, side in { -1, 1 } do
 			dizzy:Add(Bits.disc(Shape, 1, 1.12, INK, 20), side * 0.56, 0.2, 0)
@@ -1656,8 +1658,14 @@ return {
 			0.02
 		)
 		Bits.on(hub, dizzy, 0, 0, hub, 0.07)
-		wheel:Add(hub, 0, 0, 1.75)
-		return done(make, wheel, nil, { points = list, size = 0.42 }, { contact = 0.12 })
+		wheel:Add(hub, 0, 0, 2.72)
+		return done(
+			make,
+			wheel,
+			nil,
+			{ points = list, size = 0.5, colours = { 0xFFE38A, 0xFFF3C4, 0xFFD24A } },
+			{ contact = 0.12 }
+		)
 	end),
 	["foil/decor_gondola"] = function(make)
 		-- Hangs from the origin. White and grey: the row gives it its colour.
@@ -1716,7 +1724,8 @@ return {
 			0.05
 		)
 		car:Add(face)
-		return { make.Craft.piece(car, "SmoothPlastic", { reflectance = 0.05 }) }
+		-- Narrow enough to swing between the rims.
+		return { make.Craft.piece(car:Scale(0.88, 1, 0.88), "SmoothPlastic", { reflectance = 0.05 }) }
 	end,
 
 	-- Rockets in a crate. One of them is shy; the crate finds that funny.
