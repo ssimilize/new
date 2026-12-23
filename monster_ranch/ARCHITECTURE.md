@@ -8,7 +8,7 @@ take proven engine code from it, never its rules, screens or look, and never edi
 
 | Folder | What | Lands in Roblox as |
 |---|---|---|
-| `packages/` | pure libraries both sides use: Bin, Pool, Signal, T, Rng, TableUtil, Num, Ease, Spring, Text, Contracts | `ReplicatedStorage.Packages` |
+| `packages/` | pure libraries both sides use: Bin, Pool, Signal, T, Rng, TableUtil, Live, Providers, Contracts, MemoryBudget, Num, Ease, Spring, Text | `ReplicatedStorage.Packages` |
 | `content/` | data that more than one system reads: worlds, pet lines, foods, materials, release switches | `ReplicatedStorage.Content` |
 | `core/server/` | the server kernel: lifecycle, saves, network, state, bus, adapters to Roblox services | `ServerScriptService.Core` |
 | `core/client/` | the client kernel, the UI kit, the stage (camera, effects, sound, celebrations), pet bodies, world building | `StarterPlayerScripts.Core` |
@@ -102,7 +102,7 @@ return {
 Client `ctx`: `Net:Request(action, args) -> ok, data or reason`, `Net:On(event, fn)`, `Store:Get / Watch(path)`,
 `Use(path)` (the same as a live UI value), `Cue:Publish / Subscribe`, `Router`, `UI` (the kit), `Stage` (camera, effects,
 sound, celebrations), `Critters` (pet bodies), `World` (building), `Get(name)` (another client system), `Now()`,
-`OnStep(fn, { hz?, name })` (the only way to run something every frame), `Bin` (everything you create goes in here).
+`OnStep(fn, { hz?, name })` (the only way to run something every frame), `StepCosts()`, `Bin` (everything you create goes in here).
 
 The client shows and asks. It never decides what a player gets.
 

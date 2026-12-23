@@ -10,9 +10,9 @@
 		interval = 10,
 		onBreach = function(b) warn(b.key, b.valueMb, b.budgetMb) end, -- once per breach
 	})
-	mb:start()   mb:report()   mb:stop()
+	mb:Start()   mb:Report()   mb:Stop()
 
-	A breach is reported again only after the value has gone back under its budget. `check(sample)`
+	A breach is reported again only after the value has gone back under its budget. `Check(sample)`
 	is pure (no Roblox API), so specs drive it in Lune with hand-made samples. Tag numbers need
 	Stats.MemoryTrackingEnabled; when it is off, tags are skipped (no warning spam) and only the
 	total and the Luau heap are sampled.
@@ -35,11 +35,11 @@ export type Options = {
 	sampler: (() -> Sample)?, -- default reads Stats; specs pass their own
 }
 export type MemoryBudget = {
-	check: (self: MemoryBudget, sample: Sample) -> { Breach },
-	sampleNow: (self: MemoryBudget) -> { Breach },
-	start: (self: MemoryBudget) -> (),
-	stop: (self: MemoryBudget) -> (),
-	report: (self: MemoryBudget) -> Report,
+	Check: (self: MemoryBudget, sample: Sample) -> { Breach },
+	SampleNow: (self: MemoryBudget) -> { Breach },
+	Start: (self: MemoryBudget) -> (),
+	Stop: (self: MemoryBudget) -> (),
+	Report: (self: MemoryBudget) -> Report,
 }
 
 local MemoryBudget = {}
@@ -108,7 +108,7 @@ function MemoryBudget.new(opts: Options): MemoryBudget
 		end
 	end
 
-	function self:check(sample: Sample): { Breach }
+	function self:Check(sample: Sample): { Breach }
 		local out: { Breach } = {}
 		report.samples += 1
 		report.sample = sample
@@ -123,20 +123,20 @@ function MemoryBudget.new(opts: Options): MemoryBudget
 		return out
 	end
 
-	function self:sampleNow(): { Breach }
+	function self:SampleNow(): { Breach }
 		if sampler == nil then
 			sampler = robloxSampler(budgets)
 		end
-		return self:check((sampler :: () -> Sample)())
+		return self:Check((sampler :: () -> Sample)())
 	end
 
-	function self:start()
+	function self:Start()
 		if thread then
 			return
 		end
 		thread = task.spawn(function()
 			while true do
-				local ok, err = pcall(self.sampleNow, self)
+				local ok, err = pcall(self.SampleNow, self)
 				if not ok then
 					warn("MemoryBudget: sample failed: " .. tostring(err))
 				end
@@ -145,14 +145,14 @@ function MemoryBudget.new(opts: Options): MemoryBudget
 		end)
 	end
 
-	function self:stop()
+	function self:Stop()
 		if thread then
 			task.cancel(thread)
 			thread = nil
 		end
 	end
 
-	function self:report(): Report
+	function self:Report(): Report
 		return report
 	end
 

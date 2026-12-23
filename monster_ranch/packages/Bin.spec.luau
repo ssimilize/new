@@ -1,51 +1,52 @@
---!strict
-local spec = require("@lib/spec")
-local Bin = require("./Bin")
-local Signal = require("./Signal") -- connections are one of the things a Bin cleans
+-- Bin: cleans everything it was given, once, newest first.
+return function(t)
+	local Bin = t.Package("Bin")
+	local Signal = t.Package("Signal")
 
-local describe, it, expect = spec.describe, spec.it, spec.expect
+	local describe, it, expect = t.describe, t.it, t.expect
 
-describe("Bin", function()
-	it("cleans functions, connections, threads and destroyables, newest first", function()
-		local log = {}
-		local bin = Bin.new()
-		bin:add(function()
-			table.insert(log, "fn")
+	describe("Bin", function()
+		it("cleans functions, connections, threads and destroyables, newest first", function()
+			local log = {}
+			local bin = Bin.new()
+			bin:Add(function()
+				table.insert(log, "fn")
+			end)
+			local signal = Signal.new()
+			local conn = bin:Add(signal:Connect(function() end))
+			local co = bin:Add(coroutine.create(function()
+				coroutine.yield()
+			end))
+			coroutine.resume(co)
+			bin:Add({
+				Destroy = function()
+					table.insert(log, "Destroy")
+				end,
+			})
+			bin:Destroy()
+			expect(log).toEqual({ "Destroy", "fn" })
+			expect(conn.Connected).toBe(false)
+			expect(coroutine.status(co)).toBe("dead")
+			expect(bin:Count()).toBe(0)
 		end)
-		local signal = Signal.new()
-		local conn = bin:add(signal:connect(function() end))
-		local co = bin:add(coroutine.create(function()
-			coroutine.yield()
-		end))
-		coroutine.resume(co)
-		bin:add({
-			Destroy = function()
-				table.insert(log, "Destroy")
-			end,
-		})
-		bin:destroy()
-		expect(log).toEqual({ "Destroy", "fn" })
-		expect(conn.connected).toBe(false)
-		expect(coroutine.status(co)).toBe("dead")
-		expect(bin:count()).toBe(0)
-	end)
 
-	it("keeps cleaning when one item errors", function()
-		local cleaned = false
-		local bin = Bin.new()
-		bin:add(function()
-			cleaned = true
+		it("keeps cleaning when one item errors", function()
+			local cleaned = false
+			local bin = Bin.new()
+			bin:Add(function()
+				cleaned = true
+			end)
+			bin:Add(function()
+				error("bad cleanup")
+			end)
+			bin:Destroy()
+			expect(cleaned).toBe(true)
 		end)
-		bin:add(function()
-			error("bad cleanup")
-		end)
-		bin:destroy()
-		expect(cleaned).toBe(true)
-	end)
 
-	it("rejects values it cannot clean", function()
-		expect(function()
-			Bin.new():add(5 :: any)
-		end).toThrow("cannot clean")
+		it("rejects values it cannot clean", function()
+			expect(function()
+				Bin.new():Add(5 :: any)
+			end).toThrow("cannot clean")
+		end)
 	end)
-end)
+end

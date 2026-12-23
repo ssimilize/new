@@ -1,42 +1,35 @@
 --!strict
 --[[
 	Pool: reuse objects or Instances instead of creating and destroying them (bullets, popups, rows).
-	`max` is a hard cap on objects alive at once (in use + idle): acquire() returns nil at the cap
+	`max` is a hard cap on objects alive at once (in use + idle): Acquire() returns nil at the cap
 	instead of growing. `prewarm` creates that many up front so the first burst does not allocate.
-	Memory: holds at most `max` objects; destroy() frees every idle one and any released later.
+	Memory: holds at most `max` objects; Destroy() frees every idle one and any released later.
 	Pure Luau: `create`/`reset`/`free` decide what an object is, so specs run it in Lune.
 
 	local pool = Pool.new({ create = makePopup, reset = hide, max = 30, prewarm = 10 })
-	local p = pool:acquire()   ...   pool:release(p)   pool:destroy()
+	local p = pool:Acquire()   ...   pool:Release(p)   pool:Destroy()
 ]]
 
 export type Options<T> = {
 	create: () -> T,
 	reset: ((T) -> ())?, -- called on release, before the object goes idle
-	free: ((T) -> ())?, -- called when the pool drops an object (default: Destroy/destroy if present)
+	free: ((T) -> ())?, -- called when the pool drops an object (default: Destroy if present)
 	max: number,
 	prewarm: number?,
 }
 
 export type Pool<T> = {
-	acquire: (self: Pool<T>) -> T?,
-	release: (self: Pool<T>, obj: T) -> (),
-	stats: (self: Pool<T>) -> { idle: number, inUse: number, max: number },
-	destroy: (self: Pool<T>) -> (),
+	Acquire: (self: Pool<T>) -> T?,
+	Release: (self: Pool<T>, obj: T) -> (),
+	Stats: (self: Pool<T>) -> { idle: number, inUse: number, max: number },
+	Destroy: (self: Pool<T>) -> (),
 }
 
 local Pool = {}
 
 local function defaultFree(obj: any)
-	local kind = typeof(obj)
-	if kind == "Instance" then
+	if typeof(obj) == "Instance" or (type(obj) == "table" and type(obj.Destroy) == "function") then
 		obj:Destroy()
-	elseif kind == "table" then
-		if type(obj.Destroy) == "function" then
-			obj:Destroy()
-		elseif type(obj.destroy) == "function" then
-			obj:destroy()
-		end
 	end
 end
 
@@ -53,8 +46,8 @@ function Pool.new<T>(opts: Options<T>): Pool<T>
 		table.insert(idle, opts.create())
 	end
 
-	function self:acquire(): T?
-		assert(not destroyed, "Pool: acquire after destroy")
+	function self:Acquire(): T?
+		assert(not destroyed, "Pool: Acquire after Destroy")
 		local obj = table.remove(idle)
 		if obj == nil then
 			if inUseCount >= opts.max then
@@ -67,7 +60,7 @@ function Pool.new<T>(opts: Options<T>): Pool<T>
 		return obj
 	end
 
-	function self:release(obj: T)
+	function self:Release(obj: T)
 		if not inUse[obj] then
 			return -- not ours, or released twice
 		end
@@ -83,11 +76,11 @@ function Pool.new<T>(opts: Options<T>): Pool<T>
 		table.insert(idle, obj)
 	end
 
-	function self:stats()
+	function self:Stats()
 		return { idle = #idle, inUse = inUseCount, max = opts.max }
 	end
 
-	function self:destroy()
+	function self:Destroy()
 		destroyed = true
 		for _, obj in idle do
 			free(obj)

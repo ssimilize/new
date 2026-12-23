@@ -1,0 +1,135 @@
+--[[
+	Runs one spec file in this process; scripts/test.luau starts one worker per file.
+		lune run scripts/runtime/worker -- core/tests/Kernel.spec.luau
+
+	A spec returns function(t) and uses:
+	  t.describe(name, fn)   t.it(name, fn)   t.expect(value)
+	  t.Package("Rng")                packages/Rng.luau
+	  t.Content("Release")            content/Release.luau
+	  t.Shared("Seesaw", "Rules")     systems/seesaw/src/shared/Rules.luau
+	  t.Server("Seesaw")              its server module; t.Server("Seesaw", "Part") a module beside it
+	  t.Core("server"|"client", path) core/<side>/<path>.luau (client modules without a service only)
+	  t.TestKernel, t.ClientHarness, t.MockAdapters, t.Loader, t.Roblox   see scripts/runtime/
+	  t.Collect()                     runs the garbage collector to the end (for leak checks)
+	  t.Root                          the game folder
+	  t.warnings                      what server and shared code warned in this case
+
+	Prints one "#case <json>" line per failing case and one "#done <json>" line at the end; the parent
+	treats a file without the second as dead.
+]]
+
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+
+local Json = require("../lib/json")
+local Loader = require("./Loader")
+
+local file = process.args[#process.args]
+local ROOT = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
+Loader.init(ROOT)
+
+local ClientHarness = require("./ClientHarness")
+local expect = require("./Expect")
+local MockAdapters = require("./MockAdapters")
+local TestKernel = require("./TestKernel")
+
+local warnings: { string } = {}
+Loader.setGlobal("warn", function(...)
+	local parts = {}
+	for i = 1, select("#", ...) do
+		parts[i] = tostring((select(i, ...)))
+	end
+	table.insert(warnings, table.concat(parts, " "))
+end)
+Loader.setGlobal("print", function() end) -- the kernel says when it starts
+
+local passed, failed = 0, 0
+
+local function fail(name: string, err: string)
+	failed += 1
+	print("#case " .. Json.encode(Json.object({ name = name, message = err }, { "name", "message" })))
+end
+
+local stack = {}
+local t = {
+	expect = expect,
+	warnings = warnings,
+	TestKernel = TestKernel,
+	ClientHarness = ClientHarness,
+	MockAdapters = MockAdapters,
+	Loader = Loader,
+	Roblox = roblox,
+	Root = ROOT,
+}
+
+function t.Package(name: string): any
+	return Loader.get("Packages." .. name)
+end
+
+function t.Content(name: string): any
+	return Loader.get("Content." .. name)
+end
+
+function t.Shared(system: string, module: string): any
+	return Loader.get("Systems." .. system .. "." .. module)
+end
+
+function t.Server(system: string, module: string?): any
+	return Loader.get("ServerSystems." .. system .. (if module then "." .. module else ""))
+end
+
+function t.Core(side: string, path: string): any
+	return Loader.get((if side == "client" then "ClientCore." else "Core.") .. path)
+end
+
+-- Lune has no collectgarbage("collect"): make garbage until a probe is gone, three times over, so the
+-- collector has gone round fully after the call began.
+function t.Collect()
+	for _ = 1, 3 do
+		local probe = setmetatable({}, { __mode = "k" })
+		probe[{}] = true
+		while next(probe) ~= nil do
+			local _garbage = table.create(1000, 0)
+		end
+	end
+end
+
+function t.describe(name: string, fn: () -> ())
+	table.insert(stack, name)
+	fn()
+	table.remove(stack)
+end
+
+function t.it(name: string, fn: () -> ())
+	table.clear(warnings)
+	local ok, err = xpcall(fn, function(err)
+		return debug.traceback(tostring(err), 2)
+	end)
+	if ok then
+		passed += 1
+	else
+		table.insert(stack, name)
+		fail(table.concat(stack, " > "), err)
+		table.remove(stack)
+	end
+end
+
+-- luau.load, not require: an error while a required module loads can hang Lune 0.10.1. The chunk name
+-- makes the spec's own relative requires and the @lib alias work as if it had been required.
+local chunkName = "@" .. string.gsub(file, "%.luau$", "")
+local ok, err = xpcall(function()
+	local spec = luau.load(fs.readFile(file), { debugName = chunkName })()
+	assert(type(spec) == "function", "a spec file must return function(t) ... end")
+	spec(t)
+end, function(err)
+	return debug.traceback(tostring(err), 2)
+end)
+if not ok then
+	fail("(load)", err)
+elseif passed + failed == 0 then
+	fail("(load)", "the file declares no cases")
+end
+print("#done " .. Json.encode(Json.object({ passed = passed, failed = failed }, { "passed", "failed" })))
+process.exit(0)

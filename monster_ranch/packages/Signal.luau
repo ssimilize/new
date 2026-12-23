@@ -1,20 +1,25 @@
 --!strict
 --[[
-	Signal: a pure-Luau event (no BindableEvent), so it runs in Lune specs and in Roblox alike.
-	Handlers run synchronously, in connect order, on the firing thread; a handler that yields
-	delays the rest. Memory: one table per connection, freed on disconnect; destroy() drops all.
+	Signal: a tiny synchronous event emitter in pure Luau (no BindableEvent), so it runs in Lune specs
+	and in Roblox alike.
 
-	local s = Signal.new()
-	local c = s:connect(function(a, b) end)   s:once(fn)   s:fire(a, b)   c:disconnect()   s:destroy()
+	Handlers run in connection order, on the thread that calls Fire; a handler that yields delays the
+	rest. An error in one handler is reported through `warn` and never stops the others. Memory: one
+	table per connection, freed on Disconnect; Destroy() drops them all.
+
+		local changed = Signal.new()
+		local conn = changed:Connect(function(value) print(value) end)
+		changed:Once(fn)   changed:Fire(42)   conn:Disconnect()   changed:Destroy()
 ]]
 
-export type Connection = { connected: boolean, disconnect: (self: Connection) -> () }
+export type Connection = { Connected: boolean, Disconnect: (self: Connection) -> () }
 
 export type Signal<T...> = {
-	connect: (self: Signal<T...>, fn: (T...) -> ()) -> Connection,
-	once: (self: Signal<T...>, fn: (T...) -> ()) -> Connection,
-	fire: (self: Signal<T...>, T...) -> (),
-	destroy: (self: Signal<T...>) -> (),
+	Connect: (self: Signal<T...>, fn: (T...) -> ()) -> Connection,
+	Once: (self: Signal<T...>, fn: (T...) -> ()) -> Connection,
+	Fire: (self: Signal<T...>, T...) -> (),
+	Count: (self: Signal<T...>) -> number,
+	Destroy: (self: Signal<T...>) -> (),
 }
 
 local Signal = {}
@@ -24,13 +29,14 @@ function Signal.new<T...>(): Signal<T...>
 	local order: { Connection } = {}
 	local self = {} :: Signal<T...>
 
-	function self:connect(fn: (T...) -> ()): Connection
-		local conn = { connected = true } :: Connection
-		function conn.disconnect(c: Connection)
-			if not c.connected then
+	function self:Connect(fn: (T...) -> ()): Connection
+		assert(type(fn) == "function", "Signal:Connect expects a function")
+		local conn = { Connected = true } :: Connection
+		function conn.Disconnect(c: Connection)
+			if not c.Connected then
 				return
 			end
-			c.connected = false
+			c.Connected = false
 			handlers[c] = nil
 			local i = table.find(order, c)
 			if i then
@@ -42,28 +48,35 @@ function Signal.new<T...>(): Signal<T...>
 		return conn
 	end
 
-	function self:once(fn: (T...) -> ()): Connection
+	function self:Once(fn: (T...) -> ()): Connection
 		local conn: Connection
-		conn = self:connect(function(...: T...)
-			conn:disconnect()
+		conn = self:Connect(function(...: T...)
+			conn:Disconnect()
 			fn(...)
 		end)
 		return conn
 	end
 
-	function self:fire(...: T...)
-		-- Snapshot so handlers may connect or disconnect while firing.
+	function self:Fire(...: T...)
+		-- Copy so handlers may connect or disconnect while firing.
 		for _, conn in table.clone(order) do
 			local fn = handlers[conn]
 			if fn then
-				fn(...)
+				local ok, err = xpcall(fn :: any, debug.traceback, ...)
+				if not ok then
+					warn("[Signal] handler error: " .. tostring(err))
+				end
 			end
 		end
 	end
 
-	function self:destroy()
+	function self:Count(): number
+		return #order
+	end
+
+	function self:Destroy()
 		for _, conn in table.clone(order) do
-			conn:disconnect()
+			conn:Disconnect()
 		end
 	end
 

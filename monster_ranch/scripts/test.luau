@@ -1,129 +1,261 @@
 --!strict
 --[[
 	Spec runner. From the game root:
-		lune run scripts/test                 every system and package spec
-		lune run scripts/test -- <system id>  only systems/<id>/tests (use "packages" for packages)
-		lune run scripts/test -- engine       only engine/*/tests (a game on Summit re-running the
-		                                      pinned engine's specs; `yard check --engine`)
+		lune run scripts/test                      every spec
+		lune run scripts/test -- seesaw pets core  these systems; core = packages/ and core/
+		lune run scripts/test -- --jobs 3          how many processes at once (default half the cores)
+		lune run scripts/test -- seesaw --trace    failures with their full traceback
 
-	Finds systems/*/tests/*.spec.luau and packages/**/*.spec.luau. Prints one line per failing
-	case, one line per spec file, and always ends with
+	Every spec file runs in a process of its own (scripts/runtime/worker.luau), the longest first, by the
+	times of the last run (build/test-times.json). A file that dies or runs for more than 180 seconds is
+	one failure and never holds up the rest.
+
+	Prints one line per failing case and always ends with
 		YARD_TEST_SUMMARY {"passed":N,"failed":N,"files":N,"failures":[{"file","name","message"}]}
-	Exit 0 when nothing failed, 1 otherwise. A file that fails to load counts as one failure.
-
-	Each spec is run with luau.load under the chunk name "@<path from the game root>", so its own
-	relative requires and the @lib alias (.luaurc) resolve as if it had been required. It is not
-	required directly: in Lune 0.10.1 an error thrown while a required module loads can hang Lune.
+	Exit 0 when nothing failed, 1 otherwise.
 ]]
 
 local fs = require("@lune/fs")
-local luau = require("@lune/luau")
 local process = require("@lune/process")
+local serde = require("@lune/serde")
+local task = require("@lune/task")
 
 local Json = require("./lib/json")
-local Spec = require("@lib/spec")
+local Tools = require("./lib/tools")
 
-local args = table.clone(process.args)
-if args[1] == "--" then
-	table.remove(args, 1)
+local TIMEOUT = 180
+local TIMES = "build/test-times.json"
+
+-- ─── Arguments ──────────────────────────────────────────────────────────────────────
+
+local ids: { string } = {}
+local jobs = math.max(1, math.floor(Tools.cores() / 2))
+local trace = false
+do
+	local args = process.args
+	local i = 1
+	while i <= #args do
+		if args[i] == "--jobs" then
+			jobs = math.max(1, math.floor(tonumber(args[i + 1]) or jobs))
+			i += 1
+		elseif args[i] == "--trace" then
+			trace = true
+		elseif args[i] ~= "--" then
+			table.insert(ids, args[i])
+		end
+		i += 1
+	end
 end
-local filter: string? = args[1]
+
+-- ─── Which files ────────────────────────────────────────────────────────────────────
+
+local function findSpecs(dir: string, out: { string })
+	if not fs.isDir(dir) then
+		return
+	end
+	local entries = fs.readDir(dir)
+	table.sort(entries)
+	for _, entry in entries do
+		local path = dir .. "/" .. entry
+		if fs.isDir(path) then
+			findSpecs(path, out)
+		elseif string.match(entry, "%.spec%.luau$") then
+			table.insert(out, path)
+		end
+	end
+end
 
 type Failure = { file: string, name: string, message: string }
 local passed, failedCount = 0, 0
 local failures: { Failure } = {}
-local files: { string } = {}
 
-local function sortedDir(path: string): { string }
-	local entries = fs.readDir(path)
-	table.sort(entries)
-	return entries
-end
-
-local function addSpecs(dir: string, recursive: boolean)
-	if not fs.isDir(dir) then
-		return
-	end
-	for _, entry in sortedDir(dir) do
-		local path = dir .. "/" .. entry
-		if fs.isDir(path) then
-			if recursive then
-				addSpecs(path, true)
-			end
-		elseif string.match(entry, "%.spec%.luau$") then
-			table.insert(files, path)
-		end
-	end
+local function oneLine(text: string): string
+	return (string.gsub(string.gsub(text, "^%s+", ""), "%s*\n%s*", " | "))
 end
 
 local function fail(file: string, name: string, message: string)
 	failedCount += 1
-	table.insert(
-		failures,
-		Json.object({ file = file, name = name, message = message }, { "file", "name", "message" })
-	)
-	print(string.format("FAIL %s :: %s :: %s", file, name, message))
-end
-
-if filter == "engine" then
-	if fs.isDir("engine") then
-		for _, id in sortedDir("engine") do
-			addSpecs("engine/" .. id .. "/tests", true)
-		end
-	end
-elseif filter == nil or filter ~= "packages" then
-	if fs.isDir("systems") then
-		for _, id in sortedDir("systems") do
-			if filter == nil or filter == id then
-				addSpecs("systems/" .. id .. "/tests", false)
+	-- The message, and the line of the spec it came through when the message does not name it.
+	local first = message
+	if not trace then
+		first = string.match(message, "^[^\n]*") or message
+		local stem = string.gsub(file, "%.luau$", "")
+		if stem ~= "" and not string.find(first, stem, 1, true) then
+			for line in string.gmatch(message, "[^\n]+") do
+				local at = string.find(line, stem, 1, true)
+				local number = at and string.match(line, "%d+", at + #stem)
+				if number then
+					first ..= " (" .. stem .. ":" .. number .. ")"
+					break
+				end
 			end
 		end
 	end
-end
-if filter == nil or filter == "packages" then
-	addSpecs("packages", true)
+	local shown = oneLine(first)
+	table.insert(
+		failures,
+		Json.object({ file = file, name = name, message = shown }, { "file", "name", "message" })
+	)
+	print(string.format("FAIL %s :: %s :: %s", file, name, if trace then "\n" .. message else shown))
 end
 
-if #files == 0 then
-	fail("", "discover", "no spec files found" .. (if filter then " for " .. filter else ""))
-end
-
-for _, file in files do
-	Spec.reset()
-	local chunk = string.gsub(file, "%.luau$", "")
-	local okLoad, fn = pcall(luau.load, fs.readFile(file), { debugName = "@" .. chunk })
-	local okRun, runErr = false, nil
-	if okLoad then
-		okRun, runErr = pcall(fn)
+local files: { string } = {}
+if #ids == 0 then
+	for _, dir in { "packages", "core", "systems" } do
+		findSpecs(dir, files)
 	end
-	local filePassed, fileFailed = 0, 0
-	for _, r in Spec.results() do
-		if r.ok then
-			filePassed += 1
+	if #files == 0 then
+		fail("", "discover", "no spec files found")
+	end
+end
+for _, id in ids do
+	local before = #files
+	if id == "core" then
+		findSpecs("packages", files)
+		findSpecs("core", files)
+	else
+		findSpecs("systems/" .. id, files)
+	end
+	if #files == before then
+		fail("", "discover", "no spec files found for " .. id)
+	end
+end
+
+local times: { [string]: number } = {}
+if fs.isFile(TIMES) then
+	local ok, saved = pcall(serde.decode, "json", fs.readFile(TIMES))
+	if ok and type(saved) == "table" then
+		times = saved :: any
+	end
+end
+table.sort(files, function(a, b)
+	local x, y = times[a] or math.huge, times[b] or math.huge -- a new file first: it may be long
+	return if x ~= y then x > y else a < b
+end)
+
+-- ─── Running them ───────────────────────────────────────────────────────────────────
+
+local lune = Tools.lune()
+
+local function runFile(file: string)
+	local began = os.clock()
+	local child = process.create(lune, { "run", "scripts/runtime/worker", "--", file }) :: any
+	local out, err = "", ""
+	local errDone = false
+	task.spawn(function() -- both pipes at once: a full one would block the child
+		local ok, text = pcall(function()
+			return child.stderr:readToEnd()
+		end)
+		err = if ok then text else ""
+		errDone = true
+	end)
+	local timedOut = false
+	local timer = task.delay(TIMEOUT, function()
+		timedOut = true
+		child:kill()
+	end)
+	local okRead, text = pcall(function()
+		return child.stdout:readToEnd()
+	end)
+	out = if okRead then text else ""
+	local okStatus, status = pcall(function()
+		return child:status()
+	end)
+	if not timedOut then
+		task.cancel(timer)
+	end
+	while not errDone do
+		task.wait()
+	end
+
+	local done: any = nil
+	local other: { string } = {}
+	for line in string.gmatch(string.gsub(out, "\r", ""), "[^\n]+") do
+		local case = string.match(line, "^#case (.+)$")
+		local summary = string.match(line, "^#done (.+)$")
+		if case then
+			local failure = serde.decode("json", case) :: any
+			fail(file, failure.name, failure.message)
+		elseif summary then
+			done = serde.decode("json", summary)
 		else
-			fileFailed += 1
-			fail(file, r.name, r.message or "")
+			table.insert(other, line)
 		end
 	end
-	if not okLoad or not okRun then
-		fileFailed += 1
-		fail(file, "(load)", string.gsub(tostring(if okLoad then runErr else fn), "%s*\n%s*", " | "))
-	elseif filePassed + fileFailed == 0 then
-		fileFailed += 1
-		fail(file, "(load)", "the file declares no cases")
-	end
-	passed += filePassed
-	print(
-		string.format(
-			"%s %s  %d passed, %d failed",
-			if fileFailed == 0 then "ok  " else "FAIL",
+	local seconds = os.clock() - began
+	if done then
+		passed += done.passed
+	else
+		local code = if okStatus then tostring(status.code) else "?"
+		local tail = table.concat(other, "\n") .. "\n" .. string.gsub(err, "\r", "")
+		fail(
 			file,
-			filePassed,
-			fileFailed
+			if timedOut then "(timeout)" else "(died)",
+			if timedOut
+				then string.format("no answer after %d seconds", TIMEOUT)
+				else oneLine(
+					string.format("the process ended with code %s: %s", code, string.sub(tail, -800))
+				)
 		)
-	)
+	end
+	times[file] = math.floor(seconds * 100 + 0.5) / 100
+	return done
 end
 
+local began = os.clock()
+local nextFile = 1
+local running = 0
+for _ = 1, math.min(jobs, #files) do
+	running += 1
+	task.spawn(function()
+		while nextFile <= #files do
+			local file = files[nextFile]
+			nextFile += 1
+			local ok, result = pcall(runFile, file)
+			if not ok then
+				fail(file, "(runner)", tostring(result))
+			elseif #ids > 0 and result then
+				print(
+					string.format(
+						"%s %s  %d passed, %d failed, %.1f s",
+						if result.failed == 0 then "ok  " else "FAIL",
+						file,
+						result.passed,
+						result.failed,
+						times[file]
+					)
+				)
+			end
+		end
+		running -= 1
+	end)
+end
+while running > 0 do
+	task.wait(0.01)
+end
+
+if #files > 0 then
+	for file in table.clone(times) do
+		if not fs.isFile(file) then
+			times[file] = nil
+		end
+	end
+	if not fs.isDir("build") then
+		fs.writeDir("build")
+	end
+	fs.writeFile(TIMES, Json.encode(Json.object(times)) .. "\n")
+end
+
+print(
+	string.format(
+		"%d passed, %d failed, %d files in %.1f s (%d at once)",
+		passed,
+		failedCount,
+		#files,
+		os.clock() - began,
+		math.min(jobs, math.max(1, #files))
+	)
+)
 print("YARD_TEST_SUMMARY " .. Json.encode(Json.object({
 	passed = passed,
 	failed = failedCount,

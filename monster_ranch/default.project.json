@@ -1,8 +1,6 @@
 {
 	"name": "monster_ranch",
-	"globIgnorePaths": [
-		"**/*.spec.luau"
-	],
+	"globIgnorePaths": ["**/*.spec.luau"],
 	"tree": {
 		"$className": "DataModel",
 		"ReplicatedStorage": {
@@ -13,34 +11,55 @@
 				"$path": "content"
 			},
 			"Systems": {
-				"$className": "Folder",
-				"CoreLoop": {
-					"$path": "systems/core_loop/src/shared"
-				}
+				"$className": "Folder"
 			}
 		},
 		"ServerScriptService": {
-			"Boot": {
-				"$path": "boot/server"
+			"Core": {
+				"$path": "core/server"
 			},
 			"Systems": {
-				"$className": "Folder",
-				"CoreLoop": {
-					"$path": "systems/core_loop/src/server"
-				}
+				"$className": "Folder"
+			},
+			"Boot": {
+				"$path": "boot/server"
 			}
 		},
 		"StarterPlayer": {
 			"StarterPlayerScripts": {
-				"Boot": {
-					"$path": "boot/client"
+				"Core": {
+					"$path": "core/client"
 				},
 				"Systems": {
-					"$className": "Folder",
-					"CoreLoop": {
-						"$path": "systems/core_loop/src/client"
+					"$className": "Folder"
+				},
+				"Boot": {
+					"$path": "boot/client"
+				}
+			}
+		},
+		"Workspace": {
+			"$properties": {
+				"StreamingEnabled": false,
+				"SignalBehavior": "Deferred"
+			},
+			"Ground": {
+				"$className": "Part",
+				"$properties": {
+					"Anchored": true,
+					"Size": [512, 4, 512],
+					"CFrame": {
+						"CFrame": {
+							"position": [0, -2, 0],
+							"orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+						}
 					}
 				}
+			}
+		},
+		"HttpService": {
+			"$properties": {
+				"HttpEnabled": false
 			}
 		}
 	}

@@ -39,10 +39,10 @@
           "id": "M0.3",
           "text": "Every Must item has a system folder with a purpose and a lane (yard system new).",
           "kind": "auto",
-          "passes": true,
-          "evidence": "every Must has a system",
+          "passes": false,
+          "evidence": "no system folder (or no purpose) for: core_loop",
           "by": "auto",
-          "at": "2026-12-23T05:21:32Z",
+          "at": null,
           "check": "systems_declared"
         }
       ]

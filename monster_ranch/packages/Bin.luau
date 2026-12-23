@@ -1,21 +1,22 @@
 --!strict
 --[[
 	Bin: the standard cleanup container. Put everything a system or object creates into one Bin and
-	call destroy() when it goes away; that is how this codebase avoids leaks.
+	call Destroy() when it goes away; that is how this codebase avoids leaks.
 
-	Accepts: RBXScriptConnection and Signal connections (Disconnect/disconnect), Instances
-	(Destroy), functions (called), threads (cancelled), and any table with Destroy/destroy.
-	Items are cleaned in reverse order of adding. Memory: one array slot per item; destroy()
-	empties it, and the Bin can be reused afterwards.
+	Accepts: RBXScriptConnection and Signal connections (Disconnect), Instances (Destroy), functions
+	(called), threads (cancelled), and any table with Destroy or Disconnect. Items are cleaned in
+	reverse order of adding. Memory: one array slot per item; Destroy() empties it, and the Bin can be
+	reused afterwards. Remove(item) forgets an item without cleaning it, for one that ended by itself.
 
 	local bin = Bin.new()
-	bin:add(part)   bin:add(event:Connect(fn))   bin:add(function() ... end)   bin:destroy()
+	bin:Add(part)   bin:Add(event:Connect(fn))   bin:Add(function() ... end)   bin:Destroy()
 ]]
 
 export type Bin = {
-	add: <T>(self: Bin, item: T) -> T,
-	destroy: (self: Bin) -> (),
-	count: (self: Bin) -> number,
+	Add: <T>(self: Bin, item: T) -> T,
+	Remove: (self: Bin, item: any) -> boolean,
+	Destroy: (self: Bin) -> (),
+	Count: (self: Bin) -> number,
 }
 
 local Bin = {}
@@ -35,12 +36,8 @@ local function clean(item: any)
 	elseif kind == "table" then
 		if type(item.Destroy) == "function" then
 			item:Destroy()
-		elseif type(item.destroy) == "function" then
-			item:destroy()
 		elseif type(item.Disconnect) == "function" then
 			item:Disconnect()
-		elseif type(item.disconnect) == "function" then
-			item:disconnect()
 		end
 	end
 end
@@ -49,7 +46,7 @@ function Bin.new(): Bin
 	local items: { any } = {}
 	local self = {} :: Bin
 
-	function self:add<T>(item: T): T
+	function self:Add<T>(item: T): T
 		local kind = typeof(item)
 		assert(
 			kind == "function"
@@ -57,13 +54,24 @@ function Bin.new(): Bin
 				or kind == "table"
 				or kind == "Instance"
 				or kind == "RBXScriptConnection",
-			"Bin:add cannot clean a " .. kind
+			"Bin:Add cannot clean a " .. kind
 		)
 		table.insert(items, item)
 		return item
 	end
 
-	function self:destroy()
+	function self:Remove(item: any): boolean
+		-- From the end: what is removed early was usually added late.
+		for i = #items, 1, -1 do
+			if items[i] == item then
+				table.remove(items, i)
+				return true
+			end
+		end
+		return false
+	end
+
+	function self:Destroy()
 		-- Clean newest first; an error in one item must not keep the rest alive.
 		while #items > 0 do
 			local item = table.remove(items)
@@ -74,7 +82,7 @@ function Bin.new(): Bin
 		end
 	end
 
-	function self:count(): number
+	function self:Count(): number
 		return #items
 	end
 
