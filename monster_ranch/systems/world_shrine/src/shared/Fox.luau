@@ -10,7 +10,7 @@ type Any = any
 
 local Fox = {}
 
-local cos, sin, pi = math.cos, math.sin, math.pi
+local sin = math.sin
 
 -- Puts a flat thing on the front of a body, turned with its skin; soft < 1: it follows the skin only a part of the way.
 function Fox.on(body: Any, thing: Any, x: number, y: number, into: Any, lift: number?, soft: number?)
@@ -87,7 +87,7 @@ function Fox.eye(Shape: Any, w: number, side: number, options: any?): Any
 	end
 	layer(1.24, -0.05, Feast.INK, 0.02)
 	layer(0.98, 0, Feast.GOLD, 0.1)
-	out:Split(function(x, y, z)
+	out:Split(function(_, y, z)
 		return if z > w * 0.02 then y - h * 0.12 else -1
 	end, 0xFF9A2E)
 	local look = o.look or { 0, 0 }
@@ -154,7 +154,7 @@ function Fox.tone(Shape: Any, body: Any, level: number?, deep: (number | boolean
 			return Shape.Colour.dark(colour, 0.16)
 		end
 	end
-	body:Split(function(x, y, z, nx, ny, nz)
+	body:Split(function(x, y, z, _, ny, nz)
 		return -ny - nz * 0.18 - first + 0.12 * math.noise(x * 0.2, y * 0.2 + 3, z * 0.2)
 	end, paint(Fox.LILAC))
 	if type(second) == "number" then

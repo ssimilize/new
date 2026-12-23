@@ -259,7 +259,7 @@ return Skin.matte({
 				field,
 				{ detail = 4, centre = { 0, 3.9, 0.2 }, reach = 12, near = 0.1, colour = FUR }
 			)
-			body:Split(function(x, y, z, _, _, nz)
+			body:Split(function(x, y, z)
 				return if z > 0 and y < 4.2 then 1.75 - math.sqrt(x * x + (y - 2.4) ^ 2) else -1
 			end, BELLY)
 			body:Split(function(x, y, z)

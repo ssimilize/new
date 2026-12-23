@@ -260,7 +260,7 @@ function Feast.roof(Shape: Any, wide: number, high: number, options: any?): Any
 	end, Feast.GOLD)
 	-- Tiles: ribs that run down.
 	if o.tiles ~= 0 then
-		roof:Split(function(x, y, z, _, ny)
+		roof:Split(function(x, _, z, _, ny)
 			if ny < 0.1 then
 				return -1
 			end
@@ -532,7 +532,7 @@ function Feast.crown(Shape: Any, balls: { { number } }, options: any?): (Any, An
 	end
 	body:Plain("ball"):Soft(70)
 	Skin.smooth(body, field, size * 0.05)
-	body:Split(function(x, y, z, nx, ny, nz)
+	body:Split(function(x, _, z, nx, ny, nz)
 		return ny * 0.8 - nx * 0.35 + nz * 0.3 - 0.5 + 0.16 * math.noise(x * 4 / size, z * 4 / size, seed)
 	end, Feast.PALE)
 	local strewn = Shape.new()
