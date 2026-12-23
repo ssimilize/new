@@ -399,14 +399,23 @@ local function cradle(): Vector3
 	return (plot * CFrame.new(Ranch.CRADLE + Vector3.new(0, 1.8, 0))).Position
 end
 
--- The kitten, wherever she tumbles; the cradle until she is there.
+-- The egg, wherever a whim has taken it; nil while no finger could open it.
+local function waiting(): Vector3?
+	local Eggs = ctx:Get("Eggs")
+	if Eggs and Eggs.Waiting then
+		return Eggs:Waiting()
+	end
+	return cradle()
+end
+
+-- The kitten, wherever she tumbles; until she is there the egg.
 local function kittenAt(): Vector3
 	local Pets = ctx:Get("Pets")
 	local body = Pets and Pets:Body(Config.LINE)
 	if body and body.placed then
 		return body.place.Position + Vector3.new(0, body.height / 2, 0)
 	end
-	return cradle()
+	return waiting() or cradle()
 end
 
 function enter.egg()
@@ -418,8 +427,8 @@ end
 function during.egg()
 	if not opened() then
 		time = 0
-		if quiet >= Config.GHOST and not flying() then
-			thumb:Show("tap", Thumb.world(cradle))
+		if quiet >= Config.GHOST and not flying() and waiting() then
+			thumb:Show("tap", Thumb.world(waiting))
 		else
 			thumb:Hide()
 		end

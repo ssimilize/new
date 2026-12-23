@@ -31,6 +31,8 @@ return function(s)
 	end
 	s:Step(2.6)
 	s:Shot("the egg")
+	s:Step(1.4)
+	s:Shot("the egg waits")
 	while c:Store("profile.Eggs.shell") do
 		s:Step(0.1)
 	end
