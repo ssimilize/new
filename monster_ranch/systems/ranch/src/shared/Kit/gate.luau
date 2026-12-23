@@ -4,7 +4,7 @@ local replicated = game:GetService("ReplicatedStorage")
 local Ink = require(replicated.Systems.WorldToon.Ink)
 local Gate = require(script.Parent.Parent.Gate)
 
-local FUR, TABBY, MILK, ROSE = 0xFFC874, 0xF28A36, 0xFFF0D2, 0xFF8FB4
+local FUR, TABBY, MILK, ROSE = 0xFFC874, 0xF28A36, 0xFFEBC4, 0xFF8FB4
 local WOOD, BOARD = 0xC98A4E, 0xFFF0CC
 
 local function dress(make: any, shape: any, unit: number, line: number, shade: number?): any
@@ -23,9 +23,10 @@ return {
 			local gate = Shape.new()
 			for _, side in { -1, 1 } do
 				-- One row of points in the middle of every ring and every gap, so the rings are cut clean.
-				local rows = { { 0, 14 }, { 1.1, 13.8 } }
-				for k = 0, 5 do
-					table.insert(rows, { 1.27 + 0.1 * math.cos(k), 13 - k * 1.75 })
+				-- Broad at the shoulder: a head on two straight posts is a sign, not a cat.
+				local rows = { { 0, 14.6 }, { 1.7, 14.2 } }
+				for k, wide in { 2.35, 2.2, 1.8, 1.45, 1.3, 1.32 } do
+					table.insert(rows, { wide, 14.75 - k * 1.75 })
 				end
 				table.insert(rows, { 1.5, 2.4 })
 				table.insert(rows, { 1.6, 0.4 })

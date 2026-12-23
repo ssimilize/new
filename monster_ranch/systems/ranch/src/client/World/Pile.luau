@@ -129,7 +129,8 @@ function Pile:Burst()
 	local size = 0.8 + index * 0.35
 	Stage.Fx:Burst("coin", middle, { size = size })
 	Stage.Fx:Burst("stars", middle, { size = size * 1.2 })
-	Stage.Fx:Wave(self.at.Position, { size = size })
+	-- No dust: what flies here is gold.
+	Stage.Fx:Burst("stars", self.at.Position + Vector3.yAxis, { size = size * 1.7 })
 	Stage.Sound:Play(if index >= 5 then "great" else "good", { at = middle })
 	Stage.Sound:Play("pop", { at = middle, pitch = 1.25 - index * 0.06 })
 	Stage.Buzz(if index >= 5 then "medium" else "light")

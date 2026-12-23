@@ -25,7 +25,7 @@ for index = 1, 9 do
 				{ radius, -0.1 },
 			}, {
 				sides = 9,
-				colour = 0xF7B02E,
+				colour = 0xFFC93C,
 				wave = function(a)
 					return 1 + 0.07 * math.sin(a * 3 + index) + 0.05 * math.sin(a * 5)
 				end,
@@ -69,7 +69,7 @@ for index = 1, 9 do
 		face:Add(Ink.mouth(Shape, top * 0.32, top * 0.2), 0, -top * 0.02, 0)
 		local pieces = make.Craft.toon(
 			pile,
-			{ unit = radius * 1.4, line = 0.07 + 0.016 * index, strokes = 0, shine = false, shade = 0.24 }
+			{ unit = radius * 1.4, line = 0.07 + 0.016 * index, strokes = 0, shine = false, shade = 0.13 }
 		)
 		pieces[1].shape:Add(face:Turn(-8, 0, 7), 0, y, top * 0.25)
 		table.insert(pieces, make.Craft.piece(light, "Neon"))

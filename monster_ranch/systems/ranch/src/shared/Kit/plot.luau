@@ -411,22 +411,26 @@ return {
 	-- A sock, as it comes from the foot of a giant: held at its opening, hangs 5.4 down. Whiter than it will be: tint it.
 	["toon/sock"] = function(make)
 		local Shape = make.Shape
+		-- From afar it has to be a sock and not a sausage: a wide cuff, a ring, a heel and toes of their own colour. White
+		-- takes the colour of the part, the rest is a darker tone of it. Every colour is a tube of its own, a little wider
+		-- than the leg, as thick wool is: so the borders are clean at any distance.
+		local WHITE, DARK = 0xFFFFFF, 0xD8B6C2
+		local function knit(points: any, from: number, to: number, colour: number): any
+			return Shape.tube(points, function(t)
+				return from + (to - from) * t
+			end, { sides = 7, smooth = 0, cap = "flat", colour = colour })
+		end
 		local sock = Shape.tube({
-			{ 0, 0.1, 0 },
-			{ 0, -1.3, 0 },
-			{ 0, -3, 0 },
-			{ 0, -4.3, 0.25 },
-			{ 0, -4.9, 1.4 },
-			{ 0, -5, 2.6 },
-		}, function(t)
-			return 0.92 + 0.14 * math.sin(t * 9)
-		end, { sides = 8, smooth = 1, cap = "round", colour = 0xFFFFFF })
-		sock:Split(function(_, y, z)
-			return math.sin((y - z * 0.6) * 3.4)
-		end, 0xB9B4CC)
-		sock:Paint(0xFFFFFF, function(_, y)
-			return y > -0.7
-		end)
-		return dress(make, sock, 4, 0.14)
+			{ 0, -0.6, 0 },
+			{ 0, -2.8, 0 },
+			{ 0, -4.2, 0.35 },
+			{ 0, -4.95, 1.7 },
+			{ 0, -5, 3.6 },
+		}, 0.92, { sides = 7, smooth = 1, colour = WHITE })
+		sock:Add(knit({ { 0, 0.15, 0 }, { 0, -1.05, 0 } }, 1.3, 1.24, WHITE))
+		sock:Add(knit({ { 0, -1.75, 0 }, { 0, -2.75, 0 } }, 1.02, 1.02, DARK))
+		sock:Add(Shape.ball(Vector3.new(2.12, 2.1, 2.3), 2):Paint(DARK), 0, -4.35, 0.2)
+		sock:Add(Shape.ball(Vector3.new(2.02, 2.02, 2.3), 2):Paint(DARK), 0, -4.98, 3.75)
+		return dress(make, sock, 4, 0.14, { shade = 0.12 })
 	end,
 }
