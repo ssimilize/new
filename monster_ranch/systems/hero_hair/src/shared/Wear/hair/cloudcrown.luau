@@ -82,7 +82,7 @@ return {
 			local p = w.Hair.at(i * 21, 66 - 1.5 * i * i, 0.16) - head
 			table.insert(row.balls, { p.X, p.Y, p.Z, 0.34 + 0.02 * math.sin(i * 2) })
 		end
-		row.at, row.middle, row.high = Vector3.zero, Vector3.new(0, 0.1, 0.3), 0.6
+		row.at, row.middle, row.high = Vector3.zero, Vector3.new(0, 0.1, 0.3), 0.78
 		Puff.free(w, hair, row)
 		for s = -1, 1, 2 do
 			-- A tiny open curl on the temple.
@@ -90,7 +90,7 @@ return {
 			for i = 0, 9 do
 				local a = math.rad(100 - i * 42)
 				local r = 0.2 * (1 - i / 13)
-				path[i + 1] = { (63 + math.cos(a) * r * 55) * s, -34 + math.sin(a) * r * 55 - i * 0.6, 0.035 }
+				path[i + 1] = { (64 + math.cos(a) * r * 55) * s, -4 + math.sin(a) * r * 55 - i * 0.6, 0.035 }
 			end
 			local places = {}
 			for i, p in path do

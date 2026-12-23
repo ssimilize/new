@@ -1,0 +1,131 @@
+--!native
+--[[
+	Slick: hair drawn smooth over the head to one or two knots (a ponytail, buns, puffs): one closed form down to a clean hair
+	line, fine lines and strokes of light that run from the hair line to the knot.
+
+		Slick.put(w, hair, {
+			line = Slick.LINE | Slick.COVER | Shell.line(...)      over the ears | over them and down to the nape
+			lift = 0.1                       studs above the skin
+			knots = { { turn, height } ... }      a strand goes to the one that is nearest
+			from = { { turn, height } ... }       where strands begin; both = true: also on her other side
+			lit = 0x, every = 3              every third one is a stroke of light, 0.045 wide
+			parting = true                   a straight line of skin (or of partingOf = 0x) from the forehead over the crown (or fn(a, b, c) -> above 0)
+			colour, step, back, rows, ink, thin, soft
+		})
+]]
+
+local Shell = require(script.Parent.Shell)
+
+local Slick = {}
+
+Slick.LINE = Shell.line({
+	{ 0, 0.62 },
+	{ 26, 0.6 },
+	{ 48, 0.42 },
+	{ 62, 0.12 },
+	{ 72, -0.05 },
+	{ 84, -0.08 },
+	{ 97, -0.08 },
+	{ 112, -0.36 },
+	{ 135, -0.66 },
+	{ 180, -0.72 },
+})
+Slick.COVER = Shell.line({
+	{ 0, 0.62 },
+	{ 26, 0.6 },
+	{ 48, 0.42 },
+	{ 62, 0.06 },
+	{ 72, -0.34 },
+	{ 90, -0.56 },
+	{ 120, -0.7 },
+	{ 180, -0.76 },
+})
+
+local function way(turn: number, high: number): Vector3
+	local t, e = math.rad(turn), math.rad(high)
+	return Vector3.new(math.sin(t) * math.cos(e), math.sin(e), -math.cos(t) * math.cos(e))
+end
+
+function Slick.put(w: any, hair: any, o: any)
+	local near, lift = w.Head.near, o.lift or 0.1
+	local dome = Shell.DOME * 0.7
+	local ears = (o.line or Slick.LINE) ~= Slick.COVER
+	local function form(a: number, b: number, z: number): number
+		local much = lift
+		if ears then
+			-- Close to the head around the ears: they stand free.
+			local far = math.sqrt((b + 0.06) ^ 2 + (z - 0.02) ^ 2 + (math.abs(a) - 1) ^ 2)
+			much *= 0.2 + 0.8 * Shell.soft((far - 0.2) / 0.5)
+		end
+		return near(a, b, z) - much - dome * math.max(b, 0) ^ 2
+	end
+	local strands = {}
+	local function strand(turn: number, high: number, i: number)
+		local a = way(turn, high)
+		local best, most = nil, -2
+		for _, k in o.knots do
+			local b = way(k[1], k[2])
+			if a:Dot(b) > most then
+				best, most = b, a:Dot(b)
+			end
+		end
+		local path = {}
+		for s = 0, 5 do
+			local p = a:Lerp(best, s / 5 * 0.96).Unit
+			path[s + 1] = {
+				math.deg(math.atan2(p.X, -p.Z)),
+				math.deg(math.asin(math.clamp(p.Y, -1, 1))),
+				lift + dome * math.max(p.Y, 0) ^ 2,
+			}
+		end
+		local bright = i % (o.every or 3) == 0
+		table.insert(strands, {
+			path = path,
+			wide = if bright then { 0, 0.045, 0.05, 0.02, 0 } else { 0, 0.014, 0.014, 0.008 },
+			colour = if bright then (o.lit or w.Colour.mix(hair.base, 0xFFFFFF, 0.3)) else hair.line,
+		})
+	end
+	for i, one in o.from do
+		strand(one[1], one[2], i)
+		if o.both then
+			strand(-one[1], one[2], i)
+		end
+	end
+	local shapes = {
+		{
+			colour = hair.shadeOf,
+			field = function(_, b: number, _, _, ny: number, nz: number): number
+				return (-0.95 * ny + 0.2 * nz - 0.42 - math.max(b, 0) * 0.5) * 0.8
+			end,
+		},
+	}
+	if o.parting then
+		local field = if type(o.parting) == "function"
+			then o.parting
+			else function(a: number, b: number): number
+				return if b < 0.1 then -0.1 else 0.02 - math.abs(a)
+			end
+		table.insert(shapes, { colour = o.partingOf or w.Cut.skin(w.colours.skin), field = field })
+	end
+	local shell = Shell.make(w, {
+		form = form,
+		line = o.line or Slick.LINE,
+		edge = o.edge or 0.05,
+		thin = o.thin or 0.3,
+		soft = o.soft or 0.5,
+		step = o.step or 8,
+		back = o.back or 11,
+		rows = o.rows or 8,
+	})
+	Shell.put(w, shell, {
+		name = "smooth",
+		colour = o.colour or hair.base,
+		strands = strands,
+		form = form,
+		ink = o.ink,
+		tones = false,
+		shapes = shapes,
+	})
+end
+
+return Slick

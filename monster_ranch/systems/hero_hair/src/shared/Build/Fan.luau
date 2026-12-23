@@ -24,6 +24,9 @@
 			shine = 0x                   shineAt = 0.55: a brush stroke of light on every lock
 			throw = 0.07                 studs of shade it throws on the forehead; false = none
 			rim = 0.028                  studs: the dark line along its edge, where it lies on skin or on other hair
+			crown = true                 closed at the parting (for the back; a fringe slips under there)
+			fall = 1                     below the ears it hangs straight down, so wide (times the head) instead of following the neck
+			lining = true                its inside is seen too: for hair that hangs free
 			bind, ink, dip = { colour, high, teeth }      ends dipped into another colour, `high` studs up
 		}) -> line(turn) -> height
 ]]
@@ -108,6 +111,18 @@ function Fan.put(w: any, hair: any, o: any): any
 		for _ = 1, 24 do
 			flat = max(flat - near(s0 * flat, high, -k0 * flat) * 0.9, 0.05)
 		end
+		local wall = 0
+		if o.fall then
+			wall = 1.6
+			for _ = 1, 24 do
+				wall = max(wall - near(s0 * wall, -0.1, -k0 * wall) * 0.9, 0.05)
+			end
+			wall *= o.fall
+			if high < 0 then
+				flat = max(flat, wall)
+			end
+		end
+		column[7] = wall
 		local skin0 = sqrt(high * high + flat * flat)
 		local start = math.atan2(high, flat)
 		tall = max(tall, (top - start) * skin0)
@@ -122,6 +137,9 @@ function Fan.put(w: any, hair: any, o: any): any
 			local s, k = sin(rad(turn)), cos(rad(turn))
 			local x, y, z = s * cos(el), sin(el), -k * cos(el)
 			local skin = reach(x, y, z)
+			if y < 0 and wall > 0 then
+				skin = max(skin, wall / cos(el))
+			end
 			local bulge = puff
 				* max(sin(math.pi * v), 0) ^ 0.7
 				* (0.55 + 0.45 * soft(u * 5))
@@ -147,7 +165,13 @@ function Fan.put(w: any, hair: any, o: any): any
 		for r = 1, rows do
 			local t = (r / rows) ^ 0.92
 			local el = start + thin + (top - start - thin) * t
-			at(el, if r == rows then -0.2 else 0.65 * hug + (1 - 0.65 * hug) * soft(t * (2.4 + 1.6 * hug)), t)
+			at(
+				el,
+				if r == rows and not o.crown
+					then -0.2
+					else 0.65 * hug + (1 - 0.65 * hug) * soft(t * (2.4 + 1.6 * hug)),
+				t
+			)
 		end
 		many = index
 	end
@@ -297,7 +321,9 @@ function Fan.put(w: any, hair: any, o: any): any
 				local long = edgeAt[low] + (edgeAt[high] - edgeAt[low]) * t
 				return rim - (EDGE + p * long) * (leans[low] + (leans[high] - leans[low]) * t)
 			end,
-			inside = w.ink,
+			inside = function(_, _, _, _, _, _, before, p)
+				return if p < -EDGE / tall * 0.55 then under(under(before)) else w.ink
+			end,
 		})
 	end
 	w:Put(shape, {
@@ -309,6 +335,41 @@ function Fan.put(w: any, hair: any, o: any): any
 		thin = false, -- the kit's saving would take the points
 		tones = false,
 	})
+	if o.lining and not far then
+		local inner = w.Shape.new()
+		local part2 = inner:Part("ball")
+		local base = under(under(paint(0.5, 0.3)))
+		local rowsOf = {}
+		for i, column in columns do
+			local s, k, high = sin(rad(column[2])), cos(rad(column[2])), column[3]
+			local own = {}
+			for r = 0, 2 do
+				local y = high + 0.03 + (max(high + 0.2, -0.1) - high) * r / 2
+				local flat = 1.6
+				for _ = 1, 24 do
+					flat = max(flat - near(s * flat, y, -k * flat) * 0.9, 0.05)
+				end
+				flat = max(flat, column[7]) + lift * 0.3
+				own[r + 1] = inner:Vertex(HEAD.X + s * flat, HEAD.Y + y, HEAD.Z - k * flat)
+			end
+			rowsOf[i] = own
+		end
+		for i = 1, if whole then count else count - 1 do
+			local a, b = rowsOf[i], rowsOf[i % count + 1]
+			for r = 1, 2 do
+				inner:Quad(a[r], b[r], b[r + 1], a[r + 1], base, -1, part2)
+			end
+		end
+		inner:Touch()
+		w:Put(inner, {
+			name = "lining",
+			finish = o.finish or hair.finish,
+			bind = o.bind or "neck",
+			home = "neck",
+			line = false,
+			tones = false,
+		})
+	end
 	local function low(turn: number): number
 		for j = 1, n do
 			if turn <= cuts[j + 1][1] or j == n then

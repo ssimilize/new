@@ -5,7 +5,7 @@
 		Mane.set(hair, defaults) -> lock(name, wide, path, options)       hair:Lock with the same options for all of them
 		                       more: rise = false: it stays down when power lifts all hair; hold = 0.4: that share of its way lies
 		                       on the head and never leaves it (long hair, so that nobody is bald in a dive)
-		Mane.begin(w, hair, { line, shade, deep | dusk, much, lines, calm }, defaults) -> lock      clean locks in one go
+		Mane.begin(w, hair, { line, shade, deep | dusk, much, lines, calm, light }, defaults) -> lock      clean locks in one go
 		Mane.fall(w, { turn, low, waves ... }) -> path      a long lock from the crown to the hips
 		Mane.on(w, turn, height, lift) -> place        Mane.flick(lock, w, { turn, high, reach, up, size })      a petal at the side
 		Mane.row(lock, name, { turns, wide, path = fn(turn, i) -> { places }, options = table | fn(turn, i) })
@@ -15,7 +15,7 @@
 		                       a brush across the crown, swollen in the middle, sharp at both ends. colour: 0xRRGGBB or fn(before)
 		Mane.fold(hair, colour, share)      every lock like folded paper: one half in this colour, cut off by a straight line
 		Mane.dip(hair, colour, from, teeth)      ends dipped into colour with a jagged edge
-		Mane.clean(hair, { shade = 0x|fn(before), deep = 0x|fn, lines = 1, calm = 0.04 })      instead of the kit's strands:
+		Mane.clean(hair, { shade = 0x|fn(before), deep = 0x|fn, lines = 1, calm = 0.04, light = 0x: a leaf of light on every lock })      instead of the kit's strands:
 		                       one clean wedge of shade in a colour of its own, few thin lines, no light strand; `deep` is what
 		                       lies under others (a lock's `dark`) and the inside. A lock may say its own `fine` = lines
 		Mane.calm(hair, less)      the shade along every lock is so many studs narrower: smooth hair
@@ -110,6 +110,7 @@ function Mane.begin(w: any, hair: any, o: any, defaults: any?): any
 		end,
 		lines = o.lines or 1,
 		calm = o.calm,
+		light = o.light,
 	})
 	return Mane.set(hair, defaults)
 end
@@ -354,6 +355,22 @@ function Mane.clean(hair: any, o: any)
 				inside = function(_, _, _, _, _, _, _, p)
 					return line(p)
 				end,
+			})
+		end
+		local light = if options.light == nil then o.light else options.light
+		if light and width > 0.3 then
+			-- A brush stroke of light near the root, on the side of the light.
+			local a, b = math.max(0.14, covered + 0.08), 0.56 + 0.08 * math.sin(seed * 1.7)
+			table.insert(shape.rules, {
+				field = function(_, _, _, _, _, _, p, q, h)
+					local t = (p - a) / (b - a)
+					if t <= 0 or t >= 1 or (h < 0 and not both) then
+						return -math.max(a - p, p - b, 0.02) * long
+					end
+					return (0.17 * math.sin(math.pi * t ^ 0.7) - math.abs(q - lit * (0.42 - 0.2 * t)))
+						* half(p)
+				end,
+				inside = light,
 			})
 		end
 		local h, f, c = shape.h, shape.f, shape.c

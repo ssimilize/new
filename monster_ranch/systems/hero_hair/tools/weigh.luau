@@ -17,7 +17,7 @@ Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local Wear = Loader.get("Packages.Wear")
 local Looks = Loader.get("Systems.Hero.Looks")
 
-local MOST = { hair = 9500, halo = 1600, hat = 3000, ears = 1400, horns = 1600, glasses = 1200, mask = 1600 }
+local MOST = { hair = 10000, halo = 1600, hat = 4000, ears = 1800, horns = 2400, glasses = 1200, mask = 1600 }
 local FRONT = { hair = 0.2, glasses = 1, mask = 1, hat = 0.1 }
 
 local function piece(path: string): any
