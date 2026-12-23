@@ -351,6 +351,48 @@ return function(t)
 			expect(c.world.workspace:FindFirstChild("Stack") == nil).toBe(true)
 		end)
 
+		it("lets what stands on the grass hop when a giant lands, also what moves by itself", function()
+			local still, alive
+			local c, Stack = client({
+				pack("toon", 0, {
+					Build = function(place)
+						still = place:Put("toon/lolly", C(20, 0, 0), { hop = true })
+						alive = place:Put(
+							"toon/lolly",
+							C(30, 0, 0),
+							{ hop = true, live = { sway = 3, period = 4 } }
+						)
+						place:Put("toon/lolly", C(25, 0, 0))
+					end,
+				}),
+			})
+			c.world.workspace.CurrentCamera.CFrame = C(25, 4, 30)
+			Stack:Show(0.1)
+			settle(c, 0.5)
+			-- What World.Life moves are the parts, not the pivot.
+			local function high(thing): number
+				local part = if thing:IsA("BasePart")
+					then thing
+					else thing:FindFirstChildWhichIsA("BasePart", true)
+				return part.Position.Y
+			end
+			local low, top = { high(still), high(alive) }, { 0, 0 }
+			c.kernel.Core.Stage.Moment("land.giant", V(0, 0, 0), {})
+			for _ = 1, 60 do
+				c:Advance(1 / 60, 1 / 60)
+				top[1] = math.max(top[1], high(still) - low[1])
+				top[2] = math.max(top[2], high(alive) - low[2])
+			end
+			expect(top[1] > 0.5 and top[2] > 0.5).toBe(true)
+			settle(c, 2)
+			expect((still:GetPivot().Position - V(20, 0, 0)).Magnitude < 0.01).toBe(true)
+			expect(math.abs(high(alive) - low[2]) < 0.3).toBe(true)
+			local Ground = c.kernel.Core.Stage.Ground
+			expect(next(Ground._things) ~= nil).toBe(true)
+			Stack:Clear()
+			expect(next(Ground._things) == nil).toBe(true)
+		end)
+
 		it("lets inhabitants turn to the flyer and jump when they notice", function()
 			local thing, noticed
 			local c, Stack = client({

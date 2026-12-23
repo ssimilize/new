@@ -7,6 +7,7 @@
 		show:Answer(ok, launchOrWhy)
 		show.over           true when everything is as before
 
+	options.many = place: so many jump that the bang is one show for the whole square, in its middle
 	options.rider = { Studs, Place = fn(_, cframe), Pose = fn(_, name) }: somebody else than the player stands on the low end
 	(systems/starbirth: a giant). She is already on it; at the bang she gets the pose "fly", from then on she is not placed any
 	more, and no flight begins.
@@ -520,7 +521,11 @@ function Show:_bang()
 	for _, jumper in self.launch.jumpers do
 		kg += jumper.kg
 	end
-	Stage.Moment("bang", place, { kg = kg, ground = self.plot.Y })
+	if self.options.many then -- a whole square goes up: one show for all
+		Stage.Moment("together", self.options.many, { ground = self.plot.Y })
+	else
+		Stage.Moment("bang", place, { kg = kg, ground = self.plot.Y })
+	end
 	ctx.Critters.Thump(place, 1)
 	local grades, full = self:_grades()
 	local base = Rules.base(self.launch.ruler, self.beat)
@@ -639,7 +644,7 @@ function Show:Answer(ok: boolean, answer: any)
 	if type(answer) == "string" then
 		ctx.UI.Toast({ Text = answer, Icon = "paw" })
 	end
-	ctx.Stage.Sound:Play("squeak")
+	ctx.Stage.Sound:Play("nope")
 	for _, jumper in self.jumpers do
 		self.aim:Stop(jumper.index)
 		local critter = jumper.critter

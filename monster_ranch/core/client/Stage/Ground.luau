@@ -4,7 +4,8 @@
 
 		local remove = ground:Add(thing)              a Model or part that stands still: it may hop
 		local remove = ground:Add(function(rise, tilt) end)      something that moves by itself (a pet, a piece that is played
-		                                              with): it is told how high (studs) and how crooked (CFrame), 0 at the end
+		                                              with): it is told how high (studs) and how crooked (CFrame), 0 at the end.
+		                                              A place after it (ground:Add(fn, where)) says how far away it stands
 		ground:Jolt(where, power)                     power 0..1. Stage.Moment does it for "land.giant" and heavy bangs
 		ground:Print(cframe, wide, { craft })         one foot, seen from above: it looks to the lookVector of cframe
 		ground:Clear()
@@ -64,8 +65,8 @@ function Ground:Quality(level: number)
 	self._level = level
 end
 
-function Ground:Add(thing: any): () -> ()
-	local entry = { thing = thing, on = true }
+function Ground:Add(thing: any, where: any?): () -> ()
+	local entry = { thing = thing, where = where, on = true }
 	self._things[entry] = true
 	return function()
 		if not entry.on then
@@ -115,7 +116,8 @@ function Ground:Jolt(where: any, power: number?)
 			continue
 		end
 		local home = if free then nil else entry.thing:GetPivot()
-		local away = if home then (home.Position - middle).Magnitude else 40
+		local stands = if home then home.Position elseif entry.where then Where.position(entry.where) else nil
+		local away = if stands then (stands - middle).Magnitude else 40
 		if away < REACH then
 			table.insert(found, { entry = entry, home = home, away = away })
 		end

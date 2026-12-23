@@ -11,7 +11,7 @@ return function(t)
 			c:Click(Phone.button(c, "GreatJoin"))
 			c:Advance(3, FRAME)
 			expect(c:Store("global.Together.great.riders.u" .. players[1].UserId .. ".state")).toBe("in")
-			for index = 2, 3 do
+			for index = 2, 4 do
 				h:Call(players[index], "Together.Join", {})
 			end
 			c:Advance(4, FRAME)
@@ -20,16 +20,25 @@ return function(t)
 			for _ in all.gather.bodies do
 				bodies += 1
 			end
-			expect(bodies).toBe(3)
+			expect(bodies).toBe(4)
 			h:Leave(players[3])
 			local went = false
 			c.kernel:_cue("Together.GreatGone"):Connect(function(riders)
 				went = riders
 			end)
+			local Stage, shows = c.kernel.Core.Stage, {}
+			local moment = Stage.Moment
+			Stage.Moment = function(name, ...)
+				if name == "together" then
+					table.insert(shows, name)
+				end
+				return moment(name, ...)
+			end
 			c:Advance(11, FRAME)
-			expect(went).toBe(2)
+			expect(went).toBe(3)
 			expect(c:Problems()).toEqual({})
 			c:Advance(90, 1 / 12)
+			expect(#shows).toBe(1) -- one show for all who jump
 			expect(c:Problems()).toEqual({})
 			expect(all.gather:Busy()).toBe(false)
 			expect(next(all.gather.bodies) == nil).toBe(true)

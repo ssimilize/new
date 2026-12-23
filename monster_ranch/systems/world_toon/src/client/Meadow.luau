@@ -62,7 +62,7 @@ local function folk(place: Any)
 	-- Miners look out of their holes, never two at once.
 	for index = 1, place:Few(5) do
 		local cframe = inwards(index / 5 + 0.034, 128 + 34 * (index % 2))
-		place:Put("toon/molehill", cframe, { scale = 1.1, shadow = false })
+		place:Put("toon/molehill", cframe, { scale = 1.1, shadow = false, hop = true })
 		place:Put("toon/mole", cframe * CFrame.new(0, -3.2, 0), {
 			scale = 0.9,
 			shadow = false,
@@ -114,15 +114,20 @@ function Meadow.Build(place: Any)
 		else
 			village(place, between, slot)
 		end
-		for k, radius in { 150, 312, 366 } do
+		for k, radius in { 158, 312, 366 } do
+			-- The first bed stands beside the way to a gate, where everybody walks past.
 			place:Put(
 				"toon/flowers",
 				inwards(
-					between + (if k % 2 == 0 then 0.022 else -0.028),
+					if k == 1 then angle + 0.026 else between + (if k == 2 then 0.022 else -0.028),
 					radius + rng:Float(-8, 8),
 					rng:Float(0, 1)
 				),
-				{ scale = rng:Float(0.8, 1.3), live = { sway = 3, period = 3 } }
+				{
+					scale = if k == 1 then 0.7 else rng:Float(0.8, 1.3),
+					live = { sway = 3, period = 3 },
+					hop = k == 1,
+				}
 			)
 		end
 		place:Put("toon/lolly", place:At(0, between + 0.044, rng:Float(322, 384)), {

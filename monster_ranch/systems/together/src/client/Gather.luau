@@ -21,6 +21,7 @@ local Near = require(script.Parent.Near)
 local Tag = require(script.Parent.Tag)
 
 local COME = 1.5 -- seconds of the leap onto the plaza
+local MANY = 3 -- from so many on the launch is one show for the whole square (Stage.Moment "together")
 local EARLY = 0.35 -- the server wants the taps no earlier than this before its own last landing
 
 local Gather = {}
@@ -144,6 +145,9 @@ function Gather:_wait(dt: number)
 					entry.spot.Position,
 					{ size = math.clamp(critter.height / 12, 0.5, 2.4) }
 				)
+				if weight == "giant" then
+					ctx.Stage.Ground:Print(entry.spot, critter.height * 0.2, { craft = "toon" })
+				end
 				ctx.Critters.Thump(entry.spot.Position, math.clamp(critter.height / 30, 0.2, 1))
 				if plank then
 					plank:Jolt(math.clamp(critter.height / 40, 0.1, 0.6))
@@ -287,6 +291,7 @@ function Gather:Go(go: any)
 			done = function(index)
 				self:_leave(keys[index])
 			end,
+			many = if #go.riders >= MANY then Spots.PLAZA.Position else nil,
 			more = { opens = false, seconds = { climb = Config.GREAT_CLIMB } },
 		}
 	)
@@ -379,9 +384,15 @@ function Gather:_puppets()
 		plank:Glow(0)
 		if near then
 			-- Only sound and dust: the band goes on playing for those who stay.
-			ctx.Stage.Fx:Burst("impact", plank:High().Position, { size = 3 })
-			ctx.Stage.Fx:Burst("rocket", plank:Low().Position, { size = 3 })
+			if #puppet.rows >= MANY then
+				ctx.Stage.Fx:Burst("together", Spots.PLAZA.Position, { size = 1.6 })
+				ctx.Stage.Sound:Play("cheer", { at = Spots.PLAZA.Position, delay = 0.1 })
+			else
+				ctx.Stage.Fx:Burst("impact", plank:High().Position, { size = 3 })
+				ctx.Stage.Fx:Burst("rocket", plank:Low().Position, { size = 3 })
+			end
 			ctx.Stage.Sound:Play("bang", { at = plank:High().Position })
+			ctx.Stage.Ground:Jolt(plank:High(), 0.6)
 			ctx.Stage.Camera:Shake(0.4, plank:High().Position)
 		end
 		for _, row in puppet.rows do

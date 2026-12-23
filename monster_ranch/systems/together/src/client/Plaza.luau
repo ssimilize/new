@@ -38,6 +38,7 @@ function Plaza.new(world: any)
 		down = 0,
 		snore = 3,
 		shake = 0,
+		hops = { clock = CFrame.identity, flower = CFrame.identity },
 	}, Plaza)
 	local Plank = Near.plank()
 	if Plank then
@@ -54,6 +55,15 @@ function Plaza.new(world: any)
 	self.other = Kit:Put("toon/great_clock_awake", AWAY, { parent = world.folder, shadow = true })
 	self.hand = Kit:Put("toon/great_hand", self.clockAt * FACE, { parent = world.folder, shadow = false })
 	self.blossom = Kit:Put("toon/course_flower", self.flowerAt, { parent = world.folder, scale = 1.25 })
+	-- A giant lands: both hop. They move by themselves, so they are told how high.
+	for name, where in { clock = self.clockAt, flower = self.flowerAt } do
+		self.bin:Add(ctx.Stage.Ground:Add(function(rise, tilt)
+			self.hops[name] = CFrame.new(0, rise, 0) * tilt
+			if name == "flower" then
+				self:_flower()
+			end
+		end, where.Position))
+	end
 	self.bin:Add(function()
 		for _, thing in { self.clock, self.other, self.hand, self.blossom } do
 			Kit:Drop(thing)
@@ -80,6 +90,10 @@ function Plaza:Spring()
 	self.flower:Kick(34)
 end
 
+function Plaza:_flower()
+	self.blossom:PivotTo(self.flowerAt * CFrame.new(0, self.flower.Position * 0.8, 0) * self.hops.flower)
+end
+
 function Plaza:_wake(on: boolean)
 	self.awake = on
 	self.clock, self.other = self.other, self.clock
@@ -95,7 +109,7 @@ function Plaza:Step(dt: number)
 	local near = self.world.near(self.clockAt.Position, 330)
 	if not self.flower:Asleep() then
 		self.flower:Step(dt)
-		self.blossom:PivotTo(self.flowerAt * CFrame.new(0, self.flower.Position * 0.8, 0))
+		self:_flower()
 	end
 	local now = ctx:Now()
 	local left = Rules.great(now) - now
@@ -131,6 +145,7 @@ function Plaza:Step(dt: number)
 	local wild = self.shake * (if left < 5 then 0.13 else 0.06)
 	local beat = Stage.Beat()
 	local body = self.clockAt
+		* self.hops.clock
 		* CFrame.new(0, wild * 6 * math.abs(math.sin(beat * 12)), 0)
 		* CFrame.Angles(
 			0,
