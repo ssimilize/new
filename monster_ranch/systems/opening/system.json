@@ -1,14 +1,28 @@
 {
 	"id": "opening",
 	"name": "Opening",
-	"purpose": "The first minute: one feather, one weight, one jump, one flight that cannot fail, and the first pet; then it is over for good.",
-	"lane": "opening",
+	"purpose": "The first minute: Big Mama sleeps, wakes, throws the player to the Moon and back; an egg, a kitten, her first meal and her first jump. Then it is over for good.",
+	"lane": "start",
 	"milestone": "M1",
 	"moscow": "must",
-	"depends_on": [],
-	"api": [],
-	"events": [],
-	"extension_points": [],
+	"depends_on": [
+		"pets",
+		"flight",
+		"seesaw"
+	],
+	"api": [
+		"server Opening:Thrown(player) -> boolean; Opening:Done(player) -> boolean",
+		"client Opening:Running() Live: Big Mama is needed; Opening:Over() Live: the first minute lies behind this player"
+	],
+	"events": [
+		"Topics Thrown, Done",
+		"Cues Began, Woke, Fed, Step",
+		"Actions Throw, Seen"
+	],
+	"extension_points": [
+		"src/client/init.luau: enter/during/after per step",
+		"src/shared/Climb.luau: the course of the throw"
+	],
 	"status": "planned",
 	"budget": {
 		"luau_heap_mb": 2,

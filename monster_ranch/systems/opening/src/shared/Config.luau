@@ -23,6 +23,7 @@ return {
 	-- The ghost thumb, and help for hands that do nothing
 	GHOST = 1.5, -- seconds without a finger: it shows how
 	HELP = 8, -- seconds the thumb has shown it and nobody did it: it does it itself
+	BORN = 4.6, -- until she stands on her feet and has seen the player
 	POUR = 4, -- seconds it holds the food
 
 	-- The steps after it

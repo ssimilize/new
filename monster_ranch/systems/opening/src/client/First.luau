@@ -1,0 +1,101 @@
+--[[
+	First: the first picture. A closed eye behind glasses, as big as the screen; then back and down, until there is a sleeping
+	face over the whole sky and the player's own back small in front of it. She sleeps; a tap wakes her, and from then on it is the show of the seesaw.
+
+		local first = First.new(ctx, plot, mama)     mama: her body, lent or our own
+		first:Step(dt)       first.Time              seconds since the first picture
+		first:Release()      the camera goes on to whoever films next
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Ease = require(ReplicatedStorage.Packages.Ease)
+local Ranch = require(ReplicatedStorage.Content.Ranch)
+local Config = require(ReplicatedStorage.Systems.Opening.Config)
+
+local First = {}
+First.__index = First
+First.STUDS = 34 -- Big Mama
+First.MAMA = Vector3.new(-6, 0, 2) -- she sits between the player and the hill
+local NEAR = 28 -- the player stands this near: her face is the sky
+
+function First.stand(): Vector3
+	local low = Ranch.ends(First.STUDS)
+	local way = (low - First.MAMA) * Vector3.new(1, 0, 1)
+	return First.MAMA + way.Unit * NEAR + Vector3.new(-way.Unit.Z, 0, way.Unit.X) * 2
+end
+
+function First.new(ctx: any, plot: CFrame, mama: any)
+	local self = setmetatable({ ctx = ctx, plot = plot, mama = mama, Time = 0 }, First) :: any
+	local stand = First.stand()
+	mama:Stop()
+	mama:Place(plot * CFrame.lookAt(First.MAMA, stand))
+	mama:Do("sleep")
+	self:Put()
+	local way = (stand - First.MAMA).Unit
+	local side = Vector3.new(way.Z, 0, -way.X)
+	-- Behind the player and a step aside, low: everything looks bigger from below.
+	local eye = stand + way * 9 + side * 3.6 + Vector3.new(0, 2.4, 0)
+	local near = First.MAMA + way * 31 + side * 5.5 + Vector3.new(0, 8.2, 0)
+	local lid = First.MAMA + way * 14 + side * 2.4 + Vector3.new(0, 10, 0)
+	local face = First.MAMA + way * 6 + Vector3.new(0, 12.5, 0)
+	local still = not ctx.Prefs.Motion()
+	self.camera = ctx.Stage.Camera:Take({
+		name = "Opening",
+		priority = 90,
+		blend = 0,
+		step = function()
+			local t = self.Time
+			local u = if still then 1 else Ease.inOutSine(math.clamp(t / Config.TILT, 0, 1))
+			local breath = math.sin(t * 0.9) * 0.25
+			local at = near:Lerp(eye, u)
+			local look = lid:Lerp(face + Vector3.new(0, breath, 0), u)
+			return plot * CFrame.lookAt(at, look), Ease.lerp(50, 66, u)
+		end,
+	})
+	return self
+end
+
+-- The player stands beside the plank and looks up at her; also after a new body came.
+function First:Put()
+	local character = self.ctx.Player.Character
+	local root = character and character.PrimaryPart
+	if not root then
+		return
+	end
+	local stand = First.stand()
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local up = (if humanoid then humanoid.HipHeight else 0) + root.Size.Y / 2
+	root.CFrame = self.plot * (CFrame.lookAt(stand, First.MAMA) + Vector3.new(0, math.max(up, 2.9), 0))
+	root.Anchored = true -- nobody walks out of the first picture
+	self.root = root
+end
+
+function First:Step(dt: number)
+	self.Time += dt
+	-- A new body, or the ranch has just put this one where bodies begin.
+	local character = self.ctx.Player.Character
+	local root = character and character.PrimaryPart
+	local stand = self.plot * First.stand()
+	if root and (root ~= self.root or ((root.Position - stand) * Vector3.new(1, 0, 1)).Magnitude > 1) then
+		self:Put()
+	end
+	-- Now and then she sniffs in her sleep: she is alive, and she could wake.
+	if self.Time > (self.sniff or 4.2) then
+		self.sniff = self.Time + 5
+		self.mama:Squash(0.06)
+		self.ctx.Stage.Buzz("light")
+	end
+end
+
+function First:Release()
+	if self.root then
+		self.root.Anchored = false
+		self.root = nil
+	end
+	if self.camera then
+		self.camera:Release(0.35)
+		self.camera = nil
+	end
+end
+
+return First

@@ -4,7 +4,7 @@
 	Hears     Pets.Poured, Pets.PourEnded (the flag climbs while she eats), session.Flight.next, session.Seesaw
 	Asks      Pets: Team Kg Borrow GiveBack    Flight: Flyer Begin Answer Release Busy    all of them may be missing
 	Cues      Called Leapt Tapped Landing Launched Bought
-	API       design/CLIENTS.md section 4: Launch Height Preview CanBuy
+	API       design/CLIENTS.md section 4: Launch Height Preview CanBuy Expect
 
 	The show never waits for the server. It starts from session.Flight.next, the own team and Rules.timetable; Jump and
 	Taps carry the id of the launch and are sent again until there is an answer, which gives the same launch again.
@@ -371,8 +371,15 @@ end
 
 -- ─── Life ────────────────────────────────────────────────────────────────────────────
 
+local expected = 2
+
+-- Somebody as big as this is going to jump: the plank already stands ready for her. nil: only the team.
+function Seesaw:Expect(studs: number?)
+	expected = studs or 2
+end
+
 local function biggest(): number
-	local studs = 2
+	local studs = expected
 	for _, line in peek(team).jump do
 		studs = math.max(
 			studs,

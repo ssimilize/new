@@ -1,0 +1,40 @@
+-- The first minute for somebody who does nothing at all: it goes on by itself to the end of the kitten's own flight.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Child = require("./Child")(t)
+
+	describe("Opening client, nobody touches anything", function()
+		it("wakes, flies, hatches, feeds, jumps and is over, with the thumb shown before each", function()
+			local me = Child.join({ clients = { "pets", "eggs", "flight", "seesaw", "ranch", "opening" } })
+			local h, p, c = me.h, me.p, me.c
+			expect(me.phase()).toBe("first")
+			me.wait(2)
+			expect(me.buttons()).toEqual({})
+			expect(me.thumb()).toBe(false)
+			me.wait(2.5)
+			expect(me.buttons()).toEqual({ "Wake" })
+			expect(me.thumb()).toBe(true)
+			me.until_("throw", 8)
+			expect(c:Problems()).toEqual({})
+			local steered = 0
+			me.until_("egg", 60, function()
+				steered += if me.thumb() then 1 else 0
+			end)
+			expect(steered > 60).toBe(true)
+			expect(c:Problems()).toEqual({})
+			local mine = c:Store("profile")
+			expect(mine.Opening.thrown).toBe(true)
+			expect(mine.Pets.jar).toBe(240)
+			me.until_("feed", 40)
+			expect(c:Store("profile").Eggs.shell).toBe(false)
+			me.until_("jump", 40)
+			expect(h:System("Pets"):Kg(p, "staticat") > 38).toBe(true)
+			me.until_("fly", 20)
+			me.until_("over", 60)
+			expect(c:Store("profile").Opening.done).toBe(true)
+			expect(#h:System("Pets"):Lines(p) >= 1).toBe(true)
+			expect(c:Problems()).toEqual({})
+			me.note("nobody")
+		end)
+	end)
+end
