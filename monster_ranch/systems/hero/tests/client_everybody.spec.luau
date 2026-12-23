@@ -39,6 +39,13 @@ return function(t)
 			expect(root.LocalTransparencyModifier).toBe(1)
 			expect((mine:Feet().Position - root.Position).Magnitude < 4).toBe(true)
 			expect(Hero:Of(123456)).toBeNil()
+			-- She falls off the world and comes back: her clothes are made already, and she is seen at once.
+			root.Parent.Parent = nil
+			c:_spawnCharacter()
+			c:Advance(0.5)
+			expect(Hero:Mine() ~= mine and Hero:Mine():Ready()).toBe(true)
+			expect(c.character.HumanoidRootPart.LocalTransparencyModifier).toBe(1)
+			expect(Hero:Mine().Parts[1].LocalTransparencyModifier < 1).toBe(true)
 			expect(c:Problems()).toEqual({})
 		end)
 	end)

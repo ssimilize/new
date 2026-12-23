@@ -44,7 +44,7 @@ function Walker.new(Hero: any, options: any): any
 		_left = 0,
 		_wait = 0,
 		_late = 0,
-		_seen = 1,
+		_seen = 0, -- as she is shown below: clothes that are made already are ready at the first step
 		_air = 0,
 		_place = nil,
 		_gesture = nil,
