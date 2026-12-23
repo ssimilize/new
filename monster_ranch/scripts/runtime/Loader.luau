@@ -299,6 +299,8 @@ local function makeEnv(scriptProxy)
 		workspace = nil,
 		task = task,
 		require = Loader.require,
+		-- Loader.chunk remembers the names of whoever runs a file first; the client harness has one of its own.
+		typeof = typeof,
 	}
 	for _, name in DATATYPES do
 		env[name] = (roblox :: any)[name]

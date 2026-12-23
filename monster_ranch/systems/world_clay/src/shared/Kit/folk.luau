@@ -28,7 +28,7 @@ local function goat(make, arm: any, look: any, mouth: string)
 	body:Paint(TEAL, function(_, y)
 		return y > 3.2 and y < 4.4
 	end)
-	local head = Shape.ball(Vector3.new(3.6, 3.5, 3.8), 3):Paint(CREAM):Move(0, 9.2, 0.7)
+	local head = Shape.ball(Vector3.new(3.6, 3.5, 3.8), 2):Paint(CREAM):Move(0, 9.2, 0.7)
 	head:Add(Shape.ball(Vector3.new(2.5, 1.9, 2.2), 2):Paint(Clay.PINK), 0, 8.3, 2.4)
 	body:Add(head)
 	for _, side in { -1, 1 } do
@@ -75,8 +75,8 @@ local function hopper(squash: number, up: number, foot: number, lean: number, mo
 	return function(make)
 		local Shape = make.Shape
 		local wide = 6 / math.sqrt(squash)
-		local body = Shape.ball(Vector3.new(wide, 6.4 * squash, wide), 3, 2.2):Paint(OCHRE):Move(0, up, 0)
-		body:Add(Shape.ball(Vector3.new(wide * 0.7, 1.6, wide * 0.7), 2):Paint(RED), 0, up + 3 * squash, 0)
+		local body = Shape.ball(Vector3.new(wide, 6.4 * squash, wide), 2, 2.2):Paint(OCHRE):Move(0, up, 0)
+		body:Add(Shape.ball(Vector3.new(wide * 0.7, 1.6, wide * 0.7), 1):Paint(RED), 0, up + 3 * squash, 0)
 		for _, side in { -1, 1 } do
 			body:Add(Clay.roll(Shape, {
 				{ side * 1.4, up - 2 * squash, 0 },
@@ -123,13 +123,13 @@ return {
 			)
 			-- The house: one coil on each side, a fat one between.
 			snail:Add(
-				Clay.coil(Shape, 14.5, 2.6, 5, Clay.WHITE, { rise = 3, sides = 6, steps = 9 }),
+				Clay.coil(Shape, 14.5, 2.6, 5, Clay.WHITE, { rise = 3, sides = 5, steps = 7 }),
 				-3,
 				3,
 				1.6
 			)
 			snail:Add(
-				Clay.coil(Shape, 14.5, 2.6, 5, Clay.WHITE, { rise = -3, sides = 6, steps = 9 }),
+				Clay.coil(Shape, 14.5, 2.6, 5, Clay.WHITE, { rise = -3, sides = 5, steps = 7 }),
 				-3,
 				3,
 				-1.6
@@ -282,7 +282,7 @@ return {
 				0.5
 			)
 		end
-		body:Scatter(Shape.ball(1, 1):Paint(OCHRE), 7, 2, {
+		body:Scatter(Shape.ball(1.2, 1):Paint(OCHRE), 4, 2, {
 			apart = 1.8,
 			where = function(_, y, _, _, _, nz)
 				return nz > 0.6 and y < 6
@@ -298,7 +298,7 @@ return {
 	-- A llama who has seen everything, 22 high, front +z.
 	["clay/llama"] = function(make)
 		local Shape = make.Shape
-		local body = Shape.ball(Vector3.new(7.6, 7, 11), 3, 2.3):Paint(CREAM):Move(0, 7.4, 0)
+		local body = Shape.ball(Vector3.new(7.6, 7, 11), 2, 2.3):Paint(CREAM):Move(0, 7.4, 0)
 		legs(Shape, body, { { 2, 3.4 }, { -2, 3.4 }, { 2, -3.4 }, { -2, -3.4 } }, 5, 1.05, CREAM)
 		body:Add(Clay.roll(Shape, { { 0, 8.6, 4 }, { 0, 13, 5.4 }, { 0, 18, 5 } }, function(t)
 			return 2 - 0.5 * t
@@ -417,7 +417,7 @@ return {
 	["clay/beetle"] = function(make)
 		local Shape = make.Shape
 		local body =
-			Shape.ball(Vector3.new(4.4, 3.4, 5.2), 3, 2.2):Paint(TEAL):Turn(-38, 0, 0):Move(0, 3.4, -3.4)
+			Shape.ball(Vector3.new(4.4, 3.4, 5.2), 2, 2.2):Paint(TEAL):Turn(-38, 0, 0):Move(0, 3.4, -3.4)
 		body:Paint(0x1F6A67, function(x, _, z)
 			return math.abs(x) < 0.28 and z < -3
 		end)

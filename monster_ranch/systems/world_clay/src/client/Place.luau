@@ -2,8 +2,9 @@
 	Clay Canyon. What a pack is: core/client/World/README.md; how one is made: systems/world_toon/README.md.
 
 	The tower is a totem of pots as big as town halls: a grumpy one, one who laughs at him, one who sleeps until somebody
-	flies by. Around it slabs with worms below, jugs that never run empty, table hills with faces, clouds that are snails,
-	and birds with ties on their way to a meeting. The ground is a potter's wheel (Wheel.luau).
+	flies by. At each height one island with somebody on it and one large thing far behind it (a table hill with a face, an
+	arch); clouds that are snails, and birds with ties on their way to a meeting. Never more than twelve things in the picture:
+	the sky is a glazed bowl (Stage/Sky/Painters/clay), and it has to be seen. The ground is a potter's wheel (Wheel.luau).
 ]]
 
 local Film = require(script.Parent.Film)
@@ -13,44 +14,53 @@ local Wheel = require(script.Parent.Wheel)
 type Any = any
 
 local TAU = 2 * math.pi
-local POT = 100 -- studs of one pot
+local POT = 134 -- studs of one pot; its recipe is 100 high
 local POTS = { "clay/pot_grump", "clay/pot_grin", "clay/pot_nap" }
+local SLEEPER = "clay/pot_nap"
 
 local function totem(place: Any)
 	local count = math.floor(place.Height / POT + 0.5)
 	for index = 0, count - 1 do
 		local name = POTS[index % 3 + 1]
-		local thing, life = place:Put(name, place:At(index / count, index * 0.29 + 0.1, 0), {
-			shadow = false,
-			live = { breathe = if name == "clay/pot_nap" then 0.022 else 0.01, period = 6, far = 800 },
-		})
-		place:Watch(thing, {
-			life = life,
-			near = 420,
-			turn = 3,
-			hop = 0,
-			seen = function(on)
-				if name == "clay/pot_nap" then
-					place:Swap(thing, if on then "clay/pot_wow" else name)
-				end
-			end,
-		})
+		local home = place:At(index / count, index * 0.29 + 0.1, 0)
+		-- What belongs to one pot moves as one: same phase, same turn.
+		local function put(what: string, seen: ((boolean, Any) -> ())?)
+			local thing, life = place:Put(what, home, {
+				scale = place.Height / count / 100,
+				shadow = false,
+				live = {
+					breathe = if name == SLEEPER then 0.022 else 0.01,
+					period = 6,
+					phase = index * 0.618 % 1,
+					far = 800,
+				},
+			})
+			place:Watch(thing, {
+				life = life,
+				near = 420,
+				turn = 3,
+				hop = 0,
+				seen = if seen
+					then function(on)
+						seen(on, thing)
+					end
+					else nil,
+			})
+		end
+		put(name)
+		if name == SLEEPER then
+			-- He snores until somebody comes by; then his eyes pop out.
+			put("clay/nap_snore", function(on, thing)
+				place:Swap(thing, if on then "clay/nap_eyes" else "clay/nap_snore")
+			end)
+		end
 		-- Somebody lives on the rim between two pots.
-		if index > 0 then
+		if index % 2 == 0 and index > 0 then
 			local a = index * 0.41
-			place:Put(
-				if index % 2 == 0 then "clay/lizard" else "clay/snail",
-				place:At(
-					index / count,
-					a,
-					if index % 2 == 0 then 41 else 40,
-					if index % 2 == 0 then -30 else 8
-				),
-				{
-					scale = if index % 2 == 0 then 1.7 else 0.7,
-					live = { bob = 1, period = 5, far = 500 },
-				}
-			)
+			place:Put("clay/lizard", place:At(index / count, a, 54, -40), {
+				scale = 1.7,
+				live = { bob = 1, period = 5, far = 500 },
+			})
 		end
 	end
 end
@@ -63,98 +73,75 @@ end
 local GUESTS =
 	{ "clay/llama", "clay/owl", "clay/tortoise", "clay/worm", "clay/dillo", "clay/goat", "clay/beetle" }
 
+-- One island for each hundred and fifty studs of height, on the side the one below it is not.
 local function near(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 48))
+	local count = place:Few(math.floor(place.Height / 156))
 	for index = 1, count do
-		local size = rng:Float(0.8, 1.35)
-		local radius = rng:Float(100, 186 - 21 * size)
-		local share = 0.1 + (index - 0.5) / count * 0.8
-		local cframe = place:At(share, index * 0.382 + 0.2, radius)
-		local kind = index % 3
-		if kind == 0 then
-			place:Put(
-				"clay/jug",
-				cframe,
-				{ scale = size, shadow = false, live = { bob = 1.5, period = 9, far = 600 } }
-			)
-			continue
-		end
+		local size = rng:Float(1.05, 1.35)
+		local radius = rng:Float(118, 186 - 21 * size)
+		local cframe = place:At(0.08 + (index - 0.5) / count * 0.84, index * 0.382 + 0.2, radius)
+		local slab = index % 2 == 1
 		place:Put(
-			if kind == 1 then "clay/isle_slab" else "clay/isle_pot",
+			if slab then "clay/isle_slab" else "clay/isle_pot",
 			cframe,
 			{ scale = size, shadow = false }
 		)
 		place:Put(
-			({ "clay/cactus", "clay/tree", "clay/pots", "clay/hoodoo" })[index % 4 + 1],
+			({ "clay/cactus", "clay/tree", "clay/hoodoo" })[index % 3 + 1],
 			cframe * CFrame.new(-7 * size, 0, -4 * size),
-			{ scale = size * rng:Float(0.8, 1.15) }
+			{ scale = size * rng:Float(0.95, 1.2) }
 		)
-		guest(place, GUESTS[index % #GUESTS + 1], cframe * CFrame.new(6 * size, 0, 4 * size), 0.9)
+		guest(place, GUESTS[index % #GUESTS + 1], cframe * CFrame.new(6 * size, 0, 4 * size), 1.15)
 		-- And one whose house is the other way up.
-		if kind == 1 then
+		if index % 3 == 1 and slab then
 			guest(
 				place,
 				GUESTS[(index + 3) % #GUESTS + 1],
 				cframe * CFrame.new(-10 * size, -8.4 * size, 5 * size) * CFrame.Angles(math.pi, 0, 0),
-				0.9
+				1
 			)
 		end
 	end
 end
 
+-- Large and far: a table hill with a face, an arch with a llama on it, by turns.
 local function far(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 27))
+	local count = place:Few(math.floor(place.Height / 150))
 	for index = 1, count do
-		local share = 0.06 + (index - 0.5) / count * 0.86
-		local angle = index * 0.382 + 0.3
-		local kind = index % 5
-		local size, name = rng:Float(1, 1.5), "clay/mesa"
-		if kind == 1 or kind == 3 then
-			name = "clay/isle_arch"
-		elseif kind == 2 then
-			name, size = "clay/jug", size * 2
-		elseif kind == 4 then
-			name, size = "clay/isle_slab", size * 1.9
-		end
-		local cframe = place:At(share, angle, 326 + 32 * size + rng:Float(0, 70))
+		local mesa = index % 2 == 1
+		local size = rng:Float(1.5, 1.9)
+		local cframe = place:At(
+			0.06 + (index - 0.5) / count * 0.86,
+			index * 0.382 + 0.45,
+			326 + 32 * size + rng:Float(0, 50)
+		)
 		local thing, life = place:Put(
-			name,
+			if mesa then "clay/mesa" else "clay/isle_arch",
 			cframe,
 			{ scale = size, shadow = false, live = { bob = 2, period = 13, far = 1000 } }
 		)
-		if name == "clay/mesa" then
+		if mesa then
 			place:Watch(thing, { life = life, near = 330, turn = 3, hop = 7 })
 		else
-			local top = if kind == 4 then "clay/tree" else "clay/llama"
-			if kind ~= 2 then
-				place:Put(top, cframe * CFrame.new(4 * size, 0, 6 * size), { scale = size * 1.5 })
-			end
+			place:Put("clay/llama", cframe * CFrame.new(4 * size, 0, 6 * size), { scale = size * 1.5 })
 		end
 	end
 end
 
+-- The clouds: large, slow and far out.
 local function snails(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 22))
+	local count = place:Few(math.floor(place.Height / 134))
 	for index = 1, count do
-		local outer = index % 3 ~= 0
-		local size = if outer then rng:Float(1.3, 2.7) else rng:Float(0.6, 0.95)
-		local radius = if outer then 316 + 26 * size + rng:Float(0, 90) else rng:Float(84, 160)
-		local thing, life = place:Put(
+		local size = rng:Float(1.7, 2.9)
+		place:Put(
 			"clay/snail",
-			place:At(0.05 + (index - 0.5) / count * 0.86, index * 0.618, radius)
+			place:At(0.05 + (index - 0.5) / count * 0.86, index * 0.618, 330 + 26 * size + rng:Float(0, 90))
 				* CFrame.Angles(0, if index % 2 == 0 then 0 else math.pi, 0),
-			{
-				scale = size,
-				shadow = false,
-				live = { drift = 7, bob = 2, period = 26, far = 1000 },
-			}
+			{ scale = size, shadow = false, live = { drift = 7, bob = 2, period = 26, far = 1000 } }
 		)
-		if not outer then
-			place:Watch(thing, { life = life, near = 120, turn = 0.001, hop = 5 })
-		end
 	end
 end
 

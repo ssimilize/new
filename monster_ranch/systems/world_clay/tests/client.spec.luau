@@ -32,7 +32,7 @@ return function(t)
 	end
 
 	describe("Clay Canyon", function()
-		it("stands in full with at most 320 parts, as a silhouette with at most 12", function()
+		it("stands in full with 60 to 130 parts, as a silhouette with at most 12", function()
 			local c, Stack = client()
 			Stack:Show(PLACE - 0.9)
 			run(c, 240)
@@ -62,8 +62,9 @@ return function(t)
 				end
 			end
 			print(string.format("Clay Canyon in full: %d parts, everything that stands: %d", full, all))
-			expect(full > 150).toBe(true)
-			expect(full <= 320).toBe(true)
+			-- Not more than a picture holds: fewer than 60 would be empty, more than 130 a crowd.
+			expect(full > 60).toBe(true)
+			expect(full <= 130).toBe(true)
 			-- Coming home from far above.
 			Stack:Show(PLACE + 2.5)
 			run(c, 240)
@@ -87,7 +88,7 @@ return function(t)
 			local function awake(): number
 				local count = 0
 				for _, record in Stack._rows[PLACE].layers.body.things do
-					if record.instance and record.instance.Name == "clay/pot_wow" then
+					if record.instance and record.instance.Name == "clay/nap_eyes" then
 						count += 1
 					end
 				end

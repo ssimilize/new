@@ -15,33 +15,20 @@ local REACH = 640 -- studs up and down in which it turns
 local PICTURE = 1 / 12
 
 -- Who rides: name, angle in turns, radius, height, scale, yaw in degrees, below = hanging head down.
+-- At most five around the face, the others where one looks when the wheel is far away.
 local BELOW = {
-	{ "clay/llama", 0.085, 205, 3.1, 90 },
-	{ "clay/goat", 0.17, 268, 4, 0 },
-	{ "clay/worm", 0.235, 236, 4.6, 40 },
-	{ "clay/tortoise", 0.33, 262, 3.4, 60 },
-	{ "clay/owl", 0.41, 212, 4.2, -20 },
-	{ "clay/worm", 0.5, 262, 5.6, 200 },
-	{ "clay/dillo", 0.585, 230, 4, 100 },
-	{ "clay/llama", 0.68, 266, 3.6, -40 },
-	{ "clay/goat", 0.76, 212, 3.4, 60 },
-	{ "clay/worm", 0.835, 250, 4.8, 0 },
-	{ "clay/owl", 0.92, 262, 4.6, 80 },
-	{ "clay/worm", 0.2, 116, 3.6, 0 },
-	{ "clay/tortoise", 0.62, 118, 3, 0 },
+	{ "clay/llama", 0.085, 205, 3.4, 90 },
+	{ "clay/worm", 0.235, 246, 5, 40 },
+	{ "clay/owl", 0.41, 212, 4.4, -20 },
+	{ "clay/goat", 0.6, 262, 4.2, 100 },
+	{ "clay/dillo", 0.79, 240, 4.6, 60 },
 }
 local ABOVE = {
-	{ "clay/print", 0.12, 236, 1.5, 0 },
-	{ "clay/print", 0.61, 244, 1.7, 90 },
-	{ "clay/tree", 0.21, 292, 3.6, 0 },
-	{ "clay/tree", 0.245, 270, 2.6, 0 },
-	{ "clay/cactus", 0.33, 285, 4.4, 180 },
-	{ "clay/pots", 0.42, 262, 4.6, 0 },
-	{ "clay/tree", 0.71, 288, 4, 0 },
-	{ "clay/cactus", 0.79, 260, 3.6, 180 },
-	{ "clay/hoodoo", 0.88, 282, 2.1, 0 },
-	{ "clay/pots", 0.12, 108, 3.4, 0 },
-	{ "clay/cactus", 0.52, 112, 3, 180 },
+	{ "clay/print", 0.12, 236, 1.6, 0 },
+	{ "clay/tree", 0.225, 284, 4, 0 },
+	{ "clay/pots", 0.42, 262, 4.8, 0 },
+	{ "clay/cactus", 0.62, 282, 4.8, 180 },
+	{ "clay/hoodoo", 0.84, 282, 2.4, 0 },
 }
 
 local Wheel = {}
@@ -94,7 +81,7 @@ function Wheel.Build(place: Any)
 			add(place, row[1], {
 				angle = row[2],
 				radius = row[3],
-				dy = if below == 2 then -10 else 10,
+				dy = if below == 2 then -13 else 14,
 				turn = if below == 2 then CFrame.Angles(math.pi, 0, 0) * turn else turn,
 			}, row[4])
 		end

@@ -30,7 +30,17 @@ local Recipes = {}
 Recipes.TRIANGLES = 2500
 Recipes.LANDMARK = 6000
 Recipes.WORLD = 60000
+-- Exceptions, by the world's name: its giants have carved faces (Craft.Faces.carve), 2500 triangles each where a flat one has
+-- 700. In return fewer things stand there: never more than 45,000 of them in one picture (systems/world_clay/tests/sight.spec).
+Recipes.CARVED = { clay = 80000 }
 Recipes.PLAIN = 12
+
+-- What one system may make for one world.
+function Recipes.most(world: string, system: string): number
+	return if system == "World" .. string.upper(string.sub(world, 1, 1)) .. string.sub(world, 2)
+		then Recipes.CARVED[world] or Recipes.WORLD
+		else Recipes.WORLD
+end
 
 local function rank(world: string): number
 	for i, row in Worlds.List :: { Any } do

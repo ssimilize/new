@@ -26,7 +26,9 @@ return function(s)
 		{ "pot_grump", -100, -50 },
 		{ "pot_grin", 0, -50 },
 		{ "pot_nap", 100, -50 },
-		{ "pot_wow", 200, -50 },
+		{ "nap_snore", 100, -50 },
+		{ "pot_nap", 230, -50 },
+		{ "nap_eyes", 230, -50 },
 	}, V(50, -20, 230), V(50, 5, 0), 60)
 	shot("wheel from above", {
 		{ "wheel", 0, 0, 0 },

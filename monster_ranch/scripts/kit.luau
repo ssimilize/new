@@ -43,7 +43,7 @@ end
 local list, problems = Recipes.collect(systems)
 
 print(string.format("%-26s %9s %6s %6s %7s", "recipe", "triangles", "pieces", "plain", "ms"))
-local shares, order = {}, {} -- the limit is for what ONE system makes for one world, as core/tests/Kit.spec counts it
+local shares, most, order = {}, {}, {} -- the limit is for what ONE system makes for one world, as core/tests/Kit.spec counts it
 for _, entry in list do
 	if only and not string.find(entry.name, only, 1, true) then
 		continue
@@ -61,6 +61,7 @@ for _, entry in list do
 	local share = entry.world .. " of " .. entry.system
 	if not shares[share] then
 		shares[share] = 0
+		most[share] = Recipes.most(entry.world, entry.system)
 		table.insert(order, share)
 	end
 	shares[share] += result.triangles
@@ -77,8 +78,8 @@ for _, entry in list do
 	)
 end
 for _, share in order do
-	print(string.format("%-26s %9d of %d", share, shares[share], Recipes.WORLD))
-	if shares[share] > Recipes.WORLD then
+	print(string.format("%-26s %9d of %d", share, shares[share], most[share]))
+	if shares[share] > most[share] then
 		table.insert(problems, share .. ": too many triangles")
 	end
 end

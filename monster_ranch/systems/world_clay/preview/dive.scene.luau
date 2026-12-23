@@ -8,7 +8,9 @@ local function start(s, slot: number)
 		out = c
 	end)
 	local Kit = s.Core.World.Kit
-	Kit:Ready(Kit:Names("clay"), 100)
+	for _, world in { "clay", "jelly", "plush" } do -- also what one sees above and below it, or it stands there plain
+		Kit:Ready(Kit:Names(world), 100)
+	end
 	s:PaintedSky()
 	s:Step(1)
 	return out.kernel:Get("Worlds"), s.Content.Sky.plot(slot)

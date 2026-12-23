@@ -1,9 +1,9 @@
 -- What a flight through Clay Canyon meets: star, ring, glow ring of the dive, the lump, nest and weather cell.
--- The sky here is warm and pale, so what counts wears teal or dark brown around its light.
+-- The sky here is a turquoise glaze, so what counts wears red or cream around its light.
 local Clay = require(script.Parent.Parent.Clay)
 
 return {
-	-- 3.4 studs across: a star of light pressed onto a teal one that is a little larger.
+	-- 3.4 studs across: a star of light pressed onto a red one that is a little larger.
 	["clay/star"] = function(make)
 		local Shape = make.Shape
 		local star = Shape.slab(
@@ -17,7 +17,7 @@ return {
 		local back = Shape.slab(
 			Shape.Outline.star(5, 2.12, 1.3, 0.9),
 			0.5,
-			{ puff = 0.12, rings = 1, colour = Clay.TEAL }
+			{ puff = 0.12, rings = 1, colour = Clay.RED }
 		)
 		local plate = Clay.craft(make, back, { unit = 4, dents = 0, fine = 0.4, lumps = 0.012 })
 		-- One face on each side: it spins.
@@ -41,10 +41,10 @@ return {
 	["clay/ring"] = function(make)
 		local Shape = make.Shape
 		local ring = Shape.new()
-		for i, colour in { Clay.TEAL, Clay.CREAM, Clay.RED } do
+		for i, colour in { Clay.OCHRE, Clay.CREAM, Clay.RED } do
 			local points = {}
-			for s = 0, 29 do
-				local a = s / 30 * 2 * math.pi
+			for s = 0, 23 do
+				local a = s / 24 * 2 * math.pi
 				local t = a * 5 + i / 3 * 2 * math.pi
 				local r = 4 + 0.36 * math.cos(t)
 				points[s + 1] = { math.cos(a) * r, math.sin(a) * r, 0.36 * math.sin(t) }
@@ -57,7 +57,7 @@ return {
 				)
 			)
 		end
-		ring:Add(Shape.ball(Vector3.new(1.7, 1.5, 1.6), 2):Paint(Clay.OCHRE), 0, 4.1, 0)
+		ring:Add(Shape.ball(Vector3.new(1.7, 1.5, 1.6), 2):Paint(Clay.RED), 0, 4.1, 0)
 		return Clay.craft(make, ring, { unit = 6, dents = 0, fine = 0.6, lumps = 0.01 })
 	end,
 
@@ -69,7 +69,7 @@ return {
 			local a = i / 10 * 360
 			local r = math.rad(a)
 			local petal = Shape.ball(Vector3.new(2.3, 1.7, 0.7), 2, 2.4)
-				:Paint(if i % 2 == 0 then Clay.TEAL else Clay.RED)
+				:Paint(if i % 2 == 0 then Clay.CREAM else Clay.RED)
 			petals:Add(petal:Turn(0, 0, a), math.cos(r) * 4.9, math.sin(r) * 4.9, -0.2)
 		end
 		local light = Shape.tube(
@@ -88,7 +88,7 @@ return {
 	-- Thrown by somebody who aims badly: a lump that is as surprised as you are, radius 3. All leftover colours are in it.
 	["clay/lump"] = function(make)
 		local Shape = make.Shape
-		local lump = Shape.ball(Vector3.new(5.6, 5.1, 5.2), 4, 2.3):Paint(0x7A3A5E)
+		local lump = Shape.ball(Vector3.new(5.6, 5.1, 5.2), 3, 2.3):Paint(0x7A3A5E)
 		lump:Split(function(x, y, z)
 			return math.sin(y * 1.5 + math.sin(x * 1.2 + z) * 1.3) - 0.5
 		end, 0x4F6E8C)
@@ -123,13 +123,13 @@ return {
 			{ sides = 12, colour = Clay.CREAM }
 		)
 		local points = {}
-		for i = 0, 42 do
-			local t = i / 42
+		for i = 0, 34 do
+			local t = i / 34
 			local a = t * 4 * 2 * math.pi
 			local r = 1.9 + 1.35 * math.sin(t * math.pi * 0.55)
 			points[i + 1] = { math.cos(a) * r, 0.35 + 2.1 * t, math.sin(a) * r }
 		end
-		nest:Add(Shape.tube(points, 0.46, { sides = 6, smooth = 1, colour = Clay.RED, soft = 180 }))
+		nest:Add(Shape.tube(points, 0.46, { sides = 5, smooth = 1, colour = Clay.RED, soft = 180 }))
 		nest:Paint(Clay.OCHRE, function(_, y)
 			return y > 1.05 and y < 1.62
 		end)
@@ -161,9 +161,8 @@ return {
 					1.8,
 					size * 0.3,
 					if i % 2 == 0 then Clay.WHITE else 0xE9F1EC,
-					{ sides = 5 }
-				)
-					:Turn(0, 0, math.deg(a) + 90),
+					{ sides = 5, steps = 7 }
+				):Turn(0, 0, math.deg(a) + 90),
 				math.cos(a) * 4,
 				math.sin(a) * 4,
 				0.4 * math.sin(a * 3)

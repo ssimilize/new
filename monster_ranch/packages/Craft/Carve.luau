@@ -10,13 +10,15 @@
 	The options are those of Faces.put, in the same measures (size = an eye across, everything else in sizes), and:
 		sink     how deep the balls sit: 0 = half out, 1 = flush (0.42)      ridge   the bone above the eyes (0.2)
 		muzzle   how far nose and mouth stand out (0.5)                      lump    of the cheeks (0.3)
-		jaw      how far the chin comes forward (0.5)
+		jaw      how far the chin comes forward (0.5); both 0 without a mouth
 		nose     { colour =, wide, tall, deep, y } in sizes, or true, or false (default false)
 		bag      how far the lower lid comes up: 0 low, 0.35 calm, 0.8 a grin that reaches the eyes
+		cheeks   a colour: two soft pads pressed on below the eyes
+		cute     true: huge pupils, no bags, a small soft muzzle; what else is given still counts
 		lashes   false for no dark line on the lids        cell   the finest triangle, in sizes (0.36)
 
 	By hand: local face = Faces.carve(body, options); then the craft with where = face.free; then face.finish(pieces[1].shape).
-	Costs 2400 to 3000 triangles with 20 sides. The flat Faces.put is for the small ones.
+	Costs 2400 to 3500 triangles with 20 sides (an open mouth most). The flat Faces.put is for the small ones.
 ]]
 
 type Any = any
@@ -29,22 +31,23 @@ return function(Shape: Any)
 
 	-- An open mouth between two lines, u from -1 to 1, in its height; a closed one is a crease along a line, in its width.
 	local OPEN: { [string]: any } = {
+		-- Both lines end in a round corner; the corners look up.
 		laugh = {
-			tall = 0.62,
+			tall = 0.66,
 			top = function(u: number)
-				return 0.14 * u * u - 0.02
+				return 0.24 * u * u - 0.1 + 0.13 * math.sqrt(max(0, 1 - u * u))
 			end,
 			low = function(u: number)
-				return 0.12 - 1.05 * max(0, 1 - math.abs(u) ^ 2.4) ^ 0.6
+				return 0.24 * u * u - 0.1 - 0.9 * math.sqrt(max(0, 1 - u * u))
 			end,
 		},
 		grin = {
-			tall = 0.4,
+			tall = 0.42,
 			top = function(u: number)
-				return 0.44 * u * u - 0.06
+				return 0.56 * u * u - 0.2 + 0.08 * math.sqrt(max(0, 1 - u * u))
 			end,
 			low = function(u: number)
-				return 0.38 - 1.02 * max(0, 1 - math.abs(u) ^ 2.6) ^ 0.66
+				return 0.56 * u * u - 0.2 - 0.8 * math.sqrt(max(0, 1 - u * u))
 			end,
 		},
 		o = {
@@ -70,6 +73,21 @@ return function(Shape: Any)
 		smirk = function(u: number)
 			return 0.2 * (u + 0.35) ^ 2 - 0.12 + 0.12 * max(0, u)
 		end,
+	}
+
+	local CUTE: { [string]: any } = {
+		ring = 0.43,
+		pupil = 0.74,
+		bag = -0.1,
+		lid = 0.08,
+		ridge = 0.08,
+		muzzle = 0.24,
+		jaw = 0.1,
+		lump = 0.24,
+		drop = 0.86,
+		wide = 1,
+		lips = 0.07,
+		apart = 0.7,
 	}
 
 	local function tinted(out: Any, a: number, b: number, c: number, tint: any)
@@ -124,8 +142,7 @@ return function(Shape: Any)
 			{ wide * 0.86, r * 1.03, bright },
 			{ wide, r * 1.01, Colour.dark(iris, 0.5) },
 			{ wide + 14, r, WHITE },
-			{ 82, r, WHITE },
-			{ 112, r, WHITE },
+			{ 96, r, WHITE },
 		}, sides)
 		ball:Turn(-look[2] * 26, look[1] * 32, 0)
 		-- The upper lid throws a shade on the white.
@@ -201,6 +218,13 @@ return function(Shape: Any)
 
 	return function(body: Any, options: any): any
 		local o = options or {}
+		if o.cute then
+			local with = table.clone(CUTE)
+			for key, value in o do
+				with[key] = value
+			end
+			o = with
+		end
 		local x, y, size = o.x or 0, o.y or 0, o.size or 1
 		local r, tall = size / 2, o.eyeTall or 1.08
 		local apart = size * (o.apart or 0.66)
@@ -251,7 +275,15 @@ return function(Shape: Any)
 					and here(px, py, pz)
 			end)
 		end
-		local ridge, lump, muzzle, jaw = o.ridge or 0.2, o.lump or 0.3, o.muzzle or 0.5, o.jaw or 0.5
+		if open then
+			-- Its edge is what everybody looks at: round needs corners to be round with.
+			body:Fine(size * 0.25, function(px, py, pz)
+				local u, v = (px - mx) / width * 2, (py - my) / high
+				return math.abs(u) < 1.15 and v < 0.35 and v > -1.25 and here(px, py, pz)
+			end)
+		end
+		local ridge, lump = o.ridge or 0.2, o.lump or 0.3
+		local muzzle, jaw = o.muzzle or (if kind then 0.5 else 0), o.jaw or (if kind then 0.5 else 0)
 		-- The muzzle carries the mouth: a smile that hangs low must not end up on its underside.
 		local chin, snout = my - high * 0.95, (my + y - size * 0.5) / 2
 		if line then
@@ -397,6 +429,22 @@ return function(Shape: Any)
 			end
 		end
 
+		if o.cheeks then
+			for _, eye in eyes do
+				local cx, cy = x + eye.side * (apart + size * 0.4), y - size * 0.76
+				local z, nx, ny, nz = body:Front(cx, cy)
+				if z then
+					more:Add(
+						Shape.ball(Vector3.new(size * 0.6, size * 0.44, size * 0.3), 2, 2):Paint(o.cheeks),
+						CFrame.new(cx, cy, z)
+							* CFrame.Angles(0, math.atan2(nx, nz), 0)
+							* CFrame.Angles(-math.asin(math.clamp(ny, -1, 1)), 0, 0)
+							* CFrame.new(0, 0, -size * 0.03)
+					)
+				end
+			end
+		end
+
 		-- ─── Mouth ─────────────────────────────────────────────────────────────────
 		local function skinAt(px: number, py: number): number
 			return body:Front(px, py) or body:Front(mx + (px - mx) * 0.85, py) or front
@@ -409,7 +457,7 @@ return function(Shape: Any)
 				return my + open.low(u) * high
 			end
 			-- A lip of the same clay rolled around it; the lower one is fuller.
-			local rim, count = {}, 11
+			local rim, count = {}, 13
 			for i = 0, count do
 				local u = -cos(i / count * math.pi)
 				table.insert(rim, { mx + u * width * 0.52, top(u) + size * 0.03 })
@@ -427,7 +475,7 @@ return function(Shape: Any)
 			end, {
 				closed = true,
 				sides = 6,
-				smooth = 1,
+				smooth = 0,
 				soft = 180,
 				colour = o.lip or Colour.light(skin, 0.07),
 			}))
@@ -447,9 +495,9 @@ return function(Shape: Any)
 				elseif teeth == 1 then { 0.16 }
 				elseif teeth == 2 then { -0.17, 0.17 }
 				else {}
-			local wide = if teeth == "row" then 0.22 else 0.31
+			local wide = if teeth == "row" then 0.22 else 0.28
 			for _, u in list do
-				local long = high * (if teeth == "row" then 0.32 else 0.42) * (1 - 0.3 * u * u)
+				local long = high * (if teeth == "row" then 0.32 else 0.36) * (1 - 0.3 * u * u)
 				local tooth = Shape.ball(Vector3.new(width * wide * 0.5, long * 1.25, size * 0.2), 2, 3)
 					:Paint(WHITE)
 				local px, py = mx + u * width / 2, top(u) - long * 0.42
@@ -461,7 +509,7 @@ return function(Shape: Any)
 			if o.tongue ~= false then
 				local colour = Colour.of(o.tongue or TONGUE)
 				local wide_, tall_ = width * (if kind == "o" then 0.62 else 0.6), high * 0.52
-				local tongue = Shape.ball(Vector3.new(wide_, tall_, deep * 1.15), 3, 2.3)
+				local tongue = Shape.ball(Vector3.new(wide_, tall_, deep * 1.15), 2, 2.3)
 				tongue:Warp(function(px, py, pz)
 					-- A furrow down its middle.
 					return px, py - (if py > 0 then tall_ * 0.16 * math.exp(-(px / wide_ * 7) ^ 2) else 0), pz
@@ -523,7 +571,8 @@ return function(Shape: Any)
 			local ny = y - size * (nose.y or 0.5)
 			local z = skinAt(x, ny)
 			more:Add(
-				Shape.ball(Vector3.new(wide, tall_, deep) * size, 3, 2.1):Paint(nose.colour or skin),
+				Shape.ball(Vector3.new(wide, tall_, deep) * size, if wide > 0.6 then 3 else 2, 2.1)
+					:Paint(nose.colour or skin),
 				x,
 				ny,
 				z + size * deep * 0.16

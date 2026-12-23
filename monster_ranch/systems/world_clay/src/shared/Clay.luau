@@ -47,12 +47,19 @@ function Clay.eye(Shape: Any, size: number, options: any?): Any
 			:Calm(0.6)
 	end
 	local look = o.look or { 0, 0 }
-	local out = Clay.dome(Shape, size, size * 1.1, size * 0.34, o.white or Clay.WHITE, o.sides or 10)
+	-- What is large is seen closely: round, not cut.
+	local many = if size > 5 then 2 else 1
+	local out = Clay.dome(Shape, size, size * 1.1, size * 0.34, o.white or Clay.WHITE, (o.sides or 10) * many)
 	local x, y = look[1] * size * 0.17, look[2] * size * 0.2
 	local pupil = size * (o.pupil or 0.52)
-	out:Add(Clay.dome(Shape, pupil, pupil * 1.1, size * 0.17, Clay.INK, o.sides or 7), x, y, size * 0.27)
 	out:Add(
-		Clay.dome(Shape, size * 0.17, size * 0.17, size * 0.08, 0xFFFFFF, 4),
+		Clay.dome(Shape, pupil, pupil * 1.1, size * 0.17, Clay.INK, (o.sides or 7) * many),
+		x,
+		y,
+		size * 0.27
+	)
+	out:Add(
+		Clay.dome(Shape, size * 0.17, size * 0.17, size * 0.08, 0xFFFFFF, 4 * many),
 		x - pupil * 0.2,
 		y + pupil * 0.24,
 		size * 0.42

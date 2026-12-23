@@ -106,7 +106,7 @@ local OWN: { [string]: any } = {
 		colour = 0.02,
 		shade = rgb(0xDCCDB4), -- light and warm enough that cream stays cream where the lamp does not reach
 		shift = rgb(0xFFD9AE),
-		dense = 0.34,
+		dense = 0.24,
 		bloom = 0.15,
 	},
 	-- Nursery light: high, milky, nothing dark anywhere.

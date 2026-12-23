@@ -80,10 +80,10 @@ local List: { World } = {
 		star = 4,
 		hazard = "lump",
 		sky = {
-			top = rgb(0xF2A871),
-			horizon = rgb(0xFFE3C2),
-			haze = rgb(0xFFEBD6),
-			sun = rgb(0xFFE0B5),
+			top = rgb(0x2FA9B6),
+			horizon = rgb(0xBFEAE4),
+			haze = rgb(0xD9F2EA),
+			sun = rgb(0xFFE7C4),
 			night = 0,
 		},
 		colours = {

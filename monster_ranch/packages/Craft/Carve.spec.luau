@@ -200,10 +200,10 @@ return function(t)
 			end)
 		end)
 
-		it("costs at most 3400 triangles", function()
+		it("costs at most 3600 triangles", function()
 			each(function(name, head, _, whole)
 				local count = (#whole.f - #head.f) / 3
-				if count > 3400 then
+				if count > 3600 then
 					error(string.format("%s: %d triangles", name, count))
 				end
 			end)

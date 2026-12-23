@@ -1,6 +1,7 @@
 --!native
--- Clay Canyon: somebody kneaded this sky. Smears of a thumb across the air, clouds rolled up like snails, table hills
--- of pressed slabs, one huge print overhead, and underfoot the grooves of a potter's wheel.
+-- Clay Canyon: the inside of a glazed bowl. Turquoise glaze that ran down from above and stopped in drops, a ring of table
+-- hills of bare terracotta where the rim was left unglazed, a few snails of cream clay for clouds, one huge print overhead,
+-- and underfoot the rings the potter's fingers left in the bottom. Calm on purpose: what flies in front of it is red.
 
 local Brushes = require(script.Parent.Parent.Brushes)
 
@@ -26,9 +27,9 @@ local function print(c: any, az: number, el: number, size: number, turn: number,
 	end
 	local lx, ly = at(size * 0.05, -size * 0.07)
 	c:Shape(lx, ly, thumb(size * 1.1), tone:Lerp(WHITE, 0.55), 0.75 * deep, turn)
-	c:Shape(az, el, thumb(size), tone:Lerp(Color3.fromRGB(150, 62, 40), 0.42), 0.62 * deep, turn)
+	c:Shape(az, el, thumb(size), tone:Lerp(BLACK, 0.2), 0.62 * deep, turn)
 	local mx, my = at(size * 0.05, -size * 0.09)
-	c:Shape(mx, my, thumb(size * 0.86), tone:Lerp(Color3.fromRGB(196, 100, 62), 0.3), 0.7 * deep, turn)
+	c:Shape(mx, my, thumb(size * 0.86), tone:Lerp(BLACK, 0.1), 0.7 * deep, turn)
 	-- Loops around a middle that sits a little low.
 	local t = rad(turn)
 	for ring = 1, 6 do
@@ -42,7 +43,7 @@ local function print(c: any, az: number, el: number, size: number, turn: number,
 			table.insert(points, p)
 			table.insert(points, q)
 		end
-		c:Line(points, size * 0.045, tone:Lerp(Color3.fromRGB(140, 58, 40), 0.4), 0.5 * deep)
+		c:Line(points, size * 0.045, tone:Lerp(BLACK, 0.24), 0.5 * deep)
 	end
 end
 
@@ -190,75 +191,77 @@ return {
 
 	Paint = function(c: any, look: any, rng: any)
 		local ink = look.paint.ink
-		local base, second, cream, teal =
-			look.paint.base, look.paint.second, look.paint.third, look.paint.accent
+		local base, second, cream = look.paint.base, look.paint.second, look.paint.third
 		local low, high, top = look.low, look.high, look.top
+		local sea = Color3.fromRGB(8, 92, 132) -- where glaze lies thick it turns blue, never brown
+		local glaze = top:Lerp(sea, 0.42)
 		Brushes.air(c, look, rng, {
-			{ -90, base:Lerp(ink, 0.2) },
-			{ -30, base:Lerp(look.ground, 0.45) },
-			{ -6, look.ground },
-			{ 4, low:Lerp(WHITE, 0.25) },
-			{ 24, low },
+			{ -90, top:Lerp(sea, 0.75) },
+			{ -62, top:Lerp(sea, 0.3) },
+			{ -30, top:Lerp(low, 0.35) },
+			{ -6, low:Lerp(top, 0.2) },
+			{ 4, low:Lerp(WHITE, 0.45) },
+			{ 24, low:Lerp(high, 0.35) },
 			{ 50, high },
-			{ 78, top:Lerp(base, 0.25) },
-			{ 90, top:Lerp(base, 0.35) },
+			{ 78, top },
+			{ 90, glaze },
 		})
 
-		-- The air was spread with a thumb: long flat smears with a ridge of clay pushed to their lower edge.
-		for i = 1, 24 do
-			local tone = if i % 4 == 0
-				then second:Lerp(low, 0.3)
-				elseif i % 4 == 1 then low:Lerp(WHITE, 0.5)
-				elseif i % 4 == 2 then base:Lerp(low, 0.45)
-				else high:Lerp(WHITE, 0.25)
-			smear(
-				c,
-				i * 137.5 % 360,
-				18 + 48 * ((i * 0.618) % 1),
-				rng:Float(24, 46),
-				rng:Float(3.6, 7.5),
-				rng:Float(-6, 6),
-				rng:Float(-10, 10),
-				tone,
-				tone:Lerp(ink, 0.3)
-			)
-		end
-
-		-- Straight up the lid of the pot: one roll wound around and around.
-		for ring, el in { 72, 76.5, 81, 85.5 } do
-			local tone = (if ring % 2 == 0 then second else base):Lerp(top, 0.45)
+		-- The glaze ran down the bowl in two coats and stopped: long drops, each with a light on its fat end.
+		for coat, row in { { 62, 13, 0.3 }, { 73, 10, 0.75 } } do
+			local drops = {}
+			for i = 1, 17 do
+				drops[i] = {
+					(i + rng:Float(-0.35, 0.35)) * 360 / 17,
+					rng:Float(3.5, 7),
+					rng:Float(0.25, 1) * row[2],
+				}
+			end
+			local tone = high:Lerp(glaze, row[3])
 			c:Ridge({
 				hang = true,
-				low = el,
+				low = 90,
 				top = function(az)
-					return el + 0.4 * sin(rad(az) * 3 + ring) * (90 - el) / 18
+					local down = 0
+					for _, drop in drops do
+						local d = math.abs((az - drop[1] + 180) % 360 - 180) / drop[2]
+						if d < 1 then
+							down = math.max(down, drop[3] * math.sqrt(1 - d * d))
+						end
+					end
+					return row[1] - down + 0.8 * sin(rad(az) * 5 + coat)
 				end,
-				colour = tone:Lerp(ink, 0.25),
-				below = tone:Lerp(WHITE, 0.28),
-				fade = 3.6,
-				line = 0.3,
-				ink = tone:Lerp(ink, 0.45),
+				colour = tone:Lerp(WHITE, 0.1),
+				below = tone,
+				fade = 7,
+				line = 0.42,
+				ink = tone:Lerp(WHITE, 0.42),
 			})
 		end
 
-		-- Overhead, where a climber looks: the print of whoever made this.
-		print(c, 40, 56, 12, 24, top:Lerp(low, 0.4), 0.9)
-		for i = 1, 9 do
-			print(
+		-- Five wipes of a thumb in the glaze, hardly darker than the air.
+		for i = 1, 5 do
+			local tone = low:Lerp(high, 0.3 + 0.1 * i)
+			smear(
 				c,
-				i * 40 + rng:Float(-10, 10),
-				rng:Float(36, 50),
-				rng:Float(3, 5.6),
-				rng:Float(-50, 50),
-				high:Lerp(low, 0.4),
-				0.62
+				i * 72 + rng:Float(-14, 14),
+				24 + 5 * (i % 3),
+				rng:Float(30, 44),
+				rng:Float(3, 4.6),
+				rng:Float(-4, 4),
+				rng:Float(-6, 6),
+				tone,
+				tone:Lerp(top, 0.4)
 			)
 		end
 
+		-- Overhead, where a climber looks: the print of whoever made this.
+		print(c, 40, 56, 11, 24, high:Lerp(cream, 0.35), 0.8)
+
 		-- The horizon: slab upon slab, farther ones paler.
-		local cloth = { base, second, cream, base:Lerp(second, 0.5), teal }
+		local cloth = { base, second, cream, base:Lerp(second, 0.5), base:Lerp(cream, 0.35) }
 		local rows = {
-			{ count = 9, low = 1, high = 21, haze = 0.62 },
+			{ count = 9, low = 1, high = 19, haze = 0.6 },
 			{ count = 11, low = -2, high = 14, haze = 0.36 },
 			{ count = 10, low = -7, high = 7, haze = 0.12 },
 		}
@@ -268,10 +271,7 @@ return {
 			for band = 0, bands do
 				local share = band / bands
 				local tone = cloth[(band * 2 + number) % #cloth + 1]
-				if tone == teal and band % 2 == 0 then
-					tone = cream
-				end
-				tone = tone:Lerp(low, row.haze)
+				tone = tone:Lerp(low:Lerp(cream, 0.55), row.haze)
 				local wobble = rng:Float(0, 6)
 				local function under(az: number): number
 					local tip = edge(az)
@@ -295,7 +295,7 @@ return {
 			-- Some hills have a face: two thumbs for the eyes, a fingernail for the mouth.
 			if number < 3 then
 				for index, hill in hills do
-					if index % 3 == 1 and hill[2] > 8 then
+					if index % 4 == 1 and hill[2] > 8 then
 						local size = math.min(hill[2] * 0.16, 2.6)
 						local el = row.low + (row.high - row.low) * hill[3] * 0.8
 						local hole = base:Lerp(ink, 0.45):Lerp(low, row.haze * 0.75)
@@ -314,65 +314,47 @@ return {
 			end
 		end
 
-		-- Underfoot: the wheel. Grooves around the middle, nearer ones wider, prints between them.
-		local el, step, band = -9, 1.5, 0
+		-- Underfoot: the bottom of the bowl. Rings of the potter's fingers, wider towards the middle, where the glaze lies deep.
+		local el, step, band = -22, 4, 0
 		while el > -84 do
-			local tone = (if band % 3 == 0
-				then second
-				elseif band % 3 == 1 then base
-				else cream:Lerp(second, 0.4)):Lerp(look.ground, math.max(0, 0.6 + (el + 9) / 60))
-			local lift, turn = step * 0.22 * math.clamp((el + 88) / 50, 0.06, 1), band * 1.9
+			local deep = math.clamp((-el - 22) / 60, 0, 1)
+			local tone = low:Lerp(top, 0.3 + 0.7 * deep):Lerp(sea, 0.6 * deep * deep)
+			local turn = band * 1.9
 			c:Ridge({
 				top = function(az)
-					return el + lift * sin(rad(az) * 2 + turn) + lift * 0.4 * sin(rad(az) * 9 + turn)
+					return el + step * 0.12 * (sin(rad(az) * 2 + turn) + 0.4 * sin(rad(az) * 7 + turn))
 				end,
-				low = el - step * 2.6,
-				colour = tone:Lerp(WHITE, 0.2),
-				below = tone:Lerp(ink, 0.2),
-				fade = step * 1.15,
-				line = math.min(0.2 + step * 0.05, 0.9),
-				ink = tone:Lerp(WHITE, 0.5),
+				low = el - step * 2.4,
+				colour = tone:Lerp(WHITE, 0.09),
+				below = tone:Lerp(sea, 0.08),
+				fade = step * 1.1,
+				line = 0.3 + step * 0.03,
+				ink = tone:Lerp(WHITE, 0.3),
 			})
 			el -= step
-			step *= 1.21
+			step *= 1.24
 			band += 1
 		end
-		for i, hub in { { -80, cream }, { -83.5, base }, { -87, second } } do
-			c:Ridge({
-				top = function()
-					return hub[1]
-				end,
-				low = -90,
-				colour = hub[2]:Lerp(WHITE, 0.15),
-				below = hub[2]:Lerp(ink, 0.25),
-				fade = 3,
-				line = 0.7,
-				ink = hub[2]:Lerp(if i == 2 then ink else WHITE, 0.45),
-			})
-		end
-		for i = 1, 12 do
+		for i = 1, 3 do
 			print(
 				c,
-				i * 30 + rng:Float(-9, 9),
-				rng:Float(-58, -26),
-				rng:Float(3, 6),
+				i * 120 + rng:Float(-9, 9),
+				rng:Float(-48, -34),
+				rng:Float(5, 7),
 				rng:Float(0, 360),
-				base:Lerp(second, 0.5),
-				0.8
+				top:Lerp(low, 0.5),
+				0.45
 			)
 		end
 
 		-- Snails of cloud, each on its way somewhere.
-		for i = 1, 9 do
-			local size = if i % 3 == 0 then rng:Float(6.2, 8.4) else rng:Float(3, 5.2)
-			local tone = if i % 3 == 1
-				then cream:Lerp(WHITE, 0.45)
-				elseif i % 3 == 2 then second:Lerp(cream, 0.55)
-				else base:Lerp(cream, 0.6)
+		for i = 1, 5 do
+			local size = if i % 3 == 0 then rng:Float(6.2, 7.8) else rng:Float(3, 4.6)
+			local tone = cream:Lerp(WHITE, if i % 2 == 0 then 0.5 else 0.25)
 			snail(
 				c,
-				i * 40 + rng:Float(-8, 8),
-				rng:Float(20, 45),
+				i * 72 + 20 + rng:Float(-10, 10),
+				rng:Float(22, 40),
 				size,
 				if i % 2 == 0 then 1 else -1,
 				tone,
@@ -383,8 +365,8 @@ return {
 		end
 
 		-- And rolls that nobody has wound up yet.
-		for i = 1, 10 do
-			local az, high2 = i * 36 + rng:Float(-12, 12), rng:Float(24, 60)
+		for i = 1, 4 do
+			local az, high2 = i * 90 + rng:Float(-20, 20), rng:Float(24, 46)
 			local long, points = rng:Float(5, 11), {}
 			local phase, wave = rng:Float(0, 6), rng:Float(0.4, 1.1)
 			for k = 0, 12 do
@@ -393,13 +375,7 @@ return {
 				table.insert(points, x)
 				table.insert(points, y)
 			end
-			roll(
-				c,
-				points,
-				rng:Float(0.9, 1.7),
-				if i % 2 == 0 then cream:Lerp(WHITE, 0.4) else second:Lerp(WHITE, 0.4),
-				ink:Lerp(base, 0.4)
-			)
+			roll(c, points, rng:Float(0.9, 1.7), cream:Lerp(WHITE, 0.4), ink:Lerp(base, 0.4))
 		end
 		if look.top.R + look.top.G + look.top.B < 0.6 then
 			-- A zone of the Deep Sky at night: everything a shade deeper.

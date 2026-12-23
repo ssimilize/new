@@ -54,12 +54,13 @@ local function smooth(t: number): number
 end
 
 -- Somebody makes a mountain and is not content with it. One flies through between the fingers.
+local HAND = 0.7 -- small enough to be seen whole, large enough to fly through between the fingers
 local MOUNDS = { "clay/mound_1", "clay/mound_2", "clay/mound_3" }
 local hands = {
 	build = function(place: Any, _: Any, at: Any)
 		at.data.hands = {
-			place:Put("clay/hand", at.cframe, { shadow = false }),
-			place:Put("clay/hand", at.cframe, { shadow = false }),
+			place:Put("clay/hand", at.cframe, { scale = HAND, shadow = false }),
+			place:Put("clay/hand", at.cframe, { scale = HAND, shadow = false }),
 		}
 		at.data.hill = beside(at, -104, 0, 0.7) * CFrame.new(0, -62, -86)
 		place:Clear(at.data.hill.Position, 80)
@@ -82,7 +83,7 @@ local hands = {
 			hand:PivotTo(
 				at.cframe
 					* CFrame.Angles(0, if index == 1 then 0 else math.pi, 0)
-					* CFrame.new(56 + press, 2.5 * math.sin(t * 5 + index), 0)
+					* CFrame.new(46 + press, 2.5 * math.sin(t * 5 + index), 0)
 					* CFrame.Angles(0, 0, 0.05 * math.sin(t * 4) * side)
 			)
 		end

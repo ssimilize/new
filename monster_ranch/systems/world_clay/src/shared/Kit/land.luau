@@ -3,56 +3,40 @@ local Clay = require(script.Parent.Parent.Clay)
 
 local RED, OCHRE, CREAM, TEAL, BROWN = Clay.RED, Clay.OCHRE, Clay.CREAM, Clay.TEAL, Clay.BROWN
 
--- A piece of the wheel: ropes of clay laid in rings around the tower, seen from below and from above. The tower is towards
--- -z, `middle` studs away; the piece covers `share` degrees. bend = moves the points the ropes go through.
-local function wheel(
-	Shape,
-	middle: number,
-	from: number,
-	to: number,
-	share: number,
-	steps: number,
-	bend: any?
-): any
+-- A piece of the wheel: a few fat ropes of clay laid in rings around the tower, seen from below and from above. The tower is
+-- towards -z, `middle` studs away; the piece covers `share` degrees. rows: { radius, thickness, colour, height }.
+-- bend = moves the points the ropes go through.
+local function wheel(Shape, middle: number, rows: any, share: number, steps: number, bend: any?): any
 	local out = Shape.new()
-	local tones = { CREAM, RED, OCHRE, RED, CREAM, BROWN, TEAL, BROWN, CREAM }
-	local count = math.floor((to - from) / 17 + 0.5)
-	for i = 0, count do
-		local r = from + (to - from) * i / count
+	for i, row in rows do
 		local points = {}
 		for k = 0, steps do
 			local a = math.rad((k / steps - 0.5) * share)
-			local x, z = math.sin(a) * r, math.cos(a) * r - middle
-			local y = 1.6 * math.sin(i * 2.4)
+			local x, y, z = math.sin(a) * row[1], row[4], math.cos(a) * row[1] - middle
 			if bend then
-				x, y, z = bend(x, y, z, r >= middle)
+				x, y, z = bend(x, y, z, row[1] >= middle)
 			end
 			points[k + 1] = { x, y, z }
 		end
-		out:Add(Shape.tube(points, 10.6 + 1.1 * math.sin(i * 1.7), {
-			sides = 6,
-			smooth = 1,
-			cap = "flat",
-			colour = tones[(i + (if from < 190 then 4 else 0)) % #tones + 1],
-			soft = 180,
-		}))
+		out:Add(Shape.tube(points, function(t)
+			return row[2] * (1 + 0.05 * math.sin(t * 9 + i))
+		end, { sides = 8, smooth = 1, cap = "flat", colour = row[3], soft = 180 }):Scale(1, 0.72, 1))
 	end
 	return out
 end
 
--- The same thirty degrees with a hole of 64 in the middle: the ropes have made room, their edges are `lift` studs up.
+local OUTER = { { 181, 21, CREAM, 0 }, { 216, 22, RED, 3 }, { 266, 22, OCHRE, 3 }, { 302, 21, RED, 0 } }
+local INNER = { { 82, 20, RED, 0 }, { 117, 21, CREAM, 3 }, { 151, 17, OCHRE, 0 } }
+
+-- The same thirty degrees with a hole of 64 in the middle: the ropes have made room, their edges are `lift` studs up. They end
+-- where those of the neighbours begin.
 local function opened(Shape, lift: number): any
-	return wheel(Shape, 242, 174, 310, 30.4, 12, function(x, y, z, outside)
-		-- A rope stays on its side of the hole.
-		z = if outside then math.max(z, 3) else math.min(z, -3)
-		local far = math.max(math.sqrt(x * x + z * z), 1)
-		if far > 74 then
-			return x, y, z
-		end
-		local a = math.atan2(z, x)
-		local open = 32 * (1 + 0.16 * math.sin(a * 5))
-		local new = open + (74 - open) * (far / 74) ^ 0.8
-		return x / far * new, y + lift * (1 - far / 74) ^ 1.4, z / far * new
+	local half = math.sin(math.rad(15.2))
+	return wheel(Shape, 242, OUTER, 30.4, 13, function(x, y, z, outside)
+		local r = math.sqrt(x * x + (z + 242) ^ 2)
+		local much = (1 - math.min(1, math.abs(x) / (r * half)) ^ 4) ^ 2
+		local aside = if math.abs(r - 242) < 40 then 27 else 15
+		return x, y + lift * much, z + (if outside then aside else -aside) * much
 	end)
 end
 
@@ -103,8 +87,8 @@ return {
 		make = function(make)
 			return Clay.craft(
 				make,
-				wheel(make.Shape, 242, 174, 310, 30.4, 5),
-				{ unit = 60, dents = 9, print = 0.19, fine = 0.62, lumps = 0.012, seed = 2 }
+				wheel(make.Shape, 242, OUTER, 30.4, 3),
+				{ unit = 60, dents = 2, print = 0.18, fine = 1.2, lumps = 0.02, seed = 2 }
 			)
 		end,
 	},
@@ -115,62 +99,70 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local plate = opened(Shape, 9)
-			local face = Shape.new()
-			local z = 12.5
+			-- Brow and cheeks in one lump of clay; the eyes are carved into it like those of the pots.
+			local mask = Shape.ball(Vector3.new(170, 80, 46), 3, 2.4):Paint(RED):Move(0, 84, 0)
+			local pieces = Clay.craft(make, mask, {
+				unit = 60,
+				dents = 2,
+				print = 0.15,
+				fine = 0.3,
+				lumps = 0.012,
+				seed = 5,
+				face = {
+					y = 82,
+					size = 44,
+					cell = 0.5,
+					sides = 18,
+					apart = 0.72,
+					lid = 0.12,
+					mouth = false,
+					brow = -14,
+					brows = 0.8,
+					hair = 0x7A2B22,
+					iris = TEAL,
+					look = { 0, -0.62 },
+					cheeks = Clay.PINK,
+				},
+			})
+			local more = Shape.new()
 			for _, side in { -1, 1 } do
-				face:Add(
-					Clay.eye(Shape, 46, { look = { -side * 0.45, -0.75 }, sides = 14 }),
-					side * 31,
-					61,
-					z
-				)
-				face:Add(
-					Clay.roll(Shape, { { -24, 0, 0 }, { 24, 0, 0 } }, 4.5, Clay.INK, 5):Turn(0, 0, side * -9),
-					side * 33,
-					90,
-					z
-				)
-				face:Add(Clay.dome(Shape, 26, 19, 4, Clay.PINK, 9), side * 56, 18, z)
 				-- Two teeth in the upper lip, short enough to fly past.
-				face:Add(
-					Shape.box(Vector3.new(15, 15, 7), { round = 3, steps = 1, colour = Clay.WHITE })
-						:Turn(0, 0, side * -14),
+				more:Add(
+					Shape.ball(Vector3.new(17, 20, 9), 3, 3):Paint(Clay.WHITE):Turn(0, 0, side * -12),
 					side * 9.5,
-					33,
-					7
+					34,
+					8
 				)
 			end
 			local lips = {}
-			for i = 0, 13 do
-				local a = i / 14 * 2 * math.pi
-				lips[i + 1] = { math.cos(a) * 41, math.sin(a) * 40, 9 }
+			for i = 1, 22 do
+				local a = i / 22 * 2 * math.pi
+				lips[i] = { math.cos(a) * 43, math.sin(a) * 42, 8 + 1.5 * math.cos(a * 2) }
 			end
-			face:Add(
-				Shape.tube(lips, 6.5, { closed = true, sides = 6, smooth = 1, colour = 0x8E2F2A, soft = 180 })
-			)
+			more:Add(Shape.tube(lips, function(t)
+				return 8.4 + 1.6 * math.sin(t * 2 * math.pi)
+			end, { closed = true, sides = 8, smooth = 1, colour = 0xA63A32, soft = 180 }))
 			-- The tongue hangs out over the lower lip, towards whoever comes.
-			face:Add(
-				Clay.roll(
-					Shape,
-					{ { 0, -34, 6 }, { 0, -45, 18 }, { 0, -62, 19 }, { 2, -76, 15 } },
-					function(t)
-						return 9 + 3 * math.sin(t * math.pi)
-					end,
-					0xE2574F,
-					7
-				),
-				0,
-				0,
-				0
-			)
-			face:Turn(90, 0, 0):Turn(0, -90, 0)
-			return Clay.done(
+			more:Add(Shape.tube({ { 0, -34, 4 }, { 0, -46, 17 }, { 0, -64, 20 }, { 2, -82, 15 } }, function(t)
+				return 12 + 4 * math.sin(t * math.pi)
+			end, {
+				sides = 12,
+				smooth = 3,
+				cap = "round",
+				colour = 0xF2707C,
+				soft = 180,
+				flat = 0.6,
+			}))
+			local head = pieces[1].shape
+			head:Add(more:Minor())
+			head:Turn(90, 0, 0):Turn(0, -90, 0)
+			local plate = Clay.craft(
 				make,
-				plate,
-				face,
-				{ unit = 60, dents = 4, print = 0.17, fine = 0.9, lumps = 0.02, seed = 5 }
+				opened(Shape, 6),
+				{ unit = 60, dents = 4, print = 0.15, fine = 0.8, lumps = 0.02, seed = 5 }
 			)
+			head:Add(plate[1].shape)
+			return pieces
 		end,
 	},
 	-- Where somebody flew through: the ropes have made room, their edges are bent up.
@@ -178,11 +170,10 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local plate = opened(Shape, 13)
 			return Clay.craft(
 				make,
-				plate,
-				{ unit = 60, dents = 5, print = 0.17, fine = 0.9, lumps = 0.02, seed = 3 }
+				opened(Shape, 11),
+				{ unit = 60, dents = 5, print = 0.16, fine = 0.7, lumps = 0.02, seed = 3 }
 			)
 		end,
 	},
@@ -192,8 +183,8 @@ return {
 		make = function(make)
 			return Clay.craft(
 				make,
-				wheel(make.Shape, 114, 66, 160, 45.6, 6),
-				{ unit = 60, dents = 4, print = 0.17, fine = 0.62, lumps = 0.012, seed = 7 }
+				wheel(make.Shape, 114, INNER, 45.6, 3),
+				{ unit = 60, dents = 2, print = 0.17, fine = 1.2, lumps = 0.02, seed = 7 }
 			)
 		end,
 	},
@@ -250,12 +241,11 @@ return {
 		make = function(make)
 			local Shape = make.Shape
 			local isle = strata(Shape, {
-				{ 18, 4.4, OCHRE },
-				{ 16, 5, RED, 0.8, 0.4 },
-				{ 12.4, 5, CREAM, -0.7, 0.3 },
-				{ 8.6, 5.4, RED, 0.5, -0.4 },
-				{ 4.8, 6, BROWN },
-			}, 2, 14)
+				{ 18, 5, OCHRE },
+				{ 15.4, 6, RED, 0.8, 0.4 },
+				{ 11, 6.6, CREAM, -0.6, 0.3 },
+				{ 6, 8, BROWN, 0.3, 0 },
+			}, 2, 13)
 			local front = Shape.new()
 			isle:Add(worm(Shape, 8, -11, 7, 13, Clay.PINK, 1, front))
 			isle:Add(worm(Shape, -7, -13, 6, 9, TEAL, 3, front))
@@ -357,28 +347,37 @@ return {
 					{ 30, 13, 46, CREAM, 0, 0 },
 					{ 25, 15, 35, RED, -1, 0 },
 					{ 27, 14, 22, OCHRE, 1, 1 },
-					{ 26, 15, 10, RED, 0, 0 },
-					{ 30, 13, -3, CREAM, 1, 0 },
-					{ 23, 13, -14, BROWN, 0, 0 },
-					{ 13, 18, -25, RED, 0, 0 },
+					{ 27, 17, 10, CREAM, 0, 0 },
+					{ 22, 18, -5, RED, 1, 0 },
+					{ 13, 24, -20, BROWN, 0, 0 },
 				}
 			do
-				mesa:Add(Clay.slab(Shape, row[1], row[2], row[4], i * 2.1, 15), row[5], row[3], row[6])
+				mesa:Add(Clay.slab(Shape, row[1], row[2], row[4], i * 2.1, 13), row[5], row[3], row[6])
 			end
-			local front = Clay.face(
-				Shape,
-				mesa,
-				0,
-				20,
-				12,
-				{ apart = 0.8, mouth = "wave", wide = 1.5, drop = 1.15, brow = -12, hair = BROWN }
-			)
-			return Clay.done(
-				make,
-				mesa,
-				front,
-				{ unit = 50, dents = 4, print = 0.12, fine = 0.6, lumps = 0.018, seed = 9 }
-			)
+			return Clay.craft(make, mesa, {
+				unit = 50,
+				dents = 1,
+				print = 0.14,
+				fine = 0.8,
+				lumps = 0.012,
+				seed = 9,
+				face = {
+					cute = true,
+					cell = 1.4,
+					sides = 12,
+					y = 27,
+					size = 15,
+					apart = 0.75,
+					mouth = "smile",
+					wide = 1.1,
+					drop = 0.9,
+					skin = OCHRE,
+					cheeks = 0xF58F86,
+					brow = -10,
+					brows = 0.86,
+					hair = BROWN,
+				},
+			})
 		end,
 	},
 	-- Three stones that somebody stacked to see if it holds, 34 high.
@@ -460,48 +459,4 @@ return {
 		)
 		return Clay.craft(make, pots, { unit = 9, dents = 4, print = 0.13, fine = 0.55 })
 	end,
-	-- A jug that nobody holds: slip runs out of it, 70 down, and never stops.
-	["clay/jug"] = {
-		landmark = true,
-		make = function(make)
-			local Shape = make.Shape
-			local jug = Shape.lathe({
-				{ 0, -13 },
-				{ 8, -13 },
-				{ 13, -4 },
-				{ 11, 7 },
-				{ 6.6, 13 },
-				{ 9, 18 },
-				{ 7, 17.6 },
-				{ 4.6, 12 },
-				{ 0, 6 },
-			}, { sides = 15, smooth = 1, colour = OCHRE })
-			jug:Split(function(x, y, z)
-				return 2 - math.abs(y + 1 - 1.6 * math.sin(math.atan2(z, x) * 6))
-			end, BROWN)
-			jug:Add(
-				Clay.roll(Shape, { { -8, 13, 0 }, { -18, 10, 0 }, { -17, -2, 0 }, { -11, -5, 0 } }, 2, BROWN)
-			)
-			local face = Clay.face(Shape, jug, 0, 1, 5.4, { sleep = true, mouth = "o", wide = 1 })
-			jug:Turn(0, 0, -78)
-			face:Turn(0, 0, -78)
-			local slip = Shape.tube(
-				{ { 12, -1, 0 }, { 19, -4, 0 }, { 22, -14, 0 }, { 22.6, -40, 0 }, { 22, -66, 0 } },
-				function(t)
-					return 3.6 - 1.5 * math.sin(t * math.pi) + 1.4 * math.max(0, t - 0.8) * 5
-				end,
-				{ sides = 8, smooth = 2, colour = CREAM, soft = 180 }
-			)
-			for _, side in { -1, 1 } do
-				face:Add(Clay.eye(Shape, 2.2, { look = { 0, -0.7 } }), 22 + side * 1.4, -65, 3.4)
-			end
-			jug:Add(slip)
-			return Clay.done(
-				make,
-				jug,
-				face,
-				{ unit = 22, dents = 4, print = 0.13, fine = 0.5, lumps = 0.014 }
-			)
-		end,
-	},
 }

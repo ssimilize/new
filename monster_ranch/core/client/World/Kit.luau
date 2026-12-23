@@ -55,6 +55,7 @@ local KEEP = 180 -- seconds without use until a thing goes
 local AT_A_TIME = 32 -- things asked for ahead with one question; a question for placed things takes twice as many
 local ON_THE_WAY = 20 -- no more is asked for ahead while so many have not arrived
 local JUST_LEFT = 1.5 -- the world just left makes room for the things of this world, not for those of the next ones
+local STILL_SEEN = 5 -- ... but only so many seconds after it was used: so long one sees it below and it may be placed again
 local GUESS = 0.1 -- megabytes of a thing that is not here yet
 local LOST = 40 -- seconds until something the server sent and that never came is baked here
 local NEAR = 6 -- a thing wears its relief up to so many times its own size from its rim, ...
@@ -412,7 +413,7 @@ function Kit:_room(megabytes: number, rank: number): boolean
 		if entry.form and entry.used < now then
 			local alone = ALONE[entry.system]
 			local own = if alone then nil else self._rank[entry.world]
-			if not alone and entry.world == self._left then
+			if not alone and entry.world == self._left and entry.used > now - STILL_SEEN then
 				own = JUST_LEFT
 			end
 			if alone or (not HOME[entry.world] and (not own or own > rank)) then
