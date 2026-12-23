@@ -413,15 +413,45 @@ return {
 						})
 					)
 				end
+				-- Nobody is left whom the prints could call: they stand beside the coats, eight bring one.
+				local bring = Live.Map(function()
+					local pets, prints = Sight.pets(ctx), Sight.prints(ctx)
+					return if Rules.goal(place, pets) == "coat"
+						then Rules.prints(place, pets, prints)
+						else nil
+				end)
+				table.insert(children, function()
+					if not bring() then
+						return nil
+					end
+					return Prints(ctx, {
+						World = world.id,
+						Count = function()
+							return bring() or 0
+						end,
+						Size = 13,
+						Step = 12.5,
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.fromOffset(496, 124),
+						ZIndex = 6,
+					})
+				end)
 				table.insert(
 					children,
 					UI.Text({
 						Name = "Coats",
-						Text = { "Each coat: +%s", string.format("%d%%", Coats.EACH * 100 + 0.5) },
+						Text = function()
+							return if bring() == Config.PRINTS
+								then "Next egg: a new coat!"
+								elseif bring() then "Eight: a new coat"
+								else { "Each coat: +%s", string.format("%d%%", Coats.EACH * 100 + 0.5) }
+						end,
 						Style = "small",
 						On = "paper",
 						Align = "right",
-						Position = UDim2.fromOffset(366, 133),
+						Position = function()
+							return UDim2.fromOffset(366, if bring() then 137 else 133)
+						end,
 						Size = UDim2.fromOffset(130, 19),
 						Wrap = false,
 					})
@@ -532,10 +562,14 @@ return {
 					end
 				end
 				-- What changes these odds for this player, the most pressing first.
-				local called
+				local called, dressed
 				for place, world in Worlds.List do
-					if place <= Sight.open(ctx) and Rules.due(place, pets, Sight.prints(ctx)) then
+					if place > Sight.open(ctx) then
+						break
+					elseif Rules.due(place, pets, Sight.prints(ctx)) then
 						called = world
+					elseif Rules.dressed(place, pets, Sight.prints(ctx)) then
+						dressed = world
 					end
 				end
 				table.insert(
@@ -548,7 +582,11 @@ return {
 								"Eight paw prints: the next egg from %s is somebody new",
 								UI.Say(called.name),
 							}
-							else "Twins leave paw prints: after eight, somebody new hatches there",
+							elseif dressed then {
+								"Eight paw prints: the next egg from %s wears a new coat",
+								UI.Say(dressed.name),
+							}
+							else "Eight paw prints call somebody new, never a legendary, or bring a new coat",
 						Style = "small",
 						On = "paper",
 						Position = UDim2.fromOffset(0, 127),

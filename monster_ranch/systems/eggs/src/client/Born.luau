@@ -27,6 +27,8 @@ local function words(shell: Any): (Any, Any, string)
 	local coat = shell.coat and Coats.ById[shell.coat]
 	if shell.called then
 		return "The paw prints called her!", Lines.Rarities[shell.rarity].name, "paw"
+	elseif shell.gift and coat and not shell.new then
+		return "A coat from the prints!", coat.name, "paw"
 	elseif shell.new then
 		return "A new friend!", Lines.Rarities[shell.rarity].name, "sticker"
 	elseif shell.up then

@@ -41,3 +41,11 @@ Newest last. A session that takes this lane over reads the tail first.
   5.2 with the 24th print, 6.0 with 12 prints.
   **Recommendation: the coat rule.** Same eight prints, same stamp, legendary odds untouched, economy unchanged. It does not meet the goal as written (a new
   PET within 9 minutes); only about 12 prints to a legendary comes near, and that makes four legendaries of the first hour. Its price: weather coats run out sooner.
+- 2026-12-23T13:51:20Z doing: eggs: rules for the last egg measured (status/eggs.md); running own specs and neighbours, then the report
+- 2026-12-23 **the coat rule is built (D26).** Common, uncommon and rare of a nest at home: eight prints there and the next egg wears a coat its pet lacks.
+  Measured on the finished rule, own dice and weather each, 60 minutes, middle / nine of ten / most (`scripts/play --minutes 60 --runs 40`):
+  USUAL (40) pet or coat 10:40 / 14:41 / 18:37 before, **6:11 / 6:43 / 7:03** now: goal met. A new PET still takes 15:30 / 18:31 / 27:38 (before 15:32 / 19:23 / 26:31).
+  NEW (24) 5:39 / 6:50 / 6:54, pet 18:04 / 22:35 / 25:08. GOOD (24) 6:11 / 6:33 / 6:57, pet 20:39 / 25:26 / 27:04. Legendaries (0 in the middle, 3 at most) and stars as before.
+  Cases, all in `Rules.goal`, `Rules.prints`, `Draw` and the specs: a pet with all coats lets a sister go first; prism comes last; when common to rare have every
+  coat the prints rest, even if the legendary lacks one; a legendary with every coat comes as she is and the prints wait; a new storm coat wins and the prints wait.
+  Open: only ears and Studio can judge stamp, star notes and the second in which the coat runs over the shell. Weather coats run out sooner (hint: 122 of 360 after ten hours, 86 before).

@@ -81,14 +81,97 @@ return function(t)
 			end
 		end)
 
-		it("a nest where nobody but the legendary is missing shows none", function()
+		it(
+			"where they can call nobody the card, the book and the odds say that eight bring a coat",
+			function()
+				local three = { "staticat", "budling", "inklet" }
+				for _, prints in { 0, 5, 8 } do
+					local w = start(prints, { lines = three, clients = { "eggs" } })
+					local made, stop = card(w)
+					expect(made:FindFirstChild("Prints", true) ~= nil).toBe(true)
+					expect(made:FindFirstChild("Due", true)).toBe(nil)
+					expect(made:FindFirstChild("Coat", true).Text).toBe(
+						if prints == 8 then "Now a new coat!" else "8 = a new coat"
+					)
+					for rarity = 1, 4 do -- the odds stay
+						expect(made:FindFirstChild("Rarity" .. rarity, true) ~= nil).toBe(true)
+					end
+					expect(rim(w)[2]).toBe(prints)
+					stop()
+					w.c.kernel.Router:Open("Eggs.Book", { place = 1 })
+					w.c:Advance(1.2)
+					local page = w.c.playerGui:FindFirstChild("World_toon", true)
+					expect(page:FindFirstChild("Prints", true) ~= nil).toBe(true)
+					expect(page:FindFirstChild("Missing_cometkit", true):FindFirstChild("Prints", true)).toBe(
+						nil
+					)
+					expect(page:FindFirstChild("Coats", true).Text).toBe(
+						if prints == 8 then "Next egg: a new coat!" else "Eight: a new coat"
+					)
+					w.c.kernel.Router:Close()
+					w.c:Advance(0.5)
+					w.c.kernel.Router:Open("Eggs.Book", { place = 10 })
+					w.c:Advance(0.6)
+					local said = w.c.playerGui:FindFirstChild("Prints", true).Text
+					expect(string.find(said, "new coat", 1, true) ~= nil).toBe(true)
+					expect(string.find(said, "Toon Meadows", 1, true) ~= nil).toBe(prints == 8)
+					fine(w)
+				end
+			end
+		)
+
+		it("where nothing is left to bring the card says that they rest, and counts nothing", function()
 			local w = start(5, { lines = { "staticat", "budling", "inklet" }, clients = { "eggs" } })
+			for _, pet in w.h:Section(w.p, "Pets").pets do
+				for _, coat in t.Content("Coats").List do
+					table.insert(pet.coats, coat.id)
+				end
+			end
+			w.h.kernel.State:Dirty(w.p, { "profile", "Pets", "pets" })
+			sync(w)
 			local made, stop = card(w)
 			expect(made:FindFirstChild("Prints", true)).toBe(nil)
+			expect(made:FindFirstChild("Coat", true).Text).toBe("The prints rest")
 			expect(rim(w)[2]).toBe(0)
 			stop()
 			fine(w)
 		end)
+
+		it(
+			"the coat they bring runs over the shell when they jump in, and her own print is the first again",
+			function()
+				local w = start(8, { lines = { "staticat", "budling", "inklet" } })
+				local tell = land(w, true)
+				w.h.kernel.Rng.Next = function()
+					return 0.99
+				end
+				local shell = w.h
+					:System("Eggs")
+					:Draw(w.p, { nest = 1, size = 1, glow = 0, coat = false, counts = true })
+				w.h.kernel.Rng.Next = nil
+				expect({ shell.line, shell.gift, shell.prints }).toEqual({ "staticat", true, 1 })
+				sync(w)
+				tell(shell)
+				till(w, "sit")
+				expect(rim(w)).toEqual({ "toon", 8, 8 })
+				expect(nest.show(w).egg.Coat).toBe(nil) -- nothing is given away
+				till(w, "glow")
+				w.c:Advance(0.8)
+				expect(nest.show(w).egg.Coat).toBe(shell.coat)
+				till(w, "love")
+				w.c:Advance(1.4)
+				expect(rim(w)).toEqual({ "toon", 1, 1 })
+				local said = false
+				for _, one in w.c.playerGui:FindFirstChild("Born", true):GetDescendants() do
+					said = said or (one:IsA("TextLabel") and one.Text == "A coat from the prints!")
+				end
+				expect(said).toBe(true)
+				till(w, nil)
+				sync(w)
+				expect(rim(w)).toEqual({ "toon", 1, 1 })
+				fine(w)
+			end
+		)
 
 		it("a twin presses her paw: one print, one thump, and it stays", function()
 			local w = start(4)

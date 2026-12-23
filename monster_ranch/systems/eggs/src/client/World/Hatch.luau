@@ -56,6 +56,7 @@ local LONG = { new = 6, twin = 2 }
 -- A twin pushes herself off with one paw: when it leaves her, and how long the picture stays there before it runs along; the
 -- last print has a show of its own.
 local PAW = { from = 0.12, stay = 0.72, last = 1.3, lower = 0.75 }
+local GIFT = 0.45 -- seconds into the light: the first prints are in the egg, and the coat they bring runs over it
 local STRAY = 3 -- seconds a shell may be in the save before its flight has said so
 local AGAIN = 6 -- seconds until the server is told once more that it was opened
 local FAR = 34 -- studs: further away nobody is watching
@@ -209,7 +210,8 @@ function Hatch:_told(show: Any, shell: Any)
 	self._fresh = true
 	self._ctx.Critters.Preload(shell.line, 1)
 	show.crew:Without(shell.line)
-	if shell.coat and show.egg and not show.egg.Coat then
+	-- A coat that the prints bring runs over the shell when they jump in (_gift).
+	if shell.coat and show.egg and not show.egg.Coat and not shell.gift then
 		show.egg:Charge(shell.coat, true)
 	end
 	if show.state ~= "roll" then
@@ -242,7 +244,7 @@ function Hatch:_prints()
 	end)
 	if shell and key(shell) ~= self._done then
 		local nest = Rules.nest(shell.line)
-		local count = if shell.called
+		local count = if shell.called or shell.gift
 			then Config.PRINTS
 			elseif shell.prints then shell.prints - 1
 			else Rules.prints(nest, pets, prints) or 0
@@ -612,7 +614,7 @@ function Hatch:_light(show: Any)
 	egg:Light(rarity.colour)
 	egg:Shake(1)
 	show.close = 1
-	if shell.called then
+	if shell.called or shell.gift then
 		-- What the twins left on the nest goes into the egg.
 		show.gave = true
 		self.Rim:Give(egg)
@@ -633,6 +635,14 @@ function Hatch:_light(show: Any)
 	end
 	if show.ending == "upside" then
 		egg:Hop(0.45)
+	end
+end
+
+-- The first prints are in the egg: the weather they bring runs over the shell.
+function Hatch:_gift(show: Any)
+	local shell = show.shell
+	if shell.gift and show.gave and show.time >= GIFT then
+		show.egg:Charge(shell.coat)
 	end
 end
 
@@ -1085,6 +1095,7 @@ function States.glow(self: Any, show: Any)
 			size = 1.2,
 		})
 	end
+	self:_gift(show)
 	if show.time >= GLOW then
 		self:_open(show)
 	end

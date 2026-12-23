@@ -11,7 +11,7 @@
 		rim:Step(dt)     rim:Destroy()
 		rim.World, rim.Count                        what is there, or will be when nothing moves any more
 
-	A full nest keeps glowing, softly: its next egg is somebody new.
+	A full nest keeps glowing, softly: its next egg is somebody new, or wears a new coat.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

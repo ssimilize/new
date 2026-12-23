@@ -10,7 +10,7 @@ return function(T, _Content)
 			Open = { args = T.none, rate = 2 },
 		},
 		Topics = {
-			"Drawn", -- Shell { line, rarity, new, twins, family, up, coat, newCoat, size, nest }
+			"Drawn", -- Shell { line, rarity, new, twins, family, up, coat, newCoat, size, nest, prints, called, gift }
 		},
 		Cues = {
 			"Wobbling", -- shell: an egg lies on the pad or in the nest at home

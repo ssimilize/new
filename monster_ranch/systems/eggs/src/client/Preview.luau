@@ -2,7 +2,7 @@
 	Preview: puts a ranch with some pets into a scene and lands an egg on it. Only for pictures (preview/*.scene.luau).
 
 		local film = Preview(s, c, h, player, { crew = { { "budling", 14 } }, book = { "staticat", ... } })
-		film:Egg{ nest, size, line, coat, new, twins, up, bullseye, ending, late, prints, called }      flies in, as after a flight
+		film:Egg{ nest, size, line, coat, new, twins, up, bullseye, ending, late, prints, called, gift }      flies in, as after a flight
 		film:Tap()   film:On(seconds, label?)   film:Until("love")
 ]]
 
@@ -95,6 +95,7 @@ return function(Eggs: Any, s: Any, c: Any, h: Any, player: Any, options: Any): A
 			nest = nest,
 			prints = egg.prints or false,
 			called = egg.called or false,
+			gift = egg.gift or false,
 		}
 		h:Section(player, "Eggs").prints[row.world] = egg.prints or 0
 		h:Section(player, "Eggs").shell = shell
@@ -103,7 +104,7 @@ return function(Eggs: Any, s: Any, c: Any, h: Any, player: Any, options: Any): A
 		Eggs.Show().Whim = egg.whim
 		local made = Eggs:Make(nest, size)
 		made:Odds(egg.glow or 3)
-		if egg.coat then
+		if egg.coat and not egg.gift then
 			made:Charge(egg.coat)
 		end
 		local tell = Eggs:Land({

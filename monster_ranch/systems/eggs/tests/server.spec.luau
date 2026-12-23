@@ -103,13 +103,13 @@ return function(t)
 				pets:Welcome(p, line)
 			end
 			h.kernel.Rng.Next = function()
-				return 0.99 -- always a common
+				return 0.99 -- always the lowest: a common, or her sister once she has every coat of the prints
 			end
 			for index = 1, 99 do
-				expect(eggs:Draw(p, order()).rarity).toBe(1)
+				expect(eggs:Draw(p, order()).rarity < 4).toBe(true)
 				expect(h:Section(p, "Eggs").misses).toBe(index)
 				-- Hops in between move nothing and are never the promised one.
-				expect(eggs:Draw(p, order({ counts = false })).rarity).toBe(1)
+				expect(eggs:Draw(p, order({ counts = false })).rarity < 4).toBe(true)
 				expect(h:Section(p, "Eggs").misses).toBe(index)
 			end
 			local shell = eggs:Draw(p, order({ nest = 4 }))
@@ -258,7 +258,9 @@ return function(t)
 				expect(h:Client(p).profile.Eggs.prints.toon).toBe(8)
 				-- Other nests know nothing of it; a named egg leaves the full nest alone.
 				expect(eggs:Draw(p, order({ nest = 2 })).line).toBe("bubblin")
-				expect(eggs:Draw(p, order({ line = "staticat" })).prints).toBe(8)
+				expect(eggs:Draw(p, order({ line = "staticat" })).prints).toBe(false) -- her print waits for the next eight
+				expect(eggs:Prints(p, 1)).toBe(8)
+				expect(save.prints.toon).toBe(9)
 				save.misses = 99 -- even a promised legendary lets her go first ...
 				local shell = eggs:Draw(p, order())
 				expect(shell.line).toBe("inklet")
@@ -266,17 +268,18 @@ return function(t)
 				expect(shell.called).toBe(true)
 				expect(shell.prints).toBe(false)
 				expect(eggs:Draw(p, order()).line).toBe("cometkit") -- ... and is the next one
-				expect(eggs:Prints(p, 1)).toBe(nil)
-				expect(eggs:Draw(p, order()).prints).toBe(false)
-				expect(save.prints).toEqual({})
+				expect(eggs:Prints(p, 1)).toBe(1) -- ... and here it is; from now on eight bring a coat
+				expect(eggs:Draw(p, order()).prints).toBe(2)
+				expect(save.prints).toEqual({ toon = 2 })
 				-- The second world: common is here, uncommon and rare come one after the other.
 				for _, want in { 2, 3 } do
 					for count = 1, 8 do
-						expect(eggs:Draw(p, order({ nest = 2, line = "bubblin" })).prints).toBe(count)
+						local prints = eggs:Draw(p, order({ nest = 2, line = "bubblin" })).prints
+						expect(prints).toBe(count)
 					end
 					expect(eggs:Draw(p, order({ nest = 2 })).rarity).toBe(want)
 				end
-				expect(eggs:Prints(p, 2)).toBe(nil)
+				expect(eggs:Prints(p, 2)).toBe(0)
 				h.kernel.Rng.Next = nil
 			end
 		)
@@ -294,8 +297,152 @@ return function(t)
 			eggs:Draw(p, order({ line = "cometkit" })) -- the twin of a legendary is a twin
 			expect(eggs:Prints(p, 1)).toBe(6)
 			eggs:Draw(p, order({ line = "budling" }))
-			expect(eggs:Prints(p, 1)).toBe(nil)
-			expect(h:Section(p, "Eggs").prints.toon).toBe(nil)
+			expect(eggs:Prints(p, 1)).toBe(6) -- the last one came by luck: they count on for a coat
+			expect(h:Section(p, "Eggs").prints.toon).toBe(6)
+		end)
+
+		-- Nobody is missing on the meadow but Cometkit; `prints` lie on its nest.
+		local function complete(prints: number, coats: { [string]: { string } }?)
+			local h, p, eggs, pets = start()
+			for _, line in { "staticat", "budling", "inklet" } do
+				pets:Welcome(p, line)
+				h:Section(p, "Pets").pets[line].coats = table.clone(coats and coats[line] or {})
+			end
+			h:Section(p, "Eggs").prints = { toon = prints }
+			local home = h:Section(p, "Pets").pets
+			return h, p, eggs, pets, home, h:Section(p, "Eggs")
+		end
+		local function every(): { string }
+			local all = {}
+			for index, coat in t.Content("Coats").List do
+				all[index] = coat.id
+			end
+			return all
+		end
+		local function common(h) -- every roll is the lowest there is
+			h.kernel.Rng.Next = function()
+				return 0.99
+			end
+		end
+
+		it("with only the legendary missing the egg after the eighth print wears a new coat, once", function()
+			for prints = 0, 8 do -- whatever lay there when the last one came
+				local h, p, eggs, pets, home, save = complete(prints)
+				common(h)
+				for count = prints + 1, 8 do
+					local shell = eggs:Draw(p, order())
+					expect({ shell.prints, shell.gift, shell.coat }).toEqual({ count, false, false })
+				end
+				save.misses = 41
+				local shell = eggs:Draw(p, order())
+				expect({ shell.line, shell.gift, shell.called, shell.new, shell.newCoat }).toEqual({
+					"staticat",
+					true,
+					false,
+					false,
+					true,
+				})
+				expect(home.staticat.coats).toEqual({ shell.coat })
+				expect(shell.prints).toBe(1) -- hers is the first of the next eight
+				expect(save.misses).toBe(42) -- the promise counts on as with any egg
+				expect(eggs:Draw(p, order()).gift).toBe(false)
+				expect(pets:Coats(p)).toBe(1)
+			end
+		end)
+
+		it(
+			"a storm that is new to her is the coat, and the prints wait; one she has gives way to theirs",
+			function()
+				local h, p, eggs, _, home, save = complete(8)
+				common(h)
+				local shell = eggs:Draw(p, order({ coat = "frost" }))
+				expect({ shell.coat, shell.gift, shell.newCoat, shell.prints }).toEqual({
+					"frost",
+					false,
+					true,
+					false,
+				})
+				expect(eggs:Prints(p, 1)).toBe(8)
+				shell = eggs:Draw(p, order({ coat = "frost" }))
+				expect({ shell.gift, shell.newCoat, shell.coat ~= "frost" }).toEqual({ true, true, true })
+				expect(#home.staticat.coats).toBe(2)
+				expect(save.prints.toon).toBe(2) -- both twins left one, none got lost
+			end
+		)
+
+		it(
+			"who has every coat gives way to a sister who does not; when nobody lacks one the prints rest",
+			function()
+				local h, p, eggs, _, home, save = complete(8, { staticat = every() })
+				common(h)
+				local shell = eggs:Draw(p, order())
+				expect({ shell.line, shell.gift }).toEqual({ "budling", true })
+				-- The last coat of the three: after it nothing counts any more, and nothing is thrown away.
+				home.budling.coats, home.inklet.coats = every(), every()
+				local last = table.remove(home.inklet.coats) :: string
+				save.prints.toon = 8
+				shell = eggs:Draw(p, order())
+				expect({ shell.line, shell.gift, shell.coat, shell.prints }).toEqual({
+					"inklet",
+					true,
+					last,
+					false,
+				})
+				expect(eggs:Prints(p, 1)).toBe(nil)
+				save.prints.toon = 5
+				shell = eggs:Draw(p, order())
+				expect({ shell.gift, shell.prints, shell.coat }).toEqual({ false, false, false })
+				expect(save.prints.toon).toBe(5)
+			end
+		)
+
+		it(
+			"the legendary keeps her promise: she wears the coat, and with all of them the prints wait",
+			function()
+				local h, p, eggs, _, home, save = complete(8)
+				common(h)
+				save.misses = 99
+				local shell = eggs:Draw(p, order())
+				expect({ shell.line, shell.new, shell.gift, shell.newCoat }).toEqual({
+					"cometkit",
+					true,
+					true,
+					true,
+				})
+				expect(save.misses).toBe(0)
+				expect(eggs:Prints(p, 1)).toBe(0) -- she is here now, and prints still lead to coats
+				for count = 1, 8 do
+					expect(eggs:Draw(p, order()).prints).toBe(count)
+				end
+				home.cometkit.coats = every()
+				save.misses = 99
+				shell = eggs:Draw(p, order())
+				expect({ shell.line, shell.gift, shell.prints }).toEqual({ "cometkit", false, false })
+				expect(save.misses).toBe(0)
+				expect(eggs:Prints(p, 1)).toBe(8)
+				expect(eggs:Draw(p, order()).gift).toBe(true)
+			end
+		)
+
+		it("a crash before or after that egg gives one coat, not two and not none", function()
+			local h, p, eggs, pets = complete(8)
+			common(h)
+			local again = h:Rejoin(p, 600)
+			expect(eggs:Prints(again, 1)).toBe(8)
+			local shell = eggs:Draw(again, order())
+			expect(shell.gift).toBe(true)
+			local late = h:Rejoin(again, 600) -- the egg was never seen opening
+			expect(eggs:Shell(late)).toEqual(shell)
+			expect(pets:Get(late, "staticat").coats).toEqual({ shell.coat })
+			expect(eggs:Prints(late, 1)).toBe(1)
+			h:Call(late, "Eggs.Open")
+			expect(eggs:Draw(late, order()).gift).toBe(false)
+			expect(pets:Coats(late)).toBe(1)
+			-- Somebody who is gone again: the prints call her, as many as there are.
+			h:Section(late, "Pets").pets.inklet = nil
+			h:Section(late, "Eggs").prints.toon = 8
+			shell = eggs:Draw(late, order())
+			expect({ shell.line, shell.called, shell.gift }).toEqual({ "inklet", true, false })
 		end)
 
 		it("25,000 eggs with any number of prints are what the cards said before each of them", function()
@@ -303,7 +450,7 @@ return function(t)
 			local save, home = h:Section(p, "Eggs"), h:Section(p, "Pets")
 			local rng = t.Package("Rng").new(77)
 			local seen, want, spread = { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }
-			local called, legends = 0, 0
+			local called, legends, gifts = 0, 0, 0
 			for _ = 1, 25000 do
 				local nest, size, glow = rng:Int(1, 9), rng:Int(1, 4), rng:Int(0, 8)
 				local id = t.Content("Worlds").List[nest].id
@@ -311,6 +458,9 @@ return function(t)
 				for rarity = 1, 4 do
 					if rng:Next() < 0.6 then
 						pets:Welcome(p, Rules.line(nest, rarity))
+						if rng:Next() < 0.4 then
+							home.pets[Rules.line(nest, rarity)].coats = every()
+						end
 					end
 				end
 				if rng:Next() < 0.5 then
@@ -318,17 +468,32 @@ return function(t)
 				end
 				save.misses = 0
 				save.prints = { [id] = rng:Int(0, 8) }
-				local before = save.prints[id]
+				local had = save.prints[id]
 				local due = Rules.due(nest, home.pets, save.prints)
 				local odds = Rules.chances(nest, size, glow, home.pets, save.prints)
+				local rest = Rules.goal(nest, home.pets) == nil
+				local dressed = Rules.dressed(nest, home.pets, save.prints)
+				local before = { coats = pets:Coats(p), prints = save.prints[id] }
 				local shell = eggs:Draw(p, order({ nest = nest, size = size, glow = glow, counts = false }))
+				if pets:Coats(p) - before.coats ~= (if shell.gift then 1 else 0) then
+					error("a coat too many or too few")
+				elseif shell.gift ~= (dressed and (shell.rarity < 4 or shell.newCoat)) then
+					error("a full nest did not keep its word")
+				elseif rest and (shell.prints or save.prints[id] ~= before.prints) then
+					error("a nest at rest counted")
+				end
+				gifts += if shell.gift then 1 else 0
 				if due then
 					called += 1
 					legends += if shell.rarity == 4 then 1 else 0
 					if not shell.new or shell.rarity ~= due or save.prints[id] then
 						error("the full nest gave the wrong one")
 					end
-				elseif not shell.new and shell.prints and shell.prints ~= before + 1 then
+				elseif
+					not shell.new
+					and shell.prints
+					and shell.prints ~= (if shell.gift then 1 else had + 1)
+				then
 					error("a print got lost")
 				end
 				for rarity = 1, 4 do
@@ -339,6 +504,7 @@ return function(t)
 				end
 			end
 			expect(called > 1500).toBe(true)
+			expect(gifts > 200).toBe(true)
 			expect(legends).toBe(0)
 			for rarity = 1, 4 do
 				expect(math.abs(seen[rarity] - want[rarity]) <= 4.5 * math.sqrt(spread[rarity]) + 1).toBe(

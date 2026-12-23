@@ -5,6 +5,7 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
+local Coats = require(replicated.Content.Coats)
 local Lines = require(replicated.Content.Lines)
 local Worlds = require(replicated.Content.Worlds)
 local Config = require(script.Parent.Config)
@@ -23,6 +24,7 @@ export type Shell = {
 	nest: number,
 	prints: number | false, -- a twin: paw prints on the nest of her world, hers included; false when it collects none
 	called: boolean, -- eight prints brought her
+	gift: boolean, -- eight prints brought her coat
 }
 export type Page = { place: number, lines: { string }, found: number, coats: number }
 
@@ -82,7 +84,9 @@ end
 
 -- ─── Paw prints ──────────────────────────────────────────────────────────────────────
 -- Every twin leaves one on the nest of her world; the egg after the last one is somebody who is still missing there.
--- `prints` = the save: how many, by world id.
+-- When nobody is missing whom they could bring, that egg wears a coat its pet does not have yet. They never bring a
+-- legendary and never change how likely she is.
+-- `prints` = the save: how many, by world id. A twin who comes to a full nest is counted on top, for the next eight.
 
 -- The lowest rarity that is missing in a nest, the legendary left out. nil: nobody a print could bring.
 function Rules.lacks(nest: number, pets: { [string]: any }): number?
@@ -94,18 +98,67 @@ function Rules.lacks(nest: number, pets: { [string]: any }): number?
 	return nil
 end
 
+local function wears(pet: any, coat: string): boolean
+	return type(pet) == "table" and type(pet.coats) == "table" and table.find(pet.coats, coat) ~= nil
+end
+
+-- The coats prints may bring to this pet: first those that nobody of her nest has, then those she lacks, and the prism, who
+-- has an hour of its own, when it is the last one. Empty: she has them all.
+function Rules.wardrobe(line: string, pets: { [string]: any }): { string }
+	local fresh, lacking, last = {}, {}, nil
+	for index, coat in Coats.List do
+		if wears(pets[line], coat.id) then
+			continue
+		elseif index == #Coats.List then
+			last = coat.id
+			continue
+		end
+		table.insert(lacking, coat.id)
+		local seen = false
+		for _, sister in Lines.ByWorld[Lines.ById[line].world] do
+			seen = seen or wears(pets[sister.id], coat.id)
+		end
+		if not seen then
+			table.insert(fresh, coat.id)
+		end
+	end
+	return if #fresh > 0 then fresh elseif #lacking > 0 then lacking elseif last then { last } else {}
+end
+
+-- The lowest rarity here that still lacks a coat, the legendary left out.
+local function bare(nest: number, pets: { [string]: any }): number?
+	for rarity = 1, WANTED do
+		if #Rules.wardrobe(Rules.line(nest, rarity), pets) > 0 then
+			return rarity
+		end
+	end
+	return nil
+end
+
+-- What eight prints bring in a nest. nil: they rest, there is nothing left they could bring.
+function Rules.goal(nest: number, pets: { [string]: any }): ("friend" | "coat")?
+	return if Rules.lacks(nest, pets) then "friend" elseif bare(nest, pets) then "coat" else nil
+end
+
+-- As the save has them, also more than eight.
+function Rules.counted(nest: number, prints: { [string]: number }?): number
+	local count = prints and prints[Worlds.List[nest].id]
+	return if type(count) == "number" then math.clamp(count, 0, 2 * Config.PRINTS) else 0
+end
+
 -- Prints on a nest, or nil when it collects none.
 function Rules.prints(nest: number, pets: { [string]: any }, prints: { [string]: number }?): number?
-	if not Rules.lacks(nest, pets) then
-		return nil
-	end
-	local count = prints and prints[Worlds.List[nest].id]
-	return if type(count) == "number" then math.clamp(count, 0, Config.PRINTS) else 0
+	return if Rules.goal(nest, pets) then math.min(Rules.counted(nest, prints), Config.PRINTS) else nil
 end
 
 -- The nest is full: this rarity is in its next egg, whatever its size.
 function Rules.due(nest: number, pets: { [string]: any }, prints: { [string]: number }?): number?
 	return if Rules.prints(nest, pets, prints) == Config.PRINTS then Rules.lacks(nest, pets) else nil
+end
+
+-- The nest is full and calls nobody: its next egg wears a new coat.
+function Rules.dressed(nest: number, pets: { [string]: any }, prints: { [string]: number }?): boolean
+	return Rules.goal(nest, pets) == "coat" and Rules.counted(nest, prints) >= Config.PRINTS
 end
 
 -- What this player finds in the next egg of a nest. The server draws with it, and cards, shell and book show it.
@@ -123,7 +176,18 @@ function Rules.chances(
 		odds[due] = 100
 		return odds
 	end
-	return Rules.odds(size, glow, factor, Rules.twin(nest, pets))
+	local odds = Rules.odds(size, glow, factor, Rules.twin(nest, pets))
+	if Rules.dressed(nest, pets, prints) then
+		-- Who has every coat gives way to a sister who does not; the legendary stays as likely as she was.
+		local other = bare(nest, pets) :: number
+		for rarity = 1, WANTED do
+			if rarity ~= other and #Rules.wardrobe(Rules.line(nest, rarity), pets) == 0 then
+				odds[other] += odds[rarity]
+				odds[rarity] = 0
+			end
+		end
+	end
+	return odds
 end
 
 -- The rarity for a roll from 0 to 1. Legendaries lie at the bottom, so a lower roll is never worse.
@@ -135,7 +199,12 @@ function Rules.rarity(odds: Odds, roll: number): number
 			return rarity
 		end
 	end
-	return if odds[1] > 0 then 1 else 2
+	for rarity = 1, #odds do
+		if odds[rarity] > 0 then
+			return rarity
+		end
+	end
+	return 1
 end
 
 -- Each nest has one line of each rarity.

@@ -1,7 +1,9 @@
 --[[
 	Nests: one rung of the ladder at the top of the climb. The egg of the world in its straw, the four who live there (dark
 	while they are missing) and under each how likely she is, in percent; the weather hangs on the egg. Along the upper edge
-	the paw prints of the twins. When all are there the four make room for the one who comes: somebody new, for certain.
+	the paw prints of the twins. When all are there the four make room for the one who comes: somebody new, for certain. In a
+	nest where nobody is left whom they could call, it says instead of the faces that eight bring a new coat; and when there is
+	no coat left either, that they rest.
 
 		Nests.card(ctx, { Nest, Size, Best, Do }) -> GuiObject      Size = the place that was reached
 
@@ -37,6 +39,8 @@ function Nests.card(ctx: Any, options: Any): Any
 	local prints = Sight.prints(ctx)
 	local odds = Rules.chances(nest, Rules.size(options.Size or nest), 0, pets, prints)
 	local count, due = Rules.prints(nest, pets, prints), Rules.due(nest, pets, prints)
+	local goal, dressed = Rules.goal(nest, pets), Rules.dressed(nest, pets, prints)
+	local plain = goal ~= "friend" -- words instead of faces: she knows them, and there is no room for both
 	local function best(): boolean
 		local marked = options.Best
 		return if type(marked) == "function" then marked() else marked == true
@@ -82,6 +86,27 @@ function Nests.card(ctx: Any, options: Any): Any
 			})
 		)
 	end
+	if plain then
+		table.insert(
+			children,
+			UI.Text({
+				Name = "Coat",
+				Text = if not goal
+					then "The prints rest"
+					elseif dressed then "Now a new coat!"
+					else "8 = a new coat",
+				Style = "small",
+				On = "sky",
+				Colour = if dressed then Color3.fromRGB(255, 232, 140) else nil,
+				Position = UDim2.fromOffset(LEFT, if goal then 4 else -3),
+				-- Beside the ring that runs out.
+				Size = function()
+					return UDim2.fromOffset(if best() then 104 else 144, if goal then 16 else 24)
+				end,
+				ZIndex = 5,
+			})
+		)
+	end
 	if due then
 		table.insert(
 			children,
@@ -123,7 +148,7 @@ function Nests.card(ctx: Any, options: Any): Any
 				ZIndex = 2,
 				Children = {
 					function()
-						if not ready() then
+						if plain or not ready() then
 							return nil
 						end
 						local picture = ctx.Critters.Portrait(line, 1, {})

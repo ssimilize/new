@@ -138,7 +138,9 @@ return function(t)
 					expect(Rules.lacks(nest, here)).toBe(lowest)
 					for count = 0, 8 do
 						local prints = { [id] = count }
-						expect(Rules.prints(nest, here, prints)).toBe(if lowest then count else nil)
+						expect(Rules.goal(nest, here)).toBe(if lowest then "friend" else "coat")
+						expect(Rules.prints(nest, here, prints)).toBe(count)
+						expect(Rules.dressed(nest, here, prints)).toBe(count == 8 and lowest == nil)
 						local due = if count == 8 then lowest else nil
 						expect(Rules.due(nest, here, prints)).toBe(due)
 						local odds = Rules.chances(nest, 2, 3, here, prints)
@@ -162,6 +164,65 @@ return function(t)
 			expect(Rules.nest("staticat")).toBe(1)
 			expect(Rules.nest(Rules.line(9, 2))).toBe(9)
 		end)
+
+		it(
+			"a nest that calls nobody brings coats, until there is none left, and leaves the legendary alone",
+			function()
+				local all = {}
+				for index, coat in Coats.List do
+					all[index] = coat.id
+				end
+				local prism = all[#all]
+				for nest = 1, 9 do
+					local full = { [Worlds.List[nest].id] = 8 }
+					for mask = 0, 15 do -- who has every coat
+						for _, legend in { false, true } do
+							local here = {}
+							for rarity = 1, if legend then 4 else 3 do
+								here[Rules.line(nest, rarity)] = {
+									coats = if bit32.btest(mask, 2 ^ (rarity - 1))
+										then table.clone(all)
+										else { "frost" },
+								}
+							end
+							local plain, odds = Rules.odds(3, 2), Rules.chances(nest, 3, 2, here, full)
+							expect(odds[4]).toBe(plain[4])
+							expect(odds[1] + odds[2] + odds[3] + odds[4]).toBeCloseTo(100, 9)
+							local rest = mask % 8 == 7
+							expect(Rules.goal(nest, here)).toBe(if rest then nil else "coat")
+							expect(Rules.prints(nest, here, full)).toBe(if rest then nil else 8)
+							for rarity = 1, 3 do
+								if rest then
+									expect(odds[rarity]).toBe(plain[rarity])
+								elseif bit32.btest(mask, 2 ^ (rarity - 1)) then
+									expect(odds[rarity]).toBe(0)
+								else
+									expect(odds[rarity] >= plain[rarity]).toBe(true)
+								end
+							end
+							for step = 0, 40 do
+								expect(odds[Rules.rarity(odds, math.min(step / 40, 1 - 2 ^ -53))] > 0).toBe(
+									true
+								)
+							end
+						end
+					end
+				end
+				-- First what nobody of the nest has, then what she lacks, the prism last.
+				local pets = { staticat = { coats = { "frost" } }, budling = { coats = { "thunder" } } }
+				local first = Rules.wardrobe("staticat", pets)
+				expect(table.find(first, "frost") or table.find(first, "thunder") or table.find(first, prism)).toBe(
+					nil
+				)
+				expect(#first).toBe(7)
+				pets.budling.coats = table.clone(all)
+				expect(#Rules.wardrobe("staticat", pets)).toBe(8)
+				pets.staticat.coats = table.move(all, 1, 9, 1, {})
+				expect(Rules.wardrobe("staticat", pets)).toEqual({ prism })
+				expect(Rules.wardrobe("budling", pets)).toEqual({})
+				expect(#Rules.wardrobe("inklet", pets)).toBe(9) -- the nest has seen them all, she has none
+			end
+		)
 
 		it("the book reads its pages off the pets", function()
 			local empty = Rules.book({})

@@ -1,16 +1,26 @@
--- The rungs of the ladder, as the flight shows them.  python tools/shot.py eggs_ladder --size 568x320
+-- The rungs of the ladder, as the flight shows them: on the meadow and at the fair eight prints bring a coat, on the peaks they rest.  python tools/shot.py eggs_ladder --size 568x320
 return function(s)
 	local client, Eggs
 	s:Play({ systems = { "eggs", "pets", "worlds" }, clients = { "eggs" } }, function(c, h, player)
 		client = c
 		Eggs = c.kernel:Get("Eggs")
 		c.kernel.Core.UI.Hud:Mode("off")
-		for _, line in { "staticat", "budling", "inklet", "cometkit", "bubblin", "jellow", "brassling" } do
-			h:System("Pets"):Welcome(player, line, false)
+		local Rules = require(game:GetService("ReplicatedStorage").Systems.Eggs.Rules)
+		local home = h:Section(player, "Pets").pets
+		for nest, count in { 3, 2, 0, 0, 3, 0, 0, 4 } do
+			for rarity = 1, count do
+				local line = Rules.line(nest, rarity)
+				h:System("Pets"):Welcome(player, line, false)
+				if nest == 8 then
+					for _, coat in require(game:GetService("ReplicatedStorage").Content.Coats).List do
+						table.insert(home[line].coats, coat.id)
+					end
+				end
+			end
 		end
 		h:Section(player, "Worlds").open = 9
 		h:Section(player, "Eggs").prints =
-			{ toon = 5, jelly = 8, clay = 7, plush = 8, foil = 0, painted = 3, film = 6, fluff = 4, moon = 8 }
+			{ toon = 5, jelly = 8, clay = 7, plush = 8, foil = 8, painted = 3, film = 6, fluff = 4, moon = 8 }
 		h.kernel.State:Dirty(player, { "profile", "Eggs", "prints" })
 		h.kernel.State:Dirty(player, { "profile", "Worlds", "open" })
 		h.kernel.State:FlushAll()
@@ -64,4 +74,10 @@ return function(s)
 	best(2)
 	s:Step(0.4)
 	s:Shot("somebody new")
+	best(1)
+	s:Step(0.4)
+	s:Shot("a coat")
+	best(5)
+	s:Step(0.4)
+	s:Shot("a coat now")
 end
