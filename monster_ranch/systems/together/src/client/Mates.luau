@@ -21,13 +21,13 @@ local LEAVE = 1.5
 
 -- Beside the window the player steers in, never before it: across, up, ahead.
 local PLACES = {
-	Vector3.new(18, 1, -7),
-	Vector3.new(-18, 2, -9),
-	Vector3.new(23, -5, -14),
-	Vector3.new(-23, -4, -16),
-	Vector3.new(20, 8, -22),
-	Vector3.new(-20, 9, -24),
-	Vector3.new(27, 3, -32),
+	Vector3.new(18, 6, -7),
+	Vector3.new(-18, 6, -9),
+	Vector3.new(20, -6, -8),
+	Vector3.new(-20, -7, -10),
+	Vector3.new(27, 0, -20),
+	Vector3.new(-27, 0, -22),
+	Vector3.new(24, 14, -26),
 }
 
 local Mates = {}
@@ -52,7 +52,7 @@ function Mates:Add(row: any)
 		for _, one in flyer.Folder:GetDescendants() do
 			if one:IsA("BasePart") then
 				one.Color, one.Material = LIGHT, Enum.Material.SmoothPlastic
-				one.Transparency = math.max(one.Transparency, 0.5)
+				one.Transparency = math.max(one.Transparency, 0.6)
 			end
 		end
 		flyer.Rim.OutlineTransparency = 0.45

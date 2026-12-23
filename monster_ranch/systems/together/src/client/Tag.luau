@@ -20,7 +20,7 @@ function Tag.new(world: any, name: string, options: any)
 		return UI.Make("BillboardGui", {
 			Name = "Name",
 			Size = UDim2.fromOffset(170 * size, 34 * size),
-			StudsOffsetWorldSpace = Vector3.new(0, options.up or 3, 0),
+			StudsOffset = Vector3.new(0, options.up or 3, 0),
 			LightInfluence = 0,
 			MaxDistance = options.far or 400,
 			Children = {

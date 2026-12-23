@@ -19,6 +19,7 @@ local Spots = require(shared.Spots)
 local Near = require(script.Parent.Near)
 
 local FACE = CFrame.new(0, 11, 2.35) -- where the hand turns
+local AWAY = CFrame.new(0, -5000, 0)
 local TOP = 2.6 -- of the flower
 
 local Plaza = {}
@@ -48,11 +49,13 @@ function Plaza.new(world: any)
 	self.clockAt = CFrame.lookAt(at, Vector3.new(0, at.Y, 0)) -- its front is +z: away from the tower
 	self.flowerAt = Spots.PLAZA * CFrame.new(Spots.FLOWER) * CFrame.Angles(0, 0.5, 0)
 	local Kit = ctx.World.Kit
+	-- Both are there from the start: a clock that has to be made first would wake up without a body.
 	self.clock = Kit:Put("toon/great_clock", self.clockAt, { parent = world.folder, shadow = true })
+	self.other = Kit:Put("toon/great_clock_awake", AWAY, { parent = world.folder, shadow = true })
 	self.hand = Kit:Put("toon/great_hand", self.clockAt * FACE, { parent = world.folder, shadow = false })
 	self.blossom = Kit:Put("toon/course_flower", self.flowerAt, { parent = world.folder, scale = 1.25 })
 	self.bin:Add(function()
-		for _, thing in { self.clock, self.hand, self.blossom } do
+		for _, thing in { self.clock, self.other, self.hand, self.blossom } do
 			Kit:Drop(thing)
 		end
 	end)
@@ -78,14 +81,10 @@ function Plaza:Spring()
 end
 
 function Plaza:_wake(on: boolean)
-	local Kit = self.world.ctx.World.Kit
 	self.awake = on
-	Kit:Drop(self.clock)
-	self.clock = Kit:Put(
-		if on then "toon/great_clock_awake" else "toon/great_clock",
-		self.clockAt,
-		{ parent = self.world.folder, shadow = true }
-	)
+	self.clock, self.other = self.other, self.clock
+	self.other:PivotTo(AWAY)
+	self.clock:PivotTo(self.clockAt)
 end
 
 function Plaza:Step(dt: number)

@@ -48,7 +48,15 @@ return function(ctx: any, Together: any, live: any, parts: any)
 		end,
 	})
 
-	-- "Great Launch 0:17  Join". While one waits: who else came.
+	local function riders(): number
+		local count = 0
+		for _ in great() and great().riders or {} do
+			count += 1
+		end
+		return count
+	end
+
+	-- "Great Launch 17  Join", and on the button how many are already there.
 	add({
 		id = "together_great",
 		slot = "topRight",
@@ -71,34 +79,8 @@ return function(ctx: any, Together: any, live: any, parts: any)
 						Size = UDim2.fromScale(1, 1),
 						Children = {
 							UI.Icon("clock", {
-								Size = 34,
-								Position = UDim2.fromOffset(0, 0),
-							}),
-							UI.Text({
-								Text = "Great Launch!",
-								Style = "body",
-								On = "main",
-								Align = "left",
-								Wrap = false,
-								Position = UDim2.fromOffset(38, 0),
-								Size = UDim2.new(1, -38, 0, 20),
-							}),
-							UI.Text({
-								Text = function()
-									local count = 0
-									for _ in great() and great().riders or {} do
-										count += 1
-									end
-									return if count > 1
-										then { "%s friends are ready", tostring(count) }
-										else "All giants on one seesaw"
-								end,
-								Style = "small",
-								On = "main",
-								Align = "left",
-								Wrap = false,
-								Position = UDim2.fromOffset(38, 19),
-								Size = UDim2.new(1, -38, 0, 16),
+								Size = 30,
+								Position = UDim2.fromOffset(6, -2),
 							}),
 							UI.Text({
 								Name = "Seconds",
@@ -108,8 +90,17 @@ return function(ctx: any, Together: any, live: any, parts: any)
 								Raw = true,
 								Style = "title",
 								On = "main",
-								Position = UDim2.new(0, 0, 1, -38),
-								Size = UDim2.fromOffset(56, 36),
+								Wrap = false,
+								Position = UDim2.fromOffset(-4, 32),
+								Size = UDim2.fromOffset(50, 32),
+							}),
+							UI.Text({
+								Text = "Great Launch!",
+								Style = "body",
+								On = "main",
+								Wrap = false,
+								Position = UDim2.fromOffset(50, -5),
+								Size = UDim2.new(1, -50, 0, 22),
 							}),
 							function()
 								local on = live.Joined()
@@ -118,7 +109,8 @@ return function(ctx: any, Together: any, live: any, parts: any)
 									Text = if on then "Stay here" else "Join",
 									Kind = if on then "soft" else "good",
 									Big = "small",
-									Width = 112,
+									Width = 118,
+									Badge = riders,
 									AnchorPoint = Vector2.new(1, 1),
 									Position = UDim2.fromScale(1, 1),
 									Do = function()

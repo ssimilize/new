@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Ranch = require(ReplicatedStorage.Content.Ranch)
 local Sky = require(ReplicatedStorage.Content.Sky)
 local Live = require(ReplicatedStorage.Packages.Live)
+local Config = require(ReplicatedStorage.Systems.Together.Config)
 local Spots = require(ReplicatedStorage.Systems.Together.Spots)
 
 local Ask = require(script.Parent.Ask)
@@ -29,6 +30,7 @@ function Visit.new(world: any, bubble: any)
 		world = world,
 		bubble = bubble,
 		boards = {}, -- [plot] = { board, stickers, count, said }
+		mine = {}, -- [user] = { s, till }: what I just stuck, until the server shows it to everybody
 		guests = {}, -- [helper's key] = { critter, owner, mine?, line, from? }
 		look = 0,
 		At = Live.Value(nil :: any),
@@ -102,6 +104,8 @@ end
 function Visit:Stick(user: number, sticker: string)
 	self.Picking(false)
 	self:_tell("Sticker", { user = user, sticker = sticker }, function()
+		self.mine[user] = { s = sticker, till = self.world.ctx:Now() + 60 }
+		self.look = 0
 		local index = self:PlotOf(user)
 		if index then
 			local at = Sky.plot(index) * (Spots.BOARD + Vector3.new(0, 4.4, 0))
@@ -127,10 +131,27 @@ function Visit:_clear(index: number)
 	end
 end
 
-local function said(row: any, near: boolean): string
+-- What the board shows: the list of the server, and mine at its end when it is not there yet.
+function Visit:_list(row: any): { any }
+	local list = row.together and row.together.stickers or {}
+	local mine = self.mine[row.user]
+	if not mine then
+		return list
+	end
+	local name, last = self.world.ctx.Player.DisplayName, list[#list]
+	if self.world.ctx:Now() > mine.till or last and last.s == mine.s and last.n == name then
+		self.mine[row.user] = nil
+		return list
+	end
+	local out = table.move(list, math.max(1, #list - Config.STICKERS_SHOWN + 2), #list, 1, {})
+	table.insert(out, { s = mine.s, n = name })
+	return out
+end
+
+local function said(row: any, list: { any }, near: boolean): string
 	local words = { tostring(row.user) }
-	if near and row.together then
-		for _, one in row.together.stickers do
+	if near then
+		for _, one in list do
 			table.insert(words, one.s)
 		end
 	end
@@ -141,7 +162,8 @@ function Visit:_board(index: number, row: any)
 	local world = self.world
 	local plot = Sky.plot(index)
 	local near = world.near(plot.Position, NEAR)
-	local now = said(row, near)
+	local list = self:_list(row)
+	local now = said(row, list, near)
 	local entry = self.boards[index]
 	if entry and entry.said == now then
 		return
@@ -152,8 +174,8 @@ function Visit:_board(index: number, row: any)
 	local at = plot * CFrame.new(Spots.BOARD) * CFrame.Angles(0, math.rad(-14), 0)
 	local put = { parent = world.folder, shadow = false }
 	local stickers = {}
-	if near and row.together then
-		for place, one in row.together.stickers do
+	if near then
+		for place, one in list do
 			local across, down = (place - 1) % 4, (place - 1) // 4
 			local wild = math.sin(place * 12.9 + index)
 			stickers[place] = Kit:Put(

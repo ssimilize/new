@@ -34,17 +34,22 @@ function Hello.new(world: any)
 	}, Hello)
 end
 
-local function head(user: number): Vector3?
+-- The character of a player. A field, so that a scene can put figures there.
+function Hello.Who(user: number): any
 	local player = Players:GetPlayerByUserId(user)
-	local root = player and player.Character and player.Character.PrimaryPart
+	return player and player.Character
+end
+
+local function head(user: number): Vector3?
+	local character = Hello.Who(user)
+	local root = character and character.PrimaryPart
 	return root and root.Position + Vector3.new(0, 3, 0)
 end
 
 function Hello:Waved(user: number, kind: string)
 	local world = self.world
 	local ctx = world.ctx
-	local player = Players:GetPlayerByUserId(user)
-	local character = player and player.Character
+	local character = Hello.Who(user)
 	local at = head(user)
 	if not at or not ICONS[kind] then
 		return
@@ -232,7 +237,7 @@ function Hello:Step(dt: number)
 			clap.hit = true
 			local Stage = self.world.ctx.Stage
 			Stage.Fx:Burst("stars", middle, { size = 2.2 })
-			Stage.Fx:Burst("impact", middle, { size = 1 })
+			Stage.Fx:Burst("ring", middle, { size = 1.4, normal = Vector3.zAxis })
 			Stage.Sound:Play("perfect", { at = middle })
 			Stage.Sound:Play("wood", { at = middle, pitch = 1.6 })
 			Stage.Buzz("medium")

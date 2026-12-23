@@ -175,7 +175,7 @@ local stickers = {
 		return Outline.star(5, 0.66, 0.36, 0.3)
 	end, GOLD, 1),
 	heart = sticker(function(Outline)
-		return Outline.heart(0.6, 10)
+		return Outline.heart(0.95, 10)
 	end, RED, 2),
 	paw = sticker(
 		function(Outline)
@@ -189,7 +189,7 @@ local stickers = {
 					Shape.ball(Vector3.new(at[3], at[3] * 0.85, 0.14), 2):Paint(WHITE):Minor(),
 					at[1],
 					at[2],
-					0.24
+					0.5
 				)
 			end
 		end
@@ -206,7 +206,7 @@ local stickers = {
 		}
 	end, 0xFFB020, 4),
 	moon = sticker(function(Outline)
-		return Outline.crescent(0.62, 0.42, 9)
+		return Outline.crescent(0.72, 0.34, 10)
 	end, 0xFFE58A, 5),
 	cloud = sticker(function(Outline)
 		return Outline.cloud(1.4, 0.85, 4, 1)
@@ -214,9 +214,30 @@ local stickers = {
 	leaf = sticker(function(Outline)
 		return Outline.leaf(1.35, 0.8, 7)
 	end, GREEN, 7),
-	egg = sticker(function(Outline)
-		return Outline.drop(0.58, 9)
-	end, PINK, 8),
+	egg = sticker(
+		function()
+			local line = {}
+			for index = 0, 13 do
+				local a = index / 14 * 2 * math.pi
+				local up = math.sin(a)
+				line[index + 1] =
+					{ math.cos(a) * 0.5 * (1 - 0.16 * up), up * (if up > 0 then 0.72 else 0.56) }
+			end
+			return line
+		end,
+		PINK,
+		8,
+		function(Shape, out)
+			for _, at in { { -0.16, 0.2, 0.2 }, { 0.2, -0.02, 0.24 }, { -0.12, -0.26, 0.17 } } do
+				out:Add(
+					Shape.ball(Vector3.new(at[3], at[3], 0.14), 2):Paint(CREAM):Minor(),
+					at[1],
+					at[2],
+					0.34
+				)
+			end
+		end
+	),
 }
 for name, recipe in stickers do
 	recipes["toon/sticker_" .. name] = recipe

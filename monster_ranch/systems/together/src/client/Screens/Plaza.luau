@@ -19,6 +19,7 @@ local TABS = {
 	{ id = "ranches", icon = "home", text = "Neighbours" },
 	{ id = "hearts", icon = "heart", text = "Hearts" },
 }
+local FOOT = 32 -- the place of the main button, on ears that have none
 local MEDALS = { Color3.fromRGB(214, 140, 84), Color3.fromRGB(206, 218, 232), Color3.fromRGB(255, 206, 64) }
 
 local function build(ctx: any): any
@@ -60,7 +61,6 @@ local function build(ctx: any): any
 					Raw = true,
 					Style = "body",
 					Wrap = false,
-					On = if row.me then "good" else "paper",
 				})
 			)
 			table.insert(
@@ -177,7 +177,7 @@ local function build(ctx: any): any
 		for index = 1, Sky.PLOTS do
 			local row = (plots() or {})["p" .. index]
 			if row and row.user and row.user ~= ctx.Player.UserId then
-				local top = count * 50
+				local top = 4 + count * 62
 				count += 1
 				local mine = nil
 				for _, offer in asks do
@@ -188,8 +188,8 @@ local function build(ctx: any): any
 					out,
 					UI.Card({
 						Name = "Ranch" .. row.user,
-						Size = UDim2.new(1, -4, 0, 46),
-						Position = UDim2.fromOffset(0, top),
+						Size = UDim2.new(1, -14, 0, 56),
+						Position = UDim2.fromOffset(4, top),
 						Pad = 5,
 						Children = {
 							UI.Icon("home", { Size = 30, Position = UDim2.fromOffset(2, 2) }),
@@ -260,8 +260,8 @@ local function build(ctx: any): any
 		end
 		return Make("ScrollingFrame", {
 			Name = "Ranches",
-			Size = UDim2.fromScale(1, 1),
-			CanvasSize = UDim2.fromOffset(0, count * 50),
+			Size = UDim2.new(1, 0, 1, FOOT),
+			CanvasSize = UDim2.fromOffset(0, count * 62 + 10),
 			Children = out,
 		})
 	end
@@ -284,7 +284,7 @@ local function build(ctx: any): any
 				Pet = { line = line, form = Laws.form(kg) },
 				Size = 62,
 				Still = true,
-				Position = UDim2.fromOffset((index % 6) * 71, (index // 6) * 72),
+				Position = UDim2.fromOffset(5 + (index % 6) * 70, 5 + (index // 6) * 73),
 				Off = count < 1,
 				Do = function()
 					local ok, answer = ctx.Net:Request("Heart", { line = line })
@@ -313,9 +313,9 @@ local function build(ctx: any): any
 			),
 			Make("ScrollingFrame", {
 				Name = "Pets",
-				Position = UDim2.fromOffset(0, 40),
-				Size = UDim2.new(1, 0, 1, -40),
-				CanvasSize = UDim2.fromOffset(0, math.ceil(index / 6) * 72),
+				Position = UDim2.fromOffset(0, 36),
+				Size = UDim2.new(1, 0, 1, FOOT - 36),
+				CanvasSize = UDim2.fromOffset(0, math.ceil(index / 6) * 73 + 10),
 				Children = out,
 			}),
 		}
