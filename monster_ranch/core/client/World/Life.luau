@@ -21,7 +21,7 @@
 		Life:Destroy()
 
 	A thing that is destroyed or given back to World.Kit is forgotten by itself. With reduced motion everything moves a
-	third as much and nothing hops.
+	third as much, nothing hops, and lamps stay on.
 ]]
 
 type Any = any
@@ -205,9 +205,9 @@ function Life:_count(dt: number)
 	end
 end
 
-local function blink(row: Any, beat: number)
+local function blink(row: Any, beat: number, calm: boolean)
 	for _, lamp in row.lamps do
-		local on = (beat / row.blink + row.onBeat) // 1 % 3 + 1 == lamp.place
+		local on = calm or (beat / row.blink + row.onBeat) // 1 % 3 + 1 == lamp.place
 		if on ~= lamp.on then
 			lamp.on = on
 			local c = lamp.colour
@@ -339,7 +339,7 @@ function Life:_step(dt: number)
 			end
 		end
 		if row.lamps then
-			blink(row, beat)
+			blink(row, beat, much < 1)
 		end
 	end
 	self._moving = moving

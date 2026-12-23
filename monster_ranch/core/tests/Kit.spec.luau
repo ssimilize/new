@@ -90,7 +90,11 @@ return function(t)
 	describe("The server's kit", function()
 		it("bakes everything, what is asked for first, and sends a client only that", function()
 			local server
+			local awake -- the dream of the day: always the first row, whatever day this runs on
 			local c, World = client(function(c, h)
+				local Dreams = c:require(c.world.game:GetService("ReplicatedStorage").Content.Dreams)
+				awake = Dreams.All[1]
+				Dreams.List, Dreams.On = { awake }, true
 				server = serverKit(c, h)
 			end, { "things" })
 			local tree = World.Kit:Put("toon/fx_tree", C(0, 10, 0))
@@ -101,7 +105,7 @@ return function(t)
 			local made = server.Kit.Folder:GetChildren()
 			local asleep = 0 -- dreams that nobody wears today (content/Dreams)
 			for _, dream in t.Content("Dreams").All do
-				if dream ~= t.Content("Dreams").of(os.time() // 86400) then
+				if dream.id ~= awake.id then
 					asleep += #World.Kit:Names(dream.id)
 				end
 			end
