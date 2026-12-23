@@ -9,7 +9,7 @@ Open the place in Studio and press Play. Nothing has to be clicked: every form o
 beside the player, then a crowd of 38 on three qualities. The name of what is shown stands at the bottom; the numbers are printed
 as `[Lab] ...`. "Allow Mesh / Image APIs" must be on in the Studio security settings.
 
-To see one thing only, set attributes of Workspace before Play: `LabPart` = `forms`, `sizes` or `crowd`; `LabLine` = `staticat`; `LabForm` = 1 to 4.
+To see one thing only, set attributes of Workspace before Play: `LabPart` = `clear`, `forms`, `sizes` or `crowd`; `LabLine` = `staticat`; `LabForm` = 1 to 4.
 
 `core/tests/CrittersLab.spec.luau` plays the same round without Studio.
 
@@ -17,6 +17,7 @@ To see one thing only, set attributes of Workspace before Play: `LabPart` = `for
 
 | Question | Where | Good | If not |
 |---|---|---|---|
+| Which way leads to a picture one can see through (gel, hair cards, part fuzz)? | `LabPart` = `clear`, the first 12 seconds: seven discs before a striped wall | the stripes show through a disc with a green label | no baked one works: a live picture for each see-through part (a client has few), or solid parts |
 | Does a bake made on the **client** keep the bones? (on the server it does, measured 23 Dec) | `bake keeps bones: true`, `live meshes: 0` | she moves, no live mesh | she still moves: up to 8 live meshes; tell lane pets-in-game, more pets then need stiff copies |
 | How long until she is there? | `light copy after`, `full after` | under 1 s and 3 s | raise `SLICE` in `Critters/Meshes.luau` |
 | Does loading hitch? | `slowest frame` in the same line | under 40 ms | one bake a frame: `AT_ONCE` in `Meshes.luau` to 1 |

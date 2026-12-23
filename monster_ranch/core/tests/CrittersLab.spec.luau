@@ -7,7 +7,7 @@ return function(t)
 			local c = t.ClientHarness.new(h, h:Join(), { clients = { "lab" } })
 			local Lab = c:require(c.systems.Lab)
 			local space = c.world.workspace
-			for _, part in { "forms", "sizes", "crowd" } do
+			for _, part in { "clear", "forms", "sizes", "crowd" } do
 				space:SetAttribute("LabPart", part)
 				space:SetAttribute("LabForm", 1)
 				local done = false

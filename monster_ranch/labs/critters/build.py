@@ -29,6 +29,8 @@ def main():
     tree["ServerScriptService"]["Systems"] = {"$className": "Folder", "Bodies": {"$path": "systems/bodies/src/server"}}
     scripts = tree["StarterPlayer"]["StarterPlayerScripts"]
     scripts["Systems"] = {"$className": "Folder", "Lab": {"$path": "labs/critters/systems/lab/src/client"}}
+    # A saved look for see-through pictures: scripts may not set this mode while the game runs.
+    tree["ReplicatedStorage"]["SeeThrough"] = {"$className": "SurfaceAppearance", "$properties": {"AlphaMode": "Transparency"}}
     lift(tree)
     target = os.path.join(HERE, "lab.project.json")
     with open(target, "w", encoding="utf8", newline="\n") as fh:

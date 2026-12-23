@@ -3,11 +3,13 @@
 	the output ("[Lab] ..."). How to start and what to look at: labs/critters/README.md.
 
 	Attributes of Workspace, read at the start of every round:
-	  LabPart    "forms" (each form through its day), "sizes", "crowd"; empty = one after the other
+	  LabPart    "clear" (which see-through pictures the engine allows), "forms" (each form through its day), "sizes",
+	             "crowd"; empty = one after the other
 	  LabLine    a line; empty = every line that has a body
 	  LabForm    1 to 4; empty = all
 ]]
 
+local AssetService = game:GetService("AssetService") :: any
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -247,7 +249,145 @@ local function crowd(all: { string })
 	Critters.World.kernel.Prefs = ctx.Prefs
 end
 
--- fast: for specs
+-- ─── See-through pictures ────────────────────────────────────────────────────────────
+
+local SIDE = 64
+
+-- A disc with a soft hole in the middle and clear corners.
+local function disc(): any
+	local pixels = buffer.create(SIDE * SIDE * 4)
+	for y = 0, SIDE - 1 do
+		for x = 0, SIDE - 1 do
+			local r = math.sqrt((x - 31.5) ^ 2 + (y - 31.5) ^ 2) / 32
+			local clear = if r > 0.95 then 0 else math.clamp(r * 1.6 - 0.2, 0, 1)
+			buffer.writeu32(pixels, (y * SIDE + x) * 4, 0x00B45AFF + math.floor(clear * 255) * 0x1000000)
+		end
+	end
+	local image = AssetService:CreateEditableImage({ Size = Vector2.new(SIDE, SIDE) })
+	image:WritePixelsBuffer(Vector2.zero, Vector2.new(SIDE, SIDE), pixels)
+	return image
+end
+
+local function sheet(): BasePart
+	local mesh = AssetService:CreateEditableMesh()
+	local corners, uvs = {}, {}
+	for i, at in { { -2, -2 }, { 2, -2 }, { 2, 2 }, { -2, 2 } } do
+		corners[i] = mesh:AddVertex(Vector3.new(at[1], at[2], 0))
+		uvs[i] = mesh:AddUV(Vector2.new(at[1] / 4 + 0.5, 0.5 - at[2] / 4))
+	end
+	for _, turn in { { 1, 2, 3 }, { 1, 3, 4 }, { 3, 2, 1 }, { 4, 3, 1 } } do -- from both sides
+		local face = mesh:AddTriangle(corners[turn[1]], corners[turn[2]], corners[turn[3]])
+		mesh:SetFaceUVs(face, { uvs[turn[1]], uvs[turn[2]], uvs[turn[3]] })
+	end
+	local part = AssetService:CreateMeshPartAsync((Content :: any).fromObject(mesh))
+	part.Anchored = true
+	return part
+end
+
+-- Seven ways to a picture one can see through. Where the stripes of the wall show through the disc, the way works.
+local function clear()
+	local live = disc()
+	local picture = { live = (Content :: any).fromObject(live) }
+	pcall(function()
+		local _, baked = AssetService:CreateDataModelContentAsync((Content :: any).fromObject(live))
+		picture.baked = baked
+	end)
+	local Transparency = (Enum :: any).AlphaMode.Transparency
+	local saved = ReplicatedStorage:FindFirstChild("SeeThrough")
+	local function made(kind: string, mode: any?): any
+		return AssetService:CreateSurfaceAppearanceAsync({ ColorMap = picture[kind], AlphaMode = mode })
+	end
+	local ways = {
+		{
+			"baked, on the part itself",
+			function(part)
+				part.TextureContent = picture.baked
+			end,
+		},
+		{
+			"baked, mode in the table",
+			function(part)
+				made("baked", Transparency).Parent = part
+			end,
+		},
+		{
+			"baked, mode written after",
+			function(part)
+				local look = made("baked")
+				look.Parent = part
+				look.AlphaMode = Transparency
+			end,
+		},
+		{
+			"live, mode in the table",
+			function(part)
+				made("live", Transparency).Parent = part
+			end,
+		},
+		{
+			"live, mode written after",
+			function(part)
+				local look = made("live")
+				look.Parent = part
+				look.AlphaMode = Transparency
+			end,
+		},
+		{
+			"saved in the place, baked map written",
+			function(part)
+				local look = (saved :: any):Clone()
+				look.Parent = part
+				look.ColorMapContent = picture.baked
+			end,
+		},
+		{
+			"saved in the place, live map written",
+			function(part)
+				local look = (saved :: any):Clone()
+				look.Parent = part
+				look.ColorMapContent = picture.live
+			end,
+		},
+	}
+	local folder = Instance.new("Folder")
+	folder.Name = "Clear"
+	folder.Parent = Workspace
+	for i = 0, 35 do
+		local stripe = Instance.new("Part")
+		stripe.Anchored = true
+		stripe.Size, stripe.Position = Vector3.new(1, 8, 0.5), Vector3.new(i - 17.5, 5, -2)
+		stripe.Color = if i % 2 == 0 then Color3.new(1, 1, 1) else Color3.new(0.1, 0.1, 0.1)
+		stripe.Parent = folder
+	end
+	look(Vector3.new(0, 5, 30), Vector3.new(0, 4.5, 0))
+	for i, way in ways do
+		local part
+		local allowed, problem = pcall(function()
+			part = sheet()
+			part.Position = Vector3.new((i - 4) * 5, 5, 0)
+			part.Parent = folder
+			way[2](part)
+		end)
+		if part then
+			local board = Instance.new("BillboardGui")
+			board.Size, board.StudsOffset = UDim2.new(0, 150, 0, 44), Vector3.new(0, -3.4, 1)
+			local text = Instance.new("TextLabel")
+			text.Size, text.TextWrapped, text.TextSize = UDim2.fromScale(1, 1), true, 14
+			text.BackgroundColor3 = if allowed
+				then Color3.fromRGB(200, 255, 200)
+				else Color3.fromRGB(255, 200, 200)
+			text.Text = i .. " " .. way[1]
+			text.Parent = board
+			board.Parent = part
+		end
+		say("clear %d, %s: %s", i, way[1], if allowed then "allowed, look at it" else tostring(problem))
+	end
+	say("See-through pictures: green label = allowed. Do the stripes show through the disc?")
+	task.wait(12)
+	folder:Destroy()
+	live:Destroy()
+end
+
 function Lab.Round()
 	local part, only = Workspace:GetAttribute("LabPart"), Workspace:GetAttribute("LabForm")
 	local all = lines()
@@ -257,6 +397,9 @@ function Lab.Round()
 	end
 	local function wants(name: string): boolean
 		return part == nil or part == "" or part == name
+	end
+	if wants("clear") then
+		clear()
 	end
 	if wants("forms") then
 		for _, line in all do

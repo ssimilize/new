@@ -17,6 +17,12 @@
 				"Bodies": {
 					"$path": "../../systems/bodies/src/shared"
 				}
+			},
+			"SeeThrough": {
+				"$className": "SurfaceAppearance",
+				"$properties": {
+					"AlphaMode": "Transparency"
+				}
 			}
 		},
 		"ServerScriptService": {
