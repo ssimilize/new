@@ -5,43 +5,96 @@ local Fox = require(script.Parent.Parent.Fox)
 local Skin = require(script.Parent.Parent.Skin)
 
 local cos, sin, pi = math.cos, math.sin, math.pi
-local LOOK =
-	{ unit = 16, line = 0.34, strokes = 0, shine = false, shade = 0.17, level = 0.02, ink = Feast.INK }
+local LOOK = { unit = 16, line = 0.34, strokes = 0, shine = false, shade = 0.12, level = -3, ink = Feast.INK }
 
--- One barrel, 12 from its middle to the next: red flames along the back, a cold belly.
-local BARREL = Skin.field({ { 0, 0, 5.5, 9.6, 0, 0, -5.5, 10.2 } }, 0.5)
+-- One barrel, 11.4 from its middle to the next: round ends that lie in the neighbours, so she bends without a seam.
+local BARREL = Skin.field({ { 0, 0, 5.2, 9.8, 0, 0, -5.2, 9.8 } }, 0.5)
 
-local function barrel(Shape: any, seed: number, mane: boolean?): any
-	local body =
-		Skin.make(Shape, BARREL, { detail = 4, reach = 30, fine = 5.6, near = 0.4, colour = Feast.SNOW })
-	body:Split(function(x, y, z)
-		return -y - 6.4 - 0.9 * sin(z * 0.52 + seed)
-	end, Feast.PALE)
-	if mane ~= false then
-		for k = 0, 2 do
-			local lock = Fox.lock(Shape, 13 + 2.6 * sin(seed * 2 + k * 2.4), 3.2, 62, Feast.LACQUER)
-				:Turn(0, 180, 0)
-				:Turn(-34, 0, 9 * sin(seed + k * 2))
-			body:Add(lock, 0.9 * sin(seed * 3 + k * 2.1), 8.4, 4.6 - k * 4)
-		end
+local function barrel(Shape: any): any
+	local rows = {}
+	for i = 0, 2 do
+		local a = i / 2.5 * pi / 2
+		rows[i + 1] = { sin(a) * 9.8, 5.2 + cos(a) * 9.8 }
 	end
-	return body
+	table.insert(rows, { 9.8, 5.2 })
+	table.insert(rows, { 9.8, 0 })
+	table.insert(rows, { 9.8, -5.2 })
+	for i = 2, 0, -1 do
+		local a = i / 2.5 * pi / 2
+		table.insert(rows, { sin(a) * 9.8, -5.2 - cos(a) * 9.8 })
+	end
+	return Shape.lathe(rows, { sides = 20, colour = Feast.SNOW, soft = 180 }):Turn(90, 0, 0)
 end
 
--- Red on her side: a curl, as on a mask. side -1 left, 1 right.
-local function curl(Shape: any, into: any, side: number, size: number, y: number, z: number)
-	local points = {}
-	for i = 0, 9 do
-		local a = i / 9 * 1.55 * 2 * pi
-		local r = size * (1 - i / 9 * 0.8)
-		local py, pz = y + sin(a) * r, z - cos(a) * r - size * 0.2
-		points[i + 1] = { side * math.sqrt(math.max(1, (10 - pz * 0.055) ^ 2 - py * py)), py, pz }
+-- What looks down is lilac, with an edge that waves on from barrel to barrel (a wave is as long as a barrel).
+local WAVE = 2 * pi / 11.4
+local function belly(body: any)
+	body:Split(function(x, y, z)
+		return -y - 2.6 - 1.1 * sin(z * WAVE) - 0.1 * math.abs(x)
+	end, Fox.LILAC)
+	body:Split(function(_, y, z)
+		return -y - 6.6 - 0.8 * sin(z * WAVE + 1.4)
+	end, Fox.VIOLET)
+end
+
+-- The mane on her back: two tongues of a flame that lie back in the wind, one barrel long.
+local function mane(Shape: any): any
+	local fin = Shape.slab(
+		Shape.Outline.smooth({
+			{ 8, 7.6 },
+			{ -8, 7.6 },
+			{ -12, 9.8 },
+			{ -19, 12.4 },
+			{ -10.5, 12.8 },
+			{ -4.6, 10.9 },
+			{ -8, 13.4 },
+			{ -14, 16.4 },
+			{ -4, 15.4 },
+			{ 3.4, 11.8 },
+		}, 2),
+		2,
+		{ puff = 1.3, rings = 1, colour = Feast.LACQUER, soft = 100 }
+	)
+	fin:Split(function(x, y)
+		return 10.7 - y - 0.07 * x + 0.4 * sin(x * 1.1)
+	end, 0xB3203E)
+	fin:Split(function(x, y)
+		return y - 12.5 + 0.05 * x
+	end, 0xFF6A48)
+	return fin:Turn(0, -90, 0)
+end
+
+-- Paint on her flank: a list of { z, y } in studs, pressed onto the barrel. side -1 left, 1 right.
+local function brush(Shape: any, into: any, side: number, points: { { number } }, thick: (number) -> number)
+	local list = {}
+	for i, p in points do
+		local far = math.abs(p[1]) - 5.2
+		local r = if far > 0 then math.sqrt(math.max(1, 9.9 ^ 2 - far * far)) else 9.9
+		list[i] = { side * math.sqrt(math.max(0.5, r * r - p[2] * p[2])), p[2], p[1] }
 	end
-	into:Add(Shape.tube(points, function(share)
-		return size * (0.1 + 0.13 * sin(math.min(share * 1.2, 1) * pi))
-	end, { sides = 4, smooth = 2, colour = Feast.LACQUER, soft = 180 })
-		:Calm(0.92)
-		:Minor())
+	into:Add(
+		Shape.tube(list, thick, { sides = 4, smooth = 1, cap = "point", colour = Feast.LACQUER, soft = 180 })
+			:Calm(0.92)
+			:Minor()
+	)
+end
+
+-- A cloud curl as on old paper, as high as her flank, with a tail that runs back.
+local function curl(Shape: any, into: any, side: number)
+	local points = {}
+	for i = 0, 15 do
+		local a = 0.9 + i / 15 * 1.7 * 2 * pi
+		local r = 5.6 * (1 - i / 15 * 0.86)
+		points[i + 1] = { 0.6 + cos(a) * r, 2.2 + sin(a) * r }
+	end
+	table.insert(points, 1, { -2.6, 8.2 })
+	table.insert(points, 1, { -8, 8.6 })
+	brush(Shape, into, side, points, function(share)
+		return 0.25 + 1.15 * sin(math.min(share * 1.15 + 0.06, 1) * pi) ^ 0.8
+	end)
+	brush(Shape, into, side, { { 9, -2.4 }, { 5.6, -5 }, { 1, -5.6 }, { -4, -4 } }, function(share)
+		return 0.2 + 0.75 * sin(share * pi)
+	end)
 end
 
 local function finish(make: any, body: any, field: any, near: number?): any
@@ -55,38 +108,45 @@ return {
 	["shrine/fox_head"] = {
 		landmark = true,
 		make = function(make)
-			local head, marks, field = Fox.head(make.Shape, 1, { look = { 0.2, -0.2 } })
+			local head, marks, field = Fox.head(make.Shape, 1, { look = { 0.25, -0.15 } })
 			local pieces = finish(make, head, field)
 			pieces[1].shape:Add(marks)
 			pieces[1].shape:Move(0, 0, 9)
 			return pieces
 		end,
 	},
-	-- The same, content: eyes shut.
-	["shrine/fox_nap"] = {
-		landmark = true,
-		make = function(make)
-			local head, marks, field = Fox.head(make.Shape, 1, { eyes = "shut" })
-			local pieces = finish(make, head, field)
-			pieces[1].shape:Add(marks)
-			pieces[1].shape:Move(0, 0, 9)
-			return pieces
-		end,
-	},
+	-- Laid on the head: she shuts her eyes and smiles.
+	["shrine/fox_lids"] = function(make)
+		return { make.Craft.piece(Fox.lids(make.Shape, 1):Move(0, 0, 9), "SmoothPlastic") }
+	end,
 	-- Neck and chest: a ruff of fur, a rope as for a holy tree, strips of paper, a bell as large as a hut.
 	["shrine/fox_neck"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local neck = barrel(Shape, 1)
-			for i = 1, 11 do
-				local a = (i - 0.5) / 11 * 2 * pi
-				local low = 0.5 - 0.5 * sin(a) -- 1 below
-				local lock = Fox.lock(Shape, 8 + 5 * low + 1.2 * sin(i * 2.2), 3.4, 26)
-					:Turn(0, 180, 0)
-					:Turn(-62, 0, 0)
-					:Turn(0, 0, math.deg(a) - 90)
-				neck:Add(lock, cos(a) * 8.2, sin(a) * 8.2 - 0.6, 1.5)
+			local neck = barrel(Shape)
+			belly(neck)
+			neck:Add(mane(Shape))
+			-- A ruff in two layers, long below: tongues of fur, blown back.
+			for layer = 0, 1 do
+				for i = 1, 7 do
+					local a = (i - 0.5 + layer * 0.5) / 7 * 2 * pi
+					local low = 0.5 - 0.5 * sin(a) -- 1 below
+					local long = 9 + 6.5 * low - layer * 1.5
+					local fur = Fox
+						.fur(Shape, 4.4, {
+							{ long * 0.8, 3.6, fat = 1.6 },
+							{ long, -2.4, fat = 2 },
+						}, {
+							thick = 1.7,
+							fine = 1,
+							colour = if layer == 0 then Fox.LILAC else Feast.SNOW,
+						})
+						:Turn(0, 0, 90) -- its tongues up
+						:Turn(-58 - layer * 8, 0, 0) -- and back
+						:Turn(0, 0, math.deg(a) - 90)
+					neck:Add(fur, cos(a) * 8.6, sin(a) * 8.6 - 0.4, 0.5 + layer * 3.4)
+				end
 			end
 			local points = {}
 			for i = 1, 12 do
@@ -119,73 +179,92 @@ return {
 		end,
 	},
 	["shrine/fox_body"] = function(make)
-		local pieces = finish(make, barrel(make.Shape, 2), BARREL)
+		local Shape = make.Shape
+		local body = barrel(Shape)
+		belly(body)
+		body:Add(mane(Shape))
+		local pieces = finish(make, body, BARREL)
 		for side = -1, 1, 2 do
-			curl(make.Shape, pieces[1].shape, side, 3.4, 1, 0.5)
+			curl(Shape, pieces[1].shape, side)
 		end
 		return pieces
 	end,
-	-- With a lamp on her back, on a pole of lacquer: she lights the way for those behind.
-	["shrine/fox_lamp"] = function(make)
-		local Shape = make.Shape
-		local body = barrel(Shape, 5)
-		body:Add(
-			Shape.tube(
-				{ { 0, 9, 0 }, { 0, 18, 0.5 }, { 0, 22, 2.6 }, { 0, 21, 5.6 } },
-				0.55,
-				{ sides = 5, smooth = 1, colour = Feast.WINE }
-			)
-		)
-		local pieces = finish(make, body, BARREL)
-		local lamp, cap = Feast.lantern(Shape, 7, { round = true, ribs = 2, sides = 9 })
-		pieces[1].shape:Add(cap:Minor(), 0, 16.4, 5.6)
-		return make.Craft.pieces(
-			pieces,
-			{ make.Craft.piece(lamp:Move(0, 16.4, 5.6), "Neon", { light = true }) }
-		)
-	end,
-	-- A leg, held at the hip, that ends in a paw with a red sock. 17 long.
+	-- A leg, held at the shoulder: a strong upper part, a tuft at the elbow, a paw with a red sock, stretched as in a leap. 20 long.
 	["shrine/fox_leg"] = function(make)
 		local Shape = make.Shape
 		local leg = Shape.tube(
-			{ { 0, 2, -1 }, { 0, -4, -1.5 }, { 0, -9, 0.6 }, { 0, -13.5, 0 } },
+			{ { 0, 3, 0.5 }, { 0, -3, -1.6 }, { 0, -9, -1.2 }, { 0, -14, 1.6 }, { 0, -17, 3.4 } },
 			function(share)
-				return 4.6 - 2.3 * share ^ 0.7
+				return 5.6 - 3.5 * share ^ 0.62
 			end,
-			{ sides = 8, smooth = 2, colour = Feast.SNOW }
+			{ sides = 9, smooth = 2, colour = Feast.SNOW, soft = 180 }
 		)
-		leg:Split(function(_, y)
-			return -y - 9.4
+		leg:Split(function(x, _, z)
+			return -z - 1.6 + 0.3 * x
+		end, Fox.LILAC)
+		leg:Split(function(x, y, z)
+			return -y - 11 - 1.1 * sin(math.atan2(z, x) * 3)
 		end, Feast.LACQUER)
-		leg:Add(Shape.ball(Vector3.new(6.2, 4.4, 7.6), 3, 2.5):Paint(Feast.LACQUER), 0, -14.4, 1.6)
+		leg:Add(
+			Fox.fur(Shape, 2.6, { { 6.4, 2.6, fat = 1.2 }, { 5.4, -1.6, fat = 1.2 } }, { thick = 1.1 })
+				:Turn(0, 90, 0),
+			0,
+			-6.6,
+			-3
+		)
+		local foot = Shape.bunch({
+			{ 0, 0, 0, 3.3 },
+			{ -2.1, -0.7, 2.9, 1.75 },
+			{ 0, -0.7, 3.5, 1.85 },
+			{ 2.1, -0.7, 2.9, 1.75 },
+		}, { detail = 2, colour = Feast.LACQUER })
+		leg:Add(foot, 0, -18, 4.2)
 		local pieces = make.Craft.toon(leg, LOOK)
 		-- The sole: seen from below, where everybody is.
-		pieces[1].shape:Add(Feast.paw(Shape, 5, Feast.PALE):Turn(90, 0, 0), 0, -16.72, 1.8)
+		pieces[1].shape:Add(Feast.paw(Shape, 5, Feast.PALE):Turn(90, 0, 0), 0, -21.3, 5)
 		return pieces
 	end,
-	-- A tail, held at its root, 62 long to -z: thin, then fat, and at its end cold fire.
+	-- A tail, held at its root, 64 long to -z: a plume, thin, then fat, and at its end cold fire with three tongues.
 	["shrine/fox_tail"] = function(make)
 		local Shape = make.Shape
 		local points = {}
-		for i = 0, 7 do
-			local u = i / 7
-			points[i + 1] = { 0, 15 * sin(u * 2.5) + 5 * u, -60 * u }
+		for i = 0, 11 do
+			local u = i / 11
+			points[i + 1] = { 0, 13 * sin(u * 3.6) + 9 * u, -62 * u }
 		end
 		local tail = Shape.tube(points, function(share)
-			return 1.3 + 8.6 * sin(math.min(share * 1.1, 1) ^ 1.45 * pi) ^ 0.85
-		end, { sides = 10, smooth = 2, cap = "point", colour = Feast.SNOW, soft = 180 })
-		local function wave(y: number, x: number, seed: number): number
-			return 3.4 * sin(math.atan2(x, y - 14) * 5 + seed)
+			return 1.7 + 8.2 * sin(math.min(share * 1.12, 1) ^ 1.5 * pi) ^ 0.8
+		end, { sides = 10, smooth = 1, cap = "point", colour = Feast.SNOW, soft = 180 })
+		tail:Split(function(_, _, _, _, ny)
+			return -ny - 0.25
+		end, Fox.LILAC)
+		local function tongues(x: number, y: number, seed: number): number
+			return 4.4 * math.abs(sin(math.atan2(x, y - 12) * 2.5 + seed)) ^ 1.4
 		end
 		tail:Split(function(x, y, z)
-			return -z - 38 - wave(y, x, 0)
-		end, 0x9FEBFF)
+			return -z - 33 - tongues(x, y, 0)
+		end, 0xA6F0FF)
 		tail:Split(function(x, y, z)
-			return -z - 48 - wave(y, x, 1)
-		end, 0x46A8FF)
+			return -z - 41 - tongues(x, y, 0.5)
+		end, 0x4FB6FF)
 		tail:Split(function(x, y, z)
-			return z + 11 + wave(y, x, 2) * 0.6
+			return -z - 50 - tongues(x, y, 1)
+		end, 0x3A62EE)
+		tail:Split(function(x, y, z)
+			return z + 12 + tongues(x, y, 2) * 0.7
 		end, Feast.LACQUER)
 		return make.Craft.toon(tail, LOOK)
+	end,
+	-- A round paper lantern on a rope, held where the rope begins; it swings. 17 long.
+	["shrine/lantern"] = function(make)
+		local Shape = make.Shape
+		local lamp, cap = Feast.lantern(Shape, 7, { round = true, ribs = 2, sides = 10 })
+		local dark = Shape.new()
+		dark:Add(cap, 0, -9, 0)
+		dark:Add(Shape.box(Vector3.new(0.4, 6, 0.4), { colour = Feast.STRAW }), 0, -3, 0)
+		return {
+			make.Craft.piece(dark:Calm(0.8), "SmoothPlastic"),
+			make.Craft.piece(lamp:Move(0, -9, 0), "Neon", { light = true }),
+		}
 	end,
 }

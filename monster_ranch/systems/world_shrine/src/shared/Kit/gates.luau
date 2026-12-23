@@ -10,7 +10,8 @@ return {
 		make = function(make)
 			local Shape = make.Shape
 			local gate, hooks = Feast.gate(Shape, WIDE, HIGH, THICK)
-			gate:Add(Feast.rope(Shape, WIDE * 0.47, HIGH * 0.7, 4.6, 1.25, 4))
+			local rope, hung = Feast.rope(Shape, WIDE * 0.47, HIGH * 0.7, 4.6, 1.25, 4)
+			gate:Add(rope)
 			local pieces = make.Craft.toon(gate, {
 				unit = 20,
 				line = 0.42,
@@ -20,9 +21,10 @@ return {
 				ink = Feast.INK,
 			})
 			pieces[1].shape:Add(Feast.crest(Shape, HIGH, THICK))
+			pieces[1].shape:Add(hung)
 			local light = Shape.new()
 			for side = -1, 1, 2 do
-				local lamp, cap = Feast.lantern(Shape, 7, { ribs = 3, sides = 10, mark = Feast.LACQUER })
+				local lamp, cap = Feast.lantern(Shape, 7, { ribs = 2, sides = 8, mark = Feast.LACQUER })
 				local x, y = side * hooks[2][1], hooks[2][2] - 5.2
 				light:Add(lamp, x, y, 0)
 				pieces[1].shape:Add(cap:Minor(), x, y, 0)

@@ -12,7 +12,7 @@ return function(s)
 			local cframe = CFrame.new(row[2], 300 + (row[3] or 0), row[4] or 0)
 				* CFrame.Angles(0, math.rad(row[5] or 0), 0)
 			names[index] = "shrine/" .. row[1]
-			made[index] = Kit:Put(names[index], cframe, { scale = row[6] })
+			made[index] = Kit:Put(names[index], cframe, { scale = row[6], shadow = false })
 		end
 		Kit:Ready(names, 60)
 		s:Camera(CFrame.lookAt(eye + Vector3.new(0, 300, 0), look + Vector3.new(0, 300, 0)), fov)
@@ -24,20 +24,24 @@ return function(s)
 	end
 	local V = Vector3.new
 	shot("head", { { "fox_head", 0, 0, 0, 0 } }, V(16, -6, 58), V(0, 3, 6), 50)
-	shot("content, from the side", { { "fox_nap", 0, 0, 0, 0 } }, V(-40, -10, 34), V(0, 3, 6), 50)
-	local train = { { "fox_head", 0, 3, 14, 0 }, { "fox_neck", 0, 0, 6, 0 } }
-	for i = 1, 7 do
-		table.insert(
-			train,
-			{ if i % 3 == 0 then "fox_lamp" else "fox_body", 0, 2 * math.sin(i * 0.8), 6 - i * 12, 0 }
-		)
+	shot(
+		"content, from the side",
+		{ { "fox_head", 0, 0, 0, 0 }, { "fox_lids", 0, 0, 0, 0 } },
+		V(-40, -10, 34),
+		V(0, 3, 6),
+		50
+	)
+	-- All of her, along one line that waves.
+	local Ribbon = require(game:GetService("ReplicatedStorage").Systems.WorldShrine.Ribbon)
+	local line = Ribbon.wave(V(0, 300, 6), 170, 26, 0.6)
+	local names, made = {}, {}
+	for index, cframe in Ribbon.lay(line, 0.6) do
+		local piece = Ribbon.PIECES[index]
+		names[index] = piece.name
+		made[index] = Kit:Put(piece.name, cframe, { scale = piece.scale, shadow = false })
 	end
-	for i = -2, 2 do
-		table.insert(train, { "fox_tail", i * 2.5, 0, -82, i * 26 })
-	end
-	for _, x in { -6, 6 } do
-		table.insert(train, { "fox_leg", x, -5, -6 })
-		table.insert(train, { "fox_leg", x, -5, -66 })
-	end
-	shot("all of her", train, V(96, -26, 60), V(0, -2, -40), 60)
+	Kit:Ready(names, 60)
+	s:Camera(CFrame.lookAt(V(158, 278, 56), V(0, 300, -8)), 62)
+	s:Step(0.2)
+	s:Shot("all of her")
 end
