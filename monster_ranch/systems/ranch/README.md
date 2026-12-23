@@ -56,6 +56,13 @@ Ranch:RegisterVisitorView(name, fn: (player) -> { [string]: any }?) -- more for 
 local plot = ctx:GetSystem("Ranch"):PlotOf(player)
 ```
 
+On the client, for somebody else's show (the opening):
+
+```lua
+Ranch:BorrowMama(who): body?    -- off her hill, quilt away; nil while she is up, walking home or not built yet: ask again next frame
+Ranch:MamaBack()                -- she walks home and lies down. Her own jump of the day is not touched by it
+```
+
 `Ranch.Mama` calls `Seesaw:Launch` with `by "mama"`, body `bigmama` (fall 1.4 s), the player's crew, `flight = { opens = false, shine = whole team, egg = { size } }`, and returns the launch.
 
 ## What others see
@@ -96,6 +103,7 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 - **Day.** 780 seconds of server time: day, from 560 evening, 625 night, 735 dawn, the same for everybody; who has never flown stays in the day. A small pet walks to each lantern and switches it on; without pets they light themselves.
   Whoever flies takes neither night nor weather along.
 - **Weather** is `Eggs.Weather.over(1, ...)`: the storm over the eggs of the first world. Rain keeps footprints full (`Small.wet`), wind turns the socks (`Plot.gust`).
+- **Light.** Stars of the pile are solid, only a few have a small core of Neon: as Neon they would burn into one yellow blob. Neon made by hand takes its colour from `Craft.Glow.colour`.
 - **Growth.** What is there at the join just stands there. What is new falls from the sky with confetti.
 - **Cues** `PileBurst`, `WishShown`, `WishGranted`, `MamaStirred`, `CameHome`. Screen: `Wishes`. Its button exists from the eighth egg on.
 - **For scenes and specs**: `Ranch:_parts()` gives every piece above; `parts.air:Hour("night")`, `parts.air:Weather("frost" or false)`.
@@ -119,7 +127,7 @@ Slow things (`EVERY` in Odd) move every second to eighth frame, and every frame 
 |---|---|
 | `client` | the spawn, the burst in the frame, nine sizes, the socks |
 | `client_pile` | slow and lossy server: no star twice, none lost |
-| `client_mama` | leap in the frame of the tap, one jump with a lossy server, ten times without a leak, no seesaw |
+| `client_mama` | leap in the frame of the tap, one jump with a lossy server, ten times without a leak, no seesaw, lent three times |
 | `client_wishes` | twelve kinds in three languages, granting, the screen, ten times |
 | `client_neighbours` | far and near, twelve bodies, their flights, ten visitors |
 | `client_keepsakes` | nine shows, guests go home, ends when the seesaw calls |

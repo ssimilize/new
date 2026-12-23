@@ -14,6 +14,7 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
+local Glow = require(replicated.Packages.Craft.Glow)
 local Worlds = require(replicated.Content.Worlds)
 local Laws = require(replicated.Content.Laws)
 
@@ -401,7 +402,7 @@ SHOWS.foil = {
 			spot.Anchored = true
 			spot.CanCollide, spot.CanQuery, spot.CanTouch, spot.CastShadow = false, false, false, false
 			spot.Material = Enum.Material.Neon
-			spot.Color = Color3.fromHSV(index / 12, 0.75, 0.95)
+			spot.Color = Glow.colour(Color3.fromHSV(index / 12, 0.75, 0.95), true)
 			spot.Transparency = 0.25
 			spot.Size = Vector3.new(0.06, 2.2 + index % 3, 2.2 + index % 3)
 			spot.Parent = self.tools.folder

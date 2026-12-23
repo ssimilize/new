@@ -4,6 +4,7 @@
 
 	Hears     Flight.Touchdown, Flight.Ended, Seesaw.Called, profile.Ranch, session.Ranch, global.Ranch.plots
 	Asks      Pets: Expect Body Borrow GiveBack Team React    Seesaw: Launch    Flight: Busy    all of them may be missing
+	API       BorrowMama(who) -> body?   MamaBack()   FlyTo(line)
 	Cues      PileBurst WishShown WishGranted MamaStirred CameHome
 
 	Everything stands in the frame of the plot (content/Ranch.luau) and is built in slices. There is one step for all of it.
@@ -261,6 +262,17 @@ end
 function Home:FlyTo(line: string)
 	if wishes then
 		wishes:Fly(line)
+	end
+end
+
+-- Big Mama for somebody else's show: her body, or nil while she is up, on her way home or not built yet (ask again next frame).
+function Home:BorrowMama(_who: string): any
+	return mama and mama:Lend()
+end
+
+function Home:MamaBack()
+	if mama then
+		mama:Back()
 	end
 end
 

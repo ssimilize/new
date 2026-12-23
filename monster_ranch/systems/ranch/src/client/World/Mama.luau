@@ -4,8 +4,10 @@
 		local mama = Mama.new(ctx, plot, { put, drop, toss, hill })
 		mama:Tap()                 what a finger on her does: the jump of the day, or she turns over
 		mama:Yawn()                a big one: hats fly, small pets tumble (morning)
+		mama:Lend() -> body?       somebody else's show needs her (the opening); nil: she is up already
+		mama:Back()                and home to bed
 		mama:Step(dt, me)
-		mama.State                 "sleep", "doze", "up" (the launch has her), "home"
+		mama.State                 "sleep", "doze", "up" (a launch or somebody else has her), "home"
 
 	The launch starts in the frame of the tap (Seesaw:Launch with her body), the server is asked afterwards, its answer goes to the
 	show. Afterwards she walks home, turns around three times and lies down.
@@ -287,6 +289,40 @@ function Mama:Tap()
 			handle:Answer(false, if QUIET[answer] then nil else answer)
 		end
 	end)
+end
+
+-- ─── Lent ────────────────────────────────────────────────────────────────────────────
+
+-- Without a sound: it is the first picture of the game. Her birds are somewhere else and come back when she lies again.
+function Mama:Lend(): any
+	if self.State ~= "sleep" and self.State ~= "doze" or self.body.gone then
+		return nil
+	end
+	self.State = "up"
+	self.lent = true
+	self.moved, self.eyes = nil, nil
+	self:_quilt("toon/quilt_heap")
+	for index, bird in self.birds do
+		if bird.home then
+			local a = index * 2.2
+			bird.home, bird.back = false, 0
+			bird.from = (self.bed * CFrame.new(math.cos(a) * 60, 150, math.sin(a) * 60)).Position
+			bird.thing:PivotTo(CFrame.new(bird.from))
+		end
+	end
+	self.body:Stop()
+	self.body:LookAt(nil)
+	self.body:Place(self.bed)
+	return self.body
+end
+
+-- Only who was lent comes back: her own jump of the day ends by itself.
+function Mama:Back()
+	if self.lent then
+		self.lent = nil
+		self.body:LookAt(nil)
+		self:_home()
+	end
 end
 
 -- ─── The way home ────────────────────────────────────────────────────────────────────

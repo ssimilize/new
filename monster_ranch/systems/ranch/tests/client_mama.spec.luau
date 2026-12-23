@@ -71,6 +71,51 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("lent to another show: a body, quiet, no jump of the day, and back to bed", function()
+			local h, p, c, ranch, parts = Yard.world({ clients = WITH })
+			local mama = parts.mama
+			local called, stirred = Yard.heard(c, "Seesaw.Called"), Yard.heard(c, "Ranch.MamaStirred")
+			local before
+			ranch:MamaBack() -- nobody has her: nothing happens
+			expect(mama.State).toBe("doze")
+			for round = 1, 3 do
+				local body = ranch:BorrowMama("Opening")
+				expect(body == mama.body).toBe(true)
+				expect(ranch:BorrowMama("Opening")).toBe(nil)
+				expect(mama.State).toBe("up")
+				-- She is where the other one puts her, and stays there.
+				local there = mama.bed * c.globals.CFrame.new(0, 0, -45)
+				body:Place(there)
+				mama:Tap()
+				mama:Yawn()
+				c:Advance(2, FRAME)
+				expect((body.place.Position - there.Position).Magnitude < 1).toBe(true)
+				for _, bird in mama.birds do
+					expect((bird.thing:GetPivot().Position - mama.bed.Position).Magnitude > 100).toBe(true)
+				end
+				ranch:MamaBack()
+				expect(mama.State).toBe("home")
+				expect(ranch:BorrowMama("Opening")).toBe(nil)
+				c:Advance(14, FRAME)
+				expect(mama.State).toBe("doze")
+				expect((body.place.Position - mama.bed.Position).Magnitude < 1).toBe(true)
+				for _, bird in mama.birds do
+					expect(bird.home).toBe(true)
+				end
+				before = before or Yard.count(c)
+				expect(Yard.count(c) <= before).toBe(true)
+			end
+			expect(#called).toBe(0)
+			expect(#stirred).toBe(0)
+			expect(h:System("Ranch"):MamaAwake(p)).toBe(true)
+			-- Her own jump is hers: MamaBack does not end it.
+			c:Click(Yard.named(c, "Mama"))
+			expect(#called).toBe(1)
+			ranch:MamaBack()
+			expect(mama.State).toBe("up")
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("without a seesaw she just turns over", function()
 			local h, p, c, _, parts = Yard.world()
 			c:Click(Yard.named(c, "Mama"))

@@ -16,7 +16,7 @@ for index = 1, 9 do
 		local Shape = make.Shape
 		local radius, high = RADIUS[index], HIGH[index]
 		local size = 0.85 + 0.2 * index
-		local pile = Shape.new()
+		local pile, light = Shape.new(), Shape.new()
 		if index > 1 then
 			local mound = Shape.lathe({
 				{ 0, high * 0.96 },
@@ -38,15 +38,19 @@ for index = 1, 9 do
 			local r = radius * (0.35 + 0.62 * share)
 			local y = high * (1 - (r / radius) ^ 1.7) + size * 0.22
 			local colour = if i % 4 == 1 then 0xFFE778 elseif i % 7 == 3 then 0xFFF3C4 else Ink.GOLD
-			pile:Add(
-				star(Shape, size * (0.85 + 0.3 * math.sin(i * 5) ^ 2), colour)
-					:Turn(0, 0, i * 25)
-					:Turn(-90 + 52 * (r / radius), 0, 0)
-					:Turn(0, 90 - math.deg(a), 0),
-				math.cos(a) * r,
-				y,
-				math.sin(a) * r
-			)
+			local big = size * (0.85 + 0.3 * math.sin(i * 5) ^ 2)
+			local function lay(shape: any, one: any)
+				one:Turn(0, 0, i * 25):Turn(-90 + 52 * (r / radius), 0, 0):Turn(0, 90 - math.deg(a), 0)
+				shape:Add(one, math.cos(a) * r, y, math.sin(a) * r)
+			end
+			lay(pile, star(Shape, big, colour))
+			-- A few have a core of light. The stars themselves stay solid: as light they would melt into one yellow blob.
+			if i % 4 == 1 then
+				lay(
+					light,
+					Shape.slab(Shape.Outline.star(5, big * 0.5, big * 0.28), big * 0.5, { colour = 0xFFE778 })
+				)
+			end
 		end
 		-- She stands on top and laughs.
 		local top = size * 1.15
@@ -68,6 +72,7 @@ for index = 1, 9 do
 			{ unit = radius * 1.4, line = 0.07 + 0.016 * index, strokes = 0, shine = false, shade = 0.24 }
 		)
 		pieces[1].shape:Add(face:Turn(-8, 0, 7), 0, y, top * 0.25)
+		table.insert(pieces, make.Craft.piece(light, "Neon"))
 		return pieces
 	end
 end
