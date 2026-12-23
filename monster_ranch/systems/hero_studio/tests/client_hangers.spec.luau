@@ -1,0 +1,36 @@
+-- HeroStudio, client: several outfits, and a look sent to a friend as a word.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Look = t.Shared("HeroStudio", "Look")
+	local start, FRAME = require("./lib/Client")(t), 1 / 15
+
+	describe("HeroStudio client, hangers", function()
+		it("eight hangers and a word for a friend", function()
+			local w = start()
+			w.own:Open("outfit")
+			w.c:Advance(1, FRAME)
+			local first = w.h:System("HeroStudio"):Code(w.p)
+			w.click("Tool_Hangers")
+			w.click("Hanger_3", 0.6)
+			expect(w.save.on).toBe(3)
+			expect(w.save.looks[3]).toBe(first)
+			local friend = Look.first(3)
+			friend.wear.wings = "starfeather"
+			w.c:Type(w.find("Code"), "B0rk!")
+			w.click("TryCode")
+			expect(w.own.State.Look().wear.wings).toBe(nil)
+			w.c:Type(w.find("Code"), Look.code(friend))
+			w.click("TryCode", 0.6)
+			expect(w.own.State.Look().skin).toBe(friend.skin)
+			expect(w.find("Borrowed") ~= nil).toBe(true)
+			w.click("Hanger_1", 0.6)
+			w.click("Close", 1.2)
+			expect(w.save.on).toBe(1)
+			expect(w.h:System("HeroStudio"):Code(w.p)).toBe(first)
+			local kept = Look.read(w.save.looks[3])
+			expect(kept.skin).toBe(friend.skin)
+			expect(kept.wear.wings).toBe(nil)
+			expect(w.c:Problems({ "left out" })).toEqual({})
+		end)
+	end)
+end

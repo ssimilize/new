@@ -19,7 +19,7 @@ return function(t)
 		end
 		h:Advance(2)
 		local c = t.ClientHarness.new(h, p, {
-			clients = { "pets", "hero_studio" },
+			clients = o.clients or { "pets", "hero_studio" },
 			viewport = o.viewport or Vector2.new(568, 320),
 			touch = true,
 			localeId = o.localeId,

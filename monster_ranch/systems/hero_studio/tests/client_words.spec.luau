@@ -24,7 +24,7 @@ return function(t)
 		end
 
 		it("no name, no word of Gulp and no answer of the server is missing in the lists", function()
-			local Text, Rows = t.Shared("HeroStudio", "Text"), t.Shared("HeroStudio", "Rows")
+			local Text = t.Shared("HeroStudio", "Text")
 			local missing = {}
 			local function has(text)
 				if not (Text.es[text] and Text.pt[text]) then

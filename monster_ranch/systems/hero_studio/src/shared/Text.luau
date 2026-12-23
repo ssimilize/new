@@ -2,6 +2,14 @@
 -- `lune run systems/hero_studio/tools/words` prints what is missing after new pieces have come.
 return {
 	es = {
+		["Moon Mobile"] = "Móvil de luna",
+		["Next Chapter"] = "Siguiente capítulo",
+		["Never Combed"] = "Nunca peinado",
+		["Helmet Hair"] = "Pelo de casco",
+		["Moonlit Veil"] = "Velo de luna",
+		["Comet Helmet"] = "Casco cometa",
+		["Crescent Hat"] = "Sombrero creciente",
+		["Sleepy Monster Hood"] = "Capucha monstruo",
 		["Midnight Knot"] = "Nudo de medianoche",
 		["Just Woke Up"] = "Recién despierto",
 		["Sunlit Waves"] = "Ondas de sol",
@@ -202,6 +210,14 @@ return {
 		["Pick another one first."] = "Primero elige otro.",
 	},
 	pt = {
+		["Moon Mobile"] = "Móbile de lua",
+		["Next Chapter"] = "Próximo capítulo",
+		["Never Combed"] = "Nunca penteado",
+		["Helmet Hair"] = "Cabelo de capacete",
+		["Moonlit Veil"] = "Véu de luar",
+		["Comet Helmet"] = "Capacete cometa",
+		["Crescent Hat"] = "Chapéu crescente",
+		["Sleepy Monster Hood"] = "Capuz monstro",
 		["Midnight Knot"] = "Nó da meia-noche",
 		["Just Woke Up"] = "Acabou de acordar",
 		["Sunlit Waves"] = "Ondas de sol",

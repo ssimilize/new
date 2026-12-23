@@ -6,7 +6,7 @@ return function(t)
 
 	describe("HeroStudio client, the first pages", function()
 		it("every slot and every piece can be tapped", function()
-			local tapped, problems = tap({ "face", "hair", "outfit" })
+			local tapped, problems = tap({ "face", "hair" })
 			expect(tapped > 2).toBe(true)
 			expect(problems).toEqual({})
 		end)

@@ -29,7 +29,7 @@ function Show.start(ctx: any): () -> ()
 	local gulp: any, folder: any, hero: any = nil, nil, nil
 	local shown = { code = "", user = 0, hearts = 0, awake = 0 }
 	local turn, posed = 0, 0
-	local near = Live.Value(false)
+	local near = false
 	local place = Live.Value(0) -- of mine in the row
 	local calls: { () -> () } = {}
 
@@ -119,6 +119,138 @@ function Show.start(ctx: any): () -> ()
 		shown.hearts, shown.awake = stage.hearts, stage.awake
 	end
 
+	local function ask(action: string, payload: any?, done: ((any) -> ())?)
+		task.spawn(function()
+			local fine, answer = ctx.Net:Request(action, payload)
+			if not fine then
+				if type(answer) == "string" then
+					UI.Toast({ Text = answer, Icon = "heart", Kind = "info" })
+				end
+			elseif done then
+				done(answer)
+			end
+		end)
+	end
+	-- The buttons are on the screen only while somebody stands here: the HUD keeps the place of whatever it has.
+	local remove: any = nil
+	local function buttons(on: boolean)
+		if not on then
+			if remove then
+				remove()
+				remove = nil
+			end
+			return
+		end
+		remove = remove
+			or UI.Hud:Add({
+				id = "hero_show",
+				slot = "right",
+				order = 0,
+				modes = { "ranch" },
+				build = function()
+					local stage = ctx:Use("global.HeroStudio.stage")
+					local function mine(): boolean
+						local now = stage()
+						return now and now.user == ctx.Player.UserId or false
+					end
+					local function badge(): any
+						local now = stage()
+						return now and now.hearts > 0 and now.hearts or nil
+					end
+					local function round(props: any): any
+						local order, shown = props.LayoutOrder, props.Visible
+						props.LayoutOrder, props.Visible = nil, nil
+						props.Size = 46
+						props.AnchorPoint = Vector2.new(0.5, 0)
+						props.Position = UDim2.fromScale(0.5, 0)
+						return UI.Make("Frame", {
+							Name = props.Name .. "Cell",
+							BackgroundTransparency = 1,
+							LayoutOrder = order,
+							Visible = if shown == nil then true else shown,
+							Children = { UI.Round(props) },
+						})
+					end
+					return UI.Make("Frame", {
+						Name = "HeroShowButtons",
+						BackgroundTransparency = 1,
+						Size = UDim2.fromOffset(132, 134), -- fixed: the HUD makes room by it; two by two ends above the jump button
+						Children = {
+							UI.Make("UIGridLayout", {
+								CellSize = UDim2.fromOffset(60, 62),
+								CellPadding = UDim2.fromOffset(10, 8),
+								FillDirectionMaxCells = 2,
+								HorizontalAlignment = Enum.HorizontalAlignment.Right,
+								SortOrder = Enum.SortOrder.LayoutOrder,
+							}),
+							round({
+								Name = "ShowMe",
+								Text = function()
+									return if mine()
+										then "Step down"
+										elseif place() > 1 then "Next!"
+										else "Show me!"
+								end,
+								Icon = "star",
+								Kind = function()
+									return if mine() then "soft" else "main"
+								end,
+								LayoutOrder = 1,
+								Do = function()
+									local on = not (peek(mine) or peek(place) > 0)
+									ask("Show", { on = on }, function(answer)
+										place(answer.place)
+									end)
+								end,
+							}),
+							round({
+								Name = "ShowLove",
+								Icon = "heart",
+								Kind = "good",
+								LayoutOrder = 2,
+								Visible = function()
+									return stage() and not mine() or false
+								end,
+								Badge = badge,
+								Do = function()
+									local now = peek(stage)
+									if now then
+										ask("Love", { user = now.user })
+									end
+								end,
+							}),
+							round({
+								Name = "ShowShine",
+								Icon = "bolt",
+								Kind = "main",
+								LayoutOrder = 3,
+								Visible = mine,
+								Badge = badge,
+								Do = function()
+									ask("Shine")
+								end,
+							}),
+							round({
+								Name = "ShowPhoto",
+								Icon = "camera",
+								Kind = "soft",
+								LayoutOrder = 4,
+								Visible = function()
+									return ctx:Get("Postcards") ~= nil
+								end,
+								Do = function()
+									ctx:Get("Postcards"):OpenMore()
+								end,
+							}),
+						},
+					})
+				end,
+			})
+	end
+	table.insert(calls, function()
+		buttons(false)
+	end)
+
 	table.insert(
 		calls,
 		ctx:OnStep(function(dt)
@@ -142,8 +274,9 @@ function Show.start(ctx: any): () -> ()
 				sync(stage)
 			end
 			local close = by < Spots.NEAR
-			if close ~= peek(near) then
-				near(close)
+			if close ~= near then
+				near = close
+				buttons(close)
 				-- Whoever walks away gives the place to the next one.
 				if not close and peek(place) > 0 then
 					place(0)
@@ -175,116 +308,6 @@ function Show.start(ctx: any): () -> ()
 		end, { name = "Show" })
 	)
 
-	local function ask(action: string, payload: any?, done: ((any) -> ())?)
-		task.spawn(function()
-			local fine, answer = ctx.Net:Request(action, payload)
-			if not fine then
-				if type(answer) == "string" then
-					UI.Toast({ Text = answer, Icon = "heart", Kind = "info" })
-				end
-			elseif done then
-				done(answer)
-			end
-		end)
-	end
-	table.insert(
-		calls,
-		UI.Hud:Add({
-			id = "hero_show",
-			slot = "right",
-			order = 9,
-			modes = { "ranch" },
-			build = function()
-				local stage = ctx:Use("global.HeroStudio.stage")
-				local function mine(): boolean
-					local now = stage()
-					return now and now.user == ctx.Player.UserId or false
-				end
-				local function badge(): any
-					local now = stage()
-					return now and now.hearts > 0 and now.hearts or nil
-				end
-				local function round(props: any): any
-					props.Size = 46
-					return UI.Round(props)
-				end
-				return UI.Make("Frame", {
-					Name = "HeroShowButtons",
-					BackgroundTransparency = 1,
-					Size = function()
-						return if near() then UDim2.fromOffset(60, 192) else UDim2.fromOffset(0, 0)
-					end,
-					Visible = near,
-					Children = {
-						UI.Make("UIListLayout", {
-							Padding = UDim.new(0, 18),
-							HorizontalAlignment = Enum.HorizontalAlignment.Center,
-							SortOrder = Enum.SortOrder.LayoutOrder,
-						}),
-						round({
-							Name = "ShowMe",
-							Text = function()
-								return if mine()
-									then "Step down"
-									elseif place() > 1 then "Next!"
-									else "Show me!"
-							end,
-							Icon = "star",
-							Kind = function()
-								return if mine() then "soft" else "main"
-							end,
-							LayoutOrder = 1,
-							Do = function()
-								local on = not (peek(mine) or peek(place) > 0)
-								ask("Show", { on = on }, function(answer)
-									place(answer.place)
-								end)
-							end,
-						}),
-						round({
-							Name = "ShowLove",
-							Icon = "heart",
-							Kind = "good",
-							LayoutOrder = 2,
-							Visible = function()
-								return stage() and not mine() or false
-							end,
-							Badge = badge,
-							Do = function()
-								local now = peek(stage)
-								if now then
-									ask("Love", { user = now.user })
-								end
-							end,
-						}),
-						round({
-							Name = "ShowShine",
-							Icon = "bolt",
-							Kind = "main",
-							LayoutOrder = 3,
-							Visible = mine,
-							Badge = badge,
-							Do = function()
-								ask("Shine")
-							end,
-						}),
-						round({
-							Name = "ShowPhoto",
-							Icon = "camera",
-							Kind = "soft",
-							LayoutOrder = 4,
-							Visible = function()
-								return ctx:Get("Postcards") ~= nil
-							end,
-							Do = function()
-								ctx:Get("Postcards"):OpenMore()
-							end,
-						}),
-					},
-				})
-			end,
-		})
-	)
 	return function()
 		for _, call in calls do
 			call()
