@@ -149,6 +149,9 @@
 					"Seesaw": {
 						"$path": "systems/seesaw/src/client"
 					},
+					"Starbirth": {
+						"$path": "systems/starbirth/src/client"
+					},
 					"Together": {
 						"$path": "systems/together/src/client"
 					},
@@ -169,6 +172,9 @@
 					},
 					"WorldMoon": {
 						"$path": "systems/world_moon/src/client"
+					},
+					"WorldPainted": {
+						"$path": "systems/world_painted/src/client"
 					},
 					"WorldPlush": {
 						"$path": "systems/world_plush/src/client"
