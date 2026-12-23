@@ -7,6 +7,7 @@
 		Night.SIZE                   studs across
 		Night.points(line)           { { x, y, star } } per outline, in studs from the middle
 		Night.eyes(line) -> x, y
+		Night.spark(line, n) -> x, y the corner on which the big star of her n-th birth stands; the first is her highest
 ]]
 
 local Figures: { [string]: any } = require(script.Parent.Figures)
@@ -39,8 +40,9 @@ do
 	end)
 	for index, spot in spots do
 		local flat = math.cos(spot.up)
-		local out = Vector3.new(math.sin(spot.around) * flat, math.sin(spot.up), -math.cos(spot.around) * flat)
-		local right = Vector3.yAxis:Cross(-out).Unit
+		local out =
+			Vector3.new(math.sin(spot.around) * flat, math.sin(spot.up), -math.cos(spot.around) * flat)
+		local right = Vector3.new(0, 1, 0):Cross(-out).Unit
 		places[index] = CFrame.fromMatrix(out * Night.FAR, right, (-out):Cross(right), -out)
 	end
 end
@@ -51,19 +53,43 @@ end
 
 function Night.points(line: string): { { { number } } }
 	local out = {}
-	for n, stroke in ipairs(Figures[line]) do
-		local points = {}
+	for n = 2, #Figures[line] do
+		local stroke, points = Figures[line][n], {}
 		for i = 1, #stroke, 3 do
 			table.insert(points, { stroke[i] * Night.UNIT, stroke[i + 1] * Night.UNIT, stroke[i + 2] })
 		end
-		out[n] = points
+		out[n - 1] = points
 	end
 	return out
 end
 
 function Night.eyes(line: string): (number, number)
-	local eyes = Figures[line].eyes
+	local eyes = Figures[line][1]
 	return eyes[1] * Night.UNIT, eyes[2] * Night.UNIT
+end
+
+function Night.spark(line: string, n: number): (number, number)
+	local corners, top = {}, 1
+	for _, stroke in Night.points(line) do
+		for _, point in stroke do
+			if point[3] == 1 then
+				table.insert(corners, point)
+				if point[2] > corners[top][2] then
+					top = #corners
+				end
+			end
+		end
+	end
+	-- A stride that meets every corner once before it meets one twice.
+	local stride = 1
+	for _, one in { 7, 5, 3 } do
+		if #corners % one ~= 0 then
+			stride = one
+			break
+		end
+	end
+	local point = corners[(top - 1 + (n - 1) * stride) % #corners + 1]
+	return point[1], point[2]
 end
 
 return Night

@@ -12,6 +12,9 @@
 			},
 			"Systems": {
 				"$className": "Folder",
+				"Band": {
+					"$path": "systems/band/src/shared"
+				},
 				"Decor": {
 					"$path": "systems/decor/src/shared"
 				},
@@ -80,6 +83,9 @@
 			},
 			"Systems": {
 				"$className": "Folder",
+				"Band": {
+					"$path": "systems/band/src/server"
+				},
 				"Decor": {
 					"$path": "systems/decor/src/server"
 				},
@@ -134,6 +140,12 @@
 				},
 				"Systems": {
 					"$className": "Folder",
+					"Band": {
+						"$path": "systems/band/src/client"
+					},
+					"Decor": {
+						"$path": "systems/decor/src/client"
+					},
 					"Eggs": {
 						"$path": "systems/eggs/src/client"
 					},
@@ -154,6 +166,9 @@
 					},
 					"Settings": {
 						"$path": "systems/settings/src/client"
+					},
+					"Starbirth": {
+						"$path": "systems/starbirth/src/client"
 					},
 					"Together": {
 						"$path": "systems/together/src/client"

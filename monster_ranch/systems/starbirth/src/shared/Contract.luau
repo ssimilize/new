@@ -22,7 +22,10 @@ return function(T, Content)
 		Topics = {
 			"Born", -- the same Born, for other systems
 		},
-		-- Cues: the client half adds its own here.
+		Cues = {
+			"Left", -- line: she stands on the light end, her friends run now
+			"Home", -- line, rank: the newborn stands on the grass
+		},
 		State = { profile = true },
 	}
 end

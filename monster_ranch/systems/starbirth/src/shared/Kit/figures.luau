@@ -3,7 +3,7 @@
 local Lines = require(game:GetService("ReplicatedStorage").Content.Lines)
 local Night = require(script.Parent.Parent.Night)
 
-local THREAD, STAR, EYE = 0x9CC2FF, 0xFFF4D2, 0xFFC23D
+local THREAD, STAR, EYE = 0x9CC2FF, 0xFFF4D2, 0xFFE282
 
 local function sparkle(Shape: any, size: number, colour: number): any
 	local points = {}
