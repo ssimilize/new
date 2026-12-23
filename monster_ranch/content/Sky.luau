@@ -41,6 +41,7 @@ local LEAN = 1.2 -- seconds until a launch has leaned from straight up into the 
 local STEP = 0.1 -- seconds between samples of a way
 local SETTLE = 300 -- the last studs of a dive, in which it bends to the landing pad
 -- A dive gathers speed, falls, and slows down when the scarf opens before the pad.
+local AWAY = 100 -- studs between plank and pad from which on they are no longer on one ranch
 
 function Sky.angle(slot: number): number
 	return (slot - 1) / Sky.PLOTS * 2 * math.pi
@@ -197,6 +198,9 @@ function Way.Rocket(self: any, top: number)
 
 	-- Home the shorter way around the tower, calm again before the pad.
 	local from, to = points[1], self._to
+	if Vector3.new(to.X - from.X, 0, to.Z - from.Z).Magnitude > AWAY then
+		from = to -- thrown from the plaza: home is where the pad is
+	end
 	local angle, home = math.atan2(peak.Z, peak.X), math.atan2(from.Z, from.X)
 	local turn = (home - angle + math.pi) % (2 * math.pi) - math.pi
 	self._side = if turn > 0 then -1 else 1

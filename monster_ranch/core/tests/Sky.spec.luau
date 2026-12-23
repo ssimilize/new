@@ -87,6 +87,18 @@ return function(t)
 			expect(math.abs((past.Position - way:Up(way.Climb).Position).Magnitude - 50) < 0.5).toBe(true)
 		end)
 
+		it("brings somebody who was thrown from the plaza home to any ranch, around the tower", function()
+			for slot = 1, Sky.PLOTS do
+				local to = Sky.plot(slot) * Vector3.new(38, 1, 2)
+				local way = Sky.way({ from = Vector3.new(20, 6, 98), to = to, top = 2.6 })
+				way:Rocket(2.7)
+				expect((way:Down(way.Dive).Position - to).Magnitude < 0.01).toBe(true)
+				for share = 0, 1, 0.02 do
+					expect(flat(way:Down(way.Dive * share).Position) > Sky.WAY[1] - 10).toBe(true)
+				end
+			end
+		end)
+
 		it("breaks every floor below its height once up and once down", function()
 			local way = flight(6.4, 6.6)
 			for place = 2, 7 do
