@@ -63,7 +63,7 @@ def roblox_content() -> str:
 @contextmanager
 def slot():
     """One of the drawing places. Windows drops a lock with the process that held it, so none can stay stuck."""
-    polite()  # below normal priority, the browser and lune inherit it
+    polite()  # two cores stay free, the browser and lune inherit it
     began = time.time()
     files = [open(Path(tempfile.gettempdir()) / f"mania-shot-{i}.lock", "a+b") for i in range(SLOTS)]
     held = None

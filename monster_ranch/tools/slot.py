@@ -6,7 +6,7 @@
 Kinds: test (lune test runs), shot (pictures, a browser each), codex (painting), heavy (anything else that takes all cores).
 Blender has its own queue in atelier.py, Studio its lease in the Foundry bridge. A slot is a locked file in the temp folder:
 when a process dies, Windows frees it. No slot is given while less than FREE GB of memory are left.
-Whoever takes a slot runs below normal priority with everything it starts: the desktop app froze on 23 Dec 2026 with all cores busy.
+Whoever takes a slot leaves two cores free, with everything it starts: the desktop app froze on 23 Dec 2026 with all cores busy.
 """
 import ctypes, msvcrt, os, subprocess, sys, tempfile, time
 
@@ -29,10 +29,12 @@ def free_gb():
 
 
 def polite():
-    """Below normal priority for this process and all it starts, so that the desktop app always gets its share."""
+    """Two cores (0, a fast one, and 2) stay free for the desktop app; everything this process starts inherits that.
+    Never lower the priority instead: Windows then throttles a program to 1 to 5 % of a core even while cores are idle (measured 23 Dec 2026)."""
     k = ctypes.windll.kernel32
     k.GetCurrentProcess.restype = ctypes.c_void_p
-    k.SetPriorityClass(ctypes.c_void_p(k.GetCurrentProcess()), 0x4000)
+    if (os.cpu_count() or 1) >= 8:
+        k.SetProcessAffinityMask(ctypes.c_void_p(k.GetCurrentProcess()), ctypes.c_size_t(((1 << os.cpu_count()) - 1) & ~0b101))
 
 
 def _try(kind):
