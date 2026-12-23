@@ -77,10 +77,10 @@
           "id": "M1.2",
           "text": "The core loop runs end to end headlessly for a simulated 10 minutes with no errors (the sim log or the core loop preview is the evidence).",
           "kind": "evidence",
-          "passes": false,
-          "evidence": null,
-          "by": null,
-          "at": null
+          "passes": true,
+          "evidence": "previews/reports/core_loop_10min.md",
+          "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+          "at": "2026-12-23T08:11:08Z"
         },
         {
           "id": "M1.3",

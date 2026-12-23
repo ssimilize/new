@@ -62,6 +62,15 @@
 			}
 		},
 		"StarterPlayer": {
+			"$properties": {
+				"CharacterWalkSpeed": 22,
+				"CameraMinZoomDistance": 8,
+				"CameraMaxZoomDistance": 60,
+				"AutoJumpEnabled": false,
+				"EnableMouseLockOption": false,
+				"HealthDisplayDistance": 0,
+				"NameDisplayDistance": 60
+			},
 			"StarterPlayerScripts": {
 				"Core": {
 					"$path": "core/client"
@@ -94,6 +103,22 @@
 						}
 					}
 				}
+			}
+		},
+		"Lighting": {
+			"$properties": {
+				"GlobalShadows": true,
+				"PrioritizeLightingQuality": false
+			}
+		},
+		"Players": {
+			"$properties": {
+				"RespawnTime": 1
+			}
+		},
+		"StarterGui": {
+			"$properties": {
+				"ScreenOrientation": "LandscapeSensor"
 			}
 		},
 		"HttpService": {

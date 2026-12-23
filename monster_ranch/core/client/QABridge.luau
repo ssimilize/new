@@ -10,6 +10,8 @@
 	  store      { path }                      ctx.Store:Get(path), e.g. "global.Weather"
 	  system     { system, method, args?, dot? }  a client module's public function; dot = true calls
 	                                           module.method(...), else module:method(...)
+	  layer      { layer, path, args?, dot? }  the same for UI, Stage, Critters and World: { layer = "Stage",
+	                                           path = "Band.Bang" }; answers only with plain values
 	  open       { screen, params? }           Router:Open, full name ("Seesaw.Team")
 	  close      {}                            Router:Close
 	  request    { action, payload? }          a Net request as this player, as the UI would send it
@@ -46,6 +48,19 @@ function commands.system(kernel, args)
 		return table.pack(fn(table.unpack(list)))
 	end
 	return table.pack(fn(module, table.unpack(list)))
+end
+
+function commands.layer(kernel, args)
+	local holder, node = nil, kernel.Core[args.layer]
+	assert(node, "no layer " .. tostring(args.layer))
+	for name in string.gmatch(args.path, "[^.]+") do
+		holder, node = node, node[name]
+		assert(node ~= nil, string.format("%s has no %s", args.layer, args.path))
+	end
+	local list = args.args or {}
+	local result = if args.dot then node(table.unpack(list)) else node(holder, table.unpack(list))
+	local kind = typeof(result)
+	return if kind == "table" or kind == "function" then kind else result
 end
 
 function commands.open(kernel, args)

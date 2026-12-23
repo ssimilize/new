@@ -121,6 +121,7 @@ local project = {
 			{
 				"StarterPlayer",
 				{
+					{ "$properties", Layout.Settings.StarterPlayer },
 					{
 						"StarterPlayerScripts",
 						{
@@ -138,6 +139,9 @@ local project = {
 					{ "Ground", ground },
 				},
 			},
+			{ "Lighting", { { "$properties", Layout.Settings.Lighting } } },
+			{ "Players", { { "$properties", Layout.Settings.Players } } },
+			{ "StarterGui", { { "$properties", Layout.Settings.StarterGui } } },
 			{ "HttpService", { { "$properties", { { "HttpEnabled", false } } } } },
 		},
 	},

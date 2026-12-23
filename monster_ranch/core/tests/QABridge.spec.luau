@@ -140,6 +140,15 @@ return function(t)
 			expect(h:Section(p, "FixtureCounter").count).toBe(3)
 			expect(run("close").ok).toBe(true)
 			expect(c.kernel.Router:Current()).toBeNil()
+			-- The shared layers: a function by its path, called with ":" or with "." as it wants.
+			expect(run("layer", { layer = "Stage", path = "World", dot = true, args = { "moon", 0 } }).ok).toBe(
+				true
+			)
+			expect(c.kernel.Core.Stage.Light.Now.id).toBe("moon")
+			expect(run("layer", { layer = "Stage", path = "Band.Energy", args = { 2 } }).ok).toBe(true)
+			expect(run("layer", { layer = "Stage", path = "Band.Nope" }).err).toContain(
+				"Stage has no Band.Nope"
+			)
 			expect(c:Problems()).toEqual({})
 		end)
 	end)

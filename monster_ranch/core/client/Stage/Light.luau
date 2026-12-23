@@ -61,8 +61,8 @@ function Light.new(steps: any, prefs: any, screen: any)
 		_sky = make("Sky", Lighting, { CelestialBodiesShown = false, StarCount = 0 }),
 		_bloom = make("BloomEffect", Lighting),
 		_grade = make("ColorCorrectionEffect", Lighting),
-		_depth = make("DepthOfFieldEffect", Lighting),
-		_rays = make("SunRaysEffect", Lighting),
+		_depth = make("DepthOfFieldEffect", Lighting, { Enabled = false }), -- both are on by themselves otherwise
+		_rays = make("SunRaysEffect", Lighting, { Enabled = false }),
 		_clouds = terrain and make("Clouds", terrain),
 		_backdrop = Backdrop.new(steps),
 	}, Light)

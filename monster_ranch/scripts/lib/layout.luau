@@ -34,6 +34,25 @@ Layout.BootClient = "boot/client"
 -- something. Its top is at height 0.
 Layout.Ground = { Size = { 2048, 4, 2048 }, Position = { 0, -2, 0 } }
 
+-- What the place itself is set to, as lists of { property, value }. The number of players (8) is set on the website.
+Layout.Settings = {
+	StarterPlayer = {
+		{ "CharacterWalkSpeed", 22 },
+		{ "CameraMinZoomDistance", 8 }, -- never through the player's own eyes: there is a back to look at
+		{ "CameraMaxZoomDistance", 60 },
+		{ "AutoJumpEnabled", false },
+		{ "EnableMouseLockOption", false },
+		{ "HealthDisplayDistance", 0 },
+		{ "NameDisplayDistance", 60 },
+	},
+	Lighting = {
+		{ "GlobalShadows", true },
+		{ "PrioritizeLightingQuality", false }, -- a weak phone gives up shadows before it gives up the tower
+	},
+	Players = { { "RespawnTime", 1 } },
+	StarterGui = { { "ScreenOrientation", "LandscapeSensor" } },
+}
+
 function Layout.pascal(id: string): string
 	local name = string.gsub("_" .. id, "[_%-]+(%w)", string.upper)
 	return (string.gsub(name, "[^%w]", ""))
