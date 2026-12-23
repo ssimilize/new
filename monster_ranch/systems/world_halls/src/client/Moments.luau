@@ -125,19 +125,19 @@ local shadow = {
 	build = function(place: Any, _: Any, at: Any)
 		local side = outer(at.cframe)
 		at.data.side = side
-		local there = at.cframe * C(side * 104, 0, -96) * A(0, -side * 0.55, 0)
+		local there = at.cframe * C(side * 122, -4, -108) * A(0, -side * 0.55, 0)
 		place:Clear(there.Position, 110)
 		place:Clear((at.cframe * C(side * 70, -10, 0)).Position, 90)
-		wall(place, at, there, 1)
+		wall(place, at, there, 1.25)
 	end,
 	step = function(place: Any, at: Any, since: number, beat: number)
 		if since > 4 or since < -8 then
 			return
 		end
-		cast(at, if since < -0.95 then 1 elseif since < -0.65 then 2 else 3, beat)
-		if once(at, "who", since, -0.65) then
+		cast(at, if since < -1.15 then 1 elseif since < -0.9 then 2 else 3, beat)
+		if once(at, "who", since, -0.6) then
 			-- Below it: above stands the name of the world.
-			shout(place, at.data.wall * C(-at.data.side * 20, -82, 40), "WHO'S THERE?", CREAM, 1.3, 0.6)
+			shout(place, at.data.wall * C(-at.data.side * 20, -96, 40), "WHO'S THERE?", CREAM, 1.3, 0.6)
 			place.Stage.Sound:Play("thud", { at = at.cframe.Position, volume = 0.7 })
 		end
 	end,
@@ -156,7 +156,7 @@ local sock = {
 		end
 		wall(place, at, there, 1.35)
 		at.data.mild = place:Put(if side > 0 then "halls/mild_right" else "halls/mild_left", AWAY, {
-			scale = HUGE * 1.02,
+			scale = HUGE * 0.74,
 			shadow = false,
 		})
 		at.data.sock = place:Put(if side > 0 then "halls/sock_right" else "halls/sock_left", AWAY, {
@@ -168,12 +168,12 @@ local sock = {
 		if since > 4 or since < -8 then
 			return
 		end
-		-- The moment it has been seen, the monster on the wall is what it always was.
-		local known = since > -0.42
-		cast(at, if known then 0 else 3, beat)
+		-- The moment it has been seen, the monster on the wall shrinks to what it always was.
+		local known = since > -0.4
+		cast(at, if known then 0 elseif since > -0.5 then 1 elseif since > -0.6 then 2 else 3, beat)
 		at.data.mild:PivotTo(
 			if known
-				then at.data.wall * C(-at.data.side * 8, -78, 8.8) * A(0, 0, math.sin(beat * math.pi) * 0.05)
+				then at.data.wall * C(-at.data.side * 6, -74, 8.8) * A(0, 0, math.sin(beat * math.pi) * 0.05)
 				else AWAY
 		)
 		-- Out from behind the edge of the wall that is next to the way, bent, as somebody who asks whether he may.
@@ -184,7 +184,7 @@ local sock = {
 				* A(0, side * 0.12, side * (0.2 * out + math.sin(beat * math.pi) * 0.03))
 		)
 		if once(at, "hi", since, -0.55) then
-			shout(place, at.data.wall * C(-side * 60, -62, 86), "...HI?", CREAM, 1.3, 0.95)
+			shout(place, at.data.wall * C(-side * 60, -52, 86), "...HI?", CREAM, 1.3, 0.95)
 			place.Stage.Sound:Play("squeak", { at = at.data.wall.Position, volume = 0.9 })
 		end
 	end,
@@ -228,8 +228,8 @@ local pair = {
 		for side, thing in at.data.socks do
 			thing:PivotTo(
 				at.cframe
-					* C(side * (84 + 130 * (1 - come)), -34 + math.abs(math.sin(beat * math.pi)) * 2, 0)
-					* A(0, 0, side * (0.1 + 0.56 * lean + math.sin(beat * math.pi) * 0.015))
+					* C(side * (84 + 130 * (1 - come)), -27 + math.abs(math.sin(beat * math.pi)) * 2, 0)
+					* A(0, 0, side * (0.1 + 0.64 * lean + math.sin(beat * math.pi) * 0.015))
 			)
 		end
 		if once(at, "title", since, -0.95) then

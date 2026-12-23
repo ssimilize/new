@@ -331,20 +331,24 @@ local function spill(make)
 	local Shape = make.Shape
 	local out, more = plate(Shape, 120, 14, 90, 3, 2, Yellow.TILE)
 	out:Add(quad(Shape, 104, 74, Yellow.WATER):Turn(-90, 0, 0), 0, 0.8, 0)
-	for i, x in { -34, 6, 38 } do
+	for i, x in { -33, 0, 33 } do -- the water runs over: one curtain, foam at its foot
+		local low = -44 - i % 2 * 12
 		out:Add(Shape.tube({
 			{ x, 0.5, 40 },
 			{ x, 0, 46 },
 			{ x, -12, 48.5 },
-			{ x, -40, 49 },
-			{ x, -58 - i % 2 * 16, 48 },
-		}, { 11, 11.5, 11, 9, 3 }, {
+			{ x, low * 0.6, 49 },
+			{ x, low, 49 },
+		}, { 17.5, 18, 18, 17.5, 16 }, {
 			sides = 10,
 			smooth = 3,
-			flat = 0.18,
-			colour = 0x7FE8E0,
+			flat = 0.12,
+			colour = 0xA4F0EA,
 			up = Vector3.new(0, 0.3, 1),
 		}))
+		for k = -1, 1 do
+			out:Add(Shape.ball(13 - k * k * 2, 2):Paint(0xFFFFFF), x + k * 10.5, low - 1 + k * k * 2, 49)
+		end
 	end
 	-- The slide, in a curl round its post.
 	local curl = {}
