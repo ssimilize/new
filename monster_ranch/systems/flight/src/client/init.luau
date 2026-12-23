@@ -51,6 +51,7 @@ local Flyer = require(script.World.Flyer)
 local Hidden = require(script.World.Hidden)
 local Items = require(script.World.Items)
 local Others = require(script.World.Others)
+local Smash = require(script.World.Smash)
 local Tail = require(script.World.Tail)
 local Things = require(script.World.Things)
 
@@ -570,6 +571,10 @@ local function draw(dt: number, t: number)
 			local from = flight.start.from.Rotation
 			local feet = frame.Position + Vector3.new(0, flyer.Doll.Height * 0.55, 0)
 			body = (CFrame.new(feet) * from):Lerp(body, early)
+		end
+		local turn = flight.smash:Step(t, flight.holes)
+		if turn then
+			body *= turn
 		end
 		wear(flyer, frame, body, wind, leg.VX, leg.VY)
 	end
@@ -1500,6 +1505,16 @@ function Flight:Begin(start: any)
 		flyer:Crew(start.crew or {})
 	end
 	flyer:Pose("fly")
+	flight.smash = Smash.new(flyer, {
+		stage = stage,
+		seed = flight.plan.seed,
+		calm = reduced(),
+		shout = function(...)
+			if not flight.hot then
+				shout(...)
+			end
+		end,
+	})
 	flyer.Rim.FillColor = GOLD
 	items:Clear()
 	items.Tilt = CFrame.Angles(math.rad(-32), 0, 0)
