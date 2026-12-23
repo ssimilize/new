@@ -240,6 +240,26 @@ function Fan.put(w: any, hair: any, o: any): any
 			shape:Quad(a + r, a + r + 1, b + r + 1, b + r, tone, -1, owner)
 		end
 	end
+	if o.crown and part[2] > 80 then
+		-- A lid under the crown, so that no gap opens between this and what comes from the other side.
+		local sides = if far then 5 else 8
+		local function lid(turn: number, size: number, less: number): number
+			local x, z = sin(rad(turn)) * size, -cos(rad(turn)) * size
+			local y = sqrt(1 - size * size)
+			local r = reach(x, y, z) + lift * 0.72 + Shell.DOME * y * y - less
+			local id = shape:Vertex(HEAD.X + x * r, HEAD.Y + y * r, HEAD.Z + z * r)
+			pp[id], qq[id], hh[id] = 1, 0.5, 1
+			return id
+		end
+		local middle, tone = lid(0, 0, 0.004), paint(0.5, 1)
+		local ring = {}
+		for i = 0, sides - 1 do
+			ring[i + 1] = lid(i * 360 / sides, 0.19, 0.03)
+		end
+		for i = 1, sides do
+			shape:Triangle(middle, ring[i], ring[i % sides + 1], tone, -1, owner)
+		end
+	end
 	shape:Touch()
 
 	if painted then

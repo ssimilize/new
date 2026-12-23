@@ -26,7 +26,7 @@ local function look(w: any): any
 	return {
 		colour = c.hair,
 		lit = c.tip,
-		deep = w.Colour.mix(c.hair, 0x140608, 0.42),
+		deep = Puff.deep(w, c.hair, 0x140608, 0.42),
 		high = 0.52,
 		low = -0.32,
 		middle = MIDDLE,
@@ -84,6 +84,33 @@ return {
 		end
 		row.at, row.middle, row.high = Vector3.zero, Vector3.new(0, 0.1, 0.3), 0.78
 		Puff.free(w, hair, row)
+		-- Down to the ears with a clean edge, for the backs of others.
+		local function near(a: number, b: number, z: number): number
+			return w.Head.near(a, b, z) - 0.13
+		end
+		Shell.put(
+			w,
+			Shell.make(w, {
+				form = near,
+				line = LINE,
+				edge = 0.05,
+				thin = 0.4,
+				soft = 0.3,
+				step = 10,
+				rows = 4,
+				from = -104,
+				to = 104,
+				top = 66,
+			}),
+			{
+				name = "temple",
+				form = near,
+				colour = o.deep,
+				tones = false,
+				ink = false,
+				finish = hair.finish,
+			}
+		)
 		for s = -1, 1, 2 do
 			-- A tiny open curl on the temple.
 			local path = {}

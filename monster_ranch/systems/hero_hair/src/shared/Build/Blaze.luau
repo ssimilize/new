@@ -6,7 +6,7 @@
 		local lick = Blaze.begin(w, hair, { root, body, tip = 0x.., line = 0x, first = 0.3, second = 0.68 (where they change), teeth = 0.1 })
 		lick({ from = { turn, height }, to = Vector3 (where it begins to curl, from the middle of the head), curl = Vector3 (from
 		       there to its end), size = 0.8, along = 0.42 (where on its way it lies on the head), name, bones = 1, first, second })
-		Blaze.scalp(w, hair, { line, colour, lift = 0.07 })      what is seen between them
+		Blaze.scalp(w, hair, { line, colour, lift })      what is seen between them
 		Blaze.flame(w, { at = Vector3, out = Vector3, size = 1, turn = 1 | -1, root, body, tip })      a little flame that hangs
 		Blaze.sparks(w, { { Vector3, size, lean } ... }, colour, core)      small flames that float
 ]]
@@ -121,7 +121,8 @@ function Blaze.begin(w: any, hair: any, o: any): (any) -> any
 end
 
 function Blaze.scalp(w: any, hair: any, o: any)
-	local near, lift = w.Head.near, o.lift or 0.07
+	-- In front it has to cover the cap of any back.
+	local near, lift = w.Head.near, o.lift or (if o.from then 0.15 else 0.07)
 	local function form(a: number, b: number, z: number): number
 		return near(a, b, z) - lift
 	end

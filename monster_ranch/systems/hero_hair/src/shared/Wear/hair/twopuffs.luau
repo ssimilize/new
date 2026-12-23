@@ -134,7 +134,7 @@ return {
 				chain = chain,
 				colour = c.hair,
 				lit = c.tip,
-				deep = w.Colour.mix(c.hair, 0x08060E, 0.45),
+				deep = Puff.deep(w, c.hair, 0x08060E, 0.45),
 				high = 0.42,
 				low = -0.25,
 			})

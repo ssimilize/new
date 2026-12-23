@@ -20,7 +20,10 @@ local PEAK = Shell.line({
 
 local function start(w: any, hair: any): (any, number)
 	local c = w.colours
-	local root = w.Colour.mix(c.hair, 0xFFF08A, 0.8)
+	-- Yellow for a warm flame; every other one burns white in its own colour.
+	local h, s = w.Cut.toHsl(c.hair)
+	local warm = (h < 60 or h > 330) and s > 0.4
+	local root = w.Colour.mix(c.hair, if warm then 0xFFF08A else w.Colour.mix(c.tip, 0xFFFFFF, 0.8), 0.8)
 	return Blaze.begin(w, hair, {
 		root = root,
 		body = c.hair,
@@ -39,7 +42,7 @@ return {
 	name = "Campfire Crown",
 	tier = 4,
 	channels = { "hair", "tip" },
-	line = { front = 0.72, side = 0.2, shade = 0.06 },
+	line = { front = 0.98, side = 0.2, shade = 0.06 },
 	cap = { back = -0.5, lift = 0.02, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		local lick, root = start(w, hair)

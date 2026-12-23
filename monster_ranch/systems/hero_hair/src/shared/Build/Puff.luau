@@ -10,6 +10,7 @@
 		Puff.egg(middle, a, b, c) -> form      a smooth core for Puff.head
 		Puff.head(w, hair, { balls, form, line = Shell.line(...), step, back, rows, edge, thin, soft, from, to, top, fade, ... look })
 		          on the head: the core down to a clean hair line, the domes on it. Without form the balls themselves are the core
+		Puff.deep(w, colour, dark, much) -> 0x      the underside in a tone of the hair, never grey
 		Puff.free(w, hair, { balls, core = radius, at = Vector3 (its middle, from the middle of the head), chain, ... look })
 		          one that stands on its own
 	look:     name, colour = 0x | fn(a, b, c) -> 0x (the calm middle), lit = 0x (the bumps in the light), deep = 0x (the underside),
@@ -372,6 +373,12 @@ function Puff.free(w: any, hair: any, o: any)
 	end
 	paint(w, hair, shape, o, origin)
 	put(w, hair, shape, o)
+end
+
+-- The underside in a tone of the hair: a darker one, but lavender on white and cream, which would only turn grey.
+function Puff.deep(w: any, colour: number, dark: number, much: number): number
+	local pale = math.clamp((w.Colour.bright(colour) - 0.62) / 0.2, 0, 1)
+	return w.Colour.mix(w.Colour.mix(colour, dark, much), w.Cut.shade(colour, 1), pale)
 end
 
 return Puff
