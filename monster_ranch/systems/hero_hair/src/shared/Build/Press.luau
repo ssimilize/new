@@ -1,0 +1,73 @@
+--!native
+--[[
+	Press: a hat on any hair. What would stick out through it is pushed down onto the head, as a real hat does. Called in the
+	`make` of the hat; hair is made after all other pieces, so it finds the hat already on.
+
+		Press(w, over, keep?)      over(a, b, c) -> studs a place sticks out where the hat covers it (below 0: it is well inside, or the
+		                    hat does not reach there). Places count from the middle of the head
+	Things on the hair (bows, clips) that lie under the hat are left out, unless `keep` (a thin band goes between them and the hair).
+]]
+
+local function press(w: any, over: (number, number, number) -> number, keep: boolean?)
+	local HEAD, near = w.M.head, w.Head.near
+	local hx, hy, hz = HEAD.X, HEAD.Y, HEAD.Z
+	local function inside(a: number, b: number, c: number, more: number): number
+		-- The share of the way from the middle at which it no longer sticks out.
+		local low, high = 0, 1
+		for _ = 1, 9 do
+			local t = (low + high) / 2
+			if over(a * t, b * t, c * t) + more > 0 then
+				high = t
+			else
+				low = t
+			end
+		end
+		-- Never into the skin.
+		while low < 1 and near(a * low, b * low, c * low) < 0.02 do
+			low += 0.03
+		end
+		return math.min(low, 1)
+	end
+	local make = w.Make
+	w.Make = function(self: any, piece: any, look: any, back: any)
+		if not piece.front then
+			return make(self, piece, look, back)
+		end
+		local put = self.Put
+		self.Put = function(me: any, shape: any, options: any)
+			if options.at then
+				local place = (w.Figure.bind(options.on or "neck") * options.at).Position - HEAD
+				if not keep and over(place.X, place.Y, place.Z) > -0.05 then
+					return nil
+				end
+				return put(me, shape, options)
+			end
+			local function down(what: any, more: number): any
+				local x, y, z = what.x, what.y, what.z
+				for i = 1, #x do
+					local a, b, c = x[i] - hx, y[i] - hy, z[i] - hz
+					if over(a, b, c) > 0 then
+						local t = inside(a, b, c, more)
+						x[i], y[i], z[i] = hx + a * t, hy + b * t, hz + c * t
+					end
+				end
+				what:Touch()
+				return what
+			end
+			down(shape, 0)
+			-- A lock brings its own outline.
+			local hull = shape._hull
+			if hull then
+				shape._hull = function(line)
+					return down(hull(line), 0.04) -- a little deeper, or it would come through
+				end
+			end
+			return put(me, shape, options)
+		end
+		make(self, piece, look, back)
+		self.Put = nil
+		return nil
+	end
+end
+
+return press

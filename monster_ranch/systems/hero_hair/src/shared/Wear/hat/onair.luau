@@ -2,6 +2,7 @@
 -- A thin headset: ear pads with a ring of light, a band over the crown, a microphone before the mouth.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Press = require(Build.Press)
 local Small = require(Build.Small)
 local Tube = require(Build.Tube)
 
@@ -15,10 +16,19 @@ return {
 	make = function(w)
 		local c, head = w.colours, w.M.head
 		local dark, soft = c.metal, w.Colour.mix(c.metal, 0xFFFFFF, 0.2)
+		-- The hair lies under the band and makes room for the pads.
+		Press(w, function(a, b, z)
+			local side = math.abs(a)
+			if side > 1.1 and (b + 0.2) ^ 2 + (z - 0.04) ^ 2 < 0.13 then
+				return side - 1.1
+			end
+			local off = math.max(math.abs(z - 0.05) - 0.12, 0)
+			return if b > 0 and off < 0.12 then math.sqrt(a * a + b * b) - 1.25 - off * 3 else -1
+		end, true)
 		local arch = {}
 		for i = 0, 8 do
 			local a = math.pi * i / 8
-			arch[i + 1] = head + V(math.cos(a) * 1.29, math.sin(a) * 1.44 - 0.12, 0.05)
+			arch[i + 1] = head + V(math.cos(a) * 1.32, math.sin(a) * 1.45 - 0.12, 0.05)
 		end
 		local band = Tube.make(
 			w,

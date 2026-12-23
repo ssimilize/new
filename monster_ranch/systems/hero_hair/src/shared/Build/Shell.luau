@@ -31,6 +31,9 @@
 
 local Build = {}
 
+-- The skull is as wide as it is high: hair that lies on it evenly looks flat on top. So many studs more at the crown.
+Build.DOME = 0.17
+
 local V3 = Vector3.new
 local deg, rad, atan2, abs, sqrt, sin, cos =
 	math.deg, math.rad, math.atan2, math.abs, math.sqrt, math.sin, math.cos

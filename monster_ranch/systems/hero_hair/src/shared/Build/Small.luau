@@ -9,7 +9,7 @@
 		      the front; colour may be fn(piece): 1 = between the first two rows
 		Small.plate(w, outline, { front = fn(s) -> z, back = fn(s) -> z, rings = 4, middle = { x, y }, colour })
 		      a puffy or hollow plate that looks to -Z: outline = { { x, y } } going around, seen from its middle; s = 1 at the
-		      edge, 0 in the middle. Without front and back a cushion `thick` = 0.12 deep
+		      edge, 0 in the middle; back = false: none. Without front and back a cushion `thick` = 0.12 deep
 		Small.smooth(points, steps) -> outline      a soft closed line through a few points; { x, y, true } stays a corner
 		Small.at(w, offset, turn) -> { on, at, bind, home }      for w:Put: a place counted from the middle of the head, so that
 		      what is painted on the shape is painted in its own space
@@ -130,7 +130,7 @@ function Small.plate(w: any, outline: any, options: any?): any
 	local front = o.front or function(s)
 		return -cushion(s)
 	end
-	local back = o.back or cushion
+	local back = o.back or cushion -- false: nobody sees it from behind
 	local rings = if w.far then 2 else o.rings or 4
 	local points = outline
 	if w.far and #outline > 10 then
@@ -152,11 +152,11 @@ function Small.plate(w: any, outline: any, options: any?): any
 	local shape = w.Shape.new()
 	local owner = shape:Part("ball")
 	local colour = o.colour or 0xFFFFFF
-	local edge = (front(1) + back(1)) / 2
+	local edge = if o.back == false then front(1) else (front(1) + (back :: any)(1)) / 2
 	for _, p in points do
 		shape:Vertex(p[1], p[2], edge)
 	end
-	for side = 1, 2 do
+	for side = 1, if o.back == false then 1 else 2 do
 		local depth = if side == 1 then front else back
 		local last = 0
 		for r = 1, rings do

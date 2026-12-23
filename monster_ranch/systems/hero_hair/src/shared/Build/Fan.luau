@@ -13,6 +13,7 @@
 			tips = { { turn, height, lean?, bend? }, ... }      n: the point of each lock; lean: degrees it swings
 			                             to one side at its end; bend above 1: hollow sides, a slim point; below 1: a full one
 			lift = 0.13, puff = 0.06     studs above the skin; how much every lock swells
+			hug = 0.5                    how thick its edge is: 1 = 0.65 of the lift (hair on hair), less = it hugs the skin
 			step = 0.05                  how far one lies over the next
 			fade = 10                    degrees at both ends in which it slips under the others (0: it does not)
 			top = part's height          where it ends, degrees up; it slips under there
@@ -22,6 +23,7 @@
 			line = 0x                    lines = 1: fine strands a lock
 			shine = 0x                   shineAt = 0.55: a brush stroke of light on every lock
 			throw = 0.07                 studs of shade it throws on the forehead; false = none
+			rim = 0.028                  studs: the dark line along its edge, where it lies on skin or on other hair
 			bind, ink, dip = { colour, high, teeth }      ends dipped into another colour, `high` studs up
 		}) -> line(turn) -> height
 ]]
@@ -33,6 +35,7 @@ local Fan = {}
 local rad, sin, cos, abs, sqrt, max, min, floor =
 	math.rad, math.sin, math.cos, math.abs, math.sqrt, math.max, math.min, math.floor
 local soft = Shell.soft
+local EDGE = 0.07 -- studs: how round the edge is
 
 function Fan.put(w: any, hair: any, o: any): any
 	local near, HEAD = w.Head.near, w.M.head
@@ -46,6 +49,7 @@ function Fan.put(w: any, hair: any, o: any): any
 	local whole = last - first >= 359.9
 	local fade = if whole then 0 else o.fade or 10
 	local far = w.far
+	local hug = o.hug or (if part[1] == 0 then 0.5 else 1)
 	local rows, across = o.rows or 6, o.across or 5
 	if far then
 		rows, across = 3, 2
@@ -107,6 +111,7 @@ function Fan.put(w: any, hair: any, o: any): any
 		local skin0 = sqrt(high * high + flat * flat)
 		local start = math.atan2(high, flat)
 		tall = max(tall, (top - start) * skin0)
+		column[6] = (top - start) * skin0
 		local held = if fade > 0 then soft(min(turn0 - first, last - turn0) / fade + 0.12) else 1
 		local index = 0
 		local function at(el: number, share: number, p: number)
@@ -123,7 +128,7 @@ function Fan.put(w: any, hair: any, o: any): any
 				* (1 - soft((u - 0.25) / 0.6))
 			local over = step * (v - 0.35) * max(1 - 1.7 * u, 0)
 			local out = lift * (0.72 + 0.28 * sin(math.pi * min(1, u * 1.5 + 0.1))) + bulge + over
-			local r = skin + out * share * held - 0.04 * (1 - held)
+			local r = skin + out * share * held - 0.04 * (1 - held) + Shell.DOME * max(y, 0) ^ 2
 			local id = shape:Vertex(HEAD.X + x * r, HEAD.Y + y * r, HEAD.Z + z * r)
 			pp[id], qq[id], hh[id] = p, q, if share > 0.3 then 1 else 0
 			index += 1
@@ -131,16 +136,18 @@ function Fan.put(w: any, hair: any, o: any): any
 				starts[i] = id
 			end
 		end
-		at(start, -0.3, 0)
-		local thin = 0.07 / skin0
+		-- Along the round edge p runs from below 0 up to 0: so far from the rim, for the line painted there.
+		local thin = EDGE / skin0
+		local share = EDGE / column[6]
+		at(start, -0.3, -share)
 		for c = 1, curve do
 			local a = c / curve * math.pi / 2
-			at(start + thin * (1 - cos(a)), 0.25 + 0.4 * sin(a), 0)
+			at(start + thin * (1 - cos(a)), (0.25 + 0.4 * sin(a)) * hug, -share * cos(a))
 		end
 		for r = 1, rows do
 			local t = (r / rows) ^ 0.92
 			local el = start + thin + (top - start - thin) * t
-			at(el, if r == rows then -0.2 else 0.65 + 0.35 * soft(t * 4), t)
+			at(el, if r == rows then -0.2 else 0.65 * hug + (1 - 0.65 * hug) * soft(t * (2.4 + 1.6 * hug)), t)
 		end
 		many = index
 	end
@@ -170,6 +177,26 @@ function Fan.put(w: any, hair: any, o: any): any
 		local much = dark * (1 - p / 0.86) * (0.72 + 0.28 * sin(j * 2.4 + 1))
 			+ 0.08 * sin(math.pi * min(1, p * 2.6))
 		return min((much - v), 0.86 - p) * wide(q, p)
+	end
+	-- How far from the edge a place is, in studs, straight across it.
+	local FINE = 24
+	local edgeAt, leans = {}, {}
+	if not far then
+		local c = 1
+		for i = 0, n * FINE do
+			local q = i / FINE
+			while c < #columns - 1 and columns[c + 1][1] < q do
+				c += 1
+			end
+			local a, b = columns[c], columns[c + 1]
+			local t = math.clamp((q - a[1]) / max(b[1] - a[1], 1e-6), 0, 1)
+			local j = min(floor(q), n - 1)
+			local v = q - j
+			local _, h0 = edge(j + 1, max(v - 0.03, 0))
+			local _, h1 = edge(j + 1, min(v + 0.03, 1))
+			local slope = abs(h1 - h0) / max((min(v + 0.03, 1) - max(v - 0.03, 0)) * widths[j + 1], 1e-6)
+			edgeAt[i], leans[i] = a[6] + (b[6] - a[6]) * t, 1 / sqrt(1 + slope * slope)
+		end
 	end
 	local painted = not far
 	local count = #columns
@@ -260,6 +287,19 @@ function Fan.put(w: any, hair: any, o: any): any
 		end
 	end
 
+	local rim = if o.rim == nil then 0.028 else o.rim
+	if painted and rim then
+		table.insert(shape.rules, {
+			field = function(_, _, _, _, _, _, p, q)
+				local at = math.clamp(q * FINE, 0, n * FINE)
+				local low = floor(at)
+				local high, t = min(low + 1, n * FINE), at - low
+				local long = edgeAt[low] + (edgeAt[high] - edgeAt[low]) * t
+				return rim - (EDGE + p * long) * (leans[low] + (leans[high] - leans[low]) * t)
+			end,
+			inside = w.ink,
+		})
+	end
 	w:Put(shape, {
 		name = o.name or "fringe",
 		finish = o.finish or hair.finish,

@@ -10,6 +10,7 @@
 			outline = { { x, y, corner? } }      its form in shares: x -1..1 of half the width (1 = outwards), y 0..1 of the height
 			deep = 0.12              how hollow, studs           thick = 0.16   how thick at the root
 			colour, inner            the fur and its inside      inset = 0.72   how large the inside is
+			core = { colour, inset } a second colour inside of that
 			tip = { colour, from, teeth }        an end of another colour with a jagged edge
 			tuft = 3                 pointed hairs at the inner edge
 			stiff
@@ -89,8 +90,7 @@ function Ear.put(w: any, o: any)
 			return (deep + thick) * (1 - s ^ 2.2) ^ 0.6
 		end,
 	})
-	local inset, inner = o.inset or 0.72, o.inner
-	if inner then
+	local function fill(inset: number, inner: any)
 		local own = {}
 		for i, p in line do
 			own[i] = { middle[1] + (p[1] - middle[1]) * inset, middle[2] + (p[2] - middle[2]) * inset }
@@ -120,6 +120,12 @@ function Ear.put(w: any, o: any)
 			local fur = 0.16 * high * math.abs(((x / wide * 0.5 + 0.5) * tuft + y / high * 0.8) % 1 - 0.5) * 2
 			return math.min(inside(x, y), (y - high * 0.02 - fur - 0.12 * (x / wide)) * 0.8)
 		end, inner)
+	end
+	if o.inner then
+		fill(o.inset or 0.72, o.inner)
+	end
+	if o.core then
+		fill(o.core[2], o.core[1])
 	end
 	if o.tip then
 		local colour, from, teeth = o.tip[1], o.tip[2], o.tip[3] or 0.16

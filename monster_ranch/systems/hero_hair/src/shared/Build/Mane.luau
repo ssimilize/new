@@ -5,6 +5,9 @@
 		Mane.set(hair, defaults) -> lock(name, wide, path, options)       hair:Lock with the same options for all of them
 		                       more: rise = false: it stays down when power lifts all hair; hold = 0.4: that share of its way lies
 		                       on the head and never leaves it (long hair, so that nobody is bald in a dive)
+		Mane.begin(w, hair, { line, shade, deep | dusk, much, lines, calm }, defaults) -> lock      clean locks in one go
+		Mane.fall(w, { turn, low, waves ... }) -> path      a long lock from the crown to the hips
+		Mane.on(w, turn, height, lift) -> place        Mane.flick(lock, w, { turn, high, reach, up, size })      a petal at the side
 		Mane.row(lock, name, { turns, wide, path = fn(turn, i) -> { places }, options = table | fn(turn, i) })
 		Mane.WIDE.broad | slim | leaf | strand                                how a lock swells and ends, times `size`
 		Mane.wide(kind, size) -> { ... }
@@ -19,9 +22,18 @@
 		Mane.strand(hair, colour | fn(colour) -> colour)      the light strand of each lock
 ]]
 
+local Shell = require(script.Parent.Shell)
+
 local Mane = {}
 
 local abs = math.abs
+
+-- A place on the head, round at the crown.
+local function on(w: any, turn: number, height: number, lift: number?): Vector3
+	local up = math.max(math.sin(math.rad(height)), 0)
+	return w.Hair.at(turn, height, (lift or 0) + Shell.DOME * up * up)
+end
+Mane.on = on
 
 Mane.WIDE = {
 	broad = { 0.36, 0.58, 0.6, 0.42, 0 }, -- strong until late, then a quick sharp end
@@ -45,7 +57,11 @@ function Mane.set(hair: any, defaults: any?): (string, any, any, any?) -> any
 		for k, v in options or {} do
 			one[k] = v
 		end
-		one.name, one.path = name, path
+		local way = {}
+		for i, p in path do
+			way[i] = if typeof(p) == "Vector3" then p else on(hair.w, p[1], p[2], p[3])
+		end
+		one.name, one.path = name, way
 		one.wide = if type(wide) == "string" then Mane.wide(wide) else wide
 		one.thick = one.thick or 0.5
 		one.lines = one.lines or { 0.25 }
@@ -56,17 +72,14 @@ function Mane.set(hair: any, defaults: any?): (string, any, any, any?) -> any
 		local bones = one.bones or 0
 		if one.hold and not one.chain and bones > 0 then
 			-- The first share of it lies on the head and stays there, only what hangs down swings.
-			local points, shares = {}, {}
-			for i, p in path do
-				points[i] = if typeof(p) == "Vector3" then p else hair.w.Hair.at(p[1], p[2], p[3] or 0)
-			end
+			local shares = {}
 			for i = 0, bones do
 				shares[i + 1] = one.hold + (1 - one.hold) * i / bones
 			end
 			one.chain = hair.w:Chain({
 				name = "lock",
 				above = "neck",
-				points = hair.w.Lock.along(hair.w.Lock.soft(points, 8), shares),
+				points = hair.w.Lock.along(hair.w.Lock.soft(way, 8), shares),
 				stiff = one.stiff or 0.7,
 				damp = one.damp or 0.5,
 				heavy = one.heavy or 0.25,
@@ -80,6 +93,105 @@ function Mane.set(hair: any, defaults: any?): (string, any, any, any?) -> any
 		end
 		return bind
 	end
+end
+
+-- The usual beginning of a hairstyle: a colour for the shade and one for lines, clean locks, no ring of light.
+function Mane.begin(w: any, hair: any, o: any, defaults: any?): any
+	local base = w.colours.hair
+	hair.ring = false
+	hair.line = o.line or w.Colour.mix(base, o.ink or 0x2A1038, 0.58)
+	local much = o.much or 0.4
+	Mane.clean(hair, {
+		shade = o.shade or function(before)
+			return w.Colour.mix(before, o.dusk or 0x4A2070, much)
+		end,
+		deep = o.deep or function(before)
+			return w.Colour.mix(before, o.dusk or 0x4A2070, math.min(1, much * 1.5))
+		end,
+		lines = o.lines or 1,
+		calm = o.calm,
+	})
+	return Mane.set(hair, defaults)
+end
+
+--[[
+	The way of a long lock: from the crown over the head and down, in waves if one likes.
+		Mane.fall(w, { turn, low, lift = 0.1, root = 84, from = 1 (how far its root goes around), spread = 1.1, back = 0.16 (studs it
+		stands off below), waves = 0, much = 0.1, phase = 0, flick = 0, steps }) -> path
+	low: how far down it ends, from the middle of the head. A lock with it wants hold = 0.4 to 0.5.
+]]
+function Mane.fall(w: any, o: any): any
+	local a = math.rad(o.turn)
+	local s, k = math.sin(a), -math.cos(a)
+	local head, lift, low, spread = w.M.head, o.lift or 0.1, o.low, o.spread or 1.1
+	local side = if o.turn > 180 then -1 else 1
+	local middle = 180
+	local rough = {
+		on(w, middle + (o.turn - middle) * (o.from or 0.7), o.root or 84, lift - 0.03),
+		on(w, o.turn, 58, lift + 0.02),
+		on(w, o.turn, 24, lift + 0.05),
+		w.Hair.at(o.turn, -12, lift + 0.05),
+		head + Vector3.new(s * 1.02, -0.96, k * 0.96 + (o.back or 0.16) * 0.5),
+	}
+	if low < -1.3 then
+		table.insert(
+			rough,
+			head + Vector3.new(s * (1 + spread) / 2 * 1.02, (low - 0.96) / 2, k * 0.95 + (o.back or 0.16))
+		)
+	end
+	table.insert(
+		rough,
+		head + Vector3.new(s * spread + side * (o.flick or 0), low, k * 0.95 + (o.back or 0.16) * 1.3)
+	)
+	local waves = o.waves or 0
+	if waves == 0 then
+		return rough
+	end
+	local steps = o.steps or math.ceil(waves * 5) + 4
+	local curve = w.Lock.along(w.Lock.soft(rough, 8), steps + 1)
+	local across = Vector3.new(-k, 0, s) -- along the head, level
+	local much, phase = o.much or 0.1, o.phase or 0
+	for i, p in curve do
+		local t = (i - 1) / steps
+		local open = math.clamp((t - 0.12) / 0.4, 0, 1)
+		local turn = math.pi * 2 * (waves * t) + phase
+		curve[i] = p
+			+ across * (math.sin(turn) * much * open)
+			+ Vector3.new(s, 0, k) * (math.cos(turn) * much * (o.swell or 0.45) * open)
+	end
+	return curve
+end
+
+--[[
+	An end that stands off the head like a petal: from the crown over the skin, then outwards. Seen broad from before and behind.
+		Mane.flick(lock, w, { turn, high, reach = 0.5, up = 0.1, size = 1, root = 40, lift = 0.1, name, ... options of the lock })
+]]
+function Mane.flick(lock: any, w: any, o: any)
+	local s = if o.turn > 180 then -1 else 1
+	local a = math.rad(o.turn)
+	local x, z = math.sin(a), -math.cos(a)
+	local lift, reach, up, size = o.lift or 0.1, o.reach or 0.5, o.up or 0.1, o.size or 1
+	local foot = on(w, o.turn, o.high, lift)
+	local options = table.clone(o)
+	-- Flat on the head, turned on its way out until its broad side looks up and forwards.
+	options.twist = -(o.twist or 58) * s
+	options.flat = true
+	options.rise = false
+	options.bones = o.bones or 1
+	options.hold = 0.5
+	options.thick = o.thick or 0.3
+	options.rings = o.rings or 9
+	local wide = { 0.34, 0.58, 0.68, 0.68, 0.54, 0.3, 0 }
+	for i, v in wide do
+		wide[i] = v * size
+	end
+	lock(o.name or "flick", wide, {
+		{ o.turn - s * (o.swing or 8), math.min(o.high + (o.root or 40), 84), lift * 0.8 },
+		{ o.turn, o.high + 15, lift + 0.05 },
+		foot + Vector3.new(x, -0.1, z) * 0.12,
+		foot + Vector3.new(x * reach * 0.6, -0.12 + up * 0.15, z * reach * 0.6),
+		foot + Vector3.new(x * reach * 1.15, -0.1 + up, z * reach * 1.15),
+	}, options)
 end
 
 function Mane.row(lock: any, name: string, row: any)
@@ -199,6 +311,7 @@ function Mane.clean(hair: any, o: any)
 		local lit = options.lit or (if across:Dot(LIGHT) >= 0 then 1 else -1)
 		local seed = self.count
 		self.count += 1
+		local both = options.flat -- a blade that shows both its sides
 		local covered, calm = options.dark or 0, options.calm or o.calm or 0.04
 		local function half(p: number): number
 			return pick(wide, math.clamp(p, 0, 1)) / 2
@@ -207,7 +320,7 @@ function Mane.clean(hair: any, o: any)
 		shape.rules = {
 			{
 				field = function(_, _, _, _, _, _, p, q, h)
-					if h < 0 then
+					if h < 0 and not both then
 						return 0.05
 					end
 					-- A wedge: nothing at the root, a third of the lock on its way down, the whole of the tip's dark side.
@@ -233,7 +346,7 @@ function Mane.clean(hair: any, o: any)
 			table.insert(shape.rules, {
 				field = function(_, _, _, _, _, _, p, q, h)
 					local t = (p - a) / (b - a)
-					if t <= 0 or t >= 1 or h < 0 then
+					if t <= 0 or t >= 1 or (h < 0 and not both) then
 						return -math.max(a - p, p - b, 0.02) * long
 					end
 					return 0.011 * math.sin(math.pi * t ^ 0.8) - math.abs(q - at) * half(p)
@@ -247,7 +360,7 @@ function Mane.clean(hair: any, o: any)
 		for i = 1, #f, 3 do
 			if h[f[i]] + h[f[i + 1]] + h[f[i + 2]] < -0.2 then
 				local p = (shape.p[f[i]] + shape.p[f[i + 1]] + shape.p[f[i + 2]]) / 3
-				local inner = tone(deep, paint(p))
+				local inner = tone(if both then shade else deep, paint(p))
 				c[i], c[i + 1], c[i + 2] = inner, inner, inner
 			end
 		end
