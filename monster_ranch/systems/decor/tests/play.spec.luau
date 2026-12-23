@@ -68,7 +68,7 @@ return function(t)
 		end)
 
 		it("the things of a neighbour stand on their grass while somebody is near", function()
-			local h, p, c, _, parts = Yard.world({})
+			local h, _, c, _, parts = Yard.world({})
 			local other = h:Join()
 			h:System("Pets"):Welcome(other, "staticat")
 			Yard.put(h, other, "toon_bouncer", 0, 2)

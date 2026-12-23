@@ -4,7 +4,7 @@ return function(s)
 	local Laws, Sky = s.Content.Laws, s.Content.Sky
 	local plot = Sky.plot(1)
 	local Rules = require(game:GetService("ReplicatedStorage").Systems.Decor.Rules)
-	local c, h, player = s:Play({
+	local c = s:Play({
 		systems = { "pets", "worlds", "eggs", "flight", "seesaw", "ranch", "decor" },
 		clients = { "pets", "worlds", "world_toon", "ranch", "decor" },
 	}, function(c, h, player)
