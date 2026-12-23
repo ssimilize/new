@@ -1,0 +1,17 @@
+{
+	"id": "milestones",
+	"name": "Milestones",
+	"purpose": "About ninety proud moments: cups on a shelf on the ranch, pictures of firsts, a pennant for each world, the book of medals behind them, and codes that give a toy.",
+	"lane": "start",
+	"milestone": "M1",
+	"moscow": "should",
+	"depends_on": ["pets", "worlds"],
+	"api": ["server Milestones:Count(player) -> number of medals"],
+	"events": ["Topic Earned", "Event Earned", "Action Code"],
+	"extension_points": [
+		"src/shared/Medals.luau: a ladder is a row, a medal is one more step in it",
+		"src/server/Codes.luau: a code is a row"
+	],
+	"status": "playable",
+	"budget": { "luau_heap_mb": 2, "instances": 260 }
+}

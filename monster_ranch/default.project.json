@@ -24,6 +24,9 @@
 				"Flight": {
 					"$path": "systems/flight/src/shared"
 				},
+				"Milestones": {
+					"$path": "systems/milestones/src/shared"
+				},
 				"Opening": {
 					"$path": "systems/opening/src/shared"
 				},
@@ -95,6 +98,9 @@
 				"Flight": {
 					"$path": "systems/flight/src/server"
 				},
+				"Milestones": {
+					"$path": "systems/milestones/src/server"
+				},
 				"Opening": {
 					"$path": "systems/opening/src/server"
 				},
@@ -143,14 +149,14 @@
 					"Band": {
 						"$path": "systems/band/src/client"
 					},
-					"Decor": {
-						"$path": "systems/decor/src/client"
-					},
 					"Eggs": {
 						"$path": "systems/eggs/src/client"
 					},
 					"Flight": {
 						"$path": "systems/flight/src/client"
+					},
+					"Milestones": {
+						"$path": "systems/milestones/src/client"
 					},
 					"Opening": {
 						"$path": "systems/opening/src/client"
