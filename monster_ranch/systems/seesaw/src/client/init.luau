@@ -4,7 +4,7 @@
 	Hears     Pets.Poured, Pets.PourEnded (the flag climbs while she eats), session.Flight.next, session.Seesaw
 	Asks      Pets: Team Kg Borrow GiveBack    Flight: Flyer Begin Answer Release Busy    all of them may be missing
 	Cues      Called Leapt Tapped Landing Launched Bought
-	API       design/CLIENTS.md section 4: Launch Height Preview CanBuy Expect
+	API       design/CLIENTS.md section 4: Launch Height Preview CanBuy Expect Spot
 
 	The show never waits for the server. It starts from session.Flight.next, the own team and Rules.timetable; Jump and
 	Taps carry the id of the launch and are sent again until there is an answer, which gives the same launch again.
@@ -217,6 +217,12 @@ end
 
 function Seesaw:CanBuy(): boolean
 	return canBuy()
+end
+
+-- Where the empty nest of the next "place" or "seat" lies; nil: there is none now.
+function Seesaw:Spot(what: string): Vector3?
+	local row = spots and spots.rows[what]
+	return row and row.thing and row.thing:GetPivot().Position
 end
 
 -- ─── The launch ──────────────────────────────────────────────────────────────────────

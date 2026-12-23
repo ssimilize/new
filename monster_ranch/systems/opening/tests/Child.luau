@@ -7,6 +7,11 @@ return function(t)
 
 	local Child = { PHONE = PHONE, Ranch = Ranch }
 
+	function Child.server(): (any, any)
+		local h = t.TestKernel.new({ systems = SYSTEMS, startTime = 86400 * 20000 + 3600 })
+		return h, h:Join()
+	end
+
 	-- The throw without its show: the server alone, so that a spec can begin with the egg.
 	function Child.throw(h, p)
 		local next_ = h:Client(p).session.Flight.next

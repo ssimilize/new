@@ -14,6 +14,21 @@ comes only when it is needed. Script second by second: `design/fathom/verbs.json
 
 Measured with the real client (seconds to her own jump): one thumb 55, a pad 53, nobody at all 75.
 
+## The steps after it
+
+`src/client/Beats.luau`: each shows once in a life what to do next (`profile.Opening.seen`, action `Seen`). Never a pop-up, never a
+word: a pet shows it. She is let go the moment the player jumps or opens a screen. Whoever did it already does not see it.
+
+| Step | Begins when | What the player sees | Ends |
+|---|---|---|---|
+| `friend` | two pets, seat free | the new one runs to the plank, sits, waves, a feather over her | a touch, or she takes the seat after 9 s |
+| `trick` | first flight with a passenger | the ghost thumb on the trick when it is ready | the trick, or the dive |
+| `place` | the jar pays the second place | a pet that has nothing to do sits beside the empty nest and looks from it to the player | bought: she takes the place |
+| `teen` | 80 of 100 kg | she shivers and sparks; grown: Big Mama gets up, is proud, lies down | the first evolution |
+| `jelly` | home from the Lagoon for the first time | 20 s of jelly drops on the ranch | dry again |
+
+The camera (`Look`, near) stays on the guide for 5 s if nobody walks. `Guide` borrows her with `Pets:Borrow`.
+
 **Server** (`src/server`): one throw in a life (`Throw`), a flight with a hand-made course (`src/shared/Climb.luau`) that opens no
 world and sets no record, 240 stars whatever was caught, a staticat of 20 kg. Who already has pets counts as thrown. Leaving in
 the air is a flight that ended well.
@@ -22,8 +37,9 @@ the air is a flight that ended well.
 walks; `Thumb` the ghost hand, 1.5 s after the last input, gone in the frame of the next one. The step after a join comes from the
 save (`Opening:_from`), so leaving anywhere is safe. `UI.Hud:Only` hides every other control.
 
-**Asks of others**: `Ranch:BorrowMama(who) -> body` and `Ranch:MamaBack()`; without them it brings a body of its own.
+**Asks of others**: `Seesaw:Spot(what)`, `Pets:Borrow / GiveBack / Order`; `Ranch:BorrowMama(who) -> body` and `Ranch:MamaBack()`; without them it brings a body of its own.
 
 **Specs**: rules, server, contract; `client_nobody` (nothing is touched), `client_thumb` (a phone), `client_pad`, `client_slow` and
-`client_slow_home` (0.3 s, one call in ten lost), `client_leaving` and `client_leaving_later`. `LOOK=<folder>` writes the times.
-**Pictures**: `opening_first`, `opening_home`.
+`client_slow_home` (0.3 s, one call in ten lost), `client_leaving` and `client_leaving_later`; `client_beats_team` and
+`client_beats_grow` (the steps after it, from a prepared save: `Later.luau`). `LOOK=<folder>` writes the times.
+**Pictures**: `opening_first`, `opening_home`, `opening_beats`.

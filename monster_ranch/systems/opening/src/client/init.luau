@@ -8,6 +8,8 @@
 		feed    only the stars and Feed          jump    and now Jump
 		fly     the kitten's own flight          over    everything is there
 
+	After it: Beats, one thing at a time that a pet shows.
+
 	Every step can be begun with: who left in the middle comes back to the right one (Opening:_from). Every step also goes on by
 	itself for hands that do nothing. Nothing is explained in words.
 
@@ -34,6 +36,7 @@ local shared = Systems.Opening
 local Climb = require(shared.Climb)
 local Config = require(shared.Config)
 
+local Beats = require(script.Beats)
 local First = require(script.First)
 local Look = require(script.Look)
 local Thumb = require(script.Thumb)
@@ -56,7 +59,7 @@ local running, over = Live.Value(false), Live.Value(false)
 local phase, time = "", 0 -- the step, and seconds in it
 local quiet = 0 -- seconds since a finger, key or stick did something
 local held: { [any]: boolean } = {}
-local thumb: any, look: any, first: any, mama: any
+local thumb: any, look: any, first: any, mama: any, beats: any
 local lent = false -- Big Mama is the ranch's
 local pressed: any, letGo = nil, 0 -- the button we press for somebody, and when that ends (seconds of the step)
 local cracked = false -- we saw the egg open, even if the news from the server got lost
@@ -476,6 +479,7 @@ function enter.over()
 	only(nil)
 	leave()
 	over(true)
+	beats = Beats.new(ctx, plot, thumb)
 end
 
 function go(name: string)
@@ -508,6 +512,10 @@ function Opening:_now(): (string, number)
 	return phase, time
 end
 
+function Opening:_beats(): any
+	return beats
+end
+
 -- ─── Life ────────────────────────────────────────────────────────────────────────────
 
 local function step(dt: number)
@@ -517,6 +525,9 @@ local function step(dt: number)
 		during[phase](dt)
 	end
 	look:Step(dt)
+	if beats and not beats.Done then
+		beats:Step(dt)
+	end
 	thumb:Step(dt)
 end
 
@@ -568,11 +579,6 @@ end
 local function open()
 	plot = Sky.plot(ctx.Store:Get("session.Ranch.plot") or 1)
 	Scripts.List[Config.SCRIPT] = Climb
-	local from = Opening:_from()
-	if from == "over" then
-		over(true)
-		return
-	end
 	thumb, look = Thumb.new(ctx), Look.new(ctx)
 	listen()
 	ctx.Cue:Subscribe("Flight.Began", function(plan)
@@ -600,11 +606,14 @@ local function open()
 		if first then
 			first:Release()
 		end
+		if beats then
+			beats:Destroy()
+		end
 		if mama and not lent then
 			mama:Destroy()
 		end
 	end)
-	go(from)
+	go(Opening:_from())
 	ctx:OnStep(step, { name = "Opening" })
 end
 

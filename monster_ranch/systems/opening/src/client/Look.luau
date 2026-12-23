@@ -3,7 +3,8 @@
 	walks or turns the camera. From then on it is theirs, for the rest of the minute.
 
 		local look = Look.new(ctx)
-		look:At(where)      where() -> Vector3?      nil: nothing, the camera goes home
+		look:At(where, near?)   where() -> Vector3?   nil: nothing, the camera goes home
+		                        near: so many studs from it instead of past the shoulder
 		look:Free()         the player has taken the camera
 		look:Step(dt)
 ]]
@@ -17,8 +18,8 @@ function Look.new(ctx: any)
 	return setmetatable({ ctx = ctx, where = nil, camera = nil, free = false }, Look) :: any
 end
 
-function Look:At(where: (() -> Vector3?)?)
-	self.where = where
+function Look:At(where: (() -> Vector3?)?, near: number?)
+	self.where, self.near = where, near
 	if not where then
 		self:_drop()
 	end
@@ -46,6 +47,10 @@ function Look:_take()
 			local away = (me - it) * Vector3.new(1, 0, 1)
 			away = if away.Magnitude < 0.5 then Vector3.zAxis else away.Unit
 			local side = Vector3.new(away.Z, 0, -away.X)
+			if self.near then
+				local close = it + (away + side * 0.35).Unit * self.near + Vector3.new(0, self.near * 0.32, 0)
+				return CFrame.lookAt(close, it + Vector3.new(0, self.near * 0.26, 0)), 58, it
+			end
 			local eye = me + away * 10 + side * 5 + Vector3.new(0, 4, 0)
 			return CFrame.lookAt(eye, it:Lerp(me, 0.2) + Vector3.new(0, 0.4, 0)), 62, it
 		end,

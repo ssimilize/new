@@ -27,6 +27,9 @@ return {
 	POUR = 4, -- seconds it holds the food
 
 	-- The steps after it
+	GLANCE = 5, -- seconds the camera stays on a pet that shows something, if nobody walks
+	SIT = 9, -- seconds the second pet asks for the seat; then she takes it
 	TEEN_NEAR = 0.8, -- share of the kilograms to the next form: she shivers
+	SHIVER = 3.2, -- seconds between two shivers
 	RAIN = 20, -- seconds of jelly drops over the ranch after the first time in the Lagoon
 }
