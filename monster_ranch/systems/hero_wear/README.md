@@ -1,29 +1,83 @@
 # hero_wear: what the player's own hero wears
 
-A piece is one file, `src/shared/Wear/<slot>/<id>.luau`. Names in Spanish and Portuguese: `src/shared/Text.luau`.
-Hand-made so far: the clothes of the first three sets, sewn with `Build/Lay` (one colour drawn over another) and
-`Build/Skirt` (a hem that follows both legs). From 23 Dec 2026 on the owner wants outfits from a system instead, with
-set 1 as its pilot (lane hero-wings): these pieces are the measure to beat, nobody sews a fourth set by hand.
+A piece is one file, `src/shared/Wear/<slot>/<id>.luau`, built by the game's own kit (`packages/Wear`): smooth simple forms,
+and layers drawn on them as a cartoonist does it. No Blender, no picture from the drawing: only measures leave the sheet.
+Names in Spanish and Portuguese: `src/shared/Text.luau`.
 
-| id | slot | set | tier | triangles, cloth + ink | against the drawn sheet |
-|---|---|---|---|---|---|
-| meltaway | top | surge | 3 | 2604 + 2388 | near; sleeves less puffed, tunic narrower at the hem |
-| warmpuffs | bottom | surge | 2 | 1852 + 1788 | the pillows are clearly slimmer than drawn; seat in the tunic's colour on purpose |
-| puddleboots | shoes | surge | 2 | 1220 + 1304 | near |
-| dripcuffs | gloves | surge | 1 | 480 + 464 | near; the drawing is one smooth roll |
-| catnapcoat | top | shadowking | 4 | 2762 + 2730 | near; at the limit of 5500, smaller buttons and collar |
-| longshadow | bottom | shadowking | 2 | 1451 + 1487 | near; a little lighter than drawn, crown buckle added |
-| crowntoes | shoes | shadowking | 3 | 1124 + 1148 | cap cut like a crown, plain in the drawing |
-| breezewrap | top | paperwind | 3 | 2540 + 2580 | near; bare rim of the shoulder left out |
-| billows | bottom | paperwind | 2 | 1632 + 1752 | near |
-| softsteps | shoes | paperwind | 2 | 1044 + 1072 | shaft higher than drawn |
-| windbands | gloves | paperwind | 1 | 528 + 528 | near |
+## From a drawing to an outfit
 
-Learned on them:
+`<set>` is the name in `design/hero/sets.json`; its sheet shows her from the front, three quarters, the side and the back.
 
-- Look from the flight camera (`lune run systems/hero_wings/tools/back <set> flight <name>`) at every bottom. Pale trousers
-  with a middle seam look like skin from behind: the seat then takes a stronger colour of the set.
+1. **Number the drawing.** `python systems/hero_wear/tools/cells.py <set>` writes `build/tailor/<set>/cells.png`: every area
+   between ink lines has a number. (A scarf hides the chin? Write `[sheet] eyes = <pixel row of the eyes>` in
+   `patterns/<set>.toml`.)
+2. **Measure.** `python systems/hero_wear/tools/cells.py <set> back:3,17 side:24` prints how far these areas reach, height
+   by height, already in studs of her size. Those rows are the rows of `Field.column`, `Skirt.make` and `Loft.make`.
+3. **Only for wavy lines** (icing, wax, scallops, flames): name the areas in `patterns/<set>.toml` as in `surge.toml`, then
+   `fit.py <set>` and `pattern.py <set>`. That writes `src/shared/Patterns/<set>.luau`; `Build/Pattern` turns each line into a
+   rule. Straight cloth needs none of this: a border is a line between two points.
+4. **Sew** the pieces from the parts below.
+5. **Look.** `WIDE=2000 sh systems/hero_wings/tools/see.sh <set> wear` lays the sheet over the model, close. Then `sheet`,
+   `poses`, `flight`, `far`, and `INK=gold` / `INK=neon` in front of `sheet`. Edges large:
+   `python systems/hero_wear/tools/zoom.py build/shots/hw_<set>_wear.png 60,560 1210,560`.
+6. **Count.** `lune run systems/hero_wear/tools/count <set>`: near at most 5500 for a top, 4500 trousers, 3500 shoes, 1800
+   gloves, a third of that from afar. Then `lune run scripts/test -- hero/pieces_1 .. hero/pieces_8`.
+
+Set 1 took long, the tools and parts were made on it. Set 3, the second one, took **15 minutes** from the empty file to four
+pieces and mended pinwheels, and three new parts were made on the way. Then somebody who did not make it looked at it beside
+the sheet; what that found took less than 15 minutes more, for both sets. My guess for the others: half an hour a set, more
+where there is armour or fur, which nobody has tried this way yet.
+
+| part (`src/shared/Build`) | for |
+|---|---|
+| `Arm` | trunk, sleeves and the one even line around the armhole |
+| `Skirt` | everything open below: skirts, tunics, coat tails; `hem` cuts it to shape |
+| `Hem` | a lower edge given as a few places; borders of even width around its corners |
+| `Ribbon` | ends of sashes, bows, scarves: flat, cut off askew, with their line |
+| `Lay` | layers: a colour over another with its ink and shade; `Lay.tone` is the shade the sheets use |
+| `Pattern` | wavy cut lines measured from the sheet |
+
+## What went wrong before, so that it does not again
+
+- **Ink.** 0.034 to 0.036, one hull for a piece. Where cloth ends on skin or on other cloth no hull shows: paint the line there.
+  The line under a hem is the hull of the inner wall: a thin wall (0.03), and what is below stays 0.04 inside of it.
+- **One thing under another.** What lies below must be smaller than what lies over it by its own ink (0.034) and a little.
+- **Legs.** Shoes are made where they are worn: `on = "leg", at = w.Figure.bind("righthip"):Inverse(), bind = "limb"`. Trousers:
+  `pair = true, bind = "half"`. Long skirts: `Skirt.bind`. Short tails close to trousers: `bind = "body"`, or the trousers
+  come through when she crouches.
+- **What everybody wears below** (blue shirt, shorts) looks out where a piece is slim: `w:Cover` a little wider than the cloth.
+  It takes skin away too: never above y 3.1 (her chin).
+- **Trousers in the colour of skin** get back pockets drawn by the kit, for the flight. Under a tunic their tips peep out:
+  `seat = "own"` and pockets of one's own, higher up.
+- **A skirt's inner wall** has fewer rows than the outer one, so it follows her legs differently: rows of it near the waist came
+  through the front as a black band when she flew. It begins low (`inner = { 7, 9, 11 }`), and `poses` shows it at once.
+- **A strap that lies on cloth** (cords, belts of a back piece) keeps its own ink clear of it: its middle one radius and 0.04
+  farther out than the cloth, or its line breaks up.
+- **Too many triangles.** Thin what is flat (`thin = 1.7` in `w:Put`) and the inner wall of a skirt (`inner`), never the number of
+  sides at a wavy hem: that shows at once.
+- From afar nothing small is drawn: no ink for what is left out (`w.far`), no outline for cuffs (`far = false` in `w:Put`).
 - Rules of `Cut` are asked in the piece's own space, `tones.drawn` in the hero's: `Lay.own` turns one into the other.
 - Paint lies on the rounded skin, a little outside a coarse net: a small button on a cuff needs 0.04 more radius.
-- A net that hangs between both legs is bound with `Skirt.bind`, never with "body": it tears otherwise.
-- No outline in the fold of an armpit (`line` as a function, 0 there), and a plain number from afar.
+
+## The pieces
+
+| id | slot | set | tier | triangles, cloth + ink | made |
+|---|---|---|---|---|---|
+| meltaway | top | surge | 3 | 2852 + 2592 | from measures; waves from the pattern |
+| warmpuffs | bottom | surge | 2 | 2212 + 2276 | from measures; seat in the colour of the tunic, own pockets |
+| puddleboots | shoes | surge | 2 | 996 + 1116 | from measures; waves from the pattern |
+| dripcuffs | gloves | surge | 1 | 832 + 808 | from measures |
+| breezewrap | top | paperwind | 3 | 2736 + 2666 | from measures |
+| billows | bottom | paperwind | 2 | 2032 + 2064 | from measures |
+| softsteps | shoes | paperwind | 2 | 852 + 944 | from measures; a pinwheel on each sole |
+| windbands | gloves | paperwind | 1 | 936 + 796 | from measures |
+| catnapcoat | top | shadowking | 4 | 2762 + 2730 | by eye, still to be measured |
+| longshadow | bottom | shadowking | 2 | 1451 + 1487 | by eye, still to be measured |
+| crowntoes | shoes | shadowking | 3 | 1124 + 1148 | by eye, still to be measured |
+
+Beside their drawings: `preview/surge.jpg`, `preview/paperwind.jpg`; flying: `preview/surge_flight.jpg`,
+`preview/paperwind_flight.jpg`. Known and left: when she crouches or kneels, the hem of a tunic and the leg below it cut into
+each other a little.
+
+A whole set is one picture of 1024 pixels, made in the game when the hero is dressed: no upload, no file but the code. The
+numbers of the waves are 22 KB for set 1, none for set 3.

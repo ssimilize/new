@@ -272,6 +272,8 @@ return {
 		"sixwings",
 		"streamcat",
 		"tinyterror",
+		"lanternmoth",
+		"moonwitch",
 	},
 	entrance = {
 		"surge",
@@ -284,6 +286,8 @@ return {
 		"sixwings",
 		"streamcat",
 		"tinyterror",
+		"lanternmoth",
+		"moonwitch",
 	},
 	awakening = {
 		"starstorm",
@@ -297,6 +301,8 @@ return {
 		"sixwings",
 		"streamcat",
 		"tinyterror",
+		"lanternmoth",
+		"moonwitch",
 	},
 	pose = { "star", "cheer", "wave", "power", "float", "gather" },
 	idle = { "stand" },

@@ -5,7 +5,8 @@
 	tip, as one draws it.
 
 		Flame.put(w, { at = Vector3 (its middle, a third up), high, wide, lean = studs its tip goes aside, turn = degrees,
-		               rim, middle, core = colours, seed }, options of w:Put)
+		               rim, middle, core = colours, seed,
+		               full = true: the light fills the drop below, only the tip is deep }, options of w:Put)
 ]]
 local Shape = require(game:GetService("ReplicatedStorage").Packages.Shape)
 
@@ -96,10 +97,15 @@ function Flame.put(w: Any, o: Any, options: Any)
 		ink:Flip()
 		put(ink, { finish = "ink", line = false })
 	end
-	local inner = drop(0.05, 0.76, 0.8, 0, o.middle, true)
+	local inner = if o.full
+		then drop(0.03, 0.74, 0.9, 0, o.middle, true)
+		else drop(0.05, 0.76, 0.8, 0, o.middle, true)
 	inner:Flip()
 	put(inner, { line = false })
-	put(drop(0.09, 0.56, 0.58, 0, o.core, true), { line = false })
+	put(
+		if o.full then drop(0.05, 0.5, 0.76, 0, o.core, true) else drop(0.09, 0.56, 0.58, 0, o.core, true),
+		{ line = false }
+	)
 end
 
 return Flame

@@ -13,12 +13,17 @@ for v in "${@:-sheet}"; do
       echo "FAILED $look $v"; echo "$said" | head -${LINES_OF:-14}
       exit
     fi
+    echo "$said" | grep FAILED
     echo "$said" | tail -2
     set_=$(echo "$look" | sed 's/[+-].*//')
     if [ "$v" = sheet ] && [ -f "art/hero/sets/${SHEET:-$set_}.jpg" ]; then
       rm -f "build/shots/hw_${tag}_beside.png"
       python systems/hero_wings/tools/beside.py "${SHEET:-$set_}" "$p" "hw_${tag}_beside" >/dev/null
       p="build/shots/hw_${tag}_beside.png"
+    fi
+    if [ "$v" = wear ] && [ -f "build/tailor/${SHEET:-$set_}/cells.json" ]; then
+      python systems/hero_wear/tools/beside.py "${SHEET:-$set_}" "$p"
+      p="build/tailor/${SHEET:-$set_}/worn.png"
     fi
     python tools/look.py "$p" --wide "${WIDE:-1500}" --out "${tag}_$v"
   ) &

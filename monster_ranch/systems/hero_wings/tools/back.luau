@@ -13,6 +13,7 @@
 	        rest     eight moments of standing still, from behind (seconds: how long)
 	        back     large, from behind, from the side, from above and from below
 	        far      the version for others, front and back
+	        wear     the clothes alone, large (systems/hero_wear/tools/beside.py lays the sheet above it)
 	SKY=toon|moon|clay|paper   TALL=7: studs from below to above in sheet and rest   INK=gold|neon   NEAR=27: opening of the camera in flight and beat
 ]]
 local fs = require("@lune/fs")
@@ -30,7 +31,9 @@ local Figure = Wear.Figure
 local rad = math.rad
 
 local name, set, out =
-	process.args[1] or "surge", process.args[2] or "sheet", process.args[3] or "hw_" .. (process.args[2] or "sheet")
+	process.args[1] or "surge",
+	process.args[2] or "sheet",
+	process.args[3] or "hw_" .. (process.args[2] or "sheet")
 local seconds = tonumber(process.args[4])
 
 local SKIES = {
@@ -91,7 +94,8 @@ if Palettes[words[1]] then
 		end
 	end
 else
-	look = table.clone(Loader.get("Systems.Hero.Looks")[words[1]] or error("there is no look " .. words[1], 0))
+	look =
+		table.clone(Loader.get("Systems.Hero.Looks")[words[1]] or error("there is no look " .. words[1], 0))
 	look.pieces = table.clone(look.pieces)
 end
 for i = 2, #words do
@@ -109,14 +113,35 @@ end
 look.awake = process.env.AWAKE ~= nil
 -- The two sets of colours every piece must stand: white with gold, black with neon.
 if process.env.INK == "gold" then
-	look.colours = { skin = 0xF3C9A5, hair = 0xFFFDF6, tip = 0xF2C04A, main = 0xFFFDF6, second = 0xEFE6D2, accent = 0xF2C04A, metal = 0xF2C04A, glow = 0xFFE58A }
+	look.colours = {
+		skin = 0xF3C9A5,
+		hair = 0xFFFDF6,
+		tip = 0xF2C04A,
+		main = 0xFFFDF6,
+		second = 0xEFE6D2,
+		accent = 0xF2C04A,
+		metal = 0xF2C04A,
+		glow = 0xFFE58A,
+	}
 elseif process.env.INK == "neon" then
-	look.colours = { skin = 0xC98D6B, hair = 0x17181F, tip = 0x19F0C8, main = 0x17181F, second = 0x2B2D3A, accent = 0x19F0C8, metal = 0xFF3FA4, glow = 0xFF3FA4 }
+	look.colours = {
+		skin = 0xC98D6B,
+		hair = 0x17181F,
+		tip = 0x19F0C8,
+		main = 0x17181F,
+		second = 0x2B2D3A,
+		accent = 0x19F0C8,
+		metal = 0xFF3FA4,
+		glow = 0xFF3FA4,
+	}
 end
 
 local began = os.clock()
 local far = set == "far"
 local hero = Wear.dress(look, piece, far)
+for _, why in hero.failed or {} do
+	print("FAILED " .. why)
+end
 local mine = {}
 for _, one in hero.pieces do
 	for _, path in look.pieces do
@@ -179,7 +204,10 @@ local function live(poses: { any }?, way: (number) -> any, wind: any): (any, any
 end
 
 local function orbit(at: any, yaw: number, up: number, far_: number): any
-	return CFrame.new(at) * CFrame.Angles(0, rad(yaw), 0) * CFrame.Angles(rad(-up), 0, 0) * CFrame.new(0, 0, far_)
+	return CFrame.new(at)
+		* CFrame.Angles(0, rad(yaw), 0)
+		* CFrame.Angles(rad(-up), 0, 0)
+		* CFrame.new(0, 0, far_)
 end
 local function away(tall: number, fov: number): number
 	return tall / 2 / math.tan(rad(fov / 2))
@@ -247,6 +275,10 @@ local views, columns = {}, 4
 local near = tonumber(process.env.NEAR) or 27
 if set == "sheet" or set == "far" then
 	views = { still(180), still(145), still(90), still(0) }
+elseif set == "wear" then
+	for i, yaw in { 180, 145, 90, 0 } do
+		views[i] = still(yaw, { tall = 3.4, wide = 525, high = 800, up = 0, at = V3.new(0, 1.7, 0) })
+	end
 elseif set == "back" then
 	local o = { tall = 4.6, wide = 520, high = 520, at = V3.new(0, 2.9, 0) }
 	local function with(more: any): any
@@ -280,13 +312,25 @@ elseif set == "phone" then
 	columns = 2
 elseif set == "beat" then
 	for i = 0, 7 do
-		table.insert(views, flight(process.env.POSE or "fly", 50, 1.2 + i * (seconds or 1.12) / 8, process.env.SKY or "toon", near))
+		table.insert(
+			views,
+			flight(
+				process.env.POSE or "fly",
+				50,
+				1.2 + i * (seconds or 1.12) / 8,
+				process.env.SKY or "toon",
+				near
+			)
+		)
 	end
 elseif set == "rest" then
 	for i = 0, 7 do
 		table.insert(
 			views,
-			still(tonumber(process.env.YAW) or 0, { after = 1 + i * (seconds or 4) / 8, pose = process.env.POSE or "stand" })
+			still(
+				tonumber(process.env.YAW) or 0,
+				{ after = 1 + i * (seconds or 4) / 8, pose = process.env.POSE or "stand" }
+			)
 		)
 	end
 elseif set == "poses" then
@@ -307,7 +351,15 @@ elseif set == "poses" then
 	for _, one in list do
 		table.insert(
 			views,
-			still(one[2], { pose = one[1], wind = one[3], tall = 8.6, wide = 400, high = 440, at = V3.new(0, 3.1, 0), after = 1.4 })
+			still(one[2], {
+				pose = one[1],
+				wind = one[3],
+				tall = 8.6,
+				wide = 400,
+				high = 440,
+				at = V3.new(0, 3.1, 0),
+				after = 1.4,
+			})
 		)
 	end
 else

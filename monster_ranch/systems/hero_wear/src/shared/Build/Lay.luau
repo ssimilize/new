@@ -7,6 +7,8 @@
 		Lay.on(w, shape, field, colour, line?)    paints it: field above 0 inside, a distance in studs
 		Lay.shade(field, more?) -> drawn          for `tones`: the shade of the layer and under it; more = the shade of the rest
 		Lay.tinted(w) -> tint                     for `tones`: light colours get a lighter shade than the kit gives them
+		Lay.tone(colour) -> colour                for `tones.tint`: the shade as the set sheets paint it: warm for cream, cool for white and mint
+		Lay.seam(w, { at, wide, front, back, x, z, high }, options)   a thin ring of ink where cloth ends on her skin
 		Lay.own(w, "arm" | "leg", drawn)          shade is asked in the space of the hero, cuts in that of the limb: this turns
 		                                          a function of the limb into one the shade understands
 		Lay.join(k, a, b, ...)                    several fields above 0 inside, with a fillet where they meet
@@ -55,6 +57,46 @@ function Lay.tinted(w: Any): (number) -> number
 	return function(colour)
 		return Cut.shade(colour, if bright(colour) > 0.78 then 0.55 else 1)
 	end
+end
+
+-- Measured on the sheets: { of pale cloth }, { of deep cloth }, each red, green, blue: what is left of them in the shade.
+local WARM = { { 0.925, 0.875, 0.835 }, { 0.8, 0.745, 0.84 } } -- cream to sand, wine to deeper wine
+local PLAIN = { { 0.905, 0.9, 0.95 }, { 0.78, 0.76, 0.84 } } -- white to a cool grey
+local COLD = { { 0.78, 0.885, 0.87 }, { 0.73, 0.79, 0.84 } } -- mint, pine, sky
+function Lay.tone(value: number): number
+	local rgb = { value // 65536, value // 256 % 256, value % 256 }
+	local pale = math.clamp(((0.3 * rgb[1] + 0.59 * rgb[2] + 0.11 * rgb[3]) / 255 - 0.35) / 0.3, 0, 1)
+	pale = pale * pale * (3 - 2 * pale)
+	local warm = math.clamp((rgb[1] - rgb[3]) / 255 / 0.13, -1, 1)
+	local way, much = if warm > 0 then WARM else COLD, abs(warm)
+	local out = 0
+	for i = 1, 3 do
+		local plain = PLAIN[2][i] + (PLAIN[1][i] - PLAIN[2][i]) * pale
+		local own = way[2][i] + (way[1][i] - way[2][i]) * pale
+		out = out * 256 + math.floor(rgb[i] * (plain + (own - plain) * much) + 0.5)
+	end
+	return out
+end
+
+function Lay.seam(w: Any, row: { number }, options: Any)
+	if w.far then
+		return
+	end
+	local y, wide, front, back, x, z, high = unpack(row)
+	local ring = w.Loft.make(
+		{ { y, wide, front, back, x, z }, { y + (high or 0.036), wide, front, back, x, z } },
+		{
+			sides = options.sides or 20,
+			bottom = false,
+			top = false,
+			colour = w.ink,
+		}
+	)
+	options.sides = nil
+	options.line = false
+	options.name = options.name or "seam"
+	options.tones = false
+	w:Put(ring, options)
 end
 
 function Lay.own(w: Any, limb: string, drawn: Rule): Rule

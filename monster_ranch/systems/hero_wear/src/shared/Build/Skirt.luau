@@ -3,10 +3,15 @@
 	Skirt: cloth that hangs around the hips and is open below: tunics, skirts, coat tails. Two walls, so that one sees its inside.
 
 		Skirt.make(w, { rows = { { y, wide, front, back } } from above to below, sides, folds = { many, deep },
-		                lift = fn(degrees, i), colour, inside, thick, from, to }) -> Shape, Field
+		                lift = fn(degrees, i) or hem = Hem, colour, inside, thick, from, to }) -> Shape, Field
+			inner = { .., n }: the rows the inner wall has too; it may begin low, nobody sees it farther up. What lies between two
+			of them follows her legs less than the outer wall, and comes through it
+			hem: the edge as places read off the sheet; the cloth keeps the width of rows at every height
 			folds: so many waves, as deep as that share of the radius at the hem, none at the top. lift: for row i of rows
 			the Field is the outer wall as a full body: for what lies on it
-		Skirt.bind(w, top, hem) -> bind      hangs from the hips and goes with both legs, softly: in front each pulls half
+		Skirt.bind(w, top, hem) -> bind      hangs from the hips and goes with both legs, softly: in front each pulls half. For
+		                                     long skirts. Short tails that lie close on trousers take bind = "body", as the
+		                                     trousers do, or these come through when she crouches
 		Skirt.inside(x, z, a, c)             true on the inner wall: for the rules of a painting
 ]]
 type Any = any
@@ -19,7 +24,7 @@ function Skirt.make(w: Any, o: Any): (Any, Any)
 	-- A loft runs from below to above: down the inside is up the outside. The inside needs fewer rows.
 	local inner = {}
 	for i = 1, n do
-		if i == 1 or i == n or i % 3 == 0 then
+		if if o.inner then table.find(o.inner, i) else i == 1 or i == n or i % 3 == 0 then
 			local r = o.rows[i]
 			table.insert(inner, i)
 			table.insert(
@@ -41,6 +46,20 @@ function Skirt.make(w: Any, o: Any): (Any, Any)
 		many, deep = o.folds[1], o.folds[2]
 	end
 	local inside = o.inside or w.Cut.shade(o.colour, 1.5)
+	-- With a hem of its own: how far the cloth stands out where it really hangs, against its row.
+	local lift = if o.hem then o.hem.lift(o.rows) else o.lift
+	local function reach(degrees: number, y: number): number
+		local i = 2
+		while i < n and o.rows[i][1] > y do
+			i += 1
+		end
+		local p, q = o.rows[i - 1], o.rows[i]
+		local t = math.clamp((p[1] - y) / (p[1] - q[1]), 0, 1)
+		local s, c = math.sin(math.rad(degrees)), math.cos(math.rad(degrees))
+		local k = if c > 0 then 3 else 4
+		local wide, far = p[2] + (q[2] - p[2]) * t, p[k] + (q[k] - p[k]) * t
+		return 1 / math.sqrt((s / wide) ^ 2 + (c / far) ^ 2)
+	end
 	local shape = w.Loft.make(rows, {
 		sides = o.sides or 40,
 		from = o.from,
@@ -55,11 +74,15 @@ function Skirt.make(w: Any, o: Any): (Any, Any)
 				local r = o.rows[which(row)]
 				out *= r[3] / (r[3] - thick)
 			end
+			if o.hem then
+				local y = o.rows[which(row)][1]
+				out *= reach(degrees, y + lift(degrees, which(row))) / reach(degrees, y)
+			end
 			return out
 		end,
-		lift = if o.lift
+		lift = if lift
 			then function(degrees, row)
-				return o.lift(degrees, which(row))
+				return lift(degrees, which(row))
 			end
 			else nil,
 		colour = function(row)

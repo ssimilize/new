@@ -1,0 +1,5 @@
+# Set 3, Paper Wind. Which cells of build/tailor/paperwind/cells.png are which cloth, and how each cloth is sewn.
+set = "paperwind"
+
+[sheet]
+eyes = 569

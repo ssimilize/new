@@ -1,6 +1,8 @@
 --!native
--- Soft Steps: quiet shoes with a split toe and a mint sole; a pinwheel turns under each of them.
+-- Soft Steps: quiet round shoes on a mint sole; a pinwheel turns under each of them.
 local Lay = require(script.Parent.Parent.Parent.Build.Lay)
+
+local INK = 0.034
 
 return {
 	id = "softsteps",
@@ -10,74 +12,66 @@ return {
 	tier = 2,
 	channels = { "second", "tip", "main", "accent" },
 	make = function(w)
-		local Field, Loft, Cut = w.Field, w.Loft, w.Cut
+		local Field, Cut = w.Field, w.Cut
 		local c = w.colours
-		local g = -1.8
-		local shoe = Field.both(
-			0.03,
-			Field.join(
-				0.1,
-				Field.rod({ 0.01, g + 0.43, 0.03 }, { 0.01, g + 0.26, 0.05 }, 0.245, 0.255),
-				Field.egg(0.01, g + 0.21, 0.07, 0.275, 0.22, 0.29),
-				Field.egg(0.02, g + 0.22, -0.26, 0.305, 0.24, 0.355)
-			),
-			Field.plane(0, -1, 0, -(g + 0.1))
-		)
+		local X = 0.312
+		local shoe = Field.column({
+			{ 0.02, 0.235, 0.46, 0.35, X, 0, 2.3 },
+			{ 0.1, 0.28, 0.53, 0.42, X, 0, 2.35 },
+			{ 0.21, 0.296, 0.56, 0.45, X, 0, 2.35 },
+			{ 0.31, 0.286, 0.54, 0.435, X, 0, 2.3 },
+			{ 0.38, 0.268, 0.49, 0.415, X, 0, 2.2 },
+			{ 0.44, 0.258, 0.41, 0.38, X, 0, 2.1 },
+			{ 0.49, 0.25, 0.3, 0.33, X, 0, 2.05 },
+			{ 0.53, 0.24, 0.265, 0.285, X },
+		}, 0.075)
 		local upper = w.Skin.over(
 			shoe,
-			{ -0.38, g + 0.06, -0.68, 0.4, g + 0.75, 0.42 },
-			0.11,
+			{ X - 0.42, -0.02, -0.72, X + 0.42, 0.7, 0.6 },
+			0.1,
 			{ colour = c.second, net = if w.far then nil else 1 }
 		)
-		-- The split between the big toe (inside) and the others.
-		Cut.line(upper, function(x, _, z)
-			return if z < -0.36
-				then x + 0.075 + 0.12 * (z + 0.4)
-				else math.sqrt((x + 0.07) ^ 2 + (z + 0.36) ^ 2)
-		end, 0.026, w.ink)
-		w:Put(upper, {
-			name = "shoe",
-			on = "leg",
-			bind = "limb",
-			tones = {
-				drawn = Lay.own(w, "leg", function(x: number, y: number, z: number): number
-					return math.max(-x - 0.18 - 0.25 * math.max(0, -z - 0.2), g + 0.15 - y)
-				end),
-			},
-		})
-		w:Cover(Field.pair(Field.put(shoe, w.Figure.bind("righthip"))))
-		local sole = Loft.make({
-			{ g, 0.26, 0.55, 0.32, 0.012, 0, 2.3 },
-			{ g + 0.035, 0.3, 0.605, 0.36, 0.012, 0, 2.3 },
-			{ g + 0.14, 0.315, 0.63, 0.365, 0.012, 0, 2.3 },
-			{ g + 0.175, 0.29, 0.605, 0.34, 0.012, 0, 2.3 },
-		}, {
-			sides = 26,
-			top = false,
-			colour = c.tip,
-			lift = function(degrees, row)
-				local front = math.max(0, math.cos(math.rad(degrees)))
-				return if row == 1 then 0.04 * front ^ 4 elseif row > 2 then 0.05 * front ^ 2 else 0
-			end,
-		})
+		Cut.split(upper, function(_, y, z)
+			return 0.215 + 0.045 * math.min(1, math.abs(z + 0.02) / 0.5) ^ 2 - y
+		end, c.tip)
+		-- The bands of the trousers come out of it: its line, all around.
+		Cut.split(upper, function(_, y, z)
+			return y - 0.488 + 0.02 * z
+		end, w.ink)
 		-- The pinwheel: four blades, each a half drop that leans the same way.
-		local R = 0.2
+		local R = 0.21
 		for i = 0, 3 do
 			local a = math.rad(i * 90 + 20)
 			local s, k = math.sin(a), math.cos(a)
-			Cut.split(sole, function(x: number, y: number, z: number): number
-				if y > g + 0.045 then
+			Cut.split(upper, function(x: number, y: number, z: number): number
+				if y > 0.045 then
 					return -1
 				end
-				x, z = x - 0.012, z + 0.08
+				x, z = x - X, z + 0.06
 				local u, v = x * k + z * s, -x * s + z * k -- along the blade, beside it
 				return math.min(
 					v,
-					R * 0.62 * math.sqrt(math.max(0, 1 - (u / R - 0.02) ^ 2)) * (u / R) ^ 0.6 - v,
+					R * 0.62 * math.sqrt(math.max(0, 1 - (u / R - 0.02) ^ 2)) * math.max(u / R, 0) ^ 0.6 - v,
 					u
 				)
 			end, if i % 2 == 0 then c.accent else c.main)
 		end
-		w:Put(sole, { name = "sole", on = "leg", bind = "limb" })
+		w:Put(upper, {
+			name = "shoe",
+			-- Made where it is worn, tied to her leg.
+			on = "leg",
+			at = w.Figure.bind("righthip"):Inverse(),
+			bind = "limb",
+			line = INK,
+			tones = {
+				tint = Lay.tone,
+				drawn = function(x: number, y: number, z: number): number
+					return if y < 0.05
+						then -1
+						else math.max(0.085 - y, 0.09 - x - 0.25 * math.max(0, -z - 0.2))
+				end,
+			},
+		})
+		w:Cover(Field.pair(Field.grow(shoe, 0.03)))
 	end,
 }
