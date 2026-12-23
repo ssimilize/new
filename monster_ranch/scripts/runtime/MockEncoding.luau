@@ -42,6 +42,8 @@ local function contentSize(frame: string): number
 	return (string.unpack(if flag == 2 then "<I4" else "<I8", frame, at))
 end
 
+MockEncoding.Busy = 0
+
 function MockEncoding.unzstd(frame: string): string
 	assert(string.sub(frame, 1, 4) == "\x28\xB5\x2F\xFD", "not a zstd frame")
 	local size = contentSize(frame)
@@ -55,7 +57,12 @@ function MockEncoding.unzstd(frame: string): string
 		.. chunk("PROP", plainFrame(head) .. frame, #head + size)
 		.. chunk("PRNT", "\0" .. u32(1) .. string.pack(">I4", 0) .. string.pack(">I4", 1))
 		.. chunk("END\0", "</roblox>")
-	return (roblox.deserializeModel(file)[1] :: any).Value
+	-- Lune does this beside us: our thread rests, and whoever drives it must wait for Lune, not for the game.
+	MockEncoding.Busy += 1
+	local ok, model = pcall(roblox.deserializeModel, file)
+	MockEncoding.Busy -= 1
+	assert(ok, tostring(model))
+	return (model[1] :: any).Value
 end
 
 -- Two characters at a time: 12 bits.

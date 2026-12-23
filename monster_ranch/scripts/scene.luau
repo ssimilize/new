@@ -12,6 +12,7 @@ local luau = require("@lune/luau")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
+local task = require("@lune/task")
 
 local Loader = require("./runtime/Loader")
 
@@ -24,6 +25,7 @@ Loader.init(ROOT)
 local ClientHarness = require("./runtime/ClientHarness")
 local Dump = require("./lib/scene_dump")
 local Live = require("./lib/scene_live")
+local MockEncoding = require("./runtime/MockEncoding")
 local RobloxMock = require("./runtime/RobloxMock")
 local TestKernel = require("./runtime/TestKernel")
 
@@ -318,6 +320,8 @@ local function main()
 			waited = 0
 			frames(now.seconds, now.dt)
 			ok, err = coroutine.resume(now.thread)
+		elseif MockEncoding.Busy > 0 then
+			task.wait() -- Lune unpacks a body and goes on with the scene by itself
 		else
 			-- The scene waits for the game itself (task.wait, a signal, ...).
 			frames(FRAME, FRAME)
