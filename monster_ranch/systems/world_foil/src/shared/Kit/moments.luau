@@ -41,7 +41,7 @@ return {
 			end
 			-- The hub: a star that enjoys all this.
 			local hub =
-				Shape.slab(Shape.Outline.star(8, 21, 14), 4, { puff = 5, rings = 1, colour = Tin.GOLD })
+				Shape.slab(Shape.Outline.star(8, 21, 14), 4, { puff = 5, rings = 1, colour = 0xFFE27A })
 			local face = Tin.face(Shape, hub, { y = 2.6, apart = 5, size = 5.4, mouth = "laugh", low = 5.6 })
 			wheel:Add(hub, 0, 0, 3)
 			return Tin.with(
@@ -210,8 +210,8 @@ return {
 			face = Shape.new()
 			for side = -1, 1, 2 do
 				local bump = Shape.ball(Vector3.new(13, 15, 9), 2):Paint(Tin.VIOLET)
-				diva:Add(bump, side * 8, 31, 0)
-				face:Add(Tin.eye(Shape, 10, side, {}), side * 8, 32, 5.4)
+				diva:Add(bump, side * 8, 34, 10)
+				face:Add(Tin.eye(Shape, 10, side, {}), side * 8, 35, 15)
 				face:Add(Tin.disc(Shape, 3, 2.2, Tin.INK, 8):Turn(-46, 0, 0), side * 5, 28, 21.4)
 				face:Add(Tin.disc(Shape, 6, 3.6, 0xFF7FB6, 8):Turn(-10, side * 40, 0), side * 11.6, 23.4, 20)
 				diva:Add(Shape.ball(Vector3.new(6, 7, 3), 2):Paint(0xFF9ACB), side * 13, 31, -8)
@@ -228,10 +228,10 @@ return {
 			end
 			-- A tiara, a string of pearls as big as footballs.
 			diva:Add(
-				Shape.slab(Shape.Outline.star(5, 7, 3.4), 0.8, { puff = 1.4, rings = 1, colour = Tin.GOLD }),
+				Shape.slab(Shape.Outline.star(5, 9, 4.4), 0.8, { puff = 1.4, rings = 1, colour = Tin.GOLD }),
 				0,
-				36,
-				-4
+				46,
+				4
 			)
 			local lamps = {}
 			for i = 0, 14 do

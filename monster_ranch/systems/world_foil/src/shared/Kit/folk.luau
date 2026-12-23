@@ -234,15 +234,15 @@ return {
 			{ 6.4, 8 },
 			{ 5.6, 5 },
 			{ 0, 5 },
-		}, { sides = 18, colour = Tin.LIME, soft = 45 })
+		}, { sides = 18, colour = 0xFFFFFF, soft = 45 })
 		cup:Split(function(_, y)
 			return 1 - math.abs(y - 6)
-		end, 0xFFFFFF)
+		end, 0xC9A8FF)
 		cup:Add(
 			Shape.tube(
 				{ { 6.6, 6.6, 0 }, { 9.6, 6.4, 0 }, { 9, 3.4, 0 }, { 6, 3, 0 } },
 				0.6,
-				{ sides = 5, smooth = 2, colour = Tin.LIME }
+				{ sides = 5, smooth = 2, colour = 0xFFFFFF }
 			)
 		)
 		cup:Add(

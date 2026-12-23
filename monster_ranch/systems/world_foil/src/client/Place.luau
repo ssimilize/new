@@ -23,7 +23,7 @@ local GONE, BACK = 2.6, 9 -- seconds in the air, until it dares to come home
 local function colour(hex: number): Color3
 	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
 end
-local TONES = { 0xFFFFFF, 0xFFD9F0, 0xD9F6FF, 0xFFF3C4 }
+local TONES = { 0xFFFFFF, 0xFF9AD6, 0x8FE6FF, 0xFFE07A }
 
 local function tower(place: Any)
 	place:Put("foil/foot", place:At(0, 0.5, 0), { shadow = false })
@@ -154,7 +154,7 @@ end
 
 local function far(place: Any)
 	local rng = place.Rng
-	local count = place:Few(12)
+	local count = place:Few(11)
 	for index = 1, count do
 		local share, angle = 0.05 + (index - 0.5) / count * 0.9, index * 0.382 + 0.27
 		local kind = index % 6
@@ -203,7 +203,7 @@ local function far(place: Any)
 		})
 	end
 	-- Streets of lamps from booth to booth.
-	for index = 1, place:Few(6) do
+	for index = 1, place:Few(5) do
 		place:Put(
 			"foil/garland",
 			place:At(0.08 + index * 0.14, index * 0.382 + 0.44, 322)

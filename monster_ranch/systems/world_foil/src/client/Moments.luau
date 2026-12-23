@@ -50,7 +50,7 @@ local wheel = {
 		data.wheel = place:Put("foil/wheel", data.hub, { shadow = false })
 		data.cabins = {}
 		local names = { "foil/head_cat", "foil/head_bear", "foil/head_bunny" }
-		for index = 1, place:Few(12) do
+		for index = 1, 9 do
 			data.cabins[index] = place:Put(names[index % 3 + 1], data.hub, { shadow = false, scale = 0.85 })
 		end
 		-- The cabins look at whoever comes.
@@ -65,7 +65,7 @@ local wheel = {
 		data.wheel:PivotTo(data.hub * CFrame.Angles(0, 0, turn))
 		for index, cabin in data.cabins do
 			local a = turn + index / #data.cabins * TAU
-			local spot = (data.hub * CFrame.new(math.cos(a) * 88, math.sin(a) * 88, 0)).Position
+			local spot = (data.hub * CFrame.new(math.cos(a) * 88, math.sin(a) * 88, 11)).Position
 			cabin:PivotTo(
 				CFrame.new(spot)
 					* data.face
@@ -184,6 +184,8 @@ local train = {
 				car:PivotTo(
 					data.rail(math.max(s, -REACH + 70 - index * 13))
 						* CFrame.new(0, 0.6 + 0.5 * math.abs(math.sin(beat * math.pi + index)), 0)
+						-- They sit backwards: that is much worse, and one sees them scream.
+						* CFrame.Angles(0, math.pi, 0)
 				)
 			else
 				-- Nobody had finished building here. Weeeee!
@@ -204,6 +206,7 @@ local train = {
 }
 
 -- ─── The parade: a hippo sings, lions drum, and all of them fly ──────────────────────
+local DIVA = 1.15 -- scale of the singer
 local parade = {
 	name = "parade",
 	build = function(place: Any, way: Any, at: Any)
@@ -213,8 +216,8 @@ local parade = {
 		data.speed = (way:Up(at.t + 0.05).Position - way:Up(at.t - 0.05).Position).Magnitude / 0.1
 		data.side = side
 		place:Clear(at.cframe.Position + side * 60, 76)
-		data.diva = place:Put("foil/diva", at.cframe, { shadow = false, scale = 1.35 })
-		data.jaw = place:Put("foil/diva_jaw", at.cframe, { shadow = false, scale = 1.35 })
+		data.diva = place:Put("foil/diva", at.cframe, { shadow = false, scale = DIVA })
+		data.jaw = place:Put("foil/diva_jaw", at.cframe, { shadow = false, scale = DIVA })
 		data.band = {}
 		for index, name in
 			{ "foil/lion", "foil/octopus", "foil/lion", "foil/moth", "foil/lion", "foil/heart" }
@@ -233,17 +236,18 @@ local parade = {
 			local here = on.Position + data.side * out + V(0, up, 0)
 			local eye = place:Eye() - here
 			local flat = V(eye.X, eye.Y * share, eye.Z)
-			return CFrame.lookAt(here, here - (if flat.Magnitude > 1 then flat else V(0, 0, 1)))
+			-- Upright for the camera, not for the ground.
+			return CFrame.lookAt(here, here - (if flat.Magnitude > 1 then flat else V(0, 0, 1)), on.UpVector)
 		end
 		local hop = math.abs(math.sin(beat * math.pi / 2))
-		local diva = spot(40, 72, -14 + 5 * hop, 1.25)
-			* CFrame.Angles(0, 0, 0.09 * math.sin(beat * math.pi / 2))
+		local diva = spot(58, 66, -58 + 5 * hop, 1.1)
+			* CFrame.Angles(0.2, 0, 0.09 * math.sin(beat * math.pi / 2))
 		data.diva:PivotTo(diva)
 		-- A long high note on every fourth beat.
 		local note = if beat % 4 > 2
 			then 0.5 + 0.06 * math.sin(beat * 40)
 			else 0.14 + 0.26 * math.abs(math.sin(beat * math.pi))
-		data.jaw:PivotTo(diva * CFrame.new(0, 12 * 1.35, 4 * 1.35) * CFrame.Angles(note, 0, 0))
+		data.jaw:PivotTo(diva * CFrame.new(0, 12 * DIVA, 4 * DIVA) * CFrame.Angles(note, 0, 0))
 		for index, one in data.band do
 			local a = index / #data.band * TAU + since * 0.3
 			local cframe = spot(
@@ -278,7 +282,7 @@ local ball = {
 				})
 			end
 		end
-		for index = 1, place:Few(8) do
+		for index = 1, place:Few(6) do
 			data.beams[index] = place:Put("foil/beam", data.frame, {
 				shadow = false,
 				colour = colour(({ 0xFF8AD0, 0x9DF1FF, 0xFFE27A, 0xC9A0FF })[index % 4 + 1]),
@@ -337,7 +341,7 @@ local claws = {
 		for index = 1, 5 do
 			local a = index * 0.618 * TAU
 			data.claws[index] = {
-				thing = place:Put("foil/claw", at.cframe, { shadow = false, scale = 1.7 }),
+				thing = place:Put("foil/claw", at.cframe, { shadow = false, scale = 1.5 }),
 				s = index * 46 - 130,
 				a = a,
 			}
@@ -355,21 +359,21 @@ local claws = {
 			local late = since - claw.s / data.speed
 			local grab = math.exp(-((late - 0.12) * 3.2) ^ 2)
 			local flat = V(math.cos(claw.a), 0, math.sin(claw.a))
-			local r = 62 - 12 * grab
+			local r = 90 - 18 * grab
 			local tip = on.Position + flat * r + V(0, 34 - 46 * grab, 0)
-			-- Its cable goes up; its hook, 122 below the pivot, leans in.
-			local cframe = CFrame.new(tip + V(0, 118, 0))
+			-- Its cable goes up; its hook, 105 below the pivot, leans in.
+			local cframe = CFrame.new(tip + V(0, 105, 0))
 				* CFrame.Angles(0, math.atan2(-on.LookVector.X, -on.LookVector.Z), 0)
 				* CFrame.Angles(
-					0.1 * math.sin(beat * math.pi / 2 + index) - 0.16 * grab,
-					beat * 0.3 * (1 - grab),
+					0.03 * math.sin(beat * math.pi / 2 + index) - 0.05 * grab,
+					0.35 * math.sin(beat * 0.5 + index) * (1 - grab),
 					0
 				)
 			claw.thing:PivotTo(cframe)
 			if index == 4 then
 				-- This one has already caught somebody, who thinks it is a lift.
 				data.prize:PivotTo(
-					cframe * CFrame.new(0, -128, 0) * CFrame.Angles(0, 0, 0.2 * math.sin(beat * math.pi))
+					cframe * CFrame.new(0, -113, 0) * CFrame.Angles(0, 0, 0.2 * math.sin(beat * math.pi))
 				)
 			end
 		end

@@ -59,7 +59,7 @@ local function crowd(make, seed: number, free: number)
 				{ x, y - size * 0.6, z },
 				{ x + 3 * random(), y - size * 0.6 - long * 0.5, z - 2 },
 				{ x - 2, y - size * 0.6 - long, z + 2 * random() },
-			}, 0.34, { sides = 3, colour = Tin.SILVER }):Minor())
+			}, 0.24, { sides = 3, colour = Tin.SILVER }):Minor())
 		end
 	end
 	return body, face
@@ -223,29 +223,24 @@ return {
 	["foil/claw"] = function(make)
 		local Shape = make.Shape
 		local claw = Shape.tube({ { 0, 0, 0 }, { 0, -40, 0 } }, 1.2, { sides = 6, colour = Tin.VIOLET })
-		claw:Add(
-			Shape.lathe(
-				{ { 0, 9 }, { 6, 8 }, { 11, 2 }, { 11, -3 }, { 6, -7 }, { 0, -7 } },
-				{ sides = 16, smooth = 1, colour = Tin.PINK }
-			),
-			0,
-			-45,
-			0
-		)
-		local face = Tin.face(Shape, claw, {
-			y = -46,
-			apart = 4.2,
-			size = 4.6,
+		-- Its face is in its palm: that is what one sees from below.
+		local palm = Shape.ball(Vector3.new(25, 22, 24), 3):Paint(Tin.PINK)
+		local face = Tin.face(Shape, palm, {
+			y = 2,
+			apart = 4.4,
+			size = 5.4,
 			mouth = "o",
 			mood = "wide",
-			low = 4.2,
-			look = { 0, -0.6 },
-			cheek = false,
-		})
+			low = 6,
+			look = { 0, -0.4 },
+			lash = false,
+		}):Turn(58, 0, 0)
+		face:Move(0, -46, 0)
+		claw:Add(palm, 0, -46, 0)
 		for i = 0, 2 do
 			local a = i / 3 * 360 + 30
-			claw:Add(Shape.tube({ { 5, -50, 0 }, { 14, -56, 0 }, { 14, -65, 0 }, { 5, -72, 0 } }, function(t)
-				return 2 - 0.9 * t
+			claw:Add(Shape.tube({ { 9, -50, 0 }, { 19, -57, 0 }, { 19, -67, 0 }, { 8, -76, 0 } }, function(t)
+				return 2.6 - 1.2 * t
 			end, { sides = 6, smooth = 2, colour = Tin.SILVER, cap = "point" }):Turn(0, a, 0))
 		end
 		return Tin.with(make, Tin.sheen(make, claw), face)

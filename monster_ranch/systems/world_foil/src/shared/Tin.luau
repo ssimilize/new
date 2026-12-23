@@ -247,7 +247,7 @@ function Tin.sheen(make: Any, shape: Any, more: any?): any
 			found = if r > 230
 					and g > 130
 					and b < 130
-				then 0xFF8426
+				then 0xFFA02E
 				elseif g > r + 40 and g > b then 0x0E8C8C
 				else 0x5A1E9C
 			shades[colour] = found
@@ -262,7 +262,7 @@ function Tin.sheen(make: Any, shape: Any, more: any?): any
 		elseif up > -0.35 then
 			return mix(colour, shade(colour), 0.34 * math.clamp((0.25 - up) / 0.6, 0, 1))
 		end
-		return mix(mix(colour, shade(colour), 0.34), 0xFFC49A, 0.46 * math.clamp((-0.35 - up) / 0.65, 0, 1))
+		return mix(mix(colour, shade(colour), 0.34), 0xFFE2BC, 0.5 * math.clamp((-0.35 - up) / 0.65, 0, 1))
 	end)
 	return { make.Craft.piece(shape, "Foil", { reflectance = 0.14 }) }
 end
