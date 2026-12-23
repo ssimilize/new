@@ -108,6 +108,7 @@ function Stack:_row(place: number): Any
 		end
 		row = { place = Place.new(self, place, Worlds.ById[artOf(place)]), layers = {} }
 		self._rows[place] = row
+		self:_turn(row) -- a place that is first seen in the middle of a climb: a zone of the Deep Sky
 	end
 	return row
 end
