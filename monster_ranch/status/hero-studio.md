@@ -20,3 +20,6 @@ Newest last. A session that takes this lane over reads the tail first.
 - 2026-12-23T17:25:53Z What is worn on the back is seen whole, from head to foot (view "back"; the parcel has "behind", closer). HUD (core): a side
   column goes round the thumb and hidden parts keep no place, so Bubble tag lies on Jump no more (438a716c). A code keeps every feature of
   the face, first = true on a row leads its slot (61b4559b). New pictures with the new head. 18 spec files green one by one.
+- 2026-12-23T18:10:57Z All pictures drawn again with the hands of 267c5ba0, from a copy of the committed state. A parcel and the stage wait until the hero is
+  made (757a9353): heroes are made in slices now, and she was missing for seconds. Open: with lane hero's uncommitted light change
+  (Fill.lit, Live) the small portraits go white; they know. When it is committed, look at studio_hair and draw again.
