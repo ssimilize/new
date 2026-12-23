@@ -27,6 +27,19 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 | A baked mesh keeps its bones | Tried with 30, 60, 100 and 200 bones: after `CreateDataModelContentAsync` the part bends with its `Bone` instances, and each clone bends alone. At most 4 bones a vertex. So clothes, hair and wings can be made from numbers on the client and move like uploaded ones. |
 | A picture on it | A baked picture ignores its own transparency on the part and ignores the part's `Color`; vertex paint multiplies it. See-through hair needs a `SurfaceAppearance`, and its `AlphaMode` can only be written while editing: keep a saved template with `Transparency` in the place and clone it. |
 
+### Pictures and relief on things made in the game (23 Dec, Studio 0.751, Edit mode, a ball of 2,000 triangles)
+| Fact | Numbers |
+|---|---|
+| A see-through picture lies over the paint | `ColorMap` with alpha below 1 and `AlphaMode` Overlay (the default): vertex paint and `Part.Color` stay and show through. An opaque one covers both. Without a `ColorMap` only the relief is added. |
+| A surface replaces the rest | Under a `SurfaceAppearance` the material and `MeshPart.TextureContent` count for nothing. Metal comes from its own maps and needs `Lighting.EnvironmentSpecularScale` near 1 to mirror the sky. |
+| A baked picture as `MeshPart.TextureContent` | Vertex paint and the material (Foil shines, Plaster and Snow keep their grain) stay, `Part.Color` is ignored. Seen at quality levels 1 and 21, smooth far away. A `Decal` on the part shows nothing. |
+| Quality levels | A painted overlay shows at 1, 5, 10, 14 and 21. Relief (normal maps and a material's own bumps) only at 14 and 21. So paint the light and dark of the relief into the picture. |
+| Far away | A live `EditableImage` has **no mipmaps**: fine prints turn into crawling noise from about 80 studs. The same picture baked turns to an even grey. |
+| Which way up | With v = world y the first row of the picture is the **lowest**. A normal map with green up in the picture is lit rightly all the same. |
+| Memory and time of a live set (colour, relief, shine) | 256: 1.7 MB, 0.7 ms to make. 512: 6.5 MB, 2.4 ms, once 44 ms. Destroy one of its images and every clone turns to glass: keep them as long as the surface. |
+| Draw calls | 40 parts of one mesh: 4, with one cloned surface 4, with 40 tints 4, with two surfaces 5. |
+| Baked maps in a surface | Work in Studio, not in live games (beta "Mixed Content", 5 Nov 2026, no date from the staff up to 23 Dec). |
+
 ### Painted skies
 | Fact | Numbers |
 |---|---|
