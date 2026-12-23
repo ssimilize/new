@@ -38,6 +38,9 @@ return function(s)
 	local from, gate = way:Crossing(PLACE), way:Crossing(PLACE + 1)
 	local t, frame = from - 1.6, 1 / 30
 	local function go(stop: number, label: string)
+		if stop <= t + 0.03 then
+			return -- that moment is past, or it would be the same picture again
+		end
 		while t < stop do
 			t = math.min(t + frame, stop)
 			Worlds:Climb(t)

@@ -14,8 +14,7 @@ local function storey(mood: string, one: number, two: number): any
 			{ 27, 0 },
 			{ 31, 1.5 },
 			{ 33, 5 },
-			{ 33, 10 },
-			{ 33, 30 },
+			{ 33, 11 },
 			{ 33, 50 },
 			{ 33, 55 },
 			{ 31, 58.5 },
@@ -33,21 +32,21 @@ local function storey(mood: string, one: number, two: number): any
 			Shape,
 			Lux.belt(33.4, 28, 5),
 			0.9,
-			{ colour = one, closed = true, sides = 5, out = Lux.outward }
+			{ colour = one, closed = true, sides = 4, out = Lux.outward }
 		)
 		light:Add(
 			Lux.neon(
 				Shape,
 				Lux.belt(33.4, 28, 55),
 				0.9,
-				{ colour = two, closed = true, sides = 5, out = Lux.outward }
+				{ colour = two, closed = true, sides = 4, out = Lux.outward }
 			)
 		)
 		-- From below one looks into a ring of lamps.
-		light:Add(Lux.neon(Shape, Lux.belt(18, 24, -0.3), 0.9, {
+		light:Add(Lux.neon(Shape, Lux.belt(18, 22, -0.3), 0.9, {
 			colour = Lux.GOLD,
 			closed = true,
-			sides = 5,
+			sides = 3,
 			out = function()
 				return 0, -1, 0
 			end,
@@ -80,7 +79,7 @@ local function storey(mood: string, one: number, two: number): any
 			cone:Calm(0.8)
 			front:Add(cone, 0, 21, 34.6)
 			glow:Add(
-				Lux.neon(Shape, Lux.ring(13.7, 28), 0.8, { colour = one, closed = true, sides = 4 }),
+				Lux.neon(Shape, Lux.ring(13.7, 24), 0.8, { colour = one, closed = true, sides = 3 }),
 				0,
 				21,
 				38.1
@@ -404,7 +403,7 @@ return {
 				end
 			end
 			ball:Calm(0.45)
-			local body = Shape.ball(23.6, 4):Paint(0x3A2A90)
+			local body = Shape.ball(23.4, 3):Paint(0x3A2A90)
 			body:Add(ball)
 			body:Add(Shape.tube({ { 0, 11.6, 0 }, { 0, 17, 0 } }, 1.1, { sides = 8, colour = Lux.GOLD }))
 			local band = Lux.neon(

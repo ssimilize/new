@@ -8,13 +8,13 @@
 local Ceiling = require(script.Parent.Ceiling)
 local Idol = require(script.Parent.Idol)
 local Moments = require(script.Parent.Moments)
+local Roof = require(script.Parent.Roof)
 
 type Any = any
 
 local TAU = 2 * math.pi
 local STOREY = 60
 local HIGH = 0.4 -- share of the world up to which the tower goes
-local PINK, CYAN = Color3.fromRGB(255, 60, 160), Color3.fromRGB(50, 225, 255)
 local SCREENS = { "kitten", "frog", "heart", "chick" }
 
 local function tower(place: Any)
@@ -35,23 +35,10 @@ local function tower(place: Any)
 	end
 	local top = place:At(0, 0, 0, place.Height * HIGH)
 	Idol.Build(place, top, scale)
-	for index = 0, place:Few(4) - 1 do
-		local a = (index + 0.5) / 4 * TAU
-		place:Put(
-			"neon/beam",
-			top * CFrame.Angles(0, a, 0) * CFrame.new(0, -4, 28) * CFrame.Angles(0.62, 0, 0),
-			{
-				scale = 1.15,
-				shadow = false,
-				colour = if index % 2 == 0 then PINK else CYAN,
-				live = { sway = 18, period = 8, phase = index * 0.25, far = 1200 },
-			}
-		)
-	end
 end
 
 local function crown(place: Any)
-	local middle = place:At(0.76, 0, 0)
+	local middle = place:At(0.72, 0, 0)
 	place:Put("neon/crown", middle, { shadow = false, live = { bob = 2, period = 8, far = 1200 } })
 	for index = 0, 3 do
 		place:Put(
@@ -64,7 +51,7 @@ local function crown(place: Any)
 			}
 		)
 	end
-	place:Put("neon/ball", place:At(1, 0, 0, -6), {
+	place:Put("neon/ball", place:At(1, 0, 0, -38), {
 		scale = 2.3,
 		shadow = false,
 		live = { spin = 1, period = 16, far = 1200 },
@@ -85,7 +72,7 @@ local function near(place: Any)
 	local count = place:Few(math.floor(place.Height / 46))
 	for index = 1, count do
 		local size = rng:Float(1, 1.4)
-		local share = 0.06 + (index - 0.5) / count * 0.86
+		local share = 0.06 + (index - 0.5) / count * 0.76
 		local cframe = place:At(share, index * 0.382 + 0.1, rng:Float(108, 172 - 20 * size))
 		place:Put("neon/record", cframe, {
 			scale = size,
@@ -108,7 +95,7 @@ local function far(place: Any)
 	local rng = place.Rng
 	local count = place:Few(math.floor(place.Height / 30))
 	for index = 1, count do
-		local share = 0.03 + (index - 0.5) / count * 0.9
+		local share = 0.03 + (index - 0.5) / count * 0.82
 		local angle = index * 0.382 + 0.3
 		local kind = index % 4
 		if kind == 0 then
@@ -180,6 +167,7 @@ Pack = {
 		crown(place)
 		near(place)
 		far(place)
+		Roof.Build(place)
 	end,
 	Step = step,
 

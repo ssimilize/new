@@ -13,7 +13,14 @@ local function fan(colour: number, light: number, stick: number?, ears: string, 
 				colour = colour,
 			}
 		)
-		body:Add(Shape.ball(Vector3.new(3.1, 2.5, 1.6), 4):Paint(light), 0, 1.35, 1.7)
+		body:Add(
+			Lux.cull(Shape.ball(Vector3.new(3.1, 2.5, 1.6), 4):Paint(light), function(_, _, z)
+				return z < 0
+			end),
+			0,
+			1.35,
+			1.7
+		)
 		Lux.body(body, { rim = 0.8, calm = 0.85 })
 		local more = Shape.new()
 		Lux.face(Shape, body, more, {
@@ -180,7 +187,10 @@ return {
 			local eyes = Shape.new()
 			seats(function(x, y, z, n)
 				local colour = COATS[(n * 3 + n // 4) % #COATS + 1]
-				local head = Shape.ball(Vector3.new(6, 6.4, 5.4), 2):Paint(colour)
+				-- Nobody sees the back of their heads.
+				local head = Lux.cull(Shape.ball(Vector3.new(6, 6.4, 5.4), 2):Paint(colour), function(_, y, z)
+					return z < -1.3 or (z < 0 and y < -1)
+				end)
 				for side = -1, 1, 2 do
 					head:Add(
 						Shape.lathe({ { 1.3, 0 }, { 0, 2.6 } }, { sides = 4, colour = colour })

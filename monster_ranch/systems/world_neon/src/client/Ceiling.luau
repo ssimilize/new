@@ -13,7 +13,11 @@ local WIDE = 1.3 -- scale of a lamp in the floor
 local Ceiling = {}
 
 local function spot(place: Any, tile: Any): CFrame
-	return place:At(0, tile.angle + (place.Data.turn or 0), tile.radius, tile.dy)
+	local at = place:At(0, tile.angle + (place.Data.turn or 0), tile.radius, tile.dy)
+	-- Hearts and stars stand upright for whoever flies here, all of them the same way.
+	return if tile.lamp or not place.Data.ahead
+		then at
+		else CFrame.new(at.Position) * CFrame.Angles(0, place.Data.ahead, 0)
 end
 
 function Ceiling.Build(place: Any)
@@ -62,6 +66,8 @@ function Ceiling.Gate(place: Any, at: Vector3)
 			end
 		end
 	end
+	-- The way runs round the tower and has it on its left.
+	place.Data.ahead = math.atan2(math.sin(angle * TAU), -math.cos(angle * TAU))
 	place.Data.turn = if math.abs(turn) < 3 / RINGS[1].count then turn else 0
 	for _, tile in place.Data.tiles do
 		local cframe = spot(place, tile)

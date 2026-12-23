@@ -10,6 +10,8 @@
 		Lux.disc(Shape, width, height, colour, points)     Lux.on(body, thing, x, y, into, lift)
 		Lux.eye(Shape, size, { look, iris, points })       a big wet eye with stars in it      Lux.lid   a closed one
 		Lux.face(Shape, body, into, { ... })               eyes, cheeks, mouth on the front of a body
+		Lux.blade(Shape, points, wide, { ... })            a lock of hair      Lux.cull(shape, hidden)  drops what nobody sees
+		Lux.mark(Shape, size, pad, bars)                   the mark of the show: a paw whose toes are a sound meter
 ]]
 
 type Any = any
@@ -19,6 +21,9 @@ local Lux = {}
 Lux.PINK, Lux.CYAN, Lux.PURPLE, Lux.GOLD = 0xFF2E9A, 0x25E7FF, 0x8A5BFF, 0xFFD84A
 Lux.BODY, Lux.DEEP, Lux.INK = 0x2B1C78, 0x170D4A, 0x120A38
 Lux.CHEEK, Lux.MOUTH, Lux.TONGUE = 0xFF7DBB, 0x8A1450, 0xFF8FB4
+
+-- The skull of the singer (Skin.field): her hair lies on it.
+Lux.HEAD = { { 0, 21, 0, 20 }, { -9, 15, 5, 14 }, { 9, 15, 5, 14 }, { 0, 14, 12, 8 } }
 
 local TAU = 2 * math.pi
 
@@ -330,6 +335,151 @@ function Lux.face(Shape: Any, body: Any, into: Any, options: Any): Any
 		)
 	end
 	return into
+end
+
+--[[
+	A blade: a lock of hair, a ribbon. Round outside, pointed at its end, swept through points { x, y, z }.
+	wide = half its width where it is widest; o = { rings, centre (it lies around it), out (or: looks there), both (round on both
+	sides), bulge, root (its width at the start, a share), colour = fn(t along, s across -1..1, x, y, z) -> colour }
+]]
+function Lux.blade(Shape: Any, points: { { number } }, wide: number, o: Any): Any
+	local rings, count = o.rings or 9, #points
+	local function spot(t: number): Vector3
+		local at = math.clamp(t, 0, 1) * (count - 1)
+		local i = math.min(math.floor(at), count - 2)
+		local u = at - i
+		local function p(k: number): Vector3
+			local q = points[math.clamp(k, 1, count)]
+			return Vector3.new(q[1], q[2], q[3])
+		end
+		local a, b, c, d = p(i), p(i + 1), p(i + 2), p(i + 3)
+		return b
+			+ (c - a) * (0.5 * u)
+			+ (a * 2 - b * 5 + c * 4 - d) * (0.5 * u * u)
+			+ (b * 3 - a - c * 3 + d) * (0.5 * u * u * u)
+	end
+	local out = Shape.new()
+	local along, across = {}, {}
+	local function vertex(at: Vector3, t: number, s: number): number
+		local index = out:Vertex(at.X, at.Y, at.Z)
+		along[index], across[index] = t, s
+		return index
+	end
+	local SPOTS = { -1, -0.5, 0, 0.5, 1 }
+	local bulge, root = o.bulge or 0.55, o.root or 0.6
+	local centre = o.centre and Vector3.new(o.centre[1], o.centre[2], o.centre[3])
+	local before
+	local function face(a: number, b: number, c: number)
+		out:Triangle(a, b, c, 0xFFFFFF, 0.1, 0)
+	end
+	for i = 0, rings do
+		local t = i / rings
+		local at = spot(t)
+		local go = (spot(t + 0.03) - spot(t - 0.03)).Unit
+		local up = if centre then at - centre else Vector3.new(o.out[1], o.out[2], o.out[3])
+		local side = go:Cross(up).Unit
+		up = side:Cross(go).Unit
+		local ring
+		if i == rings then
+			local tip = vertex(at, 1, 0)
+			for k = 1, #before.front - 1 do
+				face(before.front[k], before.front[k + 1], tip)
+			end
+			for k = 1, #before.back - 1 do
+				face(before.back[k + 1], before.back[k], tip)
+			end
+			break
+		end
+		local w = wide
+			* (root + (1 - root) * math.min(1, t / 0.4) ^ 0.7)
+			* (1 - math.max(0, (t - 0.4) / 0.6) ^ 2.2)
+		ring = { front = {}, back = {} }
+		for k, s in SPOTS do
+			ring.front[k] = vertex(at + side * (s * w) + up * (bulge * w * (1 - s * s)), t, s)
+		end
+		ring.back[1], ring.back[5] = ring.front[1], ring.front[5]
+		for k = 2, 4 do
+			local s = SPOTS[k]
+			local low = if o.both then bulge * (1 - s * s) else -0.1
+			ring.back[k] = if o.both or k == 3 then vertex(at + side * (s * w) - up * (low * w), t, s) else 0
+		end
+		if not o.both then
+			ring.back = { ring.front[1], ring.back[3], ring.front[5] }
+		end
+		if before then
+			for _, name in { "front", "back" } do
+				local a, b = before[name], ring[name]
+				for k = 1, #a - 1 do
+					if name == "front" then
+						face(a[k], a[k + 1], b[k + 1])
+						face(a[k], b[k + 1], b[k])
+					else
+						face(a[k + 1], a[k], b[k])
+						face(a[k + 1], b[k], b[k + 1])
+					end
+				end
+			end
+		else
+			-- The root is closed.
+			for k = 2, #ring.front - 1 do
+				face(ring.front[1], ring.front[k + 1], ring.front[k])
+			end
+			for k = 2, #ring.back - 1 do
+				face(ring.back[1], ring.back[k], ring.back[k + 1])
+			end
+		end
+		before = ring
+	end
+	for i, n in out.f do
+		out.c[i] = Shape.Colour.of(o.colour(along[n], across[n], out.x[n], out.y[n], out.z[n]))
+	end
+	return out:Outward():Plain("ball")
+end
+
+-- Takes away what nobody ever sees: the triangles whose middle says so.
+function Lux.cull(shape: Any, hidden: (number, number, number) -> boolean): Any
+	local x, y, z, f = shape.x, shape.y, shape.z, shape.f
+	local keep = { f = {}, c = {}, k = {}, g = {}, o = {} }
+	for i = 1, #f, 3 do
+		local a, b, c = f[i], f[i + 1], f[i + 2]
+		if not hidden((x[a] + x[b] + x[c]) / 3, (y[a] + y[b] + y[c]) / 3, (z[a] + z[b] + z[c]) / 3) then
+			for e = 0, 2 do
+				table.insert(keep.f, f[i + e])
+				table.insert(keep.c, shape.c[i + e])
+			end
+			local t = (i + 2) // 3
+			table.insert(keep.k, shape.k[t])
+			table.insert(keep.g, shape.g[t])
+			table.insert(keep.o, shape.o[t])
+		end
+	end
+	for key, list in keep do
+		shape[key] = list
+	end
+	return shape:Touch()
+end
+
+-- The mark of the show, our own: a paw whose toes are the bars of a sound meter. 10 high at size 1, its middle at 0, flat.
+function Lux.mark(Shape: Any, size: number, pad: any, bars: any): Any
+	local out = Lux.flat(
+		Shape,
+		Lux.round({ { -3.4, -4.6 }, { 3.4, -4.6 }, { 4.4, -1.6 }, { 0, 0.9 }, { -4.4, -1.6 } }, 2.2, 3),
+		pad
+	)
+	for index, high in { 2.6, 4.2, 3.4, 5 } do
+		local x, low = (index - 2.5) * 2.35, 1.5 - math.abs(index - 2.5) * 1.15
+		out:Add(Lux.flat(
+			Shape,
+			Lux.round({
+				{ x - 0.85, low },
+				{ x + 0.85, low },
+				{ x + 0.85, low + high },
+				{ x - 0.85, low + high },
+			}, 0.85, 2),
+			bars
+		))
+	end
+	return out:Scale(size, size, 1)
 end
 
 -- Dark body, light, and what is drawn on it: at most three pieces.

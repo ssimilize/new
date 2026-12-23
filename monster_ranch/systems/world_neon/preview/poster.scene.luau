@@ -32,16 +32,22 @@ return function(s)
 		return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
 	end
 
-	-- She, behind the hero, over everything.
-	local BIG = 1.75
-	local x, y, z = 0, -82, -215
+	-- She, whole, from the shoes to the ears: the microphone at her mouth, the other hand up.
+	local BIG = 1.42
+	local x, y, z = 48, -66, -215
 	put("idol_body", x, y, z, BIG)
-	local neck = turn(6, 0, 5)
+	local neck = turn(4, 0, 5)
 	put("idol_head", x, y + 48 * BIG, z, BIG, neck)
 	put("idol_hair", x, y + 48 * BIG, z, BIG, neck)
-	put("idol_arm", x + 10.5 * BIG, y + 45 * BIG, z, BIG, turn(0, 0, 4))
-	put("idol_arm", x - 10.5 * BIG, y + 45 * BIG, z, BIG, turn(0, -128, 0))
-	put("storey_look", x, y - 60 * 2.6, z, 2.6)
+	put("idol_arm", x + 10.5 * BIG, y + 45 * BIG, z, BIG, turn(0, 0, 8))
+	put("idol_arm_left", x - 10.5 * BIG, y + 45 * BIG, z, BIG)
+	for side = -1, 1, 2 do
+		-- The tails hang from the head: from its middle to the bow, then out.
+		local half = if side < 0 then turn(0, 180, 0) else CFrame.identity
+		local bow = neck * CFrame.new(side * 20 * BIG, 33 * BIG, -7 * BIG)
+		put("idol_tail", x, y + 48 * BIG, z, BIG, bow * half * turn(0, 0, 10))
+	end
+	put("record", x, y, z, 3.1, turn(4, 0, 0))
 
 	-- The show: beams from behind her, screens with our pets, stands full of lights.
 	local pink, cyan = Color3.fromRGB(255, 60, 160), Color3.fromRGB(50, 225, 255)
@@ -60,25 +66,17 @@ return function(s)
 		end
 	end
 
-	-- Three small ones on a record at each hand.
-	for side = -1, 1, 2 do
-		put("record", side * 31, -25, -64, 0.72, turn(10, 0, 0))
-		put(if side < 0 then "fan_cat" else "fan_bunny", side * 35, -24.4, -60, 1.5, turn(0, -side * 22, 0))
-		put(if side < 0 then "fan_bear" else "fan_cat", side * 24, -24.6, -58, 1.3, turn(0, -side * 14, 0))
+	-- Two who cheer, on a record at the right hand.
+	put("record", 25, -29, -64, 0.72, turn(10, 0, 0))
+	put("fan_bunny", 29.5, -28.4, -60, 1.5, turn(0, -18, 0))
+	put("fan_cat", 20, -28.6, -58, 1.4, turn(0, -8, 0))
+
+	-- What one does here: up through the notes, star after star.
+	for index, p in { { -30, -30, -62 }, { -27, 8, -92 }, { -36, 58, -150 } } do
+		put("ring", p[1], p[2], p[3], 2.6, turn(-24, 24, -28 + index * 6))
 	end
-	-- The light sticks of the first row, out of the dark at the lower edge.
-	for index, name in { "pink", "cyan", "gold", "cyan", "pink", "gold", "cyan" } do
-		local px = (index - 4) * 9.4
-		if index ~= 4 then
-			put(
-				"stick_" .. name,
-				px,
-				-27 + math.abs(index - 4) * 0.8,
-				-36,
-				0.42,
-				turn(0, 0, -(index - 4) * 5)
-			)
-		end
+	for _, p in { { -31, -10, -72 }, { -29, 24, -108 }, { -30, 41, -128 } } do
+		put("star", p[1], p[2], p[3], 2.4, turn(0, 10, 12))
 	end
 
 	-- The hero, a fist up, in the colours of the star choir.
@@ -97,7 +95,8 @@ return function(s)
 	}
 	look.face = { eye = 0x7A3DFF, eye2 = 0xFF8AE0, brow = 0x2C6E9F, lash = 0x2A1650, glow = 0x59F3FF }
 	local hero = Hero.New({ look = look, now = true, own = true, stage = s.Core.Stage })
-	hero:Place(at(0, -5.6, -9.4) * CFrame.Angles(0, math.pi - 0.3, 0))
+	-- She comes out of the first note, on her way up.
+	hero:Place(at(-3.7, -5.8, -10.9) * CFrame.Angles(0, 0, -0.42) * CFrame.Angles(0, math.pi - 0.25, 0))
 	hero:Pose("hop")
 	hero:Wind(eye:VectorToWorldSpace(Vector3.new(4, 10, -7)))
 	s:Camera(eye, 62)

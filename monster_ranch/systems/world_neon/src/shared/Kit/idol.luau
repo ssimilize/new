@@ -1,19 +1,63 @@
 --[[
 	The singer: a kitten a hundred studs tall, on top of the tower. Three pieces, so that it can move: the body from its boots
 	(origin on the ground, 54 high to the neck), the head (origin at the neck, 52 high with its ears) and an arm (origin at
-	the shoulder, reaches up; mirrored for the other side). Own design: cream fur, pink hair in two tails, gold bows.
-	Here also: its microphone, nine small singers around another one, the cat ears of the crowd.
+	the shoulder, reaches up; the other one holds the microphone). Its hair is in hair.luau. Own design: cream fur, white gloves,
+	pleats, a mark of its own on the chest: a paw whose toes are a sound meter. Here also: the microphone of the nine.
 ]]
 local Lux = require(script.Parent.Parent.Lux)
 local Skin = require(script.Parent.Parent.Skin)
 
-local FUR, SHADE, HAIR, TIP = 0xE8D3E4, 0xC99ADB, 0xFF4FA8, 0x9A5BFF
+local FUR, SHADE = 0xE0C8DE, 0xB986D2
 local DRESS = 0xFF3D9E
 
-local function hair(Shape: any): any
-	return function(_, y)
-		return Shape.Colour.mix(HAIR, TIP, math.clamp((14 - y) / 40, 0, 1))
+local GLOVE = 0xCFC2F4
+
+-- A sleeve that opens like a flower, a stripe and a line of light drawn on it; its opening looks down, the hand is above.
+local function sleeve(Shape: any): (any, any)
+	local cuff = Shape.lathe(
+		{ { 4.4, 2.6 }, { 6.4, 2.5 }, { 7.3, 1.2 }, { 7.6, -1 }, { 7.3, -3 }, { 5.4, -3.8 }, { 4, -2 } },
+		{ sides = 20, colour = 0xFF3D9E }
+	)
+	cuff:Paint(function(_, y)
+		return if y > 1 then 0xFFFFFF elseif y < -2.4 then Lux.GOLD else 0xFF3D9E
+	end)
+	local light = Lux.neon(
+		Shape,
+		Lux.belt(7.7, 20, -0.6),
+		0.75,
+		{ colour = Lux.CYAN, closed = true, sides = 5, out = Lux.outward }
+	)
+	return cuff, light
+end
+
+-- The head of a microphone: woven wire, two tones close to each other (light and dark in turn
+-- looks like a picture that failed to load), a gold belt.
+local function grille(Shape: any, radius: number, sides: number): any
+	local rows = {}
+	local count = sides // 2
+	for i = 0, count do
+		local a = (i / count - 0.5) * math.pi
+		rows[i + 1] = { math.cos(a) * radius, math.sin(a) * radius }
 	end
+	rows[1][1], rows[count + 1][1] = 0, 0
+	local ball = Shape.lathe(rows, { sides = sides, colour = 0xD9CCFF })
+	-- Whole cells, not corners: the wire crosses.
+	local f, c = ball.f, ball.c
+	for i = 1, #f, 3 do
+		local x, y, z = 0, 0, 0
+		for e = 0, 2 do
+			x += ball.x[f[i + e]] / 3
+			y += ball.y[f[i + e]] / 3
+			z += ball.z[f[i + e]] / 3
+		end
+		local row = math.floor(
+			(math.asin(math.clamp(y / math.sqrt(x * x + y * y + z * z), -1, 1)) / math.pi + 0.5) * count
+		)
+		local column = math.floor((math.atan2(z, x) / math.pi + 1) * sides / 2)
+		local colour = Shape.Colour.of(if (row + column) % 2 == 0 then 0xE6DCFF else 0xC3B2F5)
+		c[i], c[i + 1], c[i + 2] = colour, colour, colour
+	end
+	return ball
 end
 
 -- A lock: thick where it grows, a point at its end.
@@ -24,8 +68,8 @@ local function lock(Shape: any, points: any, thick: number, options: any?): any
 	end, { sides = o.sides or 8, smooth = o.smooth or 4, flat = o.flat, up = o.up })
 end
 
--- A frill hangs in waves: the lower, the wider they are.
-local WAVES = 9
+-- Pleats: the lower, the deeper they are.
+local WAVES = 15
 local function wave(shape: any, from: number, till: number, deep: number, shift: number): any
 	for index = 1, #shape.x do
 		local x, y, z = shape.x[index], shape.y[index], shape.z[index]
@@ -53,14 +97,22 @@ local function gown(Shape: any): any
 		9,
 		0
 	)
-	lower:Paint(function(_, y, _, _, ny)
+	-- Every fold is dark inside and light on its edge.
+	local function fold(x: number, z: number, shift: number, colour: any, deep: number): any
+		local w = math.cos(math.atan2(x, z) * WAVES + shift)
+		return if w < 0
+			then Shape.Colour.mix(colour, 0x6A1590, -w * deep)
+			else Shape.Colour.mix(colour, 0xFFC4E6, w * deep * 0.7)
+	end
+	lower:Paint(function(x, y, z, _, ny)
 		if ny < -0.5 then
 			return 0x9A1E86
 		end
+		local colour = Shape.Colour.mix(0x8E3BFF, 0xFF3D9E, (y - 9) / 14)
 		return Shape.Colour.mix(
 			0xFFFFFF,
-			Shape.Colour.mix(0x8E3BFF, 0xFF3D9E, (y - 9) / 14),
-			math.clamp((y - 10) * 0.7, 0, 1)
+			fold(x, z, 0, colour, math.clamp((26 - y) / 10, 0, 1) * 0.62),
+			math.clamp((y - 9.6) * 1.3, 0, 1)
 		)
 	end)
 	local upper = tier({
@@ -74,10 +126,11 @@ local function gown(Shape: any): any
 		{ 9, 50 },
 		{ 0, 53 },
 	}, 28, 20, math.pi)
-	upper:Paint(function(_, y)
+	upper:Paint(function(x, y, z)
+		local colour = Shape.Colour.mix(0xFF3D9E, 0xFF86C6, (y - 24) / 22)
 		return Shape.Colour.mix(
 			0xFFFFFF,
-			Shape.Colour.mix(0xFF3D9E, 0xFF86C6, (y - 24) / 22),
+			fold(x, z, math.pi, colour, math.clamp((32 - y) / 10, 0, 1) * 0.62),
 			math.clamp((y - 20.8) * 0.8, 0, 1)
 		)
 	end)
@@ -100,7 +153,7 @@ return {
 						{ sides = 14, colour = FUR }
 					)
 				)
-				body:Add(Shape.ball(Vector3.new(11.5, 9, 15), 4):Paint(FUR), side * 7.4, 3.6, 2)
+				body:Add(Shape.ball(Vector3.new(11.5, 9, 15), 3):Paint(FUR), side * 7.4, 3.6, 2)
 				body:Add(
 					Shape.tube(
 						Lux.belt(5, 14, 8.4),
@@ -128,15 +181,14 @@ return {
 						{ flat = 0.4, sides = 6 }
 					):Paint(Lux.GOLD)
 				)
-				body:Add(Shape.ball(Vector3.new(11, 8, 11), 4):Paint(0xFFB9DE), side * 11.5, 46.5, 0)
+				body:Add(Shape.ball(Vector3.new(11, 8, 11), 3):Paint(0xFFB9DE), side * 11.5, 46.5, 0)
 			end
-			-- The star on its heart.
-			local star = Shape.slab(
-				Shape.Outline.star(5, 5, 2.7, 0.5),
-				1.4,
-				{ puff = 1, rings = 2, colour = 0xFFE27A }
-			)
-			body:Add(star:Calm(0.78), 0, 41, 11.4)
+			-- Its mark on the chest: dark glass in a gold ring.
+			local badge = Shape.ball(Vector3.new(14.4, 14.4, 3.4), 4):Paint(0x3A1C9C)
+			local gold = Lux.ring(7.1, 26)
+			badge:Add(Shape.tube(gold, 0.9, { closed = true, smooth = 1, sides = 6, colour = Lux.GOLD }))
+			badge:Add(Lux.wrap(badge, Lux.mark(Shape, 1.02, 0xFFFFFF, 0x7DF3FF), 0.12, 9))
+			body:Add(badge:Turn(8, 0, 0), 0, 40.4, 11.6)
 			body:Add(
 				Shape.tube(
 					Lux.belt(8.6, 18, 51),
@@ -152,6 +204,26 @@ return {
 				{ colour = Lux.CYAN, closed = true, sides = 6, out = Lux.outward }
 			)
 			local hem = {}
+			-- Glitter: small stars all over the lower half of the skirt, more of them near the hem.
+			for index = 0, 69 do
+				local a = index * 2.39996
+				local share = ((index * 0.618) % 1) ^ 1.7
+				local y = 10.6 + share * 9
+				local w = math.cos(a * WAVES) * (1 - share)
+				local r = 25.9 - share * 6.6 + w * 2.2 * (1 - share) + 1.4
+				local big = 0.62 + (index * 7 % 5) * 0.12
+				local spark = Lux.flat(
+					Shape,
+					{ { big, 0 }, { 0, big * 1.7 }, { -big, 0 }, { 0, -big * 1.7 } },
+					if index % 3 == 0 then Lux.CYAN elseif index % 3 == 1 then 0xFFFFFF else 0xFFC93A
+				)
+				light:Add(
+					spark:Turn(-32, 0, 0):Turn(0, math.deg(a) % 360, 0),
+					math.sin(a) * r,
+					y,
+					math.cos(a) * r
+				)
+			end
 			for index = 0, 44 do
 				local a = index / 45 * 2 * math.pi
 				local w = math.cos(a * WAVES)
@@ -185,12 +257,7 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local field = Skin.field({
-				{ 0, 21, 0, 20 },
-				{ -9, 15, 5, 14 },
-				{ 9, 15, 5, 14 },
-				{ 0, 14, 12, 8 },
-			}, 2.6)
+			local field = Skin.field(Lux.HEAD, 2.6)
 			local head =
 				Skin.make(Shape, field, { detail = 6, centre = { 0, 20, 0 }, reach = 44, colour = FUR })
 			head:Paint(function(_, y, _, _, ny)
@@ -240,11 +307,16 @@ return {
 					{ 2.6, 15.5 },
 					{ 0.9, 17.6 },
 					{ 0, 18 },
-				}, { sides = 18, smooth = 2, colour = FUR })
+				}, { sides = 14, smooth = 2, colour = FUR })
 				ear:Add(
-					Shape.lathe(
-						{ { 0, -3 }, { 5.6, -2 }, { 5.2, 2 }, { 3.4, 7.6 }, { 1.2, 12.4 }, { 0, 13 } },
-						{ sides = 14, smooth = 2, colour = 0xFF8CC4 }
+					Lux.cull(
+						Shape.lathe(
+							{ { 0, -3 }, { 5.6, -2 }, { 5.2, 2 }, { 3.4, 7.6 }, { 1.2, 12.4 }, { 0, 13 } },
+							{ sides = 14, smooth = 2, colour = 0xFF8CC4 }
+						),
+						function(_, _, z)
+							return z < -0.6
+						end
 					):Scale(1, 1, 0.7),
 					0,
 					0,
@@ -253,120 +325,111 @@ return {
 				head:Add(ear:Scale(1, 1, 0.72):Turn(0, side * 12, -side * 20), side * 13.5, 38.5, 1)
 			end
 			head:Calm(0.78)
-			-- The headset: a line of light around the cheek, a gold ball before the mouth.
-			local light = Lux.neon(
-				Shape,
-				{ { 20, 21, 3 }, { 20.5, 8, 11 }, { 13, 3, 19.5 }, { 8, 3.6, 22 } },
-				0.55,
-				{ colour = Lux.CYAN, sides = 6, smooth = 4 }
-			)
-			light:Add(Shape.ball(4.4, 4):Paint(0xFFC23A), 7, 3.8, 22.4)
-			local cups =
-				Lux.neon(Shape, Lux.ring(4.4, 20), 0.8, { colour = Lux.CYAN, closed = true, sides = 6 })
-			light:Add(cups:Clone():Turn(0, 90, 0), 21.4, 21, 1)
-			light:Add(cups:Turn(0, -90, 0), -21.4, 21, 1)
+			-- Lamps over its ears, as singers wear them.
+			local light =
+				Lux.neon(Shape, Lux.ring(4.4, 20), 0.8, { colour = Lux.CYAN, closed = true, sides = 5 })
+			local other = light:Clone():Turn(0, -90, 0):Move(-22, 17, -3)
+			light:Turn(0, 90, 0):Move(22, 17, -3):Add(other)
 			return Lux.with(make, head, light)
 		end,
 	},
 
-	-- Its hair, held like the head: it swings a little later than the head does.
-	["neon/idol_hair"] = {
-		landmark = true,
-		make = function(make)
-			local Shape = make.Shape
-			-- A cap behind, locks over the forehead, two long tails with bows.
-			local cap = Skin.make(
-				Shape,
-				Skin.field({ { 0, 23.5, -3, 20.6 }, { -8, 14, -8, 13 }, { 8, 14, -8, 13 } }, 2.4),
-				{ detail = 4, centre = { 0, 22, -4 }, reach = 44, colour = HAIR }
-			)
-			local locks = Shape.new()
-			for _, row in
-				{
-					{ { 2, 37.5, 2 }, { 8, 38, 17 }, { 12, 30, 19.5 }, 5.2 },
-					{ { -1, 37.5, 2 }, { -6, 39, 18 }, { -9, 30.5, 20.5 }, 5.4 },
-					{ { 1, 38, 3 }, { 2, 38, 19.5 }, { 0, 30, 22 }, 4.6 },
-					{ { 6, 36.5, 1 }, { 16, 35, 12 }, { 20, 22, 11 }, 5.4 },
-					{ { -6, 36.5, 1 }, { -16, 35, 12 }, { -20, 22, 11 }, 5.4 },
-				} :: { any }
-			do
-				locks:Add(lock(Shape, { row[1], row[2], row[3] }, row[4], { sides = 8, smooth = 3 }))
-			end
-			for side = -1, 1, 2 do
-				locks:Add(lock(Shape, {
-					{ side * 18, 32, -8 },
-					{ side * 32, 33, -10 },
-					{ side * 40, 18, -10 },
-					{ side * 37, -2, -8 },
-					{ side * 46, -20, -6 },
-				}, 9.5, { sides = 12, smooth = 4 }))
-				local bow = Shape.new()
-				for up = -1, 1, 2 do
-					bow:Add(
-						lock(
-							Shape,
-							{ { 0, 0, 0 }, { 1.4, up * 5, 1.5 }, { 2.4, up * 10.5, 2 } },
-							4.2,
-							{ sides = 8, smooth = 2, flat = 0.6 }
-						)
-					)
-				end
-				bow:Add(Shape.ball(5.6, 3))
-				locks:Add(bow:Paint(Lux.GOLD), side * 23, 33, -6)
-			end
-			cap:Paint(hair(Shape))
-			locks:Paint(function(x, y, _, _, _, _, old)
-				if old == Shape.Colour.of(Lux.GOLD) then
-					return old
-				end
-				return hair(Shape)(x, y)
-			end)
-			cap:Add(locks)
-			return { make.Craft.piece(cap:Calm(0.78), "SmoothPlastic") }
-		end,
-	},
-
-	-- Reaches up from the shoulder at 0, its paw open. Sleeve, glove, a ring of light around the wrist.
+	-- Reaches up from the shoulder at 0, its hand open. It looks the same from both sides: turned round it is the other arm.
 	["neon/idol_arm"] = {
 		make = function(make)
 			local Shape = make.Shape
-			local arm = Shape.tube({ { 0, 0, 0 }, { 13, 3, 8 }, { 24, 15, 14 } }, function(t)
+			local arm = Shape.tube({ { 0, 0, 0 }, { 13, 3, 4 }, { 24, 15, 4 } }, function(t)
 				return 4.4 - 0.5 * t
 			end, { sides = 14, smooth = 4, colour = FUR })
-			local paw = Shape.ball(Vector3.new(13, 14, 9), 4):Paint(FUR)
-			for i = -1, 1 do
-				paw:Add(
-					Shape.ball(Vector3.new(4.8, 6, 5), 3):Paint(FUR),
-					i * 4.1,
-					6.4 - math.abs(i) * 1.4,
-					0.6
+			local hand = Shape.ball(Vector3.new(13.4, 12.4, 8.6), 3):Paint(GLOVE)
+			-- Three round fingers and a thumb, a soft pad on each.
+			for _, finger in
+				{ { -4.3, 4, -7.4, 10.6 }, { 0, 5, 0, 13.4 }, { 4.3, 4, 7.4, 10.6 }, { -5, -1, -10.6, 3 } }
+			do
+				hand:Add(
+					Shape.tube(
+						{ { finger[1], finger[2], 0 }, { finger[3], finger[4], 0 } },
+						2.9,
+						{ sides = 10, colour = GLOVE }
+					)
 				)
-				paw:Add(Lux.disc(Shape, 2.5, 2.6, 0xFF8CC4, 16), i * 4, 6 - math.abs(i) * 1.4, 4)
+				for side = -1, 1, 2 do
+					hand:Add(
+						Lux.disc(Shape, 2.9, 3.2, 0xFF7ABD, 12):Turn(0, if side < 0 then 180 else 0, 0),
+						finger[3] * 0.97,
+						finger[4] * 0.97,
+						side * 2.95
+					)
+				end
 			end
-			paw:Add(Lux.disc(Shape, 6, 4.6, 0xFF8CC4, 20), 0, -0.6, 4.7)
-			arm:Add(paw:Turn(0, 0, -24), 28.4, 23, 15)
+			for side = -1, 1, 2 do
+				hand:Add(
+					Lux.disc(Shape, 6.4, 5, 0xFF7ABD, 18):Turn(0, if side < 0 then 180 else 0, 0),
+					0,
+					-0.6,
+					side * 4.5
+				)
+			end
+			arm:Add(hand:Turn(0, 0, -20), 28.4, 24, 4)
+			local cuff, wrist = sleeve(Shape)
+			arm:Add(cuff:Turn(0, 0, -30):Move(24.4, 15.6, 4))
 			Lux.body(arm, { rim = 0.6, calm = 0.78, tint = 0xFF9AD2 })
-			local wrist = Lux.neon(
-				Shape,
-				Lux.belt(5, 18, 0),
-				0.9,
-				{ colour = Lux.CYAN, closed = true, sides = 6, out = Lux.outward }
-			)
-			return Lux.with(make, arm, wrist:Turn(10, 0, -40):Move(24, 15.5, 14))
+			return Lux.with(make, arm, wrist:Turn(0, 0, -30):Move(24.4, 15.6, 4))
 		end,
 	},
+	-- The other one brings the microphone to its mouth: three fingers around it, the thumb along it.
 	["neon/idol_arm_left"] = {
 		make = function(make)
 			local Shape = make.Shape
-			-- The other one brings the microphone to its mouth.
-			local arm = Shape.tube({ { 0, 0, 0 }, { -8, -5, 7 }, { -4, 2, 19 } }, function(t)
-				return 4.2 - 0.6 * t
+			local arm = Shape.tube({ { 0, 0, 0 }, { -10, -14, 7 }, { -9.6, -12, 16 } }, function(t)
+				return 4.2 - 0.5 * t
 			end, { sides = 14, smooth = 4, colour = FUR })
-			arm:Add(Shape.ball(Vector3.new(10, 10, 10), 4):Paint(FUR), -4, 2, 20)
+			local cuff, wrist = sleeve(Shape)
+			arm:Add(cuff:Turn(62, 0, 0):Turn(0, 12, 0):Move(-9.8, -12.6, 14.6))
+			wrist:Turn(62, 0, 0):Turn(0, 12, 0):Move(-9.8, -12.6, 14.6)
+			-- The hand and what it holds, standing up; then all of it leans to the mouth.
+			local fist = Shape.ball(Vector3.new(10.6, 10.4, 9), 3):Paint(GLOVE):Move(-2.4, 0, -2.2)
+			for index = -1, 1 do
+				local y = index * 3.7 - 0.4
+				fist:Add(
+					Shape.tube(
+						{ { -6, y, 0.6 }, { -4, y, 4.4 }, { 0.6, y, 5.5 }, { 3.9, y, 3 } },
+						2.15,
+						{ sides = 9, smooth = 2, colour = GLOVE }
+					)
+				)
+			end
+			fist:Add(
+				Shape.tube(
+					{ { -4, 3, 1 }, { -1.6, 7, 3.6 }, { 0.6, 9.6, 3.8 } },
+					2.2,
+					{ sides = 9, smooth = 2, colour = GLOVE }
+				)
+			)
+			local stick = Shape.lathe({
+				{ 0, -13 },
+				{ 2, -12.6 },
+				{ 2.3, -10 },
+				{ 3, 9 },
+				{ 4.6, 11.4 },
+				{ 4.6, 12.6 },
+				{ 0, 12.8 },
+			}, { sides = 14, colour = 0x3A2AA8 })
+			fist:Add(stick, 0.4, 0, 1)
+			fist:Add(grille(Shape, 5.4, 14), 0.4, 16.6, 1)
+			local band = Lux.neon(
+				Shape,
+				Lux.belt(5, 18, 12.2),
+				0.8,
+				{ colour = Lux.PINK, closed = true, sides = 5, out = Lux.outward }
+			):Move(0.4, 0, 1)
+			for _, one in { fist, band } do
+				one:Turn(8, 0, 0):Turn(0, 0, -24):Move(-8.6, -11, 20.4)
+			end
+			arm:Add(fist)
 			Lux.body(arm, { rim = 0.6, calm = 0.78, tint = 0xFF9AD2 })
-			local wrist =
-				Lux.neon(Shape, Lux.ring(4.6, 18), 0.8, { colour = Lux.CYAN, closed = true, sides = 6 })
-			return Lux.with(make, arm, wrist:Turn(-36, 24, 0):Move(-5, 0.6, 16.4))
+			wrist:Add(band)
+			return Lux.with(make, arm, wrist)
 		end,
 	},
 
@@ -392,21 +455,7 @@ return {
 				sides = 20,
 				colour = 0x4B36B8,
 			})
-			local ball = Shape.ball(21, 4)
-			ball:Paint(function(_, y)
-				return Shape.Colour.mix(0xC9701E, 0xFFDC7A, math.clamp((y + 9) / 16, 0, 1))
-			end)
-			-- Its grille: three wires around.
-			for index = -1, 1 do
-				local r = math.sqrt(10.6 ^ 2 - (index * 5.4) ^ 2)
-				ball:Add(
-					Shape.tube(
-						Lux.belt(r, 20, index * 5.4),
-						0.6,
-						{ closed = true, smooth = 1, sides = 4, colour = 0x7A3A18 }
-					)
-				)
-			end
+			local ball = grille(Shape, 11, 20)
 			stand:Add(ball, 0, 71, 0)
 			Lux.body(stand, { rim = 0.8, calm = 0.78 })
 			local light = Lux.neon(

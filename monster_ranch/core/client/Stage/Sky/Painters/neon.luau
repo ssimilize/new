@@ -466,15 +466,16 @@ return {
 		end
 
 		-- ─── The screens: our pets are the stars ─────────────────────────────────────────
-		-- They float: each hangs in two beams of its own.
+		-- They float: each hangs in two beams of its own. Near the middle of a wall and low: the lid of the sky is half as
+		-- sharp, and across its edge the fine grid of a screen would show a cut.
 		for i, spot in
 			{
-				{ 40, 33, 31, kitten },
+				{ 21, 29, 31, kitten },
 				{ 100, 26, 20, heart },
-				{ 152, 34, 28, bunny },
-				{ 216, 31, 31, dragon },
+				{ 159, 30, 28, kitten },
+				{ 202, 29, 31, dragon },
 				{ 272, 27, 20, heart },
-				{ 326, 34, 28, kitten },
+				{ 337, 30, 28, bunny },
 			} :: { any }
 		do
 			local az, el, wide = spot[1], spot[2], spot[3]
@@ -510,13 +511,24 @@ return {
 					elseif block < 0.3 then PURPLE
 					else GOLD
 				local s = size * (0.7 + 0.6 * wave)
+				-- On the way home one looks straight into it: calm there, or nobody finds the flyer.
+				local calm = 1 - 0.55 * math.clamp((-14 - el) / 26, 0, 1)
 				local lean = 24 * sin(rad(az * 4) + el * 0.24 + 1)
 				if size < 0.24 then
 					c:Oval(az, e, s, s * 1.8, colour:Lerp(WHITE, 0.3), 0.35 + 0.65 * wave, nil, lean)
 				else
-					c:Glow(az, e, s * 5, s * 6, colour, 0.2 + 0.42 * wave)
-					c:Oval(az, e, s * 0.95, s * 2.9, colour, 0.55 + 0.45 * wave, nil, lean)
-					c:Oval(az, e, s * 0.42, s * 2.3, colour:Lerp(WHITE, 0.8), 0.4 + 0.6 * wave, nil, lean)
+					c:Glow(az, e, s * 5, s * 6, colour, (0.2 + 0.42 * wave) * calm)
+					c:Oval(az, e, s * 0.95, s * 2.9, colour, (0.55 + 0.45 * wave) * calm, nil, lean)
+					c:Oval(
+						az,
+						e,
+						s * 0.42,
+						s * 2.3,
+						colour:Lerp(WHITE, 0.8),
+						(0.4 + 0.6 * wave) * calm * calm,
+						nil,
+						lean
+					)
 				end
 			end
 			el -= size * 6.4

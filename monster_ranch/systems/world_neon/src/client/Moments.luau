@@ -4,11 +4,13 @@
 
 		act 1 (0.22)  lights     a tunnel of light sticks as high as houses; the wave runs through it with the flyer
 		act 2 (0.5)   choir      nine voices, one microphone; the flyer goes right over their heads
-		act 3 (0.78)  high note  the singer comes along beside the flyer and holds one note; it goes up the way in rings
+		act 3 (0.72)  high note  the singer comes along beside the flyer and holds one note; it goes up the way in rings
+		roof (0.86)   the roof    a petal of the roof slides open just in time, up and on the way home
 		home (0.5)    encore     a heart of light sticks as high as a house beats around the way, and the singer waves
 ]]
 
 local Idol = require(script.Parent.Idol)
+local Roof = require(script.Parent.Roof)
 
 type Any = any
 
@@ -46,7 +48,7 @@ end
 
 -- ─── Act 1 ──────────────────────────────────────────────────────────────────────────
 
-local ROWS, STICKS = 3, 10
+local ROWS, STICKS = 3, 7
 local lights = {
 	name = "lights",
 	at = 0.22,
@@ -61,7 +63,7 @@ local lights = {
 					thing = place:Put(
 						"neon/stick_" .. COLOURS[(row + index % 2) % 3 + 1],
 						at.cframe,
-						{ shadow = false }
+						{ scale = 0.75, shadow = false }
 					),
 				})
 			end
@@ -84,7 +86,7 @@ local lights = {
 				at.cframe
 					* CFrame.new(0, 0, z)
 					* CFrame.Angles(0, 0, a)
-					* CFrame.new(0, 66, 0)
+					* CFrame.new(0, 74, 0)
 					* CFrame.Angles(math.pi - (1 - up) * 1.5, 0, wave * up)
 			)
 		end
@@ -110,7 +112,7 @@ local choir = {
 		at.data.home = at.cframe * CFrame.new(0, -56, -34)
 		place:Clear(at.data.home.Position, 60)
 		place:Put("neon/record", at.data.home, { scale = 1.6, shadow = false })
-		at.data.mic = place:Put("neon/mic", at.data.home, { scale = 0.5, shadow = false })
+		at.data.mic = place:Put("neon/mic", at.data.home, { scale = 0.4, shadow = false })
 		at.data.voices = {}
 		for index = 1, VOICES do
 			at.data.voices[index] = place:Put("neon/voice", at.data.home, {
@@ -157,9 +159,10 @@ local choir = {
 -- ─── Act 3 ──────────────────────────────────────────────────────────────────────────
 
 local RINGS = 5
+local HEADROOM = 84 -- studs from her feet to the roof over her ears
 local note = {
 	name = "high note",
-	at = 0.78,
+	at = 0.72,
 	build = function(place: Any, _: Any, at: Any)
 		place:Clear(at.cframe.Position, 100)
 		-- On the outer side of the way there is more room.
@@ -172,7 +175,7 @@ local note = {
 		at.data.rings = {}
 		for index = 1, RINGS do
 			at.data.rings[index] =
-				place:Put("neon/wave", at.cframe, { scale = 0.72 + 0.07 * index, shadow = false })
+				place:Put("neon/wave", at.cframe, { scale = 0.61 + 0.02 * index, shadow = false })
 		end
 	end,
 	step = function(place: Any, at: Any, since: number)
@@ -190,12 +193,15 @@ local note = {
 		-- She leaves her tower, flies ahead of the flyer for a while, half as fast as they are, and goes back.
 		local share = soft((since + 2) / 0.9) * (1 - soft((since - 1) / 1.5))
 		local ahead = 62 + math.clamp(since + 0.6, 0, 1.6) * 90
-		Idol.Lend(place, at.cframe * CFrame.new(at.data.side * 92, -62, -ahead), share)
+		-- She stays under the roof: there she waves, and the flyer goes on.
+		local there = at.cframe * CFrame.new(at.data.side * 104, -62, -ahead)
+		local high = Roof.Under(place, (there.Position * Vector3.new(1, 0, 1)).Magnitude) - HEADROOM
+		Idol.Lend(place, there + Vector3.new(0, math.min(0, high - there.Y), 0), share)
 		for index, thing in at.data.rings do
 			-- One after the other from her mouth up the way.
 			local t = ((since * 0.9 + index / RINGS) % 1)
 			local shown = if since > -1.6 and since < 1.4 then 0 else 4000
-			thing:PivotTo(at.cframe * CFrame.new(0, -shown, 60 - 260 * t) * CFrame.Angles(0, 0, index))
+			thing:PivotTo(at.cframe * CFrame.new(0, -shown, 20 - 160 * t) * CFrame.Angles(0, 0, index))
 		end
 	end,
 }
@@ -232,7 +238,7 @@ local encore = {
 			return
 		end
 		if once(at, "title", since, -0.9) then
-			title(place, at, "ENCORE!", 30, PINK)
+			title(place, at, "ENCORE!", 46, PINK)
 			place.Stage.Sound:Play("cheer", { at = at.cframe.Position, volume = 0.8 })
 		end
 		if once(at, "through", since, 0) then
@@ -259,8 +265,39 @@ local encore = {
 	end,
 }
 
+-- ─── The roof ───────────────────────────────────────────────────────────────────────
+
+local function roof(down: boolean): any
+	return {
+		name = "roof",
+		at = 0.86,
+		down = down,
+		build = function(place: Any, way: Any, at: Any)
+			local t, spot = Roof.Crossing(place, way, down)
+			if not t or not spot then
+				return
+			end
+			at.data.off = t - at.t
+			Roof.Gate(place, spot)
+			at.data.petal = place:Put("neon/roof", Roof.Petal(place, 0), { shadow = false })
+		end,
+		step = function(place: Any, at: Any, since: number)
+			local petal = at.data.petal
+			if not petal then
+				return
+			end
+			local left = since - at.data.off
+			local wait = if down then -0.75 else -0.6
+			if once(at, "open", left, wait) then
+				place.Stage.Sound:Play("rocket", { at = at.cframe.Position, volume = 0.35 })
+			end
+			petal:PivotTo(Roof.Petal(place, soft((left - wait) / 0.4)))
+		end,
+	}
+end
+
 Moments.List = {}
-for index, one in { lights, choir, note, encore } do
+for index, one in { lights, choir, note, encore, roof(false), roof(true) } do
 	Moments.List[index] = one
 end
 
