@@ -30,6 +30,7 @@ local Finishes = {
 	core = { material = "SmoothPlastic", tones = false, calm = 0, line = false, core = true }, -- throws the shadow
 	ink = { material = "SmoothPlastic", tones = false, calm = 0, line = false, ink = true },
 	glow = { material = "Neon", tones = false, calm = 0, line = false, light = true },
+	flame = { material = "Neon", tones = false, calm = 0, line = false, light = true, transparency = 0.35 },
 	clear = { material = "SmoothPlastic", tones = false, calm = 0.5, line = false, transparency = 0.4 },
 }
 

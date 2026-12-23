@@ -28,6 +28,8 @@ local Workspace = game:GetService("Workspace")
 
 local Packages = ReplicatedStorage.Packages
 local Wear = require(Packages.Wear)
+local Awaken = require(script.Awaken)
+local Kit = require(script.Kit)
 local Make = require(script.Make)
 
 local Figure, Poses, Sway = Wear.Figure, Wear.Poses, Wear.Sway
@@ -38,7 +40,7 @@ local Hero = {}
 Hero.__index = Hero
 
 local NECK = Figure.INDEX.neck
-local HEAD = Figure.M.head - Figure.JOINTS[NECK].at
+local HEAD = CFrame.new(Figure.M.head - Figure.JOINTS[NECK].at)
 local exp, clamp, deg = math.exp, math.clamp, math.deg
 
 -- Meshes are made in slices: after 4 ms of work the frame gets its turn.
@@ -181,6 +183,11 @@ function Hero:Middle(): CFrame
 	return self.CFrames[Figure.INDEX.waist]
 end
 
+-- On the ground, or where the ground would be under one who floats.
+function Hero:Feet(): CFrame
+	return self._place
+end
+
 function Hero:Head(): CFrame
 	return self.CFrames[NECK] * HEAD
 end
@@ -301,11 +308,7 @@ function Hero:Step(dt: number)
 	else
 		self._late = (self._late or 0) + dt
 	end
-	for effect in self._effects do
-		if effect.step then
-			effect.step(effect, dt)
-		end
-	end
+	self:_live(dt)
 	-- One face after the other is painted ahead, so that no swap waits.
 	if not self._far and (self._painted or 0) < #QUICK and time > 0.4 + (self._painted or 0) * 0.2 then
 		self._painted = (self._painted or 0) + 1
@@ -319,26 +322,84 @@ end
 -- ─── Effects ─────────────────────────────────────────────────────────────────────────
 
 --[[
-	A piece with { start = function(hero, kit) -> state, step?, stop }. `state` may hold what it likes; the hero calls
-	step(state, dt) every frame and stop(state) at the end.
+	A piece is { start = function(kit) -> state, step = function(state, dt)?, stop = function(state)?, budget }. start may take
+	its time; state.kit is the kit. What comes back can be turned up and down: one.kit.strength = 1.4.
 ]]
 function Hero:Effect(piece: Any): Any
-	local state = piece.start(self, self._look.colours) or {}
-	state.step, state._stop = piece.step, piece.stop
-	self._effects[state] = true
-	function state.Stop(one: Any)
-		if self._effects[one] then
+	if type(piece) == "string" then
+		piece = Make.piece(piece)
+	end
+	local kit = Kit.new(self, self._look.colours, piece.budget)
+	local one: Any = { kit = kit, piece = piece, on = true }
+	self._effects[one] = true
+	function one.Stop(_, at_once: boolean?)
+		if not one.on then
+			return
+		end
+		one.on = false
+		if one.state and piece.stop then
+			piece.stop(one.state)
+		end
+		local last = if at_once then 0 else kit:Stop()
+		if last > 0 and not self._gone then
+			one.ends = 0.25
+			one.fades = last
+		else
 			self._effects[one] = nil
-			one._stop(one)
+			kit:Destroy()
 		end
 	end
-	return state
+	local function start()
+		local state = piece.start(kit) or {}
+		state.kit = kit
+		one.state = state
+	end
+	start()
+	return one
+end
+
+function Hero:_live(dt: number)
+	for one in self._effects do
+		local kit = one.kit
+		if one.state and one.piece.step and (one.on or one.ends > 0) then
+			kit.time += dt
+			if not one.on then
+				one.ends -= dt
+				kit.strength *= math.exp(-dt * 12)
+			end
+			one.piece.step(one.state, dt)
+			kit:_flush()
+		end
+		if not one.on then
+			one.fades -= dt
+			if one.fades <= 0 then
+				self._effects[one] = nil
+				kit:Destroy()
+			end
+		end
+	end
+	if self._show then
+		self._show:_step(dt)
+	end
+end
+
+function Hero:Awaken(piece: Any?, options: Any?): Any
+	if self._show then
+		return self._show
+	end
+	local show = Awaken.new(
+		self,
+		if type(piece) == "table" then piece else Make.piece(piece or "awakening/starstorm"),
+		options
+	)
+	self._show = show
+	return show
 end
 
 function Hero:Destroy()
 	self._gone = true
 	for effect in table.clone(self._effects) do
-		effect:Stop()
+		effect:Stop(true)
 	end
 	self.Model:Destroy()
 end

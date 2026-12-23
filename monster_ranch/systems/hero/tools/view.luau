@@ -123,7 +123,7 @@ local function draw(view: any): buffer
 		local mover, sway = Wear.Poses.new("stand"), Wear.Sway.new(hero.chains)
 		mover:Set(view.pose)
 		local steps = math.ceil(view.after * 60)
-		for i = 1, steps do
+		for _ = 1, steps do
 			mover:Step(1 / 60)
 			now = Figure.solve(mover:Root(CFrame.new()), mover.angles, {})
 			sway:Step(1 / 60, now, { wings = mover.wings, wind = view.wind })

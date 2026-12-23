@@ -5,10 +5,12 @@
 		Make.get(look, rest, options?) -> template    yields; rest() lets a frame pass. options: { far = true, side = 256 }
 		    template = { groups, parts = { MeshPart }, chains, faces = { [name] = content }, triangles, pieces }
 		Make.face(template, name, rest) -> content    a face is painted when it is asked for the first time
+		Make.warm(look, far) .ready(look, far)        made ahead, in the background
 		Make.forget(look)                             its meshes are let go when nobody wears them any more
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Packages = ReplicatedStorage.Packages
 
 local Fill = require(Packages.Wear.Fill)
@@ -82,6 +84,23 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 	end
 	template.ready = true
 	return template
+end
+
+-- Makes it in the background, for a change of clothes that must not wait.
+function Make.warm(look: Any, far: boolean?)
+	local began = os.clock()
+	task.spawn(Make.get, look, function()
+		if os.clock() - began > 0.003 then
+			RunService.Heartbeat:Wait()
+			began = os.clock()
+		end
+	end, { far = far, side = if far then 256 else 512 })
+end
+
+function Make.ready(look: Any, far: boolean?): boolean
+	local own = known[look]
+	local template = own and own[if far then "far" else "near"]
+	return template ~= nil and template.ready
 end
 
 function Make.face(template: Any, name: string, rest: () -> ()): Any

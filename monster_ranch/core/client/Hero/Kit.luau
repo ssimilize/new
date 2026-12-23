@@ -1,0 +1,214 @@
+--!native
+--[[
+	Kit: what an aura, a trail or an awakening is built from. Everything made with it goes when the effect ends, and it keeps
+	the budget of the piece by itself: fewer particles for heroes of others and at low quality.
+
+		kit.hero .colours .stage .time .strength (0..1.5: an effect turns itself up and down with it) .own
+		kit:Mesh(key, make) -> MeshPart       make(w) puts shapes into a worker of Wear; made once for these colours. Yields
+		kit:Spray(place, row) -> { Rate(self, share), Burst(self, count) }
+		                                      place: a part of the kit; row as in Stage/Effects: sprite, rate, life, speed, size,
+		                                      see, colour (0xRRGGBB or { from, to }), from, room, glow, drag, gravity, turn
+		kit:Point(cframe?) -> Part            an invisible place that may be moved
+		kit:Trail(part, { width, life, colour, tip })      kit:Light(part, { range, strength, colour })
+		kit:Put(part, cframe, size?)          moves a part of the kit this frame (all of them go in one call)
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Wear = require(ReplicatedStorage.Packages.Wear)
+local Fill = require(ReplicatedStorage.Packages.Wear.Fill)
+
+type Any = any
+
+local Kit = {}
+Kit.__index = Kit
+
+local color3 = Wear.Shape.Colour.color3
+local known: { [string]: MeshPart } = {}
+local LIVING = { own = 150, far = 40 } -- particles at the same time, all of one effect together
+
+local function flow(list: any): NumberSequence
+	if type(list) == "number" then
+		return NumberSequence.new(list)
+	end
+	local keys = {}
+	for i, key in list do
+		keys[i] = NumberSequenceKeypoint.new(key[1], key[2])
+	end
+	return NumberSequence.new(keys)
+end
+
+local FADE = { { 0, 1 }, { 0.12, 0 }, { 0.65, 0.1 }, { 1, 1 } }
+
+function Kit.new(hero: Any, colours: Any, budget: Any?): Any
+	local folder = Instance.new("Folder")
+	folder.Name = "Effect"
+	folder.Parent = hero.Model
+	local most = if hero.Own then LIVING.own else LIVING.far
+	return setmetatable({
+		hero = hero,
+		stage = hero.Stage,
+		colours = colours,
+		own = hero.Own,
+		time = 0,
+		strength = 1,
+		_folder = folder,
+		_left = math.min(most, budget and budget.particles or most),
+		_parts = {},
+		_frames = {},
+		_sprays = {},
+		_trails = {},
+	}, Kit)
+end
+
+function Kit:Mesh(key: string, make: (Any) -> ()): MeshPart
+	local c = self.colours
+	local name = string.format("%s %x %x %x", key, c.glow or 0, c.accent or 0, c.metal or 0)
+	local first = known[name]
+	if not first then
+		local w = Wear.new(c)
+		w.inked = false
+		make(w)
+		local groups = w:Finish().groups
+		assert(#groups == 1, "Kit: " .. key .. " must have one finish, or be made as two meshes")
+		first = Fill.part(groups[1], function() end)
+		known[name] = first
+	end
+	local part = first:Clone()
+	part.CFrame = CFrame.new(0, -500, 0)
+	part.Parent = self._folder
+	return part
+end
+
+function Kit:Point(cframe: CFrame?): Part
+	local part = Instance.new("Part")
+	part.Name = "Point"
+	part.Size, part.Transparency = Vector3.one * 0.1, 1
+	part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = true, false, false, false
+	part.CastShadow = false
+	part.CFrame = cframe or CFrame.new()
+	part.Parent = self._folder
+	return part
+end
+
+function Kit:Put(part: BasePart, cframe: CFrame, size: Vector3?)
+	local n = #self._parts + 1
+	self._parts[n], self._frames[n] = part, cframe
+	if size then
+		part.Size = size
+	end
+end
+
+local SHAPES = Enum.ParticleEmitterShape
+
+function Kit:Spray(place: BasePart, row: Any): Any
+	local emitter = Instance.new("ParticleEmitter")
+	if self.stage then
+		self.stage.Fx:Sprite(emitter, row.sprite)
+	end
+	local life = row.life or { 0.5, 1 }
+	-- What is living at once is what counts: rate times life, or one burst.
+	local want = math.max((row.rate or 0) * (life[1] + life[2]) / 2, row.n or 0)
+	local got = math.min(want, self._left)
+	self._left -= got
+	local share = if want > 0 then got / want else 1
+	local colour = row.colour or self.colours.glow
+	emitter.Color = if type(colour) == "table"
+		then ColorSequence.new(color3(colour[1]), color3(colour[2]))
+		else ColorSequence.new(color3(colour))
+	emitter.Size, emitter.Transparency = flow(row.size or 1), flow(row.see or FADE)
+	emitter.Lifetime = NumberRange.new(life[1], life[2])
+	local speed = row.speed or { 0, 0 }
+	emitter.Speed = NumberRange.new(speed[1], speed[2])
+	local glow = row.glow or 0.8
+	emitter.LightEmission, emitter.LightInfluence, emitter.Brightness = glow, 0.5 * (1 - glow), 1 + glow * 0.6
+	emitter.Drag = row.drag or 0
+	emitter.Acceleration = Vector3.new(0, -(row.gravity or 0), 0)
+	local turn = row.turn or 0
+	emitter.RotSpeed = NumberRange.new(-turn, turn)
+	emitter.Rotation = if turn > 0 then NumberRange.new(0, 360) else NumberRange.new(-12, 12)
+	if row.aim then
+		emitter.Orientation, emitter.Rotation = Enum.ParticleOrientation.VelocityParallel, NumberRange.new(0)
+	end
+	local from = row.from or "point"
+	if from == "ring" or from == "column" then
+		emitter.Shape, emitter.ShapeStyle = SHAPES.Cylinder, Enum.ParticleEmitterShapeStyle.Surface
+	elseif from == "ball" or from == "in" then
+		emitter.Shape = SHAPES.Sphere
+		if from == "in" then
+			emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+			emitter.ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward
+		end
+	else
+		emitter.Shape = SHAPES.Box
+		local spread = row.spread or (if from == "up" then 14 else 180)
+		emitter.SpreadAngle = Vector2.new(spread, spread)
+	end
+	emitter.LockedToPart = row.ride == true
+	emitter.Rate = (row.rate or 0) * share
+	emitter.Enabled = (row.rate or 0) > 0
+	emitter.Parent = place
+	local handle = { emitter = emitter, rate = emitter.Rate, life = life[2] }
+	table.insert(self._sprays, handle)
+	function handle.Rate(_, much: number)
+		emitter.Rate = handle.rate * much
+	end
+	function handle.Burst(_, count: number)
+		emitter:Emit(math.ceil(count * share))
+	end
+	return handle
+end
+
+function Kit:Trail(part: BasePart, row: Any): Trail
+	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+	local half = (row.width or 0.4) / 2
+	a.Position, b.Position = Vector3.new(0, half, 0), Vector3.new(0, -half, 0)
+	local trail = Instance.new("Trail")
+	trail.Attachment0, trail.Attachment1 = a, b
+	trail.Color = ColorSequence.new(color3(row.colour), color3(row.tip or row.colour))
+	trail.Transparency = flow({ { 0, 0.05 }, { 0.5, 0.35 }, { 1, 1 } })
+	trail.WidthScale = flow({ { 0, 1 }, { 1, 0.05 } })
+	trail.Lifetime = row.life or 0.5
+	trail.LightEmission, trail.LightInfluence = 0.8, 0
+	trail.FaceCamera, trail.MinLength = true, 0.05
+	a.Parent, b.Parent, trail.Parent = part, part, part
+	table.insert(self._trails, trail)
+	return trail
+end
+
+function Kit:Light(part: BasePart, row: Any): PointLight
+	local light = Instance.new("PointLight")
+	light.Range, light.Brightness = row.range or 10, row.strength or 1
+	light.Color, light.Shadows = color3(row.colour or self.colours.glow), false
+	light.Parent = part
+	return light
+end
+
+function Kit:_flush()
+	if #self._parts > 0 then
+		Workspace:BulkMoveTo(self._parts, self._frames, Enum.BulkMoveMode.FireCFrameChanged)
+		table.clear(self._parts)
+		table.clear(self._frames)
+	end
+end
+
+-- Nothing new comes; what is in the air may fade.
+function Kit:Stop(): number
+	local last = 0
+	for _, spray in self._sprays do
+		spray.emitter.Enabled = false
+		last = math.max(last, spray.life)
+	end
+	for _, trail in self._trails do
+		trail.Enabled = false
+		last = math.max(last, trail.Lifetime)
+	end
+	return last
+end
+
+function Kit:Destroy()
+	self._folder:Destroy()
+end
+
+return Kit

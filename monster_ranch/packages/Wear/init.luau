@@ -100,7 +100,7 @@ function Wear.new(colours: Any): Any
 		M = Figure.M,
 		Colour = Shape.Colour,
 		colours = c,
-		ink = Wear.INK,
+		ink = (colours :: Any).ink or Wear.INK,
 		covers = {},
 		cores = {},
 		pieces = {},

@@ -243,4 +243,36 @@ function Lock.make(options: Any): (Any, { Vector3 })
 	return shape, path
 end
 
+-- A line with corners that stay corners (lightning): thickest in the middle, points at both ends.
+function Lock.zig(points: { Vector3 }, wide: number, colour: number | (number) -> number): Any
+	local shape = Shape.new()
+	local owner = shape:Part("tube")
+	local last = #points
+	local first = {}
+	for i, p in points do
+		local before, after = points[math.max(1, i - 1)], points[math.min(last, i + 1)]
+		local along = (after - before).Unit
+		local a = along:Cross(if math.abs(along.Y) > 0.9 then Vector3.xAxis else Vector3.yAxis).Unit
+		local b = along:Cross(a)
+		local r = wide * 0.5 * math.sin(math.pi * math.clamp((i - 1) / (last - 1), 0.02, 0.98)) ^ 0.6
+		for k = 0, 3 do
+			local turn = k * math.pi / 2
+			local at = p + a * (math.cos(turn) * r) + b * (math.sin(turn) * r)
+			local index = shape:Vertex(at.X, at.Y, at.Z)
+			if k == 0 then
+				first[i] = index
+			end
+		end
+	end
+	for i = 1, last - 1 do
+		local tone = if type(colour) == "function" then colour((i - 0.5) / (last - 1)) else colour
+		for k = 0, 3 do
+			local j = (k + 1) % 4
+			shape:Quad(first[i] + k, first[i] + j, first[i + 1] + j, first[i + 1] + k, tone, 0.8, owner)
+		end
+	end
+	shape:Touch()
+	return shape
+end
+
 return Lock

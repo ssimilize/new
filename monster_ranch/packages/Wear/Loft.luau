@@ -116,4 +116,25 @@ function Loft.ring(band: Any, options: Any?): Any
 	return Loft.make({ row(-h, 0), row(-h + soft, t), row(h - soft, t), row(h, 0) }, options)
 end
 
+-- A flat hoop with a hole, lying on the ground plane: r = the middle of its band.
+function Loft.hoop(r: number, wide: number, high: number, options: Any?): Any
+	local o = table.clone(options or {})
+	o.top, o.bottom = false, false
+	local h, w = high / 2, wide / 2
+	return Loft.make({ { -h, r - w }, { -h, r + w }, { h, r + w }, { h, r - w }, { -h, r - w } }, o)
+end
+
+-- A thick little star that lies on the ground plane, with a raised middle.
+function Loft.star(r: number, inner: number, high: number, colour: any, points: number?): Any
+	local sides = (points or 5) * 2
+	return Loft.make({ { -high / 2, r }, { high / 2, r }, { high * 0.9, r * 0.12 } }, {
+		sides = sides,
+		crisp = 20,
+		colour = colour,
+		wave = function(degrees: number): number
+			return if math.floor(degrees / 360 * sides + 0.5) % 2 == 0 then 1 else inner
+		end,
+	})
+end
+
 return Loft

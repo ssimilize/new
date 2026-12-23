@@ -1,0 +1,280 @@
+--!native
+--[[
+	Awaken: plays an awakening (systems/hero*/src/shared/Wear/awakening/<id>.luau) on a hero: her rows, one after the other,
+	with everything of the stage they may ask for. Others see it without camera, flash, sound of the band and title.
+
+		local show = hero:Awaken("awakening/starstorm", { film = true, say = "STARSTORM", done = function() end })
+		show:Skip()        the end state at once: awake, quiet aura
+		show:Home()        back to her own clothes, whenever that is
+
+	For the rows: s.hero .stage .state (what start gave back) and s:Camera(name | nil) s:Aura(strength) s:Awake() s:Lift(to, seconds)
+	s:Dark(much, seconds) s:Rim(much, seconds) s:Flash(colour, seconds, much) s:Shake(much) s:Slow(factor, seconds) s:Sound(name) s:Burst(name, where,
+	size) s:Duck(volume, seconds) s:Title()
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Wear = require(ReplicatedStorage.Packages.Wear)
+
+type Any = any
+
+local Awaken = {}
+Awaken.__index = Awaken
+
+local V3 = Vector3.new
+local color3 = Wear.Shape.Colour.color3
+local rad, sin, cos, exp = math.rad, math.sin, math.cos, math.exp
+
+-- The world steps back; she does not.
+local DARK = { exposure = -0.8, bright = 1.1, colour = -0.2, vignette = 0.5, sunGlow = 0 }
+
+-- Where the camera stands, seen from her: t since the cut, f = the frame of her feet (she looks along -Z).
+local CAMERAS: { [string]: (number, Any) -> (Vector3, Vector3, number) } = {
+	-- Into the eyes, coming nearer until they open.
+	eyes = function(t, hero)
+		local head = hero:Head()
+		local near = 4.3 - 1.7 * (1 - exp(-t * 2.2))
+		local at = head.Position + V3(0, 0.02, 0)
+		local ahead = (hero:Feet().LookVector * V3(1, 0, 1)).Unit
+		return at + ahead * near - V3(0, 0.55, 0), at, 38
+	end,
+	-- From the ground, walking around her.
+	low = function(t, hero)
+		local feet = hero:Feet()
+		local a = rad(148 + 26 * t)
+		return (feet * CFrame.new(sin(a) * 8.4, 0.7 + 0.12 * t, cos(a) * 8.4)).Position,
+			(feet * CFrame.new(0, 2.9, 0)).Position,
+			58
+	end,
+	rise = function(t, hero)
+		local feet = hero:Feet()
+		local a = rad(205 - 14 * t)
+		local far = 8.2 - 1.5 * t
+		return (feet * CFrame.new(sin(a) * far, 1.2, cos(a) * far)).Position,
+			(feet * CFrame.new(0, 3.4, 0)).Position,
+			54
+	end,
+	-- Thrown back by the burst.
+	wide = function(t, hero)
+		local feet = hero:Feet()
+		local far = 8 + 5.2 * (1 - exp(-t * 7))
+		local a = rad(180 - 7 * t)
+		return (feet * CFrame.new(sin(a) * far, 2.0, cos(a) * far)).Position,
+			(feet * CFrame.new(0, 3.5, 0)).Position,
+			50
+	end,
+}
+Awaken.CAMERAS = CAMERAS
+
+function Awaken.new(hero: Any, piece: Any, options: Any?): Any
+	local o: Any = options or {}
+	local self: Any = setmetatable({
+		hero = hero,
+		stage = hero.Stage,
+		piece = piece,
+		time = 0,
+		Done = false,
+		Awakened = false,
+		_o = o,
+		_film = o.film == true and hero.Stage ~= nil,
+		_next = 1,
+		_own = hero._look,
+		_lift = 0,
+		_liftTo = 0,
+		_liftIn = 1,
+	}, Awaken)
+	-- The new clothes are made while she gathers herself.
+	self._new = piece.awake(hero._look)
+	hero.Make.warm(self._new, hero._far)
+	self.effect = hero:Effect(piece)
+	self.state = self.effect.state
+	return self
+end
+
+function Awaken:_step(dt: number)
+	if self.Done then
+		return
+	end
+	self.time += dt
+	self._cut = (self._cut or 0) + dt
+	local rows = self.piece.rows
+	while rows[self._next] and self.time >= rows[self._next][1] do
+		local row = rows[self._next]
+		self._next += 1
+		row[2](self)
+	end
+	self._lift += (self._liftTo - self._lift) * (1 - exp(-dt * 3 / self._liftIn))
+	self.hero.Lift = self._lift
+	if self._rim then
+		self._shine += (self._shineTo - self._shine) * (1 - exp(-dt * 3 / self._shineIn))
+		self._rim.OutlineTransparency = 1 - math.min(1, self._shine)
+		self._rim.FillTransparency = 1 - 0.22 * self._shine
+	end
+	if self.time >= self.piece.seconds then
+		self:_end()
+	end
+end
+
+function Awaken:_end()
+	self.Done = true
+	self.effect:Stop()
+	if self._rim then
+		self._rim:Destroy()
+		self._rim = nil
+	end
+	self:Camera(nil)
+	self:Dark(0, 0.3)
+	self.hero:Face(nil)
+	self.hero.Lift = self._liftTo * 0.5
+	if self.aura then
+		self.aura.kit.strength = 0.6
+	end
+	if self._o.done then
+		self._o.done()
+	end
+end
+
+function Awaken:Skip()
+	if self.Done then
+		return
+	end
+	self:Awake()
+	self:Aura(0.6)
+	self.hero:Pose("stand")
+	self:_end()
+end
+
+function Awaken:Home()
+	if not self.Done then
+		self:_end()
+	end
+	if self.aura then
+		self.aura:Stop()
+		self.aura = nil
+	end
+	self.hero.Lift = 0
+	self.hero:Look(self._own)
+	self.hero._show = nil
+end
+
+-- ─── What the rows ask for ───────────────────────────────────────────────────────────
+
+function Awaken:Awake()
+	if not self.Awakened then
+		self.Awakened = true
+		self.hero:Look(self._new, self.hero.Make.ready(self._new, self.hero._far))
+	end
+end
+
+function Awaken:Aura(strength: number)
+	if not self.aura and self.piece.aura then
+		self.aura = self.hero:Effect(self.piece.aura)
+	end
+	if self.aura then
+		self.aura.kit.strength = strength
+	end
+end
+
+function Awaken:Lift(to: number, seconds: number)
+	self._liftTo, self._liftIn = to, seconds
+end
+
+function Awaken:Camera(name: string?)
+	if not self._film then
+		return
+	end
+	self._cut = 0
+	self._camera = name and CAMERAS[name]
+	if name and not self._take then
+		self._take = self.stage.Camera:Take({
+			name = "Awakening",
+			priority = 70,
+			blend = 0.35,
+			step = function()
+				local camera = self._camera or CAMERAS.wide
+				local from, at, lens = camera(self._cut, self.hero)
+				return CFrame.lookAt(from, at), lens, at
+			end,
+		})
+	elseif not name and self._take then
+		self._take:Release(0.9)
+		self._take = nil
+	end
+end
+
+function Awaken:Dark(much: number, seconds: number)
+	if not self._film then
+		return
+	end
+	if much > 0 and not self._dark then
+		self._dark = self.stage.Light:Push("awakening", DARK, seconds)
+	elseif much == 0 and self._dark then
+		self._dark:Release(seconds)
+		self._dark = nil
+	end
+end
+
+-- A line of light around her and a breath of it over her: she is what shines when the world is dark.
+function Awaken:Rim(much: number, seconds: number?)
+	if not self._film then
+		return
+	end
+	if not self._rim then
+		local rim = Instance.new("Highlight")
+		rim.Name = "Rim"
+		rim.DepthMode = Enum.HighlightDepthMode.Occluded
+		rim.FillColor = color3(self.hero._look.colours.glow)
+		rim.OutlineColor = rim.FillColor:Lerp(Color3.new(1, 1, 1), 0.25)
+		rim.FillTransparency, rim.OutlineTransparency = 1, 1
+		rim.Adornee, rim.Parent = self.hero.Model, self.hero.Model
+		self._rim, self._shine = rim, 0
+	end
+	self._shineTo, self._shineIn = much, seconds or 0.5
+end
+
+function Awaken:Flash(colour: number, seconds: number, much: number)
+	if self._film then
+		self.stage.Fx:Flash(color3(colour), seconds, much)
+	end
+end
+
+function Awaken:Shake(much: number)
+	if self._film then
+		self.stage.Camera:Shake(much)
+	end
+end
+
+function Awaken:Slow(factor: number, seconds: number)
+	if self._film then
+		self.stage.Slow(factor, seconds)
+	end
+end
+
+function Awaken:Sound(name: string)
+	if self.stage then
+		self.stage.Sound:Play(name, { at = self.hero.Parts[1], volume = if self._film then 1 else 0.35 })
+	end
+end
+
+function Awaken:Duck(volume: number, seconds: number)
+	if self._film then
+		self.stage.Band:Duck(volume, seconds)
+	end
+end
+
+function Awaken:Burst(name: string, where: any, size: number?)
+	if self.stage then
+		self.stage.Fx:Burst(name, where, { size = size or 1, colour = color3(self.hero._look.colours.glow) })
+	end
+end
+
+function Awaken:Title()
+	if self._film and self._o.say then
+		self.stage.Fx:Pop(
+			self._o.say,
+			self.hero:Head().Position + V3(0, 2.3, 0),
+			{ colour = color3(self.hero._look.colours.glow), size = 2.2, life = 1.5 }
+		)
+	end
+end
+
+return Awaken
