@@ -1,0 +1,21 @@
+{
+	"id": "band",
+	"name": "Band",
+	"purpose": "Every pet is an instrument: up to eight of them play the songs of the nine worlds on the plaza, one thumb conducts, and the ranch plays what was recorded.",
+	"lane": "together",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["pets", "worlds", "ranch"],
+	"api": ["Band:Tape(player) -> what their ranch can play, or nil"],
+	"events": [
+		"Topics BandPlayed",
+		"Actions Sit, Stand, Song, Conduct, Lead, Tape, Keep, Play"
+	],
+	"extension_points": ["src/shared/Config.luau: which line plays what"],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 1,
+		"instances": 200,
+		"note": "client: one stage, eight things to play, eight musicians, sixteen notes"
+	}
+}

@@ -131,7 +131,7 @@ recipes["toon/course_flower"] = {
 -- Stands at a ranch's gate. Its board is 6.4 x 4.2 around y = 4.4, its face at z = 0.32.
 recipes["toon/sticker_board"] = function(make)
 	local Shape = make.Shape
-	local board = Shape.box(Vector3.new(7.4, 5.1, 0.5), { round = 0.24, steps = 1, cells = 1, colour = WOOD })
+	local board = Shape.box(Vector3.new(7.4, 5.1, 0.5), { round = 0.17, steps = 1, cells = 1, colour = WOOD })
 		:Move(0, 4.4, 0)
 	board:Add(Shape.box(Vector3.new(6.4, 4.2, 0.4), { colour = CREAM }), 0, 4.4, 0.14)
 	for _, side in { -1, 1 } do
@@ -145,7 +145,7 @@ recipes["toon/sticker_board"] = function(make)
 	end
 	-- A little roof, a little crooked.
 	board:Add(
-		Shape.box(Vector3.new(8.6, 0.6, 1.9), { round = 0.24, steps = 1, cells = 3, colour = RED })
+		Shape.box(Vector3.new(8.6, 0.6, 1.9), { round = 0.2, steps = 1, cells = 3, colour = RED })
 			:Bend(-16)
 			:Turn(0, 0, 2.5),
 		0,

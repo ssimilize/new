@@ -352,6 +352,14 @@ local function open()
 	end)
 end
 
+-- A bubble carries the player there: for other places on the plaza (the stage of the band).
+function Together:Carry(to: CFrame)
+	if ctx.Router:IsOpen("Plaza") then
+		ctx.Router:Close("Plaza")
+	end
+	bubble:Ride(to)
+end
+
 -- For the screen.
 function Together:Live(): any
 	return live

@@ -174,6 +174,32 @@ local function build(ctx: any): any
 	local function ranches(): any
 		local out, count = {}, 0
 		local asks = (offers() or {})["u" .. ctx.Player.UserId] or {}
+		local Band = ctx:Get("Band")
+		if Band then
+			count = 1
+			out[1] = UI.Card({
+				Name = "PetBand",
+				Size = UDim2.new(1, -14, 0, 56),
+				Position = UDim2.fromOffset(4, 4),
+				Pad = 5,
+				Children = {
+					UI.Icon("music", { Size = 30, Position = UDim2.fromOffset(2, 2) }),
+					words("Pet band", 38, 9, 170, 22, { Style = "body", Wrap = false, On = "card" }),
+					UI.Button({
+						Name = "GoBand",
+						Text = "Go there",
+						Kind = "main",
+						Big = "small",
+						Width = 104,
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.fromScale(1, 0.5),
+						Do = function()
+							Band:Go()
+						end,
+					}),
+				},
+			})
+		end
 		for index = 1, Sky.PLOTS do
 			local row = (plots() or {})["p" .. index]
 			if row and row.user and row.user ~= ctx.Player.UserId then
