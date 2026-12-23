@@ -10,7 +10,8 @@
 
 	Slots: topLeft top topRight left right bottomLeft bottom bottomRight. The corner under the thumb puts its first
 	control into the corner, the second beside it, the third above. For left-handed players left and right change
-	places, except on the top edge.
+	places, except on the top edge. topRight and what stands on the right are one column. In a column what is not to be
+	seen takes no room, and none comes down onto the thumb: where it would touch, the next column begins beside it.
 
 	The controls of the two screens every flight has:
 		Hud.Height{ Metres = live, From = live, To = live, Icon = "flag" }     the climb, big, in the middle on top
@@ -33,6 +34,7 @@ Hud.Current = Hud.Now
 
 local CENTRE = Vector2.new(0.5, 0.5)
 local SWAP = { left = "right", right = "left", bottomLeft = "bottomRight", bottomRight = "bottomLeft" }
+local NAME = 14 -- so far the name of a round button hangs under it
 local TOP = 62 -- what Roblox's own bar keeps on the left
 
 -- anchor, and which way things slide out
@@ -86,9 +88,11 @@ local function build(item: any)
 		end)
 		item.root = item.build()
 		item.root.Parent = item.holder
-		item.root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-			arrange()
-		end)
+		for _, what in { "AbsoluteSize", "Visible" } do
+			item.root:GetPropertyChangedSignal(what):Connect(function()
+				arrange()
+			end)
+		end
 	end)
 end
 
@@ -99,6 +103,10 @@ local function sizeOf(item: any): Vector2
 	end
 	return item.root.AbsoluteSize / math.max(0.01, layer.UIScale.Scale)
 end
+
+-- What lies under a thumb comes first: the columns go round it.
+local ORDER = { "bottomLeft", "bottomRight", "bottom", "top", "topLeft", "topRight", "left", "right" }
+local COLUMN = { topRight = true, left = true, right = true }
 
 function arrange()
 	if not layer then
@@ -117,7 +125,35 @@ function arrange()
 			table.insert(slots[slot], item)
 		end
 	end
-	for name, list in slots do
+
+	-- Under the thumbs, as seen from its own edge: x from and to, and how high it reaches.
+	local under: { [string]: { any } } = { left = {}, right = {} }
+	-- Where the column of a side goes on: x from the edge, y from the top, and how wide it is so far.
+	local columns: { [string]: any } = {}
+	local function stack(side: string, size: Vector2, top: number): (number, number)
+		local column = columns[side] or { x = margin, y = 0, wide = 0 }
+		columns[side] = column
+		local function fits(): boolean
+			local low = whole.Y - margin
+			for _, one in under[side] do
+				if column.x < one.to + 6 and column.x + size.X > one.from - 6 then
+					low = math.min(low, whole.Y - one.high - 4)
+				end
+			end
+			return math.max(top, column.y) + size.Y + NAME <= low
+		end
+		while not fits() and column.x + size.X < whole.X * 0.6 do
+			column.x += if column.wide > 0 then column.wide + 14 else 14
+			column.y, column.wide = 0, 0
+		end
+		local y = math.max(top, column.y)
+		column.y = y + size.Y + 9
+		column.wide = math.max(column.wide, size.X)
+		return column.x, y
+	end
+
+	for _, name in ORDER do
+		local list = slots[name] or {}
 		table.sort(list, function(a, b)
 			return if a.order ~= b.order then a.order < b.order else a.id < b.id
 		end)
@@ -127,6 +163,7 @@ function arrange()
 		local first: Vector2? = nil
 		for index, item in list do
 			local size = sizeOf(item)
+			local seen = item.root.Visible and size.X > 0 and size.Y > 0
 			local x, y
 			if slot.thumb then
 				-- The corner, beside it, above both: where a thumb goes without the hand moving.
@@ -140,16 +177,27 @@ function arrange()
 					x, y = (corner.X + 14) * (0.5 + (index - 3)), corner.Y + 12
 				end
 				x, y = margin + x, margin + y
+				if seen then
+					table.insert(
+						under[if anchor.X == 0 then "left" else "right"],
+						{ from = x, to = x + size.X, high = y + size.Y }
+					)
+				end
 			elseif slot.across then
 				x, y = math.max(margin, bar.Min.X / scale + 6) + along, 8
 				along += size.X + 10
 			elseif anchor.Y == 1 then
 				x, y = if anchor.X == 0.5 then 0 else margin, margin + along
 				along += size.Y + 8
+			elseif COLUMN[name] then
+				local top = if name == "topRight" then 8 else math.max(TOP, bar.Height / scale + 6)
+				if seen then
+					x, y = stack(if anchor.X == 0 then "left" else "right", size, top)
+				else
+					x, y = margin, top
+				end
 			else
-				x = if anchor.X == 0.5 then 0 else margin
-				y = (if name == "left" or name == "right" then math.max(TOP, bar.Height / scale + 6) else 8)
-					+ along
+				x, y = 0, 8 + along
 				along += size.Y + 9
 			end
 			item.at = UDim2.new(

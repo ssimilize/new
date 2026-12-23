@@ -724,6 +724,60 @@ return function(t)
 			expect(problems(c)).toEqual({})
 		end)
 
+		it("the column at the side goes round the thumb, and what is not seen takes no room", function()
+			local c, UI, Live = boot({ viewport = PHONE })
+			add(UI, "jump", "bottomRight", { "ranch" }, 96, 1)
+			add(UI, "feed", "bottomRight", { "ranch" }, 76, 2)
+			add(UI, "band", "topRight", { "ranch" }, 48, 8)
+			local seen = {}
+			for index = 1, 5 do
+				seen[index] = Live.Value(index == 5)
+				UI.Hud:Add({
+					id = "side" .. index,
+					slot = "right",
+					order = index,
+					build = function()
+						return UI.Round({
+							Name = "side" .. index,
+							Icon = "star",
+							Size = 60,
+							Text = "Name",
+							Named = true,
+							Visible = seen[index],
+						})
+					end,
+				})
+			end
+			-- With the name that hangs 14 under a button, nothing of the column touches anything.
+			local function check(count: number)
+				c:Advance(2)
+				local list = c:Buttons(c.playerGui.Hud)
+				expect(#list).toBe(count)
+				for i, a in list do
+					for j, b in list do
+						local low = if string.sub(a.Name, 1, 4) == "side" and #b.Name == 4 then 14 else 0
+						local ap, as, bp, bs =
+							a.AbsolutePosition, a.AbsoluteSize, b.AbsolutePosition, b.AbsoluteSize
+						local apart = ap.X + as.X <= bp.X
+							or bp.X + bs.X <= ap.X
+							or ap.Y + as.Y + low <= bp.Y
+							or bp.Y + bs.Y <= ap.Y
+						expect({ a.Name, b.Name, i == j or apart }).toEqual({ a.Name, b.Name, true })
+					end
+				end
+			end
+			check(4)
+			local alone = UI.Hud:Find("side5").AbsolutePosition
+			expect(alone.Y < 80).toBe(true) -- the four hidden ones above it keep no place
+			for index = 1, 4 do
+				seen[index](true)
+			end
+			check(8)
+			c.kernel.Prefs.LeftHanded(true)
+			check(8)
+			expect(problems(c)).toEqual({})
+		end)
+
 		it("shows nothing but what somebody asks for, until it is given back", function()
 			local c, UI = boot({ viewport = PHONE })
 			add(UI, "jump", "bottomRight", { "ranch" }, 96, 1)
