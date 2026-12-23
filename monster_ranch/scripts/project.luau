@@ -102,6 +102,7 @@ local project = {
 		"tree",
 		{
 			{ "$className", "DataModel" },
+			{ "ReplicatedFirst", path(Layout.BootFirst) },
 			{
 				"ReplicatedStorage",
 				{

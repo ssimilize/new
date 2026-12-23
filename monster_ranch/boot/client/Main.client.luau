@@ -29,6 +29,11 @@ end
 
 kernel:Start()
 
+-- The opening takes the cover away (boot/first) when there is something to see. Without it nobody would.
+if not kernel:Get("Opening") then
+	game:GetService("ReplicatedFirst"):SetAttribute("Ready", "awake")
+end
+
 -- Studio only: the client QA bridge (PlayerScripts.QABridge), see core/client/QABridge.
 if game:GetService("RunService"):IsStudio() then
 	require(Core.QABridge).Attach(kernel)

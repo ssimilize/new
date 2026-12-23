@@ -162,6 +162,8 @@ end
 	  clients = { string }?,      -- only the client halves of these systems (ids); default: all of the TestKernel's.
 	                              -- For the spec of one client half: nobody else's unfinished code gets in its way
 	  noBoot = boolean?,          -- build the world but do not run boot/client/Main.client.luau
+	  cover = boolean?,           -- run boot/first too, before everything else, as the engine does: the cover over the
+	                              -- first seconds. Default no: it would lie over every picture
 	  localeId = string?,         -- Player.LocaleId (default "en-us"), e.g. "es-mx", "pt-br"
 	  network = { lag = number?, loss = number?, seed = number? }?,
 	                              -- seconds for the way there and back, and the share of calls that get lost: half
@@ -284,6 +286,17 @@ function ClientHarness.new(testKernel, player, options)
 	RobloxMock.rawSet(lp, "Parent", Players)
 	self.localPlayer = lp
 	self.playerGui = playerGui
+
+	if options.cover then
+		local first = game:GetService("ReplicatedFirst")
+		for _, child in mountTree(world, root .. Layout.BootFirst, "First", first):GetChildren() do
+			child.Parent = first
+			world:Run(function()
+				self:_run(child, RobloxMock.records[child].extra.source)
+			end)
+		end
+		first.First:Destroy()
+	end
 
 	self:_buildGround()
 	self:_spawnCharacter()

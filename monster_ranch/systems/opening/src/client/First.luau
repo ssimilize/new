@@ -5,7 +5,6 @@
 		local first = First.new(ctx, plot, mama)     mama: her body, lent or our own
 		first:Step(dt)       first.Time              seconds since the first picture
 		first:Release()      the camera goes on to whoever films next
-		First.Curtain(ctx) -> lift()     her fur over the whole screen while the ranch is built; lift() lets it fade
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,7 +17,6 @@ First.__index = First
 First.STUDS = 34 -- Big Mama
 local SLEEPER = 90000 -- kg: how deep she snores
 First.MAMA = Vector3.new(-6, 0, 2) -- she sits between the player and the hill
-local FUR = Color3.fromRGB(236, 178, 34) -- her eyelid
 local NEAR = 28 -- the player stands this near: her face is the sky
 
 function First.stand(): Vector3
@@ -64,29 +62,6 @@ function First.new(ctx: any, plot: CFrame, mama: any)
 		end,
 	})
 	return self
-end
-
-function First.Curtain(ctx: any): () -> ()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "Curtain"
-	gui.DisplayOrder = 27
-	gui.ScreenInsets = Enum.ScreenInsets.None
-	gui.ResetOnSpawn = false
-	local fur = Instance.new("Frame")
-	fur.Name = "Fur"
-	fur.Size = UDim2.fromScale(1, 1)
-	fur.BorderSizePixel = 0
-	fur.BackgroundColor3 = FUR
-	fur.Parent = gui
-	gui.Parent = ctx.Player:WaitForChild("PlayerGui")
-	ctx.Bin:Add(gui)
-	return function()
-		ctx.UI.Motion.tween(0.4, function(u)
-			fur.BackgroundTransparency = u
-		end, function()
-			gui:Destroy()
-		end)
-	end
 end
 
 -- The player stands beside the plank and looks up at her; also after a new body came.

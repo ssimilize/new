@@ -47,3 +47,14 @@ save (`Opening:_from`), so leaving anywhere is safe. `UI.Hud:Only` hides every o
 `client_beats_grow` (the steps after it, from a prepared save: `Later.luau`); `client_second_pet` (from joining to the second pet in her
 seat, in one go); `client_rounds` (ten guides, nothing stays). `LOOK=<folder>` writes the times.
 **Pictures**: `opening_first`, `opening_home`, `opening_beats`.
+
+## The cover (`boot/first/Cover.client.luau`)
+
+Before anything of the game has arrived, Big Mama's fur lies over the screen: closed eyes, a slow breath, after 6 s one line in the player's language. It runs in ReplicatedFirst,
+draws everything with frames, needs nothing of ours and takes Roblox's own loading screen away at once.
+
+- The game says `ReplicatedFirst:SetAttribute("Ready", how)`, once. A new player: `"asleep"`, as soon as Big Mama lies there; half an eye, and it falls shut in front of the real face
+  that sleeps. Somebody who comes back: `"awake"`, when `Ranch:Standing()` or after `Config.WAIT` seconds. Without the opening `boot/client` says it.
+- `Open` is true from the moment one can see through the fur: heavy work belongs in front of it.
+- Nobody is locked in: 20 s after everything has arrived it goes by itself, and after 60 s even when things still have not arrived.
+- In specs and scenes it is off; `cover = true` (ClientHarness, `s:Play`) switches it on. Scene: `opening_cover`. Specs: `core/tests/Cover.spec`, `client_cover.spec`.

@@ -29,6 +29,7 @@ Layout.CoreServer = "core/server"
 Layout.CoreClient = "core/client"
 Layout.BootServer = "boot/server"
 Layout.BootClient = "boot/client"
+Layout.BootFirst = "boot/first" -- ReplicatedFirst: what runs before anything else has arrived
 
 -- The only geometry a server has: the client builds the world, a character still needs to stand on
 -- something. Its top is at height 0.

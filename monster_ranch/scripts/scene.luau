@@ -127,6 +127,7 @@ local function boot(options)
 		touch = options.touch,
 		localeId = options.localeId,
 		noBoot = options.noBoot,
+		cover = options.cover,
 		clients = options.clients,
 	})
 	use(harness, server, player)

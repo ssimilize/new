@@ -22,7 +22,7 @@ return function(t)
 		Pilot.play(h, p, plan, { thumb = Pilot.NEW, seed = 5 })
 	end
 
-	-- options = { h, p, save = "home", network, touch, viewport }
+	-- options = { h, p, save = "home", network, touch, viewport, cover }
 	function Child.join(options: any?)
 		options = options or {}
 		local h = options.h or t.TestKernel.new({ systems = SYSTEMS, startTime = 86400 * 20000 + 3600 })
@@ -34,6 +34,7 @@ return function(t)
 			clients = options.clients or { "pets", "eggs", "flight", "seesaw", "opening" },
 			viewport = options.viewport or PHONE,
 			network = options.network,
+			cover = options.cover,
 			touch = options.touch,
 		})
 		c:Advance(0.2)

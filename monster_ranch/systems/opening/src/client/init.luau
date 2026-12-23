@@ -13,13 +13,15 @@
 	Every step can be begun with: who left in the middle comes back to the right one (Opening:_from). Every step also goes on by
 	itself for hands that do nothing. Nothing is explained in words.
 
-	Asks      Seesaw: Launch Expect   Flight: Busy   Pets: FeedFirst Body Jar   Ranch: BorrowMama MamaBack
+	Asks      Seesaw: Launch Expect   Flight: Busy   Pets: FeedFirst Body Jar   Ranch: BorrowMama MamaBack Standing    Eggs: Waiting
+	Says      ReplicatedFirst.Ready: the cover of the first seconds may go (boot/first/Cover)
 	Hears     Eggs.Hatched, Flight.Began, Flight.Peak, Flight.NestsShown
 	Cues      Began Woke Fed Step
 	API       Running() Live: Big Mama is needed here       Over() Live: the first minute lies behind this player
 ]]
 
 local GuiService = game:GetService("GuiService")
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -63,7 +65,7 @@ local thumb: any, look: any, first: any, mama: any, beats: any
 local lent = false -- Big Mama is the ranch's
 local pressed: any, letGo = nil, 0 -- the button we press for somebody, and when that ends (seconds of the step)
 local cracked = false -- we saw the egg open, even if the news from the server got lost
-local lift: (() -> ())? -- takes the curtain away
+local covered = true -- her fur is over the screen (boot/first), and we say when it may go
 local sated = 0 -- seconds for which there was nothing left to feed
 local course: any, since = nil, 0 -- the climb that is flown now, and when it began
 local go: (string) -> ()
@@ -284,7 +286,6 @@ local during: { [string]: (number) -> () } = {}
 local after: { [string]: () -> () } = {}
 
 function enter.first()
-	lift = First.Curtain(ctx)
 	only({ "Opening.Jump" })
 	local Seesaw = ctx:Get("Seesaw")
 	if Seesaw then
@@ -326,10 +327,11 @@ local function begin()
 	ctx.Cue:Publish("Began")
 end
 
-local function reveal()
-	if lift then
-		lift()
-		lift = nil
+-- There is something to see. She opens her eyes: awake, or for a blink before the picture in which she sleeps.
+local function uncover(how: string)
+	if covered then
+		covered = false
+		ReplicatedFirst:SetAttribute("Ready", how)
 	end
 end
 
@@ -347,9 +349,7 @@ function during.first(dt: number)
 		begin()
 	end
 	first:Step(dt)
-	if time > 0.2 then
-		reveal()
-	end
+	uncover("asleep")
 	if time >= Config.READY then
 		if first.there then
 			first.there(true)
@@ -362,7 +362,6 @@ function during.first(dt: number)
 end
 
 function after.first()
-	reveal()
 	if first then
 		first:Release()
 		first.glass()
@@ -541,11 +540,22 @@ end
 
 -- ─── Life ────────────────────────────────────────────────────────────────────────────
 
+-- The ranch stands, or it takes too long to wait for the last flower.
+local waited = 0
+local function standing(dt: number): boolean
+	waited += dt
+	local home = ctx:Get("Ranch")
+	return not home or home.Standing ~= nil and home:Standing() or waited >= Config.WAIT
+end
+
 local function step(dt: number)
 	time += dt
 	quiet = if next(held) then 0 else quiet + dt
 	if during[phase] then
 		during[phase](dt)
+	end
+	if covered and phase ~= "first" and standing(dt) then
+		uncover("awake")
 	end
 	look:Step(dt)
 	if beats and not beats.Done then

@@ -2179,6 +2179,14 @@ function RobloxMock.newInput(world, fields: { [string]: any })
 	return input
 end
 
+define("ReplicatedFirst", {
+	methods = {
+		RemoveDefaultLoadingScreen = function(self)
+			recOf(self).world.log.ownLoadingScreen = true
+		end,
+	},
+})
+
 define("GuiService", {
 	events = { "MenuOpened", "MenuClosed" },
 	methods = {

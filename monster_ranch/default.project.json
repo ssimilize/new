@@ -3,6 +3,9 @@
 	"globIgnorePaths": ["**/*.spec.luau"],
 	"tree": {
 		"$className": "DataModel",
+		"ReplicatedFirst": {
+			"$path": "boot/first"
+		},
 		"ReplicatedStorage": {
 			"Packages": {
 				"$path": "packages"
