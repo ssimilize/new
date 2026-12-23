@@ -80,6 +80,20 @@ return {
 					},
 				})
 			end
+			local coats = UI.Make("Frame", {
+				Name = "Coats",
+				LayoutOrder = 3,
+				BackgroundTransparency = 1,
+				Size = UDim2.fromOffset(82, 28),
+				Children = {
+					UI.Make("UIGridLayout", {
+						CellSize = UDim2.fromOffset(11, 11),
+						CellPadding = UDim2.fromOffset(6, 6),
+						SortOrder = Enum.SortOrder.LayoutOrder,
+					}),
+					dots,
+				},
+			})
 			return {
 				UI.Count({
 					Value = kg,
@@ -161,20 +175,26 @@ return {
 								page("swap")
 							end,
 						}),
-						UI.Make("Frame", {
-							Name = "Coats",
-							LayoutOrder = 3,
-							BackgroundTransparency = 1,
-							Size = UDim2.fromOffset(82, 28),
-							Children = {
-								UI.Make("UIGridLayout", {
-									CellSize = UDim2.fromOffset(11, 11),
-									CellPadding = UDim2.fromOffset(6, 6),
-									SortOrder = Enum.SortOrder.LayoutOrder,
-								}),
-								dots,
-							},
-						}),
+						-- A mountain has somewhere to go: the way to the stars takes the place of the dots.
+						function()
+							local Starbirth = ctx:Get("Starbirth")
+							if Starbirth and Starbirth:Near(line) then
+								return UI.Round({
+									Name = "Birth",
+									Icon = "star",
+									LayoutOrder = 3,
+									Kind = "main",
+									Wants = function()
+										return Starbirth:Ready(line)
+									end,
+									Do = function()
+										ctx.Router:Close("PetCard")
+										ctx.Router:Open("Starbirth.Birth", { line = line })
+									end,
+								})
+							end
+							return coats
+						end,
 					},
 				}),
 			}
