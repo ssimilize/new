@@ -195,6 +195,26 @@ export class Assets {
 		return texture;
 	}
 
+	// A map of a SurfaceAppearance made at run time, byte for byte. Like the engine's live pictures it has no smaller
+	// copies for the distance, so what flickers there flickers here.
+	map(ref, colour) {
+		if (!ref) return null;
+		if (ref.i === undefined) return this.texture(ref);
+		const key = `${this.group}/${ref.i}/raw`;
+		let made = this.textures.get(key);
+		if (!made) {
+			const group = list(this.scene.groups)[this.group], image = group.images[ref.i];
+			const pixels = new Uint8Array(this.bin.slice(group.base + image.at, group.base + image.at + image.w * image.h * 4));
+			made = new THREE.DataTexture(pixels, image.w, image.h);
+			if (colour) made.colorSpace = THREE.SRGBColorSpace;
+			made.wrapS = made.wrapT = THREE.RepeatWrapping;
+			made.magFilter = made.minFilter = THREE.LinearFilter;
+			made.needsUpdate = true;
+			this.textures.set(key, made);
+		}
+		return made;
+	}
+
 	wrap(canvas) {
 		// Clear pixels take their neighbours' colour, or every soft edge gets a dark rim from the smaller copies.
 		const texture = new THREE.CanvasTexture(canvas);

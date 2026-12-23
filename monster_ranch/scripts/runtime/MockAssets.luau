@@ -973,6 +973,23 @@ function MockAssets.install(mock)
 				end
 				return roblox.Enum.CreateContentResult.Success, objectContent(nil, baked)
 			end,
+			-- Baked maps are refused in live games (design/engine-facts.md), so they are here.
+			CreateSurfaceAppearanceAsync = function(self, maps)
+				local surface, rec = newInstance(recOf(self).world, "SurfaceAppearance")
+				for _, map in { "ColorMap", "NormalMap", "RoughnessMap", "MetalnessMap", "EmissiveMask" } do
+					local content = maps[map]
+					if content ~= nil then
+						if not MockAssets.isContent(content) or rawget(content, "_baked") then
+							error("a live game takes only Content.fromObject(EditableImage) for " .. map, 2)
+						end
+						rec.props[map .. "Content"] = content
+					end
+				end
+				if maps.AlphaMode then
+					rec.props.AlphaMode = maps.AlphaMode
+				end
+				return surface
+			end,
 			CreateMeshPartAsync = function(self, content, _options)
 				local shape = shapeOf(content)
 				local part, rec = newInstance(recOf(self).world, "MeshPart")

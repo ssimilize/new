@@ -294,6 +294,9 @@ function Dump:_part(out, rec)
 			part.surface = {
 				c = rgb(get(c, "Color")),
 				img = self:_picture(c, "ColorMap", "ColorMapContent"),
+				normal = self:_picture(c, "NormalMap", "NormalMapContent"),
+				rough = self:_picture(c, "RoughnessMap", "RoughnessMapContent"),
+				metal = self:_picture(c, "MetalnessMap", "MetalnessMapContent"),
 				alpha = name(get(c, "AlphaMode")),
 			}
 		end

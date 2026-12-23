@@ -10,6 +10,9 @@
 	                                 those of Paint, or nil. Tones, stripes, snow caps, patterns
 	  Fine(longest, where)           halves every edge that is longer: flat places need vertices before Lumps, Dents, Split
 	                                 and Shade can do anything there
+	  Round(turn, where)             splits only where the skin turns by more than `turn` degrees (20) along an edge, and puts
+	                                 the new points on the curve: a post of 8 sides becomes one of 16 that is truly round.
+	                                 Walls bulge by up to 4 % of their radius: do it before doors and windows are set on
 	  Raise(field, height, { colour, side })   what is inside stands out by `height` with a straight edge (negative:
 	                                 a groove): patches, panels, strokes, window frames
 	  Trace(field)                   the line itself: { { closed, points = { { x, y, z, nx, ny, nz } } } }, for tubes,
@@ -232,6 +235,78 @@ return function(Shape: Any)
 						shares[key] = 0.5
 					end
 				end
+			end
+			if next(cuts) == nil then
+				break
+			end
+			weave(self, cuts, shares, table.create(#f, 0))
+		end
+		return self
+	end
+
+	-- The skin is taken to be the arc between the normals at both ends of an edge. Where two smooth sides meet in a sharp
+	-- edge (the rim of a lid) each says how far it bends the edge, and both count.
+	function Shape.Round(self: Any, turn: number?, where: ((number, number, number) -> boolean)?): Any
+		Shape.Rest()
+		local limit = math.cos(math.rad(turn or 20))
+		for _ = 1, 3 do
+			local corners = self:Corners()
+			local id, nx, ny, nz = corners.id, corners.x, corners.y, corners.z
+			local f, x, y, z = self.f, self.x, self.y, self.z
+			local bends, bent = {}, {}
+			local order = {}
+			for i = 1, #f, 3 do
+				for e = 0, 2 do
+					local p, q = i + e, i + (e + 1) % 3
+					local a, b = f[p], f[q]
+					if a > b then
+						a, b, p, q = b, a, q, p
+					end
+					local m, n = id[p], id[q]
+					local dx, dy, dz = x[b] - x[a], y[b] - y[a], z[b] - z[a]
+					local at = (dx * nx[m] + dy * ny[m] + dz * nz[m]) / 8
+					local to = (dx * nx[n] + dy * ny[n] + dz * nz[n]) / 8
+					local bend = {
+						nx[n] * to - nx[m] * at,
+						ny[n] * to - ny[m] * at,
+						nz[n] * to - nz[m] * at,
+					}
+					local key = a * BIG + b
+					if not bends[key] then
+						bends[key] = { bend }
+						table.insert(order, key)
+					else
+						table.insert(bends[key], bend)
+					end
+					if nx[m] * nx[n] + ny[m] * ny[n] + nz[m] * nz[n] < limit then
+						bent[key] = true
+					end
+				end
+			end
+			local cuts, shares = {}, {}
+			for _, key in order do
+				if not bent[key] then
+					continue
+				end
+				local a, b = key // BIG, key % BIG
+				local mx, my, mz = (x[a] + x[b]) / 2, (y[a] + y[b]) / 2, (z[a] + z[b]) / 2
+				if where and not where(mx, my, mz) then
+					continue
+				end
+				local one, two = bends[key][1], bends[key][2]
+				local bx, by, bz = one[1], one[2], one[3]
+				if two then
+					bx, by, bz = bx + two[1], by + two[2], bz + two[3]
+					local apart = (one[1] - two[1]) ^ 2 + (one[2] - two[2]) ^ 2 + (one[3] - two[3]) ^ 2
+					if apart < 0.1 * (bx * bx + by * by + bz * bz) then
+						bx, by, bz = bx / 2, by / 2, bz / 2 -- both sides mean the same bend
+					end
+				end
+				local long = math.sqrt((x[a] - x[b]) ^ 2 + (y[a] - y[b]) ^ 2 + (z[a] - z[b]) ^ 2)
+				local far = math.sqrt(bx * bx + by * by + bz * bz)
+				local most = math.min(1, 0.22 * long / math.max(far, 1e-9))
+				cuts[key] = self:Vertex(mx + bx * most, my + by * most, mz + bz * most)
+				shares[key] = 0.5
 			end
 			if next(cuts) == nil then
 				break

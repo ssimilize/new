@@ -10,12 +10,15 @@
 
 	The shape comes painted with its own flat colours and nothing else: a craft paints the light, adds what is typical
 	for it and picks the material. A piece is what becomes one MeshPart:
-		{ shape, material = "SmoothPlastic", transparency = 0, reflectance = 0, light = nil or true, blink = nil or 1..3 }
+		{ shape, material = "SmoothPlastic", transparency = 0, reflectance = 0, light = nil or true, blink = nil or 1..3,
+		  tile = the picture that lies on it (Tiles.luau), unit = the size its scale follows, grain = 1 }
+	Plaster, Snow, Foil and Limestone get their picture by themselves; tile = false keeps a piece bare (eyes, glass).
 	light = it glows (Neon); blink = its place in a running row of lamps (World.Life). Neon is dimmed by itself so that it
 	keeps its colour (Glow.luau): paint it in the colour it shall have, and give shapes that must be read a solid body.
 
-	Options every craft knows: unit = how big "big" is for this thing, in studs (default: the mean of its three
-	sizes): lines, threads and strokes follow it. seed. Each craft's own options stand at its function.
+	Options every craft knows: round = true (or degrees) makes low-sided bodies truly round first (Shape:Round), for what
+	is seen near. unit = how big "big" is for this thing, in studs (default: the mean of its three
+	sizes): lines, threads and strokes follow it. seed. grain = 2 makes the prints, pile and creases twice as big. Each craft's own options stand at its function.
 ]]
 
 local Packages = script.Parent
@@ -32,12 +35,18 @@ export type Piece = {
 	reflectance: number,
 	light: boolean?,
 	blink: number?,
+	tile: (string | false)?,
+	unit: number?,
+	grain: number?,
 }
 
-local Craft = { Details = Details, Glow = require(script.Glow) }
+local Craft = { Details = Details, Glow = require(script.Glow), Tiles = require(script.Tiles) }
+
+local PICTURE = { Plaster = "clay", Snow = "plush", Foil = "foil", Limestone = "moon" }
 
 local function piece(shape: Any, material: string, more: any?): Piece
-	local out: Any = { shape = shape, material = material, transparency = 0, reflectance = 0 }
+	local out: Any =
+		{ shape = shape, material = material, transparency = 0, reflectance = 0, tile = PICTURE[material] }
 	for key, value in more or {} do
 		out[key] = value
 	end
@@ -48,6 +57,9 @@ Craft.piece = piece
 local function sizes(shape: Any, options: any): (number, number, number, number, number, number, number)
 	local ax, ay, az, bx, by, bz = shape:Bounds()
 	local unit = options.unit or (bx - ax + by - ay + bz - az) / 3
+	if options.round then
+		shape:Round(if options.round == true then nil else options.round)
+	end
 	return unit, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, bx - ax, by - ay, bz - az
 end
 
@@ -79,8 +91,9 @@ function Craft.pieces(...: { Piece }): { Piece }
 	for _, list in { ... } do
 		for _, one in list :: any do
 			local key = string.format(
-				"%s %.3f %.3f %s %s",
+				"%s %s %.3f %.3f %s %s",
 				one.material,
+				tostring(one.tile or nil),
 				one.transparency,
 				one.reflectance,
 				tostring(one.light),
@@ -89,6 +102,7 @@ function Craft.pieces(...: { Piece }): { Piece }
 			local same = known[key]
 			if same then
 				same.shape:Add(one.shape)
+				same.unit = math.max(same.unit or 0, one.unit or 0) -- the same hands made all of it
 			else
 				known[key] = one
 				table.insert(out, one)
@@ -303,7 +317,13 @@ function Craft.jelly(shape: Any, options: any): { Piece }
 	end)
 	shape:Shade({ top = 0.3, bottom = 0, hollow = 0.35, contact = 0.15, fall = 0, edge = 0.12 })
 	return {
-		piece(shape, "SmoothPlastic", { transparency = options.clear or 0.35, reflectance = 0.06 }),
+		piece(shape, "SmoothPlastic", {
+			transparency = options.clear or 0.35,
+			reflectance = 0.06,
+			tile = "jelly",
+			unit = unit,
+			grain = options.grain,
+		}),
 		piece(inside:Minor(), "SmoothPlastic"),
 	}
 end
@@ -369,7 +389,7 @@ function Craft.clay(shape: Any, options: any): { Piece }
 		fall = 0.06,
 		warm = 0.75,
 	})
-	return { piece(shape, "Plaster") }
+	return { piece(shape, "Plaster", { unit = unit, grain = options.grain }) }
 end
 
 -- ─── Plush ──────────────────────────────────────────────────────────────────────
@@ -478,7 +498,7 @@ function Craft.plush(shape: Any, options: any): { Piece }
 		end
 	end
 	shape:Add(sewn)
-	return { piece(shape, "Snow") }
+	return { piece(shape, "Snow", { unit = unit, grain = options.grain }) }
 end
 
 -- ─── Foil ───────────────────────────────────────────────────────────────────────
@@ -650,7 +670,7 @@ function Craft.foil(shape: Any, options: any): { Piece }
 	shape:Shade({ top = 0.1, bottom = 0.05, hollow = 0.4, contact = 0.35, fall = 0 })
 	gloss(shape, extra, unit, options.gloss or 2, seed)
 	shape:Add(extra:Minor())
-	local out = { piece(shape, "Foil", { reflectance = 0.12 }) }
+	local out = { piece(shape, "Foil", { reflectance = 0.12, unit = unit, grain = options.grain }) }
 	if #lamps > 0 then
 		local colours = { 0xFFF1B8, 0xFF8AD0, 0x9DF1FF }
 		for i, lamp in Details.bulbs(lamps, unit * options.bulbs) do
@@ -734,7 +754,13 @@ function Craft.painted(shape: Any, options: any): { Piece }
 			shape:Add(drop, at[1], at[2] + unit * 0.01, at[3])
 		end
 	end
-	return { piece(shape, "SmoothPlastic", { reflectance = 0.03 }) }
+	return {
+		piece(
+			shape,
+			"SmoothPlastic",
+			{ reflectance = 0.03, tile = "painted", unit = unit, grain = options.grain }
+		),
+	}
 end
 
 -- ─── Film ───────────────────────────────────────────────────────────────────────
@@ -883,7 +909,7 @@ function Craft.fluff(shape: Any, options: any): { Piece }
 	end
 	shape:Add(fur:Minor())
 	shape:Calm(0.35)
-	return { piece(shape, "Snow") }
+	return { piece(shape, "Snow", { tile = "fluff", unit = unit, grain = options.grain }) }
 end
 
 -- ─── Moon ───────────────────────────────────────────────────────────────────────
@@ -1006,7 +1032,7 @@ function Craft.moon(shape: Any, options: any): { Piece }
 			end
 		end
 	end
-	local out = { piece(shape, "Limestone") }
+	local out = { piece(shape, "Limestone", { unit = unit, grain = options.grain }) }
 	if #light.x > 0 then
 		table.insert(out, piece(light:Minor(), "Neon", { light = true }))
 	end

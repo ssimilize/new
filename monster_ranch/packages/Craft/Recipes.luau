@@ -6,7 +6,7 @@
 		Recipes.collect(ReplicatedStorage.Systems) -> list, problems      every system's module or folder `Kit`
 		    list = { { name, world, make, landmark, order } } in the order they are baked
 		Recipes.compute(entry) -> { name, landmark, pieces, plain, triangles }
-		    pieces = { { mesh = numbers for an EditableMesh, material, transparency, reflectance, light, blink } }
+		    pieces = { { mesh = numbers for an EditableMesh, material, transparency, reflectance, light, blink, tile } }
 		    plain = { { kind, cframe-ready numbers, size, colour, material, ... } } at most Recipes.PLAIN
 		Recipes.judge(result) -> { "what is wrong", ... }
 
@@ -139,7 +139,7 @@ function Recipes.compute(entry: Any): Any
 				})
 			end
 		end
-		local mesh = one.shape:Finish()
+		local mesh = one.shape:Finish(if one.tile then Craft.Tiles.span(one) else nil)
 		out.triangles += mesh.triangles
 		table.insert(out.pieces, {
 			mesh = mesh,
@@ -148,6 +148,7 @@ function Recipes.compute(entry: Any): Any
 			reflectance = one.reflectance or 0,
 			light = one.light,
 			blink = one.blink,
+			tile = one.tile or nil,
 			problems = nil,
 			shape = one.shape,
 		})

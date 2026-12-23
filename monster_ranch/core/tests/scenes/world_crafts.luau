@@ -1,7 +1,8 @@
 --[[
 	The same still life in the nine crafts of the worlds, made by the recipes of core/tests/fixtures/fixture_kit.
 	  python tools/shot.py world_crafts --strip 4
-	Shots of every world: <world>_front (100 studs away), _near (15 studs), _below (as in the climb), and
+	Shots of every world: <world>_front (100 studs away), _near (15 studs), _close (the house fills the screen: here the
+	surface of the craft is judged), _below (as in the climb), and
 	<world>_plain (what is seen when nothing can be baked).
 ]]
 return function(s)
@@ -27,7 +28,7 @@ return function(s)
 	local function plain(world: string)
 		local folder = Instance.new("Folder")
 		for _, thing in THINGS do
-			for _, part in Bake.plain(Recipes.compute(entries[world .. "/" .. thing[1]]).plain) do
+			for _, part in Bake.plain(Recipes.compute(entries[world .. "/fx_" .. thing[1]]).plain) do
 				part.CFrame = UP * thing[2] * part.CFrame
 				part.Parent = folder
 			end
@@ -42,7 +43,7 @@ return function(s)
 		folder.Parent = workspace
 		local names = {}
 		for i, thing in THINGS do
-			names[i] = world .. "/" .. thing[1]
+			names[i] = world .. "/fx_" .. thing[1]
 			local made = Kit:Put(names[i], UP * thing[2], { parent = folder })
 			if thing[1] == "tree" then
 				Life:Add(made, { sway = 2 })
@@ -55,6 +56,9 @@ return function(s)
 		s:Camera(UP * CFrame.lookAt(Vector3.new(-1, 7.5, 21), Vector3.new(1, 5.5, 0)), 55)
 		s:Step(0.1)
 		s:Shot(world .. "_near")
+		s:Camera(UP * CFrame.lookAt(Vector3.new(4.5, 5.5, 9), Vector3.new(4, 4.2, -4)), 42)
+		s:Step(0.1)
+		s:Shot(world .. "_close")
 		s:Camera(UP * CFrame.lookAt(Vector3.new(14, -34, 34), Vector3.new(0, -4, 0)), 60)
 		s:Step(0.1)
 		s:Shot(world .. "_below")

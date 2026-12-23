@@ -174,6 +174,9 @@ function Bake:_piece(piece: Any): BasePart
 	if piece.blink then
 		part:SetAttribute("Blink", piece.blink)
 	end
+	if piece.tile then
+		part:SetAttribute("Tile", piece.tile) -- the client lays the picture on (core/client/World/Skins)
+	end
 	return part
 end
 

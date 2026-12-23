@@ -127,12 +127,13 @@ float heightAt(vec3 p, vec3 w) {
 
 const cache = new Map();
 
-/* want = { m, c: linear colour, t, r, ds, map, tint, vertex, unlit, alphaMap, decal } */
+/* want = { m, c: linear colour, t, r, ds, map, tint, vertex, unlit, alphaMap, decal, skin: { over, normal, rough, metal } } */
 export function material(want) {
-	const key = [want.m, want.c.map((v) => v.toFixed(4)), want.t.toFixed(3), want.r, want.ds, want.map?.id, want.tint, want.vertex, want.cut, want.decal, want.alpha].join('|');
+	const key = [want.m, want.c.map((v) => v.toFixed(4)), want.t.toFixed(3), want.r, want.ds, want.map?.id, want.tint, want.vertex, want.cut, want.decal, want.alpha,
+		want.skin && [want.skin.over?.id, want.skin.normal?.id, want.skin.rough?.id, want.skin.metal?.id].join()].join('|');
 	let made = cache.get(key);
 	if (made) return made;
-	const [bright, grey, rough, bump, kind, studs, shade, metal = 0] = LOOK[want.m] ?? LOOK.SmoothPlastic;
+	const [bright, grey, rough, bump, kind, studs, shade, metal = 0] = (want.skin ? null : LOOK[want.m]) ?? LOOK.SmoothPlastic;
 	const clear = Boolean(want.t > 0.01 || want.cut || want.decal);
 	made = new THREE.MeshStandardMaterial({
 		color: new THREE.Color(...want.c),
@@ -146,6 +147,13 @@ export function material(want) {
 		vertexColors: want.vertex === true,
 		map: want.map ?? null,
 	});
+	if (want.skin) {
+		const { over, normal, rough: shine, metal: mirror } = want.skin;
+		// Green is up in the picture: towards its first row, and v grows the other way.
+		Object.assign(made, { map: over, normalMap: normal, normalScale: new THREE.Vector2(1, -1), roughnessMap: shine, metalnessMap: mirror });
+		if (shine) made.roughness = 1;
+		made.metalness = mirror ? 1 : 0;
+	}
 	// Roblox sorts every see-through thing itself, but Glass goes first and hides what is behind it.
 	made.userData.order = !clear ? 0 : want.m === 'Glass' ? 1 : 2;
 	if (want.decal) {
@@ -161,7 +169,7 @@ export function material(want) {
 	};
 	const relief = kind && !want.decal;
 	const flags = [relief && 'RELIEF', want.m === 'Neon' && 'NEON', want.m === 'ForceField' && 'FORCEFIELD', want.m === 'Glass' && 'GLASS',
-		want.m === 'CorrodedMetal' && 'RUST', want.cut && 'CUT', want.tint && 'TINT'].filter(Boolean);
+		want.m === 'CorrodedMetal' && 'RUST', want.cut && 'CUT', want.tint && 'TINT', want.skin && 'SKIN'].filter(Boolean);
 	made.customProgramCacheKey = () => flags.join();
 	made.onBeforeCompile = (shader) => {
 		Object.assign(shader.uniforms, uniforms);
@@ -179,7 +187,8 @@ export function material(want) {
 				#endif
 				#ifdef USE_MAP
 					vec4 picture = texture2D(map, vMapUv);
-					#if defined(CUT)
+					#if defined(SKIN)
+					#elif defined(CUT)
 						diffuseColor *= picture;
 					#elif defined(TINT)
 						diffuseColor.rgb = mix(vec3(1.0), picture.rgb, picture.a) * diffuseColor.rgb;
@@ -192,6 +201,9 @@ export function material(want) {
 				#endif`)
 			.replace('#include <color_fragment>', `
 				#include <color_fragment>
+				#if defined(SKIN) && defined(USE_MAP)
+					diffuseColor.rgb = mix(diffuseColor.rgb, picture.rgb, picture.a);
+				#endif
 				{
 					float luma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
 					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(luma), look.y) * look.x;

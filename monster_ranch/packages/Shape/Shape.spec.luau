@@ -446,4 +446,51 @@ return function(t)
 			end
 		end)
 	end)
+
+	describe("Round", function()
+		-- How far the farthest vertex is from where the round thing really ends.
+		local function off(shape, radius: (number, number, number) -> number): number
+			local most = 0
+			for n = 1, #shape.x do
+				most = math.max(most, math.abs(radius(shape.x[n], shape.y[n], shape.z[n]) - 1))
+			end
+			return most
+		end
+
+		it("puts what it adds on the curve and leaves flat things alone", function()
+			local ball = Shape.ball(2, 2)
+			local post = Shape.lathe({ { 1, -1 }, { 1, 1 } }, { sides = 8, smooth = 1 })
+			for name, one in
+				{
+					ball = {
+						ball,
+						function(x, y, z)
+							return math.sqrt(x * x + y * y + z * z)
+						end,
+					},
+					post = {
+						post,
+						function(x, _, z)
+							local far = math.sqrt(x * x + z * z)
+							return if far < 0.01 then 1 else far -- the middle of a lid
+						end,
+					},
+				}
+			do
+				local shape = one[1]
+				local before = shape:Stats().triangles
+				shape:Round()
+				local bad = shape:Problems()
+				expect(bad.flat + bad.open + bad.twice + bad.inside).toBe(0)
+				expect(shape:Stats().triangles).toBeGreaterThan(before)
+				local far = off(shape, one[2])
+				if far > 0.03 then
+					error(string.format("%s: a vertex is %.3f beside the curve", name, far))
+				end
+			end
+			local box = Shape.box(V(2, 2, 2), {})
+			local count = box:Stats().triangles
+			expect(box:Round():Stats().triangles).toBe(count)
+		end)
+	end)
 end

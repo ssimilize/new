@@ -129,13 +129,19 @@ export class World {
 		}
 		geometry ??= shape(kind);
 		const surface = part.surface;
-		if (surface?.img) {
+		// Relief, shine and a see-through picture over the paint: the material below counts for nothing.
+		const skin = surface && surface.alpha !== 'Transparency' && (surface.normal || surface.rough) && {
+			over: this.assets.map(surface.img, true), normal: this.assets.map(surface.normal), rough: this.assets.map(surface.rough),
+			metal: this.assets.map(surface.metal),
+		};
+		if (skin) picture = null;
+		else if (surface?.img) {
 			picture = surface.img;
 			color = surface.alpha === 'Transparency' ? linear(surface.c) : color;
 		}
 		const look = {
 			m: part.m, c: color, t: Math.min(1, part.t), r: part.r ?? 0, ds: part.ds, vertex, tint,
-			map: picture ? this.assets.texture(picture) : null, cut: surface?.alpha === 'Transparency' && Boolean(surface.img),
+			map: picture ? this.assets.texture(picture) : null, skin, cut: surface?.alpha === 'Transparency' && Boolean(surface.img),
 		};
 		const add = (g, m, s) => {
 			const mesh = new THREE.Mesh(g, m);

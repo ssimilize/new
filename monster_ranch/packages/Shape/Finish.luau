@@ -8,7 +8,8 @@
 	  Problems()  what is wrong with the triangles: { flat, open, twice, inside }, each a count (0 = good)
 	              flat    triangles without area        open    edges with one triangle only
 	              twice   edges with more than two, or two that disagree      inside  bodies turned inside out
-	  Finish()    what an EditableMesh is filled with, moved so that the middle of its bounds is the origin:
+	  Finish(studs)  what an EditableMesh is filled with, moved so that the middle of its bounds is the origin; one
+	              picture (Craft.Tiles) covers so many studs, default 6:
 	              { vertices, normals, colours, uvs (lists of numbers, 3 3 1 2 each), face, faceNormal, faceColour,
 	                faceUv (three each per triangle), triangles, centre = { x, y, z }, size = { x, y, z } }
 ]]
@@ -171,10 +172,9 @@ return function(Shape: Any)
 		return { flat = flat, open = open, twice = twice, inside = inside }
 	end
 
-	local LIGHT = 1 / 6 -- uv per stud: a material repeats every six
-
-	function Shape.Finish(self: Any): Any
+	function Shape.Finish(self: Any, studs: number?): Any
 		Shape.Rest()
+		local LIGHT = 1 / (studs or 6) -- uv per stud: a material repeats every six
 		local x, y, z, f, c, g = self.x, self.y, self.z, self.f, self.c, self.g
 		local ax, ay, az, bx, by, bz = self:Bounds()
 		local mx, my, mz = (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2
