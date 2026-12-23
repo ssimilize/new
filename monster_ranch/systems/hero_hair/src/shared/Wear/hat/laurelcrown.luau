@@ -96,7 +96,13 @@ return {
 					(
 						Tube.make(
 							w,
-							{ path = own, wide = { 0.05, 0.045, 0.03 }, sides = 5, rings = 12, colour = shade }
+							{
+								path = own,
+								wide = { 0.05, 0.045, 0.03 },
+								sides = 5,
+								rings = 12,
+								colour = shade,
+							}
 						)
 					),
 					{
