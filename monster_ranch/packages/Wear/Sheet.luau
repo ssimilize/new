@@ -35,7 +35,7 @@ local PAD = 2 -- texels around every island
 local BIG = 1048576
 local CELL = 0.12 -- studs: how finely one looks for triangles that lie on each other
 local FIELD = 6 -- texels: a flat colour, and the white corner
-local FIELDS = 80 -- more flat colours than that share the nearest one
+local FIELDS = 160 -- one row of a sheet of 1024; more flat colours than that share the nearest one
 Sheet.FIELDS = FIELDS
 Sheet.WHITE = -1 -- a colour of a corner whose colour is in the picture
 

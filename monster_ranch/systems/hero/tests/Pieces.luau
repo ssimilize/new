@@ -234,6 +234,7 @@ return function(t, share: number, shares: number)
 			it(path .. " is a good piece near and far", function()
 				for _, far in { false, true } do
 					local w = Wear.new(Looks.storm.colours)
+					w.flat = "cloth" -- as Wear.dress does for a hero
 					if far then
 						w:Far()
 					end
