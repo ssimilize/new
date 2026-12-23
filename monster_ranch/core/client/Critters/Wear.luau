@@ -5,6 +5,9 @@
 		outfit = { scarf = true or a Color3, hat = "party", back = "wings" }
 		Wear.HATS, Wear.BACKS      name -> pieces { shape, size, cframe, colour, material? }, see below
 
+	A coat brings a companion (COATS, by the `look` of content/Coats.luau): something alive beside the colours, the light and
+	the dust of Looks.luau. It says from across the ranch which coat that is, and close up it is a small joke.
+
 	Sizes of hats are in widths of her head (measured from the eyes), so one hat fits a kitten and a golem.
 ]]
 
@@ -22,6 +25,12 @@ local SMOOTH, NEON = Enum.Material.SmoothPlastic, Enum.Material.Neon
 
 local function rgb(hex: number): Color3
 	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
+end
+
+-- Neon burns out to white unless its colour is deep: the same colour, fuller and a little darker.
+local function rich(colour: Color3, value: number?): Color3
+	local h, s = colour:ToHSV()
+	return Color3.fromHSV(h, min(1, s * 1.5 + 0.12), value or 0.86)
 end
 
 -- shape: "ball" (any size: an egg), "block", "tube" (stands upright), "wedge"
@@ -179,7 +188,7 @@ end
 -- ─── On a critter ────────────────────────────────────────────────────────────────────
 
 function Wear.new(critter)
-	return setmetatable({ critter = critter, items = {}, level = "full" }, Wear)
+	return setmetatable({ critter = critter, coat = critter.coat, items = {}, level = "full" }, Wear)
 end
 
 -- Works out what she has on; the pieces are made when she is near (Level).
@@ -212,6 +221,16 @@ function Wear:Level(level: string)
 		return
 	end
 	self.height = critter.height
+	self.coat = critter.coat
+	local companion = self.coat and Wear.COATS[self.coat.look]
+	if companion then
+		local folder = Instance.new("Folder")
+		folder.Name = "companion"
+		folder.Parent = critter.model
+		local item = companion(critter, folder, self.coat, level == "full")
+		item.folder = folder
+		table.insert(self.items, item)
+	end
 	local want = self.want
 	for _, name in { "scarf", "hat", "back", "mega", "rank" } do
 		-- Far away only what is seen from there.
@@ -227,6 +246,9 @@ function Wear:Level(level: string)
 end
 
 function Wear:Step(dt: number)
+	if self.critter.coat ~= self.coat then
+		self:Level(self.level)
+	end
 	if #self.items == 0 then
 		return
 	end
@@ -406,7 +428,8 @@ BUILD.mega = function(critter, folder, _, level: string)
 	local rig, h = critter.rig, critter.height
 	local glow = critter.row.glow
 	local wide = math.min(0.42, Wear.headWidth(rig))
-	local bright = glow:Lerp(WHITE, 0.2)
+	glow = rich(glow)
+	local bright = glow:Lerp(WHITE, 0.12)
 	local spikes = {}
 	local count = if level == "full" then 9 else 5
 	for i = 1, count do
@@ -425,7 +448,7 @@ BUILD.mega = function(critter, folder, _, level: string)
 	local shards = {}
 	local reach = max(rig.size.X, rig.size.Z * 0.75) * 0.62 + 0.1
 	-- In a picture they would only make her small.
-	for i = 1, if critter.portrait then 0 elseif level == "full" then 6 else 3 do
+	for i = 1, if critter.portrait or critter.coat then 0 elseif level == "full" then 6 else 3 do
 		local size = 0.035 + 0.012 * (i % 3)
 		shards[i] =
 			piece("ball", v3(size, size * 4.2, size) * h, if i % 2 == 1 then glow else bright, NEON, folder)
@@ -561,6 +584,516 @@ BUILD.rank = function(critter, folder, rank: number)
 				local long = (c - a).Magnitude
 				line.part.Size = v3(0.012 * h, 0.012 * h, max(0.05, long - 0.13 * h))
 				critter:_put(line.part, CFrame.lookAt((a + c) / 2, c))
+			end
+		end,
+	}
+end
+
+-- ─── The companions of the coats ─────────────────────────────────────────────────────
+
+-- Every builder: (critter, folder, coat, full) -> { step(dt) }. Sizes are in her heights, places from where she stands.
+Wear.COATS = {}
+local COATS = Wear.COATS
+
+local function wave(t: number, i: number?): number
+	return sin(t + (i or 0) * 1.7)
+end
+
+-- Turned to whoever looks, upright: for things that have a front.
+local function facing(critter, at: Vector3): CFrame
+	local picture = critter.portrait
+	local eye = critter.place:PointToObjectSpace(
+		if picture then picture.camera.CFrame.Position else critter.world.eye
+	)
+	local flat = v3(eye.X - at.X, 0, eye.Z - at.Z)
+	return CFrame.lookAt(at, at + (if flat.Magnitude > 0.1 then flat.Unit else -Vector3.zAxis))
+end
+
+-- Something that hangs in the air near her and comes a little late.
+local function follower(speed: number)
+	local at = nil
+	return function(goal: Vector3, dt: number): Vector3
+		at = if at then at + (goal - at) * (1 - math.exp(-dt * speed)) else goal
+		return at
+	end
+end
+
+local function cloud(folder, h: number, size: number, colour: Color3, material: Enum.Material?)
+	local puffs = {}
+	for i, row in
+		{
+			{ 0, 0, 0.52 },
+			{ -0.36, -0.06, 0.38 },
+			{ 0.37, -0.05, 0.4 },
+			{ 0.12, 0.17, 0.4 },
+			{ -0.16, 0.14, 0.36 },
+		}
+	do
+		puffs[i] = {
+			part = piece(
+				"ball",
+				v3(row[3], row[3] * 0.82, row[3] * 0.8) * size * h,
+				colour,
+				material,
+				folder
+			),
+			at = v3(row[1], row[2], 0) * size * h,
+		}
+	end
+	return puffs
+end
+
+-- Thunder: a small cloud in a bad mood follows her and lets her have it now and then.
+COATS.sparks = function(critter, folder, coat, full: boolean)
+	local h = critter.height
+	local grey = rgb(0x6E78A8)
+	local puffs = cloud(folder, h, 0.62, grey)
+	local eyes = {}
+	for i = 1, if full then 2 else 0 do
+		eyes[i] = piece("ball", v3(0.05, 0.075, 0.03) * h, rgb(0x241F3D), SMOOTH, folder)
+		eyes[i + 2] = piece("block", v3(0.1, 0.024, 0.03) * h, rgb(0x241F3D), SMOOTH, folder)
+	end
+	local bolt = {}
+	for i = 1, 3 do
+		bolt[i] = piece("block", Vector3.one * 0.05, rich(coat.colour, 1), NEON, folder)
+	end
+	local follow = follower(4)
+	local rng = critter.world.rng
+	local wait, zap, turn = 0.6 + rng:Next() * 1.5, 0, 1
+	return {
+		step = function(dt)
+			local t = critter.body.t
+			local head = critter:Local("head").Position
+			local at = follow(head + v3(0, 0.44 * h, 0), dt) + v3(0, 0.03 * h * wave(t * 1.6), 0)
+			wait -= dt
+			if wait <= 0 then
+				wait, zap, turn = 1.2 + rng:Next() * 2.6, 0.22, -turn
+				if full and not critter.portrait then
+					critter:Squash(0.1)
+				end
+			end
+			zap -= dt
+			local rage = if zap > 0 then 1 else math.max(0, 1 - wait / 0.45) * 0.4
+			local base = facing(critter, at + v3(0.035 * h * rage * sin(t * 70), 0, 0))
+			for i, puff in puffs do
+				local swell = 1 + 0.05 * wave(t * 2.3, i) + 0.12 * rage
+				critter:_put(puff.part, base * cf3(puff.at * swell))
+				local colour = if zap > 0.08 then WHITE else grey
+				if puff.colour ~= colour then
+					puff.colour = colour
+					puff.part.Color = colour
+				end
+			end
+			for i = 1, #eyes / 2 do
+				local s = i * 2 - 3
+				critter:_put(eyes[i], base * cf3(s * 0.085 * h, 0, -0.215 * h))
+				critter:_put(
+					eyes[i + 2],
+					base * cf3(s * 0.085 * h, 0.062 * h, -0.225 * h) * CFrame.Angles(0, 0, -s * 0.45)
+				)
+			end
+			local from = at - v3(0, 0.18 * h, 0)
+			local to = head - v3(0, 0.02 * h, 0)
+			for i, part in bolt do
+				if zap > 0 and (zap > 0.13 or zap < 0.07) then
+					local side = (if i % 2 == 0 then 1 else -1) * turn * 0.07 * h
+					local a = from:Lerp(to, (i - 1) / 3) + v3(if i == 1 then 0 else -side, 0, 0)
+					local b = from:Lerp(to, i / 3) + v3(if i == 3 then 0 else side, 0, 0)
+					part.Size = v3(0.045 * h, 0.045 * h, (b - a).Magnitude * 1.1)
+					critter:_put(part, CFrame.lookAt((a + b) / 2, b, Vector3.xAxis))
+				else
+					critter:_put(part, cf3(at))
+					part.Size = Vector3.one * 0.05
+				end
+			end
+		end,
+	}
+end
+
+-- Frost: somebody has built a snowman on her head. He holds on.
+COATS.snow = function(critter, folder, _, full: boolean)
+	local h = critter.height
+	local snow, coal = rgb(0xF6FBFF), rgb(0x2B2440)
+	local list = {
+		{ piece("ball", v3(0.25, 0.22, 0.25) * h, snow, SMOOTH, folder), cf3(0, 0.08, 0), 0 },
+		{ piece("ball", v3(0.18, 0.17, 0.18) * h, snow, SMOOTH, folder), cf3(0, 0.24, 0), 0.6 },
+		{ piece("ball", v3(0.135, 0.13, 0.135) * h, snow, SMOOTH, folder), cf3(0, 0.37, 0), 1 },
+		{ piece("tube", v3(0.02, 0.17, 0.17) * h, coal, SMOOTH, folder), cf3(0, 0.43, 0) * UPRIGHT, 1.1 },
+		{ piece("tube", v3(0.09, 0.105, 0.105) * h, coal, SMOOTH, folder), cf3(0, 0.48, 0) * UPRIGHT, 1.25 },
+		{ piece("ball", v3(0.028, 0.028, 0.11) * h, rgb(0xFF8A2E), SMOOTH, folder), cf3(0, 0.365, -0.1), 1 },
+	}
+	if full then
+		for _, s in { -1, 1 } do
+			table.insert(list, {
+				piece("ball", Vector3.one * 0.022 * h, coal, SMOOTH, folder),
+				cf3(s * 0.03, 0.395, -0.06),
+				1,
+			})
+			table.insert(list, {
+				piece("block", v3(0.17, 0.014, 0.014) * h, rgb(0x7A5236), SMOOTH, folder),
+				cf3(s * 0.15, 0.28, 0) * CFrame.Angles(0, 0, s * 0.5),
+				0.7,
+				s,
+			})
+		end
+	end
+	local lean, leanV = Vector3.zero, Vector3.zero
+	return {
+		step = function(dt)
+			local b = critter.body
+			if dt > 0 then
+				local goal = v3(b.force.Z, 0, -b.force.X) * 0.4 + v3(0, 0, 0.09 * sin(b.t * 2.1))
+				local x1, v1 = Spring.solve(1, 0, 0, 2 * b.pace, 0.22, dt)
+				local x2, v2 = Spring.solve(0, 1, 0, 2 * b.pace, 0.22, dt)
+				local off = lean - goal
+				lean, leanV = goal + off * x1 + leanV * x2, off * v1 + leanV * v2
+			end
+			local base = facing(critter, critter:Local("head").Position - v3(0, 0.03 * h, 0))
+			for _, one in list do
+				local at = one[2]
+				local tilt = CFrame.Angles(lean.X * one[3], 0, lean.Z * one[3])
+				-- Bent like a reed: the higher, the more; his arms wave when she is quick.
+				local cf = base * tilt * (at.Rotation + at.Position * h)
+				if one[4] then
+					cf *= CFrame.Angles(0, 0, one[4] * (0.3 * sin(b.t * 5) + 0.6 * min(1, b.force.Magnitude)))
+				end
+				critter:_put(one[1], cf)
+			end
+		end,
+	}
+end
+
+-- Rainbow: a cloud at each end of her bow (the bow is in Looks); they hop in turn.
+COATS.hue = function(critter, folder)
+	local h = critter.height
+	local wide = critter.rig.size.X * critter.body.k
+	local deep = critter.rig.size.Z * critter.body.k * 0.2
+	local r = h * 0.67 + wide * 0.14
+	local ends = {
+		{ side = -1, puffs = cloud(folder, h, 0.46, WHITE) },
+		{ side = 1, puffs = cloud(folder, h, 0.46, WHITE) },
+	}
+	return {
+		step = function()
+			local t = critter.body.t
+			for _, one in ends do
+				local hop = math.abs(sin(t * 2 + one.side * 0.8))
+				local base = facing(critter, v3(one.side * r, h * (0.09 + 0.05 * hop), deep))
+				for i, puff in one.puffs do
+					critter:_put(puff.part, base * cf3(puff.at * (1 + 0.04 * wave(t * 2, i))))
+				end
+			end
+		end,
+	}
+end
+
+-- Golden: the sun of a winner's card turns behind her.
+COATS.metal = function(critter, folder, coat, full: boolean)
+	local h = critter.height
+	local count = if full then 14 else 10
+	local rays = {}
+	for i = 1, count do
+		local long = if i % 2 == 0 then 0.42 else 0.28
+		local part = piece(
+			"ball",
+			v3(0.06, long, 0.025) * h,
+			if i % 2 == 0 then rich(coat.colour, 1) else rich(coat.colour:Lerp(rgb(0xFF8A1E), 0.5), 1),
+			NEON,
+			folder
+		)
+		part.Transparency = 0.15
+		rays[i] = { part = part, long = long }
+	end
+	local reach = max(critter.rig.size.X, 0.8) * 0.5 * critter.body.k
+	return {
+		step = function()
+			local b = critter.body
+			local t = b.t
+			local middle = v3(b.ro.X * b.k, h * 0.56 + b.ro.Y * b.k, 0)
+			local base = facing(critter, middle)
+				* cf3(0, 0, critter.rig.size.Z * b.k * 0.4)
+				* CFrame.Angles(0, 0, t * 0.35)
+			for i, ray in rays do
+				local push = reach + (0.1 + ray.long * 0.5 + 0.035 * sin(t * 4 + i * 2)) * h
+				critter:_put(ray.part, base * CFrame.Angles(0, 0, i / count * TAU) * cf3(0, push, 0))
+			end
+		end,
+	}
+end
+
+-- Shadow: her shadow has eyes of its own, and it does not always look where she looks.
+COATS.smoke = function(critter, folder, _, full: boolean)
+	local h = critter.height
+	local dark = rgb(0x1B1230)
+	local body = piece("ball", v3(0.95, 1.15, 0.5) * h, dark, SMOOTH, folder)
+	body.Transparency = 0.35
+	local ears = {}
+	for i = 1, 2 do
+		ears[i] = piece("ball", v3(0.16, 0.5, 0.12) * h, dark, SMOOTH, folder)
+		ears[i].Transparency = 0.35
+	end
+	local eyes = {}
+	for i = 1, 2 do
+		eyes[i] = piece("ball", v3(0.12, 0.15, 0.04) * h, rgb(0x8A3DFF), NEON, folder)
+	end
+	local grin = {}
+	for i = 1, if full then 5 else 0 do
+		grin[i] = piece("ball", v3(0.05, 0.05, 0.03) * h, rgb(0x8A3DFF), NEON, folder)
+	end
+	local follow = follower(3.2)
+	return {
+		step = function(dt)
+			local b = critter.body
+			local t = b.t
+			local at = follow(b.ro * b.k + v3(0, h * 0.78, 0), dt) -- late, as if it had to think about it
+			local base = facing(critter, at) * cf3(0.05 * h * sin(t * 0.9), 0.04 * h * sin(t * 1.3), h * 0.5)
+			critter:_put(body, base * CFrame.Angles(0, 0, 0.05 * sin(t * 1.1)))
+			for i, ear in ears do
+				local s = i * 2 - 3
+				critter:_put(
+					ear,
+					base
+						* cf3(s * 0.25 * h, 0.6 * h, 0)
+						* CFrame.Angles(0, 0, -s * 0.3 + 0.1 * sin(t * 1.7 + i))
+				)
+			end
+			local blink = (t * 0.31) % 1 > 0.96
+			local wander = 0.06 * h * math.clamp(sin(t * 0.7) * 3, -1, 1)
+			for i, eye in eyes do
+				local s = i * 2 - 3
+				critter:_put(
+					eye,
+					base
+						* cf3(s * 0.17 * h + wander, 0.33 * h, -0.24 * h)
+						* CFrame.Angles(if blink then pi / 2 else 0, 0, s * 0.3)
+				)
+			end
+			for i, tooth in grin do
+				local x = (i - 3) / 2
+				critter:_put(tooth, base * cf3(x * 0.16 * h + wander, (0.13 + 0.05 * x * x) * h, -0.26 * h))
+			end
+		end,
+	}
+end
+
+-- Candy: a lolly sticks in her fur, and the icing on her head never quite stays.
+COATS.sugar = function(critter, folder, coat, full: boolean)
+	local h = critter.height
+	local stick = piece("tube", v3(0.42, 0.03, 0.03) * h, WHITE, SMOOTH, folder)
+	local disc = {}
+	local tones = { rgb(0xFF5C9E), WHITE, rgb(0x59E0C0), WHITE, rgb(0xFF5C9E) }
+	for i = 1, if full then 5 else 3 do
+		local size = 0.44 - (i - 1) * 0.085
+		disc[i] = piece("tube", v3(0.05 + i * 0.008, size, size) * h, tones[i], SMOOTH, folder)
+	end
+	local drops = {}
+	for i = 1, if full then 4 else 2 do
+		drops[i] = piece(
+			"ball",
+			v3(0.08, 0.1, 0.08) * h,
+			if i % 2 == 0 then coat.glow else rgb(0xFF7FBE),
+			SMOOTH,
+			folder
+		)
+	end
+	local wide = Wear.headWidth(critter.rig) * h
+	return {
+		step = function()
+			local b = critter.body
+			local t = b.t
+			local back = critter:Local("back")
+			local lean =
+				CFrame.Angles(0.25 - b.force.Z * 0.15, 0, 0.32 + 0.1 * sin(t * 2.4) + b.force.X * 0.2)
+			local base = cf3(back.Position) * lean
+			critter:_put(stick, base * cf3(0, 0.17 * h, 0) * UPRIGHT)
+			local top = base * cf3(0, 0.52 * h, 0)
+			local front = facing(critter, top.Position) * CFrame.Angles(0, pi / 2, 0)
+			for i, ring in disc do
+				-- Off the middle, more and more: turning, it winds itself up like a real one.
+				local a = t * 2.2 + i
+				local off = (i - 1) * 0.012 * h
+				critter:_put(ring, front * cf3(0, cos(a) * off, sin(a) * off))
+			end
+			local head = critter:Local("head").Position
+			for i, drop in drops do
+				local u = (t * 0.32 + i / #drops) % 1
+				local a = i * 2.1 + 0.5
+				local fall = max(0, u - 0.55) / 0.45
+				local swell = min(1, u / 0.35) * (1 - max(0, fall - 0.8) * 5)
+				drop.Size = v3(0.085, 0.09 + 0.09 * min(1, fall * 4), 0.085) * h * max(0.05, swell)
+				critter:_put(
+					drop,
+					cf3(
+						head
+							+ v3(
+								cos(a) * wide * 0.42,
+								-0.04 * h - fall * fall * 0.75 * h,
+								sin(a) * wide * 0.42
+							)
+					)
+				)
+			end
+		end,
+	}
+end
+
+-- Comet: a small one has fallen in love with her and goes round and round.
+COATS.trail = function(critter, folder, coat, full: boolean)
+	local h = critter.height
+	local count = if full then 9 else 6
+	local tail = {}
+	for i = 1, count do
+		local u = (i - 1) / count
+		local size = if i == 1 then 0.17 else 0.13 * (1 - u) + 0.02
+		tail[i] = piece(
+			"ball",
+			Vector3.one * size * h,
+			if i == 1 then rgb(0xFFC24A) else rich(coat.glow:Lerp(coat.colour, min(1, u * 1.2)), 0.95),
+			NEON,
+			folder
+		)
+	end
+	local reach = max(critter.rig.size.X, critter.rig.size.Z * 0.85, 0.7) * critter.body.k * 0.62 + 0.16 * h
+	return {
+		step = function()
+			local b = critter.body
+			local t = b.t
+			local middle = cf3(b.ro * b.k + v3(0, h * 0.55, 0))
+				* CFrame.Angles(-0.5 + 0.1 * sin(t * 0.4), 0, 0.16)
+			for i, part in tail do
+				local a = t * 2.6 - (i - 1) * 0.13
+				critter:_put(part, middle * cf3(cos(a) * reach, 0.04 * h * sin(a * 3), sin(a) * reach))
+			end
+		end,
+	}
+end
+
+-- Aurora: the northern lights hang over her like curtains in the wind.
+COATS.ribbons = function(critter, folder, coat, full: boolean)
+	local h = critter.height
+	local count = if full then 15 else 9
+	local slats = {}
+	for i = 1, count do
+		local part = piece("ball", v3(0.17, 0.95, 0.03) * h, coat.colour, NEON, folder)
+		part.Transparency = 0.35
+		slats[i] = part
+	end
+	local low, high = rich(coat.colour, 0.7), rich(coat.glow, 0.8)
+	local shade = 0
+	return {
+		step = function(dt)
+			local b = critter.body
+			local t = b.t
+			local base = facing(critter, b.ro * b.k + v3(0, h * 1.02, 0)) * cf3(0, 0, h * 0.5)
+			shade -= dt
+			for i, slat in slats do
+				local u = (i - 0.5) / count * 2 - 1
+				local x = u * 0.95 + 0.06 * sin(t * 0.8 + i * 0.7)
+				local z = 0.22 * sin(u * 4 + t * 1.1)
+				local lift = 0.12 * sin(u * 5 - t * 1.7) + 0.16 * (1 - u * u)
+				critter:_put(
+					slat,
+					base * cf3(x * h, lift * h, z * h) * CFrame.Angles(0, 0, 0.12 * sin(t + i * 0.5))
+				)
+				if shade <= 0 then
+					local mix = 0.5 + 0.5 * sin(u * 3 + t * 1.3)
+					slat.Color = low:Lerp(high, mix)
+					slat.Transparency = 0.42 + 0.3 * (0.5 + 0.5 * sin(u * 7 - t * 2.1))
+				end
+			end
+			shade = if shade <= 0 then 0.1 else shade
+		end,
+	}
+end
+
+-- Ember: her hair is on fire, and somebody roasts a marshmallow on it. It is always forgotten.
+COATS.embers = function(critter, folder, _, full: boolean)
+	local h = critter.height
+	local flames = {}
+	for i = 1, if full then 7 else 4 do
+		flames[i] = {
+			outer = piece("ball", v3(0.18, 0.42, 0.18) * h, rgb(0xF2541B), NEON, folder),
+			inner = piece("ball", v3(0.09, 0.22, 0.09) * h, rgb(0xFFB92E), NEON, folder),
+		}
+	end
+	local stick = piece("tube", v3(0.62, 0.022, 0.022) * h, rgb(0x8A5A36), SMOOTH, folder)
+	local sweet = piece("tube", v3(0.13, 0.12, 0.12) * h, WHITE, SMOOTH, folder)
+	local wide = Wear.headWidth(critter.rig) * h
+	local toast = -1
+	return {
+		step = function()
+			local b = critter.body
+			local t = b.t
+			local top = critter:Local("head").Position
+			local hair = facing(critter, top)
+			local count = #flames
+			for i, flame in flames do
+				local u = (i - 0.5) / count * 2 - 1
+				local lick = 0.75 + 0.25 * sin(t * 11 + i * 2.3) + 0.12 * sin(t * 17 + i)
+				local high = (0.42 - 0.2 * u * u) * lick * h
+				local lean = CFrame.Angles(
+					0.1 * sin(t * 7 + i),
+					0,
+					-u * 0.35 + 0.14 * sin(t * 6 + i * 1.9) + b.force.X * 0.2
+				)
+				local at = hair
+					* cf3(u * wide * 0.42, -0.06 * h - 0.05 * u * u * h, 0.05 * h * (i % 2))
+					* lean
+				flame.outer.Size = v3(0.18 * h, high, 0.18 * h)
+				flame.inner.Size = v3(0.1 * h, high * 0.55, 0.1 * h)
+				critter:_put(flame.outer, at * cf3(0, high * 0.42, 0))
+				critter:_put(flame.inner, at * cf3(0, high * 0.26, -0.05 * h))
+			end
+			local u = (t * 0.12) % 1
+			local base = facing(critter, top + v3(0, 0.36 * h, 0)) * cf3(0, 0, -0.06 * h)
+			local bob = 0.03 * h * sin(t * 2.2)
+			critter:_put(stick, base * cf3(0.3 * h, 0.09 * h + bob, 0) * CFrame.Angles(0, 0, 0.32))
+			sweet.Size = v3(0.13, 0.12, 0.12) * h * (if u < 0.06 then u / 0.06 + 0.02 else 1)
+			critter:_put(
+				sweet,
+				base * cf3(0.02 * h, bob, 0) * CFrame.Angles(0, 0, 0.32) * CFrame.Angles(t * 2, 0, 0)
+			)
+			local step = math.floor(u * 12) -- white, golden, brown, coal
+			if step ~= toast then
+				toast = step
+				local v = step / 11
+				sweet.Color = if v < 0.55
+					then rgb(0xFFFBF0):Lerp(rgb(0xE0A050), v / 0.55)
+					else rgb(0xE0A050):Lerp(rgb(0x2A1C18), (v - 0.55) / 0.45)
+			end
+		end,
+	}
+end
+
+-- Prism: a crystal over her head throws the colours round like a lighthouse.
+COATS.glass = function(critter, folder, _, full: boolean)
+	local h = critter.height
+	local gem = piece("ball", v3(0.17, 0.32, 0.17) * h, rgb(0xD9C8FF), SMOOTH, folder)
+	gem.Transparency = 0.1
+	local fans = {}
+	for i = 1, if full then 12 else 6 do
+		local part = piece(
+			"ball",
+			v3(0.07, 0.03, 0.5) * h,
+			Color3.fromHSV((i - 1) / (if full then 12 else 6), 0.92, 0.9),
+			NEON,
+			folder
+		)
+		part.Transparency = 0.25
+		fans[i] = part
+	end
+	return {
+		step = function()
+			local t = critter.body.t
+			local at = critter:Local("head").Position + v3(0, (0.42 + 0.03 * sin(t * 1.8)) * h, 0)
+			critter:_put(gem, cf3(at) * CFrame.Angles(0, t * 1.5, 0))
+			-- A wheel of colours, tipped towards whoever looks: seen from the side it would be a line.
+			local wheel = facing(critter, at)
+				* CFrame.Angles(0.75 + 0.15 * sin(t * 1.1), 0, 0.12 * sin(t * 0.7))
+			for i, part in fans do
+				local a = t * 0.9 + i / #fans * TAU
+				local far = 0.4 + 0.05 * sin(t * 3 + i * 2)
+				critter:_put(part, wheel * CFrame.Angles(0, a, 0) * cf3(0, 0, -far * h))
 			end
 		end,
 	}

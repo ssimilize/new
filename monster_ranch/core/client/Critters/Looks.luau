@@ -206,7 +206,7 @@ RECIPES.hue = {
 				local y = kit.h * (0.12 + 0.03 * sin(t * 1.2))
 				local z = kit.size.Z * 0.2
 				bow.a.CFrame = cf3(-r, y, z) * CFrame.Angles(0, 0, pi / 2)
-				bow.b.CFrame = cf3(r, y, z) * CFrame.Angles(0, 0, -pi / 2) * CFrame.Angles(0, pi, 0)
+				bow.b.CFrame = cf3(r, y, z) * CFrame.Angles(0, 0, -pi / 2)
 				bow.beam.CurveSize0, bow.beam.CurveSize1 = r * 1.33, r * 1.33
 				bow.beam.Width0, bow.beam.Width1 = kit.h * 0.056, kit.h * 0.056
 			end
@@ -361,7 +361,7 @@ RECIPES.trail = {
 				LightEmission = 1,
 				Transparency = curve({ 0, 0.25, 0.6, 0.55, 1, 1 }),
 				Color = if i == 2
-					then colours(WHITE, kit.glow, kit.colour)
+					then colours(kit.glow, kit.glow, kit.colour)
 					else colours(kit.glow, kit.colour, kit.colour),
 			})
 			tails[i].at = v3(0, 0, 0)
@@ -415,16 +415,7 @@ RECIPES.ribbons = {
 		}
 	end,
 	build = function(kit)
-		local bands = {}
-		for i = 1, 3 do -- curtains of light over and around her
-			bands[i] = kit:Beam({
-				FaceCamera = false,
-				Segments = 16,
-				LightEmission = 0.9,
-				Transparency = curve({ 0, 1, 0.25, 0.35, 0.75, 0.35, 1, 1 }),
-				Color = colours(kit.colour, if i == 2 then kit.colour else kit.glow, kit.glow),
-			})
-		end
+		-- The curtains themselves are Wear.COATS.ribbons.
 		kit:Emit({
 			Texture = SPARK,
 			Rate = 6,
@@ -435,25 +426,6 @@ RECIPES.ribbons = {
 			Color = colours(kit.colour, kit.glow),
 			LightEmission = 1,
 		}, 1.15)
-		kit.step = function(_, t)
-			for i, band in bands do
-				local a = t * 0.5 + i * TAU / 3
-				local r = kit.reach * 0.66
-				local high = kit.h * (1.02 + 0.14 * sin(t * 0.9 + i * 2))
-				local from, to =
-					v3(cos(a) * r, high, sin(a) * r),
-					v3(cos(a + 2.2) * r, high + 0.1 * kit.h * sin(t + i), sin(a + 2.2) * r)
-				band.a.CFrame = CFrame.lookAt(from, from + v3(-sin(a), 0, cos(a)))
-					* CFrame.Angles(0, pi / 2, 0)
-					* CFrame.Angles(pi / 2, 0, 0)
-				band.b.CFrame = CFrame.lookAt(to, to + v3(-sin(a + 2.2), 0, cos(a + 2.2)))
-					* CFrame.Angles(0, pi / 2, 0)
-					* CFrame.Angles(pi / 2, 0, 0)
-				band.beam.CurveSize0, band.beam.CurveSize1 = r * 0.8, r * 0.8
-				local width = kit.h * (0.3 + 0.08 * sin(t * 1.7 + i))
-				band.beam.Width0, band.beam.Width1 = width, width * 0.7
-			end
-		end
 	end,
 }
 
