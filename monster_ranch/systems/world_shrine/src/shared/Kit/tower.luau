@@ -222,9 +222,9 @@ return Skin.matte({
 				local crown, flowers, field = Feast.crown(Shape, balls, {
 					lumps = 1,
 					body = 0xFF93C6,
-					detail = 2,
+					detail = 3,
 					seed = i,
-					flowers = ({ 22, 11, 7 })[i],
+					flowers = ({ 12, 6, 4 })[i],
 					flower = 3.9,
 				})
 				tree:Add(crown)

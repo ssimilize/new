@@ -223,7 +223,7 @@ return Skin.matte({
 		local nails = Shape.new()
 		for i = 0, 7 do
 			local a = i / 8 * 2 * pi
-			for side = -1, 1, 2 do
+			for side = 1, 1 do
 				nails:Add(
 					Feast.disc(Shape, 0.56, 0.56, Feast.GOLD, 6):Turn(0, 90, 0):Turn(0, 0, math.deg(a)),
 					cos(a) * 3,
@@ -245,8 +245,16 @@ return Skin.matte({
 			{ sides = 28, open = true, colour = Feast.GOLD }
 		)
 		pieces[1].shape:Add(ring:Turn(90, 0, 0):Minor():Calm(0.9), 0, 0, 1.55)
-		pieces[1].shape:Add(Feast.paw(Shape, 3.1, Feast.LACQUER, 20), 0, 0, 1.58)
-		return pieces
+		pieces[1].shape:Add(Feast.paw(Shape, 3.1, Feast.LACQUER, 24), 0, 0, 1.6)
+		-- A light burns in it, as in a lantern: in the evening shade its skin would be a dull brown. Brighter in the middle.
+		local skin = Feast.disc(Shape, 4.86, 4.86, 0x8E6038, 28)
+		skin:Paint(function(x, y, _, _, _, _, colour)
+			return Shape.Colour.mix(0xB08A5C, colour, math.clamp(math.sqrt(x * x + y * y) / 2.4, 0, 1))
+		end)
+		return make.Craft.pieces(
+			pieces,
+			{ make.Craft.piece(skin:Move(0, 0, 1.53), "Neon", { light = true }) }
+		)
 	end,
 
 	-- A cushion of silk on a tray of lacquer, straw rope around it. 7 studs across, its bowl at height 1.2.

@@ -75,7 +75,8 @@ function Feast.paw(Shape: Any, size: number, colour: any, fine: number?): Any
 	for i = 0, 3 do
 		local a = math.rad(150 - i * 40)
 		out:Add(
-			Feast.disc(Shape, size * 0.23, size * 0.3, colour, 8):Turn(0, 0, math.deg(a) - 90),
+			Feast.disc(Shape, size * 0.23, size * 0.3, colour, if fine then 16 else 8)
+				:Turn(0, 0, math.deg(a) - 90),
 			cos(a) * size * 0.38,
 			sin(a) * size * 0.36 + size * 0.02,
 			0

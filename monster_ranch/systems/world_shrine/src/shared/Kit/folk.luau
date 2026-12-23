@@ -213,12 +213,12 @@ return Skin.matte({
 			Shape.tube(
 				{ { 0, 3.6, 0 }, { 0.15, 2, 0.1 }, { 0, 0.7, 0 } },
 				0.46,
-				{ sides = 5, smooth = 1, colour = 0xFFD9B8 }
+				{ sides = 4, smooth = 1, colour = 0xFFD9B8 }
 			)
 		)
-		body:Add(Shape.ball(V(1.1, 0.7, 1.9), 2):Paint(0xFFD9B8), 0, 0.85, 0.35)
+		body:Add(Shape.ball(V(1.1, 0.7, 1.9), 1):Paint(0xFFD9B8), 0, 0.85, 0.35)
 		body:Add(Shape.box(V(1.5, 0.28, 2.6), { colour = Feast.WOOD }), 0, 0.45, 0.35)
-		for z = -0.5, 1.2, 1.7 do
+		for z = 0.35, 0.35 do
 			body:Add(Shape.box(V(1.4, 0.45, 0.4), { colour = Feast.WOOD }), 0, 0.1, z)
 		end
 		for side = -1, 1, 2 do
@@ -227,7 +227,7 @@ return Skin.matte({
 					{ { side * 1.8, 4.7, 0.3 }, { side * 3, 4.6, 0.8 }, { side * 3.5, 5.5, 1 } },
 					0.24,
 					{
-						sides = 5,
+						sides = 4,
 						smooth = 1,
 						colour = 0xFFD9B8,
 					}

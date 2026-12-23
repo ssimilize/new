@@ -16,7 +16,7 @@ stars, heights and hazards stay the floor's own. No server and no contract: `src
 
 What one tells friends: "I flew through a fox as long as a train, and she looked at me."
 
-Numbers: 313 parts in full (limit 320), 59,993 triangles (limit 60,000), 2.5 s on the way up. **Both are full**: whoever adds something takes something away.
+Numbers: 313 parts in full (limit 320), 59,933 triangles (limit 60,000), 2.5 s on the way up. **Both are full**: whoever adds something takes something away.
 Specs: `tests/client.spec.luau` (budget, every moment once, petals only inside, gone without a trace), `tests/way.spec.luau` (22 free studs from every
 ranch, in every frame), `tests/sight.spec.luau` (nothing fills the picture right before the lens). `tests/Dressed.luau` puts the dream on a floor.
 Pictures: `world_shrine/climb` and `/dive` (WHAT = one view), `/poster`, and sheets `/land`, `/tower`, `/folk`, `/fox`, `/ring`, `/gallery`.
