@@ -15,6 +15,7 @@ local Players = game:GetService("Players")
 
 local replicated = game:GetService("ReplicatedStorage")
 local Dreams = require(replicated.Content.Dreams)
+local Config = require(replicated.Systems.Worlds.Config)
 local Laws = require(replicated.Content.Laws)
 local Lines = require(replicated.Content.Lines)
 local Live = require(replicated.Packages.Live)
@@ -35,6 +36,7 @@ local AXIS = 0.27 -- where the tower stands in the picture
 local VIEW = 480 -- width of the small stage it stands on
 local ROUND = UDim.new(1, 0)
 local MEDALS = { "Bronze", "Silver", "Gold" }
+local METAL = { Color3.fromHex("C98B5A"), Color3.fromHex("D5DCE8"), Color3.fromHex("FFD23F") }
 local GOLD, WHITE, INK = Color3.fromRGB(255, 222, 70), Color3.new(1, 1, 1), Color3.fromRGB(28, 26, 48)
 
 -- The lens in front of a floor: 300 studs high, from far away, so that one tower stands on the other.
@@ -269,6 +271,7 @@ local function build(ctx: Any): Any
 					children,
 					UI.Icon("crown", {
 						Name = "Medal" .. index,
+						Colour = METAL[index],
 						Size = 26,
 						AnchorPoint = Vector2.new(1, 1),
 						Position = UDim2.new(1, -8 - (#MEDALS - index) * 26, 1, -16),
@@ -642,16 +645,32 @@ local function build(ctx: Any): Any
 					Style = "small",
 					On = "card",
 					Position = UDim2.fromOffset(0, 50),
-					Size = UDim2.new(1, 0, 1, -104),
+					Size = UDim2.new(1, 0, 1, -160),
 				})
 			)
 			local won = medal(zone)
-
+			local shares = {}
+			for index, share in Config.MEDALS do
+				shares[index] = string.format("%d%%", math.round(share * 100))
+			end
+			table.insert(
+				rows,
+				UI.Text({
+					Name = "Shares",
+					Text = { "Catch %s, %s or %s of its stars on one flight.", table.unpack(shares) },
+					Style = "small",
+					On = "card",
+					AnchorPoint = Vector2.new(0, 1),
+					Position = UDim2.new(0, 0, 1, -50),
+					Size = UDim2.new(1, 0, 0, 58),
+				})
+			)
 			for index, name in MEDALS do
 				table.insert(
 					rows,
 					UI.Icon("crown", {
 						Name = name,
+						Colour = METAL[index],
 						Size = if index == 3 then 44 else 36,
 						AnchorPoint = Vector2.new(0.5, 1),
 						Position = UDim2.new(0.5, (index - 2) * 48, 1, 0),
