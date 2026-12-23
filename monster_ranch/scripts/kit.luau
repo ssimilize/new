@@ -3,6 +3,7 @@
 
 		lune run scripts/kit                      every system
 		lune run scripts/kit -- toon              only names that contain this
+		lune run scripts/kit -- --of WorldToon    only this system: two seconds, the others are not even loaded
 		lune run scripts/kit -- --fixtures        with the still life of core/tests/fixtures/fixture_kit
 
 	Exits with 1 when something is over a limit or wrong. How to write a recipe: core/client/World/README.md.
@@ -16,16 +17,30 @@ local ROOT = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
 Loader.init(ROOT)
 
 local only: string? = nil
-for _, arg in process.args do
+local of: string? = nil
+for i, arg in process.args do
 	if arg == "--fixtures" then
 		Loader.mount("core/tests/fixtures")
+	elseif arg == "--of" then
+		of = process.args[i + 1]
+	elseif process.args[i - 1] == "--of" then
+		continue
 	elseif arg ~= "--" then
 		only = arg
 	end
 end
 
 local Recipes = Loader.get("Packages.Craft.Recipes")
-local list, problems = Recipes.collect(Loader.game:GetService("ReplicatedStorage").Systems)
+local systems: any = Loader.game:GetService("ReplicatedStorage").Systems
+if of then
+	local one = systems[of]
+	systems = {
+		GetChildren = function()
+			return { one }
+		end,
+	}
+end
+local list, problems = Recipes.collect(systems)
 
 print(string.format("%-26s %9s %6s %6s %7s", "recipe", "triangles", "pieces", "plain", "ms"))
 local shares, order = {}, {} -- the limit is for what ONE system makes for one world, as core/tests/Kit.spec counts it
