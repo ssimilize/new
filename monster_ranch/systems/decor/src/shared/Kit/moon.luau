@@ -1194,9 +1194,15 @@ return {
 			0.52,
 			0.36
 		)
+		-- Solid, so that it stays a star in any light; only its edge shines.
+		local rim = {}
+		for i, p in outline do
+			rim[i] = { p[1] * 1.1, p[2] * 1.1 }
+		end
+		body:Shade():Add(face)
 		return {
-			make.Craft.piece(body, "Neon", { light = true }),
-			make.Craft.piece(face, "SmoothPlastic"),
+			make.Craft.piece(body, "SmoothPlastic", { reflectance = 0.05 }),
+			make.Craft.piece(Shape.slab(rim, 0.16, { colour = 0xFFE27A }), "Neon", { light = true }),
 		}
 	end,
 
@@ -1225,7 +1231,8 @@ return {
 			base:Add(hoop(Shape, at[1], 0.12, GOLD, 16), 0, at[2], 0)
 		end
 		-- A sun on holiday.
-		local sun = Shape.ball(2.7, 5):Paint(0xFFB52E):Move(0, 9.25, 0)
+		local sun = Shape.new()
+		base:Add(Shape.ball(2.7, 5):Paint(0xFFC23A), 0, 9.25, 0)
 		local extra = Shape.new()
 		Bits.around(12, function(a, i)
 			local long = if i % 2 == 0 then 0.95 else 0.65
