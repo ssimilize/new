@@ -15,11 +15,54 @@ local Portrait = require(script.Parent.Portrait)
 
 local CENTRE = Vector2.new(0.5, 0.5)
 
+-- Until her picture is there, a head and shoulders in the shade, and a light that goes over them.
+local HEAD = { { 0.5, 0.42, 0.52 }, { 0.5, 1.08, 0.86 } } -- x, y, size of its round parts, of the width of the card
+local SHADE, LIGHT = Color3.fromRGB(70, 56, 116), Color3.fromRGB(126, 108, 184)
+
+local function shadow(UI: any): any
+	local Make, Motion = UI.Make, UI.Motion
+	local lights, parts = {}, {}
+	for i, at in HEAD do
+		lights[i] = Make("UIGradient", {
+			Rotation = 20,
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, SHADE),
+				ColorSequenceKeypoint.new(0.35, SHADE),
+				ColorSequenceKeypoint.new(0.5, LIGHT),
+				ColorSequenceKeypoint.new(0.65, SHADE),
+				ColorSequenceKeypoint.new(1, SHADE),
+			}),
+		})
+		parts[i] = Make("Frame", {
+			AnchorPoint = CENTRE,
+			Position = UDim2.fromScale(at[1], at[2]),
+			Size = UDim2.fromScale(at[3], at[3]),
+			SizeConstraint = Enum.SizeConstraint.RelativeXX,
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			Children = { Make("UICorner", { CornerRadius = UDim.new(0.5, 0) }), lights[i] },
+		})
+	end
+	local time = 0
+	Motion.run(function(dt: number): boolean
+		time += dt
+		for _, light in lights do
+			light.Offset = Vector2.new((time % 1.6) / 1.6 * 2.4 - 1.2, 0)
+		end
+		return true
+	end)
+	return Make("Frame", {
+		Name = "Shadow",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Children = parts,
+	})
+end
+
 local Photo = { CELL = Vector2.new(78, 92) }
 
 function Photo.picture(UI: any, look: any, path: string, dark: any): any
 	local Make, Motion = UI.Make, UI.Motion
-	local lost = Live.Value(false)
+	local lost, there = Live.Value(false), Live.Value(false)
 	local frame = Make("ViewportFrame", {
 		Name = "Picture",
 		Size = UDim2.fromScale(1, 1),
@@ -50,9 +93,10 @@ function Photo.picture(UI: any, look: any, path: string, dark: any): any
 			shown = key
 			-- A frame later it has its parent, and whoever only scrolls past asks for nothing.
 			Motion.after(0, function()
-				Portrait.into(frame, wanted, path, function()
+				Portrait.into(frame, wanted, path, function(fine: boolean)
 					if frame.Parent then
-						lost(true)
+						lost(not fine)
+						there(true)
 					end
 				end)
 			end)
@@ -61,6 +105,9 @@ function Photo.picture(UI: any, look: any, path: string, dark: any): any
 	local row = Rows.ById[path]
 	return {
 		frame,
+		function()
+			return not there() and shadow(UI) or nil
+		end,
 		function()
 			return lost()
 					and UI.Icon(if row then Slots.ById[row.slot].icon else "crown", {

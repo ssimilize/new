@@ -35,6 +35,7 @@ local TAN = math.tan(math.rad(LENS / 2))
 -- is Gulp: she shows her back herself, turn = degrees.
 local VIEWS = {
 	whole = { at = 2.85, far = 13.6, yaw = 0, up = 4, turn = 0 },
+	both = { at = 5.35, far = 21.6, yaw = 0, up = 2, turn = 0 }, -- and Gulp from its feet to its eyes
 	head = { at = 3.65, far = 10.4, yaw = 7, up = 3, turn = 0 },
 	face = { at = 3.77, far = 8.8, yaw = 5, up = 1, turn = 0 },
 	eyes = { at = 3.8, far = 6.8, yaw = 0, up = 0, turn = 0 },

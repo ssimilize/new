@@ -17,7 +17,17 @@ return function(s)
 			"together",
 			"hero_studio",
 		},
-		clients = { "pets", "flight", "seesaw", "ranch", "worlds", "world_toon", "together", "hero_studio" },
+		clients = {
+			"pets",
+			"flight",
+			"seesaw",
+			"ranch",
+			"worlds",
+			"world_toon",
+			"together",
+			"hero",
+			"hero_studio",
+		},
 		startTime = 1798891200 - 600,
 	}, function(_, h, player)
 		players = { player, h:Join() }
@@ -25,6 +35,7 @@ return function(s)
 			h:System("Pets"):Welcome(p, "staticat")
 		end
 	end)
+	local shared_ = s.game:GetService("ReplicatedStorage").Systems.HeroStudio
 	local Spots = c:require(s.game:GetService("ReplicatedStorage").Systems.HeroStudio.Spots)
 	local CFrame, Vector3 = c.globals.CFrame, c.globals.Vector3
 	local own = h:Section(players[1], "HeroStudio")
@@ -32,22 +43,35 @@ return function(s)
 		own.owned[slot .. "/" .. id] = true
 	end
 	own.first = true
-	local at = Spots.STAGE * CFrame.new(0, 0, 11)
-	c.character:PivotTo(at * CFrame.new(3, 3, 0))
-	h:Call(players[1], "HeroStudio.Save", { outfit = 1, code = Look.code(star) })
-	h:Call(players[1], "HeroStudio.Show", { on = true })
-	local Room = c:require(c.kernel:Get("HeroStudio").Portrait.Parent.Room)
-	local view = { Vector3.new(7, 7, 27), Vector3.new(0, 5.4, 0), 50 }
+	local at = Spots.STAGE * CFrame.new(0, 3, 0)
+	c.character:PivotTo(at * CFrame.new(9, 0, 17))
+	-- Somebody who watches, to the right before the stage.
+	local there = c.Instance.new("Player")
+	there.Name, there.DisplayName, there.UserId = players[2].Name, players[2].Name, players[2].UserId
+	local body, root = c.Instance.new("Model"), c.Instance.new("Part")
+	root.Name, root.Size, root.Anchored = "HumanoidRootPart", Vector3.new(2, 2, 1), true
+	root.Transparency, root.Parent = 1, body
+	c.Instance.new("Humanoid").Parent = body
+	body.PrimaryPart = root
+	body:PivotTo(at * CFrame.new(-7, 0, 14) * CFrame.Angles(0, -0.9, 0))
+	body.Parent = c.world.workspace
+	there.Character = body
 	c.world:Run(function()
-		c.kernel.Core.Stage.Camera:Take({
-			name = "Preview",
-			priority = 99,
-			blend = 0,
-			step = function()
-				return CFrame.lookAt(Spots.STAGE * view[1], Spots.STAGE * view[2]), view[3]
-			end,
+		there.Parent = s.game:GetService("Players")
+		local walker = c:require(c.localPlayer.PlayerScripts.Core.Hero).Walker({
+			character = body,
+			look = c:require(shared_.Look).dress(c:require(shared_.Look).first(4)),
+			stage = c.kernel.Core.Stage,
+			parent = c.world.workspace,
+			own = true,
+			now = true,
 		})
+		c.kernel:Get("HeroStudio").Context:OnStep(function(dt)
+			walker:Step(dt)
+		end, { name = "Watcher" })
 	end)
+	h:Call(players[1], "HeroStudio.Save", { outfit = 1, code = Look.code(star) })
+	local Room = c:require(c.kernel:Get("HeroStudio").Portrait.Parent.Room)
 	for _ = 1, 80 do
 		s:Step(0.1)
 		local ready = false
@@ -58,12 +82,35 @@ return function(s)
 			break
 		end
 	end
-	s:Step(0.6)
+	h:Call(players[1], "HeroStudio.Show", { on = true })
+	s:Step(1.3)
 	s:Shot("in the light")
 	h:Call(players[2], "HeroStudio.Love", { user = players[1].UserId })
-	s:Step(0.6)
-	s:Shot("a heart")
-	view[1], view[2], view[3] = Vector3.new(30, 17, 62), Vector3.new(4, 7, 0), 55
+	s:Step(0.55)
+	s:Shot("a heart flies to her")
+	s:Step(0.65)
+	s:Shot("it has arrived")
+	s:Step(2.2)
+	s:Shot("her awakening")
+	s:Step(4.6)
+	s:Shot("the camera goes round")
+	h:Call(players[1], "HeroStudio.Show", { on = false })
+	h:Call(players[2], "HeroStudio.Show", { on = true })
+	s:Step(1.4)
+	c.world:Run(function()
+		c.kernel.Core.Stage.Camera:Take({
+			name = "Preview",
+			priority = 99,
+			blend = 0,
+			step = function()
+				return CFrame.lookAt(
+					Spots.STAGE * Vector3.new(12, 9, 38),
+					Spots.STAGE * Vector3.new(1, 6.5, 4)
+				),
+					55
+			end,
+		})
+	end)
 	s:Step(0.4)
-	s:Shot("on the plaza")
+	s:Shot("somebody else up there")
 end

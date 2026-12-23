@@ -2,7 +2,8 @@
 	Show: the round stage on the plaza. One hero at a time turns in the light, the others wait their turn, everybody near may
 	give a heart. Hearts here are kind words: they buy nothing, nobody is ranked by them, and there is no way to give a bad one.
 
-	Global    stage = false | { user, name, code, at, hearts, awake = time, line = how many wait }
+	Global    stage = false | { user, name, code, at, hearts, awake = time, line = how many wait,
+	          from = who gave the last heart }
 	Save      loved = hearts ever got here, given = { day, users = { [text of user] = true } }
 	Actions   Show { on }, Love { user }, Shine {}
 ]]
@@ -116,6 +117,7 @@ return function(ctx: any, code: (any) -> string?)
 		ctx:Dirty(on, "loved")
 		local stage = ctx:Global().stage
 		stage.hearts += 1
+		stage.from = player.UserId
 		tell()
 		return { hearts = stage.hearts }
 	end

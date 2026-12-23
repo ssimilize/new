@@ -11,6 +11,7 @@
 		toon/gulp_tongue  the carpet, from the back of the mouth to the front of the stage
 		toon/studio_parcel a gift, its middle at the origin
 		toon/studio_stage the round floor: a little island with a rim of lamps
+		toon/show_round, show_lamp, show_heart   the stage on the plaza, its lamp, and what is thrown to it
 ]]
 
 type Any = any
@@ -281,4 +282,82 @@ return {
 			})
 		end,
 	},
+	["toon/show_round"] = {
+		landmark = true,
+		make = function(make: Any): Any
+			local Shape = make.Shape
+			local floor = Shape.lathe({
+				{ 0, 0, true },
+				{ 4.7, 0, true },
+				{ 5, -0.12 },
+				{ 5, -0.42, true },
+				{ 6.1, -0.42, true },
+				{ 6.4, -0.56 },
+				{ 6.4, -1.3 },
+				{ 0, -1.3 },
+			}, { sides = 40, smooth = 1, colour = 0x6B4FC0 })
+			floor:Split(function(x: number, y: number, z: number)
+				return if y > -0.05 then math.sqrt(x * x + z * z) - 4.2 else -1
+			end, GOLD)
+			floor:Split(function(x: number, y: number, z: number)
+				local angle = math.atan2(z, x) / math.pi * 8
+				return if y > -0.05 and math.sqrt(x * x + z * z) < 4.2
+					then 0.5 - math.abs(angle % 2 - 1)
+					else -1
+			end, 0x8D70E8)
+			local lamps = Shape.new()
+			for i = 1, 14 do
+				local a = i / 14 * math.pi * 2
+				lamps:Add(
+					Shape.ball(Vector3.new(0.6, 0.6, 0.6), 2):Paint(0xFFE9A8),
+					math.cos(a) * 5.6,
+					-0.3,
+					math.sin(a) * 5.6
+				)
+			end
+			return make.Craft.pieces(make.Craft.toon(floor, { unit = 6, strokes = 0 }), {
+				make.Craft.piece(lamps, "Neon", { light = true }),
+			})
+		end,
+	},
+	["toon/show_lamp"] = {
+		landmark = true,
+		make = function(make: Any): Any
+			local Shape = make.Shape
+			local bell = Shape.lathe({
+				{ 0, 1.7 },
+				{ 0.7, 1.55 },
+				{ 0.95, 0.9 },
+				{ 1.5, -0.2 },
+				{ 1.7, -0.7, true },
+				{ 1.35, -0.7, true },
+				{ 0, -0.2 },
+			}, { sides = 20, smooth = 1, colour = WOOD })
+			bell:Add(
+				Shape.lathe({
+					{ 1.55, -0.45 },
+					{ 1.85, -0.5 },
+					{ 1.85, -0.8 },
+					{ 1.5, -0.85 },
+				}, { sides = 20, smooth = 1, colour = GOLD }),
+				0,
+				0,
+				0
+			)
+			local bulb = Shape.ball(Vector3.new(2, 1.2, 2), 2):Paint(0xFFF3C4)
+			bulb:Move(0, -0.55, 0)
+			return make.Craft.pieces(make.Craft.toon(bell, { unit = 3, strokes = 0 }), {
+				make.Craft.piece(bulb, "Neon", { light = true }),
+			})
+		end,
+	},
+	-- What somebody gives flies to the stage.
+	["toon/show_heart"] = function(make: Any): Any
+		local Shape = make.Shape
+		local rim = Shape.slab(Shape.Outline.heart(0.8), 0.3, { colour = 0x4A1030 })
+		local heart = Shape.slab(Shape.Outline.heart(0.64), 0.5, { colour = 0xFF4F86 })
+		return make.Craft.pieces(make.Craft.toon(rim, { unit = 1.5, strokes = 0, outline = 0 }), {
+			make.Craft.piece(heart, "Neon", { light = true }),
+		})
+	end,
 } :: { [string]: Any }

@@ -43,14 +43,15 @@ function Rules.owns(save: Any, path: string): boolean
 	return way.kind == "book" and (Rules.found(save)) >= way.n
 end
 
--- What the book counts: everything but the poses, which it pays itself.
+-- What the book counts: everything one has to find. Not the poses, which it pays itself, and not what everybody has from the
+-- start: more of that must not give a pose away.
 function Rules.found(save: Any): (number, number)
 	local found, all = 0, 0
 	local owned = save and save.owned or {}
 	for _, row in Rows.List do
-		if row.way.kind ~= "book" then
+		if row.way.kind ~= "book" and row.way.kind ~= "start" then
 			all += 1
-			if row.way.kind == "start" or owned[row.path] then
+			if owned[row.path] then
 				found += 1
 			end
 		end

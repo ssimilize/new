@@ -1,4 +1,4 @@
--- The stage on the plaza through the buttons: up, a heart from somebody else, down by walking away.
+-- The stage on the plaza through the buttons: up, filmed, a heart from somebody else, down by the button and by walking off.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local CFrame = t.Roblox.CFrame
@@ -24,25 +24,60 @@ return function(t)
 			local at, size = me.AbsolutePosition, me.AbsoluteSize
 			expect(size.X >= 40 and size.Y >= 40).toBe(true)
 			expect(at.X >= 0 and at.X + size.X <= 568 and at.Y >= 0 and at.Y + size.Y <= 130).toBe(true)
-			w.click("ShowMe", 0.8)
-			expect(w.c:HasText("Down") and w.c:HasText("Shine!")).toBe(true)
-			local stage = w.h:Client(w.p).global.HeroStudio.stage
-			expect(stage.user).toBe(w.p.UserId)
+			local human = w.c.character:FindFirstChildOfClass("Humanoid")
+			local names = human.DisplayDistanceType
+			local function up()
+				w.click("ShowMe", 3)
+				-- Filmed from close, and nothing but one button and the hearts on the screen.
+				expect(w.c.world.workspace.CurrentCamera.FieldOfView).toBeCloseTo(36, 1)
+				local eye = w.c.world.workspace.CurrentCamera.CFrame.Position
+				expect((eye - Spots.STAGE.Position).Magnitude < 27).toBe(true)
+				expect(w.c:IsShown(w.find("ShowDown"))).toBe(true)
+				expect(w.c:HasText("Step down")).toBe(true)
+				expect(w.find("HeroShowButtons") == nil).toBe(true)
+				expect(w.c:IsShown(w.find("ShowHearts"))).toBe(true)
+				expect(human.DisplayDistanceType).toBe(t.Roblox.Enum.HumanoidDisplayDistanceType.None)
+			end
+			local function down()
+				expect(w.find("ShowDown") == nil).toBe(true)
+				expect(human.DisplayDistanceType).toBe(names)
+				expect(w.c.world.workspace.CurrentCamera.FieldOfView > 50).toBe(true)
+			end
+			up()
+			expect(w.h:Client(w.p).global.HeroStudio.stage.user).toBe(w.p.UserId)
 			w.h:Call(q, "HeroStudio.Love", { user = w.p.UserId })
-			w.c:Advance(0.6, FRAME)
+			w.c:Advance(0.5, FRAME)
+			local folder = w.c.world.workspace:FindFirstChild("HeroShow")
+			expect(folder:FindFirstChild("Cone", true) ~= nil).toBe(true)
+			expect(w.h:Client(w.p).global.HeroStudio.stage.from).toBe(q.UserId)
+			expect(w.find("ShowHearts"):FindFirstChild("Count", true).Text).toBe("1")
+			w.c:Advance(1.5, FRAME)
 			expect(save.loved).toBe(1)
-			w.click("ShowMe", 0.8)
+			w.click("ShowDown", 2.4)
 			w.h:Advance(1)
+			w.c:Advance(0.4, FRAME)
 			expect(w.h:Client(w.p).global.HeroStudio.stage).toBe(false)
+			down()
+			expect(w.c:IsShown(w.find("ShowMe"))).toBe(true)
 			w.h:Call(q, "HeroStudio.Show", { on = true })
 			w.c:Advance(0.6, FRAME)
 			w.click("ShowLove", 0.8)
 			expect(w.h:Section(q, "HeroStudio").loved).toBe(1)
+			-- In the row, and away from the stage: the place is somebody else's.
 			w.click("ShowMe", 0.8)
 			w.c.character:PivotTo(Spots.STAGE * CFrame.new(0, 3, 60))
 			w.c:Advance(1, FRAME)
 			expect(w.find("HeroShowButtons") == nil).toBe(true)
 			expect(w.h:Client(w.p).global.HeroStudio.stage.line).toBe(0)
+			-- Up again, and simply walking off.
+			w.h:Call(q, "HeroStudio.Show", { on = false })
+			w.c.character:PivotTo(Spots.STAGE * CFrame.new(0, 3, 14))
+			w.c:Advance(1, FRAME)
+			up()
+			w.c.character:PivotTo(Spots.STAGE * CFrame.new(7, 3, 14))
+			w.c:Advance(1.6, FRAME)
+			expect(w.h:Client(w.p).global.HeroStudio.stage).toBe(false)
+			down()
 			w.c.character:PivotTo(Spots.STAGE * CFrame.new(0, 3, 900))
 			w.c.world.workspace.CurrentCamera.CFrame = Spots.STAGE * CFrame.new(0, 9, 900)
 			w.c:Advance(0.4, FRAME)

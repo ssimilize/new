@@ -1,9 +1,13 @@
 --[[
 	Portrait: a small picture of a piece on the player's own hero. A quiet far body in the colours of the look, with this piece
-	and the few that belong beside it. Made when it is asked for, one after the other, a few milliseconds a frame, then kept.
+	and the few that belong beside it; she always wears a top and trousers. Made when it is asked for, one after the other, a few
+	milliseconds a frame. The last forty are kept, older ones are made again when somebody comes back to them.
 
-		Portrait.into(frame, look, path, failed?)      frame = ViewportFrame; it is filled when the picture is ready. path: a piece, "set/<id>"
-		                                      for a whole set, "look/now" for all she wears
+		Portrait.into(frame, look, path, done?)        frame = ViewportFrame; it is filled when the picture is ready, then done(true), or
+		                                      done(false) when there is none. path: a piece, "set/<id>" for a whole set,
+		                                      "look/now" for all she wears
+		Portrait.ahead({ { look, path } })    these are asked for next: made while nothing else waits. A new list ends the old one
+		Portrait.kept() -> number
 		Portrait.key(look, path) -> string    the same key, the same picture
 		Portrait.clear()                      when the studio closes: nothing stays
 ]]
@@ -18,14 +22,14 @@ local Slots = require(shared.Slots)
 
 local Figure = Wear.Figure
 
-local Portrait = { Budget = 0.003 } -- seconds a frame
+local Portrait = { Budget = 0.003, KEEP = 40 } -- seconds a frame; pictures
 
 -- What stands beside a piece in its picture; the rest of the outfit is left out, it only costs.
 local BESIDE = {
-	hair = { "top" },
+	hair = { "top", "bottom" },
 	outfit = { "hair", "top", "bottom", "shoes" },
 	back = { "hair", "top", "bottom", "shoes" },
-	face = { "hair", "top" },
+	face = { "hair", "top", "bottom" },
 }
 
 -- { height, studs away, degrees around her, lens 20 }
@@ -41,6 +45,8 @@ local VIEWS = {
 }
 
 local kept: { [string]: any } = {} -- key = template
+local order: { string } = {} -- the one looked at last at the end
+local later: { any } = {}
 local waiting: { any } = {}
 local working = false
 
@@ -154,11 +160,24 @@ local function show(frame: ViewportFrame, template: any, view: string, pose: str
 	frame.CurrentCamera = camera
 end
 
+-- Looked at just now. A frame that shows a picture holds it by itself, so letting go of it here takes nothing off the screen.
+local function touch(key: string, template: any)
+	local at = table.find(order, key)
+	if at then
+		table.remove(order, at)
+	end
+	table.insert(order, key)
+	kept[key] = template
+	while #order > Portrait.KEEP do
+		kept[table.remove(order, 1) :: string] = nil
+	end
+end
+
 local function work()
 	local Make = require(game:GetService("Players").LocalPlayer.PlayerScripts.Core.Hero.Make)
-	while #waiting > 0 do
-		local job = table.remove(waiting, 1)
-		if not job.frame.Parent then
+	while #waiting + #later > 0 do
+		local job = table.remove(waiting, 1) or table.remove(later, 1)
+		if job.frame and not job.frame.Parent then
 			continue
 		end
 		-- Whatever is wrong with one piece, the next photo is still taken.
@@ -168,44 +187,74 @@ local function work()
 				local pause = rest()
 				template = Make.get(Look.dress(job.look), pause, { far = true, side = 256 })
 				Make.face(template, "happy", pause)
-				kept[job.key] = template
 			end
-			show(job.frame, template, job.view, job.pose)
+			touch(job.key, template)
+			if job.frame then
+				show(job.frame, template, job.view, job.pose)
+			end
 		end)
 		if not fine then
 			warn("[HeroStudio] no picture of " .. job.path .. ": " .. tostring(problem))
-			if job.failed then
-				job.failed()
-			end
+		end
+		if job.done then
+			job.done(fine)
 		end
 	end
 	working = false
 end
 
-function Portrait.into(frame: ViewportFrame, look: any, path: string, failed: (() -> ())?)
-	local wanted, view, pose = trimmed(look, path)
-	local key = Look.code(wanted)
-	if kept[key] then
-		show(frame, kept[key], view, pose)
-		return
-	end
-	table.insert(
-		waiting,
-		{ frame = frame, look = wanted, path = path, key = key, view = view, pose = pose, failed = failed }
-	)
+local function start()
 	if not working then
 		working = true -- before it starts: it may be done before spawn comes back
 		task.spawn(work)
 	end
 end
 
+function Portrait.into(frame: ViewportFrame, look: any, path: string, done: ((boolean) -> ())?)
+	local wanted, view, pose = trimmed(look, path)
+	local key = Look.code(wanted)
+	if kept[key] then
+		touch(key, kept[key])
+		show(frame, kept[key], view, pose)
+		if done then
+			done(true)
+		end
+		return
+	end
+	table.insert(
+		waiting,
+		{ frame = frame, look = wanted, path = path, key = key, view = view, pose = pose, done = done }
+	)
+	start()
+end
+
+function Portrait.ahead(list: { any })
+	table.clear(later)
+	for _, one in list do
+		local wanted = trimmed(one[1], one[2])
+		local key = Look.code(wanted)
+		if not kept[key] then
+			table.insert(later, { look = wanted, path = one[2], key = key })
+		end
+	end
+	if #later > 0 then
+		start()
+	end
+end
+
 function Portrait.waiting(): number
-	return #waiting + (if working then 1 else 0)
+	return #waiting + #later + (if working then 1 else 0)
+end
+
+function Portrait.kept(): number
+	return #order
 end
 
 function Portrait.clear()
 	table.clear(waiting)
+	table.clear(later)
 	table.clear(kept)
+	table.clear(order)
 end
 
 return Portrait

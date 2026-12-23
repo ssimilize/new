@@ -27,7 +27,8 @@ Gulp.THINGS = {
 	"toon/gulp_lid",
 }
 
-function Gulp.new(ctx: any, home: CFrame, parent: any): any
+-- bare = without its round floor
+function Gulp.new(ctx: any, home: CFrame, parent: any, bare: boolean?): any
 	local self: any = setmetatable({
 		ctx = ctx,
 		Home = home,
@@ -44,7 +45,9 @@ function Gulp.new(ctx: any, home: CFrame, parent: any): any
 	local function put(key: string, name: string)
 		self.things[key] = ctx.World.Kit:Put(name, home, { parent = parent, shadow = false })
 	end
-	put("stage", "toon/studio_stage")
+	if not bare then
+		put("stage", "toon/studio_stage")
+	end
 	put("tongue", "toon/gulp_tongue")
 	put("body", "toon/gulp_body")
 	put("eaten", "toon/gulp_eaten")

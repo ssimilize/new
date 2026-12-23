@@ -14,7 +14,7 @@ local Slots = require(shared.Slots)
 
 local Room = require(script.Parent.Parent.Room)
 
-local PLACE = CFrame.new(3.4, 1.5, 5.6) -- beside her, on the stage
+local PLACE = CFrame.new(4.2, 1.5, 5.6) -- beside her, on the stage
 local LAND, JUMPS, GONE, BACK, CARD = 0.45, 1.9, 2.25, 2.65, 3.2 -- seconds
 
 return {
@@ -55,7 +55,7 @@ return {
 				local mine = serial
 				shown(nil)
 				room:Dress(Look.dress(look))
-				room:View("whole")
+				room:View("both")
 				room:Pose("ready", "surprised", BACK)
 				local thing = ctx.World.Kit:Put("toon/studio_parcel", room.Home * PLACE, {
 					parent = room.folder,
@@ -147,7 +147,7 @@ return {
 								* CFrame.Angles(0, time * 2, math.sin(time * 22) * 0.1)
 						else
 							local s = math.clamp((time - JUMPS) / (GONE - JUMPS), 0, 1)
-							at = CFrame.new(-3.4 * s, 4 * math.sin(s * math.pi) + 3 * s, -9.4 * s)
+							at = CFrame.new(-4.2 * s, 4 * math.sin(s * math.pi) + 3 * s, -9.4 * s)
 								* CFrame.Angles(s * 5, 0, 0)
 						end
 						thing:PivotTo(room.Home * PLACE * at)
@@ -200,7 +200,7 @@ return {
 						Shape = "card",
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						Position = UDim2.fromScale(0.75, 0.5),
-						Size = UDim2.fromOffset(236, 246),
+						Size = UDim2.fromOffset(236, if set then 246 else 184),
 						ZIndex = 5,
 						Children = {
 							UI.Text({
@@ -216,8 +216,8 @@ return {
 								Style = "body",
 								On = "paper",
 								Muted = true,
-								Position = UDim2.fromOffset(12, 46),
-								Size = UDim2.new(1, -24, 0, 22),
+								Position = UDim2.fromOffset(12, 48),
+								Size = UDim2.new(1, -24, 0, 20),
 								Wrap = false,
 							}),
 							set and UI.Bar({
@@ -231,7 +231,7 @@ return {
 									return found .. " / " .. all
 								end,
 								Raw = true,
-								Position = UDim2.fromOffset(20, 74),
+								Position = UDim2.fromOffset(20, 78),
 								Size = UDim2.new(1, -40, 0, 24),
 							}),
 							UI.Button({
@@ -252,9 +252,10 @@ return {
 								Name = "Later",
 								Text = "Put it away",
 								Kind = "plain",
+								Big = "small",
 								Width = 200,
 								AnchorPoint = Vector2.new(0.5, 1),
-								Position = UDim2.new(0.5, 0, 1, -12),
+								Position = UDim2.new(0.5, 0, 1, -14),
 								Do = on,
 							}),
 						},

@@ -13,6 +13,7 @@ local Rows = require(shared.Rows)
 
 local client = script.Parent.Parent
 local Photo = require(client.Photo)
+local Portrait = require(client.Portrait)
 local Room = require(client.Room)
 
 local WALLS = { Color3.fromRGB(191, 228, 255), Color3.fromRGB(255, 214, 232), Color3.fromRGB(255, 238, 176) }
@@ -69,7 +70,20 @@ local STEPS = {
 	},
 }
 
+local function pathOf(step: any, look: any): string
+	return if step.photo == "now" then "look/now" else "hair/" .. look.wear.hair
+end
+
 return {
+	-- The three pictures of the first question, before anybody has asked it.
+	Ahead = function()
+		local list = {}
+		for i = 1, 3 do
+			local look = STEPS[1].make(Look.first(1), i)
+			list[i] = { look, pathOf(STEPS[1], look) }
+		end
+		Portrait.ahead(list)
+	end,
 	Build = function(ctx)
 		local UI, Stage = ctx.UI, ctx.Stage
 		local Make, Motion = UI.Make, UI.Motion
@@ -88,8 +102,26 @@ return {
 			local turn = Live.Value(0) -- how often the dice were thrown in this step
 			local picked = Live.Value(0)
 			local room = Room.open(ctx, Look.dress(chosen))
+			local budget = Portrait.Budget
+			Portrait.Budget = math.max(budget, 0.008) -- nothing else happens here, and she waits for them
+			Live.Cleanup(function()
+				Portrait.Budget = budget
+			end)
 			room:View("face")
-			room:Share(0.26)
+			room:Share(0.215) -- her sleeve stays clear of the first card
+
+			-- The pictures of the next question, while one looks at this one: for every answer she may give, the first cards
+			-- first. Once she has chosen, only those that follow from it.
+			local function ahead(number: number, looks: { any })
+				local following, list = STEPS[number + 1], {}
+				for i = 1, if following then 3 else 0 do
+					for _, look in looks do
+						local one = following.make(Look.copy(look), i)
+						table.insert(list, { one, pathOf(following, one) })
+					end
+				end
+				Portrait.ahead(list)
+			end
 
 			local moving = false
 			local function pick(n: number, look: any)
@@ -99,6 +131,12 @@ return {
 				moving = true
 				picked(n)
 				chosen = look
+				ahead(
+					Live.Untrack(function()
+						return step()
+					end),
+					{ look }
+				)
 				room:Dress(Look.dress(look))
 				room:Bite()
 				room:Pose("cheer", "joy", 0.9)
@@ -126,21 +164,18 @@ return {
 				if not at then
 					return nil
 				end
-				local cards = {}
+				local cards, looks = {}, {}
 				for i = 1, 3 do
 					local n = turn() * 3 + i
 					local look = at.make(Look.copy(chosen), n)
+					looks[i] = look
 					cards[i] = Photo.card(UI, {
 						name = "Pick_" .. i,
 						size = Vector2.new(100, 122),
 						foot = 14,
 						place = UDim2.fromScale((i - 0.5) / 3, 0.5),
 						wall = WALLS[i],
-						picture = Photo.picture(
-							UI,
-							look,
-							if at.photo == "now" then "look/now" else "hair/" .. look.wear.hair
-						),
+						picture = Photo.picture(UI, look, pathOf(at, look)),
 						on = function()
 							return picked() == i
 						end,
@@ -149,6 +184,12 @@ return {
 						end,
 					})
 				end
+				local number = Live.Untrack(function()
+					return step()
+				end)
+				Motion.after(0.1, function() -- after these three have asked
+					ahead(number, looks)
+				end)
 				return Make("Frame", {
 					Name = "Question",
 					BackgroundTransparency = 1,

@@ -6,6 +6,7 @@
 	API       HeroStudio:Look(userId?) -> look for Hero.New      the same table for the same look
 	          HeroStudio:Open(page?)                             opens the studio
 	          HeroStudio:First(done?)                            "Who are you?", forty seconds; done() when it is closed
+	          HeroStudio:Ready() -> boolean                      is all there that First and the studio show? Asking makes it
 	          HeroStudio:New() -> boolean                        has never chosen: First is still to come
 ]]
 
@@ -25,6 +26,16 @@ local HeroStudio =
 	{ Name = "HeroStudio", Screens = { "Studio", "First", "Unpack" }, Portrait = script.Portrait } :: any
 
 local ctx: any
+
+-- Is everything there that the first visit and the studio show? Asking makes it.
+local asked = false
+function HeroStudio:Ready(): boolean
+	if not asked and HeroStudio:New() then
+		asked = true
+		require(script.Screens.First).Ahead()
+	end
+	return Room.ready(ctx)
+end
 
 function HeroStudio:Look(userId: number?): any
 	if userId and userId ~= ctx.Player.UserId then

@@ -16,6 +16,11 @@ return function(t)
 			w.click("Page_" .. page.id, 0.3)
 			for _, slot in page.slots do
 				if #Rows.Slot[slot] > 0 then
+					for _ = 1, 4 do -- only whole kinds are on the screen, the arrow brings the others
+						if not w.find("Slot_" .. slot) then
+							w.click("MoreSlots", 0.2)
+						end
+					end
 					w.click("Slot_" .. slot, 0.2)
 					for _, row in Rows.Slot[slot] do
 						local cell = w.find("Piece_" .. slot .. "_" .. row.id)

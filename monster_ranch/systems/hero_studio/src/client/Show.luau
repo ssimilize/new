@@ -1,19 +1,32 @@
 --[[
-	Show: the stage on the plaza as everybody sees it: Gulp with its round floor, a cone of light, and on its tongue a hero who turns
-	slowly in the pose she likes. Whoever stands near gets two buttons: up there oneself, and a heart. It exists only near by.
+	Show: the stage on the plaza as everybody sees it: a round stage before Gulp's tongue, a cone of light, and in it a hero who
+	turns slowly in the pose she likes. Whoever stands near gets two buttons: up there oneself, and a heart. A heart flies from
+	whoever gives it to her. It exists only near by.
+
+	Who stands up there is filmed from close and low, in a slow half circle, and nothing is on the screen but "Step down" and the
+	hearts that come in. Her awakening comes by itself: once at the start, and again when a heart arrives and she has breathed.
+	Walking off is stepping down.
 
 		Show.start(ctx) -> stop
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage.Systems.HeroStudio
+local Players = game:GetService("Players")
+local Config = require(shared.Config)
 local Live = require(ReplicatedStorage.Packages.Live)
 local Look = require(shared.Look)
 local Spots = require(shared.Spots)
 
 local Gulp = require(script.Parent.Gulp)
 
-local STAND = CFrame.new(0, 0.58, 5) -- on the tongue
+local STAND = CFrame.new(0, 0.95, 9) -- on the round stage
+local LAMP = 15 -- studs over her feet
+local LENS, FAR, LOW, EYES = 36, 14.8, 1.4, 2.75 -- degrees; studs away; how high the camera stands and what it looks at
+local HALF, ROUND = math.rad(68), 26 -- half of the half circle, and the seconds there and back
+local TWIRL, EVERY = 1.5, 8 -- seconds: once around herself, so often
+local FLY = 1.15 -- seconds a heart needs
+local STEP = 5 -- studs: so far from where one stood is walking off
 local FRONT = CFrame.Angles(0, math.pi, 0)
 
 local Show = {}
@@ -31,9 +44,49 @@ function Show.start(ctx: any): () -> ()
 	local turn, posed = 0, 0
 	local near = false
 	local place = Live.Value(0) -- of mine in the row
+	local film: any = nil -- while I stand up there
+	local hidden: any = nil -- the character of whoever stands up there
+	local flying: { any } = {} -- hearts on their way
 	local calls: { () -> () } = {}
 
+	-- She is on the stage, so she does not stand beside it as well.
+	local function hide(userId: number?)
+		if hidden then
+			if hidden.human.Parent then
+				hidden.human.DisplayDistanceType = hidden.names
+			end
+			hidden = nil
+		end
+		local player = userId and Players:GetPlayerByUserId(userId)
+		local character = player and player.Character
+		local human = character and character:FindFirstChildOfClass("Humanoid")
+		if human then
+			hidden = { human = human, names = human.DisplayDistanceType, character = character, left = 0 }
+			human.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		end
+	end
+	local function unseen(dt: number)
+		if hidden then
+			hidden.left -= dt
+			if hidden.left <= 0 then -- hats arrive late, and the camera of Roblox writes here too
+				hidden.left = 0.3
+				for _, one in hidden.character:GetDescendants() do
+					if one:IsA("BasePart") then
+						one.LocalTransparencyModifier = 1
+					end
+				end
+			end
+		end
+	end
+
 	local function away()
+		hide(nil)
+		for _, heart in flying do
+			if heart.thing then
+				ctx.World.Kit:Drop(heart.thing)
+			end
+		end
+		table.clear(flying)
 		if hero then
 			gulp:Bite()
 			hero:Destroy()
@@ -45,6 +98,10 @@ function Show.start(ctx: any): () -> ()
 		away()
 		if gulp then
 			gulp:Destroy()
+			for _, key in { "round", "lamp" } do
+				ctx.World.Kit:Drop(shown[key])
+				shown[key] = nil
+			end
 			folder:Destroy()
 			gulp, folder = nil, nil
 		end
@@ -53,18 +110,56 @@ function Show.start(ctx: any): () -> ()
 		folder = Instance.new("Folder")
 		folder.Name = "HeroShow"
 		folder.Parent = workspace
-		gulp = Gulp.new(ctx, Spots.STAGE, folder)
+		gulp = Gulp.new(ctx, Spots.STAGE, folder, true)
+		local feet = Spots.STAGE * STAND
+		shown.round = ctx.World.Kit:Put("toon/show_round", feet, { parent = folder, shadow = false })
+		shown.lamp = ctx.World.Kit:Put(
+			"toon/show_lamp",
+			feet * CFrame.new(0, LAMP, 0),
+			{ parent = folder, shadow = false }
+		)
 		local lamp = Instance.new("Part")
 		lamp.Name = "ShowLight"
 		lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch = true, false, false, false
 		lamp.Transparency = 1
 		lamp.Size = Vector3.one
-		lamp.CFrame = Spots.STAGE * CFrame.new(0, 17, 8) * CFrame.Angles(math.rad(-12), 0, 0)
+		lamp.CFrame = feet * CFrame.new(0, LAMP, 0)
 		local light = Instance.new("SpotLight")
-		light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Bottom, 46, 24, 2.2
+		light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Bottom, 40, 24, 2.2
 		light.Color = Color3.fromRGB(255, 236, 196)
 		light.Parent = lamp
+		-- The cone: a wide pale one, and a narrow bright one in it.
+		local top, bottom = Instance.new("Attachment"), Instance.new("Attachment")
+		top.Position, bottom.Position = Vector3.new(0, -0.6, 0), Vector3.new(0, -LAMP - 1.2, 0)
+		top.Parent, bottom.Parent = lamp, lamp
+		for _, wide in { 9.6, 6 } do
+			local beam = Instance.new("Beam")
+			beam.Name = "Cone"
+			beam.Attachment0, beam.Attachment1 = top, bottom
+			beam.Width0, beam.Width1 = wide * 0.16, wide
+			beam.FaceCamera = true
+			beam.Segments = 1
+			beam.Color = ColorSequence.new(Color3.fromRGB(255, 246, 190), Color3.fromRGB(255, 226, 130))
+			beam.LightEmission, beam.LightInfluence = 0.35, 0
+			beam.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.3),
+				NumberSequenceKeypoint.new(0.75, 0.68),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			beam.Parent = lamp
+		end
 		lamp.Parent = folder
+	end
+
+	-- A heart goes from the hand that gives it to her heart, in a bow.
+	local function throw(userId: number?, late: number)
+		local player = userId and Players:GetPlayerByUserId(userId)
+		local root = player and player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		local side = if #flying % 2 == 0 then 1 else -1
+		local from = if root
+			then root.Position + Vector3.new(0, 1.5, 0)
+			else (Spots.STAGE * CFrame.new(side * 11, 2, 19)).Position
+		table.insert(flying, { from = from, time = -late, side = side * (1 + #flying % 3) })
 	end
 
 	-- What the server says about the stage, as pictures.
@@ -90,8 +185,9 @@ function Show.start(ctx: any): () -> ()
 					stage = Stage,
 				})
 				hero.Floor = (Spots.STAGE * STAND).Position.Y
+				hide(stage.user)
 				gulp:Spit()
-				Stage.Fx:Burst("stars", Spots.STAGE * CFrame.new(0, 3, 5), { size = 1.2 })
+				Stage.Fx:Burst("stars", Spots.STAGE * STAND * CFrame.new(0, 3, 0), { size = 1.2 })
 				Stage.Sound:Play("cheer", { at = Spots.STAGE.Position })
 				shown.hearts, shown.awake = stage.hearts, stage.awake
 			end
@@ -104,19 +200,70 @@ function Show.start(ctx: any): () -> ()
 			shown.user, shown.code = stage.user, stage.code
 			posed = 0
 		end
-		if stage.hearts > shown.hearts then
-			gulp:Love()
-			Stage.Fx:Burst("hearts", Spots.STAGE * CFrame.new(0, 5, 5), { size = 1.3 })
-			Stage.Sound:Play("star", { at = Spots.STAGE.Position })
-			hero:Face("joy", 1.5)
-			hero:Pose("cheer")
-			posed = 1.4
+		for n = 1, math.min(3, stage.hearts - shown.hearts) do
+			for i = 0, 2 do
+				throw(if n == 1 then stage.from else nil, (n - 1) * 0.35 + i * 0.16)
+			end
 		end
 		if stage.awake > shown.awake and shown.awakening then
 			hero:Awaken(shown.awakening, { film = false })
 			posed = 8
 		end
 		shown.hearts, shown.awake = stage.hearts, stage.awake
+	end
+
+	-- A heart has arrived.
+	local shone = 0
+	local function shine()
+		if film and shown.awakening and os.clock() - shone > Config.SHINE + 1 then
+			shone = os.clock()
+			task.spawn(function()
+				ctx.Net:Request("Shine")
+			end)
+		end
+	end
+	local function loved()
+		if posed < 1 or posed == math.huge then
+			gulp:Love()
+			Stage.Sound:Play("star", { at = Spots.STAGE.Position })
+			hero:Face("joy", 1.5)
+			hero:Pose("cheer")
+			posed = 1.4
+		end
+		Stage.Fx:Burst("hearts", Spots.STAGE * STAND * CFrame.new(0, 3.4, 0), { size = 0.6 })
+		shine()
+	end
+	local function hearts(dt: number)
+		local goal = (Spots.STAGE * STAND * CFrame.new(0, 2.9, 0)).Position
+		local eye = workspace.CurrentCamera.CFrame.Position
+		for i = #flying, 1, -1 do
+			local heart = flying[i]
+			heart.time += dt
+			local u = heart.time / FLY
+			if u >= 1 then
+				ctx.World.Kit:Drop(heart.thing)
+				table.remove(flying, i)
+				loved()
+			elseif u > 0 then
+				heart.thing = heart.thing
+					or ctx.World.Kit:Put(
+						"toon/show_heart",
+						CFrame.new(heart.from),
+						{ parent = folder, shadow = false }
+					)
+				local way = goal - heart.from
+				local aside = way:Cross(Vector3.yAxis)
+				aside = if aside.Magnitude > 0.1 then aside.Unit else Vector3.xAxis
+				local at = heart.from:Lerp(goal, u * u * (3 - 2 * u))
+					+ Vector3.yAxis * (math.sin(u * math.pi) * (1.5 + 0.4 * heart.side))
+					+ aside * (math.sin(u * math.pi) * 0.7 * heart.side)
+				heart.thing:PivotTo(
+					CFrame.lookAt(at, eye)
+						* FRONT
+						* CFrame.Angles(0, 0, math.sin(heart.time * 9 + heart.side) * 0.3)
+				)
+			end
+		end
 	end
 
 	local function ask(action: string, payload: any?, done: ((any) -> ())?)
@@ -174,7 +321,7 @@ function Show.start(ctx: any): () -> ()
 					return UI.Make("Frame", {
 						Name = "HeroShowButtons",
 						BackgroundTransparency = 1,
-						Size = UDim2.fromOffset(132, 134), -- fixed: the HUD makes room by it; two by two ends above the jump button
+						Size = UDim2.fromOffset(132, 62), -- fixed: the HUD makes room by it
 						Children = {
 							UI.Make("UIGridLayout", {
 								CellSize = UDim2.fromOffset(60, 62),
@@ -186,18 +333,13 @@ function Show.start(ctx: any): () -> ()
 							round({
 								Name = "ShowMe",
 								Text = function()
-									return if mine()
-										then "Down"
-										elseif place() > 1 then "Next!"
-										else "Show me!"
+									return if place() > 1 then "Next!" else "Show me!"
 								end,
 								Icon = "star",
-								Kind = function()
-									return if mine() then "soft" else "main"
-								end,
+								Kind = "main",
 								LayoutOrder = 1,
 								Do = function()
-									local on = not (peek(mine) or peek(place) > 0)
+									local on = peek(place) == 0
 									ask("Show", { on = on }, function(answer)
 										place(answer.place)
 									end)
@@ -220,37 +362,106 @@ function Show.start(ctx: any): () -> ()
 									end
 								end,
 							}),
-							round({
-								Name = "ShowShine",
-								Text = "Shine!",
-								Icon = "bolt",
-								Kind = "main",
-								LayoutOrder = 3,
-								Visible = mine,
-								Badge = badge,
-								Do = function()
-									ask("Shine")
-								end,
-							}),
-							round({
-								Name = "ShowPhoto",
-								Text = "Photo",
-								Icon = "camera",
-								Kind = "soft",
-								LayoutOrder = 4,
-								Visible = function()
-									return ctx:Get("Postcards") ~= nil
-								end,
-								Do = function()
-									ctx:Get("Postcards"):OpenMore()
-								end,
-							}),
 						},
 					})
 				end,
 			})
 	end
+
+	-- ─── Up there oneself ────────────────────────────────────────────────────────────
+
+	local seconds = 0
+	local function swing(): number
+		return math.sin(seconds / ROUND * math.pi * 2) * HALF
+	end
+	local function down()
+		if film then
+			film.handle:Release(0.9)
+			film.clear()
+			UI.Hud:Only("hero_show", nil)
+			film = nil
+		end
+	end
+	local function leave()
+		place(0)
+		task.spawn(function()
+			ctx.Net:Request("Show", { on = false })
+		end)
+	end
+	local function climb(root: any)
+		local clears = {}
+		seconds, shone = 0, os.clock() - Config.SHINE + 3.5
+		film = { from = root.Position }
+		film.clear = function()
+			for _, clear_ in clears do
+				clear_()
+			end
+		end
+		UI.Hud:Only("hero_show", { "hero_show_down", "hero_show_hearts" })
+		table.insert(
+			clears,
+			UI.Hud:Add({
+				id = "hero_show_down",
+				slot = "bottom",
+				order = 0,
+				build = function()
+					return UI.Button({
+						Name = "ShowDown",
+						Text = "Step down",
+						Kind = "plain",
+						Big = "small",
+						Width = 132,
+						Do = leave,
+					})
+				end,
+			})
+		)
+		table.insert(
+			clears,
+			UI.Hud:Add({
+				id = "hero_show_hearts",
+				slot = "top",
+				order = 0,
+				build = function()
+					local stage = ctx:Use("global.HeroStudio.stage")
+					return UI.Row({
+						Name = "ShowHearts",
+						Gap = 4,
+						Size = UDim2.fromOffset(110, 40),
+						Children = {
+							UI.Icon("heart", { Size = 38, LayoutOrder = 1 }),
+							UI.Text({
+								Name = "Count",
+								Text = function()
+									local now = stage()
+									return tostring(now and now.hearts or 0)
+								end,
+								Raw = true,
+								Style = "title",
+								On = "sky",
+								Align = "left",
+								Size = UDim2.fromOffset(60, 38),
+								LayoutOrder = 2,
+							}),
+						},
+					})
+				end,
+			})
+		)
+		film.handle = Stage.Camera:Take({
+			name = "HeroShow",
+			priority = 13, -- under the studio and the postcards
+			blend = 0.9,
+			step = function()
+				local feet = Spots.STAGE * STAND
+				local way = swing()
+				local eye = feet * CFrame.Angles(0, way, 0) * CFrame.new(0, LOW, FAR)
+				return CFrame.lookAt(eye.Position, (feet * CFrame.new(0, EYES, 0)).Position), LENS
+			end,
+		})
+	end
 	table.insert(calls, function()
+		down()
 		buttons(false)
 	end)
 
@@ -276,17 +487,32 @@ function Show.start(ctx: any): () -> ()
 				end
 				sync(stage)
 			end
-			local close = by < Spots.NEAR
+			local mine = stage and stage.user == ctx.Player.UserId and hero ~= nil and root ~= nil
+			if mine and not film then
+				climb(root)
+			elseif film and not mine then
+				place(0)
+				down()
+			end
+			local close = by < Spots.NEAR and not film
 			if close ~= near then
 				near = close
 				buttons(close)
-				-- Whoever walks away gives the place to the next one.
-				if not close and peek(place) > 0 then
-					place(0)
-					task.spawn(function()
-						ctx.Net:Request("Show", { on = false })
-					end)
+			end
+			-- Whoever walks away gives the place to the next one.
+			if film then
+				seconds += dt
+				shine()
+				if (root.Position - film.from).Magnitude > STEP and not film.left then
+					film.left = true
+					leave()
 				end
+			elseif by > Spots.NEAR and peek(place) > 0 then
+				leave()
+			end
+			unseen(dt)
+			if hero then
+				hearts(dt)
 			end
 			if gulp then
 				-- It looks at whoever comes, else at the hero.
@@ -299,7 +525,13 @@ function Show.start(ctx: any): () -> ()
 				)
 			end
 			if hero then
-				turn += dt * 0.7
+				if film then
+					-- Her face stays in the picture; now and then she turns once, for what is on her back.
+					local u = math.clamp((seconds % EVERY - EVERY + TWIRL) / TWIRL, 0, 1)
+					turn = swing() * 0.7 + u * u * (3 - 2 * u) * math.pi * 2
+				else
+					turn += dt * 0.7
+				end
 				posed -= dt
 				if posed <= 0 then
 					hero:Pose(shown.pose)

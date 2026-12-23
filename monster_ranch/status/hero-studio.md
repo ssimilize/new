@@ -10,3 +10,10 @@ Newest last. A session that takes this lane over reads the tail first.
   walking and flying (lane hero); the opening does not call HeroStudio:First yet (lane start). Open here: finish and pattern of a piece
   (packages/Wear has no such choice), share codes are 25 letters in the middle for a full dice look (16 for a first hero; goal was 12-20),
   Studio on a real phone never tried.
+- 2026-12-23T16:10:00Z the lead's seven points are built and seen at 568x320: stage filmed from close with a cone of light, only "Step down" on the
+  screen, hearts that fly from the giver; a head in the shade until a portrait is drawn, portraits of the next question made ahead; parcel
+  card, shelves and the row of kinds whole (client_fit); Gulp's face in the picture while the parcel jumps; the last 40 photos kept.
+  Also mended: the studio made every card again in each frame of its opening; poses were given away by starting pieces (book counts what is found).
+  The player's own hero flies now (lane glue). `HeroStudio:Ready()` for the opening (lane start). 18 spec files green one by one.
+  Open: Wear.dress is one slice of about 0.15 s on this PC without a pause (lane hero); names of the newest hair and of the fox lantern
+  come with their lanes; a real phone never tried.

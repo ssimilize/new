@@ -51,6 +51,7 @@ PAINTS.back = PAINTS.outfit
 PAINTS.fx = PAINTS.outfit
 
 local CENTRE = Vector2.new(0.5, 0.5)
+local HANG = 10 -- pixels a card needs under its rope besides its own cell
 local STRIP, TEETH = 56, 14 -- pixels: Gulp's upper lip with the slots on it, the teeth below
 local LIP, LIP2, THROAT, DEEP = 0x5AD0C3, 0x2F98A0, 0xE0557A, 0x9A2A58
 
@@ -81,15 +82,17 @@ return {
 			end
 			local room = Room.open(ctx, Look.dress(peek(state.Look)))
 
-			-- The size of the picture in thumb pixels, and how it is shared.
+			-- The size of the picture in thumb pixels, and how it is shared. Of the whole screen: this one swells when it opens, and
+			-- every card would be made again in every frame of that.
+			local whole = root:FindFirstAncestorWhichIsA("ScreenGui") or root
 			local size = Live.Value(Vector2.new(568, 320))
 			local function measure()
-				local real = root.AbsoluteSize
+				local real = whole.AbsoluteSize
 				if real.X > 0 then
 					size(real / UI.Hud.scale(real))
 				end
 			end
-			local sized = root:GetPropertyChangedSignal("AbsoluteSize"):Connect(measure)
+			local sized = whole:GetPropertyChangedSignal("AbsoluteSize"):Connect(measure)
 			measure()
 			local board = Live.Map(function() -- how wide the board on the right is
 				return math.clamp(math.floor(size().X * 0.585), 326, 560)
@@ -319,10 +322,10 @@ return {
 			-- Few things hang large, many hang small: as few ropes as they need.
 			local rows, cell = Live.Value(1), Live.Value(CELL)
 			Live.Effect(function()
-				local most = math.max(1, math.floor(high() / CELL.Y))
+				local most = math.max(1, math.floor(high() / (CELL.Y + HANG)))
 				local many = #items()
 				for ropes = 1, most do
-					local tall = math.min(188, math.floor(high() / ropes))
+					local tall = math.min(188, math.floor(high() / ropes) - HANG)
 					local broad = math.floor(tall * CELL.X / CELL.Y)
 					if ropes == most or math.ceil(many / ropes) * broad <= wide() then
 						rows(ropes)
@@ -373,7 +376,9 @@ return {
 			-- ─── Sets ────────────────────────────────────────────────────────────
 
 			local function sets(): any
-				local SET = Vector2.new(118, 178)
+				local SET = Live.Map(function()
+					return Vector2.new(118, math.min(178, high() - HANG))
+				end)
 				return Line({
 					UI = UI,
 					Name = "Sets",
@@ -389,10 +394,10 @@ return {
 					Peg = function(set)
 						return hex(set.colour)
 					end,
-					Build = function(set, kick)
+					Build = function(set, kick, room_)
 						return photo({
 							name = "Set_" .. set.id,
-							size = SET - Vector2.new(10, 10),
+							size = room_ - Vector2.new(10, 10),
 							foot = 58,
 							wall = hex(set.colour):Lerp(Color3.new(1, 1, 1), 0.45),
 							picture = picture("set/" .. set.id),
@@ -452,7 +457,7 @@ return {
 					return high() - 42
 				end)
 				local tall = Live.Map(function()
-					return math.min(150, math.floor(room_() / 2))
+					return math.min(150, math.floor(room_() / 2) - HANG)
 				end)
 				-- The look as a word to send to a friend; a friend's word is typed in at the same place.
 				local box: any
@@ -553,9 +558,9 @@ return {
 			-- ─── The book: everything there is; what is missing is a shadow ─────────
 
 			local function book(): any
-				local across, tall = Live.Value(2), Vector2.new(74, 88)
+				local across, tall = Live.Value(2), Vector2.new(68, 79)
 				Live.Effect(function()
-					across(math.max(1, math.floor(high() / tall.Y)))
+					across(math.max(1, math.floor(high() / (tall.Y + HANG))))
 				end)
 				return Line({
 					UI = UI,
@@ -707,44 +712,77 @@ return {
 
 			-- ─── The board ───────────────────────────────────────────────────────
 
+			-- The kinds of this page. Only whole ones are seen; when there are more, an arrow turns to the next.
 			local function slotsOf(): any
-				local at = state.Page()
-				local list = {}
+				local at, all = state.Page(), {}
 				for _, info in Slots.PAGES do
-					if info.id == at then
-						for _, slot in info.slots do
-							if #Rows.Slot[slot] > 0 then
-								table.insert(
-									list,
-									UI.Round({
-										Name = "Slot_" .. slot,
-										Icon = Slots.ById[slot].icon,
-										Size = 44,
-										Kind = function()
-											return if state.Slot() == slot and not state.Paint()
-												then "main"
-												else "plain"
-										end,
-										Position = UDim2.fromOffset(#list * 48 + 2, 2),
-										Do = function()
-											state.Paint(nil)
-											state.Slot(slot)
-											Stage.Sound:Play("page")
-										end,
-									})
-								)
-							end
+					for _, slot in if info.id == at then info.slots else {} do
+						if #Rows.Slot[slot] > 0 then
+							table.insert(all, slot)
 						end
 					end
 				end
-				return Make("ScrollingFrame", {
+				local first = Live.Value(0) -- so many are before the ones one sees
+				local fits = Live.Map(function()
+					local free = board() - 16 - (if PAINTS[at] then 100 else 50)
+					local many = math.floor((free + 2) / 48)
+					return if many >= #all then #all else math.max(1, math.floor((free - 40) / 48))
+				end)
+				-- The one she is looking at is always among them.
+				Live.Effect(function()
+					local place, many = table.find(all, state.Slot()) or 1, fits()
+					local from = peek(first)
+					first(math.clamp(from, math.max(0, place - many), math.min(place - 1, #all - many)))
+				end)
+				return Make("Frame", {
 					Name = "Slots",
+					BackgroundTransparency = 1,
 					Size = UDim2.new(1, if PAINTS[at] then -100 else -50, 0, 52),
-					CanvasSize = UDim2.fromOffset(#list * 48 + 4, 0),
-					ScrollingDirection = Enum.ScrollingDirection.X,
-					ScrollBarThickness = 0,
 					ZIndex = 3,
-					Children = list,
+					Children = function()
+						local list, from, many = {}, first(), fits()
+						for i = 1, many do
+							local slot = all[from + i]
+							list[i] = slot
+								and UI.Round({
+									Name = "Slot_" .. slot,
+									Icon = Slots.ById[slot].icon,
+									Size = 44,
+									Kind = function()
+										return if state.Slot() == slot and not state.Paint()
+											then "main"
+											else "plain"
+									end,
+									Position = UDim2.fromOffset((i - 1) * 48 + 2, 2),
+									Do = function()
+										state.Paint(nil)
+										state.Slot(slot)
+										Stage.Sound:Play("page")
+									end,
+								})
+						end
+						if many < #all then
+							table.insert(
+								list,
+								UI.Round({
+									Name = "MoreSlots",
+									Icon = "skip",
+									Size = 40,
+									Kind = "soft",
+									Position = UDim2.fromOffset(many * 48 + 2, 4),
+									Do = function()
+										first(
+											if from + many >= #all
+												then 0
+												else math.min(from + many, #all - many)
+										)
+										Stage.Sound:Play("page")
+									end,
+								})
+							)
+						end
+						return list
+					end,
 				})
 			end
 
