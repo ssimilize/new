@@ -1,0 +1,461 @@
+{
+  "items": [
+    {
+      "id": "D1",
+      "question": "What is money in this game?",
+      "choice": "Stars are the only currency and they are food. Coins, nine materials, bond as money, medals, meals as levels, wings, sling, pens, crafts and training are gone.",
+      "why": "Ten critics found 40 holes in sums between currencies and none in the idea. One resource that is the weight itself needs no conversion and no 'equip best'.",
+      "pillar": "weight",
+      "options": [
+        "stars are food",
+        "coins plus one material per world",
+        "coins, materials and medals as before"
+      ],
+      "kills": "",
+      "q": [
+        "Q11",
+        "Q12",
+        "Q31",
+        "Q42",
+        "Q44",
+        "Q47",
+        "Q48",
+        "Q52",
+        "Q53",
+        "Q55",
+        "Q56",
+        "Q57",
+        "Q61",
+        "Q64",
+        "Q69",
+        "Q72",
+        "Q73",
+        "Q78",
+        "Q89",
+        "Q90",
+        "Q91",
+        "Q98",
+        "Q99",
+        "Q101",
+        "Q103",
+        "Q105",
+        "Q106",
+        "Q113",
+        "Q114"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D2",
+      "question": "Does weight belong to one pet or to the ranch?",
+      "choice": "Every pet eats for herself: kg = 20 x (1 + eaten x 4^rank / 64)^0.75. No factor from raised lines. Two pets can swap bowls whole, free, any time; treadmill and snack jar are gone.",
+      "why": "Five critics could not play past the second pet with one shared weight. Swapping bowls removes the regret of a wrong choice without a single exploit, because kilograms never multiply.",
+      "pillar": "bodies",
+      "options": [
+        "each pet her own bowl, swappable",
+        "one shared weight",
+        "each pet her own with a paid way back"
+      ],
+      "kills": "",
+      "q": [
+        "Q13",
+        "Q32",
+        "Q35",
+        "Q36",
+        "Q37",
+        "Q40",
+        "Q82",
+        "Q93",
+        "Q104"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D3",
+      "question": "Who flies and who jumps?",
+      "choice": "The player always flies and pets always jump; crew pets wear a feather scarf and count 5 kg each. A newborn weighs 20 kg, half the player, so the very first own launch goes up.",
+      "why": "The early phase in which feeding made flights lower confused newcomer and playtester alike. The choice that stays is better: a pet jumps or flies along, never both.",
+      "pillar": "weight",
+      "options": [
+        "pets jump, player flies",
+        "swap day at 40 kg",
+        "free choice of both ends"
+      ],
+      "kills": "",
+      "q": [
+        "Q6",
+        "Q58"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D4",
+      "question": "What exactly happens in the first minute?",
+      "choice": "The first flight is a show with fixed times: 41 seconds, steered but not failable, lands itself, opens no world, pays 90 stars into an empty jar, and the Moon egg is Big Mama's own kitten. A ghost thumb shows each gesture after 1.5 idle seconds, every tap is answered in the same frame, no tap means Good.",
+      "why": "Nine findings came from applying the normal rules to a flight that is not normal. Saying so ends them.",
+      "pillar": "sky",
+      "options": [
+        "scripted and steered",
+        "normal rules with special numbers",
+        "a film without control"
+      ],
+      "kills": "",
+      "q": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5",
+        "Q7",
+        "Q8",
+        "Q9",
+        "Q10"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D5",
+      "question": "Is an egg a pet or a currency?",
+      "choice": "A pet: one egg per flight, from a nest chosen at the top, drawn by the odds written on it. New line, twin or coat; twins raise a family rank that multiplies stars, coats add 1% each. A second carrier gets no copy.",
+      "why": "Eggs as money for lines contradicted the odds on the shell. A twin that visibly joins the family is worth something on every flight.",
+      "pillar": "kind",
+      "options": [
+        "one egg one hatch",
+        "eggs as money",
+        "both with an exchange"
+      ],
+      "kills": "",
+      "q": [
+        "Q20",
+        "Q39",
+        "Q51",
+        "Q75",
+        "Q76",
+        "Q83",
+        "Q92",
+        "Q94",
+        "Q107"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D6",
+      "question": "What does one flight hold, in numbers?",
+      "choice": "Climb 12 s + 1.5 s per world (25.5 s at most), 4 star places and 1.1 rings a second, window 28 x 16 studs, 60 studs a second; dive 8 to 16 s with 8 glow rings and a landing tap. Grades are judged on the phone and capped by the server, stars are checked against the reported way.",
+      "why": "The builder could not lay a course and the old numbers never allowed a Fever. Everything on board is placed by time, so it plays the same at 50 m and at 400 km.",
+      "pillar": "sky",
+      "options": [
+        "items placed by time",
+        "items placed by height",
+        "hand-built levels per world"
+      ],
+      "kills": "",
+      "q": [
+        "Q59",
+        "Q60",
+        "Q63",
+        "Q84",
+        "Q86",
+        "Q100",
+        "Q109"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D7",
+      "question": "Which height opens a world?",
+      "choice": "The height the body really reaches after beat and rings. The ruler shows the height without them, so skill can open a world early. Bells are gone.",
+      "why": "Playtesters could not tell which of three heights counted; the one they saw on screen is the honest one.",
+      "pillar": "sky",
+      "options": [
+        "height reached",
+        "height on the ruler",
+        "height with a fixed bonus"
+      ],
+      "kills": "",
+      "q": [
+        "Q80",
+        "Q88",
+        "Q108"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D8",
+      "question": "Are there islands to walk on?",
+      "choice": "No. Each world has one landmark the way spirals around and one nest on that way; doors, bridges and island tables are gone. Walking happens on the ranch.",
+      "why": "Walking broke the promise that the thumb is back in the air within ten seconds, and 40 islands were the largest unbuilt pile of content.",
+      "pillar": "sky",
+      "options": [
+        "a nest on the way",
+        "three to five islands per world",
+        "one island per world"
+      ],
+      "kills": "",
+      "q": [
+        "Q17",
+        "Q66",
+        "Q85",
+        "Q102"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D9",
+      "question": "Is this also a battle game?",
+      "choice": "No. Arena, trainers, boss and medals are cut; the third crew seat costs stars.",
+      "why": "The cutter was right: a second game with its own moves and numbers has nothing to do with weight, and nobody in the simulation played it.",
+      "pillar": "weight",
+      "options": [
+        "cut",
+        "finish the arena rules",
+        "keep only the boss"
+      ],
+      "kills": "",
+      "q": [
+        "Q16",
+        "Q22",
+        "Q29",
+        "Q43",
+        "Q45",
+        "Q54",
+        "Q71",
+        "Q95",
+        "Q97",
+        "Q111",
+        "Q112"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D10",
+      "question": "Does anything fly without the player's thumb?",
+      "choice": "No. Crew shifts are gone; pets at home graze a pile of stars worth 13 to 18 flights a night, capped at 8 hours.",
+      "why": "Shifts broke 'does not play itself' and gave a machine 15 eggs an hour.",
+      "pillar": "sky",
+      "options": [
+        "only grazing",
+        "shifts for coins",
+        "shifts for everything"
+      ],
+      "kills": "",
+      "q": [
+        "Q41",
+        "Q70",
+        "Q115"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D11",
+      "question": "What is the long loop after the Moon?",
+      "choice": "Star Birth instead of a new ranch: one pet at a time leaves for the sky when the others outweigh her, comes back at 20 kg and eats four times as well per rank. Ranch, places, worlds, eggs, family and coats stay.",
+      "why": "Five critics disliked losing a whole ranch, and laps grew from 5.6 to 14.2 hours. One pet leaving is a story, costs at most a third of a zone and keeps a steady pace of 3 to 5 hours per zone.",
+      "pillar": "kind",
+      "options": [
+        "one pet at a time",
+        "a new ranch in a globe",
+        "no reset at all"
+      ],
+      "kills": "",
+      "q": [
+        "Q24",
+        "Q26",
+        "Q27",
+        "Q46",
+        "Q50",
+        "Q65",
+        "Q74",
+        "Q79",
+        "Q110"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D12",
+      "question": "What does tenfold weight open at hour 50?",
+      "choice": "Deep Sky: a zone for every ten times the height, each with one of eight sky rules and a world's art in new colours; stars worth 6.5 times as much. Castles and houses as loads are gone.",
+      "why": "The sky ended at the Moon while weight went on. Zones made by rule never run out: 72 pass before a pair repeats.",
+      "pillar": "sky",
+      "options": [
+        "endless zones by rule",
+        "nine worlds and laps",
+        "new worlds by hand only"
+      ],
+      "kills": "",
+      "q": [
+        "Q23",
+        "Q33",
+        "Q34"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D13",
+      "question": "Why does a player come back tomorrow and next week?",
+      "choice": "Each day: the pile, one Big Mama jump a world above the best, six flights with double stars, new wishes. Each week from Saturday 15:00 UTC: one course for everybody with equal weights and medals. Big Mama sleeps by real days, not play time. A 15-minute player reaches the Moon in 30 days.",
+      "why": "Double stars for the first flights and one free jump help most the player with the least time, without a streak.",
+      "pillar": "kind",
+      "options": [
+        "daily gifts without streaks",
+        "login streaks",
+        "nothing by the clock"
+      ],
+      "kills": "",
+      "q": [
+        "Q21",
+        "Q25",
+        "Q28",
+        "Q30",
+        "Q49"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D14",
+      "question": "Where do the fingers go?",
+      "choice": "Two big buttons, Jump and Feed, do the whole loop. A tap on a pet offers Jump, Fly along, Stay home, Swap bowls, Star Birth; the order of taps is the order of jumps. Places and seats are bought at the seesaw itself. One flag on the ruler names the next goal and what is missing.",
+      "why": "Neither builder nor playtester found an input for the most important choice.",
+      "pillar": "sky",
+      "options": [
+        "tap the pet itself",
+        "a team screen",
+        "drag and drop"
+      ],
+      "kills": "",
+      "q": [
+        "Q62",
+        "Q87",
+        "Q96"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D15",
+      "question": "Which content tables are complete?",
+      "choice": "All 36 lines with world, rarity, trick, fall time and forms, 12 tricks in four strengths, 9 worlds with hazards, 8 sky rules, 10 coats and 12 wishes are written; 48 course phrases are made by a rule.",
+      "why": "A builder cannot start from three samples.",
+      "pillar": "bodies",
+      "options": [
+        "all rows now",
+        "rows when a world is built",
+        "rows by the builders"
+      ],
+      "kills": "",
+      "q": [
+        "Q15",
+        "Q68"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D16",
+      "question": "What may be on screen at once?",
+      "choice": "At most 20 pets in full detail and 12 as light copies, own team first; two worlds built and the others as silhouettes; the first flight shows silhouettes except its start and the Moon. 600 studs per world, 900 for the first; pets are drawn up to 34 studs at 100 t and grow slowly after that.",
+      "why": "Without caps the late ranch had 360 family babies and living globes.",
+      "pillar": "bodies",
+      "options": [
+        "fixed caps with light copies",
+        "everything by distance",
+        "fewer pets for everybody"
+      ],
+      "kills": "",
+      "q": [
+        "Q67"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D17",
+      "question": "What can a strong friend give?",
+      "choice": "A guest jumper counts exactly as much as the player's own heaviest pet, once per launch; the helper gets a quarter of the flight's stars. No other player can open a world for you.",
+      "why": "That is up to double the height early on and still worth a sixth later, but never a ticket to the Moon.",
+      "pillar": "kind",
+      "options": [
+        "guest counts like the own heaviest",
+        "guest with full weight",
+        "cosmetic help only"
+      ],
+      "kills": "",
+      "q": [
+        "Q38"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D18",
+      "question": "Which social parts exist at launch?",
+      "choice": "Guest jumps, the Great Launch every quarter of an hour, the weekly course, friends' marks in the sky, ranch visits with stickers. Clubs, ratings, statues and trading are not in the base game.",
+      "why": "One event on the plaza instead of two that collide; clubs and trading need moderation and come as expansions.",
+      "pillar": "kind",
+      "options": [
+        "five small parts",
+        "clubs and trading now",
+        "nothing at launch"
+      ],
+      "kills": "",
+      "q": [
+        "Q77",
+        "Q81"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D19",
+      "question": "What keeps hours one to six different?",
+      "choice": "A new world every 30 to 60 minutes with its own hazard, drum and four lines, evolutions at 1 t and 10 t for each jumper, places and seats, weather with coats, wishes and pages. In the simulation no hour of the first 30 has fewer than two new things.",
+      "why": "The dull stretch at hour 2.5 to 4 came from collecting materials for coats, and those are gone.",
+      "pillar": "sky",
+      "options": [
+        "worlds, forms, weather and wishes",
+        "more currencies",
+        "shorter worlds"
+      ],
+      "kills": "",
+      "q": [
+        "Q14",
+        "Q18",
+        "Q19"
+      ],
+      "at": "2026-12-23T06:14Z",
+      "reopened": 0,
+      "owner_locked": false
+    }
+  ]
+}

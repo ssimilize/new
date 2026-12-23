@@ -1,0 +1,2069 @@
+{
+  "defs": {
+    "places": "1 + step(place2) + step(place3) + step(place4) + step(place5) + step(place6)",
+    "seats": "step(seat1) + step(seat2) + step(seat3)",
+    "rank": "births / places",
+    "teamkg": "20 * 1.12**feed",
+    "eachkg": "teamkg / places",
+    "height": "50 * teamkg / (40 + 5*seats) * 1.23",
+    "z": "(max(height,0.1)/100)**0.6 if height < 100 else 1+log(height/100)/log(3.3) if height < 330 else 2+log(height/330)/log(1000/330) if height < 1000 else 3+log(height/1000)/log(3000/1000) if height < 3000 else 4+log(height/3000)/log(9000/3000) if height < 9000 else 5+log(height/9000)/log(30000/9000) if height < 30000 else 6+log(height/30000)/log(100000/30000) if height < 100000 else 7+log(height/100000)/log(400000/100000) if height < 400000 else 8+log10(height/400000)",
+    "climb": "12 + 1.5*min(z, 9)",
+    "starworth": "2.55**floor(min(z, 8)) * 6.5**max(0, floor(z) - 8)",
+    "meanstar": "max(1, 0.31*2.39**min(z, 9)) * 6**max(0, z - 9)",
+    "shine": "1 + 0.009*total_eggs",
+    "haul": "4 * climb * meanstar * 0.78 * shine * (1 + 0.45*step(z - 8.5) + 0.35*step(z - 9.5))",
+    "lines": "min(36, 1.6*sqrt(total_eggs))",
+    "cycle": "16 + climb + (9 + 0.8*min(z, 9))/1.1",
+    "bite": "10.44 * places**(-0.333) / 4**rank"
+  },
+  "resources": {
+    "stars": {
+      "start": 0,
+      "label": "Stars"
+    },
+    "eggs": {
+      "start": 0,
+      "label": "Eggs hatched"
+    },
+    "hearts": {
+      "start": 0,
+      "label": "Hearts"
+    },
+    "births": {
+      "start": 0,
+      "label": "Star Births"
+    }
+  },
+  "actions": [
+    {
+      "id": "first_flight",
+      "label": "Big Mama's first jump, to the Moon and back",
+      "system": "ranch",
+      "kind": "active",
+      "seconds": 41,
+      "yields": {
+        "stars": 90,
+        "eggs": 1
+      },
+      "requires": "n_first_flight < 1"
+    },
+    {
+      "id": "flight",
+      "label": "Jump, climb, nest, dive, hatch, feed",
+      "system": "flight",
+      "kind": "active",
+      "seconds": "cycle",
+      "yields": {
+        "stars": "haul",
+        "eggs": 1
+      },
+      "requires": "kitten"
+    },
+    {
+      "id": "mama_jump",
+      "label": "Big Mama's jump of the day",
+      "system": "ranch",
+      "kind": "active",
+      "seconds": 60,
+      "yields": {
+        "stars": "2.6*haul",
+        "eggs": 1
+      },
+      "requires": "day > 1 and n_mama_jump < day - 1"
+    },
+    {
+      "id": "wish",
+      "label": "A pet's wish comes true on the way",
+      "system": "ranch",
+      "kind": "active",
+      "seconds": 5,
+      "yields": {
+        "stars": "haul",
+        "hearts": 1
+      },
+      "requires": "wishes and n_wish < 6*day and t > 420*(n_wish + 1)"
+    },
+    {
+      "id": "great_launch",
+      "label": "Great Launch with the whole server",
+      "system": "together",
+      "kind": "active",
+      "seconds": 65,
+      "yields": {
+        "stars": "3*haul",
+        "eggs": 1
+      },
+      "requires": "great and t > 900*(n_great_launch + 1)"
+    },
+    {
+      "id": "star_birth",
+      "label": "Star Birth: a giant leaves for the sky and comes back small",
+      "system": "starbirth",
+      "kind": "active",
+      "seconds": 40,
+      "yields": {
+        "births": 1
+      },
+      "when": "places >= 3 and eachkg >= 100000 * 16**floor(rank)",
+      "resets": [
+        "feed"
+      ],
+      "keeps": {
+        "feed": "feed - 3"
+      }
+    },
+    {
+      "id": "graze",
+      "label": "Pets graze stars onto the pile",
+      "system": "ranch",
+      "kind": "passive",
+      "seconds": 1,
+      "yields": {
+        "stars": "0.0014 * sqrt(4*places + lines) * starworth * shine"
+      },
+      "requires": "kitten"
+    }
+  ],
+  "upgrades": [
+    {
+      "id": "feed",
+      "label": "Pour stars: the whole team gets 12% heavier",
+      "system": "pets",
+      "max": 3000,
+      "cost": {
+        "stars": "bite * 1.1631**level"
+      },
+      "requires": "kitten",
+      "each_level_new": false
+    },
+    {
+      "id": "outfit",
+      "label": "Scarves, hats and poses for hearts",
+      "system": "ranch",
+      "max": 144,
+      "cost": {
+        "hearts": "3 + floor(level/6)"
+      },
+      "each_level_new": true
+    }
+  ],
+  "unlocks": [
+    {
+      "id": "kitten",
+      "label": "The first egg hatches",
+      "system": "eggs",
+      "when": "n_first_flight >= 1"
+    },
+    {
+      "id": "seat1",
+      "label": "The second pet flies along: the first trick",
+      "system": "seesaw",
+      "when": "total_eggs >= 2"
+    },
+    {
+      "id": "wishes",
+      "label": "Pets have wishes",
+      "system": "ranch",
+      "when": "total_eggs >= 8"
+    },
+    {
+      "id": "great",
+      "label": "The Great Launch on the plaza",
+      "system": "together",
+      "when": "z >= 1"
+    },
+    {
+      "id": "weather",
+      "label": "The first storm: eggs can be charged",
+      "system": "eggs",
+      "when": "z >= 2"
+    },
+    {
+      "id": "weekly",
+      "label": "The weekly course opens",
+      "system": "together",
+      "when": "z >= 3"
+    },
+    {
+      "id": "forecast",
+      "label": "The sky forecast stands on the ranch",
+      "system": "ranch",
+      "when": "z >= 2.5"
+    },
+    {
+      "id": "guests",
+      "label": "Friends can add a giant to your jump",
+      "system": "together",
+      "when": "total_eggs >= 40"
+    },
+    {
+      "id": "spiral",
+      "label": "The first spiral of rings",
+      "system": "flight",
+      "when": "z >= 2.7"
+    },
+    {
+      "id": "duets",
+      "label": "Two tricks make a duet",
+      "system": "flight",
+      "when": "seats >= 2"
+    },
+    {
+      "id": "statue",
+      "label": "The first keepsake that does something",
+      "system": "ranch",
+      "when": "z >= 3.5"
+    },
+    {
+      "id": "record_sky",
+      "label": "Friends' names hang in the sky",
+      "system": "together",
+      "when": "z >= 3.75"
+    },
+    {
+      "id": "world_lagoon",
+      "label": "Jelly Lagoon",
+      "system": "worlds",
+      "when": "z >= 1"
+    },
+    {
+      "id": "world_canyon",
+      "label": "Clay Canyon",
+      "system": "worlds",
+      "when": "z >= 2"
+    },
+    {
+      "id": "world_hills",
+      "label": "Plush Hills",
+      "system": "worlds",
+      "when": "z >= 3"
+    },
+    {
+      "id": "world_fair",
+      "label": "Foil Fair",
+      "system": "worlds",
+      "when": "z >= 4"
+    },
+    {
+      "id": "world_forest",
+      "label": "Painted Forest",
+      "system": "worlds",
+      "when": "z >= 5"
+    },
+    {
+      "id": "world_city",
+      "label": "Film City",
+      "system": "worlds",
+      "when": "z >= 6"
+    },
+    {
+      "id": "world_peaks",
+      "label": "Fluff Peaks",
+      "system": "worlds",
+      "when": "z >= 7"
+    },
+    {
+      "id": "world_moon",
+      "label": "The Moon",
+      "system": "worlds",
+      "when": "z >= 8"
+    },
+    {
+      "id": "deep1",
+      "label": "Deep Sky 1: Night Sky",
+      "system": "worlds",
+      "when": "z >= 9"
+    },
+    {
+      "id": "deep2",
+      "label": "Deep Sky 2: Upside Down",
+      "system": "worlds",
+      "when": "z >= 10"
+    },
+    {
+      "id": "deep3",
+      "label": "Deep Sky 3: Heavy Air",
+      "system": "worlds",
+      "when": "z >= 11"
+    },
+    {
+      "id": "deep4",
+      "label": "Deep Sky 4: Storm Season",
+      "system": "worlds",
+      "when": "z >= 12"
+    },
+    {
+      "id": "deep5",
+      "label": "Deep Sky 5: No Ceiling",
+      "system": "worlds",
+      "when": "z >= 13"
+    },
+    {
+      "id": "deep6",
+      "label": "Deep Sky 6: Twin Planks",
+      "system": "worlds",
+      "when": "z >= 14"
+    },
+    {
+      "id": "deep7",
+      "label": "Deep Sky 7: Tiny Planet",
+      "system": "worlds",
+      "when": "z >= 15"
+    },
+    {
+      "id": "deep8",
+      "label": "Deep Sky 8: Tide",
+      "system": "worlds",
+      "when": "z >= 16"
+    },
+    {
+      "id": "deep9",
+      "label": "Deep Sky 9: Night Sky",
+      "system": "worlds",
+      "when": "z >= 17"
+    },
+    {
+      "id": "deep10",
+      "label": "Deep Sky 10: Upside Down",
+      "system": "worlds",
+      "when": "z >= 18"
+    },
+    {
+      "id": "deep11",
+      "label": "Deep Sky 11: Heavy Air",
+      "system": "worlds",
+      "when": "z >= 19"
+    },
+    {
+      "id": "deep12",
+      "label": "Deep Sky 12: Storm Season",
+      "system": "worlds",
+      "when": "z >= 20"
+    },
+    {
+      "id": "deep13",
+      "label": "Deep Sky 13: No Ceiling",
+      "system": "worlds",
+      "when": "z >= 21"
+    },
+    {
+      "id": "deep14",
+      "label": "Deep Sky 14: Twin Planks",
+      "system": "worlds",
+      "when": "z >= 22"
+    },
+    {
+      "id": "deep15",
+      "label": "Deep Sky 15: Tiny Planet",
+      "system": "worlds",
+      "when": "z >= 23"
+    },
+    {
+      "id": "deep16",
+      "label": "Deep Sky 16: Tide",
+      "system": "worlds",
+      "when": "z >= 24"
+    },
+    {
+      "id": "deep17",
+      "label": "Deep Sky 17: Night Sky",
+      "system": "worlds",
+      "when": "z >= 25"
+    },
+    {
+      "id": "deep18",
+      "label": "Deep Sky 18: Upside Down",
+      "system": "worlds",
+      "when": "z >= 26"
+    },
+    {
+      "id": "deep19",
+      "label": "Deep Sky 19: Heavy Air",
+      "system": "worlds",
+      "when": "z >= 27"
+    },
+    {
+      "id": "deep20",
+      "label": "Deep Sky 20: Storm Season",
+      "system": "worlds",
+      "when": "z >= 28"
+    },
+    {
+      "id": "deep21",
+      "label": "Deep Sky 21: No Ceiling",
+      "system": "worlds",
+      "when": "z >= 29"
+    },
+    {
+      "id": "deep22",
+      "label": "Deep Sky 22: Twin Planks",
+      "system": "worlds",
+      "when": "z >= 30"
+    },
+    {
+      "id": "deep23",
+      "label": "Deep Sky 23: Tiny Planet",
+      "system": "worlds",
+      "when": "z >= 31"
+    },
+    {
+      "id": "deep24",
+      "label": "Deep Sky 24: Tide",
+      "system": "worlds",
+      "when": "z >= 32"
+    },
+    {
+      "id": "deep25",
+      "label": "Deep Sky 25: Night Sky",
+      "system": "worlds",
+      "when": "z >= 33"
+    },
+    {
+      "id": "deep26",
+      "label": "Deep Sky 26: Upside Down",
+      "system": "worlds",
+      "when": "z >= 34"
+    },
+    {
+      "id": "deep27",
+      "label": "Deep Sky 27: Heavy Air",
+      "system": "worlds",
+      "when": "z >= 35"
+    },
+    {
+      "id": "deep28",
+      "label": "Deep Sky 28: Storm Season",
+      "system": "worlds",
+      "when": "z >= 36"
+    },
+    {
+      "id": "deep29",
+      "label": "Deep Sky 29: No Ceiling",
+      "system": "worlds",
+      "when": "z >= 37"
+    },
+    {
+      "id": "deep30",
+      "label": "Deep Sky 30: Twin Planks",
+      "system": "worlds",
+      "when": "z >= 38"
+    },
+    {
+      "id": "deep31",
+      "label": "Deep Sky 31: Tiny Planet",
+      "system": "worlds",
+      "when": "z >= 39"
+    },
+    {
+      "id": "deep32",
+      "label": "Deep Sky 32: Tide",
+      "system": "worlds",
+      "when": "z >= 40"
+    },
+    {
+      "id": "deep33",
+      "label": "Deep Sky 33: Night Sky",
+      "system": "worlds",
+      "when": "z >= 41"
+    },
+    {
+      "id": "deep34",
+      "label": "Deep Sky 34: Upside Down",
+      "system": "worlds",
+      "when": "z >= 42"
+    },
+    {
+      "id": "deep35",
+      "label": "Deep Sky 35: Heavy Air",
+      "system": "worlds",
+      "when": "z >= 43"
+    },
+    {
+      "id": "deep36",
+      "label": "Deep Sky 36: Storm Season",
+      "system": "worlds",
+      "when": "z >= 44"
+    },
+    {
+      "id": "deep37",
+      "label": "Deep Sky 37: No Ceiling",
+      "system": "worlds",
+      "when": "z >= 45"
+    },
+    {
+      "id": "deep38",
+      "label": "Deep Sky 38: Twin Planks",
+      "system": "worlds",
+      "when": "z >= 46"
+    },
+    {
+      "id": "deep39",
+      "label": "Deep Sky 39: Tiny Planet",
+      "system": "worlds",
+      "when": "z >= 47"
+    },
+    {
+      "id": "deep40",
+      "label": "Deep Sky 40: Tide",
+      "system": "worlds",
+      "when": "z >= 48"
+    },
+    {
+      "id": "place2",
+      "label": "Place 2 on the plank",
+      "system": "seesaw",
+      "when": "z >= 0.9",
+      "cost": {
+        "stars": 120
+      }
+    },
+    {
+      "id": "place3",
+      "label": "Place 3 on the plank",
+      "system": "seesaw",
+      "when": "z >= 2.6",
+      "cost": {
+        "stars": 2500
+      }
+    },
+    {
+      "id": "place4",
+      "label": "Place 4 on the plank",
+      "system": "seesaw",
+      "when": "z >= 5",
+      "cost": {
+        "stars": 90000
+      }
+    },
+    {
+      "id": "place5",
+      "label": "Place 5 on the plank",
+      "system": "seesaw",
+      "when": "z >= 9",
+      "cost": {
+        "stars": 30000000.0
+      }
+    },
+    {
+      "id": "place6",
+      "label": "Place 6 on the plank",
+      "system": "seesaw",
+      "when": "z >= 11",
+      "cost": {
+        "stars": 3000000000.0
+      }
+    },
+    {
+      "id": "seat2",
+      "label": "Crew seat 2",
+      "system": "seesaw",
+      "when": "z >= 2",
+      "cost": {
+        "stars": 600
+      }
+    },
+    {
+      "id": "seat3",
+      "label": "Crew seat 3",
+      "system": "seesaw",
+      "when": "z >= 4",
+      "cost": {
+        "stars": 30000
+      }
+    },
+    {
+      "id": "teen",
+      "label": "First Teen",
+      "system": "pets",
+      "when": "teamkg >= 100"
+    },
+    {
+      "id": "adult",
+      "label": "First Adult",
+      "system": "pets",
+      "when": "eachkg >= 1000"
+    },
+    {
+      "id": "mega",
+      "label": "First Mega",
+      "system": "pets",
+      "when": "eachkg >= 10000"
+    },
+    {
+      "id": "starready",
+      "label": "First giant ready for the stars",
+      "system": "pets",
+      "when": "eachkg >= 100000"
+    },
+    {
+      "id": "line2",
+      "label": "Line 2 moves in",
+      "system": "eggs",
+      "when": "lines >= 2"
+    },
+    {
+      "id": "line3",
+      "label": "Line 3 moves in",
+      "system": "eggs",
+      "when": "lines >= 3"
+    },
+    {
+      "id": "line4",
+      "label": "Line 4 moves in",
+      "system": "eggs",
+      "when": "lines >= 4"
+    },
+    {
+      "id": "line5",
+      "label": "Line 5 moves in",
+      "system": "eggs",
+      "when": "lines >= 5"
+    },
+    {
+      "id": "line6",
+      "label": "Line 6 moves in",
+      "system": "eggs",
+      "when": "lines >= 6"
+    },
+    {
+      "id": "line7",
+      "label": "Line 7 moves in",
+      "system": "eggs",
+      "when": "lines >= 7"
+    },
+    {
+      "id": "line8",
+      "label": "Line 8 moves in",
+      "system": "eggs",
+      "when": "lines >= 8"
+    },
+    {
+      "id": "line9",
+      "label": "Line 9 moves in",
+      "system": "eggs",
+      "when": "lines >= 9"
+    },
+    {
+      "id": "line10",
+      "label": "Line 10 moves in",
+      "system": "eggs",
+      "when": "lines >= 10"
+    },
+    {
+      "id": "line11",
+      "label": "Line 11 moves in",
+      "system": "eggs",
+      "when": "lines >= 11"
+    },
+    {
+      "id": "line12",
+      "label": "Line 12 moves in",
+      "system": "eggs",
+      "when": "lines >= 12"
+    },
+    {
+      "id": "line13",
+      "label": "Line 13 moves in",
+      "system": "eggs",
+      "when": "lines >= 13"
+    },
+    {
+      "id": "line14",
+      "label": "Line 14 moves in",
+      "system": "eggs",
+      "when": "lines >= 14"
+    },
+    {
+      "id": "line15",
+      "label": "Line 15 moves in",
+      "system": "eggs",
+      "when": "lines >= 15"
+    },
+    {
+      "id": "line16",
+      "label": "Line 16 moves in",
+      "system": "eggs",
+      "when": "lines >= 16"
+    },
+    {
+      "id": "line17",
+      "label": "Line 17 moves in",
+      "system": "eggs",
+      "when": "lines >= 17"
+    },
+    {
+      "id": "line18",
+      "label": "Line 18 moves in",
+      "system": "eggs",
+      "when": "lines >= 18"
+    },
+    {
+      "id": "line19",
+      "label": "Line 19 moves in",
+      "system": "eggs",
+      "when": "lines >= 19"
+    },
+    {
+      "id": "line20",
+      "label": "Line 20 moves in",
+      "system": "eggs",
+      "when": "lines >= 20"
+    },
+    {
+      "id": "line21",
+      "label": "Line 21 moves in",
+      "system": "eggs",
+      "when": "lines >= 21"
+    },
+    {
+      "id": "line22",
+      "label": "Line 22 moves in",
+      "system": "eggs",
+      "when": "lines >= 22"
+    },
+    {
+      "id": "line23",
+      "label": "Line 23 moves in",
+      "system": "eggs",
+      "when": "lines >= 23"
+    },
+    {
+      "id": "line24",
+      "label": "Line 24 moves in",
+      "system": "eggs",
+      "when": "lines >= 24"
+    },
+    {
+      "id": "line25",
+      "label": "Line 25 moves in",
+      "system": "eggs",
+      "when": "lines >= 25"
+    },
+    {
+      "id": "line26",
+      "label": "Line 26 moves in",
+      "system": "eggs",
+      "when": "lines >= 26"
+    },
+    {
+      "id": "line27",
+      "label": "Line 27 moves in",
+      "system": "eggs",
+      "when": "lines >= 27"
+    },
+    {
+      "id": "line28",
+      "label": "Line 28 moves in",
+      "system": "eggs",
+      "when": "lines >= 28"
+    },
+    {
+      "id": "line29",
+      "label": "Line 29 moves in",
+      "system": "eggs",
+      "when": "lines >= 29"
+    },
+    {
+      "id": "line30",
+      "label": "Line 30 moves in",
+      "system": "eggs",
+      "when": "lines >= 30"
+    },
+    {
+      "id": "line31",
+      "label": "Line 31 moves in",
+      "system": "eggs",
+      "when": "lines >= 31"
+    },
+    {
+      "id": "line32",
+      "label": "Line 32 moves in",
+      "system": "eggs",
+      "when": "lines >= 32"
+    },
+    {
+      "id": "line33",
+      "label": "Line 33 moves in",
+      "system": "eggs",
+      "when": "lines >= 33"
+    },
+    {
+      "id": "line34",
+      "label": "Line 34 moves in",
+      "system": "eggs",
+      "when": "lines >= 34"
+    },
+    {
+      "id": "line35",
+      "label": "Line 35 moves in",
+      "system": "eggs",
+      "when": "lines >= 35"
+    },
+    {
+      "id": "line36",
+      "label": "Line 36 moves in",
+      "system": "eggs",
+      "when": "lines >= 36"
+    },
+    {
+      "id": "page1",
+      "label": "Page 1 of the book is complete",
+      "system": "worlds",
+      "when": "lines >= 9.4"
+    },
+    {
+      "id": "page2",
+      "label": "Page 2 of the book is complete",
+      "system": "worlds",
+      "when": "lines >= 12.8"
+    },
+    {
+      "id": "page3",
+      "label": "Page 3 of the book is complete",
+      "system": "worlds",
+      "when": "lines >= 16.2"
+    },
+    {
+      "id": "page4",
+      "label": "Page 4 of the book is complete",
+      "system": "worlds",
+      "when": "lines >= 19.6"
+    },
+    {
+      "id": "page5",
+      "label": "Page 5 of the book is complete",
+      "system": "worlds",
+      "when": "lines >= 23.0"
+    },
+    {
+      "id": "page6",
+      "label": "Page 6 of the book is complete",
+      "system": "worlds",
+      "when": "lines >= 26.4"
+    },
+    {
+      "id": "page7",
+      "label": "Page 7 of the book is complete",
+      "system": "worlds",
+      "when": "lines >= 29.8"
+    },
+    {
+      "id": "page8",
+      "label": "Page 8 of the book is complete",
+      "system": "worlds",
+      "when": "lines >= 33.2"
+    },
+    {
+      "id": "page9",
+      "label": "Page 9 of the book is complete",
+      "system": "worlds",
+      "when": "lines >= 36.0"
+    },
+    {
+      "id": "coat1",
+      "label": "Coat 1",
+      "system": "eggs",
+      "when": "total_eggs >= 47"
+    },
+    {
+      "id": "coat2",
+      "label": "Coat 2",
+      "system": "eggs",
+      "when": "total_eggs >= 64"
+    },
+    {
+      "id": "coat3",
+      "label": "Coat 3",
+      "system": "eggs",
+      "when": "total_eggs >= 81"
+    },
+    {
+      "id": "coat4",
+      "label": "Coat 4",
+      "system": "eggs",
+      "when": "total_eggs >= 98"
+    },
+    {
+      "id": "coat5",
+      "label": "Coat 5",
+      "system": "eggs",
+      "when": "total_eggs >= 115"
+    },
+    {
+      "id": "coat6",
+      "label": "Coat 6",
+      "system": "eggs",
+      "when": "total_eggs >= 132"
+    },
+    {
+      "id": "coat7",
+      "label": "Coat 7",
+      "system": "eggs",
+      "when": "total_eggs >= 149"
+    },
+    {
+      "id": "coat8",
+      "label": "Coat 8",
+      "system": "eggs",
+      "when": "total_eggs >= 166"
+    },
+    {
+      "id": "coat9",
+      "label": "Coat 9",
+      "system": "eggs",
+      "when": "total_eggs >= 183"
+    },
+    {
+      "id": "coat10",
+      "label": "Coat 10",
+      "system": "eggs",
+      "when": "total_eggs >= 200"
+    },
+    {
+      "id": "coat11",
+      "label": "Coat 11",
+      "system": "eggs",
+      "when": "total_eggs >= 217"
+    },
+    {
+      "id": "coat12",
+      "label": "Coat 12",
+      "system": "eggs",
+      "when": "total_eggs >= 234"
+    },
+    {
+      "id": "coat13",
+      "label": "Coat 13",
+      "system": "eggs",
+      "when": "total_eggs >= 251"
+    },
+    {
+      "id": "coat14",
+      "label": "Coat 14",
+      "system": "eggs",
+      "when": "total_eggs >= 268"
+    },
+    {
+      "id": "coat15",
+      "label": "Coat 15",
+      "system": "eggs",
+      "when": "total_eggs >= 285"
+    },
+    {
+      "id": "coat16",
+      "label": "Coat 16",
+      "system": "eggs",
+      "when": "total_eggs >= 302"
+    },
+    {
+      "id": "coat17",
+      "label": "Coat 17",
+      "system": "eggs",
+      "when": "total_eggs >= 319"
+    },
+    {
+      "id": "coat18",
+      "label": "Coat 18",
+      "system": "eggs",
+      "when": "total_eggs >= 336"
+    },
+    {
+      "id": "coat19",
+      "label": "Coat 19",
+      "system": "eggs",
+      "when": "total_eggs >= 353"
+    },
+    {
+      "id": "coat20",
+      "label": "Coat 20",
+      "system": "eggs",
+      "when": "total_eggs >= 370"
+    },
+    {
+      "id": "coat21",
+      "label": "Coat 21",
+      "system": "eggs",
+      "when": "total_eggs >= 387"
+    },
+    {
+      "id": "coat22",
+      "label": "Coat 22",
+      "system": "eggs",
+      "when": "total_eggs >= 404"
+    },
+    {
+      "id": "coat23",
+      "label": "Coat 23",
+      "system": "eggs",
+      "when": "total_eggs >= 421"
+    },
+    {
+      "id": "coat24",
+      "label": "Coat 24",
+      "system": "eggs",
+      "when": "total_eggs >= 438"
+    },
+    {
+      "id": "coat25",
+      "label": "Coat 25",
+      "system": "eggs",
+      "when": "total_eggs >= 455"
+    },
+    {
+      "id": "coat26",
+      "label": "Coat 26",
+      "system": "eggs",
+      "when": "total_eggs >= 472"
+    },
+    {
+      "id": "coat27",
+      "label": "Coat 27",
+      "system": "eggs",
+      "when": "total_eggs >= 489"
+    },
+    {
+      "id": "coat28",
+      "label": "Coat 28",
+      "system": "eggs",
+      "when": "total_eggs >= 506"
+    },
+    {
+      "id": "coat29",
+      "label": "Coat 29",
+      "system": "eggs",
+      "when": "total_eggs >= 523"
+    },
+    {
+      "id": "coat30",
+      "label": "Coat 30",
+      "system": "eggs",
+      "when": "total_eggs >= 540"
+    },
+    {
+      "id": "coat31",
+      "label": "Coat 31",
+      "system": "eggs",
+      "when": "total_eggs >= 557"
+    },
+    {
+      "id": "coat32",
+      "label": "Coat 32",
+      "system": "eggs",
+      "when": "total_eggs >= 574"
+    },
+    {
+      "id": "coat33",
+      "label": "Coat 33",
+      "system": "eggs",
+      "when": "total_eggs >= 591"
+    },
+    {
+      "id": "coat34",
+      "label": "Coat 34",
+      "system": "eggs",
+      "when": "total_eggs >= 608"
+    },
+    {
+      "id": "coat35",
+      "label": "Coat 35",
+      "system": "eggs",
+      "when": "total_eggs >= 625"
+    },
+    {
+      "id": "coat36",
+      "label": "Coat 36",
+      "system": "eggs",
+      "when": "total_eggs >= 642"
+    },
+    {
+      "id": "coat37",
+      "label": "Coat 37",
+      "system": "eggs",
+      "when": "total_eggs >= 659"
+    },
+    {
+      "id": "coat38",
+      "label": "Coat 38",
+      "system": "eggs",
+      "when": "total_eggs >= 676"
+    },
+    {
+      "id": "coat39",
+      "label": "Coat 39",
+      "system": "eggs",
+      "when": "total_eggs >= 693"
+    },
+    {
+      "id": "coat40",
+      "label": "Coat 40",
+      "system": "eggs",
+      "when": "total_eggs >= 710"
+    },
+    {
+      "id": "coat41",
+      "label": "Coat 41",
+      "system": "eggs",
+      "when": "total_eggs >= 727"
+    },
+    {
+      "id": "coat42",
+      "label": "Coat 42",
+      "system": "eggs",
+      "when": "total_eggs >= 744"
+    },
+    {
+      "id": "coat43",
+      "label": "Coat 43",
+      "system": "eggs",
+      "when": "total_eggs >= 761"
+    },
+    {
+      "id": "coat44",
+      "label": "Coat 44",
+      "system": "eggs",
+      "when": "total_eggs >= 778"
+    },
+    {
+      "id": "coat45",
+      "label": "Coat 45",
+      "system": "eggs",
+      "when": "total_eggs >= 795"
+    },
+    {
+      "id": "coat46",
+      "label": "Coat 46",
+      "system": "eggs",
+      "when": "total_eggs >= 812"
+    },
+    {
+      "id": "coat47",
+      "label": "Coat 47",
+      "system": "eggs",
+      "when": "total_eggs >= 829"
+    },
+    {
+      "id": "coat48",
+      "label": "Coat 48",
+      "system": "eggs",
+      "when": "total_eggs >= 846"
+    },
+    {
+      "id": "coat49",
+      "label": "Coat 49",
+      "system": "eggs",
+      "when": "total_eggs >= 863"
+    },
+    {
+      "id": "coat50",
+      "label": "Coat 50",
+      "system": "eggs",
+      "when": "total_eggs >= 880"
+    },
+    {
+      "id": "coat51",
+      "label": "Coat 51",
+      "system": "eggs",
+      "when": "total_eggs >= 897"
+    },
+    {
+      "id": "coat52",
+      "label": "Coat 52",
+      "system": "eggs",
+      "when": "total_eggs >= 914"
+    },
+    {
+      "id": "coat53",
+      "label": "Coat 53",
+      "system": "eggs",
+      "when": "total_eggs >= 931"
+    },
+    {
+      "id": "coat54",
+      "label": "Coat 54",
+      "system": "eggs",
+      "when": "total_eggs >= 948"
+    },
+    {
+      "id": "coat55",
+      "label": "Coat 55",
+      "system": "eggs",
+      "when": "total_eggs >= 965"
+    },
+    {
+      "id": "coat56",
+      "label": "Coat 56",
+      "system": "eggs",
+      "when": "total_eggs >= 982"
+    },
+    {
+      "id": "coat57",
+      "label": "Coat 57",
+      "system": "eggs",
+      "when": "total_eggs >= 999"
+    },
+    {
+      "id": "coat58",
+      "label": "Coat 58",
+      "system": "eggs",
+      "when": "total_eggs >= 1016"
+    },
+    {
+      "id": "coat59",
+      "label": "Coat 59",
+      "system": "eggs",
+      "when": "total_eggs >= 1033"
+    },
+    {
+      "id": "coat60",
+      "label": "Coat 60",
+      "system": "eggs",
+      "when": "total_eggs >= 1050"
+    },
+    {
+      "id": "coat61",
+      "label": "Coat 61",
+      "system": "eggs",
+      "when": "total_eggs >= 1067"
+    },
+    {
+      "id": "coat62",
+      "label": "Coat 62",
+      "system": "eggs",
+      "when": "total_eggs >= 1084"
+    },
+    {
+      "id": "coat63",
+      "label": "Coat 63",
+      "system": "eggs",
+      "when": "total_eggs >= 1101"
+    },
+    {
+      "id": "coat64",
+      "label": "Coat 64",
+      "system": "eggs",
+      "when": "total_eggs >= 1118"
+    },
+    {
+      "id": "coat65",
+      "label": "Coat 65",
+      "system": "eggs",
+      "when": "total_eggs >= 1135"
+    },
+    {
+      "id": "coat66",
+      "label": "Coat 66",
+      "system": "eggs",
+      "when": "total_eggs >= 1152"
+    },
+    {
+      "id": "coat67",
+      "label": "Coat 67",
+      "system": "eggs",
+      "when": "total_eggs >= 1169"
+    },
+    {
+      "id": "coat68",
+      "label": "Coat 68",
+      "system": "eggs",
+      "when": "total_eggs >= 1186"
+    },
+    {
+      "id": "coat69",
+      "label": "Coat 69",
+      "system": "eggs",
+      "when": "total_eggs >= 1203"
+    },
+    {
+      "id": "coat70",
+      "label": "Coat 70",
+      "system": "eggs",
+      "when": "total_eggs >= 1220"
+    },
+    {
+      "id": "coat71",
+      "label": "Coat 71",
+      "system": "eggs",
+      "when": "total_eggs >= 1237"
+    },
+    {
+      "id": "coat72",
+      "label": "Coat 72",
+      "system": "eggs",
+      "when": "total_eggs >= 1254"
+    },
+    {
+      "id": "coat73",
+      "label": "Coat 73",
+      "system": "eggs",
+      "when": "total_eggs >= 1271"
+    },
+    {
+      "id": "coat74",
+      "label": "Coat 74",
+      "system": "eggs",
+      "when": "total_eggs >= 1288"
+    },
+    {
+      "id": "coat75",
+      "label": "Coat 75",
+      "system": "eggs",
+      "when": "total_eggs >= 1305"
+    },
+    {
+      "id": "coat76",
+      "label": "Coat 76",
+      "system": "eggs",
+      "when": "total_eggs >= 1322"
+    },
+    {
+      "id": "coat77",
+      "label": "Coat 77",
+      "system": "eggs",
+      "when": "total_eggs >= 1339"
+    },
+    {
+      "id": "coat78",
+      "label": "Coat 78",
+      "system": "eggs",
+      "when": "total_eggs >= 1356"
+    },
+    {
+      "id": "coat79",
+      "label": "Coat 79",
+      "system": "eggs",
+      "when": "total_eggs >= 1373"
+    },
+    {
+      "id": "birth1",
+      "label": "Star Birth 1",
+      "system": "starbirth",
+      "when": "births >= 1"
+    },
+    {
+      "id": "birth2",
+      "label": "Star Birth 2",
+      "system": "starbirth",
+      "when": "births >= 2"
+    },
+    {
+      "id": "birth3",
+      "label": "Star Birth 3",
+      "system": "starbirth",
+      "when": "births >= 3"
+    },
+    {
+      "id": "birth4",
+      "label": "Star Birth 4",
+      "system": "starbirth",
+      "when": "births >= 4"
+    },
+    {
+      "id": "birth5",
+      "label": "Star Birth 5",
+      "system": "starbirth",
+      "when": "births >= 5"
+    },
+    {
+      "id": "birth6",
+      "label": "Star Birth 6",
+      "system": "starbirth",
+      "when": "births >= 6"
+    },
+    {
+      "id": "birth7",
+      "label": "Star Birth 7",
+      "system": "starbirth",
+      "when": "births >= 7"
+    },
+    {
+      "id": "birth8",
+      "label": "Star Birth 8",
+      "system": "starbirth",
+      "when": "births >= 8"
+    },
+    {
+      "id": "birth9",
+      "label": "Star Birth 9",
+      "system": "starbirth",
+      "when": "births >= 9"
+    },
+    {
+      "id": "birth10",
+      "label": "Star Birth 10",
+      "system": "starbirth",
+      "when": "births >= 10"
+    },
+    {
+      "id": "birth11",
+      "label": "Star Birth 11",
+      "system": "starbirth",
+      "when": "births >= 11"
+    },
+    {
+      "id": "birth12",
+      "label": "Star Birth 12",
+      "system": "starbirth",
+      "when": "births >= 12"
+    },
+    {
+      "id": "birth13",
+      "label": "Star Birth 13",
+      "system": "starbirth",
+      "when": "births >= 13"
+    },
+    {
+      "id": "birth14",
+      "label": "Star Birth 14",
+      "system": "starbirth",
+      "when": "births >= 14"
+    },
+    {
+      "id": "birth15",
+      "label": "Star Birth 15",
+      "system": "starbirth",
+      "when": "births >= 15"
+    },
+    {
+      "id": "birth16",
+      "label": "Star Birth 16",
+      "system": "starbirth",
+      "when": "births >= 16"
+    },
+    {
+      "id": "birth17",
+      "label": "Star Birth 17",
+      "system": "starbirth",
+      "when": "births >= 17"
+    },
+    {
+      "id": "birth18",
+      "label": "Star Birth 18",
+      "system": "starbirth",
+      "when": "births >= 18"
+    },
+    {
+      "id": "birth19",
+      "label": "Star Birth 19",
+      "system": "starbirth",
+      "when": "births >= 19"
+    },
+    {
+      "id": "birth20",
+      "label": "Star Birth 20",
+      "system": "starbirth",
+      "when": "births >= 20"
+    },
+    {
+      "id": "birth21",
+      "label": "Star Birth 21",
+      "system": "starbirth",
+      "when": "births >= 21"
+    },
+    {
+      "id": "birth22",
+      "label": "Star Birth 22",
+      "system": "starbirth",
+      "when": "births >= 22"
+    },
+    {
+      "id": "birth23",
+      "label": "Star Birth 23",
+      "system": "starbirth",
+      "when": "births >= 23"
+    },
+    {
+      "id": "birth24",
+      "label": "Star Birth 24",
+      "system": "starbirth",
+      "when": "births >= 24"
+    },
+    {
+      "id": "birth25",
+      "label": "Star Birth 25",
+      "system": "starbirth",
+      "when": "births >= 25"
+    },
+    {
+      "id": "birth26",
+      "label": "Star Birth 26",
+      "system": "starbirth",
+      "when": "births >= 26"
+    },
+    {
+      "id": "birth27",
+      "label": "Star Birth 27",
+      "system": "starbirth",
+      "when": "births >= 27"
+    },
+    {
+      "id": "birth28",
+      "label": "Star Birth 28",
+      "system": "starbirth",
+      "when": "births >= 28"
+    },
+    {
+      "id": "birth29",
+      "label": "Star Birth 29",
+      "system": "starbirth",
+      "when": "births >= 29"
+    },
+    {
+      "id": "birth30",
+      "label": "Star Birth 30",
+      "system": "starbirth",
+      "when": "births >= 30"
+    },
+    {
+      "id": "birth31",
+      "label": "Star Birth 31",
+      "system": "starbirth",
+      "when": "births >= 31"
+    },
+    {
+      "id": "birth32",
+      "label": "Star Birth 32",
+      "system": "starbirth",
+      "when": "births >= 32"
+    },
+    {
+      "id": "birth33",
+      "label": "Star Birth 33",
+      "system": "starbirth",
+      "when": "births >= 33"
+    },
+    {
+      "id": "birth34",
+      "label": "Star Birth 34",
+      "system": "starbirth",
+      "when": "births >= 34"
+    },
+    {
+      "id": "birth35",
+      "label": "Star Birth 35",
+      "system": "starbirth",
+      "when": "births >= 35"
+    },
+    {
+      "id": "birth36",
+      "label": "Star Birth 36",
+      "system": "starbirth",
+      "when": "births >= 36"
+    },
+    {
+      "id": "birth37",
+      "label": "Star Birth 37",
+      "system": "starbirth",
+      "when": "births >= 37"
+    },
+    {
+      "id": "birth38",
+      "label": "Star Birth 38",
+      "system": "starbirth",
+      "when": "births >= 38"
+    },
+    {
+      "id": "birth39",
+      "label": "Star Birth 39",
+      "system": "starbirth",
+      "when": "births >= 39"
+    },
+    {
+      "id": "birth40",
+      "label": "Star Birth 40",
+      "system": "starbirth",
+      "when": "births >= 40"
+    },
+    {
+      "id": "birth41",
+      "label": "Star Birth 41",
+      "system": "starbirth",
+      "when": "births >= 41"
+    },
+    {
+      "id": "birth42",
+      "label": "Star Birth 42",
+      "system": "starbirth",
+      "when": "births >= 42"
+    },
+    {
+      "id": "birth43",
+      "label": "Star Birth 43",
+      "system": "starbirth",
+      "when": "births >= 43"
+    },
+    {
+      "id": "birth44",
+      "label": "Star Birth 44",
+      "system": "starbirth",
+      "when": "births >= 44"
+    },
+    {
+      "id": "birth45",
+      "label": "Star Birth 45",
+      "system": "starbirth",
+      "when": "births >= 45"
+    },
+    {
+      "id": "birth46",
+      "label": "Star Birth 46",
+      "system": "starbirth",
+      "when": "births >= 46"
+    },
+    {
+      "id": "birth47",
+      "label": "Star Birth 47",
+      "system": "starbirth",
+      "when": "births >= 47"
+    },
+    {
+      "id": "birth48",
+      "label": "Star Birth 48",
+      "system": "starbirth",
+      "when": "births >= 48"
+    },
+    {
+      "id": "birth49",
+      "label": "Star Birth 49",
+      "system": "starbirth",
+      "when": "births >= 49"
+    },
+    {
+      "id": "birth50",
+      "label": "Star Birth 50",
+      "system": "starbirth",
+      "when": "births >= 50"
+    },
+    {
+      "id": "birth51",
+      "label": "Star Birth 51",
+      "system": "starbirth",
+      "when": "births >= 51"
+    },
+    {
+      "id": "birth52",
+      "label": "Star Birth 52",
+      "system": "starbirth",
+      "when": "births >= 52"
+    },
+    {
+      "id": "birth53",
+      "label": "Star Birth 53",
+      "system": "starbirth",
+      "when": "births >= 53"
+    },
+    {
+      "id": "birth54",
+      "label": "Star Birth 54",
+      "system": "starbirth",
+      "when": "births >= 54"
+    },
+    {
+      "id": "birth55",
+      "label": "Star Birth 55",
+      "system": "starbirth",
+      "when": "births >= 55"
+    },
+    {
+      "id": "birth56",
+      "label": "Star Birth 56",
+      "system": "starbirth",
+      "when": "births >= 56"
+    },
+    {
+      "id": "birth57",
+      "label": "Star Birth 57",
+      "system": "starbirth",
+      "when": "births >= 57"
+    },
+    {
+      "id": "birth58",
+      "label": "Star Birth 58",
+      "system": "starbirth",
+      "when": "births >= 58"
+    },
+    {
+      "id": "birth59",
+      "label": "Star Birth 59",
+      "system": "starbirth",
+      "when": "births >= 59"
+    },
+    {
+      "id": "birth60",
+      "label": "Star Birth 60",
+      "system": "starbirth",
+      "when": "births >= 60"
+    },
+    {
+      "id": "family1",
+      "label": "Family rank 1",
+      "system": "pets",
+      "when": "total_eggs >= 9"
+    },
+    {
+      "id": "family2",
+      "label": "Family rank 2",
+      "system": "pets",
+      "when": "total_eggs >= 15"
+    },
+    {
+      "id": "family3",
+      "label": "Family rank 3",
+      "system": "pets",
+      "when": "total_eggs >= 22"
+    },
+    {
+      "id": "family4",
+      "label": "Family rank 4",
+      "system": "pets",
+      "when": "total_eggs >= 29"
+    },
+    {
+      "id": "family5",
+      "label": "Family rank 5",
+      "system": "pets",
+      "when": "total_eggs >= 37"
+    },
+    {
+      "id": "family6",
+      "label": "Family rank 6",
+      "system": "pets",
+      "when": "total_eggs >= 46"
+    },
+    {
+      "id": "family7",
+      "label": "Family rank 7",
+      "system": "pets",
+      "when": "total_eggs >= 56"
+    },
+    {
+      "id": "family8",
+      "label": "Family rank 8",
+      "system": "pets",
+      "when": "total_eggs >= 66"
+    },
+    {
+      "id": "family9",
+      "label": "Family rank 9",
+      "system": "pets",
+      "when": "total_eggs >= 77"
+    },
+    {
+      "id": "family10",
+      "label": "Family rank 10",
+      "system": "pets",
+      "when": "total_eggs >= 89"
+    },
+    {
+      "id": "family11",
+      "label": "Family rank 11",
+      "system": "pets",
+      "when": "total_eggs >= 101"
+    },
+    {
+      "id": "family12",
+      "label": "Family rank 12",
+      "system": "pets",
+      "when": "total_eggs >= 114"
+    },
+    {
+      "id": "family13",
+      "label": "Family rank 13",
+      "system": "pets",
+      "when": "total_eggs >= 128"
+    },
+    {
+      "id": "family14",
+      "label": "Family rank 14",
+      "system": "pets",
+      "when": "total_eggs >= 142"
+    },
+    {
+      "id": "family15",
+      "label": "Family rank 15",
+      "system": "pets",
+      "when": "total_eggs >= 157"
+    },
+    {
+      "id": "family16",
+      "label": "Family rank 16",
+      "system": "pets",
+      "when": "total_eggs >= 173"
+    },
+    {
+      "id": "family17",
+      "label": "Family rank 17",
+      "system": "pets",
+      "when": "total_eggs >= 190"
+    },
+    {
+      "id": "family18",
+      "label": "Family rank 18",
+      "system": "pets",
+      "when": "total_eggs >= 207"
+    },
+    {
+      "id": "family19",
+      "label": "Family rank 19",
+      "system": "pets",
+      "when": "total_eggs >= 225"
+    },
+    {
+      "id": "family20",
+      "label": "Family rank 20",
+      "system": "pets",
+      "when": "total_eggs >= 244"
+    },
+    {
+      "id": "family21",
+      "label": "Family rank 21",
+      "system": "pets",
+      "when": "total_eggs >= 263"
+    },
+    {
+      "id": "family22",
+      "label": "Family rank 22",
+      "system": "pets",
+      "when": "total_eggs >= 283"
+    },
+    {
+      "id": "family23",
+      "label": "Family rank 23",
+      "system": "pets",
+      "when": "total_eggs >= 304"
+    },
+    {
+      "id": "family24",
+      "label": "Family rank 24",
+      "system": "pets",
+      "when": "total_eggs >= 325"
+    },
+    {
+      "id": "family25",
+      "label": "Family rank 25",
+      "system": "pets",
+      "when": "total_eggs >= 347"
+    },
+    {
+      "id": "family26",
+      "label": "Family rank 26",
+      "system": "pets",
+      "when": "total_eggs >= 370"
+    },
+    {
+      "id": "family27",
+      "label": "Family rank 27",
+      "system": "pets",
+      "when": "total_eggs >= 394"
+    },
+    {
+      "id": "family28",
+      "label": "Family rank 28",
+      "system": "pets",
+      "when": "total_eggs >= 418"
+    },
+    {
+      "id": "family29",
+      "label": "Family rank 29",
+      "system": "pets",
+      "when": "total_eggs >= 443"
+    },
+    {
+      "id": "family30",
+      "label": "Family rank 30",
+      "system": "pets",
+      "when": "total_eggs >= 469"
+    },
+    {
+      "id": "family31",
+      "label": "Family rank 31",
+      "system": "pets",
+      "when": "total_eggs >= 495"
+    },
+    {
+      "id": "family32",
+      "label": "Family rank 32",
+      "system": "pets",
+      "when": "total_eggs >= 522"
+    },
+    {
+      "id": "family33",
+      "label": "Family rank 33",
+      "system": "pets",
+      "when": "total_eggs >= 550"
+    },
+    {
+      "id": "family34",
+      "label": "Family rank 34",
+      "system": "pets",
+      "when": "total_eggs >= 578"
+    },
+    {
+      "id": "family35",
+      "label": "Family rank 35",
+      "system": "pets",
+      "when": "total_eggs >= 607"
+    },
+    {
+      "id": "family36",
+      "label": "Family rank 36",
+      "system": "pets",
+      "when": "total_eggs >= 637"
+    },
+    {
+      "id": "family37",
+      "label": "Family rank 37",
+      "system": "pets",
+      "when": "total_eggs >= 668"
+    },
+    {
+      "id": "family38",
+      "label": "Family rank 38",
+      "system": "pets",
+      "when": "total_eggs >= 699"
+    },
+    {
+      "id": "family39",
+      "label": "Family rank 39",
+      "system": "pets",
+      "when": "total_eggs >= 731"
+    },
+    {
+      "id": "family40",
+      "label": "Family rank 40",
+      "system": "pets",
+      "when": "total_eggs >= 764"
+    },
+    {
+      "id": "family41",
+      "label": "Family rank 41",
+      "system": "pets",
+      "when": "total_eggs >= 797"
+    },
+    {
+      "id": "family42",
+      "label": "Family rank 42",
+      "system": "pets",
+      "when": "total_eggs >= 831"
+    },
+    {
+      "id": "family43",
+      "label": "Family rank 43",
+      "system": "pets",
+      "when": "total_eggs >= 866"
+    },
+    {
+      "id": "family44",
+      "label": "Family rank 44",
+      "system": "pets",
+      "when": "total_eggs >= 901"
+    },
+    {
+      "id": "family45",
+      "label": "Family rank 45",
+      "system": "pets",
+      "when": "total_eggs >= 937"
+    },
+    {
+      "id": "family46",
+      "label": "Family rank 46",
+      "system": "pets",
+      "when": "total_eggs >= 974"
+    },
+    {
+      "id": "family47",
+      "label": "Family rank 47",
+      "system": "pets",
+      "when": "total_eggs >= 1012"
+    },
+    {
+      "id": "family48",
+      "label": "Family rank 48",
+      "system": "pets",
+      "when": "total_eggs >= 1050"
+    },
+    {
+      "id": "family49",
+      "label": "Family rank 49",
+      "system": "pets",
+      "when": "total_eggs >= 1089"
+    },
+    {
+      "id": "family50",
+      "label": "Family rank 50",
+      "system": "pets",
+      "when": "total_eggs >= 1129"
+    },
+    {
+      "id": "family51",
+      "label": "Family rank 51",
+      "system": "pets",
+      "when": "total_eggs >= 1169"
+    },
+    {
+      "id": "family52",
+      "label": "Family rank 52",
+      "system": "pets",
+      "when": "total_eggs >= 1210"
+    },
+    {
+      "id": "family53",
+      "label": "Family rank 53",
+      "system": "pets",
+      "when": "total_eggs >= 1252"
+    },
+    {
+      "id": "family54",
+      "label": "Family rank 54",
+      "system": "pets",
+      "when": "total_eggs >= 1294"
+    },
+    {
+      "id": "family55",
+      "label": "Family rank 55",
+      "system": "pets",
+      "when": "total_eggs >= 1337"
+    },
+    {
+      "id": "family56",
+      "label": "Family rank 56",
+      "system": "pets",
+      "when": "total_eggs >= 1381"
+    },
+    {
+      "id": "family57",
+      "label": "Family rank 57",
+      "system": "pets",
+      "when": "total_eggs >= 1426"
+    },
+    {
+      "id": "family58",
+      "label": "Family rank 58",
+      "system": "pets",
+      "when": "total_eggs >= 1471"
+    },
+    {
+      "id": "family59",
+      "label": "Family rank 59",
+      "system": "pets",
+      "when": "total_eggs >= 1517"
+    }
+  ],
+  "offline": {
+    "rate": 1.0,
+    "cap_hours": 8
+  },
+  "targets": {
+    "persona": "regular",
+    "first_new_seconds": 60,
+    "session1_news": 8,
+    "max_gap_minutes": {
+      "first_hour": 6,
+      "to_10h": 30,
+      "later": 120
+    },
+    "wall_minutes": 25,
+    "content_hours": 25,
+    "beat_tolerance": 2.0,
+    "min_reset_minutes": 20
+  }
+}

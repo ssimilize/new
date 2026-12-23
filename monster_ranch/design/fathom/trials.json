@@ -1,0 +1,84 @@
+{
+  "items": [
+    {
+      "lens": "newcomer",
+      "at": "2026-12-23T06:13Z",
+      "hash": "c35a4b97cef3",
+      "findings": 12,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\new game ideas\\ideas\\monster_ranch\\trials\\newcomer.json"
+    },
+    {
+      "lens": "midgame",
+      "at": "2026-12-23T06:13Z",
+      "hash": "c35a4b97cef3",
+      "findings": 10,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\new game ideas\\ideas\\monster_ranch\\trials\\midgame.json"
+    },
+    {
+      "lens": "veteran",
+      "at": "2026-12-23T06:13Z",
+      "hash": "c35a4b97cef3",
+      "findings": 12,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\new game ideas\\ideas\\monster_ranch\\trials\\veteran.json"
+    },
+    {
+      "lens": "exploiter",
+      "at": "2026-12-23T06:13Z",
+      "hash": "c35a4b97cef3",
+      "findings": 12,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\new game ideas\\ideas\\monster_ranch\\trials\\exploiter.json"
+    },
+    {
+      "lens": "economist",
+      "at": "2026-12-23T06:13Z",
+      "hash": "c35a4b97cef3",
+      "findings": 11,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\new game ideas\\ideas\\monster_ranch\\trials\\economist.json"
+    },
+    {
+      "lens": "builder",
+      "at": "2026-12-23T06:13Z",
+      "hash": "c35a4b97cef3",
+      "findings": 12,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\new game ideas\\ideas\\monster_ranch\\trials\\builder.json"
+    },
+    {
+      "lens": "cutter",
+      "at": "2026-12-23T06:13Z",
+      "hash": "c35a4b97cef3",
+      "findings": 12,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\new game ideas\\ideas\\monster_ranch\\trials\\cutter.json"
+    },
+    {
+      "lens": "playtest-early",
+      "at": "2026-12-23T06:13Z",
+      "hash": "c35a4b97cef3",
+      "findings": 11,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\new game ideas\\ideas\\monster_ranch\\trials\\playtest-early.json"
+    },
+    {
+      "lens": "playtest-mid",
+      "at": "2026-12-23T06:13Z",
+      "hash": "c35a4b97cef3",
+      "findings": 11,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\new game ideas\\ideas\\monster_ranch\\trials\\playtest-mid.json"
+    },
+    {
+      "lens": "playtest-late",
+      "at": "2026-12-23T06:13Z",
+      "hash": "c35a4b97cef3",
+      "findings": 12,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\new game ideas\\ideas\\monster_ranch\\trials\\playtest-late.json"
+    }
+  ]
+}

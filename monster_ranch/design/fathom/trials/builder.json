@@ -1,0 +1,86 @@
+[
+  {
+    "severity": "block",
+    "where": "systems.seesaw.rules + economy.unlocks.swap_day",
+    "hole": "Nobody flies unless down >= 1.25 x up. With a 40 kg player, a pet of more than 32 and less than 50 kg can neither be flown by the player nor fly the player. Swap day unlocks at kg >= 40, the Baby form ends at 16 meals (40.1 kg), and the rules also say 'A 40 kg kitten onto you: 52 m', which the quarter rule forbids. The minute-6 moment does nothing, and a pet kept as a full Baby is stuck.",
+    "question": "What happens to a pair whose weights are within 25% of each other, above all a 40 kg pet and the 40 kg player?",
+    "suggest": "Keep the rule, make the player 30 kg or unlock swap day at 18 meals (53 kg), and rewrite every worked number from that."
+  },
+  {
+    "severity": "block",
+    "where": "systems.flight.rules (glide) + verbs.minute_one",
+    "hole": "Sink is 9 m/s and a dive 5 x that (45 m/s), so the fastest way down from the Moon (5,400 m) takes 120 s. Minute one dives home in 9 s, the rule says 1,250 m in 22 s (needs 57 m/s), and a flight is meant to take 45 to 80 s. There is no brake sink, no horizontal glide speed and no distance to the ranch or islands, so 'too heavy to reach the ranch' cannot be computed.",
+    "question": "What are the sideways speed, dive speed and brake speed, and how far from the pad does a glide start at each height?",
+    "suggest": "Make dive speed scale with altitude so every descent lasts 8 to 25 s, and state one horizontal speed and one brake sink."
+  },
+  {
+    "severity": "block",
+    "where": "systems.flight.rules (climb, rings, stars, hazards)",
+    "hole": "The server cannot deal or check a flight: no side speed (only '+25%' of it), ring radius or placement, star count or placement, fork layout, hazard size or speed, report rate, camera, or whether the 60 m shaft is 1D or 2D. 'A flight's stars' is the pay unit for shifts, visitors, Big Mama and the bell and has no value. One ring per 0.9 s over a 9 to 21 s climb is 10 to 23 rings, so the 25% cap is out of reach below the Moon and the chain-30 Fever never happens. 'Mastered' worlds that shorten the climb are not defined.",
+    "question": "What is the exact ring and star layout of one climb (count, spacing, radius, side speed, stars), as numbers per world?",
+    "suggest": "Write a flight table per world: climb seconds, side speed in m/s, ring count and radius, max sideways step between rings, star count, and derive the 25% cap and Fever thresholds from it."
+  },
+  {
+    "severity": "block",
+    "where": "economy.defs vs systems.seesaw/growth/eggs",
+    "hole": "The simulated game is not the designed one. It uses down = kg x (1 + 0.6 x (team-1)), up = 40 + 8 per crew with no craft weight, pet kg multiplied by (1 + 0.2 x lines), an extra height factor 1.05 + 0.01 wings + 0.02 shakes, one shared pet for all meals, and eggs as money that buys lines. Crafts cost 700 x 5.5^n coins in economy and nothing in systems. Titan meals are 1.09^n in systems and 1.085^n in economy. So the pacing in REPORT.md proves nothing about these rules.",
+    "question": "Which formulas are the law for height, pet weight, craft price and meal price?",
+    "suggest": "Make systems.json state the full formulas and re-run the sim with real crew, craft and line odds."
+  },
+  {
+    "severity": "block",
+    "where": "verbs.verbs (missing inputs and screens)",
+    "hole": "Only feed, launch, steer, trick and carry exist. There is no input or screen to put a pet on an end, pick crew, order the jumpers, load a craft, serve a feast, buy plank, wings, sling or board, assign pens and shifts, use the Remaker, read the book, spend flakes or choose a sky rule. The 'who flies' decision has no control, and pillar 'sky' forbids deep menus.",
+    "question": "By what touch does the player choose who jumps, who flies, in what order, and with which craft?",
+    "suggest": "Tap a pet to send it to either end in tap order, tap the craft shed on the plank, and give each purchase one world station with a single panel."
+  },
+  {
+    "severity": "block",
+    "where": "systems.seesaw.rules (team and grade)",
+    "hole": "Jumpers land one after another, but it is not said when the flyer leaves (first impact, each impact, last), whether 'down' is summed once, how crew grades combine with the craft, or how friends join the beat. The 0.08 s Perfect window has no owner: the server cannot time an 80 ms tap over a phone's ping, and no tolerance or client-report check is given.",
+    "question": "In a four-jumper launch, what does each impact do, and does the server or the client judge the tap?",
+    "suggest": "Height is computed once after the last impact from summed weight and average grade; the client judges taps against a server start time and the server accepts any grade since it is worth at most 15%."
+  },
+  {
+    "severity": "block",
+    "where": "systems.ranch.rules (earnings)",
+    "hole": "'0.014 x (0.5 + 0.5 x pens) x kg^0.5, summed over pens by the simulator as one herd' cannot be coded: summing over pens and also multiplying by the pen count counts pens twice. It is not said whether 'pens' is a level or a number of pens, how many pets fit in one, or whether the 15 bought pens hold 36 lines.",
+    "question": "What is one pet's coins per second, what does a pen level add, and how many pets can earn at once?",
+    "suggest": "One pet per pen, income = sum of 0.014 x kg^0.5 over penned pets, pen level = number of pens."
+  },
+  {
+    "severity": "block",
+    "where": "systems.globe.rules",
+    "hole": "'Kept: every pet' conflicts with the old ranch living in the globe 'with its pets', three keepsakes coming along and others 'called out' as babies. It is not said what weight and form a kept pet has after a shake, whether feasts must be paid again, which pet is the 'star launcher', or what economy's 'meal_baby keeps min(16, 2 x tree)' means in play. The save shape depends on this.",
+    "question": "After a shake, where is each pet, at what kilograms and form, and what must be paid again?",
+    "suggest": "All pets stay in one owned list as 0-meal babies with a record weight, feasts are free up to the record form, and globes are display snapshots only."
+  },
+  {
+    "severity": "block",
+    "where": "systems.eggs + systems.worlds (nests, islands)",
+    "hole": "No island count, position, size or access per world; no eggs per nest, which sizes appear, refill rule, moment the line is rolled, nest capacity or hatch step for more than one egg. Five of eight door weights are missing. A world opens when the 'ruler' reaches its floor: it is not said if that is the predicted height or the height actually flown with rings and grade.",
+    "question": "What is on each island of one world, and when exactly are egg size, line and world access decided?",
+    "suggest": "Define one world as a table (islands with position, nest sizes, refill per landing), roll the line at pickup on the server, and open worlds on height actually flown."
+  },
+  {
+    "severity": "warn",
+    "where": "core.risks + systems.worlds/ranch/eggs (riskiest build)",
+    "hole": "Riskiest build: a server-checked steered flight through nine streamed art styles on a 2 GB phone. Minute one needs all nine in one 25 s flight, while the test covers only three and its fallback builds one at a time. No test covers flight validation under lag. Also unbounded: up to 360 family babies plus kept twins on the meadow, live pets inside every globe, giants near 90 studs, about 36 lines x forms x 9 coats of art, and no metres-to-studs scale.",
+    "question": "What is drawn in the first flight and on a full late ranch, with hard caps and a metres-to-studs scale?",
+    "suggest": "Add a kill test for the nine-world first flight on the weak phone, fake altitude with a scrolling shaft, and cap visible pets at about 20."
+  },
+  {
+    "severity": "warn",
+    "where": "content.sets",
+    "hole": "Rows are samples: 3 of 36 lines, 4 of 12 tricks, 5 of 8 sky rules, 3 of 24 tree powers, 3 of 12 trainers, no sticker pages (24 for 36 lines), no coat flight or fall data per form. Boss beat and damage and the arena's move values and bell height have no numbers at all.",
+    "question": "Who writes the full rows, and which of them does the first playable need?",
+    "suggest": "Complete the Toon and Jelly lines, their tricks and the first sky rule now, and mark the rest as due by a named milestone."
+  },
+  {
+    "severity": "warn",
+    "where": "systems.*.owns",
+    "hole": "No system owns coins, although flight, ranch, together and globe write them and seesaw, growth, eggs, ranch and worlds spend them. Materials are 'owned' by worlds but spent elsewhere, bond is owned by growth but paid by flight, ranch and together, crew seats sit in flight and team places in seesaw, and globe resets state belonging to five others.",
+    "question": "Which module is the only writer of coins, materials, bond and pet records, and what does the save look like?",
+    "suggest": "Add a wallet and a pet roster system that own all balances and records, and give every system a reset-on-shake hook."
+  }
+]

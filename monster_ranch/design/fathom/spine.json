@@ -1,0 +1,660 @@
+{
+  "acts": [
+    {
+      "id": "tiny",
+      "name": "Tiny Friend",
+      "from": "0s",
+      "to": "15m",
+      "question": "Can she really throw me up there one day?",
+      "play_changes": "One kitten eats every star; each flight is a little higher, and a second pet on the player's back brings the first trick."
+    },
+    {
+      "id": "plank",
+      "name": "The Crowded Plank",
+      "from": "15m",
+      "to": "90m",
+      "question": "Who jumps and who flies along?",
+      "play_changes": "Two and three jumpers make a rhythm, two crew pets make duets, and the nest is chosen on the way down instead of taken."
+    },
+    {
+      "id": "stack",
+      "name": "Top of the Stack",
+      "from": "90m",
+      "to": "6h",
+      "question": "What does the last world look like, and does it end there?",
+      "play_changes": "Weather, wishes and pages pull the player back into low worlds while the plank pushes up: each flight has two goals to choose from."
+    },
+    {
+      "id": "stars",
+      "name": "Stars Are Born",
+      "from": "6h",
+      "to": "12h",
+      "question": "Can I let her go?",
+      "play_changes": "For the first time a giant leaves: the light end carries a pet, the others must outweigh her, and appetite counts more than weight."
+    },
+    {
+      "id": "deep",
+      "name": "Deep Sky",
+      "from": "12h",
+      "to": "60h",
+      "question": "How far does the sky go?",
+      "play_changes": "Every zone bends one rule of steering, births roll through a team of six, and the weekly course measures pure skill."
+    }
+  ],
+  "beats": [
+    {
+      "id": "first_flight",
+      "at": "45s",
+      "act": "tiny",
+      "doing": "Tap for Big Mama, steer through nine worlds, dive home with an egg, tap it open.",
+      "goals": {
+        "now": "Open the wobbling egg.",
+        "session": "Make the kitten bigger.",
+        "long": "Get back up to the Moon with her."
+      },
+      "new": [
+        "kitten",
+        "set_worlds",
+        "eggs"
+      ],
+      "brings": [
+        "kitten",
+        "the nine worlds",
+        "the first egg"
+      ],
+      "friction": "None: the first flight cannot fail.",
+      "decision": "Which rings to swing through.",
+      "feeling": "Awe, then tenderness.",
+      "marker": "kitten"
+    },
+    {
+      "id": "own_jump",
+      "at": "80s",
+      "act": "tiny",
+      "doing": "Pour 90 stars into the kitten and let her jump: 50 metres.",
+      "goals": {
+        "now": "See how high she can throw me.",
+        "session": "Reach the flag at 100 m.",
+        "long": "A kitten as big as Big Mama."
+      },
+      "new": [
+        "feed",
+        "flight"
+      ],
+      "brings": [
+        "feeding",
+        "the ruler and its flag"
+      ],
+      "friction": "She weighs less than you do.",
+      "decision": "Pour everything or keep some stars: the flag shows both.",
+      "feeling": "Laughing at the small hop.",
+      "marker": "n_flight >= 1"
+    },
+    {
+      "id": "second_pet",
+      "at": "3m",
+      "act": "tiny",
+      "doing": "Hatch the second line, put her on your back and use her trick on the next climb.",
+      "goals": {
+        "now": "Try the new button.",
+        "session": "Find a third line in this nest.",
+        "long": "Fill the page of Toon Meadows."
+      },
+      "new": [
+        "seat1",
+        "set_tricks",
+        "pets"
+      ],
+      "brings": [
+        "crew seat",
+        "tricks",
+        "pages"
+      ],
+      "friction": "Commons come first; the uncommon needs a few eggs.",
+      "decision": "Who jumps and who flies along.",
+      "feeling": "Curiosity.",
+      "marker": "seat1"
+    },
+    {
+      "id": "jelly",
+      "at": "7m",
+      "act": "tiny",
+      "doing": "Cross 100 m with the last ring of a climb.",
+      "goals": {
+        "now": "Bounce off a jelly wall into the star line.",
+        "session": "Buy the second place on the plank.",
+        "long": "See all nine worlds for real."
+      },
+      "new": [
+        "world_lagoon",
+        "trick",
+        "pick",
+        "great"
+      ],
+      "brings": [
+        "Jelly Lagoon",
+        "bouncing walls",
+        "the nest ladder",
+        "the Great Launch"
+      ],
+      "friction": "Walls throw you off the ring line.",
+      "decision": "Egg from the new nest or the third line of the old one.",
+      "feeling": "Arrival.",
+      "marker": "world_lagoon"
+    },
+    {
+      "id": "two_jumpers",
+      "at": "9m",
+      "act": "tiny",
+      "doing": "Tap two landings in a row for a Full Beat.",
+      "goals": {
+        "now": "Hit both beats.",
+        "session": "Bring the second jumper up to the first.",
+        "long": "A plank full of giants."
+      },
+      "new": [
+        "place2",
+        "launch",
+        "wishes"
+      ],
+      "brings": [
+        "second place",
+        "Full Beat",
+        "wishes"
+      ],
+      "friction": "Two fall times instead of one.",
+      "decision": "Which pet gets the place, and in which order they jump.",
+      "feeling": "Rhythm.",
+      "marker": "place2"
+    },
+    {
+      "id": "teen",
+      "at": "11m",
+      "act": "tiny",
+      "doing": "Pour until the kitten passes 100 kg and bursts into her next form.",
+      "goals": {
+        "now": "Watch her evolve.",
+        "session": "Get the second jumper there too.",
+        "long": "See what an Adult looks like."
+      },
+      "new": [
+        "teen",
+        "family1"
+      ],
+      "brings": [
+        "Teen form",
+        "trick strength 2",
+        "faster steps on the ramp"
+      ],
+      "friction": "The last kilograms cost the most.",
+      "decision": "Feed the one near the form or the lighter one.",
+      "feeling": "Pride.",
+      "marker": "teen"
+    },
+    {
+      "id": "clay",
+      "at": "17m",
+      "act": "plank",
+      "doing": "Dodge falling clay by its shadow and land with an egg of middle size.",
+      "goals": {
+        "now": "Read the shadows.",
+        "session": "Save 600 stars for the second crew seat.",
+        "long": "The Moon is six worlds away."
+      },
+      "new": [
+        "world_canyon",
+        "weather"
+      ],
+      "brings": [
+        "Clay Canyon",
+        "falling lumps",
+        "middle eggs",
+        "weather"
+      ],
+      "friction": "Lumps fall onto the richest star line.",
+      "decision": "Safe line or rich line.",
+      "feeling": "Alertness.",
+      "marker": "world_canyon"
+    },
+    {
+      "id": "duet",
+      "at": "22m",
+      "act": "plank",
+      "doing": "Fire two tricks within two seconds and see them join.",
+      "goals": {
+        "now": "Try all pairs you have.",
+        "session": "Find a pair for the ring line and one for the stars.",
+        "long": "All twelve tricks."
+      },
+      "new": [
+        "seat2",
+        "duets"
+      ],
+      "brings": [
+        "second seat",
+        "duets"
+      ],
+      "friction": "A second pet on the back costs 10% height.",
+      "decision": "Three on board for stars or alone for height.",
+      "feeling": "Playful cleverness.",
+      "marker": "seat2"
+    },
+    {
+      "id": "first_coat",
+      "at": "31m",
+      "act": "plank",
+      "doing": "Hold the egg inside a thundercloud for a second and a half on the way down.",
+      "goals": {
+        "now": "Reach the cell before it drifts off.",
+        "session": "Hatch the charged egg.",
+        "long": "A book full of coats."
+      },
+      "new": [
+        "coat1",
+        "set_coats"
+      ],
+      "brings": [
+        "charged coats",
+        "the sky forecast"
+      ],
+      "friction": "The cell lies beside the glow rings.",
+      "decision": "Better odds or a sure coat.",
+      "feeling": "Mischief.",
+      "marker": "coat1"
+    },
+    {
+      "id": "plush",
+      "at": "42m",
+      "act": "plank",
+      "doing": "Slip through yarn and buy the third place.",
+      "goals": {
+        "now": "Untangle and find the ring line again.",
+        "session": "A Full Beat with three.",
+        "long": "A legendary line."
+      },
+      "new": [
+        "world_hills",
+        "place3",
+        "weekly"
+      ],
+      "brings": [
+        "Plush Hills",
+        "yarn that slows",
+        "third place",
+        "the weekly course"
+      ],
+      "friction": "Tangled steering for one second.",
+      "decision": "Third jumper from the bench or a newborn with a swapped bowl.",
+      "feeling": "Momentum.",
+      "marker": "world_hills"
+    },
+    {
+      "id": "adult",
+      "at": "60m",
+      "act": "plank",
+      "doing": "Watch the first Adult climb out of her Teen skin and walk past the fence instead of through it.",
+      "goals": {
+        "now": "Jump with her once.",
+        "session": "Three Adults on the plank.",
+        "long": "Mega."
+      },
+      "new": [
+        "adult"
+      ],
+      "brings": [
+        "Adult form",
+        "trick strength 3",
+        "the ground hops when she walks"
+      ],
+      "friction": "Each kilogram costs more than the last.",
+      "decision": "One Adult quickly or three slowly.",
+      "feeling": "Size.",
+      "marker": "adult"
+    },
+    {
+      "id": "foil",
+      "at": "65m",
+      "act": "plank",
+      "doing": "Let a bolt jump between foil balloons and bring home the first big egg.",
+      "goals": {
+        "now": "Pop a row of balloons.",
+        "session": "Third crew seat for 30,000 stars.",
+        "long": "The black hole trick."
+      },
+      "new": [
+        "world_fair",
+        "statue"
+      ],
+      "brings": [
+        "Foil Fair",
+        "static balloons",
+        "big eggs"
+      ],
+      "friction": "A touched balloon passes its shock to the next one.",
+      "decision": "Through the balloons for stars or around them for the chain.",
+      "feeling": "Sparkle.",
+      "marker": "world_fair"
+    },
+    {
+      "id": "three_tricks",
+      "at": "100m",
+      "act": "stack",
+      "doing": "Chain three tricks over one Fever.",
+      "goals": {
+        "now": "Keep Fever alive for ten seconds.",
+        "session": "Teen forms for all crew pets.",
+        "long": "Strength 4."
+      },
+      "new": [
+        "seat3"
+      ],
+      "brings": [
+        "third seat"
+      ],
+      "friction": "15 kg in the air cost 27% height.",
+      "decision": "Which three of the twelve tricks fit together.",
+      "feeling": "Mastery begins.",
+      "marker": "seat3"
+    },
+    {
+      "id": "painted",
+      "at": "1.6h",
+      "act": "stack",
+      "doing": "Fly by sound while paint covers half of the picture.",
+      "goals": {
+        "now": "Remember the ring line behind the blot.",
+        "session": "Fourth place on the plank.",
+        "long": "Four Adults."
+      },
+      "new": [
+        "world_forest"
+      ],
+      "brings": [
+        "Painted Forest",
+        "paint blots"
+      ],
+      "friction": "Two seconds without sight.",
+      "decision": "Slow trick to see again or trust the notes.",
+      "feeling": "Trust in the music.",
+      "marker": "world_forest"
+    },
+    {
+      "id": "four_jumpers",
+      "at": "2.2h",
+      "act": "stack",
+      "doing": "Tap four landings of four different bodies.",
+      "goals": {
+        "now": "Find an order that feels right.",
+        "session": "First legendary.",
+        "long": "A page of legendaries."
+      },
+      "new": [
+        "place4"
+      ],
+      "brings": [
+        "fourth place"
+      ],
+      "friction": "Four fall times in two and a half seconds.",
+      "decision": "Easy rhythm or more shine.",
+      "feeling": "Flow.",
+      "marker": "place4"
+    },
+    {
+      "id": "film",
+      "at": "2.7h",
+      "act": "stack",
+      "doing": "Steer through black and white with frames missing, and find a giant egg.",
+      "goals": {
+        "now": "Count the beat when the picture stutters.",
+        "session": "Complete the third page.",
+        "long": "A Mega."
+      },
+      "new": [
+        "world_city"
+      ],
+      "brings": [
+        "Film City",
+        "missing frames",
+        "giant eggs"
+      ],
+      "friction": "Rings are seen only twelve times a second.",
+      "decision": "Giant egg from a low nest or this one.",
+      "feeling": "Cool.",
+      "marker": "world_city"
+    },
+    {
+      "id": "mega",
+      "at": "3.0h",
+      "act": "stack",
+      "doing": "Pour a whole night's pile into one Adult and step back.",
+      "goals": {
+        "now": "Ten thousand kilograms.",
+        "session": "All four at Mega.",
+        "long": "What comes after Mega?"
+      },
+      "new": [
+        "mega"
+      ],
+      "brings": [
+        "Mega form",
+        "trick strength 4"
+      ],
+      "friction": "Ten times the weight for twenty-one times the stars.",
+      "decision": "One Mega now or everybody evenly.",
+      "feeling": "Triumph.",
+      "marker": "mega"
+    },
+    {
+      "id": "fluff",
+      "at": "3.8h",
+      "act": "stack",
+      "doing": "Shake off sticky fluff balls in strong wind.",
+      "goals": {
+        "now": "Keep the body small and quick.",
+        "session": "See the edge of space.",
+        "long": "The Moon is next."
+      },
+      "new": [
+        "world_peaks"
+      ],
+      "brings": [
+        "Fluff Peaks",
+        "sticky puffs",
+        "wind"
+      ],
+      "friction": "Every puff makes the body wider.",
+      "decision": "Through the puffs for stars or clean for rings.",
+      "feeling": "Height.",
+      "marker": "world_peaks"
+    },
+    {
+      "id": "moon",
+      "at": "6.3h",
+      "act": "stack",
+      "doing": "Reach the place Big Mama threw you in the first minute, on the back of your own team.",
+      "goals": {
+        "now": "Touch the light at the top.",
+        "session": "Look for what glows above it.",
+        "long": "Constellations with my pets' names."
+      },
+      "new": [
+        "world_moon",
+        "starbirth"
+      ],
+      "brings": [
+        "The Moon",
+        "drifting steering",
+        "the constellations"
+      ],
+      "friction": "Low gravity: the body drifts on after the thumb stops.",
+      "decision": "Home with a Moon egg or up again at once.",
+      "feeling": "A circle closes.",
+      "marker": "world_moon"
+    },
+    {
+      "id": "first_birth",
+      "at": "7h",
+      "act": "stars",
+      "doing": "Put the kitten of minute one on the light end; the others jump and she becomes a constellation.",
+      "goals": {
+        "now": "Hatch the star egg.",
+        "session": "Grow her back within the evening.",
+        "long": "Her second star."
+      },
+      "new": [
+        "star_birth",
+        "birth1"
+      ],
+      "brings": [
+        "Star Birth",
+        "star ranks",
+        "star coats"
+      ],
+      "friction": "The next flights are a third to a half lower.",
+      "decision": "Now or after the next record.",
+      "feeling": "Goodbye and hello in one minute.",
+      "marker": "births >= 1"
+    },
+    {
+      "id": "deep_one",
+      "at": "11.5h",
+      "act": "stars",
+      "doing": "Fly the first zone above the Moon: night, and only the lamp on your scarf shows the rings.",
+      "goals": {
+        "now": "Follow the light cone.",
+        "session": "Buy the fifth place.",
+        "long": "Bronze in all eight sky rules."
+      },
+      "new": [
+        "deep1",
+        "set_rules"
+      ],
+      "brings": [
+        "Deep Sky",
+        "sky rules",
+        "Night Sky"
+      ],
+      "friction": "Half the usual sight.",
+      "decision": "Slow and rich or fast and high.",
+      "feeling": "Silence and wonder.",
+      "marker": "deep1"
+    },
+    {
+      "id": "fifth_place",
+      "at": "13h",
+      "act": "deep",
+      "doing": "Rebuild the order for five bodies and swap a legendary into the giant's bowl.",
+      "goals": {
+        "now": "Full Beat with five.",
+        "session": "Second Star Birth of the evening.",
+        "long": "A team of legendaries."
+      },
+      "new": [
+        "place5"
+      ],
+      "brings": [
+        "fifth place"
+      ],
+      "friction": "Thirty million stars.",
+      "decision": "Newborn with four times the appetite or the old hand.",
+      "feeling": "Command.",
+      "marker": "place5"
+    },
+    {
+      "id": "deep_two",
+      "at": "16h",
+      "act": "deep",
+      "doing": "Steer with left and right exchanged under a hanging world.",
+      "goals": {
+        "now": "Get through one phrase clean.",
+        "session": "Silver in this rule.",
+        "long": "All eight rules."
+      },
+      "new": [
+        "deep2"
+      ],
+      "brings": [
+        "Upside Down"
+      ],
+      "friction": "The hands have to learn again.",
+      "decision": "Practise here or earn below.",
+      "feeling": "Being a beginner again.",
+      "marker": "deep2"
+    },
+    {
+      "id": "deep_three",
+      "at": "20h",
+      "act": "deep",
+      "doing": "Push through thick air with a crew chosen only for this zone.",
+      "goals": {
+        "now": "Find three tricks that work here.",
+        "session": "Complete the last page.",
+        "long": "Six on the plank."
+      },
+      "new": [
+        "deep3"
+      ],
+      "brings": [
+        "Heavy Air"
+      ],
+      "friction": "The body answers late.",
+      "decision": "Fewer pets for speed or more for stars.",
+      "feeling": "Craft.",
+      "marker": "deep3"
+    },
+    {
+      "id": "sixth_place",
+      "at": "24h",
+      "act": "deep",
+      "doing": "Stack six giants on one end of a plank.",
+      "goals": {
+        "now": "Hear the plank creak.",
+        "session": "Full Beat with six.",
+        "long": "Constellations for all six."
+      },
+      "new": [
+        "place6"
+      ],
+      "brings": [
+        "sixth place"
+      ],
+      "friction": "Three billion stars.",
+      "decision": "Whose bowl stands in the sixth place.",
+      "feeling": "Absurd joy.",
+      "marker": "place6"
+    },
+    {
+      "id": "deep_four",
+      "at": "27h",
+      "act": "deep",
+      "doing": "Weave between columns of lightning that announce themselves with a glow, and bring a charged egg home from every dive.",
+      "goals": {
+        "now": "One clean phrase through the columns.",
+        "session": "Three new coats tonight.",
+        "long": "No Ceiling is the next zone."
+      },
+      "new": [
+        "deep4"
+      ],
+      "brings": [
+        "Storm Season",
+        "a charged egg on every dive"
+      ],
+      "friction": "The columns stand on the richest line.",
+      "decision": "Through the storm for stars or around it for the chain.",
+      "feeling": "Trance.",
+      "marker": "deep4"
+    }
+  ],
+  "endgame": {
+    "what": "At hour 50 the player runs a team of six with star ranks of 3 to 6, stands in the tenth to fifteenth zone of Deep Sky and knows by the weather which nest to visit.",
+    "loop": "A zone every three to five hours; in between one or two Star Births, two or three missing coats a day, the last legendaries and family ranks, sky rule medals and the weekly course.",
+    "reset": "There is no reset of the ranch. One pet at a time leaves for the stars: her kilograms start again, everything else stays, and she eats four times as well.",
+    "why_stay": "Every birth adds a constellation with a name; every zone shows a known world in new colours under another rule; the weekly course and the Great Launch do not care how heavy anybody is."
+  },
+  "returns": {
+    "next_session": "A pile of stars as high as the hours away, burst by running into it, and usually a form or a world within reach right after pouring it.",
+    "next_day": "Big Mama is awake for one jump a world above your best, six flights have morning wind, and three pets have new wishes.",
+    "next_week": "A new weekly course from Saturday 15:00 UTC, another weather calendar, and friends' names hanging higher in your sky."
+  }
+}

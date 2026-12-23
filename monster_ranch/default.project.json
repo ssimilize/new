@@ -47,7 +47,7 @@
 				"$className": "Part",
 				"$properties": {
 					"Anchored": true,
-					"Size": [512, 4, 512],
+					"Size": [2048, 4, 2048],
 					"CFrame": {
 						"CFrame": {
 							"position": [0, -2, 0],

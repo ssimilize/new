@@ -32,7 +32,7 @@ Layout.BootClient = "boot/client"
 
 -- The only geometry a server has: the client builds the world, a character still needs to stand on
 -- something. Its top is at height 0.
-Layout.Ground = { Size = { 512, 4, 512 }, Position = { 0, -2, 0 } }
+Layout.Ground = { Size = { 2048, 4, 2048 }, Position = { 0, -2, 0 } }
 
 function Layout.pascal(id: string): string
 	local name = string.gsub("_" .. id, "[_%-]+(%w)", string.upper)

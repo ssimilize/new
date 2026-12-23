@@ -1,0 +1,949 @@
+{
+  "systems": [
+    {
+      "id": "pets",
+      "name": "Pets and their bowls",
+      "moscow": "must",
+      "points": 8,
+      "pillar": "bodies",
+      "purpose": "The player pours stars into pets and watches kilograms turn into a bigger body, a new form and a stronger trick.",
+      "owns": [
+        "the star jar",
+        "each pet's stars eaten, star rank, family and name",
+        "which pets jump, in which order, and which fly along",
+        "bowl swaps",
+        "forms and evolutions"
+      ],
+      "rules": [
+        {
+          "when": "an egg hatches a line the player does not own",
+          "then": "one pet of that line moves in; there is never a second one of the same line",
+          "numbers": "36 lines, so 36 pets at most; every newborn weighs 20 kg, half as much as the player."
+        },
+        {
+          "when": "stars are poured into a pet",
+          "then": "her weight rises at once and for good",
+          "numbers": "kg = 20 x (1 + eaten x 4^rank / 64)^0.75. From 20 kg: 90 stars make 39 kg, 480 make 100 kg, 11,700 make 1 t, 254,000 make 10 t, 5.5 million make 100 t."
+        },
+        {
+          "when": "her weight passes 100 kg, 1,000 kg and 10,000 kg",
+          "then": "she evolves into Teen, Adult and Mega: a new body and her trick one strength higher",
+          "numbers": "three evolutions, strength 1 to 4; the show lasts 6 seconds the first time a line does it and 2 seconds after that."
+        },
+        {
+          "when": "an egg holds a line that already lives here",
+          "then": "the twin joins her sister's family and trots behind her; each family rank adds the line's shine once more",
+          "numbers": "ranks at 1, 3, 7, 15 and 31 twins. Shine: common 2%, uncommon 5%, rare 12%, legendary 30%, times 1 + rank."
+        },
+        {
+          "when": "a flight starts",
+          "then": "the shine of every pet that jumps or flies along is added up and multiplies all stars of that flight",
+          "numbers": "a full team of 9 pets: +18% with nine plain commons, +1,620% with nine legendaries of rank 5."
+        },
+        {
+          "when": "two pets swap bowls",
+          "then": "they trade everything they have eaten and their star ranks; each keeps her name, family, coats and look",
+          "numbers": "free, any time on the ranch, as often as wanted; a newborn legendary becomes the giant within one second."
+        },
+        {
+          "when": "a body is drawn",
+          "then": "its height follows its weight",
+          "numbers": "2 studs x (kg / 20)^(1/3) up to 100 t (34 studs, seven times the player), above that 34 x (kg / 100 t)^0.08."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Who eats?",
+          "frequency": "after every flight",
+          "options": [
+            {
+              "choice": "The lightest jumper",
+              "best_when": "The next world is a few metres away: the lightest body gives the most kilograms per star.",
+              "cost": "Her trick and form stay behind the others'."
+            },
+            {
+              "choice": "The one closest to her next form",
+              "best_when": "She flies along and her trick is at strength 2: one more strength is a longer trick on every flight.",
+              "cost": "Up to half the height the same stars would have bought."
+            }
+          ]
+        },
+        {
+          "question": "Which of the 36 stand on the plank?",
+          "frequency": "after a new line or a family rank",
+          "options": [
+            {
+              "choice": "The ones with the most shine",
+              "best_when": "Stars are what is missing: shine multiplies everything that is caught.",
+              "cost": "Their fall times may make a hard rhythm."
+            },
+            {
+              "choice": "The ones with the easiest rhythm",
+              "best_when": "Height is what is missing tonight: a full beat of Perfects is 15% more height.",
+              "cost": "A few percent of the stars."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "One kitten eats everything, and every flight she is visibly bigger.",
+        "mid": "Two to four jumpers and two crew pets share the jar; new lines take over bowls of old ones the moment they shine more.",
+        "late": "Pets with star ranks eat 4, 16 or 64 times as well; the player steers which giant is next to leave for the stars and keeps the others heavy enough."
+      },
+      "mastery": "Reads the ruler before pouring, keeps the bowls where shine and rhythm are best, and never has a star-ready giant waiting for the others.",
+      "fail_states": "Stars in the wrong pet cost nothing for long: the ruler shows the lower flag at once and a bowl swap moves every kilogram.",
+      "exploits": [
+        {
+          "abuse": "Feed a pet with a high star rank and swap the cheap kilograms to all the others.",
+          "counter": "A swap trades both bowls whole, rank included: there are never more kilograms or ranks than before, only elsewhere."
+        },
+        {
+          "abuse": "Pass kilograms to another account.",
+          "counter": "Nothing that was eaten can leave the ranch; a gift between players is always an egg."
+        }
+      ]
+    },
+    {
+      "id": "seesaw",
+      "name": "The Seesaw",
+      "moscow": "must",
+      "points": 8,
+      "pillar": "weight",
+      "purpose": "The player sends pets up the ramp and taps on every landing; the lighter end flies as many times 50 metres as the jumpers outweigh it.",
+      "owns": [
+        "places on the heavy end",
+        "crew seats on the light end",
+        "the beat and its grade",
+        "the launch height"
+      ],
+      "rules": [
+        {
+          "when": "the last jumper lands",
+          "then": "the light end flies",
+          "numbers": "height = 50 m x kilograms of all jumpers / kilograms in the air x beat. In the air: 40 kg for the player and 5 kg for each crew pet, whatever she weighs, because she wears a feather scarf. 39 kg against 40 kg: 48 m. 720 kg against 50 kg: 720 m."
+        },
+        {
+          "when": "a jumper lands and the player taps",
+          "then": "the landing is graded; the average over the team is the beat",
+          "numbers": "Perfect within 0.07 s: +15%. Great within 0.15 s: +8%. Anything else, or no tap: +0%. All Perfect is a Full Beat and starts the ring chain at 5."
+        },
+        {
+          "when": "a team jumps",
+          "then": "the pets leave the ramp one after another in the player's order and pile up on the plank",
+          "numbers": "falls last 0.5 to 0.9 s by body type; the next pet leaves 0.45 s before the last one lands, so six jumpers take about 3.5 seconds."
+        },
+        {
+          "when": "a place or seat is bought with stars",
+          "then": "one more pet jumps or flies along, for good",
+          "numbers": "places: 2nd 120 stars at Jelly, 3rd 2,500 at Plush, 4th 90,000 at Painted, 5th 30 million at Deep Sky 1, 6th 3 billion at Deep Sky 3. Seats: 1st free with the second pet, 2nd 600 at Clay, 3rd 30,000 at Foil."
+        },
+        {
+          "when": "a pet is sent to one end",
+          "then": "she cannot be on the other end in the same launch",
+          "numbers": "1 to 6 jump, 0 to 3 fly along, out of up to 36."
+        },
+        {
+          "when": "nothing is changed",
+          "then": "Jump repeats the last team",
+          "numbers": "one tap from the ranch to the ramp, 4 to 5 seconds to the launch."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "How many fly along?",
+          "frequency": "every launch, by habit every few minutes",
+          "options": [
+            {
+              "choice": "A full crew of three",
+              "best_when": "Stars or an egg are the goal: three tricks bring more than the lost height.",
+              "cost": "15 kg in the air: 27% less height than alone."
+            },
+            {
+              "choice": "Nobody",
+              "best_when": "The line of the next world is up to 37% away: alone you may cross it now.",
+              "cost": "No tricks, and the shine of three pets is missing."
+            }
+          ]
+        },
+        {
+          "question": "In which order do they jump?",
+          "frequency": "when the team changes",
+          "options": [
+            {
+              "choice": "Short falls first",
+              "best_when": "Learning the team: the taps come at even distances.",
+              "cost": "The heavy landing comes in the middle and the last tap is a light one that is easy to miss."
+            },
+            {
+              "choice": "The longest fall last",
+              "best_when": "Going for the Full Beat: the big landing is also the last tap and gives the clearest signal.",
+              "cost": "The first two taps come quickly after one another."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "One kitten, one tap, a hop of 50 metres.",
+        "mid": "Three or four jumpers with different fall times: the order is set for the rhythm, and the crew is chosen for the next world's hazard.",
+        "late": "Six giants stack up into a tower on the plank; friends add theirs; the height counts in thousands of kilometres."
+      },
+      "mastery": "Plays six different fall times as one rhythm for a Full Beat nine times in ten, and knows when to leave the crew at home.",
+      "fail_states": "A missed beat is a flight without the extra 15%. The grade is written in the sky and the ruler shows where a Full Beat would have carried.",
+      "exploits": [
+        {
+          "abuse": "A macro taps every landing perfectly.",
+          "counter": "The beat is worth 15% height and nothing else; stars and eggs come from the steered part, which is checked against the course."
+        },
+        {
+          "abuse": "Launch again and again without steering.",
+          "counter": "An unsteered flight catches the few stars on the middle line, a tenth of a good flight, and the nest needs a landed flight."
+        }
+      ]
+    },
+    {
+      "id": "flight",
+      "name": "The Flight",
+      "moscow": "must",
+      "points": 13,
+      "pillar": "sky",
+      "purpose": "The player steers one thumb through rings and stars on the way up and brings an egg home on the way down.",
+      "owns": [
+        "the running flight and its course",
+        "rings, chain and Fever",
+        "caught stars until landing",
+        "trick cooldowns",
+        "the dive and the landing"
+      ],
+      "rules": [
+        {
+          "when": "the climb starts",
+          "then": "a course is dealt from a seed the server chose: phrases of 2 to 3 seconds with stars, rings and hazards",
+          "numbers": "12 s + 1.5 s for each world of height, 25.5 s at most; 4 star places and 1.1 rings a second; the window is 28 x 16 studs and the body moves at most 60 studs a second."
+        },
+        {
+          "when": "a star is caught",
+          "then": "it is worth what the world it hangs in says",
+          "numbers": "1, 3, 7, 17, 42, 108, 275, 701 and 1,788 from Toon Meadows to the Moon, then 6.5 times as much for each zone of Deep Sky."
+        },
+        {
+          "when": "the flyer passes through a ring",
+          "then": "the ring hangs itself on the trail; at the top all caught rings fire one by one and push the flyer higher",
+          "numbers": "+1% height per ring, 25% at most; a climb holds 13 to 28 rings."
+        },
+        {
+          "when": "ten rings in a row are caught",
+          "then": "Fever: stars count twice and are caught from twice as far; the chain starts anew",
+          "numbers": "5 seconds; a missed ring or a hazard halves the chain and never touches what was caught."
+        },
+        {
+          "when": "a crew pet's button is tapped",
+          "then": "she does her line's trick, stronger with every form",
+          "numbers": "12 tricks, each 2.5 to 6 seconds long by strength; empty for 10, 9, 8 or 7 seconds; a second trick within 2 seconds is a duet and both last 50% longer."
+        },
+        {
+          "when": "the dive starts",
+          "then": "the way down holds 8 glow rings and sometimes a weather cell",
+          "numbers": "8 to 16 seconds; each glow ring adds 10% to the egg's odds for rare and legendary."
+        },
+        {
+          "when": "the pad's ring closes and the player taps",
+          "then": "Bullseye: the egg cracks open at once",
+          "numbers": "within 0.12 s: +10% stars of the flight; without a tap the landing is soft and the egg takes three taps."
+        },
+        {
+          "when": "the flight lands",
+          "then": "the server compares the reported way with the course and pays",
+          "numbers": "stars count only if the reported body could have been within reach at that moment; a flight cannot pay more than its course holds."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Ring line or star line?",
+          "frequency": "every few seconds",
+          "options": [
+            {
+              "choice": "The ring line",
+              "best_when": "The next world or a new record is less than a quarter away.",
+              "cost": "About a third of the stars in this stretch."
+            },
+            {
+              "choice": "The star line",
+              "best_when": "Tonight is for growing: every star is weight for the next flight.",
+              "cost": "The chain, and with it up to 25% height and the Fever."
+            }
+          ]
+        },
+        {
+          "question": "When does the trick go off?",
+          "frequency": "two to nine times a flight",
+          "options": [
+            {
+              "choice": "At once, whenever it is full",
+              "best_when": "Short climbs in low worlds: every second a full button waits is lost.",
+              "cost": "It may hit an empty stretch."
+            },
+            {
+              "choice": "Saved for Fever, a fork or the last ring",
+              "best_when": "Long climbs above Foil Fair, where one black hole in Fever is worth three.",
+              "cost": "One use less per flight."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "Fourteen seconds, one line of rings, friendly clouds.",
+        "mid": "Forks every few seconds, hazards of each world's own kind, two tricks to combine.",
+        "late": "Full climbs with three tricks, one Fever running into the next, and sky rules that bend the steering."
+      },
+      "mastery": "Keeps one ring chain from the first ring to the rocket, lays duets over forks and still picks up most stars.",
+      "fail_states": "A clumsy flight brings fewer stars and rings but always an egg. The result card shows what was caught out of what was there.",
+      "exploits": [
+        {
+          "abuse": "Report every star as caught.",
+          "counter": "Each star needs a reported place within reach at its moment, and the reported way may not move faster than the body can."
+        },
+        {
+          "abuse": "Cut the connection to repeat a bad flight.",
+          "counter": "The flight pays what was reported so far when the player leaves; the course seed is spent."
+        }
+      ]
+    },
+    {
+      "id": "eggs",
+      "name": "Eggs and hatching",
+      "moscow": "must",
+      "points": 5,
+      "pillar": "kind",
+      "purpose": "Every flight brings one egg home from a nest the player chose, with its odds written on the shell and improved by the way down.",
+      "owns": [
+        "nests",
+        "odds and egg sizes",
+        "Big Mama's promise",
+        "the book: lines found, twins and coats"
+      ],
+      "rules": [
+        {
+          "when": "the flyer turns at the top",
+          "then": "one nest of all worlds passed on this flight can be chosen",
+          "numbers": "one egg a flight; without a choice the nest with a missing line, else the highest, is taken after 4 seconds."
+        },
+        {
+          "when": "the height reached is known",
+          "then": "it sets the size of the egg, in whatever nest it lies",
+          "numbers": "small up to Jelly, middle from Clay, big from Foil, giant from Film City. Odds common/uncommon/rare/legendary: 72/24/3.9/0.1, 64/29/6.7/0.3, 56/33/10.4/0.6, 48/36/15/1 in percent."
+        },
+        {
+          "when": "a glow ring is caught on the dive",
+          "then": "the chances for rare and legendary rise and the shell shows the new numbers",
+          "numbers": "+10% of their value each, 80% at most; the common share shrinks by the same amount."
+        },
+        {
+          "when": "99 eggs in a row were no legendary",
+          "then": "the next one is",
+          "numbers": "Big Mama's promise: the counter stands on the nest at home, and a legendary found earlier sets it back to 0."
+        },
+        {
+          "when": "an egg is carried through a weather cell for 1.5 seconds",
+          "then": "it takes that charge and hatches the line in that coat",
+          "numbers": "10 coats for each of the 36 lines; every coat found adds 1% to all stars for good."
+        },
+        {
+          "when": "the egg cracks",
+          "then": "a new line gets a show of 6 seconds, a twin one of 2 seconds",
+          "numbers": "three taps or a Bullseye landing; tapping skips."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Which nest?",
+          "frequency": "once a flight",
+          "options": [
+            {
+              "choice": "A page with a missing line",
+              "best_when": "One or two lines of that world are still shadows in the book.",
+              "cost": "Twins for the pets that jump now."
+            },
+            {
+              "choice": "The world of the best jumpers",
+              "best_when": "A sister is one or two twins from her next family rank: her shine counts on every flight.",
+              "cost": "Nothing new in the book tonight."
+            }
+          ]
+        },
+        {
+          "question": "Glow rings or the storm?",
+          "frequency": "when weather is near the way down",
+          "options": [
+            {
+              "choice": "Glow rings",
+              "best_when": "A legendary line is missing: 80% better odds matter most on giant eggs.",
+              "cost": "The coat."
+            },
+            {
+              "choice": "The weather cell",
+              "best_when": "The commons of that nest are already here: a coat is sure and counts for good.",
+              "cost": "Two or three glow rings, so 20 to 30% of the bonus."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "Every third egg is a line nobody at home has seen.",
+        "mid": "Pages of four fill up world by world; twins raise families; the first storms bring coats.",
+        "late": "The last legendaries, families of 31 and 360 coats are hunted by weather forecast."
+      },
+      "mastery": "Knows from the forecast which nest pays most right now and brings the egg home with eight glow rings and a charge.",
+      "fail_states": "There is no bad egg: a twin is progress for a family, and the promise counts every miss.",
+      "exploits": [
+        {
+          "abuse": "Rejoin for a better egg.",
+          "counter": "The server draws the content when the flight lands and saves it in the same step; the seed cannot be drawn twice."
+        },
+        {
+          "abuse": "Collect the promise with hundreds of tiny hops.",
+          "counter": "The promise counts only eggs from flights that crossed the first ring group, and a hop takes 40 seconds like any other."
+        }
+      ]
+    },
+    {
+      "id": "worlds",
+      "name": "Nine worlds and the Deep Sky",
+      "moscow": "must",
+      "points": 13,
+      "pillar": "sky",
+      "purpose": "The player climbs through a stack of worlds in nine art styles, and above the Moon through zones that each bend one rule.",
+      "owns": [
+        "floors, star values and hazards",
+        "which worlds a player has opened",
+        "sky rules",
+        "landmarks, light and music of each world"
+      ],
+      "rules": [
+        {
+          "when": "the flyer crosses a world's floor on its own flight",
+          "then": "that world is open for good: its nest, its page and its music",
+          "numbers": "floors at 0, 100, 330, 1,000, 3,000, 9,000, 30,000, 100,000 and 400,000 m; rings fired at the top count, Big Mama's flights do not."
+        },
+        {
+          "when": "the flyer enters a world",
+          "then": "look, light, drum and hazard change within one second",
+          "numbers": "nine art styles; one landmark each around which the way spirals; hazards shove, bounce, tangle or hide, and never take anything."
+        },
+        {
+          "when": "a flight passes 4,000 km",
+          "then": "it enters the Deep Sky: one zone for every ten times the height",
+          "numbers": "zone n begins at 400 km x 10^n; stars are worth 6.5 times as much as in the zone below."
+        },
+        {
+          "when": "a zone of Deep Sky is entered",
+          "then": "one of eight sky rules holds there, in the art of a world nobody has seen that way",
+          "numbers": "rule = zone number modulo 8, art = zone number modulo 9 in new colours, so 72 zones pass before a pair repeats."
+        },
+        {
+          "when": "all four lines of a world live on the ranch",
+          "then": "its page is complete: a keepsake stands on the ranch and that world's stars are worth more",
+          "numbers": "+10% for stars in that world."
+        },
+        {
+          "when": "the flight is higher than eight worlds",
+          "then": "the lower worlds pass as one warp",
+          "numbers": "the first 3 seconds cover everything below the top four worlds."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Push up or stay?",
+          "frequency": "when a new world is near",
+          "options": [
+            {
+              "choice": "Push for the next floor",
+              "best_when": "Less than 40% is missing: solo flight, ring line, updraft at the end.",
+              "cost": "Two or three flights with fewer stars."
+            },
+            {
+              "choice": "Stay and grow",
+              "best_when": "More than half is missing: stars now make the next ten flights higher.",
+              "cost": "The new world comes a little later."
+            }
+          ]
+        },
+        {
+          "question": "Which rule tonight?",
+          "frequency": "in Deep Sky, each flight",
+          "options": [
+            {
+              "choice": "The highest zone",
+              "best_when": "Stars are the goal: each zone is worth 6.5 times the one below.",
+              "cost": "Its rule may be the one the player likes least."
+            },
+            {
+              "choice": "A lower zone with a favourite rule",
+              "best_when": "A wish, a coat or a rule medal is waiting there.",
+              "cost": "Most of the stars."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "A new world every ten minutes, each a new look, hazard and drum.",
+        "mid": "Half an hour to an hour per world; the player returns to lower nests by choice.",
+        "late": "A zone every few hours, each with a rule that changes how steering works."
+      },
+      "mastery": "Knows every hazard's rhythm, flies clean under all eight sky rules and holds their gold medals.",
+      "fail_states": "A flight that falls short of a floor shows by how many metres and what it would have taken: one Perfect, three rings or so many kilograms.",
+      "exploits": [
+        {
+          "abuse": "Be carried into high worlds by a stronger friend.",
+          "counter": "A guest jumper counts at most as much as the player's own heaviest pet."
+        },
+        {
+          "abuse": "Skip to the best zone by editing the height.",
+          "counter": "The server computes the height from its own weights and grades; the client only draws it."
+        }
+      ]
+    },
+    {
+      "id": "ranch",
+      "name": "The Ranch",
+      "moscow": "must",
+      "points": 8,
+      "pillar": "bodies",
+      "purpose": "The player comes home to a field of giants who have gathered stars, made wishes and grown into the skyline.",
+      "owns": [
+        "the plot and what stands on it",
+        "the pile of grazed stars",
+        "Big Mama's daily jump",
+        "wishes and hearts",
+        "the ruler and its flag"
+      ],
+      "rules": [
+        {
+          "when": "time passes, online or away",
+          "then": "the pets graze stars onto one pile",
+          "numbers": "each second 0.0014 x sqrt(points) x star value of the best world x shine, for up to 8 hours. Points: 1 to 4 for each jumper by weight and 1 for each line. A night is worth 13 to 18 flights."
+        },
+        {
+          "when": "the player walks into the pile",
+          "then": "it bursts and flies into the jar",
+          "numbers": "the pile's size shows its worth: knee high after an hour, as tall as a house after eight."
+        },
+        {
+          "when": "a new day begins",
+          "then": "Big Mama is awake for one jump",
+          "numbers": "a flight one world above the player's best, with an egg one size bigger; it opens nothing."
+        },
+        {
+          "when": "a new day begins",
+          "then": "the first six flights have morning wind",
+          "numbers": "double stars; for a 15-minute day that is a third more, for a three-hour day 5%."
+        },
+        {
+          "when": "a pet has a wish",
+          "then": "a bubble shows it: fly along, visit a world, a Full Beat, a chain of 15",
+          "numbers": "three wishes at a time, six paid a day; each pays the stars of one flight and one heart; hearts unlock scarves, hats and poses for that pet at 3, 8, 15 and 30."
+        },
+        {
+          "when": "anything on the ranch changes weight, team or worlds",
+          "then": "the ruler shows the height of the next jump, the next goal and what is missing",
+          "numbers": "one flag, one goal, at most two ways to reach it in kilograms or stars."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Which wish first?",
+          "frequency": "a few times a session",
+          "options": [
+            {
+              "choice": "The one on the way",
+              "best_when": "Its world or trick fits tonight's plan anyway.",
+              "cost": "Nothing."
+            },
+            {
+              "choice": "The one of a favourite pet",
+              "best_when": "She is a heart or two from her next scarf or pose.",
+              "cost": "A flight or two away from the best world."
+            }
+          ]
+        },
+        {
+          "question": "When to use Big Mama?",
+          "frequency": "once a day",
+          "options": [
+            {
+              "choice": "First thing",
+              "best_when": "Morning wind doubles her stars too, and the next flights start heavier.",
+              "cost": "Her egg comes from a nest you may not need."
+            },
+            {
+              "choice": "After a new world",
+              "best_when": "She flies one world above the best: a new best makes her flight worth more.",
+              "cost": "The wind is used up by then."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "A pad, a pond, one kitten that follows you.",
+        "mid": "Families trot behind their sisters, keepsakes stand around, the pile after a night is a hill.",
+        "late": "Giants lie along the horizon, constellations of pets that went to the stars hang over the ranch, and visitors walk between legs."
+      },
+      "mastery": "Plans Big Mama, morning wind and wishes into the first ten minutes and has the ranch look like nobody else's.",
+      "fail_states": "Being away longer than eight hours only stops the pile. Nothing gets sick, sad or lost, and no text mentions the absence.",
+      "exploits": [
+        {
+          "abuse": "Stay connected for days without playing.",
+          "counter": "Online and offline grazing are the same amount and share the 8-hour cap, which only a landed flight resets."
+        },
+        {
+          "abuse": "Change the clock of the device.",
+          "counter": "Days and hours come from the server's clock."
+        }
+      ]
+    },
+    {
+      "id": "starbirth",
+      "name": "Star Birth",
+      "moscow": "must",
+      "points": 5,
+      "pillar": "weight",
+      "purpose": "The player launches a giant off the light end into the night sky; she becomes a constellation and comes back as a newborn who eats four times as well.",
+      "owns": [
+        "star ranks",
+        "constellations over the ranch",
+        "star coats"
+      ],
+      "rules": [
+        {
+          "when": "a jumper is star-ready and the other jumpers together weigh at least as much as she does",
+          "then": "Star Birth opens for her",
+          "numbers": "ready at 100 t x 16^rank: 100 t, 1,600 t, 25,600 t and so on. The seesaw rule itself is the condition: to lift her, the others must be heavier."
+        },
+        {
+          "when": "the player starts it",
+          "then": "the others jump, she flies, bursts into a constellation over the ranch and falls back as a star egg",
+          "numbers": "a show of 20 seconds; the player taps the landings and she waves."
+        },
+        {
+          "when": "the star egg hatches",
+          "then": "the same pet is 20 kg again with one more star rank",
+          "numbers": "every star she eats from now on counts 4 times per rank: back at her old weight after a quarter of the stars, then beyond it."
+        },
+        {
+          "when": "a rank is reached",
+          "then": "she wears that rank's star coat and her constellation gains a star",
+          "numbers": "ranks 1 to 9 have their own coat, later ranks add rings of light; name, family, coats and hearts stay."
+        },
+        {
+          "when": "a rank is gained",
+          "then": "all zones and places stay open, only the next jumps are lower",
+          "numbers": "the team loses at most half its weight, so at most a third of a zone; regular players are back in 10 to 20 minutes."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Now or later?",
+          "frequency": "about once an hour from hour 6",
+          "options": [
+            {
+              "choice": "Now",
+              "best_when": "A quiet half hour is ahead: the sooner she eats four times as well, the sooner everything grows.",
+              "cost": "The next ten flights are up to half as high."
+            },
+            {
+              "choice": "After the next world",
+              "best_when": "A new floor is less than 50% away or the Great Launch is about to start.",
+              "cost": "The better appetite starts later."
+            }
+          ]
+        },
+        {
+          "question": "Who goes first?",
+          "frequency": "when two are ready",
+          "options": [
+            {
+              "choice": "The heaviest",
+              "best_when": "The others outweigh her easily.",
+              "cost": "The biggest dip."
+            },
+            {
+              "choice": "The one with the lowest rank",
+              "best_when": "Low ranks need the fewest stars for their next birth.",
+              "cost": "Her own weight comes back later than the heaviest one's gain would."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "Shadows of constellations over other players' ranches raise the question.",
+        "mid": "The first birth at hour 6 or 7 costs a giant everybody knows by name and returns a baby that grows like mad.",
+        "late": "Births roll through the team, one every hour or two, and the sky over the ranch fills."
+      },
+      "mastery": "Keeps the team balanced so that a birth is always possible, and times it before breaks, when the pile will feed the newborn.",
+      "fail_states": "A birth at a bad moment costs a few low flights. The button shows the dip and the way back before it is pressed.",
+      "exploits": [
+        {
+          "abuse": "Swap bowls so that a newborn carries a ready bowl into the birth.",
+          "counter": "Allowed: the birth belongs to the bowl, the coat and constellation to the pet that flies; nothing is gained twice."
+        },
+        {
+          "abuse": "Give birth again at once.",
+          "counter": "Each rank needs 16 times the weight for four times the appetite."
+        }
+      ]
+    },
+    {
+      "id": "together",
+      "name": "Together",
+      "moscow": "should",
+      "points": 13,
+      "pillar": "kind",
+      "purpose": "The player throws friends into the sky, piles giants onto the plaza seesaw and races the same course as everybody that week.",
+      "owns": [
+        "guest jumps",
+        "the Great Launch",
+        "the weekly course and its medals",
+        "friends' marks in the sky",
+        "boards"
+      ],
+      "rules": [
+        {
+          "when": "another player on the ranch presses Help",
+          "then": "their heaviest pet joins the next jump as a guest",
+          "numbers": "she counts exactly as much as the owner's heaviest jumper; one guest per launch; the helper gets a quarter of the flight's stars in their own best world's value."
+        },
+        {
+          "when": "the server clock shows a quarter of an hour",
+          "then": "the Great Launch: every player's heaviest pet piles onto the plaza seesaw and all fly the same course side by side",
+          "numbers": "20 seconds to join; each flies half a world above their own best for double stars; a ring passed by two players within half a second counts 2% for both."
+        },
+        {
+          "when": "Saturday 15:00 UTC comes",
+          "then": "a new weekly course is dealt, the same for everybody",
+          "numbers": "24 seconds, equal weights, one fixed crew of tricks; bronze at 60% of its stars, silver at 75%, gold at 90%; best try counts, tries are free."
+        },
+        {
+          "when": "a friend's best height is passed",
+          "then": "their name hangs in the sky there and a small firework goes off",
+          "numbers": "up to 5 friends; nobody is told that they were passed."
+        },
+        {
+          "when": "a player visits another ranch",
+          "then": "they can pet, ride the seesaw as a guest flyer and leave a sticker",
+          "numbers": "one sticker a day per ranch; both sides get one heart for a pet of their choice."
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Fly alone or wait for the Great Launch?",
+          "frequency": "every quarter of an hour",
+          "options": [
+            {
+              "choice": "Join",
+              "best_when": "Double stars half a world higher: worth about three own flights.",
+              "cost": "Up to 20 seconds of waiting."
+            },
+            {
+              "choice": "Go on alone",
+              "best_when": "A wish, a weather cell or a Star Birth is running.",
+              "cost": "The next one comes in 15 minutes."
+            }
+          ]
+        },
+        {
+          "question": "Help or fly?",
+          "frequency": "when a friend is on the server",
+          "options": [
+            {
+              "choice": "Take turns helping",
+              "best_when": "The other one is about to reach a world: a guest is worth up to double the height.",
+              "cost": "A quarter of the stars instead of all for that minute."
+            },
+            {
+              "choice": "Fly side by side",
+              "best_when": "Both have a plan of their own.",
+              "cost": "No guest bonus."
+            }
+          ]
+        }
+      ],
+      "evolves": {
+        "early": "A stranger's giant jumps along and the first own record doubles.",
+        "mid": "Friends take turns; the plaza pile grows with every player who comes back bigger.",
+        "late": "The weekly course is a duel of thumbs in which weight does not matter."
+      },
+      "mastery": "Gold on every weekly course and a feeling for when a friend needs a guest.",
+      "fail_states": "Nobody can spoil another player's flight: flyers pass through each other and a sleepy guest still lands.",
+      "exploits": [
+        {
+          "abuse": "A second account helps all day.",
+          "counter": "A guest counts only as much as the own heaviest pet, once per launch, so an alt is worth less than one more place."
+        },
+        {
+          "abuse": "Stand on the plaza and collect Great Launches without playing.",
+          "counter": "Unsteered flights pay only the middle line, and the pad asks for a tap to join each time."
+        }
+      ]
+    }
+  ],
+  "loops": [
+    {
+      "id": "one_more_flight",
+      "scale": "micro",
+      "path": [
+        "seesaw",
+        "flight",
+        "eggs",
+        "pets"
+      ],
+      "period": "45 to 65 seconds",
+      "feedback": "positive",
+      "brake": "Ten times the weight costs 21 times the stars while stars of the next world are worth 2.55 times as much, so growth slows by itself; it cannot stall because every flight adds kilograms."
+    },
+    {
+      "id": "next_world",
+      "scale": "session",
+      "path": [
+        "pets",
+        "seesaw",
+        "worlds",
+        "flight"
+      ],
+      "period": "10 minutes at first, 1 to 5 hours later",
+      "feedback": "positive",
+      "brake": "Each floor is three to four times higher, from Deep Sky on ten times; places and seats come only at certain floors."
+    },
+    {
+      "id": "day",
+      "scale": "day",
+      "path": [
+        "ranch",
+        "seesaw",
+        "flight",
+        "ranch"
+      ],
+      "period": "one day",
+      "feedback": "negative",
+      "brake": "Morning wind, Big Mama, the pile and wishes are worth most to those who play least; the pile stops after 8 hours."
+    },
+    {
+      "id": "to_the_stars",
+      "scale": "meta",
+      "path": [
+        "pets",
+        "starbirth",
+        "seesaw",
+        "worlds"
+      ],
+      "period": "1 to 2 hours per birth from hour 6",
+      "feedback": "negative",
+      "brake": "A birth takes up to half the team's weight, and the others must outweigh the one who leaves; it cannot stall because she eats four times as well."
+    }
+  ],
+  "interactions": [
+    {
+      "a": "pets",
+      "b": "seesaw",
+      "effect": "Every star eaten moves the ruler's flag at once: ten times the team's weight is ten times the height; a pet with a new form also falls in a new rhythm, so evolving means learning the beat again."
+    },
+    {
+      "a": "pets",
+      "b": "flight",
+      "effect": "A line's trick grows with her form, so feeding a crew pet to 1 t makes her black hole last 2 seconds longer; the shine of all pets on board multiplies the stars caught."
+    },
+    {
+      "a": "pets",
+      "b": "eggs",
+      "effect": "A twin raises her sister's family rank, so an egg for a pet who jumps every flight is worth more than one for a pet at home; a newborn can take over the giant's bowl in the second she hatches."
+    },
+    {
+      "a": "pets",
+      "b": "ranch",
+      "effect": "The heavier a jumper, the more she grazes, 1 to 4 points; hearts from wishes dress the pet that flies along most."
+    },
+    {
+      "a": "pets",
+      "b": "starbirth",
+      "effect": "A bowl with star ranks can be swapped to another pet: the player chooses whose constellation is next and who grows up fastest."
+    },
+    {
+      "a": "seesaw",
+      "b": "flight",
+      "effect": "A Full Beat starts the ring chain at 5, so Fever comes five rings sooner; the number of crew pets decides how many trick buttons the flight has."
+    },
+    {
+      "a": "seesaw",
+      "b": "worlds",
+      "effect": "Places and seats are sold only where a new world opens, so every floor also changes the next launch, not only the view."
+    },
+    {
+      "a": "seesaw",
+      "b": "starbirth",
+      "effect": "Star Birth uses the seesaw's own rule the other way round: the giant stands on the light end, and only a team that outweighs her can lift her."
+    },
+    {
+      "a": "seesaw",
+      "b": "together",
+      "effect": "A guest counts as much as the own heaviest pet: with one jumper that doubles the height, with six it adds a sixth."
+    },
+    {
+      "a": "flight",
+      "b": "eggs",
+      "effect": "Eight glow rings on the dive raise the odds for rare and legendary by 80%, so a good pilot finds legendaries almost twice as often from the same nest."
+    },
+    {
+      "a": "flight",
+      "b": "worlds",
+      "effect": "Rings fired at the top can push the flyer over a floor: the last ring of a climb has opened a world; each world's hazard asks for another trick."
+    },
+    {
+      "a": "flight",
+      "b": "ranch",
+      "effect": "Wishes ask for things that happen in the air, a chain of 15 or a visit to a world, so a full jar is not the only reason to steer well."
+    },
+    {
+      "a": "flight",
+      "b": "together",
+      "effect": "In the Great Launch a ring passed by two flyers within half a second counts double, so strangers fall into formation."
+    },
+    {
+      "a": "eggs",
+      "b": "worlds",
+      "effect": "Height sets the egg's size, the nest sets its lines: a Moon flight brings a giant egg out of the Toon nest, so low worlds stay worth a visit for the whole game."
+    },
+    {
+      "a": "eggs",
+      "b": "ranch",
+      "effect": "A completed page puts that world's keepsake on the ranch, and Big Mama's daily egg is one size bigger than the player's own."
+    },
+    {
+      "a": "eggs",
+      "b": "starbirth",
+      "effect": "A star egg keeps the pet's family and coats: the shine built from twins works for the newborn from her first gram."
+    },
+    {
+      "a": "worlds",
+      "b": "ranch",
+      "effect": "The best world sets the worth of every grazed star, so opening one shortly before a break makes the night's pile 2.55 times as high."
+    },
+    {
+      "a": "worlds",
+      "b": "starbirth",
+      "effect": "From the first birth on each new zone needs ten times the weight, which only ranks can feed: births and zones take turns."
+    },
+    {
+      "a": "worlds",
+      "b": "together",
+      "effect": "The weekly course borrows a world and a sky rule, also ones the player has not reached yet: a look ahead for the price of a try."
+    },
+    {
+      "a": "ranch",
+      "b": "starbirth",
+      "effect": "Constellations hang over the plot for all to see; the pile of a night feeds a newborn back to her old weight by breakfast."
+    },
+    {
+      "a": "ranch",
+      "b": "together",
+      "effect": "Visitors walk between the giants, ride the seesaw and leave a sticker; the owner's skyline is the invitation."
+    }
+  ]
+}
