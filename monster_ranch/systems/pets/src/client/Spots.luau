@@ -24,6 +24,7 @@ local FREE = {
 	{ Ranch.RULER, 5 },
 	{ Ranch.HILL, Ranch.HILL_RADIUS },
 	{ Ranch.GATE, 9 },
+	{ Vector3.new(51.5, 0, -49.5), 10 }, -- the medal shelf (milestones/Config.WALL)
 }
 
 -- Room on the ground a body of this height needs around its feet.
