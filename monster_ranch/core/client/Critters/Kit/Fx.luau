@@ -548,7 +548,13 @@ function Fx.Line(id: string?): any
 			}),
 			colours = mine.colours,
 		}, { __index = tools })
-		STYLE[id] = make(T)
+		local ok, own = pcall(make, T)
+		if not ok then -- one broken line does not stop the others
+			warn("lines/" .. id .. "/Fx.luau: " .. tostring(own))
+			STYLE[id] = false
+			return nil
+		end
+		STYLE[id] = own
 		STYLE[id].own = mine
 	end
 	return STYLE[id] or nil

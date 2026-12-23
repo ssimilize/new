@@ -5,7 +5,7 @@
 
   up     0 it stands ("rise" in the rig file), 1 as tall as it can, -1 flat on the ground     dip  down to a bowl
   coil   1 the long part is wound up under it     curl  1 the front lies on top of that, round and round     wave  how strong the wave is (0 as it is, -1 straight)
-  offer  1 the end of the tail comes round to the front (its hand)     droop  1 it hangs down from where it is held     tailUp tailWag  the end of the tail
+  offer  1 the end of the tail comes round to the front (its hand; tipUp tipOut: higher, further out)     droop  1 it hangs down from where it is held     tailUp tailWag  the end of the tail
   swim   1 it floats and moves in waves through the air. A rig with "swim": 1 always does, until a move says ground = 1
   pitch arch side yaw roll x bend and lean the front;  fin (degrees up), paddle: fins and little legs
 A ray ("rise": 0) is stiff up to its hips, its fins (finL1 ..) carry the wave. ]]
@@ -559,6 +559,8 @@ moves.givePaw = { -- its hand is the end of its tail
 	len = 1.9,
 	keys = {
 		offer = { 0, 0, 0.42, 1, 1.45, 1, 1.9, 0 },
+		tipUp = { 0, 0, 0.42, 0.62, 1.45, 0.62, 1.9, 0 },
+		tipOut = { 0, 0, 0.42, 1, 1.45, 1, 1.9, 0 },
 		itch = beat(0.45, 1.4, 0.16, 1, 0, 0, 1.9),
 		up = { 0, 0, 0.4, 0.05, 1.5, 0.05, 1.9, 0 },
 		tilt = { 0, 0, 0.4, -13, 1.5, -13, 1.9, 0 },
@@ -682,6 +684,7 @@ local function solver(T: any): any
 				(tip[last].X - at[last].X) * 0.7,
 				(tip[last].Y - at[last].Y) * 0.7 + 0.02,
 				(tip[last].Z - at[last].Z) * 0.7,
+				0.30,
 			}
 		end -- the end of its tail is its hand
 		local n = #J
@@ -984,8 +987,9 @@ local function solver(T: any): any
 				p = p:Lerp(q, coil)
 			end
 			if offer ~= 0 then -- round the left side to the front, and the end comes up
-				local a = rad(20 + (200 + g("lure")) * v)
-				local r = 0.26 + 0.16 * v
+				local out = g("tipOut") -- held out to a hand: the short way round, and the end straight ahead
+				local a = rad(20 + (200 - 42 * out + g("lure")) * v)
+				local r = 0.26 - 0.10 * out + 0.16 * v + 0.22 * out * v * v * v
 				local q = world * V(-sin(a) * r, 0, cos(a) * r * 1.05)
 				local e = max(0, (v - 0.55) / 0.45)
 				p = p:Lerp(

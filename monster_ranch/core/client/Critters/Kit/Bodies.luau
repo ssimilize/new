@@ -14,7 +14,7 @@
     sits = true                     it sits and dips the way four legs do
     go(player, pose, dt, pace, v, add) -> face or nil     its own way of going, instead of the gaits
     life(player, pose, dt, add, still)                     what it does all the time
-    paw = { bone, x, y, z }         (or solver.paw, set in setup) what it gives when it is asked for its paw (hands, a tail, a wing), and where a hand takes it
+    paw = { bone, x, y, z, far }    (or solver.paw, set in setup; far: how far ahead that is, default: the mouth) what it gives when it is asked for its paw (hands, a tail, a wing), and where a hand takes it
 A rig says which one it is with "body"; nothing there: four legs. The same file runs in lune and in Studio. ]]
 local Bodies = {}
 local folder: any = if script then (script :: any).Parent:WaitForChild("bodies") else nil
@@ -74,10 +74,11 @@ function Bodies.hands(s: any, rig: any, V: any)
 	local up, side, front = fat("head", 4, 0.28), fat("head", 5, 0.22), fat("head", 1, 0.2)
 	local size = rig.size or 1 -- points at the head are given for a head of size 1
 	s.touch = { top = V(0, up * 0.98, 0.02) / size, cheek = V(side * 0.92, up * 0.25, -front * 0.35) / size }
+	s.front = front / size -- how far its face stands out: a player who strokes it leans over it, not into it
 	s.wide = math.max(fat("chest", 5, 0.2), fat("hips", 5, 0.2), fat("head", 5, 0.2), fat("shell", 5, 0))
 	local mouth = -at.mOpen.Z
 	local paw = s.paw or plan.paw or { "armR3", 0, -0.03, -0.02 }
-	s.paw = { bone = paw[1], at = V(paw[2], paw[3], paw[4]), far = mouth + 0.06 }
+	s.paw = { bone = paw[1], at = V(paw[2], paw[3], paw[4]), far = paw[5] or mouth + 0.06 }
 	s.hat = ({
 		two = "sit",
 		wings = if at.legL1 then "perch" else "sit",
