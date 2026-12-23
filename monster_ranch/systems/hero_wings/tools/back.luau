@@ -13,7 +13,7 @@
 	        rest     eight moments of standing still, from behind (seconds: how long)
 	        back     large, from behind, from the side, from above and from below
 	        far      the version for others, front and back
-	SKY=toon|moon|clay
+	SKY=toon|moon|clay|paper   TALL=7: studs from below to above in sheet and rest   INK=gold|neon   NEAR=27: opening of the camera in flight and beat
 ]]
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -107,6 +107,12 @@ for i = 2, #words do
 	end
 end
 look.awake = process.env.AWAKE ~= nil
+-- The two sets of colours every piece must stand: white with gold, black with neon.
+if process.env.INK == "gold" then
+	look.colours = { skin = 0xF3C9A5, hair = 0xFFFDF6, tip = 0xF2C04A, main = 0xFFFDF6, second = 0xEFE6D2, accent = 0xF2C04A, metal = 0xF2C04A, glow = 0xFFE58A }
+elseif process.env.INK == "neon" then
+	look.colours = { skin = 0xC98D6B, hair = 0x17181F, tip = 0x19F0C8, main = 0x17181F, second = 0x2B2D3A, accent = 0x19F0C8, metal = 0xFF3FA4, glow = 0xFF3FA4 }
+end
 
 local began = os.clock()
 local far = set == "far"
@@ -180,7 +186,7 @@ local function away(tall: number, fov: number): number
 end
 local function still(yaw: number, more: any?): any
 	local o = more or {}
-	local tall, fov = o.tall or 7, 16
+	local tall, fov = o.tall or tonumber(process.env.TALL) or 7, 16
 	local now, warps, face = live(if o.pose then { { o.pose, o.after or 1.2 } } else nil, function()
 		return CFrame.new()
 	end, o.wind)
@@ -188,7 +194,7 @@ local function still(yaw: number, more: any?): any
 		now = now,
 		warps = warps,
 		face = o.face or face,
-		eye = orbit(o.at or V3.new(0, 3.05, 0), yaw, o.up or 4, away(tall, fov)),
+		eye = orbit(o.at or V3.new(0, tall / 2 - 0.45, 0), yaw, o.up or 4, away(tall, fov)),
 		fov = fov,
 		wide = o.wide or 400,
 		high = o.high or 533,
@@ -238,6 +244,7 @@ local function flight(pose: string, pitch: number, after: number, sky: string, n
 end
 
 local views, columns = {}, 4
+local near = tonumber(process.env.NEAR) or 27
 if set == "sheet" or set == "far" then
 	views = { still(180), still(145), still(90), still(0) }
 elseif set == "back" then
@@ -260,9 +267,9 @@ elseif set == "back" then
 	columns = 3
 elseif set == "flight" then
 	for _, sky in { "toon", "moon", "clay" } do
-		table.insert(views, flight("fly", 58, 1.05, sky, 27))
-		table.insert(views, flight("fly", 40, 1.6, sky, 27))
-		table.insert(views, flight("dive", -66, 1, sky, 24))
+		table.insert(views, flight("fly", 58, 1.05, sky, near))
+		table.insert(views, flight("fly", 40, 1.6, sky, near))
+		table.insert(views, flight("dive", -66, 1, sky, near - 3))
 	end
 	columns = 3
 elseif set == "phone" then
@@ -273,7 +280,7 @@ elseif set == "phone" then
 	columns = 2
 elseif set == "beat" then
 	for i = 0, 7 do
-		table.insert(views, flight(process.env.POSE or "fly", 50, 1.2 + i * (seconds or 1.12) / 8, process.env.SKY or "toon", 27))
+		table.insert(views, flight(process.env.POSE or "fly", 50, 1.2 + i * (seconds or 1.12) / 8, process.env.SKY or "toon", near))
 	end
 elseif set == "rest" then
 	for i = 0, 7 do

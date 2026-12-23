@@ -2,7 +2,7 @@
 # see.sh <look> [views ...]: draws the views side by side in time and makes one small JPG of each (tools/look.py prints the paths).
 export PATH="$HOME/.rokit/bin:$PATH"
 look=$1; shift
-tag=$(echo "$look" | tr -c 'a-z0-9\n' '_')
+tag=$(echo "$look$INK" | tr -c 'a-z0-9\n' '_')
 for v in "${@:-sheet}"; do
   (
     lune run systems/hero_wings/tools/back "$look" "$v" "hw_${tag}_$v" $SECONDS_OF 2>&1 | tail -4
