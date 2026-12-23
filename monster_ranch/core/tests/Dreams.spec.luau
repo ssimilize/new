@@ -184,6 +184,7 @@ return function(t)
 				Core.Stage.Light:Look(dream.id, 0)
 				Core.Stage.Band:World(dream.id)
 				Core.Stage.Light:Look(Core.Stage.Light.deep(dream.id, 3), 0)
+				settle(c, 3) -- a second song waits for the next bar line
 				local id = Core.Stage.Band:Where()
 				expect(id == dream.id or id == dream.song).toBe(true)
 				expect(Core.UI.Colours().text).toBe(dream.skin.text)
