@@ -358,6 +358,43 @@ return function(t)
 			c:Advance(8)
 			expect(Stage.Band._pool:Count() <= 18).toBe(true)
 		end)
+
+		it("lets a guest play until a big moment comes", function()
+			local c, Stage = client()
+			Stage.Band:World("toon")
+			Stage.Band:Energy(0.6)
+			c:Advance(1)
+			local steps = {}
+			local guest: any = {
+				Step = function(_, step)
+					table.insert(steps, step)
+					return {}
+				end,
+				Near = function()
+					return 3
+				end,
+				Catch = function()
+					return "harp"
+				end,
+			}
+			local key = Stage.Band:Key()
+			Stage.Band:Guest(guest)
+			c:Advance(1)
+			expect(#steps >= 7).toBe(true)
+			expect(Stage.Band:Key()).toBe(3)
+			expect(Stage.Band:Catch()).toBe("harp")
+			Stage.Band:Bang()
+			expect(guest.Gone).toBe(true)
+			local count = #steps
+			c:Advance(1)
+			expect(#steps).toBe(count)
+			expect(Stage.Band:Key()).toBe(key)
+			expect(problems(c)).toEqual({})
+			local other = Stage.Band:Another()
+			other:World("clay")
+			other:Begin(0)
+			expect(#other:Step(0) > 0).toBe(true)
+		end)
 	end)
 
 	describe("Voices", function()

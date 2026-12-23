@@ -18,6 +18,10 @@
 		band:Where() -> id, mode, energy   the world that plays; home climb top dive land free (Rooms.luau)
 		band:Hit(instrument, { pitch, gain })   one stroke right now ("kick", "tom", "crash", ...: Instruments.luau)
 		band:Duck(volume, seconds)   down at once, back up over the seconds: room for something bigger
+		band:Guest(player)           somebody else plays: { Step(self, step) -> notes, Near, Chord, Catch } like Music.luau,
+		                             from now on; nil: the song again, which kept its place. A Hush, Drop or Bang sends
+		                             the guest away (player.Gone = true): the big moments belong to the song
+		band:Another() -> player     a second reader of the same songs (Music.luau), for a guest
 		band:Pause(on)               fades out and stops; comes back in on the grid (the window lost the focus)
 ]]
 
@@ -39,9 +43,11 @@ function Band.new(audio: any, beat: any, songs: { [string]: any })
 		_audio = audio,
 		_beat = beat,
 		_pool = audio.Pool("music", VOICES[2]),
+		_songs = songs,
 		_music = Music.new(songs),
 		_next = 0, -- the next sixteenth to play
 		_playing = false,
+		_guest = nil :: any,
 		_paused = false,
 		_volume = 0, -- what the player set
 		_duck = 1,
@@ -84,6 +90,7 @@ function Band:Energy(energy: number)
 end
 
 function Band:Drop(options: { now: boolean? }?)
+	self:_alone()
 	if options and options.now then
 		self:Bang()
 	else
@@ -91,7 +98,35 @@ function Band:Drop(options: { now: boolean? }?)
 	end
 end
 
+-- Who plays now: the guest, or the song.
+function Band:_who(): any
+	return self._guest or self._music
+end
+
+function Band:Guest(player: any)
+	if self._guest == player then
+		return
+	elseif self._guest then
+		self._guest.Gone = true
+	end
+	self._guest = player
+	self._pool:Silence(0.1) -- what was planned ahead is not played
+	self._next = math.max(0, math.ceil(self._beat:Exact() * 4))
+end
+
+function Band:Another(): any
+	return Music.new(self._songs)
+end
+
+function Band:_alone()
+	if self._guest then
+		self._guest.Gone = true
+		self._guest = nil
+	end
+end
+
 function Band:Hush(what: { roll: number?, chord: boolean? }?)
+	self:_alone()
 	self._music:Hush(what)
 	-- What was planned ahead is not played; the hush begins with the next sixteenth.
 	self._pool:Silence(0.08)
@@ -99,6 +134,7 @@ function Band:Hush(what: { roll: number?, chord: boolean? }?)
 end
 
 function Band:Bang()
+	self:_alone()
 	self._pool:Silence(0.03) -- also what was planned on the old grid
 	self:_begin("Bang")
 end
@@ -119,7 +155,7 @@ function Band:Section(name: string?)
 end
 
 function Band:Key(): number
-	return self._music:Near()
+	return self:_who():Near()
 end
 
 -- The world of the song, what is played of it ("home", "climb", "top", "dive", "land", "free") and the energy.
@@ -128,7 +164,7 @@ function Band:Where(): (string?, string, number)
 end
 
 function Band:Catch(): string
-	return self._music:Catch()
+	return self:_who():Catch()
 end
 
 function Band:Pause(on: boolean)
@@ -157,7 +193,7 @@ end
 
 -- The chord that sounds now or at a beat soon to come, as pitch classes: for whoever plays along.
 function Band:Chord(beat: number?): { number }?
-	return self._music:Chord(math.max(0, (beat or self._beat:Exact()) * 4 // 1))
+	return self:_who():Chord(math.max(0, (beat or self._beat:Exact()) * 4 // 1))
 end
 
 function Band:_schedule()
@@ -170,6 +206,9 @@ function Band:_schedule()
 		local step = self._next
 		self._next += 1
 		local notes = self._music:Step(step) -- also when late: a bar line may change the world
+		if self._guest then
+			notes = self._guest:Step(step)
+		end
 		if step >= first then
 			local at = beat:At(step / 4)
 			for _, note in notes do
@@ -206,6 +245,9 @@ function Band:Step(dt: number)
 		else -- silent: only keep the place, so it comes back on the grid
 			while self._next <= self._beat:Exact() * 4 do
 				self._music:Step(self._next)
+				if self._guest then
+					self._guest:Step(self._next)
+				end
 				self._next += 1
 			end
 		end
