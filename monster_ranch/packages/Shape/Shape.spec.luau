@@ -262,6 +262,29 @@ return function(t)
 			end
 		)
 
+		it("shades a puff as one body when asked to, and still darkens it under another body", function()
+			local function darkest(options: any, trunk: boolean): number
+				local puff = Shape.puff(
+					{ { 0, 0, 0, 5 }, { 5, 0, 1, 4 }, { -5, 0, 0, 4 } },
+					{ detail = 8, blend = 0.3 }
+				)
+				local own = #puff.o
+				if trunk then
+					puff:Add(Shape.box(V(2, 6, 2)), 0, 7, 0)
+				end
+				options.hollow, options.edge, options.bottom, options.fall = 0, 0, 0, 0
+				local dark = puff:Dark(options)
+				local id, most = puff:Corners().id, 0
+				for i = 1, own * 3 do
+					most = math.max(most, dark[id[i]])
+				end
+				return most
+			end
+			expect(darkest({}, false)).toBeGreaterThan(0.1)
+			expect(darkest({ whole = true }, false)).toBeNear(0, 1e-9)
+			expect(darkest({ whole = true }, true)).toBeGreaterThan(0.1)
+		end)
+
 		it("finishes centred, with every number a filler needs", function()
 			local mesh = Shape.box(V(4, 2, 6), { round = 0.3 }):Move(10, 5, 0):Finish()
 			expect(mesh.centre).toEqual({ 10, 5, 0 })

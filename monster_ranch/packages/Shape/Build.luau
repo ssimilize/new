@@ -176,8 +176,9 @@ return function(Shape: Any)
 			cx, cy, cz = options.centre[1], options.centre[2], options.centre[3]
 		end
 		local self = fromGlobe(options.detail or 7, options, function(shape)
+			local mass = {} -- several balls, one body: see Shade{ whole }
 			for _ = 1, #balls do
-				shape:Part("ball")
+				shape.parts[shape:Part("ball")].mass = mass
 			end
 			return 1
 		end)

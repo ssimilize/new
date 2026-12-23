@@ -879,7 +879,8 @@ function Craft.fluff(shape: Any, options: any): { Piece }
 	options = options or {}
 	local unit = sizes(shape, options)
 	local seed = options.seed or 1
-	shape:Shade({ top = 0.1, bottom = 0.1, hollow = 0.2, contact = 0.22, edge = 0, fall = 0.05 })
+	-- A lock has one colour, so what darkens only a few of them reads as a patch: a puff does not shade itself.
+	shape:Shade({ top = 0.1, bottom = 0.1, hollow = 0.2, contact = 0.22, edge = 0, fall = 0.05, whole = true })
 	shape:Paint(function(_, _, _, _, _, _, colour)
 		return Colour.strong(Colour.rich(colour, 0.2), 0.05)
 	end)

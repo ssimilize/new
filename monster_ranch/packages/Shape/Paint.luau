@@ -6,11 +6,12 @@
 
 	  Paint(what, where)   what: a colour, or function(x, y, z, nx, ny, nz, colour) -> colour. where: nil, or a function with
 	                       the same arguments that gives how much of it (true, false or 0 to 1)
-	  Shade{ top, bottom, hollow, contact, edge, fall, warm, under }   the light that is painted in, each 0 to 1:
+	  Shade{ top, bottom, hollow, contact, whole, edge, fall, warm, under }   the light that is painted in, each 0 to 1:
 	      top      0.14  warm light on what looks up and to the front left, like the sun of the game
 	      bottom   0.14  darker what looks down. Gentle: players see islands from below for a whole climb
 	      hollow   0.4   dark creases
 	      contact  0.32  dark where another body of the shape is close: a trunk in its crown, a lamp on its foot
+	      whole    false the balls of one puff throw no contact shade on each other (for a craft with one colour a tuft)
 	      edge     0.08  lighter ridges
 	      fall     0.10  a little darker towards the foot of the whole shape
 	      warm     0     0 = violet shade, 1 = brown shade
@@ -133,7 +134,9 @@ return function(Shape: Any)
 			left *= 1 - fall * (1 - (py - low) / tall)
 			left *= 1 - hollow * math.clamp(bowl[n] * 2.6 - 0.05, 0, 1)
 			for _, body in bodies do
-				if body.index ~= owner[m] then
+				local own = self.parts[owner[m]]
+				local mass = options.whole and own and own.mass
+				if body.index ~= owner[m] and not (mass and mass == self.parts[body.index].mass) then
 					local part = body.part
 					local r = part.r
 					local dx, dy, dz = px - part.x, py - part.y, pz - part.z

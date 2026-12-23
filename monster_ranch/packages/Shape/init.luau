@@ -246,7 +246,7 @@ function Shape.Place(
 			turned[column + 3] = d * vx + e * vy + f * vz
 			turned[column + 6] = g * vx + h * vy + i * vz
 		end
-		table.insert(self.parts, { kind = part.kind, r = turned })
+		table.insert(self.parts, { kind = part.kind, r = turned, mass = part.mass })
 	end
 	return self:Touch()
 end

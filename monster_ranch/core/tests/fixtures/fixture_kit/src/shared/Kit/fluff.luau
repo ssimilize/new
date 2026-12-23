@@ -13,7 +13,7 @@ return {
 				{ 0, 0.4, -8.4, 7.4 },
 				{ 1, -7, 0, 6.4 },
 			}, { detail = 9, blend = 0.3, colour = c.second })
-			-- Flat enough to walk on, white above, dusk below.
+			-- Flat enough to walk on, white above, dusk below the rim (a tuft has one colour: no change where one walks).
 			isle:Scale(1, 0.95, 1)
 			for n = 1, #isle.y do
 				if isle.y[n] > 0 then
@@ -22,7 +22,7 @@ return {
 			end
 			isle:Touch():Move(0, -1.6, 0)
 			isle:Paint(function(_, y)
-				return Shape.Colour.mix(c.second, 0xFFFFFF, math.clamp((y + 8) / 8, 0, 1))
+				return Shape.Colour.mix(c.second, 0xFFFFFF, math.clamp((y + 11) / 7, 0, 1))
 			end)
 			return make.Craft.fluff(isle, { unit = 22, puffs = 230, length = 0.17 })
 		end,
