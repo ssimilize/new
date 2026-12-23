@@ -42,7 +42,7 @@ local STEPS = {
 			{ "toon/lolly", at(10.5, 0, -62.5, 0), 0.5, { sway = 3, period = 7 } },
 		},
 	},
-	{ name = "rainbow", pages = 9, things = { { "toon/rainbow", at(0, 0, -61.5), 1 } } },
+	{ name = "rainbow", pages = 9, things = { { "toon/rainbow", at(0, 0, -54.5), 1.4 } } },
 }
 local HIGH, FALL = 46, 0.9 -- studs, seconds
 

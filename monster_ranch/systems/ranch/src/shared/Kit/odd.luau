@@ -316,7 +316,7 @@ return {
 		end,
 	},
 
-	-- A rainbow over the gate for whoever has all nine: 34 wide, 17 high.
+	-- A rainbow behind the gate for whoever has all nine: 34 wide, 17 high; Growth makes it larger, so the name stays free.
 	["toon/rainbow"] = {
 		landmark = true,
 		make = function(make)
