@@ -374,8 +374,9 @@ local function event(row: any)
 		cue("ChainBroke", tally.chain)
 	elseif what == "smash" or what == "swallow" then
 		items:Smash(row)
+		flight.tricks:Hit(what, flight.frame * Vector3.new(row.item.x, row.item.y, -4))
 		stage.Sound:Play(if what == "smash" then "shatter" else "pop")
-		stage.Fx:Burst("impact", flight.frame * Vector3.new(row.item.x, row.item.y, -8), { size = 1.4 })
+		stage.Fx:Burst("smack", flight.frame * Vector3.new(row.item.x, row.item.y, -8), { size = 1 })
 		stage.Buzz("medium")
 		blink(true)
 		shows.stars(stars())
@@ -416,7 +417,7 @@ function Flight._trick(slot: number)
 	flight.tricks:Start(use, pet.line)
 	flight.waiting[slot] = true
 	stage.Buzz("medium")
-	shout(if use.duet then "DUET!" else TrickRows.ById[use.id].name, Tricks.ROWS[use.id].colour)
+	shout(if use.duet then "DUET!" else TrickRows.ById[use.id].name, Lines.ById[pet.line].glow)
 	if use.id == "updraft" or (use.duet and flight.tally.chain ~= flight.chain) then
 		items:Fill(flight.tally.chain, Laws.place(Laws.metres(flight.way:UpZ(flight.leg.Now * flight.pace))))
 		shows.chain(flight.tally.chain)
@@ -432,7 +433,7 @@ function Flight._trick(slot: number)
 end
 
 -- Another you, made of light: Echo, and the Twin Planks of the Deep Sky.
-local function twin(on: boolean)
+local function twin(on: boolean, colour: Color3?)
 	local flight = now
 	if on and not flight.twin then
 		flight.twin = Flyer.new({ parent = folder, reduced = reduced(), character = nil })
@@ -446,6 +447,9 @@ local function twin(on: boolean)
 		local rim = flight.twin.Rim
 		rim.FillColor, rim.FillTransparency, rim.OutlineColor = LIGHT, 0.45, WHITE
 		flight.twin:Pose("fly")
+	end
+	if on then
+		flight.twin.Rim.FillColor = colour or LIGHT
 	end
 	flight.twins = on
 	flight.view.Pair = on
@@ -657,7 +661,7 @@ local function climbing(real: number, dt: number)
 	if dt > 0 then
 		flight.tricks:Step(
 			dt,
-			{ now = leg.Now, leg = leg, at = upAt, frame = flight.frame, body = flight.body }
+			{ now = leg.Now, leg = leg, at = upAt, frame = flight.frame, body = flight.body, real = real }
 		)
 	end
 	things:Flush()
@@ -935,6 +939,7 @@ function Flight._dive()
 	for _, item in course.items do
 		if item.kind == "cell" and eggs then
 			flight.cell = eggs:Cell(flight.coat, item.size)
+			items.Bare = flight.cell ~= nil
 		end
 	end
 	local worlds = ctx:Get("Worlds")
@@ -1646,6 +1651,11 @@ end
 
 function Flight.Preview(...: any): any
 	return require(script.Preview).new(Flight, ...)
+end
+
+-- Any line at any strength in the running flight, for specs.
+function Flight._show(...: any)
+	require(script.Preview).show(Flight, ...)
 end
 
 -- A flyer alone, for specs.

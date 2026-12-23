@@ -9,6 +9,7 @@
 		film:Until("ladder")         flies on until this phase; "home" = the player stands on the ranch
 		film:On(0.5, "label")        half a second more
 		film.Still = true            the hand stays where it is
+		film:Show("budling", 4)      the first crew pet is a Budling of this strength now and does her trick
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Content = ReplicatedStorage.Content
 local Laws, Ranch, Sky, Worlds =
 	require(Content.Laws), require(Content.Ranch), require(Content.Sky), require(Content.Worlds)
+local Lines = require(Content.Lines)
 local Course = require(ReplicatedStorage.Systems.Flight.Course)
 
 local Preview = {}
@@ -141,6 +143,39 @@ function Preview:To(second: number, label: string?)
 	end
 end
 
+-- Any line at any strength in one flight; the rules think she has just become ready.
+function Preview:Show(line: string, strength: number, slot: number?, duet: boolean?)
+	Preview.show(self.Flight, line, strength, slot, duet)
+end
+
+function Preview.show(system: any, line: string, strength: number, slot: number?, duet: boolean?)
+	local flight, at = system._now(), slot or 1
+	local flyer, tally = flight.flyer, flight.tally
+	if not duet then
+		flight.tricks:Clear()
+	end
+	local lines = {}
+	for index, pet in flight.plan.crew do
+		lines[index] = pet.line
+	end
+	lines[at] = line
+	local function kg(name: string): number
+		return if name == line
+			then math.max(Laws.NEWBORN_KG, Laws.FORMS[strength].kg * 1.5)
+			else Laws.NEWBORN_KG
+	end
+	flyer._kg, flight.tricks.kg = kg, kg
+	if flyer.Friends[at].line ~= line or not duet then
+		flyer:Crew(lines)
+	end
+	flight.plan.crew[at] = { line = line, trick = Lines.ById[line].trick, strength = strength }
+	tally.ready[at] = 0
+	if not duet then
+		tally.use = nil
+	end
+	system._trick(at)
+end
+
 function Preview:On(seconds: number, label: string?)
 	self:To(self.Clock + seconds, label)
 end
@@ -149,6 +184,24 @@ function Preview:Until(phase: string, most: number?)
 	local last = self.Clock + (most or 60)
 	while self:Phase() ~= phase and self.Clock < last do
 		self:_frame()
+	end
+end
+
+-- The four shows of one world: how a baby, a teen and a mega look, and an adult from the leap to the gift.
+function Preview:Shows(world: string)
+	self:To(2.5)
+	for _, line in Lines.List do
+		if line.world == world then
+			for _, strength in { 1, 2, 4 } do
+				self:Show(line.id, strength)
+				self:On(1.05, line.id .. " " .. strength)
+				self:On(0.3)
+			end
+			self:Show(line.id, 3)
+			for _, at in { 0.55, 0.35, 0.35, 0.65 } do
+				self:On(at, line.id .. " 3")
+			end
+		end
 	end
 end
 

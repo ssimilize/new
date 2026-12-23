@@ -28,6 +28,10 @@ local BEADS = 10
 local MOST = { star = 40, ring = 12 + BEADS + 4, hazard = 8, glow = 8, cell = 1 } -- of each in the air; beads are hoops
 local SIGHT = { star = 1.9, ring = 2.7, hazard = 2.4, glow = 3, cell = 4 } -- seconds before its moment
 local MAGNET = 0.16 -- seconds: a star that will be caught leaves its place
+local PULL = 0.32 -- seconds: a hoop that is on a rope comes over
+local HALOS = 14
+local SETTLED = 0.35 -- seconds before its moment a meteor stops falling
+local NOWHERE = CFrame.new(0, -5000, 0)
 local WARN = 1 -- seconds a hazard shakes before it is here
 local FACE = CFrame.Angles(math.rad(-32), 0, 0) -- everything looks a little down to the camera behind the flyer
 local STRING = 0.95 -- studs between beads
@@ -52,6 +56,9 @@ function Items.new(options: any)
 		_now = 0,
 		Beads = 0,
 		Grow = 1, -- how big hoops are (Big rings)
+		Bare = false, -- the ring over the nest is somebody else's (Eggs:Cell)
+		Drain = nil :: CFrame?, -- where the stars go (Black hole)
+		Halo = nil :: any, -- { name, colour }: what stars wear that count double (Bloom)
 		Tilt = FACE,
 		Bend = 0,
 	}, Items)
@@ -76,6 +83,9 @@ function Items:Course(course: any, at: (number, number) -> CFrame)
 	for _, row in self._near do
 		if not row.kept then
 			self._things:Give(row.thing)
+		end
+		if row.halo then
+			self._things:Give(row.halo)
 		end
 		table.clear(row)
 		table.insert(self._free, row)
@@ -118,6 +128,7 @@ function Items:_take(index: number, item: any): any
 	local row = self:_row()
 	row.item, row.thing, row.index = item, thing, index
 	row.kind = kind
+	row.falls = look.falls
 	row.size = if kind == "hazard"
 		then item.size / (look.radius or 3)
 		elseif kind == "cell" then item.size / 5
@@ -159,6 +170,9 @@ function Items:Step(dt: number, now: number, leg: any, body: CFrame)
 		local item, thing = row.item, row.thing
 		local wait = item.t - now
 		local kind = row.kind
+		if row.halo and (row.done or wait < -0.18) then
+			self:_bare(row, leg)
+		end
 		if row.done or wait < -0.18 and kind ~= "cell" or (kind == "cell" and wait < -item.stay - 0.3) then
 			if not row.kept then
 				things:Give(thing)
@@ -182,9 +196,26 @@ function Items:Step(dt: number, now: number, leg: any, body: CFrame)
 				frame = frame:Lerp(body, pull * 0.85)
 				scale *= 1 + 0.35 * sin(pull * pi)
 			elseif tally.windows[1] and Tally.active(tally, "blackhole", item.t) and wait < 0.8 then
-				frame = frame:Lerp(at(now, 26) * CFrame.new(0, 5, 0), ease(1 - wait / 0.8))
+				frame = frame:Lerp(self.Drain or at(now, 26) * CFrame.new(0, 5, 0), ease(1 - wait / 0.8))
+				scale *= 0.4 + 0.6 * wait / 0.8
+			end
+			if self.Halo and Tally.active(tally, "bloom", item.t) then
+				scale *= 1.25
+				if not row.halo and wait < 1.1 then
+					row.halo = things:Take("halo", self.Halo.name, self.Halo.colour, HALOS)
+					row.haloAge = 0
+				end
 			end
 			things:Move(thing, frame * tilt * CFrame.Angles(0, turn + item.t * 2, 0), scale)
+			if row.halo then -- opens like a flower around it
+				row.haloAge += dt
+				local open = min(1, row.haloAge / 0.25)
+				things:Move(
+					row.halo,
+					frame * tilt * CFrame.Angles(0, 0, now * 2 + item.t),
+					scale * 0.85 * (open * (2 - open) + 0.2 * sin(open * pi))
+				)
+			end
 		elseif kind == "ring" then
 			if not first or item.t < first then
 				first = item.t
@@ -194,6 +225,10 @@ function Items:Step(dt: number, now: number, leg: any, body: CFrame)
 			local grow = if self.Grow > 1 and Tally.active(tally, "float", item.t) then self.Grow else 1
 			row.grow = (row.grow or 1) + (grow - (row.grow or 1)) * min(1, dt * 9)
 			local scale = row.grow * (1 + (if self._first == item.t then 0.13 else 0.04) * pulse)
+			if wait < PULL and Tally.reach(tally, item) == math.huge then -- on a rope, or on the rail: it comes by itself
+				local pull = ease(clamp(1 - wait / PULL, 0, 1))
+				frame = frame:Lerp(at(now, studs) * fold(leg.X, leg.Y, bend), pull)
+			end
 			things:Move(thing, frame * CFrame.Angles(0, 0, sin(beat * pi / 2 + item.t) * 0.12), scale)
 		elseif kind == "glow" then
 			things:Move(thing, frame * CFrame.Angles(0, 0, beat * 0.4), 1 + 0.08 * pulse)
@@ -205,7 +240,13 @@ function Items:Step(dt: number, now: number, leg: any, body: CFrame)
 				shake = sin(now * 34) * 0.16 * (0.4 + wild)
 				scale *= 1 + 0.14 * sin(now * 17) * wild + 0.12 * wild
 			end
+			if row.falls and wait > SETTLED then -- a meteor: across the way, from above, and in its place in time to be dodged
+				local away = wait - SETTLED
+				frame *= CFrame.new((if row.index % 2 == 0 then away else -away) * 26, away * 20, 0)
+			end
 			things:Move(thing, frame * tilt * CFrame.Angles(0, shake, shake), scale)
+		elseif self.Bare then
+			things:Move(thing, NOWHERE, 1)
 		else
 			things:Move(thing, frame * CFrame.Angles(0, 0, -beat * 0.7), row.size)
 		end
@@ -310,6 +351,16 @@ function Items:_throw(
 	table.insert(self._loose, one)
 end
 
+-- The flower of a star that counts double: caught, it flies off as the second star.
+function Items:_bare(row: any, leg: any)
+	if row.done then
+		self:_throw(row.halo, leg.X, leg.Y, 0, Vector3.new((row.index % 2 * 2 - 1) * 14, 16, 6), 0.45, 0.9)
+	else
+		self._things:Give(row.halo)
+	end
+	row.halo = nil
+end
+
 function Items:_find(index: number): any
 	for _, row in self._near do
 		if row.index == index and not row.done then
@@ -404,6 +455,9 @@ function Items:Clear()
 	end
 	for _, row in self._near do
 		self._things:Give(row.thing)
+		if row.halo then
+			self._things:Give(row.halo)
+		end
 	end
 	for _, one in self._loose do
 		self._things:Give(one.thing)
@@ -415,6 +469,7 @@ function Items:Clear()
 		table.clear(list :: any)
 	end
 	self._list, self._queues, self._at, self.Beads, self.Grow, self.Bend = {}, {}, nil, 0, 1, 0
+	self.Drain, self.Halo, self.Bare = nil, nil, false
 end
 
 return Items
