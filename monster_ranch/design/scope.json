@@ -8,10 +8,461 @@
       "points": 5,
       "system": "core_loop",
       "milestone": "M1",
+      "status": "cut",
+      "why": "The game is its loop; everything else waits for it.",
+      "cut_why": "replaced by the real systems"
+    },
+    {
+      "id": "pets_and_their_bowls_stars_turn_into_kil",
+      "title": "Pets and their bowls: stars turn into kilograms, a bigger body, a new form, a stronger trick",
+      "moscow": "must",
+      "points": 8,
+      "system": "pets",
+      "milestone": null,
       "status": "planned",
-      "why": "The game is its loop; everything else waits for it."
+      "why": ""
+    },
+    {
+      "id": "the_seesaw_pets_jump_the_player_taps_the",
+      "title": "The Seesaw: pets jump, the player taps the landings, the lighter end flies",
+      "moscow": "must",
+      "points": 8,
+      "system": "seesaw",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "the_flight_steer_through_rings_and_stars",
+      "title": "The Flight: steer through rings and stars, use tricks, bring an egg home on the dive",
+      "moscow": "must",
+      "points": 13,
+      "system": "flight",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "eggs_one_a_flight_from_a_chosen_nest_wit",
+      "title": "Eggs: one a flight, from a chosen nest, with open odds, weather coats and a promise",
+      "moscow": "must",
+      "points": 5,
+      "system": "eggs",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "nine_worlds_and_the_deep_sky_nine_art_st",
+      "title": "Nine worlds and the Deep Sky: nine art styles, nine hazards, eight sky rules",
+      "moscow": "must",
+      "points": 13,
+      "system": "worlds",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "the_ranch_giants_at_home_the_pile_big_ma",
+      "title": "The Ranch: giants at home, the pile, Big Mama, morning wind, wishes, the ruler",
+      "moscow": "must",
+      "points": 8,
+      "system": "ranch",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "star_birth_a_giant_leaves_for_the_stars_",
+      "title": "Star Birth: a giant leaves for the stars and comes back hungry",
+      "moscow": "must",
+      "points": 5,
+      "system": "starbirth",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "the_first_minute_big_mama_throws_the_pla",
+      "title": "The first minute: Big Mama throws the player to the Moon",
+      "moscow": "must",
+      "points": 5,
+      "system": "opening",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "together_guest_jumps_the_great_launch_th",
+      "title": "Together: guest jumps, the Great Launch, the weekly course, friends in the sky, visits",
+      "moscow": "should",
+      "points": 13,
+      "system": "together",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "season_a_free_and_a_paid_track_of_looks_",
+      "title": "Season: a free and a paid track of looks, no chance and no pressure",
+      "moscow": "should",
+      "points": 5,
+      "system": "season",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "shop_looks_and_gifts_for_robux_never_pow",
+      "title": "Shop: looks and gifts for Robux, never power, never chance",
+      "moscow": "should",
+      "points": 5,
+      "system": "shop",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "decor_build_your_own_ranch_with_toys_tha",
+      "title": "Decor: build your own ranch with toys that do something",
+      "moscow": "should",
+      "points": 5,
+      "system": "decor",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "wardrobe_scarves_hats_poses_and_trails_f",
+      "title": "Wardrobe: scarves, hats, poses and trails for hearts",
+      "moscow": "should",
+      "points": 3,
+      "system": "wardrobe",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "settings_motion_sound_language_left_hand",
+      "title": "Settings: motion, sound, language, left hand, quality",
+      "moscow": "should",
+      "points": 3,
+      "system": "settings",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "milestones_badges_codes_a_page_of_proud_",
+      "title": "Milestones: badges, codes, a page of proud moments",
+      "moscow": "should",
+      "points": 3,
+      "system": "milestones",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "postcards_photo_mode_with_poses_and_fram",
+      "title": "Postcards: photo mode with poses and frames",
+      "moscow": "could",
+      "points": 3,
+      "system": "postcards",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "pet_band_every_line_is_an_instrument_the",
+      "title": "Pet band: every line is an instrument, the ranch plays",
+      "moscow": "could",
+      "points": 3,
+      "system": "band",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
+    },
+    {
+      "id": "rides_walk_the_ranch_on_a_giant_s_head",
+      "title": "Rides: walk the ranch on a giant's head",
+      "moscow": "could",
+      "points": 3,
+      "system": "rides",
+      "milestone": null,
+      "status": "planned",
+      "why": ""
     }
   ],
-  "parked": [],
-  "changes": []
+  "parked": [
+    {
+      "id": "egg_gifts_and_a_swap_table_two_friends_t",
+      "title": "Egg gifts and a swap table: two friends trade eggs under a neutral roof, never kilograms",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:01Z"
+    },
+    {
+      "id": "clubs_a_shared_constellation_that_grows_",
+      "title": "Clubs: a shared constellation that grows with every member's flights, and a club ranch in the clouds",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:01Z"
+    },
+    {
+      "id": "pet_sumo_two_giants_on_one_plank_pure_we",
+      "title": "Pet sumo: two giants on one plank, pure weight, order and timing, for looks only",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:02Z"
+    },
+    {
+      "id": "race_day_own_pets_race_through_the_world",
+      "title": "Race day: own pets race through the worlds, the player shouts the tricks",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:02Z"
+    },
+    {
+      "id": "family_eggs_two_adult_sisters_of_differe",
+      "title": "Family eggs: two adult sisters of different lines hatch a mixed coat",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:02Z"
+    },
+    {
+      "id": "cloud_fishing_hang_a_line_from_the_ranch",
+      "title": "Cloud fishing: hang a line from the ranch into the world below",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:03Z"
+    },
+    {
+      "id": "tower_ranch_build_your_second_ranch_on_t",
+      "title": "Tower ranch: build your second ranch on the floor of a world you opened",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:03Z"
+    },
+    {
+      "id": "duo_seesaw_two_players_on_one_plank_one_",
+      "title": "Duo seesaw: two players on one plank, one steers left and right, the other the tricks",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:03Z"
+    },
+    {
+      "id": "storm_chasers_a_server_event_in_which_ev",
+      "title": "Storm chasers: a server event in which everybody carries one giant charged egg home",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:04Z"
+    },
+    {
+      "id": "course_builder_draw_a_course_with_your_t",
+      "title": "Course builder: draw a course with your thumb, others fly it",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:04Z"
+    },
+    {
+      "id": "the_tenth_world_origami_bay_folded_paper",
+      "title": "The tenth world: Origami Bay, folded paper that unfolds as you fly",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:04Z"
+    },
+    {
+      "id": "the_eleventh_world_neon_arcade_a_world_o",
+      "title": "The eleventh world: Neon Arcade, a world of pixels and coin sounds",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:05Z"
+    },
+    {
+      "id": "seasons_in_the_sky_frostfall_lantern_nig",
+      "title": "Seasons in the sky: Frostfall, Lantern Nights, Blossom, Harvest, Spooky Skies, each with a world repaint and a coat",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:05Z"
+    },
+    {
+      "id": "giant_parade_once_a_week_the_biggest_pet",
+      "title": "Giant parade: once a week the biggest pets of the server walk past the plaza",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:05Z"
+    },
+    {
+      "id": "radio_ranch_record_your_pet_band_and_lea",
+      "title": "Radio ranch: record your pet band and leave it playing for visitors",
+      "note": "",
+      "type": "system",
+      "points": 5,
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "at": "2026-12-23T06:30:06Z"
+    }
+  ],
+  "changes": [
+    {
+      "at": "2026-12-23T06:29:45Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "cut",
+      "id": "core_loop",
+      "why": "replaced by the real systems"
+    },
+    {
+      "at": "2026-12-23T06:29:46Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "pets_and_their_bowls_stars_turn_into_kil",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:46Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "the_seesaw_pets_jump_the_player_taps_the",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:46Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "the_flight_steer_through_rings_and_stars",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:47Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "eggs_one_a_flight_from_a_chosen_nest_wit",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:47Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "nine_worlds_and_the_deep_sky_nine_art_st",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:47Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "the_ranch_giants_at_home_the_pile_big_ma",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:48Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "star_birth_a_giant_leaves_for_the_stars_",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:48Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "the_first_minute_big_mama_throws_the_pla",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:48Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "together_guest_jumps_the_great_launch_th",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:49Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "season_a_free_and_a_paid_track_of_looks_",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:49Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "shop_looks_and_gifts_for_robux_never_pow",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:49Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "decor_build_your_own_ranch_with_toys_tha",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:50Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "wardrobe_scarves_hats_poses_and_trails_f",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:50Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "settings_motion_sound_language_left_hand",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:50Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "milestones_badges_codes_a_page_of_proud_",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:51Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "postcards_photo_mode_with_poses_and_fram",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:51Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "pet_band_every_line_is_an_instrument_the",
+      "swap": null
+    },
+    {
+      "at": "2026-12-23T06:29:51Z",
+      "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
+      "op": "add",
+      "id": "rides_walk_the_ranch_on_a_giant_s_head",
+      "swap": null
+    }
+  ]
 }

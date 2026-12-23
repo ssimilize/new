@@ -191,7 +191,10 @@ function Laws.climbAt(u: number, top: number): number
 	local warp = Laws.WARP / Laws.climbSeconds(top)
 	local low = top - 4
 	if u < warp then
-		return low * (u / warp) ^ 1.5
+		-- Off with a jerk, through everything at once, and out of the warp at the speed of the rest.
+		local x, off = u / warp, 0.4
+		local on = math.min(3, 4 * 2.2 / (1 - warp) * warp / low)
+		return low * (((off + on - 2) * x + 3 - 2 * off - on) * x + off) * x
 	end
 	return low + 4 * (1 - (1 - (u - warp) / (1 - warp)) ^ 2.2)
 end

@@ -19,20 +19,20 @@
           "id": "M0.1",
           "text": "design/PITCH.md is filled in: pitch, core loop, first 30 seconds / 5 minutes / 1 hour, references, riskiest assumptions, target devices. No TODO left.",
           "kind": "auto",
-          "passes": false,
-          "evidence": "8 TODO left in design/PITCH.md",
-          "by": null,
-          "at": null,
+          "passes": true,
+          "evidence": "pitch filled",
+          "by": "auto",
+          "at": "2026-12-23T06:29:52Z",
           "check": "pitch"
         },
         {
           "id": "M0.2",
           "text": "design/scope.json lists the base game by MoSCoW with points; Must items are at most 60% of the points and each names its system.",
           "kind": "auto",
-          "passes": false,
-          "evidence": "Must is 100% of the points (limit 60%): demote something to Should/Could or list the Should/Could work you already expect",
-          "by": null,
-          "at": null,
+          "passes": true,
+          "evidence": "Must is 59% of the points",
+          "by": "auto",
+          "at": "2026-12-23T06:29:52Z",
           "check": "scope"
         },
         {
@@ -40,7 +40,7 @@
           "text": "Every Must item has a system folder with a purpose and a lane (yard system new).",
           "kind": "auto",
           "passes": false,
-          "evidence": "no system folder (or no purpose) for: core_loop",
+          "evidence": "no system folder (or no purpose) for: eggs, flight, opening, pets, ranch, seesaw",
           "by": "auto",
           "at": null,
           "check": "systems_declared"

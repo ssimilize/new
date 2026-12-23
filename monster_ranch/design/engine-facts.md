@@ -1,0 +1,219 @@
+# Engine facts: how far can a game go with no new uploads? (checked 2026-12-23)
+
+## Summary
+- **Far enough to build this way.** Shapes and textures can be made in Luau, frozen ("baked") on the server, then cloned like normal parts. Sound can come from Roblox's public library or from files inside the client.
+- **Three hard edges:** baked meshes lose skinning (community report), a client holds only about 8 live editable meshes, and there are no custom shaders and no live synthesiser.
+- **Owner step before any of it works when published:** 13+ and ID-verified owner, plus the "Mesh / Image APIs" switch.
+- **Not proven by anyone here:** phone memory and frame time, a published live server, whether built-in files exist on phones.
+
+Marks: **[D]** official docs or a Roblox staff post. **[C]** community report. **[M]** measured on this PC (Studio 0.747, Windows, 2026-11-18, an upper bound, not a phone). **[F]** seen in this PC's Roblox install today. **[U]** unverified or my own proposal.
+Docs are dated 2026-12-22 (creator-docs commit 09adc49c). Already on this PC, copy rather than rewrite: `Documents/six_sides/labs/obstacles/client_editable_budget` and `.../sound_samples_from_code` (cited as LabMesh, LabSound), `.../six_sides/design/research/03-code-only-roblox.md`, `six_sides/packages` (kit).
+
+## 1. EditableMesh in a live game
+| Question | Answer | Mark, source |
+|---|---|---|
+| What a published game needs | Toggle "Enable Mesh / Image APIs" (Creator Dashboard > game > Configure > Settings, or Studio security settings). Off = every call fails. | [D] [EditableMesh] |
+| Creator verification | Experience owner (or group owner) 13+ and ID-verified. Staff listed this as still required on 2026-09-15. The current class page no longer mentions it, and I found no notice removing it. | [D] [Beta post] 2025-01-16, [Batching] 2026-09-15 |
+| Player permission | None for a blank mesh. Permissions apply only when loading an existing asset (owned by or shared with the owner or player). | [D] [EditableMesh] |
+| Limits per mesh | 60,000 vertices, 20,000 triangles (a quad counts 2). Over that errors. | [D] [EditableMesh] |
+| How many on a client | About 8 meshes made from scratch: each empty one is charged as 20,000 triangles. Measured: the 9th returns nil, empty or full. Server, Studio and plugins are unlimited. | [D] [Batching] staff reply 2026-10-19; [M] LabMesh |
+| Budget used up | `CreateEditableMesh` returns nil (no error). Always check. `Destroy()` frees the slot. | [D] [AssetService]; [M] |
+| `FixedSize` | Always false for a blank mesh. `CreateEditableMeshAsync(Content.fromObject(mesh))` makes a fixed-size copy (default true): staff advise this to fit more than 8 small meshes. Not tested here. | [D] [AssetService], [Batching] 2026-10-19 |
+| Show it | `AssetService:CreateMeshPartAsync(Content.fromObject(mesh), {CollisionFidelity=...})`, then `MeshPart:ApplyMesh` to swap. `MeshPart.MeshContent` cannot be assigned by script. | [D] [AssetService] |
+| Many parts, one mesh | Yes: many MeshParts may reference one editable or one baked Content, or clone a template. Ten objects of 13 baked parts drew in 15 calls, the same as one; `Color` tint per copy stayed instanced. | [D] [EditableMesh]; [M] LabMesh |
+| Bake to read-only | **Yes, live since 2026-05-18:** `local result, content = AssetService:CreateDataModelContentAsync(Content.fromObject(mesh))`, check `result == Enum.CreateContentResult.Success`, then `mesh:Destroy()`. Outside the editable budget, paged to disk, streamed with LODs. | [D] [Bake] |
+| Baked limits | Server-made content capped at 200 MB per server; client-made limited by disk. Content is deleted when no Content property references it: keep templates alive. | [D] [Bake] and staff reply 2026-03-30 |
+| Reopen baked content | Docs say `CreateEditableMeshAsync(content)` works. LabMesh saw it fail on the client ("non-forkable Runtime Content"). Do not rely on it. | sources disagree |
+| Replication | A live EditableMesh does **not** replicate (still on the staff to-do list). Server-baked content and its MeshParts **do** replicate. Client-baked content stays on that client. | [D] [Bake], [Batching] |
+| Normals, UVs | Kept: per-corner normals and UVs are part of the mesh; baked textured meshes rendered. Some automatic normals came out wrong for users; setting them after adding faces fixed it. | [D] [EditableMesh]; [M]; [C] [Bake] |
+| Vertex colours | Kept (colour per face corner). Vertex alpha showed only after setting part `Transparency` above 0 (about 0.011). | [C] [Bake] posts 40-41, 2026-03-29 |
+| Bones, skinning | A live EditableMesh can have bones and weights, driven by `Bone` instances. **Baking strips skinning** (`HasSkinnedMesh` false, stays in bind pose): two users, no staff answer, no fix seen. | [D] [Skinning] 2025-06-13; [C] [Bake] posts 121-123, 2026-05-22 |
+| Collision | Box, Default or Hull are cheap. PreciseConvexDecomposition cost 1,182 ms for one mesh. | [M] LabMesh |
+| Cost, 2,028 triangles (server, PC) | Fill 2.3 ms with `BatchAdd` (3.3 ms one by one); bake 14 ms; `CreateMeshPartAsync` 16 ms. Bake and part creation each yield about a frame. Slicing 30 meshes + 10 images at 4 ms a frame took 3.2 s. | [M] LabMesh |
+| Hitches | About 23 ms spike per bake+part even at 0 triangles; 30 at once far slower than batches of 5. | [C] [Bake] 2026-06-19, 2026-07-17 |
+| Client memory once baked | At most 0.18 MB per 2,028-triangle mesh. | [M] LabMesh |
+| Batch calls | `BatchAdd` / `BatchSetValues` / `BatchGet*`, live 2026-09-15, "up to 8x faster"; writes are main-thread only. Quads supported since 2026-09-23. | [D] [Batching], [Quads] |
+
+## 2. EditableImage
+- Same switch, verification and permission rules as meshes [D] [EditableImage]. Maximum 1024x1024, 4 bytes per pixel, cannot resize [D]. `CreateEditableImage({Size=...})` returns nil when the budget is gone; on this PC that was about 80 MB of pixels (79 images of 512 px) [M].
+- Drawing: `WritePixelsBuffer`, `ReadPixelsBuffer`, `DrawCircle`, `DrawRectangle`, `DrawLine`, `DrawImage`, `DrawImageTransformed`, `DrawImageProjected` [D] [EditableImage]. Seven blend modes added 2026-12-03 (Darken, Lighten, Difference, Screen, Overlay, HardLight, SoftLight) [D] [Blend].
+- **Only one displayed EditableImage updates per frame**: three animated textures update at a third of the rate each [D].
+- Does not replicate. Bake it (same call as meshes) for replication and streaming [D] [Bake].
+- Baked client memory: 256 px about 44 KB; 512 px 125-190 KB on 3D surfaces, but **1.35 MB on an ImageLabel** [M].
+
+| Where it can be shown | Live EditableImage | Baked content | Source |
+|---|---|---|---|
+| ImageLabel.ImageContent | **Yes** [D] | **Yes** [M], costly in memory | [EditableImage], LabMesh |
+| Decal / Texture .TextureContent | **Yes** [D] | **Yes** [M] | [AssetService], LabMesh |
+| MeshPart.TextureContent | **Yes** [D] | **Yes** [M] | LabMesh |
+| Decal colour/normal/roughness/metalness maps | not confirmed | **Yes** in Studio [M]; writable by script [D] | LabMesh |
+| SurfaceAppearance colour/normal/roughness/metalness/emissive | **Yes, only via `CreateSurfaceAppearanceAsync`, on the client** (server-made shows checkerboard; up to 12x GPU memory) | **No in live games**: Studio beta "Mixed Content" since 2026-11-05 | [SA runtime], [SA mixed] |
+| MaterialVariant | **No** (maps are plugin-only, asset URIs only) [D] | **No** | [MaterialVariant] |
+| ParticleEmitter.TextureContent | not confirmed (page says asset URIs) | **Yes** in Studio [M] | LabMesh |
+| Beam.TextureContent | not confirmed | **Yes** in Studio [M] | LabMesh |
+| Trail.TextureContent | not confirmed | not tested | |
+| Sky skybox / sun / moon Content | not confirmed | not tested | |
+| ParticleEmitter2D.TextureContent | not confirmed (page says asset URIs) | not tested | [P2D docs] |
+
+## 3. Rendering switches that need no asset
+| Switch | What matters | Source |
+|---|---|---|
+| Lighting.LightingStyle | `Realistic` or `Soft` (flat retro). Script-writable. `Technology` is deprecated. `ShadowSoftness` only in Realistic. | [D] [Lighting] |
+| PrioritizeLightingQuality | Chooses whether lighting or view distance drops first on weak devices. | [D] [Lighting] |
+| Highlight (outline + fill) | 255 at once per client, extras silently ignored, disabled ones still use a slot; no separate phone number. First costs up to 1 ms GPU on mobile, more if it covers much screen. | [D] [Highlight] |
+| ColorCorrection, ColorGrading | Saturation -1 gives black and white. Tonemapper is only `Default` or `Retro`. | [D] [PostFX] |
+| Bloom, Blur, DepthOfField, SunRays | Set per client. May not show at low graphics quality: design must survive without them. | [D] [PostFX] |
+| Atmosphere, Clouds | Atmosphere now has `StartDistance` (2026-12-09): clear foreground, hazy distance. Clouds: Cover, Density, Color. | [D] [Fog], [Clouds] |
+| Materials | Plastic, SmoothPlastic, Neon, Wood(+Planks), Marble, Basalt, Slate, CrackedLava, Concrete, Limestone, Granite, Pavement, Brick, Pebble, Cobblestone, Rock, Sandstone, CorrodedMetal, DiamondPlate, Foil, Metal, Grass, LeafyGrass, Sand, Fabric, Snow, Mud, Ground, Asphalt, Salt, Ice, Glacier, Glass, ForceField, Cardboard, Carpet, CeramicTiles, ClayRoofTiles, RoofShingles, Leather, Plaster, Rubber. | [D] [Material] |
+| Built-in material maps | Public Roblox ids usable as tile textures, colour/normal/roughness: Fabric 9920517696 / 9873280412 / 9873282563; Foil 9466552117 / 9424786192 / 9424786620 (metalness 9424786272); Leather 14108670073 / 14108670486 / 14108670748; Plaster 14108671255 / 14108671870 / 14108672378; Cardboard 14108651729 / 14108654002 / 14108654299; Carpet 14108662587 / 14108663154 / 14108663726. Use on Decal/Texture from script not tried. | [D] [Materials] |
+| MaterialVariant | Scripts cannot set its maps or base material: author it in the place file. Whether it accepts `rbxasset://` maps: not confirmed. | [D] [MaterialVariant] |
+| SurfaceAppearance | Script can change `Color`, `AlphaMode`, `ResampleMode`, emissive strength; cannot swap maps. `ResampleMode = Pixelated` (2026-11-24). | [D] [SurfaceAppearance], [Pixelated] |
+| ForceField material | Animated glowing shell; MeshPart texture changes its pattern. No asset needed. | [D] [Material]; pattern detail [U] |
+| Glass | No refraction on mobile. Transparent parts, particles, decals, world GUI are often invisible behind Glass. Prefer SmoothPlastic with Transparency for jelly. | [D] [Materials]; [C] [Glass] long-standing |
+| Beam, Trail, ParticleEmitter | Flipbooks 2x2/4x4/8x8/custom up to 30 fps (dropped on low memory), Shape, Squash, WindAffectsDrag with GlobalWind, LightEmission. | [D] [Particles] |
+| New particle layers | Detail texture, Warp, AlphaErosion (2026-12-04): **Studio beta, not publishable**. | [D] [Detail] |
+| ParticleEmitter2D | **Live** (2026-12-09): particles on any GuiObject. | [D] [P2D] |
+| UIGradient | Linear, Radial, Conical, Elliptical; tile Clamp/Repeat/Mirror. Live 2026-10-29. | [D] [Gradients] |
+| UIShadow | Live 2026-11-05: drop, text, inset (vignettes), knockout, gradient. | [D] [Shadow] |
+| Path2D | Stroke only, no fill, 100 control points max. | [D] [Path2D] |
+| UIBlur | **Studio beta, not publishable** (2026-12-09). | [D] [Blur] |
+| ViewportFrame | No shadows or post effects; Neon and Glass lowest quality; reflections only from a `Sky` child. | [D] [Viewport] |
+| Terrain grass | `Terrain.Decoration` + `GrassLength` 0.1-1, moves with GlobalWind, Grass material only. | [D] [Terrain] |
+
+**Shaders, outlines, toon, decals on meshes, instancing (2026):** no custom shader or toon mode was announced, and I found none on the fall roadmap ([Roadmap] 2026-09-18). Outlines = Highlight, or an "inverted hull" second mesh with flipped faces (meshes draw front faces only [D]; the trick itself untested [U]). Projected decals are terrain only, early access ([Terrain EA] 2026-12-02). Instancing is automatic; SLIM now also merges repeated models ([Recap] 2026-12-18). Coat/occlusion material controls are early access, not publishable ([Coat] 2026-12-11).
+
+## 4. Built-in files (`rbxasset://`), seen in the PC player folder [F]
+Loading them in a published game is common practice [C]; no policy page; presence on phones **not confirmed**.
+
+| Use | Path |
+|---|---|
+| Soft glow, ring, puff | `rbxasset://textures/particles/explosion01_implosion_main.dds`, `.../explosion01_shockwave_main.dds`, `.../smoke_main.dds`, `.../explosion01_smoke_main.dds` |
+| Star, spark, bubble-like ring | `.../particles/sparkles_main.dds`, `.../forcefield_vortex_main.dds`, `.../fire_main.dds`, `.../SquareParticle.png` (same folder) |
+| UI and shapes | `rbxasset://textures/whiteCircle.png`, `smallWhiteCircle.png`, `triangle.png`, `sparkle.png`, `glow.png` (burst), `gradient.png`, `explosion.png`, `shadowblurmask.png` |
+| Noise for grain, paper | `rbxasset://textures/noise.dds` (32 px), `rbxasset://sky/bn.dds` (128 px), `rbxasset://sky/cloudDetail.dds` (veins, 256 px) |
+| Sky | default `rbxasset://textures/sky/sky512_{bk,dn,ft,lf,rt,up}.tex`, `.../sky/indoor512_*.tex` (dim grey), `rbxasset://sky/moon.jpg`, `rbxasset://sky/sun.jpg` |
+| Sounds (11 files) | `rbxasset://sounds/`: `volume_slider.ogg`, `oof.ogg`, `ouch.ogg` (plays as oof), `action_jump.mp3`, `action_jump_land.mp3`, `action_get_up.mp3`, `action_falling.ogg`, `action_footsteps_plastic.mp3`, `action_swim.mp3`, `impact_water.mp3`, `impact_explosion_03.mp3` |
+| Fonts | `rbxasset://fonts/families/<Name>.json`: FredokaOne, LuckiestGuy, Bangers, ComicNeueAngular, PatrickHand, IndieFlower, Kalam, PermanentMarker, SpecialElite (typewriter), PressStart2P, Creepster, BuilderSans |
+| Meshes (little use) | `rbxasset://avatar/meshes/{torso,leftarm,rightarm,leftleg,rightleg}.mesh`, `rbxasset://avatar/heads/head.mesh` |
+
+## 5. Sound with no uploads
+- **No oscillator or synth usable in a live game.** `AudioStreamWriter` (write samples from a buffer) is Studio only, not in Team Create [D] [Writer]; `AudioRecorder` "not available yet" [D]; both raised "not enabled" [M] LabSound.
+- Live effects: Fader, PitchShifter, Filter, Equalizer, Echo, Reverb, Chorus, Flanger, Distortion, Compressor, Limiter, Gate, Tremolo; `AudioPlayer.PlaybackSpeed` changes pitch [D] [Audio].
+- Pitched voice without assets: a one-cycle loop of `volume_slider.ogg`, within 1.2 cents over two octaves; `Play(atTime)` gives exact timing; ten effects built from client files. No ear has judged them [M] LabSound.
+- `AudioTextToSpeech` is live (300 characters, pitch -12..+12, 4 requests/s per client) [D] [TTS].
+
+**Public audio every game may use.** Creator Store > Audio (Studio Toolbox): more than 100,000 licensed effects and tracks [D] [Audio assets]. Partners include APM, Pro Sound Effects, Monstercat (2022 [Audio privacy]), DistroKid ([DistroKid] 2024-2025), Too Lost (2026-07-27 [TooLost]), Epidemic Sound and Symphonic (2026-12-02 [Songs]). Community effects under 10 s that are distributed on the Store are usable by anyone ([SFX] 2024-05-23). Other uploads are private until the owner grants the game.
+**Licence** [D] [Terms] 7.1, updated 2026-12-08: non-exclusive, revocable at any time, use only on Roblox, at most 250 distinct licensed tracks in a game, no jukebox or music-library product, no export. Gameplay videos with APM music are allowed ([Video] 2023).
+
+**Ids published by Roblox (user 1).** Name, creator and rounded length read today from the [Toolbox API] (it listed 300 such assets). Store page: `https://create.roblox.com/store/asset/<id>`. Sure of name and creator: high. That they play in our game: very likely, not play-tested. That they sound right: nobody has listened.
+
+| Use | Id and Roblox's name |
+|---|---|
+| Click, select | 15675059323 UI_Bright_Click; 15675032796 UI_Small_Click; 17208396156 GUI Select; 17208339919 GUI Hover 01; 16480568821 Pinball Bumper_Soft_Click_01 |
+| Pop, bubble | 15675055424 UI_Cute_Pop; 17208204604 GUI Bubble |
+| Whoosh, swipe | 15675024286 / 15675028888 / 15674975792 / 15675012262 UI_Whoosh_01-04; 12222200 swoosh.wav; 15675046931 UI_Sweep; 17208405682 GUI Swipe; 15675037413 UI_Paper_Swipe |
+| Chime, reward | 17208361335 GUI Notification High; 17208319162 GUI Pickup; 17208380755 GUI Purchase; 10066947742 RBLX UI Purchase; 127645268874265 CoinTransfer_01; 15675043410 UI_Tonal_Stinger; 12222253 victory.wav; 15675016548 UI_Piano_Hello |
+| Bell | 16480570986 / 16480570779 Pinball Bumper_Low_Bells_02 / 03 |
+| Bounce, boing, hit | 12222124 Short spring sound.wav; 12221984 collide.wav; 12222046 hit.wav; 12221944 bass.wav |
+| Splash, splat, snap, break | 12222054 Kerplunk.wav; 12222152 splat.wav; 12222140 snap.wav; 12222005 glassbreak.wav; 9120510269 Water Drip |
+| Launch, flight, blast | 12222103 Rubber band sling shot.wav; 12222065 Launching rocket.wav; 12222095 Rocket whoosh 01.wav (6 s); 3149249837 Cannon_Explode |
+| No, goodbye, whistle | 17208353912 GUI Negative; 15675081158 UI_Cute_Goodbye; 15675062723 UI_Whistle_Low |
+
+**Gaps (drum, kick, clap, thud, sparkle, crack)** have nothing obvious under user 1. From the licensed partner account "ProSoundEffects" (user 7462895450), same confidence: clap 9114771792; punchy kick 9113572552, 9113484620; drum 9125514525 (tom), 9114190253; thud 9113480915, 9113518281; splash 9125703162, 9120585252; sparkle 9126073001; chime 9116394545; crack 9120826936; bounce 9113262444; pop 9112872239.
+
+## 6. Camera, haptics, animation, movement (launch, steered flight, dive)
+| Topic | State at 2026-12-23 | Source |
+|---|---|---|
+| Camera | Scriptable camera, `FieldOfView`, `SetRoll` for banking; no motion blur found. Orthographic is Studio beta, not publishable. | [D] [Camera], [Ortho] 2026-10-30 |
+| Haptics | `HapticEffect`: UIHover, UIClick, UINotification, GameplayExplosion, GameplayCollision, Custom (`SetWaveformKeys`); phones and gamepads. | [D] [Haptics] |
+| Tilt to steer | Motion sensors in the Input Action System: early access only. | [D] [Motion] 2026-12-08 |
+| Procedural animation | Layer offsets on `AnimationConstraint.Transform` (or your own `Motor6D.Transform`) inside `RunService:BindToSimulation`; needs `Workspace.UseFixedSimulation`. | [D] [Procedural] |
+| Avatar joints | From **2027-02-18** every R15 game uses AnimationConstraint joints; own Motor6Ds stay. Write rigs for this now. | [D] [AJU] 2026-12-01 |
+| Flight physics | Dependable today: client-owned character with `LinearVelocity` + `AlignOrientation`, or `ControllerManager`/`AirController`. Server Authority (live 2026-07-09) if launches must be cheat-proof. | [D] [AirController], [Authority]; choice [U] |
+| Character Controller Library | Beta; docs show Dive and Glide abilities, but custom abilities in published games need a granted access request (2026-09-23). High-Fidelity Motion is Studio beta. Do not build on either yet. | [D] [CCL], [HiFi] 2026-12-08 |
+| Spawn Effects | On by default since 2026-12-09; turn off in Avatar settings if they break a world's style. | [D] [Spawn] |
+
+## 7. Nine styles: proposed recipes [U: none judged by eye]
+| World | No-upload recipe | Main risk |
+|---|---|---|
+| Cartoon ink | Flat SmoothPlastic, LightingStyle Soft, Highlight outline or inverted hull, strong ColorCorrection | hull doubles triangles |
+| Clear jelly | Baked rounded meshes, SmoothPlastic with Transparency, inner core, Highlight rim, squash by scaling | transparency sorting; not Glass |
+| Clay with thumbprints | Thumbprints as real vertex dents, stop-motion at 12 poses/s, Plaster maps | normal-map look on rounded mesh untested |
+| Felt and stitches | Fabric material or its normal map; stitches as small baked geometry | fuzz edge is flat |
+| Mirror foil | Foil/Metal, baked or built-in metalness maps, bright custom Sky | reflects sky, not a true mirror |
+| Wet paint | Low-roughness map, drips as geometry, splats drawn into EditableImage | coat layer not shippable yet |
+| Black-and-white film | Saturation -1, grain and scratches on UI, elliptical vignette, SpecialElite font | cheapest; do first as a test |
+| Fur | Baked tufts in one mesh, or a few alpha shells | heaviest on phones; prototype early |
+| Moon dust | Sand/Slate, smoke particles, moon.jpg, black sky, low gravity | few risks |
+
+## Could not confirm
+- Phone memory budgets, frame time, mobile hitch size; anything on a published live server (only Studio measurements exist).
+- That ID verification is still enforced today (latest staff statement 2026-09-15).
+- Whether baking still strips skinning (last report 2026-05-22).
+- EditableImage on Trail, Sky, ParticleEmitter2D; live (unbaked) editable on ParticleEmitter and Beam.
+- `rbxasset://` files on phones and in published games; `CreateEditableImageAsync` on them.
+- Test first, in a private published place on a cheap phone: bake a 40-item kit, late join, sounds, textures, frame time.
+
+## Sources (date = posted or read)
+Docs, read 2026-12-23 (repo commit 2026-12-22):
+[EditableMesh]: https://create.roblox.com/docs/reference/engine/classes/EditableMesh
+[EditableImage]: https://create.roblox.com/docs/reference/engine/classes/EditableImage
+[AssetService]: https://create.roblox.com/docs/reference/engine/classes/AssetService
+[SurfaceAppearance]: https://create.roblox.com/docs/reference/engine/classes/SurfaceAppearance
+[MaterialVariant]: https://create.roblox.com/docs/reference/engine/classes/MaterialVariant
+[Material]: https://create.roblox.com/docs/reference/engine/enums/Material
+[Materials]: https://create.roblox.com/docs/parts/materials
+[Terrain]: https://create.roblox.com/docs/parts/terrain
+[Lighting]: https://create.roblox.com/docs/environment/lighting
+[Clouds]: https://create.roblox.com/docs/environment/clouds
+[PostFX]: https://create.roblox.com/docs/environment/post-processing-effects
+[Highlight]: https://create.roblox.com/docs/effects/highlighting
+[Particles]: https://create.roblox.com/docs/effects/particle-emitters
+[P2D docs]: https://create.roblox.com/docs/ui/2D-particle-emitters
+[Path2D]: https://create.roblox.com/docs/ui/2D-paths
+[Viewport]: https://create.roblox.com/docs/ui/viewport-frames
+[Writer]: https://create.roblox.com/docs/reference/engine/classes/AudioStreamWriter
+[TTS]: https://create.roblox.com/docs/reference/engine/classes/AudioTextToSpeech
+[Audio]: https://create.roblox.com/docs/audio/objects
+[Audio assets]: https://create.roblox.com/docs/audio/assets
+[Camera]: https://create.roblox.com/docs/reference/engine/classes/Camera
+[Haptics]: https://create.roblox.com/docs/reference/engine/classes/HapticEffect
+[Procedural]: https://create.roblox.com/docs/animation/procedural-animation
+[AirController]: https://create.roblox.com/docs/reference/engine/classes/AirController
+[CCL]: https://devforum.roblox.com/t/4863739 (2026-09-10, updated 2026-12-10)
+DevForum (staff unless marked [C]):
+[Beta post]: https://devforum.roblox.com/t/3267293 (2024-11-20, updated 2025-01-16)
+[Bake]: https://devforum.roblox.com/t/4541898 (2026-03-27, live 2026-05-18)
+[Batching]: https://devforum.roblox.com/t/4779401 (2026-08-06; budget reply 2026-10-19)
+[Quads]: https://devforum.roblox.com/t/4890142 (2026-09-23)
+[Skinning]: https://devforum.roblox.com/t/3731147 (2025-06-13)
+[Blend]: https://devforum.roblox.com/t/5014489 (2026-12-03)
+[SA runtime]: https://devforum.roblox.com/t/3866947 (2025-08-07, live 2026-01-26)
+[SA mixed]: https://devforum.roblox.com/t/4977713 (2026-11-05)
+[Fog]: https://devforum.roblox.com/t/5025106 (2026-12-09)
+[Pixelated]: https://devforum.roblox.com/t/5003488 (2026-11-24)
+[Detail]: https://devforum.roblox.com/t/5016333 (2026-12-04)
+[P2D]: https://devforum.roblox.com/t/4996850 (2026-11-19, live 2026-12-09)
+[Gradients]: https://devforum.roblox.com/t/4846594 (2026-09-02, live 2026-10-29)
+[Shadow]: https://devforum.roblox.com/t/4934553 (2026-10-14, live 2026-11-05)
+[Blur]: https://devforum.roblox.com/t/5025072 (2026-12-09)
+[Coat]: https://devforum.roblox.com/t/5027583 (2026-12-11)
+[Terrain EA]: https://devforum.roblox.com/t/5012799 (2026-12-02)
+[Recap]: https://devforum.roblox.com/t/5038569 (2026-12-18)
+[Roadmap]: https://devforum.roblox.com/t/4880208 (2026-09-18)
+[Glass]: https://devforum.roblox.com/t/259336 (community, old)
+[Audio privacy]: https://devforum.roblox.com/t/1701697 (2022-03-09)
+[SFX]: https://devforum.roblox.com/t/2980704 (2024-05-23)
+[DistroKid]: https://devforum.roblox.com/t/3164792 (2024-09-19, updated 2025-02-13)
+[TooLost]: https://devforum.roblox.com/t/4760221 (2026-07-27)
+[Songs]: https://devforum.roblox.com/t/5012645 (2026-12-02)
+[Ortho]: https://devforum.roblox.com/t/4966772 (2026-10-30)
+[Motion]: https://devforum.roblox.com/t/5023613 (2026-12-08)
+[AJU]: https://devforum.roblox.com/t/5011479 (2026-12-01)
+[Authority]: https://devforum.roblox.com/t/4727993 (2026-07-09)
+[HiFi]: https://devforum.roblox.com/t/5023799 (2026-12-08)
+[Spawn]: https://devforum.roblox.com/t/5022561 (2026-12-08)
+Other:
+[Terms]: https://en.help.roblox.com/hc/en-us/articles/115004647846 (2026-12-08)
+[Video]: https://en.help.roblox.com/hc/en-us/articles/360038525351 (2023-06-19)
+[Toolbox API]: https://apis.roblox.com/toolbox-service/v2/assets:search?searchCategoryType=Audio&userId=1 (read 2026-12-23)

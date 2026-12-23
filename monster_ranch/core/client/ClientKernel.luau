@@ -14,6 +14,7 @@
 	                               ends with that scope, otherwise with ctx.Bin
 	  ctx.Cue:Publish(cue, ...) / ctx.Cue:Subscribe(cue, fn)  (client systems tell each other)
 	  ctx.Router:Open(screen, params) / Close(screen?) / Toggle / IsOpen / Current / Root / Has
+	  ctx.Prefs                    what the player prefers, as Live values (core/client/Prefs)
 	  ctx.UI, ctx.Stage, ctx.Critters, ctx.World   the modules Core.UI, Core.Stage, ... when they exist
 	  ctx:Get(name)                another client system's module (nil when it is off or failed)
 	  ctx:Now()                    server-synchronised unix time
@@ -37,6 +38,7 @@ local Live = require(Packages.Live)
 local Signal = require(Packages.Signal)
 
 local NetClient = require(script.Parent.NetClient)
+local Prefs = require(script.Parent.Prefs)
 local Router = require(script.Parent.Router)
 local Steps = require(script.Parent.Steps)
 local Store = require(script.Parent.Store)
@@ -55,6 +57,7 @@ function ClientKernel.new(options)
 	self.Net = NetClient.new(self.Store)
 	self.Steps = Steps.new()
 	self.Router = Router.new(self)
+	self.Prefs = Prefs.new()
 	self.Core = {}
 	self._cues = {} -- [full name] = Signal
 	self._systems = {} -- [name] = { module, folder, state = "added"|"ready"|"failed", ctx }
@@ -123,6 +126,7 @@ function ClientKernel:_context(name: string)
 		Name = name,
 		Player = self.Player,
 		Bin = bin,
+		Prefs = self.Prefs,
 		UI = self.Core.UI,
 		Stage = self.Core.Stage,
 		Critters = self.Core.Critters,

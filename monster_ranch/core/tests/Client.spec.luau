@@ -13,6 +13,16 @@ return function(t)
 		return h, p, ClientHarness.new(h, p, options)
 	end
 
+	describe("Prefs", function()
+		it("gives every system the same live preferences, taken from the device at first", function()
+			local _, _, c = boot({ localeId = "pt-br" })
+			local prefs = c.kernel.Prefs
+			expect(prefs.Language()).toBe("pt")
+			expect(prefs.Motion()).toBe(true)
+			expect(prefs.Quality() >= 1 and prefs.Quality() <= 3).toBe(true)
+		end)
+	end)
+
 	describe("Client", function()
 		it("boots every system and gets the state", function()
 			local _, _, c = boot()

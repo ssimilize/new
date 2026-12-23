@@ -6,7 +6,11 @@
   "milestone": "M0",
   "layout": "standard",
   "enforce": "deny",
-  "lanes": {},
+  "lanes": {
+    "lead": {
+      "owns": []
+    }
+  },
   "roblox": {
     "universe_id": null,
     "place_id": null
