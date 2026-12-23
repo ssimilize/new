@@ -85,6 +85,11 @@ return function(t)
 			h:Call(ben, "Band.Sit", { line = "pebblet" })
 			h:Advance(1)
 			h:Reject(mia, "Band.Song", { world = "moon" }) -- never been there
+			-- A dream is a costume and has no song of its own to be learned: a kind no, not an error in the server.
+			expect(h:Reject(mia, "Band.Song", { world = "shrine" })).toBe(
+				"You learn this song when you get there."
+			)
+			h:Advance(1)
 			h:Call(mia, "Band.Song", { world = "jelly" })
 			h:Reject(mia, "Band.Tape", { way = WAY }) -- without the stick
 			h:Call(mia, "Band.Conduct", {})

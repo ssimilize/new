@@ -127,7 +127,7 @@ local function song(player, args)
 	local stick = ctx:Global().stick
 	if stick and stick.user ~= player.UserId then
 		ctx:Fail("The one with the stick chooses the song.")
-	elseif PLACE[args.world] > Reached:Highest(player) then
+	elseif (PLACE[args.world] or math.huge) > Reached:Highest(player) then -- a dream has no place of its own
 		ctx:Fail("You learn this song when you get there.")
 	end
 	set("song", args.world)
