@@ -76,9 +76,11 @@ function Sway.rise(root: Vector3, tip: Vector3, n: number): { way: Vector3, much
 	out = if out.Magnitude > 0.05 then out.Unit else V3(0, 0, 1)
 	local low = math.clamp((HEAD.Y + 0.9 - root.Y) / 1.6, 0, 1)
 	local face = math.clamp((-0.15 - tip.Z) / 0.5, 0, 1) * math.clamp((HEAD.Y + 1.35 - tip.Y) / 0.3, 0, 1)
+	-- What hangs long beside the face floats next to it: straight up it would be a feeler.
+	local beside = math.clamp((root.Y - tip.Y - 0.9) / 0.5, 0, 1) * math.clamp((0.45 - tip.Z) / 0.3, 0, 1)
 	return {
-		way = (V3(0, 1, 0) + out * (0.42 + 0.75 * low) + V3(0, 0, 0.12 * (n % 3 - 1))).Unit,
-		much = 1 - 0.9 * face,
+		way = (V3(0, 1, 0) + out * (0.36 + 0.75 * low) + V3(0, 0, 0.12 * (n % 3 - 1))).Unit,
+		much = (1 - 0.9 * face) * (1 - 0.68 * beside),
 	}
 end
 
@@ -230,7 +232,8 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 			local way = points[i + 1] - points[i]
 			local rest = base + (warp:VectorToWorldSpace(way) + first:VectorToWorldSpace(way)) * 0.5
 			if much > 0 then
-				local aim = (rest - base).Unit:Lerp(flame, much * (0.5 + 0.5 * i / #row.bones))
+				-- From the root on, or a long lock first goes sideways and then up, like the leg of a spider.
+				local aim = (rest - base).Unit:Lerp(flame, much * (0.84 + 0.16 * i / #row.bones))
 				rest = base + (if aim.Magnitude > 1e-3 then aim.Unit else flame) * own.long[i]
 			end
 			local short = min(1, own.long[i] / 0.75)

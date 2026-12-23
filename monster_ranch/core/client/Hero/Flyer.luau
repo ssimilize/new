@@ -242,7 +242,7 @@ function Flyer:_leans(dt: number): CFrame
 	local left, right = clamp(roll, 0, 52) * calm, clamp(-roll, 0, 52) * calm
 	more.leftshoulder = V3(0, 0, -left * 0.8 + right * 0.25)
 	more.rightshoulder = V3(0, 0, right * 0.8 - left * 0.25)
-	return CFrame.Angles(rad(nod * 0.5), rad(-roll * 0.45), rad(-roll * 0.75 + self._kick))
+	return CFrame.Angles(rad(nod * 0.5), rad(-roll * 0.26), rad(-roll * 0.75 + self._kick))
 end
 
 function Flyer:Place(cframe: CFrame)

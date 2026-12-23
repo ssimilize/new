@@ -158,7 +158,7 @@ return {
 				)
 			end)
 			if i % 2 == 0 then
-				kit:Trail(part, { width = 0.34, life = 0.45, colour = c.glow, tip = c.accent })
+				kit:Trail(part, { width = 0.17, life = 0.3, colour = c.glow, tip = c.accent })
 			end
 			state.stars[i] = {
 				part = part,

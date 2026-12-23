@@ -31,15 +31,15 @@ Hand.GRIP = TURN * CFrame.new(-0.15, w - 0.3, -0.01) * CFrame.Angles(math.rad(90
 
 local FINGERS = {
 	-- z at the knuckle, z at the tip, how long, half width
-	{ -0.142, -0.198, 0.3, 0.088 },
-	{ 0.012, 0.008, 0.335, 0.091 },
-	{ 0.158, 0.208, 0.28, 0.084 },
+	{ -0.135, -0.18, 0.325, 0.081 },
+	{ 0.012, 0.008, 0.37, 0.085 },
+	{ 0.15, 0.2, 0.29, 0.074 },
 }
 local THUMB = {
-	V3(-0.03, w - 0.085, -0.08),
-	V3(-0.04, w - 0.125, -0.22),
-	V3(-0.05, w - 0.17, -0.34),
-	V3(-0.05, w - 0.235, -0.435),
+	V3(-0.02, w - 0.05, -0.07),
+	V3(-0.03, w - 0.085, -0.23),
+	V3(-0.035, w - 0.115, -0.36),
+	V3(-0.03, w - 0.165, -0.475),
 }
 
 -- The turns that bring each piece of a row of points from how it was modelled to where it lies in a fist.
@@ -168,7 +168,7 @@ function Hand.make(worker: Any, options: Any?)
 			colour = bright,
 		})
 		shade(block)
-		open(block, 0.4)
+		open(block, 0.55)
 		put(block, "finger", front)
 	else
 		local last = chains(worker, "last", { knuckle, half, tip_ }, CLOSED)
@@ -191,13 +191,13 @@ function Hand.make(worker: Any, options: Any?)
 				colour = bright,
 			})
 			shade(shape)
-			open(shape, 0.46)
+			open(shape, 0.62)
 			put(shape, "finger", if i == 3 then last else front)
 		end
 	end
 	local thumb = Lock.make({
 		path = THUMB,
-		wide = { 0.19, 0.18, 0.176, 0.18, 0.17 },
+		wide = { 0.185, 0.172, 0.167, 0.17, 0.16 },
 		thick = 0.96,
 		out = V3(1, 0, -0.4),
 		rings = if fine then 8 else 4,
@@ -208,7 +208,7 @@ function Hand.make(worker: Any, options: Any?)
 		colour = bright,
 	})
 	shade(thumb)
-	open(thumb, 0.5)
+	open(thumb, 0.56)
 	put(
 		thumb,
 		"thumb",

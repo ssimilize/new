@@ -1,4 +1,4 @@
--- A quarter of all that the hero can wear (Pieces.luau).
+-- An eighth of all that the hero can wear (Pieces.luau).
 return function(t)
-	require("./Pieces")(t, 1, 4)
+	require("./Pieces")(t, 1, 8)
 end

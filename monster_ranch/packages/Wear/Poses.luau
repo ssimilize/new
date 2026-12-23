@@ -613,7 +613,7 @@ local ROWS: { [string]: Any } = {
 		neck = 24,
 		foot = -50,
 		quick = 26,
-		wings = { up = -30, sweep = 46, bend = -8, beat = 2, pace = 12, flat = 1 },
+		wings = { up = -8, sweep = 24, bend = -4, beat = 5, pace = 12, flat = 1 },
 		face = "power",
 		more = {
 			rightshoulder = v(-20, 0, 128),

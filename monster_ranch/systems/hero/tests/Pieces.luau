@@ -1,6 +1,6 @@
 --[[
 	Every piece the hero can wear, one after the other: a file that is not finished cannot get in. A new piece needs no line
-	here. Each is made alone, near and far, and measured. pieces_1 ... pieces_4.spec take a share each: one file alone would
+	here. Each is made alone, near and far, and measured. pieces_1 ... pieces_8.spec take a share each: one file alone would
 	be too slow for a wardrobe that grows.
 ]]
 return function(t, share: number, shares: number)

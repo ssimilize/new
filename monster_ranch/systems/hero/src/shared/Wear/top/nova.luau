@@ -113,31 +113,19 @@ return {
 			end
 			for _, one in
 				{
+					-- Under the arm, narrow: broad it would be a blot on her chest as soon as the arm is up.
 					{
-						{ trunkAt(0.62, 2.62, 0), trunkAt(0.7, 2.36, 0), trunkAt(0.6, 2.06, 0) },
-						{ 0.12, 0.27, 0.12 },
+						{ trunkAt(0.68, 2.6, 0), trunkAt(0.74, 2.36, 0), trunkAt(0.66, 2.06, 0) },
+						{ 0.06, 0.17, 0.1 },
 						true,
-					},
-					{
-						{ at(-0.3, -0.24, 0), at(-0.34, -0.5, 0), at(-0.33, -0.82, 0) },
-						{ 0.06, 0.19, 0.16 },
-						true,
-					},
-					{
-						{ at(-0.2, -0.5, -0.2), at(-0.02, -0.6, -0.3), at(0.2, -0.56, -0.2) },
-						{ 0.05, 0.034, 0 },
-					},
-					{
-						{ at(-0.2, -0.72, -0.2), at(-0.04, -0.74, -0.3), at(0.1, -0.69, -0.26) },
-						{ 0.045, 0.03, 0 },
 					},
 					{ { at(-0.2, -0.56, 0.2), at(0, -0.63, 0.3), at(0.18, -0.6, 0.2) }, { 0.045, 0.034, 0 } },
 				}
 			do
 				table.insert(strokes, one)
 			end
-			-- Gathers: the cloth is pulled together over the hem and over the cuff.
-			for i, one in { { 0.12, 0.2 }, { 0.26, 0.13 }, { 0.38, 0.22 }, { 0.5, 0.15 } } do
+			-- Gathers: the cloth is pulled together over the hem. None over the cuff: there they looked like drops.
+			for i, one in { { 0.14, 0.17 }, { 0.36, 0.2 } } do
 				local x, high = one[1], one[2]
 				for front = -1, 1, 2 do
 					local z = 0.5 * front
@@ -150,15 +138,6 @@ return {
 						{ 0.024, 0.017, 0 },
 					})
 				end
-			end
-			for i = 0, 5 do
-				local a = i * 1.05
-				local u, v = math.sin(a) * 0.29, math.cos(a) * 0.29
-				local high = 0.1 + 0.07 * (i * 2 % 3)
-				table.insert(strokes, {
-					{ at(u, -1.02, v), at(u, -0.99 + high * 0.4, v), at(u, -0.97 + high * 0.8, v) },
-					{ 0.022, 0.016, 0 },
-				})
 			end
 		end
 		local folds = Cut.strokes(strokes, jacket)

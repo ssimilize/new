@@ -58,7 +58,7 @@ local CAMERAS: { [string]: (number, Any) -> (Vector3, Vector3, number) } = {
 	-- The peak: close at first, thrown back until she and her wings fill the picture, seen from below; room for the name.
 	peak = function(t, hero)
 		local feet = hero:Feet()
-		local far = 5.9 + 1.4 * (1 - exp(-t * 8)) + 0.1 * t
+		local far = 6.8 + 0.5 * (1 - exp(-t * 8)) + 0.1 * t -- her hair stands up now: never nearer than that
 		local a = rad(186 - 5 * t)
 		return (feet * CFrame.new(sin(a) * far, 1.1, cos(a) * far)).Position,
 			(feet * CFrame.new(0, 2.62, 0)).Position,

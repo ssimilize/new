@@ -74,23 +74,22 @@ return {
 		Cut.line(sole, function(_, y)
 			return y - g - 0.098
 		end, 0.03, c.accent)
-		-- In the flight the soles are what one sees first: a big star in a coloured bed.
-		local function under(_: number, y: number, _z: number): number
-			return if y < g + 0.05 then 0 else 1
-		end
-		Cut.line(sole, function(x, y, z)
-			return under(x, y, z) + math.sqrt((x * 1.95) ^ 2 + (z + 0.12) ^ 2) - 0.5
-		end, 0.05, c.accent)
-		Cut.line(sole, function(x, y, z)
-			local u, v = x, z + 0.2
-			-- From the point (0) to the notch (a fifth of half a turn) the edge is straight.
-			local turn = math.abs((math.atan2(u, -v) + math.pi / 5) % (math.pi * 2 / 5) - math.pi / 5)
-			local edge = 0.24
-				* 0.11
-				* math.sin(math.pi / 5)
-				/ (0.11 * math.sin(math.pi / 5 - turn) + 0.24 * math.sin(turn))
-			return under(x, y, z) + math.max(0, math.sqrt(u * u + v * v) - edge)
-		end, 0.012, c.accent)
+		-- In the flight the soles are what one sees first: the paw of a kitten, its toes to the heel, so that it stands
+		-- upright on the picture.
+		local PAW = { { 0.155, -0.09, 0.052 }, { 0.058, 0.0, 0.06 } }
+		Cut.split(sole, function(x, y, z)
+			if y > g + 0.05 then
+				return -1
+			end
+			x = math.abs(x - 0.01)
+			-- The pad: broad below, narrower towards the toes.
+			local v = z + 0.27
+			local best = 0.12 - math.sqrt((x * (0.72 + 1.1 * v)) ^ 2 + v * v)
+			for _, toe in PAW do
+				best = math.max(best, toe[3] - math.sqrt((x - toe[1]) ^ 2 + ((z - toe[2]) * 0.82) ^ 2))
+			end
+			return best
+		end, c.accent)
 		w:Put(sole, { name = "sole", on = "leg", bind = "limb" })
 		-- The rim the trousers fall into, and the strap.
 		local rim = Loft.ring(

@@ -120,13 +120,13 @@ return {
 
 		-- The belt.
 		local belt = Loft.ring(
-			{ y = 1.93, wide = 0.545, front = 0.41, back = 0.43, high = 0.13, thick = 0.035 },
+			{ y = 1.895, wide = 0.585, front = 0.445, back = 0.465, high = 0.11, thick = 0.035 },
 			{ sides = 28, colour = c.accent, bottom = false, top = false }
 		)
 		w:Put(belt, { name = "belt", bind = "root", line = 0.018 })
 		w:Put(
 			Patch.on(Field.grow(hips, 0.06), {
-				at = V(0, 1.93, -1),
+				at = V(0, 1.9, -1),
 				way = V(0, 0, 1),
 				outline = Patch.star(0.15, 0.55, 5),
 				lift = 0.05,

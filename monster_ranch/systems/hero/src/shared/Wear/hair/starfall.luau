@@ -208,20 +208,21 @@ return {
 
 		-- The two that frame the face: down to the chest, curling in at the end.
 		for side = -1, 1, 2 do
-			lock("frame", { 0.32, 0.5, 0.5, 0.42, 0.3, 0 }, {
-				{ 54 * side, 60, 0.08 },
-				{ 66 * side, 32, 0.2 },
-				{ 70 * side, -4, 0.18 },
-				head + V(0.93 * side, -0.86, -0.34),
-				head + V(0.86 * side, -1.42, -0.52),
-				head + V(0.62 * side, -1.78, -0.5),
+			-- Narrow, and well behind the eye: from the side one still sees her face.
+			lock("frame", { 0.26, 0.38, 0.36, 0.33, 0.25, 0 }, {
+				{ 60 * side, 60, 0.08 },
+				{ 74 * side, 32, 0.2 },
+				{ 79 * side, -4, 0.19 },
+				head + V(0.98 * side, -0.86, -0.2),
+				head + V(0.9 * side, -1.42, -0.42),
+				head + V(0.64 * side, -1.78, -0.46),
 			}, { rings = 9, bones = 4, stiff = 0.4, heavy = 0.5, lines = { 0.2 * side }, tipFrom = 0.5 })
 			lock("frame", { 0.28, 0.44, 0.42, 0.26, 0 }, {
 				{ 74 * side, 52, 0.08 },
-				{ 90 * side, 22, 0.19 },
-				{ 93 * side, -14, 0.15 },
-				head + V(0.96 * side, -0.9, 0.02),
-				head + V(0.92 * side, -1.24, -0.1),
+				{ 97 * side, 22, 0.19 },
+				{ 101 * side, -14, 0.15 },
+				head + V(0.96 * side, -0.9, 0.14),
+				head + V(0.92 * side, -1.24, 0.04),
 			}, { rings = 6, bones = 3, stiff = 0.45, heavy = 0.45, lines = {} })
 		end
 	end,

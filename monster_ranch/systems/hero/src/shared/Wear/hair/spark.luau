@@ -31,11 +31,11 @@ return {
 		-- The nape, under everything.
 		for i = -2, 2 do
 			local turn = 180 + i * 30
-			lock("nape", { 0.42, 0.52, 0.4, 0 }, {
+			lock("nape", { 0.5, 0.68, 0.6, 0 }, {
 				{ turn, 6, 0.04 },
 				{ turn, -22, 0.16 },
 				{ turn + i * 3, -42, 0.2 },
-				{ turn + i * 4, -56, 0.36 },
+				{ turn + i * 4, -62, 0.32 },
 			}, { dark = 0.45, rings = 4, bones = 0, lines = {} })
 		end
 		-- The back: five that flick outwards.
@@ -107,12 +107,13 @@ return {
 		local head, lock = w.M.head, locks(hair)
 		-- One before each ear.
 		for side = -1, 1, 2 do
-			lock("side", { 0.34, 0.5, 0.44, 0.25, 0 }, {
-				{ 62 * side, 56, 0.06 },
-				{ 76 * side, 30, 0.2 },
-				{ 78 * side, 0, 0.2 },
-				{ 72 * side, -28, 0.14 },
-				{ 63 * side, -44, 0.1 },
+			-- Behind the eye: from the side one still sees her face.
+			lock("side", { 0.3, 0.42, 0.37, 0.22, 0 }, {
+				{ 66 * side, 56, 0.06 },
+				{ 83 * side, 30, 0.2 },
+				{ 87 * side, 0, 0.2 },
+				{ 82 * side, -28, 0.14 },
+				{ 74 * side, -44, 0.1 },
 			}, { lines = { -0.2 * side }, stiff = 0.7 })
 		end
 
