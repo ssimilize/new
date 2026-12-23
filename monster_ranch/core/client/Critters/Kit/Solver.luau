@@ -50,6 +50,8 @@ return function(CFrame: any, Vector3: any)
 	local T = { V = V, CF = CF, ANG = ANG, AXIS = AXIS, align = align, ZERO = ZERO, ID = ID, Solver = Solver }
 
 	-- families of loose parts: how fast (Hz), how damped, how far (degrees)
+	local REACH = { 30, 26, 0.4 } -- what neck (degrees), head (degrees) and head (forward, in `lean`) can add when a body cannot bow deep enough
+	local FOLD = 58 -- so far (degrees) a beard folds forward over the ground
 	local LOOSE = {
 		ear1 = { 5.5, 0.32, 38 },
 		ear2 = { 4.5, 0.26, 45 },
@@ -225,7 +227,237 @@ return function(CFrame: any, Vector3: any)
 		if self.plan.setup then
 			self.plan.setup(self, rig)
 		end
+		if rig.keel and self.dip and self.body == "four" and not self.stiff then
+			self:_keel(rig.keel)
+		end
 		return self
+	end
+
+	--- How a pet on four legs gets its mouth into a bowl (dip = 1). rig.keel: the lowest places of its skin (stick.py). The body bows as deep as nothing of it goes into the ground, and no deeper than the mouth has to go;
+	--- what is missing then neck and head do (self.keelHead, 0 .. 1). self.meal: how far in front of the pet the mouth arrives: there stands the bowl
+	function Solver:_keel(keel: any)
+		local pts, whole, M, off, rig = {}, self.dip, self.M, self.offset, self.rig
+		for b, list in keel do
+			pts[b] = {}
+			for i, p in list do
+				pts[b][i] = V(p[1], p[2], p[3])
+			end
+		end
+		self.keelBib, self.keelElbow, self.ground = pts.bib, 0, 0
+		for _, b in { "armL1", "armL2", "armR1", "armR2" } do -- how thick the leg is at its elbow
+			local a, z = self.at[b], self.at[b:sub(1, 4) .. (tonumber(b:sub(5)) :: number + 1)]
+			local along = if a and z then (z - a).Unit else V(0, -1, 0)
+			for _, p in pts[b] or {} do
+				self.keelElbow = max(self.keelElbow, min((p - along * p:Dot(along)).Magnitude, 0.12))
+			end
+		end
+		local lips, still = self.at.mOpen - self.at.head, {}
+		local function bow(f: number, e: number, nod: number, dip: number) -- the body f of the whole way, neck and head e of theirs: how high the mouth is, and how far ahead
+			self.dip = { pitch = whole.pitch * f, y = whole.y * f }
+			local function g(k)
+				return if k == "dip" then dip elseif k == "neck" then -REACH[1] * e else 0
+			end
+			self:_four(g, ID)
+			local ride = M.neck * CF(off.head + V(0, 0, -REACH[3] * e) * self.lean)
+			M.head = CF(ride.Position) * ride.Rotation:Lerp(ID, 0.8) * ANG(rad(nod - REACH[2] * e), 0, 0)
+			local at = M.head * lips
+			return at.Y, -at.Z, g
+		end
+		local function lowest(g): number
+			for k, leg in self.legs do
+				if leg.front then
+					self:_limb(k, leg, g, ID, still, 0, ZERO)
+				end
+			end
+			local y = 9
+			for b, list in pts do
+				local more = if b:sub(1, 3) == "arm" then 0.045 else 0 -- a leg may press into the grass
+				if b ~= "bib" and M[b] then
+					for _, p in list do
+						y = min(y, (M[b] * p).Y + more)
+					end
+				end
+			end
+			if pts.bib then -- what hangs on the chest folds forward, but not over the mouth
+				local low, base = -9, M.chest * CF(off.bib)
+				for a = 26, FOLD, 8 do
+					local at0, d = base * ANG(rad(a), 0, 0), 9
+					for _, p in pts.bib do
+						d = min(d, (at0 * p).Y)
+					end
+					low = max(low, d)
+				end
+				y = min(y, low + 0.02)
+			end
+			return y
+		end
+		local best = rig.bow -- worked out once for a form
+		if not best then
+			local rim = 0.25 * min(1, 1.12 * (rig.size or 1)) -- the height of the bowl: Fx.luau, meal
+			local floor = min(0.008, lowest((select(3, bow(0, 0, 0, 0)))) - 0.02) -- what hangs down to the ground when it stands may go on doing so; it also breathes, and that is 0.02 more
+			best = { bad = 9 }
+			for i = 20, 1, -1 do
+				local f, e = i / 20, 0
+				while e < 0.95 and bow(f, e, -3, 1) > 0.88 * rim do
+					e += 0.1
+				end
+				local mouth, ahead, g = bow(f, e, -9, 1) -- while it bites
+				local deep = max(0, floor - lowest(g))
+				local bad = deep
+					+ 1.2 * max(0, bow(f, e, -3, 1) - 0.88 * rim)
+					+ 3 * max(0, 0.36 * rim - mouth)
+					+ 0.02 * (1 - f)
+				if bad < best.bad - 1e-4 then
+					best = { bad = bad, body = f, head = e, meal = ahead - 0.05, deep = deep }
+				end
+			end
+			if not table.isfrozen(rig) then
+				rig.bow = best
+			end
+		end
+		self.dip, self.keelHead, self.meal =
+			{ pitch = whole.pitch * best.body, y = whole.y * best.body }, best.head, best.meal
+		local skin = {} -- what it sits and lies on
+		for _, b in { "hips", "spine", "chest" } do
+			for _, p in pts[b] or {} do
+				table.insert(skin, { b, p, 0 })
+			end
+		end
+		if #skin > 0 then
+			for _, leg in self.legs do -- the thighs may press into the grass, not go under it
+				table.insert(skin, { leg.top, leg.a - self.at[leg.top], 0.02 })
+			end
+			if not best.seat then
+				local h, c, most = self.at.hips, self.at.chest, 9
+				local mid, len = (h + c) / 2, (h - c).Magnitude
+				local function rest(pose)
+					self:_four(function(k)
+						return pose[k] or 0
+					end, ID)
+					return self:_low(skin, ID)
+				end
+				self.belly = max(0.02, rest({ pitch = 2 })) / 1.06 -- lying: down until the belly is on the ground (Clips.lie: low 1.06)
+				for pitch = min(self.seat.pitch, 64), 64, 2 do -- sitting: at least as upright as its bones say, the rump on the ground, the shoulders as near as they can stay to where they stood
+					local r = ANG(rad(pitch), 0, 0) * (h - mid)
+					local seat = {
+						pitch = pitch,
+						y = 0,
+						z = h.Z + 0.008 - (mid.Z + r.Z),
+						paw = 0.50 * len * (1 - cos(rad(pitch))),
+					}
+					self.seat, seat = seat, self.seat
+					self.seat.y = -rest({ seat = 1, arch = 9 })
+					local off_ = abs(M.chest.Y + self.seat.y - c.Y * 0.955)
+					if off_ < most then
+						most = off_
+					else
+						self.seat = seat
+					end
+				end
+				best.belly, best.seat = self.belly, self.seat
+			end
+			self.belly, self.seat = best.belly, table.clone(best.seat)
+			self.keelSkin, self.keelChin, self.keelNape, self.keelTails = skin, {}, {}, {}
+			for _, chain in { "tail", "tailL", "tailR" } do -- each joint of a tail: its own skin, and the next joint, which must stay so high that its skin can lie on the ground
+				local high, i = 0, 16
+				while i > 0 do
+					local n, after = chain .. i, chain .. (i + 1)
+					i -= 1
+					if not pts[n] then
+						high = 0
+						continue
+					end
+					local list = {}
+					for k, p in pts[n] do
+						list[k] = { n, p, 0 }
+					end
+					if high > 0 and off[after] then
+						table.insert(list, { n, off[after], -high })
+					end
+					self.keelTails[n], high = list, 9
+					for a = 0, 345, 15 do
+						local turned, low = ANG(rad(a), 0, 0), 9
+						for _, p in list do
+							low = min(low, (turned * p[2]).Y + p[3])
+						end
+						high = min(high, max(0, -low))
+					end
+				end
+			end
+			for b, list in { head = self.keelChin, neck = self.keelNape } do
+				for i, p in keel[b] or {} do
+					if not p[4] then
+						table.insert(list, { b, pts[b][i], 0 })
+					end
+				end
+			end
+		end
+		self.ground = nil
+		table.clear(M)
+	end
+
+	--- how far something has to be lifted whose lowest place is `low` over the ground: it lands softly, the last bit counts already
+	local function land(low: number): number
+		return if low >= 0.025 then 0 elseif low <= -0.025 then -low else (0.025 - low) ^ 2 / 0.1
+	end
+
+	--- how high the lowest of these places is over the ground the pet stands on
+	function Solver:_low(skin: any, world: any): number
+		local M, y, o, up = self.M, 9, world.Position, world.UpVector
+		for _, p in skin do
+			y = min(y, (M[p[1]] * p[2] - o):Dot(up) + p[3])
+		end
+		return y
+	end
+
+	--- a tail that hangs into the ground lies on it: this joint bends up as far as it must, and it takes a moment to get there and back
+	function Solver:_laid(name: string, goal: any, dt: number): any
+		local skin, M, ground = self.keelTails[name], self.M, self.keelGround
+		local old = self.state["@laid" .. name]
+		local was = if old then old.a else 0
+		M[name] = goal
+		local low, need = self:_low(skin, ground), 0
+		if low >= 0 and was == 0 then
+			return goal
+		end
+		local arm = goal:VectorToWorldSpace(self.tip[name] - self.at[name])
+		local ax = arm:Cross(ground.UpVector) / max(arm.Magnitude, 1e-6)
+		if old then -- it goes on bending the way it did, also when it stands straight up and "up" says nothing
+			local had = ground:VectorToWorldSpace(old.ax)
+			if ax:Dot(had) < 0 then
+				ax = -ax
+			end
+			ax = if low < 0 and ax.Magnitude > 0.15
+				then had:Lerp(ax.Unit, 1 - math.exp(-max(dt, 0) * 10))
+				else had
+		end
+		if ax.Magnitude < 0.02 then
+			return goal
+		end
+		ax = ax.Unit
+		local at, turn = CF(goal.Position), goal.Rotation
+		if low < 0 then
+			local most, last = low, low
+			for a = 12, 108, 12 do
+				M[name] = at * AXIS(ax, rad(a)) * turn
+				local y = self:_low(skin, ground)
+				if y >= 0 then
+					need = a - 12 * y / max(y - last, 1e-6)
+					break
+				end
+				if y > most + 1e-4 then
+					need, most = a, y
+				end
+				last = y
+			end
+		end
+		if dt > 0 then
+			need = was + (need - was) * (1 - math.exp(-dt * (if need > was then 20 else 9)))
+		end
+		self.state["@laid" .. name] = if need > 0.2
+			then { a = need, ax = ground:VectorToObjectSpace(ax) }
+			else nil
+		return if need > 0.2 then at * AXIS(ax, rad(need)) * turn else goal
 	end
 
 	--- Swings a loose bone: `goal` is where the pose wants it (world), returns where it is after dt.
@@ -236,11 +468,12 @@ return function(CFrame: any, Vector3: any)
 			self.state[name] = nil
 			return goal
 		end
+		local lies = self.keelGround and self.keelTails[name] -- tails: not into the ground
 		local g = goal * arm
 		local s = self.state[name]
 		if not s or dt <= 0 then
 			self.state[name] = { p = g, v = ZERO }
-			return goal
+			return if lies then self:_laid(name, goal, dt) else goal
 		end
 		local w = 2 * math.pi * p[1]
 		local n = math.ceil(dt * 90)
@@ -250,18 +483,24 @@ return function(CFrame: any, Vector3: any)
 			s.p += s.v * h
 		end
 		local o = goal.Position
+		if self.keelTails then -- the tip never falls further behind than the bone is long: past its own joint it would turn the bone round at once
+			local lag, most = s.p - g, 0.95 * arm.Magnitude
+			if lag.Magnitude > most then
+				s.p = g + lag * (most / lag.Magnitude)
+			end
+		end
 		local a, b = g - o, s.p - o
 		if b.Magnitude < 1e-4 then
-			return goal
+			return if lies then self:_laid(name, goal, dt) else goal
 		end
 		local r = align(a, b)
 		local ax, an = r:ToAxisAngle()
 		local lim = rad(p[3])
 		an = lim * math.tanh(an * soft / lim)
-		if an < 1e-4 then
-			return goal
+		if an >= 1e-4 then
+			goal = CF(o) * AXIS(ax, an) * goal.Rotation
 		end
-		return CF(o) * AXIS(ax, an) * goal.Rotation
+		return if lies then self:_laid(name, goal, dt) else goal
 	end
 
 	function Solver:_wings(g, dt, soft)
@@ -542,6 +781,14 @@ return function(CFrame: any, Vector3: any)
 		M.neck = M.chest
 			* CF(off.neck + V(0, 0.10 * up * self.lean, 0))
 			* ANG(rad(g("neck") - 34 * dip), 0, 0)
+		if self.keelSkin and not self.floor and not self.far then -- whatever a move wants: belly, chest and rump stay on the ground, not in it
+			local ground = self.world or W
+			local rise = land(min(self:_low(self.keelSkin, ground), self:_low(self.keelNape, ground) + 0.03))
+			if rise > 0 then
+				local up = CF(ground.UpVector * rise)
+				M.hips, M.spine, M.chest, M.neck = up * M.hips, up * M.spine, up * M.chest, up * M.neck
+			end
+		end
 	end
 
 	--- one limb to where the pose wants its end: planted on the ground, or hanging from the body. more: added to its place
@@ -595,7 +842,65 @@ return function(CFrame: any, Vector3: any)
 		local y = sqrt(max(l1 * l1 - x * x, 0))
 		local pole = M[leg.top]:VectorToWorldSpace(leg.pole)
 		pole = pole - dir * pole:Dot(dir)
+		local pole0 = pole.Magnitude / max(leg.pole.Magnitude, 1e-6)
 		pole = if pole.Magnitude > 1e-3 then pole.Unit else W.LookVector
+		if self.keelElbow and not hangs then
+			local key, set, now = "@knee" .. k, nil, nil
+			local was = self.state[key]
+			if was and dt and dt > 0 and not self.far then
+				now = W:PointToWorldSpace(was.p) - o - dir * x -- the place on its circle nearest to where the knee was
+				now -= dir * now:Dot(dir)
+				now = if now.Magnitude > 0.05 * y then now.Unit else nil
+			end
+			local lost = min((0.8 - pole0) / 0.35, 1) -- an elbow that wants to bend along the arm itself, which says nothing: then it goes out, never under the belly
+			if lost > 0 and leg.front then
+				local side, p = W:VectorToWorldSpace(V(leg.out, 0, 0)), pole * pole0
+				p += side * (lost * max(0, 0.5 - p:Dot(side)))
+				p -= dir * p:Dot(dir)
+				if p.Magnitude > 0.02 then
+					pole = p.Unit
+				end
+			end
+			if w > 0.5 and o.Y + dir.Y * x + pole.Y * y < self.ground + self.keelElbow then -- a shoulder that comes down low would push its elbow through the ground: it goes out as far as it must
+				local u = V(0, 1, 0) - dir * dir.Y
+				if u.Magnitude > 0.1 and y > 1e-3 then
+					local rise = u.Magnitude * y
+					u = u.Unit
+					local h = dir:Cross(u)
+					local c = h:Dot(W:VectorToWorldSpace(leg.pole + V(leg.out * 0.6, 0, 0))) -- a knee goes forward and out, an elbow or a hock back and out
+					if now and abs(c) < 0.45 and abs(now:Dot(h)) > 0.1 then
+						c = now:Dot(h)
+					end -- where that says little it stays on its side
+					local up = min(1, (self.ground + self.keelElbow - o.Y - dir.Y * x) / rise)
+					if up > -1 then
+						set = u * up + h * ((if c < 0 then -1 else 1) * sqrt(1 - up * up))
+					end
+				end
+			end
+			if dt and dt > 0 and not self.far then
+				local to = set or pole
+				if was then
+					now = now or to
+					if set or was.on or now:Dot(to) < 0.7 then -- it takes a moment to get there and back, and a knee never flips over
+						if now:Dot(to) < -0.95 then
+							now = (now + dir:Cross(to) * 0.4).Unit
+						end -- round the side
+						pole = now:Lerp(to, 1 - math.exp(-dt * 16)).Unit
+						was.on = set ~= nil or pole:Dot(to) < 0.9995
+					end
+				elseif set then
+					pole = set
+				end
+				local at = W:PointToObjectSpace(o + dir * x + pole * y)
+				if was then
+					was.p = at
+				else
+					self.state[key] = { p = at, on = set ~= nil }
+				end
+			elseif set then
+				pole = set
+			end
+		end
 		local knee = o + dir * x + pole * y
 		local Rt = M[leg.top].Rotation
 		local r1 = align(Rt:VectorToWorldSpace(leg.b - leg.a), knee - o) * Rt
@@ -698,6 +1003,12 @@ return function(CFrame: any, Vector3: any)
 		table.clear(M)
 		M.root = W
 		self.ground, self.world = self.floor or world.Position.Y, world -- floor: how high the ground really is, for one that is carried
+		self.keelGround = if self.keelTails
+				and not self.floor
+				and not self.far
+				and (pose.tailOff or 0) == 0
+			then world
+			else nil
 		local soft, dip = pose.soft or 1, g("dip")
 		if self.plan.before then
 			self.plan.before(self, g, W, dt, pose)
@@ -706,6 +1017,11 @@ return function(CFrame: any, Vector3: any)
 		if self.hook and self.hook.before then
 			self.hook.before(self, g, W, dt, soft)
 			W = M.root
+		end
+		if self.keelHead and self.keelHead > 0 and g("dip") > 0 then
+			local d = g("dip") * self.keelHead
+			pose.neck, pose.nod, pose.hz =
+				g("neck") - REACH[1] * d, g("nod") - REACH[2] * d, g("hz") + REACH[3] * d
 		end
 		if self.plan.trunk then
 			self.plan.trunk(self, g, W, dt, pose)
@@ -723,6 +1039,13 @@ return function(CFrame: any, Vector3: any)
 			* ANG(0, rad(g("turn") * own), 0)
 			* ANG(rad(g("nod") * own), 0, 0)
 			* ANG(0, 0, rad(g("tilt") * own))
+
+		if self.keelChin and not self.floor and not self.far then -- nor does its chin go into the ground
+			local rise = land(self:_low(self.keelChin, world))
+			if rise > 0 then
+				M.head = CF(world.UpVector * rise) * M.head
+			end
+		end
 
 		if self.plan.limbs then
 			self.plan.limbs(self, g, W, dt, pose)
@@ -754,13 +1077,15 @@ return function(CFrame: any, Vector3: any)
 					dt,
 					soft
 				)
-				M[e2] = self:_swing(
-					e2,
-					"ear2",
-					M[e1] * CF(off[e2]) * ANG(rad(back * 0.45), 0, -o * rad(out * 0.35 + back * 0.15)),
-					dt,
-					soft
-				)
+				if off[e2] then
+					M[e2] = self:_swing(
+						e2,
+						"ear2",
+						M[e1] * CF(off[e2]) * ANG(rad(back * 0.45), 0, -o * rad(out * 0.35 + back * 0.15)),
+						dt,
+						soft
+					)
+				end -- a short ear has one joint
 				for i = 3, 4 do -- a long ear has more joints
 					local e = "ear" .. s .. i
 					if off[e] then
@@ -833,7 +1158,18 @@ return function(CFrame: any, Vector3: any)
 		elseif off.bib then -- fur on the chest never hangs into the ground: it folds forward over it
 			local base, arm, a = M.chest * CF(off.bib), self.tip.bib - at.bib, g("bib") + 26 * dip
 			local floor = W.Position.Y - g("ry") * L + 0.03
-			while a < 100 and (base * ANG(rad(a), 0, 0) * arm).Y < floor do
+			local function deep(x) -- the end of the bone, or the places of its skin that hang lowest
+				local at0 = base * ANG(rad(x), 0, 0)
+				if not self.keelBib then
+					return (at0 * arm).Y
+				end
+				local y = 9
+				for _, p in self.keelBib do
+					y = min(y, (at0 * p).Y)
+				end
+				return y + 0.03
+			end
+			while a < (if self.keelElbow then FOLD else 100) and deep(a) < floor do
 				a += 8
 			end
 			M.bib = self:_swing("bib", "bib", base * ANG(rad(a), 0, 0), dt, soft)
@@ -1039,13 +1375,11 @@ return function(CFrame: any, Vector3: any)
 			end
 			local bead = self.rig.bead -- a glass ball that stands out of the head: the pupil rolls on it
 			if bead then
+				local lx = max(-1, min(1, g("lookX")))
+				local side = if bead.into and lx * at["open" .. s].X > 0 then bead.into else bead.side -- an eyeball in a socket: towards the nose it has less room before the lid covers it
 				M["iris" .. s] = M["open" .. s]
 					* CF(0, 0, bead.r)
-					* ANG(
-						rad(bead.up * max(-1, min(1, g("lookY")))),
-						rad(bead.side * max(-1, min(1, g("lookX")))),
-						0
-					)
+					* ANG(rad(bead.up * max(-1, min(1, g("lookY")))), rad(side * lx), 0)
 					* CF(0, 0, -bead.r)
 				continue
 			end

@@ -76,13 +76,15 @@ local Forms = {
 	tune = function(solver, form: string)
 		local f = Lines.form(form)
 		if f then
-			solver.tie, solver.stretchy, solver.tall, solver.wobble = f.tie, f.soft, f.tall, f.wobble
+			solver.tie, solver.stretchy, solver.tall, solver.wobble =
+				f.tie or solver.tie, f.soft, f.tall, f.wobble
 		end
 		if f and f.flaps and solver.flaps then
 			for k, v in f.flaps do
 				solver.flaps[k] = v
 			end
 		end
+		solver.rest = f and f.rest -- the mouth it closes to, if not mSmile
 		local id = Lines.id(form)
 		solver.hook = id and Lines.part(id, "Bones") -- bones only this line has
 		if type(solver.hook) == "function" then

@@ -43,6 +43,9 @@ local FAR = 60 -- so many body heights from the start the count begins again
 local WALK, RUN = 2.3, 7.6 -- leg lengths a second in her own time: in the middle of the workshop's walk and run
 local TAKEOFF, TOP, TOUCH = 0.24, 0.5, 0.76 -- where these moments lie in the workshop's jump
 local LONG = 0.12 -- a step longer than this is no movement but another moment: nothing swings (and no spring bursts)
+local AIR = 4 -- so many body heights the ground is away from one who flies or falls
+local UP = 1 -- seconds after which she has got up from whatever she did
+local DRAGS = 0.16 -- a tail that ends lower than this when she stands is on the ground at every step
 local GULP = 0.62 -- seconds a mouthful travels
 
 local function vector(list: { number }): Vector3
@@ -171,6 +174,8 @@ function Puppet.new(critter)
 		has = {},
 		wag = 0,
 		size = 1,
+		rested = 0,
+		drags = false,
 	}, Puppet)
 	self.player = Player.new(solver, library, {
 		seed = critter.id * 7919 % 99991 + 1,
@@ -179,6 +184,9 @@ function Puppet.new(critter)
 		end,
 	})
 	self.player.life, self.player.calm = Forms.life(form), Forms.calm(form)
+	for name, tip in solver.tip do
+		self.drags = self.drags or string.find(name, "^tail") ~= nil and tip.Y < DRAGS
+	end
 	-- The last word before the bones: moods, mouthfuls, the spring of the whole body.
 	solver.Solve = function(this, pose, world, dt, face)
 		self:_over(pose, face, dt)
@@ -314,6 +322,27 @@ end
 
 local FIXED = { eyes = true, mouth = true }
 
+-- Belly, chin and tail lie on the ground under her (Kit/Solver, keel). In the air there is none: this is how high the real
+-- one is, in her own units, and what hangs may hang. nil = the solver keeps her on it, be it a meadow, a plank or a head.
+-- That is a third of its work, so who only stands or walks does without: nothing of her comes down that far.
+function Puppet:_floor(dt: number): number?
+	local act, player = self.act, self.player
+	if player.posture ~= "stand" or #player.acts > 0 or (self.tone.y or 0) < -0.1 then
+		self.rested = 0
+	else
+		self.rested += dt
+	end
+	if not act then
+		return if self.rested > UP and not self.drags then self.home.Y else nil
+	elseif act.name == "fly" or act.name == "fall" then
+		return self.home.Y - AIR
+	elseif act.jump and (act.wait or 0) >= 1 then
+		local critter, jump = self.critter, act.jump
+		return self.home.Y - max(0, critter.place.Y - max(jump.from.Y, jump.to.Y)) / critter.body.k
+	end
+	return nil
+end
+
 function Puppet:_over(pose, face, dt: number)
 	local critter = self.critter
 	local b, player = critter.body, self.player
@@ -436,6 +465,7 @@ function Puppet:Step(dt: number)
 		self.tale = nil
 	end
 
+	solver.floor = self:_floor(dt * quick)
 	local home = place.Rotation + self.home
 	local _, face = player:Step(dt * quick, home)
 	self.face = face

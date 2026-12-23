@@ -137,13 +137,22 @@ A line without a folder keeps its old mesh: one entry in `Bodies.luau`, written 
 
 | | One line | 36 lines |
 |---|---|---|
-| On disk and in the place file | 1.45 MB | 52 MB (budget for the whole place: 80) |
+| On disk and in the place file | 1.54 MB | 55 MB (budget for the whole place: 80) |
 | Sent to everybody at the door (bones) | 38 KB | 1.4 MB |
-| Sent for a form when she is seen | light 51 to 128 KB, full 130 to 266 KB, egg 67 KB | only what is seen: about 2.5 MB if all 36 stand there |
+| Sent for a form when she is seen | light 56 to 132 KB, full 140 to 266 KB, egg 67 KB | only what is seen: about 2.5 MB if all 36 stand there |
 | Triangles, near / far | 12,300 to 22,700 / 3,700 to 8,400 | |
 | Memory of one body, estimated | near 1.1 to 2 MB of mesh + up to 5.6 MB of picture; far 0.3 to 0.8 + up to 1.4 | the crowd below: at most about 165 MB on quality 3, 85 MB on quality 1, if every pet is another form |
 
 The memory is computed from 0.09 KB a triangle (measured) and pictures without compression; `labs/critters` shows the real one. What an upload would change: `design/pets-upload.md`.
+
+A part's picture has at most 512 dots near and 256 far (`tools/pets.py`, `MOST`): four of them share one of 1024 or 512.
+
+### On the ground
+
+The solver keeps belly, chest, rump, chin, elbows and tails on the ground under her (`keel` in the rig), whatever she stands on.
+`Puppet:_floor` tells it when there is none: in a flight, a fall and the air of a jump what hangs may hang. Who has only
+stood or walked for a second does without the check, which is up to a third of the solver's work. The bowl and the food of
+`pet:Own("eat")` stand where her mouth arrives (`solver.meal`). `CrittersGround.spec` holds both; the scene is `critters_puppet_ground`.
 
 ### Distances
 

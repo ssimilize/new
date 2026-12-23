@@ -1035,6 +1035,7 @@ local function solver(T: any): any
 				end
 			end
 			local far = 0
+			local lift = if turned then rigid:VectorToObjectSpace(up3) else up3 -- upside down in a roll it still leaps up, not into the ground
 			for i = 1, n + 1 do
 				local at, y = c.clock - far / 5.5, 0
 				for j = 1, #log do
@@ -1044,7 +1045,7 @@ local function solver(T: any): any
 						break
 					end
 				end
-				Q[i] += up3 * y
+				Q[i] += lift * y
 				far += d[i] or 0
 			end
 		end

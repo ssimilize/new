@@ -21,6 +21,7 @@ Sparks.__index = Sparks
 
 local MOST = { 24, 60, 110 } -- pieces in the air at once, by quality
 local IDLE = 8
+local STAYS = 1e6 -- seconds: a piece that is there until somebody ends it
 local USUAL =
 	{ "spark", "star", "puff", "burst", "wave", "dust", "zap", "bolt1", "bolt2", "bolt3", "drop", "smoke" }
 
@@ -53,6 +54,14 @@ function Lazy:_want(name: string)
 				self.told = true
 				warn("[Critters] a drawing could not be made: " .. tostring(problem))
 			end
+			self.tried[next] = true
+			local late = self.late[next] or {}
+			self.late[next] = nil
+			if self.made[next] and not self.dead then
+				for _, o in late do
+					Fx.Add(self, next, o)
+				end
+			end
 			task.wait(0.05)
 		end
 		self.busy = false
@@ -61,6 +70,11 @@ end
 
 function Lazy:Add(name: string, o)
 	if not self.made[name] then
+		if (o.life or 0) > STAYS and self.recipes[name] and not self.tried[name] then
+			-- A bowl: it comes as soon as it is made, or her first meal is one without. Noted before it is wanted: it may be made at once.
+			self.late[name] = self.late[name] or {}
+			table.insert(self.late[name], o)
+		end
 		self:_want(name)
 	elseif #self.live < self.most then
 		return Fx.Add(self, name, o)
@@ -117,7 +131,8 @@ function Sparks:_open()
 		end
 		fx.folder:Destroy()
 		fx.folder = self.home
-		fx.recipes, fx.asked, fx.queue, fx.most, fx.light = recipes, {}, {}, self.most, self.light
+		fx.recipes, fx.asked, fx.queue, fx.late, fx.tried = recipes, {}, {}, {}, {}
+		fx.most, fx.light = self.most, self.light
 		self.fx = setmetatable(fx, Lazy)
 		for _, name in USUAL do
 			fx:_want(name)
@@ -209,7 +224,7 @@ function Sparks:Pet(puppet)
 		return place * ((puppet.back or CFrame.identity) * q * critter.body.k)
 	end
 	local pet: any = { size = critter.body.k, style = Forms.style(form), solid = Forms.solid(form) }
-	pet.meal, pet.headsize = Forms.meal(form), headsize
+	pet.meal, pet.headsize = solver.meal or Forms.meal(form), headsize -- the bowl stands where her mouth arrives
 	function pet.Point(bone: string, offset: Vector3): Vector3
 		local M = solver.M
 		local w = M[bone] or M.hole or M.chest or CFrame.identity

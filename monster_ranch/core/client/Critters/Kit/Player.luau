@@ -50,6 +50,7 @@ local FLIP = {
 	cloudTilt = true,
 }
 
+local KIND = { petted = true, eat = true, nibble = true, carried = true, happy = true, victory = true } -- when a pet with another mouth at rest (Line.luau: rest) smiles; a line's own moves say smiles = true
 local GOING = {
 	grin = { 0, "open", "mOpen" },
 	calm = { 0, "open", "mSmile" },
@@ -652,6 +653,18 @@ function Player:Step(dt, world)
 	end -- what a story or a friend lays on top
 	pose.lookX, pose.lookY = math.clamp(pose.lookX, -1, 1), math.clamp(pose.lookY, -1, 1)
 
+	local rest, grim = self.solver.rest, false
+	if rest then -- a grump: a smile stays a moment, then it is gone again, and it does not walk about grinning
+		for _, a in self.acts do
+			if not a.ending and (KIND[a.name] or a.clip.smiles) then
+				self.smiled = t + 1.5
+			end
+		end
+		grim = t > (self.smiled or -1)
+		if grim and (not face or face == GOING.grin or face == GOING.glee) then
+			face = { 0, "open", rest }
+		end
+	end
 	local eyes = if face then face[2] else "open"
 	if
 		self.calm
@@ -665,6 +678,9 @@ function Player:Step(dt, world)
 	local l, r = eyes:match("(.+)|(.+)")
 	l, r = l or eyes, r or eyes
 	local out = { eyeL = l, eyeR = r, mouth = if face then face[3] else "mOpen" }
+	if grim and out.mouth == "mSmile" then
+		out.mouth = rest
+	end
 	if t > self.blinkAt then
 		self.blinkEnd = t + 0.13
 		self.blinkAt = t + (if self:_rand(0, 1) > 0.78 then 0.28 else self:_rand(1.8, 4.6))
