@@ -28,7 +28,7 @@ whole falling body in the picture (far for giants), never closer than the player
 | tap on Jump | the button squashes and flies away with the rest of the HUD; the player hops onto the plank; the camera is there in 0.4 s | whoosh, the music thins out to a roll |
 | +0.3 s | the first jumper runs up, crouches (you can read the size of the leap in the crouch), leaps; its shadow runs ahead and tightens around the plank's end as a ring | steps by weight, a held breath |
 | the landing | tap. Squash, plank bends and stays bent, 3 frames of held picture (5 for a giant), dust ring, the word in the sky (PERFECT in gold, GREAT, GOOD), everything small on the ranch hops | a drum in the pet's own pitch, wood creaks |
-| each further jumper | leaves the ramp 0.45 s before the one before has landed; they pile up; the plank bends deeper and starts to glow; the camera steps back | the roll gets denser |
+| each further jumper | leaves the ramp 0.15 s before the one before has landed; they pile up; the plank bends deeper and starts to glow; the camera steps back | the roll gets denser |
 | the last landing | one frame of silence, then the plank snaps up. Lens kick from 70 to 96 degrees, speed lines, the ranch falls away, hats fly | bang; all music in |
 
 No tap is Good. Every perfect in a row paints the word one step hotter; all perfect is a FULL BEAT: a golden ring runs around the whole horizon.
@@ -80,6 +80,24 @@ Hold: the camera comes closer, stars leave the jar in an arc on every sixteenth,
 settles, kilograms roll, the flag climbs with a click for every world it passes. The pitch rises until you let go. At 100 kg, 1 t and 10 t:
 she stops, shivers, curls into a ball of light (the music holds its breath), bursts open, and stands there in her next form while
 the ground shakes; mega: a crown of light, and the ranch's ruler bends. Feeding never costs a tap more than holding.
+
+## Screens
+
+Rules: a screen is one picture with one job; it opens out of the thing or button that was touched; the ranch stays visible behind it; the
+main action is at the bottom right, under the thumb; no screen has more than one level of tabs; text is the last means. Phone 568 x 320 first.
+
+| Screen (system) | Opened by | What it looks like | Main action |
+|---|---|---|---|
+| `PetCard` (pets) | a short tap on a pet | hangs beside her body like a tag on a string: name, kilograms, a bar to the next form with the form as a shadow at its end, her trick as a big picture, stars of her rank, twins, coat dots. She strikes a pose meanwhile | hold to feed; small: rename, swap bowls, wear a coat |
+| `Team` (pets) | round button "team" | the real seesaw drawn from the side: left the jumpers as portraits piled up in their order, right the player with the crew on the back; under it a strip of all pets; at the right edge the ruler that moves live | tap a pet, tap a place (or drag); "Best" fills it for height |
+| `Book` (eggs) | round button "book", or the sticker flying in | a sticker album, one spread per world in that world's craft: four big stickers, empty ones as shadows; a stamp row for coats; the page glows when full | turn the page; tap a sticker: she comes running outside |
+| `Tower` (worlds) | tap on the ruler or on "book" twice | the whole tower as one tall picture, scrolls; each floor with its nest, weather, star value, the own record line, friends' marks; Medals on the zones above the Moon | tap a floor: what lives there |
+| nest ladder (flight, eggs) | by itself at the top | the same tower, only the floors passed, at the thumb's side | tap a nest |
+| `Result` (flight) | by itself at home, small, at the edge, leaves by itself | three lines that count: height, stars, what was missing to the next floor | none; it never stops the player |
+| `Wishes` (ranch) | round button "wishes" | three thought bubbles with the pets who think them, the reward in hearts and stars | tap: the camera flies to that pet |
+| `More` (settings) | round button "more" | a fan of round buttons: wardrobe, shop, season, postcards, settings | |
+
+Round buttons sit on the left edge under the stars, 48 px, at most four; a red dot never appears; something new makes its button wobble once.
 
 ## Size
 

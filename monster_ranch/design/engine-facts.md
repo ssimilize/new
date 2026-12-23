@@ -146,6 +146,26 @@ Loading them in a published game is common practice [C]; no policy page; presenc
 | Fur | Baked tufts in one mesh, or a few alpha shells | heaviest on phones; prototype early |
 | Moon dust | Sand/Slate, smoke particles, moon.jpg, black sky, low gravity | few risks |
 
+## 8. Measured in our own lab (Studio 0.75x, Windows, unpublished place, 2026-12-23)
+- **Painted light and ink work in one baked mesh**: vertex colours multiply with `Part.Color`; a shell with flipped faces and normals, coloured black,
+  draws as an outline around the same mesh (single-sided drawing); clones of the baked part keep both. Mesh of 1,000 triangles: fill 1.7 ms, bake
+  12.6 ms, `CreateMeshPartAsync` 17.2 ms. `Result = Enum.CreateContentResult.Success`, the content is `Opaque`.
+- A hard edge between light and shade needs **vertices along that edge** (cut the triangles there): painted on the corners of whole triangles it comes out as a blurred staircase.
+- No ink shell on transparent things: it shows through as a grey veil.
+- **What a material does to a light pink**: as painted: SmoothPlastic, Plastic, Ice (glossy), Neon (much brighter, burns out), Glass (bright rim), CeramicTiles, Brick.
+  Slightly darker and good to use: Snow (soft, bumpy), Sand, Salt, Limestone, Plaster (chalky), Leather, Wood, Foil (crumpled, mirrors the sky), Glacier (swirls).
+  Clearly darker and greyer: Carpet (looks like felt), Marble, Concrete, Rubber, Metal, Cardboard, Slate, Sandstone. **Much too dark for bright colours: Fabric**, Granite,
+  Rock, Basalt, Mud, Ground, Grass, LeafyGrass, Asphalt. CorrodedMetal ignores the colour. So: plush = Carpet with very light colours or Snow; clay = Plaster or Leather;
+  fluff = Snow; moon = Sand, Salt or Limestone; foil = Foil; toon, painted, film, jelly = SmoothPlastic.
+- `Lighting.LightingStyle` can be set by script. `Realistic` with `GlobalShadows` gives soft contact shadows on the ground (`ShadowSoftness` 0.3 looks right), `Soft` gives none.
+  Rule: Realistic for quality 2 and 3, Soft for quality 1.
+- Uploaded pet bodies of the old game load in an unpublished place (`HasSkinnedMesh` true).
+- All 55 public sound ids of section 5 and the 10 built-in files load (`IsLoaded`, 0.5 s for all). Nobody has listened to them.
+- Classes that exist for scripts here: UIShadow, ParticleEmitter2D, ColorGradingEffect, HapticEffect, AudioPlayer, AudioFader, AudioFilter, AudioPitchShifter, Wire, AudioDeviceOutput, Path2D,
+  UIDragDetector, UIBlur (creates here, but is Studio beta), AudioTextToSpeech, CanvasGroup, AnimationConstraint; `Atmosphere.StartDistance`.
+- `UIGradient.Type` is `Enum.GradientType` (Linear, Radial, Elliptical, Conical), `UIGradient.TileMode` is `Enum.GradientTileMode` (Clamp, Repeat, Mirror), `UIGradient.Scale`
+  stretches it. Not on ScrollingFrame and TextBox; at most 6 colours; animate Offset and Rotation, never Color or Transparency (slow).
+
 ## Could not confirm
 - Phone memory budgets, frame time, mobile hitch size; anything on a published live server (only Studio measurements exist).
 - That ID verification is still enforced today (latest staff statement 2026-09-15).
