@@ -96,6 +96,37 @@ end
 
 local LIMBS = { "neck", "leftshoulder", "rightshoulder", "lefthip", "righthip" }
 
+-- Hats and hair carry an attachment with the name of its place on the body.
+local function hung(handle: any, joints: { any }): any
+	for _, mine in handle:GetChildren() do
+		if mine:IsA("Attachment") then
+			for index, joint in joints do
+				local place = joint.part:FindFirstChild(mine.Name)
+				if place and place:IsA("Attachment") then
+					return {
+						name = "",
+						part = handle,
+						from = index,
+						c0 = place.CFrame,
+						c1 = mine.CFrame:Inverse(),
+					}
+				end
+			end
+		end
+	end
+	return nil
+end
+
+local function resting(handle: any, joints: { any }): any
+	for index, joint in joints do
+		if joint.part.Name == "Head" then
+			local c0 = joint.part.CFrame:ToObjectSpace(handle.CFrame)
+			return { name = "", part = handle, from = index, c0 = c0, c1 = CFrame.identity }
+		end
+	end
+	return nil
+end
+
 local function avatar(character: Model, parent: Instance): any
 	local was = character.Archivable
 	character.Archivable = true
@@ -114,7 +145,12 @@ local function avatar(character: Model, parent: Instance): any
 		local a, b, c0, c1, name
 		if one:IsA("JointInstance") then
 			a, b, c0, c1, name = one.Part0, one.Part1, one.C0, one.C1, one.Name
-		elseif one:IsA("AnimationConstraint") then
+		elseif one:IsA("WeldConstraint") then
+			a, b, name = one.Part0, one.Part1, ""
+			if a and b then
+				c0, c1 = a.CFrame:ToObjectSpace(b.CFrame), CFrame.identity
+			end
+		elseif one:IsA("AnimationConstraint") or one:IsA("RigidConstraint") then -- hair hangs on the second kind
 			local from, to = one.Attachment0, one.Attachment1
 			if from and to then
 				a, b, c0, c1, name = from.Parent, to.Parent, from.CFrame, to.CFrame, one.Name
@@ -167,6 +203,16 @@ local function avatar(character: Model, parent: Instance): any
 			end
 		end
 		index += 1
+	end
+	for _, worn in model:GetDescendants() do
+		local handle = worn:IsA("Accoutrement") and worn:FindFirstChildWhichIsA("BasePart")
+		if handle and not seen[handle] then -- held by nothing we know: where its attachment says, or where it is now
+			local link = hung(handle, joints) or resting(handle, joints)
+			if link then
+				table.insert(joints, link)
+				seen[handle] = #joints
+			end
+		end
 	end
 	for _, one in gone do
 		one:Destroy()

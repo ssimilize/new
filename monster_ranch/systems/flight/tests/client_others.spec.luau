@@ -66,6 +66,29 @@ return function(t)
 				joint(side .. "Ankle", side .. "LowerLeg", side .. "Foot", V(0.5 * x, 0.3, 0))
 			end
 		end
+		-- Hair in the three ways Roblox holds it, and one that hangs on nothing but the name of its place.
+		local place = New("Attachment")
+		place.Name, place.CFrame, place.Parent = "HatAttachment", t.Roblox.CFrame.new(0, 0.6, 0), parts.Head
+		for number, how in { "Weld", "WeldConstraint", "RigidConstraint", "none" } do
+			local hat, handle, mine = New("Accessory"), New("Part"), New("Attachment")
+			hat.Name = how
+			handle.Name, handle.Size = how .. "Hair", V(1, 0.4, 1)
+			handle.CFrame = parts.Head.CFrame * t.Roblox.CFrame.new(0, 0.8, 0)
+			handle.Parent = hat
+			mine.Name, mine.CFrame, mine.Parent = "HatAttachment", t.Roblox.CFrame.new(0, -0.2, 0), handle
+			hat.Parent = model
+			if number <= 2 then
+				local weld = New(how)
+				weld.Name, weld.Part0, weld.Part1 = "AccessoryWeld", handle, parts.Head
+				if how == "Weld" then
+					weld.C0, weld.C1 = mine.CFrame, place.CFrame
+				end
+				weld.Parent = handle
+			elseif number == 3 then
+				local rigid = New(how)
+				rigid.Attachment0, rigid.Attachment1, rigid.Parent = mine, place, handle
+			end
+		end
 		local humanoid = New("Humanoid")
 		humanoid.Parent = model
 		model.Parent = c.world.workspace
@@ -92,6 +115,12 @@ return function(t)
 						local all = {}
 						for index, part in flyer.Doll.Parts do
 							all[part.Name] = flyer.Doll.CFrames[index].Position
+						end
+						for _, how in { "Weld", "WeldConstraint", "RigidConstraint", "none" } do
+							local hair = all[how .. "Hair"]
+							expect({ rig, how, hair ~= nil }).toEqual({ rig, how, true })
+							local far = (hair - all.Head).Magnitude
+							expect({ rig, how, math.abs(far - 0.8) < 0.02 }).toEqual({ rig, how, true })
 						end
 						return all
 					end

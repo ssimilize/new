@@ -107,7 +107,11 @@ return function(t)
 			function()
 				local function top(more)
 					local h, p, c, flight = phone.start()
-					local seen = { nests = 0, records = 0, egg = false }
+					local seen = { nests = 0, records = 0, egg = false, given = 0 }
+					local held, quiet = 0, 0
+					c.kernel:_cue("Flight.EggGiven"):Connect(function()
+						seen.given += 1
+					end)
 					c.kernel:_cue("Flight.NestsShown"):Connect(function()
 						seen.nests += 1
 					end)
@@ -123,15 +127,20 @@ return function(t)
 					phone.play(c, flight, plan, {
 						each = function(inside)
 							seen.egg = seen.egg or (inside.phase == "dive" and inside.egg ~= nil)
+							if inside.phase == "gift" then
+								quiet += 1 / 30
+								held += if inside.flyer._egg then 1 / 30 else 0
+							end
 						end,
 					})
 					expect(#ended).toBe(1)
 					expect(c:Problems()).toEqual({})
-					return seen, ended[1]
+					return seen, ended[1], quiet, held
 				end
-				expect((top({}))).toEqual({ nests = 1, records = 1, egg = true })
-				local seen, result = top({ opens = false, nest = false })
-				expect(seen).toEqual({ nests = 0, records = 0, egg = true })
+				expect((top({}))).toEqual({ nests = 1, records = 1, egg = true, given = 0 })
+				local seen, result, quiet, held = top({ opens = false, nest = false })
+				expect(seen).toEqual({ nests = 0, records = 0, egg = true, given = 1 })
+				expect({ math.abs(quiet - 2.5) < 0.12, held > 0.6 and held < 1.2 }).toEqual({ true, true })
 				expect({ result.record, result.nest > 0 }).toEqual({ false, true })
 			end
 		)

@@ -100,6 +100,16 @@ end
 
 -- ─── The steps ───────────────────────────────────────────────────────────────────────
 
+-- What another system does here may fail: the flight still ends, and its stars are paid.
+local function safely(what: string, fn: (...any) -> any, ...: any): any
+	local ok, answer = pcall(fn, ...)
+	if ok then
+		return answer
+	end
+	warn(string.format("[Flight] %s failed, the flight goes on: %s", what, tostring(answer)))
+	return nil
+end
+
 local function flyer(player, value: any)
 	ctx:Global().flyers["u" .. player.UserId] = value
 	ctx:DirtyGlobal("flyers", "u" .. player.UserId)
@@ -123,7 +133,7 @@ local function crest(player, flight: Running, t: number)
 	local whole = t >= plan.climb - 0.02 or (over ~= nil and t >= over - 0.02)
 	local metres = if whole then Rules.metres(plan, tally.rings) else Rules.brokenOff(plan, t)
 	local place = Laws.place(metres)
-	local reached = if plan.opens then Worlds:Reach(player, metres) else nil
+	local reached = if plan.opens then safely("Worlds:Reach", Worlds.Reach, Worlds, player, metres) else nil
 	flight.counts = t >= flight.third
 	flight.top = {
 		metres = metres,
@@ -131,7 +141,7 @@ local function crest(player, flight: Running, t: number)
 		rings = tally.rings,
 		record = reached ~= nil and reached.record,
 		opened = if reached then reached.opened else {},
-		nest = Eggs:DefaultNest(player, place),
+		nest = safely("Eggs:DefaultNest", Eggs.DefaultNest, Eggs, player, place) or 1,
 	}
 	ctx.Bus:Publish("Topped", player, {
 		id = plan.id,
@@ -146,12 +156,20 @@ end
 local function pick(player, flight: Running, nest: number?, seen: string?)
 	local plan, top = flight.plan, flight.top
 	local egg = flight.options.egg
-	if not nest or not Eggs:MayPick(player, nest, top.place) then
+	if not nest or not safely("Eggs:MayPick", Eggs.MayPick, Eggs, player, nest, top.place) then
 		nest = top.nest
 	end
 	local coat = if egg == false
 		then nil
-		else Eggs:Weather(player, nest, seen, Rules.ruleAt(plan, top.place) == "storm")
+		else safely(
+			"Eggs:Weather",
+			Eggs.Weather,
+			Eggs,
+			player,
+			nest,
+			seen,
+			Rules.ruleAt(plan, top.place) == "storm"
+		)
 	local dive = Course.dive(plan, top.metres, coat)
 	Judge.dive(flight.judge, dive)
 	flight.leg = 2
@@ -159,7 +177,7 @@ local function pick(player, flight: Running, nest: number?, seen: string?)
 	flight.pick = {
 		nest = nest,
 		coat = coat or false,
-		size = if egg and egg.size then egg.size else Eggs:Size(top.place),
+		size = if egg and egg.size then egg.size else safely("Eggs:Size", Eggs.Size, Eggs, top.place) or 1,
 		seconds = dive.seconds,
 	}
 	running(player, { id = plan.id, by = plan.by, leg = 2 })
@@ -230,14 +248,14 @@ local function finish(player, flight: Running, bullseye: boolean, left: boolean)
 	Pets:AddStars(player, result.stars, plan.by)
 	local egg = options.egg
 	if egg ~= false then
-		result.egg = Eggs:Draw(player, {
+		result.egg = safely("Eggs:Draw", Eggs.Draw, Eggs, player, {
 			nest = result.nest,
 			size = result.size,
 			glow = result.glow,
 			coat = result.coat,
 			counts = result.counts and not (egg and egg.counts == false),
 			line = if egg then egg.line else nil,
-		})
+		}) or false
 	end
 	local save = ctx:Section(player)
 	save.flights += 1
@@ -344,7 +362,7 @@ function Flight:Fly(player, options: Options): (Rules.Plan?, string?)
 		seconds = options.seconds,
 		trail = if Trails.ById[trail] then trail else nil,
 		egg = if options.egg == false then false else nil,
-		nest = options.nest,
+		nest = if options.nest == false or (options.egg and options.egg.line) then false else nil, -- a fixed egg is no choice
 	})
 
 	local worth = {}

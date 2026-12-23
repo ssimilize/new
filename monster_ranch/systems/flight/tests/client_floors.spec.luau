@@ -44,5 +44,38 @@ return function(t)
 			expect(wild < 4).toBe(true)
 			expect(c:Problems()).toEqual({})
 		end)
+
+		it(
+			"a floor that was never broken: the run-up plays while the world holds its breath, the hit is its end",
+			function()
+				local h, p, c, flight = phone.start({ clients = { "flight", "worlds" } })
+				local plan = phone.launch(h, p, c, flight, {
+					base = 260,
+					egg = false,
+					seconds = { climb = 10, dive = 4 },
+				})
+				phone.answer(c, flight, plan)
+				local held, ran, hit, before = 0, 0, nil, 0
+				phone.play(c, flight, plan, {
+					thumb = true,
+					each = function(inside)
+						if inside.phase ~= "climb" then
+							return
+						end
+						if inside.hold > 0 then
+							held += 1
+							ran += if inside.smash.Way then 1 else 0
+						elseif before > 0 then
+							hit = inside.smash.Way and math.abs(inside.leg.Now - inside.smash._at) < 0.1
+						end
+						before = inside.hold
+					end,
+				})
+				expect(held > 20).toBe(true)
+				expect(ran >= held - 2).toBe(true)
+				expect(hit).toBe(true)
+				expect(c:Problems()).toEqual({})
+			end
+		)
 	end)
 end

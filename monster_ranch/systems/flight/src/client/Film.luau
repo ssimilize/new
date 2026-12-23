@@ -5,7 +5,8 @@
 		Film.top(view)               a slow half circle around the flyer, who has turned to the view
 		Film.dive(view)              above the flyer, looking down past it, never steeper than 68 degrees
 	view = { Frame, X, Y, VX, Speed (0..1), Roll (degrees more, for a hit), Over (0..1: on its head),
-	         Turn (radians around a tiny planet), Lift (studs over it), Tide (degrees), Hole (0..1: in a floor), Near (0..1: how much of the scene has come), Aside }
+	         Turn (radians around a tiny planet), Lift (studs over it), Tide (degrees), Hole (0..1: in a floor), Near (0..1: how much of the scene has come), Aside,
+	         Named (0..1: a new world says its name up there, the flyer hangs below it), Close (0..1: a quiet moment, from near) }
 ]]
 
 local Film = {}
@@ -55,7 +56,12 @@ function Film.climb(view: any, reduced: boolean): (number) -> (CFrame, number)
 			cframe = frame * CFrame.Angles(0, 0, turn) * frame:Inverse() * cframe
 		end
 		-- On its head the flyer would hang behind the height at the top of a phone: look past it the other way.
-		return cframe * CFrame.Angles(rad(10 - 12 * view.Over), 0, rad(lean) + math.pi * view.Over), fov
+		return cframe * CFrame.Angles(
+			rad(10 - 12 * view.Over + 11 * (view.Named or 0) * (1 - view.Over)),
+			0,
+			rad(lean) + math.pi * view.Over
+		),
+			fov
 	end
 end
 
@@ -66,7 +72,9 @@ function Film.top(view: any, reduced: boolean): (number) -> (CFrame, number)
 		local frame = view.Frame
 		local right, ahead = lie(frame)
 		local turn = if reduced then 0.5 else 0.5 + 0.85 * (1 - exp(-time * 0.7)) + time * 0.03
-		local far = 13 + 3 * (1 - exp(-time * 0.8))
+		local close = view.Close or 0 -- a quiet moment is seen from near
+		local far = (13 + 3 * (1 - exp(-time * 0.8))) * (1 - 0.24 * close)
+		turn += 0.55 * close
 		local side = right * math.sin(turn) - ahead * math.cos(turn)
 		local at = frame.Position + Vector3.new(0, 0.8, 0)
 		-- The flyer stands a little beside the middle: the ladder comes in at the thumb's side.

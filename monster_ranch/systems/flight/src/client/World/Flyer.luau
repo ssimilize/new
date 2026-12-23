@@ -149,6 +149,27 @@ local POSES = {
 		neck = 18,
 		wave = 1.4,
 	}),
+	-- An egg floats down from above: both arms up to it, then held tight.
+	reach = pose({
+		arm = { 128, 26 },
+		elbow = 22,
+		leg = { 14, 10 },
+		knee = 34,
+		waist = 4,
+		neck = 34,
+		foot = -30,
+		wave = 0.5,
+	}),
+	hug = pose({
+		arm = { 74, -6 },
+		elbow = 66,
+		leg = { 34, 8 },
+		knee = 62,
+		waist = -8,
+		neck = -14,
+		foot = -20,
+		wave = 0.4,
+	}),
 	-- Six ways through a floor (Smash).
 	fist = pose({
 		arm = { -10, 14 },
@@ -542,7 +563,11 @@ function Flyer:Place(cframe: CFrame)
 	end
 	self:_friends()
 	if self._egg then
-		self._egg:Place(self.Arms())
+		local ok, why = pcall(self._egg.Place, self._egg, self.Arms())
+		if not ok then -- somebody else's thing: without it the flight goes on
+			self._egg = nil
+			warn("[Flight] the egg in the arms failed: " .. tostring(why))
+		end
 	end
 end
 

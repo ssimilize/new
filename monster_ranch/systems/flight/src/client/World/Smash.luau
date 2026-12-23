@@ -5,6 +5,8 @@
 
 		local smash = Smash.new(flyer, { stage, seed, calm, shout })      calm: no spinning (reduced motion)
 		local turn = smash:Step(t, holes)      t: second of the climb, holes: when the floors come. A turn of the body
+		smash:Step(t, holes, first, hold)      first[i]: this floor was never broken. There the course stands still for `hold`
+		                                       more seconds: the run-up plays meanwhile, and the hit is when it goes on
 		smash.Way                              its name while it lasts, or nil
 
 	The body lies on the air: y is ahead (the head), z its back, x its right side.
@@ -147,11 +149,16 @@ function Smash:_cue(row: any)
 	end
 end
 
-function Smash:Step(t: number, holes: { number }): CFrame?
+function Smash:Step(t: number, holes: { number }, first: { [number]: boolean }?, hold: number?): CFrame?
 	local way = self._now
 	if not way then
 		for index, at in holes do
-			if index > (self._last or 0) and t > at - 0.65 and t < at then
+			local new = first ~= nil and first[index] == true
+			local due = if new
+				then (hold or 0) > 0 and t > at - 0.8 and t < at + 0.2
+				else t > at - 0.65 and t < at
+			if index > (self._last or 0) and due then
+				self._new = new
 				self._last, self._at = index, at
 				self._done, self._posed = 0, 0
 				way = WAYS[self._order[(index - 1) % #WAYS + 1]]
@@ -162,6 +169,11 @@ function Smash:Step(t: number, holes: { number }): CFrame?
 		if not way then
 			return nil
 		end
+	end
+	if self._new and (hold or 0) > 0 then
+		self._at = t + (hold :: number)
+	elseif self._new then
+		self._new, self._at = false, t
 	end
 	local d = t - self._at
 	while way.pose[self._posed + 1] and d >= way.pose[self._posed + 1][1] do

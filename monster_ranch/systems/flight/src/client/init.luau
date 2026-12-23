@@ -31,6 +31,7 @@ local Lines = require(Content.Lines)
 local Ranch = require(Content.Ranch)
 local Sky = require(Content.Sky)
 local TrickRows = require(Content.Tricks)
+local Glow = require(ReplicatedStorage.Packages.Craft.Glow)
 local Live = require(Packages.Live)
 local Say = require(Packages.Text)
 
@@ -58,6 +59,8 @@ local Things = require(script.World.Things)
 local Flight = { Name = "Flight" }
 
 local CHOICE = 4 -- seconds the ladder waits
+local GIFT = 2.5 -- seconds of silence when there is nothing to choose
+local GIVEN = 1.5 -- after so many of them the egg is in the arms
 local TITLE = 1.4 -- seconds of the way on which the name of a new world still stands there
 local AIM = { 1.5, 1.26, 1.12, 1 } -- pitch, by beats that are left
 local OPENS = 2 -- seconds before the pad the scarf opens
@@ -120,6 +123,27 @@ local function cue(name: string, ...: any)
 	ctx.Cue:Publish(name, ...)
 end
 
+-- What another system does may be missing, half built or broken: the flight goes on and what was caught is paid. It is
+-- said once and not in every frame. `method` of a system by its name, or of a thing somebody else made.
+local told: { [string]: boolean } = {}
+local function outside(of: any, method: string, ...: any): any
+	local thing = if type(of) == "string" then ctx:Get(of) else of
+	local fn = thing and thing[method]
+	if not fn then
+		return nil
+	end
+	local ok, answer = pcall(fn, thing, ...)
+	if ok then
+		return answer
+	end
+	local whose = if type(of) == "string" then of else "thing"
+	if not told[whose .. method] then
+		told[whose .. method] = true
+		warn(string.format("[Flight] %s:%s failed, the flight goes on: %s", whose, method, tostring(answer)))
+	end
+	return nil
+end
+
 local function reduced(): boolean
 	return not ctx.Prefs.Motion()
 end
@@ -135,8 +159,7 @@ local function look(place: number): any
 	if known then
 		return known
 	end
-	local worlds = ctx:Get("Worlds")
-	local given = worlds and worlds:Items(place) or {}
+	local given = outside("Worlds", "Items", place) or {}
 	local kit = ctx.World.Kit
 	known = { colour = given.colour }
 	for kind, name in PLAIN do
@@ -209,9 +232,9 @@ local function trickOf(line: string): string
 end
 
 local function kilos(line: string): number
-	local pets = ctx:Get("Pets")
-	if pets then
-		return pets:Kg(line)
+	local known = outside("Pets", "Kg", line)
+	if known then
+		return known
 	end
 	local systems = ReplicatedStorage.Systems
 	local pet = (ctx.Store:Get("profile.Pets.pets") or {})[line]
@@ -278,19 +301,20 @@ local function openWay(flight: any)
 	local start, plan = flight.start, flight.plan
 	flight.way = Sky.way({ from = start.from.Position, to = pad(), top = plan.top, seed = plan.seed })
 	flight.pace = flight.way.Climb / plan.climb
-	flight.holes = {}
+	flight.holes, flight.first = {}, {}
+	local open = if plan.opens and ctx:Get("Worlds")
+		then ctx.Store:Get("profile.Worlds.open") or 1
+		else math.huge
 	for place = 2, Laws.WORLDS do
 		local at = flight.way:Crossing(place)
 		if at then
 			table.insert(flight.holes, at / flight.pace)
+			flight.first[#flight.holes] = place > open
 		end
 	end
 	flight.blown = 0
 	sneezing(flight)
-	local worlds = ctx:Get("Worlds")
-	if worlds then
-		worlds:Begin(flight.way, { opens = plan.opens, rule = plan.rule, by = plan.by })
-	end
+	outside("Worlds", "Begin", flight.way, { opens = plan.opens, rule = plan.rule, by = plan.by })
 end
 
 local function upAt(t: number, studs: number): CFrame
@@ -420,9 +444,7 @@ local function event(row: any)
 		stage.Sound:Note(tally.glow + 3, { volume = 1 })
 		stage.Buzz("light")
 		stage.Camera:Kick({ fov = 3 })
-		if flight.egg and flight.egg.Odds then
-			flight.egg:Odds(tally.glow)
-		end
+		outside(flight.egg, "Odds", tally.glow)
 		shows.chain(tally.glow)
 		cue("Glow", tally.glow)
 	elseif what == "cell" then
@@ -430,9 +452,7 @@ local function event(row: any)
 		stage.Fx:Burst("floor." .. stage.Fx:Craft(), flight.flyer.Middle().Position, { size = 1.4 })
 		stage.Camera:Kick({ fov = 7 })
 		stage.Buzz("medium")
-		if flight.egg and flight.egg.Charge then
-			flight.egg:Charge(flight.coat)
-		end
+		outside(flight.egg, "Charge", flight.coat)
 		cue("Charged", flight.coat)
 	end
 	flight.chain = tally.chain
@@ -549,7 +569,7 @@ local function draw(dt: number, t: number)
 	local x, y = leg.X, leg.Y
 	view.VX = leg.VX
 
-	flyer:Pass(dt)
+	flyer:Pass(if flight.hold > 0 then flight.real else dt) -- a world that holds its breath: the flyer does not
 	if flight.wobble > 0 then
 		flight.wobble -= dt
 	end
@@ -582,7 +602,7 @@ local function draw(dt: number, t: number)
 			local feet = frame.Position + Vector3.new(0, flyer.Doll.Height * 0.55, 0)
 			body = (CFrame.new(feet) * from):Lerp(body, early)
 		end
-		local turn = flight.smash:Step(t, flight.holes)
+		local turn = flight.smash:Step(t, flight.holes, flight.first, flight.hold)
 		if turn then
 			body *= turn
 		end
@@ -668,6 +688,7 @@ local function fly(real: number, dt: number)
 	local leg = flight.leg
 	local camera = Workspace.CurrentCamera
 	local hx, hy = steer:Step(real, camera.ViewportSize)
+	flight.real = real
 	if flight.hold > 0 then
 		flight.hold -= real
 	else
@@ -716,6 +737,8 @@ local function climbing(real: number, dt: number)
 		hole = max(hole, 1 - (if beside < 0 then -beside / 0.55 else max(0, beside - 0.12) / 0.35))
 	end
 	flight.view.Hole = smooth(hole)
+	local named = if flight.hold > 0 or (flight.titled and leg.Now < flight.titled) then 1 else 0
+	flight.view.Named += (named - flight.view.Named) * min(1, real * (if named == 1 then 9 else 3))
 	flight.view.Tide = if flight.rule == "tide"
 		then sin(leg.Now / Config.TIDE.seconds * 2 * math.pi) * -5
 		else 0
@@ -731,8 +754,7 @@ local function climbing(real: number, dt: number)
 	end
 	things:Flush()
 	flight.sender:Step(real, leg, 1)
-	local worlds = ctx:Get("Worlds")
-	local hold = worlds and worlds:Climb(leg.Now * flight.pace)
+	local hold = outside("Worlds", "Climb", leg.Now * flight.pace)
 	if hold and hold > 0 then
 		flight.hold = max(flight.hold, hold)
 		flight.titled = leg.Now + TITLE
@@ -773,7 +795,7 @@ function rocket()
 			flight.metres = answer.metres
 			if flight.phase == "dive" then
 				Flight._correct()
-			elseif flight.phase == "ladder" then
+			elseif flight.phase == "ladder" or flight.phase == "gift" then
 				shows.metres(answer.metres)
 			end
 		end
@@ -838,6 +860,76 @@ local function ladder()
 	cue("NestsShown", places)
 end
 
+local function eggOf(nest: number, size: number): any
+	local made = outside("Eggs", "New", nest, size)
+	if made then
+		return made
+	end
+	local thing = things:Take("egg", "flight/egg", nil, 1)
+	local egg = { Studs = 3.6, grow = 0.1 }
+	function egg.Place(_, cframe: CFrame)
+		if thing then
+			things:Move(thing, cframe, 1)
+		end
+	end
+	function egg.Destroy()
+		if thing then
+			things:Give(thing)
+			thing = nil
+		end
+	end
+	return egg
+end
+
+-- Nothing to choose: silence, and the one egg floats down into the arms.
+local function gift()
+	local flight = now
+	local places = min(Laws.place(flight.metres), Laws.WORLDS)
+	flight.phase, flight.age = "gift", 0
+	flight.nest = min(if flight.answer then flight.answer.nest else places, places)
+	shows.metres(flight.metres)
+	shows.wordLeft = min(shows.wordLeft, 0.01)
+	stage.Band:Hush({ roll = GIFT })
+	stage.Sound:Play("breath")
+	flight.egg = eggOf(flight.nest, Laws.place(flight.metres))
+	cue("EggGiven", { seconds = GIFT })
+end
+
+local function giving()
+	local flight = now
+	local flyer, age = flight.flyer, flight.age
+	local u = clamp((age - 0.15) / GIVEN, 0, 1)
+	if u < 1 then
+		-- A feather's way down: from side to side, slower and slower, and turning.
+		local arms, off = flyer.Arms(), 1 - smooth(u)
+		local side = arms.RightVector * sin(u * 7.5) * 3.4 * off
+		local cframe = CFrame.new(arms.Position + Vector3.new(0, 13 * off, 0) + side)
+			* arms.Rotation
+			* CFrame.Angles(0, (1 - u) * 5, sin(u * 7.5) * 0.35 * off)
+		outside(flight.egg, "Place", cframe)
+		if u > 0.55 and not flight.reach then
+			flight.reach = true
+			flyer:Pose("reach")
+		end
+	elseif not flight.given then
+		flight.given = true
+		flyer:Hold(flight.egg)
+		flyer:Pose("hug")
+		flight.punch = 0.6
+		stage.Sound:Play("clunk", { pitch = 1.3, volume = 0.7 })
+		stage.Fx:Burst("hearts", flyer.Arms().Position, { size = 1.2 })
+		stage.Fx:Burst("sparkle", flyer.Arms().Position, { size = 1.4, colour = GOLD })
+		stage.Buzz("light")
+	end
+	flight.view.Close = smooth(age / 1.2)
+	if age >= GIFT then
+		if flight.answer then
+			flight.nest = min(flight.answer.nest, Laws.place(flight.metres), Laws.WORLDS)
+		end
+		Flight._dive()
+	end
+end
+
 local function topping(real: number, dt: number)
 	local flight = now
 	flight.age += dt
@@ -897,7 +989,7 @@ local function topping(real: number, dt: number)
 				CFrame.fromMatrix(flight.lined, Vector3.new(across.X, 0, across.Z).Unit, Vector3.yAxis)
 		end
 		flight.view.Frame = flight.frame
-		if not rising then
+		if flight.phase == "ladder" then
 			flight.view.Near += (1 - flight.view.Near) * min(1, dt * 3)
 		end
 		-- Turned to the view, that is to the camera.
@@ -906,7 +998,10 @@ local function topping(real: number, dt: number)
 		local turned = flight.body:Lerp(face * lift, min(1, dt * 7))
 		flight.body = CFrame.new((face * lift).Position) * turned.Rotation
 		flight.flyer:Pass(dt)
-		local wind = if rising then -up else (-up * 0.5 + flight.frame.XVector).Unit
+		local wind = if rising
+			then -up
+			elseif flight.phase == "gift" then (-up * 0.8 - flight.body.LookVector).Unit -- not across the egg
+			else (-up * 0.5 + flight.frame.XVector).Unit
 		wear(flight.flyer, flight.frame, flight.body, wind, 0, 0)
 		flight.leg.X, flight.leg.Y = 0, 0
 		items:Step(dt, flight.leg.Now + age, flight.leg, flight.flyer.Middle())
@@ -922,13 +1017,13 @@ local function topping(real: number, dt: number)
 				flight.nest = min(Laws.place(flight.metres), Laws.WORLDS)
 				Flight._dive()
 			elseif flight.plan.nest == false then -- one egg, nothing to choose
-				local places = min(Laws.place(flight.metres), Laws.WORLDS)
-				flight.nest = min(if flight.answer then flight.answer.nest else places, places)
-				Flight._dive()
+				gift()
 			else
 				ladder()
 			end
 		end
+	elseif flight.phase == "gift" then
+		giving()
 	else
 		flight.ladder:Step(real)
 		if flight.nest then
@@ -963,37 +1058,16 @@ local function coatOver(nest: number): string?
 	})
 end
 
-local function eggOf(nest: number, size: number): any
-	local eggs = ctx:Get("Eggs")
-	if eggs then
-		return eggs:New(nest, size)
-	end
-	local thing = things:Take("egg", "flight/egg", nil, 1)
-	local egg = { Studs = 3.6, grow = 0.1 }
-	function egg.Place(_, cframe: CFrame)
-		if thing then
-			things:Move(thing, cframe, 1)
-		end
-	end
-	function egg.Destroy()
-		if thing then
-			things:Give(thing)
-			thing = nil
-		end
-	end
-	return egg
-end
-
 -- The weather beside the way home is a thing of lane eggs; without it the world's own ring is shown.
 local function wreath(course: any)
-	local flight, eggs = now, ctx:Get("Eggs")
+	local flight = now
 	if flight.cell then
-		flight.cell:Destroy()
+		outside(flight.cell, "Destroy")
 		flight.cell = nil
 	end
 	for _, item in course.items do
-		if item.kind == "cell" and eggs then
-			flight.cell = eggs:Cell(flight.coat, item.size)
+		if item.kind == "cell" then
+			flight.cell = outside("Eggs", "Cell", flight.coat, item.size)
 		end
 	end
 	items.Bare = flight.cell ~= nil
@@ -1038,16 +1112,15 @@ function Flight._dive()
 	if empty then
 		flight.flyer:Pose("fall")
 	else
-		flight.egg = eggOf(nest, Laws.place(flight.metres))
+		if not flight.egg then
+			flight.egg = eggOf(nest, Laws.place(flight.metres))
+			flight.nestThing = things:Take("nest", look(nest).nest, look(nest).colour, 1)
+		end
 		flight.flyer:Hold(flight.egg)
 		flight.flyer:Pose("carry")
-		flight.nestThing = things:Take("nest", look(nest).nest, look(nest).colour, 1)
 	end
 	wreath(course)
-	local worlds = ctx:Get("Worlds")
-	if worlds then
-		worlds:Turn(flight.way, nest)
-	end
+	outside("Worlds", "Turn", flight.way, nest)
 	stage.Sound:Play("whoosh")
 	stage.Band:Bang()
 	stage.Band:Energy(0.7)
@@ -1140,12 +1213,14 @@ local function diving(real: number, dt: number)
 			local item = leg.Course.items[leg.Cell]
 			local wait = item.t - leg.Now
 			if wait < 4 and wait > -item.stay then
-				flight.cell:Place(
+				outside(
+					flight.cell,
+					"Place",
 					downAt(leg.Now, max(0, wait * Sky.APPROACH)) * CFrame.new(item.x, item.y, 0)
 				)
-				flight.cell:Fill(leg.CellShare)
+				outside(flight.cell, "Fill", leg.CellShare)
 			elseif wait <= -item.stay then
-				flight.cell:Destroy()
+				outside(flight.cell, "Destroy")
 				flight.cell = nil
 			end
 		end
@@ -1167,10 +1242,7 @@ local function diving(real: number, dt: number)
 		shows.to(Laws.floor(floor(z) + 2))
 	end
 	flight.sender:Step(real, leg, 2)
-	local worlds = ctx:Get("Worlds")
-	if worlds then
-		worlds:Fall(leg.Now * flight.fall)
-	end
+	outside("Worlds", "Fall", leg.Now * flight.fall)
 	if leg.Done then
 		land()
 	end
@@ -1197,8 +1269,6 @@ end
 
 local function bullseye()
 	local flight = now
-	flight.checked = true
-	flight.hitIt = flight.tap ~= nil and math.abs(flight.tap) <= Config.BULLSEYE
 	if flight.hitIt then
 		local at = pad() + Vector3.new(0, 0.4, 0)
 		stage.Moment("bullseye", at)
@@ -1228,18 +1298,21 @@ function land()
 	end
 end
 
+-- Home: the server is asked for the sum first of all. Whatever else belongs to a landing comes after it, each for itself.
 local function send(flight: any)
-	local pets, eggs = ctx:Get("Pets"), ctx:Get("Eggs")
-	local pay = pets and pets:Expect()
+	local pay = outside("Pets", "Expect")
 	local leg, id = flight.leg, flight.plan.id
 	local tap = flight.tap and clamp(floor(flight.tap * 1000 + 0.5), -999, 999)
-	local tell = flight.egg
-		and eggs
-		and eggs:Land({ egg = flight.egg, at = flight.stand, bullseye = flight.hitIt })
-	if eggs then
-		flight.egg = nil
-	end
 	local open = true
+	local tell: any, answer: any = nil, nil
+	local function say(result: any)
+		if tell then
+			local ok, why = pcall(tell, result and result.egg or nil)
+			if not ok then
+				warn("[Flight] the egg was not told: " .. tostring(why))
+			end
+		end
+	end
 	function flight.result(result: any?)
 		if not open then
 			return
@@ -1249,18 +1322,23 @@ local function send(flight: any)
 		if late == id then
 			late = 0
 		end
-		if tell then
-			tell(result and result.egg or nil)
+		if pay then
+			local _, root = person()
+			local ok, why
+			if result then
+				ok, why = pcall(pay, root or pad(), result.stars)
+			else
+				ok, why = pcall(pay, pad())
+			end
+			if not ok then
+				warn("[Flight] the stars were not shown: " .. tostring(why))
+			end
 		end
+		answer = { result }
+		say(result)
 		if result then
 			flight.sum(result)
-			if pay then
-				local _, root = person()
-				pay(root or pad(), result.stars)
-			end
 			cue("Ended", result)
-		elseif pay then
-			pay(pad())
 		end
 	end
 	late = id
@@ -1274,6 +1352,16 @@ local function send(flight: any)
 			leg:Heard(at)
 		end
 	)
+	local egg = flight.egg
+	if egg and ctx:Get("Eggs") then
+		flight.egg = nil
+		tell = outside("Eggs", "Land", { egg = egg, at = flight.stand, bullseye = flight.hitIt })
+		if not tell then -- nobody took it: it does not hang in the air
+			outside(egg, "Destroy")
+		elseif answer then -- the server was quicker
+			say(answer[1])
+		end
+	end
 end
 
 local function standing(_real: number, dt: number)
@@ -1283,11 +1371,13 @@ local function standing(_real: number, dt: number)
 	flyer:Pass(dt)
 	flyer:Place(flight.stand)
 	if flight.egg then
-		flight.egg:Place(flight.stand * CFrame.new(-3.4, 1.8, -0.6))
+		outside(flight.egg, "Place", flight.stand * CFrame.new(-3.4, 1.8, -0.6))
 	end
 	if not flight.checked and (flight.check or flight.age > GRACE) then
-		bullseye()
+		flight.checked = true
+		flight.hitIt = flight.tap ~= nil and math.abs(flight.tap) <= Config.BULLSEYE
 		send(flight)
+		bullseye()
 		if not flight.hitIt then
 			flyer:Pose("stand")
 		end
@@ -1343,10 +1433,10 @@ local function clear()
 	end
 	flight.tricks:Destroy()
 	if flight.egg then
-		flight.egg:Destroy()
+		outside(flight.egg, "Destroy")
 	end
 	if flight.cell then
-		flight.cell:Destroy()
+		outside(flight.cell, "Destroy")
 	end
 	if flight.twin then
 		flight.twin:Destroy()
@@ -1373,10 +1463,7 @@ function home(whyNot: any?)
 	ctx.UI.Hud:Mode("ranch")
 	stage.Band:Resume()
 	stage.Band:Energy(0.1)
-	local worlds = ctx:Get("Worlds")
-	if worlds then
-		worlds:Home()
-	end
+	outside("Worlds", "Home")
 	if whyNot then -- the flight is not one any more
 		flight.sender:Stop()
 		stage.Fx:Flash(WHITE, 0.4, 0.8)
@@ -1487,6 +1574,8 @@ function Flight:Begin(start: any)
 			Turn = 0,
 			Lift = 0,
 			Hole = 0,
+			Named = 0,
+			Close = 0,
 			Tide = 0,
 			Near = 0,
 			Aside = 1,
@@ -1541,7 +1630,7 @@ function Flight:Begin(start: any)
 	flight.line.Name = "Record"
 	flight.line.Anchored, flight.line.CanCollide, flight.line.CanTouch, flight.line.CanQuery, flight.line.CastShadow =
 		true, false, false, false, false
-	flight.line.Material, flight.line.Color = Enum.Material.Neon, GOLD
+	flight.line.Material, flight.line.Color = Enum.Material.Neon, Glow.colour(GOLD, true)
 	flight.line.CFrame = CFrame.new(0, -5000, 0)
 	flight.line.Parent = flight.extra
 	for index = 1, 5 do
@@ -1786,7 +1875,7 @@ local function step(dt: number)
 		local phase = flight.phase
 		if phase == "climb" then
 			climbing(dt, paced)
-		elseif phase == "rocket" or phase == "ladder" then
+		elseif phase == "rocket" or phase == "ladder" or phase == "gift" then
 			topping(dt, paced)
 		elseif phase == "dive" then
 			diving(dt, paced)

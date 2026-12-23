@@ -23,6 +23,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Glow = require(ReplicatedStorage.Packages.Craft.Glow)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local TrickRows = require(ReplicatedStorage.Content.Tricks)
 local Laws = require(ReplicatedStorage.Content.Laws)
@@ -99,7 +100,7 @@ local function streak(self: any): any
 	part.Size = Vector3.one * 0.3
 	part.CFrame = AWAY
 	part.Parent = self._folder
-	return { part = part, size = part.Size, colour = part.Color }
+	return { part = part, size = part.Size, colour = nil :: any }
 end
 
 function Tricks:_move(part: any, cframe: CFrame)
@@ -128,7 +129,7 @@ function Tricks:Draw(list: { any }, points: { Vector3 }, thick: number, colour: 
 		end
 		if one.colour ~= colour then
 			one.colour = colour
-			one.part.Color = colour
+			one.part.Color = Glow.colour(colour, true)
 		end
 		local long = far + thick * 0.6
 		local was = one.size

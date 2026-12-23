@@ -40,7 +40,8 @@ type Options = {
 	factor: number?,                  -- 1; multiplies stars, beside the providers
 	opens: boolean?,                  -- true: this height opens worlds and counts as record (false: NEW RECORD is not shouted either)
 	-- egg = false: no nests, straight down
-	nest: boolean?,                   -- false: no choice up there, the best egg comes along. The client needs it too: Begin{ more = { nest = false } }
+	nest: boolean?,                   -- false, or an egg with a fixed line: no choice up there. 2.5 s of silence, the egg floats into the arms (cue `EggGiven`,
+	                                  -- `NestsShown` stays away). The client needs it too: Begin{ more = { nest = false } }
 	egg: { size: number?, line: string?, counts: boolean? } | false | nil, -- counts = for the promise
 	pay: number?,                     -- a fixed sum instead of the caught stars
 	seconds: { climb: number?, top: number?, dive: number? }?,
@@ -106,6 +107,9 @@ local plan = ctx:GetSystem("Flight"):Fly(player, { by = "great", base = 900, fac
 - **Sky rules** here: `mirror` turns picture and thumb, `planet` rolls the window around a planet and lets x go round, `twins` and Echo show a second flyer, `tide` leans the picture, `night` puts a lamp on the scarf, `thick` makes the body slow. Light and surroundings are `worlds`'.
 - **One connection of its own**: `InputChanged` for the left stick, only during a flight. The kit does not pass the stick on.
 - **For the others**: `Flight:Now()` the running flight, `Flight:Someone(character)` a flyer from outside; `Flight:Flyer()` ends a flight. Cue `Flight.Free { hazard }`: clay or thread has let go.
+- **Nobody else can stop a flight**: what other systems do is called through `outside` (client) and `safely` (server); it warns and goes on. Home, the server is asked for the sum first.
+- **A floor that was never broken**: the course stands still, the run-up of `Smash` plays meanwhile in real time, and the hit is when it goes on. `view.Named` hangs the flyer below the name.
+- **Hair and hats** of an avatar come along however they are held (weld, constraint, or only the name of their attachment): `Doll.luau`.
 - **The sneeze** of Fluff Peaks (`Rules.sneezed`) blows 100 m higher; both sides know it from the plan.
 - **What is on the flyer rides with it** (`ride`, `stream`): at 100 studs a second anything left in the world is behind the camera in a fifth of a second.
 - **A new world says its name**: no shout for 1.4 seconds of the way.
@@ -120,11 +124,11 @@ Written: `course.spec` (200 seeds over all places, digests of 50 plans in `tests
 
 The phone, with `tests/Phone.luau` (real client, real server, a finger): `client.spec` (the sum on the screen is the server's, also with 250 ms and 15% lost calls; nobody touches anything),
 `client_hands.spec` (tricks by button and key, another plan, refused, settled, nest and Bullseye by key, mouse, keys, stick, calm pictures), `client_long.spec` (six sky rules, ten flights without
-a leak, languages, cost of a frame), `client_shows1..3` (every show at four strengths: short, in the picture, never hides the way), `client_duets`, `client_floors`, `client_touch`, `client_cost`, `client_others.spec` (R6, R15, AnimationConstraint; another player's flight).
+a leak, languages, cost of a frame), `client_shows1..3` (every show at four strengths: short, in the picture, never hides the way), `client_duets`, `client_floors`, `client_broken` (others throw, it lands and pays), `client_touch`, `client_cost`, `client_others.spec` (R6, R15, AnimationConstraint; another player's flight).
 
 Pictures: `python tools/shot.py flight/<scene> --strip 4 --size 1136x640` for `flight_climb flight_fever flight_tricks flight_top flight_dive flight_land flight_rules flight_whole` (with all neighbours).
 
-Shows: `flight_shows_<world>` (four lines each), finales `flight_duets1..4`, `flight_fevers`, `flight_trails`, `flight_trails_far` (others'), `flight_smash`, `flight_comes`.
+Shows: `flight_shows_<world>` (four lines each), finales `flight_duets1..4`, `flight_fevers`, `flight_trails`, `flight_trails_far` (others'), `flight_smash`, `flight_comes`, `flight_first` (a new floor), `flight_gift` (one egg, no choice).
 The big moments without a flight: `python tools/shot.py fx_gallery --strip 8`.
 
 ## What it costs

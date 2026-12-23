@@ -68,7 +68,7 @@ function Preview.new(flight: any, s: any, c: any, h: any, player: any, options: 
 	for slot, line in options.crew or {} do
 		launch.crew[slot] = { line = line, strength = options.strength }
 	end
-	for _, key in { "full", "chain", "rule", "script", "seconds" } do
+	for _, key in { "full", "chain", "rule", "script", "seconds", "nest", "opens" } do
 		launch[key] = options[key]
 	end
 	local plan = assert(h:System("Flight"):Fly(player, launch))
@@ -95,6 +95,8 @@ function Preview.new(flight: any, s: any, c: any, h: any, player: any, options: 
 			seconds = options.seconds,
 			chain = options.chain,
 			crew = plan.crew,
+			nest = options.nest,
+			opens = options.opens,
 		},
 	})
 	flight:Answer(plan.id, true, { grades = {}, beat = 1, full = false, flight = plan })

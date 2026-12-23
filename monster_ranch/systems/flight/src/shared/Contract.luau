@@ -81,6 +81,7 @@ return function(T, Content)
 			"Peak", -- rings: they fire one by one from here
 			"RingFired", -- index, metres
 			"NestsShown", -- places
+			"EggGiven", -- { seconds }: no choice up there, the one egg floats down into the arms
 			"DiveBegan", -- { nest, coat }
 			"Glow", -- count, 1 to 8
 			"Charged", -- coat
