@@ -33,6 +33,9 @@
 				"Seesaw": {
 					"$path": "systems/seesaw/src/shared"
 				},
+				"Starbirth": {
+					"$path": "systems/starbirth/src/shared"
+				},
 				"Together": {
 					"$path": "systems/together/src/shared"
 				},
@@ -80,6 +83,9 @@
 				"Seesaw": {
 					"$path": "systems/seesaw/src/server"
 				},
+				"Starbirth": {
+					"$path": "systems/starbirth/src/server"
+				},
 				"Together": {
 					"$path": "systems/together/src/server"
 				},
@@ -113,6 +119,9 @@
 					"Flight": {
 						"$path": "systems/flight/src/client"
 					},
+					"Opening": {
+						"$path": "systems/opening/src/client"
+					},
 					"Pets": {
 						"$path": "systems/pets/src/client"
 					},
@@ -121,6 +130,15 @@
 					},
 					"Seesaw": {
 						"$path": "systems/seesaw/src/client"
+					},
+					"WorldClay": {
+						"$path": "systems/world_clay/src/client"
+					},
+					"WorldFilm": {
+						"$path": "systems/world_film/src/client"
+					},
+					"WorldFoil": {
+						"$path": "systems/world_foil/src/client"
 					},
 					"WorldMoon": {
 						"$path": "systems/world_moon/src/client"
@@ -159,8 +177,12 @@
 		"Lighting": {
 			"$properties": {
 				"LightingStyle": "Realistic",
+				"Technology": "Future",
 				"GlobalShadows": true,
 				"PrioritizeLightingQuality": false
+			},
+			"$attributes": {
+				"RBX_LightingTechnologyUnifiedMigration": true
 			}
 		},
 		"Players": {
