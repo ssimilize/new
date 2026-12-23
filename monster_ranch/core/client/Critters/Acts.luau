@@ -609,6 +609,21 @@ list.wave = {
 	end,
 }
 
+-- One eye, chin up, a nod: that was me.
+list.wink = {
+	seconds = 0.55,
+	own = 0.3,
+	gaze = 1,
+	joy = 1,
+	pose = function(b, w, u)
+		local shut = window(u, 0.02, 0.2, 0.75, 1)
+		b.lidL = max(b.lidL, shut * w)
+		b.tilt += 0.22 * shut * w
+		b.sq += (0.1 * window(u, 0, 0.15, 0.2, 0.5) - 0.06 * window(u, 0.3, 0.5, 0.55, 0.9)) * w
+		add(b.r, b.rig.head, 0.16 * shut * w, 0, 0)
+	end,
+}
+
 -- Leans into the hand, eyes shut, and trembles a little: she purrs.
 list.pet = {
 	cue = "pet",
@@ -877,7 +892,7 @@ list.hop = {
 			0.78,
 			1
 		)) * w
-		plant(b, 1 - smooth(up * 5), w)
+		plant(b, 1 - smooth(up * 1.2), w) -- the toes let go bit by bit
 	end,
 }
 
@@ -938,7 +953,7 @@ list.dance = {
 	own = 0.95,
 	gaze = 0.3,
 	joy = 1,
-	pose = function(b, w)
+	pose = function(b, w, _, _, act)
 		local rig, r = b.rig, b.r
 		local beat = b.beat
 		local ph = beat % 1
@@ -969,8 +984,16 @@ list.dance = {
 		for i, bone in rig.tail do
 			add(r, bone, -0.2 * w, 0.3 * lean * (1 + 0.2 * i) * w, 0)
 		end
-		if number == 7 then
-			b.rr += v3(0, TAU * smooth(ph) * w, 0)
+		-- Every eighth beat a whirl, for whoever caught its start. Called away in the middle she goes on or back, whichever
+		-- is nearer, and never unwinds the whole turn.
+		if act.stopping then
+			local turned = act.whirl or 0
+			b.rr += v3(0, TAU * (if turned > 0.5 then turned - 1 else turned) * w, 0)
+		elseif number ~= 7 then
+			act.whirl = nil
+		elseif act.whirl or (ph < 0.15 and w > 0.95) then
+			act.whirl = smooth(ph)
+			b.rr += v3(0, TAU * act.whirl * w, 0)
 			b.ro += v3(0, 0.16 * sin(pi * ph) * w, 0)
 		end
 		b.happy = max(b.happy, w * (if number >= 4 then 1 else 0))
