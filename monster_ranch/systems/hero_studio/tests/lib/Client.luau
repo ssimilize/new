@@ -1,4 +1,4 @@
--- The studio on a phone, for the specs of the client: start({ hearts?, owned?, viewport?, localeId? }) -> world
+-- The studio on a phone, for the specs of the client: start({ hearts?, owned?, bag?, viewport?, localeId? }) -> world
 return function(t)
 	local Vector2 = t.Roblox.Vector2
 	local FRAME = 1 / 15
@@ -12,6 +12,10 @@ return function(t)
 		h:System("Pets"):AddHearts(p, "staticat", o.hearts or 0)
 		for _, path in o.owned or {} do
 			h:System("HeroStudio"):Give(p, path, "test")
+		end
+		if o.bag then
+			h:Section(p, "HeroStudio").bag = table.clone(o.bag)
+			h:Section(p, "HeroStudio").first = true
 		end
 		h:Advance(2)
 		local c = t.ClientHarness.new(h, p, {

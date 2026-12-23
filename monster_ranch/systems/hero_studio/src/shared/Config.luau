@@ -10,6 +10,7 @@ return {
 	FIRST = { 2, 5, 10, 17, 26 },
 	DAILY = 2,
 	KEEP = 6,
+	WHOLE = 10, -- the piece that makes a set whole waits for this many parcels, if others can fly: the first whole set is an event
 	RING = 3, -- the ring of a flight the parcel is tied to
 	BAG = 12, -- unopened ones; more do not hang in the sky until some are opened
 	-- The stage on the plaza, seconds

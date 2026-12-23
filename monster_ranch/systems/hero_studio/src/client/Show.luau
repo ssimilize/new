@@ -122,7 +122,9 @@ function Show.start(ctx: any): () -> ()
 			local far = if camera
 				then (camera.CFrame.Position - Spots.STAGE.Position).Magnitude
 				else math.huge
+			local by = if root then (root.Position - Spots.STAGE.Position).Magnitude else math.huge
 			local stage = ctx.Store:Get("global.HeroStudio.stage")
+			far = math.min(far, by)
 			if far > Spots.SEEN then
 				if floor then
 					clear()
@@ -133,7 +135,7 @@ function Show.start(ctx: any): () -> ()
 				end
 				sync(stage)
 			end
-			local close = root ~= nil and (root.Position - Spots.STAGE.Position).Magnitude < Spots.NEAR
+			local close = by < Spots.NEAR
 			if close ~= peek(near) then
 				near(close)
 				-- Whoever walks away gives the place to the next one.

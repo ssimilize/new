@@ -55,7 +55,7 @@ local function add(slot: string, id: string, from: Any)
 		id = id,
 		slot = slot,
 		name = from.name or (string.upper(string.sub(id, 1, 1)) .. string.sub(id, 2)),
-		line = from.line,
+		line = if type(from.line) == "string" then from.line else nil, -- hair keeps its hairline there
 		set = from.set,
 		tier = math.clamp(from.tier or 1, 1, 5),
 		channels = from.channels or {},

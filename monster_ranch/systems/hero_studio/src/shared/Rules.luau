@@ -128,7 +128,8 @@ local function has(save: Any, path: string): boolean
 	return Rules.owns(save, path) or table.find(save.bag, path) ~= nil
 end
 
--- The wish first. Then the set that is nearest to being whole; among equals the one that comes first in the book.
+-- The wish first. Then the set that is nearest to being whole; among equals the one that comes first in the book. In the first
+-- days the last piece of a set flies only when there is no other.
 function Rules.next(save: Any, highest: number): string?
 	local wish = save.wish and Rows.ById[save.wish]
 	if
@@ -153,6 +154,9 @@ function Rules.next(save: Any, highest: number): string?
 			end
 		end
 		local far = missing + (if begun then 0 else 100)
+		if missing == 1 and save.got < Config.WHOLE then
+			far += 1000
+		end
 		if first and far < fewest then
 			best, fewest = first, far
 		end
