@@ -290,6 +290,7 @@ export class World {
 	// Interface on a face of a part or in the air.
 	board(scene, camera, board, lit) {
 		const texture = this.assets.wrap(board.canvas);
+		texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping; // or its left edge shines through at its right one: seams in the sky
 		const glow = 1 + (lit - 1) * (board.layer.influence ?? 0);
 		const plate = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, color: new THREE.Color(glow, glow, glow).multiplyScalar(board.layer.bright ?? 1), fog: board.layer.face !== undefined, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
 		const quad = new THREE.PlaneGeometry(1, 1);
