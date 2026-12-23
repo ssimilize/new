@@ -51,6 +51,7 @@ local SHELF = 24 -- idle ones kept of each thing
 local MEGABYTES = 64 -- of the 600 a small phone has: about 740,000 triangles
 local HOME = { toon = true, flight = true, birth = true } -- the ranch, everybody's flight, the night of the stars
 local ALONE = { Decor = true, Toys = true, Shop = true }
+local LATE = { Worlds = 100 } -- eggs and far shapes of each world: in flight nobody sees them, so they come after all worlds
 local KEEP = 180 -- seconds without use until a thing goes
 local AT_A_TIME = 32 -- things asked for ahead with one question; a question for placed things takes twice as many
 local ON_THE_WAY = 20 -- no more is asked for ahead while so many have not arrived
@@ -155,6 +156,19 @@ function Kit:_all(): Any
 				local world = if HOME[entry.world] then "" else entry.world
 				self._groups[world] = self._groups[world] or {}
 				table.insert(self._groups[world], entry)
+			end
+		end
+		local worlds = {}
+		for world in self._groups do
+			table.insert(worlds, world)
+		end
+		for _, world in worlds do -- in two parts: what one flies past, and what may wait. Home is one
+			if world ~= "" then
+				local first, late = {}, {}
+				for _, entry in self._groups[world] do
+					table.insert(if LATE[entry.system] then late else first, entry)
+				end
+				self._groups[world], self._groups[world .. "/late"] = first, late
 			end
 		end
 	end
@@ -264,8 +278,15 @@ function Kit:_batch(): { any }
 	end
 	local checked
 	local most = AT_A_TIME
-	for rank = 0, #self._soon do
-		for _, entry in self._groups[if rank == 0 then "" else self._soon[rank]] or {} do
+	local count = #self._soon
+	for step = 0, 2 * count do -- home, the worlds, and then what of them may wait
+		local late = step > count
+		local rank = if late then step - count + LATE.Worlds else step
+		local world = if step == 0
+			then ""
+			elseif late then self._soon[step - count] .. "/late"
+			else self._soon[step]
+		for _, entry in self._groups[world] or {} do
 			if entry.form or entry.asked or entry.never or entry.failed then
 				continue
 			end
@@ -413,6 +434,9 @@ function Kit:_room(megabytes: number, rank: number): boolean
 		if entry.form and entry.used < now then
 			local alone = ALONE[entry.system]
 			local own = if alone then nil else self._rank[entry.world]
+			if own and LATE[entry.system] then
+				own += LATE[entry.system]
+			end
 			if not alone and entry.world == self._left and entry.used > now - STILL_SEEN then
 				own = JUST_LEFT
 			end
