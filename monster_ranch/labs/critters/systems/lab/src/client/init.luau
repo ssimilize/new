@@ -190,7 +190,11 @@ end
 
 local function crowd(all: { string })
 	for quality = 1, 3 do
-		Critters.World.kernel.Prefs = setmetatable({ Quality = quality }, { __index = ctx.Prefs })
+		Critters.World.kernel.Prefs = setmetatable({
+			Quality = function()
+				return quality
+			end,
+		}, { __index = ctx.Prefs })
 		local pets = {}
 		local function add(options, x: number, z: number)
 			options.line = all[#pets % #all + 1]
