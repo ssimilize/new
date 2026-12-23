@@ -79,22 +79,39 @@ local function brush(Shape: any, into: any, side: number, points: { { number } }
 	)
 end
 
--- A cloud curl as on old paper, as high as her flank, with a tail that runs back.
-local function curl(Shape: any, into: any, side: number)
-	local points = {}
-	for i = 0, 15 do
-		local a = 0.9 + i / 15 * 1.7 * 2 * pi
-		local r = 5.6 * (1 - i / 15 * 0.86)
-		points[i + 1] = { 0.6 + cos(a) * r, 2.2 + sin(a) * r }
+-- What she wears on her flank, one barrel after the other: a blossom as on a festival coat, a petal the wind has taken from
+-- it, and a wave as the hem.
+local function crest(Shape: any, into: any, side: number)
+	local function pressed(thing: any, z: number, y: number)
+		-- From the plane onto the barrel: x runs along her, y up her flank.
+		thing:Warp(function(px, py, pz)
+			local along, up = z + px * side * -1, y + py
+			local far = math.max(0, math.abs(along) - 5.2)
+			local r = math.sqrt(math.max(1, 9.95 ^ 2 - far * far)) + pz
+			local a = up / 9.95
+			return side * cos(a) * r, sin(a) * r, along
+		end)
+		into:Add(thing:Calm(0.92):Minor())
 	end
-	table.insert(points, 1, { -2.6, 8.2 })
-	table.insert(points, 1, { -8, 8.6 })
-	brush(Shape, into, side, points, function(share)
-		return 0.25 + 1.15 * sin(math.min(share * 1.15 + 0.06, 1) * pi) ^ 0.8
-	end)
-	brush(Shape, into, side, { { 9, -2.4 }, { 5.6, -5 }, { 1, -5.6 }, { -4, -4 } }, function(share)
-		return 0.2 + 0.75 * sin(share * pi)
-	end)
+	pressed(Feast.bloom(Shape, 11.4, Feast.LACQUER, Feast.SNOW), 0.4, 1.9)
+	local loose = Feast.leaf(
+		Shape,
+		Shape.Outline.smooth(
+			{ { -1.9, 0.2 }, { 0, -1.05 }, { 1.7, -0.2 }, { 1.2, 0.35 }, { 1.5, 0.95 }, { 0, 1 } },
+			1
+		),
+		0xFF5A48
+	)
+	pressed(loose:Turn(0, 0, 24), -6.3, 6.6)
+	brush(
+		Shape,
+		into,
+		side,
+		{ { 5.7, -4.1 }, { 2.8, -5.6 }, { 0, -4.1 }, { -2.8, -5.6 }, { -5.7, -4.1 } },
+		function()
+			return 0.62
+		end
+	)
 end
 
 local function finish(make: any, body: any, field: any, near: number?): any
@@ -129,8 +146,8 @@ return Skin.matte({
 			neck:Add(mane(Shape))
 			-- A ruff in two layers, long below: tongues of fur, blown back.
 			for layer = 0, 1 do
-				for i = 1, 6 do
-					local a = (i - 0.5 + layer * 0.5) / 6 * 2 * pi
+				for i = 1, 5 do
+					local a = (i - 0.5 + layer * 0.5) / 5 * 2 * pi
 					local low = 0.5 - 0.5 * sin(a) -- 1 below
 					local long = 9 + 6.5 * low - layer * 1.5
 					local fur = Fox
@@ -185,7 +202,7 @@ return Skin.matte({
 		body:Add(mane(Shape))
 		local pieces = finish(make, body, BARREL)
 		for side = -1, 1, 2 do
-			curl(Shape, pieces[1].shape, side)
+			crest(Shape, pieces[1].shape, side)
 		end
 		return pieces
 	end,
@@ -228,8 +245,8 @@ return Skin.matte({
 	["shrine/fox_tail"] = function(make)
 		local Shape = make.Shape
 		local points = {}
-		for i = 0, 11 do
-			local u = i / 11
+		for i = 0, 10 do
+			local u = i / 10
 			points[i + 1] = { 0, 13 * sin(u * 3.6) + 9 * u, -62 * u }
 		end
 		local tail = Shape.tube(points, function(share)

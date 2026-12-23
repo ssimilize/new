@@ -53,7 +53,7 @@ local function carp(make: any): any
 		{ 3.2, 6 },
 		{ 2.9, 9.6 },
 		{ 3.3, 10 },
-	}, { sides = 16, open = true, colour = 0xF2EEF8, soft = 180 }):Turn(90, 0, 0)
+	}, { sides = 12, open = true, colour = 0xF2EEF8, soft = 180 }):Turn(90, 0, 0)
 	body:Split(function(_, y)
 		return -y - 1.7
 	end, 0xFFFFFF)
@@ -63,7 +63,7 @@ local function carp(make: any): any
 	end, 0xB9ACD0)
 	body:Add(
 		Shape.lathe({ { 3, 0.6 }, { 3.8, 0.5 }, { 3.7, -0.6 }, { 2.9, -0.5 }, { 3, 0.6 } }, {
-			sides = 16,
+			sides = 12,
 			open = true,
 			colour = 0xFFFFFF,
 			soft = 180,
@@ -346,7 +346,7 @@ return Skin.matte({
 			local body = Skin.make(
 				Shape,
 				field,
-				{ detail = 6, centre = { 0, 9, 0.4 }, reach = 26, near = 0.2, colour = Feast.SNOW }
+				{ detail = 5, centre = { 0, 9, 0.4 }, reach = 26, near = 0.2, colour = Feast.SNOW }
 			)
 			body:Split(function(x, y, z)
 				return 2.6

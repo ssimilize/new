@@ -61,7 +61,7 @@ return Skin.matte({
 				return 4 + 0.05 * sin(a * 3)
 			end),
 			0.52,
-			{ closed = true, sides = 5, smooth = 1, colour = Feast.LACQUER }
+			{ closed = true, sides = 4, smooth = 1, colour = Feast.LACQUER }
 		)
 		wood:Split(function(x, y)
 			local a = math.atan2(y, x)
@@ -216,7 +216,7 @@ return Skin.matte({
 			{ 2.7, 1.2 },
 			{ 2.45, 1.5 },
 			{ 0, 1.5 },
-		}, { sides = 22, colour = Feast.LACQUER }):Turn(90, 0, 0)
+		}, { sides = 28, colour = Feast.LACQUER }):Turn(90, 0, 0)
 		drum:Split(function(_, _, z)
 			return math.abs(z) - 1.32
 		end, Feast.PAPER)
@@ -242,11 +242,10 @@ return Skin.matte({
 		-- A ring of gold around the paw: from near the skin fills the picture.
 		local ring = Shape.lathe(
 			{ { 1.94, 0.02 }, { 2.12, 0 } },
-			{ sides = 22, open = true, colour = Feast.GOLD }
+			{ sides = 28, open = true, colour = Feast.GOLD }
 		)
 		pieces[1].shape:Add(ring:Turn(90, 0, 0):Minor():Calm(0.9), 0, 0, 1.55)
 		pieces[1].shape:Add(Feast.paw(Shape, 3.1, Feast.LACQUER, 20), 0, 0, 1.58)
-		pieces[1].shape:Add(Feast.paw(Shape, 3.1, Feast.LACQUER):Turn(0, 180, 0), 0, 0, -1.56)
 		return pieces
 	end,
 
@@ -263,7 +262,7 @@ return Skin.matte({
 			{ 1.9, 1.3 },
 			{ 0, 1.05 },
 		}, {
-			sides = 12,
+			sides = 10,
 			colour = Feast.LACQUER,
 			wave = function(a)
 				return 1 + 0.05 * math.abs(sin(a * 4))
@@ -286,7 +285,7 @@ return Skin.matte({
 		for i = 0, 3 do
 			local a = math.rad(45 + i * 90)
 			nest:Add(
-				Shape.lathe({ { 0, 0.4 }, { 0.42, 0.1 }, { 0.3, -0.2 }, { 0.62, -1.1 }, { 0, -1 } }, {
+				Shape.lathe({ { 0, 0.4 }, { 0.62, -0.7 }, { 0, -1.1 } }, {
 					sides = 6,
 					colour = Feast.GOLD,
 				}):Minor(),

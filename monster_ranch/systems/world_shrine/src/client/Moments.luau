@@ -5,8 +5,8 @@
 
 		gates (0.24)   red gates in a row swing onto the way, one after the other, each with its own drum
 		drum  (0.53)   a drum as high as a house, four raccoons beat it; the flyer goes through its skin. DON!
-		fox   (0.84)   behind it the fox as long as a train: she flies ahead, a ring of fur with nine tails, and looks back;
-		               then one goes through her
+		fox   (0.84)   behind it the fox as long as a train: she flies ahead before a golden moon, a ring of fur with nine
+		               tails, and looks back; the moon opens like a paper door, and one goes through her
 		paws  (dive)   blossoms as large as sails; whoever comes near sees that they are paws of kittens
 ]]
 
@@ -145,6 +145,9 @@ local drum = {
 		local speed = (way:Up(at.t + 0.1).Position - way:Up(at.t - 0.1).Position).Magnitude / 0.2
 		data.skin = math.clamp(OPEN / speed, 0.08, 0.4)
 		data.home = facing(at.cframe) * CFrame.new(0, 5, 0)
+		-- The way goes steeper than the lens looks: a thing on it stands at the upper edge of the picture. So the drum hangs
+		-- lower while somebody is far away, in the middle, and rises to meet them.
+		data.speed, data.low = speed, facing(at.cframe).LookVector - at.cframe.LookVector
 		data.whole = place:Put("shrine/drum_small", at.cframe, { scale = DRUM, shadow = false })
 		data.torn = place:Put("shrine/drum_torn", at.cframe * CFrame.new(0, -4000, 0), {
 			scale = DRUM,
@@ -191,8 +194,9 @@ local drum = {
 		local shake = if through then math.exp(-(since + data.skin) * 4) * math.sin(since * 40) * 0.06 else 0
 		local sway = CFrame.Angles(shake, shake, 0.03 * math.sin(beat * math.pi / 2))
 		local gone = CFrame.new(0, -4000, 0)
-		data.whole:PivotTo(if through then data.home * gone else data.home * sway)
-		data.torn:PivotTo(if through then data.home * sway else data.home * gone)
+		local home = data.home + data.low * (0.9 * data.speed * math.clamp(-data.skin - since, 0, 0.7))
+		data.whole:PivotTo(if through then home * gone else home * sway)
+		data.torn:PivotTo(if through then home * sway else home * gone)
 		for index, one in data.band do
 			-- They jump in turn; when it bursts, all of them fly up.
 			local jump = 5 * math.abs(math.sin(beat * math.pi + index * math.pi / 2))
@@ -201,7 +205,7 @@ local drum = {
 				jump = math.max(0, 70 * up - 60 * up * up)
 			end
 			one.thing:PivotTo(
-				data.home
+				home
 					* CFrame.new(
 						one.side * (if one.low then 46 else 50),
 						(if one.low then -40 else -8) + jump,
@@ -233,6 +237,9 @@ local AHEAD = {
 	{ 1.2, -420 },
 }
 
+local MOON = 9.6 -- times ten studs
+local OPENS = -0.5 -- from then on the moon stays where it is and opens
+
 local function ahead(since: number): number
 	for index = 2, #AHEAD do
 		local a, b = AHEAD[index - 1], AHEAD[index]
@@ -249,7 +256,10 @@ local fox = {
 	build = function(place: Any, way: Any, at: Any)
 		place:Clear(at.cframe.Position, 130)
 		local data = at.data
-		data.way, data.pieces = way, {}
+		data.way, data.pieces, data.moon = way, {}, {}
+		for index, name in { "shrine/moon", "shrine/moon_right" } do
+			data.moon[index] = place:Put(name, at.cframe, { scale = MOON, shadow = false })
+		end
 		for index, piece in Ribbon.PIECES do
 			data.pieces[index] =
 				place:Put(piece.name, at.cframe, { scale = piece.scale * SIZE, shadow = false })
@@ -303,6 +313,17 @@ local fox = {
 		})
 		for index, thing in data.pieces do
 			thing:PivotTo(places[index])
+		end
+		-- The moon behind her: its halves slide apart before somebody is there.
+		local rise = math.min(since, OPENS)
+		local seen = facing(data.way:Up(math.clamp(at.t + rise, 0, data.way.Climb)))
+		local open = 15 * soft((since - OPENS) / 0.36)
+		for index, half in data.moon do
+			half:PivotTo(
+				seen
+					* CFrame.new(0, 8, -ahead(rise) - 48)
+					* CFrame.new((if index == 1 then -1 else 1) * open * MOON, 0, 0)
+			)
 		end
 		-- And smiles when they are near. The lids wait inside of her head.
 		local near = soft((since + 0.6) / 0.12)

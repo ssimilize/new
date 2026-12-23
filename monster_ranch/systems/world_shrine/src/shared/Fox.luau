@@ -195,7 +195,7 @@ function Fox.head(Shape: Any, s: number, options: any?): (Any, Any, any)
 		detail = o.detail or (if o.small then 3 else 4),
 		centre = { 0, -1 * s, 2.5 * s },
 		reach = 34 * s,
-		fine = if o.small then nil else (o.fine or 3.7) * s,
+		fine = if o.small then nil else (o.fine or 4.3) * s,
 		near = (if o.small then 0.6 else 0.25) * s,
 		colour = Feast.SNOW,
 	})

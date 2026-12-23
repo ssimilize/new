@@ -62,8 +62,9 @@ return function(s)
 	end
 	put("pond", -118, -96, -240, 1.1)
 	put("pond", 118, -92, -240, 1.1)
-	put("cat", 118, -96, -238, 3.6, CFrame.Angles(0, -0.4, 0))
-	put("cat_arm", 118 - 19, -96 + 37.4, -238 + 17, 3.6, CFrame.Angles(0, -0.4, 0))
+	put("cat", 122, -100, -238, 3.8, CFrame.Angles(0, -0.62, 0))
+	-- Its paw beside its face, or one sees neither.
+	put("cat_arm", 122 - 25, -100 + 38, -238 + 2, 3.8, CFrame.Angles(0, -0.62, 0.5))
 	put("branch", -112, 88, -150, 1.7, CFrame.Angles(0, 1.9, -0.25))
 	put("branch", 114, 92, -154, 1.7, CFrame.Angles(0, -1.9, 0.3))
 	put("lamp", -30, -27, -60, 2.2)

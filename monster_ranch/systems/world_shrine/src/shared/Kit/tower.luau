@@ -46,7 +46,7 @@ local function storey(make: any): any
 		dark:Add(Shape.box(V(2.2, 1.6, 57), { colour = Feast.WINE }), k * 12, 0.6, 0)
 	end
 	local roof, rafters =
-		Feast.roof(Shape, 80, 17, { lift = 10, tiles = 0, sides = 24, steps = 2, top = 0.42, rafters = 5 })
+		Feast.roof(Shape, 80, 17, { lift = 10, tiles = 0, sides = 24, steps = 2, top = 0.42, rafters = 4 })
 	wood:Add(roof, 0, 35, 0)
 	dark:Add(rafters, 0, 35, 0)
 	local pieces = make.Craft.toon(wood, LOOK)
@@ -221,10 +221,11 @@ return Skin.matte({
 			do
 				local crown, flowers, field = Feast.crown(Shape, balls, {
 					lumps = 1,
-					detail = if i == 1 then 3 else 2,
+					body = 0xFF93C6,
+					detail = 2,
 					seed = i,
-					flowers = 9 - i * 2,
-					flower = 2.8,
+					flowers = ({ 22, 11, 7 })[i],
+					flower = 3.9,
 				})
 				tree:Add(crown)
 				strewn:Add(flowers)

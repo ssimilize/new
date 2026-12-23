@@ -42,9 +42,10 @@ local function hanging(
 	dark:Add(Shape.box(V(0.3, long, 0.3), { colour = Feast.STRAW }), x, y - long / 2, z)
 end
 
-local WATER, DEEP, SHORE = 0x2B6FD0, 0x2A48A8, 0x63D3F2
+local DEEP, SHORE = 0x2A48A8, 0x63D3F2
 
--- A pond, 104 across, its water at 0: a belly of water below, clear at its shore and deep in the middle, clouds around it.
+-- A pond in a flower: a lotus 116 across holds it, its water at 0. A belly of water hangs through, clear at its shore and
+-- deep in the middle; two rows of petals stand around it, drawn with a line of ink along their rims.
 local BELLY = {
 	{ 0, -11, 0x1E3A9E },
 	{ 13, -10.4, 0x2350BC },
@@ -56,10 +57,98 @@ local function belly(r: number): number
 	return -11 + 9 * (r / 43) ^ 2
 end
 
+-- How wide a petal is on its way from root to tip.
+local WIDE = { 0.54, 0.79, 0.95, 1, 0.91, 0.69, 0.38, 0 }
+
+--[[
+	One petal of a lotus, its root at the origin, growing to +z and up: `long`, `wide`, `rise` = how high its tip stands,
+	`rows` = steps along it. Both sides, each with its own colours, and ink around its rim.
+]]
+local function petal(Shape: any, long: number, wide: number, rise: number, rows: number, line: number): any
+	local out = Shape.new()
+	local of, mix = Shape.Colour.of, Shape.Colour.mix
+	local function at(u: number, v: number, off: number): (number, number, number)
+		local k = v * (#WIDE - 1)
+		local low = math.min(math.floor(k), #WIDE - 2)
+		local w = WIDE[low + 1] + (WIDE[low + 2] - WIDE[low + 1]) * (k - low)
+		-- A bowl along and across: its rims stand higher than its middle.
+		local x = u * (w * wide / 2 + (if v < 1 then off else 0))
+		local z = long * sin(v * 1.35) / sin(1.35) + (if v == 1 then off * 1.6 else 0)
+		return x, rise * v ^ 1.8 + wide * 0.13 * u * u * w, z
+	end
+	local function row(i: number): number
+		return 1 - (1 - i / rows) ^ 1.35 -- closer together towards the tip, where it turns
+	end
+	for side = 1, -1, -2 do
+		-- side 1 = what one sees from above: pale at the root, pink at the tip; below the other way round.
+		local grid = {}
+		for i = 0, rows - 1 do
+			grid[i] = {}
+			for k = 1, 4 do
+				local x, y, z = at((k - 2.5) / 1.5, row(i), 0)
+				grid[i][k] = out:Vertex(x, y + side * 0.12, z)
+			end
+		end
+		local x, y, z = at(0, 1, 0)
+		local tip = out:Vertex(x, y + side * 0.12, z)
+		for i = 0, rows - 1 do
+			for k = 1, 3 do
+				local a, d = grid[i][k], grid[i][k + 1]
+				if i == rows - 1 then
+					if side == 1 then
+						out:Triangle(a, tip, d, 0xFFFFFF, 180, 0)
+					else
+						out:Triangle(a, d, tip, 0xFFFFFF, 180, 0)
+					end
+				elseif side == 1 then
+					out:Quad(a, grid[i + 1][k], grid[i + 1][k + 1], d, 0xFFFFFF, 180, 0)
+				else
+					out:Quad(a, d, grid[i + 1][k + 1], grid[i + 1][k], 0xFFFFFF, 180, 0)
+				end
+			end
+		end
+	end
+	-- One soft run of colour, no tone of its own for every cell.
+	out:Paint(function(x, _, z, _, ny)
+		local v, side = z / long, math.abs(x) / wide * 0.5
+		if ny > 0 then
+			return mix(0xFFF6FA, 0xFF86BE, math.clamp(v * 1.15 - 0.22 + side, 0, 1))
+		end
+		return mix(0xFF7DB6, 0xFFEAF3, math.clamp(v * 1.2 - side * 0.7, 0, 1))
+	end)
+	-- The ink: a band around the rim, seen from both sides.
+	local ink = of(0x7A2F78)
+	local rim = {}
+	for i = 0, rows do
+		table.insert(rim, { if i == rows then 0 else -1, row(i) })
+	end
+	for i = rows - 1, 0, -1 do
+		table.insert(rim, { 1, row(i) })
+	end
+	for side = 1, -1, -2 do
+		local inner, outer = {}, {}
+		for i, p in rim do
+			local x, y, z = at(p[1], p[2], 0)
+			inner[i] = out:Vertex(x, y, z)
+			x, y, z = at(p[1], p[2], line)
+			outer[i] = out:Vertex(x, y, z)
+		end
+		for i = 1, #rim - 1 do
+			if side == 1 then
+				out:Quad(inner[i], outer[i], outer[i + 1], inner[i + 1], ink, 180, 0)
+			else
+				out:Quad(inner[i], inner[i + 1], outer[i + 1], outer[i], ink, 180, 0)
+			end
+		end
+	end
+	return out
+end
+
 local function pond(make: any): any
 	local Shape = make.Shape
+	local mix = Shape.Colour.mix
 	local water = Shape.new()
-	local of, count = Shape.Colour.of, 16
+	local of, count = Shape.Colour.of, 18
 	local rows = {}
 	for k, row in BELLY do
 		rows[k] = {}
@@ -68,7 +157,6 @@ local function pond(make: any): any
 			rows[k][i] = water:Vertex(cos(a) * row[1], row[2], sin(a) * row[1])
 		end
 	end
-	local top = water:Vertex(0, 0.4, 0)
 	for i = 1, count do
 		local n = i % count + 1
 		water:Triangle(rows[1][1], rows[2][i], rows[2][n], of(BELLY[1][3]), -1, 0)
@@ -76,70 +164,129 @@ local function pond(make: any): any
 			-- One tone a ring, its edge drawn in steps: water as it is painted.
 			water:Quad(rows[k][i], rows[k + 1][i], rows[k + 1][n], rows[k][n], of(BELLY[k][3]), -1, 0)
 		end
-		water:Triangle(top, rows[#BELLY][n], rows[#BELLY][i], of(0x2F62C8), -1, 0)
 	end
-	-- Rings on it, pale and thin, wherever a light touches the water.
-	local LIGHTS = { { -13, 3, 11 }, { 17, -15, 9 }, { 5, 25, 8 }, { 27, 13, 7 } }
-	for index, at in LIGHTS do
-		for k = 0, if index < 3 then 1 else 0 do
-			-- A flat ring, seen from below only.
-			local r, count2 = at[3] - k * 4.2, 14
+	-- From above: deep in the middle, clear at the shore, one tone a ring as well.
+	local TOP = { { 0, 0x2B56C6 }, { 20, 0x2F66D6 }, { 31, 0x3F8CEA }, { 39, 0x6FCFF5 }, { 43, 0xD8F6FF } }
+	local last
+	for k, row in TOP do
+		local ring = {}
+		for i = 1, if k == 1 then 1 else count do
+			local a = (i + 0.5 * (k % 2)) / count * 2 * pi
+			local r = row[1] * (1 + 0.035 * sin(a * 5 + k))
+			ring[i] = water:Vertex(cos(a) * r, 0.4, sin(a) * r)
+		end
+		if k == 2 then
+			for i = 1, count do
+				water:Triangle(last[1], ring[i % count + 1], ring[i], of(row[2]), -1, 0)
+			end
+		elseif k > 2 then
+			for i = 1, count do
+				local n = i % count + 1
+				if k % 2 == 1 then
+					water:Triangle(last[n], ring[n], ring[i], of(row[2]), -1, 0)
+					water:Triangle(last[n], ring[i], last[i], of(row[2]), -1, 0)
+				else
+					water:Triangle(last[i], last[n], ring[n], of(row[2]), -1, 0)
+					water:Triangle(last[i], ring[n], ring[i], of(row[2]), -1, 0)
+				end
+			end
+		end
+		last = ring
+	end
+	-- Rings on it, pale and thin, wherever a light touches the water: one below, one above.
+	local LIGHTS = { { -15, 4, 11 }, { 17, -15, 9 }, { 7, 24, 8 } }
+	for _, at in LIGHTS do
+		for face = -1, 1, 2 do
+			local r, count2 = at[3], 14
 			local first = #water.x
 			for i = 0, count2 - 1 do
 				local a = i / count2 * 2 * pi
 				for far = 0, 1 do
 					local x, z = at[1] + cos(a) * (r + far * 0.9), at[2] + sin(a) * (r + far * 0.9)
-					water:Vertex(x, belly(math.sqrt(x * x + z * z)) - 0.5, z)
+					water:Vertex(x, if face < 0 then belly(math.sqrt(x * x + z * z)) - 0.5 else 0.6, z)
 				end
 			end
 			for i = 0, count2 - 1 do
 				local a, b = first + i * 2 + 1, first + (i + 1) % count2 * 2 + 1
-				water:Quad(a, a + 1, b + 1, b, of(0xD8F6FF), -1, 0)
+				if face < 0 then
+					water:Quad(a, a + 1, b + 1, b, of(0xD8F6FF), -1, 0)
+				else
+					water:Quad(a, b, b + 1, a + 1, of(0xBDEBFF), -1, 0)
+				end
 			end
 		end
 	end
-	-- The shore: large clouds with small ones between them, no gap.
-	local shore = {}
-	for i = 0, 11 do
-		local a = i / 12 * 2 * pi
-		local big = i % 2 == 0
-		local r = if big then 13.5 + 2 * sin(i * 1.9) else 9.5 + 1.5 * sin(i * 2.7)
-		local far = if big then 46 else 43
-		shore[i + 1] = { cos(a) * far, (if big then 0 else -3) + 1.5 * sin(i * 1.7), sin(a) * far, r }
+	local all = water:Calm(0.8)
+	-- The flower: nine long petals that lie open, nine short ones that stand up between them.
+	local wide, tall = petal(Shape, 27, 34, 9, 5, 0.9), petal(Shape, 15, 27, 15, 4, 0.8)
+	for i = 0, 8 do
+		local turn = 1 + 0.07 * sin(i * 2.4)
+		all:Add(wide:Clone():Scale(1, turn, turn):Move(0, -3.4, 38):Turn(0, i * 40, 0))
+		all:Add(tall:Clone():Scale(1, 2 - turn, 1):Move(0, -2.4, 38.5):Turn(0, i * 40 + 20, 0))
 	end
-	local clouds = Shape.bunch(shore, { detail = 2, colour = 0xFFB6DB }):Scale(1, 0.74, 1)
-	local pieces = make.Craft.toon(clouds, {
-		unit = 24,
-		line = 0.6,
-		strokes = 0,
-		shine = false,
-		shade = 0.26,
-		level = 0.02,
-		ink = 0x7A2F78,
-	})
-	pieces[1].shape:Add(water:Calm(0.8))
-	-- Leaves of water lilies, from below dark, from above green, a notch in each.
-	for i, at in
-		{ { -20, 22, 8 }, { 10, 16, 6.5 }, { 26, 8, 5.5 }, { -4, -24, 9 }, { -30, -10, 6 }, { 6, -6, 5 } }
-	do
+	-- Leaves of water lilies, from below dark, from above green with a light side, a notch in each; a flower on two.
+	for i, at in { { -20, 22, 8 }, { 26, 8, 6.5 }, { -4, -24, 9 }, { -31, -8, 6 }, { 5, -5, 5 } } do
 		local points = { { 0, 0 } }
-		for k = 0, 9 do
-			local a = (0.4 + k * 0.61) + i
+		for k = 0, 11 do
+			local a = (0.4 + k * 0.5) + i
 			table.insert(points, { cos(a) * at[3], sin(a) * at[3] })
 		end
 		local under = belly(math.sqrt(at[1] ^ 2 + at[2] ^ 2)) - 0.6
 		local leaf = Feast.leaf(Shape, points, 0x1F8F83)
-		pieces[1].shape:Add(leaf:Clone():Turn(90, 0, 0), at[1], under, at[2])
-		pieces[1].shape:Add(leaf:Turn(-90, 0, 0):Paint(0x57C98B), at[1], 0.9, at[2])
+		all:Add(leaf:Clone():Turn(90, 0, 0), at[1], under, at[2])
+		all:Add(
+			leaf:Turn(-90, 0, 0):Paint(function(x, _, z)
+				return mix(0x3FBF86, 0xA6EBA0, math.clamp((x + z) / at[3] * 0.4 + 0.5, 0, 1))
+			end),
+			at[1],
+			0.9,
+			at[2]
+		)
+		if i % 2 == 1 then
+			all:Add(
+				Feast.flower(Shape, at[3] * 0.9, 0xFFF3F8, Feast.DEEP):Turn(-80, i * 50, 0),
+				at[1],
+				1.8,
+				at[2]
+			)
+		end
 	end
-	-- Lights on the water: they shine through.
+	-- Lanterns of paper on little rafts; their light shines through the water.
 	local light = Shape.new()
 	for i, at in LIGHTS do
 		local r = math.sqrt(at[1] ^ 2 + at[2] ^ 2)
-		light:Add(Feast.disc(Shape, 7, 7, 0xFFA648, 10):Turn(90, 0, 0), at[1], belly(r) - 0.7, at[2])
-		light:Add(Shape.box(V(5, 5.4, 5), { colour = 0xFFA648 }):Turn(0, i * 30, 0), at[1], 3.4, at[2])
+		light:Add(
+			Feast.disc(Shape, 7.6, 7.6, 0xFFA648, 12):Turn(90, 0, 0):Paint(function(x, _, z)
+				return mix(0xFFD98A, 0xF07A2C, math.clamp((x * x + z * z) / 13, 0, 1))
+			end),
+			at[1],
+			belly(r) - 0.7,
+			at[2]
+		)
+		local lamp = Shape.lathe(
+			{ { 2.6, 1.2 }, { 3, 3.4 }, { 2.7, 6.4 }, { 1.7, 6.6 }, { 0, 5.4 } },
+			{ sides = 6, open = true, colour = 0xFF9A3C }
+		)
+		lamp:Paint(function(x, y, z)
+			-- Bright over its flame, deep at foot and rim.
+			local rim = math.sqrt(x * x + z * z)
+			if y > 5 and rim < 1.9 then
+				return mix(0xFFF0B8, 0xFFB54E, rim / 1.9)
+			end
+			return mix(0xFFB34A, 0xE8582A, math.clamp(math.abs(y - 3.2) / 3.4, 0, 1))
+		end)
+		light:Add(lamp:Turn(0, i * 25, 0), at[1], 0, at[2])
+		all:Add(
+			Shape.box(V(8, 0.9, 8), { colour = 0x8A4A3C }):Turn(0, i * 30, 0):Minor():Calm(0.8),
+			at[1],
+			0.9,
+			at[2]
+		)
 	end
-	return make.Craft.pieces(pieces, { make.Craft.piece(light, "Neon", { light = true }) })
+	return {
+		make.Craft.piece(all, "SmoothPlastic", { tile = false }),
+		make.Craft.piece(light, "Neon", { light = true }),
+	}
 end
 
 -- The roof leans to where the flyer is in the picture (Stack/Dough).
@@ -221,6 +368,28 @@ local function dough(kind: string): any
 					:Calm(0.9)
 			)
 		end
+		-- He has come to the feast: a twisted cloth around his head, its knot at one side.
+		local band, high = {}, if awake then 36 else 27
+		for k = 0, 8 do
+			local x = (k - 4) * 9.6
+			local y = high - 11 * (x / 38) ^ 2
+			band[k + 1] = { x, y, (bag:Front(x, y) or 60) + 1.6 }
+		end
+		face:Add(Shape.tube(band, 3.7, { sides = 7, smooth = 1, colour = 0xFFF6EA, soft = 180 })
+			:Split(function(x, y, z)
+				return sin(x * 0.62 + (y - z * 0.5) * 0.42) - 0.15
+			end, Feast.LACQUER)
+			:Calm(0.8))
+		local kx, ky = 23, high - 2.4
+		for k = -1, 1, 2 do
+			local tail = Shape.slab(
+				{ { -2.4, 0 }, { 2.4, 0 }, { 5, 13 }, { 0.6, 10.4 }, { -3.6, 14 } },
+				1.2,
+				{ colour = if k > 0 then Feast.LACQUER else 0xFFF6EA }
+			)
+			Fox.on(bag, tail:Turn(0, 0, -24 - k * 26):Calm(0.8), kx, ky, face, 5)
+		end
+		Fox.on(bag, Shape.ball(V(9, 8, 6), 2):Paint(Feast.LACQUER):Calm(0.8), kx, ky, face, 5)
 		if awake then
 			Fox.on(bag, Feast.disc(Shape, 11, 13, 0x7A1838, 14):Minor(), 0, 0, face, 2)
 			Fox.on(bag, Feast.disc(Shape, 7, 5, 0xFF6F9A, 10):Minor(), 0, -4, face, 2.6)
@@ -233,13 +402,72 @@ local function dough(kind: string): any
 			for k = 0, 9 do
 				table.insert(points, { cos(0.4 + k * 0.61) * 13, sin(0.4 + k * 0.61) * 9 })
 			end
-			Fox.on(bag, Feast.leaf(Shape, points, 0x46C58F), -5, 24, face, 2)
+			Fox.on(bag, Feast.leaf(Shape, points, 0x46C58F), -13, 41, face, 2)
 		end
 		local pieces = { make.Craft.piece(lean(face:Turn(90, 0, 0)), "SmoothPlastic") }
 		if awake then
 			pieces[2] = make.Craft.piece(lean(cracks(Shape)), "Neon", { light = true })
 		end
 		return pieces
+	end
+end
+
+-- Two of them make a moon that opens like a paper door.
+local function moon(side: number): any
+	return function(make)
+		local Shape = make.Shape
+		local mix = Shape.Colour.mix
+		local function fan(r: number, z: number, rows: number, colour: any): any
+			-- Half a disc in rings, seen from +z.
+			local shape, of = Shape.new(), Shape.Colour.of(colour)
+			local middle, last = shape:Vertex(0, 0, z), nil
+			for k = 1, rows do
+				local ring = {}
+				for i = 0, 18 do
+					local a = pi / 2 + i / 18 * pi
+					ring[i] = shape:Vertex(cos(a) * r * k / rows, sin(a) * r * k / rows, z)
+				end
+				for i = 0, 17 do
+					if last then
+						shape:Quad(last[i], ring[i], ring[i + 1], last[i + 1], of, -1, 0)
+					else
+						shape:Triangle(middle, ring[i], ring[i + 1], of, -1, 0)
+					end
+				end
+				last = ring
+			end
+			return shape
+		end
+		local out = fan(10, 0, 3, 0xFFC04E)
+		out:Paint(function(x, y)
+			-- Rice paper with a light behind it: lightest above its middle.
+			return mix(0xFFCF66, 0xF5873C, math.clamp((x * x + (y - 1.5) ^ 2) / 105, 0, 1) ^ 1.3)
+		end)
+		local mark = Shape.new()
+		local function pad(x: number, y: number, w: number, h: number, half: boolean?)
+			local points = {}
+			local from, to = if half then pi / 2 else 0, if half then 1.5 * pi else 2 * pi
+			for i = 0, if half then 10 else 13 do
+				local a = from + (to - from) * i / (if half then 10 else 14)
+				table.insert(points, { cos(a) * w / 2, sin(a) * h / 2 })
+			end
+			mark:Add(Feast.leaf(Shape, points, 0xEE7233), x, y, 0.06)
+		end
+		pad(0, -1.9, 6.6, 5, true)
+		pad(-1.75, 3, 2.5, 3.2)
+		pad(-4.6, 0.7, 2.3, 2.9)
+		out:Add(mark)
+		if side > 0 then
+			out:Mirror("x")
+		end
+		local rim = fan(10.35, -0.1, 1, 0x9A2A2A)
+		if side > 0 then
+			rim:Mirror("x")
+		end
+		return {
+			make.Craft.piece(out:Calm(0.9):Plain("ball"), "Neon", { light = true }),
+			make.Craft.piece(rim:Calm(0.9), "SmoothPlastic"),
+		}
 	end
 end
 
@@ -251,7 +479,7 @@ return Skin.matte({
 			local Shape = make.Shape
 			local isle = ground(Shape, 16, 15, 2)
 			local roof, rafters =
-				Feast.roof(Shape, 14, 5, { lift = 2.6, tiles = 0, sides = 16, steps = 1, rafters = 3 })
+				Feast.roof(Shape, 14, 5, { lift = 2.6, tiles = 0, sides = 16, steps = 1, rafters = 0 })
 			isle:Add(Shape.box(V(8.6, 1.2, 8.6), { colour = Feast.WOOD }), -3, 1.6, -3)
 			isle:Add(Shape.box(V(6, 5, 6), { colour = Feast.PAPER }), -3, 4.4, -3)
 			for i = 0, 3 do
@@ -308,15 +536,15 @@ return Skin.matte({
 					thick = 0.6,
 					colour = ({ 0xFFFFFF, 0xC4F1FF, 0x9FE4F8 })[(k + 2) % 3 + 1],
 					at = function(u, v)
-						local x = k * 1.25 + (u - 0.5) * 1.6 * math.min(1, (1 - v) * 4 + 0.3)
+						local x = k * 1.25 + (u - 0.5) * 2.5 * math.min(1, (1 - v) * 1.6 + 0.12)
 						if v < 0.3 then
 							return x, 1.7 - v * 1.5, 1 + v / 0.3 * 12.4
 						end
 						local t = (v - 0.3) / 0.7
-						return x * (1 + 0.6 * t), 1.2 - long * t ^ 1.4, 13.4 + 3 * math.sqrt(t) + 0.12 * k
+						return x * (1 + 0.35 * t), 1.2 - long * t ^ 1.4, 13.4 + 3 * math.sqrt(t) + 0.12 * k
 					end,
 				}))
-				fall:Add(Shape.ball(2.6 + k % 2, 1):Paint(0xE9FBFF), k * 2.3, 0.6 - long, 16.6)
+				fall:Add(Shape.ball(1.5 + 0.7 * (k % 2), 1):Paint(0xE9FBFF), k * 2, -0.6 - long, 16.6)
 			end
 			pieces[1].shape:Add(fall:Calm(0.85):Minor())
 			return pieces
@@ -378,6 +606,9 @@ return Skin.matte({
 	["shrine/pond_bag"] = dough("bag"),
 	["shrine/pond_nap"] = dough("nap"),
 	["shrine/pond_wide"] = dough("wide"),
+	-- Half a moon of paper, as large as a hill, the print of a paw on it: its straight side at x = 0, radius 10, the left one.
+	["shrine/moon"] = moon(-1),
+	["shrine/moon_right"] = moon(1),
 	-- What is left of a pond when somebody has gone through: a crown of water that stands still for a moment.
 	["shrine/splash"] = function(make)
 		local Shape = make.Shape
@@ -439,7 +670,14 @@ return Skin.matte({
 				}
 			do
 				fish:Add(
-					Shape.slab({ { 4, 0 }, { -5, 0 }, { -7, 3.4 }, { -1, 3.6 } }, 0.4, { colour = 0xFFB08A })
+					Shape.slab(
+						Shape.Outline.smooth(
+							{ { 4.4, 0 }, { -5, 0 }, { -8.6, 3.6 }, { -3.4, 3 }, { 0.6, 4.2 } },
+							1
+						),
+						0.4,
+						{ colour = 0xFFB08A }
+					)
 						:Turn(0, -90, 0)
 						:Scale(1, if row[4] > 0 then row[6] else -row[6], 1)
 						:Outward(),
@@ -450,7 +688,14 @@ return Skin.matte({
 			end
 			for side = -1, 1, 2 do
 				fish:Add(
-					Shape.slab({ { 0, 1.6 }, { 0, -1.4 }, { 6, -5 }, { 7, -2 } }, 0.4, { colour = 0xFFB08A })
+					Shape.slab(
+						Shape.Outline.smooth(
+							{ { 0, 1.6 }, { 0, -1.4 }, { 4.6, -6 }, { 8.4, -5.6 }, { 6, -0.8 } },
+							1
+						),
+						0.4,
+						{ colour = 0xFFB08A }
+					)
 						:Turn(90, 0, 0)
 						:Turn(0, if side > 0 then 0 else 180, -side * 24)
 						:Outward(),
@@ -461,11 +706,18 @@ return Skin.matte({
 			end
 			fish:Add(
 				Shape.slab(
-					{ { 0, 1 }, { -7, 7 }, { -4.6, 0 }, { -7, -7 }, { 0, -1 } },
+					Shape.Outline.smooth({
+						{ 0, 1 },
+						{ -4, 5.6 },
+						{ -10, 8.6 },
+						{ -6, 0 },
+						{ -10, -7 },
+						{ -4, -4.6 },
+						{ 0, -1 },
+					}, 1),
 					0.5,
 					{ colour = 0xFF7A4A }
-				)
-					:Turn(0, -90, 0),
+				):Turn(0, -90, 0),
 				0,
 				0,
 				-10.6
@@ -516,30 +768,47 @@ return Skin.matte({
 	-- And what it turns into: the paw of a kitten that wants to catch somebody. Its sole to +z, 8 across.
 	["shrine/paw"] = function(make)
 		local Shape = make.Shape
-		local paw = Shape.bunch({
-			{ 0, -1, 0, 3 },
-			{ -2.7, 1.2, 0.3, 1.5 },
-			{ -1, 2.3, 0.4, 1.6 },
-			{ 1, 2.3, 0.4, 1.6 },
-			{ 2.7, 1.2, 0.3, 1.5 },
-		}, { detail = 2, colour = Feast.SNOW })
-		paw:Add(
-			Shape.tube(
-				{ { 0, -1.6, -1 }, { 0, -3.4, -2.4 }, { 0, -5, -3 } },
-				{ 2.4, 2.1, 1.8 },
-				{ sides = 7, smooth = 1, colour = Feast.SNOW }
-			)
-		)
-		paw:Scale(1, 1, 0.7)
+		local field = Skin.field({
+			{ 0, -1.1, 0, 3 },
+			{ -2.75, 1.2, 0.3, 1.5 },
+			{ -1, 2.4, 0.4, 1.62 },
+			{ 1, 2.4, 0.4, 1.62 },
+			{ 2.75, 1.2, 0.3, 1.5 },
+			{ 0, -2, -0.6, 2.5, 0, -5.4, -2.2, 1.9 },
+		}, 0.16)
+		local paw = Skin.make(
+			Shape,
+			field,
+			{ detail = 6, centre = { 0, -0.6, 0 }, reach = 14, near = 0.12, colour = Feast.SNOW }
+		):Scale(1, 1, 0.76)
 		local plain = paw:Clone()
 		local pieces = make.Craft.toon(
 			paw,
-			{ unit = 6, line = 0.2, strokes = 0, shine = false, shade = 0.2, ink = Feast.INK }
+			{ unit = 6, line = 0.18, strokes = 0, shine = false, shade = 0.16, ink = Feast.INK }
 		)
 		local face = pieces[1].shape
-		Fox.on(plain, Feast.disc(Shape, 2.8, 2.2, Feast.DEEP, 12):Minor(), 0, -1, face, 0.12)
-		for _, at in { { -2.8, 1.4 }, { -1, 2.7 }, { 1, 2.7 }, { 2.8, 1.4 } } do
-			Fox.on(plain, Feast.disc(Shape, 1.2, 1.4, Feast.DEEP, 9):Minor(), at[1], at[2], face, 0.12)
+		local function cushion(w: number, h: number, bump: number, x: number, y: number)
+			local points = {}
+			for k = 0, 13 do
+				local a = k / 14 * 2 * pi
+				-- The large one is a heart upside down, as paws have it.
+				local dip = if w > 2 then 1 - 0.2 * math.max(0, -sin(a)) ^ 6 else 1
+				points[k + 1] =
+					{ cos(a) * w / 2 * (1 + (if w > 2 then -0.1 * sin(a) else 0)), sin(a) * h / 2 * dip }
+			end
+			local pad = Feast.leaf(Shape, points, Feast.DEEP, bump)
+			pad:Paint(function(px, py, pz)
+				return Shape.Colour.mix(
+					0xDB3279,
+					0xFF7DB4,
+					math.clamp(0.42 + (py - px * 0.5) / h * 0.7 + pz * 0.3, 0, 1)
+				)
+			end)
+			Fox.on(plain, pad, x, y, face, 0.1)
+		end
+		cushion(3, 2.4, 0.5, 0, -1.1)
+		for _, at in { { -2.8, 1.4 }, { -1.02, 2.75 }, { 1.02, 2.75 }, { 2.8, 1.4 } } do
+			cushion(1.24, 1.5, 0.32, at[1], at[2])
 		end
 		-- It grows out of the blossom it was.
 		face:Add(Feast.blossom(Shape, 10, { puff = 0.06 }):Turn(-78, 0, 0), 0, -4.6, -2)
@@ -559,7 +828,7 @@ return Skin.matte({
 			{ 2.7, 1.2 },
 			{ 2.92, 0.5 },
 			{ 2.62, 0.2 },
-		}, { sides = 22, open = true, colour = Feast.LACQUER })
+		}, { sides = 30, open = true, colour = Feast.LACQUER })
 		drum:Paint(function(x, y, z, nx, _, nz, colour)
 			if x * nx + z * nz > 0 then
 				return colour
@@ -567,7 +836,7 @@ return Skin.matte({
 			if y < 0.6 or y > 1.38 then
 				return Shape.Colour.of(Feast.GOLD)
 			end
-			local side = math.floor((math.atan2(z, x) / (2 * pi) + 1) * 22) % 2
+			local side = math.floor((math.atan2(z, x) / (2 * pi) + 1) * 30) % 2
 			return Shape.Colour.of(if side == 0 then Feast.WINE else 0x9C2338)
 		end)
 		drum:Turn(90, 0, 0)
@@ -598,7 +867,6 @@ return Skin.matte({
 		return pieces
 	end,
 }, {
-	["shrine/pond"] = true,
 	["shrine/pond_bag"] = true,
 	["shrine/pond_nap"] = true,
 	["shrine/pond_wide"] = true,

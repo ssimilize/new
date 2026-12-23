@@ -70,9 +70,17 @@ return function(s)
 	while way:DownZ(paws) > PLACE - 0.5 do
 		paws += 1 / 60
 	end
+	-- "roof": just under the floor above, and a third of the way down.
+	local roof = {}
+	for i, z in { PLACE - 0.05, PLACE - 0.3 } do
+		roof[i] = 0
+		while way:DownZ(roof[i]) > z do
+			roof[i] += 1 / 60
+		end
+	end
 	local list = {
-		{ "roof", gate * 0.12 },
-		{ "roof", gate * 0.28 },
+		{ "roof", roof[1] },
+		{ "roof", roof[2] },
 		{ "paws", paws - 0.45 },
 		{ "paws", paws - 0.2 },
 		{ "paws", paws + 0.1 },

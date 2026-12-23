@@ -106,7 +106,7 @@ function Feast.rope(Shape: Any, half: number, y: number, sag: number, thick: num
 	end
 	local rope = Shape.tube(points, function(share)
 		return thick * (0.55 + 0.6 * sin(share * pi))
-	end, { sides = 6, smooth = 1, colour = Feast.STRAW })
+	end, { sides = 5, smooth = 1, colour = Feast.STRAW })
 	rope:Split(function(x, py, z)
 		return sin(x / thick * 1.9 + math.atan2(z, py - y + sag * (1 - (x / half) ^ 2)) * 1.0) - 0.45
 	end, 0xD9A552)
@@ -445,6 +445,36 @@ function Feast.blossom(Shape: Any, size: number, options: any?): Any
 	return out
 end
 
+-- A blossom drawn as a crest, `size` across, flat, facing +z: five petals with a notch, a pale line between them, a pale heart.
+function Feast.bloom(Shape: Any, size: number, colour: any, pale: any): Any
+	local out = Shape.new()
+	local r = size / 2
+	for i = 0, 4 do
+		out:Add(Feast.leaf(Shape, {
+			{ 0, r * 0.2 },
+			{ r * 0.34, r * 0.46 },
+			{ r * 0.42, r * 0.74 },
+			{ r * 0.2, r * 1.0 },
+			{ 0, r * 0.84 },
+			{ -r * 0.2, r * 1.0 },
+			{ -r * 0.42, r * 0.74 },
+			{ -r * 0.34, r * 0.46 },
+		}, colour):Turn(0, 0, i * 72))
+		out:Add(
+			Feast.leaf(Shape, {
+				{ -r * 0.05, r * 0.24 },
+				{ r * 0.05, r * 0.24 },
+				{ r * 0.03, r * 0.6 },
+				{ -r * 0.03, r * 0.6 },
+			}, pale):Turn(0, 0, i * 72),
+			0,
+			0,
+			r * 0.03
+		)
+	end
+	return out
+end
+
 -- A flat blossom that faces +z, cheap enough to strew: 20 triangles.
 function Feast.flower(Shape: Any, size: number, colour: any?, deep: any?): Any
 	local out = Shape.new()
@@ -494,7 +524,7 @@ function Feast.crown(Shape: Any, balls: { { number } }, options: any?): (Any, An
 	local size = balls[1][4]
 	local field = Skin.field(lumps, size * 0.012)
 	for _, lump in lumps do
-		lump[5] = 0xFFA4CD -- one mostly flies below them: a deep underside reads grey
+		lump[5] = o.body or 0xFFA4CD -- one mostly flies below them: a deep underside reads grey
 	end
 	local body = Shape.bunch(lumps, { detail = o.detail or 3 })
 	for _, lump in lumps do
@@ -510,13 +540,13 @@ function Feast.crown(Shape: Any, balls: { { number } }, options: any?): (Any, An
 	for i, at in
 		body:Spots(o.flowers or 14, seed, {
 			where = function(_, _, _, _, ny)
-				return ny > -0.75
+				return ny > -0.8
 			end,
 		})
 	do
 		local flower = Feast.flower(
 			Shape,
-			flowerSize * (0.75 + 0.5 * ((i * 0.618) % 1)),
+			flowerSize * (0.7 + 0.6 * ((i * 0.618) % 1)),
 			if i % 3 == 0 then 0xFFFFFF else Feast.PALE,
 			if i % 2 == 0 then Feast.DEEP else Feast.LACQUER
 		)
