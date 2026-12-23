@@ -7,6 +7,8 @@
 		size a fixed height in studs; still = true no ideas of her own; quiet = true no sound, dust or shaking
 	Critters.Portrait(line, form, { turn?, act?, coat?, rank?, outfit?, zoom? }) -> ViewportFrame, critter
 	Critters.Treat(position, seconds?)       something to eat lies here: pets near it look
+	Critters.Watch(key, where?)              somebody flies: every pet near looks up at `where` (a place, a part, or a
+	                                         function that says it) until it is nil again
 	Critters.FromPart(part) -> critter?      whose body a ray hit (the part called Hit)
 	Critters.Near(position, radius) -> { critter }
 	Critters.Thump(position, power)          the ground shakes here: small pets hop (0 to 1)
@@ -148,7 +150,9 @@ function World:Player(): Vector3?
 	return nil
 end
 
--- What a pet would look at now: food first, then the player, another pet, or just the air.
+local SKY = 900 -- studs: as far as a flyer can be made out
+
+-- What a pet would look at now: food first, then who flies, the player, another pet, or just the air.
 function World:Interest(critter)
 	local at, h = critter.place.Position, critter.height
 	for treat, till in self.treats do
@@ -156,6 +160,20 @@ function World:Interest(critter)
 			self.treats[treat] = nil
 		elseif (treat - at).Magnitude < 14 + 5 * h then
 			return treat
+		end
+	end
+	-- Somebody in the sky: hardly anybody can look away.
+	if next(self.flyers) and self.rng:Next() < 0.8 then
+		local best, near = nil, SKY
+		for _, where in self.flyers do
+			local flyer = self:Where(where)
+			local away = flyer and (flyer - at).Magnitude
+			if away and away < near then
+				best, near = where, away
+			end
+		end
+		if best then
+			return best
 		end
 	end
 	local roll = self.rng:Next()
@@ -568,6 +586,7 @@ function Critters.Attach(kernel)
 		list = {},
 		byPart = setmetatable({}, { __mode = "k" }),
 		treats = {},
+		flyers = {},
 		measured = {}, -- how much room a form takes in a picture (Picture)
 		parts = {},
 		frames = {},
@@ -689,6 +708,19 @@ function Critters.Treat(position: Vector3, seconds: number?)
 	if world then
 		world.treats[position] = world.now + (seconds or 4)
 	end
+end
+
+function Critters.Watch(key: any, where: any?)
+	if not world then
+		return
+	end
+	if where ~= nil and world.flyers[key] == nil then
+		-- One after the other they notice.
+		for _, critter in world.list do
+			critter.nextLook = math.min(critter.nextLook, 0.1 + world.rng:Next() * 0.7)
+		end
+	end
+	world.flyers[key] = where
 end
 
 function Critters.FromPart(part: Instance?)

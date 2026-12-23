@@ -320,6 +320,33 @@ return function(t)
 			expect(problems(c)).toBe("")
 		end)
 
+		it("looks up at who flies, and forgets it afterwards", function()
+			local c, Critters, g = client()
+			local pets = {}
+			for i = 1, 6 do
+				pets[i] = Critters.New({ line = "staticat", form = 1, size = 4, still = true })
+				pets[i]:Place(g.CFrame.new(i * 6 - 21, 0, 0))
+			end
+			steps(c, 1, 20)
+			local up = 0
+			local flyer = g.Vector3.new(0, 60, -40)
+			local function where()
+				return flyer
+			end
+			Critters.Watch("me", where)
+			steps(c, 1.2, 20)
+			for _, pet in pets do
+				up += if pet.seen == where then 1 else 0
+			end
+			expect(up >= 4).toBe(true)
+			Critters.Watch("me", nil)
+			steps(c, 6, 20)
+			for _, pet in pets do
+				expect(pet.seen ~= where).toBe(true)
+			end
+			expect(problems(c)).toBe("")
+		end)
+
 		it("has her next body ready before she needs it", function()
 			local c, Critters, g = client()
 			local pet = Critters.New({ line = "staticat", kg = 40, own = true })

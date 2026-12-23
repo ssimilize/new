@@ -363,6 +363,18 @@ local function paint(pixels: buffer, side: number): any
 end
 Shapes.paint = paint
 
+-- The middle colour of a picture: what shines has no picture of its own in the game.
+local function middle(pixels: buffer): Color3
+	local r, g, b, n = 0, 0, 0, 0
+	for i = 0, buffer.len(pixels) - 4, 4 * 37 do
+		r += buffer.readu8(pixels, i)
+		g += buffer.readu8(pixels, i + 1)
+		b += buffer.readu8(pixels, i + 2)
+		n += 255
+	end
+	return Color3.new(r / n, g / n, b / n)
+end
+
 -- The parts of a copy with all their pictures in one; at[name] = where a part's own picture lies in it, as shares.
 local function open(
 	line: string,
@@ -404,6 +416,7 @@ local function open(
 			rest()
 		else
 			at[one.name] = { x = 0, y = 0, share = 1 }
+			one.tint = middle(one.pixels)
 		end
 	end
 	return parts, at, pixels, side, coat
@@ -448,6 +461,7 @@ function Shapes.make(line: string, stage: string, far: boolean, rest: () -> ()):
 				table.insert(template.parts, one)
 				if GLOWS[name] then
 					one.part.Material = Enum.Material.Neon
+					one.tint = group[1].tint
 				else
 					one.part.TextureContent = template.picture
 				end

@@ -2,7 +2,7 @@
 return function(s)
 	local C = s.Core.Critters
 	local x = 0
-	for i, coat in { "", "gilded", "frost", "shadow" } do
+	for i, coat in { "", "golden", "frost", "shadow" } do
 		local pet = C.New({ line = "staticat", form = 1 + i % 3, size = 6, still = true, detail = "full" })
 		if coat ~= "" then
 			pet:Coat(coat)

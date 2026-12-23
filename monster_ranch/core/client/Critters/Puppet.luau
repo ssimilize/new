@@ -25,6 +25,7 @@ local Forms = require(Kit.Forms)
 
 local Player = require(Kit.Player)
 local Pose = require(script.Parent.Pose)
+local Glow = require(game:GetService("ReplicatedStorage").Packages.Craft.Glow)
 local Shapes = require(script.Parent.Shapes)
 local Stunts = require(script.Parent.Stunts)
 
@@ -556,7 +557,7 @@ function Puppet:Wear(template: any)
 				end
 			end
 			if one.name == "volt" then
-				self.volt = part
+				self.volt, self.tint, self.charge = part, one.tint or critter.row.glow, nil
 				part.CastShadow = false
 			end
 		end
@@ -710,7 +711,8 @@ function Puppet:Put()
 		local charge = math.floor(clamp(pose.charge or 0, 0, 1) * 8 + 0.5) / 8
 		if charge ~= self.charge then
 			self.charge = charge
-			volt.Color = critter.row.glow:Lerp(Color3.new(1, 1, 1), 0.15 + 0.75 * charge)
+			-- As painted at rest, almost white on the beat. Stronger than a lamp it would lose its shape.
+			volt.Color = Glow.colour(self.tint:Lerp(Color3.new(1, 1, 1), 0.1 + 0.7 * charge), true)
 		end
 	end
 end
