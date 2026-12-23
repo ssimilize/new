@@ -101,13 +101,13 @@ function Paint.tile(name: string): (any, Vector2?)
 	return tiles[name].content, size
 end
 
--- One frame's share of the work. Generous behind the cover, while the game is still loading anyway.
+-- One frame's share of the work. Some more behind the cover, but her body goes first there.
 function Paint.step(_dt: number)
 	if #queue == 0 and not worker then
 		return
 	end
 	local began = os.clock()
-	local share = Cover.Share(0.002, 0.008)
+	local share = Cover.Share(0.002, 0.004)
 	repeat
 		local thread = worker
 		if not thread then

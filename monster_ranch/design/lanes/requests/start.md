@@ -51,3 +51,33 @@ flights and correct the sentence: short flights are right for the first hour.
 6. **wardrobe**: a server `Give(player, id, count, why)`, so that codes and medals can give something to wear. Codes give decor until then.
 7. **lead / owner**: Roblox badges are behind `milestones/Config.BADGES_ON`; it needs ids from the dashboard. Nothing else waits for them.
 8. **lead**: there is no loading screen in `ReplicatedFirst`. The opening covers the ranch with her fur until it is built, but only once our client runs; before that Roblox shows its own.
+9. **decor, toys** (props): the bars build themselves at the start though nobody has opened them: 113 (DecorBar) and 42 (ToysBar) of the 252 hidden interface things of a new player. Build them in the frame they are first
+   shown. It costs a weak phone memory and layout in its first seconds, in which nobody can put up anything yet.
+
+## The hero's first shot (plan, 23 Dec 2026, lanes start and hero)
+
+Lead: "When she has thrown the player the first time and the ring count is explained, the player should see their own hero once from the front, big, for two seconds."
+
+**Where.** At the Moon, in the silence after the rings have fired under the feet, before the one egg floats down (`Flight.EggGiven`, only the first flight has it with `by = "opening"`). It is the one place in the first minute
+where nobody has to steer, and the figure is turned to the camera already. First tried while the egg comes: the Moon egg with its ring hides everybody after one second. So the egg waits 1.4 s; the first flight is that much longer.
+
+| Second | Picture |
+|---|---|
+| 0.0 | the HUD steps aside, the camera glides from the side to the front, a little below the eyes, 10 studs away and slowly nearer: the figure fills two thirds of the height |
+| 0.4 to 2.2 | arms up, cheering, alone in the picture |
+| 2.2 to 2.8 | the camera swings back to the side, the HUD is there again, the egg comes into the arms |
+| to 3.9 | the hug and the hearts, filmed by the flight as always; then the dive |
+
+**Who.** Lane start: `systems/opening/src/client/Shot.luau`. It reads `Flight:Now().frame`, so it films whoever flies: today's doll, later the hero, without a change. Lane hero, once the figure is frozen and
+stands in for the doll of the flight: in these two seconds a look into the camera, `hero:Face("joy")` and a wave; own detail ("own"), made before the peak, never in this moment.
+With less motion chosen in the settings the camera stands still from the front.
+
+The flight waits for it: `more.quiet` (lane glue), with `Config.QUIET` of the opening.
+
+## Where each request stands (lane glue, 23 Dec 2026)
+
+1 done: a flight that opens nothing shouts no record; `nest = false` gives one egg without a choice. "Best of today": done (`profile.Worlds.today`).
+2 done: the client asks "Kernel.Again" for what an answer took with it. 3 done (decor and pets). 4 the signs: done; flowers and glasses: open: ranch. 5 done as far as this spec says it; `toon/plaza_pad` with 2,668: done, 2,454.
+6 not worth it: there is no system wardrobe. A code gives through `row.system:Give(player, id, count, why)`, and decor and toys have it.
+7 open: owner. 8 done (`core/client/Cover.luau`). 9 done: both bars are built when they are opened for the first time.
+The hero's first shot: done by lane start; `more.quiet` instead of a hand in the clock of the flight: done in the flight; `opening/Shot.luau` uses it. The hole of twenty minutes: answered by the lead (paw prints, D23 and D26).

@@ -145,7 +145,10 @@ return function(t)
 					end,
 				}, { __index = c.globals.os })
 				c:Boot()
-				c.world.game:GetService("ReplicatedFirst"):SetAttribute("Covered", closed)
+				-- Without the opening boot/client has said Ready by now; here she still sleeps.
+				local first = c.world.game:GetService("ReplicatedFirst")
+				first:SetAttribute("Ready", nil)
+				first:SetAttribute("Covered", closed)
 				local Kit = c.kernel.Core.World.Kit
 				local list = {}
 				for i = 1, 100 do

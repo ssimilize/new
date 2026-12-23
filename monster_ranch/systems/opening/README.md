@@ -37,7 +37,7 @@ world and sets no record, 240 stars whatever was caught, a staticat of 20 kg. Wh
 the air is a flight that ended well.
 
 **Client** (`src/client`): `init` the steps; `First` the first picture; `Look` keeps egg and kitten in the picture until somebody
-walks; `Thumb` the ghost hand, 1.5 s after the last input, gone in the frame of the next one. The step after a join comes from the
+walks; `Shot` the one look at the player's own figure, big and from the front, before the egg floats down at the Moon (`Flight.EggGiven`; whoever flies is filmed; the egg waits 1.4 s for it); `Thumb` the ghost hand, 1.5 s after the last input, gone in the frame of the next one. The step after a join comes from the
 save (`Opening:_from`), so leaving anywhere is safe. `UI.Hud:Only` hides every other control.
 
 **Asks of others**: `Seesaw:Spot(what)`, `Pets:Borrow / GiveBack / Order`; `Ranch:BorrowMama(who) -> body` and `Ranch:MamaBack()`; without them it brings a body of its own.
@@ -45,8 +45,8 @@ save (`Opening:_from`), so leaving anywhere is safe. `UI.Hud:Only` hides every o
 **Specs**: rules, server, contract; `client_nobody` (nothing is touched), `client_thumb` (a phone), `client_pad`, `client_slow` and
 `client_slow_home` (0.3 s, one call in ten lost), `client_leaving` and `client_leaving_later`; `client_beats_team` and
 `client_beats_grow` (the steps after it, from a prepared save: `Later.luau`); `client_second_pet` (from joining to the second pet in her
-seat, in one go); `client_rounds` (ten guides, nothing stays). `LOOK=<folder>` writes the times.
-**Pictures**: `opening_first`, `opening_home`, `opening_beats`.
+seat, in one go); `client_rounds` (ten guides, nothing stays); `client_shot` (who flies there). `LOOK=<folder>` writes the times.
+**Pictures**: `opening_first`, `opening_shot`, `opening_home`, `opening_beats`.
 
 ## The cover (`boot/first/Cover.client.luau`)
 
@@ -55,7 +55,8 @@ draws everything with frames, needs nothing of ours and takes Roblox's own loadi
 
 - The game says `ReplicatedFirst:SetAttribute("Ready", how)`, once. A new player: `"asleep"`, as soon as Big Mama lies there; half an eye, and it falls shut in front of the real face
   that sleeps. Somebody who comes back: `"awake"`, when `Ranch:Standing()` or after `Config.WAIT` seconds. Without the opening `boot/client` says it.
-- `Covered` is true until one can see through the fur: heavy work belongs before that. `core/client/Cover` asks it: slices are larger behind the cover, and the client starts over
-  several frames, so that she breathes on.
+- `Covered` is true until one can see through the fur: heavy work belongs before that. `core/client/Cover` asks it: slices are larger while she sleeps and end when the game says Ready
+  (her eyes have to open smoothly), and the client starts over several frames, so that she breathes on. Behind the cover one body is built after the other, hers first.
+- A new player waits for her plain body only; the fine one follows while the eyes open. The kitten of the first egg is made while she sleeps in front of the player.
 - Nobody is locked in: 20 s after everything has arrived it goes by itself, and after 60 s even when things still have not arrived.
 - In specs and scenes it is off; `cover = true` (ClientHarness, `s:Play`) switches it on. Scene: `opening_cover`. Specs: `core/tests/Cover.spec`, `client_cover.spec`.

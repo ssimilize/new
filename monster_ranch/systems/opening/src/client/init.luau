@@ -15,7 +15,7 @@
 
 	Asks      Seesaw: Launch Expect   Flight: Busy   Pets: FeedFirst Body Jar   Ranch: BorrowMama MamaBack Standing    Eggs: Waiting
 	Says      ReplicatedFirst.Ready: the cover of the first seconds may go (boot/first/Cover)
-	Hears     Eggs.Hatched, Flight.Began, Flight.Peak, Flight.NestsShown
+	Hears     Eggs.Hatched, Flight.Began, Flight.Peak, Flight.EggGiven
 	Cues      Began Woke Fed Step
 	API       Running() Live: Big Mama is needed here       Over() Live: the first minute lies behind this player
 ]]
@@ -41,6 +41,7 @@ local Config = require(shared.Config)
 local Beats = require(script.Beats)
 local First = require(script.First)
 local Look = require(script.Look)
+local Shot = require(script.Shot)
 local Thumb = require(script.Thumb)
 
 local AGAIN, TRIES = 0.55, 16 -- asking for the throw: seconds between two tries, and how many
@@ -61,7 +62,7 @@ local running, over = Live.Value(false), Live.Value(false)
 local phase, time = "", 0 -- the step, and seconds in it
 local quiet = 0 -- seconds since a finger, key or stick did something
 local held: { [any]: boolean } = {}
-local thumb: any, look: any, first: any, mama: any, beats: any
+local thumb: any, look: any, first: any, mama: any, beats: any, shot: any
 local lent = false -- Big Mama is the ranch's
 local pressed: any, letGo = nil, 0 -- the button we press for somebody, and when that ends (seconds of the step)
 local cracked = false -- we saw the egg open, even if the news from the server got lost
@@ -202,6 +203,7 @@ local function throw()
 			seconds = Config.SECONDS,
 			opens = false,
 			nest = false, -- one egg comes down by itself, there is nothing to choose
+			quiet = Config.QUIET,
 		},
 		done = function()
 			rest()
@@ -348,13 +350,16 @@ function during.first(dt: number)
 		time = 0
 		begin()
 	end
-	-- Behind the cover: until her mesh has come she is a soft egg, and nobody shall see that.
-	if covered and not (mama.mesh and (not mama.light or time > Config.FINE)) and time < Config.BODILY then
+	-- Behind the cover: until her mesh has come she is a soft egg, and nobody shall see that. The plain one will do,
+	-- the fine one follows while she opens her eyes.
+	if covered and not mama.mesh and time < Config.BODILY then
 		first:Step(0)
 		return
 	elseif covered then
 		time = 0
 		uncover("asleep")
+		-- The kitten of the first egg is made while she sleeps: when it hatches nothing has to be built.
+		ctx.Critters.Preload(Config.LINE, 1)
 	end
 	first:Step(dt)
 	if time >= Config.READY then
@@ -365,6 +370,13 @@ function during.first(dt: number)
 	end
 	if time >= Config.SLEEPY and quiet >= Config.GHOST or time >= Config.LATE then
 		task.spawn(throw) -- it waits for the server, a frame does not
+	end
+end
+
+function after.throw()
+	if shot then
+		shot:Destroy()
+		shot = nil
 	end
 end
 
@@ -630,21 +642,18 @@ local function open()
 	ctx.Cue:Subscribe("Flight.Peak", function()
 		course = nil
 	end)
-	ctx.Cue:Subscribe("Flight.NestsShown", function()
-		-- Until the flight knows `nest = false`: the one that lies nearest is taken after a breath.
-		local Flight = ctx:Get("Flight")
-		if phase == "throw" and Flight and Flight._now then
-			task.delay(1.6, function()
-				local flight = Flight:_now()
-				if phase == "throw" and flight and flight.phase == "ladder" and flight.ladder then
-					flight.ladder:Take()
-				end
-			end)
+	-- The rings have fired, one egg floats down, nobody steers: the player sees who flies there, once, from the front.
+	ctx.Cue:Subscribe("Flight.EggGiven", function()
+		if phase == "throw" and not shot then
+			shot = Shot.new(ctx)
 		end
 	end)
 	ctx.Bin:Add(function()
 		if first then
 			first:Release()
+		end
+		if shot then
+			shot:Destroy()
 		end
 		if beats then
 			beats:Destroy()

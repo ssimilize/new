@@ -37,16 +37,28 @@ local started = 0
 local function rest()
 	while os.clock() - started > Cover.Share(SLICE, COVERED) do
 		task.wait()
-		if os.clock() - started > Cover.Share(0.007, 0.014) then
+		if os.clock() - started > Cover.Share(0.007, 0.016) then
 			started = os.clock()
 		end
 	end
 end
 
+-- While the cover sleeps one body after the other, in the order they were asked for: the first one is what it waits for.
+local building = false
+local function build(kit: any, light: boolean): any
+	while building and Cover.Share(0, 1) == 1 do
+		task.wait()
+	end
+	building = true
+	local ok, part = pcall(Shapes.make, kit.line, kit.stage, light, rest)
+	building = false
+	return if ok then part else error(part, 0)
+end
+
 local function make(form: string, light: boolean): any
 	local rig = Rig.get(form)
 	if rig.kit then
-		return Shapes.make(rig.kit.line, rig.kit.stage, light, rest)
+		return build(rig.kit, light)
 	end
 	local body = rig.body
 	local id = if light then body.light or body.mesh else body.mesh
