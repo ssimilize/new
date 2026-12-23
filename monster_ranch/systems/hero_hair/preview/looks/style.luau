@@ -1,5 +1,6 @@
 -- A hairstyle everybody can wear, on our hero in the clothes of the first look and in colours of its own:
 --   HH_STYLE=cloudcrown lune run systems/hero/tools/view style turn <out>
+-- HH_FACE=eyes=cat,pupils=star,brows=bold,mouth=grin,marks=star,makeup=rose,eye=0x2F7FF0,eye2=0x8FE0FF,skin=0xA25C33: another face.
 -- HH_FRONT / HH_BACK: the front or the back of another style.  HH_BARE=1: without the clothes (faster).
 local process = require("@lune/process")
 
@@ -89,6 +90,14 @@ return function(_, _, looks)
 		look.colours[key] = value
 	end
 	look.face = { eye = own.eye.eye, eye2 = own.eye.eye2, brow = own.brow, lash = own.lash, glow = 0x59F3FF }
+	for _, word in string.split(env.HH_FACE or "", ",") do
+		local key, value = string.match(word, "^(%w+)=(%w+)$")
+		if key == "skin" then
+			look.colours.skin = tonumber(value) or own.skin
+		elseif key then
+			look.face[key] = tonumber(value) or value
+		end
+	end
 	local front, back = env.HH_FRONT or id, env.HH_BACK or id
 	look.pieces = if env.HH_BARE then {} else { "top/nova", "bottom/drift", "shoes/strider", "gloves/spark" }
 	if front == back then

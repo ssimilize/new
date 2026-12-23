@@ -228,6 +228,7 @@ return {
 		"circuit",
 		"golden",
 		"third",
+		"fox",
 	},
 	makeup = {
 		"blush",
