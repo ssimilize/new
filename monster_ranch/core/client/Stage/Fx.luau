@@ -87,6 +87,8 @@ function Fx:Quality(level: number)
 	self._level = level
 end
 
+local DUST: { [string]: Color3 } = { toon = Color3.fromRGB(255, 241, 214) } -- cream; dust of the grass was green smoke
+
 function Fx:World(id: string)
 	local world = Worlds.ById[id]
 	if world then
@@ -95,8 +97,9 @@ function Fx:World(id: string)
 		-- Dust is what the ground is made of, well lighter than the ground, or darker where the ground is white.
 		local base = world.colours.base
 		local _, s, v = base:ToHSV()
-		self._dust = if s < 0.1 and v > 0.9
-			then world.colours.second
+		self._dust = if DUST[world.id]
+			then DUST[world.id]
+			elseif s < 0.1 and v > 0.9 then world.colours.second
 			else base:Lerp(world.colours.third, 0.25):Lerp(WHITE, 0.55)
 	end
 end

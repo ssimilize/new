@@ -38,6 +38,7 @@ export type Item = {
 	size: number?, -- radius of a hazard or cell
 	stay: number?, -- seconds a cell flies along
 	hazard: string?, -- its kind
+	toss: number?, -- a jelly wall throws to this side (1 right, -1 left), into a line of five stars
 	gate: number?, -- a ring in a floor: the place that begins behind it
 	born: number,
 }
@@ -150,6 +151,9 @@ end
 
 -- ─── Hazards ─────────────────────────────────────────────────────────────────────────
 
+-- Where a body is that a jelly wall has thrown, studs to the side: there and back, a star for every 0.07 seconds.
+local THROWN = { 5.7, 7.9, 10.4, 11, 7.1 }
+
 -- Puts one at (x, y), but never nearer to the line than a careful body needs. No room: none.
 local function hazard(
 	draft: Draft,
@@ -179,6 +183,20 @@ local function hazard(
 	local item = add(draft, "hazard", t, 0, 0, false)
 	item.x, item.y = tenths(draft.shift(x, item.t)), tenths(y)
 	item.size, item.hazard = size, kind
+	if kind == "wall" then
+		-- The throw is a present: to the side with more room. No dice: everything behind it stays where it was.
+		local toss = if math.abs(x) >= 4
+			then (if x > 0 then -1 else 1)
+			elseif math.floor(item.t * 4) % 2 == 0 then 1
+			else -1
+		item.toss = toss
+		for index, off in THROWN do
+			local at = item.t + 0.05 + 0.07 * index
+			if at < draft.seconds - 0.5 then
+				add(draft, "star", at, x + toss * off, y + 0.13 * off, false).spare = true
+			end
+		end
+	end
 end
 
 local function hazards(

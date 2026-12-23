@@ -45,15 +45,17 @@ return {
 	HAZARDS = {
 		cloud = { size = 3, shove = 6 },
 		wall = { size = 3, shove = 28 },
-		lump = { size = 2.6, shove = 0 },
-		yarn = { size = 2.4, shove = 0 },
+		lump = { size = 2.6, shove = 0, grip = "clay" },
+		yarn = { size = 2.4, shove = 0, grip = "thread" },
 		balloon = { size = 2.6, shove = 4 },
 		blot = { size = 2.4, shove = 0 },
 		skip = { size = 2.6, shove = 0 },
 		puff = { size = 2.2, shove = 0 },
 		meteor = { size = 2.2, shove = 6 },
 		pillar = { size = 2.6, shove = 6 },
-	} :: { [string]: { size: number, shove: number } },
+	} :: { [string]: { size: number, shove: number, grip: string? } },
+	-- What sticks to the flyer after a hit: seconds. It only makes the hand slower, so the judge knows nothing of it.
+	GRIP = { clay = 2, thread = 1 },
 	WOBBLE = 0.6, -- seconds after a touch in which the shove may still move the body
 
 	-- Sky rules

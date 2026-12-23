@@ -55,6 +55,9 @@ local RIM = 0.86 -- the edge of a 16:9 screen, in heights from the middle
 local CORRIDOR = 0.15 -- half of the screen that stays free for the way, in screen heights
 local PITCH = { 1.3, 1.1, 0.92, 0.74 } -- small ones sound high
 
+-- What of her acts is a word of hers (Stage/Voices.luau).
+local SAYS = { jump = "effort", cheer = "happy", yawn = "yawn", sneeze = "sneeze" }
+
 Act.SHARE = SHARE
 
 function Act.new(tricks: any, use: any, friend: any, line: any, side: number, tall: number)
@@ -184,6 +187,10 @@ end
 
 function Act:Do(name: string, options: any?)
 	self.critter:Do(name, options)
+	local says = SAYS[name]
+	if says then -- the crew is quiet: what she says is heard here
+		self._t.stage.Sound:Voice(self.line.id, says, { kg = self._t.kg(self.line.id), volume = 0.8 })
+	end
 end
 
 function Act:Mood(name: string)

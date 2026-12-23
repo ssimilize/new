@@ -9,6 +9,7 @@
 		leg:Packet(id) -> { ... }         all that is newer than the last answer; leg:Heard(at) moves that on
 		leg:Rebase(plan, course)          the server's plan was another one: flown again from the places of the way
 		leg.Now leg.X leg.Y leg.VX leg.VY leg.Finish leg.Done leg.Index (the next item)
+		leg.Grip leg.Freed                what sticks to the flyer after a hit; its hazard, in the step in which it lets go
 
 	The order inside a step is the judge's: clock, body, items at their own moment (the body between the two
 	frames), places, then tricks. Change it in tests/Pilot.luau and Judge as well or not at all.
@@ -24,6 +25,7 @@ local Tally = require(Shared.Tally)
 local QUICK, DAMP = 30, 0.72 -- the body on its spring: there in a tenth of a second, a little beyond, back
 local PIECE = 1 / 120 -- a spring that stiff wants short steps
 local SHOVE = 0.3 -- seconds
+local HEAVY = 1.2 -- studs the hand is ahead of a body with clay on it
 local EPSILON = 1e-6
 
 local clamp, floor, min, max, sqrt = math.clamp, math.floor, math.min, math.max, math.sqrt
@@ -54,6 +56,8 @@ function Leg.new(options: { [string]: any })
 		Count = 0, -- how many of Events are of this step; the tables are used again
 		CellSince = nil :: number?,
 		CellShare = 0,
+		Grip = nil :: any,
+		Freed = nil :: string?,
 		_shove = 0,
 		_shoveX = 0,
 		_shoveY = 0,
@@ -137,14 +141,42 @@ function Leg:_pass(index: number, item: any, x: number, y: number)
 		-- Away from what was hit; straight at it: to the side with more room.
 		local dx, dy = self:_wrap(x - item.x), y - item.y
 		local far = sqrt(dx * dx + dy * dy)
-		if far < 0.3 then
+		if item.toss then
+			dx, dy, far = item.toss, 0.13, 1.01
+		elseif far < 0.3 then
 			dx, dy, far = if x > 0 then -1 else 1, 0.2, 1.02
 		end
 		local studs = Config.HAZARDS[item.hazard].shove
 		self._shove = if studs > 0 then SHOVE else 0
 		self._shoveX, self._shoveY = dx / far * studs / SHOVE, dy / far * studs / SHOVE
+		local grip = Config.HAZARDS[item.hazard].grip
+		if grip then
+			self.Grip = { kind = grip, hazard = item.hazard, x = x, y = y, till = item.t + Config.GRIP[grip] }
+		end
+	elseif (what == "ring" or what == "fever") and self.Grip and self.Grip.kind == "clay" then
+		self.Grip.till -= 0.7 -- every ring knocks a piece off
 	end
 	self:_event(what or "past", item, index, stars, x, y)
+end
+
+-- What holds a flyer after a hit: clay is heavy, a thread ties to the spot. Never faster than the hand alone.
+function Leg:_held(handX: number, handY: number): (number, number)
+	local grip = self.Grip
+	if not grip then
+		return handX, handY
+	end
+	local dx, dy = self:_wrap(handX - grip.x), handY - grip.y
+	if self.Now >= grip.till or (grip.kind == "thread" and dx * dx + dy * dy > 64) then
+		self.Grip, self.Freed = nil, grip.hazard -- the thread snaps when the hand is 8 studs away
+		return handX, handY
+	end
+	if grip.kind == "clay" then
+		-- The spring is short: about 25 studs a second instead of 60.
+		local hx, hy = self:_wrap(handX - self.X), handY - self.Y
+		local short = min(1, HEAVY / max(sqrt(hx * hx + hy * hy), EPSILON))
+		return self:_wrap(self.X + hx * short), self.Y + hy * short
+	end
+	return self:_wrap(grip.x + dx * 0.5), grip.y + dy * 0.5
 end
 
 -- The weather beside the way home: long enough inside, and it is caught.
@@ -181,7 +213,7 @@ function Leg:_cell(now: number)
 end
 
 function Leg:Step(dt: number, handX: number, handY: number)
-	self.Count = 0
+	self.Count, self.Freed = 0, nil
 	self.Before = self.Now
 	if self.Done or dt <= 0 then
 		return
@@ -194,7 +226,7 @@ function Leg:Step(dt: number, handX: number, handY: number)
 		return
 	end
 	self.Now = now
-	self:_body(dt, handX, handY)
+	self:_body(dt, self:_held(handX, handY))
 	if Tally.active(tally, "bolt", now) then
 		self.X, self.Y = Course.lineAt(self.Course, now)
 		self.VX, self.VY = 0, 0
@@ -331,7 +363,7 @@ function Leg:Rebase(plan: any, course: any)
 			u += 1
 		end
 	end
-	self.Count, self._shove = 0, 0
+	self.Count, self._shove, self.Grip = 0, 0, nil
 end
 
 return Leg

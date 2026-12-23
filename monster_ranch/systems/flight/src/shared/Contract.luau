@@ -77,6 +77,7 @@ return function(T, Content)
 			"Trick", -- { slot, line, trick, duet, seconds }
 			"TrickReady", -- slot
 			"Hit", -- { hazard, x, y }
+			"Free", -- { hazard }: the clay has dropped off, the thread has snapped
 			"Peak", -- rings: they fire one by one from here
 			"RingFired", -- index, metres
 			"NestsShown", -- places

@@ -317,6 +317,11 @@ function Flyer.new(options: any)
 		return self._cframes[waist] * CFrame.new(0, 0, -1.5 * size)
 	end
 	self._first = count -- the cloth comes after the body
+	if self._critters and self._critters.Watch then -- every pet around looks up at who flies
+		self._critters.Watch(self, function()
+			return self._place
+		end)
+	end
 	return self
 end
 
@@ -542,6 +547,9 @@ function Flyer:Place(cframe: CFrame)
 end
 
 function Flyer:Destroy()
+	if self._critters and self._critters.Watch then
+		self._critters.Watch(self, nil)
+	end
 	self:Crew({})
 	self._egg = nil
 	self.Doll:Destroy()

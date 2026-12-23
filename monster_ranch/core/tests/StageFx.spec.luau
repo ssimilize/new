@@ -394,7 +394,7 @@ return function(t)
 			end
 			Stage.Moment("land.giant", Vector3.new(0, 0, 0), {})
 			c:Advance(0.4, 1 / 60)
-			expect(near.Position.Y).toBe(2)
+			expect(math.abs(near.Position.Y - 2) < 1e-4).toBe(true)
 			expect(problems(c)).toEqual({})
 		end)
 

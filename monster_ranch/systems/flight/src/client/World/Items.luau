@@ -31,8 +31,12 @@ local MAGNET = 0.16 -- seconds: a star that will be caught leaves its place
 local PULL = 0.32 -- seconds: a hoop that is on a rope comes over
 local HALOS = 14
 local SETTLED = 0.35 -- seconds before its moment a meteor stops falling
+-- How a hazard comes to its place; only the picture, it counts where it stands. Meteors: a pack says `falls`.
+local COMES = { lump = "drop", yarn = "sweep" }
+local PRINT = "clay/print" -- a lump falls onto its shadow
 local NOWHERE = CFrame.new(0, -5000, 0)
 local WARN = 1 -- seconds a hazard shakes before it is here
+local UPRIGHT = CFrame.Angles(math.pi / 2, 0, 0)
 local FACE = CFrame.Angles(math.rad(-32), 0, 0) -- everything looks a little down to the camera behind the flyer
 local STRING = 0.95 -- studs between beads
 local BEAD = 0.2 -- of a hoop
@@ -87,6 +91,9 @@ function Items:Course(course: any, at: (number, number) -> CFrame)
 		if row.halo then
 			self._things:Give(row.halo)
 		end
+		if row.print then
+			self._things:Give(row.print)
+		end
 		table.clear(row)
 		table.insert(self._free, row)
 	end
@@ -128,7 +135,7 @@ function Items:_take(index: number, item: any): any
 	local row = self:_row()
 	row.item, row.thing, row.index = item, thing, index
 	row.kind = kind
-	row.falls = look.falls
+	row.comes = if kind == "hazard" then (if look.falls then "falls" else COMES[item.hazard]) else nil
 	row.size = if kind == "hazard"
 		then item.size / (look.radius or 3)
 		elseif kind == "cell" then item.size / 5
@@ -176,6 +183,9 @@ function Items:Step(dt: number, now: number, leg: any, body: CFrame)
 		if row.done or wait < -0.18 and kind ~= "cell" or (kind == "cell" and wait < -item.stay - 0.3) then
 			if not row.kept then
 				things:Give(thing)
+			end
+			if row.print then
+				things:Give(row.print)
 			end
 			self._queues[kind].out -= 1
 			table.clear(row)
@@ -234,17 +244,40 @@ function Items:Step(dt: number, now: number, leg: any, body: CFrame)
 			things:Move(thing, frame * CFrame.Angles(0, 0, beat * 0.4), 1 + 0.08 * pulse)
 		elseif kind == "hazard" then
 			local scale = row.size
-			local shake = 0
+			local shake, tilted = 0, tilt
 			if wait < WARN then -- it has seen you
 				local wild = 1 - wait / WARN
 				shake = sin(now * 34) * 0.16 * (0.4 + wild)
 				scale *= 1 + 0.14 * sin(now * 17) * wild + 0.12 * wild
 			end
-			if row.falls and wait > SETTLED then -- a meteor: across the way, from above, and in its place in time to be dodged
-				local away = wait - SETTLED
-				frame *= CFrame.new((if row.index % 2 == 0 then away else -away) * 26, away * 20, 0)
+			local comes, away = row.comes, wait - SETTLED
+			if comes == "drop" then
+				if wait < 1.35 and not row.print then
+					row.print = things:Take("print", PRINT, nil, 4)
+				end
+				if row.print then -- grows and grows, and then one looks up
+					local near = 1 - clamp(away, 0, 1)
+					things:Move(
+						row.print,
+						frame * CFrame.new(0, 0, -1.5) * UPRIGHT,
+						(0.03 + 0.09 * near) * row.size
+					)
+				end
 			end
-			things:Move(thing, frame * tilt * CFrame.Angles(0, shake, shake), scale)
+			if comes and away > 0 then -- in its place in time to be dodged
+				local side = if row.index % 2 == 0 then away else -away
+				if comes == "falls" then -- a meteor: across the way, from above
+					frame *= CFrame.new(side * 26, away * 20, 0)
+				elseif comes == "drop" then
+					frame *= CFrame.new(0, away * (12 + 26 * away), 0)
+				else -- yarn rolls across, faster than it looks
+					frame *= CFrame.new(side * 24, sin(away * 9) * 0.8, 0)
+					tilted = tilt * CFrame.Angles(0, 0, -side * 9)
+				end
+			elseif comes == "drop" and away > -0.12 then -- plop
+				scale *= 1 + 0.25 * sin(-away / 0.12 * pi)
+			end
+			things:Move(thing, frame * tilted * CFrame.Angles(0, shake, shake), scale)
 		elseif self.Bare then
 			things:Move(thing, NOWHERE, 1)
 		else

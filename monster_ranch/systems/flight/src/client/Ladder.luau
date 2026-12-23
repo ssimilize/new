@@ -43,6 +43,7 @@ function Ladder.open(ctx: any, options: any)
 	local UI = ctx.UI
 	local self = setmetatable({
 		_left = options.seconds,
+		_sound = ctx.Stage.Sound,
 		_all = options.seconds,
 		_pick = options.pick,
 		_nest = Live.Value(options.best),
@@ -129,6 +130,8 @@ end
 
 function Ladder:Walk(step: number)
 	self._nest(math.clamp(self._nest() + step, 1, self._places))
+	self._sound:Play("tick")
+	self._last = nil
 	self._left = self._all
 end
 
@@ -142,6 +145,11 @@ function Ladder:Step(dt: number)
 	end
 	self._left -= dt
 	self._share(math.clamp(self._left / self._all, 0, 1))
+	local second = math.ceil(self._left)
+	if second >= 1 and second <= 2 and second ~= self._last then -- soon it picks by itself
+		self._last = second
+		self._sound:Play("aim", { pitch = if second == 1 then 1.26 else 1 })
+	end
 	if self._left <= 0 then
 		self:Take()
 	end

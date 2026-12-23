@@ -58,6 +58,8 @@ local Things = require(script.World.Things)
 local Flight = { Name = "Flight" }
 
 local CHOICE = 4 -- seconds the ladder waits
+local TITLE = 1.4 -- seconds of the way on which the name of a new world still stands there
+local AIM = { 1.5, 1.26, 1.12, 1 } -- pitch, by beats that are left
 local OPENS = 2 -- seconds before the pad the scarf opens
 local GRACE = 0.13 -- seconds after the pad a tap still counts
 local HOME = 0.75 -- seconds on the pad until the player walks
@@ -247,6 +249,9 @@ local function values(): (number) -> number
 end
 
 local function shout(words: string, colour: Color3?, seconds: number?)
+	if now and now.titled and now.leg.Now < now.titled then
+		return -- a new world says its name: nobody talks over it
+	end
 	shows.word(words)
 	shows.wordColour(colour or WHITE)
 	shows.wordLeft = seconds or 0.8
@@ -391,6 +396,9 @@ local function event(row: any)
 		flight.streak = 0
 		local at = flight.flyer.Middle().Position
 		stage.Moment("hazard", at)
+		if row.item.toss then -- the jelly wall throws: a present
+			stage.Sound:Play("wobble")
+		end
 		shout("OOF!", nil, 0.5)
 		flight.flyer:Kick(if row.x > row.item.x then -620 else 620)
 		flight.wobble = Config.WOBBLE
@@ -418,8 +426,10 @@ local function event(row: any)
 		shows.chain(tally.glow)
 		cue("Glow", tally.glow)
 	elseif what == "cell" then
-		stage.Sound:Play("charge")
-		stage.Moment("floor", flight.flyer.Middle().Position)
+		stage.Sound:Play("weather")
+		stage.Fx:Burst("floor." .. stage.Fx:Craft(), flight.flyer.Middle().Position, { size = 1.4 })
+		stage.Camera:Kick({ fov = 7 })
+		stage.Buzz("medium")
 		if flight.egg and flight.egg.Charge then
 			flight.egg:Charge(flight.coat)
 		end
@@ -607,6 +617,9 @@ local function rules(flight: any, place: number)
 	end
 	flight.place = place
 	local rule = Rules.ruleAt(flight.plan, place)
+	if rule and rule ~= flight.rule then
+		stage.Sound:Play("rule")
+	end
 	flight.rule = rule
 	flight.leg.Quick = if rule == "thick" then SOFT else flight.quick
 	flight.leg.Round = rule == "planet"
@@ -665,6 +678,11 @@ local function fly(real: number, dt: number)
 				event(row)
 			end
 		end
+		if leg.Freed then -- the thread snaps, the last of the clay drops
+			stage.Sound:Play("pop")
+			flight.flyer:Kick(420)
+			cue("Free", { hazard = leg.Freed })
+		end
 	end
 	if flight.hot then
 		if leg.Now > flight.tally.fever then
@@ -717,6 +735,12 @@ local function climbing(real: number, dt: number)
 	local hold = worlds and worlds:Climb(leg.Now * flight.pace)
 	if hold and hold > 0 then
 		flight.hold = max(flight.hold, hold)
+		flight.titled = leg.Now + TITLE
+		if shows.wordLeft > 0 then
+			shows.wordLeft = 0
+			shows.wordSize:Set(0)
+			shows.wordSize:To(0)
+		end
 	end
 	if leg.Done then
 		rocket()
@@ -951,6 +975,21 @@ local function eggOf(nest: number, size: number): any
 	return egg
 end
 
+-- The weather beside the way home is a thing of lane eggs; without it the world's own ring is shown.
+local function wreath(course: any)
+	local flight, eggs = now, ctx:Get("Eggs")
+	if flight.cell then
+		flight.cell:Destroy()
+		flight.cell = nil
+	end
+	for _, item in course.items do
+		if item.kind == "cell" and eggs then
+			flight.cell = eggs:Cell(flight.coat, item.size)
+		end
+	end
+	items.Bare = flight.cell ~= nil
+end
+
 function Flight._dive()
 	local flight = now
 	local plan, nest = flight.plan, flight.nest
@@ -995,13 +1034,7 @@ function Flight._dive()
 		flight.flyer:Pose("carry")
 		flight.nestThing = things:Take("nest", look(nest).nest, look(nest).colour, 1)
 	end
-	local eggs = ctx:Get("Eggs")
-	for _, item in course.items do
-		if item.kind == "cell" and eggs then
-			flight.cell = eggs:Cell(flight.coat, item.size)
-			items.Bare = flight.cell ~= nil
-		end
-	end
+	wreath(course)
 	local worlds = ctx:Get("Worlds")
 	if worlds then
 		worlds:Turn(flight.way, nest)
@@ -1035,10 +1068,7 @@ function Flight._correct()
 	flight.leg:Rebase(flight.plan, course)
 	flight.fall = flight.way.Dive / course.seconds
 	items:Course(course, downAt)
-	if flight.cell then
-		flight.cell:Destroy()
-		flight.cell = nil
-	end
+	wreath(course)
 	shows.chain(flight.tally.glow)
 end
 
@@ -1083,6 +1113,11 @@ local function diving(real: number, dt: number)
 			local u = flight.age / 0.9
 			local side = flight.view.Aside * 16 * (1 - smooth(u * 2.4))
 			local drop = -max(0, flight.age - 0.45) ^ 2 * 90
+			if u >= 0.45 and not flight.given then
+				flight.given = true
+				stage.Sound:Play("clunk")
+				stage.Sound:Play("fall", { volume = 0.5 })
+			end
 			if u >= 1 then
 				things:Give(flight.nestThing)
 				flight.nestThing = nil
@@ -1106,6 +1141,11 @@ local function diving(real: number, dt: number)
 			end
 		end
 		if left <= OPENS then
+			local beat = math.ceil(left / 0.5)
+			if beat >= 1 and beat < (flight.aimed or 5) then -- four, three, two, one
+				flight.aimed = beat
+				stage.Sound:Play("aim", { pitch = AIM[beat] })
+			end
 			canopy(dt)
 		end
 	end
@@ -1156,6 +1196,8 @@ local function bullseye()
 		stage.Fx:Burst("petals", at, { size = 3 })
 		shout("BULLSEYE!", GOLD, 1)
 		flight.flyer:Pose("cheer")
+	elseif flight.tap then
+		stage.Sound:Play("near")
 	end
 	cue("Touchdown", flight.hitIt)
 end
@@ -1637,6 +1679,7 @@ function Flight:Answer(id: number, ok: boolean, answer: any)
 	end
 	local plan = ok and type(answer) == "table" and answer.flight
 	if not plan then
+		stage.Sound:Play("rewind")
 		home("refused")
 		return
 	end
@@ -1712,6 +1755,10 @@ function Flight._sum(result: any, flight: any)
 		remove()
 	end
 	shows.goneAt = 3.6
+	stage.Sound:Play("tally")
+	task.delay(0.18, function()
+		stage.Sound:Play(if all then "fanfare" else "tally", { pitch = if all then 1 else 1.12 })
+	end)
 	flight.summed = true
 end
 
