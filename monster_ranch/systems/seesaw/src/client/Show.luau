@@ -7,6 +7,10 @@
 		show:Answer(ok, launchOrWhy)
 		show.over           true when everything is as before
 
+	options.rider = { Studs, Place = fn(_, cframe), Pose = fn(_, name) }: somebody else than the player stands on the low end
+	(systems/starbirth: a giant). She is already on it; at the bang she gets the pose "fly", from then on she is not placed any
+	more, and no flight begins.
+
 	Two clocks. The launch runs on real time, counted from the tap: Rules.timetable on the phone and on the server are the
 	same. What moves runs on stage time, which stands still while a picture is held. A leap that will meet a held
 	picture on its way is started that much shorter, so feet and drum stay together.
@@ -117,7 +121,7 @@ end
 function Show:_gather()
 	local ctx, Pets = self.ctx, self.ctx:Get("Pets")
 	local bodies = self.options.bodies or {}
-	self.biggest = 2
+	self.biggest = if self.options.rider then self.options.rider.Studs else 2
 	for index, jumper in self.launch.jumpers do
 		local critter, from = bodies[index], "options"
 		if not critter and Pets and jumper.line and not jumper.guest then
@@ -198,9 +202,13 @@ end
 -- The player's own body onto the low end, the crew on the back.
 function Show:_board()
 	local ctx = self.ctx
-	local Flight = ctx:Get("Flight")
+	local rider = self.options.rider
+	local Flight = if rider then nil else ctx:Get("Flight")
 	local flyer = Flight and Flight:Flyer()
-	if flyer then
+	if rider then
+		flyer = rider
+		self.aboard = true
+	elseif flyer then
 		self.flight = Flight
 		flyer:Crew(self.launch.crew or {})
 	else
@@ -215,7 +223,7 @@ function Show:_board()
 		at = (low * CFrame.new(5, 0, 9)).Position
 	end
 	self.start = Vector3.new(at.X, low.Position.Y - 0.6, at.Z)
-	flyer:Pose("hop")
+	flyer:Pose(if rider then "ready" else "hop")
 	self:_carry(0, 0)
 end
 
@@ -703,7 +711,8 @@ end
 function Show:_film()
 	local Stage, plot = self.ctx.Stage, self.plot
 	local first = self.jumpers[1]
-	local alone = first ~= nil and first.giant
+	local rider = self.options.rider
+	local alone = first ~= nil and first.giant or rider ~= nil and rider.Studs >= Ranch.GIANT
 	local big = Spring.new(math.min(self.biggest, first and first.studs or 2), 0.9, 1)
 	local top = Spring.new(2 * self.plank.middle + big.Position, 0.9, 1)
 	local side = Spring.new(-4.5, 2, 1)
@@ -716,6 +725,10 @@ function Show:_film()
 			local t = self:Time()
 			-- The next one in the air already counts: the picture is wide enough before she comes.
 			local size, high, mountain, lift = 0, 2 * self.plank.middle, 0, 0
+			if rider then
+				size, high = rider.Studs, math.max(high, rider.Studs + 1)
+				mountain = if rider.Studs >= Ranch.GIANT then 1 else 0
+			end
 			for _, jumper in self.jumpers do
 				if jumper.index == 1 or jumper.leap - (if jumper.giant then 0.6 else 0.25) < t then
 					size = math.max(size, jumper.studs)
@@ -748,7 +761,7 @@ function Show:_film()
 			return cframe, lens
 		end,
 	})
-	if alone then
+	if alone and not rider then
 		-- The giant first: seen from behind the player's back, over the fence, through a long lens, until she leaps.
 		local half = self.plank.half
 		self.peek = Stage.Camera:Take({
@@ -775,7 +788,9 @@ function Show:_carry(t: number, dt: number)
 	end
 	local low = self.plank:Low()
 	local face = CFrame.lookAlong(Vector3.zero, self.plot:VectorToWorldSpace(Vector3.new(-1, 0, 0.6)))
-	if self.bang then
+	if self.bang and self.options.rider then
+		return
+	elseif self.bang then
 		-- Without a flight the doll goes up alone and is gone.
 		local u = t - self.bang
 		flyer:Place(self.from * CFrame.new(0, 90 * u + 60 * u * u, 0) * CFrame.Angles(u * 5, 0, 0))
@@ -784,7 +799,7 @@ function Show:_carry(t: number, dt: number)
 	self.stomp:Step(dt)
 	local up = math.max(-0.1, self.stomp.Position)
 	local spot = low.Position + Vector3.yAxis * math.max(0, up)
-	if t < HOP[2] then
+	if t < HOP[2] and not self.options.rider then
 		local u = math.clamp((t - HOP[1]) / (HOP[2] - HOP[1]), 0, 1)
 		local at = self.start:Lerp(spot, Ease.inOutSine(u)) + Vector3.yAxis * 4.5 * Ease.bell(u)
 		flyer:Place(face.Rotation + at)
