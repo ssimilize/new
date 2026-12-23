@@ -63,7 +63,7 @@ local reached = ctx:GetSystem("Worlds"):Reach(player, 104.2)
 | `src/client/Banner.luau` | the name of a world: big and letter by letter the first time, small afterwards |
 | `src/client/Vista.luau` | eight small worlds in the sky behind the tower: the real ones hide behind the first ceiling. They rush up at the launch |
 | `src/client/Screens/Tower.luau` | the whole tower: star value, nest (2/4), own record flag, shadows with their height, medals of the zones; tap a floor for who lives there |
-| `src/shared/Kit/plain.luau` | four recipes for each world without a pack. **When a pack arrives, take its id out of `WORLDS` there** |
+| `src/shared/Kit/plain.luau` | four recipes for each world without a pack; tower and floor go by themselves once its pack has `Kit/tower.luau`, island and thing stay for `Vista` |
 
 - One gate = one frame: `Stack:Burst`, `Stage.World`, `UI.Skin`, `Entered`, `Band:Bang`, `Stage.Moment("floor")`, on the beat.
 - A floor above `profile.Worlds.open` holds first: `Climb` returns 1 (two beats), the caller stops its course clock so long.
@@ -82,4 +82,4 @@ Server:
 - a height above `LAST_PLACE`, NaN or a negative one leaves the save whole
 - a client has no action here at all; `Flight.Top` with a forged height opens what the server computed
 - a save whose `open` is above what `best` says after a floor was tuned keeps it
-Client (`tests/client.spec.luau`, `core/tests/Stack.spec.luau`): gates on the beat, the hold once, home through the same floors, warp and rule, ten flights without a leak, the Tower screen in three languages. Missing: reduced motion.
+Client (`tests/client*.spec.luau` with `Flights.luau`, `core/tests/Stack.spec.luau`): gates on the beat, the hold once, home through the same floors, warp and rule, ten flights without a leak, the Tower screen in three languages. Missing: reduced motion.

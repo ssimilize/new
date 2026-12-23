@@ -2,8 +2,8 @@
 	The things of a world that has no pack of its own yet (core/client/World/Stack/Plain.luau stands them up): a piece of
 	tower, a floor tile, an island and something that grows on it, the same four forms in the craft of each world.
 
-	A pack replaces them all: when systems/world_<id> is there, take its id out of WORLDS below, and its 60,000
-	triangles are its own.
+	As soon as systems/world_<id>/src/shared/Kit/tower.luau is there, that world gets no tower and no floor here any more. Island
+	and thing stay: the small worlds behind the tower (src/client/Vista.luau) are made of them.
 ]]
 
 type Any = any
@@ -190,9 +190,21 @@ local FORMS = {
 	end,
 }
 
+-- "clay" -> is there a systems/world_clay with a tower of its own?
+local function grown(id: string): boolean
+	local systems = script.Parent.Parent.Parent
+	local pack = systems:FindFirstChild("World" .. string.upper(string.sub(id, 1, 1)) .. string.sub(id, 2))
+	local kit = pack and pack:FindFirstChild("Kit")
+	return kit ~= nil and kit:FindFirstChild("tower") ~= nil
+end
+
 local recipes = {}
 for _, id in WORLDS do
+	local own = grown(id)
 	for name, form in FORMS do
+		if own and (name == "plain_tower" or name == "plain_floor") then
+			continue
+		end
 		recipes[id .. "/" .. name] = { landmark = true, make = form }
 	end
 end

@@ -15,7 +15,8 @@
 		place:At(share, angle, radius, dy?) -> CFrame   share 0 to 1 of the height, angle in turns (0 to 1) around the tower. Its front
 		                         (+z) looks to the way: outwards inside of it, inwards outside
 		place:Around(radius, count, fn)   fn(cframe at the floor, index, angle in turns)
-		place:Put(name, cframe, { scale, colour, shadow, live }) -> thing    a Kit thing; live = movements of World.Life
+		place:Put(name, cframe, { scale, colour, shadow, live }) -> thing    a Kit thing; live = movements of World.Life;
+		                         above 100 studs it throws no shadow unless shadow = true
 		place:Few(count)         fewer on weak phones                     place:Breathe()  between two steps of long work; Put does it
 		place:Own(fn)            runs when this layer goes
 		place:Drop(thing)        earlier than its layer           place:Swap(thing, name)   another recipe in its place
@@ -32,6 +33,7 @@ local Sky = require(Content.Sky)
 type Any = any
 
 local TAU = 2 * math.pi
+local DARK = 100 -- studs over the ranch: what floats higher throws no shadow unless it asks for one
 
 local Place = {}
 Place.__index = Place
@@ -126,10 +128,14 @@ end
 
 function Place:Put(name: string, cframe: CFrame, options: Any): Any
 	local o = options or {}
+	local shadow = o.shadow
+	if shadow == nil and cframe.Position.Y > DARK then
+		shadow = false
+	end
 	local dress = {
 		scale = o.scale,
 		colour = multiply(o.colour, if o.plain then nil else self.Tint),
-		shadow = o.shadow,
+		shadow = shadow,
 		parent = self.Folder,
 	}
 	local thing = self.Kit:Put(name, cframe, dress)

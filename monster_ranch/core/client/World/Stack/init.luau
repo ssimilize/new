@@ -361,7 +361,7 @@ function Stack:_builder(row: Any, kind: string): () -> ()
 	elseif kind == "body" then
 		local pack = self:_pack(number)
 		return function()
-			pack.Build(place)
+			(pack.Build or Plain.Build)(place) -- a pack that is being made: items first, the rest is plain
 		end
 	elseif kind == "moments" then
 		return function()

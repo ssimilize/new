@@ -37,12 +37,12 @@ return function(t)
 			Id = id,
 			Floor = function(place)
 				for index = 1, 4 do
-					place:Put("clay/plain_isle", place:At(0, index / 4, 200))
+					place:Put("toon/lolly", place:At(0, index / 4, 200))
 				end
 			end,
 			Build = function(place)
 				for index = 1, count do
-					place:Put("clay/plain_isle", place:At(index / count, index * 0.38, 130))
+					place:Put("toon/lolly", place:At(index / count, index * 0.38, 130))
 				end
 			end,
 		}
@@ -209,7 +209,7 @@ return function(t)
 					Items = { star = "toon/star" },
 					Build = function(place)
 						seen = place
-						place:Put("clay/plain_isle", place:At(0.5, 0, 130))
+						place:Put("toon/lolly", place:At(0.5, 0, 130))
 					end,
 				}),
 			})
@@ -226,6 +226,17 @@ return function(t)
 			expect(Stack:Ready(5)).toBe(false)
 		end)
 
+		it("fills up a pack that is still being made with the plain world", function()
+			local c, Stack = client()
+			Stack:Add({ Id = "fluff", Items = { star = "toon/star" } })
+			Stack:Preload(8)
+			Stack:Show(7.5)
+			settle(c, 1)
+			expect(Stack:Ready(8)).toBe(true)
+			expect(#Stack._rows[8].layers.floor.things > 0).toBe(true)
+			expect(table.concat(c:Problems(), "; ")).toBe("")
+		end)
+
 		it("puts moments on the way, tells them the time, and takes them along", function()
 			local log = {}
 			local c, Stack = client({
@@ -235,7 +246,7 @@ return function(t)
 							name = "geese",
 							at = 0.5,
 							build = function(place, _, at)
-								log.thing = place:Put("clay/plain_thing", at.cframe)
+								log.thing = place:Put("toon/sheep", at.cframe)
 								log.at = at
 							end,
 							step = function(_, _, since)
@@ -273,7 +284,7 @@ return function(t)
 			local c, Stack = client({
 				pack("toon", 3, {
 					Build = function(place)
-						place:Put("clay/plain_isle", place:At(0.5, 0, 130))
+						place:Put("toon/lolly", place:At(0.5, 0, 130))
 						error("the baker forgot the salt")
 					end,
 					Step = function()
@@ -298,7 +309,7 @@ return function(t)
 			local c, Stack = client({
 				pack("toon", 1, {
 					Build = function(place)
-						thing = place:Put("clay/plain_thing", C(0, 100, 0))
+						thing = place:Put("toon/sheep", C(0, 100, 0))
 						place:Watch(thing, {
 							near = 50,
 							hop = 3,

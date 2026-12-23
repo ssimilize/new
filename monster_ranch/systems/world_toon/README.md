@@ -13,25 +13,47 @@ A pack has no server and no contract; it gives `src/client/Place.luau` to the St
 | `src/client/Ceiling.luau` | the floor of the world above: turns so that the way hits the middle of a cloud; the hole has the shape of a flyer |
 | `src/client/Moments.luau` | geese at 0.2, windmill at 0.5, underpants at 0.78 |
 
-Numbers: 239 parts in full, 6 as a silhouette, 39 recipes under 60,000 triangles together.
+Numbers: at most 320 parts in full, 6 as a silhouette, 39 recipes with 59,564 triangles (limit 60,000 for one system in one world).
+Specs: `tests/client.spec.luau` (budget, who wakes up, gone without a trace), `tests/way.spec.luau` (22 free studs from every ranch, the gap in the mill).
 
 ## How to build the next world
 
-1. **Items first**, then the ceiling, then the tower, then the moments, then the islands. The ceiling is looked at longest.
-2. Copy this folder. Keep `Place.luau` in its order: tower, near, far, clouds. A world above the first has no meadow: its `Floor` is its own ground, seen from below for three seconds and from above on the dive.
-3. Where things go (studs from the tower): tower below 60, near islands 90 to 175, **190 to 290 stays free**, far ones 310 to 430. The spec measures 22 free studs around the way from all eight ranches: copy it.
-4. The camera looks along the way and at most 52 degrees up. What it sees: undersides, the outside of the curve (far islands), the ceiling from second 1 on. The tower is only at the left edge. So the far ring must be full, and everything needs a belly: lamps, roots, somebody hanging head down.
-5. **A moment is something with a size**: visible 2 s before (100 studs across), 22 studs of room when one is there. Compute it from `since`, never from `dt`: then the gap between the sails is always where the flyer is. Put it square to the way with `look:Cross(Vector3.yAxis)`; the right side of `at.cframe` is tilted.
-6. One joke a second. Faces that notice the flyer cost one line (`place:Watch`) and are worth more than ten islands.
-7. The dive sees tops, and three worlds at once. Draw for it: the faces mown into the grass are invisible from the ranch.
+**The steps**, each one drawn, looked at and committed before the next:
+
+1. **Sky**: `core/client/Stage/Sky/Painters/<id>.luau`, seen with `python tools/sky.py <id>`. It fills half of every picture.
+2. **Folder**: copy `system.json`, `src/client/init.luau`, `preview/` and `tests/` of this one to `systems/world_<id>`, change the names
+   (`Name = "World<Id>"`), then `lune run scripts/project` and commit `default.project.json` with it. No contract, no server, no central list.
+3. **Items first**: star, ring, glow, hazard, nest, cell in `src/shared/Kit/items.luau`, named `<id>/star` ..., all facing +z. Then give `Place.luau`
+   only `Id` and `Items`: what else is missing the Stack takes from the plain world, so the game never has a hole.
+4. **Ceiling, tower, moments, islands, folk**, in this order: the ceiling is looked at longest. The tower goes into `Kit/tower.luau`: once that file is
+   there the plain tower and floor of your world are gone, so add it together with `Build`, `Floor` and `Outline`. Nobody edits `systems/worlds`.
+5. **Specs**: in `tests/way.spec.luau` change the lines above `FREE` (`PACK`, `PLACE`, what is hollow or moves) and replace the case of the mill by one for
+   your own moments; in `tests/client.spec.luau` change `world_toon` and the place: `Stack:Show(place - 0.9)`, rows `Stack._rows[place]`.
+   Keep each file under about 15 s: one client for many ways, `Stack:Clear()` between them; the runner runs files side by side.
+
+**The rules**
+
+- `Place.luau` in its order: tower, near, far, clouds. A world above the first has no meadow: its `Floor` is its own ground, seen from below for three
+  seconds and from above on the dive. `Floor` is asked from the world itself; `Ceiling` is only for the world above as long as that has no pack.
+- Where things go (studs from the tower): tower below 60, near islands 90 to 175, **190 to 290 stays free**, far ones 310 to 430. The spec measures it.
+- The camera looks along the way and at most 52 degrees up. What it sees: undersides, the outside of the curve (far islands), the ceiling from second 1 on.
+  The tower is only at the left edge. So the far ring must be full, and everything needs a belly: lamps, roots, somebody hanging head down.
+- **A moment is something with a size**: visible 2 s before (100 studs across), 22 studs of room when one is there. Compute it from `since`, never from `dt`:
+  then the gap between the sails is always where the flyer is. Put it square to the way with `look:Cross(Vector3.yAxis)`; the right side of `at.cframe` is tilted.
+- One joke a second. Faces that notice the flyer cost one line (`place:Watch`) and are worth more than ten islands.
+- The dive sees tops, and three worlds at once. Draw for it: the faces mown into the grass are invisible from the ranch.
+- Limits: 320 parts in full, 12 as a silhouette, 60,000 triangles, a recipe 2,500 or `landmark = true` 6,000. Clones are free, new recipes are not: twelve
+  islands from three recipes in other sizes and turns. `lune run scripts/kit -- <id>/` counts.
 
 What cost me time:
-- `detail` of `ball`, `bunch`, `puff` is a subdivision: **bigger is finer**, about 20 x d x d triangles; ink doubles it. `sheet` takes `cells = { a, b }`, everything else is ignored silently.
+- `detail` of `ball`, `bunch`, `puff` is a subdivision: **bigger is finer**, about 20 x d x d triangles a ball; ink doubles it. `sheet` takes `cells = { a, b }`,
+  everything else is ignored silently.
 - `Paint` on a coarse mesh gives a muddy gradient, `Split` a crisp edge.
 - A hollow thing is a `lathe` or `tube` with `open = true`, and needs both skins, the inner one drawn in the other direction.
 - Faces are added to `pieces[1].shape` after the craft: no ink around every eyelash, half the triangles.
-- Shadows of the tower and the big islands darken half the map: `shadow = false` for everything above 100 studs.
+- What floats above 100 studs throws no shadow by itself (`place:Put` sees to it); lower down say `shadow = false` for everything big.
 - In a scene, things that were behind the camera need about a second to move again: `s:Step(2)` after a cut.
 - Whatever `Moments` and `Watch` move must be moved with its pivot, or it jumps back when Kit changes its detail.
 
-Pictures: `python tools/shot.py world_toon/climb --strip 4`, `world_toon/dive`, `world_toon/home`, `world_toon/gallery`, `world_toon/items`.
+Pictures: `python tools/shot.py world_toon/climb --strip 4`, `world_toon/dive`, `world_toon/home`, `world_toon/gallery`, `world_toon/items`; about 15 s each,
+two at a time.
