@@ -195,6 +195,61 @@ return Skin.matte({
 			make.Craft.piece(light, "Neon", { light = true }),
 		}
 	end,
+	-- A cloud cut out of a box, 10 across, faces +z: the blast of a sneeze, the steam of an engine, what the crew stands on.
+	["kaiju/puff"] = function(make)
+		local Shape = make.Shape
+		local function cloud(more: number): { { number } }
+			local line = {}
+			for i, lobe in
+				{
+					{ 3.1, -1.3, 1.9 },
+					{ 2.7, 1.2, 2.1 },
+					{ 0, 2.3, 2.5 },
+					{ -2.8, 1, 2 },
+					{ -3, -1.3, 1.9 },
+					{ 0, -1.9, 2 },
+				}
+			do
+				local toward = math.atan2(lobe[2], lobe[1])
+				for k = -2, 2 do
+					local a = toward + k * 0.46
+					line[(i - 1) * 5 + k + 3] =
+						{ lobe[1] + math.cos(a) * (lobe[3] + more), lobe[2] + math.sin(a) * (lobe[3] + more) }
+				end
+			end
+			return line
+		end
+		local out = Bay.leaf(Shape, cloud(0.34), Bay.INK):Move(0, 0, -0.1)
+		out:Add(Bay.leaf(Shape, cloud(0.34), Bay.BOARD):Turn(0, 180, 0), 0, 0, -0.5)
+		local light = Bay.leaf(Shape, cloud(0), Bay.CREAM)
+		light:Paint(function(x, y)
+			return Shape.Colour.mix(0x6FA0AC, 0xB9B39F, math.clamp((y + x * 0.35 + 3.6) / 4.6, 0, 1))
+		end)
+		-- Two curls, drawn with a pen: a large white thing without them is a hole in the picture.
+		for _, curl in { { -1.5, 0.6, 1.5, 0.2 }, { 1.9, -0.2, 1.25, 1.1 } } do
+			local line = {}
+			for k = 0, 5 do
+				local a = curl[4] + k / 5 * 3.6
+				line[k + 1] = { math.cos(a) * curl[3], math.sin(a) * curl[3] }
+				line[12 - k] = {
+					math.cos(a) * (curl[3] - 0.36 * sin(k / 5 * math.pi) - 0.02),
+					math.sin(a) * (curl[3] - 0.36 * sin(k / 5 * math.pi) - 0.02),
+				}
+			end
+			for k = 1, 5 do
+				light:Add(
+					Bay.leaf(Shape, { line[k], line[k + 1], line[12 - k], line[13 - k] }, 0x2E6478),
+					curl[1],
+					curl[2],
+					0.08
+				)
+			end
+		end
+		return {
+			make.Craft.piece(out:Plain("ball"), "SmoothPlastic", { tile = false }),
+			make.Craft.piece(light, "Neon", { light = true }),
+		}
+	end,
 	["kaiju/mask_jaw"] = function(make)
 		local Shape = make.Shape
 		local jaw = Shape.new()
@@ -229,12 +284,12 @@ return Skin.matte({
 		local tongue = Shape.slab(
 			Shape.Outline.smooth({ { -4.6, 0 }, { 4.6, 0 }, { 5, -10 }, { 0, -15 }, { -5, -10 } }, 1),
 			0.8,
-			{ colour = 0xE8405A }
+			{ colour = 0xFF5A72 }
 		)
 		jaw:Add(tongue:Turn(-16, 0, 6), 1, -0.4, 9.4)
 		local pieces = make.Craft.toon(jaw, Bay.look(24, 0.42, { shade = 0.18 }))
 		local face = pieces[1].shape
-		face:Add(Bay.line(Shape, { { 1, -2, 9.4 }, { 1.6, -10, 7.4 } }, 0.7, 0xB02848))
+		face:Add(Bay.line(Shape, { { 1.1, -0.6, 10.7 }, { 2, -11, 13.4 } }, 1.1, 0xA81F42))
 		face:Add(Bay.tape(Shape, 9, 2.4, -24), -10, -7.2, 0.72)
 		face:Add(Bay.arrows(Shape, 7):Turn(0, 180, 0), 4, -6, -0.7)
 		return pieces

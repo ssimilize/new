@@ -85,10 +85,10 @@ local function giant(o: any): any
 		snout:Split(function(_, y)
 			return y - 1.05
 		end, PAINT)
-		body:Add(snout:Turn(-7, 0, 1.5), 0, 18.6, 6.6)
-		body:Add(Bay.teeth(Shape, 10.2, 6, 2, 0.4):Turn(-10, 0, 1.5), 0, 17.1, 9.6)
+		body:Add(snout:Turn(-7, 0, 1.5), 0, 19.5, 6.6)
+		body:Add(Bay.teeth(Shape, 10.2, 6, 1.9, 0.4):Turn(-10, 0, 1.5), 0, 18, 9.6)
 		for side = -1, 1, 2 do
-			body:Add(Bay.teeth(Shape, 5.4, 3, 1.7, 0.4):Turn(0, side * 90, 0), side * 5.2, 16.9, 6.5)
+			body:Add(Bay.teeth(Shape, 5.4, 3, 1.7, 0.4):Turn(0, side * 90, 0), side * 5.2, 17.8, 6.5)
 			-- Two halves of a ball for eyes, on top of the hood, looking past each other.
 			body:Add(
 				Shape.lathe({
@@ -100,7 +100,7 @@ local function giant(o: any): any
 					{ 0, 1.95 },
 				}, { sides = 18, colour = 0xFFFFFF }):Soft(180),
 				side * 3.1,
-				21.7,
+				22.5,
 				4.6
 			)
 		end
@@ -230,13 +230,13 @@ local function giant(o: any): any
 			face:Add(
 				Bay.disc(Shape, 1.1, 1.4, Bay.INK, 16):Turn(-7, 0, side * 14):Minor(),
 				side * 1.5,
-				18.5,
+				19.4,
 				9.98
 			)
 			face:Add(
 				Bay.disc(Shape, 1.7, 1.9, Bay.INK, 20):Turn(-12, side * 16, 0):Minor(),
 				side * 3.1 + 0.5 * side,
-				21.7 + side * 0.35,
+				22.5 + side * 0.35,
 				6.62
 			)
 			face:Add(Bay.tape(Shape, 4.4, 1.1, 90 + side * 6):Turn(0, side * 90, 0), side * 6.5, 17.6, 1)
@@ -299,9 +299,37 @@ local function face(eyes: string, mouth: string): any
 		elseif mouth == "gasp" then
 			Bay.on(skin, Bay.gasp(Shape, 2.4, 2.8), 0, 11.3, out, 0.3, 0.4)
 		elseif mouth == "choo" then
-			Bay.on(skin, Bay.gasp(Shape, 4.4, 3.8), 0, 11.2, out, 0.35, 0.3)
+			-- It blows: a small round mouth, spit to both sides. Wide open it was a laugh.
+			Bay.on(skin, Bay.gasp(Shape, 2.5, 2.7), 0, 11, out, 0.35, 0.3)
+			for i = -1, 1, 2 do
+				Bay.on(
+					skin,
+					Bay.leaf(Shape, { { -0.42, 0 }, { 0, -0.5 }, { 0.42, 0 }, { 0, 1.5 } }, 0x9BE4F2)
+						:Turn(0, 0, i * 58)
+						:Minor(),
+					i * 2.5,
+					10.3,
+					out,
+					0.4,
+					0.3
+				)
+			end
 		end
-		Bay.on(skin, Bay.disc(Shape, 1.1, 0.75, 0xE8586A, 8):Minor(), 0, 12.9, out, 0.3)
+		local red = mouth == "choo"
+		Bay.on(
+			skin,
+			Bay.disc(
+				Shape,
+				if red then 1.9 else 1.1,
+				if red then 1.4 else 0.75,
+				if red then 0xFF3B4E else 0xE8586A,
+				10
+			):Minor(),
+			0,
+			12.9,
+			out,
+			0.3
+		)
 		return { make.Craft.piece(out:Plain("ball"), "SmoothPlastic") }
 	end
 end

@@ -10,7 +10,7 @@ player's **own pets**. No server and no contract: `src/client/Place.luau` goes t
 | `src/shared/Kit/city.luau` | storey, windows with neighbours, railway around the tower, house and its roof, floors of rubber, floating block of streets |
 | `src/shared/Kit/water.luau` | paddling pool, the bag of water with the octopus asleep in it, splash, ship |
 | `src/shared/Kit/air.luau` | helicopter, rotor, beam, engine, carriage, loop of rails |
-| `src/shared/Kit/mask.luau` | the mask and its jaw: painted in front, bare cardboard behind |
+| `src/shared/Kit/mask.luau` | the mask and its jaw: painted in front, bare cardboard behind; the sun in two halves; `puff`, a cloud of paper (sneeze, steam, what the crew stands on) |
 | `src/shared/Kit/items.luau` | star with fangs, swimming ring, sirens (dive), hazard (a toy tank), `ball` (to bounce off), nest (a parcel), cell |
 | `src/shared/Bay.luau` | colours and small parts: boards with a cut edge, tape, teeth, eyes, windows, "this side up" |
 | `src/client/Place.luau` | tower and its two trains, near and far islands, helicopters, scraps and sparks that fly with the lens |
@@ -27,10 +27,19 @@ What one tells friends: "I flew into the mouth of the monster, and in it stood m
 - Own pets are Critters, not Kit things: `place:Own` destroys them with their layer.
 - The tower of rubber stands in the way and is bent aside 0.6 s before the flyer. Its lean grows from floor to floor (`each`), so it bows and does not fall.
 - The mask opens at the pivot of each half: upper edge at y = 0 for both, 5 times as large in the moment. It opens in two stages: a gap in which
-  somebody stands, then wide enough (180 studs) that every ranch flies through with 22 free studs. `tests/way.spec.luau` counts it frame by frame.
+  somebody stands, then wide enough (250 studs) that every ranch flies through with 22 free studs. `tests/way.spec.luau` counts it frame by frame.
 - Two half suns of cardboard (`kaiju/burst`) stand behind the pets: without them a yellow pet is lost on a yellow sky. They part 0.3 s before the flyer.
 - One word at a time. "HOLD ON!" was a third shout within a second and is gone: the faces of the houses say it.
-- Neon burns white. Glasses, skins and bellies that shine are paint; only windows, lamps and rails of the dive are light.
+- Neon burns white: glasses, skins and bellies are paint. Flat scenery (sun, paper clouds) is Neon on purpose, painted two thirds as bright as it
+  shall look: under `Calm` a half that hangs upside down is lit from below and was the darker one.
+- A face with > < and a wide mouth laughs. A sneeze is a small round mouth, a red nose, spit to both sides, and something that flies away.
+- The blast (`BLAST`, clouds of paper) is over before the flyer is there, and the baby is thrown back by it: its box reaches 90 studs to the side.
+- `tests/way.spec.luau` names only the nearest thing: with that one mended the next may show. The jaw is nearest from ranches of middle height, while
+  the mask lunges and its mouth is still at the first stage.
+- The next world begins at 1.0 of the way. What stands 150 studs behind a moment at 0.84 hangs in its floor; the mask stands at 0.8 for that.
+- The teeth of the hood end above the eyes. At 256 pixels teeth over eyes are only noise.
+
+A stranger said of the poster "cute giant monster attacks the toy city" and named no title for the world.
 
 ## Numbers
 

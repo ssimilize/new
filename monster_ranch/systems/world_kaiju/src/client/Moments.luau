@@ -3,7 +3,7 @@
 	until the flyer is there, negative before). 22 studs around the way stay free. In the frame of the way: x away from the
 	tower, y up in the picture, -z ahead.
 
-		roofs  (0.18)a street in the air: the wind of the flyer takes one roof after the other, the houses catch them again
+		roofs  (0.18)   a street in the air: the wind of the flyer takes one roof after the other, the houses catch them again
 		sneeze (0.5)    a skyscraper of rubber in the way, a baby as large as a mountain beside it: AH... AH... CHOO! and it bends
 		mask   (0.8)    the most dreadful monster of all opens its mouth; in it, on sticks, the player's own pets hold it up and cheer
 		trains (dive)   three loops of rails around the way, a train goes round in each
@@ -82,7 +82,7 @@ local GONE = CFrame.new(0, -4000, 0)
 
 -- ─── The roofs ──────────────────────────────────────────────────────────────────────
 
-local HOUSES, APART = 6, 31 -- studs from one to the next
+local HOUSES, APART = 5, 31 -- studs from one to the next
 local SIZE_HOUSE = 2
 
 local roofs = {
@@ -97,7 +97,11 @@ local roofs = {
 			local side = if index % 2 == 0 then 1 else -1
 			-- Left and right of the way in turn, no two at the same height, their faces to whoever comes.
 			local home = facing(way:Up(at.t + when))
-				* CFrame.new(side * (46 + 5 * math.sin(index * 2.1)), -26 + 9 * math.sin(index * 1.7), 0)
+				* CFrame.new(
+					side * (56 + 4 * math.abs(math.sin(index * 2.1))),
+					-26 + 9 * math.sin(index * 1.7),
+					0
+				)
 				* CFrame.Angles(0.1, -side * 0.42, side * -0.07)
 			at.data.houses[index] = {
 				when = when,
@@ -159,6 +163,10 @@ local SIZE_FLOOR = 2.5
 local TALL = 16.4 * SIZE_FLOOR -- one floor
 local CHOO = -0.62
 local BABY = 5.2
+-- What comes out of it: clouds of paper, and the roofs of the street. { up or down at the end, size, seconds later }
+local BLAST =
+	{ { 0, 6, 0 }, { 40, 5, 0.04 }, { -36, 6.5, 0.07 }, { 66, 4, 0.11 }, { 10, 7, 0.15 }, { -66, 4.5, 0.18 } }
+local BLOWN = 3 -- roofs
 
 local sneeze = {
 	name = "sneeze",
@@ -183,14 +191,21 @@ local sneeze = {
 		for side = 1, 2 do
 			data.arms[side] = place:Put("kaiju/bun_arm", at.cframe, { scale = BABY, shadow = false })
 		end
+		data.blast, data.roofs = {}, {}
+		for index, one in BLAST do
+			data.blast[index] = place:Put("kaiju/puff", at.cframe * GONE, { scale = one[2], shadow = false })
+		end
+		for index = 1, BLOWN do
+			data.roofs[index] = place:Put("kaiju/roof", at.cframe * GONE, { scale = 1.5, shadow = false })
+		end
 	end,
 	step = function(place: Any, at: Any, since: number, beat: number)
 		if idle(since) then
 			return
 		end
 		local data = at.data
-		if once(at, "ah", since, -1.12) then
-			shout(place, at, "AH... AH...", -14, nil, 1.5, 20, 62, 0.6)
+		if once(at, "ah", since, -1.02) then
+			shout(place, at, "AH... AH...", -14, nil, 1.5, 20, 62, 0.42)
 			place.Stage.Sound:Play("whoosh", { at = at.cframe.Position, volume = 0.7, pitch = 0.6 })
 		end
 		local out = since - CHOO -- seconds since the sneeze
@@ -215,9 +230,12 @@ local sneeze = {
 		local breath = soft((since + 2.2) / 1.5)
 		local lean = if out < 0
 			then 0.3 * breath + 0.03 * math.sin(since * 34) * breath
-			else 0.3 - 0.72 * soft(out / 0.12) + 0.42 * soft((out - 0.3) / 0.6)
+			else 0.3
+				- 0.72 * soft(out / 0.12)
+				+ 0.5 * soft((out - 0.2) / 0.4) -- It is thrown back by its own sneeze, out of the way of what comes next.
+		local back = 46 * soft((out - 0.22) / 0.4)
 		local baby = home
-			* CFrame.new(98, -96, -26)
+			* CFrame.new(98 + back, -96, -26)
 			* CFrame.Angles(0, -0.72, 0)
 			* CFrame.Angles(-lean, 0, 0)
 			* CFrame.new(0, 2 * breath, 0)
@@ -243,13 +261,45 @@ local sneeze = {
 				-math.max(0, out - 1.7) * 3
 			) * math.sin(math.max(0, out - 1.7) * 20)
 		local each = blown / (FLOORS - 1) * 1.5
-		local spot = home * CFrame.new(-6 - 30 * soft(out / 0.25) * (1 - soft((out - 1.35) / 0.35)), -168, -8)
+		local spot = home * CFrame.new(-6 - 64 * soft(out / 0.3) * (1 - soft((out - 1.35) / 0.35)), -168, -8)
 		for index, thing in data.floors do
 			local bob = 0.012 * math.sin(beat * math.pi + index * 0.6)
 			thing:PivotTo(spot * CFrame.Angles(0, 0.16, 0))
 			spot = spot
 				* CFrame.new(0, TALL, 0)
 				* CFrame.Angles(0, 0, each * (if index < 2 then 0.4 else 1) + bob)
+		end
+
+		-- The blast: clouds of paper from the mouth across the whole picture, gone before the flyer is there; roofs tumble with them.
+		local mouth = Vector3.new(66, -34, 14)
+		for index, one in BLAST do
+			local u = (out - one[3]) / 0.42
+			local gone = u <= 0 or u >= 1
+			local far = 1 - (1 - math.clamp(u, 0, 1)) ^ 2
+			data.blast[index]:PivotTo(
+				home
+					* (
+						if gone
+							then GONE
+							else CFrame.new(mouth:Lerp(Vector3.new(-190, one[1], 4 + index * 3), far))
+								* CFrame.Angles(0, 0, index + u * 1.4)
+					)
+			)
+		end
+		for index, thing in data.roofs do
+			local u = (out - 0.03 * index) / 0.55
+			local gone = u <= 0 or u >= 1
+			thing:PivotTo(
+				home
+					* (
+						if gone
+							then GONE
+							else CFrame.new(
+								mouth:Lerp(Vector3.new(-230, 60 * index - 100, 60), u)
+									+ Vector3.yAxis * 40 * math.sin(u * math.pi)
+							) * CFrame.Angles(u * 7 + index, u * 5, u * 3)
+					)
+			)
 		end
 	end,
 }
@@ -306,6 +356,7 @@ local mask = {
 			data.pets[index] = {
 				spot = spot,
 				pet = made,
+				cloud = place:Put("kaiju/puff", at.cframe * GONE, { scale = spot[4] / 12, shadow = false }),
 				thing = if made
 					then nil
 					else place:Put(
@@ -340,12 +391,12 @@ local mask = {
 			place.Stage.Camera:Kick({ fov = 4 })
 		end
 		if once(at, "title", since, -0.75) then
-			shout(place, at, "IT'S YOU!", -112, GOLD, 2.2, 0)
+			shout(place, at, "IT'S YOU!", -112, GOLD, 2.2, 0, 0, 0.7)
 		end
 		local far = math.clamp(-since - 0.3, 0, 1.2)
 		local lunge = LUNGE * data.pace * soft((since + 1.3) / 0.45) * soft(-(since + 0.2) / 0.6)
 		local home = data.home + data.low * (0.8 * data.pace * far) - data.home.LookVector * lunge
-		local wide = 0.5 * soft((since - ROAR) / 0.28) + 0.5 * soft((since + 0.62) / 0.3)
+		local wide = 0.6 * soft((since - ROAR) / 0.28) + 0.4 * soft((since + 0.7) / 0.3)
 		-- It shakes while it roars, as something does that is held up on sticks.
 		local shake = if since > ROAR and since < -0.55
 			then 0.02 * math.sin(since * 47)
@@ -389,6 +440,16 @@ local mask = {
 				one.thing:PivotTo(if seen then stand else home * GONE)
 				one.face:PivotTo(if seen then stand else home * GONE)
 			end
+			-- A cloud of paper under its feet, as on a stage: it does not jump along.
+			one.cloud:PivotTo(
+				if seen
+					then home * CFrame.new(
+						spot[1] * (if one.pet then 1 else 1.3 + aside),
+						spot[2] - 12 - duck + 3 * math.sin(beat * math.pi / 2 + index),
+						spot[3] + 24
+					)
+					else home * GONE
+			)
 		end
 	end,
 }
@@ -421,6 +482,10 @@ local trains = {
 				when = when,
 				home = cframe,
 				cars = cars,
+				steam = {
+					place:Put("kaiju/puff", cframe, { scale = 1.5, shadow = false }),
+					place:Put("kaiju/puff", cframe, { scale = 1.1, shadow = false }),
+				},
 				rail = place:Put("kaiju/loop", cframe, { scale = SIZE_LOOP, shadow = false }),
 			}
 		end
@@ -444,6 +509,15 @@ local trains = {
 				thing:PivotTo(
 					one.home
 						* CFrame.fromMatrix(radial * (ROUND - 1.4), (-radial):Cross(along), -radial, along)
+				)
+			end
+			-- Its steam hangs behind the chimney, on the side of the lens.
+			for index2, thing in one.steam do
+				local a = round - (0.02 + 0.2 * index2) * ahead
+				thing:PivotTo(
+					one.home
+						* CFrame.new(math.cos(a) * (ROUND - 12), math.sin(a) * (ROUND - 12), 13 + 5 * index2)
+						* CFrame.Angles(0, 0, math.sin(since * 3 + index2))
 				)
 			end
 		end
