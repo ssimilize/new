@@ -10,6 +10,8 @@
 		c:Click(c:Button("Buy", c:Screen("Seesaw.Team")))
 		c:UseGamepad(true)                         -- plug a pad in (false: back to touch)
 		c:Press("ButtonB")  c:Stick(-1, 0)         -- pad or keyboard keys; left stick
+		c:KeyDown("D")  c:KeyUp("D")               -- a key that is held
+		local finger = c:Finger(point)             -- a finger on the glass: finger:Move(point)  finger:Up()
 		c:Selected()                               -- GuiService.SelectedObject
 		expect(c:Problems()).toEqual({})
 
@@ -147,6 +149,8 @@ end
 	options = {
 	  viewport = Vector2?,        -- default 1280×720 (use 568×320 for a small phone)
 	  touch = boolean?,           -- TouchEnabled (default true)
+	  clients = { string }?,      -- only the client halves of these systems (ids); default: all of the TestKernel's.
+	                              -- For the spec of one client half: nobody else's unfinished code gets in its way
 	  noBoot = boolean?,          -- build the world but do not run boot/client/Main.client.luau
 	  localeId = string?,         -- Player.LocaleId (default "en-us"), e.g. "es-mx", "pt-br"
 	  network = { lag = number?, loss = number?, seed = number? }?,
@@ -276,7 +280,14 @@ function ClientHarness.new(testKernel, player, options)
 
 	-- Client scripts
 	self.core = mountTree(world, root .. Layout.CoreClient, "Core", playerScripts)
-	self.systems = self:_mountSystems("client", playerScripts, testKernel.names)
+	local clients = testKernel.names
+	if options.clients then
+		clients = {}
+		for _, id in options.clients do
+			table.insert(clients, Layout.pascal(id))
+		end
+	end
+	self.systems = self:_mountSystems("client", playerScripts, clients)
 	self.boot = mountTree(world, root .. Layout.BootClient, "Boot", playerScripts)
 
 	-- Server → client delivery (async, in order), including anything sent before we attached.
@@ -700,6 +711,99 @@ function ClientHarness:_navigate(side: string, step: number)
 	end
 end
 
+--[[
+	One finger on the glass, or the mouse with its left button when the harness was made with touch = false:
+
+		local finger = c:Finger(Vector2.new(900, 500))     down
+		finger:Move(Vector2.new(850, 480))
+		finger:Up()
+
+	The topmost button under it hears the engine's events (and is clicked when the finger lifts over it), Frames let
+	it through; UserInputService hears everything, `processed` when a button took it.
+]]
+function ClientHarness:Finger(point: Vector2)
+	local harness = self
+	local touch = self.options.touch ~= false
+	local uis = self.world.game:GetService("UserInputService")
+	local kind = if touch then Enum.UserInputType.Touch else Enum.UserInputType.MouseButton1
+	local function at(p: Vector2): any
+		return roblox.Vector3.new(p.X, p.Y, 0)
+	end
+	local input = RobloxMock.newInput(self.world, {
+		UserInputType = kind,
+		UserInputState = Enum.UserInputState.Begin,
+		Position = at(point),
+	})
+	self.world.input.mouse = point
+	self:_setLastInput(kind)
+	local button = self:HitAt(point)
+	local over = button ~= nil
+	local finger = { Button = button, Input = input }
+
+	RobloxMock.fire(uis, "InputBegan", input, button ~= nil)
+	if touch then
+		RobloxMock.fire(uis, "TouchStarted", input, button ~= nil)
+	end
+	if button then
+		RobloxMock.fire(button, "InputBegan", input)
+		RobloxMock.fire(button, "MouseButton1Down", point.X, point.Y)
+	end
+	self:Settle()
+
+	function finger.Move(_, to: Vector2)
+		harness.world.input.mouse = to
+		RobloxMock.rawSet(input, "Position", at(to))
+		RobloxMock.rawSet(input, "UserInputState", Enum.UserInputState.Change)
+		local moved = input
+		if not touch then
+			moved = RobloxMock.newInput(harness.world, {
+				UserInputType = Enum.UserInputType.MouseMovement,
+				UserInputState = Enum.UserInputState.Change,
+				Position = at(to),
+			})
+		end
+		if button and over and harness:HitAt(to) ~= button then
+			over = false
+			RobloxMock.fire(button, "InputEnded", input)
+			RobloxMock.fire(button, "MouseLeave", to.X, to.Y)
+		end
+		RobloxMock.fire(uis, "InputChanged", moved, button ~= nil)
+		if touch then
+			RobloxMock.fire(uis, "TouchMoved", input, button ~= nil)
+		end
+		harness:Settle()
+	end
+
+	function finger.Up(_)
+		RobloxMock.rawSet(input, "UserInputState", Enum.UserInputState.End)
+		if button and over then
+			RobloxMock.fire(button, "MouseButton1Up", input.Position.X, input.Position.Y)
+			RobloxMock.fire(button, "InputEnded", input)
+			RobloxMock.fire(button, "Activated", input, 1)
+			RobloxMock.fire(button, "MouseButton1Click")
+		end
+		RobloxMock.fire(uis, "InputEnded", input, button ~= nil)
+		if touch then
+			RobloxMock.fire(uis, "TouchEnded", input, button ~= nil)
+		end
+		harness:Settle()
+	end
+	return finger
+end
+
+-- Moves the mouse without a button pressed (a harness made with touch = false).
+function ClientHarness:Mouse(point: Vector2)
+	self.world.input.mouse = point
+	self:_setLastInput(Enum.UserInputType.MouseMovement)
+	local input = RobloxMock.newInput(self.world, {
+		UserInputType = Enum.UserInputType.MouseMovement,
+		UserInputState = Enum.UserInputState.Change,
+		Position = roblox.Vector3.new(point.X, point.Y, 0),
+	})
+	RobloxMock.fire(self.world.game:GetService("UserInputService"), "InputChanged", input, false)
+	self:Settle()
+end
+
 -- One engine input phase: ContextActionService first, then GUI navigation, then
 -- UserInputService (which always sees the input; `processed` tells it someone used it).
 function ClientHarness:_input(keyCode, state, kind)
@@ -757,17 +861,38 @@ function ClientHarness:_input(keyCode, state, kind)
 	world.sched:runDeferred()
 end
 
--- Presses and releases a key: a pad button ("ButtonB", Enum.KeyCode.DPadDown) or a keyboard key.
-function ClientHarness:Press(key)
-	local keyCode = if type(key) == "string" then Enum.KeyCode[key] else key
+local function keyOf(key): any
+	return if type(key) == "string" then Enum.KeyCode[key] else key
+end
+
+local function deviceOf(keyCode): any
 	local name = keyCode.Name
-	local kind = if string.sub(name, 1, 6) == "Button" or string.sub(name, 1, 4) == "DPad"
+	return if string.sub(name, 1, 6) == "Button" or string.sub(name, 1, 4) == "DPad"
 		then Enum.UserInputType.Gamepad1
 		else Enum.UserInputType.Keyboard
+end
+
+-- A key goes down and stays down until c:KeyUp: a pad button ("ButtonB", Enum.KeyCode.DPadDown) or a keyboard key.
+function ClientHarness:KeyDown(key)
+	local keyCode = keyOf(key)
+	local kind = deviceOf(keyCode)
 	self:_setLastInput(kind)
+	self.world.input.keys[keyCode.Name] = true
 	self:_input(keyCode, Enum.UserInputState.Begin, kind)
-	self:_input(keyCode, Enum.UserInputState.End, kind)
 	self:Settle()
+end
+
+function ClientHarness:KeyUp(key)
+	local keyCode = keyOf(key)
+	self.world.input.keys[keyCode.Name] = nil
+	self:_input(keyCode, Enum.UserInputState.End, deviceOf(keyCode))
+	self:Settle()
+end
+
+-- Presses and releases a key.
+function ClientHarness:Press(key)
+	self:KeyDown(key)
+	self:KeyUp(key)
 end
 
 -- Moves the left stick to (x, y), each -1..1 (InputChanged, as the engine reports it).

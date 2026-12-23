@@ -73,6 +73,14 @@ UI.Bubble({ At = part, Up = 2.4, Size = Vector2.new(66, 62), Children = UI.Icon(
 UI.Beside(card, { At = part, Side = "right", Gap = 60 })                 -- keeps a card on the screen beside a body
 ```
 
+## Fingers on the world
+```lua
+UI.Touch({ At = body, Size = 3, Do = openCard, Hold = pour, Stroke = pat, Press = leanIn, Icon = "bowl" })   -- a thing
+local stop = UI.Glass({ Down = drum, Move = steer, Up = letGo, Keys = { "Space", "ButtonA" } })              -- the screen
+```
+A thing gets an invisible button of at least a thumb that moves along: no rays, no fight with the camera, the nearest wins, E and X
+work by themselves. The glass lies under the HUD; `finger.Moved` counts in thumb pixels. All of it: header of `Touch.luau`.
+
 ## Playing
 ```lua
 UI.Hud:Add({ id = "jump", slot = "bottomRight", order = 1, modes = { "ranch" }, build = function() return ... end })

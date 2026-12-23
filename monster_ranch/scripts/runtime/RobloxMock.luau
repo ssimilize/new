@@ -1542,6 +1542,11 @@ define("Humanoid", {
 	},
 })
 
+-- Pixels for one stud at a distance of one stud: FieldOfView is the angle from top to bottom.
+local function focalOf(rec): number
+	return rec.world.viewport.Y / 2 / math.tan(math.rad(rec.props.FieldOfView or 70) / 2)
+end
+
 define("Camera", {
 	get = {
 		ViewportSize = function(rec)
@@ -1549,20 +1554,27 @@ define("Camera", {
 		end,
 	},
 	methods = {
-		ScreenPointToRay = function(self, _x: number, _y: number, depth: number?)
-			local cf = recOf(self).props.CFrame or CFrame.identity
-			return roblox.Ray.new(cf.Position + cf.LookVector * (depth or 0), cf.LookVector)
+		ScreenPointToRay = function(self, x: number, y: number, depth: number?)
+			return self:ViewportPointToRay(x, y, depth)
 		end,
-		ViewportPointToRay = function(self, _x: number, _y: number, depth: number?)
-			local cf = recOf(self).props.CFrame or CFrame.identity
-			return roblox.Ray.new(cf.Position + cf.LookVector * (depth or 0), cf.LookVector)
-		end,
-		WorldToViewportPoint = function(self, position)
+		ViewportPointToRay = function(self, x: number, y: number, depth: number?)
 			local rec = recOf(self)
 			local cf = rec.props.CFrame or CFrame.identity
-			local rel = cf:PointToObjectSpace(position)
 			local vp = rec.world.viewport
-			return Vector3.new(vp.X / 2 + rel.X * 10, vp.Y / 2 - rel.Y * 10, -rel.Z), rel.Z < 0
+			local focal = focalOf(rec)
+			local way =
+				cf:VectorToWorldSpace(Vector3.new((x - vp.X / 2) / focal, (vp.Y / 2 - y) / focal, -1)).Unit
+			return roblox.Ray.new(cf.Position + way * (depth or 0), way)
+		end,
+		-- Perspective like the engine's: pixels from the corner of the glass, studs in front of the lens.
+		WorldToViewportPoint = function(self, position)
+			local rec = recOf(self)
+			local rel = (rec.props.CFrame or CFrame.identity):PointToObjectSpace(position)
+			local vp = rec.world.viewport
+			local depth = -rel.Z
+			local far = focalOf(rec) / math.max(math.abs(depth), 1e-3)
+			local x, y = vp.X / 2 + rel.X * far, vp.Y / 2 - rel.Y * far
+			return Vector3.new(x, y, depth), depth > 0 and x >= 0 and y >= 0 and x <= vp.X and y <= vp.Y
 		end,
 		WorldToScreenPoint = function(self, position)
 			return self:WorldToViewportPoint(position)
@@ -2005,7 +2017,8 @@ define("UserInputService", {
 	},
 	methods = {
 		GetMouseLocation = function(self)
-			return recOf(self).world.viewport / 2
+			local world = recOf(self).world
+			return world.input.mouse or world.viewport / 2
 		end,
 		GetLastInputType = function(self)
 			return recOf(self).world.input.lastType
@@ -2013,8 +2026,11 @@ define("UserInputService", {
 		GetConnectedGamepads = function(self)
 			return table.clone(recOf(self).world.input.gamepads)
 		end,
-		IsKeyDown = function()
-			return false
+		IsKeyDown = function(self, key)
+			return recOf(self).world.input.keys[key.Name] == true
+		end,
+		IsGamepadButtonDown = function(self, _pad, key)
+			return recOf(self).world.input.keys[key.Name] == true
 		end,
 		GetFocusedTextBox = function()
 			return nil
@@ -2305,7 +2321,14 @@ function RobloxMock.newWorld(options)
 	world.raycastResult = nil
 	world.muteAssets = {} -- [url] = true: this sound never loads
 	-- Input devices: a touch phone with no pad until a test plugs one in.
-	world.input = { lastType = Enum.UserInputType.Touch, gamepads = {}, actions = {}, bindCount = 0 }
+	world.input = {
+		lastType = Enum.UserInputType.Touch,
+		gamepads = {},
+		actions = {},
+		bindCount = 0,
+		keys = {},
+		mouse = nil,
+	}
 	world.sched = Scheduler.new(world)
 	world.layout = GuiLayout.new(world, records)
 	world.tweens = {} -- [record] = true while it plays

@@ -49,6 +49,7 @@ function Backdrop.new(steps: any)
 		LightInfluence = 0,
 		MaxDistance = math.huge,
 		ClipsDescendants = false,
+		Enabled = false, -- until it is painted
 		Size = UDim2.fromScale(WIDE, WIDE),
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	}, anchor)
@@ -89,6 +90,7 @@ end
 
 function Backdrop:Paint(look: any)
 	self._look = look
+	self._gui.Enabled = true
 	-- Along the panel, from straight up (0) over the horizon (0.5) to straight down (1), in its middle two thirds.
 	local function at(degrees: number): number
 		return 0.5 - degrees / 180 / (1.5 * WIDE / HIGH)

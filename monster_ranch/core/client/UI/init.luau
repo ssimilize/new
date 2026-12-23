@@ -18,6 +18,8 @@
 	Holding things
 	  UI.Card{}  UI.Panel{}  UI.Row{}  UI.Column{}  UI.Grid{}  UI.List{}  UI.Bar{}  UI.Ring{}  UI.Stars{}
 	  UI.Portrait{}  UI.Sticker{}
+	Fingers on the world (Touch.luau)
+	  UI.Touch{ At = pet, Do = fn, Hold = fn } -> stop    UI.Glass{ Down = fn, Move = fn, Up = fn } -> stop
 	Over everything
 	  UI.Ask{} -> id         UI.Toast(text or {})   UI.Tip(gui, text)   UI.Bubble{}   UI.Beside(gui, {})
 	Playing
@@ -41,6 +43,7 @@ local Paint = require(script.Paint)
 local Pictures = require(script.Pictures)
 local Say = require(script.Say)
 local Sticker = require(script.Sticker)
+local Touch = require(script.Touch)
 
 local UI = {
 	Skin = Env.World,
@@ -79,6 +82,8 @@ local UI = {
 	Tip = Overlay.Tip,
 	Bubble = Overlay.Bubble,
 	Beside = Overlay.Beside,
+	Touch = Touch.Thing,
+	Glass = Touch.Glass,
 	Hud = Hud,
 }
 
@@ -147,6 +152,13 @@ function UI.Attach(kernel: any)
 			ScreenInsets = Enum.ScreenInsets.None,
 			Parent = gui,
 		})
+		-- Pixels of the glass itself, unscaled: what lies on it follows things of the world.
+		local touch = Make("ScreenGui", {
+			Name = "Touch",
+			DisplayOrder = 5,
+			ScreenInsets = Enum.ScreenInsets.None,
+			Parent = gui,
+		})
 		Env.Layer = {
 			World = world,
 			Glass = dim, -- the whole screen, notch and all
@@ -156,6 +168,7 @@ function UI.Attach(kernel: any)
 		}
 		Hud.attach(Env.Layer.Hud)
 		Overlay.attach(dim)
+		Touch.attach(touch)
 	end)
 
 	kernel.Router.Layer = Env.Layer.Screens
@@ -165,6 +178,7 @@ function UI.Attach(kernel: any)
 	end)
 	kernel.Steps:Add(Motion.step, { name = "UI.Motion" })
 	kernel.Steps:Add(Paint.step, { name = "UI.Paint" })
+	kernel.Steps:Add(Touch.step, { name = "UI.Touch" })
 end
 
 return UI

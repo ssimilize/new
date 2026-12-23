@@ -106,7 +106,6 @@ local function use(harness, server, player)
 		lighting.LightingStyle = roblox.Enum.LightingStyle.Realistic
 		lighting.GlobalShadows, lighting.ShadowSoftness = true, 0.3
 	end
-	-- Without a look the painted sky of Core.Stage is a white wall at the origin.
 	local stage = kernel and kernel.Core.Stage
 	if stage and stage.World then
 		stage.World("toon", 0)
@@ -126,6 +125,7 @@ local function boot(options)
 		touch = options.touch,
 		localeId = options.localeId,
 		noBoot = options.noBoot,
+		clients = options.clients,
 	})
 	use(harness, server, player)
 	return harness, server, player
@@ -153,7 +153,8 @@ function s:Shot(label: string?)
 	table.insert(shots, shot)
 end
 
--- The real server and client of some systems: fn(clientHarness, testKernel, player).
+-- The real server and client of some systems: fn(clientHarness, testKernel, player). options.clients = { ids }: only
+-- the client halves of these.
 function s:Play(options, fn)
 	for _, problem in self.c:Problems() do
 		say("warn", problem)
