@@ -1,6 +1,7 @@
--- Comic City in one flight up, a picture every 1/15 of a second, small: what python tools/flashes.py counts.
+-- Comic City in one flight up (or home: HOME = true), a picture every 1/15 of a second, small: what tools/flashes.py counts.
 -- python tools/shot.py world_comic/flash --strip 0 --size 256x144 --scale 1 --out <folder>, then python tools/flashes.py <folder> 15
 local ID, PLACE, TOP = "comic", 3, 4.6
+local HOME = false
 
 return function(s)
 	local out, h, player = s:Play({
@@ -33,23 +34,44 @@ return function(s)
 		to = (plot * CFrame.new(38, 1, 2)).Position,
 		top = TOP,
 	})
-	Worlds:Begin(way, { opens = false })
-	local from, gate = way:Crossing(PLACE), way:Crossing(PLACE + 1)
-	local t, frame = from - 0.5, 1 / 30
-	Worlds:Climb(t)
-	local index = 0
-	while t < gate + 0.3 do
-		t += frame
-		index += 1
-		Worlds:Climb(t)
-		local at = way:Up(t)
-		local look = at.LookVector
-		local pitch = math.clamp(math.asin(look.Y), -math.rad(68), math.rad(52))
-		local aim = Vector3.new(look.X, 0, look.Z).Unit * math.cos(pitch) + Vector3.yAxis * math.sin(pitch)
-		s:Camera(CFrame.lookAt(at.Position - aim * 22, at.Position) * CFrame.new(0, -3, 0), 80)
+	local t, frame, index = 0, 1 / 30, 0
+	local function look(at: CFrame, up: number)
+		local ahead = at.LookVector
+		local pitch = math.clamp(math.asin(ahead.Y), -math.rad(68), math.rad(52))
+		local aim = Vector3.new(ahead.X, 0, ahead.Z).Unit * math.cos(pitch) + Vector3.yAxis * math.sin(pitch)
+		s:Camera(CFrame.lookAt(at.Position - aim * 22, at.Position) * CFrame.new(0, up, 0), 80)
 		s:Step(frame, frame)
+		index += 1
 		if index % 2 == 0 then
 			s:Shot(string.format("%.2f s", t))
 		end
+	end
+	Worlds:Begin(way, { opens = false })
+	if not HOME then
+		local gate = way:Crossing(PLACE + 1)
+		t = way:Crossing(PLACE) - 0.5
+		while t < gate + 0.3 do
+			t += frame
+			Worlds:Climb(t)
+			look(way:Up(t), -3)
+		end
+		return
+	end
+	for up = way.Climb - 1, way.Climb, 1 / 10 do
+		Worlds:Climb(up)
+		s:Camera(way:Up(up), 80)
+		s:Step(1 / 10, 1 / 10)
+	end
+	way:Rocket(PLACE + 0.95)
+	Worlds:Turn(way, 2)
+	local gate, broken = way:Falling(PLACE) :: number, false
+	while t < gate + 0.4 do
+		t += frame
+		if t >= gate and not broken then
+			broken = true
+			Stack:Burst(PLACE, way:Down(gate), false)
+		end
+		Worlds:Fall(t)
+		look(way:Down(t), 3)
 	end
 end
