@@ -243,7 +243,7 @@ local mobile = {
 }
 
 -- Something is there in the dark. Then somebody finds the switch.
-local LIGHT = -1.15
+local LIGHT = -0.9
 local AWAY = CFrame.new(0, -4000, 0)
 local dark = {
 	build = function(place: Any, _: Any, at: Any)
@@ -266,7 +266,7 @@ local dark = {
 			return
 		end
 		local data = at.data
-		noise(place, at, "boo", since, -2.6, "whoosh")
+		noise(place, at, "boo", since, -1.7, "whoosh")
 		noise(place, at, "click", since, LIGHT, "toggle")
 		noise(place, at, "hello", since, LIGHT + 0.3, "giggle")
 		local swing = CFrame.Angles(0, 0, 0.12 * math.sin(beat * math.pi / 2))
