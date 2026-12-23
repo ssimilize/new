@@ -123,7 +123,7 @@ function Fox.fur(Shape: Any, root: number, tips: { { number } }, options: any?):
 	for i = #tips, 1, -1 do
 		local tip, above = tips[i], tips[i - 1]
 		-- A tongue is fat below and hollow above, so it looks blown upwards.
-		table.insert(list, { tip[1] * 0.6, tip[2] - (tip.fat or 1.5) * 1.15 })
+		table.insert(list, { tip[1] * 0.6, tip[2] - (tip[3] or 1.5) * 1.15 })
 		table.insert(list, { tip[1], tip[2] })
 		if above then
 			table.insert(list, { math.min(tip[1], above[1]) * deep, (tip[2] * 0.55 + above[2] * 0.45) })
@@ -205,9 +205,9 @@ function Fox.head(Shape: Any, s: number, options: any?): (Any, Any, any)
 	-- Cheeks that end in fur: three soft tongues on each side, swept back as by wind.
 	for side = -1, 1, 2 do
 		local ruff = Fox.fur(Shape, 5.2 * s, {
-			{ 9.4 * s, 6.4 * s, fat = 1.8 * s },
-			{ 13.6 * s, 0.6 * s, fat = 2.2 * s },
-			{ 9.6 * s, -4.6 * s, fat = 1.8 * s },
+			{ 9.4 * s, 6.4 * s, 1.8 * s },
+			{ 13.6 * s, 0.6 * s, 2.2 * s },
+			{ 9.6 * s, -4.6 * s, 1.8 * s },
 		}, { thick = 2.2 * s, fine = if o.small then 1 else 2 }):Turn(0, 50, 0)
 		ruff:Split(function(x, y)
 			return -y - 1.2 * s + 0.12 * math.abs(x)

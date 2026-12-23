@@ -48,3 +48,5 @@ Pictures: `world_shrine/climb` and `/dive` (WHAT = one view), `/poster`, and she
 
 Only the costume changes, never the rules of the floor. The dream is worn on floor 2 or 3 and on the highest open one, never on the first.
 Texts: "BOOM!" (the sound word of a Japanese drum made two strangers name one particular game), "HELLO, LITTLE ONE.", "PAWS UP!" (`src/shared/Text.luau`, Spanish and Portuguese with them).
+
+**Flashes:** at most three a second, none with reduced motion (`Calm` in `Ceiling`): spec `flash`.

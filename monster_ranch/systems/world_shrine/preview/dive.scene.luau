@@ -23,6 +23,7 @@ return function(s)
 	s.Core.Stage.World(ID, 0)
 	s:Step(0.1)
 	Kit:Ready(Kit:Names(ID), 100)
+	Kit:Ready(Kit:Names("toon"), 100) -- the land goes on into the haze; half built it was a green slab with an edge
 	s:Step(3)
 	if s.PaintedSky then
 		s:PaintedSky()

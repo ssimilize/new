@@ -12,7 +12,6 @@ local function rgb(hex: number): Color3
 	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
 end
 
-local WHITE = Color3.new(1, 1, 1)
 local NIGHT, DEEP = rgb(0x1A2370), rgb(0x2B3FA6)
 local VIOLET, ROSE, PEACH = rgb(0x8A62CF), rgb(0xFF86AE), rgb(0xFFCFA0)
 -- A cloud from its cold side to its edge in the light.

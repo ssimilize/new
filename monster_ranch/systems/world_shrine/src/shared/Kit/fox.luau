@@ -152,8 +152,8 @@ return Skin.matte({
 					local long = 9 + 6.5 * low - layer * 1.5
 					local fur = Fox
 						.fur(Shape, 4.4, {
-							{ long * 0.8, 3.6, fat = 1.6 },
-							{ long, -2.4, fat = 2 },
+							{ long * 0.8, 3.6, 1.6 },
+							{ long, -2.4, 2 },
 						}, {
 							thick = 1.7,
 							fine = 1,
@@ -223,8 +223,7 @@ return Skin.matte({
 			return -y - 11 - 1.1 * sin(math.atan2(z, x) * 3)
 		end, Feast.LACQUER)
 		leg:Add(
-			Fox.fur(Shape, 2.6, { { 6.4, 2.6, fat = 1.2 }, { 5.4, -1.6, fat = 1.2 } }, { thick = 1.1 })
-				:Turn(0, 90, 0),
+			Fox.fur(Shape, 2.6, { { 6.4, 2.6, 1.2 }, { 5.4, -1.6, 1.2 } }, { thick = 1.1 }):Turn(0, 90, 0),
 			0,
 			-6.6,
 			-3

@@ -15,6 +15,9 @@ local BLOSSOM = Color3.fromRGB(255, 158, 196)
 local WATER = Color3.fromRGB(150, 232, 255)
 
 local Ceiling = {}
+Ceiling.Calm = function(): boolean -- init.luau: reduced motion, then nothing flashes
+	return false
+end
 
 local function spot(place: Any, tile: Any): CFrame
 	return place:At(0, tile.angle + (place.Data.turn or 0), tile.radius, tile.dy)
@@ -123,9 +126,11 @@ function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 	place:Put("shrine/splash", CFrame.new(at) * CFrame.new(0, -16, 0), { scale = 1.25, shadow = false })
 	local fx = place.Stage.Fx
 	local size = if up then 5 else 2.5
-	fx:Burst("splash", cframe.Position, { colour = WATER, size = size })
+	if not Ceiling.Calm() then
+		fx:Burst("splash", cframe.Position, { colour = WATER, size = size })
+		fx:Wave(cframe.Position, { size = 5, normal = if up then Vector3.yAxis else -Vector3.yAxis })
+	end
 	fx:Burst("petals", cframe.Position, { colour = BLOSSOM, size = size })
-	fx:Wave(cframe.Position, { size = 5, normal = if up then Vector3.yAxis else -Vector3.yAxis })
 end
 
 function Ceiling.Step(place: Any, beat: number)
