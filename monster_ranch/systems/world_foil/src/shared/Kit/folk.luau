@@ -133,18 +133,18 @@ return {
 	-- An elephant with ears like sails: that is how it flies. 12 high.
 	["foil/elephant"] = function(make)
 		local Shape = make.Shape
-		local one = Shape.ball(Vector3.new(8.6, 8.2, 10), 3):Paint(Tin.CYAN):Move(0, 5.6, -2)
+		local one = Shape.ball(Vector3.new(8.6, 8.2, 10), 3):Paint(Tin.SKY):Move(0, 5.6, -2)
 		legs(
 			Shape,
 			one,
 			{ { 2.3, 4, 0.8 }, { -2.3, 4, 0.8 }, { 2.3, 4, -4.6 }, { -2.3, 4, -4.6 } },
 			1.7,
-			Tin.CYAN
+			Tin.SKY
 		)
-		local top, face = head(Shape, 6.6, Tin.CYAN, nil, { mouth = "smile" })
+		local top, face = head(Shape, 6.6, Tin.SKY, nil, { mouth = "smile" })
 		top:Add(Shape.tube({ { 0, -0.6, 2.8 }, { 0, -2.6, 5 }, { 0, -1.6, 7.6 }, { 0, 1.6, 8 } }, function(t)
 			return 1.25 - 0.6 * t
-		end, { sides = 7, smooth = 2, colour = Tin.CYAN }))
+		end, { sides = 7, smooth = 2, colour = Tin.SKY }))
 		for side = -1, 1, 2 do
 			top:Add(
 				Shape.slab(Shape.Outline.circle(4.4, 10), 0.4, { puff = 0.9, rings = 1, colour = 0xFF8FC8 })
@@ -194,129 +194,6 @@ return {
 		return Tin.with(make, Tin.sheen(make, one), face:Move(0, 8.6, 0.4))
 	end,
 
-	-- An octopus that holds eight lamps and does not know why. Hangs: its head at 0, its arms to -14.
-	["foil/octopus"] = function(make)
-		local Shape = make.Shape
-		local top, face = head(Shape, 10, Tin.VIOLET, nil, { mouth = "o", mood = "wide", look = { 0, -0.6 } })
-		local lamps = {}
-		for i = 0, 7 do
-			local a = (i + 0.5) / 8 * 2 * math.pi
-			local x, z = math.cos(a), math.sin(a)
-			top:Add(Shape.tube({
-				{ x * 2.6, -3, z * 2.6 },
-				{ x * 5.6, -7, z * 5.6 },
-				{ x * 5, -11, z * 5 },
-				{ x * 7.4, -13, z * 7.4 },
-			}, function(t)
-				return 1.3 - 0.8 * t
-			end, { sides = 5, smooth = 1, colour = if i % 2 == 0 then Tin.VIOLET else Tin.PINK }))
-			lamps[i + 1] = { x * 7.8, -14, z * 7.8 }
-		end
-		return Tin.with(
-			make,
-			Tin.sheen(make, top),
-			face,
-			Tin.lamps(Shape, lamps, 1.9, { Tin.WARM, 0x9DF1FF, 0xFF8AD0, 0xB6FF8A })
-		)
-	end,
-
-	-- A mouse in a teacup that has been going round since this morning. The saucer has a star below. 16 across, stands at 0.
-	["foil/teacup"] = function(make)
-		local Shape = make.Shape
-		local cup = Shape.lathe({
-			{ 0, 0.6 },
-			{ 3, 0.6 },
-			{ 4, 0 },
-			{ 8, 1.6 },
-			{ 4.4, 1.6 },
-			{ 6.6, 4 },
-			{ 7.2, 8 },
-			{ 6.4, 8 },
-			{ 5.6, 5 },
-			{ 0, 5 },
-		}, { sides = 18, colour = 0xFFFFFF, soft = 45 })
-		cup:Split(function(_, y)
-			return 1 - math.abs(y - 6)
-		end, 0xC9A8FF)
-		cup:Add(
-			Shape.tube(
-				{ { 6.6, 6.6, 0 }, { 9.6, 6.4, 0 }, { 9, 3.4, 0 }, { 6, 3, 0 } },
-				0.6,
-				{ sides = 5, smooth = 2, colour = 0xFFFFFF }
-			)
-		)
-		cup:Add(
-			Shape.slab(Shape.Outline.star(5, 3.6, 1.8), 0.4, { colour = Tin.GOLD }):Turn(90, 0, 0),
-			0,
-			0.2,
-			0
-		)
-		local top, face =
-			head(Shape, 6.4, 0xC9C2EE, 0xFFFFFF, { mouth = "laugh", mood = "wide", look = { 0.4, 0.5 } })
-		for side = -1, 1, 2 do
-			top:Add(Shape.ball(Vector3.new(3.8, 3.8, 1.4), 2):Paint(0xFF9ACB), side * 3, 3, -0.4)
-			cup:Add(
-				Tin.sausage(
-					Shape,
-					{ side * 3, 7.4, 2 },
-					{ side * 6, 12, 2.6 },
-					0.7,
-					0xC9C2EE,
-					{ sides = 5, smooth = 1 }
-				)
-			)
-		end
-		cup:Add(top, 0, 9.6, 0)
-		return Tin.with(make, Tin.sheen(make, cup, { soft = 60 }), face:Move(0, 9.6, 0))
-	end,
-
-	-- The goldfish from the raffle, still in its bag. It is as big as a bus and very proud. Hangs at the knot.
-	["foil/goldfish"] = function(make)
-		local Shape = make.Shape
-		local fish = Shape.ball(Vector3.new(6.4, 6.6, 9), 3):Paint(Tin.ORANGE)
-		local face = Shape.new()
-		for side = -1, 1, 2 do
-			face:Add(
-				Tin.eye(Shape, 2.1, side, { mood = "wide", look = { side * 0.5, 0 } }):Turn(0, side * 52, 0),
-				side * 2.45,
-				0.9,
-				3
-			)
-			fish:Add(
-				Shape.slab(Shape.Outline.leaf(5, 2.8, 5), 0.3, { puff = 0.3, rings = 1, colour = Tin.GOLD })
-					:Turn(0, side * 60, side * 60),
-				side * 3.4,
-				-1.6,
-				0.4
-			)
-		end
-		face:Add(Tin.disc(Shape, 1.2, 1.5, Tin.INK, 8), 0, -0.6, 4.62)
-		fish:Add(
-			Shape.slab(Shape.Outline.heart(7, 12), 0.3, { puff = 0.5, rings = 1, colour = Tin.GOLD })
-				:Turn(0, 90, -90),
-			0,
-			0.4,
-			-6.6
-		)
-		fish:Move(0, -13, 0)
-		local bag = Shape.lathe({
-			{ 2.6, 1.6 },
-			{ 0.8, -0.6 },
-			{ 3.6, -4 },
-			{ 7.6, -11 },
-			{ 7, -17.4 },
-			{ 3.6, -20 },
-			{ 0, -20.4 },
-		}, { sides = 14, smooth = 1, colour = 0xBDF3FF })
-		bag:Soft(180)
-		local pieces = Tin.with(make, Tin.sheen(make, fish), face:Move(0, -13, 0))
-		table.insert(
-			pieces,
-			make.Craft.piece(bag, "SmoothPlastic", { transparency = 0.66, reflectance = 0.2 })
-		)
-		return pieces
-	end,
-
 	-- A lion with a mane like a rosette beats the drum of the fair. 14 high.
 	["foil/lion"] = function(make)
 		local Shape = make.Shape
@@ -331,7 +208,7 @@ return {
 		one:Add(top, 0, 10, 0)
 		local drum = Shape.lathe(
 			{ { 0, 2 }, { 4.4, 2 }, { 4.8, 1.6 }, { 4.8, -1.6 }, { 4.4, -2 }, { 0, -2 } },
-			{ sides = 14, colour = Tin.VIOLET, soft = 40 }
+			{ sides = 14, colour = Tin.BLUE, soft = 40 }
 		)
 		drum:Paint(0xFFF6E0, function(_, y, _, _, ny)
 			return ny > 0.8 and y > 1.8
@@ -358,37 +235,5 @@ return {
 			one:Add(Shape.ball(1.5, 1):Soft(180):Paint(Tin.PINK), side * 2.4, 9 - side, 6)
 		end
 		return Tin.with(make, Tin.sheen(make, one, { soft = 60 }), face:Move(0, 10, 0))
-	end,
-
-	-- A moth with a lamp for a belly: at a fair they never find any peace. 12 across.
-	["foil/moth"] = function(make)
-		local Shape = make.Shape
-		local top, face = head(Shape, 3.6, 0xFFE9B0, nil, { mood = "wide" })
-		for side = -1, 1, 2 do
-			local wing = Shape.slab(
-				Shape.Outline.smooth(
-					{ { 0, -1 }, { 4, -3.4 }, { 5.4, -0.6 }, { 7, 4 }, { 2.6, 3 }, { 0, 1 } },
-					1
-				),
-				0.2,
-				{ puff = 0.35, rings = 1, colour = Tin.PINK }
-			)
-			wing:Split(function(x, y)
-				return 1.4 - math.sqrt((x - 4.6) ^ 2 + (y - 1.2) ^ 2)
-			end, Tin.GOLD)
-			if side < 0 then
-				wing:Mirror("x")
-			end
-			top:Add(wing:Turn(0, side * 18, 0), side * 1, -1.8, -1.4)
-			top:Add(
-				Shape.tube(
-					{ { side * 0.6, 1.5, 0 }, { side * 1.5, 3.4, 0.4 } },
-					0.16,
-					{ sides = 3, colour = Tin.VIOLET }
-				):Minor()
-			)
-		end
-		local lamp = Shape.ball(Vector3.new(2.6, 4, 2.6), 2):Paint(Tin.WARM):Move(0, -3.4, -0.6)
-		return Tin.with(make, Tin.sheen(make, top, { soft = 60 }), face, lamp)
 	end,
 }

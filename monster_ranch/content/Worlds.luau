@@ -124,10 +124,10 @@ local List: { World } = {
 		star = 19,
 		hazard = "balloon",
 		sky = {
-			top = rgb(0x170F4A),
-			horizon = rgb(0xC22F92),
-			haze = rgb(0xFF8A5C),
-			sun = rgb(0xFFD6F0),
+			top = rgb(0x0A1246),
+			horizon = rgb(0x2C3FA6),
+			haze = rgb(0x1D2A7C),
+			sun = rgb(0xE4EEFF),
 			night = 0.7,
 		},
 		colours = {

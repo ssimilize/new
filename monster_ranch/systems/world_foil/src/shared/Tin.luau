@@ -7,8 +7,10 @@ type Any = any
 
 local Tin = {}
 
-Tin.GOLD, Tin.PINK, Tin.SILVER, Tin.CYAN = 0xFFD35A, 0xFF3FA4, 0xE6EEF9, 0x35E0FF
-Tin.VIOLET, Tin.LIME, Tin.ORANGE, Tin.RED = 0xA566FF, 0x7CF26B, 0xFF9340, 0xFF4B5C
+-- Few colours, so that the night stays a night: gold and cream for what was built, two blues for what lies in shadow, pink
+-- only for whoever is alive.
+Tin.GOLD, Tin.CREAM, Tin.PINK, Tin.SILVER = 0xFFC537, 0xFFF4DE, 0xFF4FA8, 0xE6EEF9
+Tin.SKY, Tin.BLUE, Tin.ORANGE, Tin.RED = 0xA9C6FF, 0x6E8BFF, 0xFFA63A, 0xFF5470
 Tin.INK, Tin.WARM = 0x1A0F42, 0xFFF1B8
 
 -- A flat disc that faces +z.
@@ -208,7 +210,7 @@ end
 
 -- Lamps on points, all in one shape (one part). Kept small: 20 triangles each.
 function Tin.lamps(Shape: Any, points: { { number } }, size: number, colours: { any }): Any
-	local bulb = Shape.ball(size, 1):Soft(180)
+	local bulb = Shape.ball(size, if size < 3 then 0 else 1):Soft(180) -- small ones are only a point of light
 	local out = Shape.new()
 	for i, p in points do
 		out:Add(bulb:Clone():Paint(colours[(i - 1) % #colours + 1]), p[1], p[2], p[3])
@@ -247,9 +249,9 @@ function Tin.sheen(make: Any, shape: Any, more: any?): any
 			found = if r > 230
 					and g > 130
 					and b < 130
-				then 0xFFA02E
-				elseif g > r + 40 and g > b then 0x0E8C8C
-				else 0x5A1E9C
+				then 0xFF8A2E
+				elseif b > r + 40 then 0x24308C
+				else 0x7A2A9C
 			shades[colour] = found
 		end
 		return found
@@ -262,9 +264,10 @@ function Tin.sheen(make: Any, shape: Any, more: any?): any
 		elseif up > -0.35 then
 			return mix(colour, shade(colour), 0.34 * math.clamp((0.25 - up) / 0.6, 0, 1))
 		end
-		return mix(mix(colour, shade(colour), 0.34), 0xFFE2BC, 0.5 * math.clamp((-0.35 - up) / 0.65, 0, 1))
+		return mix(mix(colour, shade(colour), 0.34), 0xFFD2C4, 0.34 * math.clamp((-0.35 - up) / 0.65, 0, 1))
 	end)
-	return { make.Craft.piece(shape, "Foil", { reflectance = 0.14 }) }
+	-- Large folds, as on something blown up tight; small ones would be a thing crumpled by hand.
+	return { make.Craft.piece(shape, "Foil", { reflectance = 0.14, grain = o.grain or 2.8 }) }
 end
 
 -- A window of light on a skin: an oval and a dot. Goes to the prints, not into the skin.

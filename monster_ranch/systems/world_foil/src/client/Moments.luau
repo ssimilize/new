@@ -52,7 +52,7 @@ local wheel = {
 		data.wheel = place:Put("foil/wheel", data.hub, { shadow = false })
 		data.cabins = {}
 		local names = { "foil/head_cat", "foil/head_bear", "foil/head_bunny" }
-		for index = 1, 9 do
+		for index = 1, 6 do
 			data.cabins[index] = place:Put(names[index % 3 + 1], data.hub, { shadow = false, scale = 0.85 })
 		end
 		-- The cabins look at whoever comes.
@@ -172,7 +172,7 @@ local train = {
 			data.cars[index] = place:Put("foil/car", at.cframe, {
 				shadow = false,
 				scale = 1.1,
-				colour = colour(({ 0xFF7ABF, 0x62DCFF, 0xFFD25A, 0xA2F47E, 0xC39BFF })[index]),
+				colour = colour(({ 0xFF6FB8, 0xFFD25A, 0xA9C6FF, 0xFFF4DE, 0xFF6FB8 })[index]),
 			})
 		end
 	end,
@@ -225,9 +225,7 @@ local parade = {
 		data.diva = place:Put("foil/diva", at.cframe, { shadow = false, scale = DIVA })
 		data.jaw = place:Put("foil/diva_jaw", at.cframe, { shadow = false, scale = DIVA })
 		data.band = {}
-		for index, name in
-			{ "foil/lion", "foil/octopus", "foil/lion", "foil/moth", "foil/lion", "foil/heart" }
-		do
+		for index, name in { "foil/lion", "foil/dog", "foil/lion", "foil/elephant" } do
 			data.band[index] = place:Put(name, at.cframe, { shadow = false, scale = 1.35 })
 		end
 	end,
@@ -279,7 +277,7 @@ local ball = {
 		for side = -1, 1, 2 do
 			place:Clear(data.frame * V(side * 62, 0, 0), 66)
 		end
-		data.halves, data.guests, data.beams = {}, {}, {}
+		data.halves, data.guests = {}, {}
 		for index = 1, 2 do
 			data.halves[index] = place:Put("foil/ball", data.frame, { shadow = false })
 			for k, name in GUESTS do
@@ -289,12 +287,6 @@ local ball = {
 					a = k / 3 * TAU + index,
 				})
 			end
-		end
-		for index = 1, place:Few(6) do
-			data.beams[index] = place:Put("foil/beam", data.frame, {
-				shadow = false,
-				colour = colour(({ 0xFF8AD0, 0x9DF1FF, 0xFFE27A, 0xC9A0FF })[index % 4 + 1]),
-			})
 		end
 	end,
 	step = function(place: Any, at: Any, since: number, beat: number)
@@ -325,16 +317,6 @@ local ball = {
 					)
 				end
 			end
-		end
-		for index, beam in data.beams do
-			local a = index / #data.beams * TAU + beat * 0.22
-			local lean = 0.5 + 0.35 * math.sin(beat * 0.4 + index * 2)
-			beam:PivotTo(
-				data.frame
-					* CFrame.Angles(0, 0, a)
-					* CFrame.new(0, 48 + 20 * open, 0)
-					* CFrame.Angles(-math.pi / 2 - lean, 0, 0)
-			)
 		end
 	end,
 }

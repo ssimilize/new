@@ -1,10 +1,13 @@
 --[[
 	Foil Fair: a fair at night, blown up and full of light. What a pack is: core/client/World/README.md.
 
-	The rule of this world: **the whole tower measures you.** It is a high striker, 600 studs high. Its puck races up beside the
-	flyer, and when somebody breaks through the floor above, it hits the bell. And everything here is full of air: a balloon
-	animal that gets a fright (somebody too near, or a cross balloon that was bumped into) lets go and shoots away like
-	any balloon does.
+	The rule of this world: **the whole tower measures you.** It is a high striker, 600 studs high. Its weights are three heads as
+	big as town halls (a bunny, a cat, a bear), its puck races up beside the flyer and hops over them, and when somebody breaks
+	through the floor above, it hits the bell. And everything here is full of air: a balloon animal that gets a fright
+	(somebody too near, or a cross balloon that was bumped into) lets go and shoots away like any balloon does.
+
+	At each height stands one island, and far behind it one large thing. Never more than twelve things in the picture: the sky is
+	the inside of a balloon at night (Stage/Sky/Painters/foil), and it has to be seen (tests/crowd.spec).
 ]]
 
 local Ceiling = require(script.Parent.Ceiling)
@@ -23,7 +26,9 @@ local GONE, BACK = 2.6, 9 -- seconds in the air, until it dares to come home
 local function colour(hex: number): Color3
 	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
 end
-local TONES = { 0xFFFFFF, 0xFF9AD6, 0x8FE6FF, 0xFFE07A }
+-- The weights: where their middles hang, as studs over the floor, and how large one is.
+local KING, KINGS = 1.4, { { "foil/king_bunny", 112 }, { "foil/king_cat", 296 }, { "foil/king_bear", 440 } }
+local ROUND, TALL = 47 * KING + 6, 36 * KING + 16 -- what the puck has to get over
 
 local function tower(place: Any)
 	place:Put("foil/foot", place:At(0, 0.5, 0), { shadow = false })
@@ -34,15 +39,13 @@ local function tower(place: Any)
 			{ scale = 1.02, shadow = false }
 		)
 	end
-	local names = { "foil/head_cat", "foil/head_bear", "foil/head_bunny" }
-	for index = 1, 6 do
-		local cframe = place:At(0.03 + index * 0.125, index * 0.382, 25)
-		local thing, life = place:Put(names[index % 3 + 1], cframe, {
-			scale = 1.15 + 0.12 * (index % 2),
+	for index, king in KINGS do
+		local thing, life = place:Put(king[1], place:At(0, index * 0.29 + 0.1, 0, king[2]), {
+			scale = KING,
 			shadow = false,
-			live = { breathe = 0.03, period = 2, far = 700 },
+			live = { breathe = 0.012, period = 4, phase = index * 0.618 % 1, far = 800 },
 		})
-		place:Watch(thing, { life = life, near = 420, turn = 4, hop = 5, tilt = 0.5 })
+		place:Watch(thing, { life = life, near = 420, turn = 3, hop = 0 })
 	end
 	local data = place.Data
 	data.puck = place:Put("foil/puck", place:At(0, 0, 0, LOW), { shadow = false })
@@ -73,22 +76,21 @@ local AIR = { "foil/dog", "foil/elephant", "foil/bunny", "foil/giraffe" }
 
 local here: Any = nil -- the place somebody is in, for Bump
 
+-- One island for each hundred and fifty studs of height, on the side the one below it is not: a tent with its drummer, or a
+-- chain carousel. And beside the way, on strings that are not very well tied, the animals.
 local function near(place: Any)
 	local rng = place.Rng
-	local count = place:Few(9)
 	place.Data.loose = {}
 	place:Own(function()
 		if here == place then
 			here = nil
 		end
 	end)
+	local count = place:Few(math.floor(place.Height / 150))
 	for index = 1, count do
-		local size = rng:Float(0.85, 1.2)
-		local share, angle = 0.1 + (index - 0.5) / count * 0.82, index * 0.382 + 0.08
-		local radius = rng:Float(104, 150)
-		local cframe = place:At(share, angle, radius)
-		local kind = index % 5
-		if kind == 1 then
+		local size = rng:Float(1.05, 1.3)
+		local cframe = place:At(0.1 + (index - 0.5) / count * 0.82, index * 0.382 + 0.08, rng:Float(118, 146))
+		if index % 2 == 1 then
 			place:Put("foil/isle_tent", cframe, { scale = size, live = { bob = 1.5, period = 9 } })
 			guest(
 				place,
@@ -97,116 +99,42 @@ local function near(place: Any)
 				size,
 				{ hop = 1.6, period = 1 }
 			)
-		elseif kind == 2 then
-			guest(place, "foil/popcorn", cframe, 1.1 * size, { hop = 2, period = 2 })
-			place:Put(
-				"foil/garland",
-				cframe * CFrame.new(0, 38, 0),
-				{ scale = 0.8, live = { swing = 4, period = 6 } }
-			)
-		elseif kind == 3 then
+		else
 			place:Put(
 				"foil/swing",
 				cframe * CFrame.new(0, 14, 0),
 				{ scale = size, live = { spin = 1, period = 8, far = 500 } }
 			)
-			place:Put(
-				"foil/moth",
-				cframe * CFrame.new(0, 40, 4),
-				{ scale = 1.3, live = { drift = 9, bob = 3, period = 5 } }
-			)
-		elseif kind == 4 then
-			guest(place, "foil/gallery", cframe, 0.9 * size)
-		else
-			for k = 0, 2 do
-				local a = k / 3 * TAU
-				place:Put(
-					"foil/teacup",
-					cframe * CFrame.new(math.cos(a) * 12, 3 * math.sin(a * 2), math.sin(a) * 12),
-					{
-						scale = 1.15,
-						colour = colour(TONES[k + 2]),
-						live = { spin = if k == 1 then -1 else 1, bob = 2, period = 4 },
-					}
-				)
-			end
 		end
-		-- And beside it, on a string that is not very well tied, an animal.
+	end
+	for index = 1, place:Few(6) do
 		loose(
 			place,
 			AIR[index % 4 + 1],
-			place:At(share + 0.05, angle + 0.055, rng:Float(150, 172))
+			place:At(0.06 + index * 0.13, index * 0.382 + 0.27, rng:Float(146, 172))
 				* CFrame.Angles(0, rng:Float(-0.5, 0.5), 0),
-			rng:Float(1, 1.35)
-		)
-	end
-	-- Under the tent roofs hang those with too many arms.
-	for index = 1, place:Few(3) do
-		guest(
-			place,
-			"foil/octopus",
-			place:At(0.18 + index * 0.24, index * 0.31, 100),
-			1.4,
-			{ swing = 5, bob = 3, period = 6 }
+			rng:Float(1.3, 1.7)
 		)
 	end
 end
 
+-- Large and far: a blimp that has eaten too much, a heart with an arrow in it, by turns. Two streets of lamps.
 local function far(place: Any)
 	local rng = place.Rng
-	local count = place:Few(11)
+	local count = place:Few(4)
 	for index = 1, count do
-		local share, angle = 0.05 + (index - 0.5) / count * 0.9, index * 0.382 + 0.27
-		local kind = index % 6
-		local size = rng:Float(1.6, 2.3)
-		local radius = 318 + 22 * size + rng:Float(0, 40)
-		local cframe = place:At(share, angle, radius)
-		if kind == 1 then
-			place:Put(
-				"foil/isle_tent",
-				cframe,
-				{ scale = size, shadow = false, live = { bob = 2, period = 13, far = 900 } }
-			)
-		elseif kind == 2 then
-			guest(place, "foil/blimp", cframe, 1.5, { bob = 6, drift = 8, period = 20, far = 900 })
-		elseif kind == 3 then
-			place:Put(
-				"foil/swing",
-				cframe,
-				{ scale = size, shadow = false, live = { spin = -1, period = 12, far = 900 } }
-			)
-		elseif kind == 4 then
-			guest(place, "foil/heart", cframe, 1.7, { breathe = 0.08, period = 1, far = 900 })
-		elseif kind == 5 then
-			guest(
-				place,
-				"foil/goldfish",
-				cframe * CFrame.new(0, 20, 0),
-				2.4,
-				{ swing = 6, period = 5, far = 900 }
-			)
+		local cframe =
+			place:At(0.08 + (index - 0.5) / count * 0.84, index * 0.382 + 0.45, 350 + rng:Float(0, 60))
+		if index % 2 == 1 then
+			guest(place, "foil/blimp", cframe, 1.9, { bob = 6, drift = 8, period = 20, far = 900 })
 		else
-			guest(place, "foil/popcorn", cframe, size, { hop = 3, period = 2, far = 900 })
+			guest(place, "foil/heart", cframe, 2, { breathe = 0.08, period = 1, far = 900 })
 		end
 	end
-	for index = 1, place:Few(8) do
-		local inside = index % 3 == 0
-		local cframe = place:At(
-			0.04 + index * 0.115,
-			index * 0.618,
-			if inside then rng:Float(80, 140) else 330 + rng:Float(0, 70)
-		)
-		place:Put("foil/floss", cframe, {
-			scale = if inside then rng:Float(0.7, 1) else rng:Float(1.5, 2.6),
-			shadow = false,
-			live = { drift = 6, bob = 2, breathe = 0.03, period = 16, far = 900 },
-		})
-	end
-	-- Streets of lamps from booth to booth.
-	for index = 1, place:Few(5) do
+	for index = 1, place:Few(2) do
 		place:Put(
 			"foil/garland",
-			place:At(0.08 + index * 0.14, index * 0.382 + 0.44, 322)
+			place:At(0.02 + index * 0.34, index * 0.382 + 0.1, 322)
 				* CFrame.Angles(0, rng:Float(-0.4, 0.4), 0),
 			{ scale = 1.7, shadow = false, live = { swing = 3, period = 8, far = 900 } }
 		)
@@ -237,8 +165,22 @@ local function strike(place: Any, dt: number)
 	data.puckAt += (wish - data.puckAt) * (1 - math.exp(-9 * dt))
 	local yaw = math.atan2(eye.X, eye.Z)
 	data.puckYaw += ((yaw - data.puckYaw + math.pi) % TAU - math.pi) * (1 - math.exp(-6 * dt))
+	-- It rides beside the flyer's side of the mast, and where a weight is in its way, over that one's ear.
+	local out = 26
+	for _, king in KINGS do
+		local off = (data.puckAt - king[2]) / TALL
+		if math.abs(off) < 1 then
+			out = math.max(out, 26 + (ROUND - 14) * math.sqrt(1 - off * off))
+		end
+	end
+	data.puckOut = (data.puckOut or out) + (out - (data.puckOut or out)) * (1 - math.exp(-12 * dt))
 	local floor = CFrame.new(0, place.Floor, 0) * CFrame.Angles(0, data.puckYaw, 0)
-	data.puck:PivotTo(floor * CFrame.new(0, data.puckAt, 0))
+	data.puck:PivotTo(
+		floor
+			* CFrame.Angles(0, 0.75, 0)
+			* CFrame.new(0, data.puckAt, data.puckOut)
+			* CFrame.Angles(0, -0.5, 0.12 * math.sin(data.clock * 5))
+	)
 	local swing = if since < 6 then 0.34 * math.sin(since * 9) * math.exp(-since * 0.7) else 0
 	data.bell:PivotTo(floor * CFrame.new(0, BELL, 0) * CFrame.Angles(swing, 0, swing * 0.4))
 end

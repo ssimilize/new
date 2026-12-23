@@ -613,12 +613,15 @@ function Craft.foil(shape: Any, options: any): { Piece }
 			local up = look(x, y, z, nx, ny)
 			local full = Colour.rich(colour, 0.2)
 			local band = math.exp(-((up + 0.16) / 0.2) ^ 2)
-			local r, _, b = Colour.split(full)
+			local r, g, b = Colour.split(full)
+			local gild = math.clamp((math.min(r, g) - b) / 140, 0, 1)
 			local under = Colour.mix(Colour.dark(full, 0.5, math.clamp((r - b) / 170, 0, 1)), deep, 0.15)
 			if up > -0.16 then
 				full = Colour.mix(full, sky, 0.62 * math.clamp((up - 0.25) / 0.75, 0, 1) ^ 1.6)
 			else
 				full = Colour.strong(full, 0.18 * math.clamp(-up, 0, 1))
+				-- Gold from below is orange: in the blue light of the shade yellow turns green.
+				full = Colour.mix(full, 0xFF7A1E, 0.4 * gild * math.clamp((-0.1 - up) / 0.4, 0, 1))
 			end
 			return Colour.mix(full, under, 0.42 * band)
 		end)
@@ -630,33 +633,33 @@ function Craft.foil(shape: Any, options: any): { Piece }
 		if count < 6 then
 			continue
 		end
+		-- The welded edge: a flat hem with a front and a back, crimped a little. Both sides are lit softly: as a ribbon
+		-- with hard folds every second triangle of it turned from the light and looked brown.
 		local before, first
+		local function band(a: any, b: any)
+			extra:Quad(a[1], a[3], b[3], b[1], 0xFFFFFF, -1, 0)
+			extra:Quad(a[2], b[2], b[3], a[3], 0xF1ECFA, -1, 0)
+		end
 		for i, at in steps do
-			-- The welded edge stands out from the seam and is pinched to and fro.
-			local side = if i % 2 == 0 then 1 else -1
 			local bx, by, bz =
 				at[5] * at[9] - at[6] * at[8], at[6] * at[7] - at[4] * at[9], at[4] * at[8] - at[5] * at[7]
-			local wide = rim * (1 + 0.18 * math.sin(i * 1.9))
-			local fold = rim * 0.2 * side
-			local inner =
-				extra:Vertex(at[1] - at[4] * rim * 0.4, at[2] - at[5] * rim * 0.4, at[3] - at[6] * rim * 0.4)
-			local outer = extra:Vertex(
-				at[1] + at[4] * wide + bx * fold,
-				at[2] + at[5] * wide + by * fold,
-				at[3] + at[6] * wide + bz * fold
-			)
-			local here = { inner, outer, side }
+			local function corner(out: number, across: number): number
+				return extra:Vertex(
+					at[1] + (at[4] * out + bx * across) * rim,
+					at[2] + (at[5] * out + by * across) * rim,
+					at[3] + (at[6] * out + bz * across) * rim
+				)
+			end
+			local crimp = if i % 2 == 0 then 0.07 else -0.07
+			local here = { corner(-0.4, 0.34), corner(-0.4, -0.34), corner(1, crimp) }
 			if before then
-				local colour = if side > 0 then 0xFFFFFF else 0xB9A8D8
-				extra:Quad(before[1], here[1], here[2], before[2], colour, 1, 0)
-				extra:Quad(before[1], before[2], here[2], here[1], colour, 1, 0)
+				band(before, here)
 			end
 			first = first or here
 			before = here
 		end
 		if loop.closed and before then
-			extra:Quad(before[1], first[1], first[2], before[2], 0xFFFFFF, 1, 0)
-			extra:Quad(before[1], before[2], first[2], first[1], 0xFFFFFF, 1, 0)
+			band(before, first)
 		end
 		if options.bulbs then
 			for _, at in Shape.along(loop, unit * options.bulbs * 2.6) do

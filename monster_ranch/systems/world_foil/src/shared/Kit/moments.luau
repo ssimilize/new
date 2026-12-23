@@ -3,53 +3,66 @@ local Tin = require(script.Parent.Parent.Tin)
 
 return {
 	-- The big wheel without its cabins (those are foil/head_*): rim 88, six spokes, the gaps between them 54 wide on the way.
+	-- All of it is one long balloon, bent: round everywhere.
 	["foil/wheel"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
 			local wheel, lamps = Shape.new(), {}
 			for i, z in { -5, 5 } do
-				wheel:Add(
-					Shape.tube(
-						Tin.ring(30, function()
-							return 88, z
-						end),
-						1.5,
-						{ closed = true, sides = 4, colour = if i == 1 then Tin.VIOLET else Tin.PINK }
-					)
-				)
+				wheel:Add(Shape.tube(
+					Tin.ring(26, function()
+						return 88, z
+					end),
+					2.6,
+					{
+						closed = true,
+						sides = 6,
+						colour = if i == 1 then Tin.BLUE else Tin.GOLD,
+						soft = 180,
+					}
+				))
 			end
 			for i = 0, 5 do
 				local a = i / 6 * 2 * math.pi
 				local x, y = math.cos(a), math.sin(a)
 				for side = -1, 1, 2 do
 					wheel:Add(
-						Shape.tube(
-							{ { x * 10, y * 10, side * 6 }, { x * 88, y * 88, side * 5 } },
-							1.7,
-							{ sides = 5, cap = "flat", colour = if side > 0 then Tin.GOLD else Tin.SILVER }
+						Tin.sausage(
+							Shape,
+							{ x * 12, y * 12, side * 6 },
+							{ x * 87, y * 87, side * 5 },
+							2.7,
+							if side > 0 then Tin.CREAM else Tin.BLUE,
+							{ sides = 5, smooth = 1 }
 						)
 					)
 				end
-				for k = 2, 5, 1.5 do
-					table.insert(lamps, { x * k * 15.5, y * k * 15.5, 8 })
-				end
 			end
-			for i = 0, 17 do
-				local a = i / 18 * 2 * math.pi
-				table.insert(lamps, { math.cos(a) * 88, math.sin(a) * 88, 7 })
+			for i = 0, 11 do
+				local a = (i + 0.5) / 12 * 2 * math.pi
+				table.insert(lamps, { math.cos(a) * 88, math.sin(a) * 88, 8 })
 			end
 			-- The hub: a star that enjoys all this.
-			local hub =
-				Shape.slab(Shape.Outline.star(8, 21, 14), 4, { puff = 5, rings = 1, colour = 0xFFE27A })
-			local face = Tin.face(Shape, hub, { y = 2.6, apart = 5, size = 5.4, mouth = "laugh", low = 5.6 })
-			wheel:Add(hub, 0, 0, 3)
-			return Tin.with(
-				make,
-				Tin.sheen(make, wheel, { soft = 60 }),
-				face:Move(0, 0, 3),
-				Tin.lamps(Shape, lamps, 4, { Tin.WARM, 0xFF8AD0, 0x9DF1FF })
+			wheel:Add(
+				Shape.slab(Shape.Outline.star(6, 23, 16, 0.6), 3, { puff = 7, rings = 2, colour = Tin.PINK }),
+				0,
+				0,
+				4
 			)
+			local pieces = Tin.sheen(make, wheel, { soft = 80 })
+			make.Craft.Faces.put(pieces[1].shape, {
+				y = 3.4,
+				size = 9,
+				apart = 0.66,
+				sides = 14,
+				mouth = "laugh",
+				wide = 1.1,
+				drop = 0.9,
+				iris = 0x3F6BE8,
+				cheeks = 0xFFA6D0,
+			})
+			return Tin.with(make, pieces, nil, Tin.lamps(Shape, lamps, 4.4, { Tin.WARM }))
 		end,
 	},
 
@@ -62,7 +75,7 @@ return {
 				Shape.tube(
 					{ { side * 2.6, 0, -16.5 }, { side * 2.6, 0, 16.5 } },
 					0.55,
-					{ sides = 5, colour = Tin.CYAN, cap = "flat" }
+					{ sides = 5, colour = Tin.SKY, cap = "flat" }
 				)
 			)
 		end
@@ -94,13 +107,8 @@ return {
 			:Move(0, 2.4, 0)
 		car:Split(function(_, y)
 			return 0.7 - math.abs(y - 2.6)
-		end, 0xB8AEE0)
+		end, 0xC9D2F4)
 		local top = Shape.ball(Vector3.new(7.4, 7, 6.8), 3):Paint(0xFFFFFF)
-		local face = Tin.face(
-			Shape,
-			top,
-			{ y = 1, apart = 1.6, size = 2, mood = "wide", mouth = "laugh", low = 1.7, lash = false }
-		)
 		for side = -1, 1, 2 do
 			-- Round ears, short fat arms up in the air.
 			top:Add(Shape.ball(Vector3.new(2.8, 3, 1.6), 2):Paint(0xFFFFFF), side * 2.5, 3.2, -0.4)
@@ -115,7 +123,18 @@ return {
 			)
 		end
 		car:Add(top, 0, 7.8, 0)
-		return Tin.with(make, Tin.sheen(make, car, { soft = 60 }), face:Move(0, 7.8, 0))
+		local pieces = Tin.sheen(make, car, { soft = 60 })
+		make.Craft.Faces.put(pieces[1].shape, {
+			y = 8.8,
+			size = 2.7,
+			apart = 0.64,
+			sides = 12,
+			mouth = "laugh",
+			wide = 1.2,
+			drop = 0.85,
+			iris = 0x3F6BE8,
+		})
+		return pieces
 	end,
 
 	-- Half of the mirror ball, 92 across, a shell towards +x: mirrors outside, a dance hall inside.
@@ -124,7 +143,7 @@ return {
 		make = function(make)
 			local Shape = make.Shape
 			local shell, inside, lamps = Shape.new(), Shape.new(), {}
-			local tones = { 0xF7FBFF, 0xC9D6F2, 0xFFFFFF, 0xFFC4E4, 0xA9EFFF, 0xDDE6FA, 0xFFE9A8 }
+			local tones = { 0xF7FBFF, 0xC9D6F2, 0xFFFFFF, 0xA9C6FF, 0xDDE6FA, 0xFFE9A8 }
 			local function spot(into, r: number, u: number, v: number): number
 				-- u: around the x axis, v: from the edge (0) to the pole (1).
 				local a, b = u * 2 * math.pi, v * math.pi / 2 * 0.985
@@ -147,120 +166,155 @@ return {
 					shell:Quad(a, d, c, b, Shape.Colour.of(tone), 0, 0)
 				end
 			end
-			-- Between the mirrors dark, and inside a warm room.
-			for skin = 1, 2 do
-				local r = if skin == 1 then 45.4 else 43.5
-				for j = 0, 4 do
-					for i = 0, 15 do
-						local a, b = spot(inside, r, i / 16, j / 5), spot(inside, r, (i + 1) / 16, j / 5)
-						local c, d =
-							spot(inside, r, (i + 1) / 16, (j + 1) / 5), spot(inside, r, i / 16, (j + 1) / 5)
-						if skin == 1 then
-							inside:Quad(a, d, c, b, Shape.Colour.of(0x2A1466), 0, 0)
-						else
-							inside:Quad(
-								a,
-								b,
-								c,
-								d,
-								Shape.Colour.of(if (i // 2 + j) % 2 == 0 then 0xFF5FB4 else 0x7A35E8),
-								0,
-								0
-							)
-						end
-					end
+			-- Between the mirrors dark. Inside it is blown up as well: twelve fat gold ribs that meet at the pole.
+			local ribs, sides, steps = 12, 48, 5
+			for i = 0, 21 do
+				for j = 0, 2 do
+					local u, w = i / 22, (i + 1) / 22
+					inside:Quad(
+						spot(inside, 45.6, u, j / 3),
+						spot(inside, 45.6, u, (j + 1) / 3),
+						spot(inside, 45.6, w, (j + 1) / 3),
+						spot(inside, 45.6, w, j / 3),
+						Shape.Colour.of(0x1B2566),
+						-1,
+						0
+					)
 				end
 			end
-			for i = 0, 15 do
-				local a = i / 16 * 2 * math.pi
-				lamps[i + 1] = { 0.8, math.sin(a) * 44.6, math.cos(a) * 44.6 }
+			local lit, deep, seam =
+				Shape.Colour.of(0xFFE08A), Shape.Colour.of(0xFFB02E), Shape.Colour.of(0xE8842A)
+			local grid = {}
+			for j = 0, steps do
+				grid[j] = {}
+				for i = 0, sides - 1 do
+					local fat = math.abs(math.sin(i / sides * ribs * math.pi)) ^ 0.7
+					grid[j][i] = spot(
+						inside,
+						44.4 - (if j == 0 then 0 else 4.2) * fat * (1 - 0.75 * (j / steps) ^ 3),
+						i / sides,
+						j / steps
+					)
+				end
+			end
+			for j = 0, steps - 1 do
+				for i = 0, sides - 1 do
+					local k = (i + 1) % sides
+					local fat = math.abs(math.sin((i + 0.5) / sides * ribs * math.pi))
+					local tone = Shape.Colour.mix(lit, deep, j / (steps - 1))
+					inside:Quad(
+						grid[j][i],
+						grid[j][k],
+						grid[j + 1][k],
+						grid[j + 1][i],
+						Shape.Colour.mix(seam, tone, math.clamp(fat * 1.5 - 0.1, 0, 1)),
+						-1,
+						0
+					)
+				end
+			end
+			inside:Add(Shape.tube(
+				Tin.ring(28, function()
+					return 45
+				end),
+				2.4,
+				{ closed = true, sides = 6, colour = Tin.CREAM, soft = 180 }
+			):Turn(0, 90, 0))
+			for i = 0, 7 do
+				local a = i / 8 * 2 * math.pi
+				lamps[i + 1] = { 0.8, math.sin(a) * 46.6, math.cos(a) * 46.6 }
 			end
 			return {
 				make.Craft.piece(shell:Soft(0):Plain("ball"), "Foil", { reflectance = 0.35 }),
-				make.Craft.piece(inside:Soft(40), "SmoothPlastic"),
-				make.Craft.piece(
-					Tin.lamps(Shape, lamps, 3.4, { Tin.WARM, 0xFF8AD0, 0x9DF1FF }),
-					"Neon",
-					{ light = true }
-				),
+				make.Craft.piece(inside:Soft(180):Plain("ball"), "Foil", { reflectance = 0.1, grain = 2.8 }),
+				make.Craft.piece(Tin.lamps(Shape, lamps, 3.4, { Tin.WARM }), "Neon", { light = true }),
 			}
 		end,
 	},
-
-	-- A beam of light, 160 long, from the origin along +z. Only light: one flies through it.
-	["foil/beam"] = function(make)
-		local Shape = make.Shape
-		local beam = Shape.lathe(
-			{ { 1, 0 }, { 6, 80 }, { 11, 160 } },
-			{ sides = 8, colour = 0xFFFFFF, open = true }
-		)
-			:Turn(90, 0, 0)
-		return { make.Craft.piece(beam:Soft(180), "Neon", { light = true, transparency = 0.78 }) }
-	end,
 
 	-- The star of the parade: a hippo that sings opera. Upper half; 60 long, its mouth looks along +z, jaw turns at 0, 12, 4.
 	["foil/diva"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local diva = Shape.ball(Vector3.new(38, 30, 44), 4):Paint(Tin.VIOLET):Move(0, 14, -16)
-			local snout = Shape.ball(Vector3.new(27, 16, 28), 3):Paint(0xC79BFF):Move(0, 21, 12)
-			diva:Add(snout)
-			local face = Tin.face(Shape, diva, { y = 32, apart = 0, size = 0.1, cheek = false, lash = false })
-			face = Shape.new()
+			local diva = Shape.ball(Vector3.new(40, 32, 44), 4):Paint(Tin.PINK):Move(0, 15, -16)
+			diva:Add(Shape.ball(Vector3.new(29, 16, 26), 4):Paint(0xFFB3D9):Move(0, 18.4, 11))
+			diva:Add(Shape.ball(Vector3.new(16, 18, 16), 2):Paint(Tin.PINK), 0, 32, 5)
 			for side = -1, 1, 2 do
-				local bump = Shape.ball(Vector3.new(13, 15, 9), 2):Paint(Tin.VIOLET)
-				diva:Add(bump, side * 8, 34, 10)
-				face:Add(Tin.eye(Shape, 10, side, {}), side * 8, 35, 15)
-				face:Add(Tin.disc(Shape, 3, 2.2, Tin.INK, 8):Turn(-46, 0, 0), side * 5, 28, 21.4)
-				face:Add(Tin.disc(Shape, 6, 3.6, 0xFF7FB6, 8):Turn(-10, side * 40, 0), side * 11.6, 23.4, 20)
-				diva:Add(Shape.ball(Vector3.new(6, 7, 3), 2):Paint(0xFF9ACB), side * 13, 31, -8)
+				-- Eyes sit on two hills, nostrils on two smaller ones.
+				diva:Add(Shape.ball(Vector3.new(18, 20, 16), 3):Paint(Tin.PINK), side * 9, 36, 8)
+				diva:Add(Shape.ball(Vector3.new(6, 5, 5), 2):Paint(0xFFC6E2), side * 6, 24.6, 20)
+				diva:Add(Shape.ball(Vector3.new(2.6, 2, 2), 1):Soft(180):Paint(0x8A2F6A), side * 6, 25, 22)
+				diva:Add(Shape.ball(Vector3.new(8, 9, 4), 2):Paint(0xFFB3D9), side * 15, 32, -6)
 				-- Two teeth, one of them of gold.
 				diva:Add(
 					Shape.box(
-						Vector3.new(4, 5, 3),
-						{ round = 0.8, steps = 1, colour = if side > 0 then Tin.GOLD else 0xFFFFFF }
+						Vector3.new(4.4, 5.4, 3.6),
+						{ round = 1.4, steps = 2, colour = if side > 0 then Tin.GOLD else 0xFFFFFF }
 					),
 					side * 6,
-					12.6,
+					12.8,
 					21
 				)
 			end
 			-- A tiara, a string of pearls as big as footballs.
 			diva:Add(
-				Shape.slab(Shape.Outline.star(5, 9, 4.4), 0.8, { puff = 1.4, rings = 1, colour = Tin.GOLD }),
+				Shape.slab(
+					Shape.Outline.star(5, 10, 5, 0.6),
+					0.6,
+					{ puff = 2.4, rings = 1, colour = Tin.GOLD }
+				),
 				0,
-				46,
-				4
+				52,
+				2
 			)
 			local lamps = {}
-			for i = 0, 14 do
-				local a = (i / 14 * 1.24 + 0.88) * math.pi
-				lamps[i + 1] = { math.cos(a) * 18.4, 14 + math.sin(a) * 14, -4 }
+			for i = 0, 10 do
+				local a = (i / 10 * 1.24 + 0.88) * math.pi
+				lamps[i + 1] = { math.cos(a) * 19.4, 15 + math.sin(a) * 15, -4 }
 			end
 			-- The wagon: a drum with a skirt.
 			diva:Add(
 				Shape.lathe(
 					{ { 0, 2 }, { 24, 2 }, { 27, -2 }, { 25, -8 }, { 10, -13 }, { 0, -13 } },
-					{ sides = 20, smooth = 1, colour = Tin.PINK }
+					{ sides = 24, smooth = 1, colour = Tin.CREAM }
 				):Split(function(x, _, z)
-					return math.sin(math.atan2(z, x) * 10)
-				end, Tin.SILVER),
+					return math.sin(math.atan2(z, x) * 6)
+				end, Tin.GOLD),
 				0,
 				-1,
 				-14
 			)
-			return Tin.with(
-				make,
-				Tin.sheen(make, diva, { soft = 70 }),
-				face,
-				Tin.lamps(Shape, lamps, 3, { Tin.WARM })
-			)
+			local pieces = make.Craft.foil(diva, {
+				unit = 45,
+				fine = 0.5,
+				seam = false,
+				wrinkles = 0,
+				gloss = 2,
+				seed = 11,
+				grain = 2.6,
+				sky = 0xFFEAF6,
+				deep = 0x7A2A9C,
+				face = {
+					cute = true,
+					cell = 0.8,
+					sides = 16,
+					y = 37.4,
+					size = 13.4,
+					apart = 0.68,
+					sink = 0.26,
+					lid = 0.24,
+					mouth = false,
+					iris = 0x35B7C9,
+					skin = Tin.PINK,
+				},
+			})
+			return Tin.with(make, pieces, nil, Tin.lamps(Shape, lamps, 3.4, { Tin.CREAM }))
 		end,
 	},
 	["foil/diva_jaw"] = function(make)
 		local Shape = make.Shape
-		local jaw = Shape.ball(Vector3.new(24, 9, 24), 3):Paint(0xC79BFF):Move(0, -3, 9)
+		local jaw = Shape.ball(Vector3.new(24, 9, 24), 3):Paint(0xFFB3D9):Move(0, -3, 9)
 		jaw:Split(function(x, _, z, _, ny)
 			return if ny > 0.2 then 1 - (x / 9.6) ^ 2 - ((z - 9) / 10) ^ 2 else -1
 		end, 0xE02F72)
@@ -292,22 +346,28 @@ return {
 				{ 7.6, 27 },
 				{ 7, 10 },
 				{ 0, 10 },
-			}, { sides = 18, colour = Tin.CYAN, soft = 50 }):Turn(90, 0, 0)
+			}, { sides = 18, smooth = 1, colour = Tin.GOLD, soft = 60 }):Turn(90, 0, 0)
 			gun:Split(function(_, _, z)
-				return math.sin(z * 0.55)
-			end, Tin.SILVER)
+				return math.sin(z * 0.36)
+			end, Tin.CREAM)
 			gun:Paint(Tin.INK, function(x, y, z)
 				return x * x + y * y < 50 and z > 9 and z < 26
 			end)
-			local face = Shape.new()
 			for side = -1, 1, 2 do
-				gun:Add(Shape.ball(8, 2):Paint(Tin.CYAN), side * 5, 9, 10)
-				face:Add(Tin.eye(Shape, 5, side, { mood = "wide" }), side * 5, 9.6, 14.2)
+				gun:Add(Shape.ball(Vector3.new(11, 11, 10), 3):Paint(Tin.GOLD), side * 5.4, 10, 9)
 				local wheel = Shape.slab(
-					Shape.Outline.star(8, 13, 9.6),
-					2,
-					{ colour = Tin.GOLD, puff = 0.8, rings = 1 }
-				):Turn(0, 90, 0)
+					Shape.Outline.circle(20, 14),
+					1.6,
+					{ colour = Tin.PINK, puff = 2.2, rings = 2 }
+				)
+				wheel:Add(
+					Shape.slab(
+						Shape.Outline.star(5, 7.4, 4.2, 0.6),
+						4.6,
+						{ colour = Tin.CREAM, puff = 1, rings = 1 }
+					)
+				)
+				wheel:Turn(0, 90, 0)
 				gun:Add(wheel, side * 12, -7, -3)
 			end
 			gun:Add(
@@ -317,12 +377,23 @@ return {
 					{ sides = 5, smooth = 1, colour = Tin.ORANGE }
 				)
 			)
-			return Tin.with(
-				make,
-				Tin.sheen(make, gun, { soft = 50 }),
-				face,
-				Tin.lamps(Shape, { { 2, 15.4, -20.6 } }, 3.4, { Tin.WARM })
-			)
+			local eyes = {
+				cute = true,
+				cell = 0.95,
+				sides = 14,
+				y = 11,
+				size = 8.4,
+				apart = 0.66,
+				sink = 0.3,
+				mouth = false,
+				iris = 0x3F6BE8,
+				skin = Tin.GOLD,
+				look = { 0, 0.3 },
+			}
+			local face = make.Craft.Faces.carve(gun, eyes)
+			local pieces = Tin.sheen(make, gun, { soft = 60 })
+			face.finish(pieces[1].shape)
+			return Tin.with(make, pieces, nil, Tin.lamps(Shape, { { 2, 15.4, -20.6 } }, 3.4, { Tin.WARM }))
 		end,
 	},
 }

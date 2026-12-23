@@ -39,8 +39,6 @@ return function(s)
 	shot("ceiling from below", {
 		{ "lost", -62, 60 },
 		{ "canopy", 62, 60 },
-		{ "unicorn", 40, 60, 10, 80 },
-		{ "unicorn", 80, 60, 12, 100 },
 	}, V(0, -60, 100), V(0, 45, 0), 72)
 	shot("the hole", { { "lost_hole", 0, 60 } }, V(0, -50, 60), V(0, 50, 0), 70)
 	shot("ceiling from above", { { "lost", -62, 0 }, { "canopy", 62, 0 } }, V(0, 120, 90), V(0, 0, 0), 60)
@@ -51,16 +49,18 @@ return function(s)
 		V(0, 0, 0),
 		62
 	)
+	shot("the weights", {
+		{ "king_cat", -110, 0 },
+		{ "king_bear", 0, 0 },
+		{ "king_bunny", 110, -6 },
+	}, V(0, -40, 230), V(0, 8, 0), 62)
 	shot("islands", {
 		{ "isle_tent", -40, 0 },
-		{ "popcorn", 0, -10 },
 		{ "swing", 50, 16 },
-		{ "gallery", 0, 34, -20 },
 	}, V(0, -20, 90), V(4, 6, 0), 66)
 	shot("hanging things", {
 		{ "heart", -34, 6 },
 		{ "garland", 0, 44, -10 },
-		{ "floss", 0, 4 },
 		{ "blimp", 40, 4, 0, -40 },
 	}, V(0, -14, 84), V(0, 8, 0), 66)
 	shot("folk 1", {
@@ -70,11 +70,7 @@ return function(s)
 		{ "bunny", 19, 0, 0, -10 },
 	}, V(0, 10, 44), V(-1, 10, 0), 62)
 	shot("folk 2", {
-		{ "octopus", -26, 16 },
-		{ "teacup", -8, 4, 4 },
-		{ "goldfish", 8, 26, -4, 30 },
 		{ "lion", 22, 2 },
-		{ "moth", 8, 0, 8 },
 	}, V(0, 6, 46), V(-1, 10, 0), 64)
 	shot(
 		"wheel",
@@ -83,13 +79,7 @@ return function(s)
 		V(0, 0, 0),
 		66
 	)
-	shot(
-		"ball",
-		{ { "ball", 30, 0 }, { "ball", -30, 0, 0, 180 }, { "beam", 60, 40, 0, 50 } },
-		V(0, -30, 130),
-		V(0, 0, 0),
-		66
-	)
+	shot("ball", { { "ball", 30, 0 }, { "ball", -30, 0, 0, 180 } }, V(0, -30, 130), V(0, 0, 0), 66)
 	shot("train", {
 		{ "rail", -8, 0, 0, 90 },
 		{ "rail", 24, 0, 0, 90 },

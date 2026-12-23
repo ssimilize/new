@@ -60,14 +60,14 @@ return {
 				return 4.3
 			end),
 			0.62,
-			{ closed = true, sides = 4, colour = 0x5B2BC4, flat = 0.5 }
+			{ closed = true, sides = 4, colour = 0x2A46B8, flat = 0.5 }
 		)
 		local light = Shape.tube(
 			Tin.ring(20, function()
 				return 3.6
 			end),
 			0.24,
-			{ closed = true, sides = 4, colour = Tin.CYAN }
+			{ closed = true, sides = 4, colour = Tin.SKY }
 		)
 		for i = 0, 7 do
 			local a = i / 8 * 360
@@ -78,8 +78,8 @@ return {
 			light:Add(arrow:Turn(0, 0, a - 90), math.cos(r) * 5.4, math.sin(r) * 5.4, 0)
 		end
 		local lamps = {}
-		for i = 0, 15 do
-			local a = i / 16 * 2 * math.pi
+		for i = 0, 11 do
+			local a = i / 12 * 2 * math.pi
 			lamps[i + 1] = { math.cos(a) * 4.3, math.sin(a) * 4.3, 0.35 }
 		end
 		light:Add(Tin.lamps(Shape, lamps, 0.42, { Tin.WARM }))
@@ -161,7 +161,7 @@ return {
 			local a = i / 8 * 2 * math.pi + 0.24
 			local size = 2 + 0.3 * (i % 3)
 			more:Add(
-				Shape.ball(size, 2):Paint(({ Tin.PINK, Tin.CYAN, Tin.GOLD, Tin.VIOLET })[i % 4 + 1]),
+				Shape.ball(size, 2):Paint(({ Tin.PINK, Tin.SKY, Tin.GOLD, Tin.BLUE })[i % 4 + 1]),
 				math.cos(a) * 3.2,
 				1.85 + 0.3 * (i % 2),
 				math.sin(a) * 3.2
@@ -191,7 +191,7 @@ return {
 			end
 			ribbon:Add(Shape.tube(points, function(t)
 				return 0.75 * math.sin((0.08 + t * 0.86) * math.pi)
-			end, { sides = 4, smooth = 1, flat = 0.4, colour = if arm == 0 then Tin.CYAN else Tin.PINK }))
+			end, { sides = 4, smooth = 1, flat = 0.4, colour = if arm == 0 then Tin.SKY else Tin.PINK }))
 		end
 		for i = 0, 5 do
 			local a = i / 6 * 2 * math.pi + 0.4

@@ -6,8 +6,8 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local PACK, PLACE = "world_foil", 5
-	-- Hollow or only light: these have a case of their own.
-	local OWN = { ["foil/wheel"] = true, ["foil/ball"] = true, ["foil/beam"] = true }
+	-- Hollow: these have a case of their own.
+	local OWN = { ["foil/wheel"] = true, ["foil/ball"] = true }
 	-- They come to the way on purpose and are gone when the flyer comes: the case below flies past them.
 	local MOVES = {}
 	for _, name in
@@ -20,8 +20,6 @@ return function(t)
 			"bunny",
 			"elephant",
 			"lion",
-			"octopus",
-			"moth",
 			"heart",
 		}
 	do
@@ -154,9 +152,7 @@ return function(t)
 					for _, record in Stack._rows[PLACE].layers.moments.things do
 						local thing = record.instance
 						local far = math.huge
-						if thing.Name == "foil/beam" then
-							continue
-						elseif thing.Name == "foil/wheel" then
+						if thing.Name == "foil/wheel" then
 							-- Six spokes and a rim, in a plane.
 							local p = thing:GetPivot():PointToObjectSpace(here)
 							local out, step = math.sqrt(p.X ^ 2 + p.Y ^ 2), math.pi / 3

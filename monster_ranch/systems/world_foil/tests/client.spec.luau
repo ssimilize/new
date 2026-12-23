@@ -53,7 +53,7 @@ return function(t)
 
 	describe("Foil Fair", function()
 		it(
-			"stands in full with its moments with at most 320 parts, as a silhouette with at most 12",
+			"stands in full with its moments with 120 to 320 parts, as a silhouette with at most 12",
 			function()
 				local c, Stack = client()
 				local Moments = c:require(c.systems:FindFirstChild("WorldFoil").Moments)
@@ -80,7 +80,7 @@ return function(t)
 						counts.body or 0,
 						counts.moments or 0
 					)
-					expect(if full > 200 and full <= 320 then "" else said).toBe("")
+					expect(if full >= 120 and full <= 320 then "" else said).toBe("")
 				end
 				Stack:On(nil)
 				Stack:Show(PLACE + 2.5)
