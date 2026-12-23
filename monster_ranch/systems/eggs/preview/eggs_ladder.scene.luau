@@ -45,7 +45,9 @@ return function(s)
 						Position = UDim2.new(1, -36, 0.5, -4),
 						Size = UDim2.fromOffset(38, 38),
 						ZIndex = 5,
-						Visible = nest == 3,
+						Visible = function()
+							return best() == nest -- as the flight's ladder does
+						end,
 						Children = { UI.Ring({ Value = 0.7, Size = 38, Thick = 7 }) },
 					}),
 				},
