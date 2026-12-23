@@ -287,6 +287,10 @@ def kit():
     for f in sorted(os.listdir(os.path.join(SHOP, "bodies"))):
         if f.endswith(".luau"):
             made.append(copy(f"bodies/{f}", os.path.join(plans, f)))
+    looks = os.path.join(KIT, "looks")  # moves, bones and effects the lines of a world share; stories and builders stay in the workshop
+    for f in sorted(os.listdir(os.path.join(SHOP, "looks"))):
+        if f.endswith(("_moves.luau", "_bones.luau", "_fx.luau")):
+            made.append(copy(f"looks/{f}", os.path.join(looks, f)))
     tidy(made)
 
 
@@ -436,6 +440,9 @@ def bring(line):
     rigs, jobs = {}, []
     for stage, form in enumerate(forms, 1):
         name = form + "_light" if os.path.exists(lines.rig(form + "_light") + ".npz") else form
+        if name != form and os.path.exists(lines.rig(form) + ".npz") and os.path.getmtime(lines.rig(name) + ".npz") < os.path.getmtime(lines.rig(form) + ".npz"):
+            print(f"{name} is older than {form}: the full form is taken (python petkit/light.py {form} makes a new light one)")
+            name = form
         if not os.path.exists(lines.rig(name) + ".npz"):
             print("no rig yet:", name)
             continue

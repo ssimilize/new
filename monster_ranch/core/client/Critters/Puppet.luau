@@ -466,6 +466,8 @@ function Puppet:Step(dt: number)
 	end
 
 	solver.floor = self:_floor(dt * quick)
+	local eye = critter.world.eye -- some parts turn to whoever looks at them (Nullkit's window, a wind-up key)
+	solver.eye = if eye then self.home + (eye - at) / k else nil
 	local home = place.Rotation + self.home
 	local _, face = player:Step(dt * quick, home)
 	self.face = face

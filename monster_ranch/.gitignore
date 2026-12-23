@@ -25,3 +25,6 @@ systems/*/preview/*
 !/previews/reports/*.log
 *.tmp
 __pycache__/
+
+# written by labs/film/build.py
+/labs/film/film.project.json
