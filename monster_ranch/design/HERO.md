@@ -1,0 +1,141 @@
+# The Hero: the player's own character
+
+The owner, 23 Dec 2026: "try createting a full character creator for the player character fully customizable with insane effects and look extremly high quality with animations and
+effects players should be able to choose from 100s of customization options from hair to wings. this can be another feature players play for they can collect and earn skin and cosmetics
+make the most insane as possible push the limits. make skin inspired by viral ideas like anime and popular media do the same for the games worlds this would be an easy way to adversize the
+game with recognizable look players would click on".
+And the same day about the pets: "some of the pets sessions seem to be getting lazy and modeling the pets to a way lower quality than they should". Quality comes before number, always.
+
+This page is the design and the contract for every session that builds a part of it (lanes `hero`, later `hero-hair`, `hero-wear`, `hero-wings`, `hero-skins`, `hero-studio`).
+
+## 1. In one breath
+
+You are thrown into the sky by giant pets, and the camera looks at **you** the whole way. So you should be somebody: a small vinyl anime hero with your own hair, eyes, outfit, wings, tail,
+aura, trail and entrance, put together from hundreds of parts, every one in your colours. Parcels hang in the sky with pieces you do not have yet. When your ten rings are full your
+hero **awakens**: hair lifts and glows, wings unfold, the ground ring burns, and everybody on the server sees it. That second is the picture for the ad.
+
+## 2. Rules that win over everything
+
+1. **The bar is the approved thunder cat** (`build/shots/critters_puppet_wear`): crisp cartoon, clean ink line of even strength, flat colours with one hard painted shadow and one light,
+   big eyes with several layers of light. No facets one can count, no muddy shade patches, no floating or poking parts, no gaps at joints. A part that is only "fine" is not in the game.
+2. **Own designs only.** Inspired by means genre, trope and archetype, never a character, name, logo, costume or music of somebody. Section 11 lists what must not appear. The test: a fan
+   says "like a ninja anime", never a name.
+3. **Looks only.** No cosmetic changes weight, height, stars or luck. Nothing is bought by chance, nothing is lost, no duplicates, no pressure, no trading.
+4. **Everything can be tried on** before one owns it, and every piece says how one gets it.
+5. No uploads, downloads, paid generators. All of it is made in code, baked at run time.
+6. English, Spanish and Portuguese for every text.
+
+## 3. What the engine showed (measured in Studio, 23 Dec 2026)
+
+- **A baked mesh keeps its bones.** `CreateDataModelContentAsync(Content.fromObject(mesh))`, then `CreateMeshPartAsync(content)`: `HasSkinnedMesh` is true, it bends with `Bone.Transform`, also after
+  the EditableMesh is destroyed, and a `Clone()` bends on its own. 30, 60, 100 and 200 bones in one mesh bake. **At most 4 bones a vertex** (5 is an error).
+  `mesh:AddBone({ Name, CFrame = place in mesh space, Virtual = false })`, `mesh:SetVertexBones(v, ids)`, `mesh:SetVertexBoneWeights(v, shares)`; then `Bone` instances nested under the MeshPart, CFrames relative to their parent.
+- **A baked picture on `MeshPart.TextureContent` ignores its own transparency and the part's Color**, also in Neon. **Vertex paint multiplies the picture.** So a face picture is opaque and contains the skin colour.
+- Neon shines about twice as bright as its colour: hand-made glowing parts take `Craft.Glow.colour(colour)`; what must be read (star, letter, eye) has a solid body and only a thin rim of Neon.
+- Limits: 20,000 triangles a mesh, about 8 editable meshes at a time on a client (the server has no limit), a bake costs about a frame. Server-baked meshes replicate, client-baked ones stay on that client.
+- Not measured yet, first job of the foundation (the lead has the Studio, ask for it): do bones survive a **server** bake that replicates to clients; the time of `SetVertexBones` for 9,000 vertices.
+
+## 4. How a hero is built
+
+**One look** (a small table, saved as a short code) -> for every worn piece its **recipe** (code, about 2 KB, never packed meshes) -> shapes with a **binding** -> one fused, skinned, baked mesh for each finish.
+
+- Shapes come from `packages/Shape` (read `Build`, `Surface`, `Form`, `Finish`). `shape:Finish()` gives vertices, normals, colours, uvs, face lists: bone weights are worked out from the finished vertex positions,
+  then everything of the same finish is fused into one mesh and filled in chunks (`packages/Craft/Bake.luau`, `_fill`).
+- Bindings: `bone` (stiff on one bone), `limb` (automatic weights along the body's limbs, soft over about 0.12 studs around a joint), `chain` (along a row of own bones: hair lock, cape, tail, wing, ribbon).
+- About 8 to 12 MeshParts a hero: body and clothes (one mesh), head with its face picture, hair, cape or tail, wings, things that glow, things that are see-through, metal. Not one part per piece.
+- Budget: 16,000 triangles for your own hero, 5,000 for others at a distance (no ink, fewer cells). 40 to 60 bones near, 20 far. Two heroes of the same look share their meshes.
+- The ink line is an inverted hull (`Shape.Hull`) with **even** thickness (`uneven = 0`, about 0.022 studs), skinned with the same weights as what it surrounds, thinner on small parts, none inside the face.
+- Shading is painted in hard steps (`Split` with the light of `Shape.LIGHT`), two tones and one light, the way the thunder cat does it. Soft gradients only where a finish asks for them (galaxy, jelly, holo).
+- Colours are channels: main, second, accent, glow, each 0xRRGGBB, plus skin, hair base, hair tip. They are put in when the mesh is filled; a new colour is a new bake of 0.2 to 0.3 s behind a small pop of sparkles.
+- **Finishes** (material, tone rule, extras) multiply every piece: matt, satin, gold, chrome, glass, crystal, jelly, plush, clay, foil, lava, ice, shadow, galaxy, holo, neon line, pixel, paper, wood, pearl. **Patterns** (stripes, dots, checks,
+  stars, flames, hearts, clouds, waves, circuit, bones, half and half) are fields for `Split`.
+- Others' heroes: the server bakes saved looks and they replicate (needs the measurement above); the owner's client bakes previews in the studio only. Recipes live in a folder the kit does not collect (`Wear`, not `Kit`).
+
+## 5. The figure
+
+A chibi vinyl anime hero, about 5.2 studs high, three heads tall, big hands and shoes. Numbers to begin with; change them once, early, when the picture says so, then they are frozen because hundreds of pieces are cut to them.
+
+| Part | Studs |
+|---|---|
+| Head | 2.15 wide, 1.95 high, 1.95 deep, middle at y 4.15; soft chin, slight cheeks, small nose, ears that hair can cover |
+| Torso | shoulders 1.25, waist 1.0, hips 1.15; y 1.75 to 3.05 |
+| Arm | 1.45: upper 0.62, lower 0.6, hand 0.42 with thumb and three fingers; radius 0.2 to 0.24 |
+| Leg | 1.65: upper 0.75, lower 0.7, foot 0.35 high and 0.8 long |
+
+Pieces are made in the space of the limb (sleeve straight down from the shoulder, one side, mirrored). In the bind pose the arms stand 35 degrees out. Three builds (small, normal, tall and slim) and sliders for head size, eye size and wing size, inside limits that keep every piece fitting.
+Joints have the names of `systems/flight/src/client/World/Doll.luau` (root waist neck left/right shoulder elbow wrist hip knee ankle), and the hero answers `Doll`'s calls (`Solve(root, angles)`, `.Joints .Parts .CFrames .Index .Foot .Height`), so the
+flight, the seesaw, the opening, the ranch and `together` can put the hero where the doll stands today.
+
+**Face.** One opaque picture, 512 for your own hero, 256 for others, painted in code: skin, blush, eyes with a gradient iris, dark upper edge, two lights and a glint, lashes, brows, nose, mouth, marks, make-up. At least ten looks as separate pictures that are swapped in one frame:
+neutral, blink, happy, joy (closed arcs), determined, surprised, wink, sad, sleepy, dizzy, and **power** (iris bright, light running along the lids). The head's UVs are a front projection. Never may skin, hair or a hat cut through an eye.
+
+**Hair.** A cap that fits the skull plus tapered flat locks (`tube` with `flat`), each with a base shadow, a light ring and a tip colour, 3 to 5 bones a lock group with springs. No bald spot from any side, also seen from above and below (the camera of the flight looks from below).
+
+## 6. What one can choose
+
+Slots, with the number to reach for launch of the feature, all combinable, no "one thing per slot" where it makes sense (two pins, three marks):
+
+| Group | Slots and numbers |
+|---|---|
+| Hair | fronts 40, backs 40, extras 24 (buns, tails, braids, ahoge, horns of hair, flames) |
+| Face | eyes 28, pupils 20 (star, heart, cross, ring, flame, clock ...), brows 14, mouths 20, marks 30, make-up 12 |
+| Head | ears 16, horns 20, halos and crowns 24, hats 45, glasses and masks 36 |
+| Body | tops 48, bottoms 36, shoes 30, gloves 20, capes and scarves 40, packs 20 |
+| Behind | **wings 60, tails 30** |
+| Effects | **auras 40, trails 30, footsteps 20, entrances 16, awakenings 16** |
+| Hands | hand things 30 (fan, lantern, big brush, microphone, wooden sword, umbrella ...), companions 16 |
+| Motion | poses and emotes 50, styles of standing, walking and flying 12 each |
+
+First wave: 300 to 400 pieces that all pass the bar. A hundred good ones beat four hundred thin ones.
+The most wanted types, from research (`design/research/cosmetics-2026-12.md`). Wings: feathered, bat, butterfly, dragon, crystal shards, pure light, clockwork, dragonfly, flame and ice, cloth cape-wing. Auras: rising flame, lightning, galaxy, petals, shadow with eyes, gold with a
+ground ring, water, glitch, runes, rainbow ribbons. Hair: long twin tails, spiky hero, high ponytail, bob with braid, wolf cut, long with colour gradient, double buns, straight cut with fringe, floating energy hair, big fluffy with ears.
+
+## 7. Awakening: the second everybody waits for
+
+At Fever (ten rings in a row) and on a button on the ranch. Your own takes 6 to 8 s on the ranch and 1.6 s in flight (it must not cost the flight); others see a short, cheap one.
+0.0 sound drops, the edges of the picture darken. 0.5 the hero freezes, camera to the eyes, the eyes change. 1.0 a ring on the ground lights up, a low hum. 2.0 lights gather from outside. 3.0 hair lifts strand by strand and takes the glow colour, sparks rise. 4.0 one breath of slow motion.
+4.5 white frame, ring wave, camera shake. 5.0 wings, halo, cape or a new outfit unfold; the name of the awakening is written across the picture. 6.0 the camera flies back, the pose. 7.0 a quiet aura stays (small, cheap).
+Sixteen of them, each with its own idea (petals that turn into a dragon, a clock that stops, a comic page that tears open, ink that swallows the sky, a choir of kittens). One of ten is funny instead of grand.
+
+Budgets: your hero at most 150 living particles, others 40; one light without shadow; two trails, one beam in rest; quality level and distance scale it down. Effects never cover the way of the flight.
+
+## 8. The studio (creator screen)
+
+A room on the ranch and a screen from the HUD: the hero stands large on a turning stand, in the light of the world of the day; camera flies to the part one is choosing; every tap changes the hero at once with a small pop and a reaction of the hero (looks at the new shoes, flutters the wings, laughs at the silly hat).
+Pages: Face, Hair, Outfit, Wings and tail, Effects, Motion, Sets. In each: pictures of the pieces on **your** hero's head or body, filters (mine, new, near), colour field with four channels and ready palettes, finish, pattern, sliders. **Try on everything**, a card says how to get it and one tap pins it as a wish (its progress then shows on the HUD).
+Dice with locks for the parts one wants to keep; eight outfits; undo; a short code to share a look; a photo page with poses, backgrounds of the nine worlds, frames, pets in the picture. One thumb, 568x320 first.
+First visit: a face, a hair, a colour, done in 40 seconds, then straight back to the seesaw. "My avatar" stays a choice: the Roblox avatar then wears wings, tail, auras, capes, halos, hats, trails, hand things, companions and awakenings.
+
+## 9. Earning
+
+- **Parcels** hang in the flight (one on every throw from floor 2 on, two in a dream world, one high and hard to reach). Inside is always the **next piece you do not have** from the set of that world, never chance, never a duplicate; at home the hero unpacks it on the ranch.
+- **Sets** (a theme over 6 to 8 slots). Three pieces give a small effect, the whole set its signature: entrance, aura and a line in the book. The bonus is only a look.
+- Hearts of the ranch, milestones of weight and height, daily wishes, the season: each has its own row of pieces. The best wings are earned, not sold. What returns from an old season returns unchanged.
+- The shop (later, owner decides): fixed prices, looks only, everything tried on before, nothing that looks better than what can be earned.
+- The book shows every piece as a shadow with its way; the number counts up; every tenth piece pays a pose.
+
+## 10. Who builds what (contract)
+
+- `core/client/Hero/` (lane hero): `Hero.New({ look, parent?, detail?, own? }) -> hero`; `hero:Place(cframe) :Pose(name, share?) :Step(dt) :Solve(root, angles) :Face(name, seconds?) :LookAt(target?) :Look(newLook) :Awaken(id?) :Destroy()`, `hero.Joints .Height .Foot`, `Hero.Portrait(look, crop) -> ViewportFrame, hero`.
+- `packages/Wear/` (lane hero): skeleton, bindings, weights, fuse, finishes, patterns, fill. No Roblox objects in the rules, so tests and the picture tool run it headless. Used by server and client.
+- `systems/hero/` : server (look code, ownership, checks, save, what others see), client (studio, book, parcel at home, mirror), shared (rows, rules, text).
+- **A piece is a file, no shared code changes.** `systems/hero*/src/shared/Wear/<slot>/<id>.luau` returns `{ id, slot, name, set?, tier, channels, make = function(w) ... end }` where `w` gives the shapes, the figure's measures and the binding calls; effects return `{ start, step, stop }` with their budgets. A spec walks all files:
+  loads, fits in all three builds, closed, triangles, four bones a vertex, no part through the face, not twice the same id, name in three languages.
+- The flight, seesaw, opening, ranch, decor, eggs and together read the player's character in about 45 places (`Character`, `HumanoidRootPart`). The invisible Roblox character stays the body for walking and the camera; the hero follows it, so those places keep working. In the launch and the flight `Doll.new` gives way to the hero.
+
+## 11. Do not copy
+
+Not these, and nothing one could take for them: orange fighting suit with blue shirt or a character on the back; metal forehead plate with a leaf, orange jumpsuit; straw hat with a red band; green and black checked coat, bamboo in the mouth; sailor suit with two buns and long tails; robot in white, blue, red with a V on its forehead, plug suits;
+round glasses with a scar and a school scarf; swords of light, brown robes; blue hood with a skeleton and one glowing eye; figures like brick toys; the textures and monsters of block games; question blocks, green pipes; toilets with heads; named "brainrot" animals; pink-haired mind reader; blue hedgehog hair; web pattern suits, bat ears with a yellow belt.
+**The first twelve sets** (`design/research/viral-looks-2026-12.md`): star choir (idols who fight with song), storm fighter (own element, long scarf), cute-spooky mascot with one wrong detail, winged temple hero (white, gold, laurel), astronaut, glamour queen, moon witch with a floating book, masked comet hero with an own emblem,
+explorer in yellow with a torch and a swim ring, wind-up toy, dragon lord, egg-shell child; and as the joke of the wave a toaster onesie with wings of toast.
+Archetypes that are free for everybody: golden surge fighter, shadow king, wind ninja, sky pirate captain, lantern swordsman, star-ribbon heroine, comet mecha, neon idol, cyber hacker, kaiju onesie, cat-ear streamer, star academy student, comic hero, comet knight, vampire, dragon lord, fox spirit, astronaut, block hero, pixel hero, paper hero, slime hero, seraph,
+explorer in yellow, absurd food and appliance onesies. Give each a twist from our own game (stars, kittens, seesaws, weights, eggs, socks, moon rabbits).
+Ads show the real game. The owner's own Roblox avatar never appears in a picture for the outside.
+
+## 12. Order of work
+
+1. **One hero, proven.** Skeleton, weights, fuse, body, head with painted face and all looks, two hairs, one outfit, one pair of wings, one aura, one awakening. Preview scene with a turntable (front, three-quarter, side, back, below), ten poses, a flight, and the 256 px test. Rounds until it stands beside the thunder cat without looking like the poorer brother. **No second set before that.**
+2. Contract frozen, spec that walks all pieces, template piece per slot with comments, the lead starts the other lanes.
+3. The hero in the game: ranch, seesaw, flight, landing, together. Save. The studio. Parcels.
+4. Pieces in waves, each wave with a contact sheet the maker and a second pair of eyes have looked at.
