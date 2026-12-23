@@ -94,6 +94,8 @@ for index, one in ROWS do
 		name = one.name,
 		from = from,
 		off = one.off,
+		side = one.side,
+		arm = one.side ~= nil and one.name:find("shoulder") ~= nil,
 		at = bind.Position,
 		turn = bind.Rotation,
 	}
@@ -111,7 +113,13 @@ function Figure.solve(root: CFrame, angles: { [string]: Vector3 }, out: { CFrame
 	for index = 2, #joints do
 		local joint = joints[index]
 		local turn = angles[joint.name]
-		local place = out[joint.from] * CFrame.new(joint.off)
+		local off = joint.off
+		if turn and joint.side and joint.arm then
+			-- With a head as big as this a raised arm needs its shoulder: it goes up and out with the arm.
+			local up = math.clamp((-math.cos(rad(turn.X)) * math.cos(rad(turn.Z)) + 0.15) / 1.15, 0, 1)
+			off += V3(0.17 * joint.side * up, 0.24 * up, 0)
+		end
+		local place = out[joint.from] * CFrame.new(off)
 		out[index] = if turn then place * angles3(rad(turn.X), rad(turn.Y), rad(turn.Z)) else place
 	end
 	return out

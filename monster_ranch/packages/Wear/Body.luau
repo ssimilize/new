@@ -142,7 +142,7 @@ function Body.make(worker: Any, options: Any)
 		end, options.suit)
 	end
 	worker:Put(body, { name = "body", finish = "skin", bind = "body", tones = { shade = under } })
-	worker:Core(Field.grow(Body.fields.all, -0.06), "waist", { -reach, 0.2, -0.6, reach, 3.45, 0.65 })
+	worker:Core(Field.grow(Body.fields.all, -0.1), "waist", { -reach, 0.2, -0.6, reach, 3.45, 0.65 })
 	if #body.f > 0 and not options.gloves then
 		local palm = Skin.over(hand, { -0.25, w - 0.62, -0.4, 0.2, w + 0.12, 0.26 }, 0.085, { colour = skin })
 		if options.glove then

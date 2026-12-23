@@ -103,7 +103,7 @@ function Head.make(w: Any, look: Any?)
 		ear(w, skin)
 	end
 	w:Core(function(x: number, y: number, z: number): number
-		return near(x - HX, y - HY, z - HZ) + 0.09
+		return near(x - HX, y - HY, z - HZ) + 0.2
 	end, "neck", { -1.05, HY - 1, -1, 1.05, HY + 1, 1 })
 end
 

@@ -20,11 +20,12 @@ local Wear = Loader.get("Packages.Wear")
 local Figure = Wear.Figure
 
 local name, set, out = process.args[1] or "bare", process.args[2] or "turn", process.args[3] or "hero_view"
-local look = require("../preview/looks/" .. name)(Wear, function(path: string)
+local function piece(path: string): any
 	return Loader.get("Systems.Hero.Wear." .. string.gsub(path, "/", "."))
-end)
+end
+local look = require("../preview/looks/" .. name)(Wear, piece, Loader.get("Systems.Hero.Looks"))
 local began = os.clock()
-local hero = Wear.dress(look)
+local hero = Wear.dress(look, piece)
 local made = os.clock()
 print(string.format("%s: %d triangles, %d bones, made in %.2f s", name, hero.triangles, hero.bones, made - began))
 local sums: { [string]: { number } } = {}
@@ -64,16 +65,41 @@ local SETS = {
 	wide = { turn(180, WIDER), turn(140, WIDER), turn(0, WIDER), turn(-35, WIDER) },
 	head = { head(180), head(145), head(95), head(0), head(150, { up = -35 }), head(215, { up = 45 }), head(180, { face = "joy" }), head(160, { face = "determined" }) },
 	face = { head(180, { tall = 2.3 }), head(148, { tall = 2.3 }) },
-	poses = {
-		turn(160, { angles = { leftshoulder = V3.new(150, 0, -20), rightshoulder = V3.new(30, 0, 30), rightelbow = V3.new(80, 0, 0), leftelbow = V3.new(30, 0, 0) } }),
-		turn(140, { angles = { leftshoulder = V3.new(0, 0, -90), rightshoulder = V3.new(0, 0, 90), lefthip = V3.new(70, 0, 0), leftknee = V3.new(-90, 0, 0) } }),
-		turn(90, { angles = { waist = V3.new(-15, 0, 0), leftshoulder = V3.new(60, 0, -10), rightshoulder = V3.new(-60, 0, 10), rightelbow = V3.new(70, 0, 0), leftelbow = V3.new(70, 0, 0), lefthip = V3.new(-40, 0, 0), leftknee = V3.new(-60, 0, 0), righthip = V3.new(60, 0, 0), rightknee = V3.new(-30, 0, 0) } }),
-		turn(20, { angles = { leftshoulder = V3.new(170, 0, -15), rightshoulder = V3.new(170, 0, 15), lefthip = V3.new(0, 0, -20), righthip = V3.new(0, 0, 20) } }),
-	},
+	poses = {},
+	moves = {},
+}
+-- A pose is held for `after` seconds first, so that hair, scarf and wings are where they would be.
+local function pose(name: string, yaw: number, more: any?): any
+	local view = turn(yaw, { tall = 8.4, at = V3.new(0, 3.1, 0), pose = name, after = 1.4 })
+	for key, value in more or {} do
+		view[key] = value
+	end
+	return view
+end
+SETS.poses = {
+	pose("stand", 158), pose("run", 122), pose("hop", 150), pose("ready", 128),
+	pose("fly", 128, { wind = V3.new(0, 0, 22) }), pose("dive", 105, { at = V3.new(0, 3.6, 0), wind = V3.new(0, 24, 0) }), pose("tuck", 130), pose("fall", 130, { wind = V3.new(0, 18, 0) }),
+	pose("carry", 160), pose("land", 140), pose("cheer", 170), pose("float", 150),
+	pose("power", 165), pose("gather", 150), pose("wave", 170), pose("star", 165),
+}
+local chosen = process.args[4]
+if chosen then
+	local one = pose(chosen, 150)
+	SETS.poses = { one, pose(chosen, 90), pose(chosen, 180), pose(chosen, 20) }
+	SETS.moves = {}
+	for i = 1, 8 do
+		SETS.moves[i] = pose(chosen, 110, { after = 1 + i * 0.06 })
+	end
+end
+SETS.close = {
+	turn(180, { tall = 2.4, at = V3.new(0, 1.7, 0), angles = { lefthip = V3.new(0, 0, -16), righthip = V3.new(0, 0, 16) } }),
+	turn(180, { tall = 2.4, at = V3.new(0, 1.7, 0), up = -25, angles = { lefthip = V3.new(50, 0, -10), leftknee = V3.new(-60, 0, 0) } }),
+	turn(140, { tall = 2.4, at = V3.new(0, 2.5, 0), angles = { rightshoulder = V3.new(40, 0, 20) } }),
+	turn(20, { tall = 2.4, at = V3.new(0, 1.7, 0), angles = { lefthip = V3.new(0, 0, -16), righthip = V3.new(0, 0, 16) } }),
 }
 local views = SETS[set]
 
-local WIDE, TALL, SS = if set == "wide" then 560 else 440, if set == "face" then 440 else 520, 2
+local WIDE, TALL, SS = if set == "wide" then 560 elseif set == "poses" or set == "moves" then 480 else 440, if set == "face" then 440 else 520, 2
 local FACE = 512
 local faces = {}
 
@@ -92,18 +118,28 @@ local function draw(view: any): buffer
 			buffer.writeu32(colour, (y * w + x) * 4, word)
 		end
 	end
-	local now = Figure.solve(CFrame.new(0, Figure.FOOT, 0), view.angles or {}, {})
-	local warps = {}
-	for i = 1, #Figure.JOINTS do
-		warps[i] = Figure.warp(now, CFrame.new(), i)
-	end
-	for _, chain in hero.chains do
-		for _, id in chain.bones do
-			warps[id] = warps[chain.above]
+	local now, warps = nil, {}
+	if view.pose then
+		local mover, sway = Wear.Poses.new("stand"), Wear.Sway.new(hero.chains)
+		mover:Set(view.pose)
+		local steps = math.ceil(view.after * 60)
+		for i = 1, steps do
+			mover:Step(1 / 60)
+			now = Figure.solve(mover:Root(CFrame.new()), mover.angles, {})
+			sway:Step(1 / 60, now, { wings = mover.wings, wind = view.wind })
+		end
+		warps = sway.warps
+		view.face = view.face or mover.face
+	else
+		now = Figure.solve(CFrame.new(0, Figure.FOOT, 0), view.angles or {}, {})
+		for _, chain in hero.chains do
+			for _, id in chain.bones do
+				warps[id] = Figure.warp(now, CFrame.new(), chain.above)
+			end
 		end
 	end
-	if view.move then
-		view.move(hero, warps)
+	for i = 1, #Figure.JOINTS do
+		warps[i] = Figure.warp(now, CFrame.new(), i)
 	end
 	local far = view.tall / 2 / math.tan(rad(14))
 	local eye = CFrame.new(view.at) * CFrame.Angles(0, rad(view.yaw), 0) * CFrame.Angles(rad(-view.up), 0, 0) * CFrame.new(0, 0, far)

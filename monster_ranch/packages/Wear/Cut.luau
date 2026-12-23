@@ -358,11 +358,14 @@ function Cut.shade(value: number, depth: number?): number
 		local goal = 262
 		local turn = ((goal - h + 540) % 360) - 180
 		local most = (if l > 0.66 then 14 else 24) * d -- bright pinks and mints stay themselves
-		out = fromHsl(
-			h + math.clamp(turn, -most, most),
-			math.min(1, s * (1 + 0.1 * d)),
-			l * (1 - (if l > 0.66 then 0.22 else 0.29) * d)
-		)
+		local low = l * (1 - (if l > 0.66 then 0.22 else 0.29) * d)
+		local rich = s * (1 + 0.1 * d)
+		if l > 0.6 then
+			-- A pale colour keeps the strength one sees: with the same number it would turn into neon.
+			local same = strong * (1 + 0.12 * d) / math.max(1 - abs(2 * low - 1), 0.05)
+			rich += (same - rich) * math.clamp((l - 0.6) / 0.08, 0, 1)
+		end
+		out = fromHsl(h + math.clamp(turn, -most, most), math.min(1, rich), low)
 	end
 	known[key] = out
 	return out

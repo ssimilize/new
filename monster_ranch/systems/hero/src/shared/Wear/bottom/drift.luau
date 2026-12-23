@@ -34,8 +34,9 @@ return {
 			{ colour = c.second }
 		)
 		w:Put(cloth, { name = "trousers", pair = true, bind = "half" })
-		w:Cover(whole)
-		w:Core(Field.grow(whole, -0.05), "waist", { -0.85, 0.35, -0.55, 0.85, 2.25, 0.55 })
+		-- The uncut form and a little more: at the cut itself the skin would show through.
+		w:Cover(Field.grow(Field.join(0.25, hips, right, Field.flip(right)), 0.1))
+		w:Core(Field.grow(whole, -0.13), "waist", { -0.85, 0.35, -0.55, 0.85, 2.25, 0.55 })
 
 		local stripe = Patch.strip(half, {
 			path = {

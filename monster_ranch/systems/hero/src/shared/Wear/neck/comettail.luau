@@ -15,40 +15,41 @@ return {
 		local mix = Shape.Colour.mix
 		local deep = Cut.shade(c.accent, 0.9)
 
-		-- The turns: a soft roll, pulled down in front.
-		local function roll(y: number, r: number, dip: number, turn: number)
-			local points = {}
-			for i = 0, 15 do
-				local a = math.rad(i / 16 * 360)
-				local front = math.max(0, math.cos(a))
-				points[i + 1] = V(
-					math.sin(a) * r,
-					y - dip * front * front + 0.02 * math.sin(a * 3 + turn),
-					-math.cos(a) * r * 0.92 + 0.01
-				)
-			end
-			return points
-		end
+		-- The turns: two soft rolls, pulled down in front, with folds that run a little askew.
 		local Form = w.Field
-		local rolls = {}
-		for k, one in { { 3.02, 0.41, 0.15, 0.13, 0 }, { 3.2, 0.37, 0.135, 0.07, 1.5 } } do
-			local points = roll(one[1], one[2], one[4], one[5])
-			local rods = {}
-			for i, p in points do
-				local q = points[i % #points + 1]
-				rods[i] = Form.rod({ p.X, p.Y, p.Z }, { q.X, q.Y, q.Z }, one[3])
-			end
-			rolls[k] = Form.join(0.04, table.unpack(rods))
-		end
-		local both = Form.join(0.02, rolls[1], rolls[2])
-		local cloth = w.Skin.over(both, { -0.64, 2.7, -0.64, 0.64, 3.42, 0.62 }, 0.125, { colour = c.accent })
-		-- Between the two turns it is dark.
-		Cut.split(cloth, function(x, y, z)
-			local front = math.max(0, -z / math.max(math.sqrt(x * x + z * z), 1e-4))
-			return 0.03 - math.abs(y - 3.125 + 0.1 * front * front)
-		end, deep)
+		local rows = {
+			{ 2.84, 0.4, 0.4, 0.38 },
+			{ 2.88, 0.52, 0.52, 0.5 },
+			{ 2.99, 0.58, 0.58, 0.55 },
+			{ 3.09, 0.52, 0.52, 0.49 },
+			{ 3.1, 0.47, 0.47, 0.44 },
+			{ 3.13, 0.51, 0.5, 0.48 },
+			{ 3.22, 0.53, 0.51, 0.49 },
+			{ 3.31, 0.46, 0.44, 0.42 },
+			{ 3.33, 0.36, 0.34, 0.33 },
+		}
+		local cloth = w.Loft.make(rows, {
+			sides = 20,
+			crisp = 50,
+			bottom = false,
+			top = false,
+			colour = function(row)
+				if row == 4 or row == 8 then
+					return deep
+				end
+				return c.accent
+			end,
+			lift = function(degrees, row)
+				local front = math.max(0, math.cos(math.rad(degrees)))
+				local down = if row <= 4 then 0.13 else 0.08
+				return -down * front * front + 0.018 * math.sin(math.rad(degrees * 3 + row * 40))
+			end,
+			wave = function(degrees, row)
+				return 1 + 0.035 * math.sin(math.rad(degrees * 5 + row * 55))
+			end,
+		})
 		w:Put(cloth, { name = "scarf", bind = "waist" })
-		w:Cover(both)
+		w:Cover(Form.column({ { 2.86, 0.48, 0.44, 0.44 }, { 3.32, 0.4, 0.38, 0.38 } }, 0.03))
 
 		-- The ends: they grow out of a knot at the back of her left shoulder.
 		local knot = w.Skin.over(
@@ -85,7 +86,7 @@ return {
 				above = "waist",
 				points = Lock.along(curve, 6),
 				stiff = 0.12,
-				damp = 0.35,
+				damp = 0.5,
 				heavy = 0.5,
 				wind = 1.6,
 			})

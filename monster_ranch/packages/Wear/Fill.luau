@@ -19,6 +19,8 @@ type Any = any
 
 local Fill = {}
 
+local dim: (number) -> number
+
 local CHUNK = 900 -- things handed over at a time: about a millisecond
 
 local function hand(count: number, rest: () -> (), add: (number, number) -> { number }): { number }
@@ -38,7 +40,26 @@ local function vectors(numbers: { number }, a: number, b: number): { Vector3 }
 	return out
 end
 
+--[[
+	The sun of the game is stronger than 1: what is painted as pale skin or cream would burn out to white. Pale colours are
+	handed over a little darker, deep ones as they are, and in the light they look as they were painted.
+]]
+local dimmed: { [number]: number } = {}
+dim = function(value: number): number
+	local share = dimmed[value]
+	if not share then
+		local r, g, b = value // 65536, value // 256 % 256, value % 256
+		local bright = math.clamp(((0.3 * r + 0.6 * g + 0.1 * b) / 255 - 0.35) / 0.6, 0, 1)
+		share = 1 - 0.14 * bright * bright * (3 - 2 * bright)
+		dimmed[value] = share
+	end
+	return share
+end
+
 local function fill(mesh: Any, group: Any, rest: () -> ())
+	local plain = not group.light
+	-- The skin of a face is in its picture, and a part with a picture does not listen to its own Color: paint does.
+	local all = if group.base then dim(group.base) else nil
 	local Attribute = Enum.MeshAttribute :: any
 	local vertices = hand(#group.vertices // 3, rest, function(a, b)
 		return mesh:BatchAdd(Attribute.Vertex, vectors(group.vertices, a, b))
@@ -56,7 +77,13 @@ local function fill(mesh: Any, group: Any, rest: () -> ())
 	local colours = hand(#group.colours, rest, function(a, b)
 		local out, solid = table.create(b - a + 1), table.create(b - a + 1, 1)
 		for i = a, b do
-			out[i - a + 1] = Shape.Colour.color3(group.colours[i])
+			local value = group.colours[i]
+			local colour = Shape.Colour.color3(value)
+			if plain then
+				local share = all or dim(value)
+				colour = Color3.new(colour.R * share, colour.G * share, colour.B * share)
+			end
+			out[i - a + 1] = colour
 		end
 		return mesh:BatchAdd(Attribute.Color, out, solid)
 	end)

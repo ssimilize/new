@@ -47,7 +47,9 @@ local Head = require(script.Head)
 local Lock = require(script.Lock)
 local Loft = require(script.Loft)
 local Patch = require(script.Patch)
+local Poses = require(script.Poses)
 local Skin = require(script.Skin)
+local Sway = require(script.Sway)
 
 type Any = any
 
@@ -64,6 +66,8 @@ local Wear = {
 	Lock = Lock,
 	Loft = Loft,
 	Patch = Patch,
+	Poses = Poses,
+	Sway = Sway,
 	Finishes = Finishes,
 	Shape = Shape,
 	Skin = Skin,
@@ -279,6 +283,7 @@ function Worker:_add(
 			material = finish.material,
 			light = finish.light,
 			ink = finish.ink,
+			base = options.over, -- what its picture is painted on
 			core = finish.core,
 			transparency = finish.transparency or 0,
 			reflectance = finish.reflectance or 0,
@@ -399,7 +404,7 @@ function Worker:Finish(): Any
 		if not core then
 			continue
 		end
-		local shape = Skin.over(Field.join(0, table.unpack(core.fields)), core.box, 0.26, { even = 1 })
+		local shape = Skin.over(Field.join(0, table.unpack(core.fields)), core.box, 0.22, { even = 1 })
 		self:Put(shape, {
 			finish = "core",
 			bind = if core.home == "neck" then "neck" else "body",

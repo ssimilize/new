@@ -1,80 +1,348 @@
 --!native
 --[[
-	Hero: the player's own character on the screen.
+	Hero: the player's own character on the screen, made of numbers (packages/Wear). design/HERO.md has the whole plan.
 
-		local hero = Hero.New({ look, parent?, detail?, own? })
-		hero:Place(cframe)          feet; looks along -Z
-		hero:Pose(name, share?)     blends by itself
-		hero:Step(dt)
+		local hero = Hero.New({ look, parent?, detail? = "own" | "far", own?, stage?, now? })
+		                            look: { colours, face, pieces = { "hair/spark", ... }, body, head }
+		                            now = true: made at once, in this frame; else it appears when it is made (hero:Ready())
+		hero:Place(cframe)          feet; she looks along -Z. Every frame, by whoever holds her
+		hero:Pose(name, share?)     packages/Wear/Poses: stand run hop ready brace fly dive tuck fall carry open land cheer
+		                            float power gather wave star. It blends by itself and brings its own face
+		hero:Face(name, seconds?)   a look of her own over that of the pose; nil gives it back
+		hero:LookAt(place?)         the head follows a place, as far as a neck goes
+		hero:Wind(way?)             how the air moves, studs a second: hair, scarf and wings stream with it
+		hero:Step(dt)               everything that lives by itself
+		hero:Awaken(id?) -> show    systems/hero: the second everybody waits for
+		hero:Effect(piece) -> { Stop }       an aura, a trail, a footstep
+		hero:Look(look)             other clothes; the old ones stay on until the new ones are made
+		hero:At(joint) -> CFrame    a joint now, in the world, in the axes of the body
 		hero:Destroy()
+
+	In place of the Doll of the flight: .Joints .Index .Parts .CFrames .Height .Foot .Model and hero:Solve(root, angles), which
+	poses her with somebody else's angles; Step then only does hair, wings and face.
 ]]
 
-local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
-local Figure = require(ReplicatedStorage.Packages.Wear.Figure)
+local Packages = ReplicatedStorage.Packages
+local Wear = require(Packages.Wear)
 local Make = require(script.Make)
+
+local Figure, Poses, Sway = Wear.Figure, Wear.Poses, Wear.Sway
 
 type Any = any
 
 local Hero = {}
 Hero.__index = Hero
 
+local NECK = Figure.INDEX.neck
+local HEAD = Figure.M.head - Figure.JOINTS[NECK].at
+local exp, clamp, deg = math.exp, math.clamp, math.deg
+
+-- Meshes are made in slices: after 4 ms of work the frame gets its turn.
+local function slices(at_once: boolean?): () -> ()
+	local began = os.clock()
+	return function()
+		if not at_once and os.clock() - began > 0.004 then
+			RunService.Heartbeat:Wait()
+			began = os.clock()
+		end
+	end
+end
+
 function Hero.New(options: Any): Any
 	local model = Instance.new("Model")
 	model.Name = "Hero"
-	local self = setmetatable({
+	local self: Any = setmetatable({
 		Model = model,
 		Foot = Figure.FOOT,
 		Height = Figure.HEIGHT,
 		Joints = Figure.JOINTS,
 		Index = Figure.INDEX,
 		CFrames = Figure.rest(),
-		_angles = {},
+		Parts = {},
+		Stage = options.stage,
+		Own = options.own == true,
+		Lift = 0, -- 0..1: the hair rises
+		_far = options.detail == "far",
 		_place = CFrame.new(),
-		_parts = {},
+		_mover = Poses.new("stand"),
 		_cframes = {},
 		_groups = {},
 		_bones = {},
+		_effects = {},
+		_wind = Vector3.zero,
+		_turn = Vector2.zero,
+		_blink = 2,
+		_time = 0,
+		_shown = nil,
+		_serial = 0,
 	}, Hero)
-	local template = Make.get(options.look, function() end)
-	self.Triangles, self.Pieces = template.triangles, template.pieces
-	for i, group in template.groups do
-		local part = template.parts[i]:Clone()
-		self._parts[i], self._groups[i] = part, group
-		local bones = {}
-		for n, id in group.bones do
-			bones[n] = { bone = part:FindFirstChild("b" .. id), id = id, at = group.at[n] }
-		end
-		self._bones[i] = bones
-		part.Parent = model
-	end
 	model.Parent = options.parent or Workspace
+	self:Look(options.look, options.now)
 	return self
 end
 
-function Hero:Angles(angles: Any)
-	self._angles = angles
+-- ─── Clothes ─────────────────────────────────────────────────────────────────────────
+
+function Hero:_wear(template: Any)
+	local old = self.Parts
+	self.Parts, self._groups, self._bones, self._cframes = {}, {}, {}, {}
+	self._template = template
+	self.Triangles, self.Pieces = template.triangles, template.pieces
+	self._sway = Sway.new(template.chains)
+	self._facePart, self._shown = nil, nil
+	for i, group in template.groups do
+		local part = template.parts[i]:Clone()
+		local bones = {}
+		for n, id in group.bones do
+			local at = group.at[n]
+			bones[n] = {
+				bone = part:FindFirstChild("b" .. id),
+				id = id,
+				to = CFrame.new(-at),
+				back = CFrame.new(at),
+			}
+		end
+		self.Parts[i], self._groups[i], self._bones[i] = part, group, bones
+		self._cframes[i] = CFrame.identity
+		if group.name == "face" then
+			self._facePart = part
+		end
+	end
+	self:_faceNow(true)
+	self:_solve(0)
+	for _, part in self.Parts do
+		part.Parent = self.Model
+	end
+	for _, part in old do
+		part:Destroy()
+	end
+end
+
+function Hero:Look(look: Any, now: boolean?)
+	self._serial += 1
+	local serial = self._serial
+	self._look = look
+	local options = { far = self._far, side = if self._far then 256 else 512 }
+	local function make()
+		local template = Make.get(look, slices(now), options)
+		if serial == self._serial and not self._gone then
+			self:_wear(template)
+		end
+	end
+	if now then
+		make()
+	else
+		task.spawn(make)
+	end
+end
+
+function Hero:Ready(): boolean
+	return self._template ~= nil
+end
+
+-- ─── What others say ─────────────────────────────────────────────────────────────────
+
+function Hero:Pose(name: string, share: number?)
+	self._own = true
+	self._mover:Set(name, share)
+end
+
+function Hero:Face(name: string?, seconds: number?)
+	self._look_ = name
+	self._lookEnds = if name and seconds then self._time + seconds else nil
+end
+
+function Hero:LookAt(place: Vector3?)
+	self._at = place
+end
+
+function Hero:Wind(way: Vector3?)
+	self._wind = way or Vector3.zero
 end
 
 function Hero:Place(cframe: CFrame)
 	self._place = cframe
+	self._own = true
+	if self._time == 0 then
+		self:Step(0)
+	end
+end
+
+function Hero:At(joint: string): CFrame
+	return self.CFrames[Figure.INDEX[joint] or 1]
+end
+
+-- Behind her, between the shoulders; where an aura or a pack begins.
+function Hero:Middle(): CFrame
+	return self.CFrames[Figure.INDEX.waist]
+end
+
+function Hero:Head(): CFrame
+	return self.CFrames[NECK] * HEAD
+end
+
+-- ─── Every frame ─────────────────────────────────────────────────────────────────────
+
+function Hero:_solve(dt: number)
+	local sway = self._sway
+	if not sway then
+		return
+	end
 	local out = self.CFrames
-	Figure.solve(cframe * CFrame.new(0, self.Foot, 0), self._angles, out)
+	sway:Step(dt, out, { wings = self._mover.wings, wind = self._wind, lift = self.Lift })
+	local warps, joints = sway.warps, #Figure.JOINTS
+	local now = {}
+	for i = 1, joints do
+		now[i] = Figure.warp(out, CFrame.identity, i)
+	end
 	for i, group in self._groups do
-		local home = Figure.warp(out, CFrame.identity, Figure.INDEX[group.home])
+		local home = now[Figure.INDEX[group.home]]
 		self._cframes[i] = home * CFrame.new(group.centre)
 		local back = home:Inverse()
 		for _, one in self._bones[i] do
-			local own = Figure.warp(out, back, one.id)
-			one.bone.Transform = CFrame.new(-one.at) * own * CFrame.new(one.at)
+			one.bone.Transform = one.to * back * (now[one.id] or warps[one.id]) * one.back
 		end
 	end
-	Workspace:BulkMoveTo(self._parts, self._cframes, Enum.BulkMoveMode.FireCFrameChanged)
+	Workspace:BulkMoveTo(self.Parts, self._cframes, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
+-- Somebody else's angles (the flight's Flyer): as Doll:Solve.
+function Hero:Solve(root: CFrame, angles: { [string]: Vector3 })
+	self._own = false
+	Figure.solve(root, angles, self.CFrames)
+	if self._stepped ~= self._time then
+		self:_solve(self._late or 0)
+		self._stepped, self._late = self._time, 0
+	end
+end
+
+local QUICK = { "neutral", "blink", "happy", "joy", "determined", "power" }
+
+function Hero:_faceNow(at_once: boolean?)
+	local part, template = self._facePart, self._template
+	if not part then
+		return
+	end
+	if self._lookEnds and self._time > self._lookEnds then
+		self._look_, self._lookEnds = nil, nil
+	end
+	local name = self._look_ or self._mover.face or "neutral"
+	if self._blinking and (name == "neutral" or name == "determined" or name == "happy") then
+		name = "blink"
+	end
+	if name == self._shown then
+		return
+	end
+	local face = template.faces[name]
+	if face == nil then
+		if at_once then
+			face = Make.face(template, name, function() end)
+		else
+			task.spawn(Make.face, template, name, slices())
+			return
+		end
+	end
+	if face then
+		part.TextureContent = face
+		self._shown = name
+	end
+end
+
+function Hero:Step(dt: number)
+	self._time += dt
+	local time = self._time
+	if not self._template then
+		return
+	end
+	-- Now and then the lids fall, sometimes twice.
+	if time > self._blink then
+		self._blinking = not self._blinking
+		self._count = (self._count or 0) + 1
+		self._blink = time
+			+ (
+				if self._blinking
+					then 0.11
+					elseif self._count % 6 == 0 then 0.13
+					else 2.4 + (self._count * 0.77) % 2.6
+			)
+	end
+	self:_faceNow()
+	if self._own ~= false then
+		local mover = self._mover
+		mover:Step(dt)
+		local root = mover:Root(self._place)
+		local angles = mover.angles
+		-- The head goes after what she looks at.
+		local want = Vector2.zero
+		if self._at then
+			local out = Figure.solve(root, angles, self.CFrames)
+			local seen = out[Figure.INDEX.waist]:PointToObjectSpace(self._at)
+				- (Figure.M.head - Vector3.new(0, 2.1, 0))
+			local flat = math.sqrt(seen.X * seen.X + seen.Z * seen.Z)
+			if seen.Z < 0.4 * flat then
+				want = Vector2.new(
+					clamp(deg(math.atan2(-seen.X, -seen.Z)), -62, 62),
+					clamp(deg(math.atan2(seen.Y, flat)), -26, 34)
+				)
+			end
+		end
+		self._turn += (want - self._turn) * (1 - exp(-dt * 9))
+		if self._turn.Magnitude > 0.05 then
+			local neck = angles.neck
+			local share = if self._at then 0.35 else 1
+			angles.neck = Vector3.new(neck.X * share + self._turn.Y, neck.Y * share + self._turn.X, neck.Z)
+		end
+		Figure.solve(root, angles, self.CFrames)
+		self:_solve(dt)
+	else
+		self._late = (self._late or 0) + dt
+	end
+	for effect in self._effects do
+		if effect.step then
+			effect.step(effect, dt)
+		end
+	end
+	-- One face after the other is painted ahead, so that no swap waits.
+	if not self._far and (self._painted or 0) < #QUICK and time > 0.4 + (self._painted or 0) * 0.2 then
+		self._painted = (self._painted or 0) + 1
+		local name = QUICK[self._painted]
+		if self._template.faces[name] == nil then
+			task.spawn(Make.face, self._template, name, slices())
+		end
+	end
+end
+
+-- ─── Effects ─────────────────────────────────────────────────────────────────────────
+
+--[[
+	A piece with { start = function(hero, kit) -> state, step?, stop }. `state` may hold what it likes; the hero calls
+	step(state, dt) every frame and stop(state) at the end.
+]]
+function Hero:Effect(piece: Any): Any
+	local state = piece.start(self, self._look.colours) or {}
+	state.step, state._stop = piece.step, piece.stop
+	self._effects[state] = true
+	function state.Stop(one: Any)
+		if self._effects[one] then
+			self._effects[one] = nil
+			one._stop(one)
+		end
+	end
+	return state
 end
 
 function Hero:Destroy()
+	self._gone = true
+	for effect in table.clone(self._effects) do
+		effect:Stop()
+	end
 	self.Model:Destroy()
 end
+
+Hero.Make = Make
 
 return Hero

@@ -40,7 +40,7 @@ return {
 		end, c.second)
 		w:Put(cloth, { name = "jacket" })
 		w:Cover(jacket)
-		w:Core(Field.grow(jacket, -0.05), "waist", { -1.45, 1.9, -0.62, 1.45, 3.15, 0.62 })
+		w:Core(Field.grow(jacket, -0.13), "waist", { -1.45, 1.9, -0.62, 1.45, 3.15, 0.62 })
 
 		-- Hem and cuffs: ribbed bands that hold the puffs together.
 		local hem = Loft.ring(

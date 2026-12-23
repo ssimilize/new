@@ -1,10 +1,11 @@
 --!native
 --[[
-	Make: from a look to the parts of a hero. Every look is made once; heroes of the same look share its meshes.
+	Make: from a look to the parts of a hero. Every look is made once; heroes of the same look share its meshes and faces.
 
-		Make.get(look, rest) -> template       yields; rest() lets a frame pass
-		    template = { groups, parts = { MeshPart }, chains, faces = { [name] = content }, triangles }
-		Make.numbers(look, rest) -> hero       only the numbers (Wear), for specs and the workshop
+		Make.get(look, rest, options?) -> template    yields; rest() lets a frame pass. options: { far = true, side = 256 }
+		    template = { groups, parts = { MeshPart }, chains, faces = { [name] = content }, triangles, pieces }
+		Make.face(template, name, rest) -> content    a face is painted when it is asked for the first time
+		Make.forget(look)                             its meshes are let go when nobody wears them any more
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,29 +18,90 @@ type Any = any
 
 local Make = {}
 
-function Make.numbers(look: Any): Any
-	local w = Wear.new(look.colours)
-	for _, piece in look.pieces or {} do
-		piece.make(w, look)
+-- A piece by its path, "hair/spark": a file of any system whose name begins with Hero.
+local found: { [string]: Any } = {}
+function Make.piece(path: string): Any
+	if found[path] then
+		return found[path]
 	end
-	Wear.Body.make(w, look.body)
-	return w:Finish()
+	local slot, id = string.match(path, "^(%w+)/(%w+)$")
+	assert(slot, "no piece is called " .. path)
+	for _, system in ReplicatedStorage.Systems:GetChildren() do
+		local folder = string.sub(system.Name, 1, 4) == "Hero" and system:FindFirstChild("Wear")
+		local place = folder and folder:FindFirstChild(slot)
+		local file = place and place:FindFirstChild(id)
+		if file then
+			found[path] = (require :: any)(file)
+			return found[path]
+		end
+	end
+	error("there is no piece " .. path, 0)
 end
 
 local known: { [Any]: Any } = {}
 
-function Make.get(look: Any, rest: () -> ()): Any
-	if known[look] then
-		return known[look]
+function Make.get(look: Any, rest: () -> (), options: Any?): Any
+	local o: Any = options or {}
+	local key = if o.far then "far" else "near"
+	local own = known[look]
+	if not own then
+		own = {}
+		known[look] = own
 	end
-	local hero = Make.numbers(look)
-	local template = hero
-	template.parts, template.faces = {}, {}
-	known[look] = template
-	for i, group in hero.groups do
-		template.parts[i] = Fill.part(group, rest)
+	local template = own[key]
+	if template then
+		while not template.ready do
+			if template.broken then
+				error(template.broken, 0)
+			end
+			task.wait(0)
+		end
+		return template
 	end
+	template = { ready = false }
+	own[key] = template
+	local fine, problem = pcall(function()
+		local hero = Wear.dress(look, Make.piece)
+		rest()
+		template.groups, template.parts = {}, {}
+		template.chains, template.triangles, template.pieces = hero.chains, 0, hero.pieces
+		template.face, template.faces, template.side = hero.face, {}, o.side or 512
+		for _, group in hero.groups do
+			-- From afar nobody sees the ink.
+			if not (o.far and group.name == "ink") then
+				local part = Fill.part(group, rest)
+				table.insert(template.groups, group)
+				table.insert(template.parts, part)
+				template.triangles += group.triangles
+			end
+		end
+	end)
+	if not fine then
+		template.broken, own[key] = problem, nil
+		error(problem, 0)
+	end
+	template.ready = true
 	return template
+end
+
+function Make.face(template: Any, name: string, rest: () -> ()): Any
+	local faces = template.faces
+	local face = faces[name]
+	if face == nil then
+		faces[name] = false -- being painted
+		face = Fill.picture(Wear.Face.paint(template.face, name, template.side), template.side, rest)
+		faces[name] = face
+	end
+	return face
+end
+
+function Make.forget(look: Any)
+	for _, template in known[look] or {} do
+		for _, part in template.parts or {} do
+			part:Destroy()
+		end
+	end
+	known[look] = nil
 end
 
 return Make
