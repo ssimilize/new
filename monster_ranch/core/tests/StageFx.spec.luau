@@ -414,6 +414,121 @@ return function(t)
 		end)
 	end)
 
+	-- A sky is about a second of work, a few milliseconds in every frame: whoever flies fast must not wait for it.
+	describe("Painted sky", function()
+		-- Here no time passes while code runs. So a fine picture is made to take a second and a draft a quarter of one,
+		-- and both are small: these specs are about what comes when.
+		local function painter()
+			local c, Stage = client()
+			local Sky = c:require(c.core.Stage.Sky)
+			local sky = Stage.Light.Sky
+			Sky.DRAFT, Sky.SIDES = 16, { 64, 64, 64 }
+			local paint, wait = Sky.Paint, c.world.task.wait
+			Sky.Paint = function(look, side, pause)
+				for _ = 1, side do
+					wait(1 / 64)
+					pause()
+				end
+				return paint(look, side)
+			end
+			return c, Stage, sky, Sky
+		end
+		local function until_(c, done: () -> boolean, most: number): number
+			for step = 1, most * 60 do
+				if done() then
+					return (step - 1) / 60
+				end
+				c:Advance(1 / 60, 1 / 60)
+			end
+			return math.huge
+		end
+		local function ids(skies): { string }
+			local list = {}
+			for id in skies do
+				table.insert(list, id)
+			end
+			table.sort(list)
+			return list
+		end
+
+		it("shows a draft first, and the fine picture in its place", function()
+			local c, Stage, sky = painter()
+			local box = c.world.game:GetService("Lighting"):FindFirstChildOfClass("Sky")
+			Stage.World("jelly", 0.35)
+			local draft = until_(c, function()
+				return sky._shown == "jelly"
+			end, 10)
+			local first = box.SkyboxFrontContent
+			expect(draft < 1).toBe(true)
+			expect(sky._done.jelly).toBe(nil)
+			local fine = until_(c, function()
+				return sky._done.jelly ~= nil
+			end, 10)
+			c:Advance(0.1, 1 / 60)
+			expect(fine > 0.5).toBe(true)
+			expect(box.SkyboxFrontContent == first).toBe(false)
+			expect(sky._cover).toBe(0)
+			expect(problems(c)).toEqual({})
+		end)
+
+		it("has something to show in every world of a race through all of them", function()
+			local c, Stage, sky = painter()
+			local Worlds = c:require(c.world.game:GetService("ReplicatedStorage").Content.Worlds)
+			for _, world in Worlds.List do
+				Stage.Sketch(world.id)
+			end
+			until_(c, function()
+				return not sky._busy
+			end, 30)
+			expect(ids(sky._done)).toEqual({})
+			local last
+			for _, world in Worlds.List do
+				last = world.id
+				Stage.World(last, 0.2)
+				c:Advance(0.25, 1 / 60)
+				expect(sky._shown).toBe(last)
+			end
+			-- Nine in two seconds: only the last one gets finely painted, and what was begun on the way.
+			until_(c, function()
+				return not sky._busy
+			end, 30)
+			expect(#ids(sky._done) <= 3).toBe(true)
+			expect(sky._done[last] ~= nil).toBe(true)
+			expect(problems(c)).toEqual({})
+		end)
+
+		it("lets a draft go before a fine picture that nobody waits for", function()
+			local c, Stage, sky = painter()
+			Stage.Ahead("clay")
+			until_(c, function()
+				return sky._doing == "clay"
+			end, 10)
+			Stage.World("plush", 0.35)
+			local shown = until_(c, function()
+				return sky._shown == "plush"
+			end, 10)
+			expect(shown < 0.7).toBe(true)
+			expect(sky._done.clay).toBe(nil)
+			until_(c, function()
+				return not sky._busy
+			end, 30)
+			expect(ids(sky._done)).toEqual({ "clay", "plush" })
+		end)
+
+		it("keeps few fine skies in memory, and a draft of the others", function()
+			local c, Stage, sky, Sky = painter()
+			Sky.KEEP = { 2, 2, 2 }
+			for _, id in { "jelly", "clay", "plush" } do
+				Stage.Ahead(id)
+			end
+			until_(c, function()
+				return not sky._busy
+			end, 30)
+			expect(ids(sky._done)).toEqual({ "clay", "plush" })
+			expect(ids(sky._drafts)).toEqual({ "clay", "jelly", "plush" })
+		end)
+	end)
+
 	describe("At rest", function()
 		it("does nothing at all when nothing happens", function()
 			local c = client()

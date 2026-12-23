@@ -35,6 +35,9 @@ local RobloxMock = require("./RobloxMock")
 local ClientHarness = {}
 ClientHarness.__index = ClientHarness
 
+-- Every client paints its skies, a second or two of work each, and no spec looks at them: the worker sets this.
+ClientHarness.SmallSkies = false
+
 local FILES, DIRS = Loader.files, Loader.dirs
 
 -- ─── Source tree → ModuleScript instances ───────────────────────────────────────────
@@ -436,6 +439,10 @@ function ClientHarness:Boot()
 	table.clear(self:require(replicated.Content.Release).Off)
 	local kernelModule = self:require(self.core.ClientKernel)
 	self:require(self.core.Steps).Clock = os.clock
+	if ClientHarness.SmallSkies then
+		local Sky = self:require(self.core.Stage.Sky)
+		Sky.SIDES, Sky.DRAFT = { 32, 32, 32 }, 16
+	end
 	local originalNew = kernelModule.new
 	kernelModule.new = function(...)
 		local k = originalNew(...)

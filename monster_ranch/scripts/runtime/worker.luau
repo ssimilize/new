@@ -35,6 +35,8 @@ local expect = require("./Expect")
 local MockAdapters = require("./MockAdapters")
 local TestKernel = require("./TestKernel")
 
+ClientHarness.SmallSkies = true
+
 local warnings: { string } = {}
 Loader.setGlobal("warn", function(...)
 	local parts = {}

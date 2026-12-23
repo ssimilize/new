@@ -34,6 +34,9 @@ local Vista = require(script.Vista)
 type Any = any
 
 local HOLD = 2 * Laws.BEAT -- the picture almost stands before a floor that was never broken
+-- How long before that floor it stands: the floor is open by then and the new world is seen through the hole. In the
+-- floor itself one thing would fill the whole picture. A floor with a lid of its own (Pack.Lid, place:Dough) is left alone.
+local EARLY = Laws.BEAT -- a whole beat, or the bang after it would miss the music
 local STILL = 0.06 -- speed of the world meanwhile
 local QUICK = 0.9 -- seconds: two gates closer than this are the warp
 
@@ -76,9 +79,10 @@ function Worlds:Items(number: number): Any
 end
 
 -- Paints the sky of a place before the player gets there: about a second of work, a little of it in every frame.
-local function ahead(number: number)
+local function ahead(number: number, draft: boolean?)
 	local zone = Laws.zone(number)
-	ctx.Stage.Ahead(artOf(number), if zone > 0 then zone else nil)
+	local paint = if draft then ctx.Stage.Sketch else ctx.Stage.Ahead
+	paint(artOf(number), if zone > 0 then zone else nil)
 end
 
 -- ─── A new place ─────────────────────────────────────────────────────────────────
@@ -106,7 +110,7 @@ local function burst(gate: Any)
 end
 
 local function through(gate: Any)
-	local at = burst(gate)
+	local at = gate.at or burst(gate)
 	local stage = ctx.Stage
 	local to = if falling then gate.place - 1 else gate.place
 	if gate.quick then
@@ -138,6 +142,7 @@ local function sortGates()
 		gate.quick = (before ~= nil and gate.t - before.t < QUICK)
 			or (after ~= nil and after.t - gate.t < QUICK)
 		gate.first = gate.first and not gate.quick
+		gate.early = if gate.first and not ctx.World.Stack:Lid(gate.place) then EARLY else nil
 	end
 	nextGate = 1
 end
@@ -172,7 +177,7 @@ function Worlds:Climb(t: number): number?
 	end
 	ctx.World.Stack:Show(way:UpZ(t), t)
 	local gate = gates[nextGate]
-	if held or not gate or t < gate.t then
+	if held or not gate or t < gate.t - (gate.early or 0) then
 		return nil
 	end
 	nextGate += 1
@@ -181,6 +186,9 @@ function Worlds:Climb(t: number): number?
 		return nil
 	end
 	-- Never seen before: silence, the name, then the bang.
+	if gate.early then
+		gate.at = burst(gate)
+	end
 	held = { gate = gate, left = HOLD }
 	open = math.max(open, gate.place)
 	ctx.Stage.Slow(STILL, HOLD)
@@ -282,9 +290,13 @@ function Worlds.Start()
 		wear()
 		vista:At(Sky.plot(ctx.Store:Get("session.Ranch.plot") or 1))
 		vista:Come()
-		-- While the player looks round at home: every sky that is known, and the next one.
-		local known = ctx.Store:Get("profile.Worlds.open") or 1
-		for number = 2, math.min(known + 1, #WorldList) do
+		-- While the player looks round at home: a draft of every sky that is known and of the next one, so that none is
+		-- missing however fast the flight is, then the first ones finely.
+		local last = math.min((ctx.Store:Get("profile.Worlds.open") or 1) + 1, #WorldList)
+		for number = 2, last do
+			ahead(number, true)
+		end
+		for number = 2, math.min(last, 4) do
 			ahead(number)
 		end
 	end)

@@ -19,6 +19,7 @@
 		Stage.World(id, seconds?)             light, sky, dust and music of a world together
 		Stage.Card(id, zone?, az, done) -> stop   a small picture of that sky for the interface
 		Stage.Ahead(id, zone?)                paints that world's sky in the background, before the player gets there
+		Stage.Sketch(id, zone?)               only a small draft of it, for all worlds somebody may race through
 		Stage.Sound                           :Play :Note :Voice :Loop :Names                    Sound, Sounds, Voices
 		Stage.Band                            :World :Energy :Drop :Hush :Bang :Resume :Section :Hit :Duck      Band
 		                                      the air of every place follows by itself                          Rooms
@@ -175,6 +176,10 @@ end
 -- zone: of the Deep Sky
 function Stage.Ahead(id: string, zone: number?)
 	Stage.Light.Sky:Ahead(if zone then Stage.Light.deep(id, zone) else Looks[id])
+end
+
+function Stage.Sketch(id: string, zone: number?)
+	Stage.Light.Sky:Sketch(if zone then Stage.Light.deep(id, zone) else Looks[id])
 end
 
 function Stage.Card(id: string, zone: number?, az: number, done: (any) -> ()): () -> ()

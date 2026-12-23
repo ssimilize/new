@@ -6,6 +6,7 @@
 		local sky = Sky.new(steps, beat)
 		sky:Show(look, seconds)     the sky of a look (Looks.luau). A wash of its colours covers the change
 		sky:Ahead(look)             paints it in the background, so that it is there when the player arrives
+		sky:Sketch(look)            only a draft of it: small, a tenth of the work, kept for good
 		sky:Draw(now)               whenever the look on the screen moves: the wash, the glow and size of the sun
 		sky:Cheer(seconds?)         the sun laughs
 		sky:Quality(level)
@@ -13,8 +14,9 @@
 		Sky.Card(look, az, done) -> stop     a small piece of it for the interface (Card.luau)
 		Sky.Paint(look, side, pause?) -> canvas        Sky.Sun(look, share?, pause?) -> sun         for tools and specs
 
-	A sky costs about a second of work: 3 ms of a frame while it is waited for, 1 ms when it is for later. Until it is there
-	the wash stays in front of it. Where pictures may not be made it always does: a plain gradient, as good as any.
+	A sky costs about a second of work: 3 ms of a frame while it is waited for, 2 ms while only its draft is seen, 1 ms when
+	it is for later. So a draft is always painted first, and shown until the fine picture takes its place. Until there is
+	one the wash stays in front. Where pictures may not be made it always does: a plain gradient, as good as any.
 ]]
 
 local Lighting = game:GetService("Lighting")
@@ -35,12 +37,15 @@ local Suns = require(script.Suns)
 local Sky = {}
 Sky.__index = Sky
 
--- By quality: pixels along the edge of a face, and how many finished skies stay in memory (3.6 MB each at 512). All
--- nine worlds and one zone: a flight passes them on the way up and again on the way down.
+-- By quality: pixels along the edge of a face, and how many finished skies stay in memory (0.9 MB each at 256, 3.6 at
+-- 512). Whoever comes back to one that had to go sees its draft until it is painted again.
 Sky.SIDES = { 256, 512, 512 }
-Sky.KEEP = { 10, 10, 10 }
+Sky.KEEP = { 10, 5, 10 }
+-- The drafts: 0.25 MB each, so all worlds and some zones of the Deep Sky.
+Sky.DRAFT = 128
+Sky.DRAFTS = 16
 
-local WANTED, LATER = 0.003, 0.001 -- seconds of a frame
+local WANTED, SOON, LATER = 0.003, 0.002, 0.001 -- seconds of a frame
 local FACES = { "Front", "Back", "Left", "Right", "Up", "Down" }
 local FAR = 1500 -- studs to the wash
 local HIGH = FAR * math.pi -- its gradient: from straight down to straight up, one stud an arc
@@ -136,8 +141,10 @@ function Sky.new(steps: any, beat: any)
 		_box = box,
 		_sun = Sun.new(beat),
 		_level = 2,
-		_queue = {}, -- looks to paint
-		_done = {}, -- [id] = { faces, sun, used }
+		_rough = {}, -- looks that need a draft, the next one first
+		_queue = {}, -- { look, ahead } to paint finely
+		_drafts = {}, -- [id] = { faces, sun, turn, used }
+		_done = {}, -- the same, fine
 		_wanted = nil :: any, -- the look whose sky shall be seen
 		_shown = nil :: string?, -- the id of the one that is
 		_cover = 1, -- 0 to 1: how far the wash hides the change
@@ -156,12 +163,13 @@ function Sky:Destroy()
 	self._job:Disconnect()
 	self._anchor:Destroy()
 	self._sun:Destroy()
+	table.clear(self._rough)
 	table.clear(self._queue)
 end
 
 function Sky:Quality(level: number)
 	self._level = level
-	self:_trim()
+	self:_trim(self._done, Sky.KEEP[level])
 end
 
 function Sky:Show(look: any, seconds: number)
@@ -169,10 +177,10 @@ function Sky:Show(look: any, seconds: number)
 	if self._shown == look.id then
 		return
 	end
-	self:_order(look, true)
+	self:_order(look, true, false)
 	if seconds > 0 then
 		self._rise, self._fall = seconds * 0.4, seconds * 0.6
-	elseif self._done[look.id] then
+	elseif self:_best(look.id) then
 		self:_put(look.id)
 		self._cover = 0
 	else
@@ -181,7 +189,11 @@ function Sky:Show(look: any, seconds: number)
 end
 
 function Sky:Ahead(look: any)
-	self:_order(look, false)
+	self:_order(look, false, true)
+end
+
+function Sky:Sketch(look: any)
+	self:_order(look, false, false)
 end
 
 function Sky:Cheer(seconds: number?)
@@ -190,52 +202,100 @@ end
 
 -- ─── Painting ───────────────────────────────────────────────────────────────────────
 
-function Sky:_order(look: any, first: boolean)
-	if self._done[look.id] or self._doing == look.id then
-		return
-	end
-	for index, other in self._queue do
-		if other.id == look.id then
-			table.remove(self._queue, index)
+local function enlist(list: { any }, entry: any, first: boolean)
+	for index, other in list do
+		if other.look.id == entry.look.id then
+			entry.ahead = entry.ahead or other.ahead
+			table.remove(list, index)
 			break
 		end
 	end
-	table.insert(self._queue, if first then 1 else #self._queue + 1, look)
-	if self._doing then
-		return
+	table.insert(list, if first then 1 else #list + 1, entry)
+end
+
+function Sky:_best(id: string): any
+	return self._done[id] or self._drafts[id]
+end
+
+-- first: somebody waits for it; ahead: finely too, although nobody sees it yet.
+function Sky:_order(look: any, first: boolean, ahead: boolean)
+	if not self:_best(look.id) and self._drafting ~= look.id then
+		enlist(self._rough, { look = look }, first)
 	end
-	self._doing = look.id
-	task.spawn(function()
-		local started = os.clock()
-		local function pause()
-			-- Whatever is being painted: when somebody waits, it has to get done.
-			local waiting = self._wanted and not self._done[self._wanted.id]
-			if os.clock() - started > (if waiting then WANTED else LATER) then
-				task.wait()
-				started = os.clock()
+	if (first or ahead) and not self._done[look.id] and self._doing ~= look.id then
+		enlist(self._queue, { look = look, ahead = ahead }, first)
+	end
+	if not self._busy and (#self._rough > 0 or #self._queue > 0) then
+		self._busy = true
+		task.spawn(self._paint, self)
+	end
+end
+
+function Sky:_try(look: any, draft: boolean, pause: () -> ()): any
+	local ok, made = pcall(self._make, self, look, draft, pause)
+	if not ok then
+		warn("[Stage] the sky of " .. look.id .. ": " .. tostring(made))
+		made = {}
+	end
+	made.used = os.clock()
+	made.turn = (painterOf(look) or {}).Turn or 0
+	return made
+end
+
+function Sky:_paint()
+	local started = os.clock()
+	local pause
+	local function drafts()
+		while #self._rough > 0 do
+			local look = table.remove(self._rough, 1).look
+			self._drafting = look.id
+			local made = self:_try(look, true, pause)
+			self._drafts[look.id] = made
+			if not made.faces then
+				self._done[look.id] = made -- there will be no better one
+			end
+			self:_trim(self._drafts, Sky.DRAFTS)
+			self._drafting = nil
+		end
+	end
+	function pause()
+		local wanted = self._wanted
+		local slice = if not wanted or self._done[wanted.id]
+			then LATER
+			elseif self:_best(wanted.id) then SOON
+			else WANTED
+		if os.clock() - started > slice then
+			task.wait()
+			started = os.clock()
+			if not self._drafting then
+				drafts() -- whatever is being painted finely can wait
 			end
 		end
-		while #self._queue > 0 do
-			local next_ = table.remove(self._queue, 1)
-			self._doing = next_.id
-			local ok, made = pcall(self._make, self, next_, pause)
-			if not ok then
-				warn("[Stage] the sky of " .. next_.id .. ": " .. tostring(made))
-				made = {}
-			end
-			made.used = os.clock()
-			made.turn = (painterOf(next_) or {}).Turn or 0
-			self._done[next_.id] = made
-			self:_trim()
+	end
+	while true do
+		drafts()
+		local job = table.remove(self._queue, 1)
+		if not job then
+			break
 		end
-		self._doing = nil
-	end)
+		local id = job.look.id
+		-- Somebody flew through it so fast that the draft was enough?
+		local seen = job.ahead or (self._wanted and self._wanted.id == id)
+		if seen and not self._done[id] then
+			self._doing = id
+			self._done[id] = self:_try(job.look, false, pause)
+			self._doing = nil
+			self:_trim(self._done, Sky.KEEP[self._level])
+		end
+	end
+	self._busy = false
 end
 
 -- { faces?, sun }: without faces the gradient has to do.
-function Sky:_make(look: any, pause: () -> ()): any
-	local side = Sky.SIDES[self._level]
-	local sun = Sky.Sun(look, if side < 64 then 0.1 elseif self._level == 1 then 0.5 else 1, pause)
+function Sky:_make(look: any, draft: boolean, pause: () -> ()): any
+	local side = if draft then math.min(Sky.DRAFT, Sky.SIDES[self._level]) else Sky.SIDES[self._level]
+	local share = if side < 64 then 0.1 elseif draft then 0.3 elseif self._level == 1 then 0.5 else 1
+	local sun = Sky.Sun(look, share, pause)
 	local canvas = Sky.Paint(look, side, pause)
 	local pixels = canvas:Faces(side)
 	canvas:Destroy()
@@ -251,16 +311,16 @@ function Sky:_make(look: any, pause: () -> ()): any
 	return { faces = faces, sun = sun }
 end
 
-function Sky:_trim()
+function Sky:_trim(skies: { [string]: any }, most: number)
 	local count = 0
-	for _ in self._done do
+	for _ in skies do
 		count += 1
 	end
-	while count > Sky.KEEP[self._level] do
+	while count > most do
 		local oldest
-		for id, sky in self._done do
+		for id, sky in skies do
 			if id ~= self._shown and not (self._wanted and id == self._wanted.id) then
-				if not oldest or sky.used < self._done[oldest].used then
+				if not oldest or sky.used < skies[oldest].used then
 					oldest = id
 				end
 			end
@@ -268,7 +328,7 @@ function Sky:_trim()
 		if not oldest then
 			return
 		end
-		self._done[oldest] = nil
+		skies[oldest] = nil
 		count -= 1
 	end
 end
@@ -276,8 +336,8 @@ end
 -- ─── On the screen ──────────────────────────────────────────────────────────────────
 
 function Sky:_put(id: string)
-	local sky = self._done[id]
-	self._shown = id
+	local sky = self:_best(id)
+	self._shown, self._sharp = id, self._done[id] ~= nil
 	sky.used = os.clock()
 	self._plain = sky.faces == nil
 	for name, content in sky.faces or {} do
@@ -321,11 +381,16 @@ function Sky:_step(dt: number)
 	end
 	if self._shown ~= wanted.id then
 		self._cover = math.min(1, self._cover + dt / self._rise)
-		if self._cover >= 1 and self._done[wanted.id] then
+		if self._cover >= 1 and self:_best(wanted.id) then
 			self:_put(wanted.id)
 		end
-	elseif self._cover > 0 and not self._plain then
-		self._cover = math.max(0, self._cover - dt / self._fall)
+	else
+		if not self._sharp and self._done[wanted.id] then
+			self:_put(wanted.id) -- the same picture, only sharper
+		end
+		if self._cover > 0 and not self._plain then
+			self._cover = math.max(0, self._cover - dt / self._fall)
+		end
 	end
 
 	local cframe = workspace.CurrentCamera.CFrame
