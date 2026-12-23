@@ -41,6 +41,8 @@ Every dream has one thing one tells friends about, a hundred studs tall or absur
 | **Dragon Castles** (`castle`) | castles on rocks, banners, dragons, a full moon | the dragon collects lost socks instead of gold | dragon lord |
 | Later | robot hangar, star academy, block meadow, pixel land, pirate sky, deep sea | | |
 
+Who builds: `dreams-a` Blossom Shrine, Kaiju Bay · `dreams-b` Neon Stage, Comic City · the rest is free.
+
 ## 5. Do not copy
 
 Genre, trope and archetype are free; a picture, name, logo, character, building, sound or costume of somebody is not (`design/HERO.md`, section 11, and `design/research/viral-looks-2026-12.md`). Known towers, stations, schools and streets of films and series are not built, no known song is quoted, no brand on a sign.
