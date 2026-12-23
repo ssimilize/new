@@ -5,18 +5,17 @@ local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
 local Blaze = require(Build.Blaze)
 local Shell = require(Build.Shell)
-local Slick = require(Build.Slick)
 
 -- Its hair line: a point in the middle of the forehead, down before the ears.
 local PEAK = Shell.line({
-	{ 0, 0.42 },
-	{ 7, 0.54 },
-	{ 20, 0.62 },
-	{ 38, 0.53 },
-	{ 50, 0.24 },
-	{ 60, -0.12 },
-	{ 70, -0.42 },
-	{ 80, -0.3 },
+	{ 0, 0.33 },
+	{ 7, 0.42 },
+	{ 20, 0.48 },
+	{ 38, 0.44 },
+	{ 50, 0.22 },
+	{ 60, -0.1 },
+	{ 69, -0.44 },
+	{ 80, -0.32 },
 	{ 90, 0.06 },
 	{ 100, 0.1 },
 })
@@ -41,11 +40,11 @@ return {
 	name = "Living Lightning",
 	tier = 4,
 	channels = { "hair", "tip" },
-	line = { front = 0.98, side = 0.2, shade = 0.06 },
+	line = { front = 0.8, side = 0.2, shade = 0.06 },
 	cap = { back = -0.5, lift = 0.02, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		local lick, root = start(w, hair)
-		Blaze.scalp(w, hair, { line = Slick.COVER, colour = root })
+		Blaze.scalp(w, hair, { line = Blaze.BEHIND, colour = root })
 		-- A fan out of the nape: long tongues over the whole head.
 		lick({
 			from = { 180, -48 },

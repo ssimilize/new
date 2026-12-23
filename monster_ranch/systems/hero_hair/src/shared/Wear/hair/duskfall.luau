@@ -24,7 +24,7 @@ return {
 	name = "Falling Dusk",
 	tier = 3,
 	channels = { "hair", "tip", "second" },
-	line = { front = 0.78, side = 0.16, shade = 0.1 },
+	line = { front = 0.8, side = 0.16, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		local lock = start(w, hair)
@@ -107,11 +107,11 @@ return {
 			name = "fringe",
 			part = { 0, 88 },
 			crown = true,
-			cuts = { { -84, 0.0 }, { -50, 0.34 }, { 0, 0.8 }, { 50, 0.34 }, { 84, 0.0 } },
+			cuts = { { -84, 0.0 }, { -50, 0.26 }, { 0, 0.76 }, { 50, 0.26 }, { 84, 0.0 } },
 			tips = {
 				{ -70, -0.42, -4, 0.9 },
-				{ -34, 0.3, -12, 1 },
-				{ 34, 0.3, 12, 1 },
+				{ -34, 0.2, -8, 1 },
+				{ 34, 0.2, 8, 1 },
 				{ 70, -0.42, 4, 0.9 },
 			},
 			lift = 0.17,

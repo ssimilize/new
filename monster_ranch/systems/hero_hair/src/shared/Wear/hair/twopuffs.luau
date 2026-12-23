@@ -10,16 +10,17 @@ local Small = require(Build.Small)
 local Tube = require(Build.Tube)
 
 local LINE = Shell.line({
-	{ 0, 0.62 },
-	{ 26, 0.6 },
-	{ 48, 0.42 },
-	{ 62, 0.12 },
-	{ 72, -0.05 },
-	{ 84, -0.08 },
+	{ 0, 0.5 },
+	{ 26, 0.5 },
+	{ 46, 0.36 },
+	{ 58, 0.12 },
+	{ 67, -0.26 },
+	{ 74, -0.24 },
+	{ 84, -0.06 },
 	{ 97, -0.08 },
 	{ 112, -0.36 },
 	{ 135, -0.66 },
-	{ 180, -0.72 },
+	{ 180, -0.74 },
 })
 local KNOT = { 104, 44 }
 
@@ -29,7 +30,7 @@ return {
 	name = "Two Puffs",
 	tier = 2,
 	channels = { "hair", "tip", "metal" },
-	line = { front = 0.74, side = 0.2, shade = 0.08 },
+	line = { front = 0.6, side = 0.2, shade = 0.08 },
 	cap = { back = -0.5, lift = 0.04, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		hair.ring = false
@@ -146,7 +147,7 @@ return {
 		-- Small wavy strands that fall from the hair line on the forehead and the temples.
 		for s = -1, 1, 2 do
 			for i, one in
-				{ { 15, 45, 17, 0.8 }, { 31, 43, 24, 0.95 }, { 47, 34, 30, 1.05 }, { 60, 14, 38, 1.15 } }
+				{ { 15, 37, 14, 0.8 }, { 31, 36, 19, 0.95 }, { 47, 29, 27, 1.05 }, { 60, 11, 36, 1.15 } }
 			do
 				local places = {}
 				local turn, high, long, size = one[1], one[2], one[3], one[4]

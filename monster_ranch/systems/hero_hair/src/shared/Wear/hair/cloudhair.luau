@@ -8,13 +8,13 @@ local Shell = require(Build.Shell)
 local Snail = require(Build.Snail)
 
 local LINE = Shell.line({
-	{ 0, 0.78 },
-	{ 30, 0.72 },
-	{ 52, 0.46 },
-	{ 66, 0.02 },
-	{ 78, -0.36 },
-	{ 96, -0.6 },
-	{ 130, -0.74 },
+	{ 0, 0.54 },
+	{ 28, 0.52 },
+	{ 46, 0.38 },
+	{ 58, 0.06 },
+	{ 66, -0.4 },
+	{ 78, -0.7 },
+	{ 120, -0.76 },
 	{ 180, -0.78 },
 })
 local MIDDLE = V(0, 0.62, 0.3)
@@ -43,7 +43,7 @@ return {
 	name = "Cumulus",
 	tier = 3,
 	channels = { "hair", "tip" },
-	line = { front = 0.78, side = 0.16, shade = 0.12 },
+	line = { front = 0.64, side = 0.16, shade = 0.12 },
 	cap = { back = -0.6, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		local o = start(w, hair)

@@ -120,6 +120,17 @@ function Blaze.begin(w: any, hair: any, o: any): (any) -> any
 	end
 end
 
+-- The scalp of a back: in front it stays behind the hairline of any front, whose own root colour shows there.
+Blaze.BEHIND = Shell.line({
+	{ 0, 0.86 },
+	{ 60, 0.84 },
+	{ 76, 0.6 },
+	{ 86, 0.0 },
+	{ 94, -0.6 },
+	{ 108, -0.72 },
+	{ 180, -0.78 },
+})
+
 function Blaze.scalp(w: any, hair: any, o: any)
 	-- In front it has to cover the cap of any back.
 	local near, lift = w.Head.near, o.lift or (if o.from then 0.15 else 0.07)

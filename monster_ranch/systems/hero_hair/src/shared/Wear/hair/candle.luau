@@ -53,13 +53,13 @@ end
 
 -- Two bows over the brows that meet in a point, a sideburn, high over the ear, round in the neck.
 local LINE = Shell.line({
-	{ 0, 0.36 },
-	{ 10, 0.47 },
-	{ 26, 0.6 },
-	{ 44, 0.5 },
-	{ 58, 0.22 },
-	{ 68, -0.05 },
-	{ 78, -0.05 },
+	{ 0, 0.34 },
+	{ 10, 0.43 },
+	{ 26, 0.52 },
+	{ 44, 0.43 },
+	{ 57, 0.18 },
+	{ 66, -0.08 },
+	{ 78, -0.07 },
 	{ 92, -0.04 },
 	{ 106, -0.12 },
 	{ 122, -0.42 },

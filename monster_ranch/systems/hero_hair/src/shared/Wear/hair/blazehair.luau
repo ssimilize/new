@@ -4,17 +4,16 @@ local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
 local Blaze = require(Build.Blaze)
 local Shell = require(Build.Shell)
-local Slick = require(Build.Slick)
 
 local PEAK = Shell.line({
-	{ 0, 0.42 },
-	{ 7, 0.54 },
-	{ 20, 0.63 },
-	{ 38, 0.55 },
-	{ 52, 0.3 },
-	{ 64, 0.06 },
-	{ 76, 0.04 },
-	{ 90, 0.16 },
+	{ 0, 0.33 },
+	{ 7, 0.42 },
+	{ 20, 0.48 },
+	{ 38, 0.44 },
+	{ 52, 0.22 },
+	{ 62, -0.02 },
+	{ 74, -0.04 },
+	{ 90, 0.14 },
 	{ 100, 0.12 },
 })
 
@@ -42,11 +41,11 @@ return {
 	name = "Campfire Crown",
 	tier = 4,
 	channels = { "hair", "tip" },
-	line = { front = 0.98, side = 0.2, shade = 0.06 },
+	line = { front = 0.8, side = 0.2, shade = 0.06 },
 	cap = { back = -0.5, lift = 0.02, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		local lick, root = start(w, hair)
-		Blaze.scalp(w, hair, { line = Slick.LINE, colour = root })
+		Blaze.scalp(w, hair, { line = Blaze.BEHIND, colour = root })
 		lick({
 			from = { 180, -48 },
 			to = V(0.1, 2.3, 0.9),

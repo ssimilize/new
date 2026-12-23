@@ -9,12 +9,12 @@ local Tube = require(Build.Tube)
 
 -- Clean over the forehead, down before the ears, around the neck.
 local LINE = Shell.line({
-	{ 0, 0.8 },
-	{ 30, 0.74 },
-	{ 52, 0.5 },
-	{ 66, 0.05 },
-	{ 76, -0.42 },
-	{ 92, -0.72 },
+	{ 0, 0.54 },
+	{ 28, 0.52 },
+	{ 46, 0.38 },
+	{ 58, 0.06 },
+	{ 66, -0.4 },
+	{ 78, -0.7 },
 	{ 120, -0.84 },
 	{ 180, -0.86 },
 })
@@ -39,7 +39,7 @@ return {
 	name = "Cloud Crown",
 	tier = 2,
 	channels = { "hair", "tip" },
-	line = { front = 0.78, side = 0.16, shade = 0.12 },
+	line = { front = 0.64, side = 0.16, shade = 0.12 },
 	cap = { back = -0.6, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		hair.ring = false
@@ -68,7 +68,7 @@ return {
 		-- The row of curls over the forehead: one closed edge that sinks into the crown.
 		o.balls = {}
 		for i = -4, 4 do
-			local p = w.Hair.at(i * 13, 60 - 1.1 * i * i, 0.06 - 0.012 * math.abs(i)) - head
+			local p = w.Hair.at(i * 13, 50 - 1.0 * i * i, 0.06 - 0.012 * math.abs(i)) - head
 			table.insert(o.balls, { p.X, p.Y, p.Z, 0.29 - 0.025 * math.abs(i) })
 		end
 		o.name, o.line, o.ticks = "fringe", LINE, false
@@ -79,7 +79,7 @@ return {
 		local row = look(w)
 		row.balls, row.form, row.name = {}, false, "row"
 		for i = -3, 3 do
-			local p = w.Hair.at(i * 21, 66 - 1.5 * i * i, 0.16) - head
+			local p = w.Hair.at(i * 21, 62 - 1.5 * i * i, 0.16) - head
 			table.insert(row.balls, { p.X, p.Y, p.Z, 0.34 + 0.02 * math.sin(i * 2) })
 		end
 		row.at, row.middle, row.high = Vector3.zero, Vector3.new(0, 0.1, 0.3), 0.78
@@ -117,7 +117,7 @@ return {
 			for i = 0, 9 do
 				local a = math.rad(100 - i * 42)
 				local r = 0.2 * (1 - i / 13)
-				path[i + 1] = { (64 + math.cos(a) * r * 55) * s, -4 + math.sin(a) * r * 55 - i * 0.6, 0.035 }
+				path[i + 1] = { (61 + math.cos(a) * r * 55) * s, -27 + math.sin(a) * r * 55 - i * 0.6, 0.035 }
 			end
 			local places = {}
 			for i, p in path do

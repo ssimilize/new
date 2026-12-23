@@ -8,16 +8,17 @@ local Shell = require(Build.Shell)
 local Small = require(Build.Small)
 
 local LINE = Shell.line({
-	{ 0, 0.6 },
-	{ 26, 0.57 },
-	{ 48, 0.36 },
-	{ 62, 0.1 },
-	{ 72, -0.05 },
-	{ 84, -0.08 },
+	{ 0, 0.5 },
+	{ 26, 0.5 },
+	{ 46, 0.36 },
+	{ 58, 0.12 },
+	{ 67, -0.26 },
+	{ 74, -0.24 },
+	{ 84, -0.06 },
 	{ 97, -0.08 },
 	{ 112, -0.36 },
 	{ 135, -0.66 },
-	{ 180, -0.72 },
+	{ 180, -0.74 },
 })
 local STEP, MANY = 15.5, 5
 local BEADS = { 0x2EC9C0, 0xFF5F7E, 0xFFD23C }
@@ -25,7 +26,7 @@ local BEADS = { 0x2EC9C0, 0xFF5F7E, 0xFFD23C }
 -- A place on row f (degrees away from the middle one): t = 0 at the forehead, 1 behind.
 local function row(f: number, t: number): (number, number)
 	local much = math.abs(f) / 90
-	local start = 52 - 22 * much * much
+	local start = 37 - 15 * much * much
 	local s, k = math.sin(math.rad(f)), math.cos(math.rad(f))
 	-- From the forehead to the crown around her, then fanned out behind.
 	local a, b, c
@@ -105,9 +106,11 @@ local function scalp(w: any, lift: number, o: any)
 			local turn, high = row((i + 0.5) * STEP, k / 8 * 0.94)
 			path[k + 1] = { turn, high, lift }
 		end
+		-- Down over the edge: skin runs from the forehead into every row.
+		table.insert(path, 1, { path[1][1], path[1][2] - 16, lift })
 		table.insert(
 			strands,
-			{ path = path, wide = { 0.085, 0.066, 0.045, 0.03, 0.02 }, colour = w.Cut.skin(w.colours.skin) }
+			{ path = path, wide = { 0.24, 0.13, 0.07, 0.04, 0.02 }, colour = w.colours.skin }
 		)
 	end
 	o.form, o.line, o.edge, o.thin, o.soft = form, LINE, 0.05, 0.2, 0.6
@@ -126,11 +129,11 @@ return {
 	name = "Beaded Braids",
 	tier = 2,
 	channels = { "hair" },
-	line = { front = 0.76, side = 0.2, shade = 0.06 },
+	line = { front = 0.6, side = 0.2, shade = 0.06 },
 	cap = { back = -0.5, lift = 0.02, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		local _, lit = look(w, hair)
-		scalp(w, 0.07, { step = 13, back = 16, rows = 5, ink = 0.016 })
+		scalp(w, 0.07, { step = 13, back = 16, rows = 5, ink = false })
 		for i = -MANY, MANY do
 			local whole = way(w, i)
 			lying(w, hair, table.move(whole, 6, 11, 1, {}), { 0.1, 0.106, 0.108, 0.108 }, lit)
@@ -165,7 +168,7 @@ return {
 	end,
 	front = function(w, hair)
 		local _, lit = look(w, hair)
-		scalp(w, 0.078, { step = 12, rows = 5, from = -74, to = 74, top = 76, ink = false })
+		scalp(w, 0.085, { step = 12, rows = 5, from = -82, to = 82, top = 76, ink = false })
 		for i = -MANY, MANY do
 			lying(w, hair, table.move(way(w, i), 1, 6, 1, {}), { 0.034, 0.07, 0.094, 0.102 }, lit)
 		end

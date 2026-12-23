@@ -28,6 +28,15 @@ local function loc(w: any, hair: any, o: any): (any, any)
 		{ turn * s, 12, 0.21 },
 		{ turn * s, -12, 0.24 },
 	}
+	if o.short then
+		-- One that ends on the forehead, above the brow.
+		places = {
+			{ first * s, top, 0.04 },
+			{ turn * 0.5 * s, 50, 0.16 },
+			{ turn * 0.86 * s, 37, 0.17 },
+			{ turn * 1.2 * s, 27, 0.13 },
+		}
+	end
 	local path =
 		Rope.over(w, places, { low = o.low, wave = 0.04, seed = turn * 0.31 + s, out = o.out or 0.24 })
 	return Rope.put(w, hair, {
@@ -45,7 +54,7 @@ local function loc(w: any, hair: any, o: any): (any, any)
 		heavy = 0.45,
 		rise = false,
 		tipFrom = 0.6,
-		tipMuch = 1,
+		tipMuch = if o.short then 0 else 1,
 		shade = function(before)
 			return w.Colour.mix(before, 0x4A1408, 0.42)
 		end,
@@ -117,7 +126,7 @@ return {
 	name = "Golden Locs",
 	tier = 2,
 	channels = { "hair", "tip", "metal" },
-	line = { front = 0.76, side = 0.16, shade = 0.12 },
+	line = { front = 0.62, side = 0.16, shade = 0.12 },
 	cap = { back = -0.5, lift = 0.05, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		start(w, hair)
@@ -137,7 +146,11 @@ return {
 			local chain, tube = loc(w, hair, { turn = 74 * s, low = -1.12, top = 78, first = 46 })
 			cuff(w, chain, tube, 0.6)
 			loc(w, hair, { turn = 60 * s, low = -1.04, top = 72, first = 24 })
-			loc(w, hair, { turn = 47 * s, low = -0.42, top = 66, first = 9, out = 0.1 })
+			loc(w, hair, { turn = 47 * s, low = -0.36, top = 66, first = 9, out = 0.1 })
+			-- A short one that turns away from the parting: the forehead is not bare up to the crown.
+			if not w.far then
+				loc(w, hair, { turn = 30 * s, low = 0.36, top = 66, first = 5, out = 0.1, short = true })
+			end
 		end
 	end,
 }
