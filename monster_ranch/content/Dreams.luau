@@ -155,6 +155,61 @@ local All: { Dream } = {
 			sunSize = 0,
 		},
 	},
+	{
+		id = "comic",
+		name = "Comic City",
+		craft = "toon",
+		song = "toon",
+		set = "comet",
+		ready = false,
+		sky = {
+			top = rgb(0x1577E0),
+			horizon = rgb(0xFFE14A),
+			haze = rgb(0xFFF3C4),
+			sun = rgb(0xFFF6D8),
+			night = 0,
+		},
+		colours = {
+			base = rgb(0xFF3B3F), -- cape
+			second = rgb(0x1BB4FF), -- sky in dots
+			third = rgb(0xFFF8E6), -- the paper
+			accent = rgb(0xFFD21F), -- every bang
+			ink = rgb(0x15122E),
+		},
+		skin = {
+			paper = rgb(0xFFFDF4),
+			main = rgb(0xFF3B3F),
+			text = rgb(0x15122E),
+			tones = {
+				paper = { 0xFFFFFF, 0xFFF6DA, 0x15122E, 0x15122E, 0x15122E },
+				card = { 0xFFFFFF, 0xFFFFFF, 0x1BB4FF, 0x15122E, 0x15122E },
+				main = { 0xFF6A5C, 0xFF3B3F, 0xA8142E, 0x15122E, 0xFFFFFF },
+				soft = { 0xFFE665, 0xFFD21F, 0xD98A00, 0x15122E, 0x15122E },
+				well = { 0xCDEBFB, 0xE4F6FF, 0x15122E, 0x15122E, 0x15122E },
+				dark = { 0xFFFFFF, 0xFFF6DA, 0x15122E, 0x15122E, 0x15122E },
+			},
+		},
+		-- Print: no air, no glow, colours as they come out of the tin.
+		light = {
+			clock = 13.4,
+			latitude = 24,
+			bright = 2.2,
+			exposure = 0,
+			contrast = 0.12,
+			colour = 0.2,
+			shade = rgb(0xE6EDFF),
+			shift = rgb(0xFFF0CC),
+			dense = 0.03,
+			offset = 0,
+			clear = 520,
+			bloom = 0.25,
+			bloomSize = 20,
+			bloomFrom = 1.6,
+			stars = 0,
+			sunGlow = 0,
+			sunSize = 0,
+		},
+	},
 }
 
 local List: { Dream } = {}
