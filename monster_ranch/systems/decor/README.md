@@ -65,8 +65,9 @@ Decor:Open(world?)      the chest               Decor:Arrange(id?)      look dow
 | `World/Play.luau` | pets that go to a thing by themselves; a giant now and then |
 | `World/Build.luau` | arranging. `World/Picture.luau`: a thing on a card |
 
-A new thing is a row in `content/Decor.luau`, recipes `<world>/decor_*` in `src/shared/Kit/<world>.luau`, an act, and its name in
-`Text.luau`. `tests/acts_<world>.spec` plays it as player, pet and giant without being told.
+A new thing is a row in `content/Decor.luau`, recipes `<world>/decor_*` in `src/shared/Works/<world>.luau`, an act, and its name in
+`Text.luau`; then `lune run systems/decor/tools/names`, which writes the list of recipes (`Kit/index.luau`): a phone reads that at
+start, and a world's recipes only when it must make one itself. `tests/acts_<world>.spec` plays it as player, pet and giant without being told.
 Whatever another system owns may be missing: hats (`Wardrobe`) are left out, pets stay at home without `Pets`.
 All pets go home in the same frame when the picture leaves the ranch (`UI.Hud.Now()`), so the seesaw always gets her jumpers.
 Things of neighbours are built within 105 studs and dropped beyond 135, 30 of each.

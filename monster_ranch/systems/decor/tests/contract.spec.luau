@@ -24,6 +24,32 @@ return function(t)
 			expect(contracts.State.Decor).toEqual({ profile = true, session = false, global = false })
 		end)
 
+		it("the list of recipes says what the files hold (lune run systems/decor/tools/names)", function()
+			local bad = {}
+			local count = 0
+			for _, name in { "Decor", "Toys" } do
+				local shared = replicated.Systems[name]
+				local works = shared:FindFirstChild("Works")
+				local index = if works then t.Shared(name, "Kit.index") else {}
+				local left = table.clone(index)
+				for _, module in if works then works:GetChildren() else {} do
+					for id, recipe in t.Shared(name, "Works." .. module.Name) do
+						local star = type(recipe) == "table" and recipe.landmark == true
+						if not index[id] or index[id].landmark ~= star then
+							table.insert(bad, id)
+						end
+						left[id] = nil
+						count += 1
+					end
+				end
+				for id in left do
+					table.insert(bad, id .. " is gone")
+				end
+			end
+			expect(table.concat(bad, " ")).toBe("")
+			expect(count > 200).toBe(true)
+		end)
+
 		it("Buy: a known piece, and never a price", function()
 			check("Decor.Buy", { id = "toon_box", have = 0 }, {
 				["a price"] = { { id = "toon_box", have = 0, hearts = 0 }, "unexpected field" },

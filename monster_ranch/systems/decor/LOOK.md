@@ -1,7 +1,7 @@
 # How good a piece of decor has to look
 
 The owner on 23 Dec 2026: "push prop quality way further, they are not good enough yet". Toon Meadows
-(`src/shared/Kit/toon.luau`) is the measure: open its pictures first. A piece is done when a child would point at it.
+(`src/shared/Works/toon.luau`) is the measure: open its pictures first. A piece is done when a child would point at it.
 
 ## What made the old ones look cheap, and what to do instead
 
