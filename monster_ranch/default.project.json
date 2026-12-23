@@ -54,6 +54,9 @@
 				"WorldMoon": {
 					"$path": "systems/world_moon/src/shared"
 				},
+				"WorldPlush": {
+					"$path": "systems/world_plush/src/shared"
+				},
 				"WorldToon": {
 					"$path": "systems/world_toon/src/shared"
 				},
@@ -68,6 +71,9 @@
 			},
 			"Systems": {
 				"$className": "Folder",
+				"Decor": {
+					"$path": "systems/decor/src/server"
+				},
 				"Eggs": {
 					"$path": "systems/eggs/src/server"
 				},
@@ -145,6 +151,9 @@
 					},
 					"WorldFoil": {
 						"$path": "systems/world_foil/src/client"
+					},
+					"WorldJelly": {
+						"$path": "systems/world_jelly/src/client"
 					},
 					"WorldMoon": {
 						"$path": "systems/world_moon/src/client"

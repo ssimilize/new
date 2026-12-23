@@ -1,0 +1,30 @@
+{
+	"id": "decor",
+	"name": "Decor",
+	"purpose": "The player fills the ranch with 109 toys that pets, giants and neighbours really play with, and gives everybody their favourite food.",
+	"lane": "props",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["pets", "worlds"],
+	"api": [
+		"Decor:Hearts(player) -> number; Decor:SpendHearts(player, count, why) -> boolean",
+		"Decor:Give(player, id, count, why) -> number: how many she has now",
+		"Decor:Count(player, id) -> number; Decor:Placed(player) -> { [slot] = { id, x, z, turn } }"
+	],
+	"events": [
+		"Topics Bought, Given, Placed, Loved",
+		"Event Gift",
+		"Actions Buy, Place, Move, Away, Treat"
+	],
+	"extension_points": [
+		"content/Decor.luau: a new piece is a row, a recipe and an act",
+		"content/Foods.luau: a new food is a row and a recipe",
+		"src/client/Acts/<world>.luau: what a piece does"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 4,
+		"instances": 900,
+		"note": "client: 40 own pieces of at most 15 parts, neighbours only the big part of the nearest 30; server under 0.05 MB a player"
+	}
+}

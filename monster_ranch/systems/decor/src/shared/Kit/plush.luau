@@ -381,7 +381,9 @@ return {
 				for _, side in { -1, 1 } do
 					pillow(side * 3.7, 0.9 + row * 1.65, 0.6 * (row % 2), 2.2, 1.9, 5, side * 3)
 				end
-				pillow(0, 0.9 + row * 1.65, -3.4, 5.6, 1.9, 2.1, 0)
+				if row < 2 then -- above them a window to throw through
+					pillow(0, 0.9 + row * 1.65, -3.4, 5.6, 1.9, 2.1, 0)
+				end
 			end
 			pillow(0, 5.8, -0.6, 9.4, 1.5, 7.4, 0, 3)
 			fort:Add(Shape.tube({ { 2.6, 6, -1 }, { 2.9, 10, -1 } }, 0.18, { sides = 4, colour = BEAR }))
@@ -394,7 +396,7 @@ return {
 			local face = Shape.new()
 			face:Add(Bits.eye(Shape, 0.8, { look = { 0, 0 } }), -0.55, 2.4, -2.2)
 			face:Add(Bits.eye(Shape, 0.8, { look = { 0, 0 } }), 0.55, 2.4, -2.2)
-			return plush(make, fort, face, { unit = 10, fine = 0.6 })
+			return plush(make, fort, face, { unit = 10, fine = 0.64 })
 		end,
 	},
 
