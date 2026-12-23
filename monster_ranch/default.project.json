@@ -42,6 +42,9 @@
 				"HeroStudio": {
 					"$path": "systems/hero_studio/src/shared"
 				},
+				"HeroWear": {
+					"$path": "systems/hero_wear/src/shared"
+				},
 				"HeroWings": {
 					"$path": "systems/hero_wings/src/shared"
 				},
@@ -122,6 +125,9 @@
 				},
 				"WorldShrine": {
 					"$path": "systems/world_shrine/src/shared"
+				},
+				"WorldTemple": {
+					"$path": "systems/world_temple/src/shared"
 				},
 				"WorldToon": {
 					"$path": "systems/world_toon/src/shared"
@@ -233,6 +239,9 @@
 					"Flight": {
 						"$path": "systems/flight/src/client"
 					},
+					"Hero": {
+						"$path": "systems/hero/src/client"
+					},
 					"HeroStudio": {
 						"$path": "systems/hero_studio/src/client"
 					},
@@ -310,6 +319,9 @@
 					},
 					"WorldShrine": {
 						"$path": "systems/world_shrine/src/client"
+					},
+					"WorldTemple": {
+						"$path": "systems/world_temple/src/client"
 					},
 					"WorldToon": {
 						"$path": "systems/world_toon/src/client"
