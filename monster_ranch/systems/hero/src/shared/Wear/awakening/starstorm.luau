@@ -25,7 +25,7 @@ return {
 		local new = table.clone(look)
 		local c = table.clone(look.colours)
 		-- Warm against every sky: pale gold that burns out in the accent, with a dark violet line.
-		c.hair, c.tip = mix(c.metal, 0xFFFFFF, 0.6), c.accent
+		c.hair, c.tip = mix(c.metal, 0xFFFFFF, 0.12), mix(c.accent, c.metal, 0.12)
 		c.main = mix(c.main, 0xFFFFFF, 0.6)
 		c.ink = mix(mix(c.accent, 0x2A1580, 0.8), 0x100A30, 0.35)
 		new.colours, new.awake = c, true
@@ -99,9 +99,9 @@ return {
 						local up = V(0, 0.03, 0)
 						local p, q = on(a, 0, low[1]) + up, on(b, 0, low[1]) + up
 						local o, u = on(b, 0, high[1]) + up, on(a, 0, high[1]) + up
-						face(u, o, p, high[2], high[2], low[2])
+						face(u, p, o, high[2], low[2], high[2])
 						if k > 1 then
-							face(o, q, p, high[2], low[2], low[2])
+							face(o, p, q, high[2], low[2], low[2])
 						end
 					end
 				end
@@ -194,15 +194,38 @@ return {
 		})
 		-- Rays of light behind her in the second she is born.
 		state.rays = kit:Spray(state.body, {
-			sprite = "rays",
+			picture = kit:Picture("starstorm.rays", {
+				side = 128,
+				draw = function(b, B)
+					for i = 0, 17 do
+						local a, wide = rad(i * 20 + (i * 7 % 5) * 2), rad(3 + (i * 5 % 4) * 1.6)
+						local far = 0.8 + 0.2 * (i * 3 % 4) / 3
+						b:Fill({
+							sin(a) * 0.05,
+							cos(a) * 0.05,
+							sin(a - wide) * far,
+							cos(a - wide) * far,
+							sin(a + wide) * far,
+							cos(a + wide) * far,
+						}, 0xFFFFFF)
+					end
+					_ = B
+				end,
+				tone = mix(c.metal, 0xFFFFFF, 0.55),
+				soft = function(u, v, much)
+					local r = math.sqrt(u * u + v * v)
+					local glow = 0.7 * math.clamp(1 - r / 0.5, 0, 1) ^ 2
+					return math.max(much * math.clamp((1 - r) / 0.7, 0, 1), glow)
+				end,
+			}),
 			n = 1,
-			life = { 1.9, 1.9 },
-			size = { { 0, 6 }, { 0.08, 24 }, { 1, 34 } },
-			see = { { 0, 0.1 }, { 0.5, 0.35 }, { 1, 1 } },
-			colour = mix(c.metal, 0xFFFFFF, 0.35),
-			turn = 26,
-			glow = 0.6,
-			behind = 6,
+			life = { 2.2, 2.2 },
+			size = { { 0, 8 }, { 0.1, 22 }, { 1, 30 } },
+			see = { { 0, 0 }, { 0.6, 0.25 }, { 1, 1 } },
+			colour = 0xFFFFFF,
+			turn = 14,
+			glow = 0.4,
+			behind = 3,
 		})
 		state.into:Rate(0)
 		state.body.Size = V(17, 17, 17)
@@ -234,11 +257,12 @@ return {
 			if own <= 0 or own >= 1 then
 				kit:Put(one.part, CFrame.new(0, -500, 0))
 			else
-				local far = 9.5 * (1 - own) ^ 1.5 + 0.3
+				local far = 7 * (1 - own) ^ 1.5 + 0.3
 				local a = one.turn + own * own * 11
 				local way = V(cos(a), 0, sin(a))
 				-- In front of her they pass low: nothing crosses the face.
-				local high = (one.high + 0.6) * (1 - own) - 0.9 - 0.9 * math.max(0, way:Dot(ahead)) * own
+				local front = math.clamp(way:Dot(ahead) * 2 + 0.3, 0, 1)
+				local high = ((one.high + 0.6) * (1 - own) - 0.6) * (1 - front) - 1.5 * front
 				kit:Put(
 					one.part,
 					kit:Facing(middle + way * far + V(0, high, 0)) * CFrame.Angles(0, 0, t * 5),
@@ -311,7 +335,6 @@ return {
 				s:Shake(0.9)
 				s:Sound("legendary")
 				s:Sound("thunder")
-				s:Burst("wave", s.hero:Feet().Position, 2.4)
 				s.state.rays:Burst(1)
 				s.state.out:Burst(60)
 				s:Aura(1.5)

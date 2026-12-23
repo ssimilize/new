@@ -48,19 +48,19 @@ local CAMERAS: { [string]: (number, Any) -> (Vector3, Vector3, number) } = {
 	rise = function(t, hero)
 		local feet = hero:Feet()
 		local a = rad(200 - 14 * t)
-		local far = 8.4 - 0.7 * t
-		return (feet * CFrame.new(sin(a) * far, 0.8, cos(a) * far)).Position,
+		local far = 8 - 0.8 * t
+		return (feet * CFrame.new(sin(a) * far, 1.7, cos(a) * far)).Position,
 			(feet * CFrame.new(0, 4.1, 0)).Position,
 			56
 	end,
 	-- Thrown back by the burst.
 	wide = function(t, hero)
 		local feet = hero:Feet()
-		local far = 6 + 3.4 * (1 - exp(-t * 7))
+		local far = 4.6 + 3 * (1 - exp(-t * 7))
 		local a = rad(188 - 7 * t)
-		return (feet * CFrame.new(sin(a) * far, 0.75, cos(a) * far)).Position,
-			(feet * CFrame.new(0, 3.95, 0)).Position,
-			52
+		return (feet * CFrame.new(sin(a) * far, 1.25, cos(a) * far)).Position,
+			(feet * CFrame.new(0, 3.75, 0)).Position,
+			58
 	end,
 }
 Awaken.CAMERAS = CAMERAS
@@ -196,11 +196,14 @@ function Awaken:Camera(name: string?)
 			step = function()
 				local camera = self._camera or CAMERAS.wide
 				local from, at, lens = camera(self._cut, self.hero)
+				-- She looks at whoever looks at her: no chin seen from below.
+				self.hero:LookAt(if self._camera and self._camera ~= CAMERAS.low then from else nil)
 				return CFrame.lookAt(from, at), lens, at
 			end,
 		})
 	elseif not name and self._take then
 		self._take:Release(0.9)
+		self.hero:LookAt(nil)
 		self._take = nil
 	end
 end

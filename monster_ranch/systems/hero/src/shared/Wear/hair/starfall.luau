@@ -21,6 +21,7 @@ return {
 			one.lines = one.lines or { 0.25 }
 			one.bones = one.bones or 2
 			one.thin = one.thin or if name == "fringe" then 1 else 2.2
+			one.ring = name ~= "under" and name ~= "nape"
 			hair:Lock(one)
 		end
 

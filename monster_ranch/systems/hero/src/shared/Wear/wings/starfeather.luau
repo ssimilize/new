@@ -117,20 +117,18 @@ return {
 					finish = end_.finish,
 					line = 0.024,
 					thin = 1.8,
-					tones = if end_.finish
-						then nil
-						else {
-							-- What lies over it throws its shade on it, in a bow; the side that looks down is lilac.
-							fine = false,
-							drawn = function(x: number, y: number, z: number, _, _, nz: number): number
-								local d = V(x, y, z) - root
-								local u = d:Dot(across) / wide
-								return math.max(under - 0.5 * wide * u * u - d:Dot(along), -0.35 * nz - 0.06)
-							end,
-							tint = function(colour: number): number
-								return Cut.shade(colour, 0.62)
-							end,
-						},
+					tones = {
+						-- What lies over it throws its shade on it, in a bow; the side that looks down is lilac.
+						fine = false,
+						drawn = function(x: number, y: number, z: number, _, _, nz: number): number
+							local d = V(x, y, z) - root
+							local u = d:Dot(across) / wide
+							return math.max(under - 0.5 * wide * u * u - d:Dot(along), -0.35 * nz - 0.06)
+						end,
+						tint = function(colour: number): number
+							return Cut.shade(colour, 0.62)
+						end,
+					},
 				})
 			end
 			-- Long ones, from the tip inwards.
@@ -151,11 +149,11 @@ return {
 					0.05 - 0.016 * i,
 					if awake
 						then {
-							base = mix(gold, 0xFFFFFF, 0.35),
+							base = mix(gold, 0xFFFFFF, 0.2),
 							from = 0.56,
 							colour = pink,
 							line = 0xFFFFFF,
-							finish = "glow",
+							finish = "shine",
 						}
 						else { from = 0.68, colour = pink },
 					0.8

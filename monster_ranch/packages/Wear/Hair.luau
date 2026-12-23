@@ -56,6 +56,7 @@ function Hair.new(w: Any, options: Any?): Any
 		tip = tip,
 		line = options.line or Cut.shade(base, 0.85),
 		ring = options.ring ~= false,
+		finish = if w.awake then "shine" else "hair",
 		ringAt = options.ringAt or 47, -- degrees up
 		ringWide = options.ringWide or 7.5,
 		count = 0,
@@ -180,7 +181,7 @@ function Hair:Lock(options: Any): Any
 	end
 	w:Put(shape, {
 		name = options.name or "lock",
-		finish = options.finish or "hair",
+		finish = options.finish or self.finish,
 		bind = bind,
 		home = "neck",
 		tones = options.tones,
@@ -232,7 +233,7 @@ function Hair:Cap(options: Any?): Any
 	)
 	w:Put(cap, {
 		name = "cap",
-		finish = "hair",
+		finish = self.finish,
 		bind = "neck",
 		line = options.ink,
 		after = function(done: Any)

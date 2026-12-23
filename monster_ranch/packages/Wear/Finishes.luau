@@ -31,6 +31,8 @@ local Finishes = {
 	},
 	-- Neon in a dark colour is the same from every side: ink that took light had a grey-green shine at the edges.
 	ink = { material = "Neon", tones = false, calm = 0, line = false, ink = true },
+	-- Hair and feathers of one who is awake: they shine by themselves, with the shade still drawn on them.
+	shine = { material = "Neon", tones = { level = 0.1, depth = 1 }, calm = 0, line = LINE },
 	glow = { material = "Neon", tones = false, calm = 0, line = false, light = true },
 	flame = { material = "Neon", tones = false, calm = 0, line = false, light = true, transparency = 0.35 },
 	night = { material = "Neon", tones = false, calm = 0, line = false }, -- painted, and the same in every light
