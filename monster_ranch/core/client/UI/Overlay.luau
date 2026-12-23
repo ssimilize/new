@@ -160,10 +160,10 @@ local presenter = {}
 function presenter.Show(root: any, info: any)
 	local made = stand(root)
 	made.shown = true
-	made.dims = info.modal
-	if info.modal then
+	if info.modal and not made.dims then -- shown again while it is open: the veil counts once
 		dim(true)
 	end
+	made.dims = info.modal
 	if made.stop then
 		made.stop()
 	end

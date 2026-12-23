@@ -337,6 +337,19 @@ return function(t)
 			})
 		end)
 
+		it("takes the veil away with one close, also of a screen that was opened twice", function()
+			local _, _, c = boot()
+			screens(c, {})
+			c:Open("Test.One", 1)
+			c:Open("Test.One", 2)
+			c:Advance(1, 1 / 30)
+			local veil = c.playerGui.Dim:FindFirstChild("Dim", true) -- the button in the layer of the same name
+			expect(veil.Visible).toBe(true)
+			c:Close()
+			c:Advance(1, 1 / 30)
+			expect(veil.Visible).toBe(false)
+		end)
+
 		it("lets a system open its own screen without the prefix", function()
 			local _, _, c = boot()
 			local ctx = c.kernel._systems.FixtureCounter.ctx
