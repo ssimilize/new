@@ -1,0 +1,181 @@
+--!strict
+--[[
+	Rules: what a save of the studio means. Pure, for both sides.
+
+		save = { looks = { code or false }, on = n, owned = { [path] = true }, first = boolean, wish = path or false,
+		         bag = { path }, throws = n, got = n, day = n, left = n }
+
+		Rules.owns(save, path)            Rules.found(save) -> how many pieces, of how many
+		Rules.price(path) -> hearts?      Rules.set(save, set) -> found, all
+		Rules.can(save) -> owns(path)     for Look.clean and Look.dice
+		Rules.look(save) -> look          what she wears now; always a whole one
+
+	Parcels, never by chance: both sides know before the flight what hangs in the sky, and it is always something new.
+		Rules.due(save, day) -> n         how many may still hang in the sky now
+		Rules.parcel(save, day, highest) -> path?      what the next flight carries; highest = the highest open world
+		Rules.fly(save, day, highest) -> path?         a flight came home: counts it and puts the parcel into the bag
+]]
+
+local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
+local Config = require(script.Parent.Config)
+local Look = require(script.Parent.Look)
+local Rows = require(script.Parent.Rows)
+
+type Any = any
+
+local Rules = {}
+
+function Rules.owns(save: Any, path: string): boolean
+	local row = Rows.ById[path]
+	if not row then
+		return false
+	end
+	local way = row.way
+	if way.kind == "start" then
+		return true
+	end
+	if save and save.owned and save.owned[path] then
+		return true
+	end
+	return way.kind == "book" and (Rules.found(save)) >= way.n
+end
+
+-- What the book counts: everything but the poses, which it pays itself.
+function Rules.found(save: Any): (number, number)
+	local found, all = 0, 0
+	local owned = save and save.owned or {}
+	for _, row in Rows.List do
+		if row.way.kind ~= "book" then
+			all += 1
+			if row.way.kind == "start" or owned[row.path] then
+				found += 1
+			end
+		end
+	end
+	return found, all
+end
+
+function Rules.can(save: Any): (string) -> boolean
+	return function(path: string): boolean
+		return Rules.owns(save, path)
+	end
+end
+
+function Rules.price(path: string): number?
+	local row = Rows.ById[path]
+	return row and row.way.kind == "hearts" and row.way.n or nil
+end
+
+function Rules.set(save: Any, set: string): (number, number)
+	local found, all = 0, 0
+	for _, row in Rows.Set[set] or {} do
+		all += 1
+		found += if Rules.owns(save, row.path) then 1 else 0
+	end
+	return found, all
+end
+
+function Rules.look(save: Any): Any
+	local code = save and save.looks and save.looks[save.on or 1]
+	local look = code and Look.read(code)
+	return if look then (Look.clean(look, Rules.can(save))) else Look.first(1)
+end
+
+-- ─── Parcels ─────────────────────────────────────────────────────────────────────────
+
+local function floor(world: string): number
+	-- The dreams hang on the floors one has; from the third world on everybody meets them.
+	return table.find(Worlds.List, Worlds.ById[world]) or 3
+end
+
+function Rules.due(save: Any, day: number): number
+	if #save.bag >= Config.BAG then
+		return 0
+	end
+	local first = 0
+	for _, throws in Config.FIRST do
+		first += if save.throws + 1 >= throws then 1 else 0
+	end
+	if save.got < #Config.FIRST then
+		return math.max(0, first - save.got)
+	end
+	-- save.left belongs to save.day; every day since then brings some more.
+	local days = if save.day == 0 then 0 else math.max(0, day - save.day)
+	return math.min(Config.KEEP, save.left + days * Config.DAILY)
+end
+
+local function has(save: Any, path: string): boolean
+	return Rules.owns(save, path) or table.find(save.bag, path) ~= nil
+end
+
+-- The wish first. Then the set that is nearest to being whole; among equals the one that comes first in the book.
+function Rules.next(save: Any, highest: number): string?
+	local wish = save.wish and Rows.ById[save.wish]
+	if
+		wish
+		and wish.way.kind == "parcel"
+		and floor(wish.way.world) <= highest
+		and not has(save, wish.path)
+	then
+		return wish.path
+	end
+	local best, fewest = nil, math.huge
+	for _, set in Rows.Sets do
+		local missing, begun, first = 0, false, nil
+		for _, row in Rows.Set[set.id] do
+			if row.way.kind == "parcel" and floor(row.way.world) <= highest then
+				if has(save, row.path) then
+					begun = true
+				else
+					missing += 1
+					first = first or row.path
+				end
+			end
+		end
+		local far = missing + (if begun then 0 else 100)
+		if first and far < fewest then
+			best, fewest = first, far
+		end
+	end
+	return best
+end
+
+function Rules.parcel(save: Any, day: number, highest: number): string?
+	return if Rules.due(save, day) > 0 then Rules.next(save, highest) else nil
+end
+
+function Rules.fly(save: Any, day: number, highest: number): string?
+	local path = Rules.parcel(save, day, highest)
+	local due = Rules.due(save, day)
+	save.throws += 1
+	if save.got >= #Config.FIRST then
+		save.left, save.day = due, day
+	end
+	if path then
+		table.insert(save.bag, path)
+		save.got += 1
+		if save.got > #Config.FIRST then
+			save.left -= 1
+		elseif save.got == #Config.FIRST then
+			save.left, save.day = 0, day -- two more tomorrow
+		end
+	end
+	return path
+end
+
+-- What comes by itself when the last piece of a set is there: its aura, entrance, awakening.
+function Rules.whole(save: Any, set: string): { string }
+	local out = {}
+	for _, row in Rows.Set[set] or {} do
+		if row.way.kind == "set" then
+			if not Rules.owns(save, row.path) then
+				table.insert(out, row.path)
+			end
+		elseif not Rules.owns(save, row.path) then
+			return {}
+		end
+	end
+	return out
+end
+
+return Rules

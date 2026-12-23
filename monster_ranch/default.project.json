@@ -33,6 +33,18 @@
 				"Hero": {
 					"$path": "systems/hero/src/shared"
 				},
+				"HeroFx": {
+					"$path": "systems/hero_fx/src/shared"
+				},
+				"HeroHair": {
+					"$path": "systems/hero_hair/src/shared"
+				},
+				"HeroStudio": {
+					"$path": "systems/hero_studio/src/shared"
+				},
+				"HeroWings": {
+					"$path": "systems/hero_wings/src/shared"
+				},
 				"Milestones": {
 					"$path": "systems/milestones/src/shared"
 				},
@@ -50,6 +62,9 @@
 				},
 				"Rides": {
 					"$path": "systems/rides/src/shared"
+				},
+				"Season": {
+					"$path": "systems/season/src/shared"
 				},
 				"Seesaw": {
 					"$path": "systems/seesaw/src/shared"
@@ -75,6 +90,9 @@
 				"WorldClay": {
 					"$path": "systems/world_clay/src/shared"
 				},
+				"WorldComic": {
+					"$path": "systems/world_comic/src/shared"
+				},
 				"WorldFilm": {
 					"$path": "systems/world_film/src/shared"
 				},
@@ -86,6 +104,9 @@
 				},
 				"WorldJelly": {
 					"$path": "systems/world_jelly/src/shared"
+				},
+				"WorldKaiju": {
+					"$path": "systems/world_kaiju/src/shared"
 				},
 				"WorldMoon": {
 					"$path": "systems/world_moon/src/shared"
@@ -131,6 +152,9 @@
 				"Flight": {
 					"$path": "systems/flight/src/server"
 				},
+				"HeroStudio": {
+					"$path": "systems/hero_studio/src/server"
+				},
 				"Milestones": {
 					"$path": "systems/milestones/src/server"
 				},
@@ -148,6 +172,9 @@
 				},
 				"Rides": {
 					"$path": "systems/rides/src/server"
+				},
+				"Season": {
+					"$path": "systems/season/src/server"
 				},
 				"Seesaw": {
 					"$path": "systems/seesaw/src/server"
@@ -206,6 +233,9 @@
 					"Flight": {
 						"$path": "systems/flight/src/client"
 					},
+					"HeroStudio": {
+						"$path": "systems/hero_studio/src/client"
+					},
 					"Milestones": {
 						"$path": "systems/milestones/src/client"
 					},
@@ -223,6 +253,9 @@
 					},
 					"Rides": {
 						"$path": "systems/rides/src/client"
+					},
+					"Season": {
+						"$path": "systems/season/src/client"
 					},
 					"Seesaw": {
 						"$path": "systems/seesaw/src/client"
@@ -244,6 +277,9 @@
 					},
 					"WorldClay": {
 						"$path": "systems/world_clay/src/client"
+					},
+					"WorldComic": {
+						"$path": "systems/world_comic/src/client"
 					},
 					"WorldFilm": {
 						"$path": "systems/world_film/src/client"

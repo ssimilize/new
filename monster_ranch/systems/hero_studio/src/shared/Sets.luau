@@ -1,0 +1,146 @@
+--!strict
+--[[
+	Sets: themes over several slots, from design/hero/sets.json. A piece belongs to one by its own `set`. A set nobody has
+	built a piece for yet is not shown. `world` is where its parcels hang: a floor of the tower, or a dream.
+	Three pieces give its spark, all of them its entrance, aura and awakening (whatever of the set lies in those slots).
+
+		{ id, name, idea, world, colour = 0xRRGGBB of its card, spark = the sprite that glitters around who wears three }
+]]
+
+export type Set = { id: string, name: string, idea: string, world: string, colour: number, spark: string }
+
+local function set(id: string, name: string, world: string, colour: number, spark: string, idea: string): Set
+	return { id = id, name = name, idea = idea, world = world, colour = colour, spark = spark }
+end
+
+local Sets = {
+	List = {
+		set(
+			"stormstar",
+			"Star Storm",
+			"toon",
+			0x5B46B8,
+			"stars",
+			"A runner whose scarf is the tail of a comet"
+		),
+		set(
+			"surge",
+			"Golden Surge",
+			"comic",
+			0xFFC93C,
+			"sparks",
+			"A fighter of light whose hair burns like a candle"
+		),
+		set(
+			"shadowking",
+			"King of Shadows",
+			"film",
+			0x3A2F6B,
+			"smoke",
+			"A silent king; his shadow has cat ears"
+		),
+		set(
+			"paperwind",
+			"Paper Wind",
+			"toon",
+			0xB6F5D8,
+			"feathers",
+			"A wind ninja with two pinwheels for wings"
+		),
+		set("encore", "Neon Encore", "neon", 0xFF7A1A, "sparks", "A pop star with wings of sound"),
+		set(
+			"foxlantern",
+			"Fox of the Lanterns",
+			"shrine",
+			0xE02F4B,
+			"embers",
+			"A shrine fox with a fan of five tails"
+		),
+		set(
+			"dragonlord",
+			"Lord of Lost Socks",
+			"clay",
+			0x9C1F4A,
+			"embers",
+			"A proud dragon lord whose treasure is one odd sock"
+		),
+		set(
+			"sixwings",
+			"Six Wings",
+			"fluff",
+			0x6CC5FF,
+			"feathers",
+			"An angel with six wings and one halo too many"
+		),
+		set("cometunit", "Comet Unit", "foil", 0x5E1A44, "sparks", "A small cat-eared robot knight"),
+		set(
+			"streamcat",
+			"Stream Cat",
+			"jelly",
+			0xB79BFF,
+			"hearts",
+			"A sleepy streamer with a plug for a tail"
+		),
+		set("tinyterror", "Tiny Terror", "kaiju", 0x7BE05A, "smoke", "A giant monster, but as pyjamas"),
+		set(
+			"lanternmoth",
+			"Lantern Moth",
+			"painted",
+			0x222A66,
+			"fireflies",
+			"A calm swordsman with wings of paper light"
+		),
+		set("moonwitch", "Moon Witch", "moon", 0x5B46B8, "stars", "A witch whose book flies by itself"),
+		set(
+			"crosswind",
+			"Captain Crosswind",
+			"jelly",
+			0xC4472A,
+			"splash",
+			"A sky pirate who flies with their own sails"
+		),
+		set(
+			"gemqueen",
+			"Queen of Sparkle",
+			"film",
+			0xFF4FA0,
+			"stars",
+			"A diva with a peacock fan of crystal"
+		),
+		set("hatched", "Just Hatched", "toon", 0xFFE27A, "feathers", "A child that never quite left its egg"),
+		set("windup", "Wind-Up", "foil", 0x35D0B5, "sparks", "A tin toy with a key in its back"),
+		set(
+			"toasted",
+			"Fully Toasted",
+			"plush",
+			0xC98A4B,
+			"crumbs",
+			"A toaster as a onesie; the wings are toast"
+		),
+		set(
+			"firstcheese",
+			"First on the Cheese",
+			"moon",
+			0xF2673A,
+			"stars",
+			"An astronaut who planted the flag on a cheese moon"
+		),
+		set(
+			"yellowrooms",
+			"Lost in Yellow",
+			"clay",
+			0xFFD257,
+			"dust",
+			"An explorer of endless rooms with doors for wings"
+		),
+		set("comet", "The Comet", "comic", 0x2C6E8F, "embers", "A masked comic hero with a burning cape"),
+		set("laurel", "Winged Laurel", "fluff", 0xE8CE86, "petals", "A young god with wings on their shoes"),
+		set("stitches", "Stitches", "plush", 0xFF86B2, "hearts", "A cuddly mascot with one thing wrong"),
+	} :: { Set },
+	ById = {} :: { [string]: Set },
+}
+for _, row in Sets.List do
+	Sets.ById[row.id] = row
+end
+
+return Sets

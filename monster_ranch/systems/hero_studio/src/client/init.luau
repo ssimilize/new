@@ -1,0 +1,98 @@
+--[[
+	HeroStudio, client: the look of the own hero, the studio where one changes it, and the looks of others.
+
+	Reads     profile.HeroStudio       Actions   Save, Wear, Buy, Wish      Event   Got
+	Cues      Changed { userId, look }, Open { boolean }
+	API       HeroStudio:Look(userId?) -> look for Hero.New      the same table for the same look
+	          HeroStudio:Open(page?)                             opens the studio
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local shared = ReplicatedStorage.Systems.HeroStudio
+local Look = require(shared.Look)
+local Rules = require(shared.Rules)
+
+local Icons = require(script.Icons)
+
+local HeroStudio = { Name = "HeroStudio", Screens = { "Studio" }, Portrait = script.Portrait } :: any
+
+local ctx: any
+
+function HeroStudio:Look(userId: number?): any
+	if userId and userId ~= ctx.Player.UserId then
+		return self:_other(userId)
+	end
+	return Look.dress(Rules.look(ctx.Store:Get("profile.HeroStudio")))
+end
+
+function HeroStudio:_other(userId: number): any
+	for _, plot in ctx.Store:Get("global.Ranch.plots") or {} do
+		if plot.user == userId then
+			local look = plot.hero and Look.read(plot.hero)
+			return Look.dress(if look then look else Look.first(userId % 3 + 1))
+		end
+	end
+	return Look.dress(Look.first(userId % 3 + 1))
+end
+
+function HeroStudio:Open(page: string?)
+	ctx.Router:Open("Studio", { page = page })
+end
+
+-- The studio closes: what she wears and owns goes to the server, what was only borrowed stays with Gulp.
+function HeroStudio:Leave()
+	local state = self.State
+	if not state then
+		return
+	end
+	local save = ctx.Store:Get("profile.HeroStudio")
+	local code = state:Code()
+	if save and code ~= Look.code(Rules.look(save)) then
+		task.spawn(function()
+			ctx.Net:Request("Save", { outfit = save.on, code = code })
+		end)
+	end
+end
+
+local function ask(action: string, path: string, sound: string)
+	task.spawn(function()
+		local fine, answer = ctx.Net:Request(action, { path = path })
+		if fine then
+			ctx.Stage.Sound:Play(sound)
+		elseif type(answer) == "string" then
+			ctx.UI.Toast({ Text = answer, Icon = "heart", Kind = "info" })
+		end
+	end)
+end
+
+function HeroStudio:Buy(path: string)
+	ask("Buy", path, "star")
+end
+
+function HeroStudio:Wish(path: string)
+	ask("Wish", path, "star")
+end
+
+function HeroStudio.Init(context)
+	ctx = context
+	for name, picture in Icons do
+		if not ctx.UI.Icons[name] then
+			ctx.UI.Icons[name] = picture
+		end
+	end
+	ctx:OnStep(function(dt)
+		if HeroStudio.Step then
+			HeroStudio.Step(dt)
+		end
+	end, { name = "Studio" })
+	local before: string? = nil
+	ctx.Store:Watch("profile.HeroStudio", function()
+		local look = HeroStudio:Look()
+		if before ~= look.code then
+			before = look.code
+			ctx.Cue:Publish("Changed", ctx.Player.UserId, look)
+		end
+	end)
+end
+
+return HeroStudio

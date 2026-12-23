@@ -1,0 +1,17 @@
+{
+	"id": "hero_studio",
+	"name": "Hero studio",
+	"purpose": "Where one makes, collects and shows a hero of one's own: every piece can be tried on, most are found in the sky, everybody sees what one wears.",
+	"lane": "hero-studio",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["hero", "pets", "worlds", "decor", "flight"],
+	"api": [],
+	"events": [],
+	"extension_points": [
+		"systems/hero*/src/shared/Wear/<slot>/<id>.luau: a new file is a new piece in the studio, the book and the parcels",
+		"src/shared/Sets.luau: a set is a row"
+	],
+	"status": "building",
+	"budget": { "luau_heap_mb": 4, "instances": 500, "note": "client while the studio is open: one own hero, up to 10 small pictures; closed: far heroes of others only" }
+}
