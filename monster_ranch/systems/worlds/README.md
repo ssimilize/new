@@ -52,7 +52,7 @@ local reached = ctx:GetSystem("Worlds"):Reach(player, 104.2)
 | `src/shared/Config.luau` | yes | page bonus, medal steps |
 | `src/shared/Rules.luau` | yes | `opened(before, metres)`, `pageDone(place, owned)`, `medal(caught, of)`, `missing({ metres, rings, ringsOf, beat, kg }) -> { place, metres, by, count }`: the cheapest thing that would have crossed the next floor (`rings`, `beat` in percent, `weight` in kg) |
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
-| `src/server/init.luau` | no | save, `Reach`, pages, medals |
+| `src/server/init.luau` | no | save, `Reach`, pages, medals; `today = { day, metres }`, the highest flight of this day (the flight shouts "Best of today!") |
 | `src/client/init.luau` | no | what of the sky is built now, banner |
 | dreams | | on some days a floor wears another world (`content/Dreams`, `design/DREAMS.md`): the banner says "Today: ...", the Tower screen what is worn today and tomorrow. `Laws.look(place, day, highest)` decides, server and client alike |
 | `systems/world_<id>/` | | one pack for each world: recipes, landmark, floor, islands, moments. **Extension point: a row in `content/Worlds` and its pack** |
@@ -70,6 +70,7 @@ local reached = ctx:GetSystem("Worlds"):Reach(player, 104.2)
 
 - One gate = one frame: `Stack:Burst`, `Stage.World`, `UI.Skin`, `Entered`, `Band:Bang`, `Stage.Moment("floor")`, on the beat.
 - A floor above `profile.Worlds.open` holds first: `Climb` returns 1 (two beats), the caller stops its course clock so long.
+  It holds a beat before the floor, which is open by then: nobody looks at a wall for a second.
   `Begin(way, { opens = false })` never holds. `open` is read at the launch: the server raises it during the flight.
 - Two gates closer than 0.9 s (the warp): only burst, light and skin.
 - See it: `python tools/shot.py worlds/tower --strip 1 --size 568x320`, `worlds/tower_high`, `worlds/plain`, `world_toon/climb`.
@@ -85,4 +86,6 @@ Server:
 - a height above `LAST_PLACE`, NaN or a negative one leaves the save whole
 - a client has no action here at all; `Flight.Top` with a forged height opens what the server computed
 - a save whose `open` is above what `best` says after a floor was tuned keeps it
+Nothing stands before the lens: `tests/Sight.luau` flies through a world with the flight's own camera; each pack says it in its own `tests/sight.spec.luau`.
+Its moments are heard: `tests/client_moments.spec.luau` (at least three sounds a world, none more than three times a second).
 Client (`tests/client*.spec.luau` with `Flights.luau`, `core/tests/Stack.spec.luau`): gates on the beat, the hold once, home through the same floors, warp and rule, ten flights without a leak, the Tower screen in three languages. Missing: reduced motion.

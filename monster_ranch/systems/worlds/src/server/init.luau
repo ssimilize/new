@@ -1,7 +1,7 @@
 --[[
 	Worlds, server: which places are open, the best height, pages and medals.
 
-	Save      open, best, pages = { place }, medals[rule] = 1..3
+	Save      open, best, pages = { place }, medals[rule] = 1..3, today = { day, metres }: the highest flight of this UTC day
 	Global    best["u" .. userId] = metres of everybody who is here, for the marks on the Tower screen
 	Actions   none: a player opens a world by flying there, never by asking
 	Events    PageDone, Medal          Topics   Opened, Record, PageDone, Medal
@@ -116,6 +116,11 @@ function Worlds:Reach(player, metres: number): Reached
 	metres = math.min(metres, Laws.floor(Laws.LAST_PLACE))
 	reached.opened = Rules.opened(save.open, metres)
 	reached.record = metres > save.best
+	local today, day = save.today, ctx:Day()
+	if not today or today.day ~= day or metres > today.metres then
+		save.today = { day = day, metres = metres }
+		ctx:Dirty(player, "today")
+	end
 	if reached.record then
 		save.best = metres
 		ctx:Dirty(player, "best")

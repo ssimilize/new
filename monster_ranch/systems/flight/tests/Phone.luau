@@ -60,6 +60,7 @@ return function(t)
 					egg = more.egg,
 					opens = more.opens,
 					nest = more.nest,
+					quiet = more.quiet,
 				},
 			})
 		end)

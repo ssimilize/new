@@ -115,6 +115,7 @@ local ready: any = nil -- the flyer, before the bang
 local things: any, items: any, others: any, steer: any
 local folder: any
 local shows: any = {} -- Live values of the HUD
+local DAY = 86400
 local late = 0 -- what `pay` waits for: the flight whose Result is still to come
 
 -- ─── Little helpers ──────────────────────────────────────────────────────────────────
@@ -722,6 +723,12 @@ local function fly(real: number, dt: number)
 	draw(dt, max(0, leg.Now - flight.behind))
 end
 
+-- Higher than any flight of this day (UTC), but not than all of them: a smaller cheer, no line in the sky.
+local function daily(flight: any): boolean
+	local today = ctx.Store:Get("profile.Worlds.today")
+	return today ~= nil and today.day == floor(ctx:Now() / DAY) and flight.metres > today.metres * 1.0001
+end
+
 local function climbing(real: number, dt: number)
 	local flight = now
 	local leg = flight.leg
@@ -786,6 +793,7 @@ function rocket()
 	flight.metres = Rules.metres(plan, tally.rings)
 	flight.base = Laws.metres(flight.way:UpZ(leg.Now * flight.pace)) + flight.blown
 	flight.best = ctx.Store:Get("profile.Worlds.best") or 0
+	flight.today = daily(flight) -- asked before the answer of the server says how high this one was
 	flight.way:Rocket(Laws.z(flight.metres))
 	flight.sender:Ask("Top", function()
 		return leg:Packet(plan.id, { t = floor(leg.Finish * 100 + 0.5) })
@@ -835,6 +843,14 @@ local function record()
 	flight.lined = at - Vector3.new(0, 3.6, 0)
 end
 
+local function best()
+	local at = now.frame.Position
+	stage.Sound:Play("perfect")
+	stage.Fx:Burst("stars", at, { size = 2 })
+	stage.Buzz("light")
+	shout("BEST OF TODAY!", WHITE, 1.4)
+end
+
 local function ladder()
 	local flight = now
 	flight.phase, flight.age = "ladder", 0
@@ -881,18 +897,19 @@ local function eggOf(nest: number, size: number): any
 	return egg
 end
 
--- Nothing to choose: silence, and the one egg floats down into the arms.
+-- Nothing to choose: silence, and the one egg floats down into the arms. more.quiet: it waits up there so much longer.
 local function gift()
 	local flight = now
+	local quiet = clamp(flight.start.more and flight.start.more.quiet or 0, 0, 4)
 	local places = min(Laws.place(flight.metres), Laws.WORLDS)
-	flight.phase, flight.age = "gift", 0
+	flight.phase, flight.age = "gift", -quiet
 	flight.nest = min(if flight.answer then flight.answer.nest else places, places)
 	shows.metres(flight.metres)
 	shows.wordLeft = min(shows.wordLeft, 0.01)
-	stage.Band:Hush({ roll = GIFT })
+	stage.Band:Hush({ roll = GIFT + quiet })
 	stage.Sound:Play("breath")
 	flight.egg = eggOf(flight.nest, Laws.place(flight.metres))
-	cue("EggGiven", { seconds = GIFT })
+	cue("EggGiven", { seconds = GIFT + quiet })
 end
 
 local function giving()
@@ -957,14 +974,14 @@ local function topping(real: number, dt: number)
 		flight.rise += (due / max(shots, 1) - flight.rise) * min(1, dt * 9)
 		share = if shots == 0 then smooth(age / turn) else flight.rise
 		shows.metres(flight.base + (flight.metres - flight.base) * share)
-		if
-			flight.plan.opens
-			and not flight.recorded
-			and flight.metres > flight.best * 1.0001
-			and age > last
-		then
-			flight.recorded = true
-			flight.painted = true
+		if flight.plan.opens and not flight.recorded and age > last then
+			if flight.metres > flight.best * 1.0001 then
+				flight.recorded = true
+				flight.painted = true
+			elseif flight.today then
+				flight.recorded = true
+				best()
+			end
 		end
 	end
 	if dt > 0 then

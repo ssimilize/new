@@ -142,7 +142,41 @@ return function(t)
 				expect(seen).toEqual({ nests = 0, records = 0, egg = true, given = 1 })
 				expect({ math.abs(quiet - 2.5) < 0.12, held > 0.6 and held < 1.2 }).toEqual({ true, true })
 				expect({ result.record, result.nest > 0 }).toEqual({ false, true })
+				local _, _, longer = top({ opens = false, nest = false, quiet = 1.4 })
+				expect(math.abs(longer - 3.9) < 0.12).toBe(true)
 			end
 		)
+
+		it("a flight under the record says so when it is the best of the day, and only then", function()
+			local function words(best: number, today: any): { string }
+				local h, p, c, flight = phone.start()
+				local save = h:Section(p, "Worlds")
+				save.best = best
+				save.today = today and { day = c.kernel:Now() // 86400 - today.ago, metres = today.metres }
+				h.kernel.State:Dirty(p, { "profile", "Worlds" })
+				h.kernel.State:FlushAll()
+				c:Advance(0.5)
+				local said = {}
+				local function look(text: string)
+					if c:HasText(text) and not table.find(said, text) then
+						table.insert(said, text)
+					end
+				end
+				local plan = phone.launch(h, p, c, flight, { base = 420, seconds = phone.SHORT })
+				phone.answer(c, flight, plan)
+				phone.play(c, flight, plan, {
+					each = function()
+						look("NEW RECORD!")
+						look("BEST OF TODAY!")
+					end,
+				})
+				expect(c:Problems()).toEqual({})
+				return said
+			end
+			expect(words(10, nil)).toEqual({ "NEW RECORD!" })
+			expect(words(5000, { ago = 0, metres = 200 })).toEqual({ "BEST OF TODAY!" })
+			expect(words(5000, { ago = 0, metres = 4000 })).toEqual({})
+			expect(words(5000, { ago = 1, metres = 200 })).toEqual({})
+		end)
 	end)
 end

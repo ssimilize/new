@@ -50,10 +50,32 @@ return function(t)
 			table.clear(heard)
 			expect(worlds:Reach(p, 700)).toEqual({ opened = {}, record = false, before = 1200 })
 			expect(#heard).toBe(0)
-			expect(h:Client(p).profile.Worlds).toEqual({ open = 4, best = 1200, pages = {}, medals = {} })
+			local today = { day = h.kernel.Clock.Now() // 86400, metres = 1200 }
+			expect(h:Client(p).profile.Worlds).toEqual({
+				open = 4,
+				best = 1200,
+				pages = {},
+				medals = {},
+				today = today,
+			})
 			local again = h:Rejoin(p, 3600)
 			expect(worlds:Highest(again)).toBe(4)
 			expect(worlds:Reach(again, 1200).opened).toEqual({})
+		end)
+
+		it("remembers the highest flight of the day beside the record", function()
+			local h, p, worlds = start()
+			local function today()
+				return h:Section(p, "Worlds").today.metres
+			end
+			worlds:Reach(p, 900)
+			worlds:Reach(p, 300)
+			expect(today()).toBe(900)
+			h:Advance(86400)
+			worlds:Reach(p, 200)
+			expect({ today(), worlds:Best(p) }).toEqual({ 200, 900 })
+			worlds:Reach(p, 260)
+			expect(today()).toBe(260)
 		end)
 
 		it("a tuned floor never closes a world again", function()

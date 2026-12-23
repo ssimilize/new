@@ -41,7 +41,8 @@ type Options = {
 	opens: boolean?,                  -- true: this height opens worlds and counts as record (false: NEW RECORD is not shouted either)
 	-- egg = false: no nests, straight down
 	nest: boolean?,                   -- false, or an egg with a fixed line: no choice up there. 2.5 s of silence, the egg floats into the arms (cue `EggGiven`,
-	                                  -- `NestsShown` stays away). The client needs it too: Begin{ more = { nest = false } }
+	                                  -- `NestsShown` stays away). The client needs it too: Begin{ more = { nest = false } }.
+	                                  -- Only there: more.quiet = seconds (up to 4) the egg waits above before it comes down
 	egg: { size: number?, line: string?, counts: boolean? } | false | nil, -- counts = for the promise
 	pay: number?,                     -- a fixed sum instead of the caught stars
 	seconds: { climb: number?, top: number?, dive: number? }?,
