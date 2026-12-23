@@ -402,6 +402,8 @@ function Stack:_work()
 		return
 	end
 	local clock = self._clock
+	-- One slow thing (a hiccup of the phone) counts for this frame only, or next to nothing would be built for seconds.
+	self._piece = math.min(self._piece, SLICE / 2)
 	self._start = clock()
 	local started = self._start
 	repeat
