@@ -516,11 +516,11 @@ function Show:_bang()
 	self.bang = self:Time()
 	plank:Glow(0)
 	plank:Snap()
-	Stage.Moment(
-		"bang",
-		place,
-		{ size = math.clamp(0.8 + self.biggest / 16, 0.9, 2.6), ground = self.plot.Y }
-	)
+	local kg = 0 -- all who jumped, together: a sock drops at 20 kg, the picture shakes from 50 t on
+	for _, jumper in self.launch.jumpers do
+		kg += jumper.kg
+	end
+	Stage.Moment("bang", place, { kg = kg, ground = self.plot.Y })
 	ctx.Critters.Thump(place, 1)
 	local grades, full = self:_grades()
 	local base = Rules.base(self.launch.ruler, self.beat)

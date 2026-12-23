@@ -8,7 +8,9 @@
 		steps:Reset()   counts from here
 
 	hz runs the job at most that often; dt is always the true time since its own last run. A job that
-	fails is reported once, until it has worked again, and never stops the others. It must not yield.
+	fails is reported once, until it has worked again, and never stops the others.
+	A job must not yield. One that does is named once; the others still get their turn in the same frame, and it runs
+	beside them from then on.
 ]]
 
 local RunService = game:GetService("RunService")
@@ -17,7 +19,7 @@ local Steps = { Clock = os.clock } -- tests put a real clock here: their os.cloc
 Steps.__index = Steps
 
 function Steps.new()
-	return setmetatable({ _jobs = {}, _connection = nil }, Steps)
+	return setmetatable({ _jobs = {}, _connection = nil, _turn = 0, _at = nil :: number? }, Steps)
 end
 
 function Steps:Add(fn: (number) -> (), options: { name: string, hz: number? })
@@ -41,7 +43,20 @@ function Steps:Add(fn: (number) -> (), options: { name: string, hz: number? })
 	table.insert(self._jobs, job)
 	if not self._connection then
 		self._connection = RunService.RenderStepped:Connect(function(dt)
-			self:_step(dt)
+			local first: number? = 1
+			while first do
+				self._turn += 1
+				self._at = nil
+				task.spawn(self._step, self, dt, first)
+				local held = self._at -- the step has not come past this job: it yielded
+				first = nil
+				if held then
+					local late = self._jobs[held]
+					late.yields = true
+					warn(string.format("[Steps] %s yields: put what waits into task.spawn", late.name))
+					first = held + 1
+				end
+			end
 		end)
 	end
 	return {
@@ -51,11 +66,12 @@ function Steps:Add(fn: (number) -> (), options: { name: string, hz: number? })
 	}
 end
 
-function Steps:_step(dt: number)
+function Steps:_step(dt: number, first: number)
 	local jobs = self._jobs
 	local gone = false
+	local turn = self._turn
 	-- Jobs added by a job start in the next frame.
-	for i = 1, #jobs do
+	for i = first, #jobs do
 		local job = jobs[i]
 		if not job.active then
 			gone = true
@@ -70,12 +86,21 @@ function Steps:_step(dt: number)
 		job.due = if job.due < 2 * job.period then math.max(0, job.due - job.period) else 0
 		local elapsed = job.elapsed
 		job.elapsed = 0
+		if job.yields then
+			task.spawn(job.fn, elapsed)
+			continue
+		end
+		self._at = i
 		debug.profilebegin(job.name)
 		local clock = Steps.Clock
 		local started = clock()
 		local ok, err = xpcall(job.fn, debug.traceback, elapsed)
 		local cost = clock() - started
 		debug.profileend()
+		if self._turn ~= turn then
+			return -- it yielded, and the frame has gone on without it
+		end
+		self._at = nil
 		job.calls += 1
 		job.total += cost
 		job.peak = math.max(job.peak, cost)

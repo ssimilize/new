@@ -28,7 +28,7 @@ local Recipes = Loader.get("Packages.Craft.Recipes")
 local list, problems = Recipes.collect(Loader.game:GetService("ReplicatedStorage").Systems)
 
 print(string.format("%-26s %9s %6s %6s %7s", "recipe", "triangles", "pieces", "plain", "ms"))
-local worlds, order = {}, {}
+local shares, order = {}, {} -- the limit is for what ONE system makes for one world, as core/tests/Kit.spec counts it
 for _, entry in list do
 	if only and not string.find(entry.name, only, 1, true) then
 		continue
@@ -43,11 +43,12 @@ for _, entry in list do
 	for _, problem in Recipes.judge(result) do
 		table.insert(problems, entry.name .. ": " .. problem)
 	end
-	if not worlds[entry.world] then
-		worlds[entry.world] = 0
-		table.insert(order, entry.world)
+	local share = entry.world .. " of " .. entry.system
+	if not shares[share] then
+		shares[share] = 0
+		table.insert(order, share)
 	end
-	worlds[entry.world] += result.triangles
+	shares[share] += result.triangles
 	print(
 		string.format(
 			"%-26s %9d %6d %6d %7.1f%s",
@@ -60,10 +61,10 @@ for _, entry in list do
 		)
 	)
 end
-for _, world in order do
-	print(string.format("%-26s %9d of %d", "all of " .. world, worlds[world], Recipes.WORLD))
-	if worlds[world] > Recipes.WORLD then
-		table.insert(problems, world .. ": too many triangles in one world")
+for _, share in order do
+	print(string.format("%-26s %9d of %d", share, shares[share], Recipes.WORLD))
+	if shares[share] > Recipes.WORLD then
+		table.insert(problems, share .. ": too many triangles")
 	end
 end
 if #list == 0 then

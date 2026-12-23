@@ -237,6 +237,29 @@ return function(t)
 			expect(#c:Problems()).toBe(1)
 			expect(c:Problems()[1]).toContain("FixtureBonus.Bad failed")
 		end)
+
+		it("names a job that yields, and the others keep their turn in every frame", function()
+			local _, _, c = boot()
+			local bonus = c.kernel:Get("FixtureBonus")
+			local before, slow, after = 0, 0, 0
+			bonus.ctx:OnStep(function()
+				before += 1
+			end, { name = "Before" })
+			bonus.ctx:OnStep(function()
+				c.globals.task.wait(0.2)
+				slow += 1
+			end, { name = "Waits" })
+			bonus.ctx:OnStep(function()
+				after += 1
+			end, { name = "After" })
+			c:Advance(1, 1 / 20)
+			expect(before).toBeAtLeast(19)
+			expect(after).toBe(before)
+			expect(slow).toBeAtLeast(10)
+			expect(#c:Problems()).toBe(1)
+			expect(c:Problems()[1]).toContain("FixtureBonus.Waits yields")
+			c:ClearProblems()
+		end)
 	end)
 
 	describe("ctx:Use", function()
