@@ -22,7 +22,8 @@ The fourth world: everything was sewn by somebody who meant well, and the ground
   she sleeps, breathes, and wakes up for whoever falls home. The quilt goes up and down with her lungs.
 - **The zip.** A mouse pulls it as the flyer comes nearer; at the bang both halves fly aside, stuffing and stars come out.
 - **The rule of the world: yarn catches.** Seen and heard: its thread hangs on the glass, is pulled tight and jumps off with a
-  twang. For the hand: a thread holds the flyer to the spot where he was hit until he has steered 8 studs away and it snaps. That
+  twang. For the hand: for a second the hand is followed only half, as the bible says, because a thread holds the flyer to
+  the spot where he was hit; whoever steers 8 studs away snaps it sooner. That
   half needs a hook in the flight: `design/lanes/requests/worlds-b.md`.
 
 ## Moments

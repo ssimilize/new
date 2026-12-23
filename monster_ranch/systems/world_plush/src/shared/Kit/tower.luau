@@ -64,7 +64,17 @@ return {
 				return h % 25 < 9
 			end)
 			front:Add(knit)
-			return Plush.done(make, body, front, { unit = 70, stitch = 0.14, fine = 0.9 })
+			return Plush.done(make, body, front, {
+				unit = 70,
+				stitch = 0.14,
+				fine = 0.9,
+				-- At the sides: no thread over a face.
+				seams = {
+					function(_, _, z)
+						return z + 6
+					end,
+				},
+			})
 		end,
 	},
 	["plush/tower_smile"] = face({ apart = 0.85, mouth = "cat", wide = 1.2, drop = 0.6, look = { 0, 0.2 } }),

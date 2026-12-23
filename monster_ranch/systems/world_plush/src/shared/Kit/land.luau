@@ -409,14 +409,15 @@ return {
 					0
 				)
 			end
-			local face = Plush.face(
-				Shape,
-				hill,
-				0,
-				12,
-				14,
-				{ apart = 1.1, mouth = "cat", nose = BERRY, drop = 0.9, wide = 1.2, look = { 0, -0.3 } }
-			)
+			local face = Plush.face(Shape, hill, 0, 12, 14, {
+				apart = 1.1,
+				mouth = "cat",
+				nose = BERRY,
+				drop = 0.9,
+				wide = 1.2,
+				look = { 0, -0.3 },
+				lift = 1.6,
+			})
 			for k = 0, 6 do
 				face:Add(
 					Plush.pompom(Shape, 9, CREAM, k, 1),
@@ -479,8 +480,14 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local moon =
-				Shape.slab(Shape.Outline.crescent(20, 0.2, 14), 7, { puff = 3, rings = 2, colour = 0xFFE9A0 })
+			local arc = {}
+			for i = 0, 10 do
+				local a = math.rad(62 + i / 10 * 236)
+				arc[i + 1] = { math.cos(a) * 15, math.sin(a) * 15, 0 }
+			end
+			local moon = Shape.tube(arc, function(t)
+				return 0.6 + 7 * math.sin(t * math.pi)
+			end, { sides = 8, smooth = 1, colour = 0xF2C95A, soft = 180 })
 			local cap = Shape.lathe(
 				{ { 0, 24 }, { 3, 22 }, { 9, 8 }, { 11, 0 }, { 0, 0 } },
 				{ sides = 10, smooth = 1, colour = LILAC }

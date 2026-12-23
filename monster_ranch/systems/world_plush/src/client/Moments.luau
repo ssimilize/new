@@ -257,9 +257,9 @@ local dark = {
 		data.off = place:Put(
 			"plush/lamp",
 			data.lamp,
-			{ scale = 1.9, colour = Color3.fromRGB(74, 70, 128), shadow = false }
+			{ scale = 1.6, colour = Color3.fromRGB(74, 70, 128), shadow = false }
 		)
-		data.on = place:Put("plush/lamp", AWAY, { scale = 1.9, shadow = false })
+		data.on = place:Put("plush/lamp", AWAY, { scale = 1.6, shadow = false })
 	end,
 	step = function(place: Any, at: Any, since: number, beat: number)
 		if since < -9 or since > 5 then

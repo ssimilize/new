@@ -8,7 +8,8 @@ local Film = require(script.Parent.Film)
 type Any = any
 
 local TAU = 2 * math.pi
-local SNAIL = 3.6 -- its size
+local SNAIL, HURRY = 3.4, 2.5 -- its size; how much faster than the flyer it is
+local SEAT = { 38, 56, 45 } -- how high its three passengers sit
 
 -- A frame `side` studs off the way (positive = away from the tower) with its +z towards whoever comes. bend = how far it leans
 -- down to him: 0 stands level, 1 looks him in the eye. He climbs steeply: what stands level shows him its shoes.
@@ -212,16 +213,16 @@ local zoetrope = {
 	end,
 }
 
--- It climbs beside the way as if there were a wall: its foot to him, its house outside, its good side down to whoever comes.
-local function lane(way: Any, when: number): CFrame
+-- Beside the way, house up. drift = how far its nose points outside, in radians: that way whoever is behind sees its good side.
+local function lane(way: Any, when: number, drift: number): CFrame
 	local here = way:Up(when)
 	local look = here.LookVector
 	local out = look:Cross(Vector3.yAxis).Unit
 	if out:Dot(here.Position) < 0 then
 		out = -out
 	end
-	local spot = here.Position + out * 88
-	return CFrame.lookAt(spot, spot + look, out) * CFrame.Angles(0, math.pi / 2, 0)
+	local spot = here.Position + out * 104
+	return CFrame.lookAt(spot, spot + look) * CFrame.Angles(0, math.pi / 2 - drift, 0)
 end
 
 -- There is something behind you. It is a snail. It is in a hurry, and it has right of way.
@@ -231,8 +232,8 @@ local snail = {
 		data.way = way
 		data.snail = place:Put("clay/snail", CFrame.new(0, -4000, 0), { scale = SNAIL, shadow = false })
 		-- Nobody stands in its lane.
-		for t = -1, 2.4, 0.3 do
-			local home = lane(way, math.clamp(at.t + 1.55 * t, 0.02, way.Climb - 0.02))
+		for t = -0.4, 1.4, 0.18 do
+			local home = lane(way, math.clamp(at.t + HURRY * t, 0.02, way.Climb - 0.02), 0)
 			place:Clear(home.Position, 78)
 		end
 		data.riders = {}
@@ -248,16 +249,16 @@ local snail = {
 		local data, t = at.data, at.data.picture
 		noise(place, at, "horn", -0.35, "honk")
 		noise(place, at, "gone", 0.25, "whoosh")
-		-- Half as fast again as the flyer, side by side at 0.
-		local when = math.clamp(at.t + 1.55 * t, 0.02, data.way.Climb - 0.02)
-		if when < 0.05 or t < -1.8 or t > 3.4 then
+		-- Side by side at 0.
+		local when = math.clamp(at.t + HURRY * t, 0.02, data.way.Climb - 0.02)
+		if when < 0.05 or t < -1 or t > 1.9 then
 			data.snail:PivotTo(CFrame.new(0, -4000, 0))
 			for _, rider in data.riders do
 				rider:PivotTo(CFrame.new(0, -4000, 0))
 			end
 			return
 		end
-		local home = lane(data.way, when)
+		local home = lane(data.way, when, 0.25 + 1.05 * smooth((t - 0.05) / 0.4))
 			* CFrame.new(0, 3 * math.sin(t * 7), 0)
 			* CFrame.Angles(0, 0, 0.07 * math.sin(t * 11))
 		data.snail:PivotTo(home)
@@ -266,7 +267,7 @@ local snail = {
 				home
 					* CFrame.new(
 						(index - 2) * 21 - 10,
-						17 * SNAIL - 8 * math.abs(index - 2) + 3 * math.abs(math.sin(t * 9 + index)),
+						SEAT[index] + 3 * math.abs(math.sin(t * 9 + index)),
 						0
 					)
 					* CFrame.Angles(0, 0, (2 - index) * 0.4)
