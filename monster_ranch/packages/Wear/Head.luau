@@ -1,7 +1,9 @@
 --!native
 --!optimize 2
 --[[
-	Head: round, soft, with full cheeks, a small chin and ears; in front the painted face (Face.luau).
+	Head: the line of the drawings (art/hero/sets). A round crown; sides nearly flat from the temple to the cheek; a jaw
+	with soft corners and a chin that is nearly flat; ears that stand out and show their inside. In front the painted face
+	(Face.luau).
 
 		Head.field                in the space of the bind pose: hats, hair and masks are grown from it
 		Head.near(x, y, z)        the same, from the middle of the head
@@ -21,15 +23,28 @@ type Any = any
 local Head = {}
 local M = Figure.M
 local HX, HY, HZ = M.head.X, M.head.Y, M.head.Z
-local smax = Field.smax
+local smax, smin = Field.smax, Field.smin
+local abs, clamp, max, min, sqrt = math.abs, math.clamp, math.max, math.min, math.sqrt
+
+local SIDE = 0.93 -- from the middle of the head to its flat side
 
 local skull = Field.egg(0, 0.12, 0.03, 1.03, 0.88, 0.97)
-local cheeks = Field.egg(0, -0.31, -0.12, 0.88, 0.56, 0.78)
-local chin = Field.egg(0, -0.7, -0.4, 0.3, 0.25, 0.36)
-local soft = Field.join(0.22, Field.join(0.42, skull, cheeks), chin)
--- The face is flatter than a ball: eyes on it stay whole from every side.
+local back = Field.egg(0, -0.31, 0.04, 0.8, 0.56, 0.72) -- behind the jaw, above the neck
+local ball = Field.join(0.42, skull, back)
+-- The jaw. 2.47 is how square it is from the front (2 an egg, 3.4 a brick), 4.14 from above.
+local bone = Field.block(0, -0.21, -0.283, 0.91, 0.77, 0.606, 2.47, 4.14)
 local function near(x: number, y: number, z: number): number
-	return smax(soft(x, y, z), -z - 0.93 + 0.05 * y * y + 0.1 * x * x, 0.22)
+	local far = ball(x, y, z)
+	if y < 0.7 then
+		-- Below the mouth the jaw runs in towards the chin; its under side rises towards the neck.
+		local thin = 1 - 0.1 * clamp((-0.3 - y) / 0.65, 0, 1.2)
+		far = smin(far, bone(x / thin, y - 0.12 * max(z + 0.75, 0), z), 0.12)
+	end
+	-- The sides swell a little: quite flat they would look like a box. Their edge is soft at the temple, firm at the cheek.
+	local side = abs(x) - SIDE + 0.05 * (y + 0.15) ^ 2 + 0.05 * z * z - 0.03 * y
+	far = smax(far, side, clamp(0.11 + 0.16 * y, 0.08, 0.2))
+	-- The face is flatter than a ball too: eyes on it stay whole from every side.
+	return smax(far, -z - 0.93 + 0.05 * y * y + 0.1 * x * x, 0.22)
 end
 Head.near = near
 Head.field = function(x: number, y: number, z: number): number
@@ -39,10 +54,19 @@ end
 local CELL = 0.155
 local SEAM = -0.25 -- in front of this the face is a picture
 
--- What lies outside of an egg of light that sits a little higher and to her right: a crescent.
-local light = Field.egg(0.08, 0.02, -0.16, 1.34, 0.9, 1.4)
+-- Where the head turns away from the light: the under side of chin and jaw. Above them all looks into the light.
+local LIGHT = Vector3.new(0.3, 0.85, -0.42).Unit
+local LX, LY, LZ = LIGHT.X, LIGHT.Y, LIGHT.Z
 local function jaw(x: number, y: number, z: number): number
-	return math.min(light(x - HX, y - HY, z - HZ), HY - y) -- the crown looks into the light
+	x, y, z = x - HX, y - HY, z - HZ
+	if y > -0.2 then
+		return -0.2 - y
+	end
+	local a = near(x + 0.03, y, z) - near(x - 0.03, y, z)
+	local b = near(x, y + 0.03, z) - near(x, y - 0.03, z)
+	local c = near(x, y, z + 0.03) - near(x, y, z - 0.03)
+	local lit = (a * LX + b * LY + c * LZ) / max(sqrt(a * a + b * b + c * c), 1e-6)
+	return min(-lit - 0.5, -0.2 - y)
 end
 
 -- Where the front of the head is, seen from before: z for a place in the picture, or nil beside the head.
@@ -62,26 +86,28 @@ function Head.front(x: number, y: number): number?
 end
 
 local function ear(w: Any, skin: number)
-	-- A flat shell with a hollow; it stands out a little and leans back.
-	local shell = Field.egg(0, 0, 0, 0.085, 0.2, 0.135)
-	local hollow = Field.egg(0.08, 0.015, -0.03, 0.055, 0.12, 0.075)
-	local root = Field.egg(-0.07, -0.01, 0.02, 0.1, 0.13, 0.1)
+	-- A flat shell with a hollow, on the head with its front edge; its back edge stands out, so one sees into it from
+	-- before.
+	local shell = Field.egg(0, 0, 0, 0.085, 0.265, 0.19)
+	local hollow = Field.egg(0.09, 0.01, -0.03, 0.03, 0.2, 0.14) -- flat: ink inside a deep one shows as splinters
+	local root = Field.egg(-0.06, 0, -0.118, 0.12, 0.172, 0.155)
 	local form = Field.cut(0.03, Field.join(0.06, shell, root), hollow)
-	local place = CFrame.new(HX + 1.018, HY - 0.14, HZ + 0.06) * CFrame.Angles(0, math.rad(-24), math.rad(-9))
+	local place = CFrame.new(HX + SIDE + 0.08, HY - 0.3, HZ + 0.02)
+		* CFrame.Angles(0, math.rad(42), math.rad(-9))
+	local from, to = SIDE - 0.2, SIDE + 0.4
 	for side = -1, 1, 2 do
 		local field = Field.put(form, place)
 		if side < 0 then
 			field = Field.flip(field)
 		end
-		local from, to = 0.82, 1.24
 		local shape = w.Skin.over(field, {
 			if side > 0 then from else -to,
-			HY - 0.4,
-			HZ - 0.2,
+			HY - 0.72,
+			HZ - 0.34,
 			if side > 0 then to else -from,
-			HY + 0.14,
-			HZ + 0.3,
-		}, 0.08, { colour = skin, net = if w.far then nil else 0.74, rim = 1 })
+			HY + 0.12,
+			HZ + 0.36,
+		}, 0.095, { colour = skin, net = if w.far then nil else 0.74, rim = 1 })
 		if not w.far then
 			-- Its inside in the shade, with a fold: a bare ring looks unfinished under short hair.
 			local inner =
@@ -90,7 +116,7 @@ local function ear(w: Any, skin: number)
 				inner = Field.flip(inner)
 			end
 			local function bowl(x: number, y: number, z: number): number
-				return if math.abs(x) > HX + 0.98 then -inner(x, y, z) - 0.036 else -1
+				return if abs(x) > HX + SIDE - 0.05 then -inner(x, y, z) - 0.036 else -1
 			end
 			w.Cut.split(shape, bowl, w.Cut.skin(skin))
 			w.Cut.line(shape, bowl, 0.012, w.Cut.skin(w.Cut.skin(skin)))

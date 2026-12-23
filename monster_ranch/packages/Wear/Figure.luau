@@ -27,7 +27,7 @@ Figure.SPREAD = 35
 -- Frozen measures: change them once, early, or never (design/HERO.md, section 5).
 Figure.M = {
 	head = V3(0, 4.13, 0), -- the middle of the head
-	headWide = 1.04, -- half of it, at the eyes
+	headWide = 0.93, -- half of it, at the eyes: the sides are nearly flat (Head)
 	headHigh = 0.98,
 	headFront = 0.96,
 	headBack = 1.0,

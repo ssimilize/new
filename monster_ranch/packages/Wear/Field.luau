@@ -8,6 +8,8 @@
 	  ball(x, y, z, r)      egg(x, y, z, rx, ry, rz)      rod({ x, y, z }, { x, y, z }, r, r2, flat?)   round ends
 	                        flat = { x, y, z, share }: pressed along that direction to so much of its thickness
 	  box(x, y, z, hx, hy, hz, round)     half sizes
+	  block(x, y, z, rx, ry, rz, side, plan?)   an egg with corners: 2 is the egg, 3 a jaw, 5 nearly a box; side as one
+	                        sees it from the front, plan as one sees it from above (the same without it)
 	  column(rows, round)   rows = { { y, half width, front, back, x?, z?, square? } } from below to above: a body, a skirt,
 	                        a boot; front and back are how far it reaches to -Z and +Z; square: 2 round, 3 soft square
 	  plane(nx, ny, nz, d)  below 0 where nx x + ny y + nz z < d
@@ -94,6 +96,34 @@ function Field.box(
 		local a, b, c = abs(x - cx) - ix, abs(y - cy) - iy, abs(z - cz) - iz
 		local p, q, s = max(a, 0), max(b, 0), max(c, 0)
 		return sqrt(p * p + q * q + s * s) + min(max(a, b, c), 0) - r
+	end
+end
+
+function Field.block(
+	cx: number,
+	cy: number,
+	cz: number,
+	rx: number,
+	ry: number,
+	rz: number,
+	side: number,
+	plan: number?
+): Field
+	local n, m, small = side, plan or side, min(rx, ry, rz)
+	return function(x, y, z)
+		local u, v, w = abs(x - cx) / rx, abs(y - cy) / ry, abs(z - cz) / rz
+		local r = (u ^ m + w ^ m) ^ (1 / m)
+		local far = (r ^ n + v ^ n) ^ (1 / n)
+		if far < 1e-3 then
+			return -small
+		end
+		-- How fast it grows here, so that the answer is studs near the surface.
+		local out, up = far ^ (1 - n) * r ^ (n - 1), far ^ (1 - n) * v ^ (n - 1)
+		if r > 1e-6 then
+			out *= r ^ (1 - m)
+		end
+		local a, b, c = out * u ^ (m - 1) / rx, up / ry, out * w ^ (m - 1) / rz
+		return (far - 1) / max(sqrt(a * a + b * b + c * c), 1e-6)
 	end
 end
 

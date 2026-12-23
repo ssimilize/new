@@ -58,7 +58,7 @@ A chibi vinyl anime hero, about 5.2 studs high, three heads tall, big hands and 
 
 | Part | Studs |
 |---|---|
-| Head | 2.15 wide, 1.95 high, 1.95 deep, middle at y 4.15; soft chin, slight cheeks, small nose, ears that hair can cover |
+| Head | 1.9 wide, 1.95 high, 1.95 deep, middle at y 4.13; sides nearly flat, a flat chin with soft corners, small nose, ears that stand out and that hair can cover |
 | Torso | shoulders 1.25, waist 1.0, hips 1.15; y 1.75 to 3.05 |
 | Arm | 1.45: upper 0.62, lower 0.6, hand 0.42 with thumb and three fingers; radius 0.2 to 0.24 |
 | Leg | 1.65: upper 0.75, lower 0.7, foot 0.35 high and 0.8 long |
@@ -77,6 +77,7 @@ neutral, blink, happy, joy (closed arcs), determined, surprised, wink, sad, slee
 Whoever builds a piece reads the header of `packages/Wear/init.luau` first; this is what it does not say.
 
 - **Frozen**: `Figure` (measures, joints), the nets of head, ears and cap, `Head`, `Face`, `Hand`, `Hair`, `Lock`, `Kit`, the names of `Poses`. They may be added to, never changed.
+- **The head** (the owner's word, 23 Dec 2026, after a try that was too round and one that was too square): the line of the drawings in `art/hero/sets`. The jaw is flat below with soft corners, the sides run nearly straight from the temple to the cheek (0.93 from the middle), the crown stays round, the ears stand out 0.25 and show their inside to the front. It is measured, not guessed: from the eyes to the chin the drawings are 1.13 wide at the eyes, 1.06 half way, 0.78 at four fifths (half widths in parts of eye to chin). A thing with a fixed place beside the head (headphones, horns, masks) is cut to 0.93; whatever grows from `Head.near`, `field` or `front` follows by itself.
 - **Never undressed** (`Suit`): this is a game for children. Under everything every hero wears a grey blue T-shirt (0x4E7CA6) and navy shorts, painted on the skin and as cloth over it, near and far, in the studio, while clothes are being made and when a piece fails (`hero.failed`). No option leaves them out or colours them; `hero/suit.spec` measures them against every skin. Where a piece says `w:Cover`, their cloth goes away; a piece may count on them (a skirt over the shorts, an open jacket over the shirt).
 - **Body**: what no piece covers is skin. Its ink follows her own skin corner by corner (a function as `line`): a larger form closed the gap between her legs with a black web. A piece with a narrow gap does the same.
   Skin and whatever lies close around both legs (tights) is bound with `bind = "skin"`: it parts below the crotch. `"body"` lets both legs pull at the middle, which is right for a skirt and stretched bare thighs into each other.
