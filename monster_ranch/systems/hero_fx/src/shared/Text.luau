@@ -57,6 +57,12 @@ return {
 		["Delivered in a box, with a plan. There is always one screw left over."] = "Llega en una caja, con un plano. Siempre sobra un tornillo.",
 		["All Systems Purr"] = "Todos los sistemas ronronean",
 		["Four lamps are green, one is cross. Knock on it, and something enormous wakes up."] = "Cuatro lámparas están verdes, una está enfadada. Dale un golpecito y algo enorme se despierta.",
+		["The Chat"] = "El chat",
+		["Two speech bubbles argue until they blush and turn into hearts."] = "Dos bocadillos discuten hasta que se sonrojan y se vuelven corazones.",
+		["Now Loading"] = "Cargando",
+		["First you are four blocks. Then a pointer brings the corner that is missing."] = "Primero eres cuatro bloques. Luego un puntero trae la esquina que falta.",
+		["Raid"] = "La avalancha",
+		["Three look on, one of them is asleep. Then all the cats of the world arrive at once."] = "Tres te miran y uno está dormido. Luego llegan de golpe todos los gatos del mundo.",
 	},
 	pt = {
 		-- surge
@@ -115,5 +121,11 @@ return {
 		["Delivered in a box, with a plan. There is always one screw left over."] = "Chega numa caixa, com um plano. Sempre sobra um parafuso.",
 		["All Systems Purr"] = "Todos os sistemas ronronando",
 		["Four lamps are green, one is cross. Knock on it, and something enormous wakes up."] = "Quatro lâmpadas estão verdes, uma está zangada. Dê uma batidinha e algo enorme acorda.",
+		["The Chat"] = "O chat",
+		["Two speech bubbles argue until they blush and turn into hearts."] = "Dois balões de fala discutem até corarem e virarem corações.",
+		["Now Loading"] = "Carregando",
+		["First you are four blocks. Then a pointer brings the corner that is missing."] = "Primeiro você é quatro blocos. Depois um ponteiro traz o canto que falta.",
+		["Raid"] = "A invasão",
+		["Three look on, one of them is asleep. Then all the cats of the world arrive at once."] = "Três assistem, um deles dormindo. Aí chegam de uma vez todos os gatos do mundo.",
 	},
 }

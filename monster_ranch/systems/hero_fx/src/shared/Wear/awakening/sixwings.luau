@@ -325,7 +325,7 @@ function piece.step(state: any, dt: number)
 	end
 	local ground = Away.at(hero)
 	local eye = workspace and workspace.CurrentCamera
-	state.soft:Step(eye, t, BORN)
+	state.soft:Step(eye, t, { HALL, BORN, { SHUT, DAY } })
 	local inside = t >= HALL and t < DAY
 	local bright = t >= BORN
 	local function spot(x: number, y: number, z: number): CFrame

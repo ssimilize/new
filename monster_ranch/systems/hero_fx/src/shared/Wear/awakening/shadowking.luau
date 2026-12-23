@@ -312,7 +312,7 @@ function piece.step(state: any, dt: number)
 	end
 	local ground = Away.at(hero)
 	local eye = workspace and workspace.CurrentCamera
-	state.soft:Step(eye, t, BORN)
+	state.soft:Step(eye, t, { HALL, BORN, DAY })
 	local function spot(x: number, y: number, z: number): Vector3
 		return Away.spot(ground, x, y, z)
 	end

@@ -9,8 +9,10 @@
 		Away.go(s)            from the row that closes the room
 		Away.home(s)          back: from the row that opens it. It cuts to a camera before her in the world; the awakening gives
 		                      that one back at its end, or the picture would fall 1400 studs. So no s:Camera(nil) after it
-		Away.soft(kit) -> soft; soft:Step(camera, t, when)      with less motion (Prefs.Motion off) the picture closes and opens
-		                                softly around the moment it turns bright. Nothing otherwise. Away.calm(kit) -> boolean
+		Away.soft(kit) -> soft; soft:Step(camera, t, { a, { b, c } })      with less motion (Prefs.Motion off) the picture closes
+		                                softly before the moment a and opens softly after it, and stays closed from b to c: for
+		                                every cut from dark to bright and for whatever fills the picture at the beginning and
+		                                at the end. Nothing otherwise. Away.calm(kit) -> boolean
 		Away.at(hero) -> CFrame         where the room stands, and her feet, as long as she does not walk in it
 		Away.walk(hero, x, up, z, turn?)   she walks: her place in the room, as the cameras count; turn 0 = looks at us, 90 = to
 		                                the left of the picture
@@ -86,14 +88,22 @@ function Away.soft(kit: Any): Any
 	return setmetatable({ thing = thing }, Soft)
 end
 
-function Soft:Step(eye: Any, t: number, when: number)
+function Soft:Step(eye: Any, t: number, cuts: { any })
 	local thing = self.thing
 	if not thing or not eye then
 		return
 	end
-	local much = if t < when
-		then math.clamp((t - when + 0.4) / 0.35, 0, 1)
-		else 1 - math.clamp((t - when - 0.05) / 0.7, 0, 1)
+	local much = 0
+	for _, cut in cuts do
+		local from, to = cut, cut
+		if type(cut) == "table" then
+			from, to = cut[1], cut[2]
+		end
+		local own = if t < from
+			then math.clamp((t - from + 0.4) / 0.35, 0, 1)
+			else 1 - math.clamp((t - to - 0.05) / 0.7, 0, 1)
+		much = math.max(much, own)
+	end
 	if much > 0.01 then
 		thing.part.Transparency = 1 - much
 		thing:Put(eye.CFrame * CFrame.new(0, 0, -1.2) * CFrame.Angles(0, math.pi, 0))

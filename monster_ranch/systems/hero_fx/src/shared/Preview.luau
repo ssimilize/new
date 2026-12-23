@@ -153,7 +153,10 @@ function Preview.awaken(s: Any, set: string, times: { number }, more: Any?)
 		end
 	end
 	for _, at in times do
-		while show.time < at do
+		-- (after the end of the film its time stands still)
+		local before = -1
+		while show.time < at and show.time ~= before do
+			before = show.time
 			Preview.run(s, hero, 1 / 30, fly)
 		end
 		s:Shot(string.format("%.1f", at))
