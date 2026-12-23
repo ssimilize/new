@@ -1,15 +1,17 @@
 --!strict
 --[[
 	Shop: what is sold for Robux. Looks only. Every hat and toy in a box can be had for hearts as well, so nobody misses
-	anything; nothing here is ever a number, a chance, or gone tomorrow. The system is off (content/Release.luau).
+	anything. The second side of a season holds things of its own and never leaves the shop. Nothing here is a number or a chance.
+	The system is off (content/Release.luau).
 
 	  id       saved with a purchase that waits, so it never changes
 	  robux    the price on the card; the platform's own window says it again before anybody pays
 	  product  the developer product of the experience. 0 = not made yet: the card is not shown
-	  gives    things of content/Toys.luau                     season   or the second side of a season (content/Seasons.luau)
+	  gives    things of content/Toys.luau                     season   its second side; `gives` says what lies there
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
+local Seasons = require(replicated.Content.Seasons)
 local Toys = require(replicated.Content.Toys)
 local Worlds = require(replicated.Content.Worlds)
 
@@ -52,6 +54,27 @@ for _, world in Worlds.List do
 		world = world.id,
 		robux = box.robux,
 		product = box.product,
+		gives = gives,
+	})
+end
+
+-- The second side of a season's road: things of its own, no better than those of the free side. It never closes.
+local SIDE: { [string]: { robux: number, product: number } } = {
+	lantern = { robux = 249, product = 0 },
+	spring = { robux = 249, product = 0 },
+}
+for _, season in Seasons.List do
+	local gives = {}
+	for _, stop in season.stops do
+		table.insert(gives, stop.more)
+	end
+	local side = SIDE[season.id]
+	table.insert(List, {
+		id = "season_" .. season.id,
+		name = season.name,
+		season = season.id,
+		robux = side.robux,
+		product = side.product,
 		gives = gives,
 	})
 end

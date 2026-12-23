@@ -137,6 +137,9 @@ local function plan(player, args)
 	if row.product <= 0 then
 		ctx:Fail("That is not for sale yet.")
 	end
+	if row.season and not (ctx:HasSystem("Season") and ctx:GetSystem("Season"):Begun(row.season)) then
+		ctx:Fail("That is not for sale yet.")
+	end
 	local friend = target(player, args.to, row)
 	ctx:Section(player).plans[args.id] = if friend == player
 		then nil

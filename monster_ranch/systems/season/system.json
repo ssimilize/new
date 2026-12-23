@@ -1,0 +1,19 @@
+{
+	"id": "season",
+	"name": "Season",
+	"purpose": "Roads of looks: every landing and every wish is a step, each stop holds a free thing and one of the second side. A season never ends and never disappears.",
+	"lane": "props",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["toys", "decor"],
+	"api": [
+		"Season:Step(player, count)",
+		"Season:Unlock(player, season, why) -> boolean: the second side, for ever",
+		"Season:Opened(player, season) -> boolean",
+		"client Season:Open(id?)"
+	],
+	"events": ["Topic Reached", "Events Reached, Opened", "Actions Take, Walk"],
+	"extension_points": ["content/Seasons.luau: a new season is a row; its things are rows in Toys, DecorX and their recipes"],
+	"status": "building",
+	"budget": { "luau_heap_mb": 0.5, "instances": 10, "note": "nothing runs while the road is closed" }
+}

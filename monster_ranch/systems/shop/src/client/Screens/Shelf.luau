@@ -5,6 +5,7 @@
 
 local replicated = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
+local Decor = require(replicated.Content.Decor)
 local Live = require(replicated.Packages.Live)
 local Rules = require(replicated.Systems.Shop.Rules)
 local Toys = require(replicated.Content.Toys)
@@ -14,6 +15,9 @@ local NEXT = 1.7 -- seconds between two hats on the model
 local WIDE = 148
 
 local function recipe(id: string): string
+	if Decor.ById[id] then
+		return id
+	end
 	local world, name = string.match(id, "^(%a+)_(.+)$")
 	return world .. "/" .. (if Toys.HatById[id] then "hat" else "toy") .. "_" .. name
 end
@@ -36,7 +40,23 @@ return {
 			local mine = toys() or {}
 			return ((mine.hats or {})[id] or (mine.toys or {})[id]) == true
 		end
+		local seasons = ctx:Use("profile.Season.walks")
+		local begun = ctx:Use("session.Season.open")
+		-- What can be bought now: boxes, and the second side of the seasons that have begun.
+		local function sold(): { any }
+			local list = {}
+			for _, one in Rules.sold() do
+				if not one.season or table.find(begun() or {}, one.season) then
+					table.insert(list, one)
+				end
+			end
+			return list
+		end
 		local function missing(one: any): number
+			if one.season then
+				local walk = (seasons() or {})[one.season]
+				return if walk and walk.more then 0 else #one.gives
+			end
 			return #Rules.missing(one, has)
 		end
 		local function hats(): { string }
@@ -252,7 +272,7 @@ return {
 								PaddingBottom = UDim.new(0, 16),
 							}),
 							UI.Grid({
-								Items = Rules.sold,
+								Items = sold,
 								Key = function(item)
 									return item.id
 								end,
@@ -372,11 +392,11 @@ return {
 		return {
 			Root = root,
 			Open = function(params: any)
-				local sold = Rules.sold()
+				local first = Live.Untrack(sold)[1]
 				if params and params.id then
 					pick(params.id)
-				elseif not Rules.row(pick()) and sold[1] then
-					pick(sold[1].id)
+				elseif not Rules.row(pick()) and first then
+					pick(first.id)
 				end
 				gift(false)
 				model(ctx:Get("Toys"):First())

@@ -38,13 +38,13 @@ return function(t)
 			for _, row in Shop.List do
 				row.product = 0
 			end
-			expect(#Shop.List).toBe(9)
+			expect(#Shop.List).toBe(9 + #t.Content("Seasons").List)
 			expect(#Rules.sold()).toBe(0)
 			expect(Rules.product(0)).toBe(nil)
 			for _, row in Shop.List do
 				expect(#row.gives >= 3).toBe(true)
-				expect(row.robux > 0 and row.robux < 200).toBe(true)
-				for _, id in row.gives do
+				expect(row.robux > 0 and row.robux < 300).toBe(true)
+				for _, id in if row.season then {} else row.gives do
 					expect((Toys.HatById[id] or Toys.ById[id]).hearts > 0).toBe(true)
 				end
 			end
@@ -108,6 +108,33 @@ return function(t)
 			h:Advance(2)
 			expect(h:Call(p, "Shop.Send", { receipt = "r2", to = q.UserId }).kept).toBe(true) -- a lost answer
 			expect(h:Section(q, "Shop").got).toEqual({ "r2" })
+		end)
+	end)
+
+	describe("Shop: the second side of a season", function()
+		it("opens once, for oneself or a friend, and waits for its day", function()
+			local h = t.TestKernel.new({
+				systems = { "pets", "worlds", "eggs", "decor", "toys", "season", "shop" },
+				startTime = 1804345200 - 3600,
+			})
+			local Shop = t.Content("Shop")
+			for index, row in Shop.List do
+				row.product = 1000 + index
+			end
+			local p, q = h:Join(), h:Join()
+			h:Step()
+			local row = Shop.ById.season_lantern
+			expect(h:Reject(p, "Shop.Plan", { id = "season_spring", to = 0 })).toContain("not for sale")
+			h:Advance(2)
+			h:Call(p, "Shop.Plan", { id = row.id, to = q.UserId })
+			expect(pay(h, p, row.product, "r1")).toBe("PurchaseGranted")
+			local Season = h:System("Season")
+			expect({ Season:Opened(p, "lantern"), Season:Opened(q, "lantern") }).toEqual({ false, true })
+			h:Advance(2)
+			expect(h:Reject(p, "Shop.Plan", { id = row.id, to = q.UserId })).toContain("already")
+			expect(pay(h, p, row.product, "r2")).toBe("PurchaseGranted")
+			expect(Season:Opened(p, "lantern")).toBe(true)
+			expect(#h:Section(p, "Shop").waiting).toBe(0)
 		end)
 	end)
 
