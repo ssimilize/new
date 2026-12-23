@@ -74,9 +74,9 @@ function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 	local fx, colours = place.Stage.Fx, { 0xE4572E, 0x3E86D8, 0xF6C445 }
 	for index, tone in colours do
 		local a = index / 3 * TAU
-		fx:Burst("paint", cframe.Position + Vector3.new(math.cos(a), 0, math.sin(a)) * 9, {
+		fx:Burst("paint", cframe.Position + Vector3.new(math.cos(a), 0, math.sin(a)) * 20, {
 			colour = Color3.fromHex(string.format("%06X", tone)),
-			size = if up then 6 else 4,
+			size = if up then 3 else 2.4,
 		})
 	end
 	fx:Wave(cframe.Position, { size = 5, normal = if up then Vector3.yAxis else -Vector3.yAxis })

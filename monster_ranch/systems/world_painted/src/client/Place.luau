@@ -14,7 +14,16 @@ local Season = require(script.Parent.Season)
 type Any = any
 
 local TAU = 2 * math.pi
+-- The shadows of the look are deep green; one flies towards undersides here, so they get the colour of paper in the evening.
+-- (Laid over the look, like in Film City and Fluff Peaks; asked for in design/lanes/requests/worlds-c.md.)
+local AIR = { shade = Color3.fromRGB(196, 176, 188), exposure = 0.04 }
 local PIECE = 98 -- studs of one piece of the trunk
+
+local BIRDS = { 0xFF7A5C, 0xFFD24A, 0x5FB4F0, 0xFFA0C4, 0x7FD89A }
+
+local function colour(hex: number): Color3
+	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
+end
 
 local function tower(place: Any)
 	place:Put("painted/glass", place:At(0, 0, 0, 6), { shadow = false })
@@ -28,7 +37,7 @@ local function tower(place: Any)
 
 			cframe = cframe,
 			scale = 1.02,
-			reach = 60,
+			reach = 130,
 		})
 	end
 	place:Put("painted/tip", place:At(0, 0, 0, 5 * PIECE - 4), { shadow = false, scale = 1.05 })
@@ -69,7 +78,7 @@ local function island(place: Any, share: number, cframe: CFrame, size: number, i
 		share = share,
 		cframe = cframe,
 		scale = size,
-		reach = if far then 360 else 175,
+		reach = if far then 440 else 285,
 	})
 	local side = index % 2 * 2 - 1
 	Season.Put(place, {
@@ -79,18 +88,18 @@ local function island(place: Any, share: number, cframe: CFrame, size: number, i
 		share = share,
 		cframe = cframe * CFrame.new(-10 * side * size, 1 * size, -5 * size) * CFrame.Angles(0, index, 0),
 		scale = size * (1 + 0.12 * (index % 3)),
-		reach = if far then 350 else 165,
+		reach = if far then 430 else 270,
 		live = { sway = 2.4, period = 4, phase = index * 0.3, far = 700 },
 	})
 end
 
 local function near(place: Any)
 	local rng = place.Rng
-	local count = place:Few(8)
+	local count = place:Few(12)
 	for index = 1, count do
-		local size = rng:Float(0.9, 1.2)
+		local size = rng:Float(0.8, 1.2)
 		local share, angle = 0.09 + (index - 0.5) / count * 0.84, index * 0.382 + 0.08
-		local cframe = place:At(share, angle, rng:Float(108, 148))
+		local cframe = place:At(share, angle, rng:Float(100, 150))
 		island(place, share, cframe, size, index, false)
 		local side = index % 2 * 2 - 1
 		local house = HOUSES[Season.at(place, share)]
@@ -113,17 +122,17 @@ local function near(place: Any)
 		end
 	end
 	-- Pictures that hang in the air, their eyes on whoever comes.
-	for index = 1, place:Few(4) do
+	for index = 1, place:Few(6) do
 		local name = if index % 2 == 1 then "painted/portrait_cat" else "painted/portrait_dog"
-		local cframe = place:At(0.12 + index * 0.19, index * 0.382 + 0.27, rng:Float(120, 150))
+		local cframe = place:At(0.08 + index * 0.14, index * 0.382 + 0.27, rng:Float(120, 150))
 		local thing, life =
 			place:Put(name, cframe, { scale = 1.25, live = { swing = 4, bob = 1.5, period = 6 } })
 		place:Watch(thing, { life = life, near = 330, turn = 5, tilt = 0.8 })
 	end
 	guest(place, "painted/owl", place:At(0.56, 0.2, 68), 1.7, { bob = 3, period = 4 })
-	for index = 1, place:Few(3) do
-		local cframe = place:At(0.2 + index * 0.22, index * 0.618, 158)
-		if index == 2 then
+	for index = 1, place:Few(6) do
+		local cframe = place:At(0.08 + index * 0.14, index * 0.618, 158)
+		if index % 3 == 2 then
 			place:Put(
 				"painted/clock",
 				cframe,
@@ -137,7 +146,7 @@ end
 
 local function far(place: Any)
 	local rng = place.Rng
-	local count = place:Few(9)
+	local count = place:Few(14)
 	for index = 1, count do
 		local share, angle = 0.05 + (index - 0.5) / count * 0.9, index * 0.382 + 0.27
 		local size = rng:Float(1.7, 2.3)
@@ -174,9 +183,9 @@ local function far(place: Any)
 			end
 		end
 	end
-	for index = 1, place:Few(8) do
+	for index = 1, place:Few(15) do
 		local inside = index % 3 == 0
-		local share = 0.04 + index * 0.115
+		local share = 0.03 + index * 0.062
 		Season.Put(place, {
 			real = "painted/cloud",
 			tint = "cloud",
@@ -189,6 +198,50 @@ local function far(place: Any)
 			scale = if inside then rng:Float(0.7, 1) else rng:Float(1.6, 2.8),
 			live = { drift = 8, bob = 2, period = 16, far = 900 },
 		})
+	end
+end
+
+-- What flies about: leaves in the colour of their season (petals, leaves, snow) and paper birds.
+local function air(place: Any)
+	local rng = place.Rng
+	local leaves = place:Few(34)
+	for index = 1, leaves do
+		local share = 0.03 + (index - 0.5) / leaves * 0.92
+		local inside = index % 5 < 3
+		Season.Put(place, {
+			real = "painted/leaf",
+			tint = "leaves",
+			share = share,
+			cframe = place:At(
+				share,
+				index * 0.618 + 0.1,
+				if inside then rng:Float(74, 160) else rng:Float(312, 350)
+			) * CFrame.Angles(rng:Float(-1, 1), rng:Float(0, 6), rng:Float(-1, 1)),
+			scale = if inside then rng:Float(1.2, 2.2) else rng:Float(2.2, 3.4),
+			live = { drift = 12, bob = 5, swing = 24, period = 5 + index % 3, phase = index * 0.3 },
+		})
+	end
+	for index = 1, place:Few(8) do
+		local inside = index % 2 == 0
+		local cframe = place:At(0.04 + index * 0.11, index * 0.382 + 0.4, if inside then 120 else 318)
+			* CFrame.Angles(0, math.pi / 2 + rng:Float(-0.4, 0.4), 0)
+		local size = if inside then 1.1 else 2.4
+		local tone = colour(BIRDS[index % #BIRDS + 1])
+		-- All three float together; the wings beat around the joint at their root.
+		local live = { bob = 1.6 * size, period = 2, phase = index * 0.3, far = 700 }
+		place:Put("painted/crane", cframe, { scale = size, shadow = false, colour = tone, live = live })
+		for side = 0, 1 do
+			local wing = table.clone(live) :: Any
+			wing.flap = 30
+			place:Put(
+				"painted/crane_wing",
+				cframe
+					* CFrame.new(0, 0.8 * size, 0)
+					* CFrame.Angles(0, side * math.pi, 0)
+					* CFrame.Angles(0, 0, 0.3),
+				{ scale = size, shadow = false, colour = tone, live = wing }
+			)
+		end
 	end
 end
 
@@ -206,7 +259,13 @@ local Pack = {
 		tower(place)
 		near(place)
 		far(place)
+		air(place)
 		place:Own(function()
+			local data = place.Data
+			if data.air then
+				data.air:Release(0.3)
+				data.air = nil
+			end
 			if here == place then
 				here = nil
 			end
@@ -215,8 +274,14 @@ local Pack = {
 
 	Step = function(place: Any, _: number, dt: number)
 		local over = place:Eye().Y - place.Floor
-		if over > 0 and over < place.Height then
+		local data = place.Data
+		local on = over > -4 and over < place.Height
+		if on then
 			here = place
+			data.air = data.air or place.Stage.Light:Push("painted.air", AIR, 0.3)
+		elseif data.air then
+			data.air:Release(0.3)
+			data.air = nil
 		end
 		Season.Step(place, dt)
 	end,
@@ -261,6 +326,12 @@ local Pack = {
 function Pack.Bump()
 	if here then
 		Season.Wash(here, here:Eye(), 300)
+		-- For a moment there is no colour anywhere; it seeps back.
+		local stage = here.Stage
+		stage.Light
+			:Push("painted.ink", { colour = -0.95, contrast = 0.3, exposure = -0.15 }, 0.05)
+			:Release(2.6)
+		stage.Sound:Play("splat", { pitch = 0.6, volume = 0.9 })
 	end
 end
 

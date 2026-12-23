@@ -496,7 +496,7 @@ return {
 			face:Add(boat)
 			return Brush.paint(make, out, {
 				unit = 32,
-				strokes = 44,
+				strokes = 30,
 				size = 0.34,
 				drips = 4,
 				tones = { 0x1F3E8A, 0x2E5FA8, 0x5F9FD8, 0xBFE3F5 },

@@ -2,16 +2,17 @@
 local Brush = require(script.Parent.Parent.Brush)
 
 -- What stands around the lake: { angle in turns, radius, kind, size }.
+-- The flyer comes from -z below and leaves to +z above: nothing stands within a fifth of a round of those two.
 local SHORE = {
-	{ 0.02, 44, "house", 1 },
-	{ 0.12, 52, "tree", 1.2 },
-	{ 0.21, 40, "tree", 0.8 },
-	{ 0.33, 48, "house", 1.3 },
-	{ 0.45, 54, "tree", 1 },
-	{ 0.56, 42, "house", 0.8 },
-	{ 0.66, 52, "tree", 1.4 },
-	{ 0.78, 45, "tower", 1 },
-	{ 0.9, 54, "tree", 1 },
+	{ 0, 46, "house", 1.2 },
+	{ 0.085, 53, "tree", 1.2 },
+	{ 0.14, 47, "tree", 0.7 },
+	{ 0.37, 47, "house", 0.8 },
+	{ 0.44, 54, "tree", 1.4 },
+	{ 0.51, 44, "tower", 1 },
+	{ 0.58, 53, "tree", 1 },
+	{ 0.64, 46, "house", 0.7 },
+	{ 0.915, 52, "tree", 1 },
 }
 local ROOFS = { 0xE4572E, 0xF6C445, 0x3E86D8 }
 
@@ -184,12 +185,47 @@ return {
 	-- A firefly: mostly light. 3 across.
 	["painted/firefly"] = function(make)
 		local Shape = make.Shape
-		local out = Shape.ball(Vector3.new(2.2, 2.6, 2.2), 2):Paint(0xFFE27A)
+		local out = Shape.ball(Vector3.new(2.2, 2.6, 2.2), 2):Paint(0xFFFFFF)
 		for _, side in { -1, 1 } do
-			out:Add(Brush.disc(Shape, 2.6, 1.5, 0xFFF6D0, 6):Turn(-30, 0, side * 28), side * 1.7, 1.2, 0)
+			out:Add(Brush.disc(Shape, 2.6, 1.5, 0xFFFFFF, 6):Turn(-30, 0, side * 28), side * 1.7, 1.2, 0)
 		end
 		return { make.Craft.piece(out, "Neon", { light = true }) }
 	end,
+
+	-- What the fireflies draw together: the line of a cat's head, 130 wide, around the way. Its eyes they are themselves.
+	["painted/cat_line"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local half =
+				{ { 14, -50 }, { 40, -40 }, { 57, -14 }, { 60, 18 }, { 63, 72 }, { 36, 53 }, { 13, 51 } }
+			local round = {}
+			for i, p in half do
+				round[i] = { p[1], p[2], 0 }
+				round[#half * 2 + 1 - i] = { -p[1], p[2], 0 }
+			end
+			local out = Shape.tube(round, 1.1, { closed = true, sides = 3, colour = 0xFFF0C0 })
+			out:Add(Shape.tube(
+				Brush.ring(9, function()
+					return 25
+				end),
+				1,
+				{ closed = true, sides = 3, colour = 0xFF9CB8 }
+			))
+			for _, side in { -1, 1 } do
+				for _, row in { { -2, 4 }, { -12, -18 } } do
+					out:Add(
+						Shape.tube(
+							{ { side * 44, row[1], 0 }, { side * 80, row[2], 0 } },
+							0.8,
+							{ sides = 3, colour = 0xFFF0C0 }
+						)
+					)
+				end
+			end
+			return { make.Craft.piece(out, "Neon", { light = true }) }
+		end,
+	},
 
 	-- The lake: a disc of water 128 across, its surface at 0, rings on it.
 	["painted/lake"] = {

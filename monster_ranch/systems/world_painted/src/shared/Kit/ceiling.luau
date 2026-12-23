@@ -173,7 +173,7 @@ return {
 			face:Add(Brush.mouth(Shape, 15, 11), 2, -4, 0)
 			out:Shade({ top = 0.05, bottom = 0, hollow = 0.35, contact = 0.3, fall = 0, under = 0.2 })
 			Brush.lit(out)
-			out:Add(face:Scale(0.9):Turn(90, 0, 0), 27, -7.2, 20)
+			out:Add(face:Turn(0, 0, 90):Scale(0.9):Turn(90, 0, 0), 27, -7.2, 20)
 			for i = 0, 3 do
 				out:Add(
 					make.Craft.Details.drip(

@@ -83,11 +83,11 @@ local brush = {
 					shadow = false,
 					colour = colour(TONES[(index - 1) % #TONES + 1]),
 				})
-				local tip = (one.cframe * CFrame.new(40, 0, 0)).Position
+				local tip = (one.cframe * CFrame.new(54, 0, 0)).Position
 				place.Stage.Fx:Burst(
 					"paint",
 					tip,
-					{ colour = colour(TONES[(index - 1) % #TONES + 1]), size = 5 }
+					{ colour = colour(TONES[(index - 1) % #TONES + 1]), size = 2.6 }
 				)
 				place.Stage.Sound:Play("whoosh", { at = tip, pitch = 0.8 + index * 0.06, volume = 0.5 })
 			end
@@ -107,51 +107,92 @@ local brush = {
 }
 
 -- ─── Fireflies: a crowd without a plan, then a cat's face as big as a house, and one flies through its mouth ─────
-local CAT = {}
+local CAT: { { at: Vector3, size: number, colour: number, eye: number? } } = {}
 do
-	local function add(x: number, y: number)
-		table.insert(CAT, V(x, y, 0))
+	local GOLD, MINT, ROSE = 0xFFF0C0, 0x9CFFD8, 0xFF9CB8
+	local function add(x: number, y: number, size: number, tone: number, eye: number?)
+		table.insert(CAT, { at = V(x, y, 0), size = size, colour = tone, eye = eye })
 	end
-	-- Head, open below for the chin; ears; eyes; the mouth is the way itself.
-	for i = 0, 15 do
-		local a = i / 16 * TAU + 0.1
-		add(math.cos(a) * 58, 12 + math.sin(a) * 48)
-	end
+	-- Half of the outline, from the chin to between the ears; the other half is its mirror.
+	local HALF = { { 14, -50 }, { 40, -40 }, { 57, -14 }, { 60, 18 }, { 63, 72 }, { 36, 53 }, { 13, 51 } }
 	for _, side in { -1, 1 } do
-		add(side * 50, 74)
-		add(side * 60, 96)
-		add(side * 26, 72)
-		add(side * 40, 84)
-		add(side * 26, 46)
-		add(side * 34, 40)
-		add(side * 18, 40)
+		for _, p in HALF do
+			add(side * p[1], p[2], 1.35, GOLD)
+		end
+		-- Eyes: upright, three deep.
+		for k = -1, 1 do
+			add(side * 30, 27 + k * 5.5, if k == 0 then 2.5 else 1.8, MINT, side)
+		end
+		-- Ends of the whiskers.
+		add(side * 80, 4, 1, GOLD)
+		add(side * 80, -18, 1, GOLD)
 	end
-	for i = 0, 7 do
-		local a = i / 8 * TAU
-		add(math.cos(a) * 25, math.sin(a) * 24)
+	-- An open mouth: the way goes through it.
+	for i = 0, 8 do
+		local a = i / 9 * TAU + 0.35
+		add(math.cos(a) * 25, math.sin(a) * 24 - 2, 1.5, ROSE)
 	end
 end
+local DUSK = {
+	exposure = -0.9,
+	bright = 0.8,
+	tint = colour(0xB4C0FF),
+	colour = 0.1,
+	bloom = 0.9,
+	bloomFrom = 0.9,
+	shade = colour(0x5C5FA8),
+	wash = 0.75,
+	top = colour(0x16204E),
+	high = colour(0x2A3C7C),
+	low = colour(0x5A5FA6),
+	ground = colour(0x2A3566),
+	air = colour(0x3C4A8C),
+	stars = 1,
+}
 local fireflies = {
 	name = "fireflies",
 	build = function(place: Any, _: Any, at: Any)
 		local data = at.data
 		data.frame = straight(at) * CFrame.Angles(0, math.pi, 0)
+		place:Own(function()
+			if data.dusk then
+				data.dusk:Release(0.5)
+				data.dusk = nil
+			end
+		end)
 		data.flies = {}
-		local count = if place.Quality == 1 then 24 else #CAT
-		for index = 1, count do
-			data.flies[index] = place:Put("painted/firefly", data.frame, {
-				shadow = false,
-				scale = 1.7,
-				colour = colour(({ 0xFFFFFF, 0xFFE0B0, 0xE8FFC0 })[index % 3 + 1]),
-			})
+		for index, one in CAT do
+			data.flies[index] = place:Put(
+				"painted/firefly",
+				data.frame,
+				{ shadow = false, scale = one.size, colour = colour(one.colour) }
+			)
 		end
 	end,
-	step = function(_: Any, at: Any, since: number, beat: number)
+	step = function(place: Any, at: Any, since: number, beat: number)
 		if not near(since) then
 			return
 		end
 		local data = at.data
-		local form = smooth((since + 4.4) / 1.3) * (1 - smooth((since - 0.25) / 0.7))
+		local form = smooth((since + 3.6) / 1.1) * (1 - smooth((since - 0.25) / 0.7))
+		-- Dusk falls, or nobody would see them.
+		if since < 0.1 and place:Eye().Y > place.Floor + 6 then
+			data.dusk = data.dusk or place.Stage.Light:Push("painted.dusk", DUSK, 0.35)
+		elseif data.dusk then
+			data.dusk:Release(0.5)
+			data.dusk = nil
+		end
+		-- When all are in their places, the line between them lights up.
+		if form > 0.97 and since < 0.25 then
+			if not data.line then
+				data.line = place:Put("painted/cat_line", data.frame, { shadow = false })
+				place.Stage.Sound:Play("bell", { at = data.frame.Position, pitch = 1.5, volume = 0.7 })
+			end
+		elseif data.line then
+			place:Drop(data.line)
+			data.line = nil
+			place.Stage.Sound:Play("purr", { at = data.frame.Position, volume = 0.8 })
+		end
 		-- It winks.
 		local wink = since > -1.1 and since < -0.55
 		for index, fly in data.flies do
@@ -162,9 +203,10 @@ local fireflies = {
 				math.sin(seed * 1.7 + beat * 0.27) * r,
 				math.sin(seed * 2.3 + beat * 0.4) * 46 - 20
 			)
-			local own = CAT[index]
-			if wink and own.Y > 38 and own.Y < 48 and own.X > 0 then
-				own = V(own.X, 41, 0)
+			local own = CAT[index].at
+			if wink and CAT[index].eye == 1 then
+				-- A line where the eye was.
+				own = V(30 + (own.Y - 27) * 1.6, 25, 0)
 			end
 			local spot = wild:Lerp(own, form)
 				+ V(math.sin(beat * 2 + seed), math.cos(beat * 2.3 + seed), 0) * (1.2 + 2 * (1 - form))
@@ -240,9 +282,9 @@ local birds = {
 		data.way, data.t, data.speed, data.side = way, at.t, speed(way, at), inward(at)
 		place:Clear(at.cframe.Position + data.side * 70, 70)
 		data.birds = {}
-		for index = 1, 1 + place:Few(9) do
+		for index = 1, 1 + place:Few(12) do
 			local scale = if index == 1 then 3.4 else 1.1 + 0.25 * (index % 3)
-			local tone = colour(({ 0xFFFFFF, 0xFFD9E4, 0xFFF0B8, 0xD4ECFF, 0xD8F5C8 })[index % 5 + 1])
+			local tone = colour(({ 0xFFFFFF, 0xFF7A5C, 0xFFD24A, 0x5FB4F0, 0x7FD89A })[index % 5 + 1])
 			local function piece(name: string): Any
 				return place:Put(name, at.cframe, { shadow = false, scale = scale, colour = tone })
 			end
@@ -272,7 +314,7 @@ local birds = {
 					* CFrame.new(0, -5 * math.cos(beat * math.pi / 2), 0)
 			else
 				-- The small ones cross the way in a ring, before and behind.
-				local s = since * data.speed * 0.55 + (index - 6) * 24
+				local s = since * data.speed * 0.55 + (index - 7) * 24
 				local on = data.way:Ahead(data.t, s)
 				local a = index * 1.9 + since * (if index % 2 == 0 then 0.5 else -0.4)
 				local r = 42 + 5 * (index % 3)
@@ -299,8 +341,8 @@ local deer = {
 		local data = at.data
 		local look = at.cframe.LookVector
 		local flat = V(look.X, 0, look.Z).Unit
-		-- Antlers in a plane across the way, a little upright; the middle of their room is on the way.
-		local lean = CFrame.lookAt(Vector3.zero, -(flat * 0.8 + look * 0.4).Unit)
+		-- It bows its head: antlers in a plane across the way; the middle of their room is on the way.
+		local lean = CFrame.lookAt(Vector3.zero, -(flat * 0.15 + look * 0.85).Unit)
 			* CFrame.Angles(0, math.pi, 0)
 		data.lean = lean
 		data.root = CFrame.new(at.cframe.Position) * lean * CFrame.new(0, -46 * DEER, 0)
