@@ -2,7 +2,8 @@
 	Yard: what the client specs of the ranch share.
 
 		local Yard = require("./Yard")(t)
-		local h, p, c, ranch, parts = Yard.world({ lines, before = fn(h, p), wait, clients, viewport, network, localeId, touch, sky = true: by the clock })
+		local h, p, c, ranch, parts = Yard.world({ lines, before = fn(h, p), wait, clients, viewport, network, localeId, touch, sky = true: by the clock,
+			cover = true: the loading cover lies over the screen until Yard.lift(c) })
 		Yard.stand(c, spot)      the player stands there, in the frame of the plot       Yard.named(c, name) -> instance
 		Yard.count(c) -> number  instances in the world and on the screen                Yard.inside(c, fn) runs in the client
 ]]
@@ -29,6 +30,9 @@ return function(t)
 			network = o.network,
 			localeId = o.localeId,
 		})
+		if o.cover then
+			c.world.game:GetService("ReplicatedFirst"):SetAttribute("Covered", true)
+		end
 		c:Advance(o.settle or 1.5, Yard.FRAME)
 		local ranch = c.kernel:Get("Ranch")
 		local parts = ranch:_parts()
@@ -40,6 +44,10 @@ return function(t)
 			end)
 		end
 		return h, p, c, ranch, parts
+	end
+
+	function Yard.lift(c)
+		c.world.game:GetService("ReplicatedFirst"):SetAttribute("Covered", false)
 	end
 
 	function Yard.stand(c, spot)

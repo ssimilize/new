@@ -3,7 +3,7 @@
 
 		local home = require(game:GetService("ReplicatedStorage").Systems.Ranch.Homes)(s)
 		local c, h, player, Ranch, plot = home({ pets = { { line, kg, rank, coat, gift } }, jump, fly, jar, pages, open, hours,
-			eggs, wishes, mama = false (jumped today), clients, wait,
+			eggs, wishes, mama = false (jumped today), clients, wait, cover = true (closed until everything stands: she greets),
 			others = { [slot] = a row of global.Ranch.plots } })
 ]]
 return function(s)
@@ -11,10 +11,13 @@ return function(s)
 	local plot = Sky.plot(1)
 	-- save = { pets = { { line, kg, rank, coat, gift } }, jump, fly, jar, pages, open, hours, eggs, wishes, mama, wind }
 	local function home(save)
+		local First
 		local c, h, player = s:Play({
 			systems = { "pets", "worlds", "eggs", "flight", "seesaw", "ranch" },
 			clients = save.clients or { "pets", "worlds", "world_toon", "flight", "seesaw", "ranch" },
 		}, function(c, h, player)
+			First = c.world.game:GetService("ReplicatedFirst")
+			First:SetAttribute("Covered", save.cover)
 			local pets, worlds = h:Section(player, "Pets"), h:Section(player, "Worlds")
 			local ranch, seesaw = h:Section(player, "Ranch"), h:Section(player, "Seesaw")
 			for _, row in save.pets do
@@ -68,6 +71,9 @@ return function(s)
 					Kit:Ready({ name }, 20)
 				end
 			end
+		end
+		if save.cover then
+			First:SetAttribute("Covered", false)
 		end
 		s:Step(save.wait or 3)
 		return c, h, player, c.kernel:Get("Ranch"), plot

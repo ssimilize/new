@@ -54,7 +54,7 @@ return function(s)
 		{ at = c.kernel:Now(), top = 1, seconds = 30, leg = 1, crew = {} }
 	h.kernel.State:DirtyGlobal({ "Flight", "flyers", "u9002" })
 	s:Camera(
-		CFrame.lookAt((next_ * CFrame.new(20, 10, -62)).Position, (next_ * CFrame.new(-2, 7, -32)).Position),
+		CFrame.lookAt((next_ * CFrame.new(16, 12, -52)).Position, (next_ * CFrame.new(-2, 7, -32)).Position),
 		60
 	)
 	for _ = 1, 40 do

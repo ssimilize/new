@@ -128,7 +128,7 @@ local HAUNTS = {
 	Vector3.new(21, 0, 35),
 	Vector3.new(-14, 0, 26),
 	Vector3.new(-24, 0, -20),
-	Vector3.new(34, 0, -30),
+	Vector3.new(17, 0, -19), -- not on the way to the medal shelf
 }
 function THINGS.gnome(self)
 	local gnome: any = { spot = HAUNTS[1], size = 4, icon = "question", wait = 6, moves = 0 }
@@ -136,6 +136,14 @@ function THINGS.gnome(self)
 	if not gnome.thing then
 		return nil
 	end
+	gnome.place = self.plot * CFrame.new(gnome.spot)
+	-- A giant lands: he hops higher than anybody, and pretends that it was nothing.
+	table.insert(
+		self.stops,
+		self.ctx.Stage.Ground:Add(function(rise, tilt)
+			gnome.thing:PivotTo((gnome.place + Vector3.new(0, rise * 1.6, 0)) * tilt)
+		end)
+	)
 	function gnome.at()
 		return gnome.spot + Vector3.new(0, 2, 0)
 	end
@@ -143,9 +151,10 @@ function THINGS.gnome(self)
 		gnome.spot = to
 		gnome.moves += 1
 		gnome.wait = 9 + gnome.moves % 4 * 3
-		gnome.thing:PivotTo(
-			self.plot * CFrame.new(to) * CFrame.Angles(0, if me then yaw(to, me) else gnome.moves * 2, 0)
-		)
+		gnome.place = self.plot
+			* CFrame.new(to)
+			* CFrame.Angles(0, if me then yaw(to, me) else gnome.moves * 2, 0)
+		gnome.thing:PivotTo(gnome.place)
 	end
 	function gnome.act()
 		self:_say("giggle", gnome.spot, { pitch = 1.3 })
@@ -461,8 +470,8 @@ function THINGS.snail(self)
 	if not snail.thing then
 		return nil
 	end
-	-- From the sunflower along the fence to the giants and back.
-	local A, B = Vector3.new(55, 0, -36), Vector3.new(55, 0, -2)
+	-- Along the fence, from before the medal shelf to the pad and back.
+	local A, B = Vector3.new(55, 0, -28), Vector3.new(55, 0, -2)
 	local long = (B - A).Magnitude
 	snail.way = 1
 	function snail.at()

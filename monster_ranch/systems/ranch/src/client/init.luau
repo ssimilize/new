@@ -3,15 +3,17 @@
 	ranches of the neighbours. README.md of this system says what each file does.
 
 	Hears     Flight.Touchdown, Flight.Ended, Seesaw.Called, profile.Ranch, session.Ranch, global.Ranch.plots
-	Asks      Pets: Expect Body Borrow GiveBack Team React    Seesaw: Launch    Flight: Busy    all of them may be missing
-	API       BorrowMama(who) -> body?   MamaBack()   FlyTo(line)
+	Asks      Pets: Expect Body Borrow GiveBack Visit Team React    Seesaw: Launch    Flight: Busy    all of them may be missing
+	API       BorrowMama(who) -> body?   MamaBack()   FlyTo(line)   Standing() -> boolean
 	Cues      PileBurst WishShown WishGranted MamaStirred CameHome
 
 	Everything stands in the frame of the plot (content/Ranch.luau) and is built in slices. There is one step for all of it.
 ]]
 
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Ranch = require(ReplicatedStorage.Content.Ranch)
 local Sky = require(ReplicatedStorage.Content.Sky)
 local Config = require(ReplicatedStorage.Systems.Ranch.Config)
 
@@ -42,6 +44,9 @@ local toss: any, mama: any, wishes: any
 local keepsakes: any, small: any, morning: any, neighbours: any, odd: any
 local growth: any, air: any
 local time = 0
+local hello: number? -- seconds since somebody came home and nobody has greeted yet
+local first = true -- nobody has seen the ranch yet
+local waits: string? -- who stands ready behind the cover
 
 -- ─── The player ──────────────────────────────────────────────────────────────────────
 
@@ -86,6 +91,7 @@ local function settle(character: any)
 	end
 	local up = Vector3.new(0, humanoid.HipHeight + part.Size.Y / 2 + 0.2, 0)
 	local way = (Ground.LOOK - Ground.SPAWN) * Vector3.new(1, 0, 1)
+	hello = 0
 	part.CFrame = plot * (CFrame.new(Ground.SPAWN + up) * CFrame.lookAt(Vector3.zero, way))
 	local camera = ctx.Stage.Camera:Take({
 		name = "Ranch.Home",
@@ -101,11 +107,78 @@ end
 
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────
 
+-- Does the cover of the first seconds lie over the screen (core/client/Cover)? nil where there is none: specs, scenes.
+local function covered(): boolean?
+	return ReplicatedFirst:GetAttribute("Covered")
+end
+
+-- Who comes home is met by the first of the team: she runs past the player and waves into the first picture, in front.
+-- Small legs need ten seconds from the meadow, so on the first arrival she waits near by while the cover is still closed.
+local NEAR = 35
+
+local function greet(dt: number, at: Vector3?)
+	if not hello or not at then
+		return
+	end
+	hello += dt
+	if hello > 10 and not waits then
+		hello = nil
+		return
+	end
+	local Pets = ctx:Get("Pets")
+	local line = waits or Pets and Pets:Team().jump[1]
+	local body = line and Pets:Body(line)
+	if not body then
+		return
+	elseif body.height >= Ranch.GIANT then
+		hello, first = nil, false -- she is seen from everywhere
+		return
+	end
+	local ahead = (Ground.LOOK - Ground.SPAWN) * Vector3.new(1, 0, 1)
+	local way = CFrame.lookAt(Vector3.zero, ahead)
+	-- To the left, where no button lies; the smaller she is, the nearer to the camera.
+	local spot = Ground.SPAWN + way * Vector3.new(-2.4 - 0.55 * body.height, 0, 7.2 - 1.2 * body.height)
+	if first and covered() ~= false then
+		if not Pets:Borrow(line, "ranch") then
+			return -- the start or the seesaw has her
+		end
+		first, waits = false, line
+		body:Place(
+			plot * CFrame.new(spot + way * Vector3.new(-1.5, 0, -8)) * way * CFrame.Angles(0, math.pi, 0)
+		)
+	end
+	if covered() or hello < 0.5 then
+		return
+	end
+	hello, first = nil, false
+	if waits then
+		waits = nil
+		Pets:GiveBack(line)
+	end
+	if (body.place.Position - own:At(Ground.SPAWN)).Magnitude > NEAR then
+		return
+	end
+	local eye = own:At(Ground.SPAWN + way * Vector3.new(0, 4.6, 15))
+	-- The visit makes the herd let her go for a while; where she stands is ours. Whoever wants her in between (seesaw,
+	-- spoon) cuts the walk.
+	Pets:Visit(line)
+	body:WalkTo(own:At(spot), { speed = "run", face = eye }):Then(function(handle)
+		if not handle.Cut then
+			body:Face(eye)
+			body:LookAt(eye)
+			body:Do("wave")
+			ctx.Stage.Fx:Burst("hearts", body:Anchor("head"), { size = math.max(0.6, body.height / 6) })
+		end
+	end)
+end
+
 local function step(real: number)
 	local dt = real * ctx.Stage.Time()
 	time += dt
-	slices:Step()
+	-- Behind the loading cover nobody sees a stutter: then the ranch may take most of a frame and stands sooner.
+	slices:Step(if covered() == true and ReplicatedFirst:GetAttribute("Ready") == nil then 0.012 else nil)
 	local at = me()
+	greet(dt, at)
 	-- High up nobody sees whether a sock flutters.
 	local seen = at ~= nil or time < 2
 	own:Step(dt, seen, at)
@@ -274,6 +347,11 @@ function Home:MamaBack()
 	if mama then
 		mama:Back()
 	end
+end
+
+-- Does everything stand that belongs to the first picture? (the loading cover asks)
+function Home:Standing(): boolean
+	return slices ~= nil and not slices:Busy()
 end
 
 -- For scenes and specs.

@@ -4,7 +4,8 @@ return function(s)
 	local Sky = s.Content.Sky
 	local plot = Sky.plot(1)
 	local home = require(game:GetService("ReplicatedStorage").Systems.Ranch.Homes)(s)
-	local c, h, player, Ranch = home({ pets = { { "staticat", 21 } }, jump = { "staticat" }, hours = 0.2 })
+	local c, h, player, Ranch =
+		home({ pets = { { "staticat", 21 } }, jump = { "staticat" }, hours = 0.2, cover = true, wait = 1.2 })
 	s:Avatar(plot * CFrame.new(47, 0.1, 10) * CFrame.Angles(0, math.rad(41.7), 0))
 	local function look(label, view, fov)
 		s:Camera(view, fov or 65)

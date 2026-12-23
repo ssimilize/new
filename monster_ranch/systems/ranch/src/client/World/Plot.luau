@@ -7,6 +7,7 @@
 		own:Catch(hard)              somebody lands on the flower: it closes around him and lets him go
 		own:Step(dt, seen, me)       me = where the player stands, in the frame of the plot, or nil
 		own.Folder   own:At(vector) -> Vector3 in the world   own:Put(name, cframe, options) -> thing, life
+		                             options.hop: it stands still, so it may hop when a giant lands (Stage.Ground)
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -22,12 +23,12 @@ Plot.__index = Plot
 local SIGN = Font.new("rbxasset://fonts/families/FredokaOne.json")
 local PETALS = 9
 local SOCKS = {
-	{ x = -47, tint = 0xFF6B6B },
-	{ x = -34, tint = 0xFFC93C },
-	{ x = -21, tint = 0x4FD67A },
-	{ x = 17, tint = 0x4DB8FF },
-	{ x = 36, tint = 0xB78BFF },
-	{ x = 50, tint = 0xFF8AC8 },
+	{ x = -47, tint = 0xFF8E86 },
+	{ x = -34, tint = 0xFFE47C },
+	{ x = -21, tint = 0x93F2AC },
+	{ x = 17, tint = 0x7FCEFF },
+	{ x = 36, tint = 0xCDAEFF },
+	{ x = 50, tint = 0xFFB8DE },
 }
 local PINK, PALE = Color3.fromRGB(255, 138, 200), Color3.fromRGB(255, 226, 240)
 
@@ -51,6 +52,7 @@ function Plot.new(ctx: any, slices: any, plot: CFrame)
 		plot = plot,
 		Folder = folder,
 		things = {},
+		hops = {}, -- [thing] = takes it off the ground that shakes
 		petals = {},
 		pieces = {}, -- of the gate
 		bloom = Spring.new(0, 2.2, 0.35), -- 0 = open, 1 = closed around somebody
@@ -126,6 +128,9 @@ function Plot:Put(name: string, cframe: CFrame, options: any?): (any, any)
 		shadow = o.shadow,
 	})
 	table.insert(self.things, thing)
+	if o.hop then
+		self.hops[thing] = self.ctx.Stage.Ground:Add(thing)
+	end
 	local life = o.live and World.Life:Add(thing, o.live)
 	return thing, life
 end
@@ -134,6 +139,10 @@ function Plot:Drop(thing: any)
 	local index = table.find(self.things, thing)
 	if index then
 		table.remove(self.things, index)
+		if self.hops[thing] then
+			self.hops[thing]()
+			self.hops[thing] = nil
+		end
 		self.ctx.World.Kit:Drop(thing)
 	end
 end
@@ -269,6 +278,10 @@ function Plot:Step(dt: number, seen: boolean, me: Vector3?)
 end
 
 function Plot:Destroy()
+	for _, stop in self.hops do
+		stop()
+	end
+	self.hops = {}
 	for _, thing in self.things do
 		self.ctx.World.Kit:Drop(thing)
 	end

@@ -36,7 +36,7 @@ local function fence(put: any, wide: number)
 			put(
 				if count % 5 == 3 then "toon/fence_peep" else "toon/fence",
 				CFrame.new(from + way * ((index + 0.5) / panels)) * yaw(turn),
-				{ scale = way.Magnitude / panels / PANEL, shadow = false }
+				{ scale = way.Magnitude / panels / PANEL, shadow = false, hop = true }
 			)
 		end
 	end
@@ -49,9 +49,9 @@ end
 
 -- Where daisies stand: x, z, size. Around the places where somebody stands and looks.
 Ground.DAISIES = {
-	{ 40.5, 13, 1 },
-	{ 52.5, 8, 1.2 },
-	{ 47, 19, 0.9 },
+	{ 40.5, 13, 0.65 },
+	{ 52.5, 8, 0.75 },
+	{ 47, 19, 0.6 },
 	{ 31, 11.5, 0.9 },
 	{ 34, -10, 0.8 },
 	{ 20, -8, 1.1 },
@@ -82,7 +82,7 @@ function Ground.near(put: any, own: boolean?)
 		put(
 			({ "toon/daisies", "toon/daisies_pink", "toon/daisies_blue" })[index % 3 + 1],
 			CFrame.new(row[1], 0.1, row[2]) * yaw(35 + 50 * math.sin(index * 2.2)),
-			{ scale = row[3], shadow = false }
+			{ scale = row[3], shadow = false, hop = true }
 		)
 	end
 end

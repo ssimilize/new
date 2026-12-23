@@ -29,7 +29,7 @@ local STEPS = {
 		name = "balloon",
 		lines = 24,
 		things = {
-			{ "toon/balloon", at(-26, 27, -44), 1.1, { bob = 1.6, sway = 4, period = 14 } },
+			{ "toon/balloon", at(-44, 31, -20), 1.1, { bob = 1.6, sway = 4, period = 14 } },
 		},
 	},
 	{ name = "monument", lines = 36, things = { { "toon/monument", at(-6, 0, -17, 60), 1 } } },

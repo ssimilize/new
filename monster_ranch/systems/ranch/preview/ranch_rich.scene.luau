@@ -9,8 +9,8 @@ return function(s)
 			lines[#lines + 1] = { line.id, 40 * 1.9 ^ (index % 14), 1 + index % 4 }
 		end
 	end
-	for _, world in s.Content.Worlds.List do
-		pages[world.id] = true
+	for place = 1, 8 do
+		pages[place] = place
 	end
 	local jump = { lines[1][1], lines[2][1], lines[3][1] }
 	local c, h, player, Ranch =

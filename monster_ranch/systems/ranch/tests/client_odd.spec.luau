@@ -12,6 +12,45 @@ return function(t)
 	end
 
 	describe("Odd things", function()
+		it("fence, daisies and gnome hop when a giant lands, and stand exactly where they stood", function()
+			local h, p, c, ranch, parts = Yard.world({ settle = 4 })
+			local Stage = c.kernel.Core.Stage
+			local gnome = parts.odd.things.gnome
+			local still, count = {}, 0
+			for thing in parts.own.hops do
+				still[thing] = thing:GetPivot()
+				count += 1
+			end
+			expect(count > 30).toBe(true)
+			local stood = gnome.place
+			Yard.inside(c, function()
+				Stage.Ground:Jolt((parts.plot * CFrame.new(gnome.spot)).Position, 1)
+			end)
+			local highest, moved = 0, {}
+			for _ = 1, 150 do
+				c:Advance(FRAME, FRAME)
+				if gnome.place == stood then
+					highest = math.max(highest, gnome.thing:GetPivot().Position.Y - stood.Position.Y)
+				end
+				for thing, home in still do
+					if thing:GetPivot().Position.Y - home.Position.Y > 0.2 then
+						moved[thing] = true
+					end
+				end
+			end
+			local hopped = 0
+			for _ in moved do
+				hopped += 1
+			end
+			expect(highest > 2).toBe(true)
+			expect(hopped > 10).toBe(true)
+			for thing, home in still do
+				expect((thing:GetPivot().Position - home.Position).Magnitude < 1e-3).toBe(true)
+			end
+			expect((gnome.thing:GetPivot().Position - gnome.place.Position).Magnitude < 1e-3).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("all thirteen stand there, and every finger gets an answer in its frame", function()
 			local h, p, c, ranch, parts =
 				Yard.world({ lines = HERD, clients = { "ranch", "pets" }, settle = 3 })

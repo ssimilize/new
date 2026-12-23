@@ -5,7 +5,7 @@
 		slices:Add(owner, fn)        fn() runs in one of the next frames; the order stays
 		slices:First(owner, fn)      the same, but before all that waits
 		slices:Drop(owner)           forgets what this owner still has in the line
-		slices:Step()                every frame: at most SLICE seconds, or MOST pieces
+		slices:Step(share?)          every frame: at most `share` seconds, else SLICE seconds or MOST pieces
 		slices:Flush()               everything at once (specs, and before a picture)
 ]]
 
@@ -52,12 +52,12 @@ function Slices:_one()
 	end
 end
 
-function Slices:Step()
+function Slices:Step(share: number?)
 	if self._first > #self._line then
 		return
 	end
-	local till = os.clock() + SLICE
-	for _ = 1, MOST do
+	local till = os.clock() + (share or SLICE)
+	for _ = 1, if share then 200 else MOST do
 		self:_one()
 		if self._first > #self._line or os.clock() >= till then
 			return
