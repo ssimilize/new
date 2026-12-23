@@ -1,0 +1,163 @@
+--!native
+--[[
+	Lay: one colour drawn over another as a cartoonist does it: an ink line around it, its own soft shade at its lower left
+	edge, the shade it throws on what lies below. For wax, icing, patches, borders, bandages: a drawn edge is crisp, costs no
+	triangle, and the form only has to swell a little where something thick lies.
+
+		Lay.on(w, shape, field, colour, line?)    paints it: field above 0 inside, a distance in studs
+		Lay.shade(field, more?) -> drawn          for `tones`: the shade of the layer and under it; more = the shade of the rest
+		Lay.tinted(w) -> tint                     for `tones`: light colours get a lighter shade than the kit gives them
+		Lay.own(w, "arm" | "leg", drawn)          shade is asked in the space of the hero, cuts in that of the limb: this turns
+		                                          a function of the limb into one the shade understands
+		Lay.join(k, a, b, ...)                    several fields above 0 inside, with a fillet where they meet
+		Lay.drops(w, form, { { { x, y, z } or { a, b, c }, long, r } }) -> field, shine      drops that run down a form, and the light on them
+		Lay.dots({ { x, y, z, radius } }) -> field   round buttons. Paint lies on the rounded skin, a little outside a coarse net:
+		                                          on a cuff of 22 sides a button needs 0.04 more than it shall show
+		Lay.trim(w, shape, field, wide, colour)   a border between two ink lines, its outer edge where the field is 0
+		Lay.swell(w, form, field, thick) -> Field the form, thicker where the layer lies
+]]
+type Any = any
+type Rule = (number, number, number, number?, number?, number?) -> number
+
+local V = Vector3.new
+local sqrt, abs, max = math.sqrt, math.abs, math.max
+
+local Lay = {}
+
+function Lay.on(w: Any, shape: Any, field: Rule, colour: number, line: number?)
+	local half = (line or 0.028) / 2
+	if not w.far and half > 0 then
+		w.Cut.split(shape, function(x, y, z, a, b, c)
+			return field(x, y, z, a, b, c) + half
+		end, w.ink)
+		w.Cut.split(shape, function(x, y, z, a, b, c)
+			return field(x, y, z, a, b, c) - half
+		end, colour)
+	else
+		w.Cut.split(shape, field, colour)
+	end
+end
+
+-- The light comes from above and from her right.
+local DX, DY = 0.024, 0.036
+function Lay.shade(field: Rule, more: Rule?): Rule
+	return function(x, y, z, a, b, c)
+		if field(x, y, z, a, b, c) > 0 then
+			return -field(x - DX, y - DY, z, a, b, c)
+		end
+		local thrown = field(x + 0.01, y + 0.036, z, a, b, c)
+		return if more then max(thrown, more(x, y, z, a, b, c)) else thrown
+	end
+end
+
+function Lay.tinted(w: Any): (number) -> number
+	local Cut, bright = w.Cut, w.Colour.bright
+	return function(colour)
+		return Cut.shade(colour, if bright(colour) > 0.78 then 0.55 else 1)
+	end
+end
+
+function Lay.own(w: Any, limb: string, drawn: Rule): Rule
+	local back = w.Figure.bind(if limb == "arm" then "rightshoulder" else "righthip"):Inverse()
+	local bx, by, bz, r1, r2, r3, r4, r5, r6, r7, r8, r9 = back:GetComponents()
+	return function(x, y, z, a, b, c)
+		local p = r1 * x + r2 * y + r3 * z + bx
+		local q = r4 * x + r5 * y + r6 * z + by
+		local r = r7 * x + r8 * y + r9 * z + bz
+		return drawn(p, q, r, a, b, c)
+	end
+end
+
+local function meet(k: number, a: number, b: number): number
+	local h = max(k - abs(a - b), 0) / k
+	return max(a, b) + h * h * k / 4
+end
+
+function Lay.join(k: number, ...: Rule): Rule
+	local list = { ... }
+	return function(x, y, z, a, b, c)
+		local out = list[1](x, y, z, a, b, c)
+		for i = 2, #list do
+			out = meet(k, out, list[i](x, y, z, a, b, c))
+		end
+		return out
+	end
+end
+
+function Lay.drops(w: Any, form: Any, list: { Any }): (Rule, Rule)
+	local Patch = w.Patch
+	local rows = {}
+	local function row(a: Vector3, b: Vector3, r: number, r2: number)
+		local d = b - a
+		table.insert(rows, { a.X, a.Y, a.Z, d.X, d.Y, d.Z, max(d:Dot(d), 1e-9), r, r2 - r })
+	end
+	local lights = {}
+	for _, one in list do
+		local at, long, r = one[1], one[2], one[3]
+		local a, b, c
+		if type(at[1]) == "table" then -- its way is given: three places
+			a, b, c =
+				Patch.onto(form, V(unpack(at[1]))),
+				Patch.onto(form, V(unpack(at[2]))),
+				Patch.onto(form, V(unpack(at[3])))
+		else
+			a = Patch.onto(form, V(at[1], at[2], at[3]))
+			b = Patch.onto(form, a - V(0, long * 0.5, 0))
+			c = Patch.onto(form, b - V(0, long * 0.5, 0))
+		end
+		row(a, b, r * 0.92, r * 0.84)
+		row(b, c, r * 0.84, r * 1.06)
+		local s = if c.Z < 0 then 1 else -1
+		local side = V(-c.Z, 0, c.X).Unit * s
+		table.insert(lights, { c + side * (r * 0.34) + V(0, r * 0.3, 0), r * 0.26 })
+	end
+	local function field(x: number, y: number, z: number): number
+		local best = -0.4
+		for _, o in rows do
+			local px, py, pz = x - o[1], y - o[2], z - o[3]
+			if abs(px) > 0.6 or abs(pz) > 0.6 then
+				continue
+			end
+			local t = math.clamp((px * o[4] + py * o[5] + pz * o[6]) / o[7], 0, 1)
+			px, py, pz = px - o[4] * t, py - o[5] * t, pz - o[6] * t
+			best = max(best, o[8] + o[9] * t - sqrt(px * px + py * py + pz * pz))
+		end
+		return best
+	end
+	local function shine(x: number, y: number, z: number): number
+		local best = -0.4
+		for _, o in lights do
+			local p = o[1]
+			best = max(best, o[2] - sqrt((x - p.X) ^ 2 + ((y - p.Y) * 0.62) ^ 2 + (z - p.Z) ^ 2))
+		end
+		return best
+	end
+	return field, shine
+end
+
+-- A round button: above 0 inside. flip = also on her left.
+function Lay.dots(list: { { number } }, flip: boolean?): Rule
+	return function(x, y, z)
+		local best = -0.4
+		for _, o in list do
+			local u = if flip then abs(x) else x
+			best = max(best, o[4] - sqrt((u - o[1]) ^ 2 + (y - o[2]) ^ 2 + (z - o[3]) ^ 2))
+		end
+		return best
+	end
+end
+
+-- A border: a band of `wide` between two ink lines, its outer edge where the field is 0, itself on the side above 0.
+function Lay.trim(w: Any, shape: Any, field: Rule, wide: number, colour: number, line: number?)
+	Lay.on(w, shape, function(x, y, z, a, b, c)
+		return wide / 2 - abs(field(x, y, z, a, b, c) - wide / 2)
+	end, colour, line)
+end
+
+function Lay.swell(w: Any, form: Any, field: Rule, thick: number): Any
+	return w.Field.grow(form, function(x: number, y: number, z: number): number
+		return thick * math.clamp(0.5 + field(x, y, z) / 0.09, 0, 1)
+	end)
+end
+
+return Lay

@@ -119,7 +119,7 @@ for index, joint in Figure.JOINTS do
 end
 Wear.EVEN = OF -- per joint, in its own axes: where its light comes from
 local JOINTS = #Figure.JOINTS
--- Pieces of these slots are painted (Sheet): one picture for all clothes.
+-- Pieces of these slots are painted (Sheet): one picture for all clothes, one for all that grows or hangs behind.
 local SHEETS: { [string]: string } = {
 	top = "cloth",
 	bottom = "cloth",
@@ -127,8 +127,15 @@ local SHEETS: { [string]: string } = {
 	gloves = "cloth",
 	neck = "cloth",
 	back = "cloth",
+	hat = "cloth",
+	mask = "cloth",
+	ears = "cloth",
+	horns = "cloth",
 	hair = "hair",
 	wings = "wings",
+	tail = "wings",
+	cape = "wings",
+	pack = "wings",
 }
 
 function Wear.new(colours: Any): Any
@@ -711,6 +718,7 @@ function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: nu
 	-- "hair/spark:front" and "hair/starfall:back" are two halves of one head of hair; one alone brings its other half.
 	local halves: Any = {}
 	local failed: { string } = {}
+	local shod: boolean? = nil -- wears shoes that were made: no bare foot inside them; a pair that failed leaves the foot
 	local function try(work: () -> ())
 		local covers = #w.covers
 		local fine, why = pcall(work)
@@ -735,6 +743,10 @@ function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: nu
 			if half ~= "front" then
 				halves.back = piece
 			end
+		elseif piece.slot == "shoes" then
+			shod = false
+			w:Make(piece, look)
+			shod = true
 		else
 			w:Make(piece, look)
 		end
@@ -750,7 +762,11 @@ function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?, side: nu
 		end)
 	end
 	w.piece, w.sheet, w.Cut = nil, "cloth", Cut.record
-	Body.make(w, look.body)
+	local body = table.clone(look.body or {})
+	if shod ~= nil then
+		body.shoes = shod
+	end
+	Body.make(w, body)
 	w.sheet, w.Cut = nil, Cut
 	Head.make(w, look.head)
 	local hero = w:Finish()

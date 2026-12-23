@@ -1,0 +1,16 @@
+{
+	"id": "hero_wear",
+	"name": "Hero: clothes",
+	"purpose": "What the player's own hero wears and holds: tops, bottoms, shoes, gloves, scarves and things for the hand; every set has an outline of its own.",
+	"lane": "hero-wear",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["hero"],
+	"api": [],
+	"events": [],
+	"extension_points": [
+		"src/shared/Wear/<top|bottom|shoes|gloves|neck|hand>/<id>.luau: a new piece is a file, nothing else changes"
+	],
+	"status": "building",
+	"budget": { "luau_heap_mb": 2, "instances": 0, "note": "only recipes: what they become counts for hero" }
+}

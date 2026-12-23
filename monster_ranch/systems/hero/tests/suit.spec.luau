@@ -135,6 +135,23 @@ return function(t)
 			expect(has(hero, "shorts")).toBe(true)
 		end)
 
+		it("no bare foot stands inside a shoe, and a pair that fails leaves the foot", function()
+			local function shoes(work: (any) -> ()): any
+				return Wear.dress({
+					colours = { skin = 0xFFE0C8 },
+					pieces = { { id = "pair", slot = "shoes", make = work } },
+				}, nil, false, 256)
+			end
+			expect(has(shoes(function() end), "foot")).toBe(false)
+			expect(has(
+				shoes(function()
+					error("not finished yet")
+				end),
+				"foot"
+			)).toBe(true)
+			expect(has(Wear.dress({ colours = { skin = 0xFFE0C8 } }, nil, false, 256), "foot")).toBe(true)
+		end)
+
 		it("stay below what is worn: nothing of them comes through a whole outfit", function()
 			local Looks = t.Shared("Hero", "Looks")
 			local hero = Wear.dress(Looks.storm, function(path)

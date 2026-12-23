@@ -23,9 +23,10 @@ type Any = any
 
 local Face = {}
 
-local mix = Shape.Colour.mix
+local Colour = Shape.Colour
+local mix = Colour.mix
 local smooth, oval, star = Brush.smooth, Brush.oval, Brush.star
-local rad, sin, cos = math.rad, math.sin, math.cos
+local abs, rad, sin, cos = math.abs, math.rad, math.sin, math.cos
 
 local WIDE = 1.76
 local VIEW = { left = -WIDE / 2, top = 0.7, wide = WIDE }
@@ -283,6 +284,12 @@ local function colours(face: Any): Any
 	c.lash = face.lash or 0x24133A
 	c.brow = face.brow or c.lash
 	c.glow = face.glow or 0x59F3FF
+	-- On deep skin a dark line is lost: there lips are a light rose, and brows near the skin a step lighter.
+	local deep = Colour.bright(c.skin)
+	c.lip = face.lip or if deep < 0.36 then 0xD9707F else LIPS
+	if abs(Colour.bright(c.brow) - deep) < 0.1 then
+		c.brow = Colour.mix(c.brow, if deep < 0.5 then 0xFFFFFF else 0x000000, 0.3)
+	end
 	c.under = Cut.skin(c.skin)
 	return c
 end

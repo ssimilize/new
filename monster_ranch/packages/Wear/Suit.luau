@@ -45,8 +45,9 @@ local function sleeve(x: number, y: number, z: number): number
 end
 
 function Suit.paint(w: Any, body: Any)
+	local top = if w.far then 2.94 else 3.04 -- from afar a collar has few corners: nothing blue above it
 	w.Cut.split(body, function(x, y, z)
-		return min(collar(x, y, z), SLEEVE + 0.02 - sleeve(x, y, z), y - 1.7, 3.04 - y)
+		return min(collar(x, y, z), SLEEVE + 0.02 - sleeve(x, y, z), y - 1.7, top - y)
 	end, Suit.SHIRT)
 	w.Cut.split(body, function(x, y, z)
 		return if abs(x) > 0.72 then -1 else min(HEM - 0.02 - y, LEG + 0.02 - along(leg, x, y, z))
