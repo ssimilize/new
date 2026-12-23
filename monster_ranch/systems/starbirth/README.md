@@ -1,8 +1,7 @@
 # Star Birth
 
 A pet that weighs a hundred tonnes leaves for the stars, thrown by her friends, and comes back as a newborn who grows four times as
-fast. The rules of the design: `design/fathom/systems.json`. Schemas: `src/shared/Contract.luau`. The server half is built; the client
-half comes next.
+fast. The rules of the design: `design/fathom/systems.json`. Schemas: `src/shared/Contract.luau`.
 
 ## What the player sees
 
@@ -29,7 +28,8 @@ the same pet, 20 kg again. Before the button is pressed it shows the dip and the
 |---|---|---|---|
 | 1 | Button; the show begins at once from `session.Flight.next`, `Rules.jumpers` and `Seesaw.Rules.timetable` | `Starbirth.Begin { id, line }` | checks, `Seesaw:Launch { by = "birth", flight = false }`, `Begun` to all |
 | 2 | Taps the landings | `Seesaw.Taps { id, taps }` with the `id` of the Show, at the last landing | grades; in the same step weight, rank, constellation, a save, `Born` to all |
-| 3 | Flung away, constellation, star egg, newborn | | |
+| 3 | Up into the night. She turns round and waves until `Born` is here; only then she bursts | | |
+| 4 | Her picture is drawn star by star, it winks; a tap goes on. An egg falls home, hatches; a tap ends it | | |
 
 - `Begin` with the same `id` again gives the same Show; once it is over the Show has `born` (the Born payload) or `off` (why) in it. So
   a lost answer or a lost event costs one more question.
@@ -85,6 +85,33 @@ local sky = ctx:GetSystem("Starbirth"):Constellations(player)
 
 Topic `Starbirth.Born` with the Born payload, after everything is written.
 
+## The client
+
+`Screens/Birth` is opened by the star button on her pet card (`Starbirth:Near`: from a fifth of the weight on, so that a player learns of
+it early). Its button says what is missing, or starts `Starbirth:Go(line)`.
+
+| Act (`Farewell.luau`) | Seconds | What |
+|---|---|---|
+| come | 1.9 | dusk falls, she leaps from her meadow onto the light end. `Begin` is on its way already |
+| wait | the seesaw's | `Seesaw:Launch(launch, { rider })`: she stands where the player stands else. The player drums, she waves back |
+| rise | 2.9 + 1.5 | up in a long bow to the place of her picture; the camera rises over the heads of her friends. She waves for 9 s at most |
+| burst | 5 | ball of light, `Moment("birth")`, `Drawing.luau`: stars, thread, eyes, a wink |
+| stay | 3.4 | the words, nothing else |
+| fall, egg | 2.1 + 1.8 | the egg comes down before the seesaw, the camera with it; two cracks, out |
+| love | 5.2 | a jump, a sneeze, a wave; it is day again |
+| back | 3 | instead of `burst`: the server said no, or nothing. She floats home as heavy as she was |
+
+- **She never bursts before the server said that she is born.** A lost answer is asked for again, with the same `id`. When the word comes
+  after she floated home, a toast tells it, the constellation stands there, and the herd gives her body the weight of the save.
+- Who is ready has a star of the night circling over her head (`Halo.luau`), and is announced once.
+- `Skies.luau` draws all constellations: over the own ranch every one, over the others the newest 2, 4 or 6 (by quality). Every star of
+  a picture is a birth; the ninth is the last that is drawn. Places over a ranch: `Night.at(slot)`, 36 of them, nearest the tower first.
+- `Theirs.luau`: a neighbour's birth is a comet, a burst, the picture, and a small star that falls home; no camera, no hush.
+- The pictures are traced from the bodies themselves: `python tools/stars.py` (it says how). After a line got a new body, run it again.
+
+Cues: `Left (line)`, `Home (line, rank)`. API: `Near Ready Preview Go Running NameOf`, `Debug()` for specs and pictures.
+Scenes: `farewell` (all of it in 16 pictures), `card`, `night` (all 36 pictures in the sky), `silhouettes` (what `stars.py` reads).
+
 ## What the button shows
 
 `Rules.preview(team, line, purse?)`, with `team` = the jumpers as `{ line, kg, rank }` and `purse = { flight?, jar?, crew? }` (`profile.Flight.last`,
@@ -126,7 +153,12 @@ with it; `constellations[line].stars` is what stays with her.
 | `src/shared/Contract.luau` | yes | action, events, topic |
 | `src/shared/Config.luau` | yes | grace, cycle |
 | `src/shared/Rules.luau` | yes | `jumpers(team, line)`, `preview(team, line, purse)`, `back(kg, others, rank, purse)` |
+| `src/shared/Night.luau`, `Figures.luau` | yes | where a picture hangs; its corners, stars and eyes. `Figures` is written by `tools/stars.py` |
+| `src/shared/Kit/figures.luau`, `egg.luau` | yes | one mesh for each of the 36 pictures, the big star, the star egg and its halves: 46,000 triangles, two draw calls a picture |
+| `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | the birth, the constellations |
+| `src/client/init.luau` | no | API, the questions to the server, everybody's sky, who is ready |
+| `src/client/Farewell.luau`, `Drawing.luau`, `Skies.luau`, `Theirs.luau`, `Halo.luau` | no | see above |
 
 ## Tests
 
@@ -134,3 +166,8 @@ with it; `constellations[line].stars` is what stays with her.
 `server.spec`: the happy way with the real pets, flight, seesaw and ranch; no taps, forged and late ones; every refusal; two requests at once and one twice;
 swapping before, during and after; feeding on the plank; leaving; a save in the middle of the step, a crash after it, an old save; neighbour and late
 joiner; a second birth; ten births without growth; without a ranch.
+`client.spec`: from her card to the kitten on the grass; a finger that goes on; the laziest cheat; two languages.
+`network.spec`: a client that lies to itself, a silent server and the birth after it, a slow and lossy network, a neighbour and who joins late.
+`rounds.spec`: ten births leave nothing behind.
+
+Only Studio can show: how far the neon of the pictures blooms at night, and whether the drum is still easy to follow with a giant in the picture.

@@ -238,7 +238,7 @@ return {
 							else UI.Say("%s stars", Text.stars(back.stars))
 					end, "Then she is as heavy as today."),
 					fact(0.62, 0.38, "star", function()
-						return UI.Say("She grows %s times as fast", tostring(now().times))
+						return UI.Say("Grows x%s", tostring(now().times))
 					end, "For good, from every star."),
 				},
 			})

@@ -14,18 +14,20 @@
 	"api": [
 		"Starbirth:Constellations(player) -> { [line] = { stars, slot } }; Starbirth:Births(player) -> number",
 		"Starbirth:Running(player) -> line?; Starbirth:Preview(player, line) -> Preview?",
-		"shared Rules.preview(team, line, purse?) -> Preview?: what the button shows"
+		"shared Rules.preview(team, line, purse?) -> Preview?: what the button shows",
+		"client Starbirth:Near/Ready/Preview(line), Go(line), Running(); Screen Starbirth.Birth { line }"
 	],
 	"events": [
 		"Topic Born",
 		"Events Begun, Born, Off",
-		"Action Begin"
+		"Action Begin",
+		"Cues Left, Home"
 	],
 	"extension_points": [
 		"src/shared/Config.luau: grace and the numbers of the way back",
 		"Topic Born: coats, keepsakes, marks for a birth"
 	],
-	"status": "planned",
+	"status": "playable",
 	"budget": {
 		"luau_heap_mb": 2,
 		"instances": 50

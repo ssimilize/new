@@ -127,7 +127,7 @@ function Farewell:_film()
 			return eye, self.mark.Position, 25 + 27 * u
 		end
 		return near,
-			spot + Vector3.yAxis * (if act == "love" then 0.9 else 1.6),
+			spot + Vector3.yAxis * (if act == "love" then 0.35 else 1.6),
 			46 - (if act == "love" then 6 * math.min(1, t / 2) else 0)
 	end
 	self.camera = self.ctx.Stage.Camera:Take({
@@ -199,6 +199,8 @@ function Farewell:_go()
 	self.turn = body.place.Rotation
 	self.at = self.o.at()
 	body:Do("fly")
+	-- On top once more: the evening of the ranch may have begun meanwhile.
+	self.night = ctx.Stage.Light:Push("birth", nil, 0.7)
 	self.tail = ctx.Stage.Fx:Loop(
 		"comet",
 		self.mark,
@@ -489,6 +491,11 @@ function Farewell:Step(dt: number)
 		return self:_end()
 	end
 	self.clock += dt
+	-- The seesaw gives the ranch back after its launch; its signs would hang in the picture.
+	local Hud = self.ctx.UI.Hud
+	if self.act ~= "come" and self.act ~= "wait" and Hud.Current() ~= "show" then
+		Hud:Mode("show")
+	end
 	local act = ACTS[self.act]
 	if act then
 		act(self, dt)
@@ -540,6 +547,9 @@ function Farewell:_end()
 	end
 	self.bin:Destroy()
 	self.ctx.UI.Hud:Only("Starbirth", nil)
+	if self.act ~= "come" and self.act ~= "wait" then
+		self.ctx.UI.Hud:Mode("ranch")
+	end
 	self.ctx.Stage.Band:Resume()
 	self.ctx.Stage.Band:Energy(0.1)
 	o.ended(self.born)
