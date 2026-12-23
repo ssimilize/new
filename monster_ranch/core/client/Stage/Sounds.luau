@@ -364,7 +364,13 @@ local Sounds: { [string]: any } = {
 		vary = 0,
 		big = true,
 	},
-	parachute = { loud = 0.855, noise(1.4, 0.7, 0.2, 500), thump(5, 1), snap(0.5, 0.7) },
+	parachute = {
+		lands = true, -- in a dive the song turns to its landing page with it
+		loud = 0.855,
+		noise(1.4, 0.7, 0.2, 500),
+		thump(5, 1),
+		snap(0.5, 0.7),
+	},
 	bullseye = {
 		loud = 1.24,
 		deep(0.7, 1.2, 0.12),

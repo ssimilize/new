@@ -84,8 +84,11 @@ local storm = Stage.Light:Push("storm", nil, 0.6); storm:Release(1)    -- also f
 Stage.Sound:Play("land", { at = part, pitch = 0.8, volume = 1 })       -- names: Stage.Sound:Names() and tools/listen.md
 local midi, wait = Stage.Sound:Note(chain)                             -- a tick now, the tune's next step on the next eighth
 local wind = Stage.Sound:Loop("wind", { volume = 0.2 }); wind:Set(0.8, 1.3); wind:Stop(0.5)
+Stage.Sound:Voice("staticat", "happy", { kg = 300, at = head })        -- happy asks eats effort giggle snore proud surprised sad ...
 Stage.Buzz("medium")
 ```
+Everything with a note moves into the key of the song by itself. `line` and `kg` in the options of `Play` let a pet speak in her own voice
+(cheer, jump, yawn, squeak ...); critters do that already. What the player does and what answers: `audio/ACTIONS.md`.
 
 ## Music
 
@@ -97,9 +100,12 @@ Stage.OnBeat(bob); Stage.OnBeat(clap, 2); Stage.ToBeat(4)     -- 120 a minute: a
 Stage.Band:Hit("tom", { pitch = 1.4 }); Stage.Band:Duck(0.3, 1); Stage.Band:Resume()   -- on the next bar line, gently
 ```
 After `bang` a thing that hangs at course time `t` is met on beat `t * 2`: put stars on multiples of 0.25 s. Slow motion does not
-slow the band. A song is one page in `Songs/`; how to write one: header of `Music.luau`.
+slow the band. A song is one book in `Songs/` with pages for home, roll, climb, fever, top, dive and landing; the band turns them by itself:
+`Hush({ roll })` then `bang` is a climb, `Hush({ chord })` then `Band:Bang()` a dive, the sound `parachute` the landing. How to write one: header
+of `Music.luau`. The air of a place (birds, wind, a projector, the echo) follows the song and the hour: `Rooms.luau`; nobody calls it.
 
 ## Limits it keeps
 
-At most 40 emitters, 48 chunks of debris, 3 lamps, 8 trails, 12 effect voices (14, 10, 0, 8, 8 on quality 1). Pools empty 8 s after
+At most 40 emitters, 48 chunks of debris, 3 lamps, 8 trails, 12 effect voices, 8 for caught stars, 12 for
+the air, 32 for the band (14, 10, 0, 8, 8, 5, 4, 16 on quality 1). Pools empty 8 s after
 the last effect. Reduced motion: no shake, kick, lean, lines or confetti, weak flashes, and `Fly` arrives at once.

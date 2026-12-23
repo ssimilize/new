@@ -168,6 +168,9 @@ function Sound:Play(name: string, options: any?)
 	end
 	last.at = now
 
+	if sound.lands and select(2, self._band:Where()) == "dive" then
+		self._band:Section("land") -- the song knows that the ground is near
+	end
 	local says = sound.says
 	if says and (says.alone or self._rng:Float(0, 1) < says.often) then
 		-- Without a line the pitch tells how big she is: the critters' own rule turned round.

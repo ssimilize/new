@@ -15,6 +15,15 @@ lune run audio/studio/score lift             # nine worlds, one gate after the o
 lune run audio/studio/score instruments && python audio/studio/tune.py    # one loudness for all instruments, written into the table
 python audio/studio/level.py                 # one loudness for all climbs, written into the songs
 python audio/studio/render.py lift           # only the wav
+lune run audio/studio/score flight           # one flight with everything a player does; `flight 1` on a weak phone
+python audio/studio/judge.py masking flight  # how far every effect stands out of the music, on a phone
+lune run audio/studio/score sounds && python audio/studio/shelf.py        # every effect on its shelf of loudness, written into Sounds.luau
+lune run audio/studio/score throats && python audio/studio/throats.py     # one loudness for all throats, written into Voices.luau
+lune run audio/studio/score voices           # 36 lines at four weights; `voice staticat`: all she says
+lune run audio/studio/score air              # every place without music, then the wind of a flight
+python audio/studio/actions.py               # CALLS.md: every call in the game that makes a sound, and names nobody has
 ```
+
+`ACTIONS.md` says what a player does and what answers, `CALLS.md` where in the code. Render one wav at a time: long ones need much memory.
 
 Not in the renderer: what the engine's own echo, reverb and limiter do exactly (they are imitated), and public sounds by number.

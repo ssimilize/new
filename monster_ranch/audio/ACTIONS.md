@@ -53,7 +53,7 @@ from the chair. **In tune** = the notes move into the key of the song that plays
 | picks an egg | tower notes; keys: to add `tick`; the ring runs out: to add `aim` | |
 | dives | whoosh, the dive of this world's song | |
 | charges the egg in weather | to add `weather` | "floor", as at a gate |
-| opens the parachute | parachute; the landing page of the song (to add: `Band:Section("land")`) | |
+| opens the parachute | parachute, and with it the landing page of the song | the song of the dive ran on |
 | lands | aim (to add) for the ring that closes, bullseye or land; `near` for almost (to add) | |
 | reads the result | to add `tally` per line, `fanfare` for every star | nothing |
 
