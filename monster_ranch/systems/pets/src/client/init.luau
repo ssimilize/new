@@ -595,6 +595,7 @@ function Pets:Gift(line: string, gift: number)
 		Icon = "gift",
 		Kind = "gift",
 	})
+	ctx.Stage.Sound:Play("unwrap", { at = entry.body:Anchor("head") })
 	ctx.Stage.Fx:Burst("birth", entry.body:Anchor("head"), { size = math.max(0.8, entry.body.height / 5) })
 	if not entry.held then
 		herd:Still(entry, 3)

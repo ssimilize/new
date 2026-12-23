@@ -732,13 +732,15 @@ function Critter:Doing(): string?
 	return nil
 end
 
--- A mouthful: from the mouth down to the belly. size 1 is a normal one.
-function Critter:Gulp(size: number?)
+-- A mouthful: from the mouth down to the belly. size 1 is a normal one. still: nobody hears it (one of many).
+function Critter:Gulp(size: number?, still: boolean?)
 	local b = self.body
 	b.gulp[self.gulpSlot] = b.t
 	b.mouthful = clamp(size or 1, 0.3, 2)
 	self.gulpSlot = self.gulpSlot % 3 + 1
-	self.world:Cue("gulp", self, 0.5)
+	if not still then
+		self.world:Cue("gulp", self, 0.5)
+	end
 	return self
 end
 

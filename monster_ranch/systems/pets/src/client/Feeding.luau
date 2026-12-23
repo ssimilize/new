@@ -316,7 +316,7 @@ function Feeding:_mouthful(meal: any)
 				return
 			end
 			meal.arrived += 1
-			body:Gulp(0.7 + 1.1 * gain)
+			body:Gulp(0.7 + 1.1 * gain, note % 4 ~= 1) -- eight a second: the tune is the stars, she swallows on the beat
 			body:Grow(math.max(kg, body.kg), 0.3)
 			body:Squash(0.02 + 0.03 * gain)
 			ctx.Stage.Sound:Note(note)

@@ -417,6 +417,7 @@ function Ideas.play(self, entry)
 			friend:Face(body)
 			friend:Do("dance")
 			body:Do("dance")
+			self:_say(best, "giggle")
 			act.ends = function()
 				body:Stop()
 				friend:Stop()
@@ -450,6 +451,7 @@ function Ideas.greet(self, entry)
 		end)
 		if self._rng:Chance(0.4) then
 			body:Do("wave")
+			self:_say(entry, "asks")
 		end
 		begin(self, entry, random(self, 4, 7), {})
 		return true
@@ -630,8 +632,15 @@ function Herd:Visit(line: string)
 				if body.height < SMALL then { "cheer", "hop", "roll", "wave" } else { "wave", "proud" }
 			)
 		)
+		self:_say(entry, "happy")
 		self._ctx.Stage.Fx:Burst("hearts", body:Anchor("head"), { size = math.max(0.6, body.height / 6) })
 	end)
+end
+
+-- In her own voice, from her head. No more than a few talk at once: Stage.Sound sees to that.
+function Herd:_say(entry: any, what: string)
+	local kg = self._model.kg(entry.line)
+	self._ctx.Stage.Sound:Voice(entry.line, what, { kg = kg, at = entry.body:Anchor("head") })
 end
 
 function Herd:Welcome()
