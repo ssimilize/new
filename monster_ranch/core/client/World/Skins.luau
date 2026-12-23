@@ -10,6 +10,7 @@
 		skins:Base(tile) -> Content or nil         nil = is being painted, `laid` will tell
 		skins:Surface(tile) -> SurfaceAppearance   to clone; nil = not yet, or too many others are in use: ask again later
 		skins:Used(tile)                           something near still wears it (say it at least every IDLE seconds)
+		skins.Now = true                           from now on what is asked for is painted at once, in the caller (pictures)
 		skins:Megabytes() -> number, live          what all pictures weigh, and how many crafts have a surface
 		skins:Destroy()
 
@@ -99,6 +100,32 @@ function Skins:_open(tile: string, painted: any)
 	self._live[tile] = { surface = surface, images = images, used = os.clock() }
 end
 
+function Skins:_make(tile: string, wants: any, rest: () -> ())
+	local ok, problem = pcall(function()
+		local painted = Tiles.paint(tile, rest)
+		while not self._dead do
+			if wants.base and not self._base[tile] then
+				self:_bake(tile, painted)
+			elseif wants.surface and not self._live[tile] then
+				self:_open(tile, painted)
+			else
+				break
+			end
+		end
+	end)
+	if self._wants[tile] ~= wants then
+		return -- somebody was in a hurry and has made it meanwhile
+	end
+	self._wants[tile] = nil
+	if wants.surface and not self._live[tile] then
+		self._count -= 1
+	end
+	if not ok and not self._dead then
+		self._failed[tile] = true
+		warn(string.format("[Skins] %s stays bare: %s", tile, tostring(problem)))
+	end
+end
+
 -- One painter for all, a little a frame.
 function Skins:_work()
 	if self._busy then
@@ -109,9 +136,9 @@ function Skins:_work()
 		while #self._jobs > 0 and not self._dead do
 			local tile = table.remove(self._jobs, 1)
 			local wants = self._wants[tile] -- stays there while its tile is painted: who asks meanwhile adds to it
-			local began = os.clock()
-			local ok, problem = pcall(function()
-				local painted = Tiles.paint(tile, function()
+			if wants then
+				local began = os.clock()
+				self:_make(tile, wants, function()
 					if os.clock() - began > SLICE then
 						task.wait()
 						began = os.clock()
@@ -120,25 +147,8 @@ function Skins:_work()
 						end
 					end
 				end)
-				while not self._dead do
-					if wants.base and not self._base[tile] then
-						self:_bake(tile, painted)
-					elseif wants.surface and not self._live[tile] then
-						self:_open(tile, painted)
-					else
-						break
-					end
-				end
-			end)
-			self._wants[tile] = nil
-			if wants.surface and not self._live[tile] then
-				self._count -= 1
+				task.wait()
 			end
-			if not ok and not self._dead then
-				self._failed[tile] = true
-				warn(string.format("[Skins] %s stays bare: %s", tile, tostring(problem)))
-			end
-			task.wait()
 		end
 		self._busy = false
 	end)
@@ -152,12 +162,16 @@ function Skins:_want(tile: string, what: string)
 		table.insert(self._jobs, tile)
 	end
 	wants[what] = true
-	self:_work()
+	if self.Now then
+		self:_make(tile, wants, function() end)
+	else
+		self:_work()
+	end
 end
 
 function Skins:Base(tile: string): any
 	if not self._base[tile] and not self._failed[tile] and Tiles.Of[tile] then
-		if not (self._wants[tile] and self._wants[tile].base) then
+		if self.Now or not (self._wants[tile] and self._wants[tile].base) then
 			self:_want(tile, "base")
 		end
 	end
@@ -198,11 +212,16 @@ function Skins:Surface(tile: string): any
 		return one.surface
 	end
 	local wants = self._wants[tile]
-	if not self._failed[tile] and Tiles.Of[tile] and not (wants and wants.surface) and self:_room() then
-		self._count += 1 -- its place is taken from now on
+	local asked = wants and wants.surface
+	if self._failed[tile] or not Tiles.Of[tile] or (asked and not self.Now) then
+		return nil
+	end
+	if asked or self:_room() then
+		self._count += if asked then 0 else 1 -- its place is taken from now on
 		self:_want(tile, "surface")
 	end
-	return nil
+	one = self._live[tile]
+	return if one then one.surface else nil
 end
 
 function Skins:Used(tile: string)

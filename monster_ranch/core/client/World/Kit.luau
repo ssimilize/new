@@ -16,10 +16,13 @@
 		Kit:Names(world?) -> { string }       all recipes, or those of one world
 		Kit:Watch(instance, fn) -> stop       fn() when a plain thing has become the real one (Life uses it)
 		Kit:Plain() -> count                  how many placed things still wait for their real form
+		Kit:Bare() -> count                   how many placed things near the camera still wait for their surface (pictures)
+		Kit:Coat()                            every picture and surface at once, no time passes: scripts/scene before a shot
 		Kit.Memory                            MemoryBudget with the tag Kit: megabytes of baked meshes
 		Kit:Destroy()
 
 	A baked thing is a MeshPart at the full detail of its recipe; clones share the mesh, so 100 trees cost one.
+	Its craft's picture lies on it by itself: the smooth one everywhere, relief and shine only near the camera (Skins).
 
 	What is here: everything of HOME for good; the worlds of Soon, as many as fit; what is placed, always; anything else
 	until nobody has used it for KEEP seconds, or until the room is needed: the longest unused goes first. The things of
@@ -33,6 +36,7 @@ local Bake = require(Packages.Craft.Bake)
 local Bin = require(Packages.Bin)
 local Cover = require(script.Parent.Parent.Cover)
 local Recipes = require(Packages.Craft.Recipes)
+local Skins = require(script.Parent.Skins)
 
 type Any = any
 
@@ -51,6 +55,10 @@ local AT_A_TIME = 32 -- things asked for ahead with one question; a question for
 local ON_THE_WAY = 20 -- no more is asked for ahead while so many have not arrived
 local GUESS = 0.1 -- megabytes of a thing that is not here yet
 local LOST = 40 -- seconds until something the server sent and that never came is baked here
+local NEAR = 6 -- a thing wears its relief up to so many times its own size from its rim, ...
+local NEAR_MIN, NEAR_MAX = 24, 90 -- ... but at least and at most so many studs
+local FAR = 1.2 -- and takes it off this much farther away
+local COATS = 12 -- so many things change their coat in one look
 local AGAIN = 10 -- seconds until the server is asked once more for what it was still baking
 
 function Kit.new(kernel: Any)
@@ -60,7 +68,7 @@ function Kit.new(kernel: Any)
 		_entries = nil, -- [name] = { name, make, form, plain, open = { [model] = true }, wanted, failed }
 		_order = {},
 		_queue = {},
-		-- [instance] = { entry, scale, colour, shadow, real, shown, changed }. Weak: whoever destroys a thing instead of
+		-- [instance] = { entry, scale, colour, shadow, real, form, shown, near, changed }. Weak: whoever destroys a thing instead of
 		-- dropping it leaves nothing behind.
 		_put = setmetatable({}, { __mode = "k" }) :: Any,
 		_shelf = {}, -- [name] = { instance }
@@ -76,7 +84,11 @@ function Kit.new(kernel: Any)
 		_due = {}, -- [entry] = asked for and not here
 		_dues = 0,
 		_megabytes = 0,
+		_bare = 0,
 	}, Kit)
+	self._skins = self._bin:Add(Skins.new(kernel, function(tile, picture)
+		self:_laid(tile, picture)
+	end))
 	self._bin:Add(self._idle)
 	self._memory = Bake.memory(MEGABYTES)
 	self.Memory = self._memory.Budget
@@ -109,6 +121,9 @@ function Kit.new(kernel: Any)
 	self._job = self._bin:Add(kernel.Steps:Add(function()
 		self:_tidy()
 	end, { name = "World.Kit", hz = 0.5 }))
+	self._bin:Add(kernel.Steps:Add(function()
+		self:_coats()
+	end, { name = "World.Kit.Skins", hz = 4 }))
 	self._change = self._bin:Add(kernel.Steps:Add(function()
 		self._spent = 0
 		while #self._changing > 0 and self:_turn(self._changing[#self._changing]) do
@@ -466,6 +481,7 @@ local function formOf(template: Any): Any
 			offset = pivot * part.CFrame,
 			colour = part.Color,
 			shadow = part.CastShadow,
+			tile = part:GetAttribute("Tile"),
 		}
 		local middle, half = parts[index].offset.Position, part.Size / 2
 		low, high = low:Min(middle - half), high:Max(middle + half)
@@ -508,6 +524,15 @@ function Kit:_real(entry: Any, template: Any)
 	entry.used = os.clock()
 	self:_room(Bake.megabytes(entry.triangles), 0)
 	entry.form = formOf(template)
+	for _, one in entry.form.parts do
+		if one.tile then
+			entry.form.tiled = true
+			local picture = self._skins:Base(one.tile)
+			if picture then
+				one.template.TextureContent = picture
+			end
+		end
+	end
 	self:_weigh(entry.triangles)
 	local open = entry.open
 	entry.open = {}
@@ -543,6 +568,8 @@ end
 
 -- ─── Placing ────────────────────────────────────────────────────────────────────
 
+local BARE = (Content :: any).none
+
 -- Gives the parts of a clone their size, place and colour.
 local function dress(
 	form: Any,
@@ -559,6 +586,10 @@ local function dress(
 		local own = one.colour
 		part.Color = if colour then Color3.new(own.R * colour.R, own.G * colour.G, own.B * colour.B) else own
 		part.CastShadow = shadow and one.shadow
+		if one.tile then
+			-- The engine ignores the colour of a part under such a picture, so a tinted thing goes without.
+			part.TextureContent = if colour then BARE else one.template.TextureContent
+		end
 	end
 end
 
@@ -601,10 +632,129 @@ function Kit:_fill(model: Any)
 		part.Parent = model
 	end
 	record.shown = parts
+	record.form = form
+	record.near = nil
 	if record.changed then
 		record.changed()
 	end
 end
+
+-- ─── Pictures ───────────────────────────────────────────────────────────────────
+
+-- The base of a craft is painted: onto the templates and all that was made from them before.
+function Kit:_laid(tile: string, picture: any)
+	for _, name in self._order do
+		local entry = self._entries[name]
+		local form = entry.form
+		if form and form.tiled then
+			for _, one in form.parts do
+				if one.tile == tile then
+					one.template.TextureContent = picture
+				end
+			end
+			for _, instance in self._shelf[name] or {} do
+				for index, part in pieces(instance, form) do
+					if form.parts[index].tile == tile then
+						part.TextureContent = picture
+					end
+				end
+			end
+		end
+	end
+	for instance, record in self._put do
+		local form = record.form -- what it shows: one that is still plain has other pieces, and those take no picture
+		if form and form.tiled and not record.colour then
+			for index, part in pieces(instance, form) do
+				if form.parts[index].tile == tile and part:IsA("MeshPart") then
+					part.TextureContent = picture
+				end
+			end
+		end
+	end
+end
+
+function Kit:_strip(instance: any, record: any)
+	record.near = nil
+	for _, part in pieces(instance, record.form) do
+		local skin = part:FindFirstChild("Skin")
+		if skin then
+			skin:Destroy()
+		end
+	end
+end
+
+-- Relief and shine for what is near, and off again.
+function Kit:_coats(most: number?)
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local eye = camera.CFrame.Position
+	local allowed = self._kernel.Prefs.Quality() > 1
+	local skins, left, bare = self._skins, most or COATS, 0
+	for instance, record in self._put do
+		local form = record.form
+		if not form or not form.tiled or instance.Parent == nil then
+			continue
+		end
+		local size = form.largest * record.scale
+		local reach = math.clamp(size * NEAR, NEAR_MIN, NEAR_MAX)
+		local far = (instance:GetPivot().Position - eye).Magnitude - size / 2
+		if record.near then
+			if not allowed or far > reach * FAR then
+				self:_strip(instance, record)
+			else
+				for _, one in form.parts do
+					if one.tile then
+						skins:Used(one.tile)
+					end
+				end
+			end
+		elseif allowed and far < reach then
+			local all = true
+			for _, one in form.parts do
+				all = (not one.tile or skins:Surface(one.tile) ~= nil) and all
+			end
+			if all and left > 0 then
+				left -= 1
+				record.near = true
+				for index, part in pieces(instance, form) do
+					local tile = form.parts[index].tile
+					if tile then
+						skins:Used(tile)
+						skins:Surface(tile):Clone().Parent = part
+					end
+				end
+			else
+				bare += 1
+			end
+		end
+	end
+	self._bare = bare
+end
+
+function Kit:Coat()
+	local skins = self._skins
+	skins.Now = true
+	for _, entry in self._entries or {} do
+		if entry.form and entry.form.tiled then
+			for _, one in entry.form.parts do
+				if one.tile then
+					skins:Base(one.tile)
+				end
+			end
+		end
+	end
+	self:_coats(math.huge)
+	self:_coats(math.huge)
+	skins.Now = nil
+end
+
+function Kit:Bare(): number
+	return self._bare
+end
+
+-- ─── In and out ─────────────────────────────────────────────────────────────────
 
 function Kit:Put(name: string, cframe: CFrame, options: Any): Any
 	options = options or {}
@@ -624,6 +774,7 @@ function Kit:Put(name: string, cframe: CFrame, options: Any): Any
 			instance.WorldPivot = cframe
 		end
 		record.real = true
+		record.form = form
 		self._put[instance] = record
 	else
 		instance = Instance.new("Model")
@@ -653,6 +804,9 @@ function Kit:Drop(instance: Any)
 	if not record then
 		instance:Destroy()
 		return
+	end
+	if record.near then
+		self:_strip(instance, record)
 	end
 	self._put[instance] = nil
 	record.entry.open[instance] = nil
@@ -742,6 +896,11 @@ end
 
 function Kit:Destroy()
 	self._dead = true
+	for instance, record in self._put do
+		if record.near then
+			self:_strip(instance, record)
+		end
+	end
 	for _, shelf in self._shelf do
 		for _, instance in shelf do
 			instance:Destroy()

@@ -72,7 +72,10 @@ return {
 				math.sin(a) * (if i % 2 == 0 then 3.5 else 2.7)
 			)
 		end
-		return make.Craft.clay(tree, { seed = 3, dents = 5, second = 0x4F7A3A, fine = 0.24 })
+		return make.Craft.clay(
+			tree,
+			{ seed = 3, dents = 3, second = 0x4F7A3A, fine = 0.24, round = { close = 0.03, most = 1100 } }
+		)
 	end,
 	["clay/fx_rock"] = function(make)
 		local Shape, c = make.Shape, make.colours
@@ -82,7 +85,7 @@ return {
 			:Move(0, 1.6, 0)
 			:Flat(0)
 		rock:Add(Shape.ball(Vector3.new(2.4, 1.8, 2.2), 4, 2.6):Paint(c.third), 2.9, 0.8, 1)
-		return make.Craft.clay(rock, { seed = 4, second = c.third, dents = 5, print = 0.17 })
+		return make.Craft.clay(rock, { seed = 4, second = c.third, dents = 3, print = 0.17, round = true })
 	end,
 	["clay/fx_cloud"] = function(make)
 		local Shape, c = make.Shape, make.colours
@@ -105,7 +108,7 @@ return {
 				b[3]
 			)
 		end
-		return make.Craft.clay(cloud, { seed = 5, dents = 6, print = 0.11, streaks = 0 })
+		return make.Craft.clay(cloud, { seed = 5, dents = 4, print = 0.11, streaks = 0, round = true })
 	end,
 	["clay/fx_gate"] = function(make)
 		local Shape, c = make.Shape, make.colours
@@ -120,12 +123,16 @@ return {
 				points[s + 1] = { math.cos(a) * r, math.sin(a) * r, 0.75 * math.sin(t) }
 			end
 			gate:Add(
-				Shape.tube(points, 0.95, { closed = true, sides = 6, smooth = 1, colour = colour, parts = 6 })
+				Shape.tube(
+					points,
+					0.95,
+					{ closed = true, sides = 10, smooth = 1, colour = colour, parts = 6 }
+				)
 			)
 		end
 		return make.Craft.clay(
 			gate,
-			{ unit = 7, seed = 6, dents = 3, print = 0.12, streaks = 0, lumps = 0.012, fine = 0.4 }
+			{ unit = 7, seed = 6, dents = 3, print = 0.12, streaks = 0, lumps = 0.012, fine = 0.6 }
 		)
 	end,
 	["clay/fx_lamp"] = function(make)
@@ -188,11 +195,16 @@ return {
 			)
 			house:Add(Shape.tube(coil, function(t)
 				return 0.72 - 0.2 * t
-			end, { sides = 6, smooth = 2, cap = "round", colour = c.base }):Minor())
-			local pieces = make.Craft.clay(
-				house,
-				{ seed = 5, dents = 6, print = 0.12, lumps = 0.011, streaks = 0.16, fine = 0.2 }
-			)
+			end, { sides = 12, smooth = 2, cap = "round", colour = c.base }):Minor())
+			local pieces = make.Craft.clay(house, {
+				seed = 5,
+				dents = 3,
+				print = 0.12,
+				lumps = 0.011,
+				streaks = 0,
+				fine = 0.24,
+				round = { close = 0.03, most = 3400 },
+			})
 			-- Pressed on afterwards: no thumb has been on the door.
 			local front = Shape.new()
 			Forms.hang(

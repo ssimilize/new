@@ -16,7 +16,7 @@
 	light = it glows (Neon); blink = its place in a running row of lamps (World.Life). Neon is dimmed by itself so that it
 	keeps its colour (Glow.luau): paint it in the colour it shall have, and give shapes that must be read a solid body.
 
-	Options every craft knows: round = true (or degrees) makes low-sided bodies truly round first (Shape:Round), for what
+	Options every craft knows: round = true (or what Shape:Round takes) makes low-sided bodies truly round, for what
 	is seen near. unit = how big "big" is for this thing, in studs (default: the mean of its three
 	sizes): lines, threads and strokes follow it. seed. grain = 2 makes the prints, pile and creases twice as big. Each craft's own options stand at its function.
 ]]
@@ -58,7 +58,9 @@ local function sizes(shape: Any, options: any): (number, number, number, number,
 	local ax, ay, az, bx, by, bz = shape:Bounds()
 	local unit = options.unit or (bx - ax + by - ay + bz - az) / 3
 	if options.round then
-		shape:Round(if options.round == true then nil else options.round)
+		shape:Round(
+			if type(options.round) == "table" then options.round else { close = unit * 0.006, most = 1200 }
+		)
 	end
 	return unit, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, bx - ax, by - ay, bz - az
 end

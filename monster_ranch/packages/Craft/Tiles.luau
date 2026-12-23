@@ -31,6 +31,8 @@ local MASK = N - 1
 Tiles.SIZE = N
 Tiles.SHINE, Tiles.METAL = 64, 8
 
+local MIDDLE = (150 / 255) ^ 2.2 -- the light of a middling paint
+
 local band = bit32.band
 local floor, sqrt, abs, min, max, cos, sin, exp =
 	math.floor, math.sqrt, math.abs, math.min, math.max, math.cos, math.sin, math.exp
@@ -254,82 +256,102 @@ end
 	  hollow   how dark what lies deeper than its surroundings (within `reach` pixels) gets
 	  tone     how much of the painter's own tone      dark, pale   the two colours of the overlay
 	  rough, metal   shine                             grain    size of the picture against Tiles.studs
+	  bright   how much of the paint's light the craft's material lets through (Plaster, Snow and Limestone 0.85; default 1):
+	           a surface puts the material out of use, so `over` darkens by as much and near and far are the same
 ]]
 local Painters: { [string]: (Rest) -> Any } = {}
 
--- ─── Clay: pads pressed on by thumbs, their prints, flecks in the mass ──────────────
+-- ─── Clay: kneaded, with dents of thumbs, a few of their prints, creases that begin and end ───
 
 Of.clay = {
-	relief = 1.05,
-	light = 0.34,
-	hollow = 0.085,
-	reach = 7,
+	relief = 0.95,
+	light = 0.46,
+	hollow = 0.045,
+	reach = 9,
 	tone = 1,
-	dark = 0x2A0A08,
+	dark = 0x3A1208,
 	pale = 0xFFEBCB,
-	rough = 0.62,
-	grain = 1.25,
+	rough = 0.58,
+	grain = 1.35,
+	bright = 0.85,
 }
 function Painters.clay(rest)
 	local bendX, bendY = field(), field()
-	cloud(bendX, 4, 4, 11, 3, rest)
-	cloud(bendY, 4, 4, 11, 4, rest)
-	local cells = pads(4, 0.85, 12, bendX, bendY, 5, rest)
+	cloud(bendX, 3, 3, 15, 3, rest)
+	cloud(bendX, 8, 8, 4, 5, rest)
+	cloud(bendY, 3, 3, 15, 4, rest)
+	cloud(bendY, 8, 8, 4, 6, rest)
+	local cells = pads(3, 0.8, 12, bendX, bendY, 0, rest)
 	local random = stream(77)
-	local turn, thin, wave, deep, shift = {}, {}, {}, {}, {}
-	local cx, cy = {}, {}
+	local height, tone, open = field(), field(), field()
+	cloud(height, 4, 4, 2.6, 51, rest) -- how the hand left it
+	cloud(height, 9, 9, 1.5, 52, rest)
+	cloud(open, 4, 4, 1, 36, rest)
+	cloud(open, 11, 11, 0.35, 32, rest)
+	local lean = {}
 	for k = 1, cells.count do
-		turn[k] = random() * math.pi
-		thin[k] = 0.62 + 0.3 * random()
-		wave[k] = TAU / (5.6 + 2 * random())
-		deep[k] = if random() < 0.7 then 0.45 + 0.4 * random() else 0.08
-		shift[k] = (random() - 0.5) * 0.12
-		cx[k], cy[k] = cells.x[k] + (random() - 0.5) * 16, cells.y[k] + (random() - 0.5) * 16
+		lean[k] = random()
 	end
-	local height, tone, warp, open = field(), field(), field(), field()
-	cloud(warp, 9, 9, 3.4, 21, rest)
-	cloud(warp, 22, 22, 0.9, 22, rest)
-	cloud(open, 5, 5, 1, 31, rest)
 	local near, edge = cells.near, cells.edge
-	local i = 0
-	for y = 0, MASK do
-		for x = 0, MASK do
-			i += 1
-			local k = near[i]
-			local dx = (x + bendX[i] * 0.6 - cx[k] + N / 2) % N - N / 2
-			local dy = (y + bendY[i] * 0.6 - cy[k] + N / 2) % N - N / 2
-			local c, s = cos(turn[k]), sin(turn[k])
-			local a, b = dx * c + dy * s, (dy * c - dx * s) / thin[k]
-			local far = sqrt(a * a + b * b) + warp[i]
-			-- A pad is a flat cushion; here and there two have grown together.
-			local border = max(-3, edge[i]) + max(0, open[i] + 0.12) * 26
-			local cushion = 1 - exp(-(border + 3) * 0.15)
-			-- The prints fade towards the rim of a pad and where the thumb slipped.
-			local inside = min(1, max(0, border - 2) / 9) * math.clamp(0.75 + open[i] * 1.1, 0.15, 1)
-			height[i] = cushion * 6.2 + cos(far * wave[k]) * 0.55 * deep[k] * inside
-			tone[i] = shift[k] * math.clamp((border + 1) / 4, 0, 1)
+	for i = 1, N * N do
+		-- A crease is where two lumps met and were not smoothed out: a third of the borders, fading at both ends. One
+		-- side lies a little over the other.
+		local there = math.clamp(open[i] * 1.8 - 0.35, 0, 1)
+		if there > 0 then
+			local far = edge[i]
+			height[i] += there * (exp(-far * 0.08) * 2.4 * lean[near[i]] - exp(-far * far * 0.045) * 2.6)
 		end
-		if y % 16 == 15 then
+		if i % 8192 == 0 then
 			rest()
 		end
 	end
-	cloud(height, 60, 60, 0.32, 41, rest)
-	cloud(height, 13, 13, 1.1, 42, rest)
+	-- Thumbs: a shallow dent and, where it did not slip, fine lines in loops around a point below its middle.
+	local slip = field()
+	cloud(slip, 12, 12, 1, 23, rest)
+	local warp = field()
+	cloud(warp, 10, 10, 2.6, 24, rest)
+	for n = 0, 16 do
+		local size = if n < 4 then 27 + 9 * random() else 24 + 26 * random()
+		local x = (n * 0.382 % 1 + 0.08 * random()) * N
+		local y = ((n * 0.7549 + 0.2 + 0.06 * random()) % 1) * N
+		local turn, wave = random() * TAU, TAU / (4 + 0.6 * random())
+		local c, s = cos(turn), sin(turn)
+		local deep = if n < 4 then 0.1 + 0.07 * random() else 0
+		local press = 1.6 + 2.4 * random()
+		spot(x, y, size, function(at, _, across, up)
+			local a, b = (across * c + up * s) * 1.35, up * c - across * s
+			local far = a * a + b * b
+			if far < 1 then
+				-- A bowl with a soft edge: what lies in the shade shows only the light that is painted in.
+				local rise = min(1, (1 - sqrt(far)) * 1.9)
+				height[at] -= press * rise * rise * (3 - 2 * rise)
+				if deep > 0 then
+					local loop = sqrt(a * a + (b + 0.35) ^ 2 * 0.55) * size + warp[at]
+					local clear = min(1, (1 - far) * 2.2) * math.clamp(0.65 + slip[at], 0, 1)
+					height[at] += cos(loop * wave) * deep * clear
+				end
+			end
+		end)
+	end
+	rest()
+	cloud(height, 64, 64, 0.16, 41, rest)
+	cloud(height, 27, 27, 0.3, 42, rest)
+	cloud(tone, 5, 5, 0.045, 43, rest)
 	-- Grog: pale and dark crumbs that were in the clay before it was kneaded.
-	for n = 1, 64 do
-		local size = 1.3 + 2.3 * random() ^ 2
-		local pale = n % 4 ~= 0
+	for n = 1, 46 do
+		local size = 1.1 + 1.9 * random() ^ 3
+		local pale = n % 3 ~= 0
 		stroke(
 			random() * N,
 			random() * N,
 			random() * TAU,
 			size * 2.2,
-			size * 0.75,
+			size * 0.8,
 			0,
 			function(at, across, along)
 				local body = max(0, 1 - (across * across + (along * 2 - 1) ^ 2) ^ 2)
-				tone[at] += (if pale then 0.42 else -0.24) * body
-				height[at] += 0.25 * body
+				tone[at] += (if pale then 0.3 else -0.2) * body
+				height[at] += 0.2 * body
 			end
 		)
 	end
@@ -348,6 +370,7 @@ Of.plush = {
 	pale = 0xFFF8F0,
 	rough = 0.95,
 	grain = 0.8,
+	bright = 0.85,
 }
 function Painters.plush(rest)
 	local random = stream(5)
@@ -390,6 +413,7 @@ Of.fluff = {
 	pale = 0xFFFDF6,
 	rough = 0.9,
 	grain = 1.35,
+	bright = 0.85,
 }
 function Painters.fluff(rest)
 	local random = stream(19)
@@ -429,15 +453,16 @@ end
 
 Of.foil = {
 	relief = 1.15,
-	light = 0.62,
+	light = 0.5,
 	hollow = 0.04,
 	reach = 10,
 	tone = 1,
 	dark = 0x2A0A5A,
 	pale = 0xFFFFFF,
-	rough = 0.2,
-	metal = 0.72,
+	rough = 0.24,
+	metal = 0.42,
 	grain = 1.6,
+	bright = 0.97,
 }
 function Painters.foil(rest)
 	local height = field()
@@ -559,13 +584,14 @@ end
 Of.moon = {
 	relief = 1.05,
 	light = 0.34,
-	hollow = 0.075,
+	hollow = 0.05,
 	reach = 6,
 	tone = 1,
 	dark = 0x0E1030,
 	pale = 0xF4F6FF,
 	rough = 0.9,
 	grain = 1.5,
+	bright = 0.85,
 }
 function Painters.moon(rest)
 	local random = stream(91)
@@ -574,8 +600,8 @@ function Painters.moon(rest)
 	cloud(height, 13, 13, 1.1, 93, rest)
 	cloud(height, 40, 40, 0.45, 94, rest)
 	cloud(tone, 6, 6, 0.06, 95, rest)
-	for n = 1, 120 do
-		local size = 2 + 26 * random() ^ 5
+	for n = 1, 64 do
+		local size = 2 + 26 * random() ^ 4
 		local deep = min(size * 0.42, 5)
 		spot(random() * N, random() * N, size, function(i, far)
 			local bowl = if far < 0.68 then -(1 - (far / 0.68) ^ 2) else 0
@@ -660,6 +686,8 @@ function Tiles.paint(name: string, pause: Rest?): Any
 		end
 	end
 	local mean = sum / (N * N)
+	-- How bright a middling paint comes out under either picture, in light and not in numbers of a picture.
+	local near, far = 0, 0
 	for i = 1, N * N do
 		local value = shade[i] - mean
 		local at = (i - 1) * 4
@@ -681,13 +709,10 @@ function Tiles.paint(name: string, pause: Rest?): Any
 			end
 			r, g, b, a = tr + (r - tr) * own, tg + (g - tg) * own, tb + (b - tb) * own, whole
 		end
-		buffer.writeu32(
-			over,
-			at,
-			floor(r) + floor(g) * 256 + floor(b) * 65536 + floor(a * 255 + 0.5) * 16777216
-		)
+		tone[i] = a
+		buffer.writeu32(over, at, floor(r) + floor(g) * 256 + floor(b) * 65536)
 		-- The same laid over a light grey: what the multiplied picture has to be.
-		local ground = 236 * (1 - a)
+		local ground = 250 * (1 - a)
 		buffer.writeu32(
 			base,
 			at,
@@ -695,6 +720,27 @@ function Tiles.paint(name: string, pause: Rest?): Any
 				+ floor(min(255, ground + g * a)) * 256
 				+ floor(min(255, ground + b * a)) * 65536
 				+ 0xFF000000
+		)
+		if i % 5 == 0 then
+			near += MIDDLE * (1 - a) + (g / 255) ^ 2.2 * a
+			far += MIDDLE * (min(255, ground + g * a) / 255) ^ 2.2
+		end
+		if i % 16384 == 0 then
+			rest()
+		end
+	end
+	local clear = min(1, (look.bright or 1) * far / near)
+	for i = 1, N * N do
+		local at, a = (i - 1) * 4, tone[i]
+		local whole = 1 - clear * (1 - a)
+		local own = if whole > 0 then (clear * a / whole) ^ 0.4545 else 0
+		buffer.writeu32(
+			over,
+			at,
+			floor(buffer.readu8(over, at) * own)
+				+ floor(buffer.readu8(over, at + 1) * own) * 256
+				+ floor(buffer.readu8(over, at + 2) * own) * 65536
+				+ floor(whole * 255 + 0.5) * 16777216
 		)
 		if i % 16384 == 0 then
 			rest()

@@ -83,6 +83,12 @@ All know `unit` (how big "big" is, in studs; line, print and stroke sizes follow
 | moon | craters crater veins glow crystals dust facet fine | chunks, blocks, columns; veins lead to the way | smooth curves; many small stones |
 
 Several looks in one thing: `Craft.pieces(Craft.toon(a), { Craft.piece(bulb, "Neon", { light = true }) })`. `Craft.piece(shape, material, { transparency, reflectance, light, blink = 1..3 })`. Each piece is one MeshPart: three at most. Paint a glowing thing darker than it should look.
+**Surfaces come by themselves.** Clay, plush, foil, painted, fluff, jelly and moon lay their picture on (`packages/Craft/Tiles`, painted in code): thumb dents, pile, creases, bristles, locks, bubbles, craters. Smooth and painted-in everywhere; with relief and shine on things near the camera, at most three crafts at a time. So do not model prints, pile or bristles any more: spend those triangles on the outline.
+- `grain = 2` in the options makes the pattern twice as big, `0.5` half. The usual size follows `unit`.
+- A hand-made `Craft.piece` of Plaster, Snow, Foil or Limestone gets the picture too. Eyes, glass, teeth, letters: own piece with `tile = false`, or SmoothPlastic.
+- A thing `Put` with `colour` goes without its far picture (the engine would ignore the tint).
+- `round = true` (or `{ close = studs beside the curve, most = triangles }`) makes low-sided bodies truly round, the worst corners first. For whatever is seen nearer than 40 studs. Walls bulge a little, so set doors and eyes on afterwards (`Front`, `Top`).
+
 `Craft.Details` (all `Minor`, y away from the surface): `stitches button knot bulbs drip lock puff crystal eye smile glove`.
 
 ## Putting things into the world (client)

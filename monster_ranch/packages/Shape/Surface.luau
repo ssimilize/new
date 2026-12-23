@@ -10,9 +10,10 @@
 	                                 those of Paint, or nil. Tones, stripes, snow caps, patterns
 	  Fine(longest, where)           halves every edge that is longer: flat places need vertices before Lumps, Dents, Split
 	                                 and Shade can do anything there
-	  Round(turn, where)             splits only where the skin turns by more than `turn` degrees (20) along an edge, and puts
-	                                 the new points on the curve: a post of 8 sides becomes one of 16 that is truly round.
-	                                 Walls bulge by up to 4 % of their radius: do it before doors and windows are set on
+	  Round({ turn, close, most, where })   splits only edges along which the skin turns by more than `turn` degrees (16) and
+	                                 that lie more than `close` studs beside the curve, the worst first, until the shape has
+	                                 `most` triangles; the new points go onto the curve. A post of 8 sides becomes truly
+	                                 round. Walls bulge by up to 4 % of their radius: before doors, windows and eyes are set on
 	  Raise(field, height, { colour, side })   what is inside stands out by `height` with a straight edge (negative:
 	                                 a groove): patches, panels, strokes, window frames
 	  Trace(field)                   the line itself: { { closed, points = { { x, y, z, nx, ny, nz } } } }, for tubes,
@@ -246,9 +247,11 @@ return function(Shape: Any)
 
 	-- The skin is taken to be the arc between the normals at both ends of an edge. Where two smooth sides meet in a sharp
 	-- edge (the rim of a lid) each says how far it bends the edge, and both count.
-	function Shape.Round(self: Any, turn: number?, where: ((number, number, number) -> boolean)?): Any
+	function Shape.Round(self: Any, options: any): Any
 		Shape.Rest()
-		local limit = math.cos(math.rad(turn or 20))
+		local with = options or {}
+		local limit = math.cos(math.rad(with.turn or 16))
+		local close, most, where = with.close or 0, with.most or math.huge, with.where
 		for _ = 1, 3 do
 			local corners = self:Corners()
 			local id, nx, ny, nz = corners.id, corners.x, corners.y, corners.z
@@ -283,7 +286,7 @@ return function(Shape: Any)
 					end
 				end
 			end
-			local cuts, shares = {}, {}
+			local wrong = {} -- { edge, how far it is beside the curve, where its new middle goes }
 			for _, key in order do
 				if not bent[key] then
 					continue
@@ -304,9 +307,26 @@ return function(Shape: Any)
 				end
 				local long = math.sqrt((x[a] - x[b]) ^ 2 + (y[a] - y[b]) ^ 2 + (z[a] - z[b]) ^ 2)
 				local far = math.sqrt(bx * bx + by * by + bz * bz)
-				local most = math.min(1, 0.22 * long / math.max(far, 1e-9))
-				cuts[key] = self:Vertex(mx + bx * most, my + by * most, mz + bz * most)
-				shares[key] = 0.5
+				if far >= close then
+					local share = math.min(1, 0.22 * long / math.max(far, 1e-9))
+					table.insert(
+						wrong,
+						{ key, far * share, mx + bx * share, my + by * share, mz + bz * share }
+					)
+				end
+			end
+			table.sort(wrong, function(a, b)
+				if a[2] ~= b[2] then
+					return a[2] > b[2]
+				end
+				return a[1] < b[1]
+			end)
+			local room = (most - #f / 3) // 2 -- every cut edge makes two triangles more
+			local cuts, shares = {}, {}
+			for n = 1, math.min(#wrong, math.max(0, room)) do
+				local one = wrong[n]
+				cuts[one[1]] = self:Vertex(one[3], one[4], one[5])
+				shares[one[1]] = 0.5
 			end
 			if next(cuts) == nil then
 				break
