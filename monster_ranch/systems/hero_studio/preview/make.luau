@@ -8,6 +8,7 @@ local SCENES = {
 	{ "first", "The first visit: three questions, then her" },
 	{ "wait", "Before a portrait is drawn: a head in the shade" },
 	{ "tour", "Outfit, paint, hair, wings, sets" },
+	{ "back", "What is worn on the back, seen whole: wings, tails, capes, packs" },
 	{ "unpack", "A parcel: it drops, Gulp cannot wait, out again, keep it?" },
 	{
 		"show",

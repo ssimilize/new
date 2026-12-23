@@ -17,3 +17,6 @@ Newest last. A session that takes this lane over reads the tail first.
   The player's own hero flies now (lane glue). `HeroStudio:Ready()` for the opening (lane start). 18 spec files green one by one.
   Open: Wear.dress is one slice of about 0.15 s on this PC without a pause (lane hero); names of the newest hair and of the fox lantern
   come with their lanes; a real phone never tried.
+- 2026-12-23T17:25:53Z What is worn on the back is seen whole, from head to foot (view "back"; the parcel has "behind", closer). HUD (core): a side
+  column goes round the thumb and hidden parts keep no place, so Bubble tag lies on Jump no more (438a716c). A code keeps every feature of
+  the face, first = true on a row leads its slot (61b4559b). New pictures with the new head. 18 spec files green one by one.

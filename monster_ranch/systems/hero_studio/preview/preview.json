@@ -16,6 +16,11 @@
       "kind": "image"
     },
     {
+      "caption": "What is worn on the back, seen whole: wings, tails, capes, packs",
+      "file": "back.png",
+      "kind": "image"
+    },
+    {
       "caption": "A parcel: it drops, Gulp cannot wait, out again, keep it?",
       "file": "unpack.png",
       "kind": "image"

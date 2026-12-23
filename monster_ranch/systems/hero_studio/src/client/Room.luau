@@ -42,7 +42,8 @@ local VIEWS = {
 	chest = { at = 2.95, far = 11.2, yaw = 6, up = 4, turn = 0 },
 	legs = { at = 1.7, far = 9.6, yaw = 9, up = 5, turn = 0 },
 	feet = { at = 1.1, far = 8, yaw = 14, up = 10, turn = 0 },
-	back = { at = 2.9, far = 13, yaw = 0, up = 5, turn = 148 },
+	back = { at = 0.95, far = 25, yaw = 0, up = 4, turn = 163 }, -- whole between the bubble and the card, the widest wings too
+	behind = { at = 2.9, far = 14.5, yaw = 0, up = 5, turn = 155 }, -- the same where nothing lies over her: a parcel
 }
 
 local FRONT = CFrame.Angles(0, math.pi, 0) -- a hero looks along -z

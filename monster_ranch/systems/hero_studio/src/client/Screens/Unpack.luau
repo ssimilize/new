@@ -123,7 +123,8 @@ return {
 					once("back", BACK, function()
 						room:Spit()
 						room:Dress(Look.dress(wearing(row)))
-						room:View(Slots.ById[row.slot].view)
+						local view = Slots.ById[row.slot].view
+						room:View(if view == "back" then "behind" else view)
 						room:Pose("star", "joy", 1.6)
 						if Slots.ById[row.slot].kind == "fx" then
 							room:Effect(row.path)
