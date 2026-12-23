@@ -160,7 +160,7 @@ function Show.start(ctx: any): () -> ()
 					local function round(props: any): any
 						local order, shown = props.LayoutOrder, props.Visible
 						props.LayoutOrder, props.Visible = nil, nil
-						props.Size = 46
+						props.Size, props.Named = 46, true
 						props.AnchorPoint = Vector2.new(0.5, 0)
 						props.Position = UDim2.fromScale(0.5, 0)
 						return UI.Make("Frame", {
@@ -187,7 +187,7 @@ function Show.start(ctx: any): () -> ()
 								Name = "ShowMe",
 								Text = function()
 									return if mine()
-										then "Step down"
+										then "Down"
 										elseif place() > 1 then "Next!"
 										else "Show me!"
 								end,
@@ -205,6 +205,7 @@ function Show.start(ctx: any): () -> ()
 							}),
 							round({
 								Name = "ShowLove",
+								Text = "Heart",
 								Icon = "heart",
 								Kind = "good",
 								LayoutOrder = 2,
@@ -221,6 +222,7 @@ function Show.start(ctx: any): () -> ()
 							}),
 							round({
 								Name = "ShowShine",
+								Text = "Shine!",
 								Icon = "bolt",
 								Kind = "main",
 								LayoutOrder = 3,
@@ -232,6 +234,7 @@ function Show.start(ctx: any): () -> ()
 							}),
 							round({
 								Name = "ShowPhoto",
+								Text = "Photo",
 								Icon = "camera",
 								Kind = "soft",
 								LayoutOrder = 4,

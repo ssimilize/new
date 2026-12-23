@@ -25,6 +25,7 @@ return function(t)
 			expect(size.X >= 40 and size.Y >= 40).toBe(true)
 			expect(at.X >= 0 and at.X + size.X <= 568 and at.Y >= 0 and at.Y + size.Y <= 130).toBe(true)
 			w.click("ShowMe", 0.8)
+			expect(w.c:HasText("Down") and w.c:HasText("Shine!")).toBe(true)
 			local stage = w.h:Client(w.p).global.HeroStudio.stage
 			expect(stage.user).toBe(w.p.UserId)
 			w.h:Call(q, "HeroStudio.Love", { user = w.p.UserId })

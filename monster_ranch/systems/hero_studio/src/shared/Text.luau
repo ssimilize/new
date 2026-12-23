@@ -2,6 +2,10 @@
 -- `lune run systems/hero_studio/tools/words` prints what is missing after new pieces have come.
 return {
 	es = {
+		["Heart"] = "Corazón",
+		["Shine!"] = "¡Brilla!",
+		["Photo"] = "Foto",
+		["Down"] = "Bajar",
 		["Last Stand"] = "Última defensa",
 		["First Snow"] = "Primera nieve",
 		["Peekaboo"] = "Cucú",
@@ -177,7 +181,6 @@ return {
 		["Put it away"] = "Guardarlo",
 		["Nothing here yet. Gulp is still hungry!"] = "Aún no hay nada. ¡Gulp tiene hambre!",
 		["Show me!"] = "¡Mírame!",
-		["Step down"] = "Bajar",
 		["Next!"] = "¡Ya casi!",
 		["New for your hero: %s"] = "Nuevo para tu héroe: %s",
 		["That is me!"] = "¡Así soy yo!",
@@ -222,6 +225,10 @@ return {
 		["Pick another one first."] = "Primero elige otro.",
 	},
 	pt = {
+		["Heart"] = "Coração",
+		["Shine!"] = "Brilhe!",
+		["Photo"] = "Foto",
+		["Down"] = "Descer",
 		["Last Stand"] = "Última defesa",
 		["First Snow"] = "Primeira neve",
 		["Peekaboo"] = "Cadê? Achou!",
@@ -397,7 +404,6 @@ return {
 		["Put it away"] = "Guardar",
 		["Nothing here yet. Gulp is still hungry!"] = "Nada ainda. O Gulp está com fome!",
 		["Show me!"] = "Olha eu!",
-		["Step down"] = "Descer",
 		["Next!"] = "Já vai!",
 		["New for your hero: %s"] = "Novo para seu herói: %s",
 		["That is me!"] = "Sou eu!",
