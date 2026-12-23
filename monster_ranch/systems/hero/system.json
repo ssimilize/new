@@ -1,0 +1,16 @@
+{
+	"id": "hero",
+	"name": "Hero",
+	"purpose": "The player's own character: a small anime hero put together from hundreds of pieces, earned by playing, seen by everybody.",
+	"lane": "hero",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["worlds"],
+	"api": [],
+	"events": [],
+	"extension_points": [
+		"src/shared/Wear/<slot>/<id>.luau: a new piece is a file, nothing else changes"
+	],
+	"status": "planned",
+	"budget": { "luau_heap_mb": 8, "instances": 700, "note": "own hero: 12 meshes, 90 bones, 11 face pictures; others 6 meshes and 20 bones each" }
+}

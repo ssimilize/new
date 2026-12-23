@@ -1,0 +1,262 @@
+--!native
+--!optimize 2
+--[[
+	A quick look at a hero, in seconds and without a browser: numbers of packages/Wear -> triangles -> one PNG.
+
+		lune run systems/hero/tools/view <look> [views] [out]
+	look    a file of systems/hero/preview/looks, without .luau        views   a word: turn (default), head, back, poses
+	out     name of the picture in build/shots (default hero_view)
+
+	It is a rough lamp (no shadows, no glow); what counts at the end is tools/shot.py.
+]]
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local Loader = require("../../../scripts/runtime/Loader")
+local png = require("./png")
+
+local V3, CFrame = roblox.Vector3, require("../../../scripts/runtime/FixedCFrame")
+Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
+local Wear = Loader.get("Packages.Wear")
+local Figure = Wear.Figure
+
+local name, set, out = process.args[1] or "bare", process.args[2] or "turn", process.args[3] or "hero_view"
+local look = require("../preview/looks/" .. name)(Wear, function(path: string)
+	return Loader.get("Systems.Hero.Wear." .. string.gsub(path, "/", "."))
+end)
+local began = os.clock()
+local hero = Wear.dress(look)
+local made = os.clock()
+print(string.format("%s: %d triangles, %d bones, made in %.2f s", name, hero.triangles, hero.bones, made - began))
+local sums: { [string]: { number } } = {}
+for _, piece in hero.pieces do
+	local sum = sums[piece.name] or { 0, 0 }
+	sums[piece.name] = sum
+	sum[1] += piece.triangles
+	sum[2] += piece.ink
+end
+local words = {}
+for key, sum in sums do
+	table.insert(words, string.format("%s %d+%d", key, sum[1], sum[2]))
+end
+table.sort(words)
+print(table.concat(words, "  "))
+
+local rad = math.rad
+local ONE = { angles = { leftshoulder = V3.new(4, 0, -13), rightshoulder = V3.new(4, 0, 13) } }
+local function turn(yaw: number, more: any?): any
+	local view = { yaw = yaw, up = 6, at = V3.new(0, 3.1, 0), tall = 7, angles = ONE.angles }
+	for key, value in more or {} do
+		view[key] = value
+	end
+	return view
+end
+local HEAD = { at = V3.new(0, 4.5, 0), tall = 4, up = 3 }
+local function head(yaw: number, more: any?): any
+	local view = turn(yaw, HEAD)
+	for key, value in more or {} do
+		view[key] = value
+	end
+	return view
+end
+local WIDER = { tall = 8.2, at = V3.new(0, 2.9, 0) }
+local SETS = {
+	turn = { turn(180), turn(145), turn(90), turn(0) },
+	wide = { turn(180, WIDER), turn(140, WIDER), turn(0, WIDER), turn(-35, WIDER) },
+	head = { head(180), head(145), head(95), head(0), head(150, { up = -35 }), head(215, { up = 45 }), head(180, { face = "joy" }), head(160, { face = "determined" }) },
+	face = { head(180, { tall = 2.3 }), head(148, { tall = 2.3 }) },
+	poses = {
+		turn(160, { angles = { leftshoulder = V3.new(150, 0, -20), rightshoulder = V3.new(30, 0, 30), rightelbow = V3.new(80, 0, 0), leftelbow = V3.new(30, 0, 0) } }),
+		turn(140, { angles = { leftshoulder = V3.new(0, 0, -90), rightshoulder = V3.new(0, 0, 90), lefthip = V3.new(70, 0, 0), leftknee = V3.new(-90, 0, 0) } }),
+		turn(90, { angles = { waist = V3.new(-15, 0, 0), leftshoulder = V3.new(60, 0, -10), rightshoulder = V3.new(-60, 0, 10), rightelbow = V3.new(70, 0, 0), leftelbow = V3.new(70, 0, 0), lefthip = V3.new(-40, 0, 0), leftknee = V3.new(-60, 0, 0), righthip = V3.new(60, 0, 0), rightknee = V3.new(-30, 0, 0) } }),
+		turn(20, { angles = { leftshoulder = V3.new(170, 0, -15), rightshoulder = V3.new(170, 0, 15), lefthip = V3.new(0, 0, -20), righthip = V3.new(0, 0, 20) } }),
+	},
+}
+local views = SETS[set]
+
+local WIDE, TALL, SS = if set == "wide" then 560 else 440, if set == "face" then 440 else 520, 2
+local FACE = 512
+local faces = {}
+
+local function clampByte(v: number): number
+	return if v < 0 then 0 elseif v > 255 then 255 else v
+end
+
+local function draw(view: any): buffer
+	local w, h = WIDE * SS, TALL * SS
+	local depth, colour = buffer.create(w * h * 4), buffer.create(w * h * 4)
+	buffer.fill(depth, 0, 0)
+	for y = 0, h - 1 do
+		local t = y / h
+		local word = (150 + 40 * t) // 1 + ((196 + 24 * t) // 1) * 256 + 240 * 65536 + 255 * 16777216
+		for x = 0, w - 1 do
+			buffer.writeu32(colour, (y * w + x) * 4, word)
+		end
+	end
+	local now = Figure.solve(CFrame.new(0, Figure.FOOT, 0), view.angles or {}, {})
+	local warps = {}
+	for i = 1, #Figure.JOINTS do
+		warps[i] = Figure.warp(now, CFrame.new(), i)
+	end
+	for _, chain in hero.chains do
+		for _, id in chain.bones do
+			warps[id] = warps[chain.above]
+		end
+	end
+	if view.move then
+		view.move(hero, warps)
+	end
+	local far = view.tall / 2 / math.tan(rad(14))
+	local eye = CFrame.new(view.at) * CFrame.Angles(0, rad(view.yaw), 0) * CFrame.Angles(rad(-view.up), 0, 0) * CFrame.new(0, 0, far)
+	-- The hero looks along -Z; yaw 180 shows the front.
+	local back = eye:Inverse()
+	local focus = h / 2 / math.tan(rad(14))
+	local lx, ly, lz = (eye.RightVector * -0.45 + eye.UpVector * 0.75 - eye.LookVector * 0.6).Unit.X, 0, 0
+	do
+		local l = (eye.RightVector * -0.45 + V3.new(0, 0.75, 0) - eye.LookVector * 0.6).Unit
+		lx, ly, lz = l.X, l.Y, l.Z
+	end
+	for _, group in hero.groups do
+		if group.core then
+			continue
+		end
+		local v, n = group.vertices, group.normals
+		local c = group.centre
+		local count = #v // 3
+		local sx, sy, sd = table.create(count, 0), table.create(count, 0), table.create(count, 0)
+		local px = table.create(count, false) :: any
+		local rows = {}
+		for id, warp in warps do
+			rows[id] = { warp:GetComponents() }
+		end
+		local b = { back:GetComponents() }
+		local home = Figure.INDEX[group.home]
+		for i = 1, count do
+			local x, y, z = v[i * 3 - 2] + c.X, v[i * 3 - 1] + c.Y, v[i * 3] + c.Z
+			local ids, shares = group.ids[i], group.shares[i]
+			local ax, ay, az = 0, 0, 0
+			for k, id in ids do
+				local m, s = rows[id] or rows[home], shares[k]
+				ax += s * (m[1] + m[4] * x + m[5] * y + m[6] * z)
+				ay += s * (m[2] + m[7] * x + m[8] * y + m[9] * z)
+				az += s * (m[3] + m[10] * x + m[11] * y + m[12] * z)
+			end
+			local ex = b[1] + b[4] * ax + b[5] * ay + b[6] * az
+			local ey = b[2] + b[7] * ax + b[8] * ay + b[9] * az
+			local ez = -(b[3] + b[10] * ax + b[11] * ay + b[12] * az)
+			sd[i] = 1 / ez
+			sx[i] = w / 2 + ex / ez * focus
+			sy[i] = h / 2 - ey / ez * focus
+			px[i] = rows[ids[1]] or rows[home]
+		end
+		local picture
+		if group.name == "face" then
+			local which = view.face or "neutral"
+			faces[which] = faces[which] or Wear.Face.paint(hero.face, which, FACE)
+			picture = faces[which]
+		end
+		local face, fn, fc, fu = group.face, group.faceNormal, group.faceColour, group.faceUv
+		local uvs, colours = group.uvs, group.colours
+		local bright = group.light
+		local clear = group.transparency
+		for t = 1, #face, 3 do
+			local i, j, k = face[t], face[t + 1], face[t + 2]
+			local x0, y0, x1, y1, x2, y2 = sx[i], sy[i], sx[j], sy[j], sx[k], sy[k]
+			local area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+			if area >= 0 then
+				continue -- seen from behind
+			end
+			local minx, maxx = math.max(0, math.floor(math.min(x0, x1, x2))), math.min(w - 1, math.ceil(math.max(x0, x1, x2)))
+			local miny, maxy = math.max(0, math.floor(math.min(y0, y1, y2))), math.min(h - 1, math.ceil(math.max(y0, y1, y2)))
+			if minx > maxx or miny > maxy then
+				continue
+			end
+			local d0, d1, d2 = sd[i], sd[j], sd[k]
+			local function lamp(corner: number, vertex: number): number
+				if bright then
+					return 1.12
+				end
+				local m = px[vertex]
+				local a, bb, cc = n[fn[corner] * 3 - 2], n[fn[corner] * 3 - 1], n[fn[corner] * 3]
+				local nx = m[4] * a + m[5] * bb + m[6] * cc
+				local ny = m[7] * a + m[8] * bb + m[9] * cc
+				local nz = m[10] * a + m[11] * bb + m[12] * cc
+				return 0.86 + 0.2 * math.max(-0.3, nx * lx + ny * ly + nz * lz)
+			end
+			local l0, l1, l2 = lamp(t, i), lamp(t + 1, j), lamp(t + 2, k)
+			local c0, c1, c2 = colours[fc[t]], colours[fc[t + 1]], colours[fc[t + 2]]
+			local r0, g0, b0 = c0 // 65536, c0 // 256 % 256, c0 % 256
+			local r1, g1, b1 = c1 // 65536, c1 // 256 % 256, c1 % 256
+			local r2, g2, b2 = c2 // 65536, c2 // 256 % 256, c2 % 256
+			local u0, v0, u1, v1, u2, v2 = uvs[fu[t] * 2 - 1], uvs[fu[t] * 2], uvs[fu[t + 1] * 2 - 1], uvs[fu[t + 1] * 2], uvs[fu[t + 2] * 2 - 1], uvs[fu[t + 2] * 2]
+			local inv = 1 / area
+			for y = miny, maxy do
+				local fy = y + 0.5
+				for x = minx, maxx do
+					local fx = x + 0.5
+					local w0 = ((x1 - fx) * (y2 - fy) - (x2 - fx) * (y1 - fy)) * inv
+					if w0 < 0 then
+						continue
+					end
+					local w1 = ((x2 - fx) * (y0 - fy) - (x0 - fx) * (y2 - fy)) * inv
+					if w1 < 0 then
+						continue
+					end
+					local w2 = 1 - w0 - w1
+					if w2 < 0 then
+						continue
+					end
+					local d = w0 * d0 + w1 * d1 + w2 * d2
+					local at = (y * w + x) * 4
+					if d <= buffer.readf32(depth, at) then
+						continue
+					end
+					w0, w1, w2 = w0 * d0 / d, w1 * d1 / d, w2 * d2 / d
+					local light = w0 * l0 + w1 * l1 + w2 * l2
+					local r, g, bl = (w0 * r0 + w1 * r1 + w2 * r2) * light, (w0 * g0 + w1 * g1 + w2 * g2) * light, (w0 * b0 + w1 * b1 + w2 * b2) * light
+					if picture then
+						local u = math.clamp((w0 * u0 + w1 * u1 + w2 * u2) * FACE, 0, FACE - 1) // 1
+						local vv = math.clamp((w0 * v0 + w1 * v1 + w2 * v2) * FACE, 0, FACE - 1) // 1
+						local p = (vv * FACE + u) * 4
+						r, g, bl = r * buffer.readu8(picture, p) / 255, g * buffer.readu8(picture, p + 1) / 255, bl * buffer.readu8(picture, p + 2) / 255
+					end
+					if clear > 0 then
+						r = r * (1 - clear) + buffer.readu8(colour, at) * clear
+						g = g * (1 - clear) + buffer.readu8(colour, at + 1) * clear
+						bl = bl * (1 - clear) + buffer.readu8(colour, at + 2) * clear
+					else
+						buffer.writef32(depth, at, d)
+					end
+					buffer.writeu8(colour, at, clampByte(r))
+					buffer.writeu8(colour, at + 1, clampByte(g))
+					buffer.writeu8(colour, at + 2, clampByte(bl))
+				end
+			end
+		end
+	end
+	-- Two by two pixels to one.
+	local small = buffer.create(WIDE * TALL * 4)
+	for y = 0, TALL - 1 do
+		for x = 0, WIDE - 1 do
+			local a = (y * 2 * w + x * 2) * 4
+			for k = 0, 2 do
+				local sum = buffer.readu8(colour, a + k) + buffer.readu8(colour, a + 4 + k) + buffer.readu8(colour, a + w * 4 + k) + buffer.readu8(colour, a + w * 4 + 4 + k)
+				buffer.writeu8(small, (y * WIDE + x) * 4 + k, sum / 4)
+			end
+			buffer.writeu8(small, (y * WIDE + x) * 4 + 3, 255)
+		end
+	end
+	return small
+end
+
+local columns = math.min(#views, 4)
+local rows = math.ceil(#views / columns)
+local sheet = buffer.create(columns * WIDE * rows * TALL * 4)
+for i, view in views do
+	local one = draw(view)
+	local x, y = (i - 1) % columns * WIDE, (i - 1) // columns * TALL
+	for row = 0, TALL - 1 do
+		buffer.copy(sheet, ((y + row) * columns * WIDE + x) * 4, one, row * WIDE * 4, WIDE * 4)
+	end
+end
+png("build/shots/" .. out .. ".png", sheet, columns * WIDE, rows * TALL)
+print(string.format("drawn in %.2f s: build/shots/%s.png", os.clock() - made, out))

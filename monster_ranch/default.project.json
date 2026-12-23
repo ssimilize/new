@@ -27,6 +27,9 @@
 				"Flight": {
 					"$path": "systems/flight/src/shared"
 				},
+				"Hero": {
+					"$path": "systems/hero/src/shared"
+				},
 				"Milestones": {
 					"$path": "systems/milestones/src/shared"
 				},
@@ -80,6 +83,9 @@
 				},
 				"WorldPlush": {
 					"$path": "systems/world_plush/src/shared"
+				},
+				"WorldShrine": {
+					"$path": "systems/world_shrine/src/shared"
 				},
 				"WorldToon": {
 					"$path": "systems/world_toon/src/shared"
@@ -166,6 +172,9 @@
 					"$className": "Folder",
 					"Band": {
 						"$path": "systems/band/src/client"
+					},
+					"Decor": {
+						"$path": "systems/decor/src/client"
 					},
 					"Eggs": {
 						"$path": "systems/eggs/src/client"
