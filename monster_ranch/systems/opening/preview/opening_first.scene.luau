@@ -12,10 +12,14 @@ return function(s)
 			waited += 0.1
 		end
 	end
-	s:Step(0.4)
+	s:Step(0.1)
+	s:Shot("0.1 the very first")
+	s:Step(0.3)
 	local avatar = s:Avatar(c.character:GetPivot() * CFrame.new(0, -3, 0))
 	s:Shot("0.4 an eye")
-	s:Step(1.2)
+	s:Step(0.6)
+	s:Shot("1.0")
+	s:Step(0.6)
 	s:Shot("1.6 back and down")
 	s:Step(1.6)
 	s:Shot("3.2 the button")

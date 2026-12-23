@@ -63,6 +63,7 @@ local thumb: any, look: any, first: any, mama: any, beats: any
 local lent = false -- Big Mama is the ranch's
 local pressed: any, letGo = nil, 0 -- the button we press for somebody, and when that ends (seconds of the step)
 local cracked = false -- we saw the egg open, even if the news from the server got lost
+local lift: (() -> ())? -- takes the curtain away
 local sated = 0 -- seconds for which there was nothing left to feed
 local course: any, since = nil, 0 -- the climb that is flown now, and when it began
 local go: (string) -> ()
@@ -283,6 +284,7 @@ local during: { [string]: (number) -> () } = {}
 local after: { [string]: () -> () } = {}
 
 function enter.first()
+	lift = First.Curtain(ctx)
 	only({ "Opening.Jump" })
 	local Seesaw = ctx:Get("Seesaw")
 	if Seesaw then
@@ -324,6 +326,13 @@ local function begin()
 	ctx.Cue:Publish("Began")
 end
 
+local function reveal()
+	if lift then
+		lift()
+		lift = nil
+	end
+end
+
 function during.first(dt: number)
 	if save().thrown then
 		rest()
@@ -338,6 +347,9 @@ function during.first(dt: number)
 		begin()
 	end
 	first:Step(dt)
+	if time > 0.2 then
+		reveal()
+	end
 	if time >= Config.READY then
 		if first.there then
 			first.there(true)
@@ -350,6 +362,7 @@ function during.first(dt: number)
 end
 
 function after.first()
+	reveal()
 	if first then
 		first:Release()
 		first.glass()

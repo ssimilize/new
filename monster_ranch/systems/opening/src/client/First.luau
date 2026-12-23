@@ -5,6 +5,7 @@
 		local first = First.new(ctx, plot, mama)     mama: her body, lent or our own
 		first:Step(dt)       first.Time              seconds since the first picture
 		first:Release()      the camera goes on to whoever films next
+		First.Curtain(ctx) -> lift()     her fur over the whole screen while the ranch is built; lift() lets it fade
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +18,7 @@ First.__index = First
 First.STUDS = 34 -- Big Mama
 local SLEEPER = 90000 -- kg: how deep she snores
 First.MAMA = Vector3.new(-6, 0, 2) -- she sits between the player and the hill
+local FUR = Color3.fromRGB(236, 178, 34) -- her eyelid
 local NEAR = 28 -- the player stands this near: her face is the sky
 
 function First.stand(): Vector3
@@ -36,9 +38,14 @@ function First.new(ctx: any, plot: CFrame, mama: any)
 	local side = Vector3.new(way.Z, 0, -way.X)
 	-- Behind the player and a step aside, low: everything looks bigger from below.
 	local eye = stand + way * 9 + side * 3.6 + Vector3.new(0, 2.4, 0)
-	local near = First.MAMA + way * 31 + side * 5.5 + Vector3.new(0, 8.2, 0)
-	local lid = First.MAMA + way * 14 + side * 2.4 + Vector3.new(0, 10, 0)
 	local face = First.MAMA + way * 6 + Vector3.new(0, 12.5, 0)
+	-- Where her eyes are now: every body she may have is built differently, and she sinks into her sleep.
+	local eyes: Vector3?
+	local function between(): Vector3
+		local now = (plot:Inverse() * (mama.place * mama:Local("eyes"))).Position
+		eyes = if eyes and self.Time > 0.2 then eyes:Lerp(now, 0.12) else now
+		return eyes :: Vector3
+	end
 	local still = not ctx.Prefs.Motion()
 	self.camera = ctx.Stage.Camera:Take({
 		name = "Opening",
@@ -46,14 +53,40 @@ function First.new(ctx: any, plot: CFrame, mama: any)
 		blend = 0,
 		step = function()
 			local t = self.Time
-			local u = if still then 1 else Ease.inOutSine(math.clamp(t / Config.TILT, 0, 1))
+			local u = if still
+				then 1
+				else Ease.inOutSine(math.clamp((t - Config.LID) / (Config.TILT - Config.LID), 0, 1))
 			local breath = math.sin(t * 0.9) * 0.25
-			local at = near:Lerp(eye, u)
-			local look = lid:Lerp(face + Vector3.new(0, breath, 0), u)
+			local lids = between()
+			local at = (lids + way * 10.5 + side * 4 - Vector3.new(0, 2.2, 0)):Lerp(eye, u)
+			local look = (lids + side * 1.8):Lerp(face + Vector3.new(0, breath, 0), u)
 			return plot * CFrame.lookAt(at, look), Ease.lerp(50, 66, u)
 		end,
 	})
 	return self
+end
+
+function First.Curtain(ctx: any): () -> ()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Curtain"
+	gui.DisplayOrder = 27
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	gui.ResetOnSpawn = false
+	local fur = Instance.new("Frame")
+	fur.Name = "Fur"
+	fur.Size = UDim2.fromScale(1, 1)
+	fur.BorderSizePixel = 0
+	fur.BackgroundColor3 = FUR
+	fur.Parent = gui
+	gui.Parent = ctx.Player:WaitForChild("PlayerGui")
+	ctx.Bin:Add(gui)
+	return function()
+		ctx.UI.Motion.tween(0.4, function(u)
+			fur.BackgroundTransparency = u
+		end, function()
+			gui:Destroy()
+		end)
+	end
 end
 
 -- The player stands beside the plank and looks up at her; also after a new body came.

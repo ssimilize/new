@@ -16,7 +16,8 @@ return {
 	SCRIPT = "opening",
 
 	-- The first picture
-	TILT = 3.2, -- seconds the camera needs from her tail up to her face
+	LID = 0.7, -- seconds nothing but a sleeping face: the ranch behind it is still being built
+	TILT = 3.2, -- seconds until the camera has gone back behind the player
 	READY = 2.6, -- from here on the button is there
 	SLEEPY = 9, -- so long nobody touched anything: she wakes by herself
 
