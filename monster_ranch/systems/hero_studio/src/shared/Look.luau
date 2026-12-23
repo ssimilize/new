@@ -37,6 +37,7 @@ end
 
 -- ─── To begin with ───────────────────────────────────────────────────────────────────
 
+local PLAIN = { eyes = true, brows = true } -- of the face, what nobody is without
 local function first(slot: string): string
 	return Rows.Slot[slot][1].id
 end
@@ -110,7 +111,7 @@ function Look.clean(value: any, owns: ((string) -> boolean)?): (Look, { string }
 				table.insert(dropped, path)
 			end
 		end
-		if out.wear[slot.id] == nil and (slot.must or base.wear[slot.id] and slot.kind == "face") then
+		if out.wear[slot.id] == nil and (slot.must or PLAIN[slot.id]) then
 			out.wear[slot.id] = first(slot.id)
 		end
 	end
@@ -210,7 +211,7 @@ function Look.code(look: Look): string
 		local slot = Slots.LIST[i]
 		local id = look.wear[slot.id]
 		-- The plain eyes and brows are left out.
-		if id and not (slot.kind == "face" and id == first(slot.id)) then
+		if id and not (PLAIN[slot.id] and id == first(slot.id)) then
 			table.insert(more, slot)
 		end
 	end
@@ -410,7 +411,7 @@ function Look.dice(
 			end
 		end
 		-- What may be missing is there every second time: a hero with everything on at once is a Christmas tree.
-		if #list == 0 or not (slot.must or slot.id == "eyes" or slot.id == "brows") and int(1, 2) == 1 then
+		if #list == 0 or not (slot.must or PLAIN[slot.id]) and int(1, 2) == 1 then
 			out.wear[slot.id] = nil
 		else
 			out.wear[slot.id] = list[int(1, #list)]

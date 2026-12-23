@@ -7,7 +7,8 @@
 		Rows.Slot[slot]    the rows of one slot             Rows.Set[set]    the rows of one set, in the order they are found
 		Rows.Sets          the sets that have pieces, in the order of Sets.List
 
-	row = { path, id, slot, name, line?, set?, tier = 1..5, channels, way = { kind, n?, world? } }
+	row = { path, id, slot, name, line?, set?, tier = 1..5, channels, first, way = { kind, n?, world? } }
+	first      its file says first = true: it leads its slot, and a new hero wears it
 	way.kind   "start"     everybody has it
 	           "parcel"    in a parcel over the world `world`, in the order of the set
 	           "set"       comes when the rest of its set is found
@@ -59,6 +60,7 @@ local function add(slot: string, id: string, from: Any)
 		set = from.set,
 		tier = math.clamp(from.tier or 1, 1, 5),
 		channels = from.channels or {},
+		first = from.first == true,
 		way = nil :: Any,
 	}
 	row.way = from.way or way(row)
@@ -111,6 +113,8 @@ end
 table.sort(Rows.List, function(a, b)
 	if a.slot ~= b.slot then
 		return Slots.ById[a.slot].number < Slots.ById[b.slot].number
+	elseif a.first ~= b.first then
+		return a.first
 	elseif a.tier ~= b.tier then
 		return a.tier < b.tier
 	end

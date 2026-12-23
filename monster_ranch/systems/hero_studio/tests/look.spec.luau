@@ -68,6 +68,19 @@ return function(t)
 			).toBe(true)
 		end)
 
+		it("every feature of the face stays in a code, and what says first = true leads its slot", function()
+			for _, row in Rows.List do
+				if row.first then
+					expect(Rows.Slot[row.slot][1].first).toBe(true)
+				end
+				if Slots.ById[row.slot].kind == "face" then
+					local look = Look.first(1)
+					look.wear[row.slot] = row.id
+					expect(Look.read(Look.code(look)).wear[row.slot]).toBe(row.id)
+				end
+			end
+		end)
+
 		it("rubbish never breaks a hero", function()
 			for _, bad in
 				{ nil, 5, "", "hello", string.rep("B", 70), string.rep("x", 5000), {}, "BAAAAAAAAAAAA" }
