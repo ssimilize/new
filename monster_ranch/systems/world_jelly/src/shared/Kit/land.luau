@@ -448,7 +448,7 @@ return {
 						rows[row][n],
 						rows[m][n],
 						rows[m][i],
-						if row == 2 then 0xFFC93D else 0xFFFFFF,
+						if row == 2 then 0xFFFFFF else 0xFFFFFF,
 						-1,
 						owner
 					)
@@ -459,7 +459,7 @@ return {
 				local p = hole[i]
 				pool:Add(Goo.drip(Shape, 2.6, 9 + 7 * (i % 3), 0xFFFFFF, 6), p[1] * 1.14, -8, p[2] * 1.14)
 			end
-			return Goo.glaze(make, pool, nil, { unit = 90, glow = Goo.GOLD, gloss = 4, wobble = 0 })
+			return Goo.glaze(make, pool, nil, { unit = 90, glow = 0xFFFFFF, gloss = 4, wobble = 0 })
 		end,
 	},
 }
