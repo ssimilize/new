@@ -243,7 +243,8 @@ function World:_cue(stage, name: string, critter, power: number, show: boolean?)
 	local at = critter.place.Position
 	-- Effects are made for something as big as the player; big bodies speak low and slowly.
 	local size = h / 5
-	local sound = { at = at, pitch = clamp(1.5 / sqrt(sqrt(h)), 0.45, 1.6), volume = 0.35 + 0.5 * power }
+	local sound: any = { at = at, pitch = clamp(1.5 / sqrt(sqrt(h)), 0.45, 1.6), volume = 0.35 + 0.5 * power }
+	sound.line, sound.kg = critter.line, critter.kg -- what she says herself has her own voice (Stage/Voices.luau)
 	if name == "step" then
 		sound.pitch = 1
 		stage.Sound:Play("step." .. weight(h), sound)
