@@ -1,7 +1,7 @@
--- Candlelight in the dark world: the aura standing, the entrance at two moments, the short awakening of others.
+-- Candlelight in the darkest zone of the sky: the aura standing, the entrance at two moments, the short awakening of others.
 return function(s)
 	local P = require(game:GetService("ReplicatedStorage").Systems.HeroFx.Preview)
-	local hero = P.hero(s, { set = "surge", world = "moon", turn = math.pi })
+	local hero = P.hero(s, { set = "surge", world = "night", turn = math.pi })
 	s:Camera(CFrame.lookAt(Vector3.new(0, 3.8, 11), Vector3.new(0, 2.6, 0)), 42)
 	hero:Pose("stand")
 	local aura = hero:Effect("aura/surge")
@@ -15,5 +15,5 @@ return function(s)
 	s:Shot("entrance 2.0")
 	come:Stop(true)
 	hero:Destroy()
-	P.awaken(s, "surge", { 1 }, { as = "far", world = "moon" })
+	P.awaken(s, "surge", { 1 }, { as = "far", world = "night" })
 end

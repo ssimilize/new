@@ -287,7 +287,10 @@ return function(root: string, ready: boolean?): Any
 		end,
 		Light = {
 			Look = function(_, name)
-				world.name = name
+				world.name = if type(name) == "table" then name.id else name
+			end,
+			deep = function(id)
+				return { id = id .. " night", rule = "night" }
 			end,
 			Push = function(_, name, row)
 				pushed[name] = row

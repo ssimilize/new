@@ -40,6 +40,7 @@ local function wax(
 		{ r * 0.98, top + thick * 0.35 },
 		{ r + thick * 0.75, top - thick * 0.9 },
 		{ r * 0.96, top - thick * 2.2 },
+		{ 0, top - thick * 2.2 },
 	}, {
 		sides = if fine then 30 else 12,
 		smooth = if fine then 3 else 1,
@@ -83,7 +84,8 @@ function Candle.body(kit: Any, kind: number): Any
 			{ R * 1.02, 0.2 },
 			{ R * 0.98, 0.55 },
 			{ R * 0.94, 0.86 },
-		}, { sides = 12, smooth = 1, colour = own, soft = 75, open = true })
+			{ 0, 0.86 },
+		}, { sides = 12, smooth = 1, colour = own, soft = 75 })
 		local run = if kind == 1 then w.Colour.mix(c.second, c.accent, 0.3) else c.second
 		-- In front it stops short: there is the face.
 		wax(w, shape, run, R * 0.94, 0.95, {

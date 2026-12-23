@@ -52,7 +52,16 @@ end
 function Preview.hero(s: Any, o: Any): Any
 	local Hero: Any = require((Players.LocalPlayer :: Any).PlayerScripts.Core.Hero)
 	local Stage = s.Core.Stage
-	if o.world then
+	if o.world == "night" then
+		-- The dark of the Deep Sky, the darkest there is: one of its zones has that rule.
+		for zone = 1, 12 do
+			local fine, look = pcall(Stage.Light.deep, "toon", zone)
+			if fine and look.rule == "night" then
+				Stage.Light:Look(look, 0)
+				break
+			end
+		end
+	elseif o.world then
 		Stage.World(o.world, 0)
 	else
 		Stage.Light:Look("toon", 0)

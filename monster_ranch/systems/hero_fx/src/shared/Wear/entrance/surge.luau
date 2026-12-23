@@ -151,11 +151,12 @@ return {
 			wide, tall = 0.9, 1.14
 		end
 		local burnt = Ease.soft(Ease.at(t, BURN, OPEN))
-		local melted = Ease.out(Ease.at(t, FREE, FREE + 0.42))
-		local top = TALL * (1 - 0.62 * burnt) * (1 - 0.97 * melted) * tall
-		wide *= 1 + 0.06 * burnt + 0.25 * melted
+		local melted = Ease.soft(Ease.at(t, FREE, FREE + 0.3))
+		local top = TALL * (1 - 0.62 * burnt) * tall
+		wide *= 1 + 0.06 * burnt - 0.12 * melted
 		local shake = if t > BURN and t < OPEN then 0.03 * sin(t * 60) else 0
-		local foot = CFrame.new(ground + V(shake, high + 0.02, 0)) * feet.Rotation
+		-- What is left of it sinks into its own pool; it does not lie there like a plate.
+		local foot = CFrame.new(ground + V(shake, high + 0.02 - 3.3 * melted, 0)) * feet.Rotation
 		if melted < 0.98 then
 			state.body:Put(foot, V(wide, top / TALL, wide))
 			state.cap:Put(foot * CFrame.new(0, top, 0), V(wide, clamp((top - 0.3) / 1.6, 0.12, 1), wide))
