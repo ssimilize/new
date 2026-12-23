@@ -79,7 +79,7 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local body, face = crowd(make, 3, 27)
+			local body, face = crowd(make, 3, 38)
 			for i = 0, 7 do
 				local a = i / 8 * 2 * math.pi
 				local size = 7 + 4 * (i % 3)
@@ -92,9 +92,9 @@ return {
 							return math.sin(v * 5 + i) * size * 0.2 - (u - 0.5) ^ 2 * size
 						end,
 					}):Turn(50 - 20 * (i % 3), 90 - math.deg(a), 20 * (i % 2)),
-					math.cos(a) * 25,
+					math.cos(a) * 37,
 					-8 - 3 * (i % 4),
-					math.sin(a) * 25
+					math.sin(a) * 37
 				)
 			end
 			return Tin.with(make, Tin.sheen(make, body), face)

@@ -101,6 +101,11 @@ function Handle:Move(cframe: CFrame)
 	self._row.base = cframe
 end
 
+-- Where it lives. Its parts may still be elsewhere: far away nobody moves them until somebody looks.
+function Handle:Home(): CFrame
+	return self._row.base
+end
+
 function Handle:Stretch(by: Vector3)
 	local row = self._row
 	row.stretch = by

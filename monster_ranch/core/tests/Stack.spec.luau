@@ -393,6 +393,35 @@ return function(t)
 			expect(next(Ground._things) == nil).toBe(true)
 		end)
 
+		it("wakes a body at the place it was carried to, though nobody saw it move", function()
+			local first, home
+			local c, Stack = client({
+				pack("toon", 0, {
+					Build = function(place)
+						home = place
+						first = place:Put("toon/lolly", C(0, 0, 0), { live = { bob = 1, period = 4 } })
+						local life = place:Moves(first)
+						place:Watch(first, { near = 50, life = life })
+					end,
+				}),
+			})
+			c.world.workspace.CurrentCamera.CFrame = C(6000, 4, 0) -- far away: it rests
+			Stack:Show(0.1)
+			settle(c, 0.5)
+			home:Carry(first, C(80, 0, 0))
+			local second = home:Swap(first, "toon/sheep")
+			expect(second.Name).toBe("toon/sheep")
+			expect((second:GetPivot().Position - V(80, 0, 0)).Magnitude < 0.01).toBe(true)
+			-- Who watches the flyer turns where it lives now, not where it was put.
+			settle(c, 0.5)
+			expect((home:Moves(second):Home().Position - V(80, 0, 0)).Magnitude < 0.01).toBe(true)
+			-- And whoever only knows the first body still finds it.
+			home:Carry(first, C(0, 0, 90))
+			expect((home:Swap(first, "toon/lolly"):GetPivot().Position - V(0, 0, 90)).Magnitude < 0.01).toBe(
+				true
+			)
+		end)
+
 		it("lets inhabitants turn to the flyer and jump when they notice", function()
 			local thing, noticed
 			local c, Stack = client({

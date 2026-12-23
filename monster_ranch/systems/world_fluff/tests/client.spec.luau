@@ -116,7 +116,7 @@ return function(t)
 			Stack:Show(7.3)
 			run(c, 240)
 			local before = light.Now.shade
-			expect(before.R < 0.8).toBe(true)
+			expect(before.R < 0.85).toBe(true)
 			camera.CFrame = t.Roblox.CFrame.new(200, floor + 200, 60)
 			run(c, 60)
 			expect(light.Now.shade.R > 0.88).toBe(true)

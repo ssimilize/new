@@ -67,11 +67,8 @@ function Ceiling.Gate(place: Any, at: Vector3)
 	end
 	place.Data.turn = if math.abs(turn) < 1 then turn else 0
 	for _, tile in place.Data.tiles do
-		local cframe = spot(place, tile)
-		tile.life:Move(cframe)
-		if tile.thing:IsA("Model") then
-			tile.thing.WorldPivot = cframe
-		end
+		-- Whoever woke up while the floor was built has another body by now: Carry knows it.
+		place:Carry(tile.thing, spot(place, tile))
 	end
 end
 

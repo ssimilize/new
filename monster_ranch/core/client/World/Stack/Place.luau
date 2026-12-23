@@ -214,7 +214,9 @@ function Place:Swap(thing: Any, name: string): Any
 				if at.Name == name then
 					return at
 				end
-				local new = self.Kit:Put(name, at:GetPivot(), record.options)
+				-- Where it lives, not where it is drawn: moved while it rested, it would wake up at its old place.
+				local home = if record.life then record.life:Home() else at:GetPivot()
+				local new = self.Kit:Put(name, home, record.options)
 				local watcher = self._watchers[at]
 				if record.life then
 					record.life:Stop()
@@ -260,6 +262,11 @@ function Place:Carry(thing: Any, cframe: CFrame)
 			if now and (now == thing or record.first == thing) then
 				if record.life then
 					record.life:Move(cframe)
+				end
+				-- Who watches turns around its own home, in every frame.
+				local watcher = self._watchers[now]
+				if watcher then
+					watcher.home = cframe
 				end
 				-- Life moves the parts; the pivot of a model has to be told.
 				if not record.life then
