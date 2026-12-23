@@ -107,7 +107,7 @@ local function thunder(make)
 	local arms = Shape.new()
 	arms:Add(
 		Shape.tube(
-			{ { 2.8, -0.7, 0.7 }, { 4.4, 0.8, 1.4 }, { 4.3, 3.6, 1.9 } },
+			{ { 2.8, -0.7, 0.7 }, { 4.5, 0.8, 1.6 }, { 4.2, 3.4, 2.6 } },
 			0.72,
 			{ sides = 9, smooth = 3, colour = FUR }
 		)
@@ -120,7 +120,7 @@ local function thunder(make)
 			{ sides = 9, smooth = 3, colour = FUR }
 		)
 	)
-	for _, p in { { 4.3, 4.1, 2 }, { -3, -3, 2.1 } } do
+	for _, p in { { 4.1, 3.9, 3 }, { -3, -3, 2.1 } } do
 		arms:Add(Shape.ball(Vector3.new(1.6, 1.4, 1.5), 3):Paint(0xFFB59A), p[1], p[2], p[3])
 	end
 	return Marble.with(make, Marble.stone(arms, { deep = 0.45, calm = 0.7 }), out)

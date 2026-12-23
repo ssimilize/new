@@ -37,8 +37,8 @@ return function(s)
 	end
 	put("throne", x, y, z, BIG)
 	put("storey_look", x, y - 60 * 1.5, z, 1.5, turn(0, 11, 0))
-	put("hamster", x - 1, y + 47 * BIG, z + 16, 5.4, turn(4, -12, 0))
-	put("thunder", x - 1, y + 47 * BIG + 5.2 * 5.4, z + 16, 5.4, turn(4, -12, 0))
+	put("hamster", x - 1, y + 46 * BIG, z + 16, 5.4, turn(4, -12, 0))
+	put("thunder", x - 1, y + 46 * BIG + 5.2 * 5.4, z + 16, 5.4, turn(4, -12, 0))
 
 	-- The land: a long temple, clouds, a paw.
 	put("puff", -96, -112, -210, 3)

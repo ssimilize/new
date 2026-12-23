@@ -71,6 +71,7 @@ local columns = {
 					index = index,
 					side = side,
 					thing = place:Put("temple/pillar", at.cframe, { scale = 1, shadow = false }),
+					foot = place:Put("temple/puff", at.cframe, { scale = 1.9, shadow = false }),
 				})
 			end
 		end
@@ -96,11 +97,13 @@ local columns = {
 		end
 		for _, one in at.data.pillars do
 			local up = spring((since + 1.4 - one.index * 0.2) / 0.45)
-			one.thing:PivotTo(
+			local stand = (
 				at.cframe
-					* C(one.side * 46, -62 - 110 * (1 - up), (2.5 - one.index) * STEP)
-					* A(0, 0, one.side * -0.02)
+				* C(one.side * 46, -62 - 110 * (1 - up), (2.5 - one.index) * STEP)
+				* A(0, 0, one.side * -0.02)
 			)
+			one.thing:PivotTo(stand)
+			one.foot:PivotTo(stand * C(0, 5, 0)) -- it stands on its own cloud
 		end
 		-- The gable comes from above and sits down on the last pair.
 		local down = spring((since + 0.75) / 0.5)
@@ -235,7 +238,7 @@ local thunder = {
 
 -- ─── The way home ───────────────────────────────────────────────────────────────────
 
-local LEAVES, WIDE = 24, 80
+local LEAVES, WIDE = 24, 84
 local wreath = {
 	name = "wreath",
 	at = 0.5,
@@ -250,7 +253,7 @@ local wreath = {
 		end
 		at.data.leaves = {}
 		for index = 1, LEAVES do
-			at.data.leaves[index] = place:Put("temple/leaf", at.cframe, { scale = 1.45, shadow = false })
+			at.data.leaves[index] = place:Put("temple/leaf", at.cframe, { scale = 1.15, shadow = false })
 		end
 		at.data.ponies = {}
 		for side = -1, 1, 2 do

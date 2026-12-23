@@ -1,7 +1,7 @@
 # Temple of the Winds
 
 A dream (`content/Dreams.luau`, rules in `design/DREAMS.md`): marble, gold and laurel high over the clouds, on the morning after a storm.
-**`ready = false` until the lead has seen the poster, the climb and the way home.**
+In the rotation (`ready = true`) since 23 December 2026. Never seen in Studio or on a phone; Spanish and Portuguese without a native reader.
 
 What one tells friends: "The god of thunder fills half the sky. Then he turns out to be a hamster on a cushion."
 

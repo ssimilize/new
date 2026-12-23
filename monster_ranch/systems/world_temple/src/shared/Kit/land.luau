@@ -9,7 +9,9 @@ local function cloud(Shape: any, balls: any, detail: number, blend: number?): an
 	local out = Shape.puff(balls, { detail = detail, blend = blend or 0.1, colour = 0xFFFFFF })
 	return out:Paint(function(_, _, _, nx, ny, nz)
 		local light = nx * -0.35 + ny * 0.8 + nz * 0.3
-		local base = Shape.Colour.mix(0x7D92F2, 0xFFFDF6, math.clamp(light * 0.95 + 0.2, 0, 1))
+		local base = Shape.Colour.mix(0x8E9FF4, 0xFFFDF6, math.clamp(light * 0.95 + 0.2, 0, 1))
+		-- Who climbs sees them from below: there the clouds underneath throw a warm light back.
+		base = Shape.Colour.mix(base, 0xF6E6FF, math.clamp(-ny - 0.25, 0, 1) * 0.9)
 		return Shape.Colour.mix(base, 0xFFD98A, math.clamp(ny * 0.8 - 0.62, 0, 1) * 0.9)
 	end):Calm(0.8)
 end

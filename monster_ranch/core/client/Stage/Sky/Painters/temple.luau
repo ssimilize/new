@@ -54,7 +54,7 @@ end
 type Tones = { Color3 } -- from the cold side to the light, and the fifth is the edge in the sun
 local FAIR: Tones = { DEEP, COLD, HALF, LIT, RIM }
 -- What lies below, bluer: on the way home everything of marble stands before it.
-local SEA: Tones = { rgb(0x4F66DC), rgb(0x6F88F0), rgb(0x94ABFA), rgb(0xC4D2FF), rgb(0xFFCF8A) }
+local SEA: Tones = { rgb(0x3F58D0), rgb(0x5570E2), rgb(0x6E8AF0), rgb(0x8FA8F8), rgb(0xD9C2E0) }
 -- Far away: half lost in the gold and the blue behind it.
 local FAR: Tones = { rgb(0xA9B8F8), rgb(0xC9CCFB), rgb(0xF3DDEB), rgb(0xFFF3D8), rgb(0xFFD084) }
 local STORM: Tones = { rgb(0x211C66), rgb(0x332C90), rgb(0x4B41B8), rgb(0x7063DC), rgb(0xFFB35C) }
