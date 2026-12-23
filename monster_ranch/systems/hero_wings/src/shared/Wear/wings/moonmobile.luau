@@ -12,14 +12,14 @@ local Sweep = require(Build.Sweep)
 local V = Vector3.new
 local rad, sin, cos = math.rad, math.sin, math.cos
 
-local MIDDLE = V(1.62, 2.64, 0.96)
-local ACROSS, OUT = V(0.91, 0, 0.4146), V(-0.4146, 0, 0.91)
+local MIDDLE = V(1.66, 2.64, 1.02)
+local ACROSS, OUT = V(0.829, 0, 0.559), V(-0.559, 0, 0.829)
 local ROUND, BITE, BX, BY = 0.74, 0.65, -0.47, 0.3
 -- top of the thread, middle of the star, its size
 local STARS = {
-	{ { 0.62, -0.36 }, { 0.63, -0.8 }, 0.2 },
-	{ { 0.42, -0.58 }, { 0.4, -0.94 }, 0.165 },
-	{ { 0.12, -0.7 }, { 0.09, -1.2 }, 0.215 },
+	{ { 0.64, -0.32 }, { 0.68, -0.72 }, 0.175 },
+	{ { 0.42, -0.58 }, { 0.42, -1.08 }, 0.165 },
+	{ { 0.1, -0.7 }, { 0.06, -1.38 }, 0.215 },
 }
 
 local function to(x: number, y: number, out: number?): Vector3
@@ -128,7 +128,7 @@ return {
 			cells = if few then { 6, 2 } else { 14, 6 },
 			thick = function(u, v)
 				local round = math.sqrt(math.max(0, 1 - (2 * v - 1) ^ 2))
-				return 0.32 * sin(math.pi * math.clamp(u, 0, 1)) ^ 0.8 * (0.22 + 0.78 * round)
+				return 0.44 * sin(math.pi * math.clamp(u, 0, 1)) ^ 0.8 * (0.22 + 0.78 * round)
 					+ (if few then 0.1 else 0.012)
 			end,
 			colour = c.accent,
@@ -140,6 +140,7 @@ return {
 			finish = "shine",
 			bind = on(1),
 			far = true,
+			thin = if few then false else nil,
 			line = if few then 0.014 else 0.028,
 			-- Its own shade: a sickle along the outer rim, a deeper yellow and never brown.
 			tones = {
@@ -150,19 +151,9 @@ return {
 					return math.sqrt((p + 0.07) ^ 2 + (q - 0.085) ^ 2) - ROUND + 0.055
 				end,
 				tint = function(colour)
-					return mix(colour, c.glow, 0.5)
+					return mix(w.Cut.shade(colour, 0.5), c.glow, 0.3)
 				end,
 			},
-			after = function(shape)
-				w.Cut.split(shape, function(x, y, z)
-					local p, q = flat(x, y, z)
-					return math.max(
-						0.1 - math.sqrt((p - 0.38) ^ 2 + (q + 0.17) ^ 2),
-						0.06 - math.sqrt((p - 0.17) ^ 2 + (q + 0.43) ^ 2),
-						0.05 - math.sqrt((p - 0.5) ^ 2 + (q - 0.15) ^ 2)
-					)
-				end, mix(c.accent, c.glow, 0.36))
-			end,
 		})
 
 		-- ── The stars ──
@@ -196,6 +187,7 @@ return {
 				finish = "gold",
 				bind = on(n + 1),
 				far = true,
+				thin = if few then false else nil,
 				line = 0.026,
 				tones = {
 					level = 0.02,

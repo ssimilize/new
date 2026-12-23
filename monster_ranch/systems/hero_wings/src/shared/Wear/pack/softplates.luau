@@ -3,7 +3,9 @@
 	Felt Plates: three round plates of stuffed felt in a row down her back, as large as cushions. They nod one after the other
 	from the neck to the belt; in the flight a ripple runs through them with every stroke.
 ]]
-local Sweep = require(script.Parent.Parent.Parent.Build.Sweep)
+local Build = script.Parent.Parent.Parent.Build
+local Sweep = require(Build.Sweep)
+local Tint = require(Build.Tint)
 
 local V = Vector3.new
 
@@ -23,6 +25,7 @@ return {
 	channels = { "accent" },
 	make = function(w)
 		local c, Move = w.colours, w.Move
+		Tint.paint(w)
 		local points, from = {}, {}
 		for n, one in PLATES do
 			points[n], from[n] = one[1], 0
@@ -51,12 +54,19 @@ return {
 					wide = { half * 0.92, half, half * 0.9, half * 0.6 },
 					deep = { tall * 0.92, tall, tall * 0.82, tall * 0.42 },
 					out = Vector3.yAxis,
-					sides = if w.far then 6 else 12,
-					rings = if w.far then 4 else 8,
+					sides = if w.far then 8 else 14,
+					rings = if w.far then 5 else 8,
 					ends = { 0, 1 },
 					colour = c.accent,
 				}),
-				{ name = "plate", finish = "matt", bind = w.Bind.bone(chain.bones[n]), far = true }
+				{
+					name = "plate",
+					finish = "matt",
+					thin = if w.far then false else 0.4,
+					tones = { level = -0.12, depth = 0.7 },
+					bind = w.Bind.bone(chain.bones[n]),
+					far = true,
+				}
 			)
 		end
 	end,

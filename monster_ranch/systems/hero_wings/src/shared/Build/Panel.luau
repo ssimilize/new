@@ -9,7 +9,7 @@
 			top, bottom   { { a, b } }: its two edges from the root to the tip, made soft
 			cells         { 9, 3 }          thick 0.05        bow  0.1: how far its middle stands out to the back
 			colour        a number or fn(a, b) -> number     finish "shine"
-			paint         fn(shape, flat) after the tones: flat(x, y, z) -> a, b
+			paint         fn(shape, flat, rim) after the tones: flat(x, y, z) -> a, b; rim(a, b) -> about how far the edge is
 			frame         { wide, deep?, colour, finish }     nil = no frame, ink instead
 			tones, line, move (see Panel.fly)
 		}) -> chains, to(a, b, out?) -> Vector3
@@ -113,6 +113,27 @@ function Panel.put(w: Any, o: Any): (any, any)
 			move = o.move,
 		})
 	end
+	-- How high the wing is over a and how deep below, as two short rows of numbers.
+	local MANY = 48
+	local highs, lows = table.create(MANY + 1, -9), table.create(MANY + 1, 9)
+	for n = 0, 160 do
+		local p, q = over(n / 160), under(n / 160)
+		local i, j =
+			math.clamp(p.X / long * MANY, 0, MANY) // 1 + 1, math.clamp(q.X / long * MANY, 0, MANY) // 1 + 1
+		highs[i] = math.max(highs[i], p.Y)
+		lows[j] = math.min(lows[j], q.Y)
+	end
+	for i = 2, MANY + 1 do
+		highs[i] = if highs[i] == -9 then highs[i - 1] else highs[i]
+		lows[i] = if lows[i] == 9 then lows[i - 1] else lows[i]
+	end
+	local function rim(a: number, b: number): number
+		local at = math.clamp(a / long * MANY, 0, MANY - 0.001)
+		local i, t = at // 1 + 1, at % 1
+		local high = highs[i] + (highs[i + 1] - highs[i]) * t
+		local low = lows[i] + (lows[i + 1] - lows[i]) * t
+		return math.min((high - b) * 0.92, (b - low) * 0.86, (long - a) * 1.1)
+	end
 	local ax, ay, az, bx, by, bz = A.X, A.Y, A.Z, B.X, B.Y, B.Z
 	local rx, ry, rz = root.X, root.Y, root.Z
 	local function flat(x: number, y: number, z: number): (number, number)
@@ -157,7 +178,7 @@ function Panel.put(w: Any, o: Any): (any, any)
 		tones = o.tones,
 		after = if o.paint
 			then function(shape)
-				o.paint(shape, flat)
+				o.paint(shape, flat, rim)
 			end
 			else nil,
 	})

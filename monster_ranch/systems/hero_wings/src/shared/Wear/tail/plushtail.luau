@@ -5,15 +5,16 @@
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Sweep = require(Build.Sweep)
+local Tint = require(Build.Tint)
 
 local V = Vector3.new
 
 local PATH = {
 	V(0, 1.5, 0.42),
-	V(0, 1.16, 0.88),
-	V(0, 0.84, 1.4),
-	V(0, 0.76, 1.94),
-	V(0, 0.93, 2.42),
+	V(0.05, 1.16, 0.88),
+	V(0.2, 0.84, 1.38),
+	V(0.46, 0.78, 1.86),
+	V(0.72, 1.06, 2.22),
 }
 local WIDE = { 0.56, 0.58, 0.47, 0.34, 0.24 }
 local PLATES = { { 0.25, 0.44, 0.31 }, { 0.52, 0.35, 0.25 }, { 0.75, 0.25, 0.18 } } -- share, height, half its width
@@ -27,6 +28,7 @@ return {
 	channels = { "main", "accent" },
 	make = function(w)
 		local c, Move = w.colours, w.Move
+		Tint.paint(w)
 		local points = { PATH[1], PATH[2], PATH[3], PATH[4], PATH[5] + V(0, 0.12, 0.2) }
 		local chain = w:Chain({
 			name = "plush",
@@ -43,7 +45,7 @@ return {
 				local side = Move.spring(own, "side", math.clamp(-s.turn * 0.12, -16, 16), 8 - i, 0.25, dt)
 				local drop = Move.spring(own, "drop", math.clamp(s.jolt.Y * 0.07, -12, 14), 9 - i, 0.18, dt)
 				if i == 1 then
-					local tilt = Move.spring(own, "tilt", flat * (22 - 30 * dive), 7, 0.45, dt)
+					local tilt = Move.spring(own, "tilt", flat * (22 + 38 * dive), 7, 0.45, dt)
 					return Move.turn(tilt - 0.4 * drop + 5 * stroke, wag * 0.8 + side, 0)
 				end
 				return Move.turn(10 * stroke - 0.7 * drop + 7 * flat, wag * (1 - 0.5 * flat) + side, 0)
@@ -104,12 +106,19 @@ return {
 					wide = { half * 0.92, half, half * 0.9, half * 0.6 },
 					deep = { half * 0.86, half * 0.84, half * 0.6, half * 0.28 },
 					out = along,
-					sides = if w.far then 6 else 11,
-					rings = if w.far then 4 else 7,
+					sides = if w.far then 7 else 13,
+					rings = if w.far then 5 else 7,
 					ends = { 0, 1 },
 					colour = c.accent,
 				}),
-				{ name = "plate", finish = "matt", bind = where, far = true }
+				{
+					name = "plate",
+					finish = "matt",
+					thin = if w.far then false else 0.4,
+					tones = { level = -0.12, depth = 0.7 },
+					bind = where,
+					far = true,
+				}
 			)
 			if not w.far then
 				-- The line where it stands on the fleece: ink of its own, it follows the round of the tail.

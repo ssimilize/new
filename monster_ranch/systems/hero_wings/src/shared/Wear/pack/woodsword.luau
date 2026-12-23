@@ -3,16 +3,20 @@
 	Calm Blade: a wooden practice sword across the back of the belt, tied with two cords. It never leaves its cords; it only
 	knocks against her when she lands.
 ]]
-local Sweep = require(script.Parent.Parent.Parent.Build.Sweep)
+local Build = script.Parent.Parent.Parent.Build
+local Near = require(Build.Near)
+local Sweep = require(Build.Sweep)
+local Tint = require(Build.Tint)
 
 local V = Vector3.new
 
+-- Its grip is at her left hip, the point looks out behind her right one.
 local PATH = {
-	V(1.34, 1.42, 0.62),
-	V(0.8, 1.6, 0.76),
-	V(0, 1.68, 0.8),
-	V(-0.8, 1.58, 0.78),
-	V(-1.36, 1.38, 0.68),
+	V(1.42, 1.24, 1.16),
+	V(0.86, 1.5, 0.98),
+	V(0.1, 1.68, 0.8),
+	V(-0.72, 1.66, 0.7),
+	V(-1.36, 1.52, 0.56),
 }
 
 return {
@@ -24,6 +28,7 @@ return {
 	channels = { "metal", "second" },
 	make = function(w)
 		local c, Move, mix = w.colours, w.Move, w.Shape.Colour.mix
+		Tint.paint(w)
 		local wood = mix(c.metal, 0xD98A5A, 0.3)
 		local chain = w:Chain({
 			name = "sword",
@@ -57,22 +62,41 @@ return {
 				bind = own,
 				far = true,
 				after = function(shape)
-					-- The grain, and the end one holds is a little darker.
-					w.Cut.split(shape, function(x, y)
-						local wave = 0.05 * math.sin(x * 3.1 + 0.7)
-						return 0.011 - math.abs(y - (1.68 - 0.155 * x * x) - wave - 0.012)
+					local along = Near.line(PATH, 8, Vector3.zAxis)
+					-- The grain, long soft strokes.
+					w.Cut.split(shape, function(x, y, z)
+						local _, t, across = along(x, y, z)
+						return 0.011 - math.abs(across - 0.03 * math.sin(t * 19) - 0.02)
 					end, mix(wood, c.metal, 0.75))
-					w.Cut.split(shape, function(x)
-						return x - 0.98
-					end, mix(wood, c.metal, 0.7))
+					-- The grip: cloth wound round it crosswise, and a ring of dark wood before the blade.
+					w.Cut.split(shape, function(x, y, z)
+						local _, t = along(x, y, z)
+						return (t - 0.72) * 2.9
+					end, c.second)
+					w.Cut.split(shape, function(x, y, z)
+						local _, t, across = along(x, y, z)
+						local s = t * 24
+						local cross = math.min(
+							math.abs((s + across * 4) % 1 - 0.5),
+							math.abs((s - across * 4) % 1 - 0.5)
+						)
+						return math.min((t - 0.74) * 2.9, (0.085 - cross) * 0.12)
+					end, mix(c.second, c.metal, 0.7))
+					w.Cut.split(shape, function(x, y, z)
+						local _, t = along(x, y, z)
+						return 0.035 - math.abs(t - 0.715) * 2.9
+					end, c.metal)
 				end,
 			}
 		)
 		for side = 1, -1, -2 do
-			local at = PATH[2]:Lerp(PATH[4], if side > 0 then 0.17 else 0.83) + V(0, 0.035, 0)
+			local at = if side > 0
+				then PATH[2]:Lerp(PATH[3], 0.4) + V(0, 0.03, 0)
+				else PATH[3]:Lerp(PATH[4], 0.55) + V(0, 0.015, 0)
+			local lean = (PATH[4] - PATH[2]).Unit * 0.11 + V(0, 0.012 * side, 0)
 			w:Put(
 				Sweep.make({
-					path = { at + V(0.12, -0.008 * side, 0), at, at + V(-0.12, -0.008 * side, 0) },
+					path = { at - lean, at, at + lean },
 					wide = { 0.135, 0.15, 0.135 },
 					deep = { 0.105, 0.12, 0.105 },
 					square = 2.6,
@@ -86,7 +110,6 @@ return {
 					name = "cord",
 					finish = "matt",
 					bind = own,
-					far = true,
 					after = function(shape)
 						-- Three turns of the cord.
 						w.Cut.split(shape, function(x)

@@ -29,4 +29,12 @@ function Tint.seen(colour: number, ground: number, least: number?): number
 	return to
 end
 
+-- Tails, packs and capes are not on the kit's list of what is painted (Wear, SHEETS). A piece that calls this first gets its
+-- shade and prints from the picture of the wings: round things have no corners in their shade then.
+function Tint.paint(w: any)
+	if w.sheet == nil and not w.far then
+		w.sheet, w.Cut = "wings", w.Cut.record
+	end
+end
+
 return Tint

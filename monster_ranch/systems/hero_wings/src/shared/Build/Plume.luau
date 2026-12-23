@@ -4,6 +4,7 @@
 
 		Plume.put(w, {
 			name      of the chain               root = Vector3, on her right side
+			chains    those of another Plume.put: this one hangs on them (a second layer of feathers); sunk = studs away from `face`
 			feathers  { { from, tip = Vector3, wide = half width, bend = studs it bows up }, ... }     the leading one first
 			face      Vector3: where the wing looks to (default: away from her back, a little to the side)
 			inner, outer = colours: of the root and of the ends;   edge = 0.55 of the way they meet, in a round lobe
@@ -17,6 +18,7 @@
 ]]
 local Build = script.Parent
 local Near = require(Build.Near)
+local Puff = require(Build.Puff)
 local Sweep = require(Build.Sweep)
 
 type Any = any
@@ -71,8 +73,8 @@ function Plume.put(w: Any, o: Any): Any
 	local few = w.far
 	local lead = o.feathers[1]
 	local half = root:Lerp(lead.tip, 0.45)
-	local chains = {}
-	for side = 1, -1, -2 do
+	local chains = o.chains or {}
+	for side = 1, if o.chains then 2 else -1, -2 do
 		local flip = V(side, 1, 1)
 		chains[side] = w:Chain({
 			name = o.name,
@@ -83,7 +85,10 @@ function Plume.put(w: Any, o: Any): Any
 			move = o.move,
 		})
 	end
-	local reach = (lead.tip - root).Magnitude
+	local reach = o.reach or (lead.tip - root).Magnitude
+	if o.bare then
+		return chains
+	end
 	local shade = w.Cut.shade
 	for n, one in o.feathers do
 		local from: Vector3, tip: Vector3 = one.from, one.tip
@@ -95,14 +100,16 @@ function Plume.put(w: Any, o: Any): Any
 		local turned = if aside:Dot(way:Cross(face)) > 0 then 1 else -1
 		local normal = way:Cross(aside).Unit
 		normal = if normal:Dot(face) < 0 then -normal else normal
-		local lift = face * ((n - 1) * -(if few then 0.075 else o.step or 0.045))
+		local lift = face * ((n - 1) * -(if few then 0.075 else o.step or 0.045) - (o.sunk or 0))
 		local bow = one.bend or 0.08
-		local path = {
-			from + lift,
-			from + way * 0.36 + aside * bow + lift,
-			from + way * 0.72 + aside * bow * 0.9 + lift,
-			tip + lift,
-		}
+		local path = if one.path
+			then { one.path[1] + lift, one.path[2] + lift, one.path[3] + lift, one.path[4] + lift }
+			else {
+				from + lift,
+				from + way * 0.36 + aside * bow + lift,
+				from + way * 0.72 + aside * bow * 0.9 + lift,
+				tip + lift,
+			}
 		local wide = one.wide
 		local shape = Sweep.make({
 			path = path,
@@ -111,7 +118,7 @@ function Plume.put(w: Any, o: Any): Any
 			out = face,
 			sides = if few then 4 else o.sides or 8,
 			rings = if few then 4 else o.rings or 7,
-			ends = { 0, if few then 0.6 else 1 },
+			ends = { 0, 1 },
 			colour = outer,
 		})
 		local near = Near.line(path, 7, face)
@@ -155,6 +162,153 @@ function Plume.put(w: Any, o: Any): Any
 				to[1], to[2], to[3], to[4] = bones[1], 1 - own, bones[2], own
 				return 2
 			end,
+		})
+	end
+	return chains
+end
+
+-- A whole wing as one draws it: long feathers side by side, their ends in steps along the lower edge, and short ones over
+-- their roots, on both sides. It is laid out as seen from the front and then swept back in a bow, so that hair lies over it.
+--		o = { name, from, to = { x, y } root and tip as seen from the front, long, short = colours, first = colour of the inner
+--		half of the leading feather, wide = 1, sweep = 0.4, z = 0.62, move }
+local ENDS = { { 1, 0 }, { 0.92, -0.1 }, { 0.8, -0.185 }, { 0.655, -0.245 }, { 0.49, -0.27 } }
+local SHORT = { { 0.73, -0.035 }, { 0.63, -0.125 }, { 0.48, -0.195 } }
+function Plume.wing(w: Any, o: Any): Any
+	local x0, y0 = o.from[1], o.from[2]
+	local dx, dy = o.to[1] - x0, o.to[2] - y0
+	local long = math.sqrt(dx * dx + dy * dy)
+	local z0, sweep = o.z or 0.62, o.sweep or 0.4
+	-- a = share of the way to the tip, b = share of its length towards the leading edge
+	local function put(a: number, b: number): Vector3
+		local x, y = x0 + dx * a - dy * b, y0 + dy * a + dx * b
+		return V(x, y, z0 + sweep * math.max(0, x - 0.35) ^ 1.5)
+	end
+	local function row(ends: any, bow: number, wide: number, foot: number): any
+		local list = {}
+		for n, one in ends do
+			local a, b = one[1], one[2]
+			local a0, b0 = foot, -0.03 * (n - 1)
+			local up = bow * (1 - 0.13 * (n - 1))
+			local path = {
+				put(a0, b0),
+				put(a0 + (a - a0) * 0.36, b0 + (b - b0) * 0.3 + up),
+				put(a0 + (a - a0) * 0.72, b0 + (b - b0) * 0.68 + up * 0.85),
+				put(a, b),
+			}
+			list[n] = {
+				from = path[1],
+				tip = path[4],
+				path = path,
+				wide = wide * (1 - 0.05 * (n - 1)) * long,
+				blunt = if n == 1 then 0.3 else 0.5,
+			}
+		end
+		return list
+	end
+	local wide = o.wide or 1
+	local main = row(ENDS, 0.085, 0.081 * wide, 0.06)
+	for n, one in main do
+		one.edge = if n == 1 and o.first then 0.66 else 0.3
+	end
+	local face = (o.face or V(-0.6, 0.1, 1)).Unit
+	local chains = Plume.put(w, {
+		name = o.name,
+		root = put(0, 0),
+		face = face,
+		feathers = main,
+		inner = o.first or o.long,
+		outer = o.long,
+		step = 0.03,
+		deep = 0.06,
+		sides = 6,
+		rings = 6,
+		move = o.move,
+		bare = w.far,
+	})
+	if w.far then
+		-- From afar single feathers are needles: there a wing is one sheet with a wavy edge, and a pale one on it.
+		local origin, along, up = put(0, 0), put(1, 0), put(0.6, 0.4)
+		local X = (along - origin).Unit
+		local Z = X:Cross(up - origin).Unit
+		local Y = Z:Cross(X)
+		local real = (along - origin).Magnitude
+		local frame = CFrame.fromMatrix(origin, X, Y, Z)
+		local function sheet(line: any, deep: number, middle: any, colour: number, name: string, ink: any)
+			-- Drawn along the top and back below: turned round, as the kit wants it.
+			local round = {}
+			for n, p in line do
+				round[#line + 1 - n] = { p[1] * real, p[2] * real }
+			end
+			w:Put(
+				Puff.at(
+					Puff.make({
+						line = round,
+						deep = deep,
+						rim = 1,
+						steps = {},
+						middle = { middle[1] * real, middle[2] * real },
+						colour = colour,
+					}),
+					frame
+				),
+				{
+					name = name,
+					pair = true,
+					finish = "matt",
+					far = true,
+					thin = false,
+					line = ink,
+					bind = function(x, y, z, to)
+						local bones = chains[if x > 0 then 1 else -1].bones
+						local own = w.Bind.soft(0.22, 0.68, (V(math.abs(x), y, z) - origin).Magnitude / real)
+						to[1], to[2], to[3], to[4] = bones[1], 1 - own, bones[2], own
+						return 2
+					end,
+				}
+			)
+		end
+		local edge = { { 0, 0.05 }, { 0.36, 0.13 }, { 0.72, 0.125 }, { 0.95, 0.06 } }
+		for n, one in ENDS do
+			-- Each end is round; between two of them the edge goes in a little.
+			table.insert(edge, { one[1] + 0.02, one[2] + 0.015 })
+			table.insert(edge, { one[1] - 0.03, one[2] - 0.055 })
+			table.insert(edge, { one[1] - (if n == #ENDS then 0.13 else 0.11), one[2] - 0.055 })
+		end
+		table.insert(edge, { 0.05, -0.1 })
+		sheet(edge, 0.09, { 0.45, -0.06 }, o.long, "wing", 0.02)
+		local pale = { { 0.02, 0.03 }, { 0.36, 0.1 }, { 0.62, 0.085 }, { 0.76, 0.02 } }
+		if o.first then
+			pale[3], pale[4] = { 0.7, 0.1 }, { 0.84, 0.05 }
+		end
+		for _, p in
+			{
+				{ 0.72, -0.07 },
+				{ 0.62, -0.08 },
+				{ 0.62, -0.16 },
+				{ 0.5, -0.17 },
+				{ 0.46, -0.24 },
+				{ 0.3, -0.2 },
+				{ 0.05, -0.07 },
+			}
+		do
+			table.insert(pale, p)
+		end
+		sheet(pale, 0.13, { 0.4, -0.03 }, o.short, "pale", false)
+	else
+		Plume.put(w, {
+			name = o.name,
+			chains = chains,
+			root = put(0, 0),
+			reach = long,
+			face = face,
+			feathers = row(SHORT, 0.075, 0.086 * wide, 0.03),
+			inner = o.short,
+			outer = o.short,
+			step = 0.02,
+			sunk = 0.04,
+			deep = 0.125,
+			sides = 6,
+			rings = 5,
 		})
 	end
 	return chains

@@ -5,17 +5,18 @@
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Sweep = require(Build.Sweep)
+local Tint = require(Build.Tint)
 
 local V = Vector3.new
 
 local PATH = {
-	V(0, 1.86, 0.46),
-	V(0, 1.78, 0.78),
-	V(-0.05, 1.5, 1.08),
-	V(-0.14, 1.14, 1.24),
-	V(-0.2, 0.86, 1.3),
+	V(0, 1.82, 0.46),
+	V(-0.06, 1.7, 0.82),
+	V(-0.3, 1.38, 1.04),
+	V(-0.56, 1.06, 1.1),
+	V(-0.68, 0.84, 1.1),
 }
-local PLUG = V(-0.21, 0.7, 1.31)
+local PLUG = V(-0.7, 0.62, 1.1)
 
 return {
 	id = "plug",
@@ -23,10 +24,13 @@ return {
 	name = "Unplugged",
 	set = "streamcat",
 	tier = 2,
-	channels = { "metal", "main", "second" },
+	channels = { "metal", "main", "second", "accent" },
 	make = function(w)
 		local c, Move = w.colours, w.Move
-		local points = { PATH[1], PATH[2], PATH[3], PATH[4], PATH[5], PLUG - V(0.02, 0.5, 0) }
+		Tint.paint(w)
+		-- A dark plug on dark trousers would be gone.
+		local body = if Tint.bright(c.main) < 0.2 then c.accent else c.main
+		local points = { PATH[1], PATH[2], PATH[3], PATH[4], PATH[5], PLUG - V(0.02, 0.4, 0) }
 		local chain = w:Chain({
 			name = "cable",
 			kind = "own",
@@ -61,9 +65,9 @@ return {
 		w:Put(
 			Sweep.make({
 				path = PATH,
-				wide = 0.075,
+				wide = if w.far then 0.09 else 0.066,
 				sides = if w.far then 4 else 8,
-				rings = if w.far then 5 else 13,
+				rings = if w.far then 7 else 13,
 				ends = { 1, 0 },
 				colour = c.metal,
 			}),
@@ -73,22 +77,22 @@ return {
 		-- The plug: a round body, a flat face below, a grip ring.
 		w:Put(
 			w.Loft.make({
-				{ PLUG.Y - 0.2, 0.19, 0.19, 0.19, PLUG.X, PLUG.Z },
-				{ PLUG.Y - 0.13, 0.24, 0.24, 0.24, PLUG.X, PLUG.Z },
-				{ PLUG.Y, 0.26, 0.26, 0.26, PLUG.X, PLUG.Z },
-				{ PLUG.Y + 0.12, 0.22, 0.22, 0.22, PLUG.X, PLUG.Z },
-				{ PLUG.Y + 0.21, 0.13, 0.13, 0.13, PLUG.X, PLUG.Z },
-				{ PLUG.Y + 0.27, 0.09, 0.09, 0.09, PLUG.X, PLUG.Z },
-			}, { sides = if w.far then 7 else 14, colour = c.main, crisp = 60 }),
+				{ PLUG.Y - 0.15, 0.25, 0.25, 0.25, PLUG.X, PLUG.Z },
+				{ PLUG.Y - 0.1, 0.275, 0.275, 0.275, PLUG.X, PLUG.Z },
+				{ PLUG.Y + 0.02, 0.265, 0.265, 0.265, PLUG.X, PLUG.Z },
+				{ PLUG.Y + 0.13, 0.215, 0.215, 0.215, PLUG.X, PLUG.Z },
+				{ PLUG.Y + 0.2, 0.13, 0.13, 0.13, PLUG.X, PLUG.Z },
+				{ PLUG.Y + 0.29, 0.1, 0.1, 0.1, PLUG.X, PLUG.Z },
+			}, { sides = if w.far then 7 else 14, colour = body, crisp = 50 }),
 			{ name = "plug", finish = "satin", bind = last, far = true }
 		)
 		for side = 1, -1, -2 do
-			local at = PLUG + V(0.09 * side, -0.17, 0)
+			local at = PLUG + V(0.1 * side, -0.13, 0)
 			w:Put(
 				Sweep.make({
-					path = { at, at - V(0, 0.26, 0) },
-					wide = 0.045,
-					deep = 0.032,
+					path = { at, at - V(0, 0.33, 0) },
+					wide = 0.05,
+					deep = 0.036,
 					sides = if w.far then 4 else 7,
 					rings = 4,
 					ends = { 0, 1 },

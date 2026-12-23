@@ -32,9 +32,9 @@ local PLAIN = {
 }
 -- where, height of a pixel, thickness; and in the flight
 local PLACES = {
-	{ V(1.88, 3.02, 0.96), 0.076, 0.3, V(2.45, 0.35, 1.3) },
-	{ V(1.68, 2.1, 0.9), 0.051, 0.22, V(2.2, 0.2, 0.08) },
-	{ V(1.62, 1.5, 0.84), 0.031, 0.15, V(1.72, 0.1, -0.72) },
+	{ V(1.88, 3.02, 0.96), 0.07, 0.6, V(2.45, 0.35, 1.3) },
+	{ V(1.68, 2.1, 0.9), 0.049, 0.42, V(2.2, 0.2, 0.08) },
+	{ V(1.62, 1.5, 0.84), 0.032, 0.27, V(1.72, 0.1, -0.72) },
 }
 
 return {
@@ -95,7 +95,7 @@ return {
 						* Move.turn(tilt, 0, 0)
 						* Move.turn(
 							0,
-							sway + k * (32 - 22 * flat),
+							sway + k * 12 * (1 - 0.4 * flat),
 							k * (3 * math.sin(t * 1.1 + i) + 10 * stroke)
 						)
 				end,
@@ -106,7 +106,15 @@ return {
 		for n, one in PLACES do
 			local at, size, thick = one[1], one[2], one[3]
 			local shape = w.Shape.new()
-			-- One block for every run of pixels: the rim a little thinner than what it holds.
+			-- One block for every run of pixels: the rim a little thinner than what it holds. A row is as deep as half its
+			-- width: so it is a heart from the side as well, and never a card.
+			local function depth(row: number): number
+				local many = 0
+				for x = 1, wide do
+					many += if string.sub(HEART[row], x, x) == "." then 0 else 1
+				end
+				return 0.3 + 0.7 * many / wide
+			end
 			local function run(letter: string, group: string, deep: number)
 				for row = 1, high do
 					local line, x = HEART[row], 1
@@ -117,7 +125,9 @@ return {
 								x += 1
 							end
 							shape:Add(
-								w.Shape.box(V((x - from + 1) * size, size, deep)):Paint(COLOURS[letter]),
+								w.Shape
+									.box(V((x - from + 1) * size, size, deep * depth(row)))
+									:Paint(COLOURS[letter]),
 								CFrame.new(
 									at
 										+ V(
@@ -141,7 +151,7 @@ return {
 				end
 				run("x", "x", thick * 0.92)
 			else
-				run("o", "oxhd", thick * 0.62)
+				run("o", "oxhd", thick * 0.7)
 				run("x", "xh", thick * 0.92)
 				run("d", "d", thick * 0.92)
 				run("h", "h", thick)

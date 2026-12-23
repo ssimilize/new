@@ -7,15 +7,16 @@
 local Build = script.Parent.Parent.Parent.Build
 local Near = require(Build.Near)
 local Sweep = require(Build.Sweep)
+local Tint = require(Build.Tint)
 
 local V = Vector3.new
 
 local JOINT = V(0.78, 2.78, 0.82)
 -- foot and end of each, standing; fly = where it points in the flight, dive = in a dive
 local JETS = {
-	{ V(0.9, 2.98, 0.92), V(2.14, 3.48, 1.56), V(0.95, -0.42, 0.85), V(0.42, -1, 0.42) },
-	{ V(0.92, 2.76, 0.96), V(2.12, 2.74, 1.66), V(1.15, -0.45, 0.12), V(0.5, -1, 0.05) },
-	{ V(0.86, 2.55, 0.92), V(1.82, 2.04, 1.5), V(0.9, -0.5, -0.55), V(0.36, -1, -0.3) },
+	{ V(0.92, 3.0, 0.92), V(2.16, 3.72, 1.6), V(0.72, -0.86, 0.62), V(0.16, -1, 0.3) },
+	{ V(0.96, 2.78, 0.96), V(2.26, 2.92, 1.74), V(0.95, -0.9, 0.1), V(0.24, -1, 0.02) },
+	{ V(0.9, 2.56, 0.92), V(1.98, 2.02, 1.58), V(0.68, -0.94, -0.42), V(0.14, -1, -0.24) },
 }
 
 return {
@@ -28,6 +29,10 @@ return {
 	make = function(w)
 		local c, Move, INDEX = w.colours, w.Move, w.Figure.INDEX
 		local few = w.far
+		-- On a black machine the end of each tube needs another tone than the tube.
+		local plum = if math.abs(Tint.bright(c.main) - Tint.bright(c.second)) < 0.12
+			then w.Shape.Colour.mix(c.second, c.accent, 0.6)
+			else c.second
 		local chains = {}
 		for side = 1, -1, -2 do
 			local flip = V(side, 1, 1)
@@ -65,7 +70,7 @@ return {
 						-- The light: it hides in the tube, and comes out as far as it burns.
 						local burn = Move.beat(s.phase - 0.3 * n) * strong
 						local flicker = 0.05 * Move.wave(t * 9, n * 2 + k)
-						local goal = flat * (0.4 + 0.3 * math.max(0, burn) + 0.42 * dive + flicker)
+						local goal = flat * (0.72 + 0.42 * math.max(0, burn) + 0.4 * dive + flicker)
 						local far = Move.spring(own, i, goal, 20, 0.7, dt)
 						return CFrame.new(way * V(k, 1, 1) * math.max(0, far))
 					end
@@ -150,13 +155,14 @@ return {
 		)
 		w:Put(
 			w.Shape.new():Add(
-				w.Shape.ball(0.21, if few then 1 else 2):Paint(c.second),
-				CFrame.new(JOINT + V(0.02, 0, 0.04))
+				w.Shape.ball(0.27, if few then 1 else 2):Paint(c.second),
+				CFrame.new(JOINT + V(0.04, 0, 0.06))
 			),
 			{
 				name = "joint",
 				pair = true,
 				finish = "satin",
+				far = true,
 				bind = function(x, _, _, to)
 					to[1], to[2] = chains[if x > 0 then 1 else -1].bones[1], 1
 					return 1
@@ -180,7 +186,7 @@ return {
 			w:Put(
 				Sweep.make({
 					path = { foot, foot:Lerp(tip, 0.5), tip },
-					wide = { 0.1, 0.19, 0.245, 0.265, 0.25 },
+					wide = { 0.075, 0.145, 0.19, 0.215, 0.215 },
 					sides = if few then 6 else 13,
 					rings = if few then 4 else 8,
 					ends = { if few then 0 else 1, 0 },
@@ -198,27 +204,27 @@ return {
 							local p = V(math.abs(x), y, z)
 							local _, t = near(p.X, p.Y, p.Z)
 							local high = (p - foot - way * t * long):Dot(face)
-							return math.max((t - 0.66) * long + high * 1.15, -high - 0.14)
-						end, c.second)
+							return math.max((t - 0.68) * long + high * 1.3, -high - 0.1)
+						end, plum)
 					end,
 				}
 			)
 			w:Put(
 				Sweep.make({
-					path = { tip - way * 0.05, tip + way * 0.045 },
-					wide = { 0.245, 0.25 },
+					path = { tip - way * 0.06, tip + way * 0.05 },
+					wide = { 0.225, 0.235 },
 					sides = if few then 6 else 13,
 					rings = 2,
-					ends = { 0, 0.5 },
-					colour = c.metal,
+					ends = { 0, 0.12 },
+					colour = plum,
 				}),
 				{ name = "ring", pair = true, finish = "satin", bind = on(n * 2), far = true }
 			)
 			-- The light in the nozzle, a little dome: one sees it from the front as well.
 			w:Put(
 				Sweep.make({
-					path = { tip - way * 0.05, tip + way * 0.22 },
-					wide = { 0.2, 0.2 },
+					path = { tip - way * 0.02, tip + way * 0.17 },
+					wide = { 0.185, 0.185 },
 					sides = if few then 6 else 10,
 					rings = if few then 3 else 5,
 					ends = { 0, 1 },
@@ -231,8 +237,8 @@ return {
 			-- And what it burns: standing it is inside the tube.
 			w:Put(
 				Sweep.make({
-					path = { tip - way * 0.62, tip - way * 0.3, tip + way * 0.02 },
-					wide = { 0.13, 0.15, 0.12, 0.05, 0 },
+					path = { tip - way * 1.12, tip - way * 0.55, tip + way * 0.02 },
+					wide = { 0.1, 0.15, 0.13, 0.065, 0 },
 					sides = if few then 5 else 9,
 					rings = if few then 3 else 7,
 					ends = { 0, 0 },

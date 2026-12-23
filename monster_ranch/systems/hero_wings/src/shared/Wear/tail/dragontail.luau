@@ -54,7 +54,9 @@ return {
 				local rudder = Move.spring(own, "rudder", math.clamp(-s.turn * 0.1, -16, 16), 9 - i, 0.4, dt)
 				local drop = Move.spring(own, "drop", math.clamp(s.jolt.Y * 0.05, -9, 12), 10 - i, 0.3, dt)
 				if i == 1 then
-					local tilt = Move.spring(own, "tilt", flat * (24 - 14 * dive), 8, 0.55, dt)
+					-- Falling or jumping it goes up, out of the way of her shoes; in a dive it streams behind them.
+					local loose = math.clamp(s.air.Y / 14, 0, 1) * (1 - flat)
+					local tilt = Move.spring(own, "tilt", flat * (24 + 32 * dive) - 34 * loose, 8, 0.55, dt)
 					return Move.turn(tilt, 0, 0)
 						* Move.turn(-0.6 * drop, swing * 0.8, 8 * stroke + rudder - 14 * flat)
 				end
@@ -69,8 +71,8 @@ return {
 		local shape, line = Sweep.make({
 			path = PATH,
 			wide = { 0.27, 0.34, 0.35, 0.31, 0.24, 0.16, 0.08 },
-			sides = if w.far then 6 else 11,
-			rings = if w.far then 7 else 15,
+			sides = if w.far then 8 else 11,
+			rings = if w.far then 9 else 15,
 			ends = { 1, 1 },
 			colour = c.main,
 		})

@@ -13,7 +13,7 @@ local WINGS = {
 	{
 		name = "fore",
 		root = V(0.26, 2.9, 0.84),
-		way = V(2.24, 0.72, 0.94),
+		way = V(2.2, 0.7, 1.4),
 		top = { { 0, 0.01 }, { 0.62, 0.44 }, { 1.32, 0.62 }, { 2.06, 0.5 }, { 2.52, 0.24 } },
 		bottom = { { 0, -0.01 }, { 0.6, -0.42 }, { 1.32, -0.68 }, { 2.04, -0.56 }, { 2.52, 0.24 } },
 		eye = { 1.86, 0.02, 0.28, 0.14 },
@@ -23,7 +23,7 @@ local WINGS = {
 	{
 		name = "hind",
 		root = V(0.26, 2.62, 0.82),
-		way = V(1.85, -0.62, 0.86),
+		way = V(1.8, -0.6, 1.14),
 		top = { { 0, 0.01 }, { 0.5, 0.33 }, { 1.1, 0.46 }, { 1.72, 0.32 }, { 2.05, 0.02 } },
 		bottom = { { 0, -0.01 }, { 0.5, -0.32 }, { 1.12, -0.47 }, { 1.72, -0.34 }, { 2.05, 0.02 } },
 		eye = { 1.5, 0, 0.215, 0.1 },
@@ -59,11 +59,11 @@ return {
 				cells = { 10, 4 },
 				-- The candle stands near the root: there the paper is brightest, at the frame it is warm.
 				colour = function(a, b)
-					local far = sqrt((a - 1.1) ^ 2 + (b * 1.7) ^ 2)
+					local far = sqrt((a - 0.8) ^ 2 + (b * 1.4) ^ 2)
 					return mix(
 						mix(c.accent, 0xFFFFFF, 0.35),
-						mix(c.accent, c.glow, 0.7),
-						soft(0.25, 1.25, far)
+						mix(c.accent, c.glow, 0.45),
+						soft(0.3, 1.7, far)
 					)
 				end,
 				paint = function(shape, flat)

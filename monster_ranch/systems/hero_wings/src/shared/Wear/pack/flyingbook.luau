@@ -6,10 +6,11 @@
 local Build = script.Parent.Parent.Parent.Build
 local Leaf = require(Build.Leaf)
 local Puff = require(Build.Puff)
+local Tint = require(Build.Tint)
 
 local V = Vector3.new
 
-local MIDDLE = V(-1.2, 2.72, -0.86)
+local MIDDLE = V(-1.34, 2.74, -1.1)
 -- It looks at her face, a little up.
 local LOOK = CFrame.lookAt(Vector3.zero, V(-0.36, -0.5, -0.8), Vector3.yAxis)
 local WIDE, HIGH, OPEN = 0.46, 0.33, 24 -- half the open width, half the height, how far each half is lifted
@@ -23,6 +24,7 @@ return {
 	channels = { "metal", "second", "main" },
 	make = function(w)
 		local c, mix, Move = w.colours, w.Shape.Colour.mix, w.Move
+		Tint.paint(w)
 		local X, Y, Z = LOOK.RightVector, LOOK.UpVector, -LOOK.LookVector
 		local function to(x: number, y: number, z: number): Vector3
 			return MIDDLE + X * x + Y * y + Z * z
@@ -37,7 +39,7 @@ return {
 			name = "book",
 			kind = "own",
 			above = "waist",
-			points = { MIDDLE, to(0.001, 0, 0), to(-0.001, 0, 0), to(0, 0, 0.1), to(0.4, 0, 0) },
+			points = { MIDDLE, to(0.001, 0, 0), to(-0.001, 0, 0), to(0, 0, 0.15), to(0.4, 0, 0) },
 			from = { 0, 1, 1, 1 },
 			move = function(i: number, s: any): CFrame
 				local own, dt, flat, t = s.own, s.dt, s.flat, s.time
@@ -45,7 +47,7 @@ return {
 				local stroke = Move.beat(s.phase * 1 - 0.4) * strong
 				if i == 1 then
 					local bob = 0.07 * math.sin(t * 1.7) * (1 - flat) + 0.12 * stroke
-					local goal = V(-1.05, 1.55, 1.75) * flat
+					local goal = V(-0.95, 1.55, 2) * flat
 					local at = V(
 						Move.spring(own, 1, goal.X - math.clamp(s.turn * 0.004, -0.3, 0.3), 6, 0.6, dt),
 						Move.spring(own, 2, goal.Y + bob, 7, 0.5, dt),
@@ -119,10 +121,10 @@ return {
 					at = function(u, v)
 						local x = side * (0.012 + u * (WIDE - 0.02))
 						local swell = 0.045 + 0.05 * math.sin(math.pi * math.clamp(u * 1.15 + 0.12, 0, 1))
-						return to(x, (0.5 - v) * 2 * HIGH * side, math.abs(x) * rise + swell)
+						return to(x, (0.5 - v) * 2 * HIGH * side, math.abs(x) * rise + swell + 0.02)
 					end,
 					cells = if w.far then { 2, 1 } else { 6, 1 },
-					thick = 0.075,
+					thick = 0.13,
 					colour = c.second,
 					crisp = 50,
 				}),
@@ -161,7 +163,7 @@ return {
 			w:Put(
 				Leaf.make({
 					at = function(u, v)
-						return to(0.012 + u * (WIDE - 0.05), (0.5 - v) * 1.86 * HIGH, 0.1 + u * WIDE * rise)
+						return to(0.012 + u * (WIDE - 0.05), (0.5 - v) * 1.86 * HIGH, 0.15 + u * WIDE * rise)
 					end,
 					cells = { 2, 1 },
 					thick = 0.012,
