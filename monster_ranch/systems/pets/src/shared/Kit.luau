@@ -38,10 +38,22 @@ return {
 			{ 2.85, 8.4 },
 			{ 3.15, 9.5 },
 		}, { sides = 16, smooth = 2, colour = 0xD9F6FF })
-		return make.Craft.pieces(
-			make.Craft.toon(solid, { unit = 9, seed = 4, strokes = 3 }),
-			{ make.Craft.piece(glass, "SmoothPlastic", { transparency = 0.84 }) }
-		)
+		-- Two strokes of light down the glass: without them an empty jar is a lid that floats in the air.
+		local shine = Shape.new()
+		for _, row in { { 128, 2.4, 6.2, 0.2 }, { 142, 3.6, 5.2, 0.12 }, { 308, 2.6, 6, 0.16 } } do
+			local a = math.rad(row[1])
+			local line = {}
+			for step = 0, 4 do
+				local y = row[2] + (row[3] - row[2]) * step / 4
+				local r = 4.42 - 0.052 * (y - 4) ^ 2
+				line[step + 1] = { r * math.cos(a), y, r * math.sin(a) }
+			end
+			shine:Add(Shape.tube(line, row[4], { sides = 5, smooth = 1, colour = 0xFFFFFF }))
+		end
+		return make.Craft.pieces(make.Craft.toon(solid, { unit = 9, seed = 4, strokes = 3 }), {
+			make.Craft.piece(glass, "SmoothPlastic", { transparency = 0.82 }),
+			make.Craft.piece(shine, "SmoothPlastic"),
+		})
 	end,
 	["toon/jar_heap"] = function(make)
 		local Shape = make.Shape

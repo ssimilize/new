@@ -26,7 +26,7 @@ local WIDE = 7.7
 local PATIENCE = 10 -- seconds an expected payment may take
 local ARCS = { 6, 10, 14 } -- stars in the air, by quality
 local GLOW = Color3.fromRGB(242, 156, 24)
-local DEEP, GLAD = Color3.fromRGB(240, 166, 46), Color3.fromRGB(255, 208, 96) -- between the stars; when it is worth feeding
+local DEEP, GLAD = Color3.fromRGB(255, 168, 14), Color3.fromRGB(255, 204, 74) -- between the stars; when it is worth feeding
 local ROUNDS, APART = 4, 1.45 -- stars that press against the glass, so it is stars in there and not honey
 
 function Jar.new(ctx: any, plot: CFrame, model: any)
