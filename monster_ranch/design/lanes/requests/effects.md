@@ -15,6 +15,20 @@ And for a launch of many: `Stage.Moment("together", middle of the square)` once,
 `Stage.Moment("hatch", egg, { rarity = "common" | "uncommon" | "rare" | "legendary", colour = ... })` is there if you
 want four rungs from one call; your own show may keep what it has.
 
+## Everything small hops when a giant lands: `Stage.Ground` (props, pets-in-game, ranch, seesaw)
+`Stage.Moment("land.giant")` and bangs from 8 t on shake the whole ranch like a snow globe. Whoever owns small things registers them:
+- props (`systems/decor/src/client/World/Troupe.luau`): one line for each piece, `piece.hop = Stage.Ground:Add(...)`; a model that
+  stands still as it is, a piece whose parts are moved every frame with a function(rise, tilt). Call what it returns when the piece goes.
+- pets-in-game (`Critters/init.luau`, `_cue` "step"): for `h > 14` also `stage.Ground:Print(critter.place, h * 0.2, { craft = <world of the
+  ground> })`: a footprint that heals, each craft in its own way. And `Stage.Ground:Add(function(rise, tilt))` for pets under 6 studs, or
+  leave them to `Thump`, which squashes them already.
+- ranch: jars, signs, the clock and so on, `Stage.Ground:Add(model)`.
+
+## props: trails to sell
+`content/Trails.luau` has eighteen, two a world, with a proposal for hearts. On the server
+`ctx:GetSystem("Flight"):RegisterTrail("Wardrobe", function(player) return <id worn> or nil end)` and everybody sees it.
+Pictures for the shop: `python tools/shot.py flight/flight_trails`.
+
 ## sound (core/client/Stage/Sounds.luau)
 The 36 shows and 12 finales use the sounds there are. Own sounds would make each line known with closed eyes:
 `trick.<line>` for the 36 lines (one joke each: the anvil, the can opener, the burp of the black hole ...) and

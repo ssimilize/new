@@ -2,7 +2,7 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local roblox = require("@lune/roblox")
-	local Vector3, Color3, Vector2 = roblox.Vector3, roblox.Color3, roblox.Vector2
+	local Vector3, Color3, Vector2, CFrame = roblox.Vector3, roblox.Color3, roblox.Vector2, roblox.CFrame
 
 	local function client()
 		local h = t.TestKernel.new({ systems = {} })
@@ -353,6 +353,63 @@ return function(t)
 			end
 			c:Advance(14, 1 / 10)
 			expect(#c.world.workspace.StageFx:GetChildren()).toBe(0)
+			expect(problems(c)).toEqual({})
+		end)
+	end)
+
+	describe("The ground under a giant", function()
+		it("everything small hops, in a wave, and stands exactly where it stood", function()
+			local c, Stage = client()
+			local C = CFrame.new
+			local near, far, gone = c.Instance.new("Part"), c.Instance.new("Part"), c.Instance.new("Part")
+			for index, part in { near, far, gone } do
+				part.Anchored = true
+				part.CFrame = C(index * 40 - 30, 2, 0)
+				part.Parent = c.world.workspace
+			end
+			local rises = {}
+			local removes = { Stage.Ground:Add(near), Stage.Ground:Add(far), Stage.Ground:Add(gone) }
+			Stage.Ground:Add(function(rise)
+				table.insert(rises, rise)
+			end)
+			Stage.Moment("land.giant", Vector3.new(0, 0, 0), {})
+			local first, second = nil, nil
+			for frame = 1, 90 do
+				c:Advance(1 / 60, 1 / 60)
+				first = first or near.Position.Y > 2.2 and frame or nil
+				second = second or far.Position.Y > 2.2 and frame or nil
+				if frame == 25 then
+					gone.Parent = nil
+				end
+			end
+			expect(first ~= nil and second ~= nil and second > first).toBe(true)
+			c:Advance(2, 1 / 30)
+			for x, part in { [10] = near, [50] = far } do
+				expect((part.Position - Vector3.new(x, 2, 0)).Magnitude < 1e-4).toBe(true)
+				expect(part.CFrame.UpVector.Y > 0.99999).toBe(true)
+			end
+			expect(#rises > 5 and rises[#rises]).toBe(0)
+			for _, remove in removes do
+				remove()
+			end
+			Stage.Moment("land.giant", Vector3.new(0, 0, 0), {})
+			c:Advance(0.4, 1 / 60)
+			expect(near.Position.Y).toBe(2)
+			expect(problems(c)).toEqual({})
+		end)
+
+		it("feet leave prints that heal; never more than the pool", function()
+			local c, Stage = client()
+			for step = 1, 60 do
+				Stage.Ground:Print(CFrame.new(step, 0, 0), 5, { craft = "moon" })
+				c:Advance(0.1, 1 / 20)
+			end
+			local prints = c.world.workspace.StagePrints
+			expect(#prints:GetChildren() <= 14 * 4).toBe(true)
+			c:Advance(30, 1 / 10)
+			for _, part in prints:GetChildren() do
+				expect(part.Position.Y < -1000).toBe(true)
+			end
 			expect(problems(c)).toEqual({})
 		end)
 	end)

@@ -12,6 +12,7 @@
 		Stage.ToBeat(every?) -> seconds       until the next beat (or eighth: 0.5, bar: 4)
 		Stage.Fx                              :Burst :Wave :Loop :Trail                                       Fx, Effects
 		                                      :Fly :Pop :Flash :Lines :Edge :Confetti                             Screen
+		Stage.Ground                          :Add :Jolt :Print   everything small hops; footprints                Ground
 		Stage.Light                           :Look :Push .deep .Now .Sky                                Light, Looks, Sky
 		Stage.Moment(name, where, options)    sound, effect, lens, held picture and buzz in one: "land.giant",
 		                                      "bang", "legendary" ...                                         Moments
@@ -36,6 +37,7 @@ local Beat = require(script.Beat)
 local Buzz = require(script.Buzz)
 local Camera = require(script.Camera)
 local Fx = require(script.Fx)
+local Ground = require(script.Ground)
 local Light = require(script.Light)
 local Looks = require(script.Looks)
 local Moments = require(script.Moments)
@@ -128,6 +130,9 @@ local function play(row: any, where: any, options: any, skipped: boolean)
 	end
 	if row.confetti then
 		Stage.Fx:Confetti()
+	end
+	if row.jolt then
+		Stage.Ground:Jolt(where, row.jolt)
 	end
 	if row.shake then
 		Stage.Camera:Shake(row.shake, where)
@@ -232,6 +237,7 @@ function Stage.Attach(kernel: any)
 	Stage.Rooms = rooms
 	Stage.Buzz = Buzz(prefs)
 	Stage.Quality = quality
+	Stage.Ground = Ground.new(steps, time.Speed, fx, sound)
 
 	local hud = hudOf(kernel)
 	function Stage.Freeze(seconds: number)
@@ -261,6 +267,7 @@ function Stage.Attach(kernel: any)
 		rooms:Quality(level)
 		fx:Quality(level)
 		screen:Quality(level)
+		Stage.Ground:Quality(level)
 		light:Quality(level)
 	end)
 

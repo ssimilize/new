@@ -96,7 +96,7 @@ local moments: { [string]: any } = {
 			buzz = "heavy",
 			duck = { 0.4, 0.5 },
 		},
-		{ 0.01, shake = 0.75, kick = { fov = 9, roll = 1.5, push = -1 } },
+		{ 0.01, shake = 0.75, kick = { fov = 9, roll = 1.5, push = -1 }, jolt = 0.8 },
 		{ 0.09, sound = "step.giant", volume = 0.7 },
 	},
 	hazard = {
@@ -139,6 +139,7 @@ local moments: { [string]: any } = {
 					row.pitch = if class[1] >= 8000 then 0.85 elseif class[1] == 0 then 1.35 else 1
 					row.volume = if class[1] == 0 then 0.6 else 1
 					row.lines = if class[1] == 0 then 0.35 else 1
+					row.jolt = if class[1] >= 50000 then 1 elseif class[1] >= 8000 then 0.6 else nil
 					row.buzz = if class[1] >= 800 then "heavy" elseif class[1] > 0 then "medium" else "light"
 					more = { 0.02, sound = class[4], volume = 0.8 }
 					break
