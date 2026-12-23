@@ -1,0 +1,24 @@
+# build output
+/build/*
+!/build/.gitkeep
+sourcemap.json
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+
+# rendered preview gallery: the index is kept, and so is gate evidence (reports, logs, screenshots)
+/previews/*
+!/previews/index.html
+!/previews/reports/
+
+# per-system preview output: only preview.json (the system's preview index) is kept
+systems/*/preview/*
+!systems/*/preview/make.luau
+!systems/*/preview/preview.json
+
+# local state
+*.log
+!/previews/reports/*.log
+*.tmp
+__pycache__/

@@ -1,0 +1,14 @@
+{
+  "shipyard": 1,
+  "id": "monster_ranch",
+  "name": "Monster Ranch",
+  "created": "2026-12-23",
+  "milestone": "M0",
+  "layout": "standard",
+  "enforce": "deny",
+  "lanes": {},
+  "roblox": {
+    "universe_id": null,
+    "place_id": null
+  }
+}

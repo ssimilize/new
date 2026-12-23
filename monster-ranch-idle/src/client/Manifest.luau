@@ -2,9 +2,15 @@
 	Client manifest: controllers (always-running client systems) and screens (menus opened
 	by the Router) plugged into the client kernel. Same rule as the server: build it, test
 	it, then add one line here to plug it in.
+
+	A work lane lists its new controllers and screens in a file of its own:
+	ManifestParts/<Lane>.luau returning { Controllers = { … }, Screens = { … } }
+	(see Shared.Kernel.Parts).
 ]]
 
-return {
+local Parts = require(game:GetService("ReplicatedStorage").Shared.Kernel.Parts)
+
+local Manifest = {
 	Controllers = {
 		-- 3.2 · first, so every text any other controller builds is shown translated
 		"Localize",
@@ -169,3 +175,10 @@ return {
 		"Decorate",
 	},
 }
+
+for _, part in Parts.All(script.Parent, "ManifestParts") do
+	Parts.Append(Manifest.Controllers, part.value.Controllers)
+	Parts.Append(Manifest.Screens, part.value.Screens)
+end
+
+return Manifest

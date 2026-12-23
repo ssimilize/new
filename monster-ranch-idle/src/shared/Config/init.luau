@@ -4,9 +4,13 @@
 	Designers edit these tables; systems read them. Nothing in Config may require
 	Roblox services or runtime state. Colours are hex strings so the same data works
 	on the server, the client and in Lune tests.
+
+	A new module needs no line here: every other ModuleScript in this folder is added under
+	its own name (Config.Crafts is Config/Crafts.luau). Only the modules in DIRECT are left
+	out; their readers require them by path.
 ]]
 
-local Config = {
+local Config: { [string]: any } = {
 	Rarities = require(script.Rarities),
 	Elements = require(script.Elements),
 	Species = require(script.Species),
@@ -94,5 +98,22 @@ local Config = {
 	-- R2-ABYSS: Sunken Abyss's descent point and walk-in area (appended block, see RULES)
 	Abyss = require(script.Abyss),
 }
+
+-- Client-only art and staging tables, required where they are used.
+local DIRECT = {
+	BattleStage = true,
+	Cinematics = true,
+	DecorArt = true,
+	PenLife = true,
+	Photo = true,
+	PropMeshes = true,
+	Vfx = true,
+	VfxSprites = true,
+}
+for _, module in script:GetChildren() do
+	if module:IsA("ModuleScript") and Config[module.Name] == nil and not DIRECT[module.Name] then
+		Config[module.Name] = require(module)
+	end
+end
 
 return Config

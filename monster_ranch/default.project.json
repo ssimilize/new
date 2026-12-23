@@ -1,0 +1,47 @@
+{
+	"name": "monster_ranch",
+	"globIgnorePaths": [
+		"**/*.spec.luau"
+	],
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"Packages": {
+				"$path": "packages"
+			},
+			"Content": {
+				"$path": "content"
+			},
+			"Systems": {
+				"$className": "Folder",
+				"CoreLoop": {
+					"$path": "systems/core_loop/src/shared"
+				}
+			}
+		},
+		"ServerScriptService": {
+			"Boot": {
+				"$path": "boot/server"
+			},
+			"Systems": {
+				"$className": "Folder",
+				"CoreLoop": {
+					"$path": "systems/core_loop/src/server"
+				}
+			}
+		},
+		"StarterPlayer": {
+			"StarterPlayerScripts": {
+				"Boot": {
+					"$path": "boot/client"
+				},
+				"Systems": {
+					"$className": "Folder",
+					"CoreLoop": {
+						"$path": "systems/core_loop/src/client"
+					}
+				}
+			}
+		}
+	}
+}

@@ -47,3 +47,6 @@ art/ui/icons/contact.jpg
 
 # The locale report (LOCALE_REPORT=missing.txt lune run tests Locale).
 missing.txt
+
+# Test runner timings (tools/ci/test.py)
+tools/ci/.test_times.json

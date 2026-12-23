@@ -53,6 +53,8 @@
 	an egg EggRefHeight studs tall (the incubator's); Visuals/Vfx scales them with the egg's height.
 ]]
 
+local Parts = require(script.Parent.Parent.Kernel.Parts)
+
 local Vfx = {}
 
 Vfx.RefHeight = 1.5 -- tuned in Studio 2026-09-26: 3.6 left auras too small to read from the play camera
@@ -1966,5 +1968,11 @@ Vfx.Scenery = {
 		},
 	},
 }
+
+-- A work lane adds bursts in Config/VfxParts/<Lane>.luau, returning { [name] = burst } in the
+-- shape of Vfx.Bursts.
+for _, part in Parts.All(script.Parent, "VfxParts") do
+	Parts.Merge(Vfx.Bursts, part.value, "VfxParts." .. part.name)
+end
 
 return Vfx

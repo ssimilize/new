@@ -41,9 +41,21 @@ Locale.Languages = {
 Locale.Choices = { "auto", "en", "es", "pt" }
 
 -- Each catalogue is split into parts (Roblox refuses to set a script's Source past 200,000
--- bytes); the parts are merged on first use. Locale.spec keeps every part under the limit and
--- every key in one part only.
-local CATALOGS = { es = { script.es, script.es2 }, pt = { script.pt, script.pt2 } }
+-- bytes); the parts are merged on first use. A part is any ModuleScript in this folder named
+-- after its language: "es", "es2", or "es_<Lane>" for the strings of one work lane.
+-- Locale.spec keeps every part under the limit and every key in one part only.
+local CATALOGS: { [string]: { ModuleScript } } = { es = {}, pt = {} }
+for _, module in script:GetChildren() do
+	local parts = module:IsA("ModuleScript") and CATALOGS[string.sub(module.Name, 1, 2)]
+	if parts then
+		table.insert(parts, module)
+	end
+end
+for _, parts in CATALOGS do
+	table.sort(parts, function(a, b)
+		return a.Name < b.Name
+	end)
+end
 Locale.Parts = CATALOGS
 local registered: { [string]: { [string]: string } } = {}
 

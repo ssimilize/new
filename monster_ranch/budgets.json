@@ -1,0 +1,22 @@
+{
+	"_note": "Starting defaults, to be tuned per game on a real low-end device. Runtime numbers and static instances/unique_textures/gui_objects come from the low-end-mobile column of research/04-roblox-memory-and-engine-limits.md section 2 (client_mb = total-process targets; server_mb = the < 3 GB guideline; luau_heap_mb.server = its server row). The other static counts are conservative template defaults.",
+	"static": {
+		"instances": 40000,
+		"parts": 15000,
+		"mesh_parts": 3000,
+		"unique_meshes": 300,
+		"unique_textures": 64,
+		"script_bytes": 2000000,
+		"gui_objects": 1500,
+		"lights": 40,
+		"particle_emitters": 60,
+		"sounds": 150,
+		"place_mb": 80
+	},
+	"runtime": {
+		"client_mb": { "low": 600, "mid": 1000, "desktop": 1800 },
+		"server_mb": 3000,
+		"luau_heap_mb": { "client": 40, "server": 300 },
+		"frame_ms": 16.67
+	}
+}

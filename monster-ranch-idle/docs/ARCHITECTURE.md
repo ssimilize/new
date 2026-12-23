@@ -783,3 +783,10 @@ remember ids → SaveNow → ack). See the header of `Systems/Market/init.luau`.
 - Actions `Workshop.Enter { design } -> { design, theme }`, `Workshop.Vote { design } -> { votes }`,
   `Workshop.Theme -> { count }` (fills `session.Workshop.theme` + `.featured`). Save section
   additions: `profile.Workshop.designWeek = { week, entered }`, `.votesToday = { day, n }`.
+
+## 9. Parts: shared lists split into one file per lane
+
+`Shared.Kernel.Parts` folds every ModuleScript of a sibling folder into a shared list, sorted by name, so two
+lanes never edit the same file. A missing folder is an empty list; a key that already exists is an error.
+The modules that read a folder: `Shared/Kernel/Api`, `Shared/Config` (`init`, `Quests`, `Unlocks`, `Sounds`, `Vfx`),
+`Shared/Locale`, `server/Manifest` and `client/Manifest`. Each names its folder where it calls `Parts.All`.

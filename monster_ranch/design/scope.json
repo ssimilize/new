@@ -1,0 +1,17 @@
+{
+  "locked": false,
+  "items": [
+    {
+      "id": "core_loop",
+      "title": "Core loop (replace the example with this game's loop)",
+      "moscow": "must",
+      "points": 5,
+      "system": "core_loop",
+      "milestone": "M1",
+      "status": "planned",
+      "why": "The game is its loop; everything else waits for it."
+    }
+  ],
+  "parked": [],
+  "changes": []
+}

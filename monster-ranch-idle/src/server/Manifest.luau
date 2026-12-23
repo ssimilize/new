@@ -5,9 +5,14 @@
 	of the game only when its folder name is listed here. Order does not matter: the kernel
 	sorts by each system's declared Dependencies. Remove a line to unplug a system; any
 	client request for its actions then returns "NotAvailable".
+
+	A work lane lists its new systems in a file of its own: ManifestParts/<Lane>.luau
+	returning { "SystemA", "SystemB" } (see Shared.Kernel.Parts).
 ]]
 
-return {
+local Parts = require(game:GetService("ReplicatedStorage").Shared.Kernel.Parts)
+
+local Manifest = {
 	Systems = {
 		-- S1 · Economy core
 		"Currency",
@@ -124,3 +129,9 @@ return {
 		"World",
 	},
 }
+
+for _, part in Parts.All(script.Parent, "ManifestParts") do
+	Parts.Append(Manifest.Systems, part.value)
+end
+
+return Manifest

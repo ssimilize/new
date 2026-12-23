@@ -1,0 +1,8 @@
+# One std for everything. Lune scripts (scripts/, */tests/, */preview/) use only Luau builtins and
+# `require("@lune/...")`, which the roblox std accepts, so they are linted with it too.
+std = "roblox"
+exclude = ["build/**", "previews/**", "tools/**", "labs/**"]
+
+[lints]
+global_usage = "deny"
+shadowing = "allow"

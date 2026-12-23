@@ -7,6 +7,8 @@
 	"stardust"|"friendship"|"token"|"xp"|"decor", id = string?, amount = number }.
 ]]
 
+local Parts = require(script.Parent.Parent.Kernel.Parts)
+
 local Quests = {}
 
 -- Tutorial -----------------------------------------------------------------------
@@ -782,5 +784,12 @@ Quests.CountField = { EggBought = "amount", AccessoryGained = "amount", DishCook
 -- Scripted first-session rain (Flags.TutorialScriptedRain): when `step` becomes current the
 -- server starts `weather` for `seconds` if the sky is clear, and guarantees `mutation`.
 Quests.TutorialRain = { step = "weather_intro", weather = "rain", seconds = 90, mutation = "soaked" }
+
+-- A work lane adds its dailies and achievements in Config/QuestParts/<Lane>.luau, returning
+-- { Daily = { … }, Achievements = { … } } in the shapes above.
+for _, part in Parts.All(script.Parent, "QuestParts") do
+	Parts.Append(Quests.DailyPool, part.value.Daily)
+	Parts.Append(Quests.Achievements, part.value.Achievements)
+end
 
 return Quests

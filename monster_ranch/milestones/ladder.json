@@ -1,0 +1,410 @@
+{
+  "version": 1,
+  "current": "M0",
+  "milestones": [
+    {
+      "id": "M0",
+      "name": "Concept",
+      "goal": "One page that says what the game is and exactly what the base game contains.",
+      "timebox_h": 8,
+      "forbidden": [
+        "game code beyond the scaffold",
+        "art or audio",
+        "any tool"
+      ],
+      "entered": "2026-12-23T05:20:58Z",
+      "passed": null,
+      "criteria": [
+        {
+          "id": "M0.1",
+          "text": "design/PITCH.md is filled in: pitch, core loop, first 30 seconds / 5 minutes / 1 hour, references, riskiest assumptions, target devices. No TODO left.",
+          "kind": "auto",
+          "passes": false,
+          "evidence": "8 TODO left in design/PITCH.md",
+          "by": null,
+          "at": null,
+          "check": "pitch"
+        },
+        {
+          "id": "M0.2",
+          "text": "design/scope.json lists the base game by MoSCoW with points; Must items are at most 60% of the points and each names its system.",
+          "kind": "auto",
+          "passes": false,
+          "evidence": "Must is 100% of the points (limit 60%): demote something to Should/Could or list the Should/Could work you already expect",
+          "by": null,
+          "at": null,
+          "check": "scope"
+        },
+        {
+          "id": "M0.3",
+          "text": "Every Must item has a system folder with a purpose and a lane (yard system new).",
+          "kind": "auto",
+          "passes": true,
+          "evidence": "every Must has a system",
+          "by": "auto",
+          "at": "2026-12-23T05:21:32Z",
+          "check": "systems_declared"
+        }
+      ]
+    },
+    {
+      "id": "M1",
+      "name": "Prototype",
+      "goal": "Prove the core loop is fun with grey boxes. Rough is fine: the answer is what matters.",
+      "timebox_h": 48,
+      "forbidden": [
+        "final art, sound polish or juice",
+        "monetization",
+        "save migration",
+        "content volume",
+        "tools that no blocked gate needs",
+        "more than 3 systems in building at once"
+      ],
+      "entered": null,
+      "passed": null,
+      "criteria": [
+        {
+          "id": "M1.1",
+          "text": "yard check is green: lint, format, tests, build, static budgets.",
+          "kind": "auto",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null,
+          "check": "check"
+        },
+        {
+          "id": "M1.2",
+          "text": "The core loop runs end to end headlessly for a simulated 10 minutes with no errors (the sim log or the core loop preview is the evidence).",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M1.3",
+          "text": "Every system that is building or done has a fresh preview (yard preview).",
+          "kind": "auto",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null,
+          "check": "previews"
+        },
+        {
+          "id": "M1.4",
+          "text": "Each of the riskiest assumptions has an answer in design/DECISIONS.md: keep, change or cut.",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M1.5",
+          "text": "The loop was seen working in play once: a screenshot or clip from Studio play, saved under previews/reports/.",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "Vertical slice",
+      "goal": "One slice of the game at ship quality: a first playable you could publish as it is.",
+      "timebox_h": 96,
+      "forbidden": [
+        "systems that are not in scope (yard park them)",
+        "content volume before the slice is at quality",
+        "rebuilding a system that already works"
+      ],
+      "entered": null,
+      "passed": null,
+      "criteria": [
+        {
+          "id": "M2.1",
+          "text": "yard check is green.",
+          "kind": "auto",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null,
+          "check": "check"
+        },
+        {
+          "id": "M2.2",
+          "text": "A new player can play the slice for 10 minutes in Studio play with no errors and no dead ends (clip or screenshots plus the console log).",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M2.3",
+          "text": "The slice has its real UI, real art for one area, and sound; the preview page shows them.",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M2.4",
+          "text": "Save and load survive a rejoin (test log).",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M2.5",
+          "text": "Client memory in play is under the low-end budget in budgets.json (MemoryBudget sample or a memory screenshot).",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M2.6",
+          "text": "Scope is locked (yard scope lock). From here: one in, one out.",
+          "kind": "auto",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null,
+          "check": "scope_locked"
+        },
+        {
+          "id": "M2.7",
+          "text": "The expansion timeline exists with at least 3 releases (yard expansions plan).",
+          "kind": "auto",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null,
+          "check": "timeline"
+        },
+        {
+          "id": "M2.8",
+          "text": "Go / no-go from the owner on the slice: one Pagebox ask with the preview page. No answer in 24 hours counts as go.",
+          "kind": "owner",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null,
+          "default_after_h": 24
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "Alpha",
+      "goal": "Feature complete: every Must system works in the game. After this gate, no new features.",
+      "timebox_h": 168,
+      "forbidden": [
+        "features outside the locked scope",
+        "new art styles",
+        "refactors that change no behaviour"
+      ],
+      "entered": null,
+      "passed": null,
+      "criteria": [
+        {
+          "id": "M3.1",
+          "text": "Every Must item is done: system status done, tests present, preview fresh.",
+          "kind": "auto",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null,
+          "check": "musts_done"
+        },
+        {
+          "id": "M3.2",
+          "text": "yard check is green.",
+          "kind": "auto",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null,
+          "check": "check"
+        },
+        {
+          "id": "M3.3",
+          "text": "A full playthrough from a new save to the end of base content: headless sim and one Studio session (logs).",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M3.4",
+          "text": "30-minute memory soak: Luau heap and instance count stay flat within 10% (MemoryBudget series).",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M3.5",
+          "text": "Data safety tested: save versioning, session locking, failed-write handling (test log).",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M3.6",
+          "text": "No obstacle in labs/obstacles is still open without a decision.",
+          "kind": "auto",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null,
+          "check": "obstacles"
+        },
+        {
+          "id": "M3.7",
+          "text": "An agent that did not build the systems (yard-verifier) re-ran the checks and the playthrough and wrote the report.",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "name": "Beta",
+      "goal": "Content complete and tuned. Nothing left that a player would call broken.",
+      "timebox_h": 120,
+      "forbidden": [
+        "new systems",
+        "new content types",
+        "scope growth of any kind"
+      ],
+      "entered": null,
+      "passed": null,
+      "criteria": [
+        {
+          "id": "M4.1",
+          "text": "All base content is in and the balance simulation shows no dead ends or walls (economy preview).",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M4.2",
+          "text": "The first minute teaches the loop without text walls (recorded first session).",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M4.3",
+          "text": "Low-end mobile: memory under budget and frame time under 33 ms in the heaviest scene (device emulation or a device).",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M4.4",
+          "text": "No known blocker or crash bug; status/bugs.md is triaged.",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M4.5",
+          "text": "Monetization and analytics events are wired and tested, or scope says they are not in the base game.",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M4.6",
+          "text": "yard check is green.",
+          "kind": "auto",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null,
+          "check": "check"
+        }
+      ]
+    },
+    {
+      "id": "M5",
+      "name": "Launch",
+      "goal": "Published, smoke-tested, and the next three releases have dates.",
+      "timebox_h": 48,
+      "forbidden": [
+        "anything that is not a launch blocker"
+      ],
+      "entered": null,
+      "passed": null,
+      "criteria": [
+        {
+          "id": "M5.1",
+          "text": "Owner-only steps are done (yard owner lists them in one place: publish settings, passes, ids, uploads).",
+          "kind": "owner",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null,
+          "blocking": true
+        },
+        {
+          "id": "M5.2",
+          "text": "Store page ready: icon, thumbnails, description, content maturity questionnaire.",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M5.3",
+          "text": "The published build passes a smoke test.",
+          "kind": "evidence",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null
+        },
+        {
+          "id": "M5.4",
+          "text": "The next 3 releases in expansions/timeline.json have target dates.",
+          "kind": "auto",
+          "passes": false,
+          "evidence": null,
+          "by": null,
+          "at": null,
+          "check": "timeline_dated"
+        }
+      ]
+    }
+  ],
+  "history": []
+}

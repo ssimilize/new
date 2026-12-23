@@ -13,11 +13,19 @@
 	If the owning system is not plugged in, the response is { ok = false, err = "NotAvailable" }.
 
 	Changing this file is a contract change: announce it to every workstream.
+
+	New systems declare their part of the contract in a file of their own,
+	Kernel/ApiParts/<Lane>.luau, merged at the bottom of this file:
+
+	  return function(T, Config, V)      -- V: the reusable validators below (V.id, V.pen, V.squad…)
+	    return { Actions = {…}, Events = {…}, State = { profile = {…}, session = {…}, global = {…} }, Topics = {…} }
+	  end
 ]]
 
 local T = require(script.Parent.T)
 local Config = require(script.Parent.Parent.Config)
 local Locale = require(script.Parent.Parent.Locale)
+local Parts = require(script.Parent.Parts)
 
 local Api = {}
 
@@ -1133,5 +1141,30 @@ Api.Shapes = {
 	BattleReplay = "see Logic/BattleSim.luau",
 	RanchSnapshot = "see Logic/Visits.luau (glow-up Y)",
 }
+
+-- Parts -----------------------------------------------------------------------------
+-- One file per work lane (see Kernel/Parts). A name declared twice is an error.
+local V = {
+	id = id,
+	slot = slot,
+	flavor = flavor,
+	eggType = eggType,
+	regionId = regionId,
+	stage = stage,
+	duration = duration,
+	squad = squad,
+	pen = pen,
+	penOrZero = penOrZero,
+}
+for _, part in Parts.All(script.Parent, "ApiParts") do
+	local contract = part.value(T, Config, V)
+	local label = "ApiParts." .. part.name
+	Parts.Merge(Api.Actions, contract.Actions, label)
+	Parts.Merge(Api.Events, contract.Events, label)
+	Parts.Merge(Api.Topics, contract.Topics, label)
+	for scope, roots in contract.State or {} do
+		Parts.Merge(Api.State[scope], roots, label .. ".State." .. scope)
+	end
+end
 
 return Api

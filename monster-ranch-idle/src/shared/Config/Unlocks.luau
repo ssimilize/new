@@ -7,6 +7,8 @@
 	`MaxLevel` is the all-time ceiling (the last step).
 ]]
 
+local Parts = require(script.Parent.Parent.Kernel.Parts)
+
 local Unlocks = {}
 
 Unlocks.MaxLevel = 70
@@ -211,6 +213,13 @@ Unlocks.Names = {
 	spa = "Hot Springs", -- no "&": the "{1} & {2}" template would split "Unlocked: …" at it
 	spa_pool_3 = "Spa pool 3",
 }
+
+-- A work lane adds its unlocks in Config/UnlockParts/<Lane>.luau, returning
+-- { Features = { [key] = level }, Names = { [key] = "Name for the popup" } }.
+for _, part in Parts.All(script.Parent, "UnlockParts") do
+	Parts.Merge(Unlocks.Features, part.value.Features, "UnlockParts." .. part.name)
+	Parts.Merge(Unlocks.Names, part.value.Names, "UnlockParts." .. part.name)
+end
 
 -- Unlock keys reached exactly at `level` (for the level-up popup).
 function Unlocks.At(level: number): { string }

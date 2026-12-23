@@ -1,0 +1,5 @@
+# tools and labs carry their own formatting and tests
+tools/
+labs/
+build/
+previews/

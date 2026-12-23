@@ -35,7 +35,9 @@
 	Voices: one family per Species archetype (Voice<Archetype>), pitched per monster.
 ]]
 
-return {
+local Parts = require(script.Parent.Parent.Kernel.Parts)
+
+local Sounds = {
 	-- UI (kept quiet: they fire on every press) ------------------------------------------
 	ButtonClick = { id = "rbxassetid://9112751731", volume = 0.35, pitch = { 0.96, 1.04 }, cooldown = 0.04 },
 	UIOpen = { id = "rbxassetid://9119668788", volume = 0.3, cooldown = 0.1 },
@@ -200,3 +202,10 @@ return {
 	PhotoSticker = { id = "rbxassetid://9117849115", volume = 0.45, pitch = { 0.94, 1.08 }, cooldown = 0.06, group = "UI" }, -- a sticker lands
 	PhotoPose = { id = "rbxassetid://9117240114", volume = 0.45, cooldown = 0.5 }, -- monsters strike a pose
 }
+
+-- A work lane adds its keys in Config/SoundParts/<Lane>.luau, returning { [key] = entry }.
+for _, part in Parts.All(script.Parent, "SoundParts") do
+	Parts.Merge(Sounds, part.value, "SoundParts." .. part.name)
+end
+
+return Sounds

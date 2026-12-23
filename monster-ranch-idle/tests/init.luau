@@ -41,6 +41,8 @@ ClientHarness.init(ROOT)
 local LocaleHarvest = require("@self/runtime/LocaleHarvest")
 
 local filter = process.args[1]
+-- TEST_FILES=A.spec.luau,B.spec.luau runs only those files (tools/ci/test.py runs several at once).
+local onlyFiles = if process.env.TEST_FILES ~= nil then string.split(process.env.TEST_FILES, ",") else nil
 
 local passed, failed, skipped = 0, 0, 0
 local failures = {}
@@ -92,7 +94,7 @@ end
 
 local files = {}
 for _, entry in fs.readDir(ROOT .. "/tests/specs") do
-	if string.match(entry, "%.spec%.luau$") then
+	if string.match(entry, "%.spec%.luau$") and (onlyFiles == nil or table.find(onlyFiles, entry) ~= nil) then
 		table.insert(files, entry)
 	end
 end
@@ -103,10 +105,14 @@ for _, file in files do
 	if progress then
 		print("▶ " .. file)
 	end
+	local began = os.clock()
 	local ok, err = xpcall(runSpec, debug.traceback, file)
 	if not ok then
 		failed += 1
 		table.insert(failures, { name = file .. " (load)", err = tostring(err) })
+	end
+	if onlyFiles then
+		print(string.format("#time %s %.2f", file, os.clock() - began))
 	end
 end
 
