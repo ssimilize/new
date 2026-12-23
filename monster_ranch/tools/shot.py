@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import msvcrt
 import os
 import shutil
 import subprocess
@@ -25,15 +24,13 @@ from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from slot import polite  # noqa: E402
+import slot as slots  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT = ROOT / "tools/snapshot"
 ART = Path("C:/Users/sim/Documents/monster ranch/monster-ranch-idle/art")
 LUNE = Path.home() / ".rokit/bin/lune.exe"
-SLOTS = 4
-WAIT = 900  # seconds to wait for a slot
-LUNE_LIMIT, DRAW_LIMIT = 420, 420  # seconds after which a run is given up; long, because it runs at low priority on a full PC
+LUNE_LIMIT, DRAW_LIMIT = 420, 420  # seconds after which a run is given up; long, because the PC is full
 
 
 def find_scene(name: str) -> Path:
@@ -62,32 +59,10 @@ def roblox_content() -> str:
 
 @contextmanager
 def slot():
-    """One of the drawing places. Windows drops a lock with the process that held it, so none can stay stuck."""
-    polite()  # two cores stay free, the browser and lune inherit it
+    """One of the drawing places, first come, first served (slot.py)."""
     began = time.time()
-    files = [open(Path(tempfile.gettempdir()) / f"mania-shot-{i}.lock", "a+b") for i in range(SLOTS)]
-    held = None
-    try:
-        while held is None:
-            for file in files:
-                try:
-                    file.seek(0)
-                    msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
-                    held = file
-                    break
-                except OSError:
-                    continue
-            else:
-                if time.time() - began > WAIT:
-                    sys.exit(f"two other pictures have been drawing for {WAIT} seconds; try again")
-                time.sleep(0.25)
+    with slots.take("draw", say=False):
         yield time.time() - began
-    finally:
-        if held:
-            held.seek(0)
-            msvcrt.locking(held.fileno(), msvcrt.LK_UNLCK, 1)
-        for file in files:
-            file.close()
 
 
 def run(args: list[str], limit: int, **more) -> tuple[int, list[str]]:
@@ -162,6 +137,7 @@ def make_gif(files: list[Path], times: list[float], out: Path) -> None:
 
 
 def main() -> int:
+    slots.polite()  # two cores stay free for the desktop app; lune and the browser inherit it
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("scene")
     parser.add_argument("--out", help="folder for the pictures (default: build/shots/<scene>)")
