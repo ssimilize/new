@@ -2,7 +2,7 @@
 
 ## Summary
 - **Far enough to build this way.** Shapes and textures can be made in Luau, frozen ("baked") on the server, then cloned like normal parts. Sound can come from Roblox's public library or from files inside the client.
-- **Three hard edges:** baked meshes lose skinning (community report), a client holds only about 8 live editable meshes, and there are no custom shaders and no live synthesiser.
+- **Two hard edges:** a client holds only about 8 live editable meshes, and there are no custom shaders and no live synthesiser. (The third one is gone: baked meshes keep their bones, measured in section 0.)
 - **Owner step before any of it works when published:** 13+ and ID-verified owner, plus the "Mesh / Image APIs" switch.
 - **Not proven by anyone here:** phone memory and frame time, a published live server, whether built-in files exist on phones.
 - **Proven in our own game on this PC:** section 0. Read it before you build anything that shines, hangs in the sky or sizes itself.
@@ -20,6 +20,12 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 | Neon burns | It shines about twice as bright as its colour. One star in gold: 0.8 and 1.0 of the colour = flat lemon (1, 1, 0) with a strong bloom, 0.65 yellow with a soft shine, **0.5 to 0.56 true gold without a shine**, 0.4 brown. Neon is always flat; SmoothPlastic keeps the form. `packages/Craft/Glow` dims all things of the kit; hand-made parts use `Glow.colour`. |
 | Depth of field smears a painted sky | `FarIntensity` 0.3 turns the whole skybox into a grey blur, because the sky is always the farthest thing. `blurFar` stays 0 in every look. |
 | Glass over glass | A see-through thing behind Glass is not drawn: a jar of glass needs a filling of Neon or of an opaque material. |
+
+### Bodies made in the game (the player's figure, 23 Dec, Edit mode)
+| Fact | Numbers |
+|---|---|
+| A baked mesh keeps its bones | Tried with 30, 60, 100 and 200 bones: after `CreateDataModelContentAsync` the part bends with its `Bone` instances, and each clone bends alone. At most 4 bones a vertex. So clothes, hair and wings can be made from numbers on the client and move like uploaded ones. |
+| A picture on it | A baked picture ignores its own transparency on the part and ignores the part's `Color`; vertex paint multiplies it. See-through hair needs a `SurfaceAppearance`, and its `AlphaMode` can only be written while editing: keep a saved template with `Transparency` in the place and clone it. |
 
 ### Painted skies
 | Fact | Numbers |
@@ -73,7 +79,7 @@ Studio with the game: 3.4 GB. Kit: 63 recipes = 170,698 triangles bake in 2.6 s 
 | Replication | A live EditableMesh does **not** replicate (still on the staff to-do list). Server-baked content and its MeshParts **do** replicate. Client-baked content stays on that client. | [D] [Bake], [Batching] |
 | Normals, UVs | Kept: per-corner normals and UVs are part of the mesh; baked textured meshes rendered. Some automatic normals came out wrong for users; setting them after adding faces fixed it. | [D] [EditableMesh]; [M]; [C] [Bake] |
 | Vertex colours | Kept (colour per face corner). Vertex alpha showed only after setting part `Transparency` above 0 (about 0.011). | [C] [Bake] posts 40-41, 2026-03-29 |
-| Bones, skinning | A live EditableMesh can have bones and weights, driven by `Bone` instances. **Baking strips skinning** (`HasSkinnedMesh` false, stays in bind pose): two users, no staff answer, no fix seen. | [D] [Skinning] 2025-06-13; [C] [Bake] posts 121-123, 2026-05-22 |
+| Bones, skinning | A live EditableMesh can have bones and weights, driven by `Bone` instances. Baking **keeps** them (section 0, measured 23 Dec 2026); two users had lost them in May 2026. | [D] [Skinning] 2025-06-13; [M]; old: [C] [Bake] posts 121-123, 2026-05-22 |
 | Collision | Box, Default or Hull are cheap. PreciseConvexDecomposition cost 1,182 ms for one mesh. | [M] LabMesh |
 | Cost, 2,028 triangles (server, PC) | Fill 2.3 ms with `BatchAdd` (3.3 ms one by one); bake 14 ms; `CreateMeshPartAsync` 16 ms. Bake and part creation each yield about a frame. Slicing 30 meshes + 10 images at 4 ms a frame took 3.2 s. | [M] LabMesh |
 | Hitches | About 23 ms spike per bake+part even at 0 triangles; 30 at once far slower than batches of 5. | [C] [Bake] 2026-06-19, 2026-07-17 |
@@ -215,7 +221,7 @@ Loading them in a published game is common practice [C]; no policy page; presenc
 ## Could not confirm
 - Phone memory budgets, frame time, mobile hitch size; anything on a published live server (only Studio measurements exist).
 - That ID verification is still enforced today (latest staff statement 2026-09-15).
-- Whether baking still strips skinning (last report 2026-05-22).
+- Whether bones of a server bake move on a client that joined later (in Studio's Edit mode they do for the maker).
 - EditableImage on Trail, Sky, ParticleEmitter2D; live (unbaked) editable on ParticleEmitter and Beam.
 - `rbxasset://` files on phones and in published games; `CreateEditableImageAsync` on them.
 - Test first, in a private published place on a cheap phone: bake a 40-item kit, late join, sounds, textures, frame time.
