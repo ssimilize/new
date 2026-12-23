@@ -7,7 +7,8 @@
 		Craft.pieces(a, b, ...)                    pieces of several calls as one list, equal ones joined
 		Craft.lamp(shape, { depth, spot })          a glowing piece whose roundness is painted on it: stars, lamps
 		Craft.Details                              stitches, buttons, bulbs, locks of wool, crystals ...
-		Craft.Faces                                eyes with lids, mouths, brows, cheeks: whoever is alive
+		Craft.Faces                                eyes with lids, mouths, brows, cheeks: whoever is alive. Someone large gets
+		                                           a carved one: the option face = { ... } of every craft (Carve.luau)
 
 	The shape comes painted with its own flat colours and nothing else: a craft paints the light, adds what is typical
 	for it and picks the material. A piece is what becomes one MeshPart:
@@ -48,6 +49,8 @@ local Craft = {
 	Glow = require(script.Glow),
 	Tiles = require(script.Tiles),
 }
+
+Craft.Faces.carve = require(script.Carve)(Shape)
 
 local PICTURE = { Plaster = "clay", Snow = "plush", Foil = "foil", Limestone = "moon" }
 
@@ -386,7 +389,7 @@ function Craft.clay(shape: Any, options: any): { Piece }
 	local prints: any = options.dents or 5
 	if prints > 0 then
 		local size = unit * (options.print or 0.13)
-		local spots = shape:Spots(prints, seed + 2, { apart = size * 1.7 })
+		local spots = shape:Spots(prints, seed + 2, { apart = size * 1.7, where = options.where })
 		local places = {}
 		for i, at in spots do
 			places[i] = { at[1], at[2], at[3], 0.8 + 0.4 * ((i * 0.618) % 1) }
@@ -1071,6 +1074,28 @@ function Craft.moon(shape: Any, options: any): { Piece }
 		table.insert(out, piece(light:Minor(), "Neon", { light = true }))
 	end
 	return out
+end
+
+-- face = { ... } in the options of any craft: it is carved into the body first, and gets its eyeballs, teeth and tongue last.
+-- Film draws its own faces.
+for _, world in { "toon", "jelly", "clay", "plush", "foil", "painted", "fluff", "moon" } do
+	local craft = (Craft :: any)[world]
+	Craft[world] = function(shape: Any, options: any): { Piece }
+		if not (options and options.face) then
+			return craft(shape, options)
+		end
+		local with = table.clone(options)
+		with.unit = sizes(shape, with) -- rounds the body too, which must not happen to a face
+		with.round = nil
+		local face = Craft.Faces.carve(shape, with.face)
+		local where = with.where
+		with.where = function(x, y, z, nx, ny, nz)
+			return face.free(x, y, z, nx, ny, nz) and (not where or where(x, y, z, nx, ny, nz))
+		end
+		local pieces = craft(shape, with)
+		face.finish(pieces[1].shape)
+		return pieces
+	end
 end
 
 return Craft
