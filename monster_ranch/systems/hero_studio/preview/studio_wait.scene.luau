@@ -4,14 +4,14 @@ return function(s)
 		s,
 		{ first = true, slow = true }
 	)
-	s:Step(0.1)
+	s:Step(1.2)
 	s:Shot("first visit, nothing drawn yet")
 	play.c.kernel.Router:Close("HeroStudio.First")
 	s:Step(1.2)
 	play.own:Open("hair")
-	s:Step(0.3)
+	s:Step(1.2)
 	s:Shot("hair, nothing drawn yet")
-	require(play.own.Portrait).Budget = 0.5
+	play.draw()
 	play.wait(1)
 	s:Shot("drawn")
 end

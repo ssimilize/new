@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "caption": "The first visit: three questions, then her",
+      "file": "first.png",
+      "kind": "image"
+    },
+    {
+      "caption": "Before a portrait is drawn: a head in the shade",
+      "file": "wait.png",
+      "kind": "image"
+    },
+    {
+      "caption": "Outfit, paint, hair, wings, sets",
+      "file": "tour.png",
+      "kind": "image"
+    },
+    {
+      "caption": "A parcel: it drops, Gulp cannot wait, out again, keep it?",
+      "file": "unpack.png",
+      "kind": "image"
+    },
+    {
+      "caption": "On the stage: filmed from close, a heart flies to her, her awakening, somebody else up there",
+      "file": "show.png",
+      "kind": "image"
+    },
+    {
+      "caption": "Gulp, the wardrobe",
+      "file": "gulp.png",
+      "kind": "image"
+    }
+  ],
+  "summary": "Where one makes, collects and shows a hero of one's own, on a phone of 568x320.",
+  "title": "Hero studio"
+}

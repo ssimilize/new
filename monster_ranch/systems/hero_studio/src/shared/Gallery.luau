@@ -19,12 +19,20 @@ return function(s, options)
 	local own = c.kernel:Get("HeroStudio")
 	local room = own.Portrait.Parent.Room
 	for _ = 1, 60 do
-		if require(room).ready(own.Context) then
+		if c:require(room).ready(own.Context) then
 			break
 		end
 		s:Step(0.1)
 	end
-	require(own.Portrait).Budget = if o.slow then 0 else 0.5 -- a full PC draws a frame in seconds
+	c:require(own.Portrait).Budget = 0.5 -- a full PC draws a frame in seconds
+	-- slow: no portrait is drawn before play.draw(), as on a phone that has much to do
+	local Drawer, held = c:require(own.Portrait), {}
+	local into = Drawer.into
+	if o.slow then
+		Drawer.into = function(...)
+			table.insert(held, { ... })
+		end
+	end
 	if o.unpack then
 		c.kernel.Router:Open("HeroStudio.Unpack")
 	elseif o.first then
@@ -32,8 +40,14 @@ return function(s, options)
 	else
 		own:Open(o.page)
 	end
-	local Portrait = require(own.Portrait)
+	local Portrait = c:require(own.Portrait)
 	local play = { c = c, h = h, own = own }
+	function play.draw()
+		Drawer.into = into
+		for _, one in held do
+			into(table.unpack(one))
+		end
+	end
 	-- Until every photo hangs there.
 	function play.wait(seconds)
 		s:Step(seconds or 1)

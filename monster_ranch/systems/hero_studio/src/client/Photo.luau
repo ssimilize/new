@@ -16,7 +16,11 @@ local Portrait = require(script.Parent.Portrait)
 local CENTRE = Vector2.new(0.5, 0.5)
 
 -- Until her picture is there, a head and shoulders in the shade, and a light that goes over them.
-local HEAD = { { 0.5, 0.42, 0.52 }, { 0.5, 1.08, 0.86 } } -- x, y, size of its round parts, of the width of the card
+-- Wholly inside the picture: a card that swings is turned, and nothing in it is cut off.
+local HEAD = {
+	{ at = 0.4, size = UDim2.fromScale(0.5, 0.5), by = Enum.SizeConstraint.RelativeXX },
+	{ at = 0.81, size = UDim2.fromScale(0.82, 0.32), by = Enum.SizeConstraint.RelativeXY },
+}
 local SHADE, LIGHT = Color3.fromRGB(70, 56, 116), Color3.fromRGB(126, 108, 184)
 
 local function shadow(UI: any): any
@@ -35,9 +39,9 @@ local function shadow(UI: any): any
 		})
 		parts[i] = Make("Frame", {
 			AnchorPoint = CENTRE,
-			Position = UDim2.fromScale(at[1], at[2]),
-			Size = UDim2.fromScale(at[3], at[3]),
-			SizeConstraint = Enum.SizeConstraint.RelativeXX,
+			Position = UDim2.fromScale(0.5, at.at),
+			Size = at.size,
+			SizeConstraint = at.by,
 			BackgroundColor3 = Color3.new(1, 1, 1),
 			Children = { Make("UICorner", { CornerRadius = UDim.new(0.5, 0) }), lights[i] },
 		})

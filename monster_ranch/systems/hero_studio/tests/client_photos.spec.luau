@@ -44,7 +44,13 @@ return function(t)
 				w.c:Advance(1.2, 1 / 15)
 				local cards, shades = 0, 0
 				for _, thing in w.find("Line"):GetDescendants() do
-					shades += if thing.Name == "Shadow" then 1 else 0
+					if thing.Name == "Shadow" then
+						shades += 1
+						for _, round in thing:GetChildren() do -- inside by itself: a card that swings cuts nothing off
+							local low = round.AbsolutePosition.Y + round.AbsoluteSize.Y
+							expect(low <= thing.AbsolutePosition.Y + thing.AbsoluteSize.Y).toBe(true)
+						end
+					end
 					cards += if thing.Name == "Picture" then 1 else 0
 				end
 				expect(cards > 0 and shades == cards).toBe(true)
