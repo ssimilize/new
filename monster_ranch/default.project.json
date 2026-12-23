@@ -41,8 +41,14 @@
 				"Eggs": {
 					"$path": "systems/eggs/src/server"
 				},
+				"Flight": {
+					"$path": "systems/flight/src/server"
+				},
 				"Pets": {
 					"$path": "systems/pets/src/server"
+				},
+				"Seesaw": {
+					"$path": "systems/seesaw/src/server"
 				},
 				"Worlds": {
 					"$path": "systems/worlds/src/server"

@@ -49,6 +49,7 @@ Seesaw:Ruler(player): number                              -- metres of the next 
 Seesaw:Places(player): number
 Seesaw:Seats(player): number                              -- usable now, the free one only with a second pet
 Seesaw:RegisterGuest(name, fn: (player) -> { line: string, name: string, userId: number }?)
+Seesaw:Refresh(player)                                    -- call it when a guest came or went: the phone shows him before the tap
 
 local launch, why = ctx:GetSystem("Seesaw"):Launch(player, { by = "mama", ruler = 410,
 	jumpers = { { body = "bigmama", fall = 1.4, kg = 0 } }, flight = { opens = false } })
@@ -56,13 +57,14 @@ local launch, why = ctx:GetSystem("Seesaw"):Launch(player, { by = "mama", ruler 
 
 `Seesaw.Jump` is `Seesaw:Launch` with the player's own team. Whoever called `Launch` returns it to the client from
 its own action; the taps always come in with `Seesaw.Taps`. A guest that changed since `session.Seesaw.guest` was sent is left out.
+`Seesaw.Taps` for a launch that is over answers `{ gone = true }`: the pets trot home.
 
 ## Files
 
 | File | Pure | Holds |
 |---|---|---|
 | `src/shared/Config.luau` | yes | run-up, overlap, prices and floors |
-| `src/shared/Rules.luau` | yes | `timetable(falls) -> { leaps, landings }`, `judge(taps, count) -> grades, beat, full`, `base(ruler, beat)`, `match(tapTime, landings, used)`, `price(what, n)`, `goal(ruler, open, team)` -> the flag's goal and up to two ways |
+| `src/shared/Rules.luau` | yes | `timetable(falls) -> { leaps, landings }`, `judge(taps, count) -> grades, beat, full`, `base(ruler, beat)`, `match(tapTime, landings, used)`, `price(what, n)`, `goal({ open, places, jump, home, crew, jar })` -> the next world and one or two ways to it: `fly { rings }`, `alone`, `join { line }`, `place { n, stars }`, `feed { line, stars }` |
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | launch, taps, buying, ruler |
 | `src/client/init.luau` | no | the launch from button to snap |
@@ -83,17 +85,10 @@ its own action; the taps always come in with `Seesaw.Taps`. A guest that changed
   follows a leap, freeze, kick, dust. From the bodies: borrowed from `Pets`; run, wriggle, leap, land, pile up on a plank, wave. A body `bigmama`.
 - Screens: none.
 
-## Tests to write
+## Tests
 
-Rules: time table for one and six; landings never less than 0.3 s apart with any order of the 36 lines; grades at 70, 71, 150, 151 ms; `goal` below a floor, just above it, in Deep Sky.
-Server:
-- 39 kg jump to 48 m; crew 3 takes 27% off; Full Beat gives 15% and chain 5
-- `Jump` twice with one id: one launch, same answer; with another id while running: refused; in the air: refused
-- taps too early: all Good and still a flight; too many, too few; the same id twice: the first answer; an unknown id: nothing
-- feed, swap or a new team between Jump and Taps does not change the height
-- buying: too poor, place not open yet, n too high, double tap buys one; stars and place change together
-- the free seat needs two pets; seats counted into the team limit
-- no taps for 10 s: free again, no flight, no egg; leaving in the launch: no pay
-- `Launch` with `flight = false` calls `done` once; a guest weighs like the heaviest jumper
-Client: the show starts in the frame of the tap with a server that answers after 1 s; six jumpers played by a script for a Full Beat; no tap flies too;
+Written: `rules.spec` (time table, landings of any six lines, grades on their edges, prices, the ruler's advice), `server.spec` (weights and crew, Full Beat, doubled,
+early and missing taps, feeding on the way, places and seats, a guest, launches of other systems).
+
+To write, client: the show starts in the frame of the tap with a server that answers after 1 s; six jumpers played by a script for a Full Beat; no tap flies too;
 gamepad A, space, click.

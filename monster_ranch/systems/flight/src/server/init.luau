@@ -284,15 +284,22 @@ function Flight:Settle(player)
 	return finish(player, flight, false, true)
 end
 
+-- True when a new flight may begin. One that only waits for a Land that never came is settled for it.
+function Flight:Clear(player): boolean
+	local flight = flights[player]
+	if not flight then
+		return true
+	elseif not flight.pick or ctx:Exact() < flight.since + flight.pick.seconds then
+		return false
+	end
+	ctx.Net:Fire(player, "Settled", self:Settle(player))
+	return true
+end
+
 -- The climb begins now. Returns the plan both sides fly, or nil and a sentence why not.
 function Flight:Start(player, options: Options): (Rules.Plan?, string?)
-	local before = flights[player]
-	if before then
-		-- Only a Land that never came may be cut short.
-		if not before.pick or ctx:Exact() < before.since + before.pick.seconds then
-			return nil, "You are still in the air."
-		end
-		ctx.Net:Fire(player, "Settled", self:Settle(player))
+	if not self:Clear(player) then
+		return nil, "You are still in the air."
 	end
 
 	local crew, lines, aboard = {}, {}, table.clone(options.jumpers or {})
