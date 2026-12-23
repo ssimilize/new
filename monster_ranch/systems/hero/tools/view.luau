@@ -70,7 +70,10 @@ local function head(yaw: number, more: any?): any
 	return view
 end
 local WIDER = { tall = 8.2, at = V3.new(0, 2.9, 0) }
+local HAND = { tall = 1.1, at = V3.new(0.98, 1.6, 0) }
+local PALM = { tall = 1.1, at = V3.new(-0.98, 1.6, 0) }
 local SETS = {
+	hands = { turn(180, HAND), turn(130, HAND), turn(100, HAND), turn(110, PALM) },
 	turn = { turn(180), turn(145), turn(90), turn(0) },
 	wide = { turn(180, WIDER), turn(140, WIDER), turn(0, WIDER), turn(-35, WIDER) },
 	head = {

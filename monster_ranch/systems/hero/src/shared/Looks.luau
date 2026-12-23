@@ -30,7 +30,7 @@ return {
 	fall = {
 		colours = {
 			skin = 0xF3C6A0,
-			hair = 0xFF9DBB,
+			hair = 0xFF86B2,
 			tip = 0x8E6BFF,
 			main = 0xF6F3FF,
 			second = 0x2C6E8F,

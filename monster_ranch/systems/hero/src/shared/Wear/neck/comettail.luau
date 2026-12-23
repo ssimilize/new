@@ -48,7 +48,7 @@ return {
 				return 1 + 0.035 * math.sin(math.rad(degrees * 5 + row * 55))
 			end,
 		})
-		w:Put(cloth, { name = "scarf", bind = "waist" })
+		w:Put(cloth, { name = "scarf", bind = "waist", thin = 0.25 })
 		w:Cover(Form.column({ { 2.86, 0.48, 0.44, 0.44 }, { 3.32, 0.4, 0.38, 0.38 } }, 0.03))
 
 		-- The ends: they grow out of a knot at the back of her left shoulder.

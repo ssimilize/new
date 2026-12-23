@@ -28,7 +28,8 @@ local Finishes = {
 		reflectance = 0.08,
 	},
 	core = { material = "SmoothPlastic", tones = false, calm = 0, line = false, core = true }, -- throws the shadow
-	ink = { material = "SmoothPlastic", tones = false, calm = 0, line = false, ink = true },
+	-- Neon in a dark colour is the same from every side: ink that took light had a grey-green shine at the edges.
+	ink = { material = "Neon", tones = false, calm = 0, line = false, ink = true },
 	glow = { material = "Neon", tones = false, calm = 0, line = false, light = true },
 	flame = { material = "Neon", tones = false, calm = 0, line = false, light = true, transparency = 0.35 },
 	clear = { material = "SmoothPlastic", tones = false, calm = 0.5, line = false, transparency = 0.4 },
