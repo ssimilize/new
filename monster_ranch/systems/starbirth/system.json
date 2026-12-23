@@ -1,14 +1,30 @@
 {
 	"id": "starbirth",
-	"name": "Starbirth",
+	"name": "Star Birth",
 	"purpose": "A pet that weighs a hundred tonnes leaves for the stars, thrown by her friends, and comes back as a newborn who grows four times as fast.",
 	"lane": "starbirth",
 	"milestone": "M1",
 	"moscow": "must",
-	"depends_on": [],
-	"api": [],
-	"events": [],
-	"extension_points": [],
+	"depends_on": [
+		"pets",
+		"flight",
+		"seesaw",
+		"ranch"
+	],
+	"api": [
+		"Starbirth:Constellations(player) -> { [line] = { stars, slot } }; Starbirth:Births(player) -> number",
+		"Starbirth:Running(player) -> line?; Starbirth:Preview(player, line) -> Preview?",
+		"shared Rules.preview(team, line, purse?) -> Preview?: what the button shows"
+	],
+	"events": [
+		"Topic Born",
+		"Events Begun, Born, Off",
+		"Action Begin"
+	],
+	"extension_points": [
+		"src/shared/Config.luau: grace and the numbers of the way back",
+		"Topic Born: coats, keepsakes, marks for a birth"
+	],
 	"status": "planned",
 	"budget": {
 		"luau_heap_mb": 2,
