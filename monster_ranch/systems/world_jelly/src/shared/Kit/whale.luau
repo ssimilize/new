@@ -158,7 +158,7 @@ return {
 		end,
 	},
 	["jelly/whale_fin"] = function(make)
-		local fin = make.Shape.ball(Vector3.new(62, 10, 32), 3):Paint(0x1BAFC9):Move(29, 0, 0)
+		local fin = make.Shape.ball(Vector3.new(62, 10, 32), 3):Paint(0x1BAFC9):Move(24, 0, 0)
 		return Goo.glaze(make, fin:Bend(24, 180), nil, { unit = 30, gloss = 1 })
 	end,
 	["jelly/whale_heart"] = function(make)

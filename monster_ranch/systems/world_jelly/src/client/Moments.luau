@@ -140,7 +140,7 @@ local whale = {
 			local flap = math.sin(beat * math.pi + 0.4) * 0.4
 			fin:PivotTo(
 				cframe
-					* CFrame.new(side * 49, -22, 18)
+					* CFrame.new(side * 62, -22, 18)
 					* CFrame.Angles(0, if side < 0 then math.pi else 0, 0)
 					* CFrame.Angles(0, 0, -0.35 + flap)
 			)
