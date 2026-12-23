@@ -135,6 +135,33 @@ return {
 	end,
 	front = function(w, hair)
 		start(w, hair)
+		-- Down to the ears with a clean edge, for the backs of others.
+		local function near(a: number, b: number, z: number): number
+			return w.Head.near(a, b, z) - 0.12
+		end
+		Shell.put(
+			w,
+			Shell.make(w, {
+				form = near,
+				line = LINE,
+				edge = 0.05,
+				thin = 0.4,
+				soft = 0.3,
+				step = 10,
+				rows = 4,
+				from = -100,
+				to = 100,
+				top = 66,
+			}),
+			{
+				name = "temple",
+				form = near,
+				colour = w.Colour.mix(w.colours.hair, 0x30060E, 0.5),
+				tones = false,
+				ink = false,
+				finish = hair.finish,
+			}
+		)
 		for i, one in FRONT do
 			spring(hair, one, i + 3)
 		end
