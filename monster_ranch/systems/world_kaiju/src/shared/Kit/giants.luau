@@ -90,7 +90,19 @@ local function giant(o: any): any
 		for side = -1, 1, 2 do
 			body:Add(Bay.teeth(Shape, 5.4, 3, 1.7, 0.4):Turn(0, side * 90, 0), side * 5.2, 16.9, 6.5)
 			-- Two halves of a ball for eyes, on top of the hood, looking past each other.
-			body:Add(Shape.ball(3.9, 3):Paint(0xFFFFFF), side * 3.1, 20.9, 4.6)
+			body:Add(
+				Shape.lathe({
+					{ 0, -0.9 },
+					{ 1.74, -0.9 },
+					{ 1.95, 0 },
+					{ 1.69, 0.98 },
+					{ 0.98, 1.69 },
+					{ 0, 1.95 },
+				}, { sides = 18, colour = 0xFFFFFF }):Soft(180),
+				side * 3.1,
+				21.7,
+				4.6
+			)
 		end
 
 		-- ─── What sticks out of it: ears, horns ─────────────────────────────────────
@@ -216,28 +228,28 @@ local function giant(o: any): any
 		-- Drawn on the box: nose, pupils, tape, "this side up".
 		for side = -1, 1, 2 do
 			face:Add(
-				Bay.disc(Shape, 1.1, 1.4, Bay.INK, 9):Turn(-7, 0, side * 14):Minor(),
+				Bay.disc(Shape, 1.1, 1.4, Bay.INK, 16):Turn(-7, 0, side * 14):Minor(),
 				side * 1.5,
 				18.5,
 				9.98
 			)
 			face:Add(
-				Bay.disc(Shape, 1.7, 1.9, Bay.INK, 10):Turn(-12, side * 16, 0):Minor(),
+				Bay.disc(Shape, 1.7, 1.9, Bay.INK, 20):Turn(-12, side * 16, 0):Minor(),
 				side * 3.1 + 0.5 * side,
-				20.9 + side * 0.35,
+				21.7 + side * 0.35,
 				6.62
 			)
 			face:Add(Bay.tape(Shape, 4.4, 1.1, 90 + side * 6):Turn(0, side * 90, 0), side * 6.5, 17.6, 1)
 			face:Add(Bay.tape(Shape, 3.6, 1, side * 38), side * 3, 8, 6.75)
-			Bay.on(skin, Bay.disc(Shape, 2, 1.25, o.cheek or 0xFF9C94, 10):Minor(), side * 4, 11.7, face, 0.1)
+			Bay.on(skin, Bay.disc(Shape, 2, 1.25, o.cheek or 0xFF9C94, 16):Minor(), side * 4, 11.7, face, 0.1)
 		end
 		face:Add(Bay.arrows(Shape, 3.4):Turn(0, 90, 0), 6.48, 14, 0)
 		face:Add(Bay.arrows(Shape, 3.4):Turn(0, -90, 0), -6.48, 14, 0)
 		for side = -1, 1, 2 do -- soles
-			face:Add(Bay.disc(Shape, 2.6, 2, o.inner, 10):Minor(), side * 4.5, 1.8, 7.75)
+			face:Add(Bay.disc(Shape, 2.6, 2, o.inner, 18):Minor(), side * 4.5, 1.8, 7.75)
 			for k = -1, 1 do
 				face:Add(
-					Bay.disc(Shape, 0.9, 1, o.inner, 7):Minor(),
+					Bay.disc(Shape, 0.9, 1, o.inner, 12):Minor(),
 					side * 4.5 + k * 1.1,
 					3.35 - 0.25 * math.abs(k),
 					7.45
@@ -322,8 +334,9 @@ local function arm(fur: number, pad: number): any
 		local limb = Shape.tube(
 			{ { 0, -1.4, 0 }, { 0, 2, 0.2 }, { 0, 5, 0.6 }, { 0, 7.8, 1.5 } },
 			{ 1.7, 1.9, 2, 2.2 },
-			{ sides = 8, smooth = 2, colour = fur, soft = 180 }
+			{ sides = 10, smooth = 2, colour = fur, soft = 180 }
 		)
+		local plain = limb:Clone()
 		for k = -1, 1 do
 			limb:Add(
 				Bay.board(Shape, { { 0.75, 0 }, { 0, 2.6 }, { -0.75, 0 } }, 0.4, Bay.CREAM)
@@ -344,13 +357,15 @@ local function arm(fur: number, pad: number): any
 		)
 		local pieces = make.Craft.toon(limb, Bay.look(9, 0.26, { shade = 0.17 }))
 		local paw = pieces[1].shape
-		paw:Add(Bay.disc(Shape, 1.9, 1.5, pad, 18):Turn(8, 0, 0):Minor(), 0, 6.8, 3.4)
+		Bay.on(plain, Bay.disc(Shape, 1.9, 1.5, pad, 18):Minor(), 0, 6.9, paw, 0.12)
 		for k = -1, 1 do
-			paw:Add(
-				Bay.disc(Shape, 0.8, 0.95, pad, 12):Turn(4, 0, 0):Minor(),
-				k * 1.05,
-				8.3 - 0.25 * math.abs(k),
-				3.55
+			Bay.on(
+				plain,
+				Bay.disc(Shape, 0.8, 0.95, pad, 12):Minor(),
+				k * 1.08,
+				8.4 - 0.3 * math.abs(k),
+				paw,
+				0.14
 			)
 		end
 		return pieces

@@ -180,17 +180,20 @@ return Skin.matte({
 		end)
 		out:Add(fan(41.4, -0.7, function()
 			return Bay.BOARD
-		end, true))
-		out:Add(fan(40, 0, function(i)
-			return if (i + 1) // 2 % 2 == 0 then 0xFFC93A else 0xFF9A34
-		end))
-		out:Add(fan(21, 0.5, function()
-			return 0xFFE9A6
+		end, true)) -- Its front is light, painted darker than it shall look: one half hangs upside down, and lit by the sun it was the darker one.
+		local light = fan(40, 0, function(i)
+			return if (i + 1) // 2 % 2 == 0 then 0xC4932A else 0xC46A22
+		end)
+		light:Add(fan(21, 0.5, function()
+			return 0xC8B078
 		end))
 		for i = -1, 1 do
 			out:Add(Bay.tape(Shape, 9, 2.6, 90 + i * 14), 2.2, i * 12, 0.9)
 		end
-		return { make.Craft.piece(out:Plain("ball"), "SmoothPlastic", { tile = false }) }
+		return {
+			make.Craft.piece(out:Plain("ball"), "SmoothPlastic", { tile = false }),
+			make.Craft.piece(light, "Neon", { light = true }),
+		}
 	end,
 	["kaiju/mask_jaw"] = function(make)
 		local Shape = make.Shape

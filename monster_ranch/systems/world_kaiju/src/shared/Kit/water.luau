@@ -121,7 +121,7 @@ local function pool(make: any): any
 	local all = pieces[1].shape
 	all:Add(dark:Minor())
 	-- The floor from below, and what is printed on it.
-	all:Add(sheet(Shape, FLOOR, -3.2, true, 24))
+	all:Add(sheet(Shape, FLOOR, -3.2, true, 32))
 	for i = 0, 7 do
 		local a = i / 8 * 2 * pi + 0.3
 		local far = if i % 2 == 0 then 31 else 21
@@ -138,7 +138,7 @@ local function pool(make: any): any
 			{ { 0, 0 }, { 12, 0x12859C }, { 24, 0x1899AC }, { 33, 0x25B4BC }, { 40, 0x8CEBDC } },
 			7.6,
 			false,
-			20
+			32
 		)
 	)
 	for i, at in { { 16, 18, 11 }, { -21, -11, 8 }, { -8, 22, 6 } } do

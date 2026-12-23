@@ -130,7 +130,7 @@ return function(t)
 				end
 			end
 			stage.Fx.Pop = pop
-			expect(table.concat(words, " | ")).toBe("HOLD ON! | AH... AH... | CHOO! | IT'S YOU! | CHOO CHOO!")
+			expect(table.concat(words, " | ")).toBe("AH... AH... | CHOO! | IT'S YOU! | CHOO CHOO!")
 			expect(table.concat(c:Problems(), "; ")).toBe("")
 		end)
 

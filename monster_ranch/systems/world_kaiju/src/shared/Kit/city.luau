@@ -139,7 +139,16 @@ local function arms(
 			{ side * w * 0.56, top, thick * 3 },
 		}, thick, { sides = if fine then 7 else 5, smooth = fine or 1, cap = "flat", colour = colour }))
 		out:Add(
-			Shape.ball(V(thick * 4, thick * 4.4, thick * 3.4), fine or 1):Paint(Bay.CREAM),
+			(
+				if fine
+					then Shape.lathe(
+						{ { 0, -2.2 }, { 1.5, -1.6 }, { 2.05, -0.2 }, { 1.65, 1.3 }, { 0, 2.2 } },
+						{ sides = 12, colour = Bay.CREAM }
+					)
+						:Soft(180)
+						:Scale(thick, thick, thick * 0.85)
+					else Shape.ball(V(thick * 4, thick * 4.4, thick * 3.4), 1):Paint(Bay.CREAM)
+			),
 			side * w * 0.53,
 			top + thick,
 			thick * 3.4
@@ -248,8 +257,8 @@ return Skin.matte({
 		return windows(make, function(light, dark, turn)
 			for side = -1, 1, 2 do
 				dark:Add(Bay.disc(Shape, 15.6, 16.4, Bay.INK, 18), side * 9.4, 34.5, 25.9)
-				light:Add(Bay.disc(Shape, 13.2, 14, 0xFFF0B4, 18), side * 9.4, 34.5, 26)
-				dark:Add(Bay.disc(Shape, 6.4, 7.4, Bay.INK, 14), side * 9.4 + (turn - 1.5) * 1.6, 36, 26.1)
+				dark:Add(Bay.disc(Shape, 13.2, 14, 0xFFF9EA, 18), side * 9.4, 34.5, 26) -- as light it burned white
+				dark:Add(Bay.disc(Shape, 7, 8, Bay.INK, 14), side * 9.4 + (turn - 1.5) * 1.6, 36, 26.1)
 			end
 			dark:Add(Bay.disc(Shape, 9.6, 12, 0x6E1F33, 16), 0, 13.6, 21)
 			dark:Add(Bay.disc(Shape, 6.2, 4.6, 0xFF7F7A, 12), 0, 10.6, 21.1)

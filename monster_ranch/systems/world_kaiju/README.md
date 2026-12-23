@@ -15,7 +15,7 @@ player's **own pets**. No server and no contract: `src/client/Place.luau` goes t
 | `src/shared/Bay.luau` | colours and small parts: boards with a cut edge, tape, teeth, eyes, windows, "this side up" |
 | `src/client/Place.luau` | tower and its two trains, near and far islands, helicopters, scraps and sparks that fly with the lens |
 | `src/client/Ceiling.luau` | the floor: two rings of pools, soles that tread on the beat, giants who stand in the inner ring |
-| `src/client/Moments.luau` | roofs (0.24), sneeze (0.53), mask (0.84), trains on the dive |
+| `src/client/Moments.luau` | roofs (0.18), sneeze (0.5), mask (0.8), trains on the dive |
 
 What one tells friends: "I flew into the mouth of the monster, and in it stood my own cat, as high as a house, and waved."
 
@@ -26,4 +26,13 @@ What one tells friends: "I flew into the mouth of the monster, and in it stood m
 - `Moments.Pets` is set by `init.luau`. Who owns fewer than three pets sees neighbours in the free places, so the moment never stands empty.
 - Own pets are Critters, not Kit things: `place:Own` destroys them with their layer.
 - The tower of rubber stands in the way and is bent aside 0.6 s before the flyer. Its lean grows from floor to floor (`each`), so it bows and does not fall.
-- The mask opens at the pivot of each half: upper edge at y = 0 for both, 4.2 times as large in the moment.
+- The mask opens at the pivot of each half: upper edge at y = 0 for both, 5 times as large in the moment. It opens in two stages: a gap in which
+  somebody stands, then wide enough (180 studs) that every ranch flies through with 22 free studs. `tests/way.spec.luau` counts it frame by frame.
+- Two half suns of cardboard (`kaiju/burst`) stand behind the pets: without them a yellow pet is lost on a yellow sky. They part 0.3 s before the flyer.
+- One word at a time. "HOLD ON!" was a third shout within a second and is gone: the faces of the houses say it.
+- Neon burns white. Glasses, skins and bellies that shine are paint; only windows, lamps and rails of the dive are light.
+
+## Numbers
+
+Parts and triangles are nearly full (limits 320 and 60,000; `lune run scripts/kit -- --of WorldKaiju` counts them in two seconds). Whoever adds
+something takes something away. Pictures: `world_kaiju/climb` and `/dive` (WHAT = one view), `/poster`, `/sheet`.

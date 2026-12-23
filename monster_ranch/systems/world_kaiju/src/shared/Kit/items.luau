@@ -253,11 +253,11 @@ return Skin.matte({
 	["kaiju/cell"] = function(make)
 		local Shape = make.Shape
 		local wreath = Shape.new()
-		for i = 0, 9 do
-			local a = i / 10 * 2 * pi
+		for i = 0, 7 do
+			local a = i / 8 * 2 * pi
 			local r = 4.4 + 0.5 * sin(i * 2.4)
 			wreath:Add(
-				Shape.ball(2.4 + 0.9 * ((i * 0.618) % 1), 2)
+				Shape.ball(3 + 0.9 * ((i * 0.618) % 1), 2)
 					:Paint(({ Bay.CREAM, 0xFFB36A, 0xFF8A4A })[i % 3 + 1]),
 				cos(a) * r,
 				sin(a) * r,
