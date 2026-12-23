@@ -14,7 +14,11 @@ local Ranch = require(replicated.Content.Ranch)
 
 -- What the sun does to a ranch in its first minute, on top of the morning of Stage.
 local GOLD = {
-	tint = Color3.fromRGB(255, 226, 178),
+	-- The sky is gold; the meadow stays green: under a gold tint it was olive.
+	clock = 8.4,
+	tint = Color3.fromRGB(255, 244, 228),
+	shift = Color3.fromRGB(255, 214, 168),
+	shade = Color3.fromRGB(196, 180, 230),
 	exposure = 0.12,
 	colour = 0.16,
 	low = Color3.fromRGB(255, 205, 128),

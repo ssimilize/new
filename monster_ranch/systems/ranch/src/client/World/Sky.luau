@@ -27,10 +27,17 @@ local HOURS = { { "evening", 560 }, { "night", 625 }, { "dawn", 735 } } -- secon
 
 local LIGHT: { [string]: any } = {
 	evening = {
-		clock = 17.3,
-		tint = rgb(0xFFE2C8),
-		shift = rgb(0xFFAE6B),
-		colour = 0.12,
+		-- Gold where the sun is, violet where it is not. The sun stays high enough that the meadow does not mirror it as a
+		-- white sheet, and the light is only half orange: green under full orange is army green.
+		clock = 15.2,
+		bright = 2,
+		exposure = 0.06,
+		tint = rgb(0xFFF4EE),
+		shift = rgb(0xFFD2B4),
+		shade = rgb(0xB9A2E0),
+		mirror = 0.2,
+		bloom = 0.2,
+		colour = 0.14,
 		top = rgb(0x5A6FC8),
 		high = rgb(0xF08FA8),
 		low = rgb(0xFFC27A),
@@ -59,8 +66,10 @@ local LIGHT: { [string]: any } = {
 	},
 }
 LIGHT.dawn = {
-	clock = 7.4,
-	tint = rgb(0xFFEBDD),
+	clock = 8.6, -- as in the evening: not so low that the meadow turns into a mirror
+	tint = rgb(0xFFF4EC),
+	shift = rgb(0xFFDCC0),
+	shade = rgb(0xC0B4E8),
 	top = rgb(0x7FA8F0),
 	high = rgb(0xFFB9C8),
 	low = rgb(0xFFE0A8),
