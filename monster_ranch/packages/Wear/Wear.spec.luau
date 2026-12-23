@@ -327,6 +327,67 @@ return function(t)
 		end)
 	end)
 
+	describe("Hands", function()
+		-- Which form of each hand one sees: the other one waits inside the head.
+		local function shown(hero: any, hands: any): { [number]: string }
+			local now = Figure.solve(CFrame.new(0, Figure.FOOT, 0), {}, {})
+			local sway = Wear.Sway.new(hero.chains)
+			sway:Step(0, now, { hands = hands })
+			local neck = Figure.warp(now, CFrame.new(), Figure.INDEX.neck)
+			local out = {}
+			for _, chain in hero.chains do
+				if chain.part == "mitt" or chain.part == "palm" then
+					local at = sway.warps[chain.bones[1]] * chain.points[1]
+					local hidden = (at - neck * Figure.M.head).Magnitude < 0.01
+					if not hidden then
+						out[chain.side] = (out[chain.side] or "") .. chain.part
+					end
+				end
+			end
+			return out
+		end
+		local plain = { colours = { skin = 0xFFE0C8 }, pieces = {} }
+
+		it("rest as a closed mitten, and open for what needs fingers", function()
+			for _, far in { false, true } do
+				local hero = Wear.dress(plain, nil, far)
+				for _, name in { "stand", "run", "carry", "sit", "clasp" } do
+					local seen = shown(hero, Poses.new(name).hands)
+					expect(seen[1]).toBe("mitt")
+					expect(seen[-1]).toBe("mitt")
+				end
+				for _, name in { "wave", "fly", "reach", "cheer", "star" } do
+					local seen = shown(hero, Poses.new(name).hands)
+					expect(seen[1]).toBe("palm")
+					expect(seen[-1]).toBe("palm")
+				end
+			end
+		end)
+
+		it("stay closed around what they hold", function()
+			local held = {
+				id = "stick",
+				slot = "hand",
+				make = function(w)
+					w:Put(
+						w.Loft.ring(
+							{ y = 1.4, wide = 0.1, high = 0.6, thick = 0.05 },
+							{ sides = 8, colour = 0xFFFFFF }
+						),
+						{
+							name = "stick",
+							bind = "rightwrist",
+						}
+					)
+				end,
+			}
+			local hero = Wear.dress({ colours = { skin = 0xFFE0C8 }, pieces = { held } }, nil, false)
+			local seen = shown(hero, Poses.new("stand").hands)
+			expect(seen[1]).toBe("palm")
+			expect(seen[-1]).toBe("mitt")
+		end)
+	end)
+
 	describe("Pauses", function()
 		-- Two outfits with a net, rings, painted cloth and a piece that fails halfway.
 		local function look(skin: number, wide: number): any

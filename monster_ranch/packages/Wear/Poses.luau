@@ -9,11 +9,12 @@
 		mover:Root(feet, laid?) -> CFrame     where the root stands: the lower foot (or knee) is on the ground, or she floats
 		mover.wings                    { up, sweep, bend, beat, pace, flat }: see Sway
 		mover.hands                    { [-1] = left, [1] = right }: Vector3 of front fingers, last finger, thumb: 0 open,
-		                               1 closed: see Sway
+		                               1 closed, 2 at rest (a mitten): see Sway
 		mover.face                     the look that goes with the pose, or nil
 		Poses.ROWS[name]               add one: a row is all it needs
 
-	A row: hand = 0..1 or { left, right }: how far closed, each a number or Vector3 (two fingers up = 0, 1, 1); arm = { forward, out } elbow, leg = { forward, out } knee, foot, waist, neck: degrees for both sides; more = { [joint] =
+	A row: hand = 2 (default): it rests, a small closed mitten; or 0..1, how far closed, for poses that need fingers or a
+	fist; or { left, right }, each a number or Vector3 (two fingers up = 0, 1, 1); arm = { forward, out } elbow, leg = { forward, out } knee, foot, waist, neck: degrees for both sides; more = { [joint] =
 	Vector3 } for one of them. Forward and out are plus; waist and neck: plus is back and up. tilt = the whole body, minus is
 	on her belly, head first. ground = false: in the air, `high` studs up. quick = how fast she gets there.
 	move(t, add, share) adds what never stands still: add(joint, x, y, z), add("tilt", x), add("high", studs).
@@ -75,7 +76,7 @@ end
 local ROWS: { [string]: Any } = {
 	-- Weight on one leg, the chest open, one fist loose: somebody who is about to do something.
 	stand = {
-		hand = { 0.3, 0.9 },
+		hand = 2,
 		arm = { 2, 16 },
 		elbow = 16,
 		leg = { 0, 5 },
@@ -96,7 +97,7 @@ local ROWS: { [string]: Any } = {
 		},
 	},
 	run = {
-		hand = 0.95,
+		hand = 2,
 		arm = { 0, 12 },
 		elbow = 82,
 		leg = { 0, 2 },
@@ -303,7 +304,7 @@ local ROWS: { [string]: Any } = {
 	},
 	-- Something bigger than she is, over the head.
 	carry = {
-		hand = 0.12,
+		hand = 2,
 		arm = { 0, 122 },
 		elbow = 4,
 		leg = { 20, 18 },
@@ -510,7 +511,7 @@ local ROWS: { [string]: Any } = {
 	},
 	-- On something: the root is on the seat, the legs hang over its edge and dangle.
 	sit = {
-		hand = 0.1,
+		hand = 2,
 		arm = { 22, 24 },
 		elbow = 26,
 		leg = { 80, 15 },
@@ -534,7 +535,7 @@ local ROWS: { [string]: Any } = {
 
 	-- On top of an egg, arms and legs around it, the eyes ahead.
 	clasp = {
-		hand = 0.1,
+		hand = 2,
 		arm = { 74, 30 },
 		elbow = 38,
 		leg = { 48, 34 },
@@ -702,7 +703,7 @@ local function row(name: string): Any
 	if out then
 		return out
 	end
-	local hand = source.hand or 0.2
+	local hand = source.hand or 2
 	local function grip(one: any): Vector3
 		return if type(one) == "number" then v(one, one, one) else one
 	end

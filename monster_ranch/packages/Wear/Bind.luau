@@ -161,7 +161,7 @@ end
 
 -- chain = { bones = { ids }, points = { Vector3 }, above = id }: bone i turns the piece from point i to point i + 1.
 function Bind.chain(chain: Any, up: number?): Binding
-	local points, bones, above = chain.points, chain.bones, chain.above
+	local points, bones, above = chain.points, chain.bones, chain.root or chain.above -- root: a bone it grows out of
 	local count = #points
 	local px, py, pz, long, sum = {}, {}, {}, {}, { 0 }
 	for i, point in points do

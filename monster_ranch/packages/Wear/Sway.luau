@@ -116,16 +116,28 @@ local function wing(self: Any, own: Any, warp: CFrame, wings: Any)
 	end
 end
 
--- A finger or a thumb closes: every bone turns around its own axis (Hand says which and how far).
-local function hand(self: Any, own: Any, warp: CFrame, hands: any)
+-- A finger or a thumb closes: every bone turns around its own axis (Hand says which and how far). From 1.5 on the hand is a
+-- mitten: what is not shown waits inside the head.
+local function hand(self: Any, own: Any, warp: CFrame, hands: any, neck: CFrame)
 	local row = own.row
-	local much = hands[row.side]
-	if typeof(much) == "Vector3" then
-		much = if row.part == "thumb" then much.Z elseif row.part == "last" then much.Y else much.X
+	local all = hands[row.side]
+	if type(all) == "number" then
+		all = V3(all, all, all)
 	end
+	local soft = min(all.X, all.Y, all.Z) > 1.5 and not row.held
+	if (row.part == "mitt") ~= soft then
+		local away = neck * CFrame.new(row.hide)
+		for _, id in row.bones do
+			self.warps[id] = away
+		end
+		return
+	end
+	local much = min(if row.part == "thumb" then all.Z elseif row.part == "last" then all.Y else all.X, 1)
 	for i, id in row.bones do
 		local p, turn = row.points[i], row.turns[i]
-		warp *= CFrame.new(p) * CFrame.fromAxisAngle(turn[1], turn[2] * much) * CFrame.new(-p)
+		if turn then
+			warp *= CFrame.new(p) * CFrame.fromAxisAngle(turn[1], turn[2] * much) * CFrame.new(-p)
+		end
 		self.warps[id] = warp
 	end
 end
@@ -136,7 +148,7 @@ local function push(x: Vector3, middle: Vector3, far: number): Vector3
 	return if long < far and long > 1e-4 then middle + away * (far / long) else x
 end
 
-local REST_HANDS = { [1] = 0.2, [-1] = 0.2 }
+local REST_HANDS = { [1] = 2, [-1] = 2 }
 local REST_WINGS = { up = 0, sweep = 0, bend = 0, beat = 0, pace = 1 }
 
 function Sway:Step(dt: number, out: { CFrame }, options: Any?)
@@ -186,7 +198,7 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 			jolt = jolt.Unit * 9
 		end
 		if row.kind == "hand" then
-			hand(self, own, warp, hands)
+			hand(self, own, warp, hands, joint(NECK))
 			continue
 		end
 		if row.kind == "own" then

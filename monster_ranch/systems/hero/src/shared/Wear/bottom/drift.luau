@@ -8,6 +8,7 @@ return {
 	name = "Drift Trousers",
 	set = "stormstar",
 	tier = 1,
+	seat = "own", -- pockets behind and a belt, drawn below
 	channels = { "second", "accent", "metal" },
 	make = function(w)
 		local Field, Loft, Patch = w.Field, w.Loft, w.Patch
@@ -63,10 +64,16 @@ return {
 				then math.sqrt((x + 0.02) ^ 2 + ((y - 1.86) * 0.62) ^ 2) - 0.13
 				else 1
 		end, 0.012, Cut.shade(c.second, 1.25))
-		Cut.line(cloth, function(x, y, z)
+		local function pocket(x: number, y: number, z: number): number
 			local u, v = math.abs(x - 0.28), y - 1.52
 			return if z > 0 then math.max(u - 0.13, math.abs(v) - 0.12 + u * 0.35) else 1
-		end, 0.013, ink)
+		end
+		Cut.split(cloth, function(x, y, z)
+			return -pocket(x, y, z)
+		end, function(_, _, _, _, _, _, colour)
+			return Cut.shade(colour, 0.45)
+		end)
+		Cut.line(cloth, pocket, 0.024, ink)
 		-- Drawn shade: under the belt, down the inside of the leg, over the boot; folds at the crotch and at the knee.
 		local folds = Cut.strokes({
 			{ { V(0.0, 1.6, 0), V(-0.03, 1.1, 0), V(0.02, 0.5, 0) }, { 0.1, 0.23, 0.16 }, true },

@@ -4,6 +4,9 @@
 	Hand: a plump palm, three round fingers and a thumb that stands apart, each a form of its own with its own ink, so one can
 	read them from the front. They have bones: Sway closes them from open (0) to a fist (1), as the pose says (Poses: hand);
 	the two front fingers, the last one and the thumb move by themselves, so she can also hold two fingers up.
+	A hand that rests (2) is drawn as in all sheets: a small closed mitten with one line for the thumb. It is a form of its
+	own; whichever of the two is not shown waits inside the head, which is closed all around. A hand that holds something
+	(a piece of the slot hand) never becomes a mitten.
 
 		Hand.make(w, { glove = colour?, tip = colour? })      both hands, in the picture of the clothes. A glove without fingers
 		                                                      is paint; tip: the colour of the fingers of a whole glove
@@ -28,6 +31,10 @@ local w = -M.upper - M.fore
 local TURN = CFrame.Angles(0, math.rad(46), 0)
 Hand.TURN = TURN
 Hand.GRIP = TURN * CFrame.new(-0.15, w - 0.3, -0.01) * CFrame.Angles(math.rad(90), 0, 0)
+
+-- The mitten: the thumb more to the front than on the open hand.
+local REST = CFrame.Angles(0, math.rad(24), 0)
+local WRIST = Figure.bind("rightshoulder") * V3(0, w, 0)
 
 local FINGERS = {
 	-- z at the knuckle, z at the tip, how long, half width
@@ -57,8 +64,9 @@ local function turns(points: { Vector3 }, closed: { Vector3 }): { { any } }
 	return out
 end
 
-local function chains(worker: Any, part: string, points: { Vector3 }, closed: { Vector3 }): Any
-	local out: Any = { pair = true }
+-- palm: its chains, whose bone takes the root of a finger along. Without `closed` it is one stiff bone.
+local function chains(worker: Any, part: string, points: { Vector3 }, closed: { Vector3 }, palm: Any?): Any
+	local out: Any = { pair = true, rigid = palm == nil }
 	local at = Figure.bind("rightshoulder") * TURN
 	local own = turns(points, closed)
 	for side = -1, 1, 2 do
@@ -81,6 +89,9 @@ local function chains(worker: Any, part: string, points: { Vector3 }, closed: { 
 			points = places,
 			turns = rows,
 			up = 0.045,
+			root = palm and palm[side].bones[1],
+			hide = Figure.M.head - V3(WRIST.X * side, WRIST.Y, WRIST.Z),
+			held = side > 0 and worker.holds == true,
 		})
 	end
 	return out
@@ -103,9 +114,9 @@ function Hand.make(worker: Any, options: Any?)
 	end
 	local common =
 		{ on = "arm", at = TURN, finish = "skin", home = "waist", tones = false, line = 0.019, thin = 0.3 }
-	local function put(shape: Any, name: string, bind: Any)
+	local function put(shape: Any, name: string, bind: Any, at: CFrame?)
 		local one = table.clone(common) :: Any
-		one.name, one.bind = name, bind
+		one.name, one.bind, one.at = name, bind, at or TURN
 		worker:Put(shape, one)
 	end
 	-- A glove without fingers ends a little beyond the knuckles, with a hem.
@@ -131,7 +142,7 @@ function Hand.make(worker: Any, options: Any?)
 		{ w - 0.09, 0.154, 0.206, 0.206, 0, 0, 2.3 },
 		{ w - 0.01, 0.17, 0.176, 0.176, 0, 0, 2.1 },
 		{ w + 0.08, 0.172, 0.172, 0.172, 0, 0, 2 },
-	}, { sides = if fine then 20 else 8, colour = glove or skin, top = false, crisp = 80 })
+	}, { sides = if fine then 16 else 8, colour = glove or skin, top = false, crisp = 80 })
 	if glove then
 		shade(palm)
 	else
@@ -156,12 +167,13 @@ function Hand.make(worker: Any, options: Any?)
 			end, 0.012, Cut.shade(glove, 1.3))
 		end
 	end
-	put(palm, "palm", "limb")
+	local whole = chains(worker, "palm", { V3(0, w, 0), V3(0, w - 0.25, 0) }, {})
+	put(palm, "palm", whole)
 
 	local knuckle, half, tip_ = V3(0, w - 0.235, 0), V3(-0.012, w - 0.375, 0), V3(-0.03, w - 0.53, 0)
 	-- Not folded flat: the back of a fist still shows three fingers.
 	local CLOSED = { V3(-0.74, -0.67, 0), V3(-0.14, 0.99, 0) }
-	local front = chains(worker, "front", { knuckle, half, tip_ }, CLOSED)
+	local front = chains(worker, "front", { knuckle, half, tip_ }, CLOSED, whole)
 	if not fine then
 		-- From afar they are one.
 		local block = Lock.make({
@@ -179,7 +191,7 @@ function Hand.make(worker: Any, options: Any?)
 		open(block, 0.55)
 		put(block, "finger", front)
 	else
-		local last = chains(worker, "last", { knuckle, half, tip_ }, CLOSED)
+		local last = chains(worker, "last", { knuckle, half, tip_ }, CLOSED, whole)
 		for i, f in FINGERS do
 			local long, r = f[3], f[4]
 			local shape = Lock.make({
@@ -223,8 +235,62 @@ function Hand.make(worker: Any, options: Any?)
 		chains(worker, "thumb", { THUMB[1], THUMB[2]:Lerp(THUMB[3], 0.45), THUMB[4] - V3(0, 0.03, 0) }, {
 			V3(-0.86, -0.5, -0.16),
 			V3(-0.16, -0.3, 0.94),
-		})
+		}, whole)
 	)
+	Hand.mitten(worker, o, common.line)
+end
+
+-- The hand at rest.
+function Hand.mitten(worker: Any, o: Any, line: number)
+	local record, fine = worker.Cut, not worker.far
+	local skin, glove = worker.colours.skin, o.glove
+	local bright = o.tip or skin
+	local bone = chains(worker, "mitt", { V3(0, w, 0), V3(0, w - 0.25, 0) }, {})
+	local function put(shape: Any)
+		worker:Put(shape, {
+			on = "arm",
+			at = REST,
+			finish = "skin",
+			home = "waist",
+			tones = false,
+			line = line,
+			thin = 0.3,
+			name = "mitten",
+			bind = bone,
+		})
+	end
+	local function paint(shape: Any)
+		if glove then
+			-- Without fingers the glove ends at the knuckles, with a hem.
+			local function hem(_: number, y: number, z: number): number
+				return w - 0.255 - y - 0.12 * z
+			end
+			record.split(shape, hem, bright)
+			record.line(shape, hem, 0.02, worker.ink)
+		end
+		-- The side that lies at the thigh, and a little from below.
+		record.split(shape, function(x, y, z)
+			return math.max(-x - 0.075, (w - 0.325 - y) - 0.35 * x - 0.1 * z)
+		end, function(_, _, _, _, _, _, colour)
+			return if colour == skin then Cut.skin(colour) else Cut.shade(colour, 0.9)
+		end)
+		-- The thumb: one stroke along its outer side and around its tip, as the sheets draw it. No form of its own.
+		record.line(shape, function(x, y, z)
+			local down = w - 0.23
+			local far = math.sqrt((x + 0.038) ^ 2 + math.min(y - down, 0) ^ 2) - 0.084
+			return if z < -0.03 and y < w - 0.125 and x > -0.075 then far else 1
+		end, 0.022, worker.ink)
+	end
+	local ball = Loft.make({
+		{ w - 0.385, 0.05, 0.07, 0.07, -0.02, 0.01 },
+		{ w - 0.366, 0.108, 0.134, 0.134, -0.018, 0.008 },
+		{ w - 0.318, 0.147, 0.182, 0.182, -0.014, 0.004 },
+		{ w - 0.24, 0.164, 0.202, 0.2, -0.008, 0, 2.15 },
+		{ w - 0.15, 0.166, 0.2, 0.196, 0, 0, 2.1 },
+		{ w + 0.06, 0.165, 0.168, 0.168 },
+	}, { sides = if fine then 14 else 8, colour = glove or skin, top = false, crisp = 80 })
+	paint(ball)
+	put(ball)
 end
 
 return Hand

@@ -60,6 +60,7 @@ local Loft = require(script.Loft)
 local Move = require(script.Move)
 local Patch = require(script.Patch)
 local Poses = require(script.Poses)
+local Seat = require(script.Seat)
 local Sheet = require(script.Sheet)
 local Skin = require(script.Skin)
 local Thin = require(script.Thin)
@@ -86,6 +87,7 @@ local Wear = {
 	Patch = Patch,
 	Poses = Poses,
 	Sheet = Sheet,
+	Seat = Seat,
 	Suit = Suit,
 	Sway = Sway,
 	Finishes = Finishes,
@@ -216,7 +218,11 @@ function Worker:_binding(bind: Any, limb: string?, side: number): (Any, string)
 	if type(bind) == "function" then
 		return bind, "waist"
 	elseif type(bind) == "table" then
+		local rigid = bind.rigid
 		bind = if bind.pair then bind[side] else bind
+		if rigid then
+			return Bind.bone(bind.bones[1]), bind.joint
+		end
 		return Bind.chain(bind, bind.up), bind.joint
 	elseif bind == "limb" then
 		return Bind.limb(limb or "arm", side, 0.5), "waist"
@@ -252,6 +258,9 @@ function Worker:Put(shape: Any, options: Any): Any
 	end
 	local on = options.on
 	local limb = if on == "arm" or on == "leg" then on else nil
+	if self.seat and options.name == "trousers" then
+		Seat.on(self, shape, options.base)
+	end
 	local finish = Finishes[options.finish or "matt"]
 	assert(finish, "Wear: there is no finish called " .. tostring(options.finish))
 	local painted = self.sheet
@@ -629,14 +638,16 @@ end
 
 -- One piece of a look, painted when its slot is. back: a second hairstyle, whose back half goes with the front of this one.
 function Worker:Make(piece: Any, look: Any, back: Any?)
+	self.holds = self.holds or piece.slot == "hand" -- her right hand stays closed around it
 	self.piece, self.sheet = piece.id, SHEETS[piece.slot]
+	self.seat = piece.slot == "bottom" and piece.seat ~= "own"
 	self.Cut = if self.sheet then Cut.record else Cut
 	if piece.front then
 		Hair.style(self, piece, back or piece, look)
 	else
 		piece.make(self, look)
 	end
-	self.piece, self.sheet, self.Cut = nil, nil, Cut
+	self.piece, self.sheet, self.seat, self.Cut = nil, nil, nil, Cut
 end
 
 function Worker:Finish(): Any

@@ -6,7 +6,7 @@
 		lune run systems/hero/tools/view <look> [views] [out]
 	look    a file of systems/hero*/preview/looks, without .luau, or a name of systems/hero Looks. With other pieces on:
 	        storm+wings/ember+hair/spark:front+hair/starfall:back
-	views   a word: turn (default), wide, head, face, hands, poses, moves (needs a pose), close, awake
+	views   a word: turn (default), wide, head, face, hands, rest, poses, moves (needs a pose), close, awake
 	out     name of the picture in build/shots (default hero_view)
 
 	It is a rough lamp (no shadows, no glow); what counts at the end is tools/shot.py.
@@ -136,7 +136,12 @@ local SPREAD = {
 	leftshoulder = V3.new(0, 0, -44),
 	rightshoulder = V3.new(0, 0, 44),
 }
+-- Her right hand as it hangs, from the same sides as on the sheets.
+local function rest(yaw: number): any
+	return turn(yaw, { tall = 1.3, at = V3.new(0.82, 1.78, 0), hands = V3.new(2, 2, 2) })
+end
 local SETS = {
+	rest = { rest(180), rest(145), rest(90), rest(0) },
 	hands = {
 		hand(180, 0.2),
 		hand(130, 0.2),

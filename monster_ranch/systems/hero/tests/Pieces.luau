@@ -101,6 +101,107 @@ return function(t, share: number, shares: number)
 		return hidden / all
 	end
 
+	-- How much of the seat nobody could take for skin, when all of the piece has one colour: 1 = all of it. What lies
+	-- outermost is asked, straight from behind and as the flight sees her, from below. Each part answers for itself, if it
+	-- is a fifth of what one sees: the lines on a skirt do not dress the legs under it.
+	local Seat = Wear.Seat
+	local function clothed(path: string, colour: number, far: boolean): (number, string)
+		local w = Wear.new({
+			skin = colour,
+			main = colour,
+			second = colour,
+			accent = colour,
+			metal = colour,
+			glow = colour,
+		})
+		if far then
+			w:Far()
+		end
+		local painted = {}
+		w._paint = function(_, shape, _, options)
+			table.insert(painted, { shape = shape, base = options.base, name = options.name or "?" })
+			return shape
+		end
+		w:Make(piece(path), Looks.storm)
+		local least, worst = 1, ""
+		for _, view in { { up = 0, low = 1.24, high = 1.9 }, { up = 0.6, low = 1.05, high = 1.67 } } do
+			local cos, sin = math.cos(view.up), math.sin(view.up)
+			local all = 0
+			for _, one in painted do
+				-- Seen from there: across, up, near. Only what lies in the picture.
+				local shape = one.shape
+				local f, sx, across, near, list = shape.f, shape.x, {}, {}, {}
+				for n, y in shape.y do
+					across[n], near[n] = y * cos + shape.z[n] * sin, shape.z[n] * cos - y * sin
+				end
+				for k = 1, #f, 3 do
+					local a, b, c = f[k], f[k + 1], f[k + 2]
+					if
+						math.max(sx[a], sx[b], sx[c]) > 0
+						and math.min(sx[a], sx[b], sx[c]) < 0.46
+						and math.max(across[a], across[b], across[c]) > view.low
+						and math.min(across[a], across[b], across[c]) < view.high
+					then
+						table.insert(list, k)
+					end
+				end
+				one.across, one.near, one.list, one.all, one.seen = across, near, list, 0, 0
+			end
+			for i = 0, 30 do
+				for j = 0, 46 do
+					local x, y = 0.01 + i * 0.0147, view.low + j / 46 * (view.high - view.low)
+					local best, on, first, p, q, r = -math.huge, nil :: any, 0, 0, 0, 0
+					for _, one in painted do
+						local f, sx, sy, sz = one.shape.f, one.shape.x, one.across, one.near
+						for _, k in one.list do
+							local a, b, c = f[k], f[k + 1], f[k + 2]
+							local ax, ay, bx, by = sx[a] - x, sy[a] - y, sx[b] - x, sy[b] - y
+							local cx, cy = sx[c] - x, sy[c] - y
+							local u, v, t2 = bx * cy - by * cx, cx * ay - cy * ax, ax * by - ay * bx
+							if (u >= 0 and v >= 0 and t2 >= 0) or (u <= 0 and v <= 0 and t2 <= 0) then
+								local sum = u + v + t2
+								if math.abs(sum) > 1e-12 then
+									local z = (sz[a] * u + sz[b] * v + sz[c] * t2) / sum
+									if z > best then
+										best, on, first = z, one, k
+										p, q, r = u / sum, v / sum, t2 / sum
+									end
+								end
+							end
+						end
+					end
+					if on then
+						-- One corner stands for the place: the same rules, asked exactly there.
+						local shape = on.shape
+						local a, b, c = shape.f[first], shape.f[first + 1], shape.f[first + 2]
+						local spot = { f = { 1 }, c = { shape.c[first] }, rules = shape.rules }
+						for _, key in { "x", "y", "z", "p", "q", "h" } do
+							local list = shape[key]
+							if list then
+								spot[key] = { list[a] * p + list[b] * q + list[c] * r }
+							end
+						end
+						if spot.z[1] > 0 then
+							all += 1
+							on.all += 1
+							if not Seat.near(Seat.colour(spot, on.base, 1, 0, 0, 1)) then
+								on.seen += 1
+							end
+						end
+					end
+				end
+			end
+			for _, one in painted do
+				local much = if one.all > 0.2 * all then one.seen / one.all else 1
+				if much < least then
+					least = much
+					worst = one.name .. (if view.up > 0 then " from below" else " from behind")
+				end
+			end
+		end
+		return least, worst
+	end
+
 	describe("Pieces", function()
 		it("are there", function()
 			expect(#paths >= 10).toBe(true)
@@ -182,6 +283,26 @@ return function(t, share: number, shares: number)
 					end
 				end
 			end)
+			if slot == "bottom" then
+				it(path .. " reads as clothes from behind, in every colour", function()
+					for _, colour in { 0xFFE9C4, 0xFFC79A, 0xC98A4B, 0xFFC9D6 } do
+						for _, far in { false, true } do
+							local much, where = clothed(path, colour, far)
+							if much < 0.05 then
+								error(
+									string.format(
+										"%s in %06X %s: only %.1f %% could not be skin (see Wear.Seat)",
+										where,
+										colour,
+										if far then "far" else "near",
+										much * 100
+									)
+								)
+							end
+						end
+					end
+				end)
+			end
 		end
 	end)
 

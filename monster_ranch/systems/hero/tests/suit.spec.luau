@@ -87,6 +87,16 @@ return function(t)
 			expect(apart(Suit.SHIRT, Suit.SHORTS) >= 25).toBe(true)
 		end)
 
+		it("have a list of skins that is the one of the studio", function()
+			local Seat = Wear.Seat
+			expect(#Seat.SKINS).toBe(#Skins)
+			for i, skin in Skins do
+				expect(Seat.SKINS[i]).toBe(skin)
+				expect(Seat.near(skin)).toBe(true)
+			end
+			expect(Seat.near(Suit.SHIRT) or Seat.near(Suit.SHORTS)).toBe(false)
+		end)
+
 		it("are there whatever a look says, near and far", function()
 			for _, options in
 				{ false, {}, { suit = false }, { suit = 0xFFE0C8 }, { shoes = true, gloves = true } } :: { any }
