@@ -25,7 +25,7 @@ return function(s)
 	film:On(0.6, "runs")
 	film:On(0.7, "the cup rolls off")
 	film:On(0.7)
-	film:On(0.6, "both shine")
+	film:On(0.15, "both shine")
 	film:On(1.5, "home")
 	film:On(6)
 	-- Her sister helps from outside.
