@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Laws = require(ReplicatedStorage.Content.Laws)
 local SkyRules = require(ReplicatedStorage.Content.SkyRules)
+local Rng = require(ReplicatedStorage.Packages.Rng)
 local Config = require(script.Parent.Config)
 
 export type Crew = { line: string, trick: string, strength: number }
@@ -30,6 +31,7 @@ export type Plan = {
 	opens: boolean,
 	rule: string?, -- a sky rule for the whole climb, whatever the place
 	script: string?,
+	egg: boolean?, -- false: nobody picks an egg up there, straight down again
 }
 
 local Rules = {}
@@ -71,15 +73,22 @@ function Rules.plan(source: { [string]: any }): Plan
 		opens = source.opens ~= false,
 		rule = source.rule,
 		script = source.script,
+		egg = if source.egg == false then false else nil,
 	}
 	plan.climb = seconds.climb
 		or if Rules.endless(plan) then Config.ENDLESS_SECONDS else Laws.climbSeconds(plan.top)
 	return plan
 end
 
+-- The cloud beast of Fluff Peaks sneezes behind this flight (world_fluff, Moments, act 2 draws the same number).
+function Rules.sneezed(plan: { top: number, seed: number }): boolean
+	return plan.top > Config.SNEEZE.z and Rng.new(Rng.seed(plan.seed, "fluff", 2)):Int(1, 2) == 1
+end
+
 -- Metres reached with so many rings that push.
 function Rules.metres(plan: Plan, rings: number): number
-	return plan.base * Laws.ringPush(rings, Rules.endless(plan))
+	local blown = if Rules.sneezed(plan) then Config.SNEEZE.metres else 0
+	return plan.base * Laws.ringPush(rings, Rules.endless(plan)) + blown
 end
 
 -- Metres of a flight that broke off after `t` seconds of its climb.

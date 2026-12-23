@@ -39,6 +39,7 @@ return {
 	CELL_JUDGE = 1.2,
 	BULLSEYE = 0.12, -- seconds beside the closing ring
 	BULLSEYE_STARS = 1.1, -- times
+	SNEEZE = { z = 7.5, metres = 100 }, -- where the cloud beast lies, and how far it blows
 
 	-- What gets in the way: size = radius, shove = how far a touch may throw the body
 	HAZARDS = {

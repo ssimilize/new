@@ -101,6 +101,9 @@ function Picture:_worn(points: { Vector3 })
 		if
 			part ~= critter.mesh
 			and part ~= critter.hit
+			-- What only hangs about her in a coat may be cut off at the edge: she stays large.
+			and part.Parent.Name ~= "companion"
+			and part.Parent.Name ~= "Look"
 			and not (critter.puppet and critter.puppet:Owns(part))
 			and part.Transparency < 1
 		then

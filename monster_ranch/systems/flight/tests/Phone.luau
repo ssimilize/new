@@ -15,7 +15,7 @@ return function(t)
 			h:System("Pets"):Welcome(p, line)
 		end
 		local c = t.ClientHarness.new(h, p, {
-			clients = { "flight" },
+			clients = options.clients or { "flight" },
 			viewport = options.viewport or PHONE,
 			touch = options.touch,
 			network = options.network,
@@ -33,6 +33,7 @@ return function(t)
 		end
 		options.full, options.chain = more.full, if more.full then 5 else nil
 		options.rule, options.script, options.seconds = more.rule, more.script, more.seconds
+		options.egg, options.id, options.seed = more.egg, more.id, more.seed
 		local plan = assert(h:System("Flight"):Fly(p, options))
 		local plot = Sky.plot(1)
 		local ended = {}
@@ -51,7 +52,7 @@ return function(t)
 				grades = {},
 				full = more.full == true,
 				from = plot * CFrame.new((Ranch.ends(4))),
-				more = { rule = more.rule, script = more.script, seconds = more.seconds },
+				more = { rule = more.rule, script = more.script, seconds = more.seconds, egg = more.egg },
 			})
 		end)
 		return plan, ended

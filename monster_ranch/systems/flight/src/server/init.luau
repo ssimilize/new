@@ -332,6 +332,7 @@ function Flight:Fly(player, options: Options): (Rules.Plan?, string?)
 		rule = options.rule,
 		script = options.script,
 		seconds = options.seconds,
+		egg = if options.egg == false then false else nil,
 	})
 
 	local worth = {}

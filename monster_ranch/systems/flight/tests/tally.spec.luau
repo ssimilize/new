@@ -1,7 +1,7 @@
 -- Chain, Fever and the twelve tricks, one item at a time.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-	local Tricks = t.Content("Tricks")
+	local Tricks, Laws = t.Content("Tricks"), t.Content("Laws")
 	local Rules, Tally = t.Shared("Flight", "Rules"), t.Shared("Flight", "Tally")
 
 	local function crew(...: string)
@@ -329,6 +329,22 @@ return function(t)
 			expect(Rules.stars(plan, 100, false)).toBe(105)
 			expect(Rules.stars(plan, 100, true)).toBe(115)
 		end)
+
+		it(
+			"the sneeze of Fluff Peaks: every second flight that passes it is 100 m higher, on both sides",
+			function()
+				local blown = 0
+				for seed = 1, 400 do
+					local plan = Rules.plan({ id = 1, seed = seed, base = Laws.metres(8.2) })
+					local more = Rules.metres(plan, 0) - plan.base
+					expect(more == 0 or more == 100).toBe(true)
+					blown += more / 100
+					local low = Rules.plan({ id = 1, seed = seed, base = Laws.metres(7.4) })
+					expect(Rules.metres(low, 0)).toBe(low.base)
+				end
+				expect(blown > 160 and blown < 240).toBe(true)
+			end
+		)
 
 		it("gives a broken off flight the height it had", function()
 			local plan = Rules.plan({ id = 1, seed = 1, base = 5000 })

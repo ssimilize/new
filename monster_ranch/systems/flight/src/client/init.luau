@@ -8,6 +8,8 @@
 		Flight:Answer(id, ok, answer)         what Seesaw.Taps said
 		Flight:Release()                      the launch was refused: everything as before
 		Flight:Busy() -> boolean              Live: from Flyer until home
+		Flight:Now() -> { phase, by, t, x, y, metres, frame }?     where it is
+		Flight:Someone(character) -> flyer    another player, for others to pose
 	The types: design/CLIENTS.md, section 5.
 
 	Phases: ready (somebody holds the flyer), climb, rocket, ladder, dive, down (on the pad), home.
@@ -242,9 +244,32 @@ local function values(): (number) -> number
 	end
 end
 
+local function shout(words: string, colour: Color3?, seconds: number?)
+	shows.word(words)
+	shows.wordColour(colour or WHITE)
+	shows.wordLeft = seconds or 0.8
+	shows.wordSize:Set(0.3)
+	shows.wordSize:To(1)
+end
+
+-- The sneeze of Fluff Peaks blows the flyer higher (Rules.sneezed); its world calls in the frame of the nose.
+local function sneezing(flight: any)
+	local fluff = script.Parent:FindFirstChild("WorldFluff")
+	local moments = fluff and fluff:FindFirstChild("Moments")
+	if moments and Rules.sneezed(flight.plan) then
+		(require(moments) :: any).Lift = function(metres: number)
+			if now == flight and flight.phase == "climb" then
+				flight.blown = metres
+				flight.punch = 1
+				shout("+100 m", WHITE, 1.1)
+			end
+		end
+	end
+end
+
 local function openWay(flight: any)
 	local start, plan = flight.start, flight.plan
-	flight.way = Sky.way({ from = start.from.Position, to = pad(), top = plan.top })
+	flight.way = Sky.way({ from = start.from.Position, to = pad(), top = plan.top, seed = plan.seed })
 	flight.pace = flight.way.Climb / plan.climb
 	flight.holes = {}
 	for place = 2, Laws.WORLDS do
@@ -253,6 +278,8 @@ local function openWay(flight: any)
 			table.insert(flight.holes, at / flight.pace)
 		end
 	end
+	flight.blown = 0
+	sneezing(flight)
 	local worlds = ctx:Get("Worlds")
 	if worlds then
 		worlds:Begin(flight.way, { opens = plan.opens, rule = plan.rule, by = plan.by })
@@ -275,14 +302,6 @@ local function stars(): number
 end
 
 -- One big word under the height. It stands on the screen: at 200 studs a second nothing else can be read.
-local function shout(words: string, colour: Color3?, seconds: number?)
-	shows.word(words)
-	shows.wordColour(colour or WHITE)
-	shows.wordLeft = seconds or 0.8
-	shows.wordSize:Set(0.3)
-	shows.wordSize:To(1)
-end
-
 local function shouting(dt: number)
 	if shows.wordLeft > 0 then
 		shows.wordLeft -= dt
@@ -646,7 +665,7 @@ local function climbing(real: number, dt: number)
 	local leg = flight.leg
 	fly(real, dt)
 	local z = flight.way:UpZ(leg.Now * flight.pace)
-	local metres = Laws.metres(z)
+	local metres = Laws.metres(z) + flight.blown
 	rules(flight, floor(z) + 1)
 	gauges(flight, metres)
 	flight.view.Over += ((if flight.over then 1 else 0) - flight.view.Over) * min(1, dt * 5)
@@ -696,7 +715,7 @@ function rocket()
 	end
 	flight.removes = {}
 	flight.metres = Rules.metres(plan, tally.rings)
-	flight.base = Laws.metres(flight.way:UpZ(leg.Now * flight.pace))
+	flight.base = Laws.metres(flight.way:UpZ(leg.Now * flight.pace)) + flight.blown
 	flight.best = ctx.Store:Get("profile.Worlds.best") or 0
 	flight.way:Rocket(Laws.z(flight.metres))
 	flight.sender:Ask("Top", function()
@@ -844,7 +863,12 @@ local function topping(real: number, dt: number)
 	things:Flush()
 	if rising then
 		if age >= turn then
-			ladder()
+			if flight.plan.egg == false then -- there is nothing to pick up
+				flight.nest = min(Laws.place(flight.metres), Laws.WORLDS)
+				Flight._dive()
+			else
+				ladder()
+			end
 		end
 	else
 		flight.ladder:Step(real)
@@ -905,7 +929,8 @@ function Flight._dive()
 	local flight = now
 	local plan, nest = flight.plan, flight.nest
 	flight.phase, flight.age, flight.near = "dive", 0, 0
-	flight.coat = coatOver(nest)
+	local empty = plan.egg == false
+	flight.coat = if empty then nil else coatOver(nest)
 	local course = Course.dive(plan, flight.metres, flight.coat)
 	local tally = flight.tally
 	tally.windows, tally.lasso, tally.bubbles = {}, 0, {}
@@ -936,10 +961,14 @@ function Flight._dive()
 		end
 	end)
 
-	flight.egg = eggOf(nest, Laws.place(flight.metres))
-	flight.flyer:Hold(flight.egg)
-	flight.flyer:Pose("carry")
-	flight.nestThing = things:Take("nest", look(nest).nest, look(nest).colour, 1)
+	if empty then
+		flight.flyer:Pose("fall")
+	else
+		flight.egg = eggOf(nest, Laws.place(flight.metres))
+		flight.flyer:Hold(flight.egg)
+		flight.flyer:Pose("carry")
+		flight.nestThing = things:Take("nest", look(nest).nest, look(nest).colour, 1)
+	end
 	local eggs = ctx:Get("Eggs")
 	for _, item in course.items do
 		if item.kind == "cell" and eggs then
@@ -1124,7 +1153,9 @@ local function send(flight: any)
 	local pay = pets and pets:Expect()
 	local leg, id = flight.leg, flight.plan.id
 	local tap = flight.tap and clamp(floor(flight.tap * 1000 + 0.5), -999, 999)
-	local tell = eggs and eggs:Land({ egg = flight.egg, at = flight.stand, bullseye = flight.hitIt })
+	local tell = flight.egg
+		and eggs
+		and eggs:Land({ egg = flight.egg, at = flight.stand, bullseye = flight.hitIt })
 	if eggs then
 		flight.egg = nil
 	end
@@ -1273,6 +1304,28 @@ function home(whyNot: any?)
 			flight.result(nil)
 		end
 	end
+end
+
+-- Where the flight is, for companions, ghosts and names in the sky; nil on the ground. `t`: seconds of this leg, x and y in
+-- the window, `frame`: the middle of the window in the world.
+function Flight:Now(): any
+	local flight = now
+	return if flight
+		then {
+			phase = flight.phase,
+			by = flight.plan.by,
+			t = flight.leg.Now,
+			x = flight.leg.X,
+			y = flight.leg.Y,
+			metres = shows.metres(),
+			frame = flight.frame,
+		}
+		else nil
+end
+
+-- Another player as a flyer, to be posed and thrown away by who asks: { Place, Pose, Pass, Wind, Seen, Middle, Destroy }.
+function Flight:Someone(character: Model): any
+	return Flyer.new({ character = character, critters = ctx.Critters, parent = folder, reduced = reduced() })
 end
 
 function Flight:Busy(): boolean

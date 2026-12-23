@@ -70,6 +70,68 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it(
+			"a flight without an egg: no nests, empty arms, straight down; others can ask where it is",
+			function()
+				local h, p, c, flight = start()
+				expect(flight:Now()).toBe(nil)
+				local plan, ended =
+					launch(h, p, c, flight, { base = 420, egg = false, seconds = phone.SHORT })
+				answer(c, flight, plan)
+				local phases, high = {}, 0
+				play(c, flight, plan, {
+					each = function(inside)
+						local where = flight:Now()
+						phases[where.phase] = true
+						high = math.max(high, where.metres)
+						expect(where.frame ~= nil and where.by == "jump").toBe(true)
+						expect(inside.egg).toBe(nil)
+					end,
+				})
+				expect(phases.climb and phases.dive).toBe(true)
+				expect(phases.ladder).toBe(nil)
+				expect(high >= 400).toBe(true)
+				expect(ended[1].egg).toBe(false)
+				expect(flight:Now()).toBe(nil)
+				expect(c:Problems()).toEqual({})
+			end
+		)
+
+		it("the sneeze of Fluff Peaks: 100 m more on the screen, and the server says the same", function()
+			local Rules, Laws = t.Shared("Flight", "Rules"), t.Content("Laws")
+			local h, p, c, flight = start({ clients = { "flight", "world_fluff" } })
+			local base, seed = Laws.metres(8.2), 1
+			while not Rules.sneezed({ top = 8.2, seed = seed }) do
+				seed += 1
+			end
+			local Moments = c:require(c.systems:FindFirstChild("WorldFluff").Moments)
+			local plan, ended = launch(
+				h,
+				p,
+				c,
+				flight,
+				{ id = 7, seed = seed, base = base, seconds = phone.SHORT, egg = false }
+			)
+			answer(c, flight, plan)
+			expect(plan.seed).toBe(seed)
+			local reached
+			play(c, flight, plan, {
+				each = function(inside, clock)
+					if clock > 2 and inside.phase == "climb" and inside.blown == 0 then
+						c.world:Run(function()
+							Moments.Lift(100)
+						end)
+						expect(inside.blown).toBe(100)
+					end
+					reached = inside.metres or reached
+				end,
+			})
+			expect(reached).toBe(ended[1].metres)
+			expect(reached).toBe(Rules.metres(plan, ended[1].rings))
+			expect(reached >= plan.base + 100).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("a nest by a tap on the ladder, and a tap on the beat is a Bullseye", function()
 			local h, p, c, flight = start()
 			local plan, ended = launch(h, p, c, flight, { base = 420 })
