@@ -11,7 +11,25 @@
 				"$path": "content"
 			},
 			"Systems": {
-				"$className": "Folder"
+				"$className": "Folder",
+				"Eggs": {
+					"$path": "systems/eggs/src/shared"
+				},
+				"Flight": {
+					"$path": "systems/flight/src/shared"
+				},
+				"Pets": {
+					"$path": "systems/pets/src/shared"
+				},
+				"Ranch": {
+					"$path": "systems/ranch/src/shared"
+				},
+				"Seesaw": {
+					"$path": "systems/seesaw/src/shared"
+				},
+				"Worlds": {
+					"$path": "systems/worlds/src/shared"
+				}
 			}
 		},
 		"ServerScriptService": {

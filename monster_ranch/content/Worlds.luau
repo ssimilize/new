@@ -3,7 +3,7 @@
 	Moon has no rows of its own: Laws.art(place) names the world whose art a zone borrows.
 
 	  floor    metres where the world begins          star   what one star caught there is worth
-	  hazard   the one thing that gets in the way     drum   beats per minute of its music
+	  hazard   the one thing that gets in the way
 	  sky      top, horizon and haze of its sky; sun = colour of the light; night = how dark (0 to 1)
 	  colours  what everything in it is made of: base, second, third, accent, and ink for lines and text
 	  skin     the interface while the player is there: paper = panels, main = the big button
@@ -19,7 +19,6 @@ export type World = {
 	floor: number,
 	star: number,
 	hazard: string,
-	drum: number,
 	sky: { top: Color3, horizon: Color3, haze: Color3, sun: Color3, night: number },
 	colours: { base: Color3, second: Color3, third: Color3, accent: Color3, ink: Color3 },
 	skin: { paper: Color3, main: Color3, text: Color3 },
@@ -32,7 +31,6 @@ local List: { World } = {
 		floor = 0,
 		star = 1,
 		hazard = "cloud",
-		drum = 104,
 		sky = {
 			top = rgb(0x2F9BFF),
 			horizon = rgb(0xC4F0FF),
@@ -55,7 +53,6 @@ local List: { World } = {
 		floor = 100,
 		star = 3,
 		hazard = "wall",
-		drum = 108,
 		sky = {
 			top = rgb(0x7F72FF),
 			horizon = rgb(0xFF9ECF),
@@ -78,7 +75,6 @@ local List: { World } = {
 		floor = 330,
 		star = 7,
 		hazard = "lump",
-		drum = 96,
 		sky = {
 			top = rgb(0xF2A871),
 			horizon = rgb(0xFFE3C2),
@@ -101,7 +97,6 @@ local List: { World } = {
 		floor = 1000,
 		star = 17,
 		hazard = "yarn",
-		drum = 88,
 		sky = {
 			top = rgb(0x8CCBF2),
 			horizon = rgb(0xFDE8F4),
@@ -124,7 +119,6 @@ local List: { World } = {
 		floor = 3000,
 		star = 42,
 		hazard = "balloon",
-		drum = 124,
 		sky = {
 			top = rgb(0x170F4A),
 			horizon = rgb(0xC22F92),
@@ -147,7 +141,6 @@ local List: { World } = {
 		floor = 9000,
 		star = 108,
 		hazard = "blot",
-		drum = 92,
 		sky = {
 			top = rgb(0x5FA79C),
 			horizon = rgb(0xF6E3A8),
@@ -170,7 +163,6 @@ local List: { World } = {
 		floor = 30000,
 		star = 275,
 		hazard = "skip",
-		drum = 132,
 		sky = {
 			top = rgb(0x101012),
 			horizon = rgb(0x8E8A82),
@@ -193,7 +185,6 @@ local List: { World } = {
 		floor = 100000,
 		star = 701,
 		hazard = "puff",
-		drum = 80,
 		sky = {
 			top = rgb(0x9DB2FF),
 			horizon = rgb(0xFFDCC4),
@@ -216,7 +207,6 @@ local List: { World } = {
 		floor = 400000,
 		star = 1788,
 		hazard = "meteor",
-		drum = 72,
 		sky = {
 			top = rgb(0x05060F),
 			horizon = rgb(0x1B2148),

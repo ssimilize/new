@@ -228,6 +228,11 @@ function Context:Now(): number
 	return self.Clock.Now()
 end
 
+-- The same with fractions: what `ctx:Now()` says on every client at this moment.
+function Context:Exact(): number
+	return self.Clock.Unix()
+end
+
 function Context:Every(interval: number, fn: (number) -> ())
 	local job = self._kernel.Scheduler:Every(interval, fn, self.Name)
 	return self:_note(job, job.Cancel)

@@ -132,12 +132,27 @@ ClientHarness.remoteCopy = remoteCopy
 
 -- ─── Harness ────────────────────────────────────────────────────────────────────────
 
+local LOST_SECONDS = 1 -- how long a lost call hangs before it fails
+
+-- A stream of numbers in [0, 1) that is the same in every run.
+local function luck(seed: number?): () -> number
+	local state = seed or 7
+	return function()
+		state = (state * 16807) % 2147483647
+		return state / 2147483647
+	end
+end
+
 --[[
 	options = {
 	  viewport = Vector2?,        -- default 1280×720 (use 568×320 for a small phone)
 	  touch = boolean?,           -- TouchEnabled (default true)
 	  noBoot = boolean?,          -- build the world but do not run boot/client/Main.client.luau
 	  localeId = string?,         -- Player.LocaleId (default "en-us"), e.g. "es-mx", "pt-br"
+	  network = { lag = number?, loss = number?, seed = number? }?,
+	                              -- seconds for the way there and back, and the share of calls that get lost: half
+	                              -- of those never arrive, half are done but their answer is lost (default none).
+	                              -- c.network can be changed while the test runs
 	}
 ]]
 function ClientHarness.new(testKernel, player, options)
@@ -146,6 +161,7 @@ function ClientHarness.new(testKernel, player, options)
 	self.server = testKernel
 	self.player = player
 	self.options = options
+	self.network = options.network or {}
 	self.transportIssues = {}
 	self.events = {}
 	self._modules = {}
@@ -167,12 +183,36 @@ function ClientHarness.new(testKernel, player, options)
 				payload = remoteCopy(payload, "InvokeServer(" .. tostring(action) .. ")", issues)
 				self.requests = self.requests or {}
 				table.insert(self.requests, action)
+				local network = self.network
+				local lag, sent = network.lag or 0, world:Clock()
+				local lost = nil
+				if (network.loss or 0) > 0 then
+					self._luck = self._luck or luck(network.seed)
+					if self._luck() < network.loss then
+						lost = if self._luck() < 0.5 then "call" else "answer"
+					end
+				end
+				if lag > 0 then
+					world.sched:wait(lag / 2)
+				end
+				if lost == "call" then
+					world.sched:wait(LOST_SECONDS)
+					error("the call was lost")
+				end
 				local response = testKernel.kernel.Net:Invoke(player, action, payload)
 				if not response.ok then
 					self.failedRequests = self.failedRequests or {}
 					table.insert(self.failedRequests, tostring(action) .. ": " .. tostring(response.err))
 				end
-				return remoteCopy(response, "response(" .. tostring(action) .. ")", issues)
+				response = remoteCopy(response, "response(" .. tostring(action) .. ")", issues)
+				if lag > 0 then
+					world.sched:wait(math.max(0, sent + lag - world:Clock()))
+				end
+				if lost == "answer" then
+					world.sched:wait(LOST_SECONDS)
+					error("the answer was lost")
+				end
+				return response
 			end,
 			fireServer = function(name)
 				error(

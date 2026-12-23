@@ -23,6 +23,40 @@ return function(t)
 		end)
 	end)
 
+	describe("A slow network", function()
+		it("answers after the lag, and loses calls on the way there or back", function()
+			local _, _, c = boot({ network = { lag = 0.25 } })
+			local done: any = nil
+			c.world:Run(function()
+				local ok = c.kernel.Net:Request("FixtureCounter.Add", { amount = 1 })
+				done = ok
+			end)
+			c:Advance(0.2)
+			expect(done).toBeNil()
+			c:Advance(0.1)
+			expect(done).toBe(true)
+
+			c.network = { lag = 0.1, loss = 0.5, seed = 3 }
+			local answered, failed = 0, 0
+			for _ = 1, 40 do
+				c.world:Run(function()
+					local ok = c.kernel.Net:Request("FixtureCounter.Add", { amount = 1 })
+					if ok then
+						answered += 1
+					else
+						failed += 1
+					end
+				end)
+				c:Advance(1.5)
+			end
+			expect(answered + failed).toBe(40)
+			expect(failed >= 10 and failed <= 30).toBe(true)
+			-- Some of the failed ones were done all the same: only their answer was lost.
+			local count = c.server:Section(c.player, "FixtureCounter").count
+			expect(count > 1 + answered and count < 41).toBe(true)
+		end)
+	end)
+
 	describe("Client", function()
 		it("boots every system and gets the state", function()
 			local _, _, c = boot()

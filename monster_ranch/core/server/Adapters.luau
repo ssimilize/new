@@ -126,6 +126,9 @@ function Adapters.Roblox()
 		Precise = function(): number
 			return os.clock()
 		end,
+		Unix = function(): number
+			return workspace:GetServerTimeNow()
+		end,
 	}
 	adapters.Seed = function()
 		return math.floor((os.clock() * 1e6 + os.time()) % 4294967296)

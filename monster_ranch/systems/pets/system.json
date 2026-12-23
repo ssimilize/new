@@ -1,0 +1,33 @@
+{
+	"id": "pets",
+	"name": "Pets",
+	"purpose": "The player pours stars into pets and watches kilograms turn into a bigger body, a new form and a stronger trick.",
+	"lane": "pets",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [],
+	"api": [
+		"Pets:Stars(player) -> number; Pets:AddStars(player, amount, why) -> number; Pets:TakeStars(player, amount, why) -> boolean",
+		"Pets:Has / Get / Lines / Kg / Form / Heaviest / Team(player, line?)",
+		"Pets:Shine(player, lines) -> number; Pets:Coats(player) -> number",
+		"Pets:Welcome(player, line, coat?) -> { new, twins, family, up, newCoat }",
+		"Pets:AddHearts(player, line, count) -> number; Pets:StarBirth(player, line) -> number",
+		"Pets:RegisterPlaces(name, fn); Pets:RegisterSeats(name, fn)"
+	],
+	"events": [
+		"Topics Changed, Arrived, Twin, Fed, Grown",
+		"Event Gift",
+		"Actions Feed, Swap, Team, Name, Dress"
+	],
+	"extension_points": [
+		"content/Lines.luau: a new line is a row",
+		"content/Coats.luau: a new coat is a row",
+		"src/shared/Config.luau: gift steps"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 5,
+		"instances": 6000,
+		"note": "client: 20 bodies in full detail at about 250 instances, 12 light copies at 60; server under 0.1 MB a player"
+	}
+}

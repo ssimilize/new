@@ -111,6 +111,8 @@ def check_census() -> Result:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles default to a code page without arrows and dashes
+        stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Format, lint, project file, specs, build, budgets.")
     parser.add_argument("ids", nargs="*", help="system folder ids, or core")
     parser.add_argument("--jobs", type=int, help="spec files at once")

@@ -1,0 +1,33 @@
+{
+	"id": "seesaw",
+	"name": "Seesaw",
+	"purpose": "The player sends pets up the ramp and taps on every landing; the lighter end flies as many times 50 metres as the jumpers outweigh it.",
+	"lane": "seesaw",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [
+		"pets",
+		"worlds",
+		"flight"
+	],
+	"api": [
+		"Seesaw:Launch(player, { by, jumpers, crew?, ruler?, flight?, done? }) -> Launch?, reason?",
+		"Seesaw:Busy(player) -> boolean; Seesaw:Ruler(player) -> metres",
+		"Seesaw:Places(player) / Seesaw:Seats(player) -> number",
+		"Seesaw:RegisterGuest(name, fn)"
+	],
+	"events": [
+		"Topics Launched, Bought",
+		"Actions Jump, Taps, Buy"
+	],
+	"extension_points": [
+		"src/shared/Config.luau: places and seats with price and floor",
+		"Seesaw:Launch: any new jumper"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 2,
+		"instances": 500,
+		"note": "client: plank, ramp, ruler, six shadow rings"
+	}
+}

@@ -1,0 +1,33 @@
+{
+	"id": "eggs",
+	"name": "Eggs",
+	"purpose": "Every flight brings one egg home from a nest the player chose, with its odds written on the shell and improved by the way down.",
+	"lane": "eggs",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [
+		"pets",
+		"worlds"
+	],
+	"api": [
+		"Eggs:DefaultNest(player, place) -> nest; Eggs:MayPick(player, nest, place) -> boolean; Eggs:Size(place) -> 1..4",
+		"Eggs:Weather(player, place, seen?) -> coat id?",
+		"Eggs:Draw(player, { nest, size, glow, coat, counts, line? }) -> Shell",
+		"Eggs:Shell(player) -> Shell | false; Eggs:Hatched(player) -> number; Eggs:CoatShare(player) -> number",
+		"Eggs:RegisterOdds(name, fn)"
+	],
+	"events": [
+		"Topic Drawn",
+		"Action Open"
+	],
+	"extension_points": [
+		"content/Coats.luau: a new weather and its coat",
+		"Eggs:RegisterOdds: an event with better odds"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 2,
+		"instances": 600,
+		"note": "client: one egg, one cell, the forecast board, the book"
+	}
+}

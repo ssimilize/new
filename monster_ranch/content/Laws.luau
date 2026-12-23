@@ -100,8 +100,9 @@ function Laws.ruler(jumpersKg: number, crew: number): number
 	return Laws.METRES * jumpersKg / (Laws.PLAYER_KG + Laws.CREW_KG * crew)
 end
 
-function Laws.ringPush(rings: number): number
-	return 1 + Laws.RING_PUSH * math.min(rings, Laws.MAX_RINGS)
+-- `endless`: the sky rule No Ceiling, where every ring pushes.
+function Laws.ringPush(rings: number, endless: boolean?): number
+	return 1 + Laws.RING_PUSH * (if endless then rings else math.min(rings, Laws.MAX_RINGS))
 end
 
 -- The height a flight really reaches: this one opens worlds.

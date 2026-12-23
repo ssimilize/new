@@ -130,7 +130,7 @@
         {
           "when": "a team jumps",
           "then": "the pets leave the ramp one after another in the player's order and pile up on the plank",
-          "numbers": "falls last 0.5 to 0.9 s by body type; the next pet leaves 0.45 s before the last one lands, so six jumpers take about 3.5 seconds."
+          "numbers": "falls last 0.5 to 0.9 s by body type; the next pet leaves 0.15 s before the last one lands, so six jumpers take about 3.5 seconds and two landings are at least 0.4 s apart."
         },
         {
           "when": "a place or seat is bought with stars",
@@ -520,7 +520,7 @@
         {
           "when": "time passes, online or away",
           "then": "the pets graze stars onto one pile",
-          "numbers": "each second 0.0014 x sqrt(points) x star value of the best world x shine, for up to 8 hours. Points: 1 to 4 for each jumper by weight and 1 for each line. A night is worth 13 to 18 flights."
+          "numbers": "each second 0.0014 x sqrt(points) x star value of the best world x shine, for up to 8 hours. Points: 1 to 4 for each jumper by weight and 1 for each line. A night is worth 7 to 12 flights up to the Moon and 20 to 40 in the Deep Sky."
         },
         {
           "when": "the player walks into the pile",

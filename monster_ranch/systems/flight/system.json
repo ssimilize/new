@@ -1,0 +1,36 @@
+{
+	"id": "flight",
+	"name": "Flight",
+	"purpose": "The player steers one thumb through rings and stars on the way up and brings an egg home on the way down.",
+	"lane": "flight",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [
+		"pets",
+		"worlds",
+		"eggs"
+	],
+	"api": [
+		"Flight:Next(player) / Flight:Spend(player) -> { id, seed }",
+		"Flight:Start(player, options) -> Plan?, reason?  -- options { by, base, id, seed, jumpers, crew, shine, chain, full, factor, opens, egg, pay, seconds, rule, script }",
+		"Flight:Running(player) -> by?; Flight:Settle(player); Flight:Last(player) -> stars",
+		"Flight:RegisterStarFactor(name, fn); Flight:RegisterStarShare(name, fn)"
+	],
+	"events": [
+		"Topics Started, Topped, Landed (Result)",
+		"Event Settled",
+		"Actions Report, Top, Pick, Land"
+	],
+	"extension_points": [
+		"src/shared/Phrases.luau: a new course phrase",
+		"src/shared/Scripts.luau: a course made by hand",
+		"content/Tricks.luau: a new trick (with its row in Tally)",
+		"Flight:Start options: any new way to be thrown"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 6,
+		"instances": 1500,
+		"note": "client: pools of 40 stars, 12 rings, 8 hazards, 8 glow rings, 7 other flyers; server 0.2 MB for each running flight"
+	}
+}

@@ -1,0 +1,36 @@
+{
+	"id": "ranch",
+	"name": "Ranch",
+	"purpose": "The player comes home to a field of giants who have gathered stars, made wishes and grown into the skyline.",
+	"lane": "ranch",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [
+		"pets",
+		"worlds",
+		"eggs",
+		"flight",
+		"seesaw"
+	],
+	"api": [
+		"Ranch:PlotOf(player) -> number?; Ranch:PlayerOn(plot) -> player?",
+		"Ranch:Pile(player) -> stars; Ranch:WindLeft(player) -> number",
+		"Ranch:MamaAwake(player) -> boolean; Ranch:SpendMama(player)",
+		"Ranch:RegisterVisitorView(name, fn)"
+	],
+	"events": [
+		"Topics Collected, WishGranted, MamaJumped",
+		"Event WishGranted",
+		"Actions Collect, Mama, Pat"
+	],
+	"extension_points": [
+		"src/shared/Config.luau: a wish, a keepsake",
+		"Ranch:RegisterVisitorView: more for visitors to see"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 5,
+		"instances": 6000,
+		"note": "client: own plot in full, 11 far plots at about 250, Big Mama"
+	}
+}

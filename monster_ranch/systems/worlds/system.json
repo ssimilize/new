@@ -1,0 +1,31 @@
+{
+	"id": "worlds",
+	"name": "Worlds",
+	"purpose": "The player climbs through a stack of worlds in nine art styles, and above the Moon through zones that each bend one rule.",
+	"lane": "worlds",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": [
+		"pets"
+	],
+	"api": [
+		"Worlds:Highest(player) -> place; Worlds:Best(player) -> metres",
+		"Worlds:Reach(player, metres) -> { opened, record, before }",
+		"Worlds:StarValue(player, place) -> number; Worlds:HasPage(player, place) -> boolean; Worlds:Pages(player) -> { place }",
+		"Worlds:Rule(place) -> sky rule id?"
+	],
+	"events": [
+		"Topics Opened, Record, PageDone, Medal",
+		"Events PageDone, Medal"
+	],
+	"extension_points": [
+		"content/Worlds.luau and src/client/World/<WorldId>.luau: a new world",
+		"content/SkyRules.luau: a new sky rule (with its row in flight's Tally)"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 5,
+		"instances": 5000,
+		"note": "client: two worlds built and seven silhouettes"
+	}
+}
