@@ -61,6 +61,26 @@ return function(t)
 	end
 
 	describe("Critters: bodies from the workshop", function()
+		it("may be taken away in the very frame in which she arrives", function()
+			local c, Critters, G = client()
+			local gone = 0
+			for index = 1, 3 do
+				local pet = Critters.New({ line = "staticat", form = 1, size = 5, own = true })
+				pet:Place(G.CFrame.new(index * 6, 0, 0))
+				local other = Critters.New({ line = "staticat", form = 1, size = 5, still = true })
+				other:Place(G.CFrame.new(index * 6, 0, 12))
+				steps(c, 0.5, 30)
+				pet:LookAt(other) -- as a twin does who runs to her sister
+				pet:WalkTo(G.Vector3.new(index * 6, 0, 8), { speed = 16 }):Then(function()
+					pet:Destroy()
+					gone += 1
+				end)
+			end
+			steps(c, 4, 30)
+			expect(gone).toBe(3)
+			expect(problems(c)).toBe("")
+		end)
+
 		it(
 			"every line has four forms and an egg, their own mega, and all marks where a pet has them",
 			function()

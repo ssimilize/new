@@ -499,7 +499,7 @@ function World:_step(dt: number)
 		local critter = list[(n + self.turn) % all + 1]
 		if critter then
 			critter:_move(dt)
-			if critter.level == "off" then
+			if critter.level == "off" or critter.gone then -- gone: whoever waited for her took her away as she arrived
 				continue
 			end
 			critter.since += dt

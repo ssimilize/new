@@ -1074,6 +1074,9 @@ function Critter:_pose(dt: number)
 	if not puppet then
 		Acts.gulps(b, 1)
 	end
+	if self.gone then
+		return -- somebody took her away because she arrived or was done
+	end
 	self:_look(dt, gaze)
 	if puppet then
 		clips = nil
@@ -1096,6 +1099,9 @@ function Critter:_pose(dt: number)
 	b.rr += v3(clamp(b.force.Z * 0.09, -0.16, 0.16), 0, clamp(self.turn * 0.05 * (self.gait or 0), -0.2, 0.2))
 	if puppet then
 		puppet:Step(dt)
+		if self.gone then
+			return
+		end
 		self.settle = false
 		b.ro, b.rr = ZERO, ZERO
 	else
