@@ -116,6 +116,8 @@ Stack:Add(pack)                      -- a pack gives itself in, in its Init
 Stack:On(way?, down?)                -- the way of this flight; nil = at home. Places and moments are planned from it
 Stack:Show(z, t?)                    -- every frame: height in places, second of the course
 Stack:Burst(place, cframe, up)       -- the floor of that place breaks there
+Stack:Wear(day?, highest?)           -- which floors wear a dream today (`content/Dreams`); what changes is taken down and built anew
+Stack:Look(place) -> row             -- what this floor looks like now: a dream or its own world
 Stack:Ready(place)  Stack:Preload(place)  Stack:Items(place) -> names for Kit and .colour in the Deep Sky
 Stack:Count() -> parts, places in full     Stack.Stats { slices, worst, over, built }     Stack:Clear()
 ```
@@ -136,7 +138,8 @@ return {
 	Burst = fn(place, cframe, up)?,    Step = fn(place, beat, dt)?,    FloorStep = fn(place, beat, dt)?,
 	Outline = fn(place, "floor" | "body")?,    -- 12 parts at most
 	Moments = { { name = "mill", at = 0.5, down = false?, build = fn(place, way, at), step = fn(place, at, since, beat, dt)? } },
-	Items = { star = "toon/star", ring = ..., glow = ..., hazard = ..., nest = ..., cell = ... },
+	Items = { star = "toon/star", ring = ..., glow = ..., hazard = ..., nest = ..., cell = ...,
+		hazards = { wall = "shrine/drum_small" }? },    -- a dream's own thing for a hazard kind of the floor it covers
 }
 ```
 
@@ -147,6 +150,8 @@ flyer is there. `step` is called only after `build` is done.
 `Put(name, cframe, { scale, colour, shadow, live })`; `Watch(thing, { near, turn, hop, tilt, seen, life })` it looks at
 the flyer; `Swap(thing, name)`; `Clear(at, radius)` makes room; `Few(n)` less on weak phones; `Own(fn)`, `Drop(thing)`;
 `Rng Height Floor Data Colours Stage`. All of it goes with its layer. Use nothing else to make things.
+
+**A dream** is a pack like any other whose `Id` is a row of `content/Dreams` instead of `content/Worlds`. A floor wears it for a day: only the look changes, never stars, heights or hazards. `place.Place` says on which floor it stands today, so nothing may count on one height. In a spec: `systems/world_shrine/tests/Dressed.luau`.
 
 A world without a pack is `Plain` in its own craft. Deep Sky zones reuse the packs, tinted by zone. A mistake in a pack
 warns once (`[Stack] place 3: ...`) and ends nothing else.

@@ -54,6 +54,7 @@ local reached = ctx:GetSystem("Worlds"):Reach(player, 104.2)
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | save, `Reach`, pages, medals |
 | `src/client/init.luau` | no | what of the sky is built now, banner |
+| dreams | | on some days a floor wears another world (`content/Dreams`, `design/DREAMS.md`): the banner says "Today: ...", the Tower screen what is worn today and tomorrow. `Laws.look(place, day, highest)` decides, server and client alike |
 | `systems/world_<id>/` | | one pack for each world: recipes, landmark, floor, islands, moments. **Extension point: a row in `content/Worlds` and its pack** |
 | `src/client/Screens/Tower.luau` | no | the whole tower as one picture, with the medals of the zones |
 
