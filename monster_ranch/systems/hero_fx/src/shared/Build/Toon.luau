@@ -8,7 +8,10 @@
 		                              on the first without a rim and without shade (a face). It knows where its origin is:
 		thing:Put(cframe, scale?)     scale = number or Vector3, around the origin of the shape. thing:Hide()
 		thing.part                    for trails and lights
+		thing:On(cframe, scale?)      the place just before this drawing, for what is drawn on it (a face)
 		Toon.flip(kit, things)        several drawings of the same thing: :Show(i, cframe, scale) shows one of them
+
+		Toon.along(kit, from, to) -> cframe       for what goes from one place to another: its origin at `from`, its -Y at `to`
 
 	Flat drawings, one lies on the other, seen from the front (-Z, as kit:Facing turns them). u to the right, v up, in studs
 		local card = Toon.card(w)
@@ -20,7 +23,7 @@
 		card.shape                            give it back with { line = 0, tones = false }
 
 	Toon.flame(lean, tall?, wide?) -> path    a candle flame, its foot at 0, its tip at 1
-	Toon.grow(path, studs) -> path            the same outline, larger all around
+	Toon.grow(path, studs) -> path            the same outline, larger all around (or smaller)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -62,6 +65,7 @@ Thing.__index = Thing
 
 local AWAY = CFrame.new(0, -500, 0)
 local middles: { [string]: Vector3 } = {}
+local fronts: { [string]: number } = {}
 
 function Toon.thing(kit: Any, key: string, make: (Any, Any) -> Any, options: Any?): Any
 	local o: Any = options or {}
@@ -111,6 +115,7 @@ function Toon.thing(kit: Any, key: string, make: (Any, Any) -> Any, options: Any
 		end
 		local ax, ay, az, bx, by, bz = shape:Bounds()
 		middles[full] = V3((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2)
+		fronts[full] = -az
 		w:Put(shape, {
 			finish = o.finish or "night",
 			bind = "root",
@@ -124,6 +129,7 @@ function Toon.thing(kit: Any, key: string, make: (Any, Any) -> Any, options: Any
 		part = part,
 		size = part.Size,
 		middle = middles[full] or Vector3.zero,
+		front = fronts[full] or 0,
 		_kit = kit,
 		_away = true,
 	}, Thing)
@@ -142,6 +148,11 @@ function Thing:Put(place: CFrame, scale: any?)
 		return
 	end
 	self._kit:Put(self.part, place * CFrame.new(self.middle * much), self.size * much)
+end
+
+function Thing:On(place: CFrame, scale: any?): CFrame
+	local deep = if scale == nil then 1 elseif type(scale) == "number" then scale else scale.Z
+	return place * CFrame.new(0, 0, -self.front * deep - 0.015)
 end
 
 function Thing:Hide()
@@ -182,6 +193,16 @@ function Toon.upright(kit: Any, place: Vector3, up: Vector3?): CFrame
 	end
 	local y = flat.Unit
 	return CFrame.fromMatrix(place, y:Cross(-out), y, -out)
+end
+
+-- From one place to another (a cone of light, a rope): its origin at `from`, its -Y at `to`, turned round its own length to
+-- whoever looks.
+function Toon.along(kit: Any, from: Vector3, to: Vector3): CFrame
+	local y = (from - to).Unit
+	local back = -kit:Facing((from + to) / 2).LookVector
+	local flat = back - y * back:Dot(y)
+	local z = if flat.Magnitude > 0.01 then flat.Unit else y:Cross(V3(1, 0, 0)).Unit
+	return CFrame.fromMatrix(from, y:Cross(z), y, z)
 end
 
 local began = 0
@@ -236,36 +257,58 @@ local function ears(path: { number }): { number }
 	local function y(i: number): number
 		return path[i * 2]
 	end
+	local function cross(a: number, b: number, d: number): number
+		return (x(b) - x(a)) * (y(d) - y(a)) - (y(b) - y(a)) * (x(d) - x(a))
+	end
 	while #left > 3 do
-		local n, cut, best = #left, nil, -1
+		-- Only a corner that points inwards can lie in an ear. cut: the best free ear; any: the best corner, if there is none.
+		local n, cut, best, flat, any, most = #left, nil, -1, nil, nil, -1
+		local inwards = {}
 		for i = 1, n do
 			local a, b, d = left[(i - 2) % n + 1], left[i], left[i % n + 1]
-			local cross = (x(b) - x(a)) * (y(d) - y(a)) - (y(b) - y(a)) * (x(d) - x(a))
-			if cross <= 1e-9 then
+			local much = cross(a, b, d)
+			if math.abs(much) <= 1e-9 then
+				flat = i
+			elseif much < 0 then
+				table.insert(inwards, b)
+			end
+		end
+		if flat then
+			table.remove(left, flat)
+			continue
+		end
+		for i = 1, n do
+			local a, b, d = left[(i - 2) % n + 1], left[i], left[i % n + 1]
+			local much = cross(a, b, d)
+			if much <= 0 then
 				continue
 			end
-			local far = (x(d) - x(a)) ^ 2 + (y(d) - y(a)) ^ 2
-			local quality = cross / (far + 1e-9)
+			local quality = much / ((x(d) - x(a)) ^ 2 + (y(d) - y(a)) ^ 2 + 1e-9)
+			if quality > most then
+				any, most = i, quality
+			end
 			if quality <= best then
 				continue
 			end
 			local free = true
-			for j = 1, n do
-				local p = left[j]
-				if p ~= a and p ~= b and p ~= d then
-					local one = (x(b) - x(a)) * (y(p) - y(a)) - (y(b) - y(a)) * (x(p) - x(a))
-					local two = (x(d) - x(b)) * (y(p) - y(b)) - (y(d) - y(b)) * (x(p) - x(b))
-					local three = (x(a) - x(d)) * (y(p) - y(d)) - (y(a) - y(d)) * (x(p) - x(d))
-					if one >= 0 and two >= 0 and three >= 0 then
-						free = false
-						break
-					end
+			for _, p in inwards do
+				if
+					p ~= a
+					and p ~= b
+					and p ~= d
+					and cross(a, b, p) >= 0
+					and cross(b, d, p) >= 0
+					and cross(d, a, p) >= 0
+				then
+					free = false
+					break
 				end
 			end
 			if free then
 				cut, best = i, quality
 			end
 		end
+		cut = cut or any
 		if not cut then
 			break
 		end
@@ -322,7 +365,7 @@ function Card:Fill(path: any, colour: any): Any
 end
 
 function Card:Ring(path: { number }, width: number, colour: any): Any
-	local outer, inner = Toon.grow(path, width / 2), Toon.grow(path, -width / 2)
+	local outer, inner = Toon.grow(path, width / 2), Toon.grow(path, -width / 2, true)
 	local n = #path
 	for i = 1, n, 2 do
 		local j = (i + 1) % n + 1
@@ -348,8 +391,56 @@ function Card:Up(studs: number): Any
 	return self
 end
 
+-- A path made smaller crosses itself where it was thin (the tip of an ear): the small loop is cut off at the crossing.
+local function unloop(path: { number }): { number }
+	local n = #path // 2
+	local reach = n // 3
+	local i = 1
+	while i <= n and n > 4 do
+		local ax, ay = path[i * 2 - 1], path[i * 2]
+		local k = i % n + 1
+		local bx, by = path[k * 2 - 1], path[k * 2]
+		local cut, u, v = 0, 0, 0
+		for far = 2, math.min(reach, n - 2) do
+			local p = (i + far - 1) % n + 1
+			local q = p % n + 1
+			local cx, cy, dx, dy = path[p * 2 - 1], path[p * 2], path[q * 2 - 1], path[q * 2]
+			local below = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx)
+			if math.abs(below) > 1e-12 then
+				local s = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / below
+				local r = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / below
+				if s > 0 and s < 1 and r > 0 and r < 1 then
+					cut, u, v = far, ax + (bx - ax) * s, ay + (by - ay) * s
+				end
+			end
+		end
+		if cut > 0 then
+			-- The points after this one, `cut` of them, become the one crossing.
+			local kept, gone = { u, v }, {}
+			for far = 1, cut do
+				gone[(i + far - 1) % n + 1] = true
+			end
+			local out = {}
+			for j = 1, n do
+				if not gone[j] then
+					table.insert(out, path[j * 2 - 1])
+					table.insert(out, path[j * 2])
+				end
+				if j == i then
+					table.insert(out, kept[1])
+					table.insert(out, kept[2])
+				end
+			end
+			path = out
+			n = #path // 2
+		end
+		i += 1
+	end
+	return path
+end
+
 -- Every point outwards along the middle of its two edges; sharp tips do not run away.
-function Toon.grow(path: { number }, studs: number): { number }
+function Toon.grow(path: { number }, studs: number, whole: boolean?): { number }
 	local n, out = #path, table.create(#path, 0)
 	local way = if area(path) < 0 then -1 else 1
 	for i = 1, n, 2 do
@@ -363,7 +454,7 @@ function Toon.grow(path: { number }, studs: number): { number }
 		local much = 2 / math.max(size, 0.55)
 		out[i], out[i + 1] = path[i] + nx * much * studs * way, path[i + 1] + ny * much * studs * way
 	end
-	return out
+	return if studs < 0 and not whole then unloop(out) else out
 end
 
 -- A candle flame: a round foot, one shoulder higher than the other, a tip that leans.

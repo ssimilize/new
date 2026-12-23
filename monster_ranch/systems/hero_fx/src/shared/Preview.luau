@@ -6,6 +6,7 @@
 		P.hero(s, { set, look?, world?, floor?, own?, clock? }) -> hero       in the light of a world, looking to -Z
 		P.run(s, hero, seconds, fn?)   30 frames a second; fn(t, dt) every frame
 		P.film(s, hero, { from, to, count, fn, label })      count pictures, evenly spread
+		P.board(s, set, fn(kit) -> { { thing, x, y, scale, turn? } }, high?)      drawings beside each other
 		P.awaken(s, set, times, { as?, world?, clock? })     an awakening, a picture at each of these seconds;
 		                                      as = "flight": she flies and the camera is behind her, as in the game
 ]]
@@ -131,7 +132,11 @@ function Preview.awaken(s: Any, set: string, times: { number }, more: Any?)
 		end
 	else
 		hero:Pose("stand")
-		s:Camera(CFrame.lookAt(Vector3.new(0, 3.6, 11), Vector3.new(0, 3, 0)), 45)
+		local back = if o.as == "far" then 4 else 0
+		s:Camera(
+			CFrame.lookAt(Vector3.new(0, 3.6 + back / 2, 11 + back), Vector3.new(0, 3 + back / 2.4, 0)),
+			45
+		)
 	end
 	Preview.run(s, hero, 0.2, fly)
 	local piece = hero.Make.piece("awakening/" .. set)
@@ -150,6 +155,27 @@ function Preview.awaken(s: Any, set: string, times: { number }, more: Any?)
 		s:Shot(string.format("%.1f", at))
 	end
 	return hero, show
+end
+
+-- A board of drawings: list(kit) gives { { thing, x, y, scale }, ... } in studs, 12 wide and 7 high.
+function Preview.board(s: Any, set: string, list: (Any) -> { Any }, high: number?)
+	local hero = Preview.hero(s, { set = set })
+	hero:Place(CFrame.new(0, 0, 60))
+	hero:Effect({
+		id = "board",
+		slot = "aura",
+		start = function(kit)
+			for _, row in list(kit) do
+				row[1]:Put(CFrame.new(-row[2], row[3], 0) * (row[5] or CFrame.new()), row[4])
+			end
+			return {}
+		end,
+		step = function() end,
+	})
+	s:Camera(CFrame.lookAt(Vector3.new(0, 0, -20), Vector3.zero), 2 * math.deg(math.atan((high or 7) / 40)))
+	Preview.run(s, hero, 0.1)
+	s:Shot("board")
+	hero:Destroy()
 end
 
 return Preview

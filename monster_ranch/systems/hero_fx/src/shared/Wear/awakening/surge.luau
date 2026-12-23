@@ -503,7 +503,7 @@ function piece.step(state: any, dt: number)
 		state.edge:Hide()
 		state.holder:Hide()
 	end
-	local eye = workspace.CurrentCamera
+	local eye = workspace and workspace.CurrentCamera
 	if eye and t > DAY and t < DAY + 2 * COVER then
 		local s = (t - DAY) / (2 * COVER)
 		state.wipe:Put(eye.CFrame * CFrame.new(0, -4.5 + 9 * s, -1.3) * CFrame.Angles(0, math.pi, 0))
@@ -816,7 +816,6 @@ piece.rows = {
 		DAY + COVER,
 		function(s)
 			Away.home(s)
-			s:Camera(nil)
 		end,
 	},
 }

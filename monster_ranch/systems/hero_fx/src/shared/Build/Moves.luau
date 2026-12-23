@@ -1,0 +1,152 @@
+--!strict
+--[[
+	Moves: poses that only the effects need. Requiring this adds them to the figure's own list (Wear/Poses, a row is all it
+	takes); then hero:Pose("tiptoe").
+
+		tiptoe    creeping past somebody who sleeps: hands dangling, knees high, slow
+		caught    the same, frozen on one leg
+		royal     chin up, a fist on the hip, the other hand held out to be kissed
+		nod       asleep on her feet
+		dangle    held by the scruff
+		patted    a hand on her head: she ducks a little and likes it
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Poses: any = require(ReplicatedStorage.Packages.Wear.Poses)
+
+local sin, cos, max = math.sin, math.cos, math.max
+local function v(x: number, y: number?, z: number?): Vector3
+	return Vector3.new(x, y or 0, z or 0)
+end
+
+local FOLDED = Poses.ROWS.stand.wings
+
+local Moves: { [string]: any } = {
+	tiptoe = {
+		hand = 0.45,
+		arm = { 62, 6 },
+		elbow = 82,
+		leg = { 16, 4 },
+		knee = 24,
+		foot = -26,
+		waist = -16,
+		neck = 14,
+		quick = 20,
+		wings = FOLDED,
+		face = "sad",
+		move = function(t, add)
+			local p = t * 8.5
+			local s = sin(p)
+			local one, two = max(0, s), max(0, -s)
+			add("lefthip", 58 * one)
+			add("leftknee", -64 * one)
+			add("righthip", 58 * two)
+			add("rightknee", -64 * two)
+			add("waist", 3 * cos(2 * p), 6 * s, 3 * s)
+			add("neck", 0, -12 * sin(t * 3.1), 0)
+			add("leftelbow", 10 * sin(2 * p))
+			add("rightelbow", 10 * sin(2 * p + 1))
+		end,
+	},
+	caught = {
+		hand = 0,
+		arm = { 74, 24 },
+		elbow = 92,
+		leg = { 6, 4 },
+		knee = 8,
+		foot = -26,
+		waist = 6,
+		neck = 4,
+		quick = 40,
+		wings = FOLDED,
+		face = "surprised",
+		more = { lefthip = v(72, 0, -4), leftknee = v(-88), leftankle = v(-20) },
+		move = function(t, add)
+			-- She does not move. She trembles.
+			add("waist", 0.7 * sin(t * 47), 0, 0.8 * sin(t * 31))
+			add("leftknee", 2 * sin(t * 43))
+		end,
+	},
+	royal = {
+		hand = { 0.15, 1 },
+		arm = { 6, 24 },
+		elbow = 30,
+		leg = { 0, 7 },
+		waist = 9,
+		neck = 9,
+		quick = 15,
+		wings = Poses.ROWS.cheer and Poses.ROWS.cheer.wings or FOLDED,
+		face = "smirk",
+		more = {
+			rightshoulder = v(-26, 0, 56),
+			rightelbow = v(20, 0, 92),
+			leftshoulder = v(58, 0, -34),
+			leftelbow = v(38),
+			neck = v(9, 12, -5),
+			righthip = v(12, -16, 10),
+			rightknee = v(-14),
+		},
+		move = function(t, add)
+			add("waist", 1.2 * sin(t * 2.4))
+			add("leftshoulder", 3 * sin(t * 2.4))
+			add("neck", 1.4 * sin(t * 2.4 - 0.7))
+		end,
+	},
+	nod = {
+		hand = 0.3,
+		arm = { 6, 8 },
+		elbow = 10,
+		leg = { 6, 4 },
+		knee = 12,
+		foot = 6,
+		waist = -10,
+		neck = -20,
+		quick = 7,
+		wings = FOLDED,
+		face = "sleepy",
+		move = function(t, add)
+			add("neck", 4 * sin(t * 2.2), 0, 7)
+			add("waist", 1.5 * sin(t * 2.2 + 0.6), 0, 4 * sin(t * 1.3))
+		end,
+	},
+	dangle = {
+		hand = 0.2,
+		arm = { 26, 26 },
+		elbow = 30,
+		leg = { 26, 12 },
+		knee = 40,
+		ground = false,
+		high = 0.1,
+		waist = -6,
+		neck = 8,
+		foot = -24,
+		quick = 14,
+		wings = FOLDED,
+		face = "surprised",
+		move = function(t, add)
+			for side, sign in { left = -1, right = 1 } do
+				add(side .. "hip", 13 * sign * sin(t * 7))
+				add(side .. "knee", 12 * sin(t * 7 + sign))
+				add(side .. "shoulder", 7 * sin(t * 6 + sign), 0, 5 * sign * sin(t * 6.5))
+			end
+		end,
+	},
+	patted = {
+		hand = 0.25,
+		arm = { 12, 14 },
+		elbow = 34,
+		leg = { 18, 8 },
+		knee = 34,
+		foot = 16,
+		waist = -7,
+		neck = -9,
+		quick = 26,
+		wings = FOLDED,
+		face = "happy",
+	},
+}
+for name, one in Moves do
+	Poses.ROWS[name] = one
+end
+
+return Moves
