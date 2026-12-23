@@ -19,8 +19,8 @@ glowing spot with its price.
 | Full Beat | every landing Perfect: the ring chain starts at 5 |
 | Height before rings | `base = ruler x beat`, rounded to 5 significant digits |
 | Time table | run-up 2.0 s to the first leap, fall `Lines.fall`, next leap 0.15 s before a landing. One pet of 0.55 s: 2.55 s; six of 0.7 s: 5.45 s |
-| Places | 2nd 120 stars when place 2 (Jelly) is open, 3rd 2,500 at 4 (Plush), 4th 90,000 at 6 (Painted), 5th 30 million at 10 (Deep Sky 1), 6th 3 billion at 12 (Deep Sky 3) |
-| Seats | 1st free with the second pet, 2nd 600 at 3 (Clay), 3rd 30,000 at 5 (Foil) |
+| Places | 2nd 300 stars when place 2 (Jelly) is open, 3rd 6,000 at 4 (Plush), 4th 225,000 at 6 (Painted), 5th 75 million at 10 (Deep Sky 1), 6th 7.5 billion at 12 (Deep Sky 3) |
+| Seats | 1st free with the second pet, 2nd 1,500 at 3 (Clay), 3rd 75,000 at 5 (Foil) |
 | Guest | one for a launch, last in the order, weighs what the owner's heaviest jumper weighs |
 | Too early | taps that arrive earlier than `last` - 0.4 s after Jump: all Good, the flight goes |
 | Too late | no taps 10 s after the last landing: the launch ends, nothing is lost |

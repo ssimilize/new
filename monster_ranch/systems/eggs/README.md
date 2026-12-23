@@ -28,6 +28,7 @@ At home: the book with nine pages of four lines, Big Mama's promise on the nest,
 worlds have weather; within 15 minutes each world has it once: `order = shuffle(1..9, Rng.seed("weather", floor(now / 900)))`, slot `floor(now / 300) % 3` takes three of them.
 The coat: one of the first nine by `Rng.seed("coat", slot number, place)`; in the last 10 minutes of each UTC day it is `prism` everywhere it storms.
 There is no weather before place 3 is open. Where Storm Season holds there is always a cell. For 5 s after a change the old weather is still accepted.
+**The first storm waits for you**: from the 40th egg on, as long as the player has no coat at all, every dive from place 3 up has a cell (`rain`), whatever the clock says.
 The forecast shows this slot and the next three; it stands on the ranch from z 2.5 on.
 
 ## API (server)

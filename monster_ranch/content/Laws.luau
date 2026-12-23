@@ -24,7 +24,7 @@ Laws.RING_PUSH = 0.01
 
 -- ─── Weight ──────────────────────────────────────────────────────────────────────────
 
-local HUNGER = 64
+local HUNGER = 160
 local GROWTH = 0.75
 
 -- What a pet weighs. Each star rank makes every star count four times.
@@ -158,7 +158,7 @@ end
 -- What one star is worth in a world or zone.
 function Laws.starValue(place: number): number
 	local world = Worlds.List[place]
-	return if world then world.star else Worlds.List[Laws.WORLDS].star * 6.5 ^ (place - Laws.WORLDS)
+	return if world then world.star else Worlds.List[Laws.WORLDS].star * 6 ^ (place - Laws.WORLDS)
 end
 
 -- Number of the Deep Sky zone, or 0 in a world.
@@ -221,12 +221,13 @@ end
 local climbs: { [number]: Climb } = {}
 local kept = 0
 
-local function climbTo(top: number): Climb
-	local known = climbs[top]
+local function climbTo(top: number, fixed: number?): Climb
+	local key = if fixed then top + fixed * 1000 else top
+	local known = climbs[key]
 	if known then
 		return known
 	end
-	local seconds = Laws.climbSeconds(top)
+	local seconds = fixed or Laws.climbSeconds(top)
 	local warp = if top > 8 then Laws.WARP / seconds else 0
 	local low = if warp > 0 then top - 4 else 0
 	local at, raw = { 0 }, { 0 }
@@ -265,20 +266,21 @@ local function climbTo(top: number): Climb
 		table.clear(climbs)
 		kept = 0
 	end
-	climbs[top] = climb
+	climbs[key] = climb
 	kept += 1
 	return climb
 end
 
--- Where a climb to `top` is after the share `u` (0 to 1) of its time, as z.
-function Laws.climbAt(u: number, top: number): number
+-- Where a climb to `top` is after the share `u` (0 to 1) of its time, as z. `seconds` only for a climb that lasts
+-- longer or shorter than the law says (a script, the weekly course, No Ceiling).
+function Laws.climbAt(u: number, top: number, seconds: number?): number
 	u = math.clamp(u, 0, 1)
 	if top <= 0 or u <= 0 then
 		return 0
 	elseif u >= 1 then
 		return top
 	end
-	local climb = climbTo(top)
+	local climb = climbTo(top, seconds)
 	local at, raw = climb.at, climb.raw
 	local index = 1
 	while at[index + 1] <= u do
@@ -295,8 +297,8 @@ function Laws.climbAt(u: number, top: number): number
 end
 
 -- The floors a climb to `top` breaks through after its warp, in order: { place, t }, t always on a beat.
-function Laws.crossings(top: number): { { place: number, t: number } }
-	return if top > 1 then climbTo(top).floors else {}
+function Laws.crossings(top: number, seconds: number?): { { place: number, t: number } }
+	return if top > 1 then climbTo(top, seconds).floors else {}
 end
 
 -- ─── The stack in studs ──────────────────────────────────────────────────────────────

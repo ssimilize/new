@@ -8,13 +8,13 @@
     "height": "50 * teamkg / (40 + 5*seats) * 1.23",
     "z": "(max(height,0.1)/100)**0.6 if height < 100 else 1+log(height/100)/log(3.3) if height < 330 else 2+log(height/330)/log(1000/330) if height < 1000 else 3+log(height/1000)/log(3000/1000) if height < 3000 else 4+log(height/3000)/log(9000/3000) if height < 9000 else 5+log(height/9000)/log(30000/9000) if height < 30000 else 6+log(height/30000)/log(100000/30000) if height < 100000 else 7+log(height/100000)/log(400000/100000) if height < 400000 else 8+log10(height/400000)",
     "climb": "12 + 1.5*min(z, 9)",
-    "starworth": "2.55**floor(min(z, 8)) * 6.5**max(0, floor(z) - 8)",
-    "meanstar": "max(1, 0.31*2.39**min(z, 9)) * 6**max(0, z - 9)",
+    "starworth": "1 if z < 1 else 2 if z < 2 else 4 if z < 3 else 8 if z < 4 else 19 if z < 5 else 45 if z < 6 else 110 if z < 7 else 270 if z < 8 else 750 * 6**(floor(z) - 8)",
     "shine": "1 + 0.009*total_eggs",
-    "haul": "4 * climb * meanstar * 0.78 * shine * (1 + 0.45*step(z - 8.5) + 0.35*step(z - 9.5))",
+    "catch": "7.8 if z < 1 else (4.8 + 3.8*(z - floor(z))**0.5 if z < 9 else 2.2 + 5*(z - floor(z))**0.5)",
+    "haul": "climb * starworth * catch * shine",
     "lines": "min(36, 1.6*sqrt(total_eggs))",
     "cycle": "16 + climb + (9 + 0.8*min(z, 9))/1.1",
-    "bite": "10.44 * places**(-0.333) / 4**rank"
+    "bite": "26.1 * places**(-0.333) / 4**rank"
   },
   "resources": {
     "stars": {
@@ -42,7 +42,7 @@
       "kind": "active",
       "seconds": 41,
       "yields": {
-        "stars": 90,
+        "stars": 240,
         "eggs": 1
       },
       "requires": "n_first_flight < 1"
@@ -119,7 +119,7 @@
       "kind": "passive",
       "seconds": 1,
       "yields": {
-        "stars": "0.0014 * sqrt(4*places + lines) * starworth * shine"
+        "stars": "0.009 * sqrt(4*places + lines) * starworth * shine"
       },
       "requires": "kitten"
     }
@@ -514,7 +514,7 @@
       "system": "seesaw",
       "when": "z >= 0.9",
       "cost": {
-        "stars": 120
+        "stars": 300
       }
     },
     {
@@ -523,7 +523,7 @@
       "system": "seesaw",
       "when": "z >= 2.6",
       "cost": {
-        "stars": 2500
+        "stars": 6000
       }
     },
     {
@@ -532,7 +532,7 @@
       "system": "seesaw",
       "when": "z >= 5",
       "cost": {
-        "stars": 90000
+        "stars": 225000
       }
     },
     {
@@ -541,7 +541,7 @@
       "system": "seesaw",
       "when": "z >= 9",
       "cost": {
-        "stars": 30000000.0
+        "stars": 75000000
       }
     },
     {
@@ -550,7 +550,7 @@
       "system": "seesaw",
       "when": "z >= 11",
       "cost": {
-        "stars": 3000000000.0
+        "stars": 7500000000
       }
     },
     {
@@ -559,7 +559,7 @@
       "system": "seesaw",
       "when": "z >= 2",
       "cost": {
-        "stars": 600
+        "stars": 1500
       }
     },
     {
@@ -568,7 +568,7 @@
       "system": "seesaw",
       "when": "z >= 4",
       "cost": {
-        "stars": 30000
+        "stars": 75000
       }
     },
     {
@@ -863,7 +863,7 @@
       "id": "coat1",
       "label": "Coat 1",
       "system": "eggs",
-      "when": "total_eggs >= 47"
+      "when": "total_eggs >= 43"
     },
     {
       "id": "coat2",

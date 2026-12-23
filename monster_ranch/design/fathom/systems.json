@@ -23,7 +23,7 @@
         {
           "when": "stars are poured into a pet",
           "then": "her weight rises at once and for good",
-          "numbers": "kg = 20 x (1 + eaten x 4^rank / 64)^0.75. From 20 kg: 90 stars make 39 kg, 480 make 100 kg, 11,700 make 1 t, 254,000 make 10 t, 5.5 million make 100 t."
+          "numbers": "kg = 20 x (1 + eaten x 4^rank / 160)^0.75. From 20 kg: 240 stars make 40 kg, 1,200 make 100 kg, 29,000 make 1 t, 635,000 make 10 t, 13.7 million make 100 t."
         },
         {
           "when": "her weight passes 100 kg, 1,000 kg and 10,000 kg",
@@ -135,7 +135,7 @@
         {
           "when": "a place or seat is bought with stars",
           "then": "one more pet jumps or flies along, for good",
-          "numbers": "places: 2nd 120 stars at Jelly, 3rd 2,500 at Plush, 4th 90,000 at Painted, 5th 30 million at Deep Sky 1, 6th 3 billion at Deep Sky 3. Seats: 1st free with the second pet, 2nd 600 at Clay, 3rd 30,000 at Foil."
+          "numbers": "places: 2nd 300 stars at Jelly, 3rd 6,000 at Plush, 4th 225,000 at Painted, 5th 75 million at Deep Sky 1, 6th 7.5 billion at Deep Sky 3. Seats: 1st free with the second pet, 2nd 1,500 at Clay, 3rd 75,000 at Foil."
         },
         {
           "when": "a pet is sent to one end",
@@ -218,12 +218,12 @@
         {
           "when": "the climb starts",
           "then": "a course is dealt from a seed the server chose: phrases of 2 to 3 seconds with stars, rings and hazards",
-          "numbers": "12 s + 1.5 s for each world of height, 25.5 s at most; 4 star places and 1.1 rings a second; the window is 28 x 16 studs and the body moves at most 60 studs a second."
+          "numbers": "about 12 s + 1.5 s for each world of height, always whole bars of music: 12 to 26 s; 8 stars and 1.2 rings a second; the window is 28 x 16 studs and the body moves at most 60 studs a second."
         },
         {
           "when": "a star is caught",
           "then": "it is worth what the world it hangs in says",
-          "numbers": "1, 3, 7, 17, 42, 108, 275, 701 and 1,788 from Toon Meadows to the Moon, then 6.5 times as much for each zone of Deep Sky."
+          "numbers": "1, 2, 4, 8, 19, 45, 110, 270 and 750 from Toon Meadows to the Moon, then 6 times as much for each zone of Deep Sky."
         },
         {
           "when": "the flyer passes through a ring",
@@ -243,7 +243,7 @@
         {
           "when": "the dive starts",
           "then": "the way down holds 8 glow rings and sometimes a weather cell",
-          "numbers": "8 to 16 seconds; each glow ring adds 10% to the egg's odds for rare and legendary."
+          "numbers": "8 to 16 seconds; each glow ring adds 10% to the egg's odds for rare and legendary. From the 40th egg on every dive has a cell until the first coat is home."
         },
         {
           "when": "the pad's ring closes and the player taps",
@@ -432,7 +432,7 @@
         {
           "when": "a flight passes 4,000 km",
           "then": "it enters the Deep Sky: one zone for every ten times the height",
-          "numbers": "zone n begins at 400 km x 10^n; stars are worth 6.5 times as much as in the zone below."
+          "numbers": "zone n begins at 400 km x 10^n; stars are worth 6 times as much as in the zone below."
         },
         {
           "when": "a zone of Deep Sky is entered",
@@ -473,7 +473,7 @@
           "options": [
             {
               "choice": "The highest zone",
-              "best_when": "Stars are the goal: each zone is worth 6.5 times the one below.",
+              "best_when": "Stars are the goal: each zone is worth 6 times the one below.",
               "cost": "Its rule may be the one the player likes least."
             },
             {
@@ -520,7 +520,7 @@
         {
           "when": "time passes, online or away",
           "then": "the pets graze stars onto one pile",
-          "numbers": "each second 0.0014 x sqrt(points) x star value of the best world x shine, for up to 8 hours. Points: 1 to 4 for each jumper by weight and 1 for each line. A night is worth 7 to 12 flights up to the Moon and 20 to 40 in the Deep Sky."
+          "numbers": "each second 0.009 x sqrt(points) x star value of the best world x shine, for up to 8 hours. Points: 1 to 4 for each jumper by weight and 1 for each line. A night is worth 7 to 12 flights up to the Moon and 20 to 40 in the Deep Sky."
         },
         {
           "when": "the player walks into the pile",
@@ -797,7 +797,7 @@
       ],
       "period": "45 to 65 seconds",
       "feedback": "positive",
-      "brake": "Ten times the weight costs 21 times the stars while stars of the next world are worth 2.55 times as much, so growth slows by itself; it cannot stall because every flight adds kilograms."
+      "brake": "Ten times the weight costs 21 times the stars while stars of the next world are worth twice as much or a little more, so growth slows by itself; it cannot stall because every flight adds kilograms."
     },
     {
       "id": "next_world",
@@ -923,7 +923,7 @@
     {
       "a": "worlds",
       "b": "ranch",
-      "effect": "The best world sets the worth of every grazed star, so opening one shortly before a break makes the night's pile 2.55 times as high."
+      "effect": "The best world sets the worth of every grazed star, so opening one shortly before a break makes the night's pile twice as high."
     },
     {
       "a": "worlds",

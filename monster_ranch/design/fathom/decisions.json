@@ -456,6 +456,40 @@
       "at": "2026-12-23T06:14Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D20",
+      "question": "How dense do stars hang?",
+      "choice": "Eight a second, on the sixteenths of the music, and everything bought with stars costs twice as much as before. Climbs and dives last whole bars and every floor breaks on a beat.",
+      "why": "Four a second lie 27 studs apart and read as dots; a line needs 14. Doubling prices with the density leaves the pacing as simulated.",
+      "pillar": "sky",
+      "options": [
+        "four a second",
+        "eight a second with half values",
+        "eight a second with double prices"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-23T07:03Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D21",
+      "question": "Star values and prices from flights that were really flown",
+      "choice": "A star is worth 1, 2, 4, 8, 19, 45, 110, 270, 750, then 6 times as much a zone; food and prices are 25% dearer than after the doubling; grazing 0.009 x sqrt(points); from the 40th egg on every dive has a cell until the first coat; Deep Sky 4 is planned for hour 31.",
+      "why": "A simulated thumb on 288 real courses earned 1.25 times (ground) to 3.6 times (Moon) what the model assumed, because tricks and Fever grow with height. With the measured income in the model these values keep the designed pace: Jelly 5 min, Clay 16, Foil 60, Moon 7.0 h, first Star Birth 7.4 h. A factor of 7 a zone made Star Birth a treadmill of 2 minutes, 6.5 and 575 left hour 27 empty.",
+      "pillar": "weight",
+      "options": [
+        "keep the old values and slow the player with prices",
+        "cap Fever and tricks high up",
+        "gentler star values from the measurement"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-23T07:23Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }

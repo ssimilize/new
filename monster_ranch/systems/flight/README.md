@@ -13,14 +13,14 @@ the dive carries the egg through glow rings to the pad. Then a small card: caugh
 
 | Rule | Numbers |
 |---|---|
-| Climb | `Laws.climbSeconds(top)`, 12 to 25.5 s; 4 star places and 1.1 rings a second |
+| Climb | `Laws.climbSeconds(top)`, 12 to 26 s in whole bars; every floor breaks on a beat; 8 stars and 1.2 rings a second |
 | Body | 60 studs a second at most, in a window x -14..14, y -8..8 |
 | Reach | star 3 studs (6 in Fever), ring 4, glow ring 4 |
 | Chain | 10 rings: Fever 5 s, chain anew; a miss or a hit halves it; a Full Beat starts it at 5 |
 | Tricks | `content/Tricks`; strength = form at launch; cooldown 10, 9, 8, 7 s; duet within 2 s: half as much again for both |
 | Top | `base x Laws.ringPush(rings)`; fires for 2 s |
 | Nest | 4 s, then the default |
-| Dive | `Laws.diveSeconds`, 8 to 16 s, 8 glow rings, a weather cell of 1.5 s when the nest has weather (the judge is content with 1.2 s of samples) |
+| Dive | `Laws.diveSeconds`, 8 to 16 s in whole bars, 8 glow rings, a weather cell of 1.5 s when the nest has weather (the judge is content with 1.2 s of samples) |
 | Landing | tap within 0.12 s of the closing ring: Bullseye, +10% stars, egg cracks at once |
 | Clock | course time may run 1.0 s ahead of the server's; 30 s of silence or 180 s in all: settled |
 
@@ -43,9 +43,9 @@ type Options = {
 	rule: string?,                    -- a sky rule for the whole climb
 	script: string?,                  -- a course made by hand, a row of Scripts.luau
 }
-type Plan = { id: number, seed: number, by: string, base: number, top: number, climb: number, chain: number,
-	crew: { { line: string, trick: string, strength: number } }, multiplier: number, opens: boolean,
-	rule: string?, script: string? }
+type Plan = { id: number, seed: number, by: string, base: number, top: number, climb: number, turn: number, dive: number?,
+	chain: number, crew: { { line: string, trick: string, strength: number } }, multiplier: number, opens: boolean,
+	rule: string?, script: string? }                -- turn = seconds at the top; dive only when it is fixed
 type Result = { id: number, by: string, left: boolean, metres: number, place: number, record: boolean,
 	stars: number, plain: number, caught: number, of: number, rings: number, ringsOf: number, run: number,
 	fevers: number, duets: { string }, full: boolean, jumpers: { string }, crew: { string }, nest: number, size: number,
@@ -69,12 +69,12 @@ local plan = ctx:GetSystem("Flight"):Start(player, { by = "great", base = 900, f
 | File | Pure | Holds |
 |---|---|---|
 | `src/shared/Config.luau` | yes | every number above, hazard sizes and shoves, `REPORT = 0.4`, `SAMPLE = 0.2`, `SLACK = 1.5`, `EARLY = 1.0` |
-| `src/shared/Phrases.luau` | yes | the 48 phrases by rule: ring shape, star shape, hazards, difficulty. **Extension point: a row is a new phrase** |
-| `src/shared/Scripts.luau` | yes | courses made by hand (the opening) |
-| `src/shared/Rules.luau` | yes | `plan(options, ...)`, `climbAt`, rounding, payment |
-| `src/shared/Course.luau` | yes | `climb(plan) -> Course`, `dive(plan, metres, coat) -> Course` |
-| `src/shared/Tally.luau` | yes | `new(plan, course)`, `pass(tally, item, caught)`, `hit`, `trick(tally, slot, t)`, `finish`: chain, Fever, tricks, sums. **Used by both sides** |
-| `src/shared/Judge.luau` | yes | `new(plan, course)`, `feed(judge, packet, latest) -> at`: could the body have been there; then `Tally` |
+| `src/shared/Phrases.luau` | yes | the 48 phrases, eight a level: a path, and one letter for each eighth of rings, stars, hazards. **Extension point: a row is a new phrase** |
+| `src/shared/Scripts.luau` | yes | courses made by hand (the opening); **still to write** |
+| `src/shared/Rules.luau` | yes | `plan(source) -> Plan`, `round`, `ruleAt(plan, place)`, `endless(plan)`, `metres(plan, rings)`, `brokenOff(plan, t)`, `stars(plan, plain, bullseye)` |
+| `src/shared/Course.luau` | yes | `climb(plan)`, `dive(plan, metres, coat?) -> { seconds, items, line }`, `lineAt(course, t) -> x, y` (where Bolt pulls the body), `across(dx)` (Tiny Planet) |
+| `src/shared/Tally.luau` | yes | `new(plan, worth?)`, `advance(tally, now, dt)` (the course clock), `active(tally, trick, t)`, `reach`, `touches(tally, item, x, y)`, `pass(tally, item, caught) -> stars, what`, `trick(tally, slot, t)`, `wait(tally, slot, t)`: chain, Fever, tricks, sums. **Used by both sides** |
+| `src/shared/Judge.luau` | yes | `new(plan, course, worth?)`, `feed(judge, packet, latest) -> at`, `dive(judge, course)`: could the body have been there; then `Tally` |
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | start, reports, top, pick, land, settle, flyers |
 | `src/client/init.luau` | no | begin, steer, send, end |
@@ -89,8 +89,11 @@ local plan = ctx:GetSystem("Flight"):Start(player, { by = "great", base = 900, f
 - **`Flight:Begin(launch, base, grades)`** is called by the seesaw's client at the landing, before any answer. Course time is 0 there; no item hangs before
   1.0 s. When the server's plan has another `base`, build again and jump to the same course time.
 - **Catch at the item's own moment**: take the body's place between the two frames around `t`. Doing it at the next frame makes the
-  server refuse catches on slow phones.
-- **Sender**: sample every 0.2 s on course time, call every 0.4 s with everything since the last `at`; at most 100 samples a call; calls never block a frame.
+  server refuse catches on slow phones. `tests/Pilot.luau` is a whole client without a picture: copy its order of things. In each frame: `now = Tally.advance(...)`,
+  the body moves 60 studs a **real** second at most, pass every item with `t <= floor(now * 100) / 100`, then the tricks tapped in this frame at that second.
+- `Tally.pass` says what an item was: `star, ring, fever, miss, hit, smash, swallow, glow, cell`. Under Bolt the body is `Course.lineAt`.
+- **Sender**: sample every 0.2 s on course time (in a long frame also the places between), call every 0.4 s with everything since the last `at`; at most 100 samples
+  a call; calls never block a frame. The claim of the cell goes into every call until the landing.
   `Top`, `Pick`, `Land` repeat until answered. `{ wait }`: again after that many seconds. `{ gone }` or `Settled`: go home, show the Result.
 - **Never wait**: fire the rings, show the nests and dive from the own numbers; correct the height while it counts.
 - Tell `Worlds` where the camera is with every frame (`Worlds:Show(z)`); its cue `Entered` changes music and light.
@@ -101,13 +104,12 @@ local plan = ctx:GetSystem("Flight"):Start(player, { by = "great", base = 900, f
   with a maximum: 40 stars, 12 rings, 8 hazards, 8 glow rings.
 - Screens: `Result`. Everything else is drawn over the sky and goes with the flight.
 
-## Tests to write
+## Tests
 
-Course: the same plan gives the same items twice; items sorted, inside the window, none before 1.0 s; counts by the numbers above for 200 seeds and every place; two
-rings in a row always reachable; value and hazard fit the place; 8 glow rings; **a file of hashes for 50 plans**, checked in lune and once in Studio on a phone.
-Tally: Fever at 10 and at 5 with a Full Beat, chain and `run` halved, Fever in Fever; each of the 12 tricks at strength 1 and 4, all duets, Copycat after each trick and alone, Bloom in Fever is four times; each sky rule.
-Judge: **1,000 honest flights with 250 ms of lag, 10% lost calls, 60, 30 and 20 frames: at least 995 paid in full**; 20 forgeries, none above a perfect flight:
-all items without a way, with one sample, with a way in jumps, way frozen, same item twice, items of the future, items already judged, hits left out, tricks without crew, without cooldown, glow rings in the climb, a cell without staying in it, `Top` at once, `Land` at once, `Land` twice, old id, foreign id, tap of 0 always, nest above the height, wrong weather.
+Written: `course.spec` (200 seeds over all places, digests of 50 plans in `tests/digests.txt`: check them once in Studio on a phone), `tally.spec` (Fever, twelve tricks, duets, sky rules),
+`judge.spec` (300 honest flights with lag, loss, 20 frames and hitches; ten forgeries). 4,200 honest flights with 250 ms of lag and 10% lost calls: 4,197 paid in full, the other three 2 stars short.
+
+To write. Judge at the server's door: `Top` at once, `Land` at once, `Land` twice, old id, foreign id, tap of 0 always, nest above the height, wrong weather, glow rings in the climb.
 Server: payment and egg in one step, an error in the draw never pays twice; page bonus, pot and factors; leaving in climb, at the top, in the dive: paid, egg there, shell in the save; shutdown the same; silence for 30 s sends `Settled`; second flight refused;
 own height opens a place with the last ring; `opens = false` opens nothing; `pay`, `egg = false`, `script`.
 Client: a scripted thumb flies a whole climb with a slow server and ends with the server's sum; no thumb at all lands; trick buttons, nest by default and by tap; pools return to 0 after ten flights; reduced motion; 568 x 320.

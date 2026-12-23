@@ -12,7 +12,9 @@ return function(t)
 	describe("Laws: weight", function()
 		it("weighs what the book says", function()
 			expect(Laws.kg(0)).toBe(20)
-			for _, row in { { 90, 39 }, { 480, 100 }, { 11700, 1000 }, { 254000, 10000 }, { 5.5e6, 100000 } } do
+			for _, row in
+				{ { 240, 40 }, { 1208, 100 }, { 29300, 1000 }, { 635000, 10000 }, { 13.7e6, 100000 } }
+			do
 				expect(near(Laws.kg(row[1]), row[2], 0.02)).toBe(true)
 			end
 		end)
@@ -41,8 +43,8 @@ return function(t)
 	end)
 
 	describe("Laws: the jump", function()
-		it("throws the first hop 48 metres and the crowded plank 720", function()
-			expect(math.floor(Laws.ruler(Laws.kg(90), 0))).toBe(48)
+		it("throws the first hop 49 metres and the crowded plank 720", function()
+			expect(math.floor(Laws.ruler(Laws.kg(240), 0))).toBe(49)
 			expect(Laws.ruler(720, 2)).toBe(720)
 		end)
 
@@ -77,10 +79,10 @@ return function(t)
 			end
 		end)
 
-		it("pays 1 to 1,788 a star, then 6.5 times as much a zone", function()
+		it("pays 1 to 750 a star, then 6 times as much a zone", function()
 			expect(Laws.starValue(1)).toBe(1)
-			expect(Laws.starValue(9)).toBe(1788)
-			expect(Laws.starValue(11)).toBe(1788 * 6.5 * 6.5)
+			expect(Laws.starValue(9)).toBe(750)
+			expect(Laws.starValue(11)).toBe(750 * 36)
 			expect({ Laws.zone(9), Laws.zone(10), Laws.art(9), Laws.art(10), Laws.art(19) }).toEqual({
 				0,
 				1,

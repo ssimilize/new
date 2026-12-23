@@ -78,7 +78,7 @@ local List: { Trick } = {
 		id = "cloud",
 		name = "Slow cloud",
 		by = "time",
-		values = { 2, 2.6, 3.2, 3.8 },
+		values = { 2, 3, 4, 5 }, -- whole seconds: the course comes back on the beat
 		text = "Time runs at half speed for %s seconds.",
 	},
 	{

@@ -90,7 +90,7 @@ Everything that throws a player uses the same two doors; only the options differ
 |---|---|---|
 | Normal jump | `Seesaw.Jump` | none |
 | Big Mama (ranch) | `Seesaw:Launch` | `by "mama"`, jumper body `bigmama`, `base` one z above the best, `opens = false`, egg one size above the own |
-| Opening flight | `Seesaw:Launch` | `by "opening"`, `script` with fixed seconds, `pay = 90`, `opens = false`, `egg.line = "staticat"` |
+| Opening flight | `Seesaw:Launch` | `by "opening"`, `script` with fixed seconds, `pay = 240`, `opens = false`, `egg.line = "staticat"` |
 | Guest jumper | `Seesaw:RegisterGuest` | one more jumper with the kilograms of the owner's heaviest |
 | Star Birth | `Seesaw:Launch` | `flight = false`, `done(player, grades, beat)`: ramp and taps without a flight |
 | Great Launch, weekly course | `Flight:Start` | own `base` and `seed`, `factor = 2`, or fixed crew, `seconds = 24`, `pay = 0`, `egg = false` |
@@ -109,7 +109,8 @@ Everything that throws a player uses the same two doors; only the options differ
 A course is a pure function of the plan: `Course.climb(plan)` and `Course.dive(plan, metres, coat)`. Both sides
 build it and never send it. All of it is placed by **time**, so it plays the same at 50 m and at 400 km.
 
-`Course = { seconds, items = { Item } }`, items sorted by `t`, then by number of birth; the index is the item number.
+`Course = { seconds, items = { Item }, line }`, items sorted by `t`, then by number of birth; the index is the item number.
+`line` holds the ring line as a point for every sixteenth (0.125 s): `Course.lineAt(course, t)`.
 
 | Field | Meaning |
 |---|---|
@@ -118,12 +119,15 @@ build it and never send it. All of it is placed by **time**, so it plays the sam
 | `x`, `y` | place in the window, one decimal: x -14 to 14, y -8 to 8; the middle is 0, 0 |
 | `place` | world or zone it hangs in: `Laws.place` of `Laws.climbAt(t / seconds, top)` |
 | `value` | star: `Laws.starValue(place)`. Everything else 0 |
-| `line` | star: true when it hangs on the ring line (Bolt takes it) |
-| `size` | hazard and cell: radius in studs |
+| `line` | true when it hangs on the ring line (Bolt takes it) |
+| `spare` | star beside others at the same moment: a gift, not counted in "caught out of" |
+| `hazard`, `size` | hazard: its kind; hazard and cell: radius in studs |
+| `gate` | ring in the hole of a floor: the number of the world behind it |
 | `stay` | cell: 3 s from `t` on |
 
-- Climb: `Laws.climbSeconds(top)`; phrases of 2 to 3 s; 4 star places and 1.1 rings a second; from one ring to the
-  next at most 6 to 18 studs (difficulty 1 to 6); at most 3 hazards a phrase, of the kind of that place.
+- Climb: `Laws.climbSeconds(top)`, whole bars of 2 s. A world is a verse: its gate ring in the middle with a jewel of eight stars, its own signature
+  phrase, phrases as question and answer (the same shape mirrored), and a run back to the middle into the next gate, which breaks on a beat.
+- Rings and hazards hang on eighths, stars on sixteenths: 7 to 10 stars and 1.1 to 1.45 rings a second, 2 to 12 hazards of the kind of that place.
 - Dive: `Laws.diveSeconds`; 8 glow rings; with weather one cell opposite glow rings 3 to 5, radius 5 studs.
 - Reach: star 3 studs, ring and glow ring 4 studs, measured at the item's own `t`.
 - **Same result on every machine**: `base` is rounded to 5 significant digits before anything is built, `t` to 0.01,
@@ -137,8 +141,8 @@ item's own `t`, with the body's place **interpolated between the two frames arou
 
 The server walks items and samples in order of time and accepts a claimed catch when the body could have been there:
 
-1. From the last accepted point (sample or item) to the item: distance <= 60 studs/s x time + reach + slack.
-2. From the item to the next sample: the same. The slack is 1.5 studs for a sample and 0 for an item.
+1. From the last accepted sample to the item, from the last item caught to it, and from it to the next sample: distance <= 60 studs/s x time + reach + slack.
+2. The slack is 1.5 studs for a sample and 0 for an item. A Bolt between two points lets the body start from the line.
 3. The last sample is at most 0.5 s older than the item. No way, no stars.
 4. A reported point the body could not reach is not an offence: the judged body follows it at 60 studs/s.
 5. Each item counts once, and only when its `t` is covered by the call it comes in.
@@ -147,9 +151,8 @@ The server walks items and samples in order of time and accepts a claimed catch 
 Chain, Fever and payment run in one pure module (`Tally`) on both sides, fed item by item. Only steps 1 to 6 differ:
 the client knows, the server checks.
 
-Tried in a throwaway simulation (made-up courses with these densities, no tricks, no hazards): 3,000 honest flights at 60,
-30 and 20 frames a second were all paid in full. Claiming every item over an honest way paid 91% of a perfect
-pilot, the honest thumb of the test 79%. Without rule 3, claiming everything without any way paid 97%; with it, 0.
+Measured on the real courses with all tricks, hazards and sky rules: of 4,200 honest flights at 60, 45, 30 and 20 frames with 250 ms of lag, 10%
+lost calls and hitches 4,197 were paid in full, the other three were 2 stars short. No forgery in `judge.spec` pays more than the best pilot.
 Judging a catch at the frame *after* its moment instead refused catches in 14 of 400 flights at 30 frames a second, even
 with 2 studs of slack: the interpolation is part of the contract.
 
@@ -177,7 +180,7 @@ half as much again, the first one from the moment of the second. Counts are roun
 | Black hole | Stars are caught from anywhere in the window |
 | Slam | Every hazard in the window is smashed without a claim and pays 2 stars |
 | Lasso | The next n rings are caught from anywhere |
-| Slow cloud | Real time runs on, course time at half speed: the window is half as long in course time, and the body may move 120 studs a second of course time |
+| Slow cloud | Real time runs on, course time at half speed: the window is half as long in course time, and the body may move 120 studs a second of course time. 2, 3, 4 or 5 s: the course comes back on an eighth, so it stays on the music |
 | Bloom | Stars are worth double, on top of Fever |
 | Echo | A catch also counts at -x |
 
@@ -316,7 +319,7 @@ left and sends `Flight.Settled`. A later call gets `{ gone = true }`; the client
 | Seed | Dealt one flight ahead and replicated | In the answer to Jump: slow phones would wait |
 | Ruler | Seesaw computes and draws it | Ranch, as in systems.json: it would need seesaw's rules |
 | Way | Samples 5 times a second, sent in pairs | A call for each sample: twice the calls, same accuracy |
-| A night's pile "is worth 13 to 18 flights" | The formula stays; it gives 7 to 12 up to the Moon and 20 to 40 in Deep Sky | Bending the formula: pacing was simulated with it |
+| What a night's pile is worth | 0.009 a second: about 9 flights in every world, 14 in Deep Sky | 0.0028: measured on real courses it was worth 3 flights |
 | Lost reports | Every call holds all since the last answered one | Unreliable events: the kernel has none, and gaps would cost stars |
 
 Parked: resuming a flight after a rejoin, watching another player's steering, replays, an own sum for each star on the server's

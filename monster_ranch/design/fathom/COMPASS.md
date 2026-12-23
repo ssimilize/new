@@ -58,7 +58,7 @@ Must systems first, in the order the player meets them.
 | 11m | teen | Watch her evolve. | teen, family1 |
 | 17m | clay | Read the shadows. | world_canyon, weather |
 | 22m | duet | Try all pairs you have. | seat2, duets |
-| 31m | first_coat | Reach the cell before it drifts off. | coat1, set_coats |
+| 36m | first_coat | Reach the cell before it drifts off. | coat1, set_coats |
 | 42m | plush | Untangle and find the ring line again. | world_hills, place3, weekly |
 | 60m | adult | Jump with her once. | adult |
 | 65m | foil | Pop a row of balloons. | world_fair, statue |
@@ -75,7 +75,7 @@ Must systems first, in the order the player meets them.
 | 16h | deep_two | Get through one phrase clean. | deep2 |
 | 20h | deep_three | Find three tricks that work here. | deep3 |
 | 24h | sixth_place | Hear the plank creak. | place6 |
-| 27h | deep_four | One clean phrase through the columns. | deep4 |
+| 31h | deep_four | One clean phrase through the columns. | deep4 |
 
 ## System cards
 
@@ -131,7 +131,7 @@ Numbers (economy.json):
 - unlock `line34` (Line 34 moves in): when lines >= 34
 - unlock `line35` (Line 35 moves in): when lines >= 35
 - unlock `line36` (Line 36 moves in): when lines >= 36
-- unlock `coat1` (Coat 1): when total_eggs >= 47
+- unlock `coat1` (Coat 1): when total_eggs >= 43
 - unlock `coat2` (Coat 2): when total_eggs >= 64
 - unlock `coat3` (Coat 3): when total_eggs >= 81
 - unlock `coat4` (Coat 4): when total_eggs >= 98
@@ -245,7 +245,7 @@ Owns: the star jar, each pet's stars eaten, star rank, family and name, which pe
 
 Rules:
 - When an egg hatches a line the player does not own, then one pet of that line moves in; there is never a second one of the same line (36 lines, so 36 pets at most; every newborn weighs 20 kg, half as much as the player.)
-- When stars are poured into a pet, then her weight rises at once and for good (kg = 20 x (1 + eaten x 4^rank / 64)^0.75. From 20 kg: 90 stars make 39 kg, 480 make 100 kg, 11,700 make 1 t, 254,000 make 10 t, 5.5 million make 100 t.)
+- When stars are poured into a pet, then her weight rises at once and for good (kg = 20 x (1 + eaten x 4^rank / 160)^0.75. From 20 kg: 240 stars make 40 kg, 1,200 make 100 kg, 29,000 make 1 t, 635,000 make 10 t, 13.7 million make 100 t.)
 - When her weight passes 100 kg, 1,000 kg and 10,000 kg, then she evolves into Teen, Adult and Mega: a new body and her trick one strength higher (three evolutions, strength 1 to 4; the show lasts 6 seconds the first time a line does it and 2 seconds after that.)
 - When an egg holds a line that already lives here, then the twin joins her sister's family and trots behind her; each family rank adds the line's shine once more (ranks at 1, 3, 7, 15 and 31 twins. Shine: common 2%, uncommon 5%, rare 12%, legendary 30%, times 1 + rank.)
 - When a flight starts, then the shine of every pet that jumps or flies along is added up and multiplies all stars of that flight (a full team of 9 pets: +18% with nine plain commons, +1,620% with nine legendaries of rank 5.)
@@ -342,7 +342,7 @@ Fails when: Stars in the wrong pet cost nothing for long: the ruler shows the lo
 Abuse to test: Feed a pet with a high star rank and swap the cheap kilograms to all the others. Counter: A swap trades both bowls whole, rank included: there are never more kilograms or ranks than before, only elsewhere.
 Abuse to test: Pass kilograms to another account. Counter: Nothing that was eaten can leave the ranch; a gift between players is always an egg.
 
-Done means: at 80s of a new save the player reaches beat `own_jump`: Pour 90 stars into the kitten and let her jump: 50 metres.
+Done means: at 80s of a new save the player reaches beat `own_jump`: Pour 240 stars into the kitten and let her jump: 50 metres.
 
 ### The Flight (`flight`, must, pillar `sky`)
 
@@ -351,12 +351,12 @@ The player steers one thumb through rings and stars on the way up and brings an 
 Owns: the running flight and its course, rings, chain and Fever, caught stars until landing, trick cooldowns, the dive and the landing
 
 Rules:
-- When the climb starts, then a course is dealt from a seed the server chose: phrases of 2 to 3 seconds with stars, rings and hazards (12 s + 1.5 s for each world of height, 25.5 s at most; 4 star places and 1.1 rings a second; the window is 28 x 16 studs and the body moves at most 60 studs a second.)
-- When a star is caught, then it is worth what the world it hangs in says (1, 3, 7, 17, 42, 108, 275, 701 and 1,788 from Toon Meadows to the Moon, then 6.5 times as much for each zone of Deep Sky.)
+- When the climb starts, then a course is dealt from a seed the server chose: phrases of 2 to 3 seconds with stars, rings and hazards (about 12 s + 1.5 s for each world of height, always whole bars of music: 12 to 26 s; 8 stars and 1.2 rings a second; the window is 28 x 16 studs and the body moves at most 60 studs a second.)
+- When a star is caught, then it is worth what the world it hangs in says (1, 2, 4, 8, 19, 45, 110, 270 and 750 from Toon Meadows to the Moon, then 6 times as much for each zone of Deep Sky.)
 - When the flyer passes through a ring, then the ring hangs itself on the trail; at the top all caught rings fire one by one and push the flyer higher (+1% height per ring, 25% at most; a climb holds 13 to 28 rings.)
 - When ten rings in a row are caught, then Fever: stars count twice and are caught from twice as far; the chain starts anew (5 seconds; a missed ring or a hazard halves the chain and never touches what was caught.)
 - When a crew pet's button is tapped, then she does her line's trick, stronger with every form (12 tricks, each 2.5 to 6 seconds long by strength; empty for 10, 9, 8 or 7 seconds; a second trick within 2 seconds is a duet and both last 50% longer.)
-- When the dive starts, then the way down holds 8 glow rings and sometimes a weather cell (8 to 16 seconds; each glow ring adds 10% to the egg's odds for rare and legendary.)
+- When the dive starts, then the way down holds 8 glow rings and sometimes a weather cell (8 to 16 seconds; each glow ring adds 10% to the egg's odds for rare and legendary. From the 40th egg on every dive has a cell until the first coat is home.)
 - When the pad's ring closes and the player taps, then Bullseye: the egg cracks open at once (within 0.12 s: +10% stars of the flight; without a tap the landing is soft and the egg takes three taps.)
 - When the flight lands, then the server compares the reported way with the course and pays (stars count only if the reported body could have been within reach at that moment; a flight cannot pay more than its course holds.)
 
@@ -390,7 +390,7 @@ Fails when: A clumsy flight brings fewer stars and rings but always an egg. The 
 Abuse to test: Report every star as caught. Counter: Each star needs a reported place within reach at its moment, and the reported way may not move faster than the body can.
 Abuse to test: Cut the connection to repeat a bad flight. Counter: The flight pays what was reported so far when the player leaves; the course seed is spent.
 
-Done means: at 80s of a new save the player reaches beat `own_jump`: Pour 90 stars into the kitten and let her jump: 50 metres.
+Done means: at 80s of a new save the player reaches beat `own_jump`: Pour 240 stars into the kitten and let her jump: 50 metres.
 
 ### The Seesaw (`seesaw`, must, pillar `weight`)
 
@@ -401,20 +401,20 @@ Owns: places on the heavy end, crew seats on the light end, the beat and its gra
 Rules:
 - When the last jumper lands, then the light end flies (height = 50 m x kilograms of all jumpers / kilograms in the air x beat. In the air: 40 kg for the player and 5 kg for each crew pet, whatever she weighs, because she wears a feather scarf. 39 kg against 40 kg: 48 m. 720 kg against 50 kg: 720 m.)
 - When a jumper lands and the player taps, then the landing is graded; the average over the team is the beat (Perfect within 0.07 s: +15%. Great within 0.15 s: +8%. Anything else, or no tap: +0%. All Perfect is a Full Beat and starts the ring chain at 5.)
-- When a team jumps, then the pets leave the ramp one after another in the player's order and pile up on the plank (falls last 0.5 to 0.9 s by body type; the next pet leaves 0.45 s before the last one lands, so six jumpers take about 3.5 seconds.)
-- When a place or seat is bought with stars, then one more pet jumps or flies along, for good (places: 2nd 120 stars at Jelly, 3rd 2,500 at Plush, 4th 90,000 at Painted, 5th 30 million at Deep Sky 1, 6th 3 billion at Deep Sky 3. Seats: 1st free with the second pet, 2nd 600 at Clay, 3rd 30,000 at Foil.)
+- When a team jumps, then the pets leave the ramp one after another in the player's order and pile up on the plank (falls last 0.5 to 0.9 s by body type; the next pet leaves 0.15 s before the last one lands, so six jumpers take about 3.5 seconds and two landings are at least 0.4 s apart.)
+- When a place or seat is bought with stars, then one more pet jumps or flies along, for good (places: 2nd 300 stars at Jelly, 3rd 6,000 at Plush, 4th 225,000 at Painted, 5th 75 million at Deep Sky 1, 6th 7.5 billion at Deep Sky 3. Seats: 1st free with the second pet, 2nd 1,500 at Clay, 3rd 75,000 at Foil.)
 - When a pet is sent to one end, then she cannot be on the other end in the same launch (1 to 6 jump, 0 to 3 fly along, out of up to 36.)
 - When nothing is changed, then Jump repeats the last team (one tap from the ranch to the ramp, 4 to 5 seconds to the launch.)
 
 Numbers (economy.json):
 - unlock `seat1` (The second pet flies along: the first trick): when total_eggs >= 2
-- unlock `place2` (Place 2 on the plank): cost {'stars': 120}; when z >= 0.9
-- unlock `place3` (Place 3 on the plank): cost {'stars': 2500}; when z >= 2.6
-- unlock `place4` (Place 4 on the plank): cost {'stars': 90000}; when z >= 5
-- unlock `place5` (Place 5 on the plank): cost {'stars': 30000000.0}; when z >= 9
-- unlock `place6` (Place 6 on the plank): cost {'stars': 3000000000.0}; when z >= 11
-- unlock `seat2` (Crew seat 2): cost {'stars': 600}; when z >= 2
-- unlock `seat3` (Crew seat 3): cost {'stars': 30000}; when z >= 4
+- unlock `place2` (Place 2 on the plank): cost {'stars': 300}; when z >= 0.9
+- unlock `place3` (Place 3 on the plank): cost {'stars': 6000}; when z >= 2.6
+- unlock `place4` (Place 4 on the plank): cost {'stars': 225000}; when z >= 5
+- unlock `place5` (Place 5 on the plank): cost {'stars': 75000000}; when z >= 9
+- unlock `place6` (Place 6 on the plank): cost {'stars': 7500000000}; when z >= 11
+- unlock `seat2` (Crew seat 2): cost {'stars': 1500}; when z >= 2
+- unlock `seat3` (Crew seat 3): cost {'stars': 75000}; when z >= 4
 
 Choice: How many fly along?
 - A full crew of three: best when Stars or an egg are the goal: three tricks bring more than the lost height.; costs 15 kg in the air: 27% less height than alone.
@@ -451,7 +451,7 @@ Owns: floors, star values and hazards, which worlds a player has opened, sky rul
 Rules:
 - When the flyer crosses a world's floor on its own flight, then that world is open for good: its nest, its page and its music (floors at 0, 100, 330, 1,000, 3,000, 9,000, 30,000, 100,000 and 400,000 m; rings fired at the top count, Big Mama's flights do not.)
 - When the flyer enters a world, then look, light, drum and hazard change within one second (nine art styles; one landmark each around which the way spirals; hazards shove, bounce, tangle or hide, and never take anything.)
-- When a flight passes 4,000 km, then it enters the Deep Sky: one zone for every ten times the height (zone n begins at 400 km x 10^n; stars are worth 6.5 times as much as in the zone below.)
+- When a flight passes 4,000 km, then it enters the Deep Sky: one zone for every ten times the height (zone n begins at 400 km x 10^n; stars are worth 6 times as much as in the zone below.)
 - When a zone of Deep Sky is entered, then one of eight sky rules holds there, in the art of a world nobody has seen that way (rule = zone number modulo 8, art = zone number modulo 9 in new colours, so 72 zones pass before a pair repeats.)
 - When all four lines of a world live on the ranch, then its page is complete: a keepsake stands on the ranch and that world's stars are worth more (+10% for stars in that world.)
 - When the flight is higher than eight worlds, then the lower worlds pass as one warp (the first 3 seconds cover everything below the top four worlds.)
@@ -520,14 +520,14 @@ Choice: Push up or stay?
 - Stay and grow: best when More than half is missing: stars now make the next ten flights higher.; costs The new world comes a little later.
 
 Choice: Which rule tonight?
-- The highest zone: best when Stars are the goal: each zone is worth 6.5 times the one below.; costs Its rule may be the one the player likes least.
+- The highest zone: best when Stars are the goal: each zone is worth 6 times the one below.; costs Its rule may be the one the player likes least.
 - A lower zone with a favourite rule: best when A wish, a coat or a rule medal is waiting there.; costs Most of the stars.
 
 Meets:
 - seesaw: Places and seats are sold only where a new world opens, so every floor also changes the next launch, not only the view.
 - flight: Rings fired at the top can push the flyer over a floor: the last ring of a climb has opened a world; each world's hazard asks for another trick.
 - eggs: Height sets the egg's size, the nest sets its lines: a Moon flight brings a giant egg out of the Toon nest, so low worlds stay worth a visit for the whole game.
-- ranch: The best world sets the worth of every grazed star, so opening one shortly before a break makes the night's pile 2.55 times as high.
+- ranch: The best world sets the worth of every grazed star, so opening one shortly before a break makes the night's pile twice as high.
 - starbirth: From the first birth on each new zone needs ten times the weight, which only ranks can feed: births and zones take turns.
 - together: The weekly course borrows a world and a sky rule, also ones the player has not reached yet: a look ahead for the price of a try.
 
@@ -549,7 +549,7 @@ The player comes home to a field of giants who have gathered stars, made wishes 
 Owns: the plot and what stands on it, the pile of grazed stars, Big Mama's daily jump, wishes and hearts, the ruler and its flag
 
 Rules:
-- When time passes, online or away, then the pets graze stars onto one pile (each second 0.0014 x sqrt(points) x star value of the best world x shine, for up to 8 hours. Points: 1 to 4 for each jumper by weight and 1 for each line. A night is worth 13 to 18 flights.)
+- When time passes, online or away, then the pets graze stars onto one pile (each second 0.009 x sqrt(points) x star value of the best world x shine, for up to 8 hours. Points: 1 to 4 for each jumper by weight and 1 for each line. A night is worth 7 to 12 flights up to the Moon and 20 to 40 in the Deep Sky.)
 - When the player walks into the pile, then it bursts and flies into the jar (the pile's size shows its worth: knee high after an hour, as tall as a house after eight.)
 - When a new day begins, then Big Mama is awake for one jump (a flight one world above the player's best, with an egg one size bigger; it opens nothing.)
 - When a new day begins, then the first six flights have morning wind (double stars; for a 15-minute day that is a third more, for a three-hour day 5%.)
@@ -557,10 +557,10 @@ Rules:
 - When anything on the ranch changes weight, team or worlds, then the ruler shows the height of the next jump, the next goal and what is missing (one flag, one goal, at most two ways to reach it in kilograms or stars.)
 
 Numbers (economy.json):
-- action `first_flight` (Big Mama's first jump, to the Moon and back): seconds 41; yields {'stars': 90, 'eggs': 1}; requires n_first_flight < 1
+- action `first_flight` (Big Mama's first jump, to the Moon and back): seconds 41; yields {'stars': 240, 'eggs': 1}; requires n_first_flight < 1
 - action `mama_jump` (Big Mama's jump of the day): seconds 60; yields {'stars': '2.6*haul', 'eggs': 1}; requires day > 1 and n_mama_jump < day - 1
 - action `wish` (A pet's wish comes true on the way): seconds 5; yields {'stars': 'haul', 'hearts': 1}; requires wishes and n_wish < 6*day and t > 420*(n_wish + 1)
-- action `graze` (Pets graze stars onto the pile): seconds 1; yields {'stars': '0.0014 * sqrt(4*places + lines) * starworth * shine'}; requires kitten
+- action `graze` (Pets graze stars onto the pile): seconds 1; yields {'stars': '0.009 * sqrt(4*places + lines) * starworth * shine'}; requires kitten
 - upgrade `outfit` (Scarves, hats and poses for hearts): cost {'hearts': '3 + floor(level/6)'}; max 144
 - unlock `wishes` (Pets have wishes): when total_eggs >= 8
 - unlock `forecast` (The sky forecast stands on the ranch): when z >= 2.5
@@ -578,7 +578,7 @@ Meets:
 - pets: The heavier a jumper, the more she grazes, 1 to 4 points; hearts from wishes dress the pet that flies along most.
 - flight: Wishes ask for things that happen in the air, a chain of 15 or a visit to a world, so a full jar is not the only reason to steer well.
 - eggs: A completed page puts that world's keepsake on the ranch, and Big Mama's daily egg is one size bigger than the player's own.
-- worlds: The best world sets the worth of every grazed star, so opening one shortly before a break makes the night's pile 2.55 times as high.
+- worlds: The best world sets the worth of every grazed star, so opening one shortly before a break makes the night's pile twice as high.
 - starbirth: Constellations hang over the plot for all to see; the pile of a night feeds a newborn back to her old weight by breakfast.
 - together: Visitors walk between the giants, ride the seesaw and leave a sticker; the owner's skyline is the invitation.
 
@@ -602,7 +602,7 @@ Owns: star ranks, constellations over the ranch, star coats
 Rules:
 - When a jumper is star-ready and the other jumpers together weigh at least as much as she does, then Star Birth opens for her (ready at 100 t x 16^rank: 100 t, 1,600 t, 25,600 t and so on. The seesaw rule itself is the condition: to lift her, the others must be heavier.)
 - When the player starts it, then the others jump, she flies, bursts into a constellation over the ranch and falls back as a star egg (a show of 20 seconds; the player taps the landings and she waves.)
-- When the star egg hatches, then the same pet is 20 kg again with one more star rank (every star she eats from now on counts 4 times per rank: back at her old weight after about a third of the stars, then beyond it.)
+- When the star egg hatches, then the same pet is 20 kg again with one more star rank (every star she eats from now on counts 4 times per rank: back at her old weight after a quarter of the stars, then beyond it.)
 - When a rank is reached, then she wears that rank's star coat and her constellation gains a star (ranks 1 to 9 have their own coat, later ranks add rings of light; name, family, coats and hearts stay.)
 - When a rank is gained, then all zones and places stay open, only the next jumps are lower (the team loses at most half its weight, so at most a third of a zone; regular players are back in 10 to 20 minutes.)
 

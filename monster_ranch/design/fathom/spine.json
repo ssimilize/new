@@ -71,7 +71,7 @@
       "id": "own_jump",
       "at": "80s",
       "act": "tiny",
-      "doing": "Pour 90 stars into the kitten and let her jump: 50 metres.",
+      "doing": "Pour 240 stars into the kitten and let her jump: 50 metres.",
       "goals": {
         "now": "See how high she can throw me.",
         "session": "Reach the flag at 100 m.",
@@ -198,7 +198,7 @@
       "doing": "Dodge falling clay by its shadow and land with an egg of middle size.",
       "goals": {
         "now": "Read the shadows.",
-        "session": "Save 600 stars for the second crew seat.",
+        "session": "Save 1,500 stars for the second crew seat.",
         "long": "The Moon is six worlds away."
       },
       "new": [
@@ -241,7 +241,7 @@
     },
     {
       "id": "first_coat",
-      "at": "31m",
+      "at": "36m",
       "act": "plank",
       "doing": "Hold the egg inside a thundercloud for a second and a half on the way down.",
       "goals": {
@@ -318,7 +318,7 @@
       "doing": "Let a bolt jump between foil balloons and bring home the first big egg.",
       "goals": {
         "now": "Pop a row of balloons.",
-        "session": "Third crew seat for 30,000 stars.",
+        "session": "Third crew seat for 75,000 stars.",
         "long": "The black hole trick."
       },
       "new": [
@@ -555,7 +555,7 @@
       "brings": [
         "fifth place"
       ],
-      "friction": "Thirty million stars.",
+      "friction": "Seventy-five million stars.",
       "decision": "Newborn with four times the appetite or the old hand.",
       "feeling": "Command.",
       "marker": "place5"
@@ -618,14 +618,14 @@
       "brings": [
         "sixth place"
       ],
-      "friction": "Three billion stars.",
+      "friction": "Seven and a half billion stars.",
       "decision": "Whose bowl stands in the sixth place.",
       "feeling": "Absurd joy.",
       "marker": "place6"
     },
     {
       "id": "deep_four",
-      "at": "27h",
+      "at": "31h",
       "act": "deep",
       "doing": "Weave between columns of lightning that announce themselves with a glow, and bring a charged egg home from every dive.",
       "goals": {

@@ -5,7 +5,7 @@
       "what": "The nine worlds: floor, star worth, look, hazard",
       "system": "worlds",
       "count": 9,
-      "rule": "Each floor lies 3 to 4 times as high as the last, each star is worth 2.55 times the last; each world is one art style, one landmark, one hazard and four lines.",
+      "rule": "Each floor lies 3 to 4 times as high as the last, each star is worth 2 to 2.8 times the last; each world is one art style, one landmark, one hazard and four lines.",
       "rows": [
         {
           "n": 1,
