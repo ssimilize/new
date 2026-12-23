@@ -72,9 +72,9 @@ return {
 
 		-- ── One wheel, flat in its own plane, then set in place ──
 		local place = CFrame.new(HUB) * CFrame.Angles(0, rad(TURN), 0) * CFrame.Angles(rad(LEAN), 0, 0)
-		-- Paper that turns: every line from the hub is bent.
+		-- Paper that is folded over: the lines from the hub are bent only a little.
 		local function swirl(r: number): number
-			return 19 * (r / ROUND) ^ 1.3 - 19
+			return 9 - 9 * (r / ROUND) ^ 1.3
 		end
 		local function polar(degrees: number, r: number, z: number): Vector3
 			local turn = rad(degrees + swirl(r))
@@ -83,7 +83,7 @@ return {
 		local wheel = {
 			name = "blade",
 			pair = true,
-			finish = "matt",
+			finish = "shine", -- paper with the sun behind it: white from every side
 			bind = function(x, _, _, out)
 				out[1], out[2] = chains[if x > 0 then 1 else -1].bones[2], 1
 				return 1
@@ -107,37 +107,36 @@ return {
 		end
 		local few = w.far
 		for n = 0, 3 do
-			local from = 176 + n * 90
-			-- Paper folded over: a coloured field from the round corner out to the tip, puffed up where it is not creased.
+			local tip = 62 + n * 90
+			-- A coloured field: from the sharp corner, far out, to the next white one. Puffed up where it is not creased.
 			put(
 				Leaf.make({
 					at = function(u, v)
-						local r = u * (ROUND + (TIP - ROUND) * v * u)
-						return polar(from + 33 * v, r, 0)
+						local r = u * (ROUND + (TIP - ROUND) * (1 - v) ^ 1.25 * u)
+						return polar(tip + 46 * v, r, 0)
 					end,
 					thick = function(u, v)
-						return 0.085 + 0.16 * sin(math.min(1, u) * math.pi) ^ 0.7 * sin(math.pi * v) ^ 0.8
+						if few then
+							return 0.17 -- thicker than the ink of the far figure, or that shows in front
+						end
+						return 0.07 + 0.14 * sin(math.min(1, u) * math.pi) ^ 0.7 * sin(math.pi * v) ^ 0.8
 					end,
 					cells = if few then { 3, 2 } else { 6, 3 },
-					colour = if n % 2 == 0 then c.tip else c.accent,
+					colour = if n % 2 == 0 then c.accent else c.tip,
 				}),
-				shade(from + 33, -1, 0.03, 0.13)
+				shade(tip + 46, -1, 0.02, 0.27)
 			)
-			-- Its white inside: a round field up to the next one.
+			-- Its white inside: shorter beside the corner, as long as the next coloured one on its other side.
 			put(
 				Leaf.make({
 					at = function(u, v)
-						return polar(
-							from - 57 * (1 - v),
-							u * (0.8 + (ROUND - 0.8) * v + 0.1 * sin(v * math.pi)),
-							0
-						)
+						return polar(tip - 44 * (1 - v), u * (ROUND - 0.3 * v ^ 1.3), 0)
 					end,
-					thick = 0.025,
-					cells = if few then { 2, 3 } else { 4, 6 },
+					thick = if few then 0.12 else 0.025,
+					cells = if few then { 2, 3 } else { 4, 5 },
 					colour = c.main,
 				}),
-				shade(from - 57, 1, 0.02, 0.2)
+				shade(tip, -1, 0.02, 0.13)
 			)
 		end
 		local knob = w.Shape.ball(V(0.3, 0.3, 0.36), if few then 1 else 3):Paint(c.metal)
@@ -149,21 +148,29 @@ return {
 			far = true,
 		})
 
-		-- ── The cord ──
+		-- ── The cords: they cross on her back, as if tied around her ──
 		w:Put(
 			Sweep.make({
-				path = { ROOT + V(-0.1, 0, -0.25), ROOT, V(0.95, 2.52, 1.02), V(1.42, 2.78, 1.12), HUB },
-				wide = 0.06,
+				path = {
+					V(-0.62, 1.98, 0.5),
+					V(-0.3, 2.2, 0.68),
+					V(0.12, 2.46, 0.76),
+					V(0.6, 2.62, 0.9),
+					V(1.2, 2.7, 1.1),
+					HUB,
+				},
+				wide = 0.065,
 				sides = 6,
-				rings = 9,
+				rings = 11,
 				ends = { 0, 0 },
 				colour = c.tip,
 			}),
 			{
 				name = "cord",
 				pair = true,
-				bind = function(x, _, z, out)
-					local own = soft(0.42, 0.75, z)
+				bind = function(x, _, _, out)
+					local own = soft(0.62, 1, math.abs(x))
+					-- The half that lies on her other side stays with her.
 					local bones = chains[if x > 0 then 1 else -1].bones
 					out[1], out[2], out[3], out[4] = w.Figure.INDEX.waist, 1 - own, bones[1], own
 					return 2

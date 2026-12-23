@@ -62,7 +62,7 @@ function Flame.put(w: Any, o: Any, options: Any)
 		end
 		return w.Loft.make(
 			rows,
-			{ sides = if w.far then 7 elseif few then 10 else 13, crisp = 80, colour = colour }
+			{ sides = if w.far then 8 elseif few then 10 else 13, crisp = 80, colour = colour }
 		)
 	end
 	local function licks(level: number, tall: number, many: number, off: number): any
@@ -79,6 +79,7 @@ function Flame.put(w: Any, o: Any, options: Any)
 		for key, value in more do
 			new[key] = value
 		end
+		new.far = true
 		w:Put(shape, new)
 	end
 	-- The shell is seen from inside only; the ink around it is that of the whole drop.
@@ -89,6 +90,12 @@ function Flame.put(w: Any, o: Any, options: Any)
 		return drop(0, 1, 1, line, 0)
 	end
 	put(shell, {})
+	if w.far then
+		-- Small things lose their ink from afar, and without it a flame is only a crumb.
+		local ink = drop(0, 1, 1, 0.045, w.ink or 0x241A3A, true)
+		ink:Flip()
+		put(ink, { finish = "ink", line = false })
+	end
 	local inner = drop(0.05, 0.76, 0.8, 0, o.middle, true)
 	inner:Flip()
 	put(inner, { line = false })

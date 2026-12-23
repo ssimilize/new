@@ -28,7 +28,7 @@ local HEAD = {
 local NAPE = V(0, 4.4, 1)
 local EAR, CROWN = V(0.72, 5.95, 0.42), V(0.4, 6.1, 0.3)
 local EYE = V(0.55, 5.8, -0.55)
-local PAW = V(1.3, 3.66, 0.4)
+local PAW = V(1.32, 3.24, 0.36)
 -- Body and tail in one, from the shoulders to the last curl.
 local BODY = {
 	path = {
@@ -37,17 +37,17 @@ local BODY = {
 		V(0, 2.9, 1.5),
 		V(0.08, 2.3, 1.44),
 		V(0.4, 1.68, 1.4),
-		V(0.96, 1.25, 1.42),
-		V(1.6, 1.08, 1.44),
-		V(2.12, 1.24, 1.44),
-		V(2.3, 1.58, 1.43),
-		V(2.13, 1.88, 1.42),
-		V(1.86, 2.08, 1.41),
-		V(1.84, 2.34, 1.4),
-		V(2.06, 2.54, 1.39),
-		V(2.46, 2.5, 1.38),
+		V(0.96, 1.25, 1.52),
+		V(1.6, 1.08, 1.74),
+		V(2.12, 1.24, 1.98),
+		V(2.3, 1.58, 2.14),
+		V(2.13, 1.88, 2.24),
+		V(1.86, 2.08, 2.34),
+		V(1.84, 2.34, 2.5),
+		V(2.06, 2.54, 2.68),
+		V(2.46, 2.5, 2.9),
 	},
-	wide = { 1.18, 1.22, 1.24, 1.12, 0.82, 0.56, 0.42, 0.36, 0.31, 0.26, 0.19, 0.12, 0 },
+	wide = { 1.18, 1.3, 1.38, 1.3, 0.94, 0.58, 0.42, 0.36, 0.31, 0.26, 0.19, 0.12, 0 },
 	deep = { 0.72, 0.76, 0.8, 0.76, 0.62, 0.48, 0.39, 0.33, 0.29, 0.24, 0.17, 0.11, 0 },
 	sides = 18,
 	rings = 32,
@@ -56,9 +56,9 @@ local BODY = {
 }
 local TAIL = { BODY.path[5], BODY.path[6], BODY.path[7], BODY.path[8], BODY.path[10] }
 local WISPS = {
-	{ V(2.22, 2.84, 1.38), 0.1, 15 },
-	{ V(2.6, 2.8, 1.38), 0.075, -30 },
-	{ V(2.78, 2.42, 1.38), 0.15, 235 },
+	{ V(2.2, 2.95, 2.8), 0.11, 100 },
+	{ V(2.62, 2.92, 2.98), 0.085, 60 },
+	{ V(2.86, 2.62, 3.1), 0.14, 20 },
 }
 
 -- 0..1..0: a thing that happens every `every` seconds and lasts `long`.
@@ -137,7 +137,7 @@ return {
 						* (1 - dive)
 					local turn = Move.spring(own, i, math.clamp(s.turn * 0.09, -14, 14), 8 - n * 0.8, 0.4, dt)
 					-- In a dive it lies along her, or it would hang over the way.
-					return Move.turn(-row - 5 * flat, 0.35 * swing, swing + turn - 9 * dive)
+					return Move.turn(-row - 5 * flat, 0.35 * swing, swing + turn - 15 * dive)
 				end
 				local n = i - 4 - #TAIL
 				return CFrame.new(
@@ -223,8 +223,40 @@ return {
 		form.colour = function(t: number): number
 			return mix(night, violet, soft(0.58, 0.9, t))
 		end
+		-- Seen from behind it is a cat as well: a tabby, night on night.
+		local stripe = mix(night, c.accent, 0.42)
+		local bands = {}
+		for n = 0, 2 do
+			local y = 3.3 - 0.52 * n
+			for side = 1, -1, -2 do
+				table.insert(bands, {
+					{ V(1.5 * side, y + 0.12, 0), V(0.95 * side, y + 0.02, 0), V(0.4 * side, y - 0.2, 0) },
+					{ 0.12, 0.09, 0.01 },
+				})
+			end
+		end
+		for n, x in { 0.75, 1.2, 1.62 } do
+			local y = 1.32 - 0.12 * n
+			table.insert(bands, {
+				{ V(x - 0.1, y + 0.62, 0), V(x + 0.02, y + 0.2, 0), V(x, y - 0.12, 0) },
+				{ 0.085, 0.065, 0.01 },
+			})
+		end
+		local fur = w.Cut.strokes(bands)
+		local nape = w.Cut.strokes({
+			{ { V(0, 6.1, 0), V(0, 5.7, 0), V(0, 5.3, 0) }, { 0.1, 0.075, 0.01 } },
+			{ { V(0.42, 6, 0), V(0.4, 5.72, 0), V(0.34, 5.46, 0) }, { 0.09, 0.06, 0.01 } },
+			{ { V(-0.42, 6, 0), V(-0.4, 5.72, 0), V(-0.34, 5.46, 0) }, { 0.09, 0.06, 0.01 } },
+			{ { V(1.3, 5.05, 0), V(0.98, 5, 0), V(0.68, 4.86, 0) }, { 0.09, 0.06, 0.01 } },
+			{ { V(-1.3, 5.05, 0), V(-0.98, 5, 0), V(-0.68, 4.86, 0) }, { 0.09, 0.06, 0.01 } },
+		})
 		Sweep.rim(w, form, rims, {
 			name = "body",
+			after = function(shape)
+				w.Cut.split(shape, function(x, y, z)
+					return if z > 1.5 then fur(x, y, 0) else -0.3
+				end, stripe)
+			end,
 			bind = w.Bind.mix(onBody, onTail, function(x, y)
 				return soft(2, 1.3, y - 0.25 * math.max(x, 0)) * soft(-0.5, 0.5, x)
 			end),
@@ -234,31 +266,31 @@ return {
 		local arm, toes =
 			{
 				path = {
-					V(0.55, 3.45, 1.25),
-					V(1.08, 3.68, 0.88),
-					V(1.36, 3.68, 0.36),
-					V(1.22, 3.42, -0.14),
-					V(0.95, 3.1, -0.5),
-					V(0.86, 2.82, -0.6),
+					V(0.6, 3.3, 1.25),
+					V(1.12, 3.3, 0.88),
+					V(1.38, 3.2, 0.34),
+					V(1.27, 2.98, -0.16),
+					V(1.06, 2.74, -0.5),
+					V(0.99, 2.52, -0.6),
 				},
-				wide = { 0.32, 0.36, 0.36, 0.35, 0.4, 0.38 },
+				wide = { 0.34, 0.37, 0.38, 0.41, 0.47, 0.42 },
 				sides = 11,
 				rings = 11,
 				ends = { 0, 1 },
 				colour = function(t: number): number
-					return mix(night, c.accent, 0.4 * soft(0.72, 1, t))
+					return mix(night, c.accent, 0.22 * soft(0.72, 1, t))
 				end,
 			}, {}
 		for n = -1, 1 do
-			local x = 0.88 + n * 0.16
+			local x = 1.0 + n * 0.19
 			table.insert(toes, {
-				{ V(x, 3.02 - 0.03 * n * n, 0), V(x - 0.012 * n, 2.86, 0), V(x - 0.035 * n, 2.68, 0) },
-				{ 0.014, 0.028, 0.022 },
+				{ V(x, 2.8 - 0.04 * n * n, 0), V(x - 0.015 * n, 2.6, 0), V(x - 0.045 * n, 2.36, 0) },
+				{ 0.016, 0.036, 0.026 },
 			})
 		end
 		local strokes = w.Cut.strokes(toes)
 		local function lines(x: number, y: number, z: number): number
-			return if z < -0.55 then strokes(math.abs(x), y, 0) else -0.3
+			return if z < -0.5 then strokes(math.abs(x), y, 0) else -0.3
 		end
 		Sweep.rim(w, arm, { { 0.13, c.accent, 12, 0.9 } }, {
 			name = "paw",
@@ -281,6 +313,11 @@ return {
 			name = "head",
 			line = false,
 			bind = onHead,
+			after = function(shape)
+				w.Cut.split(shape, function(x, y, z)
+					return if z > 0.85 then nape(x, y, 0) else -0.3
+				end, stripe)
+			end,
 		})
 		for i, rim in rims do
 			if i == 1 or not w.far then

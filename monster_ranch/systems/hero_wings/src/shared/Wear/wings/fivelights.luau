@@ -6,6 +6,7 @@
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Flame = require(Build.Flame)
+local Tint = require(Build.Tint)
 
 local V = Vector3.new
 
@@ -13,7 +14,7 @@ local V = Vector3.new
 local PLACES = {
 	V(-1.74, 3.92, 1.28),
 	V(-1.24, 3.42, 1.16),
-	V(0, 3.06, 1.04),
+	V(0, 2.84, 1.2),
 	V(1.24, 3.42, 1.16),
 	V(1.74, 3.92, 1.28),
 }
@@ -36,7 +37,9 @@ return {
 	channels = { "hair", "tip", "accent" },
 	make = function(w)
 		local c, mix, Move = w.colours, w.Shape.Colour.mix, w.Move
-		local core, middle = mix(c.hair, 0xFFFFFF, 0.3), mix(c.accent, c.hair, 0.25)
+		-- The heart of a flame is always the lightest: of black hair it would be a hole.
+		local light = if Tint.bright(c.hair) > 0.5 then c.hair else mix(c.accent, 0xFFFFFF, 0.6)
+		local core, middle = mix(light, 0xFFFFFF, 0.3), mix(c.accent, light, 0.25)
 		local points, from = {}, {}
 		for i, p in PLACES do
 			points[i * 2 - 1], points[i * 2] = p, p + V(0, HIGH[i] * 0.22, 0)
@@ -55,7 +58,10 @@ return {
 				if bone % 2 == 0 then
 					-- The tip: it flickers, lags behind when the light is carried off, and is drawn long by the air.
 					local t = s.time * 5.2
-					local long = HIGH[i] * (0.07 * Move.wave(t * 0.9, i + 3) + 0.02 * s.speed * s.flat)
+					-- A breath goes through them, from the first to the last: each burns high, then low.
+					local breath = math.sin(s.time * 1.7 - (i - 1) * 0.85) * (1 - 0.6 * s.flat)
+					local long = HIGH[i]
+						* (0.07 * Move.wave(t * 0.9, i + 3) + 0.02 * s.speed * s.flat + 0.24 * breath)
 					return CFrame.new(0, long, 0)
 						* Move.turn(13 * Move.wave(t * 1.1, i), 0, 15 * Move.wave(t, i + 7) - 0.03 * s.turn)
 				end
@@ -68,9 +74,9 @@ return {
 				local stroke = Move.beat(s.phase - late) * s.beat / 24
 				local breath = math.sin(s.time * 1.7 - (i - 1) * 0.85)
 				goal += V(
-					side * (0.3 * stroke * s.flat + 0.05 * s.open),
-					0.075 * breath * (1 - 0.6 * s.flat),
-					-0.45 * stroke * s.flat + 0.05 * math.sin(s.time * 1.1 + i)
+					side * ((if math.abs(i - 3) == 2 then 0.36 else 0.1) * stroke * s.flat + 0.05 * s.open),
+					0.09 * breath * (1 - 0.6 * s.flat),
+					-0.38 * stroke * s.flat + 0.05 * math.sin(s.time * 1.1 + i)
 				)
 				goal += s.air * 0.006 - V(side * 0.0035 * s.turn, 0, 0)
 				local quick = 9 - 1.3 * math.abs(i - 3)
