@@ -38,8 +38,9 @@ type Options = {
 	shine: { string }?,               -- whose shine counts; default jumpers and crew
 	chain: number?, full: boolean?,   -- 0; true after a Full Beat
 	factor: number?,                  -- 1; multiplies stars, beside the providers
-	opens: boolean?,                  -- true: this height opens worlds and counts as record
+	opens: boolean?,                  -- true: this height opens worlds and counts as record (false: NEW RECORD is not shouted either)
 	-- egg = false: no nests, straight down
+	nest: boolean?,                   -- false: no choice up there, the best egg comes along. The client needs it too: Begin{ more = { nest = false } }
 	egg: { size: number?, line: string?, counts: boolean? } | false | nil, -- counts = for the promise
 	pay: number?,                     -- a fixed sum instead of the caught stars
 	seconds: { climb: number?, top: number?, dive: number? }?,

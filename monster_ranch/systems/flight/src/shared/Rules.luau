@@ -33,6 +33,7 @@ export type Plan = {
 	script: string?,
 	trail: string?, -- what the flyer wears (content/Trails.luau)
 	egg: boolean?, -- false: nobody picks an egg up there, straight down again
+	nest: boolean?, -- false: there is no choice of nests, she takes the best one with her
 }
 
 local Rules = {}
@@ -76,6 +77,7 @@ function Rules.plan(source: { [string]: any }): Plan
 		script = source.script,
 		trail = source.trail,
 		egg = if source.egg == false then false else nil,
+		nest = if source.nest == false then false else nil,
 	}
 	plan.climb = seconds.climb
 		or if Rules.endless(plan) then Config.ENDLESS_SECONDS else Laws.climbSeconds(plan.top)

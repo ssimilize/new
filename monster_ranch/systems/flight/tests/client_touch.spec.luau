@@ -101,5 +101,39 @@ return function(t)
 			phone.play(c, flight, plan, { thumb = true }) -- through lumps and yarn, with their shadows
 			expect(c:Problems()).toEqual({})
 		end)
+
+		it(
+			"Big Mama's throw: no record is shouted and no nests stand, she still comes down with an egg",
+			function()
+				local function top(more)
+					local h, p, c, flight = phone.start()
+					local seen = { nests = 0, records = 0, egg = false }
+					c.kernel:_cue("Flight.NestsShown"):Connect(function()
+						seen.nests += 1
+					end)
+					local stage = c.kernel.Core.Stage
+					local moment = stage.Moment
+					stage.Moment = function(name, ...)
+						seen.records += if name == "record" then 1 else 0
+						return moment(name, ...)
+					end
+					more.base, more.seconds = 420, phone.SHORT
+					local plan, ended = phone.launch(h, p, c, flight, more)
+					phone.answer(c, flight, plan)
+					phone.play(c, flight, plan, {
+						each = function(inside)
+							seen.egg = seen.egg or (inside.phase == "dive" and inside.egg ~= nil)
+						end,
+					})
+					expect(#ended).toBe(1)
+					expect(c:Problems()).toEqual({})
+					return seen, ended[1]
+				end
+				expect((top({}))).toEqual({ nests = 1, records = 1, egg = true })
+				local seen, result = top({ opens = false, nest = false })
+				expect(seen).toEqual({ nests = 0, records = 0, egg = true })
+				expect({ result.record, result.nest > 0 }).toEqual({ false, true })
+			end
+		)
 	end)
 end

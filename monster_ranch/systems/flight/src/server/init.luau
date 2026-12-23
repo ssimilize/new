@@ -49,6 +49,7 @@ export type Options = {
 	factor: number?,
 	opens: boolean?,
 	egg: any, -- { size?, line?, counts? } | false | nil
+	nest: boolean?, -- false: no choice of nests, the best one is taken
 	pay: number?,
 	seconds: { climb: number?, top: number?, dive: number? }?,
 	rule: string?,
@@ -343,6 +344,7 @@ function Flight:Fly(player, options: Options): (Rules.Plan?, string?)
 		seconds = options.seconds,
 		trail = if Trails.ById[trail] then trail else nil,
 		egg = if options.egg == false then false else nil,
+		nest = options.nest,
 	})
 
 	local worth = {}

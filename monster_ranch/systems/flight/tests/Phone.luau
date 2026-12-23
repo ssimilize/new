@@ -34,6 +34,7 @@ return function(t)
 		options.full, options.chain = more.full, if more.full then 5 else nil
 		options.rule, options.script, options.seconds = more.rule, more.script, more.seconds
 		options.egg, options.id, options.seed = more.egg, more.id, more.seed
+		options.opens, options.nest = more.opens, more.nest
 		local plan = assert(h:System("Flight"):Fly(p, options))
 		local plot = Sky.plot(1)
 		local ended = {}
@@ -52,7 +53,14 @@ return function(t)
 				grades = {},
 				full = more.full == true,
 				from = plot * CFrame.new((Ranch.ends(4))),
-				more = { rule = more.rule, script = more.script, seconds = more.seconds, egg = more.egg },
+				more = {
+					rule = more.rule,
+					script = more.script,
+					seconds = more.seconds,
+					egg = more.egg,
+					opens = more.opens,
+					nest = more.nest,
+				},
 			})
 		end)
 		return plan, ended

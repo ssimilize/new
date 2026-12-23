@@ -865,7 +865,12 @@ local function topping(real: number, dt: number)
 		flight.rise += (due / max(shots, 1) - flight.rise) * min(1, dt * 9)
 		share = if shots == 0 then smooth(age / turn) else flight.rise
 		shows.metres(flight.base + (flight.metres - flight.base) * share)
-		if not flight.recorded and flight.metres > flight.best * 1.0001 and age > last then
+		if
+			flight.plan.opens
+			and not flight.recorded
+			and flight.metres > flight.best * 1.0001
+			and age > last
+		then
 			flight.recorded = true
 			flight.painted = true
 		end
@@ -915,6 +920,10 @@ local function topping(real: number, dt: number)
 		if age >= turn then
 			if flight.plan.egg == false then -- there is nothing to pick up
 				flight.nest = min(Laws.place(flight.metres), Laws.WORLDS)
+				Flight._dive()
+			elseif flight.plan.nest == false then -- one egg, nothing to choose
+				local places = min(Laws.place(flight.metres), Laws.WORLDS)
+				flight.nest = min(if flight.answer then flight.answer.nest else places, places)
 				Flight._dive()
 			else
 				ladder()
