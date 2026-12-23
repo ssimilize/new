@@ -18,6 +18,7 @@
 			top = 90         degrees up: where it ends; below 90 its upper edge slips under
 			step = 6, back = 9     degrees between two columns, in front and behind
 			rows = 9
+			wall = nil       a thing worn over the hair (an eggshell, a helmet): so thick, its heights are those of the outside
 		Shell.put(w, shape, options)     colour, shapes, shade, strands painted on it (below), then w:Put
 			colour    0xRRGGBB or fn(a, b, c) -> colour, soft
 			shapes    { { field = fn(a, b, c, nx, ny, nz) -> above 0 inside, colour | fn(before, a, b, c) -> colour } }, hard edges
@@ -134,14 +135,16 @@ function Build.make(w: any, o: any): any
 		return r
 	end
 
+	local wall = o.wall
+	local body = if wall then form else near
 	local lines: { { any } } = {}
 	for i, turn in turns do
 		local s, k = sin(rad(turn)), cos(rad(turn))
 		local high = line(turn)
-		-- Where the skin is at this height.
-		local flat = 1.6
+		-- Where the skin (or the outside of what is worn) is at this height.
+		local flat = if wall then 2 else 1.6
 		for _ = 1, 24 do
-			flat = math.max(flat - near(s * flat, high, -k * flat) * 0.9, 0.05)
+			flat = math.max(flat - body(s * flat, high, -k * flat) * 0.9, 0.05)
 		end
 		local start = atan2(high, flat)
 		local skin0 = sqrt(high * high + flat * flat)
@@ -154,14 +157,14 @@ function Build.make(w: any, o: any): any
 		end
 		local function at(el: number, share: number)
 			local x, y, z = s * cos(el), sin(el), -k * cos(el)
-			local skin = reachOf(near, x, y, z)
 			local out = reachOf(form, x, y, z)
+			local skin = if wall then out - wall else reachOf(near, x, y, z)
 			local r = skin + (out - skin) * share * held - 0.03 * (1 - held)
 			table.insert(column, V3(x * r, y * r, z * r))
 		end
 		do
 			local x, y, z = s * cos(start), sin(start), -k * cos(start)
-			local r = skin0 - 0.05
+			local r = skin0 - (wall or 0.05)
 			table.insert(column, V3(x * r, y * r, z * r))
 		end
 		local along = edge / skin0

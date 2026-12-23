@@ -8,6 +8,8 @@
 	Things on the hair (bows, clips) that lie under the hat are left out, unless `keep` (a thin band goes between them and the hair).
 ]]
 
+local KEEP = 0.06 -- so far apart (studs) stay the locks that are pressed down
+
 local function press(w: any, over: (number, number, number) -> number, keep: boolean?)
 	local HEAD, near = w.M.head, w.Head.near
 	local hx, hy, hz = HEAD.X, HEAD.Y, HEAD.Z
@@ -48,6 +50,10 @@ local function press(w: any, over: (number, number, number) -> number, keep: boo
 					local a, b, c = x[i] - hx, y[i] - hy, z[i] - hz
 					if over(a, b, c) > 0 then
 						local t = inside(a, b, c, more)
+						-- What stood out most still lies on top, or the locks would shred each other.
+						local far = math.sqrt(a * a + b * b + c * c)
+						local out = (1 - t) * far
+						t += KEEP * (1 - math.exp(-out / 0.25)) / far
 						x[i], y[i], z[i] = hx + a * t, hy + b * t, hz + c * t
 					end
 				end

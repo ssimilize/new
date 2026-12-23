@@ -88,6 +88,8 @@ local Finishes = {
 	flame = { material = "Neon", tones = false, calm = 0, line = false, light = true, transparency = 0.35 },
 	night = { material = "Neon", tones = false, calm = 0, line = false }, -- painted, and the same in every light
 	clear = { material = "SmoothPlastic", tones = false, calm = 0.5, line = false, transparency = 0.4 },
+	-- What stands before her face (the bubble of a helmet, a lens): hardly there.
+	glass = { material = "SmoothPlastic", tones = false, calm = 0.6, line = false, transparency = 0.8 },
 }
 
 return Finishes

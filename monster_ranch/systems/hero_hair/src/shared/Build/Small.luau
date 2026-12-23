@@ -11,6 +11,8 @@
 		Small.plate(w, outline, { front = fn(s) -> z, back = fn(s) -> z, rings = 4, middle = { x, y }, colour })
 		      a puffy or hollow plate that looks to -Z: outline = { { x, y } } going around, seen from its middle; s = 1 at the
 		      edge, 0 in the middle; back = false: none. Without front and back a cushion `thick` = 0.12 deep
+		Small.slab(w, outline, { thick = 0.3, rim = 0.12, side, border, face, middle })      a flat slice that looks to -Z and to +Z: a
+		      side, a border of `rim` (a share of the way to its middle) and the face within: bread, a sign, a lamp
 		Small.smooth(points, steps) -> outline      a soft closed line through a few points; { x, y, true } stays a corner
 		Small.at(w, offset, turn) -> { on, at, bind, home }      for w:Put: a place counted from the middle of the head, so that
 		      what is painted on the shape is painted in its own space
@@ -159,6 +161,37 @@ function Small.smooth(points: any, steps: number?): any
 		end
 	end
 	return out
+end
+
+function Small.slab(w: any, outline: any, o: any): any
+	local half, rim = (o.thick or 0.3) / 2, 1 - (o.rim or 0.12)
+	local mx, my = 0, 0
+	if o.middle then
+		mx, my = o.middle[1], o.middle[2]
+	end
+	local shape = w.Shape.new()
+	local owner = shape:Part("ball")
+	local count = #outline
+	for _, z in { -half, half } do
+		for _, much in { 1, rim } do
+			for _, p in outline do
+				shape:Vertex(mx + (p[1] - mx) * much, my + (p[2] - my) * much, z)
+			end
+		end
+	end
+	local front, back = shape:Vertex(mx, my, -half), shape:Vertex(mx, my, half)
+	local side, border, face = o.side, o.border or o.side, o.face
+	for i = 1, count do
+		local j = i % count + 1
+		local f, g = i + 2 * count, j + 2 * count
+		shape:Quad(i, f, g, j, side, -1, owner)
+		shape:Quad(i, j, j + count, i + count, border, -1, owner)
+		shape:Quad(f, f + count, g + count, g, border, -1, owner)
+		shape:Triangle(i + count, j + count, front, face, -1, owner)
+		shape:Triangle(f + count, back, g + count, face, -1, owner)
+	end
+	shape:Touch()
+	return shape:Outward() or shape
 end
 
 function Small.plate(w: any, outline: any, options: any?): any

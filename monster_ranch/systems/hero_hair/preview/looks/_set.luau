@@ -3,26 +3,10 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local Loader = require("../../../../scripts/runtime/Loader")
 
--- The plain one-piece under everything: never in a colour near the skin, or she would look undressed.
-local function suit(own: any): number
-	local function apart(one: number): number
-		local sum = 0
-		for shift = 0, 16, 8 do
-			sum += math.abs(bit32.extract(one, shift, 8) - bit32.extract(own.skin or 0xF6D3B8, shift, 8))
-		end
-		return sum
-	end
-	for _, name in { "main", "second", "accent" } do
-		if own[name] and apart(own[name]) > 170 then
-			return own[name]
-		end
-	end
-	return 0x3A4A7A
-end
-
-return function(id: string, piece: any, more: any?): any
+-- with: pieces of others that she wears until the set has its own.
+return function(id: string, piece: any, more: any?, with: any?): any
 	local own = Loader.get("Systems.HeroHair.Palettes")[id]
-	local pieces = {}
+	local pieces = table.clone(with or {})
 	for _, system in fs.readDir("systems") do
 		local home = "systems/" .. system .. "/src/shared/Wear"
 		if
@@ -46,5 +30,5 @@ return function(id: string, piece: any, more: any?): any
 	for key, value in more or {} do
 		face[key] = value
 	end
-	return { colours = own, face = face, pieces = pieces, body = { suit = suit(own) } }
+	return { colours = own, face = face, pieces = pieces }
 end

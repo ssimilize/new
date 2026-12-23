@@ -126,10 +126,10 @@ for _, path in paths do
 		end
 		table.insert(sums, sum)
 		for _, group in hero.groups do
-			if not group.core and not group.ink then
+			if not group.core and not group.ink and (group.transparency or 0) < 0.7 then
 				local much = covers(group)
 				if much > (FRONT[slot] or 0) then
-					fault(string.format("hides %d %% of the eyes", much * 100))
+					fault(string.format("hides %d %% of the eyes (%s, %s)", much * 100, tostring(group.name), if far then "far" else "near"))
 				end
 			end
 			for _, ids in group.ids do

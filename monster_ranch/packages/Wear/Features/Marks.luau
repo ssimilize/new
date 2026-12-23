@@ -73,6 +73,17 @@ return {
 			end
 		end,
 	},
+	tincheeks = {
+		name = "Tin Toy Cheeks",
+		tier = 1,
+		draw = function(b, c)
+			for s = -1, 1, 2 do
+				b:Fill(oval(0.56 * s, -0.56, 0.125, 0.125), mix(0xE8242C, c.lash, 0.5))
+				b:Fill(oval(0.56 * s, -0.56, 0.108, 0.108), 0xEE2B32)
+				b:Fill(oval(0.56 * s - 0.04, -0.52, 0.026, 0.017, 30), 0xFFFFFF, { alpha = 0.7 })
+			end
+		end,
+	},
 	plaster = {
 		name = "Plaster",
 		tier = 1,

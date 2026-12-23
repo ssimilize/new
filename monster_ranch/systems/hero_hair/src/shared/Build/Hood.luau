@@ -9,8 +9,12 @@
 			open = fn(way) -> degrees      how far from straight ahead the opening reaches; way: 0 = up, 90 = her right, 180 = down
 			columns = 28, rows = 7, lining = 0.3 (studs the inside goes back), thick = 0.1, colour, inner
 		}) -> Shape (p: 0 at the opening .. 1 behind, q: 0 .. 1 around), rim
+		Hood.press(w, { form, from, open, room = 1.18 })      hair under it: within the opening it may stand `room` studs from the
+		                    middle of the head, everywhere else it stays under the cloth
 		rim(way, out) -> place, direction to the front      a place on the edge of the opening, for teeth, fur, buttons
 ]]
+
+local Press = require(script.Parent.Press)
 
 local Hood = {}
 
@@ -90,6 +94,27 @@ function Hood.make(w: any, o: any): (any, any)
 		return HEAD + Vector3.new(fx + x * r, fy + y * r, fz + z * r), Vector3.new(x, y, z)
 	end
 	return shape:Outward() or shape, rim
+end
+
+function Hood.press(w: any, o: any)
+	local from, form, open, room = o.from or { 0, 0, 0.1 }, o.form, o.open, o.room or 1.18
+	Press(w, function(a: number, b: number, c: number): number
+		local cloth = form(a, b, c) + 0.2
+		local x, y, z = a - from[1], b - from[2], c - from[3]
+		local far = math.sqrt(x * x + y * y + z * z)
+		if far < 0.01 or z > 0.1 then
+			return cloth
+		end
+		local off, way = math.deg(math.acos(math.clamp(-z / far, -1, 1))), math.deg(math.atan2(x, y))
+		-- 1 well inside the opening, 0 under the cloth.
+		local free = math.clamp((open(way) - 5 - off) / 9, 0, 1)
+		if free <= 0 then
+			return cloth
+		end
+		-- The brow has least room; beside the cheeks the locks hang as they like.
+		local face = math.sqrt(a * a + b * b + c * c) - room - 0.4 * math.clamp((0.62 - b) / 0.5, 0, 1)
+		return cloth + (face - cloth) * free
+	end)
 end
 
 return Hood
