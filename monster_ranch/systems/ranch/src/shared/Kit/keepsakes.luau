@@ -187,16 +187,16 @@ return {
 		end, { sides = 8, smooth = 2, colour = grey }))
 		for _, side in { -1, 1 } do
 			body:Add(
-				Shape.ball(Vector3.new(3, 3.2, 0.8), 2, 2.2):Paint(0xFFB3CF):Turn(0, side * 28, side * 8),
+				Shape.ball(Vector3.new(3, 3.2, 0.8), 1, 2.2):Paint(0xFFB3CF):Turn(0, side * 28, side * 8),
 				side * 2.6,
 				4.1,
 				0.7
 			)
-			body:Add(Shape.ball(Vector3.new(1.7, 1.3, 2), 2, 2.4):Paint(0xC4D2F5), side * 1.4, 0.55, 1.2)
+			body:Add(Shape.ball(Vector3.new(1.7, 1.3, 2), 1, 2.4):Paint(0xC4D2F5), side * 1.4, 0.55, 1.2)
 		end
 		local pieces = make.Craft.plush(body, {
 			unit = 5,
-			fine = 0.46,
+			fine = 0.54,
 			button = false,
 			patch = 0xFFE08A,
 			seams = {

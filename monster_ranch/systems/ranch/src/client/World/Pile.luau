@@ -195,6 +195,7 @@ function Pile:_show(index: number)
 		self.drawn = nil
 		if more then
 			self.grow:Kick(2)
+			self.ctx.Stage.Sound:Play("plink", { at = self.at.Position })
 			self.ctx.Stage.Fx:Burst(
 				"stars",
 				(self.at * CFrame.new(0, TOP[index] * 0.6, 0)).Position,
@@ -208,6 +209,7 @@ end
 function Pile:Drip()
 	if self.index > 0 then
 		self.grow:Kick(0.9)
+		self.ctx.Stage.Sound:Play("plink", { at = self.at.Position, volume = 0.35 })
 		self.ctx.Stage.Fx:Burst(
 			"stars",
 			(self.at * CFrame.new(0, TOP[self.index] * self.scale, 0)).Position,

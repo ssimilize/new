@@ -304,7 +304,7 @@ end
 -- ─── The carrot ──────────────────────────────────────────────────────────────────────
 
 function THINGS.carrot(self)
-	local spot = Vector3.new(32, 0, 18)
+	local spot = Vector3.new(11, 0, -12)
 	local carrot: any = { out = 0, goal = 0, size = 3, icon = "leaf", tugs = 0 }
 	carrot.thing = self:_put("toon/carrot", CFrame.new(spot))
 	if not carrot.thing then
@@ -456,7 +456,7 @@ end
 
 function THINGS.snail(self)
 	local snail: any = { along = 0.3, speed = 0.4, size = 3.4, icon = "rocket" }
-	snail.thing = self:_put("toon/snail", CFrame.new(0, -9, 0), { scale = 0.55 })
+	snail.thing = self:_put("toon/snail", CFrame.new(0, -9, 0), { scale = 0.38 })
 	if not snail.thing then
 		return nil
 	end

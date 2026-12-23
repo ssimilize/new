@@ -110,6 +110,9 @@ end
 function Wishes:_say(one: any)
 	local Stage = self.ctx.Stage
 	Stage.Sound:Play("bubble")
+	if not one.wide then
+		Stage.Sound:Voice(one.line, "asks", { at = one.body and one.body.place and one.body.place.Position })
+	end
 	Stage.Buzz("light")
 	if one.wide then
 		self:_bubble(one, false)

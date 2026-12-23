@@ -23,6 +23,7 @@ local Mama = {}
 Mama.__index = Mama
 
 local STUDS = 34
+local KG = 90000 -- how deep she speaks
 local TURN = math.rad(-35) -- where she looks when she lies: at the seesaw, her open eye to the lawn
 local BIRDS = {
 	{ at = Vector3.new(-2.5, 11.4, 3), tint = 0x5CC6FF, turn = 150 },
@@ -147,14 +148,14 @@ function Mama:_turnOver()
 	ctx.Cue:Publish("MamaStirred", false)
 	if self.pokes % 4 == 3 then
 		-- It tickled.
-		Stage.Sound:Play("sneeze", { at = head, pitch = 0.45 })
+		Stage.Sound:Voice("staticat", "sneeze", { at = head, kg = KG })
 		Stage.Fx:Burst("feathers", head, { size = 4 })
 		Stage.Camera:Shake(0.35, head)
 		ctx.Critters.Thump(self.bed.Position, 0.7)
 		self:_scare()
 		body:Squash(0.25)
 	else
-		Stage.Sound:Play(if self.pokes % 2 == 1 then "purr" else "yawn", { at = head, pitch = 0.5 })
+		Stage.Sound:Voice("staticat", if self.pokes % 2 == 1 then "purr" else "yawn", { at = head, kg = KG })
 		Stage.Fx:Burst("zzz", head, { size = 3 })
 		body:Squash(0.14)
 	end
@@ -190,7 +191,7 @@ end
 function Mama:_hats()
 	local ctx = self.ctx
 	local mouth = self.bed * CFrame.new(0, 9, -26)
-	ctx.Stage.Sound:Play("yawn", { at = mouth.Position, pitch = 0.4, volume = 1 })
+	ctx.Stage.Sound:Voice("staticat", "yawn", { at = mouth.Position, kg = KG })
 	ctx.Stage.Sound:Play("whoosh", { at = mouth.Position, pitch = 0.6 })
 	ctx.Stage.Fx:Burst("feathers", mouth.Position, { size = 5 })
 	for index, tint in HATS do

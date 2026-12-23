@@ -22,6 +22,7 @@ local function rgb(hex: number): Color3
 end
 
 local CYCLE = 780
+local SHIFT = 240 -- so that the clock of specs and scenes begins with a day
 local HOURS = { { "evening", 560 }, { "night", 625 }, { "dawn", 735 } } -- seconds of the cycle; before the first it is day
 
 local LIGHT: { [string]: any } = {
@@ -341,7 +342,11 @@ function Sky:_now(): string
 	if self.asked then
 		return self.asked
 	end
-	local second = self.ctx:Now() % CYCLE
+	-- Whoever has never flown sees the ranch by daylight first.
+	if (self.ctx.Store:Get("profile.Worlds.best") or 0) <= 0 then
+		return "day"
+	end
+	local second = (self.ctx:Now() + SHIFT) % CYCLE
 	local hour = "day"
 	for _, row in HOURS do
 		if second >= row[2] then

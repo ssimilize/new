@@ -65,30 +65,66 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 
 ## Files
 
-| File | Pure | Holds |
+| File | Holds |
+|---|---|
+| `src/shared/Config.luau` | numbers, wishes, keepsakes. **Extension points: a wish, a keepsake is a row** |
+| `src/shared/Rules.luau` | pure: `points(jump, kg)`, `rate(points, value, share)`, `graze(pile, grazed, seconds, rate) -> pile, grazed`, `pileHours`, `mamaHeight(best)`, `possible(kind, line, state)`, `wish(rng, wishes, state)`, `granted(wish, result, best)`, `petView`, `roughKg` |
+| `src/shared/Text.luau` | Spanish, Portuguese |
+| `src/shared/Stones.luau` | the stepping stones: the recipe of the paths and the tune on them |
+| `src/shared/Homes.luau` | a ranch as somebody has it, for the scenes |
+| `src/shared/Kit/` | the shapes: `plot`, `pile`, `pond`, `mama`, `keepsakes`, `odd` ... |
+| `src/server/init.luau` | plots, pile, day, wishes, public view |
+| `src/client/init.luau` | the player's place, the one step for everything, what is heard and asked |
+| `src/client/World/Ask.luau` | an action that is asked again until the server answers |
+| `World/Slices.luau` | building in pieces of a millisecond |
+| `World/Ground.luau`, `World/Plot.luau` | what stands on every ranch; flower, socks, bell |
+| `World/Pile.luau`, `World/Mama.luau`, `World/Wishes.luau` | the pile, Big Mama, the bubbles |
+| `World/Neighbours.luau` | the others: far 7 things, near a ranch, 6, 9 or 12 bodies by quality |
+| `World/Keepsakes.luau`, `World/Marks.luau` | nine shows of ten seconds, and where they stand |
+| `World/Morning.luau`, `World/Small.luau` | the first minute of a day; fish, frog king, bell, footprints, belly |
+| `World/Odd.luau` | thirteen things nobody asked for. **Extension point: a function in `THINGS`** |
+| `World/Growth.luau` | what comes with 6, 12, 24, 36 lines and 3, 9 pages. **Extension point: a row in `STEPS`** |
+| `World/Sky.luau` | weather of the first world, evening, night, lanterns. **Extension point: a row in `WEATHER`** |
+| `World/Friends.luau`, `World/Toss.luau` | borrowing pets of the herd; small things that fly |
+
+## The client
+
+- **At once.** Everything a finger does shows in its frame. The pile bursts with `Rules.graze(save.pile, save.grazed, now - save.at, session.Ranch.rate)`, the answer corrects it quietly. Mama's jump
+  runs through `Seesaw:Launch`, the server is asked behind it.
+- **Pets that play along** are borrowed through `Friends` and given back when their time is over, when the seesaw calls or when a finger wants them. Who is in the team is never asked, so a jump never waits.
+- **Nothing presses.** No text says how long the player was away, nothing counts down, nothing is lost. A pile that is full just stays.
+- **Day.** 780 seconds of server time: day, from 560 evening, 625 night, 735 dawn, the same for everybody; who has never flown stays in the day. A small pet walks to each lantern and switches it on; without pets they light themselves.
+  Whoever flies takes neither night nor weather along.
+- **Weather** is `Eggs.Weather.over(1, ...)`: the storm over the eggs of the first world. Rain keeps footprints full (`Small.wet`), wind turns the socks (`Plot.gust`).
+- **Growth.** What is there at the join just stands there. What is new falls from the sky with confetti.
+- **Cues** `PileBurst`, `WishShown`, `WishGranted`, `MamaStirred`, `CameHome`. Screen: `Wishes`. Its button exists from the eighth egg on.
+- **For scenes and specs**: `Ranch:_parts()` gives every piece above; `parts.air:Hour("night")`, `parts.air:Weather("frost" or false)`.
+
+## Budget
+
+| | Allowed | Now |
 |---|---|---|
-| `src/shared/Config.luau` | yes | numbers, wishes, keepsakes. **Extension points: a wish, a keepsake is a row** |
-| `src/shared/Rules.luau` | yes | `points(jump, kg)`, `rate(points, value, share)`, `graze(pile, grazed, seconds, rate) -> pile, grazed`, `pileHours`, `mamaHeight(best)`, `possible(kind, line, state)`, `wish(rng, wishes, state)`, `granted(wish, result, best)`, `petView`, `roughKg` |
-| `src/shared/Text.luau` | yes | Spanish, Portuguese |
-| `src/server/init.luau` | no | plots, pile, day, wishes, public view |
-| `src/client/init.luau` | no | which plots are built, the own pile, bubbles |
-| `src/client/World/Plot.luau`, `World/Mama.luau`, `World/Pile.luau`, `World/Neighbours.luau`, `World/Keepsakes.luau` | no | one thing each |
+| Parts of the own plot | 160 | under it with all nine keepsakes' lawn, growth and odd things (spec) |
+| A near neighbour, a far one | 60, 12 | in the spec |
+| Script a frame | 0.5 ms | about 0.45 ms in Lune, not compiled, on a busy PC, with everything there is |
+| One keepsake | 2,500 triangles | 786 to 2,320 |
 
-## For the client builder
-
-- **Touch.** Walk with the thumb stick; running into the pile collects it, no button. Tap Big Mama for her jump when her eye is open. Stroke a pet with the thumb for a pat. Tap a bubble: the wish in one
-  sentence. Tap a keepsake: it does its thing, for this player only.
-- **At once**: the pile bursts in the frame of the touch with `Rules.graze(save.pile, save.grazed, now - save.at, session.Ranch.rate)`; the answer corrects it. Mama stirs at the tap and `Seesaw:Launch(launch)` shows her jump with the same code as a normal one.
-- **What it calls**: `design/CLIENTS.md` section 8. The bodies of the own pets are pets' business. Others: at most 12 light copies in view, the nearest first; own and others together at most 20 in full detail.
-- No text mentions how long the player was away. The pile shows it.
-- **Cues** `PileBurst`, `WishShown`, `WishGranted`, `MamaStirred`, `CameHome`: stars fly into the jar in an arc, one drum for a wish.
-- **Needed from the world building**: a plot that is built in steps, an own and a far version; a pile with 9 sizes that bursts; a hill. From the bodies: Big Mama (sleep, eye open, yawn, jump), light copies, graze, trot behind, lie along the horizon, a thought bubble over a head.
-  From the kit: a small bubble that points at a pet. From the stage: home camera behind the player.
-- Screens: `Wishes`.
+Slow things (`EVERY` in Odd) move every second to eighth frame, and every frame for four seconds after a touch.
 
 ## Tests
 
-Written: `rules.spec` (a night in steps, against the flights of each world; every wish with a flight that grants it and one that misses by a hair; nothing impossible is wished for),
-`server.spec` (the pile online, away and after changes; Mama's day; the wind; wishes from the eighth egg to the pay; strokes; plots; what neighbours see, and how little is sent).
+`rules.spec`, `contract.spec`, `server.spec`: the server half. Client, each on its own (`lune run scripts/test -- ranch/client_odd`):
 
-To write, client: run into the pile with a slow server; Mama's launch; bubbles for all twelve kinds; plots of others come and go ten times without a leak; 568 x 320; three languages.
+| Spec | Proves |
+|---|---|
+| `client` | the spawn, the burst in the frame, nine sizes, the socks |
+| `client_pile` | slow and lossy server: no star twice, none lost |
+| `client_mama` | leap in the frame of the tap, one jump with a lossy server, ten times without a leak, no seesaw |
+| `client_wishes` | twelve kinds in three languages, granting, the screen, ten times |
+| `client_neighbours` | far and near, twelve bodies, their flights, ten visitors |
+| `client_keepsakes` | nine shows, guests go home, ends when the seesaw calls |
+| `client_small` | fish, frog, bell, prints, belly, morning |
+| `client_odd` | thirteen odd things, growth, ten kinds of weather, the lanterns |
+| `client_proof` | pad, left hand, calm motion, nothing left in English, ten collects, script time |
+
+Scenes (on this PC only, `preview/` is not in git): `ranch_home`, `ranch_pile`, `ranch_mama`, `ranch_wishes`, `ranch_neighbours`, `ranch_keepsakes` (three files), `ranch_morning`, `ranch_odd`, `ranch_grows`, `ranch_sky`, `ranch_kit`.

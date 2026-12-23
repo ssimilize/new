@@ -1,0 +1,13 @@
+# Requests of lane ranch
+
+1. **`systems/decor/src/shared/Config.luau`, blocked circles.** Players can put a toy on top of what stands there from the start. Please add (x, z, radius):
+   keepsakes `(-18,-20,4) (-20,-5,4) (-30,-23,4) (-25,8,4) (-42,-25,4) (-36,12,4) (-53,-20,4) (-47,11,4) (-54.5,1,4)` (`World/Marks.luau`);
+   lanterns `(28,10) (24,-21) (-9,-8) (5,27) (9,-51)`, radius 2; carrot `(11,-12,2)`, sprinkler `(14,4,2)`, sunflower `(31,-19,2)`, scarecrow `(47,-36,3)`;
+   what grows: treehouse `(-3,51,5)`, monument `(-6,-17,4)`. Stand-in: none, they overlap.
+2. **`content/Ranch.luau`**: the FORECAST spot eggs asks for (33, 0, 19) is free, I moved my carrot away.
+3. **Signs over the ranch at 568 x 320.** The goal board of the seesaw, the feather sign of the flight seat and the height sign lie over each other and cover the middle of the first view
+   (`build/shots/small_ranch_sky`). Proposal: at this size only the nearest sign is wide, the others a round picture. Belongs to seesaw, flight and UI.Bubble.
+4. **`core/client/UI/Touch.luau`** costs about 0.9 ms a frame here (Lune, busy PC) with some 35 things to touch, more than the whole ranch (0.45 ms). Proposal: look at the far ones only every fourth frame.
+5. **Greenish smoke** when somebody lands on the seesaw: `impact` takes the dust of the toon world; cream would look like dust.
+6. **Triangles**: `lune run scripts/kit -- toon/` counts the recipes of all systems together, so the limit of a world is broken without anybody being too heavy. Count each system for itself.
+7. `systems/*/preview/*` is git-ignored: every scene exists only on this PC. If that is not meant, `!systems/*/preview/*.scene.luau`.
