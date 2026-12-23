@@ -5,6 +5,7 @@
 		first   Big Mama sleeps; a tap anywhere wakes her (after some seconds she wakes by herself)
 		throw   the seesaw's show and the flight; the thumb shows how to steer
 		egg     it lies at home; the thumb shows where to knock
+		who     the kitten has found the player: "Who are you?", the hero studio's three questions (Visit); once, can be skipped
 		feed    only the stars and Feed          jump    and now Jump
 		fly     the kitten's own flight          over    everything is there
 
@@ -14,6 +15,7 @@
 	itself for hands that do nothing. Nothing is explained in words.
 
 	Asks      Seesaw: Launch Expect   Flight: Busy   Pets: FeedFirst Body Jar   Ranch: BorrowMama MamaBack Standing    Eggs: Waiting
+	          HeroStudio: New First Ready
 	Says      ReplicatedFirst.Ready: the cover of the first seconds may go (boot/first/Cover)
 	Hears     Eggs.Hatched, Flight.Began, Flight.Peak, Flight.EggGiven
 	Cues      Began Woke Fed Step
@@ -40,9 +42,11 @@ local Config = require(shared.Config)
 
 local Beats = require(script.Beats)
 local First = require(script.First)
+local Guide = require(script.Guide)
 local Look = require(script.Look)
 local Shot = require(script.Shot)
 local Thumb = require(script.Thumb)
+local Visit = require(script.Visit)
 
 local AGAIN, TRIES = 0.55, 16 -- asking for the throw: seconds between two tries, and how many
 local LOST = {
@@ -62,7 +66,8 @@ local running, over = Live.Value(false), Live.Value(false)
 local phase, time = "", 0 -- the step, and seconds in it
 local quiet = 0 -- seconds since a finger, key or stick did something
 local held: { [any]: boolean } = {}
-local thumb: any, look: any, first: any, mama: any, beats: any, shot: any
+local thumb: any, look: any, first: any, mama: any, beats: any, shot: any, visit: any
+local waits: any -- the kitten, sitting where she was until the player is back from "Who are you?"
 local lent = false -- Big Mama is the ranch's
 local pressed: any, letGo = nil, 0 -- the button we press for somebody, and when that ends (seconds of the step)
 local cracked = false -- we saw the egg open, even if the news from the server got lost
@@ -436,6 +441,14 @@ local function kittenAt(): Vector3
 	return waiting() or cradle()
 end
 
+-- With a kitten at home: who somebody is, if they were never asked, else her meal, or the jump if there is nothing to eat.
+local function onward(asked: boolean?): string
+	if not asked and Visit.wanted(ctx) then
+		return "who"
+	end
+	return if (ctx.Store:Get("profile.Pets.jar") or 0) >= 1 then "feed" else "jump"
+end
+
 function enter.egg()
 	only({ "Pets.Stars" })
 	look:At(kittenAt)
@@ -443,6 +456,9 @@ end
 
 -- The egg is the eggs' business, and it opens by itself. We only show where a finger could go.
 function during.egg()
+	if not flying() then
+		Visit.ready(ctx)
+	end
 	if not opened() then
 		time = 0
 		if quiet >= Config.GHOST and not flying() and waiting() then
@@ -456,7 +472,39 @@ function during.egg()
 	-- She climbs out, sneezes, falls over, finds the player: nothing is asked of anybody meanwhile.
 	local Pets = ctx:Get("Pets")
 	if time > Config.BORN and Pets and Pets:Body(Config.LINE) or time > 15 then
-		go(if Pets and Pets:Jar() >= 1 then "feed" else "jump")
+		go(onward())
+	end
+end
+
+function enter.who()
+	only({ "Pets.Stars" })
+	look:At(kittenAt)
+end
+
+-- Who comes back into the middle of it sees the ranch first.
+function during.who(dt: number)
+	if covered or ReplicatedFirst:GetAttribute("Covered") then
+		time = 0
+		return
+	end
+	local Pets = ctx:Get("Pets")
+	local body = not waits and Pets and Pets:Body(Config.LINE)
+	if body and body.placed then
+		waits = Guide.new(ctx, { line = Config.LINE, at = body.place.Position }) -- nil while the eggs have her
+	elseif waits then
+		waits:Step(dt)
+	end
+	if not visit and time > 0.4 then
+		visit = Visit.new(ctx, function()
+			go(onward(true))
+		end)
+	end
+end
+
+function after.who()
+	if waits then
+		waits:Destroy()
+		waits = nil
 	end
 end
 
@@ -545,7 +593,7 @@ function Opening:_from(): string
 	elseif not opened() then
 		return "egg"
 	end
-	return if (ctx.Store:Get("profile.Pets.jar") or 0) >= 1 then "feed" else "jump"
+	return onward()
 end
 
 -- For specs and scenes: the step, and seconds in it.
@@ -575,6 +623,12 @@ local function step(dt: number)
 	end
 	if covered and phase ~= "first" and standing(dt) then
 		uncover("awake")
+	end
+	if visit then
+		visit:Step(dt, quiet)
+		if visit.Over then
+			visit = nil
+		end
 	end
 	look:Step(dt)
 	if beats and not beats.Done then
@@ -654,6 +708,12 @@ local function open()
 		end
 		if shot then
 			shot:Destroy()
+		end
+		if visit then
+			visit:Destroy()
+		end
+		if waits then
+			waits:Destroy()
 		end
 		if beats then
 			beats:Destroy()

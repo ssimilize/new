@@ -57,6 +57,29 @@ return function(t)
 			expect({ ended[1].caught, ended[1].plain }).toEqual({ tally.caught, tally.plain })
 		end)
 
+		it(
+			"a report that is quicker than the launch does not end the flight; once it is known, gone is gone",
+			function()
+				local h, p, c, flight = start()
+				local plan = launch(h, p, c, flight)
+				local net = c.kernel.Net
+				local real, early = net.Request, 0
+				function net:Request(action, args)
+					if action == "Flight.Report" then
+						early += 1
+						return true, { gone = true }
+					end
+					return real(self, action, args)
+				end
+				c:Advance(1.5, 1 / 30)
+				expect({ early > 1, flight:Now() ~= nil }).toEqual({ true, true })
+				answer(c, flight, plan)
+				c:Advance(1.5, 1 / 30)
+				expect({ flight:Now() == nil, flight:Busy() }).toEqual({ true, false })
+				expect(c:Problems()).toEqual({})
+			end
+		)
+
 		it("a refused launch: the player stands where they stood", function()
 			local h, p, c, flight = start()
 			local plan = launch(h, p, c, flight)

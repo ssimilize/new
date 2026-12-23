@@ -1,0 +1,36 @@
+-- "Who are you?" for somebody who leaves in the middle of it, and for somebody who does not answer.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Visitor = require("./Visitor")(t)
+
+	describe("Opening client, who are you, without an answer", function()
+		it("whoever leaves in the middle is asked again, and has a whole game after it", function()
+			local me = Visitor.join()
+			me.asked()
+			me.click("Pick_2", 1.4)
+			me = Visitor.join(me)
+			expect(me.phase()).toBe("who")
+			expect(me.save.first == true).toBe(false)
+			me.asked()
+			me.click("Skip", 1)
+			expect({ me.phase(), me.save.first, me.seen }).toEqual({ "feed", true, 0 })
+			me.until_("jump", 40)
+			me.until_("fly", 20)
+			me.until_("over", 60)
+			expect(me.c:Store("profile.Opening").done).toBe(true)
+			-- and is never asked a third time
+			me = Visitor.join(me)
+			me.see(3)
+			expect({ me.phase(), me.c:HasText("Who are you?") }).toEqual({ "over", false })
+			expect(me.c:Problems({ "left out" })).toEqual({})
+		end)
+
+		it("a hand that does nothing is not kept there", function()
+			local me = Visitor.join()
+			me.asked()
+			me.until_("feed", 50, me.watch)
+			expect({ me.save.first, me.seen }).toEqual({ true, 0 })
+			expect(me.c:Problems({ "left out" })).toEqual({})
+		end)
+	end)
+end

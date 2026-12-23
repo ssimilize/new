@@ -959,7 +959,8 @@ local function giving()
 			* arms.Rotation
 			* CFrame.Angles(0, (1 - u) * 5, sin(u * 7.5) * 0.35 * off)
 		outside(flight.egg, "Place", cframe)
-		gaze(flyer, cframe.Position)
+		-- While the egg still waits (more.quiet) she looks at whoever films her.
+		gaze(flyer, if age < 0 then Workspace.CurrentCamera.CFrame.Position else cframe.Position)
 		if u > 0.55 and not flight.reach then
 			flight.reach = true
 			flyer:Pose("reach")
@@ -1840,6 +1841,7 @@ function Flight:Answer(id: number, ok: boolean, answer: any)
 		home("refused")
 		return
 	end
+	flight.sender:Known()
 	local before = flight.plan
 	flight.plan = plan
 	flight.tally.plan = plan

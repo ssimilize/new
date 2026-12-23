@@ -1,6 +1,6 @@
 # Opening
 
-The first minute of a new player. No menu, no choice, no word of instruction: every control is the real one of its system and
+The first minute of a new player. No menu, no word of instruction, and one choice (who the player is): every control is the real one of its system and
 comes only when it is needed. Script second by second: `design/fathom/verbs.json` (minute one), decisions D4 and D16.
 
 | Step | What the player sees | Goes on when | With idle hands |
@@ -8,11 +8,12 @@ comes only when it is needed. Script second by second: `design/fathom/verbs.json
 | `first` | A closed eye as big as the screen, back and down to a sleeping giant, the player tiny in front of her | a tap anywhere, Space, A | she wakes after 9 s |
 | `throw` | The show of the seesaw with Big Mama, 22 s through nine worlds, the Moon, down | landed (Flight does all of it) | flies in the middle: about half the stars, one Fever |
 | `egg` | The egg in the cradle | `Eggs.Hatched`, then 4.6 s for her first steps | the egg opens by itself |
+| `who` | "Who are you?": three questions of the hero studio, about 40 s, with Skip. Asked once, never without a hero studio; who leaves in the middle is asked again. The kitten sits by the nest meanwhile | That is me!, or Skip | home with the hero that stands there after 45 s |
 | `feed` | Stars and Feed, nothing else | jar empty and thumb up | Feed is held for 4 s after 8 s |
 | `jump` | and Jump | she jumps | Jump is pressed after 8 s |
 | `fly` | Her own flight over the fence | landed: `done` | flies in the middle |
 
-Measured with the real client (seconds to her own jump): one thumb 55, a pad 53, nobody at all 75; to the second pet 81.
+Measured with the real client (seconds to her own jump): one thumb 55, a pad 53, nobody at all 75; to the second pet 81. All without `who`, which adds what the player takes for it.
 
 Feed asks for most of the stars, not for the last one: 60 may stay in the jar. And whoever taps for 18 s, only never the thing that
 is shown, gets the same help as somebody who does nothing.
@@ -37,7 +38,7 @@ world and sets no record, 240 stars whatever was caught, a staticat of 20 kg. Wh
 the air is a flight that ended well.
 
 **Client** (`src/client`): `init` the steps; `First` the first picture; `Look` keeps egg and kitten in the picture until somebody
-walks; `Shot` the one look at the player's own figure, big and from the front, before the egg floats down at the Moon (`Flight.EggGiven`; whoever flies is filmed; the egg waits 1.4 s for it); `Thumb` the ghost hand, 1.5 s after the last input, gone in the frame of the next one. The step after a join comes from the
+walks; `Shot` the one look at the player's own figure, big and from the front, before the egg floats down at the Moon (`Flight.EggGiven`; whoever flies is filmed; the egg waits 1.4 s for it); `Visit` the way to "Who are you?" and back (`HeroStudio:First`): a white veil lies over both cuts of the camera; `Thumb` the ghost hand, 1.5 s after the last input, gone in the frame of the next one. The step after a join comes from the
 save (`Opening:_from`), so leaving anywhere is safe. `UI.Hud:Only` hides every other control.
 
 **Asks of others**: `Seesaw:Spot(what)`, `Pets:Borrow / GiveBack / Order`; `Ranch:BorrowMama(who) -> body` and `Ranch:MamaBack()`; without them it brings a body of its own.
@@ -45,8 +46,9 @@ save (`Opening:_from`), so leaving anywhere is safe. `UI.Hud:Only` hides every o
 **Specs**: rules, server, contract; `client_nobody` (nothing is touched), `client_thumb` (a phone), `client_pad`, `client_slow` and
 `client_slow_home` (0.3 s, one call in ten lost), `client_leaving` and `client_leaving_later`; `client_beats_team` and
 `client_beats_grow` (the steps after it, from a prepared save: `Later.luau`); `client_second_pet` (from joining to the second pet in her
-seat, in one go); `client_rounds` (ten guides, nothing stays); `client_shot` (who flies there). `LOOK=<folder>` writes the times.
-**Pictures**: `opening_first`, `opening_shot`, `opening_home`, `opening_beats`.
+seat, in one go); `client_rounds` (ten guides, nothing stays); `client_shot` (who flies there);
+`client_visit` and `client_visit_left` ("Who are you?": answered, skipped, left in the middle, not answered). `LOOK=<folder>` writes the times.
+**Pictures**: `opening_minute` (all of it in eight), `opening_first`, `opening_shot`, `opening_home`, `opening_beats`.
 
 ## The cover (`boot/first/Cover.client.luau`)
 

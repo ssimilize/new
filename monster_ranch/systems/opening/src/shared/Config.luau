@@ -30,6 +30,7 @@ return {
 	LATE = 18, -- seconds in one step with fingers everywhere but there: it does it itself as well
 	ENOUGH = 60, -- stars that may be left in the jar when the thumb goes up: she has eaten, the jump is there
 	BORN = 4.6, -- until she stands on her feet and has seen the player
+	WHO = 45, -- seconds nobody answers "Who are you?": the hero that stands there is a good one, and home it goes
 	POUR = 4, -- seconds it holds the food
 
 	-- The steps after it

@@ -1,0 +1,35 @@
+-- "Who are you?" in the first minute: asked once, when the kitten has found the player, and then the minute goes on.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Visitor = require("./Visitor")(t)
+
+	describe("Opening client, who are you", function()
+		it("three answers after the egg, then her meal; no cut of the camera is seen", function()
+			local me = Visitor.join()
+			expect(me.phase()).toBe("egg")
+			me.asked()
+			expect(me.c:Store("profile.Eggs.shell")).toBe(false) -- the egg was seen first
+			me.click("Pick_2", 1.4)
+			me.click("Pick_1", 1.4)
+			me.click("Pick_3", 1.4)
+			expect(me.phase()).toBe("who")
+			me.click("Done", 1.5)
+			expect(me.phase()).toBe("feed")
+			expect(me.save.first).toBe(true)
+			expect(me.own:Look().code).toBe(me.h:System("HeroStudio"):Code(me.p))
+			expect({ me.cuts, me.seen }).toEqual({ 2, 0 })
+			expect(me.c.playerGui:FindFirstChild("OpeningVeil")).toBe(nil)
+			expect(table.find(me.buttons(), "Feed") ~= nil).toBe(true)
+			me.until_("jump", 40)
+			expect(me.c:Problems({ "left out" })).toEqual({})
+		end)
+
+		it("Skip goes on at once, with a good hero", function()
+			local me = Visitor.join()
+			me.asked()
+			me.click("Skip", 1)
+			expect({ me.phase(), me.save.first, me.seen }).toEqual({ "feed", true, 0 })
+			expect(me.c:Problems({ "left out" })).toEqual({})
+		end)
+	end)
+end

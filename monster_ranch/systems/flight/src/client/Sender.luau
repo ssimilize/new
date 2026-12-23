@@ -6,6 +6,8 @@
 		sender:Step(dt, leg, 1 | 2)                    every frame of a leg
 		sender:Ask("Top", function() return payload end, function(answer) ... end, heard?)
 		                                               heard(at): how far the server has judged, with a `wait`
+		sender:Known()                                 the server has said yes to the launch. Before that a "gone" only means
+		                                               that our call was quicker than the launch's own: it is asked again
 		sender:Stop()                                  nothing is heard any more, whatever is still on its way
 ]]
 
@@ -20,10 +22,15 @@ local Sender = {}
 Sender.__index = Sender
 
 function Sender.new(net: any, id: number, options: any)
-	return setmetatable(
-		{ _net = net, _id = id, _options = options or {}, _since = 0, _open = 0, _over = false },
-		Sender
-	)
+	return setmetatable({
+		_net = net,
+		_id = id,
+		_options = options or {},
+		_since = 0,
+		_open = 0,
+		_over = false,
+		_known = false,
+	}, Sender)
 end
 
 function Sender:_gone()
@@ -49,7 +56,9 @@ function Sender:Step(dt: number, leg: any, number: number)
 		if self._over or not ok or type(answer) ~= "table" then
 			return
 		elseif answer.gone then
-			self:_gone()
+			if self._known then
+				self:_gone()
+			end
 		else
 			leg:Heard(answer.at)
 		end
@@ -63,7 +72,7 @@ function Sender:Ask(action: string, payload: () -> any, answered: (any) -> (), h
 			local ok, answer = self._net:Request(action, payload())
 			if self._over then
 				return
-			elseif ok and type(answer) == "table" then
+			elseif ok and type(answer) == "table" and (self._known or not answer.gone) then
 				if answer.gone then
 					self:_gone()
 					return
@@ -86,6 +95,10 @@ function Sender:Ask(action: string, payload: () -> any, answered: (any) -> (), h
 			end
 		end
 	end)
+end
+
+function Sender:Known()
+	self._known = true
 end
 
 function Sender:Stop()

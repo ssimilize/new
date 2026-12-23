@@ -30,6 +30,10 @@ function Shot.new(ctx: any): any
 	local flying = Flight:_now()
 	if flying and flying.flyer then
 		flying.flyer:Pose("cheer")
+		local hero = flying.flyer.Hero -- the doll has no face
+		if hero then
+			hero:Face("happy", SECONDS)
+		end
 	end
 	local self = setmetatable({ ctx = ctx }, Shot) :: any
 	ctx.UI.Hud:Aside("OpeningShot", true)

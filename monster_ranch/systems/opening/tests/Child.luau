@@ -7,8 +7,13 @@ return function(t)
 
 	local Child = { PHONE = PHONE, Ranch = Ranch }
 
-	function Child.server(): (any, any)
-		local h = t.TestKernel.new({ systems = SYSTEMS, startTime = 86400 * 20000 + 3600 })
+	-- more: ids of systems beside those of the first minute
+	function Child.server(more: { string }?): (any, any)
+		local systems = table.clone(SYSTEMS)
+		for _, id in more or {} do
+			table.insert(systems, id)
+		end
+		local h = t.TestKernel.new({ systems = systems, startTime = 86400 * 20000 + 3600 })
 		return h, h:Join()
 	end
 
