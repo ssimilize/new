@@ -25,8 +25,9 @@
 	Its craft's picture lies on it by itself: the smooth one everywhere, relief and shine only near the camera (Skins).
 
 	What is here: everything of HOME for good; the worlds of Soon, as many as fit; what is placed, always; anything else
-	until nobody has used it for KEEP seconds, or until the room is needed: the longest unused goes first. The things of
-	the systems in ALONE belong to no journey, they are asked for one by one when they are placed.
+	until nobody has used it for KEEP seconds, or until the room is needed: the longest unused goes first. The world just
+	left goes last: it is still in sight below, and its things are put away and placed again while one looks at them.
+	The things of the systems in ALONE belong to no journey, they are asked for one by one when they are placed.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -53,6 +54,7 @@ local ALONE = { Decor = true, Toys = true, Shop = true }
 local KEEP = 180 -- seconds without use until a thing goes
 local AT_A_TIME = 32 -- things asked for ahead with one question; a question for placed things takes twice as many
 local ON_THE_WAY = 20 -- no more is asked for ahead while so many have not arrived
+local JUST_LEFT = 1.5 -- the world just left makes room for the things of this world, not for those of the next ones
 local GUESS = 0.1 -- megabytes of a thing that is not here yet
 local LOST = 40 -- seconds until something the server sent and that never came is baked here
 local NEAR = 6 -- a thing wears its relief up to so many times its own size from its rim, ...
@@ -80,6 +82,7 @@ function Kit.new(kernel: Any)
 		_groups = {}, -- [world] = { entry }, what is loaded ahead of it; [""] = home
 		_soon = {}, -- worlds, the nearest first
 		_rank = {}, -- [world] = its place in that list
+		_left = nil, -- the world that was the nearest before this one
 		_back = {}, -- names the server may take away again
 		_due = {}, -- [entry] = asked for and not here
 		_dues = 0,
@@ -346,12 +349,18 @@ end
 
 function Kit:Soon(worlds: { string })
 	self:_all()
+	local before = self._soon[1]
 	self._soon, self._rank = {}, {}
 	for _, world in worlds do
 		if not HOME[world] and not self._rank[world] then
 			table.insert(self._soon, world)
 			self._rank[world] = #self._soon
 		end
+	end
+	if before and not self._rank[before] then
+		self._left = before
+	elseif self._left and self._rank[self._left] then
+		self._left = nil
 	end
 	self:_ask()
 end
@@ -403,6 +412,9 @@ function Kit:_room(megabytes: number, rank: number): boolean
 		if entry.form and entry.used < now then
 			local alone = ALONE[entry.system]
 			local own = if alone then nil else self._rank[entry.world]
+			if not alone and entry.world == self._left then
+				own = JUST_LEFT
+			end
 			if alone or (not HOME[entry.world] and (not own or own > rank)) then
 				table.insert(list, { entry = entry, rank = own or math.huge })
 			end

@@ -92,6 +92,7 @@ Several looks in one thing: `Craft.pieces(Craft.toon(a), { Craft.piece(bulb, "Ne
 - `round = true` (or `{ close = studs beside the curve, most = triangles }`) makes low-sided bodies truly round, the worst corners first. For whatever is seen nearer than 40 studs. Walls bulge a little, so set doors and eyes on afterwards (`Front`, `Top`).
 
 `Craft.Details` (all `Minor`, y away from the surface): `stitches button knot bulbs drip lock puff crystal eye smile glove`.
+**Whoever is alive gets a face from `Craft.Faces`,** after the craft, on the first piece: `Craft.Faces.put(pieces[1].shape, { y = 60, size = 22, mouth = "laugh", teeth = 2, brow = -6 })`. Eyes with iris, lights, lid and lash line, never skin through them; moods by `lid angle happy look brow mouth`, `one = { lid = 1 }` winks. In wool give the craft `where = Craft.Faces.free(face)`. A face takes 1000 to 1400 triangles, `sides = 12` for somebody small 600 to 900. All options: head of `packages/Craft/Faces.luau`; four moods: `python tools/shot.py world_faces`.
 
 ## Putting things into the world (client)
 ```luau
@@ -101,7 +102,7 @@ local tree = Kit:Put("toon/tree", cframe, { parent = folder, scale = 1.2, colour
 Life:Add(tree, { sway = 3 })                  -- moves around the place it has now
 Kit:Drop(tree)                                -- gives it back; the next Put is free
 ```
-**What is here and what is not.** All things together are more than 120 MB, a phone has 64 for them. The ranch, Toon Meadows, the flight and the night of the stars are always here. The Stack says which worlds are next (`Kit:Soon`), and their things are loaded before they are built. Whatever you `Put` is asked for by its name and comes in about the time of one question to the server; until then it is plain. Decor is only ever asked for like that. What nobody has used for three minutes goes again, sooner when the room is needed; what stands somewhere never goes. For you nothing changes: `Put`, and `Drop` when you are done. A thing that is destroyed instead of dropped, or held for no reason, keeps its room.
+**What is here and what is not.** All things together are more than 120 MB, a phone has 64 for them. The ranch, Toon Meadows, the flight and the night of the stars are always here. The Stack says which worlds are next (`Kit:Soon`), and their things are loaded before they are built. Whatever you `Put` is asked for by its name and comes in about the time of one question to the server; until then it is plain. Decor is only ever asked for like that. What nobody has used for three minutes goes again, sooner when the room is needed (the world just left goes last, one still sees it below); what stands somewhere never goes. For you nothing changes: `Put`, and `Drop` when you are done. A thing that is destroyed instead of dropped, or held for no reason, keeps its room.
 A moment that must not begin plain calls `Kit:Ready(names, 3)` a few seconds ahead, in a `task.spawn`. Proof of all this: `core/tests/KitWorlds.spec`.
 
 `Put` gives a MeshPart or a Model: use `PivotTo`, and never hold on to its children, the plain ones are swapped for the baked ones. `Kit:Get(name)` the same without a place; `Has` `Names(world)` `Watch(thing, fn)`. `colour` multiplies: only darker or tinted. A name without a recipe is an error.
