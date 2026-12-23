@@ -10,10 +10,10 @@ The fourth world: everything was sewn by somebody who meant well, and the ground
 | `src/shared/Kit/tower.luau` | 100 studs of cushions, its three faces, the knitting with the cat, the needles |
 | `src/shared/Kit/land.luau` | the quilt, its zip, islands that are hats and stools, hills, sun, lamp, tree, spool |
 | `src/shared/Kit/folk.luau` | sheep, bunny, elephant, pincushion, owl, caterpillar, whale, octopus, mouse, moth, duck |
-| `src/shared/Kit/moments.luau` | needle and thread, bear, washing machine, she who sleeps, mobile |
+| `src/shared/Kit/moments.luau` | needle and thread, bear, washing machine, she who sleeps, mobile, the thing in the dark, cat and paw |
 | `src/client/Quilt.luau` | the ground: it breathes, the zip opens at the bang, feet below, a face above |
 | `src/client/Place.luau` | tower, islands, sheep, silhouette, item names |
-| `src/client/Moments.luau` | what one flies through |
+| `src/client/Moments.luau` | three acts of two moments each, see below |
 | `src/client/Tangle.luau` | a ball of yarn that hit the flyer leaves its thread on the glass for two seconds |
 
 ## What makes it different
@@ -25,6 +25,16 @@ The fourth world: everything was sewn by somebody who meant well, and the ground
   twang. For the hand: a thread holds the flyer to the spot where he was hit until he has steered 8 studs away and it snaps. That
   half needs a hook in the flight: `design/lanes/requests/worlds-b.md`.
 
+## Moments
+
+A flight meets three; its height picks one of each pair (`Moments.Pick`, `Moments.Force = 1 or 2` in specs and scenes).
+
+| Act | First | Second |
+|---|---|---|
+| 0.3 | **The needle** sews the way ahead, one flies through the spiral of its thread | **The mobile**: a hoop with eight sleepy stars that fly up like a skirt |
+| 0.57 | **The bear** catches the flyer in both arms | **Something in the dark** comes closer, then somebody finds the switch: a bunny |
+| 0.84 | **The washing machine**: in at the door, through the drum, out clean | **The cat** bats a ball of yarn around the way |
+
 ## Traps
 
 - A face is a recipe of its own (`Plush.mask`) wherever one body has several moods: two bears would be 2,600 triangles more.
@@ -33,4 +43,4 @@ The fourth world: everything was sewn by somebody who meant well, and the ground
 - The bear leans over the way by 33 degrees: upright he shows a climber only his feet and chin. If you change `CHEST`, `LEAN`
   or `ARMS` run `tests/way.spec.luau`: it measures every corner of the meshes at three speeds.
 
-Pictures: `python tools/shot.py world_plush/climb --strip 4 --size 1136x640`, `world_plush/dive`, `world_plush/gallery`, `world_plush/items`.
+Pictures: `python tools/shot.py world_plush/climb --strip 4 --size 1136x640`, `world_plush/more` (the second of each pair), `world_plush/dive`, `world_plush/gallery`, `world_plush/items`.

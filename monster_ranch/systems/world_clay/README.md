@@ -10,10 +10,10 @@ The third world: everything was made by somebody with big thumbs, and it moves i
 | `src/shared/Kit/tower.luau` | the totem: four pots of 100 studs with faces |
 | `src/shared/Kit/land.luau` | the potter's wheel, islands, table hill, cactus, tree, pots, the jug that never runs empty |
 | `src/shared/Kit/folk.luau` | snail clouds, goat, llama, worm, tortoise, lizard, owl, armadillo, beetle, birds with ties, the hopper in four pictures |
-| `src/shared/Kit/moments.luau` | hand, mountain in three tries, face in the wall in three states, thumb, target |
+| `src/shared/Kit/moments.luau` | hand, mountain in three tries, face in the wall in three states, thumb, target, film wheel, pin |
 | `src/client/Wheel.luau` | the ground. It turns by the height of whoever comes, not by the clock, so it stands right when he arrives |
 | `src/client/Place.luau` | totem, islands, snails, birds, silhouette, item names |
-| `src/client/Moments.luau` | hands at 0.32, the wall at 0.58, the goat at 0.84 |
+| `src/client/Moments.luau` | three acts of two moments each, see below |
 | `src/client/Film.luau` | stop motion: several finished models, one of them on the picture |
 | `src/client/Lens.luau` | a lump that hit the flyer sticks to the glass for two seconds |
 
@@ -26,6 +26,16 @@ The third world: everything was made by somebody with big thumbs, and it moves i
   For the hand: for four beats after a lump the body follows more slowly, every ring caught knocks a piece off. The second half
   needs a hook in the flight: `design/lanes/requests/worlds-b.md`.
 
+## Moments
+
+A flight meets three; its height picks one of each pair (`Moments.Pick`, `Moments.Force = 1 or 2` in specs and scenes).
+
+| Act | First | Second |
+|---|---|---|
+| 0.32 | **Hands** shape a mountain in three tries, one flies between the fingers | **Film wheel**: twelve figures on a ring that turns; then it turns by one a picture, and they hop |
+| 0.58 | **The wall** has a nose and is proud of it, then comes a thumb | **A snail in a hurry** overtakes the flyer, passengers on its house |
+| 0.84 | **The goat** practises throwing and hits the llama | **The armadillo** bowls with himself; one pin stays |
+
 ## Traps
 
 - A tube without `smooth = 1` makes four pieces of every step: that alone was 60,000 triangles.
@@ -33,4 +43,4 @@ The third world: everything was made by somebody with big thumbs, and it moves i
 - What stands level shows a climber its shoes. `beside(at, side, dy, bend)` in `Moments` leans a thing down to him.
 - `clay/hand` is hollow: its clearance is measured at the corners of the mesh (`tests/way.spec.luau`), at every speed.
 
-Pictures: `python tools/shot.py world_clay/climb --strip 4 --size 1136x640`, `world_clay/dive`, `world_clay/gallery`, `world_clay/items`.
+Pictures: `python tools/shot.py world_clay/climb --strip 4 --size 1136x640`, `world_clay/more` (the second of each pair), `world_clay/dive`, `world_clay/gallery`, `world_clay/items`.

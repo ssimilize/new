@@ -11,7 +11,6 @@ local Quilt = require(script.Parent.Quilt)
 
 type Any = any
 
-local TAU = 2 * math.pi
 local PIECE = 100 -- studs of four cushions
 local TOP = 150 -- studs left for the knitting and its needles
 

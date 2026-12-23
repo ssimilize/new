@@ -422,4 +422,114 @@ return {
 			Shape.tube(points, 0.24, { sides = 4, smooth = 2, colour = Plush.RED, soft = 180 })
 		)
 	end,
+
+	-- 34 studs of string towards +z.
+	["plush/string"] = function(make)
+		local Shape = make.Shape
+		return Plush.plain(
+			make,
+			Shape.tube({ { 0, 0, 0 }, { 0, 0, 34 } }, 0.7, { sides = 4, colour = CREAM })
+		)
+	end,
+	-- What stands there in the dark, 110 high, front +z. It is the bunny, but who knows that.
+	["plush/shadow"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local thing = Plush.cushion(Shape, 78, 84, 40, Plush.NIGHT, 2.6, 3):Move(0, 40, 0)
+			thing:Paint(0x2A2760, function(_, y)
+				return y < 26
+			end)
+			for _, side in { -1, 1 } do
+				thing:Add(
+					Plush.limb(
+						Shape,
+						{ { side * 18, 72, 0 }, { side * 26, 96, 0 }, { side * 44, 112, 4 } },
+						function(t)
+							return 9 - 7 * t
+						end,
+						Plush.NIGHT,
+						6
+					)
+				)
+				thing:Add(
+					Plush.limb(
+						Shape,
+						{ { side * 34, 50, 0 }, { side * 58, 62, 8 }, { side * 62, 88, 16 } },
+						7,
+						Plush.NIGHT,
+						6
+					)
+				)
+			end
+			local face = Shape.new()
+			for _, side in { -1, 1 } do
+				face:Add(Plush.dome(Shape, 20, 15, 4, 0xFFE14A, 9):Turn(0, 0, side * 22), side * 17, 56, 18)
+				face:Add(Plush.dome(Shape, 5, 13, 5, Plush.INK, 6), side * 15, 56, 21)
+			end
+			for i = -3, 3 do
+				local tooth = Shape.slab({ { -4, 0 }, { 0, -9 }, { 4, 0 } }, 2, { colour = Plush.WHITE })
+				face:Add(tooth, i * 7, 34 + 0.5 * i * i, 20)
+			end
+			return Plush.plain(make, thing, face:Minor())
+		end,
+	},
+	-- The cat, awake: her head, 100 across, front +z. Everything about her is pupils.
+	["plush/cat"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local head = Plush.cushion(Shape, 100, 82, 80, CORAL, 2.3, 4)
+			for _, side in { -1, 1 } do
+				for _, row in { { 24, 0, CORAL }, { 15, 5, PINK } } do
+					head:Add(
+						Shape.lathe(
+							{ { 0, row[1] * 1.7 }, { row[1] * 0.9, 0 }, { 0, 0 } },
+							{ sides = 7, colour = row[3] }
+						)
+							:Scale(1, 1, 0.5)
+							:Turn(0, 0, -side * 18),
+						side * 31,
+						28,
+						row[2]
+					)
+				end
+			end
+			local face = Plush.face(Shape, head, 0, 4, 27, {
+				apart = 0.78,
+				mouth = "cat",
+				nose = BERRY,
+				pupil = 0.82,
+				drop = 0.72,
+				wide = 0.8,
+				cheeks = PINK,
+				sides = 13,
+			})
+			for _, side in { -1, 1 } do
+				for k = 0, 1 do
+					face:Add(
+						Plush.thread(
+							Shape,
+							{ { side * 34, -12 - k * 7, 28 }, { side * 66, -6 - k * 14, 30 } },
+							0.8,
+							CREAM
+						)
+					)
+				end
+			end
+			return Plush.plain(make, head, face)
+		end,
+	},
+	-- Her paw with a bit of arm, 100 long: the paw at the origin, its pads to +z, the arm towards -y.
+	["plush/paw"] = function(make)
+		local Shape = make.Shape
+		local paw = Plush.cushion(Shape, 38, 34, 24, CREAM, 2.3, 3)
+		paw:Add(Plush.limb(Shape, { { 0, -8, -3 }, { 2, -46, -8 }, { 0, -96, -6 } }, 14, CORAL, 7))
+		local pads = Plush.dome(Shape, 18, 14, 4, PINK, 9):Move(0, -4, 11)
+		for i = -1, 1 do
+			paw:Add(Shape.ball(15, 1):Paint(CREAM):Soft(180), i * 12, 15 - math.abs(i) * 3, 3)
+			pads:Add(Plush.dome(Shape, 8, 8, 3, PINK, 6), i * 11, 13 - math.abs(i) * 3, 10)
+		end
+		return Plush.plain(make, paw, pads)
+	end,
 }

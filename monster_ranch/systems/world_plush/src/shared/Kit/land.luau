@@ -86,7 +86,7 @@ local function sector(make, half: number, r0: number, r1: number, middle: number
 end
 
 -- Something sewn on below, where the climb sees it, and above.
-local function badge(Shape, into: any, thing: any, x: number, z: number, y: number)
+local function badge(into: any, thing: any, x: number, z: number, y: number)
 	into:Add(thing:Clone():Turn(90, 0, 0), x, -y, z)
 	into:Add(thing:Turn(-90, 0, 0), x, y, z)
 end
@@ -131,7 +131,6 @@ local function half(make, side: string, colours: any)
 	end
 	local shape = if inner then Shape.Outline.heart(24) else Shape.Outline.circle(13, 12)
 	badge(
-		Shape,
 		sewn,
 		Shape.slab(shape, 2, { puff = 2, rings = 1, colour = if inner then BERRY else BUTTER }),
 		0,
@@ -184,8 +183,8 @@ return {
 				WAY,
 				{ PINK, CREAM, MINT, BUTTER, LILAC, CORAL },
 				function(Shape, into)
-					badge(Shape, into, Plush.star(Shape, 15, BERRY, 2), 0, -35, 13)
-					badge(Shape, into, Plush.button(Shape, 24, SKY, CREAM), 0, 34, 12)
+					badge(into, Plush.star(Shape, 15, BERRY, 2), 0, -35, 13)
+					badge(into, Plush.button(Shape, 24, SKY, CREAM), 0, 34, 12)
 				end
 			)
 		end,
@@ -202,7 +201,6 @@ return {
 				{ LILAC, BUTTER, SKY, CREAM, PINK, MINT },
 				function(Shape, into)
 					badge(
-						Shape,
 						into,
 						Shape.slab(Shape.Outline.heart(32), 2, { puff = 3, rings = 1, colour = CORAL }),
 						0,
@@ -211,7 +209,6 @@ return {
 					)
 					-- Somebody mended it.
 					badge(
-						Shape,
 						into,
 						Shape.slab(
 							{ { 13, -11 }, { 14, 12 }, { -13, 13 }, { -12, -12 } },
@@ -238,7 +235,7 @@ return {
 				114,
 				{ MINT, PINK, SKY, LILAC, CREAM, BUTTER },
 				function(Shape, into)
-					badge(Shape, into, Plush.button(Shape, 20, BERRY, CREAM), 0, 28, 12)
+					badge(into, Plush.button(Shape, 20, BERRY, CREAM), 0, 28, 12)
 				end
 			)
 		end,
@@ -430,8 +427,8 @@ return {
 			end
 			return Plush.done(make, hill, face, {
 				unit = 80,
-				stitch = 0.075,
-				fine = 0.6,
+				stitch = 0.1,
+				fine = 0.9,
 				seams = {
 					function(x, y)
 						return x * 0.8 + y * 0.6 - 4

@@ -27,8 +27,6 @@ end
 -- A needle as long as a train sews the way ahead; one flies through the spiral of its thread.
 local STITCHES = 24
 local needle = {
-	name = "needle",
-	at = 0.3,
 	build = function(place: Any, way: Any, at: Any)
 		local data = at.data
 		data.way, data.spots, data.thread = way, {}, {}
@@ -87,8 +85,6 @@ local needle = {
 -- He has waited there the whole day with open arms. One flies through the middle of the hug.
 local BEAR, ARMS, CHEST, LEAN = 1.25, 1.85, 96, math.rad(33)
 local bear = {
-	name = "bear",
-	at = 0.57,
 	build = function(place: Any, _: Any, at: Any)
 		local look = at.cframe.LookVector
 		local out = look:Cross(Vector3.yAxis).Unit
@@ -145,8 +141,6 @@ local LOAD = {
 	{ "plush/duck", 0.8, -62, 1 },
 }
 local washer = {
-	name = "washing machine",
-	at = 0.84,
 	build = function(place: Any, _: Any, at: Any)
 		local data = at.data
 		place:Clear(at.cframe.Position, 100)
@@ -192,8 +186,192 @@ local washer = {
 	end,
 }
 
--- A flight meets three. Later acts may have more than one moment; the flight picks (Moments.Force = 1 or 2 in scenes and specs).
-Moments.List = { needle, bear, washer } :: { Any }
+-- ─── The other three ────────────────────────────────────────────────────────────────
+
+-- Whoever goes at the height of the way and looks at him. side = studs away from the tower.
+local function beside(at: Any, side: number, dy: number, bend: number): CFrame
+	local look = at.cframe.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z).Unit
+	local out = look:Cross(Vector3.yAxis).Unit
+	if out:Dot(at.cframe.Position) < 0 then
+		out = -out
+	end
+	local spot = at.cframe.Position + out * side + Vector3.yAxis * dy
+	return CFrame.lookAt(spot, spot + flat:Lerp(look, bend))
+end
+
+-- The mobile over a bed: a hoop with eight stars that turns to a lullaby. Nobody has ever flown through it.
+local STARS = 8
+local mobile = {
+	build = function(place: Any, _: Any, at: Any)
+		local data = at.data
+		place:Clear(at.cframe.Position, 90)
+		data.hoop = place:Put("plush/ring", at.cframe, { scale = 12, shadow = false })
+		data.stars = {}
+		for index = 1, STARS do
+			data.stars[index] = {
+				body = place:Put("plush/star", at.cframe, { scale = 4.6, shadow = false }),
+				thread = place:Put("plush/string", at.cframe, { shadow = false }),
+			}
+		end
+	end,
+	step = function(place: Any, at: Any, since: number, beat: number)
+		if since < -9 or since > 4 then
+			return
+		end
+		noise(place, at, "song", since, -1.8, "ding")
+		noise(place, at, "off", since, 0, "chain")
+		local data = at.data
+		local fright = math.max(0, since + 0.12)
+		local turn = beat * 0.22 + since * 0.5
+		data.hoop:PivotTo(at.cframe * CFrame.Angles(0, 0, turn))
+		for index, star in data.stars do
+			local a = turn + (index - 0.5) / STARS * TAU
+			local knot = at.cframe * CFrame.Angles(0, 0, a) * CFrame.new(47, 0, 0)
+			-- They hang towards whoever comes, and fly up like a skirt when he is through.
+			local swing = 0.5 + 0.22 * math.sin(beat * math.pi / 2 + index) + 1.9 * math.min(1, fright * 2.5)
+			local thread = knot * CFrame.Angles(0, swing, 0)
+			star.thread:PivotTo(thread)
+			star.body:PivotTo(
+				thread
+					* CFrame.new(0, 0, 34)
+					* CFrame.Angles(0, -swing, 0)
+					* CFrame.Angles(0, 0, -a + 0.3 * math.sin(beat * math.pi + index) + fright * 9)
+			)
+		end
+	end,
+}
+
+-- Something is there in the dark. Then somebody finds the switch.
+local LIGHT = -1.15
+local AWAY = CFrame.new(0, -4000, 0)
+local dark = {
+	build = function(place: Any, _: Any, at: Any)
+		local data = at.data
+		data.spot = beside(at, 100, -52, 0.75)
+		place:Clear(data.spot.Position, 90)
+		data.shadow = place:Put("plush/shadow", data.spot, { scale = 1.15, shadow = false })
+		data.bunny = place:Put("plush/bunny", AWAY, { scale = 6.6, shadow = false })
+		data.lamp = beside(at, -86, 14, 0.7)
+		place:Clear(data.lamp.Position, 60)
+		data.off = place:Put(
+			"plush/lamp",
+			data.lamp,
+			{ scale = 1.9, colour = Color3.fromRGB(74, 70, 128), shadow = false }
+		)
+		data.on = place:Put("plush/lamp", AWAY, { scale = 1.9, shadow = false })
+	end,
+	step = function(place: Any, at: Any, since: number, beat: number)
+		if since < -9 or since > 5 then
+			return
+		end
+		local data = at.data
+		noise(place, at, "boo", since, -2.6, "whoosh")
+		noise(place, at, "click", since, LIGHT, "toggle")
+		noise(place, at, "hello", since, LIGHT + 0.3, "giggle")
+		local swing = CFrame.Angles(0, 0, 0.12 * math.sin(beat * math.pi / 2))
+		if since < LIGHT then
+			-- It comes closer, on tiptoe.
+			local near = smooth((since + 5) / 3.6)
+			data.shadow:PivotTo(
+				data.spot
+					* CFrame.new(5 * math.sin(since * 2.2), -14 + 14 * near + 1.5 * math.sin(since * 13), 0)
+					* CFrame.Angles(0, 0, 0.07 * math.sin(since * 2.2))
+			)
+			data.bunny:PivotTo(AWAY)
+			data.off:PivotTo(data.lamp * swing)
+			data.on:PivotTo(AWAY)
+			return
+		end
+		if not data.lit then
+			data.lit = true
+			if since < LIGHT + 0.5 then
+				place.Stage.Fx:Burst("stars", (data.spot * CFrame.new(0, 60, 30)).Position, { size = 9 })
+			end
+		end
+		data.shadow:PivotTo(AWAY)
+		data.off:PivotTo(AWAY)
+		data.on:PivotTo(data.lamp * swing)
+		local late = since - LIGHT
+		local jump = 26 * math.exp(-2.4 * late) * math.abs(math.sin(late * 9))
+		data.bunny:PivotTo(
+			data.spot * CFrame.new(0, 2 + jump, 0) * CFrame.Angles(0, 0, 0.16 * math.sin(beat * math.pi))
+		)
+	end,
+}
+
+-- The cat has found the yarn. It goes around the way, and she would have it by now if somebody did not fly through there.
+local cat = {
+	build = function(place: Any, _: Any, at: Any)
+		local data = at.data
+		data.home = beside(at, 128, -20, 0.85)
+		place:Clear(data.home.Position, 100)
+		data.head = place:Put("plush/cat", data.home, { scale = 1.15, shadow = false })
+		data.paw = place:Put("plush/paw", data.home, { scale = 1.15, shadow = false })
+		data.ball = place:Put("plush/yarn", data.home, { scale = 5, shadow = false })
+	end,
+	step = function(place: Any, at: Any, since: number)
+		if since < -9 or since > 4 then
+			return
+		end
+		local data = at.data
+		noise(place, at, "bat", since, -1.6, "bounce")
+		noise(place, at, "bat2", since, -0.5, "bounce")
+		noise(place, at, "miss", since, 0.25, "squeak")
+		-- Once around the way in 1.1 seconds; she hits it whenever it comes by her side.
+		local a = (since + 0.5) / 1.1 * TAU
+		local out = at.cframe:VectorToObjectSpace((data.home.Position - at.cframe.Position).Unit)
+		local base = math.atan2(out.Y, out.X)
+		local ball = at.cframe
+			* CFrame.Angles(0, 0, base + a)
+			* CFrame.new(52 + 5 * math.cos(a), 0, 10 * math.sin(a * 0.5))
+		data.ball:PivotTo(ball * CFrame.Angles(0, 0, -base - a) * CFrame.Angles(0, 0, since * 5))
+		-- Her eyes never leave it.
+		local seen = data.home:PointToObjectSpace(ball.Position)
+		local yaw = math.clamp(math.atan2(seen.X, seen.Z + 130), -0.6, 0.6)
+		local pitch = math.clamp(-seen.Y / 260, -0.4, 0.4)
+		data.head:PivotTo(data.home * CFrame.Angles(pitch, yaw, 0.1 * math.sin(a)))
+		local bat = math.max(0, math.cos(a)) ^ 3
+		local reach = data.home:PointToObjectSpace(at.cframe.Position).X
+		local side = if reach > 0 then 1 else -1
+		data.paw:PivotTo(
+			data.home
+				* CFrame.new(side * (46 + 10 * bat), -40 + 18 * bat, 44)
+				* CFrame.Angles(0.3 * bat, 0, -side * (0.25 + 0.75 * bat))
+		)
+	end,
+}
+
+-- ─── Which one ──────────────────────────────────────────────────────────────────────
+
+-- Every flight goes to another height; whoever watches from below sees the same as the flyer.
+-- Moments.Force = 1 or 2 in scenes and specs.
 Moments.Force = nil :: number?
+
+function Moments.Pick(way: Any, act: number, count: number): number
+	local n = math.floor((way.Top or 0) * 997 + 0.5) + act * 11
+	return (n * 31 // 7 + n) % count + 1
+end
+
+local function act(number: number, z: number, list: { Any }): Any
+	return {
+		name = "act " .. number,
+		at = z,
+		build = function(place: Any, way: Any, at: Any)
+			local choice = list[Moments.Force or Moments.Pick(way, number, #list)]
+			choice.build(place, way, at)
+			at.data.play = choice
+		end,
+		step = function(place: Any, at: Any, since: number, beat: number, dt: number)
+			at.data.play.step(place, at, since, beat, dt)
+		end,
+	}
+end
+
+Moments.List = {
+	act(1, 0.3, { needle, mobile }),
+	act(2, 0.57, { bear, dark }),
+	act(3, 0.84, { washer, cat }),
+} :: { Any }
 
 return Moments

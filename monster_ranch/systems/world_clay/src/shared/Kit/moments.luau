@@ -270,4 +270,52 @@ return {
 		end
 		return Clay.craft(make, out, { unit = 26, dents = 1, print = 0.12, fine = 0.7 })
 	end,
+	-- The wheel of the film: a ring one flies through, 140 across, 24 deep, with a slit between two of its twelve places.
+	["clay/zoetrope"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local ring = Shape.lathe(
+				{ { 65, -13 }, { 72, -13 }, { 72, 13 }, { 65, 13 }, { 65, -13 } },
+				{ sides = 24, colour = OCHRE, open = true }
+			)
+			ring:Paint(RED, function(x, _, z)
+				return math.floor((math.atan2(z, x) / math.pi + 1) * 12) % 2 == 0
+			end)
+			ring:Turn(90, 0, 0)
+			for i = 0, 11 do
+				local a = (i + 0.5) / 12 * 2 * math.pi
+				ring:Add(
+					Shape.ball(9, 2):Paint(if i % 2 == 0 then TEAL else CREAM),
+					math.cos(a) * 73,
+					math.sin(a) * 73,
+					9
+				)
+			end
+			return Clay.craft(make, ring, { unit = 40, dents = 0, print = 0.12, fine = 0.9 })
+		end,
+	},
+	-- A pin, 20 high, front +z. It knows what is coming.
+	["clay/pin"] = function(make)
+		local Shape = make.Shape
+		local pin = Shape.lathe({
+			{ 0, 0 },
+			{ 2.4, 0 },
+			{ 4.4, 5 },
+			{ 3.6, 10 },
+			{ 1.9, 14 },
+			{ 3, 17.4 },
+			{ 2, 20 },
+			{ 0, 20.6 },
+		}, { sides = 11, smooth = 1, colour = CREAM })
+		pin:Split(function(_, y)
+			return 0.8 - math.abs(y - 13.6)
+		end, RED)
+		local face = Shape.new()
+		for _, side in { -1, 1 } do
+			face:Add(Clay.eye(Shape, 2.8, { look = { 0, 0.2 }, pupil = 0.34 }), side * 1.6, 9, 3)
+		end
+		face:Add(Clay.mouth(Shape, 2.2, 2.2, {}), 0, 6.6, 4.1)
+		return Clay.done(make, pin, face, { unit = 9, dents = 0, print = 0.13, fine = 0.6 })
+	end,
 }

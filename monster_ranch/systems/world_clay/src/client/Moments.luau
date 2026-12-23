@@ -7,6 +7,9 @@ local Film = require(script.Parent.Film)
 
 type Any = any
 
+local TAU = 2 * math.pi
+local SNAIL = 3.6 -- its size
+
 -- A frame `side` studs off the way (positive = away from the tower) with its +z towards whoever comes. bend = how far it leans
 -- down to him: 0 stands level, 1 looks him in the eye. He climbs steeply: what stands level shows him its shoes.
 local function beside(at: Any, side: number, dy: number, bend: number): CFrame
@@ -52,8 +55,6 @@ end
 -- Somebody makes a mountain and is not content with it. One flies through between the fingers.
 local MOUNDS = { "clay/mound_1", "clay/mound_2", "clay/mound_3" }
 local hands = {
-	name = "hands",
-	at = 0.32,
 	build = function(place: Any, _: Any, at: Any)
 		at.data.hands = {
 			place:Put("clay/hand", at.cframe, { shadow = false }),
@@ -89,8 +90,6 @@ local hands = {
 
 -- He has a nose and is proud of it. Then comes a thumb.
 local wall = {
-	name = "face in the wall",
-	at = 0.58,
 	build = function(place: Any, _: Any, at: Any)
 		at.data.wall = beside(at, 88, 0, 1)
 		place:Clear(at.data.wall.Position, 70)
@@ -129,8 +128,6 @@ local THROWS = {
 	{ -1.9, 0.7, 6, -24, 3 },
 }
 local goat = {
-	name = "goat",
-	at = 0.84,
 	build = function(place: Any, _: Any, at: Any)
 		local data = at.data
 		data.her = beside(at, 84, 0, 0.6) * CFrame.new(0, -24, -20)
@@ -180,4 +177,197 @@ local goat = {
 	end,
 }
 
-return { hands, wall, goat } :: { Any }
+-- ─── The other three ────────────────────────────────────────────────────────────────
+
+-- A wheel with twelve little fellows on it. First one sees that they are only figures and that it turns. Then it turns by
+-- exactly one of them in every picture, and one fellow hops. That is how everything here is made.
+local SLOTS, RIM = 12, 64
+local HOPS = { "clay/hop_1", "clay/hop_2", "clay/hop_3", "clay/hop_4" }
+local zoetrope = {
+	build = function(place: Any, _: Any, at: Any)
+		local data = at.data
+		place:Clear(at.cframe.Position, 90)
+		data.ring = place:Put("clay/zoetrope", at.cframe, { shadow = false })
+		data.fellows = {}
+		for index = 1, SLOTS do
+			data.fellows[index] = place:Put(HOPS[index % #HOPS + 1], at.cframe, { scale = 2, shadow = false })
+		end
+	end,
+	step = function(place: Any, at: Any, since: number)
+		if same(at, since, -9, 4) then
+			return
+		end
+		local data, t = at.data, at.data.picture
+		noise(place, at, "start", -2.6, "ratchet")
+		noise(place, at, "alive", -1.4, "pop")
+		local picture = math.floor(t * 12 + 0.5)
+		local alive = -17 -- the picture with which it comes to life
+		local turn = if picture < alive then alive + (picture - alive) * 0.28 else picture
+		data.ring:PivotTo(at.cframe * CFrame.Angles(0, 0, turn / SLOTS * TAU))
+		for index, fellow in data.fellows do
+			-- The other way round, so that the next pose comes to the same place.
+			local a = (turn - index) / SLOTS * TAU
+			fellow:PivotTo(at.cframe * CFrame.Angles(0, 0, a) * CFrame.new(0, -RIM, 0))
+		end
+	end,
+}
+
+-- It climbs beside the way as if there were a wall: its foot to him, its house outside, its good side down to whoever comes.
+local function lane(way: Any, when: number): CFrame
+	local here = way:Up(when)
+	local look = here.LookVector
+	local out = look:Cross(Vector3.yAxis).Unit
+	if out:Dot(here.Position) < 0 then
+		out = -out
+	end
+	local spot = here.Position + out * 88
+	return CFrame.lookAt(spot, spot + look, out) * CFrame.Angles(0, math.pi / 2, 0)
+end
+
+-- There is something behind you. It is a snail. It is in a hurry, and it has right of way.
+local snail = {
+	build = function(place: Any, way: Any, at: Any)
+		local data = at.data
+		data.way = way
+		data.snail = place:Put("clay/snail", CFrame.new(0, -4000, 0), { scale = SNAIL, shadow = false })
+		-- Nobody stands in its lane.
+		for t = -1, 2.4, 0.3 do
+			local home = lane(way, math.clamp(at.t + 1.55 * t, 0.02, way.Climb - 0.02))
+			place:Clear(home.Position, 78)
+		end
+		data.riders = {}
+		for index, row in { { "clay/llama", 1.6 }, { "clay/owl", 1.7 }, { "clay/pots", 1.5 } } do
+			data.riders[index] =
+				place:Put(row[1], CFrame.new(0, -4000, 0), { scale = row[2], shadow = false })
+		end
+	end,
+	step = function(place: Any, at: Any, since: number)
+		if same(at, since, -9, 5) then
+			return
+		end
+		local data, t = at.data, at.data.picture
+		noise(place, at, "horn", -0.35, "honk")
+		noise(place, at, "gone", 0.25, "whoosh")
+		-- Half as fast again as the flyer, side by side at 0.
+		local when = math.clamp(at.t + 1.55 * t, 0.02, data.way.Climb - 0.02)
+		if when < 0.05 or t < -1.8 or t > 3.4 then
+			data.snail:PivotTo(CFrame.new(0, -4000, 0))
+			for _, rider in data.riders do
+				rider:PivotTo(CFrame.new(0, -4000, 0))
+			end
+			return
+		end
+		local home = lane(data.way, when)
+			* CFrame.new(0, 3 * math.sin(t * 7), 0)
+			* CFrame.Angles(0, 0, 0.07 * math.sin(t * 11))
+		data.snail:PivotTo(home)
+		for index, rider in data.riders do
+			rider:PivotTo(
+				home
+					* CFrame.new(
+						(index - 2) * 21 - 10,
+						17 * SNAIL - 8 * math.abs(index - 2) + 3 * math.abs(math.sin(t * 9 + index)),
+						0
+					)
+					* CFrame.Angles(0, 0, (2 - index) * 0.4)
+			)
+		end
+	end,
+}
+
+-- Somebody bowls with himself.
+local PINS = { { 0, 0 }, { -13, -20 }, { 13, -20 }, { -26, -40 }, { 0, -40 }, { 26, -40 } }
+local STRIKE = -1.25 -- seconds before the flyer is there
+local bowling = {
+	build = function(place: Any, _: Any, at: Any)
+		local data = at.data
+		-- He starts outside and the pins stand on the side of the tower.
+		data.start = beside(at, 98, 0, 0.6) * CFrame.new(0, -18, -20)
+		data.lane = beside(at, -100, 0, 0.6) * CFrame.new(0, -14, -34)
+		place:Clear(data.start.Position, 60)
+		place:Clear(data.lane.Position, 90)
+		place:Put("clay/isle_slab", data.start, { scale = 1.7, shadow = false })
+		place:Put("clay/isle_slab", data.lane, { scale = 2.6, shadow = false })
+		data.side = if data.lane:PointToObjectSpace(data.start.Position).X > 0 then 1 else -1
+		data.pins = {}
+		for index in PINS do
+			data.pins[index] = place:Put("clay/pin", data.lane, { scale = 1.6, shadow = false })
+		end
+		data.ball = Film.new(place, { "clay/dillo_ball", "clay/dillo" }, 4.4)
+	end,
+	step = function(place: Any, at: Any, since: number)
+		if same(at, since, -9, 4) then
+			return
+		end
+		local data, t = at.data, at.data.picture
+		noise(place, at, "roll", STRIKE - 1.3, "roll")
+		noise(place, at, "strike", STRIKE, "clunk")
+		noise(place, at, "cheer", STRIKE + 0.5, "cheer")
+		local after = t - STRIKE
+		for index, pin in data.pins do
+			local row = PINS[index]
+			-- They stand in a triangle whose point looks at him.
+			local home = data.lane * CFrame.new(-row[2] * 0.75 * data.side - 14 * data.side, 0, row[1])
+			local late = after - index * 0.04
+			if late > 0 and index ~= 5 then
+				local fall = math.min(late, 3)
+				home = home
+					* CFrame.new(
+						-data.side * 34 * fall,
+						70 * fall - 60 * fall * fall,
+						(index - 3.5) * 26 * fall
+					)
+					* CFrame.Angles(fall * (4 + index), fall * 2, fall * (5 - index))
+			else
+				-- The last one trembles, and stays.
+				local fear = if after > 0 then 0.35 * math.exp(-0.5 * after) else 0.06
+				home *= CFrame.Angles(0, 0, fear * math.sin(t * 15 + index))
+			end
+			pin:PivotTo(home)
+		end
+		-- Over the gap in a high arc, long before the flyer comes; then he sits there and is proud.
+		local share = math.clamp((t - STRIKE + 1.1) / 1.1, 0, 1)
+		local from, to = data.start * CFrame.new(0, 17, 8), data.lane * CFrame.new(0, 17, 6)
+		if share < 1 then
+			local spot = from.Position:Lerp(to.Position, share) + Vector3.yAxis * 150 * share * (1 - share)
+			local wait = math.min(0, t - STRIKE + 1.1)
+			data.ball:Show(1, CFrame.new(spot) * from.Rotation * CFrame.Angles(0, 0, wait * 14 + share * 16))
+		else
+			local hop = 5 * math.abs(math.sin(t * 6))
+			data.ball:Show(2, data.lane * CFrame.new(0, hop, 14) * CFrame.Angles(0, 0.5, 0))
+		end
+	end,
+}
+
+-- ─── Which one ──────────────────────────────────────────────────────────────────────
+
+local Moments = { Force = nil :: number? }
+
+-- Every flight goes to another height; whoever watches from below sees the same as the flyer.
+function Moments.Pick(way: Any, act: number, count: number): number
+	local n = math.floor((way.Top or 0) * 997 + 0.5) + act * 5
+	return (n * 31 // 7 + n) % count + 1
+end
+
+local function act(number: number, z: number, list: { Any }): Any
+	return {
+		name = "act " .. number,
+		at = z,
+		build = function(place: Any, way: Any, at: Any)
+			local choice = list[Moments.Force or Moments.Pick(way, number, #list)]
+			choice.build(place, way, at)
+			at.data.play = choice
+		end,
+		step = function(place: Any, at: Any, since: number, beat: number, dt: number)
+			at.data.play.step(place, at, since, beat, dt)
+		end,
+	}
+end
+
+Moments.List = {
+	act(1, 0.32, { hands, zoetrope }),
+	act(2, 0.58, { wall, snail }),
+	act(3, 0.84, { goat, bowling }),
+} :: { Any }
+
+return Moments

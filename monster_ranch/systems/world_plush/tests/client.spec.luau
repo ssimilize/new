@@ -124,6 +124,22 @@ return function(t)
 			expect(#c:Problems()).toBe(0)
 		end)
 
+		it("shows other moments on another flight, and the same ones to everybody who watches it", function()
+			local c = client()
+			local Moments = c:require(c.systems:FindFirstChild("WorldPlush").Moments)
+			for act = 1, #Moments.List do
+				local seen = { 0, 0 }
+				for top = 30, 129 do
+					local way = { Top = top / 10 }
+					local which = Moments.Pick(way, act, 2)
+					expect(Moments.Pick({ Top = top / 10 }, act, 2)).toBe(which)
+					seen[which] += 1
+				end
+				-- Neither of the two is a rarity.
+				expect(math.min(seen[1], seen[2]) >= 30).toBe(true)
+			end
+		end)
+
 		it("comes and goes ten times without leaving anything", function()
 			local c, Stack = client()
 			local counts = {}

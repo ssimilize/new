@@ -190,24 +190,4 @@ return {
 			})
 		end,
 	},
-	-- The top of the totem: a crown of rolls that turns with the wheel above it. 40 high, 90 across.
-	["clay/crown"] = function(make)
-		local Shape = make.Shape
-		local crown = Shape.new()
-		for i, row in { { 30, 0, 9, Clay.CREAM }, { 36, 13, 9, Clay.RED }, { 44, 26, 9, Clay.OCHRE } } do
-			crown:Add(
-				Shape.tube(
-					Clay.ring(14, function(a)
-						return row[1] * (1 + 0.03 * math.sin(a * 3 + i))
-					end),
-					row[3],
-					{ closed = true, sides = 6, smooth = 1, colour = row[4], soft = 180 }
-				):Turn(90, 0, 0),
-				0,
-				row[2] + 6,
-				0
-			)
-		end
-		return Clay.craft(make, crown, { unit = 40, dents = 5, print = 0.14, fine = 0.6 })
-	end,
 }
