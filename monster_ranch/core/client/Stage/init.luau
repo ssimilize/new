@@ -99,7 +99,9 @@ local function play(row: any, where: any, options: any, skipped: boolean)
 		})
 	end
 	if row.fx then
-		Stage.Fx:Burst(row.fx, where, {
+		-- "floor.*": the one of the world the player is in, or of options.craft
+		Stage.Fx:Burst((string.gsub(row.fx, "%*", options.craft or Stage.Fx._world.id)), where, {
+			craft = options.craft,
 			colour = colour,
 			size = (row.size or 1) * (options.size or 1),
 			ground = options.ground,
@@ -142,6 +144,9 @@ end
 function Stage.Moment(name: string, where: any, options: any?): any
 	local rows = Moments[name]
 	assert(rows, "Stage.Moment: there is no moment called " .. tostring(name))
+	if type(rows) == "function" then -- not the same for a mouse and a mountain
+		rows = rows(options or {}, (options and options.craft) or Stage.Fx._world.id)
+	end
 	local show = {}
 	for index, row in rows do
 		show[index] = {

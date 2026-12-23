@@ -3,9 +3,10 @@
 	on the screen instead of in the world (Fly, Pop, Flash, Lines, Edge, Confetti) stands in Screen.luau and is part of Stage.Fx
 	as well.
 
-		fx:Burst("land", where, { colour, size, count, glow, normal, ground })
+		fx:Burst("land", where, { colour, size, count, glow, normal, ground, craft })
 		                         where: Vector3, CFrame (its up is the plane of flat things), part or attachment
 		                         size: 1 is the player, 6 a big pet; ground: height on which debris bounces
+		                         craft: colours, dust and debris of that world instead of the one the player is in
 		fx:Wave(where, options)  the ring that goes over the ground
 		fx:Loop("comet", part or attachment, options) -> { Set(self, strength 0..1), Stop(self) }
 		fx:Trail(part, { colour, width, life, glow, a, b }) -> { Stop(self) }       a, b: ends of the ribbon in the part
@@ -92,8 +93,8 @@ function Fx:World(id: string)
 end
 
 -- The colours of one effect.
-function Fx:_palette(colour: Color3?): { [string]: Color3 }
-	local own = self._world.colours
+function Fx:_palette(colour: Color3?, craft: string?): { [string]: Color3 }
+	local own = (if craft then Worlds.ById[craft] else self._world).colours
 	local main = colour or own.accent
 	return {
 		main = main,
@@ -223,7 +224,7 @@ function Fx:_dress(emitter: any, element: any, place: any)
 	local s, palette = place.size, place.palette
 	local slow = s ^ 0.4 -- big things take their time
 	local fast = s ^ 0.6
-	local sprite = if element.sprite == "puff" then self._craft.puff else element.sprite
+	local sprite = if element.sprite == "puff" then (place.craft or self._craft).puff else element.sprite
 	self._sprites:Put(emitter, sprite)
 	emitter.Color = colours(palette, element.colour)
 	emitter.Size = sequence(element.size or 1, s)
@@ -309,7 +310,8 @@ local SHAPES = { "Block", "Wedge", "Ball" }
 function Fx:_debris(element: any, place: any)
 	local rng, s = self._rng, place.size
 	local n = math.max(2, math.round(element.n * COUNT[self._level] * place.count))
-	local craft = self._craft
+	local craft = place.craft
+	local tones = element.colour or "main"
 	for _ = 1, n do
 		local chunk
 		for _, other in self._chunks do
@@ -332,14 +334,19 @@ function Fx:_debris(element: any, place: any)
 		end
 		local part = chunk.part
 		local big = element.size * s * rng:Float(0.55, 1.4)
-		chunk.size = Vector3.new(big, big * rng:Float(0.5, 1), big * rng:Float(0.7, 1.1))
-		part.Shape = (Enum :: any).PartType[if rng:Chance(0.65) then craft.shape else rng:Pick(SHAPES)]
+		chunk.size = Vector3.new(big, big * (element.flat or rng:Float(0.5, 1)), big * rng:Float(0.7, 1.1))
+		part.Shape = (Enum :: any).PartType[element.shape or if rng:Chance(0.65)
+			then craft.shape
+			else rng:Pick(SHAPES)]
 		if part.Shape == Enum.PartType.Ball then
 			chunk.size = Vector3.one * big * 0.8
+		elseif part.Shape == Enum.PartType.Cylinder then
+			chunk.size = Vector3.new(big * (element.flat or 0.3), big, big)
 		end
 		part.Material = (Enum :: any).Material[craft.material]
 		part.Transparency = craft.clear or 0
-		part.Color = (place.palette[element.colour or "main"] :: Color3):Lerp(
+		local tone = if type(tones) == "table" then rng:Pick(tones) else tones
+		part.Color = (place.palette[tone] :: Color3):Lerp(
 			if rng:Chance(0.5) then WHITE else BLACK,
 			rng:Float(0, 0.18)
 		)
@@ -355,7 +362,7 @@ function Fx:_debris(element: any, place: any)
 		chunk.ground = (place.ground or place.cframe.Position.Y) + chunk.size.Y / 2
 		chunk.life = rng:Float(element.life[1], element.life[2]) * s ^ 0.4
 		chunk.ends = self._time + chunk.life
-		chunk.pull = 60 * s ^ 0.3
+		chunk.pull = 60 * s ^ 0.3 * (element.float or 1)
 		chunk.shown = true
 		part.Size = chunk.size
 	end
@@ -503,7 +510,8 @@ function Fx:_place(recipe: any, where: any, options: any): any
 		glow = options.glow,
 		ground = options.ground,
 		count = (options.count or 1) * (if away > 250 then 0.35 elseif away > 100 then 0.6 else 1),
-		palette = self:_palette(options.colour),
+		palette = self:_palette(options.colour, options.craft),
+		craft = Fx.CRAFT[options.craft] or self._craft,
 		big = #recipe >= BIG,
 		far = away > 500,
 	}

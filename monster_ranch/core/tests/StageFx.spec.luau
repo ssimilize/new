@@ -313,6 +313,29 @@ return function(t)
 			expect(#c.world.log.notes > 0).toBe(true) -- the band plays again
 			expect(problems(c)).toEqual({})
 		end)
+
+		it("are there for every craft, weight and rarity, and leave nothing behind", function()
+			local c, Stage = client()
+			local at = Vector3.new(0, 1, -20)
+			local function play(name, options)
+				Stage.Moment(name, at, options)
+				c:Advance(1.8, 1 / 20)
+				expect(Stage.Time()).toBe(1)
+			end
+			for _, world in t.Content("Worlds").List do
+				play("floor", { craft = world.id })
+				play("evolve", { craft = world.id, size = 4 })
+			end
+			for _, kg in { 0, 20, 200, 2000, 20000, 1e6 } do
+				play("bang", { kg = kg })
+			end
+			for _, rarity in { "common", "uncommon", "rare", "legendary" } do
+				play("hatch", { rarity = rarity })
+			end
+			c:Advance(14, 1 / 10)
+			expect(#c.world.workspace.StageFx:GetChildren()).toBe(0)
+			expect(problems(c)).toEqual({})
+		end)
 	end)
 
 	describe("At rest", function()

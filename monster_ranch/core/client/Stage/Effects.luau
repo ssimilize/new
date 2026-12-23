@@ -2,7 +2,8 @@
 	Effects: every effect of the game as a recipe. A recipe is a list of elements; an element is one of
 
 	  a puff of particles   { sprite, n = 8, ... }                     the default
-	  debris                { chunk = true, n = 6, size = 0.4, ... }    real little parts that fly, bounce and shrink
+	  debris                { chunk = true, n = 6, size = 0.4, ... }    real little parts that fly, bounce and shrink;
+	                        flat 0.2 (plates), float 0.2 (falls slowly), shape, colour = a list to choose from
 	  a pillar of light     { pillar = true, tall = 30, wide = 4 }      stands up from the place
 	  a lamp                { lamp = true, range = 24, strength = 3 }   goes out over `life`
 
@@ -23,34 +24,11 @@
 	dust takes its time. The place is the middle of the thing, and its feet for land, impact, dust and step. "puff" is the dust of the world the player is in (Fx.CRAFT).
 ]]
 
-local POP = { { 0, 0.3 }, { 0.12, 1 }, { 0.6, 0.8 }, { 1, 0 } } -- there at once, gone at the end
-local GROW = { { 0, 0.25 }, { 0.3, 0.8 }, { 1, 1 } }
-local SHRINK = { { 0, 1 }, { 1, 0 } }
-local SWELL = { { 0, 0 }, { 0.5, 1 }, { 1, 0 } }
+local Crafts = require(script.Parent.Crafts)
+local Curves = require(script.Parent.Curves)
 
-local function scaled(curve: { { number } }, by: number): { { number } }
-	local out = {}
-	for index, key in curve do
-		out[index] = { key[1], key[2] * by }
-	end
-	return out
-end
-local function pop(by: number)
-	return scaled(POP, by)
-end
-local function grow(by: number)
-	return scaled(GROW, by)
-end
-local function shrink(by: number)
-	return scaled(SHRINK, by)
-end
-local function swell(by: number)
-	return scaled(SWELL, by)
-end
-
-local FADE = { { 0, 0.9 }, { 0.5, 0.7 }, { 1, 0 } }
-local DRAWN = { { 0, 0 }, { 0.15, 1 }, { 0.85, 1 }, { 1, 0 } } -- light that runs to the middle
-local FLASH = { { 0, 1 }, { 0.35, 0.7 }, { 1, 0 } }
+local pop, grow, shrink, swell = Curves.pop, Curves.grow, Curves.shrink, Curves.swell
+local FADE, DRAWN, FLASH = Curves.FADE, Curves.DRAWN, Curves.FLASH
 
 -- stylua: ignore start
 local Effects: { [string]: any } = {
@@ -415,8 +393,8 @@ local Effects: { [string]: any } = {
 	},
 	-- ─── Weather: only for Fx:Loop, in a wide flat part ─────────────────────────────
 	rain = {
-		{ sprite = "drop", rate = 14, life = { 0.45, 0.6 }, speed = { 46, 58 }, size = 0.75,
-			colour = "light", from = "down", spread = 4, aim = true, glow = 0.2 },
+		{ sprite = "streak", rate = 40, life = { 0.3, 0.45 }, speed = { 46, 58 }, size = 1.7, see = { { 0, 0.7 }, { 1, 0.5 } },
+			colour = "light", from = "down", spread = 3, aim = true, glow = 0.3 },
 	},
 	fireflies = {
 		{ sprite = "glow", rate = 5, life = { 2.2, 4 }, speed = { 0.5, 2.2 }, size = swell(0.8),
@@ -424,5 +402,10 @@ local Effects: { [string]: any } = {
 	},
 }
 -- stylua: ignore end
+
+-- What is different in each of the nine worlds, and the big moments.
+for name, recipe in Crafts do
+	Effects[name] = recipe
+end
 
 return Effects
