@@ -48,6 +48,9 @@
 				"WorldFoil": {
 					"$path": "systems/world_foil/src/shared"
 				},
+				"WorldJelly": {
+					"$path": "systems/world_jelly/src/shared"
+				},
 				"WorldMoon": {
 					"$path": "systems/world_moon/src/shared"
 				},
@@ -130,6 +133,9 @@
 					},
 					"Seesaw": {
 						"$path": "systems/seesaw/src/client"
+					},
+					"Together": {
+						"$path": "systems/together/src/client"
 					},
 					"WorldClay": {
 						"$path": "systems/world_clay/src/client"
