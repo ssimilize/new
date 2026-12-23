@@ -6,6 +6,8 @@
 		                                                    tell(nil) when it never will: then the save has to say it
 		hatch:Saved(shell | nil)                            the shell in the save changed. One that no flight brought
 		                                                    (after a join) lies in the cradle and wobbles
+		hatch:Knock() -> boolean                            one tap from outside, only on an egg that lies there
+		hatch:Waiting() -> Vector3?                         the middle of that egg, wherever a whim has taken it
 		hatch:Step(dt)   hatch:Destroy()
 
 	A show goes through these states; each has a function of the same name below.
@@ -423,6 +425,21 @@ function Hatch:_tap(show: Any)
 		-- Still rolling: remembered.
 		show.early = (show.early or 0) + 1
 	end
+end
+
+-- Somebody else taps for the player. Never while it rolls, and never into the light or the show after it.
+function Hatch:Knock(): boolean
+	local show = self.Now
+	if not show or show.over or show.state ~= "sit" then
+		return false
+	end
+	self:_tap(show)
+	return true
+end
+
+function Hatch:Waiting(): Vector3?
+	local show = self.Now
+	return if show and not show.over and show.state == "sit" and show.egg then show.egg.Host.Position else nil
 end
 
 function Hatch:_crack(show: Any)

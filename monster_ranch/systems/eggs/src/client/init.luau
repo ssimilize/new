@@ -113,6 +113,16 @@ function Eggs:Land(landing: Any): (Any) -> ()
 	return hatch:Land(egg, landing.at, landing.bullseye == true)
 end
 
+-- One tap on the egg that lies in the cradle, by somebody who helps. False when none waits for a tap.
+function Eggs:Knock(): boolean
+	return hatch ~= nil and hatch:Knock()
+end
+
+-- Where that egg is right now, for whoever points at it; nil exactly when a knock would do nothing.
+function Eggs:Waiting(): Vector3?
+	return if hatch then hatch:Waiting() else nil
+end
+
 -- Tells the server that the shell was opened. It may get lost: then the shell is still in the save, and the player sees
 -- the show once more after the next join, which hurts nobody.
 local function opened()

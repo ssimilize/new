@@ -89,6 +89,8 @@ Eggs:New(nest, place) -> egg                                     egg:Place(cfram
 Eggs:Make(nest, size) -> egg                                     size of the egg itself, 1 to 4
 Eggs:Cell(coat, radius) -> cell                                  cell:Place(cframe) :Fill(0..1) :Destroy()
 Eggs:Land({ egg, at, bullseye }) -> tell                         tell(shell) when the server has answered; tell(nil): it never will
+Eggs:Knock() -> boolean                                          one tap from outside on the egg in the cradle; false when none waits for one
+Eggs:Waiting() -> Vector3?                                       the middle of that egg now; nil exactly when a knock would do nothing
 Eggs.Album.waiting(place?) -> number                             stickers that are not on their page yet
 Router:Open("Book")    Router:Open("Eggs.Book", { place = 3 })   10 = the odds
 ```

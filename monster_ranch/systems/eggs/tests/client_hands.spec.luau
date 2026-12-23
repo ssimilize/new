@@ -31,6 +31,33 @@ return function(t)
 			fine(w)
 		end)
 
+		it("somebody else may knock: one tap each, only on an egg that lies there", function()
+			local w = start()
+			expect(w.Eggs:Knock()).toBe(false)
+			expect(w.Eggs:Waiting()).toBe(nil)
+			land(w)(draw(w, { new = true }))
+			expect(w.Eggs:Knock()).toBe(false) -- it rolls
+			expect(w.Eggs:Waiting()).toBe(nil)
+			till(w, "sit")
+			for level = 1, 3 do
+				expect((w.Eggs:Waiting() - nest.show(w).egg.Host.Position).Magnitude < 0.01).toBe(true)
+				expect(w.Eggs:Knock()).toBe(true)
+				expect(count(w, "Cracked")).toBe(level)
+				w.c:Advance(0.1)
+			end
+			for _, state in { "glow", "love" } do
+				till(w, state)
+				local time = nest.show(w).time
+				expect(w.Eggs:Knock()).toBe(false)
+				expect(w.Eggs:Waiting()).toBe(nil)
+				expect({ nest.show(w).state, nest.show(w).time }).toEqual({ state, time }) -- nothing was skipped
+			end
+			till(w, nil)
+			expect(w.Eggs:Knock()).toBe(false)
+			expect(count(w, "Hatched")).toBe(1)
+			fine(w)
+		end)
+
 		it("keys, pad and mouse crack it too", function()
 			for _, how in { "Space", "ButtonA", "mouse" } do
 				local w = start({ touch = false })
