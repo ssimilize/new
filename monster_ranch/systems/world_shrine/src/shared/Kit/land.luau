@@ -186,10 +186,7 @@ local function dough(kind: string): any
 		}, { sides = 20, open = true, soft = 180, colour = 0xFFFFFF })
 		bag:Paint(function(_, y)
 			local thin = math.clamp(y / 100, 0, 1)
-			if y > 14 and y < 30 or y > 50 and y < 66 then
-				return Shape.Colour.mix(DEEP, WATER, thin)
-			end
-			return Shape.Colour.mix(WATER, 0x9FEAFF, thin * thin)
+			return Shape.Colour.mix(DEEP, 0x9FEAFF, 0.25 + 0.75 * thin)
 		end)
 		bag:Calm(0.9)
 		if kind == "bag" then
@@ -231,6 +228,12 @@ local function dough(kind: string): any
 			local mouth =
 				Feast.line(Shape, { { -15, 1.6 }, { -7, -2 }, { 0, -0.6 }, { 7, -2 }, { 15, 1.6 } }, 1.7)
 			Fox.on(bag, mouth, 0, -10, face, 2)
+			-- Fast asleep: a leaf has settled on his head.
+			local points = { { 0, 0 } }
+			for k = 0, 9 do
+				table.insert(points, { cos(0.4 + k * 0.61) * 13, sin(0.4 + k * 0.61) * 9 })
+			end
+			Fox.on(bag, Feast.leaf(Shape, points, 0x46C58F), -5, 24, face, 2)
 		end
 		local pieces = { make.Craft.piece(lean(face:Turn(90, 0, 0)), "SmoothPlastic") }
 		if awake then
@@ -296,24 +299,24 @@ return Skin.matte({
 			local isle = ground(Shape, 13, 13, 5)
 			isle:Add(Feast.arch(Shape, 1.35), 0, 0.6, 0)
 			local pieces = make.Craft.toon(isle, LOOK)
-			-- Seven strands of water, each of another length, that part on their way down.
+			-- Five strands of water, each of another length, that part on their way down and end in spray.
 			local fall = Shape.new()
-			for k = -3, 3 do
-				local long = 40 + 9 * sin(k * 2.3) - 3 * math.abs(k)
-				local tone = ({ 0xFFFFFF, SHORE, 0xBDF0FF, 0x4FB4EE })[(k + 3) % 4 + 1]
+			for k = -2, 2 do
+				local long = 25 + 5 * sin(k * 2.3) - 2 * math.abs(k)
 				fall:Add(Shape.sheet(1, 1, {
 					cells = { 1, 7 },
 					thick = 0.6,
-					colour = tone,
+					colour = ({ 0xFFFFFF, 0xC4F1FF, 0x9FE4F8 })[(k + 2) % 3 + 1],
 					at = function(u, v)
-						local x = k * 0.92 + (u - 0.5) * 1.15 * math.min(1, (1 - v) * 4 + 0.12)
+						local x = k * 1.25 + (u - 0.5) * 1.6 * math.min(1, (1 - v) * 4 + 0.3)
 						if v < 0.3 then
 							return x, 1.7 - v * 1.5, 1 + v / 0.3 * 12.4
 						end
 						local t = (v - 0.3) / 0.7
-						return x * (1 + 0.5 * t), 1.2 - long * t ^ 1.4, 13.4 + 3 * math.sqrt(t) + 0.12 * k
+						return x * (1 + 0.6 * t), 1.2 - long * t ^ 1.4, 13.4 + 3 * math.sqrt(t) + 0.12 * k
 					end,
 				}))
+				fall:Add(Shape.ball(2.6 + k % 2, 1):Paint(0xE9FBFF), k * 2.3, 0.6 - long, 16.6)
 			end
 			pieces[1].shape:Add(fall:Calm(0.85):Minor())
 			return pieces
@@ -323,12 +326,10 @@ return Skin.matte({
 	["shrine/lamp"] = function(make)
 		local Shape = make.Shape
 		local lamp = Shape.lathe(
-			{ { 1.5, -2.2 }, { 2.1, 1.2 }, { 1.5, 2.4 }, { 0, 2.6 } },
+			{ { 1.5, -2.2 }, { 1.86, -0.6 }, { 2.1, 1.2 }, { 1.5, 2.4 }, { 0, 2.6 } },
 			{ sides = 8, colour = 0xFF9A3C }
 		)
-		lamp:Split(function(_, y)
-			return -0.4 - y
-		end, 0xFFC45C)
+		Feast.glow(Shape, lamp, 3, 0xFF7A2A, 0xFFA63E, 4)
 		lamp:Add(Feast.disc(Shape, 3, 3, 0xFFE08A, 8):Turn(90, 0, 0):Minor(), 0, -2.2, 0)
 		local dark = Shape.new()
 		for i = 0, 3 do
@@ -363,7 +364,7 @@ return Skin.matte({
 				caps = 6,
 				tassel = false,
 				colour = if i % 2 == 0 then Feast.FLAME else 0xF2659F,
-				light = if i % 2 == 0 then 0xFFB347 else 0xFFB3D4,
+				light = if i % 2 == 0 then 0xFFA63E else 0xFFA6CB,
 			})
 			light:Add(lamp, u * 30, -9 * (1 - u * u) - 3.6, 0)
 			dark:Add(cap, u * 30, -9 * (1 - u * u) - 3.6, 0)
@@ -524,14 +525,11 @@ return Skin.matte({
 		}, { detail = 2, colour = Feast.SNOW })
 		paw:Add(
 			Shape.tube(
-				{ { 0, -1.6, -1 }, { 0, -4, -3 }, { 0, -6.4, -4 } },
-				{ 2.4, 2.1, 1.9 },
+				{ { 0, -1.6, -1 }, { 0, -3.4, -2.4 }, { 0, -5, -3 } },
+				{ 2.4, 2.1, 1.8 },
 				{ sides = 7, smooth = 1, colour = Feast.SNOW }
 			)
 		)
-		paw:Split(function(_, y)
-			return -y - 4.6
-		end, 0xFFA24A)
 		paw:Scale(1, 1, 0.7)
 		local plain = paw:Clone()
 		local pieces = make.Craft.toon(
@@ -543,39 +541,59 @@ return Skin.matte({
 		for _, at in { { -2.8, 1.4 }, { -1, 2.7 }, { 1, 2.7 }, { 2.8, 1.4 } } do
 			Fox.on(plain, Feast.disc(Shape, 1.2, 1.4, Feast.DEEP, 9):Minor(), at[1], at[2], face, 0.12)
 		end
+		-- It grows out of the blossom it was.
+		face:Add(Feast.blossom(Shape, 10, { puff = 0.06 }):Turn(-78, 0, 0), 0, -4.6, -2)
 		return pieces
 	end,
 	-- The great drum once somebody has gone through it: the shell, torn skin at its rim. Radius 3 like drum_small.
 	["shrine/drum_torn"] = function(make)
 		local Shape = make.Shape
+		-- Only its front half: the lens is through before it is a red wall. Inside ribs of gold on dark wood.
 		local drum = Shape.lathe({
-			{ 2.45, -1.5 },
-			{ 2.25, -1.4 },
-			{ 2.5, 0 },
+			{ 2.62, 0.2 },
+			{ 2.45, 0.2 },
+			{ 2.45, 0.55 },
+			{ 2.35, 1.1 },
 			{ 2.25, 1.4 },
 			{ 2.45, 1.5 },
 			{ 2.7, 1.2 },
-			{ 3, 0 },
-			{ 2.7, -1.2 },
-			{ 2.45, -1.5 },
-		}, { sides = 22, open = true, colour = Feast.LACQUER }):Turn(90, 0, 0)
+			{ 2.92, 0.5 },
+			{ 2.62, 0.2 },
+		}, { sides = 22, open = true, colour = Feast.LACQUER })
+		drum:Paint(function(x, y, z, nx, _, nz, colour)
+			if x * nx + z * nz > 0 then
+				return colour
+			end
+			if y < 0.6 or y > 1.38 then
+				return Shape.Colour.of(Feast.GOLD)
+			end
+			local side = math.floor((math.atan2(z, x) / (2 * pi) + 1) * 22) % 2
+			return Shape.Colour.of(if side == 0 then Feast.WINE else 0x9C2338)
+		end)
+		drum:Turn(90, 0, 0)
 		local pieces = make.Craft.toon(
 			drum,
 			{ unit = 5, line = 0.15, strokes = 0, shine = false, shade = 0.26, ink = Feast.INK }
 		)
-		for i = 0, 10 do
-			local a = i / 11 * 2 * pi
-			for side = -1, 1, 2 do
-				local flap = Shape.slab(
-					{ { -0.66, 0 }, { 0.66, 0 }, { 0.2 * sin(i * 2), -0.9 - 0.35 * sin(i * 3) } },
-					0.06,
-					{ colour = Feast.PAPER }
-				)
-					:Turn(side * 38, 0, 0)
-					:Move(0, 2.4, 0)
-					:Turn(0, 0, math.deg(a))
-				pieces[1].shape:Add(flap:Minor():Calm(0.8), 0, 0, side * 1.45)
-			end
+		-- What is left of the skin: rags of every length, some thrown far open.
+		for i = 0, 12 do
+			local a = (i + 0.3 * sin(i * 5)) / 13 * 2 * pi
+			local long, wide = 0.95 + 0.6 * math.abs(sin(i * 2.1)), 0.42 + 0.22 * math.abs(sin(i * 1.3 + 1))
+			local open = 40 + 34 * math.abs(sin(i * 1.7)) -- the longer, the wider: the way stays free
+			local rag = Shape.slab({
+				{ -wide, 0 },
+				{ wide, 0 },
+				{ wide * 0.7, -long * 0.45 },
+				{ wide * 0.95 * sin(i * 3.1), -long },
+				{ -wide * 0.35, -long * 0.6 },
+				{ -wide * 0.8, -long * 0.72 },
+			}, 0.05, { colour = if i % 3 == 0 then 0xFFE2B8 else Feast.PAPER })
+			pieces[1].shape:Add(
+				rag:Turn(open + 14 * long, 0, 0):Move(0, 2.42, 0):Turn(0, 0, math.deg(a)):Minor():Calm(0.8),
+				0,
+				0,
+				1.42
+			)
 		end
 		return pieces
 	end,

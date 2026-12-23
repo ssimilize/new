@@ -32,7 +32,7 @@ return function(s)
 
 	-- She, in a ring of herself, nine tails behind her head.
 	local SIZE = 1.4
-	local frame = at(0, 20, -196)
+	local frame = at(0, 15, -214)
 	local line = Ribbon.ring(frame, { radius = 47, long = Ribbon.LONG * SIZE, time = -0.4, aside = 0 })
 	local places = Ribbon.lay(line, -0.4, {
 		scale = SIZE,

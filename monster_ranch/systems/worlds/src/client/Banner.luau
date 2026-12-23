@@ -155,11 +155,13 @@ function Banner.Small(ctx: Any, place: number)
 	local UI, Make = ctx.UI, ctx.UI.Make
 	local title = Banner.Name(ctx, place)
 	local look = ctx.World.Stack:Look(place)
-	if look.craft then -- a dream
+	local dream = look.craft ~= nil
+	if dream then
 		title = UI.Say("Today: %s", UI.Say(look.name))
 	end
-	show(ctx, 1.4, function()
-		local size = fit(ctx, #letters(title), 22, 84) / 46
+	-- A long line, and what it names is worth more than the line: smaller, higher, sooner gone.
+	show(ctx, if dream then 1 else 1.4, function()
+		local size = fit(ctx, #letters(title), 22, 84) / 46 * (if dream then 0.66 else 1)
 		local scale = Make("UIScale", { Scale = 0.6 * size })
 		local spring = UI.Motion.spring(0.6, 5, 0.5, function(value)
 			scale.Scale = value * size
@@ -168,7 +170,7 @@ function Banner.Small(ctx: Any, place: number)
 		return Make("Frame", {
 			Name = "World",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.26),
+			Position = UDim2.fromScale(0.5, if dream then 0.13 else 0.26),
 			Size = UDim2.new(1 / size, 0, 0, 60),
 			BackgroundTransparency = 1,
 			Children = {

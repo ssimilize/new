@@ -182,7 +182,7 @@ local function air(place: Any)
 		end
 	end
 	for index = 1, place:Few(3) do
-		local size = 2.6 + 0.6 * (index % 3)
+		local size = 4 + 0.8 * (index % 3)
 		local cframe = place:At(0.08 + index * 0.24, index * 0.29 + 0.16, if index % 2 == 0 then 168 else 322)
 			* CFrame.Angles(0, 0.9, 0)
 		local phase = index * 0.37

@@ -58,10 +58,18 @@ local function facing(cframe: CFrame): CFrame
 	return CFrame.fromMatrix(cframe.Position, x, x:Cross(aim), -aim)
 end
 
-local function shout(place: Any, at: Any, words: string, up: number, colour: Color3?, size: number?)
+local function shout(
+	place: Any,
+	at: Any,
+	words: string,
+	up: number,
+	colour: Color3?,
+	size: number?,
+	far: number?
+)
 	place.Stage.Fx:Pop(
 		Moments.Say(words),
-		facing(at.cframe) * CFrame.new(0, up, 0),
+		facing(at.cframe) * CFrame.new(0, up, -(far or 0)),
 		{ colour = colour or PAPER, size = size or 1.15, life = 1 }
 	)
 end
@@ -126,14 +134,16 @@ local gates = {
 -- ─── The drum ───────────────────────────────────────────────────────────────────────
 
 local DRUM = 15 -- times drum_small: its skin is 73 across, 45 from one to the other
-local SKIN = 0.13 -- seconds from the first skin to its middle
+local OPEN = 36 -- so many studs before its middle the skin tears: it must be open before the lens is there
 
 local drum = {
 	name = "drum",
 	at = 0.53,
-	build = function(place: Any, _: Any, at: Any)
+	build = function(place: Any, way: Any, at: Any)
 		place:Clear(at.cframe.Position, 110)
 		local data = at.data
+		local speed = (way:Up(at.t + 0.1).Position - way:Up(at.t - 0.1).Position).Magnitude / 0.2
+		data.skin = math.clamp(OPEN / speed, 0.08, 0.4)
 		data.home = facing(at.cframe) * CFrame.new(0, 5, 0)
 		data.whole = place:Put("shrine/drum_small", at.cframe, { scale = DRUM, shadow = false })
 		data.torn = place:Put("shrine/drum_torn", at.cframe * CFrame.new(0, -4000, 0), {
@@ -146,7 +156,11 @@ local drum = {
 				-- Two on each side of it, on nothing at all, sticks up.
 				side = if index <= 2 then -1 else 1,
 				low = index % 2 == 0,
-				thing = place:Put("shrine/drummer", at.cframe, { scale = 3, shadow = false }),
+				thing = place:Put(
+					if index % 3 == 1 then "shrine/drummer" else "shrine/foxlet",
+					at.cframe,
+					{ scale = if index % 3 == 1 then 3 else 2.7, shadow = false }
+				),
 			}
 		end
 	end,
@@ -162,7 +176,7 @@ local drum = {
 				place.Stage.Band:Hit("tom", { pitch = 0.62 + 0.05 * index, gain = 0.8 })
 			end
 		end
-		local through = since > -SKIN
+		local through = since > -data.skin
 		if through and not data.through then
 			data.through = true
 			place.Stage.Band:Hit("tom", { pitch = 0.42, gain = 1.4 })
@@ -170,10 +184,11 @@ local drum = {
 			place.Stage.Camera:Kick({ fov = 5 })
 			local fx = place.Stage.Fx
 			fx:Burst("petals", data.home * CFrame.new(0, 0, 18), { colour = BLOSSOM, size = 6 })
-			fx:Burst("impact", at.cframe.Position, { colour = PAPER, size = 5 })
-			shout(place, at, "DON!", 12, GOLD, 2.2)
+			fx:Burst("confetti", data.home * CFrame.new(0, 0, 10), { colour = PAPER, size = 3 })
+			-- Behind it and below the middle: over it stands the name of the world.
+			shout(place, at, "DON!", -20, GOLD, 2.2, 60)
 		end
-		local shake = if through then math.exp(-(since + SKIN) * 4) * math.sin(since * 40) * 0.06 else 0
+		local shake = if through then math.exp(-(since + data.skin) * 4) * math.sin(since * 40) * 0.06 else 0
 		local sway = CFrame.Angles(shake, shake, 0.03 * math.sin(beat * math.pi / 2))
 		local gone = CFrame.new(0, -4000, 0)
 		data.whole:PivotTo(if through then data.home * gone else data.home * sway)
@@ -182,7 +197,7 @@ local drum = {
 			-- They jump in turn; when it bursts, all of them fly up.
 			local jump = 5 * math.abs(math.sin(beat * math.pi + index * math.pi / 2))
 			if through then
-				local up = since + SKIN
+				local up = since + data.skin
 				jump = math.max(0, 70 * up - 60 * up * up)
 			end
 			one.thing:PivotTo(

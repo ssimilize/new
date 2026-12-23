@@ -154,6 +154,18 @@ function Feast.bolt(Shape: Any, long: number): Any
 	return Shape.slab(line, a * 0.16, { colour = 0xFFFFFF })
 end
 
+-- Paper with a flame behind it, its middle at height 0, `h` to its tips: Neon has no shade of its own, so its roundness is
+-- painted: deep at the caps, light around the flame, every second fold a little darker.
+function Feast.glow(Shape: Any, shape: Any, h: number, colour: any, light: any, folds: number?): Any
+	local rim = 0xA8281C
+	return shape:Paint(function(x, y, z)
+		local u = math.clamp(math.abs(y / h + 0.12), 0, 1)
+		local fold = math.floor((math.atan2(z, x) / (2 * pi) + 1) * (folds or 8) + 0.5) % 2
+		local warm = Shape.Colour.mix(light, colour, math.clamp(u * 1.5 - 0.1 + fold * 0.22, 0, 1))
+		return Shape.Colour.mix(warm, rim, math.clamp(u * 1.7 - 0.8, 0, 0.85))
+	end)
+end
+
 --[[
 	A lantern of paper, its middle at the origin: caps of dark wood, ribs, a tassel. -> what is lit, what is not.
 	round = true: a ball; else a long one. mark: a paw on its front.
@@ -169,9 +181,7 @@ function Feast.lantern(Shape: Any, size: number, options: any?): (Any, Any)
 		line[i + 1] = { out * (if i % 2 == 0 then 0.94 else 1.02), u * h }
 	end
 	local body = Shape.lathe(line, { sides = o.sides or 12, colour = o.colour or Feast.FLAME, open = true })
-	body:Split(function(_, y)
-		return (h * 0.45 - math.abs(y + h * 0.12)) / h
-	end, o.light or 0xFFB347)
+	Feast.glow(Shape, body, h, o.colour or Feast.FLAME, o.light or 0xFFA63E, o.sides or 12)
 	local dark = Shape.new()
 	for side = -1, 1, 2 do
 		dark:Add(
@@ -321,6 +331,24 @@ function Feast.gate(
 			high * 0.085,
 			0
 		)
+	end
+	for side = -1, 1, 2 do
+		-- A band of dark lacquer between two rims of gold: from near, a post is not just a red wall.
+		local r = thick * 0.58
+		local band = Shape.lathe({
+			{ r * 0.8, 0 },
+			{ r * 1.1, thick * 0.08 },
+			{ r * 1.1, thick * 0.3 },
+			{ r, thick * 0.34 },
+			{ r, thick * 1.5 },
+			{ r * 1.1, thick * 1.54 },
+			{ r * 1.1, thick * 1.76 },
+			{ r * 0.8, thick * 1.84 },
+		}, { sides = 8, open = true, colour = Feast.GOLD })
+		band:Paint(Feast.NIGHT, function(_, y)
+			return y > thick * 0.36 and y < thick * 1.48
+		end)
+		gate:Add(band, side * half * 1.012, high * 0.36, 0)
 	end
 	-- The beam that goes through the posts, with wedges.
 	gate:Add(

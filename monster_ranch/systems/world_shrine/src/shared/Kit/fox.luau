@@ -149,12 +149,12 @@ return Skin.matte({
 				end
 			end
 			local points = {}
-			for i = 1, 12 do
-				local a = i / 12 * 2 * pi
+			for i = 1, 9 do
+				local a = i / 9 * 2 * pi
 				points[i] = { cos(a) * 10.3, sin(a) * 10.3 - 0.6, 4.6 - 1.6 * sin(a) }
 			end
 			local rope =
-				Shape.tube(points, 1.35, { closed = true, sides = 6, smooth = 1, colour = Feast.STRAW })
+				Shape.tube(points, 1.35, { closed = true, sides = 5, smooth = 1, colour = Feast.STRAW })
 			rope:Split(function(x, y, z)
 				return sin(math.atan2(y, x) * 12 + z * 0.9) - 0.3
 			end, 0xD9A552)

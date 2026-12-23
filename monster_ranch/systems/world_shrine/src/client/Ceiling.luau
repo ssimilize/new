@@ -9,6 +9,7 @@ type Any = any
 local TAU = 2 * math.pi
 local RINGS = { { radius = 262, count = 14 }, { radius = 134, count = 5 } }
 local KOI = 4
+local GAPS = { [4] = true, [8] = true, [12] = true } -- no pond here: somebody with an umbrella looks down
 
 local BLOSSOM = Color3.fromRGB(255, 158, 196)
 local WATER = Color3.fromRGB(150, 232, 255)
@@ -18,6 +19,7 @@ local Ceiling = {}
 local function spot(place: Any, tile: Any): CFrame
 	return place:At(0, tile.angle + (place.Data.turn or 0), tile.radius, tile.dy)
 		* CFrame.Angles(0, tile.yaw, 0)
+		* CFrame.Angles(tile.lean or 0, 0, 0)
 end
 
 -- Which tile of the outer ring is over this spot.
@@ -26,7 +28,7 @@ local function nearest(place: Any, at: Vector3): number?
 	for index, tile in place.Data.tiles do
 		local off = spot(place, tile).Position - at
 		local far = off.X * off.X + off.Z * off.Z
-		if tile.outer and far < least then
+		if tile.outer and far < least and far < 80 * 80 then
 			best, least = index, far
 		end
 	end
@@ -55,17 +57,23 @@ function Ceiling.Build(place: Any)
 	place.Data.tiles = tiles
 	for ring, row in RINGS do
 		for index = 1, row.count do
+			local gap = ring == 1 and GAPS[index]
+			-- No two alike: each another size, height and lean, or they are coasters.
+			local size = 0.66 + 0.56 * ((index * 0.618 + ring * 0.3) % 1)
 			local tile: Any = {
 				angle = (index - 1) / row.count,
-				radius = row.radius,
+				radius = row.radius + (if gap then 0 else 16 * math.sin(index * 2.6)),
 				outer = ring == 1,
-				dy = (index % 3 - 1) * 6,
+				dy = 9 * math.sin(index * 4.1) - (if gap then 16 else 0),
 				yaw = index * 1.7,
+				lean = if gap then 0 else 0.1 * math.sin(index * 3.3),
 			}
-			tile.thing, tile.life = place:Put("shrine/pond", spot(place, tile), {
-				shadow = false,
-				live = { bob = 1.5, period = 9, far = 1200 },
-			})
+			tile.thing, tile.life =
+				place:Put(if gap then "shrine/umbrella" else "shrine/pond", spot(place, tile), {
+					scale = if gap then 3.6 else size,
+					shadow = false,
+					live = { bob = if gap then 5 else 1.5, period = if gap then 5 else 9, far = 1200 },
+				})
 			table.insert(tiles, tile)
 		end
 	end
