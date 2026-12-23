@@ -48,6 +48,10 @@ and `packages/Craft`; `tools/snapshot/README.md`; `design/engine-facts.md`; what
 - Lune's own `CFrame.lookAt` gives a transposed rotation: in client specs and scenes use `c.globals.CFrame.lookAt`.
 - Actions are rate-limited: `h:Advance(2)` between two calls. HUD ids are shared: begin yours with your system's name. Recipe names are shared: `<world>/<thing>`, unique over all systems.
 - After a new `src/client`, `src/server` or `src/shared`: `lune run scripts/project`, commit `default.project.json` in the same step (it is generated: on a conflict run it again).
+- **The engine is not the picture tool** (`design/engine-facts.md`, section 0, from the first plays in Studio). Neon burns out: things of the kit are dimmed by themselves, hand-made
+  parts take `Craft.Glow.colour(colour)`, and a shape that must be read (star, letter, face) has a solid body with a thin rim of Neon. A box that takes its width from its content needs content
+  with a width of its own (`c:Problems()` now says "layout: ... has no width"). Scripts may not write `LightingStyle`, maps of a SurfaceAppearance or `MeshPart.MeshContent`.
+- **A call into another system must never stop yours**: it may not be there yet. `local Eggs = kernel:Get("Eggs")`, `if Eggs and Eggs.Land then`; around a moment that pays the player, `pcall`.
 - A new sound needs its row in `tools/listen.md`; every player text needs Spanish and Portuguese in your `Text.luau`; recipes stay under 60,000 triangles a system and world.
 
 ## The bar

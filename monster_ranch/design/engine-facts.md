@@ -5,9 +5,55 @@
 - **Three hard edges:** baked meshes lose skinning (community report), a client holds only about 8 live editable meshes, and there are no custom shaders and no live synthesiser.
 - **Owner step before any of it works when published:** 13+ and ID-verified owner, plus the "Mesh / Image APIs" switch.
 - **Not proven by anyone here:** phone memory and frame time, a published live server, whether built-in files exist on phones.
+- **Proven in our own game on this PC:** section 0. Read it before you build anything that shines, hangs in the sky or sizes itself.
 
 Marks: **[D]** official docs or a Roblox staff post. **[C]** community report. **[M]** measured on this PC (Studio 0.747, Windows, 2026-11-18, an upper bound, not a phone). **[F]** seen in this PC's Roblox install today. **[U]** unverified or my own proposal.
 Docs are dated 2026-12-22 (creator-docs commit 09adc49c). Already on this PC, copy rather than rewrite: `Documents/six_sides/labs/obstacles/client_editable_budget` and `.../sound_samples_from_code` (cited as LabMesh, LabSound), `.../six_sides/design/research/03-code-only-roblox.md`, `six_sides/packages` (kit).
+
+## 0. What our own game showed in the engine (Studio on this PC, 23 Dec 2026, all [M])
+Played twice from the ranch to 2,068 m and home, through four worlds. Everything here was seen or measured, and most of it no headless test can find.
+
+### Light
+| Fact | Numbers |
+|---|---|
+| The light style belongs to the place file | `Lighting.LightingStyle` and `PrioritizeLightingQuality` cannot be written by scripts. A file without the attribute `RBX_LightingTechnologyUnifiedMigration` is migrated when it is opened: `Technology` Future becomes `LightingStyle` Realistic. `default.project.json` carries both. |
+| Neon burns | It shines about twice as bright as its colour. One star in gold: 0.8 and 1.0 of the colour = flat lemon (1, 1, 0) with a strong bloom, 0.65 yellow with a soft shine, **0.5 to 0.56 true gold without a shine**, 0.4 brown. Neon is always flat; SmoothPlastic keeps the form. `packages/Craft/Glow` dims all things of the kit; hand-made parts use `Glow.colour`. |
+| Depth of field smears a painted sky | `FarIntensity` 0.3 turns the whole skybox into a grey blur, because the sky is always the farthest thing. `blurFar` stays 0 in every look. |
+| Glass over glass | A see-through thing behind Glass is not drawn: a jar of glass needs a filling of Neon or of an opaque material. |
+
+### Painted skies
+| Fact | Numbers |
+|---|---|
+| Which way round | Looking towards -Z shows Front, -X Right, +X **Left**, +Z Back, none mirrored. **Up and Down show everything 90 degrees further round than the walls**: overhead the top edge of the picture meets the +X wall, underfoot the -X wall. Proven with a sky of compass lines; `core/tests/Skybox.spec` keeps it. |
+| Changing it | A new sky is on the screen within 0.1 s, whether the Sky instance is new or the same. Free at run time. |
+| Making it | 3.3 to 5.8 s at 3 ms a frame (Painted Forest 9.3 s): paint before the player gets there (`Stage.Ahead`). 3.6 MB each at 512. |
+| `CreateDataModelContentAsync` | 16 ms (one frame) for 128 to 512 pixels, 46 ms for 1024. Four faces: 256 = 0.8 MB, 512 = 3.2 MB, 1024 = 17 MB. |
+| Sun and moon | `SunTextureContent` is added as light: 24/255 is already white, black is nothing, mirrored. Only for white shining shapes. |
+| Haze | Any `Atmosphere.Haze` above 0 covers the painted sky with a hard line at the horizon. Density alone fades far things into the sky: density 0.2 from 260 studs = 12 % at 800, 32 % at 1,800, 55 % at 3,600. |
+
+### Interface
+| Fact | Numbers |
+|---|---|
+| A share of a box without a width is nothing | A TextScaled label of width scale 1 in a frame with `AutomaticSize` X: the frame asks the label, the label takes a share of the frame, both end at 0 and the text shrinks to its smallest size while its outline stays thick. Give the label `AutomaticSize` X and `Size` (0, 1) itself. `c:Problems()` reports such boxes. |
+| The first pictures | have a viewport of 1 x 1. |
+| A closed screen | is destroyed, its handlers run after the destruction (`Destroying` is deferred). Setting `Parent = nil` on a destroyed thing is fine, any other parent is an error. |
+
+### What scripts may not write
+`Lighting.{LightingStyle, PrioritizeLightingQuality, LightAttenuationMode, ExtendLightRangeTo120}`, every map of a `SurfaceAppearance` (`*MapContent`), `MeshPart.{MeshContent, MeshId, RenderFidelity, CollisionFidelity}`,
+the maps of a `Decal` except its colour, `MaterialVariant.{BaseMaterial, TexturePackContent}`, `Terrain.{Decoration, GrassLength, MaterialColors}`, `Workspace.AuthorityMode`. The mock engine refuses them too.
+Allowed for normal scripts at run time: `AssetService:CreateSurfaceAppearanceAsync(table)`, `CreateDecalAsync`, `CreateTextureAsync`, `CreateMeshPartAsync`, and `ColorMap` as a string.
+
+### Cost
+60 pictures a second with a team of four, the ranch and a flight through four worlds. Our scripts take 0.9 to 1.1 ms a frame; the highest peaks are a flight's course (9.4 ms), a gate (8.7), the plank (8.3), the herd (7.6), the interface (7.2).
+Studio with the game: 3.4 GB. Kit: 63 recipes = 170,698 triangles bake in 2.6 s at 12 ms slices.
+
+### Studio itself (for whoever holds the lease)
+- `python tools/playable.py play7` builds `build/studio/play7.rbxl` from the last commit. Never build over a file that is open.
+- A minimised window draws no 3D picture: captures show the interface on white. `tools/studio_behind.ps1` brings it back behind the other windows.
+- `close_place` hangs on the save question: start `tools/studio_prompt.ps1 -StudioPid <pid> -Seconds 45` in the background first. Afterwards the studio has a new id.
+- `user_mouse_input` counts y from below the top bar: y of the picture minus 58. The first action needs a position.
+- Read the log with `LogService:GetLogHistory()` in `execute_luau`, not with `get_console_output`: it is too long.
+- `ServerStorage.QABridge` and `PlayerScripts.QABridge` play the game from outside: stars, pets, screens, worlds, costs.
 
 ## 1. EditableMesh in a live game
 | Question | Answer | Mark, source |
