@@ -99,6 +99,62 @@ local All: { Dream } = {
 			sunGlow = 0.6,
 		},
 	},
+	{
+		id = "neon",
+		name = "Neon Stage",
+		craft = "foil",
+		song = "foil",
+		set = "choir",
+		ready = false,
+		sky = {
+			top = rgb(0x07061F),
+			horizon = rgb(0xB01E9C),
+			haze = rgb(0x2A1470),
+			sun = rgb(0xE8D8FF),
+			night = 1,
+		},
+		colours = {
+			base = rgb(0xFF2E9A), -- the pink of the show
+			second = rgb(0x25E7FF), -- its answer
+			third = rgb(0x8A5BFF), -- light in smoke
+			accent = rgb(0xFFD84A), -- spotlights and gold
+			ink = rgb(0x0B0826),
+		},
+		skin = {
+			paper = rgb(0x1B1450),
+			main = rgb(0xFF2E9A),
+			text = rgb(0xFFFFFF),
+			tones = {
+				paper = { 0x2C2180, 0x1A1250, 0x25E7FF, 0x0B0826, 0xFFFFFF },
+				card = { 0x3B2DA0, 0x2A1F78, 0x7A5BFF, 0x0B0826, 0xFFFFFF },
+				main = { 0xFF6DBE, 0xFF2E9A, 0xA0106A, 0x0B0826, 0xFFFFFF },
+				soft = { 0x6BF2FF, 0x25CFF0, 0x1078B0, 0x0B0826, 0x0B0826 },
+				well = { 0x0D0932, 0x150E48, 0x0B0826, 0x0B0826, 0xFFFFFF },
+				dark = { 0x2C2180, 0x1A1250, 0x0B0826, 0x0B0826, 0xFFFFFF },
+			},
+		},
+		-- Night, and yet every body can be read: the light comes from the stage, cool from above and pink in the shade.
+		light = {
+			clock = 14.8,
+			latitude = 30,
+			bright = 1.5,
+			exposure = 0,
+			contrast = 0.14,
+			colour = 0.18,
+			mirror = 0.8,
+			shade = rgb(0x8A5CD8),
+			shift = rgb(0xC9C4FF),
+			dense = 0.05,
+			offset = 0,
+			clear = 420,
+			bloom = 0.9,
+			bloomSize = 34,
+			bloomFrom = 1.05,
+			stars = 0.25,
+			sunGlow = 0,
+			sunSize = 0,
+		},
+	},
 }
 
 local List: { Dream } = {}

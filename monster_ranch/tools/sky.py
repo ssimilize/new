@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-WORLDS = ["toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon", "shrine"]
+WORLDS = ["toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon", "shrine", "neon", "comic"]
 SIDES = {"Front": 0, "Left": 90, "Back": 180, "Right": 270}  # degrees of azimuth in the middle of each
 VIEWS = [("ahead", 0, 12), ("right", 90, 12), ("behind", 180, 12), ("left", 270, 12), ("up", 30, 62), ("down", 0, -52)]
 
