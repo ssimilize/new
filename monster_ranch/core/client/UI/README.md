@@ -85,6 +85,7 @@ work by themselves. The glass lies under the HUD; `finger.Moved` counts in thumb
 ```lua
 UI.Hud:Add({ id = "jump", slot = "bottomRight", order = 1, modes = { "ranch" }, build = function() return ... end })
 UI.Hud:Mode("flight")      -- ranch flight show off; what does not belong slides out     UI.Hud.Current()
+UI.Hud:Only("opening", { "jump" })   -- nothing but these as long as somebody asks for it; nil ends it
 UI.Hud.Height({ Metres = metres, From = floor, To = next })              UI.Hud.Chain({ Value = rings })
 ```
 Slots: `topLeft top topRight left right bottomLeft bottom bottomRight`. Left-handed players get left and right swapped.

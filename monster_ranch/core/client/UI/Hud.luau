@@ -6,6 +6,7 @@
 		Hud:Aside("hatch", true)    everything steps aside as long as somebody asks for it, whatever the mode
 		Hud.Current()               the mode (Live)
 		Hud:Find("jar")             the control, for things that fly into it
+		Hud:Only("opening", { "jump" })   nothing but these, in the modes they have; nil gives the rest back
 
 	Slots: topLeft top topRight left right bottomLeft bottom bottomRight. The corner under the thumb puts its first
 	control into the corner, the second beside it, the third above. For left-handed players left and right change
@@ -48,6 +49,7 @@ local SLOTS = {
 
 local items: { [string]: any } = {}
 local aside: { [string]: boolean } = {}
+local only: { [string]: { string } } = {}
 local layer: any = nil
 local arrange: () -> ()
 
@@ -57,6 +59,11 @@ function Hud.scale(size: Vector2): number
 end
 
 local function visible(item: any, mode: string): boolean
+	for _, ids in only do
+		if not table.find(ids, item.id) then
+			return false
+		end
+	end
 	return mode ~= "off" and next(aside) == nil and (item.modes == nil or table.find(item.modes, mode) ~= nil)
 end
 
@@ -231,6 +238,13 @@ function Hud.Aside(_, who: string, on: boolean)
 	local before = next(aside) ~= nil
 	aside[who] = if on then true else nil
 	if (next(aside) ~= nil) ~= before then
+		refresh()
+	end
+end
+
+function Hud.Only(_, who: string, ids: { string }?)
+	if only[who] ~= ids then
+		only[who] = ids
 		refresh()
 	end
 end
@@ -442,6 +456,7 @@ function Hud.reset()
 		end
 	end
 	table.clear(items)
+	table.clear(only)
 	layer = nil
 	Hud.Now("ranch")
 end
