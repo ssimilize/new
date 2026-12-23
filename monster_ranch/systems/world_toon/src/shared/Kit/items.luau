@@ -24,7 +24,7 @@ return {
 		-- The body is light, the ink and the face are not.
 		face:Hull(0.11, Ink.INK, { of = star, uneven = 0.3, below = 0.3 })
 		face:Hull(0.22, 0xFFFFFF, { of = star, uneven = 0, below = 0 })
-		return { make.Craft.piece(star, "Neon", { light = true }), make.Craft.piece(face, "SmoothPlastic") }
+		return { make.Craft.lamp(star), make.Craft.piece(face, "SmoothPlastic") }
 	end,
 
 	-- A hoop as big as a door: 8 studs across, striped like a circus ring, three little stars on it.

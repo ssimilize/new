@@ -104,7 +104,7 @@ local function lean(shape: any): any
 	return shape
 end
 
-local function dough(mood: string): any
+local function dough(mood: string?): any
 	return function(make)
 		local Shape = make.Shape
 		local bag = Shape.lathe({
@@ -119,7 +119,7 @@ local function dough(mood: string): any
 			{ 26, 96 },
 			{ 0, 100 },
 		}, {
-			sides = 30,
+			sides = 48,
 			open = true,
 			soft = 180,
 			colour = Goo.PINK,
@@ -135,19 +135,25 @@ local function dough(mood: string): any
 		end)
 		bag:Calm(0.9)
 		bag:Turn(-90, 0, 0) -- its roof is the front now
-		Goo.look(bag, bag, Shape, {
-			y = 4,
-			apart = 17,
-			size = if mood == "sleep" then 15 else 14,
+		if not mood then
+			return { make.Craft.piece(lean(bag:Turn(90, 0, 0)), "SmoothPlastic") }
+		end
+		local sleeps = mood == "sleep"
+		local face = Goo.look(bag, Shape.new(), Shape, {
+			round = 36,
+			-- Awake it is smaller: the roof is nearer to the lens by then.
+			y = if sleeps then 4 else 21,
+			apart = if sleeps then 17 else 10,
+			size = if sleeps then 15 else 8,
 			mood = mood,
 			white = true,
-			wide = if mood == "sleep" then 13 else 18,
-			low = 1.15,
+			wide = if sleeps then 13 else 10,
+			low = if sleeps then 1.15 else 0.75,
 			lift = 2,
 			cheek = Goo.CHEEK,
 		})
-		bag:Turn(90, 0, 0)
-		local pieces = { make.Craft.piece(lean(bag), "SmoothPlastic") }
+		face:Turn(90, 0, 0)
+		local pieces = { make.Craft.piece(lean(face), "SmoothPlastic") }
 		if mood ~= "sleep" then
 			pieces[2] = make.Craft.piece(lean(cracks(Shape, 45, 0xFFF0B0)), "Neon", { light = true })
 		end
@@ -458,7 +464,8 @@ return {
 		end,
 	},
 	-- The one in the way, pushed up by a head: a bag open below, 100 up, seen from inside. Thin goo is lighter: it glows at the top.
-	["jelly/dough"] = { landmark = true, make = dough("sleep") },
+	["jelly/dough"] = { landmark = true, make = dough() },
+	["jelly/dough_nap"] = { landmark = true, make = dough("sleep") },
 	["jelly/dough_wide"] = { landmark = true, make = dough("oh") },
 	-- One of them has a face and sleeps, nose down; what hangs from its mouth is not goo.
 	["jelly/ceil_nap"] = {

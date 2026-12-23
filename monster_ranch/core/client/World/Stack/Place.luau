@@ -18,7 +18,7 @@
 		place:Around(radius, count, fn)   fn(cframe at the floor, index, angle in turns)
 		place:Put(name, cframe, { scale, colour, shadow, live }) -> thing    a Kit thing; live = movements of World.Life;
 		                         above 100 studs it throws no shadow unless shadow = true
-		place:Dough(asleep, awake, cframe, options)   the piece of a floor that gives way to a head: Dough.luau
+		place:Dough({ bag, asleep, awake }, cframe)   the piece of a floor that gives way to a head: Dough.luau
 		place:Few(count)         fewer on weak phones                     place:Breathe()  between two steps of long work; Put does it
 		place:Own(fn)            runs when this layer goes
 		place:Drop(thing)        earlier than its layer           place:Swap(thing, name)   another recipe in its place
@@ -201,8 +201,8 @@ function Place:Swap(thing: Any, name: string): Any
 	return thing
 end
 
-function Place:Dough(asleep: string, awake: string, cframe: CFrame, options: Any?): Any
-	return Dough.new(self, asleep, awake, cframe, options)
+function Place:Dough(names: any, cframe: CFrame): Any
+	return Dough.new(self, names, cframe)
 end
 
 function Place:Moves(thing: Any): Any

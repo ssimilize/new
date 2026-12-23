@@ -32,27 +32,43 @@ function Goo.disc(Shape: Any, width: number, height: number, colour: any, points
 end
 
 -- A line through points { x, y }, flat, facing +z.
-function Goo.line(Shape: Any, points: { { number } }, thick: number, colour: any?): Any
+function Goo.line(Shape: Any, points: { { number } }, thick: number, colour: any?, fine: boolean?): Any
 	local list = {}
 	for i, p in points do
 		list[i] = { p[1], p[2], p[3] or 0 }
 	end
 	return Shape.tube(list, function(share)
 		return thick * (0.55 + 0.45 * math.sin(share * math.pi))
-	end, { sides = 3, smooth = 2, colour = colour or Goo.INK, soft = 180 })
+	end, {
+		sides = if fine then 6 else 3,
+		smooth = if fine then 4 else 2,
+		colour = colour or Goo.INK,
+		soft = 180,
+	})
 		:Calm(0.95)
 		:Minor()
 end
 
 -- A round wet eye with two lights in it.
-function Goo.eye(Shape: Any, size: number, white: boolean?): Any
+function Goo.eye(Shape: Any, size: number, white: boolean?, round: number?): Any
 	local out = Shape.new()
+	local fine = round or 14
 	if white then
-		out:Add(Goo.disc(Shape, size * 1.55, size * 1.75, 0xFFFFFF, 14))
+		out:Add(Goo.disc(Shape, size * 1.55, size * 1.75, 0xFFFFFF, fine))
 	end
-	out:Add(Goo.disc(Shape, size, size * 1.2, Goo.INK, 14), 0, 0, size * 0.05)
-	out:Add(Goo.disc(Shape, size * 0.36, size * 0.4, 0xFFFFFF, 8), -size * 0.16, size * 0.24, size * 0.1)
-	out:Add(Goo.disc(Shape, size * 0.16, size * 0.16, 0xFFFFFF, 6), size * 0.2, -size * 0.24, size * 0.1)
+	out:Add(Goo.disc(Shape, size, size * 1.2, Goo.INK, fine), 0, 0, size * 0.05)
+	out:Add(
+		Goo.disc(Shape, size * 0.36, size * 0.4, 0xFFFFFF, round or 8),
+		-size * 0.16,
+		size * 0.24,
+		size * 0.1
+	)
+	out:Add(
+		Goo.disc(Shape, size * 0.16, size * 0.16, 0xFFFFFF, if round then 20 else 6),
+		size * 0.2,
+		-size * 0.24,
+		size * 0.1
+	)
 	return out:Minor()
 end
 
@@ -86,7 +102,7 @@ function Goo.on(body: Any, thing: Any, x: number, y: number, into: Any, lift: nu
 	return into
 end
 
--- mood: "smile", "laugh", "sleep", "oh"; white = true gives whites to the eyes.
+-- mood: "smile", "laugh", "sleep", "oh"; white = true gives whites to the eyes; round = 36 for what comes near the lens.
 function Goo.look(body: Any, into: Any, Shape: Any, o: Any): Any
 	local x, y, apart, size = o.x or 0, o.y, o.apart, o.size
 	local lift = o.lift or size * 0.12
@@ -97,13 +113,14 @@ function Goo.look(body: Any, into: Any, Shape: Any, o: Any): Any
 				{ -size * 0.28, -size * 0.24 },
 				{ size * 0.28, -size * 0.24 },
 				{ size * 0.62, size * 0.1 },
-			}, size * 0.12)
-			else Goo.eye(Shape, size, o.white)
+			}, size * 0.12, nil, o.round ~= nil)
+			else Goo.eye(Shape, size, o.white, o.round)
 		Goo.on(body, eye, x + side * apart, y, into, lift)
 		if o.cheeks ~= false then
+			local cheek = Goo.disc(Shape, size * 0.95, size * 0.55, o.cheek or Goo.CHEEK, o.round or 8)
 			Goo.on(
 				body,
-				Goo.disc(Shape, size * 0.95, size * 0.55, o.cheek or Goo.CHEEK, 8):Minor(),
+				if o.round then cheek:Plain("ball") else cheek:Minor(),
 				x + side * apart * 1.62,
 				y - size * 0.95,
 				into,
@@ -118,7 +135,7 @@ function Goo.look(body: Any, into: Any, Shape: Any, o: Any): Any
 	elseif o.mood == "oh" then
 		Goo.on(
 			body,
-			Goo.disc(Shape, wide * 0.7, wide * 0.95, Goo.INK, 10):Minor(),
+			Goo.disc(Shape, wide * 0.7, wide * 0.95, Goo.INK, o.round or 10):Minor(),
 			x,
 			low - wide * 0.4,
 			into,
@@ -132,7 +149,7 @@ function Goo.look(body: Any, into: Any, Shape: Any, o: Any): Any
 				{ -wide * 0.2, -wide * 0.24 },
 				{ wide * 0.2, -wide * 0.24 },
 				{ wide * 0.5, 0 },
-			}, size * 0.11),
+			}, size * 0.11, nil, o.round ~= nil),
 			x,
 			low,
 			into,

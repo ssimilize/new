@@ -41,7 +41,10 @@ local function lay(place: Any)
 	local at = Vector3.new(data.gate.X, place.Floor, data.gate.Z)
 	-- The way goes round the tower: along here it leaves.
 	local along = Vector3.new(at.Z, 0, -at.X)
-	data.dough = place:Dough("toon/dough", "toon/dough_wide", CFrame.lookAt(at, at + along))
+	data.dough = place:Dough(
+		{ bag = "toon/dough", asleep = "toon/dough_nap", awake = "toon/dough_wide" },
+		CFrame.lookAt(at, at + along)
+	)
 end
 
 function Ceiling.Build(place: Any)

@@ -38,13 +38,14 @@ end
 function Ink.eye(Shape: Any, size: number, options: any?): Any
 	local o = options or {}
 	local look = o.look or { 0, 0 }
-	local out = Ink.disc(Shape, size, size * 1.25, Ink.INK, 16)
-	out:Add(Ink.disc(Shape, size * 0.84, size * 1.08, o.white or 0xFFFFFF, 16), 0, 0, size * 0.03)
+	local fine = o.points -- for what comes near the lens
+	local out = Ink.disc(Shape, size, size * 1.25, Ink.INK, fine or 16)
+	out:Add(Ink.disc(Shape, size * 0.84, size * 1.08, o.white or 0xFFFFFF, fine or 16), 0, 0, size * 0.03)
 	if o.pupil ~= false then
 		local x, y = look[1] * size * 0.16, look[2] * size * 0.24
-		out:Add(Ink.disc(Shape, size * 0.46, size * 0.62, Ink.INK, 12), x, y, size * 0.06)
+		out:Add(Ink.disc(Shape, size * 0.46, size * 0.62, Ink.INK, fine or 12), x, y, size * 0.06)
 		out:Add(
-			Ink.disc(Shape, size * 0.17, size * 0.2, 0xFFFFFF, 7),
+			Ink.disc(Shape, size * 0.17, size * 0.2, 0xFFFFFF, if fine then 20 else 7),
 			x + size * 0.08,
 			y + size * 0.14,
 			size * 0.09
@@ -98,7 +99,7 @@ function Ink.mouth(Shape: Any, width: number, tall: number, options: any?): Any
 	local function bowl(w: number, h: number, colour: any, z: number, into: Any)
 		local shape = Shape.new()
 		local middle = shape:Vertex(0, -h * 0.4, z)
-		local count = 12
+		local count = o.points or 12
 		for i = 0, count do
 			local a = math.pi + math.pi * i / count
 			shape:Vertex(math.cos(a) * w / 2, math.sin(a) * h, z)
@@ -112,7 +113,7 @@ function Ink.mouth(Shape: Any, width: number, tall: number, options: any?): Any
 	local out = Shape.new()
 	bowl(width * 1.12, tall * 1.1, Ink.INK, 0, out)
 	bowl(width * 0.94, tall * 0.92, o.deep or 0x8E1F3C, width * 0.02, out)
-	local tongue = Ink.disc(Shape, width * 0.5, tall * 0.5, o.tongue or 0xFF7F96, 10)
+	local tongue = Ink.disc(Shape, width * 0.5, tall * 0.5, o.tongue or 0xFF7F96, o.points or 10)
 	out:Add(tongue, 0, -tall * 0.64, width * 0.04)
 	if o.teeth then
 		out:Add(

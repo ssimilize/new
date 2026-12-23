@@ -211,6 +211,7 @@ return {
 	Ceiling = Ceiling.Build,
 	Gate = Ceiling.Gate,
 	Burst = Ceiling.Burst,
+	Lid = true,
 	FloorStep = Ceiling.Step,
 
 	Build = function(place: Any)

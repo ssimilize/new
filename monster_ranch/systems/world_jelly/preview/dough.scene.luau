@@ -1,7 +1,14 @@
 -- The lids that give way to a head, seen from inside as the flyer does. python tools/shot.py world_jelly/dough --strip 3
 return function(s)
 	local Kit = s.Core.World.Kit
-	local names = { "jelly/dough", "jelly/dough_wide", "toon/dough", "toon/dough_wide" }
+	local names = {
+		"jelly/dough",
+		"jelly/dough_nap",
+		"jelly/dough_wide",
+		"toon/dough",
+		"toon/dough_nap",
+		"toon/dough_wide",
+	}
 	Kit:Ready(names, 100)
 	for index, name in names do
 		local at = Vector3.new(index * 400, 300, 0)

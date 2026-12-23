@@ -22,7 +22,7 @@ return {
 		)
 		face:Hull(0.13, Goo.PINK, { of = star, uneven = 0, below = 0 })
 		face:Hull(0.25, 0xFFFFFF, { of = star, uneven = 0, below = 0 })
-		return { make.Craft.piece(star, "Neon", { light = true }), make.Craft.piece(face, "SmoothPlastic") }
+		return { make.Craft.lamp(star), make.Craft.piece(face, "SmoothPlastic") }
 	end,
 
 	-- A hoop of gummy with sugar on it, 8 studs across.

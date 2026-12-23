@@ -39,7 +39,7 @@ return function(t)
 			stand(gate - 1.2, 2)
 			local data = Stack._rows[PLACE].place.Data
 			local dough = data.dough
-			expect(dough.Thing.Name).toBe("jelly/dough")
+			expect(dough.Face.Name).toBe("jelly/dough_nap")
 			local tiles = #data.tiles
 			local least, talls, asleep = math.huge, {}, nil
 			local lens = way:Up(gate).Position.Y - 14.5
@@ -49,7 +49,7 @@ return function(t)
 				local tall = dough._life._row.stretch.Y * 100
 				least = math.min(least, Stack._rows[PLACE].place.Floor + tall - lens)
 				table.insert(talls, tall)
-				if dough.Thing.Name == "jelly/dough_wide" then
+				if dough.Face.Name == "jelly/dough_wide" then
 					asleep = asleep or clock
 				end
 			end)

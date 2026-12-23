@@ -90,12 +90,11 @@ local function lean(shape: any): any
 	return shape
 end
 
-local function dough(awake: boolean): any
+local function dough(awake: boolean?): any
 	return function(make)
 		local Shape = make.Shape
 		local bag = Shape.lathe({
-			{ 60, 2 },
-			{ 63, -7 },
+			{ 62, -4 },
 			{ 55, -13 },
 			{ 49, -4 },
 			{ 50, 14 },
@@ -107,7 +106,7 @@ local function dough(awake: boolean): any
 			{ 18, 98 },
 			{ 0, 100 },
 		}, {
-			sides = 22,
+			sides = 34,
 			open = true,
 			soft = 180,
 			colour = 0xFFFFFF,
@@ -124,20 +123,26 @@ local function dough(awake: boolean): any
 		end)
 		bag:Calm(0.9)
 		bag:Turn(-90, 0, 0) -- its roof is the front now
-		for _, side in { -1, 1 } do
-			local eye = if awake
-				then Ink.eye(Shape, 17)
-				else Ink.line(Shape, { { -8, 2 }, { -3, -2.4 }, { 3, -2.4 }, { 8, 2 } }, 1.8)
-			Ink.on(bag, eye, side * 16, 4, bag, 2)
-			Ink.on(bag, Ink.disc(Shape, 11, 7, Ink.CHEEK, 10):Minor(), side * 25, -10, bag, 2)
+		if awake == nil then
+			return { make.Craft.piece(lean(bag:Turn(90, 0, 0)), "SmoothPlastic") }
 		end
-		if awake then
-			Ink.on(bag, Ink.disc(Shape, 9, 13, Ink.INK, 12):Minor(), 0, -17, bag, 2)
+		local face = Shape.new()
+		if awake then -- smaller: the roof is nearer to the lens by then
+			for _, side in { -1, 1 } do
+				Ink.on(bag, Ink.eye(Shape, 9.5, { points = 32 }), side * 9.5, 20, face, 2)
+				Ink.on(bag, Ink.disc(Shape, 6, 4, Ink.CHEEK, 32):Plain("ball"), side * 16, 12, face, 2)
+			end
+			Ink.on(bag, Ink.disc(Shape, 5, 7, Ink.INK, 32):Minor(), 0, 11, face, 2)
 		else
-			Ink.on(bag, Ink.mouth(Shape, 12, 12), 0, -10, bag, 2)
+			for _, side in { -1, 1 } do
+				local lid = Ink.line(Shape, { { -8, 2 }, { -3, -2.4 }, { 3, -2.4 }, { 8, 2 } }, 1.8)
+				Ink.on(bag, lid, side * 16, 4, face, 2)
+				Ink.on(bag, Ink.disc(Shape, 11, 7, Ink.CHEEK, 32):Plain("ball"), side * 25, -10, face, 2)
+			end
+			Ink.on(bag, Ink.mouth(Shape, 12, 12, { points = 32 }), 0, -10, face, 2)
 		end
-		bag:Turn(90, 0, 0)
-		local pieces = { make.Craft.piece(lean(bag), "SmoothPlastic") }
+		face:Turn(90, 0, 0)
+		local pieces = { make.Craft.piece(lean(face), "SmoothPlastic") }
 		if awake then
 			pieces[2] = make.Craft.piece(lean(cracks(Shape, 46, 0xFFF0B0)), "Neon", { light = true })
 		end
@@ -577,7 +582,8 @@ return {
 		end,
 	},
 	-- The one in the way, pushed up by a head: a cloud open below, 100 up, seen from inside. It gets thinner, light comes in.
-	["toon/dough"] = { landmark = true, make = dough(false) },
+	["toon/dough"] = { landmark = true, make = dough() },
+	["toon/dough_nap"] = { landmark = true, make = dough(false) },
 	["toon/dough_wide"] = { landmark = true, make = dough(true) },
 	-- One of them has a face and sleeps; its nose points down.
 	["toon/ceil_nap"] = {

@@ -178,6 +178,7 @@ return {
 	Ceiling = Ceiling.Build,
 	Gate = Ceiling.Gate,
 	Burst = Ceiling.Burst,
+	Lid = true,
 	FloorStep = function(place: Any, beat: number)
 		if place.Place == 1 then
 			Meadow.Step(place, beat)
