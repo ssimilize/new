@@ -3,6 +3,7 @@
 	Small: little things that hang and sit on heads. Shapes around their own middle; place them with Shape:Add(shape, CFrame).
 
 		Small.ball(w, r, colour, { sides = 14, rows = 8, flat = 1 (its height), front = 1 })
+		Small.bead(w, r, colour, { sides = 7, rows = 4, flat = 1 })      a round one with as few triangles as can be
 		Small.bell(w, r, colour)      a round bell with its band, a hole and a slit, hanging down from the origin
 		Small.ring(w, r, thick, colour, { sides = 20, high = 1, around = 7, half = false })      a round ring around Y
 		Small.disc(w, rows, colour, sides)      turned around Z, looking to -Z: rows of { z, radius } from behind to
@@ -13,6 +14,7 @@
 		Small.smooth(points, steps) -> outline      a soft closed line through a few points; { x, y, true } stays a corner
 		Small.at(w, offset, turn) -> { on, at, bind, home }      for w:Put: a place counted from the middle of the head, so that
 		      what is painted on the shape is painted in its own space
+		Small.on(w, frame, bind) -> { ... }      the same for a place in the space of the bind pose, on a bone of a chain
 ]]
 
 local Small = {}
@@ -33,6 +35,44 @@ function Small.ball(w: any, r: number, colour: any, options: any?): any
 		bottom = false,
 		top = false,
 	})
+end
+
+function Small.bead(w: any, r: number, colour: any, options: any?): any
+	local o = options or {}
+	local sides, rows, flat = if w.far then 5 else o.sides or 7, if w.far then 3 else o.rows or 4, o.flat or 1
+	local shape = w.Shape.new()
+	local owner = shape:Part("ball")
+	local low, high = shape:Vertex(0, -r * flat, 0), shape:Vertex(0, r * flat, 0)
+	local rings = {}
+	for k = 1, rows - 1 do
+		local e = math.pi * (k / rows - 0.5)
+		rings[k] = {}
+		for i = 1, sides do
+			local a = math.pi * 2 * (i + (k % 2) * 0.5) / sides
+			rings[k][i] = shape:Vertex(
+				math.cos(a) * math.cos(e) * r,
+				math.sin(e) * r * flat,
+				math.sin(a) * math.cos(e) * r
+			)
+		end
+	end
+	for i = 1, sides do
+		local n = i % sides + 1
+		shape:Triangle(low, rings[1][i], rings[1][n], colour, -1, owner)
+		shape:Triangle(high, rings[rows - 1][n], rings[rows - 1][i], colour, -1, owner)
+		for k = 1, rows - 2 do
+			local a, b = rings[k], rings[k + 1]
+			if k % 2 == 1 then
+				shape:Triangle(a[i], b[n], a[n], colour, -1, owner)
+				shape:Triangle(a[i], b[i], b[n], colour, -1, owner)
+			else
+				shape:Triangle(a[i], b[i], a[n], colour, -1, owner)
+				shape:Triangle(a[n], b[i], b[n], colour, -1, owner)
+			end
+		end
+	end
+	shape:Touch()
+	return shape:Outward() or shape
 end
 
 function Small.bell(w: any, r: number, colour: number): any
@@ -196,6 +236,10 @@ end
 function Small.at(w: any, offset: Vector3, turn: CFrame?): any
 	local place = CFrame.new(w.M.head + offset) * (turn or CFrame.identity)
 	return { on = "neck", at = w.Figure.bind("neck"):Inverse() * place, bind = "neck", home = "neck" }
+end
+
+function Small.on(w: any, frame: CFrame, bind: any): any
+	return { on = "neck", at = w.Figure.bind("neck"):Inverse() * frame, bind = bind, home = "neck" }
 end
 
 return Small

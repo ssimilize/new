@@ -158,7 +158,7 @@ for _, path in paths do
 		for _, two in pairs_ do
 			local w = Wear.new(Looks.storm.colours)
 			w:Make(piece(two[1]), Looks.storm, piece(two[2]))
-			Wear.Head.make(w)
+			Wear.Head.make(w, { ears = false }) -- an ear that is seen is no bald spot; the skin behind it is looked at
 			local rows = {}
 			for _, group in w:Finish().groups do
 				if group.ink then

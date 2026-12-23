@@ -4,7 +4,7 @@
 
 		Tube.make(w, { path = { Vector3 }, wide = r | { r ... }, sides = 12, rings = 14, colour = 0x | fn(t) -> 0x,
 		               flat = 1 (how high it is across `up`), up = Vector3, blunt = false (its far end is closed round),
-		               ridge = fn(t) -> factor }) -> Shape, tube
+		               ridge = fn(t) -> factor, round = fn(t, angle) -> factor }) -> Shape, tube
 		tube.at(t) -> CFrame, radius       a place on it: Y along the way, for rings around it
 ]]
 
@@ -43,7 +43,8 @@ function Tube.make(w: any, o: any): (any, any)
 		table.insert(first, #shape.x + 1)
 		for s = 0, sides - 1 do
 			local a = math.pi * 2 * s / sides
-			local p = frame:PointToWorldSpace(Vector3.new(math.cos(a) * r, 0, math.sin(a) * r * flat))
+			local own = if o.round then r * o.round(t, a) else r
+			local p = frame:PointToWorldSpace(Vector3.new(math.cos(a) * own, 0, math.sin(a) * own * flat))
 			local id = shape:Vertex(p.X, p.Y, p.Z)
 			pp[id], qq[id], hh[id] = t, math.cos(a), math.sin(a)
 		end

@@ -1,0 +1,118 @@
+--!native
+-- A big round afro: soft bumps all around, light on the crown, two tiny curls before the ears.
+local V = Vector3.new
+local Build = script.Parent.Parent.Parent.Build
+local Mane = require(Build.Mane)
+local Puff = require(Build.Puff)
+local Shell = require(Build.Shell)
+local Tube = require(Build.Tube)
+
+-- Clean over the forehead, down before the ears, around the neck.
+local LINE = Shell.line({
+	{ 0, 0.8 },
+	{ 30, 0.74 },
+	{ 52, 0.5 },
+	{ 66, 0.05 },
+	{ 76, -0.42 },
+	{ 92, -0.72 },
+	{ 120, -0.84 },
+	{ 180, -0.86 },
+})
+
+local MIDDLE = V(0, 0.52, 0.22)
+
+local function look(w: any): any
+	local c = w.colours
+	return {
+		colour = c.hair,
+		lit = c.tip,
+		deep = w.Colour.mix(c.hair, 0x140608, 0.42),
+		high = 0.52,
+		low = -0.32,
+		middle = MIDDLE,
+	}
+end
+
+return {
+	id = "cloudcrown",
+	slot = "hair",
+	name = "Cloud Crown",
+	tier = 2,
+	channels = { "hair", "tip" },
+	line = { front = 0.78, side = 0.16, shade = 0.12 },
+	cap = { back = -0.6, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
+	back = function(w, hair)
+		hair.ring = false
+		local o = look(w)
+		o.name = "crown"
+		o.balls = Puff.around(66, {
+			r = 1,
+			size = 0.47,
+			vary = 0.12,
+			flat = { 1.5, 1.14, 1.26 },
+			middle = MIDDLE,
+			-- Nothing before the face.
+			keep = function(way)
+				return (way.Z > -0.4 or way.Y > 0.4) and (way.Z > 0.1 or way.Y > -0.35)
+			end,
+		})
+		o.form = Puff.egg(MIDDLE, 1.72, 1.36, 1.5)
+		o.line = LINE
+		o.step, o.back, o.rows, o.soft = 9, 14, 7, 0.45
+		Puff.head(w, hair, o)
+	end,
+	front = function(w, hair)
+		Mane.begin(w, hair, {})
+		local o = look(w)
+		local head = w.M.head
+		-- The row of curls over the forehead: one closed edge that sinks into the crown.
+		o.balls = {}
+		for i = -4, 4 do
+			local p = w.Hair.at(i * 13, 60 - 1.1 * i * i, 0.06 - 0.012 * math.abs(i)) - head
+			table.insert(o.balls, { p.X, p.Y, p.Z, 0.29 - 0.025 * math.abs(i) })
+		end
+		o.name, o.line, o.ticks = "fringe", LINE, false
+		o.from, o.to, o.top, o.fade = -60, 60, 70, 24
+		o.step, o.rows, o.high = 6, 6, 2
+		Puff.head(w, hair, o)
+		-- And a row of bumps over it, for the backs of others; under the crown they lie inside.
+		local row = look(w)
+		row.balls, row.form, row.name = {}, false, "row"
+		for i = -3, 3 do
+			local p = w.Hair.at(i * 21, 66 - 1.5 * i * i, 0.16) - head
+			table.insert(row.balls, { p.X, p.Y, p.Z, 0.34 + 0.02 * math.sin(i * 2) })
+		end
+		row.at, row.middle, row.high = Vector3.zero, Vector3.new(0, 0.1, 0.3), 0.6
+		Puff.free(w, hair, row)
+		for s = -1, 1, 2 do
+			-- A tiny open curl on the temple.
+			local path = {}
+			for i = 0, 9 do
+				local a = math.rad(100 - i * 42)
+				local r = 0.2 * (1 - i / 13)
+				path[i + 1] = { (63 + math.cos(a) * r * 55) * s, -34 + math.sin(a) * r * 55 - i * 0.6, 0.035 }
+			end
+			local places = {}
+			for i, p in path do
+				places[i] = w.Hair.at(p[1], p[2], p[3])
+			end
+			w:Put(
+				Tube.make(w, {
+					path = places,
+					wide = { 0.04, 0.05, 0.045, 0.02 },
+					sides = 5,
+					rings = 14,
+					colour = w.colours.hair,
+				}),
+				{
+					name = "curl",
+					bind = "neck",
+					home = "neck",
+					finish = hair.finish,
+					line = 0.012,
+					tones = false,
+				}
+			)
+		end
+	end,
+}

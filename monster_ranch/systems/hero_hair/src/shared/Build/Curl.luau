@@ -10,6 +10,10 @@
 			shade = fn(before)|0x, deep = 0.1 (from -1 all lit to 1 all dark), lines = { across -1..1 ... }, line = 0x, glow = 0x (a
 			stroke of light), dark = 0 (the first share of the way lies in the shade of others)
 		}) -> chain
+		Curl.roll(hair, { turn, height, lift = 0, r = 0.27 (of the roll), wide = 0.2, thick = 0.4 (of its width), turns = 1.0, lean =
+			degrees it is turned around its way out, drift = 0.1 (its end moves aside), reach = 0 (first so far
+			out), small = 0.5 (how much tighter it gets), long = 1 (stretched down the head), rings = 12, ... as put })
+			      a broad band of hair that comes out of the head and rolls over and in: from the side a C, from the front a band
 		Curl.helix(path, { r = radius | { ... }, turns, from = degrees, hand = 1, steps = 8 a turn }) -> path      a coil around a curve
 ]]
 
@@ -143,6 +147,42 @@ function Curl.put(hair: any, o: any): any
 		far = o.far,
 	})
 	return bind
+end
+
+function Curl.roll(hair: any, o: any): any
+	local w = hair.w
+	local a, e = math.rad(o.turn), math.rad(o.height)
+	local out = Vector3.new(sin(a) * cos(e), sin(e), -cos(a) * cos(e))
+	local foot = w.Hair.at(o.turn, o.height, o.lift or 0)
+	-- Down the head; on the crown away from its middle.
+	local down = Vector3.new(0, -1, 0)
+	down = down - out * down:Dot(out)
+	down = if down.Magnitude > 0.05 then down.Unit else Vector3.new(sin(a), 0, -cos(a))
+	local lean = math.rad(o.lean or 0)
+	down = CFrame.fromAxisAngle(out, lean):VectorToWorldSpace(down)
+	local side = out:Cross(down)
+	local r, turns = o.r or 0.27, o.turns or 1
+	local many = 14
+	local path = {}
+	local from = math.rad(-74)
+	local function at(f: number, size: number): Vector3
+		return down * (-cos(f) * size * (o.long or 1)) + out * (sin(f) * size)
+	end
+	local middle = foot - at(from, r)
+	for i = 0, many do
+		local t = i / many
+		path[i + 1] = middle
+			+ at(from + math.pi * 2 * turns * t, r * (1 - 0.5 * t * t))
+			+ side * ((o.drift or 0.1) * t * t)
+	end
+	local way = (path[2] - path[1]).Unit
+	local own = table.clone(o)
+	local wide = o.wide or 0.2
+	own.path = path
+	own.wide = if type(wide) == "table" then wide else { wide * 0.7, wide, wide, wide * 0.95, wide * 0.7 }
+	own.flat, own.up = o.thick or 0.4, way:Cross(side)
+	own.sides, own.rings = o.sides or 6, o.rings or 12
+	return Curl.put(hair, own)
 end
 
 return Curl
