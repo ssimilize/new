@@ -29,6 +29,7 @@ local Content = game:GetService("ReplicatedStorage").Content
 
 local Laws = require(Content.Laws)
 local Sky = require(Content.Sky)
+local SkyRules = require(Content.SkyRules)
 
 type Any = any
 
@@ -38,17 +39,10 @@ local DARK = 100 -- studs over the ranch: what floats higher throws no shadow un
 local Place = {}
 Place.__index = Place
 
--- A zone of the Deep Sky is a known world in turned colours.
-local tints: { [number]: Color3 } = {}
+-- A zone of the Deep Sky is a known world under a sky rule: everything in it wears the colour of the rule.
 function Place.tint(number: number): Color3?
-	local zone = Laws.zone(number)
-	if zone == 0 then
-		return nil
-	end
-	if not tints[zone] then
-		tints[zone] = Color3.fromHSV((0.55 + zone * 0.17) % 1, 0.42, 1)
-	end
-	return tints[zone]
+	local rule = SkyRules.ofZone(Laws.zone(number))
+	return if rule then rule.tint else nil
 end
 
 function Place.new(stack: Any, number: number, world: Any): Any

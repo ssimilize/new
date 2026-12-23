@@ -128,7 +128,7 @@ function Light:_base(): any
 	end
 	local now = {}
 	for key, value in to do
-		if key ~= "id" and key ~= "paint" then
+		if key ~= "id" and key ~= "paint" and key ~= "rule" then
 			now[key] = mix(from[key], value, u)
 		end
 	end
@@ -221,7 +221,6 @@ function Light:_apply(look: any)
 	local level = self._level or 2
 	local rich = level > 1
 	self:_write(Lighting, {
-		LightingStyle = (Enum :: any).LightingStyle[if rich then "Realistic" else "Soft"],
 		GlobalShadows = rich,
 		ShadowSoftness = look.soft,
 		ClockTime = look.clock,

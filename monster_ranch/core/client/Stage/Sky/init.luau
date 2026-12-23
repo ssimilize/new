@@ -1,6 +1,6 @@
 --[[
 	Sky: what is behind everything. Every world has a sky of its own, painted by the client while the game runs
-	(Painters/<world>.luau on a Canvas) and shown as the skybox, and a sun with a face (Suns, Sun) that stands where the
+	(Painters/<world>.luau on a Canvas; in the Deep Sky Signs.luau adds its rule) and shown as the skybox, and a sun with a face (Suns, Sun) that stands where the
 	light comes from.
 
 		local sky = Sky.new(steps, beat)
@@ -26,6 +26,7 @@ local Picture = require(script.Parent.Picture)
 local Brushes = require(script.Brushes)
 local Canvas = require(script.Canvas)
 local Pen = require(script.Pen)
+local Signs = require(script.Signs)
 local Sun = require(script.Sun)
 local Suns = require(script.Suns)
 
@@ -55,6 +56,9 @@ function Sky.Paint(look: any, side: number, pause: (() -> ())?): any
 		painter.Paint(canvas, look, rng)
 	else
 		Brushes.air(canvas, look, rng)
+	end
+	if look.rule then -- a zone of the Deep Sky
+		Signs[look.rule].Paint(canvas, look, rng)
 	end
 	return canvas
 end

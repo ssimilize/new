@@ -17,11 +17,14 @@
 	  clouds, cloudColour                          drift               share of the slow day (0 = the sun stands still)
 	  grain, vignette                              the old film
 
-	Looks.deep(look, zone) is the same place higher up: colours turned further with every zone, darker, starry.
+	Looks.deep(look, zone) is the same place high up in the Deep Sky, under the rule of that zone (content/SkyRules): the
+	rule decides about air, light and shadows, the world about shapes. look.rule = its id, for Sky/Signs.
 	Looks.Changes are laid over any look with Light:Push(name): only the numbers they name, by their share.
 ]]
 
-local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
+local Content = game:GetService("ReplicatedStorage").Content
+local SkyRules = require(Content.SkyRules)
+local Worlds = require(Content.Worlds)
 
 local Looks = {}
 
@@ -235,7 +238,193 @@ for _, world in Worlds.List do
 	Looks[world.id] = look
 end
 
-local COLOURS = { "shade", "indoor", "shift", "air", "top", "high", "low", "ground", "sun" }
+-- What a sky rule makes of any place: its own air, light and shadows. The world whose art stands there only keeps its
+-- shapes and a part of its colours (`keep`). Painted signs: Sky/Signs.luau. Tint of the things: content/SkyRules.
+local RULES: { [string]: any } = {
+	-- Nothing but what the lamp on the scarf reaches; everything further off sinks into black.
+	night = {
+		top = rgb(0x010207),
+		high = rgb(0x060B1F),
+		low = rgb(0x101C42),
+		ground = rgb(0x03050E),
+		air = rgb(0x03050F),
+		shade = rgb(0x1B2650),
+		indoor = rgb(0x111936),
+		shift = rgb(0x7E97E8),
+		sun = rgb(0xC8D6FF),
+		keep = 0.35,
+		clock = 22.6,
+		bright = 0.7,
+		exposure = -0.1,
+		dense = 0.62,
+		clear = 60,
+		offset = 0,
+		bloom = 1.3,
+		bloomFrom = 0.75,
+		contrast = 0.12,
+		sunSize = 0,
+		sunGlow = 0,
+		vignette = 0.5,
+	},
+	-- Silver and lilac, as if all light came twice.
+	mirror = {
+		top = rgb(0x3B2184),
+		high = rgb(0xA37FE6),
+		low = rgb(0xFFEAF7),
+		ground = rgb(0x6E62C4),
+		air = rgb(0xE6D3FF),
+		shade = rgb(0xB9A2EC),
+		shift = rgb(0xFFE3F4),
+		sun = rgb(0xFFF2FB),
+		keep = 0.6,
+		clock = 9,
+		latitude = 0,
+		bright = 2.1,
+		exposure = -0.02,
+		mirror = 1,
+		dense = 0.24,
+		bloom = 0.7,
+		bloomFrom = 1.15,
+		contrast = 0.06,
+	},
+	-- Honey: one warm low light through something thick.
+	thick = {
+		top = rgb(0xB0500A),
+		high = rgb(0xF2951A),
+		low = rgb(0xFFD873),
+		ground = rgb(0x9A3E05),
+		air = rgb(0xF7A928),
+		shade = rgb(0xC27A34),
+		shift = rgb(0xFFC04A),
+		sun = rgb(0xFFF0B0),
+		keep = 0.55,
+		clock = 16.2,
+		latitude = 10,
+		bright = 2.2,
+		exposure = 0.02,
+		mirror = 0.9,
+		dense = 0.52,
+		clear = 40,
+		soft = 0.9,
+		bloom = 0.8,
+		bloomFrom = 1.1,
+		tint = rgb(0xFFEBC4),
+		blurFar = 0.3,
+		sharp = 90,
+	},
+	-- Violet lid, a strip of yellow under it, no shadows but in the flash.
+	storm = {
+		top = rgb(0x14122E),
+		high = rgb(0x4A4378),
+		low = rgb(0xE6CF62),
+		ground = rgb(0x2A2550),
+		air = rgb(0x6A6096),
+		shade = rgb(0x6F68A2),
+		shift = rgb(0xFFF08A),
+		sun = rgb(0xFFF3B0),
+		keep = 0.4,
+		clock = 17,
+		bright = 1.3,
+		exposure = 0,
+		mirror = 0.8,
+		dense = 0.46,
+		clear = 70,
+		soft = 1,
+		colour = -0.1,
+		contrast = 0.16,
+		bloom = 1,
+		bloomFrom = 1,
+		sunSize = 0,
+		sunGlow = 0,
+		vignette = 0.3,
+	},
+	-- Everything pulled upwards into light.
+	endless = {
+		top = rgb(0xFFF6DC),
+		high = rgb(0xFF63B8),
+		low = rgb(0xB01E93),
+		ground = rgb(0x3A0B6E),
+		air = rgb(0xFF7CC4),
+		shade = rgb(0xB0479E),
+		shift = rgb(0xFFE2B0),
+		sun = rgb(0xFFFFFF),
+		keep = 0.55,
+		clock = 12.1,
+		latitude = 0,
+		bright = 2.6,
+		exposure = 0,
+		dense = 0.3,
+		bloom = 1.2,
+		bloomSize = 40,
+		bloomFrom = 1.05,
+		sunSize = 0,
+		rays = 0.1,
+	},
+	-- Rose light from one side, blue shade on the other: every thing is two.
+	twins = {
+		top = rgb(0x5A2F7A),
+		high = rgb(0xC58BC9),
+		low = rgb(0xFFF0DC),
+		ground = rgb(0x3F6FA0),
+		air = rgb(0xE9C6DF),
+		shade = rgb(0x4CB9D6),
+		shift = rgb(0xFF8E74),
+		sun = rgb(0xFFF0DC),
+		keep = 0.7,
+		clock = 8.2,
+		latitude = 0,
+		bright = 2.7,
+		exposure = -0.05,
+		dense = 0.24,
+		contrast = 0.1,
+		bloom = 0.6,
+		bloomFrom = 1.15,
+		sunSize = 0,
+	},
+	-- A clear small morning, as if in a picture book.
+	planet = {
+		top = rgb(0x0B2F6B),
+		high = rgb(0x27A6BE),
+		low = rgb(0xFFF3C4),
+		ground = rgb(0x4FC477),
+		air = rgb(0xBDF3E6),
+		shade = rgb(0x7FC6C4),
+		shift = rgb(0xFFF1C0),
+		sun = rgb(0xFFF1B8),
+		keep = 0.8,
+		clock = 10.4,
+		bright = 2.4,
+		exposure = 0,
+		dense = 0.18,
+		clear = 200,
+		colour = 0.12,
+		bloom = 0.45,
+		bloomFrom = 1.3,
+	},
+	-- Under water without water: green light from the moon, foam white.
+	tide = {
+		top = rgb(0x052B46),
+		high = rgb(0x12768C),
+		low = rgb(0xB5FCE6),
+		ground = rgb(0x06344F),
+		air = rgb(0x5FCFC8),
+		shade = rgb(0x2E93A6),
+		shift = rgb(0xDDFFF0),
+		sun = rgb(0xEFFFF6),
+		keep = 0.5,
+		clock = 9.8,
+		latitude = 45,
+		bright = 1.9,
+		exposure = 0,
+		mirror = 1,
+		dense = 0.4,
+		clear = 90,
+		bloom = 0.8,
+		bloomFrom = 1.05,
+		tint = rgb(0xE2FFF6),
+		sunSize = 0,
+	},
+}
 
 local made: { [string]: any } = {}
 function Looks.deep(id: string, zone: number): any
@@ -243,31 +432,27 @@ function Looks.deep(id: string, zone: number): any
 	if made[key] then
 		return made[key]
 	end
+	local rule = SkyRules.ofZone(math.max(1, zone)) :: any
+	local own = RULES[rule.id]
 	local look = table.clone(Looks[id])
-	local turn = (0.13 + zone * 0.17) % 1
-	local function turned(colour: Color3, light: number): Color3
-		local h, s, v = colour:ToHSV()
-		-- Greys take on the colour too, or the film would look the same up there.
-		return Color3.fromHSV((h + turn) % 1, math.clamp(s * 0.8 + 0.28, 0, 0.9), v * light)
+	look.stars, look.grain, look.vignette, look.drift = 0, 0, 0, 0
+	look.tint, look.colour, look.light, look.blurFar = WHITE, 0.06, 0, 0
+	look.sunSize, look.sunGlow, look.rays = 1, 0.8, 0.03
+	for name, value in own do
+		look[name] = value
 	end
-	for _, name in COLOURS do
-		local sky = name == "top" or name == "high" or name == "low" or name == "ground"
-		look[name] = turned(look[name], if sky then 0.42 else 0.85)
-	end
+	look.indoor = own.indoor or own.shade:Lerp(Color3.new(), 0.25)
+	-- The same rule comes again eight zones later, a little further round the circle of colours.
+	local turn = ((zone - 1) // #SkyRules.List * 0.045 + 0.5) % 0.12 - 0.02
 	look.paint = {}
 	for name, colour in Looks[id].paint do
-		look.paint[name] = turned(colour, 0.85)
+		local h, s, v = colour:ToHSV()
+		local lit = own.low:Lerp(own.high, 1 - v)
+		look.paint[name] = lit:Lerp(Color3.fromHSV((h + turn) % 1, s, v), look.keep)
 	end
+	look.keep = nil
 	look.id = key
-	look.top = look.top:Lerp(rgb(0x05060F), 0.55)
-	look.stars = 0.9
-	look.colour = math.max(look.colour, -0.25)
-	look.tint = look.tint:Lerp(Color3.fromHSV((0.6 + turn) % 1, 0.45, 1), 0.6) -- the whole place changes its colour
-	look.bright *= 0.85
-	look.bloom = math.max(look.bloom, 0.7)
-	look.bloomFrom = math.min(look.bloomFrom, 1.1)
-	look.sunGlow = 1
-	look.drift = 0
+	look.rule = rule.id
 	made[key] = look
 	return look
 end
