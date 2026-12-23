@@ -68,7 +68,7 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 | File | Pure | Holds |
 |---|---|---|
 | `src/shared/Config.luau` | yes | numbers, wishes, keepsakes. **Extension points: a wish, a keepsake is a row** |
-| `src/shared/Rules.luau` | yes | `rate(points, value, share)`, `points(team, lines)`, `graze(pile, grazed, seconds, rate)`, `mamaHeight(best)`, `granted(wish, result)`, `possible(kind, line, state)`, `view(...)` |
+| `src/shared/Rules.luau` | yes | `points(jump, kg)`, `rate(points, value, share)`, `graze(pile, grazed, seconds, rate) -> pile, grazed`, `pileHours`, `mamaHeight(best)`, `possible(kind, line, state)`, `wish(rng, wishes, state)`, `granted(wish, result, best)`, `petView`, `roughKg` |
 | `src/shared/Text.luau` | yes | Spanish, Portuguese |
 | `src/server/init.luau` | no | plots, pile, day, wishes, public view |
 | `src/client/init.luau` | no | which plots are built, the own pile, bubbles |
@@ -78,7 +78,7 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
 
 - **Touch.** Walk with the thumb stick; running into the pile collects it, no button. Tap Big Mama for her jump when her eye is open. Stroke a pet with the thumb for a pat. Tap a bubble: the wish in one
   sentence. Tap a keepsake: it does its thing, for this player only.
-- **At once**: the pile bursts in the frame of the touch with the amount `Rules.graze` gives; the answer corrects it. Mama stirs at the tap and `Seesaw:Launch(launch)` shows her jump with the same code as a normal one.
+- **At once**: the pile bursts in the frame of the touch with `Rules.graze(save.pile, save.grazed, now - save.at, session.Ranch.rate)`; the answer corrects it. Mama stirs at the tap and `Seesaw:Launch(launch)` shows her jump with the same code as a normal one.
 - Own pets: tell `Pets:SetHome(cframe, size)`; their bodies are pets' business. Others: at most 12 light copies in view, the nearest first; own and others together at most 20 in full detail.
 - No text mentions how long the player was away. The pile shows it.
 - **Cues** `PileBurst`, `WishShown`, `WishGranted`, `MamaStirred`, `CameHome`: stars fly into the jar in an arc, one drum for a wish.
@@ -86,18 +86,9 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
   From the kit: a small bubble that points at a pet. From the stage: home camera behind the player.
 - Screens: none.
 
-## Tests to write
+## Tests
 
-Rules: a night of 8 h is worth 7 to 12 of the simulation's flights up to the Moon and 20 to 40 in Deep Sky (that is what the design's own formulas give; its text says 13 to 18); every wish with a Result that grants it and one that misses by a hair.
-Server:
-- 4 h online and 4 h away give the same pile as 8 h away; hour 9 gives nothing; a landing starts the clock again; collecting does not
-- feeding, a new team and a new world count from their own moment on, not backwards
-- collect twice: the second gives 0; collect with an empty pile is no error
-- Mama: once a day, awake again at 00:00 UTC, also when online then; button pressed but no launch: still awake; opens no place, no record; egg one size up, never above giant
-- wind: six landed flights, the seventh pays single; a flight left in the air uses one up; midnight in the middle of a flight
-- wishes: none before 8 eggs, never two for one pet, never an impossible one; six paid, then none until tomorrow; paid once; hearts reach the gift step
-- pats: 20 calls in a second are cut by the rate, 8 honest ones grant it; a pat for a pet that is not here does nothing
-- 8 players get 8 plots, a 9th none and still plays; a plot is free again after a leave
-- another client's state holds no jar, no wishes, no exact kilograms, no pet in a shell
-- a device clock set forward changes nothing
-Client: run into the pile with a slow server; Mama's launch; bubbles for all twelve kinds; plots of others come and go ten times without a leak; 568 x 320; three languages.
+Written: `rules.spec` (a night in steps, against the flights of each world; every wish with a flight that grants it and one that misses by a hair; nothing impossible is wished for),
+`server.spec` (the pile online, away and after changes; Mama's day; the wind; wishes from the eighth egg to the pay; strokes; plots; what neighbours see, and how little is sent).
+
+To write, client: run into the pile with a slow server; Mama's launch; bubbles for all twelve kinds; plots of others come and go ten times without a leak; 568 x 320; three languages.

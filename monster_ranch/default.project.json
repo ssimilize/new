@@ -47,6 +47,9 @@
 				"Pets": {
 					"$path": "systems/pets/src/server"
 				},
+				"Ranch": {
+					"$path": "systems/ranch/src/server"
+				},
 				"Seesaw": {
 					"$path": "systems/seesaw/src/server"
 				},

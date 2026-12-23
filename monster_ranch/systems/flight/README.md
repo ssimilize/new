@@ -55,7 +55,7 @@ type Result = { id: number, by: string, left: boolean, metres: number, place: nu
 
 Flight:Next(player): { id: number, seed: number }          -- what session.Flight.next shows
 Flight:Spend(player): { id: number, seed: number }         -- takes it and deals the next one
-Flight:Start(player, options: Options): (Plan?, string?)   -- the climb begins now
+Flight:Fly(player, options: Options): (Plan?, string?)   -- the climb begins now
 Flight:Running(player): string?                            -- its `by`, or nil
 Flight:Settle(player)                                      -- ends it as if the player had left
 Flight:Clear(player): boolean                              -- free for a new one? Settles a flight whose Land never came
@@ -63,7 +63,7 @@ Flight:Last(player): number                                -- stars of the last 
 Flight:RegisterStarFactor(name, fn: (player, by: string) -> number) -- multiplied: morning wind
 Flight:RegisterStarShare(name, fn: (player, by: string) -> number)  -- added to shine and coats in one pot
 
-local plan = ctx:GetSystem("Flight"):Start(player, { by = "great", base = 900, factor = 2, opens = false })
+local plan = ctx:GetSystem("Flight"):Fly(player, { by = "great", base = 900, factor = 2, opens = false })
 ```
 
 ## Files

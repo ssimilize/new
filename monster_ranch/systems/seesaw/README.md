@@ -39,7 +39,7 @@ type Spec = {
 	jumpers: { Jumper },
 	crew: { string }?,             -- lines that fly along; default nobody
 	ruler: number?,                -- metres before the beat; default from the kilograms
-	flight: { [string]: any } | false | nil, -- more options for Flight:Start; false = no flight follows
+	flight: { [string]: any } | false | nil, -- more options for Flight:Fly; false = no flight follows
 	done: ((player, { grades: { number }, beat: number, full: boolean }) -> ())?,
 }
 

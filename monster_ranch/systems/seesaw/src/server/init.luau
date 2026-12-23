@@ -42,10 +42,11 @@ export type Launch = {
 }
 export type Spec = {
 	by: string,
+	id: number?, -- as the phone sent it: the same one again is answered with the same launch
 	jumpers: { Jumper },
 	crew: { string }?,
 	ruler: number?,
-	flight: any, -- more options for Flight:Start; false = no flight follows
+	flight: any, -- more options for Flight:Fly; false = no flight follows
 	done: ((any, { grades: { number }, beat: number, full: boolean }) -> ())?,
 }
 
@@ -173,6 +174,11 @@ function Seesaw:Ruler(player): number
 end
 
 function Seesaw:Launch(player, spec: Spec): (Launch?, string?)
+	for _, row in { launches[player] or false, answers[player] or false } do
+		if row and spec.id and row.launch.id == spec.id then
+			return row.launch, nil
+		end
+	end
 	if launches[player] then
 		return nil, "They are already on their way."
 	elseif spec.flight ~= false and not Flight:Clear(player) then
@@ -207,12 +213,6 @@ end
 
 -- The first pet that was hatched is on the ramp by herself, so an empty one means nobody lives here yet.
 local function jump(player, args)
-	local running, last = launches[player], answers[player]
-	if running and running.launch.id == args.id then
-		return running.launch
-	elseif last and last.launch.id == args.id then
-		return last.launch
-	end
 	local jumpers, crew = team(player)
 	local guest, shown = guestOf(player), ctx:Session(player).guest
 	if guest and shown and guest.line == shown.line and guest.name == shown.name and #jumpers > 0 then
@@ -223,7 +223,7 @@ local function jump(player, args)
 			guest = guest.name,
 		})
 	end
-	local launch, why = Seesaw:Launch(player, { by = "jump", jumpers = jumpers, crew = crew })
+	local launch, why = Seesaw:Launch(player, { by = "jump", id = args.id, jumpers = jumpers, crew = crew })
 	return launch or ctx:Fail(why)
 end
 
@@ -262,7 +262,7 @@ local function taps(player, args)
 			options[key] = value
 		end
 		local why
-		plan, why = Flight:Start(player, options)
+		plan, why = Flight:Fly(player, options)
 		if not plan then
 			ctx:Fail(why)
 		end

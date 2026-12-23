@@ -297,7 +297,7 @@ function Flight:Clear(player): boolean
 end
 
 -- The climb begins now. Returns the plan both sides fly, or nil and a sentence why not.
-function Flight:Start(player, options: Options): (Rules.Plan?, string?)
+function Flight:Fly(player, options: Options): (Rules.Plan?, string?)
 	if not self:Clear(player) then
 		return nil, "You are still in the air."
 	end

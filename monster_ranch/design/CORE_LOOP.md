@@ -13,7 +13,7 @@ each `README.md`. Where the design left something open or contradicts itself, se
 |---|---|---|---|---|
 | 1 | Taps Jump. Pets run up the ramp; team, falls and seed are known already (replicated) | `Seesaw.Jump { id }` | Not busy? Copies team and kilograms, spends the seed, deals the next one | `Launch { id, seed, by, jumpers, crew, ruler, last }` |
 | 2 | Taps each landing: word, dust, drum. Grades itself with `Laws.grade` | none | waits | |
-| 3 | Last landing: plank snaps, body flies. Builds the course from its own `base`. Climb time 0 is the landing | `Seesaw.Taps { id, taps }`, up to 0.15 s later | Grades the taps, checks the clock, `base = ruler x beat`, `Flight:Start` | `{ grades, beat, full, flight = Plan }` |
+| 3 | Last landing: plank snaps, body flies. Builds the course from its own `base`. Climb time 0 is the landing | `Seesaw.Taps { id, taps }`, up to 0.15 s later | Grades the taps, checks the clock, `base = ruler x beat`, `Flight:Fly` | `{ grades, beat, full, flight = Plan }` |
 | 4 | Steers. Catches count on the client's own judge: sound, trail, chain, Fever | `Flight.Report { id, leg = 1, way, caught, hit?, used? }` every 0.4 s | Judges against the same course | `{ at }` |
 | 5 | Climb ends. Caught rings fire one by one (2 s), height counts up | `Flight.Top { id, t, way, caught, ... }` | Fixes the height, `Worlds:Reach` opens places | `{ metres, place, rings, record, opened, nest }` |
 | 6 | Nests on the ladder. Tap one, or 4 s pass and the default is taken. Tips over into the dive | `Flight.Pick { id, nest, coat? }` | Checks the nest was passed and the weather is there | `{ nest, coat, size, seconds }` |
@@ -48,7 +48,7 @@ A first answer with another `base` than the client's own (only after a broken cl
 | Jar of stars | pets | `Pets:AddStars`, `Pets:TakeStars` |
 | Eaten, rank, twins, coats, look, name, hearts, form shown, team | pets | `Pets:Welcome`, `AddHearts`, `StarBirth` |
 | Bought places and seats, the running launch, taps, beat, ruler | seesaw | `Seesaw:Launch`, `Seesaw:Ruler` |
-| Ids and seeds of flights, course, judge, tricks, height of this flight, sum it pays, flyers others see | flight | `Flight:Start`, `Flight:Spend` |
+| Ids and seeds of flights, course, judge, tricks, height of this flight, sum it pays, flyers others see | flight | `Flight:Fly`, `Flight:Spend` |
 | Egg size, odds, the draw, promise counter, weather, last shell, book (computed from the pets) | eggs | `Eggs:Draw`, `Eggs:Weather` |
 | Highest open place, best height, pages, medals, worth of a star for this player, sky rule and art of a place | worlds | `Worlds:Reach`, `Worlds:StarValue` |
 | Plot, pile, Big Mama's day, wind, wishes, what a ranch shows to others | ranch | `Ranch:PlotOf` |
@@ -66,7 +66,7 @@ back), `worlds` owns everything that is sky, `flight` owns the flyer, `ranch` ow
 | worlds | Pets | `Pets:Has` | |
 | eggs | Pets, Worlds | `Pets:Welcome`, `Worlds:Highest` | `RegisterOdds` |
 | flight | Pets, Worlds, Eggs | `Pets:Shine / AddStars`, `Worlds:Reach / StarValue`, `Eggs:Draw / DefaultNest / Weather` | `RegisterStarFactor`, `RegisterStarShare` |
-| seesaw | Pets, Worlds, Flight | `Pets:Team / Kg / TakeStars`, `Worlds:Highest`, `Flight:Spend / Start` | `RegisterGuest`, `Seesaw:Launch` |
+| seesaw | Pets, Worlds, Flight | `Pets:Team / Kg / TakeStars`, `Worlds:Highest`, `Flight:Spend / Clear / Fly` | `RegisterGuest`, `Seesaw:Launch` |
 | ranch | all five | `Seesaw:Launch`, `Pets:AddStars / AddHearts`, `Eggs:Shell` | `RegisterVisitorView` |
 
 | Topic | Heard by |
@@ -93,7 +93,7 @@ Everything that throws a player uses the same two doors; only the options differ
 | Opening flight | `Seesaw:Launch` | `by "opening"`, `script` with fixed seconds, `pay = 240`, `opens = false`, `egg.line = "staticat"` |
 | Guest jumper | `Seesaw:RegisterGuest` | one more jumper with the kilograms of the owner's heaviest |
 | Star Birth | `Seesaw:Launch` | `flight = false`, `done(player, grades, beat)`: ramp and taps without a flight |
-| Great Launch, weekly course | `Flight:Start` | own `base` and `seed`, `factor = 2`, or fixed crew, `seconds = 24`, `pay = 0`, `egg = false` |
+| Great Launch, weekly course | `Flight:Fly` | own `base` and `seed`, `factor = 2`, or fixed crew, `seconds = 24`, `pay = 0`, `egg = false` |
 
 ### Building all six at once
 

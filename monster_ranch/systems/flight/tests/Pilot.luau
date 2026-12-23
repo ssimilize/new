@@ -316,7 +316,7 @@ return function(t)
 		return course, flown
 	end
 
-	-- A whole flight through the server's own door, after Flight:Start. options: thumb, seed, nest, tap (milliseconds),
+	-- A whole flight through the server's own door, after Flight:Fly. options: thumb, seed, nest, tap (milliseconds),
 	-- stop ("climb", "top", "dive": goes no further). Returns the Result, or what the last step answered.
 	function Pilot.play(h, player, plan, options)
 		options = options or {}
