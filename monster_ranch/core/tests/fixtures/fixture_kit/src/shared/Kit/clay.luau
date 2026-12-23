@@ -25,7 +25,7 @@ return {
 					{ r * 0.82, -h },
 					{ 0, -h },
 				}, {
-					sides = 26,
+					sides = if i < 3 then 40 else 30, -- they stand against the sky
 					smooth = 2,
 					colour = slab[4],
 					wave = function(a)
