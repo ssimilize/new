@@ -16,7 +16,7 @@ local Night = require(ReplicatedStorage.Systems.Starbirth.Night)
 local Skies = {}
 Skies.__index = Skies
 
-local OTHERS = { 2, 4, 6 } -- constellations over somebody else's ranch, by quality
+local OTHERS = { 1, 3, 4 } -- constellations over somebody else's ranch, by quality
 local SPARKS, FEWER = 9, 2 -- big stars in one picture: here, over there
 
 function Skies.new(ctx: any)
@@ -60,7 +60,7 @@ function Skies:_sync(home: any)
 	table.sort(list, function(a, b)
 		return a.row.slot > b.row.slot
 	end)
-	local most = if home.own then #list else OTHERS[self.ctx.Prefs.Quality()] or 6
+	local most = if home.own then #list else OTHERS[self.ctx.Prefs.Quality()] or 4
 	local wanted = {}
 	for index = 1, math.min(most, #list) do
 		wanted[list[index].line] = list[index].row

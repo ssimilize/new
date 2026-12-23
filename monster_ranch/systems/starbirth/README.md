@@ -104,7 +104,7 @@ it early). Its button says what is missing, or starts `Starbirth:Go(line)`.
 - **She never bursts before the server said that she is born.** A lost answer is asked for again, with the same `id`. When the word comes
   after she floated home, a toast tells it, the constellation stands there, and the herd gives her body the weight of the save.
 - Who is ready has a star of the night circling over her head (`Halo.luau`), and is announced once.
-- `Skies.luau` draws all constellations: over the own ranch every one, over the others the newest 2, 4 or 6 (by quality). Every star of
+- `Skies.luau` draws all constellations: over the own ranch every one, over the others the newest 1, 3 or 4 (by quality). Every star of
   a picture is a birth; the ninth is the last that is drawn. Places over a ranch: `Night.at(slot)`, 36 of them, nearest the tower first.
 - `Theirs.luau`: a neighbour's birth is a comet, a burst, the picture, and a small star that falls home; no camera, no hush.
 - The pictures are traced from the bodies themselves: `python tools/stars.py` (it says how). After a line got a new body, run it again.
