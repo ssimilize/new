@@ -13,13 +13,14 @@ return {
 		local head = w.M.head
 		local c = w.colours
 		-- The hair is combed up to the tail: the cap itself is seen at the back and gets strands.
-		hair:Cap({ front = 0.74, back = -0.46, lift = 0.13, side = 0.02, cell = 0.18, shade = 0.3 })
+		hair:Cap({ front = 0.74, back = -0.46, lift = 0.13, side = 0.02, cell = 0.215, shade = 0.3 })
 		local function lock(name: string, wide: any, path: any, options: any?)
 			local one = options or {}
 			one.name, one.wide, one.path = name, wide, path
 			one.thick = one.thick or 0.5
 			one.lines = one.lines or { 0.25 }
 			one.bones = one.bones or 2
+			one.thin = one.thin or if name == "fringe" then 1 else 2.2
 			hair:Lock(one)
 		end
 
@@ -121,6 +122,27 @@ return {
 			}, { rings = 6, bones = 3, stiff = 0.45, heavy = 0.45, lines = {} })
 		end
 
+		-- The nape: soft short ends that hang over the hair line, from ear to ear. No bare skin from behind.
+		for i = -3, 3 do
+			local turn = 180 + i * 25
+			local low = 0.12 * math.abs(i)
+			local at = w.Hair.at(turn, -34, 0.09)
+			lock("nape", { 0.3, 0.52, 0.46, 0.26, 0 }, {
+				{ turn - i * 3, 4, 0.1 },
+				{ turn - i, -18, 0.13 },
+				at,
+				at + V(math.sign(i) * 0.04, -0.3 + low, 0.07),
+				at + V(math.sign(i) * 0.1, -0.5 + low, 0.02),
+			}, {
+				thick = 0.34,
+				bones = 1,
+				stiff = 0.8,
+				lines = {},
+				rings = 5,
+				tipMuch = 0.6,
+			})
+		end
+
 		-- The tail: out of the knot, up, over and down in a long S. All its locks hang on one row of bones.
 		local knot = w.Hair.at(KNOT[1], KNOT[2], 0.1)
 		local spine = {
@@ -163,7 +185,7 @@ return {
 			end
 			lock("tail", { one[4] * 0.42, one[4] * 0.86, one[4], one[4] * 0.94, one[4] * 0.62, 0 }, own, {
 				chain = chain,
-				rings = 11,
+				rings = 9,
 				thick = 0.56,
 				lines = { one[5], -one[5] * 1.6 },
 				tipFrom = 0.42,

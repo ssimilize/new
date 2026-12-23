@@ -7,9 +7,10 @@
 		local w = Wear.new({ skin = 0xFFD9BE, main = ..., second = ..., accent = ..., glow = ..., hair = ..., tip = ... })
 		w:Put(shape, options)      a finished piece                 w:Chain(options) -> chain      a row of own bones
 		w:Cover(field)             the body under it is left out
-		w:Core(field, home, box)   what throws the shadow: a coarse form a little inside the piece. The pieces themselves
-		                           throw none, or their own edges would draw a saw across the soft light
+		                           Nothing of her throws a shadow in the engine: with the sun behind her it would lie grey
+		                           on her own face. The shade on her is drawn, the one on the ground painted (Core/Hero)
 		w.hairShadow(x, y, z)      set by the hair: from the middle of the head, below 0 where the skin lies in its shade
+		w.fringe                   { { points, widths } }: the shade of the locks, painted into the face
 		w:Finish() -> hero         { groups = { group }, chains = { chain }, triangles }
 
 	Put knows
@@ -53,6 +54,7 @@ local Thin = require(script.Thin)
 local Sway = require(script.Sway)
 
 type Any = any
+local V3 = Vector3.new
 
 local Wear = {
 	Bind = Bind,
@@ -79,8 +81,24 @@ local Wear = {
 local Worker = {}
 Worker.__index = Worker
 
+-- Evened out light comes from here, nearly from above: so she is lit alike whichever way she looks. A limb turns its own
+-- light with it, so it gets the direction that is above in the middle of how it is held.
+local EVEN = V3(0, 0.96, -0.28)
+local OF: { Vector3 } = {}
+for index, joint in Figure.JOINTS do
+	local side = if string.find(joint.name, "^right") then 1 else -1
+	OF[index] = if string.find(joint.name, "shoulder$")
+			or string.find(joint.name, "elbow$")
+			or string.find(joint.name, "wrist$")
+		then V3(-0.28 * side, 0.88, -0.38)
+		elseif string.find(joint.name, "hip$") or string.find(joint.name, "knee$") then V3(
+			0,
+			0.93,
+			-0.36
+		)
+		else EVEN
+end
 local JOINTS = #Figure.JOINTS
-local STILL = Figure.INDEX.neck -- root, waist, neck
 
 function Wear.new(colours: Any): Any
 	local c = {}
@@ -104,7 +122,6 @@ function Wear.new(colours: Any): Any
 		colours = c,
 		ink = (colours :: Any).ink or Wear.INK,
 		covers = {},
-		cores = {},
 		pieces = {},
 		inked = true,
 		thin = Wear.THIN,
@@ -114,6 +131,7 @@ function Wear.new(colours: Any): Any
 		_chains = {},
 		_bones = JOINTS,
 		_fields = Body.fields,
+		_even = table.clone(OF),
 	}, Worker)
 end
 
@@ -123,6 +141,11 @@ function Worker:Chain(options: Any): Any
 	chain.bones = {}
 	for i = 1, count do
 		chain.bones[i] = self._bones + i
+		-- A folded wing hangs, the outer part more than the inner one.
+		local down = math.rad(8 + 6 * i)
+		self._even[self._bones + i] = if chain.kind == "wing"
+			then V3(-math.sin(down) * (chain.side or 1), math.cos(down), -0.15)
+			else EVEN
 	end
 	self._bones += count
 	chain.joint = chain.above or "neck"
@@ -133,10 +156,6 @@ end
 
 function Worker:Cover(field: Any)
 	table.insert(self.covers, field)
-end
-
-function Worker:Core(field: Any, home: string?, box: Any)
-	table.insert(self.cores, { field = field, home = home or "waist", box = box })
 end
 
 function Worker:_binding(bind: Any, limb: string?, side: number): (Any, string)
@@ -313,7 +332,6 @@ function Worker:_add(
 			light = finish.light,
 			ink = finish.ink,
 			base = options.over, -- what its picture is painted on
-			core = finish.core,
 			transparency = finish.transparency or 0,
 			reflectance = finish.reflectance or 0,
 			vertices = {},
@@ -336,7 +354,8 @@ function Worker:_add(
 	local id, nx, ny, nz = corners.id, corners.x, corners.y, corners.z
 	local vertices, normals, uvs = group.vertices, group.normals, group.uvs
 	local face, faceNormal, faceColour, faceUv = group.face, group.faceNormal, group.faceColour, group.faceUv
-	local place, normal, calms = table.create(#x, 0), table.create(#nx, 0), table.create(#x, 0)
+	local place, normal = table.create(#x, 0), table.create(#nx, 0)
+	local even, ox, oy, oz = self._even, table.create(#x, 0), table.create(#x, 0), table.create(#x, 0)
 	local out = table.create(16, 0)
 	local uv, over = options.uv, options.over
 	local at = #face
@@ -351,14 +370,12 @@ function Worker:_add(
 			vertices[index * 3 - 2], vertices[index * 3 - 1], vertices[index * 3] = x[n], y[n], z[n]
 			local ids, shares = Bind.pack(out, bind(x[n], y[n], z[n], out))
 			group.ids[index], group.shares[index] = ids, shares
-			-- What a limb turns over keeps its own light: evened out light would turn with it.
-			local still = 0
+			local ex, ey, ez = 0, 0, 0
 			for i, bone in ids do
-				if bone <= STILL then
-					still += shares[i]
-				end
+				local way = even[bone]
+				ex, ey, ez = ex + way.X * shares[i], ey + way.Y * shares[i], ez + way.Z * shares[i]
 			end
-			calms[n] = calm * (0.25 + 0.75 * still)
+			ox[n], oy[n], oz[n] = ex, ey, ez
 		end
 		local own = normal[m]
 		if own == 0 then
@@ -366,9 +383,8 @@ function Worker:_add(
 			own = normalCount
 			normal[m] = own
 			local a, b, d = nx[m], ny[m], nz[m]
-			local even = calms[n]
-			if even > 0 then
-				a, b, d = a + (0.2 - a) * even, b + (0.86 - b) * even, d + (-0.42 - d) * even
+			if calm > 0 then
+				a, b, d = a + (ox[n] - a) * calm, b + (oy[n] - b) * calm, d + (oz[n] - d) * calm
 				local size = math.max(math.sqrt(a * a + b * b + d * d), 1e-6)
 				a, b, d = a / size, b / size, d / size
 			end
@@ -414,38 +430,6 @@ function Worker:_add(
 end
 
 function Worker:Finish(): Any
-	-- One core for each home: what lies inside of another is not made.
-	local homes = {}
-	for _, core in self.cores do
-		local all = homes[core.home]
-		if not all then
-			all = { home = core.home, box = table.clone(core.box), fields = {} }
-			homes[core.home] = all
-		end
-		table.insert(all.fields, core.field)
-		for i = 1, 3 do
-			all.box[i] = math.min(all.box[i], core.box[i])
-			all.box[i + 3] = math.max(all.box[i + 3], core.box[i + 3])
-		end
-	end
-	for _, name in { "waist", "neck" } do
-		local core = homes[name]
-		if not core then
-			continue
-		end
-		local shape = Skin.over(
-			Field.join(0, table.unpack(core.fields)),
-			core.box,
-			if self.far then 0.34 else 0.24,
-			{ even = 1 }
-		)
-		self:Put(shape, {
-			finish = "core",
-			bind = if core.home == "neck" then "neck" else "body",
-			home = core.home,
-			name = "core",
-		})
-	end
 	local triangles = 0
 	for _, group in self._order do
 		local v = group.vertices
@@ -530,7 +514,7 @@ function Wear.dress(look: Any, find: ((string) -> Any)?, far: boolean?): Any
 	Head.make(w, look.head)
 	local hero = w:Finish()
 	hero.face = table.clone(look.face or {})
-	hero.face.skin = w.colours.skin
+	hero.face.skin, hero.face.fringe = w.colours.skin, w.fringe
 	return hero
 end
 

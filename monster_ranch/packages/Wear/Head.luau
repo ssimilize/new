@@ -5,10 +5,12 @@
 
 		Head.field                in the space of the bind pose: hats, hair and masks are grown from it
 		Head.near(x, y, z)        the same, from the middle of the head
+		Head.front(x, y) -> z?    where its front is
 		Head.make(w, look)        puts it on: skin with the face's picture, without what `w:Cover` hides; ears unless
 		                          look.ears = false
 ]]
 
+local Cut = require(script.Parent.Cut)
 local Face = require(script.Parent.Face)
 local Field = require(script.Parent.Field)
 local Figure = require(script.Parent.Figure)
@@ -35,6 +37,29 @@ Head.field = function(x: number, y: number, z: number): number
 end
 
 local CELL = 0.155
+local SEAM = -0.25 -- in front of this the face is a picture
+
+-- What lies outside of an egg of light that sits a little higher and to her right: a crescent.
+local light = Field.egg(0.08, 0.02, -0.16, 1.34, 0.9, 1.4)
+local function jaw(x: number, y: number, z: number): number
+	return light(x - HX, y - HY, z - HZ)
+end
+
+-- Where the front of the head is, seen from before: z for a place in the picture, or nil beside the head.
+function Head.front(x: number, y: number): number?
+	local z = -1.2
+	for _ = 1, 14 do
+		local far = near(x, y, z)
+		if far < 0.004 then
+			return z
+		end
+		z += far * 0.9
+		if z > 0 then
+			return nil
+		end
+	end
+	return if near(x, y, z) < 0.03 then z else nil
+end
 
 local function ear(w: Any, skin: number)
 	-- A flat shell with a hollow; it stands out a little and leans back.
@@ -57,7 +82,7 @@ local function ear(w: Any, skin: number)
 			HY + 0.14,
 			HZ + 0.3,
 		}, 0.08, { colour = skin })
-		w:Put(shape, { finish = "skin", bind = "neck", line = 0.018, name = "ear" })
+		w:Put(shape, { finish = "skin", bind = "neck", line = 0.018, name = "ear", tones = false })
 	end
 end
 
@@ -83,18 +108,31 @@ function Head.make(w: Any, look: Any?)
 		finish = "skin",
 		bind = "neck",
 		over = skin,
-		tones = {
-			-- The front stays clear; it is dark under the chin and where the hair throws its shade.
-			lit = function(x: number, y: number, z: number, _, ny: number, nz: number, light: number): number
-				local clear = math.min((-nz - 0.2) * 1.5, (ny + 0.8) * 1.5)
-				local value = math.max(light, clear)
-				return if shadow then math.min(value, shadow(x - HX, y - HY, z - HZ)) else value
-			end,
-		},
+		tones = false,
+		after = function(shape: Any)
+			-- Two shapes of shade and no more: a crescent under chin and jaw, and what the hair throws. In front the
+			-- second one is in the picture; from the seam on it is cut here.
+			local function tint(_, _, _, _, _, _, colour: number): number
+				return Cut.skin(colour)
+			end
+			Cut.fine(shape, jaw, 0.08)
+			Cut.split(shape, jaw, tint)
+			if shadow then
+				local function line(x: number, y: number, z: number): number
+					return -shadow(x - HX, y - HY, z - HZ)
+				end
+				Cut.split(shape, function(_, _, z)
+					return z - HZ - SEAM
+				end)
+				Cut.split(shape, line, tint, nil, function(_, y, z)
+					return z > HZ + SEAM and y > HY - 0.6
+				end)
+			end
+		end,
 		uv = function(x: number, y: number, z: number, whole: boolean?): any
 			local u, v = Face.uv(x - HX, y - HY)
 			if whole then
-				return z < HZ - 0.25 and u > 0.03 and u < 0.97 and v > 0.03 and v < 0.97
+				return z < HZ + SEAM and u > 0.03 and u < 0.97 and v > 0.03 and v < 0.97
 			end
 			return math.clamp(u, 0, 1), math.clamp(v, 0, 1)
 		end,
@@ -102,9 +140,6 @@ function Head.make(w: Any, look: Any?)
 	if look.ears ~= false then
 		ear(w, skin)
 	end
-	w:Core(function(x: number, y: number, z: number): number
-		return near(x - HX, y - HY, z - HZ) + 0.2
-	end, "neck", { -1.05, HY - 1, -1, 1.05, HY + 1, 1 })
 end
 
 -- What a colour must be multiplied with to become the other: paint over a picture that already holds the skin.

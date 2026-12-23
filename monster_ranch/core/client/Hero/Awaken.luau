@@ -24,18 +24,18 @@ local V3 = Vector3.new
 local color3 = Wear.Shape.Colour.color3
 local rad, sin, cos, exp = math.rad, math.sin, math.cos, math.exp
 
--- The world steps back; she does not.
-local DARK = { exposure = -0.8, bright = 1.1, colour = -0.2, vignette = 0.5, sunGlow = 0 }
+-- The world is covered by the night of the piece, not darkened: she stands in full light, the brightest thing there is.
+local DARK = { vignette = 0.22, colour = 0.12, contrast = 0.14, sunGlow = 0 }
 
 -- Where the camera stands, seen from her: t since the cut, f = the frame of her feet (she looks along -Z).
 local CAMERAS: { [string]: (number, Any) -> (Vector3, Vector3, number) } = {
 	-- Into the eyes, coming nearer until they open.
 	eyes = function(t, hero)
 		local head = hero:Head()
-		local near = 4.3 - 1.7 * (1 - exp(-t * 2.2))
-		local at = head.Position + V3(0, 0.02, 0)
+		local near = 5 - 1.5 * (1 - exp(-t * 2.2))
+		local at = head.Position - V3(0, 0.04, 0)
 		local ahead = (hero:Feet().LookVector * V3(1, 0, 1)).Unit
-		return at + ahead * near - V3(0, 0.55, 0), at, 38
+		return at + ahead * near - V3(0, 0.3, 0), at, 40
 	end,
 	-- From the ground, walking around her.
 	low = function(t, hero)
@@ -47,20 +47,20 @@ local CAMERAS: { [string]: (number, Any) -> (Vector3, Vector3, number) } = {
 	end,
 	rise = function(t, hero)
 		local feet = hero:Feet()
-		local a = rad(205 - 14 * t)
-		local far = 8.2 - 1.5 * t
-		return (feet * CFrame.new(sin(a) * far, 1.2, cos(a) * far)).Position,
-			(feet * CFrame.new(0, 3.4, 0)).Position,
-			54
+		local a = rad(200 - 14 * t)
+		local far = 8.4 - 0.7 * t
+		return (feet * CFrame.new(sin(a) * far, 0.8, cos(a) * far)).Position,
+			(feet * CFrame.new(0, 4.1, 0)).Position,
+			56
 	end,
 	-- Thrown back by the burst.
 	wide = function(t, hero)
 		local feet = hero:Feet()
-		local far = 8 + 5.2 * (1 - exp(-t * 7))
-		local a = rad(180 - 7 * t)
-		return (feet * CFrame.new(sin(a) * far, 2.0, cos(a) * far)).Position,
-			(feet * CFrame.new(0, 4.05, 0)).Position,
-			50
+		local far = 6 + 3.4 * (1 - exp(-t * 7))
+		local a = rad(188 - 7 * t)
+		return (feet * CFrame.new(sin(a) * far, 0.75, cos(a) * far)).Position,
+			(feet * CFrame.new(0, 3.95, 0)).Position,
+			52
 	end,
 }
 Awaken.CAMERAS = CAMERAS
@@ -85,13 +85,21 @@ function Awaken.new(hero: Any, piece: Any, options: Any?): Any
 	-- The new clothes are made while she gathers herself.
 	self._new = piece.awake(hero._look, Wear.Shape.Colour.mix)
 	hero.Make.warm(self._new, hero._far)
-	self.effect = hero:Effect(piece)
-	self.state = self.effect.state
+	self.effect = hero:Effect(piece, true)
+	if piece.aura then
+		self.aura = hero:Effect(piece.aura, true)
+		self.aura.kit.strength = 0
+	end
 	return self
 end
 
 function Awaken:_step(dt: number)
 	if self.Done then
+		return
+	end
+	-- Nothing begins before its things are made.
+	self.state = self.effect.state
+	if not self.state then
 		return
 	end
 	self.time += dt
@@ -107,7 +115,6 @@ function Awaken:_step(dt: number)
 	if self._rim then
 		self._shine += (self._shineTo - self._shine) * (1 - exp(-dt * 3 / self._shineIn))
 		self._rim.OutlineTransparency = 1 - math.min(1, self._shine)
-		self._rim.FillTransparency = 1 - 0.07 * self._shine
 	end
 	if self.time >= self.piece.seconds then
 		self:_end()
@@ -166,9 +173,6 @@ function Awaken:Awake()
 end
 
 function Awaken:Aura(strength: number)
-	if not self.aura and self.piece.aura then
-		self.aura = self.hero:Effect(self.piece.aura)
-	end
 	if self.aura then
 		self.aura.kit.strength = strength
 	end
@@ -271,8 +275,8 @@ function Awaken:Title()
 	if self._film and self._o.say then
 		self.stage.Fx:Pop(
 			self._o.say,
-			self.hero:Head().Position + V3(0, 2.3, 0),
-			{ colour = color3(self.hero._look.colours.glow), size = 2.2, life = 1.5 }
+			self.hero:Head().Position + V3(0, 2.6, 0),
+			{ colour = color3(self.hero._look.colours.metal), size = 1.5, life = 1.5 }
 		)
 	end
 end

@@ -11,6 +11,7 @@ return function(s)
 	end
 	local V = Vector3.new
 	local hero = Hero.New({ look = Looks.storm, now = true, own = true, stage = s.Core.Stage })
+	hero.Floor = 0
 	hero:Place(CFrame.new())
 	s:Camera(CFrame.lookAt(V(5.5, 3.8, -13), V(0, 3.1, 0)), 38)
 	for _, name in { "stand", "run", "hop", "fly", "dive", "carry", "land", "cheer", "power", "star" } do

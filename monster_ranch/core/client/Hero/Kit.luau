@@ -8,8 +8,15 @@
 		kit:Spray(place, row) -> { Rate(self, share), Burst(self, count) }
 		                                      place: a part of the kit; row as in Stage/Effects: sprite, rate, life, speed, size,
 		                                      see, colour (0xRRGGBB or { from, to }), from, room, glow, drag, gravity, turn
+		                                      and picture (of kit:Picture), behind = studs behind the figure, stretch = tall (Squash),
+		                                      upright, bright
+		kit:Picture(key, row) -> content      a small see-through picture, painted once for these colours. Yields. row =
+		                                      { side, draw = function(b, Brush) in white on black, -1..1, tone = colour or
+		                                      function(u, v) -> r, g, b, soft = function(u, v, much) -> how much one sees }
+		kit:Floor(picture, wide) -> Part      a picture that lies on the ground, in its own colours whatever the light
 		kit:Point(cframe?) -> Part            an invisible place that may be moved
 		kit:Trail(part, { width, life, colour, tip })      kit:Light(part, { range, strength, colour })
+		kit:Facing(place) -> CFrame           there, turned to whoever looks: flat stars are stars from everywhere
 		kit:Put(part, cframe, size?)          moves a part of the kit this frame (all of them go in one call)
 ]]
 
@@ -24,8 +31,10 @@ type Any = any
 local Kit = {}
 Kit.__index = Kit
 
+local Brush = Wear.Brush
 local color3 = Wear.Shape.Colour.color3
 local known: { [string]: MeshPart } = {}
+local painted: { [string]: any } = {}
 local LIVING = { own = 150, far = 40 } -- particles at the same time, all of one effect together
 
 local function flow(list: any): NumberSequence
@@ -53,6 +62,7 @@ function Kit.new(hero: Any, colours: Any, budget: Any?): Any
 		own = hero.Own,
 		time = 0,
 		strength = 1,
+		mix = Wear.Shape.Colour.mix,
 		_folder = folder,
 		_left = math.min(most, budget and budget.particles or most),
 		_parts = {},
@@ -81,6 +91,75 @@ function Kit:Mesh(key: string, make: (Any) -> ()): MeshPart
 	return part
 end
 
+local SQUARE = { left = -1, top = 1, wide = 2 }
+
+function Kit:Picture(key: string, row: any): any
+	local c = self.colours
+	local name = string.format("%s %x %x %x", key, c.glow or 0, c.accent or 0, c.metal or 0)
+	while painted[name] == false do
+		task.wait(0)
+	end
+	if painted[name] then
+		return painted[name]
+	end
+	painted[name] = false
+	local began = os.clock()
+	local function rest()
+		if os.clock() - began > 0.003 then
+			task.wait(0)
+			began = os.clock()
+		end
+	end
+	local side = row.side
+	local b = Brush.new(side, SQUARE, 0x000000)
+	row.draw(b, Brush)
+	rest()
+	local pixels, tone, soft = b.pixels, row.tone, row.soft
+	local r, g, l = 255, 255, 255
+	if type(tone) == "number" then
+		r, g, l = tone // 65536, tone // 256 % 256, tone % 256
+	end
+	for y = 0, side - 1 do
+		local v = 1 - (y + 0.5) / side * 2
+		for x = 0, side - 1 do
+			local at = (y * side + x) * 4
+			local much = buffer.readu8(pixels, at) / 255
+			local u = (x + 0.5) / side * 2 - 1
+			if soft then
+				much = soft(u, v, much)
+			end
+			if type(tone) == "function" then
+				r, g, l = tone(u, v, much)
+			end
+			buffer.writeu8(pixels, at, r)
+			buffer.writeu8(pixels, at + 1, g)
+			buffer.writeu8(pixels, at + 2, l)
+			buffer.writeu8(pixels, at + 3, math.clamp(much, 0, 1) * 255)
+		end
+		rest()
+	end
+	local fine, content = pcall(Fill.picture, pixels, side, rest)
+	painted[name] = if fine then content else nil
+	return painted[name]
+end
+
+function Kit:Floor(content: any, wide: number): Part
+	local part = self:Point(CFrame.new(0, -500, 0))
+	part.Name, part.Size = "Floor", Vector3.new(wide, 0.05, wide)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face, gui.SizingMode = Enum.NormalId.Top, Enum.SurfaceGuiSizingMode.FixedSize
+	gui.CanvasSize = Vector2.new(256, 256)
+	gui.LightInfluence, gui.Brightness = 0, 1
+	gui.ClipsDescendants, gui.MaxDistance = true, 220
+	local label = Instance.new("ImageLabel")
+	label.Size, label.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+	if content then
+		(label :: any).ImageContent = content
+	end
+	label.Parent, gui.Parent = gui, part
+	return part
+end
+
 function Kit:Point(cframe: CFrame?): Part
 	local part = Instance.new("Part")
 	part.Name = "Point"
@@ -100,11 +179,19 @@ function Kit:Put(part: BasePart, cframe: CFrame, size: Vector3?)
 	end
 end
 
+function Kit:Facing(place: Vector3): CFrame
+	local camera = Workspace.CurrentCamera
+	local eye = camera and camera.CFrame.Position or place + Vector3.zAxis
+	return if (eye - place).Magnitude > 0.01 then CFrame.lookAt(place, eye) else CFrame.new(place)
+end
+
 local SHAPES = Enum.ParticleEmitterShape
 
 function Kit:Spray(place: BasePart, row: Any): Any
 	local emitter = Instance.new("ParticleEmitter")
-	if self.stage then
+	if row.picture then
+		(emitter :: any).TextureContent = row.picture
+	elseif self.stage then
 		self.stage.Fx:Sprite(emitter, row.sprite)
 	end
 	local life = row.life or { 0.5, 1 }
@@ -123,6 +210,13 @@ function Kit:Spray(place: BasePart, row: Any): Any
 	emitter.Speed = NumberRange.new(speed[1], speed[2])
 	local glow = row.glow or 0.8
 	emitter.LightEmission, emitter.LightInfluence, emitter.Brightness = glow, 0.5 * (1 - glow), 1 + glow * 0.6
+	if row.bright then
+		emitter.Brightness = row.bright
+	end
+	if row.stretch then
+		emitter.Squash = flow(row.stretch)
+	end
+	emitter.ZOffset = -(row.behind or 0)
 	emitter.Drag = row.drag or 0
 	emitter.Acceleration = Vector3.new(0, -(row.gravity or 0), 0)
 	local turn = row.turn or 0
@@ -130,6 +224,9 @@ function Kit:Spray(place: BasePart, row: Any): Any
 	emitter.Rotation = if turn > 0 then NumberRange.new(0, 360) else NumberRange.new(-12, 12)
 	if row.aim then
 		emitter.Orientation, emitter.Rotation = Enum.ParticleOrientation.VelocityParallel, NumberRange.new(0)
+	end
+	if row.upright then
+		emitter.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
 	end
 	local from = row.from or "point"
 	if from == "ring" or from == "column" then

@@ -10,6 +10,7 @@ return function(s)
 		end
 	end
 	local hero = Hero.New({ look = Looks.storm, now = true, own = true, stage = s.Core.Stage })
+	hero.Floor = 0
 	hero:Place(CFrame.new())
 	step(hero, 0.6)
 	s:Camera(CFrame.lookAt(Vector3.new(1.3, 4.35, -6), Vector3.new(0, 4.3, 0)), 34)

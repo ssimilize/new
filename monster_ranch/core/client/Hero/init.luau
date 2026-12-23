@@ -2,7 +2,8 @@
 --[[
 	Hero: the player's own character on the screen, made of numbers (packages/Wear). design/HERO.md has the whole plan.
 
-		local hero = Hero.New({ look, parent?, detail? = "own" | "far", own?, stage?, now? })
+		local hero = Hero.New({ look, parent?, detail? = "own" | "far", own?, stage?, now?, skip? })
+		                            skip: what the ray for her shade on the ground passes through (her invisible body)
 		                            look: { colours, face, pieces = { "hair/spark", ... }, body, head }
 		                            now = true: made at once, in this frame; else it appears when it is made (hero:Ready())
 		hero:Place(cframe)          feet; she looks along -Z. Every frame, by whoever holds her
@@ -12,6 +13,7 @@
 		hero:LookAt(place?)         the head follows a place, as far as a neck goes
 		hero:Wind(way?)             how the air moves, studs a second: hair, scarf and wings stream with it
 		hero:Step(dt)               everything that lives by itself
+		hero.Floor = number?        how high the ground is, where one knows it: spares the ray for her shade
 		hero:Awaken(id?) -> show    systems/hero: the second everybody waits for
 		hero:Effect(piece) -> { Stop }       an aura, a trail, a footstep
 		hero:Look(look)             other clothes; the old ones stay on until the new ones are made
@@ -31,6 +33,7 @@ local Wear = require(Packages.Wear)
 local Awaken = require(script.Awaken)
 local Kit = require(script.Kit)
 local Make = require(script.Make)
+local Shade = require(script.Shade)
 
 local Figure, Poses, Sway = Wear.Figure, Wear.Poses, Wear.Sway
 
@@ -83,6 +86,7 @@ function Hero.New(options: Any): Any
 		_serial = 0,
 	}, Hero)
 	model.Parent = options.parent or Workspace
+	self._shade = Shade.new(model, options.skip or { model })
 	self:Look(options.look, options.now)
 	return self
 end
@@ -308,6 +312,7 @@ function Hero:Step(dt: number)
 	else
 		self._late = (self._late or 0) + dt
 	end
+	self._shade:Step(dt, self:Feet(), self.Own, self.Floor)
 	self:_live(dt)
 	-- One face after the other is painted ahead, so that no swap waits.
 	if not self._far and (self._painted or 0) < #QUICK and time > 0.4 + (self._painted or 0) * 0.2 then
@@ -325,7 +330,8 @@ end
 	A piece is { start = function(kit) -> state, step = function(state, dt)?, stop = function(state)?, budget }. start may take
 	its time; state.kit is the kit. What comes back can be turned up and down: one.kit.strength = 1.4.
 ]]
-function Hero:Effect(piece: Any): Any
+-- later = true: it is made in the background and begins when it is ready.
+function Hero:Effect(piece: Any, later: boolean?): Any
 	if type(piece) == "string" then
 		piece = Make.piece(piece)
 	end
@@ -353,8 +359,15 @@ function Hero:Effect(piece: Any): Any
 		local state = piece.start(kit) or {}
 		state.kit = kit
 		one.state = state
+		if not one.on or self._gone then
+			kit:Destroy()
+		end
 	end
-	start()
+	if later then
+		task.spawn(start)
+	else
+		start()
+	end
 	return one
 end
 

@@ -38,9 +38,58 @@ return {
 		Cut.split(cloth, function(x, y, z)
 			return math.min(yoke(x, y, z), 0.74 - math.abs(x))
 		end, c.second)
-		w:Put(cloth, { name = "jacket" })
+		-- The shade, drawn: under the collar, under the arms, along the inside of the sleeves, over the hem; two short folds
+		-- where the elbow bends.
+		local strokes = {
+			{ { V(0, 3.0, -0.06), V(0, 2.98, 0.06) }, { 0.52, 0.5 }, true },
+		}
+		local shoulder = bind("rightshoulder")
+		for side = -1, 1, 2 do
+			local function at(x: number, y: number, z: number): Vector3
+				local p = shoulder * V(x, y, z)
+				return V(p.X * side, p.Y, p.Z)
+			end
+			local function trunkAt(x: number, y: number, z: number): Vector3
+				return V(x * side, y, z)
+			end
+			for _, one in
+				{
+					{
+						{ trunkAt(0.62, 2.62, 0), trunkAt(0.7, 2.36, 0), trunkAt(0.6, 2.06, 0) },
+						{ 0.12, 0.27, 0.12 },
+						true,
+					},
+					{
+						{ at(-0.3, -0.24, 0), at(-0.34, -0.5, 0), at(-0.33, -0.82, 0) },
+						{ 0.06, 0.19, 0.16 },
+						true,
+					},
+					{
+						{ at(-0.2, -0.5, -0.2), at(-0.02, -0.6, -0.3), at(0.2, -0.56, -0.2) },
+						{ 0.05, 0.034, 0 },
+					},
+					{
+						{ at(-0.2, -0.72, -0.2), at(-0.04, -0.74, -0.3), at(0.1, -0.69, -0.26) },
+						{ 0.045, 0.03, 0 },
+					},
+					{ { at(-0.2, -0.56, 0.2), at(0, -0.63, 0.3), at(0.18, -0.6, 0.2) }, { 0.045, 0.034, 0 } },
+				}
+			do
+				table.insert(strokes, one)
+			end
+		end
+		local folds = Cut.strokes(strokes, jacket)
+		w:Put(cloth, {
+			name = "jacket",
+			tones = {
+				drawn = function(x: number, y: number, z: number): number
+					-- Over the hem it is broader on her left, where the light does not come from.
+					local hem = if math.abs(x) < 0.66 then 2.125 - 0.1 * x - y else -1
+					return math.max(folds(x, y, z), hem)
+				end,
+			},
+		})
 		w:Cover(jacket)
-		w:Core(Field.grow(jacket, -0.13), "waist", { -1.45, 1.9, -0.62, 1.45, 3.15, 0.62 })
 
 		-- Hem and cuffs: ribbed bands that hold the puffs together.
 		local hem = Loft.ring(

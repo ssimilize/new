@@ -12,6 +12,7 @@ return function(s)
 	local V = Vector3.new
 	for _, name in { "storm", "fall" } do
 		local hero = Hero.New({ look = Looks[name], now = true, own = true, stage = s.Core.Stage })
+		hero.Floor = 0
 		hero:Place(CFrame.new())
 		step(hero, 1)
 		for _, one in

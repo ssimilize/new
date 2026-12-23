@@ -12,6 +12,7 @@ return function(s)
 	local V = Vector3.new
 	for _, detail in { "own", "far" } do
 		local hero = Hero.New({ look = Looks.storm, now = true, detail = detail, stage = s.Core.Stage })
+		hero.Floor = 0
 		hero:Place(CFrame.Angles(0, 0.35, 0))
 		step(hero, 0.8)
 		s:Camera(CFrame.lookAt(V(0, 3.6, -13), V(0, 3, 0)), 36)

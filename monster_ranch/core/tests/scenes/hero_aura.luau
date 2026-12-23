@@ -4,6 +4,7 @@ return function(s)
 	s.Core.Stage.Light:Look("toon", 0)
 	local Looks = require(game:GetService("ReplicatedStorage").Systems.Hero.Looks)
 	local hero = Hero.New({ look = Looks.storm, now = true, own = true, stage = s.Core.Stage })
+	hero.Floor = 0
 	hero:Place(CFrame.Angles(0, math.pi - 0.3, 0))
 	hero:Effect("aura/starstorm")
 	hero:Pose("float")

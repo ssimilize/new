@@ -26,17 +26,33 @@ return {
 		local right = Field.put(leg, w.Figure.bind("righthip"))
 		-- One half at a time: with one net for both the legs would hang together like a skirt.
 		local half = Field.both(0.02, Field.join(0.07, hips, right), Field.plane(-1, 0, 0, 0.03))
-		local whole = Field.pair(half)
 		local cloth = w.Skin.over(
 			half,
 			{ -0.06, 0.35, -0.55, 0.85, 2.25, 0.55 },
 			0.135,
 			{ colour = c.second }
 		)
-		w:Put(cloth, { name = "trousers", pair = true, bind = "half" })
+		-- Drawn shade: under the belt, down the inside of the leg, over the boot; folds at the crotch and at the knee.
+		local folds = w.Cut.strokes({
+			{ { V(0.0, 1.6, 0), V(-0.03, 1.1, 0), V(0.02, 0.5, 0) }, { 0.1, 0.23, 0.16 }, true },
+			{ { V(0.04, 1.44, -0.4), V(0.2, 1.56, -0.44), V(0.42, 1.6, -0.42) }, { 0.045, 0.034, 0 } },
+			{ { V(0.7, 1.12, -0.1), V(0.6, 1.0, -0.3), V(0.36, 0.97, -0.36) }, { 0.05, 0.04, 0 } },
+			{ { V(0.1, 0.9, -0.2), V(0.26, 0.8, -0.34), V(0.46, 0.83, -0.36) }, { 0.045, 0.034, 0 } },
+			{ { V(0.1, 1.12, 0.2), V(0.3, 1.02, 0.35), V(0.56, 1.06, 0.3) }, { 0.05, 0.036, 0 } },
+			{ { V(0.05, 1.46, 0.42), V(0.24, 1.56, 0.46), V(0.44, 1.58, 0.42) }, { 0.045, 0.034, 0 } },
+		}, half)
+		w:Put(cloth, {
+			name = "trousers",
+			pair = true,
+			bind = "half",
+			tones = {
+				drawn = function(x: number, y: number, z: number): number
+					return math.max(folds(x, y, z), y - 1.815 - 0.03 * x, 0.475 - y)
+				end,
+			},
+		})
 		-- The uncut form and a little more: at the cut itself the skin would show through.
 		w:Cover(Field.grow(Field.join(0.25, hips, right, Field.flip(right)), 0.1))
-		w:Core(Field.grow(whole, -0.13), "waist", { -0.85, 0.35, -0.55, 0.85, 2.25, 0.55 })
 
 		local stripe = Patch.strip(half, {
 			path = {

@@ -274,12 +274,13 @@ Face.EYES, Face.BROWS, Face.MOUTHS, Face.OF = EYES, BROWS, MOUTHS, LOOKS
 local function colours(face: Any): Any
 	local c = table.clone(face)
 	c.skin = face.skin or 0xFFD9BE
-	c.shade = face.shade or Cut.shade(c.skin, 0.9)
+	c.shade = face.shade or Cut.skin(c.skin)
 	c.eye = face.eye or 0xFF8A3C
 	c.eye2 = face.eye2 or 0xFFD65A
 	c.lash = face.lash or 0x24133A
 	c.brow = face.brow or c.lash
 	c.glow = face.glow or 0x59F3FF
+	c.under = Cut.skin(c.skin)
 	return c
 end
 
@@ -560,6 +561,15 @@ function Face.paint(face: Any, name: string, side: number, ground: Any?): buffer
 	local look = LOOKS[name] or LOOKS.neutral
 	local c = colours(face)
 	local b = if ground then ground:Copy() else Face.ground(face, side)
+	for _, lock in c.fringe or {} do
+		if lock.area then
+			b:Fill(lock.area, c.under)
+		else
+			b:Stroke(lock.points, lock.widths, c.under)
+		end
+	end
+	-- The corner all skin beside the picture looks at (Face.PLAIN) stays plain.
+	b:Fill({ -0.89, 0.71, -0.83, 0.71, -0.83, 0.65, -0.89, 0.65 }, c.skin)
 	cheeks(b, look.cheeks or 1)
 	nose(b, c)
 	for _, mark in c.marks or {} do

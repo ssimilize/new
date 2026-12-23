@@ -1,7 +1,8 @@
 --!native
 --[[
-	Starfeather Wings: three rows of thick soft feathers that end in light, on a rounded arm with small stars. Four main bones
-	a side; every long feather has its own share of the tip bones, so they open like a hand.
+	Starfeather Wings: small round wings between the shoulder blades, below the hair: five broad long feathers, four that lie
+	over them, and a row of soft scales on the arm. White with a crisp coloured end; awake the long ones are light. Four
+	bones a side; every long feather has its own share of them, so they open like a hand.
 ]]
 local V = Vector3.new
 
@@ -16,15 +17,18 @@ return {
 		local Lock, Patch, Cut, Bind, Field = w.Lock, w.Patch, w.Cut, w.Bind, w.Field
 		local c = w.colours
 		local mix = w.Shape.Colour.mix
+		local awake = w.awake
 
-		-- The arm of her right wing, seen from behind: out and up, then a long bow down. Every place in the bind pose.
+		-- The arm of her right wing, seen from behind: out and up in one bow, then a little down. In the bind pose.
 		local arm = {
-			V(0.16, 2.62, 0.5),
-			V(0.62, 3.1, 0.82),
-			V(1.24, 3.86, 1.04),
-			V(2.02, 4.4, 1.12),
-			V(2.86, 4.52, 1.06),
+			V(0.2, 2.58, 0.44),
+			V(0.52, 2.98, 0.72),
+			V(1.0, 3.36, 0.88),
+			V(1.56, 3.54, 0.92),
+			V(2.1, 3.46, 0.86),
 		}
+		local white, pink, gold = c.main, c.accent, c.metal
+		local cream = mix(white, 0xFFFFFF, 0.45)
 		for side = 1, -1, -2 do
 			local function m(p: Vector3): Vector3
 				return V(p.X * side, p.Y, p.Z)
@@ -52,7 +56,7 @@ return {
 				return places[i] + (places[i + 1] - places[i]) * (at - i)
 			end
 			-- A feather hangs stiffly on the bone its root sits on, softly mixed with the next.
-			local function bindAt(t: number): Any
+			local function bindAt(t: number): any
 				local at = math.clamp(t, 0, 0.999) * 4
 				local i = math.floor(at)
 				local share = at - i
@@ -63,127 +67,163 @@ return {
 					return 2
 				end
 			end
-			-- way: degrees from straight down, outwards. A soft S, the round side to the back.
+			-- way: degrees from straight down, outwards; depth: how far behind the arm; from: where the coloured end begins.
 			local function feather(
 				t: number,
 				way: number,
 				long: number,
 				wide: number,
 				depth: number,
-				tones: Any,
-				finish: string?
+				end_: any,
+				under: number
 			)
 				local root = on(t) + V(0, 0, depth)
 				local a = math.rad(way)
 				local along = V(math.sin(a) * side, -math.cos(a), 0)
 				local across = V(math.cos(a) * side, math.sin(a), 0)
 				local path = {
-					root - along * 0.12,
-					root + along * long * 0.35 + across * long * 0.05 + V(0, 0, 0.1),
-					root + along * long * 0.72 + across * long * 0.03 + V(0, 0, 0.12),
-					root + along * long - across * long * 0.1 + V(0, 0, 0.0),
+					root - along * 0.1,
+					root + along * long * 0.35 + across * long * 0.05 + V(0, 0, 0.07),
+					root + along * long * 0.72 + across * long * 0.04 + V(0, 0, 0.09),
+					root + along * long - across * long * 0.05 + V(0, 0, 0.03),
 				}
+				local base = end_.base or cream
 				local shape = Lock.make({
 					path = path,
-					wide = { wide * 0.55, wide * 0.95, wide * 1.05, wide * 0.86, 0 },
-					thick = 0.3,
+					wide = { wide * 0.6, wide * 0.9, wide * 1.04, wide * 1.06, wide * 0.98 },
+					thick = 0.26,
 					out = V(0, 0, 1),
-					rings = if long > 1 then 5 else 4,
+					rings = if long > 1 then 6 else 5,
+					round = if long > 1 then 0.26 else 0.42,
 					flat = true,
-					across = { -1, 1 },
-					lines = if long > 1 then { 0 } else nil,
-					lineWide = 0.05,
-					lineTo = 0.8,
-					colour = function(s)
-						local share = math.clamp((s - tones[3]) / (1 - tones[3]), 0, 1)
-						return mix(tones[1], tones[2], share * share * (3 - 2 * share))
-					end,
-					line = tones[4] or Cut.shade(tones[1], 0.6),
+					across = if long > 1 then { -1, -0.5, 0.5, 1 } else { -1, 0, 1 },
+					colour = base,
 				})
+				if end_.colour then
+					-- The end is another colour, with a bowed edge; between them a thin light line.
+					local from = long * end_.from
+					local function far(x: number, y: number, z: number): number
+						local d = V(x, y, z) - root
+						local u = d:Dot(across) / wide
+						return d:Dot(along) - from + 0.55 * wide * u * u
+					end
+					Cut.split(shape, far, end_.colour)
+					Cut.line(shape, far, 0.05, end_.line or mix(end_.colour, 0xFFFFFF, 0.55))
+				end
 				w:Put(shape, {
-					name = if finish then "light" else "feather",
+					name = if end_.finish then "light" else "feather",
 					bind = bindAt(t),
 					home = "waist",
-					finish = finish,
-					line = if finish then false else 0.022,
+					finish = end_.finish,
+					line = 0.024,
+					thin = 1.8,
+					tones = if end_.finish
+						then nil
+						else {
+							-- What lies over it throws its shade on it, in a bow; the side that looks down is lilac.
+							fine = false,
+							drawn = function(x: number, y: number, z: number, _, _, nz: number): number
+								local d = V(x, y, z) - root
+								local u = d:Dot(across) / wide
+								return math.max(under - 0.5 * wide * u * u - d:Dot(along), -0.35 * nz - 0.06)
+							end,
+							tint = function(colour: number): number
+								return Cut.shade(colour, 0.62)
+							end,
+						},
 				})
 			end
-			local white, gold, pink = c.main, c.metal, c.accent
-			-- Long ones: from the hand inwards, each a little shorter.
+			-- Long ones, from the tip inwards.
 			local LONG = {
-				{ 0.995, 100, 1.5, 0.44 },
-				{ 0.96, 82, 1.95, 0.5 },
-				{ 0.89, 65, 2.25, 0.54 },
-				{ 0.8, 49, 2.3, 0.56 },
-				{ 0.69, 35, 2.15, 0.56 },
-				{ 0.56, 23, 1.86, 0.54 },
-				{ 0.42, 13, 1.5, 0.52 },
-				{ 0.29, 5, 1.12, 0.46 },
+				{ 0.98, 78, 1.42, 0.56 },
+				{ 0.87, 61, 1.66, 0.64 },
+				{ 0.73, 46, 1.68, 0.68 },
+				{ 0.58, 32, 1.5, 0.66 },
+				{ 0.43, 19, 1.2, 0.6 },
 			}
 			for i, f in LONG do
-				if w.awake then
-					-- Awake they are light itself, and a third longer.
-					feather(
-						f[1],
-						f[2],
-						f[3] * 1.34,
-						f[4] * 0.96,
-						-0.05 - 0.012 * i,
-						{ c.glow, pink, 0.3, mix(c.glow, 0xFFFFFF, 0.7) },
-						"glow"
-					)
-				else
-					feather(f[1], f[2], f[3], f[4], -0.05 - 0.012 * i, { mix(white, pink, 0.12), pink, 0.35 })
-				end
+				local more = if awake then 1.22 else 1
+				feather(
+					f[1],
+					f[2],
+					f[3] * more,
+					f[4] * (if awake then 1.06 else 1),
+					0.05 - 0.016 * i,
+					if awake
+						then {
+							base = mix(gold, 0xFFFFFF, 0.35),
+							from = 0.56,
+							colour = pink,
+							line = 0xFFFFFF,
+							finish = "glow",
+						}
+						else { from = 0.68, colour = pink },
+					0.8
+				)
 			end
-			-- The middle row: gold at the tips.
-			for i = 1, 6 do
-				local t = 0.95 - (i - 1) * 0.128
-				feather(t, 88 - i * 13, 1.32 - i * 0.07, 0.48, 0.05, { white, gold, 0.42 })
+			-- Those that lie over them, and the soft scales on the arm.
+			for i, f in
+				{
+					{ 0.93, 74, 0.86, 0.5 },
+					{ 0.77, 56, 0.94, 0.56 },
+					{ 0.6, 40, 0.9, 0.56 },
+					{ 0.43, 25, 0.76, 0.52 },
+				}
+			do
+				feather(
+					f[1],
+					f[2],
+					f[3],
+					f[4],
+					0.15 - 0.012 * i,
+					{ from = 0.7, colour = mix(pink, white, 0.5) },
+					0.42
+				)
 			end
-			-- Small ones that cover the arm.
-			for i = 1, 6 do
-				local t = 0.94 - (i - 1) * 0.15
-				feather(t, 84 - i * 12, 0.7 - i * 0.03, 0.42, 0.13, { white, white, 0.5 })
+			for i, t in { 0.94, 0.78, 0.61, 0.44, 0.28 } do
+				feather(t, 70 - i * 11, 0.44, 0.44, 0.23 - 0.01 * i, {}, 0.12)
 			end
 
-			-- The arm itself.
-			local bow = {}
-			for i, place in Lock.along(curve, 6) do
-				bow[i] = place + V(0, 0, 0.07)
-			end
-			local arms = Lock.make({
-				path = bow,
-				wide = { 0.2, 0.34, 0.34, 0.3, 0.24, 0.1 },
-				thick = 0.95,
-				flat = true,
-				rings = 8,
-				out = V(0, 0, 1),
-				colour = gold,
-				across = { -1, -0.5, 0.5, 1 },
-			})
-			w:Put(arms, { name = "wingarm", finish = "gold", bind = chain, home = "waist" })
+			-- The arm itself: one soft roll, thickest at the bend.
 			local rods = {}
 			local thin = Lock.along(curve, 7)
+			local THICK = { 0.12, 0.17, 0.2, 0.21, 0.2, 0.17, 0.13 }
 			for i = 1, 6 do
 				local p, q = thin[i], thin[i + 1]
-				rods[i] = Field.rod({ p.X, p.Y, p.Z + 0.07 }, { q.X, q.Y, q.Z + 0.07 }, 0.16, 0.15)
+				rods[i] = Field.rod(
+					{ p.X, p.Y + 0.03, p.Z + 0.08 },
+					{ q.X, q.Y + 0.03, q.Z + 0.08 },
+					THICK[i],
+					THICK[i + 1]
+				)
 			end
 			local form = Field.join(0.05, table.unpack(rods))
-			-- Stars along it, bright ones.
-			for i, t in { 0.3, 0.55, 0.8 } do
-				local at = on(t)
-				local star = Patch.on(form, {
-					at = at + V(0, 0.0, 0.8),
-					way = V(0, 0, -1),
-					outline = Patch.star(0.17 - i * 0.012, 0.5, 5),
-					lift = 0.05,
-					bevel = 0.8,
-					flat = true,
-					colour = c.glow,
-				})
-				w:Put(star, { name = "wingstar", finish = "glow", bind = bindAt(t), home = "waist" })
-			end
+			local low, high = 0.05, 2.36
+			local roll = w.Skin.over(
+				form,
+				{ if side > 0 then low else -high, 2.35, 0.2, if side > 0 then high else -low, 3.86, 1.3 },
+				0.13,
+				{ colour = cream }
+			)
+			w:Put(roll, { name = "wingarm", bind = chain, home = "waist", line = 0.024, thin = 2.2 })
+			-- One star at the bend, solid gold.
+			local at = on(0.66)
+			local star = Patch.on(form, {
+				at = at + V(0, 0.05, 0.8),
+				way = V(0, 0, -1),
+				outline = Patch.star(0.2, 0.5, 5),
+				lift = 0.05,
+				bevel = 0.8,
+				flat = true,
+				colour = if awake then c.glow else gold,
+			})
+			w:Put(star, {
+				name = "wingstar",
+				finish = if awake then "glow" else "gold",
+				bind = bindAt(0.66),
+				home = "waist",
+				line = 0.018,
+			})
 		end
 	end,
 }

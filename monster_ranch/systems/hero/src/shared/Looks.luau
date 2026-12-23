@@ -6,10 +6,10 @@ return {
 	-- The storm fighter of the stars: the hero of the pictures.
 	storm = {
 		colours = {
-			skin = 0xFFD9BE,
+			skin = 0xFFE0C8,
 			hair = 0x5B46B8,
 			tip = 0xFF7FB0,
-			main = 0xFFF1DC,
+			main = 0xFFF8EE,
 			second = 0x3D3F96,
 			accent = 0xFF5F6B,
 			metal = 0xFFC93C,

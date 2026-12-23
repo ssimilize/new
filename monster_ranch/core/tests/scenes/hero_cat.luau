@@ -13,6 +13,7 @@ return function(s)
 	})
 	cat:Place(CFrame.new(-3.1, 0, 0) * CFrame.Angles(0, math.pi + 0.35, 0))
 	local hero = Hero.New({ look = Looks.storm, now = true, own = true })
+	hero.Floor = 0
 	hero:Place(CFrame.new(3, 0, 0) * CFrame.Angles(0, math.pi - 0.4, 0))
 	for _ = 1, 40 do
 		hero:Step(1 / 30)

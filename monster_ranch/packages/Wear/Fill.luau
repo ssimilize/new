@@ -61,9 +61,9 @@ local function fill(mesh: Any, group: Any, rest: () -> ())
 	-- The skin of a face is in its picture, and a part with a picture does not listen to its own Color: paint does.
 	local all = if group.base then dim(group.base) else nil
 	local Attribute = Enum.MeshAttribute :: any
-	-- Skin stands mostly in the blue light of the sky and went grey: it gets its warmth back, face and body alike.
+	-- The light from above is a little blue: white would look like ice and skin grey. Paint takes it out again.
 	local skin = group.base ~= nil or group.finish == "skin"
-	local green, blue = if skin then 0.965 else 1, if skin then 0.895 else 1
+	local green, blue = if skin then 0.965 else 0.985, if skin then 0.88 else 0.93
 	local vertices = hand(#group.vertices // 3, rest, function(a, b)
 		return mesh:BatchAdd(Attribute.Vertex, vectors(group.vertices, a, b))
 	end)
@@ -84,6 +84,7 @@ local function fill(mesh: Any, group: Any, rest: () -> ())
 			local colour = Shape.Colour.color3(value)
 			if plain then
 				local share = all or dim(value)
+				share = if skin then 0.5 + share * 0.5 else share
 				colour = Color3.new(colour.R * share, colour.G * share * green, colour.B * share * blue)
 			end
 			out[i - a + 1] = colour
@@ -166,7 +167,7 @@ function Fill.part(group: Any, rest: () -> ()): MeshPart
 	part.Material = (Enum.Material :: any)[group.material]
 	part.Color = Fill.colour(group)
 	part.Transparency, part.Reflectance = group.transparency, group.reflectance
-	part.CastShadow = group.core == true
+	part.CastShadow = false
 	part.Size = group.size
 	for i, id in group.bones do
 		local bone = Instance.new("Bone")

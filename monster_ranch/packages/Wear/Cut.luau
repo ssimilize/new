@@ -4,7 +4,8 @@
 	Cut: crisp lines on a shape that keeps its smooth normals (Shape.Split forgets given ones where it cuts).
 
 		Cut.split(shape, field, inside, outside)   as Shape.Split: field(x, y, z, nx, ny, nz) is above 0 inside; inside and
-		                            outside are a colour, function(x, y, z, nx, ny, nz, colour) -> colour, or nil
+		                            outside are a colour, function(x, y, z, nx, ny, nz, colour) -> colour, or nil. A last
+		                            function(x, y, z) -> boolean says which triangles inside are meant (by their middle)
 		Cut.line(shape, field, width, colour)      a line of that width, in studs, where the field is 0. The field should
 		                            grow by about 1 a stud
 		Cut.off(shape, field)       leaves out what is inside
@@ -14,9 +15,15 @@
 		    shine = 0..1 size of the highlight (0 = none), shade = function(x, y, z, nx, ny, nz) -> number: pushes a place into
 	    the shade (above 0) or out of it, lit = function(x, y, z, nx, ny, nz, light) -> number: decides by itself, above 0 is
 	    lit; both must run evenly, a jump makes a saw of the edge; tint = function(colour) -> colour for the shade
+	    drawn = function(x, y, z) -> above 0 in the shade, a distance in studs: the shade is this and nothing else. Clothes
+	    and skin are drawn so (Cut.strokes), round small things may leave it to the light. With fine = false nothing is
+	    refined for it, and the function gets the normal as well
+		Cut.strokes({ { { Vector3 }, { half widths } } }, field?)    such a function: folds, crescents
+		Cut.fine(shape, field, size)      smaller triangles along the 0 of a field
 		Cut.shade(colour, depth) -> colour         the shade of a colour, the way a cartoonist picks it
 ]]
 
+local Lock = require(script.Parent.Lock)
 local Shape = require(script.Parent.Parent.Shape)
 
 type Any = any
@@ -62,70 +69,10 @@ Cut.settle = settle
 
 local ids, tints, vals, isCut = {}, {}, {}, {}
 
--- Cuts all triangles along the 0 of the field; gives per triangle whether it is inside.
-local function along(shape: Any, field: any): { boolean }
-	settle(shape)
-	local corners = shape:Corners()
-	local x, y, z, f, c = shape.x, shape.y, shape.z, shape.f, shape.c
-	local id, of, nx, ny, nz = corners.id, corners.v, corners.x, corners.y, corners.z
-	local each = table.create(#of, 0)
-	for m = 1, #of do
-		local n = of[m]
-		each[m] = field(x[n], y[n], z[n], nx[m], ny[m], nz[m])
-	end
-	local snap = {}
-	for i = 1, #f, 3 do
-		for e = 0, 2 do
-			local p, q = id[i + e], id[i + (e + 1) % 3]
-			local a, b = each[p], each[q]
-			if a * b < 0 then
-				local t = a / (a - b)
-				if t < 0.08 then
-					snap[p] = true
-				elseif t > 0.92 then
-					snap[q] = true
-				end
-			end
-		end
-	end
-	for m in snap do
-		each[m] = 0
-	end
-	local cuts, shares = {}, {}
-	local u, v, w = shape.u, shape.v, shape.w
-	for i = 1, #f, 3 do
-		for e = 0, 2 do
-			local p, q = i + e, i + (e + 1) % 3
-			local va, vb = each[id[p]], each[id[q]]
-			if va * vb < 0 then
-				local a, b = f[p], f[q]
-				local t = va / (va - vb)
-				if a > b then
-					a, b, t = b, a, 1 - t
-				end
-				local key = a * BIG + b
-				if not cuts[key] then
-					local n = shape:Vertex(
-						x[a] + (x[b] - x[a]) * t,
-						y[a] + (y[b] - y[a]) * t,
-						z[a] + (z[b] - z[a]) * t
-					)
-					cuts[key], shares[key] = n, t
-					local la = u[a] * u[a] + v[a] * v[a] + w[a] * w[a]
-					local lb = u[b] * u[b] + v[b] * v[b] + w[b] * w[b]
-					if la > 0.01 and lb > 0.01 then
-						local px, py, pz =
-							u[a] + (u[b] - u[a]) * t, v[a] + (v[b] - v[a]) * t, w[a] + (w[b] - w[a]) * t
-						local size = sqrt(px * px + py * py + pz * pz)
-						if size > 1e-6 then
-							u[n], v[n], w[n] = px / size, py / size, pz / size
-						end
-					end
-				end
-			end
-		end
-	end
-
+-- Lays the cuts (vertex of an edge by a * BIG + b, its share of the way) into the triangles; per triangle whether `each`
+-- is above 0 there.
+local function slice(shape: Any, cuts: Any, shares: Any, each: { number }): { boolean }
+	local x, y, z, f, c, id = shape.x, shape.y, shape.z, shape.f, shape.c, shape:Corners().id
 	local k, g, o = shape.k, shape.g, shape.o
 	local nf, nc, nk, ng, no, side = {}, {}, {}, {}, {}, {}
 	local made, t = 0, 0
@@ -195,9 +142,192 @@ local function along(shape: Any, field: any): { boolean }
 	return side
 end
 
-local function fill(shape: Any, side: { boolean }, which: boolean, what: any)
+-- A new vertex on the way from a to b, with the normal between theirs.
+local function between(shape: Any, a: number, b: number, t: number): number
+	local x, y, z, u, v, w = shape.x, shape.y, shape.z, shape.u, shape.v, shape.w
+	local n = shape:Vertex(x[a] + (x[b] - x[a]) * t, y[a] + (y[b] - y[a]) * t, z[a] + (z[b] - z[a]) * t)
+	local la = u[a] * u[a] + v[a] * v[a] + w[a] * w[a]
+	local lb = u[b] * u[b] + v[b] * v[b] + w[b] * w[b]
+	if la > 0.01 and lb > 0.01 then
+		local px, py, pz = u[a] + (u[b] - u[a]) * t, v[a] + (v[b] - v[a]) * t, w[a] + (w[b] - w[a]) * t
+		local size = sqrt(px * px + py * py + pz * pz)
+		if size > 1e-6 then
+			u[n], v[n], w[n] = px / size, py / size, pz / size
+		end
+	end
+	return n
+end
+
+-- Smaller triangles where the 0 of the field runs in a bow or slips between two corners; where it runs straight the big
+-- ones do. field(x, y, z) must be a distance in studs, or less; size = the longest edge there, miss = studs it may be off.
+function Cut.fine(shape: Any, field: any, size: number, miss: number?): Any
+	local most = miss or 0.012
+	for _ = 1, 4 do
+		settle(shape)
+		local x, y, z, f = shape.x, shape.y, shape.z, shape.f
+		local each = table.create(#x, 0)
+		for n = 1, #x do
+			each[n] = field(x[n], y[n], z[n])
+		end
+		local cuts, shares, seen, any = {}, {}, {}, false
+		for i = 1, #f, 3 do
+			for e = 0, 2 do
+				local a, b = f[i + e], f[i + (e + 1) % 3]
+				if a > b then
+					a, b = b, a
+				end
+				local key = a * BIG + b
+				if seen[key] then
+					continue
+				end
+				seen[key] = true
+				local va, vb = each[a], each[b]
+				local long = sqrt((x[a] - x[b]) ^ 2 + (y[a] - y[b]) ^ 2 + (z[a] - z[b]) ^ 2)
+				if long < size or math.min(abs(va), abs(vb)) > long * 0.6 then
+					continue
+				end
+				local here = field((x[a] + x[b]) / 2, (y[a] + y[b]) / 2, (z[a] + z[b]) / 2)
+				local near = va * vb < 0 or here * va < 0 or abs(here) < most
+				if near and abs(here - (va + vb) / 2) > most then
+					cuts[key], shares[key], any = between(shape, a, b, 0.5), 0.5, true
+				end
+			end
+		end
+		if not any then
+			break
+		end
+		slice(shape, cuts, shares, table.create(#shape:Corners().v, 0))
+		Shape.Rest()
+	end
+	return shape
+end
+
+--[[
+	Shade as one draws it: strokes in space, each a path with a width at every point (half of it, studs; 0 = a point), laid
+	through the skin. Gives function(x, y, z) -> above 0 inside. With a field of the skin the paths need only be near it: they
+	are bowed and laid onto it. A third entry `true` in a stroke leaves it where it is (a ball beside the body: a crescent).
+]]
+function Cut.strokes(list: { any }, field: any?): (number, number, number) -> number
+	local rows = {}
+	for _, one in list do
+		local path, wide = one[1], one[2]
+		if field and not one[3] then
+			local fine, widths = {}, {}
+			local curve = Lock.soft(path, 5)
+			for i, p in curve do
+				for _ = 1, 4 do
+					local far = field(p.X, p.Y, p.Z)
+					local way = Vector3.new(
+						field(p.X + 0.01, p.Y, p.Z) - far,
+						field(p.X, p.Y + 0.01, p.Z) - far,
+						field(p.X, p.Y, p.Z + 0.01) - far
+					)
+					if way.Magnitude < 1e-6 then
+						break
+					end
+					p -= way.Unit * far
+				end
+				fine[i] = p
+				widths[i] = Lock.pick(wide, (i - 1) / (#curve - 1))
+			end
+			path, wide = fine, widths
+		end
+		for i = 1, #path - 1 do
+			local a, b = path[i], path[i + 1]
+			local dx, dy, dz = b.X - a.X, b.Y - a.Y, b.Z - a.Z
+			table.insert(rows, {
+				a.X,
+				a.Y,
+				a.Z,
+				dx,
+				dy,
+				dz,
+				1 / math.max(dx * dx + dy * dy + dz * dz, 1e-9),
+				wide[i],
+				wide[i + 1] - wide[i],
+			})
+		end
+	end
+	return function(x: number, y: number, z: number): number
+		local best = -math.huge
+		for _, r in rows do
+			local px, py, pz = x - r[1], y - r[2], z - r[3]
+			local t = math.clamp((px * r[4] + py * r[5] + pz * r[6]) * r[7], 0, 1)
+			local ax, ay, az = px - r[4] * t, py - r[5] * t, pz - r[6] * t
+			local value = r[8] + r[9] * t - sqrt(ax * ax + ay * ay + az * az)
+			if value > best then
+				best = value
+			end
+		end
+		return best
+	end
+end
+
+-- Cuts all triangles along the 0 of the field; gives per triangle whether it is inside.
+local function along(shape: Any, field: any): { boolean }
+	settle(shape)
+	local corners = shape:Corners()
+	local x, y, z, f = shape.x, shape.y, shape.z, shape.f
+	local id, of, nx, ny, nz = corners.id, corners.v, corners.x, corners.y, corners.z
+	local each = table.create(#of, 0)
+	for m = 1, #of do
+		local n = of[m]
+		each[m] = field(x[n], y[n], z[n], nx[m], ny[m], nz[m])
+	end
+	local snap = {}
+	for i = 1, #f, 3 do
+		for e = 0, 2 do
+			local p, q = id[i + e], id[i + (e + 1) % 3]
+			local a, b = each[p], each[q]
+			if a * b < 0 then
+				local t = a / (a - b)
+				if t < 0.08 then
+					snap[p] = true
+				elseif t > 0.92 then
+					snap[q] = true
+				end
+			end
+		end
+	end
+	for m in snap do
+		each[m] = 0
+	end
+	local cuts, shares = {}, {}
+	for i = 1, #f, 3 do
+		for e = 0, 2 do
+			local p, q = i + e, i + (e + 1) % 3
+			local va, vb = each[id[p]], each[id[q]]
+			if va * vb < 0 then
+				local a, b = f[p], f[q]
+				local t = va / (va - vb)
+				if a > b then
+					a, b, t = b, a, 1 - t
+				end
+				local key = a * BIG + b
+				if not cuts[key] then
+					cuts[key], shares[key] = between(shape, a, b, t), t
+				end
+			end
+		end
+	end
+	return slice(shape, cuts, shares, each)
+end
+
+local function fill(shape: Any, side: { boolean }, which: boolean, what: any, only: any?)
 	if what == nil then
 		return
+	end
+	if only then
+		local x, y, z, f = shape.x, shape.y, shape.z, shape.f
+		for t = 1, #side do
+			local a, b, d = f[t * 3 - 2], f[t * 3 - 1], f[t * 3]
+			if
+				side[t] == which
+				and not only((x[a] + x[b] + x[d]) / 3, (y[a] + y[b] + y[d]) / 3, (z[a] + z[b] + z[d]) / 3)
+			then
+				side[t] = not which
+			end
+		end
 	end
 	local c = shape.c
 	if type(what) ~= "function" then
@@ -222,10 +352,10 @@ local function fill(shape: Any, side: { boolean }, which: boolean, what: any)
 	end
 end
 
-function Cut.split(shape: Any, field: any, inside: any, outside: any): Any
+function Cut.split(shape: Any, field: any, inside: any, outside: any, only: any?): Any
 	Shape.Rest()
 	local side = along(shape, field)
-	fill(shape, side, true, inside)
+	fill(shape, side, true, inside, only)
 	fill(shape, side, false, outside)
 	return shape
 end
@@ -339,6 +469,12 @@ Cut.toHsl, Cut.fromHsl = toHsl, fromHsl
 
 -- Shade is never grey: it goes the short way round the wheel towards violet, a little richer and darker; white gets a
 -- clear lavender, yellow and skin a warm rose.
+-- Skin: one step rosier, never brown or grey; the same step for every skin.
+function Cut.skin(value: number): number
+	local r, g, b = Colour.split(value)
+	return Colour.rgb(r * 0.965, g * 0.84, b * 0.84)
+end
+
 local known: { [number]: number } = {}
 function Cut.shade(value: number, depth: number?): number
 	local d = depth or 1
@@ -388,7 +524,16 @@ local function whole(shape: Any, options: Any): Any
 		local a, b, d = f[i], f[i + 1], f[i + 2]
 		local nx, ny, nz = (u[a] + u[b] + u[d]) / 3, (v[a] + v[b] + v[d]) / 3, (w[a] + w[b] + w[d]) / 3
 		local light = nx * LX + ny * LY + both(nz) * LZ - level
-		if options.shade or options.lit then
+		if options.drawn then
+			light = -options.drawn(
+				(x[a] + x[b] + x[d]) / 3,
+				(y[a] + y[b] + y[d]) / 3,
+				(z[a] + z[b] + z[d]) / 3,
+				nx,
+				ny,
+				nz
+			)
+		elseif options.shade or options.lit then
 			local px, py, pz = (x[a] + x[b] + x[d]) / 3, (y[a] + y[b] + y[d]) / 3, (z[a] + z[b] + z[d]) / 3
 			light = if options.lit
 				then options.lit(px, py, pz, nx, ny, nz, light)
@@ -410,6 +555,15 @@ function Cut.tones(shape: Any, options: Any): Any
 	end
 	local level, depth = options.level or 0.06, options.depth or 1
 	local push, tint, own = options.shade, options.tint, options.lit
+	local drawn = options.drawn
+	if drawn then
+		if options.fine ~= false then
+			Cut.fine(shape, drawn, options.fine or 0.07, 0.015)
+		end
+		own = function(x, y, z, nx, ny, nz, _)
+			return -drawn(x, y, z, nx, ny, nz)
+		end
+	end
 	if depth > 0 then
 		Cut.split(
 			shape,

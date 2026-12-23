@@ -47,8 +47,8 @@ local BENDS = {
 	"rightankle",
 }
 
-local FOLDED = { up = -30, sweep = 30, bend = -12, beat = 2.5, pace = 1.6, flat = 0 }
-local HALF = { up = -8, sweep = 26, bend = -3, beat = 6, pace = 2.4, flat = 0 }
+local FOLDED = { up = -20, sweep = 6, bend = -10, beat = 2.5, pace = 1.6, flat = 0 }
+local HALF = { up = -2, sweep = 12, bend = -3, beat = 6, pace = 2.4, flat = 0 }
 local OPEN = { up = 12, sweep = 6, bend = 4, beat = 5, pace = 2.2, flat = 0 }
 
 local function breath(t: number, add: Any)

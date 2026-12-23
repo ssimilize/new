@@ -7,6 +7,7 @@
 		local hair = Hair.new(w, { line = {...}, ring = true })
 		hair:Cap({ front, back, lift })                a closed cap down to the hair line; the skin under it is left out
 		hair:Lock({ path = { { turn, height, lift } | Vector3 }, wide, thick, chain = chain | bones = 3, ... })
+		                                              ring = false: it lies under others and gets no light
 		hair:Chain({ path, bones, stiff, damp, heavy, wind }) -> chain       bones several locks share
 		Hair.at(turn, height, lift) -> Vector3                               in the space of the bind pose
 
@@ -56,31 +57,65 @@ function Hair.new(w: Any, options: Any?): Any
 		line = options.line or Cut.shade(base, 0.85),
 		ring = options.ring ~= false,
 		ringAt = options.ringAt or 47, -- degrees up
-		ringWide = options.ringWide or 9,
+		ringWide = options.ringWide or 7.5,
 		count = 0,
 	}, Hair)
 end
 
--- The bright ring: a band around the head whose edges are zigzag, painted over everything that is lit.
+-- The bright ring: one band of light around the crown with zigzag edges, broad in front, gone behind the ears. Its edges
+-- are drawn, not left to the corners of the hair.
+local function wave(turn: number, teeth: number): number
+	return math.asin(0.985 * math.sin(turn * teeth)) / 1.4 -- a zigzag with rounded corners, -1..1
+end
+
 function Hair:_ring(shape: Any)
-	if not self.ring then
+	if not self.ring or self.w.far then
 		return
 	end
 	local at, wide = self.ringAt, self.ringWide
-	Cut.split(shape, function(x, y, z, nx, ny, nz)
-		local a, b, c = x - M.head.X, y - M.head.Y, z - M.head.Z
+	local HEAD = M.head
+	local function band(x: number, y: number, z: number): number
+		local a, b, c = x - HEAD.X, y - HEAD.Y, z - HEAD.Z
 		local flat = math.sqrt(a * a + c * c)
+		local far = math.sqrt(flat * flat + b * b)
+		if far > 1.62 or far < 0.9 then
+			return -1
+		end
 		local up = math.deg(math.atan2(b, flat))
 		local turn = math.atan2(a, -c)
-		local saw = math.abs((turn * 7 / math.pi) % 2 - 1) * 9 -- teeth
-		local far = math.sqrt(flat * flat + b * b)
-		local outside = (nx * a + ny * b + nz * c) / math.max(far, 1e-6)
-		local inside = wide * 0.5 - math.abs(up - at - saw + 4) * (1 + saw * 0.05)
-		-- Only outsides near the head, and most of it in front.
-		return math.min(inside, (outside - 0.55) * 30, (1.5 - far) * 60, (math.cos(turn - 0.25) + 0.55) * 14)
+		local share = math.clamp((math.cos(turn - 0.2) + 0.35) / 0.75, 0, 1) -- how much of it is left here
+		local half = wide * 0.5 * share
+		local middle = at + 3.4 * wave(turn, 8)
+		local edge = half * (1 + 0.55 * wave(turn + 0.2, 8)) - math.abs(up - middle)
+		return if share <= 0 then -1 else math.rad(edge) * far
+	end
+	Cut.fine(shape, band, 0.1, 0.02)
+	Cut.split(shape, function(x, y, z, nx, ny, nz)
+		-- Only what looks outwards.
+		local a, b, c = x - HEAD.X, y - HEAD.Y, z - HEAD.Z
+		local outside = (nx * a + ny * b + nz * c) / math.max(math.sqrt(a * a + b * b + c * c), 1e-6)
+		return math.min(band(x, y, z), (outside - 0.35) * 0.4)
 	end, function(_, _, _, _, _, _, colour)
 		return Cut.lit(colour, 0.12)
 	end)
+end
+
+-- The shade a lock throws on the face: the same lock once more, lower and a little to the side, as one draws it. It is
+-- painted into the picture of the face (Face.paint), so its edge is as clean as a line.
+function Hair:_shade(curve: { Vector3 }, wide: any)
+	local points, widths, front, low = {}, {}, false, 1
+	for i, p in Lock.along(curve, 9) do
+		local at = p - M.head
+		points[i] = { -at.X + 0.045, at.Y - 0.1 }
+		widths[i] = Lock.pick(wide, (i - 1) / 8) * 1.04
+		front = front or (at.Z < -0.55 and math.abs(at.X) < 0.95 and at.Y < 0.66)
+		low = math.min(low, at.Y)
+	end
+	-- Locks that hang down beside the cheeks throw none: the face stays clear.
+	if front and low > -0.42 then
+		self.w.fringe = self.w.fringe or {}
+		table.insert(self.w.fringe, { points = points, widths = widths })
+	end
 end
 
 function Hair:Chain(options: Any): Any
@@ -126,6 +161,7 @@ function Hair:Lock(options: Any): Any
 	made.colour = paint(base, tip)
 	made.line = paint(self.line, Cut.shade(tip, 0.8))
 	local shape, curve = Lock.make(made)
+	self:_shade(curve, made.wide or 0.3)
 	local bind: any = "neck"
 	if options.chain then
 		bind = options.chain
@@ -149,8 +185,11 @@ function Hair:Lock(options: Any): Any
 		home = "neck",
 		tones = options.tones,
 		line = options.ink,
+		thin = options.thin,
 		after = function(done: Any)
-			self:_ring(done)
+			if options.ring ~= false then
+				self:_ring(done)
+			end
 		end,
 	})
 	return bind
@@ -203,12 +242,39 @@ function Hair:Cap(options: Any?): Any
 	w:Cover(function(x: number, y: number, z: number): number
 		return math.max(above(x - M.head.X, y - M.head.Y, z - M.head.Z) + 0.12, -0.05)
 	end)
-	-- A row of soft teeth under the hair line.
+	-- A strip under the hair line; the locks of the front throw their own shade.
 	w.hairShadow = options.shadow
 		or function(x: number, y: number, z: number): number
-			local saw = math.abs((x * 2.3 + 0.3) % 1 - 0.5) * 0.3
-			return above(x, y + (options.shade or 0.14) + saw, z) * 3
+			return above(x, y + (options.shade or 0.14), z) * 3
 		end
+	-- The same edge in front, for the picture: everything above it is in the shade.
+	local area, last = {}, 0.4
+	for i = 0, 28 do
+		local x = 0.92 - i * 1.84 / 28
+		local low, high, found = -0.6, 0.66, false
+		for _ = 1, 9 do
+			local middle = (low + high) / 2
+			local z = Head.front(x, middle)
+			if not z then
+				break
+			end
+			found = true
+			if w.hairShadow(x, middle, z) < 0 then
+				high = middle
+			else
+				low = middle
+			end
+		end
+		last = if found then (low + high) / 2 else last
+		table.insert(area, -x)
+		table.insert(area, last)
+	end
+	table.insert(area, 0.92)
+	table.insert(area, 0.9)
+	table.insert(area, -0.92)
+	table.insert(area, 0.9)
+	w.fringe = w.fringe or {}
+	table.insert(w.fringe, 1, { area = area })
 	return cap
 end
 

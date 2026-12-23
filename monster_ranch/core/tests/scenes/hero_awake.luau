@@ -4,6 +4,7 @@ return function(s)
 	s.Core.Stage.Light:Look("toon", 0)
 	local Looks = require(game:GetService("ReplicatedStorage").Systems.Hero.Looks)
 	local hero = Hero.New({ look = Looks.storm, now = true, own = true, stage = s.Core.Stage })
+	hero.Floor = 0
 	hero:Place(CFrame.new(0, 0, 0) * CFrame.Angles(0, math.pi, 0))
 	s:Camera(CFrame.lookAt(Vector3.new(0, 3.6, 15), Vector3.new(0, 3.2, 0)), 40)
 	s:Step(0.3)

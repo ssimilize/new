@@ -12,6 +12,7 @@
 			from = Vector3             the middle it lies around (default: the middle of the head)
 			twist = 0                  degrees from root to tip
 			rings = 8                  pieces along it
+			round = 0.2                the last share of the way ends round like a thumb (then wide ends as it is there)
 			lines = { -0.3, 0.35 }     strand lines, across from -1 to 1; lineWide = 0.09 of the width; lineTo = 0.8 of the way
 			colour = fn(t, across) -> 0xRRGGBB or a colour;     line = the same for the lines
 			flat = false               true: both sides alike (feathers, ribbons)
@@ -57,14 +58,17 @@ function Lock.soft(points: { Vector3 }, steps: number): { Vector3 }
 	return out
 end
 
-function Lock.along(points: { Vector3 }, count: number): { Vector3 }
+-- count: so many evenly, or a list of shares of the way.
+function Lock.along(points: { Vector3 }, count: any): { Vector3 }
+	local shares = if type(count) == "table" then count else nil
+	count = if shares then #shares else count
 	local sum = { 0 }
 	for i = 2, #points do
 		sum[i] = sum[i - 1] + (points[i] - points[i - 1]).Magnitude
 	end
 	local whole, out, at = sum[#sum], {}, 1
 	for i = 0, count - 1 do
-		local goal = whole * i / (count - 1)
+		local goal = whole * (if shares then shares[i + 1] else i / (count - 1))
 		while at < #points - 1 and sum[at + 1] < goal do
 			at += 1
 		end
@@ -96,6 +100,8 @@ local function pick(list: any, t: number): number
 	)
 end
 
+Lock.pick = pick
+
 local ACROSS = { -1, -0.62, 0, 0.62, 1 }
 local HULL = { -1, -0.5, 0.5, 1 }
 
@@ -104,7 +110,15 @@ function Lock.make(options: Any): (Any, { Vector3 })
 	local path = Lock.soft(options.path, 8)
 	local rings = options.rings or 6
 	local grow = options.grow or 0
-	local spine = Lock.along(path, rings + 1)
+	local round, shares = options.round, table.create(rings + 1)
+	local soft = if round then math.min(3, rings - 1) else 0
+	for r = 0, rings do
+		shares[r + 1] = if not round
+			then r / rings
+			elseif r <= rings - soft then (1 - round) * r / (rings - soft)
+			else 1 - round + round * math.sin((r - rings + soft) / soft * math.pi / 2)
+	end
+	local spine = Lock.along(path, shares)
 	local wide, thick = options.wide or 0.3, options.thick or 0.5
 	local from = options.from or Figure.M.head
 	local twist = math.rad(options.twist or 0)
@@ -161,9 +175,9 @@ function Lock.make(options: Any): (Any, { Vector3 })
 	out = if out.Magnitude < 1e-3 then tangent:Cross(V3(0.3, 0.2, 1)).Unit else out.Unit
 	local crease = options.crease or -1
 	local owner = shape:Part("tube")
-	local tipped = pick(wide, 1) < 0.004
+	local tipped = round ~= nil or pick(wide, 1) < 0.004
 	for r = 0, rings do
-		local t = r / rings
+		local t = shares[r + 1]
 		local at = spine[r + 1]
 		local now = if r == 0
 			then tangent
@@ -173,7 +187,7 @@ function Lock.make(options: Any): (Any, { Vector3 })
 		out = out - now * out:Dot(now)
 		out = if out.Magnitude < 1e-4 then now:Cross(V3(0.3, 0.2, 1)).Unit else out.Unit
 		if r == rings and tipped then
-			at += now * grow * 1.6
+			at += now * grow * (if round then 1 else 1.6)
 			first[r] = shape:Vertex(at.X, at.Y, at.Z)
 			break
 		end
@@ -181,6 +195,9 @@ function Lock.make(options: Any): (Any, { Vector3 })
 		local c, s = math.cos(twist * t), math.sin(twist * t)
 		local o, a = out * c + side * s, side * c - out * s
 		local w = pick(wide, t) / 2
+		if round and t > 1 - round then
+			w *= math.sqrt(math.max(0, 1 - ((t - 1 + round) / round) ^ 2))
+		end
 		local h = pick(thick, t) * w + grow
 		w += grow
 		for i, p in section do
@@ -200,7 +217,7 @@ function Lock.make(options: Any): (Any, { Vector3 })
 	end
 	local c = shape.c
 	for r = 0, rings - 1 do
-		local t0, t1 = r / rings, (r + 1) / rings
+		local t0, t1 = shares[r + 1], shares[r + 2]
 		local a, b = first[r], first[r + 1]
 		for i = 1, many do
 			local j = i % many + 1

@@ -11,13 +11,13 @@ return function(t)
 	local CHANNELS = { skin = 1, hair = 1, tip = 1, main = 1, second = 1, accent = 1, metal = 1, glow = 1 }
 	-- Triangles with ink, near. What a piece may weigh so that a whole hero stays below 32,000.
 	local MOST = {
-		hair = 7500,
+		hair = 9500,
 		top = 5500,
 		bottom = 4500,
 		shoes = 3500,
 		gloves = 1800,
 		neck = 2400,
-		wings = 6500,
+		wings = 7000,
 		tail = 2400,
 		halo = 1600,
 		hat = 3000,
