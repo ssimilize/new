@@ -160,7 +160,7 @@ function Meshes:Tidy(critters: { any })
 	end
 	local spare = {}
 	for key, template in self.ready do
-		if type(template) == "table" and template.parts and not worn[key] then
+		if typeof(template) == "table" and template.parts and not worn[key] then
 			table.insert(spare, key)
 		end
 	end
