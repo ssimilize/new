@@ -47,5 +47,18 @@ return function(t)
 			expect(Worlds:Rule(3) == nil).toBe(true)
 			expect(table.concat(c:Problems(), "; ")).toBe("")
 		end)
+
+		it("tells of a medal that was won, once and in the player's language", function()
+			for locale, line in { ["en-us"] = "Gold medal: Tide!", ["es-mx"] = "¡Medalla de oro: Marea!" } do
+				local h = t.TestKernel.new({ systems = { "pets", "worlds" } })
+				local p = h:Join()
+				local c = t.ClientHarness.new(h, p, { clients = { "worlds" }, localeId = locale })
+				c:Advance(1, FRAME)
+				h.kernel.Bus:Publish("Flight.Landed", p, { rules = { tide = { caught = 90, of = 100 } } })
+				c:Advance(0.6, FRAME)
+				expect(table.concat(c:Texts(c.playerGui), " | ")).toContain(line)
+				expect(table.concat(c:Problems(), "; ")).toBe("")
+			end
+		end)
 	end)
 end
