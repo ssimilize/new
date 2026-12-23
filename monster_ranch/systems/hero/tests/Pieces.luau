@@ -31,7 +31,7 @@ return function(t, share: number, shares: number)
 		wings = 7000,
 		tail = 2400,
 		halo = 1600,
-		hat = 3400,
+		hat = 4000,
 		ears = 1800,
 		horns = 2400,
 		glasses = 1200,

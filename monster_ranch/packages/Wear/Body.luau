@@ -10,6 +10,7 @@
 
 local Field = require(script.Parent.Field)
 local Figure = require(script.Parent.Figure)
+local Finishes = require(script.Parent.Finishes)
 local Hand = require(script.Parent.Hand)
 
 type Any = any
@@ -135,8 +136,8 @@ function Body.make(worker: Any, options: Any)
 		return true
 	end
 	-- The head throws its shade on the neck.
-	local function under(_: number, y: number, z: number): number
-		return y - 2.98 - 0.1 * z
+	local function under(x: number, y: number, z: number): number
+		return math.min(y - 2.98 - 0.1 * z, 0.4 - math.abs(x))
 	end
 	local reach = M.shoulder.X + (M.upper + M.fore) * 0.5736 + 0.35
 	local body = Skin.over(
@@ -154,7 +155,19 @@ function Body.make(worker: Any, options: Any)
 			return math.min(neck, leg, sleeve)
 		end, options.suit)
 	end
-	worker:Put(body, { name = "body", finish = "skin", bind = "body", tones = { drawn = under } })
+	-- The ink follows her own skin, corner by corner: a larger form would close the gap between her legs with a black web.
+	local line = Finishes.skin.line
+	worker:Put(body, {
+		name = "body",
+		finish = "skin",
+		bind = "skin",
+		tones = { drawn = under },
+		line = if worker.far
+			then nil
+			else function()
+				return line
+			end,
+	})
 	if #body.f > 0 and not options.gloves then
 		Hand.make(worker, { glove = options.glove, tip = options.tip })
 	end

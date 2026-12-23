@@ -30,13 +30,22 @@ A set is one look with its own colours; every piece must also work in other colo
 
 `build/shots/hero_faces/hero_faces-strip.png`, `build/shots/hero_wings.png`, `build/shots/hero_awake/hero_awake-strip.png`: this hero stands. What you add must not be the poorest thing on it. A still of it could be the picture of the game in the store.
 
+## What four strangers found on the first hero (23 Dec 2026): do not build it again
+
+- **The face stays free from the side too.** Locks beside the face stand at 80 degrees or further round, at most 0.42 wide; no lock hangs before the eye in a three-quarter view.
+- **The back belongs to the flight.** The camera is behind and below her: long hair, tails and wings leave jacket and trousers visible (hair ends above the waist or is narrow), and both wings are still two when she leans.
+- **Shade is a shape, not a stain**: a wide band where the light does not reach, few folds. Loose drops, small lilac strokes and anything that turns into a blot when the arm goes up are left out.
+- Something that ends in something else (belt under a hem, boot in trousers) is clearly inside or clearly outside; two surfaces at the same height make ragged edges.
+- What hangs long and thin rises badly when she awakens: look at `view <look> awake`.
+- **Signs that belong to somebody**: a star in a ring on a shoe, white-gold spikes with an aura, purple spikes with a gold puzzle. When a stranger says a name, change it.
+
 ## Rules
 
 - **Own designs only** (`design/HERO.md`, section 11). Genre and archetype are free; characters, names, logos, costumes, songs of somebody are not. The test: a fan names the genre, never a title. When a drawn sheet looks like somebody we know: change it.
 - Looks only: no piece changes weight, height, stars or luck. No chance for money, no "never again".
 - Colours come from channels (`hair tip main second accent metal glow skin`), never fixed numbers, except eyes, food and such.
 - Limits are in `systems/hero/tests/Pieces.luau` (triangles with ink near and far, four bones a vertex, nothing over the eyes). They fail the piece, not the spec.
-- `packages/Wear`, `core/client/Hero`, `systems/hero` belong to the session `hero` (`yard msg lane:hero`), who still changes how clothes get their colours. Need a new way to build something? First in a file of your own (`systems/<yours>/src/shared/Build/`);
+- `packages/Wear`, `core/client/Hero`, `systems/hero` belong to the lane `hero` (`yard msg lane:hero`); the figure is frozen since 23 Dec 2026, it is added to, never changed. Need a new way to build something? First in a file of your own (`systems/<yours>/src/shared/Build/`);
   when two lanes want it, ask hero to take it in. A fault in the kit: `yard msg` with the exact line.
 - Name and one sentence of every piece in English, Spanish and Portuguese (`Text.luau`). Its row says set, tier (1 to 5) and how one gets it (parcel, set, milestone, hearts, season): `design/HERO.md`, section 9.
 - Commit after every finished piece (`python tools/commit.py`), keep a table of your pieces in the README of your system: id, set, tier, triangles near and far, state (built, judged, passed by the lead).

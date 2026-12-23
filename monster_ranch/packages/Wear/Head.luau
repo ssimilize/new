@@ -42,7 +42,7 @@ local SEAM = -0.25 -- in front of this the face is a picture
 -- What lies outside of an egg of light that sits a little higher and to her right: a crescent.
 local light = Field.egg(0.08, 0.02, -0.16, 1.34, 0.9, 1.4)
 local function jaw(x: number, y: number, z: number): number
-	return light(x - HX, y - HY, z - HZ)
+	return math.min(light(x - HX, y - HY, z - HZ), HY - y) -- the crown looks into the light
 end
 
 -- Where the front of the head is, seen from before: z for a place in the picture, or nil beside the head.
@@ -67,7 +67,7 @@ local function ear(w: Any, skin: number)
 	local hollow = Field.egg(0.08, 0.015, -0.03, 0.055, 0.12, 0.075)
 	local root = Field.egg(-0.07, -0.01, 0.02, 0.1, 0.13, 0.1)
 	local form = Field.cut(0.03, Field.join(0.06, shell, root), hollow)
-	local place = CFrame.new(HX + 1.04, HY - 0.14, HZ + 0.06) * CFrame.Angles(0, math.rad(-24), math.rad(-9))
+	local place = CFrame.new(HX + 1.018, HY - 0.14, HZ + 0.06) * CFrame.Angles(0, math.rad(-24), math.rad(-9))
 	for side = -1, 1, 2 do
 		local field = Field.put(form, place)
 		if side < 0 then
@@ -81,8 +81,21 @@ local function ear(w: Any, skin: number)
 			if side > 0 then to else -from,
 			HY + 0.14,
 			HZ + 0.3,
-		}, 0.08, { colour = skin, net = if w.far then nil else 1, rim = 1.25 })
-		w:Put(shape, { finish = "skin", bind = "neck", line = 0.018, name = "ear", tones = false })
+		}, 0.08, { colour = skin, net = if w.far then nil else 0.74, rim = 1 })
+		if not w.far then
+			-- Its inside in the shade, with a fold: a bare ring looks unfinished under short hair.
+			local inner =
+				Field.put(shell, place * CFrame.new(0.03, 0.012, -0.012) * CFrame.Angles(math.rad(6), 0, 0))
+			if side < 0 then
+				inner = Field.flip(inner)
+			end
+			local function bowl(x: number, y: number, z: number): number
+				return if math.abs(x) > HX + 0.98 then -inner(x, y, z) - 0.036 else -1
+			end
+			w.Cut.split(shape, bowl, w.Cut.skin(skin))
+			w.Cut.line(shape, bowl, 0.012, w.Cut.skin(w.Cut.skin(skin)))
+		end
+		w:Put(shape, { finish = "skin", bind = "neck", line = 0.026, name = "ear", tones = false })
 	end
 end
 

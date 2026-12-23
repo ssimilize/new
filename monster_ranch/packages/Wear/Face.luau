@@ -126,7 +126,10 @@ local MOUTHS = {
 			{ 0.014, 0.022, 0.024, 0.022, 0.014 },
 			face.lip or LIPS
 		)
-		-- One small tooth peeps out.
+		-- One small tooth peeps out, unless face.tooth = false.
+		if face.tooth == false then
+			return
+		end
 		b:Fill(smooth(at({ { 0.045, -0.02 }, { 0.09, 0.0 }, { 0.07, -0.05 } }), true, 4), TEETH)
 		b:Stroke(
 			at({ { 0.047, -0.022 }, { 0.068, -0.052 }, { 0.09, -0.002 } }),

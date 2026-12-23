@@ -132,7 +132,14 @@ function Hand.make(worker: Any, options: Any?)
 		{ w - 0.01, 0.17, 0.176, 0.176, 0, 0, 2.1 },
 		{ w + 0.08, 0.172, 0.172, 0.172, 0, 0, 2 },
 	}, { sides = if fine then 20 else 8, colour = glove or skin, top = false, crisp = 80 })
-	shade(palm)
+	if glove then
+		shade(palm)
+	else
+		-- On a bare hand only the hollow of the palm: the arm has no shade it could run into.
+		record.split(palm, function(x, y, z)
+			return math.min(-x - 0.06, 0.15 - math.sqrt((y - w + 0.15) ^ 2 + (z * 0.85) ^ 2))
+		end, Cut.skin(skin))
+	end
 	if glove and fine then
 		-- A soft pad inside: all in the shade the palm would look like a hole.
 		local function pad(x: number, y: number, z: number): number
@@ -152,7 +159,8 @@ function Hand.make(worker: Any, options: Any?)
 	put(palm, "palm", "limb")
 
 	local knuckle, half, tip_ = V3(0, w - 0.235, 0), V3(-0.012, w - 0.375, 0), V3(-0.03, w - 0.53, 0)
-	local CLOSED = { V3(-1, -0.12, 0), V3(0.12, 1, 0) }
+	-- Not folded flat: the back of a fist still shows three fingers.
+	local CLOSED = { V3(-0.74, -0.67, 0), V3(-0.14, 0.99, 0) }
 	local front = chains(worker, "front", { knuckle, half, tip_ }, CLOSED)
 	if not fine then
 		-- From afar they are one.
@@ -213,8 +221,8 @@ function Hand.make(worker: Any, options: Any?)
 		thumb,
 		"thumb",
 		chains(worker, "thumb", { THUMB[1], THUMB[2]:Lerp(THUMB[3], 0.45), THUMB[4] - V3(0, 0.03, 0) }, {
-			V3(-0.8, -0.62, -0.34),
-			V3(-0.42, -0.5, 0.92),
+			V3(-0.86, -0.5, -0.16),
+			V3(-0.16, -0.3, 0.94),
 		})
 	)
 end

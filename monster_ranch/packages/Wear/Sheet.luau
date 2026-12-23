@@ -31,10 +31,35 @@ local floor, ceil, sqrt, abs, max, min = math.floor, math.ceil, math.sqrt, math.
 local mix = Shape.Colour.mix
 local PAD = 2 -- texels around every island
 local BIG = 1048576
+local CELL = 0.12 -- studs: how finely one looks for triangles that lie on each other
 Sheet.WHITE = -1 -- a colour of a corner whose colour is in the picture
 
 function Sheet.new(name: string): Any
 	return setmetatable({ name = name, charts = {}, islands = {}, slots = {} }, Sheet)
+end
+
+-- Do two triangles of the plane lie on each other? { x1, y1, x2, y2, x3, y3 }: no line between them, no.
+local function meet(a: { number }, b: { number }): boolean
+	for turn = 1, 2 do
+		local one, two = if turn == 1 then a else b, if turn == 1 then b else a
+		for i = 1, 5, 2 do
+			local j = if i == 5 then 1 else i + 2
+			local k = if j == 5 then 1 else j + 2
+			local ex, ey = one[j] - one[i], one[j + 1] - one[i + 1]
+			local own = ex * (one[k + 1] - one[i + 1]) - ey * (one[k] - one[i])
+			local free = true
+			for m = 1, 5, 2 do
+				if (ex * (two[m + 1] - one[i + 1]) - ey * (two[m] - one[i])) * own > 0 then
+					free = false
+					break
+				end
+			end
+			if free then
+				return false
+			end
+		end
+	end
+	return true
 end
 
 -- ─── Laying flat ────────────────────────────────────────────────────────────────────
@@ -123,7 +148,7 @@ function Sheet:Chart(shape: Any, options: Any): Any
 		if nx[seed] * ax + ny[seed] * ay + nz[seed] * az < 0.5 then
 			ax, ay, az = nx[seed], ny[seed], nz[seed]
 		end
-		list = grow(seed, ax, ay, az, 0.45, number)
+		local grown = grow(seed, ax, ay, az, 0.45, number)
 		-- Up stays up where there is one.
 		local ux, uy, uz = -ax * ay, 1 - ay * ay, -az * ay
 		long = sqrt(ux * ux + uy * uy + uz * uz)
@@ -133,6 +158,53 @@ function Sheet:Chart(shape: Any, options: Any): Any
 		end
 		ux, uy, uz = ux / long, uy / long, uz / long
 		local rx, ry, rz = uy * az - uz * ay, uz * ax - ux * az, ux * ay - uy * ax
+		-- A sleeve and the flank below it face the same way: laid flat they would share their place in the picture, and one
+		-- would paint over the other. What lies on something waits for an island of its own.
+		list = {}
+		local cells: { [number]: { { number } } } = {}
+		for _, t in grown do
+			local flat, u, v = table.create(6), 0, 0
+			for k = 1, 3 do
+				local n = f[t * 3 - 3 + k]
+				local p, q = x[n] * rx + y[n] * ry + z[n] * rz, x[n] * ux + y[n] * uy + z[n] * uz
+				flat[k * 2 - 1], flat[k * 2] = p, q
+				u, v = u + p / 3, v + q / 3
+			end
+			for k = 1, 5, 2 do -- a little smaller: neighbours only touch
+				flat[k], flat[k + 1] = u + (flat[k] - u) * 0.97, v + (flat[k + 1] - v) * 0.97
+			end
+			local x0, x1 =
+				floor(min(flat[1], flat[3], flat[5]) / CELL), floor(max(flat[1], flat[3], flat[5]) / CELL)
+			local y0, y1 =
+				floor(min(flat[2], flat[4], flat[6]) / CELL), floor(max(flat[2], flat[4], flat[6]) / CELL)
+			local free = true
+			for cx = x0, x1 do
+				for cy = y0, y1 do
+					for _, other in cells[cx * 4096 + cy] or {} do
+						if meet(flat, other) then
+							free = false
+							break
+						end
+					end
+				end
+			end
+			if free then
+				list[#list + 1] = t
+				for cx = x0, x1 do
+					for cy = y0, y1 do
+						local key = cx * 4096 + cy
+						local cell = cells[key]
+						if not cell then
+							cell = {}
+							cells[key] = cell
+						end
+						table.insert(cell, flat)
+					end
+				end
+			else
+				island[t] = 0
+			end
+		end
 		-- The turn that needs the smallest box.
 		local best, turn = math.huge, 0
 		local box = { 0, 0, 0, 0 }

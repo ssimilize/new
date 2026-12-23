@@ -20,7 +20,8 @@
 	           any joint, "neck": its origin is that joint
 	  at       CFrame: its place in that space (a hand that is turned on its arm)
 	  pair     true: it is one half (her right one) and comes a second time mirrored
-	  bind     "body" (default) by what is nearest; "half" the same for one half of a pair; "limb"; a joint = stiff; a chain; or a function of Bind
+	  bind     "body" (default) by what is nearest; "skin" the same for what lies close around both legs (tights): it parts
+	           below the crotch; "half" the same for one half of a pair; "limb"; a joint = stiff; a chain; or a function of Bind
 	  finish   a row of Finishes ("matt")                line    ink in studs, false = none
 	  tones    { level, depth, shine, shade, tint } over those of the finish; false = none
 	  calm     over that of the finish                   home    the joint its mesh travels with; pieces of one home and
@@ -212,6 +213,8 @@ function Worker:_binding(bind: Any, limb: string?, side: number): (Any, string)
 		return Bind.limb(limb or "arm", side, 0.5), "waist"
 	elseif bind == "half" then
 		return Bind.body(self._fields, side), "waist"
+	elseif bind == "skin" then
+		return Bind.body(self._fields, nil, true), "waist"
 	elseif bind == nil or bind == "body" then
 		self._body = self._body or Bind.body(self._fields)
 		return self._body, "waist"

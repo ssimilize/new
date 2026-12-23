@@ -102,7 +102,9 @@ function Bind.limb(kind: string, side: number, up: number?): Binding
 end
 
 -- side: a piece that belongs to one half of the body only (a trouser leg): the other leg does not pull at it.
-function Bind.body(fields: Any, own: number?): Binding
+-- parted: what lies close around both legs (skin, tights) parts below the crotch; a skirt does not.
+local CROTCH = 1.57
+function Bind.body(fields: Any, own: number?, parted: boolean?): Binding
 	local torso = fields.torso
 	local arms, legs =
 		{ [1] = down("arm", 1), [-1] = down("arm", -1) }, { [1] = down("leg", 1), [-1] = down("leg", -1) }
@@ -131,6 +133,8 @@ function Bind.body(fields: Any, own: number?): Binding
 				local other = 0.5 * (1 - soft(0, 0.1, math.abs(x)))
 				if own then
 					other *= soft(1.5, 1.72, y)
+				elseif parted then
+					other *= soft(CROTCH - 0.16, CROTCH, y)
 				end
 				local a, b, c = names("leg", side)
 				local t = legs[side](x, y, z)
