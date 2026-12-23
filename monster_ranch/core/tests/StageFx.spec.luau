@@ -343,6 +343,7 @@ return function(t)
 			for _, world in t.Content("Worlds").List do
 				play("floor", { craft = world.id })
 				play("evolve", { craft = world.id, size = 4 })
+				play("fever", { craft = world.id })
 			end
 			for _, kg in { 0, 20, 200, 2000, 20000, 1e6 } do
 				play("bang", { kg = kg })

@@ -148,7 +148,7 @@ local moments: { [string]: any } = {
 		return { row, { 0.05, sound = "launch" }, { 1.1, lines = 0 }, more }
 	end,
 	fever = {
-		{ 0, sound = "fever", fx = "fever", kick = { fov = 10 }, flash = { 0.25, 0.3 }, buzz = "medium" },
+		{ 0, sound = "fever", fx = "fever.*", kick = { fov = 10 }, flash = { 0.25, 0.3 }, buzz = "medium" },
 		{ 0, edge = 0.5 },
 		{ 0.7, edge = 0 },
 	},

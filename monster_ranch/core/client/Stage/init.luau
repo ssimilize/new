@@ -104,6 +104,8 @@ local function play(row: any, where: any, options: any, skipped: boolean)
 			craft = options.craft,
 			colour = colour,
 			size = (row.size or 1) * (options.size or 1),
+			ride = options.ride,
+			stream = options.stream,
 			ground = options.ground,
 			normal = options.normal,
 		})

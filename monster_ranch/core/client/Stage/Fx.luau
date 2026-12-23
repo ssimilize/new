@@ -7,8 +7,9 @@
 		                         where: Vector3, CFrame (its up is the plane of flat things), part or attachment
 		                         size: 1 is the player, 6 a big pet; ground: height on which debris bounces
 		                         craft: colours, dust and debris of that world instead of the one the player is in
+		                         ride: a part that moves: the particles go with it; stream: Vector3, a wind that bends them away
 		fx:Wave(where, options)  the ring that goes over the ground
-		fx:Loop("comet", part or attachment, options) -> { Set(self, strength 0..1), Stop(self) }
+		fx:Loop("comet", part or attachment, options) -> { Set(self, strength 0..1), Stream(self, wind), Stop(self) }
 		                         life: times as long as written; count: times as many
 		fx:Trail(part, { colour, width, life, glow, solid, at, a, b }) -> { Stop(self) }
 		                         at: aside; a, b: ends of the ribbon in the part; solid: paint instead of light
@@ -25,6 +26,7 @@ local Rng = require(Packages.Rng)
 local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
 
 local Effects = require(script.Parent.Effects)
+local Fevers = require(script.Parent.Fevers)
 local Where = require(script.Parent.Where)
 
 local EMITTERS = { 14, 26, 40 } -- by quality
@@ -53,6 +55,8 @@ Fx.CRAFT = {
 	fluff = { puff = "wool", material = "Snow", shape = "Ball" },
 	moon = { puff = "smoke", material = "Limestone", shape = "Wedge" },
 }
+
+Fx.FEVER = Fevers.EDGE -- the rim of the picture while it lasts, by craft
 
 function Fx.new(steps: any, speed: () -> number, sprites: any)
 	local folder = Instance.new("Folder")
@@ -248,6 +252,8 @@ function Fx:_dress(emitter: any, element: any, place: any)
 	emitter.Brightness = 1 + glow * 0.6
 	emitter.Drag = (element.drag or 0) / slow
 	emitter.Acceleration = Vector3.new(0, -(element.gravity or 0) * s ^ 0.3, 0)
+		+ (place.stream or Vector3.zero)
+	emitter.LockedToPart = place.ride ~= nil
 	local turn = element.turn or 0
 	emitter.RotSpeed = NumberRange.new(-turn / slow, turn / slow)
 	local level = element.aim or (turn < 30 and not element.lie)
@@ -312,6 +318,7 @@ function Fx:_puff(element: any, place: any)
 	entry.emitter.TimeScale = self._speed()
 	entry.emitter:Emit(n)
 	entry.ends = self._time + element.life[2] * slow + 0.1
+	entry.ride = place.ride
 end
 
 -- ─── Debris, pillars, lamps ─────────────────────────────────────────────────────────
@@ -520,6 +527,8 @@ function Fx:_place(recipe: any, where: any, options: any): any
 		size = size,
 		glow = options.glow,
 		ground = options.ground,
+		ride = options.ride,
+		stream = options.stream,
 		count = (options.count or 1) * (if away > 250 then 0.35 elseif away > 100 then 0.6 else 1),
 		palette = self:_palette(options.colour, options.craft),
 		craft = Fx.CRAFT[options.craft and self:Craft(options.craft)] or self._craft,
@@ -559,6 +568,8 @@ function Fx:Loop(name: string, parent: Instance, options: any?): any
 		size = given.size or 1,
 		glow = given.glow,
 		palette = self:_palette(given.colour),
+		ride = if given.ride then parent else nil,
+		stream = given.stream,
 	}
 	local running = {}
 	self:_wake()
@@ -573,6 +584,7 @@ function Fx:Loop(name: string, parent: Instance, options: any?): any
 					entry.emitter.Lifetime = NumberRange.new(whole.Min * life, whole.Max * life)
 				end
 				entry.loop = true
+				entry.fall = entry.emitter.Acceleration - (place.stream or Vector3.zero)
 				entry.rate = element.rate * COUNT[self._level] * (given.count or 1)
 				entry.life = element.life[2] * place.size ^ 0.4 * life
 				entry.emitter.Rate = entry.rate
@@ -588,6 +600,11 @@ function Fx:Loop(name: string, parent: Instance, options: any?): any
 		for _, entry in running do
 			entry.emitter.Rate = entry.rate * strength
 			entry.emitter.Enabled = strength > 0 and not stopped
+		end
+	end
+	function handle.Stream(_, wind: Vector3) -- another wind, for a thing that turns
+		for _, entry in running do
+			entry.emitter.Acceleration = entry.fall + wind
 		end
 	end
 	function handle.Stop()
@@ -684,6 +701,9 @@ function Fx:_step(dt: number, real: number)
 			table.remove(self._emitters, index)
 		elseif entry.loop or entry.ends > now then
 			busy = true
+			if entry.ride and not entry.loop then
+				entry.host.CFrame = CFrame.new(entry.ride.Position) * entry.host.CFrame.Rotation
+			end
 			if paced then
 				entry.emitter.TimeScale = speed
 			end

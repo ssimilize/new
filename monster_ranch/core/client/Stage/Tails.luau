@@ -17,9 +17,9 @@ return {
 			from = "ball", room = 1, gravity = -4 },
 	},
 	["trail.slime"] = {
-		{ sprite = "drop", rate = 18, life = { 0.4, 0.8 }, speed = { 1, 4 }, size = shrink(1), colour = "main",
+		{ sprite = "drop", rate = 18, life = { 0.4, 0.8 }, speed = { 6, 13 }, size = shrink(1), colour = "main",
 			from = "ball", room = 0.8, gravity = 26 },
-		{ sprite = "splat", rate = 6, life = { 0.4, 0.7 }, speed = { 1, 3 }, size = pop(1.2), colour = "light",
+		{ sprite = "splat", rate = 6, life = { 0.4, 0.7 }, speed = { 6, 13 }, size = pop(1.2), colour = "light",
 			from = "ball", room = 1, turn = 60 },
 	},
 	["trail.mud"] = {
@@ -35,7 +35,7 @@ return {
 			from = "ball", room = 1.2, gravity = -5 },
 	},
 	["trail.wool"] = {
-		{ sprite = "wool", rate = 16, life = { 0.5, 1 }, speed = { 2, 6 }, size = pop(1), colour = { "white", "main" },
+		{ sprite = "wool", rate = 16, life = { 0.5, 1 }, speed = { 6, 13 }, size = pop(1), colour = { "white", "main" },
 			from = "ball", room = 1, turn = 60 },
 	},
 	["trail.party"] = {
@@ -47,9 +47,9 @@ return {
 			from = "ball", room = 1, drag = 2, gravity = 8, turn = 420, squash = true },
 	},
 	["trail.paint"] = {
-		{ sprite = "splat", rate = 14, life = { 0.4, 0.8 }, speed = { 2, 7 }, size = pop(1), colour = "main",
+		{ sprite = "splat", rate = 14, life = { 0.4, 0.8 }, speed = { 6, 13 }, size = pop(1), colour = "main",
 			from = "ball", room = 1, turn = 90 },
-		{ sprite = "drop", rate = 14, life = { 0.4, 0.8 }, speed = { 1, 5 }, size = shrink(0.8), colour = PINK,
+		{ sprite = "drop", rate = 14, life = { 0.4, 0.8 }, speed = { 6, 13 }, size = shrink(0.8), colour = PINK,
 			from = "ball", room = 1, gravity = 26 },
 	},
 	["trail.petals"] = {
@@ -73,11 +73,11 @@ return {
 			from = "ball", room = 1.2, drag = 1.5, gravity = 4, turn = 160, squash = true },
 	},
 	["trail.snow"] = {
-		{ sprite = "flake", rate = 24, life = { 0.6, 1.2 }, speed = { 2, 7 }, size = pop(0.9), colour = "white",
+		{ sprite = "flake", rate = 24, life = { 0.6, 1.2 }, speed = { 6, 13 }, size = pop(0.9), colour = "white",
 			from = "ball", room = 1.4, gravity = 4, turn = 120 },
 	},
 	["trail.comet"] = {
-		{ sprite = "spark", rate = 24, life = { 0.4, 0.9 }, speed = { 2, 6 }, size = pop(1), colour = { "white", "main" },
+		{ sprite = "spark", rate = 24, life = { 0.4, 0.9 }, speed = { 6, 13 }, size = pop(1), colour = { "white", "main" },
 			from = "ball", room = 1, glow = 0.9 },
 	},
 }

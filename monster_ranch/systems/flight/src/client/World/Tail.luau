@@ -60,9 +60,10 @@ function Tail.new(stage: any, things: any?, part: any, id: string?, options: any
 	end
 	if row and row.loop and given.loop ~= false then
 		local look = if near
-			then { size = 1.1 * size, life = 0.5, count = 2.6, colour = row.colour }
+			then { size = 1.15 * size, life = 0.75, count = 1.7, colour = row.colour, ride = true }
 			else { size = 4 * size, life = 1.1, count = 1.8, colour = row.colour }
-		table.insert(self._stops, stage.Fx:Loop("trail." .. row.loop, part, look))
+		self._loop = stage.Fx:Loop("trail." .. row.loop, part, look)
+		table.insert(self._stops, self._loop)
 	end
 	local follow = row and row.follow
 	if follow and things then
@@ -98,6 +99,10 @@ function Tail:_seat(index: number): (number, number, number)
 end
 
 function Tail:Step(dt: number, frame: CFrame, at: Vector3)
+	if self._loop and self._near and self._loop.Stream then
+		-- It rides along, or it would be behind the camera in a fifth of a second; the wind takes it slowly.
+		self._loop:Stream(frame.LookVector * -46)
+	end
 	if #self._pack == 0 or dt <= 0 then
 		return
 	end
