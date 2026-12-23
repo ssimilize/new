@@ -9,6 +9,7 @@
 		state:Colour(part, n)       state:Palette(parts, row)       state:Dice()      state:Undo()     state:Set(set)
 		state:Owns(path)            Live-aware        state:Borrowed() -> { row }     what she only tries on
 		state:Wear(n)               the outfit of hanger n; an empty hanger takes what she wears now. Tells the server
+		state:Read(code) -> ok      tries on the look of a code
 		state:Keep()                what she wears goes to its hanger on the server, if it is another than before
 		state:Near(path)            Live-aware
 		state:Code()                the look as it will be kept: without what is borrowed
@@ -173,10 +174,20 @@ function State:Near(path: string): boolean
 	return Rules.near(self.Save(), path, if decor then decor:Hearts() else 0, highest)
 end
 
-function State:Keep()
+-- A code from a friend: pieces one does not have are borrowed, as always. False when it is none.
+function State:Read(code: string): boolean
+	local look = Look.read(code)
+	if look then
+		self:_set(look, "wear")
+	end
+	return look ~= nil
+end
+
+function State:Keep(leaving: boolean?)
 	local save = peek(self.Save)
 	local code = self:Code()
-	if save and code ~= Look.code(Rules.look(save)) then
+	-- (A hanger that was never written holds the hero one began with.)
+	if save and (code ~= Look.code(Rules.look(save)) or leaving and not save.looks[peek(self.On)]) then
 		task.spawn(function()
 			self.ctx.Net:Request("Save", { outfit = peek(self.On), code = code })
 		end)
@@ -187,7 +198,7 @@ function State:Wear(n: number)
 	if n == peek(self.On) then
 		return
 	end
-	self:Keep()
+	self:Keep(true)
 	local save = peek(self.Save)
 	local hung = save.looks[n] and Look.read(save.looks[n])
 	self.On(n)

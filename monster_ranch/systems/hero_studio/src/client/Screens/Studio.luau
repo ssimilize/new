@@ -260,7 +260,7 @@ return {
 				end
 			end
 
-			local function piece(row: any, kick: (number) -> (), room_: Vector2): any
+			local function piece(row: any, kick: (number) -> (), room_: Vector2, shadow: boolean?): any
 				local slot = Slots.ById[row.slot]
 				local face
 				if slot.kind == "fx" then
@@ -273,7 +273,9 @@ return {
 						end,
 					})
 				else
-					face = picture(row.path)
+					face = Photo.picture(UI, calm, row.path, shadow and function()
+						return not state:Owns(row.path)
+					end)
 				end
 				return photo({
 					size = room_ - Vector2.new(8, 10),
@@ -446,53 +448,132 @@ return {
 					list[n] = n
 				end
 				local across = Config.LOOKS / 2
+				local room_ = Live.Map(function()
+					return high() - 42
+				end)
 				local tall = Live.Map(function()
-					return math.min(150, math.floor(high() / 2))
+					return math.min(150, math.floor(room_() / 2))
+				end)
+				-- The look as a word to send to a friend; a friend's word is typed in at the same place.
+				local box: any
+				box = Make("TextBox", {
+					Name = "Code",
+					Size = UDim2.new(1, -104, 0, 36),
+					Position = UDim2.new(0, 4, 1, -38),
+					BackgroundColor3 = Color3.fromRGB(255, 251, 240),
+					TextColor3 = UI.Colours().ink,
+					FontFace = Font.fromEnum(Enum.Font.FredokaOne),
+					TextSize = 17,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					ClearTextOnFocus = false,
+					Text = function()
+						state.Look()
+						return state:Code()
+					end,
+					ZIndex = 5,
+					Children = {
+						Make("UICorner", { CornerRadius = UDim.new(0, 12) }),
+						Make("UIStroke", { Color = UI.Colours().ink, Thickness = 2.5 }),
+					},
+				})
+				local try = UI.Button({
+					Name = "TryCode",
+					Text = "Try",
+					Kind = "good",
+					Big = "small",
+					Width = 92,
+					AnchorPoint = Vector2.new(1, 1),
+					Position = UDim2.new(1, -2, 1, -1),
+					ZIndex = 5,
+					Do = function()
+						if not state:Read(box.Text) then
+							say("code")
+							Stage.Sound:Play("nope")
+						end
+					end,
+				})
+				return {
+					box,
+					try,
+					Line({
+						UI = UI,
+						Name = "Hangers",
+						Items = Live.Value(list),
+						Key = function(n)
+							return n
+						end,
+						Cell = Live.Map(function()
+							return Vector2.new(math.floor(wide() / across), tall())
+						end),
+						Rows = Live.Value(2),
+						Height = room_,
+						Width = wide,
+						Rope = Color3.fromRGB(255, 214, 120),
+						Peg = function(n)
+							return hex(TIERS[(n - 1) % #TIERS + 1])
+						end,
+						Build = function(n, kick, room_)
+							return photo({
+								name = "Hanger_" .. n,
+								size = Vector2.new(math.min(room_.X - 6, 112), room_.Y - 10),
+								foot = 12,
+								wall = hex(WALLS[(n - 1) % #WALLS + 1]),
+								on = function()
+									return state.On() == n
+								end,
+								picture = function()
+									local code = state.Save().looks[n]
+									local look = if state.On() == n
+										then state.Look
+										else code and Look.read(code)
+									if not look then
+										return UI.Icon("hanger", {
+											Size = 40,
+											Shadow = true,
+											AnchorPoint = CENTRE,
+											Position = UDim2.fromScale(0.5, 0.5),
+										})
+									end
+									return Photo.picture(
+										UI,
+										if state.On() == n then calm else look,
+										"look/now"
+									)
+								end,
+								press = function()
+									kick(130)
+									state:Wear(n)
+								end,
+							})
+						end,
+					}),
+				}
+			end
+
+			-- ─── The book: everything there is; what is missing is a shadow ─────────
+
+			local function book(): any
+				local across, tall = Live.Value(2), Vector2.new(74, 88)
+				Live.Effect(function()
+					across(math.max(1, math.floor(high() / tall.Y)))
 				end)
 				return Line({
 					UI = UI,
-					Name = "Hangers",
-					Items = Live.Value(list),
-					Key = function(n)
-						return n
+					Name = "Book",
+					Items = Live.Value(Rows.List),
+					Key = function(row)
+						return row.path
 					end,
-					Cell = Live.Map(function()
-						return Vector2.new(math.floor(wide() / across), tall())
-					end),
-					Rows = Live.Value(2),
+					Cell = tall,
+					Rows = across,
 					Height = high,
 					Width = wide,
 					Rope = Color3.fromRGB(255, 214, 120),
-					Peg = function(n)
-						return hex(TIERS[(n - 1) % #TIERS + 1])
+					Peg = function(row)
+						return hex(TIERS[row.tier])
 					end,
-					Build = function(n, kick, room_)
-						return photo({
-							name = "Hanger_" .. n,
-							size = Vector2.new(math.min(room_.X - 6, 112), room_.Y - 10),
-							foot = 12,
-							wall = hex(WALLS[(n - 1) % #WALLS + 1]),
-							on = function()
-								return state.On() == n
-							end,
-							picture = function()
-								local code = state.Save().looks[n]
-								local look = if state.On() == n then state.Look else code and Look.read(code)
-								if not look then
-									return UI.Icon("hanger", {
-										Size = 40,
-										Shadow = true,
-										AnchorPoint = CENTRE,
-										Position = UDim2.fromScale(0.5, 0.5),
-									})
-								end
-								return Photo.picture(UI, if state.On() == n then calm else look, "look/now")
-							end,
-							press = function()
-								kick(130)
-								state:Wear(n)
-							end,
-						})
+					Build = function(row, kick, room_)
+						return piece(row, kick, room_, true)
 					end,
 				})
 			end
@@ -667,6 +748,48 @@ return {
 				})
 			end
 
+			-- How many are found, how far to the next pose, and the book behind it.
+			local function count(): any
+				local found, all = Rules.found(state.Save())
+				local coming = nil
+				for _, row in Rows.Slot.pose do
+					if row.way.kind == "book" and row.way.n > found then
+						coming = if coming and coming.way.n < row.way.n then coming else row
+					end
+				end
+				return {
+					UI.Bar({
+						Name = "Found",
+						Value = found / (if coming then coming.way.n else all),
+						Kind = "good",
+						Icon = if coming then "pose" else "crown",
+						Text = if coming
+							then { "%s of %s to a new pose", tostring(found), tostring(coming.way.n) }
+							else {
+								"%s of %s pieces found",
+								tostring(found),
+								tostring(all),
+							},
+						Position = UDim2.fromOffset(6, 11),
+						Size = UDim2.new(1, -62, 0, 28),
+					}),
+					UI.Round({
+						Name = "OpenBook",
+						Icon = "book",
+						Size = 44,
+						Kind = function()
+							return if state.Paint() == "book" then "main" else "plain"
+						end,
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.new(1, 0, 0, 2),
+						Do = function()
+							state.Paint(if peek(state.Paint) == "book" then nil else "book")
+							Stage.Sound:Play("page")
+						end,
+					}),
+				}
+			end
+
 			local FILTERS = { all = { "mine", "star" }, mine = { "near", "check" }, near = { "all", "gift" } }
 			local pages = {}
 			for n, info in Slots.PAGES do
@@ -765,19 +888,7 @@ return {
 								Children = {
 									function()
 										if state.Page() == "sets" then
-											local found, all = Rules.found(state.Save())
-											return UI.Text({
-												Text = {
-													"%s of %s pieces found",
-													tostring(found),
-													tostring(all),
-												},
-												Style = "head",
-												On = "sky",
-												Align = "left",
-												Position = UDim2.fromOffset(8, 6),
-												Size = UDim2.new(1, -16, 0, 36),
-											})
+											return count()
 										end
 										return slotsOf()
 									end,
@@ -834,7 +945,10 @@ return {
 								Children = function()
 									local open = state.Paint()
 									if open then
-										return if open == "hangers" then hangers() else pots()
+										return if open == "hangers"
+											then hangers()
+											elseif open == "book" then book()
+											else pots()
 									end
 									return if state.Page() == "sets" then sets() else lines()
 								end,

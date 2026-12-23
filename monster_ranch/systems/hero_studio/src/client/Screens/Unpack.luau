@@ -68,7 +68,7 @@ return {
 					asked = true
 					row = fine and Rows.ById[answer.path]
 				end)
-				local time, done = 0, {}
+				local time, done, patience = 0, {}, 3
 				local function once(name: string, at: number, fn: () -> ()): boolean
 					if time >= at and not done[name] then
 						done[name] = true
@@ -87,6 +87,11 @@ return {
 					if mine ~= serial or not root.Parent then
 						drop()
 						return false
+					end
+					-- Nothing begins before Gulp is there, unless the phone is hopeless.
+					if time == 0 and patience > 0 and not Room.ready(ctx) then
+						patience -= dt
+						return true
 					end
 					-- The answer of the server is waited for with the parcel still on the stage.
 					if time + dt < JUMPS or asked then
@@ -195,7 +200,7 @@ return {
 						Shape = "card",
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						Position = UDim2.fromScale(0.75, 0.5),
-						Size = UDim2.fromOffset(236, 216),
+						Size = UDim2.fromOffset(236, 246),
 						ZIndex = 5,
 						Children = {
 							UI.Text({
@@ -211,7 +216,7 @@ return {
 								Style = "body",
 								On = "paper",
 								Muted = true,
-								Position = UDim2.fromOffset(12, 48),
+								Position = UDim2.fromOffset(12, 46),
 								Size = UDim2.new(1, -24, 0, 22),
 								Wrap = false,
 							}),
@@ -226,7 +231,7 @@ return {
 									return found .. " / " .. all
 								end,
 								Raw = true,
-								Position = UDim2.fromOffset(20, 76),
+								Position = UDim2.fromOffset(20, 74),
 								Size = UDim2.new(1, -40, 0, 24),
 							}),
 							UI.Button({
@@ -237,7 +242,7 @@ return {
 								Width = 200,
 								Wants = true,
 								AnchorPoint = Vector2.new(0.5, 1),
-								Position = UDim2.new(0.5, 0, 1, -58),
+								Position = UDim2.new(0.5, 0, 1, -70),
 								Do = function()
 									keep(row)
 									on()
@@ -245,11 +250,11 @@ return {
 							}),
 							UI.Button({
 								Name = "Later",
-								Text = "Into the wardrobe",
+								Text = "Put it away",
 								Kind = "plain",
 								Width = 200,
 								AnchorPoint = Vector2.new(0.5, 1),
-								Position = UDim2.new(0.5, 0, 1, -10),
+								Position = UDim2.new(0.5, 0, 1, -12),
 								Do = on,
 							}),
 						},

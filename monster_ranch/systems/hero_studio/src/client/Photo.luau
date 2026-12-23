@@ -1,7 +1,7 @@
 --[[
 	Photo: a card with the hero on it, as it hangs on the lines and lies in the first visit.
 
-		Photo.picture(UI, look, path)      look = Live look, or one that stays; path as in Portrait
+		Photo.picture(UI, look, path, dark?)      look = Live look, or one that stays; path as in Portrait; dark() = a shadow
 		Photo.card(UI, { name, picture, wall = Color3, size?, foot?, on = fn?, press = fn, under? })
 ]]
 
@@ -17,13 +17,18 @@ local CENTRE = Vector2.new(0.5, 0.5)
 
 local Photo = { CELL = Vector2.new(78, 92) }
 
-function Photo.picture(UI: any, look: any, path: string): any
+function Photo.picture(UI: any, look: any, path: string, dark: any): any
 	local Make, Motion = UI.Make, UI.Motion
 	local lost = Live.Value(false)
 	local frame = Make("ViewportFrame", {
 		Name = "Picture",
 		Size = UDim2.fromScale(1, 1),
 		ZIndex = 2,
+		ImageColor3 = if dark
+			then function()
+				return if dark() then Color3.fromRGB(46, 34, 84) else Color3.new(1, 1, 1)
+			end
+			else nil,
 		Ambient = Color3.fromRGB(190, 186, 200),
 		LightColor = Color3.fromRGB(255, 250, 240),
 		LightDirection = Vector3.new(-0.5, -0.8, 0.9),

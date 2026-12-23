@@ -1,8 +1,9 @@
 --[[
 	HeroStudio, server: which pieces a player has, the eight outfits, what is worn.
 	Save      { looks = { code or false }, on, owned = { [path] = true }, first, wish = path or false, bag = { path },
-	            throws, got, day, left }      the last four are the pace of the parcels: shared/Rules
-	Actions   Save, Wear, Buy, Wish, Unpack      Event   Got      Topics   Changed, Got
+	            throws, got, day, left, loved, given }      throws .. left are the pace of the parcels: shared/Rules
+	Global    stage: the show on the plaza, Show.luau
+	Actions   Save, Wear, Buy, Wish, Unpack, Show, Love, Shine      Event   Got      Topics   Changed, Got
 	A look comes in as a short code and is read, cleaned and written again here: colours and pieces that do not exist or are not
 	owned never get into a save. Hearts are counted and spent by Decor. Others see the look through Ranch (`hero` in a plot).
 ]]
@@ -13,6 +14,8 @@ local Config = require(shared.Config)
 local Look = require(shared.Look)
 local Rows = require(shared.Rows)
 local Rules = require(shared.Rules)
+
+local Show = require(script.Show)
 
 local Server = {
 	Name = "HeroStudio",
@@ -36,12 +39,14 @@ local Server = {
 				got = 0,
 				day = 0,
 				left = 0,
+				loved = 0,
+				given = { day = 0, users = {} },
 			}
 		end,
 	},
 }
 
-local ctx, Decor, Worlds
+local ctx, Decor, Worlds, show
 
 function Server:Has(player, path: string): boolean
 	return Rules.owns(ctx:Section(player), path)
@@ -178,6 +183,15 @@ function Server.Init(context)
 	ctx.Net:Handle("Wish", wish)
 	ctx.Net:Handle("Unpack", unpack_)
 	ctx.Bus:Subscribe("Flight.Landed", landed)
+	ctx:Global().stage = false
+	show = Show(ctx, function(player)
+		return Server:Code(player)
+	end)
+	ctx.Net:Handle("Show", show.show)
+	ctx.Net:Handle("Love", show.love)
+	ctx.Net:Handle("Shine", show.shine)
+	ctx:Every(1, show.Tick)
+	ctx.Bus:Subscribe("Changed", show.Changed)
 end
 
 function Server.Start()
@@ -199,6 +213,10 @@ function Server.PlayerAdded(player)
 			table.remove(own.bag, i)
 		end
 	end
+end
+
+function Server.PlayerRemoving(player)
+	show.Leave(player)
 end
 
 return Server

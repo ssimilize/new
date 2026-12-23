@@ -17,6 +17,13 @@ return function(s, options)
 	})
 	s:Step(0.3)
 	local own = c.kernel:Get("HeroStudio")
+	local room = own.Portrait.Parent.Room
+	for _ = 1, 60 do
+		if require(room).ready(own.Context) then
+			break
+		end
+		s:Step(0.1)
+	end
 	require(own.Portrait).Budget = 0.5 -- a full PC draws a frame in seconds
 	if o.unpack then
 		c.kernel.Router:Open("HeroStudio.Unpack")

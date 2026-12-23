@@ -8,5 +8,6 @@ return {
 	set = { "The whole set! I am so full!", "Now THAT is a hero." },
 	wear = { "I pressed it with my tongue!", "One of my favourites!" },
 	hang = { "A copy on a new hanger!", "Hung up. Now change it!" },
+	code = { "That word tastes wrong. A letter is missing!" },
 	keep = { "Not that one, it is cold outside!", "Pick another one first." },
 } :: { [string]: { string } }

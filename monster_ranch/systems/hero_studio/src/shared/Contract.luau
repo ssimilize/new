@@ -14,6 +14,12 @@ return function(T)
 			Wish = { args = T.struct({ path = path }), rate = 4 },
 			-- Opens the oldest parcel of the bag -> { path }
 			Unpack = { args = T.none, rate = 2 },
+			-- Onto the stage of the plaza, or down again -> { place }: 1 = up there, 2 = next
+			Show = { args = T.struct({ on = T.boolean }), rate = 2 },
+			-- A heart for whoever stands there, one a day for each hero -> { hearts }
+			Love = { args = T.struct({ user = T.integer() }), rate = 3 },
+			-- The awakening, for everybody around -> { awake }
+			Shine = { args = T.none, rate = 1 },
 		},
 		Events = {
 			"Got", -- { paths, why }: pieces that came by themselves
@@ -26,6 +32,6 @@ return function(T)
 			"Changed", -- userId, look for Hero.New: somebody looks different now
 			"Open", -- true while the studio is on the screen
 		},
-		State = { profile = true },
+		State = { profile = true, global = true },
 	}
 end

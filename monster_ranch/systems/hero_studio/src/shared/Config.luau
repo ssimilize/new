@@ -12,5 +12,9 @@ return {
 	KEEP = 6,
 	RING = 3, -- the ring of a flight the parcel is tied to
 	BAG = 12, -- unopened ones; more do not hang in the sky until some are opened
+	-- The stage on the plaza, seconds
+	SHOW = 40, -- so long one stands there when others wait
+	SHOW_MOST = 300, -- and so long when nobody does
+	SHINE = 20, -- between two awakenings
 	THROWS = { jump = true, great = true, mama = true, along = true }, -- flights that carry parcels
 }

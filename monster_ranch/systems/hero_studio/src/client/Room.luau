@@ -14,6 +14,7 @@
 		room.Home                              the middle of the stage; Gulp looks along +z
 		room.Hero  room.Head                   the hero; a point over Gulp for words
 		room:Destroy()
+		Room.ready(ctx) -> boolean             are Gulp, the stage and the parcel made? Asked once, they begin to be
 		Room.open(ctx, dress)                  the same for a screen: hides the HUD, steps, and ends with the scope it is made in
 ]]
 
@@ -324,6 +325,22 @@ function Room:Destroy()
 	self.lamp:Destroy()
 	self.Head:Destroy()
 	self.folder:Destroy()
+end
+
+local THINGS = {
+	"toon/studio_stage",
+	"toon/gulp_tongue",
+	"toon/gulp_body",
+	"toon/gulp_eaten",
+	"toon/gulp_top",
+	"toon/gulp_door",
+	"toon/gulp_door2",
+	"toon/gulp_eye",
+	"toon/gulp_lid",
+	"toon/studio_parcel",
+}
+function Room.ready(ctx: any): boolean
+	return ctx.World.Kit:Ready(THINGS, 0)
 end
 
 function Room.open(ctx: any, dress: any): any

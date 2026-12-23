@@ -16,6 +16,8 @@ local Rules = require(shared.Rules)
 
 local Hud = require(script.Hud)
 local Icons = require(script.Icons)
+local Room = require(script.Room)
+local Show = require(script.Show)
 local Sky = require(script.Sky)
 
 local HeroStudio =
@@ -94,6 +96,7 @@ end
 
 function HeroStudio.Init(context)
 	ctx = context
+	HeroStudio.Context = context -- for the preview scenes
 	for name, picture in Icons do
 		if not ctx.UI.Icons[name] then
 			ctx.UI.Icons[name] = picture
@@ -105,7 +108,14 @@ function HeroStudio.Init(context)
 		end
 	end, { name = "Studio" })
 	ctx.Bin:Add(Hud(ctx))
+	-- Gulp is made while nobody waits for it: a little after she is at home.
+	task.delay(8, function()
+		if ctx.UI.Hud.Now() == "ranch" then
+			Room.ready(ctx)
+		end
+	end)
 	Sky.start(ctx)
+	ctx.Bin:Add(Show.start(ctx))
 	local before: string? = nil
 	ctx.Store:Watch("profile.HeroStudio", function()
 		local look = HeroStudio:Look()
