@@ -79,6 +79,13 @@ local function folk(place: Any)
 	end
 end
 
+-- The ground ends at 1024; behind it the land goes on into the haze, for those who look from high above. A quarter of it.
+function Meadow.Land(place: Any, quarter: number)
+	local turn = CFrame.Angles(0, quarter * math.pi / 2, 0)
+	place:Put("toon/land_side", turn * CFrame.new(0, -1, 2040), { shadow = false })
+	place:Put("toon/land_corner", turn * CFrame.new(2040, -1, 2040), { shadow = false })
+end
+
 function Meadow.Build(place: Any)
 	local ground = workspace:FindFirstChild("Ground") :: Any
 	if ground then
@@ -87,6 +94,10 @@ function Meadow.Build(place: Any)
 		place:Own(function()
 			ground.Color, ground.Material = colour, material
 		end)
+	end
+	-- First of all: whoever dives sees the edge of the map before anything else.
+	for quarter = 0, 3 do
+		Meadow.Land(place, quarter)
 	end
 	local rng = place.Rng
 	for quarter = 0, 3 do
@@ -120,12 +131,6 @@ function Meadow.Build(place: Any)
 		})
 	end
 	folk(place)
-	-- The ground ends at 1024; behind it the land goes on into the haze, for those who look from high above.
-	for index = 0, 3 do
-		local turn = CFrame.Angles(0, index * math.pi / 2, 0)
-		place:Put("toon/land_side", turn * CFrame.new(0, -1, 2040), { shadow = false })
-		place:Put("toon/land_corner", turn * CFrame.new(2040, -1, 2040), { shadow = false })
-	end
 	for index = 0, 2 do
 		place:Put("toon/sleeper", place:At(0, index / 3 + 1 / 16, 560, -6), {
 			scale = 1.15,

@@ -200,6 +200,8 @@ return {
 			for index = 0, 3 do
 				if place.Place > 1 then
 					place:Put("toon/ceil", place:At(0, index / 4, 215), { scale = 1.7, shadow = false })
+				else
+					Meadow.Land(place, index)
 				end
 			end
 		else
@@ -209,10 +211,13 @@ return {
 					place:At(index / 3, 0, 0),
 					{ scale = place.Height / 300, shadow = false }
 				)
-				place:Put("toon/isle_root", place:At(0.25 + index * 0.27, index * 0.382, 250), {
-					scale = 2.6,
-					shadow = false,
-				})
+				-- Above the meadow there is room for one only: its land takes eight.
+				if place.Place > 1 or index == 1 then
+					place:Put("toon/isle_root", place:At(0.25 + index * 0.27, index * 0.382, 250), {
+						scale = 2.6,
+						shadow = false,
+					})
+				end
 			end
 		end
 	end,
