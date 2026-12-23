@@ -274,7 +274,16 @@ return function(ctx: any, Together: any, live: any, parts: any)
 		UI.Hud:Only(
 			"together_visit",
 			if at
-				then { "together_visit", "together_button", "together_great", "together_hello", "Pets.Stars" }
+				then {
+					"together_visit",
+					"together_button",
+					"together_great",
+					"together_hello",
+					"Pets.Stars",
+					"rides_near",
+					"rides_ride",
+					"rides_cheer",
+				}
 				else nil
 		)
 	end)

@@ -39,6 +39,9 @@
 				"Ranch": {
 					"$path": "systems/ranch/src/shared"
 				},
+				"Rides": {
+					"$path": "systems/rides/src/shared"
+				},
 				"Seesaw": {
 					"$path": "systems/seesaw/src/shared"
 				},
@@ -116,6 +119,9 @@
 				"Ranch": {
 					"$path": "systems/ranch/src/server"
 				},
+				"Rides": {
+					"$path": "systems/rides/src/server"
+				},
 				"Seesaw": {
 					"$path": "systems/seesaw/src/server"
 				},
@@ -172,6 +178,9 @@
 					},
 					"Ranch": {
 						"$path": "systems/ranch/src/client"
+					},
+					"Rides": {
+						"$path": "systems/rides/src/client"
 					},
 					"Seesaw": {
 						"$path": "systems/seesaw/src/client"

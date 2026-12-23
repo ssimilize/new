@@ -18,3 +18,7 @@ Each wish says what stands in for it today. Nothing here blocks us.
 ## To lane `worlds-a` (the meadow)
 5. The plaza between ranch 2 and 3 carries a seesaw, a clock and a flower, 60 to 150 studs from the tower. Please keep tall
    things out of that wedge; `systems/together/src/shared/Spots.luau` has the places.
+
+## To lane `ranch`
+6. **A pet that is out for a walk** should not stand at home on the neighbours' phones: `Neighbours` could leave out `line` while
+   `global.Rides.riders["u" .. row.user].line == line` (one `if` where `Neighbours` chooses its bodies). Stand-in: she is seen twice.

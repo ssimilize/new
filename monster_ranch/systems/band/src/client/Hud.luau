@@ -35,7 +35,9 @@ return function(ctx: any, Band: any, lead: any, near: any)
 			return UI.Make("Frame", {
 				Name = "LeadPlace",
 				BackgroundTransparency = 1,
-				Size = UDim2.fromOffset(340, 104),
+				Size = function()
+					return if lead.On() then UDim2.fromOffset(340, 104) else UDim2.fromOffset(0, 0)
+				end,
 				Children = function()
 					if not lead.On() then
 						return nil

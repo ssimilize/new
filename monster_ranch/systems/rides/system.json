@@ -1,0 +1,21 @@
+{
+	"id": "rides",
+	"name": "Rides",
+	"purpose": "Walk the ranches on the head of your own giant, take a friend along, and let the small ones race.",
+	"lane": "together",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["pets", "ranch"],
+	"api": ["Rides:Riding(player) -> line of the pet they sit on, or nil"],
+	"events": [
+		"Topics RideBegan, RaceRun",
+		"Actions Mount, Climb, Off, Walk, Trick, Race, Cheer"
+	],
+	"extension_points": ["src/shared/Config.luau: STOPS, what may happen to a runner on the way"],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 1,
+		"instances": 160,
+		"note": "client: one washing line, a race track, up to eight ridden pets, five runners"
+	}
+}
