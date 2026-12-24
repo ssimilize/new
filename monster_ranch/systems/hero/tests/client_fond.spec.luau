@@ -8,12 +8,20 @@ return function(t)
 		local c = t.ClientHarness.new(h, h:Join(), { noBoot = true, clients = { "hero" } })
 		local V3, CF = c.globals.Vector3, c.globals.CFrame
 		local Door = c:require(c.systems.Hero.Door)
-		local b: any = { c = c, told = {}, hearts = 0, gap = 1.2, afoot = true, cuddles = 0 }
+		local b: any =
+			{ c = c, told = {}, hearts = 0, gap = 1.2, afoot = true, cuddles = 0, mouth = 40, poses = {} }
 		b.critter = {
 			body = {},
 			form = 2,
 			height = 8,
 			place = CF.new(0, 0, -3),
+			LookAt = function() end,
+			Own = function(_, name)
+				b.own = name
+			end,
+			Local = function()
+				return CF.new(0, 5, b.mouth) -- as far from her face as b.mouth says
+			end,
 			Do = function(_, name)
 				b.monster = name
 				return {
@@ -32,6 +40,9 @@ return function(t)
 				Feet = function()
 					return CF.new(0, 0, 0)
 				end,
+				Head = function()
+					return CF.new(0, 5, -3)
+				end,
 				Side = function()
 					return b.gap, V3.new(0, 3.5, -b.gap)
 				end,
@@ -42,13 +53,14 @@ return function(t)
 					return b.hands
 				end,
 			},
-			Mind = { React = function() end },
+			Mind = { React = function() end, Notice = function() end },
 			Riding = function()
 				return not b.afoot
 			end,
 		}
 		function walker:Pose(name)
 			self._gesture = name
+			table.insert(b.poses, name or "none")
 		end
 		b.walker = walker
 		local Mount: any = {
@@ -81,6 +93,9 @@ return function(t)
 				Request = function() end,
 			},
 			Stage = {
+				Sound = {
+					Play = function() end,
+				},
 				Fx = {
 					Burst = function(_, name)
 						b.hearts += if name == "hearts" then 1 else 0
@@ -140,28 +155,31 @@ return function(t)
 			expect(b.c:Problems()).toEqual({})
 		end)
 
-		it("ends when the finger slides, when she walks off and when she gets on", function()
-			local b = bench()
-			local function begin()
-				b.finger(nil)
-				b.walker.Doing = "stand"
+		it(
+			"is not begun by a finger that slides, and ends when she walks off and when she gets on",
+			function()
+				local b = bench()
+				local function begin()
+					b.finger(nil)
+					b.walker.Doing = "stand"
+					b.finger(0)
+					b.go(0.5)
+					expect(b.hands).toBe("fondhorse")
+				end
 				b.finger(0)
-				b.go(0.5)
-				expect(b.hands).toBe("fondhorse")
+				b.finger(0.5) -- before her hand is there: another size is wanted, and no hand
+				b.go(0.6)
+				expect(b.monster).toBe(nil)
+				begin()
+				b.walker._gesture = nil -- the walker does that as soon as she goes
+				b.go(0.1)
+				expect({ b.hands or false, b.monster or false }).toEqual({ false, false })
+				begin()
+				b.afoot = false
+				b.go(0.1)
+				expect({ b.hands or false, b.monster or false }).toEqual({ false, false })
 			end
-			begin()
-			b.finger(0.5)
-			b.go(0.1)
-			expect(b.monster).toBe(nil)
-			begin()
-			b.walker._gesture = nil -- the walker does that as soon as she goes
-			b.go(0.1)
-			expect({ b.hands or false, b.monster or false }).toEqual({ false, false })
-			begin()
-			b.afoot = false
-			b.go(0.1)
-			expect({ b.hands or false, b.monster or false }).toEqual({ false, false })
-		end)
+		)
 
 		it("calls the monster when somebody brings it, and else does without what is too far away", function()
 			local far = bench()
@@ -174,17 +192,54 @@ return function(t)
 			b.finger(0)
 			b.go(1)
 			expect({ b.cuddles, b.hands or false }).toEqual({ 1, false })
+			expect(b.poses[1]).toBe("beckon")
 			b.gap = 1.5
-			b.go(0.2)
+			b.go(1)
 			expect(b.hands).toBe("fondhorse")
 			b.finger(nil)
 			b.go(0.1)
 			expect(b.cuddles).toBe(0)
+			b.poses = {}
 			-- It does not come: after a while nobody waits any more.
 			b.gap = 6
 			b.finger(0)
 			b.go(7)
 			expect(b.cuddles).toBe(0)
+		end)
+
+		it("touches noses first, if they can, and not again a moment later", function()
+			local b = bench()
+			b.mouth = 1
+			b.finger(0)
+			b.go(0.5)
+			expect({ b.walker._gesture, b.own, b.hands or false }).toEqual({ "nosehorse", "boop", false })
+			b.go(1.5)
+			expect(b.hands).toBe("fondhorse")
+			b.finger(nil)
+			b.go(0.5)
+			b.poses = {}
+			b.finger(0)
+			b.go(0.5)
+			expect(b.poses).toEqual({ "fondhorse" })
+		end)
+
+		it("goes on when it grows under her hand, in the way of the new size", function()
+			local b = bench()
+			b.finger(0)
+			b.go(0.5)
+			b.finger(0.5) -- now a slide is a wish of the monster's size, and her hand stays
+			b.go(0.1)
+			expect(b.hands).toBe("fondhorse")
+			b.critter.form = 3
+			b.go(0.2)
+			expect({ b.hands or false, b.monster or false }).toEqual({ false, false })
+			b.go(1)
+			expect({ b.hands, b.monster }).toEqual({ "fondhouse", "pet" })
+			expect(b.told).toEqual({ "Felt fond" })
+			b.finger(nil)
+			b.go(0.1)
+			expect(b.hands).toBe(nil)
+			expect(b.c:Problems()).toEqual({})
 		end)
 	end)
 end

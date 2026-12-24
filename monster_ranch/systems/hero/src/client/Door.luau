@@ -90,7 +90,7 @@ end
 
 function Door:Step(dt: number)
 	self.fond:Step(dt)
-	local now = self.fond:On()
+	local now = self.fond:Has()
 	if now ~= (self.strokes == true) then
 		self.strokes = now
 		self.ctx.Cue:Publish("Felt", self.ctx.Player.UserId, if now then "fond" else "none")
@@ -295,7 +295,8 @@ function Door:Held(key: string | boolean, at: Vector3?, tall: number?, want: num
 	end
 	if key == self:_lead() then
 		local Mount = self.ctx:Get("Mount")
-		self:_rests(Mount.Afoot ~= nil and Mount:Afoot() and (want or 0) < SLIDES)
+		-- Once her hand is in its fur a slide lets it grow under her hand.
+		self:_rests(Mount.Afoot ~= nil and Mount:Afoot() and ((want or 0) < SLIDES or self.fond:On()))
 		return
 	end
 	if now and not holds then

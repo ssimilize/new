@@ -1,15 +1,17 @@
 --[[
-	Fond: a finger that stays on her own monster while she is on her own feet is a hand (design/wild/HERO.md 7.4). It comes close, she
-	strokes it as one strokes somebody of that size (Packages/Wear/Fond), and it leans into her hand and purrs. It lasts as long as
-	the finger; whoever walks off or does something else has stopped.
+	Fond: a finger that stays on her own monster while she is on her own feet is a hand (design/wild/HERO.md 7.4). When it stands
+	further off she calls it with her hand; it comes; a kitten and a horse touch her nose with theirs; and she strokes it as one strokes
+	somebody of that size (Packages/Wear/Fond), and it leans into her hand and purrs. It lasts as long as the finger; whoever walks off
+	or does something else has stopped. When it grows under her hand she jumps, looks up, and goes on.
 
 		Fond.new(ctx, system) -> fond
 		fond:Begin(user?) -> boolean      false: she rides, she is not there, or it stands too far away and nobody can call it
 		fond:End(user?)
-		fond:On(user?) -> boolean         a hand is in the fur just now
+		fond:On(user?) -> boolean         a hand is in its fur, or was, and it has only just changed its size
+		fond:Has(user?) -> boolean        the same from the first moment on, while she still calls it
 		fond:Step(dt)                     after the walkers
 
-	Lane body brings the monster to her, and turns the two to each other: Mount:Cuddle(on). Until that is there it has to stand near.
+	Mount:Cuddle brings the monster to her and turns the two to each other.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +20,11 @@ local Wear = require(ReplicatedStorage.Packages.Wear)
 local Fond = {}
 Fond.__index = Fond
 
+local CALLS = 0.8 -- studs further away than her hand: she calls it
+local NOSES = 45 -- seconds until two noses are news again
+local MEETS = 3.4 -- studs between her face and its mouth: nearer, and they can touch
+local COME = 0.7 -- seconds of that call, at least, when it is there at once
+local GROWN = 0.9 -- seconds until she has got over it, and strokes it again
 local COMES = 5 -- seconds it may take until it is beside her
 local SIDE = 0.35 -- radians: what is at least so far to one side of it gets its head on that side
 local BEHIND = -0.25 -- so far round (as the cosine) she still reaches: further behind her is behind her
@@ -25,7 +32,10 @@ local HEARTS = 2.1 -- seconds
 local LARGE = { 0.5, 0.8, 1, 1.2 } -- how large they are
 
 function Fond.new(ctx: any, system: any): any
-	return setmetatable({ ctx = ctx, system = system, list = {} }, Fond)
+	return setmetatable(
+		{ ctx = ctx, system = system, list = {}, nosed = setmetatable({}, { __mode = "k" }) },
+		Fond
+	)
 end
 
 function Fond:Begin(user: number?): boolean
@@ -37,50 +47,104 @@ function Fond:Begin(user: number?): boolean
 	elseif self.list[walker] then
 		return true
 	end
-	local size = math.clamp((critter.form or 1) - 1, 0, 3)
-	local love = {
+	local love: any = {
 		critter = critter,
 		user = user,
-		size = size,
-		name = Wear.Poses.Fond.NAME[size + 1],
-		reach = Wear.Poses.Fond.REACH[size + 1],
 		t = 0,
+		busy = 0, -- seconds of a scene of hers that come before
 		hearts = 0.7,
-		calls = user == nil and Mount.Cuddle ~= nil,
+		calls = Mount.Cuddle ~= nil,
 	}
+	self:_sized(love)
 	local gap = walker.Hero:Side(critter)
 	if not gap or not love.calls and gap > love.reach then
 		return false
 	end
-	if love.calls and Mount:Cuddle(true) == false then
+	if love.calls and Mount:Cuddle(true, user) == false then
 		return false
 	end
 	self.list[walker] = love
+	if gap > love.reach + CALLS then
+		self:_shows(walker, love, "beckon")
+		love.busy = COME
+	end
 	return true
 end
 
 function Fond:On(user: number?): boolean
 	local walker = self.system:Of(user)
 	local love = walker and self.list[walker]
-	return love ~= nil and love.on == true
+	return love ~= nil and love.was == true
 end
 
-function Fond:_ends(walker: any, love: any)
-	self.list[walker] = nil
+-- Asked for, and not over yet: she calls it, it comes, or she strokes it.
+function Fond:Has(user: number?): boolean
+	local walker = self.system:Of(user)
+	return walker ~= nil and self.list[walker] ~= nil
+end
+
+function Fond:_shows(walker: any, love: any, name: string)
+	love.shows = name
+	love.busy = Wear.Poses.seconds(name)
+	walker:Pose(name)
+end
+
+-- Its nose is where hers is: they touch.
+function Fond:_noses(walker: any, love: any): boolean
+	local critter, name = love.critter, Wear.Poses.Fond.NOSE[love.size + 1]
+	local last = self.nosed[walker]
+	if not name or last and os.clock() - last < NOSES then
+		return false
+	end
+	local head = walker.Hero:Head().Position
+	local mouth = (critter.place * critter:Local("mouth")).Position
+	if (mouth - head).Magnitude > MEETS then
+		return false
+	end
+	self.nosed[walker] = os.clock()
+	self:_shows(walker, love, name)
+	critter:LookAt(head)
+	critter:Own("boop")
+	task.delay(0.45, function()
+		if self.list[walker] == love and not critter.gone then
+			local at = (critter.place * critter:Local("mouth")).Position
+			self.ctx.Stage.Sound:Play("heart", { at = at })
+			self.ctx.Stage.Fx:Burst("hearts", at, { size = LARGE[love.size + 1] })
+		end
+	end)
+	return true
+end
+
+function Fond:_sized(love: any)
+	local size = math.clamp((love.critter.form or 1) - 1, 0, 3)
+	love.size = size
+	love.name = Wear.Poses.Fond.NAME[size + 1]
+	love.reach = Wear.Poses.Fond.REACH[size + 1]
+end
+
+function Fond:_lets(walker: any, love: any)
+	love.on = false
 	if love.act then
 		love.act:Stop()
-	end
-	if love.calls then
-		self.ctx:Get("Mount"):Cuddle(false)
+		love.act = nil
 	end
 	if walker.Hero._gone then
 		return
 	end
-	if walker._gesture == love.name then
+	if walker._gesture == love.name or walker._gesture ~= nil and walker._gesture == love.shows then
 		walker:Pose(nil)
 	end
 	if walker.Hero:Deeds() == love.name then
 		walker.Hero:Do(nil)
+	end
+end
+
+function Fond:_ends(walker: any, love: any)
+	self.list[walker] = nil
+	self:_lets(walker, love)
+	love.critter:LookAt(nil)
+	if love.calls then
+		self.ctx:Get("Mount"):Cuddle(false, love.user)
 	end
 end
 
@@ -94,7 +158,8 @@ end
 
 function Fond:_starts(walker: any, love: any)
 	local critter, hero = love.critter, walker.Hero
-	love.on = true
+	love.on, love.was = true, true
+	critter:LookAt(nil)
 	walker:Pose(love.name, math.huge)
 	hero:Do(love.name, {
 		critter = critter,
@@ -115,17 +180,30 @@ end
 function Fond:Step(dt: number)
 	for walker, love in table.clone(self.list) do
 		local critter, hero = love.critter, walker.Hero
+		if not hero._gone and not critter.gone and (critter.form or 1) - 1 ~= love.size then
+			-- It grows, or shrinks, under her hand.
+			self:_lets(walker, love)
+			self:_sized(love)
+			love.t, love.busy = 0, GROWN
+			walker.Mind:Notice(function()
+				return if critter.gone then nil else (critter.place * critter:Local("head")).Position
+			end, GROWN + 0.4, 0.9)
+			walker.Mind:React(if love.size > 0 then "awe" else "pet")
+		end
 		if hero._gone or critter.gone or walker:Riding() or love.on and walker._gesture ~= love.name then
 			self:_ends(walker, love)
 			continue
 		end
 		love.t += dt
+		love.busy -= dt
 		local gap, spot = hero:Side(critter)
 		if not love.on then
-			if gap and gap <= love.reach and walker.Doing == "stand" then
+			if love.busy <= 0 and gap and gap <= love.reach and walker.Doing == "stand" then
 				local way = (spot - hero:Feet().Position) * Vector3.new(1, 0, 1)
 				if way.Magnitude < 0.1 or way.Unit:Dot(hero:Feet().LookVector) > BEHIND then
-					self:_starts(walker, love)
+					if love.was or not self:_noses(walker, love) then
+						self:_starts(walker, love)
+					end
 				end
 			end
 			if not love.on and love.t > COMES then

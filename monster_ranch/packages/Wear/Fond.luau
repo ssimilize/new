@@ -7,6 +7,8 @@
 
 		Fond.NAME[size + 1] = name of the deed          Fond.REACH[size + 1] = studs from her middle to its fur: nearer, or her hands
 		                                                do not get there
+		Fond.NOSE[size + 1] = name of the scene in which their noses touch, false: its nose is too high up
+		and the scene "beckon": come here, with one hand
 	d.flank(point) -> place on its fur beside that point, way out of it (Hero/Deed, Hero/Fur)
 ]]
 
@@ -17,7 +19,87 @@ return function(Poses: any): any
 	end
 	local ROWS, P = Poses.ROWS, Poses.Acts.P
 	local HALF = ROWS.run.wings
-	local Fond = { LIST = {} :: { [string]: any }, NAME = {}, REACH = { 1.7, 2, 1.7, 1.9 } }
+	local Fond = {
+		LIST = {} :: { [string]: any },
+		NAME = {},
+		REACH = { 1.7, 2, 1.7, 1.9 },
+		NOSE = { "nosekitten", "nosehorse", false, false },
+	}
+
+	-- Come here: her hand folds twice, and the second time all of her asks.
+	Poses.ACTS.beckon = {
+		seconds = 1.35,
+		keys = {
+			{
+				0,
+				P({
+					rs = v(96, 0, 14),
+					re = v(18),
+					ls = v(-8, 0, -20),
+					le = v(22),
+					w = v(4, -6, 0),
+					n = v(4, 6, 0),
+					quick = 20,
+					hand = 0,
+				}),
+				face = "o",
+			},
+			{
+				0.22,
+				P({
+					rs = v(88, 0, 10),
+					re = v(48),
+					ls = v(-10, 0, -22),
+					le = v(24),
+					w = v(-9, 8, 0),
+					n = v(4, -8, 0),
+					dip = 8,
+					quick = 24,
+					hand = 0.2,
+					move = function(t, more)
+						local fold = 0.5 - 0.5 * math.cos(t * 13)
+						more("rightelbow", 46 * fold)
+						more("rightwrist", 34 * fold)
+						more("waist", -3 * fold)
+					end,
+				}),
+				face = "laugh",
+				say = "call",
+			},
+			{ 1.15, P({ S = v(6, 0, 20), E = 22, n = v(4, 0, -5), quick = 16 }), face = "smile" },
+		},
+	}
+	-- Nose to nose. Her eyes are shut for it, and then she has to laugh.
+	local function nose(name: string, before: any, there: any, after: any)
+		Poses.ACTS[name] = {
+			seconds = 1.35,
+			keys = {
+				{ 0, P(before), face = "love" },
+				{ 0.34, P(there), face = "kiss" },
+				{ 0.92, P(after), face = "laugh" },
+			},
+		}
+	end
+	local function kneels(more: any): any
+		local row: any =
+			{ rh = v(88, 0, 10), rk = -92, ra = 4, lh = v(-6, 0, -8), lk = -92, la = -34, quick = 15 }
+		for key, value in more do
+			row[key] = value
+		end
+		return row
+	end
+	nose(
+		"nosekitten",
+		kneels({ S = v(44, 0, 12), E = 26, w = -16, n = v(4) }),
+		kneels({ S = v(40, 0, 14), E = 20, w = -38, n = v(24) }),
+		kneels({ S = v(52, 0, 14), E = 34, w = -20, n = v(4, 0, 9) })
+	)
+	nose(
+		"nosehorse",
+		{ S = v(-14, 0, 16), E = 18, w = -4, n = 8, quick = 14 },
+		{ S = v(-30, 0, 20), E = 14, w = -15, n = 20, A = -20, quick = 15 },
+		{ S = v(20, 0, 18), E = 40, w = 2, n = v(2, 0, 9), quick = 16 }
+	)
 
 	-- There and back, and there it takes its time: a hand strokes with the fur and comes back over the air.
 	local function stroke(t: number, pace: number): (number, number)
