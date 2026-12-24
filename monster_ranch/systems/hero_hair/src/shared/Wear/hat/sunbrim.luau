@@ -2,11 +2,46 @@
 -- Straw, a teal ribbon that flies behind her, and the biggest sunflower of the field.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
 
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 
 local Small = require(Build.Small)
+
+-- The sunflower, on her left.
+local LIE = CFrame.Angles(math.rad(6), 0, math.rad(3))
+local TURN = math.rad(-38)
+local OUT = V(math.sin(TURN), 0.5, -math.cos(TURN)).Unit
+local FROM = V(math.sin(TURN) * 1.6, 1.27, -math.cos(TURN) * 1.62)
+local FLOWER = LIE * CFrame.lookAt(FROM, FROM + OUT)
+
+local ACTS = {
+	{ "hat", V(0, 0.6, 0.08), Act.loose({ much = 1.2 }) },
+	{
+		-- It looks for the sun, nods when it has found it, and whirls when she catches a star.
+		"flower",
+		FLOWER.Position,
+		function(s, own)
+			local t = s.time
+			local spin = 9 * math.sin(t * 0.9)
+			local got = Act.felt(s, "star", "ring", "gift")
+			if got then
+				spin += Act.keys(got, { { 0, 0 }, { 0.9, 330 }, { 1.2, 368 }, { 1.45, 360 } })
+			end
+			own.wheel = (own.wheel or 0) + s.dt * 14 * math.clamp((s.speed - 14) / 20, 0, 1) * 30
+			local turn = CFrame.Angles(
+				math.rad(7 * math.sin(t * 0.7 + 1)),
+				math.rad(9 * math.sin(t * 0.53)),
+				math.rad(spin + own.wheel)
+			)
+			local around = FLOWER.Rotation
+			return around * turn * around:Inverse()
+		end,
+		"hat",
+	},
+}
 
 return {
 	id = "sunbrim",
@@ -14,13 +49,19 @@ return {
 	name = "Sunflower Straw Hat",
 	tier = 3,
 	channels = { "second" },
+	live = require(Live.Bee),
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
+		w:Spot("crown", "neck", w.M.head + V(0, 1.75, 0))
+		if not w.far then
+			w:Spot("flower", act.chain, w.M.head + FLOWER.Position, 2)
+		end
 		local mix = w.Colour.mix
 		local straw, shade, light = 0xF7CF7A, 0xD69A48, 0xFFE9B4
 		local teal = mix(w.colours.second, 0x2BB6B0, 0.72)
 		local cut = w.Cut.split
-		local lie = CFrame.Angles(math.rad(6), 0, math.rad(3))
+		local lie = LIE
 		local back = lie:Inverse()
 		local form = w.Field.egg(0, 0.5, 0.08, 1.52, 1.26, 1.5)
 		Press(w, function(a, b, c)
@@ -135,14 +176,25 @@ return {
 		local head = w.M.head
 		for hand = 1, -1, -2 do
 			local from = head + lie * V(0.1 * hand, 0.92, 1.56)
+			local way = {
+				from,
+				from + V(0.12 * hand, -0.02, 0.42),
+				from + V(0.26 * hand, -0.3, 0.86),
+				from + V(0.3 * hand, -0.82, 1.02),
+				from + V(0.44 * hand, -1.34, 1.08),
+			}
+			local flies = Act.swing(w, {
+				path = way,
+				name = "ribbon",
+				bones = 3,
+				from = 0.18,
+				stiff = 0.24,
+				damp = 0.35,
+				heavy = 0.45,
+				wind = 1.5,
+			})
 			local shape = w.Lock.make({
-				path = {
-					from,
-					from + V(0.12 * hand, -0.02, 0.42),
-					from + V(0.26 * hand, -0.3, 0.86),
-					from + V(0.3 * hand, -0.82, 1.02),
-					from + V(0.44 * hand, -1.34, 1.08),
-				},
+				path = way,
 				wide = { 0.1, 0.17, 0.2, 0.21, 0.2 },
 				thick = 0.2,
 				flat = true,
@@ -158,7 +210,7 @@ return {
 			w:Put(shape, {
 				name = "tail",
 				thin = 1,
-				bind = "neck",
+				bind = flies,
 				home = "neck",
 				finish = "matt",
 				tones = false,
@@ -171,17 +223,13 @@ return {
 			knot.name, knot.finish, knot.tones, knot.line, knot.far = "knot", "matt", false, 0.024, false
 			w:Put(Small.bead(w, 0.15, mix(teal, 0xFFFFFF, 0.12), { sides = 7, rows = 4, flat = 0.9 }), knot)
 		end
-		-- The sunflower, on her left.
-		local turn = math.rad(-38)
-		local out = V(math.sin(turn), 0.5, -math.cos(turn)).Unit
-		local at = lie
-			* CFrame.lookAt(
-				V(math.sin(turn) * 1.6, 1.27, -math.cos(turn) * 1.62),
-				V(math.sin(turn) * 1.6, 1.27, -math.cos(turn) * 1.62) + out
-			)
+		local at = FLOWER
 		local function put(name: string, shape: any, place: CFrame, ink: any, far_: boolean)
 			local p = Small.at(w, V(0, 0, 0), place)
 			p.name, p.finish, p.tones, p.line, p.far = name, "matt", false, ink, far_
+			if name ~= "leaf" then
+				p.bind = act.flower
+			end
 			w:Put(shape, p)
 		end
 		local petal = Small.smooth({

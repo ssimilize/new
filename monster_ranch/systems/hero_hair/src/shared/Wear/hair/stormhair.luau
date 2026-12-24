@@ -5,6 +5,7 @@ local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
 local Blaze = require(Build.Blaze)
 local Shell = require(Build.Shell)
+local Storm = require(script.Parent.Parent.Parent.Live.Storm)
 
 -- The corners of a lock of the front, one less a side: any heavy back has to fit behind it.
 local LEAN = { -1, -0.5, 0.5, 1 }
@@ -34,6 +35,7 @@ local function start(w: any, hair: any): (any, number)
 		line = w.Colour.mix(c.tip, 0x06103A, 0.6),
 		first = 0.27,
 		second = 0.6,
+		dance = { 15, 17 },
 	}),
 		root
 end
@@ -43,6 +45,7 @@ return {
 	slot = "hair",
 	name = "Living Lightning",
 	tier = 4,
+	live = Storm,
 	channels = { "hair", "tip" },
 	line = { front = 0.8, side = 0.2, shade = 0.06 },
 	cap = { back = -0.5, lift = 0.02, cell = 0.3, ink = false, ring = 200 },

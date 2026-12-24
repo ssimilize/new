@@ -23,6 +23,7 @@ local function start(w: any, hair: any): any
 			return Tone.mix(w, OWN, before, 0x4A40A8, 0.45)
 		end,
 		light = w.Colour.mix(c.hair, 0xFFFFFF, 0.6),
+		glint = 0xFFFFFF,
 	}, { tipMuch = 0 })
 end
 

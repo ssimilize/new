@@ -2,10 +2,60 @@
 -- The cap of somebody who has studied endless rooms: a square lamp off their ceiling, humming, with a golden tassel.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 local Small = require(Build.Small)
 local Tube = require(Build.Tube)
+
+local HALF, THICK = 1.62, 0.2
+local SET = CFrame.new(0, 1.38, 0.2) * CFrame.Angles(math.rad(15), 0, 0)
+local TIE = SET * V(-HALF + 0.06, 0.12, -HALF + 0.1)
+
+local ACTS = {
+	{
+		"hat",
+		SET.Position,
+		Act.loose({
+			much = 1.4,
+			at_rest = function(s)
+				-- Whoever has passed throws it into the air.
+				local won = Act.felt(s, "gift", "cheer", "proud", "love")
+				local u = if won then (won - 0.15) / 1.05 else 0
+				if u <= 0 or u >= 1 then
+					return CFrame.identity
+				end
+				return CFrame.new(0, 1.9 * math.sin(math.pi * u), 0)
+					* CFrame.Angles(math.rad(360 * Act.soft(u)), 0, 0)
+			end,
+		}),
+	},
+	{
+		"tassel",
+		TIE + V(-0.08, -0.06, -0.06),
+		function(s, own)
+			local x =
+				Act.spring(own, "x", math.clamp(-s.air.Z * 1.6 - s.jolt.Z * 0.1, -70, 70), 7, 0.13, s.dt)
+			local z = Act.spring(
+				own,
+				"z",
+				math.clamp(s.air.X * 1.6 + s.jolt.X * 0.1 - s.turn * 0.1, -70, 70),
+				7,
+				0.13,
+				s.dt
+			)
+			return CFrame.Angles(
+				math.rad(-x + 4 * math.sin(s.time * 1.9)),
+				0,
+				math.rad(z + 5 * math.sin(s.time * 1.5))
+			)
+		end,
+		"hat",
+	},
+}
+local Lamp = require(Live.Lamp)
+Lamp.TURN = SET.Rotation * CFrame.Angles(math.rad(-90), 0, 0)
 
 return {
 	id = "ceilinglight",
@@ -14,12 +64,15 @@ return {
 	set = "yellowrooms",
 	tier = 3,
 	channels = { "glow", "metal" },
+	live = Lamp,
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
 		local c = w.colours
 		local mix = w.Colour.mix
-		local HALF, THICK = 1.62, 0.2
-		local set = CFrame.new(0, 1.38, 0.2) * CFrame.Angles(math.rad(15), 0, 0)
+		local set = SET
+		w:Spot("lamp", "neck", w.M.head + set * V(0, -THICK / 2 - 0.05, 0))
+		w:Spot("corner", "neck", w.M.head + set * V(HALF - 0.2, THICK / 2, -HALF + 0.2))
 		local back = set:Inverse()
 		Press(w, function(a, b, z)
 			local p = back * V(a, b, z)
@@ -89,7 +142,13 @@ return {
 			sides = 5,
 			rings = 12,
 			colour = cord,
-		})), { line = false })
+		})), {
+			line = false,
+			bind = act.with("tassel", function(a, b, c)
+				local p = set:Inverse() * V(a, b, c)
+				return Act.soft((0.12 - p.Y) / 0.16) * (if p.X < -HALF * 0.8 then 1 else 0)
+			end),
+		})
 		local tassel = w.Loft.make({
 			{ -0.46, 0.13 },
 			{ -0.44, 0.15 },
@@ -108,7 +167,7 @@ return {
 		put(
 			"tassel",
 			w.Shape.new():Add(tassel, CFrame.new(top + V(-0.12, -0.82, -0.1))),
-			{ tones = false, far = false }
+			{ tones = false, far = false, bind = act.tassel }
 		)
 	end,
 }

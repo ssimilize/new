@@ -2,10 +2,34 @@
 -- A ripe strawberry, worn as a painter would wear it: pulled down over one ear.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Act = require(Build.Act)
 local Cap = require(Build.Cap)
 local Painted = require(Build.Painted)
 local Small = require(Build.Small)
 local Tube = require(Build.Tube)
+
+local ACTS = {
+	{ "hat", V(0, 0.4, 0.1), Act.loose({ much = 0.5 }) },
+	{
+		-- Ripe and soft: what stands above the band wobbles after her.
+		"puff",
+		V(0.1, 0.8, 0.12),
+		function(s, own)
+			local x =
+				Act.spring(own, "x", math.clamp(s.jolt.X * 0.06 - s.turn * 0.05, -15, 15), 10, 0.14, s.dt)
+			local z =
+				Act.spring(own, "z", math.clamp(s.jolt.Z * 0.06 + s.air.Z * 0.22, -15, 15), 10, 0.14, s.dt)
+			local y = Act.spring(own, "y", math.clamp(s.jolt.Y * 0.0016, -0.16, 0.16), 14, 0.16, s.dt)
+			local bounce = s.lift * 0.09 * math.abs(math.sin(s.time * 9))
+			return CFrame.new(0, y + bounce, 0)
+				* CFrame.Angles(math.rad(z + 1.2 * math.sin(s.time * 1.7)), 0, math.rad(x))
+		end,
+		"hat",
+	},
+}
+local function above(_: number, b: number): number
+	return Act.soft((b - 0.62) / 0.75)
+end
 
 return {
 	id = "berryberet",
@@ -15,6 +39,7 @@ return {
 	channels = {},
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
 		local mix = w.Colour.mix
 		local red, deep, light = 0xF23B50, 0xB81E4C, 0xFF9AA0
 		local seed, green, moss = 0xFFE07A, 0x6CC04A, 0x3A8A48
@@ -57,6 +82,7 @@ return {
 			return 0.058 - math.sqrt((u * (1.45 + 9 * math.max(v, 0))) ^ 2 + (v * 0.62) ^ 2)
 		end
 		Cap.shell(w, {
+			bind = act.with("puff", above),
 			form = form,
 			line = line,
 			colour = red,
@@ -128,9 +154,11 @@ return {
 		end
 		local own = Small.at(w, V(0, 0, 0), place)
 		own.name, own.finish, own.tones, own.line, own.far = "leaves", "matt", false, 0.026, true
+		own.bind = act.puff
 		w:Put(leaves, own)
 		local stem = Small.at(w, V(0, 0, 0), place)
 		stem.name, stem.finish, stem.tones, stem.line, stem.far = "stem", "matt", false, 0.024, false
+		stem.bind = act.puff
 		w:Put((Tube.make(w, {
 			path = { V(0, -0.02, 0), V(0, 0.2, 0), V(-0.08, 0.38, 0), V(-0.26, 0.46, 0) },
 			wide = { 0.1, 0.065, 0.06, 0.075 },

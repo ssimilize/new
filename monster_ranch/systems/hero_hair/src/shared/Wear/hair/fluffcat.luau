@@ -53,6 +53,7 @@ return {
 			rows = 6,
 			across = 4,
 			crown = true,
+			round = false,
 			lining = true,
 			shade = hair.shadeOf,
 			dark = 0.4,

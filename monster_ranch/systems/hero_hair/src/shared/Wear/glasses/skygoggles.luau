@@ -1,6 +1,8 @@
 --!native
 -- Goggles for flying into the wind: brass rings, leather that keeps the draught out, a strap around all the hair.
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Band = require(Build.Band)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
@@ -8,14 +10,29 @@ local Ride = require(Build.Ride)
 local Small = require(Build.Small)
 local Specs = require(Build.Specs)
 
+local ACTS = { { "hat", Vector3.new(0, -0.1, -1.1), Act.nose() } }
+
 return {
 	id = "skygoggles",
 	slot = "glasses",
 	name = "Tailwind Goggles",
 	tier = 3,
 	channels = { "metal", "second" },
+	live = require(Live.Glint)({ spot = "lens", every = 5, size = 0.9, run = true, colour = "metal" }),
 	make = function(w)
 		Painted(w)
+		Act.new(w, ACTS)
+		for _, one in
+			{
+				{ -0.84, 0.12, -1.34 },
+				{ -0.4, 0.32, -1.5 },
+				{ 0, 0.05, -1.5 },
+				{ 0.44, 0.32, -1.5 },
+				{ 0.88, 0.12, -1.32 },
+			}
+		do
+			w:Spot("lens", "neck", w.M.head + Vector3.new(one[1], one[2], one[3]))
+		end
 		local mix = w.Colour.mix
 		local brass = w.colours.metal
 		local leather = 0x7A4426

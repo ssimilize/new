@@ -93,7 +93,7 @@ function Blaze.begin(w: any, hair: any, o: any): (any) -> any
 		local bend = curl - way.Unit * curl:Dot(way.Unit)
 		local much = curl.Magnitude
 		bend = if bend.Magnitude < 0.02 then Vector3.xAxis * much else bend.Unit * much
-		return hair:Lock({
+		local chain = hair:Lock({
 			name = one.name or "lick",
 			path = {
 				head + root,
@@ -113,12 +113,18 @@ function Blaze.begin(w: any, hair: any, o: any): (any) -> any
 			damp = 0.32,
 			heavy = 0.1,
 			wind = 1.2,
+			dance = o.dance,
 			base = o.root,
 			tip = o.root,
 			first = one.first,
 			second = one.second,
 			across = one.across,
 		})
+		-- What burns or crackles there (Live) holds on to it.
+		if type(chain) == "table" and chain.bones and #chain.bones > 0 then
+			w:Spot("tip", chain, head + to + bend * 0.3)
+		end
+		return chain
 	end
 end
 

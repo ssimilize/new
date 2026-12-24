@@ -2,6 +2,7 @@
 -- A captain's three-cornered hat: the brim turned up on three sides with a golden edge, a star, a plume as long as an arm.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 local Small = require(Build.Small)
@@ -19,6 +20,8 @@ local function foot(turn: number): number
 		- 0.12 * math.max(-math.cos(math.rad(turn)), 0)
 end
 
+local ACTS = { { "hat", Vector3.new(0, 0.7, 0.02), Act.loose({ much = 1.1 }) } }
+
 return {
 	id = "tricorne",
 	slot = "hat",
@@ -28,6 +31,7 @@ return {
 	channels = { "accent", "second", "metal" },
 	make = function(w)
 		Painted(w)
+		Act.new(w, ACTS)
 		local c = w.colours
 		local mix = w.Colour.mix
 		local set = CFrame.new(0, 0, 0.02)
@@ -187,6 +191,21 @@ return {
 		}
 		local curve = w.Lock.along(w.Lock.soft(path, 8), 21)
 		local out = V(-0.6, 0.1, -0.78).Unit
+		local real = {}
+		for i, p in path do
+			real[i] = w.M.head + set * p
+		end
+		local stream = Act.swing(w, {
+			path = real,
+			name = "plume",
+			bones = 4,
+			from = 0.1,
+			stiff = 0.42,
+			damp = 0.28,
+			heavy = 0.3,
+			wind = 1.5,
+			dance = { 7, 2.4 },
+		})
 		local function leaf(name: string, points: any, wide: any, colour: any, o: any?)
 			local own = {
 				path = points,
@@ -202,7 +221,7 @@ return {
 			for k, v in o or {} do
 				own[k] = v
 			end
-			put(name, (w.Lock.make(own)), { line = 0.026 })
+			put(name, (w.Lock.make(own)), { line = 0.026, bind = stream })
 		end
 		if not w.far then
 			-- Tongues along both edges: longer below, where the barbs hang.

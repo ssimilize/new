@@ -4,6 +4,7 @@ local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
 local Blaze = require(Build.Blaze)
 local Shell = require(Build.Shell)
+local Fire = require(script.Parent.Parent.Parent.Live.Fire)
 
 local PEAK = Shell.line({
 	{ 0, 0.33 },
@@ -30,6 +31,7 @@ local function start(w: any, hair: any): (any, number)
 		line = w.Colour.mix(c.tip, 0x2A0614, 0.62),
 		first = 0.3,
 		second = 0.6,
+		dance = { 24, 9.5 },
 		teeth = 0.12,
 	}),
 		root
@@ -40,6 +42,7 @@ return {
 	slot = "hair",
 	name = "Campfire Crown",
 	tier = 4,
+	live = Fire,
 	channels = { "hair", "tip" },
 	line = { front = 0.8, side = 0.2, shade = 0.06 },
 	cap = { back = -0.5, lift = 0.02, cell = 0.3, ink = false, ring = 200 },

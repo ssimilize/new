@@ -2,10 +2,54 @@
 -- A bunny hood sewn from two old ones: rose and mint, one ear hanging, the other torn and patched, a button for an eye.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Act = require(Build.Act)
 local Hood = require(Build.Hood)
 local Painted = require(Build.Painted)
 local Small = require(Build.Small)
 local Tube = require(Build.Tube)
+
+local TWITCH = { { 0, 0 }, { 0.07, 14 }, { 0.16, -5 }, { 0.25, 11 }, { 0.42, 0 } }
+local ACTS = {
+	{ "hat", Vector3.new(0, 0, 0.1), Act.loose({ much = 0.5 }) },
+	{
+		-- It hears everything.
+		"stub",
+		Vector3.new(-0.74, 1.3, 0.12),
+		function(s)
+			local t = s.time
+			local z = 2 * math.sin(t * 1.3) + Act.keys(t % 5.3 - 2, TWITCH) + Act.keys(t % 13 - 9.4, TWITCH)
+			local heard = Act.felt(s, "star", "fright", "pet", "gift", "bump")
+			if heard then
+				z += Act.keys(
+					heard,
+					{ { 0, 0 }, { 0.08, -24 }, { 0.7, -20 }, { 0.8, -6 }, { 0.9, -20 }, { 1.6, 0 } }
+				)
+			end
+			local fast = math.clamp((s.speed - 14) / 20, 0, 1)
+			return CFrame.Angles(
+				math.rad(-34 * fast + 6 * fast * math.sin(t * 21)),
+				0,
+				math.rad(z - 14 * s.lift)
+			)
+		end,
+		"hat",
+	},
+	{
+		-- The button hangs by a thread.
+		"button",
+		(Vector3.new(0.52, 0.86, -0.66).Unit * 1.62) + Vector3.new(0, 0.42, 0),
+		function(s, own)
+			local swing = math.clamp(s.jolt.X * 0.3 - s.turn * 0.12, -46, 46)
+			local z = Act.spring(own, "button", swing, 9, 0.12, s.dt)
+			return CFrame.Angles(
+				math.rad(-3 * math.abs(math.sin(math.rad(z)))),
+				0,
+				math.rad(z + 3 * math.sin(s.time * 2.1))
+			)
+		end,
+		"hat",
+	},
+}
 
 return {
 	id = "patchbunny",
@@ -16,6 +60,7 @@ return {
 	channels = { "main", "second", "accent" },
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
 		local c, head = w.colours, w.M.head
 		local mix = w.Colour.mix
 		local form = w.Field.join(
@@ -132,6 +177,7 @@ return {
 			end
 			local at = Small.at(w, out * (r + 0.01) + V(0, 0.2, 0), CFrame.lookAt(Vector3.zero, out))
 			at.name, at.finish, at.tones, at.line, at.far = "button", "matt", false, 0.026, true
+			at.bind = act.button
 			w:Put(button, at)
 		end
 		-- The long ear hangs over her right side.
@@ -144,16 +190,21 @@ return {
 			end
 			w:Put(one, options)
 		end
+		local way = {
+			head + V(0.6, 1.36, 0.12),
+			head + V(1.12, 1.6, 0.12),
+			head + V(1.64, 1.36, 0.12),
+			head + V(2, 0.72, 0.14),
+			head + V(2.2, -0.04, 0.15),
+			head + V(2.26, -0.74, 0.14),
+			head + V(2.2, -0.96, 0.12),
+		}
+		local flop = Act.swing(
+			w,
+			{ path = way, name = "ear", bones = 3, from = 0.12, stiff = 0.34, damp = 0.3, heavy = 0.6 }
+		)
 		local long = Tube.make(w, {
-			path = {
-				head + V(0.6, 1.36, 0.12),
-				head + V(1.12, 1.6, 0.12),
-				head + V(1.64, 1.36, 0.12),
-				head + V(2, 0.72, 0.14),
-				head + V(2.2, -0.04, 0.15),
-				head + V(2.26, -0.74, 0.14),
-				head + V(2.2, -0.96, 0.12),
-			},
+			path = way,
 			wide = { 0.24, 0.33, 0.42, 0.5, 0.58, 0.58, 0.5 },
 			flat = 0.98,
 			sides = 12,
@@ -178,7 +229,7 @@ return {
 				end, if k == 1 then ink else thread)
 			end
 		end
-		put("ear", long)
+		put("ear", long, { bind = flop })
 		-- The torn one stands, and ends in a scrap of mint.
 		local stub = Tube.make(w, {
 			path = { head + V(-0.74, 1.34, 0.12), head + V(-0.94, 1.72, 0.12), head + V(-1.12, 2.08, 0.12) },
@@ -193,7 +244,7 @@ return {
 		cut(stub, function(_, _, _, nx, ny)
 			return (-0.72 * nx - 0.7 * ny - 0.3) * 0.16
 		end, mix(rose, 0xB23A7C, 0.42))
-		put("stub", stub)
+		put("stub", stub, { bind = act.stub })
 		local torn = { 0.1, -0.09, 0.05, -0.12, 0.08, -0.05, 0.11, -0.08, 0.04, -0.1, 0.09, -0.06 }
 		local scrap = w.Loft.make({
 			{ -0.16, 0.3, 0.2 },
@@ -220,12 +271,14 @@ return {
 		local lie = CFrame.new(-1.16, 2.06, 0.12) * CFrame.Angles(0, 0, math.rad(62))
 		local at = Small.at(w, V(0, 0, 0), lie)
 		at.name, at.finish, at.tones, at.line, at.far = "scrap", "matt", false, 0.03, true
+		at.bind = act.stub
 		w:Put(scrap, at)
 		local stitch = Small.bead(w, 0.055, thread, { sides = 5, rows = 3 })
 		if not w.far then
 			for i = -1, 1 do
 				local p = Small.at(w, V(0, 0, 0), lie * CFrame.new(i * 0.2, -0.04, -0.27 + 0.03 * i * i))
 				p.name, p.finish, p.tones, p.line, p.far = "stitch", "matt", false, 0.016, false
+				p.bind = act.stub
 				w:Put(w.Shape.new():Add(stitch, CFrame.identity):Scale(0.8, 2.2, 0.6), p)
 			end
 		end

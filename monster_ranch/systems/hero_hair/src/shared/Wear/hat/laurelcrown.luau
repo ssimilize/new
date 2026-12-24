@@ -2,6 +2,8 @@
 -- A laurel wreath of gold: two twigs that run from behind her ears to her brow and stay open there, their leaves in pairs.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 local Ride = require(Build.Ride)
@@ -12,6 +14,20 @@ local Tube = require(Build.Tube)
 local WAY = { { 128, 10 }, { 108, 25 }, { 86, 36 }, { 63, 44 }, { 42, 50 }, { 31, 52 } }
 local FAR = 1.72 -- hair that stands out more than this makes room
 
+-- The twigs open and close a little, as if they breathed; the awakening makes them spread like wings.
+local function twig(side: number): (any, any) -> CFrame
+	return function(s, own)
+		local fast = math.clamp((s.speed - 14) / 20, 0, 1)
+		local out = 1.4 * math.sin(s.time * 1.1) + 13 * s.lift + fast * 2.2 * math.sin(s.time * 23 + side)
+		out += Act.spring(own, side, math.clamp(math.abs(s.jolt.Y) * 0.02, 0, 7), 15, 0.18, s.dt)
+		return CFrame.Angles(0, 0, math.rad(-side * out))
+	end
+end
+local ACTS = {
+	{ "right", V(0.9, 0.2, 0.7), twig(1) },
+	{ "left", V(-0.9, 0.2, 0.7), twig(-1) },
+}
+
 return {
 	id = "laurelcrown",
 	slot = "hat",
@@ -19,8 +35,21 @@ return {
 	set = "laurel",
 	tier = 3,
 	channels = { "metal" },
+	live = require(Live.Dust)({
+		spot = "laurel",
+		sprite = "petal",
+		colour = { 0xFFF3B0, 0xF2B233 },
+		rate = 0.35,
+		fast = 5,
+		size = 0.34,
+		gravity = 1.6,
+		turn = 140,
+		life = { 1.4, 2.4 },
+		felt = { "proud", "cheer", "star" },
+	}),
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
 		local c, head = w.colours, w.M.head
 		local mix = w.Colour.mix
 		local function way(turn: number, up: number): Vector3
@@ -100,7 +129,7 @@ return {
 					colour = shade,
 				})), {
 					name = "twig",
-					bind = "neck",
+					bind = if s > 0 then act.right else act.left,
 					home = "neck",
 					finish = "matt",
 					tones = false,
@@ -108,6 +137,10 @@ return {
 					far = false,
 				})
 				local along = w.Lock.along(line, 21)
+				local bone = if s > 0 then act.right else act.left
+				for _, k in { 5, 12, 20 } do
+					w:Spot("laurel", "neck", head + along[k])
+				end
 				local function put(k: number, tilt: number, size: number, more: number)
 					-- Its tip along the twig, turned by `tilt` to one side; its face outwards, root and tip on the hair.
 					local p = along[k]
@@ -129,6 +162,7 @@ return {
 					local place = Small.at(w, V(0, 0, 0), frame)
 					place.name, place.finish, place.tones, place.line, place.far =
 						"leaf", "matt", false, 0.024, true
+					place.bind = bone
 					w:Put(w.Shape.new():Place(leaf, size, w.Shape.components(CFrame.identity)), place)
 				end
 				local many = if w.far then 4 else 5

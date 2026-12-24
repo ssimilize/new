@@ -5,7 +5,8 @@
 		Mane.set(hair, defaults) -> lock(name, wide, path, options)       hair:Lock with the same options for all of them
 		                       more: rise = false: it stays down when power lifts all hair; hold = 0.4: that share of its way lies
 		                       on the head and never leaves it (long hair, so that nobody is bald in a dive)
-		Mane.begin(w, hair, { own, line, shade, deep | dusk, much, lines, calm, light }, defaults) -> lock      clean locks in one go
+		Mane.begin(w, hair, { own, line, shade, deep | dusk, much, lines, calm, light, glint, glintAt }, defaults) -> lock      clean locks in one go;
+		                       glint = 0x: the ring of light of its Fan goes over the locks on the head too (glintAt = 52 degrees up)
 		Mane.fall(w, { turn, low, waves ... }) -> path      a long lock from the crown to the hips
 		Mane.on(w, turn, height, lift) -> place        Mane.flick(lock, w, { turn, high, reach, up, size })      a petal at the side
 		Mane.row(lock, name, { turns, wide, path = fn(turn, i) -> { places }, options = table | fn(turn, i) })
@@ -22,6 +23,7 @@
 		Mane.strand(hair, colour | fn(colour) -> colour)      the light strand of each lock
 ]]
 
+local Flow = require(script.Parent.Flow)
 local Shell = require(script.Parent.Shell)
 
 local Tone = require(script.Parent.Tone)
@@ -114,6 +116,8 @@ function Mane.begin(w: any, hair: any, o: any, defaults: any?): any
 		lines = o.lines or 1,
 		calm = o.calm,
 		light = o.light,
+		glint = o.glint,
+		glintAt = o.glintAt,
 	})
 	return Mane.set(hair, defaults)
 end
@@ -306,6 +310,10 @@ function Mane.clean(hair: any, o: any)
 	end
 	local deep = o.deep or shade
 	hair.shadeOf = shade
+	local band: any, heart: any
+	if o.glint and not w.far then
+		band, heart = Flow.ring(w, { at = o.glintAt or 52 })
+	end
 	hair._strands = function(self, shape, curve, options, paint, line)
 		local wide, long = options.wide or 0.3, shape.long
 		local middle = curve[#curve // 2 + 1]
@@ -344,19 +352,34 @@ function Mane.clean(hair: any, o: any)
 			},
 		}
 		local width = pick(wide, 0.45)
-		for i = 1, if width < 0.26 then 0 else options.fine or o.lines or 1 do
-			local at = lit * (0.36 - 0.5 * (i - 1)) + 0.1 * math.sin(seed * 5 + i)
-			local a, b = 0.1 + 0.1 * math.abs(math.sin(seed + i)), 0.72 + 0.14 * math.sin(seed * 3 + i * 2)
-			table.insert(shape.rules, {
-				field = function(_, _, _, _, _, _, p, q, h)
-					local t = (p - a) / (b - a)
-					if t <= 0 or t >= 1 or (h < 0 and not both) then
-						return -math.max(a - p, p - b, 0.02) * long
+		if width >= 0.26 and (options.fine or o.lines or 1) > 0 then
+			-- Its strands: lines that run out, slips of a second tone beside them, a thread or two of light (Flow).
+			local rows = Flow.set(seed * 2.3, Flow.many(width))
+			local function strands(field: any): any
+				return function(_, _, _, _, _, _, p, q, h)
+					if h < 0 and not both then
+						return -0.05
 					end
-					return 0.011 * math.sin(math.pi * t ^ 0.8) - math.abs(q - at) * half(p)
+					return field(rows, q, p, half(p), long)
+				end
+			end
+			local mix = w.Colour.mix
+			table.insert(shape.rules, {
+				field = strands(Flow.slips),
+				inside = function(_, _, _, _, _, _, before)
+					return mix(before, tone(shade, before), 0.6)
 				end,
-				inside = function(_, _, _, _, _, _, _, p)
-					return line(p)
+			})
+			table.insert(shape.rules, {
+				field = strands(Flow.threads),
+				inside = function(_, _, _, _, _, _, before)
+					return mix(before, o.glint or cut.lit(before, 0), 0.3)
+				end,
+			})
+			table.insert(shape.rules, {
+				field = strands(Flow.lines),
+				inside = function(_, _, _, _, _, _, before, p)
+					return mix(before, line(p), 0.72)
 				end,
 			})
 		end
@@ -364,17 +387,31 @@ function Mane.clean(hair: any, o: any)
 		if light and width > 0.3 then
 			-- A brush stroke of light near the root, on the side of the light.
 			local a, b = math.max(0.14, covered + 0.08), 0.56 + 0.08 * math.sin(seed * 1.7)
+			if o.glint then
+				a, b = math.max(0.32, a), b + 0.18 -- below the ring
+			end
+			local broad = if o.glint then 0.1 else 0.17
 			table.insert(shape.rules, {
 				field = function(_, _, _, _, _, _, p, q, h)
 					local t = (p - a) / (b - a)
 					if t <= 0 or t >= 1 or (h < 0 and not both) then
 						return -math.max(a - p, p - b, 0.02) * long
 					end
-					return (0.17 * math.sin(math.pi * t ^ 0.7) - math.abs(q - lit * (0.42 - 0.2 * t)))
+					return (broad * math.sin(math.pi * t ^ 0.7) - math.abs(q - lit * (0.42 - 0.2 * t)))
 						* half(p)
 				end,
 				inside = light,
 			})
+		end
+		if band and covered < 1 and options.glint ~= false then
+			-- The ring of light goes over everything that lies on the head, whatever it is made of.
+			table.insert(shape.rules, 2, {
+				field = band,
+				inside = function(_, _, _, _, _, _, before)
+					return w.Colour.mix(before, o.glint, 0.5)
+				end,
+			})
+			table.insert(shape.rules, 3, { field = heart, inside = o.glint })
 		end
 		local h, f, c = shape.h, shape.f, shape.c
 		for i = 1, #f, 3 do

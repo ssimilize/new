@@ -2,10 +2,61 @@
 -- A hood of polished tin that is a toaster: two slices have just popped up, and look like ears.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Hood = require(Build.Hood)
 local Painted = require(Build.Painted)
 local Small = require(Build.Small)
 local Tube = require(Build.Tube)
+
+-- The slices sink, slowly, and pop: up into the air, one a little later than the other.
+local SLOT = { { 0.6, -9 }, { -0.6, 9 } }
+local POP = {
+	{ 0, 0 },
+	{ 0.4, 0 },
+	{ 5.2, -0.74 },
+	{ 5.9, -0.74 },
+	{ 6.08, 0.62 },
+	{ 6.36, -0.1 },
+	{ 6.5, 0.12 },
+	{ 6.66, 0 },
+}
+local function slice(which: number): (any, any) -> CFrame
+	local lean = SLOT[which][2]
+	return function(s, own)
+		local late = if which == 1 then 0 else 0.07
+		local up = Act.keys((s.time - late) % 9, POP)
+		local got = Act.felt(s, "star", "launch", "gift", "bump")
+		if got and got < 1 then
+			up = Act.keys(
+				got - late,
+				{ { 0, up }, { 0.16, 0.95 }, { 0.46, -0.14 }, { 0.6, 0.14 }, { 0.8, up } }
+			)
+		end
+		-- In the wind and when power comes they are ears.
+		local fast = math.clamp((s.speed - 14) / 20, 0, 1)
+		up *= 1 - math.max(fast, s.lift)
+		local flap = Act.spring(
+			own,
+			which,
+			math.clamp(s.jolt.X * 0.05 - s.turn * 0.05, -12, 12),
+			12,
+			0.2,
+			s.dt
+		) + fast * 5 * math.sin(s.time * 24 + which) + s.lift * 12 * math.sin(s.time * 7 + which * math.pi)
+		local tilt = CFrame.Angles(0, 0, math.rad(lean))
+		return tilt
+			* CFrame.new(0, up, 0)
+			* tilt:Inverse()
+			* CFrame.Angles(math.rad(-9 * fast), 0, math.rad(flap))
+	end
+end
+
+local ACTS = {
+	{ "hat", V(0, 0, 0.1), Act.loose({ much = 0.5 }) },
+	{ "right", V(0.6, 1.0, 0.08), slice(1), "hat" },
+	{ "left", V(-0.6, 1.0, 0.08), slice(2), "hat" },
+}
 
 return {
 	id = "toasterhood",
@@ -14,8 +65,24 @@ return {
 	set = "toasted",
 	tier = 3,
 	channels = { "main", "second", "accent" },
+	live = require(Live.Cue)({
+		spot = "slot",
+		every = 9,
+		at = { 5.92 },
+		sprite = "crumb",
+		colour = { 0xE8A95A, 0x9A5A26 },
+		n = 6,
+		size = 0.22,
+		speed = { 2, 4 },
+		steam = 0xFFFFFF,
+		sound = "toast",
+		much = 0.3,
+		felt = { "star", "launch", "gift", "bump" },
+		late = 0.1,
+	}),
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
 		local c, head = w.colours, w.M.head
 		local mix = w.Colour.mix
 		local form = w.Field.join(
@@ -66,8 +133,10 @@ return {
 			local s = (along + 36) / 40
 			return if k < 0 then -0.1 else 0.13 * (1 - s * s) - math.abs(b - 0.98 - 0.16 * (1 - s * s))
 		end, mix(c.main, 0xFFFFFF, 0.8))
+		for _, one in SLOT do
+			w:Spot("slot", "neck", head + V(one[1], 1.62, 0.08))
+		end
 		-- The slots the bread came out of.
-		local SLOT = { { 0.6, -9 }, { -0.6, 9 } }
 		w.Cut.split(shape, function(x, y, z)
 			local a, b, k = x - head.X, y - head.Y, z - head.Z
 			local q = math.max(math.abs(math.abs(a) - 0.6) - 0.47, math.abs(k - 0.08) - 0.2)
@@ -134,6 +203,7 @@ return {
 				CFrame.Angles(0, math.rad(one[2] * 1.6), 0) * CFrame.Angles(math.rad(3), 0, math.rad(one[2]))
 			)
 			place.name, place.finish, place.tones, place.line, place.far = "toast", "matt", false, 0.032, true
+			place.bind = if one[1] > 0 then act.right else act.left
 			w:Put(toast, place)
 		end
 	end,

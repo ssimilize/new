@@ -1,9 +1,13 @@
 --!native
 -- One pane from temple to temple, night above and a bright sea below, with light running through it.
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Band = require(Build.Band)
 local Painted = require(Build.Painted)
 local Small = require(Build.Small)
+
+local ACTS = { { "hat", Vector3.new(0, -0.1, -1.1), Act.nose() } }
 
 return {
 	id = "neonvisor",
@@ -11,8 +15,28 @@ return {
 	name = "Night Drive Visor",
 	tier = 4,
 	channels = { "glow", "main" },
+	live = require(Live.Visor),
 	make = function(w)
 		Painted(w)
+		Act.new(w, ACTS)
+		for _, one in { { 1.36, -0.08, -0.36 }, { -1.36, -0.08, -0.36 } } do
+			w:Spot("pod", "neck", w.M.head + Vector3.new(one[1], one[2], one[3]))
+		end
+		for i = -5, 5 do
+			local turn = i * 12
+			local a = math.rad(turn)
+			local far = Band.head(w, turn, 0.1) + 0.27
+			w:Spot(
+				"rim",
+				"neck",
+				w.M.head
+					+ Vector3.new(
+						math.sin(a) * far,
+						0.215 - 0.1 * (math.abs(turn) / 66) ^ 3,
+						-math.cos(a) * far
+					)
+			)
+		end
 		local mix = w.Colour.mix
 		local glow = w.colours.glow
 		local night = mix(glow, 0x0A0830, 0.86)

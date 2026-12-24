@@ -2,10 +2,89 @@
 -- A very soft shark, caught in the act: it has her head in its mouth and is pleased about it.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Cap = require(Build.Cap)
 local Hood = require(Build.Hood)
 local Painted = require(Build.Painted)
 local Small = require(Build.Small)
+
+-- A bite: it opens wide, snaps, chews once more. Degrees of its upper jaw, up is open.
+local BITE = {
+	{ 0, 0 },
+	{ 0.2, 11 },
+	{ 0.3, -15 },
+	{ 0.42, -13 },
+	{ 0.54, 5 },
+	{ 0.64, -12 },
+	{ 0.78, 2 },
+	{ 0.88, -8 },
+	{ 1.1, 0 },
+}
+local BURP = { { 1.7, 0 }, { 1.82, 14 }, { 2.05, 12 }, { 2.3, 0 } }
+
+local function jaw(s: any, own: any): number
+	local t = s.time
+	local wide = 1.2 * math.sin(t * 1.7) + Act.keys(t % 8.6 - 5, BITE)
+	local ate = Act.felt(s, "star", "ring", "gift", "love")
+	if ate then
+		wide = Act.keys(ate, BITE) * 1.15 + Act.keys(ate, BURP)
+	end
+	-- The dive blows its mouth open.
+	local fast = math.clamp((s.speed - 24) / 14, 0, 1)
+	wide += fast * (11 + 4 * math.sin(t * 31)) + s.lift * (15 + 2 * math.sin(t * 40))
+	own.jaw = math.clamp(wide, -17, 19)
+	return own.jaw
+end
+
+local ACTS = {
+	{ "hat", Vector3.new(0, 0, 0.1), Act.loose({ much = 0.6 }) },
+	{
+		"jaw",
+		Vector3.new(0, 0.02, 0.4),
+		function(s, own)
+			return CFrame.Angles(math.rad(jaw(s, own)), 0, 0)
+		end,
+		"hat",
+	},
+	{
+		"chin",
+		Vector3.new(0, -0.1, 0.4),
+		function(_, own)
+			return CFrame.Angles(math.rad(-0.5 * (own.jaw or 0)), 0, 0)
+		end,
+		"hat",
+	},
+	{
+		-- It swims: the faster she goes, the faster.
+		"tail",
+		Vector3.new(0, -0.42, 1.36),
+		function(s, own)
+			own.swim = (own.swim or 0) + s.dt * (2.4 + 0.34 * s.speed)
+			return CFrame.Angles(0, math.rad((16 + 8 * math.min(s.speed / 30, 1)) * math.sin(own.swim)), 0)
+		end,
+		"hat",
+	},
+	{
+		"fin",
+		Vector3.new(0, 1.62, 0.3),
+		function(s, own)
+			return CFrame.Angles(
+				0,
+				math.rad(5 * math.sin((own.swim or 0) + 1.2)),
+				math.rad(math.clamp(s.turn * 0.12, -16, 16))
+			)
+		end,
+		"hat",
+	},
+}
+-- How much of a place belongs to the upper and to the lower jaw.
+local function upper(_: number, b: number, c: number): number
+	return Act.soft((b + 0.1) / 0.6) * Act.soft((0.5 - c) / 0.95)
+end
+local function lower(_: number, b: number, c: number): number
+	return Act.soft((-0.2 - b) / 0.45) * Act.soft((0.4 - c) / 0.8)
+end
 
 return {
 	id = "sharkhood",
@@ -13,8 +92,11 @@ return {
 	name = "Shark Hood",
 	tier = 3,
 	channels = { "main" },
+	live = require(Live.Bite),
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
+		w:Spot("jaw", "neck", w.M.head + Vector3.new(0, 0.1, -1.5))
 		local mix = w.Colour.mix
 		local head = w.M.head
 		local cut = w.Cut.split
@@ -103,17 +185,32 @@ return {
 			local a, b, c = place(x, y, z)
 			return if c > -1 then -1 else 0.036 - math.sqrt((math.abs(a) - 0.17) ^ 2 + (b - 1.24) ^ 2 * 0.5)
 		end, ink)
+		local bind: any = "neck"
+		if not w.far then
+			bind = w.Bind.mix(act.with("jaw", upper), act.chin, function(x, y, z)
+				return lower(x - head.X, y - head.Y, z - head.Z)
+			end)
+		end
 		w:Put(shape, {
 			name = "hood",
-			bind = "neck",
+			bind = bind,
 			home = "neck",
 			finish = "matt",
 			tones = false,
 			line = 0.034,
 			far = true,
 		})
-		local function put(name: string, one: any, offset: Vector3, turn: CFrame?, ink_: any, far: boolean)
+		local function put(
+			name: string,
+			one: any,
+			offset: Vector3,
+			turn: CFrame?,
+			ink_: any,
+			far: boolean,
+			bone: any
+		)
 			local p = Small.at(w, offset, turn)
+			p.bind = bone
 			p.name, p.finish, p.tones, p.line, p.far = name, "matt", false, ink_, far
 			w:Put(one, p)
 		end
@@ -149,7 +246,15 @@ return {
 				look = (look - down * look:Dot(down)).Unit
 				local up = -down
 				local turn = CFrame.fromMatrix(Vector3.zero, look:Cross(up).Unit, up, -look)
-				put("tooth", tooth(one[2]), p - head + down * 0.06 * one[2], turn, 0.02, one[1] < 60)
+				put(
+					"tooth",
+					tooth(one[2]),
+					p - head + down * 0.06 * one[2],
+					turn,
+					0.02,
+					one[1] < 60,
+					if one[1] < 90 then act.jaw else act.chin
+				)
 			end
 		end
 		-- Two button eyes, set wide.
@@ -168,7 +273,7 @@ return {
 					)
 			end, 0xFFFFFF)
 			local look = V(out.X, out.Y * 0.35, out.Z - 0.35).Unit
-			put("eye", eye, p - out * 0.1, CFrame.lookAt(Vector3.zero, look), 0.026, true)
+			put("eye", eye, p - out * 0.1, CFrame.lookAt(Vector3.zero, look), 0.026, true, act.jaw)
 		end
 		-- Fins: one on top, one small tail at the neck.
 		local fin = Small.plate(
@@ -188,7 +293,7 @@ return {
 		end, deep)
 		-- Its x runs to the back.
 		local side = CFrame.Angles(0, math.rad(-90), 0)
-		put("fin", fin, V(0, 1.78, 0.18), side * CFrame.Angles(0, 0, math.rad(-12)), 0.032, true)
+		put("fin", fin, V(0, 1.78, 0.18), side * CFrame.Angles(0, 0, math.rad(-12)), 0.032, true, act.fin)
 		local tail = Small.plate(
 			w,
 			Small.smooth({
@@ -204,6 +309,6 @@ return {
 		cut(tail, function(x, y)
 			return -0.02 - y + 0 * x
 		end, deep)
-		put("tail", tail, V(0, -0.42, 1.62), side * CFrame.Angles(0, 0, math.rad(-20)), 0.03, true)
+		put("tail", tail, V(0, -0.42, 1.62), side * CFrame.Angles(0, 0, math.rad(-20)), 0.03, true, act.tail)
 	end,
 }

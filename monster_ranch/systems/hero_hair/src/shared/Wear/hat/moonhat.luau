@@ -2,6 +2,8 @@
 -- A huge soft witch's hat: the brim hangs in waves, stars sit on its underside, the tip bends over and curls up at its end.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 local Small = require(Build.Small)
@@ -23,6 +25,8 @@ local function wave(degrees: number, share: number): number
 		)
 end
 
+local ACTS = { { "hat", V(0.02, 0.6, 0.06), Act.loose({ much = 1.3 }) } }
+
 return {
 	id = "moonhat",
 	slot = "hat",
@@ -30,8 +34,25 @@ return {
 	set = "moonwitch",
 	tier = 3,
 	channels = { "main", "accent", "metal", "glow" },
+	-- What a witch's hat does: whatever its tip passes gets a little moon dust.
+	live = require(Live.Dust)({
+		spot = "hattip",
+		sprite = "star",
+		colour = "metal",
+		rate = 2.2,
+		fast = 15,
+		awake = 20,
+		size = 0.3,
+		gravity = 0.8,
+		turn = 120,
+		life = { 0.7, 1.5 },
+		glow = 1,
+		felt = { "star", "gift", "cheer", "love" },
+		throw = 14,
+	}),
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
 		local c = w.colours
 		-- Pushed back a little and down over her right ear.
 		local set = CFrame.new(0.02, 0.6, 0.06)
@@ -158,19 +179,36 @@ return {
 			end
 		end
 		-- The cone: fat below, folded where it bends to her right and back, thin and curled up at the end.
+		local way = {
+			V(0, 0.02, 0),
+			V(-0.02, 0.46, 0.01),
+			V(-0.04, 0.98, 0.05),
+			V(0.08, 1.46, 0.16),
+			V(0.5, 1.76, 0.3),
+			V(0.98, 1.62, 0.42),
+			V(1.32, 1.28, 0.5),
+			V(1.6, 1.04, 0.56),
+			V(1.92, 1.08, 0.62),
+			V(2.06, 1.36, 0.66),
+		}
+		local droop: any = "neck"
+		if not w.far then
+			local real = {}
+			for i = 4, #way do
+				real[i - 3] = w.M.head + set * way[i]
+			end
+			local swing, chain = Act.swing(
+				w,
+				{ path = real, name = "tip", bones = 4, stiff = 0.44, damp = 0.26, heavy = 0.5, wind = 1.1 }
+			)
+			w:Spot("hattip", chain, real[#real])
+			droop = w.Bind.mix(act.hat, swing, function(x, y, z)
+				local p = back * (V(x, y, z) - w.M.head)
+				return Act.soft((p.Y - 0.9 + math.max(p.X - 0.1, 0) * 1.6) / 0.6)
+			end)
+		end
 		local cone = Tube.make(w, {
-			path = {
-				V(0, 0.02, 0),
-				V(-0.02, 0.46, 0.01),
-				V(-0.04, 0.98, 0.05),
-				V(0.08, 1.46, 0.16),
-				V(0.5, 1.76, 0.3),
-				V(0.98, 1.62, 0.42),
-				V(1.32, 1.28, 0.5),
-				V(1.6, 1.04, 0.56),
-				V(1.92, 1.08, 0.62),
-				V(2.06, 1.36, 0.66),
-			},
+			path = way,
 			wide = { 1.12, 1.02, 0.88, 0.72, 0.52, 0.34, 0.24, 0.17, 0.12, 0.03 },
 			sides = 16,
 			rings = 20,
@@ -186,7 +224,7 @@ return {
 			)
 			return math.max(fold, (-0.5 * nx * 0.4 - ny * 0.7 - nz * 0.12 - 0.42) * 0.3)
 		end, dusk)
-		put("cone", cone, {})
+		put("cone", cone, { bind = droop })
 		-- The band and its buckle.
 		local band = w.Loft.make({
 			{ 0.12, 1.13 },

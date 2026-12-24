@@ -13,6 +13,7 @@ local function start(w: any, hair: any): any
 	local c = w.colours
 	return Mane.begin(w, hair, {
 		own = OWN,
+		glint = Tone.glint(w, OWN, w.Colour.mix(c.hair, 0x8C9CF0, 0.5)),
 		line = Tone.line(w, OWN, c.hair, 0x0A0A24, 0.6),
 		shade = Tone.mix(w, OWN, c.hair, 0x0E0E34, 0.5),
 		deep = Tone.mix(w, OWN, c.hair, 0x0E0E34, 0.72),

@@ -67,6 +67,7 @@ function Cap.shell(w: any, o: any): any
 		{
 			name = o.name or "cap",
 			finish = "matt",
+			bind = o.bind,
 			colour = o.colour,
 			ink = o.ink or 0.034,
 			tones = false,

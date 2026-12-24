@@ -2,9 +2,67 @@
 -- A frog who fell asleep on somebody's head: two heavy lids, a wide smile, both hands over the edge.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Cap = require(Build.Cap)
 local Painted = require(Build.Painted)
 local Small = require(Build.Small)
+
+-- The eyes turn under their lids, and that is how they open and close. It nods off, starts, looks around, nods off again.
+local DROWSY = {
+	{ 0, 0 },
+	{ 3, -13 },
+	{ 3.3, -6 },
+	{ 5.6, -24 },
+	{ 7.4, -25 },
+	{ 7.52, 17 },
+	{ 8.4, 15 },
+	{ 8.5, -24 },
+	{ 8.62, 13 },
+	{ 9.8, 9 },
+	{ 11, 0 },
+}
+local function eye(side: number): (any, any) -> CFrame
+	return function(s, own)
+		local t = s.time % 11
+		local open = Act.keys(t, DROWSY)
+		local look = if t > 8.6 and t < 10 then 14 * math.sin((t - 8.6) * 4.5) else 0
+		local awake = Act.felt(s, "star", "bump", "gift", "launch", "fright", "pet")
+		if awake and awake < 2.4 then
+			open = Act.keys(awake, { { 0, open }, { 0.08, 19 }, { 1.9, 15 }, { 2.4, open } })
+		end
+		local fast = math.clamp((s.speed - 16) / 14, 0, 1)
+		open += (20 - open) * math.max(fast, s.lift)
+		local shake = math.max(fast, s.lift) * 3 * math.sin(s.time * 37 + side)
+		-- One lid is a little lazier than the other.
+		own[side] = (own[side] or open)
+			+ (open - (own[side] or open)) * (1 - math.exp(-s.dt * (if side > 0 then 30 else 16)))
+		return CFrame.Angles(math.rad(own[side] + shake), math.rad(look), 0)
+	end
+end
+
+local ACTS = {
+	{
+		"hat",
+		Vector3.new(0, 0.3, 0.1),
+		Act.loose({
+			at_rest = function(s)
+				-- It breathes in its sleep, and hops when it croaks.
+				local hop = Act.felt(s, "pet", "star", "love")
+				local up = if hop
+					then Act.keys(
+						hop,
+						{ { 0, 0 }, { 0.1, 0.16 }, { 0.24, -0.02 }, { 0.34, 0.09 }, { 0.46, 0 } }
+					)
+					else 0
+				return CFrame.new(0, up + 0.012 * math.sin(s.time * 1.5), 0)
+					* CFrame.Angles(math.rad(1.4 * math.sin(s.time * 1.5)), 0, 0)
+			end,
+		}),
+	},
+	{ "right", Vector3.new(0.8, 1.52, -0.52), eye(1), "hat" },
+	{ "left", Vector3.new(-0.8, 1.52, -0.52), eye(-1), "hat" },
+}
 
 return {
 	id = "frogcap",
@@ -12,8 +70,11 @@ return {
 	name = "Sleepy Frog",
 	tier = 2,
 	channels = {},
+	live = require(Live.Tongue),
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
+		w:Spot("mouth", "neck", w.M.head + V(0, 0.9, -1.52))
 		local mix = w.Colour.mix
 		local green, pale, deep = 0x6CC644, 0xC9EE8E, 0x3C9A48
 		local ink, rose = 0x24402E, 0xFF9DAE
@@ -122,6 +183,7 @@ return {
 			local place =
 				Small.at(w, V(0.8 * hand, 1.52, -0.52), CFrame.Angles(math.rad(6), math.rad(-14 * hand), 0))
 			place.name, place.finish, place.tones, place.line, place.far = "eye", "matt", false, 0.032, true
+			place.bind = if hand > 0 then act.right else act.left
 			w:Put(eye, place)
 		end
 		if w.far then

@@ -2,6 +2,7 @@
 -- One big smooth candle flame that leans to her left and licks back over the crown, a curled wick on top.
 local V = Vector3.new
 local Shell = require(script.Parent.Parent.Parent.Build.Shell)
+local Candle = require(script.Parent.Parent.Parent.Live.Candle)
 
 -- The flame over the crown: places from the middle of the head, and how thick it is there. The first part grows out of the
 -- head as one form, the last is a blade with a true point.
@@ -107,6 +108,7 @@ return {
 	name = "Candle Flame",
 	set = "surge",
 	tier = 2,
+	live = Candle,
 	channels = { "hair", "tip" },
 	line = { front = 0.8, side = 0.05, shade = 0.05 },
 	cap = { back = -0.45, lift = 0.05, cell = 0.3, ink = false },
@@ -179,6 +181,7 @@ return {
 		for i, p in hook do
 			way[i] = foot + V(p[1] * 0.98, p[2] * 1.02, p[1] * 0.4)
 		end
+		w:Spot("wick", "neck", way[4] + V(0, 0.03, 0))
 		w:Put(
 			w.Lock.make({
 				path = way,

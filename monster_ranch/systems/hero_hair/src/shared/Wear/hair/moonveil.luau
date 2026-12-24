@@ -17,6 +17,7 @@ local function start(w: any, hair: any): any
 		lines = 1,
 		calm = 0.06,
 		light = w.Colour.mix(w.colours.hair, 0xFFFFFF, 0.34),
+		glint = w.Colour.mix(w.colours.hair, 0xFFFFFF, 0.5),
 	}, { stiff = 0.6, tipFrom = 0.45, thick = 0.4 })
 end
 

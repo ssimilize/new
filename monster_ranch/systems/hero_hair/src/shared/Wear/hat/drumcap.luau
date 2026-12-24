@@ -2,9 +2,54 @@
 -- The cap of a tin drummer: a small tall drum of lacquer, wider at the top, a brass band with buttons and a black peak.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 local Small = require(Build.Small)
+
+local SET = CFrame.new(0, 1.17, 0.12) * CFrame.Angles(math.rad(11), 0, 0) * CFrame.Angles(0, 0, math.rad(-3))
+
+-- Wound up: the drum goes round, a tooth of its wheel every half a second, and after sixteen of them it runs down in a whirl.
+local function wheel(s: any): number
+	local t = s.time % 10
+	local tooth = 11.25
+	if t > 8 then
+		return 16 * tooth + (360 - 16 * tooth) * Act.soft((t - 8) / 1.4)
+	end
+	local n = t * 2
+	local part = n % 1
+	return (math.floor(n) + Act.keys(part, { { 0, 0 }, { 0.16, 1.35 }, { 0.3, 0.86 }, { 0.42, 1 } })) * tooth
+end
+
+local ACTS = {
+	{
+		"hat",
+		SET.Position,
+		Act.loose({
+			much = 1.2,
+			at_rest = function(s)
+				-- A roll on the drum for whatever is worth it.
+				local got = Act.felt(s, "star", "gift", "launch", "cheer")
+				local much = if got
+					then Act.keys(got, { { 0, 0 }, { 0.1, 1 }, { 0.9, 1 }, { 1.1, 0 } })
+					else 0
+				return CFrame.new(0, 0.05 * much * math.abs(math.sin(s.time * 34)), 0)
+			end,
+		}),
+	},
+	{
+		"wheel",
+		SET.Position,
+		function(s, own)
+			own.wild = (
+				(own.wild or 0) + s.dt * 400 * math.max(math.clamp((s.speed - 14) / 20, 0, 1), s.lift)
+			) % 360
+			local around = SET.Rotation
+			return around * CFrame.Angles(0, math.rad(wheel(s) + own.wild), 0) * around:Inverse()
+		end,
+		"hat",
+	},
+}
 
 return {
 	id = "drumcap",
@@ -15,11 +60,10 @@ return {
 	channels = { "main", "metal" },
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
 		local c = w.colours
 		local mix = w.Colour.mix
-		local set = CFrame.new(0, 1.17, 0.12)
-			* CFrame.Angles(math.rad(11), 0, 0)
-			* CFrame.Angles(0, 0, math.rad(-3))
+		local set = SET
 		local back = set:Inverse()
 		Press(w, function(a, b, z)
 			local p = back * V(a, b, z)
@@ -69,7 +113,7 @@ return {
 		w.Cut.split(drum, function(_, y)
 			return 0.02 - math.abs(y - 0.925)
 		end, mix(c.main, 0x04304A, 0.55))
-		put("drum", drum, { tones = false })
+		put("drum", drum, { tones = false, bind = act.wheel })
 		-- The brass band and its buttons.
 		local brass, dark = c.metal, mix(c.metal, 0x9A5A10, 0.5)
 		local band = w.Loft.make({
@@ -86,7 +130,7 @@ return {
 			local t = wall(x, z)
 			return (9 - math.abs(t + 32)) * 0.011 - 0 * y
 		end, mix(brass, 0xFFFFFF, 0.6))
-		put("band", band, { tones = false })
+		put("band", band, { tones = false, bind = act.wheel })
 		local button =
 			Small.disc(w, { { 0.04, 0.12 }, { -0.03, 0.125 }, { -0.075, 0.085 }, { -0.095, 0 } }, brass, 12)
 		w.Cut.split(button, function(x, y)
@@ -99,6 +143,7 @@ return {
 					* CFrame.new(0, 0.2, -0.68)
 					* CFrame.Angles(math.rad(-8), 0, 0),
 				finish = "gold",
+				bind = act.wheel,
 				line = 0.022,
 				far = false,
 			})

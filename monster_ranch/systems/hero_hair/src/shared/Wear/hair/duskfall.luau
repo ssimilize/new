@@ -19,6 +19,7 @@ local function start(w: any, hair: any): any
 		deep = function(before)
 			return Tone.mix(w, OWN, before, 0x140C50, 0.54)
 		end,
+		glint = Tone.glint(w, OWN, 0x5A78E8),
 	}, { tipFrom = 0.22, tipMuch = 1, thick = 0.4 })
 end
 

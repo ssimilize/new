@@ -1,6 +1,8 @@
 --!native
 -- Shades out of a very old video game: nothing but blocks.
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Specs = require(Build.Specs)
 
@@ -20,14 +22,37 @@ local BLOCKS = {
 	{ -0.419, 0.041 },
 }
 
+local ACTS = {
+	{
+		"hat",
+		Vector3.new(0, -0.1, -1.1),
+		Act.nose({
+			-- Now and then, and whenever she has done something great, they come down from above, one block after the other.
+			drop = function(s)
+				local won = Act.felt(s, "gift", "proud", "launch", "cheer", "star")
+				local t = if won then won - 0.1 else s.time % 24 - 12
+				if t <= 0 or t > 2.2 or s.speed > 20 then
+					return CFrame.identity
+				end
+				return CFrame.new(0, math.ceil((2.2 - t) / 2.2 * 11) * 0.135, 0)
+			end,
+		}),
+	},
+}
+
 return {
 	id = "pixelshades",
 	slot = "glasses",
 	name = "Eight-Bit Shades",
 	tier = 2,
 	channels = { "second" },
+	live = require(Live.Glint)({ spot = "lens", every = 6, size = 0.8, colour = "second" }),
 	make = function(w)
 		Painted(w)
+		Act.new(w, ACTS)
+		for _, one in { { -0.72, 0.18, -1.36 }, { 0.8, 0.18, -1.34 } } do
+			w:Spot("lens", "neck", w.M.head + Vector3.new(one[1], one[2], one[3]))
+		end
 		local black = 0x15131F
 		local function blocks(list: any): (number, number, number) -> number
 			return function(u, v, side)

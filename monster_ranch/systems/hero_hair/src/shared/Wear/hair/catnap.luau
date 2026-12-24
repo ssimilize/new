@@ -13,6 +13,7 @@ local function start(w: any, hair: any): (any, any)
 		own = OWN,
 		line = w.Colour.mix(dark, 0x05030A, 0.72),
 		dusk = 0x0E0720,
+		glint = w.Colour.mix(w.colours.hair, w.colours.tip, 0.62),
 		much = 0.42,
 		lines = 1,
 		calm = 0.07,

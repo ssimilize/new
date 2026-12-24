@@ -19,6 +19,7 @@ local function start(w: any, hair: any): any
 		shade = function(before)
 			return Tone.mix(w, OWN, before, 0xA02A6A, 0.36)
 		end,
+		glint = Tone.glint(w, OWN, w.Colour.mix(w.colours.hair, 0xFFD8B0, 0.5)),
 		lines = 1,
 	})
 	return Mane.set(hair, { stiff = 0.8, tipFrom = 0.6, tipMuch = 0.3, thick = 0.46 })

@@ -2,6 +2,7 @@
 -- A toadstool as wide as her shoulders. A small snail lives on it and does not mind.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 local Small = require(Build.Small)
@@ -39,6 +40,63 @@ local SPOTS = {
 	{ -20, 72, 0.25 },
 }
 
+-- It sits a little askew, higher in front, so that one sees under it.
+local LIE = CFrame.Angles(math.rad(12), 0, math.rad(-5))
+local SIT = LIE * CFrame.new(-0.86, 1.84, -0.62) * CFrame.Angles(math.rad(-14), math.rad(128), math.rad(-14))
+
+-- The snail goes round the cap, forty degrees at a time, and has a look around in between. In the wind it pulls in its head.
+local function hides(s: any, own: any): number
+	local fright = Act.felt(s, "bump", "fright", "launch")
+	local goal = if s.speed > 12 or s.lift > 0.3 or (fright and fright < 1.6) then 1 else 0
+	own.hide = own.hide or 0
+	own.hide += (goal - own.hide) * (1 - math.exp(-s.dt * (if goal > own.hide then 14 else 2.2)))
+	return own.hide
+end
+local function along(place: CFrame, move: CFrame): CFrame
+	local turn = place.Rotation
+	return turn * move * turn:Inverse()
+end
+local function feeler(side: number): (any, any) -> CFrame
+	return function(s, own)
+		local t = s.time * 1.3 + side
+		local rest = Act.keys(s.time % 12, { { 7, 0 }, { 7.6, 1 }, { 11.4, 1 }, { 12, 0 } })
+		local way = CFrame.Angles(
+			math.rad(12 * math.sin(t * 1.7) * (0.4 + rest)),
+			0,
+			math.rad(-side * 10 + 22 * rest * math.sin(t * 2.3 + side))
+		)
+		return along(SIT, CFrame.new(-0.05 * side * own.hide, -0.36 * own.hide, 0.3 * own.hide) * way)
+	end
+end
+
+local ACTS = {
+	{ "hat", Vector3.new(0, 0.7, 0), Act.loose({ much = 1.4 }) },
+	{
+		"walk",
+		Vector3.zero,
+		function(s, own)
+			if hides(s, own) < 0.2 then
+				own.clock = (own.clock or 0) + s.dt
+			end
+			local n = own.clock or 0
+			local far = 40 * (math.floor(n / 12) + Act.soft(math.min(n % 12 / 7, 1)))
+			return along(LIE, CFrame.Angles(0, math.rad(far + 0.8 * math.sin(n * 5)), 0))
+		end,
+		"hat",
+	},
+	{
+		"foot",
+		SIT.Position,
+		function(s, own)
+			local long = 0.012 * math.sin(s.time * 5)
+			return along(SIT, CFrame.new(0, -0.13 * own.hide, long + 0.16 * own.hide))
+		end,
+		"walk",
+	},
+	{ "right", (SIT * CFrame.new(0.04, 0.34, -0.4)).Position, feeler(1), "walk" },
+	{ "left", (SIT * CFrame.new(-0.04, 0.34, -0.4)).Position, feeler(-1), "walk" },
+}
+
 return {
 	id = "toadcap",
 	slot = "hat",
@@ -47,13 +105,13 @@ return {
 	channels = {},
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
 		local mix = w.Colour.mix
 		local red, cream = 0xF2553A, 0xFFF3DC
 		local deep = 0xB8303E
 		local gill = 0xE2B98E
 		local cut = w.Cut.split
-		-- It sits a little askew, higher in front, so that one sees under it.
-		local lie = CFrame.Angles(math.rad(12), 0, math.rad(-5))
+		local lie = LIE
 		local back = lie:Inverse()
 		local form = w.Field.egg(0, 0.86, 0, 2.02, 1.22, 2.02)
 		Press(w, function(a, b, c)
@@ -144,11 +202,10 @@ return {
 			return
 		end
 		-- The snail.
-		local sit = lie
-			* CFrame.new(-0.86, 1.84, -0.62)
-			* CFrame.Angles(math.rad(-14), math.rad(128), math.rad(-14))
-		local function put(name: string, shape: any, turn: CFrame, ink: number)
+		local sit = SIT
+		local function put(name: string, shape: any, turn: CFrame, ink: number, bone: any)
 			local place = Small.at(w, V(0, 0, 0), sit * turn)
+			place.bind = bone
 			place.name, place.finish, place.tones, place.line, place.far = name, "matt", false, ink, false
 			w:Put(shape, place)
 		end
@@ -160,7 +217,7 @@ return {
 			rings = 8,
 			colour = skin,
 			blunt = true,
-		})), CFrame.identity, 0.02)
+		})), CFrame.identity, 0.02, act.foot)
 		local house = Small.ball(w, 0.25, shell, { sides = 12, rows = 8 })
 		local squeezed = w.Shape.new():Add(house, CFrame.identity):Scale(0.7, 1, 1)
 		cut(squeezed, function(x, y, z)
@@ -169,7 +226,7 @@ return {
 			local turn = (r / 0.095 - a) % 1
 			return if math.abs(x) < 0.05 then -1 else 0.016 - math.abs(turn - 0.5) * 0.095
 		end, 0xBFE0FF)
-		put("house", squeezed, CFrame.new(0, 0.2, 0.06), 0.022)
+		put("house", squeezed, CFrame.new(0, 0.2, 0.06), 0.022, act.walk)
 		for hand = 1, -1, -2 do
 			put("feeler", (Tube.make(w, {
 				path = { V(0.04 * hand, 0.34, -0.4), V(0.07 * hand, 0.46, -0.44), V(0.1 * hand, 0.56, -0.44) },
@@ -177,12 +234,13 @@ return {
 				sides = 4,
 				rings = 3,
 				colour = skin,
-			})), CFrame.identity, 0.012)
+			})), CFrame.identity, 0.012, if hand > 0 then act.right else act.left)
 			put(
 				"eye",
 				Small.bead(w, 0.042, 0x1E2A4A, { sides = 6, rows = 4 }),
 				CFrame.new(0.1 * hand, 0.59, -0.44),
-				0
+				0,
+				if hand > 0 then act.right else act.left
 			)
 		end
 	end,

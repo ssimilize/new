@@ -2,9 +2,32 @@
 -- A thin headset: ear pads with a ring of light, a band over the crown, a microphone before the mouth.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Press = require(Build.Press)
 local Small = require(Build.Small)
 local Tube = require(Build.Tube)
+
+local ACTS = {
+	{ "hat", V(0, -0.1, 0.04), Act.loose({ much = 0.4 }) },
+	{
+		-- The microphone waits beside her cheek and swings down when there is something to say. In the wind it goes up.
+		"arm",
+		V(1.3, -0.24, 0),
+		function(s, own)
+			local up =
+				Act.keys(s.time % 12 - 4, { { 0, 0 }, { 0.35, 30 }, { 4, 28 }, { 4.3, -4 }, { 4.5, 0 } })
+			if Act.felt(s, "star", "cheer", "laugh", "gift", "ring", "launch") then
+				up = 0
+			end
+			if s.speed > 30 then
+				up = 34
+			end
+			return CFrame.Angles(math.rad(Act.spring(own, "arm", up, 12, 0.35, s.dt)), 0, 0)
+		end,
+		"hat",
+	},
+}
 
 return {
 	id = "onair",
@@ -13,7 +36,9 @@ return {
 	set = "encore",
 	tier = 2,
 	channels = { "metal", "glow" },
+	live = require(Live.Beat)({ every = 0.92, colour = "glow", big = 1 }),
 	make = function(w)
+		local act = Act.new(w, ACTS)
 		local c, head = w.colours, w.M.head
 		local dark, soft = c.metal, w.Colour.mix(c.metal, 0xFFFFFF, 0.2)
 		-- The hair lies under the band and makes room for the pads.
@@ -60,6 +85,9 @@ return {
 			line = 0.026,
 			far = true,
 		})
+		for hand = 1, -1, -2 do
+			w:Spot("pad", "neck", head + V(1.5 * hand, -0.2, 0.04))
+		end
 		local arm = Tube.make(w, {
 			path = {
 				head + V(1.36, -0.34, -0.1),
@@ -73,7 +101,7 @@ return {
 			rings = 9,
 			colour = dark,
 		})
-		w:Put(arm, { name = "arm", bind = "neck", home = "neck", finish = "shine", line = 0.018 })
+		w:Put(arm, { name = "arm", bind = act.arm, home = "neck", finish = "shine", line = 0.018 })
 		local mike = Small.ball(w, 0.1, dark, { flat = 1.35, sides = 10, rows = 6 })
 		w:Put(
 			w.Shape
@@ -82,7 +110,7 @@ return {
 					mike,
 					CFrame.new(head + V(0.34, -0.72, -1.2)) * CFrame.Angles(0, math.rad(14), math.rad(82))
 				),
-			{ name = "mike", bind = "neck", home = "neck", finish = "satin", line = 0.02, far = true }
+			{ name = "mike", bind = act.arm, home = "neck", finish = "satin", line = 0.02, far = true }
 		)
 	end,
 }

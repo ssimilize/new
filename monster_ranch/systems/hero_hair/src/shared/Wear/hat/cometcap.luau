@@ -2,11 +2,27 @@
 -- A rounded cream helmet with orange stripes, two cat-ear antennas, ear pads and goggles pushed up on the forehead.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Ear = require(Build.Ear)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 local Shell = require(Build.Shell)
 local Small = require(Build.Small)
+
+local ACTS = {
+	{ "hat", V(0, 0, 0.05), Act.loose({ much = 0.3 }) },
+	{
+		-- When it gets fast she pulls the goggles down a little, and up again after the ride.
+		"goggles",
+		V(0, 0.7, -0.4),
+		function(s, own)
+			local low = if s.speed > 24 then 9 else -2 * math.sin(s.time * 0.8)
+			return CFrame.Angles(math.rad(-Act.spring(own, "low", low, 9, 0.45, s.dt)), 0, 0)
+		end,
+		"hat",
+	},
+}
 
 return {
 	id = "cometcap",
@@ -15,8 +31,16 @@ return {
 	set = "cometunit",
 	tier = 3,
 	channels = { "main", "second", "accent", "metal", "glow" },
+	live = require(Live.Streak)({
+		spot = "antenna",
+		colour = "glow",
+		tip = "accent",
+		width = 0.16,
+		life = 0.5,
+	}),
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
 		local c = w.colours
 		local Field = w.Field
 		local form = Field.egg(0, 0.08, 0.05, 1.29, 1.33, 1.27)
@@ -180,6 +204,7 @@ return {
 				if name == "glass" then "shine" else "matt",
 				if name == "glass" then 0.018 else 0.03,
 				true
+			place.bind = act.goggles
 			w:Put(shape, place)
 		end
 		Ear.put(w, {
@@ -196,6 +221,7 @@ return {
 			tuft = 0,
 			deep = 0.08,
 			rings = 3,
+			spot = "antenna",
 			stiff = 1,
 		})
 	end,

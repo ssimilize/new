@@ -2,11 +2,36 @@
 -- Large soft headphones with cat ears that glow, a sleeping face on each side.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Ear = require(Build.Ear)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 local Small = require(Build.Small)
 local Tube = require(Build.Tube)
+
+local ACTS = {
+	{
+		"hat",
+		V(0, -0.1, 0.02),
+		Act.loose({
+			much = 0.5,
+			at_rest = function(s)
+				-- They purr: a tremble that comes and goes, all the time when she is stroked.
+				local much = Act.keys(s.time % 7, { { 1, 0 }, { 1.4, 1 }, { 3.6, 1 }, { 4, 0 } })
+				local loved = Act.felt(s, "pet", "love", "kiss", "gift")
+				if loved and loved < 2.4 then
+					much = 1.6
+				end
+				return CFrame.new(
+					0.011 * much * math.sin(s.time * 71),
+					0.007 * much * math.sin(s.time * 63 + 1),
+					0
+				)
+			end,
+		}),
+	},
+}
 
 return {
 	id = "purrphones",
@@ -15,8 +40,10 @@ return {
 	set = "streamcat",
 	tier = 3,
 	channels = { "main", "second", "accent" },
+	live = require(Live.Beat)({ every = 1.5, colour = "accent", big = 1.15, sleepy = true }),
 	make = function(w)
 		Painted(w)
+		Act.new(w, ACTS)
 		local c, head = w.colours, w.M.head
 		-- Hair makes room for the pads and lies under the band.
 		Press(w, function(a, b, z)
@@ -76,6 +103,9 @@ return {
 			local place = Small.at(w, V(1.34 * side, -0.16, 0.04), CFrame.Angles(0, math.rad(-90 * side), 0))
 			place.name, place.finish, place.line, place.far = "pad", "matt", 0.03, true
 			w:Put(pad, place)
+		end
+		for side = 1, -1, -2 do
+			w:Spot("pad", "neck", head + V(1.6 * side, -0.16, 0.04))
 		end
 		Ear.put(w, {
 			at = { 0.76, 1.04, 0 },

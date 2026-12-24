@@ -2,6 +2,8 @@
 -- Half an eggshell that never quite came off: broken along its edge, tilted over one ear, a curl of down out of its top.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 local Shell = require(Build.Shell)
@@ -32,6 +34,37 @@ local TEETH = {
 	-0.16,
 }
 
+-- Something in there still knocks: twice, a pause, once more, and then it lifts the lid for a look.
+local KNOCK = {
+	{ 0, 0 },
+	{ 0.06, 5 },
+	{ 0.16, 0 },
+	{ 0.3, 6 },
+	{ 0.42, -1 },
+	{ 0.5, 0 },
+	{ 1.1, 0 },
+	{ 1.16, 7 },
+	{ 1.3, 0 },
+}
+local ACTS = {
+	{
+		"hat",
+		V(0.1, 0.3, 0.9),
+		Act.loose({
+			much = 1.1,
+			at_rest = function(s)
+				local t = s.time % 9.4
+				local tilt = Act.keys(t - 3.2, KNOCK)
+				local peep = Act.keys(t - 5.2, { { 0, 0 }, { 0.35, 9 }, { 1.5, 8 }, { 1.6, 0 } })
+				if s.speed > 8 then
+					tilt, peep = 0, 0
+				end
+				return CFrame.Angles(math.rad(peep), 0, math.rad(tilt))
+			end,
+		}),
+	},
+}
+
 return {
 	id = "eggcap",
 	slot = "hat",
@@ -39,8 +72,21 @@ return {
 	set = "hatched",
 	tier = 2,
 	channels = { "main", "second" },
+	live = require(Live.Cue)({
+		spot = "crack",
+		every = 9.4,
+		at = { 3.22, 4.34 },
+		sprite = "crumb",
+		colour = { 0xFFFFFF, 0xD9CCF2 },
+		n = 4,
+		size = 0.16,
+		speed = { 1.2, 2.6 },
+		sound = "crack",
+		much = 0.14,
+	}),
 	make = function(w)
 		Painted(w)
+		Act.new(w, ACTS)
 		local c, head = w.colours, w.M.head
 		local mix = w.Colour.mix
 		local form = w.Field.egg(0.12, 0.32, 0.08, 1.62, 1.54, 1.56)
@@ -69,6 +115,12 @@ return {
 			rows = 6,
 			wall = 0.13,
 		})
+		for i, turn in { -34, 28, 96 } do
+			local a = math.rad(turn)
+			local low = line(turn)
+			local flat = 1.62 * math.sqrt(math.max(1 - ((low - 0.32) / 1.54) ^ 2, 0.1))
+			w:Spot("crack", "neck", head + V(math.sin(a) * flat, low + 0.02 * i, -math.cos(a) * flat))
+		end
 		local shade = mix(c.main, 0xB9A6E4, 0.62)
 		Shell.put(w, shell, {
 			name = "shell",
@@ -116,14 +168,17 @@ return {
 		-- The curl of down.
 		local gold, deep = c.second, mix(c.second, 0xE59F08, 0.75)
 		local top = head + V(-0.1, 1.82, 0.08)
+		local way = {
+			top,
+			top + V(-0.06, 0.3, 0),
+			top + V(-0.34, 0.56, 0),
+			top + V(-0.72, 0.56, 0),
+			top + V(-0.98, 0.26, 0),
+		}
+		local boing =
+			Act.swing(w, { path = way, name = "curl", bones = 3, stiff = 0.5, damp = 0.12, heavy = 0.5 })
 		local shape = w.Lock.make({
-			path = {
-				top,
-				top + V(-0.06, 0.3, 0),
-				top + V(-0.34, 0.56, 0),
-				top + V(-0.72, 0.56, 0),
-				top + V(-0.98, 0.26, 0),
-			},
+			path = way,
 			wide = { 0.05, 0.2, 0.26, 0.22, 0 },
 			thick = 0.62,
 			flat = true,
@@ -138,7 +193,7 @@ return {
 		end, deep)
 		w:Put(shape, {
 			name = "curl",
-			bind = "neck",
+			bind = boing,
 			home = "neck",
 			finish = "matt",
 			line = 0.03,

@@ -2,6 +2,8 @@
 -- A space helmet for somebody who wants the first cheese of the moon: a bubble of glass in a white frame, with the ears of a cat.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Ear = require(Build.Ear)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
@@ -10,6 +12,8 @@ local Tube = require(Build.Tube)
 
 local HIGH = 0.3 -- the middle of the bubble over the middle of the head
 
+local ACTS = { { "hat", V(0, HIGH, 0.1), Act.loose({ much = 0.45 }) } }
+
 return {
 	id = "bubblehelm",
 	slot = "hat",
@@ -17,9 +21,12 @@ return {
 	set = "firstcheese",
 	tier = 4,
 	channels = { "main", "accent" },
+	live = require(Live.Breath),
 	make = function(w)
 		Painted(w)
+		Act.new(w, ACTS)
 		local c, head = w.colours, w.M.head
+		w:Spot("breath", "neck", head + V(0, -0.42, -1.3))
 		local mix = w.Colour.mix
 		Press(w, function(a, b, z)
 			b -= HIGH

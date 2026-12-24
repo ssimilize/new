@@ -2,6 +2,8 @@
 -- The sea on her head: one great wave that breaks over the forehead, foam on its edge, a splash that stands as a crown.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Small = require(Build.Small)
@@ -10,6 +12,56 @@ local Tone = require(Build.Tone)
 local OWN = 0x1678DC -- the hair it was drawn in
 
 local FOAM = 0xFFFFFF
+
+-- The drops of the splash never lie still: one after the other leaps up and falls back, and all of them when she lands.
+local SPLASH = V(0, 0.94, 0.24)
+local HIGH = { 1, 0.72, 0.92, 0.78, 0.86 }
+local TURNS = { 14, 84, 158, 232, 306 }
+local ACTS: { any } = {
+	{
+		"splash",
+		SPLASH,
+		function(s, own)
+			local x =
+				Act.spring(own, "x", math.clamp(s.jolt.X * 0.06 - s.turn * 0.04, -13, 13), 9, 0.14, s.dt)
+			local z =
+				Act.spring(own, "z", math.clamp(s.jolt.Z * 0.05 + s.air.Z * 0.35, -14, 18), 9, 0.2, s.dt)
+			local y = 0.03 * math.sin(s.time * 2.1) + 0.12 * s.lift * math.sin(s.time * 6)
+			return CFrame.new(0, y, 0) * CFrame.Angles(math.rad(z), 0, math.rad(x))
+		end,
+	},
+	{
+		-- The curl of the great wave rolls, and never breaks.
+		"curl",
+		V(-1.3, 0.62, -0.9),
+		function(s, own)
+			local roll = 6 * math.sin(s.time * 1.35)
+				+ Act.spring(own, "roll", math.clamp(s.jolt.Y * 0.05 - s.air.Y * 0.35, -20, 20), 8, 0.2, s.dt)
+			return CFrame.new(0, 0.05 * math.sin(s.time * 1.35 + 1), 0)
+				* CFrame.Angles(0, 0, math.rad(roll + s.lift * 9 * math.sin(s.time * 5)))
+		end,
+	},
+}
+for i, turn in TURNS do
+	local a = math.rad(turn)
+	table.insert(ACTS, {
+		"drop" .. i,
+		SPLASH + V(
+			math.sin(a) * (0.5 + 0.46 * HIGH[i]),
+			0.45 + 0.76 * HIGH[i],
+			-math.cos(a) * (0.5 + 0.46 * HIGH[i])
+		),
+		function(s, own)
+			-- A leap every 2.6 seconds, a fifth of that later than the one beside it.
+			local t = (s.time / 2.6 + i * 0.4) % 1
+			local up = if t < 0.42 then 0.34 * math.sin(math.pi * t / 0.42) else 0
+			up += s.lift * 0.3 * math.abs(math.sin(s.time * 5 + i * 1.3))
+			up += Act.spring(own, i, math.clamp(math.abs(s.jolt.Y) * 0.0022, 0, 0.35), 11 + i, 0.2, s.dt)
+			return CFrame.new(V(math.sin(a) * 0.3, 1, -math.cos(a) * 0.3) * up)
+		end,
+		"splash",
+	})
+end
 
 local function start(w: any, hair: any): any
 	local c = w.colours
@@ -107,14 +159,15 @@ local function wave(w: any, hair: any, o: any): any
 		twist = o.twist,
 	})
 	hair._strands = kit
+	if type(chain) == "table" and chain.bones then
+		w:Spot("drip", chain, path[#path - 2])
+	end
 	return chain
 end
 
 -- A splash that stands as a crown: a cup whose rim runs out into five drops.
-local function splash(w: any, hair: any, at: Vector3)
+local function splash(w: any, hair: any, at: Vector3, act: any)
 	local c = w.colours
-	local HIGH = { 1, 0.72, 0.92, 0.78, 0.86 }
-	local TURNS = { 14, 84, 158, 232, 306 }
 	local around, rows = if w.far then 15 else 40, if w.far then 2 else 6
 	local shape = w.Shape.new()
 	local owner = shape:Part("tube")
@@ -178,19 +231,20 @@ local function splash(w: any, hair: any, at: Vector3)
 			inside = FOAM,
 		},
 	}
-	w:Put(shape, { name = "splash", finish = hair.finish, bind = "neck", home = "neck", tones = false })
+	w:Put(shape, { name = "splash", finish = hair.finish, bind = act.splash, home = "neck", tones = false })
 	for i, t in TURNS do
 		local a, p = math.rad(t), HIGH[i]
 		local way = V(math.sin(a), 0, -math.cos(a))
 		local r = 0.12 + 0.03 * p
-		local put = Small.on(w, CFrame.new(at + way * (0.5 + 0.46 * p) + V(0, 0.45 + 0.76 * p, 0)), "neck")
+		local put =
+			Small.on(w, CFrame.new(at + way * (0.5 + 0.46 * p) + V(0, 0.45 + 0.76 * p, 0)), act["drop" .. i])
 		put.name, put.finish, put.tones = "foam", "matt", false
 		w:Put(Small.ball(w, r, FOAM, { sides = 11, rows = 7 }), put)
 		if not w.far then
 			local far = Small.on(
 				w,
 				CFrame.new(at + way * (1.02 + 0.3 * (i % 2)) + V(0, 0.66 + 0.5 * ((i * 0.6) % 1), 0)),
-				"neck"
+				act["drop" .. (i % 5 + 1)]
 			)
 			far.name, far.finish, far.line, far.tones = "drop", "matt", 0.02, false
 			local size = 0.1 - 0.015 * (i % 3)
@@ -206,10 +260,12 @@ return {
 	name = "Breaking Wave",
 	tier = 4,
 	channels = { "hair", "tip" },
+	live = require(Live.Sea),
 	line = { front = 0.76, side = 0.16, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		start(w, hair)
+		local act = Act.new(w, { ACTS[1], ACTS[3], ACTS[4], ACTS[5], ACTS[6], ACTS[7] })
 		local head = w.M.head
 		local cuts, tips = {}, {}
 		for i = 0, 7 do
@@ -270,10 +326,12 @@ return {
 			},
 			bones = 2,
 		})
-		splash(w, hair, head + V(0.0, 0.94, 0.24))
+		splash(w, hair, head + SPLASH, act)
+		w:Spot("crown", "neck", head + SPLASH + V(0, 0.4, 0))
 	end,
 	front = function(w, hair)
 		local lock = start(w, hair)
+		local act = Act.new(w, { ACTS[2] })
 		local head = w.M.head
 		Fan.put(w, hair, {
 			name = "fringe",
@@ -315,6 +373,9 @@ return {
 			},
 			rings = 30,
 			twist = 74,
+			chain = act.with("curl", function(a, b)
+				return Act.soft((-0.5 - a) / 0.8) * Act.soft((1.25 - b) / 0.5)
+			end),
 		})
 		for s = -1, 1, 2 do
 			lock("side", { 0.05, 0.36, 0.42, 0.36, 0.24, 0 }, {
@@ -325,6 +386,7 @@ return {
 				head + V(1.3 * s, -1.02, -0.34),
 				head + V(1.46 * s, -0.94, -0.34),
 			}, { bones = 1, hold = 0.5, rings = 13, rise = false, light = Tone.glint(w, OWN) })
+			w:Spot("drip", "neck", head + V(1.44 * s, -1, -0.34))
 		end
 	end,
 }

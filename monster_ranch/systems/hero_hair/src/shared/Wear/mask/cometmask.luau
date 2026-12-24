@@ -1,6 +1,7 @@
 --!native
 -- The mask of somebody who saves the day: soft cream cloth around the eyes, swept up beside the temples.
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
 local Domino = require(Build.Domino)
 local Painted = require(Build.Painted)
 
@@ -11,9 +12,20 @@ return {
 	set = "comet",
 	tier = 2,
 	channels = { "metal" },
+	live = require(Live.Streak)({
+		spot = "temple",
+		colour = "metal",
+		tip = "accent",
+		width = 0.2,
+		life = 0.55,
+		from = 14,
+	}),
 	make = function(w)
 		Painted(w)
 		local c = w.colours
+		for hand = 1, -1, -2 do
+			w:Spot("temple", "neck", w.M.head + Vector3.new(1.18 * hand, 0.46, -0.5))
+		end
 		local cloth = w.Colour.mix(c.metal, 0xFFF6CC, 0.6)
 		local shape = Domino.make(w, {
 			outline = {

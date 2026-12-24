@@ -12,16 +12,17 @@
 			cuts = { { turn, height }, ... }      n + 1 of them, turn growing: where two locks part. The outer two are the ends
 			tips = { { turn, height, lean?, bend? }, ... }      n: the point of each lock; lean: degrees it swings
 			                             to one side at its end; bend above 1: hollow sides, a slim point; below 1: a full one
+			gap = turn                   the ring of light parts there;  stroke = true: a brush stroke on every lock instead of it
 			lift = 0.13, puff = 0.06     studs above the skin; how much every lock swells
 			hug = 0.5                    how thick its edge is: 1 = 0.65 of the lift (hair on hair), less = it hugs the skin
 			step = 0.05                  how far one lies over the next
 			fade = 10                    degrees at both ends in which it slips under the others (0: it does not)
 			top = part's height          where it ends, degrees up; it slips under there
-			rows = 6, across = 5         rows, columns a lock
+			rows = 6, across = 5         rows, columns a lock; a crown gets eight rows, for a round outline, unless round = false
 			colour = 0x | fn(q, p) -> 0x      q: 0..n, the lock and how far across it; p: 0 at the points .. 1 at the parting
 			shade = 0x | fn(before)      dark = 0.34 (the share of a lock that lies in the shade)
-			line = 0x                    lines = 1: fine strands a lock
-			shine = 0x                   shineAt = 0.55: a brush stroke of light on every lock
+			line = 0x                    lines = 0: no strands (Flow) on the locks
+			shine = 0x                   shineAt = 0.6: the ring of light (Flow.ring), so high: 0 = the ears, 1 = the crown
 			throw = 0.07                 studs of shade it throws on the forehead; false = none
 			rim = 0.028                  studs: the dark line along its edge, where it lies on skin or on other hair
 			crown = true                 closed at the parting (for the back; a fringe slips under there)
@@ -31,6 +32,7 @@
 		}) -> line(turn) -> height
 ]]
 
+local Flow = require(script.Parent.Flow)
 local Shell = require(script.Parent.Shell)
 
 local Fan = {}
@@ -56,6 +58,9 @@ function Fan.put(w: any, hair: any, o: any): any
 	local rows, across = o.rows or 6, o.across or 5
 	if far then
 		rows, across = 3, 2
+	elseif o.crown and o.round ~= false then
+		-- No corner in the outline: a step of ten degrees up the head at the most.
+		rows = max(rows, floor(part[2] / 10))
 	end
 
 	-- The columns: { q, turn, height, lean }. Two at every cut, one on each lock.
@@ -282,7 +287,14 @@ function Fan.put(w: any, hair: any, o: any): any
 				return (high - p * tall + teeth * (saw - 0.5)) * 0.8
 			end, o.dip[1])
 		end
-		if o.shine then
+		if o.shine and not o.stroke then
+			local band, heart = Flow.ring(w, { at = 24 + 46 * (o.shineAt or 0.6), part = o.gap })
+			local glint = o.shine
+			add(band, function(_, _, _, _, _, _, before)
+				return w.Colour.mix(before, glint, 0.5)
+			end)
+			add(heart, glint)
+		elseif o.shine then
 			local at = o.shineAt or 0.55
 			add(function(_, _, _, _, _, _, p, q)
 				local j = floor(q)
@@ -313,20 +325,28 @@ function Fan.put(w: any, hair: any, o: any): any
 					then -(p - long) * tall - 0.001
 					else 0.024 * (1 - p / long) ^ 0.7 - abs(q - j) * wide(q, p)
 			end, line)
-			for i = 1, lines do
-				add(function(_, _, _, _, _, _, p, q)
-					local j = floor(q)
-					local v = q - j
-					local at = 0.5 + 0.34 * ((i - 0.5) / lines) + 0.05 * sin(j * 7 + i)
-					local a, b = 0.12 + 0.1 * abs(sin(j * 3.7 + i)), 0.56 + 0.2 * sin(j * 1.9 + i * 2)
-					if widths[math.clamp(j + 1, 1, n)] < 0.24 then
-						return -0.2
+			if lines > 0 then
+				-- Every lock has its own strands (Flow).
+				local rowsOf = {}
+				for j = 1, n do
+					rowsOf[j] =
+						Flow.set(j * 3.1 + count, if widths[j] < 0.24 then 0 else Flow.many(widths[j]))
+				end
+				local function strands(field: any): any
+					return function(_, _, _, _, _, _, p, q)
+						local j = math.clamp(floor(q) + 1, 1, n)
+						return field(rowsOf[j], (q - j + 1) * 2 - 1, p, wide(q, p) / 2, tall)
 					end
-					local t = (p - a) / (b - a)
-					return if t <= 0 or t >= 1
-						then -max(a - p, p - b) * tall - 0.001
-						else 0.009 * sin(math.pi * t) - abs(v - at) * wide(q, p)
-				end, w.Colour.mix(paint(0, 0.5), line, 0.62))
+				end
+				add(strands(Flow.slips), function(_, _, _, _, _, _, before)
+					return w.Colour.mix(before, under(before), 0.6)
+				end)
+				add(strands(Flow.threads), function(_, _, _, _, _, _, before)
+					return w.Colour.mix(before, o.shine or w.Cut.lit(before, 0), 0.3)
+				end)
+				add(strands(Flow.lines), function(_, _, _, _, _, _, before)
+					return w.Colour.mix(before, line, 0.6)
+				end)
 			end
 		end
 	end

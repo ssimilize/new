@@ -2,9 +2,29 @@
 -- Two heavy cream horns that sweep back and hook up, each with three golden rings.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Small = require(Build.Small)
 local Tube = require(Build.Tube)
+
+-- The rings are loose: they hop up the horn when she lands and ring as they fall back; the awakening makes them climb.
+local function rings(side: number): any
+	local along = V(0.42 * side, 0.5, 0.16).Unit
+	return {
+		if side > 0 then "right" else "left",
+		V(1.24 * side, 1, 0.24),
+		function(s, own)
+			local up = Act.spring(own, side, math.clamp(math.abs(s.jolt.Y) * 0.0014, 0, 0.12), 17, 0.14, s.dt)
+			up += s.lift * (0.1 + 0.04 * math.sin(s.time * 11 + side))
+			local fast = math.clamp((s.speed - 14) / 20, 0, 1)
+			local shake = Act.spring(own, "t" .. side, math.clamp(s.jolt.X * 0.05, -8, 8), 21, 0.12, s.dt)
+			return CFrame.new(along * math.clamp(up, -0.03, 0.17))
+				* CFrame.Angles(math.rad(fast * 3 * math.sin(s.time * 29 + side)), 0, math.rad(shake))
+		end,
+	}
+end
+local ACTS = { rings(1), rings(-1) }
 
 return {
 	id = "crownhorn",
@@ -13,8 +33,10 @@ return {
 	set = "dragonlord",
 	tier = 3,
 	channels = { "accent", "metal" },
+	live = require(Live.Horns),
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
 		local c, head = w.colours, w.M.head
 		local root = w.Colour.mix(c.accent, 0x9A6A4A, 0.42)
 		local horn, tube = Tube.make(w, {
@@ -44,18 +66,25 @@ return {
 			line = 0.03,
 			far = true,
 		})
+		for side = 1, -1, -2 do
+			w:Spot("horn", "neck", head + V(0.88 * side, 2.2, 0.16))
+		end
 		local rings = w.Shape.new()
 		for i, t in { 0.3, 0.38, 0.46 } do
 			local at, r = tube.at(t)
 			local lean = CFrame.Angles(math.rad(({ 6, -5, 4 })[i]), 0, math.rad(({ -4, 7, 13 })[i]))
 			rings:Add(
-				Small.ring(w, r + 0.045, 0.06, c.metal, { sides = 12, around = 3, half = true }),
+				Small.ring(w, r + 0.05, 0.075, c.metal, { sides = 14, around = 5 }), -- round, as on the sheet
 				at * lean
 			)
 		end
 		w:Put(rings, {
 			name = "horn rings",
-			bind = "neck",
+			bind = if w.far
+				then "neck"
+				else function(x, y, z, out)
+					return (if x > 0 then act.right else act.left)(x, y, z, out)
+				end,
 			home = "neck",
 			pair = true,
 			finish = "gold",

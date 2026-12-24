@@ -17,6 +17,7 @@ local function start(w: any, hair: any): any
 		shade = Tone.mix(w, OWN, c.hair, 0xC06A10, 0.5),
 		deep = Tone.mix(w, OWN, c.hair, 0xA85408, 0.62),
 		light = Tone.glint(w, OWN),
+		glint = Tone.glint(w, OWN),
 	}, { tipMuch = 0 })
 end
 

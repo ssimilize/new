@@ -10,12 +10,13 @@ local OWN = 0xF9731A -- the hair it was drawn in
 local wide = Mane.wide
 
 local function start(w: any, hair: any): any
-	return Mane.begin(
-		w,
-		hair,
-		{ own = OWN, line = Tone.line(w, OWN, w.colours.hair, 0x6A1A10, 0.62), dusk = 0xB0300C, much = 0.42 },
-		{ stiff = 0.8, tipMuch = 0, thick = 0.46 }
-	)
+	return Mane.begin(w, hair, {
+		own = OWN,
+		line = Tone.line(w, OWN, w.colours.hair, 0x6A1A10, 0.62),
+		dusk = 0xB0300C,
+		much = 0.42,
+		glint = Tone.glint(w, OWN, w.Colour.mix(w.colours.hair, 0xFFE0A0, 0.4)),
+	}, { stiff = 0.8, tipMuch = 0, thick = 0.46 })
 end
 
 return {

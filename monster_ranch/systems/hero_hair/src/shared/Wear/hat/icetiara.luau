@@ -2,9 +2,42 @@
 -- A tiara of cut ice: tall crystals in a fan over the brow, small ones at their feet, every face in another light.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 local Tube = require(Build.Tube)
+
+-- The awakening breaks the tall stones out of the band: they hang in the air over her brow, each by itself, and come home.
+local function stone(i: number, turn: number): any
+	local a = math.rad(turn)
+	local out = V(math.sin(a), 0, -math.cos(a) * 0.4)
+	return {
+		"stone" .. i,
+		V(math.sin(a) * 1.05, 1.4, -math.cos(a) * 0.9),
+		function(s, own)
+			local up = Act.spring(own, i, s.lift, 6 + i * 0.6, 0.4, s.dt)
+			local ring =
+				Act.spring(own, "ring" .. i, math.clamp(math.abs(s.jolt.Y) * 0.02, 0, 5), 24 + i, 0.1, s.dt)
+			return CFrame.new(
+				out * (0.24 * up) + V(0, up * (0.42 + 0.09 * math.sin(s.time * 2.6 + i * 1.3)), 0)
+			) * CFrame.Angles(
+				math.rad(ring),
+				math.rad(14 * up * math.sin(s.time * 1.7 + i)),
+				math.rad(-0.2 * turn * up)
+			)
+		end,
+		"hat",
+	}
+end
+local ACTS = {
+	{ "hat", V(0, 0.9, 0), Act.loose({ much = 0.35 }) },
+	stone(1, 0),
+	stone(2, 19),
+	stone(3, -19),
+	stone(4, 37),
+	stone(5, -37),
+}
 
 return {
 	id = "icetiara",
@@ -13,8 +46,10 @@ return {
 	set = "gemqueen",
 	tier = 4,
 	channels = { "metal", "accent", "glow" },
+	live = require(Live.Glint)({ spot = "stone", every = 2.2, size = 0.95, colour = "metal" }),
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
 		local c, head = w.colours, w.M.head
 		local mix = w.Colour.mix
 		local clear = mix(c.metal, 0xFFFFFF, 0.55)
@@ -72,6 +107,15 @@ return {
 			if w.far and one[6] then
 				continue
 			end
+			if not one[6] then
+				local lean = math.rad(one[5])
+				w:Spot(
+					"stone",
+					"neck",
+					foot(one[1], one[2] + one[3] * 0.62 * math.cos(lean), 0.1)
+						+ V(math.sin(lean) * one[3] * 0.6, 0, 0)
+				)
+			end
 			local shape = w.Shape.new():Add(
 				crystal(one[3], one[4], i),
 				CFrame.new(foot(one[1], one[2], if one[6] then 0.13 else 0))
@@ -80,7 +124,7 @@ return {
 			)
 			w:Put(shape, {
 				name = "crystal",
-				bind = "neck",
+				bind = if i <= 5 then act["stone" .. i] else "neck",
 				home = "neck",
 				finish = "satin",
 				tones = false,

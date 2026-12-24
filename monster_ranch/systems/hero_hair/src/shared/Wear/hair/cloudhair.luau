@@ -2,6 +2,8 @@
 -- A summer cloud that rests on the head, lilac below, with one white roll over the forehead and one at each cheek.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Mane = require(Build.Mane)
 local Puff = require(Build.Puff)
 local Shell = require(Build.Shell)
@@ -21,6 +23,40 @@ local LINE = Shell.line({
 	{ 180, -0.78 },
 })
 local MIDDLE = V(0, 0.62, 0.3)
+
+-- What rests on a head is still made of air: it breathes, swells when she falls, and comes to rest late.
+local ACTS = {
+	{
+		"air",
+		V(0, 0.5, 0.3),
+		function(s, own)
+			local x = Act.spring(
+				own,
+				"x",
+				math.clamp(s.jolt.X * 0.05 - s.turn * 0.035 + s.air.X * 0.25, -12, 12),
+				6,
+				0.2,
+				s.dt
+			)
+			local z =
+				Act.spring(own, "z", math.clamp(s.jolt.Z * 0.05 + s.air.Z * 0.36, -8, 14), 6, 0.22, s.dt)
+			local y = Act.spring(
+				own,
+				"y",
+				math.clamp(s.air.Y * 0.008 - s.jolt.Y * 0.0008, -0.14, 0.22),
+				7,
+				0.18,
+				s.dt
+			)
+			y += 0.035 * math.sin(s.time * 1.2) + s.lift * 0.1 * math.sin(s.time * 3.1)
+			return CFrame.new(0, y, 0)
+				* CFrame.Angles(math.rad(z + 1.2 * math.sin(s.time * 0.8)), 0, math.rad(x))
+		end,
+	},
+}
+local function above(_: number, b: number, c: number): number
+	return Act.soft((b - 0.5) / 0.95) * (0.55 + 0.45 * Act.soft((c + 0.7) / 1))
+end
 
 local function start(w: any, hair: any): any
 	local c = w.colours
@@ -48,11 +84,22 @@ return {
 	name = "Cumulus",
 	tier = 3,
 	channels = { "hair", "tip" },
+	live = require(Live.Cloud),
 	line = { front = 0.64, side = 0.16, shade = 0.12 },
 	cap = { back = -0.6, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		local o = start(w, hair)
 		o.name = "cloud"
+		o.bind = Act.new(w, ACTS).with("air", above)
+		for i = 0, 6 do
+			local a = math.rad(66 + i * 38)
+			w:Spot(
+				"wisp",
+				"neck",
+				w.M.head + V(math.sin(a) * 1.85, 0.5 + 0.8 * (i % 3) / 2, -math.cos(a) * 1.75 + 0.2)
+			)
+			w:Spot("under", "neck", w.M.head + V(math.sin(a) * 1.35, -0.62, -math.cos(a) * 1.2 + 0.1))
+		end
 		-- Few and large, as clouds are: x, y, z, how large.
 		o.balls = {
 			{ 0.06, 1.36, 0.34, 0.94 },

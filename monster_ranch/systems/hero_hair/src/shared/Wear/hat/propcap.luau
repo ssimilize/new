@@ -2,10 +2,49 @@
 -- Six wedges of colour, a short brim and a propeller that promises more than it can hold.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Cap = require(Build.Cap)
 local Painted = require(Build.Painted)
 local Shell = require(Build.Shell)
 local Small = require(Build.Small)
+
+-- Every eleven seconds it tries to take off: it whirrs, the cap rises, thinks better of it and drops.
+local function try(s: any): number
+	return Act.keys(s.time % 11 - 6, { { 0, 0 }, { 1.4, 1 }, { 2.6, 1 }, { 2.75, 0 } })
+end
+
+local ACTS = {
+	{
+		"hat",
+		Vector3.new(0, 0.4, 0.08),
+		Act.loose({
+			much = 1.2,
+			at_rest = function(s, own)
+				local up = if s.speed > 6 then 0 else try(s)
+				local launch = Act.felt(s, "launch")
+				if launch then
+					up = math.max(up, Act.keys(launch, { { 0, 0 }, { 0.2, 1.5 }, { 1.6, 1.2 }, { 2, 0 } }))
+				end
+				own.lift = up
+				return CFrame.new(0, 0.34 * up, 0)
+					* CFrame.Angles(0, 0, math.rad(4 * up * math.sin(s.time * 19)))
+			end,
+		}),
+	},
+	{
+		"spin",
+		Vector3.new(0, 2, 0.08),
+		function(s, own)
+			local goal = 1.1
+				+ 24 * math.max(math.min(own.lift or 0, 1), math.clamp(s.speed / 26, 0, 1), s.lift)
+			own.pace = (own.pace or 1) + (goal - (own.pace or 1)) * (1 - math.exp(-s.dt * 2.6))
+			own.angle = ((own.angle or 0) + s.dt * own.pace) % (2 * math.pi)
+			return CFrame.Angles(0, own.angle, 0)
+		end,
+		"hat",
+	},
+}
 
 return {
 	id = "propcap",
@@ -13,8 +52,14 @@ return {
 	name = "Propeller Cap",
 	tier = 1,
 	channels = {},
+	live = require(Live.Whirl),
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
+		if not w.far then
+			w:Spot("hub", act.chain, w.M.head + Vector3.new(0, 2.1, 0.08), 2)
+			w:Spot("blade", act.chain, w.M.head + Vector3.new(0.9, 2.1, 0.08), 2)
+		end
 		local mix = w.Colour.mix
 		local red, sun, blue, leaf = 0xF2484E, 0xFFC93A, 0x3F8CF0, 0x56C46A
 		local ink = 0x2B2140
@@ -158,6 +203,9 @@ return {
 			local place = Small.at(w, offset, turn)
 			place.name, place.finish, place.tones, place.line, place.far =
 				name, "matt", false, line_ or 0.028, far
+			if name == "blade" or name == "knob" then
+				place.bind = act.spin
+			end
 			w:Put(shape, place)
 		end
 		put(

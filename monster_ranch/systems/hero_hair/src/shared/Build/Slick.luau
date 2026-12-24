@@ -8,12 +8,15 @@
 			lift = 0.1                       studs above the skin
 			knots = { { turn, height } ... }      a strand goes to the one that is nearest
 			from = { { turn, height } ... }       where strands begin; both = true: also on her other side
-			lit = 0x, every = 3              every third one is a stroke of light, 0.045 wide
+			lit = 0x                         the ring of light around each knot and a few threads (Flow.pull); every = 3: also
+			                                 every third strand of `from` is a stroke of light, 0.045 wide
+			many = 28, ring = 42             how many lines go around a knot; how far from it the ring lies, degrees
 			parting = true                   a straight line of skin (or of partingOf = 0x) from the forehead over the crown (or fn(a, b, c) -> above 0)
 			colour, step, back, rows, ink, thin, soft
 		})
 ]]
 
+local Flow = require(script.Parent.Flow)
 local Shell = require(script.Parent.Shell)
 
 local Slick = {}
@@ -79,7 +82,7 @@ function Slick.put(w: any, hair: any, o: any)
 				lift + dome * math.max(p.Y, 0) ^ 2,
 			}
 		end
-		local bright = i % (o.every or 3) == 0
+		local bright = o.every and i % o.every == 0
 		table.insert(strands, {
 			path = path,
 			wide = if bright then { 0, 0.045, 0.05, 0.02, 0 } else { 0, 0.014, 0.014, 0.008 },
@@ -100,6 +103,39 @@ function Slick.put(w: any, hair: any, o: any)
 			end,
 		},
 	}
+	if not w.far then
+		local knots = {}
+		for i, k in o.knots do
+			knots[i] = way(k[1], k[2])
+		end
+		local line, slip, thread, ring, heart =
+			Flow.pull(knots, { many = o.many, ring = o.ring, wide = o.wide })
+		local mix, lit = w.Colour.mix, o.lit or w.Colour.mix(hair.base, 0xFFFFFF, 0.3)
+		local shade = hair.shadeOf
+		local function soft(before: any): any
+			return mix(before, if type(shade) == "function" then shade(before) else shade, 0.6)
+		end
+		table.insert(shapes, { colour = soft, field = slip })
+		table.insert(shapes, {
+			colour = function(before)
+				return mix(before, lit, 0.5)
+			end,
+			field = ring,
+		})
+		table.insert(shapes, { colour = lit, field = heart })
+		table.insert(shapes, {
+			colour = function(before)
+				return mix(before, lit, 0.3)
+			end,
+			field = thread,
+		})
+		table.insert(shapes, {
+			colour = function(before)
+				return mix(before, hair.line, 0.72)
+			end,
+			field = line,
+		})
+	end
 	if o.parting then
 		local field = if type(o.parting) == "function"
 			then o.parting

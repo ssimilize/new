@@ -14,6 +14,7 @@
 			tip = { colour, from, teeth }        an end of another colour with a jagged edge
 			tuft = 3                 pointed hairs at the inner edge
 			stiff
+			spot = "ear"             the tips are places for an effect, by this name (w:Spot)
 		})
 		Ear.FOX | CAT | BEAR | BUNNY         outlines
 ]]
@@ -158,6 +159,16 @@ function Ear.put(w: any, o: any)
 			wind = 0.35,
 			kind = "tail",
 		})
+	end
+	if o.spot then
+		for side = 1, -1, -2 do
+			local foot = w.M.head + Vector3.new(a * side, b, c)
+			w:Spot(
+				o.spot,
+				bones[side],
+				foot + turn:VectorToWorldSpace(Vector3.new(0, high * 0.97, 0)) * Vector3.new(side, 1, 1)
+			)
+		end
 	end
 	put.bind = bones
 	put.pair, put.name, put.finish = true, "ear", o.finish or "matt"

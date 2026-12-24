@@ -1,11 +1,15 @@
 --!native
 -- Very round, very thin: a scholar's glasses with a chain, and a small moon on each side of it.
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Band = require(Build.Band)
 local Painted = require(Build.Painted)
 local Small = require(Build.Small)
 local Specs = require(Build.Specs)
 local Tube = require(Build.Tube)
+
+local ACTS = { { "hat", Vector3.new(0, -0.1, -1.1), Act.nose() } }
 
 return {
 	id = "moonwire",
@@ -13,8 +17,21 @@ return {
 	name = "Moon Wire",
 	tier = 2,
 	channels = { "metal" },
+	live = require(Live.Glint)({ spot = "lens", every = 4.6, size = 0.72, run = true, colour = "metal" }),
 	make = function(w)
 		Painted(w)
+		Act.new(w, ACTS)
+		for _, one in
+			{
+				{ -0.86, 0.1, -1.24 },
+				{ -0.4, 0.26, -1.42 },
+				{ 0, 0.02, -1.44 },
+				{ 0.44, 0.26, -1.42 },
+				{ 0.9, 0.1, -1.22 },
+			}
+		do
+			w:Spot("lens", "neck", w.M.head + Vector3.new(one[1], one[2], one[3]))
+		end
 		local mix = w.Colour.mix
 		local gold = w.colours.metal
 		local shade = mix(gold, 0xB8640C, 0.55)

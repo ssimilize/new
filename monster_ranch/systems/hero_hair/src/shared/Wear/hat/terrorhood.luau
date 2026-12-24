@@ -2,10 +2,89 @@
 -- A pyjama hood that is the head of a monster: felt teeth around the face, two sleepy eyes on top, soft plates down the back.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Act = require(Build.Act)
 local Hood = require(Build.Hood)
 local Painted = require(Build.Painted)
 local Press = require(Build.Press)
 local Small = require(Build.Small)
+
+-- The monster is as tired as she is: every quarter of a minute a yawn that shuts its eyes.
+local function yawn(s: any): number
+	return if s.speed > 8 or s.lift > 0.2
+		then 0
+		else Act.keys(
+			s.time % 15 - 8,
+			{ { 0, 0 }, { 1, 1 }, { 2.3, 1.06 }, { 2.9, -0.12 }, { 3.1, 0.08 }, { 3.3, 0 } }
+		)
+end
+local function fast(s: any): number
+	return math.clamp((s.speed - 16) / 16, 0, 1)
+end
+local function startled(s: any): number
+	local got = Act.felt(s, "star", "bump", "gift", "launch", "fright", "pet", "cross")
+	return if got then Act.keys(got, { { 0, 0 }, { 0.07, 1 }, { 1.6, 0.8 }, { 2.2, 0 } }) else 0
+end
+local function eye(side: number): (any, any) -> CFrame
+	return function(s, own)
+		local open = 3 * math.sin(s.time * 0.7) - 17 * math.clamp(yawn(s), 0, 1)
+		open += (19 - open) * math.max(fast(s), s.lift, startled(s))
+		-- One lid is slower than the other.
+		own[side] = (own[side] or open)
+			+ (open - (own[side] or open)) * (1 - math.exp(-s.dt * (if side > 0 then 26 else 11)))
+		return CFrame.Angles(math.rad(own[side]), 0, 0)
+	end
+end
+-- The plates down its back: they breathe one after the other, stand up when it is startled, clatter in the wind.
+local function plate(i: number): (any, any) -> CFrame
+	return function(s)
+		local wind = fast(s)
+		return CFrame.Angles(
+			math.rad(
+				3 * math.sin(s.time * 1.5 - i * 0.9)
+					- 13 * startled(s)
+					+ wind * (14 + 6 * math.sin(s.time * 26 - i * 1.7))
+					+ s.lift * 9 * math.sin(s.time * 8 - i * 1.2)
+			),
+			0,
+			0
+		)
+	end
+end
+
+local ACTS = {
+	{ "hat", V(0, 0, 0.1), Act.loose({ much = 0.5 }) },
+	{
+		"jaw",
+		V(0, 0, 0.5),
+		function(s)
+			return CFrame.Angles(
+				math.rad(10 * yawn(s) + fast(s) * (4 + 2.5 * math.sin(s.time * 27)) + 7 * s.lift),
+				0,
+				0
+			)
+		end,
+		"hat",
+	},
+	{
+		"chin",
+		V(0, -0.1, 0.5),
+		function(s)
+			return CFrame.Angles(math.rad(-7 * yawn(s) - 3 * fast(s) - 4 * s.lift), 0, 0)
+		end,
+		"hat",
+	},
+	{ "right", V(0.74, 1.4, -0.56), eye(1), "jaw" },
+	{ "left", V(-0.74, 1.4, -0.56), eye(-1), "jaw" },
+	{ "plate1", V(0, 1.42, 0.5), plate(1), "hat" },
+	{ "plate2", V(0, 0.8, 1.2), plate(2), "hat" },
+	{ "plate3", V(0, -0.2, 1.4), plate(3), "hat" },
+}
+local function upper(_: number, b: number, c: number): number
+	return Act.soft((b + 0.1) / 0.6) * Act.soft((0.55 - c) / 1)
+end
+local function lower(_: number, b: number, c: number): number
+	return Act.soft((-0.2 - b) / 0.45) * Act.soft((0.45 - c) / 0.85)
+end
 
 return {
 	id = "terrorhood",
@@ -16,6 +95,7 @@ return {
 	channels = { "main", "second", "accent" },
 	make = function(w)
 		Painted(w)
+		local act = Act.new(w, ACTS)
 		local c, head = w.colours, w.M.head
 		-- A big round head with cheeks and a soft snout over her brow; widest beside her eyes, drawn in at the neck.
 		local form = w.Field.join(
@@ -62,9 +142,15 @@ return {
 				- math.max(-0.96 - b, 0)
 			return math.max(low, if z > 0.2 then dent else -1)
 		end, dusk)
+		local bind: any = "neck"
+		if not w.far then
+			bind = w.Bind.mix(act.with("jaw", upper), act.chin, function(x, y, z)
+				return lower(x - head.X, y - head.Y, z - head.Z)
+			end)
+		end
 		w:Put(shape, {
 			name = "hood",
-			bind = "neck",
+			bind = bind,
 			home = "neck",
 			finish = "matt",
 			line = 0.032,
@@ -108,6 +194,7 @@ return {
 				CFrame.Angles(0, 0, -a) * CFrame.Angles(math.rad(-14), 0, 0)
 			)
 			place.name, place.finish, place.tones, place.line = "teeth", "matt", false, 0.024
+			place.bind = if way < 90 then act.jaw else act.chin
 			w:Put(own, place)
 		end
 		-- The eyes: big soft balls, half asleep.
@@ -132,6 +219,7 @@ return {
 				CFrame.Angles(math.rad(-4), math.rad(-9 * s), math.rad(-7 * s))
 			)
 			place.name, place.finish, place.line, place.far = "eye", "matt", 0.03, true
+			place.bind = if s > 0 then act.right else act.left
 			w:Put(eye, place)
 		end
 		-- Soft plates from the crown down the back: eggs of felt, a little pointed, each touching the next.
@@ -166,6 +254,7 @@ return {
 			local at = V(0, way.Y * (r + 0.14), 0.1 + way.Z * (r + 0.14))
 			local place = Small.at(w, at, CFrame.fromMatrix(Vector3.zero, V(0, -way.Z, way.Y), way))
 			place.name, place.finish, place.line, place.far = "plate", "matt", 0.03, i < 4
+			place.bind = act["plate" .. math.min(i, 3)]
 			w:Put(w.Shape.new():Place(one, plate[2], w.Shape.components(CFrame.identity)), place)
 		end
 	end,

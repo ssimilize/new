@@ -1,8 +1,12 @@
 --!native
 -- Two golden stars, and a sunset in each of them.
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Specs = require(Build.Specs)
+
+local ACTS = { { "hat", Vector3.new(0, -0.1, -1.1), Act.nose() } }
 
 return {
 	id = "starshades",
@@ -10,8 +14,25 @@ return {
 	name = "Sunset Stars",
 	tier = 3,
 	channels = { "metal", "accent" },
+	live = require(Live.Dust)({
+		spot = "lens",
+		sprite = "star",
+		colour = { 0xFFFFFF, 0xFFC23C },
+		rate = 0.6,
+		fast = 9,
+		awake = 18,
+		size = 0.32,
+		gravity = 0.8,
+		turn = 160,
+		felt = { "star", "gift", "proud", "cheer" },
+		throw = 10,
+	}),
 	make = function(w)
 		Painted(w)
+		Act.new(w, ACTS)
+		for _, one in { { 0.52, 0.16, -1.4 }, { -0.52, 0.16, -1.4 } } do
+			w:Spot("lens", "neck", w.M.head + Vector3.new(one[1], one[2], one[3]))
+		end
 		local mix = w.Colour.mix
 		local gold = w.colours.metal
 		local dusk, sun = 0x5A2AA8, 0xFF9A3C

@@ -1,6 +1,8 @@
 --!native
 -- Two hearts to look through: thick cherry frames, glass that goes from deep rose to a blush, one broad glint.
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
+local Act = require(Build.Act)
 local Painted = require(Build.Painted)
 local Specs = require(Build.Specs)
 
@@ -19,14 +21,35 @@ local function heart(size: number): any
 	return out
 end
 
+local ACTS = { { "hat", Vector3.new(0, -0.1, -1.1), Act.nose() } }
+
 return {
 	id = "heartshades",
 	slot = "glasses",
 	name = "Heart Shades",
 	tier = 2,
 	channels = { "accent" },
+	live = require(Live.Dust)({
+		spot = "lens",
+		sprite = "heart",
+		colour = { 0xFFB8D2, 0xFF4A86 },
+		glow = 0.12, -- a heart is a drawing: light added to light would leave white blobs
+		speed = { 0.7, 2 },
+		rate = 0.45,
+		fast = 7,
+		awake = 16,
+		size = 0.36,
+		gravity = -0.9,
+		turn = 20,
+		felt = { "love", "pet", "kiss", "gift", "star" },
+		throw = 10,
+	}),
 	make = function(w)
 		Painted(w)
+		Act.new(w, ACTS)
+		for _, one in { { 0.48, 0.1, -1.4 }, { -0.48, 0.1, -1.4 } } do
+			w:Spot("lens", "neck", w.M.head + Vector3.new(one[1], one[2], one[3]))
+		end
 		local mix = w.Colour.mix
 		local red = w.colours.accent
 		local deep, blush = mix(red, 0x5A0A4A, 0.42), mix(red, 0xFFD3E4, 0.72)

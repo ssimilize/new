@@ -2,6 +2,7 @@
 -- The night sky, let down: indigo that runs into violet in long waves, golden stars caught in it, two that dangle at the ends.
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Live = script.Parent.Parent.Parent.Live
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Small = require(Build.Small)
@@ -21,6 +22,7 @@ local function start(w: any, hair: any): any
 			return Tone.mix(w, OWN, before, 0x100634, 0.54)
 		end,
 		light = Tone.glint(w, OWN, 0x5A4AC8),
+		glint = Tone.glint(w, OWN, w.Colour.mix(c.hair, 0xA8A0FF, 0.5)),
 	}, { tipFrom = 0.3, tipMuch = 1, thick = 0.42 })
 end
 
@@ -46,6 +48,7 @@ return {
 	name = "Night Sky",
 	tier = 4,
 	channels = { "hair", "tip", "metal" },
+	live = require(Live.Stars),
 	line = { front = 0.78, side = 0.16, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
@@ -115,6 +118,7 @@ return {
 				local a = math.rad(row[3])
 				local out = V(math.sin(a), 0.06, -math.cos(a))
 				local at = row[2][one[2]]
+				w:Spot("star", row[1], at + out * 0.34, if one[2] > 10 then 2 else 1)
 				pin(
 					w,
 					star(w, one[3], 4),
@@ -128,6 +132,9 @@ return {
 		for i = 1, 2 do
 			local row = stars[i]
 			local last = row[2][#row[2]]
+			w:Spot("star", row[1], last + V(0, -0.16, 0))
+			w:Spot("sky", row[1], last)
+			w:Spot("sky", row[1], row[2][math.floor(#row[2] / 2)], 1)
 			local a = math.rad(row[3])
 			pin(
 				w,
@@ -239,7 +246,7 @@ return {
 			puff = 0.08,
 			step = 0.03,
 			hug = 0.4,
-			across = 7,
+			across = 6,
 			rows = 7,
 			colour = function(_, p)
 				return w.Colour.mix(c.hair, c.tip, 0.7 * (1 - math.clamp(p / 0.5, 0, 1)) ^ 1.4)
@@ -260,7 +267,7 @@ return {
 				head + V(1.4 * s, -1.56, -0.56),
 				head + V(1.26 * s, -1.98, -0.6),
 				head + V(1.56 * s, -2.32, -0.56),
-			}, { bones = 3, hold = 0.42, rings = 17, rise = false, stiff = 0.4 })
+			}, { bones = 3, hold = 0.42, rings = 16, rise = false, stiff = 0.4 })
 			pin(
 				w,
 				star(w, if s > 0 then 0.24 else 0.2, 4),
@@ -269,9 +276,11 @@ return {
 				10 * s,
 				w.Hair.pin(chain, 1)
 			)
+			w:Spot("star", chain, head + V(1.24 * s, if s > 0 then -0.94 else -1.3, -0.94), 1)
 		end
 		local a = math.rad(46)
 		local out = V(math.sin(a), 0.5, -math.cos(a)).Unit
 		pin(w, star(w, 0.25, 4), w.Hair.at(48, 34, 0.36), out, 8, "neck")
+		w:Spot("star", "neck", w.Hair.at(48, 34, 0.36) + out * 0.14)
 	end,
 }
