@@ -13,7 +13,8 @@
 		            State? = fn(size) -> "now" | "can" | "no" | "chalk" | nil }      a fight has its own rules; nil: as above
 	By itself: a tap on a grey one makes it shiver and shows the lights that are missing as dark holes. When lights come and a
 	size is within reach, they run up the thread and it flares; when they go, it ducks. Kit.Lit(size): the great moment of a
-	size that glows for the first time (Hud:Lit).
+	size that glows for the first time (Hud:Lit). A size whose lights are not there never glows: the holes show instead.
+	When the next body wants exactly one light more than she has, that dark hole shows what would fill it (Kit.Fits).
 	All Live. The frame stands in the lower right corner; Centre is the middle of the bow, from that corner.
 ]]
 
@@ -36,6 +37,12 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 	local moment = Live.Value(nil :: any)
 	function Ladder.lit(size: number)
 		moment({ size = math.clamp(size, 0, 3) })
+	end
+
+	-- what would fill the one missing light: { icon, pool }, the same for every ladder there is
+	local fits = Live.Value(nil :: any)
+	function Ladder.fits(one: any)
+		fits(one)
 	end
 
 	-- the body in which the wild one would love to be beaten: it wears the heart, on every ladder there is
@@ -81,7 +88,7 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 
 		local function state(size: number): string
 			local shines = halo()
-			if shines and shines.size == size and size ~= now() then
+			if shines and shines.size == size and size ~= now() and Big.cost(size) <= reach() then
 				return "can"
 			end
 			local given = props.State and props.State(size)
@@ -254,7 +261,13 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 			local one = moment()
 			if not first and one then
 				Live.Untrack(function()
-					flare(one.size, true, 1)
+					-- A size she cannot pay for does not shine, whoever asks: it shows what is missing.
+					if Big.cost(one.size) <= reach() then
+						flare(one.size, true, 1)
+					else
+						ask(one.size)
+						swells[one.size + 1]:Kick(-4)
+					end
 					return nil
 				end)
 			end
@@ -437,6 +450,34 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 				end)
 			end
 			return sun
+		end)
+		-- The one dark hole says, small and in chalk, what would fill it: only when the next body wants exactly one more light
+		-- than she has, and not one that is merely out of the house for a while.
+		table.insert(children, function()
+			local one = fits()
+			if not one then
+				return nil
+			end
+			local has = reach()
+			for size = 1, 3 do
+				local cost = Big.cost(size)
+				if cost > has then
+					if cost - has ~= 1 or one.pool >= cost then
+						return nil
+					end
+					local at = spot(turnOf(cost), INNER)
+					return Kit.Icon(one.icon, {
+						Name = "Fits",
+						Size = 18,
+						On = "page",
+						Chalk = true,
+						AnchorPoint = CENTRE,
+						Position = UDim2.fromOffset(at.X, at.Y),
+						ZIndex = 5,
+					})
+				end
+			end
+			return nil
 		end)
 		-- more lights than the largest size needs: a number is honest here
 		table.insert(children, function()

@@ -62,7 +62,7 @@ local Places = {
 		at = Vector2.new(1, 0),
 		off = Vector2.new(12, 10),
 		hides = Vector2.new(0, -120),
-		stays = { dream = true, fight = true, task = true, held = true },
+		stays = { dream = true, fight = true, task = true, held = true, hold = true },
 		twice = true,
 		-- the thumb is at the power, right below: whoever slips must not run away
 		fight = { at = Vector2.new(0, 0), off = Vector2.new(6, 10), bar = true },

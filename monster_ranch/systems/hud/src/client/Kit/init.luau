@@ -1717,6 +1717,11 @@ function Kit.Lit(size: number)
 	ladders().lit(size)
 end
 
+-- { icon, pool } | nil: what would fill the one dark hole of the ladder (shared/Fits)
+function Kit.Fits(one: any)
+	ladders().fits(one)
+end
+
 function Kit.Team(props: any): any
 	local Big = require(ReplicatedStorage.Content.Big)
 	return (require(script.Team) :: any).build(Kit, { Live = Live, Make = Make, Env = Env, Big = Big }, props)
