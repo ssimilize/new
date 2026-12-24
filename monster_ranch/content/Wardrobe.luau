@@ -111,7 +111,7 @@ local HILLS: { [string]: { string } } = {
 	turned1..3     silver: the same champion under the turned rule of a week has something else for her
 	silver         kin12, kin24: thread, which is fabric        ride: its own Hill called and ridden, its greatest back
 ]]
-local SEWN: { [string]: { [string]: string } } = {
+local SEWN: { [string]: { [string]: any } } = { -- a list: all of them with the one patch
 	toon = {
 		champion1 = "hat/onepeg",
 		champion2 = "hat/ontheminute",
@@ -124,7 +124,7 @@ local SEWN: { [string]: { [string]: string } } = {
 		hole5 = "hat/sharkhood",
 		game = "dance/washer",
 		shape = "pose/heart",
-		baron = "pose/flex",
+		baron = { "hat/undies", "pose/flex" }, -- his own small underpants
 		wrong1 = "idle/standguard",
 		kin12 = "fabric/comic",
 		ride = "wings/thousandwishes",
@@ -391,7 +391,7 @@ for _, land in Lands.List do
 					kind = "sewn",
 					land = land.id,
 					key = piece.id,
-					pieces = { path },
+					pieces = if type(path) == "table" then path else { path },
 				})
 			end
 		end

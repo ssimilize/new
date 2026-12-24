@@ -30,6 +30,13 @@ return function(ctx: any, Server: any): any
 		return path ~= nil and path ~= false and Server:Give(player, path, from.kind)
 	end
 
+	-- A patch is sewn once: all it holds comes with it.
+	local function sewn(player: any, id: string)
+		for _ = 1, #(Rows.From[id] or {}) do
+			Wild.earn(player, id)
+		end
+	end
+
 	function Wild.buy(player: any, path: string): any
 		local Bag, Mount = ctx:GetSystem("Bag"), ctx:GetSystem("Mount")
 		local way = Rows.ById[path].way
@@ -90,7 +97,9 @@ return function(ctx: any, Server: any): any
 			local been = from.kind == "friend" and lines[from.line]
 				or from.kind == "sewn" and Story and Story:Sewn(player, from.land, from.key)
 				or from.kind == "sky" and from.key and made[from.key]
-			if been then
+			if been and from.kind == "sewn" then
+				sewn(player, from.id)
+			elseif been then
 				Wild.earn(player, from.id)
 			end
 		end
@@ -108,7 +117,7 @@ return function(ctx: any, Server: any): any
 		end)
 	end
 	on("Story.Heart", function(player, what)
-		Wild.earn(player, "sewn/" .. what.land .. "/" .. what.piece)
+		sewn(player, "sewn/" .. what.land .. "/" .. what.piece)
 	end)
 	on("Hills.Over", function(player, what)
 		Wild.earn(player, "hill/" .. what.key)

@@ -141,7 +141,8 @@ local function save(player, args)
 		own.first = true -- whoever likes who she is has chosen, too
 		ctx:Dirty(player, "first")
 		if from.come then
-			task.defer(
+			ctx:After(
+				0.1,
 				function() -- what she did before she met Gulp (her very first friend) has a piece as well
 					if ctx:Section(player) then
 						from.come(player, ctx:Section(player))
