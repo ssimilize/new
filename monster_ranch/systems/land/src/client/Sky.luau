@@ -15,6 +15,7 @@ local Air = require(ReplicatedStorage.Systems.Land.Air)
 local Front = require(ReplicatedStorage.Systems.Land.Front)
 local Rain = require(script.Parent.Rain)
 local Roof = require(script.Parent.Roof)
+local Signs = require(script.Parent.Signs)
 local Wall = require(script.Parent.Wall)
 
 local Sky = {}
@@ -76,6 +77,7 @@ function Sky.new(ctx: any, hour: () -> number, weather: (string) -> string, fron
 		end,
 		_wall = Wall.new(ctx),
 		_rain = Rain.new(ctx),
+		_signs = Signs.new(ctx),
 		_host = host,
 		_land = nil :: string?,
 		_share = 0, -- of the weather that comes
@@ -189,6 +191,7 @@ function Sky:Step(dt: number, camera: CFrame)
 	local edge = Lands.HALF + OUTSIDE
 	if math.abs(eye.X) > edge or math.abs(eye.Z) > edge then
 		self._rain:Step(dt, camera, 0)
+		self._signs:Step(dt, eye, nil, 0)
 		self:_leave()
 		return
 	end
@@ -243,6 +246,7 @@ function Sky:Step(dt: number, camera: CFrame)
 		else nil
 	local inside = Roof.inside(eye)
 	self:_fall(row, inside)
+	self._signs:Step(dt, eye, if inside then nil else self._coat, self._share)
 	self._rain:Step(dt, camera, if row and row.rain and not inside then row.rain * self._share else 0)
 	self._host.CFrame = CFrame.new(eye + Vector3.new(0, 6, 0))
 	self:_water(Stage.Light.Now)
@@ -258,6 +262,7 @@ function Sky:Destroy()
 	self:_leave()
 	self._wall:Destroy()
 	self._rain:Destroy()
+	self._signs:Destroy()
 	self._host:Destroy()
 end
 
