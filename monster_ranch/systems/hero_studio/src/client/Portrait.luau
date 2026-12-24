@@ -28,7 +28,7 @@ local Portrait = { Budget = 0.003, KEEP = 40, Move = 0.0016 } -- seconds a frame
 
 -- What stands beside a piece in its picture; the rest of the outfit is left out, it only costs.
 local BESIDE = {
-	hair = { "top", "bottom" },
+	hair = { "hair", "top", "bottom" }, -- under a hat or beside horns there is hair
 	outfit = { "hair", "top", "bottom", "shoes", "fabric" },
 	back = { "hair", "top", "bottom", "shoes" },
 	face = { "hair", "top", "bottom" },

@@ -132,7 +132,7 @@ return {
 						end
 						Stage.Buzz("light")
 						local at = room.Hero:Middle() * CFrame.new(side * 1.6, 1.4 - snips * 0.5, 0)
-						Stage.Fx:Burst("land", at, { size = 0.5 })
+						Stage.Fx:Burst("confetti", at, { size = 0.45, count = 0.35 }) -- snippets
 					end
 					if time < DONE then
 						return true
