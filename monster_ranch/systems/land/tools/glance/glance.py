@@ -1,6 +1,6 @@
 """A glance at the world without waiting for the renderer: six pictures in under a minute, 1 GB, no slot in the queue.
 
-    python systems/land/tools/glance/glance.py <views file> [--reach 420] [--size 960x540] [--out x.jpg] [--keep]
+    python systems/land/tools/glance/glance.py <views file> [--reach 420] [--size 960x540] [--out x.jpg] [--keep] [--sewn]
 
 A view a line, as for tools/view.py: name  x z height-of-the-eye  x z height-to-look-at  [field of view]; studs of the world (the ground of a
 land lies at about 20). The ground, the drawn ground, all rows and presents, one sun with its shadow. Not in it: grass, monsters, hours and
@@ -10,10 +10,10 @@ import argparse, json, math, subprocess, sys, time
 from pathlib import Path
 import numpy as np, numba as nb
 from PIL import Image, ImageDraw
-a = argparse.ArgumentParser(); a.add_argument("views"); a.add_argument("--reach", default="420"); a.add_argument("--size", default="960x540"); a.add_argument("--keep", action="store_true", help="only draw again what was read last time"); a.add_argument("--out")
+a = argparse.ArgumentParser(); a.add_argument("views"); a.add_argument("--reach", default="420"); a.add_argument("--size", default="960x540"); a.add_argument("--keep", action="store_true", help="only draw again what was read last time"); a.add_argument("--out"); a.add_argument("--sewn", action="store_true", help="a third of the pictures on the fold are done")
 o = a.parse_args(); t0 = time.time(); D = Path("build/labs/glance.json")
 if not o.keep:
-    r = subprocess.run(["lune", "run", "systems/land/tools/glance/glance", "--", o.views, str(D), o.reach], capture_output=True, text=True, encoding="utf8", errors="replace")
+    r = subprocess.run(["lune", "run", "systems/land/tools/glance/glance", "--", o.views, str(D), o.reach] + (["sewn"] if o.sewn else []), capture_output=True, text=True, encoding="utf8", errors="replace")
     if r.returncode: sys.exit(r.stdout[-2000:] + r.stderr[-3000:])
 data = json.loads(D.read_text()); print(f"read {time.time() - t0:.0f} s", flush=True)
 W, H = map(int, o.size.split("x")); K = 2

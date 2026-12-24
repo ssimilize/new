@@ -21,6 +21,20 @@ return {
 	CLOUD = { 105, 150 }, -- studs a second, up and back, for whoever comes down on the cloud over a folded land
 	EDGE = 40, -- studs past the outer edge of the map where she is thrown back too
 	EBB = 4, -- squares of 128 studs whose water is written at most in a tenth of a second (server/Ebb)
+	-- The cloth of the land that opens next (shared/Hem): stars for a stitch, so many a real day, from this step of her home on, studs from
+	-- its pictures; at most so many at once; seconds until the shelf has them, and until one looks what the others have sewn.
+	HEM = {
+		price = 500,
+		day = 40,
+		step = 6,
+		reach = 150,
+		most = 60,
+		trade = 45,
+		look = 150,
+		-- on the phone, by quality: from how far one sees a picture, and from where on its threads are thick
+		sight = { 420, 700, 1100 },
+		thick = { 0, 120, 210 },
+	},
 	-- The server makes the terrain.
 	BUDGET = 0.008, -- seconds a frame
 	THICK = 32, -- studs of ground under the lowest point of each piece

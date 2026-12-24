@@ -32,6 +32,7 @@ local Fold = require(ReplicatedStorage.Systems.Land.Fold)
 local Front = require(ReplicatedStorage.Systems.Land.Front)
 local Glitter = require(script.Glitter)
 local Grass = require(script.Grass)
+local Hem = require(script.Hem)
 local Hound = require(script.Hound)
 local Lamps = require(script.Lamps)
 local Roof = require(script.Roof)
@@ -306,6 +307,14 @@ function Land.Start()
 		Land._grass = grass -- for specs
 		drawn = Drawn.new(ctx)
 		glitter = Glitter.new(ctx)
+		local hem = Hem.new(ctx)
+		Land._hem = hem -- for specs
+		ctx:OnStep(function(dt)
+			local camera = workspace.CurrentCamera
+			if camera then
+				hem:Step(camera.CFrame.Position, dt)
+			end
+		end, { name = "Hem", hz = 10 })
 		sky = Sky.new(ctx, function()
 			return Land:Hour()
 		end, function(land)

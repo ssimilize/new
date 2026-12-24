@@ -12,7 +12,10 @@
 	  Land:Pocket(key) -> recipe | nil, why     only a kitten-sized one that is there; it grows again after a minute.
 	                                        Whether the player may and is near: the caller asks Mount (home does)
 	  Land:Ready() -> boolean               the ground around the start carries (server/Writer makes it in slices)
+	  Land:Stitch(player, n, why) -> n      what does not fit into a pocket, a pool or a jar becomes stitches on the hem of the folded land, in
+	                                        her colour, seen by everybody on every server (server/Hem, shared/Hem)
 	Hears     Powers.Cast
+	Save      hem = { [land] = stitches of hers }, sewn = nil | { day, n }        Actions  Sew        Event  Stitched
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,10 +28,21 @@ local Tide = require(ReplicatedStorage.Systems.Land.Tide)
 local Dog = require(ReplicatedStorage.Systems.Land.Dog)
 local Front = require(ReplicatedStorage.Systems.Land.Front)
 local Ebb = require(script.Ebb)
+local Hem = require(script.Hem)
 local Lost = require(script.Lost)
 local Writer = require(script.Writer)
 
-local Land = { Name = "Land", Dependencies = { "Big" } }
+local Land = {
+	Name = "Land",
+	Dependencies = { "Big" },
+	OptionalDependencies = { "Bag", "Home", "Mount" }, -- only for a finger that sews with stars
+	Profile = {
+		Version = 1,
+		Default = function()
+			return { hem = {} }
+		end,
+	},
+}
 
 local ctx, Big
 
@@ -60,6 +74,12 @@ function Land:Pocket(key: string): (string?, string?)
 	ctx:DirtyGlobal("gone", key)
 	Big:Forget(key)
 	return row.recipe
+end
+
+local hem: any = nil
+
+function Land:Stitch(player: any, n: number, why: string): number
+	return hem:Stitch(player, n, why)
 end
 
 function Land:Ready(): boolean
@@ -137,6 +157,17 @@ function Land.Init(context)
 		end
 	end)
 	ctx:Every(Config.WEATHER, skies)
+	hem = Hem.new(ctx)
+	ctx.Net:Handle("Sew", function(player, args)
+		if not (ctx:HasSystem("Bag") and ctx:HasSystem("Home") and ctx:HasSystem("Mount")) then
+			return { ok = false, why = "too far" }
+		end
+		return hem:Sew(player, args.n, {
+			Bag = ctx:GetSystem("Bag"),
+			Home = ctx:GetSystem("Home"),
+			Mount = ctx:GetSystem("Mount"),
+		})
+	end)
 	local hour = math.floor(Land:Hour())
 	local lost = Lost.new(ctx)
 	lost:Step(ctx:Exact())
@@ -146,6 +177,7 @@ function Land.Init(context)
 	ctx:Every(1, function()
 		lost:Step(ctx:Exact())
 		local now = ctx:Exact()
+		hem:Step(now)
 		for key, back in state.gone do
 			if back <= now then
 				state.gone[key] = nil
@@ -170,6 +202,12 @@ function Land.Init(context)
 			ctx.Bus:Publish("Hour", nil, { hour = hour })
 		end
 	end)
+end
+
+function Land.PlayerRemoving()
+	if #ctx:Players() <= 1 then -- the last one turns off the light
+		hem:Close()
+	end
 end
 
 function Land.Start()
