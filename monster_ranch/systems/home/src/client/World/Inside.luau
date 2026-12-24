@@ -34,6 +34,20 @@ local PAPER: { [string]: number } = { -- the wallpaper of each land
 	moon = 0xB9C2FF,
 }
 
+local COAT: { [string]: number } = { -- what it has on outside
+	toon = 0xFFE9B8,
+	jelly = 0x9CEBC4,
+	clay = 0xE8A878,
+	plush = 0xFFDCEB,
+	foil = 0xE6D9FF,
+	painted = 0xDCEBFA,
+	film = 0xB8B0A2,
+	fluff = 0xFFE3F0,
+	moon = 0x9AA3E0,
+	made_cake = 0xF4C77C,
+	made_pumpkin = 0xF39A3C,
+}
+
 local ROOF: { [string]: number } = table.clone(Config.HUE) -- and its roof
 
 -- The two that grew at work: sponge under pink icing, and the flesh of a pumpkin.
@@ -46,7 +60,17 @@ end
 
 function Inside.new(ctx: any, yard: any): any
 	return setmetatable(
-		{ ctx = ctx, yard = yard, look = 0, shut = 0, kit = {}, floors = {}, ways = {}, veiled = {} },
+		{
+			ctx = ctx,
+			yard = yard,
+			look = 0,
+			shut = 0,
+			kit = {},
+			walls = {},
+			floors = {},
+			ways = {},
+			veiled = {},
+		},
 		Inside
 	)
 end
@@ -94,12 +118,6 @@ function Inside:_open(slot: string, piece: any)
 	local frame, scale = self:_frame(piece), Stack.ROOMS[spot.size + 1][1] / Stack.ROOMS[3][1]
 	local shape = Rooms.shape(spot.recipe)
 	self.kit = {
-		ctx.World.Kit:Put("toon/home_walls_" .. shape, frame, {
-			parent = yard.folder,
-			scale = scale,
-			shadow = false,
-			colour = paint(PAPER, thing),
-		}),
 		ctx.World.Kit:Put("toon/home_roof_" .. shape, frame, {
 			parent = yard.folder,
 			scale = scale,
@@ -112,7 +130,27 @@ function Inside:_open(slot: string, piece: any)
 			{ parent = yard.folder, scale = scale, shadow = false }
 		),
 		ctx.World.Kit:Put("toon/home_floor_" .. shape, frame, { parent = yard.folder, scale = scale }),
+		ctx.World.Kit:Put(
+			"toon/home_comfort_" .. shape,
+			frame,
+			{ parent = yard.folder, scale = scale, shadow = false }
+		),
 	}
+	self.walls = {}
+	for _, turn in Rooms.walls(shape) do
+		local at = frame * CFrame.Angles(0, math.rad(turn), 0)
+		local wall: any = { turn = turn, seen = 1, things = {} }
+		for index, name in { "toon/home_wall_", "toon/home_coat_" } do
+			wall.things[index] = ctx.World.Kit:Put(name .. shape, at, {
+				parent = yard.folder,
+				scale = scale,
+				shadow = false,
+				colour = paint(if index == 1 then PAPER else COAT, thing),
+			})
+		end
+		table.insert(self.walls, wall)
+	end
+	self:_cut(math.huge)
 	if thing.id == "made_cake" then
 		table.insert(
 			self.kit,
@@ -144,6 +182,22 @@ function Inside:_open(slot: string, piece: any)
 	ctx.Stage.Sound:Play("whoosh", { pitch = 0.8, volume = 0.5, at = frame.Position })
 end
 
+-- The walls between the eye and the room are gone, the others stand: as with a doll's house one walks around.
+function Inside:_cut(dt: number)
+	local eye, half = workspace.CurrentCamera.CFrame.Position, Stack.ROOMS[self.size + 1][1] / 2
+	for _, wall in self.walls do
+		local want = if Rooms.before(self.frame, wall.turn, half, eye) then 0 else 1
+		wall.seen += math.clamp(want - wall.seen, -dt * 6, dt * 6)
+		for _, thing in wall.things do
+			for _, part in thing:GetDescendants() do -- its meshes may have arrived only now
+				if part:IsA("BasePart") then
+					part.LocalTransparencyModifier = 1 - wall.seen
+				end
+			end
+		end
+	end
+end
+
 function Inside:_close()
 	local piece = self.piece
 	if not self.slot then
@@ -152,6 +206,12 @@ function Inside:_close()
 	for _, one in self.kit do
 		self.ctx.World.Kit:Drop(one)
 	end
+	for _, wall in self.walls do
+		for _, one in wall.things do
+			self.ctx.World.Kit:Drop(one)
+		end
+	end
+	self.walls = {}
 	for _, floor in self.floors do
 		floor:Destroy()
 	end
@@ -379,6 +439,7 @@ function Inside:Step(dt: number)
 				veil(one, true)
 			end
 		end
+		self:_cut(dt)
 		if self.here then
 			local me = yard.me()
 			if not me or select(2, yard:_tall()) > Rooms.guest(self.size) or self:_out(me) then
@@ -389,6 +450,12 @@ function Inside:Step(dt: number)
 		else
 			for _, one in self.kit do
 				one:PivotTo(self:_frame(self.piece))
+			end
+			for _, wall in self.walls do
+				local at = self:_frame(self.piece) * CFrame.Angles(0, math.rad(wall.turn), 0)
+				for _, one in wall.things do
+					one:PivotTo(at)
+				end
 			end
 			self.lamp.CFrame = self:_frame(self.piece)
 				* CFrame.new(0, 0.67 * Stack.ROOMS[self.size + 1][1], 0)

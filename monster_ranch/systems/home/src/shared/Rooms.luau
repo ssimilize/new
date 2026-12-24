@@ -5,6 +5,7 @@
 		Rooms.list(pieces) -> { slot }                at most 24, the largest first: what one can go into just now
 		Rooms.seams(pieces) -> { { a, b, way = "beside" | "above" | "tunnel" } }     b lies above a; at most 6 a room
 		Rooms.house(pieces, slot) -> { slot }         this room and all one can walk to from it: a mansion
+		Rooms.walls(shape) -> { turn }        Rooms.before(frame, turn, half, eye) -> boolean      the pieces of its wall; this one hides the room
 		Rooms.shape(id) -> "square" | "round"         Rooms.guest(size of the shell) -> size that fits through its door
 		Rooms.world(frame, shape, size, solids?, mine?, ways?) -> world for Mount:World     Rooms.left(frame, size, at) -> boolean
 		Rooms.heart(pieces, slot) -> slot | nil       what decides what kind of room it is
@@ -132,6 +133,17 @@ function Rooms.shape(id: string): string
 		end
 	end
 	return "round"
+end
+
+-- The pieces of its wall, by where they look (degrees from +z).
+function Rooms.walls(shape: string): { number }
+	return if shape == "square" then { 0, 90, 180, 270 } else { 0, 45, 90, 135, 180, 225, 270, 315 }
+end
+
+-- Does this piece stand between the eye and the room? `half` = half the room.
+function Rooms.before(frame: CFrame, turn: number, half: number, eye: Vector3): boolean
+	local out = (frame * CFrame.Angles(0, math.rad(turn), 0)):VectorToWorldSpace(Vector3.zAxis)
+	return (eye - frame.Position):Dot(out) > half * 0.92
 end
 
 -- Who fits through the door: one size smaller than the house.

@@ -455,10 +455,10 @@ Kit["toon/home_seed"] = function(make)
 	return toon(make, pot, soft, { unit = 3, line = 0.08 })
 end
 
--- A house from inside, 20 studs across and 15 high: a lining whose faces all look inwards, so whatever wall is nearer to the
--- camera than the room is not drawn, and one looks in over it as into a doll's house. The way out is at +z.
--- Three recipes: the walls (white: every land has its own wallpaper), the roof from below with its beams (white: painted like the roof
--- one knows from outside), and what is the same everywhere: floor, skirting, windows, door and what is left of the wall outside.
+-- A house opened, 20 studs across and 15 high: a doll's house. The way out is at +z. The walls are pieces (Rooms.walls): paper inside, the
+-- coat of the house outside, as thick as wood; the client takes away those that stand between room and camera (Rooms.before). The roof is
+-- seen from below, with its beams, and only its far half (its faces look inwards). The same everywhere: floor, skirting, windows, door, what is
+-- left of the wall in front, and four things that hang.
 for shape, square in { square = true, round = false } do
 	local WALL, HIGH = 10, 15
 	local function on(turn: number): number -- how far the wall is in this direction
@@ -469,26 +469,129 @@ for shape, square in { square = true, round = false } do
 		into:Add(thing:Turn(0, turn + 180, 0), math.sin(a) * far, y, math.cos(a) * far)
 	end
 
-	Kit["toon/home_walls_" .. shape] = function(make)
+	-- One piece of the wall at +z: a side of the square one, an eighth of the round one (Rooms.walls). Flat pieces: { x, z, turn, wide }.
+	local flat: { { number } } = {}
+	if square then
+		flat[1] = { 0, 0, 0, 2 * WALL }
+	else
+		for index = -1, 1 do
+			local a = math.rad(index * 15)
+			flat[index + 2] = {
+				math.sin(a) * WALL,
+				math.cos(a) * WALL - WALL,
+				index * 15,
+				2 * WALL * math.tan(math.rad(7.5)),
+			}
+		end
+	end
+
+	-- The wallpaper with its wide stripes (white: every land has its own).
+	Kit["toon/home_wall_" .. shape] = function(make)
 		local Shape = make.Shape
-		local wall = if square
-			then Shape.lathe(
-				{ { WALL * 1.4142, HIGH }, { WALL * 1.4142, 0 } },
-				{ sides = 4, open = true, colour = 0xFFFFFF, soft = 0 }
-			):Turn(0, 45, 0)
-			else Shape.lathe(
-				{ { WALL, HIGH }, { WALL, 0 } },
-				{ sides = 24, open = true, colour = 0xFFFFFF }
+		local wall = Shape.new()
+		for _, one in flat do
+			wall:Add(
+				Shape.box(V(one[4], HIGH, 0.1), { colour = 0xFFFFFF }):Turn(0, one[3], 0),
+				one[1],
+				HIGH / 2,
+				WALL + one[2] - 0.05
 			)
+		end
 		wall:Fine(6)
-		wall:Split(function(x, _, z) -- wide stripes of wallpaper
-			local along = if square
-				then (if math.abs(x) > math.abs(z) then z else x)
-				else math.atan2(x, z) * WALL
-			return math.sin(along * math.pi / 2)
+		wall:Split(function(x, _, z)
+			return math.sin((if square then x else math.atan2(x, z) * WALL) * math.pi / 2)
 		end, 0xEADDF2)
-		wall:Flip()
 		return { make.Craft.piece(wall, "SmoothPlastic") }
+	end
+
+	-- What the house has on outside (white, painted like the house): as thick as a doll's house is, with a light edge where it is cut.
+	Kit["toon/home_coat_" .. shape] = function(make)
+		local Shape = make.Shape
+		local coat, cut = Shape.new(), Shape.new()
+		local thick, more = 1.1, if square then 1.1 else 0
+		for _, one in flat do
+			local a = math.rad(one[3])
+			local x, z = one[1] + math.sin(a) * thick / 2, WALL + one[2] + math.cos(a) * thick / 2
+			local wide = one[4] * (1 + thick / WALL) + (if square then 0 else 0.04)
+			coat:Add(
+				Shape.box(V(wide, HIGH - 0.3, thick), { colour = 0xFFFFFF }):Turn(0, one[3], 0),
+				x,
+				(HIGH - 0.3) / 2,
+				z
+			)
+			cut:Add(Shape.box(V(wide, 0.3, thick), { colour = CREAM }):Turn(0, one[3], 0), x, HIGH - 0.15, z)
+		end
+		for _, side in { -1, 1 } do -- the two ends
+			local one = if square then flat[1] elseif side < 0 then flat[1] else flat[3]
+			local a = math.rad(if square then 0 else side * 22.5)
+			local far = WALL / (if square then 1 else math.cos(math.rad(7.5))) + thick / 2
+			local x = if square then side * (one[4] / 2 + more / 2) else math.sin(a) * far
+			local z = if square then WALL + thick / 2 else math.cos(a) * far
+			cut:Add(
+				Shape.box(V(if square then more else 0.3, HIGH, thick + 0.06), { colour = CREAM })
+					:Turn(0, math.deg(a), 0),
+				x,
+				HIGH / 2,
+				z
+			)
+		end
+		return { make.Craft.piece(coat, "SmoothPlastic"), make.Craft.piece(cut, "SmoothPlastic") }
+	end
+
+	-- What comes with every house: a cord and a shade for the lamp, a shelf with three cups, her own picture, a scarf on a hook. All of it hangs,
+	-- so it is in nobody's way.
+	Kit["toon/home_comfort_" .. shape] = function(make)
+		local Shape = make.Shape
+		local all = Shape.new()
+		local function hung(thing: any, turn: number, along: number, y: number, off: number)
+			local a = math.rad(turn)
+			local far = WALL * (if square then 1 else 0.985) - off
+			if square then
+				all:Add(
+					thing:Turn(0, turn + 180, 0),
+					math.sin(a) * far + math.cos(a) * along,
+					y,
+					math.cos(a) * far - math.sin(a) * along
+				)
+			else
+				a += along / WALL
+				all:Add(thing:Turn(0, math.deg(a) + 180, 0), math.sin(a) * far, y, math.cos(a) * far)
+			end
+		end
+		all:Add(Shape.box(V(0.16, 5, 0.16), { colour = BARK }), 0, 17, 0)
+		all:Add(open(Shape, { { 2.1, 0 }, { 1.7, 0.9 }, { 0.5, 1.6 } }, GOLD, 14), 0, 13.6, 0)
+		local shelf = Shape.box(V(4.4, 0.35, 1.5), { round = 0.1, steps = 1, colour = 0xC98A4B })
+		for index, colour in { RED, BLUE, GOLD } do
+			shelf:Add(
+				open(Shape, { { 0.36, 0 }, { 0.44, 0.7 }, { 0.42, 0.8 } }, colour, 10),
+				(index - 2) * 1.25,
+				0.17,
+				0
+			)
+		end
+		hung(shelf, 180, -6.3, 8.6, 0.8)
+		local picture = Bits.disc(Shape, 3.6, 4, 0xC98A4B, 20)
+		picture:Add(Bits.disc(Shape, 2.9, 3.3, CREAM, 20), 0, 0, 0.08)
+		picture:Add(Bits.disc(Shape, 1.2, 1, PINK, 14), 0, -0.45, 0.14)
+		for index = -1, 1 do
+			picture:Add(
+				Bits.disc(Shape, 0.5, 0.62, PINK, 10),
+				index * 0.62,
+				0.5 - 0.18 * math.abs(index),
+				0.14
+			)
+		end
+		hung(picture, 180, 6.3, 9.4, 0.12)
+		local scarf = Shape.box(V(0.9, 0.3, 0.5), { round = 0.1, steps = 1, colour = BARK })
+		scarf:Add(Shape.box(V(0.7, 3.4, 0.3), { round = 0.12, steps = 1, colour = RED }), -0.24, -1.8, 0.1)
+		scarf:Add(
+			Shape.box(V(0.7, 2.6, 0.3), { round = 0.12, steps = 1, colour = 0xD9434A }),
+			0.3,
+			-1.4,
+			0.22
+		)
+		hung(scarf, 90, 6.2, 9.6, 0.3)
+		return { make.Craft.piece(all, "SmoothPlastic") }
 	end
 
 	-- Reaches out over the walls, so that from any side the far half of the roof stands behind the room.
@@ -580,6 +683,9 @@ for shape, square in { square = true, round = false } do
 		-- The door: daylight in a round frame.
 		hang(frames, Bits.disc(Shape, 7.6, 13.4, 0xC98A4B, 24), 0, 4.2, 0.05)
 		hang(light, Bits.disc(Shape, 6.2, 12, 0xFFF6CF, 24, 0xFFE08A), 0, 4.2, 0.12)
+		-- In it the one for a kitten.
+		hang(frames, Bits.disc(Shape, 2.6, 4.4, 0xC98A4B, 18), 0, 1.4, 0.16)
+		hang(light, Bits.disc(Shape, 1.9, 3.6, 0xFFFDF0, 18, 0xFFF1C0), 0, 1.4, 0.2)
 		return {
 			make.Craft.piece(skirt, "SmoothPlastic"),
 			make.Craft.piece(sill, "SmoothPlastic"),
