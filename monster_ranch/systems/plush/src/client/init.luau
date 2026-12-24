@@ -19,6 +19,7 @@ local Pull = require(Shared.Pull)
 local Cord = require(script.Cord)
 local Pals = require(script.Pals)
 local Rides = require(script.Rides)
+local Swap = require(script.Swap)
 local Lining = require(script.Lining)
 local Seek = require(script.Seek)
 local Wave = require(script.Wave)
@@ -41,7 +42,8 @@ local places: { [string]: Vector3 } = {}
 local mine: any = nil -- { id, state (Pull), full }
 local offer: any = nil -- { id, stop }
 local ride: any = nil
-local duck: any = nil -- { id, body, at }
+local duck: any = nil -- { id, body, at, own = the swaps that hide the land's }
+local lies: { [string]: any } = {} -- [cord] = swaps
 local dark = false
 local wave: any = nil
 local seek: any = nil
@@ -260,6 +262,35 @@ local function offers(at: Vector3, size: number)
 	end
 end
 
+-- Land has the cords of the footprint lying there as things; while mine hangs in the same place, one does not see them.
+local LIES = {
+	["plush/cord_thread"] = true,
+	["plush/cord_lace"] = true,
+	["plush/cord_ring"] = true,
+	["plush/rope"] = true,
+	["plush/rope_end"] = true,
+}
+local function hide(row: any)
+	if string.sub(row.id, 1, 6) ~= "print_" then
+		return
+	end
+	local list = lies[row.id]
+	if not drawn[row.id] then
+		for _, swap in list or {} do
+			swap:Destroy()
+		end
+		lies[row.id] = nil
+		return
+	end
+	if not list then
+		list = Swap.near(ctx, LIES, row.x, row.z, 12)
+		lies[row.id] = list
+	end
+	for _, swap in list do
+		swap:Set(true)
+	end
+end
+
 local function look(at: Vector3, size: number)
 	for _, row in Config.Cords do
 		local near = (hook(row) - at).Magnitude < SEEN
@@ -269,6 +300,7 @@ local function look(at: Vector3, size: number)
 			drawn[row.id]:Destroy()
 			drawn[row.id] = nil
 		end
+		hide(row)
 	end
 	local rope = hook(TUG)
 	if (rope - at).Magnitude < SEEN then
@@ -308,17 +340,31 @@ local function cords(dt: number)
 end
 
 -- It waddles behind me on its string for the rest of the day.
+local DUCK = { ["plush/duck"] = true, ["plush/string"] = true }
+local function home()
+	ctx.World.Kit:Drop(duck.body)
+	for _, swap in duck.own do
+		swap:Destroy()
+	end
+	duck = nil
+end
+
 local function follow(dt: number, at: Vector3, size: number)
 	local id = ctx.Store:Get("session.Plush.duck") or nil
 	if duck and duck.id ~= id then
-		ctx.World.Kit:Drop(duck.body)
-		duck = nil
+		home()
 	end
 	if not id then
 		return
 	elseif not duck then
 		duck = { id = id, at = hook(Config.ById[id]), t = 0 }
+		-- The one of the land has got up: its place is empty until it is sent home.
+		local row = Config.ById[id]
+		duck.own = Swap.near(ctx, DUCK, row.x, row.z, 8)
 		duck.body = ctx.World.Kit:Put("plush/duck", CFrame.new(duck.at), { scale = 0.35 })
+	end
+	for _, swap in duck.own do
+		swap:Set(true)
 	end
 	local away = (at - duck.at) * Vector3.new(1, 0, 1)
 	local gap = 5 + Config.WIDE[size + 1]
@@ -427,6 +473,12 @@ local function clear()
 	for id, cord in drawn do
 		cord:Destroy()
 		drawn[id] = nil
+	end
+	for id, list in lies do
+		for _, swap in list do
+			swap:Destroy()
+		end
+		lies[id] = nil
 	end
 	wave:Destroy()
 	seek:Destroy()
@@ -558,8 +610,7 @@ function Plush.Init(context)
 			ride = nil
 		end
 		if duck then
-			ctx.World.Kit:Drop(duck.body)
-			duck = nil
+			home()
 		end
 		clear()
 	end)

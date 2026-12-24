@@ -1,10 +1,10 @@
 --[[
-	Cord: one cord as one sees it: a soft band from its hook, with a pompom at the end that says "pull me". Loose it swings a little; in a mouth it
+	Cord: one cord as one sees it: a soft band from its hook, with a ring of wood at the end, a thick knot at the thick ones. Loose it swings a little; in a mouth it
 	hangs through until it is taut.
 
 	  Cord.new(ctx, row, hook: Vector3) -> cord
 	  cord:Step(dt, out, mouth: Vector3?, tight)      out = 0..1 of its way; mouth = where it is held; tight = 0..1
-	  cord:Snap()                                      let go: the pompom whips back and swings
+	  cord:Snap()                                      let go: the end whips back and swings
 	  cord:Wiggle()                                    it cannot keep still: take me
 	  cord:End() -> Vector3                            where one takes it
 	  cord:Destroy()
@@ -34,8 +34,17 @@ function Cord.new(ctx: any, row: any, hook: Vector3): any
 	local bin = Bin.new()
 	-- What needs somebody strong is thick: one sees it before one tries.
 	local thick = 0.35 + math.sqrt(row.need) * 0.45
-	local knob =
-		bin:Add(ball(1 + thick * 1.6, if row.need < 1 then CREAM elseif row.need < 3 then RED else BLUE))
+	local knob = bin:Add(ball(0.4, RED))
+	knob.Transparency = 1
+	local what, scale = "plush/cord_ring", 0.5 + thick * 0.35
+	if row.need >= 3 then
+		what, scale = "plush/rope_end", 0.35 + thick * 0.22
+	end
+	local Kit = ctx.World.Kit
+	local tip = Kit:Put(what, CFrame.new(hook), { scale = scale })
+	bin:Add(function()
+		Kit:Drop(tip)
+	end)
 	local base = bin:Add(ball(0.4, RED))
 	base.Transparency = 1
 	base.Position, knob.Position = hook, hook - Vector3.new(0, 2, 0)
@@ -48,7 +57,7 @@ function Cord.new(ctx: any, row: any, hook: Vector3): any
 	band.Width0, band.Width1 = thick, thick
 	band.FaceCamera = true
 	band.Segments = 14
-	band.Color = ColorSequence.new(RED)
+	band.Color = ColorSequence.new(if row.need < 1 then CREAM elseif row.need < 3 then BLUE else RED)
 	band.LightInfluence = 1
 	band.Parent = base
 	base.Parent, knob.Parent = workspace, workspace
@@ -58,6 +67,8 @@ function Cord.new(ctx: any, row: any, hook: Vector3): any
 		_band = band,
 		_base = base,
 		_knob = knob,
+		_tip = tip,
+		_turn = hook.Z % 6.28,
 		_t = hook.X % 7,
 		_wild = 0,
 		_at = knob.Position,
@@ -109,6 +120,14 @@ function Cord:Step(dt: number, out: number, mouth: Vector3?, tight: number)
 	-- Taut it trembles.
 	if tight > 0.9 then
 		self._knob.Position += Vector3.new(0, math.sin(self._t * 60) * 0.08 * out, 0)
+	end
+	-- Loose it hangs down; pulled it points along the cord.
+	local at = self._knob.Position
+	if mouth and far > 1 then
+		self._tip:PivotTo(CFrame.lookAt(at, hook) * CFrame.Angles(math.pi / 2, 0, 0))
+	else
+		local lean = math.sin(self._t * 1.4) * (0.08 + self._wild * 0.6)
+		self._tip:PivotTo(CFrame.new(at) * CFrame.Angles(lean, self._turn, lean * 0.6))
 	end
 end
 

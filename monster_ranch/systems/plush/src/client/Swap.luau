@@ -2,16 +2,32 @@
 	Swap: takes a thing of the land out of sight for a moment and puts another in its place: her shut eyes for open ones, the shadow for the rabbit.
 
 	  Swap.new(ctx, recipe, other?, options?) -> swap      recipe = a thing of Plush Hills (the first of its kind); other = what stands there instead
+	  Swap.near(ctx, { [recipe] = true }, x, z, far) -> swaps      all of these within far studs of a place of the page, with what hangs on them
 	  swap:Set(on)                      call it as often as you like: the land may take its thing down and put it up again
 	  swap:Row() -> row | nil           swap:Other() -> instance | nil
 	  swap:Destroy()
 ]]
+
+local Config = require(game:GetService("ReplicatedStorage").Systems.Plush.Config)
 
 local Swap = {}
 Swap.__index = Swap
 
 function Swap.new(ctx: any, recipe: string, other: string?, options: any?): any
 	return setmetatable({ ctx = ctx, recipe = recipe, other = other, options = options or {} }, Swap)
+end
+
+function Swap.near(ctx: any, recipes: { [string]: boolean }, x: number, z: number, far: number): { any }
+	local list = {}
+	local wx, wz = Config.at(x, z) -- a row of the land knows its place in the world; what hangs on another has the place of that one
+	for _, row in ctx:Get("Land"):Rows("plush") do
+		if recipes[row.recipe] and (row.x - wx) ^ 2 + (row.z - wz) ^ 2 < far * far then
+			local swap = Swap.new(ctx, row.recipe)
+			swap.row = row
+			table.insert(list, swap)
+		end
+	end
+	return list
 end
 
 function Swap:Row(): any

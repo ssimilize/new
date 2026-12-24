@@ -10,7 +10,10 @@ further the larger he was. Every bell rope and washing line is a slingshot; no g
 | What | Where in the code | What it asks |
 |---|---|---|
 | 20 cords | rows in `shared/Config`, rules in `shared/Pull` | zip: a house one yard, a hill all of it. Sock: ten bodies' worth. Thread: only a kitten, else it slips |
-| the footprint | `shared/Print` | kitten, horse and house together; friends who stand there take their cord by themselves |
+| the footprint | `story` | our three cords there only ring; kitten, horse and house together are the story's |
+| hide and seek | `shared/Seek`, `server/Hunt` | the rabbit under the quilt wakes and looks: sit still behind something, or be found and laugh |
+| the lining | `shared/Lining` | under the zip: pockets, lint, a knot at the end that opens her chin. Only for kittens; whoever grows bursts out |
+| three pals | `shared/Pals` | the sheep in the tower shakes herself, the bear hugs who sits still, the turning mobile lifts one onto its cloud |
 | the toe | `shared/Kick` | rub, it curls, every size gets another kick, a hill a hug |
 | the washer | `shared/Wash` | seven rounds, hold on at the jerk of each; every one held throws further. Out at the back, plush |
 | the giggle | `shared/Giggle`, `client/Wave` | every four minutes, and after each kick, one wave from feet to pillow: it throws whoever is small |
@@ -24,7 +27,11 @@ A new cord is a row. What it does at its end is a function of the name `does` in
 - The washer wets by `mount`'s own bath: she is put into the drum at height 0. If `mount` gets a call for it, that line changes.
 - The giggle is a top of `land` (`RegisterTop`), like a Hill that lies there: no `Land:Lift` is needed. Terrain cannot move, so a roll of quilt runs along.
 - The toe needs no button. Whoever rides about under it tickles.
+- Her whisker starts a small round of hide and seek at any time. The round of the week laughs first, and that wave carries everybody to her face.
+- Sitting still behind a thing for 40 s makes one giggle once; after 65 s one is found anyway. So nobody wins by going to make tea.
+- Footprint and sewing belong to `story`. What this land once had of the footprint is gone.
+- The sheep of the tower goes by the clock, the same for everybody: she looks for 1.8 s, then shakes for 3. What is of plush sticks to her.
 
 ## Not there yet
-The leash (asked of `mount`; until then the cord slips from whoever runs too far), the zip that really opens, the lining under the zip, three friends on each other's backs, the
-mobile as a crane, the bear's arms, underbed, hide and seek once a week, ways 6, 11, 12. Nothing has been seen in the game.
+Cords, rope and ducks drawn from `land`'s recipes, the slider of the zip that moves, way 11 (carried off). Nothing has been seen in the game, no
+picture either; the server and client specs have not been green yet.
