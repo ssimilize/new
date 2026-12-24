@@ -3,6 +3,7 @@
 	this file knows who is there with what body, tells everybody, and thanks.
 
 	Save      egg = { [key] = day }: when she found the lost egg under it, helped = { [key] = n }, friends = { [land] = true }, owed = { { line, stuff } }: cubs whose hands were full, three at most
+	          art = { w1..w6 = kind }: her drawings in the pictures of Blot's Hollow, which have their colours since then; hung = how many ever
 	Global    next = unix of the gong, coming = key it will wake,
 	          awake = false | what Event.new says (`see`) and hands = { [u<id>] = true }: who pulls just now
 	          hollow = false | { key, till }: the door in its flank is open; shut five seconds before the next one wakes
@@ -52,7 +53,7 @@ local Hills = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { helped = {}, friends = {}, owed = {}, egg = {}, wonders = {} }
+			return { helped = {}, friends = {}, owed = {}, egg = {}, wonders = {}, art = {}, hung = 0 }
 		end,
 	},
 }
@@ -286,6 +287,7 @@ local function out(player: any)
 	local x, z = Hollow.outside(row)
 	local _, _, turn = Hollow.door(row)
 	Mount:Put(player, x, Land:Height(x, z), z, "hollow", turn + math.pi)
+	ctx.Net:FireAll("Fact", { what = "sneeze", key = row.key, user = player.UserId })
 end
 
 local function shut()
@@ -742,6 +744,14 @@ function Hills.Init(context)
 	ctx.Net:Handle("Draw", function(player, args)
 		local row = Config.ByKey[ctx:Session(player).hollow]
 		if row and Hollow.DENS[row.key] == Sketch then
+			-- Only one can follow her: the one before it has found a picture to live in, for good (client/Blot).
+			if drew[player] then
+				local save = ctx:Section(player)
+				local wall = "w" .. save.hung % 6 + 1
+				save.art[wall], save.hung = drew[player], save.hung + 1
+				ctx:Dirty(player, "art", wall)
+				ctx:Dirty(player, "hung")
+			end
 			drew[player] = args.kind
 		end
 		return {}

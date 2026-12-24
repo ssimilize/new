@@ -3,7 +3,7 @@
 
 		Doodle.new(ctx, kind, at, now) -> doodle     at = CFrame: lying there on the page; it stands up by itself
 		doodle:Follow(now, dt, to, ground)           to = whoever it goes after, ground(x, z) -> y
-		doodle:Jump(now, into, done)                 one leap into a picture (CFrame), where it stays; done() when it is there
+		doodle:Jump(now, into, done?)                one leap into a picture (CFrame), where it stays; done() when it is there
 		doodle:Step(now)                             for one that has jumped
 		doodle:Away()                                it runs, as ink does
 		doodle.at                                    where it is
@@ -55,7 +55,7 @@ function Doodle:Follow(now: number, dt: number, to: Vector3, ground: (number, nu
 	)
 end
 
-function Doodle:Jump(now: number, into: CFrame, done: () -> ())
+function Doodle:Jump(now: number, into: CFrame, done: (() -> ())?)
 	self.from, self.into, self.leapt, self.done = C(self.at) * A(0, self.yaw, 0), into, now, done
 end
 

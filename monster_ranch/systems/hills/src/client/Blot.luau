@@ -6,7 +6,7 @@
 		den:Destroy()
 
 	- Through the ink, and my paws draw. What I have run round gets up and comes with me; the one before it runs to the wall, jumps into a
-	  picture, and that one has its colours from then on. Whoever is with me when I leave comes along (server: global.Hills.drawn).
+	  picture, and that one has its colours from then on, also tomorrow (profile.Hills.art). Whoever is with me when I leave comes along (server: global.Hills.drawn).
 	- He paints himself, and when somebody comes he turns the canvas round, quickly: a lion. Whoever stands still beside it for a while is
 	  painted in.
 ]]
@@ -29,6 +29,11 @@ local WET, DRY = Color3.fromRGB(58, 18, 122), Color3.fromRGB(33, 24, 51)
 local MOONS = { { -22, 4 }, { 20, 8 }, { 24, -20 }, { -15, -16 } }
 local STILL = 3.5 -- seconds of patience
 
+-- Where in its picture a drawing lives.
+local function spot(at: CFrame, n: number): CFrame
+	return at * C(if n % 2 == 0 then -9 else 9, 0.5, 3.4)
+end
+
 function Blot.new(cave: any): any
 	local ctx, frame = cave.ctx, cave.frame
 	local self = setmetatable({
@@ -42,11 +47,12 @@ function Blot.new(cave: any): any
 		ink = 0,
 		walls = {},
 		done = 0,
-		inside = {},
 		moons = {},
 		turn = math.pi,
 		calm = 0,
 	}, Blot)
+	local art = ctx.Store:Get("profile.Hills.art") or {}
+	self.done = ctx.Store:Get("profile.Hills.hung") or 0
 	local function put(name: string, at: CFrame, options: any?): any
 		return cave:_put("sketch/" .. name, at, options)
 	end
@@ -59,7 +65,18 @@ function Blot.new(cave: any): any
 	self.arm = put("arm", AWAY)
 	for n = 1, 6 do
 		local at = Sketch.panel(n)
-		self.walls[n] = { at = at, off = put("wall" .. n, at), on = put("wall" .. n .. "_on", AWAY) }
+		-- What she has drawn here before lives there still.
+		local lives = art["w" .. n]
+		self.walls[n] = {
+			at = at,
+			off = put("wall" .. n, if lives then AWAY else at),
+			on = put("wall" .. n .. "_on", if lives then at else AWAY),
+		}
+		if lives then
+			local home = frame * spot(at, n)
+			self.walls[n].pet = Doodle.new(ctx, lives, home, 0)
+			self.walls[n].pet:Jump(-9, home)
+		end
 	end
 	for _, row in Sketch.Crumbs do
 		cave:_put(
@@ -108,20 +125,23 @@ function Blot:_rises(now: number, loop: any)
 	end)
 	if not before then
 		return
-	elseif self.done >= #self.walls then
-		before:Away()
-		return
 	end
+	-- As the server counts it: one picture after the other, and when all are full the oldest makes room.
+	local n = self.done % #self.walls + 1
 	self.done += 1
-	local wall, last = self.walls[self.done], self.done == #self.walls
-	table.insert(self.inside, before)
-	before:Jump(now, self.frame * wall.at * C(if self.done % 2 == 0 then -9 else 9, 0.5, 3.4), function()
+	local wall, last = self.walls[n], self.done == #self.walls
+	local old = wall.pet
+	wall.pet = before
+	before:Jump(now, self.frame * spot(wall.at, n), function()
+		if old then
+			old:Away()
+		end
 		wall.off:PivotTo(AWAY)
 		wall.on:PivotTo(self.frame * wall.at)
 		wall.since = self.now
 		local middle = (self.frame * wall.at * C(0, 14, 3)).Position
 		Stage.Fx:Burst(if last then "confetti" else "paint", middle, { size = 5 })
-		Stage.Sound:Note(self.done, { volume = 0.6 })
+		Stage.Sound:Note(n, { volume = 0.6 })
 		if last then
 			self.cave.lit = self.now
 			Stage.Sound:Voice(self.cave.row.line, "happy", { kg = 6000, volume = 0.8 })
@@ -236,10 +256,10 @@ function Blot:Step(now: number, at: Vector3)
 			return self.frame.Y + Sketch.height(p.X, p.Z)
 		end)
 	end
-	for _, one in self.inside do
-		one:Step(now)
-	end
 	for _, wall in self.walls do
+		if wall.pet then
+			wall.pet:Step(now)
+		end
 		local s = now - (wall.since or -9)
 		if s < 1.5 then -- so glad to have colours
 			wall.on:PivotTo(self.frame * wall.at * A(0, 0, 0.05 * math.exp(-s * 3) * sin(s * 22)))
@@ -249,23 +269,25 @@ function Blot:Step(now: number, at: Vector3)
 		moon.thing:PivotTo(
 			self.frame * C(moon.at) * A(0, 0.5 * sin(now * 0.4 + i), 0.08 * sin(now * 0.9 + i * 2))
 		)
-		moon.lamp.Brightness = 0.75 + 0.1 * sin(now * 1.3 + i) + 0.08 * self.done
+		moon.lamp.Brightness = 0.75 + 0.1 * sin(now * 1.3 + i) + 0.08 * math.min(6, self.done)
 	end
-	self.sun.Brightness = 3 + 0.35 * self.done
+	self.sun.Brightness = 3 + 0.35 * math.min(6, self.done)
 end
 
 function Blot:Destroy()
 	if self.pal then
 		self.pal:Destroy()
 	end
-	for _, one in self.inside do
-		one:Destroy()
+	for _, wall in self.walls do
+		if wall.pet then
+			wall.pet:Destroy()
+		end
 	end
 	for _, part in self.own do
 		part:Destroy()
 	end
 	table.clear(self.own)
-	table.clear(self.inside)
+	table.clear(self.walls)
 	self.pal = nil
 end
 

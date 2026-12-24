@@ -8,6 +8,8 @@
 	- Overhead ducks swim, and have no idea. Their feet work hard.
 	- Four clams hold a bubble each. Whoever steps in is carried up; it bursts beside a shelf, and on the shelf somebody sleeps in a cup. Woken
 	  they sing, each its own note. When all four sing, the whale at the bottom of the deep opens an eye.
+	- A shoal lives in the middle. It comes to whoever stands there and swims round her; when all four sing, it is a heart.
+	- The tea pot in the sand takes itself for a whale and blows. Who lands on it is thrown, and it blows a lot.
 	- The round window is kept clean by Pip, who lives in a tea cup himself. Whoever lands on it from above rings it like a bell.
 ]]
 
@@ -31,6 +33,7 @@ local BEAT = 0.55
 local LIFT, WAIT, GROW = 9, 0.35, 1.8 -- a bubble: studs a second, seconds until it leaves, seconds until the next one is as large
 local CUP = 0.85
 local WHALE = C(GLASS.x - 2, 10 - GLASS.deep, GLASS.z)
+local FISH, SHOAL = 24, Vector3.new(3, 12, 8) -- how many, and round what they swim
 local FACE = C(13, 11.6, -2) * A(0, 0, -0.38) -- where her eye is, on the skin of Kit/deep's whale
 
 function Burble.new(cave: any): any
@@ -47,6 +50,7 @@ function Burble.new(cave: any): any
 		rays = {},
 		drift = {},
 		kelp = {},
+		shoal = {},
 		peek = -99,
 		beat = 0,
 		air = 0,
@@ -142,6 +146,10 @@ function Burble.new(cave: any): any
 	end
 	for i = 1, 7 do
 		self.drift[i] = put("medusa", AWAY, { scale = 0.8 + i % 3 * 0.35 })
+	end
+	for i = 1, FISH do
+		self.shoal[i] =
+			{ thing = put("fish" .. i % 3 + 1, AWAY, { scale = 0.85 + i % 4 * 0.14 }), at = SHOAL, yaw = 0 }
 	end
 	self.pip = {
 		body = alive("crab", AWAY),
@@ -315,6 +323,60 @@ function Burble:_pip(now: number, dt: number, at: Vector3)
 	)
 end
 
+function Burble:_swim(now: number, dt: number, at: Vector3)
+	local near = at.Y < 16
+		and (at.X - SHOAL.X) ^ 2 + (at.Z - SHOAL.Z) ^ 2 < (if self.curious then 20 else 13) ^ 2
+	if near and not self.curious then
+		self.ctx.Stage.Sound:Play("bubble", { at = self.frame * SHOAL, pitch = 1.6, volume = 0.4 })
+	end
+	self.curious = near
+	for i, one in self.shoal do
+		local a = i / FISH * 2 * math.pi
+		local want
+		if self.full then -- a heart over the window, and it turns
+			a += now * 0.35
+			local x = 9 * sin(a) ^ 3
+			local y = (13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a)) * 0.56
+			local turn = 0.5 * sin(now * 0.4)
+			want = Vector3.new(GLASS.x + x * cos(turn), 21 + y, GLASS.z + x * sin(turn))
+		elseif near then
+			a += now * 1.5
+			local far = 5 + i % 3 * 1.6
+			want = at + Vector3.new(cos(a) * far, 2 + i % 5 * 1.3 + sin(now * 2 + i), sin(a) * far)
+		else
+			a += now * 0.42
+			local far = 9.5 + 3 * sin(a * 3 - now * 0.3)
+			want = SHOAL + Vector3.new(cos(a) * far, 2.6 * sin(a * 2 + now * 0.5) + i % 3 * 0.9, sin(a) * far)
+		end
+		local way = (want - one.at) * math.min(1, dt * (2.6 + i % 3 * 0.7))
+		one.at += way
+		if way.X * way.X + way.Z * way.Z > 1e-5 then
+			local look = math.atan2(way.X, way.Z)
+			one.yaw += ((look - one.yaw + math.pi) % (2 * math.pi) - math.pi) * math.min(1, dt * 9)
+		end
+		one.thing:PivotTo(self.frame * C(one.at) * A(0, one.yaw + 0.22 * sin(now * 13 + i * 2), 0))
+	end
+end
+
+function Burble:_blow(now: number)
+	local Stage = self.ctx.Stage
+	if not self.pot then
+		for _, sock in self.cave.socks do
+			self.pot = if sock.t.thing then sock else self.pot
+		end
+	end
+	local pot = self.pot
+	local hit = now - pot.hit < 0.1
+	if now > (self.puff or 0) or hit and self.puffed ~= pot.hit then
+		self.puff, self.puffed = now + 1.6 + sin(now) * 0.8, pot.hit
+		local tip = self.frame * pot.at * Vector3.new(9.7, 8.2, 0)
+		Stage.Fx:Burst("bubbles", tip, { size = if hit then 4 else 1.7 })
+		if hit then
+			Stage.Sound:Play("splash", { at = tip, pitch = 1.3, volume = 0.6 })
+		end
+	end
+end
+
 function Burble:Step(now: number, at: Vector3)
 	local Stage = self.ctx.Stage
 	local dt = clamp(now - (self.now or now), 0, 0.1)
@@ -322,6 +384,8 @@ function Burble:Step(now: number, at: Vector3)
 	self:_cups(now, dt, at)
 	self:_carry(now, dt, at)
 	self:_pip(now, dt, at)
+	self:_swim(now, dt, at)
+	self:_blow(now)
 
 	-- The window rings when somebody comes down on it.
 	local over = (at.X - GLASS.x) ^ 2 + (at.Z - GLASS.z) ^ 2 < GLASS.r * GLASS.r
@@ -364,11 +428,13 @@ function Burble:Step(now: number, at: Vector3)
 		end
 	end
 	for i, ray in self.rays do
-		local a = i * 1.7
+		-- They wander over the sand, as light does under waves.
+		local a = i * 1.7 + now * (0.05 + i * 0.012)
+		local far = 14 + i * 4 + 7 * sin(now * 0.17 + i * 2)
 		ray:PivotTo(
 			self.frame
-				* C(cos(a) * (14 + i * 5), ROOF + 1, sin(a) * (12 + i * 5))
-				* A(0.16 * sin(now * 0.23 + i), 0, 0.14 * sin(now * 0.31 + i * 2))
+				* C(cos(a) * far, ROOF + 1, sin(a) * far)
+				* A(0.22 * sin(now * 0.33 + i), 0, 0.2 * sin(now * 0.41 + i * 2))
 		)
 	end
 	for i, one in self.drift do

@@ -478,7 +478,7 @@ local function shelf(make: Any): Any
 	for i = 0, 13 do
 		local a = i / 14 * TAU
 		out:Add(
-			Shape.ball(1.2 + i % 3 * 0.25, 1):Paint(PEARL):Soft(180),
+			Shape.ball(1.2 + i % 3 * 0.25, 2):Paint(PEARL):Soft(180),
 			math.cos(a) * 8.2,
 			0.2,
 			math.sin(a) * 8.2
@@ -956,6 +956,104 @@ local function ray(make: Any): Any
 	return { make.Craft.piece(out:Outward(), "Neon", { transparency = 0.93, tile = false }) }
 end
 
+-- A tea pot somebody has lost, up to its belly in the sand. It takes itself for a whale. Spout +x, its tip at 9.6, 7.6.
+local function pot(make: Any): Any
+	local Shape = make.Shape
+	local mix = Shape.Colour.mix
+	local out = Shape.lathe({
+		{ 0, 8 },
+		{ 1.6, 7.9 },
+		{ 2.8, 7.2 },
+		{ 3, 6.8 },
+		{ 5.4, 5.2 },
+		{ 6.5, 2.2 },
+		{ 6, -1 },
+		{ 4, -2.6 },
+	}, { sides = 24, smooth = 2, open = true, colour = 0x3F7FE0, soft = 180 })
+	out:Paint(function(x, y, z)
+		if y > 6.75 then
+			return if y > 7.5 then 0xF2B021 else 0xFFF6EC
+		elseif y > 6.2 then
+			return 0xF2B021
+		elseif y < 1.5 + 0.5 * math.sin(math.atan2(z, x) * 6) then
+			return 0xFFF6EC -- its belly
+		end
+		return mix(0x3F7FE0, 0x7CC4FF, math.clamp((y - 2) / 4, 0, 1))
+	end)
+	out:Add(Shape.ball(1.7, 3):Paint(PEARL):Soft(180), 0, 8.8, 0)
+	out:Add(Shape.tube({ { 5, 1, 0 }, { 8, 2.4, 0 }, { 8.6, 5, 0 }, { 9.7, 7.5, 0 } }, function(t)
+		return 1.7 - 0.85 * t
+	end, { sides = 10, smooth = 3, colour = 0x5AA2F0, soft = 180 }))
+	local lip = {}
+	for i = 0, 9 do
+		lip[i + 1] = { math.cos(i / 10 * TAU) * 0.95, 0, math.sin(i / 10 * TAU) * 0.95 }
+	end
+	out:Add(
+		Shape.tube(lip, 0.3, { closed = true, sides = 5, smooth = 1, colour = 0xF2B021 }):Turn(0, 0, -24),
+		9.7,
+		7.6,
+		0
+	)
+	-- The handle: a tail, quite clearly.
+	out:Add(
+		Shape.tube(
+			{ { -5.4, 4.4, 0 }, { -8.4, 5.6, 0 }, { -9.8, 3.4, 0 }, { -8.2, 0.6, 0 }, { -5.8, 0.2, 0 } },
+			0.75,
+			{ sides = 8, smooth = 3, colour = 0x3F7FE0, soft = 180 }
+		)
+	)
+	for _, side in { -1, 1 } do
+		out:Add(
+			Shape.ball(Vector3.new(3.4, 0.7, 2), 2):Paint(0x7CC4FF):Soft(180):Turn(0, side * 28, 34),
+			-10.6,
+			5.6,
+			side * 1.3
+		)
+		-- Eyes shut, content; a cheek; daisies on its back.
+		local pts = {}
+		for i = 0, 4 do
+			local a = 0.5 + side * (0.55 + (i - 2) * 0.09)
+			pts[i + 1] =
+				{ math.cos(a - 0.5) * 6.55, 3.4 - 0.5 * math.sin(i / 4 * math.pi), math.sin(a - 0.5) * 6.55 }
+		end
+		out:Add(Shape.tube(pts, 0.2, { sides = 5, smooth = 1, colour = INK }))
+		out:Add(Shape.ball(Vector3.new(0.5, 0.9, 1.3), 2):Paint(0xFF8FB4):Soft(180), 4.6, 2.2, side * 4.5)
+	end
+	for i = 0, 4 do
+		local a = (110 + i * 35) / 360 * TAU
+		for k = 0, 4 do
+			local w = k / 5 * TAU
+			out:Add(
+				Shape.ball(0.62, 1):Paint(0xFFFFFF),
+				math.cos(a) * 5.75 - math.sin(a) * math.cos(w) * 0.6,
+				4.6 + math.sin(w) * 0.6,
+				math.sin(a) * 5.75 + math.cos(a) * math.cos(w) * 0.6
+			)
+		end
+		out:Add(Shape.ball(0.7, 1):Paint(0xF2B021), math.cos(a) * 5.9, 4.6, math.sin(a) * 5.9)
+	end
+	return { make.Craft.piece(out, "SmoothPlastic", { reflectance = 0.06 }) }
+end
+
+-- One of the shoal, 2.6 long, nose +z.
+local function fish(colour: number, stripe: number): any
+	return function(make: Any)
+		local Shape = make.Shape
+		local out = Shape.ball(Vector3.new(0.9, 1.6, 2.2), 2)
+			:Paint(function(_, y, z)
+				return if math.abs(z - 0.1) < 0.28 then stripe elseif y < -0.35 then 0xFFF6EC else colour
+			end)
+			:Soft(180)
+		out:Add(Shape.ball(Vector3.new(0.25, 1.4, 0.8), 1):Paint(stripe), 0, 0.1, -1.35)
+		out:Add(Shape.ball(Vector3.new(0.2, 0.7, 1), 1):Paint(stripe), 0, 0.85, -0.1)
+		for _, side in { -1, 1 } do
+			out:Add(Shape.ball(Vector3.new(0.2, 0.5, 0.46), 2):Paint(0xFFFFFF), side * 0.31, 0.2, 0.62)
+			out:Add(Shape.ball(Vector3.new(0.14, 0.32, 0.28), 2):Paint(INK), side * 0.38, 0.2, 0.68)
+		end
+		return { make.Craft.piece(out, "SmoothPlastic") }
+	end
+end
+
 -- A jelly that glows, 5 across; for the deep.
 local function medusa(make: Any): Any
 	local Shape = make.Shape
@@ -992,6 +1090,10 @@ return {
 	["burble/whale_open"] = whaleFace(true),
 	["burble/surface"] = big(surface),
 	["burble/duck"] = duck,
+	["burble/pot"] = pot,
+	["burble/fish1"] = fish(0xFFB02E, 0xFFFFFF),
+	["burble/fish2"] = fish(0xFF6FA5, 0xFFE27A),
+	["burble/fish3"] = fish(0x5E6BFF, 0x8FF3FF),
 	["burble/foot"] = foot,
 	["burble/shelf"] = shelf,
 	["burble/vent"] = vent,

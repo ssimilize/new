@@ -206,7 +206,11 @@ if __name__ == "__main__":
         for name, x, z, a, k in den["Crumbs"]:
             s.put(name, (x, y(x, z) - 0.2, z), turn(a), k)
         for i, t in enumerate(den["THROWS"]):
-            s.put("hollow/gum", (t["x"], y(t["x"], t["z"]) * 0.5, t["z"]), turn(t["turn"]), 0.9)
+            s.put(t.get("thing", "hollow/gum"), (t["x"], y(t["x"], t["z"]) * 0.5, t["z"]), turn(t["turn"]), 1 if "thing" in t else 0.9)
+        for i in range(24):
+            a = i / 24 * 2 * math.pi
+            far = 9.5 + 3 * math.sin(a * 3)
+            s.put(f"burble/fish{i % 3 + 1}", (3 + math.cos(a) * far, 12 + 2.6 * math.sin(a * 2) + i % 3 * 0.9, 8 + math.sin(a) * far), turn(-math.degrees(a)), 0.85 + i % 4 * 0.14)
         for i, (far, _, a, k) in enumerate(den["DUCKS"]):
             R, at = turn(-math.degrees(a)), np.array([math.cos(a) * far, 40.4, math.sin(a) * far])
             s.put("burble/duck", at, R, k)
@@ -243,7 +247,10 @@ if __name__ == "__main__":
         for k in range(1, 7):
             a = math.radians((k - 3.5) * 34)
             at = np.array([math.sin(a) * 53, 1.5, -math.cos(a) * 53])
-            s.put(f"sketch/wall{k}" + ("_on" if k in (2, 3, 5) else ""), at, turn(-math.degrees(a), 3))
+            R = turn(-math.degrees(a), 3)
+            s.put(f"sketch/wall{k}" + ("_on" if k in (2, 3, 5) else ""), at, R)
+            if k in (2, 3, 5):
+                s.put("sketch/" + {2: "chick", 3: "worm", 5: "bunny"}[k], at + R @ np.array([-9 if k % 2 == 0 else 9, 0.5, 3.4]), R)
         s.put("sketch/easel", (0, 0, -30))
         s.put("sketch/canvas", (0, 16, -28.4), turn(0, -6))
         s.put("sketch/arm", (9, 5, -34), turn(-20))

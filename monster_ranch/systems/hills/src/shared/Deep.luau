@@ -66,6 +66,7 @@ Deep.Throws = {
 	{ x = 20, z = 28, r = 8, high = 4.8, throw = 60, turn = 200 },
 	{ x = 0, z = -42, r = 8, high = 4.8, throw = 66, turn = 0 },
 	{ x = -39, z = 30, r = 6, high = 3.8, throw = 54, turn = 130 },
+	{ x = -13, z = 7, r = 6.5, high = 8, throw = 62, turn = -52, thing = "burble/pot" },
 }
 Deep.Shy = { { x = -15, z = -40 }, { x = 16, z = -41 } }
 Deep.Crumbs = {
@@ -120,6 +121,10 @@ function Deep.names(): { string }
 			"sponge",
 			"ray",
 			"medusa",
+			"pot",
+			"fish1",
+			"fish2",
+			"fish3",
 		}
 	do
 		table.insert(out, "burble/" .. name)

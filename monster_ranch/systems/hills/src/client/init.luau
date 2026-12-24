@@ -25,6 +25,7 @@ local Bed = require(script.Bed)
 local Cave = require(script.Cave)
 local Chord = require(script.Chord)
 local Doodle = require(script.Doodle)
+local Gulp = require(script.Gulp)
 local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
 local Pillar = require(script.Pillar)
 local Omen = require(script.Omen)
@@ -240,6 +241,7 @@ end
 -- ─── What lies there ─────────────────────────────────────────────────────────────────
 
 local rested = 0
+local blown: { [string]: number } = {} -- [key] = when it has sneezed somebody out
 local pricks: { [string]: number } = {} -- 0 to 1: how far its ears are up
 local function asleep(dt: number, now: number, see: any)
 	local camera = workspace.CurrentCamera.CFrame.Position
@@ -270,12 +272,14 @@ local function asleep(dt: number, now: number, see: any)
 					then math.clamp(1 - (next - now) / Config.WARN, 0, 1)
 					else 0
 				local breath = Lie.breath(now)
+				local s = now - (blown[key] or -99)
+				local jolt = if s < 3 then math.exp(-s * 2.2) * math.cos(s * 13) * 3.4 else 0 -- bless you
 				local quick = math.sin(now * 23 + bed.root.X) * math.sin(now * 1.9 + bed.root.Z) ^ 8
 				bed:Pose({
 					now = now,
 					face = "asleep",
-					up = breath + soon * math.sin(now * 31) * 0.4,
-					nod = breath * 0.7 - up * 2.5,
+					up = breath + jolt + soon * math.sin(now * 31) * 0.4,
+					nod = breath * 0.7 - up * 2.5 + jolt * 1.6,
 					ear = {
 						math.max(0, math.sin(now * 0.31)) ^ 30 * 14 * math.sin(now * 20)
 							+ up * (24 + 5 * quick)
@@ -290,10 +294,22 @@ end
 
 -- ─── The Hollow ──────────────────────────────────────────────────────────────────────
 
+local gulp: any = nil -- its mouth, on my screen
+
+local function enter()
+	task.spawn(function()
+		ctx.Net:Request("Enter")
+	end)
+end
+
 local function under(now: number)
 	local open = ctx.Store:Get("global.Hills.hollow")
 	local mine = ctx.Store:Get("session.Hills.hollow")
 	local key = mine or open and open.key
+	gulp:Step(now, mine and true or false)
+	if cave and cave.inside and mine ~= cave.row.key and not gulp:Busy() then
+		gulp:Blow(cave.row) -- it shuts, and out goes everybody
+	end
 	if cave and cave.row.key ~= key then
 		cave:Destroy()
 		cave = nil
@@ -308,8 +324,11 @@ local function under(now: number)
 	local at = me()
 	if mine then
 		cave:Step(now, ctx.Store:Get("session.Hills.shy"), if open then open.till - now else 0)
-	elseif at then
-		cave:Near(at, size())
+		if at and cave:Leaves(at) then
+			gulp:Out(cave.row, enter)
+		end
+	elseif at and cave:Near(at, size()) then
+		gulp:In(cave.row, enter)
 	end
 end
 
@@ -449,7 +468,15 @@ end
 function Hills.Init(context)
 	ctx = context
 	ctx.Net:On("Fact", function(fact)
-		if fact.what == "cloud" then
+		if fact.what == "sneeze" then
+			blown[fact.key] = ctx:Now()
+			if fact.user ~= ctx.Player.UserId then -- a kitten comes flying out of the mountain
+				local x, z = Config.ByKey[fact.key].door[1], Config.ByKey[fact.key].door[2]
+				local at = Vector3.new(x, ctx:Get("Land"):Floor(x, z) + 5, z)
+				ctx.Stage.Sound:Voice(Config.ByKey[fact.key].line, "sneeze", { kg = 6000, at = at })
+				ctx.Stage.Fx:Burst("poof", at, { size = 5, ground = at.Y - 5 })
+			end
+		elseif fact.what == "cloud" then
 			ctx.Critters.Ahead(fact.coat, Config.RAIN.ahead + 10)
 		elseif actor then
 			actor:Fact(fact)
@@ -506,7 +533,7 @@ function Hills.Start()
 		ctx:Get("Land"):RegisterTop("hills", function(x, z)
 			return Lie.top(Hills:Awake(), ctx:Now(), x, z)
 		end)
-		omen = Omen.new(ctx)
+		omen, gulp = Omen.new(ctx), Gulp.new(ctx)
 		ctx:OnStep(step, { name = "Hills" })
 		ctx.Bin:Add(function()
 			if dew then
@@ -514,6 +541,7 @@ function Hills.Start()
 				dew = nil
 			end
 			omen:Destroy()
+			gulp:Destroy()
 			waiting(0, nil)
 			for _, one in doodles do
 				one:Destroy()

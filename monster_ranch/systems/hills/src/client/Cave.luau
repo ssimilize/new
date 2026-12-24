@@ -6,6 +6,7 @@
 		cave:Door(open, now)                  the door outside
 		cave:Go(inside)                       I am in it now, or out again
 		cave:Step(now, shy, left)              while I am inside; shy = { [n] = true } who has met me, left = seconds until it shuts
+		cave:Near(at, size), cave:Leaves(at) -> boolean      at = in the world: she stands at the door, she stands at the way out
 		cave:Destroy()
 	Walking through the door is enough: no button, no word.
 ]]
@@ -134,9 +135,9 @@ function Cave:Go(inside: boolean)
 		local tint = if soft[3] then colour(soft[3][i % #soft[3] + 1]) else nil
 		self.socks[i] = {
 			thing = self:_put(
-				if i % 2 == 0 and soft.other then soft.other else soft[1],
+				t.thing or if i % 2 == 0 and soft.other then soft.other else soft[1],
 				at,
-				{ scale = soft[2], colour = tint }
+				{ scale = if t.thing then 1 else soft[2], colour = tint }
 			),
 			at = at,
 			t = t,
@@ -214,7 +215,7 @@ function Cave:_empty()
 	self.kit, self.own, self.shyOnes, self.socks, self.things, self.pal = {}, {}, {}, nil, nil, nil
 end
 
--- Asks once a second at most: Enter, Shy.
+-- Asks once a second at most.
 function Cave:_ask(action: string, args: any?)
 	local now = self.ctx:Now()
 	if now - self.asked > 1.1 then
@@ -225,12 +226,16 @@ function Cave:_ask(action: string, args: any?)
 	end
 end
 
--- Outside, close to the open door, small enough: in one goes.
-function Cave:Near(at: Vector3, size: number)
+-- Outside, close to the open door, small enough: in one goes (client/Gulp).
+function Cave:Near(at: Vector3, size: number): boolean
 	local x, z = Hollow.door(self.row)
-	if self.door and size <= 1 and (at.X - x) ^ 2 + (at.Z - z) ^ 2 < 9 * 9 then
-		self:_ask("Enter")
-	end
+	return self.door ~= nil and size <= 1 and (at.X - x) ^ 2 + (at.Z - z) ^ 2 < 9 * 9
+end
+
+-- And from the inside: where it is light.
+function Cave:Leaves(at: Vector3): boolean
+	local p = self.frame:PointToObjectSpace(at)
+	return p.Z > Hollow.WIDE - 5 and math.abs(p.X) < Hollow.EXIT
 end
 
 -- Everything in here that is not only a thing. at = where I am, in the frame of the cave.
@@ -352,9 +357,6 @@ function Cave:Step(now: number, shy: any, left: number)
 				self:_ask("Shy", { n = n })
 			end
 		end
-	end
-	if at.Z > Hollow.WIDE - 5 and math.abs(at.X) < Hollow.EXIT then
-		self:_ask("Enter")
 	end
 	-- Twenty seconds before it shuts it snores, louder and louder; then the ceiling yawns.
 	if left < Config.SNORE and left >= 9 and now > (self.snore or 0) then

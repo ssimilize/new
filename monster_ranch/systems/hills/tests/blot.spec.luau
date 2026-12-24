@@ -36,6 +36,8 @@ return function(t)
 				end
 				round(0, 4, 3.4)
 				round(0, -4, 7)
+				expect(c:Store("profile.Hills.art.w1")).toBe("chick") -- the first one lives in the first picture now, for good
+				expect(c:Store("profile.Hills.hung")).toBe(1)
 				local out = Hollow.frame(row) * Vector3.new(0, 0, Hollow.WIDE - 2)
 				w.Mount:Put(me.p, out.X, out.Y, out.Z, "test")
 				c:Advance(3)

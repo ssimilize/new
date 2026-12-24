@@ -46,17 +46,17 @@ local function walls(make: Any): Any
 		end
 	end
 	out:Paint(function(_, y, _, _, _, _, colour)
-		return mix(colour, 0xC48BD0, 0.8 * math.clamp((y - 22) / 24, 0, 1))
+		return mix(colour, 0xF0B8A0, 0.55 * math.clamp((y - 22) / 24, 0, 1))
 	end)
 	out:Add(Shape.ball(2, 1):Paint(CREAM), 0, -3, 40)
 	return { make.Craft.piece(out:Calm(0.4), "SmoothPlastic") }
 end
 
--- The ink he is made of hangs over it all, and drips.
+-- Over it all lies the next page, folded and warm from the light. The ink he is made of has come through in the middle, and runs in at the rim.
 local function ink(make: Any): Any
 	local Shape = make.Shape
 	local out = Shape.new()
-	local ROUND, RINGS = 66, 7
+	local ROUND, RINGS, BLOT = 66, 7, 5
 	local rows = {}
 	local function hem(a: number): number
 		return 5
@@ -70,6 +70,9 @@ local function ink(make: Any): Any
 		for n = 0, ROUND - 1 do
 			local a = n / ROUND * TAU
 			local far = 53 * (1 - t) ^ 0.8
+			if i == BLOT then
+				far *= 1 + 0.13 * math.sin(a * 5 + 1) + 0.08 * math.sin(a * 9)
+			end
 			local y = 38 + 8 * math.sin(t * math.pi / 2) - hem(a) * (1 - t) ^ 5
 			rows[i][n] = out:Vertex(math.cos(a) * far, y, math.sin(a) * far)
 		end
@@ -82,7 +85,14 @@ local function ink(make: Any): Any
 				rows[i][m],
 				rows[i + 1][m],
 				rows[i + 1][n],
-				if i == 0 then VIOLET else INK,
+				if i == 0 or i == BLOT
+					then VIOLET
+					elseif i > BLOT then INK
+					else Shape.Colour.mix(
+						PAPER,
+						if n // 6 % 2 == 0 then 0xFFFBEF else 0xF0C894,
+						0.25 + 0.18 * i
+					),
 				-1,
 				0
 			)
