@@ -42,12 +42,14 @@ local List: { Sky } = {
 		how = "smoke",
 		dye = { rgb(0xFF5A2E), rgb(0xE8743C), rgb(0x8A5148) },
 		says = "Held into the smoke of a camp",
+		law = "Jump at a lamp: warm air carries kittens",
 	},
 	{
 		coat = "candy",
 		how = "bloom",
 		dye = { rgb(0xFF7FC0), rgb(0xFF9FD0), rgb(0xA8FFDC) },
 		says = "Rolled through a field of blossoms",
+		law = "Every treat is a favourite treat",
 	},
 	{
 		coat = "rainbow",

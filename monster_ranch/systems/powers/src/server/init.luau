@@ -23,6 +23,7 @@ local Config = require(ReplicatedStorage.Systems.Powers.Config)
 local Meetings = require(ReplicatedStorage.Systems.Powers.Meetings)
 local Natures = require(ReplicatedStorage.Systems.Powers.Natures)
 local Rules = require(ReplicatedStorage.Systems.Powers.Rules)
+local Warm = require(ReplicatedStorage.Systems.Powers.Warm)
 
 local Powers = {
 	Name = "Powers",
@@ -355,6 +356,34 @@ function Powers:Cast(player: any, x: number, z: number, key: string?): any
 	return { ready = state.ready }
 end
 
+-- An ember sky: who hangs in the warm air over a lamp or a chimney? The lift itself is on the client (Powers:Air); this only says that it was
+-- good for something.
+local function warmed()
+	local Clouds = ctx:GetSystem("Clouds")
+	if not Clouds or not Clouds.Use then
+		return
+	end
+	for _, player in ctx:Players() do
+		local at, lead = Mount:Where(player), Mount:Lead(player)
+		if at and lead and not Mount:Busy(player) and Land:Weather(Lands.at(at.x, at.z)) == "ember" then
+			local size, columns = Big:Size(lead), {}
+			if size < 2 and at.y - Land:Floor(at.x, at.z) > 12 / (size + 1) then -- higher than she jumps
+				for _, thing in Land:Things(at.x, at.z, Warm.REACH) do
+					if Warm.is(thing.recipe) then
+						table.insert(
+							columns,
+							Warm.column(thing, Big:Size(thing.key), Land:Floor(thing.x, thing.z))
+						)
+					end
+				end
+				if Warm.lift(columns, at.x, at.y, at.z, size) > 0 then
+					Clouds:Use(player, "ember")
+				end
+			end
+		end
+	end
+end
+
 function Powers.Init(context)
 	ctx = context
 	Big, Mount, Friends, Land =
@@ -363,6 +392,7 @@ function Powers.Init(context)
 	ctx.Net:Handle("Cast", function(player, args)
 		return Powers:Cast(player, args.x, args.z, args.key)
 	end)
+	ctx:Every(0.5, warmed)
 	ctx:Every(1, function()
 		local airs = ctx:Global().airs
 		for id, air in airs do

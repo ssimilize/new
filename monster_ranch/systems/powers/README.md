@@ -102,6 +102,7 @@ opens. Four answers for one spark (`tests/chains.spec.luau`). A chain ends after
 | 34 | thunder | the law of this weather: every trick is one body larger, also what the things cast (`Rules.body`) |
 | 35 | frost | slow cloud snows; comet melts it: the land is clear again |
 | 36 | rainbow | paint-coloured bubbles, twice as many |
+| 38 | ember | the law of this weather: warm air over every lamp, oven and house lifts a kitten that jumps there to the roof, a horse half as high (`shared/Warm`) |
 | 37 | any | updraft of a hill blows it away; slow cloud of a hill brings it |
 
 ## API (server)

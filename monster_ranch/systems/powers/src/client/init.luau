@@ -4,7 +4,8 @@
 	  Powers:Ready() -> boolean
 	  Powers:Cast(x?, z?, key?)            what the button does; without a place towards what she looks at
 	  Powers:Aim() -> x, z, key?           where it would go now
-	  Powers:Air(x, z) -> lift, light, slow       each 0 to 1: what hangs in the air there does to whoever moves in it (body)
+	  Powers:Air(x, z) -> lift, light, slow       each 0 to 1: what hangs in the air there does to whoever moves in it (body); under an
+	                                              ember sky also the warm air over lamps and chimneys (shared/Warm)
 	  Powers:RegisterSpot(name, fn(key) -> x, z, high | nil)      where something is that is no thing of the land (wild, folk)
 	  Powers:Lend({ Power = fn() -> id, Fill = fn() -> 0..1, Do = fn() }) -> back()      the button and its keys belong to somebody else
 	  Powers:Stage({ kit, stage, parent?, height? }) -> Play       the shows on a stage of one's own: :Show(told, true), :Step(dt), :Clear()
@@ -22,6 +23,7 @@ local PowerRows = require(ReplicatedStorage.Content.Powers)
 local Live = require(ReplicatedStorage.Packages.Live)
 local Natures = require(ReplicatedStorage.Systems.Powers.Natures)
 local Rules = require(ReplicatedStorage.Systems.Powers.Rules)
+local Warm = require(ReplicatedStorage.Systems.Powers.Warm)
 local Play = require(script.Play)
 
 local Powers = { Name = "Powers", Dependencies = { "Big", "Mount", "Friends", "Land", "Hud" } }
@@ -40,6 +42,8 @@ local ICONS = {
 	bloom = "leaf",
 	echo = "twin",
 }
+
+local WARMS = 3 -- so many columns of warm air are drawn, the nearest
 
 local ctx: any
 local play: any
@@ -214,8 +218,68 @@ function Powers:Cast(aimX: number?, aimZ: number?, key: string?)
 	end)
 end
 
+-- The warm air of an ember sky around a place, looked for four times a second.
+local warm = { next = 0, columns = {} :: { any } }
+
+local function columns(x: number, z: number): { any }
+	local now = ctx:Now()
+	if now < warm.next then
+		return warm.columns
+	end
+	warm.next, warm.columns = now + 0.25, {}
+	local Land, Big = ctx:Get("Land"), ctx:Get("Big")
+	if Land.WeatherAt and Land:WeatherAt(x, z) == "ember" then
+		for _, thing in Land:Things(x, z, Warm.REACH) do
+			if thing.key and Warm.is(thing.recipe) then
+				table.insert(
+					warm.columns,
+					Warm.column(thing, Big:Size(thing.key, thing.natural), Land:Floor(thing.x, thing.z))
+				)
+			end
+		end
+		table.sort(warm.columns, function(a, b)
+			return (a.x - x) ^ 2 + (a.z - z) ^ 2 < (b.x - x) ^ 2 + (b.z - z) ^ 2
+		end)
+	end
+	return warm.columns
+end
+
 function Powers:Air(x: number, z: number): (number, number, number)
-	return Rules.air(ctx.Store:Get("global.Powers.airs") or {}, x, z, ctx:Now())
+	local lift, light, slow = Rules.air(ctx.Store:Get("global.Powers.airs") or {}, x, z, ctx:Now())
+	local list = columns(x, z)
+	if #list > 0 then
+		local Mount = ctx:Get("Mount")
+		local y = Mount:Place().Position.Y
+		if y - ctx:Get("Land"):Height(x, z) > Warm.OFF then
+			lift = math.max(lift, (Warm.lift(list, x, y, z, Mount:Size())))
+		end
+	end
+	return lift, light, slow
+end
+
+-- What one sees of it: sparks that rise, and two ribbons of air that wind up as high as it carries a kitten.
+local function glow()
+	local at = ctx:Get("Mount"):Place().Position
+	local hand, warmth = play.hand, Color3.fromRGB(255, 176, 92)
+	local t = hand.time
+	for index, one in columns(at.X, at.Z) do
+		if index > WARMS then
+			break
+		end
+		local foot = Vector3.new(one.x, one.foot, one.z)
+		hand:Loop("warm" .. one.key, "embers", foot + Vector3.new(0, 2, 0), 2.4, warmth, one.r)
+		for n = 1, 2 do
+			local points = {}
+			for j = 0, 7 do
+				local u = j / 7
+				local a = n * math.pi + u * 5 - t * 1.7
+				local r = one.r * (0.62 + 0.1 * math.sin(t + j))
+				points[j + 1] = foot
+					+ Vector3.new(math.cos(a) * r, one.top * (u * 0.9 + (t * 0.25) % 0.1), math.sin(a) * r)
+			end
+			hand:Rope("warmth" .. n .. one.key, points, 0.45, warmth, 0.55)
+		end
+	end
 end
 
 local function onCast(told: any)
@@ -332,6 +396,7 @@ function Powers.Start()
 		Powers._late = false
 		ctx.Store:Watch("global.Powers.airs", onAirs)
 		ctx:OnStep(function(dt)
+			glow()
 			play:Step(dt * ctx.Stage.Time())
 		end, { name = "Show" })
 		ctx:OnStep(function()

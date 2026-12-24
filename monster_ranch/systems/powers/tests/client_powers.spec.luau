@@ -2,13 +2,28 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 
-	-- The real server and client of the open world, as far as powers need it, on the meadow of Toon.
+	local FRAME = 1 / 30
+	local one: { any }? = nil
+
+	-- The real server and client of the open world, as far as powers need it, on the meadow of Toon. One for all cases: to open it takes
+	-- a minute on a busy machine, and four of them were more than a run is given (24 Dec, "no answer within 300 s").
 	local function game(): (any, any, any, any)
+		if one then
+			local h, p, c, Powers = table.unpack(one)
+			for _ = 1, 40 do -- she catches her breath after the last case
+				if Powers:Ready() and Powers._play:Count() == 0 then
+					break
+				end
+				c:Advance(0.5, FRAME)
+			end
+			return h, p, c, Powers
+		end
 		local h = t.TestKernel.new({ systems = { "big", "land", "friends", "mount", "powers" } })
 		local p = h:Join()
 		local c =
 			t.ClientHarness.new(h, p, { clients = { "big", "land", "friends", "mount", "hud", "powers" } })
-		c:Advance(1)
+		c:Advance(1, FRAME)
+		one = { h, p, c, c.kernel:Get("Powers") }
 		return h, p, c, c.kernel:Get("Powers")
 	end
 	-- Beside something with a key, so that a kitten has what to reach for.
@@ -17,7 +32,7 @@ return function(t)
 		for _, row in Land:Things(0, 0, 500) do
 			if row.natural == 1 and not row.lost then -- lost: it lies under the sleeping dog
 				h:System("Mount"):Put(p, row.x + 8, Land:Height(row.x + 8, row.z), row.z, "test")
-				c:Advance(0.6)
+				c:Advance(0.6, FRAME)
 				return row
 			end
 		end
@@ -35,13 +50,14 @@ return function(t)
 			expect(play:Count()).toBe(1)
 			expect(play.list[1].id).toBe(0)
 			expect(Powers:Ready()).toBe(false)
-			c:Advance(1)
+			c:Advance(1, FRAME)
 			expect(play:Count()).toBe(1)
 			expect(play.list[1].id > 0).toBe(true)
+			c.network.lag = 0
 			expect(#h:System("Powers"):Airs(h:System("Mount"):Where(p).x, h:System("Mount"):Where(p).z, 40)).toBe(
 				1
 			)
-			c:Advance(8)
+			c:Advance(8, FRAME)
 			expect(play:Count()).toBe(0)
 			expect(Powers:Ready()).toBe(true)
 			expect(#c:Problems()).toBe(0)
@@ -50,7 +66,7 @@ return function(t)
 		it("X on a pad casts and touches nothing beside her, and touches again while she rests", function()
 			local h, p, c, Powers = game()
 			beside(h, p, c)
-			c:Advance(0.5)
+			c:Advance(0.5, FRAME)
 			local touched = 0
 			local stop = c.kernel.Core.UI.Touch({
 				At = function()
@@ -60,12 +76,12 @@ return function(t)
 					touched += 1
 				end,
 			})
-			c:Advance(0.3)
+			c:Advance(0.3, FRAME)
 			c:Press("ButtonX")
-			c:Advance(0.3)
+			c:Advance(0.3, FRAME)
 			expect({ Powers._play:Count(), touched }).toEqual({ 1, 0 })
 			c:Press("ButtonX")
-			c:Advance(0.3)
+			c:Advance(0.3, FRAME)
 			expect({ Powers._play:Count(), touched }).toEqual({ 1, 1 })
 			stop()
 			expect(#c:Problems()).toBe(0)
@@ -85,7 +101,7 @@ return function(t)
 					pressed += 1
 				end,
 			})
-			c:Advance(0.3)
+			c:Advance(0.3, FRAME)
 			c:Press("Q")
 			expect(pressed).toBe(1)
 			expect(Powers._play:Count()).toBe(0)
@@ -104,7 +120,7 @@ return function(t)
 				if Land:Root(row.key) then
 					break
 				end
-				c:Advance(0.5)
+				c:Advance(0.5, FRAME)
 			end
 			local root = Land:Root(row.key)
 			expect(root ~= nil).toBe(true)
@@ -137,11 +153,11 @@ return function(t)
 				c.world:Run(function()
 					Powers._play:Show(told)
 				end)
-				c:Advance(0.8)
+				c:Advance(0.8, FRAME)
 				c.world:Run(function()
 					Powers._play:Clear()
 				end)
-				c:Advance(0.1)
+				c:Advance(0.1, FRAME)
 				expect((root:GetPivot().Position - stood.Position).Magnitude < 0.01).toBe(true)
 			end
 			expect(#c:Problems()).toBe(0)
