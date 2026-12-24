@@ -169,6 +169,7 @@ return {
 	slot = "trail",
 	name = "Tea Time",
 	line = "You knocked over the cup. The sugar has been waiting for this all week.",
+	set = "toasted",
 	tier = 3,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 20, parts = 22, lights = 0 },

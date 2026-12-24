@@ -114,6 +114,7 @@ return {
 	slot = "trail",
 	name = "Somebody Has To",
 	line = "You throw confetti at the sky. This is who cleans up after you.",
+	set = "cometunit",
 	tier = 4,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 24, parts = 34, lights = 0 },

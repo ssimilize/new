@@ -122,6 +122,7 @@ return {
 	slot = "trail",
 	name = "Unzipped",
 	line = "The sky was only a jacket. You left it open.",
+	set = "yellowrooms",
 	tier = 4,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 22, parts = 40, lights = 0 },

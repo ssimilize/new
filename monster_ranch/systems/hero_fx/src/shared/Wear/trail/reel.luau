@@ -151,6 +151,7 @@ return {
 	slot = "trail",
 	name = "Director's Cut",
 	line = "A film about a cat. It has a banana in it, and no happy end.",
+	set = "streamcat",
 	tier = 4,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 12, parts = 26, lights = 0 },

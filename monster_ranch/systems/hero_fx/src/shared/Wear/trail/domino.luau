@@ -80,6 +80,7 @@ return {
 	slot = "trail",
 	name = "Chain Reaction",
 	line = "It took the snail a week to set them up. It took you one second.",
+	set = "windup",
 	tier = 3,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 14, parts = 40, lights = 0 },

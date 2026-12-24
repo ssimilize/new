@@ -78,6 +78,7 @@ return {
 	slot = "steps",
 	name = "Free Hugs",
 	line = "It has practised all week. Nobody has said yes so far.",
+	set = "stitches",
 	tier = 3,
 	channels = { "main", "glow" },
 	budget = { particles = 24, parts = 34, lights = 0 },

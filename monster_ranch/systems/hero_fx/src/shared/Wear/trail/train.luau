@@ -89,6 +89,7 @@ return {
 	slot = "trail",
 	name = "Last Train",
 	line = "It runs on rails that are not there yet, and it is late.",
+	set = "tinyterror",
 	tier = 4,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 26, parts = 24, lights = 0 },

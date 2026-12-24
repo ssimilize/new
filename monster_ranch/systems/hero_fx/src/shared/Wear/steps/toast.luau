@@ -101,6 +101,7 @@ return {
 	slot = "steps",
 	name = "Breakfast Is Up",
 	line = "Step, clack, toast. It lands on the good side.",
+	set = "toasted",
 	tier = 2,
 	channels = { "main" },
 	budget = { particles = 24, parts = 34, lights = 0 },

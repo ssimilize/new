@@ -121,6 +121,7 @@ return {
 	slot = "trail",
 	name = "Red Carpet",
 	line = "For you. The duck has not been told.",
+	set = "gemqueen",
 	tier = 4,
 	channels = { "main", "glow" },
 	budget = { particles = 14, parts = 24, lights = 0 },

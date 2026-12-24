@@ -142,6 +142,7 @@ return {
 	slot = "trail",
 	name = "Upstream",
 	line = "A brook runs after you, and two fish have an opinion about it.",
+	set = "foxlantern",
 	tier = 4,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 34, parts = 20, lights = 0 },

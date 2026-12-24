@@ -94,6 +94,7 @@ return {
 	slot = "steps",
 	name = "Pavement Piano",
 	line = "You walk, it plays. Nobody said it plays well.",
+	set = "encore",
 	tier = 3,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 24, parts = 32, lights = 0 },

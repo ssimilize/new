@@ -76,6 +76,7 @@ return {
 	slot = "steps",
 	name = "Five More Minutes",
 	line = "Soft underfoot. Please do not wake it properly.",
+	set = "shadowking",
 	tier = 2,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 26, parts = 36, lights = 0 },

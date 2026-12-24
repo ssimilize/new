@@ -66,6 +66,7 @@ return {
 	slot = "steps",
 	name = "Bless You",
 	line = "Flowers grow where you walk. They are allergic to each other.",
+	set = "sixwings",
 	tier = 2,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 36, parts = 36, lights = 0 },

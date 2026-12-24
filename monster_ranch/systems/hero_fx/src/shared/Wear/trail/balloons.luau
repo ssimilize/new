@@ -98,6 +98,7 @@ return {
 	slot = "trail",
 	name = "Nearly a Giraffe",
 	line = "Somebody learned to twist balloons this morning. The last one is a snake.",
+	set = "hatched",
 	tier = 3,
 	channels = { "main", "glow" },
 	budget = { particles = 14, parts = 22, lights = 0 },

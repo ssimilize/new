@@ -84,6 +84,7 @@ return {
 	slot = "steps",
 	name = "Hot Pan",
 	line = "Angry, angry, angry, pop, happy.",
+	set = "streamcat",
 	tier = 2,
 	channels = { "glow" },
 	budget = { particles = 32, parts = 34, lights = 0 },

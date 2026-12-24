@@ -168,6 +168,7 @@ return {
 	slot = "trail",
 	name = "Washing Day",
 	line = "You flew through a garden. The garden noticed.",
+	set = "sixwings",
 	tier = 3,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 18, parts = 20, lights = 0 },

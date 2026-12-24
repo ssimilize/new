@@ -81,6 +81,7 @@ return {
 	slot = "trail",
 	name = "Going South",
 	line = "Every sock you ever lost. They are fine. They have wings now.",
+	set = "dragonlord",
 	tier = 4,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 14, parts = 18, lights = 0 },

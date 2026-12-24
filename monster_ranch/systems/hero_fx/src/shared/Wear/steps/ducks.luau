@@ -87,6 +87,7 @@ return {
 	slot = "steps",
 	name = "Duck Weather",
 	line = "Puddles where you walk. The ducks came with them.",
+	set = "hatched",
 	tier = 2,
 	channels = { "main" },
 	budget = { particles = 36, parts = 34, lights = 0 },

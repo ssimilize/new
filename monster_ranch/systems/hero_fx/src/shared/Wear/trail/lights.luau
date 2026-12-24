@@ -106,6 +106,7 @@ return {
 	slot = "trail",
 	name = "Garden Party",
 	line = "The lamps are lit one by one. The moth would like to be introduced.",
+	set = "lanternmoth",
 	tier = 3,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 18, parts = 32, lights = 0 },

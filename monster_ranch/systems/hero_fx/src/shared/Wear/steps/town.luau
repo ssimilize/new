@@ -97,6 +97,7 @@ return {
 	slot = "steps",
 	name = "Small Town",
 	line = "The houses duck when you come. Afterwards they have a word with you.",
+	set = "tinyterror",
 	tier = 4,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 26, parts = 34, lights = 0 },

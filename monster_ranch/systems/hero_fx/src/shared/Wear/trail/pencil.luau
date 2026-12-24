@@ -153,6 +153,7 @@ return {
 	slot = "trail",
 	name = "Pencil and Rubber",
 	line = "One draws on the sky behind you. The other one tidies up.",
+	set = "paperwind",
 	tier = 3,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 26, parts = 16, lights = 0 },

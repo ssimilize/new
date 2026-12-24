@@ -181,6 +181,7 @@ return {
 	slot = "steps",
 	name = "Once Upon A Step",
 	line = "A castle, a ship, a dragon with two folds. To be continued.",
+	set = "paperwind",
 	tier = 4,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 24, parts = 28, lights = 0 },

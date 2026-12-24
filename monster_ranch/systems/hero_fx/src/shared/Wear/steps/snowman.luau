@@ -70,6 +70,7 @@ return {
 	slot = "steps",
 	name = "Some Assembly",
 	line = "Heap, ball, ball, head. The head is always the last to know.",
+	set = "cometunit",
 	tier = 3,
 	channels = { "main", "glow" },
 	budget = { particles = 28, parts = 40, lights = 0 },

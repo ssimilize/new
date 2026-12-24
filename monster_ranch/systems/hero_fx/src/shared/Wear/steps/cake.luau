@@ -95,6 +95,7 @@ return {
 	slot = "steps",
 	name = "Make A Wish",
 	line = "You blew out the candle. The candle disagrees.",
+	set = "surge",
 	tier = 3,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 26, parts = 34, lights = 0 },

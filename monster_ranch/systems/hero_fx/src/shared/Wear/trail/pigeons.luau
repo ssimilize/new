@@ -93,6 +93,7 @@ return {
 	slot = "trail",
 	name = "No Bread",
 	line = "You dropped one crumb. They have told the others.",
+	set = "laurel",
 	tier = 3,
 	channels = { "main", "glow" },
 	budget = { particles = 12, parts = 26, lights = 0 },

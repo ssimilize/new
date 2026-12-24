@@ -75,6 +75,7 @@ return {
 	slot = "steps",
 	name = "Do Not Shake",
 	line = "It will stop in a minute. The cherry does not believe that.",
+	set = "moonwitch",
 	tier = 2,
 	channels = { "main", "accent" },
 	budget = { particles = 24, parts = 34, lights = 0 },

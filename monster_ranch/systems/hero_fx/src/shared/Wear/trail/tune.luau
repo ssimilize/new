@@ -114,6 +114,7 @@ return {
 	slot = "trail",
 	name = "Catchy Tune",
 	line = "It is stuck in the sky now. Sorry about that.",
+	set = "encore",
 	tier = 3,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 16, parts = 32, lights = 0 },

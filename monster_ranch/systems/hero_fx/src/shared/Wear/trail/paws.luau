@@ -96,6 +96,7 @@ return {
 	slot = "trail",
 	name = "It Was Not Me",
 	line = "Somebody has walked through the paint. Nobody has seen anything, says the cat.",
+	set = "shadowking",
 	tier = 3,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 16, parts = 28, lights = 0 },

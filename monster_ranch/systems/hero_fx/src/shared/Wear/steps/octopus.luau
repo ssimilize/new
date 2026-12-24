@@ -117,6 +117,7 @@ return {
 	slot = "steps",
 	name = "Lost And Found",
 	line = "It has your boot, your umbrella, and a fish. Is this your fish?",
+	set = "crosswind",
 	tier = 4,
 	channels = { "main", "glow" },
 	budget = { particles = 24, parts = 36, lights = 0 },

@@ -122,6 +122,7 @@ return {
 	slot = "steps",
 	name = "Upstairs Neighbour",
 	line = "Somebody lives down there. Somebody works nights.",
+	set = "lanternmoth",
 	tier = 3,
 	channels = { "glow" },
 	budget = { particles = 28, parts = 34, lights = 0 },

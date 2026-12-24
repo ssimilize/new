@@ -138,6 +138,7 @@ return {
 	slot = "trail",
 	name = "Made-Up Constellations",
 	line = "The Teapot, the Whale, and the Cat Who Would Not Move.",
+	set = "moonwitch",
 	tier = 5,
 	channels = { "glow" },
 	budget = { particles = 24, parts = 28, lights = 0 },

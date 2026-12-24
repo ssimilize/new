@@ -109,6 +109,7 @@ return {
 	slot = "steps",
 	name = "Stepping Stones",
 	line = "Every leaf had somebody asleep on it. Had.",
+	set = "foxlantern",
 	tier = 3,
 	channels = { "accent", "glow" },
 	budget = { particles = 28, parts = 34, lights = 0 },

@@ -153,6 +153,7 @@ return {
 	slot = "trail",
 	name = "Mended",
 	line = "The sky had a tear. You had a needle.",
+	set = "stitches",
 	tier = 3,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 14, parts = 34, lights = 0 },

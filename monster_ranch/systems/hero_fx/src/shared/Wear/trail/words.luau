@@ -91,6 +91,7 @@ return {
 	slot = "trail",
 	name = "Sound Effects",
 	line = "Everybody can read how fast you are.",
+	set = "comet",
 	tier = 3,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 24, parts = 18, lights = 0 },

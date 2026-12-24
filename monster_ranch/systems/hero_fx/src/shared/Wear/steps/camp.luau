@@ -89,6 +89,7 @@ return {
 	slot = "steps",
 	name = "Small Camp Fire",
 	line = "White, golden, golden, golden, oh no.",
+	set = "dragonlord",
 	tier = 3,
 	channels = {},
 	budget = { particles = 26, parts = 46, lights = 0 },
