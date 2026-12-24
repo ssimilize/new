@@ -9,6 +9,7 @@
 		person:Fight(row | nil, stand)                 my ring with him (Ring:Fight) and its stand: he goes behind his monsters
 		person:Won(on, draw?)                          how it ended for me: he laughs, or hops and wants once more; draw: he laughs with me
 		person:Greeted()                               I have asked him
+		person:Knows(fn)                               fn() -> text | nil: what he has to say to me as he sees me come
 		person:Turn(n | nil)                           the rule of the week for the cups: a champion wears its picture (Looks: pin)
 		person:At() -> Vector3                         person:Step(dt, me)   person:Destroy()
 ]]
@@ -71,6 +72,10 @@ function Person:Goal(x: number, z: number, dx: number, dz: number)
 	if dx * dx + dz * dz > 0.01 then
 		self._way = Vector3.new(dx, 0, dz).Unit
 	end
+end
+
+function Person:Knows(fn: () -> string?)
+	self._word = fn
 end
 
 function Person:Turn(n: number?)
@@ -230,6 +235,10 @@ function Person:Step(dt: number, me: Vector3?)
 			self._seen = true
 			self:_feel(if self._load then "point" else "wave", 1.8)
 			body:Hop(1)
+			local word = not fight and self._word and self._word()
+			if word then
+				self:Say(word)
+			end
 			ctx.Stage.Sound:Play("asks", { at = self.Host, pitch = 1.35, volume = 0.7 })
 		end
 		if still and not fight then

@@ -12,6 +12,8 @@
 		Rules.wriggles(now, grace?) -> boolean        does the sack wriggle now
 		Rules.early(losses) -> seconds                how much earlier he shows his new body
 		Rules.brain(row, wins) -> name                what he has learned
+		Rules.back(champion, her) -> { word }         why he has something new to say, the most surprising first; words of Cast `back`
+		                                              her = { size, line, wins, losses } : what she rides, how it went between them
 		Rules.travels(champion, week) -> coat | nil   it is out on the roads this week: the weather its scarf shows, and gives in a jar
 		Rules.cup(3 | 8, now, save, winners) -> nil | "date" | "day" | "winners" | "small_cups"      what this cup still waits for;
 		                                              save = profile.Folk, winners = friends of hers who have won a ring
@@ -174,6 +176,22 @@ end
 
 function Rules.brain(row: any, wins: number): string
 	return row.brains[math.min(wins + 1, #row.brains)]
+end
+
+function Rules.back(champion: any, her: any): { string }
+	local list = {}
+	if her.size == 3 then
+		table.insert(list, "hill")
+	end
+	if her.line and table.find(champion.team, her.line) then
+		table.insert(list, "family")
+	end
+	if (her.losses or 0) > 0 then
+		table.insert(list, "lost")
+	elseif (her.wins or 0) > 0 then
+		table.insert(list, "beaten")
+	end
+	return list
 end
 
 function Rules.travels(champion: any, week: number): string?

@@ -148,7 +148,7 @@ All fight with 3 Big: three bodies. Kitten beats house, house beats horse, horse
 
 | Who, where | Three monsters (ink) | The habit one can learn |
 |---|---|---|
-| **Madame Honk**, goose with a peg on her hat, Washing Street (-300, -330); 4 hearts | budling, staticat, budling | she *ducks*: every second beat she is a kitten, whatever comes between. Her neck goes down half a beat before: have the horse ready |
+| **Madame Honk**, goose with a peg on her hat, Washing Street (-300, -330); 2 hearts (NUMBERS 1: the three come out at 2, 4 and 6) | budling, staticat, budling | she *ducks*: every second beat she is a kitten, whatever comes between. Her neck goes down half a beat before: have the horse ready |
 | **Conductor Baa**, sheep, platform on the dog's rump (190, 125) | staticat, inklet, staticat | drives by timetable: horse, house, kitten, and again; a whistle before every kitten. So house, kitten, horse |
 | **Grandpa Bean**, foot of the beanstalk (-350, -60) | cometkit, inklet, budling | musical chairs: he takes the body that *neither of you* wore on the last beat. Answer rightly and he follows you in circles |
 

@@ -70,6 +70,66 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it(
+			"a champion says something new when she comes again: a hill, his family, lost, won, each once",
+			function()
+				local w = World.new(t)
+				local p = w:Join()
+				local save = w.h:Section(p, "Folk")
+				save.met.honk = { losses = 1 }
+				w.h.kernel.State:Dirty(p, { "profile", "Folk" })
+				w.h.kernel.State:FlushAll()
+				local c = screen(w, p)
+				local size, line = 3, "budling"
+				local get = c.kernel.Get
+				c.kernel.Get = function(self, name)
+					if name == "Hud" then
+						return {
+							Lead = function()
+								return { line = line }
+							end,
+							Offer = function()
+								return function() end
+							end,
+						}
+					elseif name == "Mount" then
+						return {
+							Place = function() end,
+							Lead = function()
+								return "m_1_1"
+							end,
+							Size = function()
+								return size
+							end,
+						}
+					end
+					return get(self, name)
+				end
+				local back = t.Shared("Folk", "Cast").Champions.honk.back
+				local x, z = w.h:System("Folk"):Where("honk")
+				local function comes()
+					stand(w, c, p, 5000, 5000)
+					c:Advance(1)
+					stand(w, c, p, x + 12, z)
+					c:Advance(1)
+					expect(c:Problems()).toEqual({})
+					local heard
+					for word, text in back do
+						heard = if c:HasText(text) then word else heard
+					end
+					return heard
+				end
+				expect(comes()).toBe("hill")
+				expect(comes()).toBe("family")
+				expect(comes()).toBe("lost")
+				expect(comes()).toBeNil()
+				size, line = 1, "pengling"
+				save.beaten.honk, save.met.honk.losses = 1, 0
+				w.h.kernel.State:Dirty(p, { "profile", "Folk" })
+				expect(comes()).toBe("beaten")
+			end
+		)
+
 		it("a won sack stands there, wriggles, says which body it wants, and opens", function()
 			local w = World.new(t)
 			local p = w:Join()

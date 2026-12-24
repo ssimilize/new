@@ -28,7 +28,7 @@ State when it begins: 45 to 60 minutes played, Toon only, home step 2, three lig
 | 5:00 | On the way there: a lump under a blanket, two feet look out, one knot in it. Poke it, it giggles: somebody will be there tomorrow. And the guest of today, made of another land's stuff, stands beside it | "It is made of film!" | wild |
 | 6:00 | First ring of the day against a stuff she has already fought. **The strip of silhouettes is there: she knows its habit.** She plans a beat ahead for the first time, and it works | reads a fight instead of answering it | ring, hud |
 | 9:00 | On the way: crumbs of stuff for the giant's next step, a thing in the wrong size, a herd that wants across the brook. The fifth and sixth heart | - | land, games |
-| 14:00 | **Madame Honk** stands up from her washing: four hearts, so she takes her seriously now. She ducks every second beat; one can say it in a sentence after two | a champion with a habit | ring |
+| 14:00 | **Madame Honk** stands up from her washing: she has been out since two hearts, and takes her seriously now. She ducks every second beat; one can say it in a sentence after two | a champion with a habit | ring |
 | 18:00 | She wins or she does not; the goose laughs either way and shows her where the third champion lives | a champion's piece for the hero | ring, wear |
 | 20:00 | **The gong, and it is another one: Posy.** Both soles itch *at the same time*. Yesterday she had one body to scratch with. Today she sends her second monster to the other foot | two bodies at once, on purpose | hills, body |
 | 26:00 | Down into Posy's Hollow: rows of flowers that hum; somebody small is asleep in a flower cup | - | hills |

@@ -56,6 +56,7 @@ local barons: { [string]: Any } = {} -- [land]
 local blanket: Any = nil
 local beside: Any = nil -- another player near me, and what we can do together
 local belts: Any = nil
+local said: { [string]: { [string]: boolean } } = {} -- [champion] = words he has said to me this visit
 local offers: { [string]: () -> () } = {}
 local jars: { Any } = {} -- on their way from somebody to me
 
@@ -162,6 +163,31 @@ local function greet(who: string)
 		person:Greeted()
 	end
 	ask("Greet", { who = who })
+end
+
+-- A champion sees me come again. Each of his words once a visit, the most surprising first; when all are said he only waves.
+local function remembers(who: string): string?
+	local one = Cast.Champions[who]
+	if not one or not save then
+		return nil
+	end
+	local Mount, Hud = ctx:Get("Mount"), ctx:Get("Hud")
+	local lead = Hud and Hud:Lead()
+	local met = save.met[who]
+	local words = Rules.back(one, {
+		size = if Mount and Mount:Lead() then Mount:Size() else 0,
+		line = lead and lead.line,
+		wins = save.beaten[who],
+		losses = met and met.losses,
+	})
+	said[who] = said[who] or {}
+	for _, word in words do
+		if not said[who][word] then
+			said[who][word] = true
+			return one.back[word]
+		end
+	end
+	return nil
 end
 
 -- Has he a sack for me today?
@@ -321,6 +347,9 @@ local function around(feet: Vector3)
 			if not person and far < COME then
 				person = Person.new(ctx, who, row(who))
 				people[who] = person
+				person:Knows(function()
+					return remembers(who)
+				end)
 			elseif person and far > GO then
 				person:Destroy()
 				people[who] = nil
@@ -479,6 +508,9 @@ function Folk.Init(context)
 		local person = people[met.who]
 		if person then
 			person:Won(met.won, met.draw, met.again)
+			if said[met.who] then -- how it went is news again when she comes back
+				said[met.who].beaten, said[met.who].lost = nil, nil
+			end
 		end
 		if met.prize or met.owed then
 			ctx.UI.Toast(row(met.who).title)

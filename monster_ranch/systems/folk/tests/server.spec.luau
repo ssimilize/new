@@ -45,6 +45,10 @@ return function(t)
 					expect(#one.name > 0 and #one.say.hello > 0 and #one.say.lost > 0 and #one.say.won > 0).toBe(
 						true
 					)
+					for _, word in if one.back then { "beaten", "lost", "hill", "family" } else {} do
+						expect(#one.back[word] > 0 and #one.back[word] <= 25).toBe(true) -- a bubble holds no more
+					end
+					expect(list ~= Cast.Champions or one.back ~= nil).toBe(true)
 					for _, line in one.team or {} do
 						expect(Lines.ById[line] ~= nil).toBe(true)
 					end
