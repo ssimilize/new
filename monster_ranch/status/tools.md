@@ -1,9 +1,9 @@
-# tools: powers, the leap, chain, Jelly Lagoon, clouds (24 December, 19:20Z)
-1. `clouds` (new, the weather is hers): rules and server 8 of 8. Three over every open land; bat, take, soak, wring; ten weathers as rows in content/Skies. Client, kit and scene written, NOT seen; first picture `clouds/wool` is next in the line.
-2. Asked: hills calls Clouds:Rain 90 s after a gong; folk gives Folk:Camp(land) for the smoke (ember cannot be made before); land paints the front and plants three fields. wild dresses its members from global.Clouds.rain, friends calls Clouds:Thank.
-3. `chain` (goal two): 15 of 16, the last red was a limit in the spec; rerun and pictures wait. Wish for the bus is with engine (scene `bricks`).
-4. `leap`: 12 of 12, never ends in a folded land. Hill leap not seen.
-5. `powers`: all twelve wonders seen, nine good at once, three stood behind a flower or a bubble: mended (Bloom, Bubble keep the lens free), rerun waits.
-6. `jelly`: rules 20 of 20. Client spec 4 of 5 RED with a player who is moved a second time (bounce, piano, sock, dry floor); looking for the cause. Lagoon and Under the Bell not seen.
-7. Way 7, the hiccups: written, spec running.
-8. Next: the cat with the wool; the red spec of the lagoon; the bricks.
+# tools: powers, the leap, chain, Jelly Lagoon, clouds (24 December, 19:46Z)
+1. `clouds`: server 8 of 8, client 1 of 1, sounds in. Drawn, NOT seen: `clouds/wool` (hill cat, cloud between her paws) runs in the line since 19:17Z, about 13 before it.
+2. Clouds with others: land's front and blossom fields are in; Folk:Camp comes with folk's next commit (ember); hills (rain after the gong) and wild (Thank, coats) are asked.
+3. `chain`: 3 of 3 on the screen. First pictures seen: the four sizes fall and laugh; mended after them: the eye never stands in a brick, runs low beside the large ones, BOMM first and the laugh beside it. Second pictures wait.
+4. `jelly`: green, rules 20, hiccups 7, sugar 3, screen 6 and 1. Four real faults mended: a fall was forgotten in its last frame, a step without time broke her position, she was slapped off the domes, no roof over the hall.
+5. New in Jelly: sugar for the ants. With it the kitten floor is whole. Nothing of the lagoon seen yet: lagoon, bell, sugar wait.
+6. `leap`: rules 11; ten flights a day in full, then a tenth; a tap on the glass does a trick; a landing told too early is told again. Hill leap not seen.
+7. `powers`: rules 7, screen 3. A hill's sky leaves a made weather alone. Three mended wonders not seen again.
+8. Review findings for tools: ground 7 and 8, thumbs 9, cheaters 6 and 14, play 11: all worked in; none looked at in Studio.
