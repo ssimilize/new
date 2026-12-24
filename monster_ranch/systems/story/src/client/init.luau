@@ -22,6 +22,8 @@
 	  Story:Hearts(land) -> 0..10               Story:Sewn(land, piece) -> boolean      (content/Hearts)
 	  Story:Needed(land) -> 6..10               so many hearts until its Hill may be called
 	  Story:Land(land) -> { step, done }        how far the story of a land is for me
+	  Story:Hour() -> 0..24 | nil               the first evening's own time of day, on this screen; nil = the clock of the world
+	  Story:Opening() -> boolean                the film waits under the cover of the start
 	  Story:Film() -> phase, seconds | nil      the first minute is running, and since when it is in this phase
 	  Story:Reel() -> Minute | nil              the film itself, for specs that look at its pictures
 	  Story:Mill() -> mill                      the mill and the washing of Toon (Minute/Mill): their size is mine alone
@@ -106,6 +108,25 @@ end
 
 function Story:Land(land: string): any
 	return save(".lands." .. land) or { step = 0, done = {} }
+end
+
+-- The first evening begins in the morning light, whatever hour the world has, and its first night falls when she walks home. After that
+-- its clock runs on until the world's has the same hour, so nothing jumps; whoever comes back another day has the world's at once.
+local own: number? = nil -- when it began
+local met = false
+function Story:Hour(): number?
+	own = own or ctx.Store:Get("profile.Story.began")
+	if met or type(own) ~= "number" then
+		return nil
+	end
+	local time = ctx:Now()
+	local minutes = (time - own) / 60
+	local hour = Rules.hour(minutes)
+	if Story:Did("eye") and minutes > Rules.NIGHT then
+		local world = time % Lands.DAY / Lands.DAY * 24
+		met = math.abs((world - hour + 12) % 24 - 12) < 0.15
+	end
+	return hour
 end
 
 -- The film waits under the cover of the start until its first picture is complete; then it opens the cover itself.

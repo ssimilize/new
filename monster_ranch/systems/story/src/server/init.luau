@@ -6,6 +6,7 @@
 	          sewn = { [land] = bits }, silver = { [land] = bits }: the twenty pieces of a land's patch and the ten silver ones
 	          (content/Hearts), prints = { [land] = true },
 	          enough = { [land] = hearts it took until its Hill could be called },
+	          began = when the first evening began, seconds since 1970, as long as its eye has not been seen,
 	          lands = { [land] = { step = 0.., done = { [name] = true } } }: how far the story of a land is for this player
 	Hears     Big.Sized, Ring.Over, Hold.Given, Friends.Joined, Friends.Team, Tasks.Done, Bag.Got, Home.Placed, Work.Shown, Hills.Over
 	Cheat     Seen: only for films, and it pays nothing. Everything else is heard from the systems where it happened
@@ -429,6 +430,9 @@ function Story.PlayerAdded(player)
 	-- A film the last build did not have yet, a step that was taken out: the pointer is always worked out anew.
 	local save = ctx:Section(player)
 	save.step = Rules.next(save.seen)
+	-- When this evening began, as if it had been played in one go: the light on her screen goes by it (client Story:Hour).
+	local played = ctx:Meta(player).playSeconds or 0
+	save.began = if save.seen.eye or played > 90 * 60 then nil else math.floor(joined[player] - played)
 	if not save.seen.mama then
 		Mount:Take(player, FILM)
 		Mount:Put(player, Config.START.x, Land:Height(Config.START.x, Config.START.z), Config.START.z, FILM)

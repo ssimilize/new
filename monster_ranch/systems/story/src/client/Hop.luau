@@ -69,7 +69,6 @@ end
 
 function Hop:Step(dt: number, seen: any)
 	self.time += dt
-	self.rest -= dt
 	local Stage, C = self.ctx.Stage, Config.HOP
 	for name, one in self.things do
 		local k = math.min(1, (self.time - one.born) / 0.35)

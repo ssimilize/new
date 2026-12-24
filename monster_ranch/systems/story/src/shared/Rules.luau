@@ -5,6 +5,7 @@
 	  Rules.wishes(seen, most) -> { id }       the next ones: what may pull now
 	  Rules.did(seen, id) -> { id }            marks a step and those it covers; what is new, in their order
 	  Rules.eye(seen, minutes) -> boolean       the hill under the ranch may open its eye
+	  Rules.hour(minutes) -> 0..24              what time of day it is in the first evening of a player, after so many minutes of play
 	  Rules.full(bits) -> 0..10                 hearts of a land with their fraction, from what is sewn (content/Hearts)
 	  Rules.fits(size, r) -> boolean            a body has room in a footprint of this radius: nine prints, from a lake to a pinhead
 	  Rules.stand(stands, x, z, size) -> n | nil   on which of these places she stands with the body it wants
@@ -20,6 +21,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
 local Hearts = require(ReplicatedStorage.Content.Hearts)
+local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(script.Parent.Config)
 
 local Rules = {}
@@ -69,6 +71,20 @@ function Rules.full(bits: number?): number
 		end
 	end
 	return math.min(Hearts.ENOUGH, twelfths / 12)
+end
+
+-- Morning when she comes over the hill, golden when the gong sounds, the first night when she walks home and the hill opens its eye.
+-- From then on it goes half as fast as the world's own day, so that the two meet.
+local HOURS = { { 0, 9 }, { 12, 12.5 }, { 24, 16.5 }, { 30, 18 }, { 38, 19.4 }, { 44, 21 } }
+Rules.NIGHT = HOURS[#HOURS][1]
+function Rules.hour(minutes: number): number
+	for i = 2, #HOURS do
+		local a, b = HOURS[i - 1], HOURS[i]
+		if minutes < b[1] then
+			return a[2] + (b[2] - a[2]) * math.max(0, minutes - a[1]) / (b[1] - a[1])
+		end
+	end
+	return (HOURS[#HOURS][2] + (minutes - Rules.NIGHT) * 60 / Lands.DAY * 12) % 24
 end
 
 function Rules.eye(seen: { [string]: boolean }, minutes: number): boolean
