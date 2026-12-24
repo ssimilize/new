@@ -190,6 +190,24 @@
    "colours": { "skin": "F7CDB2", "hair": "FFD9C2", "tip": "C9B4F6", "main": "FFF1E2", "second": "BFA8F2", "accent": "FF8A66", "metal": "C6D2E4", "glow": "6FE3FF" },
    "face": { "eye": "8E63E0", "eye2": "7FF0FF", "brow": "A9745C" },
    "what": "land Fluff Peaks, loose wool full of static: main = warm wool, second = lilac (knitting, shade of the wool, socks), accent = apricot (pompoms, socks, noses), metal = chrome (door of the dryer, handle), glow = sparks and the glass; hair = peach wool, tip = its lilac shade"
+  },
+  "fallsup": {
+   "colours": {
+    "skin": "F3D3C4",
+    "hair": "E6E1FF",
+    "tip": "7E8CF5",
+    "main": "EDEBF6",
+    "second": "1D1A4C",
+    "accent": "F0B45C",
+    "metal": "7F8DF6",
+    "glow": "FFF3B8"
+   },
+   "face": {
+    "eye": "3B45C9",
+    "eye2": "FFE27A",
+    "brow": "8A84C9"
+   },
+   "what": "land the Moon, half day and half night: main = moon dust with craters, second = the night side with stars, accent = biscuit where something broke off, metal = water that the moon pulls up, glow = moonlight, orbits, sand; hair = silver lilac, tip = the blue it dissolves into"
   }
  }
 }

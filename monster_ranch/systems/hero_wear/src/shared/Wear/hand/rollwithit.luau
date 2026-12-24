@@ -219,14 +219,11 @@ return {
 				})
 				held:Put(
 					feather,
-					own(
-						"feather",
-						{
-							at = on(150, 0.92, 0.03) * CFrame.Angles(0.22, 0, -0.5),
-							line = 0.02,
-							tones = false,
-						}
-					),
+					own("feather", {
+						at = on(150, 0.92, 0.03) * CFrame.Angles(0.22, 0, -0.5),
+						line = 0.02,
+						tones = false,
+					}),
 					top
 				)
 			end

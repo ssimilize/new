@@ -199,6 +199,8 @@ return {
 		["Permanent Wave"] = "Ondas permanentes",
 		["Stands on End"] = "De punta",
 		["Hung Out to Dry"] = "Tendida al sol",
+		["Waxing"] = "Cuarto creciente",
+		["Follows Me Home"] = "Me sigue a casa",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -398,5 +400,7 @@ return {
 		["Permanent Wave"] = "Ondas permanentes",
 		["Stands on End"] = "Em pé",
 		["Hung Out to Dry"] = "No varal",
+		["Waxing"] = "Quarto crescente",
+		["Follows Me Home"] = "Me segue até em casa",
 	},
 }

@@ -646,4 +646,21 @@ return {
 			brow = 0xA9745C,
 		},
 	},
+	fallsup = {
+		colours = {
+			skin = 0xF3D3C4,
+			hair = 0xE6E1FF,
+			tip = 0x7E8CF5,
+			main = 0xEDEBF6,
+			second = 0x1D1A4C,
+			accent = 0xF0B45C,
+			metal = 0x7F8DF6,
+			glow = 0xFFF3B8,
+		},
+		face = {
+			eye = 0x3B45C9,
+			eye2 = 0xFFE27A,
+			brow = 0x8A84C9,
+		},
+	},
 }

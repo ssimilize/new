@@ -153,6 +153,10 @@ return {
 		["Shrunk in the Wash"] = "Encogido en el lavado",
 		["Dust Bunnies"] = "Conejos de pelusa",
 		["Roll with It"] = "Todo se pega",
+		["The Other Half"] = "La otra mitad",
+		["High Tide"] = "Marea alta",
+		["One Small Step"] = "Un pasito",
+		["Time Flies"] = "El tiempo vuela",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -306,5 +310,9 @@ return {
 		["Shrunk in the Wash"] = "Encolheu na lavagem",
 		["Dust Bunnies"] = "Coelhos de poeira",
 		["Roll with It"] = "Tudo gruda",
+		["The Other Half"] = "A outra metade",
+		["High Tide"] = "Maré alta",
+		["One Small Step"] = "Um passinho",
+		["Time Flies"] = "O tempo voa",
 	},
 }

@@ -85,29 +85,31 @@ return {
 			local shiver = fit * 3.2 * sin(t * 44 + which * 2 + side)
 			local late = 0.32 * (which - 1)
 			local stroke = Move.beat(s.phase - late * 0.5 - (if end_ then 0.55 else 0))
+			-- (She lies in the air: up and down is towards her back and away from it.)
+			local flap = stroke * max(much, 0.22) * flat
 			if end_ then
-				local z = Move.spring(
+				local z =
+					Move.spring(own, "z" .. i, clamp(s.jolt.Y * -0.05, -26, 26) - 12 * flat, 15, 0.2, dt)
+				local y = Move.spring(
 					own,
-					"z" .. i,
-					flat * (26 * stroke * max(much, 0.2)) + clamp(s.jolt.Y * -0.05, -26, 26),
+					"y" .. i,
+					30 * flap + flat * 14 * dive + (1 - flat) * 12 * (1 - still),
 					15,
 					0.2,
 					dt
 				)
-				local y =
-					Move.spring(own, "y" .. i, flat * -14 * dive - (1 - flat) * 12 * (1 - still), 12, 0.2, dt)
 				return Move.turn(
 					0,
-					y * side,
+					-y * side,
 					(z + 3 * sin(t * 1.4 + which * 1.3) * (1 - flat) + shiver * 1.6) * side
 				)
 			end
 			-- At rest they hang a little and lie close; a fit spreads them. Running, the wind closes them behind her.
 			local closed = -10 - angle * 0.24 + 14 * fit + 5 * sin(t * 1.1 + which * 0.8) * still
-			local open = 5 + 25 * stroke * max(much, 0.25) - angle * 0.55 * dive - 16 * dive
-			local back = (1 - flat) * (20 + 34 * (1 - still)) + flat * (6 + 34 * dive)
+			local open = 4 + 5 * flap - angle * 0.55 * dive - 16 * dive
+			local back = (1 - flat) * (20 + 34 * (1 - still)) + flat * (4 + 36 * dive) + 25 * flap
 			local z = Move.spring(own, "z" .. i, closed + (open - closed) * flat + 12 * s.lift, 11, 0.24, dt)
-			local y = Move.spring(own, "y" .. i, back + clamp(s.jolt.Z * -0.03, -8, 8), 9, 0.24, dt)
+			local y = Move.spring(own, "y" .. i, back + clamp(s.jolt.Z * -0.03, -8, 8), 11, 0.24, dt)
 			return Move.turn(0, -y * side, (z + shiver) * side)
 		end
 		local chain = w:Chain({

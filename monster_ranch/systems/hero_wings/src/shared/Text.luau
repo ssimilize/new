@@ -35,6 +35,7 @@ return {
 		["Nearly Done"] = "Casi listo",
 		["Throws Some Shade"] = "Todo son sombras",
 		["Missing Socks"] = "Calcetines perdidos",
+		["Oh, Crumbs"] = "Hecha migas",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -69,5 +70,6 @@ return {
 		["Nearly Done"] = "Quase pronto",
 		["Throws Some Shade"] = "Só sombras",
 		["Missing Socks"] = "Meias perdidas",
+		["Oh, Crumbs"] = "Só migalhas",
 	},
 }
