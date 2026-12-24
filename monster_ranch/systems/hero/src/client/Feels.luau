@@ -116,6 +116,9 @@ local SAID: { [string]: any } = {
 	sneeze = { sound = "sneeze", volume = 0.6, burst = "dust", size = 0.6, at = "head" },
 	whoa = { sound = "wobble", volume = 0.4 },
 	-- Down from a hill (core/client/Hero/Feet): it opens, it beats, she is down
+	hopoff = { sound = "hop.off", volume = 0.8 },
+	hopon = { sound = "hop.on", volume = 0.8 },
+	hopcatch = { sound = "hop.catch", volume = 0.9 },
 	open = { sound = "hop.open", volume = 0.9, burst = "impact", size = 0.9, at = "chest" },
 	beat = { sound = "hop.flap", volume = 0.5 },
 	down = { sound = "hop.down", volume = 0.8, burst = "dust", size = 1.3 },
@@ -161,7 +164,8 @@ function Feels.said(ctx: any, walker: any, own: boolean): (string, any) -> ()
 			ctx.Stage.Sound:Play(row.sound, {
 				at = place,
 				volume = (row.volume or 0.5) * (if own then 1 else 0.5),
-				kind = type(more) == "table" and more.by or nil,
+				kind = if more then more.by else nil,
+				body = if more then more.body else nil,
 			})
 		end
 		if row.burst then

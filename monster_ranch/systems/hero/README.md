@@ -52,7 +52,7 @@ on the ground all of her does it. It begins in the frame it is asked for. `Hero:
 my hero nor the character of Roblox is seen, whatever else calls `Show` (an entrance that ends, the walker itself), and she goes on moving, so that she
 stands where she belongs when she is back. Nobody else hides her or the character: there is one of me in every frame (`tests/client_one`).
 
-**The wheel** (`src/client/Wheel`): a tap on you two, G, or the right stick pressed opens the eight feelings in a ring around her; a choice, a tap beside it or
+**The wheel** (`src/client/Wheel`): a tap on your monster, a finger resting on her, G, or the right stick pressed opens the eight feelings in a ring around her; a choice, a tap beside it or
 six seconds close it. Nothing stands on the glass, no finger is taken from the camera, and it stays shut in a fight, a film, a dream and on a page.
 A ninth disc in the middle opens the studio's strip of dances and poses. `Hero:Wheel(on?)` does it for a test. Its place is `feel` in `systems/hud/src/client/Places`;
 hud's way back (B, Backspace) closes it too.
@@ -93,6 +93,26 @@ map of the distance to it around the seat of all four bodies, made by `tools/sad
 When it becomes a hill she awakens with it: the 1.6 s version of what she wears as awakening, without film or camera, and she stays so until it is
 no hill any more. Whoever is too far away to see her sees a star over her (`core/client/Hero/Star`).
 
+## On her own feet
+
+Lane `body` says when and where (`Mount:Foot`, `Mount.Afoot`; `walker.Legs = { air, vy, glides, swim }` and her root in every frame), how it looks is
+`core/client/Hero/Feet` with the rows of `packages/Wear/Feet`:
+
+- **Off**: a kitten, she stands up out of the grass and is whole again; a horse, a leg over and down beside it; a house, down its fur on her seat for as long
+  as there is fur under her; a hill, she runs off its brow. **On**: body throws her in a line (`Carry` with `pose = "hop"`), `Ride:Leap` makes a dive, a
+  vault or a grab of it, and the monster ducks under her.
+- **Down from a hill** opens what she has on her back: wings, else a cape (she holds it out with both hands), else the umbrella in her hand, else a leaf
+  that she catches (`client/Tools`). She lies in a bend on wings and swings out of it below a leaf; after 1.5 s straight ahead she turns once round for joy; who comes
+  down fast goes on over her shoulder. `core/client/Hero/Gust` is the air around it: two ribbons from the tips, a ring at every beat, sparks. Sounds: `hop.open`,
+  `hop.flap`, `hop.down`, `hop.off`, `hop.on`, `hop.catch` (`Feels.SAID`); body plays none of them.
+- **Footsteps** (slot `steps`) lie under the paws of the one she rides, as large as it is (`Paws`: a hero as an effect sees her, in a smaller space). No piece knows of it.
+- **The way she stands** (`look.idle`) is laid over the seat of a horse after 1.2 s of rest, and is all of her on a house and a hill (`Rides.own`).
+- **Entrance** (`client/Enters`): when she joins, comes home (within 70 studs of her ranch after 260), out of a dream, and the first time each day that she gets on.
+  It waits up to 90 s until she can be seen and stands still, never comes twice in 40 s, and ends when she rides on. The server passes it on (action `Enter`, event
+  `Entered`, 30 s apart). Two who meet on foot see each other's once.
+- **The finger** (`client/Wheel`): a tap on her while she rides is `Mount:Foot(true)`; a finger that rests on her for 0.35 s, G or the right stick is the wheel; a tap on
+  the monster is the wheel; on foot a tap on her is the wheel, and a tap on her monster is left to Mount.
+
 ## A new thing for her hand, a new companion
 
 1. One file in `Wear/hand` or `Wear/friend`, with `Held.new` or `Held.friend`. It needs an idea and a life of its own: what it does while she
@@ -108,6 +128,7 @@ no hill any more. Whoever is too far away to see her sees a star over her (`core
 |---|---|
 | `view "<look>" [set] [name]` | a look from all sides; `film <name> "pose:sec ..." pictures yaw` for a movement; `ROWS=<file>` tries poses before they are in the kit |
 | `bond film <line> "<script>"` | hero and monster together: riding, jumping, popping, pulling light; `bond seats all <0..3>` everybody in the saddle; `bond hold <line> "hold 1 holdrub 1"` a kitten in her arms. The script is in its header |
+| `bond film <line> "size:1 0.3 off:1 1 walk:14 1 on:1 1"` | off and on again with body's numbers; `brow:96 4` is the jump from a hill. `TRACE=1` prints where she is instead of drawing, in 10 s |
 | `saddle <line>` | measures the seat and the skin around it for the four bodies of a line and writes `core/client/Hero/Fur/<line>` |
 | `puppet <scene> ...`, then `puppet.py` | the timing of a scene as a row of small figures, a hundred in two seconds |
 | `clear` | hands and feet that go into her own body, in every pose and scene |
@@ -119,7 +140,8 @@ no hill any more. Whoever is too far away to see her sees a star over her (`core
 ## Proofs
 
 `pieces_1` to `pieces_8` measure every piece of every hero system, near and far; `held`, `friend` and `acts` play each thing, companion and scene;
-`client_ride` boots the whole open world and rides, pops, flies and does every word of the door in it; `client_deeds` plays all that her hands do; `core/tests/HeroRide` rides a real monster through all four sizes; `suit` proves that she is dressed in every look; `client_hero`, `client_everybody`, `client_memory`, `client_awaken`, `client_awaken_gone` run the real client.
+`client_ride` boots the whole open world and rides, pops, flies and does every word of the door in it; `client_deeds` plays all that her hands do; `core/tests/HeroRide` rides a real monster through all four sizes; `client_feet` hops off, walks, gets on and
+counts her entrances with the real Mount, `core/tests/HeroFeet` has the rules of it without a world; `suit` proves that she is dressed in every look; `client_hero`, `client_everybody`, `client_memory`, `client_awaken`, `client_awaken_gone` run the real client.
 
 ## Decided here
 
@@ -128,6 +150,9 @@ no hill any more. Whoever is too far away to see her sees a star over her (`core
 - A thrown rider keeps nothing in her hands: a deed ends when she is thrown.
 - What the hands do is no state of the server. Of others one sees what their keys say: that they feed the one they ride (`Big.Sized` of `m_<user>_`).
   Whose hand pulled a thing small only Big can guess (`Big:Giver(key, at)`: me when I asked for it, else who stands nearest): that hero pulls.
+- Whoever stands before a monster of 26 studs has no wish to wait: from a house she slides, she never sails, however high it is.
+- An entrance is never played twice for the same reason: whoever gets off and on ten times a day sees it once.
+- The leaf costs nothing and nobody has to put it on. Nobody falls from a hill without something to hold on to.
 
 ## Not measured yet
 

@@ -244,6 +244,12 @@ function Walker:_rides(ride: any, dt: number): (CFrame?, string?)
 		if ride.size > 0 and ride.critter.Squash then
 			ride.critter:Squash(0.24) -- it ducks for her
 		end
+		if hero._mover.Said then
+			hero._mover.Said(
+				if ride.speed > ride.full * 0.4 then "hopcatch" else "hopon",
+				{ body = ride.size }
+			)
+		end
 	end
 	local now = hero.Bond
 	self._ride = now
@@ -402,6 +408,9 @@ function Walker:_strolls(legs: any, root: any, human: any, dt: number): (CFrame,
 	local left = self._left
 	if left and left[1] then
 		feet:Off(left[1], left[2], left[3])
+		if hero._mover.Said then
+			hero._mover.Said("hopoff", { body = left[3] })
+		end
 	end
 	self._left = nil
 	local foot, look = self._foot, self._place and self._place.LookVector
