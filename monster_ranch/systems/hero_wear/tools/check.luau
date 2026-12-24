@@ -2,6 +2,7 @@
 	The spec of the pieces (systems/hero/tests/Pieces.luau), asked only for the clothes, backs and heads of a few sets: seconds instead of
 	minutes, and little memory. The whole spec still has the last word.
 		lune run systems/hero_wear/tools/check encore foxlantern
+	A piece without a set is asked for by its own name: ... check weathercrown
 ]]
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -31,7 +32,9 @@ for _, system in { "hero_wear", "hero_wings", "hero_hair" } do
 			if type(source) ~= "string" then
 				source = fs.readFile(home .. "/" .. slot .. "/" .. file)
 			end
-			if sets[string.match(source, 'set = "(%w+)"') or ""] then
+			if
+				sets[string.match(source, 'set = "(%w+)"') or ""] or sets[string.gsub(file, "%.luau$", "")]
+			then
 				table.insert(mine, file)
 				many += 1
 			end

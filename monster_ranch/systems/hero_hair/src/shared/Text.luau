@@ -201,6 +201,7 @@ return {
 		["Hung Out to Dry"] = "Tendida al sol",
 		["Waxing"] = "Cuarto creciente",
 		["Follows Me Home"] = "Me sigue a casa",
+		["Mostly Everything"] = "Con de todo un poco",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -402,5 +403,6 @@ return {
 		["Hung Out to Dry"] = "No varal",
 		["Waxing"] = "Quarto crescente",
 		["Follows Me Home"] = "Me segue até em casa",
+		["Mostly Everything"] = "Com um pouco de tudo",
 	},
 }

@@ -36,6 +36,7 @@ return {
 		["Throws Some Shade"] = "Todo son sombras",
 		["Missing Socks"] = "Calcetines perdidos",
 		["Oh, Crumbs"] = "Hecha migas",
+		["Local Showers"] = "Chubascos aislados",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -71,5 +72,6 @@ return {
 		["Throws Some Shade"] = "Só sombras",
 		["Missing Socks"] = "Meias perdidas",
 		["Oh, Crumbs"] = "Só migalhas",
+		["Local Showers"] = "Pancadas isoladas",
 	},
 }

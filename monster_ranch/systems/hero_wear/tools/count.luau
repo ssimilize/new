@@ -12,7 +12,9 @@ local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local Wear = Loader.get("Packages.Wear")
 local name = process.args[1] or "surge"
-local look = table.clone(Loader.get("Systems.HeroWings.Palettes")[name])
+-- (Pieces without a set are counted by their own names: ... count weathercrown raincape)
+local PALETTES = Loader.get("Systems.HeroWings.Palettes")
+local look = table.clone(PALETTES[name] or PALETTES.stillwet)
 look.pieces = {}
 -- Clothes, and what the other houses made for the same set: hair, hat, wings, the thing in her hand.
 local home: { [string]: string } = {}
@@ -27,7 +29,7 @@ for _, folder in fs.readDir("systems") do
 			for _, file in if fs.isDir(root .. "/" .. slot) then fs.readDir(root .. "/" .. slot) else {} do
 				local id = string.match(file, "^(%w+)%.luau$")
 				local place = id and "Systems." .. system .. ".Wear." .. slot .. "." .. id
-				if place and Loader.get(place).set == name then
+				if place and (Loader.get(place).set == name or table.find(process.args, id)) then
 					home[slot .. "/" .. id :: string] = place
 					table.insert(look.pieces, slot .. "/" .. id)
 				end

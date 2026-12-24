@@ -205,7 +205,7 @@ function Cape.put(w: Any, o: Any): (any, any, any)
 		bind = bind,
 		far = true,
 		thin = if few then false else nil,
-		line = if few then 0.017 else o.line or 0.028,
+		line = if o.line == false then false elseif few then 0.017 else o.line or 0.028,
 		tones = if o.shade == false
 			then nil
 			else {
