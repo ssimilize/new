@@ -649,6 +649,23 @@ function Bot:Be(size: number, borrow: boolean?)
 				table.insert(lent, string.format("%s %d to %d", thing.key, thing.natural, now))
 			end
 		end
+		-- What else carries them: loans, and the bodies of her own that are larger than by nature.
+		for _, loan in self:Client("session.Big.loans") or {} do
+			table.insert(
+				lent,
+				string.format(
+					"loan %d %s %s",
+					loan.n,
+					tostring(loan.key),
+					if loan.back then "" else "for good"
+				)
+			)
+		end
+		for body, now in self:Client("global.Big.sizes") or {} do
+			if string.find(body, "_" .. self.player.UserId .. "_", 1, true) then
+				table.insert(lent, string.format("%s is %d", body, now))
+			end
+		end
 		self:Stuck(
 			"big",
 			string.format(

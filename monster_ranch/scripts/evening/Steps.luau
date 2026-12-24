@@ -146,6 +146,9 @@ return function(bot, t)
 		while #heard == before do
 			if bot:Now() >= till then
 				bot.gaveup[best.kind] = because()
+				if set then -- or her friend stands there as a house for the rest of the evening, with all her lights
+					bot:Try("Friends.Whistle", {})
+				end
 				bot:Stuck(
 					"tasks",
 					string.format(

@@ -190,32 +190,54 @@ return function(bot, t)
 					"village",
 					"nobody at the fence wishes for a size within three minutes of her waking"
 				)
-				local piece =
-					bot:Need(Home:Pieces(player())[row.slot], "village", "wished: a thing that is not there")
-				local x, z = Home:Spot(player(), piece.x, piece.z)
-				bot:Be(1)
-				bot:Walk(x, z, 14)
-				local key = t.Shared("Home", "Rules").key(player().UserId, row.slot)
-				local fine, why = bot:Try("Big.Size", { key = key, size = row.size })
-				if not fine then -- she has not lights enough: whoever wishes brings the missing one
-					local fits, no = bot:Try("Village.Fit", { user = player().UserId, name = name })
-					why = if fits
-						then why
-						else string.format("%s (Village.Fit: %s)", tostring(why), tostring(no))
-				end
-				bot:Need(
+				-- Some want two things, one after the other ("this one as a hill, and nothing else larger than a horse").
+				local said, done = {}, false
+				for _ = 1, 4 do
+					local piece = bot:Need(
+						Home:Pieces(player())[row.slot],
+						"village",
+						"wished: a thing that is not there"
+					)
+					local x, z = Home:Spot(player(), piece.x, piece.z)
+					bot:Be(1)
+					bot:Walk(x, z, 14)
+					local key = t.Shared("Home", "Rules").key(player().UserId, row.slot)
+					local fine, why = bot:Try("Big.Size", { key = key, size = row.size })
+					if not fine then -- she has not lights enough: whoever wishes brings the missing one
+						local fits, no = bot:Try("Village.Fit", { user = player().UserId, name = name })
+						why = if fits
+							then "with a light that was lent"
+							else string.format("%s (Village.Fit: %s)", tostring(why), tostring(no))
+					end
+					table.insert(
+						said,
+						string.format(
+							"%s to %d %s",
+							piece.recipe,
+							row.size,
+							if fine then "by her own hand" else tostring(why)
+						)
+					)
+					local before = row.slot .. row.size
 					bot:Wait(20, function()
 						local now = Village:Asks(player())[name]
-						return now == nil or now.met ~= nil
-					end),
-					"village",
-					string.format(
-						"%s as large as wished (%d), and nothing happens: %s",
-						piece.recipe,
-						row.size,
-						tostring(why)
-					)
-				)
+						done = now == nil or now.met ~= nil
+						return done or now.slot and now.size and now.slot .. now.size ~= before
+					end)
+					row = Village:Asks(player())[name]
+					if done or not row or not row.slot or not row.size then
+						break
+					end
+				end
+				bot.note = table.concat(said, ", then ")
+				if not done then
+					local says = {}
+					for field, value in row or {} do
+						table.insert(says, field .. " " .. tostring(value))
+					end
+					table.sort(says)
+					bot:Stuck("village", bot.note .. ", and it is not glad yet: " .. table.concat(says, ", "))
+				end
 			end,
 		},
 		{
