@@ -4,4 +4,6 @@
 - Pictures: one of plush/hands (14:24). Mended after it: the scenes look through the game's own eye (goes around walls), helper lies in labs/plush/Setup.
 - Pink "spider legs" on the ground = land's plush/tuft (three loops crossed); shape proposed to the land lane (#1905).
 - Lining: walls, pockets, drifts, knot are land's recipes now. The slider of the zip is baked into land's mesh: left, a slit of light shows the opening.
+- 24 Dec 19:47Z, played by reading: ten faults mended (c37653a1). The worst: taken out of the land from under the quilt, her phone stayed locked in that room.
+  Two new server specs for it and all specs of the client stand in the queue; the pure ones are green.
 - Later: way 11 (carried off by the bear), behind Suction Night.
