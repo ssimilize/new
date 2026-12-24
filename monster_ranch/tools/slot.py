@@ -17,7 +17,8 @@ Memory: that evening the whole PC stood still for two hours and had to be switch
 started anyway. The night after, 20 programs that had each started with "3 GB free" grew to 1 or 2 GB each, and with 1 GB free the PC
 spent five cores on moving memory about. So a program starts only when it fits beside what the others will still grow to: everyone
 writes down how much he needs (what this very command took the last time, else NEEDS) and how much he has. First come, first served,
-over all kinds: who came earlier and waits for memory keeps his room, a small one may slip in beside him.
+over all kinds: who came first and waits for memory gets it as soon as those who ran before him have ended; a later one may slip past
+him only when it fits beside him as well (24 Dec: two that wanted 2.5 GB held up ninety small ones for half an hour).
 When the PC is nearly full all the same (LAST), a program that was started through this tool is ended with exit code 75 and a line
 that says so, the largest first. Run it again later or in smaller parts.
 """
@@ -136,22 +137,34 @@ def _notes(me):
     return notes
 
 
+def fits(mine, name, free, left, notes, first=False):
+    """May a program that needs `mine` GB start now? `name`: its place in the line (they sort by the time they came); `notes` as of _notes."""
+    running = [n for n in notes if not n[4]]
+    grow = sum(max(0.0, needs - peak) for _, needs, peak, _, _ in running)
+    if free - grow - mine < (KEEP / 2 if first else KEEP) or left - grow - mine < (LEFT / 2 if mine < SMALL else LEFT):
+        return False
+    back = sum(now for _, _, _, now, _ in running)  # comes back when they end
+    # the first who waits for memory; one who would not fit into an empty PC holds up nobody
+    ahead = next((n for n in sorted(notes) if n[4] and n[0] < name and free + back - n[1] >= KEEP), None)
+    if first or not ahead:
+        return True
+    old = sum(now for other, _, _, now, _ in running if other < ahead[0])
+    grow = sum(max(0.0, needs - peak) for other, needs, peak, _, _ in running if other > ahead[0])
+    return free + old - grow - ahead[1] - mine >= KEEP
+
+
 def _starts(place, first):
-    """True when the PC has room for this program beside all that runs and all who came before it; then it counts as running."""
+    """True when the PC has room for this program; then it counts as running."""
     gate = _lock("gate.lock")  # one looks at a time, or two would count on the same memory
     if not gate:
         return False
     try:
-        free, left = memory()
-        notes = _notes(place.name)
-        running = [n for n in notes if not n[4]]
-        coming = place.needs + sum(max(0.0, needs - peak) for _, needs, peak, _, _ in running)
-        back = sum(now for _, _, _, now, _ in running)  # comes back when they end
-        if not first:
-            for name, needs, _, _, waits in notes:
-                if waits and name < place.name and free + back - needs >= KEEP:  # one who would not fit into an empty PC holds up nobody
-                    coming += needs
-        if free - coming < (KEEP / 2 if first else KEEP) or left - coming < (LEFT / 2 if place.needs < SMALL else LEFT):
+        still = _lock("quiet.lock")  # held while a film is taken (--quiet)
+        if still:
+            still.close()
+        elif not first:
+            return False
+        if not fits(place.needs, place.name, *memory(), _notes(place.name), first):
             return False
         place.tell(0, 0)
         return True
@@ -306,8 +319,9 @@ def quiet(minutes):
     """Takes every slot the moment it is free and keeps them all. The browser (draw) ends pictures that have begun: it goes on."""
     os.makedirs(HOME, exist_ok=True)
     till, open_, told = time.time() + 60 * min(10, minutes), {f"{kind}_{i}.lock" for kind, n in KINDS.items() if kind != "draw" for i in range(n)}, 0
-    mine = []
+    mine, still = [], None
     while time.time() < till:
+        still = still or _lock("quiet.lock")  # those who hold a slot and wait for memory stay where they are
         for name in sorted(open_):
             lock = _lock(name)
             if lock:
