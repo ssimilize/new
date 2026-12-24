@@ -3,6 +3,8 @@
   python labs/play/play.py                  build from the last commit (the scenes as they are now) and open
   python labs/play/play.py --now            the same with every file as it is now
   python labs/play/play.py --build          build only
+  python labs/play/play.py --open           stand in the line of tools/slot.py for the memory a film needs, open what is built when no other
+                                            Studio runs, and keep that memory until it is closed (run it in the background)
   python labs/play/play.py --lua idle 2 20  the line for execute_luau (Edit): scene, clients, seconds
   python labs/play/play.py --show out.json  the answer as tables
   python labs/play/play.py --close
@@ -15,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -22,6 +25,7 @@ OUT = os.path.join(ROOT, "build", "labs")
 NOTE = os.path.join(OUT, "play_studio.pid")
 PLACE = os.path.join(OUT, "play.rbxl")
 TREE = os.path.join(OUT, "play_tree")
+NEEDS = 6.0  # GB: Studio with one player at quality 3, and what the capture takes
 ME = os.environ.get("CLAUDE_CODE_SESSION_ID", "")  # nobody closes the Studio another session opened
 KEEP = ("boot", "content", "core", "packages", "scripts", "systems")
 
@@ -91,7 +95,32 @@ def launch():
     started = subprocess.Popen(f'"{exe}" -task EditFile -localPlaceFile "{PLACE}"', creationflags=0x8)
     with open(NOTE, "w") as fh:
         fh.write(f"{started.pid} {ME}")
-    print("studio", started.pid)
+    print("studio", started.pid, flush=True)
+
+
+def studios():
+    return subprocess.run(["tasklist", "/FI", "IMAGENAME eq RobloxStudioBeta.exe", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout.count("RobloxStudioBeta")
+
+
+def wait_and_open():
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import slot
+
+    while True:
+        while studios():
+            time.sleep(5)
+        with slot.take("heavy", needs=NEEDS) as place:
+            if studios():
+                continue  # another project was faster: back into the line
+            k = slot.ctypes.windll.kernel32  # a film may have all cores, only the queue leaves some free
+            k.SetProcessAffinityMask(slot.ctypes.c_void_p(k.GetCurrentProcess()), slot.ctypes.c_size_t((1 << os.cpu_count()) - 1))
+            launch()
+            sys.stdout.flush()
+            time.sleep(20)
+            while studios():
+                place.tell(0, 0)
+                time.sleep(3)
+            return
 
 
 def show(path):
@@ -139,6 +168,9 @@ if __name__ == "__main__":
         show(sys.argv[2])
     elif word == "--build":
         build("--now" in sys.argv)
+    elif word == "--open":
+        close()
+        wait_and_open()
     elif word not in ("", "--now", "--close"):
         print(__doc__)
     else:

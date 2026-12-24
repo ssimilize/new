@@ -108,7 +108,8 @@ strength of colour 0.34 and 0.53, nearly white 18 % and 4 %. What keeps it so:
 
 - Matt things mirror no sky (`mirror` to the third power), sun and shade together stay about one, the air is thin, white blooms late.
 - Things from 5 studs on throw a shadow from level 2 on, those from 2.6 on at level 3 (`World/Kit`). A slow start does not leave the game on level 1:
-  `Quality.luau` tries the next level again.
+  `Quality.luau` tries the next level again. A PC never goes below 2 by itself (`Prefs.Least`), for at 1 there are no shadows at all.
+- A film of `labs/play` stays on level 3, whatever the PC manages that day (workspace attributes `Quality`, `QualityStays`).
 - Fever turns the whole sky gold (`Looks.Changes.fever`), its rim is thin and in the colour of the world; the horizon of Toon Meadows is blue, not white.
 - What brings its own drawn shade (the heroes' clothes) is painted for this light: `Toon.fit` in `systems/hero_fx`.
 - Judge colours in the engine, not in the headless pictures alone: a board of painted squares stands in `labs/pitch/board.luau`.

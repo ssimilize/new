@@ -6,6 +6,7 @@ Without Studio and with twenty players: `lune run scripts/crowd` (network and se
 ```sh
 yard ram --wait                          # every client is a Studio of 1 to 2 GB: 8 GB free for two of them
 python labs/play/play.py                 # builds the game of the last commit + this folder as it is into build/labs/play.rbxl and opens it (--now: every file as it is)
+python labs/play/play.py --build, then --open # the same on a full PC: --open stands in the line of tools/slot.py for 6 GB and for the only Studio, in the background
 python labs/play/play.py --lua roam 3 40 # prints the line to run in it: scene, clients, seconds
 python labs/play/play.py --show out.json # the answer as tables
 python labs/play/play.py --close         # closes only the Studio it opened
