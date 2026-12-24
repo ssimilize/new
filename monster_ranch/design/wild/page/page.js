@@ -1,0 +1,70 @@
+// The headline does what it says: the BIG flies out of the word and into the kitten.
+(() => {
+  const box = document.getElementById("pour"), button = document.getElementById("pourbutton"), sky = box.querySelector(".lights");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const middle = (e) => { const a = e.getBoundingClientRect(), b = box.getBoundingClientRect(); return [a.left + a.width / 2 - b.left, a.top + a.height / 2 - b.top]; };
+  function pour() {
+    const into = !box.classList.contains("poured");
+    const big = middle(box.querySelector(".big")), cat = middle(box.querySelector(".cat .small"));
+    const [from, to] = into ? [big, cat] : [cat, big];
+    button.setAttribute("aria-pressed", into);
+    button.querySelector("span").textContent = into ? "Give it back to the giant" : "Pour it into the kitten";
+    const change = () => box.classList.toggle("poured", into);
+    if (calm || !sky.animate) return change();
+    for (let i = 0; i < 8; i++) {
+      const light = document.createElement("i"); sky.append(light);
+      const x = from[0] + (i - 3.5) * 14, top = Math.min(from[1], to[1]) - 60 - (i % 3) * 34;
+      light.animate([{ transform: `translate(${x}px, ${from[1]}px) scale(.3)` }, { transform: `translate(${(x + to[0]) / 2}px, ${top}px) scale(1.1)`, offset: .5 }, { transform: `translate(${to[0]}px, ${to[1]}px) scale(.5)` }],
+        { duration: 720, delay: i * 45, easing: "ease-in-out", fill: "both" }).onfinish = () => light.remove();
+    }
+    setTimeout(change, 520);
+  }
+  button.addEventListener("click", pour);
+})();
+
+// The vote. Every change goes into the page's database at once: answers/u_owner { picks, notes, updatedAt }.
+(() => {
+  const form = document.getElementById("form"), words = document.getElementById("words"), saved = document.getElementById("saved"), yarn = document.getElementById("yarn");
+  const all = (name) => [...form.querySelectorAll(`[name=${name}]`)];
+  let doc = null, touched = false, chain = Promise.resolve(), later = 0, turn = 0;
+
+  function read() {
+    const one = (n) => (all(n).find((e) => e.checked) || {}).value, picks = {};
+    if (one("game")) picks.game = one("game");
+    const love = all("love").filter((e) => e.checked).map((e) => e.value);
+    if (love.length) picks.love = love;
+    if (one("next")) picks.next = one("next");
+    return { picks, notes: words.value.trim() ? { words: words.value.trim() } : {}, updatedAt: new Date().toISOString() };
+  }
+  function thread() {
+    const a = read(), n = Object.keys(a.picks).length + Object.keys(a.notes).length;
+    yarn.style.width = `calc((100% - 180px) * ${[.02, .27, .52, .77, 1][n]})`;
+  }
+  function save() {
+    thread();
+    if (!doc) { saved.textContent = "Not saved yet."; return; }
+    const mine = ++turn, data = read();
+    saved.textContent = "Saving";
+    chain = chain.then(() => doc.set(data)).then(() => { if (mine === turn) saved.textContent = "Saved."; }, () => { saved.textContent = "Not saved. Change something and it tries again."; });
+  }
+  form.addEventListener("change", () => { touched = true; clearTimeout(later); save(); });
+  words.addEventListener("input", () => { touched = true; clearTimeout(later); later = setTimeout(save, 400); });
+  addEventListener("pagehide", () => { if (later) save(); });
+  thread();
+
+  const claude = window.claude;
+  if (!claude || typeof claude.use !== "function") return;
+  Promise.all([claude.use("db"), claude.use("user")]).then(async ([db, user]) => {
+    if (!db) return;
+    const id = user ? await user.id() : "u_owner", ref = db.doc("answers/" + id);
+    const old = await ref.get().catch(() => null);
+    if (old && old.exists && !touched) {
+      const d = old.data() || {}, p = d.picks || {};
+      for (const n of ["game", "love", "next"]) all(n).forEach((e) => { e.checked = [].concat(p[n] || []).includes(e.value); });
+      words.value = (d.notes || {}).words || "";
+      thread(); saved.textContent = "Saved.";
+    }
+    doc = ref;
+    if (touched) save();
+  }).catch(() => {});
+})();

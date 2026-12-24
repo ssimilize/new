@@ -1,10 +1,9 @@
 """One monster against one, solved exactly: python duel.py [table|matrix|free|variants]  (see README)"""
 import sys, time
+from ring_rules import *
 import numpy as np
 from numba import njit, types
 from numba.typed import Dict
-import ring_rules as R
-from ring_rules import *
 
 MAXA = 600
 
@@ -166,7 +165,7 @@ def duel(p1=0, t1=0, p2=0, t2=0, big1=3, big2=3, mode=-1.0, cfg=None, tap=0.5, i
 def variant(**k):
     c = CFG0.copy()
     for n, v in k.items():
-        i = {"need": 0, "free": 31}.get(n)
+        i = {"need": 0, "free": 31, "hops": 29}.get(n)
         if i is None:
             i = POWERS.index(n) if n in POWERS else 12 + TRAITS.index(n)
         c[i] = v

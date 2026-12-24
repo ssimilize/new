@@ -5,6 +5,11 @@ An action is (which monster, body against kitten, horse, house, hill, use power)
 player has seen something of the other one before it had to choose (slow cloud, float, paint).
 CFG picks a variant of each rule, so that a rule can be tuned without touching the code. CFG0 is what RING.md says.
 """
+import hashlib, os, sys, tempfile
+
+_h = hashlib.md5(b"".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), "rb").read() for f in ("ring_rules.py", "duel.py", "teams.py")))
+os.environ["NUMBA_CACHE_DIR"] = os.path.join(tempfile.gettempdir(), "ring_solver", _h.hexdigest()[:12])  # new rules, new cache
+sys.dont_write_bytecode = True
 import numpy as np
 from numba import njit
 
@@ -15,18 +20,20 @@ BOLT, UPDRAFT, COPY, COMET, BUBBLE, FLOAT, HOLE, SLAM, LASSO, CLOUD, BLOOM, ECHO
 INK, JELLY, CLAY, PLUSH, FOIL, PAINT, FILM, FLUFF, MOON = range(1, 10)
 
 # fields of one side
-N_, ACT, LAST, LIM, MASK, SMALL, LOSE, BOOST, SEE, STUCK, STAR, PU, TU, CH = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 16, 19
-S = 22
+N_, ACT, LAST, LIM, MASK, SMALL, LOSE, BOOST, SEE, STUCK, STAR, PU, TU, CH, TRAP, HOPS = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 16, 19, 22, 23
+S = 24
 DBL = 2 * S
 SIZE = DBL + 1
 
 CFG0 = np.zeros(32, np.int64)
 # powers (index = number of the power), traits (index = 12 + number of the trait), see the comments in step()
-for _i, _v in ((BOLT, 1), (COPY, 4), (FLOAT, 4), (BLOOM, 2), (CLOUD, 1), (LASSO, 0), (12 + JELLY, 7), (12 + CLAY, 20), (12 + PLUSH, 6),
+for _i, _v in ((BOLT, 1), (COPY, 4), (FLOAT, 4), (BLOOM, 2), (CLOUD, 1), (LASSO, 2), (ECHO, 2), (HOLE, 3), (COMET, 2), (12 + JELLY, 7), (12 + CLAY, 20), (12 + PLUSH, 6),
                (12 + PAINT, 2), (12 + FILM, 4)):
     CFG0[_i] = _v
 NEED = 0  # CFG[0]: beats in the ring until the power is ready; 0 means 3
 FREE = 31  # CFG[31]: 0 = must change, but not after a tie; 1 = nobody must change; 2 = must change always
+MAXHOP = 29  # CFG[29]: how often a side may swap in a fight
+CFG0[MAXHOP] = 2
 PLAIN_SWAP = 30  # CFG[30]: 1 = no voluntary swap, 2 = the newcomer may come in any body
 
 W = np.array([[0, -1, 1, 1], [1, 0, -1, -1], [-1, 1, 0, -1], [-1, 1, 1, 0]], np.int64)  # W[mine, yours]
@@ -47,7 +54,7 @@ def start(n1, n2, big1, big2):
 def need(tr, cfg):
     n = 3 if cfg[NEED] == 0 else cfg[NEED]
     if tr == FLUFF:
-        n -= 1 + cfg[12 + FLUFF]
+        n -= 1 + cfg[12 + FLUFF] if cfg[12 + FLUFF] < 3 else 0
     return n
 
 
@@ -117,7 +124,7 @@ def actions(s, o, pw, tr, cfg, A):
     for m in range(s[o + N_]):
         if s[o + STAR + m] >= 3 and m != act:
             continue
-        if act >= 0 and m != act and (cfg[PLAIN_SWAP] == 1 or s[o + STUCK] == 1 or s[o + STAR + act] >= 3):
+        if act >= 0 and m != act and (cfg[PLAIN_SWAP] == 1 or s[o + HOPS] >= cfg[MAXHOP] or s[o + STUCK] == 1 or s[o + STAR + act] >= 3):
             continue
         nb = bodies(s, o, m, tr[m], cfg, out)
         see = m == act and s[o + SEE] > 0 and s[other + SEE] == 0
@@ -168,6 +175,16 @@ def actions(s, o, pw, tr, cfg, A):
                     continue
                 A[k, 0] = m; A[k, 1] = out[i]; A[k, 2] = out[i]; A[k, 3] = out[i]; A[k, 4] = out[i]; A[k, 5] = 1
                 k += 1
+                if p == LASSO:  # which one of the other's bench is pulled in: 1 + its number
+                    k -= 1
+                    got = False
+                    for e in range(s[other + N_]):
+                        if e != s[other + ACT] and s[other + STAR + e] < 3:
+                            A[k, 0] = m; A[k, 1] = out[i]; A[k, 2] = out[i]; A[k, 3] = out[i]; A[k, 4] = out[i]; A[k, 5] = 2 + e
+                            k += 1
+                            got = True
+                    if not got:
+                        k += 1
     return k
 
 
@@ -187,13 +204,17 @@ def step(s, a, b, pw, tr, cfg, coin, t):
     t0, t1 = tr[0, m0], tr[1, m1]
     if p0:
         t[PU + m0] = 1
+        if t0 == FLUFF and cfg[12 + FLUFF] == 3 and s[TU + m0] == 0:  # it gathers itself again
+            t[PU + m0] = 0; t[TU + m0] = 1; t[CH + m0] = -1
     if p1:
         t[S + PU + m1] = 1
+        if t1 == FLUFF and cfg[12 + FLUFF] == 3 and s[S + TU + m1] == 0:
+            t[S + PU + m1] = 0; t[S + TU + m1] = 1; t[S + CH + m1] = -1
     # foil: the first power that is aimed at it bounces off
     f0 = f1 = False
-    if t1 == FOIL and s[S + TU + m1] == 0 and aimed(p0):
+    if t1 == FOIL and (s[S + TU + m1] == 0 or cfg[12 + FOIL] == 1) and aimed(p0):
         t[S + TU + m1] = 1; f0 = True
-    if t0 == FOIL and s[TU + m0] == 0 and aimed(p1):
+    if t0 == FOIL and (s[TU + m0] == 0 or cfg[12 + FOIL] == 1) and aimed(p1):
         t[TU + m0] = 1; f1 = True
     # bodies: whoever has seen something answers what it saw; if both have, nobody has
     k0 = a[1] == a[2] and a[2] == a[3] and a[3] == a[4]
@@ -282,17 +303,18 @@ def step(s, a, b, pw, tr, cfg, coin, t):
     if p1 == BLOOM and t[S + STAR + m1] > 0 and t[S + STAR + m1] < 3:
         t[S + STAR + m1] -= 1
     # the hit
+    rope = -1
     ow, ol = (0, S) if w > 0 else (S, 0)
     mw, ml = (m0, m1) if w > 0 else (m1, m0)
     pwin, plos = (p0, p1) if w > 0 else (p1, p0)
     tw, tl = (t0, t1) if w > 0 else (t1, t0)
     bl, bw = (y, x) if w > 0 else (x, y)
     n = 2 if s[DBL] else 1
-    if pwin == ECHO:
+    if pwin == ECHO and cfg[ECHO] == 1:
         n += 1
     ghost_l = s[ol + STAR + ml] >= 3
     ghost_w = s[ow + STAR + mw] >= 3
-    if (p0 == COMET or p1 == COMET) and cfg[COMET] == 0:
+    if ((p0 == COMET or p1 == COMET) and cfg[COMET] == 0) or (pwin == COMET and cfg[COMET] == 2):
         n += 1
     if plos == BUBBLE or block:
         n = 0
@@ -306,6 +328,15 @@ def step(s, a, b, pw, tr, cfg, coin, t):
             t[ol + STUCK] = 2
             if v == 7:
                 t[ol + TU + ml] = 1
+    # an echo that hangs in the ring hits whoever steps into it with a body it beats
+    e0 = s[TRAP] > 0 and W[s[TRAP] - 1, y] > 0 and p1 != BUBBLE
+    e1 = s[S + TRAP] > 0 and W[s[S + TRAP] - 1, x] > 0 and p0 != BUBBLE
+    if e0 and t[S + STAR + m1] < 3:
+        t[S + STAR + m1] += 1
+    if e1 and t[STAR + m0] < 3:
+        t[STAR + m0] += 1
+    t[TRAP] = x + 1 if p0 == ECHO and cfg[ECHO] != 1 else (s[TRAP] if cfg[ECHO] == 2 and not e0 else 0)
+    t[S + TRAP] = y + 1 if p1 == ECHO and cfg[ECHO] != 1 else (s[S + TRAP] if cfg[ECHO] == 2 and not e1 else 0)
     if both and n and t[ow + STAR + mw] < 3:
         t[ow + STAR + mw] += 1
     if n and not ghost_l:
@@ -318,8 +349,9 @@ def step(s, a, b, pw, tr, cfg, coin, t):
         elif pwin == BOLT and cfg[BOLT] == 0:
             t[ol + MASK] = 1 << bl
             t[ol + STUCK] = 1
-        elif pwin == LASSO:
+        elif pwin == LASSO and cfg[LASSO] == 0:
             t[ol + MASK] = 1
+            rope = ol
         if tw == PAINT and (cfg[12 + PAINT] % 2 == 1 or s[ow + TU + mw] == 0):
             t[ow + SEE] = 1
             t[ow + TU + mw] = 1
@@ -329,7 +361,8 @@ def step(s, a, b, pw, tr, cfg, coin, t):
         if tw == PLUSH and (s[ow + TU + mw] == 0 or cfg[12 + PLUSH] >= 10):
             v = cfg[12 + PLUSH] % 10
             t[ow + TU + mw] = 1
-            t[ol + STUCK] = 1
+            if cfg[12 + PLUSH] < 20:
+                t[ol + STUCK] = 1
             if v == 0:
                 t[ol + MASK] &= 14  # no kitten
             elif v == 1:
@@ -353,12 +386,16 @@ def step(s, a, b, pw, tr, cfg, coin, t):
         if p == BOLT and cfg[BOLT] == 1 and t[r + STAR + (m1 if q == 0 else m0)] < 3:
             t[r + MASK] = 1 << (y if q == 0 else x)
             t[r + STUCK] = 1
-        elif p == LASSO and cfg[LASSO] == 1:
+        elif p == LASSO and (cfg[LASSO] == 1 or (cfg[LASSO] == 2 and (x >= y if q == 0 else y >= x))):
             t[r + MASK] = 1
+            rope = r
         elif p == UPDRAFT:
             t[r + SMALL] = 1 + (cfg[UPDRAFT] == 1)
         elif p == HOLE:
             v = cfg[HOLE]
+            if v == 3:  # its loose lights are gone: it cannot grow
+                t[r + MASK] &= (2 << (y if q == 0 else x)) - 1
+                continue
             t[r + LOSE] = 1 + (v == 1)
             t[o + BOOST] = (1 + (v == 1)) * (v != 2)
         elif p == COMET and cfg[COMET] == 1:
@@ -369,13 +406,14 @@ def step(s, a, b, pw, tr, cfg, coin, t):
         t[o + LAST] = z
         if tr[q, m] == FILM and z == lz and cfg[12 + FILM] == 1:
             t[o + TU + m] = 1
+        t[o + HOPS] += s[o + ACT] >= 0 and s[o + ACT] != m
         t[o + ACT] = m
         if t[o + CH + m] < 3:
             t[o + CH + m] += 1
         # moon: a star falls off while it sits on the bench
         if s[o + ACT] >= 0 and s[o + ACT] != m:
             e = s[o + ACT]
-            if tr[q, e] == MOON and s[o + TU + e] == 0 and 0 < t[o + STAR + e] < 3:
+            if tr[q, e] == MOON and (s[o + TU + e] == 0 or cfg[12 + MOON] == 1) and 0 < t[o + STAR + e] < 3:
                 t[o + STAR + e] -= 1
                 t[o + TU + e] = 1
         # three stars: it rests; ink fights on for one beat
@@ -390,6 +428,14 @@ def step(s, a, b, pw, tr, cfg, coin, t):
                 t[o + SMALL] = 0
                 t[o + LOSE] = 0
                 t[o + STUCK] = 0
+    if rope >= 0:  # the lasso: another one of its team stands there now, as a kitten
+        e = (b[5] if rope == 0 else a[5]) - 2
+        if e >= 0:
+            t[rope + ACT] = e
+            t[rope + LAST] = 4
+        if t[rope + ACT] >= 0:
+            t[rope + MASK] = 1
+            t[rope + STUCK] = 1
     return used
 
 
@@ -485,7 +531,7 @@ def pack(s):
     """a key for duels (one monster a side)"""
     k = 0
     for o in (0, S):
-        for f, b in ((LAST, 3), (MASK, 4), (SMALL, 2), (LOSE, 2), (BOOST, 2), (SEE, 1), (STUCK, 2), (STAR, 2), (PU, 1), (TU, 1), (CH, 2)):
+        for f, b in ((LAST, 3), (MASK, 4), (SMALL, 2), (LOSE, 2), (BOOST, 2), (SEE, 1), (STUCK, 2), (STAR, 2), (PU, 1), (TU, 1), (CH, 2), (TRAP, 3)):
             k = (k << b) | s[o + f]
         k = (k << 1) | (1 if s[o + ACT] >= 0 else 0)
     return (k << 1) | s[DBL]

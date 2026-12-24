@@ -19,7 +19,7 @@ table -250 400 58 2 12; table -480 322 64 26 26; table -350 -440 58 26 26; table
 table -470 -285 86 22 26; table 536 -480 84 20 26; table 536 210 78 22 26     # under the three Hills
 table -500 176 40 26 16; table -500 176 18 20 8                        # the footprint
 ridge -650,-690 -650,690 60 120 50                                     # the wall of the nursery, end of the world: carved hearts, 90 high; who climbs it sees seven lands
-ridge -650,-650 650,-650 44 20 50; ridge -650,650 650,650 44 20 50; ridge 650,-650 650,650 40 12 50       # seams: Foil 20, Clay 20, Toon 12
+ridge -650,-650 650,-650 44 20 50; ridge -650,650 650,650 44 20 50; ridge 650,-650 650,650 44 20 50       # seams: all at y 20
 square -478 520 88 26 20; square 538 540 88 24 20                      # beds, after the seams, so that they stay flat
 ```
 

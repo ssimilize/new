@@ -49,7 +49,7 @@ Three things make a monster, and a child can see all three on its body:
 | Fluff Peaks | a bed with a cat asleep in the middle | **be gentle:** go on when all breathe out |
 | Film City | a face with a bowler hat | **the right moment:** everything comes round again, and you can take back five seconds |
 | The Moon | a crescent with a biscuit in its arm | **jump, and weigh:** where you stand counts as much as how big you are |
-| Foil Fair | a fair at night (page in work) | **steer:** a steady hand |
+| Foil Fair | a figure eight of rails, a fair at night | **steer:** you glide, and your size is the elevator |
 
 - **Every land is four worlds in one place.** *Kitten:* grass jungle, burrows, mouse doors, crumbs as big as carts. *Horse:* paths, herds, races. *House:* roofs, gates to push, rivers to bridge. *Hill:* lakes to wade, clouds, other giants, the far view. Grow to look, shrink to go in. 9 x 4 = 36 floors, and there are 36 families: one is at home on each.
 - **The hills are monsters.** Three in every land, asleep under grass, as tall as 150 studs. Every 20 minutes one wakes somewhere, the whole server hears it and can come (section 8).

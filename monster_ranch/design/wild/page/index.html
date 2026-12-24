@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monster Ranch: the open world</title>
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Londrina+Solid:wght@400;900&display=swap">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="needle" viewBox="0 0 190 28">
+    <path d="M0 14C14 4 22 24 36 14" fill="none" stroke="#8E1D5D" stroke-width="7"/><path d="M0 13C14 3 22 23 36 13" fill="none" stroke="#F0418F" stroke-width="4.2"/>
+    <path d="M30 14C32 6 48 7 60 8L188 14 60 20C48 21 32 22 30 14Z" fill="#EEF1F7" stroke="#2A2340" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M38 14H56" stroke="#2A2340" stroke-width="4" stroke-linecap="round"/><path d="M68 12.5L150 13.5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="paw" viewBox="0 0 100 100">
+    <path d="M50 46C66 46 80 62 80 77 80 90 68 94 50 94S20 90 20 77C20 62 34 46 50 46Z"/><ellipse cx="16" cy="45" rx="12" ry="16" transform="rotate(-24 16 45)"/><ellipse cx="38" cy="22" rx="12" ry="17" transform="rotate(-6 38 22)"/><ellipse cx="64" cy="22" rx="12" ry="17" transform="rotate(8 64 22)"/><ellipse cx="85" cy="45" rx="12" ry="16" transform="rotate(24 85 45)"/>
+  </symbol>
+</svg>
+
+<main>
+
+<!-- 1 -->
+<section class="patch cotton seam-a" id="top" style="z-index:30">
+  <div class="cloth"></div>
+  <img class="opening" src="img/the_big.webp" width="1600" height="900" alt="A hero pulls golden lights out of a see-through giant as tall as a hill and pours them into a small yellow thunder cat">
+  <div class="headline wrap" id="pour">
+    <h1><span class="line">I pulled the <b class="big">BIG</b> out of a giant</span> <span class="line">and gave it to my <b class="kit">kitten.</b></span></h1>
+    <div class="under">
+      <p>Monster Ranch becomes one open world. Nine lands sewn together, full of wild monsters. Your monster is a kitten, a horse, a house or a hill, whenever you say so.</p>
+      <button class="sewn" type="button" id="pourbutton" aria-pressed="false"><i class="knob"></i><span>Pour it into the kitten</span></button>
+    </div>
+    <div class="cat" aria-hidden="true"><img class="small" src="img/cat_1_stand.webp" alt=""><img class="large" src="img/cat_3_win2.webp" alt=""></div>
+    <div class="lights" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="patch jelly seam-b" id="fight" style="z-index:29">
+  <div class="cloth"></div>
+  <div class="wrap">
+    <div class="side">
+      <h2>Play the fight</h2>
+      <p class="lead">Bigger wins. But a kitten tickles giants.</p>
+    </div>
+    <!--FIGHT-->
+    <div class="arena waits">
+      <img class="giant" src="img/cat_3_shock.webp" alt="">
+      <img class="tickler" src="img/cat_1_sneak.webp" alt="">
+      <p>The playable fight is being sewn on</p>
+      <svg class="n" aria-hidden="true"><use href="#needle"/></svg>
+    </div>
+    <!--/FIGHT-->
+    <p class="help">Tap one of the four shapes, or keys 1 to 4. Watch what the other one becomes.</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="patch paper seam-a" id="rule" style="z-index:28">
+  <div class="cloth"></div>
+  <div class="wrap">
+    <h2>One rule</h2>
+    <p class="lead">Big is golden light. A kitten needs none, a horse 1, a house 3, a hill 8.</p>
+  </div>
+  <div class="sizes">
+    <img src="img/four_sizes.webp" width="1600" height="900" alt="The same thunder cat in four sizes: a kitten on the hero's head, a horse, a house and a hill">
+    <b style="left:20.5%;top:62%">0</b><b style="left:46.6%;top:82%">1</b><b style="left:63.4%;top:82%">3</b><b style="left:83%;top:74%">8</b>
+  </div>
+  <div class="wrap rules">
+    <p>Take it out of a mushroom, a house, a sleeping monster, and pour it into yours.</p>
+    <p>It is never made and never lost: after 90 seconds it flies home.</p>
+    <div class="twelve">
+      <div class="row" role="img" aria-label="Twelve lights: eight, three and one"><span class="hill"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><em>a hill</em></span><span class="house"><i></i><i></i><i></i><em>a house</em></span><span class="horse"><i></i><em>a horse</em></span></div>
+      <p><strong>In the end you own 12: one hill, one house, one horse.</strong> A player in year three has the same as one who has just finished the story.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="patch grass seam-d" id="do" style="z-index:27">
+  <div class="cloth"></div>
+  <div class="wrap"><h2>What you do</h2></div>
+  <div class="quilt">
+    <article class="ride t-grass">
+      <!--P jungle_of_grass--><img src="img/way_back.webp" alt="A kitten sits on the hero's head"><!--/P-->
+      <div><h3>Ride</h3><p>Small: the grass is a jungle.<br>Big: you look over the clouds.</p></div>
+    </article>
+    <article class="pocket t-red">
+      <!--P pocket_house--><img src="img/way_house.webp" alt="A mushroom house with a laughing face"><!--/P-->
+      <div><h3>Take things home</h3><p>Shrink a house, put it into your pocket, live in it.</p></div>
+    </article>
+    <article class="battle t-cotton">
+      <div><h3>Battle</h3><p>Three monsters a team, one in the ring. Each beat you choose a new size.</p></div>
+      <div class="cast"><img src="img/cat_3_shock.webp" alt="A cat as large as a house, startled"><img src="img/cat_1_laugh1.webp" alt="A kitten rolling on its back with laughter"></div>
+    </article>
+    <article class="hold t-paint">
+      <div class="cast"><img src="img/cat_1_giggle.webp" alt="A dizzy, giggling kitten"></div>
+      <div><h3>Hold it in your hands. Give its Big back.</h3><p>It trusts you. No ball, no luck, no money.</p></div>
+    </article>
+    <article class="home t-blue">
+      <!--P home_on_a_back--><div class="soon"><p>This picture is being sewn on</p><svg class="n" aria-hidden="true"><use href="#needle"/></svg></div><!--/P-->
+      <div><h3>Live on a giant</h3><p>Your home stands on the back of a sleeping giant. Your monsters work there while you are away.</p></div>
+    </article>
+    <article class="dream t-moon">
+      <!--P dream--><img src="img/dream_shrine.webp" alt="A hero flies past a fox as tall as a temple in a dream world"><!--/P-->
+      <div><h3>Dream</h3><p>Three monsters fall asleep.</p><p class="three"><span>One dreams the <b>place</b>,</span> <span>one the <b>trouble</b>,</span> <span>one the <b>wish</b>.</span></p></div>
+    </article>
+    <article class="wake t-grass">
+      <img src="img/mountain_wakes.webp" alt="A green hill with houses and a windmill on its back opens one eye. Three players and their kittens stand in front of it">
+      <div><h3>Every 20 minutes a hill wakes up</h3><p>And the whole server rides there.</p></div>
+    </article>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="patch plush seam-a" id="map" style="z-index:26">
+  <div class="cloth"></div>
+  <div class="wrap"><h2>The map</h2><p class="lead">Nine lands. Each asks something else of your hands.</p></div>
+  <div class="lands">
+    <article><img src="img/land_foil.webp" alt="Foil Fair: a train of balloon animals between two spinning wheels"><div><h3>Foil Fair</h3><p>Foil glides.</p></div></article>
+    <article><img src="img/land_fluff.webp" alt="Fluff Peaks: a sleepy woollen llama with a night cap"><div><h3>Fluff Peaks</h3><p>Be gentle. Speed wakes things up.</p></div></article>
+    <article><img src="img/land_moon.webp" alt="The Moon: a yellow crescent among blue craters"><div><h3>Moon</h3><p>Jump, and weigh. One aims, waits, lands.</p></div></article>
+    <article><img src="img/land_plush.webp" alt="Plush Hills: a pink bear sleeps between button trees by a lake"><div><h3>Plush Hills</h3><p>Slow, small and quiet gets further than strong.</p></div></article>
+    <article><img src="img/land_toon.webp" alt="Toon Meadows: a train with a face full of sheep"><div><h3>Toon Meadows</h3><p>Change size. It starts here.</p></div></article>
+    <article><img src="img/land_painted.webp" alt="Painted Forest: a deer with blossoms on its antlers"><div><h3>Painted Forest</h3><p>Draw. Where you ride, you leave a line.</p></div></article>
+    <article><img src="img/land_clay.webp" alt="Clay Canyon: a clay cat with whiskers"><div><h3>Clay Canyon</h3><p>Think, then press. Every dent stays.</p></div></article>
+    <article><img src="img/land_jelly.webp" alt="Jelly Lagoon: a surprised pudding"><div><h3>Jelly Lagoon</h3><p>The beat. Whoever taps in time flies.</p></div></article>
+    <article><img src="img/land_film.webp" alt="Film City: two waving houses in black and white"><div><h3>Film City</h3><p>The right moment. Take back five seconds.</p></div></article>
+  </div>
+  <dl class="asks">
+    <div><dt>Foil Fair</dt><dd>Foil glides.</dd></div><div><dt>Fluff Peaks</dt><dd>Be gentle. Speed wakes things up.</dd></div><div><dt>Moon</dt><dd>Jump, and weigh.</dd></div>
+    <div><dt>Plush Hills</dt><dd>Slow, small and quiet gets further than strong.</dd></div><div><dt>Toon Meadows</dt><dd>Change size. It starts here.</dd></div><div><dt>Painted Forest</dt><dd>Draw. Where you ride, you leave a line.</dd></div>
+    <div><dt>Clay Canyon</dt><dd>Think, then press. Every dent stays.</dd></div><div><dt>Jelly Lagoon</dt><dd>The beat. Whoever taps in time flies.</dd></div><div><dt>Film City</dt><dd>The right moment. Take back five seconds.</dd></div>
+  </dl>
+  <div class="wrap"><p class="lead ground">The worlds we built in the sky come down to the ground. Players will live in them for hours, not pass them in seconds.</p></div>
+  <figure class="studio">
+    <img src="img/studio_hill.webp" width="1600" height="739" alt="View from a hill in Roblox Studio: pink plush trees and a sleeping bear on the left, red clay towers on the right, a lake between them">
+    <figcaption>
+      <p>Measured today in Roblox Studio on this PC</p>
+      <ul><li><b>2.1 s</b> and the whole map is there</li><li><b>3.4 s</b> and you stand in it</li><li><b>60</b> frames a second with 30 monsters and 3,000 things</li></ul>
+      <p>Not yet measured on a phone.</p>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- 6 -->
+<section class="patch fluff seam-e" id="time" style="z-index:25">
+  <div class="cloth"></div>
+  <div class="wrap"><h2>Never out of things to do</h2></div>
+  <div class="threads">
+    <div class="length" style="--len:7%"><h3>Half a minute</h3><div class="yarn"><i></i><svg aria-hidden="true"><use href="#needle"/></svg></div>
+      <ul><li><b>Boo</b> Sneak up as a kitten, pop big behind a wild one: it jumps, giggles and drops its snack.</li><li><b>Copy the rock</b> The rock growls a row of sizes. Give it back on the beat.</li><li><b>Sneeze</b> Tickle a sleeping hill's nose. Then stay small and fly, or be a house and stand.</li><li><b>Parcel throw</b> A parcel, a seesaw, a cross on a roof: who jumps, and how big is the parcel?</li></ul></div>
+    <div class="length" style="--len:24%"><h3>Five minutes</h3><div class="yarn"><i></i><svg aria-hidden="true"><use href="#needle"/></svg></div>
+      <ul><li><b>Herd crossing</b> A herd follows whoever is one size bigger, and runs from whoever is two sizes bigger.</li><li><b>Any-size hide and seek</b> Hide as a mushroom among mushrooms or as a hill among hills.</li><li><b>Kaiju matinee</b> One is the hill in the cardboard suit, the others save the tram as kittens.</li><li><b>Giant's bath</b> Kittens are the sponges, a horse brings water, a house is the shower.</li></ul></div>
+    <div class="length" style="--len:52%"><h3>A quarter of an hour</h3><div class="yarn"><i></i><svg aria-hidden="true"><use href="#needle"/></svg></div>
+      <ul><li><b>Dusk giant</b> A giant out of a dream comes over the horizon with its world on its back, and wants to play.</li><li><b>The suction train</b> Baron Most carries off the Big of a whole village: stop it, get in, pull the plug.</li><li><b>Hill raft</b> A hill floats on its back, and you live on its belly for a while.</li></ul></div>
+    <div class="length ripe" style="--len:74%"><h3>Ripens while you are away</h3><div class="yarn"><i></i><svg aria-hidden="true"><use href="#needle"/></svg></div>
+      <ul><li><b>Night shift</b> Before you go: who shall be big at home tonight?</li><li><b>The traveller</b> Pack a snack, choose a size, wave: postcards come.</li><li><b>Slow seed</b> Lend a seed one light of the home. It grows as long as the light shines.</li></ul></div>
+    <div class="length weeks" style="--len:100%"><h3>Weeks</h3><div class="yarn"><i></i></div>
+      <ul><li><b>First times</b> The album shows what you two have never done: go and do it.</li><li><b>The great patch</b> A hole in the seam of the world, and all servers sew it together.</li><li><b>The book</b> Every family in every material, page by page.</li></ul></div>
+  </div>
+  <div class="numbers">
+    <p class="t-red"><b>60</b> activities</p><p class="t-cotton"><b>30</b> ways to get a monster</p><p class="t-blue"><b>324</b> pages in the book: 36 families x 9 materials</p><p class="t-moon"><b>3,456</b> dreams</p><p class="t-grass"><b>27</b> waking Hills</p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="patch clay seam-b" id="ways" style="z-index:24">
+  <div class="cloth"></div>
+  <div class="wrap"><h2>Thirty ways to get a monster</h2><p class="lead">You see something strange. You do something about it. It comes along, for certain.</p></div>
+  <div class="funny">
+    <article class="f1 t-cotton"><img src="img/cat_1_air.webp" alt=""><div><h3>Hiccups</h3><p>Every few seconds it hops, and something comes out of it. Creep up as a kitten, then pop big right behind it. Quiet. It hugs your leg.</p></div></article>
+    <article class="f2 t-grass"><img class="photo" src="img/way_house.webp" alt="A mushroom house with a laughing face"><div><h3>The house that breathes</h3><p>Five equal houses. On one the roof goes up and down. Pull the Big out of it. "Hey!" There it sits and blushes, without a roof.</p></div></article>
+    <article class="f3 t-paint"><img src="img/cat_1_win3.webp" alt=""><div><h3>The braggart</h3><p>A kitten with a puffed-out chest wants a fight. Lose it cleverly. It is so proud that it wants to show you the world.</p></div></article>
+    <article class="f4 t-moon"><h3>The cork</h3><p>A giant's bottom sticks out of a burrow, the legs paddle. A kitten tickles from inside, you pull. POP. Behind him sits the one who could not get out for a week.</p></article>
+    <article class="f5 t-jelly"><img class="photo" src="img/way_back.webp" alt="A kitten sits on the hero's head"><div><h3>On your back</h3><p>Your shadow has too many ears, and all other players point. Pop from the biggest to a kitten: it hangs in the air for one beat and lands on you in front.</p></div></article>
+    <article class="f6 t-fluff"><h3>One player too many</h3><p>Somebody in a copy of your clothes, with a tail. It copies your size one beat late. Three sizes in three beats: it gets tangled and falls over.</p></article>
+    <article class="f7 t-blue"><h3>The hat thief</h3><p>A hat runs through the grass. Follow it as horse, house and kitten into its den, and slide its hat to the right size. It carries all the others back.</p></article>
+  </div>
+  <div class="wrap ways">
+    <div><h3>When a fight is over</h3><ul><li><b>It sits there, dizzy.</b> Hold it, give its Big back.</li><li><b>The Hill lies down, its smallest tuft has feet.</b> It is the Hill's cub, one for everybody who helped.</li><li><b>A bag wriggles, two ears look out.</b> Win three against three, open the knot.</li></ul></div>
+    <div><h3>When it follows you</h3><ul><li><b>An egg with two feet hops after you.</b> Sit on it in the size it shows.</li><li><b>An egg as wide as a house, two hearts in it.</b> Carry it home, two players.</li><li><b>Somebody tiny hugs every big rock.</b> Be a hill. It takes you for its mother.</li><li><b>A herd stands at the river.</b> Lead it across. One turns round.</li><li><b>A mother looks for her lost child.</b> Sit still, be carried off, play along.</li></ul></div>
+    <div><h3>When it runs</h3><ul><li><b>It scratches a line and looks at you.</b> Win the race with short cuts for every size.</li><li><b>A yawn drifts from sleeper to sleeper.</b> Pass it on to the one that never sleeps.</li></ul></div>
+    <div><h3>When something must fit</h3><ul><li><b>Three friends play, the fourth cushion hums.</b> Find the missing note.</li><li><b>A long shadow, and nobody stands there.</b> Cover it exactly with yours.</li><li><b>A shy one sits on a crooked plank.</b> Make it level.</li><li><b>A stranger is in your photo.</b> Take the same picture again.</li><li><b>You put up four lamps. Five are standing there.</b> Stamp. One holds on with both hands.</li></ul></div>
+    <div><h3>When you wait</h3><ul><li><b>Two at home sleep head to head.</b> An egg. The land where it hatches decides its material.</li><li><b>A dry bowl at your gate.</b> Leave a light in it. In the morning somebody warms himself there.</li><li><b>Your footprint is full of rain.</b> Tomorrow somebody lives in it.</li><li><b>Your giant looks up at the stars.</b> Send her there for a night. She brings a little one back.</li></ul></div>
+    <div><h3>When somebody comes to you</h3><ul><li><b>A suitcase looks over the fence.</b> Build three things he likes.</li><li><b>Your giant scratches herself.</b> Bath day. Find the stowaway.</li><li><b>In a dream somebody holds up its arms.</b> Carry it. In the morning it lies on your feet.</li><li><b>Five around a fire, one with a suitcase.</b> Swap a friend for a day. It may ask to stay.</li></ul></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="patch moon seam-a" id="story" style="z-index:23">
+  <div class="cloth"></div>
+  <div class="wrap">
+    <h2>The story, told without words</h2>
+    <p class="prints" role="img" aria-label="Nine paw prints, each smaller than the one before"><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg></p>
+    <details>
+      <summary class="sewn"><i class="knob"></i><span class="shut">Spoiler. Tap to read the whole story</span><span class="open">Close the story</span></summary>
+      <ol>
+        <li>The biggest monster of all has vanished: it gave its Big away, to every hill, tree and creature, until it was the smallest thing in the world.</li>
+        <li>In Toon Meadows a sausage dog as long as a village lies around a lake that has the shape of a paw. He was its friend, and he is waiting.</li>
+        <li>Nine footprints are left, one in each land, and they get smaller and smaller: a lake, a pond, a pool, a puddle, a tub, a plate, a coin, a pea, a pinhead.</li>
+        <li>Baron Most wants all the Big there is: a very small man with a very large vacuum cleaner. In the end he is as big as the moon, and nobody can hold his hand any more.</li>
+        <li>The last footprint lies under your own doorstep: the smallest thing in the world has been sitting on your shoulder since the first minute.</li>
+        <li>It gives the Baron its last light; he laughs, shrinks, and moves in next door. And it climbs from your shoulder onto the dog's nose.</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="patch paint seam-c" id="others" style="z-index:22">
+  <div class="cloth"></div>
+  <div class="wrap"><h2>What I took from others, what I did not</h2></div>
+  <div class="taken">
+    <article><div class="t-blue"><h3>Palworld</h3><p>Monsters that work at your home, and freedom.</p></div><p>Not the suffering, not the guns.</p></article>
+    <article><div class="t-red"><h3>Pokemon</h3><p>Finding, a book to fill, teams, rivals.</p></div><p>Not levels, not thrown balls, not walls of text.</p></article>
+    <article><div class="t-green"><h3>Pet games on Roblox</h3><p>Pride, showing, trading looks.</p></div><p>Not paid eggs with odds, not multipliers.</p></article>
+  </div>
+  <div class="wrap honest"><p>Games in which you shrink a giant and carry it home exist: about seven small ones on Roblox, almost nobody plays them.</p><p><strong>A game in which you pour the Big into your own monster I did not find.</strong></p></div>
+</section>
+
+<!-- 10 -->
+<section class="patch foil seam-a" id="stays" style="z-index:21">
+  <div class="cloth"></div>
+  <img class="family" src="img/family.webp" width="1600" height="552" alt="Thirty of our monsters in a group picture, from a whale with a ship in its head to a yeti in mittens">
+  <div class="wrap change">
+    <div class="stay"><h2>They all stay</h2>
+      <p>All 36 monster families with four animated bodies each. 12 powers and their duets. Nine worlds. Fifteen dream worlds. Your hero with all clothes. 121 pieces of decor. Band, toys, hats, sound.</p></div>
+    <div><h3>Becomes something else</h3><p>The seesaw is now the way to travel between lands.</p></div>
+    <div class="goes"><h3>Goes</h3><ul><li>The 50-second round</li><li>Worlds stacked in the sky</li><li>Weight</li><li>Rarity as strength</li><li>Trick cards</li></ul></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="patch film seam-d" id="now" style="z-index:20">
+  <div class="cloth"></div>
+  <div class="wrap"><h2>Being built now</h2><p class="lead">Fourteen sessions work side by side. The first goal is the first evening in Toon Meadows: 45 minutes of play.</p></div>
+  <div class="reel"><div>
+    <figure><img src="img/way_back.webp" alt=""><figcaption>The first second</figcaption></figure>
+    <figure><img src="img/land_toon.webp" alt=""><figcaption>Toon Meadows</figcaption></figure>
+    <figure><img src="img/the_big.webp" alt=""><figcaption>The first Big</figcaption></figure>
+    <figure class="eye"><img src="img/mountain_wakes.webp" alt="The hill opens an eye"><figcaption>Minute 45: the hill under your house opens an eye</figcaption></figure>
+  </div></div>
+  <div class="wrap"><p class="lead">Nothing is uploaded or published.</p></div>
+</section>
+
+<!-- 12 -->
+<section class="patch cotton last" id="vote" style="z-index:19">
+  <div class="cloth"></div>
+  <form class="wrap" id="form" onsubmit="return false">
+    <h2>Now you</h2>
+    <div class="tally" aria-hidden="true"><i id="yarn"></i><svg id="yarnneedle"><use href="#needle"/></svg></div>
+    <fieldset class="three-way"><legend>Is this the game you want?</legend>
+      <label class="t-grass"><input type="radio" name="game" value="a"><i class="knob"></i><span>Yes, build it</span></label>
+      <label class="t-blue"><input type="radio" name="game" value="b"><i class="knob"></i><span>Yes, but change something</span></label>
+      <label class="t-red"><input type="radio" name="game" value="c"><i class="knob"></i><span>No, something else</span></label>
+    </fieldset>
+    <fieldset class="many"><legend>What do you like most? <small>As many as you like</small></legend>
+      <label><input type="checkbox" name="love" value="a"><i class="knob"></i><span>Changing size</span></label>
+      <label><input type="checkbox" name="love" value="b"><i class="knob"></i><span>Battles</span></label>
+      <label><input type="checkbox" name="love" value="c"><i class="knob"></i><span>The open world</span></label>
+      <label><input type="checkbox" name="love" value="d"><i class="knob"></i><span>Home and work</span></label>
+      <label><input type="checkbox" name="love" value="e"><i class="knob"></i><span>Dreams</span></label>
+      <label><input type="checkbox" name="love" value="f"><i class="knob"></i><span>Waking Hills</span></label>
+      <label><input type="checkbox" name="love" value="g"><i class="knob"></i><span>Thirty ways to get monsters</span></label>
+      <label><input type="checkbox" name="love" value="h"><i class="knob"></i><span>The story</span></label>
+    </fieldset>
+    <fieldset class="many"><legend>After the first evening in Toon Meadows, what should come first?</legend>
+      <label><input type="radio" name="next" value="a"><i class="knob"></i><span>More lands</span></label>
+      <label><input type="radio" name="next" value="b"><i class="knob"></i><span>Dreams</span></label>
+      <label><input type="radio" name="next" value="c"><i class="knob"></i><span>More battles and champions</span></label>
+      <label><input type="radio" name="next" value="d"><i class="knob"></i><span>Home and building</span></label>
+      <label><input type="radio" name="next" value="e"><i class="knob"></i><span>Playing together</span></label>
+    </fieldset>
+    <label class="words"><span>What is missing? What would you throw out?</span><textarea id="words" rows="4"></textarea></label>
+    <p class="send"><b id="saved" role="status"></b> <span>The button "Send to Claude" above the page sends it.</span></p>
+  </form>
+</section>
+
+</main>
+<script src="page.js"></script>
+</body>
+</html>

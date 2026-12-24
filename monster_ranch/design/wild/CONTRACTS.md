@@ -396,6 +396,12 @@ Startup order follows from the dependencies: big, bag | land, friends | mount | 
 
 ## 6b. Changes since the lanes started (newest last; lane named = please build it)
 
+- 15:25Z all nine land pages are in. **A way may be awake in several lands** (the four of a land are drawn from the seed; a page only says where one fits
+  best) (wild). **Laws of the stuffs, starting numbers** for whoever moves a body: jelly gives back 0.8 of a fall on the beat, 0.5 off it; clay squeezes to
+  1 stud and runs 1.3 times as fast through gaps; plush climbs 14 studs/s; foil glides 40 studs/s and sinks 14 / 20 / 30 / 45 from hill to kitten;
+  paint's own trail 2.2 times as fast; ink runs on for 2 s; film goes 5 s back; moon jumps three times as high (body owns them in `content/Stuffs`).
+  **Ground that moves** (Plush's giggle, Jelly's breath): one server time, drawn and felt on the client: `Land:Lift(x, z, now) -> studs`, which `mount`
+  adds to the height (land, body); not needed for the first evening.
 - 15:20Z **`CALENDAR.md`:** the server has one clock for everything great: gong, dusk giant, wonder of the day, patch. It belongs to `hills`
   (`Hills:Next` also answers for these); pure rules in `content/Calendar.luau` (hills). Not needed for the first evening.
 - 15:15Z after eight land pages. **Every seam lies at y 20**, Toon's too. **Where a road crosses a seam is written in the `gate` rows of the two
