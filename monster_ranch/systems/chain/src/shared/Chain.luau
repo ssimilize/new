@@ -58,6 +58,7 @@ local WATER = { 1.5, 4, 10, 30 } -- what touches; whatever pours reaches further
 local POUR = { 3, 12, 62, 124 }
 local EARS = 3 -- a sound wakes so many
 local AHEAD = math.cos(math.rad(45))
+local BESIDE = math.cos(math.rad(80)) -- two so far apart in the eyes of the first are still side by side
 local BEAM = math.cos(math.rad(20))
 local BRICK = { 0.31, 0.16 } -- half as wide and half as deep as high
 
@@ -496,17 +497,36 @@ function Chain.run(pieces: any, start: string): { Link }
 	local dx, dz = begin.fx, begin.fz
 	if verb == "fall" or verb == "roll" or verb == "bounce" then
 		done[begin.slot] = true
-		local best = math.huge
+		local best, hits = math.huge, {}
 		for _, body in list do
 			if body ~= begin and body.tower ~= begin.slot and body.on == begin.on then
 				local gap, x, z = between(begin, body)
-				if gap <= min(begin.tall, Chain.PUSH) and gap < best - 0.01 then
+				if gap <= min(begin.tall, Chain.PUSH) then
 					local heard, no = answer(body, "push", begin.tall)
 					if heard and not no then
-						best, dx, dz = gap, x, z
+						best = min(best, gap)
+						table.insert(hits, { gap = gap, x = x, z = z, slot = body.slot })
 					end
 				end
 			end
+		end
+		-- Towards the nearest one; between two that stand there side by side, so that both are hit.
+		table.sort(hits, function(a, b)
+			return if a.gap ~= b.gap then a.gap < b.gap else order(a.slot, b.slot)
+		end)
+		local first = hits[1]
+		if first then
+			local x, z = first.x, first.z
+			local side = max(half(begin, first.z, -first.x), 0.5)
+			for index = 2, #hits do
+				local one = hits[index]
+				if one.gap <= best + side and one.x * first.x + one.z * first.z >= BESIDE then
+					x += one.x
+					z += one.z
+				end
+			end
+			local long = sqrt(x * x + z * z)
+			dx, dz = x / long, z / long
 		end
 	end
 	call(0, begin, verb, dx, dz)

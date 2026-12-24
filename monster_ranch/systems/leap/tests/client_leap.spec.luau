@@ -14,11 +14,11 @@ return function(t)
 		c:Advance(0.5)
 		local board
 		for _, row in h:System("Leap"):Boards("toon") do
-			if row.to == "fluff" then
+			if row.to == "jelly" then
 				board = row
 			end
 		end
-		h:System("Mount"):Put(p, board.x, board.y, board.z + 12, "test")
+		h:System("Mount"):Put(p, board.x, board.y, board.z - 12, "test")
 		c:Advance(1.2)
 		return h, p, c, board
 	end
@@ -35,7 +35,7 @@ return function(t)
 	end
 
 	describe("Leap on the screen", function()
-		it("Toon to Fluff Peaks in ten seconds, and nobody holds her afterwards", function()
+		it("Toon to the Jelly Lagoon in ten seconds, and nobody holds her afterwards", function()
 			local h, p, c, board = game(0.2)
 			local Leap = go(c, board)
 			c:Advance(1)
@@ -50,7 +50,7 @@ return function(t)
 			expect(Leap:Flying()).toBe(nil)
 			c:Advance(0.6)
 			local at = h:System("Mount"):Where(p)
-			expect(at.land).toBe("fluff")
+			expect(at.land).toBe("jelly")
 			expect(h:System("Mount"):Busy(p)).toBe(nil)
 			expect(c.kernel:Get("Mount"):Busy()).toBe(nil)
 			local here = c.kernel:Get("Mount"):Place().Position

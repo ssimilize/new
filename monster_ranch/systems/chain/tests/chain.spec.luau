@@ -4,6 +4,7 @@ return function(t)
 	local Chain, Verbs = t.Shared("Chain", "Chain"), t.Shared("Chain", "Verbs")
 	local Things = t.Shared("Home", "Things")
 	local BRICK = "home_brick"
+	local SIGNALS = { "push", "body", "sound", "light", "wind", "water" }
 	local HIGH = { 2, 8, 26, 96 }
 
 	local function piece(recipe, x, z, size, more)
@@ -151,7 +152,7 @@ return function(t)
 			for id in rows do
 				local verbs = Verbs.of(id)
 				expect(table.find(Verbs.FAMILIES, verbs.act) ~= nil).toBe(true)
-				expect(Verbs.VERBS[verbs.says] == nil and next(verbs.hears) ~= nil).toBe(true)
+				expect(table.find(SIGNALS, verbs.says) ~= nil and next(verbs.hears) ~= nil).toBe(true)
 			end
 			expect(Verbs.of("toon/cottage").act).toBe("room")
 			expect(Verbs.of("toon/sheep").act).toBe("hug")

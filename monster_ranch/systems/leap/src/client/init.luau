@@ -54,11 +54,10 @@ function Leap:Boards(): { any }
 	return boards :: { any }
 end
 
--- The end of the monster looks at the other land.
+-- The end of the monster looks at where it will throw.
 local function base(row: any): CFrame
-	local near, far = Lands.ById[row.land], Lands.ById[row.to]
-	local ahead = Vector3.new(far.at[1] - near.at[1], 0, far.at[2] - near.at[2])
-	return CFrame.lookAlong(Vector3.new(row.x, row.y, row.z), Vector3.new(-ahead.Z, 0, ahead.X))
+	local dx, dz = Rules.way(row.land, row.to)
+	return CFrame.lookAlong(Vector3.new(row.x, row.y, row.z), Vector3.new(-dz, 0, dx))
 end
 
 local function host(): any

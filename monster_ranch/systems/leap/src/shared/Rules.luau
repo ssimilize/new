@@ -6,6 +6,8 @@
 		Rules.flight(options) -> Flight      options = { seesaw = { x, y, z, seam, to, land }, size, off, aim?, seed, ground }
 		      ground = { Height(x, z) -> studs, free(x, z) -> boolean }
 		Rules.at(flight, t, aside) -> Vector3          t = seconds since the throw, aside = studs she steers, -SIDE to SIDE
+		Rules.way(land, to) -> dx, dz, land id         which way a seesaw throws: over its seam, or, as long as the land behind it is
+		                                               folded (Lands.open), the other way, back over its own
 		Rules.heading(flight) -> Vector3               where she flies to, level, one long
 		Rules.free(Land, x, z) -> boolean
 		Rules.stars(flight) -> { { t, aside, up, line } }     in the order in which they come, at most MOST
@@ -88,17 +90,29 @@ function Rules.free(Land: any, x: number, z: number): boolean
 	return true
 end
 
+function Rules.way(land: string, to: string): (number, number, string)
+	local near, far = Lands.ById[land], Lands.ById[to]
+	local dx, dz = far.at[1] - near.at[1], far.at[2] - near.at[2]
+	if Lands.open(to) then
+		return dx, dz, to
+	end
+	return -dx, -dz, land
+end
+
 function Rules.flight(options: any): Flight
 	local seesaw, size, ground = options.seesaw, options.size, options.ground
 	local row, quality = Rules.THROW[size + 1], Rules.quality(options.off)
-	local near, next = Lands.ById[seesaw.land], Lands.ById[seesaw.to]
-	local dx, dz = next.at[1] - near.at[1], next.at[2] - near.at[2]
+	local dx, dz, to = Rules.way(seesaw.land, seesaw.to)
+	local next = Lands.ById[to]
 	local x, z = seesaw.x + dx * row.far, seesaw.z + dz * row.far
 	local over = next
 	if size == 3 then
 		-- Beyond the next land: straight on, or into its neighbour at the side she looks to. At the end of the map only that is left.
 		local straight, right, left
 		for _, other in Lands.List do
+			if not Lands.open(other.id) then
+				continue
+			end
 			local ox, oz = other.at[1] - next.at[1], other.at[2] - next.at[2]
 			if ox == dx and oz == dz then
 				straight = other
@@ -109,6 +123,9 @@ function Rules.flight(options: any): Flight
 			end
 		end
 		local goal = if options.aim == "left" then left elseif options.aim == "right" then right else straight
+		if not goal and next.id == seesaw.land then
+			goal = straight or right or left -- thrown back: a Hill is over her own land and in the one behind before she knows it
+		end
 		if goal and goal == straight then
 			next = goal
 			x, z = goal.x - dx * Lands.SIDE * 0.28, goal.z - dz * Lands.SIDE * 0.28

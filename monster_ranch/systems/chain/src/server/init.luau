@@ -96,7 +96,7 @@ end
 
 function Chain.Init(context)
 	ctx = context
-	Home, Mount, Bag = ctx:Get("Home"), ctx:Get("Mount"), ctx:Get("Bag")
+	Home, Mount, Bag = ctx:GetSystem("Home"), ctx:GetSystem("Mount"), ctx:GetSystem("Bag")
 	for _, site in Lands.SITES do
 		places[site.id] = site
 	end
