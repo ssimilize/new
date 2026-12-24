@@ -1,0 +1,47 @@
+--[[
+	Ring: monster battles. What a hidden choice is, nobody hears before the beat closes.
+]]
+return function(T, _Content)
+	local fight = T.id
+	local beat = T.integer(1, 9999)
+	return {
+		Actions = {
+			-- A wild one near me -> { fight }
+			Challenge = { args = T.struct({ key = T.id }), rate = 1 },
+			-- My body for this beat, once a beat; off = milliseconds beside the beat -> { size }
+			Answer = {
+				args = T.struct({
+					fight = fight,
+					beat = beat,
+					size = T.integer(0, 3),
+					off = T.integer(-999, 999),
+				}),
+				rate = 4,
+			},
+			Power = { args = T.struct({ fight = fight, beat = beat }), rate = 2 },
+			-- Another one of my three
+			Swap = { args = T.struct({ fight = fight, id = T.id }), rate = 2 },
+			Join = { args = T.struct({ fight = fight }), rate = 1 },
+			Flee = { args = T.struct({ fight = fight }), rate = 1 },
+			-- Against a friend; cup = the Big both may use
+			Duel = {
+				args = T.struct({
+					user = T.userId,
+					cup = function(value)
+						return value == 3 or value == 8, "expected 3 or 8"
+					end,
+				}),
+				rate = 1,
+			},
+			Accept = { args = T.struct({ user = T.userId }), rate = 1 },
+		},
+		Events = {
+			"Beat", -- { fight, beat, foe, body, sides = { u<id> = { body, hit, star } }, shaken, powers }
+		},
+		Topics = {
+			"Began", -- player, { fight, kind }
+			"Over", -- player, { fight, kind, won, foe = { key, line, stuff, coat, size }, beats }: once for everybody in it
+		},
+		State = { global = true },
+	}
+end

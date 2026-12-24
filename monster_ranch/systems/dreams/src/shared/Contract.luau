@@ -1,0 +1,28 @@
+--[[
+	Dreams: three sleepers make a dungeon: place, trouble, wish. Everything in it comes from its seed.
+]]
+return function(T, _Content)
+	local dream = T.id
+	return {
+		Actions = {
+			-- Who falls asleep: the first brings the place, the second the trouble, the third the wish -> { dream }
+			Begin = { args = T.struct({ ids = T.array(T.id, 3, 1) }), rate = 0.5 },
+			-- Into a friend's dream
+			Enter = { args = T.struct({ dream = dream }), rate = 1 },
+			-- Through a door to the next floor; door = its size
+			Reach = {
+				args = T.struct({ dream = dream, floor = T.integer(2, 999), door = T.integer(0, 3) }),
+				rate = 2,
+			},
+			-- A sleeper lends its power for three seconds
+			Call = { args = T.struct({ dream = dream, id = T.id }), rate = 1 },
+			Wake = { args = T.none, rate = 1 },
+		},
+		Topics = {
+			"Began", -- player, { dream, place, trouble, wish }
+			"Floor", -- player, { dream, floor }
+			"Woke", -- player, { dream, floors, wish = came true? }
+		},
+		State = { profile = true, global = true },
+	}
+end

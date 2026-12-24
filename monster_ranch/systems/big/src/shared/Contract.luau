@@ -1,0 +1,22 @@
+--[[
+	Big: how much Big everybody holds and what size everything has now. Shapes of state and API: header of src/server.
+]]
+return function(T, _Content)
+	return {
+		Actions = {
+			-- The ladder, and the slide on a thing -> { size, free }
+			Size = { args = T.struct({ key = T.id, size = T.integer(0, 3) }), rate = 6 },
+			-- Lights of mine into a friend's hand for 90 seconds -> { free }
+			Lend = { args = T.struct({ user = T.userId, n = T.integer(1, 8) }), rate = 2 },
+		},
+		Topics = {
+			"Sized", -- player | nil, { key, size, was }
+			"Pool", -- player, { pool, why }
+		},
+		Cues = {
+			"Sized", -- key, size | nil, was | nil: nil = its natural size
+			"Tapped", -- size: a silhouette of the ladder, in the same frame
+		},
+		State = { session = true, global = true },
+	}
+end
