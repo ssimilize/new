@@ -231,7 +231,7 @@ function Door:Start()
 		end
 	end)
 	ctx.Cue:Subscribe("Big.Sized", function(key: string, size: number?, was: number?)
-		-- Somebody else feeds the one they ride: that is in the key. Whose hand pulled a mushroom small, nobody says.
+		-- Somebody else feeds the one they ride: that is in the key.
 		local user = tonumber(string.match(key, "^m_(%d+)_"))
 		if user and user ~= ctx.Player.UserId then
 			if cost(size) > cost(was) then
@@ -239,12 +239,17 @@ function Door:Start()
 			end
 			return
 		end
-		local mine = self.system:Of()
-		if not mine or not mine.Hero:Ready() then
-			return
-		end
 		local system = ctx:Get("Big")
 		local thing = system.Find and system:Find(key)
+		-- Whose hand pulled a mushroom small: Big knows it of me, and takes who stands nearest to it for the others.
+		local whose = ctx.Player.UserId
+		if thing and key ~= self:_lead() and system.Giver then
+			whose = system:Giver(key, thing.at)
+		end
+		local walker = whose and self.system:Of(whose)
+		if not walker or not walker.Hero:Ready() then
+			return
+		end
 		if key == self:_lead() then
 			local count = cost(size) - cost(was)
 			if count > 0 then
@@ -257,7 +262,11 @@ function Door:Start()
 		local natural = thing.natural or 0
 		local count = cost(size or natural) - cost(was or natural)
 		if count ~= 0 then
-			self:Do(if count > 0 then "pour" else "pull", { at = grip(thing), count = math.abs(count) })
+			self:Do(
+				if count > 0 then "pour" else "pull",
+				{ at = grip(thing), count = math.abs(count) },
+				whose
+			)
 		end
 	end)
 	-- Whoever lets their monster use its power shows it with the whole body. What goes on by itself (a machine, a wonder) is nobody's call.

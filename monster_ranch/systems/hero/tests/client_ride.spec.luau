@@ -170,6 +170,17 @@ return function(t)
 			function w.Big:Find()
 				return thing
 			end
+			-- Somebody else did it, or nobody: my hands stay where they are.
+			local whose = nil
+			function w.Big:Giver()
+				return whose
+			end
+			w.run(function()
+				w.c.kernel:_cue("Big.Sized"):Fire("somewhere", 0, 1)
+			end)
+			w.go(0.1)
+			expect(w.hero:Deeds()).toBe(nil)
+			whose = w.c.localPlayer.UserId
 			-- { it was, it is now, what her hands do }
 			for _, row in { { 1, 0, "pull1" }, { 0, 1, "pour1" }, { 1, 2, "pour3" } } do
 				w.run(function()

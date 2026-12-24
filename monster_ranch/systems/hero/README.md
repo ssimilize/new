@@ -121,7 +121,7 @@ no hill any more. Whoever is too far away to see her sees a star over her (`core
   is pressed down for 0.085 s, then she flies. The light arrives while she is in the air.
 - A thrown rider keeps nothing in her hands: a deed ends when she is thrown.
 - What the hands do is no state of the server. Of others one sees what their keys say: that they feed the one they ride (`Big.Sized` of `m_<user>_`).
-  Whose hand pulled a thing small nobody is told, so a friend's rope of light is not seen yet.
+  Whose hand pulled a thing small only Big can guess (`Big:Giver(key, at)`: me when I asked for it, else who stands nearest): that hero pulls.
 
 ## Not measured yet
 
