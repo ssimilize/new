@@ -36,6 +36,12 @@ function Hollow.frame(row: Any): CFrame
 	return CFrame.new(row.x, (row.y or 0) - DEEP, row.z) * CFrame.Angles(0, turn, 0)
 end
 
+-- The room under the ground, for Land:Roof.
+function Hollow.roof(row: Any): { x: number, z: number, r: number, low: number, high: number }
+	local floor = Hollow.frame(row).Position.Y
+	return { x = row.x, z = row.z, r = WIDE + 8, low = floor, high = floor + HIGH + 6 }
+end
+
 function Hollow.into(row: Any, x: number, z: number): (number, number)
 	local _, _, turn = Hollow.door(row)
 	local dx, dz = x - row.x, z - row.z

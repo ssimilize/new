@@ -92,6 +92,11 @@ function Cave:Go(inside: boolean)
 	if Mount and Mount.World then
 		Mount:World(if inside then Hollow.world(self.row) else nil)
 	end
+	-- Nothing falls from the sky down here.
+	local Land = ctx:Get("Land")
+	if Land.Roof then
+		Land:Roof("hollow", if inside then Hollow.roof(self.row) else nil)
+	end
 	if not inside then
 		self:_empty()
 		return

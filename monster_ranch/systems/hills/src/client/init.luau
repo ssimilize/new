@@ -11,6 +11,7 @@
 ]]
 
 local Players = game:GetService("Players")
+local ContextActionService = game:GetService("ContextActionService")
 local UserInputService = game:GetService("UserInputService")
 local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
 local Shared = game:GetService("ReplicatedStorage").Systems.Hills
@@ -28,11 +29,7 @@ local Hills =
 	{ Name = "Hills", Dependencies = { "Big", "Land" }, OptionalDependencies = { "Mount", "Story" } }
 
 local FAR, NEAR = 1700, 700 -- a bed is there; it breathes thirty times a second
-local KEYS = {
-	[Enum.KeyCode.E] = true,
-	[Enum.KeyCode.ButtonX] = true,
-	[Enum.KeyCode.ButtonR2] = true,
-}
+local KEYS = { Enum.KeyCode.E, Enum.KeyCode.ButtonX, Enum.KeyCode.ButtonR2 }
 
 local ctx: any
 local beds: { [string]: any } = {}
@@ -43,6 +40,7 @@ local wanted: number? = nil
 local cave: any = nil
 local chords: { any } = {}
 local holding, sent, tapped = false, 0, 0
+local keys = false -- E, X and R2 are mine: while one pulls, no prompt, power or nudge hears them
 
 function Hills:Awake(): any
 	return ctx.Store:Get("global.Hills.awake") or nil
@@ -114,7 +112,35 @@ local function pulls(see: any): boolean
 	return holding and (see.mood == "laugh" or see.mood == "feast")
 end
 
+-- As long as there is something to pull and I am there, the keys pull and do nothing else.
+local function grab(on: boolean)
+	if on == keys then
+		return
+	end
+	keys = on
+	if on then
+		ContextActionService:BindActionAtPriority("HillsPull", function(_, state)
+			if state == Enum.UserInputState.Begin then
+				Hills:Pull(true)
+			elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
+				Hills:Pull(false)
+			end
+			return Enum.ContextActionResult.Sink
+		end, false, 3000, table.unpack(KEYS))
+	else
+		ContextActionService:UnbindAction("HillsPull")
+		Hills:Pull(false)
+	end
+end
+
 local function pull(see: any)
+	local here = me()
+	grab(
+		here ~= nil
+			and place ~= nil
+			and (see.mood == "laugh" or see.mood == "feast")
+			and ((here - place) * Vector3.new(1, 0, 1)).Magnitude < Config.NEAR
+	)
 	local gone = os.clock() - sent
 	if pulls(see) and gone >= 0.5 then
 		sent = os.clock()
@@ -286,6 +312,7 @@ local function step(dt: number)
 		end
 		pillar:Destroy()
 		actor, pillar, place = nil, nil, nil
+		grab(false)
 	end
 end
 
@@ -302,25 +329,23 @@ function Hills.Init(context)
 		ctx.Stage.Sound:Play("cheer")
 		ctx.Stage.Fx:Confetti()
 	end)
-	-- The finger, button or key that began it is the only one that lets go: the other thumb steers.
+	-- The finger or button that began it is the only one that lets go: the other thumb steers. Keys: `grab`.
 	local by: any = nil
 	local function same(input): boolean
 		return input == by
 			or by ~= nil
 				and input.UserInputType ~= Enum.UserInputType.Touch
 				and input.UserInputType == by.UserInputType
-				and input.KeyCode == by.KeyCode
 	end
+	ctx.Bin:Add(function()
+		grab(false)
+	end)
 	ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
 		if taken or by then
 			return
 		end
 		local kind = input.UserInputType
-		if
-			kind == Enum.UserInputType.Touch
-			or kind == Enum.UserInputType.MouseButton1
-			or KEYS[input.KeyCode]
-		then
+		if kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.MouseButton1 then
 			by = input
 			Hills:Pull(true)
 		end

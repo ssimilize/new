@@ -30,6 +30,7 @@ local Costs = require(ReplicatedStorage.Content.Big)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Shared = ReplicatedStorage.Systems.Hills
 local Clock = require(Shared.Clock)
+local Calendar = require(game:GetService("ReplicatedStorage").Content.Calendar)
 local Config = require(Shared.Config)
 local Event = require(Shared.Event)
 local Form = require(Shared.Form)
@@ -318,7 +319,7 @@ local function enter(player: any): any
 	Mount:Put(player, x, y, z, "hollow", turn)
 	Friends:Remember(player, "hollow")
 	-- One lost egg a day under each of them; it hops after whoever finds it.
-	local save, today = ctx:Section(player), ctx:Day()
+	local save, today = ctx:Section(player), Calendar.day(ctx:Now())
 	if save.egg[row.key] ~= today then
 		save.egg[row.key] = today
 		ctx:Dirty(player, "egg", row.key)
