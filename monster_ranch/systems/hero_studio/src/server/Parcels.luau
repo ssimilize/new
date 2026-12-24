@@ -5,6 +5,7 @@
 local shared = game:GetService("ReplicatedStorage").Systems.HeroStudio
 local Config = require(shared.Config)
 local Rules = require(shared.Rules)
+local Calendar = require(game:GetService("ReplicatedStorage").Content.Calendar)
 
 return function(ctx: any, Server: any): any
 	local Parcels = {}
@@ -53,7 +54,7 @@ return function(ctx: any, Server: any): any
 		if not own or not Worlds or not Config.THROWS[result.by] then
 			return
 		end
-		local path = Rules.fly(own, ctx:Day(), Worlds:Highest(player))
+		local path = Rules.fly(own, Calendar.day(ctx:Now()), Worlds:Highest(player))
 		for _, key in { "throws", "got", "day", "left" } do
 			ctx:Dirty(player, key)
 		end

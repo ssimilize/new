@@ -8,7 +8,7 @@ return function(t)
 	-- ─── A player on paper ───────────────────────────────────────────────────────────
 
 	local function player()
-		local me = { save = { owned = {} }, stuff = {}, stars = 0, new = 0 }
+		local me = { save = { owned = {}, hands = {}, since = 86400 + 18000 }, stuff = {}, stars = 0, new = 0 }
 		local function put(path)
 			if path then
 				assert(not Rules.owns(me.save, path), "twice " .. path)
@@ -22,14 +22,15 @@ return function(t)
 		end
 		-- Buys what the offer shows until the pocket is empty.
 		function me.buy(id, day, purse)
-			local again = true
-			while again do
+			local again, now = true, day * 86400 + 18000
+			while again and Rules.hands(me.save, id, now) > 0 do
 				again = false
 				for _, path in Rules.offer(me.save, id, day) do
 					local cost = Rows.ById[path].way.n
 					if purse.n >= cost then
 						purse.n -= cost
 						again = put(path)
+						Rules.sewn(me.save, id, now)
 						break
 					end
 				end
@@ -215,12 +216,44 @@ return function(t)
 			end
 		)
 
-		it("two weeks: somebody who only collects stars", function()
-			local purse = { n = 0 }
-			expect(empty(function(me, day)
-				purse.n += 1000
-				me.buy("shop", day, purse)
-			end)).toEqual({})
+		-- NUMBERS.md 19: stars are for the home first, so the shop alone is no evening's work.
+		it(
+			"somebody who only collects stars gets one a week, and never waits longer than seven days",
+			function()
+				local purse, got = { n = 0 }, {}
+				empty(function(me, day)
+					purse.n += 5000
+					me.buy("shop", day, purse)
+					if me.new > 0 then
+						table.insert(got, day)
+						expect(day == 1 or me.new == 1).toBe(true)
+					end
+				end)
+				expect(#got >= 2).toBe(true)
+				for i, day in got do
+					expect(day - (got[i - 1] or 1) <= 7).toBe(true)
+				end
+				expect(14 - got[#got] <= 7).toBe(true)
+			end
+		)
+
+		it("a tailor sews one a day, and what one did not take waits, up to three", function()
+			local save = { owned = {}, hands = {}, since = 100 * 86400 }
+			local function hands(day)
+				return Rules.hands(save, "tailor/toon", (100 + day) * 86400)
+			end
+			expect(hands(0)).toBe(1)
+			expect(hands(1)).toBe(2)
+			expect(hands(30)).toBe(3)
+			Rules.sewn(save, "tailor/toon", 130 * 86400)
+			expect(hands(30)).toBe(2)
+			expect(hands(31)).toBe(3)
+			for _ = 1, 3 do
+				Rules.sewn(save, "tailor/toon", 131 * 86400)
+			end
+			expect(hands(31)).toBe(0)
+			expect(hands(32)).toBe(1)
+			expect(Rules.hands(save, "tailor/jelly", 131 * 86400)).toBe(3) -- each has his own two hands
 		end)
 		Rows.use(t.Content("Release").Set)
 	end)

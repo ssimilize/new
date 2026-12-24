@@ -105,6 +105,48 @@ return function(t)
 			expect(table.find(Rules.offer(save, "tailor/toon", 1), path)).toBeNil()
 		end)
 
+		it("he is tired after one a day, and rested the next", function()
+			local h, p, _, _, at = start()
+			at[p] = { x = 0, y = 0, z = 0, land = "toon" }
+			h:System("Bag"):Add(p, "stuff", t.Content("Lands").ById.toon.stuff, 500, "test")
+			local save = h:Section(p, "HeroStudio")
+			local function buy(call)
+				h:Advance(2)
+				local day = t.Content("Calendar").day(h.kernel.Clock.Now())
+				return h[call](h, p, "HeroStudio.Buy", { path = Rules.offer(save, "tailor/toon", day)[1] })
+			end
+			buy("Call")
+			local left = h:System("Bag"):Count(p, "stuff", t.Content("Lands").ById.toon.stuff)
+			expect(buy("Reject")).toContain("Tomorrow")
+			expect(h:System("Bag"):Count(p, "stuff", t.Content("Lands").ById.toon.stuff)).toBe(left)
+			save.hands["tailor/toon"].at -= 1 -- a night later
+			buy("Call")
+		end)
+
+		it("two outfits sent in turn reach the others once a second, and the last one stays", function()
+			local h, p, studio = start()
+			local q = h:Join()
+			local one = Look.read(studio:Code(p))
+			local two = Look.copy(one)
+			two.wear.top = if one.wear.top == "nova" then "hatchlingtee" else "nova"
+			h:Advance(3)
+			local seen, last = 0, h:Client(q).global.HeroStudio.looks["u" .. p.UserId]
+			for i = 1, 12 do
+				h:Call(
+					p,
+					"HeroStudio.Save",
+					{ outfit = 1, code = Look.code(if i % 2 == 0 then one else two) }
+				)
+				h:Advance(0.5)
+				local now = h:Client(q).global.HeroStudio.looks["u" .. p.UserId]
+				seen += if now ~= last then 1 else 0
+				last = now
+			end
+			expect(seen <= 7).toBe(true)
+			h:Advance(2)
+			expect(h:Client(q).global.HeroStudio.looks["u" .. p.UserId]).toBe(studio:Code(p))
+		end)
+
 		it("the shop takes stars", function()
 			local h, p, studio, save = start()
 			local day = t.Content("Calendar").day(h.kernel.Clock.Now())

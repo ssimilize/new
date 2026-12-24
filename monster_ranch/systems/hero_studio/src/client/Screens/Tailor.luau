@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Live = require(ReplicatedStorage.Packages.Live)
+local Wardrobe = require(ReplicatedStorage.Content.Wardrobe)
 local shared = ReplicatedStorage.Systems.HeroStudio
 local Look = require(shared.Look)
 local Rows = require(shared.Rows)
@@ -60,6 +61,10 @@ return {
 
 			local function offered(): { string }
 				return Rules.offer(use(), "tailor/" .. land, 0)
+			end
+			-- His sign: a hand for each piece he sews for her now.
+			local function hands(): number
+				return Rules.hands(use(), "tailor/" .. land, ctx:Now())
 			end
 			local function has(): number
 				return (bag() or {})[stuff] or 0
@@ -188,6 +193,19 @@ return {
 					Size = UDim2.fromOffset(320, 290),
 					Children = {
 						function()
+							local many, out = hands(), {}
+							for i = 1, Wardrobe.WAITS do
+								out[i] = UI.Icon("hand", {
+									Name = if i <= many then "Hand" else "Tired",
+									Size = 30,
+									AnchorPoint = Vector2.new(0.5, 0.5),
+									Position = UDim2.new(0.5, (i - 2) * 38, 0, 38),
+									Shadow = i > many,
+								})
+							end
+							return out
+						end,
+						function()
 							local list = offered()
 							local out = {}
 							for i, path in list do
@@ -231,10 +249,12 @@ return {
 									Kind = "main",
 									Width = 180,
 									Wants = function()
-										return has() >= row.way.n and not sewing()
+										return has() >= row.way.n and hands() > 0 and not sewing()
 									end,
 									Off = function()
-										return sewing() or (has() < row.way.n and "He needs more of it.")
+										return sewing()
+											or (hands() < 1 and "His hands are tired. Tomorrow again!")
+											or (has() < row.way.n and "He needs more of it.")
 									end,
 									AnchorPoint = Vector2.new(0.5, 0),
 									Position = UDim2.new(0.5, 0, 0, 236),

@@ -12,6 +12,7 @@ local replicated = game:GetService("ReplicatedStorage")
 local shared = replicated.Systems.HeroStudio
 local Config = require(shared.Config)
 local Rules = require(shared.Rules)
+local Calendar = require(replicated.Content.Calendar)
 
 return function(ctx: any, code: (any) -> string?)
 	local Show = {}
@@ -101,7 +102,7 @@ return function(ctx: any, code: (any) -> string?)
 		if on == player then
 			ctx:Fail("Hearts come from the others!")
 		end
-		local own, day = ctx:Section(player), ctx:Day()
+		local own, day = ctx:Section(player), Calendar.day(ctx:Now())
 		if own.given.day ~= day then
 			own.given = { day = day, users = {} }
 		end

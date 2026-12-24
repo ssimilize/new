@@ -45,6 +45,8 @@ Scenes: `hero_studio/wild_shop`, `wild_tailors`; spec `client_shop`.
 
 **Decided here**
 - A piece lane wear has not sewn yet may have its place already: `Wardrobe.COMING`. It is shown nowhere, and the spec says when it has to leave that list.
+- A tailor sews one piece a day for a player, the shop sells one a week (NUMBERS.md 19); the first is there at once, each has hands of his own, up to three wait, counted from the first visit (`Rules.hands`). Everything may be tried on at any time; the hands on his sign show how many he sews.
+- Others hear of a new look at most once a second, the last one wins.
 - Who one is costs nothing: skins, colours, plain faces and all natural hair are free.
 - The first friend of a family teaches a face; each of the 27 Hills gives one thing for the back; a dream gives a piece for every three floors *done*.
 - Aura, entrance and awakening of a set come by themselves when the rest is there.

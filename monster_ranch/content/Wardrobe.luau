@@ -12,14 +12,14 @@
 		Wardrobe.FINALE[slot]              of a set: comes by itself when all the rest of it is there
 
 	kind      who gives it                                     when
-	"tailor"  the tailor of a land                             for STUFF[tier] units of the land's stuff; one shows the next piece of each of his sets
+	"tailor"  the tailor of a land                             for STUFF[tier] units of the land's stuff; one shows the next piece of each of his sets, and sews one a day
 	"dream"   a dream world                                    on floors 3, 6, 9 ...: the next piece one lacks from there
 	"hill"    one of the 27 Hills (key = its body)             the first time one has helped it: one Hill, one back
 	"sewn"    a piece of a land's patch (content/Hearts)       when Story sews it: champions, mouse holes, the land's own game, silver
 	"friend"  a family (line)                                  its first friend teaches a face
 	"wonder"  the wonder of a land, once a week                seen: the next of its two
 	"sky"     a weather she made herself (design/wild/CLOUDS.md) "sky/<coat>": the first time; "sky/thanks10": so many thanks for it
-	"shop"    the shops of the folk                            STARS each; six at a time, tomorrow it begins elsewhere in the list
+	"shop"    the shops of the folk                            STARS each, one a week; six at a time, tomorrow it begins elsewhere in the list
 
 	A new set is a word in TAILORS, DREAMS or at the shop; a new piece without a set is a word in one of the other tables. The spec names what
 	has no place. Who one is costs nothing: skins, colours, plain faces and every natural kind of hair are free.
@@ -43,6 +43,7 @@ local Lands = require(script.Parent.Lands)
 local Wardrobe = {
 	STUFF = { 20, 20, 30, 45, 60 }, -- units of the land's stuff, by tier
 	STARS = 1000,
+	WAITS = 3, -- a tailor sews one piece a day for a player, the shop sells one a week; so many wait for her at most (NUMBERS.md 19)
 	SHELF = 6, -- looks a shop shows at a time
 	EVERY = 3, -- floors of a dream from piece to piece
 	FINALE = { aura = true, entrance = true, awakening = true },

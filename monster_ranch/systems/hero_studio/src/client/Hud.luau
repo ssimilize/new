@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage.Systems.HeroStudio
 local Rows = require(shared.Rows)
 local Rules = require(shared.Rules)
+local Calendar = require(game:GetService("ReplicatedStorage").Content.Calendar)
 local Slots = require(shared.Slots)
 
 return function(ctx: any): () -> ()
@@ -48,7 +49,7 @@ return function(ctx: any): () -> ()
 									then (Rules.wish(
 										now,
 										if decor then decor:Hearts() else 0,
-										ctx:Now() // 86400
+										Calendar.day(ctx:Now())
 									))
 									else 0
 							end,

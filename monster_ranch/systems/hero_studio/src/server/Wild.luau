@@ -4,7 +4,7 @@
 	Hears     Story.Heart (a piece of a land's patch), Hills.Over, Dreams.Began and Woke, Friends.Joined, Clouds.Made and Thanked. The wonders of the
 	          week are not built yet: whoever builds them calls HeroStudio:Earn(player, "wonder/toon")
 	Buy       a tailor's piece: one stands in his land, it is one of those he shows, and the bag has the stuff; or one of the six
-	          the shop shows, for stars
+	          the shop shows, for stars. He sews one a day for her, the shop sells her one a week, up to three wait (Rules.hands)
 	What the saves of the others remember (patch, friends) is looked through when somebody comes: a piece that was given a place
 	later, or was lost on the way, is there the next time she plays.
 	The laziest cheats: buying what is not shown, from another land, without paying: refused. A dream one leaves at once: only
@@ -41,6 +41,7 @@ return function(ctx: any, Server: any): any
 		elseif not table.find(Rules.offer(ctx:Section(player), from.id, Calendar.day(ctx:Now())), path) then
 			ctx:Fail("Another one comes first.")
 		end
+		local own, now = ctx:Section(player), ctx:Now()
 		local kind, id = "star", "all"
 		if from.kind == "tailor" then
 			kind, id = "stuff", Lands.ById[from.land].stuff
@@ -49,9 +50,18 @@ return function(ctx: any, Server: any): any
 				ctx:Fail("The tailor sews it in his land.")
 			end
 		end
+		if Rules.hands(own, from.id, now) < 1 then
+			ctx:Fail(
+				if from.kind == "tailor"
+					then "His hands are tired. Tomorrow again!"
+					else "One a week. The next on Saturday!"
+			)
+		end
 		if not Bag:Take(player, kind, id, way.n, from.kind) then
 			ctx:Fail(if kind == "star" then "You need more stars." else "He needs more of it.")
 		end
+		Rules.sewn(own, from.id, now)
+		ctx:Dirty(player, "hands", from.id)
 		Server:Give(player, path, from.kind)
 		return { left = Bag:Count(player, kind, id) }
 	end
@@ -61,6 +71,10 @@ return function(ctx: any, Server: any): any
 	end
 
 	function Wild.come(player: any, own: any)
+		if own.since == 0 then
+			own.since = ctx:Now()
+			ctx:Dirty(player, "since")
+		end
 		if not own.looks[1] and not own.first then
 			own.looks[1] = Look.code(Look.born(player.UserId))
 			ctx:Dirty(player, "looks")

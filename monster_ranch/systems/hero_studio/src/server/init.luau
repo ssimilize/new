@@ -58,6 +58,8 @@ local Server = {
 				left = 0,
 				loved = 0,
 				given = { day = 0, users = {} },
+				since = 0, -- when she came to the open world for the first time
+				hands = {}, -- [tailor or shop] = { at, left }: Rules.hands
 			}
 		end,
 	},
@@ -66,8 +68,15 @@ local Server = {
 local ctx, show
 local from: any -- Wild or Parcels: who gives pieces
 
--- Everybody here sees what she wears now.
+-- Everybody here sees what she wears now. Every phone dresses her anew for it, so at most once a second: the last look wins.
+local told: { [any]: number }, late: { [any]: boolean } = {}, {}
 local function tell(player: any)
+	local now = ctx:Exact()
+	if now - (told[player] or -1) < 1 then
+		late[player] = true
+		return
+	end
+	told[player], late[player] = now, nil
 	ctx:Global().looks["u" .. player.UserId] = Server:Code(player)
 	ctx:DirtyGlobal("looks", "u" .. player.UserId)
 end
@@ -220,6 +229,11 @@ function Server.Init(context)
 	ctx.Net:Handle("Love", show.love)
 	ctx.Net:Handle("Shine", show.shine)
 	ctx:Every(1, show.Tick)
+	ctx:Every(0.25, function()
+		for player in late do
+			tell(player)
+		end
+	end)
 	ctx.Bus:Subscribe("Changed", show.Changed)
 end
 
@@ -252,6 +266,7 @@ end
 
 function Server.PlayerRemoving(player)
 	shone[player], dances[player] = nil, nil
+	told[player], late[player] = nil, nil
 	show.Leave(player)
 	from.leave(player)
 	ctx:Global().looks["u" .. player.UserId] = nil

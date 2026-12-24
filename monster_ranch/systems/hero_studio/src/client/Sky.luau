@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage.Systems.HeroStudio
 local Config = require(shared.Config)
 local Rules = require(shared.Rules)
+local Calendar = require(game:GetService("ReplicatedStorage").Content.Calendar)
 
 local Room = require(script.Parent.Room)
 
@@ -49,7 +50,7 @@ function Sky.start(ctx: any)
 		local highest = ctx.Store:Get("profile.Worlds.open") or 1
 		due = save ~= nil
 			and Config.THROWS[plan.by] == true
-			and Rules.parcel(save, ctx:Now() // 86400, highest) ~= nil
+			and Rules.parcel(save, Calendar.day(ctx:Now()), highest) ~= nil
 		if due then
 			ctx.World.Kit:Expect(THING, 120)
 		end
