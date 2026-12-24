@@ -36,6 +36,37 @@ return function(t)
 		function w.at()
 			return c.kernel:Get("Mount"):Place().Position
 		end
+		-- Where she is and what the server thinks of it, for whoever reads a red line.
+		function w.say(what)
+			local at, own, out = w.at(), h:Session(p, "Plush"), {}
+			for id, cord in h:Client(p).global.Plush.cords or {} do
+				table.insert(out, id .. " " .. tostring(cord.out))
+			end
+			local x, z = at.X - Config.LAND.x, at.Z - Config.LAND.z
+			return string.format(
+				"%s: at %.0f %.0f %.0f size %d busy %s cord %s mine %s lining %s cords [%s]",
+				what,
+				x,
+				at.Y,
+				z,
+				Big:Size(Mount:Lead(p)),
+				tostring(Mount:Busy(p)),
+				tostring(own.cord),
+				tostring(w.Client:Has()),
+				tostring(own.lining),
+				table.concat(out, ", ")
+			)
+		end
+		function w.grab(id)
+			c.world:Run(function()
+				w.Client:Grab(id)
+			end)
+		end
+		function w.let()
+			c.world:Run(function()
+				w.Client:Let()
+			end)
+		end
 		w.size(size)
 		w.put(x, z)
 		return w
@@ -44,7 +75,7 @@ return function(t)
 	describe("Plush on the screen", function()
 		it("takes the washing line, walks it taut, and turned small it flies", function()
 			local row = Config.ById.line_spools
-			local w = start(1, row.x, row.z + 5)
+			local w = start(1, row.x, row.z - 5) -- behind the line stand the spools
 			w.c.world:Run(function()
 				w.Client:Grab("line_spools")
 			end)
@@ -52,17 +83,17 @@ return function(t)
 			expect(w.h:Session(w.p, "Plush").cord).toBe("line_spools")
 			local most = 0
 			for _ = 1, 40 do
-				w.walk(0, 1, 0.1)
+				w.walk(0, -1, 0.1)
 				most = math.max(most, w.h:System("Plush"):Out("line_spools"))
 				if most > 0.9 then
 					break
 				end
 			end
-			expect(most > 0.9).toBe(true)
+			assert(most > 0.9, w.say("the line came only " .. most))
 			local before = w.at().Y
 			w.size(0)
 			w.walk(0, 0, 0.3)
-			expect(w.at().Y > before + 4).toBe(true)
+			assert(w.at().Y > before + 4, w.say("no flight from " .. before))
 			expect(w.Client:Has()).toBe(nil)
 			w.c:Advance(3)
 			expect(w.c:Problems()).toEqual({})
@@ -73,12 +104,11 @@ return function(t)
 			local high = 0
 			for i = 1, 70 do
 				w.walk(if i % 10 < 5 then 1 else -1, 0, 0.1)
-				high = math.max(high, w.at().Y)
+				-- While the foot has her, the land moves her body, not her own legs.
+				local body = w.c.kernel:Get("Mount"):Body()
+				high = math.max(high, body and body.place.Position.Y or 0)
 			end
-			if high <= 90 then
-				local at, own = w.at(), w.h:Session(w.p, "Plush")
-				error(`no kick: high {high}, at {at}, busy {w.Mount:Busy(w.p)}, cord {own.cord}`)
-			end
+			assert(high > 90, w.say("no kick, only " .. high .. " high"))
 			w.walk(0, 0, 2)
 			expect(w.Mount:Busy(w.p)).toBe(nil)
 			expect(w.c:Problems()).toEqual({})
@@ -86,14 +116,15 @@ return function(t)
 
 		it("goes round in the washing machine and comes out plush", function()
 			local w = start(1, Config.ById.washer.x, Config.ById.washer.z)
-			w.h:Call(w.p, "Plush.Grab", { cord = "washer" })
+			w.grab("washer")
 			for _ = 1, 20 do
 				w.walk(0, -1, 0.1)
 			end
-			w.h:Call(w.p, "Plush.Let")
+			assert(w.h:Client(w.p).global.Plush.wash, w.say("the door is shut"))
+			w.let()
 			w.walk(0, 0, 0.2)
 			w.put(Config.WASH.mouth.x, Config.WASH.mouth.z)
-			expect(w.Mount:Busy(w.p)).toBe("wash")
+			assert(w.Mount:Busy(w.p) == "wash", w.say("not in the drum"))
 			w.c:Advance(Config.WASH.door + 7 * Config.WASH.round + 1)
 			expect(w.Mount:Busy(w.p)).toBe(nil)
 			expect(w.Mount:Stuff(w.p)).toBe("plush")
@@ -110,7 +141,7 @@ return function(t)
 				w.h:System("Big"):Grant(other, land)
 			end
 			-- The zip stands open: somebody large was here a moment ago.
-			w.h:System("Big"):SetSize(other, w.Mount:Lead(other), 3)
+			expect((w.h:System("Big"):SetSize(other, w.Mount:Lead(other), 3))).toBe(true)
 			local row = Config.ById.zip
 			local ox, oz = Config.at(row.x + 6, row.z)
 			w.Mount:Put(other, ox, w.h:System("Land"):Height(ox, oz), oz, "test")
@@ -120,7 +151,10 @@ return function(t)
 				w.Mount:Put(other, x, w.h:System("Land"):Height(x, z), z, "test")
 				w.c:Advance(0.25)
 			end
-			expect(w.h:Session(w.p, "Plush").lining).toBe(true)
+			assert(
+				w.h:Session(w.p, "Plush").lining,
+				w.say("she does not fall, zip " .. w.h:System("Plush"):Out("zip"))
+			)
 			w.c:Advance(2)
 			expect(math.abs(w.at().Y - L.y) < 9).toBe(true)
 			local pocket = Config.ById.pocket_2
@@ -131,7 +165,7 @@ return function(t)
 				w.Client:Grab("pocket_2")
 			end)
 			w.walk(0, -1, 2)
-			expect(w.h:System("Bag"):Count(w.p, "star") > 0).toBe(true)
+			assert(w.h:System("Bag"):Count(w.p, "star") > 0, w.say("the pocket pays nothing"))
 			w.size(2)
 			w.c:Advance(1)
 			expect(w.h:Session(w.p, "Plush").lining).toBe(false)
@@ -141,6 +175,8 @@ return function(t)
 
 		it("sees her open her eyes when she seeks, and they are shut again after it", function()
 			local w = start(1, Config.ById.whisker.x, Config.ById.whisker.z)
+			local long = Config.SEEK.rounds.small
+			Config.SEEK.rounds.small = { 0, 3, 8, 2 } -- a short one: a mock second is a real one
 			local function awake()
 				for _, one in w.c.world.workspace:GetDescendants() do
 					if one.Name == "plush/sleeper_wake" then
@@ -156,15 +192,18 @@ return function(t)
 			w.c.world:Run(function()
 				w.Client:Let()
 			end)
-			expect(w.h:Client(w.p).global.Plush.seek ~= false).toBe(true)
-			w.walk(0, 0, Config.SEEK.rounds.small[2] + 3)
-			expect(awake()).toBe(true)
-			for i = 1, 120 do
-				w.walk(if i % 8 < 4 then 1 else -1, 0, 1)
+			local round = w.h:Client(w.p).global.Plush.seek
+			w.walk(0, 0, 5)
+			local open = awake()
+			for i = 1, 24 do
+				w.walk(if i % 4 < 2 then 1 else -1, 0, 0.5)
 				if not w.h:Client(w.p).global.Plush.seek then
 					break
 				end
 			end
+			Config.SEEK.rounds.small = long
+			assert(round, w.say("nobody wakes her"))
+			assert(open, w.say("her eyes stay shut"))
 			w.walk(0, 0, 0.5)
 			expect(awake()).toBe(false)
 			expect(w.c:Problems()).toEqual({})

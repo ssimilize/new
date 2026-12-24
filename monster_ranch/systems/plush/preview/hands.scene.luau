@@ -5,11 +5,11 @@ return function(s)
 	local C = w.Config
 	local row = C.ById.line_spools
 	w.size(1)
-	w.put(row.x, row.z + 5)
+	w.put(row.x, row.z - 5)
 	w.beside(26, 22, 16)
 	s:Shot("a cord on the washing line")
 	w.Client:Grab("line_spools")
-	w.walk(0, 1, 1.6)
+	w.walk(0, -1, 1.6)
 	w.beside(34, 10, 14)
 	s:Shot("taut")
 	w.size(0)
