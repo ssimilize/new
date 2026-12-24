@@ -13,7 +13,7 @@ local function isle(Shape, radius: number, depth: number, seed: number): any
 		dome = radius * 0.1,
 		lip = radius * 0.24,
 		teeth = 1,
-		sides = if radius > 20 then 10 else 8,
+		sides = if radius > 20 then 8 else 7,
 	})
 	out:Split(function(_, y)
 		return -depth * 0.62 - y
@@ -92,21 +92,58 @@ local function ceiling(Shape): any
 	return cloud:Scale(1, 0.52, 1)
 end
 
-local function land(distance: (number, number) -> number): any
-	return function(make)
-		local Shape = make.Shape
-		local flat = Shape.sheet(2048, 2048, { cells = { 6, 6 }, thick = 1, colour = 0x86CA62 })
-		flat:Paint(function(x, _, z)
-			local share = math.clamp(distance(x, z) / 1500, 0, 1) ^ 1.5
-			return Shape.Colour.mix(0x86CA62, 0xE4F9FF, share)
-		end)
-		return { make.Craft.piece(flat, "SmoothPlastic") }
+-- An eighth of a round land, from 1000 to 2650 studs around the map, its middle on +x: from grass into the haze.
+local function land(make): any
+	local Shape = make.Shape
+	local out = Shape.new()
+	local owner = out:Part("box")
+	local rows, half, across = { 1000, 1300, 1650, 2000, 2350, 2600, 2650 }, math.pi / 8, 8
+	local grid = {}
+	for r, far in rows do
+		grid[r] = {}
+		for i = 0, across do
+			local a = -half + 2 * half * i / across
+			-- Its rim goes in and out, so that from above it is a land and no plate.
+			local wave = if r > 4 then 1 - 0.03 * (0.5 - 0.5 * math.cos(a * 32)) else 1
+			grid[r][i] =
+				out:Vertex(math.cos(a) * far * wave, if r == #rows then -26 else 0, math.sin(a) * far * wave)
+		end
 	end
+	for r = 2, #rows do
+		for i = 1, across do
+			local from = #out.f
+			out:Quad(grid[r - 1][i - 1], grid[r - 1][i], grid[r][i], grid[r][i - 1], 0xFFFFFF, -1, owner)
+			for k = from + 1, #out.f do
+				local v = out.f[k]
+				local far = math.sqrt(out.x[v] ^ 2 + out.z[v] ^ 2)
+				out.c[k] = Shape.Colour.mix(0x86CA62, 0xA6DCF2, math.clamp((far - 1100) / 1400, 0, 1) ^ 1.4)
+			end
+		end
+	end
+	return { make.Craft.piece(out, "SmoothPlastic") }
+end
+
+-- What was added to a shape after its first corners.
+local function only(Shape: any, shape: any, first: number): any
+	local out, new = Shape.new(), {}
+	local function vertex(v: number): number
+		if not new[v] then
+			new[v] = out:Vertex(shape.x[v], shape.y[v], shape.z[v])
+		end
+		return new[v]
+	end
+	for i = first + 1, #shape.f, 3 do
+		out:Triangle(vertex(shape.f[i]), vertex(shape.f[i + 1]), vertex(shape.f[i + 2]), 0, -1, 0)
+		for k = 0, 2 do
+			out.c[#out.c - 2 + k] = shape.c[i + k]
+		end
+	end
+	return out:Calm(0.5):Minor()
 end
 
 -- Hills as one painted sheet, 340 wide and 2 * `deep` deep. `list`: middle, width, height of each. `haze` 0 to 1: how far
 -- into the air. Colours are painted on the corners, so every tone runs softly into the next.
-local HAZE = 0xC4EAF6
+local HAZE = 0x9AD6F0
 local function hills(Shape, wide: number, rows: number, list: any, deep: number, haze: number): (any, any)
 	local Colour = Shape.Colour
 	local function high(x: number, z: number): number
@@ -271,55 +308,12 @@ local function glade(Shape, wide: number, deep: number, count: number): any
 end
 
 return {
-	-- Rolling hills for the horizon, 340 wide, front +z: painted meadows, a line of trees, a house. No ink so far away.
-	["toon/downs"] = {
-		landmark = true,
-		make = function(make)
-			local Shape = make.Shape
-			local downs, high =
-				hills(Shape, 26, 9, { { 0, 150, 52 }, { -104, 92, 34 }, { 98, 104, 40 } }, 62, 0)
-			-- Trees in a line that comes over the hill, and a few that stand alone.
-			local function crown(x: number, z: number, size: number, tone: number)
-				local r = size * 0.5
-				local ball = Shape.lathe({
-					{ 0, r * 1.12 },
-					{ r * 0.62, r * 0.9 },
-					{ r * 0.98, r * 0.3 },
-					{ r * 0.94, -r * 0.35 },
-					{ r * 0.5, -r * 0.95 },
-				}, { sides = 9, smooth = 1, open = true, soft = 180, colour = tone })
-				local top, low = Shape.Colour.mix(tone, 0xE4F28C, 0.42), Shape.Colour.mix(tone, 0x2C8C6C, 0.4)
-				ball:Paint(function(_, y)
-					return Shape.Colour.mix(low, top, math.clamp(y / size + 0.5, 0, 1))
-				end)
-				downs:Add(ball:Calm(0.9), x, high(x, z) + size * 0.36, z)
-			end
-			for i = 0, 5 do
-				local size = 15 - 4 * math.abs(math.sin(i * 1.9))
-				crown(-58 + i * 14.5, 16 - i * 3.4 + 3 * math.sin(i * 2.6), size, 0x5FBE62)
-			end
-			for i, at in { { 74, 26, 17 }, { 128, 12, 13 }, { -118, 22, 16 }, { 14, 44, 12 } } do
-				crown(at[1], at[2], at[3], if i % 2 == 0 then 0x74CB62 else 0x57B56A)
-			end
-			local x, z = 97, 26
-			local y = high(x, z)
-			downs:Add(Shape.box(Vector3.new(13, 14, 11), { colour = 0xFFF3DC }), x, y + 4, z)
-			downs:Add(
-				Shape.lathe({ { 0, 11 }, { 12, 0 }, { 0, 0 } }, { sides = 4, colour = 0xF0847C })
-					:Turn(0, 45, 0),
-				x,
-				y + 10.6,
-				z
-			)
-			return { make.Craft.piece(downs, "SmoothPlastic") }
-		end,
-	},
-	-- What stands behind them: taller, paler, almost sky.
+	-- What stands behind the dog, 340 wide, front +z: taller than he is, pale, almost sky.
 	["toon/downs_far"] = {
 		landmark = true,
 		make = function(make)
 			local far =
-				hills(make.Shape, 22, 5, { { -20, 150, 74 }, { -120, 100, 50 }, { 104, 120, 60 } }, 60, 0.62)
+				hills(make.Shape, 22, 5, { { -20, 150, 74 }, { -120, 100, 50 }, { 104, 120, 60 } }, 60, 0.3)
 			return { make.Craft.piece(far, "SmoothPlastic") }
 		end,
 	},
@@ -330,28 +324,27 @@ return {
 		make = function(make)
 			local Shape = make.Shape
 			local body = Shape.puff(
-				{ { 58, 6, 0, 46 }, { 14, 4, 0, 44 }, { -28, 2, 0, 36 }, { -62, 0, 0, 28 } },
+				{ { 58, 6, 0, 46 }, { 10, 6, 0, 45 }, { -36, 4, 0, 37 }, { -74, 2, 0, 28 } },
 				{
 					detail = 3,
-					blend = 0.35,
+					blend = 0.4,
 					colour = GRASS,
 				}
 			)
-			local head = Shape.ball(Vector3.new(66, 58, 60), 3, 2.2):Paint(0xFFC79B):Move(92, 16, 6)
-			local face = Shape.new()
+			-- His feet look out at the other end: nobody has a meadow that is long enough.
 			for _, side in { -1, 1 } do
-				Ink.on(
-					head,
-					Ink.line(Shape, { { -6, 2 }, { -3, -1.6 }, { 3, -1.6 }, { 6, 2 } }, 1.2),
-					92 + side * 12,
-					20,
-					face,
-					1.2
-				)
-				Ink.on(head, Ink.disc(Shape, 9, 6, Ink.CHEEK, 9):Minor(), 92 + side * 21, 10, face, 1)
+				local foot = Shape.ball(Vector3.new(17, 32, 20), 2, 2.4):Paint(0xFFC79B)
+				for toe = 0, 2 do
+					foot:Add(
+						Shape.ball(if toe == 0 then 11 else 8.5, 1):Paint(0xFFC79B),
+						-2,
+						17 - 2.4 * toe,
+						(toe - 0.9) * 7.4 * side
+					)
+				end
+				body:Add(foot:Turn(side * 9, 0, 12), -103, 16, side * 13)
 			end
-			Ink.on(head, Ink.mouth(Shape, 14, 9), 92, 7, face, 1.2)
-			face:Add(Shape.ball(Vector3.new(15, 13, 13), 2):Paint(0xFF8A5B), 92, 14, 38)
+			local head = Shape.ball(Vector3.new(66, 58, 60), 3, 2.2):Paint(0xFFC79B):Move(92, 16, 6)
 			body:Add(head)
 			-- A nightcap that is a tent of the meadow scouts.
 			local cap = Shape.tube(
@@ -364,17 +357,34 @@ return {
 			cap:Split(function(x, y)
 				return math.sin((x - y) * 0.2)
 			end, 0xFFFDF5)
-			cap:Add(Shape.ball(13, 2):Paint(0xFFFDF5), 46, 55, 0)
+			cap:Add(Shape.ball(14, 1):Paint(0xFFFDF5), 46, 55, 0)
 			body:Add(cap)
-			body:Add(face)
-			return make.Craft.toon(body, { unit = 70, line = 1.1, strokes = 0, shine = false, shade = 0.28 })
+			local pieces = make.Craft.toon(body, {
+				unit = 70,
+				line = 1.1,
+				strokes = 0,
+				shine = false,
+				shade = 0.28,
+				face = {
+					x = 92,
+					y = 24,
+					size = 17,
+					apart = 0.74,
+					lid = 1,
+					mouth = "o",
+					wide = 0.6,
+					drop = 1.08,
+					skin = 0xF7B98A,
+					cheeks = Ink.CHEEK,
+					cute = true,
+					cell = 2,
+					sides = 11,
+				},
+			})
+			pieces[1].shape:Add(Shape.ball(Vector3.new(16, 14, 14), 1):Paint(0xFF8A5B):Soft(180), 92, 15, 41)
+			return pieces
 		end,
 	},
-
-	-- A patch of other grass, 100 across, for lying on the ground.
-	["toon/patch"] = function(make)
-		return { make.Craft.piece(glade(make.Shape, 50, 33, 22):Calm(0.4), "SmoothPlastic") }
-	end,
 
 	-- A face in the grass, 90 across, for lying on the ground; its chin towards +z.
 	["toon/mown"] = function(make)
@@ -385,7 +395,7 @@ return {
 				return 42
 			end),
 			3,
-			{ closed = true, sides = 3, colour = FRESH }
+			{ closed = true, sides = 3, smooth = 2, colour = FRESH }
 		))
 		for _, side in { -1, 1 } do
 			face:Add(Ink.disc(Shape, 12, 19, FRESH, 10), side * 15, 10, 0)
@@ -400,22 +410,16 @@ return {
 		return { make.Craft.piece(face:Turn(-90, 0, 0):Scale(1, 0.03, 1), "SmoothPlastic") }
 	end,
 
-	-- The land behind the ground, 2048 across: from grass into the haze. The map is towards -z ...
-	["toon/land_side"] = land(function(x, z)
-		return math.max(0, z + 1024) + math.abs(x) * 0.1
-	end),
-	-- ... and in the corner towards -x and -z.
-	["toon/land_corner"] = land(function(x, z)
-		return math.sqrt((x + 1024) ^ 2 + (z + 1024) ^ 2) + 60
-	end),
+	-- The land behind the ground: from grass into the haze.
+	["toon/land"] = land,
 
 	-- A bed of tall flowers and grass, 34 across: one drawing for all of it. Every flower is a cup of five petals.
 	["toon/flowers"] = function(make)
 		local Shape = make.Shape
 		local bed = Shape.new()
 		local tones = { 0xFF8A8F, 0xFFFDF5, 0xFFA3CF, 0xC3A6FF, 0xFFD968 }
-		for i = 0, 7 do
-			local a, r = i * 2.4, 4.6 * math.sqrt(i) + 1
+		for i = 0, 6 do
+			local a, r = i * 2.4, 4.9 * math.sqrt(i) + 1
 			local x, z = math.cos(a) * r, math.sin(a) * r * 0.72
 			local tall = 2.8 + 1.7 * math.abs(math.sin(i * 1.7))
 			bed:Add(
@@ -428,7 +432,7 @@ return {
 			local cup = Shape.lathe(
 				{ { size, 0.5 * size }, { size * 0.36, 0.06 * size }, { 0, 0.16 * size } },
 				{
-					sides = 15,
+					sides = 10,
 					open = true,
 					soft = 180,
 					colour = tint,
@@ -444,7 +448,7 @@ return {
 					else Shape.Colour.mix(heart, tint, math.clamp(far * 1.5 - 0.1, 0, 1))
 			end)
 			local under = Shape.lathe({ { 0, 0 }, { size, 0.46 * size } }, {
-				sides = 15,
+				sides = 10,
 				open = true,
 				soft = 180,
 				colour = Shape.Colour.dark(tint, 0.14),
@@ -455,7 +459,7 @@ return {
 			cup:Add(under)
 			bed:Add(cup:Turn(26 + 12 * math.sin(i * 1.7), i * 70, 0):Minor(), x, tall, z)
 		end
-		for i = 0, 8 do
+		for i = 0, 3 do
 			local a = i * 2.4 + 1
 			local r = 3.4 * math.sqrt(i) + 2
 			bed:Add(
@@ -480,11 +484,11 @@ return {
 		local steps = glade(Shape, 21, 46, 16) -- the grass is trodden light where everybody walks
 		for i = 0, 8 do
 			local colour = if i % 3 == 0 then 0xFFE3A8 elseif i % 3 == 1 then 0xFFF3DC else 0xFFCF8F
-			local step = stone(Shape, 12 - 3 * (i % 2), colour, 13, i)
+			local step = stone(Shape, 12 - 3 * (i % 2), colour, 8, i)
 			if i % 8 == 0 then
 				-- Somebody heavy went in and out here: a print on the first and on the last one.
 				local tone = Shape.Colour.dark(colour, 0.2, 0.7)
-				local print = Ink.disc(Shape, 4.6, 3.6, tone, 9)
+				local print = Ink.disc(Shape, 4.6, 3.6, tone, 7)
 				for toe = 0, 3 do
 					local a = math.rad(35 + toe * 36.7)
 					print:Add(Ink.disc(Shape, 1.6, 2, tone, 5), math.cos(a) * 3.3, math.sin(a) * 3.1 + 0.4, 0)
@@ -507,7 +511,7 @@ return {
 				local r = 63 + row * 14
 				local tone = (i + row * 2) % 3
 				local colour = if tone == 0 then 0xFFE3A8 elseif tone == 1 then 0xFFF3DC else 0xFFB9A0
-				plaza:Add(stone(Shape, 12.6, colour, 10, i * 2), math.cos(a) * r, 0, math.sin(a) * r)
+				plaza:Add(stone(Shape, 12.6, colour, 8, i * 2), math.cos(a) * r, 0, math.sin(a) * r)
 			end
 		end
 		return { make.Craft.piece(plaza:Calm(0.6), "SmoothPlastic") }
@@ -519,13 +523,10 @@ return {
 		local tree = Shape.tube({ { 0, -0.5, 0 }, { 0.8, 4, 0 }, { -0.3, 9, 0 } }, function(t)
 			return 1.3 - 0.4 * t
 		end, { sides = 5, smooth = 1, colour = Ink.BARK })
-		local crown = Shape.bunch(
-			{ { 0, 13, 0, 5 }, { 3.6, 10.6, 0.5, 3.2 }, { -3.6, 10.4, 0, 3.4 }, { 0.4, 10.4, 3, 3.1 } },
-			{
-				detail = 2,
-				colour = 0x46C94F,
-			}
-		)
+		local crown = Shape.new()
+		for _, one in { { 0, 12.8, 0, 10.4 }, { 3.9, 9.8, 0.6, 6.4 }, { -3.9, 9.8, 0, 6.8 } } do
+			crown:Add(Shape.ball(one[4], 1):Paint(0x46C94F), one[1], one[2], one[3])
+		end
 		crown:Split(function(x, y, z)
 			local a = math.atan2(z, x)
 			return math.sin(a + y * 0.9) - 0.45
@@ -569,7 +570,7 @@ return {
 						)
 					end
 				else
-					leg:Add(Shape.ball(2.6, 1):Paint(Ink.BARK), -1.6, -10, 7.8)
+					leg:Add(Shape.ball(3, 0):Paint(Ink.BARK), -1.6, -10, 7.8)
 				end
 				land:Add(leg:Turn(0, side * 40, side * 8):Calm(0.85), x, -10, 3)
 			end
@@ -618,7 +619,11 @@ return {
 			for i, at in { { -9, 3, 11 }, { 0, -4, 19 }, { 8.5, 4, 14 } } do
 				local x, z, long = at[1], at[2], at[3]
 				land:Add(
-					Shape.tube({ { x, -4, z }, { x, -4 - long, z } }, 0.28, { sides = 3, colour = Ink.INK })
+					Shape.tube(
+						{ { x, -4, z }, { x, -4 - long, z } },
+						0.28,
+						{ sides = 3, smooth = 1, colour = Ink.INK }
+					)
 				)
 				land:Add(
 					Shape.lathe(
@@ -629,7 +634,7 @@ return {
 					-5 - long,
 					z
 				)
-				lamps:Add(Shape.ball(3.8, 2), x, -6 - long, z)
+				lamps:Add(Shape.ball(4, 1):Soft(180), x, -6 - long, z)
 			end
 			lamps:Paint(0xFFE27A)
 			return Craft.pieces(
@@ -660,7 +665,7 @@ return {
 				{ 3, -76, 35 },
 			}, function(t)
 				return 4.4 + 2.4 * t
-			end, { sides = 6, smooth = 1, colour = 0x8FDBFF })
+			end, { sides = 5, smooth = 1, colour = 0x8FDBFF })
 			for i = -1, 1 do
 				land:Add(Shape.tube({
 					{ 3 + i * 2.6, 6, 26 },
@@ -670,7 +675,7 @@ return {
 			end
 			land:Add(fall)
 			land:Add(
-				Shape.bunch({ { 0, 0, 0, 7.4 }, { 6, -1, 1, 5.6 } }, { detail = 2, colour = 0xFFFFFF }),
+				Shape.bunch({ { 0, 0, 0, 7.8 }, { 6, -1, 1, 6 } }, { detail = 1, colour = 0xFFFFFF }),
 				3,
 				-78,
 				35
@@ -688,12 +693,9 @@ return {
 	["toon/puffy"] = function(make)
 		local Shape = make.Shape
 		local cloud = Shape.bunch({
-			{ 0, 2, 0, 9 },
-			{ 11, 0, 1, 7 },
-			{ -11, 0, 0, 7.4 },
-			{ 4, 6.4, -1, 6.8 },
-			{ 19, -1.4, 0, 4.6 },
-			{ -19, -1, 0, 4.8 },
+			{ 1, 3, 0, 10.4 },
+			{ 13, -0.4, 1, 7.4 },
+			{ -13, 0, 0, 7.8 },
 		}, { detail = 2, colour = 0xFFFFFF })
 		cloud:Flat(-5)
 		return make.Craft.toon(cloud, { unit = 22, line = 0.4, strokes = 0, shine = false, shade = 0.26 })
@@ -738,19 +740,24 @@ return {
 		make = function(make)
 			local Shape = make.Shape
 			local cloud = ceiling(Shape):Turn(-90, 0, 0) -- its belly is the front now
-			local face = Shape.new()
-			for _, side in { -1, 1 } do
-				Ink.on(
-					cloud,
-					Ink.line(Shape, { { -7, 2 }, { -3, -2 }, { 3, -2 }, { 7, 2 } }, 1.3),
-					side * 14,
-					6,
-					face,
-					1.4
-				)
-				Ink.on(cloud, Ink.disc(Shape, 11, 7, Ink.CHEEK, 10):Minor(), side * 22, -5, face, 1.2)
-			end
-			Ink.on(cloud, Ink.mouth(Shape, 12, 12), 0, -4, face, 1.4)
+			local face = cloud:Clone()
+			local first = #face.f
+			make.Craft.Faces.put(face, {
+				y = 6,
+				size = 20,
+				apart = 0.78,
+				lid = 1,
+				mouth = "o",
+				wide = 0.6,
+				drop = 0.8,
+				skin = 0xF2DDF0,
+				cheeks = Ink.CHEEK,
+				cute = true,
+				cell = 0.9,
+				sides = 12,
+			})
+			-- Only the face: the cloud gets its ink first.
+			face = only(Shape, face, first)
 			cloud:Turn(90, 0, 0)
 			face:Turn(90, 0, 0)
 			local pieces =

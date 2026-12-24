@@ -55,7 +55,7 @@ return {
 	["toon/glow"] = function(make)
 		local Shape = make.Shape
 		local petals = Shape.new()
-		local petal = Shape.slab(Shape.Outline.leaf(2.3, 1.85, 4), 0.26, { colour = 0xFFB52E }):Bend(24, 90)
+		local petal = Shape.slab(Shape.Outline.leaf(2.3, 1.85, 3), 0.26, { colour = 0xFFB52E }):Bend(24, 90)
 		for i = 0, 11 do
 			local a = i / 12 * 360
 			local r = math.rad(a)
@@ -74,7 +74,7 @@ return {
 				return 4.1
 			end),
 			0.42,
-			{ closed = true, sides = 6, smooth = 2, colour = 0xFFD95A }
+			{ closed = true, sides = 6, smooth = 1, colour = 0xFFD95A, soft = 180 }
 		)
 		return make.Craft.pieces(pieces, { make.Craft.piece(light, "Neon", { light = true }) })
 	end,
@@ -88,7 +88,7 @@ return {
 			{ -1.75, -0.35, 0.05, 1.45 },
 			{ 0.85, 1.25, -0.2, 1.25 },
 			{ -0.75, 1.4, -0.1, 1.35 },
-		}, { detail = 3, colour = 0x8A7BE8 })
+		}, { detail = 2, colour = 0x8A7BE8 }):Soft(180)
 		cloud:Flat(-1.45)
 		local plain = cloud:Clone()
 		local face = Shape.new()
@@ -189,9 +189,9 @@ return {
 	["toon/cell"] = function(make)
 		local Shape, c = make.Shape, make.colours
 		local balls = {}
-		for i = 0, 6 do
-			local a = i / 7 * 2 * math.pi
-			local r = 1.35 + 0.8 * i / 7
+		for i = 0, 5 do
+			local a = i / 6 * 2 * math.pi
+			local r = 1.6 + 0.8 * i / 6
 			table.insert(balls, { math.cos(a) * 4.5, math.sin(a) * 4.5, 0.4 * math.sin(a * 3), r })
 		end
 		local wreath = Shape.bunch(balls, { detail = 2, colour = 0xFFFFFF })

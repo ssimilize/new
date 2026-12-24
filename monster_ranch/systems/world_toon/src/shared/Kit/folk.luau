@@ -1,13 +1,17 @@
 -- Who lives in Toon Meadows, and the three things one meets on the way.
 local Ink = require(script.Parent.Parent.Ink)
 
-local WOOL, RED, CREAM = 0xFFFFFF, 0xFF5A5F, 0xFFF3DC
+local WOOL, RED = 0xFFFFFF, 0xFF5A5F
 
 local function legs(Shape, spots: any, tall: number, thick: number, colour): any
 	local out = Shape.new()
 	for _, at in spots do
 		out:Add(
-			Shape.tube({ { at[1], 0, at[2] }, { at[1], tall, at[2] } }, thick, { sides = 5, colour = colour })
+			Shape.tube(
+				{ { at[1], 0, at[2] }, { at[1], tall, at[2] } },
+				thick,
+				{ sides = 4, smooth = 1, colour = colour }
+			)
 		)
 	end
 	return out
@@ -18,32 +22,30 @@ return {
 	["toon/sheep"] = function(make)
 		local Shape = make.Shape
 		local sheep = Shape.bunch({
-			{ 0, 4.3, 0, 2.5 },
-			{ 0, 4.6, 1.9, 1.9 },
-			{ 0, 4.5, -2, 2 },
-			{ 1.4, 4.9, 0, 1.6 },
-			{ -1.4, 4.9, 0, 1.6 },
+			{ 0, 4.4, 0.9, 2.6 },
+			{ 0, 4.6, -1.7, 2.3 },
+			{ 0, 5.3, -0.2, 2.2 },
 		}, {
-			detail = 2,
+			detail = 1,
 			colour = WOOL,
 		})
 		sheep:Add(
 			legs(Shape, { { 1.1, 1.5 }, { -1.1, 1.5 }, { 1.1, -1.6 }, { -1.1, -1.6 } }, 2.6, 0.42, Ink.INK)
 		)
-		local head = Shape.ball(Vector3.new(2.5, 2.9, 2.6), 2):Paint(0x4B4266):Move(0, 5.3, 4.1)
+		local head = Shape.ball(Vector3.new(2.6, 3, 2.7), 1):Paint(0x4B4266):Move(0, 5.3, 4.1)
 		sheep:Add(head)
 		for _, side in { -1, 1 } do
 			sheep:Add(
-				Shape.ball(Vector3.new(1.7, 0.7, 0.9), 1):Paint(0x4B4266):Turn(0, 0, -side * 24),
+				Shape.ball(Vector3.new(2, 0.9, 1.1), 0):Paint(0x4B4266):Turn(0, 0, -side * 24),
 				side * 1.8,
 				5.8,
 				3.7
 			)
 		end
-		sheep:Add(Shape.ball(Vector3.new(2.3, 1.5, 1.9), 2):Paint(WOOL), 0, 6.8, 3.6)
+		sheep:Add(Shape.ball(Vector3.new(2.5, 1.7, 2.1), 1):Paint(WOOL), 0, 6.8, 3.6)
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 0.95, { look = { side * 0.6, 0.2 } }), side * 0.6, 5.6, 5.42)
+			face:Add(Ink.eye(Shape, 0.95, { look = { side * 0.6, 0.2 }, points = 7 }), side * 0.6, 5.6, 5.42)
 		end
 		face:Add(Shape.box(Vector3.new(0.5, 0.42, 0.1), { colour = 0xFFFFFF }):Minor(), 0.15, 4.45, 5.22)
 		local pieces =
@@ -55,17 +57,17 @@ return {
 	-- A goose of the flying school: goggles, a red scarf, no idea where to. 9 long, flies towards +z.
 	["toon/goose"] = function(make)
 		local Shape = make.Shape
-		local goose = Shape.ball(Vector3.new(4.2, 3.8, 6.4), 2):Paint(WOOL)
+		local goose = Shape.ball(Vector3.new(4.4, 4, 6.7), 1):Paint(WOOL)
 		goose:Add(
 			Shape.tube(
 				{ { 0, 0.7, 2 }, { 0, 2.2, 3.6 }, { 0, 3.6, 3.9 } },
-				0.85,
-				{ sides = 5, smooth = 1, colour = WOOL }
+				0.9,
+				{ sides = 4, smooth = 1, colour = WOOL }
 			)
 		)
-		goose:Add(Shape.ball(Vector3.new(2.5, 2.4, 2.7), 2):Paint(WOOL), 0, 4.5, 4.2)
+		goose:Add(Shape.ball(Vector3.new(2.7, 2.6, 2.9), 1):Paint(WOOL), 0, 4.5, 4.2)
 		goose:Add(
-			Shape.lathe({ { 0, 1.7 }, { 0.5, 1.3 }, { 0.9, 0 }, { 0, 0 } }, { sides = 6, colour = 0xFF9F2E })
+			Shape.lathe({ { 0, 1.7 }, { 0.5, 1.3 }, { 0.9, 0 }, { 0, 0 } }, { sides = 5, colour = 0xFF9F2E })
 				:Turn(90, 0, 0),
 			0,
 			4.2,
@@ -79,14 +81,14 @@ return {
 			)
 		)
 		goose:Add(
-			Shape.slab(Shape.Outline.leaf(4.4, 1.2, 3), 0.25, { colour = RED }):Turn(0, 90, -76),
+			Shape.slab(Shape.Outline.leaf(4.4, 1.2, 1), 0.25, { colour = RED }):Turn(0, 90, -76),
 			0.6,
 			2.7,
 			0.8
 		)
 		for _, side in { -1, 1 } do
 			goose:Add(
-				Shape.slab(Shape.Outline.leaf(2.6, 1.6, 3), 0.3, { colour = 0xFF9F2E }):Turn(-78, 0, 0),
+				Shape.slab(Shape.Outline.leaf(2.6, 1.6, 1), 0.3, { colour = 0xFF9F2E }):Turn(-78, 0, 0),
 				side * 0.9,
 				-1.5,
 				-3
@@ -146,10 +148,10 @@ return {
 	-- A frog who fishes for stars from the edge of an island. The end of his line hangs 34 below.
 	["toon/frog"] = function(make)
 		local Shape = make.Shape
-		local frog = Shape.ball(Vector3.new(6, 5, 5), 2):Paint(0x57D66B):Move(0, 2.4, 0)
+		local frog = Shape.ball(Vector3.new(6.2, 5.2, 5.2), 1):Paint(0x57D66B):Move(0, 2.4, 0)
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			frog:Add(Shape.ball(2.4, 2):Paint(0x57D66B), side * 1.5, 4.9, 0.7)
+			frog:Add(Shape.ball(2.6, 1):Paint(0x57D66B), side * 1.5, 4.9, 0.7)
 			face:Add(Ink.eye(Shape, 1.7, { look = { side * 0.2, -0.9 } }), side * 1.5, 5, 2)
 			frog:Add(
 				Shape.tube(
@@ -158,7 +160,7 @@ return {
 					{ sides = 4, smooth = 1, colour = 0x3FBF62 }
 				)
 			)
-			frog:Add(Shape.ball(Vector3.new(2, 0.8, 2.2), 1):Paint(0x3FBF62), side * 2.6, -1.9, 4)
+			frog:Add(Shape.ball(Vector3.new(2.3, 1, 2.5), 0):Paint(0x3FBF62), side * 2.6, -1.9, 4)
 		end
 		face:Add(Ink.line(Shape, { { -1.7, 0.4 }, { 0, -0.35 }, { 1.7, 0.4 } }, 0.16), 0, 2.9, 2.55)
 		-- A straw hat, a rod, a line, and a star that is too clever.
@@ -178,7 +180,13 @@ return {
 				{ sides = 4, smooth = 1, colour = Ink.BARK }
 			)
 		)
-		frog:Add(Shape.tube({ { 0.8, 7.3, 11 }, { 0.8, -31, 11 } }, 0.11, { sides = 3, colour = Ink.INK }))
+		frog:Add(
+			Shape.tube(
+				{ { 0.8, 7.3, 11 }, { 0.8, -31, 11 } },
+				0.11,
+				{ sides = 3, smooth = 1, colour = Ink.INK }
+			)
+		)
 		frog:Add(Shape.slab(Shape.Outline.star(5, 2, 1.1, 0.5), 0.8, { colour = Ink.GOLD }), 0.8, -32.4, 11)
 		face:Add(Ink.line(Shape, { { -0.5, 0.2 }, { 0, -0.1 }, { 0.5, 0.2 } }, 0.12), 0.8, -32.6, 11.5)
 		local pieces =
@@ -208,7 +216,7 @@ return {
 				Shape.tube(
 					{ { side * 0.6, 9, 4 }, { side * 1.5, 12.2, 4.6 } },
 					0.32,
-					{ sides = 4, colour = 0xFFD9A0 }
+					{ sides = 4, smooth = 1, colour = 0xFFD9A0 }
 				)
 			)
 			face:Add(Ink.eye(Shape, 1.8, { look = { 0, 0.6 } }), side * 1.5, 12.6, 5.2)
@@ -238,8 +246,8 @@ return {
 			local skin = Shape.lathe(
 				{ { 0, 17 }, { 7, 15.6 }, { 12.4, 9 }, { 13, 2 }, { 9, -7 }, { 3.4, -14 }, { 0, -14 } },
 				{
-					sides = 16,
-					smooth = 2,
+					sides = 12,
+					smooth = 1,
 					colour = 0xFFB52E,
 				}
 			)
@@ -259,7 +267,7 @@ return {
 					Shape.tube(
 						{ { x, -21, z }, { x * 1.1, -13, z * 1.1 } },
 						0.2,
-						{ sides = 3, colour = Ink.INK }
+						{ sides = 3, smooth = 1, colour = Ink.INK }
 					)
 				)
 			end
@@ -286,7 +294,7 @@ return {
 				{ 0, -52 },
 			}, {
 				sides = 10,
-				colour = CREAM,
+				colour = 0xFFC233, -- seen from below, in the shade: there cream is a dirty grey
 			})
 			mill:Paint(RED, function(_, y)
 				return y > 11
@@ -307,7 +315,9 @@ return {
 			local z = mill:Front(0, -13)
 			face:Add(Ink.mouth(Shape, 15, 11, { teeth = true }), 0, -13, z + 1)
 			mill:Add(Shape.box(Vector3.new(10, 15, 3), { colour = Ink.BARK }), 0, -45, 0.5)
-			mill:Add(Shape.tube({ { 0, 0, -8 }, { 0, 0, 1 } }, 2, { sides = 5, colour = Ink.BARK }))
+			mill:Add(
+				Shape.tube({ { 0, 0, -8 }, { 0, 0, 1 } }, 2, { sides = 5, smooth = 1, colour = Ink.BARK })
+			)
 			-- What it stands on.
 			mill:Add(
 				Shape.isle(
@@ -347,7 +357,7 @@ return {
 				local cloth = Shape.sheet(
 					20,
 					60,
-					{ cells = { 2, 3 }, colour = if i % 2 == 0 then CREAM else RED, thick = 1 }
+					{ cells = { 2, 3 }, colour = if i % 2 == 0 then 0x8B5CF0 else RED, thick = 1 }
 				)
 				arm:Add(cloth:Turn(90, 0, 0):Turn(0, 14, 0), 10.5, 54, -1)
 				for k = 0, 1 do
@@ -360,7 +370,7 @@ return {
 				end
 				if i % 2 == 0 then
 					arm:Add(
-						Shape.slab(Shape.Outline.heart(13, 10), 2.6, { colour = RED }):Turn(0, 14, 0),
+						Shape.slab(Shape.Outline.heart(13, 10), 2.6, { colour = Ink.GOLD }):Turn(0, 14, 0),
 						11,
 						62,
 						-1
@@ -384,14 +394,14 @@ return {
 			local function hose(r: number, from: number, to: number, sides: number): any
 				return Shape.lathe(
 					{ { r, to }, { r, from }, { r - 1.6, from }, { r - 1.6, to }, { r, to } },
-					{ sides = sides, colour = CREAM, open = true }
+					{ sides = sides, colour = 0xFFCB3A, open = true }
 				):Turn(90, 0, 0)
 			end
-			local pants = hose(31, -8, 34, 18)
-			pants:Add(hose(31, -8, 34, 18):Turn(0, 7, 0), 62, 0, 0)
+			local pants = hose(31, -8, 34, 14)
+			pants:Add(hose(31, -8, 34, 14):Turn(0, 7, 0), 62, 0, 0)
 			local waist = Shape.lathe(
 				{ { 34, 6 }, { 32, -34 }, { 30.4, -34 }, { 32.4, 6 }, { 34, 6 } },
-				{ sides = 16, colour = CREAM, open = true }
+				{ sides = 14, colour = 0xFFCB3A, open = true }
 			)
 				:Turn(90, 0, 0)
 				:Scale(1.92, 1, 1)
@@ -405,8 +415,8 @@ return {
 			end)
 			local heart = Shape.slab(Shape.Outline.heart(13, 8), 2.6, { colour = RED })
 			for leg = 0, 1 do
-				for k = 0, 5 do
-					local a = (k + leg * 0.5) / 6 * 2 * math.pi
+				for k = 0, 3 do
+					local a = (k + leg * 0.5) / 4 * 2 * math.pi
 					local at = heart:Clone():Turn(-90, 0, 0):Turn(0, 0, math.deg(a) - 90)
 					pants:Add(at, leg * 62 + math.cos(a) * 30.2, math.sin(a) * 30.2, 12 + 12 * (k % 2))
 				end

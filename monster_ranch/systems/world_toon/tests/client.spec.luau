@@ -119,6 +119,37 @@ return function(t)
 			expect(#c:Problems()).toBe(0)
 		end)
 
+		it("has a dog around it who wakes when somebody falls, and goes back to sleep", function()
+			local c, Stack = client()
+			local camera = c.world.workspace.CurrentCamera
+			local CF = t.Roblox.CFrame.new
+			Stack:Show(0.1)
+			run(c, 240)
+			local function lids(): number
+				local count = 0
+				for _, record in Stack._rows[1].layers.floor.things do
+					if record.instance and record.instance.Name == "toon/dog_lid" then
+						count += if record.instance:GetPivot().Position.Y > 0 then 1 else 0
+					end
+				end
+				return count
+			end
+			camera.CFrame = CF(240, 8, 0)
+			run(c, 60)
+			expect(lids() >= 1).toBe(true)
+			local open = 0
+			for index = 1, 90 do
+				camera.CFrame = CF(240, 700 - index * 5, 0)
+				run(c, 1)
+				open = math.max(open, 2 - lids())
+			end
+			expect(open).toBe(2)
+			camera.CFrame = CF(240, 8, 0)
+			run(c, 480)
+			expect(lids() >= 1).toBe(true)
+			expect(table.concat(c:Problems(), "; ")).toBe("")
+		end)
+
 		it("gives the ground back its look when it goes", function()
 			local c, Stack = client()
 			local ground = c.world.workspace:FindFirstChild("Ground")

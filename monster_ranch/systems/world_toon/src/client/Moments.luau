@@ -10,18 +10,28 @@ type Any = any
 
 local TAU = 2 * math.pi
 
--- Seven geese practise a ring in the air. Then somebody comes.
+-- Seven geese practise a ring in the air: a rainbow, seen from below, where white ones are only grey. Then somebody comes.
 local GEESE = 7
+local COATS = {
+	Color3.fromRGB(255, 104, 116),
+	Color3.fromRGB(255, 164, 66),
+	Color3.fromRGB(255, 222, 84),
+	Color3.fromRGB(134, 226, 112),
+	Color3.fromRGB(98, 204, 255),
+	Color3.fromRGB(158, 146, 255),
+	Color3.fromRGB(255, 142, 214),
+}
 local geese = {
 	name = "geese",
 	at = 0.2,
 	build = function(place: Any, _: Any, at: Any)
 		at.data.flock = {}
 		for index = 1, GEESE do
+			local how = { scale = 1.25, shadow = false, colour = COATS[index] }
 			at.data.flock[index] = {
-				body = place:Put("toon/goose", at.cframe, { scale = 1.25, shadow = false }),
-				left = place:Put("toon/goose_wing", at.cframe, { scale = 1.25, shadow = false }),
-				right = place:Put("toon/goose_wing", at.cframe, { scale = 1.25, shadow = false }),
+				body = place:Put("toon/goose", at.cframe, how),
+				left = place:Put("toon/goose_wing", at.cframe, how),
+				right = place:Put("toon/goose_wing", at.cframe, how),
 			}
 		end
 	end,

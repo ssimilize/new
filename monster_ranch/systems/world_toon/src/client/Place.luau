@@ -25,25 +25,26 @@ local function stalk(place: Any)
 			place:At(index / count, 0, 0) * CFrame.Angles(0, -index * TAU / 3, 0),
 			{ scale = 1, shadow = false }
 		)
-		for k = 0, 2 do
-			local angle = index * 0.29 + k / 3
+		for k = 0, 1 do
+			local angle = index * 0.29 + k / 2
 			place:Put(
 				"toon/leaf",
-				place:At((index + 0.2 + k * 0.27) / count, angle, 16)
+				place:At((index + 0.25 + k * 0.45) / count, angle, 16)
 					* CFrame.Angles(math.rad(-12 - 8 * k), 0, 0),
 				{
-					scale = 0.75 + 0.12 * ((index + k) % 3),
+					scale = 0.85 + 0.15 * ((index + k) % 3),
 					shadow = false,
 					live = { sway = 5, period = 6, far = 600 },
 				}
 			)
 		end
 	end
-	for index = 1, count - 1 do
+	-- A face in every second knot, as large as a house: few and large, so that each one is somebody.
+	for index = 1, count - 1, 2 do
 		local cframe = place:At((index + 0.35) / count, index * 0.37, 0)
 		local nap = index % 3 ~= 2
 		local thing, life = place:Put(if nap then "toon/knot_nap" else "toon/knot", cframe, {
-			scale = 1.02 + 0.1 * (index % 3),
+			scale = 1.45 + 0.12 * (index % 3),
 			shadow = false,
 			live = { breathe = if nap then 0.03 else 0.015, period = 6, far = 700 },
 		})
@@ -78,11 +79,11 @@ end
 
 local function near(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 62))
+	local count = place:Few(math.floor(place.Height / 150))
 	place.Data.isles = {}
 	for index = 1, count do
-		local size = rng:Float(0.75, 1.35)
-		local radius = rng:Float(98, 184 - 19 * size)
+		local size = rng:Float(1.15, 1.55)
+		local radius = rng:Float(112, 180 - 19 * size)
 		local share = 0.13 + (index - 0.5) / count * 0.8
 		local cframe = place:At(share, index * 0.382 + 0.1, radius) * CFrame.Angles(0, rng:Float(0, 6), 0)
 		local from = #place._layer.things
@@ -122,9 +123,9 @@ end
 
 local function far(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 44))
+	local count = place:Few(math.floor(place.Height / 160))
 	for index = 1, count do
-		local size = rng:Float(1.1, 1.7)
+		local size = rng:Float(1.5, 2)
 		local share = 0.08 + (index - 0.5) / count * 0.86
 		local angle = index * 0.382 + 0.3
 		local kind = if index % 3 == 1
@@ -140,10 +141,10 @@ local function far(place: Any)
 			place:Put("toon/lolly", cframe * CFrame.new(3 * size, 1.2 * size, 0), { scale = size * 1.1 })
 		end
 	end
-	for index = 1, 5 do
-		local cframe = place:At(0.1 + index * 0.17, index * 0.29 + 0.05, if index % 2 == 0 then 160 else 312)
+	for index = 1, 3 do
+		local cframe = place:At(0.02 + index * 0.27, index * 0.29 + 0.05, if index % 2 == 0 then 160 else 312)
 		local thing, life = place:Put("toon/balloon", cframe, {
-			scale = 1 + 0.25 * (index % 3),
+			scale = 1.3 + 0.3 * (index % 3),
 			live = { bob = 9, drift = 5, period = 16, far = 900 },
 		})
 		place:Watch(thing, { life = life, near = 260, turn = 2 })
@@ -152,10 +153,10 @@ end
 
 local function clouds(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 28))
+	local count = place:Few(math.floor(place.Height / 80))
 	for index = 1, count do
 		local outer = index % 3 ~= 0
-		local size = if outer then rng:Float(1.2, 2.6) else rng:Float(0.5, 0.9)
+		local size = if outer then rng:Float(1.8, 3) else rng:Float(0.7, 1.1)
 		local radius = if outer then 312 + 20 * size + rng:Float(0, 90) else rng:Float(80, 165)
 		place:Put("toon/puffy", place:At(0.05 + (index - 0.5) / count * 0.86, index * 0.618, radius), {
 			scale = size,
@@ -179,9 +180,9 @@ return {
 	Gate = Ceiling.Gate,
 	Burst = Ceiling.Burst,
 	Lid = true,
-	FloorStep = function(place: Any, beat: number)
+	FloorStep = function(place: Any, beat: number, dt: number)
 		if place.Place == 1 then
-			Meadow.Step(place, beat)
+			Meadow.Step(place, beat, dt)
 		elseif place.Data.tiles then
 			Ceiling.Step(place, beat)
 		end
@@ -202,6 +203,7 @@ return {
 		if kind == "floor" then
 			if place.Place == 1 then
 				Meadow.Ground(place)
+				place:Put("toon/dog_far", CFrame.new(), { shadow = false })
 			end
 			for index = 0, 3 do
 				if place.Place > 1 then
@@ -217,8 +219,8 @@ return {
 					place:At(index / 3, 0, 0),
 					{ scale = place.Height / 300, shadow = false }
 				)
-				-- Above the meadow there is room for one only: its land takes eight.
-				if place.Place > 1 or index == 1 then
+				-- Above the meadow there is no room for them: its land takes eight and the dog one.
+				if place.Place > 1 then
 					place:Put("toon/isle_root", place:At(0.25 + index * 0.27, index * 0.382, 250), {
 						scale = 2.6,
 						shadow = false,

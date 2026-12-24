@@ -305,7 +305,8 @@ function Craft.toon(shape: Any, options: any): { Piece }
 		end
 	end
 	shape:Calm(0.8)
-	shape:Hull(line, ink, { of = plain, uneven = 0.45, below = 0.45 })
+	-- Around a carved face the line follows the body as it was before: only its rim is ever seen, not a thousand small faces.
+	shape:Hull(line, ink, { of = options.body or plain, uneven = 0.45, below = 0.45 })
 	return { piece(shape, "SmoothPlastic") }
 end
 
@@ -1218,6 +1219,7 @@ for _, world in { "toon", "jelly", "clay", "plush", "foil", "painted", "fluff", 
 		local with = table.clone(options)
 		with.unit = sizes(shape, with) -- rounds the body too, which must not happen to a face
 		with.round = nil
+		with.body = if world == "toon" then shape:Clone() else nil
 		local face = Craft.Faces.carve(shape, with.face)
 		local where = with.where
 		with.where = function(x, y, z, nx, ny, nz)

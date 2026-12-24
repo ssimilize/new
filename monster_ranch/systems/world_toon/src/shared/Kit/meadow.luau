@@ -50,11 +50,11 @@ return {
 	-- An eighth of the river around the map: 40 wide, its middle 470 from the tower.
 	["toon/river"] = function(make)
 		local Shape = make.Shape
-		local points = Flat.arc(470, -STEP, STEP, 16, 21, function(a)
+		local points = Flat.arc(470, -STEP, STEP, 12, 21, function(a)
 			return 9 * math.sin(a * 16)
 		end)
 		local out = Flat.ribbon(Shape, points, river(0.3), 0.3)
-		for i, at in { { 0.2, 2, 5 }, { -0.35, 6, 9 }, { 0.4, 9, 12 }, { -0.1, 12, 15 } } do
+		for i, at in { { 0.2, 1, 3 }, { -0.35, 4, 6 }, { 0.4, 7, 9 }, { -0.1, 9, 11 } } do
 			out:Add(Flat.dash(Shape, points, at[1], at[2], at[3], 0.9 + 0.3 * (i % 2), FOAM, 0.5))
 		end
 		out:Add(stones(Shape, { { 440, 70, 2.4 }, { 447, 76, 1.4 }, { 440, -96, 1.8 }, { 494, 20, 2 } }))
@@ -65,14 +65,14 @@ return {
 	["toon/brook"] = function(make)
 		local Shape = make.Shape
 		local points = {}
-		for i = 0, 22 do
-			local t = i / 22
+		for i = 0, 14 do
+			local t = i / 14
 			local swing = math.sin(t * 13) * (2 + 13 * t) * math.min(1, (1 - t) * 6)
 			points[i + 1] = { 104 + 352 * t, swing, 4.6 + 8 * t }
 		end
 		local out = Shape.lathe(
 			{ { 0, 0.36 }, { 6.5, 0.36 }, { 6.6, 0.36 }, { 8, 0.36 } },
-			{ sides = 12, colour = LIGHT }
+			{ sides = 10, colour = LIGHT }
 		)
 		out:Paint(FOAM, function(x, _, z)
 			return x * x + z * z > 43
@@ -80,7 +80,7 @@ return {
 		out:Add(Shape.lathe({ { 0, 0.3 }, { 9.2, 0.3 } }, { sides = 12, colour = Ink.INK }))
 		out:Move(100, 0, 0)
 		out:Add(Flat.ribbon(Shape, points, river(0.5), 0.26))
-		for _, at in { { 0.1, 5, 8 }, { -0.2, 11, 14 }, { 0.25, 16, 20 } } do
+		for _, at in { { 0.1, 3, 5 }, { -0.2, 7, 9 }, { 0.25, 10, 13 } } do
 			out:Add(Flat.dash(Shape, points, at[1], at[2], at[3], 0.7, FOAM, 0.45))
 		end
 		out:Add(
@@ -149,7 +149,7 @@ return {
 			local Shape = make.Shape
 			local engine = Shape.lathe(
 				{ { 0, 13 }, { 4.6, 12 }, { 5.2, 9 }, { 5, 0 }, { 0, 0 } },
-				{ sides = 10, colour = RED }
+				{ sides = 9, colour = RED }
 			)
 				:Turn(90, 0, 0)
 				:Move(0, 8, -3)
@@ -185,7 +185,7 @@ return {
 				for k, z in { -6.6, 0.2, 6.6 } do
 					local r = if k == 1 then 3 else 2.3
 					engine:Add(
-						Shape.lathe({ { 0, 0.8 }, { r, 0.7 }, { r, -0.7 } }, { sides = 9, colour = Ink.GOLD })
+						Shape.lathe({ { 0, 0.8 }, { r, 0.7 }, { r, -0.7 } }, { sides = 7, colour = Ink.GOLD })
 							:Turn(0, 0, side * -90),
 						side * 5.4,
 						r,
@@ -198,7 +198,7 @@ return {
 				face:Add(Ink.eye(Shape, 3.6, { look = { side * 0.2, 0.3 } }), side * 2.1, 9.6, 10.2)
 				face:Add(Ink.disc(Shape, 2, 1.3, Ink.CHEEK, 8), side * 3.7, 6.7, 10)
 			end
-			face:Add(Shape.ball(2.2, 2):Paint(ORANGE), 0, 7.4, 10.8)
+			face:Add(Shape.ball(2.4, 1):Paint(ORANGE):Soft(180), 0, 7.4, 10.8)
 			local pieces = toon(make, engine, 12, 0.32)
 			pieces[1].shape:Add(face)
 			return pieces
@@ -224,7 +224,7 @@ return {
 			)
 			for _, z in { -4, 4 } do
 				wagon:Add(
-					Shape.lathe({ { 0, 0.8 }, { 2.1, 0.7 }, { 2.1, -0.7 } }, { sides = 8, colour = Ink.GOLD })
+					Shape.lathe({ { 0, 0.8 }, { 2.1, 0.7 }, { 2.1, -0.7 } }, { sides = 6, colour = Ink.GOLD })
 						:Turn(0, 0, side * -90),
 					side * 5.2,
 					2.1,
@@ -248,7 +248,7 @@ return {
 		-- Its roof is a hat that somebody has slept on.
 		local roof = Shape.tube({ { 0, 10, 0 }, { -0.4, 15, 0 }, { 1.6, 20, 0 }, { 6, 22.4, 0 } }, function(t)
 			return 11.4 * (1 - t) ^ 0.85 + 0.6
-		end, { sides = 8, smooth = 1, cap = "flat", colour = RED })
+		end, { sides = 7, smooth = 1, cap = "flat", colour = RED })
 		roof:Split(function(_, y)
 			return math.sin(y * 1.25 + 1.2) - 0.55
 		end, 0xFF8A7A)
@@ -258,7 +258,7 @@ return {
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
 			face:Add(
-				Ink.eye(Shape, 3.4, { look = { side * 0.2, 0.5 } }):Turn(-3, side * 14, 0),
+				Ink.eye(Shape, 3.4, { look = { side * 0.2, 0.5 }, points = 8 }):Turn(-3, side * 14, 0),
 				side * 3.2,
 				7.6,
 				7.5
@@ -300,11 +300,11 @@ return {
 		local flower = Shape.tube(
 			{ { 0, -0.5, 0 }, { 1.2, 8, -0.6 }, { 0, 19, -1 } },
 			0.9,
-			{ sides = 5, smooth = 1, colour = LEAF }
+			{ sides = 4, smooth = 1, colour = LEAF }
 		)
 		for _, side in { -1, 1 } do
 			flower:Add(
-				Shape.slab(Shape.Outline.leaf(9, 4.4, 2), 0.5, { colour = GRASS }):Turn(0, 0, side * -62),
+				Shape.slab(Shape.Outline.leaf(9, 4.4, 1), 0.5, { colour = GRASS }):Turn(0, 0, side * -62),
 				side * 4.4,
 				9 + side,
 				-0.4
@@ -312,7 +312,7 @@ return {
 		end
 		flower:Add(Shape.slab(Shape.Outline.gear(9, 7.6, 5), 0.9, { colour = Ink.GOLD }), 0, 20, 0)
 		flower:Add(
-			Shape.lathe({ { 0, 1.5 }, { 3.4, 1.2 }, { 4.7, 0 } }, { sides = 10, colour = 0xE8A050 })
+			Shape.lathe({ { 0, 1.5 }, { 3.4, 1.2 }, { 4.7, 0 } }, { sides = 8, colour = 0xE8A050 })
 				:Turn(90, 0, 0),
 			0,
 			20,
@@ -321,7 +321,7 @@ return {
 		local pieces = toon(make, flower, 9, 0.28)
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 2.5, { look = { 0, 0.6 } }), side * 1.5, 20.9, 2)
+			face:Add(Ink.eye(Shape, 2.5, { look = { 0, 0.6 }, points = 8 }), side * 1.5, 20.9, 2)
 			face:Add(Ink.disc(Shape, 1.4, 0.9, Ink.CHEEK, 7), side * 2.9, 19, 1.7)
 		end
 		face:Add(Ink.mouth(Shape, 2.6, 1.9), 0, 19, 2)
@@ -332,7 +332,7 @@ return {
 	-- A mole with a lamp on his helmet. He comes out of his hole up to the belly: his hole is the origin.
 	["toon/mole"] = function(make)
 		local Shape = make.Shape
-		local mole = Shape.ball(Vector3.new(6, 9, 5.6), 3, 2.2):Paint(0x7A5C8E):Move(0, 2, 0)
+		local mole = Shape.ball(Vector3.new(6, 9, 5.6), 2, 2.2):Paint(0x7A5C8E):Move(0, 2, 0)
 		mole:Split(function(x, y, z)
 			return if z < 0 then -1 else 2 - math.sqrt(x * x + (y - 0.6) ^ 2 * 0.6)
 		end, 0xE9C9D8)
@@ -357,9 +357,9 @@ return {
 		local pieces = toon(make, mole, 6, 0.2)
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 1.5, { look = { -side * 0.6, 0.2 } }), side * 0.95, 4.2, 2.8)
+			face:Add(Ink.eye(Shape, 1.5, { look = { -side * 0.6, 0.2 }, points = 7 }), side * 0.95, 4.2, 2.8)
 		end
-		face:Add(Shape.ball(Vector3.new(1.7, 1.3, 1.6), 2):Paint(PINK), 0, 3, 3.1)
+		face:Add(Shape.ball(Vector3.new(1.7, 1.3, 1.6), 1):Paint(PINK), 0, 3, 3.1)
 		face:Add(Shape.box(Vector3.new(0.9, 0.8, 0.2), { colour = 0xFFFFFF }), 0, 1.9, 2.95)
 		pieces[1].shape:Add(face)
 		return pieces
@@ -382,11 +382,11 @@ return {
 	-- A duck, 6 long, swims towards +z; the small ones are the same at half the size.
 	["toon/duck"] = function(make)
 		local Shape = make.Shape
-		local duck = Shape.ball(Vector3.new(4.4, 3.4, 6), 2, 2.2):Paint(Ink.GOLD):Move(0, 1, 0)
+		local duck = Shape.ball(Vector3.new(4.6, 3.6, 6.2), 1, 2.2):Paint(Ink.GOLD):Move(0, 1, 0)
 		duck:Warp(function(x, y, z)
 			return x, y + math.max(0, -z - 1.4) * 0.7, z -- a tail that is up to something
 		end)
-		duck:Add(Shape.ball(Vector3.new(3.2, 3.1, 3.2), 2):Paint(Ink.GOLD), 0, 4, 1.8)
+		duck:Add(Shape.ball(Vector3.new(3.4, 3.3, 3.4), 1):Paint(Ink.GOLD), 0, 4, 1.8)
 		duck:Add(Shape.box(Vector3.new(1.7, 0.6, 1.7), { colour = ORANGE }), 0, 3.6, 3.8)
 		local pieces = toon(make, duck, 5, 0.18)
 		local face = Shape.new()
