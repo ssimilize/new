@@ -1,0 +1,35 @@
+{
+	"id": "village",
+	"name": "Village",
+	"purpose": "Who moves into the houses of a ranch, the ways between their doors, and the one wish every visitor brings along.",
+	"lane": "folk",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": [
+		"home",
+		"big",
+		"bag",
+		"folk",
+		"mount",
+		"friends"
+	],
+	"api": [
+		"server Village:Call(player), Village:Asks(player), Village:RegisterLive(name, fn)",
+		"client Village:Near()",
+		"shared Rules.comes(pieces, step, shops, user, day), Rules.shelf(who, size), Streets.lay(pieces, shops, day), Fits.now(wish, guest, pieces, live), Wishes.pick(...)"
+	],
+	"events": [
+		"Actions Fit",
+		"Events Fitted",
+		"Topics Fitted"
+	],
+	"extension_points": [
+		"a shop is a row in Shops, a wish a row in Wishes: { want, add | is, ... }; a new kind of condition is one function in Fits"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 1,
+		"instances": 500,
+		"note": "the wishes run; shops and streets are the pure half of an update"
+	}
+}

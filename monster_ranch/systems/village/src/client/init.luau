@@ -1,0 +1,201 @@
+--[[
+	Village, client: whoever stands at a ranch with a wish, at mine and at those I pass, and the one button of it: my light is the one
+	that is missing. Whoever lives there makes it fit with the ladder, like any thing.
+
+	Hears     Fitted      Store   global.Village.wishes, global.Home.sites
+	Asks      Home (Yard), Folk (Body, Thing), Land (Height), Hud (Offer, Toast), Big (Free), Mount
+
+	API
+	  Village:Near() -> { caller }        those that are drawn (scenes, specs)
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lands = require(ReplicatedStorage.Content.Lands)
+
+local Caller = require(script.World.Caller)
+
+type Any = any
+
+local Village = { Name = "Village", Dependencies = { "Home", "Folk" } }
+
+local ctx: Any
+local places: { [string]: Any } = {}
+local callers: { [string]: Any } = {} -- [user_name]
+local offer: Any = nil
+local look = 0
+
+local COME, GO = 190, 230 -- studs from the middle of a ranch
+local MOST = 6
+local REACH = 20 -- studs from the wished thing: here I can give
+local FLAT = Vector3.new(1, 0, 1)
+
+function Village:Near(): { [string]: Any }
+	return callers
+end
+
+local function feet(): Vector3?
+	local Mount = ctx:Get("Mount")
+	local place = Mount and Mount.Place and Mount:Place()
+	if place and place ~= CFrame.identity then
+		return place.Position
+	end
+	local character = ctx.Player.Character
+	local root = character and character.PrimaryPart
+	return root and root.Position - Vector3.new(0, 3, 0)
+end
+
+local function count(): number
+	local n = 0
+	for _ in callers do
+		n += 1
+	end
+	return n
+end
+
+local function sync(me: Vector3)
+	local all = ctx.Store:Get("global.Village.wishes") or {}
+	local wanted = {}
+	for id, site in ctx.Store:Get("global.Home.sites") or {} do
+		local place = site and places[id]
+		if place then
+			local far = math.sqrt((place.x - me.X) ^ 2 + (place.z - me.Z) ^ 2)
+			for name, row in all["u" .. site.user] or {} do
+				local key = site.user .. "_" .. name
+				local one = callers[key]
+				if far < (if one then GO else COME) then
+					wanted[key] = true
+					if one then
+						one:Row(row)
+					elseif not row.met and count() < MOST then
+						callers[key] = Caller.new(ctx, place, site.user, name, row)
+					end
+				elseif one then
+					one:Destroy()
+					callers[key] = nil
+				end
+			end
+		end
+	end
+	for key, one in callers do
+		if not wanted[key] then
+			one:Row(nil) -- it waves and goes
+		end
+	end
+end
+
+local function give(one: Any)
+	local ok, news = ctx.Net:Request("Fit", { user = one.User, name = one.Name })
+	local at = one:Target() or one:At()
+	if not ok then
+		ctx.UI.Toast({ Text = tostring(news), Icon = "sparkle", Kind = "bad" })
+		return
+	end
+	ctx.Stage.Sound:Play("grow", { at = at })
+	ctx.Stage.Buzz("medium")
+end
+
+-- Somebody else's ranch, and a thing there that is one light short.
+local function ask(me: Vector3)
+	local Hud, Big = ctx:Get("Hud"), ctx:Get("Big")
+	if not Hud then
+		return
+	end
+	local best, away = nil, REACH
+	if Big and Big:Free() > 0 then
+		for _, one in callers do
+			local at = one.User ~= ctx.Player.UserId and one:Target()
+			local far = if at then ((at - me) * FLAT).Magnitude else math.huge
+			if far < away then
+				best, away = one, far
+			end
+		end
+	end
+	if (offer and offer.one) == best then
+		return
+	end
+	if offer then
+		offer.stop()
+		offer = nil
+	end
+	if best then
+		local at = best:Target()
+		offer = {
+			one = best,
+			stop = Hud:Offer("village.fit", {
+				icon = "sparkle",
+				at = function()
+					return best:Target()
+				end,
+				x = at.X,
+				z = at.Z,
+				reach = REACH,
+				order = 32,
+				fn = function()
+					-- The light flies in the same frame; the thing grows when the server has said yes.
+					local to = best:Target()
+					if to then
+						ctx.Stage.Fx:Fly({
+							from = me + Vector3.new(0, 4, 0),
+							to = to,
+							count = 3,
+							kind = "star",
+							seconds = 0.5,
+						})
+					end
+					task.spawn(give, best)
+				end,
+			}),
+		}
+	end
+end
+
+local function step(dt: number)
+	local me = feet()
+	if not me then
+		return
+	end
+	look -= dt
+	if look <= 0 then
+		look = 0.25
+		sync(me)
+		ask(me)
+	end
+	for key, one in callers do
+		if not one:Step(dt, me) then
+			one:Destroy()
+			callers[key] = nil
+		end
+	end
+end
+
+function Village.Init(context)
+	ctx = context
+	for _, site in Lands.SITES do
+		places[site.id] = site
+	end
+	ctx.Net:On("Fitted", function(told)
+		local one = callers[told.user .. "_" .. told.name]
+		local Hud = ctx:Get("Hud")
+		if one and told.gives.star then
+			ctx.Stage.Fx:Fly({
+				from = one:At() + Vector3.new(0, 4, 0),
+				to = (feet() or one:At()) + Vector3.new(0, 3, 0),
+				count = 12,
+				kind = "star",
+				seconds = 1.2,
+			})
+		end
+		if Hud then
+			Hud:Toast({
+				Text = if told.helped then "Your light made it fit!" else "It fits! Thank you!",
+				Icon = "heart",
+			})
+		end
+	end)
+end
+
+function Village.Start()
+	ctx:OnStep(step, { name = "Village" })
+end
+
+return Village

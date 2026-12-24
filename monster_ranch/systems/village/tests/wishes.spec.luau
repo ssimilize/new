@@ -1,0 +1,139 @@
+-- A visitor's wish on real things: it comes, it fits, it pays once, and the hand of a stranger opens for nothing else.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Rules, Fits = t.Shared("Home", "Rules"), t.Shared("Village", "Fits")
+
+	local function boot(more)
+		local at = {}
+		local h = t.TestKernel.new({
+			systems = { "big", "bag", "home", "village" },
+			stubs = {
+				Land = {
+					Height = function()
+						return 0
+					end,
+				},
+				Mount = {
+					Where = function(_, player)
+						return at[player.UserId]
+					end,
+					Near = function(_, player, x, z, reach)
+						local here = at[player.UserId]
+						return here ~= nil and (here.x - x) ^ 2 + (here.z - z) ^ 2 <= reach ^ 2
+					end,
+					Lead = function(_, player)
+						return "m_" .. player.UserId .. "_1"
+					end,
+				},
+				Friends = {
+					List = function()
+						return { "m1", "m2" }
+					end,
+					Team = function()
+						return { "m1" }
+					end,
+					Get = function(_, _, id)
+						return { line = "line_" .. id, stuff = "ink", coat = false, hat = false }
+					end,
+					Key = function(_, player, id)
+						return "m_" .. player.UserId .. "_" .. string.sub(id, 2)
+					end,
+					Remember = function() end,
+				},
+			},
+		})
+		local p = h:Join()
+		local Home = h:System("Home")
+		local site = Home:Site(p)
+		at[p.UserId] = { x = site.x, z = site.z, r = 0 }
+		for _, one in more or { { "toon_fountain", 10, -8 } } do
+			Home:Add(p, one[1], one[2], one[3], 0)
+		end
+		return h, p, at, Home
+	end
+	local function asks(h, p)
+		return h:System("Village"):Asks(p)
+	end
+
+	describe("A wish at a ranch", function()
+		it("is brought by the washer-goose first: a tub one size larger than she is", function()
+			local h, p, _, Home = boot()
+			local slot = Home:Find(p, "toon_fountain")
+			h:System("Big"):SetSize(p, Rules.key(p.UserId, slot), 0)
+			h:Advance(17)
+			local row = asks(h, p).f1
+			expect({ row.who, row.wish, row.slot, row.size }).toEqual({ "washer", "tub", slot, 1 })
+		end)
+
+		it("is never one for what fits already", function()
+			local h, p, _, Home = boot() -- a fountain is as large as a horse by nature
+			h:Advance(17)
+			local row = asks(h, p).f1
+			expect(row.wish ~= "tub").toBe(true)
+			expect(Fits.now("tub", 0, Home:Pieces(p), {}).met).toBe(true)
+		end)
+
+		it("is met when it has fitted for ten seconds in one piece, and pays once", function()
+			local h, p = boot()
+			local Big, Bag = h:System("Big"), h:System("Bag")
+			local slot = h:System("Home"):Find(p, "toon_fountain")
+			local key = Rules.key(p.UserId, slot)
+			Big:SetSize(p, key, 0)
+			h:Advance(17)
+			local row = asks(h, p).f1
+			expect({ row.wish, row.slot, row.size }).toEqual({ "tub", slot, 1 })
+			Big:SetSize(p, key, 1)
+			h:Advance(6)
+			expect(asks(h, p).f1.since ~= nil).toBe(true)
+			Big:SetSize(p, key, 0) -- it only flashed by
+			h:Advance(8)
+			expect(asks(h, p).f1.met).toBeNil()
+			Big:SetSize(p, key, 1)
+			local treats = Bag:Count(p, "treat")
+			h:Advance(12)
+			expect(asks(h, p).f1.met ~= nil).toBe(true)
+			expect(Bag:Count(p, "treat")).toBe(treats + 4) -- the first of its kind pays twice
+			expect(h:LastEvent(p, "Village.Fitted").payload.wish).toBe("tub")
+			h:Advance(30)
+			expect(asks(h, p).f1).toBeNil()
+			expect(Bag:Count(p, "treat")).toBe(treats + 4)
+			h:Advance(60)
+			expect(asks(h, p).f1).toBeNil() -- the next one comes in six hours
+			expect(h:Section(p, "Village").thanks.tub).toBe(true)
+		end)
+
+		it("waits for ever, also while she is away", function()
+			local h, p = boot()
+			h:Advance(17)
+			local wish = asks(h, p).f1.wish
+			p = h:Rejoin(p, 86400 * 3)
+			h:Advance(3)
+			expect(asks(h, p).f1.wish).toBe(wish)
+		end)
+
+		it("lets a stranger give exactly the light that is missing, and nothing else", function()
+			local h, p, at, Home = boot()
+			local Big = h:System("Big")
+			local slot = Home:Find(p, "toon_fountain")
+			local key = Rules.key(p.UserId, slot)
+			Big:SetSize(p, key, 0)
+			h:Advance(17)
+			local q = h:Join()
+			local site = Home:Site(p)
+			at[q.UserId] = { x = site.x + 900, z = site.z, r = 0 }
+			expect(h:Reject(q, "Village.Fit", { user = p.UserId, name = "f9" })).toBe(
+				"It is not there any more."
+			)
+			h:Advance(2)
+			at[q.UserId] = { x = site.x, z = site.z, r = 0 }
+			expect((Big:SetSize(q, key, 2, true))).toBe(false) -- more than was wished
+			expect((Big:SetSize(q, Rules.key(p.UserId, "p1"), 1, true))).toBe(false) -- something else
+			expect(h:Call(q, "Village.Fit", { user = p.UserId, name = "f1" }).size).toBe(1)
+			expect(Big:Free(q)).toBe(Big:Pool(q) - 1)
+			h:Advance(13)
+			expect(Big:Free(q)).toBe(Big:Pool(q)) -- home again at once
+			expect(h:LastEvent(q, "Village.Fitted").payload.helped).toBe(true)
+			expect(h:LastEvent(p, "Village.Fitted").payload.helped).toBe(false)
+		end)
+	end)
+end
