@@ -222,10 +222,17 @@ function Thumb.take(bot: any, t: any)
 		if action == "Big.Size" and args.key ~= bot:Key() then
 			return slide(args.key, args.size, mark, args), "slide"
 		elseif action == "Big.Size" or action == "Ring.Answer" then
-			run(function()
-				Big:Tap(args.size)
-			end)
-			return wait(0.6, mark, action, args), "ladder"
+			-- While the last clash is still on the glass, or she has just let go of somebody, the ladder says no: a child taps again.
+			for _ = 1, if action == "Ring.Answer" then 12 else 4 do
+				run(function()
+					Big:Tap(args.size)
+				end)
+				local answer = wait(0.5, mark, action, args)
+				if answer then
+					return answer, "ladder"
+				end
+			end
+			return nil, nil
 		elseif action == "Hold.Done" then
 			return strokes(mark), "finger"
 		elseif action == "Hold.Give" or action == "Hold.Treat" then

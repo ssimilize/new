@@ -624,11 +624,21 @@ function Bot:Be(size: number, borrow: boolean?)
 		and Big:Pool(self.player) >= self.Big.cost(size)
 	then
 		-- Her own lights are still out somewhere: they come home by themselves. How long she has to stand there goes into the report.
-		local began = self:Now()
+		local began, held = self:Now(), {}
+		for _, loan in self:Client("session.Big.loans") or {} do
+			if loan.n < 0 then
+				table.insert(held, string.format("%d in %s", -loan.n, loan.key))
+			end
+		end
 		self:Wait(95, function()
 			return Big:Free(self.player) + self.Big.cost(self:Size()) >= self.Big.cost(size)
 		end)
-		self.stood = (self.stood or 0) + self:Now() - began
+		local stood = self:Now() - began
+		self.stood = (self.stood or 0) + stood
+		if stood > 5 then
+			self.held = (if self.held then self.held .. "; " else "")
+				.. string.format("%d s: %s", stood, table.concat(held, ", "))
+		end
 		fine, why = self:Try("Big.Size", { key = key, size = size })
 	end
 	if not fine then
@@ -905,7 +915,7 @@ function Bot.play(bot, steps, options)
 		end
 		local began, noise = bot:Now(), #bot.t.warnings
 		local clock0 = os.clock()
-		bot.since, bot.from, bot.stood, bot.tall = clock0, began, nil, nil
+		bot.since, bot.from, bot.stood, bot.tall, bot.held = clock0, began, nil, nil, nil
 		bot.note = nil
 		table.clear(bot.last)
 		bot.step = step.id
@@ -938,6 +948,7 @@ function Bot.play(bot, steps, options)
 			took = bot:Now() - began,
 			helped = table.clone(bot.helped),
 			stood = bot.stood,
+			held = bot.held,
 			tall = bot.tall,
 			note = bot.note,
 			again = if again > 0 then again else nil,
@@ -1029,7 +1040,11 @@ function Bot.report(bot, rows, options): string
 			note ..= string.format(" (a hill for %d s)", row.tall)
 		end
 		if row.stood and row.stood > 3 then
-			note ..= string.format(" (%d s without a light of her own)", row.stood)
+			note ..= string.format(
+				" (%d s without a light of her own: %s)",
+				row.stood,
+				row.held or "short ones"
+			)
 		end
 		if row.warned and not options.brief then
 			note ..= " (warned: " .. short(row.warned, 140) .. ")"

@@ -646,6 +646,7 @@ return function(bot, t)
 			run = function()
 				bot:Be(1)
 				local one = thing(2)
+				bot.note = one.recipe
 				bot:Walk(one.x, one.z, 14)
 				bot:Ask("Big.Size", { key = one.key, size = 0 })
 				bot:Ask("Home.Pocket", { key = one.key })
