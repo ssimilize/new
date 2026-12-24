@@ -10,7 +10,7 @@ return function(s)
 	end
 	Kit:Ready(names, 60)
 	for index, shape in { "square", "round" } do
-		local at = CFrame.new((index - 1.5) * 44, 0, 0)
+		local at = CFrame.new((index - 1.5) * 44, 0.3, 0) -- as in the game: the floor lies over the grass
 		local paper = if index == 1 then Color3.fromHex("9ed8ff") else Color3.fromHex("ffc4dc")
 		local roof = if index == 1 then Color3.fromHex("f0553f") else Color3.fromHex("ff9cc2")
 		local coat = if index == 1 then Color3.fromHex("ffe9b8") else Color3.fromHex("ffdceb")
@@ -32,13 +32,13 @@ return function(s)
 	end
 	local floor = Instance.new("Part")
 	floor.Size, floor.Color, floor.Anchored = Vector3.new(300, 1, 300), Color3.fromRGB(110, 190, 90), true
-	floor.CFrame, floor.Parent = CFrame.new(0, -0.8, 0), workspace
+	floor.CFrame, floor.Parent = CFrame.new(0, -0.45, 0), workspace
 	for _, x in { -22, 22 } do
 		for _, yaw in { 0, 35 } do
 			local target = Vector3.new(x, 2.8, 3)
 			local turn = CFrame.fromOrientation(math.rad(-38), math.rad(yaw), 0)
-			s:Camera(CFrame.lookAt(target - turn.LookVector * 27, target), 55)
-			local eye = target - turn.LookVector * 27
+			s:Camera(CFrame.lookAt(target - turn.LookVector * 33, target), 55)
+			local eye = target - turn.LookVector * 33
 			for _, wall in walls do
 				for _, thing in wall.things do
 					thing.Parent = if Rooms.before(wall.frame, wall.turn, 10, eye) then nil else workspace

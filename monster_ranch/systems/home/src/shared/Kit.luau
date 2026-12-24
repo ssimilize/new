@@ -593,17 +593,19 @@ for shape, square in { square = true, round = false } do
 		local Shape = make.Shape
 		local wall = Shape.new()
 		for _, one in flat do
-			wall:Add(
-				Shape.box(V(one[4], HIGH, 0.1), { colour = 0xFFFFFF }):Turn(0, one[3], 0),
-				one[1],
-				HIGH / 2,
-				WALL + one[2] - 0.05
-			)
+			local many = if square then 12 else 2
+			local wide, a = one[4] / many, math.rad(one[3])
+			for index = 1, many do -- every stripe is a strip of its own: cut out of a large face they come out crooked
+				local u = (index - (many + 1) / 2) * wide
+				wall:Add(
+					Shape.box(V(wide, HIGH, 0.1), { colour = if index % 2 == 0 then 0xFFFFFF else 0xE6D6F0 })
+						:Turn(0, one[3], 0),
+					one[1] + math.cos(a) * u,
+					HIGH / 2,
+					WALL + one[2] - 0.05 - math.sin(a) * u
+				)
+			end
 		end
-		wall:Fine(6)
-		wall:Split(function(x, _, z)
-			return math.sin((if square then x else math.atan2(x, z) * WALL) * math.pi / 2)
-		end, 0xEADDF2)
 		return { make.Craft.piece(wall, "SmoothPlastic") }
 	end
 
@@ -715,7 +717,7 @@ for shape, square in { square = true, round = false } do
 		if square then
 			roof:Turn(0, 45, 0)
 		end
-		roof:Fine(if square then 3.2 else 2.6)
+		roof:Fine(if square then 2.8 else 2.4)
 		roof:Split(function(x, y, z) -- white spots, seen from below they are where the light comes in
 			local a = math.atan2(x, z)
 			local near = math.huge
@@ -725,7 +727,7 @@ for shape, square in { square = true, round = false } do
 				local high = if index % 2 == 0 then HIGH + 2.4 else HIGH + 5.6
 				near = math.min(near, math.sqrt((off * r) ^ 2 + (y - high) ^ 2))
 			end
-			return 1.25 - near
+			return (if square then 1.8 else 1.5) - near
 		end, 0xFFF6E8)
 		roof:Split(function(x, y, z) -- beams
 			local a = math.atan2(x, z)
@@ -741,7 +743,8 @@ for shape, square in { square = true, round = false } do
 		local Shape = make.Shape
 		local wide = if square then 1.4142 else 1
 		local options = { sides = if square then 4 else 24, open = true, colour = 0xFFF3DC, soft = 0 }
-		local skirt = Shape.lathe({ { (WALL - 0.06) * wide, 2.3 }, { (WALL - 0.06) * wide, 0 } }, options)
+		local far = (WALL - 0.22) * wide -- before the paper, also where the round wall is flat
+		local skirt = Shape.lathe({ { far, 2.3 }, { far, 0 } }, options)
 		if square then
 			skirt:Turn(0, 45, 0)
 		end
@@ -805,9 +808,11 @@ for shape, square in { square = true, round = false } do
 				{ { 0, 0 }, { WALL, 0 }, { WALL, -0.4 }, { 0, -0.4 } },
 				{ sides = 24, colour = 0xD9A066 }
 			)
-		floor:Split(function(x) -- planks
-			return math.sin(x * math.pi / 2.5)
-		end, 0xCB8F56)
+		for index = 1, 7 do -- planks, one straight cut after the other
+			floor:Split(function(x)
+				return x + WALL - index * 2.5
+			end, if index % 2 == 1 then 0xCB8F56 else 0xD9A066)
+		end
 		local rug = Shape.new()
 		for index, colour in { CREAM, PINK, CREAM } do
 			local wide = 13 - 2 * index
