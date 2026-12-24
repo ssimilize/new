@@ -303,6 +303,8 @@ the thirtieth time?
 | [ ] | heart.fly | count, over | two beats, a kiss that whistles, it lands | |
 | [ ] | ring.power / ring.ready | power, slid | the twelve powers in the ring, with the hit / the beat before | name all twelve with closed eyes |
 | [ ] | giant.look / giant.stand / giant.step / giant.breath | at | whoever lies under the home | the cups in the cupboard |
+| [ ] | poke | stuff, body | a pen's cap, a wobble, a dent, a squeak, a crackle, a smack, a reel, nothing, a bell | |
+| [ ] | cloud.pat / take / drop / drink / wring / front / meet / thanks | stuff, count | wool as large as a field; a glass filled from below, hic; wrung out; a wall runs past; thunder of wool; a heart goes up | |
 | [ ] | (air) | body | meadow, wool, lagoon for a kitten, a horse, a house, a hill, day and night (`score ears`) | |
 | [ ] | topple | body, note 0..9 | bricks fall in a row: tink, tonk, TOCK, BOMM | |
 | [ ] | home.place / home.pocket / work | body, place, count | set down / made small, into the pocket / one stroke of a workplace | |

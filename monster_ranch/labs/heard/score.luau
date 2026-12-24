@@ -29,7 +29,7 @@ return function(JOBS: any, studio: any)
 		for _, many in { 1, 3, 8 } do
 			room.Mark("light " .. many)
 			sound:Play("light.pour", { count = many, over = 0.75 })
-			room.Run(0.9 + 0.11 * many + 0.6)
+			room.Run(math.floor(math.round((1.5 + 0.11 * many) * 30) / 3) / 10) -- as many pictures as Film.luau takes
 		end
 		room.Write("heard")
 	end

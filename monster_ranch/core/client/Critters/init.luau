@@ -338,10 +338,9 @@ function World:_cue(stage, name: string, critter, power: number, show: boolean?)
 			stage.Camera:Shake(0.3 * clamp(h / 34, 0, 1) * power, at)
 		end
 	elseif name == "poke" then
-		-- Until lane sound has a poke of its own it is the touch of a foot, higher.
-		sound.pitch = 1.25
+		sound.pitch = 1
 		sound.body, sound.stuff = bodyOf(h), critter.manner and critter.manner.stuff
-		stage.Sound:Play("step", sound)
+		stage.Sound:Play("poke", sound)
 	elseif name == "land" then
 		if show then
 			stage.Moment("land." .. weight(h), at, { size = clamp(h / 12, 0.6, 3) })

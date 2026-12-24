@@ -181,6 +181,19 @@ meanwhile, and four beats are one beat of the ring. No `Hush`, `Drop` or `Bang` 
 | `ring.power` | `power, body, slid, at` | second 0 of the hit, beside `clash`. `slid`: aimed at foil. What comes later is in the sound: the comet lands at 0.21 s, the lasso closes at 0.17 s, the black hole swallows at 1.12 s, the bubble bursts at 1.14 s, the flower shuts at 1.2 s, the whirlwind sets down at 1.38 s |
 | `ring.stuff` | `stuff, body, at` | what one is made of shows itself (`Magic:Shows`); quieter than a power |
 
+**A finger on a body, a paw on a cloud** (`Touches.luau`):
+
+| Name | Options | When |
+|---|---|---|
+| `poke` | `stuff, body, at` | a finger; nine stuffs, or none |
+| `cloud.pat` | `stuff, at` | a hill bats a cloud made of the land's stuff |
+| `cloud.take` `cloud.drop` | `at` | between her paws; let go |
+| `cloud.drink` | `count 1..8, at` | one call a second while it drinks, `count` = the second; the eighth says "full". So it stops when she walks away |
+| `cloud.wring` | `at` | 1.2 s: it gives at 0.95 s, the rain is out after 2.8 s |
+| `cloud.front` | `at` | the wall of colour runs past somebody: start it 1.1 s before it is there |
+| `cloud.meet` | `at` | two clouds meet: thunder of wool |
+| `cloud.thanks` | `count 1..12` | a heart flies up to the maker, each a step higher |
+
 **Powers, Hills, lands, home** (`Wilds.luau`):
 
 | Name | Options | When |
