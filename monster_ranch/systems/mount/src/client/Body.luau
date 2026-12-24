@@ -1,0 +1,274 @@
+--[[
+	Body: one rider as one sees him: the monster, and the hero on it. Mine and those of the others alike.
+
+		local body = Body.new(ctx, user, mine)
+		body:Wear(row)                 row of state riders: line, stuff, coat, hat, foot
+		body:Size(size, was?)          the pop: the new form in this very frame, then she swells or shrinks to it
+		body:Step(dt, now)             now = { at = CFrame of the feet, speed, turn, vy, air, slope?, flat?, climbs? }
+		body:Carried(dt, carry)        somebody else says where hero and monster are (Mount:Carry)
+		body:Away(on)                  the monster is out of the world (a fight shows another copy of it)
+		body:Seat() -> CFrame          where the hero sits or stands
+		body.critter, body.tall (as one sees it now), body.size
+		body:Destroy()
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Rules = require(ReplicatedStorage.Content.Big)
+local Spring = require(ReplicatedStorage.Packages.Spring)
+local Config = require(ReplicatedStorage.Systems.Mount.Config)
+
+local abs, clamp, exp, log, min, max, sqrt =
+	math.abs, math.clamp, math.exp, math.log, math.min, math.max, math.sqrt
+
+local SWING = 0.12 -- a change swings this share past its goal, whatever the two sizes are
+
+local LIMBO = Instance.new("Folder") -- never in the world
+
+local Body = {}
+Body.__index = Body
+
+function Body.new(ctx: any, user: number, mine: boolean): any
+	return setmetatable({
+		ctx = ctx,
+		user = user,
+		mine = mine,
+		size = 0,
+		tall = Rules.SIZES[1].studs,
+		roll = 0,
+		pitch = 0,
+		hero = 1,
+		aloft = 0,
+		again = 0,
+		at = CFrame.identity,
+	}, Body)
+end
+
+function Body:Wear(row: any)
+	local ctx = self.ctx
+	local line = if row and row.line and not row.foot then row.line else nil
+	local same = line == self.line and row and row.stuff == self.stuff and (row.coat or nil) == self.coat
+	self.row = row
+	if same then
+		return
+	end
+	if self.critter then
+		self.critter:Destroy()
+		self.critter = nil
+	end
+	self.line, self.stuff, self.coat = line, row and row.stuff, row and row.coat or nil
+	if line then
+		self.critter = ctx.Critters.New({
+			line = line,
+			form = self.size + 1,
+			size = Rules.SIZES[self.size + 1].studs,
+			stuff = self.stuff,
+			coat = self.coat,
+			own = self.mine,
+			detail = if self.mine then "full" else nil,
+			still = true,
+			outfit = if row.hat then { hat = row.hat } else nil,
+		})
+		self.critter:Place(self.at)
+		self:_near()
+	end
+end
+
+-- The four bodies of my own must be there before I tap: they come one after the other and stay (Meshes forgets what
+-- nobody has asked for in a minute).
+function Body:_near()
+	if self.mine and self.line then
+		for form = 1, 4 do
+			self.ctx.Critters.Preload(self.line, form, self.stuff)
+		end
+	end
+	self.again = 25
+end
+
+-- Another form for the same critter, in one frame. The old body stays until the new one is here.
+local function form(critter: any, wanted: number): boolean
+	if critter.form == wanted then
+		return true
+	end
+	if critter.Pop then
+		return critter:Pop(wanted)
+	end
+	critter:_drop()
+	critter:_wearForm(wanted)
+	critter.hitK = nil
+	critter:_scale()
+	critter.wear:Dress()
+	critter:_fetch()
+	return true
+end
+
+-- She swells and shrinks in shares, not in studs: in studs the swing past the goal would take a hill that becomes a kitten
+-- below nothing, and a body of minus ten studs never comes back. Every change swings the same share too far.
+function Body:_to(studs: number, seconds: number)
+	local critter = self.critter
+	if seconds <= 0 then
+		self.swell = nil
+		critter:Resize(studs, 0)
+		return
+	end
+	local from, goal = log(max(critter.height, 0.1)), log(studs)
+	local way = abs(goal - from)
+	if way < 0.01 then
+		self.swell = nil
+		critter:Resize(studs, 0)
+		return
+	end
+	local much = -log(min(SWING / way, 0.5))
+	self.swell = {
+		at = from,
+		speed = if self.swell then self.swell.speed else 0,
+		goal = goal,
+		pace = 1.15 / seconds,
+		damping = much / sqrt(math.pi * math.pi + much * much),
+	}
+end
+
+function Body:_swell(dt: number)
+	local swell, critter = self.swell, self.critter
+	if not swell or not critter then
+		return
+	end
+	swell.at, swell.speed = Spring.solve(swell.at, swell.speed, swell.goal, swell.pace, swell.damping, dt)
+	if abs(swell.at - swell.goal) < 0.003 and abs(swell.speed) < 0.03 then
+		swell.at, self.swell = swell.goal, nil
+	end
+	critter:Resize(exp(swell.at), 0)
+end
+
+function Body:Size(size: number, was: number?)
+	local critter = self.critter
+	self.size = size
+	if not critter then
+		return
+	end
+	local studs = Rules.SIZES[size + 1].studs
+	form(critter, size + 1)
+	if was then
+		self:_to(studs, Config.CHANGE)
+		-- first she gathers herself, then she is there: flat while she grows, long while she shrinks
+		critter:Squash(if size > was then 0.22 else -0.16)
+	else
+		self:_to(studs, 0)
+	end
+end
+
+function Body:Seat(): CFrame
+	local critter = self.critter
+	if not critter then
+		return self.at
+	end
+	local stands = self.size == 3
+	local seat = critter.place * critter:Local(if stands then "head" else "back")
+	-- She sits upright like somebody who rides: half of what the back does, all of where it goes.
+	local up = seat.UpVector:Lerp(Vector3.yAxis, if stands then 0.85 else 0.5)
+	local look = critter.place.LookVector
+	return CFrame.lookAlong(seat.Position, look, up)
+end
+
+function Body:Step(dt: number, now: any)
+	local ctx, critter = self.ctx, self.critter
+	self.at = now.at
+	local rule = Rules.SIZES[self.size + 1]
+	if self.studs then -- back from somebody's hands: her own height again
+		self.studs = nil
+		if critter then
+			self:_to(rule.studs, 0.2)
+		end
+	end
+	local soft = 1 - exp(-dt * 9)
+	self:_swell(dt)
+	if critter then
+		self.again -= dt
+		if self.again <= 0 then
+			self:_near()
+		end
+		local share = min(now.speed / rule.speed, 1.4)
+		-- Into the curve like a motorcycle; the hill only a little.
+		local lean = clamp(now.turn * share * Config.LEAN[self.size + 1], -0.5, 0.5)
+		self.roll += (lean - self.roll) * soft
+		local nose = if now.air then clamp(now.vy / 160, -0.5, 0.45) else now.slope or 0
+		if now.climbs then
+			nose = now.slope
+		end
+		self.pitch += (nose - self.pitch) * soft
+		critter:Place(now.at * CFrame.Angles(self.pitch, 0, self.roll))
+		self.aloft = if now.air then self.aloft + dt else 0
+		critter:Drive(now.speed, now.turn)
+		if now.flat and now.flat > 0.02 then
+			critter:Squash(now.flat * 2.4 * dt) -- held against her own spring: about half as high as she is
+		end
+		if self.aloft > 0.12 and not self.falls and not now.climbs then
+			self.falls = critter:Do("fall")
+		elseif not now.air and self.falls then
+			self.falls:Stop()
+			self.falls = nil
+		end
+		self.tall = critter.height
+	else
+		self.tall = Config.FOOT.studs
+	end
+	-- the hero
+	local Hero = ctx:Get("Hero")
+	local walker = Hero and Hero:Of(self.user)
+	if walker ~= self.walker then
+		self.walker = walker
+	end
+	if walker then
+		local k = if critter then rule.hero else 1
+		self.hero += (k - self.hero) * (1 - exp(-dt * 14))
+		if abs(self.hero - k) < 0.01 then
+			self.hero = k
+		end
+		if critter then
+			walker:Carry({
+				place = self:Seat(),
+				pose = if self.size == 3 then "stand" else "sit",
+				size = max(self.hero, 0.2),
+			})
+		else
+			walker:Carry(nil)
+			walker:Size(self.hero)
+		end
+	end
+end
+
+function Body:Away(on: boolean)
+	local critter = self.critter
+	if critter and on ~= (critter.model.Parent == LIMBO) then
+		critter.home = if on then LIMBO else nil
+		critter.model.Parent = if on then LIMBO else critter.world.folder
+	end
+end
+
+function Body:Carried(_: number, carry: any)
+	local critter, walker = self.critter, self.walker
+	if critter and carry.body then
+		if carry.studs and self.studs ~= carry.studs then
+			self.studs = carry.studs
+			self:_to(carry.studs, 0)
+		end
+		self.at = carry.body
+		critter:Place(carry.body)
+	end
+	if walker then
+		walker:Carry({ place = carry.hero, pose = carry.pose, size = 1 })
+		self.hero = 1
+	end
+end
+
+function Body:Destroy()
+	if self.walker then
+		self.walker:Carry(nil)
+		self.walker = nil
+	end
+	if self.critter then
+		self.critter:Destroy()
+		self.critter = nil
+	end
+end
+
+return Body

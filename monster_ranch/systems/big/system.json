@@ -2,12 +2,12 @@
 	"id": "big",
 	"name": "Big",
 	"purpose": "Holds the ledger of all Big and decides what size everything has now.",
-	"lane": "big",
+	"lane": "body",
 	"milestone": "M1",
 	"moscow": "must",
 	"depends_on": [],
 	"api": [
-		"see the header of src/server/init.luau"
+		"see the headers of src/server/init.luau and src/client/init.luau"
 	],
 	"events": [
 		"Topics Sized, Pool",
@@ -16,9 +16,10 @@
 	"extension_points": [
 		"Big:RegisterKind(letter, { Look }): a new kind of body",
 		"Big:RegisterPurse, RegisterBlock, RegisterLimit",
-		"content/Big.luau: numbers"
+		"content/Big.luau: numbers",
+		"Big:RegisterThings(name, { Near, Under, Find }) on the client: things a finger can take hold of"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 0.5,
 		"instances": 60,

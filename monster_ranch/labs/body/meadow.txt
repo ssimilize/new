@@ -1,0 +1,45 @@
+-- The toy meadow of labs/body: a corner of Toon Meadows full of what one can play with. Words: systems/land/src/shared/Things.luau
+at decor_bouncer 150,60 horse x2.2
+at decor_bouncer 162,48 kitten x0.8
+at decor_bouncer 168,62 horse x2.6
+at decor_bouncer 180,50 house x5
+at decor_bouncer 176,74 kitten x0.8
+at decor_bouncer 190,70 horse x2.2
+at decor_bouncer 200,56 horse x3
+at decor_bouncer 146,80 kitten x0.7
+at decor_bouncer 154,90 horse x2
+at decor_bouncer 206,78 house x4.6
+at decor_bouncer 170,92 kitten x0.8
+at decor_bouncer 186,94 horse x2.4
+at decor_bouncer 138,64 kitten x0.9
+at decor_bouncer 216,62 horse x2.2
+at decor_bouncer 222,84 kitten x0.8
+at bale 150,112 horse x0.8 turn20
+at bale 166,116 horse x0.8 turn-30
+at bale 184,112 horse x0.7 turn70
+at bale 200,110 horse x0.9 turn10
+at cottage 232,20 house x1 turn-90
+at cottage 200,8 house x0.95 turn20
+at cottage 160,8 house x1.05 turn-15
+at sunflower 128,96 house x0.8 sway3
+at sunflower 120,84 house x0.7 sway3
+at sunflower 134,110 house x0.9 sway3
+at goose 130,40 horse x1 turn60 breathe0.03
+at sheep 118,60 horse x0.9 turn80 breathe0.04
+at snail 226,104 horse x0.5 turn60 breathe0.05
+at decor_tree 246,70 house x2 turn10
+at decor_tree 250,110 house x1.7 turn50
+line fence_peep 24 112,132 210,136
+at toon/bath 100,172
+at jelly/bath 145,172
+at clay/bath 190,172
+at plush/bath 235,172
+at foil/bath 280,172
+at painted/bath 100,217
+at film/bath 145,217
+at fluff/bath 190,217
+at moon/bath 235,217
+at cottage 190,146 house x1.1
+at cottage 206,146 house x1.1
+at decor_bouncer 145,196 house x5
+at cottage 250,146 house x1.6 turn180

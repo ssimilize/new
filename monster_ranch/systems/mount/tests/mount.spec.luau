@@ -1,0 +1,475 @@
+-- Where everybody is, who may move him, and that nobody is ever left in somebody's hands.
+local RobloxMock = require("../../../scripts/runtime/RobloxMock")
+
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Config = t.Shared("Mount", "Config")
+
+	-- pool: so many lights for everybody. Everybody rides Big Mama, who can be all four sizes.
+	local function game(pool: number?): (any, any)
+		local h = t.TestKernel.new({ systems = { "big", "land", "friends", "mount" } })
+		if pool then
+			local Big = h:System("Big")
+			function Big:Pool()
+				return pool
+			end
+		end
+		return h, h:System("Mount")
+	end
+	-- What went wrong on the server belongs into the message, or one looks for it a second time.
+	local function call(h, p, action: string, args: any)
+		local answer = h:Invoke(p, action, args)
+		if not answer.ok then
+			error(action .. ": " .. tostring(answer.err) .. " | " .. table.concat(t.warnings, " | "), 2)
+		end
+		return answer.data
+	end
+	local function walk(h, p, x: number, z: number, on: string?)
+		return call(h, p, "Mount.Walk", { x = x, y = 0, z = z, r = 0, on = on })
+	end
+	local function size(h, p, wanted: number)
+		return call(h, p, "Big.Size", { key = h:System("Mount"):Lead(p), size = wanted })
+	end
+
+	describe("Mount", function()
+		it("knows where everybody is and does not believe seven-league boots", function()
+			local h, Mount = game()
+			local p = h:Join()
+			local start = Mount:Where(p)
+			expect(start.x).toBe(Config.START[1])
+			expect(start.land).toBe("toon")
+			local x, z = start.x, start.z
+			for _ = 1, 20 do -- a kitten at full speed
+				h:Advance(0.2)
+				x += 4
+				walk(h, p, x, z)
+			end
+			expect(Mount:Where(p).x).toBe(x)
+			expect(Mount:Near(p, x + 10, z, 9)).toBe(true) -- half her body counts
+			expect(Mount:Near(p, x + 10, z, 8)).toBe(false)
+			expect(#Mount:Within(x, z, 5)).toBe(1)
+			h:Advance(0.2)
+			walk(h, p, x + 900, z)
+			expect(Mount:Where(p).x).toBe(x)
+			expect(h:LastEvent(p, "Mount.Put").payload.why).toBe("step")
+			-- a cheat that goes on from where it was put back: every no costs it, none is a gift
+			local from = Mount:Where(p).x
+			for _ = 1, 50 do
+				h:Advance(0.2)
+				walk(h, p, Mount:Where(p).x + 55, z)
+			end
+			expect(Mount:Where(p).x - from < 20 * 1.3 * Config.HASTE * 10 + 80).toBe(true)
+			-- the laziest cheat: ten times as fast in small steps. It gains half as much again at most.
+			x = Mount:Where(p).x
+			for i = 1, 50 do
+				h:Advance(0.2)
+				walk(h, p, x + i * 40, z)
+			end
+			expect(Mount:Where(p).x - x < 20 * Config.HASTE * 10 + 80).toBe(true)
+			expect(h:Reject(p, "Mount.Walk", { x = 0 / 0, y = 0, z = 0, r = 0 })).toBe("BadRequest")
+		end)
+
+		it("Take and Give: one at a time, and nobody is left behind in a hand", function()
+			local h, Mount = game()
+			local p = h:Join()
+			local freed = {}
+			h.kernel.Bus:Subscribe("Mount.Freed", function(_, what)
+				table.insert(freed, what.why)
+			end)
+			expect(Mount:Take(p, "ring")).toBe(true)
+			expect(Mount:Take(p, "ring")).toBe(true)
+			expect(Mount:Take(p, "leap")).toBe(false)
+			expect(Mount:Busy(p)).toBe("ring")
+			expect(h:Client(p).session.Mount.busy).toBe("ring")
+			local x = Mount:Where(p).x
+			h:Advance(1)
+			walk(h, p, x + 5, 60)
+			expect(Mount:Where(p).x).toBe(x) -- she stands still while somebody has her
+			Mount:Give(p, "leap") -- not his to give
+			expect(Mount:Busy(p)).toBe("ring")
+			Mount:Give(p, "ring")
+			expect(Mount:Busy(p)).toBe(nil)
+			expect(freed).toEqual({ "ring" })
+			table.clear(freed)
+			-- a dream only keeps the others away: she rides herself, far outside, and has not left her land
+			expect(Mount:Take(p, "dream")).toBe(true)
+			Mount:Put(p, 8000, 60, 0, "dream")
+			h:Advance(0.5)
+			walk(h, p, 8005, 0)
+			expect(Mount:Where(p).x).toBe(8005)
+			expect(Mount:Where(p).land).toBe("toon")
+			Mount:Give(p, "dream")
+			Mount:Take(p, "ring") -- the fight begins, and she closes the game in the middle
+			p = h:Rejoin(p, 5)
+			expect(Mount:Busy(p)).toBe(nil)
+			expect(h:Client(p).session.Mount.busy).toBe(false)
+			expect(Mount:Take(p, "dream")).toBe(true)
+			h:Leave(p)
+			expect(Mount:Take(p, "dream")).toBe(false)
+			Mount:Give(p, "dream") -- the others tidy up late: nothing breaks
+			expect(Mount:Busy(p)).toBe(nil)
+			expect(Mount:Where(p)).toBe(nil)
+			expect(t.warnings).toEqual({})
+		end)
+
+		it("puts her somewhere at once and tells her client, also one that is still starting", function()
+			local h, Mount = game()
+			local p = h:Join()
+			local land = h:System("Land"):At(700, 10)
+			Mount:Put(p, 700, 3, 10, "leap", 1)
+			expect(Mount:Where(p).land).toBe(land)
+			local event = h:LastEvent(p, "Mount.Put").payload
+			expect({ event.x, event.y, event.z, event.why, event.r }).toEqual({ 700, 3, 10, "leap", 1 })
+			expect(h:Client(p).session.Mount.put.n).toBe(event.n)
+			h:Advance(0.2)
+			walk(h, p, 705, 10)
+			expect(Mount:Where(p).x).toBe(705)
+		end)
+
+		it("nobody changes what somebody else stands on, or what is far away", function()
+			local h, Mount = game()
+			local a, b = h:Join(), h:Join()
+			h:System("Big"):RegisterKind("x", {
+				Look = function(key)
+					return {
+						natural = 1,
+						cap = 3,
+						owner = false,
+						may = true,
+						x = if key == "x_far" then 400 else 0,
+						z = 60,
+					}
+				end,
+			})
+			h:Advance(1)
+			expect(h:Reject(a, "Big.Size", { key = "x_far", size = 0 })).toBe("Not just now.")
+			walk(h, b, 2, 62, "x_1")
+			expect(Mount:Where(b).on).toBe("x_1")
+			expect(h:Reject(a, "Big.Size", { key = "x_1", size = 0 })).toBe("Not just now.")
+			call(h, b, "Big.Size", { key = "x_1", size = 0 }) -- she herself may: it flings her
+			h:Advance(1)
+			walk(h, b, 2, 62)
+			call(h, b, "Big.Size", { key = "x_1", size = 1 })
+			h:Advance(1)
+			call(h, a, "Big.Size", { key = "x_1", size = 0 })
+			expect(t.warnings).toEqual({})
+		end)
+
+		it("a friend climbs up behind a house, rides along, and is on her feet when it ends", function()
+			local h, Mount = game(8)
+			local Big = h:System("Big")
+			local a, b, c, d = h:Join(), h:Join(), h:Join(), h:Join()
+			expect(h:Reject(b, "Mount.Climb", { user = a.UserId })).toBe("Your friend is too small for that.")
+			size(h, a, 2)
+			size(h, b, 1)
+			h:Advance(1)
+			call(h, b, "Mount.Climb", { user = a.UserId })
+			expect(Big:Size(Mount:Lead(b))).toBe(0)
+			expect(h:Client(c).global.Mount.riders["u" .. b.UserId].behind).toBe(a.UserId)
+			call(h, c, "Mount.Climb", { user = a.UserId })
+			expect(h:Reject(d, "Mount.Climb", { user = a.UserId })).toBe("There is no room left up there.")
+			h:Advance(1)
+			walk(h, a, 30, 60)
+			expect(Mount:Where(b).x).toBe(30)
+			call(h, c, "Mount.Off")
+			expect(Mount:Behind(c)).toBe(nil)
+			expect(math.abs(Mount:Where(c).x - 30) < 30).toBe(true)
+			size(h, a, 1) -- a horse carries nobody
+			expect(Mount:Behind(b)).toBe(nil)
+			h:Advance(1)
+			size(h, a, 2)
+			call(h, b, "Mount.Climb", { user = a.UserId })
+			h:Leave(a)
+			expect(Mount:Behind(b)).toBe(nil)
+			expect(Mount:Where(b) ~= nil).toBe(true)
+			expect(t.warnings).toEqual({})
+		end)
+
+		it("another one goes in front and takes the size over", function()
+			local h, Mount = game()
+			local Big, Friends = h:System("Big"), h:System("Friends")
+			local p = h:Join()
+			local other = Friends:Join(p, { line = "budling", stuff = "moon", way = "giveBack", start = 3 })
+			size(h, p, 1)
+			local first = Mount:Lead(p)
+			expect(Mount:Stuff(p)).toBe("ink")
+			call(h, p, "Friends.Team", { ids = { other, "m1" } })
+			expect(Mount:Lead(p)).toBe(Friends:Key(p, other))
+			expect(Big:Size(first)).toBe(0)
+			expect(Big:Size(Mount:Lead(p))).toBe(1)
+			expect(Mount:Stuff(p)).toBe("moon")
+			expect(t.warnings).toEqual({})
+		end)
+
+		it(
+			"a cord that snaps throws a kitten far: believed when somebody said so, and only so long",
+			function()
+				local h, Mount = game()
+				local p = h:Join()
+				local function flies(seconds: number): boolean
+					local x = Mount:Where(p).x
+					local to = x
+					for _ = 1, seconds * 5 do
+						h:Advance(0.2)
+						to += 145 * 0.2 * (if x > 0 then -1 else 1)
+						walk(h, p, to, 60)
+					end
+					return math.abs(Mount:Where(p).x - to) < 1
+				end
+				h:Advance(2)
+				expect(flies(2)).toBe(false)
+				h:Advance(3)
+				Mount:Lend(p, { studs = 145 }, 3)
+				expect(flies(2)).toBe(true)
+				h:Advance(9)
+				expect(flies(2)).toBe(false)
+				h:Advance(3)
+				Mount:Lend(p, { act = "glide", studs = { 150, 52, 42, 40 }, fall = { 45, 30, 20, 14 } }, 3)
+				expect(flies(1)).toBe(true)
+				expect(t.warnings).toEqual({})
+			end
+		)
+
+		it("a bath of something nobody can be made of does no harm", function()
+			local h, Mount = game()
+			local p = h:Join()
+			local Land = h:System("Land")
+			local spots = Land.Spots
+			function Land:Spots(land, kind)
+				return if kind == "bath"
+					then { { id = "press", x = 0, z = 60, r = 14 } }
+					else spots(Land, land, kind)
+			end
+			h:Advance(1.5)
+			expect(Mount:Stuff(p)).toBe("ink")
+			expect(t.warnings).toEqual({})
+		end)
+
+		it("believes what each stuff can do, and no more", function()
+			local h, Mount = game()
+			local p = h:Join()
+			local Friends = h:System("Friends")
+			for _, stuff in t.Content("Stuffs").List do
+				local id =
+					Friends:Join(p, { line = "budling", stuff = stuff.id, way = "giveBack", start = 0 })
+				h:Advance(2)
+				call(h, p, "Friends.Team", { ids = { id, "m1" } })
+				expect(Mount:Stuff(p)).toBe(stuff.id)
+				local start = Mount:Where(p)
+				-- a kitten: 20 studs a second, a sail 70; four seconds of it
+				local pace = if stuff.id == "foil" then 70 else 20
+				local x = start.x
+				for _ = 1, 20 do
+					h:Advance(0.2)
+					x += pace * 0.2 * (if start.x > 0 then -1 else 1)
+					walk(h, p, x, start.z)
+				end
+				expect({ stuff.id, math.abs(Mount:Where(p).x - x) < 1 }).toEqual({ stuff.id, true })
+			end
+			expect(t.warnings).toEqual({})
+		end)
+	end)
+
+	it("the client: my body is there, runs under my thumb and changes in the same frame", function()
+		local h, Mount = game()
+		local p = h:Join()
+		local c = t.ClientHarness.new(h, p)
+		c:Advance(1)
+		local mine = c.kernel:Get("Mount")
+		expect(mine:Lead()).toBe(Mount:Lead(p))
+		expect(mine:Body() ~= nil).toBe(true)
+		local human = c.character:FindFirstChildOfClass("Humanoid")
+		local from = mine:Place().Position
+		RobloxMock.rawSet(human, "MoveDirection", t.Roblox.Vector3.new(1, 0, 0))
+		c:Advance(1)
+		expect(mine:Place().Position.X - from.X > 12).toBe(true)
+		RobloxMock.rawSet(human, "MoveDirection", t.Roblox.Vector3.zero)
+		c:Advance(1)
+		expect(math.abs(Mount:Where(p).x - mine:Place().Position.X) < 1).toBe(true)
+		c.world:Run(function()
+			c.kernel:Get("Big"):Tap(1)
+		end)
+		expect(mine:Size()).toBe(1)
+		c:Advance(1)
+		expect(mine:Size()).toBe(1)
+		expect(mine:Body().form).toBe(2)
+		expect(math.abs(mine:Body().height - 8) < 0.5).toBe(true)
+		-- a house is too dear: it is a house for a moment and then a horse again
+		c.world:Run(function()
+			c.kernel:Get("Big"):Tap(2)
+		end)
+		c:Advance(1)
+		expect(mine:Size()).toBe(1)
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("the client: from a hill to a kitten and back she is never smaller than nothing", function()
+		local h = game(12)
+		local p = h:Join()
+		local c = t.ClientHarness.new(h, p)
+		c:Advance(1)
+		local mine, Big = c.kernel:Get("Mount"), c.kernel:Get("Big")
+		local Rules = t.Content("Big")
+		for _, size in { 3, 0, 2, 0, 3, 1, 0, 3, 2, 1 } do
+			c.world:Run(function()
+				Big:Tap(size)
+			end)
+			expect(mine:Size()).toBe(size)
+			local least, most = math.huge, 0
+			local from = mine:Body().height
+			for _ = 1, 45 do
+				c:Advance(1 / 60)
+				local tall = mine:Body().height
+				least, most = math.min(least, tall), math.max(most, tall)
+			end
+			local studs = Rules.SIZES[size + 1].studs
+			-- it swings past the goal, one sees that, but by a share and not by studs
+			expect(least > math.min(studs, from) * 0.8).toBe(true)
+			expect(most < math.max(studs, from) * 1.25).toBe(true)
+			expect(math.abs(mine:Body().height / studs - 1) < 0.03).toBe(true)
+			c:Advance(1.3)
+		end
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it(
+		"the client: behind the ears of a hill that runs, out again when she stands, and through what is in the way",
+		function()
+			local h = game(12)
+			local p = h:Join()
+			local c = t.ClientHarness.new(h, p)
+			c:Advance(1)
+			local mine, Big = c.kernel:Get("Mount"), c.kernel:Get("Big")
+			local human = c.character:FindFirstChildOfClass("Humanoid")
+			local V3 = t.Roblox.Vector3
+			c.world:Run(function()
+				Big:Tap(3)
+			end)
+			c:Advance(1.5)
+			local function eye(): (number, number)
+				local body = mine:Body()
+				local head = body.place * body:Local("head")
+				local at = c.world.game:GetService("Workspace").CurrentCamera.CFrame.Position
+				local way = at - head.Position
+				return math.sqrt(way.X * way.X + way.Z * way.Z), way.Y
+			end
+			local out = eye()
+			expect(out > 100).toBe(true)
+			RobloxMock.rawSet(human, "MoveDirection", V3.new(0, 0, -1))
+			c:Advance(4)
+			local far, over = eye()
+			if far < 38 or far > 66 or over < 14 or over > 40 then
+				error(string.format("%.0f behind the ears, %.0f over them", far, over))
+			end
+			RobloxMock.rawSet(human, "MoveDirection", V3.zero)
+			c:Advance(6)
+			far, over = eye()
+			if far < 100 then
+				error(
+					string.format(
+						"she stands and the eye is %.0f behind the ears, %.0f over them, at ",
+						far,
+						over
+					) .. tostring(mine:Place().Position)
+				)
+			end
+			-- a sign between eye and rider
+			c.world:Run(function()
+				Big:Tap(0)
+			end)
+			c:Advance(2)
+			local sign
+			c.world:Run(function()
+				sign = c.Instance.new("Part")
+				sign.Parent = c.world.game:GetService("Workspace")
+				local at = c.world.game
+					:GetService("Workspace").CurrentCamera.CFrame.Position
+					:Lerp(mine:Place().Position + V3.new(0, 1.9, 0), 0.5) -- in the middle of what she sees
+				mine:Solid("sign", "toon/cottage", t.Roblox.CFrame.new(at.X, at.Y - 0.8, at.Z), 0.06, sign)
+			end)
+			c:Advance(0.3)
+			expect(sign.LocalTransparencyModifier > 0.7).toBe(true)
+			c.world:Run(function()
+				mine:Solid("sign")
+			end)
+			c:Advance(0.4)
+			expect(sign.LocalTransparencyModifier).toBe(0)
+			expect(c:Problems()).toEqual({})
+		end
+	)
+
+	it(
+		"the client: a floor for her alone carries her over the water, and is gone when it is taken away",
+		function()
+			local h = game()
+			local p = h:Join()
+			local c = t.ClientHarness.new(h, p)
+			c:Advance(1)
+			local mine, Land = c.kernel:Get("Mount"), c.kernel:Get("Land")
+			local deep
+			for i = 0, 400 do -- somewhere in the lake of the meadow
+				local x, z = (i % 20) * 6 - 60, i // 20 * 6 - 60
+				if Land:Height(x, z) < -6 then
+					deep = { x, z }
+					break
+				end
+			end
+			c.world:Run(function()
+				mine:Floor("dry", function()
+					return 2
+				end)
+			end)
+			h:System("Mount"):Put(p, deep[1], 2, deep[2], "spec", 0)
+			c:Advance(1.5)
+			expect(math.abs(mine:Place().Y - 2) < 0.01).toBe(true)
+			c.world:Run(function()
+				mine:Floor("dry")
+			end)
+			c:Advance(1.5)
+			expect(mine:Place().Y < 0).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end
+	)
+
+	it("the client: a leaf from her pocket carries her until she touches the ground", function()
+		local h, Mount = game()
+		local p = h:Join()
+		local c = t.ClientHarness.new(h, p)
+		c:Advance(1)
+		local mine = c.kernel:Get("Mount")
+		local human = c.character:FindFirstChildOfClass("Humanoid")
+		local asked = 0
+		mine:Lender("leaf", function()
+			asked += 1
+			Mount:Lend(p, { studs = 40 }, 6)
+			return { act = "glide", studs = { 40, 52, 42, 40 }, fall = { 6, 6, 6, 6 } }
+		end)
+		local function press(down: boolean)
+			RobloxMock.rawSet(human, "Jump", down)
+		end
+		press(true) -- on the ground a jump is a jump
+		c:Advance(0.05)
+		press(false)
+		c:Advance(1)
+		expect(asked).toBe(0)
+		c.world:Run(function()
+			mine:Fling(120)
+		end)
+		RobloxMock.rawSet(human, "MoveDirection", t.Roblox.Vector3.new(0, 0, -1))
+		c:Advance(0.9)
+		press(true)
+		c:Advance(0.5)
+		expect(asked).toBe(1)
+		local y = mine:Place().Y
+		c:Advance(1)
+		expect(y - mine:Place().Y < 7.5).toBe(true)
+		press(false)
+		c:Advance(4)
+		press(true)
+		c:Advance(0.05)
+		press(false)
+		c:Advance(0.1)
+		expect(asked).toBe(1)
+		expect(c:Problems()).toEqual({})
+	end)
+end

@@ -1,0 +1,237 @@
+--[[
+	Eye: the camera behind the body. An arm's length in the grass as a kitten, over the clouds as a hill. One looks around with a
+	finger anywhere on the right half, with the right mouse button or the right stick; when one does not, it comes round behind
+	her by itself, so that one thumb is enough. A hill that runs is seen from behind her ears; standing still, turning round or a
+	finger take the eye out until one sees all of her. Nothing stands between eye and rider: shared/Sight.
+
+		local eye = Eye.new(ctx, height(x, z) -> studs, look() -> look of shared/Sight, see({ [thing] = true }))
+		eye:Follow(who)       who() -> { at = feet (Vector3), yaw, size, tall, speed (share of the full one), moving,
+		                      head = where her head is from her feet (Vector3, front -z) | nil } | nil
+		eye:Look(yaw, pitch)  turns it (radians); eye:Behind() at once behind her
+		eye:Take(on)          somebody else films (Mount:Take)
+		eye.yaw, eye.pitch, eye.free (somebody looks around right now)
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Config = require(ReplicatedStorage.Systems.Mount.Config)
+local Sight = require(ReplicatedStorage.Systems.Mount.Sight)
+
+local exp, sin, cos, clamp, rad, abs, max, min =
+	math.exp, math.sin, math.cos, math.clamp, math.rad, math.abs, math.max, math.min
+local pi = math.pi
+
+local Eye = {}
+Eye.__index = Eye
+
+local TOUCH, MOUSE, STICK = 0.0062, 0.0055, 2.6 -- radians a pixel, a pixel, a second
+
+local function wrap(a: number): number
+	return (a + pi) % (2 * pi) - pi
+end
+
+function Eye.new(ctx: any, height: any, look: any, see: any): any
+	local self = setmetatable({
+		ctx = ctx,
+		height = height,
+		look = look,
+		see = see,
+		yaw = 0,
+		pitch = 0, -- away from what the size likes
+		idle = 9,
+		as = 1, -- the size it is at, on its way between two
+		asV = 0,
+		fast = 0,
+		share = 1,
+		near = 0, -- 1: behind the ears of a hill
+		still = 9, -- seconds she has been standing
+		rise = 0, -- degrees higher, to look over what is in the way: wanted, and now
+		lift = 0,
+		wait = 0,
+		focus = nil :: Vector3?,
+		stick = Vector2.zero,
+		fingers = {},
+		claimed = {},
+		free = false,
+	}, Eye) :: any
+	local bin = ctx.Bin
+	local function turns(delta: Vector2, by: number)
+		self:Look(-delta.X * by, -delta.Y * by)
+	end
+	bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
+		if input.UserInputType == Enum.UserInputType.Touch and not taken then
+			local camera = workspace.CurrentCamera
+			if input.Position.X > camera.ViewportSize.X * 0.42 then
+				self.fingers[input] = input.Position
+			end
+		elseif input.UserInputType == Enum.UserInputType.MouseButton2 and not taken then
+			UserInputService.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition
+			self.mouse = true
+		end
+	end))
+	bin:Add(UserInputService.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch then
+			local was = self.fingers[input]
+			if was and not self.claimed[input] then
+				turns(Vector2.new(input.Position.X - was.X, input.Position.Y - was.Y), TOUCH)
+				self.fingers[input] = input.Position
+			end
+		elseif input.UserInputType == Enum.UserInputType.MouseMovement then
+			if self.mouse then
+				turns(Vector2.new(input.Delta.X, input.Delta.Y), MOUSE)
+			end
+		elseif input.KeyCode == Enum.KeyCode.Thumbstick2 then
+			local v = input.Position
+			self.stick = if v.Magnitude > 0.15 then Vector2.new(v.X, v.Y) else Vector2.zero
+		end
+	end))
+	bin:Add(UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch then
+			self.fingers[input], self.claimed[input] = nil, nil
+		elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+			self:_letGo()
+		elseif input.KeyCode == Enum.KeyCode.Thumbstick2 then
+			self.stick = Vector2.zero
+		end
+	end))
+	bin:Add(function()
+		self:_letGo()
+	end)
+	return self
+end
+
+function Eye:_letGo()
+	if self.mouse then
+		self.mouse = nil
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	end
+end
+
+-- This finger slides on a thing (big, Touch): it does not turn the picture meanwhile.
+function Eye:Claim(input: any)
+	self.claimed[input] = true
+end
+
+-- It looks around after all, from where it is now.
+function Eye:Unclaim(input: any)
+	self.claimed[input] = nil
+	if self.fingers[input] then
+		self.fingers[input] = input.Position
+	end
+end
+
+function Eye:Look(yaw: number, pitch: number)
+	self.yaw = wrap(self.yaw + yaw)
+	self.pitch = clamp(self.pitch - pitch, rad(-34), rad(46))
+	self.idle = 0
+end
+
+function Eye:Behind()
+	local who = self.who and self.who()
+	if who then
+		self.yaw, self.pitch, self.focus, self.as, self.asV = who.yaw, 0, nil, who.size, 0
+		self.share, self.lift, self.rise, self.near, self.wait = 1, 0, 0, 0, 0
+	end
+end
+
+function Eye:Follow(who: any)
+	self.who = who
+	self:Behind()
+	self:Take(false)
+end
+
+function Eye:Take(away: boolean)
+	if away and self.take then
+		self.take:Release(0.6)
+		self.take = nil
+		self:_letGo()
+		self.see({})
+	elseif not away and not self.take then
+		self.take = self.ctx.Stage.Camera:Take({
+			name = "Mount",
+			priority = 1,
+			blend = 0.5,
+			step = function(dt)
+				return self:_step(dt)
+			end,
+		})
+	end
+end
+
+function Eye:_step(dt: number): (CFrame?, number, Vector3?)
+	local who = self.who and self.who()
+	if not who then
+		return nil, 70, nil
+	end
+	self.idle += dt
+	if self.stick ~= Vector2.zero then
+		self:Look(-self.stick.X * STICK * dt, self.stick.Y * STICK * 0.7 * dt)
+	end
+	self.free = self.idle < 0.2
+	-- the way from size to size: a spring that goes a little too far, like she does
+	local pull = 140
+	self.asV += ((who.size - self.as) * pull - self.asV * 17) * dt
+	self.as = clamp(self.as + self.asV * dt, -0.25, 3.12)
+	local as = self.as
+
+	-- round behind her when nobody looks around; not when she runs towards the picture, or it would spin
+	if who.moving and self.idle > 0.9 then
+		local off = wrap(who.yaw - self.yaw)
+		local k = min((self.idle - 0.9) * 1.5, 1) * Config.BEHIND
+		self.yaw =
+			wrap(self.yaw + sin(off) * k * min(who.speed, 1) * dt * (if abs(off) > 2.4 then 0.3 else 1))
+		self.pitch += (0 - self.pitch) * (1 - exp(-dt * 0.8 * k))
+	end
+
+	-- behind the ears of a hill that runs, or so far out that one sees all of her
+	local off = abs(wrap(who.yaw - self.yaw))
+	self.still = if who.moving then 0 else self.still + dt
+	if who.size < 3 or not who.head or self.still > Config.REST or self.idle < 0.9 or off > 1.6 then
+		self.near += (0 - self.near) * (1 - exp(-dt * 1.4))
+	elseif who.moving and off < 1.1 then
+		self.near += (1 - self.near) * (1 - exp(-dt * 1.7))
+	end
+
+	local tall = who.tall
+	local rig = Sight.rig(as, self.near, tall, who.head)
+	local want = who.at + Vector3.new(-sin(who.yaw) * rig.ahead, rig.up, -cos(who.yaw) * rig.ahead)
+	local focus = self.focus or want
+	if (focus - want).Magnitude > max(90, tall * 3) then
+		focus = want -- put somewhere else: a cut
+	end
+	local lag = rig.lag
+	local flat = 1 - exp(-dt / lag)
+	local up = 1 - exp(-dt / (lag * (if who.air then 1.9 else 1.2)))
+	focus = Vector3.new(
+		focus.X + (want.X - focus.X) * flat,
+		focus.Y + (want.Y - focus.Y) * up,
+		focus.Z + (want.Z - focus.Z) * flat
+	)
+	self.focus = focus
+
+	self.fast += (clamp(who.speed, 0, 1.6) - self.fast) * (1 - exp(-dt * 3.5))
+	local look = self.look(who)
+	self.wait -= dt
+	if self.wait <= 0 then
+		self.wait = 0.12
+		self.rise = Sight.rise(look, rig, focus, self.yaw, self.pitch, self.rise)
+	end
+	self.lift += (self.rise - self.lift) * (1 - exp(-dt * 4))
+	rig.far *= 1 + 0.1 * self.fast
+	local from = Sight.from(rig, focus, self.yaw, self.pitch + rad(self.lift), self.height)
+	-- in at once, out slowly
+	local share, see = Sight.clear(look, focus, from)
+	self.share += (share - self.share) * (1 - exp(-dt * (if share < self.share then 34 else 2.6)))
+	self.see(see)
+	from = focus:Lerp(from, clamp(self.share, 0.05, 3))
+	local fov = rig.fov + rig.rush * self.fast
+	return self.ctx.Stage.Camera.look(
+		from,
+		focus + Vector3.new(0, tall * 0.08 * (1 - self.near), 0),
+		self.yaw
+	),
+		fov,
+		focus
+end
+
+return Eye

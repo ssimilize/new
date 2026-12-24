@@ -1,69 +1,472 @@
 --[[
-	Mount, server: a STUB. You and your lead monster are one body in four sizes. Every function is there and answers with nothing; the lane that owns
-	Mount fills them in. Rules, cheats, budget: design/wild/CONTRACTS.md. Messages: shared/Contract.luau.
+	Mount, server: you and your lead monster are one body in four sizes. Where everybody is, and who may move him.
+	Rules, cheats, budget: design/wild/CONTRACTS.md. Messages: shared/Contract.luau. What one feels is on the client: the body
+	moves there at once; here it is only believed or not.
 
-	Session   busy = false | why, dip = false | { stuff, till }
+	Session   busy = false | why, dip = false | { stuff, till }, put = { n, x, y, z, r?, why }      the last place the server chose
 	Global    riders = { [u<id>] = { user, key, line, stuff, coat, hat, foot, behind = false | user } }
-	Hears     Friends.Team, Friends.Joined
+	Hears     Friends.Team, Friends.Joined, Big.Sized
 
 	API
-	  Mount:Where(player) -> any
-	      { x, y, z, r, land, on }; who sits behind a friend is where he is
-	  Mount:Near(player, x, z, reach) -> boolean
-	      reach plus half her body
-	  Mount:Within(x, z, reach) -> { any }
-	      the players near a place
-	  Mount:Lead(player) -> string?
-	      body key of what she rides
-	  Mount:Stuff(player) -> string
-	      stuff id: the bath before her own
-	  Mount:Put(player, x, y, z, why)
-	      there at once, on both sides
-	  Mount:Take(player, why) -> boolean
-	      false when somebody else has her; why: "ring" "hold" "leap" "dream" "film" "hill" "home"
-	  Mount:Give(player, why)
-	      whoever takes gives back, also when a player leaves
-	  Mount:Busy(player) -> string?
-	      why somebody has her
+	  Mount:Where(player) -> { x, y, z, r, land, on } | nil      who sits behind a friend is where he is
+	  Mount:Near(player, x, z, reach) -> boolean                 reach plus half her body
+	  Mount:Within(x, z, reach) -> { player }
+	  Mount:Lead(player) -> body key of what she rides | nil
+	  Mount:Stuff(player) -> stuff id: the bath before her own
+	  Mount:Noticed(player) -> share                             of the distance at which others notice her: 1, for fluff a quarter
+	  Mount:Put(player, x, y, z, why, r?)      there at once, on both sides
+	  Mount:Take(player, why) -> boolean       false when somebody else has her. The same `why` twice is once
+	  Mount:Give(player, why)                  gives her back; nothing happens when somebody else has her. A player who leaves
+	                                           is given back by himself
+	  Mount:Busy(player) -> why | nil          "dream": reserved, but she rides herself
+	  Mount:Behind(player) -> friend | nil
+	  Mount:Lend(player, move, seconds)        her client may be as fast as move.studs (a number, or one for each size) for so
+	                                           long: a cord that snaps, a leaf to sail on (client Mount:Lender, Mount:Fling)
 ]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Rules = require(ReplicatedStorage.Content.Big)
+local Stuffs = require(ReplicatedStorage.Content.Stuffs)
+local Config = require(ReplicatedStorage.Systems.Mount.Config)
 
 local Mount = {
 	Name = "Mount",
 	Dependencies = { "Big", "Land", "Friends" },
 }
 
-function Mount:Where(_player: any): any
-	return nil
+local ctx, Big, Land, Friends
+-- [player] = { x, y, z, r, land, on, t = when, room = studs she may still go, fast = { speed, till } }
+local at: { [any]: any } = {}
+local shrunk: { [any]: any } = {} -- [player] = { key, size = before, t }: what her lead was a moment ago
+
+local function rider(player: any): any
+	return ctx:Global().riders["u" .. player.UserId]
 end
 
-function Mount:Near(_player: any, _x: number, _z: number, _reach: number): boolean
+function Mount:Lead(player: any): string?
+	local row = rider(player)
+	return row and row.key or nil
+end
+
+function Mount:Busy(player: any): string?
+	local session = ctx:Session(player)
+	return session and session.busy or nil
+end
+
+function Mount:Stuff(player: any): string
+	local session, row = ctx:Session(player), rider(player)
+	return session and session.dip and session.dip.stuff or row and row.stuff or "ink"
+end
+
+function Mount:Noticed(player: any): number
+	local rule = Stuffs.ById[Mount:Stuff(player)].move
+	return if rule.act == "unseen" then rule.reach else 1
+end
+
+function Mount:Behind(player: any): any
+	local row = rider(player)
+	return row and row.behind and ctx:PlayerByUserId(row.behind) or nil
+end
+
+function Mount:Where(player: any): any
+	return at[Mount:Behind(player) or player]
+end
+
+local function sizeOf(player: any): number
+	local key = Mount:Lead(player)
+	return if key then Big:Size(key) else 0
+end
+
+function Mount:Near(player: any, x: number, z: number, reach: number): boolean
+	local front = Mount:Behind(player) or player
+	local here = at[front]
+	if not here then
+		return false
+	end
+	local dx, dz = here.x - x, here.z - z
+	local far = reach + Rules.SIZES[sizeOf(front) + 1].studs / 2
+	return dx * dx + dz * dz <= far * far
+end
+
+function Mount:Within(x: number, z: number, reach: number): { any }
+	local list = {}
+	for _, player in ctx:Players() do
+		local here = Mount:Where(player)
+		if here and (here.x - x) ^ 2 + (here.z - z) ^ 2 <= reach * reach then
+			table.insert(list, player)
+		end
+	end
+	return list
+end
+
+local function dirty(player: any)
+	ctx:DirtyGlobal("riders", "u" .. player.UserId)
+end
+
+-- ─── Who has her ─────────────────────────────────────────────────────────────────────
+
+function Mount:Take(player: any, why: string): boolean
+	local session = ctx:Session(player)
+	if not session or (session.busy and session.busy ~= why) then
+		return false
+	end
+	if session.busy ~= why then
+		session.busy = why
+		ctx:DirtySession(player, "busy")
+	end
+	return true
+end
+
+function Mount:Give(player: any, why: string): ()
+	local session = ctx:Session(player)
+	if session and session.busy == why then
+		session.busy = false
+		ctx:DirtySession(player, "busy")
+		local here = at[player]
+		if here then
+			here.t, here.room = ctx:Exact(), Config.SLACK * 2
+		end
+		ctx.Bus:Publish("Freed", player, { why = why })
+	end
+end
+
+-- ─── Where she is ────────────────────────────────────────────────────────────────────
+
+local function stand(player: any, x: number, y: number, z: number, r: number, on: string?)
+	local here = at[player]
+	if not here then
+		here = { t = ctx:Exact(), room = Config.SLACK * 2 }
+		at[player] = here
+	end
+	here.x, here.y, here.z, here.r, here.on = x, y, z, r, on
+	if Mount:Busy(player) == "dream" or math.max(math.abs(x), math.abs(z)) > Config.EDGE then
+		return -- no land there: she comes back to the one she fell asleep in
+	end
+	local land = Land:At(x, z)
+	if land ~= here.land then
+		local from = here.land
+		here.land = land
+		if from then
+			ctx.Bus:Publish("Crossed", player, { land = land, from = from })
+		end
+	end
+end
+
+local function off(player: any)
+	local row, front = rider(player), Mount:Behind(player)
+	if row and row.behind then
+		row.behind = false
+		dirty(player)
+		local here = front and at[front]
+		if here then
+			local side = Rules.SIZES[sizeOf(front) + 1].studs * 0.4 + 4
+			local x, z = here.x + math.cos(here.r) * side, here.z - math.sin(here.r) * side
+			Mount:Put(player, x, here.y, z, "off", here.r)
+		end
+	end
+end
+
+function Mount:Put(player: any, x: number, y: number, z: number, why: string, r: number?): ()
+	local session = ctx:Session(player)
+	if not session then
+		return
+	end
+	local row = rider(player)
+	if row and row.behind then
+		row.behind = false
+		dirty(player)
+	end
+	local was = at[player]
+	stand(player, x, y, z, r or was and was.r or 0)
+	at[player].t, at[player].room = ctx:Exact(), Config.SLACK * 2
+	-- In the state as well: a client that is still starting must not miss it.
+	session.put = { n = (session.put and session.put.n or 0) + 1, x = x, y = y, z = z, r = r, why = why }
+	ctx:DirtySession(player, "put")
+	ctx.Net:Fire(player, "Put", session.put)
+end
+
+-- The fastest her body has been in the last seconds: a horse that becomes a kitten is still fast.
+local function fastest(player: any, here: any): number
+	local now = ctx:Exact()
+	local rule = Stuffs.ById[Mount:Stuff(player)].move
+	local speed = Rules.SIZES[sizeOf(player) + 1].speed
+	if rule.act == "slide" or rule.act == "squeeze" then
+		speed *= rule.speed
+	elseif rule.act == "glide" then
+		speed = math.max(speed, rule.studs[sizeOf(player) + 1])
+	end
+	local row = rider(player)
+	if not row or row.foot then
+		speed = Config.FOOT.speed
+	end
+	if here.lent and now < here.lent.till then
+		local studs = here.lent.studs
+		speed = math.max(speed, if type(studs) == "table" then studs[sizeOf(player) + 1] else studs)
+	end
+	if not here.fast or speed >= here.fast[1] or now > here.fast[2] then
+		here.fast = { speed, now + 4 }
+	end
+	return here.fast[1]
+end
+
+function Mount:Lend(player: any, move: any, seconds: number)
+	local here = at[player]
+	if here and move.studs then
+		here.lent = { studs = move.studs, till = ctx:Exact() + seconds }
+	end
+end
+
+-- Film goes back to where it was: only to a place where the server has seen her in the last seconds, and not all the time.
+local function rewound(player: any, here: any, args: any, now: number): boolean
+	local rule = Stuffs.ById[Mount:Stuff(player)].move
+	if rule.act ~= "rewind" or here.back and now - here.back < rule.rest - 1 then
+		return false
+	end
+	for _, was in here.past or {} do
+		if
+			now - was.t < rule.seconds + 1.5
+			and (was.x - args.x) ^ 2 + (was.z - args.z) ^ 2 < Config.SLACK ^ 2
+		then
+			here.back, here.past = now, nil
+			return true
+		end
+	end
 	return false
 end
 
-function Mount:Within(_x: number, _z: number, _reach: number): { any }
+local function walk(player: any, args: any): any
+	local here, busy = at[player], Mount:Busy(player)
+	if not here or (busy and busy ~= "dream") or Mount:Behind(player) then
+		return {}
+	end
+	local now = ctx:Exact()
+	-- A dream throws her about by itself (trampolines, wind).
+	local most = fastest(player, here) * (if busy then Config.HASTE * 2 else Config.HASTE)
+	-- What she may go fills up with time and holds a second and a half: a slow line is believed, a fast one is not.
+	here.room = math.min(here.room + most * (now - here.t), most * 1.5 + Config.SLACK)
+	here.t = now
+	local far = math.sqrt((args.x - here.x) ^ 2 + (args.z - here.z) ^ 2)
+	if far > here.room and rewound(player, here, args, now) then
+		far = 0
+	end
+	if far > here.room then
+		Mount:Put(player, here.x, here.y, here.z, "step", here.r)
+		here.room = 0 -- after Put, which gives some to whoever arrives: or every no would be worth sixty studs
+		return {}
+	end
+	here.room -= far
+	if Stuffs.ById[Mount:Stuff(player)].move.act == "rewind" then
+		here.past = here.past or {}
+		table.insert(here.past, { t = now, x = args.x, z = args.z })
+		if #here.past > 40 then
+			table.remove(here.past, 1)
+		end
+	end
+	local on = nil
+	if args.on then -- what she stands on may not be changed by others, so it must be under her
+		local look = Big:Look(args.on, player)
+		if look and look.x and (look.x - args.x) ^ 2 + (look.z - args.z) ^ 2 < 90 * 90 then
+			on = args.on
+		end
+	end
+	stand(player, args.x, args.y, args.z, args.r, on)
 	return {}
 end
 
-function Mount:Lead(_player: any): string?
+-- ─── What she rides ──────────────────────────────────────────────────────────────────
+
+local function refresh(player: any)
+	local riders, name = ctx:Global().riders, "u" .. player.UserId
+	local id = Friends:Lead(player)
+	local monster = id and Friends:Get(player, id)
+	local was = riders[name]
+	local now = nil
+	if monster then
+		now = {
+			user = player.UserId,
+			key = Friends:Key(player, id),
+			line = monster.line,
+			stuff = monster.stuff,
+			coat = monster.coat or false,
+			hat = monster.hat or false,
+			foot = was and was.foot or false,
+			behind = was and was.behind or false,
+		}
+	else
+		now = { user = player.UserId, foot = true, behind = was and was.behind or false }
+	end
+	riders[name] = now
+	ctx:DirtyGlobal("riders", name)
+	-- Another one goes in front: she takes over the size, and the lights of the first with it.
+	if was and was.key and was.key ~= now.key then
+		local last = shrunk[player]
+		local size = Big:Size(was.key)
+		if size > 0 then
+			Big:SetSize(player, was.key, 0)
+		elseif last and last.key == was.key and last.t == ctx:Exact() then
+			size = last.size -- friends has set her down in this very moment
+		end
+		if now.key then
+			for smaller = size, 1, -1 do
+				if Big:SetSize(player, now.key, smaller) then
+					break
+				end
+			end
+		end
+	end
+end
+
+local function near(a: any, b: any, reach: number): boolean
+	return Mount:Near(a, at[b].x, at[b].z, reach + Rules.SIZES[sizeOf(b) + 1].studs / 2)
+end
+
+local function climb(player: any, friend: any?): string?
+	local row, his = rider(player), friend and rider(friend)
+	if not friend or friend == player or not row or not his or not at[friend] or not at[player] then
+		return "Not just now."
+	elseif Mount:Busy(player) or Mount:Busy(friend) or his.behind or his.foot then
+		return "Not just now."
+	elseif sizeOf(friend) < 2 then
+		return "Your friend is too small for that."
+	elseif not near(player, friend, Config.CLIMB) then
+		return "Go closer."
+	end
+	local count = 0
+	for _, other in ctx:Global().riders do
+		if other.behind == friend.UserId then
+			count += 1
+		end
+		if other.behind == player.UserId then
+			return "Not just now." -- a tower of towers would never end
+		end
+	end
+	if count >= Config.SEATS[sizeOf(friend) + 1] then
+		return "There is no room left up there."
+	end
+	if row.key and Big:Size(row.key) > 0 then
+		Big:SetSize(player, row.key, 0) -- a kitten in her arms; the lights are free again
+	end
+	row.behind = friend.UserId
+	dirty(player)
 	return nil
 end
 
-function Mount:Stuff(_player: any): string
-	return "ink"
+function Mount.Init(context)
+	ctx = context
+	Big, Land, Friends = ctx:GetSystem("Big"), ctx:GetSystem("Land"), ctx:GetSystem("Friends")
+	ctx:Global().riders = {}
+	ctx.Net:Handle("Walk", walk)
+	ctx.Net:Handle("Foot", function(player, args)
+		local row = rider(player)
+		if not row or not row.key or Mount:Busy(player) or row.behind then
+			ctx:Fail("Not just now.")
+		end
+		if row.foot ~= args.on then
+			row.foot = args.on
+			dirty(player)
+		end
+		return {}
+	end)
+	ctx.Net:Handle("Climb", function(player, args)
+		local why = climb(player, ctx:PlayerByUserId(args.user))
+		if why then
+			ctx:Fail(why)
+		end
+		return {}
+	end)
+	ctx.Net:Handle("Off", function(player)
+		off(player)
+		return {}
+	end)
+	for _, topic in { "Friends.Team", "Friends.Joined" } do
+		ctx.Bus:Subscribe(topic, refresh)
+	end
+	-- Too far away, or somebody else stands on it. Only for what a player wishes; systems know what they do.
+	Big:RegisterBlock("mount", function(player, key, wish)
+		if not wish or key == Mount:Lead(player) then
+			return false
+		end
+		local look = Big:Look(key, player)
+		if look and look.x and not Mount:Near(player, look.x, look.z, Config.REACH) then
+			return true
+		end
+		for other, here in at do
+			if other ~= player and here.on == key then
+				return true
+			end
+		end
+		return false
+	end)
+	ctx.Bus:Subscribe("Big.Sized", function(_, sized)
+		local user = tonumber(string.match(sized.key, "^m_(%d+)_"))
+		local owner = user and ctx:PlayerByUserId(user)
+		if not owner or Mount:Lead(owner) ~= sized.key then
+			return
+		end
+		if at[owner] then
+			fastest(owner, at[owner])
+		end
+		if sized.size < sized.was then
+			shrunk[owner] = { key = sized.key, size = sized.was, t = ctx:Exact() }
+		end
+		if sized.size > 0 then
+			off(owner) -- she grew on her friend's back: up she goes and is on her own feet
+		end
+		if sized.size < 2 then
+			for _, other in ctx:Players() do
+				if Mount:Behind(other) == owner then
+					off(other)
+				end
+			end
+		end
+	end)
+	ctx:Every(0.5, function()
+		for player, here in at do
+			local session = ctx:Session(player)
+			if session then
+				if session.dip and session.dip.till <= ctx:Exact() then
+					session.dip = false
+					ctx:DirtySession(player, "dip")
+				end
+				-- A bath needs no button: whoever is in it is wet.
+				if here.y < Config.BATH and not Mount:Behind(player) then
+					for _, bath in Land:Spots(here.land, "bath") or {} do
+						local stuff = bath.stuff or bath.id
+						local inside = (bath.x - here.x) ^ 2 + (bath.z - here.z) ^ 2 < (bath.r or 14) ^ 2
+						if inside and Stuffs.ById[stuff] then -- a bath of nothing one can be made of only makes wet
+							local first = not session.dip or session.dip.stuff ~= stuff
+							session.dip = { stuff = stuff, till = ctx:Exact() + Stuffs.BATH }
+							ctx:DirtySession(player, "dip")
+							if first then
+								ctx.Bus:Publish("Dipped", player, { stuff = stuff })
+							end
+						end
+					end
+				end
+			end
+		end
+	end)
 end
 
-function Mount:Put(_player: any, _x: number, _y: number, _z: number, _why: string): () end
-
-function Mount:Take(_player: any, _why: string): boolean
-	return false
+function Mount.PlayerAdded(player)
+	local session = ctx:Session(player)
+	session.busy, session.dip = false, false
+	refresh(player)
+	if not at[player] then
+		local x, z = Config.START[1], Config.START[2]
+		Mount:Put(player, x, Land:Height(x, z), z, "start", 0)
+	end
 end
 
-function Mount:Give(_player: any, _why: string): () end
-
-function Mount:Busy(_player: any): string?
-	return nil
+function Mount.PlayerRemoving(player)
+	for _, other in ctx:Players() do
+		if other ~= player and Mount:Behind(other) == player then
+			off(other)
+		end
+	end
+	at[player], shrunk[player] = nil, nil
+	ctx:Global().riders["u" .. player.UserId] = nil
+	dirty(player)
 end
-
-function Mount.Init(_ctx) end
 
 return Mount

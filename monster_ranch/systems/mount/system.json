@@ -2,7 +2,7 @@
 	"id": "mount",
 	"name": "Mount",
 	"purpose": "You and your lead monster are one body in four sizes.",
-	"lane": "mount",
+	"lane": "body",
 	"milestone": "M1",
 	"moscow": "must",
 	"depends_on": [
@@ -11,24 +11,21 @@
 		"friends"
 	],
 	"api": [
-		"Mount:Where(player) -> any",
-		"Mount:Near(player, x, z, reach) -> boolean",
-		"Mount:Within(x, z, reach) -> { any }",
-		"Mount:Lead(player) -> string?",
-		"Mount:Stuff(player) -> string",
-		"Mount:Put(player, x, y, z, why) -> ()",
-		"Mount:Take(player, why) -> boolean",
-		"Mount:Give(player, why) -> ()",
-		"Mount:Busy(player) -> string?"
+		"server and client: see the headers of src/server/init.luau and src/client/init.luau",
+		"Motion, Solids (shared): the body as numbers, for bots and specs"
 	],
 	"events": [
 		"Topics Crossed, Dipped, Freed",
 		"Actions Walk, Foot, Climb, Off"
 	],
 	"extension_points": [
-		"content/Stuffs.luau move: how a stuff moves"
+		"content/Stuffs.luau move: how a stuff moves",
+		"Mount:World(world): another world under her feet",
+		"Mount:Carry / Mount:Stand: somebody else moves the bodies",
+		"Mount:Solid(id, recipe, cframe, scale, root): one more thing in the way",
+		"Mount:Floor(name, fn): ground for one player alone; Mount:Leash: a cord; Mount:Lender + server Lend: a move for some seconds"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 1.5,
 		"instances": 900,

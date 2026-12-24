@@ -1,35 +1,90 @@
 --[[
-	Big, client: the size ladder, and the picture of a size before the server has answered.
+	Big, client: the size of everything as one sees it, the ladder, the lights, touch and slide.
+
+	  Lights   the golden balls that circle, fly out and come home      Touch   the finger on a thing      Rim   the golden line
 
 	  Big:Size(key, natural?) -> size        Big:Free() -> lights      Big:Pool() -> lights
-	  Big:Wish(key, size)                    shown at once; taken back when the server says no
-	  Big:OnTap(name, fn(size) -> boolean)   who answers a tap on the ladder first, true = done (ring, while it fights)
-	  Cues  Sized (key, size | nil, was | nil)      Tapped (size)
-	Still to come: lights that circle, the golden rim, touch and slide.
+	  Big:Wish(key, size, natural?) -> boolean      shown at once; taken back when the server says no. false = no, at once
+	  Big:Tap(size)                                 a silhouette of the ladder, a key, the wheel
+	  Big:Lend(user, n) -> boolean                  lights of mine into a friend's hand
+	  Big:Refuse(name, fn(key, size) -> boolean)    true = not here, not now: only this side knows (mount: no room to grow)
+	  Big:OnTap(name, fn(size) -> boolean)          who answers a tap on the ladder first, true = done (ring, while it fights)
+	  Big:LendLadder({ Line, Size, Free, State, Wants }) -> back()     the ladder shows somebody else's sizes until back() (ring):
+	      Line, Size, Free, Wants = fn() -> value, State = fn(size) -> "now" | "can" | "no" | "chalk". All are read live.
+	  Big:RegisterThings(name, { Near = fn(x, z, reach) -> { thing }, Under = fn(origin, direction) -> thing | nil, studs,
+	                             Find = fn(key) -> thing | nil })
+	      what can be touched. thing = { key, natural, at = Vector3, tall, root = instance | fn() -> instance, nod = fn(how)?,
+	      purse = "home"?, rim = false? }: with a purse of its own only the server counts whether there are lights for it; rim =
+	      false: scenery, a finger may change it, but no golden line asks for it.
+	      Without this: an instance that a ray meets (CanQuery) with the attributes Body = key and Natural = size.
+	  Big:Lights()                                  the balls: :Fly, :Try, for whoever lets lights fly for another reason
+	  Cues  Sized (key, size | nil, was | nil)      Tapped (size)      Refused (key, size, why, lights that are missing)
 ]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local Live = require(ReplicatedStorage.Packages.Live)
+local Rules = require(ReplicatedStorage.Content.Big)
+local Lights = require(script.Lights)
+local Rim = require(script.Rim)
+local Touch = require(script.Touch)
+
+local SOON = 5 -- seconds before a loan ends in which the thing trembles
 
 local Big = { Name = "Big" }
 
 local ctx: any
 local known: { [string]: number } = {} -- what the server says
 local wished: { [string]: number } = {} -- what this player has just asked for
+local natures: { [string]: number } = {} -- of things somebody has asked about
+local sending: { [string]: boolean } = {}
 local shown: { [string]: number } = {} -- what the last cue said
 local taps: { [string]: (number) -> boolean } = {}
+local refusals: { [string]: (string, number) -> boolean } = {}
+local sources: { [string]: any } = {}
+local lights: any, rim: any, touch: any
+local mineOnce: { [string]: number } = {} -- things that have lights of mine, or had a moment ago
+local ladder = {
+	line = Live.Value("staticat"),
+	size = Live.Value(0),
+	cap = Live.Value(3),
+	free = Live.Value(0),
+	loans = Live.Value(0),
+	lent = Live.Value(false), -- a fight shows its own there (LendLadder)
+}
 
-function Big:Size(key: string, natural: number?): number
-	return wished[key] or known[key] or natural or 0
+local function told(key: string): number?
+	return ctx.Store:Get("session.Big.mine." .. key) or known[key]
 end
 
-function Big:Free(): number
-	return ctx.Store:Get("session.Big.free") or 0
+function Big:Size(key: string, natural: number?): number
+	if natural then
+		natures[key] = natural
+	end
+	return wished[key] or told(key) or natural or natures[key] or 0
 end
 
 function Big:Pool(): number
 	return ctx.Store:Get("session.Big.pool") or 1
 end
 
+-- With what I have just asked for already taken off: the ladder and the lights must not wait for the server.
+function Big:Free(): number
+	local free = ctx.Store:Get("session.Big.free") or 0
+	for key, size in wished do
+		if string.sub(key, 1, 2) ~= "h_" then -- the home pays for its own toys
+			free -= Rules.cost(size) - Rules.cost(told(key) or natures[key] or 0)
+		end
+	end
+	return free
+end
+
+function Big:Lights(): any
+	return lights
+end
+
 local function tell(key: string)
-	local size, was = wished[key] or known[key], shown[key]
+	local size, was = wished[key] or told(key), shown[key]
 	if size ~= was then
 		shown[key] = size
 		ctx.Cue:Publish("Sized", key, size, was)
@@ -40,20 +95,170 @@ function Big:OnTap(name: string, fn: (number) -> boolean)
 	taps[name] = fn
 end
 
-function Big:Wish(key: string, size: number)
-	wished[key] = size
-	tell(key)
-	local ok = ctx.Net:Request("Size", { key = key, size = size })
-	if wished[key] == size then
-		wished[key] = nil
-		if ok then
-			known[key] = size -- the state that says so is on its way
+function Big:Refuse(name: string, fn: (string, number) -> boolean)
+	refusals[name] = fn
+end
+
+-- ─── Things one can touch ────────────────────────────────────────────────────────────
+
+function Big:RegisterThings(name: string, source: any)
+	sources[name] = source
+end
+
+function Big:Near(x: number, z: number, reach: number): { any }
+	local list = {}
+	for _, source in sources do
+		for _, thing in source.Near(x, z, reach) do
+			table.insert(list, thing)
 		end
-		tell(key)
+	end
+	return list
+end
+
+function Big:Find(key: string): any
+	for _, source in sources do
+		local thing = source.Find(key)
+		if thing then
+			return thing
+		end
+	end
+	return nil
+end
+
+function Big:Root(thing: any): any
+	local root = thing.root
+	return if type(root) == "function" then root() else root
+end
+
+-- The thing under a ray, whoever made it.
+function Big:Under(origin: Vector3, direction: Vector3): any
+	local best, near = nil, 900
+	for _, source in sources do
+		local thing, far = source.Under(origin, direction)
+		if thing and far < near then
+			best, near = thing, far
+		end
+	end
+	local hit = Workspace:Raycast(origin, direction * near)
+	local instance: any = hit and hit.Instance
+	while instance and instance ~= Workspace do
+		local key = instance:GetAttribute("Body")
+		if key then
+			local at, size = instance:GetPivot().Position, hit.Instance.Size
+			return {
+				key = key,
+				natural = instance:GetAttribute("Natural") or 0,
+				at = at,
+				tall = size.Y,
+				root = instance,
+			}
+		end
+		instance = instance.Parent
+	end
+	return best
+end
+
+-- It answers: "hold", "tap", "no" to a finger; "soon": the lights in it go home in a moment, it trembles.
+function Big:Nod(thing: any, how: string)
+	if thing.nod then
+		thing.nod(how)
+	end
+	if how == "no" then
+		ctx.Stage.Sound:Play("size.no", { body = Big:Size(thing.key, thing.natural) })
 	end
 end
 
--- A silhouette of the ladder was touched.
+-- ─── Changing ────────────────────────────────────────────────────────────────────────
+
+local function refused(key: string, size: number, why: string?)
+	local thing = Big:Find(key)
+	local me = ctx.Player.UserId
+	local missing = Rules.cost(size) - Rules.cost(Big:Size(key))
+	local lacks = if thing and thing.purse then 0 else math.max(missing - Big:Free(), 0)
+	ctx.Cue:Publish("Refused", key, size, why, lacks)
+	if thing then
+		Big:Nod(thing, "no")
+		if missing > 0 and Big:Free() > 0 and not thing.purse then
+			lights:Try(me, thing.at, Big:Free()) -- they would like to, but they are too few
+		end
+	end
+end
+
+local function send(key: string)
+	sending[key] = true
+	while wished[key] do
+		local size = wished[key]
+		local ok, why = ctx.Net:Request("Size", { key = key, size = size })
+		if ok then
+			if wished[key] == size then
+				wished[key] = nil
+				if not ctx.Store:Get("session.Big.mine." .. key) then
+					known[key] = size -- the state that says so is on its way
+				end
+				tell(key)
+			end
+		elseif wished[key] == size or not ok then
+			wished[key] = nil
+			tell(key)
+			refused(key, size, why)
+		end
+	end
+	sending[key] = nil
+end
+
+function Big:Wish(key: string, size: number, natural: number?): boolean
+	local now = Big:Size(key, natural)
+	-- A thing nobody here has said the natural size of: only the server knows whether that is a change, and what it costs.
+	local sure = natures[key] ~= nil or told(key) ~= nil or string.sub(key, 1, 2) == "m_"
+	if sure and size == now and not wished[key] then
+		return true
+	end
+	for _, no in refusals do
+		if no(key, size) then
+			refused(key, size, "There is no room here.")
+			return false
+		end
+	end
+	-- What drinks from another purse (a thing at home, a worker) only the server can count.
+	local thing = Big:Find(key)
+	local other = string.sub(key, 1, 2) == "h_" or thing and thing.purse
+	if sure and not other and Rules.cost(size) - Rules.cost(now) > Big:Free() then
+		refused(key, size, "You need more Big for that.")
+		return false
+	end
+	wished[key] = size
+	tell(key)
+	-- One question at a time: a fast finger goes through three sizes, the server hears the last one.
+	if not sending[key] then
+		task.spawn(send, key)
+	end
+	return true
+end
+
+function Big:Lend(user: number, n: number): boolean
+	if Big:Free() < n then
+		ctx.Stage.Sound:Play("size.no", { body = 0 })
+		return false
+	end
+	local now = 0
+	lights:Fly({
+		from = ctx.Player.UserId,
+		to = user,
+		count = n,
+		each = function(count)
+			now += count
+			ctx.Stage.Sound:Play("light", { count = now })
+		end,
+	})
+	task.spawn(function()
+		if not ctx.Net:Request("Lend", { user = user, n = n }) then
+			lights:Fly({ from = user, to = ctx.Player.UserId, count = n }) -- his hands are full
+			ctx.Stage.Sound:Play("size.no", { body = 0 })
+		end
+	end)
+	return true
+end
+
 function Big:Tap(size: number)
 	ctx.Cue:Publish("Tapped", size)
 	for _, fn in taps do
@@ -63,42 +268,206 @@ function Big:Tap(size: number)
 	end
 	local Mount = ctx:Get("Mount")
 	local key = Mount and Mount:Lead()
-	if key then
-		Big:Wish(key, size)
+	if key and not Mount:Busy() then
+		if size > ladder.capNow then
+			refused(key, size, "It cannot be that big yet.")
+		else
+			Big:Wish(key, size)
+		end
+	end
+end
+ladder.capNow = 3
+
+function Big:LendLadder(show: any): () -> ()
+	ladder.lent(show)
+	return function()
+		if ladder.lent() == show then
+			ladder.lent(false)
+		end
+	end
+end
+
+-- What the ladder shows: whoever has it, or the ride.
+local function shows(name: string, own: any?): () -> any
+	return function()
+		local from = ladder.lent()
+		if from and from[name] then
+			return from[name]()
+		end
+		return own and own() or nil
+	end
+end
+
+-- ─── The lights of what has changed ──────────────────────────────────────────────────
+
+local function riderOf(key: string): number?
+	return tonumber(string.match(key, "^m_(%-?%d+)_"))
+end
+
+-- Whose lights are in it? Mine when I have asked or lent; else whoever stands nearest.
+local function giverOf(key: string, at: Vector3): number?
+	if wished[key] or mineOnce[key] then
+		return ctx.Player.UserId
+	end
+	local Mount = ctx:Get("Mount")
+	local best, near = nil, 150
+	for name in ctx.Store:Get("global.Big.hands") or {} do
+		local user = tonumber(string.sub(name, 2))
+		local seen = user and user ~= ctx.Player.UserId and Mount and Mount:Seen(user)
+		if seen and (seen.at - at).Magnitude < near then
+			best, near = user, (seen.at - at).Magnitude
+		end
+	end
+	return best
+end
+
+local function fly(key: string, size: number?, was: number?)
+	local natural = natures[key] or 0
+	local thing = Big:Find(key)
+	natural = if thing then thing.natural else natural
+	local n = Rules.cost(size or natural) - Rules.cost(was or natural)
+	if n == 0 then
+		return
+	end
+	local rider = riderOf(key)
+	local me = ctx.Player.UserId
+	local Sound = ctx.Stage.Sound
+	if rider and not thing then
+		-- into her chest, or out of it
+		if n > 0 then
+			lights:Fly({ from = rider, to = rider, count = n, inside = true })
+		else
+			lights:Fly({ from = rider, to = rider, count = -n, outside = true })
+		end
+		if rider == me then
+			Sound:Play("lights", { count = Big:Free(), was = Big:Free() + n })
+		end
+	elseif thing then
+		local user = giverOf(key, thing.at)
+		if not user then
+			return
+		end
+		local arrived = 0
+		local function each(count: number)
+			arrived += count
+			if user == me then
+				Sound:Play("light", { count = math.clamp(arrived, 1, 12) })
+			end
+		end
+		if n > 0 then
+			lights:Fly({ from = user, to = thing.at, count = n, tall = thing.tall, each = each })
+		else
+			lights:Fly({ from = thing.at, to = user, count = -n, tall = thing.tall, each = each })
+		end
 	end
 end
 
 function Big.Init(context)
 	ctx = context
-	ctx.Store:Watch("global.Big.sizes", function(sizes)
-		known = table.clone(sizes or {})
-		for key in known do
+	lights = Lights.new(ctx, function(user)
+		local Mount = ctx:Get("Mount")
+		return Mount and Mount.Seen and Mount:Seen(user) or nil
+	end)
+	rim = Rim.new(ctx)
+	ctx.Cue:Subscribe("Big.Sized", fly)
+	local function all(sizes: any)
+		for key in table.clone(sizes or {}) do
 			tell(key)
 		end
 		for key in table.clone(shown) do
 			tell(key)
 		end
+	end
+	ctx.Store:Watch("global.Big.sizes", function(sizes)
+		known = table.clone(sizes or {})
+		all(known)
+	end)
+	ctx.Store:Watch("session.Big.mine", all)
+	ctx.Store:Watch("session.Big.loans", function(loans)
+		local now = os.clock()
+		for _, loan in loans or {} do
+			if loan.key then
+				mineOnce[loan.key] = now + 100
+			end
+		end
+		for key, till in mineOnce do
+			if till < now then
+				mineOnce[key] = nil
+			end
+		end
+	end)
+	local others: { [string]: number } = {}
+	ctx.Store:Watch("global.Big.hands", function(hands)
+		for name in others do
+			if not hands or hands[name] == nil then
+				lights:Hand(tonumber(string.sub(name, 2)) :: any, nil)
+			end
+		end
+		others = table.clone(hands or {})
+		for name, count in others do
+			local user = tonumber(string.sub(name, 2))
+			if user and user ~= ctx.Player.UserId then
+				lights:Hand(user, count)
+			end
+		end
 	end)
 end
 
 function Big.Start()
+	touch = Touch.new(ctx, Big, rim)
+	ctx.Store:WhenReady(function()
+		ctx:OnStep(function(dt)
+			local Mount, Friends = ctx:Get("Mount"), ctx:Get("Friends")
+			local free = Big:Free()
+			lights:Hand(ctx.Player.UserId, math.max(free, 0))
+			lights:Step(dt)
+			touch:Step(dt)
+			rim:Step(dt)
+			local key = Mount and Mount:Lead()
+			local rider = key and ctx.Store:Get("global.Mount.riders.u" .. ctx.Player.UserId)
+			ladder.free(math.max(free, 0))
+			ladder.size(if key then Big:Size(key) else 0)
+			local lead = Friends and Friends.Team and Friends:Team()[1]
+			local cap = if ctx.Store:Get("session.Big.play") then 3 elseif lead then Friends:Holds(lead) else 3
+			ladder.capNow = cap
+			ladder.cap(cap)
+			if rider and rider.line then
+				ladder.line(rider.line)
+			end
+		end, { name = "Lights" })
+		-- The last seconds of a loan: one sees it coming, in the thing itself. No clock, no number.
+		ctx:OnStep(function()
+			for _, loan in ctx.Store:Get("session.Big.loans") or {} do
+				local left = loan.back and loan.back - ctx:Now()
+				local thing = left and left > 0 and left < SOON and loan.key and Big:Find(loan.key)
+				if thing then
+					if thing.nod then
+						thing.nod("soon", 1 - left / SOON)
+					end
+					ctx.Stage.Sound:Play("light", { count = math.ceil(left), volume = 0.25, at = thing.at })
+				end
+			end
+		end, { name = "Loans", hz = 2 })
+	end)
 	local Hud = ctx:Get("Hud")
 	if Hud then
-		Hud:Put("ladder", function()
-			local steps = {}
-			for size = 3, 0, -1 do
-				table.insert(
-					steps,
-					ctx.UI.Round({
-						Name = "Size" .. size,
-						Icon = "paw",
-						Do = function()
-							Big:Tap(size)
-						end,
-					})
-				)
-			end
-			return ctx.UI.Column({ Gap = 4, Children = steps })
+		Hud:Put("ladder", function(info)
+			return Hud.Kit.Ladder({
+				Line = shows("Line", ladder.line),
+				Size = shows("Size", ladder.size),
+				Cap = ladder.cap,
+				Free = shows("Free", ladder.free),
+				Wants = shows("Wants"),
+				State = function(size)
+					local from = ladder.lent()
+					return from and from.State and from.State(size) or nil
+				end,
+				Centre = info and info.centre,
+				Mirror = info and info.mirror,
+				Tap = function(size)
+					Big:Tap(size)
+				end,
+			})
 		end)
 	end
 end

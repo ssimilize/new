@@ -1,0 +1,108 @@
+--[[
+	Mount, numbers: how each size runs, jumps, falls and is seen. [1] = kitten .. [4] = hill. Studs and seconds.
+	Speeds and heights are content/Big; everything that only the feeling needs is here.
+]]
+
+return {
+	-- ── the way a body moves (shared/Motion) ──
+	FEEL = {
+		-- wide: radius as a share of the height; step: what it walks over; rush / stop: studs/s² to run up and to stand still;
+		-- turn: radians a second at full speed (three times that when slow); jump: start speed upwards; fall: how fast at most
+		{ wide = 0.3, step = 0.7, rush = 190, stop = 230, turn = 11, jump = 40, fall = 46, air = 0.8 },
+		{ wide = 0.27, step = 2.4, rush = 170, stop = 150, turn = 4.4, jump = 62, fall = 120, air = 0.55 },
+		{ wide = 0.27, step = 8, rush = 90, stop = 110, turn = 3, jump = 80, fall = 170, air = 0.45 },
+		{ wide = 0.24, step = 30, rush = 75, stop = 90, turn = 1.9, jump = 140, fall = 240, air = 0.45 },
+	},
+	GRAVITY = 140,
+	CUT = 2.1, -- so much heavier while the jump is not held on the way up: a tap is a hop
+	DROP = 1.25, -- and on the way down
+	DIVE = 45, -- studs/s² that whoever glides gets faster by
+	SAIL = 0.35, -- the same for whoever glides: she lies on the air first and sinks then, so it helps over a brook too
+	SLAM = 0.75, -- growing in the air: this share of the greatest fall at once
+	FLING = 58, -- shrinking what one stands on, or oneself on a thing: studs/s upwards for every size
+	OVER = 0.9, -- seconds in which too much speed fades on the ground (a horse that becomes a kitten is a rocket)
+	OVER_AIR = 6,
+	GROW = 0.16, -- seconds until a body fills its new size for walls and floors (the eye sees a spring, Critter:Pop)
+	SEAT = 0.9, -- where the rider sits, share of the height: in the air he stays there when the body changes
+	COYOTE = 0.13, -- still jumps so long after an edge
+	BUFFER = 0.16, -- and a press so long before the ground counts
+	SOLID = 0.42, -- a thing taller than this share of the body is a wall and a floor, a smaller one is stepped over
+	FLOAT = 0.55, -- how deep one swims, share of the height
+	WADE = 0.45, -- how much of the speed deep water takes
+	TOP = 170, -- nobody flies up faster than this
+	-- what throws a body back up when it lands on it; the share of the fall, and at least so much of the own jump
+	BOUNCE = {
+		["toon/decor_bouncer"] = { 0.85, 1.35 },
+		["toon/decor_bouncer_cap"] = { 0.85, 1.35 },
+		["toon/hat_mushroom"] = { 0.85, 1.35 },
+		["toon/bale"] = { 0.5, 0.75 },
+		["dream/cushion"] = { 0.85, 2, true }, -- every time, also without the jump held
+	},
+	-- how far a landing of each size is felt, studs
+	STAMP = { 5, 18, 60, 170 },
+	-- the lands end here; whatever is further out is a dream or a room
+	EDGE = 2400,
+	-- what bends under a heavy body and throws it when it gets lighter: words in the name of a thing
+	SPRINGY = {
+		"bouncer",
+		"hat_mushroom",
+		"leaf",
+		"lily",
+		"sunflower",
+		"plank",
+		"tree",
+		"balloon",
+		"cloud",
+		"bolster",
+		"jelly",
+	},
+	-- decks: one lands on them and jumps up through them from below, and their rim is no wall: the leaves of the beanstalk, clouds
+	DECK = { "toon/leaf", "puffy", "cloud" },
+	-- nobody bumps into these: grass and the like bends (client Toys)
+	SOFT = {
+		"flowers",
+		"daisies",
+		"tuft",
+		"grass",
+		"leaves",
+		"confetti",
+		"steps",
+		"plaza",
+		"mown",
+		"field",
+		"lily",
+		"rainbow",
+		"pond",
+	},
+
+	-- ── what the server lets through ──
+	HASTE = 1.5, -- times the fastest speed of the last seconds
+	SLACK = 30, -- studs a slow line may bring at once
+	SEND = 0.2, -- seconds between two places she tells the server
+	REACH = 60, -- studs from which a light reaches a thing, beside half the body
+	CLIMB = 14, -- studs between two bodies for climbing up
+	SEATS = { 0, 0, 2, 8 }, -- friends behind on each size
+	BATH = 1.5, -- as low as this one is in the water of a bath
+	START = { 0, 60 }, -- where one stands before any system has a better idea
+	FOOT = { studs = 5.2, speed = 24 }, -- without a monster, or down from it
+
+	-- ── the eye ──
+	EYE = {
+		-- far: behind her; up: how high over her feet it looks at, share of the height; pitch: degrees from above; fov;
+		-- lag: seconds it takes to follow; rush: degrees wider at full speed
+		{ far = 7.5, up = 0.95, pitch = 13, fov = 68, lag = 0.07, rush = 9 },
+		{ far = 23, up = 1.05, pitch = 15, fov = 64, lag = 0.09, rush = 12 },
+		{ far = 62, up = 0.95, pitch = 17, fov = 60, lag = 0.14, rush = 6 },
+		{ far = 165, up = 0.9, pitch = 16, fov = 58, lag = 0.2, rush = 5 },
+	},
+	-- A hill that runs is seen from behind her ears: so far back, so far over them (studs at this height of the body), and the
+	-- picture has both ears in its lowest third. Standing still, turning round or a finger take the eye out to EYE[4] again.
+	NEAR = { tall = 96, back = 50, over = 27, pitch = 14, fov = 62 },
+	REST = 1.5, -- seconds of standing still until then
+	LIFTS = { 0, 14, 28, 42 }, -- degrees the eye may rise to look over what is in its way
+	SEE = 0.15, -- seconds until a thing in the way is seen through
+	GLASS = 0.82, -- and how much
+	BEHIND = 2.2, -- how fast the picture comes round behind her, a second
+	LEAN = { 0.05, 0.085, 0.07, 0.05 }, -- into the curve, for each radian a second at full speed
+	CHANGE = 0.35, -- seconds of a pop, for body and eye
+}

@@ -15,7 +15,9 @@ return function(T, _Content)
 		},
 		Cues = {
 			"Sized", -- key, size | nil, was | nil: nil = its natural size
+			"Refused", -- key, size, why, lacks: it cannot be that size here and now; lacks = so many lights too few, 0 = another reason
 			"Tapped", -- size: a silhouette of the ladder, in the same frame
+			"Held", -- key | false, at, tall, want: a finger has this thing by the light; want = 0..1 of the way to the next size
 		},
 		State = { session = true, global = true },
 	}

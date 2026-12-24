@@ -4,7 +4,8 @@
 	has a size has one of four, 0 to 3.
 
 		Big.SIZES[size + 1]     the row of a size            Big.cost(size) -> lights
-		Big.sizeOf(lights)      the largest size they fill   Big.pool(grants) -> a player's own lights
+		Big.sizeOf(lights)      the largest size they fill   Big.pool(grants) -> a player's own lights, 12 at most
+		Big.over(grants) -> what was granted beyond those: it burns at home
 		Big.holds(memories, start?) -> the largest size a monster with so many memories can have
 		Big.clash(a, b)         1 when a wins, -1 when b wins, 0 at the same size
 
@@ -37,7 +38,8 @@ Big.BACK = 90 -- seconds until borrowed lights fly home
 Big.HILLS = 1 -- own monsters as big as a hill at the same time
 Big.MOST = 12
 Big.START = 1
--- What makes the own pool grow, each once and for ever: the first new friend, then the Hill of each land (its id).
+-- What makes the own pool grow, each once and for ever: the first new friend, then the Hill of each land (its id), and what one
+-- does at home and with others: steps of the home, pages of the book, champions of the lands.
 Big.GRANTS = {
 	friend = 2,
 	toon = 1,
@@ -49,6 +51,15 @@ Big.GRANTS = {
 	film = 1,
 	fluff = 1,
 	moon = 1,
+	step_3 = 1,
+	step_7 = 1,
+	step_9 = 1,
+	pages_25 = 1,
+	pages_50 = 1,
+	pages_75 = 1,
+	champions_9 = 1,
+	champions_18 = 1,
+	champions_27 = 1,
 } :: { [string]: number }
 Big.MEMORIES = { 3, 8, 20 } -- so many different memories and it can be a horse, a house, a hill
 Big.CUPS = { small = 3, great = 8 }
@@ -66,14 +77,22 @@ function Big.sizeOf(lights: number): number
 	return 0
 end
 
-function Big.pool(grants: { [string]: boolean }): number
+local function granted(grants: { [string]: boolean }): number
 	local sum = Big.START
 	for reason, lights in Big.GRANTS do
 		if grants[reason] then
 			sum += lights
 		end
 	end
-	return math.min(sum, Big.MOST)
+	return sum
+end
+
+function Big.pool(grants: { [string]: boolean }): number
+	return math.min(granted(grants), Big.MOST)
+end
+
+function Big.over(grants: { [string]: boolean }): number
+	return math.max(granted(grants) - Big.MOST, 0)
 end
 
 function Big.holds(memories: number, start: number?): number

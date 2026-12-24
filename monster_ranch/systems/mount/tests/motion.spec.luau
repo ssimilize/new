@@ -1,0 +1,634 @@
+-- The body as numbers: how it runs, jumps, changes and never gets stuck. No server, no client: milliseconds.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Motion, Solids = t.Shared("Mount", "Motion"), t.Shared("Mount", "Solids")
+	local Shapes, Config = t.Shared("Mount", "Shapes"), t.Shared("Mount", "Config")
+	local Rules, Rng = t.Content("Big"), t.Package("Rng")
+
+	local DT = 1 / 60
+	local GO, STAY = { x = 0, z = -1, hold = false }, { x = 0, z = 0, hold = false }
+
+	-- A flat meadow with things on it: { recipe, x, z, scale?, yaw? }
+	local function meadow(things: { any }): (any, any)
+		local solids = Solids.new()
+		for i, row in things do
+			solids:Set("t" .. i, row[1], row[2], 0, row[3], row[5] or 0, row[4] or 1, {})
+		end
+		return {
+			ground = function()
+				return 0
+			end,
+			floor = function(...)
+				return solids:Floor(...)
+			end,
+			push = function(...)
+				return solids:Push(...)
+			end,
+			roof = function(...)
+				return solids:Roof(...)
+			end,
+		},
+			solids
+	end
+
+	local function run(me, world, input, seconds: number, each: ((any, any) -> any)?): number
+		for i = 1, math.floor(seconds / DT + 0.5) do
+			local did = Motion.step(me, input, DT, world)
+			if each and each(me, did) then
+				return i * DT
+			end
+		end
+		return seconds
+	end
+	local function jump(me, world, hold: boolean?)
+		Motion.step(me, { x = 0, z = 0, press = true, hold = hold ~= false }, DT, world)
+	end
+
+	describe("Motion", function()
+		it(
+			"on a cord she gets no further than it reaches, on the ground and in the air, and swings along",
+			function()
+				local world = meadow({})
+				local cord = { x = 0, z = 0, far = 24 }
+				for size = 0, 1 do
+					local me = Motion.new(0, 0, 0, 0, size)
+					local input = { x = 0.6, z = -0.8, hold = true }
+					local most, round = 0, 0
+					for i = 1, 240 do
+						input.press = i % 50 == 10
+						Motion.step(me, input, DT, world)
+						Motion.leash(me, cord)
+						most = math.max(most, math.sqrt(me.x * me.x + me.z * me.z))
+						if i > 120 then -- then she only runs sideways: along the cord, not on the spot
+							input.x, input.z = -me.z / cord.far, me.x / cord.far
+							round += Motion.speed(me) * DT
+						end
+					end
+					expect(most < cord.far + 0.01).toBe(true)
+					expect(round > 20).toBe(true)
+				end
+			end
+		)
+
+		it("answers in the first frame, and each size is another animal", function()
+			local world = meadow({})
+			for size = 0, 3 do
+				local me = Motion.new(0, 0, 0, 0, size)
+				Motion.step(me, GO, DT, world)
+				expect(me.z < 0).toBe(true)
+				run(me, world, GO, 2)
+				expect(math.abs(Motion.speed(me) - Rules.SIZES[size + 1].speed) < 0.5).toBe(true)
+				jump(me, world)
+				expect(me.vy > 0).toBe(true)
+				run(me, world, { x = 0, z = 0, hold = true }, 4, function(now)
+					return not now.air
+				end)
+				-- half the own height at least; a kitten more than twice its own
+				expect(me.peak > Rules.SIZES[size + 1].studs * (if size == 0 then 2 else 0.6)).toBe(true)
+				expect(me.y).toBe(0)
+			end
+		end)
+
+		it("keeps its speed when it changes: a horse that becomes a kitten is a rocket", function()
+			local world = meadow({})
+			local me = Motion.new(0, 0, 0, 0, 1)
+			run(me, world, GO, 2)
+			Motion.resize(me, 0)
+			run(me, world, GO, 0.3)
+			expect(Motion.speed(me) > 40).toBe(true)
+			run(me, world, GO, 4)
+			expect(math.abs(Motion.speed(me) - 20) < 1).toBe(true)
+		end)
+
+		it("grows in the air and comes down with a slam, shrinks in the air and is high up", function()
+			local world = meadow({})
+			local me = Motion.new(0, 60, 0, 0, 0)
+			me.air = true
+			run(me, world, STAY, 0.1)
+			Motion.resize(me, 2)
+			local force, slam
+			local long = run(me, world, STAY, 2, function(_, did)
+				for _, what in did do
+					if what[1] == "land" then
+						force, slam = what[2], what[4]
+						return true
+					end
+				end
+				return false
+			end)
+			expect(slam).toBe(true)
+			expect(force > 0.8).toBe(true)
+			expect(long < 0.5).toBe(true)
+
+			me = Motion.new(0, 0, 0, 0, 3)
+			jump(me, world)
+			run(me, world, { x = 0, z = 0, hold = true }, 3, function(now)
+				return now.vy <= 0
+			end)
+			Motion.resize(me, 0)
+			run(me, world, STAY, 0.5)
+			expect(me.y > 110).toBe(true)
+		end)
+
+		it("who gets light on a thing that bends is thrown, further the more she has lost", function()
+			local world = meadow({ { "toon/decor_bouncer", 0, 0, 4 } })
+			local function high(from: number, to: number): number
+				local me = Motion.new(0, 30, 0, 0, from)
+				me.air = true
+				-- a hill or a house does not stand on it, so a horse is the heaviest one here
+				run(me, world, STAY, 6, function(now)
+					return not now.air
+				end)
+				expect(me.on ~= nil).toBe(true)
+				expect(Motion.resize(me, to)).toBe(true)
+				run(me, world, STAY, 3, function(now)
+					return now.vy <= 0
+				end)
+				return me.peak
+			end
+			expect(high(1, 0) > 20).toBe(true)
+			-- on plain ground nothing throws her
+			local me = Motion.new(100, 0, 0, 0, 1)
+			run(me, world, STAY, 0.1)
+			expect(Motion.resize(me, 0)).toBe(false)
+			expect(me.air).toBe(false)
+		end)
+
+		it("a heavy friend comes down beside her, and she hops; a light one does nothing", function()
+			local me = Motion.new(0, 0, 0, 0, 0)
+			expect(Motion.shaken(me, 0, 1, 1)).toBe(false)
+			expect(Motion.shaken(me, 3, 200, 1)).toBe(false)
+			expect(Motion.shaken(me, 3, 40, 1)).toBe(true)
+			expect(me.air and me.vy > 30).toBe(true)
+			expect(Motion.shaken(me, 3, 40, 1)).toBe(false) -- in the air one feels nothing of it
+		end)
+
+		it("a room under the land is dry: its floor carries her at -240", function()
+			local world = meadow({})
+			world.inside = true
+			world.ground = function()
+				return -1e4
+			end
+			world.floor = function(_, _, top)
+				return if top >= -240 then -240 else nil, nil
+			end
+			local me = Motion.new(0, -236, 0, 0, 0)
+			me.air = true
+			run(me, world, STAY, 1)
+			expect(me.y).toBe(-240)
+			expect(me.swim).toBe(0)
+			expect(me.air).toBe(false)
+		end)
+
+		it(
+			"water stands as high as the land says: when it goes away she walks on the ground of the bay",
+			function()
+				local world = meadow({})
+				local tide = 0
+				world.ground = function()
+					return -6
+				end
+				world.water = function()
+					return tide
+				end
+				for size = 0, 3 do
+					local me = Motion.new(0, 0, 0, 0, size)
+					tide = 0
+					run(me, world, GO, 1)
+					expect(me.swim > 0.1).toBe(true)
+					expect(me.y >= -6 and me.y < 0).toBe(true)
+					tide = -6
+					run(me, world, GO, 2)
+					expect(me.swim).toBe(0)
+					expect(math.abs(me.y + 6) < 0.01).toBe(true)
+				end
+			end
+		)
+
+		it(
+			"jumps up through a leaf and lands on it; under a table her head stops her, and she is not pushed aside",
+			function()
+				local world, solids = meadow({ { "toon/leaf", 0, -10, 1 } })
+				local leaf = solids:Get("t1")
+				solids:Set("t1", "toon/leaf", 0, 6, -10, 0, 1, {})
+				local top = solids:Floor(0, -10, 100, 2)
+				local me = Motion.new(0, 0, -10, 0, 1)
+				local x, z = me.x, me.z
+				Motion.fling(me, 90)
+				run(me, world, STAY, 5)
+				expect(leaf ~= nil and top > 6).toBe(true)
+				expect({ math.floor(me.x + 0.5), math.floor(me.z + 0.5) }).toEqual({ x, z })
+				expect(math.abs(me.y - top) < 0.01).toBe(true)
+				-- a roof of a thing that is no leaf
+				local under = meadow({})
+				under.roof = function()
+					return 10
+				end
+				under.push = function(px: number, pz: number, _, _, high: number)
+					if high > 10 then
+						return px + 9, pz, { id = "table", recipe = "table" }, 9
+					end
+					return px, pz, nil, 0
+				end
+				me = Motion.new(0, 0, 0, 0, 0)
+				run(me, under, { x = 0, z = 0, press = true, hold = true }, 2)
+				expect(math.abs(me.x) < 0.01).toBe(true)
+			end
+		)
+
+		it("along a wall the thumb wins: she never goes on sliding the wrong way", function()
+			-- an endless wall at z -10; she comes along it to the right and wants a little to the left, mostly into it
+			local world = meadow({})
+			world.push = function(x: number, z: number, r: number): (number, number, any, number)
+				local far = -10 + r - z
+				if far > 0 then
+					return x, -10 + r, { id = "wall", recipe = "wall" }, far
+				end
+				return x, z, nil, 0
+			end
+			for size = 0, 3 do
+				for _, degrees in { 60, 85 } do
+					local r = Config.FEEL[size + 1].wide * Rules.SIZES[size + 1].studs
+					local me = Motion.new(0, 0, -10 + r, 0, size)
+					me.vx = Rules.SIZES[size + 1].speed
+					local off = math.rad(degrees)
+					run(me, world, { x = -math.cos(off), z = -math.sin(off), hold = false }, 3)
+					expect(me.vx < 0).toBe(true)
+					expect(math.abs(me.z - (-10 + r)) < 0.01).toBe(true)
+				end
+			end
+			-- and away from it she goes at once
+			local me = Motion.new(0, 0, -9, 0, 0)
+			run(me, world, GO, 1)
+			run(me, world, { x = 0, z = 1, hold = false }, 1)
+			expect(me.z > 0).toBe(true)
+		end)
+
+		it("bounces on a mushroom, higher with the jump held", function()
+			local world = meadow({ { "toon/decor_bouncer", 0, 0 } })
+			local function high(hold: boolean): number
+				local me = Motion.new(0, 9, 0, 0, 0)
+				me.air = true
+				local bounced = false
+				run(me, world, { x = 0, z = 0, hold = hold }, 2, function(_, did)
+					for _, what in did do
+						bounced = bounced or what[1] == "bounce"
+					end
+					return bounced
+				end)
+				expect(bounced).toBe(true)
+				run(me, world, { x = 0, z = 0, hold = hold }, 2, function(now)
+					return now.vy <= 0
+				end)
+				return me.y
+			end
+			local low, far = high(false), high(true)
+			expect(low > 6).toBe(true)
+			expect(far > low + 2).toBe(true)
+		end)
+	end)
+
+	-- Each of the nine, as the page of the stuffs says it.
+	describe("Laws", function()
+		local Stuffs = t.Content("Stuffs")
+		local function of(stuff: string, x: number, y: number, z: number, size: number): any
+			local me = Motion.new(x, y, z, 0, size)
+			me.law = Stuffs.ById[stuff].move
+			return me
+		end
+		-- A high plain that ends at z 0; far below it goes on.
+		local function edge(): any
+			local world = meadow({})
+			world.ground = function(_, z)
+				return if z > 0 then 60 else 0
+			end
+			return world
+		end
+		local function names(did: { any }, into: { [string]: boolean })
+			for _, what in did do
+				into[what[1]] = true
+			end
+			return false
+		end
+
+		it("ink runs on over an edge for two seconds, then looks down", function()
+			local world, seen = edge(), {}
+			local me = of("ink", 0, 60, 30, 1)
+			run(me, world, GO, 1.6, function(_, did)
+				return names(did, seen)
+			end)
+			expect(seen.runs).toBe(true)
+			expect(me.y).toBe(60)
+			expect(me.z < -20).toBe(true)
+			run(me, world, GO, 3, function(_, did)
+				return names(did, seen)
+			end)
+			expect(seen.looks).toBe(true)
+			expect(me.y).toBe(0)
+			-- who stops on the air has noticed
+			me = of("ink", 0, 60, 30, 1)
+			run(me, world, GO, 1)
+			run(me, world, STAY, 1)
+			expect(me.y < 30).toBe(true)
+			-- moon does not do that
+			me = of("moon", 0, 60, 30, 1)
+			run(me, world, GO, 1)
+			expect(me.y < 59).toBe(true)
+		end)
+
+		it("jelly comes back up, more with the jump held, and lies still in the end", function()
+			local world = meadow({})
+			local function second(hold: boolean): number
+				local me = of("jelly", 0, 50, 0, 1)
+				me.air = true
+				local input = { x = 0, z = 0, hold = hold }
+				run(me, world, input, 3, function(now)
+					return now.vy > 0
+				end)
+				run(me, world, input, 3, function(now)
+					return now.vy <= 0
+				end)
+				return me.y
+			end
+			local low, high = second(false), second(true)
+			expect(low > 5).toBe(true)
+			expect(high > low * 1.7).toBe(true)
+			local me = of("jelly", 0, 50, 0, 1)
+			me.air = true
+			run(me, world, STAY, 8)
+			expect(me.air).toBe(false)
+		end)
+
+		it("clay goes flat through a gap where nobody else gets through", function()
+			local row = { { "toon/cottage", -13, -30 }, { "toon/cottage", 13, -30 } }
+			local world, solids = meadow(row)
+			local other = of("ink", 0, 0, 0, 1)
+			-- as wide a gap as is left between two houses that nearly touch
+			local x, z = 0, -30
+			local _, _, blocked = solids:Push(x, z, Config.FEEL[2].wide * 8, 3, 7, 8)
+			if blocked then
+				run(other, world, GO, 2)
+				expect(other.z > -30).toBe(true)
+			end
+			local me = of("clay", 0, 0, 0, 1)
+			local flat = false
+			run(me, world, GO, 2, function(now)
+				flat = flat or now.flat > 0.5
+				return false
+			end)
+			expect(me.z < -45).toBe(true)
+			expect(flat or not blocked).toBe(true)
+			expect(me.flat < 0.01).toBe(true)
+		end)
+
+		it("plush walks up a wall and over its top", function()
+			local world, solids = meadow({ { "toon/cottage", 0, -40 } })
+			local me, seen = of("plush", 0, 0, 0, 0), {}
+			run(me, world, GO, 4, function(_, did)
+				return names(did, seen)
+			end)
+			expect(seen.climbs).toBe(true)
+			local top = solids:Floor(0, -40, 100, 2)
+			expect(me.peak > top * 0.5 or me.y > top * 0.5 or me.z < -50).toBe(true)
+			local ink = of("ink", 0, 0, 0, 0)
+			run(ink, world, GO, 4)
+			expect(ink.peak < 5).toBe(true)
+		end)
+
+		it("plush gets over the top in every size: nobody hangs under the edge for ever", function()
+			-- a long wall of the dreams, 5 thick and 30 high (the hill has one of 120)
+			for size = 0, 3 do
+				local top = if size == 3 then 120 else 30
+				local world = {
+					ground = function(_, z)
+						return if z < -20 and z > -25 then top else 0
+					end,
+					floor = function()
+						return nil
+					end,
+					push = function(x, z, r, low)
+						if top > low and z - r < -20 and z + r > -25 then
+							return x, -20 + r, true, 1
+						end
+						return x, z, nil, 0
+					end,
+					roof = function()
+						return math.huge
+					end,
+				}
+				local me = of("plush", 0, 0, 10, size)
+				local over = false
+				run(me, world, GO, 14, function(now)
+					over = over or now.z < -20 and now.y >= top
+					return over
+				end)
+				expect({ size, over }).toEqual({ size, true })
+			end
+		end)
+
+		it(
+			"size is the elevator of whoever glides: big floats, small dives and gets fast, nobody slams",
+			function()
+				local world = meadow({})
+				local me = of("foil", 0, 900, 0, 0)
+				me.air = true
+				local GLIDE = { x = 0, z = -1, hold = true }
+				run(me, world, GLIDE, 2.5)
+				expect(me.glides).toBe(true)
+				expect({ me.vy < -40, Motion.speed(me) > 55 }).toEqual({ true, true })
+				Motion.resize(me, 3)
+				expect(me.slam).toBe(false)
+				run(me, world, GLIDE, 1)
+				expect({ me.glides, me.vy > -16 }).toEqual({ true, true })
+				local high = me.y
+				run(me, world, GLIDE, 4)
+				expect(math.abs(high - me.y - 56) < 4).toBe(true)
+				Motion.resize(me, 1)
+				run(me, world, GLIDE, 1)
+				expect(math.abs(me.vy + 30) < 2).toBe(true)
+				-- who lets go of the sail and grows comes down like everybody else
+				run(me, world, GO, 0.1)
+				Motion.resize(me, 2)
+				expect(me.slam).toBe(true)
+			end
+		)
+
+		it("foil helps over a brook too: a horse jumps clearly further with it", function()
+			local world = meadow({})
+			local function far(stuff: string): number
+				local me = of(stuff, 0, 0, 0, 1)
+				run(me, world, GO, 2)
+				local from = me.z
+				Motion.step(me, { x = 0, z = -1, press = true, hold = true }, DT, world)
+				run(me, world, { x = 0, z = -1, hold = true }, 6, function(now)
+					return not now.air
+				end)
+				return from - me.z
+			end
+			expect(far("foil") > far("clay") + 9).toBe(true)
+		end)
+
+		it("foil sinks slowly while the jump is held, and goes far", function()
+			local world = edge()
+			local function far(stuff: string): number
+				local me = of(stuff, 0, 60, 4, 1)
+				jump(me, world)
+				run(me, world, { x = 0, z = -1, hold = true }, 12, function(now)
+					return not now.air and now.y == 0
+				end)
+				return -me.z
+			end
+			expect(far("foil") > far("plush") + 25).toBe(true)
+		end)
+
+		it("paint is fast on its own trail only, moon jumps three times as high", function()
+			local world = meadow({})
+			world.trail = function(_, z)
+				return z > -100
+			end
+			local me = of("paint", 0, 0, 0, 0)
+			run(me, world, GO, 1)
+			expect(Motion.speed(me) > 40).toBe(true)
+			run(me, world, GO, 6)
+			expect(Motion.speed(me) < 21).toBe(true)
+			local function high(stuff: string): number
+				local one = of(stuff, 0, 0, 0, 1)
+				jump(one, world)
+				run(one, world, { x = 0, z = 0, hold = true }, 4, function(now)
+					return now.vy <= 0
+				end)
+				return one.y
+			end
+			local share = high("moon") / high("plush")
+			expect(share > 2.7 and share < 3.3).toBe(true)
+		end)
+	end)
+
+	describe("Solids", function()
+		it("a house is a wall for a horse, a floor for who falls on it, and nothing for a hill", function()
+			local world, solids = meadow({ { "toon/cottage", 0, -40, 1.1 } })
+			local me = Motion.new(0, 0, 0, 0, 1)
+			run(me, world, GO, 1.5)
+			expect(me.z > -40).toBe(true) -- it stands before the door, or slid past it
+			local top = solids:Floor(0, -40, 100, 8)
+			expect(top > 20).toBe(true)
+			me = Motion.new(0, 60, -40, 0, 1)
+			me.air = true
+			run(me, world, STAY, 1.5)
+			expect(me.y > 15).toBe(true)
+			me = Motion.new(0, 0, 0, 0, 3)
+			run(me, world, GO, 3)
+			expect(me.z < -90).toBe(true)
+			expect(math.abs(me.x) < 0.01).toBe(true)
+		end)
+
+		it("a bale is a wall for a kitten and nothing for a house", function()
+			local world = meadow({ { "toon/bale", 0, -14, 0.7 } })
+			local kitten = Motion.new(0, 0, 0, 0, 0)
+			run(kitten, world, GO, 1.5)
+			expect(kitten.z > -14).toBe(true)
+			local house = Motion.new(0, 0, 30, 0, 2)
+			run(house, world, GO, 2)
+			expect(house.z < -20).toBe(true)
+			expect(house.y).toBe(0)
+		end)
+
+		it("never leaves anybody in a wall: a thousand changes among houses, trees and bales", function()
+			local rng = Rng.new(11)
+			local names, things = {}, {}
+			for _, name in
+				{
+					"toon/cottage",
+					"toon/decor_tree",
+					"toon/bale",
+					"toon/decor_bouncer",
+					"toon/sunflower",
+					"toon/mill",
+				}
+			do
+				if Shapes[name] then
+					table.insert(names, name)
+				end
+			end
+			expect(#names >= 4).toBe(true)
+			for i = 1, 60 do
+				things[i] = {
+					names[rng:Int(1, #names)],
+					rng:Float(-160, 160),
+					rng:Float(-160, 160),
+					rng:Float(0.5, 1.6),
+					rng:Float(0, 6),
+				}
+			end
+			local world, solids = meadow(things)
+			local me = Motion.new(0, 0, 0, 0, 0)
+			local said, stuck = 0, 0
+			for _ = 1, 1000 do
+				local size = rng:Int(0, 3)
+				if size ~= me.size then
+					local x, z = Motion.room(me, size, world)
+					if size < me.size then
+						Motion.resize(me, size)
+					elseif x and z then
+						if not me.air then
+							me.x, me.z = x, z
+						end
+						Motion.resize(me, size)
+					else
+						said += 1
+					end
+				end
+				local a = rng:Float(0, 6.283)
+				local way =
+					{ x = math.sin(a), z = math.cos(a), hold = rng:Chance(0.5), press = rng:Chance(0.3) }
+				run(me, world, way, rng:Float(0.1, 0.5))
+				if me.x ~= me.x or me.y < -0.01 then
+					error("lost")
+				end
+				if math.abs(me.x) > 170 or math.abs(me.z) > 170 then
+					me.x, me.z, me.vx, me.vz = 0, 0, 0, 0
+					me.y, me.air = 0, false
+					run(me, world, STAY, 0.5)
+				end
+				-- Standing in something? Then she can still walk away from there.
+				local r = Config.FEEL[me.size + 1].wide * me.tall
+				local _, _, _, deep = solids:Push(
+					me.x,
+					me.z,
+					r,
+					me.y + Config.FEEL[me.size + 1].step,
+					me.y + me.tall * 0.9,
+					me.tall
+				)
+				if deep > r * 0.5 then
+					local x, z, best = me.x, me.z, 0
+					for i = 0, 7 do
+						local try = table.clone(me)
+						run(
+							try,
+							world,
+							{ x = math.sin(i * 0.785), z = math.cos(i * 0.785), hold = false },
+							0.5
+						)
+						best = math.max(best, math.abs(try.x - x) + math.abs(try.z - z))
+					end
+					if best < r * 0.5 then
+						stuck += 1
+					end
+				end
+			end
+			expect(stuck).toBe(0)
+			expect(said < 300).toBe(true)
+		end)
+
+		it("a finger meets the thing in front, not the one behind", function()
+			local _, solids = meadow({ { "toon/bale", 0, -20 }, { "toon/cottage", 0, -60 } })
+			local thing, far = solids:Hit(0, 6, 20, 0, 0, -1, 500)
+			expect(thing.id).toBe("t1")
+			expect(far > 25 and far < 45).toBe(true)
+			expect(solids:Hit(0, 6, 20, 0, 0, 1, 500)).toBe(nil)
+			solids:Drop("t1")
+			expect(solids:Hit(0, 6, 20, 0, 0, -1, 500).id).toBe("t2")
+		end)
+	end)
+end
