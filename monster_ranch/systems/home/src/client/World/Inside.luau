@@ -59,20 +59,17 @@ local function paint(list: { [string]: number }, thing: any): Color3
 end
 
 function Inside.new(ctx: any, yard: any): any
-	return setmetatable(
-		{
-			ctx = ctx,
-			yard = yard,
-			look = 0,
-			shut = 0,
-			kit = {},
-			walls = {},
-			floors = {},
-			ways = {},
-			veiled = {},
-		},
-		Inside
-	)
+	return setmetatable({
+		ctx = ctx,
+		yard = yard,
+		look = 0,
+		shut = 0,
+		kit = {},
+		walls = {},
+		floors = {},
+		ways = {},
+		veiled = {},
+	}, Inside)
 end
 
 -- ─── The shell ───────────────────────────────────────────────────────────────────────

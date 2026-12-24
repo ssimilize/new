@@ -356,7 +356,7 @@ return function(t)
 			Bag:Add(p, "thing", "toon/cottage", 1, "test")
 			expect(no("toon/cottage", 48, 48)).toBe("Something stands there.")
 			expect(no("toon/cottage", 0, 44)).toBe("Something stands there.")
-			expect(h:Reject(p, "Home.Away", { slot = "p1" })).toBe("A workplace stays. You can move it.")
+			expect(h:Reject(p, "Home.Away", { slot = "p1" })).toBe("It stays. You can move it.")
 			expect(h:Reject(p, "Home.Make", { id = "toon_bouncer", have = 0 })).toBe(
 				"Not enough for that yet."
 			)

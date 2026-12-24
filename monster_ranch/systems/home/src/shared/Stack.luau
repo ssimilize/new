@@ -215,7 +215,7 @@ function Stack.may(pieces: Pieces, slot: string?, id: string, size: number, wher
 	if not carrier or not thing then
 		return false, "It is not there any more."
 	elseif thing.kind == "work" then
-		return false, "A workplace stands on the ground."
+		return false, "Put it on the ground."
 	end
 	local at = slot and where.on
 	for _ = 1, 40 do -- nothing stands on itself, not even round a corner

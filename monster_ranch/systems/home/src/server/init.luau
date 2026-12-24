@@ -39,6 +39,7 @@
 	  Home:Wished(player, name)                      the wish of this visitor came true: it has no other one while it is here (village)
 	  Home:Morning(name, fn(player) -> { x, z, y?, act? } | nil)      something happened while she was away: when she wakes at home it says so,
 	                                                 four at most; the phones hear cue Tells { name, act, at }
+	  Home:Busy(player) -> boolean             she has the hammer out, or a night runs on her ranch
 	  Home:Open(player, owner) -> boolean      may she come in (the gate)? The first time for a pair it asks Roblox
 	  Home:Call(player)                              visitors come now, whatever the hour (the first evening, a call tower)
 
@@ -234,7 +235,7 @@ end
 local function rests(player: any)
 	local session = ctx:Session(player)
 	local row = session and session.site and ctx:Global().sites[session.site]
-	local on = hushed[player.UserId] == true or session ~= nil and session.hammer == true
+	local on = Home:Busy(player)
 	if row and (row.rests == true) ~= on then
 		row.rests = on or nil
 		ctx:DirtyGlobal("sites", session.site)
@@ -244,6 +245,12 @@ end
 function Home:Hush(player: any, on: boolean)
 	hushed[player.UserId] = if on then true else nil
 	rests(player)
+end
+
+-- She builds, or a night runs: nobody asks her for a swap or a game now.
+function Home:Busy(player: any): boolean
+	local session = ctx:Session(player)
+	return hushed[player.UserId] == true or session ~= nil and session.hammer == true
 end
 
 local function hammer(player: any, args: any)
@@ -697,7 +704,7 @@ local function away(player: any, args: any)
 	end
 	local thing = Things.get(piece.recipe)
 	if thing and thing.kind == "work" then
-		ctx:Fail("A workplace stays. You can move it.")
+		ctx:Fail("It stays. You can move it.")
 	end
 	local slots = Stack.all(save.pieces, args.slot)
 	sprout(owner) -- the hours of a seed count until now
