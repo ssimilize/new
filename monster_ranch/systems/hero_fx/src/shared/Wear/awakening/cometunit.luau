@@ -158,7 +158,7 @@ end
 local function born(t: number): (Vector3, Vector3, number)
 	local s = 1 - exp(-t * 6)
 	return V(-0.8 + 0.35 * t, 2.2, 8 + 7.2 * s - 0.9 * soft(clamp((t - 0.6) / 1.2, 0, 1))),
-		V(0, 4.6 + 4.6 * s, -4),
+		V(0, 4.6 + 2.5 * s, -4), -- low enough for the name under her feet
 		64
 end
 local function purr(t: number): (Vector3, Vector3, number)

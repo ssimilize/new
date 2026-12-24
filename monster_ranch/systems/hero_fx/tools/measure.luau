@@ -52,6 +52,28 @@ local function measure(t: any, of: string, low: string, high: string)
 		return n
 	end
 
+	-- The name of a film stands in the picture, all of it, and never over her face. (Its letters are 0.15 of the picture tall.)
+	local function named(show: any, hero: any, path: string)
+		local title = show._title
+		if not title or not show._camera or title.time < 0.4 or title.time > title.long - 0.2 then
+			return
+		end
+		local from, at, lens = show._camera(show._cut, hero)
+		local view = CFrame.lookAt(from, at)
+		local function high(place: Vector3): number
+			local p = view:PointToObjectSpace(place)
+			return p.Y / (-p.Z * math.tan(math.rad(lens / 2)))
+		end
+		local name = high((Away.at(hero) * CFrame.new(0, (title.up or 0) - 0.35, 0)).Position)
+		local stands = hero:Feet() * (hero.Shift or CFrame.new())
+		local face = high((stands * CFrame.new(0, 3.5 + (hero.Lift or 0), 0)).Position)
+		if process.env.FX_SAY then
+			stdio.ewrite(string.format("%s name %.2f face %.2f\n", path, name, face))
+		end
+		assert(math.abs(name) < 0.86, string.format("%s: its name is cut off (%.2f of 1)", path, name))
+		assert(math.abs(name - face) > 0.24, path .. ": its name lies over her face")
+	end
+
 	local function play(path: string, own: boolean, quality: number, as: string?)
 		local slot = of
 		local piece = Hero.Make.piece(path)
@@ -109,6 +131,9 @@ local function measure(t: any, of: string, low: string, high: string)
 			if as == "film" and hero.Shift then
 				local off = (hero.Shift.Position - Away.UP.Position).Magnitude
 				assert(off < 60, `{path}: she is {off // 1} studs away from the pictures of her film`)
+			end
+			if as == "film" and show then
+				named(show, hero, path)
 			end
 			most.particles = math.max(most.particles, living())
 			if count % 4 > 0 then
@@ -181,7 +206,12 @@ local function measure(t: any, of: string, low: string, high: string)
 				end
 				return most.particles
 			end
-			if slot == "awakening" then
+			-- FX_CASE=film: only the film, for a quick look at all of them.
+			if slot == "awakening" and process.env.FX_CASE == "film" then
+				it("the film", function()
+					check(true, 3, "film")
+				end)
+			elseif slot == "awakening" then
 				it("the film", function()
 					local full, few = check(true, 3, "film"), check(true, 1, "film")
 					assert(few < full or full < 6, `{few} particles at quality 1, {full} at 3`)

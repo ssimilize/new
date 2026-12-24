@@ -127,7 +127,7 @@ local function chords(t: number): (Vector3, Vector3, number)
 		+ 0.33 * (if t > TWO - ONE then 1 - exp(-(t - TWO + ONE) * 14) else 0)
 		+ 0.33 * (if t > BORN - ONE then 1 - exp(-(t - BORN + ONE) * 9) else 0)
 	return V(-0.5 * (1 - s), 3.0 - 0.7 * s, 7.6 + 6.6 * s - 1.5 * soft(clamp((t - 0.9) / 1.6, 0, 1))),
-		V(0, 3.9 + 2.3 * s, 0),
+		V(0, 3.9 + 1.25 * s, 0), -- low enough for the name under her feet
 		50 + 13 * s
 end
 local function joke(t: number): (Vector3, Vector3, number)

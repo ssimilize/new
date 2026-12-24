@@ -158,6 +158,9 @@ end
 function Away.title(s: Any, seconds: number, up: number?)
 	s:Title(seconds)
 	local title = s._title
+	if title then
+		title.up = up or 0 -- tools/measure looks whether it is in the picture
+	end
 	if title and typeof(title.gui) == "Instance" and title.gui:IsA("BasePart") then
 		title.gui.CFrame = Away.at(s.hero) * CFrame.new(0, up or 0, 0)
 	end

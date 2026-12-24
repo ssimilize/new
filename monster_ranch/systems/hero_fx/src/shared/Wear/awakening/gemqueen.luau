@@ -624,7 +624,7 @@ piece.rows = {
 	{
 		NAME,
 		function(s)
-			Away.title(s, HOME - NAME - 0.05, 0.4)
+			Away.title(s, HOME - NAME - 0.05, 0.9)
 			s.hero:Pose("royal")
 			s.hero:Face("smirk")
 			s:Sound("cheer")

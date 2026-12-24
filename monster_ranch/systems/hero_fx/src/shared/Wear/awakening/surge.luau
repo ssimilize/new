@@ -344,7 +344,7 @@ local piece: any = {
 	line = "It goes dark, giant eyes open, and then it is your birthday.",
 	set = "surge",
 	tier = 4,
-	seconds = 7.7,
+	seconds = 8.2,
 	channels = { "second", "main", "tip", "accent", "glow", "metal" },
 	budget = { particles = 110, parts = 60, lights = 0 },
 }

@@ -34,6 +34,7 @@ Every set tells **one idea** in all five of its effects (`design/hero/sets.json`
   or `all`. It writes `build/gifs/<set>.gif`, and `build/gifs/check/<set>.jpg` with every eighth picture to look it over.
 - `tools/weigh.luau` which drawing costs how many triangles: `lune run systems/hero_fx/tools/weigh aura/surge`.
 - `tools/measure.luau` the budgets, played: every spec in `tests/` is one line. `FX_ONLY=surge FX_SAY=1 lune run scripts/test -- hero_fx` measures one set and prints the numbers.
+  For the films it also looks whether she is where the pictures are, and whether the name fits and lies clear of her face; `FX_CASE=film` runs only that.
 
 ## Budgets (measured by the specs)
 

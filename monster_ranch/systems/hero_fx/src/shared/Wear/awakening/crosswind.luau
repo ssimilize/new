@@ -53,11 +53,12 @@ local function face(t: number): (Vector3, Vector3, number)
 	return V(1.6 + 0.6 * t, 3.4, 13.6 - 0.9 * t), V(3.7, 3.6, 0), 52
 end
 local function born(t: number): (Vector3, Vector3, number)
-	local far = soft(at(t, 0.5, 1.1))
+	-- Mast, ship and all of the octopus, and under its chin room for the name: it must not lie over her.
+	local far = soft(at(t, 0.4, 0.92))
 	local s = 1 - exp(-t * 5)
-	return V(-1.6 * (1 - s) + 0.4 * t, 2.2 - 4.1 * far, 6.4 + 3 * s + 26.6 * far),
-		V(0, 3.9 - 5.9 * far, 0),
-		58 + 4 * far
+	return V(-1.6 * (1 - s) + 0.4 * t, 2.2 - 7.7 * far, 6.4 + 3 * s + 26.6 * far),
+		V(0, 3.9 - 11 * far, 0),
+		58 + 10 * far
 end
 local function home(t: number): (Vector3, Vector3, number)
 	return V(1.4, 2.4, 17.5 - 0.5 * t), V(2.7, 2.2 - 0.5 * soft(at(t, 0.5, 1)), 0), 52
@@ -714,7 +715,7 @@ piece.rows = {
 	{
 		NAME,
 		function(s)
-			Away.title(s, HOME - NAME - 0.05, 1.6)
+			Away.title(s, HOME - NAME - 0.05, -26)
 			s:Sound("cheer")
 		end,
 	},
