@@ -45,9 +45,10 @@ function Laws.up(size: number): number
 end
 
 function Laws.on(glass: Glass, x: number, y: number, z: number): boolean
-	local half = Laws.half(glass.size)
+	local half, back = Laws.half(glass.size), Laws.back(glass.size)
+	-- a kitten's back is hardly higher than the ground beside it
 	return (x - glass.x) ^ 2 + (z - glass.z) ^ 2 < half * half * 2
-		and math.abs(y - glass.y - Laws.back(glass.size)) < 1.5
+		and math.abs(y - glass.y - back) < math.min(1.5, back * 0.4)
 end
 
 return Laws
