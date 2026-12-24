@@ -52,6 +52,8 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
   laws as you do (`Beside` steers `Motion`), on the side where it is, never through her; every client works it out alone, so it costs no line. More than
   260 studs away, or stuck for four seconds, it is simply there with a puff. A house or a hill waits outside when she goes into a room. The ladder
   works on foot: a tap on a size and she is on again. Key C, left stick pressed. In a dream one rides.
+- **It picks her up at a gallop** when she has run straight ahead for two seconds. Not among houses, not at a ranch, not in the first four seconds.
+  There is no switch for it: whoever hops off again right away has said no, and then it only runs along until she gets on by herself.
 - **A ramp throws.** Whoever leaves its edge keeps half as much again of how fast it lifted her, and a jump at the edge adds to it: a horse flies 98
   studs off the ink ramp (40 high).
 - **A tiny thing that grows under you lifts you, then throws you.** Stand on a cottage as large as a shoe and slide it up.

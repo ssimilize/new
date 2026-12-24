@@ -9,7 +9,7 @@
 		Beside.near(pal, her) -> boolean          so near that she can leap up
 		Beside.out(pal, x, y, z, tall) -> x, z    her place, out of its fur
 		Beside.put(pal, her, world)               it is at her side now, wherever it was
-		pal.called = true                         it comes to her and does not stop beside her: she wants to be on it
+		pal.called = why                          it comes to her and does not stop beside her: she wants to be on it
 		pal.mood                                  "goes" "waits" "sits" "asks" (she has stood there for so long: it nudges her)
 		pal.jumps                                 how often it was simply there (too far, stuck): whoever draws it makes a puff
 

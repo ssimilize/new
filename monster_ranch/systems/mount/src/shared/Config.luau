@@ -105,6 +105,13 @@ return {
 		lost = 260, -- studs, and half its height more: from there it does not run any more, it is there
 		stuck = 4, -- seconds without getting nearer
 		called = 1.35, -- so many times as fast it comes when it is called
+		-- By itself: whoever runs straight ahead for so long, so long after she has hopped off, is picked up at a gallop. Not among houses,
+		-- not at a ranch, and not again when she hops off right after it: then she wants to walk.
+		runs = 2,
+		fresh = 4,
+		houses = 45, -- studs from a thing as large as a house
+		ranch = 65, -- studs from the middle of one
+		no = 5, -- seconds: hopping off so soon after it is a no
 	},
 
 	-- ── the eye ──

@@ -68,12 +68,26 @@ return function(t)
 			expect(mine:Body() ~= nil).toBe(true)
 			expect(mine:Seen(p.UserId).tall).toBe(Config.FOOT.studs)
 			local from = mine:Place().Position
-			g.go(1, 0, 3)
+			g.go(1, 0, 1.5)
+			c:Advance(0.3, 1 / 30) -- a stop: who runs on and on is picked up (below)
+			g.go(1, 0, 1.5)
 			local way = mine:Place().Position.X - from.X
-			expect(way > 40 and way < 58).toBe(true)
+			if way < 40 or way > 58 then
+				error("she ran " .. way .. " studs in three seconds, on foot: " .. tostring(mine:Afoot()))
+			end
 			c:Advance(2, 1 / 30)
 			local apart = flat(mine:Body().place.Position - mine:Place().Position)
-			expect(apart > 2 and apart < 16).toBe(true)
+			if apart < 2 or apart > 16 or not mine:Afoot() then
+				error(
+					string.format(
+						"it stands %.1f studs from her, on foot: %s, she %s, it %s",
+						apart,
+						tostring(mine:Afoot()),
+						tostring(mine:Place().Position),
+						tostring(mine:Body().place.Position)
+					)
+				)
+			end
 			-- the server knows where she is, and counts her as a small one
 			local at = Mount:Where(p)
 			expect(math.abs(at.x - mine:Place().Position.X) < 1.5).toBe(true)
@@ -142,6 +156,35 @@ return function(t)
 		expect(g.mine:Afoot()).toBe(false)
 		expect(flat(g.mine:Body().place.Position - g.mine:Place().Position) < 0.5).toBe(true)
 		g.Mount.Foot = g.kept
+		expect(g.c:Problems()).toEqual({})
+	end)
+
+	it("whoever runs on and on is picked up at a gallop; hopping off right after it is a no", function()
+		local g = game(12, 1)
+		g.h:System("Mount"):Put(g.p, 60, 20, -480, "lab", 0) -- far from houses and ranches
+		g.c:Advance(0.1)
+		g.c:Advance(1, 1 / 30)
+		g.foot(true)
+		g.c:Advance(0.1)
+		g.go(1, 0, 1.5)
+		g.c:Advance(3.5, 1 / 30)
+		expect(g.mine:Afoot()).toBe(true) -- a few steps are a walk
+		RobloxMock.rawSet(g.human, "MoveDirection", V3.new(0, 0, 1))
+		g.c:Advance(1.5, 1 / 30)
+		expect(g.mine:Afoot()).toBe(true)
+		local slowest = math.huge
+		for _ = 1, 25 do
+			g.c:Advance(0.1, 1 / 30)
+			slowest = math.min(slowest, g.mine:Seen(g.p.UserId).speed)
+		end
+		expect(g.mine:Afoot()).toBe(false)
+		expect(slowest > 12).toBe(true) -- she never stops for it
+		-- no
+		expect(g.foot(true)).toBe(true)
+		g.c:Advance(0.1)
+		g.c:Advance(9, 1 / 30)
+		expect(g.mine:Afoot()).toBe(true)
+		RobloxMock.rawSet(g.human, "MoveDirection", V3.zero)
 		expect(g.c:Problems()).toEqual({})
 	end)
 

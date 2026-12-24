@@ -48,6 +48,7 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
 local Rules = require(ReplicatedStorage.Content.Big)
+local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Stuffs = require(ReplicatedStorage.Content.Stuffs)
 local Config = require(ReplicatedStorage.Systems.Mount.Config)
@@ -872,8 +873,14 @@ local function turn(on: boolean)
 	end)
 end
 
+local runs = 0 -- seconds she has been running straight ahead on her own feet
+local runX, runZ = 0, 0 -- where to
+local caught = -9 -- when it has picked her up by itself
+local walks = false -- she has said no to that
+
 function Mount:Foot(on: boolean): boolean
 	local row, body = mine(), bodies[ctx.Player.UserId]
+	walks = on and (walks or os.clock() - caught < Config.PAL.no)
 	if not me or not row or not row.key or row.behind or Mount:Busy() or elsewhere or alone then
 		return false
 	end
@@ -895,6 +902,46 @@ function Mount:Foot(on: boolean): boolean
 		pal.since = os.clock()
 	end
 	return true
+end
+
+-- Does one walk here? Among houses and at a ranch: there nobody is swept off her feet.
+local function strolls(): boolean
+	for _, site in Lands.SITES do
+		if (site.x - me.x) ^ 2 + (site.z - me.z) ^ 2 < Config.PAL.ranch ^ 2 then
+			return true
+		end
+	end
+	local houses = false
+	solids:Near(me.x, me.z, Config.PAL.houses, function(thing)
+		local row = thing.tag and (thing.tag.on or thing.tag)
+		houses = houses or row ~= nil and row.key ~= nil and row.natural == 2
+	end)
+	return houses
+end
+
+-- She runs and runs: it comes from behind and picks her up at a gallop. Lets she go of the stick before, it only runs along.
+local function sweeps(pal: any, go: any, dt: number)
+	local full = go.x * go.x + go.z * go.z > 0.8 and not me.air
+	if not full or go.x * runX + go.z * runZ < 0.75 then
+		if pal.called == "sweep" then
+			pal.called = nil
+		end
+		runs, runX, runZ = 0, go.x, go.z
+		return
+	end
+	runs += dt
+	local k = 1 - exp(-dt * 3)
+	runX, runZ = runX + (go.x - runX) * k, runZ + (go.z - runZ) * k -- a curve is not another way
+	if
+		runs > Config.PAL.runs
+		and not pal.called
+		and not walks
+		and not deck
+		and os.clock() - turned > Config.PAL.fresh
+		and not strolls()
+	then
+		pal.called, pal.since = "sweep", os.clock()
+	end
 end
 
 -- The monster at my side, in the numbers of the ground I am on. true: it was called, and here it is.
@@ -1211,6 +1258,9 @@ local function step(dt: number)
 				end
 			end
 		end
+		if pal and not elsewhere and not world.inside then
+			sweeps(pal, go, dt)
+		end
 		local meets = pal and dt > 0 and follows(body, pal, dt, under)
 		if on then
 			shift(me, "Out", on, now)
@@ -1220,6 +1270,7 @@ local function step(dt: number)
 			clock = now
 		end
 		if meets then
+			caught = if pal.called == "sweep" then os.clock() else caught
 			turn(false)
 		end
 		-- through the floor of a room: back to where she came in
