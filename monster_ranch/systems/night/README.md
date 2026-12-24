@@ -20,7 +20,19 @@ Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts
 - **Where the page and the simulation differ, the simulation counts**, because it was played: the wave with the machine has the heads of a wave
   of half its number and comes 1.4 times as slowly.
 - `Waves` draws with our own `Rng`: the *rules* of night.py, not the same heads. Heads a wave, no trait counted: 7 at night 5, 10 at 50, 14 at
-  200; night.py makes 6, 10, 13. **Nobody has yet played these waves through**, so the page's table of won nights does not prove them.
+  200; night.py makes 6, 10, 13.
+- **Played through** by the page's own simulation (`python labs/night/played.py 10`, 10 s; its yard, ways as lines, ledger and acts, our waves),
+  nights won of 100:
+
+  | Night | 1-2 | 3-5 | 6-12 | 15-24 | 30-42 | 50-65 | 90-105 | 150-200 |
+  |---|---|---|---|---|---|---|---|---|
+  | never moves a light | 100 | 47 | 65 | 10 | 5 | 20 | 0 | 0 |
+  | moves it anywhere | 100 | 47 | 12 | 52 | 20 | 30 | 5 | 0 |
+  | late | 100 | 97 | 88 | 88 | 60 | 70 | 38 | 35 |
+  | well | 100 | 93 | 98 | 90 | 78 | 90 | 52 | 45 |
+
+  The same shape as the page: watching wins, tapping does not. 20 to 40 plays a cell, so ten points up or down mean nothing; which single
+  night is hard is still uneven (page, 14.3).
 - The first night is written by hand, as the page tells it. Two ways, so that the light has somewhere to go.
 - The other fourteen traits of the page are not in `Rules.TRAITS`: they come when their rule is built, else a night would promise what it does
   not do.

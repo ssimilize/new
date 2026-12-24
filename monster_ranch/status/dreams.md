@@ -7,6 +7,6 @@
 - NOT done: nothing played in Studio, no film. The rich colours, the wide sleeper and the drifting things have not been seen in a picture yet (queue).
 - Riding told (#1256): a plush house hangs at the top edge of a wall; foil adds almost nothing to a horse.
 - Lead told (#1118): body kind `d`, events Act and Morning, floors at y 60. `CONTRACTS.md` is changed but not committed: others have open lines in it.
-- `night` (Suction Night), pure half: Waves, Light, Yard, Acts, Rules with four specs (21 green in the quick runner; the run on the mock is queued). The lab is made in the browser by the lead's helper. 48 of 121 things need `act` in their `chain` row: list in `systems/night/README.md`.
+- `night` (Suction Night), pure half: Waves, Light, Yard, Acts, Rules with four specs (21 green in the quick runner; the run on the mock is queued). Played through the page's simulation (`labs/night/played.py`): never moving wins 10 of 100 nights from 15 to 24, playing well 90. The lab is made in the browser by the lead's helper. 48 of 121 things need `act` in their `chain` row: list in `systems/night/README.md`.
 - Next: green client spec, look at pictures, Studio with lease, two dreams filmed.
 - 2026-12-24T16:39:15Z doing: dreams: all solver promises ridden by bot, client clean on stand-ins; waiting for client spec and pictures, then Studio
