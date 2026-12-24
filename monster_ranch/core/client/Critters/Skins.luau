@@ -17,6 +17,7 @@
 
 local AssetService = game:GetService("AssetService")
 
+local Cover = require(script.Parent.Parent.Cover) :: any
 local Kept = require(script.Parent.Kept)
 local Rig = require(script.Parent.Rig)
 local Shapes = require(script.Parent.Shapes)
@@ -50,11 +51,11 @@ end
 
 -- Lets a frame pass whenever this one has had its share.
 local function pacer(): () -> ()
-	local since = os.clock()
+	local more = Cover.Work(SLICE)
 	return function()
-		if os.clock() - since > SLICE then
+		if not more() then
 			task.wait()
-			since = os.clock()
+			more = Cover.Work(SLICE)
 		end
 	end
 end
@@ -154,7 +155,8 @@ end
 
 function Skins:_get(skin: any, fn: (any, { number }) -> (), ahead: boolean?): () -> ()
 	if not self.made[skin.key] then
-		skin.ramp, skin.users, skin.waiting, skin.mb, skin.ahead = Kept.ramp(skin.look), 0, {}, 0, true
+		skin.ramp, skin.users, skin.waiting, skin.mb, skin.ahead =
+			Kept.ramp(skin.look, skin.kept and skin.kept[1].middle), 0, {}, 0, true
 		self.made[skin.key] = skin
 		table.insert(self.queue, skin)
 	end

@@ -44,14 +44,12 @@ function Meshes.new()
 	)
 end
 
--- Lets a frame pass when this one has had its share. Whoever wakes first in a frame starts its clock.
-local started = 0
+-- Lets a frame pass when this one has had its share.
+local more: (() -> boolean)? = nil
 local function rest()
-	while os.clock() - started > Cover.Share(SLICE, COVERED) do
+	while not (more and more()) do
 		task.wait()
-		if os.clock() - started > Cover.Share(0.007, 0.016) then
-			started = os.clock()
-		end
+		more = Cover.Work(SLICE, COVERED)
 	end
 end
 

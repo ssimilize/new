@@ -102,7 +102,8 @@ function Kit.new(kernel: Any)
 		_idle = Instance.new("Folder"), -- holds the plain forms; never in the world
 		_half = {}, -- templates whose pieces have not all come over the network yet
 		_changing = {}, -- plain ones whose real form is here: a hundred trees do not change in one frame
-		_spent = 0, -- seconds of this frame that went into it
+		_more = nil :: any, -- this frame's share of the purse, and is it used up
+		_full = false,
 		_urgent = {}, -- placed, and not asked for yet
 		_groups = {}, -- [world] = { entry }, what is loaded ahead of it; [""] = home
 		_soon = {}, -- worlds, the nearest first
@@ -154,11 +155,14 @@ function Kit.new(kernel: Any)
 		self:_tidy()
 	end, { name = "World.Kit", hz = 0.5 }))
 	self._bin:Add(kernel.Steps:Add(function()
-		self:_coats()
-		self:_shadows()
-	end, { name = "World.Kit.Skins", hz = 4 }))
+		self._turn4 = (self._turn4 or 0) % 4 + 1
+		self:_coats(nil, self._turn4)
+		if self._turn4 % 2 == 0 then
+			self:_shadows()
+		end
+	end, { name = "World.Kit.Skins", hz = 8 }))
 	self._change = self._bin:Add(kernel.Steps:Add(function()
-		self._spent = 0
+		self._more, self._full = nil, false
 		while #self._changing > 0 and self:_turn(self._changing[#self._changing]) do
 			table.remove(self._changing)
 		end
@@ -597,12 +601,12 @@ end
 
 -- Gives a thing its real form, if this frame still has time for it.
 function Kit:_turn(instance: Any): boolean
-	if self._spent > Cover.Share(CHANGE, COVERED) then
+	self._more = self._more or Cover.Work(CHANGE, COVERED)
+	if self._full or not self._more() then
+		self._full = true
 		return false
 	end
-	local from = os.clock()
 	self:_fill(instance)
-	self._spent += os.clock() - from
 	return true
 end
 
@@ -798,15 +802,24 @@ function Kit:_strip(instance: any, record: any)
 end
 
 -- Relief and shine for what is near, and off again.
-function Kit:_coats(most: number?)
+-- turn = 1 to 4: only every fourth thing, so that thousands are not asked in one frame.
+function Kit:_coats(most: number?, turn: number?)
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return
 	end
 	local eye = camera.CFrame.Position
 	local allowed = self._kernel.Prefs.Quality() > 1
+	if not allowed and self._none then
+		return -- the lowest level: they were all taken off, and nobody gets one
+	end
 	local skins, left, bare = self._skins, most or COATS, 0
+	local n = 0
 	for instance, record in self._put do
+		n += 1
+		if turn and allowed and n % 4 ~= turn - 1 then
+			continue
+		end
 		local form = record.form
 		if not form or not form.tiled or instance.Parent == nil then
 			continue
@@ -842,6 +855,15 @@ function Kit:_coats(most: number?)
 			else
 				bare += 1
 			end
+		end
+	end
+	self._none = not allowed
+	if turn and allowed then
+		self._bares = self._bares or {}
+		self._bares[turn] = bare
+		bare = 0
+		for _, count in self._bares do
+			bare += count
 		end
 	end
 	self._bare = bare

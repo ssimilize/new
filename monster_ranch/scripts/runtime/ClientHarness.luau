@@ -161,6 +161,7 @@ end
 	options = {
 	  viewport = Vector2?,        -- default 1280×720 (use 568×320 for a small phone)
 	  touch = boolean?,           -- TouchEnabled (default true)
+	  quality = 1 | 2 | 3 | false?,  -- what it begins with (default 2); false: what the device chooses, a phone 1
 	  set = "sky" | "wild"?,      -- which game the client plays; default content/Release, or "sky" with a client of the old game
 	  clients = { string }?,      -- only the client halves of these systems (ids); default: all of the TestKernel's.
 	                              -- For the spec of one client half: nobody else's unfinished code gets in its way
@@ -255,6 +256,9 @@ function ClientHarness.new(testKernel, player, options)
 	RobloxMock.rawSet(UserInputService, "TouchEnabled", options.touch ~= false)
 	RobloxMock.rawSet(UserInputService, "KeyboardEnabled", options.touch == false)
 	RobloxMock.rawSet(UserInputService, "MouseEnabled", options.touch == false)
+	if options.quality ~= false then
+		game:GetService("Workspace"):SetAttribute("Quality", options.quality or 2)
+	end
 
 	-- Shared code and remotes
 	local root = Loader.root .. "/"

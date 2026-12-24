@@ -21,6 +21,7 @@
 
 local AssetService = game:GetService("AssetService")
 local Packages = game:GetService("ReplicatedStorage").Packages
+local Cover = require(script.Parent.Parent.Cover) :: any
 local Tiles = require(Packages.Craft.Tiles)
 
 type Any = any
@@ -139,11 +140,11 @@ function Skins:_work()
 			local tile = table.remove(self._jobs, 1)
 			local wants = self._wants[tile] -- stays there while its tile is painted: who asks meanwhile adds to it
 			if wants then
-				local began = os.clock()
+				local more = Cover.Work(SLICE)
 				self:_make(tile, wants, function()
-					if os.clock() - began > SLICE then
+					if not more() then
 						task.wait()
-						began = os.clock()
+						more = Cover.Work(SLICE)
 						if self._dead then
 							error("gone", 0)
 						end

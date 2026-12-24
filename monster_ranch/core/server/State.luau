@@ -145,9 +145,17 @@ function State:TakePatches(player: any): { { any } }
 	self._pending[player] = nil
 	local patches = {}
 	for _, path in collapse(set) do
-		local allowed, value = self:_publicValue(player, TableUtil.splitPath(path))
-		if allowed then
-			table.insert(patches, { path, value })
+		local shared = self._shared
+		local patch = shared and shared[path]
+		if not patch then
+			local allowed, value = self:_publicValue(player, TableUtil.splitPath(path))
+			patch = allowed and { path, value } or nil
+			if patch and shared and string.sub(path, 1, 7) == "global." then
+				shared[path] = patch
+			end
+		end
+		if patch then
+			table.insert(patches, patch)
 		end
 	end
 	return patches
@@ -187,6 +195,7 @@ end
 -- Sends every pending patch to every ready player. Called by the kernel on a short timer.
 function State:FlushAll()
 	local globalPaths = collapse(self._globalPending)
+	self._shared = {} -- [path] = the copy all of them get
 	self._globalPending = {}
 	for _, player in self._kernel:ReadyPlayers() do
 		local set = self._pending[player] or {}
@@ -202,6 +211,7 @@ function State:FlushAll()
 			end
 		end
 	end
+	self._shared = nil -- whoever gets a patch with an answer reads what is true then
 end
 
 -- Full tree for a player who just became ready: every declared root of every system.

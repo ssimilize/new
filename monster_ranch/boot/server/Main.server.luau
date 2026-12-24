@@ -51,6 +51,7 @@ end
 if Release.Set == "wild" then
 	require(Core.Arrival).Start(kernel) -- characters come when the land carries them
 end
+kernel.Scheduler.Spread = true
 kernel:Start()
 require(Core.Kit).Start() -- bakes the things of all worlds, a little per frame
 

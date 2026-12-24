@@ -4,6 +4,9 @@
 	and calls Step(), which makes every timer deterministic. Meter (Traffic) hears how long each job took while it runs.
 ]]
 
+-- Fifteen systems have a job of one second, and all began together: without this they would strike in one heartbeat for ever.
+local SELDOM, SHARE = 0.5, 0.003 -- jobs of so many seconds and more take together so much of a heartbeat, the rest wait for the next
+
 local Scheduler = {}
 Scheduler.__index = Scheduler
 
@@ -36,18 +39,26 @@ end
 function Scheduler:Step()
 	local now = self._clock.Precise()
 	local jobs = self._jobs
-	local i = 1
+	local i, spent = 1, 0
 	while i <= #jobs do
 		local job = jobs[i]
+		-- Spread is set where the game really runs: a spec counts on every beat.
+		local waits = self.Spread
+			and spent > SHARE
+			and job.interval
+			and job.interval >= SELDOM
+			and now < job.due + job.interval * 0.3
 		if not job.active then
 			table.remove(jobs, i)
-		elseif now >= job.due then
+		elseif now >= job.due and not waits then
 			local dt = if job.interval then job.interval else 0
 			local meter = self.Meter
 			local began = if meter then meter:Now() else nil
 			local ok, err = xpcall(job.fn, debug.traceback, dt)
 			if began then
-				meter:Worked(job.name, meter:Now() - began)
+				local cost = (meter:Now() or began) - began
+				meter:Worked(job.name, cost)
+				spent += if job.interval and job.interval >= SELDOM then cost else 0
 			end
 			if not ok then
 				warn(string.format("[Scheduler] %s failed: %s", job.name, tostring(err)))

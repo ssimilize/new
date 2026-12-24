@@ -5,16 +5,27 @@
 
 		Cover.Closed() -> boolean
 		Cover.Share(seconds, closed) -> seconds     a slice: `seconds` in the game, `closed` while she sleeps
+		Cover.Work(seconds, closed) -> more()       the purse: ALL who load, bake, paint or build share 4 ms of a frame, 2 ms while
+		                                            frames are long. more() is asked before every piece of work: false = this frame
+		                                            is full, for you (`seconds` at most) or for all. Ask for a new `more` in the
+		                                            next frame. Everybody gets something: nobody waits for ever behind the others
+		    local more = Cover.Work(0.003, 0.012)               local more = Cover.Work(0.002)
+		    while #todo > 0 and more() do ... end               if not more() then task.wait() more = Cover.Work(0.002) end
 		Cover.Rest()                                between two pieces of the start: lets a frame pass when this one is full
 ]]
 
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 
-local Cover = {}
+local Cover = { Clock = os.clock } -- specs put a clock of their own here
 
 local FRAME = 0.025 -- seconds of work in one frame of the start: she still breathes, and little time is lost
 
+local PURSE, POOR, LONG = 0.004, 0.002, 1 / 40 -- seconds a frame for all who load; for frames longer than LONG
+local CLOSED = 0.024 -- the same while she sleeps
+local LEAST = 0.00025 -- so much everybody gets, however late in the frame
+
 local started: number? = nil
+local left = PURSE
 
 function Cover.Closed(): boolean
 	return ReplicatedFirst:GetAttribute("Covered") == true
@@ -22,6 +33,26 @@ end
 
 function Cover.Share(seconds: number, closed: number): number
 	return if Cover.Closed() and ReplicatedFirst:GetAttribute("Ready") == nil then closed else seconds
+end
+
+-- A new frame begins (Steps says it, before all jobs).
+function Cover.Frame(dt: number)
+	left = Cover.Share(if dt > LONG then POOR else PURSE, CLOSED)
+end
+
+function Cover.Work(seconds: number, closed: number?): () -> boolean
+	local mine = if closed then Cover.Share(seconds, closed) else seconds
+	-- never all that is left: there may be somebody behind you
+	mine = math.max(math.min(mine, left * 0.7), LEAST)
+	local last = Cover.Clock()
+	return function(): boolean
+		local now = Cover.Clock()
+		local spent = now - last
+		last = now
+		mine -= spent
+		left -= spent
+		return mine > 0
+	end
 end
 
 function Cover.Rest()

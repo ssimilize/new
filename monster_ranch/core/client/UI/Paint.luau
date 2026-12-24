@@ -106,8 +106,7 @@ function Paint.step(_dt: number)
 	if #queue == 0 and not worker then
 		return
 	end
-	local began = os.clock()
-	local share = Cover.Share(0.002, 0.004)
+	local more = Cover.Work(0.002, 0.004)
 	repeat
 		local thread = worker
 		if not thread then
@@ -121,7 +120,7 @@ function Paint.step(_dt: number)
 		if coroutine.status(thread :: thread) == "dead" then
 			worker = nil
 		end
-	until (not worker and #queue == 0) or os.clock() - began > share
+	until (not worker and #queue == 0) or not more()
 end
 
 function Paint.waiting(): number

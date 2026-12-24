@@ -13,6 +13,7 @@
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
 
 local Live = require(game:GetService("ReplicatedStorage").Packages.Live)
 
@@ -32,7 +33,12 @@ function Prefs.new()
 	end)
 	return {
 		Motion = Live.Value(not (ok and reduced)),
-		Quality = Live.Value(2),
+		-- A phone begins low: the first seconds are the film, and it goes up by itself when frames are smooth. The attribute
+		-- Quality of the workspace says another one (specs, labs).
+		Quality = Live.Value(
+			workspace:GetAttribute("Quality")
+				or if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then 1 else 2
+		),
 		Auto = Live.Value(true),
 		Effects = Live.Value(0.8),
 		Music = Live.Value(0.6),

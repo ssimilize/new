@@ -369,6 +369,14 @@ return function(t)
 	end)
 
 	describe("Quality and buzz", function()
+		it("begins low on a phone, in the middle elsewhere", function()
+			for touch, quality in { [true] = 1, [false] = 2 } do
+				local h = t.TestKernel.new({ systems = {} })
+				local c = t.ClientHarness.new(h, h:Join(), { touch = touch, quality = false })
+				expect(c.kernel.Prefs.Quality()).toBe(quality)
+			end
+		end)
+
 		it("does not take the loading for a slow machine", function()
 			local c = client()
 			local prefs = c.kernel.Prefs

@@ -9,7 +9,7 @@
 		steps:Long()    the long frames, in order: { at, frame, ours, name, ms, covered }: seconds since the start, ms from the
 		                frame before, ms of all jobs together, the dearest job and its ms, and was the cover still closed
 
-	hz runs the job at most that often; dt is always the true time since its own last run. A job that
+	hz runs the job at most that often, and seldom ones (10 and less) a frame or a few later when others of them were dear; dt is always the true time since its own last run. A job that
 	fails is reported once, until it has worked again, and never stops the others.
 	A job must not yield. One that does is named once; the others still get their turn in the same frame, and it runs
 	beside them from then on.
@@ -19,6 +19,7 @@ local RunService = game:GetService("RunService")
 
 local Cover = require(script.Parent.Cover)
 
+local SLOW, SHARE = 10, 0.002 -- jobs of at most so many a second take no more than this of one frame together: the rest a frame later
 local LONG = { ours = 0.008, frame = 0.034, most = 200 } -- what is written down, and how much of it
 
 local Steps = { Clock = os.clock } -- tests put a real clock here: their os.clock is the game's time
@@ -79,7 +80,10 @@ function Steps:_step(dt: number, first: number)
 	local jobs = self._jobs
 	local gone = false
 	local turn = self._turn
-	local ours, dearest, most = 0, "", 0
+	local ours, dearest, most, slow = 0, "", 0, 0
+	if first == 1 then
+		Cover.Frame(dt)
+	end
 	-- Jobs added by a job start in the next frame.
 	for i = first, #jobs do
 		local job = jobs[i]
@@ -90,6 +94,11 @@ function Steps:_step(dt: number, first: number)
 		job.elapsed += dt
 		job.due += dt
 		if job.due + 1e-6 < job.period then
+			continue
+		end
+		-- Not all of them in one frame: those that began together would strike together for ever.
+		local seldom = job.hz ~= nil and job.hz <= SLOW
+		if seldom and slow > SHARE and job.due < job.period * 1.5 then
 			continue
 		end
 		-- Keep the rest, so 30 a second stays 30 at 50 frames; after a long frame, start afresh.
@@ -114,6 +123,7 @@ function Steps:_step(dt: number, first: number)
 		job.calls += 1
 		job.total += cost
 		ours += cost
+		slow += if seldom then cost else 0
 		if cost > most then
 			dearest, most = job.name, cost
 		end
