@@ -18,6 +18,7 @@ return function(T, _Content)
 			"Laugh", -- { user, seconds }: the one below laughs
 		},
 		-- best = { slot, kinds = { recipe } } | false: the flags over the gate; played = { [recipe] = true }: has paid its stars
-		State = { profile = true },
+		-- global best = { ["u" .. user id] = the same }, for everybody who comes by
+		State = { profile = true, global = true },
 	}
 end

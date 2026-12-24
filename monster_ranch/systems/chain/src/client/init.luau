@@ -3,7 +3,7 @@
 	the server says so; the row itself every phone works out from its own list (shared/Chain) and Row plays it.
 
 	Hears     Chain (event), Home.Placing
-	Asks      Home: Yard Act Rows Placing      Land: Height
+	Asks      Home: Yard Act Rows Placing      Land: Height      state global.Chain.best: the bow and the flags of a home (Honours)
 	Cue       Laugh { user, seconds }
 	API
 	  Chain:Laugh(user, seconds)       the one underneath laughs: every body hops, the ground heaves (home, walk)
@@ -17,6 +17,7 @@ local Shared = require(replicated.Systems.Chain.Chain)
 
 local Brick = require(script.Brick)
 local Follow = require(script.Follow)
+local Honours = require(script.Honours)
 local Row = require(script.Row)
 
 local Chain = { Name = "Chain", Dependencies = { "Home" } }
@@ -27,6 +28,7 @@ local known: { [any]: boolean } = {} -- yards that tell me when something is pla
 local laughs: { any } = {}
 local LATER = 0.4 -- seconds: first the BOMM, then the laugh
 local WALL = 6 -- studs: what is lower the eye sees over
+local honours: any = nil
 local film: any = nil -- { row, eye, handle?, t } of my own row
 local acting = false -- a chain is playing with things itself just now
 local ROSE = Color3.fromRGB(255, 150, 190)
@@ -34,6 +36,7 @@ local ROSE = Color3.fromRGB(255, 150, 190)
 local function begin(yard: any, slot: string, links: { any }, sum: any, first: string?): any
 	local row = Row.new({
 		stage = ctx.Stage,
+		kit = ctx.World.Kit,
 		say = ctx.UI.Say,
 		first = first,
 		piece = function(which)
@@ -152,6 +155,7 @@ local function touched(yard: any, piece: any, how: string)
 		return
 	end
 	local row = begin(yard, slot, links, Shared.sum(yard.want, links), slot)
+	honours:Hail(yard)
 	follow(yard, row, links)
 	task.spawn(function()
 		local ok = ctx.Net:Request("Tickle", { site = yard.site.id, slot = slot })
@@ -228,15 +232,23 @@ local function watch()
 					touched(yard, piece, how)
 				end,
 				Step = function(_, dt)
+					honours:Follow(yard)
 					local row = rows[yard]
 					if row and not row:Step(dt * ctx.Stage.Time()) then
 						rows[yard] = nil
 					end
 				end,
 				Destroy = function()
+					honours:Drop(yard)
+					if rows[yard] then
+						rows[yard]:Stop()
+					end
 					known[yard], rows[yard] = nil, nil
 				end,
 			})
+		end
+		if yard then
+			honours:Look(yard)
 		end
 	end
 end
@@ -248,6 +260,7 @@ function Chain.Init(context)
 		return if id == "home_brick" then Brick.row else nil
 	end)
 	ctx.Net:On("Chain", onChain)
+	honours = Honours.new(ctx)
 end
 
 function Chain.Start()
@@ -261,6 +274,9 @@ function Chain.Start()
 	end, { name = "Laugh" })
 	ctx:OnStep(filming, { name = "Follow" })
 	ctx.Bin:Add(cut)
+	ctx.Bin:Add(function()
+		honours:Destroy()
+	end)
 end
 
 return Chain

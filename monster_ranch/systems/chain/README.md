@@ -24,6 +24,9 @@ A new row in `content/Decor` needs one line in `PIECES`; the spec names what is 
 ## Seen and not seen
 Truth is in `status/tools.md`. Scene: `python tools/shot.py chain/bricks --size 568x320 --scale 1 --strip 6`.
 
+## What a chain earns
+`client/Honours`: a flag for each different thing over the gate (24 at most), a bow on the first link, from 20 flags on a golden brick;
+everybody sees them (`global.Chain.best`). `client/Paw`: a hill that would fall on the neighbour is caught at 64 degrees and pushed up again.
+
 ## Not built yet
-Flags over the gate, the paw that catches a hill, the bow on the first link, sounds of their own for *tink tonk TOCK BOMM*,
-the freeze clapper that holds a chain for four beats, a chain that ends at its own first brick.
+The freeze clapper that holds a chain for four beats, a chain that ends at its own first brick.

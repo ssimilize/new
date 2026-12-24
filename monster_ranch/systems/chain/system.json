@@ -27,7 +27,7 @@
 	"status": "building",
 	"budget": {
 		"luau_heap_mb": 0.5,
-		"instances": 60,
-		"note": "client: moves what home has drawn; its own are dust, words and rings"
+		"instances": 110,
+		"note": "client: moves what home has drawn; its own are dust, words, a paw, and at each gate near by two poles, at most 24 flags, a bow"
 	}
 }

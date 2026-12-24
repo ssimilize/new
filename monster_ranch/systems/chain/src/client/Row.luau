@@ -4,7 +4,7 @@
 
 		local row = Row.new(host, links, sum)
 		    host = { stage = ctx.Stage, say = fn(text) -> text, piece = fn(slot) -> Piece | nil (what is drawn; decor/shared/World/Piece),
-		             plot = fn() -> CFrame of the ranch, act = fn(slot), laugh = fn(seconds), first = the slot that has answered already }
+		             kit = ctx.World.Kit, plot = fn() -> CFrame of the ranch, act = fn(slot), laugh = fn(seconds), first = the slot that has answered already }
 		row:Step(dt) -> boolean      false: all stands again
 		row:Up()                     get up now
 		Row.lean(link, t) -> angle   radians, t seconds after it was touched
@@ -17,6 +17,7 @@ local replicated = game:GetService("ReplicatedStorage")
 local Chain = require(replicated.Systems.Chain.Chain)
 
 local Brick = require(script.Parent.Brick)
+local Paw = require(script.Parent.Paw)
 
 local Row = {}
 Row.__index = Row
@@ -48,6 +49,9 @@ local function measure(link: any): (number, number, number, number)
 			angle,
 			if link.tink and #link.to == 0 then angle else max(REST, angle),
 			touch + wait * 0.9
+	end
+	if link.size == 3 then -- a hill that would fall on the neighbour is caught
+		return wait * 0.8, Paw.CAUGHT, Paw.CAUGHT, wait * 1.7
 	end
 	return wait, FLAT, FLAT, wait * 1.9
 end
@@ -286,13 +290,31 @@ function Row:Step(dt: number): boolean
 	local moving = 0
 	for _, link in self.links do
 		moving = self:_pose(link, self.t, moving)
+		if link.size == 3 and link.verb == "fall" and not link.far and not link.base then
+			self:_catch(link)
+		end
 	end
 	return not (self.up and self.t <= 0)
+end
+
+function Row:_catch(link: any)
+	local piece = self.host.piece(link.slot)
+	if not link.paw then
+		if not piece or self.t < link.at then
+			return
+		end
+		local way = self.host.plot():VectorToWorldSpace(Vector3.new(link.dx, 0, link.dz))
+		link.paw = Paw.new(self.host, piece.At.Position + way * link.edge, way, link.tall)
+	end
+	link.paw:Step(self.t - link.at, (measure(link)), self.up)
 end
 
 -- At once, without a film: the yard goes.
 function Row:Stop()
 	for _, link in self.links do
+		if link.paw then
+			link.paw:Destroy()
+		end
 		local piece = link.piece
 		if piece and not piece.gone then
 			set(piece, nil)

@@ -128,4 +128,27 @@ return function(s)
 	film(slots[5], "along the row", { 0.4, 1, 1.6, 2.2, 2.8, 3.4, 4 }, true)
 	s:Step(8)
 	film(slots[1], "along the four", { 0.3, 0.8, 1.3, 1.8, 2.4, 3 }, true)
+	s:Step(8)
+	-- the paw from the side: it comes, it catches, it pushes the hill up again
+	look(Vector3.new(30, 26, 120), Vector3.new(34, 26, 0), 60)
+	film(slots[1], "the paw", { 1.6, 2, 2.4, 3, 5.2, 5.6 })
+	s:Step(6)
+	look(Vector3.new(-37, 3, 9), Vector3.new(-33, 2, 0), 50)
+	s:Shot("the bow of the first")
+	look(Vector3.new(4, 9, 78), Vector3.new(0, 11, 46), 50)
+	s:Shot("one flag over the gate")
+	local store, id = c.kernel.Store, "u" .. Home:Yard().user
+	local kinds = {}
+	for n = 1, 21 do
+		kinds[n] = "toon/thing_" .. n
+	end
+	local all = store.Get
+	store.Get = function(self, path)
+		if path == "global.Chain.best." .. id then
+			return { slot = slots[1], kinds = kinds }
+		end
+		return all(self, path)
+	end
+	s:Step(1)
+	s:Shot("twenty-one flags, and the golden brick")
 end

@@ -3,6 +3,7 @@
 
 	Save      best = { slot, kinds = { recipe } } | false      the chain with the most different things: its flags hang over the gate
 	          played = { [recipe] = true }                     has been part of a chain and has paid its 15 stars
+	Global    best = { ["u" .. user id] = { slot, kinds } }      of everybody who is here: MOST flags at most
 	Hears     Home.Changed
 	API
 	  Chain:Tickle(player, site, slot) -> { at }      as the action; fails in words
@@ -20,6 +21,7 @@ local AFTER = 2.9 -- they lie for two seconds, then get up four times as fast as
 local NEAR = 90 -- studs from the middle of the ranch
 local SEEN = 620
 local STARS = 15
+local MOST = 24 -- flags
 
 local Chain = {
 	Name = "Chain",
@@ -36,6 +38,14 @@ local ctx, Home, Mount, Bag
 local places: { [string]: any } = {}
 local revs: { [number]: number } = {} -- [user id] = how often her pieces have changed
 local free: { [string]: number } = {} -- [site] = when the next one may begin
+
+local function show(user: number, best: any)
+	local id = "u" .. user
+	ctx:Global().best[id] = if best
+		then { slot = best.slot, kinds = table.move(best.kinds, 1, MOST, 1, {}) }
+		else nil
+	ctx:DirtyGlobal("best", id)
+end
 
 function Chain:Tickle(player: any, site: string, slot: string): any
 	local place = places[site]
@@ -80,6 +90,7 @@ function Chain:Tickle(player: any, site: string, slot: string): any
 		if not save.best or #sum.kinds > #save.best.kinds or not pieces[save.best.slot] then
 			save.best = { slot = slot, kinds = sum.kinds }
 			ctx:Dirty(owner, "best")
+			show(owner.UserId, save.best)
 		end
 		ctx.Bus:Publish("Ran", player, {
 			owner = owner.UserId,
@@ -97,6 +108,7 @@ end
 function Chain.Init(context)
 	ctx = context
 	Home, Mount, Bag = ctx:GetSystem("Home"), ctx:GetSystem("Mount"), ctx:GetSystem("Bag")
+	ctx:Global().best = {}
 	for _, site in Lands.SITES do
 		places[site.id] = site
 	end
@@ -108,7 +120,15 @@ function Chain.Init(context)
 	end)
 end
 
+function Chain.PlayerAdded(player)
+	local best = ctx:Section(player).best
+	if best then
+		show(player.UserId, best)
+	end
+end
+
 function Chain.PlayerRemoving(player)
+	show(player.UserId, nil)
 	revs[player.UserId] = nil
 end
 

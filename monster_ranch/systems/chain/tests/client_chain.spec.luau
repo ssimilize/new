@@ -127,7 +127,25 @@ return function(t)
 			for _, slot in slots do
 				expect(up(slot) < 0.5).toBe(true)
 			end
+			-- The hill never reaches the ground: the paw has it.
+			local function count(name: string): number
+				local found = 0
+				for _, one in c.world.workspace:GetChildren() do
+					if one.Name == name then
+						found += 1
+					end
+				end
+				return found
+			end
+			expect(count("toon/chain_paw")).toBe(1)
+			local tip = yard.pieces[slots[4]]:Frame("all") * t.Roblox.Vector3.new(0, 96, 0)
+			expect(tip.Y > 30 and tip.Y < 55).toBe(true)
 			c:Advance(4, FRAME)
+			expect(count("toon/chain_paw")).toBe(0)
+			-- What it earned hangs at the gate, and the first of them wears a bow.
+			expect(count("toon/chain_flag")).toBe(1)
+			expect(count("toon/chain_cord_1")).toBe(1)
+			expect(count("toon/chain_bow")).toBe(1)
 			expect(Chain:Playing(p.UserId)).toBe(false)
 			expect(Chain:Film()).toBe(nil)
 			for _, slot in slots do
