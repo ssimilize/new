@@ -29,3 +29,6 @@ Newest last. A session that takes this lane over reads the tail first.
   Codes may be 140 letters long now (8 pieces with colours and fabrics of their own); old codes read as before.
   New kinds: things for her hand and companions; a finger on them and she plays with them, on the ranch from the strip as well.
   Specs new: client_play, client_moves. Scenes new: try, motion, film, photo, friends, fabric, hand, friend. Open: seen in Studio, the shutter on a real phone.
+- 2026-12-24T10:20:00Z Colours of the photos are the paint itself in full white light (`Fill.exact`), things in her hand, companions and wings have views in
+  which no button lies over them, the cone on the plaza stands behind her instead of bleaching her, preview scenes wear whole sets.
+  Open: white cloth and skin once more when the lead's new light (Stage/Measure, Hero/Live) is committed.

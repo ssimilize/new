@@ -20,6 +20,22 @@ function Gallery.quick(c)
 	end
 end
 
+-- She comes in a whole set and what else is named, and owns it: { set = "laurel", first = 2, more = { friend = "tome" } }.
+function Gallery.wear(server, player, save, wish)
+	local Look, Rows = require(script.Parent.Look), require(script.Parent.Rows)
+	local look = Look.first(wish.first)
+	for _, row in (wish.set and Rows.Set[wish.set]) or {} do
+		look.wear[row.slot] = row.id
+	end
+	for slot, id in wish.more or {} do
+		look.wear[slot] = id
+	end
+	for slot, id in look.wear do
+		server:System("HeroStudio"):Give(player, slot .. "/" .. id, "test")
+	end
+	save.looks[1] = Look.code(look)
+end
+
 function Gallery.open(s, options)
 	local o = options or {}
 	local c, h = s:Play({

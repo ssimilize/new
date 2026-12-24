@@ -29,6 +29,7 @@ end
 local EARLY = 40 -- studs before it is seen it is asked for
 local STAND = CFrame.new(0, 0.95, 9) -- on the round stage
 local LAMP = 15 -- studs over her feet
+local BEHIND = 3.4 -- studs: so far behind her the cone meets the floor, for whoever looks. Before her it would bleach her
 local LENS, FAR, LOW, EYES = 36, 14.8, 1.4, 2.75 -- degrees; studs away; how high the camera stands and what it looks at
 local HALF, ROUND = math.rad(68), 26 -- half of the half circle, and the seconds there and back
 local TWIRL, EVERY = 1.5, 8 -- seconds: once around herself, so often
@@ -48,6 +49,7 @@ end
 function Show.start(ctx: any): () -> ()
 	local UI, Stage = ctx.UI, ctx.Stage
 	local gulp: any, folder: any, hero: any = nil, nil, nil
+	local cone: any = nil -- { foot = Attachment, beams }
 	local shown = { code = "", user = 0, hearts = 0, awake = 0, here = false, wait = 0 }
 	local turn, posed = 0, 0
 	local near = false
@@ -111,7 +113,7 @@ function Show.start(ctx: any): () -> ()
 				shown[key] = nil
 			end
 			folder:Destroy()
-			gulp, folder = nil, nil
+			gulp, folder, cone = nil, nil, nil
 		end
 	end
 	local function build()
@@ -140,7 +142,8 @@ function Show.start(ctx: any): () -> ()
 		local top, bottom = Instance.new("Attachment"), Instance.new("Attachment")
 		top.Position, bottom.Position = Vector3.new(0, -0.6, 0), Vector3.new(0, -LAMP - 1.2, 0)
 		top.Parent, bottom.Parent = lamp, lamp
-		for _, wide in { 9.6, 6 } do
+		cone = { foot = bottom, beams = {} }
+		for i, wide in { 9.6, 6 } do
 			local beam = Instance.new("Beam")
 			beam.Name = "Cone"
 			beam.Attachment0, beam.Attachment1 = top, bottom
@@ -155,8 +158,22 @@ function Show.start(ctx: any): () -> ()
 				NumberSequenceKeypoint.new(1, 1),
 			})
 			beam.Parent = lamp
+			cone.beams[i] = beam
 		end
 		lamp.Parent = folder
+	end
+	-- The light stands behind her from wherever one looks, and is out while she shines herself.
+	local function light(eye: Vector3)
+		local feet = (Spots.STAGE * STAND).Position
+		local way = (feet - eye) * Vector3.new(1, 0, 1)
+		way = if way.Magnitude > 0.1 then way.Unit else Vector3.zAxis
+		cone.foot.WorldPosition = feet + way * BEHIND - Vector3.yAxis * 1.2
+		local on = not (hero and hero.Lift > 0.15)
+		for _, beam in cone.beams do
+			if beam.Enabled ~= on then
+				beam.Enabled = on
+			end
+		end
 	end
 
 	-- A heart goes from the hand that gives it to her heart, in a bow.
@@ -536,6 +553,9 @@ function Show.start(ctx: any): () -> ()
 			unseen(dt)
 			if hero then
 				hearts(dt)
+			end
+			if gulp and camera then
+				light(camera.CFrame.Position)
 			end
 			if gulp then
 				-- It looks at whoever comes, else at the hero.

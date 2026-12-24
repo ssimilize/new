@@ -78,7 +78,13 @@ return function(t)
 			w.h:Call(q, "HeroStudio.Love", { user = w.p.UserId })
 			w.c:Advance(0.5, FRAME)
 			local folder = w.c.world.workspace:FindFirstChild("HeroShow")
-			expect(folder:FindFirstChild("Cone", true) ~= nil).toBe(true)
+			-- The cone of light stands behind her, seen from where one looks: before her it bleaches her.
+			local cone = folder:FindFirstChild("Cone", true)
+			local eye = w.c.world.workspace.CurrentCamera.CFrame.Position
+			local flat = t.Roblox.Vector3.new(1, 0, 1)
+			local her = ((Spots.STAGE * t.Roblox.CFrame.new(0, 0, 9)).Position - eye) * flat
+			local foot = (cone.Attachment1.WorldPosition - eye) * flat
+			expect(foot.Magnitude > her.Magnitude + 3).toBe(true)
 			expect(w.h:Client(w.p).global.HeroStudio.stage.from).toBe(q.UserId)
 			expect(w.find("ShowHearts"):FindFirstChild("Count", true).Text).toBe("1")
 			w.c:Advance(1.5, FRAME)

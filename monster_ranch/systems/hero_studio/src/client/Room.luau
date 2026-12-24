@@ -53,7 +53,8 @@ local VIEWS = {
 	chest = { at = 2.95, far = 11.2, yaw = 6, up = 4, turn = 0 },
 	legs = { at = 1.7, far = 9.6, yaw = 9, up = 5, turn = 0 },
 	feet = { at = 1.1, far = 8, yaw = 14, up = 10, turn = 0 },
-	back = { at = 0.95, far = 25, yaw = 0, up = 4, turn = 163 }, -- whole between the bubble and the card, the widest wings too
+	-- Whole between the bubble and the card, and between the round buttons and the board: the widest wings too.
+	back = { at = 1.75, far = 25, yaw = 0, up = 4, turn = 163, side = -1 },
 	behind = { at = 2.9, far = 14.5, yaw = 0, up = 5, turn = 155 }, -- the same where nothing lies over her: a parcel
 	-- She makes room for what is beside her: a thing in her right hand, a companion over her left shoulder.
 	hand = { at = 3.3, far = 15, yaw = 0, up = 3, turn = 0, side = -1.65 },

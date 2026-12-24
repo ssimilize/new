@@ -41,7 +41,9 @@ Gulp, a hungry wardrobe, eats what one takes off and spits out what one wants.
 - `Room:Poke(point)` says what a finger touched and lets her answer; `Room:Turn` counts the rounds.
 - **Colours of its own**: `look.paint = { [slot] = { main, second, accent } }` for clothes and the back, at most eight. It stands behind the end of the list in the code, so old codes read as before. `Look.dress` turns it into `paints`, `Wear` uses them while it sews this piece. Another piece in the slot: the colours of all again.
 - **Fabrics** (`shared/Fabrics`, painted by `packages/Wear/Stuff`): the slot `fabric` is for all her clothes, `look.paint[slot].fabric` for one piece with colours of its own. In the code the second kind stands behind a second end of the list. `client/Swatch` paints the cushions in the paint panel, all in one picture. A new fabric: a rule in `Stuff`, a line in `Fabrics`, then `tools/numbers`.
-- **The colours of a photo** are the paint as it is (`Fill.exact`, `Make.get` without `live`): in the world a baked picture is painted darker and yellower, because the sun there is stronger than white. In a photo that looked like dust.
+- **The colours of a photo** are the paint as it is (`Fill.exact`, `Make.get` without `live`): in the world a baked picture is painted darker and yellower, because the sun there is stronger than white. In a photo that looked like dust. The lamp of a photo is full white for the same reason.
+- **A cone of light never lies before her** (`Show`, `Room:Moment`): it bleaches skin and white cloth. On the plaza its foot moves with the eye of whoever looks, and it is out while she awakens.
+- **She is never behind the buttons**: what sticks out has a view of its own in `Room` (`back`, `hand`, `friend`), with `side` = studs she makes room.
 - **Same figure, sewn once**: `Look.shape(look)` is the code without effects and movement; looks with the same one share `hero.shape`, and `Hero.Make` makes them once.
 - `Room:Alone(true)`: Gulp goes down through its stage, for a picture without it.
 - **The frames** (`Shoot`, `FRAME` and `LOWER`): the camera stands lower while a table covers the lower end of the picture, and for the paper of a frame; a second tap on the round button of a table puts it away and shows the whole picture.
@@ -61,7 +63,7 @@ studs of walking end it, and the camera, the HUD and the character come back.
 (the first visit does so for every answer one may give, and `HeroStudio:Ready()` for its first question). She always wears a top and trousers.
 
 Specs: `look server show sets` (`sets` compares names and ideas with design/hero/sets.json), and `client_first wear play moves hangers pages pages2 pages3 parcel photos fit sky show rounds words story`.
-Scenes: `python tools/shot.py hero_studio/studio_tour --size 568x320 --strip 2` (also `_first _unpack _show _hair _sets _try _motion _film _photo _friends _fabric _hand _friend`); in a scene `play.slot(id)` finds a kind behind the arrow.
+Scenes: `python tools/shot.py hero_studio/studio_tour --size 568x320 --strip 2` (also `_first _unpack _show _hair _sets _try _motion _film _photo _friends _fabric _hand _friend`); in a scene `play.slot(id)` finds a kind behind the arrow and `Gallery.wear(server, player, save, { set, first, more })` dresses her: show her in a set, not in the clothes of the first day.
 
 ## Not done
 

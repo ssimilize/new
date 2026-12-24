@@ -1,16 +1,16 @@
 -- The fashion show: a picture out of every cut.
 return function(s)
 	local shared = game:GetService("ReplicatedStorage").Systems.HeroStudio
-	local Look = require(shared.Look)
-	local play = require(shared.Gallery)(s, {
+	local Gallery = require(shared.Gallery)
+	local play = Gallery(s, {
 		page = "outfit",
 		save = function(server, player, save)
-			local look = Look.first(2)
-			look.wear.wings, look.wear.dance = "starfeather", "starshuffle"
-			for slot, id in look.wear do
-				server:System("HeroStudio"):Give(player, slot .. "/" .. id, "test")
-			end
-			save.looks[1] = Look.code(look)
+			Gallery.wear(
+				server,
+				player,
+				save,
+				{ set = "laurel", first = 2, more = { dance = "starshuffle" } }
+			)
 		end,
 	})
 	play.wait(0.6)

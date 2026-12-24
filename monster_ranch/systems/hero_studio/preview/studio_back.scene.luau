@@ -18,7 +18,7 @@ local SHOWN = {
 
 return function(s)
 	local shared = game:GetService("ReplicatedStorage").Systems.HeroStudio
-	local play = require(shared.Gallery)(s, { page = "back", slow = true })
+	local play = require(shared.Gallery)(s, { page = "back" })
 	local Rows = play.c:require(shared.Rows)
 	s:Step(1.6)
 	local hero = play.own.Room.Hero
@@ -35,7 +35,8 @@ return function(s)
 		end
 	end
 	for _, slot in { "wings", "tail", "cape", "pack" } do
-		play.click("Slot_" .. slot, 0.3)
+		play.slot(slot, 0.3)
+		play.wait(0.2) -- the photos hang
 		local last
 		for _, row in Rows.Slot[slot] do
 			if not SHOWN[row.path] then

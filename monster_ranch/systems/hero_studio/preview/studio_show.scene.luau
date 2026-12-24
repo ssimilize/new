@@ -2,8 +2,13 @@
 return function(s)
 	local shared = game:GetService("ReplicatedStorage").Systems.HeroStudio
 	local Look = require(shared.Look)
-	local star = Look.first(2)
-	star.wear.wings, star.wear.awakening, star.wear.pose = "starfeather", "starstorm", "star"
+	local star, guest = Look.first(2), Look.first(3)
+	for of, set in { [star] = "encore", [guest] = "foxlantern" } do
+		for _, row in require(shared.Rows).Set[set] do
+			of.wear[row.slot] = row.id
+		end
+	end
+	star.wear.pose = "star"
 	local players = {}
 	local c, h = s:Play({
 		systems = {
@@ -61,7 +66,7 @@ return function(s)
 		there.Parent = s.game:GetService("Players")
 		local walker = c:require(c.localPlayer.PlayerScripts.Core.Hero).Walker({
 			character = body,
-			look = c:require(shared_.Look).dress(c:require(shared_.Look).first(4)),
+			look = c:require(shared_.Look).dress(guest),
 			stage = c.kernel.Core.Stage,
 			parent = c.world.workspace,
 			own = true,

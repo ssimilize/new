@@ -1,10 +1,16 @@
 -- The photo studio: its table, and the frames.
 return function(s)
 	local shared = game:GetService("ReplicatedStorage").Systems.HeroStudio
-	local play = require(shared.Gallery)(s, {
+	local Gallery = require(shared.Gallery)
+	local play = Gallery(s, {
 		page = "outfit",
-		save = function(server, player)
+		save = function(server, player, save)
 			server:Section(player, "Worlds").open = 9
+			Gallery.wear(server, player, save, {
+				set = "moonwitch",
+				first = 3,
+				more = { hand = "camera", friend = "tome" },
+			})
 		end,
 	})
 	play.wait(0.6)
@@ -14,7 +20,9 @@ return function(s)
 		s:Step(seconds or 0.5)
 	end
 	press("Shoot", 1.6)
+	press("Pose_showoff", 1.4)
 	s:Shot("table")
+	press("Pose_buddy", 1.4)
 	press("Tray_face")
 	press("Face_wink", 0.4)
 	press("Tray_sky")

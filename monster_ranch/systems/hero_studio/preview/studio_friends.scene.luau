@@ -2,7 +2,6 @@
 return function(s)
 	local Ranch, Sky, Laws = s.Content.Ranch, s.Content.Sky, s.Content.Laws
 	local shared = game:GetService("ReplicatedStorage").Systems.HeroStudio
-	local Look = require(shared.Look)
 	local plot = Sky.plot(1)
 	local c = s:Play({
 		systems = {
@@ -26,10 +25,8 @@ return function(s)
 				h:Section(player, "Pets").pets[line].shown = Laws.form(kg)
 			end
 			h:Section(player, "Worlds").open = 7
-			local look = Look.first(2)
-			look.wear.wings = "starfeather"
-			h:System("HeroStudio"):Give(player, "wings/starfeather", "test")
-			h:Section(player, "HeroStudio").looks[1] = Look.code(look)
+			local save = h:Section(player, "HeroStudio")
+			require(shared.Gallery).wear(h, player, save, { set = "stormstar" })
 		end,
 	})
 	c.character:PivotTo(plot * CFrame.new(Ranch.MEADOW + Vector3.new(-6, 3, -4)))

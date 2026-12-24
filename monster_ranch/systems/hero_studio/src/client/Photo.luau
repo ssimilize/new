@@ -76,10 +76,10 @@ function Photo.picture(UI: any, look: any, path: string, dark: any): any
 				return if dark() then Color3.fromRGB(46, 34, 84) else Color3.new(1, 1, 1)
 			end
 			else nil,
-		-- Her clothes are painted with light and shade already: they are shown as they are painted (Fill.exact), with a little sun
-		-- on top.
-		Ambient = Color3.fromRGB(244, 241, 248),
-		LightColor = Color3.fromRGB(48, 44, 38),
+		-- Her clothes are painted with light and shade already: they are shown as they are painted (Fill.exact), in full white
+		-- light, with a breath of sun on top. Less than white made her skin grey beside the one who stands there.
+		Ambient = Color3.fromRGB(255, 253, 255),
+		LightColor = Color3.fromRGB(40, 37, 32),
 		LightDirection = Vector3.new(-0.5, -0.8, 0.9),
 	})
 	local function now(): any

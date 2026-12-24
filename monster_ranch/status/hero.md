@@ -20,3 +20,6 @@ Newest last. A session that takes this lane over reads the tail first.
   Things in her hand are built (HERO.md 5e): 30, each with a life of its own, `Held` as the helper, `tests/held.spec`, `tools/weigh`. She holds them out while
   she stands, walks and runs and uses them when asked (`Feel("use")`). Kit: `Hand.HOLD`, `mover.Hold`, `Move.level`, `ACTS.tryhand`, `ACTS.use`.
   Companions are built too (HERO.md 5f): 16 over her left shoulder, `Held.friend`, `tests/friend.spec`, `ACTS.tryfriend`, `hero.Friend`, `hero:Beside()`.
+- 2026-12-24T10:20:00Z With nothing to do she plays with what she holds or with her companion (`core/client/Hero/Mind`, `ACTS.use`, `ACTS.tryfriend`).
+  New for pieces: `kit:Idle()` = she just stands there; hero-hair uses it for the Z of Never Combed. `Fill.exact` = paint as it is, for photos.
+  `Live.DAY/NIGHT` belong to the lead's light now; `tests/client_memory` reads them instead of numbers.
