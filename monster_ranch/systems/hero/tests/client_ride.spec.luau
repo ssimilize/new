@@ -126,9 +126,13 @@ return function(t)
 				-- Up to its middle in water it swims, and her feet come up; when the water has gone she sits as before.
 				local Land = w.c.kernel:Get("Land")
 				local wet = w.Mount:Body().place.Position.Y + 0.6 * w.Mount:Body().height
-				local was = Land.Water
+				local was, weather = Land.Water, Land.Weather
 				function Land.Water()
 					return wet
+				end
+				-- In frost it would stand on the ice.
+				function Land.Weather()
+					return "clear"
 				end
 				w.go(1.5)
 				if w.hero.Bond.now.swim <= 0.9 then
@@ -146,7 +150,7 @@ return function(t)
 					)
 				end
 				expect(w.hero.Bond:_name(w.hero.Bond.now, 0, FRAME)).toBe("rideswim")
-				Land.Water = was
+				Land.Water, Land.Weather = was, weather
 				w.go(1.5)
 				expect(w.hero.Bond.now.swim).toBe(0)
 				-- Flat in a gap she lies on its neck; on her own paint, faster than anybody runs, she takes her hands off.
