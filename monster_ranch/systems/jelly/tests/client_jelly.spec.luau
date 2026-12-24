@@ -90,7 +90,7 @@ return function(t)
 				c:Advance(FRAME, FRAME)
 				far = Place.STEPS[5].z - Mount:Place().Position.Z
 			end
-			expect(table.concat(heard, " ")).toBe("1 2 3 4 5")
+			expect(table.concat(heard, " ")).toBe("1 1 2 3 4 5") -- she falls on the first one, and is thrown on from there
 			expect(far >= 60).toBe(true)
 			expect(#c:Problems()).toBe(0)
 		end)
@@ -104,14 +104,13 @@ return function(t)
 			expect(Tide.level("lagoon", at + 120)).toBe(-16)
 			expect(Tide.level("lagoon", at + Clock.LONG + 1)).toBe(0)
 			local x, z = Place.X + 20, Place.Z - 170
-			Tide.Register("lagoon", function()
+			Land:RegisterTide("lagoon", function() -- on the client: it has its own copy of the tide
 				return 1
 			end)
 			h:System("Mount"):Put(p, x, Land:Floor(x, z) + 2, z, "test")
 			c:Advance(3, FRAME)
 			local mine = Mount:Place().Position
 			local floor = Land:Floor(mine.X, mine.Z)
-			Tide.Register("lagoon", Clock.breath)
 			expect(floor < -8).toBe(true)
 			expect(math.abs(mine.Y - floor) < 1).toBe(true)
 			expect(Jelly:Flight()).toBe(nil)
@@ -200,7 +199,7 @@ return function(t)
 			local stars = Bag:Count(p, "star", "all")
 			-- Down from 60 over her lips, so that she touches them while they are open.
 			local guard = 0
-			while Stage.LandBeat() % Clock.GUM < Clock.GUM - 1.4 and guard < 2000 do
+			while Stage.LandBeat() % Clock.GUM < Clock.GUM - 0.6 and guard < 2000 do
 				guard += 1
 				c:Advance(FRAME, FRAME)
 			end

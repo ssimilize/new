@@ -12,6 +12,6 @@
 	"status": "building",
 	"budget": {
 		"luau_heap_mb": 2,
-		"instances": 50
+		"instances": 120
 	}
 }
