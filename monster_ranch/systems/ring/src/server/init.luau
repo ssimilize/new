@@ -70,6 +70,7 @@ local function show(fight: any)
 	local at = side.team[math.max(1, side.act)]
 	if bout.turned and not bout.hidden and bout.go and bout.phase == "open" then
 		foe.body, foe.turn = bout.go.body, bout.beat
+		foe.use = bout.go.use and at and at.power or false
 	elseif bout.phase == "over" and side.last >= 0 then
 		foe.body = side.last
 	end
@@ -103,6 +104,12 @@ local function show(fight: any)
 			mine.may = if asked then set(Rules.bodies(member.side, index)) else 0
 			mine.can = if asked then set(tricks) else 0
 			mine.answered = member.go ~= nil
+			-- Hidden: that a trick comes is heard when the beat is open to all.
+			mine.use = if member.use and not bout.hidden then monster.power else false
+			mine.stands = member.side.act > 0 -- somebody of hers stands there: whoever swaps in is a kitten
+			mine.swap = asked
+				and (not mine.stands or member.side.stuck ~= 1 and member.side.hops < Rules.HOPS)
+			mine.most = member.side.most
 			for n, one in member.side.team do
 				mine.team[n].stars = one.stars
 			end
@@ -195,6 +202,10 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		may = 0,
 		can = 0,
 		answered = false,
+		stands = true,
+		use = false,
+		swap = false,
+		most = side.most,
 		act = 1,
 		team = shown,
 	}
@@ -252,6 +263,16 @@ end
 
 local function remember(player: any, kind: string, id: string)
 	Friends:Remember(player, kind, id)
+end
+
+function hooks.sees(bout, uid: string, what: any)
+	local fight = fights[bout.id]
+	ctx.Net:Fire(fight.people[uid].player, "Sees", {
+		fight = bout.id,
+		beat = bout.beat,
+		body = what.body,
+		kitten = what.kitten,
+	})
 end
 
 function hooks.beat(bout, result, answers)
@@ -468,6 +489,7 @@ local function open(foe: any, side: any, at: any, how: any): string
 			user = foe.user or false,
 			cup = foe.cup or false,
 			act = 1,
+			use = false,
 			team = shown,
 		},
 		sides = {},
@@ -494,6 +516,12 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 	local size = foe.size or at.size or 1
 	local list = foe.team or { { line = foe.line, stuff = foe.stuff, coat = foe.coat } }
 	local shy = foe.kind == "wild"
+	if not shy then -- monsters of somebody have learnt their trick
+		for index, one in list do
+			list[index] = table.clone(one)
+			list[index].power = one.power or Lines.ById[one.line] and Lines.ById[one.line].trick
+		end
+	end
 	local side = Rules.side(list, {
 		act = 1,
 		most = if wild then Big:Size(foe.key) else size,

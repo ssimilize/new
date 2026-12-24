@@ -135,6 +135,42 @@ return function(t)
 			expect(m.busy[b]).toBeNil()
 		end)
 
+		it("a slow cloud tells her, and only her, whether a kitten comes", function()
+			local cloudy = nil
+			for _, line in t.Content("Lines").List do
+				if line.trick == "cloud" then
+					cloudy = line.id
+				end
+			end
+			local m = Meadow.new()
+			local one = { { line = cloudy, stuff = "ink", start = 0 } }
+			local a, b = m:Join(one, 1), m:Join(one, 1)
+			m.at[b] = { x = 30, z = 0 }
+			m.h:Advance(1)
+			m.h:Call(a, "Ring.Duel", { user = b.UserId, cup = 8 })
+			m.h:Call(b, "Ring.Accept", { user = a.UserId })
+			for _ = 1, 3 do
+				local row = table.clone(m:Row(a))
+				local size = if row.beat % 2 == 0 then 1 else 2
+				m.h:Advance(0.3)
+				for _, p in { a, b } do
+					m.h:Call(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = size, off = 10 })
+				end
+				m.h:Advance(row.ends - m.h.kernel.Clock.Unix() + 0.1)
+			end
+			local row = m:Row(a)
+			expect(row.beat).toBe(4)
+			m.h:Call(a, "Ring.Power", { fight = row.id, beat = 4 })
+			m.h:Advance(0.2)
+			expect(m.h:LastEvent(a, "Ring.Sees")).toBeNil() -- he has not chosen yet
+			expect(m.h:Client(b).global.Ring.fights[row.id].sides["u" .. a.UserId].use).toBe(false)
+			m.h:Call(b, "Ring.Answer", { fight = row.id, beat = 4, size = 0, off = 10 })
+			local seen = m.h:LastEvent(a, "Ring.Sees").payload
+			expect(seen.kitten).toBe(true)
+			expect(seen.body).toBeNil()
+			expect(m.h:LastEvent(b, "Ring.Sees")).toBeNil()
+		end)
+
 		it("a question is not repeated, runs out, and goes with whoever asked", function()
 			local m, a, b = pair(3)
 			local c = m:Join(TEAM, 1)

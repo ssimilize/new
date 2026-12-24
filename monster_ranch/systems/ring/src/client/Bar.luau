@@ -1,0 +1,170 @@
+--[[
+	Bar: what the glass shows of a fight beside the ladder: her power (the button of `powers`, lent), and the two of her team
+	who wait. No numbers, no words, no bar of health: stars are round the heads.
+
+		Bar.new(ctx, show, { Power = fn(), Swap = fn(index) }) -> bar      bar:Refresh()      bar:Destroy()
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Live = require(ReplicatedStorage.Packages.Live)
+local Rules = require(ReplicatedStorage.Systems.Ring.Rules)
+
+local Bar = {}
+Bar.__index = Bar
+
+function Bar.new(ctx, show, does)
+	local self = setmetatable({
+		ctx = ctx,
+		show = show,
+		does = does,
+		power = Live.Value(nil :: string?),
+		fill = Live.Value(0),
+		bench = {}, -- [n] = Live { index, line, stars, may }
+		links = {},
+		backs = {},
+	}, Bar) :: any
+	for n = 1, 2 do
+		self.bench[n] = Live.Value(nil :: any)
+	end
+	self:Refresh()
+	local Powers, Hud = ctx:Get("Powers"), ctx:Get("Hud")
+	if Powers and Powers.Lend then
+		table.insert(
+			self.backs,
+			Powers:Lend({
+				Power = function()
+					return self.power()
+				end,
+				Fill = function()
+					return self.fill()
+				end,
+				Do = does.Power,
+			})
+		)
+	else
+		table.insert(
+			self.links,
+			UserInputService.InputBegan:Connect(function(input, taken)
+				if
+					not taken and (input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonX)
+				then
+					does.Power()
+				end
+			end)
+		)
+	end
+	if Hud and Hud.Put and #(show:Team() or {}) > 1 then
+		table.insert(
+			self.backs,
+			Hud:Put("ring", function()
+				return self:_seats(Hud.Kit)
+			end)
+		)
+	end
+	return self
+end
+
+-- The two who wait, cut from felt; whoever sits down with stars round her head is chalk.
+function Bar:_seats(Kit): any
+	local Make = self.ctx.UI.Make
+	local children = {}
+	for n = 1, 2 do
+		local one = self.bench[n]
+		table.insert(
+			children,
+			Kit.Pressable({
+				Off = function()
+					local now = one()
+					return not now or not now.may
+				end,
+				Do = function()
+					local now = Live.Untrack(one)
+					if now then
+						self.does.Swap(now.index)
+					end
+				end,
+			}, function(on)
+				local art = Make("Frame", {
+					Name = "Art",
+					BackgroundTransparency = 1,
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromOffset(52, 52),
+					Visible = function()
+						return one() ~= nil
+					end,
+					Children = {
+						Kit.Outline({
+							Line = function()
+								local now = one()
+								return now and now.line
+							end,
+							Form = 1,
+							Size = 52,
+							State = function()
+								local now = one()
+								return if now and now.may
+									then "can"
+									elseif now and now.out then "chalk"
+									else "no"
+							end,
+						}),
+					},
+				})
+				local root = Make("TextButton", {
+					Name = "Bench" .. n,
+					Size = UDim2.fromOffset(56, 56),
+					Position = UDim2.fromOffset((n - 1) * 64, 0),
+					On = on,
+					Children = { art },
+				})
+				return root, art
+			end)
+		)
+	end
+	return Make("Frame", {
+		Name = "Bench",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(120, 56),
+		Children = children,
+	})
+end
+
+function Bar:Refresh()
+	local show = self.show
+	local side = show:Side()
+	if not side then
+		return
+	end
+	local lead = side.team[math.max(1, side.act)]
+	self.power(lead and lead.power or nil)
+	self.fill(if show:CanPower() then 1 else math.min(0.99, side.charge / Rules.CHARGE))
+	local n = 0
+	for index, monster in side.team do
+		if index ~= side.act and n < 2 then
+			n += 1
+			local out = monster.stars >= Rules.STARS
+			self.bench[n]({
+				index = index,
+				line = monster.line,
+				stars = monster.stars,
+				out = out,
+				may = not out and show:MaySwap(index),
+			})
+		end
+	end
+end
+
+function Bar:Destroy()
+	for _, link in self.links do
+		link:Disconnect()
+	end
+	for _, back in self.backs do
+		back()
+	end
+	table.clear(self.links)
+	table.clear(self.backs)
+end
+
+return Bar

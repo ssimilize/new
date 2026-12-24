@@ -13,6 +13,7 @@
 	        beat(bout, result)     a clash is decided; it is seen at bout.ends
 	        over(bout, won)        won = the side of `sides` has won; nil = it was stopped
 	        silent(bout, uid)      she has not answered for some beats
+	        sees(bout, uid, what)  only she hears: { kitten = boolean } or { body = 0..3 } of the other one, in a hidden fight
 
 	bout.beat, bout.at (the foe changes), bout.ends (the clash), bout.turned (its body for this beat is public).
 	`hidden`: nobody hears anything of the others before the beat has closed.
@@ -23,6 +24,7 @@ local Brains = require(ReplicatedStorage.Systems.Ring.Brains)
 local Config = require(ReplicatedStorage.Systems.Ring.Config)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Rules = require(ReplicatedStorage.Systems.Ring.Rules)
+local Tricks = require(ReplicatedStorage.Systems.Ring.Tricks)
 
 local Bout = {}
 Bout.__index = Bout
@@ -96,7 +98,7 @@ function Bout:_open(show: number)
 	self.from = self.ends
 	local largest = self.foe.most
 	for uid, member in self.members do
-		member.go, member.use, member.named = nil, nil, nil
+		member.go, member.use, member.named, member.told = nil, nil, nil, nil
 		member.side.most = self.hooks.most(self, uid) or member.side.most
 		if self.foeUser then
 			largest = math.max(largest, member.side.most)
@@ -112,6 +114,11 @@ function Bout:_open(show: number)
 		)
 	if not self.foeUser then
 		self:_choose()
+		for _, member in self.members do
+			if member.side.see then -- it has slipped on paint: everybody sees at once what it becomes
+				self.at = math.min(self.at, from + 0.2)
+			end
+		end
 	end
 	if not self.hidden then
 		self:_plan(self.at - Config.LEAD, function()
@@ -146,6 +153,46 @@ function Bout:_choose()
 		}, self.rng),
 		off = Brains.off(self.brain, self.rng),
 	}
+	-- A rival uses the trick of his monster as soon as it helps with the body he has chosen.
+	local ready, fits = Rules.ready(side)
+	if ready and side.act == index and table.find(fits, self.go.body) and self.rng:Next() < 0.6 then
+		self.go.use = true
+	end
+end
+
+function Bout:_trick(member): Tricks.Trick?
+	local monster = member.use and member.side.team[member.side.act]
+	return monster and Tricks.Powers[monster.power or ""] or nil
+end
+
+-- Who may know something of the other one before the beat closes, hears it, and nobody else does.
+function Bout:_hint()
+	for uid, member in self.members do
+		local trick = self:_trick(member)
+		local sees = trick and trick.sees or (if member.side.see then "kitten" else nil)
+		if sees and not member.go and member.told ~= sees then
+			local other = nil
+			for name, one in self.members do
+				if name ~= uid then
+					other = one.go
+				end
+			end
+			if other then
+				member.told = sees
+				self.hooks.sees(
+					self,
+					uid,
+					if sees == "body" then { body = other.body } else { kitten = other.body == 0 }
+				)
+			end
+		end
+	end
+end
+
+-- Against one that hides nothing: she sees right now what it will be.
+function Bout:_reveal()
+	self.at = math.max(self.from, math.min(self.at, self.hooks.now() + 0.05))
+	self.turned = true
 end
 
 function Bout:_index(member): number
@@ -196,6 +243,9 @@ function Bout:Answer(
 	member.go = { monster = index, body = size, off = math.clamp(off, 0.01, 1), use = member.use }
 	member.silent = if itself then member.silent + 1 else 0
 	self.hooks.changed(self)
+	if self.hidden then
+		self:_hint()
+	end
 	self:_early()
 	return true
 end
@@ -209,6 +259,11 @@ function Bout:Use(uid: string, beat: number): (boolean, string?)
 		return false, "Not just now."
 	end
 	member.use = true
+	if self.hidden then
+		self:_hint()
+	elseif (self:_trick(member) :: any).sees then
+		self:_reveal()
+	end
 	self.hooks.changed(self)
 	return true
 end

@@ -244,11 +244,77 @@ end
 function Show:May(size: number): boolean
 	local plan = self.plans[self.beat]
 	local side = plan and plan.sides[self.uid]
-	return side ~= nil
-		and self.phase == "wait"
+	if side == nil or not self:_open() then
+		return false
+	elseif self.named and self:Side().stands then
+		return size == 0 -- whoever hops in is a kitten
+	elseif self.named then
+		return size <= self.row.sides[self.uid].most
+	end
+	return has(if self.power then side.can else side.may, size)
+end
+
+-- My side in the row, my team.
+function Show:Side(): any
+	return self.row.sides[self.uid]
+end
+
+function Show:Team(): any
+	local side = self:Side()
+	return side and side.team
+end
+
+function Show:_open(): boolean
+	return self.phase == "wait"
 		and self.answer == nil
 		and self.t < -Config.CLOSE
-		and has(if self.power then side.can else side.may, size)
+		and self.plans[self.beat] ~= nil
+end
+
+-- Her power goes with this beat; from now on the ladder asks for the bodies that go with it.
+function Show:CanPower(): boolean
+	local plan = self.plans[self.beat]
+	local side = plan and plan.sides[self.uid]
+	return side ~= nil and self:_open() and not self.power and not self.named and side.can > 0
+end
+
+function Show:Power(): number?
+	if not self:CanPower() then
+		return nil
+	end
+	self.power = true
+	local me = self.people[self.uid]
+	me.fighter:Act("trick", 0.7)
+	self:_tell()
+	return self.beat
+end
+
+function Show:PowerBack(beat: number)
+	if self.beat == beat and not self.answer then
+		self.power = nil
+		self:_tell()
+	end
+end
+
+-- Another one of my three, for this beat: it hops in as a kitten; after somebody has sat down, in any body.
+function Show:MaySwap(index: number): boolean
+	local side = self:Side()
+	if not side or not self:_open() or self.power or index == side.act then
+		return false
+	end
+	local monster = side.team[index]
+	return monster ~= nil and monster.stars < Rules.STARS and side.swap ~= false
+end
+
+function Show:Swap(index: number): number?
+	if not self:MaySwap(index) then
+		return nil
+	end
+	local me = self.people[self.uid]
+	self.named = index
+	self:_swap(me, index)
+	self:_tell()
+	return self.beat
 end
 
 -- How far beside the music that was, in milliseconds: four beats of the song are one of the ring.
@@ -464,7 +530,7 @@ end
 -- On to the next beat, as soon as this one has been seen.
 function Show:_next()
 	self.beat += 1
-	self.phase, self.answer, self.power = "wait", nil, nil
+	self.phase, self.answer, self.power, self.named = "wait", nil, nil, nil
 	self.shrunk, self.counted, self.showing = false, false, nil
 	self.plans[self.beat - 1] = nil
 	self.clashes[self.beat - 2] = nil

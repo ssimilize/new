@@ -37,6 +37,8 @@ return function(T, _Content)
 			Accept = { args = T.struct({ user = T.userId }), rate = 1 },
 		},
 		Events = {
+			-- { fight, beat, kitten = boolean } or { fight, beat, body }: only for whoever may know it, in a hidden fight
+			"Sees",
 			"Beat", -- { fight, beat, foe, body, sides = { u<id> = { body, hit, star } }, shaken, powers }
 		},
 		Topics = {
