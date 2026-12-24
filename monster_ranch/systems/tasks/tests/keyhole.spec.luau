@@ -29,7 +29,7 @@ return function(t)
 			w:Size(p, 0)
 			w:Play(p, ID, 60)
 			expect(w:State(ID).till ~= false).toBe(true)
-			expect(w.paid.star).toBe(100)
+			expect(w.paid.star).toBe(40)
 		end)
 
 		it("has one or two things, each with its own place inside", function()

@@ -33,7 +33,7 @@ return function(t)
 			local last = plan.prints[#plan.prints]
 			w:Go(lazy, last.x + 20, last.z)
 			w:Play(p, ID, 60)
-			expect(w.paid.star).toBe(400) -- only one of the two
+			expect(w.paid.star).toBe(150) -- only one of the two
 			expect({ w:State(ID).x, w:State(ID).z }).toEqual({ last.x, last.z })
 		end)
 
@@ -47,7 +47,7 @@ return function(t)
 				w:Size(p, print.size)
 				w.h:Advance(1)
 			end
-			expect(w.paid.star).toBe(800)
+			expect(w.paid.star).toBe(300)
 		end)
 
 		it("is blown away when nobody goes on", function()

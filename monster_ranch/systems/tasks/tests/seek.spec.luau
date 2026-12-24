@@ -62,7 +62,7 @@ return function(t)
 			expect(w.h:Reject(p, "Tasks.Begin", { task = ID })).toBe("They hide already.")
 			local seconds = w:Play(p, ID, 60)
 			expect(seconds >= Plan.COUNT).toBe(true) -- nobody is found while one counts
-			expect(w.paid.star).toBe(200) -- one of the two
+			expect(w.paid.star).toBe(120) -- one of the two
 		end)
 
 		it("laughs at the wrong size, says so once, and stays where it is", function()

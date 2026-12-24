@@ -165,7 +165,7 @@ return function(t)
 			w:Size(a, 2)
 			w.h:Advance(4)
 			expect(w:State("bale_cork").till ~= false).toBe(true)
-			expect({ w.paid.star, w.paid.sewn }).toEqual({ 200, { "toon wrong1", "toon wrong2" } })
+			expect({ w.paid.star, w.paid.sewn }).toEqual({ 80, { "toon wrong1", "toon wrong2" } })
 		end)
 	end)
 

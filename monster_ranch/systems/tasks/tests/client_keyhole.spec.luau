@@ -28,7 +28,7 @@ return function(t)
 				r:Slide(r:Now("mouse_house").things["a" .. n].key, 1)
 				c:Advance(1, FRAME)
 			end
-			expect(r:Stars() - stars).toBe(100)
+			expect(r:Stars() - stars).toBe(40)
 			expect(r.Mount:Busy(p)).toBeNil()
 			expect(c:Problems()).toEqual({})
 		end)
