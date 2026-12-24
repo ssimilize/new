@@ -94,4 +94,32 @@ Config.STONES = {
 Config.STONE = 6 -- studs from the middle of a stone: on it
 Config.SONG = { 1, 3, 5 }
 
+-- The beanstalk (rows roots, stalk, knot, leaf). What it does: shared/Stalk.
+Config.STALK = {
+	x = -380,
+	z = -85,
+	top = 331, -- one walks there
+	wide = 56, -- the cloud, from its middle
+	front = math.rad(76), -- where the flower looks and one arrives: over the lake to the middle of the land
+	beat = 0.15, -- so near to a beat it is golden: one leaf more
+	notes = { 0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28 }, -- every leaf has its own
+	bend = { 0, 0.03, 0.07, 0.12 }, -- radians a leaf bends under each size
+	stars = 40, -- on top, once a day
+	blooms = 150, -- seconds the flower stays open
+	seen = 1500, -- studs
+	-- the small cloud beside it: kittens rise, a horse stays, a house sinks, a hill falls softly
+	lift = {
+		x = -425,
+		z = -9,
+		wide = 25,
+		low = 12.5,
+		high = 330.5,
+		weight = { -1, 0, 1, 2 },
+		up = 22,
+		down = 20,
+		waits = 25, -- seconds alone, then it goes back up
+		home = 14, -- studs a second
+	},
+}
+
 return Config

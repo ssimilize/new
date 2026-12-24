@@ -144,4 +144,64 @@ return function(t)
 			expect(Round.where(at + (Dog.TURNS[1] + Dog.TURNS[2]) / 2)).toBeNil()
 		end)
 	end)
+
+	describe("the beanstalk", function()
+		local Stalk, S = t.Shared("Toon", "Stalk"), Config.STALK
+
+		it(
+			"throws her one leaf higher for every size she loses, one more on the beat, and never past the cloud",
+			function()
+				local leaves = Stalk.leaves()
+				expect(#leaves).toBe(13)
+				expect(Stalk.goal(1, 1, 10.4)).toBe(2)
+				expect(Stalk.goal(1, 3, 10.4)).toBe(4)
+				expect((select(2, Stalk.goal(1, 1, 9.95)))).toBe(true)
+				expect((Stalk.goal(1, 1, 9.95))).toBe(3)
+				expect((Stalk.goal(12, 3, 10))).toBe(14)
+				for n = 1, 13 do
+					expect(Stalk.on(Stalk.spot(n))).toBe(n)
+					expect(#S.notes >= n).toBe(true)
+				end
+				expect(Stalk.on(0, 30, 0)).toBeNil()
+			end
+		)
+
+		it("flies round the stalk and its knots, never through them, and comes down where it says", function()
+			for from = 1, 13 do
+				for up = 1, 4 do
+					local n = math.min(from + up, 14)
+					local x, y, z = Stalk.spot(from)
+					local flight = Stalk.flight(x, y, z, n)
+					expect(flight.round >= -0.5 and flight.round < math.rad(330)).toBe(true)
+					local far = 0
+					for s = 0, 1, 1 / 60 do
+						local fx, fy, fz = Stalk.at(flight, s * flight.seconds)
+						expect(math.sqrt((fx - S.x) ^ 2 + (fz - S.z) ^ 2) > (if n == 14 then 30 else 40)).toBe(
+							true
+						)
+						far += math.sqrt((fx - x) ^ 2 + (fz - z) ^ 2)
+						x, y, z = fx, fy, fz
+					end
+					expect(far / flight.seconds < 170).toBe(true) -- what the server lends (server/Sky)
+					x, y, z = Stalk.at(flight, flight.seconds)
+					local tx, ty, tz = Stalk.spot(n)
+					expect(math.abs(x - tx) + math.abs(y - ty) + math.abs(z - tz) < 0.01).toBe(true)
+				end
+			end
+		end)
+
+		it("lets the small cloud rise with kittens, stay with a horse and sink with a house", function()
+			expect(Stalk.weigh({ 0 }) > 0 and Stalk.weigh({ 0, 0 }) > 0).toBe(true)
+			expect(Stalk.weigh({ 1 })).toBe(0)
+			expect(Stalk.weigh({ 0, 2 })).toBe(0) -- a kitten and a house: they hang there and look
+			expect(Stalk.weigh({ 3 }) < Stalk.weigh({ 2 }) and Stalk.weigh({ 2 }) < 0).toBe(true)
+			expect(Stalk.lift({ y = 100, v = -20, at = 50 }, 52)).toBe(60)
+			expect(Stalk.lift({ y = 100, v = -20, at = 50 }, 500)).toBe(S.lift.low)
+			local Ground = t.Shared("Land", "Ground")
+			local floor = Ground.Floor(S.lift.x, S.lift.z)
+			expect(S.lift.low - floor > 2 and S.lift.low - floor < 7).toBe(true) -- a kitten hops up to it
+			local gap = math.sqrt((S.lift.x - S.x) ^ 2 + (S.lift.z - S.z) ^ 2) - S.wide - S.lift.wide
+			expect(gap < 9).toBe(true) -- and from it onto the large one
+		end)
+	end)
 end

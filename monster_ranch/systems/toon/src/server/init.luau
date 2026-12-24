@@ -2,19 +2,22 @@
 	Toon, server: the toys of Toon Meadows. It says which of the four dents hum, who hangs on which balloon and who may be how fast; the
 	flights themselves are movement on the own phone (Mount:Lend). Nothing runs while nobody is near.
 
-	Save      day = the last day the chord of the dents paid (Calendar.day)
+	Save      day = the last day the chord of the dents paid (Calendar.day)      top = the same for the top of the beanstalk
 	Global    dents = { [n] = unix until when it hums | 0 }      floats = { [u<id>] = { n = basket, at = unix } }
-	          empty = { [n] = unix when the next balloon hangs there }
+	          empty = { [n] = unix when the next balloon hangs there }      lift, bloom: the top of the beanstalk (Sky)
 	Cheats    a cannon from afar, a balloon as a hill, a dent in a body she has not: place and size are the server's. The speed that is lent is
 	          that of the toy, for as long as it lasts.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Calendar = require(ReplicatedStorage.Content.Calendar)
+local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Shared = ReplicatedStorage.Systems.Toon
 local Config = require(Shared.Config)
 local Round = require(Shared.Round)
 local Dents = require(Shared.Dents)
+local Stalk = require(Shared.Stalk)
+local Sky = require(script.Sky)
 
 local Toon = {
 	Name = "Toon",
@@ -22,7 +25,7 @@ local Toon = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { day = 0 }
+			return { day = 0, top = 0 }
 		end,
 	},
 }
@@ -167,7 +170,25 @@ function Toon.Init(context)
 	ctx.Net:Handle("Cannon", cannon)
 	ctx.Net:Handle("Float", float)
 	ctx.Net:Handle("Gong", gong)
-	ctx:Every(LOOKS, look)
+	Ground.RegisterTop("stalk", Stalk.top)
+	Mount:Frames(
+		"lift",
+		Stalk.deck(function()
+			return state.lift
+		end)
+	)
+	local sky = Sky.new(ctx, size)
+	ctx.Net:Handle("Top", function(player)
+		local said = sky:Top(player, ctx:Exact())
+		if said.ok then
+			tell({ what = "top", user = player.UserId, size = size(player) })
+		end
+		return said
+	end)
+	ctx:Every(LOOKS, function()
+		look()
+		sky:Look(ctx:Exact())
+	end)
 	ctx:Every(1, function()
 		local now = ctx:Exact()
 		for _, player in ctx:Players() do

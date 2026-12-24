@@ -10,15 +10,18 @@ return function(T)
 			Float = { args = T.struct({ on = T.boolean }), rate = 2 },
 			-- I hit the gong, as large as I am
 			Gong = { args = T.none, rate = 1 },
+			-- I stand on the cloud over the beanstalk (-> { ok, stars })
+			Top = { args = T.none, rate = 1 },
 		},
 		Events = {
-			-- { what, user, size }: what = "load" | "shot" | "gong"; { what = "chord", users, stars }: all four dents at once
+			-- { what, user, size }: what = "load" | "shot" | "gong" | "top"; { what = "chord", users, stars }: all four dents at once
 			"Fact",
 		},
 		Topics = {
 			"Dents", -- player, { stars }: one of those who stood in the four dents; stars = 0 when he had them today already
 			"Shot", -- player, { size }
 			"Floated", -- player, { seconds }
+			"Climbed", -- player, { stars }: he is on top of the beanstalk; stars = 0 when he had them today already
 		},
 		State = { global = true, profile = true },
 		Cues = {

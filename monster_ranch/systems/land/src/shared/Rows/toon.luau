@@ -124,9 +124,9 @@ on stalk 0,200,0 turn240
 at knot_nap -380,-85 up114 x1.3 turn100 far breathe0.02
 at knot -380,-85 up214 x1.25 turn60 far breathe0.02
 at grandpa -340,-168 hill x1.35 turn30 breathe0.02
-ring puffy 3 -380,-85 24 up326 x1.9 out far bob1.5
+ring puffy 3 -380,-85 58 up329 x1.15 out far bob1.5 from140 to270
 at isle_lamp -350,-70 up322 x1.6 far bob2
-at isle_lamp -412,-104 up330 x1.5 turn140 far bob2
+at isle_lamp -412,-104 up325 x1.5 turn140 far bob2
 at snail -362,-68 up170 x1.2 turn40 far breathe0.05
 at leaf -363,-85 up32 turn90 x1 sway4
 at leaf -371,-70 up52 turn28 x1 sway4
@@ -208,4 +208,6 @@ strew daisies,flowers 5 -440,440 50 kitten x0.7-1.2
 at blossom 432,285 house turn297 sway3
 ring blossom 3 432,285 38 house x0.6-0.78 out sway3
 strew blossom_young 16 432,285 56 horse x0.7-1.2 sway3
+at cloud_top -380,-85 up331 turn40 far
+at leaf -336,-97 up12 turn105 x1 sway4
 ]]

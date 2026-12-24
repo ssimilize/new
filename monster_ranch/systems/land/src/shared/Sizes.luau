@@ -560,6 +560,7 @@ return {
 	["toon/carpet_heart"] = { 108, 1, 105, 0 },
 	["toon/carpet_paw"] = { 96, 1, 102, 0 },
 	["toon/carpet_rainbow"] = { 116, 1, 91, 0 },
+	["toon/cloud_top"] = { 127, 42, 126, -39.3 },
 	["toon/cottage"] = { 23, 23, 26, -0.4 },
 	["toon/cottage_home"] = { 19, 11, 17, -1 },
 	["toon/daisies"] = { 5, 2, 5, -0.1 },

@@ -104,22 +104,38 @@ return {
 		end,
 	},
 
-	-- A leaf as big as a tennis court, its stem at the origin, along +z.
+	-- A leaf as big as a tennis court, its stem at the origin, along +z: up from the stalk, level where one stands, and the tip hangs.
+	-- 48 long, 27 wide, folded a little along its rib; 6.5 over the origin in the middle (systems/toon Stalk reckons with that).
 	["toon/leaf"] = function(make)
 		local Shape = make.Shape
-		local big = leaf(Shape, 46, 25, GREEN, LIME, 3)
-		big:Move(0, 0, 25)
+		local function high(u: number): number
+			return 6.5 * (1 - (1 - math.min(u / 0.34, 1)) ^ 2) - 8 * math.max(0, (u - 0.62) / 0.38) ^ 2
+		end
+		local big = Shape.sheet(1, 1, {
+			cells = { 10, 8 },
+			thick = 1.1,
+			soft = 50,
+			at = function(u, v)
+				local across = (v - 0.5) * 2
+				local half = 1.3 + 12.4 * math.sin(math.pi * math.clamp(u, 0, 1) ^ 0.74) ^ 0.72
+				local wave = 0.5 * math.sin(u * 17) * across * across
+				return across * half, high(u) + math.abs(across) * half * 0.13 + wave, 2 + 46 * u
+			end,
+		}):Paint(function(x, _, z)
+			local side = math.abs(x)
+			local vein = math.abs((z - side * 0.8) % 9.2 - 4.6) -- ribs run out and forward
+			return if side < 0.9 or (vein < 0.55 and side > 1) then LIME else GREEN
+		end)
 		big:Add(
 			Shape.tube(
-				{ { 0, 0, -4 }, { 0, 0.6, 4 }, { 0, 0.4, 20 } },
-				1,
-				{ sides = 3, smooth = 1, colour = LIME }
+				{ { 0, -3.4, -7 }, { 0, -0.8, 0 }, { 0, 3.4, 8 }, { 0, 5, 18 }, { 0, 5.2, 30 } },
+				function(t)
+					return 1.9 * (1 - 0.75 * t)
+				end,
+				{ sides = 6, smooth = 1, colour = LIME }
 			)
 		)
-		big:Warp(function(x, y, z)
-			return x, y + math.sin(z / 46 * 2.6) * 9 - 3 + math.abs(x) * 0.22, z
-		end)
-		return make.Craft.toon(big, { unit = 26, line = 0.6, strokes = 0, shine = false, shade = 0.28 })
+		return make.Craft.toon(big, { unit = 26, line = 0.5, strokes = 0, shine = false, shade = 0.26 })
 	end,
 
 	-- The roots at its foot. 118 across, 34 tall.

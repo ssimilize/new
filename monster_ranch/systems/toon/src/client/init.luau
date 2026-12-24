@@ -3,6 +3,7 @@
 	tugs at its rope, prints in the grass, one of which has exactly my size, stones that sound.
 
 	  Shot     the hat cannon      Float    the balloons, mine and the others'      Prints   four dents and five wet stones
+	  Climb    the beanstalk, its flower and the small cloud beside it
 	  Bell     the gong stone, which knows a minute before who will wake
 	  Round    (shared) before he lies down the dog turns round three times: his back is ground that moves      Under    and lies down on nobody
 
@@ -15,10 +16,13 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage").Systems.Toon
 local Config = require(Shared.Config)
+local Ground = require(game:GetService("ReplicatedStorage").Systems.Land.Ground)
 local Bell = require(script.Bell)
+local Climb = require(script.Climb)
 local Float = require(script.Float)
 local Prints = require(script.Prints)
 local Round = require(Shared.Round)
+local Stalk = require(Shared.Stalk)
 local Shot = require(script.Shot)
 local Under = require(script.Under)
 
@@ -26,7 +30,7 @@ local Toon =
 	{ Name = "Toon", Dependencies = { "Big", "Land", "Mount" }, OptionalDependencies = { "Hud", "Hills" } }
 
 local ctx: any, Mount: any
-local shot: any, float: any, prints: any, bell: any
+local shot: any, float: any, prints: any, bell: any, climb: any
 local offer: any = nil -- { what, stop }: the one prompt of this land
 
 local function near(at: Vector3): boolean
@@ -63,10 +67,15 @@ function Toon.Init(context)
 	ctx = context
 	Mount = ctx:Get("Mount")
 	shot, float, prints, bell = Shot.new(ctx), Float.new(ctx, stick), Prints.new(ctx), Bell.new(ctx)
-	Toon._shot, Toon._float, Toon._prints, Toon._bell = shot, float, prints, bell -- for specs and scenes
+	climb = Climb.new(ctx)
+	Toon._shot, Toon._float, Toon._prints, Toon._bell, Toon._climb = shot, float, prints, bell, climb -- for specs and scenes
 	ctx.Net:On("Fact", function(fact)
 		if fact.what == "chord" then
 			prints:Chord(fact.users)
+		elseif fact.what == "top" then
+			if fact.user ~= ctx.Player.UserId then
+				climb:Rings(fact.user)
+			end
 		elseif fact.what == "gong" then
 			bell:Rings(fact.user, fact.size)
 		else
@@ -77,6 +86,16 @@ end
 
 function Toon.Start()
 	Mount:Frames("dog", Round.where, Round.room)
+	Mount:Frames(
+		"lift",
+		Stalk.deck(function()
+			return ctx.Store:Get("global.Toon.lift")
+		end)
+	)
+	Ground.RegisterTop("stalk", Stalk.top)
+	ctx.Cue:Subscribe("Mount.Popped", function(size, was)
+		climb:Popped(size, was)
+	end)
 	local under = Under.new(ctx)
 	ctx.Bin:Add(UserInputService.JumpRequest:Connect(function()
 		shot:Press()
@@ -89,6 +108,7 @@ function Toon.Start()
 			shot:Step(dt, at, beat, here)
 			float:Step(dt, at, here)
 			bell:Step(dt, at, here)
+			climb:Step(dt, at, beat, here)
 			under:Step(dt, at, ctx:Now())
 		end, { name = "Toys" })
 		ctx:OnStep(function()

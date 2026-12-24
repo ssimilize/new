@@ -88,6 +88,37 @@ return function(t)
 					put(0, 60)
 				end
 				expect(called).toBe(1)
+
+				-- Up the beanstalk, a horse and a kitten by turns, and down again with the small cloud.
+				local S, Stalk = Config.STALK, t.Shared("Toon", "Stalk")
+				before = h:System("Bag"):Count(p, "star")
+				local x, y, z = Stalk.spot(1)
+				Mount:Put(p, x, y + 1, z, "test")
+				local pours = 0
+				while at().Y < S.top - 5 and pours < 16 do
+					size(1)
+					c:Advance(0.5)
+					size(0)
+					pours += 1
+					c:Advance(2)
+				end
+				expect(math.abs(at().Y - S.top) < 1 and pours <= 13).toBe(true)
+				expect(h:System("Bag"):Count(p, "star") - before).toBe(S.stars)
+				expect(c:Store("global.Toon.bloom") > c.kernel:Now()).toBe(true)
+				seen = Mount:Where(p)
+				expect(math.abs(seen.x - at().X) + math.abs(seen.y - at().Y) + math.abs(seen.z - at().Z) < 8).toBe(
+					true
+				)
+				Mount:Put(p, S.lift.x, S.top + 1, S.lift.z, "test")
+				c:Advance(1)
+				expect(Me:Deck()).toBe("lift")
+				size(2)
+				c:Advance(5)
+				expect(at().Y < S.top - 60).toBe(true)
+				local here = at().Y
+				size(0)
+				c:Advance(2)
+				expect(at().Y > here + 20).toBe(true)
 				expect(c:Problems()).toEqual({})
 			end
 		)
