@@ -331,13 +331,16 @@ return {
 					Paint.stroke(w, {
 						path = path,
 						up = V(0, 0, 1),
-						wide = { one[4] * 0.62, one[4], one[4] * 1.12, one[4], one[4] * 0.78 },
+						wide = if k
+								== 4 -- (the inner one ends round, as a run does: with bristles it was a hand)
+							then { one[4] * 0.62, one[4], one[4], one[4] * 0.74, one[4] * 0.42 }
+							else { one[4] * 0.62, one[4], one[4] * 1.12, one[4], one[4] * 0.78 },
 						thick = 0.075,
 						cup = -0.16,
 						colours = LIST[k],
 						many = 5,
 						rows = 6,
-						ragged = if k > 2 then 0.17 else 0.3,
+						ragged = if k == 4 then 0.03 elseif k == 3 then 0.17 else 0.3,
 						seed = k + which * 10,
 					}),
 					"stroke",

@@ -37,17 +37,8 @@ return {
 			{ 0.46, 0.27, 0.34, 0.29, X },
 			{ 0.6, 0.255, 0.27, 0.27, X },
 		}, 0.07)
-		local parts = { lump }
-		-- Toes: the large one on the inner side.
-		for i, one in
-			{ { -0.225, 0.125 }, { -0.07, 0.1 }, { 0.055, 0.094 }, { 0.165, 0.086 }, { 0.255, 0.076 } }
-		do
-			local z = -0.6 + 0.032 * (i - 1.6) ^ 2 * 0.55
-			parts[i + 1] =
-				Field.egg(X + one[1] * 0.96, 0.05 + one[2] * 0.98, z, one[2], one[2] * 1.02, one[2] * 1.3)
-		end
 		local clay = Clay.new(w, {
-			lumps = 0.024,
+			lumps = 0.034,
 			seed = 11,
 			prints = {
 				{ at = V(X, 0.02, -0.12), out = V(0, -1, 0), up = V(0.12, 0, -1), size = 0.3, deep = 0.05 },
@@ -60,16 +51,16 @@ return {
 				},
 			},
 		})
-		local shoe = w.Skin.over(clay:Form(Field.join(0.035, table.unpack(parts))), {
+		local shoe = w.Skin.over(clay:Form(lump), {
 			X - 0.4,
 			-0.03,
 			-0.82,
 			X + 0.42,
 			0.66,
 			0.42,
-		}, if far then 0.22 else 0.112, { colour = c.main, rim = 1.35 })
+		}, if far then 0.22 else 0.122, { colour = c.main, rim = 1.35 })
 		clay:Paint(shoe, c.main, {
-			streak = c.metal,
+			streak = c.accent,
 			streaks = { { X + 0.02, 0.38, -0.44, 0.16, 0.03, 12 } },
 		})
 		w:Put(
@@ -77,6 +68,30 @@ return {
 			{ name = "shoe", on = "leg", at = at, bind = bind, line = 0.034, tones = tones, far = true }
 		)
 		w:Cover(Field.pair(Field.grow(lump, 0.03)))
+		-- Toes: each a ball of its own that stands out, the large one on the inner side.
+		if not far then
+			for i, one in
+				{ { -0.215, 0.145 }, { -0.055, 0.118 }, { 0.075, 0.108 }, { 0.19, 0.1 }, { 0.285, 0.086 } }
+			do
+				local r = one[2]
+				local z = -0.545 + 0.03 * (i - 1.5) ^ 2 * 0.75 - 0.03 * (i % 2)
+				local toe = w.Loft.make({
+					{ 0.02, r * 0.8, r * 0.95, r, X + one[1], z },
+					{ r * 0.8, r * 1.02, r * 1.3, r, X + one[1], z },
+					{ r * 1.6, r * 0.82, r * 1.0, r * 0.9, X + one[1], z },
+					{ r * 2.05, r * 0.25, r * 0.3, r * 0.4, X + one[1], z + 0.02 },
+				}, { sides = 6, crisp = 180, colour = if i == 1 then c.accent else c.main, bottom = false })
+				w:Put(Foot.apart(toe, 0.034), {
+					name = "toe",
+					on = "leg",
+					at = at,
+					bind = bind,
+					line = 0.028,
+					tones = { tint = Clay.tone },
+					thin = false,
+				})
+			end
+		end
 
 		local ring = {}
 		local MANY = if far then 6 else 12

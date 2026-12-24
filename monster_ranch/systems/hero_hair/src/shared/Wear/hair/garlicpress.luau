@@ -16,11 +16,12 @@ local OWN = 0x86C740 -- the hair it was drawn in
 -- Rows of holes: { height (degrees up the head), how many, first turn, how long, how far out }. The front ones are shorter: they end over
 -- the brows.
 local ROWS = {
-	{ 82, 3, 20, 0.95, 0.4 },
-	{ 62, 8, 0, 1.12, 0.42 },
-	{ 40, 12, 14, 1.15, 0.36 },
-	{ 18, 13, 0, 1.05, 0.28 },
-	{ -6, 13, 10, 0.86, 0.2 },
+	{ 80, 2, 20, 0.95, 0.44 },
+	{ 58, 7, 0, 1.12, 0.46 },
+	{ 35, 10, 16, 1.18, 0.4 },
+	{ 12, 11, 0, 1.08, 0.32 },
+	{ -11, 11, 16, 0.86, 0.25 },
+	{ -31, 9, 0, 0.5, 0.2 },
 }
 
 return {
@@ -44,7 +45,11 @@ return {
 				local turn = row[3] + 360 * (i - 1) / many
 				local a = (turn + 180) % 360 - 180
 				-- Low down there are none before her face.
-				if (r == 4 and math.abs(a) < 62) or (r == 5 and math.abs(a) < 84) then
+				if
+					(r == 4 and math.abs(a) < 66)
+					or (r == 5 and math.abs(a) < 88)
+					or (r == 6 and math.abs(a) < 112)
+				then
 					continue
 				end
 				n += 1
@@ -71,13 +76,14 @@ return {
 					local p = path[k]
 					for _ = 1, 6 do
 						local d = near(p.X, p.Y, p.Z)
-						if d > 0.13 then
+						if d > 0.17 then
 							break
 						end
-						p += V(p.X, 0, p.Z).Unit * (0.14 - d)
+						p += V(p.X, 0, p.Z).Unit * (0.18 - d)
 					end
-					if front > 0.4 and p.Y < 0.47 then
-						p = V(p.X, 0.47 + 0.03 * odd, p.Z)
+					-- (Nor beside her eye: from the side one looks at a face, not at a curtain.)
+					if (front > 0.4 or p.Z < -0.44) and p.Y < 0.5 then
+						p = V(p.X, 0.5 + 0.03 * odd, p.Z)
 					end
 					path[k] = p
 				end
@@ -87,12 +93,12 @@ return {
 				end
 				local tone = if n % 5 == 0 then c.tip elseif n % 5 == 3 then shade else c.hair
 				w:Put(
-					Clay.roll(w, places, 0.125 * (1 + 0.1 * odd), {
+					Clay.roll(w, places, 0.17 * (1 + 0.1 * odd), {
 						colour = tone,
-						sides = if n % 2 == 0 then 6 else 5,
-						ink = 4,
-						ends = 0.96,
-						uneven = 0.07,
+						sides = 7,
+						ink = 6,
+						ends = 0.9,
+						uneven = 0.1,
 						seed = n,
 					}),
 					{

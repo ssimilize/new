@@ -1,43 +1,82 @@
 --!native
 --[[
-	Leftover Dough: flaps of clay all around, rolled flat; out of each somebody has cut a biscuit: a star, a moon, a paw. Below them
-	shorts, and legs of blue and white rolls. Page: design/hero/lands/clay.md.
+	Leftover Dough: seven thick tongues of clay all around, one laid beside the other, and on each of them lies what was cut out of the
+	rest: a star, a moon, a heart. Below them shorts, and legs of blue and white rolls. Page: design/hero/lands/clay.md.
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Clay = require(Build.Clay)
 local Skirt = require(Build.Skirt)
+local Small = require(game:GetService("ReplicatedStorage").Systems.HeroHair.Build.Small)
 local V = Vector3.new
-local rad, deg, sin, cos, abs, min, max, sqrt =
-	math.rad, math.deg, math.sin, math.cos, math.abs, math.min, math.max, math.sqrt
+local rad, sin, cos, abs, max, sqrt = math.rad, math.sin, math.cos, math.abs, math.max, math.sqrt
 
 local INK = 0.034
-
--- What was cut out: distance fields, above 0 inside, about 0.13 large.
-local function star(u: number, v: number): number
-	local a = math.atan2(u, v)
-	local k = (a / (2 * math.pi) * 5 + 0.5) % 1 - 0.5
-	return (0.15 - 0.15 * abs(k)) - sqrt(u * u + v * v)
-end
-local function moon(u: number, v: number): number
-	return min(0.13 - sqrt(u * u + v * v), sqrt((u - 0.07) ^ 2 + (v - 0.035) ^ 2) - 0.1)
-end
-local function paw(u: number, v: number): number
-	local best = 0.078 - sqrt((u * 0.88) ^ 2 + (v + 0.045) ^ 2)
-	for _, one in { { -0.1, 0.03 }, { -0.036, 0.09 }, { 0.036, 0.09 }, { 0.1, 0.03 } } do
-		best = max(best, 0.034 - sqrt((u - one[1]) ^ 2 + (v - one[2]) ^ 2))
-	end
-	return best
-end
--- The flaps: { middle, half as wide (degrees), how far down, what is missing }
+local MANY, TURN = 7, 360 / 7
+-- The flaps, from the one in front to her right and around: { how much lower, which biscuit lies on it, how it is turned (degrees) }
 local FLAPS = {
-	{ 0, 21, 1.36, star },
-	{ 49, 22, 1.42, moon },
-	{ 98, 21, 1.37, paw },
-	{ 146, 21, 1.4, star },
-	{ 196, 24, 1.33, moon },
-	{ 247, 21, 1.41, star },
-	{ 304, 26, 1.37, paw },
+	{ 0.03, "star", 8 },
+	{ -0.03, "moon", -14 },
+	{ 0.02, "heart", 10 },
+	{ -0.01, "star", -20 },
+	{ 0.05, "moon", 24 },
+	{ -0.02, "star", 14 },
+	{ 0.01, "heart", -12 },
 }
+-- Of the outer wall, from above to below: the hem is as thick as the rest and stands off.
+local ROWS = {
+	{ 2.02, 0.52, 0.415, 0.43 },
+	{ 1.86, 0.6, 0.485, 0.515 },
+	{ 1.62, 0.705, 0.59, 0.635 },
+	{ 1.44, 0.775, 0.66, 0.715 },
+	{ 1.35, 0.765, 0.65, 0.705 },
+}
+
+-- One flap goes down, the next one begins: how much higher the hem is there.
+local function hem(degrees: number): number
+	local a = degrees / TURN + 0.5
+	local k = math.floor(a)
+	local u = abs(a - k - 0.5) * 2
+	return 0.42 * u ^ 4.5 - FLAPS[k % MANY + 1][1] * (1 - u ^ 4)
+end
+
+local OUTLINES = {
+	star = function(): { { number } }
+		local list = {}
+		for i = 0, 9 do
+			local a, r = rad(i * 36), if i % 2 == 0 then 0.2 else 0.115
+			list[i + 1] = { sin(a) * r, cos(a) * r }
+		end
+		return list
+	end,
+	moon = function(): { { number } }
+		return {
+			{ 0.06, 0.19 },
+			{ -0.08, 0.17 },
+			{ -0.17, 0.06 },
+			{ -0.17, -0.07 },
+			{ -0.08, -0.17 },
+			{ 0.06, -0.19 },
+			{ -0.01, -0.09 },
+			{ -0.035, 0 },
+			{ -0.01, 0.09 },
+		}
+	end,
+	heart = function(): { { number } }
+		return {
+			{ 0, 0.09 },
+			{ 0.075, 0.16 },
+			{ 0.17, 0.13 },
+			{ 0.185, 0.03 },
+			{ 0.1, -0.09 },
+			{ 0, -0.18 },
+			{ -0.1, -0.09 },
+			{ -0.185, 0.03 },
+			{ -0.17, 0.13 },
+			{ -0.075, 0.16 },
+		}
+	end,
+}
+local MIDDLE = { moon = { -0.1, 0 }, star = { 0, 0 }, heart = { 0, 0 } }
 
 return {
 	id = "cookiecut",
@@ -54,78 +93,75 @@ return {
 		local hang = Skirt.hang(w, nil, 0.3)
 
 		-- ── The flaps ──
-		local wall = Field.column({
-			{ 1.25, 0.8, 0.68, 0.74 },
-			{ 1.6, 0.69, 0.575, 0.62 },
-			{ 1.9, 0.565, 0.45, 0.475 },
-			{ 2.02, 0.51, 0.405, 0.42 },
-		}, 0.03)
-		local function which(x: number, z: number): (any, number)
-			local a = deg(math.atan2(x, -z)) % 360
-			for _, one in FLAPS do
-				local d = (a - one[1] + 180) % 360 - 180
-				if abs(d) < one[2] + 3 then
-					return one, d
-				end
-			end
-			return nil, 0
-		end
-		local clay = Clay.new(w, { lumps = 0.02, seed = 6 })
-		local flaps = w.Skin.over(
-			clay:Form(function(x: number, y: number, z: number): number
-				local far_ = wall(x, y, z)
-				local slab = abs(far_ + 0.02) - 0.058
-				local one, d = which(x, z)
-				if not one then
-					return max(slab, 0.03)
-				end
-				local r = sqrt(x * x + z * z)
-				local side = (abs(d) - one[2]) * 0.0175 * r
-				local low = one[3] - y
-				-- Its lower corners are round.
-				local corner = 0.13
-				local p, q = max(side + corner, 0), max(low + corner, 0)
-				local edge = max(side, low, sqrt(p * p + q * q) - corner, y - 1.99)
-				return Field.smax(slab, edge, 0.05)
-			end),
-			{ -0.95, 1.2, -0.85, 0.95, 2.06, 0.9 },
-			if far then 0.24 else 0.131,
-			{ colour = c.main, rim = 1.35 }
-		)
-		clay:Paint(flaps, c.main, {
-			streak = c.accent,
-			streaks = { { 0.25, 1.78, 0.5, 0.2, 0.03, 20 }, { -0.42, 1.8, -0.4, 0.15, 0.028, -24 } },
+		local flaps = Skirt.make(w, {
+			rows = ROWS,
+			sides = if far then 14 else MANY * 6,
+			folds = { MANY, 0.05 },
+			inner = { 1, 5 },
+			lift = function(degrees: number, i: number): number
+				return hem(degrees) * ((i - 1) / 4) ^ 1.5
+			end,
+			inside = mix(c.main, w.ink, 0.5),
+			colour = c.main,
+			thick = 0.1,
 		})
-		-- What is missing shows what lies behind: dark, its upper edge darker still, a light on the lower one.
-		local function hole(x: number, y: number, z: number): number
-			local one, d = which(x, z)
-			if not one or wall(x, y, z) < -0.03 then
-				return -0.1
-			end
-			return one[4](d * 0.0175 * sqrt(x * x + z * z), y - one[3] - 0.235)
-		end
-		-- A line pressed in along the lower edge, with the back of a knife.
-		Cut.split(flaps, function(x, y, z)
-			local one = which(x, z)
-			return if one then 0.013 - abs(y - one[3] - 0.06) else -0.1
-		end, mix(c.main, w.ink, 0.85))
 		if not far then
+			-- Where two of them lie beside each other: a deep groove.
 			Cut.split(flaps, function(x, y, z)
-				return hole(x, y - 0.012, z) + 0.026
-			end, mix(c.main, 0xFFFFFF, 0.36))
-			Cut.split(flaps, function(x, y, z)
-				return hole(x, y, z) + 0.014
-			end, w.ink)
-			Cut.split(flaps, hole, mix(c.second, w.ink, 0.72))
-			Cut.split(flaps, function(x, y, z)
-				return min(hole(x, y, z), hole(x, y - 0.035, z) - 0.004)
-			end, mix(c.second, w.ink, 0.25))
+				local a = math.deg(math.atan2(x, -z)) / TURN + 0.5
+				local d = abs(a - math.floor(a + 0.5)) * rad(TURN) * sqrt(x * x + z * z)
+				return if y > 1.96 then -0.1 else 0.017 + 0.05 * max(0, 1.8 - y) - d
+			end, mix(c.main, w.ink, 0.9))
 		end
-		w:Put(flaps, { name = "flap", bind = hang, line = INK, tones = tones, far = true })
+		-- Along each edge the line of a knife's back.
+		Cut.split(flaps, function(x, y, z)
+			local a = math.deg(math.atan2(x, -z))
+			return if y > 1.75 then -0.1 else (if far then 0.045 else 0.016) - abs(y - 1.35 - hem(a) - 0.085)
+		end, mix(c.main, w.ink, 0.9))
+		w:Put(flaps, { name = "flap", bind = hang, line = INK, tones = tones, thin = false, far = true })
+
+		-- ── The biscuits ──
+		if not far then
+			local COLOURS = { star = c.accent, moon = c.metal, heart = mix(c.second, 0xFFFFFF, 0.25) }
+			for i, one in FLAPS do
+				local a = (i - 1) * TURN
+				local s, k = sin(rad(a)), -cos(rad(a))
+				local y = 1.625 - one[1]
+				local r = 1.045 / sqrt((s / 0.72) ^ 2 + (k / (if k < 0 then 0.605 else 0.65)) ^ 2)
+				local out = V(s, 0.36, k).Unit
+				local right = V(0, 1, 0):Cross(-out).Unit
+				local place = CFrame.fromMatrix(V(s * r, y, k * r) + out * 0.02, right, (-out):Cross(right))
+				local colour = COLOURS[one[2]]
+				local shape = Small.slab(w, OUTLINES[one[2]](), {
+					thick = 0.11,
+					rim = 0.2,
+					side = mix(Clay.tone(colour), w.ink, 0.6),
+					border = mix(colour, 0xFFFFFF, 0.35),
+					face = colour,
+					middle = MIDDLE[one[2]],
+				})
+				-- (Pricked with a fork, as biscuits are.)
+				local mx = MIDDLE[one[2]][1]
+				Cut.split(shape, function(x, y, z)
+					if z > 0 then
+						return -0.1
+					end
+					local u, v = abs(x - mx * 0.9), abs(y - 0.01)
+					return 0.026 - sqrt((u - 0.045) ^ 2 + (v - 0.05) ^ 2)
+				end, mix(colour, w.ink, 0.9))
+				w:Put(Small.move(w, shape, place * CFrame.Angles(0, 0, rad(one[3]))), {
+					name = "flap", -- (one piece with what they lie on)
+					bind = hang,
+					line = 0.026,
+					tones = tones,
+					thin = false,
+				})
+			end
+		end
 		local belt = {}
-		local MANY = if far then 8 else 18
-		for i = 1, MANY do
-			local a = rad(360 * i / MANY)
+		local STEPS = if far then 8 else 18
+		for i = 1, STEPS do
+			local a = rad(360 * i / STEPS)
 			local s, k = sin(a), -cos(a)
 			belt[i] = V(s * 0.52, 1.985 + 0.014 * sin(a * 2), k * (if k < 0 then 0.42 else 0.435))
 		end
@@ -156,7 +192,7 @@ return {
 			),
 			{ name = "trousers", pair = true, bind = "half", line = INK, tones = tones }
 		)
-		w:Cover(Field.grow(Field.join(0.08, hips, Field.pair(thigh)), 0.09))
+		w:Cover(Field.grow(Field.join(0.08, hips, Field.pair(thigh)), 0.17))
 
 		-- ── The legs ──
 		local L, N = 0.3, if far then 4 else 5
@@ -169,7 +205,8 @@ return {
 				x = L,
 				swell = 0.036,
 				at = function(t: number): number
-					return 0.045 * t + 0.012 * sin(t * 5)
+					-- (Narrow at its foot: it goes into a boot.)
+					return 0.045 * t + 0.012 * sin(t * 5) - 0.05 * max(0, 1 - t / 0.22)
 				end,
 			}),
 			{

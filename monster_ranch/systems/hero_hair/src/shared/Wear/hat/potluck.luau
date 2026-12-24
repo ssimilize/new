@@ -1,7 +1,7 @@
 --!native
 --[[
 	Pot Luck: a flower pot worn upside down as a helmet. Its rim has lost a chip, two thumbs have left their mark, and out of the hole
-	on top grows a tuft of pressed strings with one daisy. When she is happy the daisy opens wide; at rest it follows whatever moves.
+	on top grows a tuft of pressed strings with one daisy. Around it lies one long white roll, not quite straight. When she is happy the daisy opens wide; at rest it follows whatever moves.
 	Page: design/hero/lands/clay.md.
 ]]
 local Systems = game:GetService("ReplicatedStorage").Systems
@@ -58,7 +58,7 @@ return {
 			if p.Y < 0 then
 				return if p.Y < -0.24 then -1 else -p.Y * -3 - (1.15 - min(r, 1.15)) * 2
 			end
-			return max(r - (1.12 - 0.34 * min(p.Y / HIGH, 1)), p.Y - HIGH)
+			return max(r - (1.0 - 0.36 * min(p.Y / HIGH, 1)), p.Y - HIGH + 0.12)
 		end)
 		local place = Small.at(w, V(0, 0, 0), SET)
 		local home = w.M.head
@@ -71,7 +71,7 @@ return {
 			w:Put(shape, own)
 		end
 
-		-- ── The pot: a wall that narrows upwards, a broad rim, a chip gone from it at her left temple ──
+		-- ── The pot: a wall that narrows upwards, a broad rim, a chip gone from it behind her left ear ──
 		local wall = Field.column({
 			{ -0.2, 1.24, 1.24, 1.24 },
 			{ 0.2, 1.21, 1.21, 1.21 },
@@ -83,7 +83,7 @@ return {
 			{ 0.1, 1.355, 1.355, 1.355 },
 			{ 0.24, 1.335, 1.335, 1.335 },
 		}, 0.06)
-		local chip = Field.egg(-0.86, -0.05, -0.94, 0.27, 0.23, 0.36)
+		local chip = Field.egg(-0.72, -0.06, 1.12, 0.36, 0.31, 0.4)
 		local clay = Clay.new(w, {
 			seed = 14,
 			lumps = 0.028,
@@ -115,11 +115,11 @@ return {
 		local pot = w.Skin.over(
 			form,
 			{ -1.5, -0.05, -1.5, 1.5, HIGH + 0.1, 1.5 },
-			if far then 0.33 else 0.196,
+			if far then 0.33 else 0.19,
 			{ colour = c.main, rim = 1.25 }
 		)
 		clay:Paint(pot, c.main, {
-			streak = c.metal,
+			streak = c.accent,
 			streaks = {
 				{ -0.55, 0.62, -0.75, 0.3, 0.05, 16 },
 				{ 0.52, 0.5, 0.8, 0.28, 0.045, -24 },
@@ -145,28 +145,24 @@ return {
 				end,
 			},
 		})
-		-- Pearls of white clay pressed onto the rim, unevenly.
+		-- The roll: laid on where the rim begins, up and down as it came.
 		if not far then
-			for i, turn in { -16, 19, 56, 97, 139, 178, 219, 262 } do
-				local a = rad(turn)
-				local r = 0.07 + 0.014 * sin(i * 2.3)
-				local own = Small.at(
-					w,
-					SET * V(sin(a) * 1.345, 0.12 + 0.02 * sin(i * 1.7), -cos(a) * 1.345),
-					SET.Rotation * CFrame.Angles(0, -a, 0) * CFrame.Angles(rad(-90), 0, 0)
-				)
-				own.name, own.bind, own.line, own.thin, own.far = "pearl", act.hat, 0.022, false, true
-				own.tones = { tint = Clay.tone }
-				w:Put(
-					w.Loft.make({ { -0.01, r }, { 0.03, r * 0.9 }, { 0.052, r * 0.35 } }, {
-						sides = 5,
-						crisp = 180,
-						colour = if i % 3 == 0 then c.accent else c.metal,
-						bottom = false,
-					}),
-					own
-				)
+			local ring = {}
+			for i = 1, 20 do
+				local a = 2 * math.pi * i / 20
+				local high = 0.37 + 0.035 * sin(a * 3 + 1) + 0.02 * sin(a * 7)
+				ring[i] = V(sin(a) * 1.17, high, -cos(a) * 1.17)
 			end
+			put(
+				Clay.roll(
+					w,
+					ring,
+					0.075,
+					{ closed = true, colour = c.metal, seed = 17, sides = 5, uneven = 0.24 }
+				),
+				"pearl",
+				{ line = 0.028, thin = false, tones = { tint = Clay.tone } }
+			)
 		end
 
 		-- ── What grows out of it ──

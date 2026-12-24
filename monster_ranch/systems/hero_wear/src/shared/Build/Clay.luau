@@ -59,17 +59,17 @@ function Clay:Form(field: any): any
 		if far > 0.35 or far < -0.35 then
 			return far
 		end
-		far += lumps * (1.5 * noise(x * 2.1 + seed, y * 2.1, z * 2.1) + noise(x * 5 + seed, y * 5, z * 5))
+		far += lumps * (2.3 * noise(x * 2.1 + seed, y * 2.1, z * 2.1) + noise(x * 5 + seed, y * 5, z * 5))
 		for _, one in list do
 			local _, _, e, d = within(one, x, y, z)
 			if e < 1.55 and abs(d) < one.size * 1.3 then
 				if e < 1 then
 					local k = 1 - e * e
-					far += one.deep * k * (2 - k)
+					far += 1.25 * one.deep * k * (2 - k)
 				else
 					-- What was pressed away stands up around it.
 					local k = (e - 1) / 0.55
-					far -= one.deep * 0.42 * sin(k * math.pi) * (1 - k * 0.4)
+					far -= one.deep * 0.6 * sin(k * math.pi) * (1 - k * 0.4)
 				end
 			end
 		end
@@ -113,8 +113,9 @@ function Clay:Paint(shape: Any, colour: number, o: Any?)
 			end, mix(colour, streak, 0.62))
 		end
 	end
+	-- (A dent is told by its shade and its rim. The lines of the thumb are faint: drawn dark they were a printed target.)
 	local dark, line, lit =
-		Clay.tone(colour), mix(Clay.tone(colour), w.ink, 0.34), mix(colour, 0xFFFFFF, 0.34)
+		mix(Clay.tone(colour), w.ink, 0.1), mix(colour, Clay.tone(colour), 0.8), mix(colour, 0xFFFFFF, 0.42)
 	for _, one in self.list do
 		local size = one.size
 		-- Its upper wall lies in the shade, on the lower one and on the rim below it lies the light.
@@ -127,21 +128,21 @@ function Clay:Paint(shape: Any, colour: number, o: Any?)
 			if abs(d) > size * 1.3 or v > -0.2 then
 				return -0.1
 			end
-			return (0.09 * (1 - abs(u) * 0.8) - abs(e - 1.12)) * size
+			return (0.14 * (1 - abs(u) * 0.8) - abs(e - 1.14)) * size
 		end, lit)
 		-- The lines of the thumb: bows around a core that lies a little low, more upright below.
 		Cut.split(shape, function(x, y, z)
 			local u, v, e, d = within(one, x, y, z)
-			if e > 0.93 or abs(d) > size * 1.3 then
+			if e > 0.8 or abs(d) > size * 1.3 then
 				return -0.1
 			end
 			local core = v + 0.22
 			local r = sqrt(
 				u * u * (if core < 0 then 0.55 else 1.15) + core * core * (if core < 0 then 0.3 else 0.8)
 			)
-			local t = r * 4.6 + 0.12 * sin(u * 5 + 1)
-			local off = abs(t % 1 - 0.5) / 4.6 * size
-			return min(0.0105 - off, (0.9 - e) * size)
+			local t = r * 3.7 + 0.12 * sin(u * 5 + 1)
+			local off = abs(t % 1 - 0.5) / 3.7 * size
+			return min(0.0135 * (1 - e) - off, (0.78 - e) * size)
 		end, line)
 	end
 end

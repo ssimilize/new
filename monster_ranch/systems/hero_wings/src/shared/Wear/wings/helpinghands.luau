@@ -1,8 +1,8 @@
 --!native
 --[[
 	Helping Hands: two hands of white clay, each as long as she is up to the neck. The Big Hands of the canyon left them to her. On the
-	ground they hang down beside her back, every finger to be seen, and drum in the air when it takes too long. In the air they spread
-	every finger and flap. All they do they do on twos. Page: design/hero/lands/clay.md.
+	ground they hang down beside her back, every finger to be seen, and drum in the air when it takes too long. Now and then the right
+	one goes up and waves at whoever is behind her, and later the left one says "good": thumb up. In the air they spread every finger and flap. All they do they do on twos. Page: design/hero/lands/clay.md.
 ]]
 local HeroWear = game:GetService("ReplicatedStorage").Systems.HeroWear
 local Clay = require(HeroWear.Build.Clay)
@@ -23,6 +23,12 @@ local FINGERS = {
 }
 local THUMB = { 0.42, 0.42, 66, 0.72, 0.21 }
 local ALL = { THUMB, FINGERS[1], FINGERS[2], FINGERS[3], FINGERS[4] }
+
+-- How much a hand is saying something just now, 0 to 1: the right one early in every 17 seconds, the left one late.
+local function told(t: number, side: number): number
+	local k = (t + (if side > 0 then 9 else 0)) % 17
+	return clamp(k - 12, 0, 1) * clamp(15.4 - k, 0, 1)
+end
 
 return {
 	id = "helpinghands",
@@ -73,8 +79,12 @@ return {
 							+ 40 * s.lift
 							+ clamp(s.jolt.Y * 0.06, -8, 26)
 						local lean = 3 + clamp(s.jolt.Z * 0.05 + s.air.Z * 0.3, -6, 18)
+						-- What a hand does when nobody asks it: only when she stands about.
+						local say = told(t, side) * (1 - flat) * clamp(1.4 - s.speed / 6, 0, 1)
+						up += say * (if side > 0 then 112 + 17 * sin(t * 9) else 56 + 6 * sin(t * 5))
 						local z = up + (6 + 34 * stroke - 58 * dive - up) * flat
-						local x = lean + (4 - lean) * flat
+						-- (In the air a little steeper than she lies: from behind one sees hands, not two boards.)
+						local x = lean + (17 - lean) * flat
 						local y = 24 * stroke * 0.4 + 10 * dive
 						z = Move.spring(own, "z", z, 12, 0.4, dt)
 						x = Move.spring(own, "x", x, 11, 0.3, dt)
@@ -99,6 +109,8 @@ return {
 					end
 					local rest = if i == 2 then 6 else 9 + 2.5 * i + drum + 26 * s.lift * sin(s.time * 6 + i)
 					local bend = rest + (-5 + 24 * late + 26 * dive - rest) * flat
+					local say = told(t, side) * (1 - flat) * clamp(1.4 - s.speed / 6, 0, 1)
+					bend += (if side > 0 then -4 elseif i == 2 then -10 else 82) * say - bend * say
 					bend = Move.spring(own, "bend" .. i, bend, 15, 0.34, dt)
 					return CFrame.fromAxisAngle(across[i - 1], rad(bend) * side)
 				end,
@@ -160,7 +172,7 @@ return {
 		end
 		local clay = Clay.new(w, {
 			seed = 21,
-			lumps = 0.035,
+			lumps = 0.045,
 			prints = {
 				-- On its back somebody's thumb, on the palm another.
 				{ at = V(0.66, -0.04, 0.22), out = V(0, 0, 1), up = V(-0.4, 1, 0), size = 0.33, deep = 0.09 },
@@ -185,7 +197,7 @@ return {
 		})
 		if not far then
 			-- The nails: pressed in with a stick, on the back of every finger.
-			local nail, rim = mix(c.main, 0xFFF0DC, 0.35), mix(Clay.tone(c.main), w.ink, 0.25)
+			local nail, rim = mix(c.metal, 0xFFFFFF, 0.6), mix(Clay.tone(c.metal), w.ink, 0.3)
 			local function nails(grow: number): any
 				return function(x: number, y: number, z: number): number
 					if z < 0.02 then
@@ -222,9 +234,9 @@ return {
 		local MANY = if far then 6 else 11
 		for i = 1, MANY do
 			local a = 2 * math.pi * i / MANY
-			ring[i] = V(-0.1 + 0.02 * sin(a * 2), sin(a) * 0.33, cos(a) * 0.25)
+			ring[i] = V(0.02 + 0.02 * sin(a * 2), sin(a) * 0.36, cos(a) * 0.2)
 		end
-		w:Put(Clay.roll(w, ring, 0.095, { closed = true, colour = c.accent, seed = 31, sides = 5 }), {
+		w:Put(Clay.roll(w, ring, 0.12, { closed = true, colour = c.accent, seed = 31, sides = 5 }), {
 			name = "cuff",
 			bind = bind,
 			on = "waist",
