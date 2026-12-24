@@ -1,4 +1,4 @@
--- Decor of Plush Hills: stuffed, sewn, buttoned, patched. What each does: src/client/Acts/plush.luau.
+-- Decor of Plush Hills: stuffed, sewn, buttoned, patched. What each does: src/shared/Acts/plush.luau.
 -- Bodies go through the craft; faces, felt and stitches are put on afterwards: every stitch is where it is wanted.
 local Bits = require(script.Parent.Parent.Bits)
 

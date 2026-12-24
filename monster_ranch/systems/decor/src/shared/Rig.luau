@@ -23,7 +23,7 @@ function Rig.Name(part: any): string
 end
 
 function Rig.Recipe(row: any, part: any): string
-	return row.world .. "/decor_" .. part[1]
+	return part.recipe or row.world .. "/decor_" .. part[1]
 end
 
 function Rig.Rest(part: any): CFrame

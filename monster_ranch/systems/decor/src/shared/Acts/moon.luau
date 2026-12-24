@@ -482,7 +482,7 @@ return {
 				p:Sound("squeak", 0.45, 1)
 				p:Say("SQUEAK!")
 				p:Burst("wave", V(0, 3, 4), { size = 3 })
-				p.stage.ctx.Stage.Camera:Shake(0.2, p.At.Position)
+				p:Shake(0.2)
 				Kit.all(p, 45, 1.6, "tumble", 0.03)
 			end)
 		end,

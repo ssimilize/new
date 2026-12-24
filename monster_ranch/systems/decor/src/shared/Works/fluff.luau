@@ -1,4 +1,4 @@
--- Decor of Fluff Peaks: combed fur, soft snow, wool, breath in the air. What each does: src/client/Acts/fluff.luau.
+-- Decor of Fluff Peaks: combed fur, soft snow, wool, breath in the air. What each does: src/shared/Acts/fluff.luau.
 -- Fur lies in one direction and takes the light of the body below it: only its tips are seen.
 local Bits = require(script.Parent.Parent.Bits)
 

@@ -1,4 +1,4 @@
--- Decor of Film City: a cartoon of 1930, black, grey, cream and one gold thing. What each does: src/client/Acts/film.luau.
+-- Decor of Film City: a cartoon of 1930, black, grey, cream and one gold thing. What each does: src/shared/Acts/film.luau.
 -- Every body is drawn here (draw): flat greys, light melted in, a clean line around: ink around what is pale, cream around black.
 local Bits = require(script.Parent.Parent.Bits)
 

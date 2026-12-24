@@ -123,7 +123,7 @@ end
 
 -- Everybody near does something, one after the other.
 function Kit.all(p: any, far: number, seconds: number, act: any, delay: number?): number
-	return p.stage.gather(p, far, seconds, function(guest, index)
+	return p.stage.gather(p, far * p.Scale, seconds, function(guest, index)
 		p:After((delay or 0.12) * index, function()
 			if type(act) == "function" then
 				act(guest, index)
@@ -137,7 +137,7 @@ end
 -- Looks after somebody: a part turns slowly towards the nearest one. How far it turned is remembered in p.State[name].
 function Kit.watch(p: any, name: string, dt: number, options: any?)
 	local o = options or {}
-	local star = p.stage.star(p, o.far or 40)
+	local star = p:Star(o.far or 40)
 	local state = p.State[name] or {}
 	p.State[name] = state
 	local yaw, pitch = state.yaw or 0, state.pitch or 0

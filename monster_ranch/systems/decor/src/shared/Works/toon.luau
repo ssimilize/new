@@ -1,4 +1,4 @@
--- Decor of Toon Meadows: ink, flat colour, a face wherever one fits. What each does: src/client/Acts/toon.luau.
+-- Decor of Toon Meadows: ink, flat colour, a face wherever one fits. What each does: src/shared/Acts/toon.luau.
 -- Triangles go where they are seen: round outlines and faces. Ink doubles a body, so what sits on one gets none (cel).
 local Bits = require(script.Parent.Parent.Bits)
 

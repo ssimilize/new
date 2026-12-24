@@ -58,13 +58,13 @@ Decor:Open(world?)      the chest               Decor:Arrange(id?)      look dow
 
 | File | What it does |
 |---|---|
-| `Acts/<world>.luau` | what each thing does: `{ touch, pet, giant, step, idle, seat ... }`. Pieces of an act: `Acts/Kit.luau` |
-| `World/Piece.luau` | one thing: its parts on springs, runs, throws, sounds, rides |
-| `World/Guest.luau` | whoever plays with it, the player or a pet: rides, is thrown, wears, says |
+| `../shared/Acts/<world>.luau` | what each thing does: `{ touch, pet, giant, step, idle, seat ... }`. Pieces of an act: `Acts/Kit.luau` |
+| `../shared/World/Piece.luau` | one thing: its parts on springs, runs, throws, sounds, rides |
+| `../shared/World/Guest.luau` | whoever plays with it, the player or a pet: rides, is thrown, wears, says |
 | `World/Cast.luau` | pets borrowed from `Pets`; giants leap home before they are given back |
 | `World/Troupe.luau` | all things of one ranch, and the stage the acts talk to |
 | `World/Play.luau` | pets that go to a thing by themselves; a giant now and then |
-| `World/Build.luau` | arranging. `World/Picture.luau`: a thing on a card |
+| `World/Build.luau` | arranging. `../shared/World/Picture.luau`: a thing on a card |
 
 The bar for arranging (`DecorBar`) is built when it is needed for the first time.
 

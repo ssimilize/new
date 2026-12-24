@@ -282,7 +282,7 @@ return {
 								p:Sound("bump", 1.2, 0.6)
 								if there then
 									guest:Do(if turn == 0 then "tumble" else "shove", 1)
-									p.stage.ctx.Stage.Fx:Burst("feathers", b, { size = 0.8 })
+									p:BurstAt("feathers", b, { size = 0.8 })
 								else
 									p:Kick("fort", "fat", -0.08)
 									p:Burst("feathers", V(0, 6, 0), { size = 1 })

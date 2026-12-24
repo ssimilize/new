@@ -20,15 +20,15 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
-local Acts = script.Parent.Parent.Acts
+local Acts = replicated.Systems.Decor.Acts
 local Rules = require(replicated.Systems.Decor.Rules)
 local Decor = require(replicated.Content.Decor)
 local Config = require(replicated.Systems.Decor.Config)
 local Rig = require(replicated.Systems.Decor.Rig)
 
 local Cast = require(script.Parent.Cast)
-local Guest = require(script.Parent.Guest)
-local Piece = require(script.Parent.Piece)
+local Guest = require(replicated.Systems.Decor.World.Guest)
+local Piece = require(replicated.Systems.Decor.World.Piece)
 
 local Troupe = {}
 Troupe.__index = Troupe

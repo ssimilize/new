@@ -30,7 +30,7 @@ small things: add them after the craft, painted with their own light (see `cel` 
 ## What must not change
 
 Names of recipes, the origin of every part, where seats, lids, hinges, mouths and moving parts are, and the size of the whole within
-half a stud: the acts (`src/client/Acts/<world>.luau`) reach for them. New parts go into the recipe of the part they move with.
+half a stud: the acts (`src/shared/Acts/<world>.luau`) reach for them. New parts go into the recipe of the part they move with.
 A row in `content/Decor.luau` changes only through the lane.
 
 ## Look

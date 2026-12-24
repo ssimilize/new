@@ -1,4 +1,4 @@
--- Decor of Foil Fair: blown-up foil, lamps, a fairground that is always open. What each does: src/client/Acts/foil.luau.
+-- Decor of Foil Fair: blown-up foil, lamps, a fairground that is always open. What each does: src/shared/Acts/foil.luau.
 -- The mirror look is made here (skin): one clean horizon in the deep tone of the same colour, a window of light, no stains.
 local Bits = require(script.Parent.Parent.Bits)
 

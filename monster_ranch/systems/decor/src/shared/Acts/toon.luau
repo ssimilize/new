@@ -295,7 +295,7 @@ return {
 			end
 			p:After(2.9, function()
 				-- And the star of today is ...
-				local star = p.stage.star(p, 60)
+				local star = p:Star(60)
 				if star then
 					local way = p.At:VectorToObjectSpace(star - p.At.Position)
 					local yaw = math.deg(math.atan2(way.X, way.Z))
@@ -303,7 +303,7 @@ return {
 						local own = p.Row.parts[index + 1][5] or 0
 						p:Goal("arrow" .. index, "turn", (yaw - own - 90 + 180) % 360 - 180)
 					end
-					p.stage.ctx.Stage.Fx:Burst("stars", star + V(0, 3, 0), { size = 1 })
+					p:BurstAt("stars", star + V(0, 3, 0), { size = 1 })
 				end
 				p:Sound("ready")
 			end)
@@ -457,7 +457,7 @@ return {
 			p:Kick("sun", "tilt", 80)
 			p:Sound("bell", 0.3, 1)
 			p:Sound("bang", 0.5, 0.6)
-			p.stage.ctx.Stage.Camera:Shake(0.3, p.At.Position)
+			p:Shake(0.3)
 			Kit.all(p, 200, 2.4, "tumble", 0.05)
 		end,
 	},

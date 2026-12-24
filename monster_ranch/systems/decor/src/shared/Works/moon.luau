@@ -1,4 +1,4 @@
--- Decor of the Moon: soft grey stone with real craters, enamelled machines, light. What each does: src/client/Acts/moon.luau.
+-- Decor of the Moon: soft grey stone with real craters, enamelled machines, light. What each does: src/shared/Acts/moon.luau.
 local Bits = require(script.Parent.Parent.Bits)
 
 local GREY, PALE, NIGHT, VIOLET, MINT, GOLD, STEEL =

@@ -64,7 +64,7 @@ return {
 		giant = function(p, who)
 			who:Do("dance", 4)
 			p.State.on = true
-			p.stage.ctx.Stage.Camera:Shake(0.25, p.At.Position)
+			p:Shake(0.25)
 			p:Flat(0.4, 0.4)
 			p:After(4, function()
 				p.State.on = nil
@@ -75,7 +75,8 @@ return {
 		step = function(p, dt)
 			-- It comes along, as far as its string allows.
 			local s = p.State
-			local star = p.stage.me()
+			local me = p.stage.me()
+			local star = me and p:In(me)
 			local at = s.at or V(0, 0, 0)
 			local want = V(0, 0, 0)
 			if star then
@@ -348,7 +349,7 @@ return {
 			-- What the mirror shows, you are. For a moment.
 			local body = who.Body
 			if body and not body.gone then
-				local tall = who.Studs
+				local tall = who.tall
 				if n < 3 then
 					body:Resize(tall * (if n == 1 then 1.7 else 0.55), 0.35)
 				end

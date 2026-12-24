@@ -10,7 +10,7 @@
 ]]
 
 local Ranch = require(game:GetService("ReplicatedStorage").Content.Ranch)
-local Guest = require(script.Parent.Guest)
+local Guest = require(game:GetService("ReplicatedStorage").Systems.Decor.World.Guest)
 
 local Cast = {}
 Cast.__index = Cast

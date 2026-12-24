@@ -10,7 +10,7 @@ local Live = require(replicated.Packages.Live)
 local Rules = require(replicated.Systems.Decor.Rules)
 local Worlds = require(replicated.Content.Worlds)
 
-local Picture = require(script.Parent.Parent.World.Picture)
+local Picture = require(game:GetService("ReplicatedStorage").Systems.Decor.World.Picture)
 
 local CELL = Vector2.new(112, 142)
 local ICONS = {

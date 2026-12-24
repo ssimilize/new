@@ -12,24 +12,30 @@
 		guest:Turn(target)                looks there
 		guest:Hat(recipe, seconds)        wears it for a while
 		guest:Free()                      ends what it is in the middle of
+
+	All of these are in the size the piece was made in (Piece, at the end of its header): so is Studs.
 ]]
 
 local Guest = {}
-Guest.__index = Guest
+-- `tall` is how large it is in the world, Studs how large it is for the piece it plays with.
+function Guest.__index(self: any, key: string): any
+	if key == "Studs" then
+		local piece = rawget(self, "piece")
+		return rawget(self, "tall") / (if piece then piece.Scale else 1)
+	end
+	return Guest[key]
+end
 
 local GRAVITY = 196.2
 -- Only the player has these; a pet simply is on her feet.
 local FEET = { stand = true, run = true }
 
 function Guest.pet(stage: any, body: any): any
-	return setmetatable(
-		{ Kind = "pet", Studs = body.height, Body = body, stage = stage, close = true },
-		Guest
-	)
+	return setmetatable({ Kind = "pet", tall = body.height, Body = body, stage = stage, close = true }, Guest)
 end
 
 function Guest.player(stage: any): any
-	return setmetatable({ Kind = "player", Studs = 5, stage = stage, close = nil }, Guest)
+	return setmetatable({ Kind = "player", tall = 5, stage = stage, close = nil }, Guest)
 end
 
 local function parts(self: any): (any, any)
@@ -42,12 +48,20 @@ local function up(root: any, humanoid: any): number
 	return (if humanoid then humanoid.HipHeight else 2) + root.Size.Y / 2
 end
 
-function Guest:At(): Vector3
+function Guest:_feet(): Vector3
 	if self.Body then
 		return self.Body.place.Position
 	end
 	local root, humanoid = parts(self)
 	return if root then root.Position - Vector3.new(0, up(root, humanoid), 0) else Vector3.zero
+end
+
+function Guest:At(): Vector3
+	return if self.piece then self.piece:In(self:_feet()) else self:_feet()
+end
+
+local function out(self: any, where: any): any
+	return if self.piece then self.piece:Out(where) else where
 end
 
 function Guest:Near(piece: any): boolean
@@ -58,13 +72,13 @@ function Guest:Near(piece: any): boolean
 	if not root or self.stage.away() then
 		return false
 	end
-	local way = (self:At() - piece.At.Position) * Vector3.new(1, 0, 1)
-	return way.Magnitude < piece.Size + 3.5
+	local way = (self:_feet() - piece.At.Position) * Vector3.new(1, 0, 1)
+	return way.Magnitude < piece.Size * piece.Scale + 3.5
 end
 
 function Guest:Turn(target: any)
 	if self.Body then
-		self.Body:Face(target)
+		self.Body:Face(if typeof(target) == "Vector3" and self.piece then self.piece:Out(target) else target)
 	end
 end
 
@@ -80,6 +94,7 @@ function Guest:Do(act: string, seconds: number?): any
 end
 
 function Guest:Fling(studs: number)
+	studs *= if self.piece then self.piece.Scale else 1
 	if self.Body then
 		local body = self.Body
 		if not body.gone then
@@ -154,9 +169,9 @@ function Guest:Ride(fn: (number, number) -> CFrame, seconds: number, options: an
 		self:Do(if o.act and not FEET[o.act] then o.act else "hop", math.min(seconds, 2.5)) -- too big for the seat
 		return
 	end
-	local ride: any = { out = o.out, done = o.done, piece = piece }
+	local ride: any = { out = o.out and out(self, o.out), done = o.done, piece = piece }
 	self.ride = ride
-	local from = self:At()
+	local from = self:_feet()
 	if self.Body then
 		self.Body:Stop()
 		if o.act and not FEET[o.act] then
@@ -169,7 +184,7 @@ function Guest:Ride(fn: (number, number) -> CFrame, seconds: number, options: an
 		if self.ride ~= ride then
 			return
 		end
-		local cframe = fn(share, t)
+		local cframe = out(self, fn(share, t))
 		-- The first moment is a hop onto it, never a jump cut.
 		local on = math.min(1, t / 0.25)
 		if on < 1 then
@@ -215,7 +230,12 @@ function Guest:Leap(to: Vector3, height: number, seconds: number, done: (() -> (
 			return
 		end
 		self.Body
-			:Do("jump", { to = to, height = height, seconds = seconds, crouch = math.min(0.2, seconds / 4) })
+			:Do("jump", {
+				to = out(self, to),
+				height = height * (if self.piece then self.piece.Scale else 1),
+				seconds = seconds,
+				crouch = math.min(0.2, seconds / 4),
+			})
 			:Then(function(handle)
 				if done and not handle.Cut then
 					done()

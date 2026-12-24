@@ -1,4 +1,4 @@
--- Decor of Clay Canyon: pressed, rolled, kneaded from two colours, with thumb prints. What each does: src/client/Acts/clay.luau.
+-- Decor of Clay Canyon: pressed, rolled, kneaded from two colours, with thumb prints. What each does: src/shared/Acts/clay.luau.
 -- Bodies go through the craft (prints, marbling); faces and small things are put on afterwards, so that no thumb goes over them.
 local Bits = require(script.Parent.Parent.Bits)
 

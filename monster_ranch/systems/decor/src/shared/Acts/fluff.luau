@@ -15,7 +15,7 @@ return {
 				end)
 			end
 			p:Sound("clink", 1.3)
-			p.stage.ctx.Stage.Camera:Shake(0.25, p.At.Position)
+			p:Shake(0.25)
 			Kit.all(p, 60, 1.4, "tumble", 0.02)
 			p:After(0.9, function()
 				p:Burst("snow", V(0, 5, 0), { size = 1 })
@@ -39,7 +39,7 @@ return {
 			-- She looks in. In there, a very small giant is looking in.
 			who:Do("peek", 3)
 			p:After(1.4, function()
-				p.stage.ctx.Stage.Camera:Shake(0.4, p.At.Position)
+				p:Shake(0.4)
 				p:Sound("surprised", 0.5)
 				for index = 0, 5 do
 					p:Burst("snow", V(index * 5 - 12, 18, 0), { size = 6 })
@@ -118,7 +118,7 @@ return {
 				who:Do("shake", 1.6)
 				local body = who.Body
 				if body and not body.gone then
-					body:Resize(who.Studs * 1.9, 0.9)
+					body:Resize(who.tall * 1.9, 0.9)
 					p:After(1.5, function()
 						if not body.gone then
 							body:Squash(0.3)
@@ -172,11 +172,7 @@ return {
 							height = 4,
 							seconds = 0.6,
 							done = function(loose)
-								p.stage.ctx.Stage.Fx:Burst(
-									"snow",
-									loose.thing:GetPivot().Position,
-									{ size = 1.2 }
-								)
+								p:BurstAt("snow", p:In(loose.thing:GetPivot().Position), { size = 1.2 })
 								p:Sound("splat", 1.5, 0.6)
 								guest:Do(if aim % 2 == 0 then "tumble" else "shake", 1)
 								aim += 1
@@ -211,7 +207,7 @@ return {
 					seconds = 0.8,
 					scale = 4,
 					done = function()
-						p.stage.ctx.Stage.Fx:Burst("snow", who:At() + V(0, who.Studs * 0.8, 0), { size = 6 })
+						p:BurstAt("snow", who:At() + V(0, who.Studs * 0.8, 0), { size = 6 })
 						p:Sound("splat", 0.6)
 						who:Do("sneeze")
 					end,

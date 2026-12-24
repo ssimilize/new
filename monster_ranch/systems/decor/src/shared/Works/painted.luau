@@ -1,4 +1,4 @@
--- Decor of the Painted Forest: a picture book in thick wet paint. What each does: src/client/Acts/painted.luau.
+-- Decor of the Painted Forest: a picture book in thick wet paint. What each does: src/shared/Acts/painted.luau.
 -- Every body is laid in with few broad strokes in lighter and deeper tones of its own colour (paint); near white on a
 -- coloured body looks like a scratch, so the last step of a ladder is only ever mixed in.
 local Bits = require(script.Parent.Parent.Bits)

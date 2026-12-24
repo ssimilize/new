@@ -188,7 +188,7 @@ return {
 		},
 		step = function(p, _, _)
 			-- Whoever comes near might be hungry. Down with the heads.
-			local star = p.stage.star(p, 13)
+			local star = p:Star(13)
 			local shy = star ~= nil and p.busy <= p.clock
 			if shy ~= (p.State.shy or false) then
 				p.State.shy = shy

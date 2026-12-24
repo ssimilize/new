@@ -1,4 +1,4 @@
--- Decor of Jelly Lagoon: clear, round, wet, with something to see inside. What each does: src/client/Acts/jelly.luau.
+-- Decor of Jelly Lagoon: clear, round, wet, with something to see inside. What each does: src/shared/Acts/jelly.luau.
 -- A clear shell over a bright filling: a core of its own colour, or a hollow whose far wall shines (then things float in it).
 local Bits = require(script.Parent.Parent.Bits)
 

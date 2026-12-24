@@ -2,7 +2,8 @@
 	Piece: one thing of the decor, alive. Its parts stand where content/Decor.luau says; an act (Acts/<world>.luau) moves
 	them with springs and short runs, so two things at once never fight and all of it comes back to rest by itself.
 
-		local piece = Piece.new(stage, id, cframe, { ghost? })     stage: see Troupe
+		local piece = Piece.new(stage, id, cframe, { ghost?, scale?, row?, act? })     stage: see Troupe
+		piece:Resize(scale, now?)    it springs into another size; its act goes on
 		piece:Touch(guest, how)      how = "touch" (walked into it) | "tap" (a finger; else touch) | "pet" | "giant"
 		piece:Step(dt, beat, out)    out = { parts, places }: what moves this frame, for one BulkMoveTo
 		piece:Move(cframe)           piece:Destroy()
@@ -15,16 +16,21 @@
 		p:After(seconds, fn)           p:Busy(seconds)     p:Flat(share, seconds)
 		p:Frame(name) -> CFrame        where it is now     p:Spot(x, y, z) -> Vector3   in the frame of the piece
 		p:Burst(effect, where, options)   where: name, Vector3 of the piece's frame, or nil = its middle
+		p:BurstAt(effect, position, options)     p:Shake(strength)     p:Star(far) -> Vector3?   somebody to look at
 		p:Sound(name, pitch?, volume?)    p:Note(step)
 		p:Loose(recipe, options) -> { At(cframe), Drop() }       another thing, gone with the piece
 		p:Throw(recipe, { from, to, height, seconds, spin, scale, colour, stay, done })   in the world
 		p:Glow(name, colour?)          tints a part; nil = as it was
 		p:Say(text, options)           a word that pops up over it
 		p.State                        a table for the act
+
+	A piece may be larger or smaller than it was made (systems/home). An act does not know: it plays in the size the piece was
+	made in, and everything it says is stretched around the spot where the piece stands. So positions from outside go through
+	p:In(world) -> where that is for the act, and what it says through p:Out(position or cframe) -> world. p.Scale = how much.
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
-local Rig = require(replicated.Systems.Decor.Rig)
+local Rig = require(script.Parent.Parent.Rig)
 local Spring = require(replicated.Packages.Spring)
 
 local Piece = {}
@@ -58,7 +64,7 @@ local function gather(part: any)
 			})
 		end
 	end
-	part.list, part.stretch, part.moved = list, nil, true
+	part.list, part.stretch, part.grown, part.moved = list, nil, nil, true
 end
 
 local function limb(name: string, rest: CFrame): any
@@ -67,15 +73,18 @@ end
 
 function Piece.new(stage: any, id: string, cframe: CFrame, options: any?)
 	local o = options or {}
-	local row = Rig.Row(id)
+	local row = o.row or Rig.Row(id)
+	local scale = o.scale or 1
 	local self = setmetatable({
 		Id = id,
 		Row = row,
 		Size = row.size,
 		At = cframe,
+		Scale = scale,
 		State = {},
 		stage = stage,
-		act = (not o.ghost and stage.act(id)) or {},
+		act = (not o.ghost and (o.act or stage.act(id))) or {},
+		grown = Spring.new(scale, 1.9, 0.42),
 		all = limb("all", CFrame.identity),
 		parts = {},
 		order = {},
@@ -93,9 +102,10 @@ function Piece.new(stage: any, id: string, cframe: CFrame, options: any?)
 		local part: any = limb(name, Rig.Rest(one))
 		part.scale = one[8] or 1
 		part.colour = one.colour and Color3.fromHex(string.format("%06x", one.colour))
-		part.thing = Kit:Put(Rig.Recipe(row, one), cframe * part.rest, {
+		part.made = scale
+		part.thing = Kit:Put(Rig.Recipe(row, one), self:Out(cframe * part.rest), {
 			parent = stage.folder,
-			scale = part.scale,
+			scale = part.scale * scale,
 			colour = part.colour,
 			shadow = if o.ghost then false else nil,
 		})
@@ -112,6 +122,41 @@ function Piece.new(stage: any, id: string, cframe: CFrame, options: any?)
 		self.act.start(self)
 	end
 	return self
+end
+
+-- ─── Its size ────────────────────────────────────────────────────────────────────────
+
+function Piece:Out(where: any): any
+	local s = self.Scale
+	if s == 1 then
+		return where
+	end
+	local origin = self.At.Position
+	if typeof(where) == "CFrame" then
+		return where.Rotation + (origin + (where.Position - origin) * s)
+	end
+	return origin + (where - origin) * s
+end
+
+function Piece:In(where: Vector3): Vector3
+	local origin = self.At.Position
+	return if self.Scale == 1 then where else origin + (where - origin) / self.Scale
+end
+
+function Piece:Resize(scale: number, now: boolean?)
+	self.grown.Goal = scale
+	if now then
+		self.grown:Set(scale)
+		self.Scale = scale
+		self.all.moved = true
+	else
+		self.growing = true
+	end
+end
+
+-- Large things sound deeper.
+local function deep(self: any, pitch: number?): number?
+	return if self.Scale == 1 then pitch else (pitch or 1) * math.clamp(self.Scale ^ -0.22, 0.45, 1.6)
 end
 
 -- ─── For acts ────────────────────────────────────────────────────────────────────────
@@ -214,13 +259,36 @@ end
 
 function Piece:Burst(effect: string, where: any?, options: any?)
 	if self.stage.near(self) then
-		self.stage.ctx.Stage.Fx:Burst(effect, place(self, where), options or {})
+		local o = options or {}
+		if self.Scale ~= 1 then
+			o = table.clone(o)
+			o.size = (o.size or 1) * self.Scale
+		end
+		self.stage.ctx.Stage.Fx:Burst(effect, self:Out(place(self, where)), o)
 	end
+end
+
+-- `at` anywhere, not in the frame of the piece.
+function Piece:BurstAt(effect: string, at: Vector3, options: any?)
+	self:Burst(effect, self.At:PointToObjectSpace(at), options)
+end
+
+-- Who is near and looked at: where, or nil.
+function Piece:Star(far: number): Vector3?
+	local star = self.stage.star(self, far * self.Scale)
+	return star and self:In(star)
+end
+
+function Piece:Shake(strength: number)
+	self.stage.ctx.Stage.Camera:Shake(math.min(1, strength * math.sqrt(self.Scale)), self.At.Position)
 end
 
 function Piece:Sound(name: string, pitch: number?, volume: number?)
 	if self.stage.near(self) then
-		self.stage.ctx.Stage.Sound:Play(name, { at = place(self, nil), pitch = pitch, volume = volume })
+		self.stage.ctx.Stage.Sound:Play(
+			name,
+			{ at = self:Out(place(self, nil)), pitch = deep(self, pitch), volume = volume }
+		)
 	end
 end
 
@@ -236,9 +304,9 @@ function Piece:Loose(recipe: string, options: any?): any
 	if not Kit:Has(recipe) then -- somebody else's thing that is not there (yet): the show goes on without it
 		return { At = function() end, Drop = function() end }
 	end
-	local thing = Kit:Put(recipe, o.at or self.At, {
+	local thing = Kit:Put(recipe, self:Out(o.at or self.At), {
 		parent = self.stage.folder,
-		scale = o.scale,
+		scale = (o.scale or 1) * self.Scale,
 		colour = o.colour,
 		shadow = false,
 	})
@@ -246,7 +314,7 @@ function Piece:Loose(recipe: string, options: any?): any
 	self.loose[loose] = true
 	function loose.At(_, cframe: CFrame)
 		if self.loose[loose] then
-			thing:PivotTo(cframe)
+			thing:PivotTo(self:Out(cframe))
 		end
 	end
 	function loose.Drop()
@@ -290,7 +358,7 @@ end
 
 function Piece:Say(text: string, options: any?)
 	if self.stage.near(self) then
-		self.stage.say(text, self:Spot(0, self.Size * 1.3 + 2, 0), options)
+		self.stage.say(text, self:Out(self:Spot(0, self.Size * 1.3 + 2, 0)), options)
 	end
 end
 
@@ -427,6 +495,14 @@ end
 
 function Piece:_draw(dt: number, beat: number, parts: { any }, places: { any })
 	local all = self.all
+	if self.growing then
+		local grown = self.grown
+		self.Scale = math.max(0.02, grown:Step(dt))
+		if grown:Asleep(0.002) then
+			self.Scale, self.growing = grown.Goal, false
+		end
+		all.moved = true
+	end
 	if all.awake then
 		settle(all, dt)
 	end
@@ -477,9 +553,15 @@ function Piece:_draw(dt: number, beat: number, parts: { any }, places: { any })
 			part.stretch = stretch
 		end
 		local now = part.stretch or Vector3.one
+		local grown = self.Scale / part.made -- since the kit gave it
+		if grown ~= (part.grown or 1) then
+			part.grown, sized = grown, true
+		end
+		now *= grown
+		at = self:Out(at)
 		for _, one in part.list do
-			if sized and one.straight then
-				one.part.Size = one.size * now
+			if sized then
+				one.part.Size = one.size * (if one.straight then now else Vector3.one * grown)
 			end
 			table.insert(parts, one.part)
 			table.insert(places, at * (one.offset.Rotation + one.offset.Position * now))
@@ -495,7 +577,7 @@ end
 
 -- Something of it moves right now, so it must be stepped even when nobody looks.
 function Piece:Playing(): boolean
-	return #self.runs > 0 or #self.later > 0
+	return #self.runs > 0 or #self.later > 0 or self.growing == true
 end
 
 function Piece:Destroy()

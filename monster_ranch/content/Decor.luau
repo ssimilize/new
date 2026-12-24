@@ -2,7 +2,7 @@
 --!strict
 --[[
 	Decor: every toy a ranch can be built from. A new row needs its recipes (systems/decor/src/shared/Works/<world>.luau)
-	and what it does (systems/decor/src/client/Acts/<world>.luau).
+	and what it does (systems/decor/src/shared/Acts/<world>.luau).
 
 	  id      the world's id, "_" and the name; it is saved, so it never changes
 	  hearts  its price (`Decor:Hearts`), never Robux

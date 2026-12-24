@@ -16,7 +16,7 @@ local Rules = require(replicated.Systems.Decor.Rules)
 local Sky = require(replicated.Content.Sky)
 
 local Build = require(script.World.Build)
-local Picture = require(script.World.Picture)
+local Picture = require(replicated.Systems.Decor.World.Picture)
 local Play = require(script.World.Play)
 local Troupe = require(script.World.Troupe)
 

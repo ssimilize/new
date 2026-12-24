@@ -17,7 +17,7 @@ local Decor = require(replicated.Content.Decor)
 local Live = require(replicated.Packages.Live)
 local Rules = require(replicated.Systems.Decor.Rules)
 
-local Piece = require(script.Parent.Piece)
+local Piece = require(replicated.Systems.Decor.World.Piece)
 
 local Build = {}
 Build.__index = Build

@@ -85,7 +85,7 @@ return {
 				p:Burst("smoke", V(2.7, 14.2, -0.8), { size = 0.5 })
 			end
 			-- His eyes go with whoever is there, each a little on its own.
-			local at = p.stage.star(p, 34)
+			local at = p:Star(34)
 			for index, name in { "eye1", "eye2" } do
 				local turn, tilt = if s.shy then 40 * math.sin(p.clock * 3) else 0, 0
 				if at and not s.shy then

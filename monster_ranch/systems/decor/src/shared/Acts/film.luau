@@ -103,7 +103,7 @@ return {
 						if not cut then
 							who:Do("tumble", 1.2)
 							p:Sound("bump", 1.1)
-							p.stage.ctx.Stage.Fx:Burst("stars", to + V(0, 3, 0), { size = 1 })
+							p:BurstAt("stars", to + V(0, 3, 0), { size = 1 })
 						end
 					end,
 				}
@@ -135,7 +135,7 @@ return {
 			who:Do("tumble", 2)
 			p:After(0.9, function()
 				p:Sound("bang", 0.5, 0.7)
-				p.stage.ctx.Stage.Camera:Shake(0.5, p.At.Position)
+				p:Shake(0.5)
 				p:Burst("dust", V(3, 0.4, 3), { size = 6 })
 			end)
 		end,
@@ -187,7 +187,7 @@ return {
 		step = function(p, dt)
 			-- It is on its way to whoever is happiest, as far as the string allows.
 			local s = p.State
-			local star = if s.home then nil else p.stage.star(p, 40)
+			local star = if s.home then nil else p:Star(40)
 			local want = V(0, 0, 0)
 			if star then
 				local here = p.At:PointToObjectSpace(star)
@@ -320,18 +320,14 @@ return {
 		touch = function(p, who)
 			p:Busy(5)
 			p.State.on = true
-			local star = p.stage.star(p, 60)
+			local star = p:Star(60)
 			p:Sound("press", 0.8)
 			p:After(0.5, function()
 				p:Sound("cheer", 1.1, 0.6)
 				if star then
 					for index = 0, 3 do
 						p:After(index * 0.7, function()
-							p.stage.ctx.Stage.Fx:Burst(
-								"legendary",
-								(p.stage.star(p, 60) or star) + V(0, 1, 0),
-								{ size = 1.2 }
-							)
+							p:BurstAt("legendary", (p:Star(60) or star) + V(0, 1, 0), { size = 1.2 })
 						end)
 					end
 				end
