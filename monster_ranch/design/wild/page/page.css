@@ -334,3 +334,12 @@ fieldset .knob::before, fieldset .knob::after { scale: 0; transition: scale .18s
 .fresh a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
 .fresh a:active { transform: translateY(4px); box-shadow: 0 0 0 3px var(--ink), 0 1px 0 3px rgba(31,24,54,.45); }
 #fight, #weather, #suction, #vote { scroll-margin-top: 0; }
+
+/* the ones in nightcaps */
+.fresh .sun { grid-column: 1 / -1; display: grid; grid-template-columns: 1.1fr 1fr; gap: 34px clamp(28px, 5vw, 80px); align-items: center; }
+.caps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px clamp(18px, 2.4vw, 36px); padding-top: 26px; }
+.caps svg { width: 100%; height: auto; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.caps .cap { fill: #FF5A4E; } .caps svg:nth-child(3n+2) .cap { fill: #FFC531; } .caps svg:nth-child(3n) .cap { fill: #8F6BE8; } .caps .band, .caps .pom { fill: var(--light); } .caps .eye { fill: var(--ink); stroke: none; }
+@media (prefers-reduced-motion: no-preference) { .caps .up g { animation: capup 2.8s ease-in-out infinite alternate; transform-box: fill-box; } @keyframes capup { from { translate: 0 6px; } to { translate: 5px -9px; } } }
+.loves { font: 400 clamp(20px, 1.7vw, 25px)/1.35 var(--head); max-width: 34em; margin-top: .7em; } .loves b { font-weight: 900; }
+@media (max-width: 820px) { .fresh .sun { grid-template-columns: 1fr; } .caps { grid-template-columns: repeat(6, 1fr); gap: 24px 12px; } }

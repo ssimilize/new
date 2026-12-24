@@ -11,37 +11,43 @@ const Rules = (() => {
 
 	// pool: its biggest body. stars: how many it takes until it shrinks. slow: longer beats. pop: when it changes, as a part of the
 	// beat. tap: how far from the beat its own tap is when both are the same size. mine: my own lights.
+	// likes: the body of mine it would love to be beaten with (measured with hearts.mjs: who only reads gets four hearts of ten, who thinks ahead eight).
+	const RUNGS = [1, 2, 3, 4]; // a kitten gives up after one star, a hill after four
 	const FIGHTS = [
 		{ id: 'a', line: 'budling', pool: 2, stars: 4, slow: 1.3, pop: 0.25, tap: 1.2, mine: 3, brain: 'script', script: [2, 0, 2, 0], waits: true, safe: true, sits: true },
 		{ id: 'b', line: 'inklet', pool: 1, stars: 2, slow: 1.25, pop: 0.25, tap: 1.0, mine: 3, brain: 'swing', hints: true },
-		{ id: 'c', line: 'boolet', pool: 2, stars: 2, slow: 1.12, pop: 0.25, tap: 0.8, mine: 3, brain: 'stairs', hints: true },
-		{ id: 'd', line: 'yetikit', pool: 3, stars: 3, slow: 1, pop: 0.45, tap: 0.3, mine: 8, brain: 'chaser', bolt: true },
-		{ id: 'e', line: null, pool: 1, stars: 2, slow: 1, pop: 0.3, tap: 0.5, mine: 8, brain: 'any', bolt: true, endless: true },
+		{ id: 'c', line: 'boolet', pool: 2, stars: RUNGS, slow: 1.12, pop: 0.25, tap: 0.8, mine: 8, brain: 'stairs', likes: 3, hints: true, think: true },
+		{ id: 'd', line: 'yetikit', pool: 3, stars: RUNGS, slow: 1, pop: 0.5, tap: 0.3, mine: 8, brain: 'chaser', likes: 2, bolt: true },
+		{ id: 'e', line: null, pool: 1, stars: RUNGS, slow: 1, pop: 0.3, tap: 0.5, mine: 8, brain: 'any', bolt: true, endless: true },
 	];
 	const ENDLESS = [ // who comes, in this order, then again and quicker
-		{ line: 'inklet', pool: 1, brain: 'any', tricks: ['late'] },
-		{ line: 'budling', pool: 2, brain: 'any', tricks: ['cloud'] },
-		{ line: 'gravitoad', pool: 2, brain: 'any', tricks: ['comet'] },
-		{ line: 'boolet', pool: 2, brain: 'stairs', tricks: ['twice'] },
-		{ line: 'yetikit', pool: 3, brain: 'any', tricks: ['late', 'cloud'] },
-		{ line: 'gravitoad', pool: 3, brain: 'chaser', tricks: ['comet', 'twice'] },
+		{ line: 'inklet', pool: 1, brain: 'any', likes: 2, tricks: ['late'] },
+		{ line: 'budling', pool: 2, brain: 'any', likes: 3, tricks: ['cloud'] },
+		{ line: 'gravitoad', pool: 2, brain: 'any', likes: 1, tricks: ['comet'] },
+		{ line: 'boolet', pool: 2, brain: 'stairs', likes: 3, tricks: ['twice'] },
+		{ line: 'yetikit', pool: 3, brain: 'chaser', likes: 2, tricks: ['late', 'cloud'] },
+		{ line: 'gravitoad', pool: 3, brain: 'any', likes: 1, tricks: ['comet', 'twice'] },
 	];
 
 	class Fight {
 		// extra: lights I kept from the one before. friend: somebody at the edge who takes one star off me, once.
 		constructor(def, { extra = 0, friend = false, tries = 0, rng = Math.random } = {}) {
 			Object.assign(this, { def, rng, friend, tries, lights: def.mine + extra, mine: 0, me: 0, foes: 0, beat: 0, over: null, open: true });
-			this.charge = 0; this.frozen = false; this.log = []; this.seen = [0, 0, 0, 0];
+			this.charge = 0; this.frozen = false; this.log = []; this.seen = [0, 0, 0, 0]; this.loved = 0; this.hugs = 0;
 			this.enter(def.endless ? ENDLESS[0] : def);
 		}
 		enter(who) {
 			Object.assign(this, { who, line: who.line, pool: who.pool, foe: who.pool, theirs: 0, step: 0, last: null, foeOpen: true });
+			// The heart on the ladder (NUMBERS.md 15.4): how it would love to be beaten. It stays there for the whole fight; hearts: one entry for every time it popped smaller.
+			this.fav = who.likes === undefined ? -1 : Math.min(who.likes, this.max); this.hearts = [];
 			this.round = this.def.endless ? Math.floor(this.foes / ENDLESS.length) : 0;
 		}
 		get max() { return top(this.lights); }
 		can(body) { return body <= this.max && (this.open || body !== this.me); }
 		choices() { return [0, 1, 2, 3].filter((b) => this.can(b)); }
-		need() { return this.def.stars - (this.pool === 0 && this.who.pool > 0 && !this.def.sits ? 1 : 0); } // the shrunken kitten gives up sooner (RING.md 5)
+		need() { const s = this.def.stars; return Array.isArray(s) ? s[this.pool] : s - (this.pool === 0 && this.who.pool > 0 && !this.def.sits ? 1 : 0); } // the shrunken kitten gives up sooner (RING.md 5)
+		get next() { return this.now && this.who.brain === 'stairs' && this.pool > 0 ? (this.now.final.body + 1) % (this.pool + 1) : -1; } // what it takes in the beat after this one, if that can be known
+		get full() { return this.hearts.length > 0 && this.hearts.every(Boolean); }
 
 		pick(not) {
 			const may = [];
@@ -79,7 +85,7 @@ const Rules = (() => {
 			p.final = p.pops[p.pops.length - 1];
 			const right = this.choices().filter((b) => WIN[b][p.final.body] > 0);
 			p.right = right;
-			if (d.waits || d.hints) { const body = p.final.body; if (!this.seen[body]) p.hint = right.length ? right[0] : p.final.body; }
+			if (d.waits || d.hints) { const body = p.final.body; if (!this.seen[body]) p.hint = right.length ? (this.theirs + 1 >= this.need() && right.includes(this.fav) ? this.fav : right.find((b) => b !== this.fav) ?? right[0]) : p.final.body; }
 			return (this.now = p);
 		}
 		// The bolt: the other one keeps the body it has in this moment, for this beat and the next one.
@@ -110,7 +116,8 @@ const Rules = (() => {
 					const to = this.def.sits ? 0 : Math.max(0, this.pool - 1);
 					out.got = COST[this.pool] - COST[to]; out.shrunk = this.pool - to;
 					this.lights = Math.min(16, this.lights + out.got); this.pool = to; this.step = 0; this.frozen = false;
-					if (out.shrunk) this.foe = Math.min(this.foe, to);
+					if (out.shrunk) { this.foe = Math.min(this.foe, to); if (this.fav >= 0) { out.heart = answer === this.fav; this.hearts.push(out.heart); this.loved += out.heart ? 1 : 0; } }
+					if (out.over === 'won' && this.full) { out.hug = true; this.hugs++; }
 				}
 			} else {
 				this.mine = Math.min(3, this.mine + worth);
@@ -121,6 +128,7 @@ const Rules = (() => {
 			}
 			if (out.over === 'won' && this.def.endless) {
 				this.foes++; out.over = null; out.next = true; this.mine = Math.max(0, this.mine - 1); this.lights = this.def.mine;
+				if (out.hug) { this.me = 0; this.open = true; } // they have rolled over the meadow as two kittens
 				this.enter(ENDLESS[this.foes % ENDLESS.length]);
 			}
 			return Object.assign(this, { over: out.over }) && out;
@@ -234,7 +242,7 @@ const Sound = (() => {
 // ── Pictures ── loading, small drawings made in code, particles
 const FRAMES = {"staticat":{"1":{"tall":200,"sheets":1,"frames":{"stand":[0,0,0,145,207,79,200],"yell":[0,149,0,134,245,82,239],"wind":[0,287,0,149,214,81,211],"hit":[0,440,0,201,233,77,227],"air":[0,645,0,168,214,86,213],"blink":[0,817,0,157,206,66,199],"ouch":[0,978,0,173,166,77,160],"shock":[0,1155,0,164,228,86,222],"dizzy1":[0,1323,0,151,215,77,209],"dizzy2":[0,1478,0,150,207,83,200],"win1":[0,1632,0,177,225,97,284],"win2":[0,1813,0,159,213,78,206],"win3":[0,0,249,155,225,84,220],"giggle":[0,159,249,165,194,91,187],"laugh1":[0,328,249,155,196,66,177],"laugh2":[0,487,249,193,171,116,201]}},"2":{"tall":270,"sheets":1,"frames":{"stand":[0,0,0,128,277,66,270],"yell":[0,132,0,129,297,81,292],"wind":[0,265,0,149,266,85,266],"hit":[0,418,0,211,296,42,292],"air":[0,633,0,199,287,106,299],"blink":[0,836,0,138,286,60,279],"ouch":[0,978,0,149,227,73,222],"shock":[0,1131,0,172,243,93,238],"dizzy1":[0,1307,0,127,269,74,264],"dizzy2":[0,1438,0,125,262,76,257],"win1":[0,1567,0,125,221,57,314],"win2":[0,1696,0,134,276,65,270],"win3":[0,1834,0,129,272,73,267],"giggle":[0,0,301,165,288,75,279],"laugh1":[0,169,301,165,235,61,283],"laugh2":[0,338,301,277,134,170,235]}},"3":{"tall":340,"sheets":1,"frames":{"stand":[0,0,0,219,350,113,340],"yell":[0,223,0,212,368,124,360],"wind":[0,439,0,240,338,134,335],"hit":[0,683,0,315,409,92,403],"air":[0,1002,0,275,402,137,401],"blink":[0,1281,0,211,362,106,352],"ouch":[0,1496,0,234,317,124,309],"shock":[0,1734,0,229,302,135,293],"dizzy1":[0,0,413,204,328,115,320],"dizzy2":[0,208,413,204,325,113,317],"win1":[0,416,413,222,305,125,398],"win2":[0,642,413,199,360,101,351],"win3":[0,845,413,204,344,106,336],"giggle":[0,1053,413,260,390,122,380],"laugh1":[0,1317,413,207,350,104,323],"laugh2":[0,1528,413,396,200,255,283]}},"4":{"tall":400,"sheets":1,"frames":{"stand":[0,0,0,305,409,175,400],"yell":[0,309,0,312,413,202,405],"wind":[0,625,0,341,375,209,373],"hit":[0,970,0,415,398,135,393],"air":[0,1389,0,348,434,178,432],"blink":[0,1741,0,300,379,164,370],"ouch":[0,0,438,302,391,171,383],"shock":[0,306,438,319,324,192,316],"dizzy1":[0,629,438,285,342,178,335],"dizzy2":[0,918,438,283,353,173,345],"win1":[0,1205,438,390,379,227,370],"win2":[0,0,833,508,361,282,502],"win3":[0,512,833,361,360,217,353],"giggle":[0,877,833,374,413,205,411],"laugh1":[0,1255,833,325,362,110,417],"laugh2":[0,1584,833,431,349,268,399]}}},"budling":{"1":{"tall":200,"sheets":1,"frames":{"stand":[0,0,0,133,207,74,200],"yell":[0,137,0,139,246,72,241],"wind":[0,280,0,128,210,61,208],"hit":[0,412,0,150,225,46,221],"air":[0,566,0,168,221,98,223],"blink":[0,738,0,168,211,84,204],"ouch":[0,910,0,138,156,55,150],"shock":[0,1052,0,148,239,79,233],"dizzy1":[0,1204,0,150,222,83,216],"dizzy2":[0,1358,0,157,217,96,211],"win1":[0,1519,0,157,228,81,275],"win2":[0,1680,0,137,213,66,206],"win3":[0,1821,0,136,222,74,217],"giggle":[0,0,250,161,176,100,170],"laugh1":[0,165,250,155,200,68,205],"laugh2":[0,324,250,197,171,129,223],"sneak":[0,525,250,145,187,69,177]}},"2":{"tall":270,"sheets":1,"frames":{"stand":[0,0,0,108,277,54,270],"yell":[0,112,0,110,305,72,300],"wind":[0,226,0,128,261,75,260],"hit":[0,358,0,182,296,27,291],"air":[0,544,0,191,228,107,244],"blink":[0,739,0,130,244,54,237],"ouch":[0,873,0,142,188,65,183],"shock":[0,1019,0,117,281,59,275],"dizzy1":[0,1140,0,120,258,66,253],"dizzy2":[0,1264,0,106,242,65,236],"win1":[0,1374,0,109,263,54,355],"win2":[0,1487,0,108,268,50,261],"win3":[0,1599,0,100,289,50,283],"giggle":[0,1703,0,165,181,77,172],"laugh1":[0,1872,0,145,221,62,284],"laugh2":[0,0,309,221,152,118,255],"sneak":[0,225,309,166,209,65,198]}},"3":{"tall":340,"sheets":1,"frames":{"stand":[0,0,0,178,348,93,340],"yell":[0,182,0,181,422,119,417],"wind":[0,367,0,210,339,126,338],"hit":[0,581,0,309,407,51,401],"air":[0,894,0,310,276,173,306],"blink":[0,1208,0,177,297,93,288],"ouch":[0,1389,0,186,290,109,283],"shock":[0,1579,0,170,354,100,347],"dizzy1":[0,1753,0,173,304,108,298],"dizzy2":[0,0,426,172,286,105,279],"win1":[0,176,426,160,323,83,466],"win2":[0,340,426,163,346,84,338],"win3":[0,507,426,163,365,84,358],"giggle":[0,674,426,255,232,117,228],"laugh1":[0,933,426,204,250,98,444],"laugh2":[0,1141,426,242,175,84,324],"sneak":[0,1387,426,284,274,114,261]}},"4":{"tall":400,"sheets":1,"frames":{"stand":[0,0,0,205,408,106,400],"yell":[0,209,0,206,461,133,455],"wind":[0,419,0,240,391,142,389],"hit":[0,663,0,364,423,58,417],"air":[0,1031,0,354,318,195,355],"blink":[0,1389,0,205,334,106,326],"ouch":[0,1598,0,205,357,106,350],"shock":[0,0,465,249,336,126,331],"dizzy1":[0,253,465,196,332,121,326],"dizzy2":[0,453,465,196,313,119,307],"win1":[0,653,465,189,318,97,310],"win2":[0,846,465,190,328,92,548],"win3":[0,1040,465,189,419,97,413],"giggle":[0,1233,465,298,258,130,255],"laugh1":[0,1535,465,297,271,139,481],"laugh2":[0,0,888,266,231,100,456],"sneak":[0,270,888,335,327,134,316]}}},"inklet":{"1":{"tall":200,"sheets":1,"frames":{"stand":[0,0,0,143,220,77,200],"yell":[0,147,0,178,223,92,216],"wind":[0,329,0,186,205,97,198],"hit":[0,519,0,160,237,58,227],"air":[0,683,0,147,249,73,228],"blink":[0,834,0,189,185,98,180],"ouch":[0,1027,0,192,180,97,167],"shock":[0,1223,0,156,246,83,239],"dizzy1":[0,1383,0,162,222,89,216],"dizzy2":[0,1549,0,169,222,95,215],"win1":[0,1722,0,146,278,71,303],"win2":[0,0,282,209,194,108,183],"win3":[0,213,282,142,256,72,250],"giggle":[0,359,282,139,269,70,264],"laugh1":[0,502,282,158,247,58,259],"laugh2":[0,664,282,237,164,139,223],"sneak":[0,905,282,233,184,119,175]}},"2":{"tall":270,"sheets":1,"frames":{"stand":[0,0,0,130,265,72,270],"yell":[0,134,0,161,282,86,274],"wind":[0,299,0,186,257,96,250],"hit":[0,489,0,111,295,23,292],"air":[0,604,0,138,276,69,288],"blink":[0,746,0,179,240,88,231],"ouch":[0,929,0,204,218,105,211],"shock":[0,1137,0,101,301,54,303],"dizzy1":[0,1242,0,141,277,72,275],"dizzy2":[0,1387,0,133,275,82,271],"win1":[0,1524,0,102,332,48,379],"win2":[0,1630,0,236,232,119,233],"win3":[0,1870,0,98,313,49,315],"giggle":[0,0,336,115,321,53,329],"laugh1":[0,119,336,149,277,59,289],"laugh2":[0,272,336,267,136,165,257],"sneak":[0,543,336,247,249,123,237]}},"3":{"tall":340,"sheets":1,"frames":{"stand":[0,0,0,206,337,113,340],"yell":[0,210,0,236,349,125,340],"wind":[0,450,0,257,327,136,317],"hit":[0,711,0,183,374,48,369],"air":[0,898,0,216,351,105,364],"blink":[0,1118,0,254,299,123,288],"ouch":[0,1376,0,298,287,150,279],"shock":[0,1678,0,163,379,83,378],"dizzy1":[0,1845,0,193,355,109,351],"dizzy2":[0,0,383,204,348,122,341],"win1":[0,208,383,165,415,79,475],"win2":[0,377,383,352,297,177,297],"win3":[0,733,383,177,392,81,393],"giggle":[0,914,383,161,398,81,406],"laugh1":[0,1079,383,207,377,74,387],"laugh2":[0,1290,383,346,204,213,340],"sneak":[0,1640,383,360,313,181,300]}},"4":{"tall":400,"sheets":1,"frames":{"stand":[0,0,0,237,398,126,400],"yell":[0,241,0,294,385,156,381],"wind":[0,539,0,292,374,152,366],"hit":[0,835,0,198,424,80,416],"air":[0,1037,0,259,391,122,412],"blink":[0,1300,0,298,336,146,325],"ouch":[0,1602,0,190,363,104,360],"shock":[0,0,428,407,346,206,325],"dizzy1":[0,411,428,265,381,154,371],"dizzy2":[0,680,428,230,371,149,365],"win1":[0,914,428,394,361,200,347],"win2":[0,1312,428,223,348,123,555],"win3":[0,1539,428,170,427,87,429],"giggle":[0,1713,428,193,444,95,455],"laugh1":[0,0,876,322,314,86,386],"laugh2":[0,326,876,345,253,287,439],"sneak":[0,675,876,433,368,221,355]}}},"boolet":{"1":{"tall":200,"sheets":1,"frames":{"stand":[0,0,0,169,207,86,200],"yell":[0,173,0,166,214,90,209],"wind":[0,343,0,179,207,96,199],"hit":[0,526,0,199,237,63,224],"air":[0,729,0,186,235,81,225],"blink":[0,919,0,183,197,92,190],"ouch":[0,1106,0,190,185,96,171],"shock":[0,1300,0,149,249,76,240],"dizzy1":[0,1453,0,163,225,88,217],"dizzy2":[0,1620,0,168,214,91,207],"win2":[0,1792,0,194,199,98,188],"win3":[0,0,253,155,241,78,232],"laugh1":[0,159,253,177,220,91,219],"laugh2":[0,340,253,215,226,107,226],"sneak":[0,559,253,204,188,103,180],"win1":[0,0,253,155,241,78,232],"giggle":[0,1792,0,194,199,98,188]}},"2":{"tall":270,"sheets":1,"frames":{"stand":[0,0,0,136,276,72,270],"yell":[0,140,0,143,270,87,265],"wind":[0,287,0,139,252,80,247],"hit":[0,430,0,184,305,41,295],"air":[0,618,0,165,296,63,289],"blink":[0,787,0,159,239,72,233],"ouch":[0,950,0,166,214,77,203],"shock":[0,1120,0,139,313,65,307],"dizzy1":[0,1263,0,139,278,74,274],"dizzy2":[0,1406,0,136,267,80,264],"win2":[0,1546,0,155,238,77,227],"win3":[0,1705,0,134,307,72,303],"giggle":[0,1843,0,138,341,77,336],"laugh1":[0,0,345,161,273,68,269],"laugh2":[0,165,345,253,198,176,277],"sneak":[0,422,345,164,241,82,232],"win1":[0,1705,0,134,307,72,303]}},"3":{"tall":340,"sheets":1,"frames":{"stand":[0,0,0,292,354,138,340],"yell":[0,296,0,289,333,142,325],"wind":[0,589,0,321,361,150,347],"hit":[0,914,0,324,378,101,368],"air":[0,1242,0,310,372,127,360],"blink":[0,1556,0,310,318,147,300],"shock":[0,0,382,269,371,120,366],"dizzy1":[0,273,382,306,361,146,348],"dizzy2":[0,583,382,310,350,152,336],"win2":[0,897,382,334,368,157,349],"win3":[0,1235,382,270,362,122,361],"giggle":[0,1509,382,247,351,117,364],"laugh1":[0,0,757,336,387,168,387],"laugh2":[0,340,757,374,332,187,332],"sneak":[0,718,757,372,353,167,334],"win1":[0,1235,382,270,362,122,361],"ouch":[0,296,0,289,333,142,325]}},"4":{"tall":400,"sheets":1,"frames":{"stand":[0,0,0,328,415,155,400],"yell":[0,332,0,324,348,157,339],"wind":[0,660,0,358,371,162,360],"hit":[0,1022,0,334,395,118,389],"air":[0,1360,0,338,388,143,378],"blink":[0,0,419,363,327,166,312],"ouch":[0,367,419,311,306,146,303],"shock":[0,682,419,433,426,204,407],"dizzy1":[0,1119,419,339,388,159,375],"dizzy2":[0,1462,419,329,364,157,352],"win1":[0,0,849,345,387,171,370],"giggle":[0,349,849,264,358,128,373],"laugh1":[0,617,849,343,411,171,411],"laugh2":[0,964,849,397,349,198,349],"sneak":[0,1365,849,430,415,189,394],"win2":[0,0,849,345,387,171,370],"win3":[0,349,849,264,358,128,373]}}},"yetikit":{"1":{"tall":200,"sheets":1,"frames":{"stand":[0,0,0,156,206,75,200],"yell":[0,160,0,149,242,79,238],"wind":[0,313,0,158,208,82,203],"hit":[0,475,0,197,235,56,227],"air":[0,676,0,179,249,77,223],"blink":[0,859,0,158,208,68,202],"ouch":[0,1021,0,163,163,82,157],"shock":[0,1188,0,151,232,77,227],"dizzy1":[0,1343,0,157,216,82,213],"dizzy2":[0,1504,0,157,212,80,208],"win1":[0,1665,0,193,238,93,272],"win2":[0,0,253,187,210,87,205],"win3":[0,191,253,201,212,99,206],"giggle":[0,396,253,201,229,75,224],"laugh1":[0,601,253,172,211,81,237],"laugh2":[0,777,253,209,174,129,227],"sneak":[0,990,253,180,178,98,162]}},"2":{"tall":270,"sheets":1,"frames":{"stand":[0,0,0,128,275,62,270],"yell":[0,132,0,121,293,62,289],"wind":[0,257,0,119,261,61,256],"hit":[0,380,0,154,295,42,287],"air":[0,538,0,138,308,60,279],"blink":[0,680,0,132,261,55,255],"ouch":[0,816,0,133,219,68,214],"shock":[0,953,0,124,291,63,286],"dizzy1":[0,1081,0,132,271,70,268],"dizzy2":[0,1217,0,132,265,69,261],"win1":[0,1353,0,153,281,74,320],"win2":[0,1510,0,146,265,70,260],"win3":[0,1660,0,171,258,88,252],"giggle":[0,1835,0,175,272,68,268],"laugh1":[0,0,312,133,266,63,301],"laugh2":[0,137,312,258,159,149,248],"sneak":[0,399,312,207,156,129,133]}},"3":{"tall":340,"sheets":1,"frames":{"stand":[0,0,0,223,346,113,340],"yell":[0,227,0,213,358,111,353],"wind":[0,444,0,227,328,117,322],"hit":[0,675,0,256,375,104,367],"air":[0,935,0,228,408,114,355],"blink":[0,1167,0,237,330,105,323],"ouch":[0,1408,0,237,277,123,270],"shock":[0,1649,0,215,370,112,364],"dizzy1":[0,0,412,221,342,117,337],"dizzy2":[0,225,412,223,325,118,320],"win1":[0,452,412,276,374,143,400],"win2":[0,732,412,272,329,140,322],"win3":[0,1008,412,304,313,161,307],"giggle":[0,1316,412,250,333,115,329],"laugh1":[0,1570,412,250,360,126,382],"laugh2":[0,0,790,346,256,205,334],"sneak":[0,350,790,303,218,167,188]}},"4":{"tall":400,"sheets":1,"frames":{"stand":[0,0,0,268,405,133,400],"yell":[0,272,0,255,394,130,390],"wind":[0,531,0,268,380,136,374],"hit":[0,803,0,290,437,129,429],"air":[0,1097,0,265,479,133,412],"blink":[0,1366,0,285,370,124,365],"ouch":[0,1655,0,263,371,128,366],"shock":[0,0,483,284,327,148,317],"dizzy1":[0,288,483,256,393,139,380],"dizzy2":[0,548,483,258,363,139,359],"win1":[0,810,483,336,395,179,361],"win2":[0,1150,483,342,377,182,464],"win3":[0,1496,483,368,346,200,341],"giggle":[0,0,882,311,378,162,375],"laugh1":[0,315,882,347,379,160,431],"laugh2":[0,666,882,405,301,246,414],"sneak":[0,1075,882,358,260,193,225]}}},"gravitoad":{"1":{"tall":200,"sheets":1,"frames":{"stand":[0,0,0,194,212,97,200],"yell":[0,198,0,190,246,101,235],"wind":[0,392,0,191,202,101,191],"hit":[0,587,0,228,230,78,217],"air":[0,819,0,208,210,104,200],"blink":[0,1031,0,194,186,96,180],"ouch":[0,1229,0,201,161,107,155],"shock":[0,1434,0,189,228,99,216],"dizzy1":[0,1627,0,187,205,105,194],"dizzy2":[0,1818,0,188,197,103,186],"win1":[0,0,250,191,222,96,275],"win2":[0,195,250,192,202,96,190],"win3":[0,391,250,191,223,94,214],"giggle":[0,586,250,199,256,95,248],"laugh1":[0,789,250,198,197,99,199],"laugh2":[0,991,250,193,195,99,200],"sneak":[0,1188,250,246,185,120,175]}},"2":{"tall":270,"sheets":1,"frames":{"stand":[0,0,0,305,288,153,270],"yell":[0,309,0,275,333,152,317],"wind":[0,588,0,283,278,153,260],"hit":[0,875,0,341,312,123,294],"air":[0,1220,0,315,291,160,274],"blink":[0,1539,0,285,252,145,245],"ouch":[0,0,337,322,219,167,214],"shock":[0,326,337,295,311,153,294],"dizzy1":[0,625,337,285,280,160,264],"dizzy2":[0,914,337,298,269,161,253],"win1":[0,1216,337,304,297,152,371],"win2":[0,1524,337,302,276,147,259],"win3":[0,0,652,291,302,142,290],"giggle":[0,295,652,309,343,153,333],"laugh1":[0,608,652,287,266,149,276],"laugh2":[0,899,652,272,300,135,295],"sneak":[0,1175,652,366,249,184,236]}},"3":{"tall":340,"sheets":1,"frames":{"stand":[0,0,0,366,356,195,340],"yell":[0,370,0,372,390,193,375],"wind":[0,746,0,388,360,204,339],"hit":[0,1138,0,422,378,159,362],"air":[0,1564,0,388,371,195,355],"blink":[0,0,394,378,355,192,343],"ouch":[0,382,394,384,312,204,302],"shock":[0,770,394,357,395,196,380],"dizzy1":[0,1131,394,344,363,198,349],"dizzy2":[0,1479,394,357,345,208,331],"win1":[0,0,793,363,355,193,437],"win2":[0,367,793,371,350,199,336],"win3":[0,742,793,364,348,193,338],"giggle":[0,1110,793,368,398,187,388],"laugh1":[0,1482,793,357,355,178,371],"laugh2":[0,0,1195,379,348,217,365],"sneak":[0,383,1195,425,350,219,337]}},"4":{"tall":400,"sheets":2,"frames":{"stand":[0,0,0,432,417,228,400],"yell":[0,436,0,452,435,229,419],"wind":[0,892,0,458,417,236,390],"hit":[0,1354,0,513,450,211,433],"air":[0,0,454,478,435,239,417],"blink":[0,482,454,466,409,234,396],"ouch":[0,952,454,424,416,218,399],"shock":[0,1380,454,462,341,250,330],"dizzy1":[0,0,893,412,415,233,400],"dizzy2":[0,416,893,414,409,234,394],"win1":[0,834,893,438,406,227,393],"win2":[0,1276,893,423,387,226,506],"win3":[0,0,1312,436,398,237,382],"giggle":[0,440,1312,427,455,212,445],"laugh1":[0,871,1312,405,419,208,470],"laugh2":[0,1280,1312,450,409,244,471],"sneak":[1,0,0,535,419,275,403]}}}};
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, u) => a + (b - a) * u, TAU = Math.PI * 2;
-const ease = { out: (u) => 1 - (1 - u) ** 3, in: (u) => u * u * u, io: (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2), back: (u) => 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2, hop: (u) => 4 * u * (1 - u) };
+const ease = { out: (u) => 1 - (1 - u) ** 3, in: (u) => u * u * u, io: (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2), back: (u) => Math.max(0, 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2), hop: (u) => 4 * u * (1 - u) };
 const INK = '#2b1a4a', GOLD = '#ffc21f', PAPER = '#fff3d6';
 
 const HOUR = ['', '', '_evening', '_evening', '_night'];
@@ -437,6 +445,7 @@ function resize() {
 	const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((2560 * 1440) / (W * H)));
 	canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio); canvas.ratio = ratio;
 	LAD = clamp(H * 0.2, 70, 148); U = W - LAD * 0.85;
+	document.getElementById('help').style.right = H < 420 ? `${LAD + 4}px` : ''; // on a small screen my stars stand in that corner
 }
 window.addEventListener('resize', resize); resize();
 const X = (x) => x * U, feet = (lk, Y) => (G.cam.hy + (Math.exp(G.cam.lc) - Y) * Math.exp(lk)) * H;
@@ -457,7 +466,7 @@ const Log = {
 	fight(result) {
 		if (!G.fight || G.logged) return; G.logged = true;
 		const f = G.fight;
-		this.keep({ time: `${Date.now()}`, kind: 'fight', fight: f.def.id, try: G.tries + 1, result, beaten: f.def.endless ? f.foes : undefined, extra: G.extra, friend: G.hadFriend || undefined, seconds: +(now - G.began).toFixed(1), screen: `${W}x${H}`, touch, speed: SPEED === 1 ? undefined : SPEED, beats: f.log });
+		this.keep({ time: `${Date.now()}`, kind: 'fight', fight: f.def.id, try: G.tries + 1, result, beaten: f.def.endless ? f.foes : undefined, extra: G.extra, friend: G.hadFriend || undefined, likes: f.fav >= 0 ? f.fav : undefined, hearts: f.fav >= 0 ? f.loved : undefined, hugs: f.hugs || undefined, seconds: +(now - G.began).toFixed(1), screen: `${W}x${H}`, touch, speed: SPEED === 1 ? undefined : SPEED, beats: f.log });
 	},
 	get done() { try { return JSON.parse(localStorage.getItem('webring.done') || '{}'); } catch { return {}; } },
 	set done(v) { try { localStorage.setItem('webring.done', JSON.stringify(v)); } catch { /* */ } },
@@ -486,10 +495,32 @@ function fly(from, to, n, start = 0) { // lights from one to the other, one afte
 }
 
 // ── A fight ──
+const rung = (i) => { const gap = H * 0.014, s = Math.min(LAD - 12, (H - gap * 5 - H * 0.12) / 4); return { x: W - s - Math.max(8, H * 0.016), y: H - (s + gap) * (i + 1), s, gap }; };
+const tag = () => { const s = clamp(H * 0.085, 34, 62); return { x: H * 0.03, y: H * 0.03, s, w: s * 4.35, h: s * 1.85 }; };
+const favSpot = () => { const r = rung(Math.max(0, G.fight.fav)); return [r.x + r.s * 0.84, r.y + r.s * 0.14]; }, heartSpot = (i) => { const t = tag(); return [t.x + t.s * (0.55 + i * 0.85), t.y + t.h + t.s * 0.52]; };
+function glide(from, to, d, done) { G.glides.push({ from, to, t0: now, d, done }); } // a heart on its way, from a place to a place
+function wish() { // it looks at you, and one of your shapes gets a heart: that is how it would love to be beaten
+	const f = G.fight; G.wish = 0; G.hearts = { n: f.fav >= 0 ? f.who.pool : 0, at: [] };
+	if (f.fav >= 0) later(0.4, () => glide(headOf(G.foe), favSpot, 0.6, () => { G.wish = now; Sound.ding(3); }));
+}
+function heartFlies(got) { // it has popped smaller: did it get its wish?
+	const i = G.hearts.at.length, mine = { got, t: got ? 1e9 : now }; G.hearts.at.push(mine);
+	if (got) glide(headOf(G.foe), () => headOf(G.me), 0.55, () => { G.me.vs += 5; glide(headOf(G.me), () => heartSpot(i), 0.5, () => { mine.t = now; G.loved++; Sound.heart(); }); });
+	else G.missed = now;
+}
+function hug() { // all its hearts: it jumps into your arms, and off they roll
+	const { me, foe } = G; G.show.meFree = G.show.foeFree = true; if (me.size) pop(me, 0, { frame: 'shock', hold: 0.2 }); G.foeSeen = 0; foe.size = 0; me.mood = foe.mood = 'glad';
+	G.hug = { t0: now + 0.12 }; Sound.whoosh(0, 0.3);
+	later(HUG.leap + 0.12, () => { Sound.boing(0, 1.3); Sound.giggle(0, 14, 0.05); Sound.heart(); G.cam.vz += 0.8; Bits.dust(X(0.68), H * 0.88, H * 0.25, 10); });
+	for (let i = 0; i < 22; i++) later(0.6 + i * 0.1, () => Bits.add({ kind: 'heart', x: X(0.5 + (Math.random() - 0.5) * 0.3), y: H * (0.5 + Math.random() * 0.2), vy: -H * 0.32, vx: (Math.random() - 0.5) * H * 0.2, r: H * 0.015, r2: H * (0.025 + Math.random() * 0.03), d: 1.1 }));
+	later(HUG.leap + HUG.roll, () => Sound.heart());
+}
+function letGo() { if (G.hug) for (const b of [G.me, G.foe]) { b.x = pose(b).x; b.mood = null; } G.hug = null; }
 function enter(index, again) {
 	const def = FIGHTS[index];
 	if (!again) G.tries = 0;
 	Object.assign(G, { index, at: now, logged: false, show: null, beat: null, flights: [], began: now, hadFriend: G.friends.length > 0, comet: null, cloud: null });
+	Object.assign(G, { glides: [], hug: null, wish: 0, missed: -9, loved: 0, thought: null, hearts: { n: 0, at: [] } });
 	Bits.list.length = 0; timers.length = 0;
 	G.fight = new Fight(def, { extra: def.mine >= 8 ? 0 : G.extra, friend: G.friends.length > 0, tries: G.tries });
 	G.me = new Body('me', MAMA, 0); G.foe = new Body('foe', G.fight.line, G.fight.pool); G.foeSeen = G.foe.size;
@@ -508,6 +539,7 @@ function begin() { // the bow
 	G.foe.show('yell', 0.7, now); G.foe.vs = 10; G.me.show('win1', 0.25, now); G.me.vs = 6;
 	Sound.growl(G.foe.size); G.cam.shake = 0.006 * G.foe.size;
 	Bits.dust(X(G.foe.x), feet(G.foe.lk, 0), sizeOf(G.foe) * 0.4, 8);
+	wish();
 }
 function beat(start) {
 	const p = G.fight.plan(), q = p.T / 4;
@@ -601,7 +633,7 @@ function vamp(q, calm = true) { // music while nothing is counted
 }
 function update(dt) {
 	for (let i = timers.length - 1; i >= 0; i--) if (now >= timers[i].at) timers.splice(i, 1)[0].fn();
-	const { me, foe, cam } = G, b = G.beat, f = G.fight, since = now - G.at;
+	const { me, foe, cam } = G, b = G.beat, f = G.fight; let since = now - G.at;
 	if (G.mode === 'title') { foe.mood = null; if (Sound.on && G.woke) vamp(0.62); }
 	if (G.mode === 'intro') { const q = f.def.slow * 0.55; vamp(q, false); if (since > q * 2) beat(G.at + q * 2); }
 	if (G.mode === 'beat' && b) {
@@ -614,26 +646,30 @@ function update(dt) {
 		if (!p.struck && b.popped < p.pops.length && t >= p.pops[b.popped].at * p.T) foePops(b.popped);
 		if (G.cloud && now > G.cloud.t1) uncloud();
 		if (!b.closed && t >= b.T - 0.045) close();
-		if (b.closed && now >= G.show.start && !G.show.hit) impact();
+		if (b.closed && now >= G.show.start && !G.show.hit) { impact(); since = now - G.at; } // a new scene has begun: its own time, not that of the last one
 	}
+	if (f.def.think) { const c = G.beat, v = G.mode === 'beat' && c && f.pool > 0 ? (c.open ? f.next : c.p.final.body) : -1; if (!G.thought || G.thought.v !== v) G.thought = { v, t: now }; }
 	if (G.mode === 'breath') {
 		vamp(0.3, false);
-		if (G.step === 0 && since > 0.62) { G.step = 1; const was = foe.size, got = COST[f.pool + 1] - COST[f.pool]; G.show.foeFree = true; fly(foe, me, got); pop(foe, Math.min(was, f.pool), { frame: 'shock', hold: 0.7, loud: true }); G.foeSeen = foe.size; G.stars.foe = 0; foe.charged = 0; }
+		if (G.step === 0 && since > 0.62) { G.step = 1; const was = foe.size, got = COST[f.pool + 1] - COST[f.pool]; G.show.foeFree = true; fly(foe, me, got); pop(foe, Math.min(was, f.pool), { frame: 'shock', hold: 0.7, loud: true }); G.foeSeen = foe.size; G.stars.foe = 0; foe.charged = 0; if (G.show.out.heart !== undefined) heartFlies(G.show.out.heart); }
 		if (since > 1.5) { G.vamp = 0; beat(now); }
 	}
 	if (G.mode === 'sit') {
 		if (G.step === 0 && since > 0.72) { G.step = 1; G.show.foeFree = true; const got = f.log.length && f.def.sits ? COST[f.def.pool] : 0; if (got) fly(foe, me, got); if (foe.size !== 0) pop(foe, 0, { frame: 'shock', hold: 0.3 }); foe.mood = 'giggle'; G.foeSeen = 0; Sound.giggle(0, 8, 0.2); }
 		if (G.step === 1 && since > 1.05) { G.step = 2; G.show.meFree = true; me.mood = 'glad'; Sound.win(); G.stars.foe = 0; Bits.confetti(X(0.5), H * 0.75, H * 0.8, 46); }
-		if (G.step === 2 && since > 2.35) { G.mode = 'choice'; G.at = now; G.vamp = 0; }
+		if (G.step === 2 && G.show?.out.hug && !G.hug && since > 1.1) hug();
+		if (G.step === 2 && since > (G.hug ? 4.1 : 2.35)) { G.mode = 'choice'; G.at = now; G.vamp = 0; }
 	}
 	if (G.mode === 'choice') vamp(0.62);
 	if (G.mode === 'gift') { vamp(0.3, false); if (since > (G.gave ? 2.3 : 1.5)) { const next = Math.min(4, G.index + 1); enter(next); begin(); } }
 	if (G.mode === 'swap') {
 		vamp(0.3, false);
-		if (G.step === 0 && since > 0.7) { G.step = 1; G.show.foeFree = true; G.show.meFree = true; foe.mood = 'giggle'; me.mood = 'glad'; Sound.giggle(0, 6); Sound.star(4); Bits.confetti(X(foe.x), H * 0.6, H * 0.6, 26); G.stars.me = f.mine; Pics.line(f.line); }
-		if (G.step === 1 && since > 1.5) { G.step = 2; G.leave = now; Sound.whoosh(); }
-		if (G.step === 2 && since > 1.85) { G.step = 3; const old = G.foe; G.foe = new Body('foe', f.line, f.pool); G.foe.x = -0.5; G.foe.lk = old.lk; G.foeSeen = f.pool; G.stars.foe = 0; G.leave = 0; G.show = null; me.mood = null; G.foe.show('yell', 0.8, now); later(0.8, ahead); Sound.growl(f.pool); G.cam.shake = 0.006 * f.pool; }
-		if (since > 2.7) { G.vamp = 0; beat(now); }
+		if (G.step === 0 && since > 0.7) { G.step = 1; G.show.foeFree = true; G.show.meFree = true; foe.mood = 'giggle'; me.mood = 'glad'; Sound.giggle(0, 6); Sound.star(4); Bits.confetti(X(foe.x), H * 0.6, H * 0.6, 26); G.stars.me = f.mine; G.stars.foe = 0; Pics.line(f.line); }
+		if (G.step === 1 && G.show.out.hug && !G.hug && since > 1.1) hug();
+		const longer = G.hugged || G.hug ? 2.5 : 0;
+		if (G.step === 1 && since > 1.5 + longer) { G.step = 2; G.hugged = !!G.hug; letGo(); G.leave = now; Sound.whoosh(); }
+		if (G.step === 2 && since > 1.85 + longer) { G.step = 3; const old = G.foe; G.foe = new Body('foe', f.line, f.pool); G.foe.x = -0.5; G.foe.lk = old.lk; G.foeSeen = f.pool; G.stars.foe = 0; G.leave = 0; G.show = null; me.mood = null; G.foe.show('yell', 0.8, now); later(0.8, ahead); Sound.growl(f.pool); G.cam.shake = 0.006 * f.pool; wish(); }
+		if (since > 2.7 + longer) { G.hugged = false; G.vamp = 0; beat(now); }
 	}
 	if (G.mode === 'lost') {
 		if (G.step === 0 && since > 0.7) { G.step = 1; G.show.foeFree = G.show.meFree = true; me.mood = 'giggle'; foe.mood = 'glad'; Sound.lose(); }
@@ -650,6 +686,7 @@ function update(dt) {
 	const plate = G.plate; if (plate.now !== h.lo) { plate.old = plate.now; plate.now = h.lo; plate.u = 0; } plate.u = Math.min(1, plate.u + dt / 0.3);
 	for (const l of G.flights) if (!l.done && now > l.t0 + l.d) { l.done = true; Sound.ding(l.i); l.to.vs += 1.4; const [x, y] = headOf(l.to); Bits.sparks(x, y, H * 0.14, 5, GOLD); }
 	G.flights = G.flights.filter((l) => !l.done);
+	for (const l of G.glides.filter((l) => now >= l.t0 + l.d)) { G.glides.splice(G.glides.indexOf(l), 1); l.done?.(); }
 	Bits.step(dt);
 }
 
@@ -658,7 +695,7 @@ function decide(give) {
 	if (G.mode !== 'choice') return;
 	const { me, foe, fight: f } = G, got = f.lights - f.def.mine - (f.def.mine >= 8 ? 0 : G.extra);
 	Log.keep({ time: `${Date.now()}c`, kind: 'choice', fight: f.def.id, give });
-	G.mode = 'gift'; G.at = now; G.vamp = 0; G.gave = give; me.mood = 'glad';
+	letGo(); G.mode = 'gift'; G.at = now; G.vamp = 0; G.gave = give; me.mood = 'glad';
 	if (give) {
 		fly(me, foe, COST[f.def.pool], 0.05); pop(me, 0, { frame: 'win2', hold: 0.8 });
 		later(0.62, () => { pop(foe, f.def.pool, { frame: 'win1', hold: 0.4, loud: true }); foe.mood = 'glad'; G.foeSeen = foe.size; Sound.heart(); Sound.growl(foe.size, 0.4); for (let i = 0; i < 16; i++) Bits.add({ kind: 'heart', t: -i * 0.05, x: X(0.5) + (Math.random() - 0.5) * H * 0.8, y: H * (0.45 + Math.random() * 0.4), vy: -H * 0.32, vx: (Math.random() - 0.5) * H * 0.1, r: H * 0.015, r2: H * (0.03 + Math.random() * 0.03), d: 1.2 }); });
@@ -678,7 +715,7 @@ async function open(index) { // from the first picture or the row of faces
 
 // ── Painting ──
 const GRADE = [null, null, '#fff0dc', '#ffe3c8', '#b9b6ff'];
-function round(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function round(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, Math.max(0, r)); }
 
 function sprite(c, line, size, name, x, y, height, dir = 1, o = {}) { // feet at x, y; height in pixels
 	const f = frame(line, size, name);
@@ -722,14 +759,24 @@ function plant(i, e) { // the same plant in the light of this hour
 function front(level, alpha, zoom) { // blades before the eye of a kitten, tree tops before the eye of a hill
 	g.globalAlpha = alpha;
 	for (const [i, x, h, sink] of FRONT[level]) {
-		const e = Pics.get(`prop_${i}`); if (!e.ready || (i === 5 && G.fight.def.bolt)) continue; // the bolt button has that corner
+		const e = Pics.get(`prop_${i}`); if (!e.ready || (i === 5 && (G.fight.def.bolt || G.fight.def.think))) continue; // the bolt button has that corner, or somebody who thinks
 		const ph = h * H * zoom, pw = (ph * e.w) / e.h;
 		g.save(); g.translate(x * W + (x - 0.5) * (zoom - 1) * W, H * (1 + Math.abs(sink) * 0.9)); g.transform(1, 0, Math.sin(now * 1.7 + x * 9) * 0.045, 1, 0, 0); g.drawImage(plant(i, e), -pw / 2, -ph, pw, ph); g.restore();
 	}
 	g.globalAlpha = 1;
 }
 
+const HUG = { leap: 0.5, roll: 1.25 };
+function hugging(b) { // the small one flies at the big one's neck, they roll over the meadow and come to rest side by side
+	const t = now - G.hug.t0, mine = b === G.me, px = Math.exp(b.lk) * H / U, r = b.h * 0.27, side = mine ? 1 : -1, out = { act: true, lk: b.lk, Y: 0, rot: 0, sx: 1, sy: 1, dx: 0, pivot: 0.45, frame: 'win2' };
+	const c0 = 0.7 - r * px, happy = Math.floor(now * 6 + (mine ? 1 : 0)) % 2 ? 'win2' : 'giggle';
+	if (t < HUG.leap) { const u = clamp(t / HUG.leap); return Object.assign(out, mine ? { x: 0.7, frame: u < 0.5 ? 'shock' : 'win3', back: true } : { x: mix(b.x, c0 - r * px, ease.io(u)), Y: b.h * 0.65 * ease.hop(u), rot: 0.25 * Math.sin(u * Math.PI), frame: 'air' }); }
+	const u = clamp((t - HUG.leap) / HUG.roll), a = TAU * 2 * ease.out(u), c = mix(c0, 0.5, ease.out(u)), ang = (mine ? 0 : Math.PI) + a, live = Math.min(1, u * 8) * (u < 1 ? clamp((1 - u) * 6) : 0);
+	if (u < 1) return Object.assign(out, { x: c + Math.cos(ang) * r * px, Y: r * live * (1 + Math.sin(ang)) * 0.9, rot: -a, back: Math.sin(ang) > 0 });
+	const s = t - HUG.leap - HUG.roll; return Object.assign(out, { x: 0.5 + side * r * px, rot: -side * 0.13 * ease.out(clamp(s / 0.2)) + Math.sin(now * 5 + side) * 0.02, pivot: 0, Y: b.h * 0.05 * Math.abs(Math.sin(now * 7 + side)), frame: happy });
+}
 function pose(b) { // what the clash says, else how it stands about
+	if (G.hug && now > G.hug.t0) return hugging(b);
 	const s = G.show, free = s && (b === G.me ? s.meFree : s.foeFree), h = home(), seat = (o) => ({ x: o.x, lk: o.lk, h: o.h, size: o.size, px: H / U });
 	const base = { x: b.x, lk: b.lk, Y: 0, rot: 0, sx: 1, sy: 1, dx: 0, frame: null };
 	const beatNow = G.beat, t = beatNow && G.mode === 'beat' && !beatNow.closed && beatNow.T < Infinity ? now - beatNow.start - beatNow.T : null;
@@ -816,7 +863,7 @@ function world() {
 // ── What lies over the picture ──
 const hit = (x, y, w, h, fn) => G.hits.push({ x, y, w, h, fn });
 function ladder() {
-	const f = G.fight, b = G.beat, live = G.mode === 'beat' && b && !b.closed, open = live && b.open, gap = H * 0.014, s = Math.min(LAD - 12, (H - gap * 5 - H * 0.12) / 4), x = W - s - Math.max(8, H * 0.016);
+	const f = G.fight, b = G.beat, live = G.mode === 'beat' && b && !b.closed, open = live && b.open, { x, s, gap } = rung(0);
 	for (let i = 0; i < 4; i++) {
 		const y = H - (s + gap) * (i + 1), able = i <= f.max, can = able && f.can(i), chosen = live && b.answer === i, here = !chosen && !can && able, hint = open && b.answer === null && b.p.hint === i;
 		const press = clamp(1 - (now - G.slot[i]) / 0.18), no = clamp(1 - (now - G.nope[i]) / 0.25), lift = chosen ? 0 : can && open ? H * 0.012 : 0, hop = hint ? Math.abs(Math.sin(now * 5)) * H * 0.018 : 0;
@@ -830,6 +877,10 @@ function ladder() {
 		if (!able) for (let k = 0; k < COST[i]; k++) { const lit = k < f.lights, a = COST[i] === 8 ? k % 4 : k, row = COST[i] === 8 ? Math.floor(k / 4) : 0, cols = COST[i] === 8 ? 4 : COST[i]; g.beginPath(); g.arc(px + s / 2 + (a - (cols - 1) / 2) * s * 0.17, py + s * (0.14 + row * 0.15), s * 0.055, 0, TAU); g.fillStyle = lit ? GOLD : '#2f2350'; g.fill(); }
 		if (!touch) { g.globalAlpha = 0.85; g.fillStyle = able && !here ? INK : PAPER; g.font = `900 ${Math.round(s * 0.17)}px "Trebuchet MS", sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; if (able) g.fillText(i + 1, px + s * 0.09, py + s * 0.08); }
 		g.globalAlpha = 1;
+		if (i === f.fav && G.wish) { // how it would love to be beaten
+			const [hx, hy] = favSpot(), miss = clamp(1 - (now - G.missed) / 0.9), q = G.beat && G.beat.T < Infinity ? (((now - G.beat.start) / G.beat.q) % 1 + 1) % 1 : (now / 0.6) % 1, r = s * 0.25 * (1 + 0.22 * Math.exp(-q * 5) + 0.7 * clamp(1 - (now - G.wish) / 0.3) + miss * 0.3);
+			g.save(); g.translate(hx + Math.sin(now * 55) * miss * s * 0.07, hy); g.drawImage(Art.heart, -r, -r, r * 2, r * 2); g.restore();
+		}
 		if (G.mode === 'beat') hit(x - s * 0.35, y - gap / 2, s * 1.5 + 20, s + gap, () => choose(i));
 	}
 	slots(x - s * 0.02, H - (s + gap) * 4 - H * 0.03, s * 0.34, 3, G.stars.me, G.stars.meAt, s);
@@ -847,7 +898,7 @@ function slots(x, y, size, n, full, at, wide, hole = 'rgba(43,26,74,.55)') { // 
 	for (let i = 0; i < n; i++) { const r = size * 0.42 * (i === full - 1 ? 1 + bounce * 0.9 : 1), cx = x + step * (i + 0.5); if (i < full) g.drawImage(Art.star, cx - r * 1.25, y - r * 1.25, r * 2.5, r * 2.5); else { starPath(g, cx, y, r * 0.95); g.lineJoin = 'round'; g.fillStyle = hole; g.fill(); } }
 }
 function theirs() { // which bodies it still has, small, in its own corner
-	const f = G.fight, s = clamp(H * 0.085, 34, 62), x = H * 0.03, y = H * 0.03;
+	const f = G.fight, { x, y, s, w: wide, h: high } = tag();
 	round(g, x, y, s * 4.35, s * 1.85, s * 0.4); g.fillStyle = 'rgba(43,26,74,.82)'; g.fill();
 	for (let i = 0; i < 4; i++) {
 		const here = !G.foe.hidden && i === G.foe.size, shape = silhouette(f.line, i, i > f.pool ? '#54457d' : here ? '' : PAPER, [0.5, 0.64, 0.78, 0.92][i] * s);
@@ -855,6 +906,28 @@ function theirs() { // which bodies it still has, small, in its own corner
 		if (shape) { const w = shape.width / canvas.ratio, h = shape.height / canvas.ratio; g.globalAlpha = i > f.pool ? 0.6 : 1; g.drawImage(shape, x + s * (0.63 + i * 1.03) - w / 2, y + s * 1.12 - h, w, h); g.globalAlpha = 1; }
 	}
 	const n = f.need(); slots(x + s * 0.15, y + s * 1.52, s * 0.55, n, Math.min(n, G.stars.foe), G.stars.foeAt, 0, '#8672b8');
+	if (!G.hearts.n) return;
+	round(g, x, y + high + s * 0.12, s * (0.25 + 0.85 * G.hearts.n), s * 0.82, s * 0.36); g.fillStyle = 'rgba(43,26,74,.82)'; g.fill();
+	for (let i = 0; i < G.hearts.n; i++) { // full: it got its wish. grey and broken off: somebody else's way. a light hole: still to be had
+		const h = G.hearts.at[i], [cx, cy] = heartSpot(i), age = h ? now - h.t : -1, shiver = h && !h.got ? clamp(1 - age / 0.9) : 0;
+		if (h?.got && age >= 0) { const r = s * 0.42 * (1 + 0.9 * clamp(1 - age / 0.4) + 0.06 * Math.sin(now * 5 + i)); g.drawImage(Art.heart, cx - r, cy - r, r * 2, r * 2); continue; }
+		g.save(); g.translate(cx + Math.sin(now * 60) * shiver * s * 0.12, cy); g.scale(1 + shiver * 0.5, 1 + shiver * 0.5); heartPath(g, 0, 0, s * 0.27); g.lineWidth = s * 0.07; g.lineJoin = 'round'; g.strokeStyle = shiver ? '#ff8fb0' : h && !h.got ? '#5b4c86' : '#ffb3c8'; if (!(h && !h.got)) { g.fillStyle = 'rgba(255,143,176,.22)'; g.fill(); } g.stroke(); g.restore();
+	}
+}
+function thinker() { // the mushroom knows its habit: it thinks of the body that comes after this one
+	const f = G.fight, e = Pics.get('prop_5'), mh = H * 0.15, mx = H * 0.1; if (!f.def.think || !e.ready) return;
+	if (!G.thought) return;
+	const { v } = G.thought;
+	const u = clamp((now - G.thought.t) / 0.22), nod = Math.sin(now * 3) * 0.03, w = (mh * e.w) / e.h;
+	g.save(); g.translate(mx, H * 0.995); g.rotate(nod); g.scale(1, 1 + 0.08 * Math.sin(u * Math.PI)); g.drawImage(plant(5, e), -w / 2, -mh, w, mh); g.restore();
+	if (v < 0) return;
+	const r = Math.max(26, H * 0.09) * ease.back(clamp(u, 0.05)), cy = H * 0.8 - Math.max(26, H * 0.09) + Math.sin(now * 2) * H * 0.004, cx = mx + H * 0.012;
+	for (const [dx, dy, q] of [[-0.012, 0.835, 0.011], [0, 0.812, 0.016]]) { g.beginPath(); g.arc(mx + dx * H, dy * H, q * H, 0, TAU); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); }
+	g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fillStyle = '#fff'; g.fill(); g.lineWidth = Math.max(2, H * 0.005); g.strokeStyle = INK; g.stroke();
+	const shape = silhouette(f.line, v, '', Math.max(26, H * 0.09) * [0.85, 1.1, 1.35, 1.5][v]); if (shape) { const w = (shape.width / canvas.ratio) * clamp(u, 0.05), h = (shape.height / canvas.ratio) * clamp(u, 0.05); g.drawImage(shape, cx - w / 2, cy + r * 0.72 - h, w, h); }
+}
+function hearts() { // on their way
+	for (const l of G.glides) { const u = ease.io(clamp((now - l.t0) / l.d)), [x1, y1] = l.to(), r = H * (0.045 + 0.02 * Math.sin(u * Math.PI)); g.drawImage(Art.heart, mix(l.from[0], x1, u) - r, mix(clamp(l.from[1], H * 0.05, H * 0.9), y1, u) - Math.sin(u * Math.PI) * H * 0.16 - r, r * 2, r * 2); }
 }
 function big(x, y, r, colour, fn, draw) { // one round button in the middle
 	const p = 1 + 0.04 * Math.sin(now * 5);
@@ -900,8 +973,12 @@ function over() {
 	}
 	if (G.mode === 'choice') { choice(); return; }
 	if (G.mode === 'gift') return;
-	theirs(); ladder();
-	if (G.fight.def.endless) { const n = G.fight.foes, s = H * 0.075; for (let i = 0; i < Math.min(n, 12); i++) sprite(g, Rules.ENDLESS[i % Rules.ENDLESS.length].line, 0, 'stand', U * 0.4 + i * s * 0.72, H * 0.115, s, 1); if (n > 12) { g.font = `900 ${s * 0.7}px "Trebuchet MS", sans-serif`; g.fillStyle = PAPER; g.textAlign = 'left'; g.fillText(`${n}`, U * 0.4 + 12 * s * 0.75, H * 0.05); } }
+	theirs(); ladder(); thinker(); hearts();
+	if (G.fight.def.endless) { // how many it has beaten, and how many hearts it got: side by side
+		const s = H * 0.085, t = tag(), x = Math.max(U * 0.42, t.x + t.w + s * 0.6), f = G.fight; g.font = `900 ${Math.round(s * 0.62)}px "Trebuchet MS", sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+		const num = (v, nx) => { g.lineWidth = s * 0.16; g.strokeStyle = INK; g.strokeText(`${v}`, nx, H * 0.075); g.fillStyle = PAPER; g.fillText(`${v}`, nx, H * 0.075); };
+		sprite(g, Rules.ENDLESS[Math.max(0, f.foes - 1) % Rules.ENDLESS.length].line, 0, f.foes ? 'win2' : 'stand', x, H * 0.115, s, 1); num(f.foes, x + s * 0.5); g.drawImage(Art.heart, x + s * 1.75, H * 0.075 - s * 0.42, s * 0.84, s * 0.84); num(G.loved, x + s * 2.7);
+	}
 	if (G.mode === 'lost' && G.step >= 1) big(U * 0.5, H * (G.fight.def.endless ? 0.42 : 0.5), clamp(H * 0.12, 42, 92), '#7ddb3c', again, (r) => { g.lineWidth = r * 0.2; g.strokeStyle = INK; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, r * 0.45, -0.5, 4.3); g.stroke(); g.beginPath(); g.moveTo(r * 0.62, -r * 0.62); g.lineTo(r * 0.6, 0); g.lineTo(r * 0.08, -r * 0.3); g.closePath(); g.fillStyle = INK; g.fill(); });
 }
 function paint() {
@@ -914,12 +991,12 @@ function paint() {
 const Watch = { ms: [], worst: 0 };
 function step(dt) { now += dt; seenReal = performance.now(); update(dt); } // tests move the time by hand (webring.held = true)
 function tick() {
-	if (window.webring.held) { seenReal = performance.now(); requestAnimationFrame(tick); return; }
+	requestAnimationFrame(tick); // first: an error in one picture must not stop the game
+	if (window.webring.held) { seenReal = performance.now(); return; }
 	const real = performance.now(), dt = Math.min(0.1, (real - seenReal) / 1000) * SPEED;
 	seenReal = real; now += dt;
 	if (G.mode !== 'load') { for (let left = dt; left > 0; left -= 0.034) update(Math.min(left, 0.034)); paint(); }
 	const ms = performance.now() - real; Watch.ms.push(ms); if (Watch.ms.length > 600) Watch.ms.shift();
-	requestAnimationFrame(tick);
 }
 canvas.addEventListener('pointerdown', (e) => {
 	touch = e.pointerType === 'touch'; Sound.wake(); G.woke = true;
