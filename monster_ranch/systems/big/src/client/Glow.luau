@@ -109,6 +109,10 @@ function Glow:_dress(one: any)
 		self.ctx.Stage.Fx:Sprite(one.orb, "coin")
 		one.halo.ImageColor3, one.orb.ImageColor3 = Light.HALO, Light.GOLD
 	end
+	if one.tint then -- the painted glow is honey through and through: no colour makes it blue
+		self.ctx.Stage.Fx:Sprite(one.halo, "glow")
+		one.halo.ImageColor3 = one.tint
+	end
 end
 
 function Glow:_make(): any
@@ -194,6 +198,27 @@ function One:Show(share: number)
 	end
 end
 
+-- The glow and the tail in another colour, the light itself stays golden: whose it is. nil = as they all are.
+function One:Tint(colour: Color3?)
+	if colour == self.tint then
+		return
+	end
+	self.tint = colour
+	self.glow:_dress(self)
+	if self.tail then
+		self:_dye()
+	end
+end
+
+function One:_dye()
+	local colour = self.tint
+	self.tail.trail.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Light.HOT),
+		ColorSequenceKeypoint.new(0.35, colour or Light.GOLD),
+		ColorSequenceKeypoint.new(1, colour or Light.AMBER),
+	})
+end
+
 function One:_ends()
 	local tail = self.tail
 	tail.a.Position, tail.b.Position = V3(0, self.size * 0.42, 0), V3(0, -self.size * 0.42, 0)
@@ -212,11 +237,6 @@ function One:Tail(on: boolean)
 			LightEmission = 0.55,
 			Lifetime = 0.42,
 			MinLength = 0.05,
-			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Light.HOT),
-				ColorSequenceKeypoint.new(0.35, Light.GOLD),
-				ColorSequenceKeypoint.new(1, Light.AMBER),
-			}),
 			Transparency = numbers({ { 0, 0.15 }, { 0.5, 0.5 }, { 1, 1 } }),
 			WidthScale = numbers({ { 0, 1 }, { 0.4, 0.55 }, { 1, 0 } }),
 			Attachment0 = tail.a,
@@ -225,6 +245,7 @@ function One:Tail(on: boolean)
 		})
 		tail.trail.Parent = self.part
 		self.tail = tail
+		self:_dye()
 		self:_ends()
 	end
 	if tail and tail.on ~= on then
@@ -243,6 +264,7 @@ function One:Stop()
 	end
 	self.on = false
 	self:Tail(false)
+	self:Tint(nil)
 	self.gui.Enabled = false
 	self.moved = false
 	local out = self.glow.out

@@ -77,7 +77,8 @@ function Touch:_reaches(thing: any): boolean
 	end
 	local at = Mount:Place().Position
 	local dx, dz = at.X - thing.at.X, at.Z - thing.at.Z
-	local far = REACH + Rules.SIZES[Mount:Size() + 1].studs / 2 - 2
+	local size = self.Big:Size(thing.key, thing.natural)
+	local far = REACH + (Rules.SIZES[Mount:Size() + 1].studs + Rules.SIZES[size + 1].studs) / 2 - 2
 	return dx * dx + dz * dz < far * far
 end
 

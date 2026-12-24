@@ -165,4 +165,68 @@ return function(t)
 		expect(w.Big:Free()).toBe(3)
 		expect(Rules.cost(w.Mount:Size())).toBe(1)
 	end)
+
+	describe("Fill", function()
+		it(
+			"two friends at one thing: mine fly in at once, his in his own colour, and one sees what is missing",
+			function()
+				local w = game(0, 4)
+				local c, me = w.c, w.p.UserId
+				local friend = w.h:Join()
+				c:Advance(1)
+				local Mount = w.h:System("Mount")
+				local at = Mount:Where(w.p)
+				Mount:Put(friend, at.x + 6, at.y, at.z, "spec", 0)
+				expect({ w.server:SetSize(friend, w.key, 2, true) }).toEqual({ true }) -- he has made a house of it
+				c:Advance(1)
+				expect(w.size()).toBe(2)
+				local fly = w.Big:Lights()
+				local flown = {}
+				local real = fly.Fly
+				function fly:Fly(how)
+					table.insert(
+						flown,
+						{ from = how.from, to = how.to, count = how.count, colour = how.colour }
+					)
+					return real(self, how)
+				end
+				c.world:Run(function()
+					expect(w.Big:Wish(w.key, 3, 0)).toBe(true) -- eight; he has three in it, I have four
+				end)
+				expect(w.size()).toBe(2) -- it waits for one more
+				expect(w.Big:Free()).toBe(0)
+				expect(#flown).toBe(1)
+				expect(flown[1].count).toBe(4)
+				expect(flown[1].from).toBe(me)
+				expect(flown[1].colour ~= false).toBe(true) -- he came first and has gold
+				c:Advance(1.5)
+				expect(w.server:In(w.key)).toBe(7)
+				expect(#flown).toBe(1)
+				local ring = fly.rings[w.key]
+				expect(#ring.how.colours).toBe(7)
+				expect(ring.how.missing).toBe(1)
+				expect(#ring.balls).toBe(8)
+				w.server:SetSize(friend, w.key, 3, true)
+				c:Advance(1.5)
+				expect(w.size()).toBe(3)
+				expect(#flown).toBe(2)
+				expect(flown[2].from).toBe(friend.UserId)
+				expect(flown[2].count).toBe(1)
+				expect(ring.how.missing).toBe(0)
+				-- only mine come out again
+				c.world:Run(function()
+					expect(w.Big:Wish(w.key, 0, 0)).toBe(true)
+				end)
+				expect(w.Big:Free()).toBe(4)
+				c:Advance(1)
+				expect(w.server:In(w.key)).toBe(4)
+				expect(w.size()).toBe(2)
+				w.h:Leave(friend)
+				c:Advance(1)
+				expect(w.size()).toBe(0)
+				expect(fly.rings[w.key]).toBe(nil)
+				expect(c:Problems()).toEqual({})
+			end
+		)
+	end)
 end

@@ -5,6 +5,7 @@
 	together in bright sunshine, and a soft glow with slow rays around it.
 
 		Light.CORE, HOT, GOLD, AMBER, RIM, HALO    the colours from the inside to the outside
+		Light.HANDS                                { false = gold, colours }: the glow of the first hand in a thing, the second ..
 		Light.CORE_WIDE, RIM_WIDE, HALO_WIDE       shares of the diameter of the light
 		Light.BREATH                               seconds of one breath; Light.TURN degrees a second of the rays
 		Light.orb(x, y) -> r, g, b, alpha          the light itself in a square from -1 to 1, y up; its edge is a circle of radius ORB
@@ -23,6 +24,15 @@ Light.GOLD = Color3.fromRGB(255, 200, 52)
 Light.AMBER = Color3.fromRGB(255, 168, 26)
 Light.RIM = Color3.fromRGB(222, 112, 6)
 Light.HALO = Color3.fromRGB(255, 186, 60)
+
+-- Several hands in one thing: whoever came first has gold, the next ones a glow of their own around the same golden light.
+Light.HANDS = {
+	false,
+	Color3.fromRGB(255, 96, 158),
+	Color3.fromRGB(72, 188, 255),
+	Color3.fromRGB(116, 232, 128),
+	Color3.fromRGB(186, 128, 255),
+} :: { any }
 
 Light.CORE_WIDE = 0.55
 Light.RIM_WIDE = 0.06

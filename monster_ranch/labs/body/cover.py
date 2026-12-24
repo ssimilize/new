@@ -25,7 +25,7 @@ PERCH = {}  # where he is, when not on her head
 def seats():
     out = {}
     for line, row in re.findall(r"^\t(\w+) = \{ (.*) \},$", open("systems/mount/src/shared/Seats.luau", encoding="utf-8").read(), re.M):
-        for form, what, on in re.findall(r"\[(\d)\] = (?:false|\{ ([-\d., ]+?)(?:, on = \{ \"\w+\", ([-\d., ]+) \})? \})", row):
+        for form, what, on in re.findall(r"\[(\d)\] = (?:false|\{ ([-\d., ]+?)(?:, \{ \"\w+\", ([-\d., ]+) \})? \})", row):
             out[line + str(int(form) + 1)] = [float(v) for v in what.split(",")] if what else None
             PERCH[line + str(int(form) + 1)] = [float(v) for v in on.split(",")] if on else None
     return out

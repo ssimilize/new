@@ -516,7 +516,13 @@ function Mount.Init(context)
 			)
 		end
 		local look = Big:Look(key, player)
-		if look and look.x and not Mount:Near(player, look.x, look.z, look.reach or Config.REACH) then
+		-- from its edge: what has become a hill has pushed her far from its middle, and her lights are still in it
+		local wide = Rules.SIZES[Big:Size(key, player) + 1].studs / 2
+		if
+			look
+			and look.x
+			and not Mount:Near(player, look.x, look.z, (look.reach or Config.REACH) + wide)
+		then
 			return true
 		elseif look and (look.mine or look.owner == player.UserId) then
 			return false -- everybody has a size of it for himself; and what is mine nobody can sit on

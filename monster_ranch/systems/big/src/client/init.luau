@@ -2,6 +2,7 @@
 	Big, client: the size of everything as one sees it, the ladder, the lights, touch and slide.
 
 	  Lights   the golden balls that circle, fly out and come home      Touch   the finger on a thing      Rim   the golden line
+	  Fill     several hands in one thing, each with a glow of its own
 
 	  Big:Size(key, natural?) -> size        Big:Free() -> lights      Big:Pool() -> lights
 	  Big:Wish(key, size, natural?) -> boolean      shown at once; taken back when the server says no. false = no, at once
@@ -33,6 +34,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Live = require(ReplicatedStorage.Packages.Live)
 local Rules = require(ReplicatedStorage.Content.Big)
+local Fill = require(script.Fill)
 local Glow = require(script.Glow)
 local Lights = require(script.Lights)
 local Rim = require(script.Rim)
@@ -52,7 +54,8 @@ local taps: { [string]: (number) -> boolean } = {}
 local fingers: { [string]: (any, number?) -> boolean } = {}
 local refusals: { [string]: (string, number) -> boolean } = {}
 local sources: { [string]: any } = {}
-local glow: any, lights: any, rim: any, touch: any
+local glow: any, lights: any, rim: any, touch: any, fill: any
+local asked: { [string]: number } = {} -- the size he has asked for; with friends the thing may not be there yet (wished)
 local mineOnce: { [string]: number } = {} -- things that have lights of mine, or had a moment ago
 local ladder = {
 	line = Live.Value("staticat"),
@@ -74,6 +77,26 @@ function Big:Size(key: string, natural: number?): number
 	return wished[key] or told(key) or natural or natures[key] or 0
 end
 
+-- So many of my lights this takes just now, and whether a friend's are in it: then a wish may be larger than what I can pay.
+local function takes(key: string, size: number, free: number): (number, boolean)
+	local is = told(key) or natures[key] or 0
+	local has, mine = fill:Has(key)
+	-- a thing of the land that is larger than by nature, and not by me: somebody has filled it
+	local shared = has ~= nil
+		or string.sub(key, 1, 2) == "t_"
+			and natures[key] ~= nil
+			and is > natures[key]
+			and not mineOnce[key]
+			and not ctx.Store:Get("session.Big.mine." .. key)
+	local need = Rules.cost(size) - (has or Rules.cost(is))
+	if shared and need > free then
+		need = math.max(free, 0)
+	elseif has and need < 0 then
+		need = math.max(need, -mine)
+	end
+	return need, shared
+end
+
 function Big:Pool(): number
 	return ctx.Store:Get("session.Big.pool") or 1
 end
@@ -81,9 +104,9 @@ end
 -- With what I have just asked for already taken off: the ladder and the lights must not wait for the server.
 function Big:Free(): number
 	local free = ctx.Store:Get("session.Big.free") or 0
-	for key, size in wished do
+	for key in wished do
 		if string.sub(key, 1, 2) ~= "h_" then -- the home pays for its own toys
-			free -= Rules.cost(size) - Rules.cost(told(key) or natures[key] or 0)
+			free -= takes(key, asked[key], free)
 		end
 	end
 	return free
@@ -214,18 +237,19 @@ end
 local function send(key: string)
 	sending[key] = true
 	while wished[key] do
-		local size = wished[key]
+		local size = asked[key]
 		local ok, why = ctx.Net:Request("Size", { key = key, size = size })
 		if ok then
-			if wished[key] == size then
-				wished[key] = nil
+			if asked[key] == size then
 				if not ctx.Store:Get("session.Big.mine." .. key) then
-					known[key] = size -- the state that says so is on its way
+					known[key] = wished[key] -- the state that says so is on its way
 				end
+				wished[key], asked[key] = nil, nil
 				tell(key)
 			end
-		elseif wished[key] == size or not ok then
-			wished[key] = nil
+		else
+			wished[key], asked[key] = nil, nil
+			fill:Back(key)
 			tell(key)
 			refused(key, size, why)
 		end
@@ -249,11 +273,26 @@ function Big:Wish(key: string, size: number, natural: number?): boolean
 	-- What drinks from another purse (a thing at home, a worker) only the server can count.
 	local thing = Big:Find(key)
 	local other = string.sub(key, 1, 2) == "h_" or thing and thing.purse
-	if sure and not other and Rules.cost(size) - Rules.cost(now) > Big:Free() then
-		refused(key, size, "You need more Big for that.")
-		return false
+	local need, shared, will = 0, false, size
+	if sure and not other then
+		-- the finger may have gone on before the server has answered: only what is new flies
+		local before = if wished[key]
+			then (takes(key, asked[key], ctx.Store:Get("session.Big.free") or 0))
+			else 0
+		local free = Big:Free() + before
+		need, shared = takes(key, size, free)
+		if need > free or shared and need == 0 and size > now then
+			refused(key, size, "You need more Big for that.")
+			return false
+		elseif shared then
+			will = Rules.sizeOf((fill:Has(key) or Rules.cost(told(key) or natures[key] or 0)) + need)
+			need -= before
+		end
 	end
-	wished[key] = size
+	if shared and need ~= 0 then
+		fill:Ahead(key, need)
+	end
+	wished[key], asked[key] = will, size
 	tell(key)
 	-- One question at a time: a fast finger goes through three sizes, the server hears the last one.
 	if not sending[key] then
@@ -361,7 +400,7 @@ local function giverOf(key: string, at: Vector3): number?
 end
 
 function Big:Giver(key: string, at: Vector3): number?
-	return giverOf(key, at)
+	return fill:Last(key) or giverOf(key, at)
 end
 
 local function fly(key: string, size: number?, was: number?)
@@ -369,7 +408,7 @@ local function fly(key: string, size: number?, was: number?)
 	local thing = Big:Find(key)
 	natural = if thing then thing.natural else natural
 	local n = Rules.cost(size or natural) - Rules.cost(was or natural)
-	if n == 0 then
+	if n == 0 or fill:Owns(key) then
 		return
 	end
 	local rider = riderOf(key)
@@ -420,6 +459,7 @@ function Big.Init(context)
 		return Mount and Mount.Seen and Mount:Seen(user) or nil
 	end)
 	rim = Rim.new(ctx)
+	fill = Fill.new(ctx, Big, lights)
 	ctx.Cue:Subscribe("Big.Sized", fly)
 	-- Only what differs: with twenty homes there are a thousand sizes, and one bush has changed.
 	local function differ(was: any, now: any)
@@ -497,6 +537,7 @@ function Big.Start()
 			local Mount = ctx:Get("Mount")
 			local free = Big:Free()
 			lights:Hand(ctx.Player.UserId, math.max(free, 0))
+			fill:Step(dt)
 			lights:Step(dt)
 			touch:Step(dt)
 			rim:Step(dt)

@@ -1,7 +1,8 @@
 """The seat of the eye behind the hero on a house and on a hill (Config.NEAR, systems/mount/src/shared/Seats.luau), found from the measured
 points of every monster: the hero whole, from behind, a sixth of the picture high, and as little of her own back, ears, wings, drums and tail
 in the picture as there can be. Where he is hidden on her head, or she covers the way (a lantern, a wheel, a sun on her back), he stands on
-the highest place of what she carries: { .., on = { bone, x, y, z } }. First: lune run labs/body/outline
+the highest place of what she carries that holds still while she runs: { .., { bone, x, y, z } }. That is measured by
+lune run scripts/test -- labs/body/steady (writes build/body/steady.json). First: lune run labs/body/outline
 
     python labs/body/seat.py                       searches all, writes Seats.luau and the sheet build/body/seats.png
     python labs/body/seat.py staticat              only shows her two seats, large
@@ -26,11 +27,15 @@ TRAIL = math.radians(36)  # core/client/Critters/Puppet: so far a tail goes down
 NEVER = ("ear", "leg", "arm", "mid", "wing", "feat", "cheek", "tail", "rib", "lure", "lamp", "fin", "veil", "horn", "flame", "beak", "bill", "jaw", "whisk")
 
 
+KEEP = ("staticat4",)  # the lead has seen it: "exactly the promise"
+STEADY = json.load(open("build/body/steady.json")) if os.path.exists("build/body/steady.json") else {}
+
+
 def perches(key):
     """The highest place of every part in her middle on which somebody can stand: { bone: (x, y, z) } in shares of her height."""
     row, out = DATA[key], {}
     for name, pts in row["by"].items():
-        if name.startswith(NEVER) or name in row["tail"]:
+        if name.startswith(NEVER) or name in row["tail"] or key in KEEP or STEADY.get(key, {}).get(name, 9) > 0.05:
             continue
         p = np.array(pts, float) / 1000
         top = p[p[:, 1] > p[:, 1].max() - 0.03].mean(0)
@@ -201,10 +206,10 @@ def main():
         return
     with open("systems/mount/src/shared/Seats.luau", "w", encoding="utf-8", newline="\n") as f:
         f.write("--[[\n\tSeats: from where one sees the hero while she runs as a house or as a hill, for every monster. Made by labs/body/seat.py from the\n"
-                "\tpoints of her own body; do not write in here. { studs behind the hero, over his feet, degrees down, field of view }; false = no seat\n\tnear him is good, she is seen from as far as when she stands.\n\ton = he is not on her head but on this bone, at x, y, z in shares of her height\n]]\n\nreturn {\n")
+                "\tpoints of her own body; do not write in here. { studs behind the hero, over his feet, degrees down, field of view }; false = no seat\n\tnear him is good, she is seen from as far as when she stands.\n\tA fifth: he is not on her head but on this bone, at x, y, z in shares of her height (labs/body/steady: it does not swing)\n]]\n\nreturn {\n")
         for line, row in rows:
             seats = ["[%d] = %s" % (int(form) - 1, "{ %s%s }" % (", ".join("%g" % v for v in row[form][0]),
-                     ', on = { "%s", %g, %g, %g }' % tuple(round(v, 3) if i else v for i, v in enumerate(row[form][1])) if row[form][1] else "")
+                     ', { "%s", %g, %g, %g }' % tuple(round(v, 3) if i else v for i, v in enumerate(row[form][1])) if row[form][1] else "")
                      if row[form] else "false") for form in sorted(row)]
             if seats:
                 f.write("\t%s = { %s },\n" % (line, ", ".join(seats)))

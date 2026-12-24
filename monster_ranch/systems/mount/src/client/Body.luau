@@ -14,7 +14,7 @@
 		body:Away(on)                  the monster is out of the world (a fight shows another copy of it)
 		body:Seat() -> CFrame          where the hero sits or stands
 		body:Head() -> Vector3 | nil   where he is on a house or a hill, in studs from her feet: her head, or the balcony of what she
-		                               carries when he would be hidden on her head (shared/Seats, on)
+		                               carries when he would be hidden on her head (shared/Seats)
 		body.critter, body.tall (as one sees it now), body.size
 		body:Destroy()
 ]]
@@ -174,7 +174,7 @@ local function perch(critter: any): string
 	if not name then -- once for every body there is
 		local kit = rig.kit
 		local row = kit and (Seats[kit.line] or {})[(tonumber(kit.stage) or 0) - 1]
-		local on = row and row.on
+		local on = row and row[5]
 		name = if on and critter:Mark("perch", on[1], Vector3.new(on[2], on[3], on[4]))
 			then "perch"
 			else "head"

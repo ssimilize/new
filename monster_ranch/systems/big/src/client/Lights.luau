@@ -5,10 +5,12 @@
 
 		local lights = Lights.new(ctx, glow, body(user) -> { at = Vector3 feet, tall } | nil)
 		lights:Hand(user, count)                         so many circle him
-		lights:Fly({ from = user | Vector3 | fn, to = the same, count, tall?, each = fn(number)? }) -> seconds until the first is there
+		lights:Fly({ from = user | Vector3 | fn, to = the same, count, tall?, each = fn(number)?, colour? }) -> seconds until the first is there
 		lights:Try(user, where, count)                   too few: they fly half the way, shake their heads and come back
 		lights:Lay(name, { at = Vector3 | fn, count, size, wide? } | nil)       so many lie there, a hand above the ground, and breathe;
 		                                                 wide = how far they lie apart, in studs (default: side by side)
+		lights:Ring(name, { at = its middle, tall, wide?, colours = { colour | false }, missing } | nil)      they circle over a thing that
+		                                                 several hands fill (Fill); pale ones for those that are still missing
 		lights:Step(dt)
 		lights:Count() -> balls that are used
 ]]
@@ -32,6 +34,7 @@ function Lights.new(ctx: any, glow: any, body: any): any
 		hands = {}, -- [user] = { count, coming = on the way to him, balls, turn }
 		flights = {},
 		piles = {}, -- [name] = { at, count, size, balls }
+		rings = {}, -- [name] = { how, balls, spin }
 		clock = 0,
 	}, Lights)
 end
@@ -117,6 +120,7 @@ function Lights:Fly(how: any): number
 		end
 		ball = ball or self:_take(size, if giver == mine or taker == mine then 0 else SPARE)
 		if ball then
+			ball.light:Tint(how.colour or nil)
 			ball.light:Tail(true)
 		end
 		local start = if ball and not ball.fresh then ball.at else from
@@ -187,6 +191,7 @@ function Lights:_flights(dt: number)
 				local home = taker or (one.try and self.hands[one.try])
 				if home and #home.balls < home.count then
 					one.ball.light:Tail(false)
+					one.ball.light:Tint(nil)
 					table.insert(home.balls, one.ball) -- it goes on circling from where it is
 				else
 					self:_back(one.ball)
@@ -274,6 +279,58 @@ function Lights:Lay(name: string, how: any)
 	pile.wide = how.wide or pile.size * 0.62
 end
 
+function Lights:Ring(name: string, how: any)
+	local ring = self.rings[name]
+	if how then
+		if not ring then
+			ring = { balls = {}, spin = 0 }
+			self.rings[name] = ring
+		end
+		ring.how = how
+	elseif ring then
+		for _, ball in ring.balls do
+			self:_back(ball)
+		end
+		self.rings[name] = nil
+	end
+end
+
+-- A crown of lights over the thing, once around in five seconds. The pale ones breathe: here is room for one more.
+function Lights:_rings(dt: number, eye: Vector3)
+	for _, ring in self.rings do
+		local how = ring.how
+		local own = #how.colours
+		local n = own + how.missing
+		if (how.at - eye).Magnitude > FAR + how.tall * 8 then
+			n = 0
+		end
+		while #ring.balls > n do
+			self:_back(table.remove(ring.balls))
+		end
+		local size = thick(how.tall) * 0.8
+		local crown = how.at + V3(0, how.tall * 0.62, 0)
+		while #ring.balls < n do
+			local ball = self:_take(size, SPARE)
+			if not ball then
+				break
+			end
+			ball.at = crown
+			table.insert(ring.balls, ball)
+		end
+		ring.spin += dt * TAU / 5
+		local wide = clamp((how.wide or how.tall) * 0.3, size * (0.6 + n * 0.32), 40)
+		local pull = 1 - exp(-dt * 7)
+		for i, ball in ring.balls do
+			local a = ring.spin + (i - 1) / n * TAU
+			local at = crown + V3(cos(a) * wide, size * (0.9 + 0.35 * sin(a * 2 + self.clock)), sin(a) * wide)
+			local pale = i > own
+			ball.light:Tint(if pale then nil else how.colours[i] or nil)
+			ball.light:Show(if pale then 0.3 + 0.12 * sin(self.clock * 3) else 1)
+			put(ball, ball.at + (at - ball.at) * pull, size * (if pale then 0.7 else 1))
+		end
+	end
+end
+
 -- What lies about: each breathes a little above its place, one after the other. The nearest pile throws light and glints.
 function Lights:_piles(dt: number, eye: Vector3)
 	local best, near = nil, 90
@@ -322,6 +379,7 @@ function Lights:Step(dt: number)
 		self:_circle(hand, dt, eye)
 	end
 	self:_piles(dt, eye)
+	self:_rings(dt, eye)
 	self.glow:Step(dt)
 end
 
