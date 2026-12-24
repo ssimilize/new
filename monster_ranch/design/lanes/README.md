@@ -4,7 +4,7 @@ The owner, 23 Dec 2026: "go all out you have the whole computer to yourself you 
 all props all effects everything go all out no limits". This page is for every session that builds the game. Your own page is `design/lanes/<lane>.md`.
 Where a lane page says something else about commits, helpers or who may change what, **this page wins**.
 
-Lead: session "Resume interrupted development", id `local_f224f2a0-5494-4a0d-b236-758b1de0b42a` (yard lane `lead`). There is only one lead.
+Lead: session "Monster Ranch lead: all lanes relaunched fresh", id `local_14534148-2b4b-4b9a-8b05-5bcfaa9778ca` (yard lane `lead`, `4ec4065e`). There is only one lead.
 
 ## The game in one breath
 
@@ -12,15 +12,18 @@ Pets have real kilograms, from a 20 kg kitten to a 100 t mountain. They leap ont
 other, steers through stars and rings, picks an egg at the top, dives home with it, hatches it, feeds the stars to the pets, who grow and throw higher.
 Four pillars: weight is the only power; everything ends in the next launch; pets are bodies, not cards; the game is kind (nothing lost, no paid chance, no pressure).
 
-## Since 23 Dec, 13:15Z: fresh sessions
+## Since 24 Dec, 04:00Z: fresh sessions again
 
-The desktop app froze and killed every session of the morning. The owner: "do not start idle session create brief and handoff to finish what they where doing". So:
+The PC stood still on 23 Dec at 19:09Z and was switched off; every session stopped in mid-step. The owner, 24 Dec: "resume development lauch all stalled session fresh and continue go all out". So:
 
-- The sessions of the morning stay asleep for good. Never message or wake one by an id you find on a page; reach the others by lane: `yard msg lane:<lane> "..."` (`yard who` shows them). `worlds-a` is now lane `dreams-b`.
-- Your predecessor's brief is `C:\Users\sim\.claude\handoffs\2026-12-23-1330-mania\<lane>.md`; its whole record lies beside it in `records\<lane>.txt` (its own last summary, every step after it, the board's messages). Look there before you guess.
-- What was not committed at the crash is safe: `git show refs/backup/crash-2026-12-23:monster_ranch/<path>` shows a file as it was then.
+- The stopped sessions stay asleep for good. Never message or wake one by an id you find on a page; reach the others by lane: `python tools/tell.py <lane> "..."` (`--who` lists them). `yard msg lane:...` finds nobody here.
+- Your predecessor's brief is `C:\Users\sim\.claude\handoffs\2026-12-24-0400-mania\<lane>.md`; its whole record lies beside it in `records\<lane>.txt` (its own last summary, every step after it, the board's messages). Look there before you guess.
+- What was not committed at the stop is safe: `git show refs/backup/stop-2026-12-24:monster_ranch/<path>` shows a file as it was then.
+- **Memory is what stops this PC.** On 23 Dec at 19:09Z it stood still for two hours and had to be switched off, with all sessions in it. Since then nothing starts through `tools/slot.py` or a bench without
+  room in memory, however long it waits ("waiting for memory" is no fault; do something light meanwhile). A command that ends with **exit code 75 and "ENDED: this PC had ... left"** was ended to save the PC: no fault of yours,
+  run it again later or in smaller parts. **One heavy program at a time in a lane.** Never start one outside its queue, never several views side by side, no second Studio.
 - **Pictures you open land in your session's record; records of 300 MB froze the app.** Never open a large PNG: `python "C:/Users/sim/Documents/monster ranch/.claude/worktrees/mania/monster_ranch/tools/look.py" a.png [b.png ...]` makes one small JPG of them (`--crop l,t,r,b` for a sharp part), open that. One sheet instead of six pictures.
-- Heavy commands always through their queue (`tools/slot.py`, `atelier.py`): they then run at low priority and wait while memory is short. Anything longer than a minute runs in the background with a log file.
+- Heavy commands always through their queue (`tools/slot.py`, `atelier.py`): they wait while memory is short. Anything longer than a minute runs in the background with a log file.
 - Finish what your predecessor had in its hands first, then the list of your page.
 
 ## Where and how
@@ -37,8 +40,8 @@ The desktop app froze and killed every session of the morning. The owner: "do no
   `design/lanes/requests/<lane>.md` (exact change, why, what you use meanwhile), go on with a stand-in. The lead reads those files.
 - **Commit your own files after every finished step, at least once an hour**: `python tools/commit.py "What changed" <your paths>`. A usage limit can stop all sessions without
   warning; what is not committed is hard to pick up. Never commit something that breaks other people's tests. Never push.
-- No uploads to Roblox, no publishing, no downloads or installs, no paid generation (Meshy, ElevenLabs, Suno, Studio `generate_*`), no messages to anybody outside. Studio belongs
-  to the lead: write what only Studio can show into your report.
+- No uploads to Roblox, no publishing, no downloads or installs, no paid generation (Meshy, ElevenLabs, Suno, Studio `generate_*`), no messages to anybody outside. Studio is one window for all:
+  only with the lease and only when your brief says so (films of pets, the ranch check); otherwise write what only Studio can show into your report.
 - Heavy commands take a slot: `python tools/slot.py test lune run scripts/test -- <your specs> --jobs 3`. `tools/shot.py` queues by itself. Keep one command under about a minute; split
   longer ones. Never run the full check: the lead does.
 - Triangles of a system in two seconds, without a test: `lune run scripts/kit -- --of WorldKaiju [part of a name]` (the system's `Name` in `src/client/init.luau`).
