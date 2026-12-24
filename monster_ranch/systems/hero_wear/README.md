@@ -60,6 +60,7 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Fold` | things folded out of paper: flat panels, creases, a printed back |
 | `Wet` | wet ink that runs over any form, its halo and light |
 | `Jelly` | clear jelly: fluted bells, dark edge, solid lip, lights, bubbles, slices of fruit, bones that come a beat late |
+| `Plush` | stuffed cloth: seams and patches with big stitches, a brushed nap, puckers beside every seam |
 | `Clay` | kneaded forms: thumb prints with lines, rolls, stacked rings, the clock on twos |
 | `Court` | the numbers of the warm-up jacket, how it hangs, its cuff, a star with round points |
 | `Stone` | a ring of stone with chips, cracks and a tally |
@@ -271,14 +272,18 @@ where there is armour or fur, which nobody has tried this way yet.
 | kneedeep | bottom | stillwet | 2 | 1148 | with ink; folded shorts, legs of ink |
 | paperboats | shoes | stillwet | 3 | 256 | with ink; a folded boat for each foot, a paw under the keel |
 | neverdry | hand | stillwet | 4 | 1672 | with ink; a dip pen, the drop at its nib has eyes |
-| fruitinside | top | wobble | 4 | 5366 | with ink; a land's set, sewn from words: a clear fluted jacket over a grape bodice (`Build/Jelly`) |
+| fruitinside | top | wobble | 4 | 5324 | with ink; a land's set, sewn from words: a clear fluted jacket over a grape bodice (`Build/Jelly`) |
 | outofthemould | bottom | wobble | 3 | 4426 | with ink; two clear fluted rings that sag and spring |
-| squelch | shoes | wobble | 3 | 2704 | with ink; clear boots, soles are slices of lemon |
-| justataste | hand | wobble | 4 | 1778 | with ink; a spoon in which a jellyfish sleeps |
+| squelch | shoes | wobble | 3 | 2680 | with ink; clear boots, soles are slices of lemon |
+| justataste | hand | wobble | 4 | 1738 | with ink; a spoon in which a jellyfish sleeps |
 | medals | top | byhand | 4 | 5270 | with ink; a land's set, sewn from words: a breastplate with three thumb prints (`Build/Clay`) |
 | cookiecut | bottom | byhand | 3 | 4444 | with ink; flaps with shapes cut out, legs of rolls |
-| firsttry | shoes | byhand | 3 | 2867 | with ink; five toes, one whole thumb is the sole |
+| firsttry | shoes | byhand | 3 | 2823 | with ink; five toes, one whole thumb is the sole |
 | flatout | hand | byhand | 3 | 782 | with ink; a rolling pin that prints paws |
+| somebodyinside | top | readyornot | 4 | 5448 | with ink; a land's set, sewn from words: a cuddly suit with an open zip and a rabbit in it (`Build/Plush`) |
+| creaking | bottom | readyornot | 3 | 1886 | with ink; stuffed legs, a patch on the knee, one behind |
+| bedhogs | shoes | readyornot | 3 | 2888 | with ink; two pigs that sleep, their ears nod |
+| justincase | hand | readyornot | 3 | 800 | with ink; a safety pin as tall as she is, it snaps |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |

@@ -1,7 +1,7 @@
 -- The outfits of the lands where they are worn: on the back of Big Mama in the meadow, in all four sizes, the real client under one
 -- thumb. Each moment first as the player sees it, then from near by. What cannot be recognised in the first picture may be simpler.
 -- python tools/shot.py hero_wear/ride --strip 6 --size 844x390
-local SETS = { "stillwet", "wobble", "byhand" }
+local SETS = { "stillwet", "readyornot", "wobble" } -- the first release
 
 return function(s)
 	s:Play({

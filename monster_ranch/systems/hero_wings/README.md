@@ -78,7 +78,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | fullywound | Fully Wound | wings | windup | 4 | A golden key as wide as she is stands out of her back, and on each side it drives a wing of three brass wheels |
 | goodwind | Good Wind | wings | free | 2 | Two kites a side on strings that are tied to her back, with tails of bows |
 | greatbow | Tied by Two Kittens | wings | ribbonvow | 4 | One enormous satin bow on her back, tied by two tiny kittens with ears like the points of a star |
-| helpinghands | Helping Hands | wings | byhand | 4 | Two hands of clay, each as long as she is up to the neck |
+| helpinghands | Helping Hands | wings | byhand | 4 | Two hands of white clay, each as long as she is up to the neck |
 | highfive | High Five | wings | free | 3 | Two gloves as large as her head hang in the air beside her |
 | kilnheart | Kiln Heart | wings | free | 4 | A dragon that has a stove inside |
 | lanternwings | Paper Lights | wings | lanternmoth | 4 | Four moth wings built like lantern screens |
@@ -102,6 +102,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | rosewindow | Rose Window | wings | free | 4 | A butterfly of coloured glass in lead |
 | seraph | Six Wings | wings | sixwings | 5 | Two up, two to the sides, two small ones down, white feathers with ends of sky |
 | skimmer | Skimmer | wings | free | 3 | A dragonfly's four long wings of thin glass with a net of veins and a dark spot at each tip |
+| sleepsthrough | Sleeps Through It | wings | readyornot | 4 | A flying squirrel sewn of patches holds on to her back and is asleep |
 | sleepyking | Sleepy King | wings | shadowking | 5 | A cat made of night lies on her back, chin on her head, both paws over her shoulders, a crown that is too small for it |
 | sleeves | Sleeves in the Wind | wings | setpoint | 4 | The sleeves of the jacket round her hips never hang still |
 | slips | Overdue Slips | wings | nightschool | 4 | Three detention slips of thick paper stand in the air behind her, each with the red stamp of a grumpy little face, their lower corners burning with small mint flames |

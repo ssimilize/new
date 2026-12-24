@@ -226,10 +226,12 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hair/tinmop` | Overwound | windup | 2 | 6834 | 1832 | built |
 | `hair/runnyink` | Runny Ink | stillwet | 4 | 8140 | 484 | built, waits for its judge |
 | `hat/newshat` | Yesterday's News | stillwet | 3 | 756 | 224 | built, waits for its judge |
-| `hair/medusacut` | Jellyfish Cut | wobble | 4 | 6794 | 953 | built, waits for its judge |
+| `hair/medusacut` | Jellyfish Cut | wobble | 4 | 6892 | 945 | built, waits for its judge |
 | `hat/emergencypudding` | Emergency Pudding | wobble | 3 | 1974 | 344 | built, waits for its judge |
-| `hair/garlicpress` | Garlic Press | byhand | 3 | 4398 | 700 | built, waits for its judge |
-| `hat/potluck` | Pot Luck | byhand | 3 | 3991 | 430 | built, waits for its judge |
+| `hair/garlicpress` | Garlic Press | byhand | 3 | 4776 | 822 | built, waits for its judge |
+| `hat/potluck` | Pot Luck | byhand | 3 | 3807 | 418 | built, waits for its judge |
+| `hair/knitwit` | Knit Wit | readyornot | 4 | 4994 | 638 | built, waits for its judge |
+| `hat/missingbutton` | The Missing One | readyornot | 2 | 906 | 284 | built, waits for its judge |
 
 ## Not done
 
