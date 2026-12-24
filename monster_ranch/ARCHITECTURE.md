@@ -1,6 +1,6 @@
 # Monster Ranch: architecture and rules
 
-Read this before you write code here. What the game is: `design/PITCH.md` and the bible in
+Read this before you write code here. What the game is: `design/PITCH.md`, `design/wild/DESIGN.md` and the bible in
 `design/fathom/` (`fathom ask "<question>"`). The old game (`../monster-ranch-idle/`) is a reference:
 take proven engine code from it, never its rules, screens or look, and never edit it.
 
