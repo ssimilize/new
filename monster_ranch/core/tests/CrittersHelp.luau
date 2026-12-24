@@ -8,6 +8,7 @@ return function(t)
 		local c = t.ClientHarness.new(h, h:Join(), { noBoot = true })
 		local steps = c:require(c.core.Steps).new()
 		local Critters = c:require(c.core.Critters)
+		c:require(c.core.Critters.Stuffs).Draft = true
 		local kernel = {
 			Steps = steps,
 			Prefs = prefs or { Quality = 3, Motion = true, Effects = true },
@@ -55,17 +56,26 @@ return function(t)
 		end
 		return nil, nil
 	end
+	-- All 36 lines have bodies from the workshop since 24 Dec 2026. The old mesh is what a line without a folder in content/pets
+	-- would wear, so the last line in the list that ever wore this kind loses its folder here, in this client only.
 	function Help.lineOf(c, kind: string): (string, number)
 		local line, form = wears(c, kind)
-		for _, other in { "golem", "bug", "blob", "slug" } do -- nobody is a fox any more: whoever still has an old body does
-			if not line then
-				line, form = wears(c, other)
+		if line then
+			return line, form :: number
+		end
+		local Bodies = c:require(c.core.Critters.Bodies)
+		local pets = c.globals.game:GetService("ReplicatedStorage").Content.pets
+		local rows = t.Content("Lines").List
+		for i = #rows, 1, -1 do
+			local row = rows[i]
+			for old, name in row.names do
+				if Bodies[(string.gsub(string.lower(name), " ", ""))].kind == kind then
+					pets:FindFirstChild(row.id):Destroy()
+					return row.id, old
+				end
 			end
 		end
-		if not line then
-			error("no line of kind " .. kind)
-		end
-		return line, form :: number
+		error("no line of kind " .. kind)
 	end
 	-- The kinds that a line still wears: a kind drops out when its last line has come from the workshop (moth: Frostfly, 24 Dec 2026).
 	function Help.kinds(c): { string }
@@ -74,6 +84,9 @@ return function(t)
 			if wears(c, kind) then
 				table.insert(out, kind)
 			end
+		end
+		if #out == 0 then -- nobody wears an old mesh any more: one of them stands for all
+			table.insert(out, "fox")
 		end
 		return out
 	end

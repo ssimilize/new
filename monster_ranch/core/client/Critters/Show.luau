@@ -36,11 +36,12 @@ end
 local function dressed(critter, form: number): boolean?
 	local meshes, name = critter.world.meshes, Rig.formOf(critter.line, form)
 	local light = critter.level == "light"
-	if light or meshes:Has(name, false) or not Rig.get(name).kit then
-		return if meshes:Get(name, light) then true else nil
+	local dress = critter:Clothe(form)
+	if light or meshes:Has(name, false, dress) or not Rig.get(name).kit then
+		return if meshes:Get(name, light, nil, dress) then true else nil
 	end
-	local small = meshes:Get(name, true) -- asked for first, so that it comes first
-	return if meshes:Get(name, false) then true elseif small then false else nil
+	local small = meshes:Get(name, true, nil, dress) -- asked for first, so that it comes first
+	return if meshes:Get(name, false, nil, dress) then true elseif small then false else nil
 end
 
 function Show.start(critter, form: number, options)

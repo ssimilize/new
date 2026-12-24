@@ -88,6 +88,28 @@ return function(t)
 		end)
 	end)
 
+	describe("Recipes in another stuff", function()
+		it("take every thing: the same shape, dressed by another craft", function()
+			local Recipes = t.Package("Craft.Recipes")
+			local list = Recipes.collect(t.Loader.game:GetService("ReplicatedStorage").Systems)
+			local stuffs = t.Content("Stuffs").List
+			local tried, problems = 0, {}
+			for index = 7, #list, 61 do
+				local entry = Recipes.dressed(list[index], stuffs[index % #stuffs + 1].id)
+				local ok, result = pcall(Recipes.compute, entry)
+				tried += 1
+				if not ok then
+					table.insert(problems, entry.name .. ": " .. tostring(result))
+				else
+					expect(#result.pieces > 0).toBe(true)
+				end
+			end
+			expect(problems).toEqual({})
+			expect(tried > 5).toBe(true)
+			expect(Recipes.dressed(list[1], "cheese") == nil).toBe(true)
+		end)
+	end)
+
 	describe("The server's kit", function()
 		it("bakes everything, what is asked for first, and sends a client only that", function()
 			local server
@@ -253,6 +275,32 @@ return function(t)
 			expect(a.Transparency > 0.2).toBe(true)
 			expect(math.abs(a.Color.R - 0.5) < 0.01).toBe(true)
 			expect(World.Kit:Get("jelly/fx_rock").Parent == nil).toBe(true)
+		end)
+
+		it("makes a thing of another stuff when somebody asks for it", function()
+			local c, World = client()
+			local plain = World.Kit:Put("toon/fx_tree", C(0, 0, 0))
+			local jelly = World.Kit:Put("toon/fx_tree@jelly", C(20, 0, 0))
+			for _ = 1, 90 do
+				c:Advance(1 / 30, 1 / 30)
+			end
+			local function clear(thing): boolean
+				for _, item in thing:GetDescendants() do
+					if item:IsA("MeshPart") and item.Transparency > 0.05 then
+						return true
+					end
+				end
+				return thing:IsA("MeshPart") and thing.Transparency > 0.05
+			end
+			expect(count(jelly, "MeshPart") > 0).toBe(true)
+			expect(clear(jelly)).toBe(true)
+			expect(clear(plain)).toBe(false)
+			expect(World.Kit:Has("toon/fx_tree@plush")).toBe(true)
+			expect(World.Kit:Has("toon/fx_tree@cheese")).toBe(false)
+			for _, name in World.Kit:Names("toon") do
+				expect(string.find(name, "@") == nil).toBe(true)
+			end
+			expect(c:Problems()).toEqual({})
 		end)
 
 		it("lets what stands already take and lose its shadow when the level moves", function()

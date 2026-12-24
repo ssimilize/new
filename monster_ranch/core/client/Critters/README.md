@@ -63,12 +63,26 @@ pet:Evolve(3, { kg = 5200, seconds = 6, show = true, onBurst = function() counte
 
 Curls up, closes into a ball of light, cracks and bursts open. `onBurst` runs on the frame where the new form is seen.
 
-## A fixed size
+## Any size
 
 ```lua
-pet:Resize(1.2)        -- kitten on the flyer's back, whatever she weighs
-pet:Resize(nil, 0.3)   -- grows to her real size for the trick
+Critters.New({ line = "staticat", form = 3, size = 26 })   -- the height in studs, whatever the form
+pet:Resize(96, 0.4)    -- a hill; the same mesh, nothing is loaded
+pet:Resize(nil, 0.3)   -- back to what she weighs
 ```
+
+Form and height are two things: a baby may be 96 studs high and a mega 2. Every height from 2 to 150 is one and the same mesh in
+memory (`CrittersWild.spec`); strides, bounce, voice and dust go with the height by themselves.
+
+## Carrying her, and the ground
+
+```lua
+pet:Drive(speed, turn)          -- every frame, beside pet:Place(cframe): her legs run to the way you make her go; nil ends it
+local walk, run = pet:Speeds()  -- studs a second at the height she has now
+Critters.Floor(function(x, z) return Ground.Height(x, z) end)   -- once: whoever walks stays on it and leans into the slope
+```
+
+`Place` alone leaves her legs still. Where `Floor` answers nil she walks at the height of her goal.
 
 ## Clothes, coats, ranks
 
@@ -80,6 +94,22 @@ pet:Coat("frost")   pet:Rank(6)
 Hats: `party cap flower crown sailor propeller nightcap goggles`. Backs: `wings satchel balloon shell`. New ones are rows of shapes in `Wear.luau`.
 Coats repaint her texture in the game (`Skins.luau`). If the place may not read the texture she keeps her colours, and the
 light, sparks and pieces of the coat are still there; `Critters.World.skins.failed` says why.
+
+## What she is made of
+
+```lua
+local cat = Critters.New({ line = "staticat", form = 3, stuff = "jelly" })   -- an id of content/Stuffs; nil = as she was built
+cat:Stuff("foil")                       -- she keeps the body she has until the new one is made (a second or two)
+cat:Bathe("moon", 1):Then(fn)           -- the same in front of everybody: a liquid rises through her, below it she is new
+Critters.Preload("staticat", 3, "jelly")
+cat:Poke(hero.Position, 1)              -- a finger: jelly trembles, foil sails off, clay keeps the dent for a while; with its sound
+```
+
+`Stuffs/` makes the body on this client out of the plain one: `Form` finds out what is skin, face and seam, `Recipes` has one row for each
+stuff (shape, picture, small pieces, material), `Manner` one row for how it moves. A stuffed body is a template of its own in `Meshes`, shared
+by all who wear it and worn instead of the plain one, so nobody is in memory twice. One is made at a time, the largest on the screen first; what
+nobody waits for any more is not made. A line that the workshop built of that very stuff (Staticat is ink, Jellow jelly ..) keeps its hand-made
+body and only moves that way. Order: her picture, the colours of the coat, the stuff, the coat's light and sparks, Big's gold.
 
 ## Holding things
 
@@ -160,14 +190,35 @@ stood or walked for a second does without the check, which is up to a third of t
 |---|---|---|---|
 | By size on the screen | from 72 pixels (back to light under 50) | below | beyond 420 studs, large ones further |
 | A pet of 3 studs on a PC / on a phone of 568x320 | to 32 / 10 studs | beyond | |
-| Most at once, quality 1 / 2 / 3 | 9 / 15 / 20 | 6 / 10 / 12 | the rest |
+| Most at once in the open world, quality 1 / 2 / 3 | 4 / 8 / 12 | 14 / 22 / 26 | the rest |
+| In the old game | 9 / 15 / 20 | 6 / 10 / 12 | the rest |
 
 Posed every frame from 200 pixels, 30 times a second from 110, 20 from 50, else 10. At most 4 / 8 / 14 of them in one frame, plus those
 over 260 pixels; nobody waits longer than a sixth of a second. `CrittersCrowd.spec` holds this with 20 own pets, 12 neighbours' and six giants.
 
+### What is loaded when (`Limits.luau`)
+
+1. A new pet starts with the **light** copy of her form. Only who is larger than 50 pixels in the next step asks for the full one,
+   and wears the light one until it is there. A herd in the distance never loads a full body.
+2. The full bodies go to the largest on the screen, own pets counting four times. Who falls under 50 pixels goes back to light, who is
+   further than 420 studs (a big one: 140 times her height) shows nothing.
+3. All bodies of the workshop together may weigh 50 / 110 / 160 MB by quality (`Critters.Stats().mb`, computed from triangles and
+   pictures). Above it nobody new gets a full body: she stays light until somebody has gone.
+4. What nobody wears stays for a while: the last 4 / 8 / 10 bodies, the others 20 / 40 / 60 seconds. Above the limit of 3 everything
+   unworn goes after five seconds.
+5. Same line and form = one template, however many stand there and however large. So **families cost, numbers do not**: about
+   7 MB for a full form, 2 MB for a light one. A weak phone has room for 4 full forms and 10 light ones at once: at most about
+   five families in one place. Another stuff of the same form is a template of its own.
+
+6. **The rule of the crowd** (weakest quality, more than 24 bodies in sight): full bodies only for your own, for `role = "close"`
+   (who is fought, held, looked at), for a woken `"hill"` within 200 studs and for the `"ridden"` ones of the three nearest players.
+   A `"tail"` (runs behind somebody else) is not drawn, all others wear the light body, up to 100 of them, and move 15 times a
+   second. Say it in `Critters.New{ role = ... }` or later with `critter:Role(...)`; without a role she is one of the many.
+7. Until her first body is there she sleeps curled up in her family's colour (`Wear.egg`), then uncurls with a small pop.
+
 ## Budget
 
-One step (`Critters.Pose`) for all: 20 full bodies, 12 light ones, the rest hidden, own pets first; posed 60, 30, 15 or 8 times
+One step (`Critters.Pose`) for all; the most bodies at once see above, the rest hidden, own pets first; posed 60, 30, 15 or 8 times
 a second by size on the screen. 32 walking pets write about 105 bones a frame. Nothing here needs a connection of your own.
 Pictures: `python tools/shot.py critters_moves` (also `_lines _sizes _coats _evolve _portraits`, `critters_puppet_life _own _evolve _faces _wear`); painted coats need
 `PET_PICTURES`, see `scripts/runtime/MockPictures.luau`.

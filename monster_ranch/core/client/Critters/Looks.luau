@@ -674,6 +674,12 @@ local function megaSkin(colour: Color3, glow: Color3)
 end
 
 -- Dresses the mesh; called whenever there is a new one.
+-- What a coat does to the colours of a body (Skins.ramp), for Stuffs.
+function Looks.skin(coat: any): any
+	local recipe = RECIPES[coat.look]
+	return recipe and recipe.skin(coat.colour, coat.glow)
+end
+
 function Looks:Paint()
 	local critter = self.critter
 	local mesh = critter.mesh
@@ -689,6 +695,11 @@ function Looks:Paint()
 	local puppet = critter.puppet
 	if not puppet then
 		mesh.TextureID = "rbxassetid://" .. rig.body.texture
+	end
+	if critter.worn then -- made of a stuff: its picture has the colours of the coat already (Stuffs)
+		mesh.Transparency = if critter.hidden then 1 else 0
+		self.clear, self.look = 0, nil
+		return
 	end
 	local coat = self.coat
 	local recipe = coat and RECIPES[coat.look]

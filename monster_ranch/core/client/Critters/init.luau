@@ -1,23 +1,30 @@
 --[[
 	Critters: every pet body in the game, alive at every size. How to use it: README.md in this folder.
 
-	Critters.New{ line, form?, kg?, coat?, rank?, outfit?, detail?, own?, size?, mood?, still?, quiet?, parent? } -> critter
+	Critters.New{ line, form?, kg?, coat?, stuff?, rank?, outfit?, detail?, own?, role?, size?, mood?, still?, quiet?, parent? } -> critter
 		form 1 baby, 2 teen, 3 adult, 4 mega (from kg if left out); coat an id of content/Coats; rank 0 to 9;
 		outfit { scarf = true | Color3, hat, back }; detail "full" or "light" keeps it so; own = false for others' pets;
+		role what she is to the player when it is crowded on a weak phone: "close" (fought, held, looked at), "ridden" (by somebody
+		else), "tail" (runs behind somebody else), "hill" (woken); nil = one of the many;
 		size a fixed height in studs; still = true no ideas of her own; quiet = true no sound, dust or shaking
-	Critters.Portrait(line, form, { turn?, act?, coat?, rank?, outfit?, zoom? }) -> ViewportFrame, critter
+	Critters.Portrait(line, form, { turn?, act?, coat?, stuff?, rank?, outfit?, zoom? }) -> ViewportFrame, critter
 	Critters.Treat(position, seconds?)       something to eat lies here: pets near it look
 	Critters.Watch(key, where?)              somebody flies: every pet near looks up at `where` (a place, a part, or a
 	                                         function that says it) until it is nil again
 	Critters.FromPart(part) -> critter?      whose body a ray hit (the part called Hit)
 	Critters.Near(position, radius) -> { critter }
 	Critters.Thump(position, power)          the ground shakes here: small pets hop (0 to 1)
-	Critters.List() -> { critter }           Critters.Stats() -> { all, full, light, bones, writes, sizes }
-	Critters.Preload(line, form)             fetches a body before it is needed
+	Critters.List() -> { critter }           Critters.Stats() -> { all, full, light, bones, writes, sizes,
+	                                         mb, bodies = memory of the workshop bodies here (computed), how many }
+	Critters.Floor(fn?)                      fn(x, z) -> studs or nil: the ground of the world, everybody who walks stays on it
+	Critters.Preload(line, form, stuff?)     fetches a body before it is needed
 	Critters.Height(kg) -> studs
 
 	critter:Place(cframe)                    where her feet stand, at once (also every frame, to carry her)
 	critter:WalkTo(position, { speed? = studs a second or "run", face? }) -> handle
+	critter:Drive(speed?, turn?)             somebody carries her with Place and says how fast she goes (studs, radians a second):
+	                                         her legs run to it, every frame or when it changes; nil = she stands for herself
+	critter:Speeds() -> walk, run            studs a second for the height she has now
 	critter:Follow(target, distance?)        keeps near a part, critter, position or function
 	critter:Stop()                           stands still and ends sitting, sleeping, dancing
 	critter:Face(target)                     turns on the spot
@@ -29,13 +36,18 @@
 	critter:Doing() -> name?
 	critter:Gulp(size?)                      a mouthful travels from mouth to belly
 	critter:Grow(kg, seconds?)               swells to her new weight; may be called again and again while she eats
-	critter:Resize(studs?, seconds?)         a height whatever her weight; nil = the real one
+	critter:Resize(studs?, seconds?)         any height from 2 to 150 whatever her weight or form, with the same mesh; nil = the real one
 	critter:Evolve(form, { seconds? = 6, kg?, onBurst?, show? }) -> handle      show: with Stage.Moment("evolve")
 	critter:LookAt(target?)                  nil = looks around by herself
 	critter:Mood(name)                       calm happy excited hungry sleepy sad scared proud
 	critter:Squash(amount)                   1 = flat; negative = tall; springs back
+	critter:Role(role?)                      as in New, when it changes
 	critter:Quiet(on)                        no sound, dust or shaking from her for a while
 	critter:Dress(outfit)  critter:Coat(id?)  critter:Rank(number)
+	critter:Stuff(id?)                       what she is made of, an id of content/Stuffs; nil = as she was built. The body she
+	                                         has stays until the new one is made
+	critter:Poke(from?, power? = 1)          a finger from there: she gives way as her stuff does, with its sound
+	critter:Bathe(id, seconds? = 1) -> handle      the same with a bath: from the feet up, in front of everybody
 	critter:Anchor("head"|"back"|"mouth"|"neck"|"feet"|"eyes") -> Attachment that moves with her
 	critter:Attach(instance, anchor, offset?) -> function that lets go
 	critter:Bounds() -> CFrame, size         critter:Destroy()
@@ -43,14 +55,15 @@
 
 	A handle: Done, Cut, Then(fn), Wait(), Stop().
 
-	All pets run in the one step `Critters.Pose`. The nearest 20 have full bodies and 12 more light ones, own pets
-	first; how often a body is posed goes by its size on the screen.
+	All pets run in the one step `Critters.Pose`. The largest on the screen have full bodies, the next light ones, own pets
+	first (Limits.luau says how many and how much memory); how often a body is posed goes by its size on the screen.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Laws = require(ReplicatedStorage.Content.Laws)
+local Release = require(ReplicatedStorage.Content.Release)
 local Bin = require(ReplicatedStorage.Packages.Bin)
 local Pool = require(ReplicatedStorage.Packages.Pool)
 local Rng = require(ReplicatedStorage.Packages.Rng)
@@ -59,16 +72,16 @@ local Critter = require(script.Critter)
 local Pose = require(script.Pose)
 local Picture = require(script.Picture)
 local Rig = require(script.Rig)
+local Limits = require(script.Limits)
 local Skins = require(script.Skins)
 local Shapes = require(script.Shapes)
 local Sparks = require(script.Sparks)
 local Meshes = require(script.Meshes)
+local Stuffs = require(script.Stuffs)
 local Wear = require(script.Wear)
 
 local Critters = {}
 
-local FULL = { 9, 15, 20 } -- by Prefs.Quality
-local LIGHT = { 6, 10, 12 }
 local THIN = { 0.35, 0.7, 1 }
 local FAR = 420 -- studs, for a pet of 3 studs; bigger ones are seen from further away
 local RANK_EVERY = 0.25
@@ -282,10 +295,16 @@ local CUES: { [string]: { any } } = {
 	pet = { "purr", "hearts", 0.6, "head" },
 	bump = { "bump", "stars", 0.5, "mouth" },
 	trick = { "whoosh" },
+	bathe = { "splash", "splash", 1, "feet" },
 }
 -- Which landing and step she makes: "light", "heavy" or "giant".
 local function weight(height: number): string
 	return if height > 14 then "giant" elseif height > 5 then "heavy" else "light"
+end
+
+-- 0 kitten, 1 horse, 2 house, 3 hill (content/Big): which of the four she sounds like.
+local function bodyOf(height: number): number
+	return if height > 50 then 3 elseif height > 15 then 2 elseif height > 4.5 then 1 else 0
 end
 
 function World:_cue(stage, name: string, critter, power: number, show: boolean?)
@@ -297,17 +316,33 @@ function World:_cue(stage, name: string, critter, power: number, show: boolean?)
 	sound.line, sound.kg = critter.line, critter.kg -- what she says herself has her own voice (Stage/Voices.luau)
 	if name == "step" then
 		sound.pitch = 1
-		stage.Sound:Play("step." .. weight(h), sound)
+		if critter.manner then -- a stuff has steps of its own (Stage/Sizes)
+			sound.body, sound.stuff = bodyOf(h), critter.manner.stuff
+			stage.Sound:Play("step", sound)
+		else
+			stage.Sound:Play("step." .. weight(h), sound)
+		end
 		if h > 5 then
 			stage.Fx:Burst("step", at, { size = size * 0.7 })
 			stage.Camera:Shake(0.3 * clamp(h / 34, 0, 1) * power, at)
 		end
+	elseif name == "poke" then
+		-- Until lane sound has a poke of its own it is the touch of a foot, higher.
+		sound.pitch = 1.25
+		sound.body, sound.stuff = bodyOf(h), critter.manner and critter.manner.stuff
+		stage.Sound:Play("step", sound)
 	elseif name == "land" then
 		if show then
 			stage.Moment("land." .. weight(h), at, { size = clamp(h / 12, 0.6, 3) })
 			return
 		end
-		stage.Sound:Play(if h > 5 then "thud" else "land", sound)
+		if critter.manner then
+			sound.pitch = 1
+			sound.body, sound.stuff, sound.force = bodyOf(h), critter.manner.stuff, power
+			stage.Sound:Play("drop", sound)
+		else
+			stage.Sound:Play(if h > 5 then "thud" else "land", sound)
+		end
 		stage.Fx:Burst("land", at, { size = size * (0.45 + 0.35 * power) })
 		if h > 5 then
 			stage.Camera:Shake((0.15 + 0.5 * clamp(h / 34, 0, 1)) * power, at)
@@ -356,6 +391,49 @@ function World:Cue(name: string, critter, power: number, show: boolean?)
 	end
 end
 
+-- The rule of the crowd (design/wild/NUMBERS.md 14.11), where Limits has `crowd` and more bodies than that are in sight: full
+-- bodies only for the own three, for whoever is fought, held or woken near, and for those the three nearest players ride. Who
+-- runs behind somebody else is not drawn. All others wear the light body and move a little more simply.
+local CROWD = 24
+local RIDERS = 3
+local HILL = 200 -- studs; further away a woken hill is one of the many, too
+
+function World:_crowded(list: { any }, limits: any): boolean
+	local seen, ridden = 0, {}
+	for _, critter in list do
+		critter.simple = false
+		if critter.score > 0 then
+			seen += 1
+			if critter.role == "ridden" and not critter.own then
+				table.insert(ridden, critter)
+			end
+		end
+	end
+	-- A few fewer than at the start before it ends, so nobody flickers at the edge.
+	if not limits.crowd or seen <= (if self.crowd then CROWD - 6 else CROWD) then
+		return false
+	end
+	table.sort(ridden, function(a, b)
+		return a.away < b.away
+	end)
+	for i = #ridden, RIDERS + 1, -1 do
+		ridden[i] = nil
+	end
+	for _, critter in list do
+		local role = critter.role
+		if critter.own or critter.portrait or critter.score < 0 then
+			continue
+		elseif role == "tail" then
+			critter.score = -1
+		elseif role == "close" or role == "hill" and critter.away < HILL or table.find(ridden, critter) then
+			critter.score *= 4
+		else
+			critter.simple = true
+		end
+	end
+	return true
+end
+
 -- Who may have a full body, who a light one, and how often each is posed.
 function World:_rank()
 	local camera = Workspace.CurrentCamera
@@ -374,6 +452,7 @@ function World:_rank()
 		local behind = away > size * 2 and to:Dot(look) < -size
 		local pixels = size * focal / max(1, away - size * 0.5)
 		critter.pixels = if behind then pixels * 0.05 else pixels
+		critter.away = away
 		critter.score = if critter.portrait
 			then 1e9
 			elseif away > FAR * max(1, size / 3) then -1
@@ -382,20 +461,34 @@ function World:_rank()
 				then 30
 				else 0)
 	end
+	local limits = self.limits[self.quality]
+	self.crowd = self:_crowded(list, limits)
 	table.sort(list, function(a, b)
 		if a.score == b.score then
 			return a.id < b.id
 		end
 		return a.score > b.score
 	end)
-	local fulls, lights = FULL[self.quality], LIGHT[self.quality]
+	local fulls = if self.crowd then limits.named else limits.full
+	local lights = if self.crowd then limits.crowd else limits.light
+	-- No room for one more full body: whoever wears a light one keeps it until somebody has gone.
+	local packed = self.meshes:Weight() > limits.mb
 	for _, critter in list do
 		local level = critter.detail
 		if critter.portrait then
 			level = "full"
 		elseif critter.score < 0 then
 			level = "off"
-		elseif level == "light" or (fulls <= 0 and level ~= "full") then
+		elseif
+			level == "light"
+			or critter.simple and level ~= "full"
+			or level ~= "full"
+				and (fulls <= 0 or packed and critter.puppet and not self.meshes:Has(
+					critter.name,
+					false,
+					critter.dress
+				))
+		then
 			level = if lights > 0 then "light" else "off"
 			lights -= 1
 		elseif critter.level == "light" and critter.pixels < 45 and level ~= "full" then
@@ -404,7 +497,7 @@ function World:_rank()
 		elseif
 			critter.puppet
 			and level ~= "full"
-			and critter.pixels < (if critter.level == "light" then 72 else 50)
+			and critter.pixels < (if critter.level == "light" and critter.ranked then 72 else 50)
 		then
 			level = "light" -- in the place of a full one when all light ones are given away
 			if lights > 0 then
@@ -418,6 +511,7 @@ function World:_rank()
 			level = "full"
 			fulls -= 1
 		end
+		critter.ranked = true
 		if critter.level ~= level then
 			critter:_level(level)
 		end
@@ -433,13 +527,16 @@ function World:_rank()
 			and critter.form < 4
 			and level == "full"
 			and not critter.portrait
+			and not packed
 		then
 			-- She will need her next body soon: it is fetched while she still eats.
 			if Laws.form(critter.kg * SOON) > critter.form then
-				self.meshes:Get(Rig.formOf(critter.line, critter.form + 1), false)
+				local form = critter.form + 1
+				self.meshes:Get(Rig.formOf(critter.line, form), false, nil, critter:Clothe(form))
 			end
 		end
 		if critter.puppet then
+			local drawn = critter.manner and critter.manner.every or 0 -- pictures made by hand
 			critter.every = if pixels >= 200
 				then 0
 				elseif pixels >= 110 then 1 / 30
@@ -448,6 +545,7 @@ function World:_rank()
 			if critter.every < 1 / 20 and critter:Doing() == "sleep" then
 				critter.every = 1 / 20 -- breathing is slow
 			end
+			critter.every = max(critter.every, drawn, if critter.simple then 1 / 15 else 0)
 		end
 		if critter.portrait then
 			critter.every = 1 / 30
@@ -475,7 +573,7 @@ function World:_step(dt: number)
 	self.tidyIn = (self.tidyIn or 10) - dt
 	if self.tidyIn <= 0 then
 		self.tidyIn = 10
-		self.meshes:Tidy(self.list)
+		self.meshes:Tidy(self.list, self.limits[quality])
 	end
 	self.rankIn -= dt
 	if self.rankIn <= 0 then
@@ -505,7 +603,7 @@ function World:_step(dt: number)
 			critter.since += dt
 			local due = critter.now or critter.since >= critter.every
 			if due and critter.puppet and not critter.portrait and not critter.show then
-				if left <= 0 and critter.pixels < LARGE then
+				if left <= 0 and critter.pixels < LARGE and not critter.fresh then
 					due = false
 				end
 				left -= if due then 1 else 0
@@ -519,6 +617,9 @@ function World:_step(dt: number)
 			if critter.moved then
 				critter.moved = false
 				local place = critter.place
+				if critter.stood and critter.manner and critter.manner.every and not critter.driven then
+					place = critter.stood -- a figure moved by hand goes from picture to picture with all of her
+				end
 				local own, locals = critter.parts, critter.locals
 				if critter.portrait then
 					for n = 1, critter.count do
@@ -580,6 +681,7 @@ function Critters.Attach(kernel)
 		bin = bin,
 		folder = folder,
 		meshes = Meshes.new(),
+		limits = Limits[Release.Set] or Limits.wild,
 		skins = Skins.new(),
 		sparks = Sparks.new(folder),
 		rng = Rng.new(Rng.seed("critters")),
@@ -675,6 +777,7 @@ function Critters.Portrait(line: string, form: number, options)
 		line = line,
 		form = form,
 		coat = options.coat,
+		stuff = options.stuff,
 		rank = options.rank,
 		outfit = options.outfit,
 		size = 4,
@@ -723,6 +826,12 @@ function Critters.Watch(key: any, where: any?)
 	world.flyers[key] = where
 end
 
+function Critters.Floor(fn: ((number, number) -> number?)?)
+	if world then
+		world.floor = fn
+	end
+end
+
 function Critters.FromPart(part: Instance?)
 	return world and part and world.byPart[part]
 end
@@ -747,9 +856,10 @@ function Critters.List()
 	return if world then table.clone(world.list) else {}
 end
 
-function Critters.Preload(line: string, form: number)
+function Critters.Preload(line: string, form: number, stuff: string?)
 	if world then
-		world.meshes:Get(Rig.formOf(line, form), false)
+		local name = Rig.formOf(line, form)
+		world.meshes:Get(name, false, nil, if Rig.get(name).kit then Stuffs.dress(line, stuff) else nil)
 	end
 end
 
@@ -764,6 +874,10 @@ function Critters.Stats()
 		stats[critter.level] += 1
 	end
 	stats.writes, stats.sizes, stats.bones = Pose.count()
+	stats.mb, stats.bodies = 0, 0
+	if world then
+		stats.mb, stats.bodies = world.meshes:Weight()
+	end
 	return stats
 end
 

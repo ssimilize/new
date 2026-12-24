@@ -5,6 +5,7 @@
 
 		Recipes.collect(ReplicatedStorage.Systems) -> list, problems      every system's module or folder `Kit`
 		    list = { { name, world, make, landmark, order } } in the order they are baked
+		Recipes.dressed(entry, stuff) -> entry | nil      the same thing made of another stuff (an id of content/Stuffs), "toon/barn@jelly"
 		Recipes.compute(entry) -> { name, landmark, pieces, plain, triangles }
 		    pieces = { { mesh = numbers for an EditableMesh, material, transparency, reflectance, light, blink, tile } }
 		    plain = { { kind, cframe-ready numbers, size, colour, material, ... } } at most Recipes.PLAIN
@@ -21,6 +22,7 @@ local Content = Packages.Parent.Content
 local Craft = require(script.Parent)
 local Rng = require(Packages.Rng)
 local Shape = require(Packages.Shape)
+local Stuffs = require(Content.Stuffs)
 local Worlds = require(Content.Worlds)
 
 type Any = any
@@ -116,6 +118,22 @@ function Recipes.collect(systems: Any): ({ Any }, { string })
 	return list, problems
 end
 
+function Recipes.dressed(entry: Any, stuff: string): Any
+	local row = Stuffs.ById[stuff]
+	if not row then
+		return nil
+	end
+	return {
+		name = entry.name .. "@" .. stuff,
+		system = entry.system,
+		world = entry.world,
+		make = entry.make,
+		landmark = entry.landmark,
+		order = entry.order,
+		craft = row.land,
+	}
+end
+
 local function kitchen(entry: Any): Any
 	local world: Any = Worlds.ById[entry.world] or Worlds.ById.toon
 	local colours = {}
@@ -124,11 +142,11 @@ local function kitchen(entry: Any): Any
 	end
 	return {
 		Shape = Shape,
-		Craft = Craft,
+		Craft = if entry.craft then Craft.as(entry.craft) else Craft,
 		name = entry.name,
 		world = world,
 		colours = colours,
-		random = Rng.new(Rng.hash(entry.name)), -- the same on every server and in every test
+		random = Rng.new(Rng.hash((string.gsub(entry.name, "@.*$", "")))), -- the same on every server and in every test
 	}
 end
 
@@ -143,8 +161,21 @@ local function airy(part: Any): boolean
 		and part.area < 0.42 * 2 * (x * y + y * z + x * z)
 end
 
+local function plainly(entry: Any): Any
+	local own = table.clone(entry)
+	own.craft = nil
+	return own
+end
+
 function Recipes.compute(entry: Any): Any
-	local pieces = entry.make(kitchen(entry))
+	local pieces
+	if entry.craft then
+		-- A few recipes reach into the pieces their own craft gives; those cannot be made of anything else and stay what they are.
+		local ok, made = pcall(entry.make, kitchen(entry))
+		pieces = if ok then made else entry.make(kitchen(plainly(entry)))
+	else
+		pieces = entry.make(kitchen(entry))
+	end
 	if type(pieces) == "table" and pieces.shape then
 		pieces = { pieces }
 	end

@@ -8,6 +8,7 @@
 		      shadow   default: only things bigger than SHADOW studs, smaller ones too where the level is high
 		    A MeshPart, or a Model for several pieces: move it with PivotTo, its pivot is the origin of the recipe.
 		    A thing that is not here yet comes as a Model that shows its plain version first and changes by itself.
+		    name .. "@jelly": the same thing made of that stuff (content/Stuffs), baked here when somebody first wants it.
 		Kit:Get(name) -> instance             the same, not placed and without a parent
 		Kit:Drop(instance)                    gives it back; the next Put of that name uses it again
 		Kit:Soon({ world })                   these are next, the nearest first: Stack says it. Loads them ahead
@@ -203,8 +204,21 @@ function Kit:_all(): Any
 	return self._entries
 end
 
+-- "toon/barn@jelly": nobody has it lying ready, it is made here out of the recipe of toon/barn.
+function Kit:_dressed(name: string): Any
+	local plain, stuff = string.match(tostring(name), "^([^@]+)@(%a+)$")
+	local from = plain and self:_all()[plain]
+	local entry = from and Recipes.dressed(from, stuff)
+	if entry then
+		entry.open, entry.used, entry.single, entry.never = {}, -math.huge, true, true
+		self._entries[name] = entry
+		table.insert(self._order, name)
+	end
+	return entry
+end
+
 function Kit:_entry(name: string): Any
-	local entry = self:_all()[name]
+	local entry = self:_all()[name] or self:_dressed(name)
 	if not entry then
 		error(string.format("there is no recipe %q in any systems/<id>/src/shared/Kit", tostring(name)), 3)
 	end
@@ -941,13 +955,13 @@ function Kit:Watch(instance: Any, fn: (gone: boolean?) -> ()): () -> ()
 end
 
 function Kit:Has(name: string): boolean
-	return self:_all()[name] ~= nil
+	return self:_all()[name] ~= nil or self:_dressed(name) ~= nil
 end
 
 function Kit:Names(world: string?): { string }
 	local entries, out = self:_all(), {}
 	for _, name in self._order do
-		if not world or entries[name].world == world then
+		if (not world or entries[name].world == world) and not entries[name].craft then
 			table.insert(out, name)
 		end
 	end

@@ -6,7 +6,8 @@
 
 		Puppet.rig(line, form) -> rig?          the numbers other files ask a rig for (see Rig), with `kit`
 		Puppet.new(critter) -> puppet
-		puppet:Wear(template)                   puts the parts on (Shapes)       puppet:Strip()   takes them off
+		puppet:Wear(template, next?)            puts the parts on (Shapes)       puppet:Strip()   takes them off
+		puppet:Cut(level)                       two bodies in slices at once (Stuffs/Bath): `next` up to there, the other above
 		puppet:Look(point?)                     world space; nil = straight ahead
 		puppet:Step(dt)                         after Critter has set b.sq; moves the bones and fills b.at for the anchors
 		puppet:Put()                            hands every part to critter:_put
@@ -203,6 +204,9 @@ function Puppet:_mark(name: string, clip: string)
 			return -- she only turns on the spot
 		end
 		critter.world:Cue("step", critter, 0.35 + 0.4 * critter.body.run)
+		if critter.manner then
+			critter.manner:Step(0.6 + 0.6 * critter.body.run)
+		end
 	elseif self.own and self.own.name == clip then
 		if name == "land" then
 			critter.world:Cue("land", critter, 0.4)
@@ -489,12 +493,22 @@ function Puppet:Step(dt: number)
 		b.scale, b.kWritten, b.resized = scale, k, true
 	end
 
+	-- What she is made of has a say (Stuffs/Manner): her upper half comes after her, she hangs over the ground.
+	local manner = critter.manner
 	local back = home:Inverse()
+	if manner and manner.lift ~= 0 then
+		back = cf3(0, manner.lift, 0) * back
+	end
 	self.back = back
+	local sway = manner and manner.sway or ZERO
+	self.sway = if sway:Dot(sway) > 1e-7 then sway else nil
 	local M = solver.M
 	local core, names, all = b.rig.core, b.rig.names, b.at
 	for i = 1, #core do
 		local cf = back * M[names[core[i]]]
+		if self.sway then
+			cf = self:_bend(cf)
+		end
 		all[core[i]] = cf.Rotation + cf.Position * scale
 	end
 	self:_write(back, scale, k, face)
@@ -555,8 +569,32 @@ local function own(rig: any, name: string): any
 	}
 end
 
-function Puppet:Wear(template: any)
+function Puppet:Wear(template: any, next: any?)
 	self:Strip()
+	self:_wear(template, false)
+	if next then
+		self:_wear(next, true)
+	end
+	self.main = self.parts[1].part
+	self.critter.body.resized = true
+	if self.critter.hidden then
+		self:Hide(true)
+	end
+	return self.main
+end
+
+function Puppet:Cut(level: number)
+	for _, one in self.parts do
+		one.out = (one.band <= level) ~= one.next
+		self:_show(one)
+	end
+end
+
+function Puppet:_show(one: any)
+	one.part.Transparency = if self.hidden or one.hidden or one.out then 1 else one.clear
+end
+
+function Puppet:_wear(template: any, next: boolean)
 	local critter = self.critter
 	local rig = critter.rig
 	local bones, k = rig.kit.data.bones, critter.body.k
@@ -572,6 +610,8 @@ function Puppet:Wear(template: any)
 			name = one.name,
 			hidden = false,
 			clear = one.clear or 0, -- glass stays glass, also after she was hidden
+			band = one.band or 1,
+			next = next,
 		}
 		if one.rigid then
 			mine.stiff = STIFF[one.name] or own(rig.kit.data, one.name) or { bone = "root" }
@@ -635,12 +675,6 @@ function Puppet:Wear(template: any)
 		self.mine[part] = true
 		self.parts[#self.parts + 1] = mine
 	end
-	self.main = self.parts[1].part
-	critter.body.resized = true
-	if critter.hidden then
-		self:Hide(true)
-	end
-	return self.main
 end
 
 function Puppet:Strip()
@@ -665,7 +699,9 @@ end
 function Puppet:Hide(hidden: boolean, clear: number?)
 	self.hidden = hidden
 	for _, one in self.parts do
-		one.part.Transparency = if hidden or one.hidden
+		one.part.Transparency = if hidden
+				or one.hidden
+				or one.out
 			then 1
 			elseif one.name == "skin" then clear or 0
 			else one.clear
@@ -688,6 +724,13 @@ function Puppet:_drawing(name: string, side: string): string
 	return (INSTEAD[name] or "open") .. side
 end
 
+-- Leans further the higher up it is, and turns with that.
+function Puppet:_bend(cf: CFrame): CFrame
+	local sway, p = self.sway, cf.Position
+	local up = clamp(p.Y, 0, 1.3)
+	return CFrame.Angles(2 * up * sway.Z, 0, -2 * up * sway.X) * cf.Rotation + (p + sway * (up * up))
+end
+
 function Puppet:_write(back: CFrame, scale: Vector3, k: number, face)
 	local kB = self.kB
 	if not kB then
@@ -697,8 +740,12 @@ function Puppet:_write(back: CFrame, scale: Vector3, k: number, face)
 	local studs = scale * k
 	local near = (k * 0.0008) ^ 2
 	local written = 0
+	local sway = self.sway
 	for _, one in self.bones do
 		local m = back * M[one.name]
+		if sway then
+			m = self:_bend(m)
+		end
 		local p = (m.Position - one.mid) * studs - one.rest
 		local dp = p - one.p
 		local moved = dp:Dot(dp) > near
@@ -724,7 +771,11 @@ function Puppet:_write(back: CFrame, scale: Vector3, k: number, face)
 		local seen = one.name == left or one.name == right or one.name == mouth
 		if one.keeper then
 			if seen then
-				local from, to = back * M[one.keeper], back * M[one.on] * one.lies
+				local from, to = back * M[one.keeper], back * M[one.on]
+				if sway then
+					from, to = self:_bend(from), self:_bend(to)
+				end
+				to *= one.lies
 				local turned = from.Rotation:Inverse()
 				one.bone.Transform = turned * to.Rotation
 					+ (turned * ((to.Position - from.Position) * studs) - one.off * kB)
@@ -772,7 +823,7 @@ function Puppet:Put()
 		local hidden = size <= 0
 		if hidden ~= one.hidden then
 			one.hidden = hidden
-			one.part.Transparency = if hidden or self.hidden then 1 else one.clear
+			self:_show(one)
 		end
 		if not hidden then
 			if abs(size - one.scaled) > 0.012 or b.resized then
@@ -781,6 +832,9 @@ function Puppet:Put()
 				Pose.Sizes += 1
 			end
 			local m = back * (M[one.stiff.bone] or M.root)
+			if self.sway then
+				m = self:_bend(m)
+			end
 			critter:_put(
 				one.part,
 				if gone

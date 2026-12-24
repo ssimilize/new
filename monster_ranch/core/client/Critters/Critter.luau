@@ -25,6 +25,7 @@ local Pose = require(script.Parent.Pose)
 local Puppet = require(script.Parent.Puppet)
 local Rig = require(script.Parent.Rig)
 local Show = require(script.Parent.Show)
+local Stuffs = require(script.Parent.Stuffs)
 local Wear = require(script.Parent.Wear)
 
 local Critter = {}
@@ -77,6 +78,7 @@ function Critter.new(world, options)
 		form = form,
 		kg = kg,
 		own = options.own ~= false,
+		role = options.role, -- "close", "ridden", "tail", "hill": who counts in a crowd (World:_crowded)
 		detail = options.detail, -- "full" or "light" keeps it that way
 		still = options.still == true, -- no ideas of her own
 		quiet = options.quiet == true, -- no sound, dust or shaking ground
@@ -158,12 +160,15 @@ function Critter.new(world, options)
 	self.looks = Looks.new(self)
 	self.wear = Wear.new(self)
 	self.coat = options.coat and Coats.ById[options.coat]
+	self.stuff = options.stuff
+	self.dress = self:Clothe(self.form)
 	self.rank = options.rank or 0
 	self.outfit = options.outfit or {}
 	self.looks:Coat(self.coat)
 	self.wear:Dress()
 	self.model.Parent = options.parent or world.folder
-	self:_level(options.detail or "full")
+	-- A body from the workshop begins with its small copy: the step ranks her at once, and most of a herd never need the other.
+	self:_level(options.detail or (if self.puppet and not self.portrait then "light" else "full"))
 	if options.mood then
 		self:Mood(options.mood)
 	end
@@ -201,12 +206,29 @@ function Critter:_wearForm(form: number)
 		self.puppet:Destroy()
 		self.puppet = nil
 	end
+	self.dress = self:Clothe(form)
 	if rig.kit then
 		self.puppet = Puppet.new(self)
 		self.walkSpeed, self.runSpeed = rig.speeds[1], rig.speeds[2]
 	else
 		self.walkSpeed, self.runSpeed = Moves.speeds(rig)
 	end
+end
+
+-- What Meshes makes her body of in this form (Stuffs): nil = as she was built. The old bodies know no stuff yet.
+function Critter:Clothe(form: number, stuff: string?): any
+	stuff = stuff or self.stuff
+	return if stuff and Rig.get(Rig.formOf(self.line, form)).kit
+		then Stuffs.dress(self.line, stuff, self.coat)
+		else nil
+end
+
+-- Whether she still waits for this body: Meshes makes none that nobody wants any more.
+function Critter:Wants(key: string): boolean
+	local Meshes = self.world.meshes
+	return Meshes.key(self.name, false, self.dress) == key
+		or Meshes.key(self.name, true, self.dress) == key
+		or self.bath ~= nil and self.bath.wants[key] ~= nil
 end
 
 function Critter:_wanted(): number
@@ -218,7 +240,7 @@ function Critter:_scale()
 	self.body.k = h * self.rig.scale / self.rig.tall
 	-- Big is slow: everything that swings or steps goes with the root of the height, like real legs do.
 	local pace = clamp(sqrt(3 / max(self.height, 0.1)), 0.26, 1.35)
-	self.pace = pace * (if self.form == 4 then 0.85 else 1)
+	self.pace = pace * (if self.form == 4 then 0.85 else 1) * (if self.manner then self.manner.pace else 1)
 	self.body.pace = self.pace
 end
 
@@ -227,6 +249,9 @@ function Critter:Destroy()
 		return
 	end
 	self.gone = true
+	if self.bath then
+		self.bath:Destroy(true)
+	end
 	for _, act in self.acts do
 		act.handle:_finish(true)
 	end
@@ -244,6 +269,7 @@ function Critter:Destroy()
 	end
 	self:_openEyes()
 	self.world:Forget(self)
+	self.world.meshes:Forget(self)
 	self.model:Destroy()
 	table.clear(self.parts)
 	table.clear(self.held)
@@ -291,11 +317,11 @@ function Critter:_drop()
 end
 
 function Critter:_fetch()
-	local name, light = self.name, self.level == "light"
+	local name, light, dress = self.name, self.level == "light", self.dress
 	local meshes = self.world.meshes
 	-- standIn: the light copy, shown near until the full one is there.
 	local function put(template, standIn: boolean?)
-		if self.gone or self.name ~= name or self.level == "off" then
+		if self.gone or self.name ~= name or self.dress ~= dress or self.level == "off" then
 			return
 		end
 		if not standIn and (self.level == "light") ~= light then
@@ -303,12 +329,14 @@ function Critter:_fetch()
 		end
 		local copy = light or standIn == true
 		if self.mesh then
-			if standIn or not self.puppet or self.light == copy then
+			if standIn or not self.puppet or self.light == copy and self.worn == dress then
 				return
 			end
 			self:_drop()
 		end
 		self.light = copy
+		self.worn = dress
+		self:_behave(dress and template)
 		local b, puppet = self.body, self.puppet
 		local mesh, bones
 		if puppet then
@@ -324,7 +352,7 @@ function Critter:_fetch()
 			b.lastR[i], b.lastE[i] = ZERO, ZERO
 		end
 		b.resized = true
-		self.fresh = true
+		self.fresh, self.now = true, true -- as it was built all her eyes and mouths lie on her face: posed before anybody sees it
 		self.looks:Paint()
 		if self.egg then
 			self.egg:Destroy()
@@ -338,18 +366,18 @@ function Critter:_fetch()
 			mesh.Parent = self.model
 		end
 	end
-	if self.puppet and self.mesh and self.light == light then
+	if self.puppet and self.mesh and self.light == light and self.worn == dress then
 		return
 	end
-	if self.puppet and not light and not self.mesh and not meshes:Has(name, false) then
+	if self.puppet and not light and not self.mesh and not meshes:Has(name, false, dress) then
 		local small = meshes:Get(name, true, function(template)
 			put(template, true)
-		end)
+		end, dress, self)
 		if small then
 			put(small, true)
 		end
 	end
-	local template = meshes:Get(name, light, put)
+	local template = meshes:Get(name, light, put, dress, self)
 	if template then
 		put(template)
 	elseif not self.egg and not self.mesh then
@@ -428,10 +456,51 @@ function Critter:_calm()
 	end
 end
 
+-- How fast she walks and runs with the height she has now, studs a second: it grows with the root of the height.
+function Critter:Speeds(): (number, number)
+	local root = sqrt(3 * self.height)
+	return self.walkSpeed * root, self.runSpeed * root
+end
+
+-- Somebody else moves her (Place, every frame) and says how fast she goes, so that her legs belong to the way she makes.
+function Critter:Drive(speed: number?, turn: number?)
+	if speed then
+		if not self.driven then
+			self.follow, self.facing = nil, nil
+			self:_endWalk(true)
+			self.driven = {}
+		end
+		if speed > 0.05 then
+			self:_calm()
+		end
+		self.driven.speed, self.driven.turn = max(speed, 0), turn or 0
+	elseif self.driven then
+		self.driven = nil
+		self.speed, self.turn = 0, 0
+	end
+	return self
+end
+
+-- On the ground of the world (Critters.Floor), a little along its slope; without one at the height she was given.
+function Critter:_stand(x: number, y: number, z: number, yaw: number, dt: number): CFrame
+	local floor = self.world.floor
+	local on = floor and floor(x, z)
+	if not on then
+		self.slope = 0
+		return cf3(x, y, z) * CFrame.Angles(0, yaw, 0)
+	end
+	local reach = 0.4 * self.height
+	local sx, sz = -sin(yaw) * reach, -cos(yaw) * reach
+	local ahead, behind = floor(x + sx, z + sz) or on, floor(x - sx, z - sz) or on
+	local slope = clamp(atan2(ahead - behind, 2 * reach) * 0.8, -0.45, 0.45)
+	local was = self.slope or slope
+	self.slope = was + (slope - was) * (1 - exp(-dt * 8 * self.pace))
+	return cf3(x, on, z) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(self.slope, 0, 0)
+end
+
 function Critter:_walk(dt: number)
 	local place, h = self.place, self.height
-	local root = sqrt(3 * h) -- speed grows with the root of the height
-	local slow, fast = self.walkSpeed * root, self.runSpeed * root
+	local slow, fast = self:Speeds()
 	local follow = self.follow
 	local goal = self.goal
 	if follow then
@@ -461,7 +530,7 @@ function Critter:_walk(dt: number)
 		aim = v3(d.X, 0, d.Z)
 		dist = aim.Magnitude
 		if dist < 0.01 * h + 0.005 then
-			self.place = cf3(goal.at) * CFrame.Angles(0, yaw, 0)
+			self.place = self:_stand(goal.at.X, goal.at.Y, goal.at.Z, yaw, dt)
 			self.moved = true
 			self.speed = 0
 			if goal.face then
@@ -508,10 +577,14 @@ function Critter:_walk(dt: number)
 			local way = (v3(-sin(yaw), 0, -cos(yaw)):Lerp(aim / dist, near)).Unit
 			position += way * step + v3(0, (goal.at.Y - position.Y) * min(1, step / dist), 0)
 		end
-		self.place = cf3(position) * CFrame.Angles(0, yaw, 0)
+		self.place = self:_stand(position.X, position.Y, position.Z, yaw, dt)
 		self.moved = true
 	end
+	self:_tread(dt, step, slow, fast)
+end
 
+-- The legs for a way of `step` studs in this frame.
+function Critter:_tread(dt: number, step: number, slow: number, fast: number)
 	-- The step belongs to the way she makes, not to time: that is what keeps the feet where they stand.
 	local b = self.body
 	b.run = clamp((self.speed - slow) / max(0.01, fast - slow), 0, 1)
@@ -744,6 +817,14 @@ function Critter:Gulp(size: number?, still: boolean?)
 	return self
 end
 
+function Critter:Role(role: string?)
+	if self.role ~= role then
+		self.role = role
+		self.world.rankIn = 0
+	end
+	return self
+end
+
 -- Positive presses her flat, negative pulls her tall; she springs back by herself.
 -- No sound, no dust, no shaking ground from her while somebody else tells the story.
 function Critter:Quiet(on: boolean)
@@ -751,8 +832,30 @@ function Critter:Quiet(on: boolean)
 end
 
 function Critter:Squash(amount: number)
-	self.squashV -= amount * 3 * self.pace * TAU * 1.95
+	if self.manner then
+		self.manner:Squash(amount)
+	else
+		self.squashV -= amount * 3 * self.pace * TAU * 1.95
+	end
 	self.now = true
+	return self
+end
+
+-- A finger: she gives way as what she is made of does, and it sounds like that. from: whose finger, world space.
+function Critter:Poke(from: Vector3?, power: number?)
+	local much = clamp(power or 1, 0.1, 2)
+	local way = self.place.LookVector
+	if from then
+		local away = (self.place.Position - from) * v3(1, 0, 1)
+		way = if away.Magnitude > 0.01 then away.Unit else way
+	end
+	if self.manner then
+		self.manner:Poke(way, much)
+	else
+		self:Squash(0.12 * much)
+	end
+	self.now = true
+	self.world:Cue("poke", self, 0.5 * much)
 	return self
 end
 
@@ -876,9 +979,58 @@ function Critter:Coat(id: string?)
 	self.coat = id and Coats.ById[id]
 	self.looks:Coat(self.coat)
 	self.looks:Level(self.level)
+	self:_redress()
 	self.looks:Paint()
 	self.now = true
 	return self
+end
+
+-- What she is made of, an id of content/Stuffs; nil = as she was built. She keeps the body she has until the new one is there.
+function Critter:Stuff(id: string?)
+	self.stuff = id
+	self:_redress()
+	return self
+end
+
+-- The same in one second, from the feet up, in front of everybody. -> handle: Done when she is dry
+function Critter:Bathe(id: string, seconds: number?)
+	if self.bath then
+		self.bath:Destroy(true)
+	end
+	if not self.puppet or self.level ~= "full" or not self.mesh or self.show then
+		self:Stuff(id)
+		local handle = Handle.new()
+		handle:_finish(false)
+		return handle
+	end
+	self.bath = Stuffs.Bath.new(self, id, seconds)
+	return self.bath.handle
+end
+
+function Critter:_redress()
+	local dress = self:Clothe(self.form)
+	if dress ~= self.dress then
+		self.dress = dress
+		if self.level ~= "off" then
+			self:_fetch()
+		end
+	elseif self.mesh and self.worn == dress then
+		self:_behave(self.manner and self.manner.template)
+	end
+end
+
+-- She moves like what she is made of from the moment she wears it. template: a body made here, whose pictures may change.
+function Critter:_behave(template: any)
+	local stuff = if self.puppet then self.stuff else nil
+	local manner = self.manner
+	if (manner and manner.stuff) ~= stuff then
+		manner = stuff and Stuffs.Manner.new(self, stuff)
+		self.manner = manner
+		self:_scale()
+	end
+	if manner then
+		manner.template, manner.frame = template, 1
+	end
 end
 
 function Critter:Rank(rank: number)
@@ -916,12 +1068,19 @@ function Critter:_move(dt: number)
 		self:_scale()
 		self.moved = true
 	end
+	if self.bath then
+		self.bath:Step(dt)
+	end
 	if self.spin then -- a portrait on its turntable
 		self.place *= CFrame.Angles(0, self.spin * dt, 0)
 		self.moved = true
 	end
 	if not leaping then
-		if self.goal or self.follow or self.facing or self.speed > 0 or self.turn ~= 0 then
+		local driven = self.driven
+		if driven then
+			self.speed, self.turn = driven.speed, driven.turn
+			self:_tread(dt, self.speed * dt, self:Speeds())
+		elseif self.goal or self.follow or self.facing or self.speed > 0 or self.turn ~= 0 then
 			self:_walk(dt)
 		else
 			self.gait = 0
@@ -953,7 +1112,14 @@ function Critter:_look(dt: number, weight: number)
 		local d = self.place:PointToObjectSpace(at) - v3(0, self.height * 0.72, -self.rig.size.Z * b.k * 0.3)
 		yaw = atan2(-d.X, -d.Z)
 		pitch = atan2(d.Y, sqrt(d.X * d.X + d.Z * d.Z) + 0.3 * self.height)
-		if abs(yaw) > 1.75 and self.looking and self.gait == 0 and #self.acts == 0 and not self.still then
+		if
+			abs(yaw) > 1.75
+			and self.looking
+			and not self.driven
+			and self.gait == 0
+			and #self.acts == 0
+			and not self.still
+		then
 			self.facing = yawOf(self.place) + yaw * 0.7
 		elseif abs(yaw) > 2.2 then
 			yaw, away = 0, true
@@ -1094,8 +1260,13 @@ function Critter:_pose(dt: number)
 	end
 
 	-- The one spring of the whole body.
-	self.squashX, self.squashV =
-		Spring.solve(self.squashX, self.squashV, 0, 3 * pace, 0.27 + 0.1 * (1 - min(1, pace)), dt)
+	if self.manner then
+		self.manner:Pose(dt)
+		self.stood = self.place
+	else
+		self.squashX, self.squashV =
+			Spring.solve(self.squashX, self.squashV, 0, 3 * pace, 0.27 + 0.1 * (1 - min(1, pace)), dt)
+	end
 	b.sq += self.squashX
 	self:_forces(dt)
 	b.rr += v3(clamp(b.force.Z * 0.09, -0.16, 0.16), 0, clamp(self.turn * 0.05 * (self.gait or 0), -0.2, 0.2))
@@ -1184,6 +1355,9 @@ function Critter:_dressed(dt: number)
 	end
 	self.wear:Step(dt)
 	self.looks:Step(dt)
+	if self.bath then
+		self.bath:Put()
+	end
 	self.moved = true
 end
 

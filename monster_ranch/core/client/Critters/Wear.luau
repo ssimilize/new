@@ -1,6 +1,6 @@
 --[[
 	Wear: what a pet has on: the feather scarf, hats and back pieces, the crown of a mega, the stars of her rank, and
-	the soft egg she is while her body still loads. Everything is a few small parts on the anchors of any body.
+	the curled-up ball she is while her body still loads. Everything is a few small parts on the anchors of any body.
 
 		outfit = { scarf = true or a Color3, hat = "party", back = "wings" }
 		Wear.HATS, Wear.BACKS      name -> pieces { shape, size, cframe, colour, material? }, see below
@@ -153,32 +153,67 @@ Wear.BACKS = {
 	},
 }
 
--- ─── The egg of a body that is still on its way ──────────────────────────────────────
+-- ─── While her body is still on its way ──────────────────────────────────────────────
 
+-- She sleeps curled up into a ball of her family's colour: ears, closed eyes, the tail round her, breathing slowly. When the
+-- body is there she uncurls with a small pop (Critter:_fetch). Eight cheap parts, for any family and any size.
 function Wear.egg(critter)
 	local row = critter.row
 	local folder = Instance.new("Folder")
 	folder.Name = "Egg"
 	folder.Parent = critter.model
-	local shell = piece("ball", Vector3.one, row.colour:Lerp(WHITE, 0.25), SMOOTH, folder)
-	local belly = piece("ball", Vector3.one, row.colour:Lerp(WHITE, 0.6), SMOOTH, folder)
-	local left = piece("ball", Vector3.one, rgb(0x2A2036), SMOOTH, folder)
-	local right = piece("ball", Vector3.one, rgb(0x2A2036), SMOOTH, folder)
+	local coat, pale, dark = row.colour, row.colour:Lerp(WHITE, 0.55), rgb(0x2A2036)
+	local shell = piece("ball", Vector3.one, coat, SMOOTH, folder)
+	local face = piece("ball", Vector3.one, coat:Lerp(WHITE, 0.12), SMOOTH, folder)
+	local cheek = piece("ball", Vector3.one, pale, SMOOTH, folder)
+	local tail = piece("ball", Vector3.one, coat:Lerp(WHITE, 0.3), SMOOTH, folder)
+	local ears, eyes = {}, {}
+	for i = 1, 2 do
+		ears[i] = piece("ball", Vector3.one, coat, SMOOTH, folder)
+		eyes[i] = piece("ball", Vector3.one, dark, SMOOTH, folder)
+	end
+	local seed = (critter.id or 0) % 7
 	local egg = {}
 	function egg:Step(at: CFrame, k: number)
-		-- Follows the same pose as the body would, so she breathes, hops and looks from the first moment.
+		-- Hops and is squashed as the body would be; only the breath is her own, slow and never two alike.
 		local s = critter.body.scale
-		local size = v3(0.62 * s.X, 0.9 * s.Y, 0.62 * s.X) * k
-		shell.Size, belly.Size = size, size * v3(0.72, 0.6, 0.5)
-		left.Size = v3(0.075, 0.13, 0.06) * k
-		right.Size = left.Size
+		local breath = math.sin(critter.world.now * 1.7 + seed)
+		local size = v3(0.86 * s.X, (0.62 + 0.022 * breath) * s.Y, 0.8 * s.Z) * k
+		shell.Size = size
+		face.Size = v3(0.5, 0.4, 0.42) * k
+		cheek.Size = v3(0.24, 0.15, 0.16) * k
+		tail.Size = v3(0.52, 0.17, 0.2) * k
 		local middle = at.Rotation
 			+ v3(at.X, 0, at.Z)
 			+ v3(0, critter.rig.hover * k + size.Y / 2 + critter.body.ro.Y * k, 0)
 		critter:_put(shell, middle)
-		critter:_put(belly, middle * cf3(0, -0.1 * k, -size.Z * 0.29))
-		critter:_put(left, middle * cf3(-0.13 * k, 0.1 * k, -size.Z * 0.45))
-		critter:_put(right, middle * cf3(0.13 * k, 0.1 * k, -size.Z * 0.45))
+		-- The head lies on the paws, a little to one side.
+		local head = middle
+			* cf3(-0.12 * k, -size.Y / 2 + 0.21 * k, -size.Z * 0.42)
+			* CFrame.Angles(0, 0.18, 0.06)
+		critter:_put(face, head)
+		critter:_put(cheek, head * cf3(0, -0.07 * k, -0.15 * k))
+		critter:_put(
+			tail,
+			middle * cf3(0.2 * k, -size.Y / 2 + 0.09 * k, -size.Z * 0.46) * CFrame.Angles(0, -0.35, 0)
+		)
+		for i = 1, 2 do
+			local side = i * 2 - 3
+			ears[i].Size = v3(0.13, 0.24, 0.07) * k
+			eyes[i].Size = v3(0.1, 0.02, 0.03) * k
+			critter:_put(
+				ears[i],
+				head
+					* cf3(side * 0.15 * k, 0.19 * k, 0.02 * k)
+					* CFrame.Angles(0.15, 0, -side * (0.35 + 0.03 * breath))
+			)
+			critter:_put(
+				eyes[i],
+				head
+					* cf3(side * 0.115 * k, 0.03 * k, -0.186 * k)
+					* CFrame.Angles(0, -side * 0.45, -side * 0.2)
+			)
+		end
 	end
 	function egg:Destroy()
 		folder:Destroy()

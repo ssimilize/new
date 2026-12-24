@@ -5,11 +5,14 @@
 
 		Shapes.has(line) -> boolean             there is data for this line
 		Shapes.rig(line, stage) -> table?       what Rigs.luau says about a form
-		Shapes.make(line, stage, far, rest) -> template      yields; rest() lets a frame pass when this one had its share
+		Shapes.make(line, stage, far, rest, slices?) -> template      yields; rest() lets a frame pass when this one had its share;
+		                                        slices: the body cut from the feet up, each piece with its `band` (Stuffs/Bands)
 		    template = { parts = { piece }, picture, side, triangles, Destroy() }
 		    piece    = { name, part, mid, size, rigid, clear, bones = { number of a rig bone } }   1 = body height
 		Shapes.pixels(line, stage, far, rest) -> buffer, side, coat     only the picture, to paint a coat on
 		Shapes.paint(pixels, side) -> content   a baked picture
+		Shapes.raw(line, stage, far) -> data    the packed parts of a copy as Unpack.parts wants them; yields (Stuffs)
+		Shapes.fetch(line, stage, far)          sends for them, so that they lie here when somebody makes her
 
 		Shapes.Ask = fn(line, copy, from) -> { data, of }?   how to get shapes the server keeps (system bodies); yields
 
@@ -26,6 +29,7 @@ local AssetService = game:GetService("AssetService") :: any
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Lines = require(script.Parent.Kit.Lines)
+local Bands = require(script.Parent.Stuffs.Bands)
 local Unpack = require(script.Parent.Unpack)
 
 local Shapes = {}
@@ -141,6 +145,27 @@ local function ask(line: string, copy: string): buffer?
 		table.remove(recent, 1)
 	end
 	return whole
+end
+
+function Shapes.raw(line: string, stage: string, far: boolean): any
+	local found = if far then pieces(line, stage .. "_far") else {}
+	if #found == 0 then
+		found = pieces(line, stage)
+	end
+	if #found > 0 then
+		return Unpack.open(found)
+	end
+	local packed = ask(line, if far and stage ~= "egg" then stage .. "_far" else stage)
+	if not packed then
+		error("there are no shapes of " .. line .. "/" .. stage, 0)
+	end
+	return Unpack.inflate(packed)
+end
+
+function Shapes.fetch(line: string, stage: string, far: boolean)
+	if #pieces(line, stage) == 0 then
+		ask(line, if far and stage ~= "egg" then stage .. "_far" else stage)
+	end
 end
 
 -- Hands over `count` things in chunks and gives all their ids.
@@ -389,20 +414,7 @@ local function open(
 	far: boolean,
 	rest: () -> ()
 ): ({ any }, any, buffer, number, { any })
-	local found = if far then pieces(line, stage .. "_far") else {}
-	if #found == 0 then
-		found = pieces(line, stage)
-	end
-	local data
-	if #found > 0 then
-		data = Unpack.open(found)
-	else
-		local packed = ask(line, if far and stage ~= "egg" then stage .. "_far" else stage)
-		if not packed then
-			error("there are no shapes of " .. line .. "/" .. stage, 0)
-		end
-		data = Unpack.inflate(packed)
-	end
+	local data = Shapes.raw(line, stage, far)
 	rest()
 	local kind = Lines.get(line)
 	local parts = Unpack.parts(data, rest, kind and LIFT[kind.look] or 1)
@@ -439,7 +451,12 @@ function Shapes.pixels(line: string, stage: string, far: boolean, rest: () -> ()
 	return pixels, side, coat
 end
 
-function Shapes.make(line: string, stage: string, far: boolean, rest: () -> ()): any
+-- What stays in one piece when a body is cut.
+local function whole(entry: any): boolean
+	return entry.rigid or entry.part.name == "face"
+end
+
+function Shapes.make(line: string, stage: string, far: boolean, rest: () -> (), slices: number?): any
 	local rig = Shapes.rig(line, stage)
 	assert(rig, "Critters: there is no packed body " .. line .. "/" .. stage)
 	local parts, at, pixels, side = open(line, stage, far, rest)
@@ -466,10 +483,11 @@ function Shapes.make(line: string, stage: string, far: boolean, rest: () -> ()):
 	local fine, problem = pcall(function()
 		template.picture = paint(pixels, side)
 		rest()
-		for _, group in groups do
+		template.high = rig.bodyHigh and rig.bodyHigh[2] or 1
+		local function add(group: { any }, name: string, band: number?)
 			if #group > 0 then
-				local name = if group == groups[1] then "skin" else group[1].name
 				local one = piece(name, group, rig, at, template.live, rest)
+				one.band = band
 				table.insert(template.parts, one)
 				if GLOWS[name] then
 					one.part.Material = Enum.Material.Neon
@@ -481,6 +499,25 @@ function Shapes.make(line: string, stage: string, far: boolean, rest: () -> ()):
 				else
 					one.part.TextureContent = template.picture
 				end
+			end
+		end
+		for _, group in groups do
+			local name = if group == groups[1] then "skin" else group[1].name
+			if slices then
+				local entries = {}
+				for _, one in group do
+					table.insert(entries, { part = one, faces = one.faces, rigid = one.rigid })
+				end
+				for band, list in Bands.split(entries, template.high, slices, whole) do
+					local cut = {}
+					for _, entry in list do
+						table.insert(cut, Bands.compact(entry.part, entry.faces))
+					end
+					rest()
+					add(cut, name, band)
+				end
+			else
+				add(group, name)
 			end
 		end
 	end)

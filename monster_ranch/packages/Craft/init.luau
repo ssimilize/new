@@ -5,6 +5,8 @@
 
 		Craft.toon(shape, options) -> pieces       also Craft[worldId]; the shape is used up
 		Craft.pieces(a, b, ...)                    pieces of several calls as one list, equal ones joined
+		Craft.as(world) -> Craft                   the same table with one hand for everything: whatever craft a recipe asks
+		                                           for, it gets this one (a barn made of jelly)
 		Craft.lamp(shape, { depth, spot })          a glowing piece whose roundness is painted on it: stars, lamps
 		Craft.Details                              stitches, buttons, bulbs, locks of wool, crystals ...
 		Craft.Faces                                eyes with lids, mouths, brows, cheeks: whoever is alive. Someone large gets
@@ -1229,6 +1231,23 @@ for _, world in { "toon", "jelly", "clay", "plush", "foil", "painted", "fluff", 
 		face.finish(pieces[1].shape)
 		return pieces
 	end
+end
+
+local HANDS = { "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" }
+local forced: { [string]: any } = {}
+
+function Craft.as(world: string): any
+	local hand = forced[world]
+	if not hand then
+		local own = (Craft :: any)[world]
+		assert(table.find(HANDS, world) and own, "there is no craft called " .. tostring(world))
+		hand = table.clone(Craft :: any)
+		for _, name in HANDS do
+			hand[name] = own
+		end
+		forced[world] = hand
+	end
+	return hand
 end
 
 return Craft

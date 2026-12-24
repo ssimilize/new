@@ -298,10 +298,18 @@ return function(t)
 					for form = 1, 3 do
 						local pet = Critters.New({ line = line, form = form, size = 4, still = true })
 						pet:Place(g.CFrame.new(3, 0, 5) * g.CFrame.Angles(0, 1, 0))
+						steps(c, 1.2, 30) -- out of the egg: while she wobbles nothing hangs exactly where it was drawn
 						for _, act in { "cheer", "sleep" } do
 							pet:Do(act)
 							local solver, far, faces = pet.puppet.solver, 0, {}
+							local unposed = 0
 							steps(c, 2.5, 30, function()
+								-- A body that came at the end of this frame: the next one poses it before it is drawn, and no later.
+								unposed = if pet.fresh then unposed + 1 else 0
+								expect(unposed <= 1).toBe(true)
+								if pet.fresh then
+									return
+								end
 								local keeper, mouths = boneOf(pet, solver.hold), 0
 								for name, hide in solver.hide do
 									if drawn(pet, name) then

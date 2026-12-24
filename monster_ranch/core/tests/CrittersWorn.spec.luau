@@ -347,6 +347,7 @@ return function(t)
 	describe("Critters: many", function()
 		it("gives 20 a full and 12 a light body, her own first, and hides the rest", function()
 			local c, Critters, g = client()
+			Critters.World.limits = c:require(c.core.Critters.Limits).sky
 			local fox, form = lineOf(c, "fox")
 			for i = 1, 50 do
 				local pet = Critters.New({ line = fox, form = form, kg = 60, own = i > 40 })
