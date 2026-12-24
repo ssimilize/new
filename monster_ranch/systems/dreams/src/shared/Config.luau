@@ -15,6 +15,7 @@ return {
 	LONG_FROM = 6,
 	LONG = 5,
 	ALLOWS = { 12, 12, 8, 8, 4, 4, 3, 3, 1 }, -- lights, floor by floor; then again from the start with one trouble more
+	BEGINS = { 12, 12, 12, 12, 8, 4, 3, 1 }, -- what a stretch of nine floors begins with: the troubles stop at four, from floor 37 on the lights go
 	STARS = 110,
 	BEHIND = 3, -- next time she may start so many floors above her record
 

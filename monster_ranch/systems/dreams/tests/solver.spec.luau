@@ -30,7 +30,7 @@ return function(t)
 			wish = "sock",
 			kit = kitOf(rng),
 		},
-			rng:Int(1, 20),
+			rng:Int(1, 72),
 			rng:Int(0, 3)
 	end
 
@@ -123,6 +123,50 @@ return function(t)
 							error(string.format("seed %d: room %d lies on room %d", seed, i, k))
 						end
 					end
+				end
+			end
+		end)
+
+		it("no stretch of nine floors is like another: first a trouble more, then fewer lights", function()
+			local seen = {}
+			for first = 1, 64, 9 do
+				local laws, sum = #Make.troubles(dreamOf(1), first), 0
+				for floor = first, first + 8 do
+					expect(#Make.troubles(dreamOf(1), floor)).toBe(laws)
+					sum += Make.allows(floor)
+				end
+				local key = laws .. " " .. Make.allows(first) .. " " .. sum
+				expect(seen[key]).toBe(nil)
+				seen[key] = true
+			end
+			expect(Make.allows(37)).toBe(8)
+			expect(Make.allows(46)).toBe(4)
+			expect(Make.allows(55)).toBe(3)
+			expect(Make.allows(64)).toBe(1)
+			expect(Make.allows(200)).toBe(1)
+		end)
+
+		it("no two floors of one dream are the same down to 72", function()
+			for seed = 1, 12 do
+				local dream, seen = dreamOf(seed), {}
+				for floor = 1, 72 do
+					local made = Make.floor(dream, floor, floor % 4)
+					local key = { table.concat(made.troubles, ","), made.allows }
+					for _, room in made.rooms do
+						local names = {}
+						for name, value in room do
+							if name ~= "look" and type(value) ~= "table" then
+								table.insert(names, name .. "=" .. tostring(value))
+							end
+						end
+						table.sort(names)
+						table.insert(key, table.concat(names, " "))
+					end
+					local all = table.concat(key, "|")
+					if seen[all] then
+						error(string.format("seed %d: floor %d is floor %d again", seed, floor, seen[all]))
+					end
+					seen[all] = floor
 				end
 			end
 		end)

@@ -1,7 +1,8 @@
 --[[
 	Make: a floor out of its seed, the same on the server and on every client. Nothing is built that the team cannot do (Solver).
 
-	  Make.allows(floor) -> lights           Make.troubles(dream, floor) -> { power }     one more after every ninth floor
+	  Make.allows(floor) -> lights           less floor by floor, and from 37 on every ninth floor begins with less as well
+	                                         Make.troubles(dream, floor) -> { power }     one more after every ninth floor
 	  Make.floor(dream, floor, door) -> { floor, allows, troubles, rooms, hide, start, doors, frames }
 	      dream = { seed, place, trouble, wish, kit }        door = the size of the door she came through, 0 to 3
 	      rooms   { room }, each with x, z, turn (quarter turns, 0 looks north), shelter?, look = its own seed
@@ -24,7 +25,9 @@ local TRIES = 8 -- rolls of one question before another one is asked
 local Make = {}
 
 function Make.allows(floor: number): number
-	return Config.ALLOWS[(floor - 1) % #Config.ALLOWS + 1]
+	local stretch = (floor - 1) // #Config.ALLOWS + 1
+	local least = Config.BEGINS[math.min(stretch, #Config.BEGINS)]
+	return math.min(Config.ALLOWS[(floor - 1) % #Config.ALLOWS + 1], least)
 end
 
 function Make.troubles(dream: any, floor: number): { string }

@@ -41,7 +41,7 @@ Lengths are studs and are checked against the bodies (2, 8, 26, 96 high), not ag
 
 ## Fewer lights make another question of the same room
 
-Lights allowed: floors 1 to 2 twelve, 3 to 4 eight, 5 to 6 four, 7 to 8 three, 9 one; every ninth floor starts again and adds a trouble.
+Lights allowed: floors 1 to 2 twelve, 3 to 4 eight, 5 to 6 four, 7 to 8 three, 9 one; every ninth floor starts again and adds a trouble, up to four from 28 on. From floor 37 on a stretch begins with less light instead: 8, then 4 (46), 3 (55), 1 (64), so floor 54 is not floor 27 again.
 
 - **12:** everything goes: a hill, a house and a horse at once. *What is the funniest way?*
 - **8:** one hill and nothing else, or a house for each. *Who gets it?*
