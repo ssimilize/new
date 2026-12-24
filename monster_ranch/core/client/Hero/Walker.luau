@@ -426,6 +426,14 @@ function Walker:Step(dt: number)
 	self._late += dt
 	self._wait -= 1
 	if self._wait > 0 then
+		-- Her monster moves in every frame: whoever is stepped every second to sixth would slide about on its back.
+		local under, was = carried and carried.ride and carried.ride.critter, self._under
+		if was and under == was then
+			local place = under.place
+			if place ~= self._underAt then
+				hero:Along(place * self._underAt:Inverse())
+			end
+		end
 		return
 	end
 	self._wait = if self._own or far < 40 then 1 elseif far < 90 then 2 elseif far < 160 then 4 else 6
@@ -531,6 +539,8 @@ function Walker:Step(dt: number)
 	hero.Floor = if ground then place.Y else nil
 	hero:Place(place)
 	hero:Step(dt)
+	self._under = if rides then carried.ride.critter else nil
+	self._underAt = if rides then carried.ride.critter.place else nil
 	worn:Step(dt, {
 		seen = seen > 0.5 and not lent,
 		ground = ground,

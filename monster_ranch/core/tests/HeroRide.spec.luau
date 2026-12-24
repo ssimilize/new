@@ -5,7 +5,7 @@ return function(t)
 	local Help = require("./CrittersHelp")(t)
 	local FRAME = 1 / 30
 
-	local function set()
+	local function set(other: boolean?)
 		local c, Critters, g = Help.client()
 		local SIZES = t.Content("Big").SIZES
 		local Fur = c:require(c.core.Hero.Fur)
@@ -19,7 +19,7 @@ return function(t)
 			walker = c:require(c.core.Hero).Walker({
 				character = c.localPlayer.Character,
 				look = { colours = Looks.colours, face = Looks.face, body = Looks.body, pieces = {} },
-				own = true,
+				own = not other,
 				now = true,
 			})
 		end)
@@ -43,7 +43,9 @@ return function(t)
 					at *= g.CFrame.new(0, 0, -ride.speed * FRAME)
 					critter:Place(at)
 					local up = g.CFrame.new(0, critter.height * 0.7, 0)
-					c.world.workspace.CurrentCamera.CFrame = at * up * g.CFrame.new(0, 0, critter.height + 8)
+					c.world.workspace.CurrentCamera.CFrame = at
+						* up
+						* g.CFrame.new(0, 0, critter.height + (it2.away or 8))
 					seat.place = at * up
 					walker:Carry(seat)
 					walker:Step(FRAME)
@@ -154,6 +156,32 @@ return function(t)
 			end)
 			expect(s.c:Problems()).toEqual({})
 		end)
+
+		it(
+			"is stepped every fourth frame far away, and goes along with her monster in those between",
+			function()
+				local w = set(true)
+				w.away = 120
+				w.go(1)
+				local hero, steps = w.walker.Hero, 0
+				local step = hero.Step
+				function hero:Step(dt)
+					steps += 1
+					return step(self, dt)
+				end
+				w.ride.speed = 60 -- two studs a frame
+				w.go(1)
+				steps = 0
+				local last, most, n = nil, 0, 0
+				w.go(1, function()
+					local now = w.critter.place:PointToObjectSpace(hero.Parts[1].Position)
+					most = math.max(most, if last then (now - last).Magnitude else 0)
+					last, n = now, n + 1
+				end)
+				expect(steps <= n / 3).toBe(true)
+				expect(most).toBeLessThan(0.4)
+			end
+		)
 
 		it("rides in a film too, where there is no walker and somebody else counts the time", function()
 			local s = set()

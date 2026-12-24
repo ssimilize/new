@@ -589,6 +589,21 @@ function Hero:_solve(dt: number)
 	Workspace:BulkMoveTo(self.Parts, self._cframes, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
+-- Between two steps she goes along with what carries her, as she is: by = how that has moved since her last step.
+function Hero:Along(by: CFrame)
+	local frames = self._along
+	if not frames then
+		frames = {}
+		self._along = frames
+	end
+	for i, frame in self._cframes do
+		frames[i] = by * frame
+	end
+	if #frames > 0 then
+		Workspace:BulkMoveTo(self.Parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+end
+
 -- Somebody else's angles (the flight's Flyer): as Doll:Solve.
 function Hero:Solve(root: CFrame, angles: { [string]: Vector3 })
 	self._own = false
