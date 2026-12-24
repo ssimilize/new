@@ -61,7 +61,8 @@
   "newcoat": "clamp(1 - coat/max(1, (families + 1)*skies), 0, 1)",
   "world": "9 if calendar < 0.5 else 3 + min(6, floor((day - 1 + late)/21))",
   "homestars": "300 if home < 1 else (900 if home < 2 else (2000 if home < 3 else (4000 if home < 4 else (7000 if home < 5 else (11000 if home < 6 else (16000 if home < 7 else (24000 if home < 8 else (36000))))))))",
-  "looks": "n_look + n_first_gold"
+  "looks": "n_look + n_first_gold",
+  "pressprice": "(150 if o_press < 10-0.02 else (300 if o_press < 20-0.02 else 600))"
  },
  "resources": {
   "stars": {
@@ -453,6 +454,9 @@
    "start": 0
   },
   "o_story": {
+   "start": 0
+  },
+  "o_press": {
    "start": 0
   }
  },
@@ -1176,6 +1180,9 @@
    "kind": "active",
    "seconds": "90*dreamfloors + 40",
    "yields": {
+    "hearts": "0.25*step(dreamused < 1)*step(landdone < open - 0.01)*step(u_look < 7.98)",
+    "lh": "0.25*step(dreamused < 1)*step(landdone < open - 0.01)*step(u_look < 7.98)",
+    "u_look": "step(dreamused < 1)*step(landdone < open - 0.01)*step(u_look < 7.98)",
     "stars": "110*dreamfloors*step(dreamused*dreamfloors < depth + 3)",
     "dreamthing": 1,
     "things": 1,
@@ -1264,7 +1271,8 @@
     "raingiven",
     "lookused",
     "o_round",
-    "o_story"
+    "o_story",
+    "o_press"
    ]
   },
   {
@@ -1584,6 +1592,21 @@
     "lh": "0.5*(1 if 3 + floor(n_story/3 + 0.01) == landdone else 0)",
     "material": 4,
     "saw_story": 1
+   }
+  },
+  {
+   "id": "more_stones",
+   "system": "home",
+   "label": "The press presses five more stones for stars",
+   "kind": "active",
+   "seconds": 15,
+   "cost": {
+    "stars": "5*pressprice"
+   },
+   "requires": "home >= 3 and home < 9 and o_press < 30-0.02 and blocks < stoneneed and stars >= 5*pressprice + homestars",
+   "yields": {
+    "blocks": 5,
+    "o_press": 5
    }
   }
  ],

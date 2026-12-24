@@ -1,36 +1,31 @@
-# Eighth round: later starters in step, the Baron's problem played (24 Dec 2026)
+# Eighth and ninth round: later starters in step, the Baron's problem played (24 Dec 2026)
 
-`design/fathom/economy.json` holds NUMBERS 20 (1, 2, 3, 4, 5 and 7; 6 changes nothing) on the calendar of the release. Regular 2 x 26 min a day, casual 15 min, heavy 3 h. Runs of 50 to 62 days, heavy 26. Hours are hours *played*, d = the player's own days. Nobody has played any of this.
+`design/fathom/economy.json` holds NUMBERS 20 with the two rules of the ninth round (20.6 changes nothing) on the calendar of the release. Regular 2 x 26 min a day, casual 15 min, heavy 3 h. Runs of 50 to 62 days, heavy 26. Hours are hours *played*, d = the player's own days. Nobody has played any of this.
 
 | | regular, release | casual, release | heavy, release | regular, d60 / d150 | casual, d60 / d150 |
 |---|---|---|---|---|---|
 | own hill | 3.8 h, d4 | 5.2 h, d20 | 3.3 h, d1 | 3.9 / 3.9 h, d4 | 5.3 / 5.3 h, d21 |
 | home step 3 | 2.6 h | 2.9 h | 1.4 h | 2.6 / 2.6 h | 3.1 / 3.1 h |
 | home step 4 | 2.6 h | 2.9 h | 1.4 h | 2.6 / 2.6 h | 3.1 / 3.1 h |
-| home step 5 | 4.4 h, d5 | 6.1 h, d24 | 9.0 h, d3 | 4.4 / 4.4 h, d5 | 6.0 / 6.0 h, d23 |
+| home step 5 | 4.4 h, d5 | 6.1 h, d24 | 6.0 h, d2 | 4.4 / 4.4 h, d5 | 6.0 / 6.0 h, d23 |
 | three empty days in a row | none | none | none | none / none | none / none |
-| dreams, h 8 to 12 (limit 35 %) | not open | **36 %** | not open | not open | 35 / 35 % |
+| dreams, h 8 to 12 (limit 35 %) | not open | **36 %** | not open | not open | 36 / 35 % |
 | third Hill | 4.1 h | 7.7 h, d30 | 3.5 h | 4.1 / 4.1 h | **not in 60 days** |
 | Small Cup opens | d56 | d56 | d56 | own day 8 | own day 8 |
 
-- All wishes are met but two: the casual later starter's third Hill, and dreams one point above the limit for the casual one from the release.
+- All wishes are met but two: the casual later starter's third Hill, and dreams one point above the limit for the casual one. The column d150 and the regular later starters are from round eight.
 - From hour 25 to 35 dreams fill 44 / 42 % of the regular later starter's time. No limit was set for those hours.
 - Later starters have the Small Cup but hardly play it (one evening), so the Great Cup does not open for them in 50 days. The simulated player likes dreams better; whether people do, a run cannot say.
 
-## Smallest change for the casual third Hill, tried
+## Ninth round: the dream's quarter heart, stones for stars (both in the file)
 
-**The first dream of a day sews a quarter of a heart at the patch of the land she is working on.** Not in the file; it is a proposal.
+- **Quarter heart, at most eight a land together with golden friends: the casual later starter's third Hill stays open** (not in 60 days). Without a common limit it came on d27. A limit of ten together, or four and four, does not bring it either. **Smallest change that does, not in the file: eight for golden friends and four more for dreams** (d27), so fourteen hearts in a land instead of thirteen.
+- **Stones for stars (10 at 150, 10 at 300, 10 at 600 a day): the waits stay.** Heavy player: gaps over two hours to hour 72 go from six to four, two of them still old mouse holes (hours 39 to 42, 49 to 51). Stones give him nothing new to do in hours two and three.
+- He finishes the home on **d23**. "Later than d35" was not met before either: d27 without the press. Half the stones a day: d24; half and twice the price: d26. No price can make it later than without, so I turned nothing.
+- The stars do go: 25,000 in his purse at hour 47 instead of 90,000. After the home is finished they pile up again, 110,000 on d42.
+- **The press must leave the stars of the next step alone.** In the file the player presses only with what is over. A regular one who presses without looking has step 7 at 17.5 h instead of 12.1 and step 9 at 37.1 instead of 28.7.
 
-| casual | third Hill | twelve lights | dreams, h 8 to 12 |
-|---|---|---|---|
-| starts d60 or d150, as decided / with it | not in 60 days / **d27** | not in 60 days / d43 | 35 / **26 %** |
-| from the release, as decided / with it | d30 / d30 | d68 / d44 | 36 / **27 %** |
-
-The regular player, from the release or later, keeps the same hours with it (80 and 40 days).
-
-Without use: dreams from own day 22 instead of 15; or no further land before the third Hill. Both leave the third Hill open.
-
-## The heavy player's six gaps (hour 24 to 72)
+## The heavy player's six gaps (hour 24 to 72), before the press took stars
 
 He does not wait for stars: 46,000 lie in his purse at hour 24, 101,000 at hour 51. He waits for two things:
 - **Stones.** They come once a real day with the homecoming (35 to 45). Steps 6, 7, 8 and 9 of the home cost 109, 160, 234 and 334, so each step takes four to six of his days.
@@ -50,7 +45,7 @@ New things come in the first hour of his day (tailor's piece, step, page); hours
 | 63-69 | land four with everything, eggs and wishes |
 | 70-71 | wishes and eggs for pages: a gap by the clock, not empty |
 
-So one gap is pages, one is wrong things, four are waiting. Smallest change, **not tried**: stones for stars at the press, a few a day, dear enough that only a full purse does it.
+So one gap is pages, one is wrong things, four are waiting.
 
 ## The Baron's problem
 
