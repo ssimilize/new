@@ -36,6 +36,10 @@ local CUES: { [string]: any } = {
 	["Wild.Bowed"] = "dared",
 	["Mount.Crossed"] = "awe",
 	["Dreams.Opened"] = "awe",
+	["Nests.Hatched"] = "gift",
+	["Hold.Over"] = function(joined: boolean)
+		return if joined then "love" else nil
+	end,
 	["Tasks.Ended"] = function(_, solved: boolean)
 		return if solved then "won" else "missed"
 	end,
@@ -47,7 +51,20 @@ local CUES: { [string]: any } = {
 local HILL = 3 -- a size
 local WAKES = 420 -- studs: a hill that rises there is worth a look, whatever she does
 local GREETS = 60 -- studs: so far she sees that a friend waves
-local WAVES = { ["pose/hello"] = true, ["pose/wave"] = true, ["pose/call"] = true }
+local WAVES = { wave = true, ["pose/hello"] = true, ["pose/wave"] = true, ["pose/call"] = true }
+
+-- The nine baths: what runs off her, and what she makes of what has become of her monster (rows of Mind.REACT).
+local BATHS: { [string]: { colour: Color3, after: string } } = {
+	ink = { colour = Color3.fromHex("33225A"), after = "laugh" },
+	jelly = { colour = Color3.fromHex("FF7FBE"), after = "laugh" },
+	clay = { colour = Color3.fromHex("D97F52"), after = "what" },
+	plush = { colour = Color3.fromHex("FFC4CF"), after = "love" },
+	foil = { colour = Color3.fromHex("C9D2E6"), after = "gift" },
+	paint = { colour = Color3.fromHex("FFC531"), after = "gift" },
+	film = { colour = Color3.fromHex("5A5650"), after = "what" },
+	fluff = { colour = Color3.fromHex("FFF6EA"), after = "cold" },
+	moon = { colour = Color3.fromHex("C6D0FF"), after = "awe" },
+}
 
 -- What the scenes say: { sound?, volume?, burst?, size?, at = "feet" | "head" | "chest" }
 local SAID: { [string]: any } = {
@@ -67,6 +84,7 @@ local SAID: { [string]: any } = {
 	flap = { sound = "flap", volume = 0.5, burst = "dust", size = 0.6 },
 	float = { sound = "whoosh", volume = 0.25 },
 	slide = { sound = "slide", volume = 0.3, burst = "step", size = 0.5 },
+	shake = { sound = "sweep", volume = 0.5, burst = "splash", size = 0.8, at = "chest", bath = true },
 	wash = { sound = "sweep", volume = 0.3 },
 	wobble = { sound = "wobble", volume = 0.3 },
 	tick = { sound = "clank", volume = 0.2 },
@@ -122,7 +140,11 @@ function Feels.said(ctx: any, walker: any, own: boolean): (string) -> ()
 			)
 		end
 		if row.burst then
-			ctx.Stage.Fx:Burst(row.burst, place, { size = row.size })
+			ctx.Stage.Fx:Burst(
+				row.burst,
+				place,
+				{ size = row.size, colour = if row.bath then walker.bath else nil }
+			)
 		end
 		if row.after then
 			ctx.Stage.Fx:Burst(row.after, hero:Head().Position + Vector3.new(0, 1, 0), { size = 0.7 })
@@ -149,7 +171,31 @@ function Feels.said(ctx: any, walker: any, own: boolean): (string) -> ()
 	end
 end
 
+-- Into the bath with her monster and out of it again; what she says of it, it says as well (Bath of the critters, one second).
+local function baths(ctx: any, system: any)
+	local last: string? = nil
+	ctx.Store:Watch("session.Mount.dip", function()
+		local dip = ctx.Store:Get("session.Mount.dip")
+		local stuff = if type(dip) == "table" then dip.stuff else nil
+		if stuff == last then
+			return
+		end
+		last = stuff
+		local row, walker = stuff and BATHS[stuff], system:Of()
+		if not row or not walker or not walker.Hero:Ready() then
+			return
+		end
+		walker.bath = row.colour
+		system:Do("dunk", {
+			done = function()
+				walker.Mind:React(row.after)
+			end,
+		})
+	end)
+end
+
 function Feels.start(ctx: any, system: any)
+	baths(ctx, system)
 	for cue, answer in CUES do
 		ctx.Cue:Subscribe(cue, function(...)
 			local walker = system:Of()
@@ -229,7 +275,7 @@ function Feels.looks(ctx: any, system: any)
 		end
 	end)
 	-- A friend shows something: she looks, and whoever waves gets a wave.
-	ctx.Cue:Subscribe("HeroStudio.Moved", function(userId: number, path: string)
+	local function shown(userId: number, path: string)
 		local mine, here = me()
 		local other = userId ~= ctx.Player.UserId and system:Of(userId)
 		if not mine or not other or not other.Hero:Ready() or path == "none" then
@@ -247,7 +293,9 @@ function Feels.looks(ctx: any, system: any)
 				end)
 			end
 		end
-	end)
+	end
+	ctx.Cue:Subscribe("HeroStudio.Moved", shown)
+	ctx.Cue:Subscribe("Felt", shown)
 end
 
 return Feels

@@ -54,7 +54,15 @@ table.sort(rows, function(a, b)
 	return (a.near or 0) > (b.near or 0)
 end)
 for _, row in rows do
-	print(string.format("%-14s near %5d  far %5d  %s", row.id, row.near or 0, row.far or 0, tostring(row.why or "")))
+	print(
+		string.format(
+			"%-14s near %5d  far %5d  %s",
+			row.id,
+			row.near or 0,
+			row.far or 0,
+			tostring(row.why or "")
+		)
+	)
 	if more then
 		for _, own in row.parts do
 			print(string.format("    %-12s %5d and ink %5d", tostring(own.name), own.triangles, own.ink))

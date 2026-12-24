@@ -2,17 +2,20 @@
 --[[
 	Make: from a look to the parts of a hero. Every look is made once; heroes of the same look share its meshes and faces.
 
-		Make.get(look, rest, options?) -> template    yields; rest() lets a frame pass. options: { far, side, live }
+		Make.get(look, rest, options?) -> template    yields; rest() lets a frame pass. options: { far, side, live, crowd }
 		    template = { groups, parts = { MeshPart }, chains, faces = { [name] = content }, triangles, pieces, live, side }
 		    live: for a hero in the world. Its sheets are live pictures and glow by themselves (Live); they are gone when
 		    the template is, so whoever clones its parts holds it. Without: baked pictures, lit by what is around, for a
 		    ViewportFrame; whoever has the template can go on with it for ever
+		    crowd: far and live, and without pictures but her face: each corner of a triangle has the colour its place has in
+		    the sheet, and Neon shows that as it is. 0.06 MB of pictures instead of 0.75; the crowd around me is made so
 		Make.face(template, name, rest) -> content    a face as a baked picture, painted when it is asked for the first time
 		Make.rows(template, name, rest) -> rows       the same for a live one: { pixels, from, count, side }, the rows of the
 		                                              picture that are not as in "neutral" (that one is there from the start)
 		Make.eyes(template, name, rest) -> { left, right, pupil }     the eyes of that face, to be moved (Wear.Gaze)
 		Make.use(template, name)                      a face is shown: of those not seen for the longest the pixels are let go
-		Make.warm(look, far, side, done?) .ready(look, far)      made ahead, in the background, for a hero in the world
+		Make.warm(look, far, side, done?) .ready(look, far)      made ahead, in the background, for a hero in the world;
+		                                              far = false, true or "crowd"
 		Make.hold(template) .leave(template)          a hero puts it on, takes it off. The last ones that nobody wears are
 		                                              kept, live ones (12 MB near) for LINGER seconds, then they are let go
 		Make.forget(look)                             lets go of a look at once; who wears it keeps wearing it
@@ -56,9 +59,9 @@ end
 local known: { [Any]: Any } = {}
 
 -- What nobody wears, the oldest first.
-local KEEP = { near = 3, far = 6, nearLive = 1, farLive = 3 }
+local KEEP = { near = 3, far = 6, nearLive = 1, farLive = 3, crowdLive = 6 }
 local LINGER = 20
-local idle: { [string]: { Any } } = { near = {}, far = {}, nearLive = {}, farLive = {} }
+local idle: { [string]: { Any } } = { near = {}, far = {}, nearLive = {}, farLive = {}, crowdLive = {} }
 
 -- The thread to it is cut: its parts hang nowhere, so what nobody holds any more is gone. Live pictures have to be told.
 local function drop(template: Any)
@@ -143,11 +146,61 @@ local function picture(most: number, near: boolean, spare: number): (Any, number
 	return nil, side
 end
 
+-- What a group is only for its mesh.
+local NUMBERS =
+	{ "vertices", "normals", "uvs", "face", "faceNormal", "faceColour", "faceUv", "ids", "shares", "colours" }
+local CROWD = 128 -- the side of a face in a crowd
+local INTO = 0.34 -- so far from its corner to its middle a triangle is asked: on the edge of an island lies another colour
+
+-- The colours of a sheet go into the corners of its triangles: from then on nobody needs the sheet.
+local function corners(groups: { Any }, sheet: Any, rest: () -> ())
+	local side = sheet.side
+	local pixels = sheet:Paint(Fill.exact, rest)
+	for _, group in groups do
+		if group.sheet ~= sheet.name then
+			continue
+		end
+		local uvs, uv, colour = group.uvs, group.faceUv, group.faceColour
+		local colours, known = {}, {}
+		for t = 1, #uv, 3 do
+			local u, v = 0, 0
+			for i = t, t + 2 do
+				u += uvs[uv[i] * 2 - 1] / 3
+				v += uvs[uv[i] * 2] / 3
+			end
+			for i = t, t + 2 do
+				local x = uvs[uv[i] * 2 - 1]
+				local y = uvs[uv[i] * 2]
+				local px = math.clamp((x + (u - x) * INTO) * side // 1, 0, side - 1)
+				local py = math.clamp((y + (v - y) * INTO) * side // 1, 0, side - 1)
+				local at = (py * side + px) * 4
+				-- Five bits of each: what differs by less nobody sees from there, and they are fewer.
+				local r, g, b =
+					buffer.readu8(pixels, at) // 8,
+					buffer.readu8(pixels, at + 1) // 8,
+					buffer.readu8(pixels, at + 2) // 8
+				local value = (r * 33 // 4) * 65536 + (g * 33 // 4) * 256 + b * 33 // 4
+				local index = known[value]
+				if not index then
+					table.insert(colours, value)
+					index = #colours
+					known[value] = index
+				end
+				colour[i] = index
+			end
+			if t % 1500 == 1 then
+				rest()
+			end
+		end
+		group.colours, group.sheet = colours, nil
+	end
+end
+
 function Make.kept(): (number, number)
 	local near, far = 0, 0
 	for _, own in known do
 		near += (if own.near then 1 else 0) + (if own.nearLive then 1 else 0)
-		far += (if own.far then 1 else 0) + (if own.farLive then 1 else 0)
+		far += (if own.far then 1 else 0) + (if own.farLive then 1 else 0) + (if own.crowdLive then 1 else 0)
 	end
 	return near, far
 end
@@ -175,7 +228,8 @@ end
 function Make.get(look: Any, rest: () -> (), options: Any?): Any
 	look = Make.shape(look)
 	local o: Any = options or {}
-	local key = (if o.far then "far" else "near") .. (if o.live then "Live" else "")
+	local key = (if o.crowd then "crowd" elseif o.far then "far" else "near")
+		.. (if o.live then "Live" else "")
 	local own = known[look]
 	if not own then
 		own = {}
@@ -208,7 +262,8 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 		template.chains, template.triangles, template.pieces = hero.chains, 0, hero.pieces
 		template.lives, template.spots, template.holds = hero.lives, hero.spots, hero.holds
 		template.friend = hero.friend
-		template.face, template.faces, template.side = hero.face, {}, if o.far then 256 else 512
+		template.face, template.faces = hero.face, {}
+		template.side = if o.crowd then CROWD elseif o.far then 256 else 512
 		while template.side > 128 and not Live.room(template.side) do
 			template.side //= 2
 		end
@@ -218,13 +273,19 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 			table.insert(names, name)
 		end
 		table.sort(names)
-		for _, name in if o.live then names else {} do
+		for _, name in if o.live and not o.crowd then names else {} do
 			local image, size = picture(side, not o.far, template.side)
 			template.images[name] = image
 			if size ~= side then
 				hero.sheets[name]:Pack(size)
 				rest()
 			end
+		end
+		if o.crowd then
+			for _, name in names do
+				corners(hero.groups, hero.sheets[name], rest)
+			end
+			table.clear(names)
 		end
 		for _, group in hero.groups do
 			local part = Fill.part(group, rest, not o.live)
@@ -273,6 +334,15 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 				end
 			end
 		end
+		-- The meshes are made: their numbers were 8 MB of her own and 1.8 of everybody else, for as long as they are worn.
+		for _, group in template.groups do
+			for _, name in NUMBERS do
+				group[name] = nil
+			end
+		end
+		for _, sheet in hero.sheets do
+			table.clear(sheet)
+		end
 	end)
 	if not fine then
 		drop(template)
@@ -285,7 +355,7 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 end
 
 -- Makes it in the background, for a change of clothes that must not wait. done(template) comes in the same breath.
-function Make.warm(look: Any, far: boolean?, side: number?, done: ((Any) -> ())?)
+function Make.warm(look: Any, far: any, side: number?, done: ((Any) -> ())?)
 	local began = os.clock()
 	task.spawn(function()
 		local template = Make.get(look, function()
@@ -293,16 +363,21 @@ function Make.warm(look: Any, far: boolean?, side: number?, done: ((Any) -> ())?
 				RunService.Heartbeat:Wait()
 				began = os.clock()
 			end
-		end, { far = far, side = side or (if far then 256 else Live.side()), live = true })
+		end, {
+			far = far and true,
+			crowd = far == "crowd",
+			side = side or (if far then 256 else Live.side()),
+			live = true,
+		})
 		if done then
 			done(template)
 		end
 	end)
 end
 
-function Make.ready(look: Any, far: boolean?): boolean
+function Make.ready(look: Any, far: any): boolean
 	local own = known[Make.shape(look)]
-	local template = own and own[if far then "farLive" else "nearLive"]
+	local template = own and own[if far == "crowd" then "crowdLive" elseif far then "farLive" else "nearLive"]
 	return template ~= nil and template.ready
 end
 
@@ -388,7 +463,8 @@ local FACES, EYES = 11, 6
 function Make.use(template: Any, name: string)
 	local used = template.used
 	used[name] = os.clock()
-	for _, pair in { { template.rows, FACES }, { template.eyes, EYES } } do
+	local less = if template.side <= CROWD then 2 else 1 -- thirty of them: small ones are painted again in no time
+	for _, pair in { { template.rows, FACES // less }, { template.eyes, EYES // less } } do
 		local count, oldest = 0, nil
 		for other, one in pair[1] do
 			if one then

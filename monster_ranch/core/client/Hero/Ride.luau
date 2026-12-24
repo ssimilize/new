@@ -12,13 +12,15 @@
 		        fur, frame, stud,           Fur.of, Fur.frame: the seat as it is this moment
 		        k = number,                 how large she is
 		        size = 0..3, speed, full (the most this size runs), turn, vy, air
-		        climbs, glides, swim = 0..1        up a wall, on foil, in the water; may be missing
+		        climbs, glides, flat, swim = 0..1  up a wall, on foil, squeezed into a gap, in the water; may be missing
 		    }
 		ride:More(angles)               adds what her back and head answer; before Figure.solve
 		ride:Solve(out, about)          hands and feet; after it. out as she is at size 1 around `about`
 		ride.Flying, ride.Landed        thrown up or falling; seconds since she came down
 		ride.wind                       the air she feels, studs a second
 		ride.Free = { [-1], [1] }       these hands are busy with something else (Deed)
+		ride.Awake = true               she is busy: she does not fall asleep, however long it stands still
+		ride:Asleep() -> boolean
 		ride:Pop(name)                  the next pop is this one (pictures, tests)
 
 	Everything in studs of the rider and seconds, so a kitten's rider is as heavy for her size as a hill's.
@@ -42,6 +44,9 @@ local G = 58 -- what pulls her down, rider's studs a second a second
 local HIGH = { 2.2, 3.4, 4.6, 5.6 } -- how high a pop to this size throws her
 local LONGEST = 1.05 -- seconds
 local PRESS = 0.085 -- and so long she is pressed into the seat before
+local SLIDES = 1.35 -- of its full speed: so fast nobody runs
+local THROWN = { 52, 80, 104, 182 } -- studs a second upwards, a third more than each can jump: something has thrown them both
+local NAP = 40 -- seconds it stands still: she falls asleep on it
 local JUMP = 30 -- studs of hers in one frame: another place, no movement
 local SOLE = 0.35
 local MIDDLE = 2.3 -- her middle over her feet: what she turns around in the air
@@ -72,6 +77,10 @@ function Ride.new(mover: Any, options: Any?): Any
 		feet = { [1] = { share = 0 }, [-1] = { share = 0 } },
 		last = {},
 	}, Ride)
+end
+
+function Ride:Asleep(): boolean
+	return self.name ~= nil and self.name == Rides.ON[(self.size or 0) + 1].nap
 end
 
 function Ride:Pop(name: string)
@@ -188,7 +197,9 @@ function Ride:_name(now: Any, share: number, dt: number): string
 	if self.Landed < 0.26 then
 		return on.grab
 	end
-	if now.climbs and on.climb then
+	if now.flat and on.duck then
+		return on.duck
+	elseif now.climbs and on.climb then
 		return on.climb
 	elseif now.glides and on.glide then
 		return on.glide
@@ -211,7 +222,9 @@ function Ride:_name(now: Any, share: number, dt: number): string
 	if self.Landed < 1.15 then
 		return on.laugh
 	end
-	if share > 0.68 then
+	if share > SLIDES and on.slide then
+		return on.slide
+	elseif share > 0.68 then
 		-- Now and then she stands up, when the way is straight.
 		if on.show and self.fast > 2.6 and abs(now.turn) < 0.5 then
 			local round = (self.fast - 2.6) % 8.5
@@ -222,6 +235,11 @@ function Ride:_name(now: Any, share: number, dt: number): string
 		return on.fast
 	elseif share > 0.05 then
 		return on.go
+	end
+	if self.Awake then
+		self.calm = min(self.calm, 6)
+	elseif self.calm > NAP then
+		return on.nap
 	end
 	return if on.rest and self.calm > 5 then on.rest else on.still
 end
@@ -247,16 +265,29 @@ function Ride:Step(dt: number, now: Any): (CFrame, CFrame?, string)
 		end
 	end
 
-	-- What the seat does, in her own measure.
+	-- A trampoline, a seesaw, a whale: it throws her higher than her monster, once in a flight.
+	if not now.air then
+		self.thrown = nil
+	elseif not self.thrown and now.vy > THROWN[now.size + 1] then
+		self.thrown = true
+		if not self.Flying and not soon then
+			self.fall = nil
+			self:_throw(now, true)
+		end
+	end
+
+	-- What the seat does, in her own measure. One sees it where it was put a frame ago: that way took the frame before this one.
 	local at = frame.Position
 	local push = ZERO
-	if self.seat and dt > 0 then
-		local v = (at - self.seat) / (dt * k)
+	local gone = self.gone or dt
+	self.gone = dt
+	if self.seat and gone > 0 then
+		local v = (at - self.seat) / (gone * k)
 		if (at - self.seat).Magnitude / k > JUMP then
 			self.speed = nil
 		else
 			local old = self.speed or v
-			push = (v - old) / dt
+			push = (v - old) / gone
 			local much = push.Magnitude
 			if much > 160 then
 				push *= 160 / much
@@ -333,7 +364,7 @@ function Ride:Step(dt: number, now: Any): (CFrame, CFrame?, string)
 	-- Where on her she is: in the seat, or on the edge when it is quiet.
 	local want, yaw = ZERO, 0
 	if now.fur then
-		if name == "towersit" then
+		if name == "towersit" or name == "towernap" then
 			want = edge(now.fur)
 		elseif now.size == 0 then
 			want, yaw = nest(now.fur)
@@ -412,6 +443,7 @@ end
 -- ─── Hands and feet ──────────────────────────────────────────────────────────────────
 
 local KNEE, CALF = 0.27, 0.23 -- how thick she is there
+local LEG = 1.22 -- from the hip to the ankle at most (1.45 is stretched)
 local FAR = 0.62 -- the hand lets go and takes a new hold
 
 local function flatUnit(v: Vector3, up: Vector3, other: Vector3): Vector3
@@ -512,14 +544,25 @@ function Ride:Solve(out: { CFrame }, about: Vector3, dt: number)
 				local a = map(ankle)
 				local d, n = Fur.skin(fur, a)
 				local move = CALF - d
+				local hip = out[if side > 0 then INDEX.righthip else INDEX.lefthip].Position
 				if move > 0 or hug then
 					a += n * clamp(move, if hug then -0.42 else 0, 0.8)
+				end
+				-- A stretched leg has no knee that could go around her: the foot slides along the fur until there is a bend again.
+				local from, long = map(hip), LEG / m
+				for _ = 1, 5 do
+					local way = a - from
+					if way.Magnitude <= long then
+						break
+					end
+					a = from + way.Unit * long
+					d, n = Fur.skin(fur, a)
+					a += n * max(0, CALF - d)
 				end
 				local knee = map(Reach.knee(out, side))
 				local kd, kn = Fur.skin(fur, knee)
 				if kd < KNEE or move > 0 or hug then
 					knee += kn * clamp(KNEE - kd, if hug then -0.2 else 0, 0.8)
-					local hip = out[if side > 0 then INDEX.righthip else INDEX.lefthip].Position
 					local goal = own(a)
 					local middle = hip:Lerp(goal, 0.5)
 					Reach.leg(out, side, { at = goal, pole = own(knee) - middle })

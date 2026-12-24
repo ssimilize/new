@@ -13,6 +13,7 @@
 		                           walks again, in the size she has.
 		                           With ride = { critter, size, speed, full, turn, vy, air } she rides that monster with all
 		                           she has: place and pose are then her own business (Ride)
+		walker:Carried() -> what Carry was told last, or nil
 		walker:Pose(name?, seconds?)     a gesture or a scene over what she does by herself (wave, victory, a dance: that one goes
 		                           on until she walks or somebody says Pose(nil)); it ends when she walks
 		walker.Hero                her, for Face, LookAt, Effect, Awaken
@@ -20,6 +21,8 @@
 		                           (Mind:Notice, Mind:React). world() says what it is like here, see Mind
 		Walker.Seconds(name) Walker.Dances(name)       how long a scene takes; is it a dance?
 		walker:Riding() -> boolean      on a monster (Ride): a pose is then only for her arms, back and head
+		walker:Away() -> studs?         from the camera; nil = nobody sees her. Others begin as the crowd (Hero:As): who of them
+		                           gets painted clothes says systems/hero (Crowd)
 		walker.Doing               "stand" "walk" "run" "hop" "fall" "sit": what the body does
 		walker:Arrive()            her entrance, if she wears one: she comes home, or into the game
 		walker:Shows() -> boolean  :Dancing() -> name?  :Standing() -> boolean
@@ -42,6 +45,7 @@ local Workspace = game:GetService("Workspace")
 local Fur = require(script.Parent.Fur)
 local Mind = require(script.Parent.Mind)
 local Ride = require(script.Parent.Ride)
+local Star = require(script.Parent.Star)
 local Worn = require(script.Parent.Worn)
 local Poses = require(game:GetService("ReplicatedStorage").Packages.Wear).Poses
 
@@ -57,6 +61,10 @@ local JUMP = 14 -- studs in one frame: a journey, not a step
 local HURRY = 8.5 -- studs a second: from here on she runs
 local PLAIN = 70 -- studs: from here on nobody sees that a hand comes after its arm
 local AWAKE = 25 -- seconds
+local HILL = 3 -- the size at which she awakens with her monster
+local RISES = 0.55 -- seconds on her feet again before she does
+local SNORE = 3.4 -- seconds
+local OTHERS = 120 -- studs: of others only those one can see
 local WAIT = 12 -- seconds my own character stays unseen while she is being made
 local HARD, SPLAT = 58, 104 -- studs a second downwards: she needs a moment; she lies there
 
@@ -65,7 +73,7 @@ function Walker.new(Hero: any, options: any): any
 	local hero = Hero.New({
 		look = options.look,
 		own = options.own,
-		detail = if options.own then "own" else "far",
+		detail = if options.own then "own" else "crowd",
 		parent = options.parent,
 		stage = options.stage,
 		now = options.now,
@@ -75,6 +83,7 @@ function Walker.new(Hero: any, options: any): any
 		Hero = hero,
 		_character = character,
 		_own = options.own == true,
+		_parent = options.parent,
 		_left = 0,
 		_wait = 0,
 		_late = 0,
@@ -111,7 +120,8 @@ Walker.Seconds = Poses.seconds
 
 -- A dance goes on until somebody ends it.
 function Walker.Dances(name: string): boolean
-	return Poses.seconds(name) == math.huge
+	local act = Poses.ACTS[name]
+	return act ~= nil and act.loop == true and not act.work
 end
 
 function Walker:Arrive(): boolean
@@ -155,6 +165,10 @@ function Walker:Carry(how: any)
 	self._carried = how
 end
 
+function Walker:Carried(): any
+	return self._carried
+end
+
 -- On a monster (Ride): where she is, and what she does there.
 function Walker:_rides(ride: any, k: number, dt: number): (CFrame?, string?)
 	local critter = ride.critter
@@ -171,10 +185,66 @@ function Walker:_rides(ride: any, k: number, dt: number): (CFrame?, string?)
 	local frame, stud = Fur.frame(critter, fur)
 	now.plain = hero._mover.plain
 	ride.fur, ride.frame, ride.stud, ride.k = fur, frame, stud, k
+	now.Awake = self._gesture ~= nil or hero:Deeds() ~= nil or self.Mind:Wakes()
 	local place, shift, name = now:Step(dt, ride)
 	hero.Shift = shift
 	hero:Wind(now.wind)
+	self:_rises(ride.size, now)
+	self:_naps(now:Asleep(), now, dt)
 	return place, name
+end
+
+-- It has stood still for so long that she sleeps on it; when it walks on she starts up.
+function Walker:_naps(sleeps: boolean, ride: any, dt: number)
+	local said = self.Hero._mover.Said
+	local word
+	if sleeps ~= (self._sleeps ~= nil) then
+		self.Mind:Sleeps(sleeps)
+		self._sleeps = if sleeps then SNORE * 0.5 else nil
+		word = if not sleeps and ride.Landed > 1 then "gasp" else nil
+	elseif sleeps then
+		self._sleeps -= dt
+		if self._sleeps <= 0 then
+			self._sleeps, word = SNORE, "snore"
+		end
+	end
+	if word and said then
+		said(word)
+	end
+end
+
+-- Her monster is a hill: she awakens with it, on the way (no film, no camera), and is herself again when it is none any more.
+function Walker:_rises(size: number, now: any)
+	if size == HILL then
+		if not self._risen and not now.Flying and now.Landed > RISES and now.Landed < 5 then
+			self._risen = true
+			if self._own or (self._far or 0) < OTHERS then
+				self._worn:Awaken({ short = true })
+			end
+		end
+		self._awake = AWAKE
+	elseif self._risen then
+		self._risen = nil
+		self._worn:Home()
+	end
+end
+
+-- A friend on a hill, too far away to be seen: a star over her.
+function Walker:_shines(dt: number, eye: Vector3)
+	local carried = self._carried
+	local ride = carried and carried.ride
+	local up = not self._own and ride and ride.size == HILL
+	if up and not self._star then
+		self._star = Star.new(self._parent)
+	end
+	if self._star then
+		self._star:Step(dt, if up then carried.place.Position else nil, eye)
+	end
+end
+
+-- Studs from the camera, nil when nobody sees her.
+function Walker:Away(): number?
+	return if self._seen > 0 and self._far then self._far * math.sqrt(self.Hero._k) else nil
 end
 
 function Walker:Riding(): boolean
@@ -183,6 +253,11 @@ end
 
 function Walker:_dismounts()
 	if self._ride then
+		if self._risen then
+			self._risen = nil
+			self._worn:Home()
+		end
+		self:_naps(false, self._ride, 0)
 		self._ride = nil
 		self.Hero.Bond, self.Hero.Shift = nil, nil
 		self.Hero:Wind(nil)
@@ -315,9 +390,11 @@ function Walker:Step(dt: number)
 	local k = hero._k
 	local here = if carried then carried.place.Position else root.Position
 	local far = (eye - here).Magnitude / math.sqrt(k) -- a small one is as good as further away
+	self._far = far
 	if far > FAR then
 		away = true
 	end
+	self:_shines(dt, eye)
 	self._left -= dt
 	local hides = not away or (self._own and not taken and not made and self._making < WAIT)
 	if hides and (self._left <= 0 or not self._hides) then
@@ -430,21 +507,21 @@ function Walker:Step(dt: number)
 		name = own
 	end
 	local worn = self._worn
-	if worn:Busy() then
-		-- It poses her itself; who walks off has seen enough of it.
-		if self._ran > 6 then
-			worn:Free()
-			if hero._show then
-				hero._show:Skip()
-			end
-		end
-	else
+	local busy = worn:Busy()
+	if not busy or rides then
+		-- In the saddle an awakening does not pose her either: there it is light and cloth around who she is anyway.
 		hero:Pose(name, share)
+	elseif self._ran > 6 then
+		-- It poses her itself; who walks off has seen enough of it.
+		worn:Free()
 		if hero._show then
-			self._awake -= dt
-			if self._awake <= 0 then
-				worn:Home()
-			end
+			hero._show:Skip()
+		end
+	end
+	if hero._show and not busy then
+		self._awake -= dt
+		if self._awake <= 0 then
+			worn:Home()
 		end
 	end
 	local ground = self._air == 0 and not carried
@@ -464,6 +541,9 @@ function Walker:Destroy()
 		self:_hide(false)
 	end
 	self._worn:Stop(true)
+	if self._star then
+		self._star:Destroy()
+	end
 	self.Hero:Destroy()
 end
 

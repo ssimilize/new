@@ -6,7 +6,7 @@
 
 		lune run systems/hero/tools/bond seats <line,line|all> <size 0..3> [out] [yaw]       everybody sits still
 		lune run systems/hero/tools/bond film <line> "<script>" [pictures] [yaw] [out] [zoom]
-			script: size:0..3  go:<share of its speed>  turn:<radians a second>  jump:<studs>  pop:<row>  at:<ahead,right,up>  do:<deed>  is:<climbs glides swims no>  and seconds as numbers:
+			script: size:0..3  go:<share of its speed>  turn:<radians a second>  jump:<studs>  pop:<row>  at:<ahead,right,up>  do:<deed>  is:<climbs glides swims ducks no>  mood:<won lost>  calm:<so long it has stood still>  and seconds as numbers:
 			"size:0 0.6 go:1 1.2 size:1 2 jump:9 1.2 go:0 1"
 		lune run systems/hero/tools/bond hold <line> "<deed> seconds <deed> seconds .." [pictures] [yaw] [out] [zoom]
 			a kitten in her arms, she stands on the ground: "hold 1 holdrub 1.5 holdsneeze 2"
@@ -196,6 +196,8 @@ local function pair(line: string, size: number): any
 		y = 0,
 		vy = 0,
 		go = 0,
+		mood = Wear.Mood.new(3),
+		pride = 0,
 		out = Figure.rest(),
 	}
 end
@@ -238,6 +240,7 @@ local function step(p: any, dt: number)
 		climbs = p.is == "climbs",
 		glides = p.is == "glides",
 		swim = if p.is == "swims" then 1 else 0,
+		flat = p.is == "ducks",
 	})
 	local mover = p.mover
 	mover:Set(name)
@@ -245,6 +248,14 @@ local function step(p: any, dt: number)
 	local root = mover:Root(if shift then place * shift else place)
 	local angles = table.clone(mover.angles)
 	p.ride:More(angles)
+	if p.spirit then -- how the last fight went (Hero:Spirit)
+		local busy = p.deed.Now or p.ride.row.lay or p.ride.Flying or not Wear.Mood.Quiet(mover.face)
+		local want = if busy then 0 elseif p.spirit == "won" then 1 else -1
+		p.pride += (want - p.pride) * (1 - math.exp(-dt * (if busy then 6 else 1.6)))
+		p.time = (p.time or 0) + dt
+		p.wings = Wear.Mood.Bear(angles, p.pride, p.time, mover.wings)
+		p.mood:Step(dt, { look = mover.face, spirit = p.spirit })
+	end
 	p.ride.Free = p.deed.Free
 	p.deed:Step(dt, place, p.k, p.ride)
 	p.deed:More(angles)
@@ -254,7 +265,11 @@ local function step(p: any, dt: number)
 	p.about = place.Position
 	p.ride:Solve(out, p.about, dt)
 	p.deed:Solve(out, p.about, dt)
-	p.sway:Step(dt, out, { wings = mover.wings, hands = p.deed:Hands(mover.hands), wind = p.ride.wind })
+	p.sway:Step(
+		dt,
+		out,
+		{ wings = p.wings or mover.wings, hands = p.deed:Hands(mover.hands), wind = p.ride.wind }
+	)
 	p.name = name .. (if p.deed.Now then "+" .. p.deed.Now else "")
 	p.place = place
 end
@@ -268,7 +283,14 @@ local function draw(p: any, canvas: any, hides: boolean?)
 	for i = 1, #Figure.JOINTS do
 		warps[i] = Figure.warp(p.out, CFrame.new(), i)
 	end
-	canvas:Hero(hero, warps, Figure.INDEX, p.about, p.k, pictures(p.deed:Face(p.mover.face)))
+	canvas:Hero(
+		hero,
+		warps,
+		Figure.INDEX,
+		p.about,
+		p.k,
+		pictures(p.deed:Face(if p.spirit then p.mood.shown else p.mover.face))
+	)
 	local rope = p.deed.rope
 	if rope.points and rope.strength > 0 then
 		for i = 2, #rope.points do
@@ -438,8 +460,12 @@ else
 			p.turn = tonumber(value)
 		elseif key == "jump" then
 			p.vy, p.air = math.sqrt(2 * 190 * (tonumber(value) :: number)), true
+		elseif key == "mood" then
+			p.spirit = value
 		elseif key == "is" then
 			p.is = value
+		elseif key == "calm" then
+			p.ride.calm = tonumber(value)
 		elseif key == "pop" then
 			p.ride:Pop(value)
 		elseif key == "at" then

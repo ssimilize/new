@@ -15,7 +15,7 @@
 ]]
 
 return function(Poses: any): any
-	local sin, cos, abs, max = math.sin, math.cos, math.abs, math.max
+	local sin, cos, abs, max, min = math.sin, math.cos, math.abs, math.max, math.min
 	local function v(x: number, y: number?, z: number?): Vector3
 		return Vector3.new(x, y or 0, z or 0)
 	end
@@ -29,6 +29,7 @@ return function(Poses: any): any
 		local out = P(p)
 		out.ground = p.ground == true
 		out.high = p.high or 0
+		out.saddle = not out.ground and out.high < -0.8 -- she sits: her feet hang lower than what she sits on
 		for key, value in more do
 			out[key] = value
 		end
@@ -151,9 +152,22 @@ return function(Poses: any): any
 		}
 	)
 
+	-- Asleep, with her cheek in its fur.
+	row("clingnap", cling({ face = "calm", w = -10, n = v(12, 30, 24), lk = -10, rk = -24, quick = 5 }), {
+		hold = BOTH,
+		legs = "hug",
+		lay = true,
+		move = function(t, add)
+			local b = sin(t * 1.4)
+			add("waist", 1.8 * b)
+			add("neck", -1.6 * b)
+		end,
+	})
+
 	-- ─── A horse: she rides ──────────────────────────────────────────────────────────
 
-	local SEAT = { lh = v(56, 0, -30), rh = v(56, 0, 30), lk = -74, rk = -74, la = 12, ra = 12, high = -1.34 }
+	-- So deep that her seat is in the fur: there is nothing of her behind her thighs, and what stays free there looks like hovering.
+	local SEAT = { lh = v(56, 0, -30), rh = v(56, 0, 30), lk = -74, rk = -74, la = 12, ra = 12, high = -1.58 }
 	local function seat(more: any): any
 		local out = table.clone(SEAT)
 		for key, value in more do
@@ -188,6 +202,90 @@ return function(Poses: any): any
 			end,
 		}
 	)
+	-- On her own paint: her weight behind, her legs ahead, no hands.
+	row(
+		"rideslide",
+		seat({
+			rs = v(96, 0, 58),
+			re = 12,
+			ls = v(70, 0, -84),
+			le = 18,
+			lh = v(98, 0, -34),
+			rh = v(98, 0, 34),
+			lk = -34,
+			rk = -34,
+			la = 30,
+			ra = 30,
+			w = 22,
+			n = v(-6, 0, 0),
+			tilt = 8,
+			hand = 0,
+			quick = 12,
+			wings = OPEN,
+			face = "gale",
+		}),
+		{
+			move = function(t, add)
+				local s = sin(t * 2.7)
+				add("waist", 0, 6 * s, 9 * s)
+				add("neck", 0, 0, -8 * s)
+				add("leftshoulder", 14 * sin(t * 5.1), 0, 8 * s)
+				add("rightshoulder", 14 * sin(t * 5.1 + 2), 0, 8 * s)
+			end,
+		}
+	)
+	-- The clay one makes itself flat, and so does she: on her belly, both hands over her head.
+	row(
+		"rideduck",
+		seat({
+			S = v(150, 0, 14),
+			E = 92,
+			w = -40,
+			n = v(-8, 10, 0),
+			lh = v(38, 0, -34),
+			rh = v(38, 0, 34),
+			lk = -58,
+			rk = -58,
+			hand = 0.3,
+			quick = 24,
+			wings = FOLDED,
+			face = "squeeze",
+		}),
+		{
+			legs = "hug",
+			lay = true,
+			move = function(t, add)
+				add("neck", 0, 6 * sin(t * 2.6))
+				add("waist", 1.2 * sin(t * 31))
+			end,
+		}
+	)
+	-- Asleep on its neck, both arms round it.
+	row(
+		"ridenap",
+		seat({
+			S = v(86, 0, 14),
+			E = 26,
+			w = -34,
+			n = v(-2, 28, 20),
+			lk = -66,
+			hand = 0.4,
+			quick = 5,
+			wings = FOLDED,
+			face = "calm",
+		}),
+		{
+			hold = BOTH,
+			legs = "hug",
+			lay = true,
+			move = function(t, add)
+				local b = sin(t * 1.4)
+				add("waist", 1.8 * b)
+				add("neck", -1.4 * b)
+				add("leftankle", 3 * sin(t * 0.8))
+			end,
+		}
+	)
 	row(
 		"ridetrot",
 		seat({
@@ -216,7 +314,7 @@ return function(Poses: any): any
 			ra = 6,
 			w = -30,
 			n = 36,
-			high = -1.22,
+			high = -1.44,
 			tilt = -14,
 			hand = GRIP,
 			quick = 17,
@@ -344,7 +442,7 @@ return function(Poses: any): any
 			rk = -104,
 			w = -34,
 			n = 30,
-			high = -1.3,
+			high = -1.52,
 			hand = GRIP,
 			quick = 18,
 			wings = FOLDED,
@@ -374,7 +472,7 @@ return function(Poses: any): any
 			rk = -84,
 			w = v(-10),
 			n = 16,
-			high = -1.24,
+			high = -1.46,
 			hand = 0,
 			quick = 9,
 			wings = OPEN,
@@ -408,7 +506,7 @@ return function(Poses: any): any
 			ra = 26,
 			w = 6,
 			n = v(-6, 12, 0),
-			high = -1.24,
+			high = -1.46,
 			hand = { 0.1, GRIP },
 			quick = 11,
 			wings = OPEN,
@@ -487,6 +585,35 @@ return function(Poses: any): any
 			add("neck", 0, 4 * sin(t * 0.9), -3 * s)
 		end,
 	})
+	-- On her own paint, twice as fast as she can run: sideways, low, as on a board.
+	row("towerslide", {
+		rs = v(34, 0, 96),
+		re = v(10, 0, 4),
+		ls = v(-10, 0, -112),
+		le = v(26, 0, -14),
+		lh = v(56, 62, -40),
+		rh = v(34, -30, 44),
+		lk = -92,
+		rk = -58,
+		la = 36,
+		ra = 24,
+		w = v(-22, 52, 8),
+		n = v(16, -50, -6),
+		hand = 0.1,
+		quick = 13,
+		ground = true,
+		wings = OPEN,
+		face = "gale",
+	}, {
+		legs = "plant",
+		move = function(t, add)
+			local s, c = sin(t * 3.1), sin(t * 2.3 + 1)
+			add("leftshoulder", 7 * c, 0, 13 * s)
+			add("rightshoulder", 7 * c, 0, 13 * s)
+			add("waist", 3 * c, 0, 7 * s)
+			add("neck", 0, 0, -6 * s)
+		end,
+	})
 	-- It is quiet: on the edge, her feet over the world.
 	row("towersit", {
 		S = v(-30, 0, 26),
@@ -497,7 +624,7 @@ return function(Poses: any): any
 		rk = -66,
 		w = v(9, 0, 0),
 		n = v(6, 0, 0),
-		high = -1.42,
+		high = -1.62,
 		hand = 0.2,
 		quick = 10,
 		wings = FOLDED,
@@ -509,6 +636,32 @@ return function(Poses: any): any
 			add("leftknee", 20 * sin(t * 2.7))
 			add("rightknee", 20 * sin(t * 2.7 + 2.6))
 			add("neck", 3 * sin(t * 0.7), 9 * sin(t * 0.45))
+		end,
+	})
+	-- It has been quiet for long: her chin sinks, she starts up, and it sinks again.
+	row("towernap", {
+		S = v(24, 0, -16),
+		E = 52,
+		lh = v(74, 0, -10),
+		rh = v(78, 0, 12),
+		lk = -62,
+		rk = -66,
+		w = v(-13, 0, 6),
+		n = v(-15, 0, 9),
+		high = -1.62,
+		hand = 0.3,
+		quick = 5,
+		wings = FOLDED,
+		face = "calm",
+	}, {
+		move = function(t, add)
+			local u = t % 7.6
+			local sinks = min(u / 6.8, 1)
+			local up = max(0, (u - 6.8) / 0.8)
+			add("neck", -20 * sinks * (1 - up) + 2 * sin(t * 1.5), 0, 5 * sinks * (1 - up))
+			add("waist", -5 * sinks * (1 - up) + 1.6 * sin(t * 1.5 + 0.6))
+			add("leftknee", 4 * sin(t * 1.1))
+			add("rightknee", 4 * sin(t * 1.1 + 2))
 		end,
 	})
 	row("towerfall", {
@@ -860,7 +1013,7 @@ return function(Poses: any): any
 			rk = -86,
 			w = -40,
 			n = 8,
-			high = -1.44,
+			high = -1.62,
 			hand = GRIP,
 			quick = 30,
 			wings = HALF,
@@ -950,6 +1103,8 @@ return function(Poses: any): any
 			climb = "cling",
 			glide = "clingfly",
 			swim = "clingbrake",
+			duck = "clingbrake",
+			nap = "clingnap",
 		},
 		{
 			still = "ride",
@@ -964,6 +1119,9 @@ return function(Poses: any): any
 			climb = "rideclimb",
 			glide = "rideglide",
 			swim = "rideswim",
+			slide = "rideslide",
+			duck = "rideduck",
+			nap = "ridenap",
 		},
 		{
 			still = "tower",
@@ -975,8 +1133,11 @@ return function(Poses: any): any
 			grab = "towergrab",
 			laugh = "towerlaugh",
 			rest = "towersit",
+			nap = "towernap",
 			climb = "towergrab",
 			glide = "prow",
+			slide = "towerslide",
+			duck = "rideduck",
 		},
 		{
 			still = "prowstill",
@@ -988,6 +1149,7 @@ return function(Poses: any): any
 			grab = "towergrab",
 			laugh = "towerlaugh",
 			rest = "towersit",
+			nap = "towernap",
 			climb = "towergrab",
 			glide = "prow",
 		},

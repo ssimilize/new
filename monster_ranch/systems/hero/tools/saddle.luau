@@ -12,7 +12,9 @@
 	on top of her head. So do a kitten (between her ears), a house and a hill, where one sees where one goes.
 
 	The map: a box around the seat, in studs of the rider (one stud = 1/8 of a kitten or a horse, 1/26 of a house, 1/96 of a
-	hill), one character a cell: how far the skin is, below zero inside her.
+	hill), one character a cell: how far the skin is, below zero inside her. From the horse on, ears, wings, tails and what else goes
+	its own way are not in it: at a gallop the ears lie back, and a hand that holds on to one would hang in the air. The kitten's are:
+	there she hugs an ear.
 ]]
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -99,8 +101,23 @@ local function whole(tris: { number }): ({ number }, boolean)
 	return out, false
 end
 
+-- Bones that go their own way, without number and side.
+local LOOSE = {}
+for name in
+	string.gmatch(
+		"ear tail wing birdW bird chick feel lure whip weed flag scarf scarfA scarfB cape tenL_ tenR_ fluke ray rayb rayc rayd drip",
+		"%S+"
+	)
+do
+	LOOSE[name] = true
+end
+local function loose(name: string): boolean
+	return LOOSE[name] or LOOSE[(string.gsub(string.gsub(name, "%d", ""), "[LR]$", ""))] == true
+end
+
 -- All triangles of her skin as nine numbers each; no ink, no stiff parts (a cloud), no drawings that wait in her head.
-local function skin(line: string, stage: number, rig: any): ({ number }, boolean)
+-- firm: without what is loose.
+local function skin(line: string, stage: number, rig: any, firm: boolean): ({ number }, boolean)
 	local out = {}
 	for _, part in Bodies.parts(line, stage) do
 		if part.rigid then
@@ -119,7 +136,7 @@ local function skin(line: string, stage: number, rig: any): ({ number }, boolean
 					end
 				end
 			end
-			if whose > 0 and rig.hidden[whose] then
+			if whose > 0 and (rig.hidden[whose] or firm and loose(rig.bones[whose].name)) then
 				continue
 			end
 			for k = 1, 3 do
@@ -482,6 +499,31 @@ local function n(value: number): string
 	return (string.gsub(string.gsub(string.format("%.4f", value), "0+$", ""), "%.$", ""))
 end
 
+-- What is loose does not carry him: a crown of rays goes past his legs, he sits on the head under it.
+local function sits(place: any, tris: { number }, stud: number)
+	local down = buckets(tris, 2, 0.05)
+	local sum, count = 0, 0
+	for dx = -1, 1 do
+		for dz = -1, 1 do
+			local best = -huge
+			for _, hit in down(place.at[3] + dz * stud * 0.2, dx * stud * 0.2) do
+				best = max(best, hit[1])
+			end
+			if best > place.at[2] - stud * 1.4 then
+				sum += best
+				count += 1
+			end
+		end
+	end
+	if count >= 5 then
+		local under = place.at[2] - sum / count
+		if under > stud * 0.12 then
+			print(string.format("  loose things under the seat: %.2f studs lower", under / stud))
+			place.at[2] -= under
+		end
+	end
+end
+
 for _, line in lines do
 	local began = os.clock()
 	local out = {
@@ -498,11 +540,18 @@ for _, line in lines do
 		end
 		local rig = Bodies.rig(line, stage)
 		if not cache[stage] then
-			local tris, both = skin(line, stage, rig)
+			local tris, both = skin(line, stage, rig, false)
 			cache[stage] = { tris = tris, both = both }
+			if form > 1 then
+				tris, both = skin(line, stage, rig, true)
+				cache[stage].firm = { tris = tris, both = both }
+			end
 		end
 		local tris = cache[stage].tris
 		local place, profile = seat(tris, rig, form)
+		if cache[stage].firm then
+			sits(place, cache[stage].firm.tris, STUD[form])
+		end
 		if look then
 			print(
 				string.format(
@@ -534,7 +583,13 @@ for _, line in lines do
 				end
 			end
 		else
-			local letters, inside = map(tris, cache[stage].both, place.at, STUD[form])
+			local held = cache[stage]
+			if form > 1 and not held.firm then -- a horse that has only the body of the kitten
+				held.firm = {}
+				held.firm.tris, held.firm.both = skin(line, stage, rig, true)
+			end
+			held = if form > 1 then held.firm else held
+			local letters, inside = map(held.tris, held.both, place.at, STUD[form])
 			local ears = ""
 			for _, side in { "L", "R" } do
 				local one = place.ears[side]

@@ -57,7 +57,13 @@ return function(t)
 			c.world:Run(function()
 				ride.size, ride.full = size, SIZES[size + 1].speed
 				seat.size = SIZES[size + 1].hero
-				critter:Pop(size + 1)
+				-- as Mount does it: another body in one frame, without the show of an evolution
+				critter:_drop()
+				critter:_wearForm(size + 1)
+				critter.hitK = nil
+				critter:_scale()
+				critter.wear:Dress()
+				critter:_fetch()
 				critter:Resize(SIZES[size + 1].studs, 0)
 			end)
 		end
@@ -112,6 +118,28 @@ return function(t)
 				if size == 0 then
 					expect(least).toBeLessThan(0.3)
 				end
+			end
+			-- It stands still for long: she falls asleep on it, and is awake when it walks on or somebody wants something.
+			for _, size in { 1, 2, 0 } do
+				if s.ride.size ~= size then
+					s.size(size)
+					s.go(2.8) -- in the air for a second, and then she laughs for another
+				end
+				hero.Bond.calm = 60
+				s.go(0.6)
+				expect({ size, hero.Bond:Asleep() }).toEqual({ size, true })
+				s.c.world:Run(function()
+					walker:Pose("wave", 1)
+				end)
+				s.go(0.4)
+				expect({ size, hero.Bond:Asleep() }).toEqual({ size, false })
+				s.go(1.6)
+				hero.Bond.calm = 60
+				s.go(0.2)
+				s.ride.speed = 12
+				s.go(0.2)
+				expect(hero.Bond:Asleep()).toBe(false)
+				s.ride.speed = 0
 			end
 			-- And down again.
 			s.c.world:Run(function()
@@ -179,6 +207,35 @@ return function(t)
 			expect(right).toBeLessThan(0.35)
 			s.c.world:Run(function()
 				walker:Destroy()
+				s.critter:Destroy()
+			end)
+			expect(s.c:Problems()).toEqual({})
+		end)
+
+		it("shows a star over a friend on a hill who is too far away to be seen", function()
+			local s = set()
+			local V3 = s.g.Vector3
+			s.c.world:Run(function()
+				local star = s.c:require(s.c.core.Hero.Star).new(s.c.world.workspace)
+				local at, eye = V3.new(0, 96, 0), V3.new(600, 10, 0)
+				for _ = 1, 60 do
+					star:Step(FRAME, at, eye)
+				end
+				expect(star.part.Transparency).toBe(0)
+				expect(star.part.Size.X > 4 and star.part.Size.X < 9).toBe(true)
+				expect(star.part.Position.Y > at.Y + 8).toBe(true)
+				-- Near enough to see her, and when she comes down: nothing is left of it.
+				for _ = 1, 60 do
+					star:Step(FRAME, at, V3.new(40, 96, 0))
+				end
+				expect(star.part.Transparency).toBe(1)
+				for _ = 1, 60 do
+					star:Step(FRAME, at, eye)
+				end
+				star:Step(FRAME, nil, eye)
+				expect(star.part.Transparency).toBe(1)
+				star:Destroy()
+				s.walker:Destroy()
 				s.critter:Destroy()
 			end)
 			expect(s.c:Problems()).toEqual({})

@@ -5,9 +5,11 @@
 	Hears     HeroStudio.Changed (userId, look)      HeroStudio.Moved (userId, path): somebody shows a pose, a dance, an awakening
 	          Flight.Fever, Ranch.CameHome           she awakens in the fever, she comes home with her entrance
 	          what else happens on the ranch: Feels, the table CUES
-	Asks      HeroStudio:Look(userId?)
+	Asks      HeroStudio:Look(userId?)                 Cue  Felt (userId, id): somebody shows a feeling
 	API       Hero:Do(name, how?, userId?) -> boolean      the one door: "pull" "pour" "call" "power" "won" "feel" ... or any
 	                                           pose there is. README, "Hero:Do"
+	          Hero:Held(key | false, at?, tall?, want?)      a finger lies on a thing: she has it by its light
+	          Hero:Feel(id)                    one of the eight Feelings (src/shared/Feelings), for everybody to see
 	          Hero:Of(userId?) -> walker?      the hero of a player who is here: .Hero:Face(...), :Pose("wave", 2)
 	          Hero:Mine() -> hero?             mine, for a spec, a photo, a cheer
 	          Hero:All() -> { walker }
@@ -21,8 +23,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Bin = require(ReplicatedStorage.Packages.Bin)
+local Crowd = require(script.Crowd)
 local Door = require(script.Door)
 local Feels = require(script.Feels)
+local Saddle = require(script.Saddle)
+local Tools = require(script.Tools)
 
 local System = { Name = "Hero" } :: any
 
@@ -31,6 +36,8 @@ local walkers: { [Player]: any } = {}
 local worn: { [Player]: any } = {}
 local folder: Folder?
 local door: any
+local saddle: any
+local tools: any
 local met: { [Player]: number } = {} -- when she last waved to somebody
 local dancing = 0 -- until the pets around are asked again
 local waited = 0 -- how long my character has been there without a hero, in the first seconds of the game
@@ -59,6 +66,16 @@ end
 
 function System:Do(name: string, how: any?, userId: number?): boolean
 	return door ~= nil and door:Do(name, how, userId)
+end
+
+function System:Held(key: string | boolean, at: Vector3?, tall: number?, want: number?)
+	if door then
+		door:Held(key, at, tall, want)
+	end
+end
+
+function System:Feel(id: string): boolean
+	return door ~= nil and door:Feel(id)
 end
 
 function System:Move(path: string, userId: number?): boolean
@@ -116,6 +133,8 @@ local function leave(player: Player)
 	local walker = walkers[player]
 	if walker then
 		walkers[player], worn[player], met[player] = nil, nil, nil
+		saddle:Leave(player)
+		tools:Drop(walker)
 		walker:Destroy()
 	end
 end
@@ -201,7 +220,8 @@ end
 
 function System.Init(context: any)
 	ctx = context
-	door = Door.new(ctx, System)
+	tools, saddle = Tools.new(ctx), Saddle.new(ctx)
+	door = Door.new(ctx, System, tools)
 end
 
 -- The studio starts after this system, and may not be there at all.
@@ -258,6 +278,30 @@ local function begin()
 	end)
 end
 
+--[[
+	Every frame, before Mount moves the monsters (tests/client_ride). Critters draws them first of all, where they were put a frame
+	ago, and that is where critter.place still says they are now: a rider who came after Mount would be a frame ahead of the fur.
+]]
+local wait = 1
+local function walk(dt: number)
+	for player, walker in walkers do
+		if player.Parent then
+			saddle:Step(player, walker, dt)
+			walker:Step(dt)
+		else
+			leave(player)
+		end
+	end
+	tools:Step(dt)
+	Crowd.step(dt, walkers)
+	wait -= dt
+	if wait <= 0 then
+		wait = 0.5
+		greet(os.clock())
+	end
+	along(dt)
+end
+
 -- Before anybody knows what I wear nobody stands there: the avatar of Roblox is not who one is here. If no hero comes, it is.
 local function veil(dt: number, comes: boolean)
 	local character = ctx.Player.Character
@@ -270,7 +314,7 @@ local function veil(dt: number, comes: boolean)
 end
 
 function System.Start()
-	local loaded, wait = false, 1
+	local loaded = false
 	ctx.Store:WhenReady(function()
 		loaded = true
 	end)
@@ -284,19 +328,7 @@ function System.Start()
 			end
 			return
 		end
-		for player, walker in walkers do
-			if player.Parent then
-				walker:Step(dt)
-			else
-				leave(player)
-			end
-		end
-		wait -= dt
-		if wait <= 0 then
-			wait = 0.5
-			greet(os.clock())
-		end
-		along(dt)
+		walk(dt)
 	end, { name = "Walk" })
 	ctx.Bin:Add(function()
 		for player in table.clone(walkers) do

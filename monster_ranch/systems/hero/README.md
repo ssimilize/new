@@ -10,6 +10,9 @@ What one wears is chosen in `systems/hero_studio`; what a hero is, how she moves
 | Body, sewing, paint, poses, scenes, sway, mood: numbers only, no Roblox objects | `packages/Wear` |
 | The same as instances: one hero, the one who walks, the one who flies, live pictures, awakening | `core/client/Hero` |
 | Who is a hero, what they wear, what others see of a dance | `src/client/init` (its header is the API) |
+| Who of the others has painted clothes, who is the crowd | `src/client/Crowd` |
+| How her monster goes, read off it for the ride | `src/client/Saddle` |
+| What she has in her hands for a job | `src/client/Tools`, `src/shared/Kit/tools` |
 | What happens in the game and what she does about it: one table, `CUES` | `src/client/Feels` |
 | Things for her hand and companions, one file each (HERO.md 5e, 5f) | `src/shared/Wear/hand`, `src/shared/Wear/friend` |
 | The helper both are built with | `src/shared/Held` |
@@ -28,26 +31,39 @@ on the ground all of her does it. It begins in the frame it is asked for. `Hero:
 | `reach` | `at` = Vector3 or fn, `size` of the thing, `want` 0..1 | she has the thing by its light: two fingers, or both hands for a house and a hill. Until `stop` |
 | `pull` | `at`, `count` = lights | hand over hand on a rope of light: a flick for 1, both hands for 3, all of her for 8; then she catches it and lifts it up |
 | `pour` | `at`, `count` | the arms open and it flows |
+| `haul` | `at` | the same with all her weight and without an end, for whoever pulls together with others, until `stop`. Its rope is the caller's: it ends at `walker.Hero:Grip()` |
 | `feed` | `count` | both palms into the fur of the one she rides |
 | `no` | | that does not go: a shake of the head, and she shows empty hands |
-| `call` | `size` 0..3 | down on her heels and two fingers; slap on the thigh and point; fists on the hips and a stamp; both arms to the sky |
-| `power` | `id` of `content/Powers` | the twelve, each its own |
-| `won` / `lost` | `n`? | six ways to have won, two to laugh at oneself; never the same twice in a row |
+| `call` | `size` 0..3 | down on her heels and two fingers; slap on the thigh and point; fists on the hips and a stamp; both arms to the sky. Its peak: kitten at once, the others after 0.13 s. |
+| `power` | `id` of `content/Powers` | the twelve, each its own. In the open world `Powers.Cast` does it by itself, for everybody one sees; in a fight the ring says it. Its peak: bolt 0.24 s, updraft 0.2, copy 0.24, comet 0.26, bubble 0.22, float 0.16, blackhole 0.24, slam 0.24, lasso 0.5, cloud at once, bloom 0.3, echo 0.14. |
+| `won` / `lost` | `n`? | six ways to have won, two to laugh at oneself; never the same twice in a row. For a minute after it one sees it on her, from behind and with the monster hidden too: chest out, wings spread and a bop to a tune of her own, or a round back, a hanging head and wings let down, with the faces to it (`hero:Spirit`; the numbers are `Wear.Mood.Bear`). It steps aside while her whole body does something else. `Ring.Ended` does it when nobody has shown it yet |
 | `hold` | `critter`, `game`? | a kitten in her arms. `game`: `rub scratch rock lift still tickle hum look`, or `sneeze` (2.1 s) and `cheek`. Put the kitten at `walker.Hero:Cradle()` every frame |
-| `job` | `id` = a place of `systems/work` | she shows that work with her own hands; her stroke falls at 0.35 s, when the place itself answers, then she looks: now you |
-| `feel` | `id`, `n`? | the wheel: `wave laugh dance sit cheer thank sorry sleep` |
+| `job` | `id` = a place of `systems/work` | she shows that work with her own hands and its tool (`client/Tools`, `shared/Kit/tools`); her stroke falls at 0.35 s, when the place itself answers, then she looks: now you |
+| `feel` | `id`, `n`? | the wheel: `wave laugh dance sit cheer thank sorry sleep`. On this screen only; **the button of the wheel calls `Hero:Feel(id)`**: everybody sees it, and one that stays (dance, sit, sleep) ends at the second tap. Order and icons: `src/shared/Feelings.LIST` |
+| `sing` | `n` 1..3 | a song in three heights, on the beat, until `stop`: from the belly, hand on the heart, on her toes with an arm in the air |
+| `warm` `stuck` | | hands to a fire; a foot that does not come out of the clay. Both until `stop` |
+| `dunk` | | under in a bath with her monster, up, and she shakes herself. She does it by herself when Mount dips her |
+| `notice` | `at` a place or a function, `seconds`? `much`? 0..1 | she looks there, eyes first, then head, then chest; asleep on her monster she wakes for it (from 0.5 on) |
 | any act or pose | `seconds`? | `packages/Wear`: `amazed`, `lookout`, `hug`, ... |
 
 `at` as a function is asked every frame, so she keeps hold of what moves. `done` = fn, called once when it is over.
-By herself she hears `Big.Sized` (pull, pour, feed), `Big.Refused` (no) and `Big.Held` (reach): nobody calls her for light.
+By herself she hears `Big.Sized` (pull, pour, feed) and `Big.Refused` (no): nobody calls her for light. Whoever has the finger on a thing says
+`Hero:Held(key, at?, tall?, want?)`, and `Hero:Held(false)` when it lets go; she reaches for it, and what she is doing with light already goes on.
 
 ## On a monster
 
-Lane `body` says where: `walker:Carry({ place, pose, size, ride = { critter, size, speed, full, turn, vy, air, climbs, glides, swim } })` every frame. How she is there
+Lane `body` says where: `walker:Carry({ place, pose = "sit" | "stand", size })` every frame, no more. `src/client/Saddle` reads off the monster
+under her how it goes (speed, bend, jump, climbing, gliding on foil, clay squeezed flat, faster than it can run: on its own paint) and puts
+`ride = { critter, size, speed, full, turn, vy, air, climbs, glides, flat, swim }` into that carry; whoever gives a `ride` of their own is believed. The hero steps before `Mount` does: a monster is drawn where it was put
+a frame ago, and that is the back she sits on (`tests/client_ride` measures it at a gallop). How she is there
 is `core/client/Hero/Ride`: she lies on a kitten, rides a horse, stands on a house and at the bow of a hill; she has weight, looks into the bend,
-is thrown up by a pop (six ways up, six down, never one of the last two) and laughs. Hands, knees and soles lie on the real skin: `Fur/<line>` is a
+is thrown up by a pop (six ways up, six down, never one of the last two) and laughs. What throws her monster a third faster than it can jump
+(a trampoline, a whale) throws her out of the saddle and back into it as well. Hands, knees and soles lie on the real skin: `Fur/<line>` is a
 map of the distance to it around the seat of all four bodies, made by `tools/saddle`. **A line whose shape has changed needs it again:**
 `lune run systems/hero/tools/saddle <line>`. A line without a map is ridden as before (`place` and `pose`).
+
+When it becomes a hill she awakens with it: the 1.6 s version of what she wears as awakening, without film or camera, and she stays so until it is
+no hill any more. Whoever is too far away to see her sees a star over her (`core/client/Hero/Star`).
 
 ## A new thing for her hand, a new companion
 
@@ -74,7 +90,7 @@ map of the distance to it around the seat of all four bodies, made by `tools/sad
 ## Proofs
 
 `pieces_1` to `pieces_8` measure every piece of every hero system, near and far; `held`, `friend` and `acts` play each thing, companion and scene;
-`client_deeds` plays all that her hands do; `core/tests/HeroRide` rides a real monster through all four sizes; `suit` proves that she is dressed in every look; `client_hero`, `client_everybody`, `client_memory`, `client_awaken`, `client_awaken_gone` run the real client.
+`client_ride` boots the whole open world and rides, pops, flies and does every word of the door in it; `client_deeds` plays all that her hands do; `core/tests/HeroRide` rides a real monster through all four sizes; `suit` proves that she is dressed in every look; `client_hero`, `client_everybody`, `client_memory`, `client_awaken`, `client_awaken_gone` run the real client.
 
 ## Decided here
 

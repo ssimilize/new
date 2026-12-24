@@ -15,6 +15,7 @@
 		deed:Face(face) -> face               hers, when she has one
 		deed:Hands(hands) -> hands            how far they are closed
 		deed.Cradle -> CFrame | nil           where the kitten in her arms has its feet (Packages/Wear/Holds), in the world
+		deed.Grip -> Vector3 | nil            the hand in which somebody else's rope ends (haul), in the world
 ]]
 
 local Fur = require(script.Parent.Fur)
@@ -131,7 +132,7 @@ function Deed:Step(dt: number, place: CFrame, k: number, ride: Any?)
 		self.arms[-1], self.arms[1], self.back = 0, 0, 0
 		self.tie[-1], self.tie[1] = 0, 0
 		self.goals[-1], self.goals[1] = nil, nil
-		self.nest, self.Cradle = nil, nil
+		self.nest, self.Cradle, self.Grip = nil, nil, nil
 		return
 	end
 	self.over:Step(dt)
@@ -214,7 +215,7 @@ function Deed:_nests(one: Any, d: Any, waist: CFrame, about: Vector3, dt: number
 	d.wide, d.tall = wide, tall
 	local goal = one.cradle(d)
 	if self.Now then
-		self.nest = if self.nest then self.nest:Lerp(goal, 1 - exp(-dt * 16)) else goal
+		self.nest = if self.nest then self.nest:Lerp(goal, 1 - exp(-dt * 11)) else goal
 	end
 	-- It goes where her chest goes and does not tip over with it.
 	local look = V3(waist.LookVector.X, 0, waist.LookVector.Z)
@@ -321,6 +322,8 @@ function Deed:Solve(out: { CFrame }, about: Vector3, dt: number)
 		end
 		self.grips[side] = grip
 	end
+
+	self.Grip = if one.grip and self.Now then about + (d.palm(one.grip) - about) * k else nil
 
 	-- The light between her and the thing, in the world.
 	local rope = self.rope

@@ -1,7 +1,9 @@
 --[[
 	Door: what other lanes ask of a hero, one door for all of it (systems/hero/README.md has the list for them).
 
-		Door.new(ctx, system) -> door
+		Door.new(ctx, system, tools) -> door
+		door:Feel(id)                                one of the eight Feelings, for everybody to see; the same one again ends it
+		door:Held(key | false, at?, tall?, want?)    a finger lies on a thing, or has let go
 		door:Do(name, how?, userId?) -> boolean      false = nobody of that id here, or no such word
 
 	A word is one of WORDS here (it needs its options to know which movement is meant), or any deed (Packages/Wear/Deeds), act or
@@ -10,11 +12,14 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
+local Feelings = require(ReplicatedStorage.Systems.Hero.Feelings)
 local Poses = require(ReplicatedStorage.Packages.Wear).Poses
 local Calls, Deeds, Holds, Jobs = Poses.Calls, Poses.Deeds, Poses.Holds, Poses.Jobs
 
 local Door = {}
 Door.__index = Door
+
+local AGAIN = 8 -- seconds: a fight is not won twice
 
 -- Never the same of a list twice in a row, and on every screen the same one when somebody says which.
 local function one(self: any, list: { string }, key: string, how: any): string
@@ -26,19 +31,6 @@ local function one(self: any, list: { string }, key: string, how: any): string
 	self.last[key] = list[n]
 	return list[n]
 end
-
--- The eight feelings of the wheel (HERO.md, 3): what there is of each, so that it is never quite the same.
-local FEEL: { [string]: { string } } = {
-	wave = { "hello", "call" },
-	laugh = { "wonlaugh", "giggle" },
-	dance = { "paws", "starshuffle", "washer", "jelly", "moonhop", "sockslide", "idol", "robot" },
-	sit = { "rest" },
-	cheer = { "victory", "fistpump", "jacks", "wonstar" },
-	thank = { "bow", "hug" },
-	sorry = { "sorry" },
-	sleep = { "doze" },
-}
-Door.FEEL = FEEL
 
 -- how -> name of the movement, and what of `how` goes along.
 local WORDS: { [string]: (any, any) -> string? } = {
@@ -71,14 +63,17 @@ local WORDS: { [string]: (any, any) -> string? } = {
 	lost = function(self, how)
 		return one(self, Calls.LOST, "lost", how)
 	end,
-	feel = function(self, how) -- { id, n? }
-		local list = FEEL[how.id]
-		return list and one(self, list, how.id, how)
+	sing = function(_, how) -- { n = 1..3, low to high }
+		return Poses.Life.SING[math.clamp(how.n or 2, 1, 3)]
+	end,
+	feel = function(self, how) -- { id = of Feelings, n? }
+		local row = Feelings.Of[how.id]
+		return row and one(self, row.acts, how.id, how)
 	end,
 }
 
-function Door.new(ctx: any, system: any): any
-	return setmetatable({ ctx = ctx, system = system, random = Random.new(), last = {} }, Door)
+function Door.new(ctx: any, system: any, tools: any): any
+	return setmetatable({ ctx = ctx, system = system, tools = tools, random = Random.new(), last = {} }, Door)
 end
 
 function Door:Do(name: string, how: any?, userId: number?): boolean
@@ -92,11 +87,24 @@ function Door:Do(name: string, how: any?, userId: number?): boolean
 		walker.Hero:Do(nil)
 		return true
 	end
+	if name == "notice" then -- { at = a place or a function that gives one, seconds?, much = 0..1? }: she looks, and wakes for it
+		if not options.at then
+			return false
+		end
+		walker.Mind:Notice(options.at, options.seconds or 2.5, options.much)
+		return true
+	end
 	local word = WORDS[name]
 	local id = if word then word(self, options) else name
 	local deed = id and Deeds.Any(id)
 	if not deed then
 		return false
+	end
+	if name == "job" then
+		self.tools:Begin(walker, options.id)
+	elseif name == "won" or name == "lost" then
+		walker.Hero:Spirit(name, if name == "won" then 60 else 40)
+		walker.shown = os.clock()
 	end
 	if deed.whole == id and not walker:Riding() then
 		walker:Pose(id, options.seconds)
@@ -111,10 +119,83 @@ function Door:Do(name: string, how: any?, userId: number?): boolean
 	return walker.Hero:Do(id, options)
 end
 
+--[[
+	A feeling of mine. Here it is seen in this frame, the others see it when the server has told them. One that stays (she sits, she
+	dances, she sleeps) ends when it is chosen a second time, or when she does something else.
+]]
+function Door:Feel(id: string): boolean
+	local ctx, row = self.ctx, Feelings.Of[id]
+	local walker = self.system:Of()
+	if not row or not walker then
+		return false
+	end
+	local act = self.felt
+	local shows = act ~= nil and (walker._gesture == act or walker.Hero:Deeds() == act)
+	local ends = row.stays == true and shows and table.find(row.acts, act) ~= nil
+	local n = 1
+	if ends then
+		self.felt = nil
+		self:Do("stop")
+	else
+		self.felt = one(self, row.acts, id, {})
+		n = table.find(row.acts, self.felt) :: number
+		self:Do("feel", { id = id, n = n })
+	end
+	ctx.Cue:Publish("Felt", ctx.Player.UserId, if ends then "none" else id)
+	task.spawn(function()
+		ctx.Net:Request("Feel", { id = if ends then "none" else id, n = n })
+	end)
+	return true
+end
+
 -- ─── What the game says by itself ────────────────────────────────────────────────────
 
 local function cost(size: number?): number
 	return if size then Big.cost(size) else 0
+end
+
+-- What of a thing one takes hold of.
+local function grip(thing: any): () -> Vector3
+	return function()
+		return thing.at + Vector3.new(0, (thing.tall or 2) * 0.55, 0)
+	end
+end
+
+function Door:_lead(): string?
+	local Mount = self.ctx:Get("Mount")
+	return Mount and Mount.Lead and Mount:Lead()
+end
+
+--[[
+	A finger lies on a thing: she has it by its light, two fingers or both hands. want = 0..1, how far it is pulled; at, tall = where it is,
+	if Big does not know it. key = false: let go. What she is doing with light already is not disturbed.
+]]
+function Door:Held(key: string | boolean, at: Vector3?, tall: number?, want: number?)
+	local walker = self.system:Of()
+	if not walker then
+		return
+	end
+	local now = walker.Hero:Deeds()
+	local holds = now == "reach" or now == "reachboth"
+	if not key then
+		if holds then
+			walker.Hero:Do(nil)
+		end
+		return
+	end
+	if key == self:_lead() or now and not holds then
+		return
+	end
+	local system = self.ctx:Get("Big")
+	local thing = system and system.Find and system:Find(key :: any)
+	if at or thing then
+		self:Do("reach", {
+			at = if thing then grip(thing) else at,
+			size = if system then system:Size(key, thing and thing.natural) else 0,
+			tall = tall,
+			want = want,
+		})
+	end
 end
 
 --[[
@@ -123,15 +204,16 @@ end
 ]]
 function Door:Start()
 	local ctx = self.ctx
-	local function lead(): string?
-		local Mount = ctx:Get("Mount")
-		return Mount and Mount.Lead and Mount:Lead()
-	end
-	local function place(thing: any): () -> Vector3
-		return function()
-			return thing.at + Vector3.new(0, (thing.tall or 2) * 0.55, 0)
+	ctx.Net:On("Felt", function(news: any)
+		if news.user ~= ctx.Player.UserId and self.system:Of(news.user) then
+			if news.id == "none" then
+				self:Do("stop", nil, news.user)
+			else
+				self:Do("feel", { id = news.id, n = news.n }, news.user)
+			end
+			ctx.Cue:Publish("Felt", news.user, news.id)
 		end
-	end
+	end)
 	ctx.Cue:Subscribe("Big.Sized", function(key: string, size: number?, was: number?)
 		-- Somebody else feeds the one they ride: that is in the key. Whose hand pulled a mushroom small, nobody says.
 		local user = tonumber(string.match(key, "^m_(%d+)_"))
@@ -147,7 +229,7 @@ function Door:Start()
 		end
 		local system = ctx:Get("Big")
 		local thing = system.Find and system:Find(key)
-		if key == lead() then
+		if key == self:_lead() then
 			local count = cost(size) - cost(was)
 			if count > 0 then
 				self:Do("feed", { count = count })
@@ -159,40 +241,30 @@ function Door:Start()
 		local natural = thing.natural or 0
 		local count = cost(size or natural) - cost(was or natural)
 		if count ~= 0 then
-			self:Do(if count > 0 then "pour" else "pull", { at = place(thing), count = math.abs(count) })
+			self:Do(if count > 0 then "pour" else "pull", { at = grip(thing), count = math.abs(count) })
 		end
 	end)
-	ctx.Cue:Subscribe("Big.Refused", function(key: string)
-		if key == lead() or self.system:Of() then
-			self:Do("no")
+	-- Whoever lets their monster use its power shows it with the whole body. What goes on by itself (a machine, a wonder) is nobody's call.
+	ctx.Cue:Subscribe("Powers.Cast", function(told: any)
+		if
+			type(told) == "table"
+			and told.user
+			and not told.from
+			and not told.meet
+			and (told.step or 1) == 1
+		then
+			self:Do("power", { id = told.power }, told.user)
 		end
 	end)
-	-- A finger lies on a thing (Big.Held): she has it by the light. false = let go.
-	ctx.Cue:Subscribe("Big.Held", function(key: string | boolean, at: Vector3?, tall: number?, want: number?)
-		local walker = self.system:Of()
-		if not walker then
-			return
+	-- However it went, for a minute one sees it on her. Who has shown it already (the last star of the fight) does not twice.
+	ctx.Cue:Subscribe("Ring.Ended", function(won: boolean?)
+		local mine = self.system:Of()
+		if mine and won ~= nil and os.clock() - (mine.shown or -math.huge) > AGAIN then
+			self:Do(if won then "won" else "lost")
 		end
-		local now = walker.Hero:Deeds()
-		if not key then
-			if now == "reach" or now == "reachboth" then
-				walker.Hero:Do(nil)
-			end
-			return
-		end
-		if key == lead() or now and now ~= "reach" and now ~= "reachboth" then
-			return
-		end
-		local system = ctx:Get("Big")
-		local thing = system.Find and system:Find(key :: any)
-		if at or thing then
-			self:Do("reach", {
-				at = if thing then place(thing) else at,
-				size = system:Size(key, thing and thing.natural),
-				tall = tall,
-				want = want,
-			})
-		end
+	end)
+	ctx.Cue:Subscribe("Big.Refused", function()
+		self:Do("no")
 	end)
 end
 

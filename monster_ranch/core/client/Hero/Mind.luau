@@ -13,6 +13,8 @@
 		mind:React(name)                                something happened: a row of Mind.REACT
 		mind:Rides(critter?)                            the monster she sits on: she looks past it, and as far as it is high.
 		                                                What happens she then answers with arms, back and head: mind:Answer()
+		mind:Sleeps(on)                                 on the back of her monster: she looks at nothing
+		mind:Wakes() -> boolean                         something is worth waking up for
 		mind:Answer() -> act?                           the act she owes to something that happened; asked for once, it is gone
 		mind:Busy()                                     she plays a scene of her own just now
 ]]
@@ -46,6 +48,7 @@ Mind.REACT = {
 	thanks = { act = "bow", feel = "proud" },
 	phew = { act = "phew" },
 	what = { act = "shrug" },
+	cold = { act = "shiver" },
 	dizzy = { act = "dizzy" },
 	star = { feel = "star" },
 	awe = { act = "amazed", feel = "star" },
@@ -57,6 +60,7 @@ local FIRST, NEXT = 6, 11 -- seconds she stands before the first scene, and betw
 local LONG = 50 -- seconds: now she sits down
 local GLANCE = 17 -- studs: a pet further away is not looked at
 local CLOSE = 5.2
+local WORTH = 0.5
 local HIGH = 2.6 -- times the height of her monster: so much further she sees from up there
 
 function Mind.new(hero: Any, options: Any?): Any
@@ -88,6 +92,16 @@ end
 
 function Mind:Rides(critter: Any?)
 	self.mount = critter
+end
+
+function Mind:Sleeps(on: boolean)
+	self.sleeps = on
+end
+
+-- Something is going on that is worth waking up for.
+function Mind:Wakes(): boolean
+	local watch = self.watch
+	return self.want ~= nil or watch ~= nil and watch.much >= WORTH
 end
 
 function Mind:Answer(): string?
@@ -288,7 +302,7 @@ function Mind:Step(dt: number, place: CFrame, doing: string, speed: number): str
 		end
 	end
 	-- In a scene her head has something else to do, unless somebody is in it.
-	self.hero:LookAt(if act and not self.watch then nil else self.at)
+	self.hero:LookAt(if self.sleeps or act and not self.watch then nil else self.at)
 	return act
 end
 

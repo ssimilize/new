@@ -1279,6 +1279,7 @@ Poses.Stances = require(script.Parent.Stances)(Poses, Poses.Acts.P)
 Poses.Rides = require(script.Parent.Rides)(Poses)
 Poses.Calls = require(script.Parent.Calls)(Poses)
 Poses.Jobs = require(script.Parent.Jobs)(Poses)
+Poses.Life = require(script.Parent.Life)(Poses)
 Poses.Deeds = require(script.Parent.Deeds)(Poses)
 Poses.Holds = require(script.Parent.Holds)(Poses)
 

@@ -30,6 +30,7 @@ local floor, min, max, exp, clamp, deg, atan2 =
 
 -- Further away than this nobody sees where somebody else looks.
 local SEEN = 45
+local FACES = 110 -- studs for one of size 1: beyond that her head is less than twenty points wide
 -- Painted ahead, so that no change waits.
 local QUICK =
 	{ "neutral", "happy", "determined", "joy", "smile", "surprised", "laugh", "gale", "gale2", "power" }
@@ -130,6 +131,7 @@ function Alive:_feel(dt: number): Any
 	state.air = mover._row ~= nil and mover._row.ground == false
 	state.idle = (hero.Doing or mover.name) == "stand" and self.speed < 1
 	state.awake = hero.Lift
+	state.spirit = hero._spirit
 	return state
 end
 
@@ -197,6 +199,13 @@ function Alive:Step(dt: number)
 		hero._look_, hero._lookEnds = nil, nil
 	end
 	local state = self:_feel(dt)
+	local camera = Workspace.CurrentCamera
+	local head = hero:Head()
+	local way = if camera then camera.CFrame.Position - head.Position else Vector3.zero
+	local far = way.Magnitude
+	if self.shown and far > FACES * hero._k and not hero.Own then
+		return -- nobody can tell from there what kind of face it is: she keeps the one she has
+	end
 	local eyes = template.eyes
 	local now = eyes and self.shown and eyes[self.shown]
 	state.pupil = now and now.pupil
@@ -237,10 +246,6 @@ function Alive:Step(dt: number)
 
 	-- Her eyes, as long as somebody can see them.
 	now = eyes[self.shown]
-	local camera = Workspace.CurrentCamera
-	local head = hero:Head()
-	local way = if camera then camera.CFrame.Position - head.Position else Vector3.zero
-	local far = way.Magnitude
 	local seen = far < (if hero.Own then 150 else SEEN)
 		and (far < 0.1 or way.Unit:Dot(head.LookVector) > -0.25)
 	if now == nil then

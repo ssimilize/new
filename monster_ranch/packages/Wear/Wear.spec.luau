@@ -183,6 +183,9 @@ return function(t)
 	describe("Poses", function()
 		it("keep a foot, a knee or a hand on the ground, and never come through it", function()
 			for name, row in Poses.ROWS do
+				if row.saddle then -- beside a back, not on a ground (core/tests/HeroRide measures those)
+					continue
+				end
 				local mover = Poses.new("stand")
 				mover:Set(name)
 				local lowest, highest = math.huge, -math.huge
@@ -688,6 +691,32 @@ return function(t)
 	end)
 
 	describe("Faces", function()
+		it("tell for a while how the last fight went, but a surprise comes first", function()
+			local Mood, Face = t.Package("Wear.Mood"), Wear.Face
+			local mood = Mood.new(3)
+			local function seen(seconds: number, state: any): { string }
+				local list = {}
+				for _ = 1, seconds * 30 do
+					mood:Step(1 / 30, table.clone(state))
+					if mood.shown ~= list[#list] then
+						table.insert(list, mood.shown)
+						expect(Face.OF[mood.shown] ~= nil).toBe(true)
+					end
+				end
+				return list
+			end
+			seen(1, { look = "neutral" })
+			local won = seen(12, { look = "neutral", spirit = "won" })
+			expect(won[2]).toBe("smug")
+			local lost = seen(12, { look = "happy", spirit = "lost" })
+			expect(lost[2]).toBe("pout")
+			for _, name in lost do
+				expect(name == "joy" or name == "sparkle").toBe(false)
+			end
+			expect(seen(1, { look = "surprised", spirit = "lost" })[1]).toBe("surprised")
+			local over = seen(1, { look = "neutral" })
+			expect(over[#over]).toBe("neutral")
+		end)
 		it("are painted without a hole, every look of them", function()
 			local Face = Wear.Face
 			local names = Face.LOOKS

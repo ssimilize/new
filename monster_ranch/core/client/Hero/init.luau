@@ -2,7 +2,9 @@
 --[[
 	Hero: the player's own character on the screen, made of numbers (packages/Wear). design/HERO.md has the whole plan.
 
-		local hero = Hero.New({ look, parent?, detail? = "own" | "far", own?, stage?, now?, skip?, sheet? })
+		local hero = Hero.New({ look, parent?, detail? = "own" | "far" | "crowd", own?, stage?, now?, skip?, sheet? })
+		                            detail: "own" 34,000 triangles, "far" (somebody else, near me) 5,000 with 0.75 MB of
+		                            pictures, "crowd" the same 5,000 with 0.06 MB
 		                            sheet: texels of the pictures of her clothes (1024 near, 512 on a phone, 256 far)
 		                            skip: what the ray for her shade on the ground passes through (her invisible body)
 		                            look: { colours, face, pieces = { "hair/spark", ... }, body, head }
@@ -18,6 +20,7 @@
 		                            does her own way: look.idle, look.go, look.fly
 		hero:Face(name, seconds?)   a look of her own over that of the pose; nil gives it back
 		hero:Feel(name)             something happened to her: "star" "gift" "bump" "launch" "love" "pet" ... (Wear.Mood.FEEL)
+		hero:Spirit("won" | "lost", seconds?)   how the last fight went: one sees it in her back and her face for a minute
 		hero:Say(seconds)           she talks for so long
 		hero.Still = true           her face as painted: no eye moves, no lid falls (for a picture)
 		hero:LookAt(place?)         her eyes go there, then her head, as far as a neck goes, then her chest
@@ -35,6 +38,8 @@
 		hero:Show(much)             1 = there, 0 = nothing of her to see; also after a change of clothes
 		hero:Awaken(id?) -> show    systems/hero: the second everybody waits for
 		hero:Effect(piece) -> { Stop }       an aura, a trail, a footstep
+		hero:As("far" | "crowd")    another hero comes near, or goes back into the crowd: the same clothes, drawn as one sees them
+		                            from there
 		hero:Look(look)             other clothes; the old ones stay on until the new ones are made
 		hero:At(joint) -> CFrame    a joint now, in the world, in the axes of the body
 		hero:Destroy()
@@ -108,8 +113,10 @@ function Hero.New(options: Any): Any
 		Stage = options.stage,
 		Own = options.own == true,
 		Lift = 0, -- 0..1: the hair rises
-		_far = options.detail == "far",
-		_side = options.sheet or (if options.detail == "far" then 256 else Live.side()),
+		Detail = options.detail or "own",
+		_far = options.detail == "far" or options.detail == "crowd",
+		_side = options.sheet
+			or (if options.detail == "far" or options.detail == "crowd" then 256 else Live.side()),
 		_place = CFrame.new(),
 		_mover = Poses.new("stand"),
 		_cframes = {},
@@ -218,6 +225,14 @@ function Hero:_wear(template: Any, face: Any)
 	if last and last ~= face then
 		Live.free(last.image)
 	end
+	local base = self._base
+	if template.key == "crowdLive" and base ~= template then
+		Make.hold(template)
+		self._base = template
+		if base then
+			Make.leave(base)
+		end
+	end
 	if before then
 		Make.leave(before)
 	end
@@ -272,10 +287,11 @@ function Hero:Look(look: Any, now: boolean?)
 	local serial = self._serial
 	self._look = look
 	local shape = Make.shape(look)
-	if self._template and self._shape == shape then
+	local detail = self.Detail
+	if self._template and self._shape == shape and self._made == detail then
 		return -- only her effects or her way of moving are others: she has all of it on already
 	end
-	local options = { far = self._far, side = self._side, live = true }
+	local options = { far = self._far, side = self._side, live = true, crowd = detail == "crowd" }
 	local function make()
 		local template = Make.get(look, slices(now), options)
 		Make.hold(template)
@@ -284,7 +300,7 @@ function Hero:Look(look: Any, now: boolean?)
 			face = mask(template)
 		end
 		if serial == self._serial and not self._gone then
-			self._shape = shape
+			self._shape, self._made = shape, detail
 			self:_wear(template, face)
 			return
 		end
@@ -300,11 +316,30 @@ function Hero:Look(look: Any, now: boolean?)
 	end
 end
 
+-- For a hero of somebody else: "far" has painted clothes, "crowd" only its colours. What she wore in the crowd she keeps, so
+-- that she is back in it at once. The other one is made in slices; until then she stays as she is.
+function Hero:As(detail: string)
+	if detail == self.Detail then
+		return
+	end
+	self.Detail = detail
+	if self._look then
+		self:Look(self._look)
+	end
+end
+
+-- As Make asks for it.
+function Hero:Far(): any
+	return if self.Detail == "crowd" then "crowd" else self._far
+end
+
 function Hero:Ready(): boolean
 	return self._template ~= nil
 end
 
 -- ─── What others say ─────────────────────────────────────────────────────────────────
+
+local SPIRIT = { won = 1, lost = -1 }
 
 -- She has her own way to stand, to go and to fly (look.idle, look.go, look.fly: packages/Wear/Styles).
 local GO = {}
@@ -333,6 +368,11 @@ function Hero:Cradle(): CFrame?
 	return self._deed and self._deed.Cradle
 end
 
+-- The hand in which a rope of somebody else ends while she hauls (hero:Do("haul", { at })), in the world.
+function Hero:Grip(): Vector3?
+	return self._deed and self._deed.Grip
+end
+
 -- What her hands do besides, or nil.
 function Hero:Deeds(): string?
 	return self._deed and self._deed.Now
@@ -359,6 +399,28 @@ end
 
 function Hero:Feel(name: string)
 	self._alive.mood:Feel(name)
+end
+
+-- For so long she thinks of how it went: "won" (chest out, chin up) or "lost" (a round back, a pout). nil = no longer.
+function Hero:Spirit(name: string?, seconds: number?)
+	self._spirit = if name and SPIRIT[name] then name else nil
+	self._spirits = seconds or 60
+end
+
+-- busy: her whole body has something else to say (she cheers, a pop throws her, she lies on a kitten).
+function Hero:_spirited(dt: number, angles: Any, busy: boolean)
+	local name = self._spirit
+	if name then
+		self._spirits -= dt
+		if self._spirits <= 0 then
+			self._spirit = nil
+		end
+	end
+	local want = if name and not busy then SPIRIT[name] else 0
+	local now = self._pride or 0
+	now += (want - now) * (1 - math.exp(-dt * (if busy then 6 else 1.6)))
+	self._pride = if math.abs(now) < 0.01 and want == 0 then nil else now
+	self._bears = Wear.Mood.Bear(angles, now, self._time, self._mover.wings)
 end
 
 function Hero:Say(seconds: number)
@@ -454,7 +516,7 @@ function Hero:_solve(dt: number)
 		self.CFrames[i] = if k == 1 then frame else frame.Rotation + about + (frame.Position - about) * k
 	end
 	sway:Step(dt, out, {
-		wings = self._mover.wings,
+		wings = if self._pride then self._bears else self._mover.wings,
 		hands = if self._deed then self._deed:Hands(self._mover.hands) else self._mover.hands,
 		wind = self._wind,
 		lift = self.Lift,
@@ -557,12 +619,18 @@ function Hero:Step(dt: number)
 		if deed and not deed.one then
 			deed = nil
 		end
-		if (bond or deed) and not self.More then
+		local spirit = self._spirit ~= nil or self._pride ~= nil
+		if (bond or deed or spirit) and not self.More then
 			angles = table.clone(angles)
 		end
 		if bond then
 			bond.Free = deed and deed.Free
 			bond:More(angles)
+		end
+		if spirit then
+			local row = bond and bond.row
+			local busy = deed ~= nil or self:_lies() or not Wear.Mood.Quiet(mover.face)
+			self:_spirited(dt, angles, busy or row and (row.lay == true or bond.Flying ~= nil) or false)
 		end
 		if deed then
 			deed:Step(dt, self._place, self._k, bond)
@@ -704,6 +772,10 @@ function Hero:Destroy()
 	if self._template then
 		Make.leave(self._template)
 		self._template = nil
+	end
+	if self._base then
+		Make.leave(self._base)
+		self._base = nil
 	end
 	if self._mask then
 		self._mask.surface:Destroy()

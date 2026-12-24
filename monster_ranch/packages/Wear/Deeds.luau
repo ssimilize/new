@@ -12,6 +12,7 @@
 			turn = 0..1                     how much of the way her chest and head turn to where it happens
 			hand = fn(d, side) -> goal?     goal = { at, out, way, share?, lift?, grip? } as Reach.arm takes it; nil: as the row has it
 			rope = fn(d) -> { Vector3 }?, strength        a rope of light through these points
+			grip = side                     somebody else's rope ends in this hand (hero:Grip)
 			ball = fn(d) -> Vector3?, size                light in her hands
 			touch = { left | right = { spot of Reach.SPOTS, from, to } }     a hand exactly on herself for so long
 			whole = act                     what the whole of her does when nothing else keeps her legs busy
@@ -239,11 +240,28 @@ return function(Poses: any): any
 			return { d.at, d.palm(-1), d.palm(1), d.palm(1) - d.dir * 0.4 - d.up * 0.7 }, 1.35
 		end,
 	}
+	-- The same without an end, for whoever pulls together with others. The rope is somebody else's: it is tied to `grip`.
+	LIST.haul = table.clone(LIST.pull8)
+	LIST.haul.long, LIST.haul.next, LIST.haul.rope, LIST.haul.whole = nil, nil, nil, "hauls"
+	LIST.haul.body = table.clone(LIST.pull8.body)
+	LIST.haul.hand = function(d, side)
+		return LIST.pull8.hand({
+			t = d.t,
+			long = 1.5,
+			knot = d.knot,
+			dir = d.dir,
+			right = d.right,
+			up = d.up,
+			look = d.look,
+		}, side)
+	end
+	LIST.haul.grip = 1
 	-- With her heels in the ground.
 	Poses.ACTS.tug = {
 		seconds = 1.5,
 		keys = {},
 	}
+	Poses.ACTS.hauls = { seconds = 1.5, keys = Poses.ACTS.tug.keys, loop = true, work = true }
 	for i = 0, HEAVES - 1 do
 		local t = i * 1.5 / HEAVES
 		table.insert(Poses.ACTS.tug.keys, {
@@ -422,14 +440,14 @@ return function(Poses: any): any
 	-- One: out of the wrist, like a ball for somebody small.
 	LIST.pour1 = {
 		body = {
-			seconds = 0.6,
+			seconds = 0.75,
 			keys = {
 				{
 					0,
 					P({
-						rs = v(-34, 0, 14),
-						re = 22,
-						w = v(2, -14, 0),
+						rs = v(-46, 0, 44),
+						re = 14,
+						w = v(2, -26, 0),
 						n = v(0, 8, 0),
 						face = "determined",
 						quick = 30,
@@ -439,9 +457,9 @@ return function(Poses: any): any
 				{
 					0.1,
 					P({
-						rs = v(96, 0, 4),
-						re = 8,
-						w = v(-10, 16, 0),
+						rs = v(138, 0, 26),
+						re = 4,
+						w = v(-8, 24, 0),
 						n = v(6, -8, 0),
 						face = "happy",
 						quick = 24,
@@ -451,16 +469,16 @@ return function(Poses: any): any
 			},
 		},
 		arms = "right",
-		long = 0.55,
+		long = 0.7,
 		turn = 1,
 		ball = function(d)
 			return d.palm(1) + d.up * 0.18, 0.34 * (1 - rise(d.t, 0.08, 0.16))
 		end,
 	}
-	-- Three: from her heart, and her arms stay open behind it.
+	-- Three: from her heart, and her arms stay open behind it, wide: whoever plays sees her from behind.
 	LIST.pour3 = {
 		body = {
-			seconds = 0.8,
+			seconds = 1,
 			keys = {
 				{
 					0,
@@ -483,8 +501,8 @@ return function(Poses: any): any
 				{
 					0.36,
 					P({
-						S = v(70, 0, 58),
-						E = 12,
+						S = v(62, 0, 104),
+						E = 6,
 						w = 4,
 						n = 8,
 						face = "smile",
@@ -496,7 +514,7 @@ return function(Poses: any): any
 			},
 		},
 		arms = "both",
-		long = 0.75,
+		long = 0.95,
 		turn = 1,
 		ball = function(d)
 			return d.chest + d.look * (0.6 + 0.5 * rise(d.t, 0.08, 0.16)) + d.up * 0.1,
@@ -538,8 +556,8 @@ return function(Poses: any): any
 				{
 					0.5,
 					P({
-						S = v(58, 0, 74),
-						E = 8,
+						S = v(48, 0, 122),
+						E = 4,
 						w = 10,
 						n = 12,
 						face = "joy",
@@ -619,7 +637,7 @@ return function(Poses: any): any
 					long = Poses.seconds(name),
 					turn = 0,
 					whole = name,
-					touch = Poses.Calls.TOUCH[name] or Poses.Jobs.TOUCH[name],
+					touch = Poses.Calls.TOUCH[name] or Poses.Jobs.TOUCH[name] or Poses.Life.TOUCH[name],
 				}
 				LIST[name] = one
 				return one

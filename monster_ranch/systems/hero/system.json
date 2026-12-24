@@ -6,8 +6,8 @@
 	"milestone": "M2",
 	"moscow": "should",
 	"depends_on": ["worlds"],
-	"api": ["Hero:Of(userId?) -> walker?", "Hero:Mine() -> hero?"],
-	"events": [],
+	"api": ["Hero:Of(userId?) -> walker?", "Hero:Mine() -> hero?", "Hero:Do(word, how?, userId?) -> boolean", "Hero:Feel(id) -> boolean", "Hero:Held(key | false, at?, tall?, want?)"],
+	"events": ["Felt"],
 	"extension_points": [
 		"src/shared/Wear/<slot>/<id>.luau: a new piece is a file, nothing else changes"
 	],

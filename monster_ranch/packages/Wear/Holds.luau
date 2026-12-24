@@ -18,6 +18,7 @@ return function(Poses: any): any
 	local ROWS, P, LIST = Poses.ROWS, Poses.Acts.P, Poses.Deeds.LIST
 	local HALF = ROWS.run.wings
 	local SOFT, CUP = 0.22, 0.34
+	local CHEST = 0.17 -- so high, in shares of the kitten, a hand lies on its chest: below its chin, when it looks outward
 	local NAME: { [string]: string } = {}
 
 	local function ease(x: number): number
@@ -25,17 +26,24 @@ return function(Poses: any): any
 		return x * x * (3 - 2 * x)
 	end
 
-	-- Where it sits: across her arms, so that one sees its face and it sees hers.
+	-- Where it sits: across her arms, before her belly, its head under her chin. In the calm ones it looks
+	-- half outward: whoever sees them from the front sees two faces.
+	local LOW = 0.78
 	local function lap(x: number, y: number, z: number, turn: number, roll: number?): CFrame
-		return CFrame.new(x, y, z) * CFrame.Angles(0, 0, rad(roll or 0)) * CFrame.Angles(0, rad(turn), 0)
+		return CFrame.new(x, y - LOW, z)
+			* CFrame.Angles(0, 0, rad(roll or 0))
+			* CFrame.Angles(0, rad(turn), 0)
 	end
 
 	-- ─── Hands ───────────────────────────────────────────────────────────────────────
 
-	-- Under it: a palm that carries, the fingers towards the other side.
+	-- Under it: a palm that carries its belly, the fingers towards the other side; its legs dangle.
 	local function under(d: any, side: number, across: number?): any
 		return {
-			at = d.nest.Position + d.right * ((across or 0.12) * side) + d.look * 0.02,
+			at = d.nest.Position
+				+ d.up * (0.21 * d.tall)
+				+ d.right * ((across or 0.12) * side)
+				+ d.look * 0.02,
 			out = -d.up + d.look * 0.15,
 			way = -d.right * side + d.look * 0.35,
 			pole = d.right * side - d.up * 0.7,
@@ -79,9 +87,9 @@ return function(Poses: any): any
 	-- ─── Still, and the eight games ──────────────────────────────────────────────────
 
 	hold("", { w = 5, n = v(-13, 6, -9), face = "love" }, function(d)
-		return lap(0.16, -0.05 + 0.02 * sin(d.t * 1.7), -0.98, 118, 3 * sin(d.t * 0.8))
+		return lap(0.16, -0.05 + 0.02 * sin(d.t * 1.7), -0.98, 66, 3 * sin(d.t * 0.8))
 	end, function(d, side)
-		return if side > 0 then under(d, side) else around(d, side)
+		return if side > 0 then under(d, side) else around(d, side, CHEST)
 	end)
 	hold("rub", { w = 4, n = v(-17, 4, -12), face = "happy" }, function(d)
 		return lap(0.1, 0, -1, 152, 2 * sin(d.t * 3))
@@ -130,7 +138,7 @@ return function(Poses: any): any
 	end)
 	hold("lift", { S = v(150, 0, 0), E = 20, w = 14, n = 30, A = -20, face = "joy", quick = 11 }, function(d)
 		local s = sin(d.t * 5)
-		return lap(0, 1.42 + 0.1 * abs(s), -0.86, 180, 6 * s)
+		return lap(0, 1.42 + LOW + 0.1 * abs(s), -0.86, 180, 6 * s)
 	end, function(d, side)
 		local out = d.right * side
 		return {
@@ -178,9 +186,9 @@ return function(Poses: any): any
 	end)
 	-- It is shy: she looks at something else, whistles, and holds it all the same.
 	hold("look", { w = v(4, 14, 0), n = v(12, 34, 8), face = "o", quick = 10 }, function(d)
-		return lap(0.12, 0, -0.98, 130, 2 * sin(d.t * 1.1))
+		return lap(0.12, 0, -0.98, 74, 2 * sin(d.t * 1.1))
 	end, function(d, side)
-		return if side > 0 then under(d, side) else around(d, side)
+		return if side > 0 then under(d, side) else around(d, side, CHEST)
 	end)
 
 	-- ─── Two moments ─────────────────────────────────────────────────────────────────
@@ -193,11 +201,11 @@ return function(Poses: any): any
 			0.16,
 			-0.05 + 0.16 * kick + 0.05 * shake * abs(sin(d.t * 15)),
 			-1 - 0.24 * kick,
-			118,
+			66,
 			-10 * kick
 		)
 	end, function(d, side)
-		return if side > 0 then under(d, side) else around(d, side)
+		return if side > 0 then under(d, side) else around(d, side, CHEST)
 	end)
 	LIST.holdsneeze.long = 2.1
 	LIST.holdsneeze.next = "hold"

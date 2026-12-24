@@ -64,6 +64,13 @@ local IDLE = {
 }
 local ROUND = 50
 
+-- After a fight, for as long as she thinks of it: in place of a quiet face. { look, seconds }, again and again.
+local SPIRITS = {
+	won = { { "smug", 4 }, { "joy", 2.2 }, { "smile", 3 }, { "sparkle", 1.2 } },
+	lost = { { "pout", 3.6 }, { "sad", 2 }, { "shy", 2.4 }, { "determined", 3 } },
+}
+local QUIET = { neutral = true, happy = true, smile = true, calm = true, determined = true }
+
 -- Where she looks when nobody says it: { x, y, seconds }. Mostly at whoever looks at her.
 local GLANCES = {
 	{ 0, 0, 2.6 },
@@ -196,6 +203,42 @@ function Mood.new(seed: number?): Any
 	}, Mood)
 end
 
+-- A face with nothing to say. Only then one sees how the last fight went: a surprise and a laugh come first.
+function Mood.Quiet(face: string?): boolean
+	return face == "joy" or QUIET[face or "neutral"] == true
+end
+
+--[[
+	How she carries it, seen from behind and from afar too: pride 1 = chest out, chin up, and she bops to a tune of her own with her wings
+	spread; -1 = a round back, her head hangs and goes slowly from side to side, her wings let down. Degrees over whatever pose she has;
+	-> her wings.
+]]
+local PROUD = { up = 20, sweep = 2, bend = 8, beat = 7, pace = 3.2, flat = 0 }
+local DOWN = { up = -46, sweep = 2, bend = -16, beat = 1, pace = 1, flat = 0 }
+
+function Mood.Bear(angles: Any, pride: number, time: number, wings: Any): Any
+	local waist, neck = angles.waist or Vector3.zero, angles.neck or Vector3.zero
+	-- Who leans that way already (a gallop, a hard brake) needs less of it.
+	local much = math.abs(pride) * math.clamp(1 - waist.X * math.sign(pride) / 40, 0.3, 1)
+	if pride > 0 then
+		local bop = math.sin(time * 7.6)
+		angles.waist = waist + Vector3.new(10, 0, 3.5 * bop) * much
+		angles.neck = neck + Vector3.new(7 + 4 * math.abs(bop), 0, 7 * bop) * much
+	else
+		local slow = math.sin(time * 1.5)
+		angles.waist = waist + Vector3.new(-17, 0, 0) * much
+		angles.neck = neck + Vector3.new(-20, 9 * slow, 3 * slow) * much
+	end
+	if not wings then
+		return wings
+	end
+	local own, to = {}, if pride > 0 then PROUD else DOWN
+	for key, value in wings do
+		own[key] = value + ((to :: Any)[key] - value) * much
+	end
+	return own
+end
+
 function Mood:Feel(name: string)
 	local row = Mood.FEEL[name]
 	if row then
@@ -237,6 +280,12 @@ function Mood:Step(dt: number, s: Any): Any
 		end
 	end
 	self.quiet = if s.idle and plain and not self.scene and not self.says then self.quiet + dt else 0
+	-- Joy of a fast ride stays with who has won; who has lost does not beam.
+	local quiet = QUIET[look] or look == "joy" and s.spirit == "lost"
+	local spirit = if quiet and not s.held then SPIRITS[s.spirit or ""] else nil
+	if not s.spirit then
+		self.spirit = nil
+	end
 	if self.scene and not s.held then
 		look = self.scene[self.part][1]
 	elseif s.held then
@@ -248,6 +297,22 @@ function Mood:Step(dt: number, s: Any): Any
 		local p = self.gust % 3.4
 		if p > 1.1 and p < 2.5 then
 			look = if floor(self.gust * 11) % 2 == 0 then "gale" else "gale2"
+		end
+	elseif spirit then
+		if self.spirit ~= s.spirit then -- each begins with its own first face
+			self.spirit, self.after = s.spirit, 0
+		end
+		self.quiet, self.after = 0, self.after + dt
+		local t, whole = 0, 0
+		for _, row in spirit do
+			whole += row[2]
+		end
+		for _, row in spirit do
+			t += row[2]
+			if self.after % whole < t then
+				look = row[1]
+				break
+			end
 		end
 	elseif self.quiet > 0 then
 		local t = self.quiet % ROUND

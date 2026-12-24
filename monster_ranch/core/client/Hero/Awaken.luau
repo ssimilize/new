@@ -95,7 +95,7 @@ function Awaken.new(hero: Any, piece: Any, options: Any?): Any
 	}, Awaken)
 	-- The new clothes are made while she gathers herself, and nobody clears them away before she has them on.
 	self._new = piece.awake(hero._look, Wear.Shape.Colour.mix)
-	hero.Make.warm(self._new, hero._far, hero._side, function(template: Any)
+	hero.Make.warm(self._new, hero:Far(), hero._side, function(template: Any)
 		if not self.Done and not hero._gone and not self.Awakened then
 			hero.Make.hold(template)
 			self._spare = template
@@ -197,7 +197,7 @@ end
 function Awaken:Awake()
 	if not self.Awakened then
 		self.Awakened = true
-		self.hero:Look(self._new, self.hero.Make.ready(self._new, self.hero._far))
+		self.hero:Look(self._new, self.hero.Make.ready(self._new, self.hero:Far()))
 		self:_drop()
 	end
 end
