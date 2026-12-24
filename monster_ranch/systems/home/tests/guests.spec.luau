@@ -18,7 +18,7 @@ return function(t)
 			expect(#first).toBe(3)
 			expect(Guests.pick(pieces, {}, 7, 100, 0)).toEqual(first)
 			expect(#Guests.pick(pieces, {}, 7, 100, 1)).toBe(4)
-			local kinds, came, bodies = {}, {}, { [0] = 0, 0, 0 }
+			local kinds, came, bodies = {}, {}, { [0] = 0, [1] = 0, [2] = 0 }
 			for period = 1, 300 do
 				local seen = {}
 				for _, guest in Guests.pick(pieces, {}, 7, period, 0) do
