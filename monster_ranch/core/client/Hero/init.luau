@@ -286,9 +286,10 @@ function Hero:Side(critter: Any): (number?, Vector3?)
 	return math.max(0, gap), spot
 end
 
--- Somebody pushes her so many studs back from where she stands, for as long as it is said (two noses: Fond).
-function Hero:Back(studs: number)
-	self._mover.Back = studs
+-- Somebody pushes her so many studs back from where she stands, for as long as it is said (two noses: Fond). -> as far as she is now
+function Hero:Back(studs: number?): number
+	self._mover.Back = studs or self._mover.Back
+	return self._mover._back
 end
 
 function Hero:Tall(): number

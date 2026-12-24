@@ -9,8 +9,9 @@
 		                                                do not get there
 		Fond.NOSE[size + 1] = name of the scene in which their noses touch, false: its nose is too high up
 		and the scene "beckon": come here, with one hand
-		Fond.meet(mouth, head, look, back) -> back, touches     its nose comes down before her: how far it pushes her back (mover.Back)
-		                                                so that the two are face to face, whatever its neck; and whether they touch now
+		Fond.meet(touch, dt, mouth, head, look, back) -> back, event?     every frame while two noses meet (touch = {}): how far its
+		                                                snout pushes her back (mover.Back; `back` = as far as she is now), on the way
+		                                                down and up again; "touch" once, where they are nearest, then "gone"
 	d.flank(point) -> place on its fur beside that point, way out of it (Hero/Deed, Hero/Fur)
 ]]
 
@@ -29,11 +30,34 @@ return function(Poses: any): any
 		NOSE = { "nosekitten", "nosehorse", false, false },
 	}
 
-	function Fond.meet(mouth: Vector3, head: Vector3, look: Vector3, back: number): (number, boolean)
+	function Fond.meet(
+		touch: any,
+		dt: number,
+		mouth: Vector3,
+		head: Vector3,
+		look: Vector3,
+		back: number
+	): (number, string?)
 		local way = mouth - head
-		local before = way.X * look.X + way.Z * look.Z
-		local room = math.sqrt(math.max(0, FACE * FACE - way.Y * way.Y))
-		return math.clamp(back + room - before, 0, PUSH), way.Y < 0.35 and math.abs(before - room) < 0.4
+		local before, high = way.X * look.X + way.Z * look.Z, math.abs(way.Y)
+		-- Above her nothing is in the way; below her face there is the rest of her.
+		local room = if way.Y < 0 then FACE * 0.8 else 0
+		room = math.max(room, math.sqrt(math.max(0, FACE * FACE - high * high)))
+		local want = math.clamp(back + room - before, 0, PUSH)
+		touch.t = (touch.t or 0) + dt
+		touch.least = math.min(touch.least or math.huge, way.Magnitude)
+		if touch.at then
+			local gone = touch.t - touch.at > 0.75 or touch.t - touch.at > 0.2 and want < 0.05
+			return want, if gone then "gone" else nil
+		end
+		-- Up and down only: she herself gives way along the ground.
+		local past = touch.t > 0.4 and high > (touch.high or math.huge) + 0.04
+		touch.high = math.min(touch.high or math.huge, high)
+		if high < 0.35 and before < room + 0.4 or past or touch.t > 1.1 then
+			touch.at = touch.t
+			return want, "touch"
+		end
+		return want, nil
 	end
 
 	-- Come here: her hand folds twice, and the second time all of her asks.

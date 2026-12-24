@@ -521,7 +521,7 @@ local function strokes(
 		long += tonumber(word) or 0
 	end
 	local time, next, name = 0, 0, "stand"
-	local dip, least = nil, math.huge -- its nose on the way to hers, as client/Fond does it
+	local dip, touch = nil, nil -- its nose on the way to hers, as client/Fond does it
 	local function meets()
 		local rig = beast.shape.rig
 		local head, mark = beast.shape.index.head, rig.marks.mouth
@@ -533,23 +533,27 @@ local function strokes(
 				) * beast.k
 			)
 		local face = Figure.warp(out_, CFrame.new(), Figure.INDEX.neck) * Figure.M.head
-		local far = (mouth - face).Magnitude
-		local back, there = fond.meet(mouth, face, place.LookVector, mover.Back)
+		local back, event = fond.meet(touch, 1 / 60, mouth, face, place.LookVector, mover._back)
 		mover.Back = back
-		if there or far > least + 0.05 and time > 0.4 then
-			dip.ending = dip.ending or dip.away
+		if event == "touch" then
+			if size > 0 then
+				dip.ending = dip.ending or dip.away
+			end
+			local way = mouth - face
 			print(
 				string.format(
-					"%.2f: %s, %.2f from the middle of her head, pushed %.2f",
+					"%.2f: they touch: %.2f aside, %.2f up from the middle of her head (never nearer than %.2f), pushed %.2f",
 					time,
-					if there then "they touch" else "past",
-					far,
-					back
+					math.sqrt(way.X ^ 2 + way.Z ^ 2),
+					way.Y,
+					touch.least,
+					mover._back
 				)
 			)
-			dip, mover.Back = nil, 0
+		elseif event == "gone" then
+			print(string.format("%.2f: apart", time))
+			touch, mover.Back = nil, 0
 		end
-		least = math.min(least, far)
 	end
 	for _, word in words do
 		local seconds = tonumber(word)
@@ -561,7 +565,7 @@ local function strokes(
 					if size > 0 then "nose" else "boop",
 					{ speed = if size > 0 then (beast.k / 3) ^ 0.5 else 1 }
 				)
-				least = math.huge
+				touch = {}
 			end
 			if fond.LIST[word] then
 				p.deed:Do(word, {
@@ -587,7 +591,7 @@ local function strokes(
 			Figure.solve(mover:Root(place), angles, out_)
 			p.deed:Solve(out_, at, dt)
 			p.sway:Step(dt, out_, { wings = mover.wings, hands = p.deed:Hands(mover.hands) })
-			if dip then
+			if touch then
 				meets()
 			end
 			time += dt

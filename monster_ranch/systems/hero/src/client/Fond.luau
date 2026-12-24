@@ -126,43 +126,39 @@ function Fond:_noses(walker: any, love: any, dt: number): boolean
 		critter:LookAt(head)
 		love.dip = critter:Own("boop")
 	end
-	love.touch = { t = 0, least = math.huge, back = 0 }
+	love.touch = {}
 	return true
 end
 
 -- From now on it gives her a cheek.
 function Fond:_nosed(love: any)
-	love.nose, love.touch = nil, nil
+	love.nose = nil
 	if love.calls then
 		self.ctx:Get("Mount"):Cuddle(true, love.user)
 	end
 end
 
--- On the way to each other. Where they touch it stays for a breath, and lifts its head again.
+-- On the way to each other and apart again. Where they touch there is the heart, and it lifts its head.
 function Fond:_touches(walker: any, love: any, dt: number)
 	local touch, critter, hero = love.touch, love.critter, walker.Hero
-	touch.t += dt
-	local at, head = mouth(critter), hero:Head().Position
-	local back, there = Wear.Poses.Fond.meet(at, head, hero:Feet().LookVector, touch.back)
-	touch.back = back
+	local at = mouth(critter)
+	local back, event =
+		Wear.Poses.Fond.meet(touch, dt, at, hero:Head().Position, hero:Feet().LookVector, hero:Back())
 	hero:Back(back)
-	local far = (at - head).Magnitude
-	local past = touch.t > 0.4 and far > touch.least + 0.05 -- it does not come nearer than that
-	touch.least = math.min(touch.least, far)
-	if not there and not past and touch.t < 1.1 then
-		return
+	if event == "touch" then
+		if touch.least < KISS then
+			self.ctx.Stage.Sound:Play("heart", { at = at })
+			self.ctx.Stage.Fx:Burst("hearts", at, { size = LARGE[love.size + 1] })
+		end
+		if love.size > 0 and love.dip then
+			love.dip:Stop()
+			love.dip = nil
+		end
+	elseif event == "gone" then
+		hero:Back(0)
+		love.touch = nil
+		self:_nosed(love)
 	end
-	hero:Back(0)
-	if touch.least < KISS then
-		self.ctx.Stage.Sound:Play("heart", { at = at })
-		self.ctx.Stage.Fx:Burst("hearts", at, { size = LARGE[love.size + 1] })
-	end
-	if love.size > 0 and love.dip then
-		love.dip:Stop()
-		love.dip = nil
-	end
-	love.busy = math.max(love.busy, 0.6)
-	self:_nosed(love)
 end
 
 function Fond:_sized(love: any)

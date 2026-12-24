@@ -52,7 +52,8 @@ return function(t)
 					return b.gap, V3.new(0, 3.5, -b.gap)
 				end,
 				Back = function(_, studs)
-					b.back = studs
+					b.back = studs or b.back or 0
+					return b.back
 				end,
 				Do = function(_, name)
 					b.hands = name
@@ -221,15 +222,15 @@ return function(t)
 			b.mouth = 1
 			b.finger(0)
 			b.go(0.5)
-			-- They have touched: its head goes up again, there is a heart, and from now on it gives her a cheek.
+			-- They have touched: there is a heart, and its head goes up again.
 			expect({ b.walker._gesture, b.own or false, b.hands or false }).toEqual({
 				"nosehorse",
 				false,
 				false,
 			})
-			expect({ b.hearts, b.cheek }).toEqual({ 1, true })
+			expect({ b.hearts, b.cheek }).toEqual({ 1, false })
 			b.go(1.5)
-			expect(b.hands).toBe("fondhorse")
+			expect({ b.hands, b.cheek, b.back }).toEqual({ "fondhorse", true, 0 }) -- a cheek for her hand, and nobody pushes her
 			b.finger(nil)
 			b.go(0.5)
 			b.poses = {}
