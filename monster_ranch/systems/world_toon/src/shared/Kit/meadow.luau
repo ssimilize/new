@@ -297,11 +297,16 @@ return {
 	-- A sunflower as tall as a house, who has seen worse flights. 27 tall, front +z.
 	["toon/sunflower"] = function(make)
 		local Shape = make.Shape
-		local flower = Shape.tube(
-			{ { 0, -0.5, 0 }, { 0.9, 5, -0.4 }, { 1.2, 10, -0.7 }, { 0.6, 15, -1 }, { 0, 19.4, -1 } },
-			0.85,
-			{ sides = 7, smooth = 1, colour = LEAF }
-		)
+		local flower = Shape.tube({
+			{ 0, -0.5, 0 },
+			{ 0.9, 5, -0.4 },
+			{ 1.2, 10, -0.9 },
+			{ 0.7, 15, -2.2 },
+			{ 0, 18.6, -2.7 },
+			{ 0, 20, -1.2 },
+		}, function(t)
+			return 0.95 - 0.2 * t + 0.6 * math.max(0, t - 0.86) / 0.14
+		end, { sides = 7, smooth = 1, colour = LEAF })
 		-- Two leaves that grow out of the stalk, fold along the middle and let their tips hang.
 		for _, side in { -1, 1 } do
 			local from, up = 1.15, if side > 0 then 9.4 else 6.6
@@ -315,7 +320,7 @@ return {
 					local lift = 5.4 * u - 4.6 * u * u + 0.45 * math.abs(off) * wide * 0.5
 					return from + side * u * 9.4, up + lift, -0.7 + off * wide
 				end,
-			}):Paint(function(x, _, z)
+			}):Paint(function(_, _, z)
 				return if math.abs(z + 0.7) < 0.35 then LEAF else GRASS
 			end))
 		end
@@ -332,6 +337,24 @@ return {
 				)
 				flower:Add(petal:Turn(-7 * row, 0, (i + look[4]) / 11 * 360), 0, 20, look[3])
 			end
+		end
+		-- From behind: a green cup that holds her, and its pointed leaves behind the petals.
+		flower:Add(
+			Shape.lathe(
+				{ { 0, -2.1 }, { 1.7, -1.8 }, { 3.6, -0.9 }, { 4.5, 0.1 } },
+				{ sides = 11, smooth = 1, colour = LEAF }
+			):Turn(90, 0, 0),
+			0,
+			20,
+			-0.7
+		)
+		for i = 1, 11 do
+			local sepal = Shape.slab(
+				Shape.Outline.leaf(3.6, 2, 2),
+				0.35,
+				{ colour = if i % 2 == 0 then LEAF else GRASS }
+			)
+			flower:Add(sepal:Turn(-14, 0, 0):Move(0, 3.4, 0):Turn(0, 0, i / 11 * 360 + 8), 0, 20, -1.35)
 		end
 		flower:Add(
 			Shape.lathe({ { 0, 1.5 }, { 3.4, 1.2 }, { 4.7, 0 } }, { sides = 8, colour = 0xE8A050 })
@@ -470,16 +493,66 @@ return {
 	-- A bale of hay, 14 across, its axis along x.
 	["toon/bale"] = function(make)
 		local Shape = make.Shape
-		local bale = Shape.lathe(
-			{ { 0, 5 }, { 6.6, 4.8 }, { 7, 4 }, { 7, -4 }, { 6.6, -4.8 }, { 0, -5 } },
-			{ sides = 12, colour = 0xFFD25E }
-		)
-		bale:Split(function(x, y, z)
-			if math.abs(y) > 4.4 then
-				return math.sin(math.sqrt(x * x + z * z) * 1.9 + math.atan2(z, x))
+		local STRAW, PALE, SHADE = 0xFFCB4A, 0xFFE68C, 0xD98E2B
+		-- Rolled up like a carpet: a soft barrel with grooves along its straw, two red ropes, and the roll to be seen at both ends.
+		local bale = Shape.lathe({
+			{ 0, 5.1 },
+			{ 5.6, 5 },
+			{ 6.8, 4.3 },
+			{ 7.15, 3.1 },
+			{ 6.7, 2.7 },
+			{ 7.2, 2.2 },
+			{ 7.3, 0 },
+			{ 7.2, -2.2 },
+			{ 6.7, -2.7 },
+			{ 7.15, -3.1 },
+			{ 6.8, -4.3 },
+			{ 5.6, -5 },
+			{ 0, -5.1 },
+		}, { sides = 14, smooth = 0, colour = STRAW })
+		bale:Paint(function(x, y, z)
+			local a = math.atan2(z, x)
+			if math.abs(math.abs(y) - 2.7) < 0.35 then
+				return Shape.Colour.of(0xE8484F)
 			end
-			return math.sin(math.atan2(z, x) * 6) - 0.4
-		end, 0xE09B3A)
-		return toon(make, bale:Turn(0, 0, 90), 11, 0.3)
+			local streak = math.sin(a * 23 + math.sin(y * 1.7) * 1.4) + 0.6 * math.sin(a * 9 + y * 0.8)
+			return Shape.Colour.of(if streak > 0.75 then PALE elseif streak < -0.8 then SHADE else STRAW)
+		end)
+		local straw = Shape.new() -- without a line of its own
+		for _, side in { -1, 1 } do
+			-- the end of the roll, drawn
+			local points = {}
+			for i = 0, 17 do
+				local a, r = i * 0.8, 0.5 + i * 0.29
+				table.insert(points, { math.cos(a) * r, math.sin(a) * r, 0 })
+			end
+			straw:Add(
+				Shape.tube(points, 0.3, { sides = 3, smooth = 0, colour = 0xB8701F, soft = 180 })
+					:Turn(-90 * side, 0, 0),
+				0,
+				side * 5.14,
+				0
+			)
+			for i = 1, 7 do -- straw that stands out
+				local a = i * 0.9 + side
+				straw:Add(
+					Shape.tube(
+						{ { 0, 0, 0 }, { 0.25, 0.9, 0 }, { 0.1 + 0.3 * (i % 3), 1.9 + 0.4 * (i % 2), 0 } },
+						function(t)
+							return 0.24 * (1 - 0.7 * t)
+						end,
+						{ sides = 4, smooth = 0, colour = if i % 2 == 0 then PALE else STRAW }
+					)
+						:Turn(0, 0, side * -34 - 90 + side * 90)
+						:Turn(0, math.deg(-a), 0),
+					math.cos(a) * 6.7,
+					side * 4.1,
+					math.sin(a) * 6.7
+				)
+			end
+		end
+		local pieces = toon(make, bale:Turn(0, 0, 90), 13, 0.3)
+		pieces[1].shape:Add(straw:Turn(0, 0, 90))
+		return pieces
 	end,
 }

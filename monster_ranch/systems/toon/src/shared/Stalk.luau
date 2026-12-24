@@ -34,7 +34,7 @@ function Stalk.leaves(): { Leaf }
 	end
 	local found: { Leaf } = {}
 	for _, row in Things.of("toon") do
-		if row.recipe == "toon/leaf" and (row.x - S.x) ^ 2 + (row.z - S.z) ^ 2 < 60 * 60 then
+		if row.recipe == "toon/leaf_big" and (row.x - S.x) ^ 2 + (row.z - S.z) ^ 2 < 60 * 60 then
 			local place = Things.place(row, 1)
 			local out = -place.LookVector
 			table.insert(found, {

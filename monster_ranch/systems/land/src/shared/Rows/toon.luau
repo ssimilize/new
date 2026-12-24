@@ -128,18 +128,18 @@ ring puffy 3 -380,-85 58 up329 x1.15 out far bob1.5 from140 to270
 at isle_lamp -350,-70 up322 x1.6 far bob2
 at isle_lamp -412,-104 up325 x1.5 turn140 far bob2
 at snail -362,-68 up170 x1.2 turn40 far breathe0.05
-at leaf -363,-85 up32 turn90 x1 sway4
-at leaf -371,-70 up52 turn28 x1 sway4
-at leaf -389,-70 up72 turn-28 x1 sway4
-at leaf -397,-85 up92 turn-90 x1 sway4
-at leaf -389,-100 up128 turn-152 x1.1 sway4
-at leaf -371,-100 up148 turn152 x1.1 sway4
-at leaf -363,-85 up168 turn90 x1.1 sway4
-at leaf -371,-70 up188 turn28 x1.1 sway4
-at leaf -397,-85 up228 turn-90 x1.2 sway4
-at leaf -389,-100 up248 turn-152 x1.2 sway4
-at leaf -371,-100 up268 turn152 x1.2 sway4
-at leaf -363,-85 up288 turn90 x1.2 sway4
+at leaf_big -363,-85 up32 turn90 x1 sway4
+at leaf_big -371,-70 up52 turn28 x1 sway4
+at leaf_big -389,-70 up72 turn-28 x1 sway4
+at leaf_big -397,-85 up92 turn-90 x1 sway4
+at leaf_big -389,-100 up128 turn-152 x1.1 sway4
+at leaf_big -371,-100 up148 turn152 x1.1 sway4
+at leaf_big -363,-85 up168 turn90 x1.1 sway4
+at leaf_big -371,-70 up188 turn28 x1.1 sway4
+at leaf_big -397,-85 up228 turn-90 x1.2 sway4
+at leaf_big -389,-100 up248 turn-152 x1.2 sway4
+at leaf_big -371,-100 up268 turn152 x1.2 sway4
+at leaf_big -363,-85 up288 turn90 x1.2 sway4
 
 at steps -225,395 x0.4 flat
 at ink_ramp -222,341 y8 house turn90
@@ -163,16 +163,16 @@ on decor_cannon_barrel 0,3.4,0 pitch-35
 at mown -200,-430 x1 flat
 at rainbow 220,-452 house x1.6 turn0
 at treehouse 430,-6 house x1.4 turn-80
-at grove -470,-180 x0.55 turn40
-at grove 464,-190 x0.6 turn140
-at grove 468,330 x0.55 turn250
-at grove -486,236 x0.5 turn10
-at grove 190,474 x0.5 turn80
-at grove -190,-486 x0.5 turn200
-at grove 30,-478 x0.4 turn20
-at grove 226,236 x0.4 turn130
-at grove -400,214 x0.45 turn320
-at grove -112,478 x0.5 turn50
+at copse -470,-180 x0.55 turn40
+at copse 464,-190 x0.6 turn140
+at copse 468,330 x0.55 turn250
+at copse -486,236 x0.5 turn10
+at copse 190,474 x0.5 turn80
+at copse -190,-486 x0.5 turn200
+at copse 30,-478 x0.4 turn20
+at copse 226,236 x0.4 turn130
+at copse -400,214 x0.45 turn320
+at copse -112,478 x0.5 turn50
 at decor_sign 612,-22 horse x1.2 turn-60
 at snail 600,-21 horse x0.45 turn90 breathe0.05
 at snail 590,-22 kitten x0.26 turn90 breathe0.05
@@ -209,5 +209,5 @@ at blossom 432,285 house turn297 sway3
 ring blossom 3 432,285 38 house x0.6-0.78 out sway3
 strew blossom_young 16 432,285 56 horse x0.7-1.2 sway3
 at cloud_top -380,-85 up331 turn40 far
-at leaf -336,-97 up12 turn105 x1 sway4
+at leaf_big -336,-97 up12 turn105 x1 sway4
 ]]
