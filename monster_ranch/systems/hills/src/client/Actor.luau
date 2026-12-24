@@ -30,7 +30,7 @@ Actor.__index = Actor
 local V, new = Vector3.new, CFrame.new
 local sin, max, min, clamp = math.sin, math.max, math.min, math.clamp
 local STUDS = { [0] = 2.4, 8, 26, 150 }
-local GOLD = Color3.fromRGB(255, 200, 60)
+local GOLD = require(game:GetService("ReplicatedStorage").Content.Light).GOLD
 function Actor.new(ctx: any, bed: any, height: (number, number) -> number): any
 	local self = setmetatable({
 		ctx = ctx,
@@ -456,6 +456,16 @@ function Actor:Fact(fact: any)
 		Stage.Sound:Play("grow", { at = self.at, body = fact.size })
 	elseif fact.what == "given" then
 		Stage.Fx:Burst("sparkle", self.at + V(0, 3, 0), { size = 3, colour = GOLD })
+	elseif fact.what == "rain" and fact.key == self.row.key then
+		-- It wrings out a cloud over its head: its own weather runs over the land.
+		local coat, up = Coats.ById[fact.coat], self.at + V(0, 150, 0)
+		Stage.Fx:Burst("poof", up, { size = 14, colour = coat.colour, ground = self.at.Y })
+		Stage.Fx:Burst("sparkle", up, { size = 16, colour = coat.glow, ground = self.at.Y })
+		Stage.Fx:Wave(self.at + V(0, 1, 0), { size = 20, colour = coat.colour })
+		Stage.Sound:Voice(self.row.line, "happy", { kg = 4000, at = self.at })
+		if self.pet then
+			self.pet:Do("jump", { seconds = 0.8, height = 8 })
+		end
 	end
 end
 

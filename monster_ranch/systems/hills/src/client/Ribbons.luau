@@ -7,10 +7,12 @@
 		ribbons:Destroy()
 ]]
 
+local Light = require(game:GetService("ReplicatedStorage").Content.Light)
+
 local Ribbons = {}
 Ribbons.__index = Ribbons
 
-local GOLD, HEART = Color3.fromRGB(255, 200, 60), Color3.fromRGB(255, 240, 190)
+local GOLD, HEART = Light.GOLD, Light.HOT
 local WIDE = { [0] = 0.5, 0.9, 1.8, 3.4 }
 
 function Ribbons.new(parent: any): any

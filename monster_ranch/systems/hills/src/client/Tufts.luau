@@ -1,19 +1,21 @@
 --# selene: allow(mixed_table)
 --[[
 	Tufts: where it itches, the fur stands up, as tall as the body that can scratch there: 3 studs, 9, 24. It trembles; every
-	bit of scratching lays some of it flat. At the nose eight lights go on, one for each of the eight Big it wants there.
+	bit of scratching lays some of it flat. At the nose hang eight dark beads, one for each of the eight Big it wants there; in each that
+	has been given shines THE LIGHT (Big:Glow). When too many lights are out already, the bead itself is gold.
 
 		Tufts.new(ctx, bed) -> tufts
 		tufts:Step(spots, now, pose)       spots of the state; false and 100 = nothing there
 		tufts:Destroy()
 ]]
 
+local Light = require(game:GetService("ReplicatedStorage").Content.Light)
+
 local Tufts = {}
 Tufts.__index = Tufts
 
 local TALL = { [0] = 0.75, 1.1, 2.3, 3 } -- of a tuft that is 10 high
 local MANY = { [0] = 12, 11, 9, 8 }
-local GOLD = Color3.fromRGB(255, 200, 60)
 local DIM = Color3.fromRGB(120, 88, 60)
 local sin = math.sin
 
@@ -30,7 +32,7 @@ function Tufts:_open(i: number): any
 		if spot.kind == "light" then
 			local ball = Instance.new("Part")
 			ball.Shape = Enum.PartType.Ball
-			ball.Size = Vector3.one * 5
+			ball.Size = Vector3.one * 3.4
 			ball.Material = Enum.Material.Neon
 			ball.Color = DIM
 			ball.Anchored, ball.CanCollide, ball.CanQuery, ball.CanTouch, ball.CastShadow =
@@ -74,6 +76,10 @@ function Tufts:_close(i: number)
 end
 
 function Tufts:_drop(open: any, one: any)
+	if one.light then
+		one.light:Stop()
+		one.light = nil
+	end
 	if one.thing then
 		if open.kind == "light" then
 			one.thing:Destroy()
@@ -103,8 +109,28 @@ function Tufts:Step(spots: { any }, now: number)
 			local on = math.floor(done / 100 * 8 + 0.01)
 			for n, one in open.list do
 				local bob = Vector3.new(0, sin(now * 3 + n) * 0.8, 0)
-				one.thing.CFrame = self.bed.root * CFrame.new(one.at + bob)
-				one.thing.Color = if n <= on then GOLD else DIM
+				local place = self.bed.root * CFrame.new(one.at + bob)
+				one.thing.CFrame = place
+				one.thing.Color = if n <= on then Light.GOLD else DIM
+				if n <= on then
+					if not one.light then
+						local Big = self.ctx:Get("Big")
+						one.light = Big and Big:Glow(6)
+						if one.light then
+							self.ctx.Stage.Fx:Burst(
+								"sparkle",
+								place.Position,
+								{ size = 3, colour = Light.GOLD }
+							)
+						end
+					end
+					if one.light then
+						one.light:Put(place.Position)
+					end
+				elseif one.light then
+					one.light:Stop()
+					one.light = nil
+				end
 			end
 			continue
 		end

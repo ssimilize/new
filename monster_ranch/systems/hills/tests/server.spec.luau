@@ -81,6 +81,7 @@ return function(t)
 		w.up = {}
 		h.kernel.Bus:Subscribe("Hills.Up", function(_, detail)
 			table.insert(w.up, detail)
+			w.upAt = h.kernel.Clock.Unix()
 		end)
 		h.kernel.Bus:Subscribe("Hills.Over", function(p, detail)
 			table.insert(w.over, { p, detail })
@@ -131,6 +132,8 @@ return function(t)
 				end
 			end
 			expect(w.Hills:Awake()).toBe(nil)
+			h:Advance(math.max(0, w.upAt + Config.RAIN.after + 2 - h.kernel.Clock.Unix()))
+			expect(h:Client(w.players[1]).global.Land.weather.toon).toBe("golden")
 			expect(h:Client(w.players[1]).global.Hills.awake).toBe(false)
 			expect(#w.up).toBe(1) -- once, when it gets on its feet as a house: home and walk wait for it
 			expect(w.up[1].key).toBe("g_toon_1")
@@ -153,6 +156,47 @@ return function(t)
 			expect(w.remembered).toBe(3)
 			expect(w.Big:Size("g_toon_1")).toBe(3)
 			expect(t.warnings).toEqual({})
+		end)
+
+		it("carries twenty: little to send, little to think", function()
+			local w, h = world(20)
+			local Traffic = h.kernel.Traffic
+			w.gong()
+			Traffic:Start()
+			for _ = 1, 2500 do
+				w.beat()
+				if not w.Hills:Awake() then
+					break
+				end
+			end
+			local report, stats = Traffic:Report(), w.Hills:Stats()
+			local sum = 0
+			for _, one in report.rows do
+				if string.find(one.name, "Hills", 1, true) then
+					sum += one.perSecond / 20
+					print(
+						string.format(
+							"hills, twenty: %-28s %6.0f bytes a second for each",
+							one.name,
+							one.perSecond / 20
+						)
+					)
+				end
+			end
+			print(
+				string.format(
+					"hills, twenty: %.0f s, %.0f bytes a second for each, step %.2f ms, worst %.2f ms, %d thanked",
+					report.seconds,
+					sum,
+					stats.ms,
+					stats.most,
+					#w.over
+				)
+			)
+			expect(w.Hills:Awake()).toBe(nil)
+			expect(#w.over).toBe(20)
+			expect(sum > 0 and sum < 1500).toBe(true)
+			expect(stats.ms < 2).toBe(true) -- on this PC, without native code, five times a second
 		end)
 
 		it("is ground to stand on, and puts one softly beside it before it gets up", function()

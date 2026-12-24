@@ -55,6 +55,7 @@ local told: any = {}
 local folk: { [any]: any } = {} -- [player] = { x, z, tap, pull, held = when the last Pull came }
 local last = 0
 local slept: { [string]: number } = {} -- when each one was awake last
+local wrings: any = nil -- { row, at }: when the one that got up wrings out its cloud
 local turning: any = nil -- { key, at }: it turns over for one player
 local stats = { ms = 0, most = 0, steps = 0 }
 local giants: any = nil -- { till, who = { [player] = true } }: who is as large as he likes for the picture
@@ -356,6 +357,7 @@ local function fact(one: any)
 		if one.size == 2 then -- phase 2: up it gets, as a house, and off it runs
 			local row = event.row
 			ctx.Bus:Publish("Up", nil, { key = row.key, land = row.land, called = event.see.called == true })
+			wrings = { row = row, at = ctx:Exact() + Config.RAIN.after }
 		end
 	elseif one.what == "over" and not one.alone then
 		for user in event.help do
@@ -419,9 +421,20 @@ local function plan(now: number)
 	ctx:DirtyGlobal("coming")
 end
 
+-- Four minutes of its own weather for the whole land, awake still or asleep again. (Clouds:Rain, as soon as there is a system clouds.)
+local function rain(now: number)
+	if wrings and now >= wrings.at then
+		local row = wrings.row
+		wrings = nil
+		Land:SetWeather(row.land, row.coat, Config.RAIN.long)
+		ctx.Net:FireAll("Fact", { what = "rain", key = row.key, coat = row.coat })
+	end
+end
+
 local function gong()
 	local global, now = ctx:Global(), ctx:Exact()
 	photo(now)
+	rain(now)
 	if turning and now >= turning.at then
 		Hills:Wake(turning.key, true)
 		turning = nil

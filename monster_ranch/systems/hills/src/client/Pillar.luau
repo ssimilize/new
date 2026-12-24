@@ -6,10 +6,11 @@
 		Pillar.new(parent) -> pillar       pillar:Step(at, now, see)       pillar:Destroy()
 ]]
 
+local Light = require(game:GetService("ReplicatedStorage").Content.Light)
+
 local Pillar = {}
 Pillar.__index = Pillar
 
-local GOLD = Color3.fromRGB(255, 200, 60)
 local WIDE = { [0] = 3, 9, 22, 60 }
 local HIGH = 1500
 
@@ -20,7 +21,7 @@ function Pillar.new(parent: any): any
 		part.Name = "HillLight"
 		part.Shape = Enum.PartType.Cylinder
 		part.Material = Enum.Material.Neon
-		part.Color = GOLD
+		part.Color = Light.GOLD
 		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow =
 			true, false, false, false, false
 		part.Transparency = 1
