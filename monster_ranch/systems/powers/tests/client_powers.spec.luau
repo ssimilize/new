@@ -15,7 +15,7 @@ return function(t)
 	local function beside(h, p, c): any
 		local Land = h:System("Land")
 		for _, row in Land:Things(0, 0, 500) do
-			if row.natural == 1 then
+			if row.natural == 1 and not row.lost then -- lost: it lies under the sleeping dog
 				h:System("Mount"):Put(p, row.x + 8, Land:Height(row.x + 8, row.z), row.z, "test")
 				c:Advance(0.6)
 				return row
@@ -76,6 +76,12 @@ return function(t)
 			local h, p, c, Powers = game()
 			local row = beside(h, p, c)
 			local Land = c.kernel:Get("Land")
+			for _ = 1, 60 do -- the land is read a slice a frame
+				if Land:Root(row.key) then
+					break
+				end
+				c:Advance(0.5)
+			end
 			local root = Land:Root(row.key)
 			expect(root ~= nil).toBe(true)
 			local stood = root:GetPivot()
