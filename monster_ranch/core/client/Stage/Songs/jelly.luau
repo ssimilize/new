@@ -34,6 +34,7 @@ return {
 		catch = "drops",
 		tune = "drops",
 		other = "whistle",
+		ground = "marimba",
 		under = "whistle",
 		pad = "glass",
 		bass = "wobble",

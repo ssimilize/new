@@ -237,6 +237,7 @@ front has passed her (instead of a whoosh), and when she comes into a land in wh
 ```lua
 Stage.Listen({ body = 0 })                    -- a kitten: slow, deep, close; 1 a horse, 2 a house, 3 a hill: wind and far bells
 Stage.Listen({ body = 1, dream = "halls" })   -- the tune of the land, played wrong
+Stage.AtHome(true)                            -- she is in a yard, hers or a friend's: the quiet pages of the song, no drum; false at the gate
 Stage.Listen(nil)                             -- the old game: seesaw and flight
 Stage.Band:Stir()                             -- something begins: the music comes back (it plays 16 s, then rests up to a minute)
 Stage.Band:Still(120)                         -- after a Hill nothing begins for two minutes

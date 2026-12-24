@@ -8,10 +8,14 @@
 	  the clash        a low blow and the crash; then the band steps back for a quarter of the bar: there the foe changes and growls
 	  the middle       theme and hook of the land in turn, a drum for the size of the foe: a hill beats two toms, a horse gallops
 	  the last half    a roll, a chord that climbs to the fifth of the next one, a rising wind; the tune holds its breath;
-	  second           a sixteenth of silence, and the next clash falls into it
+	  second           a sixteenth of silence, and the next clash falls into it. The wind and the brass only when it is hot, and in
+	                   every fourth bar: a lift that is always there lifts nothing
+
+	Each fight is another take: it begins with a phrase and not in the middle of one, now the theme, now the hook, now by another.
 
 		local player = Ring.new(reader, "toon")     reader: Music.new(songs), for itself alone
 		player:Set({ beat = 2.4, size = 3, heat = 0..1 })   heat: stars on both sides, more parts and a second voice
+		player:Begin(step, fight)              the first bar is the next one; fight 0, 1, 2, ...: which take
 		player:Power()                         the next bar shines: an arpeggio through three octaves
 		player:Over("won" | "lost", step)      from this sixteenth on two bars that come home, then `Done`
 		player:Hold(step)                      it sits in your hands: the quiet page of the land on a music box
@@ -55,6 +59,15 @@ function Ring.Set(self: any, what: { beat: number?, size: number?, heat: number?
 	self._beat = what.beat or self._beat
 	self._size = math.clamp(what.size or self._size, 0, 3)
 	self._heat = math.clamp(what.heat or self._heat, 0, 1)
+end
+
+function Ring.Begin(self: any, step: number, fight: number)
+	local reader = self._reader
+	reader:Begin(math.ceil(step / STEPS) * STEPS)
+	reader:Take(if fight < 6 then fight else 2 + fight % 4)
+	if fight == 1 then
+		reader:Skip(Music.BARS) -- the hook; later takes see to it themselves
+	end
 end
 
 function Ring.Power(self: any)
@@ -182,6 +195,7 @@ function Ring.Step(self: any, step: number): { any }
 
 	if lift >= 0 and place < STEPS - 1 then
 		local share = math.min(1, lift * long / LIFT + 0.25)
+		local grand = heat >= 0.6 or bar % 4 == 3
 		add("roll", "roll", nil, Music.STEP, 0.4 + 0.5 * share)
 		add("roll", "roll", nil, Music.STEP, 0.3 + 0.45 * share, long / 2)
 		-- The fifth of the bar that comes, and over it a ladder: the clash falls home.
@@ -189,12 +203,16 @@ function Ring.Step(self: any, step: number): { any }
 		local fifth = (coming[1] + 7) % 12
 		local rung = ({ 0, 4, 7, 10, 12, 14, 17, 19 })[math.clamp(math.floor(lift) + 1, 1, 8)]
 		local top = 60 + (fifth - 60) % 12 + rung
-		add("lift", "brass", top, Music.STEP * 1.2, 0.2 + 0.2 * share)
-		add("lift", "xylo", top + 12, Music.STEP, 0.16 + 0.2 * share)
+		if grand then
+			add("lift", "brass", top, Music.STEP * 1.2, 0.2 + 0.2 * share)
+		end
+		if grand or place >= STEPS - 4 then
+			add("lift", "xylo", top + 12, Music.STEP, 0.16 + 0.2 * share)
+		end
 		if place % 2 == 1 then
 			add("bass", reader:Band("bass"), 40 + (fifth - 40) % 12, Music.STEP * 1.5, 0.5 + 0.2 * share)
 		end
-		if lift < 1 then
+		if lift < 1 and grand then
 			add("lift", "rise", nil, Music.STEP * 5, 0.5)
 		end
 	end

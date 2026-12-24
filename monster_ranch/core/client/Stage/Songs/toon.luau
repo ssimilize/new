@@ -35,6 +35,7 @@ return {
 		catch = "glock",
 		tune = "toypiano",
 		other = "kazoo",
+		ground = "whistle",
 		under = "kazoo",
 		pad = "hum",
 		bass = "round",

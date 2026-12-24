@@ -28,7 +28,7 @@
 		band:RingPower()             the next bar shines
 		band:RingOver("won" | "lost" | nil)   two bars that come home (nil: at once), then the land again
 		band:RingHold(on)            it sits in your hands: quiet, a music box; false: the land again
-		band:Ground({ body, night, dream })   on the ground: the song of the land, quiet and with room (Land.luau); nil: the
+		band:Ground({ body, night, home, dream })   on the ground: the song of the land, quiet and with room (Land.luau); nil: the
 		                             big band again. Stage.Listen calls it. A Hush, a Drop or a Bang still brings the big band, until
 		                             Resume, or for eight bars
 		band:Stir()                  something begins: the music on the ground comes back        band:Still(seconds)   it stays silent
@@ -77,6 +77,7 @@ function Band.new(audio: any, beat: any, songs: { [string]: any })
 		_playing = false,
 		_guest = nil :: any,
 		_ring = nil :: any, -- the guest, while it is a fight
+		_fights = 0,
 		_land = nil :: any, -- who plays on the ground
 		_show = 0, -- until this sixteenth the big band plays there too
 		_paused = false,
@@ -153,7 +154,7 @@ function Band:Give(): number
 	return if self._land.Playing then 0.04 else 0.5
 end
 
-function Band:Ground(what: { body: number?, night: boolean?, dream: any }?)
+function Band:Ground(what: { body: number?, night: boolean?, home: boolean?, dream: any }?)
 	if not what then
 		if self._land then
 			self._land = nil
@@ -231,6 +232,10 @@ function Band:Ring(what: { closes: number, beat: number, size: number?, heat: nu
 		self._pool:Silence(0.06)
 		self._next = math.max(0, math.ceil(self._beat:Exact() * 4))
 		self._ring._first = self._next // Music.STEPS
+		if fresh then
+			self._ring:Begin(self._next, self._fights)
+			self._fights += 1
+		end
 	end
 	self._ring:Set(what)
 end

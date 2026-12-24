@@ -193,10 +193,46 @@ return function(JOBS, studio, stage, ORDER, band)
 			phrase(name, { body = index - 1, night = false, dream = false })
 		end
 		phrase("night", { body = 1, night = true, dream = false })
+		phrase("home", { body = 1, night = false, home = true, dream = false })
+		phrase("home night", { body = 1, night = true, home = true, dream = false })
 		for _, dream in { "a", "b", "c" } do
 			phrase("dream " .. dream, { body = 1, night = false, dream = dream })
 		end
+		-- The first eight phrases of a walk by day and by night, without the silence between them.
+		for _, night in { false, true } do
+			room.Band:Ground(nil)
+			room.Band:Ground({ body = 1, night = night, home = false, dream = false })
+			for index = 1, 8 do
+				room.Mark((if night then "walk night " else "walk day ") .. index)
+				room.Run(18)
+				room.Band._land._next = 0
+			end
+		end
 		room.Write("ground_" .. (id or "toon"))
+	end
+
+	-- What is new for the owner's ears, beside the songs (hear.py): one monster in four sizes, three times; a giant and its call.
+	function JOBS.hear()
+		local room = studio()
+		local sound = room.Sound()
+		for _, line in { "staticat", "jellow", "pebblet" } do
+			room.Mark("grow/" .. line)
+			for body = 0, 3 do
+				say(room, line, "growl", 0, { body = body, take = 1 })
+				room.Run(1.35)
+			end
+			room.Run(0.4)
+		end
+		room.Mark("giant")
+		sound:Play("call", { land = "toon", count = 3 })
+		room.Run(2.6)
+		sound:Play("hill.gong", { studs = 0 })
+		room.Run(5)
+		sound:Play("giant.look", {})
+		room.Run(1.5)
+		sound:Play("giant.stand", {})
+		room.Run(3.6)
+		room.Write("hear")
 	end
 
 	-- The ten most important sounds of the open world, for the owner's page (open.py). Marks: card/button, or card/button@side.

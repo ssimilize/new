@@ -9,13 +9,18 @@
 	  horse    as it is written, with a gallop under it
 	  house    the tune low, two stamps a bar
 	  hill     half as fast; from far below come only the long chords and single bells
-	At night a music box plays, without drums and with longer silence.
+	At night a music box plays and now and then an ocarina, at half the loudness, without drums and with longer silence.
+
+	Two phrases in turn would be heard eight times each in ten minutes (measured: labs/tenminutes). So the land plays from four pages of
+	eight bars (theme, hook, both halves of the page for home), each once by its own instrument and once by another: PIECES. The
+	theme comes first, and every third time or so, so that one can hum it. At home only the pages for home and the theme.
 
 	In a dream the land's tune is played wrong, each dream in one way (WRONG): upside down; the largest instrument has the tune and
 	the smallest the bass; or somebody behind plays it a little later, and lower.
 
 		local land = Land.new(reader, "toon")      reader: Music.new(songs), for itself alone
 		land:Set({ body = 0..3, night = true, dream = "halls" })     only what changed; dream = false: awake
+		land:Set({ home = true })                  she is in her own yard
 		land:World(id)                             from the next phrase on; it begins at once
 		land:Stir()                                something begins: the music comes back with the next bar, unless it has just been
 		land:Still(bars)                           nothing begins for so long (after a Hill: two minutes, 60 bars)
@@ -32,6 +37,28 @@ local GAP = { 12, 26 } -- bars of silence, 24 to 52 seconds
 local NIGHT = { 18, 30 }
 local REST = 5 -- bars at least, also when something begins
 local LOUD = 0.62 -- beside a flight
+local DARK = 0.5 -- and at night
+
+-- { page, its first bar, played by the other instrument? }
+type Piece = { any }
+local PIECES: { Piece } = {
+	{ "theme", 0, false },
+	{ "hook", 0, false },
+	{ "home", 0, true },
+	{ "home", 8, false },
+	{ "theme", 0, true },
+	{ "home", 0, false },
+	{ "hook", 0, true },
+	{ "home", 8, true },
+}
+local INDOORS: { Piece } = {
+	{ "home", 0, false },
+	{ "home", 8, false },
+	{ "theme", 0, true },
+	{ "home", 0, true },
+	{ "home", 8, true },
+	{ "theme", 0, false },
+}
 
 -- How far the reader is turned up, how loud, whether half as fast, and what stays of each part: { octaves in semitones, gain }
 type Way = { energy: number, loud: number, slow: boolean, parts: { [string]: { number } } }
@@ -77,18 +104,25 @@ function Land.new(reader: any, id: string): any
 		_still = 0,
 		_stir = false,
 		_bar = 0,
-		_page = 0, -- how many phrases there were
+		_pages = {} :: { [string]: number }, -- of each land: how many half phrases there were
+		_other = false, -- another instrument has the tune
+		_home = false,
 		Id = id,
 		Playing = false,
 	}, Land)
 end
 
-function Land.Set(self: any, what: { body: number?, night: boolean?, dream: any })
+function Land.Set(self: any, what: { body: number?, night: boolean?, home: boolean?, dream: any })
 	if what.body then
 		self._body = math.clamp(math.round(what.body), 0, 3)
 	end
 	if what.night ~= nil then
 		self._night = what.night
+	end
+	if what.home ~= nil and what.home ~= self._home then
+		self._home = what.home
+		self._ends = math.min(self._ends, self._bar + 1) -- the gate is a bar line
+		self._stir = true
 	end
 	if what.dream ~= nil then
 		local sum = 0
@@ -153,11 +187,18 @@ function Land._bars(self: any, bar: number)
 		self._way = WAYS[self._body + 1]
 		self._from, self._ends, self._next = bar, bar + PHRASE, 0
 		self._stir, self.Playing = false, true
-		-- Theme and hook in turn; a slow phrase is half of one, so there are four.
+		-- A slow phrase is half of one, and the other half is the next.
+		local id = self.Id .. (if self._home then " home" else "")
+		local pieces, half = if self._home then INDOORS else PIECES, self._pages[id] or 0
+		if not self._way.slow then
+			half += half % 2
+		end
+		local piece = pieces[half // 2 % #pieces + 1]
+		self._other = piece[3]
 		reader:Section("free", bar * STEPS)
-		reader:Section("climb", bar * STEPS)
-		reader:Skip(if self._way.slow then self._page % 4 * PHRASE // 2 else self._page % 2 * PHRASE)
-		self._page += 1
+		reader:Section(if piece[1] == "home" then "home" else "climb", bar * STEPS)
+		reader:Skip(piece[2] + (if piece[1] == "hook" then PHRASE else 0) + half % 2 * PHRASE // 2)
+		self._pages[id] = half + (if self._way.slow then 1 else 2)
 	end
 end
 
@@ -210,7 +251,7 @@ function Land.Step(self: any, step: number): { any }
 	if way.slow and (step - self._from * STEPS) % 2 == 1 then
 		return {}
 	end
-	reader:Energy(way.energy)
+	reader:Energy(way.energy * (if self._home then 0.6 else 1)) -- no drum in the yard
 	local at = self:_at(step)
 	local chord = reader:Chord(at)
 	local notes = reader:Step(at)
@@ -219,7 +260,7 @@ function Land.Step(self: any, step: number): { any }
 	local loud = LOUD
 		* way.loud
 		* math.min(1, 0.45 + through * 5, 0.35 + (1 - through) * 5)
-		* (if night then 0.75 else 1)
+		* (if night then DARK else 1)
 	local out = 0
 	for index = 1, #notes do
 		local note = notes[index]
@@ -247,8 +288,10 @@ function Land.Step(self: any, step: number): { any }
 				if self._body == 3 then
 					note.instrument, note.length = "bell", 2
 				elseif night then
-					note.instrument = "musicbox"
-					note.midi += if note.midi < 72 then 12 else 0
+					note.instrument = if self._other then "ocarina" else "musicbox"
+					note.midi += if note.midi < 72 and not self._other then 12 else 0
+				elseif self._other then
+					note.instrument = reader:Band("ground")
 				end
 			end
 		end

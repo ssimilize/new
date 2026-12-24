@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monster Ranch: hear every new sound</title>
+<style>
+:root { --paper: #f4efe4; --card: #fffdf7; --ink: #26313b; --soft: #616970; --line: #ddd4c1; --go: #0f7b6c; --no: #b63c25; --no-ink: #fffdf7; --mark: #ffd25e; }
+@media (prefers-color-scheme: dark) { :root { --paper: #1c232a; --card: #262f38; --ink: #f2ecdf; --soft: #a9b0b6; --line: #3a454f; --go: #3fb8a3; --no: #ff8a6e; --no-ink: #26110b; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.45 "Trebuchet MS", "Segoe UI", sans-serif; }
+main { max-width: 760px; margin: auto; padding: 28px 20px 96px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+p { margin: 0; color: var(--soft); max-width: 62ch; }
+h2 { font-size: 19px; margin: 32px 0 4px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; padding: 9px 10px; border-bottom: 2px solid var(--line); }
+li.on { background: var(--card); }
+li.off b { text-decoration: line-through; text-decoration-color: var(--no); text-decoration-thickness: 2px; }
+b { display: block; }
+small { color: var(--soft); font-size: 14px; }
+button { font: inherit; color: var(--ink); cursor: pointer; background: transparent; border: 2px solid var(--line); border-radius: 10px; }
+button:hover { border-color: var(--ink); }
+.play { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--mark); display: grid; place-items: center; }
+.play::before { content: ""; border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent #26313b; margin-left: 4px; }
+.on .play::before { border: 0; width: 16px; height: 16px; background: #26313b; margin: 0; }
+.quit { font-size: 15px; padding: 9px 13px; min-height: 44px; }
+.quit[aria-pressed=true] { background: var(--no); border-color: var(--no); color: var(--no-ink); }
+.all { margin-top: 16px; padding: 11px 18px; background: var(--mark); border-color: var(--mark); color: #26313b; font-weight: bold; }
+.none { padding: 10px 16px; margin-top: 14px; }
+.none[aria-pressed=true] { background: var(--go); border-color: var(--go); color: var(--paper); }
+label { display: block; margin: 18px 0 6px; }
+textarea { width: 100%; min-height: 76px; font: inherit; color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 9px 11px; resize: vertical; }
+:focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+@media (max-width: 480px) { li { grid-template-columns: 48px 1fr; } .quit { grid-column: 2; justify-self: start; } }
+</style>
+<main>
+  <h1>Which of these would you turn off after ten minutes?</h1>
+  <p>Nobody has heard them yet: they were made and measured by a machine. Everything together takes <span id="long"></span>. What you leave alone stays in the game.</p>
+  <button class="all" id="all">Play everything</button>
+  <div id="list"></div>
+  <h2>Done listening?</h2>
+  <button class="none" id="none" aria-pressed="false">I'd keep them all</button>
+  <label for="said">What bothers you, if anything does</label>
+  <textarea id="said"></textarea>
+</main>
+<script type="application/json" id="rows">/*ROWS*/</script>
+<script>
+const rows = JSON.parse(document.getElementById("rows").textContent)
+const GROUPS = [["songs", "Songs of eight lands"], ["grow", "One monster grows"], ["giant", "The largest sound"], ["fight", "In the ring"], ["night", "Three lands at night"]]
+const state = { off: {}, said: "", none: false }
+const audio = new Audio(), items = {}
+let now = null, all = false, save = () => {}
+const $ = id => document.getElementById(id)
+const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+const total = Math.round(rows.reduce((sum, r) => sum + r.seconds, 0))
+$("long").textContent = `${Math.floor(total / 60)} min ${total % 60} s`
+
+function stop() {
+  audio.pause()
+  if (now) { items[now].li.classList.remove("on"); items[now].play.ariaLabel = "Play " + items[now].row.title }
+  now = null
+  $("all").textContent = all ? "Stop" : "Play everything"
+}
+function play(id) {
+  stop()
+  now = id
+  items[id].li.classList.add("on")
+  items[id].play.ariaLabel = "Stop " + items[id].row.title
+  audio.src = items[id].row.src
+  audio.play().catch(() => { all = false; stop() })
+}
+audio.onended = () => {
+  const next = all && rows[rows.findIndex(r => r.id === now) + 1]
+  if (next) { play(next.id); items[next.id].li.scrollIntoView({ block: "nearest" }) } else { all = false; stop() }
+}
+$("all").onclick = () => { if (all) { all = false; stop() } else { all = true; play(rows[0].id) } }
+
+function draw() {
+  for (const id in items) {
+    const off = !!state.off[id]
+    items[id].li.classList.toggle("off", off)
+    items[id].quit.setAttribute("aria-pressed", off)
+  }
+  $("none").setAttribute("aria-pressed", state.none)
+  if (document.activeElement !== $("said")) $("said").value = state.said
+}
+for (const [group, title] of GROUPS) {
+  const ul = el("ul", {})
+  for (const row of rows.filter(r => r.group === group)) {
+    const play_ = el("button", { className: "play", ariaLabel: "Play " + row.title, onclick: () => { all = false; if (now === row.id) stop(); else play(row.id) } })
+    const quit = el("button", { className: "quit", textContent: "Turn off", ariaLabel: "Turn off " + row.title, onclick: () => {
+      if (state.off[row.id]) delete state.off[row.id]; else { state.off[row.id] = true; state.none = false }
+      draw(); save()
+    } })
+    const li = el("li", {}, play_, el("div", {}, el("b", { textContent: row.title }), el("small", { textContent: row.small })), quit)
+    items[row.id] = { row, li, play: play_, quit }
+    ul.append(li)
+  }
+  $("list").append(el("h2", { textContent: title }), ul)
+}
+$("none").onclick = () => { state.none = !state.none; if (state.none) state.off = {}; draw(); save() }
+$("said").oninput = e => { state.said = e.target.value; save() }
+draw()
+
+;(async () => {
+  const [db, user] = await Promise.all([window.claude?.use("db"), window.claude?.use("user")])
+  if (!db) return
+  const me = (user && await user.id?.()) || "u_owner"
+  const doc = db.collection("choices").doc(me)
+  const had = await doc.get().catch(() => null)
+  const old = had && (typeof had.data === "function" ? had.data() : had.data)
+  if (old) { state.off = old.off || {}; state.said = old.said || ""; state.none = !!old.none; draw() }
+  let timer
+  save = () => { clearTimeout(timer); timer = setTimeout(() => doc.set({ ...(old || {}), ...state, updatedAt: Date.now() }), 400) }
+})()
+</script>
+</html>

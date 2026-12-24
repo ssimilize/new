@@ -24,6 +24,7 @@
 		Stage.Sketch(id, zone?)               only a small draft of it, for all worlds somebody may race through
 		Stage.Sound                           :Play :Note :Voice :Loop :Names                    Sound, Sounds, Voices
 		Stage.Listen({ body = 0..3, dream? })   whose ears: music and air of the ground for a kitten, a horse, a house, a hill; nil
+		Stage.AtHome(on)                      she is in a yard: the quiet pages of the song
 		Stage.Works:Set({ { place, at } })    the workplaces as one rhythm                             Works
 		Stage.Band                            :World :Energy :Drop :Hush :Bang :Resume :Section :Hit :Duck      Band
 		                                      the air of every place follows by itself                          Rooms
@@ -187,10 +188,16 @@ end
 -- Whose ears: { body = 0..3, dream = id? }. On the ground, music and air follow the size of the body one is (Land.luau,
 -- Rooms.luau) and the hour in the sky. nil: nobody's, as at the seesaw. Cheap: call it whenever the body changes.
 local ears: any = nil
+local yard = false
 function Stage.Listen(who: { body: number?, dream: string? }?)
 	ears = who and { body = who.body or 1, dream = who.dream or false, night = false }
 	Stage.Rooms:Body(if who then who.body or 1 else nil)
 	Stage.Band:Ground(ears)
+end
+
+-- She is in her own yard (or in a friend's): the quiet pages of the song.
+function Stage.AtHome(on: boolean)
+	yard = on
 end
 
 function Stage.World(id: string, seconds: number?)
@@ -238,6 +245,7 @@ function Stage.Attach(kernel: any)
 		local hour = now and now.clock or 12
 		if ears then
 			ears.night = hour < 6 or hour >= 19.5
+			ears.home = yard
 			band:Ground(ears)
 		end
 		rooms:Step(dt, hour, camera and camera.CFrame.Position)

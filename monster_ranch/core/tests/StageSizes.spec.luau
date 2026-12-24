@@ -274,6 +274,40 @@ return function(t)
 			expect(on(40)).toBe(true)
 		end)
 
+		it("does not play the same phrase again for five minutes, by day, at night, at home", function()
+			local c = client()
+			local Music, Land, Songs = load(c, "Music"), load(c, "Land"), load(c, "Songs")
+			for _, id in { "toon", "plush", "jelly" } do
+				for _, way in
+					{ { body = 1 }, { body = 0 }, { body = 1, night = true }, { body = 1, home = true } }
+				do
+					local land = Land.new(Music.new(Songs), id)
+					land:Set(way)
+					local at, words, text, begun = {}, 0, {}, nil
+					for step = 0, 300 * 16 - 1 do -- ten minutes
+						if step % 360 == 0 and step > 0 then
+							land:Stir()
+						end
+						for _, note in land:Step(step) do
+							begun = begun or step // 16
+							if note.part == "tune" then
+								table.insert(text, note.instrument .. note.midi)
+							end
+						end
+						if begun and not land.Playing then
+							local word = table.concat(text, " ")
+							if at[word] and begun - at[word] < (if way.home then 100 else 130) then
+								error(string.format("%s: again after %d bars", id, begun - at[word]))
+							end
+							words += if at[word] then 0 else 1
+							at[word], text, begun = begun, {}, nil
+						end
+					end
+					expect(words >= 6).toBe(true)
+				end
+			end
+		end)
+
 		it(
 			"hears the world through the body: slow and low for a kitten, bells for a hill, the tune wrong in a dream",
 			function()
@@ -549,6 +583,26 @@ return function(t)
 				end
 				expect(ring.Done).toBe(true)
 			end
+			-- Eight fights begin with a phrase, and no two of them alike.
+			local begins, kinds = {}, 0
+			for fight = 0, 7 do
+				local ring = Ring.new(Music.new(Songs), "toon")
+				ring._first = 2
+				ring:Begin(37, fight)
+				ring:Set({ beat = 2.2, size = 2, heat = 0.2 })
+				local text = {}
+				for step = 37, 37 + 4 * 16 do
+					for _, note in ring:Step(step) do
+						if note.part == "tune" or note.part == "third" then
+							table.insert(text, note.instrument .. note.midi)
+						end
+					end
+				end
+				local word = table.concat(text, " ")
+				kinds += if begins[word] then 0 else 1
+				begins[word] = true
+			end
+			expect(kinds >= 6).toBe(true)
 			Stage.World("toon")
 			Stage.Band:Energy(0.4)
 			c:Advance(1)

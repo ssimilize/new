@@ -17,7 +17,7 @@
 	            bass, chop and arp: eight eighths or sixteen sixteenths, also a list of such bars
 	  kick, snare, hat, extra  "x...x...x...x..."  sixteen sixteenths, or a list; X is louder, x normal, o soft
 	  band      { tune = "marimba", pad = "choir", ... }   which instrument plays which part (Instruments.luau);
-	            `other` plays the tune on every second take, `catch` the notes of caught stars (Sound:Note)
+	            `other` plays the tune on every second take, `ground` every second time on the ground (Land.luau), `catch` the notes of caught stars (Sound:Note)
 	  lift      { tune = 12 }           semitones up or down for a part
 	  mix       { arp = 0.8 }           louder or softer than usual for a part
 	  from      { bass = 0 }            another energy from which a part plays
@@ -486,10 +486,16 @@ function Music.Skip(self: any, bars: number)
 	self._first -= bars
 end
 
--- Who plays a part on the page of the theme.
+-- Which take it is, as after so many launches: another instrument, a second voice, small notes.
+function Music.Take(self: any, take: number)
+	self._take = take
+end
+
+-- Who plays a part on the page of the theme. "ground": the second instrument for the ground, `other` where the song names none.
 function Music.Band(self: any, part: string): string
 	local song = self._song
-	return song and song.pages.theme.band[part] or "round"
+	local band = song and song.pages.theme.band or {}
+	return band[part] or (if part == "ground" then band.other else nil) or "round"
 end
 
 function Music.Begin(self: any, step: number)
