@@ -10,6 +10,7 @@
 ]]
 
 local Players = game:GetService("Players")
+local Live = require(game:GetService("ReplicatedStorage").Packages.Live)
 local Core = Players.LocalPlayer.PlayerScripts:WaitForChild("Core") :: any
 local Env = require(Core.UI.Env) :: any
 local Make = require(Core.UI.Make) :: any
@@ -204,13 +205,17 @@ local function sew(ctx: any, Kit: any): any
 				BackgroundTransparency = 1,
 				Size = size,
 				Children = {
-					Kit.Thread({
-						Value = props.Value,
-						Width = wide - words,
-						Needle = wide > 90,
-						AnchorPoint = Vector2.new(0, 1),
-						Position = UDim2.fromScale(0, 1),
-					}),
+					-- (Untrack: Motion.follow reads its own value while it is made, and a list with a seam in it would be built
+					-- again with every step of the thread; a finger on a card in that moment touched nothing.)
+					Live.Untrack(function()
+						return Kit.Thread({
+							Value = props.Value,
+							Width = wide - words,
+							Needle = wide > 90,
+							AnchorPoint = Vector2.new(0, 1),
+							Position = UDim2.fromScale(0, 1),
+						})
+					end),
 					props.Text and Kit.Text({
 						Text = props.Text,
 						Raw = props.Raw,
