@@ -43,7 +43,10 @@ local SMALL = 0.62
 local FROM = 62 -- degrees: the hand comes from its own side and a little from below
 local WIDE = 0.46 -- studs from the middle of its face to the outer end of an eye
 local THICK = 0.24 -- half as thick as the two fingers
-local THINGS = { "toon/hold_cup_l", "toon/hold_cup_r", "toon/hold_touch_l", "toon/hold_touch_r" }
+-- Her hands by what they do; each is there twice, _l and _r. Real ones (hero) are written in here and nowhere else.
+local HANDS = { cup = "toon/hold_cup", stroke = "toon/hold_touch" }
+local THINGS = { HANDS.cup .. "_l", HANDS.cup .. "_r", HANDS.stroke .. "_l", HANDS.stroke .. "_r" }
+
 local BLISS = { rub = true, scratch = true, still = true, rock = true } -- eyes shut, it leans into the hand
 
 local Lap = { MIDDLE = SEAT + V(0, HALF * 0.84, 0), THINGS = THINGS }
@@ -99,8 +102,8 @@ function Lap.new(ctx, now, at)
 	for _, side in { -1, 1 } do
 		local name = if side < 0 then "l" else "r"
 		self.hands[side] = {
-			cup = Kit:Put("toon/hold_cup_" .. name, AWAY, { shadow = false }),
-			stroke = Kit:Put("toon/hold_touch_" .. name, AWAY, { shadow = false, scale = SMALL }),
+			cup = Kit:Put(HANDS.cup .. "_" .. name, AWAY, { shadow = false }),
+			stroke = Kit:Put(HANDS.stroke .. "_" .. name, AWAY, { shadow = false, scale = SMALL }),
 			at = V(side * 1.7, 2.4, -3.4),
 			out = 0,
 			bend = 0, -- how firmly its fingertips lie on it

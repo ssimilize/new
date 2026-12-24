@@ -292,4 +292,46 @@ return function(t)
 			expect(next(stand.room.aside)).toBe(nil)
 		end)
 	end)
+
+	it("the grass bows in a round about the two, wider when they grow, and rises at the end", function()
+		local c, scripts = client()
+		local Stand = c:require(scripts.Stand)
+		c.world:Run(function()
+			local said = {}
+			local land = {
+				Height = function()
+					return 0
+				end,
+				Things = function()
+					return {}
+				end,
+				Lay = function() end,
+				Round = function(_, id, round)
+					table.insert(said, { id = id, round = round })
+				end,
+				Roof = function()
+					error("then nothing has to go")
+				end,
+			}
+			local stand = Stand.new({
+				Stage = quiet,
+				Get = function(_, name)
+					return if name == "Land" then land else nil
+				end,
+			}, { x = 0, z = 0, yaw = 0 })
+			stand:Clear(Places.deep(0))
+			stand:Clear(Places.deep(3))
+			stand:Clear(Places.deep(1)) -- nothing gets up before the end
+			expect(#said).toBe(2)
+			expect(said[1].id).toBe(said[2].id)
+			expect(said[2].round.r > said[1].round.r * 2).toBe(true)
+			for _, one in said do -- from the lens to beyond both of them
+				expect(math.abs(one.round.z) < one.round.r).toBe(true)
+			end
+			stand:Back()
+			stand:Destroy()
+			expect(#said).toBe(3)
+			expect(said[3].round).toBeNil()
+		end)
+	end)
 end

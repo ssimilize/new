@@ -18,6 +18,7 @@ local LOOMS, BEYOND = 0.16, 90 -- behind all that, so many studs farther: whatev
 local TOWERS, HORIZON = 0.27, 170 -- and as far as this whatever is higher in the picture than a kitten: two faces have the sky behind them
 local AGAIN = 0.4 -- seconds
 
+local ROUND = 130 -- studs from the lens: the largest ring of grass that lies down
 local SHORT = 28 -- studs before the lens without a tuft; farther away they are small in the picture
 
 local Room = {}
@@ -53,9 +54,19 @@ function Room:Clear(deep: number, wide: number)
 		return
 	end
 	self.deep = deep
-	if land.Roof and not self.short then
+	if not self.short then
 		rooms += 1
 		self.short = "room" .. rooms
+		self.first = true
+	end
+	if land.Round then
+		-- The ring itself: the grass bows outward, from its middle, and lies there until the end. Whoever grows needs a larger one.
+		local far = min(deep * 1.2, ROUND)
+		local lawn = self.base * Vector3.new(0, 0, 3 - far * 0.5)
+		land:Round(self.short, { x = lawn.X, z = lawn.Z, r = far * 0.5 + 2 })
+	elseif land.Roof and self.first then
+		self.first = nil
+
 		local far = min(deep * 1.2, SHORT)
 		local lawn = self.base * Vector3.new(0, 0, 3 - far * 0.5)
 		-- A floor without a ceiling: nothing grows through it, and the rain falls as before.
@@ -115,7 +126,11 @@ end
 
 function Room:_grow()
 	if self.short then
-		self.land:Roof(self.short, nil)
+		if self.land.Round then
+			self.land:Round(self.short, nil)
+		elseif self.land.Roof then
+			self.land:Roof(self.short, nil)
+		end
 		self.short = nil
 	end
 end
