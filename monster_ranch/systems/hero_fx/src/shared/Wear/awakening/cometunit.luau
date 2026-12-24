@@ -8,6 +8,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Room = require(Build.Room)
 local Toon = require(Build.Toon)
 local Unit = require(Build.Unit)
@@ -173,7 +174,6 @@ local piece: any = {
 	line = "Four lamps are green, one is cross. Knock on it, and something enormous wakes up.",
 	set = "cometunit",
 	tier = 5,
-	aura = "aura/cometunit",
 	seconds = 7.9,
 	channels = { "main", "second", "accent", "metal", "glow" },
 	budget = { particles = 90, parts = 75, lights = 0 },
@@ -757,4 +757,5 @@ end
 piece.flight = { seconds = 1.6, rows = awake(0.5), budget = { particles = 40, parts = 8, lights = 0 } }
 piece.far = { seconds = 1.9, rows = awake(0.72), budget = { particles = 24, parts = 16, lights = 0 } }
 
+piece.aura = Glory.of(piece)
 return piece

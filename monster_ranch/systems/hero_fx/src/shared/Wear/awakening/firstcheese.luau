@@ -9,6 +9,7 @@ local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Cheese = require(Build.Cheese)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Reel = require(Build.Reel)
 local Toon = require(Build.Toon)
 require(Build.Moves)
@@ -55,7 +56,6 @@ local piece: any = {
 	line = "You take a bite of the moon. Behind the horizon, two ears go up.",
 	set = "firstcheese",
 	tier = 5,
-	aura = "aura/firstcheese",
 	seconds = 8.1,
 	channels = { "main", "hair" },
 	budget = { particles = 110, parts = 95, lights = 0 },
@@ -532,6 +532,7 @@ piece.rows = {
 			s.hero:Face("o")
 		end,
 	},
+	Reel.sound(BORN - 1, "rise.firstcheese"),
 	{
 		GIVE,
 		function(s)
@@ -550,7 +551,6 @@ piece.rows = {
 			s:Lift(0.8, 0.4)
 		end,
 	},
-	Reel.sound(EATEN + 0.1, "charge"),
 	{
 		BORN,
 		function(s)
@@ -560,8 +560,7 @@ piece.rows = {
 			Away.camera(s, "cheese.born", born)
 			s:Flash(0xFFD8F8, 0.1, 0.35)
 			s:Shake(0.7)
-			s:Sound("launch")
-			s:Sound("fanfare")
+			s:Sound("awake.firstcheese")
 			s.state.want = 3
 		end,
 	},
@@ -618,13 +617,14 @@ piece.rows = {
 
 piece.flight = {
 	seconds = 1.6,
-	rows = Reel.short(0.35, { "unlock", "fanfare" }),
+	rows = Reel.short(0.35, { "unlock", "awake.firstcheese" }),
 	budget = { particles = 40, parts = 8, lights = 0 },
 }
 piece.far = {
 	seconds = 1.9,
-	rows = Reel.short(0.55, { "unlock", "fanfare" }),
+	rows = Reel.short(0.55, { "unlock", "awake.firstcheese" }),
 	budget = { particles = 24, parts = 8, lights = 0 },
 }
 
+piece.aura = Glory.of(piece)
 return piece

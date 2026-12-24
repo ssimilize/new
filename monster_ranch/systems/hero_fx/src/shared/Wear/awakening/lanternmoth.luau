@@ -10,6 +10,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Moths = require(Build.Moths)
 local Room = require(Build.Room)
 local Toon = require(Build.Toon)
@@ -181,7 +182,6 @@ local piece: any = {
 	line = "Silence. One line through the night. It was only painted on paper.",
 	set = "lanternmoth",
 	tier = 5,
-	aura = "aura/lanternmoth",
 	seconds = 8.0,
 	channels = { "main", "second", "accent", "glow" },
 	budget = { particles = 90, parts = 110, lights = 0 },
@@ -727,6 +727,12 @@ piece.rows = {
 			s.hero:Face("sleepy")
 		end,
 	},
+	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.lanternmoth")
+		end,
+	},
 	sound(CLICK, "clunk"),
 	{
 		PART,
@@ -745,8 +751,7 @@ piece.rows = {
 			Away.camera(s, "moth.born", born)
 			s:Shake(0.5)
 			s:Lift(1, 0.3)
-			s:Sound("fanfare")
-			s:Sound("bell")
+			s:Sound("awake.lanternmoth")
 			s.state.motes:Burst(34)
 		end,
 	},
@@ -821,8 +826,7 @@ local function awake(cut: number?, when: number): { any }
 				s:Awake()
 				s.hero:Face("neutral", 1.2)
 				s:Lift(0.8, 0.15)
-				s:Sound("birth")
-				s:Sound("bell")
+				s:Sound("awake.lanternmoth")
 			end,
 		},
 		{
@@ -847,4 +851,5 @@ end
 piece.flight = { seconds = 1.6, rows = awake(nil, 0.32), budget = { particles = 40, parts = 20, lights = 0 } }
 piece.far = { seconds = 1.9, rows = awake(0.22, 0.64), budget = { particles = 24, parts = 20, lights = 0 } }
 
+piece.aura = Glory.of(piece)
 return piece

@@ -9,6 +9,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Reel = require(Build.Reel)
 local Ship = require(Build.Ship)
 local Toon = require(Build.Toon)
@@ -71,7 +72,6 @@ local piece: any = {
 	line = "You drop the anchor. The one it fell on brings it back.",
 	set = "crosswind",
 	tier = 5,
-	aura = "aura/crosswind",
 	seconds = 8.1,
 	channels = { "main", "second", "metal" },
 	budget = { particles = 90, parts = 90, lights = 0 },
@@ -665,6 +665,12 @@ piece.rows = {
 		end,
 	},
 	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.crosswind")
+		end,
+	},
+	{
 		FACE,
 		function(s)
 			Away.camera(s, "ship.face", face)
@@ -699,8 +705,7 @@ piece.rows = {
 			Away.camera(s, "ship.born", born)
 			s:Flash(0xFFF3C8, 0.1, 0.35)
 			s:Lift(0.7, 0.2)
-			s:Sound("fanfare")
-			s:Sound("launch")
+			s:Sound("awake.crosswind")
 			s.state.want = 2
 		end,
 	},
@@ -759,13 +764,14 @@ piece.rows = {
 
 piece.flight = {
 	seconds = 1.6,
-	rows = Reel.short(0.35, { "gust", "flap", "launch" }),
+	rows = Reel.short(0.35, { "gust", "awake.crosswind" }),
 	budget = { particles = 40, parts = 12, lights = 0 },
 }
 piece.far = {
 	seconds = 1.9,
-	rows = Reel.short(0.55, { "gust", "flap", "launch" }),
+	rows = Reel.short(0.55, { "gust", "awake.crosswind" }),
 	budget = { particles = 24, parts = 12, lights = 0 },
 }
 
+piece.aura = Glory.of(piece)
 return piece

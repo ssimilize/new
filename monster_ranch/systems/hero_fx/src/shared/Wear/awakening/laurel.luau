@@ -9,6 +9,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Marble = require(Build.Marble)
 local Reel = require(Build.Reel)
 local Toon = require(Build.Toon)
@@ -53,7 +54,6 @@ local piece: any = {
 	line = "When the guard has gone by, the statues put their hats on. Then he comes back. Do not sneeze now.",
 	set = "laurel",
 	tier = 5,
-	aura = "aura/laurel",
 	seconds = 8.1,
 	channels = { "main", "hair" },
 	budget = { particles = 120, parts = 100, lights = 0 },
@@ -530,6 +530,7 @@ piece.rows = {
 			s.hero:Face("o")
 		end,
 	},
+	Reel.sound(BORN - 1, "rise.laurel"),
 	{
 		MUST,
 		function(s)
@@ -542,7 +543,6 @@ piece.rows = {
 	{
 		MUST + 0.26,
 		function(s)
-			s:Sound("breath")
 			s.hero:Face("effort")
 		end,
 	},
@@ -568,8 +568,7 @@ piece.rows = {
 			Away.camera(s, "marble.born", born)
 			s:Flash(0xFFE8A0, 0.1, 0.35)
 			s:Shake(0.7)
-			s:Sound("legendary")
-			s:Sound("fanfare")
+			s:Sound("awake.laurel")
 			s.state.want = 3
 		end,
 	},
@@ -626,13 +625,14 @@ piece.rows = {
 
 piece.flight = {
 	seconds = 1.6,
-	rows = Reel.short(0.35, { "crack", "fanfare" }),
+	rows = Reel.short(0.35, { "crack", "awake.laurel" }),
 	budget = { particles = 40, parts = 8, lights = 0 },
 }
 piece.far = {
 	seconds = 1.9,
-	rows = Reel.short(0.55, { "crack", "fanfare" }),
+	rows = Reel.short(0.55, { "crack", "awake.laurel" }),
 	budget = { particles = 24, parts = 8, lights = 0 },
 }
 
+piece.aura = Glory.of(piece)
 return piece

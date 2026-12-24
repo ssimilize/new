@@ -1,14 +1,14 @@
 --!strict
 --[[
-	Away: an awakening that is told in a painted room (Build/Room) happens far above the world, where no tree and no fence can
-	stand in the room. Her place, and with it the game, stays where it is; only the pictures are up there.
+	Away: an awakening that is told in a painted room (Build/Room) happens far outside the world, where no tree and no fence can
+	stand in the room. Her place, and with it the game, stays where it is; only the pictures are out there.
 
 		Away.here(s)          in the row at 0, before anything closes the picture: the awakening has the camera from now on, and
 		                      it stays where the game has it, only a little nearer. It needs 0.35 s to take it: whoever takes
-		                      it up in the room flies there through 1400 studs
+		                      it up in the room flies there through 3600 studs
 		Away.go(s)            from the row that closes the room
 		Away.home(s)          back: from the row that opens it. It cuts to a camera before her in the world; the awakening gives
-		                      that one back at its end, or the picture would fall 1400 studs. So no s:Camera(nil) after it
+		                      that one back at its end, or the picture would fly 3600 studs. So no s:Camera(nil) after it
 		Away.soft(kit) -> soft; soft:Step(camera, t, { a, { b, c } })      with less motion (Prefs.Motion off) the picture closes
 		                                softly before the moment a and opens softly after it, and stays closed from b to c: for
 		                                every cut from dark to bright and for whatever fills the picture at the beginning and
@@ -29,7 +29,9 @@ local Toon = require(script.Parent.Toon)
 
 type Any = any
 local Away = {}
-local UP = CFrame.new(0, 1400, 0)
+-- To the side, not up: over the ranch stands the tower of worlds, a floor every 600 studs (Laws.floorStuds), and whatever can be
+-- seen of the world ends 2650 studs from its middle. Low, because what a height means (light, places) is asked of the camera.
+local UP = CFrame.new(0, 300, 3600)
 
 function Away.at(hero: Any): CFrame
 	return if hero.Shift then hero:Feet() * UP else hero:Feet()

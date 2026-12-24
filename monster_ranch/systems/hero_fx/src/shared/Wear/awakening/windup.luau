@@ -9,6 +9,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Reel = require(Build.Reel)
 local Toon = require(Build.Toon)
 local Tin = require(Build.Tin)
@@ -58,7 +59,6 @@ local piece: any = {
 	line = "A mouse finds the key in your back. One turn would have been enough.",
 	set = "windup",
 	tier = 5,
-	aura = "aura/windup",
 	seconds = 8.1,
 	channels = { "main", "hair" },
 	budget = { particles = 110, parts = 95, lights = 0 },
@@ -175,7 +175,8 @@ local function ride(state: any, own: CFrame, o: any)
 		local bob = o.bob * sin(o.turn * 3 + i * 2.1)
 		local s = o.size * (if i % 2 == 0 then 0.95 else 1.05)
 		if s > 0.03 then
-			one:Show(side, own * CFrame.new(-x, o.up + bob, -z), V(s, s, 0.3))
+			-- The ring leans: low before her, high behind her, or they would hide her.
+			one:Show(side, own * CFrame.new(-x, o.up + bob - o.lean * sin(a), -z), V(s, s, 0.3))
 		else
 			one:Hide()
 		end
@@ -213,7 +214,8 @@ local function short(state: any, t: number)
 		wide = if flight then 2.5 else 3.3,
 		deep = if flight then 1.0 else 1.6,
 		up = up + 1.7,
-		bob = 0.35,
+		bob = 0.3,
+		lean = 0.9,
 		size = (if flight then 0.55 else 0.8) * open,
 		roof = (if flight then 0.55 else 0.82) * open,
 		roofUp = up + (if flight then 4.9 else 5.0),
@@ -465,7 +467,8 @@ function piece.step(state: any, dt: number)
 			wide = 7.8,
 			deep = 4.6,
 			up = 2.7,
-			bob = 0.9 * pace,
+			bob = 0.6 * pace,
+			lean = 2.7,
 			size = if s > 0.06 then 1.3 * open else 0,
 			roof = if s > 0.02 then 1.62 * open else 0.02,
 			roofUp = 1.6 + 7.4 * out3(at(s, 0, 0.4)) + 0.25 * hit,
@@ -618,6 +621,7 @@ piece.rows = {
 			s.hero:Face("squeeze")
 		end,
 	},
+	Reel.sound(BORN - 1, "rise.windup"),
 	{
 		OFF,
 		function(s)
@@ -651,8 +655,7 @@ piece.rows = {
 			s:Flash(0xFFF4DC, 0.1, 0.35)
 			s:Shake(0.7)
 			s:Lift(0.7, 0.2)
-			s:Sound("bang")
-			s:Sound("fanfare")
+			s:Sound("awake.windup")
 			s.state.want = 2
 		end,
 	},
@@ -711,13 +714,14 @@ piece.rows = {
 
 piece.flight = {
 	seconds = 1.6,
-	rows = Reel.short(0.35, { "bang", "fanfare" }),
+	rows = Reel.short(0.35, { "ratchet", "awake.windup" }),
 	budget = { particles = 40, parts = 20, lights = 0 },
 }
 piece.far = {
 	seconds = 1.9,
-	rows = Reel.short(0.55, { "bang", "fanfare" }),
+	rows = Reel.short(0.55, { "ratchet", "awake.windup" }),
 	budget = { particles = 24, parts = 20, lights = 0 },
 }
 
+piece.aura = Glory.of(piece)
 return piece

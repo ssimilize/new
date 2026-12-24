@@ -10,6 +10,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Room = require(Build.Room)
 local Toon = require(Build.Toon)
 local Witch = require(Build.Witch)
@@ -153,7 +154,6 @@ local piece: any = {
 	line = "You fish on a roof. What bites is the moon, and it sulks.",
 	set = "moonwitch",
 	tier = 5,
-	aura = "aura/moonwitch",
 	seconds = 8.0,
 	channels = { "main", "second", "accent", "metal", "glow" },
 	budget = { particles = 90, parts = 110, lights = 0 },
@@ -663,6 +663,12 @@ piece.rows = {
 	},
 	sound(HIDE, "gulp"),
 	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.moonwitch")
+		end,
+	},
+	{
 		BOOP - 0.12,
 		function(s)
 			s.hero:Pose("poke")
@@ -688,12 +694,10 @@ piece.rows = {
 			Away.camera(s, "witch.born", born)
 			s:Flash(0xFFE3F4, 0.1, 0.35)
 			s:Lift(0.6, 0.3)
-			s:Sound("fanfare")
-			s:Sound("launch")
+			s:Sound("awake.moonwitch")
 			s.state.stars:Burst(38)
 		end,
 	},
-	sound(BORN + 0.45, "star"),
 	{
 		NAME,
 		function(s)
@@ -757,8 +761,7 @@ local function awake(when: number): { any }
 				s:Awake()
 				s.hero:Face("laugh", 1.2)
 				s:Lift(0.8, 0.15)
-				s:Sound("birth")
-				s:Sound("star")
+				s:Sound("awake.moonwitch")
 			end,
 		},
 		{
@@ -774,4 +777,5 @@ end
 piece.flight = { seconds = 1.6, rows = awake(0.35), budget = { particles = 40, parts = 12, lights = 0 } }
 piece.far = { seconds = 1.9, rows = awake(0.55), budget = { particles = 24, parts = 12, lights = 0 } }
 
+piece.aura = Glory.of(piece)
 return piece

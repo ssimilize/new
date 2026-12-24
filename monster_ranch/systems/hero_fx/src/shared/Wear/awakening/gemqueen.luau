@@ -10,6 +10,7 @@ local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
 local Gems = require(Build.Gems)
+local Glory = require(Build.Glory)
 local Reel = require(Build.Reel)
 local Toon = require(Build.Toon)
 require(Build.Moves)
@@ -62,7 +63,6 @@ local piece: any = {
 	line = "You ask the mirror who is the fairest. It has to look it up.",
 	set = "gemqueen",
 	tier = 5,
-	aura = "aura/gemqueen",
 	seconds = 8.1,
 	channels = { "main", "hair", "skin" },
 	budget = { particles = 90, parts = 95, lights = 0 },
@@ -586,6 +586,7 @@ piece.rows = {
 			s.hero:Face("squint")
 		end,
 	},
+	Reel.sound(BORN - 1, "rise.gemqueen"),
 	{
 		KISS,
 		function(s)
@@ -605,7 +606,6 @@ piece.rows = {
 		end,
 	},
 	Reel.sound(HIT + 0.2, "crack"),
-	Reel.sound(HIT + 0.34, "charge"),
 	{
 		BORN,
 		function(s)
@@ -616,12 +616,10 @@ piece.rows = {
 			s:Flash(0xFFE6F8, 0.1, 0.35)
 			s:Shake(0.6)
 			s:Lift(0.7, 0.2)
-			s:Sound("shatter")
-			s:Sound("fanfare")
+			s:Sound("awake.gemqueen")
 			s.state.want = 2
 		end,
 	},
-	Reel.sound(BORN + 0.3, "sweep"),
 	Reel.sound(BORN + 0.65, "plink"),
 	{
 		NAME,
@@ -669,13 +667,14 @@ piece.rows = {
 
 piece.flight = {
 	seconds = 1.6,
-	rows = Reel.short(0.35, { "plink", "fanfare", "sweep" }),
+	rows = Reel.short(0.35, { "plink", "awake.gemqueen" }),
 	budget = { particles = 40, parts = 18, lights = 0 },
 }
 piece.far = {
 	seconds = 1.9,
-	rows = Reel.short(0.55, { "plink", "fanfare", "sweep" }),
+	rows = Reel.short(0.55, { "plink", "awake.gemqueen" }),
 	budget = { particles = 24, parts = 18, lights = 0 },
 }
 
+piece.aura = Glory.of(piece)
 return piece

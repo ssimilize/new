@@ -10,6 +10,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Nest = require(Build.Nest)
 local Room = require(Build.Room)
 local Toon = require(Build.Toon)
@@ -252,7 +253,6 @@ local piece: any = {
 	line = "Somebody has sat on you for three weeks. They would like to meet you now.",
 	set = "hatched",
 	tier = 4,
-	aura = "aura/hatched",
 	seconds = 8.0,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 90, parts = 75, lights = 0 },
@@ -813,6 +813,12 @@ piece.rows = {
 	sound(BACK, "wood"),
 	sound(BACK + 0.15, "wood"),
 	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.hatched")
+		end,
+	},
+	{
 		HOLE,
 		function(s)
 			Away.camera(s, "egg.eye", eye)
@@ -841,8 +847,7 @@ piece.rows = {
 			s:Flash(0xFFF3C0, 0.1, 0.4)
 			s:Shake(0.9)
 			s:Lift(1, 0.15)
-			s:Sound("hatch")
-			s:Sound("fanfare")
+			s:Sound("awake.hatched")
 			s.state.bits:Burst(26)
 			s.state.down:Burst(40)
 		end,
@@ -920,7 +925,7 @@ piece.rows = {
 	},
 }
 
-local function awake(when: number, name: string): { any }
+local function awake(when: number): { any }
 	return {
 		{
 			0,
@@ -936,8 +941,7 @@ local function awake(when: number, name: string): { any }
 				s:Awake()
 				s.hero:Face("shout", 1.2)
 				s:Lift(0.8, 0.15)
-				s:Sound(name)
-				s:Sound("birth")
+				s:Sound("awake.hatched")
 				s:Shake(0.3)
 			end,
 		},
@@ -951,9 +955,8 @@ local function awake(when: number, name: string): { any }
 	}
 end
 
-piece.flight =
-	{ seconds = 1.6, rows = awake(0.5, "hatch"), budget = { particles = 40, parts = 10, lights = 0 } }
-piece.far =
-	{ seconds = 1.9, rows = awake(0.72, "hatch"), budget = { particles = 24, parts = 14, lights = 0 } }
+piece.flight = { seconds = 1.6, rows = awake(0.5), budget = { particles = 40, parts = 10, lights = 0 } }
+piece.far = { seconds = 1.9, rows = awake(0.72), budget = { particles = 24, parts = 14, lights = 0 } }
 
+piece.aura = Glory.of(piece)
 return piece

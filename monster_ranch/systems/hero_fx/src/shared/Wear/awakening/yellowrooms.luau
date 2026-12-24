@@ -8,6 +8,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Halls = require(Build.Halls)
 local Reel = require(Build.Reel)
 local Toon = require(Build.Toon)
@@ -57,7 +58,6 @@ local piece: any = {
 	line = "The lamps go out, one after the other. Something with horns comes round the corner. It squeaks.",
 	set = "yellowrooms",
 	tier = 5,
-	aura = "aura/yellowrooms",
 	seconds = 8.1,
 	channels = { "main", "hair" },
 	budget = { particles = 110, parts = 100, lights = 0 },
@@ -515,6 +515,7 @@ piece.rows = {
 			s.hero:Face("smile")
 		end,
 	},
+	Reel.sound(BORN - 1, "rise.yellowrooms"),
 	{
 		UP,
 		function(s)
@@ -528,7 +529,6 @@ piece.rows = {
 		function(s)
 			Away.camera(s, "halls.ride", ride)
 			s:Sound("whoosh")
-			s:Sound("charge")
 			s:Shake(0.4)
 			s:Lift(0.7, 0.4)
 			s.hero:Pose("flare")
@@ -545,8 +545,7 @@ piece.rows = {
 			Away.camera(s, "halls.born", born)
 			s:Flash(0xFFF4C0, 0.1, 0.35)
 			s:Shake(0.7)
-			s:Sound("launch")
-			s:Sound("fanfare")
+			s:Sound("awake.yellowrooms")
 			s.state.want = 3
 		end,
 	},
@@ -619,13 +618,14 @@ piece.rows = {
 
 piece.flight = {
 	seconds = 1.6,
-	rows = Reel.short(0.35, { "creak", "fanfare" }),
+	rows = Reel.short(0.35, { "creak", "awake.yellowrooms" }),
 	budget = { particles = 40, parts = 8, lights = 0 },
 }
 piece.far = {
 	seconds = 1.9,
-	rows = Reel.short(0.55, { "creak", "fanfare" }),
+	rows = Reel.short(0.55, { "creak", "awake.yellowrooms" }),
 	budget = { particles = 24, parts = 8, lights = 0 },
 }
 
+piece.aura = Glory.of(piece)
 return piece

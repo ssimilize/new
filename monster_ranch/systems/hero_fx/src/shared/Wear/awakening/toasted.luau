@@ -9,6 +9,7 @@
 local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Reel = require(Build.Reel)
 local Toast = require(Build.Toast)
 local Toon = require(Build.Toon)
@@ -56,7 +57,6 @@ local piece: any = {
 	line = "It is lovely and warm in the toaster. Then the butter finds the dial.",
 	set = "toasted",
 	tier = 5,
-	aura = "aura/toasted",
 	seconds = 8.1,
 	channels = { "main", "hair" },
 	budget = { particles = 110, parts = 95, lights = 0 },
@@ -611,6 +611,7 @@ piece.rows = {
 			s:Shake(0.4)
 		end,
 	},
+	Reel.sound(BORN - 1, "rise.toasted"),
 	Reel.sound(OUT + 0.2, "thud"),
 	Reel.sound(OUT + 0.38, "thud"),
 	{
@@ -630,8 +631,7 @@ piece.rows = {
 			s:Flash(0xFFF0C0, 0.1, 0.35)
 			s:Shake(0.7)
 			s:Lift(0.8, 0.2)
-			s:Sound("launch")
-			s:Sound("fanfare")
+			s:Sound("awake.toasted")
 			s.state.want = 3
 		end,
 	},
@@ -699,13 +699,14 @@ piece.rows = {
 
 piece.flight = {
 	seconds = 1.6,
-	rows = Reel.short(0.35, { "ding", "fanfare" }),
+	rows = Reel.short(0.35, { "ding", "awake.toasted" }),
 	budget = { particles = 40, parts = 8, lights = 0 },
 }
 piece.far = {
 	seconds = 1.9,
-	rows = Reel.short(0.55, { "ding", "fanfare" }),
+	rows = Reel.short(0.55, { "ding", "awake.toasted" }),
 	budget = { particles = 24, parts = 8, lights = 0 },
 }
 
+piece.aura = Glory.of(piece)
 return piece

@@ -9,6 +9,7 @@ local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Choir = require(Build.Choir)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Room = require(Build.Room)
 local Toon = require(Build.Toon)
 require(Build.Moves)
@@ -142,7 +143,6 @@ local piece: any = {
 	line = "Lift your hand. Three chords, six wings, and the sun gets up.",
 	set = "sixwings",
 	tier = 5,
-	aura = "aura/sixwings",
 	seconds = 7.9,
 	channels = { "main", "second", "accent", "metal", "glow" },
 	budget = { particles = 90, parts = 75, lights = 0 },
@@ -291,7 +291,8 @@ local function short(state: any, t: number)
 		-- And the small white one, who only wanted to help.
 		local s = at(t, 0.55, 1.0)
 		local place = Toon.upright(kit, head) * CFrame.new(-4.5 * (1 - out(s)), 3.2 + 1.6 * hop(s), -0.4)
-		if s > 0 and gone > 0.05 then
+		-- (over the halos of her aura he sits for herself only)
+		if s > 0 and gone > 0.05 and (kit.own or not kit.stays) then
 			odd(state, place, 0.72 * gone, if t > 1.12 then 2 else 1, t < 1.02, t)
 		else
 			state.odd:Hide()
@@ -515,8 +516,7 @@ function piece.stop(state: any)
 	state.kit.hero.Lift = 0
 end
 
-local function chord(s: any, sound: string)
-	s:Sound(sound)
+local function chord(s: any) -- the choir itself is in rise.sixwings and awake.sixwings
 	s:Sound("gust")
 	s:Shake(0.3)
 	s.state.feathers:Burst(9)
@@ -570,20 +570,26 @@ local rows: { any } = {
 		end,
 	},
 	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.sixwings")
+		end,
+	},
+	{
 		ONE,
 		function(s)
 			Away.camera(s, "choir.chords", chords)
 			s.hero:Pose("gather")
 			s.hero:Face("happy")
 			s:Lift(0.35, 0.15)
-			chord(s, "good")
+			chord(s)
 		end,
 	},
 	{
 		TWO,
 		function(s)
 			s:Lift(0.7, 0.15)
-			chord(s, "great")
+			chord(s)
 		end,
 	},
 	{
@@ -594,8 +600,8 @@ local rows: { any } = {
 			s.hero:Face("joy")
 			s:Flash(0xFFE9A0, 0.1, 0.45)
 			s:Lift(1.1, 0.15)
-			chord(s, "perfect")
-			s:Sound("fanfare")
+			chord(s)
+			s:Sound("awake.sixwings")
 			s.state.feathers:Burst(13)
 		end,
 	},
@@ -678,8 +684,7 @@ local function awake(first: number, when: number): { any }
 				s:Awake()
 				s.hero:Face("joy", 1.2)
 				s:Lift(0.8, 0.15)
-				s:Sound("perfect")
-				s:Sound("birth")
+				s:Sound("awake.sixwings")
 				s:Shake(0.25)
 			end,
 		},
@@ -696,4 +701,5 @@ end
 piece.flight = { seconds = 1.6, rows = awake(0.22, 0.62), budget = { particles = 40, parts = 8, lights = 0 } }
 piece.far = { seconds = 1.9, rows = awake(0.3, 0.8), budget = { particles = 24, parts = 16, lights = 0 } }
 
+piece.aura = Glory.of(piece)
 return piece

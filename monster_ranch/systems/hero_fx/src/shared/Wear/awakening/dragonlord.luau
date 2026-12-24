@@ -123,7 +123,7 @@ local function gift(t: number): (Vector3, Vector3, number)
 end
 local function born(t: number): (Vector3, Vector3, number)
 	local s = 1 - exp(-t * 5)
-	return V(-1.4 + 0.5 * t, 2.8 + 0.2 * t, 7.6 + 8.8 * s), V(1.3 * s, 5.0 + 4.4 * s, -3), 64
+	return V(-1.4 + 0.5 * t, 2.8 + 0.2 * t, 7.6 + 8.8 * s), V(1.3 * s, 5.0 + 3.6 * s, -3), 64
 end
 local function lie(t: number): (Vector3, Vector3, number)
 	local s = soft(clamp(t / 1.2, 0, 1))
@@ -619,7 +619,7 @@ local rows: { any } = {
 	{
 		NAME,
 		function(s)
-			Away.title(s, LIE - NAME - 0.05, -0.4)
+			Away.title(s, LIE - NAME - 0.05, 0.5)
 			s:Sound("cheer")
 		end,
 	},

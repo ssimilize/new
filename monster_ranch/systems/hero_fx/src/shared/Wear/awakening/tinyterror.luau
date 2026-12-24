@@ -11,6 +11,7 @@ local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
 local Fans = require(Build.Fans)
+local Glory = require(Build.Glory)
 local Room = require(Build.Room)
 local Toon = require(Build.Toon)
 local Toys = require(Build.Toys)
@@ -352,7 +353,6 @@ local piece: any = {
 	line = "A city trembles, until somebody makes light. But your shadow has got claws.",
 	set = "tinyterror",
 	tier = 5,
-	aura = "aura/tinyterror",
 	seconds = 8.0,
 	channels = { "main", "second", "accent", "metal", "glow" },
 	budget = { particles = 100, parts = 110, lights = 0 },
@@ -960,6 +960,12 @@ piece.rows = {
 		end,
 	},
 	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.tinyterror")
+		end,
+	},
+	{
 		SHADE,
 		function(s)
 			Away.camera(s, "tiny.shade", shade)
@@ -984,8 +990,7 @@ piece.rows = {
 			s:Flash(0xFFE9A8, 0.1, 0.45)
 			s:Shake(1)
 			s:Lift(1, 0.15)
-			s:Sound("fanfare")
-			s:Sound("launch")
+			s:Sound("awake.tinyterror")
 			s.state.bits:Burst(36)
 		end,
 	},
@@ -1030,7 +1035,7 @@ piece.rows = {
 	},
 }
 
-local function awake(when: number, name: string): { any }
+local function awake(when: number): { any }
 	return {
 		{
 			0,
@@ -1046,8 +1051,7 @@ local function awake(when: number, name: string): { any }
 				s:Awake()
 				s.hero:Face("shout", 1.2)
 				s:Lift(0.8, 0.15)
-				s:Sound(name)
-				s:Sound("birth")
+				s:Sound("awake.tinyterror")
 				s:Shake(0.3)
 			end,
 		},
@@ -1061,9 +1065,8 @@ local function awake(when: number, name: string): { any }
 	}
 end
 
-piece.flight =
-	{ seconds = 1.6, rows = awake(0.5, "whoosh"), budget = { particles = 40, parts = 10, lights = 0 } }
-piece.far =
-	{ seconds = 1.9, rows = awake(0.72, "thunder"), budget = { particles = 24, parts = 16, lights = 0 } }
+piece.flight = { seconds = 1.6, rows = awake(0.5), budget = { particles = 40, parts = 10, lights = 0 } }
+piece.far = { seconds = 1.9, rows = awake(0.72), budget = { particles = 24, parts = 16, lights = 0 } }
 
+piece.aura = Glory.of(piece)
 return piece

@@ -10,6 +10,7 @@ local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Chat = require(Build.Chat)
 local Ease = require(Build.Ease)
+local Glory = require(Build.Glory)
 local Room = require(Build.Room)
 local Toon = require(Build.Toon)
 require(Build.Moves)
@@ -339,7 +340,6 @@ local piece: any = {
 	line = "Three look on, one of them is asleep. Then all the cats of the world arrive at once.",
 	set = "streamcat",
 	tier = 5,
-	aura = "aura/streamcat",
 	seconds = 7.9,
 	channels = { "main", "second", "accent", "metal", "glow" },
 	budget = { particles = 100, parts = 95, lights = 0 },
@@ -940,6 +940,12 @@ piece.rows = {
 		end,
 	},
 	{
+		BORN - 1,
+		function(s)
+			s:Sound("rise.streamcat")
+		end,
+	},
+	{
 		QUIET + 0.33,
 		function(s)
 			s:Sound("squeak")
@@ -965,8 +971,7 @@ piece.rows = {
 			s:Flash(0xBFFFF4, 0.1, 0.45)
 			s:Shake(0.9)
 			s:Lift(1, 0.15)
-			s:Sound("fanfare")
-			s:Sound("launch")
+			s:Sound("awake.streamcat")
 			s.state.hearts:Burst(40)
 		end,
 	},
@@ -1017,7 +1022,7 @@ piece.rows = {
 	},
 }
 
-local function awake(when: number, sound: string): { any }
+local function awake(when: number): { any }
 	return {
 		{
 			0,
@@ -1033,8 +1038,7 @@ local function awake(when: number, sound: string): { any }
 				s:Awake()
 				s.hero:Face("laugh", 1.2)
 				s:Lift(0.8, 0.15)
-				s:Sound(sound)
-				s:Sound("birth")
+				s:Sound("awake.streamcat")
 				s:Shake(0.25)
 			end,
 		},
@@ -1048,9 +1052,8 @@ local function awake(when: number, sound: string): { any }
 	}
 end
 
-piece.flight =
-	{ seconds = 1.6, rows = awake(0.5, "squeak"), budget = { particles = 40, parts = 8, lights = 0 } }
-piece.far =
-	{ seconds = 1.9, rows = awake(0.72, "squeak"), budget = { particles = 24, parts = 20, lights = 0 } }
+piece.flight = { seconds = 1.6, rows = awake(0.5), budget = { particles = 40, parts = 8, lights = 0 } }
+piece.far = { seconds = 1.9, rows = awake(0.72), budget = { particles = 24, parts = 20, lights = 0 } }
 
+piece.aura = Glory.of(piece)
 return piece

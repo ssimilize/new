@@ -569,6 +569,7 @@ piece.rows = {
 		end,
 	},
 	Reel.sound(STITCH[1], "tick"),
+	Reel.sound(BORN - 1, "rise.stitches"),
 	Reel.sound(STITCH[2], "tick"),
 	Reel.sound(STITCH[3], "tick"),
 	{
@@ -599,8 +600,7 @@ piece.rows = {
 			Away.camera(s, "plush.born", born)
 			s:Flash(0xFFD8EC, 0.1, 0.35)
 			s:Shake(0.6)
-			s:Sound("launch")
-			s:Sound("fanfare")
+			s:Sound("awake.stitches")
 			s.state.want = 3
 		end,
 	},
@@ -659,12 +659,12 @@ piece.rows = {
 
 piece.flight = {
 	seconds = 1.6,
-	rows = Reel.short(0.35, { "rustle", "fanfare" }),
+	rows = Reel.short(0.35, { "rustle", "awake.stitches" }),
 	budget = { particles = 40, parts = 8, lights = 0 },
 }
 piece.far = {
 	seconds = 1.9,
-	rows = Reel.short(0.55, { "rustle", "fanfare" }),
+	rows = Reel.short(0.55, { "rustle", "awake.stitches" }),
 	budget = { particles = 24, parts = 8, lights = 0 },
 }
 
