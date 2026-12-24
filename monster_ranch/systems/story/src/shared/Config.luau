@@ -207,7 +207,17 @@ return {
 	-- When nothing happens the light on her shoulder flies ahead: so long after the last step, or once she has stood still, and again.
 	-- home = so near to her ranch she sees herself what waits; most = so often in one visit it flies home, and to a land with somebody new
 	-- wool = a cloud this near is worth a look for a hill; tall = so many seconds after she has become one the light flies up to it
-	LEAD = { stands = 10, again = 22, home = 90, most = 3, tired = 350, wool = 700, tall = 4 },
+	LEAD = {
+		stands = 10,
+		again = 22,
+		home = 90,
+		most = 3,
+		forget = 600,
+		wild = 500,
+		tired = 350,
+		wool = 700,
+		tall = 4,
+	},
 	-- The gold on the way there, in the order in which his bag loses it: { x, z, studs over the ground }. Two rows: a short one over a
 	-- bale, and a long one round through a puddle; the first and the last drop belong to both.
 	GOLD = {

@@ -204,5 +204,98 @@ return function(t)
 			expect(Pull.verb("Leap.Landed", {})).toBe("leap")
 			expect(Pull.after(Pull.after(nil, "leap"), "fit")).toEqual({ "fit", "leap" })
 		end)
+
+		it("goes from heart to heart, to a champion, and to the three stones", function()
+			local Hearts = t.Content("Hearts")
+			local function patch(...: string): any
+				local bits = 0
+				for _, piece in { ... } do
+					bits = Hearts.sew(bits, piece)
+				end
+				return { toon = bits }
+			end
+			local all = after("eye")
+			local open = {
+				again = { kind = "race", x = 40, z = 300 },
+				hole = { kind = "hole", x = 200, z = 300 },
+				old = { kind = "hole", x = 100, z = 300 },
+			}
+			local function go(change: any): any
+				change.seen, change.step, change.open, change.need = all, 9, open, change.need or 6
+				return Pull.where(state(change))
+			end
+			-- The race gave its heart long ago, and through the nearer hole she has been already: on another day, it would pay again.
+			local there = go({ sewn = patch("game", "hole1"), paid = { old = 1 } })
+			expect(there.id .. " " .. there.x).toBe("task 200")
+			there = go({
+				sewn = patch("game", "hole1", "hole2", "hole3", "hole4", "hole5", "hole6"),
+				paid = { old = 1 },
+				shown = { champion = 3 },
+			})
+			expect(there.id .. " " .. there.x).toBe("task 40") -- nothing gives one any more: what is nearest
+			-- Two hearts, and Madame Honk takes her seriously; three looks, and it is something else's turn.
+			local two = patch("game", "shape")
+			expect(go({ sewn = two }).id).toBe("champion")
+			expect(go({ sewn = two, shown = { champion = 3 } }).id).toBe("task")
+			expect(go({ sewn = patch("game", "shape", "champion1") }).id).toBe("task") -- Baa wants four hearts
+			-- Happy enough: the stones, before everything else, until he is her friend.
+			local rich = patch("game", "shape", "hill", "champion1", "champion2", "baron")
+			expect(go({ sewn = rich }).id).toBe("stones")
+			expect(go({ sewn = rich, need = 7 }).id).toBe("champion") -- six hearts: now Grandpa Bean gets up as well
+			expect(go({ sewn = rich, friends = { toon = true } }).id ~= "stones").toBe(true)
+		end)
+
+		it("marks the cap for today, and for this week a blanket or the hem of the next land", function()
+			local Lands = t.Content("Lands")
+			local at, cap = { x = 0, z = 0 }, { id = "race", x = 50, z = 60 }
+			local first = Pull.marks({ seen = after("friend"), at = at, cap = cap })
+			expect(first.today).toEqual({ icon = "moon", x = 50, z = 60 })
+			expect(first.week).toBe(nil)
+			Lands.choose(Lands.FIRST)
+			local late = Pull.marks({ seen = after("eye"), at = at })
+			local land = Lands.ById[Lands.NEXT[1]]
+			expect(late.today).toBe(nil)
+			expect(
+				math.abs(late.week.x - land.x) <= Lands.SIDE / 2
+					and math.abs(late.week.z - land.z) <= Lands.SIDE / 2
+			).toBe(true)
+			expect(math.abs(late.week.x) + math.abs(late.week.z) < math.abs(land.x) + math.abs(land.z)).toBe(
+				true
+			) -- its hem
+			local under = {
+				a = { x = 5, z = 6, knots = 2 },
+				b = { x = 7, z = 8, knots = 1 },
+				c = { x = 9, z = 9, knots = 5 },
+			}
+			expect(Pull.marks({ seen = after("eye"), at = at, blankets = under }).week.x).toBe(7)
+			expect(Pull.marks({ seen = after("eye"), at = at, blankets = { c = under.c } }).week.icon).toBe(
+				"lock"
+			)
+		end)
+
+		it("knows who would light the last dark lamps on the giant's collar", function()
+			local wild = {
+				{ line = "mossbun", x = 0, z = 310, size = 1 }, -- its land is still under the cloud
+				{ line = "staticat", x = 0, z = 320, size = 1 }, -- lives with her
+				{ line = "inklet", x = 0, z = 340, size = 3 }, -- too large to be won
+				{ line = "bubblin", x = 0, z = 390, size = 0 },
+			}
+			local function go(lit: number, giant: number?, shown: any?): any
+				return Pull.where(state({
+					seen = after("eye"),
+					step = 9,
+					open = { a = { kind = "race", x = 40, z = 300 } },
+					lamps = { lit = lit, giant = giant or 0 },
+					wild = wild,
+					book = { staticat_ink = 1 },
+					shown = shown,
+				}))
+			end
+			expect(go(7).id .. " " .. go(7).z).toBe("lamp 390")
+			expect(go(4).id).toBe("task") -- a long way still: nothing to run after
+			expect(go(8).id).toBe("task")
+			expect(go(7, 1).id).toBe("task")
+			expect(go(7, 0, { lamp = 3 }).id).toBe("task")
+		end)
 	end)
 end

@@ -14,7 +14,14 @@ local AGAIN = 50 -- one time more of the same is as dull as so many seconds of w
 local PATIENCE = 120 -- seconds until she gives something up
 local LOOKS = 3 -- seconds in which she looks round after something is over
 
-local VERBS = { ["a leap"] = "leap", ["a wild one"] = "fight", build = "build", ["a wish"] = "fit" }
+local VERBS = {
+	["a leap"] = "leap",
+	["a wild one"] = "fight",
+	build = "build",
+	["a wish"] = "fit",
+	["a champion"] = "fight",
+	["a lamp"] = "fight",
+}
 
 return function(bot, t, hands)
 	local had: { [string]: number }, tried: { [string]: boolean }, turn = {}, {}, 0
@@ -42,6 +49,47 @@ return function(bot, t, hands)
 			end
 		end
 		return false
+	end
+
+	-- Who of hers has a trick that is a wind, and has seen enough to be a house?
+	local function wind(): string?
+		local Friends, Lines = bot:Sys("Friends"), t.Content("Lines")
+		local blows = t.Shared("Story", "Config").TOON.WIND
+		for _, id in Friends:List(bot.player) do
+			if
+				blows[Lines.ById[Friends:Get(bot.player, id).line].trick]
+				and Friends:Holds(bot.player, id) >= 2
+			then
+				return id
+			end
+		end
+		return nil
+	end
+
+	-- As a house into the street of the washing, and one great breath.
+	local function blow(id: string)
+		local Friends, S = bot:Sys("Friends"), t.Shared("Story", "Config").WASHING
+		local old = Friends:Team(bot.player)
+		if old[1] ~= id then
+			local ids = { id }
+			for _, other in old do
+				if other ~= id and #ids < 3 then
+					table.insert(ids, other)
+				end
+			end
+			bot:Ask("Friends.Team", { ids = ids })
+			bot:Wait(2)
+		end
+		bot:Be(2)
+		bot:Walk(S.x, S.z, 40)
+		bot:Ask("Powers.Cast", { x = S.x, z = S.z })
+		bot:Wait(3)
+		bot:Try("Friends.Team", { ids = old })
+		bot:Need(
+			bot:Sys("Story"):Land(bot.player, "toon").done.wind,
+			"story",
+			"a wind as large as a house, and the rope holds"
+		)
 	end
 
 	-- Over the seam by a seesaw: her monster lands on the other end, a little early or late, and she flies.
@@ -105,7 +153,13 @@ return function(bot, t, hands)
 			end
 		end
 
-		-- Who walks about: a family that does not live with her yet.
+		-- Who walks about: a family that does not live with her yet. The light shows whose family is still a dark lamp on his collar.
+		local dark = Pull.lamp(bot:Light())
+		if dark then
+			add("a lamp", "lamp" .. dark.line .. turn // 4, dark.x, dark.z, function()
+				hands.meet(dark)
+			end)
+		end
 		local known, Friends = {}, bot:Sys("Friends")
 		for _, id in Friends:List(bot.player) do
 			known[Friends:Get(bot.player, id).line] = true
@@ -164,6 +218,64 @@ return function(bot, t, hands)
 						hands.rope(name, place)
 					end)
 				end
+			end
+			local blower = not story.done.wind and wind()
+			if blower then
+				add("the washing", "washwind", C.WASHING.x, C.WASHING.z, function()
+					blow(blower)
+				end)
+			end
+		elseif story.step == 4 then
+			add("the washing", "washpants", C.WASHING.x, C.WASHING.z, function()
+				bot:Be(1)
+				bot:Walk(C.WASHING.x, C.WASHING.z, 14)
+				bot:Ask("Story.Do", { id = "pants" })
+				bot:Wait(2)
+				-- As a hill to the mill, and all of it in there, before her lights fly home.
+				bot:Walk(C.MILL.x, C.MILL.z, C.TOON.POUR * 0.8)
+				bot:Ask("Story.Do", { id = "pour" })
+				bot:Need(
+					bot:Wait(4, function()
+						return bot:Sys("Story"):Land(bot.player, "toon").step >= 5
+					end),
+					"story",
+					"poured, and the mill stays small"
+				)
+			end)
+		elseif story.step == 5 then
+			local S = C.TOON.STOLEN
+			add("the washing", "washleg", S.x, S.z, function()
+				bot:Be(1)
+				bot:Walk(S.x, S.z, C.TOON.NEAR * 0.6, function()
+					return bot:FightNow() ~= nil -- it jumps out before she is quite there
+				end)
+				bot:Need(
+					bot:Wait(8, function()
+						return bot:FightNow() ~= nil
+					end),
+					"story",
+					"nobody comes out of the leg"
+				)
+				bot:Fight()
+				bot:Wait(8) -- it sits in her hands, and then it comes along
+			end)
+		end
+
+		-- Somebody with a title who takes her seriously by now.
+		local Cast, Folks = t.Shared("Folk", "Cast"), bot:Sys("Folk")
+		for who, one in Cast.Champions do
+			local x, z = Folks:Where(who)
+			if
+				x
+				and one.land == here
+				and not Folks:Beaten(bot.player, who)
+				and bot:Sys("Story"):Hearts(bot.player, here) >= one.hearts
+			then
+				add("a champion", "champion" .. who .. (had["a champion"] or 0), x, z, function()
+					bot:Walk(x, z, 11)
+					bot:Ask("Folk.Greet", { who = who })
+					bot:Fight()
+				end)
 			end
 		end
 
@@ -312,7 +424,11 @@ return function(bot, t, hands)
 			end
 			local began = bot:Now()
 			local fine, problem = pcall(function()
-				bot:Walk(best.x, best.z, if best.kind == "a wild one" then 60 else 26)
+				bot:Walk(
+					best.x,
+					best.z,
+					if best.kind == "a wild one" or best.kind == "a lamp" then 60 else 26
+				)
 				bot:Doing(best.kind)
 				best.run()
 			end)

@@ -90,6 +90,9 @@ local ok, err = xpcall(function()
 	t.Content("Opening").pretend(options.release)
 	local function plan(bot: any): { any }
 		local steps = Steps(bot, t)
+		if options.try then
+			return require("./evening/Try")(bot, t, options.try)
+		end
 		return if options.day == 2 then require("./evening/Day2")(bot, t) else steps
 	end
 	local names = plan({}) -- only to know their order
@@ -105,9 +108,10 @@ local ok, err = xpcall(function()
 	options.first, options.last = place(options.from) or 1, place(options.to) or #names
 	options.after = if options.first > 1
 		then names[options.first - 1].id
-		elseif options.day == 2 then "bed" -- where the first evening has ended
+		elseif options.day == 2 or options.try then "bed" -- where the first evening has ended
 		else nil
 	local bot = Bot.new(t, options)
+	bot.trace = options.trace
 	local text
 	if options.players > 1 then
 		text = Bot.crowd(

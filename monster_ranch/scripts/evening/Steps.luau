@@ -71,24 +71,24 @@ return function(bot, t)
 		bot:Doing("task " .. best.kind)
 		local heard = bot:Heard("Tasks.Done")
 		local before, till = #heard, bot:Now() + patience
+		-- It wears a nightcap: she stamps beside it as a house, and it wakes.
+		if not bot:Awake(best.kind) then
+			local was = bot:Size()
+			bot:Doing("wake a sleeper")
+			bot:Be(2)
+			local answer = bot:Ask("Tasks.Begin", { task = best.id })
+			bot:Need(
+				answer.fit == "woke" and bot:Awake(best.kind),
+				"caps",
+				best.kind .. " sleeps on beside a house that stamps"
+			)
+			bot:Wait(3)
+			bot:Be(was)
+			bot:Doing("task " .. best.kind)
+		end
 		-- A friend is at it, or she lies there herself, or it is bedtime: she waits a little, then it is something for another time.
 		if ASKED[best.kind] then
 			local fine, why, wait = false, nil, bot:Now() + 40
-			-- It wears a nightcap: she stamps beside it as a house, and it wakes.
-			if not bot:Awake(best.kind) then
-				local was = bot:Size()
-				bot:Doing("wake a sleeper")
-				bot:Be(2)
-				local answer = bot:Ask("Tasks.Begin", { task = best.id })
-				bot:Need(
-					answer.fit == "woke" and bot:Awake(best.kind),
-					"caps",
-					best.kind .. " sleeps on beside a house that stamps"
-				)
-				bot:Wait(3)
-				bot:Be(was)
-				bot:Doing("task " .. best.kind)
-			end
 			repeat
 				fine, why = bot:Try("Tasks.Begin", { task = best.id })
 				if not fine then
@@ -109,6 +109,7 @@ return function(bot, t)
 		end
 		local asked = bot:Now()
 		local refused, wish = "nothing refused", "nothing"
+		local set: string? = nil
 		local function try(action: string, args: any): boolean
 			local fine, why = bot:Try(action, args)
 			if not fine then
@@ -152,6 +153,11 @@ return function(bot, t)
 			end
 			table.sort(words)
 			wish = table.concat(words, ", ")
+			if bot.trace then
+				print(
+					string.format("%6.1f  size %d  at %s  hint: %s", bot:Now(), bot:Size(), bot:Place(), wish)
+				)
+			end
 			if hint and hint.key and hint.to then
 				if
 					not try("Big.Size", { key = hint.key, size = hint.to })
@@ -171,7 +177,27 @@ return function(bot, t)
 			if hint and hint.x then
 				bot:Walk(hint.x, hint.z, hint.near or 2)
 			end
-			if hint and hint.size then
+			if hint and hint.set then -- two bodies at once: one of the others stays here, in this size
+				local Friends = bot:Sys("Friends")
+				local lead = Friends:Lead(bot.player)
+				if not Friends:Team(bot.player)[2] then -- they are all at work since last night: one comes along
+					for _, id in Friends:List(bot.player) do
+						if id ~= lead then
+							bot:Ask("Friends.Team", { ids = { lead, id } })
+							break
+						end
+					end
+				end
+				local pal =
+					bot:Need(Friends:Team(bot.player)[2], "friends", "this wants two, and she has only one")
+				if set ~= hint.x .. " " .. hint.z then
+					set = hint.x .. " " .. hint.z
+					bot:Try("Friends.Whistle", { id = pal })
+					bot:Be(0) -- what she rides holds lights as well
+					try("Friends.Set", { id = pal })
+				end
+				try("Big.Size", { key = Friends:Key(bot.player, pal), size = hint.size })
+			elseif hint and hint.size then
 				bot:Be(hint.size)
 			end
 			if hint and hint.what then
@@ -191,6 +217,9 @@ return function(bot, t)
 				end
 				try("Tasks.Begin", { task = best.id })
 			end
+		end
+		if set then
+			bot:Try("Friends.Whistle", {})
 		end
 		return best
 	end

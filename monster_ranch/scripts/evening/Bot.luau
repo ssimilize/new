@@ -423,34 +423,52 @@ end
 -- What pulls within so many studs of where the player stands now (systems/story, shared/Pull): three is good.
 function Bot:Sight(reach: number): { any }?
 	local fine, list = pcall(function()
-		local Story, at, me = self.h:System("Story"), self:At(), self.player
-		local save, day =
-			self.h:Section(me, "Story"), math.floor(self.h.adapters.Clock.Unix() / self.Lands.DAY)
-		local open, paid = {}, {}
-		local Tasks, Home, Hills = self.h:System("Tasks"), self.h:System("Home"), self.h:System("Hills")
-		if Tasks then
-			for _, row in Tasks:Open(self.Lands.at(at.x, at.z), me) do
-				open[row.id] = row
-			end
-			paid = self.h:Section(me, "Tasks").done
-		end
-		local awake = Hills and Hills:Awake()
-		return self.t.Shared("Story", "Pull").sight({
-			seen = save.seen,
-			hearts = Story:Hearts(me, "toon"),
-			step = Story:Land(me, "toon").step,
-			print = save.prints.toon,
-			at = at,
-			open = open,
-			paid = paid,
-			day = day,
-			site = Home and Home:Site(me),
-			hill = awake and awake.x and awake,
-			cap = self.h:System("Caps") and self.h:System("Caps"):Up(me) or nil,
-			caps = self.h:System("Caps") and self.h:Section(me, "Caps"),
-		}, reach)
+		return self.t.Shared("Story", "Pull").sight(self:Light(), reach)
 	end)
 	return if fine then list else nil
+end
+
+-- What the light on her shoulder knows (client/init of story asks the same of its own machine).
+function Bot:Light(shown: any?): any
+	local Story, at, me = self.h:System("Story"), self:At(), self.player
+	local save, day = self.h:Section(me, "Story"), math.floor(self.h.adapters.Clock.Unix() / self.Lands.DAY)
+	local open, paid = {}, {}
+	local Tasks, Home, Hills = self.h:System("Tasks"), self.h:System("Home"), self.h:System("Hills")
+	if Tasks then
+		for _, row in Tasks:Open(self.Lands.at(at.x, at.z), me) do
+			open[row.id] = row
+		end
+		paid = self.h:Section(me, "Tasks").done
+	end
+	local awake = Hills and Hills:Awake()
+	local Mount, Big = self.h:System("Mount"), self.h:System("Big")
+	local land = self.Lands.at(at.x, at.z)
+	return {
+		seen = save.seen,
+		hearts = Story:Hearts(me, "toon"),
+		step = Story:Land(me, "toon").step,
+		print = save.prints.toon,
+		at = at,
+		open = open,
+		paid = paid,
+		day = day,
+		site = Home and Home:Site(me),
+		hill = awake and awake.x and awake,
+		cap = self.h:System("Caps") and self.h:System("Caps"):Up(me) or nil,
+		caps = self.h:System("Caps") and self.h:Section(me, "Caps"),
+		body = self.t
+			.Shared("Story", "Pull")
+			.borrowed(self:Client("session.Big.loans"), Big:Free(me), self:Size(), self:Unix()),
+		hands = self:Client("session.Story.hands"),
+		sewn = save.sewn,
+		need = Story:Needed(me, land),
+		friends = Hills and self.h:Section(me, "Hills").friends,
+		shown = shown,
+		came = {},
+		lamps = Home and { lit = Home:Lights(me), giant = Home:Giant(me) },
+		wild = self.h:System("Wild") and self.h:System("Wild"):Near(at.x, at.z, 500),
+		book = self.h:Section(me, "Friends").book,
+	}
 end
 
 function Bot:Far(x: number, z: number): number

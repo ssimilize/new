@@ -8,9 +8,16 @@
 		              cap = { id, x, z }? that hangs for her today, caps = profile.Caps: who of the tasks is still asleep for her,
 		              body = 2 | 3? what she can be for a while with lights that are not hers: a house, a hill,
 		              hands = { what her hands did last, before that } (Pull.after),
+		              sewn = profile.Story.sewn, need = hearts until the Hill of the land she is in may be called, friends = { [land] = true }
+		              whose Hill is her friend already, shown = { [id] = so often it was offered }: after LEAD.most it is something else's turn,
+		              lamps = { lit = lights of her home, giant = 0..3 }, wild = { { line, x, z, size } } near by, book = profile.Friends.book,
 		              waits = something waits at her ranch and she has not been there since?, came = { land id }? (new this morning) }
-		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, home, came, pants, stolen, print, task, over
+		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, home, stones, came, lamp, pants, stolen, champion, print, task, over
 
+		Pull.marks({ seen, at, cap, blankets }) -> { today = { icon, x, z }?, week = { icon, x, z }? }
+		    the two marks that stand on the screen (NUMBERS.md 21.5; the third, for now, is the light itself): the cap over the land,
+		    and the blanket with the fewest knots or the hem of the land that unfolds next
+		Pull.lamp(state) -> row of state.wild | nil      whose family would light one of the last dark lamps
 		Pull.borrowed(loans, free, size, now) -> 2 | 3 | nil      loans = session.Big.loans: the body that makes possible, if it is a large one
 		Pull.wants(task) -> size | nil        exactly this body solves it: a house for the footbridge, a hill for the view (systems/tasks)
 
@@ -26,14 +33,17 @@
 		    everything that pulls within so many studs, nearest first. After any end it should be three (scripts/evening counts)
 
 	What is happening now comes first (an old one is awake; she is a hill herself and could play with a cloud; borrowed lights burn, and the nearest thing that needs just that body stands there), then the cap over the land,
-	then the first evening in its order, then what waits at home, the land
-	with a new family, then what the Baron did, the footprint, and whatever is open near by.
+	then the first evening in its order, then what waits at home, the three stones when the land is happy enough, the land
+	with a new family, somebody whose family would light one of the last dark lamps on the giant's collar, then what the Baron did, a champion who takes her seriously by now, the footprint, and what is open near by: first
+	what still has a heart of the land in it, for somebody who follows the light from thing to thing calls a Hill on her second evening.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
 local Firsts = require(ReplicatedStorage.Content.Firsts)
+local Hearts = require(ReplicatedStorage.Content.Hearts)
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Lines = require(ReplicatedStorage.Content.Lines)
 local Config = require(script.Parent.Config)
 local Rules = require(script.Parent.Rules)
 
@@ -85,11 +95,43 @@ function Pull.tired(hands: any): string?
 	return if hands and hands[1] == hands[2] then hands[1] else nil
 end
 
+local function bits(state: any, land: string): number
+	return state.sewn and state.sewn[land] or 0
+end
+
+-- Is there still a piece of the patch in it, for her?
+local function gives(state: any, id: string, row: any): boolean
+	local kind = (require(ReplicatedStorage.Systems.Tasks.Config) :: any).KINDS[row.kind]
+	local sew = kind and kind.sew
+	if not sew or not state.sewn then
+		return false
+	end
+	local has = bits(state, Lands.at(row.x, row.z))
+	local count = if sew == "hole" then 6 elseif sew == "wrong" then 3 else 0
+	if count == 0 then
+		return not Hearts.has(has, sew)
+	elseif (state.paid or {})[id] then
+		return false -- each hole has its own piece, and she has been through this one
+	end
+	for n = 1, count do
+		if not Hearts.has(has, sew .. n) then
+			return true
+		end
+	end
+	return false
+end
+
+-- She has looked there often enough and did not go: then it is something else's turn.
+local function fresh(state: any, id: string): boolean
+	return (state.shown and state.shown[id] or 0) < Config.LEAD.most
+end
+
 -- The nearest open task; hole = only mouse holes (true) or only the others (false); body = only what wants exactly this one.
 local function task(state: any, hole: boolean?, body: number?): any
 	local best, least = nil, SEE
 	local other, near = nil, Config.LEAD.tired -- the nearest that asks something else of her hands
 	local tired = Pull.tired(state.hands)
+	local heart, close = nil, SEE
 	for id, row in state.open or {} do
 		local mouse = row.kind == "hole"
 		if
@@ -101,21 +143,89 @@ local function task(state: any, hole: boolean?, body: number?): any
 			if far < least then
 				best, least = row, far
 			end
+			if hole == nil and body == nil and far < close and gives(state, id, row) then
+				heart, close = row, far
+			end
 			if tired and far < near and verbOf(row.kind) ~= tired then
 				other, near = row, far
 			end
 		end
+	end
+	if heart and not (other and verbOf(heart.kind) == tired) then
+		return heart
 	end
 	return other or best
 end
 
 local function deed(state: any): any
 	if state.step < 5 then
+		if not fresh(state, "pants") then
+			return nil, ""
+		end
 		return if state.step == 4 or state.hearts >= Config.TOON.HEARTS then Config.WASHING else nil, "pants"
 	elseif state.step == 5 then
-		return Config.TOON.STOLEN, "stolen"
+		return if fresh(state, "stolen") then Config.TOON.STOLEN else nil, "stolen"
 	end
 	return nil, ""
+end
+
+-- The land is happy enough, and the one who lies there as its hill is no friend yet: three wet stones, three notes.
+local function stones(state: any, land: string): any
+	if not state.need or Hearts.count(bits(state, land)) < state.need or (state.friends or {})[land] then
+		return nil
+	end
+	local Hills = ReplicatedStorage.Systems.Hills
+	local C, Event = require(Hills.Config) :: any, require(Hills.Event) :: any
+	for _, row in C.Rows do
+		if row.land == land and row.friend then
+			local x, z = Event.world(row, C.STONES[2][1], C.STONES[2][2])
+			return { x = x, z = z }
+		end
+	end
+	return nil
+end
+
+-- The giant has opened his eye, and one or a few of the eight lamps on his collar are dark: the nearest wild one that would light one.
+-- Families from under the cloud do not: their light is still at home (Friends:Families).
+local FEW = 3
+function Pull.lamp(state: any): any
+	local lamps = state.lamps
+	local all = lamps and (require(ReplicatedStorage.Systems.Home.Config) :: any).GIANT.lights
+	if not all or not state.seen.eye or lamps.giant > 0 or lamps.lit >= all or lamps.lit < all - FEW then
+		return nil
+	end
+	local has = {}
+	for page in state.book or {} do
+		has[string.match(page, "^(.+)_") or page] = true
+	end
+	local best, least = nil, SEE * SEE
+	for _, row in state.wild or {} do
+		local line = Lines.ById[row.line]
+		local far = (row.x - state.at.x) ^ 2 + (row.z - state.at.z) ^ 2
+		if line and not has[row.line] and Lands.open(line.world) and row.size <= 2 and far < least then
+			best, least = row, far
+		end
+	end
+	return best
+end
+
+-- The nearest champion of this land who takes her seriously and has not lost to her yet.
+local function champion(state: any, land: string): any
+	local has, best, least = bits(state, land), nil, math.huge
+	local hearts = Hearts.count(has)
+	local Cast, Spots =
+		require(ReplicatedStorage.Systems.Folk.Cast) :: any,
+		require(ReplicatedStorage.Systems.Land.Spots) :: any
+	for _, spot in if state.sewn then Spots.of(land, "champion") else {} do
+		local who = Cast.Champions[spot.id]
+		if who and hearts >= who.hearts and not Hearts.has(has, "champion" .. who.n) then
+			local far = (spot.x - state.at.x) ^ 2 + (spot.z - state.at.z) ^ 2
+			if far < least then
+				best, least = spot, far
+			end
+		end
+	end
+	return best
 end
 
 local WAYS: { [string]: (any) -> any } = {
@@ -243,6 +353,11 @@ function Pull.where(state: any): any
 	if state.waits and state.site then
 		return to("home", state.site)
 	end
+	local here = Lands.at(state.at.x, state.at.z)
+	local call = fresh(state, "stones") and here and stones(state, here)
+	if call then
+		return to("stones", call)
+	end
 	local new, least = nil, math.huge
 	for _, id in state.came or {} do
 		local land = Lands.ById[id]
@@ -254,10 +369,18 @@ function Pull.where(state: any): any
 	if new then
 		return to("came", new)
 	end
+	local dark = fresh(state, "lamp") and Pull.lamp(state)
+	if dark then
+		return to("lamp", dark)
+	end
 	local at, why = deed(state)
 	if at then
 		return to(why, at)
-	elseif state.hearts >= Config.PRINT and not state.print then
+	end
+	at = fresh(state, "champion") and here and champion(state, here)
+	if at then
+		return to("champion", at)
+	elseif state.hearts >= Config.PRINT and not state.print and fresh(state, "print") then
 		return to("print", Config.LAKE)
 	end
 	at = task(state)
@@ -271,6 +394,37 @@ function Pull.where(state: any): any
 		return { id = "over", x = land.x + Lands.HALF / 3 * (if dx < 0 then -1 else 1), z = land.z }
 	end
 	return { id = "over", x = land.x, z = land.z + Lands.HALF / 3 * (if dz < 0 then -1 else 1) }
+end
+
+local KNOTS = 2 -- so few, and what lies under the blanket is nearer than the next land
+
+function Pull.marks(state: any): any
+	local marks, at = {}, state.at
+	if state.cap and state.seen.friend then
+		marks.today = { icon = "moon", x = state.cap.x, z = state.cap.z }
+	end
+	if not state.seen.eye then
+		return marks -- in her first evening the world is large enough without next week
+	end
+	local least = KNOTS + 1
+	for _, one in state.blankets or {} do
+		if one.knots < least then
+			marks.week, least = { icon = "gift", x = one.x, z = one.z }, one.knots
+		end
+	end
+	for _, id in if marks.week then {} else Lands.NEXT do
+		if not Lands.open(id) then
+			local land = Lands.ById[id]
+			local half = Lands.SIDE / 2
+			marks.week = {
+				icon = "lock",
+				x = math.clamp(at.x, land.x - half, land.x + half),
+				z = math.clamp(at.z, land.z - half, land.z + half),
+			}
+			break
+		end
+	end
+	return marks
 end
 
 function Pull.sight(state: any, reach: number): { any }

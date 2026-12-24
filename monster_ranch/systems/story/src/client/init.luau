@@ -317,7 +317,9 @@ end
 
 local stood, led = 0, 0 -- seconds she has stood still; since the light last flew ahead
 local met: { [string]: boolean } = {} -- what waits at her ranch and what she has already come home to in this visit
-local shown = { home = 0, came = 0, cloud = 0, cap = 0 } -- so often the light has flown there: it asks, it does not nag
+-- So often the light has flown there: it asks, it does not nag. After LEAD.forget seconds it may ask again.
+local shown: { [string]: number } = { home = 0, came = 0, cloud = 0, cap = 0 }
+local forgets = 0
 local capped: string? = nil -- the cap these are counted for
 local tall = 0 -- seconds she has been a hill
 
@@ -389,6 +391,16 @@ local function where(at: Vector3): any
 			and Mount
 			and Pull.borrowed(Store:Get("session.Big.loans"), Big:Free(), Mount:Size(), ctx:Now()),
 		hands = Store:Get("session.Story.hands"),
+		sewn = save(".sewn") or {},
+		need = Story:Needed(Lands.at(at.X, at.Z) or "toon"),
+		friends = Store:Get("profile.Hills.friends"),
+		shown = shown,
+		lamps = {
+			lit = Store:Get("session.Home.lights") or 0,
+			giant = Store:Get("profile.Home.giant.at") or 0,
+		},
+		wild = ctx:Get("Wild") and ctx:Get("Wild"):Near(at, Config.LEAD.wild) or {},
+		book = Store:Get("profile.Friends.book"),
 		waits = waits and shown.home < Config.LEAD.most,
 		came = came,
 		seen = save(".seen") or {},
@@ -402,6 +414,38 @@ local function where(at: Vector3): any
 		site = home,
 		hill = old and { x = old.X, z = old.Z },
 	})
+end
+
+-- The cap for today, the hem or a blanket for this week. Hud takes one of each kind; the one for now is the light itself.
+local pins: { [string]: any } = {}
+local marked = 0
+local function mark()
+	local Hud, at = ctx:Get("Hud"), feet()
+	if not Hud or not at then
+		return
+	end
+	local Store = ctx.Store
+	local want = if minute
+		then {}
+		else Pull.marks({
+			seen = save(".seen") or {},
+			at = { x = at.X, z = at.Z },
+			cap = Store:Get("profile.Caps.up"),
+			blankets = Store:Get("session.Wild.blankets"),
+		})
+	for _, when in { "today", "week" } do
+		local old, new = pins[when], want[when]
+		local far = old and new and (old.x - new.x) ^ 2 + (old.z - new.z) ^ 2 or 0
+		if old and (not new or old.icon ~= new.icon or far > 60 ^ 2) then
+			old.gone()
+			pins[when], old = nil, nil
+		end
+		if new and not old then
+			new.gone =
+				Hud:Mark("story." .. when, { icon = new.icon, x = new.x, z = new.z, order = 5, when = when })
+			pins[when] = new
+		end
+	end
 end
 
 -- She stands about, or nothing has come of anything for a while: the light on her shoulder gets up and looks ahead.
@@ -421,6 +465,13 @@ local function lead(dt: number, free: boolean, row: any, at: Vector3?)
 	local still = Mount and Mount.Seen and (Mount:Seen(ctx.Player.UserId) or {}).speed or 0
 	stood = if still < 3 or tall > 0 and led >= Config.LEAD.again and shown.cloud == 0 then stood + dt else 0
 	led += dt
+	forgets += dt
+	if forgets > Config.LEAD.forget then
+		forgets = 0
+		for id in shown do
+			shown[id] = 0
+		end
+	end
 	if
 		led < Config.LEAD.again
 		or stood < Config.LEAD.stands and idle < math.max(row and row.help or 60, 8)
@@ -431,9 +482,7 @@ local function lead(dt: number, free: boolean, row: any, at: Vector3?)
 	if next and (next.x - (at :: Vector3).X) ^ 2 + (next.z - (at :: Vector3).Z) ^ 2 > 30 ^ 2 then
 		if spark:Lead(next.x, next.z, next.y) then
 			led = 0
-			if shown[next.id] then
-				shown[next.id] += 1
-			end
+			shown[next.id] = (shown[next.id] or 0) + 1
 			ctx.Cue:Publish("Lead", next)
 		end
 	else
@@ -500,6 +549,11 @@ local function pull(dt: number)
 		end
 	end
 	sentence(dt, free and not eye, at)
+	marked += dt
+	if marked > 1 then
+		marked = 0
+		mark()
+	end
 	lead(dt, free and not eye and not pour, row, at)
 	spark:Step(dt, at, tall)
 end
@@ -710,6 +764,9 @@ function Story.Start()
 			eye:Destroy()
 		end
 		point(nil)
+		for _, one in pins do
+			one.gone()
+		end
 		trail:Destroy()
 		if not hop.gone then
 			hop:Destroy()

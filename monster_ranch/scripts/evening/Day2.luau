@@ -322,18 +322,15 @@ return function(bot, t)
 			run = function()
 				local row = bot:Need(until_(34, hands.up), "hills", "34 minutes, and no hill gets up")
 				first = row.key
-				local spots = t.Shared("Hills", "Config").ByKey[row.key]
-				bot.note = row.key
+				local known = bot.h:Section(player(), "Hills").helped[row.key]
+				local both = false
+				for _, spot in t.Shared("Hills", "Config").ByKey[row.key].spots do
+					both = both or spot.pair ~= nil
+				end
+				-- The page tells of Posy; for somebody who helped another one yesterday it is whichever of this land is new to her.
+				bot.note = row.key .. if both then ", two soles at once" else ""
 				hill(row, "the hill of the second evening")
-				bot:Need(
-					row.key == "g_toon_2",
-					"hills",
-					"it is "
-						.. row.key
-						.. " again: the page wants another one than yesterday, with two soles at once ("
-						.. #spots.spots
-						.. " spots here)"
-				)
+				bot:Need(not known, "hills", "it is " .. row.key .. " again, and she helped it yesterday")
 			end,
 		},
 		{
@@ -438,21 +435,28 @@ return function(bot, t)
 				bot:Walk(row.x, row.z, C.CALL_FROM * 0.7)
 				-- Somebody else may be awake, or the gong is due: she waits beside the stones, as anybody would.
 				local fine, why
+				local noes: { [string]: number } = {}
 				for _ = 1, 40 do
 					fine, why = bot:Try("Hills.Call", { land = TOON })
 					if fine or string.find(tostring(why), "chord", 1, true) then
 						break
 					end
+					noes[tostring(why)] = (noes[tostring(why)] or 0) + 1
 					hands.play(30)
 					free()
 					bot:Be(1)
 					bot:Walk(row.x, row.z, C.CALL_FROM * 0.7)
 				end
-				bot:Need(fine, "hills", "Hills.Call says: " .. tostring(why))
+				local all = {}
+				for no, n in noes do
+					table.insert(all, n .. " x " .. no)
+				end
+				table.sort(all)
+				bot:Need(fine, "hills", "Hills.Call says: " .. table.concat(all, " "))
 				local up = bot:Need(bot:Wait(660, function()
 					return hands.up() ~= nil
 				end) and hands.up(), "hills", "it has heard, and does not get up in ten minutes")
-				bot.note = string.format("called at minute %.0f", bot:Now() / 60)
+				bot.note = string.format("called at minute %.0f %s", bot:Now() / 60, table.concat(all, " "))
 				hill(up, "the one she has called")
 				bot:Need(Hills:Friend(player(), TOON), "hills", "he had his hug and is no friend")
 			end,
@@ -474,6 +478,7 @@ return function(bot, t)
 				local team = Friends:Team(player())
 				bot:Need(#team >= 2, "friends", "nobody walks beside her")
 				bot:Be(2)
+				bot:Ask("Friends.Set", { id = team[2] }) -- a kitten that runs behind her holds no lights: first she sets it down
 				bot:Ask("Big.Size", { key = Friends:Key(player(), team[2]), size = 1 })
 				bot:Need(
 					bot:Size() == 2 and Big:Size(Friends:Key(player(), team[2])) == 1,
@@ -588,8 +593,30 @@ return function(bot, t)
 			text = "Who is big tonight? The lantern at the gate",
 			before = free,
 			run = function()
-				local fine, why = bot:Try("Work.Tonight", { place = "mill", size = 1 })
+				local places = bot.h:Section(player(), "Work").places
+				local place, holds = nil, nil
+				for id, row in places do
+					if not row.on then
+						place = id
+					else
+						holds = { place = id, slot = row.on }
+					end
+				end
+				if not place and holds then -- the great thing of this morning still holds the light: small again, and it is free
+					local home = site()
+					bot:Be(1)
+					bot:Walk(home.x, home.z, 20)
+					local key = t.Shared("Home", "Rules").key(player().UserId, holds.slot)
+					bot:Ask("Big.Size", { key = key, size = 0 })
+					bot:Wait(4, function()
+						return not places[holds.place].on
+					end)
+					place = holds.place
+				end
+				bot:Need(place, "work", "nobody of hers works anywhere")
+				local fine, why = bot:Try("Work.Tonight", { place = place, size = 1 })
 				bot:Need(fine, "work", "Work.Tonight says: " .. tostring(why))
+				bot.note = place
 			end,
 		},
 	}
