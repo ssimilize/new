@@ -36,9 +36,22 @@ end
 return {
 	List = List, -- in the order in which goods run
 	ById = ById,
-	OPEN = { garden = true, mill = true, oven = true }, -- the ones whose four works there are: the others cannot be built yet
+	OPEN = { garden = true, mill = true, oven = true, press = true }, -- the ones whose four works there are: the others cannot be built yet
 	FRUIT = 3, -- treats in a basket
 	NEAR = 16, -- studs from the place to show it something
 	PARTY = { seconds = 300, near = 46, hear = 80 }, -- so long, so near one is part of it, and so far one hears it
 	PRICE = 150, -- stars for each workplace that stands already
+	-- What comes out of the press (shared/Press, server/Press).
+	MEDAL = { near = 14 }, -- studs: so near one is may look at the picture
+	DOMINOES = { n = 12, apart = 4, ahead = 6, around = 8 }, -- studs; around = grid steps a row is looked for beside where she stands
+	SPRING = { high = 60, reach = 0.36, floor = 8, again = 1.5 }, -- reach = share of its height from its middle; floor = studs of feet over its foot
+	BRIDGE = {
+		long = 120,
+		wide = 14,
+		hump = 6, -- studs the middle stands over the straight line between its ends
+		steep = 40, -- studs one end may lie higher or lower than the other
+		seconds = 1440, -- a game day
+		wave = 16, -- studs from the middle stone: whoever passes there has crossed
+		deep = 8, -- studs: so much lower the ground has to be for the bridge to look out of the bag
+	},
 }

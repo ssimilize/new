@@ -8,7 +8,7 @@ return function(s)
 	ground.Color, ground.Material = Color3.fromHex("7FCF62"), Enum.Material.SmoothPlastic
 	ground.Parent = workspace
 	s:Avatar(CFrame.new(0, 3, 4) * CFrame.Angles(0, math.pi, 0))
-	for _, place in { "garden", "mill", "oven" } do
+	for _, place in { "garden", "mill", "oven", "press" } do
 		for from = 0, 2, 2 do -- the small ones, then the great ones
 			local made, names = {}, {}
 			local function put(name, at)

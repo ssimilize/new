@@ -117,6 +117,13 @@ return function(t)
 			expect(near(s.crate.stone, 20) and near(s.crate.bale, 2)).toBe(true)
 		end)
 
+		it("make half as many stones when she has to pick the bales herself", function()
+			local s = state({ press = 1 }, {}, 12)
+			s.places.press.done = 1 -- only stones
+			Tables.run(s, 10)
+			expect(near(s.crate.stone, 10) and (s.crate.bale or 0) == 0).toBe(true)
+		end)
+
 		it("show tomorrow without touching today", function()
 			local s = state({ oven = 0 }, { fruit = 1, flour = 1 })
 			local later, made = Tables.later(s, 1)

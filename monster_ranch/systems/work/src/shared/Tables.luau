@@ -22,6 +22,8 @@
 		Tables.room(good, state) -> armfuls                 so much its crate holds
 		Tables.fits(size, free) -> size                     the largest she can have with so many lights
 
+	The press is filled like a raw place and fed like a maker: one bale, one stone. Without bales she picks them herself: half as many.
+
 	A finished great one (house, hill) has the lights of whoever made it: she sleeps on it and fills no crate either.
 	If what she needs is not there she goes and picks it herself, which takes twice as long. Nothing ever stands still or spoils.
 ]]
@@ -142,9 +144,9 @@ local function flows(state: State): ({ [string]: number }, { [string]: number })
 			end
 		end
 		if place == "press" and lit and not asleep(row) then
-			local stones = Tables.PACE[row.size + 1] * speedOf(row) * (share.bale or 0)
-			net.bale = (net.bale or 0) - stones
-			net.stone = stones
+			local rate, fed = Tables.PACE[row.size + 1] * speedOf(row), share.bale or 0
+			net.bale = (net.bale or 0) - rate * fed
+			net.stone = rate * (0.5 + 0.5 * fed)
 		end
 	end
 	for good, rate in net do

@@ -13,6 +13,7 @@
 	  Work:Show(place) -> ok, why                            with the monster I ride
 	  Work:Evening() -> Evening | nil      Work:Morning() -> Morning | nil      Work:Lines(user?) -> Line | nil
 	  Work:Uses() -> Uses                  Work:Rounds() -> Rounds | nil
+	  Work:Press() -> Press                medals, the offers out of the press, springs and laid bridges (Press.luau)
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -26,6 +27,7 @@ local Line = require(script.Line)
 local Morning = require(script.Morning)
 local Party = require(script.Party)
 local Pinwheel = require(script.Pinwheel)
+local Press = require(script.Press)
 local Rounds = require(script.Rounds)
 local Thoughts = require(script.Thoughts)
 local Uses = require(script.Uses)
@@ -38,6 +40,8 @@ local lines: { [any]: any } = {} -- [yard] = washing line
 local thoughts: any = nil
 local evening: any, morning: any, rounds: any = nil, nil, nil -- of my own ranch
 local uses: any = nil
+local press: any = nil
+local owners: { [any]: number } = {} -- [yard] = user id
 local offer: any = nil -- { place, stop }
 local look, busy, fetched = 0, false, -99
 local heard = ""
@@ -99,6 +103,18 @@ function Work:Uses(): any
 	return uses
 end
 
+function Work:Press(): any
+	return press
+end
+
+local function ranches(): { any }
+	local list = {}
+	for yard, crew in crews do
+		table.insert(list, { user = owners[yard], yard = yard, crew = crew })
+	end
+	return list
+end
+
 local function name(user: number): string
 	return "u" .. user
 end
@@ -115,6 +131,7 @@ local function sync()
 		local yard = Home:Yard(user)
 		if yard then
 			seen[yard] = true
+			owners[yard] = user
 			local crew = crews[yard]
 			if not crew then
 				crew = Crew.new(ctx, yard)
@@ -145,7 +162,7 @@ local function sync()
 	end
 	for yard in table.clone(crews) do
 		if not seen[yard] then
-			crews[yard], lines[yard] = nil, nil -- the yard destroys its extras
+			crews[yard], lines[yard], owners[yard] = nil, nil, nil -- the yard destroys its extras
 			if evening and evening.yard == yard then
 				evening, morning, rounds = nil, nil, nil
 			end
@@ -412,7 +429,11 @@ function Work.Start()
 		uses = Uses.new(ctx, function()
 			return Work:Lines()
 		end)
+		press = Press.new(ctx, ranches, function()
+			return Work:Lines()
+		end)
 		ctx:OnStep(function(dt)
+			press:Step(dt)
 			thoughts:Step(dt)
 			pinwheel:Step(dt)
 			uses:Step(dt)
@@ -427,6 +448,7 @@ function Work.Start()
 			local dusk = evening ~= nil and evening.On
 			local at = me()
 			uses:Look(at)
+			press:Look(if dusk then nil else at)
 			if rounds then
 				rounds:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			end
@@ -449,6 +471,7 @@ function Work.Start()
 			thoughts:Destroy()
 			pinwheel:Destroy()
 			uses:Destroy()
+			press:Destroy()
 			ctx.Stage.Works:Set({})
 		end)
 	end)

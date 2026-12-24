@@ -19,7 +19,16 @@ local TAU = 2 * math.pi
 local Places = {}
 
 -- Where somebody can sleep on a great one, in studs as it was drawn: roofs, cherries, the rim of a basket.
-Places.TOP = { cake = 10, party = 9.7, pumpkin = 8.7, beanstalk = 8.6, bellows = 6.2, balloon = 9.2 }
+Places.TOP = {
+	cake = 10,
+	party = 9.7,
+	pumpkin = 8.7,
+	beanstalk = 8.6,
+	bellows = 6.2,
+	balloon = 9.2,
+	spring = 7.4,
+	bridge = 4.8,
+}
 Places.TABLE = V(0.4, 0, 6.6)
 -- In front on the right, low; the last two lie on top: then it is full, and looks it.
 Places.HEAPS = { V(2.6, 0, 5.6), V(5.2, 0, 4.4), V(6.4, 0, 1.8), V(3.9, 1.25, 5.1), V(5.8, 1.25, 3.1) }

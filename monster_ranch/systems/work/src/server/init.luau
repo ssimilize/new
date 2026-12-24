@@ -3,11 +3,14 @@
 	worker is decides which one (content/Works, shared/Tables). Messages: shared/Contract.luau. Save, session and global: Day.luau.
 
 	Hears     Friends.Team, Friends.Joined, Big.Sized, Home.Stepped, Home.Changed, Tasks.Done
+	Besides   Party.luau (the cake), Uses.luau (from the line, out in the land), Press.luau (medal, dominoes, bridge): each with its own save
 
 	API
 	  Work:Busy(player, id) -> string?        the workplace of this monster, also while it is out with you
 	  Work:Works(player, place) -> boolean    somebody is at it just now
 	  Work:Line(player) -> { [work id] = uses }        what hangs on the washing line      Work:Use(player, work id) -> boolean
+	  Work:Stones(player) -> n                          whole stones the press has stacked up
+	  Work:Pay(player, n) -> boolean                    that many of them are built in: all or none (the next step of a home)
 
 	Whoever walks in the team does not work: its place waits, and goes on when you leave the game or let it go again.
 
@@ -24,6 +27,7 @@ local Rounds = require(replicated.Systems.Work.Rounds)
 local Tables = require(replicated.Systems.Work.Tables)
 local Day = require(script.Day)
 local Party = require(script.Party)
+local Press = require(script.Press)
 local Uses = require(script.Uses)
 
 local Work = {
@@ -59,6 +63,9 @@ local Home: any, Friends: any, Bag: any, Mount: any
 local day: any
 local uses: any
 local party: any
+local press: any
+
+local OF_PRESS = { medal = true, dominoes = true, bridge = true }
 
 local function recipe(place: string): string
 	return "work_" .. place
@@ -74,6 +81,21 @@ end
 
 function Work:Line(player: any): { [string]: number }
 	return ctx:Section(player).line
+end
+
+function Work:Stones(player: any): number
+	day:Again(player) -- what the press has made until now
+	return math.floor(ctx:Section(player).crate.stone or 0)
+end
+
+function Work:Pay(player: any, n: number): boolean
+	if n % 1 ~= 0 or n < 0 or Work:Stones(player) < n then
+		return false
+	end
+	local crate = ctx:Section(player).crate
+	crate.stone = (crate.stone or 0) - n
+	day:Again(player)
+	return true
 end
 
 -- For scenes in Studio: she goes, so many seconds pass, she comes back.
@@ -212,9 +234,24 @@ function Work.Init(context)
 		Land = ctx:GetSystem("Land"),
 	})
 	party = Party.new(ctx, { Home = Home, Mount = Mount, Big = ctx:GetSystem("Big") })
+	press = Press.new(ctx, {
+		Mount = Mount,
+		Friends = Friends,
+		Home = Home,
+		Big = ctx:GetSystem("Big"),
+		Height = function(x, z)
+			local Land = ctx:GetSystem("Land")
+			return if Land and Land.Height then Land:Height(x, z) else nil
+		end,
+		Use = function(player, id)
+			return Work:Use(player, id)
+		end,
+	})
 	function day.Fresh(player, work)
 		if work == "party" then
 			party:Fresh(player)
+		elseif work == "bridge" then
+			press:Fresh(player)
 		end
 	end
 	ctx:Global().out = {}
@@ -235,7 +272,12 @@ function Work.Init(context)
 		end,
 	})
 	ctx.Net:Handle("Use", function(player, args)
-		local ok, news = uses:Do(player, args.what, args.key)
+		local ok, news
+		if OF_PRESS[args.what] then
+			ok, news = press:Do(player, args.what)
+		else
+			ok, news = uses:Do(player, args.what, args.key)
+		end
 		if not ok then
 			ctx:Fail(news)
 		end
@@ -251,6 +293,7 @@ function Work.Init(context)
 	ctx:Every(1, function()
 		uses:Step()
 		party:Step()
+		press:Step()
 	end)
 	-- Whoever works at home is large with the lights of the home, wherever its player is.
 	local function post(player, id)
@@ -337,6 +380,7 @@ end
 
 function Work.PlayerAdded(player)
 	day:Come(player)
+	press:Come(player)
 	ctx:Dirty(player)
 end
 
@@ -344,6 +388,7 @@ function Work.PlayerRemoving(player)
 	day:Go(player)
 	uses:Go(player)
 	party:Go(player)
+	press:Go(player)
 end
 
 return Work
