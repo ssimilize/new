@@ -181,6 +181,24 @@ end
 -- For Mount:Frames.
 Walk.ROOM = { half = 66, low = -8, high = 260, ground = Walk.back }
 
+-- The same as ground for whoever stands there. While he lies one walks from the meadow onto the ranch and off again, so round it the land
+-- goes on in the numbers of the ranch; as soon as he is up only his back is left.
+function Walk.room(where: () -> CFrame?, ground: Ground): any
+	return {
+		half = 66,
+		low = -8,
+		high = 260,
+		ground = function(x: number, z: number): number?
+			local at = where()
+			if not at or at.Y - ground(at.X, at.Z) > 2 then
+				return Walk.back(x, z)
+			end
+			local p = at * Vector3.new(x, 0, z)
+			return ground(p.X, p.Z) - at.Y
+		end,
+	}
+end
+
 -- Front left, hind right, front right, hind left: one after the other, so that three always stand.
 local FEET = { { -1, -1, 0 }, { 1, 1, 0.25 }, { 1, -1, 0.5 }, { -1, 1, 0.75 } }
 

@@ -3,9 +3,11 @@
 
 	  Giant   his body        Pads    the cushions beside my gate that tell him where to go
 
+	As long as the ranch is away from its hill it is ground of its own, named "h_<user>_0" (Mount:Frames), walking or lying.
+
 	API
 	  Walk:Frame(user, now?) -> CFrame | nil     where that ranch is when it is not at home, walking or lying in a bed. home draws it there
-	  Walk:Up(user, now?) -> boolean             he is on his feet: the ranch is ground that moves, named "h_<user>_0" (Mount:Frames)
+	  Walk:Up(user, now?) -> boolean             he is on his feet
 	  Walk:Giant(user) -> giant | nil            for scenes
 ]]
 
@@ -47,6 +49,26 @@ function Walk:Frame(user: number, now: number?): CFrame?
 	return row and Rules.deck(row, now or ctx:Now(), ground) or nil
 end
 
+local function name(user: number): string
+	return "h_" .. user .. "_0"
+end
+
+-- What stands on a ranch away from home is solid in the numbers of this ground, so the ground has to be there first.
+local function deck(user: number)
+	if not decks[user] then
+		decks[user] = true
+		ctx:Get("Mount"):Frames(
+			name(user),
+			function(now)
+				return Walk:Frame(user, now)
+			end,
+			Rules.room(function()
+				return Walk:Frame(user)
+			end, ground)
+		)
+	end
+end
+
 function Walk:Up(user: number, now: number?): boolean
 	local row = rowOf(user)
 	return row ~= nil and Rules.up(row, now or ctx:Now())
@@ -54,10 +76,6 @@ end
 
 function Walk:Giant(user: number): any
 	return giants[user]
-end
-
-local function name(user: number): string
-	return "h_" .. user .. "_0"
 end
 
 -- Whoever is on deck may hum along, by his neck.
@@ -135,13 +153,7 @@ local function step(dt: number)
 			continue
 		end
 		there[user] = true
-		if not decks[user] and Mount.Frames then
-			decks[user] = true
-			Mount:Frames(name(user), function(at)
-				local own = rowOf(user)
-				return if own and Rules.up(own, at) then Rules.deck(own, at, ground) else nil
-			end, Rules.ROOM)
-		end
+		deck(user)
 		local far = if Rules.up(row, now)
 			then (Rules.pose(row, now, ground).Position - eye).Magnitude
 			else math.huge
@@ -182,7 +194,11 @@ function Walk.Start()
 	ctx.Store:WhenReady(function()
 		pads = Pads.new(ctx)
 		ctx:Get("Home"):RegisterFrame("walk", function(user, now)
-			return Walk:Frame(user, now)
+			local at = Walk:Frame(user, now)
+			if at then
+				deck(user)
+			end
+			return at
 		end)
 		ctx:OnStep(step, { name = "Walk" })
 		ctx.Bin:Add(function()

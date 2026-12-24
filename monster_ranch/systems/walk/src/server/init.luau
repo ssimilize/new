@@ -390,6 +390,9 @@ function Walk.Init(context)
 		return Land:Height(x, z)
 	end
 
+	Home:RegisterFrame("walk", function(player, now)
+		return Walk:Frame(player, now)
+	end)
 	Home:RegisterStep("walk", function(player, to)
 		return if to >= 3 and ctx:Section(player).walks == 0
 			then "He has not carried you anywhere yet."

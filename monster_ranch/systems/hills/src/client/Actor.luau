@@ -148,7 +148,7 @@ end
 
 -- ─── The gong ────────────────────────────────────────────────────────────────────────
 
--- 0 gong · 1.2 an ear lifts, birds · 2.4 one eye · 3.6 both · 4.6 it gets up · 11.4 it lies there again, and it itches
+-- 0 gong · 1.2 an ear lifts, birds · 2.4 one eye · 3 the other · 4.6 it gets up · 11.4 it lies there again, and it itches
 function Actor:_wake(now: number, since: number)
 	local ctx, bed = self.ctx, self.bed
 	local Stage = ctx.Stage
@@ -161,6 +161,12 @@ function Actor:_wake(now: number, since: number)
 		self.birds = Birds.new(ctx, bed, now)
 		Stage.Sound:Play("rustle", { at = self.at })
 	end)
+	-- One eye, and 0.6 s after it the other: each with a sound of its own.
+	for i, at in { 2.4, 3 } do
+		self:_once("eye" .. i, since, at, function()
+			Stage.Sound:Play("giant.look", { at = self.at, pitch = 0.9 + 0.15 * i })
+		end)
+	end
 	self:_once("rise", since, up - 1.1, function()
 		Stage.Sound:Play("hill.rise", { at = self.at, stuff = self.stuff })
 		ctx.Critters.Thump(self.at, 1)
@@ -188,7 +194,7 @@ function Actor:_wake(now: number, since: number)
 		local heave = clamp((since - (up - 1.6)) / 1.6, 0, 1)
 		bed:Pose({
 			now = now,
-			face = if since > 3.6 then "awake" elseif since > 2.4 then "peek" else "asleep",
+			face = if since > 3 then "awake" elseif since > 2.4 then "peek" else "asleep",
 			up = if since < up
 				then Lie.breath(now) * (1 - ear) + heave * heave * 15 + sin(now * 40) * heave * 0.8
 				else 3 * sin((since - down) * 9) * math.exp(-(since - down) * 2.4),
