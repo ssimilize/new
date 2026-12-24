@@ -91,7 +91,7 @@ studs of walking end it, and the camera, the HUD and the character come back.
 **Photos.** Until one is drawn its card shows a head in the shade. `Portrait` keeps the last 40; `Portrait.ahead(list)` makes what will be asked next
 (the first visit does so for every answer one may give, and `HeroStudio:Ready()` for its first question). She always wears a top and trousers.
 
-Specs: `look server show sets wardrobe wild client_wild client_visit client_shop` (`sets` compares names and ideas with design/hero/sets.json and anime-sets.json), and `client_first wear play moves hangers pages pages2 pages3 parcel photos fit sky show rounds words story`.
+Specs: `look server show sets wardrobe wild client_wild client_wildpages client_wildwords client_tailor client_visit client_shop` (`sets` compares names and ideas with design/hero/sets.json and anime-sets.json), and `client_first wear play moves hangers pages pages2 pages3 parcel photos fit sky show rounds words story`.
 Scenes of the open world: `hero_studio/wild_studio`, `hero_studio/wild_first`. Of the old game: `python tools/shot.py hero_studio/studio_tour --size 568x320 --strip 2` (also `_first _unpack _show _hair _sets _try _motion _film _photo _friends _fabric _hand _friend`); in a scene `play.slot(id)` finds a kind behind the arrow and `Gallery.wear(server, player, save, { set, first, more })` dresses her: show her in a set, not in the clothes of the first day.
 
 ## Not done
