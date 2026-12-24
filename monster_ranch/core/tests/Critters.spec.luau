@@ -231,35 +231,63 @@ return function(t)
 			local c, Critters, g = client()
 			local Pose = c:require(c.core.Critters.Pose)
 			local Acts = c:require(c.core.Critters.Acts)
-			local wrong = {}
+			local function outside(pet, was)
+				for _, at in Pose.outline(pet.body, pet.puppet) do
+					-- Two heights around her is room for the longest tail and the highest hop.
+					if not (at.Magnitude < 4 * 4 and at.Y > -0.45 * 4) then
+						was = was or { 0, 0 }
+						was = { math.max(was[1], at.Magnitude / 4), math.min(was[2], at.Y / 4) }
+					end
+				end
+				return was
+			end
+			local function new(id, form)
+				local pet = Critters.New({ line = id, form = form, size = 4, still = true, detail = "full" })
+				pet:Place(g.CFrame.new(0, 0, 0))
+				return pet
+			end
+			local list = {}
 			for _, row in t.Content("Lines").List do
 				for form = 1, 3 do
-					local pet =
-						Critters.New({ line = row.id, form = form, size = 4, still = true, detail = "full" })
-					pet:Place(g.CFrame.new(0, 0, 0))
+					local pet, doubt = new(row.id, form), {}
 					for name in Acts.list do
 						if name ~= "jump" then
 							pet:Do(name, { seconds = 1.2 })
+							local was = nil
 							for _ = 1, 4 do
 								pet:_pose(0.28)
-								for _, at in Pose.outline(pet.body, pet.puppet) do
-									-- Two heights around her is room for the longest tail and the highest hop.
-									if not (at.Magnitude < 4 * 4 and at.Y > -0.45 * 4) then
-										local key = pet.name .. " " .. name
-										local far, low = at.Magnitude / 4, at.Y / 4
-										local was = wrong[key] or { 0, 0 }
-										wrong[key] = { math.max(was[1], far), math.min(was[2], low) }
-									end
-								end
+								was = outside(pet, was)
+							end
+							if was then
+								table.insert(doubt, name)
 							end
 						end
 					end
 					pet:Destroy()
+					-- Four frames a second are quick, but what swings and hops cannot keep up with them: who went too far is
+					-- judged again at thirty, as the game plays it.
+					for _, name in doubt do
+						local again, was = new(row.id, form), nil
+						again:Do(name, { seconds = 1.2 })
+						for _ = 1, 36 do
+							again:_pose(1 / 30)
+							was = outside(again, was)
+						end
+						if was then
+							table.insert(
+								list,
+								string.format(
+									"%s %s: %.2f heights away, %.2f low",
+									again.name,
+									name,
+									was[1],
+									was[2]
+								)
+							)
+						end
+						again:Destroy()
+					end
 				end
-			end
-			local list = {}
-			for what, by in wrong do
-				table.insert(list, string.format("%s: %.2f heights away, %.2f low", what, by[1], by[2]))
 			end
 			table.sort(list)
 			expect(table.concat(list, ", ")).toBe("")
