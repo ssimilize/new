@@ -78,18 +78,18 @@
           "text": "The core loop runs end to end headlessly for a simulated 10 minutes with no errors (the sim log or the core loop preview is the evidence).",
           "kind": "evidence",
           "passes": true,
-          "evidence": "previews/reports/core_loop_10min.md",
-          "by": "\"Cartoon monster game\" [lead] (8cbaac91)",
-          "at": "2026-12-23T08:11:08Z"
+          "evidence": "previews/reports/core_loop_play.md",
+          "by": "\"Monster Ranch lead: all lanes relaunched fresh\" [lead] (4ec4065e)",
+          "at": "2026-12-24T11:45:32Z"
         },
         {
           "id": "M1.3",
           "text": "Every system that is building or done has a fresh preview (yard preview).",
           "kind": "auto",
-          "passes": true,
-          "evidence": "previews fresh",
+          "passes": false,
+          "evidence": "missing or stale preview: toys (yard preview)",
           "by": "auto",
-          "at": "2026-12-23T06:52:51Z",
+          "at": null,
           "check": "previews"
         },
         {
@@ -105,10 +105,11 @@
           "id": "M1.5",
           "text": "The loop was seen working in play once: a screenshot or clip from Studio play, saved under previews/reports/.",
           "kind": "evidence",
-          "passes": false,
-          "evidence": null,
-          "by": null,
-          "at": null
+          "passes": true,
+          "evidence": "previews/reports/core_loop_play.mp4",
+          "by": "\"Monster Ranch lead: all lanes relaunched fresh\" [lead] (4ec4065e)",
+          "at": "2026-12-24T05:29:33Z",
+          "note": "four plays of a new player in Studio on 24 Dec 2026; what they found and what became of it stands in core_loop_play.md"
         }
       ]
     },

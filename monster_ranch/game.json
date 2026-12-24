@@ -9,6 +9,75 @@
   "lanes": {
     "lead": {
       "owns": []
+    },
+    "effects": {
+      "owns": []
+    },
+    "ranch": {
+      "owns": []
+    },
+    "worlds-a": {
+      "owns": []
+    },
+    "eggs": {
+      "owns": []
+    },
+    "worlds-b": {
+      "owns": []
+    },
+    "worlds-d": {
+      "owns": []
+    },
+    "worlds-e": {
+      "owns": []
+    },
+    "worlds-c": {
+      "owns": []
+    },
+    "sound": {
+      "owns": []
+    },
+    "pets-in-game": {
+      "owns": []
+    },
+    "props": {
+      "owns": []
+    },
+    "start": {
+      "owns": []
+    },
+    "together": {
+      "owns": []
+    },
+    "hero": {
+      "owns": []
+    },
+    "dreams-a": {
+      "owns": []
+    },
+    "surfaces": {
+      "owns": []
+    },
+    "dreams-b": {
+      "owns": []
+    },
+    "hero-studio": {
+      "owns": []
+    },
+    "hero-hair": {
+      "owns": []
+    },
+    "hero-wings": {
+      "owns": []
+    },
+    "hero-fx": {
+      "owns": []
+    },
+    "glue": {
+      "owns": []
+    },
+    "pets-original": {
+      "owns": []
     }
   },
   "roblox": {

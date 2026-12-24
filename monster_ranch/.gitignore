@@ -11,6 +11,7 @@ sourcemap.json
 /previews/*
 !/previews/index.html
 !/previews/reports/
+/previews/reports/*.mp4
 
 # per-system preview output: kept are the scenes (they are written by hand) and preview.json, the system's preview index
 systems/*/preview/*
