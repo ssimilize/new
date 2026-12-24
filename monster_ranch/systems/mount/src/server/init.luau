@@ -13,6 +13,8 @@
 	  Mount:Within(x, z, reach) -> { player }
 	  Mount:Lead(player) -> body key of what she rides | nil
 	  Mount:Stuff(player) -> stuff id: the bath before her own
+	  Mount:Dip(player, stuff) -> boolean                       she stands in a bath of it: hers until Stuffs.BATH seconds after the last
+	                                           call (twice a second is enough); false: behind a friend, or no such stuff
 	  Mount:Noticed(player) -> share                             of the distance at which others notice her: 1, for fluff a quarter
 	  Mount:Put(player, x, y, z, why, r?)      there at once, on both sides
 	  Mount:Fresh(player) -> boolean           she has just come, nobody has put her anywhere and she has not moved yet: whoever
@@ -68,6 +70,20 @@ end
 function Mount:Stuff(player: any): string
 	local session, row = ctx:Session(player), rider(player)
 	return session and session.dip and session.dip.stuff or row and row.stuff or "ink"
+end
+
+function Mount:Dip(player: any, stuff: string): boolean
+	local session = ctx:Session(player)
+	if not session or Mount:Behind(player) or not Stuffs.ById[stuff] then
+		return false -- a bath of nothing one can be made of only makes wet
+	end
+	local first = not session.dip or session.dip.stuff ~= stuff
+	session.dip = { stuff = stuff, till = ctx:Exact() + Stuffs.BATH }
+	ctx:DirtySession(player, "dip")
+	if first then
+		ctx.Bus:Publish("Dipped", player, { stuff = stuff })
+	end
+	return true
 end
 
 function Mount:Noticed(player: any): number
@@ -549,13 +565,8 @@ function Mount.Init(context)
 					for _, bath in Land:Spots(here.land, "bath") or {} do
 						local stuff = bath.stuff or bath.id
 						local inside = (bath.x - here.x) ^ 2 + (bath.z - here.z) ^ 2 < (bath.r or 14) ^ 2
-						if inside and Stuffs.ById[stuff] then -- a bath of nothing one can be made of only makes wet
-							local first = not session.dip or session.dip.stuff ~= stuff
-							session.dip = { stuff = stuff, till = ctx:Exact() + Stuffs.BATH }
-							ctx:DirtySession(player, "dip")
-							if first then
-								ctx.Bus:Publish("Dipped", player, { stuff = stuff })
-							end
+						if inside then
+							Mount:Dip(player, stuff)
 						end
 					end
 				end

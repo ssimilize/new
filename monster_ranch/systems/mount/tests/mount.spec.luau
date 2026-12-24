@@ -679,6 +679,23 @@ return function(t)
 		end
 	)
 
+	it("whoever knows a water dips her in a stuff; it is hers until a while after the last time", function()
+		local h, Mount = game()
+		local p, told = h:Join(), 0
+		h.kernel.Bus:Subscribe("Mount.Dipped", function(_, what)
+			told += if what.stuff == "jelly" then 1 else 0
+		end)
+		expect(Mount:Dip(p, "nothing")).toBe(false)
+		for _ = 1, 6 do
+			expect(Mount:Dip(p, "jelly")).toBe(true)
+			h:Advance(0.5)
+		end
+		expect(Mount:Stuff(p)).toBe("jelly")
+		expect(told).toBe(1)
+		h:Advance(t.Content("Stuffs").BATH + 1)
+		expect(Mount:Stuff(p) ~= "jelly").toBe(true)
+	end)
+
 	it("nobody climbs up behind somebody who has hidden him", function()
 		local h, Mount = game(12)
 		local hides = true

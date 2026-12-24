@@ -19,12 +19,18 @@ function thumb.start(stage: any, x: number, z: number, yaw: number)
 	end
 	-- The first minute is a film with a cat, a rider and a camera of its own: it would lie over the whole ride (bus 2 filmed that).
 	pcall(stage.call, "call", { userId = player.UserId, action = "Story.Seen", payload = { step = "mama" } })
-	local till = os.clock() + 20
-	while
-		stage.call("system", { system = "Mount", method = "Busy", args = { player } })[1]
-		and os.clock() < till
-	do
+	local function busy(): string?
+		return stage.call("system", { system = "Mount", method = "Busy", args = { player } })[1]
+	end
+	local till = os.clock() + 8
+	while busy() and os.clock() < till do
 		task.wait(0.2)
+	end
+	-- Still held (bus 3: the whole ride stood still, for the server had her): a scene that rides needs her more than whoever has her.
+	local why = busy()
+	if why then
+		stage.note("was held by", why)
+		stage.call("system", { system = "Mount", method = "Give", args = { player, why } })
 	end
 	stage.call("system", { system = "Mount", method = "Put", args = { player, x, 30, z, "lab", yaw } })
 	workspace:SetAttribute("PlayRide", true)
@@ -57,10 +63,25 @@ function thumb.new(stage: any): any
 		jump = os.clock() + seconds
 	end
 	-- The thumb points there until she is there, or the time is up; `each` may press jump or change on the way.
+	-- Whoever does not get two studs further in three seconds is held or stuck: then the film ends at once, and says why.
 	function my.to(x: number, z: number, near: number, most: number, each: ((number) -> ())?): boolean
 		local began = os.clock()
+		local was, since = my.place(), began
 		while os.clock() - began < most do
 			local at = my.place()
+			if (at - was).Magnitude > 2 then
+				was, since = at, os.clock()
+			elseif os.clock() - since > 3 then
+				local why = string.format(
+					"%s, at %s on the way to %d, %d",
+					tostring(my.system("Mount", "Busy")),
+					tostring(at),
+					x,
+					z
+				)
+				stage.note("she does not move, busy", why)
+				error("she does not move: busy " .. why)
+			end
 			local way = Vector3.new(x - at.X, 0, z - at.Z)
 			if way.Magnitude < near then
 				return true
