@@ -257,8 +257,9 @@ function Show:Row(row)
 	end
 	if row.beat > 0 and not row.over then
 		local plan = self.plans[row.beat]
-		if not plan then
-			plan = { held = 0 }
+		-- The first beat may be put off while a body has not come (Ring.Stay): the music goes with it.
+		if not plan or row.beat == 1 and math.abs(plan.ends - row.ends) > 0.05 then
+			plan = plan or { held = 0 }
 			self.plans[row.beat] = plan
 			self.ctx.Stage.Band:Ring({
 				closes = row.ends,

@@ -30,6 +30,38 @@ return function(t)
 		error("no end")
 	end
 
+	describe("The bow", function()
+		it("waits for a body that has not come to her phone, once and never longer than it may", function()
+			local m = Meadow.new()
+			local p = m:Join(nil, 3)
+			local id = challenge(m, p, m:Wild({ size = 2 }))
+			local ends = m:Row(p).ends
+			m.h:Call(p, "Ring.Stay", { fight = id, here = false })
+			expect(math.abs(m:Row(p).ends - ends - Config.STAY) < 0.01).toBe(true)
+			m.h:Advance(1.5)
+			expect(m:Row(p).foe.turn ~= 1).toBe(true) -- it has not changed yet
+			m.h:Call(p, "Ring.Stay", { fight = id, here = true })
+			local late = m:Row(p).ends - ends
+			expect(late >= 1.5 and late < 2.2).toBe(true)
+			-- Whoever wants more than that gets nothing.
+			m.h:Advance(0.6)
+			m.h:Invoke(p, "Ring.Stay", { fight = id, here = false })
+			expect(math.abs(m:Row(p).ends - ends - late) < 0.01).toBe(true)
+			expect(win(m, p) >= 5).toBe(true)
+		end)
+		it("begins by itself when that phone says nothing more, and later beats wait for nobody", function()
+			local m = Meadow.new()
+			local p = m:Join(nil, 3)
+			local id = challenge(m, p, m:Wild({ size = 2 }))
+			m.h:Call(p, "Ring.Stay", { fight = id, here = false })
+			m.h:Advance(Config.BOW + Config.STAY + 2)
+			local row = m:Row(p)
+			expect(row.beat >= 2).toBe(true)
+			m.h:Invoke(p, "Ring.Stay", { fight = id, here = false })
+			expect(m:Row(p).ends).toBe(row.ends)
+		end)
+	end)
+
 	describe("A fight against a wild one", function()
 		it("goes from the bow to its lights in her hand", function()
 			local m = Meadow.new()

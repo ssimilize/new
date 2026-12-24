@@ -33,6 +33,8 @@ return function(T, _Content)
 			Help = { args = T.none, rate = 1 },
 
 			Flee = { args = T.struct({ fight = fight }), rate = 1 },
+			-- A body of the two has not come to my phone yet: the bow waits for it, 4 s at most, in each fight once; here = now it has
+			Stay = { args = T.struct({ fight = fight, here = T.boolean }), rate = 2 },
 			-- Against another player; cup = the Big both may use. When she has asked me: yes -> { fight? }
 
 			Duel = {

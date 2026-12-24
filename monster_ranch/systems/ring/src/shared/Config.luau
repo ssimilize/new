@@ -8,6 +8,7 @@ local Big = require(game:GetService("ReplicatedStorage").Content.Big)
 
 local Config = {
 	BOW = 2.4, -- seconds from the bow to the first clash
+	STAY = 4, -- ... and so many more at most while a body of the two has not come to her phone yet
 	CLOSE = 0.2, -- answers close so long before the clash: both run at each other
 	GRACE = 0.15, -- a tap that was on its way when they closed still counts
 	LEAD = 0.3, -- the server says what the wild one becomes so long before it does: it pops on the music everywhere

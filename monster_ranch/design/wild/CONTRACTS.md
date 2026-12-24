@@ -173,6 +173,7 @@ Actions  Challenge { key } 1            a wild one near          -> { fight }
          Shove { fight, beat, off -2000..2000 ms } 4             a tie: she has tapped, so far beside the touch of the ring
          Power { fight, beat } 2        once more: taken back    Swap { fight, id } 2   the one who stands there: taken back
          Join { fight } 1               Flee { fight } 1         Duel { user, cup 3 | 8 } 1     Help {} 1
+         Stay { fight, here = boolean } 2     a body of the two has not come to this phone yet: the first beat waits, 4 s at most, once a fight; here = now it has
               Join: a friend of Roblox of whose fight it is; everybody else once `help` is true. Not in a fight of the story (brain). Help: only from whose fight
               it is, elsewhere it does nothing; by itself after 60 s. Duel: `Folk` puts the question (`MayAsk`, `Ask`); the same action back = yes, to the cup she
               was asked for (`Folk:Said`). Flee after the end does nothing

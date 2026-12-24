@@ -6,7 +6,9 @@
 		bout:Add(uid, side, body)                in from the next change on        bout:Begin()
 		bout:Answer(uid, beat, size, off)        bout:Use(uid, beat)        bout:Name(uid, beat, index)        each -> ok, why
 	    the last word before the clash counts, for what and for when; Use and Name a second time take it back
-		bout:Remove(uid)                         she has left                      bout:Stop()
+				bout:Remove(uid)                         she has left                      bout:Stop()
+		bout:Stay(uid, here)                     a body has not come to her phone: the first beat waits, Config.STAY at most; here = now it has
+
 
 	hooks   now() -> seconds       after(seconds, fn)       most(bout, uid) -> the largest size her lights allow now
 	        size(bout, uid, index, size) -> ok, why         she becomes this: said to `big`, or refused
@@ -58,6 +60,9 @@ function Bout.new(hooks, options)
 		endless = options.endless == true,
 		nose = nil, -- a tie: { answers, gone, who = { [uid] = true }, kind, taps = { [uid] = 0..1 }, at, long }
 		asleep = 0, -- beats in which nobody has answered
+		stays = {}, -- [uid] = "waits" | "here": whose phone has asked the first beat to wait
+		late = 0, -- seconds by which it has been put off
+
 		draw = false,
 		feints = foe.feints or 0,
 		shown = nil,
@@ -127,6 +132,8 @@ end
 
 function Bout:Begin()
 	self.phase = "open"
+	self.began = self.hooks.now()
+
 	self.ends = self.hooks.now()
 		+ Config.BOW
 		- (if self.hidden then Config.PEOPLE else Config.beat(math.min(3, self.foe.most)))
@@ -181,14 +188,28 @@ function Bout:_open(show: number)
 			end
 		end
 	end
+	self.shown, self.honest = nil, self.at
 	if not self.hidden then
-		local at = self.at
-		self.shown = self:_feint(at - Config.FEINT - from)
+		self.shown = self:_feint(self.at - Config.FEINT - from)
 		if self.shown then
-			self.at = at - Config.FEINT
-			self:_plan(at - Config.LEAD, function()
+			self.at -= Config.FEINT
+		end
+	end
+	self:_clock()
+	self.hooks.changed(self)
+	if self.hidden then
+		self:_hint()
+	end
+end
+
+-- What happens in this beat by itself, and when.
+function Bout:_clock()
+	self.token += 1
+	if not self.hidden then
+		if self.shown then
+			self:_plan(self.honest - Config.LEAD, function()
 				if self.shown then
-					self.shown, self.at = nil, at
+					self.shown, self.at = nil, self.honest
 					self.hooks.changed(self)
 				end
 			end)
@@ -211,10 +232,35 @@ function Bout:_open(show: number)
 			end)
 		end
 	end)
-	self.hooks.changed(self)
-	if self.hidden then
-		self:_hint()
+end
+
+-- The first beat waits until both bodies stand there on every phone that has asked for it. It is put off by the most there is at once,
+-- so that a phone that says nothing more costs those seconds and no word; with the last "here" the bow begins there and then.
+function Bout:Stay(uid: string, here: boolean)
+	local member = self.members[uid]
+	if self.phase ~= "open" or self.beat ~= 1 or not member or member.from > 1 then
+		return
+	elseif self.waiting or self.hooks.now() > self.ends - Config.CLOSE then
+		return -- too late: they are about to run
+	elseif here and self.stays[uid] ~= "waits" or not here and self.stays[uid] then
+		return
 	end
+	self.stays[uid] = if here then "here" else "waits"
+	local waits = false
+	for name, word in self.stays do
+		waits = waits or word == "waits" and self.members[name] ~= nil
+	end
+	local late = if waits then Config.STAY else math.clamp(self.hooks.now() - self.began, 0, Config.STAY)
+	local by = late - self.late
+	if by == 0 then
+		return
+	end
+	self.late = late
+	self.at += by
+	self.honest += by
+	self.ends += by
+	self:_clock()
+	self.hooks.changed(self)
 end
 
 -- A body it could take as well, and does not; nil = it is honest in this beat.

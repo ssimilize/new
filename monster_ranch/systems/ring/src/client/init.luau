@@ -310,8 +310,28 @@ function Ring:Leave()
 	end
 end
 
+-- Is a body still an egg on this phone? Then the bow waits for it (server: Config.STAY at most), and begins as soon as it is there.
+local function stay(mine)
+	if mine.here or mine.row.beat > 1 or mine.over then
+		return
+	elseif mine:Ready() then
+		mine.here = true
+		if not mine.stays then
+			return
+		end
+	elseif mine.stays then
+		return
+	end
+	mine.stays = true
+	local here = mine.here == true
+	task.spawn(function()
+		ctx.Net:Request("Stay", { fight = mine.row.id, here = here })
+	end)
+end
+
 local function finish()
 	local old = show
+
 	show = nil
 	point(nil)
 	bar:Destroy()
@@ -427,6 +447,7 @@ function Ring.Start()
 	ctx:OnStep(function(dt)
 		if show then
 			hide()
+			stay(show)
 			show:Step(dt * ctx.Stage.Time(), ctx:Now())
 		elseif leaving and not leaving:Step(dt) then
 			leaving = nil

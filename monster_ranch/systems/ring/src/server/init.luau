@@ -1119,6 +1119,9 @@ function Ring.Init(context)
 		return {}
 	end)
 
+	ctx.Net:Handle("Stay", function(player, args)
+		mine(player, args.fight).bout:Stay(uidOf(player), args.here)
+	end)
 	ctx.Net:Handle("Flee", function(player, args)
 		-- The last clash is decided before anybody has seen it: whoever leaves then has won all the same.
 		if mine(player, args.fight).bout.phase ~= "over" then
