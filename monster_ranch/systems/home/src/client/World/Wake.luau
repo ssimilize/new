@@ -187,7 +187,7 @@ function Wake:Step(dt: number)
 		if self.clock > UP and not self.looked then
 			self.looked = true
 			if place then
-				place:Look(2)
+				place:Peek(2)
 			end
 		end
 		local index = (self.clock - YARD - 0.45) // EACH + 1

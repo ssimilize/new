@@ -8,6 +8,7 @@
 		place:Rise()                      the one underneath stirs for the first time: everything on him hops
 		place:Lights(lines)               the lights of these families come flying out of their land
 		place:Look(seconds)               the eye opens for so long (the first evening, somebody comes home)
+		place:Peek(seconds)               the same for something small: not before its night in the story
 		place.step                        the step that is shown
 ]]
 
@@ -89,7 +90,11 @@ local TOUCH = {
 		touch = function(p)
 			p:Kick("body", "fat", 0.08)
 			p:Sound("purr", 0.5, 0.7)
-			p.State.open = p.clock + 6
+			if p.State.secret then
+				p:Burst("zzz", V(0, 1.6, 1.4), { size = 1 }) -- it sleeps on: what is under the lid comes later
+			else
+				p.State.open = p.clock + 6
+			end
 		end,
 	},
 }
@@ -177,6 +182,19 @@ function Place:_clear()
 	self.inside = {}
 	self:_tenants(nil)
 	self:_collar()
+end
+
+-- On her first evening nobody knows yet what lies there: until the eye has had its night (story), it opens for nothing small.
+function Place:_secret(): boolean
+	local store = self.ctx.Store
+	local story = store:Get("profile.Story")
+	return self.yard.own and story ~= nil and not (story.seen or {}).eye and self:_step() == 1
+end
+
+function Place:Peek(seconds: number)
+	if not self:_secret() then
+		self:Look(seconds)
+	end
 end
 
 function Place:Look(seconds: number)
@@ -619,12 +637,15 @@ function Place:Step(dt: number, beat: number, parts: any, places: any)
 			self.inside = {}
 			self:_build()
 			if self.yard.own then
-				self:Look(5) -- it saw who is coming
+				self:Peek(5) -- it saw who is coming
 			end
 		elseif self.pieces.rim and far > FULL * 1.15 then
 			self:_clear()
 		end
 		if self.pieces.rim then
+			if self.pieces.eye then
+				self.pieces.eye.State.secret = self:_secret()
+			end
 			local step = self:_step()
 			if step ~= self.step then
 				self:_heave(step)
