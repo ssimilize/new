@@ -100,7 +100,7 @@ return {
 					return if u * u + v * v < 0.03 and x + 0.13 - 0.9 * y * y > 0 then k.day else nil
 				end,
 		})
-		put("moon", w.Shape.new():Add(moon, CFrame.new(0, 0, R)), act.moon, {
+		put("moon", Small.move(w, moon, CFrame.new(0, 0, R)), act.moon, {
 			line = 0.032,
 			tones = false,
 		})
@@ -110,7 +110,8 @@ return {
 				local a = rad(-one[1])
 				put(
 					"crumb",
-					w.Shape.new():Add(
+					Small.move(
+						w,
 						Lunar.crumb(w, one[2], { seed = i * 2 }),
 						CFrame.new(sin(a) * R, 0.03 * sin(i * 2.2), cos(a) * R) * CFrame.Angles(i, i * 2, 0)
 					),

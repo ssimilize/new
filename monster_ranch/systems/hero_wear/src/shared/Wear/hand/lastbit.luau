@@ -9,6 +9,7 @@ local Held = require(ReplicatedStorage.Systems.Hero.Held)
 local Build = script.Parent.Parent.Parent.Build
 local Clay = require(Build.Clay)
 local Paint = require(Build.Paint)
+local Small = require(game:GetService("ReplicatedStorage").Systems.HeroHair.Build.Small)
 local V = Vector3.new
 local rad, sin, abs, min, max, sqrt, clamp =
 	math.rad, math.sin, math.abs, math.min, math.max, math.sqrt, math.clamp
@@ -127,7 +128,8 @@ return {
 		held:Put(tube, own("tube"))
 		-- Rolled up from below: three turns.
 		held:Put(
-			w.Shape.new():Add(
+			Small.move(
+				w,
 				w.Loft.make({ { -0.29, 0.075 }, { -0.28, 0.105 }, { 0.28, 0.105 }, { 0.29, 0.075 } }, {
 					sides = if far then 6 else 10,
 					crisp = 40,

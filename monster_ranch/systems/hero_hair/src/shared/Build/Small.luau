@@ -275,4 +275,32 @@ function Small.on(w: any, frame: CFrame, bind: any): any
 	return { on = "neck", at = w.Figure.bind("neck"):Inverse() * frame, bind = bind, home = "neck" }
 end
 
+-- A shape somewhere else, with everything that was painted on it: `Shape:Add` leaves the rules of Cut behind (tools/lost finds that).
+function Small.move(w: any, shape: any, place: CFrame): any
+	local new = w.Shape.new():Add(shape, place)
+	local rules = shape.rules
+	if not rules then
+		return new
+	end
+	local back = place:Inverse()
+	local function asked(what: any): any
+		if type(what) ~= "function" then
+			return what
+		end
+		return function(x: number, y: number, z: number, a: number?, b: number?, c: number?, ...: any): any
+			local at = back * Vector3.new(x, y, z)
+			local way = back:VectorToWorldSpace(Vector3.new(a or 0, b or 0, c or 0))
+			return what(at.X, at.Y, at.Z, way.X, way.Y, way.Z, ...)
+		end
+	end
+	new.rules = {}
+	for n, rule in rules do
+		local one = table.clone(rule)
+		one.field, one.only = asked(rule.field), asked(rule.only)
+		one.inside, one.outside = asked(rule.inside), asked(rule.outside)
+		new.rules[n] = one
+	end
+	return new
+end
+
 return Small

@@ -208,6 +208,11 @@ return {
 		["Time-Out"] = "Tiempo muerto",
 		["Behind the Ear"] = "Detrás de la oreja",
 		["Missed a Spot"] = "Te faltó un trocito",
+		["Held by a Peg"] = "Sujeto con una pinza",
+		["On the Minute"] = "En punto",
+		["Any Moment Now"] = "En cualquier momento",
+		["The Other One"] = "El otro calcetín",
+		["Is It Deep Here?"] = "¿Está hondo aquí?",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -416,5 +421,10 @@ return {
 		["Time-Out"] = "Pedido de tempo",
 		["Behind the Ear"] = "Atrás da orelha",
 		["Missed a Spot"] = "Faltou um pedacinho",
+		["Held by a Peg"] = "Preso por um pregador",
+		["On the Minute"] = "Em ponto",
+		["Any Moment Now"] = "A qualquer momento",
+		["The Other One"] = "A outra meia",
+		["Is It Deep Here?"] = "É fundo aqui?",
 	},
 }

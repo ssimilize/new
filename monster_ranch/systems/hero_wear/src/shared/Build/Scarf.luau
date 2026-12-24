@@ -23,6 +23,7 @@ local Lay = require(script.Parent.Lay)
 local Leaf = require(Systems.HeroWings.Build.Leaf)
 local Near = require(Systems.HeroWings.Build.Near)
 local Weather = require(script.Parent.Weather)
+local Small = require(game:GetService("ReplicatedStorage").Systems.HeroHair.Build.Small)
 
 local V = Vector3.new
 local rad, deg, sin, cos, atan2, abs, max, min, clamp =
@@ -309,7 +310,7 @@ function Scarf:Put(shape: Any, name: string, n: number, u: number, options: Any?
 	for key, v in options or {} do
 		put[key] = v
 	end
-	w:Put(w.Shape.new():Add(shape, self.frame(n, u) * (put.turn or CFrame.identity)), put)
+	w:Put(Small.move(w, shape, self.frame(n, u) * (put.turn or CFrame.identity)), put)
 end
 
 function Scarf:Pin(id: string, turn: number?)
@@ -321,7 +322,7 @@ function Scarf:Pin(id: string, turn: number?)
 		* CFrame.Angles(0, -a, 0)
 		* CFrame.Angles(rad(-8), 0, rad(8))
 	Weather.put(w, id, 0.17, function(shape, finish, line)
-		w:Put(w.Shape.new():Add(shape, place), {
+		w:Put(Small.move(w, shape, place), {
 			name = "pin",
 			bind = "waist",
 			finish = finish,

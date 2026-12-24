@@ -105,8 +105,10 @@ return {
 						local tilt = 13 * rest
 							+ 52 * (if s.flat > 0.02 then open * s.flat else 0) * (1 - down)
 						-- In a dive both halves are blown back and lie along her back, their tips at her heels.
-						-- (The brush stands steeper than the ladder; in the flight it scrubs.)
-						local roll = (if k > 0 then 9 else 17 * rest + 7 * sin(s.phase + 1.2) * strong)
+						-- (The brush stands steeper than the ladder; in the flight it scrubs, and below it one sees the paw on her cape.)
+						local roll = (
+							if k > 0 then 9 else 17 * rest + 14 * s.flat + 7 * sin(s.phase + 1.2) * strong
+						)
 								* (1 - down)
 							- 92 * down
 							+ rattle

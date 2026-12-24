@@ -28,7 +28,7 @@ end
 
 -- The one stroke of the scissors: a plane, so that it is straight from every side. Height at that turn, from the middle of the head.
 local function edge(turn: number): number
-	return -0.75 - 0.6 * sin(rad(turn)) + 0.03 * cos(rad(turn))
+	return -0.79 - 0.68 * sin(rad(turn)) + 0.03 * cos(rad(turn))
 end
 
 -- Locks from turn a to b, every one cut blunt along that plane.
@@ -64,10 +64,10 @@ return {
 			top = 14,
 			cuts = { { 168, -0.72 }, { 196, -0.7 }, { 222, -0.6 }, { 248, -0.42 }, { 272, -0.2 } },
 			tips = {
-				{ 182, -0.8, 0, 0.8 },
-				{ 209, -0.77, 0, 0.8 },
-				{ 235, -0.64, 0, 0.8 },
-				{ 260, -0.42, 0, 0.8 },
+				{ 182, -0.735, 0, 0.3 },
+				{ 209, -0.68, 0, 0.3 },
+				{ 235, -0.54, 0, 0.3 },
+				{ 260, -0.34, 0, 0.3 },
 			},
 			lift = 0.08,
 			puff = 0.02,
@@ -103,7 +103,7 @@ return {
 			puff = 0.025,
 			step = 0,
 			hug = 0.85,
-			fall = 1.03,
+			fall = 1.1,
 			lining = true,
 			crown = true,
 			rows = 12,
@@ -130,7 +130,8 @@ return {
 			if s < 0 then
 				a, b = -92, -55
 			end
-			local cuts, tips = row(a, b, 2)
+			-- (The long one a hair's breadth longer than the curtain behind it, or that looks out below.)
+			local cuts, tips = row(a, b, 2, if s > 0 then -0.035 else 0)
 			Fan.put(w, hair, {
 				name = "panel",
 				swing = { from = 0.12, many = 1, stiff = 0.36, damp = 0.3, wind = 0.6, heavy = 0.5 },
@@ -141,7 +142,7 @@ return {
 				puff = 0.03,
 				step = 0,
 				hug = 0.7,
-				fall = 1.03,
+				fall = 1.1,
 				crown = true,
 				lining = s > 0,
 				rows = 9,

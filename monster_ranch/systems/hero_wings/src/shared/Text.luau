@@ -37,6 +37,7 @@ return {
 		["Missing Socks"] = "Calcetines perdidos",
 		["Oh, Crumbs"] = "Hecha migas",
 		["Local Showers"] = "Chubascos aislados",
+		["Slow Runner"] = "Corredor lento",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -73,5 +74,6 @@ return {
 		["Missing Socks"] = "Meias perdidas",
 		["Oh, Crumbs"] = "Só migalhas",
 		["Local Showers"] = "Pancadas isoladas",
+		["Slow Runner"] = "Corredor lento",
 	},
 }

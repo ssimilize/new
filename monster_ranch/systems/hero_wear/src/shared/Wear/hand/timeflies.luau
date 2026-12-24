@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Held = require(ReplicatedStorage.Systems.Hero.Held)
 local Build = script.Parent.Parent.Parent.Build
 local Lunar = require(Build.Lunar)
+local Small = require(game:GetService("ReplicatedStorage").Systems.HeroHair.Build.Small)
 local V = Vector3.new
 local rad, sin, cos, abs, clamp, min = math.rad, math.sin, math.cos, math.abs, math.clamp, math.min
 
@@ -133,7 +134,8 @@ return {
 		for i = 0, 2 do
 			local a = rad(i * 120 + 60)
 			held:Put(
-				w.Shape.new():Add(
+				Small.move(
+					w,
 					w.Loft.make({
 						{ -HALF + 0.02, 0.026 },
 						{ -0.05, 0.026 },
@@ -191,7 +193,7 @@ return {
 					{ sides = 5, crisp = 60, colour = sand }
 				)
 				held:Put(
-					w.Shape.new():Add(grain, CFrame.new(0.006 * sin(i * 3), MID - 0.3 + i * STEP, 0)),
+					Small.move(w, grain, CFrame.new(0.006 * sin(i * 3), MID - 0.3 + i * STEP, 0)),
 					own("grain", { finish = "glow", line = false }),
 					4
 				)

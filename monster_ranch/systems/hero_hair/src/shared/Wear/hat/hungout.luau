@@ -14,18 +14,19 @@ local rad, sin, clamp, abs, floor, sqrt, max =
 	math.rad, math.sin, math.clamp, math.abs, math.floor, math.sqrt, math.max
 
 -- Counted from the middle of the head. Static keeps the line off her hair.
-local POLE = V(1.32, 1.5, 0.42)
+local POLE = V(1.42, 1.5, 0.62)
 local FOOT = V(1.0, 0.3, 0.12)
+-- (The wool reaches 1.36 back at the height of the line and 1.51 where the washing ends: all of it hangs behind that.)
 local LINE = {
-	V(1.32, 1.42, 0.42),
-	V(0.92, 1.3, 0.98),
-	V(0.32, 1.22, 1.24),
-	V(-0.32, 1.22, 1.24),
-	V(-0.92, 1.3, 0.98),
-	V(-1.32, 1.42, 0.42),
+	V(1.42, 1.42, 0.62),
+	V(1.12, 1.32, 1.24),
+	V(0.42, 1.24, 1.66),
+	V(-0.42, 1.24, 1.66),
+	V(-1.12, 1.32, 1.24),
+	V(-1.42, 1.42, 0.62),
 }
 -- The washing: { place on the line, how far it is turned }
-local WASH = { { V(-0.98, 1.27, 0.93), -46 }, { V(0, 1.2, 1.27), 0 }, { V(0.98, 1.27, 0.93), 46 } }
+local WASH = { { V(-1.05, 1.3, 1.3), -42 }, { V(0, 1.215, 1.7), 0 }, { V(1.05, 1.3, 1.3), 42 } }
 
 return {
 	id = "hungout",

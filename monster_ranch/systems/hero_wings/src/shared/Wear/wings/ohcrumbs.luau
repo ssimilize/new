@@ -8,6 +8,7 @@
 local Systems = game:GetService("ReplicatedStorage").Systems
 local Lunar = require(Systems.HeroWear.Build.Lunar)
 local Slab = require(Systems.HeroHair.Build.Small)
+local Small = require(game:GetService("ReplicatedStorage").Systems.HeroHair.Build.Small)
 local V = Vector3.new
 local rad, sin, abs, sqrt, clamp, max = math.rad, math.sin, math.abs, math.sqrt, math.clamp, math.max
 
@@ -255,7 +256,7 @@ return {
 						end,
 					})
 				end
-				put(w.Shape.new():Add(piece, SET), "piece", bones[(index - 1) * 2 + 2 + part])
+				put(Small.move(w, piece, SET), "piece", bones[(index - 1) * 2 + 2 + part])
 			end
 		end
 
@@ -275,7 +276,8 @@ return {
 				}
 			do
 				put(
-					w.Shape.new():Add(
+					Small.move(
+						w,
 						Lunar.crumb(w, one[4], { seed = i * 1.7, side = if one[1] > 0 then 1 else -1 }),
 						SET * CFrame.new(one[1], one[2], one[3]) * CFrame.Angles(i, i * 1.7, 0)
 					),

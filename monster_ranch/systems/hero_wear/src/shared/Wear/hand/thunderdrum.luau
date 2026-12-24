@@ -150,13 +150,14 @@ return {
 					else 0.05 - abs(z + 0.09) + 0.02 * sin(math.atan2(x, y) * 7)
 			end, dark)
 		end
-		held:Put(w.Shape.new():Add(drum, CFrame.new(0, MID, 0)), own("drum"), 2)
+		held:Put(Small.move(w, drum, CFrame.new(0, MID, 0)), own("drum"), 2)
 
 		-- ── Two balls of lightning on their cords ──
 		for i, side in { 1, -1 } do
 			local x = side * (R + 0.06)
 			held:Put(
-				w.Shape.new():Add(
+				Small.move(
+					w,
 					w.Loft.make(
 						{ { -CORD, 0.016 }, { 0.01, 0.016 } },
 						{ sides = if far then 3 else 4, colour = gold }
@@ -180,7 +181,8 @@ return {
 		-- ── What one sees before one hears it ──
 		if not far then
 			held:Put(
-				w.Shape.new():Add(
+				Small.move(
+					w,
 					Weather.flat(w, Weather.star(8, 0.36, 0.5, 11), 0xA8F1FF, 0xFFFFFF, 0.04),
 					CFrame.new(0, MID, 0)
 				),

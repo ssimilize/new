@@ -22,6 +22,9 @@ Names in Spanish and Portuguese: `src/shared/Text.luau`. The sets of the nine la
    `WIDE=2000 sh systems/hero_wings/tools/see.sh <set> wear` lays the sheet over the model, close. Then `sheet`,
    `poses`, `flight`, `far`, and `INK=gold` / `INK=neon` in front of `sheet`. Edges large:
    `python systems/hero_wear/tools/zoom.py build/shots/hw_<set>_wear.png 60,560 1210,560`.
+   Before that, in seconds and without a browser: `LOOK="<set>:hat/a,hand/b;<set2>" LOOK_VIEWS=front,quarter,side,back,run python
+   tools/slot.py look lune run systems/hero_fx/tools/film zz_look 5 460 <out>` -> `build/shots/<out>.png`. Rough light and blocky paint, but
+   the form, the colours and a crash are seen at once. `systems/hero_wear/tools/row neck/a,neck/b front,back,run <out>` sets many pieces side by side.
 6. **Count.** `lune run systems/hero_wear/tools/count <set>`: near at most 5500 for a top, 4500 trousers, 3500 shoes, 1800
    gloves, a third of that from afar. Then `lune run systems/hero_wear/tools/check <set> ...`: the spec of the pieces for these
    sets alone, in seconds (names, limits, nothing over the eyes, trousers that never look like skin). The whole spec has the last
@@ -68,6 +71,15 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Square` | big square buttons and buckles of metal, and their ink on the cloth |
 | `Grump` | a round red stamp with a grumpy face |
 | `Wallpaper` | old wallpaper as cloth: stripes, faded flowers, brass studs |
+| `Foil` | air with a skin: mirror bands that break at every weld, and rubber balloons |
+| `Tights` | what is under a gown: short trousers and two stockings of one cloth, never her own skin |
+| `Paint` | paint laid on thick with a brush, one colour running over the next, linen where nobody has painted |
+| `Film` | black strips with holes, satin with one hard light, a cat that runs; everything moves in steps |
+| `Fluff` | loose wool: heaps of round puffs with a plum line |
+| `Lunar` | day on her right, night on her left, craters; where it is broken it is a biscuit |
+| `Scarf` | one long scarf round her neck with two ends behind her left shoulder; what it is made of is the business of each piece |
+| `Weather` | the signs of the ten great weathers as small solid things |
+| `Long`, `OneMore` | the scarf that grows a hand for every win: a rope of points in pure numbers, and its cloth (`hero:Effect(OneMore.of(hands))`) |
 
 ## What went wrong before, so that it does not again
 
@@ -288,6 +300,38 @@ where there is armour or fur, which nobody has tried this way yet.
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |
 | bumperfists | gloves | cometunit | 3 | 848 + 884 | measured on the grid; replaces her hand |
+| overblown | top | dontletgo | 4 | 3544 | with ink; Overblown: a bodice of two rings of mirror foil, blown up until they touch, two balls for sleeves, a golden ring for a collar |
+| fullofair | bottom | dontletgo | 4 | 3776 | with ink; Full of Air: a gown of eight chambers of mirror foil, red and golden in turn like the balloon at the fair that takes people up |
+| keepmedown | shoes | dontletgo | 3 | 2672 | with ink; Keep Me Down: the weights one ties balloons to, one for each foot: something heavy, wrapped in silver foil, gathered at the ankle with a frill above it, a heart on the toe |
+| pointless | hand | dontletgo | 3 | 1504 | with ink; Pointless: a sword of modelling balloon, twisted by somebody at the fair out of one long piece: a grip, two ears for a guard, a blade that is round at the end |
+| thirdcoat | top | nearlydone | 4 | 3460 | with ink; Third Coat: the coat of a painter, and the paint is the coat: sunflower was poured on the shoulders and runs down over coral, coral over blue |
+| runsabit | bottom | nearlydone | 4 | 4040 | with ink; It Runs a Bit: the skirt of the painted coat, blue, with coral that comes from above; along its hem it drips |
+| bothfeetin | shoes | nearlydone | 3 | 2520 | with ink; Both Feet In: two tins of paint |
+| lastbit | hand | nearlydone | 4 | 1436 | with ink; The Last Bit: a tube of paint, rolled up from below down to the very last |
+| blacktie | top | taketwo | 4 | 3768 | with ink; Black Tie, White Lie: a tail coat of black satin, cut away in front; two tails behind her that move in pictures, twelve a second |
+| cutscenes | bottom | taketwo | 4 | 3888 | with ink; Cut Scenes: a skirt of everything that was cut out of the film: fourteen strips, on each the cat runs |
+| onetaketwo | shoes | taketwo | 3 | 2992 | with ink; Take One, Take Two: patent leather with a white spat, and on each toe lies a clapper with a bow at its hinge |
+| waitforit | hand | taketwo | 4 | 2772 | with ink; Wait for It: a cream pie on a spring on a stick |
+| extrasoft | top | tumbledry | 4 | 3960 | with ink; Extra Soft: the coat that came out of the dryer four times as big as it went in: a collar as wide as her shoulders, sleeves like three balls each, two pompoms |
+| shrunk | bottom | tumbledry | 3 | 2272 | with ink; Shrunk in the Wash: knitted trousers that were two sizes larger this morning: a cable down each side, a rolled hem of wool over the knee |
+| dustbunnies | shoes | tumbledry | 3 | 1940 | with ink; Dust Bunnies: what lives under every bed, two balls of lint with ears |
+| rollwithit | hand | tumbledry | 3 | 2190 | with ink; Roll with It: a lint roller nearly as tall as she is, and everything it has met so far sticks to it: a button, a coin, a feather, a thread, and a very small duck that does not mind |
+| otherhalf | top | fallsup | 5 | 5376 | with ink; The Other Half: a coat that is moon at her right and night at her left |
+| hightide | bottom | fallsup | 4 | 3438 | with ink; High Tide: wide trousers, night on her right leg and day on her left one, the other way round than the coat |
+| onesmallstep | shoes | fallsup | 4 | 3368 | with ink; One Small Step: thick boots with three rings around the shaft, on soles that have been broken out of the moon: golden below, with pores |
+| timeflies | hand | fallsup | 4 | 2404 | with ink; Time Flies: an hourglass on a staff, held between two biscuits |
+| aurorascarf | neck | - | 5 | 1952 | with ink; Night Curtain: the scarf of her first northern lights |
+| candyscarf | neck | - | 4 | 2240 | with ink; Sticky Weather: the scarf of her first sugar rain |
+| cometscarf | neck | - | 4 | 2236 | with ink; Catch Me: the scarf of her first shower of stars |
+| emberscarf | neck | - | 4 | 2064 | with ink; Still Warm: the scarf of her first ash wind |
+| frostscarf | neck | - | 4 | 2392 | with ink; Snow Day: the scarf of her first snow |
+| goldenscarf | neck | - | 4 | 2008 | with ink; Five More Minutes: the scarf of her first golden hour |
+| onemore | neck | - | 3 | 840 | with ink; One More: knitted by the people at the fires |
+| prismscarf | neck | - | 5 | 1696 | with ink; Broken Light: the scarf of her first last light |
+| rainbowscarf | neck | - | 4 | 2344 | with ink; Gold Not Included: the scarf of her first rainbow |
+| shadowscarf | neck | - | 4 | 2104 | with ink; Not My Shadow: the scarf of her first eclipse |
+| thunderscarf | neck | - | 4 | 1248 | with ink; Loose Wire: the scarf of the first thunder she has wrung out of a cloud |
+| thunderdrum | hand | - | 4 | 996 | with ink; Count to Three: a drum on a stick, as small children have them: she turns it between her hands, and two balls on cords beat it by themselves |
 
 Beside their drawings: `preview/surge.jpg`, `preview/paperwind.jpg`; flying: `preview/surge_flight.jpg`,
 `preview/paperwind_flight.jpg`. Known and left: when she crouches or kneels, the hem of a tunic and the leg below it cut into

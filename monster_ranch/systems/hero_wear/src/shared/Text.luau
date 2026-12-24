@@ -169,6 +169,9 @@ return {
 		["Broken Light"] = "Luz partida",
 		["Count to Three"] = "Cuenta hasta tres",
 		["One More"] = "Una más",
+		["Come Here, You"] = "Ven aquí",
+		["Not Afraid at All"] = "Sin nada de miedo",
+		["One in the Air"] = "Una en el aire",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -338,5 +341,8 @@ return {
 		["Broken Light"] = "Luz partida",
 		["Count to Three"] = "Conte até três",
 		["One More"] = "Só mais uma",
+		["Come Here, You"] = "Vem cá",
+		["Not Afraid at All"] = "Sem medo nenhum",
+		["One in the Air"] = "Uma no ar",
 	},
 }

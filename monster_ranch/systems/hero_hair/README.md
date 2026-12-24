@@ -238,6 +238,23 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hair/landingpad` | Landing Pad | pilotzero | 3 | 5908 | 1174 | built, waits for its judge |
 | `hair/doubleknot` | Double Knot | ribbonvow | 3 | 6916 | 1546 | built, waits for its judge |
 | `hair/lopsided` | Lopsided | nightschool | 3 | 4510 | 1120 | built, waits for its judge |
+| `hair/halfmast` | Half Mast | moonpatrol | 3 | 6216 | 1140 | built, waits for its judge |
+| `hair/saltandwind` | Salt and Wind | grandvoyage | 3 | 4624 | 1362 | built, waits for its judge |
+| `hair/timeout` | Time-Out | setpoint | 3 | 5270 | 1500 | built, waits for its judge |
+| `hair/undercut` | Behind the Ear | pawcorps | 2 | 3450 | 812 | built, waits for its judge |
+| `hat/knottedcloth` | Lucky Dots | grandvoyage | 3 | 2428 | 544 | built, waits for its judge |
+| `hat/rubberduck` | Missed a Spot | pawcorps | 3 | 3620 | 520 | built, waits for its judge |
+| `hair/squeakytwist` | Squeaky Twist | dontletgo | 4 | 6822 | 1788 | built, waits for its judge |
+| `hat/letdown` | The Let-Down | dontletgo | 4 | 2808 | 524 | built, waits for its judge |
+| `hair/dipfirst` | Dip First | nearlydone | 4 | 7348 | 952 | built, waits for its judge |
+| `hat/thumbhole` | Thumb Hole | nearlydone | 4 | 2460 | 572 | built, waits for its judge |
+| `hair/permanentwave` | Permanent Wave | taketwo | 4 | 4666 | 468 | built, waits for its judge |
+| `hat/runsincircles` | Runs in Circles | taketwo | 5 | 1804 | 781 | built, waits for its judge |
+| `hair/standsonend` | Stands on End | tumbledry | 4 | 5580 | 1526 | built, waits for its judge |
+| `hat/hungout` | Hung Out to Dry | tumbledry | 4 | 2348 | 798 | built, waits for its judge |
+| `hair/waxing` | Waxing | fallsup | 5 | 6786 | 1284 | built, waits for its judge |
+| `hat/followsmehome` | Follows Me Home | fallsup | 5 | 1700 | 144 | built, waits for its judge |
+| `hat/weathercrown` | Mostly Everything | - | 5 | 3984 | 1076 | built, waits for its judge |
 
 ## Not done
 

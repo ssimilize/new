@@ -29,8 +29,8 @@ local function start(w: any, hair: any): any
 end
 
 -- Where the braids hang, seen from the middle of the head: out behind her ears, then plumb, between her arms and the fire on her back.
-local X, Z = 1.4, 0.2
-local ROOT, MIDDLE, END, RING = -0.24, -0.92, -1.6, -1.98
+local X, Z = 1.46, 0.2
+local ROOT, MIDDLE, END, RING = -0.24, -0.88, -1.5, -1.88
 local MOST = 28 -- degrees they swing at the most: they weigh too much for more, and beyond that lie her arms and the fire
 
 -- Two pendulums and a stone below them. They hang down along her body, whatever her head does. Slow to set off, slow to come to
@@ -122,7 +122,7 @@ local function plait(w: any, hair: any, path: { Vector3 }, out: Vector3, lit: an
 				return 1
 			end
 			local v = lobe(t, math.cos(math.rad(degrees)))
-			return 0.86 + 0.26 * math.sin(math.pi * v) ^ 0.8
+			return 0.8 + 0.35 * math.sin(math.pi * v) ^ 0.8
 		end,
 	})
 	local function pale(t: number, before: any): any

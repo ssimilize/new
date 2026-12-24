@@ -1,7 +1,7 @@
 --!native
 --[[
-	Double Knot: half of her hair is tied on top of her head into a bow, two fat loops, a knot and two short ends, a golden star clipped
-	into it. The other half falls in three broad waves to the shoulder blades and no further: under it sits the great bow of cloth.
+	Double Knot: half of her hair is tied on top of her head into a bow, two fat loops and a knot, a golden star clipped into it.
+	The other half falls in three broad waves to the shoulder blades and no further: under it sits the great bow of cloth.
 	Page: notes/anime_heads.md.
 ]]
 local Systems = game:GetService("ReplicatedStorage").Systems
@@ -30,10 +30,9 @@ local function start(w: any, hair: any): any
 	}, { tipFrom = 0.62, tipMuch = 0.9 })
 end
 
--- The bow, seen from the middle of the head: the knot, her right loop, the end under it.
+-- The bow, seen from the middle of the head: the knot, her right loop.
 local KNOT = V(0, 1.36, 0.22)
 local LOOP = { V(0.06, 1.36, 0.22), V(0.42, 1.52, 0.24), V(0.9, 1.72, 0.26), V(1.36, 1.8, 0.28) }
-local TAIL = { V(0.08, 1.3, 0.34), V(0.24, 1.12, 0.74), V(0.46, 0.74, 1.12), V(0.66, 0.3, 1.32) }
 
 return {
 	id = "doubleknot",
@@ -62,10 +61,10 @@ return {
 				{ 206, -0.84, 0, 0.8 },
 				{ 258, -0.78, 0, 0.8 },
 			},
-			lift = 0.13,
+			lift = 0.15,
 			puff = 0.03,
 			step = 0,
-			fall = 0.96,
+			fall = 1,
 			rows = 5,
 			across = 3,
 			colour = hair.shadeOf,
@@ -74,44 +73,43 @@ return {
 			swing = { from = -0.1, many = 3, stiff = 0.6, wind = 0.5 },
 			throw = false,
 		})
+		-- Three broad waves come out from under the edge of the combed half: out, in, and out again at the tip. Beside the great bow the
+		-- outer two go down before its loops, the middle one ends above the kittens.
 		for _, one in
-			{ -- turn, low, width, lift, belly, end
-				{ 122, -1.08, 0.94, 0.2, 1.42, 1.36 },
-				{ 238, -1.08, 0.94, 0.2, 1.42, 1.36 },
-				{ 180, -1.06, 1.12, 0.26, 1.16, 1.12 },
+			{ -- turn, width, how far down, how far out the tip goes
+				{ 109, 1.36, 0.98, 1.74 },
+				{ 251, 1.36, 0.98, 1.74 },
+				{ 180, 1.5, 1.02, 1.62 },
 			}
 		do
-			local size = one[3]
+			local turn, size, low = one[1], one[2], one[3]
+			local a = math.rad(turn)
+			local x, z = sin(a), -math.cos(a)
+			local function out(radius: number, y: number): Vector3
+				return head + V(x * radius, y, z * radius)
+			end
 			lock(
 				"wave",
-				{ size * 0.6, size * 0.95, size, size * 0.94, size, size * 0.86, size * 0.6, 0 },
-				Mane.fall(w, {
-					turn = one[1],
-					low = one[2],
-					lift = one[4],
-					root = 40,
-					from = 1,
-					peak = 0,
-					belly = one[5],
-					spread = one[6],
-					back = 0.26,
-					waves = 1.25,
-					much = 0.11,
-					swell = 1.1,
-					phase = 0.4,
-					steps = 14,
-					flick = if one[1] == 180 then 0.1 else 0.22,
-				}),
+				{ size * 0.72, size * 0.92, size, size * 0.96, size * 0.98, size * 0.86, size * 0.52, 0 },
+				{
+					Mane.on(w, turn, 32, -0.04),
+					Mane.on(w, turn, 12, 0.08),
+					out(1.33, -0.16),
+					out(1.24, -0.52),
+					out(1.37, low * -0.84),
+					out(one[4], -low),
+				},
 				{
 					bones = 2,
-					hold = 0.4,
+					hold = 0.42,
 					stiff = 0.42,
 					damp = 0.4,
 					heavy = 0.42,
 					wind = 0.7,
 					rise = false,
 					rings = 16,
-					thick = 0.4,
+					thick = 0.24,
+					lines = 2,
 				}
 			)
 		end
@@ -197,26 +195,6 @@ return {
 				thin = if far then false else nil,
 				far = true,
 			})
-			-- Its end: short, over the back of the head, cream where it is cut.
-			local own = {}
-			for i, p in TAIL do
-				own[i] = head + V(p.X * s, p.Y, p.Z)
-			end
-			hair:Lock({
-				name = "end",
-				path = own,
-				wide = { 0.16, 0.34, 0.46, 0.5, 0.36, 0 },
-				thick = 0.42,
-				rings = 10,
-				bones = 1,
-				stiff = 0.5,
-				damp = 0.35,
-				heavy = 0.4,
-				wind = 0.8,
-				tipFrom = 0.5,
-				tipMuch = 1,
-			}).kind =
-				"tail"
 		end
 		w:Put(Bow.knot(w, head + KNOT, V(0.2, 0.23, 0.25), satin, if far then 0.24 else 0.16), {
 			name = "knot",
@@ -230,7 +208,7 @@ return {
 		})
 		-- The clip goes through the knot: a star on both sides of it.
 		for s = -1, 1, 2 do
-			local star = Star.make(w, { r = 0.27, deep = 0.12, gold = c.metal })
+			local star = Star.make(w, { r = 0.33, deep = 0.12, gold = c.metal })
 			local put = Small.on(
 				w,
 				CFrame.new(head + KNOT + V(0, 0.02, 0.27 * s))

@@ -8,6 +8,7 @@ local Held = require(ReplicatedStorage.Systems.Hero.Held)
 local Build = script.Parent.Parent.Parent.Build
 local Clay = require(Build.Clay)
 local Plush = require(Build.Plush)
+local Small = require(game:GetService("ReplicatedStorage").Systems.HeroHair.Build.Small)
 local V = Vector3.new
 local sin, cos, clamp = math.sin, math.cos, math.clamp
 
@@ -104,7 +105,7 @@ return {
 		-- On the coil hangs a small label.
 		if not far then
 			held:Put(
-				w.Shape.new():Add(Plush.label(w, 0xFFFDF6), CFrame.new(APART * 0.5, LOW - 0.17, 0)),
+				Small.move(w, Plush.label(w, 0xFFFDF6), CFrame.new(APART * 0.5, LOW - 0.17, 0)),
 				own("label", { finish = "matt", line = 0.018, tones = false }),
 				3
 			)

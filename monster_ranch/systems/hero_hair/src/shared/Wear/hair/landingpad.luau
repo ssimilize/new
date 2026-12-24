@@ -76,12 +76,16 @@ return {
 		local function much(turn: number): number
 			return 0.1 + 0.9 * soft((min(turn, 360 - turn) - 52) / 20)
 		end
+		-- Before her face the bowl goes down close to the skin: there the fringe lies over it.
+		local function ahead(turn: number): number
+			return soft((68 - min(turn, 360 - turn)) / 16)
+		end
 		-- A place of the brim: the row (may lie between two), seen from the middle of the head.
 		local walls = {}
 		local function wall(turn: number): number
 			local r = walls[turn]
 			if not r then
-				r = flat(turn, -0.12) + LIFT
+				r = flat(turn, -0.12) + LIFT * (1 - 0.6 * ahead(turn))
 				walls[turn] = r
 			end
 			return r
@@ -93,7 +97,7 @@ return {
 			-- Every lock ends a little rounder than the brim: hair, not tin.
 			local v = turn / 360 * LOCKS % 1
 			local out = (a[1] + (b[1] - a[1]) * t)
-			out *= 0.82 * size * (1 + 0.1 * (sin(math.pi * v) ^ 0.6 - 0.6))
+			out *= 0.88 * size * (1 + 0.2 * (sin(math.pi * v) ^ 0.6 - 0.6))
 			local y = -0.38 + (a[2] + (b[2] - a[2]) * t + 0.38) * (0.4 + 0.6 * size)
 			-- In front it goes up under the fringe.
 			y += 0.95 * (1 - soft((min(turn, 360 - turn) - 40) / 18))
@@ -136,7 +140,7 @@ return {
 				for _ = 1, 24 do
 					r = max(r - near(x * r, y * r, z * r) * 0.9, 0.2)
 				end
-				r += LIFT * (1 - 0.3 * soft((min(turn, 360 - turn) - 70) / -30)) + Shell.DOME * max(y, 0) ^ 2
+				r += LIFT * (1 - 0.6 * ahead(turn) * (1 - max(y, 0) ^ 2)) + Shell.DOME * max(y, 0) ^ 2
 				-- (Between the ears and the wall below it bulges, it never narrows.)
 				if y < 0.45 then
 					r = max(r, wall(turn) / max(cos(e), 0.5) * (1 - 0.12 * max(y, 0)))
@@ -179,15 +183,17 @@ return {
 			return if type(shade) == "function" then shade(before) else shade
 		end
 		-- The ends are pale on both sides of the lip.
-		local function paint(p: number): any
+		local function paint(p: number, q: number): any
+			-- (Only where there is a brim; before her face it would be the edge of a cap.)
+			local there = soft((much(q / LOCKS * 360) - 0.3) / 0.45)
 			local t = if p >= 0 then 1 - p / 0.13 else 1 + p / 0.19
-			return mix(c.hair, c.tip, soft(t * 1.35))
+			return mix(c.hair, c.tip, soft(t * 1.35) * there)
 		end
 		if far then
 			local f, tones = shape.f, shape.c
 			for i = 1, #f, 3 do
 				local p = (pp[f[i]] + pp[f[i + 1]] + pp[f[i + 2]]) / 3
-				local tone = paint(p)
+				local tone = paint(p, (qq[f[i]] + qq[f[i + 1]] + qq[f[i + 2]]) / 3)
 				if p < -0.2 then
 					tone = under(tone)
 				end
@@ -220,8 +226,8 @@ return {
 					field = function()
 						return 1
 					end,
-					inside = function(_, _, _, _, _, _, _, p)
-						return paint(p)
+					inside = function(_, _, _, _, _, _, _, p, q)
+						return paint(p, q)
 					end,
 				},
 				-- The hollow in which the wall turns into the brim lies in the shade: that is what makes it a saucer.

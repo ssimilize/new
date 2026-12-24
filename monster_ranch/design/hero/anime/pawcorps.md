@@ -44,4 +44,5 @@ Paw Print / Huella / Pegada; Long Way Up / Largo camino arriba / Longo caminho a
 ## Mended after the outside judge (24 December 2026)
 - `longwayup` is now half a ladder and one long scrubbing brush on the same hinge: the ladder over her right shoulder (cloth only between its outer rungs), the
   brush slanting across her back, its head with teal block, cream bristles and foam above her left shoulder. Both beat in the flight. The bubble wand is gone.
-- `scoutjacket` no longer carries a small brush. `halfcape` lifts in the flight and has the paw on its lining too.
+- `scoutjacket` no longer carries a small brush. `halfcape` streams flat over her left hip in the flight, below the
+  brush, so that the paw stays in sight; the paw is on its lining too.

@@ -19,6 +19,7 @@
 		      swirl = 0x: curls as one draws them: a hook on most bumps, a whole spiral on every third; no two turned alike
 		      round = 0.7: with cloud, every ball has its own light, from above and from outside: its shade is a sickle on its lower edge
 		      cloud = 0.4: every ball white above, `colour` in between, `deep` below, and all of it deeper below that height
+		      slope = 0.3: with cloud, how fast it gets lighter with the height. A high tower needs less, or its upper half has no shade at all
 ]]
 
 local Shell = require(script.Parent.Shell)
@@ -154,7 +155,7 @@ local function paint(w: any, hair: any, shape: any, o: any, origin: Vector3)
 		return if type(colour) == "function" then colour(x - ox, y - oy, z - oz) else colour
 	end
 	if o.cloud then
-		local level, balls, round = o.cloud, o.balls, o.round
+		local level, balls, round, slope = o.cloud, o.balls, o.round, o.slope or 0.3
 		local mx, my, mz = 0, 0, 0
 		if o.middle then
 			mx, my, mz = o.middle.X, o.middle.Y, o.middle.Z
@@ -176,7 +177,7 @@ local function paint(w: any, hair: any, shape: any, o: any, origin: Vector3)
 					up = (ex * lx + ey * ly + ez * lz) / max(d, 1e-3)
 				end
 			end
-			return (up * 0.72 + (b - level) * 0.3) * 0.8
+			return (up * 0.72 + (b - level) * slope) * 0.8
 		end
 		shape:Paint(function(x, y, z)
 			local value = high(x, y, z)

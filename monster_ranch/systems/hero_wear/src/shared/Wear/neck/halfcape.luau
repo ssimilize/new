@@ -152,7 +152,7 @@ return {
 		local paw = Paw.print(BIG)
 		local middle = long(MID)
 		Cut.split(cape, function(x, y, z)
-			-- (On the lining too: in the flight that is the side one sees.)
+			-- (On the lining too: it blows about.)
 			local _, q, turn = where(x, y, z)
 			return paw(long(turn) - middle, q - HIGH)
 		end, cream)
@@ -171,15 +171,16 @@ return {
 			move = function(i: number, s: any): CFrame
 				local own, dt = s.own, s.dt
 				local run = clamp(s.speed / 14, 0, 1.2) * (1 - s.flat)
-				-- To her left there is room for it; behind her stands the ladder.
-				local goal = clamp(s.jolt.X * 0.08 - s.jolt.Y * 0.07, -4, 22) + 6 * run + 5 * s.flat
+				-- To her left there is room for it; behind her stands the ladder. In the flight it streams along her left hip, flat:
+				-- lifted, it stands edge-on to whoever flies behind her, and the paw is gone.
+				local goal = clamp(s.jolt.X * 0.08 - s.jolt.Y * 0.07, -4, 22) + 6 * run + 22 * s.flat
 				local side = Move.spring(own, i, goal, 8 - i, 0.22, dt)
 				local lift = Move.spring(
 					own,
 					10 + i,
 					clamp(s.jolt.Z * 0.03, 0, 5)
 						+ 2 * run
-						+ (19 + 3 * Move.beat(s.phase - 0.45 * i))
+						+ (3 * Move.beat(s.phase - 0.45 * i))
 							* s.flat
 							* (1 - clamp((s.sweep - 26) / 16, 0, 1)),
 					7 - i,
@@ -189,11 +190,7 @@ return {
 				local late = i * 0.9
 				local flutter = sin(s.time * 12 - late * 1.6) * (0.8 + 1.1 * i) * (s.flat + 0.6 * run)
 				local calm = sin(s.time * 1.4 - late) * 0.9 * (1 - s.flat)
-				return Move.turn(
-					-min(lift, 6 + 18 * s.flat),
-					0,
-					-(max(side, -3) * (0.5 + 0.25 * i) + flutter + calm)
-				)
+				return Move.turn(-min(lift, 6), 0, -(max(side, -3) * (0.5 + 0.25 * i) + flutter + calm))
 			end,
 		})
 		local bones = chain.bones
