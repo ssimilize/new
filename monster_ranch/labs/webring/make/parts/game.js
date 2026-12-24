@@ -11,6 +11,7 @@ function resize() {
 	const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((2560 * 1440) / (W * H)));
 	canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio); canvas.ratio = ratio;
 	LAD = clamp(H * 0.2, 70, 148); U = W - LAD * 0.85;
+	document.getElementById('help').style.right = H < 420 ? `${LAD + 4}px` : ''; // on a small screen my stars stand in that corner
 }
 window.addEventListener('resize', resize); resize();
 const X = (x) => x * U, feet = (lk, Y) => (G.cam.hy + (Math.exp(G.cam.lc) - Y) * Math.exp(lk)) * H;
@@ -31,7 +32,7 @@ const Log = {
 	fight(result) {
 		if (!G.fight || G.logged) return; G.logged = true;
 		const f = G.fight;
-		this.keep({ time: `${Date.now()}`, kind: 'fight', fight: f.def.id, try: G.tries + 1, result, beaten: f.def.endless ? f.foes : undefined, extra: G.extra, friend: G.hadFriend || undefined, seconds: +(now - G.began).toFixed(1), screen: `${W}x${H}`, touch, speed: SPEED === 1 ? undefined : SPEED, beats: f.log });
+		this.keep({ time: `${Date.now()}`, kind: 'fight', fight: f.def.id, try: G.tries + 1, result, beaten: f.def.endless ? f.foes : undefined, extra: G.extra, friend: G.hadFriend || undefined, likes: f.fav >= 0 ? f.fav : undefined, hearts: f.fav >= 0 ? f.loved : undefined, hugs: f.hugs || undefined, seconds: +(now - G.began).toFixed(1), screen: `${W}x${H}`, touch, speed: SPEED === 1 ? undefined : SPEED, beats: f.log });
 	},
 	get done() { try { return JSON.parse(localStorage.getItem('webring.done') || '{}'); } catch { return {}; } },
 	set done(v) { try { localStorage.setItem('webring.done', JSON.stringify(v)); } catch { /* */ } },
@@ -60,10 +61,32 @@ function fly(from, to, n, start = 0) { // lights from one to the other, one afte
 }
 
 // ── A fight ──
+const rung = (i) => { const gap = H * 0.014, s = Math.min(LAD - 12, (H - gap * 5 - H * 0.12) / 4); return { x: W - s - Math.max(8, H * 0.016), y: H - (s + gap) * (i + 1), s, gap }; };
+const tag = () => { const s = clamp(H * 0.085, 34, 62); return { x: H * 0.03, y: H * 0.03, s, w: s * 4.35, h: s * 1.85 }; };
+const favSpot = () => { const r = rung(Math.max(0, G.fight.fav)); return [r.x + r.s * 0.84, r.y + r.s * 0.14]; }, heartSpot = (i) => { const t = tag(); return [t.x + t.s * (0.55 + i * 0.85), t.y + t.h + t.s * 0.52]; };
+function glide(from, to, d, done) { G.glides.push({ from, to, t0: now, d, done }); } // a heart on its way, from a place to a place
+function wish() { // it looks at you, and one of your shapes gets a heart: that is how it would love to be beaten
+	const f = G.fight; G.wish = 0; G.hearts = { n: f.fav >= 0 ? f.who.pool : 0, at: [] };
+	if (f.fav >= 0) later(0.4, () => glide(headOf(G.foe), favSpot, 0.6, () => { G.wish = now; Sound.ding(3); }));
+}
+function heartFlies(got) { // it has popped smaller: did it get its wish?
+	const i = G.hearts.at.length, mine = { got, t: got ? 1e9 : now }; G.hearts.at.push(mine);
+	if (got) glide(headOf(G.foe), () => headOf(G.me), 0.55, () => { G.me.vs += 5; glide(headOf(G.me), () => heartSpot(i), 0.5, () => { mine.t = now; G.loved++; Sound.heart(); }); });
+	else G.missed = now;
+}
+function hug() { // all its hearts: it jumps into your arms, and off they roll
+	const { me, foe } = G; G.show.meFree = G.show.foeFree = true; if (me.size) pop(me, 0, { frame: 'shock', hold: 0.2 }); G.foeSeen = 0; foe.size = 0; me.mood = foe.mood = 'glad';
+	G.hug = { t0: now + 0.12 }; Sound.whoosh(0, 0.3);
+	later(HUG.leap + 0.12, () => { Sound.boing(0, 1.3); Sound.giggle(0, 14, 0.05); Sound.heart(); G.cam.vz += 0.8; Bits.dust(X(0.68), H * 0.88, H * 0.25, 10); });
+	for (let i = 0; i < 22; i++) later(0.6 + i * 0.1, () => Bits.add({ kind: 'heart', x: X(0.5 + (Math.random() - 0.5) * 0.3), y: H * (0.5 + Math.random() * 0.2), vy: -H * 0.32, vx: (Math.random() - 0.5) * H * 0.2, r: H * 0.015, r2: H * (0.025 + Math.random() * 0.03), d: 1.1 }));
+	later(HUG.leap + HUG.roll, () => Sound.heart());
+}
+function letGo() { if (G.hug) for (const b of [G.me, G.foe]) { b.x = pose(b).x; b.mood = null; } G.hug = null; }
 function enter(index, again) {
 	const def = FIGHTS[index];
 	if (!again) G.tries = 0;
 	Object.assign(G, { index, at: now, logged: false, show: null, beat: null, flights: [], began: now, hadFriend: G.friends.length > 0, comet: null, cloud: null });
+	Object.assign(G, { glides: [], hug: null, wish: 0, missed: -9, loved: 0, thought: null, hearts: { n: 0, at: [] } });
 	Bits.list.length = 0; timers.length = 0;
 	G.fight = new Fight(def, { extra: def.mine >= 8 ? 0 : G.extra, friend: G.friends.length > 0, tries: G.tries });
 	G.me = new Body('me', MAMA, 0); G.foe = new Body('foe', G.fight.line, G.fight.pool); G.foeSeen = G.foe.size;
@@ -82,6 +105,7 @@ function begin() { // the bow
 	G.foe.show('yell', 0.7, now); G.foe.vs = 10; G.me.show('win1', 0.25, now); G.me.vs = 6;
 	Sound.growl(G.foe.size); G.cam.shake = 0.006 * G.foe.size;
 	Bits.dust(X(G.foe.x), feet(G.foe.lk, 0), sizeOf(G.foe) * 0.4, 8);
+	wish();
 }
 function beat(start) {
 	const p = G.fight.plan(), q = p.T / 4;
@@ -175,7 +199,7 @@ function vamp(q, calm = true) { // music while nothing is counted
 }
 function update(dt) {
 	for (let i = timers.length - 1; i >= 0; i--) if (now >= timers[i].at) timers.splice(i, 1)[0].fn();
-	const { me, foe, cam } = G, b = G.beat, f = G.fight, since = now - G.at;
+	const { me, foe, cam } = G, b = G.beat, f = G.fight; let since = now - G.at;
 	if (G.mode === 'title') { foe.mood = null; if (Sound.on && G.woke) vamp(0.62); }
 	if (G.mode === 'intro') { const q = f.def.slow * 0.55; vamp(q, false); if (since > q * 2) beat(G.at + q * 2); }
 	if (G.mode === 'beat' && b) {
@@ -188,26 +212,30 @@ function update(dt) {
 		if (!p.struck && b.popped < p.pops.length && t >= p.pops[b.popped].at * p.T) foePops(b.popped);
 		if (G.cloud && now > G.cloud.t1) uncloud();
 		if (!b.closed && t >= b.T - 0.045) close();
-		if (b.closed && now >= G.show.start && !G.show.hit) impact();
+		if (b.closed && now >= G.show.start && !G.show.hit) { impact(); since = now - G.at; } // a new scene has begun: its own time, not that of the last one
 	}
+	if (f.def.think) { const c = G.beat, v = G.mode === 'beat' && c && f.pool > 0 ? (c.open ? f.next : c.p.final.body) : -1; if (!G.thought || G.thought.v !== v) G.thought = { v, t: now }; }
 	if (G.mode === 'breath') {
 		vamp(0.3, false);
-		if (G.step === 0 && since > 0.62) { G.step = 1; const was = foe.size, got = COST[f.pool + 1] - COST[f.pool]; G.show.foeFree = true; fly(foe, me, got); pop(foe, Math.min(was, f.pool), { frame: 'shock', hold: 0.7, loud: true }); G.foeSeen = foe.size; G.stars.foe = 0; foe.charged = 0; }
+		if (G.step === 0 && since > 0.62) { G.step = 1; const was = foe.size, got = COST[f.pool + 1] - COST[f.pool]; G.show.foeFree = true; fly(foe, me, got); pop(foe, Math.min(was, f.pool), { frame: 'shock', hold: 0.7, loud: true }); G.foeSeen = foe.size; G.stars.foe = 0; foe.charged = 0; if (G.show.out.heart !== undefined) heartFlies(G.show.out.heart); }
 		if (since > 1.5) { G.vamp = 0; beat(now); }
 	}
 	if (G.mode === 'sit') {
 		if (G.step === 0 && since > 0.72) { G.step = 1; G.show.foeFree = true; const got = f.log.length && f.def.sits ? COST[f.def.pool] : 0; if (got) fly(foe, me, got); if (foe.size !== 0) pop(foe, 0, { frame: 'shock', hold: 0.3 }); foe.mood = 'giggle'; G.foeSeen = 0; Sound.giggle(0, 8, 0.2); }
 		if (G.step === 1 && since > 1.05) { G.step = 2; G.show.meFree = true; me.mood = 'glad'; Sound.win(); G.stars.foe = 0; Bits.confetti(X(0.5), H * 0.75, H * 0.8, 46); }
-		if (G.step === 2 && since > 2.35) { G.mode = 'choice'; G.at = now; G.vamp = 0; }
+		if (G.step === 2 && G.show?.out.hug && !G.hug && since > 1.1) hug();
+		if (G.step === 2 && since > (G.hug ? 4.1 : 2.35)) { G.mode = 'choice'; G.at = now; G.vamp = 0; }
 	}
 	if (G.mode === 'choice') vamp(0.62);
 	if (G.mode === 'gift') { vamp(0.3, false); if (since > (G.gave ? 2.3 : 1.5)) { const next = Math.min(4, G.index + 1); enter(next); begin(); } }
 	if (G.mode === 'swap') {
 		vamp(0.3, false);
-		if (G.step === 0 && since > 0.7) { G.step = 1; G.show.foeFree = true; G.show.meFree = true; foe.mood = 'giggle'; me.mood = 'glad'; Sound.giggle(0, 6); Sound.star(4); Bits.confetti(X(foe.x), H * 0.6, H * 0.6, 26); G.stars.me = f.mine; Pics.line(f.line); }
-		if (G.step === 1 && since > 1.5) { G.step = 2; G.leave = now; Sound.whoosh(); }
-		if (G.step === 2 && since > 1.85) { G.step = 3; const old = G.foe; G.foe = new Body('foe', f.line, f.pool); G.foe.x = -0.5; G.foe.lk = old.lk; G.foeSeen = f.pool; G.stars.foe = 0; G.leave = 0; G.show = null; me.mood = null; G.foe.show('yell', 0.8, now); later(0.8, ahead); Sound.growl(f.pool); G.cam.shake = 0.006 * f.pool; }
-		if (since > 2.7) { G.vamp = 0; beat(now); }
+		if (G.step === 0 && since > 0.7) { G.step = 1; G.show.foeFree = true; G.show.meFree = true; foe.mood = 'giggle'; me.mood = 'glad'; Sound.giggle(0, 6); Sound.star(4); Bits.confetti(X(foe.x), H * 0.6, H * 0.6, 26); G.stars.me = f.mine; G.stars.foe = 0; Pics.line(f.line); }
+		if (G.step === 1 && G.show.out.hug && !G.hug && since > 1.1) hug();
+		const longer = G.hugged || G.hug ? 2.5 : 0;
+		if (G.step === 1 && since > 1.5 + longer) { G.step = 2; G.hugged = !!G.hug; letGo(); G.leave = now; Sound.whoosh(); }
+		if (G.step === 2 && since > 1.85 + longer) { G.step = 3; const old = G.foe; G.foe = new Body('foe', f.line, f.pool); G.foe.x = -0.5; G.foe.lk = old.lk; G.foeSeen = f.pool; G.stars.foe = 0; G.leave = 0; G.show = null; me.mood = null; G.foe.show('yell', 0.8, now); later(0.8, ahead); Sound.growl(f.pool); G.cam.shake = 0.006 * f.pool; wish(); }
+		if (since > 2.7 + longer) { G.hugged = false; G.vamp = 0; beat(now); }
 	}
 	if (G.mode === 'lost') {
 		if (G.step === 0 && since > 0.7) { G.step = 1; G.show.foeFree = G.show.meFree = true; me.mood = 'giggle'; foe.mood = 'glad'; Sound.lose(); }
@@ -224,6 +252,7 @@ function update(dt) {
 	const plate = G.plate; if (plate.now !== h.lo) { plate.old = plate.now; plate.now = h.lo; plate.u = 0; } plate.u = Math.min(1, plate.u + dt / 0.3);
 	for (const l of G.flights) if (!l.done && now > l.t0 + l.d) { l.done = true; Sound.ding(l.i); l.to.vs += 1.4; const [x, y] = headOf(l.to); Bits.sparks(x, y, H * 0.14, 5, GOLD); }
 	G.flights = G.flights.filter((l) => !l.done);
+	for (const l of G.glides.filter((l) => now >= l.t0 + l.d)) { G.glides.splice(G.glides.indexOf(l), 1); l.done?.(); }
 	Bits.step(dt);
 }
 
@@ -232,7 +261,7 @@ function decide(give) {
 	if (G.mode !== 'choice') return;
 	const { me, foe, fight: f } = G, got = f.lights - f.def.mine - (f.def.mine >= 8 ? 0 : G.extra);
 	Log.keep({ time: `${Date.now()}c`, kind: 'choice', fight: f.def.id, give });
-	G.mode = 'gift'; G.at = now; G.vamp = 0; G.gave = give; me.mood = 'glad';
+	letGo(); G.mode = 'gift'; G.at = now; G.vamp = 0; G.gave = give; me.mood = 'glad';
 	if (give) {
 		fly(me, foe, COST[f.def.pool], 0.05); pop(me, 0, { frame: 'win2', hold: 0.8 });
 		later(0.62, () => { pop(foe, f.def.pool, { frame: 'win1', hold: 0.4, loud: true }); foe.mood = 'glad'; G.foeSeen = foe.size; Sound.heart(); Sound.growl(foe.size, 0.4); for (let i = 0; i < 16; i++) Bits.add({ kind: 'heart', t: -i * 0.05, x: X(0.5) + (Math.random() - 0.5) * H * 0.8, y: H * (0.45 + Math.random() * 0.4), vy: -H * 0.32, vx: (Math.random() - 0.5) * H * 0.1, r: H * 0.015, r2: H * (0.03 + Math.random() * 0.03), d: 1.2 }); });

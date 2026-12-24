@@ -138,6 +138,30 @@ if (what === 'page') { // one whole fight in real time at the sizes the concept 
 	}
 }
 
+if (what === 'hearts') { // the heart on the ladder, in game time: c with every heart and a hug, c with one missed, d, the endless fight
+	for (const [screen, size] of Object.entries({ pc: { width: 1280, height: 720 }, phone375: { width: 375, height: 281 } })) {
+		const p = await page(size); let n = 0;
+		const shot = async (name) => { await p.evaluate(() => webring.paint()); await p.screenshot({ path: path.join(out, `hearts_${screen}_${String(n++).padStart(2, '0')}_${name}.jpg`), type: 'jpeg', quality: 88 }); };
+		await p.evaluate(() => {
+			const w = webring; w.held = true;
+			w.till = (test, plan, most = 6000) => { const G = w.G; for (let i = 0; i < most && !test(G); i++) { const b = G.beat; if (plan && G.mode === 'beat' && b.open && !b.closed && b.answer === null && w.clock() > b.lastPop + 0.4) { const a = plan(b.p.final.body, G); if (a !== undefined) w.choose(a); } w.step(1 / 60); } return `${G.mode} hearts ${G.fight.hearts} loved ${G.loved}`; };
+			w.go = (s, plan) => { const t = w.clock() + s; w.till(() => w.clock() >= t, plan); };
+			w.good = (foe, G) => { const f = G.fight, r = G.beat.p.right, last = f.need() - f.theirs === 1; return last && r.includes(f.fav) ? f.fav : r.find((b) => b !== f.fav) ?? r[0] ?? foe; };
+			w.poor = (foe, G) => G.beat.p.right.find((b) => b !== G.fight.fav) ?? G.beat.p.right[0] ?? foe;
+		});
+		const start = async (i) => { await p.evaluate((i) => { webring.enter(i); webring.begin(); }, i); await p.waitForFunction(() => [...webring.Pics.all.values()].every((e) => e.ready), null, { timeout: 20000 }).catch(() => console.log('pictures late')); };
+		await start(2); await p.evaluate(() => webring.go(0.75)); await shot('c_wish_flies'); await p.evaluate(() => webring.go(0.65)); await shot('c_wish'); await p.evaluate(() => webring.go(0.9, webring.good)); await shot('c_bubble');
+		console.log(await p.evaluate(() => webring.till((G) => G.mode === 'breath', webring.good))); await shot('c_pop'); await p.evaluate(() => webring.go(0.3)); await shot('c_laughs'); await p.evaluate(() => webring.go(0.6)); await shot('c_heart_to_me'); await p.evaluate(() => webring.go(0.55)); await shot('c_heart_to_row'); await p.evaluate(() => webring.go(0.6)); await shot('c_row');
+		console.log(await p.evaluate(() => webring.till((G) => G.hug, webring.good)));
+		for (const [i, s] of [0.35, 0.22, 0.2, 0.2, 0.3, 0.9, 0.6].entries()) { await p.evaluate((s) => webring.go(s), s); await shot(`c_hug${i}`); }
+		console.log(await p.evaluate(() => webring.till((G) => G.mode === 'choice'))); await p.evaluate(() => { webring.go(0.5); webring.decide(true); webring.go(0.9); }); await shot('c_given');
+		await start(2); console.log(await p.evaluate(() => webring.till((G) => G.mode === 'breath' && G.step === 1, webring.poor))); await p.evaluate(() => webring.go(0.12)); await shot('c_missed'); await p.evaluate(() => webring.go(1.6, webring.poor)); await shot('c_after');
+		await start(3); await p.evaluate(() => webring.go(2.9, webring.good)); await shot('d'); console.log(await p.evaluate(() => webring.till((G) => G.hearts.at.length >= 2 && G.mode === 'beat' && G.beat.open, webring.good))); await shot('d_later');
+		await start(4); console.log(await p.evaluate(() => webring.till((G) => G.hug, webring.good))); await p.evaluate(() => webring.go(1.0)); await shot('e_hug'); await p.evaluate(() => webring.till((G) => !G.hug)); await p.evaluate(() => webring.go(0.12)); await shot('e_goes'); await p.evaluate(() => webring.go(2.6)); await shot('e_next');
+		await p.close(); console.log(screen, 'done');
+	}
+}
+
 if (what === 'speed') {
 	for (const [screen, size] of Object.entries(SCREENS)) for (const fight of ['d', 'e']) {
 		const t0 = Date.now(), p = await page(size, `&fight=${fight}`), shown = Date.now() - t0;
