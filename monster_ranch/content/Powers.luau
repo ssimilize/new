@@ -21,14 +21,14 @@ local List: { Power } = {
 			"Wakes every machine around",
 			"Starts the fair",
 		},
-		ring = { act = "freeze", beats = 1 }, -- it keeps the size it has
+		ring = { act = "stay", beats = 1 }, -- next beat the other one must stay as it is, and cannot hop out
 		work = "dynamo",
 	},
 	{
 		id = "updraft",
 		name = "Updraft",
 		world = { "Lifts a leaf", "Blows a path free", "Turns every mill around", "Carries the clouds away" },
-		ring = { act = "throwUp", to = 0 }, -- it comes down as a kitten
+		ring = { act = "small", size = 1, beats = 2 }, -- for two beats the other one is a kitten or a horse
 		work = "mill",
 	},
 	{
@@ -40,7 +40,7 @@ local List: { Power } = {
 			"Doubles the harvest around",
 			"Repeats the last wonder of the land",
 		},
-		ring = { act = "copy" }, -- the last power used is yours now
+		ring = { act = "copy" }, -- its last body stands there too: lost becomes a tie, a tie becomes won
 		work = "copier",
 	},
 	{
@@ -52,14 +52,14 @@ local List: { Power } = {
 			"Warms everything around",
 			"Turns night to day",
 		},
-		ring = { act = "comet", beats = 2 }, -- falls on whoever is biggest then
+		ring = { act = "comet", stars = 2 }, -- a hit counts two stars; what is too much falls on the next one that comes in
 		work = "oven",
 	},
 	{
 		id = "bubble",
 		name = "Bubble",
 		world = { "Carries a flower", "Makes a row of steps", "Floats a house", "Lifts the lake" },
-		ring = { act = "shield", hits = 1 },
+		ring = { act = "shield", beats = 1 }, -- nothing hits it in this beat
 		work = "dye",
 	},
 	{
@@ -71,7 +71,7 @@ local List: { Power } = {
 			"Lifts everybody around",
 			"The whole land is light",
 		},
-		ring = { act = "stay", beats = 1 }, -- you may stay as you are
+		ring = { act = "late", step = 1 }, -- it sees the other one first, then lands one size up or down and wins ties
 		work = "post",
 	},
 	{
@@ -83,7 +83,7 @@ local List: { Power } = {
 			"Gathers everything loose around",
 			"Gathers the land's lost things",
 		},
-		ring = { act = "gather" }, -- loose Big comes to you
+		ring = { act = "cap", beats = 1 }, -- next beat the other one cannot grow
 		work = "collector",
 	},
 	{
@@ -95,7 +95,7 @@ local List: { Power } = {
 			"Presses every plate around",
 			"Wakes what sleeps under the grass",
 		},
-		ring = { act = "cap", size = 1, beats = 1 }, -- next beat not bigger than a horse
+		ring = { act = "slam" }, -- in this beat the bigger one wins, whatever tickles
 		work = "press",
 	},
 	{
@@ -107,7 +107,7 @@ local List: { Power } = {
 			"Leads a herd",
 			"Pulls an island to the shore",
 		},
-		ring = { act = "drag" }, -- another monster of the foe comes in
+		ring = { act = "drag" }, -- not smaller than the other one: next beat another one of its team stands there, as a kitten
 		work = "fetch",
 	},
 	{
@@ -119,7 +119,7 @@ local List: { Power } = {
 			"Rain on everything around",
 			"Weather for the whole land",
 		},
-		ring = { act = "longBeat", times = 2 },
+		ring = { act = "look" }, -- it hears whether a kitten is in the cloud before it chooses
 		work = "rain",
 	},
 	{
@@ -131,7 +131,7 @@ local List: { Power } = {
 			"Fills the garden",
 			"Spring in the whole land",
 		},
-		ring = { act = "heal", stars = 1 },
+		ring = { act = "heal", stars = 1 }, -- as a kitten or a horse: a star falls off
 		work = "garden",
 	},
 	{
@@ -143,7 +143,7 @@ local List: { Power } = {
 			"Calls everybody around",
 			"Every Hill of the land hums",
 		},
-		ring = { act = "again" }, -- your last hit once more
+		ring = { act = "echo" }, -- its body stays in the ring and hits the first one that comes as large, or that it beats
 		work = "tower",
 	},
 }

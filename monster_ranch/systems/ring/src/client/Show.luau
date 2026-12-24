@@ -225,6 +225,9 @@ function Show:Row(row)
 			})
 		end
 		plan.at, plan.ends = row.at, row.ends
+		if plan.yawns == nil then
+			plan.yawns = row.foe.yawns
+		end
 		if row.foe.turn == row.beat then
 			if plan.turned and plan.foe ~= row.foe.body then
 				plan.again = true -- that was a feint
@@ -909,6 +912,15 @@ function Show:Step(dt: number, now: number): any
 		self.t += dt
 	end
 	if self.phase == "wait" and plan then
+		if plan.yawns and not plan.turned then
+			plan.yawns = false
+			self.it:Act("yawn", 0.8)
+			self.stand.stage.Sound:Voice(
+				self.it.line,
+				"yawn",
+				{ body = self.its, stuff = self.it.stuff, at = self.it.home }
+			)
+		end
 		if not plan.turned and plan.foe and now >= plan.at then
 			plan.turned = true
 			if plan.foeAct and plan.foeAct > 0 and plan.foeAct ~= self.foeAct then

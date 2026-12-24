@@ -171,6 +171,43 @@ return function(t)
 			expect(used).toBe(glowed + 1)
 		end)
 
+		it("a moon one yawns before it becomes a kitten, and only then", function()
+			local m = Meadow.new()
+			local p = m:Join(nil, 8)
+			local yawned, kittens = 0, 0
+			for n = 1, 12 do
+				local id = challenge(m, p, m:Wild({ size = 2, line = "twinklet", stuff = "moon" }))
+				local seen, was = {}, 2
+				for _ = 1, 60 do
+					local row = m:Row(p)
+					if not row or row.over then
+						break
+					end
+					if row.foe.turn ~= row.beat then
+						seen[row.beat] = row.foe.yawns
+					elseif seen[row.beat] ~= nil then
+						local kitten = row.foe.body == 0 and was > 0
+						expect(seen[row.beat]).toBe(kitten)
+						kittens += if kitten then 1 else 0
+						yawned += if seen[row.beat] then 1 else 0
+						was, seen[row.beat] = row.foe.body, nil
+						m.h:Invoke(
+							p,
+							"Ring.Answer",
+							{ fight = id, beat = row.beat, size = m:Wrong(p), off = 0 }
+						)
+					end
+					m.h:Advance(0.1)
+				end
+				if m:Row(p) and not m:Row(p).over then
+					m.h:Invoke(p, "Ring.Flee", { fight = id })
+				end
+				m.h:Advance(5)
+			end
+			expect(yawned > 2).toBe(true)
+			expect(yawned).toBe(kittens)
+		end)
+
 		it("an old hill of the last lands feints, and is honest at the clash", function()
 			local function feints(x: number, z: number): (number, number)
 				local m = Meadow.new()

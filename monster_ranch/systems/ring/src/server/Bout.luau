@@ -52,6 +52,7 @@ function Bout.new(hooks, options)
 		tells = foe.tells,
 		more = foe.more or 0,
 		glows = false,
+		yawns = false, -- a dreamer: it will be a kitten in this beat, and shows that it is getting sleepy
 		patient = options.patient == true,
 		asleep = 0, -- beats in which nobody has answered
 		draw = false,
@@ -139,6 +140,7 @@ function Bout:_open(show: number)
 		)
 	if not self.foeUser then
 		self:_choose()
+		self.yawns = not self.hidden and self.brain == "dreamer" and self.go.body == 0 and self.foe.last ~= 0
 		for _, member in self.members do
 			if member.side.see and not self.hidden then -- it has slipped on paint: everybody sees at once what it becomes
 				self.at = math.min(self.at, from + 0.2)

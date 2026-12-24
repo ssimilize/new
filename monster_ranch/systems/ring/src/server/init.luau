@@ -7,9 +7,10 @@
 
 	Global    fights = { [f<n>] = { id, kind, x, z, beat, at, ends, over = false | "won" | "lost" | "draw" | "left", patient, hidden,
 	                     foe = { key, line, stuff, coat, name, body, turn, max, stars, need, brain, user = false | user id },
-	                     sides = { [u<id>] = { user, key, line, stuff, coat, body, stars, charge, may, can, answered, team = { row }, act } } } }
-	          at = the foe changes, ends = the clash, foe.turn = the beat its body is for. A hidden choice is in none of them.
-	          stay = what she is if she says nothing. may = the bodies she may take now, can = those her power goes with (0: not now), both as sets: bit 0 kitten to bit 3 hill
+	                     sides = { [u<id>] = { user, key, line, stuff, coat, body, stars, charge, may, can, answered, act, stands, team = { row } } } } }
+	          at = the foe changes, ends = the clash, foe.turn = the beat its body is for; foe.glows, use: its trick comes
+	          next beat, in this one; foe.yawns: a dreamer, it is about to be a kitten. A hidden choice is in none of them.
+	          stay = what she is if she says nothing. stands = who of hers stands there (0 = nobody), act = who answers. may = the bodies she may take now, can = those her power goes with (0: not now), both as sets: bit 0 kitten to bit 3 hill
 	          asks = { [u<id>] = { user, cup, till } }        a friend wants to fight her
 
 	Hears     nothing. Whoever starts a fight hears Ring.Over.
@@ -95,6 +96,7 @@ local function show(fight: any)
 	end
 	foe.max, foe.stars, foe.need = side.most, if at then at.stars else side.need, side.need
 	foe.glows = bout.glows
+	foe.yawns = bout.yawns and bout.phase == "open"
 	if not bout.foeUser then
 		local open_ = bout.turned and not bout.hidden and bout.phase == "open" and bout.go
 		local index = if open_ then bout.go.monster else math.max(1, Rules.next(side))
@@ -561,6 +563,7 @@ local function open(foe: any, side: any, at: any, how: any): string
 			act = 1,
 			use = false,
 			glows = false,
+			yawns = false,
 			team = shown,
 		},
 		sides = {},
