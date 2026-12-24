@@ -450,6 +450,15 @@ Client   Drops(thing | place | fn, kind, wide?) -> stop: nine drops in the grass
 ```
 Words: every kind of `tasks` by its id (done); asked for: ring, hill, chain, bath, work, nest, leap, folk. Only servers can take. Budget 0.2 MB, 60 instances.
 
+### caps: every sunrise wakes somebody (new, 20:30Z; a helper of the lead builds it)
+Rules `NUMBERS.md` 21.1; rows `content/Firsts.luau` (order, what proves it, what she needs). A new row is content, never code here.
+- **P** `woken = { [id] = own day }` done, its cap hangs on her line · `been = { [id] = true }` its cap has hung over the land, or she came to it · `up = { id, land, x, z } | nil` the one that hangs now · `sun`, `day` the sunrise and the real day of the last one
+- **API** `Caps:Awake(player, kind) -> boolean` false: this kind of play sleeps for her (only rows with `sleeps`; everything else is always awake) · `Caps:Wake(player, kind) -> boolean` stamped awake by a house, or she joins a game somebody else is playing; the next sunrise then brings none · `Caps:Up(player) -> { id, land, x, z } | nil` · `Caps:Register(id, fn(player, land | nil) -> { x, z } | nil)` where it is just now (kinds of tasks need none; without a place the row is skipped)
+- **T** `Rose` player { id, land, x, z } · `Woke` player { id, n }: done for the first time, n = how many now
+- **When** the first one two minutes after her house stands; then one at every sunrise (`Firsts.sun`) at which none hangs, and one at once when she leaves her ranch on a new real day. She comes within 40 studs: it is awake (`been`), the cap comes down, the next sunrise brings the next one, whether she plays it or not. The topic of the row says it was done (`woken`), also when no cap ever hung there.
+- **Client** the cap flies up out of its place with a comet's tail and hangs there like a kite on a thread: from any distance at least 28 pixels, never through the ground, gone when she is there. `client/Cap.luau`: `Cap.new(row) -> model` for whoever puts one on a sleeper's head (tasks) or on a line.
+- **Tests** a day of sunrises without playing brings one cap; a quarter of an hour a day brings one a day; what was done before never hangs; a land that is folded or a place that is gone never holds a cap; leaving and coming back keeps the one that hangs.
+
 ### folk: people with teams, and what friends do for each other
 Depends on ring, big, friends, land, mount, bag, story, home. Muchlings with sacks, champions, cups 3 and 8, swaps and gifts.
 ```
@@ -629,6 +638,19 @@ Startup order follows from the dependencies: big, bag | land, friends | mount | 
 | dreams | three floors from three sleepers | mount (`Put`), hold (`Offer`), big |
 
 ## 6b. Changes since the lanes started (newest first; lane named = please build it)
+- 20:30Z **after eight fresh readers** (`NUMBERS.md` 21; the number behind each line). Whoever is named builds it after what is red in his own system, smallest first.
+  - **body** 9: `Big` lets every friend be every body; what `Friends:Holds` does not carry yet sinks back after 12 s (topic `Big.Dizzy` player { key, left } at the start, so that the face and the ladder can show it), hold for good from 3 / 8 / 20 memories. 13: two leads that touch noses: `Big:Lend` one light for 90 s to both, once a day of the land for each pair, two at most. 2: aurora: everybody jumps twice as high and far (`Mount`); frost: water carries whoever is not a hill.
+  - **ring** 9: every body the lights allow, no `holds` any more. 15: `Join` only for friends of Roblox or while the owner holds up the paw (`ring.Help` {} from the owner; G `fights[id].help`); a helper's star never pops, it stops one short; the heart asks only the owner. Not in a first fight, not in one of the story. 2: laws under a weather, one table `Laws` shared with the cups: behind gets a light (golden), hidden until the clash (shadow), powers after one beat (thunder), two lights more (comet), a tie counts for both (candy), the hit one keeps its body (frost), the last body stays for a beat (prism).
+  - **wild** 4: guests: nine families of Foil Fair, Film City and Moon, the k-th due on her own day 2(k-1) (`content/Calendar`: `Calendar.due(line, own) -> days left | nil`); not due = a lump under a blanket for her, `Ring:Start` refuses. The other places are filled by families of the open lands that visit each other. 10: one name (`names[1]`), Pitterpat and Hushling in `content/Lines`. 2: shadow: who only comes at night is out while it rains shadow; candy: every treat is a favourite.
+  - **folk** 3: after a win at a fire the next team sits down at once: `Folk:Row(player)`, save `row = { now, best }`, topic `Row` player { n, best }; each third one a band stronger; stars and jar only the first of a real day. The scarf is `best` hands long (hero and wear draw it). 17: one asking at a time, ten minutes of quiet after a no. 14: Baron Most: hat, slippers, nose, each far too large in its land.
+  - **games** 1: the ten kinds that sleep (`Caps:Awake / Wake`), with a nightcap on, no mark, out of `Watch`, `Hint` and the offers. 6: three flags for each place with a clock or a score: `P.flags[place] = 1..3`, G for who is near. 12: `zip` in Plush, `mould` in Jelly, each two bodies at once. 29: a place pays once a day of the land.
+  - **start** 5: three marks (now, today, this week); `Pull` gets `cap` behind hill and cloud. 7: with borrowed Big the light points at the nearest thing that wants that body. 11: the sentence of the game by minute six. DAY2 changed: he walks before step 3.
+  - **home** 22: `Rules.cost` = the whole sum of the row spread over the open kinds. 23: eight lamps on his collar, `Rises` at the next `Hills.Up`, step 3 after the walk. 24: the sign shows what a step brings. 28: a workplace has its own flat price. 19: the gate with three pictures; a tap on a guest walks him out. 27: what does not fit goes to `Land:Stitch`.
+  - **land** 15 of section 20 and 27: `Land:Stitch(player, n, why)`, the hem, on the shelf for all servers. 2: golden: crumbs count three times and every size sees them.
+  - **hills** 16: only who held an itch or pulled in the last 20 s counts. 23: `Up` is what the home waits for. A minute before the gong the skyline pricks its ears.
+  - **tools** 2: thunder: every trick out in the world one body larger; comet: `Big:Lend` two lights to everybody in the land; the picture of the law on the page of the weather.
+  - **hero, hud** 18: the wheel of eight feelings are the eight signs, the paw is *help!*, hide works in both directions (`Hud:Hidden(player, other)`, everybody who shows, asks or lets in asks it), blocked in Roblox = hidden. 17: who may ask me, in the settings.
+  - **everybody** 27: nothing is ever thrown away; 21: what a whole server builds counts on `ctx.Services.Shelf`.
 
 - 16:50Z **home and building** (`HOME.md`, chosen by the owner as what comes right after the first evening; nobody drops a piece of the first evening for it). New blocks
   above: `chain` (tools), `night` (dreams), `walk` (hills), `village` (folk); `work` counts in works, not in units an hour (games); `home` gives the doors all of them need

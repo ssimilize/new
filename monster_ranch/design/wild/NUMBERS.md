@@ -250,3 +250,70 @@ What it found (`SIM.md`): the regular player has no three empty days in a row up
 14. **The press takes what is left over.** `work/press` also presses stones that are not asked for anywhere, against stars: the first ten a day 150 each, the next ten 300, the next ten 600. It does so only while the purse holds the whole price of the home's next step *and* its own; otherwise it lays its hand on the purse and points at the giant's sign. (Whoever pressed without looking would get his seventh step after 17.5 hours instead of 12.)
 15. **The hem.** The next land lies folded as a cloud at the border, and its hem is open. A finger drawn along it sews stitches in one's own colour of thread: 500 stars each, at most forty a day, from home step 6 on, and like the press only with stars the next step does not need. It opens nothing earlier and gives nothing but this: everybody sees the hem grow, and on the Saturday the land unfolds every stitch pops as a light in its own colour. After the last land it is the hem of the season's new piece. This is where the stars of those go who have finished their home, and the one thing the whole server sews at together.
 16. **A finished home after about 78 hours is enough,** whatever day that is; no price is there to stretch it.
+
+## 21. Decided after eight fresh readers played it on paper (20:20Z)
+
+Who: somebody new in minutes 10 to 20, somebody at hour 2, at hour 3, at hour 10, on day 30; one who looked for what is copied, one for other people, one who followed every star. 84 findings (`design/fathom/trials/*.json`). Most of them end at the same place: **until hour 4.5 something new comes all the time; between hour 5 and the next land (day 21) hardly anything does.** What is missing there is mostly built. It opened all at once in minute 13, and nobody ever introduced it. Where this section says something else than an earlier one, this one counts.
+
+**A. Never run out**
+
+1. **Every sunrise wakes somebody** (new system `caps`; rows in `content/Firsts.luau`). Since the Baron took the Big, half the world has been asleep: the geese that wanted to cross, the dog one races around, the snail with its scales. Each sleeper wears a nightcap. **At every sunrise (a day of the land is 24 minutes) one cap flies up and hangs over its place like a kite,** seen from anywhere, and who lies under it wakes when she comes. One at a time; it waits as long as it likes. On a new real day the first one flies as soon as she leaves her ranch, so a quarter of an hour a day still meets one every day.
+   - *Nothing is locked, it sleeps.* Whoever cannot wait stands beside a sleeper as a house and stamps, and it wakes **instead of** the one of the next sunrise. Where somebody else is playing already she joins in, and it is awake for her as well. What she has done before its sunrise counts at once and costs none.
+   - Everybody she has woken leaves the cap on the washing line at home, each with its own pattern; any monster can wear it.
+   - Forty in the first release: about sixteen hours, or forty days with a quarter of an hour. Every update hangs up new ones. The order changes land, length and mood each time.
+2. **A weather is a law** (clouds, sky; the picture stands on its page in the book). For the four minutes one thing in this land is different for everybody, so from now on one asks *which weather do I need?* A weather whose law is not built yet only paints.
+
+   | Weather | In the land | In a ring under it |
+   |---|---|---|
+   | golden | crumbs are as big as apples, every size sees them, each counts three times | who is behind gets a light |
+   | shadow | it is night at noon: who only comes at night comes out | bodies stay hidden until the clash |
+   | aurora | everything weighs half: twice as high, twice as far | |
+   | thunder | every trick out in the world is one body larger | powers are ready after one beat |
+   | comet | the sky gives: everybody in this land has two lights more | the same two lights |
+   | candy | every treat is a favourite treat: a heart | a tie counts for both |
+   | frost | water carries whoever is not a hill, and one slides | who was hit keeps its body for the next beat |
+   | ember | warm air stands over every chimney, lamp and steam hole and lifts a kitten up to the roofs, a horse half as high | |
+   | rainbow | every water is a bath in another stuff | |
+   | prism | the body she has just left stays beside her for ten seconds, made of glass, and counts: on plates, as a bridge, in a gate | her last body stands beside her for a beat |
+
+   Order of building: the first six, then frost, ember, rainbow, prism. The rings' laws are at the same time seven of the twelve turned rules of the cups (`CALENDAR.md` 3).
+3. **From fire to fire** (camps). After a win the team packs up and waves, the fire crackles, and **the next team sits down at it at once,** a little stronger every third time: real teams of real players from the shelf, made-up ones when it is empty. On and on until she loses or gets up. Stars and jar only for the first of a real day, as before. What grows is the row: **her longest row is the length of her scarf,** one hand for each fire up to fifty, and everybody sees it fly behind her.
+4. **Somebody under a blanket** (guests; replaces "all eighteen at any time" in 16.2 and 17.2). Painted Forest, Fluff Peaks and Clay Canyon keep their families to themselves, so each of these lands brings four faces nobody has seen. From Foil Fair, Film City and the Moon nine families creep out early, **one every second day of her own days:** day 1, 3, 5 ... 17. Who is not due yet lies beside the way under a blanket of cloud wool, two feet look out, and it has as many knots as days are left. Poke it, and it giggles.
+5. **Three marks, always the same three.** *Now:* the light on her shoulder flies to it. *Today:* the cap over the land. *This week:* the folded land with her stitches, and the blanket with the fewest knots. Nothing else is ever marked.
+6. **Three flags.** Every place with a clock or a score (race, dash, sumo, herd, seek, copy, scales, trail) has a line with three flags: done; well done; without one bump. They stay where they were won and fly for her. No more stars for them. A friend who is quicker hangs a flag in her colour beside it.
+7. **What the big one is wanted for.** While she holds borrowed Big, the light on her shoulder points at the nearest thing that needs exactly that body. So "keep it or give it back" is a question again.
+8. **After day 42** the second hour belongs to other people's homes: at a neighbour's bell she stands with her own six lights (`home/NIGHT.md`), each home she has never defended is new, and a picture of that night hangs on both walls. The Great Cup comes back every sixth week in another ring; a belt carries the picture of the rule it was won under. The twelve rules are those of `CALENDAR.md` 3 and no others.
+
+**B. Size decides, nothing else**
+
+9. **Lights alone decide** (replaces the gate in 2 and `content/Big.holds`). Every friend can be every body from the first minute. What it has *lived* decides how long it can hold it: with fewer than 3, 8, 20 memories as a horse, house, hill it gets dizzy after twelve seconds, wobbles, hiccups, and the light is back in her hand. In the ring there is no limit at all. So everybody sees her new friend as a house for a moment, and wants to keep it.
+10. **One name for all four sizes,** the first one. Petalhop and Bloomhare are the budling, large. The other names leave the screen. Drizzlet is called **Pitterpat** and Boolet **Hushling** (ids stay; both were too close to somebody else's).
+11. **The sentence of the game by minute six:** with the first new friend at her side she pours all three lights into it, and Big Mama, who was a house a second ago, lands as a kitten on *its* head. The camera waits two seconds. (`start`)
+12. **Who is big? A place asks it.** In each land one thing in the wrong size needs two bodies at the same time: that is the third one in Plush (somebody small in the zip, somebody strong on its tongue) and in Jelly (a house and a horse keep the mould level).
+13. **Two are bigger than one.** When the monsters of two players touch noses, both have one light more for 90 seconds; each pair once a day of the land, two such lights at most. Riders of the village do it too, so an empty server has it as well.
+14. **Baron Most wears what he took.** In each land another part of him is far too large: the hat in Toon, the slippers in Plush, the nose in Jelly. It shrinks when his problem there is put right.
+
+**C. Other people**
+
+15. **Into my fight** come my Roblox friends by walking up. Everybody else stands at the rope and cheers, until I hold up the paw (*help!*, one of the eight signs); then all may come. What helpers do never pops a body: they bring it down to its last star, the pop is the owner's, and so is the heart. Not in a first fight, not in one of the story.
+16. **A Hill counts who is there:** one body for each four players *who held an itch or pulled in the last twenty seconds*, and less at once when somebody leaves. Never the others on the server.
+17. **Asking** (duel, swap): one question on the screen at a time; waved off or not answered, that person cannot ask again for ten minutes; none during the first evening, a film, a night, a dream or while the hammer is out. A switch in the settings: everybody, friends, nobody.
+18. **The eight signs** are the hero's wheel of eight feelings. *Hide* on that wheel works in both directions: no signs, asks, joining, boarding, gate. Reporting is the menu of Roblox, we build none. Whoever is blocked there is hidden here.
+19. **The gate** has three pictures: everybody, friends, nobody. While the hammer is out or a night runs, toys do nothing for guests. A tap on a guest walks her to the gate.
+20. **Two friends who come together** get ranches side by side and a lantern over each other's head, on the map too, from the first minute.
+21. **What a whole server builds is built by all servers:** plans, hem and great patch count on the shelf (`ctx.Services.Shelf`), her own part is in her save.
+
+**D. Home, stuffs, stars**
+
+22. **A step costs the whole sum of its row,** spread over the kinds of the lands that are open: 20, 60, 120, 200, 325, 480, 700, 1,000, 1,530 units (4,435). The game took only the open kinds' share. No stones to carry: he takes the units, and what lies there afterwards *is* a pile of stones.
+23. **He gets up at the next Hill after the home has eight lights.** The eight are lamps on his collar, dark ones and burning ones, so one can count. No other waiting time. First the walk, then step 3; step 4 is a day's play later.
+24. **Every step brings something to look at,** drawn on the giant's sign before she pays: 3 the bell and a light of his own, 4 rooms, 5 the first shop moves in, 6 the hem, 7 a light and the letterbox, 8 the flag for the parade, 9 a light, 10 a little one on his back.
+25. **A finished work is taken whenever she comes by,** and the place begins again. Only the dark shape against the sunrise belongs to the first homecoming of a real day.
+26. **An egg:** one rides on her back, one sees which. When it is warm it knocks; a tap opens it where she wants it to hatch. A full nest lays none.
+27. **Too much is a stitch.** What does not fit any more (treats, eggs, dew, jars) flies as a light to the folded land and becomes one stitch in her colour. Nothing is ever thrown away.
+28. **One price for a stone at the press:** 300 stars, thirty a day (replaces 150, 300, 600). Workplaces have their own price each, not one that grows. Visitors give things, not stars.
+29. **One table of pay:** what the evening bot measures goes into `economy.json`, and the texts follow. A place pays once a day of the land; what was not used is not saved up.
+
+**E. Not now:** the giant who goes to the stars and comes back (parked).
+
+**F. What the simulation asks from now on:** a second measure, *the first time of a kind* (no levels, no counters, no daily rows): one every 45 minutes until hour 12, for all three players; the table of the regular one goes on to hour 12; guests cost their own meetings; one run of 130 days with what is left over at the end.

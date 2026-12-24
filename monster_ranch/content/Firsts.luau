@@ -1,0 +1,514 @@
+--!strict
+--[[
+	Firsts: whom the sunrise wakes, in this order (design/wild/NUMBERS.md 21.1). Half the world has been asleep since the Baron took the Big, and each
+	sleeper wears a nightcap. At every sunrise one cap flies up and hangs over its place like a kite: somebody she has never met is awake. A new thing to do is
+	a row here; systems/caps does the rest.
+
+	  id      what it is called in the save. For the kinds of play of tasks it is the kind
+	  name    English, the key of the texts; stands under its cap in the book
+	  when    the topic that says it was done, `with` = fields of its payload that have to be so
+	  land    where its cap prefers to hang; nil, or that land is folded: wherever there is one, the nearest first
+	  sleeps  it cannot be played before it has woken (kinds of tasks only). Everything else is awake all the time, the cap only shows it
+	  need    what she has to have: { pool = own lights, friends = n, step = of her home, hearts = most in one land }
+	  opens   a row of content/Opening that has to be open for her
+	  others  there have to be other players for it
+	  built   false: nobody has built it yet, no cap flies
+	  cap     { cloth, trim, pattern } of the cap that hangs on her washing line afterwards
+
+	  Firsts.next(state) -> row | nil       state = { done = { [id] }, been = { [id] }, pool, friends, step, hearts, open = fn(id) -> boolean,
+	                                        there = fn(row) -> boolean, others = boolean }. been = its cap has hung already. there = does its place exist just now
+	  Firsts.lacks(row, state) -> nil | "built" | "done" | "need" | "opens" | "others" | "there"
+	  Firsts.sun(unix) -> n                 how many sunrises there have been: whoever remembers the number knows whether a new one has come
+	  Firsts.kinds() -> { [kind] = row }    the kinds of tasks that sleep
+]]
+
+local Lands = require(script.Parent.Lands)
+
+export type Row = {
+	id: string,
+	name: string,
+	when: string,
+	with: { [string]: any }?,
+	land: string?,
+	sleeps: boolean?,
+	need: { [string]: number }?,
+	opens: string?,
+	others: boolean?,
+	built: boolean,
+	cap: { any },
+}
+
+local Firsts = {}
+
+Firsts.SUNRISE = 6 -- o'clock in the lands
+Firsts.AFTER_HOUSE = 120 -- seconds after her house stands the very first cap flies (minute 13 of the first evening)
+Firsts.STAMP = 2 -- whoever stands beside a sleeper as a house wakes it, instead of the one of the next sunrise
+
+local List: { Row } = {
+	-- Toon first: near her ranch, one hand is enough.
+	{
+		id = "race",
+		name = "The dog one races around",
+		when = "Tasks.Done",
+		with = { kind = "race" },
+		land = "toon",
+		sleeps = true,
+		built = true,
+		cap = { 0xE8483F, 0xFFF3DC, "stripes" },
+	},
+	{
+		id = "herd",
+		name = "The geese who want to cross",
+		when = "Tasks.Done",
+		with = { kind = "herd" },
+		land = "toon",
+		sleeps = true,
+		need = { pool = 3 },
+		built = true,
+		cap = { 0x3FA7E8, 0xFFFFFF, "waves" },
+	},
+	{
+		id = "stalk",
+		name = "Who lives on top of the beanstalk",
+		when = "Toon.Climbed",
+		land = "toon",
+		built = true,
+		cap = { 0x5DBB3F, 0xF9E45B, "leaves" },
+	},
+	-- Over the borders: each land with the one thing only it can do.
+	{
+		id = "seesaw",
+		name = "The plank between two lands",
+		when = "Leap.Landed",
+		need = { pool = 3 },
+		built = true,
+		cap = { 0xF28C28, 0x6B3FA0, "arrows" },
+	},
+	{
+		id = "cord",
+		name = "The cord in the grass",
+		when = "Plush.Pulled",
+		land = "plush",
+		built = true,
+		cap = { 0xF2A7C3, 0xB5495B, "stitches" },
+	},
+	{
+		id = "pearls",
+		name = "Sixteen pearls under the bell",
+		when = "Jelly.Bubble",
+		land = "jelly",
+		built = true,
+		cap = { 0x7CE0D3, 0xFFFFFF, "bubbles" },
+	},
+	{
+		id = "trail",
+		name = "The prints that lead nowhere",
+		when = "Tasks.Done",
+		with = { kind = "trail" },
+		land = "toon",
+		sleeps = true,
+		built = true,
+		cap = { 0xC58B4A, 0x4B2E1A, "paws" },
+	},
+	{
+		id = "camp",
+		name = "A stranger's fire",
+		when = "Folk.Camp",
+		need = { friends = 2 },
+		built = true,
+		cap = { 0x8E2F2F, 0xFFB347, "flames" },
+	},
+	{
+		id = "bath",
+		name = "The bath that changes her",
+		when = "Mount.Dipped",
+		built = true,
+		cap = { 0x4FC3F7, 0xF8BBD0, "drops" },
+	},
+	{
+		id = "sumo",
+		name = "The buttered pancake",
+		when = "Tasks.Done",
+		with = { kind = "sumo" },
+		land = "jelly",
+		sleeps = true,
+		need = { pool = 3 },
+		built = true,
+		cap = { 0xF6C453, 0xA0522D, "rings" },
+	},
+	{
+		id = "duet",
+		name = "Two tricks at once",
+		when = "Powers.Met",
+		need = { friends = 2 },
+		built = true,
+		cap = { 0x7E57C2, 0xFFEB3B, "bolts" },
+	},
+	{
+		id = "hide",
+		name = "Somebody small wants to be found",
+		when = "Plush.Sought",
+		land = "plush",
+		built = true,
+		cap = { 0xD7B899, 0x8D5A97, "buttons" },
+	},
+	{
+		id = "pair",
+		name = "Two who like each other",
+		when = "Nests.Laid",
+		with = { way = "nest" },
+		need = { friends = 3 },
+		built = true,
+		cap = { 0xFFD1DC, 0xE75480, "hearts" },
+	},
+	{
+		id = "hiccups",
+		name = "Somebody has the hiccups",
+		when = "Jelly.Cured",
+		land = "jelly",
+		need = { pool = 3 },
+		built = true,
+		cap = { 0xFF8A65, 0x26A69A, "zigzag" },
+	},
+	{
+		id = "bedtime",
+		name = "Who sleeps in the middle of the road",
+		when = "Tasks.Done",
+		with = { kind = "bedtime" },
+		land = "toon",
+		sleeps = true,
+		need = { pool = 3 },
+		built = true,
+		cap = { 0x27408B, 0xFFF6B0, "moons" },
+	},
+	{
+		id = "wish",
+		name = "Somebody at the fence",
+		when = "Village.Fitted",
+		need = { step = 2 },
+		built = true,
+		cap = { 0x9CCC65, 0xFFFFFF, "checks" },
+	},
+	{
+		id = "dash",
+		name = "The sack that runs away",
+		when = "Tasks.Done",
+		with = { kind = "dash" },
+		land = "jelly",
+		sleeps = true,
+		built = true,
+		cap = { 0x5D4037, 0xFFCC80, "patches" },
+	},
+	{
+		id = "lining",
+		name = "Behind the lining",
+		when = "Plush.Lining",
+		land = "plush",
+		built = true,
+		cap = { 0xB71C5C, 0xF8E1EC, "quilt" },
+	},
+	{
+		id = "wonder",
+		name = "The wonder of the day",
+		when = "Hills.WonderSeen",
+		built = true,
+		cap = { 0x1A237E, 0xFFFFFF, "stars" },
+	},
+	{
+		id = "tug",
+		name = "The sheep at the other end of the rope",
+		when = "Plush.Tug",
+		land = "plush",
+		need = { pool = 3 },
+		built = true,
+		cap = { 0xCDDC39, 0x795548, "ropes" },
+	},
+	{
+		id = "seek",
+		name = "One of these is not a sweet",
+		when = "Tasks.Done",
+		with = { kind = "seek" },
+		land = "jelly",
+		sleeps = true,
+		built = true,
+		cap = { 0xFF4081, 0xFFFFFF, "swirl" },
+	},
+	{
+		id = "row",
+		name = "The row that runs through the whole yard",
+		when = "Chain.Ran",
+		with = { laugh = true },
+		need = { step = 3 },
+		built = true,
+		cap = { 0xD84315, 0xFFE0B2, "bricks" },
+	},
+	{
+		id = "rival",
+		name = "Somebody who plays like you",
+		when = "Folk.Beaten",
+		with = { kind = "rival" },
+		need = { friends = 3 },
+		built = true,
+		cap = { 0x212121, 0xF44336, "diamonds" },
+	},
+	{
+		id = "float",
+		name = "The balloon post",
+		when = "Toon.Floated",
+		land = "toon",
+		built = true,
+		cap = { 0xFFF59D, 0xEF5350, "balloons" },
+	},
+	{
+		id = "pond",
+		name = "The ground that remembers feet",
+		when = "Tasks.Done",
+		with = { kind = "pond" },
+		land = "plush",
+		sleeps = true,
+		need = { pool = 3 },
+		built = true,
+		cap = { 0x80CBC4, 0x00695C, "prints" },
+	},
+	{
+		id = "stowaway",
+		name = "Who travels in her fur",
+		when = "Stowaway.Found",
+		built = true,
+		cap = { 0xFFE082, 0x6D4C41, "eyes" },
+	},
+	{
+		id = "bubble",
+		name = "The snore one can ride",
+		when = "Tasks.Done",
+		with = { kind = "bubble" },
+		land = "jelly",
+		sleeps = true,
+		built = true,
+		cap = { 0xB3E5FC, 0x9575CD, "clouds" },
+	},
+	{
+		id = "carried",
+		name = "The bear who hugs whoever sits still",
+		when = "Plush.Carried",
+		with = { by = "bear" },
+		land = "plush",
+		built = true,
+		cap = { 0xA1887F, 0xEFEBE9, "ears" },
+	},
+	{
+		id = "dusk",
+		name = "The giant who wants to play",
+		when = "Dusk.Gone",
+		need = { pool = 3 },
+		built = true,
+		cap = { 0xFFB74D, 0x8E24AA, "crowns" },
+	},
+	{
+		id = "bell",
+		name = "The bell nobody reaches",
+		when = "Tasks.Done",
+		with = { kind = "bell" },
+		land = "plush",
+		sleeps = true,
+		need = { pool = 3 },
+		built = true,
+		cap = { 0xFFD54F, 0xC62828, "bells" },
+	},
+	{
+		id = "wash",
+		name = "The washing machine with room for one",
+		when = "Plush.Washed",
+		land = "plush",
+		built = true,
+		cap = { 0xE1F5FE, 0x29B6F6, "pegs" },
+	},
+	{
+		id = "shot",
+		name = "The hat cannon",
+		when = "Toon.Shot",
+		land = "toon",
+		built = true,
+		cap = { 0x43A047, 0xFFFFFF, "dots" },
+	},
+	{
+		id = "toe",
+		name = "The toe under the quilt",
+		when = "Plush.Kicked",
+		land = "plush",
+		built = true,
+		cap = { 0xF3C9A5, 0x5C6BC0, "toes" },
+	},
+	{
+		id = "dents",
+		name = "Four dents, four bodies",
+		when = "Toon.Dents",
+		land = "toon",
+		need = { pool = 4, friends = 3 },
+		built = true,
+		cap = { 0x8D6E63, 0xDCEDC8, "steps" },
+	},
+	{
+		id = "hollow",
+		name = "What lies inside a Hill",
+		when = "Hills.Over",
+		built = true,
+		cap = { 0x33691E, 0xF0F4C3, "hills" },
+	},
+	{
+		id = "cloud",
+		name = "The cloud that is thirsty",
+		when = "Clouds.Made",
+		need = { pool = 8 },
+		built = true,
+		cap = { 0xFFFFFF, 0x4DD0E1, "rain" },
+	},
+	-- With other people: only while somebody is there.
+	{
+		id = "visit",
+		name = "Somebody else's hill",
+		when = "Home.Visited",
+		others = true,
+		built = true,
+		cap = { 0xAED581, 0xEF5350, "houses" },
+	},
+	{
+		id = "party",
+		name = "A cake as large as a house",
+		when = "Work.Partied",
+		others = true,
+		built = true,
+		cap = { 0xF48FB1, 0xFFF176, "candles" },
+	},
+	{
+		id = "swap",
+		name = "One of mine, one of yours",
+		when = "Folk.Swapped",
+		others = true,
+		need = { friends = 4 },
+		built = true,
+		cap = { 0x26C6DA, 0xFFA726, "halves" },
+	},
+	-- What the calendar brings: the row waits until it is open for her.
+	{
+		id = "night",
+		name = "The dinner bell",
+		when = "Night.Won",
+		opens = "night",
+		need = { step = 3 },
+		built = true,
+		cap = { 0x311B92, 0xFFCA28, "spoons" },
+	},
+	{
+		id = "dream",
+		name = "What she dreams of",
+		when = "Dreams.Woke",
+		opens = "dreams",
+		built = true,
+		cap = { 0x9FA8DA, 0xF3E5F5, "sheep" },
+	},
+	{
+		id = "cup",
+		name = "A ring of lanterns",
+		when = "Folk.Cup",
+		opens = "small_cup",
+		need = { friends = 3 },
+		built = true,
+		cap = { 0xC62828, 0xFFD700, "lanterns" },
+	},
+	-- Not built yet; whoever builds it turns it on (NUMBERS.md 21).
+	{
+		id = "zip",
+		name = "The zip that needs two",
+		when = "Tasks.Done",
+		with = { kind = "zip" },
+		land = "plush",
+		need = { pool = 4, friends = 2 },
+		built = false,
+		cap = { 0x6A1B9A, 0xCFD8DC, "zips" },
+	},
+	{
+		id = "mould",
+		name = "The mould that must stay level",
+		when = "Tasks.Done",
+		with = { kind = "mould" },
+		land = "jelly",
+		need = { pool = 4, friends = 2 },
+		built = false,
+		cap = { 0xEC407A, 0x80DEEA, "wobbles" },
+	},
+	{
+		id = "fires",
+		name = "From fire to fire",
+		when = "Folk.Row",
+		need = { friends = 3 },
+		built = false,
+		cap = { 0xBF360C, 0xFFF3E0, "sparks" },
+	},
+	{
+		id = "law",
+		name = "A weather that is good for something",
+		when = "Clouds.Used",
+		need = { pool = 8 },
+		built = false,
+		cap = { 0xFFC107, 0x3949AB, "suns" },
+	},
+}
+
+local ById: { [string]: Row } = {}
+for _, row in List do
+	ById[row.id] = row
+end
+
+Firsts.List, Firsts.ById = List, ById
+
+function Firsts.sun(unix: number): number
+	return (unix - Firsts.SUNRISE / 24 * Lands.DAY) // Lands.DAY
+end
+
+function Firsts.kinds(): { [string]: Row }
+	local kinds = {}
+	for _, row in List do
+		if row.sleeps and row.built then
+			kinds[row.id] = row
+		end
+	end
+	return kinds
+end
+
+function Firsts.lacks(row: Row, state: any): string?
+	if not row.built then
+		return "built"
+	elseif (state.done or {})[row.id] then
+		return "done"
+	end
+	for name, n in row.need or {} do
+		if (state[name] or 0) < n then
+			return "need"
+		end
+	end
+	if row.opens and state.open and not state.open(row.opens) then
+		return "opens"
+	elseif row.others and not state.others then
+		return "others"
+	elseif state.there and not state.there(row) then
+		return "there"
+	end
+	return nil
+end
+
+-- Whom she has not met yet comes first; when every cap has hung once, those come again that she has walked past.
+function Firsts.next(state: any): Row?
+	local again: Row? = nil
+	for _, row in List do
+		if Firsts.lacks(row, state) == nil then
+			if not (state.been or {})[row.id] then
+				return row
+			end
+			again = again or row
+		end
+	end
+	return again
+end
+
+return Firsts
