@@ -202,7 +202,7 @@ function Lining:Step(_dt: number, now: number, _at: Vector3, drawn: any)
 		local aside = math.max(0, self.shift - 2.4) * 22
 		self.knot:PivotTo(
 			CFrame.new(place(LINING.knot, 0, Rules.street(LINING.knot) + aside))
-				* CFrame.Angles(0, self.shift * 2.2, sin(now * 1.7) * 0.03)
+				* CFrame.Angles(0, math.pi / 2 + self.shift * 2.2, sin(now * 1.7) * 0.03)
 		)
 	end
 	local next = if loose < 3 then Rules.order(knot.seed)[loose + 1] else 0
