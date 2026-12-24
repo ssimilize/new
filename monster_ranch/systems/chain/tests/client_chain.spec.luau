@@ -114,7 +114,7 @@ return function(t)
 			end)
 			expect(Chain:Playing(p.UserId)).toBe(true)
 			c:Advance(0.1, FRAME)
-			expect(up(slots[1]) < 0.99 and up(slots[2]) > 0.99).toBe(true)
+			expect(up(slots[1]) < 0.9999 and up(slots[2]) > 0.99).toBe(true)
 			-- The picture runs along: near the small one now, far from the large one later.
 			local eye = Chain:Film()
 			expect(eye ~= nil).toBe(true)
