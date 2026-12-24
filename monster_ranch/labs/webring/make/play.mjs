@@ -133,7 +133,7 @@ if (what === 'page') { // one whole fight in real time at the sizes the concept 
 			await p.waitForTimeout(500); await shot(`${wish}_end`);
 			console.log(screen, `wanted ${wish}, got ${end}`, `${taps} taps, ${((Date.now() - t0) / 1000).toFixed(0)} s, smallest target ${Math.round(small)} px`);
 		}
-		console.log(screen, 'log', await p.evaluate(() => JSON.parse(localStorage.getItem('webring.log')).map((l) => `${l.fight}:${l.won}`).join(' ')));
+		console.log(screen, 'log', await p.evaluate(() => JSON.parse(localStorage.getItem('webring.log')).map((l) => `${l.fight}:${l.result}`).join(' ')));
 		await p.close();
 	}
 }
