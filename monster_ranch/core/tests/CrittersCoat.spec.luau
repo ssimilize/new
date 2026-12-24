@@ -1,4 +1,4 @@
--- A coat is a picture laid over a body, one for each shape: a weather dresses thirty wild ones in one frame and undresses them again.
+-- A coat is a picture laid over a body, one for each shape: a weather dresses all wild ones in sight in one frame and undresses them again.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Help = require("./CrittersHelp")(t)
@@ -12,14 +12,14 @@ return function(t)
 		{ "aurowl", 1, "plush" },
 	}
 
-	-- Thirty of five shapes, all in sight.
+	-- Two dozen of five shapes, all in sight: no level of quality shows less light bodies at once (Limits).
 	local function herd(quality: number)
 		local c, Critters, g = client({ Quality = quality, Motion = true, Effects = true })
 		c:require(c.core.Cover).Share = function()
 			return 0.05
 		end
 		local pets = {}
-		for i = 1, 30 do
+		for i = 1, 24 do
 			local shape = SHAPES[(i - 1) % #SHAPES + 1]
 			pets[i] = Critters.New({
 				line = shape[1],
@@ -32,7 +32,17 @@ return function(t)
 			})
 			pets[i]:Place(g.CFrame.new((i - 1) % 6 * 4 - 10, 0, -(i // 6) * 4))
 		end
-		steps(c, 6, 30)
+		for _ = 1, 60 do -- a body takes its seconds, on a full PC more of them
+			steps(c, 1, 30)
+			local all = true
+			for _, pet in pets do
+				all = all and pet.mesh ~= nil and pet.worn == pet.dress and pet.level ~= "off"
+			end
+			if all then
+				break
+			end
+		end
+		steps(c, 1, 30)
 		return c, Critters, pets
 	end
 	local function pictures(pets)
@@ -44,7 +54,7 @@ return function(t)
 	end
 
 	describe("Critters: the look of a weather", function()
-		it("is painted ahead, once for each shape, and changes thirty in one frame", function()
+		it("is painted ahead, once for each shape, and changes everybody in one frame", function()
 			local c, Critters, pets = herd(3)
 			for _, pet in pets do
 				expect(pet.mesh ~= nil).toBe(true)
@@ -83,6 +93,12 @@ return function(t)
 		it("gives lamp and sparks to the nearest only, and leaves nothing behind", function()
 			local c, _, pets = herd(1)
 			local bare = {}
+			for _, coat in { "golden", "none" } do -- a place to hang things on stays on her: that is counted in
+				for _, pet in pets do
+					pet:Coat(if coat == "none" then nil else coat)
+				end
+				steps(c, 0.5, 30)
+			end
 			for i, pet in pets do
 				bare[i] = #pet.model:GetDescendants()
 			end
