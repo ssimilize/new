@@ -1,7 +1,7 @@
 {
 	"id": "hud",
 	"name": "Hud",
-	"purpose": "The edge of the screen, the one prompt and the marks.",
+	"purpose": "The edge of the screen, the one prompt, the marks, map, settings and photo mode; the cloth kit for every lane.",
 	"lane": "hud",
 	"milestone": "M1",
 	"moscow": "must",
@@ -10,13 +10,24 @@
 		"Hud:Put(id, build: () -> any) -> () -> ()",
 		"Hud:Offer(id, offer) -> () -> ()",
 		"Hud:Mark(id, mark) -> () -> ()",
-		"Hud:Quiet(why, on) -> ()"
+		"Hud:Quiet(why, on) -> ()",
+		"Hud:Find(id) -> gui?",
+		"Hud:Where() -> Vector3?",
+		"Hud:Lead() -> friend?",
+		"Hud:Marks() -> { mark }",
+		"Hud:Knows(land) -> boolean",
+		"Hud:Found(line) -> boolean",
+		"Hud:Toast({ Text, Icon?, Seconds? }) -> ()",
+		"Hud.Kit: README.md"
 	],
-	"events": [],
+	"events": [
+		"Cue Prompted id | nil",
+		"Cue Photo { land, size }"
+	],
 	"extension_points": [
 		"PLACES in the client file: a new control has its place there"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 0.5,
 		"instances": 250,
