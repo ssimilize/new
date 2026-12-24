@@ -26,7 +26,7 @@ function Bedtime.new(shelf: any, place: any, state: any)
 		setmetatable({ shelf = shelf, place = place, time = 0, flown = -9, glad = -99 }, Bedtime) :: any
 	self.road = CF(place.x, shelf.Ground(place.x, place.z), place.z)
 	self.waits = {
-		{ model = shelf.Kit:Put("toon/goose", self.road), at = CF(-6, 0, 24) },
+		{ model = shelf.Kit:Put("toon/task_goose", self.road), at = CF(-6, 0, 24) },
 		{ model = shelf.Kit:Put("toon/task_snail", self.road), at = CF(5, 0, 29) },
 		{ model = shelf.Kit:Put("toon/duck", self.road), at = CF(-1, 0, 33) },
 	}

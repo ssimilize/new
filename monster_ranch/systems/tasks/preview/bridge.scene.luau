@@ -5,7 +5,7 @@ return function(s)
 	local f = Film.new(s, { task = "sheep_bridge", at = { -14, 36 }, size = 1, lights = 3 })
 	local c = f.real.c
 	s:Shot("riding up to it")
-	f:Look({ 34, 24, 46 }, { 0, 3, 0 }) -- from the south: the paw of the dog lies in the north
+	f:Look({ -34, 20, 44 }, { 0, 3, 0 }) -- from the south-west: in the east lies a boulder, in the north the paw of the dog
 	s:Step(3)
 	s:Shot("a queue that looks down")
 	f:Ask()
@@ -51,6 +51,6 @@ return function(s)
 		end
 	end
 	s:Step(1.2)
-	f:Look({ 34, 24, 46 }, { 0, 6, 0 })
+	f:Look({ -34, 20, 44 }, { 0, 6, 0 })
 	s:Shot("all across")
 end

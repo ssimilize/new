@@ -43,7 +43,7 @@ local CREW = {
 			{ "toon/sheep", 0.5 },
 		},
 	},
-	geese = { gap = 8, all = { { "toon/goose", 0.9 } } },
+	geese = { gap = 8, all = { { "toon/task_goose", 0.9 } } },
 } :: { [string]: any }
 
 local COME = 4 -- seconds in which a new queue walks up

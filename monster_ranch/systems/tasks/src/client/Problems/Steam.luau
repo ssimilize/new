@@ -25,7 +25,7 @@ function Steam.new(shelf: any, place: any, frame: CFrame)
 	}, Steam) :: any
 	self.vent = shelf.Kit:Put("toon/task_vent", frame)
 	self.line = shelf.Kit:Put("toon/task_line", frame * CF(0, 0, 24))
-	self.goose = shelf.Kit:Put("toon/goose", frame * CF(9, 0, 9))
+	self.goose = shelf.Kit:Put("toon/task_goose", frame * CF(9, 0, 9))
 	for n, row in WASH do
 		self.wash[n] = { model = shelf.Kit:Put(row[1], frame), x = row[2], down = 0 }
 	end

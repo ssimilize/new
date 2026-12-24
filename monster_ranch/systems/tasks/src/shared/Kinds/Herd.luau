@@ -21,7 +21,7 @@ local FAST = 1.7 -- times as fast it runs away
 local HERDS = {
 	{ size = 0, n = 9, recipe = "toon/duck", high = 6.3 },
 	{ size = 0, n = 7, recipe = "toon/task_ant", high = 6 },
-	{ size = 1, n = 6, recipe = "toon/goose", high = 7.7 },
+	{ size = 1, n = 6, recipe = "toon/task_goose", high = 8.6 },
 	{ size = 1, n = 5, recipe = "toon/sheep", high = 8.3 },
 }
 local HABITS = { "flowers", "hop", "slide" }
