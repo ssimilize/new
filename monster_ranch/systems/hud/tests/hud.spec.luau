@@ -85,6 +85,48 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("has no ladder for somebody without a friend, and only the tray for a builder", function()
+			local c, Hud = boot()
+			local team = {}
+			c.kernel._systems.Friends = {
+				state = "ready",
+				module = {
+					Name = "Friends",
+					Team = function()
+						return team
+					end,
+					Get = function()
+						return { line = "staticat" }
+					end,
+					Key = function()
+						return "m"
+					end,
+				},
+			}
+			for _, id in { "ladder", "tray", "tool" } do
+				Hud:Put(id, function()
+					return Hud.Kit.Button({ Name = id, Icon = "hand", Size = 50 })
+				end)
+			end
+			local function there(id)
+				c:Advance(1.5)
+				return Hud:Find(id).Visible
+			end
+			expect(there("ladder")).toBe(false)
+			Hud:Quiet("dream", true) -- the first film lends one
+			expect(there("ladder")).toBe(true)
+			Hud:Quiet("dream", false)
+			expect(there("ladder")).toBe(false)
+			team = { "a" } -- somebody comes along
+			expect(there("ladder")).toBe(true)
+			Hud:Quiet("build", true)
+			expect({ there("ladder"), there("tool"), there("tray") }).toEqual({ false, false, true })
+			Hud:Quiet("build", false)
+			expect({ there("ladder"), there("tool"), there("tray") }).toEqual({ true, true, true })
+			c.kernel._systems.Friends = nil
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("shows one prompt: the highest order, then the nearest; a key presses it", function()
 			local c, Hud = boot()
 			local said = {}

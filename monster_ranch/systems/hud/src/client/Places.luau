@@ -4,6 +4,7 @@
 
 	  at      the corner or edge of the screen (0 to 1)       off   points from there, inward
 	  hides   which way it slides when it steps aside         stays for these reasons it does not step aside
+	  friend  only for somebody who has a friend to ride
 	  thumb   it changes sides for left-handed players
 	  A place that is not built in this table: Hud:Put says so and does nothing.
 ]]
@@ -13,6 +14,7 @@ local Places = {
 		at = Vector2.new(1, 1),
 		off = Vector2.zero,
 		hides = Vector2.new(240, 60),
+		friend = true,
 		thumb = true,
 		stays = { fight = true, dream = true },
 	},
@@ -21,6 +23,7 @@ local Places = {
 		off = Vector2.new(14, 0),
 		over = true,
 		hides = Vector2.new(120, 0),
+		friend = true,
 		thumb = true,
 		stays = { fight = true },
 	},
@@ -29,6 +32,7 @@ local Places = {
 		off = Vector2.new(96, 0),
 		over = true,
 		hides = Vector2.new(120, 0),
+		friend = true,
 		thumb = true,
 		stays = { dream = true },
 	},
@@ -63,13 +67,19 @@ local Places = {
 	},
 	-- what is there only at one place or for one job: ONE button beside the map (build at home, the studio of the hero) ...
 	tool = { at = Vector2.new(1, 0), off = Vector2.new(80, 12), hides = Vector2.new(0, -120) },
-	-- ... and one tray in the lower middle (the pieces to build with, a swap). At most 190 wide on a phone: thumbs left and right
-	tray = { at = Vector2.new(0.5, 1), off = Vector2.new(0, 10), hides = Vector2.new(0, 200) },
+	-- ... and one tray in the lower middle (the pieces to build with, a swap). At most 190 wide on a phone: thumbs left and right.
+	-- While one builds (Hud:Quiet("build")) nobody rides and the ladder is away: then it may have the whole width
+	tray = {
+		at = Vector2.new(0.5, 1),
+		off = Vector2.new(0, 10),
+		hides = Vector2.new(0, 200),
+		stays = { build = true },
+	},
 	toast = {
 		at = Vector2.new(0.5, 0),
 		off = Vector2.new(0, 12),
 		hides = Vector2.new(0, -140),
-		stays = { fight = true, dream = true, hold = true },
+		stays = { fight = true, dream = true, hold = true, build = true },
 	},
 }
 

@@ -13,7 +13,7 @@
 	  Hud:Mark(id, mark) -> () -> ()
 	      { icon, x, z, y?, at?, up?, till?, order?, colour? }: three at most
 	  Hud:Quiet(why, on)
-	      a film, a fight, a page: only what Places says stays. why = "fight" and "film" have their own rules
+	      a film, a fight, a page, "build": only what Places says stays. "fight", "film", "dream", "hold", "build" have own rules
 	  Hud:Find(id) -> gui?
 	      the control in this place, for what flies into it
 	  Hud:Where() -> Vector3?      where I am        Hud:Lead() -> { id, line, ... }?     whom I ride
@@ -74,8 +74,20 @@ local function sizeOf(): Vector2
 	return layer.AbsoluteSize / scaleOf()
 end
 
+-- Nobody to ride and nobody who waits: then there are no sizes either. In a fight and in the first film the ladder is lent.
+local function alone(): boolean
+	local Friends, Mount = ctx:Get("Friends"), ctx:Get("Mount")
+	if not Friends or quiet.fight or quiet.dream then
+		return false
+	end
+	return #Friends:Team() == 0 and not (Mount and Mount:Lead())
+end
+
 local function hushed(id: string): boolean
 	local place = Places[id]
+	if place and place.friend and alone() then
+		return true
+	end
 	for why in quiet do
 		if not (place and place.stays and place.stays[why]) then
 			return true
@@ -151,6 +163,17 @@ local function fit()
 	everything()
 end
 
+-- everything goes where it belongs now
+local function settle()
+	for id, put in puts do
+		local out = if hushed(id) then 1 else 0
+		if put.spring and put.goal ~= out then
+			put.goal = out
+			put.spring:To(out)
+		end
+	end
+end
+
 function Hud:Put(id: string, build: (any) -> any): () -> ()
 	assert(
 		Places[id],
@@ -191,7 +214,7 @@ function Hud:Put(id: string, build: (any) -> any): () -> ()
 			end)
 			return nil
 		end)
-		put.spring:To(if hushed(id) then 1 else 0)
+		settle()
 		everything()
 	end)
 	return put.remove
@@ -214,11 +237,7 @@ function Hud:Quiet(why: string, on: boolean)
 		return
 	end
 	quiet[why] = if on then true else nil
-	for id, put in puts do
-		if put.spring then
-			put.spring:To(if hushed(id) then 1 else 0)
-		end
-	end
+	settle()
 	world.step()
 end
 
@@ -626,7 +645,10 @@ function Hud.Init(context)
 			return layer
 		end,
 	})
-	ctx:OnStep(world.step, { name = "World", hz = 8 })
+	ctx:OnStep(function()
+		settle()
+		world.step()
+	end, { name = "World", hz = 8 })
 
 	-- M or right on the cross: the map. T or left: whom I ride. A question or a page that is open keeps its keys.
 	local function key(code: Enum.KeyCode)
