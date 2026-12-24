@@ -82,6 +82,8 @@ function Friends:Called(id: string): string
 		return ""
 	elseif monster.name ~= "" then
 		return monster.name
+	elseif monster.way == "mama" then
+		return "Mama Mountain"
 	end
 	return Lines.ById[monster.line].name
 end

@@ -206,12 +206,12 @@ return function(t)
 				{ line = "staticat", stuff = "ink", way = "giveBack", coat = "golden", start = 0 }
 			)
 			expect(sewn).toEqual({ toonrain1 = true })
-			Friends:Join(p, { line = "mossbun", stuff = "ink", way = "giveBack", coat = "golden", start = 0 })
-			expect(sewn).toEqual({ toonrain1 = true }) -- no new look
 			Friends:Join(
 				p,
-				{ line = "mossbun", stuff = "ink", way = "giveBack", coat = "thunder", start = 0 }
+				{ line = "staticat", stuff = "jelly", way = "giveBack", coat = "golden", start = 0 }
 			)
+			expect(sewn).toEqual({ toonrain1 = true }) -- this family has worn it before
+			Friends:Join(p, { line = "mossbun", stuff = "ink", way = "giveBack", coat = "golden", start = 0 })
 			expect(sewn).toEqual({ toonrain1 = true, toonrain2 = true })
 		end)
 
@@ -220,7 +220,6 @@ return function(t)
 			local p = h:Join()
 			local id = Friends:Join(p, wild("budling", { start = 0 }))
 			h:Call(p, "Friends.Team", { ids = { id, "m1" } })
-			h:Call(p, "Big.Size", { key = "m_" .. p.UserId .. "_1", size = 0 }) -- Big Mama gives all three
 			h:Advance(3)
 			h:Call(p, "Big.Size", { key = Friends:Key(p, id), size = 2 })
 			expect(h:System("Big"):Size(Friends:Key(p, id))).toBe(2)
@@ -229,6 +228,127 @@ return function(t)
 			expect(h:System("Big"):Size(Friends:Key(p, id))).toBe(2)
 			h:Advance(12)
 			expect(h:System("Big"):Size(Friends:Key(p, id))).toBe(0) -- too dizzy, the lights are back in her hand
+		end)
+
+		it("has somebody who notices every one of the first times", function()
+			local fs = require("@lune/fs")
+			local all = {}
+			for _, system in fs.readDir(t.Root .. "/systems") do
+				local folder = t.Root .. "/systems/" .. system .. "/src/server"
+				if fs.isDir(folder) then
+					for _, file in fs.readDir(folder) do
+						if string.sub(file, -5) == ".luau" then
+							table.insert(all, fs.readFile(folder .. "/" .. file))
+						end
+					end
+				end
+			end
+			for _, file in { "tasks", "home", "ring" } do -- these name the kind in a table or an argument of their own
+				local path = t.Root .. "/systems/" .. file .. "/src/shared/Config.luau"
+				if fs.isFile(path) then
+					table.insert(all, fs.readFile(path))
+				end
+			end
+			local text, missing = table.concat(all, "\n"), {}
+			for _, row in Memories.List do
+				local id = '"' .. row.id .. '"'
+				local seen = false
+				for line in string.gmatch(text, "[^\n]+") do
+					if
+						string.find(line, id, 1, true)
+						and (
+							string.find(line, "emember")
+							or string.find(line, "lead(", 1, true)
+							or string.find(line, "memory", 1, true)
+						)
+					then
+						seen = true
+						break
+					end
+				end
+				if not seen then
+					table.insert(missing, row.id)
+				end
+			end
+			expect(missing).toEqual({})
+		end)
+
+		it("remembers what one does by simply being out there", function()
+			local at = { x = 0, y = 0, z = 0 }
+			local sky, hour = "clear", 12
+			local h, Friends, Big = world({
+				Mount = {
+					Where = function()
+						return at
+					end,
+					Busy = function()
+						return nil
+					end,
+				},
+				Land = {
+					Hour = function()
+						return hour
+					end,
+					Water = function()
+						return 0
+					end,
+					WeatherAt = function()
+						return sky
+					end,
+				},
+			})
+			local Ground = t.Shared("Land", "Ground")
+			local p = h:Join()
+			local function had(kind)
+				return Friends:Get(p, "m1").memories[kind] ~= nil
+			end
+			-- Walks from here to there in so many quarter seconds; y = over the ground, or a height of its own.
+			local function go(x, z, dx, dz, beats, y)
+				for i = 0, beats do
+					local px, pz = x + dx * i, z + dz * i
+					at = { x = px, z = pz, y = y or Ground.Height(px, pz) }
+					h:Advance(0.25)
+				end
+			end
+			local wet, dry
+			for x = -900, 900, 12 do
+				for z = -900, 900, 12 do
+					local floor = Ground.Floor(x, z)
+					if not wet and floor < -3 and Ground.Floor(x + 6, z) < -3 then
+						wet = { x = x, z = z }
+					elseif
+						not dry
+						and floor > 2
+						and Ground.Floor(x + 30, z) > 2
+						and Ground.Field(x, z) < 0
+					then
+						dry = { x = x, z = z }
+					end
+				end
+			end
+			assert(wet and dry, "no water or no dry land in Toon")
+			go(dry.x, dry.z, 1, 0, 12)
+			for _, kind in { "bridge", "swim", "jump", "rain", "night", "view", "grass" } do
+				expect({ kind, had(kind) }).toEqual({ kind, false })
+			end
+			go(wet.x, wet.z, 1, 0, 6, 4) -- level and dry over deep water
+			expect({ had("bridge"), had("swim") }).toEqual({ true, false })
+			go(wet.x, wet.z, 0.2, 0, 6, -1)
+			expect(had("swim")).toBe(true)
+			sky = "golden"
+			go(dry.x, dry.z, 1, 0, 14)
+			expect({ had("rain"), had("night") }).toEqual({ true, false })
+			hour = 23
+			go(dry.x, dry.z, 1, 0, 22)
+			expect(had("night")).toBe(true)
+			h:Call(p, "Big.Size", { key = Friends:Key(p, "m1"), size = 3 })
+			go(dry.x, dry.z, 0, 0, 14)
+			expect(had("view")).toBe(true)
+			expect(had("jump")).toBe(false)
+			h.kernel.Bus:Publish("Mount.Dipped", p, { stuff = "jelly" })
+			h.kernel.Bus:Publish("Mount.Crossed", p, { land = "jelly", from = "toon" })
+			expect({ had("bath"), had("land") }).toEqual({ true, true })
+			expect(Big:Size(Friends:Key(p, "m1"))).toBe(3)
 		end)
 
 		it("lets a system say who goes along, and says no without a noise", function()

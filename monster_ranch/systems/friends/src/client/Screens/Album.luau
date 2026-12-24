@@ -2,20 +2,29 @@
 	Album: one friend on a page. On the left it lives in a hoop, under it the four bodies it can have: felt = it can, chalk = not
 	yet, and the seam between them grows with every first time. On the right its first times, 36 of them, each a patch of the land
 	where it was; the photo taken at that moment lies on it as long as this visit lasts.
-	Left and right turn to the next friend. Two buttons: ride it, or let it come along.
+	Left and right turn to the next friend. Two buttons: ride it, or let it come along. Beside the hoop a hanger and a bowl: each lays
+	a tray over its first times, with the coats and hats it can wear, or with what it likes best of my basket (HANDS.md 4).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
+local Coats = require(ReplicatedStorage.Content.Coats)
+local Foods = require(ReplicatedStorage.Content.Foods)
+local Lines = require(ReplicatedStorage.Content.Lines)
 local Live = require(ReplicatedStorage.Packages.Live)
+local Loves = require(ReplicatedStorage.Systems.Hold.Config)
 local Memories = require(ReplicatedStorage.Content.Memories)
+local Toys = require(ReplicatedStorage.Content.Toys)
 local Worlds = require(ReplicatedStorage.Content.Worlds)
 local Config = require(ReplicatedStorage.Systems.Friends.Config)
+local Hats = require(script.Parent.Parent.Hats)
 local Icons = require(script.Parent.Parent.Icons)
 local Photos = require(script.Parent.Parent.Photos)
 
 local WIDE, HIGH = 540, 300
 local CELL, ROW = 48, 6
+local TILE = 72 -- one thing on the tray
+local TREATS = 3 -- so many of my basket, what it likes best first
 local LEAVE = 0.25
 local FORMS = { 24, 30, 38, 46 }
 
@@ -27,6 +36,8 @@ return {
 		local Friends = ctx:Get("Friends")
 		local shown = Live.Value("m1")
 		local typed = Live.Value(nil :: string?)
+		local tray = Live.Value(nil :: string?) -- "wear" | "eat"
+		local act = Live.Value(nil :: string?) -- what it does in the hoop for a moment
 		local save = ctx:Use("profile.Friends")
 
 		-- Whose page it is, without being told when it turns.
@@ -66,6 +77,7 @@ return {
 			local list = Friends:List()
 			local at = table.find(list, now()) or 1
 			shown(list[(at - 1 + by) % #list + 1])
+			act(nil)
 		end
 		local function team(first: boolean)
 			local id = now()
@@ -86,6 +98,237 @@ return {
 			task.spawn(function()
 				ctx.Net:Request("Team", { ids = list })
 			end)
+		end
+
+		-- ─── The tray ────────────────────────────────────────────────────────────
+
+		local function sorry(why: any)
+			if type(why) == "string" then
+				ctx:Get("Hud"):Toast({ Text = why, Icon = "heart" })
+			end
+		end
+
+		-- Tap = on, tap again = off.
+		local function dress(what: string, id: string)
+			local one = Friends:Get(now())
+			if one then
+				local args: any = { id = now() }
+				args[what] = if one[what] == id then "none" else id
+				task.spawn(function()
+					local ok, why = ctx.Net:Request("Dress", args)
+					if ok then
+						ctx.Stage.Sound:Voice(one.line, "proud")
+					else
+						sorry(why)
+					end
+				end)
+			end
+		end
+
+		local function feed(food: string)
+			local id = now()
+			local one = Friends:Get(id)
+			local Hold = ctx:Get("Hold")
+			if one and Hold and Hold.Treat then
+				task.spawn(function()
+					local ok, got = Hold:Treat(food, id)
+					if not ok then
+						sorry(got)
+					elseif now() == id then
+						act("eat")
+						ctx.Stage.Sound:Voice(one.line, "eats")
+						task.wait(1.6)
+						if now() == id then
+							act(if got.love then "cheer" else nil)
+							if got.love then
+								ctx.Stage.Sound:Voice(one.line, "happy")
+								task.wait(2)
+								act(nil)
+							end
+						end
+					end
+				end)
+			end
+		end
+
+		-- What of my basket it likes: its favourite, then what grows at its home, then the rest.
+		local function treats(): { any }
+			local one = monster()
+			local have = ctx.Store:Get("profile.Bag.treat") or {}
+			local list = {}
+			for _, food in if one then Foods.List else {} do
+				local n = have[food.id] or 0
+				if n > 0 then
+					local love = if Loves.favourite(one.line) == food.id
+						then 2
+						elseif food.world == Lines.ById[one.line].world then 1
+						else 0
+					table.insert(list, { food = food, n = n, love = love })
+				end
+			end
+			table.sort(list, function(a, b)
+				if a.love ~= b.love then
+					return a.love > b.love
+				end
+				return a.food.index < b.food.index
+			end)
+			return table.move(list, 1, TREATS, 1, {})
+		end
+
+		local function window(food: any): any
+			local thing = ctx.World.Kit:Get(food.world .. "/food_" .. food.id)
+			thing:PivotTo(CFrame.new())
+			local camera = Make(
+				"Camera",
+				{ FieldOfView = 30, CFrame = CFrame.lookAt(Vector3.new(1.6, 2.2, 6), Vector3.new(0, 0.9, 0)) }
+			)
+			return Make("ViewportFrame", {
+				Name = "Food",
+				BackgroundTransparency = 1,
+				Size = UDim2.fromScale(1, 1),
+				CurrentCamera = camera,
+				Children = { camera, thing },
+			})
+		end
+
+		local function tile(index: number, name: string, tip: string, fn: () -> (), children: { any }): any
+			local cell: any
+			cell = Make("TextButton", {
+				Name = name,
+				Text = "",
+				BackgroundTransparency = 1,
+				Position = UDim2.fromOffset((index - 1) % 4 * TILE, (index - 1) // 4 * TILE),
+				Size = UDim2.fromOffset(TILE - 4, TILE - 4),
+				On = {
+					Activated = function()
+						Kit.Tip(cell, tip)
+						fn()
+					end,
+				},
+				Children = children,
+			})
+			return cell
+		end
+
+		local function worn(what: string, id: string): any
+			return function()
+				local one = monster()
+				return if one and one[what] == id
+					then Kit.Icon("check", {
+						Size = 24,
+						On = "main",
+						AnchorPoint = Vector2.new(1, 1),
+						Position = UDim2.fromScale(1, 1),
+						ZIndex = 3,
+					})
+					else nil
+			end
+		end
+
+		local function wear(): { any }
+			local cells = {}
+			local wardrobe = (save() or {}).wardrobe or {}
+			for _, coat in Coats.List do
+				local mine = wardrobe["coat_" .. coat.id] == true
+				table.insert(
+					cells,
+					tile(#cells + 1, "Coat_" .. coat.id, coat.name, function()
+						if mine then
+							dress("coat", coat.id)
+						end
+					end, {
+						Kit.Outline({
+							Line = function()
+								local one = monster()
+								return one and one.line
+							end,
+							Form = 1,
+							Size = 52,
+							Loop = if mine then coat.colour else nil,
+							State = if mine then "now" else "chalk",
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Position = UDim2.fromScale(0.5, 0.5),
+						}),
+						worn("coat", coat.id),
+					})
+				)
+			end
+			for name in wardrobe do
+				local id = string.match(name, "^hat_(.+)$")
+				local hat = id and Toys.HatById[id]
+				if hat then
+					table.insert(
+						cells,
+						tile(#cells + 1, "Hat_" .. id, hat.name, function()
+							dress("hat", id)
+						end, {
+							Kit.Icon("crown", {
+								Size = 44,
+								On = "page",
+								AnchorPoint = Vector2.new(0.5, 0.5),
+								Position = UDim2.fromScale(0.5, 0.5),
+							}),
+							worn("hat", id),
+						})
+					)
+				end
+			end
+			return cells
+		end
+
+		local function eat(): { any }
+			local cells = {}
+			for index, row in treats() do
+				table.insert(
+					cells,
+					tile(index, "Treat_" .. row.food.id, row.food.name, function()
+						feed(row.food.id)
+					end, {
+						window(row.food),
+						Kit.Text({
+							Name = "Count",
+							Raw = true,
+							Text = tostring(row.n),
+							AnchorPoint = Vector2.new(1, 1),
+							Position = UDim2.fromScale(1, 1),
+							Size = UDim2.fromOffset(28, 20),
+							ZIndex = 3,
+						}),
+					})
+				)
+			end
+			if #cells == 0 then
+				-- Nothing in the basket: an empty bowl, and where to get something.
+				table.insert(
+					cells,
+					Kit.Text({
+						Name = "Empty",
+						Text = "Your basket is empty. Treats grow by the roads.",
+						Size = UDim2.new(1, -20, 0, 60),
+						Position = UDim2.fromOffset(10, 20),
+						Wrap = true,
+					})
+				)
+			end
+			return cells
+		end
+
+		local function hand(name: string, icon: string, which: string, x: number): any
+			return Kit.Button({
+				Name = name,
+				Icon = icon,
+				Size = 44,
+				Tone = function()
+					return if tray() == which then "main" else "soft"
+				end,
+				Position = UDim2.fromOffset(x, 54),
+				Do = function()
+					local open = Live.Untrack(function()
+						return tray()
+					end)
+					tray(if open == which then nil else which)
+				end,
+			})
 		end
 
 		local function bodies(): any
@@ -251,23 +494,37 @@ return {
 					ctx.Router:Close("Album")
 				end,
 				Children = {
-					Kit.Picture({
-						Name = "Hoop",
-						Line = function()
-							local one = monster()
-							return one and one.line
-						end,
-						Form = function()
-							return holds() + 1
-						end,
-						Size = 102,
+					-- As it is: its stuff, its coat, its hat.
+					Make("Frame", {
+						Name = "Shown",
+						BackgroundTransparency = 1,
 						Position = UDim2.fromOffset(49, 5),
+						Size = UDim2.fromOffset(102, 102),
+						Children = {
+							function()
+								local one = monster()
+								return if one
+									then Kit.Picture({
+										Name = "Hoop",
+										Line = one.line,
+										Form = holds() + 1,
+										Stuff = one.stuff,
+										Coat = one.coat or nil,
+										Outfit = if one.hat then { hat = Hats.piece(one.hat) } else nil,
+										Act = act(),
+										Size = 102,
+									})
+									else nil
+							end,
+						},
 					}),
+					hand("Hanger", "hanger", "wear", -8),
+					hand("Bowl", "bowl", "eat", 162),
 					Kit.Button({
 						Name = "Before",
 						Icon = "arrowLeft",
 						Size = 44,
-						Position = UDim2.fromOffset(-8, 28),
+						Position = UDim2.fromOffset(-8, 2),
 						Do = function()
 							turn(-1)
 						end,
@@ -276,7 +533,7 @@ return {
 						Name = "Next",
 						Icon = "arrowRight",
 						Size = 44,
-						Position = UDim2.fromOffset(162, 28),
+						Position = UDim2.fromOffset(162, 2),
 						Do = function()
 							turn(1)
 						end,
@@ -329,8 +586,27 @@ return {
 						CanvasSize = UDim2.fromOffset(0, math.ceil(#Memories.List / ROW) * CELL),
 						ScrollBarThickness = 4,
 						ScrollingDirection = Enum.ScrollingDirection.Y,
+						Visible = function()
+							return tray() == nil
+						end,
 						Children = firsts,
 					}),
+					function()
+						local which = tray()
+						return if which
+							then Make("ScrollingFrame", {
+								Name = "Tray",
+								BackgroundTransparency = 1,
+								BorderSizePixel = 0,
+								Position = UDim2.fromOffset(208, -4),
+								Size = UDim2.fromOffset(ROW * CELL + 8, HIGH - 62),
+								CanvasSize = UDim2.fromOffset(0, 4 * TILE),
+								ScrollBarThickness = 4,
+								ScrollingDirection = Enum.ScrollingDirection.Y,
+								Children = if which == "wear" then wear() else eat(),
+							})
+							else nil
+					end,
 				},
 			})
 		end
@@ -344,6 +620,8 @@ return {
 		return {
 			Root = root,
 			Open = function(params)
+				tray(nil)
+				act(nil)
 				shown(params and params.id or Friends:Team()[1] or "m1")
 				stop = UI.Mount(root, page)
 			end,

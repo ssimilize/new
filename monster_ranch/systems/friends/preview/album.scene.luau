@@ -38,6 +38,17 @@ return function(s)
 			c.kernel.Router:Open("Friends.Album", { id = id })
 			s:Step(4)
 			s:Shot("album")
+			local page = s.gui:FindFirstChild("Album", true)
+			local hanger = page and page:FindFirstChild("Hanger", true)
+			for _, coat in { "golden", "frost", "aurora" } do
+				Friends:Own(p, "coat", coat)
+			end
+			s.h:Call(p, "Friends.Dress", { id = id, coat = "golden" })
+			if hanger then
+				c:Click(hanger)
+			end
+			s:Step(3)
+			s:Shot("hanger")
 			c.kernel.Router:Open("Friends.Album", { id = "m4" })
 			s:Step(3)
 			s:Shot("young")

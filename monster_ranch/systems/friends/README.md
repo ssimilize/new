@@ -7,16 +7,21 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Message
 
 ## What the player sees
 
-- **Big Mama** from the first second. She can hold everything.
+- **Big Mama** from the first second; on the screen she is called Mama Mountain. Every friend can be every body, if the lights are there: what
+  has lived too little for it gets dizzy after 12 s and sinks back (`Holds`, Big; NUMBERS.md 21.9). All four sizes have one name (21.10).
 - **Three walk together.** You ride the first. The other two are kittens and run behind you; when you gallop they jump on your back, when you
   are a house one sits on your head; when you stand they get off, play with each other, and curl up when you stay long (`client/Pal`).
 - **The album** (`Screens/Album`): one friend a page; its four bodies as outlines that fill (3, 8 and 20 different first times), and the 36
   first times, each on a patch of the land where it was. A real photo lies on it as long as the visit lasts.
+  The hanger beside the hoop lays coats and hats over the page, the bowl the three best treats of the basket (`Hold:Treat`).
+- **First times** are told by whoever sees them (`Remember`). `server/Firsts` sees eleven itself: bridge, leap, swim, view, grass, bath, new land,
+  rain, night, the first thing grown and the first lights borrowed. A spec holds that every kind of `content/Memories` has a caller.
 - **A guest from under the cloud** fills its page at once and does everything a friend does, but it counts as a family (`Families`) only
   when its own land is open. At the first join after that `Home { families }` says whose lights come flying home.
 - **The page of a swapped friend** is written when it is still here on the next day (05:00 UTC), so no book goes round in one evening.
   `MayMove` says beforehand what `Move` would say; nobody gives or takes in a fight.
-- A new look won in a great weather sews `rain1` to `rain8` at the patch of that land (`Story:Sew`); eggs, swaps and presents do not.
+- A look this family has never worn in her book, won in a great weather, sews `rain1` to `rain8` at the patch of that land (`Story:Sew`); eggs,
+  swaps and presents do not. Whoever made that weather gets a heart for it (`Clouds:Thank`).
 - A family or stuff this version does not know is laid aside (`lost`) and comes back when it is known again.
 - **The book** (`Screens/Book`): 36 families in nine stuffs, 324 patches; each family with the sentence it is known by and its hearts.
 
@@ -37,5 +42,5 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Message
 
 ## Cheats and their specs
 
-Riding what one does not own, the same one twice, a size it cannot hold, a coat she does not have, lights for one that runs behind, a friend
+Riding what one does not own, the same one twice, a coat she does not have, lights for one that runs behind, a friend
 in two saves: `tests/friends.spec.luau`.

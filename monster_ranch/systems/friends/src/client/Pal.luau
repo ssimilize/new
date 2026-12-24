@@ -9,6 +9,7 @@
 		pal:Destroy()
 ]]
 
+local Hats = require(script.Parent.Hats)
 local Rules = require(game:GetService("ReplicatedStorage").Content.Big)
 
 local Pal = {}
@@ -29,7 +30,7 @@ local function wear(env, row, size: number, studs: number): any
 		form = size + 1,
 		stuff = row.stuff,
 		coat = row.coat or nil,
-		outfit = row.hat and { hat = row.hat } or nil,
+		outfit = row.hat and { hat = Hats.piece(row.hat) } or nil,
 		size = studs,
 		own = row.mine,
 		still = true,

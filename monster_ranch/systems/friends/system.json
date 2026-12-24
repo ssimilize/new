@@ -9,6 +9,10 @@
 		"big"
 	],
 	"api": [
+		"Friends:Order(player, ids) -> (boolean, string?)",
+		"Friends:MayMove(from, id, to) -> (boolean, string?)",
+		"Friends:Has(player, line) -> boolean",
+		"Friends:Worn(player, line, coat) -> boolean",
 		"Friends:Join(player, new) -> string?",
 		"Friends:Get(player, id) -> any",
 		"Friends:List(player) -> { string }",

@@ -27,6 +27,7 @@
 	  Friends:Families(player) -> n                             of how many families she has had a friend; only those whose own land is open
 	  Friends:Looks(player) -> { [coat] = true }                the looks in her book        Friends:Full(player) -> boolean   no room at home
 	  Friends:Has(player, line) -> boolean                      a page of this family, in any stuff
+	  Friends:Worn(player, line, coat) -> boolean               this family has been in her book in this look, in any stuff
 	  Friends:MayMove(from, id, to) -> boolean, why             what Move would say, without moving
 	  Friends:Kin(player, stuff) -> n                           of how many in this stuff; 12, 24 and 36 sew silver into its land
 	  Friends:Own(player, "coat" | "hat", id)                   from now on she may dress them in it
@@ -51,11 +52,12 @@ local Stuffs = require(ReplicatedStorage.Content.Stuffs)
 local Ways = require(ReplicatedStorage.Content.Ways)
 local Providers = require(ReplicatedStorage.Packages.Providers)
 local Config = require(ReplicatedStorage.Systems.Friends.Config)
+local Firsts = require(script.Firsts)
 
 local Friends = {
 	Name = "Friends",
 	Dependencies = { "Big" },
-	OptionalDependencies = { "Story", "Mount" },
+	OptionalDependencies = { "Clouds", "Land", "Story", "Mount" },
 	Profile = {
 		Version = 2,
 		Migrate = function(old)
@@ -247,6 +249,16 @@ local function rain(player: any, way: string)
 	end
 end
 
+-- Somebody made this weather: both get their heart (clouds).
+local function thank(player: any)
+	local Clouds = ctx:GetSystem("Clouds")
+	local x, z = where(player)
+	local maker = if Clouds and x then Clouds:Maker(Lands.at(x, z)) else nil
+	if maker then
+		Clouds:Thank(maker, player)
+	end
+end
+
 function Friends:Join(player: any, new: any): string?
 	local mine = save(player)
 	assert(Lines.ById[new.line] and Stuffs.ById[new.stuff], "Friends:Join: no such line or stuff")
@@ -284,8 +296,11 @@ function Friends:Join(player: any, new: any): string?
 	if along then
 		changed(player)
 	end
-	if new.coat and Friends:Looks(player)[new.coat] == nil then
-		rain(player, new.way)
+	if new.coat then
+		if not Friends:Worn(player, new.line, new.coat) then
+			rain(player, new.way)
+		end
+		thank(player)
 	end
 	Friends:Page(player, new.line, new.stuff, new.coat or nil)
 	return id
@@ -433,6 +448,16 @@ end
 function Friends:Has(player: any, line: string): boolean
 	for _, stuff in Stuffs.List do
 		if save(player).book[line .. "_" .. stuff.id] then
+			return true
+		end
+	end
+	return false
+end
+
+-- Whether her book has this family in this look, in any stuff: golden budling and golden staticat are two (NUMBERS.md 19.1).
+function Friends:Worn(player: any, line: string, coat: string): boolean
+	for _, stuff in Stuffs.List do
+		if bit32.band(save(player).book[line .. "_" .. stuff.id] or 0, bitOf[coat]) ~= 0 then
 			return true
 		end
 	end
@@ -784,6 +809,10 @@ function Friends.Init(context)
 			and id ~= Friends:Lead(player)
 			and table.find(save(player).team, id) ~= nil
 	end)
+	local Land, Mount = ctx:GetSystem("Land"), ctx:GetSystem("Mount")
+	if Land and Mount then
+		Firsts.start({ ctx = ctx, Friends = Friends, Big = Big, Land = Land, Mount = Mount })
+	end
 	ctx.Net:Handle("Team", team)
 	ctx.Net:Handle("Name", name)
 	ctx.Net:Handle("Dress", dress)
