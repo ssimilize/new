@@ -9,7 +9,8 @@
 	API       Hero:Of(userId?) -> walker?      the hero of a player who is here: .Hero:Face(...), :Pose("wave", 2)
 	          Hero:Mine() -> hero?             mine, for a spec, a photo, a cheer
 	          Hero:All() -> { walker }
-	          Hero:Move(path, userId?) -> boolean      "pose/star", "dance/paws", "awakening/..", or "none": she stops. Only on
+	          Hero:Move(path, userId?) -> boolean      "pose/star", "dance/paws", "awakening/..", "hand/.." (she uses what she
+	                                           holds), "friend/.." (she plays with it), or "none": she stops. Only on
 	                                           this screen; HeroStudio:Move tells the others
 ]]
 
@@ -28,6 +29,7 @@ local worn: { [Player]: any } = {}
 local folder: Folder?
 local met: { [Player]: number } = {} -- when she last waved to somebody
 local dancing = 0 -- until the pets around are asked again
+local waited = 0 -- how long my character has been there without a hero, in the first seconds of the game
 
 function System:Of(userId: number?): any
 	for player, walker in walkers do
@@ -73,6 +75,19 @@ function System:Move(path: string, userId: number?): boolean
 		dancing = 0
 	elseif slot == "pose" then
 		walker:Pose(id, if walker.Seconds(id) then nil else 4)
+	elseif slot == "hand" then
+		-- She uses what she holds, and it answers.
+		if not walker.Hero.Holds then
+			return false
+		end
+		walker:Pose("use")
+		walker.Hero:Feel("use")
+	elseif slot == "friend" then
+		if not walker.Hero.Friend then
+			return false
+		end
+		walker:Pose("tryfriend")
+		walker.Hero:Feel("love")
 	else
 		walker:Pose(nil)
 	end
@@ -110,7 +125,11 @@ local function come(player: Player, character: any)
 		parent = folder,
 		critters = ctx.Critters,
 		world = Feels.world(ctx),
+		waited = if mine then waited else nil,
 	})
+	if mine then
+		waited = 0
+	end
 	walkers[player] = walker
 	walker.Hero._mover.Said = Feels.said(ctx, walker, mine)
 end
@@ -228,6 +247,17 @@ local function begin()
 	end)
 end
 
+-- Before anybody knows what I wear nobody stands there: the avatar of Roblox is not who one is here. If no hero comes, it is.
+local function veil(dt: number, comes: boolean)
+	local character = ctx.Player.Character
+	local Hero = require(ctx.Player.PlayerScripts.Core.Hero) :: any
+	if not character or waited >= Hero.WAIT then
+		return
+	end
+	waited = if comes then waited + dt else Hero.WAIT
+	Hero.Hide(character, waited < Hero.WAIT)
+end
+
 function System.Start()
 	local loaded, wait = false, 1
 	ctx.Store:WhenReady(function()
@@ -235,8 +265,11 @@ function System.Start()
 	end)
 	ctx:OnStep(function(dt: number)
 		if not folder then
-			if loaded and ctx:Get("HeroStudio") then
+			local studio = ctx:Get("HeroStudio")
+			if loaded and studio then
 				begin()
+			else
+				veil(dt, not loaded or studio ~= nil)
 			end
 			return
 		end

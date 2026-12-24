@@ -22,6 +22,8 @@
 		mover.Speed = studs a second   how fast she goes over the ground: her steps are as long as the way (rows with `pace`)
 		mover.Lean = Vector2           degrees her body leans, over her feet: forward, and to her right
 		mover:Press(much)              her weight comes down (0.3 a step, 1 a fall): knees give way, she rises again, a little too far
+		mover.Hold = true              she has something in her right hand: while she stands, walks and runs she holds it up before
+		                               her; in everything else her arm does what it does
 		mover.Low = 0..1               how far she crouches for as long as it is said
 		mover.Clock = seconds          a time all players share: who dances the same dance then dances it in the same beat
 		mover.Said = fn(word, key)     what an act wants heard or seen: "step" "stomp" "clap" "land" ...
@@ -874,6 +876,45 @@ local UP = {
 	leftshoulder = v(-6, 0, -14),
 	rightshoulder = v(-6, 0, 14),
 }
+-- The arm that holds a thing: the lower arm level before her, the fist upright.
+local HOLD = { rightshoulder = v(10, -40, 34), rightelbow = v(71), rightwrist = v(0, -80, 0) }
+local HOLDS: { [string]: boolean } = {
+	stand = true,
+	walk = true,
+	run = true,
+	ready = true,
+	standspring = true,
+	standcool = true,
+	standproud = true,
+	standshy = true,
+	standguard = true,
+	standwobble = true,
+	walkskip = true,
+	runskip = true,
+	walkmarch = true,
+	runmarch = true,
+	walkpenguin = true,
+	runpenguin = true,
+	walkglide = true,
+	runglide = true,
+	walkbunny = true,
+	runbunny = true,
+	walkdream = true,
+	rundream = true,
+}
+local held: { [Any]: boolean } = {}
+local function holding(now: Any): boolean
+	local source = now.source
+	local known = held[source]
+	if known == nil then
+		known = false
+		for name in HOLDS do
+			known = known or ROWS[name] == source
+		end
+		held[source] = known
+	end
+	return known
+end
 local HEAVY, SOFT = 13.5, 0.33 -- how fast she comes up again, and how soon she is still
 local WINDING = 0.16 -- of the way to the new pose she goes back first
 local LEANS, WOBBLE = 11, 0.5
@@ -1121,9 +1162,11 @@ function Poses:Step(dt: number)
 	end
 	local angles, last, swing = self.angles, self._last, self._swing
 	local plain = self.plain
+	local hold = self.Hold and holding(now)
 	for _, joint in BENDS do
-		spring(joint, if share == 1 then now[joint] else stand[joint]:Lerp(now[joint], share))
-		local angle = still[joint] + (add[joint] or Vector3.zero)
+		local up = if hold then HOLD[joint] else nil
+		spring(joint, up or if share == 1 then now[joint] else stand[joint]:Lerp(now[joint], share))
+		local angle = still[joint] + (add[joint] or Vector3.zero) * (if up then 0.3 else 1)
 		angles[joint] = angle
 		if not plain and dt > 0 then
 			local way = (angle - (last[joint] or angle)) / dt

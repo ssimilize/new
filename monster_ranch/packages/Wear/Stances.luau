@@ -3,7 +3,8 @@
 	Stances: poses to be looked at. Held as long as one likes, for a picture, for the plaza, for the mirror: every one of them
 	is a line one reads from far away, and none stands quite still. Rows of Poses like all others.
 
-		Stances.LIST = { name }       in the order of the studio
+		Stances.LIST = { name }       all of them
+		Stances.WITH = { hand = name, friend = name }      poses no player collects: they come with a thing or a companion
 ]]
 
 return function(Poses: any, P: (any) -> any): any
@@ -355,8 +356,57 @@ return function(Poses: any, P: (any) -> any): any
 		end,
 	})
 
+	-- With something in her hand: far out beside her, so that her face stays free, and a hand on her hip.
+	ROWS.showoff = row({
+		rs = v(60, 0, 100),
+		re = v(40),
+		rw = v(0, -40, 0),
+		ls = v(-14, 0, -62),
+		le = v(24, 0, 86),
+		w = v(3, 8, 6),
+		n = v(2, -14, -8),
+		H = v(0, 0, 8),
+		hand = 1,
+		wings = HALF,
+		face = "smirk",
+		quick = 18,
+	}, {
+		move = function(t, add)
+			local b = sin(t * 2.1)
+			add("waist", b, 2 * sin(t * 1.05))
+			add("neck", -b, 0, 2 * sin(t * 1.3))
+			add("rightwrist", 0, 0, 7 * sin(t * 2.6))
+		end,
+	})
+	-- With a companion: a hand for it to rest on, and only eyes for each other.
+	ROWS.buddy = row({
+		ls = v(110, 0, -56),
+		le = v(20),
+		rs = v(-14, 0, 60),
+		re = v(24, 0, -86),
+		w = v(-3, 6, -6),
+		n = v(10, 20, 8),
+		rk = -26,
+		ra = -20,
+		hand = 0.15,
+		wings = HALF,
+		face = "joy",
+		quick = 18,
+	}, {
+		move = function(t, add)
+			local b = sin(t * 2.1)
+			add("waist", b, 0, 1.4 * sin(t * 1.05))
+			add("neck", -b, 3 * sin(t * 0.8), 3 * sin(t * 1.6))
+			add("leftwrist", 0, 0, 8 * sin(t * 3.2))
+		end,
+	})
+
 	return {
+		-- For a picture, when she has what they need: a thing in her hand, a companion.
+		WITH = { hand = "showoff", friend = "buddy" },
 		LIST = {
+			"showoff",
+			"buddy",
 			"heart",
 			"heroland",
 			"onward",

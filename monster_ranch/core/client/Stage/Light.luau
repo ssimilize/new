@@ -3,6 +3,7 @@
 
 		light:Look("moon", 2)            this look, in 2 seconds; also a table of Light.deep
 		light.deep("moon", 3)            the same place in zone 3 of the Deep Sky
+		light:Which() -> look            the one it has now or is on its way to: whoever borrows the sky gives it back with it
 		light:Push("fever", nil, 0.6) -> handle       lays Looks.Changes.fever over it (storm, birth, morning, dark), or
 		light:Push("mine", { exposure = -1 }, 0.6)    your own numbers; handle:Release(seconds)
 		light:Push("burn", { exposure = 1 }, 0.02):Release(0.5)      a flash: all of it at once, gone in half a second
@@ -88,6 +89,10 @@ function Light:Look(look: any, seconds: number?)
 	if self._length == 0 then
 		self:_draw(0)
 	end
+end
+
+function Light:Which(): any
+	return self._to
 end
 
 function Light:Push(name: string, change: any?, seconds: number?): any

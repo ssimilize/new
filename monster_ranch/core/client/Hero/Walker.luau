@@ -3,7 +3,7 @@
 	Walker: the hero in place of a character of Roblox. The character stays what walks, what the camera follows and what
 	others ask for (its root, its humanoid); it is only not seen, and she stands on its feet and does what it does.
 
-		local walker = Hero.Walker({ character, look, own?, stage?, parent?, critters?, world? })
+		local walker = Hero.Walker({ character, look, own?, stage?, parent?, critters?, world?, waited? })
 		walker:Step(dt)            every frame
 		walker:Look(look)          other clothes
 		walker:Pose(name?, seconds?)     a gesture or a scene over what she does by herself (wave, victory, a dance: that one goes
@@ -20,6 +20,10 @@
 
 	She has weight: she leans into a start and into a bend, skids when she stops, stretches when she leaps and goes into her
 	knees when she lands, as deep as she fell. From very high she lands on her nose, and is fine.
+
+	My own character is not seen from the first frame on, also while she is still being made: the avatar of Roblox is not who one
+	is here. After WAIT seconds it is seen after all, so that nobody stays unseen when a hero cannot be made (waited = seconds
+	that have gone already; Hero.Hide(character, on) for whoever knows the character before there is a walker).
 
 	She steps aside by herself while somebody else shows the player (the flight hides the character and its name), and when
 	the camera is in her head. Others are drawn less often the further away they are, and not at all beyond FAR.
@@ -43,6 +47,7 @@ local JUMP = 14 -- studs in one frame: a journey, not a step
 local HURRY = 8.5 -- studs a second: from here on she runs
 local PLAIN = 70 -- studs: from here on nobody sees that a hand comes after its arm
 local AWAKE = 25 -- seconds
+local WAIT = 12 -- seconds my own character stays unseen while she is being made
 local HARD, SPLAT = 58, 104 -- studs a second downwards: she needs a moment; she lies there
 
 function Walker.new(Hero: any, options: any): any
@@ -66,6 +71,8 @@ function Walker.new(Hero: any, options: any): any
 		_seen = 0, -- as she is shown below: clothes that are made already are ready at the first step
 		_air = 0,
 		_place = nil,
+		_making = options.waited or 0,
+		_hides = (options.waited or 0) > 0 and options.waited < WAIT,
 		_gesture = nil,
 		_ends = 0,
 		_fell = 0, -- how fast she came down
@@ -132,13 +139,18 @@ function Walker:Pose(name: string?, seconds: number?)
 	self.Hero._mover.Ended = nil
 end
 
--- The parts of the character; only when she can be seen instead of them.
-function Walker:_hide(on: boolean)
-	for _, one in self._character:GetDescendants() do
+-- The parts of a character of Roblox.
+function Walker.Hide(character: any, on: boolean)
+	for _, one in character:GetDescendants() do
 		if one:IsA("BasePart") then
 			one.LocalTransparencyModifier = if on then 1 else 0
 		end
 	end
+end
+Walker.WAIT = WAIT
+
+function Walker:_hide(on: boolean)
+	Walker.Hide(self._character, on)
 	self._hides = on
 end
 
@@ -213,7 +225,10 @@ function Walker:Step(dt: number)
 		return
 	end
 	-- Somebody else shows the player, and hides the name with the character.
-	local away = human.DisplayDistanceType == Enum.HumanoidDisplayDistanceType.None or not hero:Ready()
+	local taken = human.DisplayDistanceType == Enum.HumanoidDisplayDistanceType.None
+	local made = hero:Ready()
+	local away = taken or not made
+	self._making += if made then 0 else dt
 	local camera = Workspace.CurrentCamera
 	local eye = if camera then camera.CFrame.Position else root.Position
 	local far = (eye - root.Position).Magnitude
@@ -221,13 +236,14 @@ function Walker:Step(dt: number)
 		away = true
 	end
 	self._left -= dt
-	if not away and (self._left <= 0 or not self._hides) then
+	local hides = not away or (self._own and not taken and not made and self._making < WAIT)
+	if hides and (self._left <= 0 or not self._hides) then
 		self._left = AGAIN
 		self:_hide(true)
-	elseif away and self._hides then
+	elseif not hides and self._hides then
 		self._hides = false
 		-- The flight keeps the character unseen for as long as it has it; else it is seen again.
-		if human.DisplayDistanceType ~= Enum.HumanoidDisplayDistanceType.None then
+		if not taken then
 			self:_hide(false)
 		end
 	end

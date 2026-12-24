@@ -6,7 +6,8 @@
 		lune run systems/hero/tools/view <look> [views] [out]
 	look    a file of systems/hero*/preview/looks, without .luau, or a name of systems/hero Looks. With other pieces on:
 	        storm+wings/ember+hair/spark:front+hair/starfall:back
-	views   a word: turn (default), wide, head, face, hands, rest, poses, moves (needs a pose), close, awake
+	views   a word: turn (default), wide, head, face, hands, rest, held (a thing in her hand), friend, poses, moves (needs a pose),
+	        close, awake
 	out     name of the picture in build/shots (default hero_view)
 
 	A film: ... film <out> "stand:0.3 cheer:1.2 press=1 land:0.6" [pictures] [yaw]
@@ -25,6 +26,10 @@ local V3, CFrame = roblox.Vector3, require("../../../scripts/runtime/FixedCFrame
 Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
 local Wear = Loader.get("Packages.Wear")
 local Figure = Wear.Figure
+-- ROWS=build/tmp/rows.luau: poses to try out, a file that returns function(Poses, P) and writes into Poses.ROWS.
+if process.env.ROWS then
+	require("../../../" .. string.gsub(process.env.ROWS, "%.luau$", ""))(Wear.Poses, Wear.Poses.Acts.P)
+end
 Wear.THIN, Wear.NET = tonumber(process.env.THIN) or Wear.THIN, tonumber(process.env.NET) or Wear.NET
 
 local name, set, out = process.args[1] or "bare", process.args[2] or "turn", process.args[3] or "hero_view"
@@ -73,6 +78,7 @@ if #words > 1 then
 	end
 	look.pieces = table.move(words, 2, #words, #pieces + 1, pieces)
 end
+look.fabric = process.env.FABRIC -- FABRIC=galaxy: all her clothes of it (packages/Wear/Stuff)
 local began = os.clock()
 local far = string.find(out, "far") ~= nil
 local hero = Wear.dress(look, piece, far, if set == "film" then 256 else nil)
@@ -86,6 +92,9 @@ print(
 		made - began
 	)
 )
+for _, why in hero.failed do
+	print("LEFT OUT: " .. why)
+end
 local sums: { [string]: { number } } = {}
 for _, piece in hero.pieces do
 	local sum = sums[piece.name] or { 0, 0 }
@@ -196,6 +205,26 @@ SETS.poses = {
 	pose("wave", 170),
 	pose("star", 165),
 }
+-- What she holds, from near: as she stands, from her side, with her arm up and falling.
+do
+	local near = { tall = 4.9, at = V3.new(0.9, 3.3, 0) }
+	SETS.held = {
+		pose("stand", 180, near),
+		pose("stand", 135, near),
+		pose("wave", 180, { tall = 5.6, at = V3.new(0.9, 3.6, 0) }),
+		pose("fall", 150, { tall = 7.4, at = V3.new(0.4, 3.6, 0), wind = V3.new(0, 20, 0) }),
+	}
+end
+-- Her companion: beside her, from near, from its other side, and in a run.
+do
+	local near = { tall = 2, at = V3.new(-2.12, 4.7, -0.28) }
+	SETS.friend = {
+		pose("stand", 180, { tall = 5.4, at = V3.new(-0.95, 4.1, 0) }),
+		pose("stand", 176, near),
+		pose("stand", 232, near),
+		pose("run", 160, { tall = 6.6, at = V3.new(-0.7, 3.5, 0), wind = V3.new(0, 0, 22) }),
+	}
+end
 local chosen = process.args[4]
 if chosen then
 	local one = pose(chosen, 150)
@@ -236,6 +265,7 @@ SETS.awake = {
 }
 if set == "film" then
 	local mover, sway = Wear.Poses.new("stand"), Wear.Sway.new(hero.chains)
+	mover.Hold = hero.holds
 	local count, yaw = tonumber(process.args[5]) or 16, tonumber(process.args[6]) or 150
 	local parts, long = {}, 0
 	for _, word in string.split(process.args[4] or "stand:1", " ") do
@@ -264,7 +294,13 @@ if set == "film" then
 				local now = Figure.solve(mover:Root(CFrame.new()), mover.angles, {})
 				spent += os.clock() - began
 				steps += 1
-				sway:Step(1 / 60, now, { wings = mover.wings, hands = mover.hands, wind = wind })
+				sway:Step(1 / 60, now, {
+					wings = mover.wings,
+					hands = mover.hands,
+					wind = wind,
+					event = if part.pose == "use" then "use" else nil, -- and what she holds answers
+					since = time - (ends - part.seconds),
+				})
 				time += 1 / 60
 				if time >= next - 1e-6 and #SETS.film < count then
 					next += long / count
@@ -329,6 +365,7 @@ local function draw(view: any): buffer
 		warps = warps -- a picture of a film: all is there
 	elseif view.pose then
 		local mover, sway = Wear.Poses.new("stand"), Wear.Sway.new(hero.chains)
+		mover.Hold = hero.holds
 		mover:Set(view.pose)
 		local steps = math.ceil(view.after * 60)
 		for _ = 1, steps do

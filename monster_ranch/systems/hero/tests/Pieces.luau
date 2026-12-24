@@ -38,7 +38,8 @@ return function(t, share: number, shares: number)
 		mask = 1600,
 		pack = 2600,
 		cape = 2400,
-		hand = 2600,
+		hand = 3400,
+		friend = 2800,
 	}
 	local EFFECT = { aura = true, trail = true, steps = true, entrance = true, awakening = true }
 	-- Only these may hang over the eyes, and only a little.
@@ -281,7 +282,8 @@ return function(t, share: number, shares: number)
 							expect(math.abs(shares - 1) < 1e-4).toBe(true)
 						end
 						local low = group.centre - group.size / 2
-						if low.Y < -0.12 then
+						-- (What she holds is measured with her arm out; tests/held.spec plays it.)
+						if low.Y < -0.12 and slot ~= "hand" then
 							error("it goes through the ground: " .. low.Y)
 						end
 						-- Clear glass (the bubble of a helmet) hides nothing.

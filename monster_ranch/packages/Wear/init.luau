@@ -72,6 +72,7 @@ local Sheet = require(script.Sheet)
 local Skin = require(script.Skin)
 local Thin = require(script.Thin)
 local Suit = require(script.Suit)
+local Stuff = require(script.Stuff)
 local Sway = require(script.Sway)
 
 type Any = any
@@ -96,6 +97,7 @@ local Wear = {
 	Poses = Poses,
 	Sheet = Sheet,
 	Seat = Seat,
+	Stuff = Stuff,
 	Suit = Suit,
 	Sway = Sway,
 	Finishes = Finishes,
@@ -132,6 +134,18 @@ end
 Wear.EVEN = OF -- per joint, in its own axes: where its light comes from
 local JOINTS = #Figure.JOINTS
 -- Pieces of these slots are painted (Sheet): one picture for all clothes, one for all that grows or hangs behind.
+-- What a fabric (Stuff) is laid on: cloth. A gold buckle stays a gold buckle, and light stays light.
+local STUFFED = { matt = true, satin = true }
+local CLOTHES = {
+	top = true,
+	bottom = true,
+	shoes = true,
+	gloves = true,
+	neck = true,
+	hat = true,
+	cape = true,
+	pack = true,
+}
 local SHEETS: { [string]: string } = {
 	top = "cloth",
 	bottom = "cloth",
@@ -148,6 +162,8 @@ local SHEETS: { [string]: string } = {
 	tail = "wings",
 	cape = "wings",
 	pack = "wings",
+	hand = "wings",
+	friend = "wings",
 }
 
 function Wear.new(colours: Any): Any
@@ -170,6 +186,7 @@ function Wear.new(colours: Any): Any
 		Bind = Bind,
 		Figure = Figure,
 		Hair = Hair,
+		Hand = Hand,
 		Head = Head,
 		Lock = Lock,
 		Move = Move,
@@ -448,6 +465,7 @@ function Worker:_paint(shape: Any, hull: Any, options: Any, limb: string?, finis
 		kind = options.finish or "matt",
 		back = if at then (at :: CFrame):Inverse() else nil,
 		tones = tones,
+		stuff = if STUFFED[options.finish or "matt"] then self.stuff else nil,
 	})
 	local calm = if options.calm == nil then finish.calm else options.calm
 	local both = (limb or options.pair) and not options.side
@@ -631,6 +649,9 @@ function Worker:_add(
 		elseif sheet then
 			-- One colour for the whole triangle: between two fields lie all the others.
 			local first = c[i - (i - 1) % 3]
+			if self.stuff and first ~= Sheet.WHITE and STUFFED[name] then
+				first = self.stuff.flat(first)
+			end
 			faceUv[at + i] = if first == Sheet.WHITE then 1 else sheet:Flat(first, name, uvs, flats)
 		elseif not uv then
 			faceUv[at + i] = 1
@@ -671,6 +692,7 @@ end
 -- One piece of a look, painted when its slot is. back: a second hairstyle, whose back half goes with the front of this one.
 function Worker:Make(piece: Any, look: Any, back: Any?)
 	self.holds = self.holds or piece.slot == "hand" -- her right hand stays closed around it
+	self.friend = self.friend or piece.slot == "friend" -- somebody floats beside her
 	self.piece, self.sheet = piece.id, SHEETS[piece.slot]
 	self.seat = piece.slot == "bottom" and piece.seat ~= "own"
 	self.Cut = if self.sheet then Cut.record else Cut
@@ -777,7 +799,9 @@ end
 function Wear.over(colours: Any, own: Any): Any
 	local out = table.clone(colours)
 	for key, value in own do
-		out[key] = Shape.Colour.of(value)
+		if key ~= "fabric" then
+			out[key] = Shape.Colour.of(value)
+		end
 	end
 	return out
 end
@@ -817,11 +841,14 @@ local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: num
 		if type(piece) == "string" then
 			local path, part = string.match(piece, "^([^:]+):?(%a*)$")
 			piece, half = (find :: any)(path), part
-			-- A piece may have colours of its own.
-			local own = look.paints and look.paints[string.match(path, "^%w+")]
+			-- A piece may have colours of its own, and be made of something else than the rest.
+			local slot = string.match(path, "^%w+")
+			local own = look.paints and look.paints[slot]
 			if own then
 				w.colours = Wear.over(whole, own)
 			end
+			local fabric = if own then own.fabric elseif CLOTHES[slot] then look.fabric else nil
+			w.stuff = fabric and Stuff.new(fabric, w.colours)
 		end
 		if piece.live and not table.find(lives, piece.live) then
 			table.insert(lives, piece.live)
@@ -845,7 +872,7 @@ local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: num
 		try(function()
 			wear(piece)
 		end)
-		w.colours = whole
+		w.colours, w.stuff = whole, nil
 	end
 	if halves.front or halves.back then
 		try(function()
@@ -862,6 +889,8 @@ local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: num
 	Head.make(w, look.head)
 	local hero = w:Finish()
 	hero.failed, hero.lives, hero.spots = failed, lives, w.spots
+	hero.friend = w.friend
+	hero.holds = w.holds -- she has something in her right hand (Poses: mover.Hold)
 	hero.face = table.clone(look.face or {})
 	hero.face.skin, hero.face.fringe = w.colours.skin, w.fringe
 	return hero

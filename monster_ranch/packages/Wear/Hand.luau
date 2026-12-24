@@ -12,6 +12,9 @@
 		                                                      is paint; tip: the colour of the fingers of a whole glove
 		Hand.GRIP                    CFrame in the space of the arm: the middle of the closed right hand, what it holds stands
 		                             along its Y, the back of the hand is its +X
+		Hand.HOLD                    the same place for a thing of the slot hand, in the bind pose: +Y is up and -Z before her as
+		                             soon as she holds it out (Poses: mover.Hold). Hand.HELD: so many radians it is turned in
+		                             her fist. Pieces take it from Systems/Hero/Held
 	Space of the hand: the fingers down (-Y), the back of the hand +X, the thumb in front (-Z). On the arm it is turned a
 	little inwards (TURN), as a loose arm hangs: from the front one sees its back and all fingers.
 ]]
@@ -31,6 +34,14 @@ local w = -M.upper - M.fore
 local TURN = CFrame.Angles(0, math.rad(46), 0)
 Hand.TURN = TURN
 Hand.GRIP = TURN * CFrame.new(-0.15, w - 0.3, -0.01) * CFrame.Angles(math.rad(90), 0, 0)
+
+-- Her lower arm points a little outwards when she holds a thing out; the thing looks ahead all the same.
+local HELD = math.rad(12)
+Hand.HELD = HELD
+Hand.HOLD = Figure.bind("rightshoulder")
+	* TURN
+	* CFrame.fromMatrix(V3(-0.15, w - 0.3, -0.01), V3(1, 0, 0), V3(0, 0, -1), V3(0, 1, 0))
+	* CFrame.Angles(0, HELD, 0)
 
 -- The mitten: the thumb more to the front than on the open hand.
 local REST = CFrame.Angles(0, math.rad(24), 0)

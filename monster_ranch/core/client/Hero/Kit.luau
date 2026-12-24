@@ -190,13 +190,16 @@ end
 
 function Kit:Spots(name: string): { Any }
 	local template = self.hero._template
+	self._of = template -- the look these places belong to
 	return template and template.spots[name] or {}
 end
 
 function Kit:Frame(spot: Any): CFrame
 	local hero = self.hero
-	local warp = hero._sway.warps[spot.bone] or Wear.Figure.warp(hero.CFrames, CFrame.identity, spot.bone)
-	return warp * CFrame.new(spot.at)
+	-- She may have changed since: what still fades stays where it was on her head, its bone is gone.
+	local warp = if self._of == nil or self._of == hero._template then hero._sway.warps[spot.bone] else nil
+	local joint = if spot.bone <= #hero.CFrames then spot.bone else Wear.Figure.INDEX.neck
+	return (warp or Wear.Figure.warp(hero.CFrames, CFrame.identity, joint)) * CFrame.new(spot.at)
 end
 
 function Kit:Where(spot: Any, more: Vector3?): Vector3

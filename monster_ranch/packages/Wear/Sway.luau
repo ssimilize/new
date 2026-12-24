@@ -134,6 +134,7 @@ local function hand(self: Any, own: Any, warp: CFrame, hands: any, neck: CFrame)
 		return
 	end
 	local much = min(if row.part == "thumb" then all.Z elseif row.part == "last" then all.Y else all.X, 1)
+	much = if row.held then max(much, 0.94) else much -- whatever the pose says, she does not let go
 	for i, id in row.bones do
 		local p, turn = row.points[i], row.turns[i]
 		if turn then

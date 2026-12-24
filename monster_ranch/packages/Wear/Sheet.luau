@@ -10,6 +10,7 @@
 		    rules = shape.rules, back = CFrame?, tones?, late = rules over the shade, in the bind pose
 		    base = fn(p, q, h) -> colour     instead of the colours of the corners, for a swept blade (Lock)
 		    open = true                      its inside is left out: it keeps the colour of its corners
+		    stuff = Stuff.new(..)            what it is made of: a pattern under the shade, a shine over it
 		sheet:Slot(chart, i, uvs, known, mirrored) -> index       where corner i lies: its place in uvs is filled in by Pack
 		sheet:Flat(colour, kind, uvs, known) -> index             the middle of a small field of that colour: what is in no
 		    island (the inside of a lock). Under a glowing surface the paint of a corner counts for nothing
@@ -539,7 +540,8 @@ function Sheet:Paint(tone: (number, string?) -> (number, number, number), rest: 
 	end
 	for _, one in self.islands do
 		open(one.chart.options.kind)
-		local base = word(one.colour)
+		local stuff = one.chart.options.stuff
+		local base = word(if stuff then stuff.flat(one.colour) else one.colour)
 		local wide, tall = one.wide, one.tall
 		if one.turned then
 			wide, tall = tall, wide
@@ -561,6 +563,8 @@ function Sheet:Paint(tone: (number, string?) -> (number, number, number), rest: 
 		local rules, back = options.rules or {}, options.back
 		local base, pp, qq, hh = options.base, shape.p, shape.q, shape.h
 		local late = options.late or {}
+		local stuff = options.stuff
+		local under, over = stuff and stuff.under, stuff and stuff.over
 		local bx, by, bz, r1, r2, r3, r4, r5, r6, r7, r8, r9 = 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1
 		if back then
 			bx, by, bz, r1, r2, r3, r4, r5, r6, r7, r8, r9 = back:GetComponents()
@@ -647,7 +651,7 @@ function Sheet:Paint(tone: (number, string?) -> (number, number, number), rest: 
 			end
 			-- One colour all over: most of the picture.
 			local whole = -1
-			if quiet and not base and c[i] == c[i + 1] and c[i] == c[i + 2] and shaded ~= 1 then
+			if quiet and not base and not stuff and c[i] == c[i + 1] and c[i] == c[i + 2] and shaded ~= 1 then
 				local colour: any = c[i]
 				for k, rule in rules do
 					local with = if state[k] == 0 then rule.outside else rule.inside
@@ -741,6 +745,9 @@ function Sheet:Paint(tone: (number, string?) -> (number, number, number), rest: 
 						colour =
 							follow(rules, state, colour, scale, lx, ly, lz, kx, ky, kz, along, across, up)
 					end
+					if under then
+						colour = under(colour, lx, ly, lz, kx, ky, kz, scale)
+					end
 					if shaded > 0 then
 						local share = 1
 						if shaded == 1 then
@@ -750,6 +757,9 @@ function Sheet:Paint(tone: (number, string?) -> (number, number, number), rest: 
 							local deep = if tint then tint(colour) else Cut.shade(colour, depth)
 							colour = if share >= 1 then deep else mix(colour, deep, share)
 						end
+					end
+					if over then
+						colour = over(colour, gx, gy, gz, mx, my, mz, scale)
 					end
 					if not quiet then
 						colour = follow(late, after, colour, scale, gx, gy, gz, mx, my, mz, along, across, up)

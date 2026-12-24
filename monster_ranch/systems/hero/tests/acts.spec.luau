@@ -106,15 +106,19 @@ return function(t)
 			for _ = 1, 20 do
 				lands:Step(FRAME)
 			end
-			local before = lands.high
+			-- Her knees give way and her hips come down with them; a second later she stands as before.
+			local function hips(): number
+				return lands:Root(t.Roblox.CFrame.new()).Y
+			end
+			local before = hips()
 			lands:Press(1)
-			local low, high = before, before
-			for _ = 1, 30 do
+			local low = before
+			for _ = 1, 36 do
 				lands:Step(FRAME)
-				low, high = math.min(low, lands.high), math.max(high, lands.high)
+				low = math.min(low, hips())
 			end
 			expect(low < before - 0.1).toBe(true)
-			expect(math.abs(lands.high - before) < 0.1).toBe(true)
+			expect(math.abs(hips() - before) < 0.1).toBe(true)
 		end)
 	end)
 end

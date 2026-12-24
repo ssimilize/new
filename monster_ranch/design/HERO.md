@@ -50,8 +50,10 @@ hero **awakens**: hair lifts and glows, wings unfold, the ground ring burns, and
 - The ink line is an inverted hull of **even** thickness (0.014 on a star to 0.026 on clothes), skinned with the same weights as what it surrounds, none inside the face. All ink is one mesh.
 - Shading is painted in hard steps from a light nearly straight above, as she stands; two tones and one light. The light of the world does not touch what is painted (5b, "As painted"), so a colour on the sheet is the colour in the game. Clothes, hair and wings are **painted pictures** (5b); the rest carries its colours on the corners.
 - Colours are channels: main, second, accent, glow, each 0xRRGGBB, plus skin, hair base, hair tip. They are put in when the mesh is filled; a new colour is a new bake of 0.2 to 0.3 s behind a small pop of sparkles.
-- **Finishes** (material, tone rule, extras) multiply every piece: matt, satin, gold, chrome, glass, crystal, jelly, plush, clay, foil, lava, ice, shadow, galaxy, holo, neon line, pixel, paper, wood, pearl. **Patterns** (stripes, dots, checks,
-  stars, flames, hearts, clouds, waves, circuit, bones, half and half) are fields for `Split`.
+- **Fabrics** (`packages/Wear/Stuff`, 24 Dec): what a piece is made of, by the player's choice. Seventeen: stripes, dots, checks, stars, hearts, paws, rainbow, patchwork, comic ink, candy, silver, beetle, gold, ice, lava, holo, galaxy. A fabric is paint and nothing
+  else: a pattern under the drawn shade, a shine over it, so it costs no part, no light and no second picture. Seams and lines of ink stay, and every fabric has two answers, one for the main colour and one for the others: a jacket stays that jacket. `look.fabric` is for all her clothes,
+  `look.paints[slot].fabric` for one piece (wings too). Laid on `matt` and `satin` only: a buckle of gold stays one, light stays light. No rose gold and no skin colours: from ten studs away she must never look undressed (`Seat` draws the seat of every trouser of another fabric).
+- Finishes a piece chooses itself: `Finishes.luau`.
 - Others' heroes: the server bakes saved looks and they replicate (needs the measurement above); the owner's client bakes previews in the studio only. Recipes live in a folder the kit does not collect (`Wear`, not `Kit`).
 
 ## 5. The figure
@@ -111,7 +113,7 @@ Whoever builds a piece reads the header of `packages/Wear/init.luau` first; this
 - **Seen from behind and below.** That is the picture of the whole flight. `Flyer` holds her chest 18 degrees up (`RISE`), so jacket, trousers and wings show under the hair; toes are stretched, and a shoe needs a **sole with a picture** (the
   Strider has the paw of a kitten; a star in a ring looks like the mark of a known shoe). Around her is only a breath of white light; the ink line is her outline.
   **Trousers read as clothes from behind, in every colour.** Players choose the colours, and plain cream or peach on the seat looks like bare skin from there. Either the seat has a colour far from every skin (25 in CIE Lab, `Wear.Seat.near`), or it shows a belt line, a seam and two back pockets in ink, low enough to show under a jacket. `w:Put(shape, { name = "trousers" })` in a piece of the slot `bottom` does that by itself (`packages/Wear/Seat.luau`); a piece that draws its own says `seat = "own"`. The pieces specs paint every bottom in cream, peach, caramel and blush and look at it from behind and from below.
-- **Poses** (`Poses.ROWS`, a row is all it takes): stand run hop ready brace, fly dive tuck fall open land, carry cheer float power gather wave star sit, clasp flare reach hug fist arrow stuck knock hide.
+- **Poses** (`Poses.ROWS`, a row is all it takes; how they move: 5d): stand run hop ready brace, fly dive tuck fall open land, carry cheer float power gather wave star sit, clasp flare reach hug fist arrow stuck knock hide.
   `lune run systems/hero/tools/clear` measures every pose for hands that go into her own legs, trunk or head.
 - **For scenes**: `hero.Shift` (a CFrame over her place), `hero:Show(0..1)`, `hero.More` (degrees over the pose), `hero.Laid` (who places her in the air lays her down).
 - **Memory**: `Hero.Make` keeps the looks that are worn, and of those nobody wears the last one near and three far, for 20 seconds: they hold live pictures. Of the baked ones for the studio's pictures it keeps 3 and 6. A page that holds templates itself has to limit itself.
@@ -130,6 +132,49 @@ opens) is a chain with **`kind = "own"`**: the piece itself says how each bone s
 - Looks only. The stroke says nothing about height or speed; the pose does not change with the piece.
 - To look at it: `lune run systems/hero_wings/tools/back <set or look> sheet|flight|phone|beat|rest|poses|back|far` (four to ten seconds, no browser).
 
+## 5d. How she moves (24 Dec 2026)
+
+A row of `Poses` is still all it takes; weight, delay and swing come by themselves and nobody draws them. What the rows get:
+
+- **Nothing begins or ends at once.** Every joint is on a spring; a row says how quick and how much it swings over. `before` = a small move the other way first (she squats before she leaps, leans back before she runs). Hands
+  come after arms, the head after the back. `mover:Press(much)` lets her weight come down: 0.3 a step, 1 a fall.
+- **Her steps are as long as her way** (`mover.Speed`), she leans into a start, a stop and a turn (`Lean`), brakes with a skid, and lands by how far she fell.
+- **Scenes** (`Wear.Acts`, `Poses.ACTS`): rows one after the other with faces and sounds (`mover.Said`). 37 of them: idle life (yawn, stretch, balance, a pebble, a look at the shoes), trying on (trytop, trylegs, tryfeet, tryhead,
+  tryback, tryhair), feelings (giggle, startled, shrug, dizzy, applaud, victory). **Dances** (14) go in the beat of the music by a clock all players share: who joins is in the same beat. All of them our own; no dance somebody knows from elsewhere (section 11).
+- **Held poses** (`Wear.Stances`, 16): what a picture wants (heart, heroland, archer, headstand, throne, leap, nap ...). **Ways** (`Wear.Styles`, 28): how she stands, walks and runs, flies.
+- **Mind** (`core/client/Hero/Mind`): what she does when nobody steers. She looks at her nearest pet, at people, at the camera, gets bored after a while, hears what happens (`mind:React(word)`).
+- **Feels** (`systems/hero/src/client/Feels`): the list from things that happen in the game to what she does: an egg hatches, a heart comes, a record falls, a friend arrives.
+- **Worn** (`core/client/Hero/Worn`): the effects of a look live in the game: aura while she stands, steps and trail while she goes, more of them in Fever, the entrance when she comes home, the awakening on the ranch.
+- Everybody can see it: a tap on oneself on the ranch opens a strip with dances, poses and the awakening (`systems/hero_studio/src/client/Moves`); a tap on somebody else says hello or joins their dance.
+- **On a postcard** she takes the pose together with her pets (`hero` in a row of `systems/postcards/src/shared/Config.POSES`) and looks into the camera.
+- **My own avatar of Roblox is never seen**: from the first frame on it is hidden, also while she is still being made; after 12 seconds without a hero it is seen after all (`Walker`, `Hero.WAIT`). Of others it is seen until their hero is there.
+- Look at a movement in two seconds: `lune run systems/hero/tools/puppet starshuffle heroland -- 12 160`, then `python systems/hero/tools/puppet.py`. Proof: `hero/acts`, `Wear`, `lune run systems/hero/tools/clear`.
+
+## 5e. Things in her hand (24 Dec 2026)
+
+The slot `hand` (right hand, one at a time). While she stands, walks and runs she holds it up before her; in a dance, a pose or the air it goes where her hand goes (`Poses: mover.Hold`, set by itself when the look has something in this slot). The hand that holds is a fist and never the mitten.
+
+- A thing is one file in `systems/hero/src/shared/Wear/hand/`, built with `systems/hero/src/shared/Held` (read its header): upright around the middle of the fist, +Y up, -Z away from her, +X to her right. `held:Put` paints its light as she holds it, `held:Rod` makes sticks, `Held.face` a small face, `held:Level` keeps a bone upright whatever the arm does.
+- **Every thing lives.** A thing that only lies in the hand is not finished: the balloon has opinions, the wind wheel turns with her speed, the umbrella turns inside out in a fall, the yo-yo goes down and up, the comet runs round her hand on its leash.
+- At most 3400 triangles with ink near, 1000 far (`lune run systems/hero/tools/weigh hand`). `tests/held.spec` plays each one while she stands, walks, runs and flies and says how deep it goes into her head; `lean` in `Held.new` gives it room.
+- Colours only from `w.colours`, so a pot of paint changes them as well. The pattern rule of `Cut.split` is asked at the place where the shape is when it is put: move the shape first, or pass `at` to `held:Put`.
+- Look at every one from the front before it is kept. The first foam paw had one toe up and was a rude sign.
+
+There are 30: a stick, a wand for bubbles, balloon, lantern, lollipop, wind wheel, umbrella, ice cream, fish, squeaking hammer, star wand, a storm in a jar, comet on a leash, yo-yo, foam paw, banner, Gulp's toothbrush, carrot sword, a pocket universe, a key with wings, a sparkler, a microphone that sings, a folding fan, a giant paintbrush, a camera with one eye, a wooden sword, a rubber duck, a magnet, somebody in a box, a banana telephone.
+
+**She uses it.** `hero:Pose("use")` with `hero:Feel("use")`: a finger on the thing in the studio, its button in the strip on the ranch (`Hero:Move("hand/hammer")`, everybody sees it). In a move `Held.swell(s, seconds)` and `Held.round(s, seconds, turns)` say how much it answers.
+
+## 5f. Companions (24 Dec 2026)
+
+The slot `friend`: somebody small who floats over her left shoulder. One file in `systems/hero/src/shared/Wear/friend/`, built with `Held.friend` (same helper, same rules as 5e; modelled around its middle, face to -Z, 0.6 to 0.9 studs high).
+
+- What all of them do comes from `Held.friend`: they lag behind when she runs and swing past their place when she stops, look at her now and then, turn once around for joy (star, ring, gift, love, cheer) and hide behind her head, shaking, when something bumps or frightens her. The piece itself only says what is its own: wings, tail, tongue, pages, propeller.
+- Every one is a joke with a face. A sweet thing without an idea is not a companion.
+- At most 2800 triangles with ink near. `tests/friend.spec` plays each one while she stands, runs, flies, falls, cheers and bumps, and says how deep it goes into her head.
+- It is no pet and never looks like one of ours: pets have weight and belong to the ranch.
+
+There are 16: toast, a second moon with a night cap, Gulp's little cousin, a paper bird, the ghost of a marshmallow, a cloud cat, a jellyfish lamp, a book that knows everything, a spark, a lost satellite, a pocket dragon, a whale in a teacup, a cactus with a balloon, a mirror ball, a snail with a propeller, a baby black hole.
+
 ## 6. What one can choose
 
 Slots, with the number to reach for launch of the feature, all combinable, no "one thing per slot" where it makes sense (two pins, three marks):
@@ -142,7 +187,7 @@ Slots, with the number to reach for launch of the feature, all combinable, no "o
 | Body | tops 48, bottoms 36, shoes 30, gloves 20, capes and scarves 40, packs 20 |
 | Behind | **wings 60, tails 30** |
 | Effects | **auras 40, trails 30, footsteps 20, entrances 16, awakenings 16** |
-| Hands | hand things 30 (fan, lantern, big brush, microphone, wooden sword, umbrella ...), companions 16 |
+| Hands | hand things 30, all built, 5e; companions 16, all built, 5f |
 | Motion | poses and emotes 50, styles of standing, walking and flying 12 each |
 
 First wave: 300 to 400 pieces that all pass the bar. A hundred good ones beat four hundred thin ones.
@@ -163,6 +208,12 @@ Budgets: your hero at most 150 living particles, others 40; one light without sh
 A room on the ranch and a screen from the HUD: the hero stands large on a turning stand, in the light of the world of the day; camera flies to the part one is choosing; every tap changes the hero at once with a small pop and a reaction of the hero (looks at the new shoes, flutters the wings, laughs at the silly hat).
 Pages: Face, Hair, Outfit, Wings and tail, Effects, Motion, Sets. In each: pictures of the pieces on **your** hero's head or body, filters (mine, new, near), colour field with four channels and ready palettes, finish, pattern, sliders. **Try on everything**, a card says how to get it and one tap pins it as a wish (its progress then shows on the HUD).
 Dice with locks for the parts one wants to keep; eight outfits; undo; a short code to share a look; a photo page with poses, backgrounds of the nine worlds, frames, pets in the picture. One thumb, 568x320 first.
+
+**As it stands (24 Dec 2026).** What one taps flies to her and the old piece into Gulp's mouth; she looks at it where it sits. A piece of four or five stars has a moment of its own the first time, also when it comes out of a parcel: dark, a cone of light, its name, its stars.
+A finger that taps her tickles her, round and round makes her dizzy. One pot can be for all she wears or for this piece only (`look.paint[slot]`, in the code too). Photos on the motion page move.
+And whatever it is, it can be of another fabric: a line of them hangs beside the scarves on her own clothes, and in the paint they lie as small cushions, for all or for this piece only.
+**The show** (`client/Film`): sixteen seconds cut to the music, made for whoever records the screen: out of Gulp's mouth, the shoes, the face, the back, her dance, a leap, her name. **The photo studio** (`client/Shoot`): her poses and dances, sixteen faces, the skies
+of the worlds she has reached, four frames (instant picture, magazine with its name behind her head and what is rarest on her, a card to collect), the wardrobe out of the picture if one likes; taken by the shutter of the postcards, kept only when Roblox has asked. Pictures with the pets are the postcards (`systems/postcards`).
 First visit: a face, a hair, a colour, done in 40 seconds, then straight back to the seesaw. "My avatar" stays a choice: the Roblox avatar then wears wings, tail, auras, capes, halos, hats, trails, hand things, companions and awakenings.
 
 ## 9. Earning

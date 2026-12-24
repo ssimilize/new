@@ -23,6 +23,8 @@
 		hero.Floor = number?        how high the ground is, where one knows it: spares the ray for her shade
 		hero.Shift = CFrame?        laid over her place, in her own space: an entrance that falls from the sky or spins. Her
 		                            place, her feet and her shade stay where she is put
+		hero.Holds                  is there something in her right hand? She uses it with Pose("use") and Feel("use")
+		hero.Friend                 is there a companion? hero:Beside() -> Vector3 is where it floats; Feel("love") makes it whirl
 		hero.Laid = true            who places her in the air lays her down himself: her poses there do not tilt her
 		hero.More = { [joint] = Vector3 }?   degrees over those of the pose: she leans into a turn, her legs come after
 		hero:Show(much)             1 = there, 0 = nothing of her to see; also after a change of clothes
@@ -149,6 +151,8 @@ function Hero:_wear(template: Any, face: Any)
 	self._template = template
 	self.Triangles, self.Pieces = template.triangles, template.pieces
 	self._sway = Sway.new(template.chains)
+	self._mover.Hold, self.Holds = template.holds, template.holds == true
+	self.Friend = template.friend == true
 	self._facePart = nil
 	self._alive:Fresh()
 	self._glows = {}
@@ -347,6 +351,11 @@ end
 -- On the ground, or where the ground would be under one who floats.
 function Hero:Feet(): CFrame
 	return self._place
+end
+
+-- Where her companion floats, over her left shoulder (Systems/Hero/Held: FRIEND).
+function Hero:Beside(): Vector3
+	return self:Feet() * Vector3.new(-2.12, 4.7, -0.28)
 end
 
 function Hero:Head(): CFrame
@@ -596,5 +605,6 @@ end
 function Hero.Walker(options: Any): Any
 	return Walker.new(Hero, options)
 end
+Hero.Hide, Hero.WAIT = Walker.Hide, Walker.WAIT -- a character of Roblox before its walker is there
 
 return Hero

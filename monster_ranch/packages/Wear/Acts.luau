@@ -1565,6 +1565,168 @@ return function(Poses: any): any
 			},
 		},
 	}
+	-- Something new in her right hand: held out and looked at, once around, up in the air with it.
+	ACTS.tryhand = {
+		seconds = 2.8,
+		keys = {
+			{
+				0,
+				P({
+					rs = v(52, -16, 34),
+					re = v(34),
+					rw = v(0, -66, 0),
+					ls = v(10, 0, -26),
+					le = v(42),
+					n = v(-6, -34, -6),
+					w = v(4, -8, 0),
+					quick = 17,
+					hand = 1,
+					move = function(t, add)
+						add("rightwrist", 0, 0, 13 * sin(t * 9))
+						add("neck", 0, 0, 5 * sin(t * 4.5))
+					end,
+				}),
+				face = "surprised",
+			},
+			{
+				0.95,
+				P({
+					rs = v(158, 0, 24),
+					re = v(10),
+					ls = v(-18, 0, -52),
+					le = v(28),
+					w = 8,
+					n = v(12, -10, 0),
+					quick = 22,
+					hand = 1,
+					wings = OPEN,
+					move = function(t, add)
+						add("rightshoulder", 0, 0, 7 * sin(t * 11))
+					end,
+				}),
+				face = "joy",
+				hop = { 0.9, 0.42, 0.7 },
+				spin = { 360, 0.5 },
+			},
+			{
+				1.7,
+				P({
+					rs = v(148, 0, 34),
+					re = v(14),
+					ls = v(-14, 0, -64),
+					le = v(24, 0, 86),
+					w = v(7, 8, 0),
+					n = v(6, -8, 6),
+					H = v(0, 0, 10),
+					quick = 20,
+					hand = 1,
+					wings = OPEN,
+				}),
+				face = "smile",
+			},
+		},
+	}
+	-- Somebody small beside her left shoulder: a look up, a finger held out, a laugh.
+	ACTS.tryfriend = {
+		seconds = 2.6,
+		keys = {
+			{
+				0,
+				P({
+					S = v(12, 0, 26),
+					E = 30,
+					n = v(10, 34, 8),
+					w = v(-4, 10, 0),
+					quick = 18,
+				}),
+				face = "surprised",
+			},
+			{
+				0.7,
+				P({
+					ls = v(96, 0, -46),
+					le = v(38),
+					rs = v(-6, 0, 30),
+					re = v(24),
+					n = v(12, 32, 10),
+					w = v(-3, 14, 4),
+					H = v(0, 0, 6),
+					quick = 17,
+					hand = 0.15,
+					wings = OPEN,
+					move = function(t, add)
+						add("leftwrist", 0, 0, 12 * sin(t * 10))
+						add("neck", 0, 0, 5 * sin(t * 5))
+					end,
+				}),
+				face = "joy",
+			},
+			{
+				1.7,
+				P({
+					S = v(14, 0, 16),
+					E = v(96, 0, -34),
+					n = v(-4, 20, 12),
+					w = v(-6, 6, 0),
+					quick = 18,
+					move = function(t, add)
+						add("waist", 0, 0, 3 * sin(t * 13))
+					end,
+				}),
+				face = "laugh",
+			},
+		},
+	}
+	-- She uses what she holds: back with it, out it goes, and a look at what it does.
+	ACTS.use = {
+		seconds = 1.7,
+		keys = {
+			{
+				0,
+				P({
+					rs = v(20, 0, 20),
+					re = v(92),
+					rw = v(0, -80, 0),
+					ls = v(6, 0, -24),
+					le = v(30),
+					w = v(5, 12, 0),
+					dip = 16,
+					quick = 24,
+					hand = 1,
+				}),
+			},
+			{
+				0.2,
+				P({
+					rs = v(76, -8, 30),
+					re = v(18),
+					rw = v(0, -80, 0),
+					ls = v(-22, 0, -44),
+					le = v(24),
+					w = v(-9, -10, 0),
+					n = v(6, -8, -4),
+					quick = 24,
+					hand = 1,
+					wings = OPEN,
+				}),
+				face = "joy",
+			},
+			{
+				1,
+				P({
+					rs = v(40, -10, 34),
+					re = v(58),
+					rw = v(0, -80, 0),
+					ls = v(4, 0, -22),
+					le = v(24),
+					n = v(-2, -16, -5),
+					quick = 15,
+					hand = 1,
+				}),
+				face = "laugh",
+			},
+		},
+	}
 	ACTS.trylegs = {
 		seconds = 2.2,
 		keys = {

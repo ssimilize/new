@@ -25,6 +25,8 @@ return function(t)
 
 		it("puts my hero on the feet of my character", function()
 			local c, Hero = client(ALL)
+			-- Nobody ever sees the avatar of Roblox, also not while she is being made.
+			expect(c.character.HumanoidRootPart.LocalTransparencyModifier).toBe(1)
 			-- (She is made in slices of 4 ms: on a busy PC that takes many frames.)
 			for _ = 1, 400 do
 				local mine = Hero:Mine()

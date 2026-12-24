@@ -167,6 +167,7 @@ function Make.shape(look: Any): Any
 			and shape.pieces == look.pieces
 			and shape.face == look.face
 			and shape.paints == look.paints
+			and shape.fabric == look.fabric
 		then shape
 		else look
 end
@@ -205,7 +206,8 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 		rest()
 		template.groups, template.parts = {}, {}
 		template.chains, template.triangles, template.pieces = hero.chains, 0, hero.pieces
-		template.lives, template.spots = hero.lives, hero.spots
+		template.lives, template.spots, template.holds = hero.lives, hero.spots, hero.holds
+		template.friend = hero.friend
 		template.face, template.faces, template.side = hero.face, {}, if o.far then 256 else 512
 		while template.side > 128 and not Live.room(template.side) do
 			template.side //= 2

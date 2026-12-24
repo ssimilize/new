@@ -555,6 +555,77 @@ return function(t)
 			end
 		end)
 
+		it("take another fabric: two colours stay two, ink stays ink, and none of them is skin", function()
+			local colours = { main = 0xF6F1E4, second = 0x2B3F8C, accent = 0xE8455A }
+			for _, id in Wear.Stuff.IDS do
+				local stuff = Wear.Stuff.new(id, colours)
+				local shown, other, ink = {}, 0, 0
+				local function at(colour: number, i: number): number
+					local x, y, z = i % 13 * 0.09 - 0.55, i // 13 * 0.11, i % 7 * 0.05
+					local a, b = math.sin(i * 1.7) * 0.7, math.cos(i * 2.3) * 0.7
+					local c = -math.sqrt(math.max(0.02, 1 - a * a - b * b))
+					if stuff.under then
+						colour = stuff.under(colour, x, y, z, a, b, c, 130)
+					end
+					return if stuff.over then stuff.over(colour, x, y, z, a, b, c, 130) else colour
+				end
+				for i = 1, 260 do
+					local main = at(colours.main, i)
+					assert(main == math.floor(main) and main >= 0 and main <= 0xFFFFFF, id .. ": no colour")
+					shown[main] = true
+					other += if at(colours.second, i) ~= main then 1 else 0
+					ink += if at(Wear.INK, i) // 65536 < 90 then 1 else 0
+				end
+				local many = 0
+				for _ in shown do
+					many += 1
+				end
+				assert(many > 1, id .. " is plain")
+				-- (Patchwork makes one cloth of all.)
+				assert(other > (if id == "patchwork" then -1 else 90), id .. ": two colours became one")
+				assert(ink == 260, id .. " draws over the lines")
+				expect(type(stuff.flat(colours.main))).toBe("number")
+			end
+			expect(Wear.Stuff.new("velvet", colours)).toBeNil()
+			expect(Wear.Stuff.new(nil, colours)).toBeNil()
+		end)
+
+		it("are plain again behind a piece of another fabric", function()
+			local function one(fabric: string?): any
+				local function ball(slot: string): any
+					return {
+						id = "ball",
+						slot = slot,
+						make = function(w)
+							local form = Shape.new():Add(
+								Shape.ball(V(0.4, 0.4, 0.4), 8, w.colours.main),
+								V(0, if slot == "top" then 3 else 5, 0)
+							)
+							w:Put(form, { bind = "neck", name = slot })
+						end,
+					}
+				end
+				return Wear.dress({
+					colours = { skin = SKIN, main = 0xF6F1E4, second = 0x2B3F8C },
+					pieces = { "top/ball", "wings/ball" },
+					paints = { top = { main = 0x3355CC, fabric = fabric } },
+				}, function(path)
+					return ball(string.match(path, "^%w+"))
+				end, true, 128)
+			end
+			local gold, cloth = one("gold"), one(nil)
+			expect(gold.failed).toEqual({})
+			expect(gold.triangles).toBe(cloth.triangles)
+			expect(#gold.groups).toBe(#cloth.groups)
+			local differ = 0
+			for name, sheet in cloth.sheets do
+				local a, b = sheet:Paint(plain, none), gold.sheets[name]:Paint(plain, none)
+				expect(buffer.len(a)).toBe(buffer.len(b))
+				differ += if buffer.tostring(a) ~= buffer.tostring(b) then 1 else 0
+			end
+			expect(differ).toBe(1) -- the clothes; hair, wings and skin are as they were
+		end)
+
 		it("hold the skin beside the face and the shade under the jaw", function()
 			local hero = dressed()
 			local face = nil

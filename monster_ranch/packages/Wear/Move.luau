@@ -20,6 +20,8 @@
 		event since      what happened to her last (Mood.FEEL: "star" "bump" "launch" ...) and how many seconds ago; or nil, 99
 		own              a table that stays, one for every chain: springs, how far a wheel has turned
 		side             the chain's own: 1 right, -1 left
+		warp, base       CFrame: what moves its joint, and the bone above this one, from the bind pose into the world. A thing
+		                 in the hand asks it where up is
 	Never a random number: two screens show the same hero.
 
 		Move.new() -> s
@@ -29,6 +31,8 @@
 		Move.spring(own, key, goal, quick, calm, dt) -> number       comes after, swings over (calm 0.2) or not (1)
 		Move.beat(phase) -> number                 a stroke, -1..1: down is quick, up is slow
 		Move.turn(x, y, z) -> CFrame               degrees: nod, turn, roll
+		Move.level(s, own, quick, calm, swing) -> CFrame      whatever the hand does, this stays upright (a lantern, a balloon): comes
+		                                           after, and leans with the air and with what is sudden, `swing` degrees at most
 		Move.to(way) -> CFrame                     what stood upright points along `way`
 		Move.wave(t, n) -> number                  uneven and restless, about -1..1, never the same twice in a row
 ]]
@@ -60,6 +64,9 @@ function Move.new(): Any
 		lift = 0,
 		since = 99,
 		side = 1,
+		body = CFrame.identity,
+		warp = CFrame.identity,
+		base = CFrame.identity,
 		own = {},
 	}
 end
@@ -82,7 +89,7 @@ function Move.feel(s: Any, dt: number, o: Any)
 				clamp(math.deg(math.asin(clamp(was:Cross(look):Dot(body.UpVector), -1, 1))) / dt, -360, 360)
 		end
 	end
-	s.at, s.look = at, look
+	s.at, s.look, s.body = at, look, body
 	s.high = body:VectorToObjectSpace(Vector3.yAxis)
 	local air = body:VectorToObjectSpace((o.wind or Vector3.zero) - pace)
 	if air.Magnitude > 40 then
@@ -96,11 +103,12 @@ function Move.feel(s: Any, dt: number, o: Any)
 end
 
 function Move.run(s: Any, chain: Any, own: Any, warp: CFrame, warps: { CFrame })
-	s.own, s.side = own, chain.side or 1
+	s.own, s.side, s.warp = own, chain.side or 1, warp
 	local from, points, bones, move = chain.from, chain.points, chain.bones, chain.move
 	for i, id in bones do
 		local p, above = points[i], if from then from[i] else i - 1
 		local base = if above == 0 then warp else warps[bones[above]]
+		s.base = base
 		warps[id] = base * CFrame.new(p) * move(i, s) * CFrame.new(-p)
 	end
 end
@@ -119,6 +127,26 @@ function Move.spring(own: Any, key: any, goal: number, quick: number, calm: numb
 		one[1] += one[2] * h
 	end
 	return one[1]
+end
+
+function Move.level(s: Any, own: Any, quick: number, calm: number, swing: number): CFrame
+	local body: CFrame, base: CFrame = s.body, s.base
+	local dt = s.dt
+	-- In the axes of her body the air comes from before her; what hangs or floats is left behind.
+	local much = swing / 40
+	local x = clamp(s.air.Z * much + s.jolt.Z * 0.03, -swing, swing)
+	local z = clamp(-s.air.X * much - s.jolt.X * 0.03 + s.turn * 0.05, -swing, swing)
+	x = Move.spring(own, "levelx", x, quick, calm, dt)
+	z = Move.spring(own, "levelz", z, quick, calm, dt)
+	local look = body.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	-- Head down or on her back there is no before: then the way her belly shows.
+	if flat.Magnitude < 0.35 then
+		local up = body.UpVector
+		flat = Vector3.new(up.X, 0, up.Z)
+	end
+	local goal = CFrame.lookAt(Vector3.zero, flat.Unit) * CFrame.Angles(rad(x), 0, rad(z))
+	return base.Rotation:Inverse() * goal
 end
 
 function Move.beat(phase: number): number

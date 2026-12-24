@@ -143,6 +143,57 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("hides my avatar while she is being made, but not for ever", function()
+			local c, Hero, Looks = client()
+			local character = c.localPlayer.Character
+			local root = character.HumanoidRootPart
+			local plain = table.clone(Looks.storm)
+			plain.pieces = {}
+			local function walker(own: boolean)
+				local one
+				c.world:Run(function()
+					one = Hero.Walker({
+						character = character,
+						look = plain,
+						own = own,
+						now = true,
+						stage = c.kernel.Core.Stage,
+					})
+				end)
+				one.Hero.Ready = function() -- she cannot be made
+					return false
+				end
+				return one
+			end
+			local function step(one, seconds: number)
+				c.world:Run(function()
+					for _ = 1, seconds * 4 do
+						one:Step(0.25)
+					end
+				end)
+			end
+			local mine = walker(true)
+			step(mine, 0.25)
+			expect(root.LocalTransparencyModifier).toBe(1)
+			step(mine, 11)
+			expect(root.LocalTransparencyModifier).toBe(1)
+			step(mine, 1)
+			expect(root.LocalTransparencyModifier).toBe(0)
+			step(mine, 3)
+			expect(root.LocalTransparencyModifier).toBe(0)
+			c.world:Run(function()
+				mine:Destroy()
+			end)
+			-- Somebody else is seen until their hero is there: a name without a body would be a ghost.
+			local other = walker(false)
+			step(other, 1)
+			expect(root.LocalTransparencyModifier).toBe(0)
+			c.world:Run(function()
+				other:Destroy()
+			end)
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("walks in place of the character, and gives it back", function()
 			local c, Hero, Looks = client()
 			local plain = table.clone(Looks.storm)

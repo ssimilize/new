@@ -43,6 +43,7 @@ Mood.FEEL = {
 	proud = { { "smug", 1.2 }, { "smile", 0.6 } },
 	cheer = { { "joy", 0.9 }, { "laugh", 0.6 } },
 	laugh = { { "laugh", 0.8 }, { "joy", 0.9 } },
+	use = { { "o", 0.25 }, { "joy", 0.9 }, { "smile", 0.6 } }, -- what she holds does what it can (Systems/Hero/Held)
 	land = { { "effort", 0.2 }, { "wobble", 0.45 }, { "smile", 0.6 } },
 }
 

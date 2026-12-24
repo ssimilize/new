@@ -136,7 +136,8 @@ function Seat.on(w: Any, shape: Any, base: any?): boolean
 		end
 	end
 	Shape.Rest()
-	if pale == 0 or pale < all * 0.1 then
+	-- What another fabric makes of the colour nobody knows here: then the seat is drawn in any case.
+	if not w.stuff and (pale == 0 or pale < all * 0.1) then
 		return false
 	end
 	local ink = w.ink
