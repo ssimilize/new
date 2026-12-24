@@ -289,8 +289,8 @@ function Bot:_write()
 			else Mount and Mount:Busy(self.player)
 		local Tasks = self.h:System("Tasks")
 		local hitch = not busy and Tasks and Tasks:Hitch(self.player)
-		if hitch and hitch.act == "rides" then
-			busy = "a passenger"
+		if hitch and hitch.act == "rides" and self.diary.doing == "ride" then
+			busy = "a passenger" -- on the way; whatever else she does counts more
 		end
 		self.diary:Second(self.wrote, if key and Big then Big:Size(key) else 0, busy)
 		local at = self:At()
@@ -452,8 +452,8 @@ function Bot:Light(shown: any?): any
 	local open, paid = {}, {}
 	local Tasks, Home, Hills = self.h:System("Tasks"), self.h:System("Home"), self.h:System("Hills")
 	if Tasks then
-		for _, row in Tasks:Open(self.Lands.at(at.x, at.z), me) do
-			open[row.id] = row
+		for id, row in self:Client("global.Tasks.open") or {} do
+			open[id] = row
 		end
 		paid = self.h:Section(me, "Tasks").done
 	end
@@ -483,6 +483,9 @@ function Bot:Light(shown: any?): any
 		shown = shown,
 		came = {},
 		lamps = Home and { lit = Home:Lights(me), giant = Home:Giant(me) },
+		first = self:Client("session.Story.first"),
+		sun = self.t.Content("Firsts").sun(self:Unix()),
+		quiet = self.diary:Quiet(self:Now()),
 		wild = self.h:System("Wild") and self.h:System("Wild"):Near(at.x, at.z, 500),
 		book = self.h:Section(me, "Friends").book,
 	}
@@ -1126,6 +1129,25 @@ function Bot.report(bot, rows, options): string
 		table.insert(lines, "\nShe gave up in free play:\n")
 		for _, line in bot.shrugs do
 			table.insert(lines, "- " .. short(line, 260))
+		end
+	end
+	if #(bot.calls or {}) > 0 then
+		table.insert(
+			lines,
+			"\nNothing had been new for a minute, and the light went to what she had never done:\n"
+		)
+		for _, one in bot.calls do
+			table.insert(
+				lines,
+				string.format(
+					"- %d:%02d %s, %d studs away; she went to: %s",
+					one.at // 60,
+					one.at % 60,
+					one.what,
+					one.far,
+					tostring(one.took)
+				)
+			)
 		end
 	end
 	-- What broke inside is somebody's turn too: each fault once.

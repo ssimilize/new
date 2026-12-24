@@ -7,12 +7,14 @@
 		Diary.after(diary) -> diary            the next evening: empty, but it knows what was there before
 		diary:Second(at, size, busy)           once a second; busy = fight, hold, film ... : what holds her counts more than the step
 		diary:New(at, what)                    something she has never had: a step of the story, a friend, a heart, a kind of task
+		diary:Quiet(at) -> seconds             since something was new
 		diary:Trick(at, verb)                  her hands have done this: fit, steer, look, fight, build .. (systems/story, shared/Pull.verb);
 		                                       the same again within ONE seconds is still the same deed
 		diary:Star(at, n, why?)                she got so many stars; why = the kind of a task, as Bag says it
 		diary:Pay() -> { [activity] = { times, play, way, stars } }      seconds of it, seconds of the way there and of looking round
 		                                       after it, and what it paid: NUMBERS.md 21.29, one table of pay (scripts/evening --pay)
-		diary:Numbers() -> { seconds, sizes = { [0..3] = share }, tens = { count }, calm, calmAt, same, sameTrick, wide }
+		diary:Numbers() -> { seconds, sizes = { [0..3] = share }, tens = { count }, calm, calmAt, quiet = { { at, long } }, same, sameTrick, wide }
+		                                       quiet = every stretch of more than QUIET seconds without anything new
 		diary:Report() -> { line }
 
 	Pure: no clock and no server of its own (systems/story/tests/diary.spec.luau).
@@ -20,6 +22,7 @@
 
 local NAMES = { [0] = "kitten", [1] = "horse", [2] = "house", [3] = "hill" }
 local HALF, SAME, ONE = 0.5, 3, 12
+local QUIET = 120 -- NUMBERS.md 22.16
 -- What lies between two things, and what is one thing under several names.
 local WAY = { ride = true, ["looks round"] = true, arrives = true, film = true }
 local ONE_NAME = {
@@ -96,6 +99,11 @@ function Diary:New(at: number, what: string)
 	end
 end
 
+function Diary:Quiet(at: number): number
+	local last = self.news[#self.news]
+	return at - (if last then last.at else 0)
+end
+
 function Diary:Trick(at: number, verb: string)
 	local last = self.tricks[#self.tricks]
 	if last and last.how == verb and at - last.at < ONE then
@@ -147,8 +155,14 @@ end
 
 function Diary:Numbers(): any
 	local rows = self.rows
-	local out: any =
-		{ seconds = #rows, sizes = { [0] = 0, [1] = 0, [2] = 0, [3] = 0 }, tens = {}, calm = 0, calmAt = 0 }
+	local out: any = {
+		seconds = #rows,
+		sizes = { [0] = 0, [1] = 0, [2] = 0, [3] = 0 },
+		tens = {},
+		calm = 0,
+		calmAt = 0,
+		quiet = {},
+	}
 	local seen = {}
 	for _, row in rows do
 		out.sizes[row.size] += 1 / #rows
@@ -168,6 +182,9 @@ function Diary:Numbers(): any
 	local function stretch(till: number)
 		if till - last > out.calm then
 			out.calm, out.calmAt = till - last, last
+		end
+		if till - last > QUIET then
+			table.insert(out.quiet, { at = last, long = till - last })
 		end
 		last = till
 	end
@@ -239,6 +256,14 @@ function Diary:Report(): { string }
 			clock(n.calm),
 			clock(n.calmAt)
 		)
+	)
+	local quiet = {}
+	for _, one in n.quiet do
+		table.insert(quiet, clock(one.long) .. " from " .. clock(one.at))
+	end
+	table.insert(
+		lines,
+		string.format("- Longer than two minutes: %d times (%s)", #quiet, table.concat(quiet, ", "))
 	)
 	table.insert(
 		lines,

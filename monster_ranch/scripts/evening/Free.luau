@@ -13,6 +13,8 @@
 
 local AGAIN = 50 -- one time more of the same is as dull as so many seconds of way
 local PATIENCE = 120 -- seconds until somebody stops running after her
+local DULL = 60 -- seconds without anything new (story Config.LEAD.dull)
+local CALLS = 120 -- how much a call is worth, in seconds of way: she goes, unless something lies right before her feet
 local LOOKS = 3 -- seconds in which she looks round after something is over
 
 local VERBS = {
@@ -27,6 +29,7 @@ local VERBS = {
 return function(bot, t, hands)
 	local had: { [string]: number }, tried: { [string]: boolean }, turn = {}, {}, 0
 	local before: string? = nil
+	local called: { [string]: number } = {}
 	local Pull = t.Shared("Story", "Pull")
 
 	local function save(system: string): any
@@ -107,6 +110,14 @@ return function(bot, t, hands)
 		bot:Wait(4) -- she looks about: another world
 	end
 
+	local toys = require("./Toys")(bot, t)
+
+	-- May she stamp somebody awake? One sunrise ahead at most, as the light on her shoulder has it (Pull.new).
+	local function early(): boolean
+		local Caps = bot.h:System("Caps")
+		return Caps == nil or save("Caps").sun <= t.Content("Firsts").sun(bot:Unix())
+	end
+
 	local function wants(list: { any })
 		local at = bot:At()
 		local here = bot.Lands.at(at.x, at.z)
@@ -142,16 +153,20 @@ return function(bot, t, hands)
 						bot:Wait(4)
 					end)
 				end
-			elseif bot:Awake(row.kind) or bot:Now() > (bot.stamps or 0) then
-				-- Whoever sleeps is left to the sunrises, but now and then somebody curious cannot wait.
+			elseif bot:Awake(row.kind) or early() then
+				-- Whoever sleeps is left to the sunrises, but somebody curious cannot wait for the next one.
 				add("task " .. row.kind, row.id, row.x, row.z, function()
-					if not bot:Awake(row.kind) then
-						bot.stamps = bot:Now() + 360
-					end
 					hands.solve(row)
 				end, Pull.verb("Tasks.Done", row))
 			end
 		end
+
+		-- The toys, each of them once in an evening.
+		toys(here, function(kind: string, id: string, x: number, z: number, run: () -> (), verb: string?)
+			if (had[kind] or 0) == 0 then
+				add(kind, id, x, z, run, verb)
+			end
+		end)
 
 		-- The seesaws at the seams, and what is behind them.
 		for _, board in bot:Sys("Leap"):Boards(here) do
@@ -415,12 +430,41 @@ return function(bot, t, hands)
 			for _, idea in list do
 				other = other or idea.verb ~= tired and idea.kind ~= before and bot:Far(idea.x, idea.z) < 350
 			end
+			-- Nothing has been new for a minute: the light flies to what she has never done, and a star goes up over it (Pull.new).
+			local call = bot:Light(called)
+			call = call.quiet >= DULL and Pull.new(call) or nil
+			if call then
+				called["new " .. call.what] = (called["new " .. call.what] or 0) + 1
+				local to = bot.Lands.at(call.x, call.z)
+				if to ~= bot.Lands.at(bot:At().x, bot:At().z) then -- over the border, and there she looks round again
+					table.insert(list, {
+						kind = "over the border",
+						id = "over " .. to,
+						x = call.x,
+						z = call.z,
+						run = function() end,
+					})
+				end
+			end
 			local best, least = nil, math.huge
 			for _, idea in list do
 				local dull = bot:Far(idea.x, idea.z) / 50 + AGAIN * (had[idea.kind] or 0)
+				if call and math.abs(idea.x - call.x) + math.abs(idea.z - call.z) < 12 then
+					dull -= CALLS
+				end
 				if idea.kind ~= before and dull < least and not (tired and other and idea.verb == tired) then
 					best, least = idea, dull
 				end
+			end
+			if call then
+				local row = {
+					at = bot:Now(),
+					what = call.what,
+					far = bot:Far(call.x, call.z),
+					took = best and best.kind,
+				}
+				bot.calls = bot.calls or {}
+				table.insert(bot.calls, row)
 			end
 			bot:Need(best, "story", "nothing pulls any more, " .. bot:Place())
 			turn += 1
