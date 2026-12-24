@@ -17,4 +17,7 @@ return {
 	SHOW = 12, -- so many lie there for the eye
 	SEE = { 62, 120, 110, 0 }, -- studs
 	SCALE = { 0.75, 1.7, 4.2, 12 },
+
+	-- The law of golden light (NUMBERS.md 21.2): as big as apples, every size sees them, each counts three times. The purse pays for one.
+	GOLD = { counts = 3, big = 1.8, see = 130 },
 }

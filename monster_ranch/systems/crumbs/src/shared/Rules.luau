@@ -4,7 +4,8 @@
 	  Rules.day(unix) -> n                                 the game day: with it all of them lie somewhere else
 	  Rules.at(cx, cz, day) -> { x, y, z, land, stuff, tree } | nil      the crumb of a cell; tree = { x, z, wide, tall } | nil, what a house shakes
 	  Rules.cell(x, z) -> cx, cz                           Rules.id(cx, cz) -> number
-	  Rules.meets(crumb, size, ax, az, bx, bz, extra) -> boolean        was it within reach on her way from a to b?
+	  Rules.meets(crumb, size, ax, az, bx, bz, extra, gold?) -> boolean        was it within reach on her way from a to b? In golden light
+	                                                       none hides in a tree
 	  Rules.around(ax, az, bx, bz, size, fn(cx, cz))       every cell she could find something in
 	  Rules.purse(now) -> purse      Rules.left(purse, now) -> units      Rules.take(purse, now, n) -> boolean
 ]]
@@ -99,10 +100,11 @@ function Rules.meets(
 	az: number,
 	bx: number,
 	bz: number,
-	extra: number
+	extra: number,
+	gold: boolean?
 ): boolean
 	local x, z, reach = crumb.x, crumb.z, Config.REACH[size + 1] + extra
-	if size == 2 and crumb.tree then
+	if size == 2 and crumb.tree and not gold then
 		x, z = crumb.tree.x, crumb.tree.z
 		reach = Big.SIZES[3].studs * 0.42 + crumb.tree.wide * 0.4 + extra
 	end

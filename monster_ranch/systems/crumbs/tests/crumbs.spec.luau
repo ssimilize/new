@@ -110,6 +110,31 @@ return function(t)
 	describe("in the game", function()
 		local SYSTEMS = { "bag", "big", "land", "friends", "mount", "crumbs" }
 
+		it("in golden light each counts three times, for every size, and the purse pays for one", function()
+			local h = t.TestKernel.new({ systems = SYSTEMS })
+			local p = h:Join()
+			local Mount, Bag, Crumbs = h:System("Mount"), h:System("Bag"), h:System("Crumbs")
+			h:System("Land"):SetWeather("toon", "golden", 600)
+			h:Advance(12) -- the front has passed
+			local found = 0
+			for cx = -9, -2 do
+				local crumb = Rules.at(cx, -2, Rules.day(h.adapters.Clock.Unix()))
+				if crumb and crumb.land == "toon" then
+					local had, left = Bag:Count(p, "stuff", "ink"), Crumbs:Left(p)
+					Mount:Put(p, crumb.x, Land.Floor(crumb.x, crumb.z) + 0.5, crumb.z, "test")
+					h:Advance(0.5)
+					local got = Bag:Count(p, "stuff", "ink") - had
+					if got > 0 then
+						found += 1
+						expect(got).toBe(3)
+						expect(left - Crumbs:Left(p) <= 1).toBe(true)
+					end
+					h:Advance(10)
+				end
+			end
+			expect(found > 0).toBe(true)
+		end)
+
 		it("lets four sizes find them, shows it, and forgets nothing", function()
 			local h = t.TestKernel.new({ systems = SYSTEMS })
 			local p = h:Join()

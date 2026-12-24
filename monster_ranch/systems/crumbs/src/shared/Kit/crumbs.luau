@@ -48,7 +48,7 @@ return {
 				{ sides = 4, smooth = 1, soft = 180, colour = 0xFFF1F6 }
 			)
 		)
-		return { make.Craft.piece(out, "Fabric") }
+		return { make.Craft.piece(out, "Snow") }
 	end,
 
 	-- A cube of jelly with a bubble in it.

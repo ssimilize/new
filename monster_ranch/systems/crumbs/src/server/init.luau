@@ -14,7 +14,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Crumbs.Config)
 local Rules = require(ReplicatedStorage.Systems.Crumbs.Rules)
 
-local Crumbs = { Name = "Crumbs", Dependencies = { "Bag", "Big", "Land", "Mount" } }
+local Crumbs = {
+	Name = "Crumbs",
+	Dependencies = { "Bag", "Big", "Land", "Mount" },
+	OptionalDependencies = { "Clouds" },
+}
 
 local ctx, Bag, Big, Land, Mount
 local walks: { [any]: any } = {} -- [player] = { x, z = where she was, day, taken, purse }
@@ -46,6 +50,7 @@ local function look(player: any, now: number)
 	if Rules.left(walk.purse, now) < n or here.y - Land:Floor(here.x, here.z) > Config.HIGH[size + 1] then
 		return
 	end
+	local gold = Land:WeatherAt(here.x, here.z) == "golden"
 	local day = Rules.day(now)
 	if walk.day ~= day then
 		walk.day, walk.taken = day, {}
@@ -56,13 +61,17 @@ local function look(player: any, now: number)
 			return
 		end
 		local crumb = Rules.at(cx, cz, day)
-		if not crumb or not Rules.meets(crumb, size, ax, az, here.x, here.z, Config.EXTRA) then
+		if not crumb or not Rules.meets(crumb, size, ax, az, here.x, here.z, Config.EXTRA, gold) then
 			return
 		end
-		local got = Bag:Add(player, "stuff", crumb.stuff, n, "crumb")
+		local got = Bag:Add(player, "stuff", crumb.stuff, if gold then n * Config.GOLD.counts else n, "crumb")
 		if got > 0 then
 			walk.taken[id] = true
 			Rules.take(walk.purse, now, n)
+			local Clouds = gold and ctx:GetSystem("Clouds")
+			if Clouds then
+				Clouds:Use(player, "golden")
+			end
 			ctx.Net:Fire(player, "Found", {
 				x = cx,
 				z = cz,

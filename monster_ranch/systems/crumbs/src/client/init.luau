@@ -37,11 +37,12 @@ local flying: { any } = {}
 local mine: { [number]: number } = {} -- [cell] = when it was taken here; math.huge: the server has said yes
 local purse: any
 local today, size = -1, 0
+local gold = false -- golden light here: they are as big as apples and none hides
 local look, glint, clock = 0, 0, 0
 local was: Vector3? = nil
 
 local function scale(): number
-	return Config.SCALE[size + 1]
+	return Config.SCALE[size + 1] * (if gold then Config.GOLD.big else 1)
 end
 
 local function name(land: string): string
@@ -126,7 +127,7 @@ local function take(id: number, crumb: any)
 		end
 		Fx:Burst("dust", at, { size = 0.8 })
 	elseif size == 2 then
-		local tree = crumb.tree
+		local tree = if gold then nil else crumb.tree
 		local top = if tree then V3(tree.x, crumb.y + tree.tall * 0.72, tree.z) else at
 		for i = 1, n do
 			local a = i / n * 2 * math.pi + id
@@ -173,7 +174,6 @@ local function fly(dt: number)
 				Kit:Drop(one.thing)
 				table.remove(flying, i)
 				ctx.Stage.Sound:Play("crumb", { stuff = one.stuff, body = size, at = me })
-				ctx.Stage.Sound:Play("step", { body = 0, stuff = one.stuff, volume = 0.5, at = me })
 				ctx.Stage.Fx:Burst("sparkle", me, { size = 0.5 * Big.SIZES[size + 1].studs ^ 0.5 })
 				continue
 			end
@@ -197,7 +197,7 @@ end
 -- ─── What lies there ─────────────────────────────────────────────────────────────────
 
 local function around(me: Vector3, day: number)
-	local see = Config.SEE[size + 1]
+	local see = math.max(Config.SEE[size + 1], if gold then Config.GOLD.see else 0)
 	local cx, cz = Rules.cell(me.X, me.Z)
 	local wide = math.ceil(see / Config.CELL)
 	local list, new = {}, 0
@@ -238,7 +238,7 @@ end
 local function dress(dt: number)
 	local still = not ctx.Prefs.Motion()
 	for _, one in lying do
-		if size == 2 and one.crumb.tree then
+		if size == 2 and one.crumb.tree and not gold then
 			continue -- it hides in there
 		end
 		one.age += dt
@@ -271,7 +271,7 @@ local function shine(me: Vector3)
 		best.shone = clock
 		local crumb, big = best.crumb, scale()
 		local at = V3(crumb.x, crumb.y + 1.1 * big, crumb.z)
-		if size == 2 and crumb.tree then
+		if size == 2 and crumb.tree and not gold then
 			at = V3(crumb.tree.x, crumb.y + crumb.tree.tall * 0.8, crumb.tree.z)
 		end
 		ctx.Stage.Fx:Burst("sparkle", at, { size = 0.7 * big })
@@ -293,6 +293,11 @@ local function step(dt: number)
 	look -= dt
 	if look <= 0 then
 		look = LOOK
+		local shines = ctx:Get("Land"):WeatherAt(me.X, me.Z) == "golden"
+		if shines ~= gold then
+			clear()
+			gold = shines
+		end
 		local day = Rules.day(now)
 		if day ~= today then
 			today = day
@@ -320,7 +325,7 @@ local function step(dt: number)
 				if
 					crumb
 					and Rules.left(purse, now) >= n
-					and Rules.meets(crumb, size, from.X, from.Z, me.X, me.Z, 0)
+					and Rules.meets(crumb, size, from.X, from.Z, me.X, me.Z, 0, gold)
 				then
 					Rules.take(purse, now, n)
 					take(id, crumb)
