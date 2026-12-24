@@ -6,6 +6,7 @@
 		lap:Step(dt, finger)                            finger = { down, x, y } on the screen, nil = none
 		lap.touch                                       the game (shared/Touch), from the moment it sits
 		lap.Full = fn()                                 it is over: it is full
+		lap.Heart = fn(place, n)                        so many hearts come out of it there (world)
 		lap:Fed(food)                                   it eats out of the hand
 		lap:Back(place, size, joined) -> seconds        its lights go home into it; it hops off, is large again, and thanks her
 		lap:Keep(joined) -> seconds                     it hops down and waves
@@ -33,7 +34,11 @@ local SIT = 0.55 -- seconds until it sits
 local HALF = TALL * 0.5
 local TEACH = 2.6 -- seconds without a finger until a hand shows it
 local PATIENCE = 1.5 -- it waits so long for hands that are still being made
-local SMALL = 0.62 -- the hand that strokes: its face is what one looks at, never the back of a glove
+-- The hand that strokes: its face is what one looks at, never the back of a glove. Two fingers, a third as wide as it is.
+local SMALL = 0.62
+local FROM = 62 -- degrees: the hand comes from its own side and a little from below
+local WIDE = 0.46 -- studs from the middle of its face to the outer end of an eye
+local THICK = 0.24 -- half as thick as the two fingers
 local THINGS = { "toon/hold_cup_l", "toon/hold_cup_r", "toon/hold_touch_l", "toon/hold_touch_r" }
 local BLISS = { rub = true, scratch = true, still = true, rock = true } -- eyes shut, it leans into the hand
 
@@ -92,6 +97,7 @@ function Lap.new(ctx, now, at)
 			stroke = Kit:Put("toon/hold_touch_" .. name, AWAY, { shadow = false, scale = SMALL }),
 			at = V(side * 1.7, 2.4, -3.4),
 			out = 0,
+			bend = 0, -- how firmly its fingertips lie on it
 		}
 	end
 	for n = 1, min(now.lights, 8) do
@@ -192,6 +198,9 @@ function Lap:_play(dt: number, finger: any)
 	else
 		self.idle += dt
 	end
+	if touch.down and not self.finger then
+		self.body:Squash(0.12)
+	end
 	self.finger = if touch.down then touch else nil
 	local was = s.right
 	Touch.step(s, dt, touch)
@@ -217,7 +226,7 @@ function Lap:_play(dt: number, finger: any)
 	end
 	if s.right > 0.6 and s.t > (self.puff or 0) then
 		self.puff = s.t + 0.9
-		stage.Fx:Burst("hearts", self.base * (SEAT + V(0.5, TALL * 0.95, 0.3)), { size = 0.28, count = 2 })
+		self:_hearts(1)
 	end
 	self:_mood()
 	if s.full >= 1 then
@@ -225,7 +234,7 @@ function Lap:_play(dt: number, finger: any)
 		self.hop = 1
 		self:_say("happy")
 		self.body:Do("cheer", { seconds = 1.2 })
-		stage.Fx:Burst("hearts", self.base * (SEAT + V(0, TALL * 1.1, 0.3)), { size = 0.6, count = 9 })
+		self:_hearts(6)
 		stage.Buzz("medium")
 		if self.Full then
 			self.Full()
@@ -281,6 +290,43 @@ function Lap:_ask(): (number, number, number, number, number, number, number)
 	return x, y, z, pitch, yaw, roll, tall
 end
 
+function Lap:_hearts(n: number)
+	if self.Heart then
+		self.Heart(self.base * (SEAT + V(-0.3 * self.side, TALL * 0.8, 0.4)), n)
+	end
+end
+
+-- Where the fingertips lie when she touches x, y (from the middle of its belly, in studs): on the skin, never on its eyes or
+-- its mouth. A finger that is there strokes its cheek or its chin.
+function Lap:_skin(x: number, y: number, side: number): Vector3
+	local seat = self.base * C(SEAT)
+	local z = 0.5
+	if self.put and self.body.mesh then
+		local function mark(name: string): Vector3
+			return seat:PointToObjectSpace(self.put * self.body:Local(name).Position)
+		end
+		local mouth, head, neck = mark("mouth"), mark("head"), mark("neck")
+		local low, high = mouth.Y - 0.08 - THICK, mouth.Y + (head.Y - mouth.Y) * 0.62 + THICK
+		local Y = y + HALF * 0.84
+		-- The fingers lie from their tips outwards: whatever is on that side of the tips counts.
+		if Y > low and Y < high and (x - mouth.X) * side < WIDE then
+			local out = WIDE - (x - mouth.X) * side
+			if Y - low <= out and Y - low <= high - Y then
+				y -= Y - low
+			elseif high - Y < out then
+				y += high - Y
+			else
+				x += side * out
+			end
+		end
+		-- The belly lies behind the chin, and everything goes back towards the sides.
+		local up = clamp((y + HALF * 0.84 - neck.Y) / max(0.2, mouth.Y - neck.Y), 0, 1)
+		z = (neck.Z + 0.24) * (1 - up) + (mouth.Z - 0.02) * up
+		z -= 0.42 * min(1, abs(x - mouth.X) / 0.75) ^ 2
+	end
+	return V(x, HALF * 0.84 + y, max(0.2, z))
+end
+
 local CARRIED = { lift = true, rock = true, hum = true } -- both hands stay under it
 
 function Lap:_hands(dt: number, seat: CFrame, spread: number)
@@ -312,18 +358,26 @@ function Lap:_hands(dt: number, seat: CFrame, spread: number)
 		hand.out += ((if strokes then 1 else 0) - hand.out) * (1 - exp(-dt * 22))
 		local place = SEAT + V(side * 1.9, -0.9, 1.4)
 		if strokes then
-			place = SEAT
-				+ V(
-					clamp(at.x, -1.6, 1.6) * HALF + (if up then side * 0.4 else 0),
-					HALF * 0.84 + clamp(at.y, -1.4, 1.6) * HALF - (if up then 0.3 else 0),
-					if up then 1.3 else 0.85
-				)
+			place = SEAT + self:_skin(clamp(at.x, -1.6, 1.6) * HALF, clamp(at.y, -1.4, 1.6) * HALF, side)
+			if up then
+				place += V(side * 0.35, -0.25, 0.4)
+			end
 		end
+		local was = hand.at
 		hand.at += (place - hand.at) * (1 - exp(-dt * (if alpha > 0 then 12 else 40)))
-		-- It comes from below and from its own side; only the fingertips are on it.
+		-- The fingers bend round the place where they lie, more when they move; it gives way there.
+		local pace = if dt > 0 then min(1, (hand.at - was).Magnitude / dt / 5) else 0
+		local firm = if strokes and not up then 0.6 + 0.4 * pace else 0
+		hand.bend += (firm - hand.bend) * (1 - exp(-dt * 14))
 		hand.stroke:PivotTo(
 			if hand.out > 0.04
-				then self.base * C(hand.at) * A(0, 0, rad(side * 52)) * A(rad(-20), 0, 0)
+				then self.base * C(hand.at) * A(0, 0, rad(side * FROM)) * A(
+					rad(
+						-8 - 24 * hand.bend + (if s.game == "scratch" then sin(self.t * 24) * 9 * pace else 0)
+					),
+					0,
+					0
+				)
 				else AWAY
 		)
 		hand.cup:PivotTo(
@@ -392,9 +446,14 @@ function Lap:Step(dt: number, finger: any)
 		y += sin(self.hop * pi) * 0.22
 		roll += sin(self.wrong * 26) * 15 * self.wrong
 		yaw += sin(self.wrong * 21) * 12 * self.wrong
+		-- Where a finger lies its fur gives way, and it leans against it.
+		local press = self.hands[self.side].bend * self.hands[self.side].out
+		x -= self.side * 0.035 * press
+		z -= 0.05 * press
 		local seat = self.base * C(SEAT + V(x, y, z))
 		-- It looks at her: her side is +z.
-		self.body:Place(seat * A(0, pi + rad(yaw), 0) * A(rad(pitch), 0, rad(roll)))
+		self.put = seat * A(0, pi + rad(yaw), 0) * A(rad(pitch), 0, rad(roll))
+		self.body:Place(self.put)
 		if abs(tall - (self.tall or 1)) > 0.004 then
 			self.tall = tall
 			self.body:Resize(TALL * tall, 0)
@@ -494,7 +553,7 @@ function Lap:_leave(dt: number)
 			self.far *= exp(-dt * 9)
 			if w >= 1 and not go.hearts then
 				go.hearts = true
-				self.ctx.Stage.Fx:Burst("hearts", seat + V(0, 2.4, 0), { size = 0.3, count = 14 })
+				self:_hearts(8)
 				self.body:Do("cheer", { seconds = 1.1 })
 			end
 		end

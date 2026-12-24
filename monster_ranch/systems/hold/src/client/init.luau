@@ -248,6 +248,9 @@ local function begin(row: any)
 		Mount:Stand(lap.base * CFrame.new(0, 0, 1.6)) -- on her own feet, behind the lens: she is there when it goes back
 	end
 	lap.Full = full
+	lap.Heart = function(at: Vector3, n: number)
+		choice:Fly(at, n)
+	end
 	choice = Choice.new(ctx, now, {
 		Give = function(back: boolean)
 			request("Give", { back = back }, back)
@@ -288,6 +291,7 @@ local function step(dt: number)
 		body:Place(CFrame.new(0, -9000, 0))
 	end
 	lap:Step(dt * ctx.Stage.Time(), if finger.down then finger else other(dt))
+	choice:Step(dt)
 	if lap.phase == "play" then
 		choice:Fill(if now.first then lap.touch.full else 0)
 	end

@@ -5,15 +5,21 @@
 
 		Choice.new(ctx, now, { Give = fn(back), Treat = fn(food) }) -> choice
 		choice:Fill(share)          0 to 1: how far the next heart is      choice:Hearts(n)
+		choice:Fly(place, n)        n hearts come out of a place (world), fly to the next heart of the row and go in there
+		choice:Step(dt)
 		choice:Ask(food | nil)      the pictures come up                    choice:Done()     and go
 		choice:Destroy()
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 local Live = require(ReplicatedStorage.Packages.Live)
 
 local Choice = {}
 Choice.__index = Choice
+
+local FLY, NEXT, FLYERS = 0.6, 0.07, 10 -- seconds a heart flies, seconds between two, how many there are
+local STEP = 40 -- from one heart of the row to the next, points
 
 local MIDDLE, CENTRE = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 
@@ -24,6 +30,8 @@ function Choice.new(ctx, now, does)
 		does = does,
 		hearts = Live.Value(now.hearts),
 		fill = Live.Value(0),
+		bump = Live.Value(0), -- the next heart is larger for a moment: one has flown in
+		flyers = {},
 		asks = Live.Value(false),
 		food = Live.Value(nil :: string?),
 		backs = {},
@@ -49,7 +57,7 @@ function Choice:_row(Kit): any
 			Make("Frame", {
 				Name = "Heart" .. n,
 				BackgroundTransparency = 1,
-				Position = UDim2.fromOffset((n - 1) * 40, 0),
+				Position = UDim2.fromOffset((n - 1) * STEP, 0),
 				Size = UDim2.fromOffset(36, 36),
 				Children = {
 					Kit.Icon(
@@ -66,21 +74,90 @@ function Choice:_row(Kit): any
 							return n <= self.hearts() or n == self.hearts() + 1 and self.fill() > 0.12
 						end,
 						Size = function()
-							return if n <= self.hearts()
+							local size = if n <= self.hearts()
 								then 34
 								else 8 + 26 * math.floor(self.fill() * 13) / 13
+							return size + (if n == math.max(1, self.goal or 1) then self.bump() else 0)
 						end,
 					}),
 				},
 			})
 		)
 	end
-	return Make("Frame", {
+	table.clear(self.flyers)
+	for n = 1, FLYERS do
+		local icon = Kit.Icon("heart", {
+			Name = "Flyer" .. n,
+			Size = 22,
+			On = "page",
+			AnchorPoint = MIDDLE,
+			ZIndex = 5,
+			Visible = false,
+		})
+		self.flyers[n] = { icon = icon, t = nil }
+		table.insert(hearts, icon)
+	end
+	self.row = Make("Frame", {
 		Name = "Hearts",
 		BackgroundTransparency = 1,
-		Size = UDim2.fromOffset(need * 40 - 4, 36),
+		Size = UDim2.fromOffset(need * STEP - 4, 36),
 		Children = hearts,
 	})
+	return self.row
+end
+
+function Choice:Fly(place: Vector3, count: number)
+	local camera, row = Workspace.CurrentCamera, self.row
+	if not camera or not row or row.AbsoluteSize.X <= 0 then
+		return
+	end
+	local p = camera:WorldToScreenPoint(place)
+	if p.Z <= 0 then
+		return
+	end
+	local scale = row.AbsoluteSize.X / (self.now.need * STEP - 4)
+	local from = (Vector2.new(p.X, p.Y) - row.AbsolutePosition) / scale
+	local wait = 0
+	for n, one in self.flyers do
+		if not one.t and count > 0 then
+			count -= 1
+			-- Not a new heart today: they only rise a little and are gone.
+			self.goal = math.min(self.hearts() + 1, self.now.need)
+			one.home = self.now.first
+			one.from = from
+			one.to = if one.home
+				then Vector2.new((self.goal - 1) * STEP + 18, 18)
+				else from + Vector2.new(n % 2 * 50 - 25, -46)
+			one.side = (if n % 2 == 0 then 1 else -1) * (26 + n % 3 * 14)
+			one.t = -wait
+			wait += NEXT
+		end
+	end
+end
+
+function Choice:Step(dt: number)
+	if self.bump() > 0 then
+		self.bump(math.max(0, self.bump() - dt * 40))
+	end
+	for _, one in self.flyers do
+		if one.t then
+			one.t += dt / FLY
+			local u = math.clamp(one.t, 0, 1)
+			if one.t >= 1 then
+				one.t = nil
+				one.icon.Visible = false
+				if one.home then
+					self.bump(8)
+				end
+			else
+				-- Out of its fur with a swing, slowly at first, then quickly home.
+				local go = u * u * (3 - 2 * u)
+				local at = one.from:Lerp(one.to, go) + Vector2.new(math.sin(u * math.pi) * one.side, 0)
+				one.icon.Position = UDim2.fromOffset(at.X, at.Y)
+				one.icon.Visible = one.t > 0
+			end
+		end
+	end
 end
 
 -- One picture on a round piece of cloth.

@@ -164,4 +164,61 @@ return function(t)
 		end
 		expect(c:Problems()).toEqual({})
 	end)
+
+	it("two fingers never lie on its eyes or its mouth", function()
+		for _, line in { "budling", "staticat", "inklet", "cometkit" } do
+			local _, _, c, hold =
+				phone({ line = line, stuff = "ink", size = 0, lights = 0, way = "giveBack" })
+			local lap = hold:Lap()
+			expect(until_(c, 5, function()
+				return lap.phase == "play"
+			end)).toBe(true)
+			local seat = lap.base * t.Roblox.CFrame.new(lap.MIDDLE)
+			local function mark(name: string)
+				return seat:PointToObjectSpace(lap.put * lap.body:Local(name).Position)
+			end
+			local mouth, crown = mark("mouth"), mark("head")
+			local eyes = mouth.Y + (crown.Y - mouth.Y) * 0.4
+			for side = -1, 1, 2 do
+				for x = -1.4, 1.4, 0.1 do
+					for y = -1.2, 1.4, 0.1 do
+						local at = lap:_skin(x, y, side)
+						local Y = at.Y - (lap.MIDDLE.Y - 3.42)
+						for _, face in { { 0, mouth.Y }, { -0.3, eyes }, { 0.3, eyes } } do
+							-- They reach from their tips to her side, 0.2 studs up and down.
+							local over = math.abs(Y - face[2]) < 0.2 and (at.X - mouth.X - face[1]) * side < 0
+							expect(over).toBe(false)
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	it("hearts fly from its head into the next heart of the row, and stay on the glass", function()
+		local _, _, c, hold =
+			phone({ line = "budling", stuff = "ink", size = 0, lights = 0, way = "giveBack" })
+		local lap = hold:Lap()
+		c:Advance(0.8)
+		local row = c.kernel:Get("Hud"):Find("toast")
+		local seen, last = 0, nil
+		c.world:Run(function()
+			lap.Heart(lap.base * (lap.MIDDLE + t.Roblox.Vector3.new(0, 0.6, 0.4)), 3)
+		end)
+		for _ = 1, 1.2 / FRAME do
+			c:Advance(FRAME)
+			local flyer = row:FindFirstChild("Flyer1")
+			if flyer.Visible then
+				seen += 1
+				last = flyer.Position
+				-- 58: the bar of the phone, above which places begin to count
+				expect(row.AbsolutePosition.Y + 58 + flyer.Position.Y.Offset > 14).toBe(true)
+			end
+		end
+		expect(seen > 10).toBe(true)
+		expect(math.abs(last.X.Offset - 18) < 12).toBe(true)
+		expect(math.abs(last.Y.Offset - 18) < 12).toBe(true)
+		expect(row:FindFirstChild("Flyer1").Visible).toBe(false)
+		expect(c:Problems()).toEqual({})
+	end)
 end

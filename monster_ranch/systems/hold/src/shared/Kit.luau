@@ -3,7 +3,8 @@
 	-z, away from the wrists: its cuff is near the lens.
 
 	  hold_cup_l, hold_cup_r   palm up, fingers forward and a little up. Origin: the middle of the palm's top
-	  hold_touch_l, hold_touch_r   the back of a hand, fingers up. Origin: the tip of the middle finger; it touches at -z
+	  hold_touch_l, hold_touch_r   two fingers stretched, the others curled in. Origin: their tips; they bend towards -z, where
+                               it is touched. Only they lie on it, the rest of the hand is beside it
 ]]
 
 local WHITE, CUFF, SEAM = 0xFFFAF0, 0xFF6F91, 0xE7D9C8
@@ -47,32 +48,43 @@ end
 local function touch(side: number)
 	return function(make: any): any
 		local Shape = make.Shape
-		local hand = Shape.ball(Vector3.new(1.28, 1.3, 0.6), 4, 2.5):Paint(WHITE):Move(0, -1.35, 0.12)
-		for n = 0, 3 do
-			local x, long = (n - 1.5) * 0.31, ({ 0.86, 1, 0.95, 0.76 })[if side > 0 then n + 1 else 4 - n]
+		local hand =
+			Shape.ball(Vector3.new(1.16, 1, 0.66), 4, 2.5):Paint(WHITE):Move(side * 0.22, -1.86, 0.16)
+		for n = 0, 1 do -- the two that stroke
+			local x, short = side * (n * 0.34 - 0.17), if n == 0 then -0.1 else 0
 			hand:Add(finger(Shape, {
-				{ x * 0.95, -1.05, 0.12 },
-				{ x * 1.15, -0.95 + 0.42 * long, 0.2 },
-				{ x * 1.12, -0.95 + 0.72 * long, 0.1 },
-				{ x * 1.05, -0.95 + 0.9 * long, -0.08 },
-			}, 0.18))
+				{ x * 1.15, -1.7, 0.2 },
+				{ x * 1.08, -1.1 + short, 0.3 },
+				{ x, -0.48 + short, 0.22 },
+				{ x * 0.96, -0.18 + short, -0.04 },
+			}, 0.175))
+		end
+		for n = 0, 1 do -- the two that do not: knuckles
+			local x = side * (0.5 + n * 0.29)
+			hand:Add(finger(Shape, {
+				{ x, -1.72 - n * 0.06, 0.24 },
+				{ x, -1.36 - n * 0.1, 0.26 },
+				{ x * 0.98, -1.28 - n * 0.1, 0 },
+				{ x * 0.96, -1.52 - n * 0.08, -0.12 },
+			}, 0.17))
 		end
 		hand:Add(finger(Shape, {
-			{ side * -0.42, -1.5, 0.12 },
-			{ side * -0.8, -1.2, 0.12 },
-			{ side * -0.92, -0.86, 0 },
-		}, 0.19))
+			{ side * -0.26, -2, 0.1 },
+			{ side * -0.5, -1.68, 0 },
+			{ side * -0.42, -1.36, -0.1 },
+		}, 0.18))
 		-- Three seams on the back, as gloves of the pictures have them.
 		for n = -1, 1 do
+			local x = side * (0.22 + n * 0.24)
 			hand:Add(
 				Shape.tube(
-					{ { n * 0.24, -1.62, 0.41 }, { n * 0.27, -1.32, 0.45 }, { n * 0.28, -1.08, 0.38 } },
-					0.035,
+					{ { x, -2.08, 0.46 }, { x, -1.88, 0.5 }, { x, -1.68, 0.46 } },
+					0.032,
 					{ sides = 5, smooth = 1, cap = "round", colour = SEAM }
 				):Minor()
 			)
 		end
-		hand:Add(cuff(Shape, 0.44):Turn(90, 0, 0), 0, -1.86, 0.12)
+		hand:Add(cuff(Shape, 0.42):Turn(90, 0, 0), side * 0.2, -2.24, 0.14)
 		return make.Craft.toon(hand, { unit = 1.5, strokes = 0, line = 0.04, seed = 5 })
 	end
 end

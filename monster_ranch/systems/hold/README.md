@@ -28,6 +28,8 @@ Pad: A holds, the left stick moves the hand. Keys: Space and the arrows. Nobody 
 - **Its favourite** is something to eat from its own world.
 - **It ends by itself**: a game after at most 20 s (from 9 s on it helps along), holding after 45 s. Whoever puts the phone away loses nothing.
 - **White gloves for everybody.** The hands are the same whatever she wears.
-- **The left ear is the left hand's**, so that no arm lies across its face.
+- **Two fingers, never a whole hand**, a third as wide as its face, from the side of the thumb and a little from below. They never lie on its
+  eyes or its mouth: a finger that is there strokes its cheek or its chin (`Lap:_skin`, with a spec).
+- **Hearts fly into the row** above, into the next one, and stay on the glass. On a second visit the same day they only rise a little.
 
 Pictures: `python tools/shot.py hold/<scene> --size 568x320` with `look`, `eight`, `eight2`, `back`.
