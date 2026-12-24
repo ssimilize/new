@@ -127,7 +127,19 @@ local stops = {
 			bot:Be(1)
 			put(330, 300)
 			go(Config.HUG.x, Config.HUG.z)
-			local got = need(news("Carried", 12), "the bear does not hug")
+			local got = news("Carried", 12)
+			local at = bot:At()
+			need(
+				got,
+				string.format(
+					"the bear does not hug: at %.0f %.0f %.0f, floor %.0f, busy %s",
+					at.x - Config.LAND.x,
+					at.y,
+					at.z - Config.LAND.z,
+					bot:Sys("Land"):Floor(at.x, at.z),
+					tostring(bot:Sys("Mount"):Busy(me))
+				)
+			)
 			need(got.by == "bear", "carried by " .. tostring(got.by))
 		end,
 	},

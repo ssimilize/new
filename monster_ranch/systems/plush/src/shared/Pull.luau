@@ -110,7 +110,8 @@ function Pull.step(state: State, dt: number): { any }
 		local seconds = row.back or 0.25
 		state.out = math.max(0, before - dt / seconds)
 	end
-	if state.out >= 1 - 1e-6 and not state.full then
+	-- Whoever lets go a hair before the end has pulled it all the same.
+	if state.out >= Config.FULL and not state.full then
 		state.full = true
 		table.insert(news, { what = "full" })
 	elseif state.full and state.out < 0.5 then

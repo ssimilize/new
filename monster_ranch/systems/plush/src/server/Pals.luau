@@ -61,21 +61,26 @@ function Pals:Step(dt: number, folk: any)
 		then
 			Mount:Lend(player, { studs = 90 }, 2)
 		end
-		local size = shelf.size(player)
+		local size, up = shelf.size(player), math.abs(at.y - Land:Floor(at.x, at.z))
 		local free = size <= 2
 			and Mount:Lead(player) ~= nil
 			and not Mount:Busy(player)
 			and not Mount:Behind(player)
 			and not ctx:Session(player).cord
 			and (self.rest[player] or 0) < now
-			and math.abs(at.y - Land:Floor(at.x, at.z)) < 12
 		if
 			free
 			and turns
+			and up < 12
 			and (x - LIFT.x) ^ 2 + (z - LIFT.z) ^ 2 < (LIFT.reach + Config.WIDE[size + 1]) ^ 2
 		then
 			self:_take(player, "lift", LIFT)
-		elseif free and not one.moves and (x - HUG.x) ^ 2 + (z - HUG.z) ^ 2 < HUG.reach ^ 2 then
+		elseif
+			free
+			and up < HUG.lap
+			and not one.moves
+			and (x - HUG.x) ^ 2 + (z - HUG.z) ^ 2 < HUG.reach ^ 2
+		then
 			self.still[player] = (self.still[player] or 0) + dt
 			if self.still[player] >= HUG.still then
 				self.still[player] = nil
