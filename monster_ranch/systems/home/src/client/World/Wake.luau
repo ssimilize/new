@@ -4,7 +4,7 @@
 	it, it does something. Each light stays until she has been there. Nothing to press; a finger anywhere ends it. No list, no number.
 
 		local wake = Wake.new(ctx, yard)      an Extra of my own yard; reads session.Home.morning = { { name, x, z, y?, act? } }
-		wake.On                               it plays
+		wake.On                               it plays; after the morning of system work only the telling is left
 	Cue Tells { name, act, at }: whoever owns the thing lets it do that now
 ]]
 
@@ -13,6 +13,7 @@ Wake.__index = Wake
 
 local UP, YARD, EACH, LAST = 1.4, 3.2, 1.5, 0.5 -- seconds: her face, over the ranch, each thing, the way back
 local NEAR = 12
+local PATIENCE = 20 -- so long what was finished over night (system work, its own morning) may come first
 local STAR = 0.0065 -- of its distance: to the eye the light never gets smaller
 local V = Vector3.new
 local FLAT = V(1, 0, 1)
@@ -41,13 +42,17 @@ function Wake:_begin(tells: { any })
 	self.stop = YARD + #tells * EACH + LAST
 	if Mount then
 		Mount:Take("home")
-		local body = Mount.Body and Mount:Body()
+	end
+	if self.second then -- she is awake already
+		self.clock, self.from, self.looked = YARD, YARD, true
+	else
+		local body = Mount and Mount.Body and Mount:Body()
 		if body then
 			body:Do("stretch")
 		end
+		ctx.Stage.Sound:Play("morning", { at = self.yard.me() })
 	end
 	ctx.UI.Hud:Only("wake", {})
-	ctx.Stage.Sound:Play("morning", { at = self.yard.me() })
 	self.camera = ctx.Stage.Camera:Take({
 		name = "Home.Wake",
 		priority = 9,
@@ -58,7 +63,7 @@ function Wake:_begin(tells: { any })
 	})
 	self.glass = ctx.UI.Glass({
 		Down = function()
-			if self.clock > 0.6 then
+			if self.clock > (self.from or 0) + 0.6 then
 				self:_end()
 			end
 		end,
@@ -123,7 +128,7 @@ function Wake:_end()
 		self:_light(self.tells[index]) -- cut short: the lights are there all the same
 	end
 	self.camera:Release(0.6)
-	self.glass:Destroy()
+	self.glass()
 	self.camera, self.glass = nil, nil
 	self.ctx.UI.Hud:Only("wake", nil)
 	local Mount = self.ctx:Get("Mount")
@@ -149,8 +154,19 @@ function Wake:_wait()
 	then
 		return -- all of it has to stand before she opens her eyes
 	end
+	local Work = self.ctx:Get("Work")
+	if self.ctx.Store:Get("session.Work.morning") and Work then
+		self.second = true
+		self.since = self.since or self.clock
+		if self.clock - self.since < PATIENCE then
+			return
+		end
+		self.second = false
+	end
 	self.seen = true
-	self:_begin(tells)
+	if #tells > 0 or not self.second then
+		self:_begin(tells)
+	end
 end
 
 function Wake:Step(dt: number)

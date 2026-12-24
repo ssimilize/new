@@ -45,8 +45,12 @@ local ROOF: { [string]: number } = { -- and its roof
 	moon = 0x7D86D8,
 }
 
-local function paint(list: { [string]: number }, world: string): Color3
-	return Color3.fromHex(string.format("%06x", list[world] or list.toon))
+-- The two that grew at work: sponge under pink icing, and the flesh of a pumpkin.
+PAPER.made_cake, ROOF.made_cake = 0xFFE3A8, 0xFF9CC8
+PAPER.made_pumpkin, ROOF.made_pumpkin = 0xFFC46B, 0xF08A2C
+
+local function paint(list: { [string]: number }, thing: any): Color3
+	return Color3.fromHex(string.format("%06x", list[thing.id] or list[thing.world] or list.toon))
 end
 
 function Inside.new(ctx: any, yard: any): any
@@ -103,13 +107,13 @@ function Inside:_open(slot: string, piece: any)
 			parent = yard.folder,
 			scale = scale,
 			shadow = false,
-			colour = paint(PAPER, thing.world),
+			colour = paint(PAPER, thing),
 		}),
 		ctx.World.Kit:Put("toon/home_roof_" .. shape, frame, {
 			parent = yard.folder,
 			scale = scale,
 			shadow = false,
-			colour = paint(ROOF, thing.world),
+			colour = paint(ROOF, thing),
 		}),
 		ctx.World.Kit:Put(
 			"toon/home_trim_" .. shape,

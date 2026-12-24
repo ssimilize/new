@@ -1,0 +1,145 @@
+-- She wakes at home, seen from the phone: what happened says so, its light stays until she was there; and the present beside the door.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Rules = t.Shared("Home", "Rules")
+	local CFrame = t.Roblox.CFrame
+	local FRAME = 1 / 30
+
+	local function boot()
+		local at = {}
+		local h = t.TestKernel.new({
+			systems = { "big", "bag", "home" },
+			stubs = {
+				Land = {
+					Height = function()
+						return 0
+					end,
+				},
+				Mount = {
+					Where = function(_, p)
+						return at[p.UserId]
+					end,
+					Near = function()
+						return true
+					end,
+					Busy = function()
+						return nil
+					end,
+					Fresh = function()
+						return true
+					end,
+					Put = function(_, p, x, y, z)
+						at[p.UserId] = { x = x, y = y, z = z }
+					end,
+				},
+				Story = {
+					Did = function(_, _, step)
+						return step == "mama"
+					end,
+				},
+				Friends = {
+					List = function()
+						return { "m1", "m2", "m3" }
+					end,
+					Team = function()
+						return { "m1", "m2", "m3" }
+					end,
+					Get = function(_, _, id)
+						return { line = "line_" .. id, stuff = "ink", coat = false, hat = false }
+					end,
+					Key = function(_, p, id)
+						return "m_" .. p.UserId .. "_" .. string.sub(id, 2)
+					end,
+				},
+			},
+		})
+		return h, at
+	end
+
+	local function lights(folder): number
+		local n = 0
+		for _, one in folder:GetChildren() do
+			if one.Name == "HomeTells" then
+				n += 1
+			end
+		end
+		return n
+	end
+
+	describe("Home, waking", function()
+		it(
+			"tells one after the other, gives the hands back, and a light stays until she was there",
+			function()
+				local h, at = boot()
+				local Home = h:System("Home")
+				Home:Morning("egg", function(player)
+					local x, z = Home:Spot(player, -20, -10)
+					return { x = x, z = z, act = "rock" }
+				end)
+				Home:Morning("mill", function(player)
+					local x, z = Home:Spot(player, 24, 0)
+					return { x = x, z = z, act = "ring" }
+				end)
+				local p = h:Join()
+				at[p.UserId] = { x = 0, y = 0, z = 60 }
+				local c = t.ClientHarness.new(h, p)
+				local home = c.kernel:Get("Home")
+				local told = {}
+				c.kernel.Cue:Subscribe("Home.Tells", function(tell)
+					table.insert(told, tell.name .. " " .. tell.act)
+				end)
+				c:Advance(0.5, FRAME)
+				local frame = Rules.frame(home:Mine())
+				c.character.PrimaryPart.CFrame = frame * CFrame.new(0, 3, 40)
+				local yard = home:Yard(p.UserId)
+				for _ = 1, 40 do -- until all of it stands
+					if yard.extras.wake.On then
+						break
+					end
+					c:Advance(0.25, FRAME)
+				end
+				local wake = yard.extras.wake
+				expect(wake.On).toBe(true)
+				c:Advance(10, FRAME)
+				expect(wake.On).toBe(false)
+				table.sort(told)
+				expect(told[1]).toBe("egg rock")
+				expect(told[2]).toBe("mill ring")
+				expect(lights(yard.folder)).toBe(2)
+				c.character.PrimaryPart.CFrame = frame * CFrame.new(-20, 3, -8)
+				c:Advance(0.5, FRAME)
+				expect(lights(yard.folder)).toBe(1)
+				c:Advance(2, FRAME)
+				expect(wake.On).toBe(false) -- once is enough
+			end
+		)
+
+		it("puts a present beside the first house, and four bricks come out of it", function()
+			local h, at = boot()
+			local p = h:Join()
+			at[p.UserId] = { x = 0, y = 0, z = 0 }
+			local Home, Big = h:System("Home"), h:System("Big")
+			local slot = Home:Add(p, "toon/cottage", 10, 8)
+			expect(Big:SetSize(p, Rules.key(p.UserId, slot), 2)).toBe(true)
+			h:Advance(3)
+			local c = t.ClientHarness.new(h, p)
+			local home = c.kernel:Get("Home")
+			c:Advance(0.5, FRAME)
+			c.character.PrimaryPart.CFrame = Rules.frame(home:Mine()) * CFrame.new(10, 3, 24)
+			c:Advance(8, FRAME)
+			local yard = home:Yard(p.UserId)
+			local gift = yard.extras.gift
+			expect(gift.thing ~= nil).toBe(true)
+			task.spawn(function()
+				gift:_open()
+			end)
+			c:Advance(3, FRAME)
+			expect(gift.thing).toBeNil()
+			local bricks = 0
+			for _, want in yard.want do
+				bricks += if want.recipe == "home_brick" then 1 else 0
+			end
+			expect(bricks).toBe(4)
+		end)
+	end)
+end
