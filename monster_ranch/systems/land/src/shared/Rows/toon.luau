@@ -24,9 +24,9 @@ on frog_king 0.4,0.5,0 x0.5 turn160 breathe0.05
 at decor_bowl 30,105 float kitten x1.1 turn30 bob0.3
 at food_apple 40,98 float kitten x1.6 bob0.2
 ring daisies 11 0,8 98 x1.6-2.4 from185 to355
-at decor_bowl 38,-138 house x0.5 turn15
-at gnome -50,-133 house x0.6 turn20 breathe0.03
-at duck 38,-138 up9 horse x0.7 turn200 bob0.3
+at decor_bowl 34,-140 house x3.6 turn15
+at gnome -50,-134 house x4.6 turn20 breathe0.03
+at duck 34,-140 y5 horse x1.5 turn200 bob0.3
 ring daisies 4 0,18 136 x1.6-2.4 from98 to136
 
 at bridge -10,356 up9.1 turn-75
@@ -147,16 +147,16 @@ at grove 30,-478 x0.4 turn20
 at grove 226,236 x0.4 turn130
 at grove -400,214 x0.45 turn320
 at grove -112,478 x0.5 turn50
-at decor_sign 612,-20 kitten x1.6 turn-60
-at snail 600,-19 kitten x1.5 turn90
-at snail 588,-21 kitten x1.2 turn90
-at snail 578,-19 kitten x0.9 turn100
-at gnome 490,-22 kitten x1.5 turn20 breathe0.03
+at decor_sign 612,-22 horse x1.2 turn-60
+at snail 600,-21 horse x0.45 turn90 breathe0.05
+at snail 590,-22 kitten x0.26 turn90 breathe0.05
+at snail 583,-21 kitten x0.15 turn100 breathe0.05
+at gnome 490,-22 kitten x0.7 turn20 breathe0.03
 at molehill 498,-26 kitten x0.8
 
 at sheep -418,-62 horse x0.9 turn70 breathe0.04
 at molehill -420,-44 kitten x0.7
-at gnome -420,-80 kitten x1.4 turn60 breathe0.03
+at gnome -420,-80 kitten x0.7 turn60 breathe0.03
 
 strew decor_tree 26 0,0 610 horse x1.2-2.4
 strew decor_berries 14 0,0 600 kitten x0.8-1.4

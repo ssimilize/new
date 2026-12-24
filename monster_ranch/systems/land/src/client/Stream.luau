@@ -246,6 +246,9 @@ function Stream:_again(row: any, was: number?)
 end
 
 local function smaller(eye: Vector3, reach: number, one: any): number
+	if one.row.from and eye.Y < one.row.from then
+		return math.huge
+	end
 	local dx, dy, dz = one.x - eye.X, one.y - eye.Y, one.z - eye.Z
 	local far = max(one.long * reach, Config.LEAST) * (if one.row.far then Config.FAR else 1)
 	return (dx * dx + dy * dy + dz * dz) / (far * far)

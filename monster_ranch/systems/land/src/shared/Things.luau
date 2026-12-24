@@ -25,7 +25,8 @@
 		Things.natural(recipe) -> 0..3 | nil   the size it has out there      Things.seams() -> { row }   thread and buttons
 		Things.presents() -> { row }           what stands on the 24 home sites as long as nobody lives there; row.site = "s1"
 		Things.place(row, factor?) -> CFrame   where its origin stands, at scale row.scale * factor
-	row = { key | false, recipe, land, x, z, r, natural | false, scale, wide, tall, live, far, flat, on = row | nil }
+	row = { key | false, recipe, land, x, z, r, natural | false, scale, wide, tall, live, far, flat, on = row | nil,
+	        from = so high the eye must be to see it }
 	Strewn things reserve their numbers: one that finds no room is missing, and nobody else changes his key.
 ]]
 
@@ -666,7 +667,7 @@ function Things.seams(): { any }
 			rng:Float(9, 19)
 		)
 		local row = list[#list]
-		row.up, row.far, row.flat = rng:Float(330, 460), true, true
+		row.up, row.far, row.flat, row.from = rng:Float(330, 460), true, true, 170 -- from below one would only see their shade
 	end
 	sewn[open] = list
 	return list

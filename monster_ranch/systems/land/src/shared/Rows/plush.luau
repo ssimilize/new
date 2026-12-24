@@ -59,7 +59,7 @@ at cloud 232,-232 up240 x1.1 turn140 bob2.5
 
 line sheep 11 30,-462 96,-462 horse x0.45 turn90 breathe0.03
 line sheep 11 30,-442 96,-442 horse x0.45 turn90 breathe0.03
-at rope 30,-452 up32.5 turn90 x1.4
+at rope 30,-452 up30 turn90 x1.4
 on rope 0,0,34
 on rope 0,0,68
 on rope_end 0,0,102 pitch-80 x1.1

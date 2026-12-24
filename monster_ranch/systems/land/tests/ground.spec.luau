@@ -640,5 +640,32 @@ return function(t)
 			expect(voxels["2,4,1502"]).toBe(1)
 			Tide.Register("lagoon", nil)
 		end)
+
+		it("calls things what they are: whatever has a size word is about as large as that body", function()
+			local Things, SIZES = t.Shared("Land", "Things"), t.Content("Big").SIZES
+			local wrong = {}
+			for _, id in Lands.FIRST do
+				for _, row in Things.list(id) do
+					local times = math.max(row.wide, row.tall) / SIZES[row.natural + 1].studs
+					if
+						row.tall > 14 and row.natural == 0
+						or row.natural > 0 and (times < 0.4 or times > 3.3)
+					then
+						table.insert(
+							wrong,
+							string.format(
+								"%s %d,%d is %.0f x %.0f",
+								row.recipe,
+								row.x,
+								row.z,
+								row.wide,
+								row.tall
+							)
+						)
+					end
+				end
+			end
+			expect(wrong).toEqual({})
+		end)
 	end)
 end
