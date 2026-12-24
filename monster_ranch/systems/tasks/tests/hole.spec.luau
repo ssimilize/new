@@ -66,10 +66,34 @@ return function(t)
 			expect(w.paid.star).toBe(0)
 		end)
 
+		it("are six in every land, and all six in one go are a piece of silver", function()
+			local w = World.new()
+			local p, ids = w:Join(1), {}
+			for land, rows in Config.PLACES do
+				ids[land] = {}
+				for _, row in rows do
+					if row.kind == "hole" then
+						table.insert(ids[land], row.id)
+					end
+				end
+				expect({ land, #ids[land] }).toEqual({ land, 6 })
+			end
+			for n = 1, 5 do
+				w.Tasks:Finish(p, ids.toon[n])
+			end
+			w.h:Advance(Config.RUN + 1)
+			w.Tasks:Finish(p, ids.toon[6])
+			expect(table.find(w.paid.sewn, "toon run")).toBeNil() -- that was not one go
+			for n = 1, 5 do
+				w.Tasks:Finish(p, ids.toon[n])
+			end
+			expect(table.find(w.paid.sewn, "toon run") ~= nil).toBe(true)
+		end)
+
 		it("no two burrows touch", function()
 			local holes = {}
 			for _, row in t.Shared("Tasks", "Rules").places() do
-				if row.kind == "hole" then
+				if row.kind == "hole" or row.kind == "hat" then
 					table.insert(holes, row)
 				end
 			end

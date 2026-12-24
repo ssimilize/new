@@ -19,6 +19,9 @@ local SIGN: { [string]: (any) -> any } = {
 	copy = function(view)
 		return view.stage
 	end,
+	hat = function(view)
+		return view.hill
+	end,
 	hole = function(view)
 		return view.hill
 	end,

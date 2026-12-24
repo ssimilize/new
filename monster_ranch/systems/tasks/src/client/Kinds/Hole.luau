@@ -262,6 +262,16 @@ function Hole:Step(dt: number)
 	local size = 0.35 + 0.75 * pulse
 	self.blink.Size = V(size, size, size)
 	self.blink.PointLight.Brightness = 0.3 + 2 * pulse
+	-- one that I came through a while ago has its light on: with six of them all six are done in one go
+	local run = self.shelf.ctx.Store:Get("session.Tasks.run")
+	local been = run and run[self.place.id]
+	if been and self.shelf.Now() - been < Config.RUN then
+		self.blink.Size = V(1.1, 1.1, 1.1)
+		self.blink.PointLight.Brightness = 2.2
+		self.blink.Color = GLOW[2]
+	elseif self.blink.Color ~= GLOW[1] then
+		self.blink.Color = GLOW[1]
+	end
 end
 
 function Hole:Prompt(): string?

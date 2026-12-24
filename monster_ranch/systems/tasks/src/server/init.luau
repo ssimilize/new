@@ -2,12 +2,13 @@
 	Tasks, server: the shelf of everything one can do for half a minute to a quarter of an hour. It knows the places, whose turn it is,
 	what is solved and what that pays; how each kind is played is in Kinds/<module>.
 
-	Save      done = { [task] = game day }        paid once a game day (24 minutes), the first of its kind each real day twice (system
-	                                            dew); playing it for fun is always open
+	Save      done = { [task] = game day }        paid once a game day (24 minutes); playing it for fun is always open
 	          boo = { day, n }                    wild ones startled for stars today (Boo)
 	          tries = { [way] = n }               ways to a friend that have got away (Ways)
 	Session   now = false | { task, kind, at, ... }      what I am in the middle of; a kind adds its own words (a race: gate)
 	          ways = { [way] = { line, stuff, tries } }      who waits for me on this shelf (Ways)
+	          run = { [task] = unix }                   mouse holes I came through of late; all six of a land within Config.RUN
+	                                                    seconds are its silver piece "run"
 	Global    open = { [task] = { kind, land, x, z, seed, till = false | unix, now } }
 	              till: it is right and everybody is glad until then, then the next one happens here
 	              now: whatever its kind shows to everybody
@@ -261,6 +262,19 @@ local function sew(player: any, place: any, what: string)
 	end
 end
 
+-- All holes of a land in one go. In the save there is nothing: a run is over with the evening.
+local function run(player: any, place: any)
+	local all, time = ctx:Session(player).run, ctx:Exact()
+	all[place.id] = time
+	ctx:DirtySession(player, "run")
+	for _, row in Config.PLACES[place.land] do
+		if row.kind == place.kind and time - (all[row.id] or -math.huge) > Config.RUN then
+			return
+		end
+	end
+	Story:Sew(player, place.land, "run")
+end
+
 function Tasks:Finish(player: any, task: string): boolean
 	local place = places[task]
 	local kind = place and Config.KINDS[place.kind]
@@ -285,6 +299,9 @@ function Tasks:Finish(player: any, task: string): boolean
 		if new then
 			sew(player, place, kind.sew)
 		end
+	end
+	if kind.sew == "hole" then
+		run(player, place)
 	end
 	if kind.memory then
 		shelf.Friends:Remember(player, kind.memory)
@@ -486,7 +503,8 @@ function Tasks.Init(context)
 end
 
 function Tasks.PlayerAdded(player)
-	ctx:Session(player).now, ctx:Session(player).ways = false, {}
+	local session = ctx:Session(player)
+	session.now, session.ways, session.run = false, {}, {}
 	shelf.ShowMine(player)
 end
 
