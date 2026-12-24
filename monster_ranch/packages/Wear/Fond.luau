@@ -33,8 +33,8 @@ return function(Poses: any): any
 			{
 				0,
 				P({
-					rs = v(96, 0, 14),
-					re = v(18),
+					rs = v(104, 0, 30),
+					re = v(6),
 					ls = v(-8, 0, -20),
 					le = v(22),
 					w = v(4, -6, 0),
@@ -47,8 +47,8 @@ return function(Poses: any): any
 			{
 				0.22,
 				P({
-					rs = v(88, 0, 10),
-					re = v(48),
+					rs = v(74, 0, 34),
+					re = v(6),
 					ls = v(-10, 0, -22),
 					le = v(24),
 					w = v(-9, 8, 0),
@@ -58,8 +58,9 @@ return function(Poses: any): any
 					hand = 0.2,
 					move = function(t, more)
 						local fold = 0.5 - 0.5 * math.cos(t * 13)
-						more("rightelbow", 46 * fold)
-						more("rightwrist", 34 * fold)
+						more("rightelbow", 74 * fold)
+						more("rightwrist", 40 * fold)
+						more("rightshoulder", 10 * fold)
 						more("waist", -3 * fold)
 					end,
 				}),
