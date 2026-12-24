@@ -53,7 +53,7 @@ place("garden", {
 	{
 		"flower",
 		"Scent flower",
-		"For ten minutes the shy ones of its colour come to you",
+		"For ten minutes the shy ones of its color come to you",
 		"W M",
 		"line",
 		1,
@@ -99,25 +99,25 @@ place("fetch", {
 	{ "island", "Island on a rope", "More ground to build on, up in the air", "B", "yard", false, 2 },
 })
 place("press", {
-	{ "medal", "Medal", "One picture of her album, on her chest for ever", "M O", "line", 1, 2 },
+	{ "medal", "Medal", "Wear one of her photos forever", "M O", "line", 1, 2 },
 	{ "dominoes", "Dominoes", "Bricks for the row in the yard", "B", "line", 1, 2 },
 	{ "spring", "Giant spring", "Straight up, higher than the roofs", "B W", "yard", false, 2, "bounce" },
 	{ "bridge", "Bridge", "Lay it over any gap, and everybody walks on it for a day", "W O", "bag", 1, 2 },
 })
 place("dye", {
-	{ "dye", "Pot of dye", "One colour for hair, scarf, saddle or coat", "Y M", "line", 1, 2 },
+	{ "dye", "Pot of dye", "One color for hair, scarf, saddle or coat", "Y M", "line", 1, 2 },
 	{ "paint", "War paint", "She makes a face, and the other shows its next body early", "R", "line", 3, 2 },
 	{
 		"fountain",
 		"Paint fountain",
-		"Whoever runs through wears its colours and leaves a trail",
+		"Whoever runs through wears its colors and leaves a trail",
 		"B O",
 		"yard",
 		false,
 		2,
 		"slide",
 	},
-	{ "hillcolour", "New colour for the hill", "Grass, trees and sky over your home", "B", "hill", 1, 2 },
+	{ "hillcolour", "New color for the hill", "Grass, trees and sky over your home", "B", "hill", 1, 2 },
 })
 place("tower", {
 	{
@@ -144,7 +144,7 @@ place("tower", {
 })
 place("collector", {
 	{ "button", "Lost button", "Follow its thread to whoever has lost it", "W", "line", 1, 3 },
-	{ "stardust", "Stardust", "Her power is ready on the first beat", "R", "line", 3, 3 },
+	{ "stardust", "Stardust", "Her power is ready right away", "R", "line", 3, 3 },
 	{ "net", "Hole in a net", "Everything loose around comes to you", "W", "bag", 1, 3, "spin" },
 	{ "moon", "Moon of your own", "In your yard one jumps three times as high", "B O", "sky", false, 3 },
 })
@@ -179,7 +179,7 @@ place("post", {
 	{ "camp", "Camp in the air", "One of your houses comes along on balloons", "W O", "house", 1, 3 },
 })
 place("copier", {
-	{ "paper", "Paper you", "A second pair of eyes for others to look at", "W", "line", 1, 3 },
+	{ "paper", "Paper you", "A twin for others to look at", "W", "line", 1, 3 },
 	{ "triple", "Three of a kind", "Lay one piece on it, and three more come out", "B", "line", 3, 3 },
 	{ "mirror", "Mirror", "Your own team steps out of it", "R", "yard", false, 3, "light" },
 	{ "globe", "Home in a glass ball", "Whoever touches it stands at your gate", "O", "friend", false, 3 },

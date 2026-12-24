@@ -1,6 +1,7 @@
 --[[
 	Say: every text in the player's language. English is the key; Spanish and Portuguese come from each system's
 	src/shared/Text.luau and the kit's own Words.luau: { es = { ["Feed"] = "Alimentar" }, pt = { ... } }.
+	The names that come from content/ stand in content/Words.luau and win.
 
 		Say.text("Reach %s", "100 m")        in the language of now (reads Prefs.Language, so it is Live-aware)
 		Say.add(words)                       more lines
@@ -42,6 +43,8 @@ function Say.collect()
 			end
 		end
 	end
+	-- Last, so that a name of content/ has one translation whatever a system says.
+	Say.add(require(ReplicatedStorage.Content.Words) :: any)
 end
 
 function Say.language(): string

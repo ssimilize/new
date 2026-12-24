@@ -63,7 +63,7 @@ local List: { Line } = {
 		0xE6FBFF,
 		{ "Bubblin", "Brinelotl", "Tsunamander" }
 	),
-	line("jellow", "jelly", 2, "float", 0.75, 0xB6F24A, 0xFFF27A, { "Jellow", "Glimmerjel", "Voltmedusa" }),
+	line("jellow", "jelly", 2, "float", 0.75, 0xB6F24A, 0xFFF27A, { "Wibblet", "Glimmerjel", "Voltmedusa" }),
 	line(
 		"tempestray",
 		"jelly",
@@ -138,7 +138,7 @@ local List: { Line } = {
 		0xB36BFF,
 		{ "Nullkit", "Voidlynx", "Eventide Lynx" }
 	),
-	line("lodebug", "foil", 2, "lasso", 0.7, 0x8892A6, 0xFF5D5D, { "Lodebug", "Ferrobeetle", "Magnetitan" }),
+	line("lodebug", "foil", 2, "lasso", 0.7, 0x8892A6, 0xFF5D5D, { "Magbug", "Ferrobeetle", "Magnetitan" }),
 	line(
 		"brassling",
 		"foil",
@@ -169,7 +169,7 @@ local List: { Line } = {
 		0.85,
 		0xAEE6FF,
 		0xFF7BE5,
-		{ "Prismite", "Crystallum", "Radiolith" }
+		{ "Glintpip", "Crystallum", "Radiolith" }
 	),
 	line("aurowl", "painted", 4, "copy", 0.8, 0x3FB6A8, 0xB695FF, { "Aurowl", "Glimmerowl", "Aurora Sage" }),
 	line(

@@ -48,7 +48,7 @@ local List: { Row } = {
 	-- Toon first: near her ranch, one hand is enough.
 	{
 		id = "race",
-		name = "The dog one races around",
+		name = "The dog you race around",
 		when = "Tasks.Done",
 		with = { kind = "race" },
 		land = "toon",
@@ -172,7 +172,7 @@ local List: { Row } = {
 	},
 	{
 		id = "picnic",
-		name = "The picnic and its guests with six legs",
+		name = "Bugs at the picnic",
 		when = "Tasks.Done",
 		with = { kind = "picnic" },
 		land = "toon",
@@ -320,7 +320,7 @@ local List: { Row } = {
 	},
 	{
 		id = "boats",
-		name = "The stone where the paper boats capsize",
+		name = "The rock that flips paper boats",
 		when = "Tasks.Done",
 		with = { kind = "boats" },
 		land = "toon",
@@ -330,7 +330,7 @@ local List: { Row } = {
 	},
 	{
 		id = "bubble",
-		name = "The snore one can ride",
+		name = "The snore you can ride",
 		when = "Tasks.Done",
 		with = { kind = "bubble" },
 		land = "jelly",
@@ -488,7 +488,7 @@ local List: { Row } = {
 	},
 	{
 		id = "mould",
-		name = "The mould that must stay level",
+		name = "The mold that must stay flat",
 		when = "Tasks.Done",
 		with = { kind = "mould" },
 		land = "jelly",

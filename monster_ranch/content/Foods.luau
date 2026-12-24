@@ -40,7 +40,7 @@ row("painted", "pop", "Paint pop")
 row("painted", "melon", "Brushed melon")
 
 row("film", "hotdog", "Hot dog")
-row("film", "pie", "Cream pie", 1)
+row("film", "pie", "Clown pie", 1)
 row("film", "soda", "Ink soda")
 
 row("fluff", "cone", "Snow cone")

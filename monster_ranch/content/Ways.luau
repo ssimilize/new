@@ -19,7 +19,7 @@ local List: { Way } = {
 		id = "cub",
 		system = "hills",
 		sign = "A Hill has shrunk to a kitten",
-		act = "Help while the server wakes a Hill",
+		act = "Help wake up a Hill",
 	},
 	{
 		id = "visitor",
@@ -31,7 +31,7 @@ local List: { Way } = {
 		id = "nest",
 		system = "nests",
 		sign = "Two friends sleep side by side",
-		act = "Hatch their egg: the land decides its stuff",
+		act = "Hatch their egg. The land colors it in.",
 	},
 	{
 		id = "lostEgg",
@@ -67,7 +67,7 @@ local List: { Way } = {
 		id = "braggart",
 		system = "ring",
 		sign = "A kitten with a sash stamps on a molehill",
-		act = "Lose three beats to it, nicely",
+		act = "Let it win three times",
 	},
 	{
 		id = "carriedOff",
@@ -103,7 +103,7 @@ local List: { Way } = {
 		id = "extraPlayer",
 		system = "folk",
 		sign = "Somebody wears your clothes",
-		act = "Find out who is one too many",
+		act = "Find the fake one",
 	},
 	{
 		id = "onYourBack",
@@ -121,7 +121,7 @@ local List: { Way } = {
 		id = "dreamer",
 		system = "dreams",
 		sign = "Somebody lies at your feet in the morning",
-		act = "Meet it in a dream and wake up kindly",
+		act = "Meet it in a dream; wake it gently",
 	},
 	{
 		id = "exchange",
@@ -139,7 +139,7 @@ local List: { Way } = {
 		id = "lostBaby",
 		system = "wild",
 		sign = "A baby runs after your hill",
-		act = "Be its mother until you find her",
+		act = "Look after it until you find its mom",
 	},
 	{
 		id = "herd",

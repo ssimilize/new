@@ -46,16 +46,6 @@ return {
 		["Time runs at half speed for %s seconds."] = "El tiempo va a media velocidad durante %s segundos.",
 		["Stars of the next %s seconds are worth double."] = "Las estrellas de los próximos %s segundos valen el doble.",
 		["A mirrored twin catches on the other side for %s seconds."] = "Un gemelo de espejo atrapa al otro lado durante %s segundos.",
-
-		["Toon Meadows"] = "Praderas Toon",
-		["Jelly Lagoon"] = "Laguna de Gelatina",
-		["Clay Canyon"] = "Cañón de Arcilla",
-		["Plush Hills"] = "Colinas de Peluche",
-		["Foil Fair"] = "Feria Brillante",
-		["Painted Forest"] = "Bosque Pintado",
-		["Film City"] = "Ciudad de Cine",
-		["Fluff Peaks"] = "Picos de Pelusa",
-		["The Moon"] = "La Luna",
 	},
 	pt = {
 		["Team"] = "Time",
@@ -103,15 +93,5 @@ return {
 		["Time runs at half speed for %s seconds."] = "O tempo anda na metade da velocidade por %s segundos.",
 		["Stars of the next %s seconds are worth double."] = "As estrelas dos próximos %s segundos valem o dobro.",
 		["A mirrored twin catches on the other side for %s seconds."] = "Um gêmeo de espelho pega do outro lado por %s segundos.",
-
-		["Toon Meadows"] = "Campinas Toon",
-		["Jelly Lagoon"] = "Lagoa de Gelatina",
-		["Clay Canyon"] = "Cânion de Argila",
-		["Plush Hills"] = "Colinas de Pelúcia",
-		["Foil Fair"] = "Feira Brilhante",
-		["Painted Forest"] = "Floresta Pintada",
-		["Film City"] = "Cidade do Cinema",
-		["Fluff Peaks"] = "Picos Fofos",
-		["The Moon"] = "A Lua",
 	},
 }

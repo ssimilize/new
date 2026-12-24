@@ -75,7 +75,7 @@ local List: { Stuff } = {
 		land = "fluff",
 		move = { act = "unseen", reach = 0.25 }, -- share of the distance at which others notice it
 		ring = { act = "freeHop" }, -- its hops are not counted
-		text = "Is not noticed.",
+		text = "Hard to spot.",
 	},
 	{
 		id = "moon",
