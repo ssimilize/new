@@ -150,5 +150,70 @@ return function(t)
 				end
 			end
 		end)
+
+		it("knows the true size of every piece, and none is wider than its place", function()
+			local Fit, Wishes = shared("Fit"), shared("Wishes")
+			local MOST = {
+				near = 17,
+				tall = 46,
+				drift = 130,
+				wish = 77,
+				past = 15,
+				boat = 18,
+				["end"] = 44,
+				folk = 22,
+				guard = 47,
+				nap = 30,
+				weight = 173,
+			}
+			local seen = 0
+			local function check(item, toy)
+				local name = item.name or toy
+				if item.shape ~= "piece" and item.shape ~= "toy" then
+					return
+				end
+				local wide, high, long = Fit.size(name)
+				if item.shape == "piece" then
+					local scale, low = Fit.of(name, item.size, item.most)
+					seen += 1
+					expect(high * scale <= item.size + 0.01 and low <= 0).toBe(true)
+					if math.max(wide, long) * scale > (MOST[item.role] or 0) + 0.01 then
+						error(
+							name
+								.. " as "
+								.. tostring(item.role)
+								.. " is "
+								.. math.max(wide, long) * scale
+								.. " wide"
+						)
+					end
+				end
+			end
+			for index, place in Places.List do
+				for number, kind in Rooms.List do
+					local room = Rooms.make(kind.id, Rng.new(index * 100 + number), 0.5)
+					room.look, room.bend = index * 31 + number, 0
+					for _, item in Plan.room(room, place) do
+						check(item, place.world .. "/" .. place.toy)
+					end
+				end
+				for _, item in Plan.doors(place) do
+					check(item)
+				end
+				check(Plan.past({ side = 1 }, place))
+			end
+			for _, wish in Wishes.List do
+				for size = 0, 3 do
+					local item = Plan.wish(wish, size, 1)
+					check(item)
+					-- It turns beside the way: a horse passes it in the middle.
+					local w, _, l = Fit.size(wish.thing)
+					local round = math.sqrt(w * w + l * l) / 2 * Fit.of(wish.thing, item.size, item.most)
+					expect(item.right - round > 6).toBe(true)
+				end
+				check(Plan.ending(wish))
+			end
+			expect(seen > 3000).toBe(true)
+		end)
 	end)
 end

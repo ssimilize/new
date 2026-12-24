@@ -163,6 +163,7 @@ function Live:_watch(dt: number, row: any, me: any)
 		end
 		self._guard[thing] = now
 		local scale = now / thing.item.size
+		thing.big = scale
 		if thing.body:IsA("Model") then
 			thing.body:ScaleTo(thing.scale0 * scale)
 		else

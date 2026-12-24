@@ -35,7 +35,7 @@ local List: { any } = {
 	},
 	{
 		id = "moon",
-		thing = "castle/moon_asleep",
+		thing = "castle/star",
 		place = "castle/moon",
 		name = "Carry me to the moon",
 		find = "take",

@@ -293,7 +293,7 @@ local function step(dt: number)
 	if now.memory then
 		now.memory:Step(dt, me)
 	end
-	if now.sleeper:Step(dt, seconds) then
+	if now.sleeper:Step(dt, seconds, me.room) then
 		now.live:Snore(1)
 		ctx.Stage.Sound:Voice(row.sleepers[1].line, "snore", { body = 3 })
 		ctx.Stage.Camera:Shake(0.08)

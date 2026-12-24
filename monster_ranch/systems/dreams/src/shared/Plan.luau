@@ -258,6 +258,7 @@ local BUILD: { [string]: (any, any, { any }, any) -> () } = {
 		for index = 0, 1 do
 			piece(list, place, place.boat, 0, -1.4, from + 18 + index * 24, 6, {
 				role = "boat",
+				most = 18,
 				phase = index * 0.5,
 				solid = true,
 			})
@@ -527,6 +528,7 @@ function Plan.wish(wish: any, size: number, side: number): any
 		shape = "piece",
 		name = wish.thing,
 		size = BODY.high[size + 1] * 0.8,
+		most = BODY.high[size + 1] * 0.8, -- it turns at the rim of the way and must not sweep across it
 		right = side * 62,
 		up = 0,
 		ahead = 20,
@@ -544,6 +546,7 @@ function Plan.past(past: any, place: any): any
 		shape = "piece",
 		name = place.world .. "/" .. place.near[1],
 		size = 9,
+		most = 15,
 		right = past.side * Past.SIDE,
 		up = 0,
 		ahead = Past.AHEAD,
@@ -560,6 +563,7 @@ function Plan.ending(wish: any): any
 		shape = "piece",
 		name = wish.place,
 		size = 22,
+		most = 44,
 		right = 0,
 		up = 0,
 		ahead = 40,

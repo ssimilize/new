@@ -121,6 +121,10 @@ back when a room is done, so rooms do not hang together; calls do not come back,
 - Things of a dream are bodies of the new kind `d` (`d_<slot>_<floor>_<n>`), owned by dreams. They forget everything when the floor goes.
 - Friends open rooms for each other: what one has solved is open for all. When somebody leaves, the server solves what is left again with those who are still there; a room they cannot
   do falls over by itself, with a sigh of the sleeper.
+- The sleeper lies ahead of whoever rides, a little to the side where the way goes on, and glides along when it turns. Lying behind the doors she
+  was out of sight from the first tile in every third dream.
+- Pieces are scaled by `shared/Sizes` (written by `lune run systems/dreams/tools/measure`, 8 s, again after a new place or wish), never by
+  what stands in the world: a piece that has not arrived is an empty model, and made a thing of 9 studs a ceiling.
 - Between two floors she blinks: her eyelids are the curtain, behind it the old floor goes and the new one comes.
 - **The way in:** stand still for four seconds with a friend beside you, and they get sleepy: a moon to tap, and they lie down in a heap. The bubble of the dream
   stays there as long as it lasts, for everybody who comes by to jump in. No bed, no portal, no menu; every place in the world will do.

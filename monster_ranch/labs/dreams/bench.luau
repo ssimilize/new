@@ -256,10 +256,11 @@ function Kit:Put(name, at, options)
 	one.at = at
 	return one
 end
-function Kit:Get(name)
-	assert(PIECES[name], "no piece " .. tostring(name))
-	seen.put += 1
-	return Instance.new("Model")
+function Kit:Expect(names)
+	for _, name in names do
+		assert(PIECES[name], "no piece " .. tostring(name))
+	end
+	return false
 end
 function Kit:Drop(one)
 	assert(not one.gone, "dropped twice")

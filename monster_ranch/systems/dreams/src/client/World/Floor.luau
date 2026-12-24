@@ -15,6 +15,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Bin = require(ReplicatedStorage.Packages.Bin)
 local Shared = ReplicatedStorage.Systems.Dreams
 local Config = require(Shared.Config)
+local Fit = require(Shared.Fit)
+local Make = require(Shared.Make)
 local Plan = require(Shared.Plan)
 local Places = require(Shared.Places)
 
@@ -59,7 +61,6 @@ function Floor.new(ctx: any, options: any): any
 		_waiting = {},
 		_rising = {},
 		_roles = {},
-		_heights = {},
 		_slot = options.slot,
 		Made = options.made,
 	}, Floor)
@@ -84,6 +85,16 @@ function Floor.new(ctx: any, options: any): any
 			self:_plan({ Plan.ending(options.wish) }, made.doors, #made.rooms + 1)
 		end
 	end
+	-- What this floor needs comes first; until then a piece is plain, in its true size.
+	local names, known = {}, {}
+	for _, thing in self._things do
+		local name = if thing.item.shape == "toy" then place.world .. "/" .. place.toy else thing.item.name
+		if name and not known[name] then
+			known[name] = true
+			table.insert(names, name)
+		end
+	end
+	ctx.World.Kit:Expect(names)
 	return self
 end
 
@@ -98,6 +109,9 @@ function Floor:_plan(list: { any }, frame: any, room: number)
 		if item.shape == "mark" then
 			continue -- only says where something is
 		end
+		if item.role == "drift" and item.up > 0 and self:_over(frame, item) then
+			continue -- it would be the ceiling of another room
+		end
 		local cframe = base
 			* CFrame.new(item.right, item.up, -item.ahead)
 			* CFrame.Angles(0, math.rad(item.turn), 0)
@@ -110,6 +124,25 @@ function Floor:_plan(list: { any }, frame: any, room: number)
 			table.insert(self._roles[item.role], thing)
 		end
 	end
+end
+
+-- Does something in the sky of this room hang over another one? Then nobody would see the sleeper.
+function Floor:_over(frame: any, item: any): boolean
+	local x, z = Make.point(frame, item.right, item.ahead)
+	local reach = 70
+	for _, room in self.Made.rooms do
+		if room ~= frame then
+			local right, ahead = Make.inside(room, x, z)
+			if
+				math.abs(right) < Config.ROOM.wide / 2 + reach
+				and ahead > -reach
+				and ahead < Config.ROOM.long + reach
+			then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 function Floor:Of(role: string): { any }
@@ -280,30 +313,21 @@ local MAKE: { [string]: (any, any, any, any) -> () } = {
 	end,
 }
 
-local function measure(self: any, name: string): Vector3
-	local known = self._heights[name]
-	if not known then
-		local kit = self._ctx.World.Kit
-		local probe = kit:Get(name)
-		local size = if probe:IsA("Model") then probe:GetExtentsSize() else probe.Size
-		kit:Drop(probe)
-		known = VECTOR(math.max(size.X, 0.5), math.max(size.Y, 0.5), math.max(size.Z, 0.5))
-		self._heights[name] = known
-	end
-	return known
-end
-
--- `studs` high, but never wider than `most`: a coin that lies on its side would else be a square.
+-- `studs` high, but never wider than `most`. It stands on its lowest point, also when its origin is in its middle; what has roots or hangs
+-- in the sky is put where the plan says.
+local ROOTS = { tall = true, drift = true }
 function Floor:_piece(thing: any, name: string, studs: number, most: number?)
 	local kit = self._ctx.World.Kit
-	local real = measure(self, name)
-	local scale = math.min(studs / real.Y, (most or math.huge) / math.max(real.X, real.Z))
-	local at = thing.cframe * CFrame.Angles(0, math.pi, 0) -- the front of a recipe is +z, she comes from there
+	local scale, low = Fit.of(name, studs, most)
+	-- The front of a recipe is +z, she comes from there.
+	-- `big`: whoever stands guard changes its size (Live).
+	local lift, turn = if ROOTS[thing.item.role] then 0 else -low, CFrame.Angles(0, math.pi, 0)
+	local at = thing.cframe * CFrame.new(0, lift, 0) * turn
 	local body = kit:Put(name, at, { scale = scale, parent = self._folder })
 	thing.body = body
 	thing.set = function(cframe: CFrame)
 		thing.cframe = cframe
-		body:PivotTo(cframe * CFrame.Angles(0, math.pi, 0))
+		body:PivotTo(cframe * CFrame.new(0, lift * (thing.big or 1), 0) * turn)
 	end
 	thing.drop = function()
 		kit:Drop(body)
@@ -324,20 +348,20 @@ function Floor:Toy(thing: any, size: number)
 	local room = self.Made.rooms[thing.room]
 	if thing.item.top and size >= room.toy.needs then
 		-- A bridge lies down along its longest side and reaches over the whole hole, its back level with the ground.
-		local real = measure(self, name)
-		local longest = math.max(real.X, real.Y, real.Z)
+		local wide, high, long = Fit.size(name)
+		local longest = math.max(wide, high, long)
 		local scale = (room.wide + 10) / longest
-		local turn, deep = CFrame.identity, real.Y
-		if longest == real.Y then
-			turn, deep = CFrame.Angles(math.pi / 2, 0, 0), real.Z
-		elseif longest == real.X then
+		local turn, deep = CFrame.identity, high
+		if longest == high then
+			turn, deep = CFrame.Angles(math.pi / 2, 0, 0), long
+		elseif longest == wide then
 			turn = CFrame.Angles(0, math.pi / 2, 0)
 		end
 		thing.cframe = thing.home
 			* CFrame.new(0, 0.4 - deep * scale / 2, 0)
 			* turn
-			* CFrame.new(0, -real.Y * scale / 2, 0)
-		self:_piece(thing, name, real.Y * scale)
+			* CFrame.new(0, -high * scale / 2, 0)
+		self:_piece(thing, name, high * scale, math.huge)
 	else
 		thing.cframe = thing.home * CFrame.new(0, if thing.item.top then -studs else 0, 0)
 		self:_piece(thing, name, studs, studs * 1.7)

@@ -1,4 +1,5 @@
--- The first ten seconds of two dreams with nothing in common, as one rides them: bare tile, the world coming up, the sleeper as the sky.
+-- The first seconds of two dreams with nothing in common, as one rides them: bare tile, the world coming up, the sleeper as the sky; the last
+-- picture is the second room: the way has turned, the sleeper has come along.
 --   python tools/shot.py dreams/dream --strip 4 --size 568x320 --scale 1
 return function(s)
 	local Shared = s.game:GetService("ReplicatedStorage").Systems.Dreams
@@ -87,35 +88,43 @@ return function(s)
 			wish = Wishes.ById[row.wish],
 			past = past,
 		})
+		s.Core.World.Kit:Ready({
+			Wishes.ById[row.wish].thing,
+			Places.ById[dream.past].world .. "/" .. Places.ById[dream.past].near[1],
+		}, 60)
 		local sleeper = Sleeper.new(ctx, row.sleepers[1], made, 0, 0)
 		local wish = Wish.new(ctx, floor, 0)
 		local memory = Memory.new(ctx, floor, row, past)
 		local trouble = Trouble.new(ctx, made, floor)
 		local pet = s.Core.Critters.New({ line = dream.line, form = 2, size = 8, stuff = dream.stuff })
 		local seconds, right, ahead = 0, 0, -30
-		for shot, till in { 0.4, 2.6, 5, 9.5 } do
+		local index = 1
+		for shot, till in { 0.4, 2.6, 5, 11 } do
+			if shot == 4 then
+				index, ahead = 2, -20
+			end
 			while seconds < till do
 				local dt = 0.1
 				seconds += dt
 				ahead += dt * 26
-				local x, z = Make.point(made.rooms[1], right, math.min(ahead, 40))
+				local x, z = Make.point(made.rooms[index], right, math.min(ahead, 40))
 				local me = {
 					x = x,
 					y = Config.HIGH,
 					z = z,
 					size = 1,
 					tall = 8,
-					room = 1,
+					room = index,
 					still = 0,
 					at = V(x, Config.HIGH, z),
 					off = V(0, 0, 0),
 				}
 				floor:Step(dt, { x = x, z = z, size = 1 })
-				sleeper:Step(dt, seconds)
+				sleeper:Step(dt, seconds, index)
 				wish:Step(dt, seconds, row, me)
 				memory:Step(dt, me)
 				trouble:Step(dt, seconds, me, { up = 0 })
-				local look = CFrame.Angles(0, -made.rooms[1].turn * math.pi / 2, 0)
+				local look = CFrame.Angles(0, -made.rooms[index].turn * math.pi / 2, 0)
 				pet:Place(CFrame.new(me.at) * look)
 				-- Behind her, a little above: the camera of riding.
 				local eye = CFrame.new(me.at + V(0, 4, 0)) * look

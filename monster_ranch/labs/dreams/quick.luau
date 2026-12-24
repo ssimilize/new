@@ -41,6 +41,7 @@ local function load(one)
 				},
 				script = node(path),
 				require = load,
+				Color3 = require("@lune/roblox").Color3,
 			},
 			codegenEnabled = true,
 		})()
