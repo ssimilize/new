@@ -12,6 +12,7 @@ Page: `design/wild/lanes/engine.md`. Numbers: `design/engine-facts.md` ("The ope
 - **A built place reads a recipe file only when its first thing is made**: `scripts/kits` writes `packages/Craft/Index.luau` into the built tree (`labs/play` calls it; a publish build must, too). Never in the working tree.
 - **Before you trust a frame number: an empty edit view first.** On battery or at 100 % CPU it alone takes 70 to 90 ms a frame (24 Dec, 21:00 to 21:30Z); `(Get-CimInstance Win32_Battery).BatteryStatus` 1 = on battery.
 - **Not run yet:** StageCamera, WildBoot, Boot, KitSoon (ran out of time on battery), Critters, Skins 3 of 4 (tag:Kit exactly at its budget warns), Blind (minute one 1.25 s blind of 57, told start), `scripts/heap` with both indexes, `yard check`.
+- **A phone's 64 MB of models**: Toon counts as home and loaded without a limit; now four fifths at most ahead of time (`core/client/World/Kit`, AHEAD). KitSoon red in one case of the old game (rides plain for a moment).
 - **Open:** Lua memory of the client (98 to 155 MB, budget 40); the crowd on the weakest quality measured in Studio; frames over 100 ms while riding.
 
 ## The Studio bus (BUILD.md 7)
