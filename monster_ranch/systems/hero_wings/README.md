@@ -39,6 +39,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | `Flock` | things that hang in the air on both sides of her and are her wings all the same: shards, cranes, leaves, clouds |
 | `Gear` | a brass gear wheel as a toy maker cuts it: a thick disc, square teeth around it a little lower than the disc, a dome in the middle, everything seen from both sides |
 | `Gem` | a cut stone as the set sheets draw it: flat faces, each in its own fixed light, one white spark, an even line of ink around it |
+| `Laurel` | thick pointed leaves with a ridge down their middle, read off a sheet by their two edges |
 | `Leaf` | a thin curved sheet: paper, cloth, the skin of a wing, a petal, a feather |
 | `Near` | how far a place is from a soft line, in plain numbers: asked for every corner and every point of a picture |
 | `Panel` | a wing that is one stretched sheet in a frame: moth, butterfly, dragonfly, stained glass, kite, sail |
@@ -56,12 +57,14 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 |---|---|---|---|---|---|
 | afterdark | After Dark | wings | free | 4 | A sign from a street that never sleeps, bent into two wings |
 | bluehour | Blue Hour | wings | free | 3 | A butterfly that shines like water after sunset |
+| branchoffice | Branch Office | wings | laurel | 4 | Two twigs of laurel that got tired of being a wreath |
 | butterside | Butter Side Out | wings | toasted | 3 | Two slices of golden toast as large as her back, a pat of butter melting on each; one has been tried already |
 | cometjets | Comet Jets | wings | cometunit | 4 | Three thrusters a side on a joint, cream and plum, a cyan light in every nozzle |
 | cottonweather | Cotton Weather | wings | free | 3 | Three clouds a side, white above and violet below, a small sun behind the highest one and a flash of lightning under the lowest |
 | deepglide | Deep Glide | wings | free | 3 | The wings of a manta ray, broad where they begin and pointed where they end, dark like deep water, with lights along the edge |
 | dragonwings | Hoard Wings | wings | dragonlord | 5 | A dragon's wings, black arms with a cream claw, crimson skin |
 | encorebars | Encore | wings | encore | 3 | Four bars of light on each side, as on a mixing desk |
+| exitmaybe | Exit | wings | yellowrooms | 4 | Exit, Maybe |
 | firstfrost | First Frost | wings | free | 4 | A dragon of ice |
 | fivelights | Wish Lights | wings | surge | 3 | No wings, six small candle flames, three on each side, going up and out from the shoulders |
 | fivetails | Lantern Fox | wings | foxlantern | 4 | Seven fluffy tails (the drawing has seven), each with a flame at its end, spread like a fan |
@@ -77,7 +80,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | moonmobile | Moon Mobile | wings | moonwitch | 4 | A crescent as large as her head on each side, three stars on threads below it, like the mobile over a cradle |
 | nearlybroken | Nearly Broken | wings | free | 4 | Seven shards of one crystal a side |
 | nightshift | Night Shift | wings | free | 2 | The wings of a bat, small, pointed and a little torn, with thumbs |
-| northernlights | Northern Lights | wings | free | 5 | Two curtains of light a side, one behind the other |
+| northernlights | Northern Lights | wings | free | 5 | A wing of light |
 | patchsails | Patchwork Sails | wings | crosswind | 4 | Two sails of an old ship on wooden spars, one crimson patch on each, thin ropes |
 | peacockfan | Peacock of Glass | wings | gemqueen | 4 | A fan of nine crystal feathers, pink and ice in turn, a cut stone at the end of each and a large one where they meet |
 | pinwheels | Pinwheels | wings | paperwind | 3 | Two paper windmills as large as her head on cords from her back |
@@ -108,6 +111,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | plushtail | Dinner Plate | tail | tinyterror | 3 | The thick tail of a monster made of fleece, with two round felt plates |
 | squirreltail | Nut Fund | tail | free | 3 | A squirrel's tail that is larger than any squirrel |
 | wolftail | Long Winter | tail | free | 2 | A wolf's tail, heavy and low, its under side pale, its fur in broad tufts |
+| burninghem | Burning Hem | cape | comet | 4 | A short blue cape, wide as a tent, that turns to fire at its edge |
 | laststand | Last Stand | cape | free | 2 | A long cape that has seen everything |
 | nightlining | Night Lining | cape | free | 4 | A long plain cape, and nobody knows what is inside until she flies |
 | snowcapelet | First Snow | cape | free | 2 | A short cape round both shoulders with a thick white rim and little bobbles on it |
@@ -115,6 +119,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | surprise | Peekaboo | cape | free | 3 | From outside a well-behaved cape with a small bow |
 | thousandfeathers | Thousand Feathers | cape | free | 4 | A cape of feathers in rows, every row lighter than the one above, the last ones hang over the edge |
 | flyingbook | Next Chapter | pack | moonwitch | 3 | A small open book with a silver cover that hovers beside her shoulder and turns its own pages |
+| lostluggage | Lost Luggage | pack | yellowrooms | 3 | A satchel of dark leather with a flap, two straps with brass buckles, and a rolled mat on top for whoever does not find the way out before evening |
 | lunarlunch | Lunar Lunch | pack | firstcheese | 3 | A white rocket pack as round as an egg, with an orange nozzle that looks like an eye |
 | softplates | Felt Plates | pack | tinyterror | 2 | Three round plates of stuffed felt in a row down her back, as large as cushions |
 | woodsword | Calm Blade | pack | lanternmoth | 2 | A wooden practice sword across the back of the belt, tied with two cords |

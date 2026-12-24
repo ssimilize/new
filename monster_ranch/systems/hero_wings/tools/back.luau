@@ -4,6 +4,8 @@
 	The back of a hero, quickly and without a browser.
 
 		lune run systems/hero_wings/tools/back <look> <views> [out] [seconds]
+	Several views in one go: "sheet,wear,flight"; then out is the name before the view (hw_surge -> hw_surge_wear). She is dressed and
+	painted once for all of them; only "far" is another hero and stands alone.
 	look    a set ("surge": its colours, all pieces that say set = "surge", a plain suit for the rest) or a look of
 	        systems/hero Looks; "+wings/ember+tail/fox" puts other pieces on, "-hair" takes a slot off
 	views   sheet    front, three-quarter, side, back, as large as in the drawn sheet (tools/beside.py lays both together)
@@ -13,6 +15,8 @@
 	        rest     eight moments of standing still, from behind (seconds: how long)
 	        back     large, from behind, from the side, from above and from below
 	        far      the version for others, front and back
+	        film     in motion: walking from the front and from behind, running from the side, a hop, sitting, a wave: does cloth
+	                 go through legs, does anything open that is closed in the bind pose
 	        wear     the clothes alone, large (systems/hero_wear/tools/beside.py lays the sheet above it)
 	SKY=toon|moon|clay|paper   TALL=7: studs from below to above in sheet and rest   INK=gold|neon   NEAR=27: opening of the camera in flight and beat
 ]]
@@ -137,6 +141,7 @@ elseif process.env.INK == "neon" then
 end
 
 local began = os.clock()
+local many = string.split(set, ",")
 local far = set == "far"
 local hero = Wear.dress(look, piece, far)
 for _, why in hero.failed or {} do
@@ -271,111 +276,149 @@ local function flight(pose: string, pitch: number, after: number, sky: string, n
 	}
 end
 
-local views, columns = {}, 4
 local near = tonumber(process.env.NEAR) or 27
-if set == "sheet" or set == "far" then
-	views = { still(180), still(145), still(90), still(0) }
-elseif set == "wear" then
-	for i, yaw in { 180, 145, 90, 0 } do
-		views[i] = still(yaw, { tall = 3.4, wide = 525, high = 800, up = 0, at = V3.new(0, 1.7, 0) })
-	end
-elseif set == "back" then
-	local o = { tall = 4.6, wide = 520, high = 520, at = V3.new(0, 2.9, 0) }
-	local function with(more: any): any
-		local new = table.clone(o)
-		for key, value in more do
-			new[key] = value
+
+local function show(set: string, out: string)
+	local views, columns = {}, 4
+	if set == "sheet" or set == "far" then
+		views = { still(180), still(145), still(90), still(0) }
+	elseif set == "wear" then
+		for i, yaw in { 180, 145, 90, 0 } do
+			views[i] = still(yaw, { tall = 3.4, wide = 525, high = 800, up = 0, at = V3.new(0, 1.7, 0) })
 		end
-		return new
-	end
-	views = {
-		still(0, with({})),
-		still(-50, with({})),
-		still(60, with({})),
-		still(-15, with({ up = -40 })),
-		still(20, with({ up = 50 })),
-		still(180, with({})),
-	}
-	columns = 3
-elseif set == "flight" then
-	for _, sky in { "toon", "moon", "clay" } do
-		table.insert(views, flight("fly", 58, 1.05, sky, near))
-		table.insert(views, flight("fly", 40, 1.6, sky, near))
-		table.insert(views, flight("dive", -66, 1, sky, near - 3))
-	end
-	columns = 3
-elseif set == "phone" then
-	for _, sky in { "toon", "moon", "clay" } do
-		table.insert(views, flight("fly", 58, 1.05, sky))
-		table.insert(views, flight("dive", -66, 1, sky))
-	end
-	columns = 2
-elseif set == "beat" then
-	for i = 0, 7 do
-		table.insert(
-			views,
-			flight(
-				process.env.POSE or "fly",
-				50,
-				1.2 + i * (seconds or 1.12) / 8,
-				process.env.SKY or "toon",
-				near
+	elseif set == "back" then
+		local o = { tall = 4.6, wide = 520, high = 520, at = V3.new(0, 2.9, 0) }
+		local function with(more: any): any
+			local new = table.clone(o)
+			for key, value in more do
+				new[key] = value
+			end
+			return new
+		end
+		views = {
+			still(0, with({})),
+			still(-50, with({})),
+			still(60, with({})),
+			still(-15, with({ up = -40 })),
+			still(20, with({ up = 50 })),
+			still(180, with({})),
+		}
+		columns = 3
+	elseif set == "flight" then
+		for _, sky in { "toon", "moon", "clay" } do
+			table.insert(views, flight("fly", 58, 1.05, sky, near))
+			table.insert(views, flight("fly", 40, 1.6, sky, near))
+			table.insert(views, flight("dive", -66, 1, sky, near - 3))
+		end
+		columns = 3
+	elseif set == "phone" then
+		for _, sky in { "toon", "moon", "clay" } do
+			table.insert(views, flight("fly", 58, 1.05, sky))
+			table.insert(views, flight("dive", -66, 1, sky))
+		end
+		columns = 2
+	elseif set == "beat" then
+		for i = 0, 7 do
+			table.insert(
+				views,
+				flight(
+					process.env.POSE or "fly",
+					50,
+					1.2 + i * (seconds or 1.12) / 8,
+					process.env.SKY or "toon",
+					near
+				)
 			)
-		)
-	end
-elseif set == "rest" then
-	for i = 0, 7 do
-		table.insert(
-			views,
-			still(
-				tonumber(process.env.YAW) or 0,
-				{ after = 1 + i * (seconds or 4) / 8, pose = process.env.POSE or "stand" }
+		end
+	elseif set == "rest" then
+		for i = 0, 7 do
+			table.insert(
+				views,
+				still(
+					tonumber(process.env.YAW) or 0,
+					{ after = 1 + i * (seconds or 4) / 8, pose = process.env.POSE or "stand" }
+				)
 			)
-		)
+		end
+	elseif set == "poses" then
+		local list = {
+			{ "stand", -30 },
+			{ "run", -60 },
+			{ "ready", -40 },
+			{ "brace", -30 },
+			{ "tuck", -40 },
+			{ "fall", -30, V3.new(0, 18, 0) },
+			{ "open", 0, V3.new(0, 8, 0) },
+			{ "land", -40 },
+			{ "cheer", 0 },
+			{ "power", 180 },
+			{ "gather", 150 },
+			{ "carry", 160 },
+		}
+		for _, one in list do
+			table.insert(
+				views,
+				still(one[2], {
+					pose = one[1],
+					wind = one[3],
+					tall = 8.6,
+					wide = 400,
+					high = 440,
+					at = V3.new(0, 3.1, 0),
+					after = 1.4,
+				})
+			)
+		end
+	elseif set == "film" then
+		-- { pose, from where, after how many seconds, from how high }
+		local list = {}
+		for i = 0, 3 do
+			table.insert(list, { "walk", 150, 1.6 + i * 0.17 })
+		end
+		for i = 0, 3 do
+			table.insert(list, { "walk", -25, 1.7 + i * 0.17 })
+		end
+		for i = 0, 3 do
+			table.insert(list, { "run", if i % 2 == 0 then 95 else 170, 1.2 + i * 0.11 })
+		end
+		for _, one in
+			{ { "sit", 150, 1.6 }, { "sit", -30, 1.6, 20 }, { "hop", 160, 1.1 }, { "wave", 190, 1.3 } }
+		do
+			table.insert(list, one)
+		end
+		for _, one in list do
+			table.insert(
+				views,
+				still(one[2], {
+					pose = if Wear.Poses.ROWS[one[1]] then one[1] else "run",
+					after = one[3],
+					up = one[4],
+					tall = 5.4,
+					wide = 380,
+					high = 400,
+					at = V3.new(0, 2.1, 0),
+				})
+			)
+		end
+	else
+		error("no views are called " .. set, 0)
 	end
-elseif set == "poses" then
-	local list = {
-		{ "stand", -30 },
-		{ "run", -60 },
-		{ "ready", -40 },
-		{ "brace", -30 },
-		{ "tuck", -40 },
-		{ "fall", -30, V3.new(0, 18, 0) },
-		{ "open", 0, V3.new(0, 8, 0) },
-		{ "land", -40 },
-		{ "cheer", 0 },
-		{ "power", 180 },
-		{ "gather", 150 },
-		{ "carry", 160 },
-	}
-	for _, one in list do
-		table.insert(
-			views,
-			still(one[2], {
-				pose = one[1],
-				wind = one[3],
-				tall = 8.6,
-				wide = 400,
-				high = 440,
-				at = V3.new(0, 3.1, 0),
-				after = 1.4,
-			})
-		)
+
+	columns = math.min(columns, #views)
+	local wide, high = views[1].wide, views[1].high
+	local rows = math.ceil(#views / columns)
+	local sheet = buffer.create(columns * wide * rows * high * 4)
+	for i, view in views do
+		local one = draw(hero, Wear, view)
+		local x, y = (i - 1) % columns * wide, (i - 1) // columns * high
+		for row = 0, high - 1 do
+			buffer.copy(sheet, ((y + row) * columns * wide + x) * 4, one, row * wide * 4, wide * 4)
+		end
 	end
-else
-	error("no views are called " .. set, 0)
+	png("build/shots/" .. out .. ".png", sheet, columns * wide, rows * high)
+	print(string.format("%.1f s: build/shots/%s.png", os.clock() - began, out))
 end
 
-columns = math.min(columns, #views)
-local wide, high = views[1].wide, views[1].high
-local rows = math.ceil(#views / columns)
-local sheet = buffer.create(columns * wide * rows * high * 4)
-for i, view in views do
-	local one = draw(hero, Wear, view)
-	local x, y = (i - 1) % columns * wide, (i - 1) // columns * high
-	for row = 0, high - 1 do
-		buffer.copy(sheet, ((y + row) * columns * wide + x) * 4, one, row * wide * 4, wide * 4)
-	end
+for _, one in many do
+	show(one, if #many > 1 then out .. "_" .. one else out)
 end
-png("build/shots/" .. out .. ".png", sheet, columns * wide, rows * high)
-print(string.format("%.1f s: build/shots/%s.png", os.clock() - began, out))

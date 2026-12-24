@@ -50,6 +50,7 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Drape` | a cape or collar given as on the sheet, turned into the bind pose; its sides follow the arms |
 | `Stitch` | big stitches and seams, painted |
 | `Stud` | round metal buttons and rivets: only the half one sees |
+| `Mitt` | mittens: one round hand with a thumb that lies against it and a cuff |
 | `Mech` | armour of a robot: its colours, a box with round corners |
 
 ## What went wrong before, so that it does not again
@@ -90,7 +91,8 @@ where there is armour or fur, which nobody has tried this way yet.
 - **Holes nobody saw.** Hair hides them: look once with `see.sh <set>-hair-hat wear`.
 - **Trousers without pockets.** `Wear.Seat` looks for the name `"trousers"` in `w:Put`.
 - **A sail that tears from its boom.** Cloth next to a spar is weighted fully to the wood.
-- **Paint does not travel.** What `Cut` and `Lay.on` paint belongs to the place where the shape stood: cut after `Shape:Add` or `Puff.at`.
+- **Paint does not travel.** What `Cut` and `Lay.on` paint belongs to the place where the shape stood: cut after `Shape:Add`. `Puff.at`
+  takes its paint along.
 - **A button that sits flush on cloth** shows no hull from the front: paint its ink ring on the cloth below. A small dome needs a flat lid
   (`Build/Stud`), or the ink of its many corners sticks out at the tip.
 - **A stiff strap on a hem** needs `Bind.mix(Torso.bind, Skirt.close)` where it lies, or it folds when she walks.
@@ -155,6 +157,14 @@ where there is armour or fur, which nobody has tried this way yet.
 | paradetin | bottom | windup | 2 | 2760 | with ink; a buttoned flap outside each leg |
 | tinsoldiers | shoes | windup | 2 | 2444 | with ink; a golden gear under each sole |
 | drumrollcuffs | gloves | windup | 2 | 1352 | with ink; her own hands |
+| smallstep | top | firstcheese | 4 | 4656 | with ink; a panel with three lamps on the chest, rings at neck and elbows |
+| bouncepants | bottom | firstcheese | 2 | 2208 | with ink; orange rings over the knees |
+| craterhoppers | shoes | firstcheese | 2 | 1572 | with ink; lines like in dust under the soles |
+| rockcollectors | gloves | firstcheese | 2 | 1560 | with ink; mittens from `Build/Mitt` |
+| catchme | top | comet | 3 | 2014 | with ink; a star with its tail across the chest |
+| speedstripes | bottom | comet | 2 | 1804 | with ink; one stripe outside each leg, belt with buckle |
+| skidstoppers | shoes | comet | 2 | 1672 | with ink; an arrow under each sole |
+| daysavers | gloves | comet | 2 | 1560 | with ink; mittens from `Build/Mitt` |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |

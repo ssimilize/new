@@ -9,7 +9,7 @@
 			steps   { 0.72, 0.36 }: rings on the way in        middle { x, y }: seen from there every edge must be free
 			colour  a number or fn(x, y, share) -> number, share 1 at the edge, 0 in the middle
 			crisp   60
-		}) -> shape      looks to Z; w:Put(shape:Add...) or Puff.at(shape, CFrame) puts it in its place
+		}) -> shape      looks to Z; Puff.at(shape, CFrame) puts it in its place, with what is painted on it
 ]]
 local Shape = require(game:GetService("ReplicatedStorage").Packages.Shape)
 
@@ -91,8 +91,40 @@ function Puff.make(o: Any): Any
 	return shape
 end
 
+-- What was painted on it (Cut writes rules down, asked for every pixel) goes with it: a rule is asked where the point was before.
 function Puff.at(shape: Any, place: CFrame): Any
-	return Shape.new():Add(shape, place)
+	local new = Shape.new():Add(shape, place)
+	local rules = shape.rules
+	if rules then
+		local back = place:Inverse()
+		local function asked(what: any): any
+			if type(what) ~= "function" then
+				return what
+			end
+			return function(
+				x: number,
+				y: number,
+				z: number,
+				a: number?,
+				b: number?,
+				c: number?,
+				...: any
+			): any
+				local at = back * Vector3.new(x, y, z)
+				local way = back:VectorToWorldSpace(Vector3.new(a or 0, b or 0, c or 0))
+				return what(at.X, at.Y, at.Z, way.X, way.Y, way.Z, ...)
+			end
+		end
+		local list = {}
+		for n, rule in rules do
+			local one = table.clone(rule)
+			one.field, one.only = asked(rule.field), asked(rule.only)
+			one.inside, one.outside = asked(rule.inside), asked(rule.outside)
+			list[n] = one
+		end
+		new.rules = list
+	end
+	return new
 end
 
 return Puff

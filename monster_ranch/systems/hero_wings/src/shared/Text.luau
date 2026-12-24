@@ -10,6 +10,9 @@ return {
 		["Slow Water"] = "Agua mansa",
 		["Butter Side Out"] = "Con la mantequilla por fuera",
 		["Fully Wound"] = "Con toda la cuerda",
+		["Lunar Lunch"] = "Almuerzo lunar",
+		["Sun Catchers"] = "Cazasoles",
+		["Burning Hem"] = "Dobladillo en llamas",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -19,5 +22,8 @@ return {
 		["Slow Water"] = "Água mansa",
 		["Butter Side Out"] = "Com a manteiga para fora",
 		["Fully Wound"] = "Corda toda",
+		["Lunar Lunch"] = "Lanche lunar",
+		["Sun Catchers"] = "Caça-sóis",
+		["Burning Hem"] = "Barra em chamas",
 	},
 }
