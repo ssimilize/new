@@ -135,7 +135,7 @@ each, chosen by themselves. `Sizes.luau` has the details; **no person has heard 
 | `size` | `body, was, stuff, line, at` | in the frame of the tap; up and down, with her own voice when `line` is there. The body stands after 0.07 + 0.035 x larger size s |
 | `size.no` | `body` | not now |
 | `lights` | `count, was` | how many there are now, how many there were: a fuller chord, or notes that leave |
-| `light` | `count` | one arrives, the count-th |
+| `light` | `count, at` | one arrives, the count-th: one step up the ladder; at 1, 3 and 8 it stays longer, that body is full |
 | `step` | `body, stuff, at` | a foot touches the ground |
 | `drop` | `body, stuff, force 0..1, at` | she lands |
 | `clash` | `body` winner, `other` loser, `stuff` and `line` of the winner, `soft` and `loser` (a line) of the other | second 0 of the hit. A kitten wins: the house falls after 0.42 s, the hill after 0.62 s |
@@ -162,6 +162,23 @@ Stage.Band:RingHold(true)         -- it sits in your hands: a music box; false w
 ```
 `size` = the largest body the foe can still have, `heat` = stars on both sides as a share. `Stage.OnBeat` and `Stage.Beat` run at the pace of the fight
 meanwhile, and four beats are one beat of the ring. No `Hush`, `Drop` or `Bang` in a fight: they send its music away.
+
+**The light, the heart, the giant** (`Golden.luau`):
+
+| Name | Options | When |
+|---|---|---|
+| `light.pour` | `count, over, at` | so many go into something **together**: one call when they start, `over` = seconds until the first arrives. A run up the ladder and the chord that stays; three are a house, eight a hill. Not one `light` for each of eight that come within 0.3 s |
+| `light.fly` | `count, at` | they leave a hand |
+| `light.lies` | `at` | a drop in the grass glints: every 2 or 3 s, only the nearest one |
+| `heart.fly` | `count, over, at` | a heart leaves its place, `count` = the how manieth; it lands after `over` (0.62 s as in `Hud:Love`) |
+| `giant.look` `giant.stand` `giant.step` `giant.breath` | `at` | whoever lies under the home opens an eye, gets up (it stands after 2.05 s), walks, breathes |
+
+**The powers in the ring** (`Duels.luau`). `power.<id>` is for the open land; in a fight the hit falls together with the power, so there it is:
+
+| Name | Options | When |
+|---|---|---|
+| `ring.ready` | `power, at` | it goes with this beat |
+| `ring.power` | `power, body, slid, at` | second 0 of the hit, beside `clash`. `slid`: aimed at foil. What comes later is in the sound: the comet lands at 0.22 s, the black hole swallows at 0.92 s, the lasso cracks at 0.21 s, the flower shuts at 0.4 s |
 
 **Powers, Hills, lands, home** (`Wilds.luau`):
 

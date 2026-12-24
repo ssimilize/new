@@ -38,12 +38,14 @@ WORK = next((w for w in ("awakes", "sizes_takes", "sizes", "wilds_takes", "wilds
 # Sizes.luau: the larger the body, the louder, 3 to 6 dB a size. A step is heard a thousand times, a clash is the reason for the fight.
 SIZES = {
     "step": (-34.5, -30.5, -25, -18.5), "drop": (-27, -22, -18, -14), "size": (-21.5, -20, -17.5, -14.5), "ring.pick": (-26, -26, -25, -24),
-    "clash": (-17, -17, -15, -13.5), "clash/02": -17.5, "clash/03": -16.5, "size.no": -23, "lights/in": -20, "lights/out": -22, "light": -24, "ring.star/1": -20, "ring.star/2": -19.5,
+    "clash": (-17, -17, -15, -13.5), "clash/02": -17.5, "clash/03": -16.5, "size.no": -23, "lights/in": -20, "lights/out": -22, "ring.star/1": -20, "ring.star/2": -19.5,
     "ring.star/3": -18, "ring.bow": -18, "ring.sit": -19, "ring.win": -15.5, "ring.lose": -18, "ring.swap": -18, "hold.back": -18, "hold.keep": -19.5,
     "power.": (-23, -20.5, -17.5, -14.5), "hill.gong/1": -13, "hill.gong/2": -18, "hill.gong/3": -21, "hill.rise": -14, "hill.laugh": (-21, -20, -17.5, -14.5),
-    "hill.pull": -24, "hill.hollow": -17, "hill.sleep": -18, "call": -16, "shape.out": -23, "shape.lit": -21, "shape.first": -16.5, "light.catch": -16, "shloop": (-24, -22, -19.5, -17), "topple": (-26, -23, -20, -16.5), "home.place": (-25, -23, -20, -17), "home.pocket": -23, "work": -30,
+    "hill.pull": -24, "hill.hollow": -17, "hill.sleep": -18, "call": -16, "light/one": -23, "light/full": -20, "light.pour/1": -19, "light.pour/3": -17, "light.pour/8": -14.5, "light.fly": -25, "light.lies": -33,
+    "heart.fly": -16.5, "giant.look": -18, "giant.stand": -13.5, "giant.step": -18, "giant.breath": -27, "ring.power": -13.5, "ring.power/slid": -17, "ring.ready": -23,
+    "shape.out": -23, "shape.lit": -21, "shape.first": -16.5, "light.catch": -16, "shloop": (-24, -22, -19.5, -17), "topple": (-26, -23, -20, -16.5), "home.place": (-25, -23, -20, -17), "home.pocket": -23, "work": -30,
 }
-OTHER = {n.split("/")[0] for n in SIZES if n.startswith(("hill", "call", "home", "work", "topple", "shape", "shloop", "light."))} | {"power." + n for n in (
+OTHER = {n.split("/")[0] for n in SIZES if n.startswith(("hill", "call", "home", "work", "topple", "shape", "shloop", "light.", "light/", "heart", "giant", "ring.power", "ring.ready"))} | {"power." + n for n in (
     "bolt updraft copy comet bubble float blackhole slam lasso cloud bloom echo").split()}
 
 

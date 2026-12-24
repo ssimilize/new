@@ -168,7 +168,6 @@ return function(JOBS, studio, stage, ORDER, band)
 		one("size.no", { body = 1 })
 		one("lights", { count = 3 })
 		one("lights", { count = 0, was = 3 })
-		one("light", { count = 1 })
 		for count = 1, 3 do
 			one("ring.star", { count = count })
 		end
@@ -385,7 +384,9 @@ return function(JOBS, studio, stage, ORDER, band)
 		end
 		table.sort(names)
 		for _, name in names do
-			local long = string.sub(name, 1, 4) == "hill" or name == "call"
+			local long = string.sub(name, 1, 4) == "hill"
+				or string.sub(name, 1, 5) == "giant"
+				or name == "call"
 			for _, options in wilds.Tries[name] or { {} } do
 				for take = if takes then 2 else 1, if takes then 3 else 1 do
 					local given = table.clone(options)
@@ -631,6 +632,26 @@ return function(JOBS, studio, stage, ORDER, band)
 			end)
 		end
 		room.Write("air")
+	end
+
+	-- The three lands of the first release through four pairs of ears, the band silent.
+	function JOBS.ears()
+		local room = studio()
+		room.Band:Volume(0)
+		room.Rooms = stage("Rooms").new(room.Audio, room.Band)
+		room.Band:Ground({ body = 1, night = false, dream = false })
+		for _, id in { "toon", "plush", "jelly" } do
+			room.Band:World(id)
+			for _, hour in { 13, 22 } do
+				room.Hour = hour
+				for body = 0, 3 do
+					room.Rooms:Body(body)
+					room.Mark(id .. (if hour > 20 then " night " else " day ") .. body)
+					room.Run(16)
+				end
+			end
+		end
+		room.Write("ears")
 	end
 
 	-- The bare throats, for throats.py.

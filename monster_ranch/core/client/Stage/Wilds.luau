@@ -23,6 +23,8 @@
 	Tries: with which options audio/studio measures each.
 ]]
 
+local Duels = require(script.Parent.Duels)
+local Golden = require(script.Parent.Golden)
 local Instruments = require(script.Parent.Instruments)
 local Phrase = require(script.Parent.Phrase)
 local Sizes = require(script.Parent.Sizes)
@@ -1028,5 +1030,8 @@ end
 table.sort(Tries.work, function(a, b)
 	return a.place < b.place
 end)
+
+Golden(Make, Tries) -- the light, hearts, the giant under the home
+Duels(Make, Tries) -- the powers in the ring
 
 return { Rows = Sizes.rows(Make), Make = Make, Tries = Tries, Chords = CHORDS, Places = WORK }

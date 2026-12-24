@@ -7,13 +7,13 @@ Newest last. A session that takes this lane over reads the tail first.
 
 ## The open world (24 Dec 2026, this is the present state)
 1. **No human ear has heard any of this.** It is measured: loudness, length, spectrum, what a phone speaker loses, how far two sounds are apart.
-2. Bodies are heard: `size`, `step`, `drop` (four sizes x nine stuffs), `clash`, `lights`, `ring.*`, `hold.*` in `Stage/Sizes.luau`; growls of all 36 families in four octaves in `Voices.luau`.
-3. Powers (twelve, four bodies), Hills (`hill.gong`: far away late, soft, dull), `call` (chords of the nine lands), minute one (`shape.out`, `shape.lit`, `light.catch`, `shloop`), `topple`, `home.*`, `work` in `Stage/Wilds.luau`.
+2. Bodies are heard: `size`, `step`, `drop` (four sizes x nine stuffs), `clash`, `lights`, `ring.*`, `hold.*` in `Stage/Sizes.luau`; the light itself (`light`, `light.pour|fly|lies`), `heart.fly` and the giant under the home in `Golden.luau`; growls of all 36 families in four octaves in `Voices.luau`.
+3. Powers (twelve, four bodies), Hills (`hill.gong`: far away late, soft, dull), `call` (chords of the nine lands), minute one (`shape.out`, `shape.lit`, `light.catch`, `shloop`), `topple`, `home.*`, `work` in `Stage/Wilds.luau`. In the ring the twelve powers have sounds of their own: `ring.power`, `ring.ready` in `Duels.luau`; a film with them: `labs/heard`.
 4. Fight music `Stage/Ring.luau` (`Band:Ring`): the bar line falls on every clash at 2.4 / 2.2 / 2.0 / 1.8 s, also when the net tells it 20 to 90 ms late. Toon, Plush, Jelly and Moon are measured.
-5. `Stage.Listen({ body, dream })`: the song of the land on the ground (`Land.luau`, 16 s, then 24 to 60 s of rest), the air for these ears and at night (`Rooms.luau`), in dreams the tune played wrong. `Stage.LandBeat()` is one clock for everybody in the land; the music on the ground drifts to its bar lines.
+5. `Stage.Listen({ body, dream })`: the song of the land on the ground (`Land.luau`, 16 s, then 24 to 60 s of rest), the air for these ears and at night (`Rooms.luau`; Toon, Plush, Jelly have one for each of the four bodies), in dreams the tune played wrong. `Stage.LandBeat()` is one clock for everybody in the land; the music on the ground drifts to its bar lines.
 6. `Stage.Works:Set`: all workplaces are one rhythm. Direction: whatever has `at` comes from left, right or behind (`Audio.luau`); **never run in the real engine**, only its class list and documents were checked.
 7. Chords of toon, painted, film, fluff and moon are decided here (`CHORDS`): the land pages name none. When a page gets one, change that table.
-8. Check: `score sizes|growls|wilds|ring|ground|works|ten` and `jokes.py`; loudness in `SizesShelf.luau` is written by `jokes.py --shelf`. Specs: `StageSizes`, `StageMusic`.
+8. Check: `score sizes|growls|wilds|ring|ground|ears|works|ten` and `jokes.py`; loudness in `SizesShelf.luau` is written by `jokes.py --shelf`. Specs: `StageSizes`, `StageMusic`.
 9. Page for the owner: `score ten`, then `python audio/studio/open.py` -> `build/listen/open`. The lead sends it.
 10. Callers: hills, home, mount, ring, hold and chain play the sounds, story those of minute one, ring the fight music, jelly the clock of the land; `Stage.Listen` see `grep`: without it nobody hears the music of the ground.
 

@@ -349,11 +349,20 @@ end
 
 -- Lights are the notes of one chord. One: a fifth of nothing, thin. Three: a chord. Eight: the ground opens under it.
 -- Twelve: from the lowest to the highest, everything there is.
-local CHORD = { 84, 79, 88, 91, 76, 96, 72, 60, 98, 67, 103, 48 }
+local CHORD = { 60, 64, 67, 72, 76, 79, 84, 88, 91, 96, 98, 100 } -- the ladder of Golden.luau
 local function held(count: number, delay: number, g: number): { any }
 	local list = {}
 	-- Few voices, each with a second one beside it: root and fifth, the third, the ground.
-	table.insert(list, ring(72, delay, 0.2 * g, 0.5 + 0.05 * count, { twin = { 7.02, 0.7 } }))
+	table.insert(list, ring(72, delay, 0.13 * g, 0.5 + 0.05 * count, { twin = { 7.02, 0.7 } }))
+	table.insert(
+		list,
+		line("horn", 60, 0.3 * g, { -- warm
+			{ delay, 0, 0, 350 },
+			{ delay + 0.06, 0.8, 0, 1400 },
+			{ delay + 0.25, 1, 0, 1100 },
+			{ delay + 0.7 + 0.06 * count, 0, 0, 350 },
+		})
+	)
 	if count >= 3 then
 		table.insert(list, ring(76, delay, 0.2 * g, 0.55 + 0.05 * count, { twin = { 8, 0.6 } }))
 	end
@@ -390,18 +399,16 @@ Make.lights = function(given, take)
 	local many = math.max(1, high - low)
 	local each = math.min(5, many) -- so many are heard one by one
 	local gap = if came then 0.055 else 0.07
+	local up = if high <= 6 then 12 else 0 -- a few of them are heard where a phone hears
 	for index = 1, each do
 		local which = low + math.ceil(index * many / each)
 		local note = CHORD[math.clamp(if came then which else high + low + 1 - which, 1, #CHORD)]
 		if came then
-			table.insert(
-				layers,
-				bar(note + (if note < 72 then 12 else 0), (index - 1) * gap, 0.55 + 0.06 * index)
-			)
+			table.insert(layers, bar(note + up, (index - 1) * gap, 0.55 + 0.06 * index))
 		else -- away it goes: each one looks back once
 			table.insert(
 				layers,
-				line("sine", note + (if note < 72 then 12 else 0), 0.38, {
+				line("sine", note + up, 0.38, {
 					{ (index - 1) * gap, 0, 0 },
 					{ (index - 1) * gap + 0.015, 1, 0 },
 					{ (index - 1) * gap + 0.12, 0.5, 0 },
@@ -422,23 +429,6 @@ Make.lights = function(given, take)
 		big = true,
 		vary = 0,
 		far = 60,
-	}
-end
-
-Make.light = function(given, take)
-	local count = math.clamp(math.round(given.count or 1), 1, 12)
-	local note = CHORD[count]
-	note += if note < 72 then 12 else 0
-	return {
-		key = "light",
-		vary = 0,
-		far = 60,
-		layers = {
-			bar(note, 0, 0.7),
-			ring(note, 0, 0.35, 0.22 + 0.02 * count, { twin = { 12.03, ({ 0.3, 0.15, 0.4 })[take] } }),
-			-- the chord it falls into
-			ring(if count > 2 then 76 else 72, 0.03, 0.1 + 0.012 * count, 0.4, { twin = { 7.02, 0.6 } }),
-		},
 	}
 end
 

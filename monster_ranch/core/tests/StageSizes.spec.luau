@@ -74,9 +74,6 @@ return function(t)
 				end
 				for count = 0, 12 do
 					check("lights", { count = count, was = if count > 6 then 0 else 12 })
-					if count > 0 then
-						check("light", { count = count })
-					end
 				end
 			end
 		)
@@ -323,9 +320,17 @@ return function(t)
 				local day, night = Rooms.heard(id, nil, false), Rooms.heard(id, nil, true)
 				expect(#day.calls > 0 and #night.calls > 0 and day.calls ~= night.calls).toBe(true)
 			end
+			local air = {}
 			Stage.World("toon")
 			for body = 0, 3 do
 				Stage.Listen({ body = body })
+				for _, id in { "toon", "plush", "jelly" } do -- four airs by day, four by night
+					for _, night in { false, true } do
+						local calls = Rooms.heard(id, Stage.Rooms._ears, night).calls
+						expect(#calls > 0 and air[calls] == nil).toBe(true)
+						air[calls] = true
+					end
+				end
 				c:Advance(0.6)
 				local _, mode = Stage.Band:Where()
 				expect(mode).toBe("ground")

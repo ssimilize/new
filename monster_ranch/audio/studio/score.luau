@@ -385,7 +385,7 @@ function JOBS.instruments()
 	room.Write("instruments")
 end
 
-for _, extra in { "audio/studio/scenes", "labs/pitch/score" } do -- more jobs, each file next to what it is for
+for _, extra in { "audio/studio/scenes", "labs/pitch/score", "labs/heard/score" } do -- more jobs, each file next to what it is for
 	if fs.isFile(extra .. ".luau") then
 		(require("../../" .. extra) :: any)(JOBS, studio, stage, ORDER, { roll = roll, bang = bang })
 	end

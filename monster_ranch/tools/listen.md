@@ -297,6 +297,13 @@ the thirtieth time?
 | [ ] | shape.out / shape.lit | body, first | a silhouette goes out / glows again / glows for the first time | |
 | [ ] | light.catch | | the last light jumps into the hand | |
 | [ ] | shloop | body | the Baron's vacuum swallows a thing | |
+| [ ] | light | count 1..12 | one light arrives; the ladder climbs; at 1, 3 and 8 it stays longer, a body is full | |
+| [ ] | light.pour / light.fly | count, over | all of them in one: a run up the ladder and the chord that stays / a hand opens | eight: golden, or a slot machine? |
+| [ ] | light.lies | at | a drop in the grass glints | after the tenth: still nice? |
+| [ ] | heart.fly | count, over | two beats, a kiss that whistles, it lands | |
+| [ ] | ring.power / ring.ready | power, slid | the twelve powers in the ring, with the hit / the beat before | name all twelve with closed eyes |
+| [ ] | giant.look / giant.stand / giant.step / giant.breath | at | whoever lies under the home | the cups in the cupboard |
+| [ ] | (air) | body | meadow, wool, lagoon for a kitten, a horse, a house, a hill, day and night (`score ears`) | |
 | [ ] | topple | body, note 0..9 | bricks fall in a row: tink, tonk, TOCK, BOMM | |
 | [ ] | home.place / home.pocket / work | body, place, count | set down / made small, into the pocket / one stroke of a workplace | |
 

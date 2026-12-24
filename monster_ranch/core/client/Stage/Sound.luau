@@ -49,6 +49,9 @@ local WORDS = {
 	"answer",
 	"note",
 	"first",
+	"power",
+	"slid",
+	"over",
 } -- what makes them differ
 local KEPT = 240 -- made sounds that are remembered
 local LATE = 0.1 -- beats a note may be behind the grid and still count as on it

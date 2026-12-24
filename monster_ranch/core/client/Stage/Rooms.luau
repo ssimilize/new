@@ -11,6 +11,9 @@
 		rooms.Place                       "ranch.morning" "ranch.day" "ranch.evening" "ranch.night", a world, or "top"
 		Rooms.List                        what each place has: { room, bed = { row, ... }, calls = { { from, to, fn }, ... } }
 
+	Toon, plush and jelly have an air for each of the four bodies (SIZES): beetles and grass for a kitten, somebody who hums
+	over the washing for a house, bells and long seams far below a hill.
+
 	The calls sing in the key of the song, so a bird is never a wrong note.
 ]]
 
@@ -534,6 +537,112 @@ function Rooms:Body(body: number?)
 	end
 end
 
+-- ─── The three lands of the first release, each in four sizes ─────────────────────────
+
+-- What is beside a kitten is far below a house: every body has its own neighbours. `bed` lies over the bed of the land.
+local rustle = many({
+	sample = "hiss",
+	gain = 0.09,
+	pitch = 0.7,
+	attack = 0.05,
+	long = 0.18,
+	release = 0.2,
+	filter = { "Bandpass", 1500, 0.8 },
+}, 3, 1.4)
+local beetle = song(
+	"reed",
+	57,
+	0.05,
+	{ { 0, 0, 0.07 }, { 0.12, 2, 0.07 }, { 0.24, 0, 0.07 }, { 0.36, 4, 0.12 } },
+	{ shake = { 27, 0.9 }, filter = { "Bandpass", 1300, 0.9 } }
+)
+local dewdrop =
+	many({ sample = "sine", gain = 0.09, slide = { 9, 0.08 }, decay = 0.09, long = 0.2 }, 2, 1.1, 74)
+local hum = song( -- somebody sings while hanging out the washing
+	"vowel",
+	67,
+	0.028,
+	{ { 0, 0, 0.3 }, { 0.36, 4, 0.3, -1 }, { 0.72, 7, 0.5, -2 }, { 1.3, 4, 0.7 } },
+	{ filter = { "Lowpass12dB", 900 }, attack = 0.06, vibrato = { 0.35, 5, 0.1 } }
+)
+local cowbell =
+	many({ sample = "bar", gain = 0.07, twin = { 5.1, 0.4 }, long = 0.16, release = 0.1 }, 3, 1.6, 67)
+local fibre = many( -- wool that is stroked the wrong way
+	{
+		sample = "hiss",
+		gain = 0.07,
+		pitch = 0.45,
+		attack = 0.12,
+		long = 0.35,
+		release = 0.35,
+		filter = { "Lowpass12dB", 800 },
+	},
+	2,
+	1.8
+)
+local button = song(
+	"bar",
+	72,
+	0.09,
+	{ { 0, 0, 0.03 }, { 0.16, 0, 0.03 }, { 0.27, 0, 0.03 }, { 0.34, 0, 0.03 } },
+	{ filter = { "Lowpass12dB", 1500 } }
+)
+local musicbox = song(
+	"sine",
+	84,
+	0.045,
+	{ { 0, 0, 0.4 }, { 0.26, 4, 0.4 }, { 0.52, 7, 0.4 }, { 0.78, 4, 0.4 }, { 1.04, 9, 0.9 } },
+	{ decay = 0.35, twin = { 12.03, 0.25 } }
+)
+local stretch = song( -- a seam as long as a street
+	"reed",
+	43,
+	0.06,
+	{ { 0, 0, 0.9, -4 } },
+	{ shake = { 19, 0.7 }, filter = { "Bandpass", 700, 0.8 }, attack = 0.2, release = 0.3 }
+)
+local bigbubble = song("sine", 60, 0.12, { { 0, 0, 0.24, -10 }, { 0.5, 4, 0.2, -10 } }, { attack = 0.03 })
+local wobble = song(
+	"horn",
+	57,
+	0.045,
+	{ { 0, 0, 0.7, 3 } },
+	{ vibrato = { 1.6, 6, 0 }, filter = { "Lowpass12dB", 900 }, attack = 0.05 }
+)
+local glug = many({ sample = "sine", gain = 0.1, slide = { -6, 0.12 }, decay = 0.1, long = 0.2 }, 4, 0.9, 62)
+local SIZES: { [string]: { any } } = {
+	toon = { -- a meadow
+		{
+			bed = { wind(0.16, 2.2, "Bandpass", 1700, { 0.6, 0.8 }) }, -- blades of grass, as tall as trees
+			calls = { { 2, 5, rustle }, { 4, 9, bee }, { 5, 11, beetle }, { 7, 16, dewdrop } },
+		},
+		{ calls = { { 3, 8, finch }, { 5, 12, tit }, { 8, 18, bee }, { 14, 30, cuckoo } } },
+		{
+			bed = { wind(0.14, 0.8, "Bandpass", 480, { 0.2, 0.6 }) },
+			calls = { { 7, 15, hum }, { 9, 20, finch }, { 8, 18, cowbell } },
+		},
+		{ calls = { { 9, 20, cowbell }, { 7, 18, FAR } } },
+	},
+	plush = { -- a drawer full of wool
+		{
+			bed = { wind(0.14, 0.4, "Lowpass12dB", 700, { 0.35, 0.6 }) },
+			calls = { { 2, 5, fibre }, { 5, 11, button }, { 8, 18, squeak } },
+		},
+		{ calls = { { 4, 9, plinks }, { 9, 20, bells }, { 7, 16, button } } },
+		{ calls = { { 9, 20, musicbox }, { 6, 14, baa }, { 10, 22, clock } } },
+		{ calls = { { 7, 16, stretch }, { 12, 26, musicbox } } },
+	},
+	jelly = { -- a lagoon
+		{
+			bed = { wind(0.2, 0.6, "Bandpass", 650, { 0.5, 0.7 }) },
+			calls = { { 2, 5, bigbubble }, { 3, 7, dewdrop }, { 9, 20, wobble } },
+		},
+		{ calls = { { 1.5, 4, bubbles }, { 2, 5, drip }, { 14, 30, whale } } },
+		{ calls = { { 3, 8, glug }, { 6, 14, wobble }, { 12, 26, whale } } },
+		{ calls = { { 6, 13, whale }, { 9, 20, wobble } } },
+	},
+}
+
 -- The bed and the calls of a place for these ears at this hour.
 function Rooms.heard(place: string, ears: any, night: boolean): any
 	local row = List[place]
@@ -541,13 +650,28 @@ function Rooms.heard(place: string, ears: any, night: boolean): any
 	if night and NIGHT[place] then
 		calls = NIGHT[place]
 	end
-	if ears == EARS[4] then
+	local body = ears and table.find(EARS, ears)
+	local sized = body and SIZES[place] and SIZES[place][body]
+	if sized then
+		for _, more in sized.bed or {} do
+			table.insert(bed, more)
+		end
+		if not night then
+			calls = sized.calls
+		elseif body ~= 2 and NIGHT[place] then -- the night of the land, and the first neighbour of this body
+			calls = table.clone(calls)
+			table.insert(calls, sized.calls[1])
+		end
+	end
+	if body == 4 then
 		for _, more in HIGH do
 			table.insert(bed, more)
 		end
-		calls = HIGHCALLS
+		if not sized then
+			calls = HIGHCALLS
+		end
 	end
-	return { room = row.room, bed = bed, calls = calls, own = #row.bed }
+	return { room = row.room, bed = bed, calls = calls, own = #row.bed, high = body == 4 }
 end
 
 function Rooms:_enter(place: string, night: boolean)
@@ -627,7 +751,7 @@ function Rooms:Step(dt: number, hour: number, position: Vector3?)
 						at = now + (note.delay or 0) * ears.slow,
 						midi = note.midi and note.midi + ears.deep,
 						pitch = if note.midi then nil else 2 ^ (ears.deep / 12 * 0.6),
-						gain = (note.gain or 1) * CALL * (if row.calls == HIGHCALLS then 1 else ears.call),
+						gain = (note.gain or 1) * CALL * (if row.high then 1 else ears.call),
 						keep = 2,
 					})
 				end
