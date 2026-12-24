@@ -46,6 +46,7 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Plate` | scales, golden rims, caps on the shoulders |
 | `Claw` | claws on gloves and shoes |
 | `Egg` | soft round lumps that lie on a piece: padded claws, buttons of felt, pompoms |
+| `Foot` | how a big shoe goes with the leg: a high toe stays with the foot when she kicks or crouches |
 | `Mech` | armour of a robot: its colours, a box with round corners |
 
 ## What went wrong before, so that it does not again
@@ -113,6 +114,9 @@ where there is armour or fur, which nobody has tried this way yet.
 | cardboardtown | bottom | tinyterror | 3 | 1930 + 1968 | measured on the grid; thirteen houses in one shape, each knows its own corners |
 | cuddlestomps | shoes | tinyterror | 2 | 1500 + 1384 | measured on the grid; pads under the sole |
 | paddedpaws | gloves | tinyterror | 2 | 776 + 776 | measured on the grid; replaces her hand |
+| hatchlingtee | top | hatched | 2 | 1624 + 1572 | measured on the grid; the braces are painted |
+| eggshorts | bottom | hatched | 3 | 1416 + 1416 | measured on the grid; a stiff shell, the legs swing under it |
+| chickfeet | shoes | hatched | 2 | 1656 + 1616 | measured on the grid; prints under the sole |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |

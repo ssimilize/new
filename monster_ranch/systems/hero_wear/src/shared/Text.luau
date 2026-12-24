@@ -37,6 +37,9 @@ return {
 		["Orbit Plates"] = "Placas de órbita",
 		["Bumper Fists"] = "Puños parachoques",
 		["Thud Boots"] = "Botas retumbo",
+		["Hatchling Tee"] = "Camiseta de pollito",
+		["Half an Egg"] = "Medio huevo",
+		["Chick Feet"] = "Patitas de pollito",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -74,5 +77,8 @@ return {
 		["Orbit Plates"] = "Placas de órbita",
 		["Bumper Fists"] = "Punhos para-choque",
 		["Thud Boots"] = "Botas estrondo",
+		["Hatchling Tee"] = "Camiseta de pintinho",
+		["Half an Egg"] = "Meio ovo",
+		["Chick Feet"] = "Pezinhos de pintinho",
 	},
 }

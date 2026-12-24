@@ -1,6 +1,7 @@
 --!native
 -- Thud Boots: a thick cream pillow around the ankle, below it a heavy round boot: deep toe and heel, a cream bow over the
 -- instep with a stripe down its middle. Both lines are bows as one sees them from the side: s to the front, y up.
+local Foot = require(script.Parent.Parent.Parent.Build.Foot)
 local Lay = require(script.Parent.Parent.Parent.Build.Lay)
 local Mech = require(script.Parent.Parent.Parent.Build.Mech)
 
@@ -89,13 +90,7 @@ return {
 		end, paint.deep, INK)
 		-- The whole shoe goes with the foot, its high toe as well: parted at the height of the ankle, as slim shoes are, the upper
 		-- half of the toe sinks into the lower one when she crouches. The pillow goes with the shin.
-		local soft, index = w.Bind.soft, w.Figure.INDEX
-		local function follow(x: number, y: number, z: number, out: { number }): number
-			local side = if x > 0 then "right" else "left"
-			local foot = soft(-0.13, 0.13, 0.43 + 0.33 * soft(0, 0.4, -z) - y)
-			out[1], out[2], out[3], out[4] = index[side .. "knee"], 1 - foot, index[side .. "ankle"], foot
-			return 2
-		end
+		local follow = Foot.bind(w)
 		w:Put(shape, {
 			name = "boot",
 			on = "leg",

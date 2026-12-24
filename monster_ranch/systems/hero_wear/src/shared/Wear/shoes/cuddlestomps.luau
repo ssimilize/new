@@ -1,6 +1,7 @@
 --!native
 -- Cuddle Stomps: padded monster feet with three big claws of cream felt. They could flatten a town of cardboard.
 local Egg = require(script.Parent.Parent.Parent.Build.Egg)
+local Foot = require(script.Parent.Parent.Parent.Build.Foot)
 local Lay = require(script.Parent.Parent.Parent.Build.Lay)
 local V = Vector3.new
 
@@ -16,7 +17,7 @@ return {
 	make = function(w)
 		local Field, Cut = w.Field, w.Cut
 		local c = w.colours
-		local X = 0.445
+		local X = 0.468 -- (its ink stays off the middle: Build/Foot)
 		local foot = Field.column({
 			{ 0.02, 0.36, 0.53, 0.41, X, 0, 2.4 },
 			{ 0.1, 0.4, 0.59, 0.46, X, 0, 2.4 },
@@ -55,11 +56,12 @@ return {
 			end, c.second)
 		end
 		local leg = w.Figure.bind("righthip"):Inverse()
+		local follow = Foot.bind(w)
 		w:Put(upper, {
 			name = "foot",
 			on = "leg",
 			at = leg,
-			bind = "limb",
+			bind = follow,
 			line = INK,
 			tones = {
 				tint = Lay.tone,
@@ -97,7 +99,7 @@ return {
 			name = "claws",
 			on = "leg",
 			at = leg,
-			bind = "limb",
+			bind = follow,
 			line = INK,
 			thin = false,
 			tones = {
