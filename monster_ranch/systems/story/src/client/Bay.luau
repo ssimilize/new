@@ -2,7 +2,9 @@
 	Bay: Whale Bay as one meets it (server/Jelly, lands/jelly.md 6). There is a sea in a bathtub, so small that it fits on a back; a whale
 	lies on dry sugar and sighs; and a bath duck as tall as a hill sits in the strait and is very pleased. The cherry rolls into the hole
 	and is spat out again; three cushions laugh up at whoever comes, and throw her onto the hat. When the sea is back, it unfolds, the
-	whale jumps out of it once, and from then on she swims round the bay with her mouth open, her calves behind her.
+	whale jumps out of it once, and from then on she swims round the bay with her mouth open, her calves behind her. What stays for ever:
+	one rides through her (client/Whale), the bay throws one up like the lagoon (jelly/Place.bay), foam goes round its rim, and the
+	bathtub is a boat on it, with the smallest calf at the tap.
 
 		local bay = Bay.new(ctx, parent, Story, spark)
 		bay:Sea({ what, n })                 event Sea
@@ -15,11 +17,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Belly = require(ReplicatedStorage.Systems.Story.Belly) :: any
 local Config = require(ReplicatedStorage.Systems.Story.Config)
 local Hops = require(ReplicatedStorage.Systems.Story.Hops)
+local Sand = require(ReplicatedStorage.Systems.Story.Sand)
 local Bits = require(script.Parent.Bits)
 local Gust = require(script.Parent.Gust)
 local Hands = require(script.Parent.Hands)
+local Whale = require(script.Parent.Whale)
 
 local C = Config.JELLY
 local V, A = Vector3.new, CFrame.Angles
@@ -28,9 +33,9 @@ local SEA = Color3.fromRGB(47, 221, 224)
 local DUCKS = { 0.1, 0.32, 0.95, 2.4 } -- how large each thing is, by its size
 local CHERRIES = { 0.4, 1, 2.5, 5.4 }
 local WATERS = { 0, 0.6, 2.6, 7 } -- of the disc that a tub becomes; 7 = the whole bay
-local TUB = 0.22
+local BACK = 0.045 -- how large the tub is on her back: of a body so many studs tall
+local FOAMS = 18 -- heaps of foam round the whole bay
 local RISES, LEAPS = 5.2, 1.4 -- seconds in which the sea comes back, and when the whale jumps
-local ROUND, FAST = 44, 0.11 -- her circle in the bay: studs, radians a second
 local SPIT = 5.5 -- every so many seconds the small cherry tries the hole
 
 local Bay = {}
@@ -51,6 +56,7 @@ function Bay.new(ctx: any, parent: Instance, Story: any, spark: any): any
 		hands = Hands.new(ctx),
 		things = Bits.things(ctx.World.Kit, parent),
 		hops = Hops.new(),
+		whale = Whale.new(ctx, parent, V(C.BAY.x, 0, C.BAY.z)),
 		sizes = {},
 		time = 0,
 		next = 0,
@@ -65,6 +71,18 @@ function Bay:_sound(name: string, where: Vector3?, pitch: number?)
 	self.ctx.Stage.Sound:Play(name, { at = where, pitch = pitch })
 end
 
+-- Small drops in a ring instead of one splash as large as a house: nothing of it ever fills the screen.
+function Bay:_spray(middle: Vector3, wide: number, count: number, name: string?)
+	for i = 1, count do
+		local a = i / count * 2 * math.pi + self.time
+		self.ctx.Stage.Fx:Burst(
+			name or "splash",
+			middle + V(math.cos(a) * wide, 0, math.sin(a) * wide),
+			{ size = 4, colour = SEA }
+		)
+	end
+end
+
 -- ─── What the server says ────────────────────────────────────────────────────────────
 
 function Bay:Sea(what: any)
@@ -77,12 +95,12 @@ function Bay:Sea(what: any)
 	elseif what.what == "slop" then
 		self.slops, self.wave = what.n, 1
 		self.fish = { from = here + V(0, 6, 0), t = 0 }
-		Fx:Burst("splash", here + V(0, 5, 0), { size = 6, colour = SEA })
+		Fx:Burst("splash", here + V(0, 3, 0), { size = 3, colour = SEA })
 		self:_sound("splash", here)
 		self:_sound("surprised", here, 1.7)
 	elseif what.what == "spilt" then
 		self.held, self.slops = false, nil
-		Fx:Burst("splash", here, { size = 9, colour = SEA })
+		self:_spray(here, 6, 4)
 		self:_sound("splat", here, 0.8)
 		self:_sound("deflate", here)
 	elseif what.what == "down" then
@@ -97,13 +115,17 @@ end
 
 -- ─── Mother, and three calves ────────────────────────────────────────────────────────
 
--- All of her at this place; flap = the fins, stroke 0..1 = her tail strikes down. The lid at her back is a door (Jelly's second moment):
--- it never opens here, else one would look at the orange wall of her inside.
-function Bay:_whale(where: CFrame, breath: number, flap: number, stroke: number)
+-- All of her at this place; flap = the fins, stroke 0..1 = her tail strikes down; lid 0..1 = it is up, and her back door open.
+function Bay:_whale(where: CFrame, breath: number, flap: number, stroke: number, lid: number?)
 	local form = V(1 + breath, 1 - breath, 1)
 	local things = self.things
 	things:Put("whale", "jelly/whale"):At(where, 1, form)
-	things:Put("whale_lid", "jelly/whale_lid"):At(where * CFrame.new(0, 36, -96) * A(-0.26 * stroke, 0, 0), 1)
+	things
+		:Put("whale_lid", "jelly/whale_lid")
+		:At(
+			where * CFrame.new(0, 36, -96) * A(-0.26 * stroke * (1 - (lid or 0)) + 1.45 * (lid or 0), 0, 0),
+			1
+		)
 	things:Put("whale_finL", "jelly/whale_fin"):At(where * CFrame.new(62, -22, 18) * A(0, 0, flap), 1)
 	things
 		:Put("whale_finR", "jelly/whale_fin")
@@ -117,16 +139,7 @@ function Bay:_lies(): CFrame
 	return CFrame.new(at(C.WHALE, C.BAY.up + 50)) * A(0, math.rad(-105), 0) * A(0, 0, math.rad(12))
 end
 
-function Bay:_swims(k: number): CFrame
-	local x, z = math.cos(k) * ROUND, math.sin(k) * ROUND
-	local up = 22 + 3 * math.sin(self.time * 0.9)
-	-- Along her circle: her mouth is +z.
-	return CFrame.new(C.BAY.x + x, up, C.BAY.z + z)
-		* A(0, -k, 0)
-		* A(math.rad(2) * math.sin(self.time * 0.7), 0, 0)
-end
-
-function Bay:_family(dt: number, step: number)
+function Bay:_family(dt: number, step: number, eye: Vector3)
 	local rise = self.rise
 	if step == 0 then
 		local sigh = self.time % 7 / 7 -- in for a long time, out with a puff
@@ -142,20 +155,23 @@ function Bay:_family(dt: number, step: number)
 		if sigh > 0.75 and (self.sighed or 0) < 0.75 then
 			local nose = (self:_lies() * CFrame.new(0, 0, 104)).Position
 			self:_sound("yawn", nose, 0.45)
-			self.ctx.Stage.Fx:Burst("dust", nose, { size = 9 })
+			self:_spray(nose - V(0, 20, 0), 14, 3, "dust")
 		end
 		self.sighed = sigh
 	else
-		self.round = (self.round or 0.6) + dt * FAST
-		local where, stroke = self:_swims(self.round), 0.5 + 0.5 * math.sin(self.time * 1.4)
-		if rise and rise < RISES then
+		local where, stroke, lid = nil, 0.5 + 0.5 * math.sin(self.time * 1.4), 0
+		self.round = Belly.round(self.ctx:Now())
+		if not (rise and rise < RISES) then
+			where, lid = self.whale:Step(dt, eye)
+		else
+			where = Belly.at(self.ctx:Now(), at(C.BAY, 0))
 			-- One jump, out of the water that has just come.
 			local k = smooth((rise - LEAPS) / (RISES - LEAPS))
 			where = self:_lies():Lerp(where, k) + V(0, 95 * math.sin(k * math.pi), 0)
 			where *= A(-0.5 * math.sin(k * 2 * math.pi), 0, 0)
 			stroke = 0.5 + 0.5 * math.sin(self.time * 6)
 		end
-		self:_whale(where, 0, 0.3 * math.sin(self.time * 1.4), stroke)
+		self:_whale(where, 0, 0.3 * math.sin(self.time * 1.4), stroke, lid)
 	end
 	for i = 1, 3 do
 		local scale = 0.26 + 0.05 * i
@@ -188,16 +204,33 @@ end
 
 -- ─── The bed, the hole, the sea ──────────────────────────────────────────────────────
 
+-- Foam round a water: heaps of one size, so many as there is room for; they bob, and wander with it.
+function Bay:_foam(middle: Vector3, radius: number, turn: number)
+	local count = math.clamp(math.floor(radius * 0.4), 0, FOAMS)
+	for i = 1, FOAMS do
+		local name = "foam" .. i
+		if i > count then
+			self.things:Drop(name)
+			continue
+		end
+		local a = (i / count) * 2 * math.pi + turn
+		local far = radius * (1 + 0.025 * math.sin(i * 2.4))
+		local size = (0.75 + 0.35 * math.sin(i * 1.7)) * math.clamp(radius / 40, 0.45, 1.5)
+		local up = 0.35 * math.sin(self.time * 1.6 + i * 1.3) * size
+		self.things
+			:Put(name, "jelly/foam_puff")
+			:At(CFrame.new(middle + V(math.cos(a) * far, up, math.sin(a) * far)) * A(0, i * 1.9, 0), size)
+	end
+end
+
 function Bay:_water(name: string, middle: Vector3, scale: number, turn: number)
 	if scale < 0.05 then
 		self.things:Drop(name)
-		self.things:Drop(name .. "_foam")
+		self:_foam(middle, 0, 0)
 		return
 	end
 	self.things:Put(name, "jelly/bay_water"):At(CFrame.new(middle) * A(0, turn, 0), scale, V(1, 1 / scale, 1))
-	self.things
-		:Put(name .. "_foam", "jelly/bay_foam")
-		:At(CFrame.new(middle) * A(0, -turn * 0.4, 0), scale * 1.02, V(1, math.min(1, 1.6 / scale), 1))
+	self:_foam(middle, 20 * scale, turn * 0.4)
 end
 
 function Bay:_bed(dt: number, step: number, tub: number)
@@ -220,15 +253,16 @@ function Bay:_bed(dt: number, step: number, tub: number)
 		if down < 1 then
 			self.things:Put("bed", "jelly/bay_bed"):At(CFrame.new(at(C.BAY, C.BAY.up - 9 * down)), 1)
 			self:_water("sea", middle - V(0, 5.4 * down, 0), 0.4 + 6.6 * k, rise * 0.5)
+			self.things:Put("finds", "jelly/bay_finds"):At(CFrame.new(at(C.BAY, C.BAY.up - 24 * down)), 1)
 		end
 		if was < LEAPS and rise >= LEAPS then
 			self:_sound("whoosh", at(C.WHALE, 40), 0.5)
 			self:_sound("cheer", at(C.WHALE, 40), 0.5)
-			self.ctx.Stage.Fx:Burst("splash", at(C.WHALE, 6), { size = 26, colour = SEA })
+			self:_spray(at(C.WHALE, 6), 70, 8)
 		elseif was < RISES - 0.5 and rise >= RISES - 0.5 then
 			local Stage = self.ctx.Stage
-			Stage.Fx:Burst("splash", at(C.BAY, 6), { size = 30, colour = SEA })
-			Stage.Fx:Burst("evolve", at(C.BAY, 40), { size = 16 })
+			self:_spray(at(C.BAY, 4), 90, 10)
+			Stage.Fx:Burst("evolve", at(C.BAY, 60), { size = 8 })
 			Stage.Camera:Shake(0.6, at(C.BAY, 0))
 			self:_sound("splash", at(C.BAY, 0), 0.4)
 			Stage.Sound:Play("fanfare", {})
@@ -237,14 +271,16 @@ function Bay:_bed(dt: number, step: number, tub: number)
 		end
 		return
 	elseif step > 0 then
-		for _, name in { "bed", "hole", "sea", "sea_foam" } do
+		for _, name in { "bed", "finds", "hole", "sea" } do
 			self.things:Drop(name)
 		end
+		self:_foam(at(C.BAY, 0.2), C.BAY.r - 1, self.time * 0.02) -- the edge of a sea that is alive
 		return
 	end
 
 	self.things:Put("bed", "jelly/bay_bed"):At(CFrame.new(at(C.BAY, C.BAY.up)), 1)
-	self.things:Put("hole", "jelly/bay_hole"):At(CFrame.new(hole + V(0, 0.4, 0)), 1)
+	self.things:Put("finds", "jelly/bay_finds"):At(CFrame.new(at(C.BAY, C.BAY.up)), 1)
+	self.things:Put("hole", "jelly/bay_hole"):At(CFrame.new(hole + V(0, 0.15, 0)), 1)
 	-- The sea that was poured out: a puddle, a pool; or, with an open hole, round and round, and gone.
 	local want = WATERS[tub + 1]
 	if self.drain then
@@ -254,7 +290,7 @@ function Bay:_bed(dt: number, step: number, tub: number)
 		if k >= 1 then
 			self.drain = nil
 			self:_sound("burp", hole, 0.5)
-			self.ctx.Stage.Fx:Burst("bubbles", hole, { size = 8, colour = SEA })
+			self.ctx.Stage.Fx:Burst("bubbles", hole, { size = 4, colour = SEA })
 		end
 		self.wet = want
 	end
@@ -425,7 +461,7 @@ function Bay:_throws(dt: number, size: number, done: any)
 		self.pressed[n] = self.time
 		self:_sound("bounce", seen.at, 0.8 + 0.2 * n)
 		self:_sound("giggle", seen.at, 0.7 + 0.1 * n)
-		self.ctx.Stage.Fx:Burst("splash", Hops.at(n), { size = 2 + n * 2, colour = SEA })
+		self.ctx.Stage.Fx:Burst("splash", Hops.at(n), { size = 3, colour = SEA })
 	elseif what == "hat" then
 		self:_sound("squeak", seen.at, 0.5)
 		if not done.hat then
@@ -441,10 +477,16 @@ function Bay:_tub(dt: number, step: number, done: any, tub: number)
 	local where: CFrame?
 	local Mount = self.ctx:Get("Mount")
 	local seen = if self.held and Mount then Mount:Seen(self.ctx.Player.UserId) else nil
-	if step > 0 or tub > 0 or self.drain then
+	local scale = 1
+	if step > 0 then
+		-- A boat now, in the quiet corner of the bay where the thief has walked.
+		local bob = math.sin(self.time * 1.2)
+		where = CFrame.new(C.BAY.x - 100, -3 + 0.6 * bob, C.BAY.z - 62)
+			* A(0.05 * bob, 0.9 + 0.3 * math.sin(self.time * 0.13), 0.06 * math.sin(self.time * 0.9))
+	elseif tub > 0 or self.drain then
 		where = nil
 	elseif done.tub then
-		where = CFrame.new(at(C.HOLE, C.BAY.up) + V(-17, 0, 3)) * A(0, 0.6, 0)
+		where = CFrame.new(at(C.HOLE, C.BAY.up) + V(-26, 0, 4)) * A(0, 0.6, 0)
 	elseif self.held and seen then
 		-- It leans against every change of speed; what slops out has a reason one can see.
 		local speed = seen.velocity
@@ -454,6 +496,7 @@ function Bay:_tub(dt: number, step: number, done: any, tub: number)
 		local fast = math.clamp(seen.speed / C.SPILL, 0, 1.4)
 		local wobble = 0.03 + 0.16 * fast * fast
 		local lean = self.lean + V(math.sin(self.time * 7), 0, math.cos(self.time * 5.3)) * wobble
+		scale = math.clamp(seen.tall * BACK, 0.1, 1.3)
 		where = CFrame.new(seen.at + V(0, seen.tall * 0.92, 0))
 			* A(math.clamp(lean.Z, -0.5, 0.5), 0, math.clamp(-lean.X, -0.5, 0.5))
 		self.drip = (self.drip or 0) - dt
@@ -472,14 +515,16 @@ function Bay:_tub(dt: number, step: number, done: any, tub: number)
 		where = CFrame.new(at(C.TUB, self.bank)) * A(0, 0.9 + 0.08 * math.sin(self.time * 2), 0)
 	end
 	if where then
-		local scale = if seen then TUB * (if self.size == 0 then 0.35 else 1) else TUB
-		things:Put("tub", "jelly/tub"):At(where, scale)
-		-- She looks over the rim.
-		local calf = 0.055 * scale / TUB
-		local bob = 0.4 * math.sin(self.time * 2.3) * scale / TUB
-		things
-			:Put("tub_calf", "jelly/calf")
-			:At(where * CFrame.new(0, 6.4 * scale + bob, 0) * A(-0.25, self.time * 0.5, 0), calf)
+		scale = self:_grown("tub", scale)
+		things:Put("tub", "jelly/sea_tub"):At(where, scale)
+		-- The smallest one swims in it, and looks over the rim at who comes.
+		local bob = 0.5 * math.sin(self.time * 2.3)
+		things:Put("tub_calf", "jelly/calf"):At(
+			where
+				* CFrame.new(-2.5 * scale, (10.8 + bob) * scale, 0)
+				* A(-0.3, 0.9 * math.sin(self.time * 0.6), 0),
+			0.13 * scale
+		)
 	else
 		things:Drop("tub")
 		things:Drop("tub_calf")
@@ -569,13 +614,15 @@ function Bay:Step(dt: number, feet: Vector3?)
 			if step == 0
 				then function(x: number, z: number): number?
 					local far = (x - C.BAY.x) ^ 2 + (z - C.BAY.z) ^ 2
-					return if far < (C.BAY.r - 8) ^ 2 then C.BAY.up else nil
+					return if far < (C.BAY.r - 8) ^ 2
+						then C.BAY.up + Sand.height(x - C.BAY.x, z - C.BAY.z)
+						else nil
 				end
 				else nil
 		)
 	end
 	self:_bed(dt, step, tub)
-	self:_family(dt, step)
+	self:_family(dt, step, eye)
 	self:_plug(plug, step, done)
 	self:_duck(duck, step, done)
 	if step == 0 then
@@ -609,6 +656,7 @@ function Bay:_clear()
 	self.floor, self.held, self.slops, self.fish, self.drain, self.rise, self.wet, self.gust, self.stepped =
 		nil, false, nil, nil, nil, nil, nil, nil, nil
 	self.hops = Hops.new()
+	self.whale:Clear()
 end
 
 function Bay:Destroy()

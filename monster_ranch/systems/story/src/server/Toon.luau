@@ -9,13 +9,14 @@
 	the lights fly home first, both are as before, and one does it again.
 
 		local toon = Toon.new(shelf)          shelf = { ctx, Story, Big, Mount, Friends, Purse }
-		toon:Do(player, id) -> boolean        the prompt at a place: mole, snail, rope, pants, pour
+		toon:Do(player, id) -> boolean        the prompt at a place: mole, snail, rope, pants, pour, swing (Swings)
 		toon:Step(player, now)                twice a second
 		toon:Gone(player)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Story.Config)
+local Swings = require(script.Parent.Swings)
 
 local LAND = "toon"
 local MILL, PANTS = "s_mill", "s_pants"
@@ -145,6 +146,8 @@ function Toon:Do(player: any, id: string): boolean
 			Big:SetSize(player, lead, 3, true) -- no room in the street: then the lights circle, and she grows outside
 		end
 		return true
+	elseif id == "swing" then
+		return Swings.lend(self.shelf, player, LAND)
 	elseif id == "pour" then
 		return self:_near(player, Config.MILL, C.POUR) and self.shelf.Purse:Pour(player, MILL)
 	end

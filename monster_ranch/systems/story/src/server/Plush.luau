@@ -4,30 +4,34 @@
 	to be sewn. She takes the end and gallops: the cat comes after it below the quilt and pushes the ball before her. Three times the paw
 	shoots out of a tear; whoever is a kitten then, over her it claps shut upon nothing. At the hole she fetches a needle from the tailor,
 	rides a star around six posts, and pulls it tight: as a horse, as a house, and at last as a hill, with the Big out of the ball. All
-	of it goes into the seam. (The page has a race of four pulls with friends; alone, the fourth would be nobody's.)
+	of it goes into the seam. What stays: a small thing of hers is sewn into the patch, the needle holds a rope to swing on (Swings), and a
+	loop of the thread opens the patch: one slides into the lining below the quilt (system plush). (The page has a race of four pulls with friends; alone, the fourth would be nobody's.)
 
 		The story of the land: done.tear1 to .tear3; 1 = the ball lies at the hole; done.needle, .seam1 to .seam6; 2 = the star is sewn;
-		done.pull1, .pull2; 3 = it is shut.
+		done.pull1, .pull2; 3 = it is shut; done.keep_<line> = whose picture is sewn in: who led when it was.
 
 		local plush = Plush.new(shelf)              shelf = { ctx, Story, Big, Mount, Purse }
-		plush:Do(player, id) -> boolean             thread, needle, pull, ball
+		plush:Do(player, id) -> boolean             thread, needle, pull, ball, slide, swing
 		plush:Step(player, now)                     twice a second: tears, posts, the hole
-	Event Thread { what, n }: "held", "up" (the paw, at tear n), "miss", "catch", "post" (the thread hangs on post n), "plip"
+	Event Thread { what, n }: "held", "up" (the paw, at tear n), "miss", "catch", "post" (the thread hangs on post n), "plip",
+	"slide" (the patch opens; a moment later she is below it)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Story.Config)
 local Rules = require(ReplicatedStorage.Systems.Story.Rules)
+local Swings = require(script.Parent.Swings)
 
 local LAND = "plush"
 local BALL, STAR = "s_ball", "s_star"
 local C = Config.PLUSH
+local FALLS = 0.9 -- seconds between the hop into the patch and the lining
 
 local Plush = {}
 Plush.__index = Plush
 
 function Plush.new(shelf: any): any
-	local self = setmetatable({ shelf = shelf, players = {} }, Plush) :: any
+	local self = setmetatable({ shelf = shelf, players = {}, slides = {} }, Plush) :: any
 	local function may(player: any): boolean
 		local land = shelf.Story:Land(player, LAND)
 		return land.step == 2 and land.done.pull2 == true
@@ -38,6 +42,7 @@ function Plush.new(shelf: any): any
 		if player and what.key == STAR and what.size == 3 and may(player) then
 			shelf.Story:Turn(player, LAND, 3)
 			shelf.Purse:Keep(player, BALL, STAR)
+			self:_keeps(player)
 		end
 	end)
 	return self
@@ -46,6 +51,36 @@ end
 function Plush:_size(player: any): number
 	local key = self.shelf.Mount:Lead(player)
 	return if key then self.shelf.Big:Size(key) else 0
+end
+
+-- Who leads her now is sewn into the patch, for good. Whoever had done it before there was such a thing gets it at the next visit.
+function Plush:_keeps(player: any)
+	local shelf = self.shelf
+	for name in shelf.Story:Land(player, LAND).done do
+		if string.sub(name, 1, 5) == "keep_" then
+			return
+		end
+	end
+	local key = shelf.Mount:Lead(player)
+	local _, id = nil, nil
+	if key then
+		_, id = shelf.Friends:Of(key)
+	end
+	local friend = id and shelf.Friends:Get(player, id)
+	if friend then
+		shelf.Story:Turn(player, LAND, 3, "keep_" .. friend.line)
+	end
+end
+
+function Plush:_slides(player: any): boolean
+	local shelf = self.shelf
+	local below = shelf.ctx:GetSystem("Plush")
+	if not below or self.slides[player] or self:_size(player) > 1 then -- a house would burst out again at once
+		return false
+	end
+	self.slides[player] = shelf.ctx:Exact() + FALLS
+	self:_tell(player, "slide")
+	return true
 end
 
 function Plush:_tell(player: any, what: string, n: number?)
@@ -91,6 +126,10 @@ function Plush:Do(player: any, id: string): boolean
 		return true
 	elseif id == "needle" then
 		return step == 1 and near(C.NEEDLE) and Story:Turn(player, LAND, 1, "needle") ~= false
+	elseif id == "swing" then
+		return Swings.lend(shelf, player, LAND)
+	elseif id == "slide" then
+		return step >= 3 and near(C.SLIDE) and self:_slides(player)
 	elseif step ~= 2 then
 		return false
 	elseif id == "ball" then
@@ -161,6 +200,14 @@ end
 function Plush:Step(player: any, now: number)
 	local shelf = self.shelf
 	local at = shelf.Mount:Where(player)
+	if self.slides[player] and now >= self.slides[player] then
+		self.slides[player] = nil
+		local below = shelf.ctx:GetSystem("Plush")
+		if below and at and at.land == LAND then
+			below:Under(player)
+		end
+		return
+	end
 	if not at or at.land ~= LAND or not shelf.Story:Did(player, "mama") then
 		self.players[player] = nil
 		return
@@ -168,6 +215,9 @@ function Plush:Step(player: any, now: number)
 	local land = shelf.Story:Land(player, LAND)
 	if land.step > 1 then
 		self.players[player] = nil
+		if land.step >= 3 then
+			self:_keeps(player)
+		end
 		return
 	end
 	local row = self:_row(player)
@@ -181,7 +231,7 @@ function Plush:Step(player: any, now: number)
 end
 
 function Plush:Gone(player: any)
-	self.players[player] = nil
+	self.players[player], self.slides[player] = nil, nil
 end
 
 return Plush

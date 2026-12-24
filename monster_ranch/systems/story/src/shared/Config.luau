@@ -109,6 +109,9 @@ do
 		NEEDLE = at(-462, 336, 24),
 		POSTS = posts,
 		LOOP = at(-250, 512, 26),
+		SLIDE = at(-284, 372, 16), -- for good: here a loop of the thread stands on the patch, and under it is the lining
+		STUCK = { x = 58, z = 0, lean = 25.5 }, -- and here the needle, from the middle of the hole; its eye is over the star
+		KEEP = { x = -34, z = 34 }, -- the thing of hers that is sewn in
 		STITCH = 17,
 		CLAP = { first = 2.4, more = 0.6, most = 5, reach = 60 },
 	}
@@ -200,6 +203,12 @@ return {
 	MILL = { x = 115, z = -350, turn = 20, scale = 0.8, small = 0.02 }, -- on Mill Hill; its size is this player's own
 	-- The pants over the street: the line, half its length between the posts, the pants as a pair and as a roof (it ends at 30).
 	WASHING = { x = -330, z = -300, up = 114, posts = 94, small = 0.12, scale = 1.35 },
+	-- A rope to swing on, for ever after (client/Swing, server/Swings). x, z, r = where one bites into it; up = where it is tied, over the
+	-- ground there; long = the rope; step = of the story of that land
+	SWINGS = {
+		toon = { x = -292, z = -300, r = 18, up = 111, long = 97, step = 5 }, -- from the line on which the pants hung
+		plush = { x = PLUSH.HOLE.x + 10, z = PLUSH.HOLE.z, r = 18, up = 92, long = 78, step = 3 }, -- from the eye of the needle
+	},
 	BRIDGE = { x = -10, z = 352 },
 	GARDEN = 34, -- studs from the middle of her ranch: here she hops off when she comes home for the first time
 	BANK = { x = -125, z = 395 }, -- four mushrooms in four sizes: the first things a finger is tried on
@@ -215,6 +224,7 @@ return {
 		forget = 600,
 		wild = 500,
 		tired = 350,
+		dull = 60, -- seconds without anything new: then to what she has never done (NUMBERS.md 22.16: two minutes at most)
 		wool = 700,
 		tall = 4,
 	},

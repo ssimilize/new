@@ -6,8 +6,9 @@
 		phone:Tap()          the prompt that is shown now, with E
 		phone.story, .mount, .big                  the systems of this machine
 	Phone.seen(h, p): she has had the first minute already.
-	Phone.start(t, { x, z, friend?, fresh?, all?, unfold? }) -> phone        for specs: a new phone, there; fresh = the first minute is still to
+	Phone.start(t, { x, z, friend?, fresh?, all?, unfold?, also? }) -> phone        for specs: a new phone, there; fresh = the first minute is still to
 	                     come; friend = the one from the bridge is with her; all = with ring, hold and home as well;
+	                     also = { id } more systems, on both sides;
 	                     unfold = also the lands that are still folded up in this build
 	phone:Until(seconds, fn) -> seconds | nil
 ]]
@@ -42,6 +43,10 @@ function Phone.start(t: any, options: any): any
 			table.insert(client, id)
 		end
 		table.insert(client, "wild")
+	end
+	for _, id in o.also or {} do
+		table.insert(server, id)
+		table.insert(client, id)
 	end
 	local h = t.TestKernel.new({ systems = server })
 	local p = h:Join()

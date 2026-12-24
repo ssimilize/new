@@ -2,6 +2,7 @@
 	Washing: the biggest underpants of the world as one meets them (server/Toon, lands/toon.md 5). Four ropes lead from its corners
 	to the four places where somebody is needed, so the eye finds them without a word: a mole asleep on one end, a snail with a peg
 	for a hat, a loose end in the grass, a knot at the fountain. What is off, is off: the rope snaps up, the cloth lifts there.
+	Where the pants hung, a rope with a loop hangs for ever after (Swing).
 
 		local washing = Washing.new(ctx, parent, mill, Story)       mill = Minute/Mill
 		washing:Step(dt, film)      film = the first minute has mill and washing now
@@ -17,6 +18,7 @@ local Chime = require(script.Parent.Chime)
 local Gust = require(script.Parent.Gust)
 local Hands = require(script.Parent.Hands)
 local Street = require(script.Parent.Street)
+local Swing = require(script.Parent.Swing)
 local Thing = require(script.Parent.Minute.Thing)
 
 local C, WASHING, MILL = Config.TOON, Config.WASHING, Config.MILL
@@ -46,6 +48,11 @@ function Washing.new(ctx: any, parent: Instance, mill: any, Story: any): any
 		ropes = {},
 		hands = Hands.new(ctx),
 		street = Street.new(ctx, parent), -- the evening below the cloth, and the sunflowers
+		swing = Swing.new(ctx, parent, {
+			land = "toon",
+			recipe = "toon/wash_swing",
+			colour = Color3.fromRGB(255, 243, 220),
+		}),
 		near = false,
 	}, Washing) :: any
 	for _, id in ORDER do
@@ -348,6 +355,7 @@ function Washing:Step(dt: number, film: boolean, from: Vector3?, tall: number)
 		self:_clear()
 	end
 	self.near = near
+	self.swing:Step(dt, near and step >= 5)
 	-- Full of wind the cloth stands over its line, and the day is back below it.
 	self.street:Step(dt, { roof = mill:Wide() > 0.8 and step < 4, film = film, eye = eye, from = from })
 
@@ -374,6 +382,7 @@ end
 function Washing:Destroy()
 	self:_clear()
 	self.street:Destroy()
+	self.swing:Destroy()
 	self.hands:Clear()
 	if self.mark then
 		self.mark()

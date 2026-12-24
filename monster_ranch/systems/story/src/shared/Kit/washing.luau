@@ -5,6 +5,7 @@
 	                    pegs; both sides are a front. Origin on the rope, in the middle
 	  toon/wash_post    a pole for a line 114 over the ground, 120 high; origin on the ground
 	  toon/wash_peg     a clothes peg 5 high that bites the end of a rope; origin on the ground
+	  toon/wash_swing   the loop of a thick rope one bites into, 15 across; origin in its knot, the loop stands on it (client/Swing turns it)
 	  toon/wash_drain   the hole the mole sleeps in, 9 across, its grating pushed aside; origin on the ground
 ]]
 local replicated = game:GetService("ReplicatedStorage")
@@ -158,6 +159,22 @@ return {
 			Shape.lathe({ { 0, 3 }, { 5, 2.4 }, { 7, -1 } }, { sides = 10, open = true, colour = 0x86EC58 })
 		)
 		return toon(make, post, 24, 0.4)
+	end,
+	["toon/wash_swing"] = function(make)
+		local Shape = make.Shape
+		local ring = {}
+		for i = 0, 8 do
+			local a = i / 9 * 2 * math.pi
+			ring[i + 1] = { math.sin(a) * 6.4, 9.6 - math.cos(a) * 7.6, 0.4 * math.sin(a * 2) }
+		end
+		-- A rope of two colours, like the posts, and the knot it hangs by.
+		local rope =
+			Shape.tube(ring, 1.3, { closed = true, sides = 6, smooth = 1, colour = Ink.CREAM, soft = 180 })
+		rope:Paint(function(x, y)
+			return if math.sin(math.atan2(x, 9.6 - y) * 6) > 0 then RED else Ink.CREAM
+		end)
+		rope:Add(Shape.ball(Vector3.new(4.8, 4.2, 4.4), 2):Paint(Ink.GOLD):Soft(180), 0, 1.4, 0)
+		return toon(make, rope, 6, 0.22)
 	end,
 	["toon/wash_peg"] = function(make)
 		local Shape = make.Shape

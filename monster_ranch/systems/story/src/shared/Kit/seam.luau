@@ -5,6 +5,7 @@
 	  plush/seam_patch     a sixth of the quilt that closes it: from the rim at the origin inwards along -z, 60 long
 	  plush/seam_star      the scar: a red star of six seams, puckered, and a button of 26 in its middle
 	  plush/seam_loop      the end of the thread as a loop to pull, 15 across, stands on the origin
+	  plush/seam_keep      a round of felt with a hem and two crossed stitches at its edge, 17 across: on it sits what she leaves here
 	  plush/seam_bump      a cat below the quilt: 88 wide, 40 high, two ears; it runs towards +z
 ]]
 local replicated = game:GetService("ReplicatedStorage")
@@ -96,6 +97,42 @@ return {
 			Shape.tube(ring, 1, { closed = true, sides = 6, smooth = 1, colour = Plush.RED, soft = 180 })
 		out:Add(Shape.ball(4.4, 2):Paint(0xF4677A):Soft(180), 0, 1.6, 0)
 		return Plush.plain(make, out)
+	end,
+	["plush/seam_keep"] = function(make)
+		local Shape = make.Shape
+		local felt = Shape.lathe(
+			{ { 0, 1.7 }, { 5.6, 1.6 }, { 7.6, 1.2 }, { 8.5, 0 }, { 8, -1 } },
+			{ sides = 22, smooth = 2, colour = 0xFF7FA0, soft = 180, open = true }
+		)
+		felt:Split(function(x, _, z)
+			return 6.1 - math.sqrt(x * x + z * z)
+		end, 0xFFE9B8)
+		for i = 0, 10 do
+			local a = i / 11 * 2 * pi
+			felt:Add(Shape.tube({
+				{ cos(a) * 6.4, 1.4, sin(a) * 6.4 },
+				{ cos(a) * 7.8, 2, sin(a) * 7.8 },
+				{ cos(a) * 9.4, 0.2, sin(a) * 9.4 },
+			}, 0.42, { sides = 5, smooth = 1, colour = 0xFFF6E4, soft = 180 }))
+		end
+		-- The red thread holds it: over the lap, and a bow in front.
+		felt:Add(
+			Shape.tube(
+				{ { -5, 1.4, 2.2 }, { -2.4, 3.1, 3.6 }, { 2.4, 3.1, 3.6 }, { 5, 1.4, 2.2 } },
+				0.55,
+				{ sides = 6, smooth = 2, colour = Plush.RED, soft = 180 }
+			)
+		)
+		for _, side in { -1, 1 } do
+			felt:Add(
+				Shape.tube(
+					{ { 0, 3, 3.9 }, { side * 1.8, 4.2, 4.4 }, { side * 2.6, 3, 4.6 }, { 0, 2.9, 4 } },
+					0.42,
+					{ sides = 5, smooth = 2, colour = Plush.RED, soft = 180 }
+				)
+			)
+		end
+		return Plush.plain(make, felt)
 	end,
 	["plush/seam_bump"] = function(make)
 		local Shape = make.Shape

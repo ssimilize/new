@@ -47,7 +47,7 @@ return function(t)
 		it("throws a horse from cushion to cushion onto the hat of the duck", function()
 			local first = C.CUSHIONS[1]
 			local me = start({ x = first.x + 60, z = first.z - 60 }, {})
-			expect(me.count("whale", "bay_bed", "bay_hole", "wall", "duck", "cherry", "tub")).toBe(
+			expect(me.count("whale", "bay_bed", "bay_hole", "wall", "duck", "cherry", "sea_tub")).toBe(
 				"1 1 1 3 1 1 1"
 			)
 			me.phone:Be(1)
@@ -81,8 +81,18 @@ return function(t)
 			end)).toBeTruthy()
 			c:Advance(7, FRAME)
 			expect(
-				me.count("whale", "calf", "bay_bed", "bay_hole", "bay_water", "wall", "duck", "cherry", "tub")
-			).toBe("1 3 0 0 0 0 1 0 0")
+				me.count(
+					"whale",
+					"calf",
+					"bay_bed",
+					"bay_hole",
+					"bay_water",
+					"wall",
+					"duck",
+					"cherry",
+					"sea_tub"
+				)
+			).toBe("1 4 0 0 0 0 1 0 1")
 			expect(c:Problems()).toEqual({})
 		end)
 	end)

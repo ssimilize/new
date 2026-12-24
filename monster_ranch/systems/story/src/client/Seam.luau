@@ -3,7 +3,9 @@
 	cat as large as a barn has the ball at its other end. Take it and gallop: she dives below the quilt and comes after you, a hill with
 	ears that pushes the ball before her. Where the quilt is torn the paw shoots out and hangs over you; be a kitten, and it claps shut
 	upon nothing. At the hole the tailor's needle glows; a star around six posts, three pulls, and the quilt is whole. From then on
-	the cat chases a ball as small as a kitten through the whole land, for ever. Best day of her life.
+	the cat chases a ball as small as a kitten through the whole land, for ever. Best day of her life. The needle stays stuck beside the
+	star and holds a rope to swing on (Swing); a loop of the thread opens the patch, and one slides below the quilt; and whoever led
+	her on that day sits on it as a small doll, sewn in.
 
 		local seam = Seam.new(ctx, parent, Story, spark)
 		seam:Thread({ what, n })             event Thread
@@ -14,11 +16,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Lines = require(ReplicatedStorage.Content.Lines)
 local Config = require(ReplicatedStorage.Systems.Story.Config)
 local Rules = require(ReplicatedStorage.Systems.Story.Rules)
 local Bits = require(script.Parent.Bits)
 local Gust = require(script.Parent.Gust)
 local Hands = require(script.Parent.Hands)
+local Swing = require(script.Parent.Swing)
 
 local C = Config.PLUSH
 local V = Vector3.new
@@ -26,7 +30,9 @@ local LAND, SEEN = "plush", 1000
 local RED, PALE = Color3.fromRGB(238, 69, 96), Color3.fromRGB(255, 214, 220)
 local BALLS = { 12, 8, 5, 0.4 } -- how large the ball is after so many pulls
 local HIGH = 17 -- of the thread between the posts
+local DOLL = 260 -- studs: a doll nobody can see is not made
 local BEHIND, AHEAD, FAST = 95, 62, 74 -- studs: the bump behind her, the ball before the bump; studs a second
+local OPENS = { seconds = 1.7, wide = 0.42, hop = 62 } -- the patch, when she pulls the loop on it
 local PLAYS = { fast = 46, ahead = 30 } -- the cat and her small ball, later
 
 local Seam = {}
@@ -54,6 +60,7 @@ function Seam.new(ctx: any, parent: Instance, Story: any, spark: any): any
 		way = {}, -- where she has gone with the thread, a point every few studs
 		time = 0,
 		shut = nil :: number?, -- how far the hole is closed, 0..1
+		swing = Swing.new(ctx, parent, { land = LAND, recipe = "plush/seam_loop", colour = RED }),
 	}, Seam)
 end
 
@@ -96,6 +103,21 @@ function Seam:Thread(what: any)
 		self.paw = { n = n, t = 0, falls = true, missed = what.what == "miss" }
 		if what.what == "catch" then
 			self.held, self.caught = false, n
+		end
+	elseif what.what == "slide" then
+		-- She hops, the patch opens below her like a flower; the server puts her into the lining when she comes down.
+		self.opens = 0
+		local Mount, hole = self.ctx:Get("Mount"), self.ground(C.HOLE)
+		local seen = Mount and Mount:Seen(self.ctx.Player.UserId)
+		if seen then
+			local to = hole - seen.at
+			Mount:Fling(OPENS.hop, to.X * 1.1 - seen.velocity.X, to.Z * 1.1 - seen.velocity.Z)
+		end
+		self:_sound("rip", hole, 1.2)
+		self:_sound("giggle", hole)
+		for i = 1, 6 do
+			local a = i / 6 * 2 * math.pi
+			Stage.Fx:Burst("feathers", hole + V(math.cos(a) * 24, 3, math.sin(a) * 24), { size = 3 })
 		end
 	elseif what.what == "post" or what.what == "plip" then
 		self.post = n
@@ -373,7 +395,7 @@ function Seam:_needle(dt: number, step: number, done: any, feet: Vector3?)
 		self.things
 			:Put("needle", "plush/big_needle")
 			:At(CFrame.lookAt(at, at - (self.nose or V(0, 0, 1))), 0.07 + 0.05 * self.size)
-	else
+	elseif step < 3 then -- later it is stuck in the quilt (_stays)
 		self.things:Drop("needle")
 	end
 end
@@ -446,7 +468,17 @@ function Seam:_hole(dt: number, step: number, done: any)
 		self.ctx.Stage.Camera:Shake(0.2 + 0.1 * pulls, floor)
 	end
 	self.pulls, self.shut = pulls, shut
-	if shut >= 1 then
+	local folds = 0 -- 1 = the patch stands as wide open as it ever does again
+	if self.opens then
+		self.opens += dt
+		local k = self.opens / OPENS.seconds
+		folds = math.sin(math.min(1, k) * math.pi) ^ 0.6
+		if k >= 1 then
+			self.opens, folds = nil, 0
+			self:_sound("pop", floor)
+		end
+	end
+	if shut >= 1 and folds <= 0 then
 		self.things:Drop("hole")
 	else
 		self.things:Put("hole", "plush/seam_hole"):At(CFrame.new(floor), 1)
@@ -455,18 +487,21 @@ function Seam:_hole(dt: number, step: number, done: any)
 		if shut > 0 then
 			-- From the rim inwards; what is still open is a star.
 			local turn = CFrame.new(floor + V(0, 1.2, 0)) * CFrame.Angles(0, (i - 0.5) / 6 * 2 * math.pi, 0)
-			self.things
-				:Put("patch" .. i, "plush/seam_patch")
-				:At(turn * CFrame.new(0, 0, 58), 1, V(1, 1, shut))
+			self.things:Put("patch" .. i, "plush/seam_patch"):At(
+				turn * CFrame.new(0, 0, 58) * CFrame.Angles(math.rad(34) * folds, 0, 0),
+				1,
+				V(1, 1, shut * (1 - OPENS.wide * folds))
+			)
 		else
 			self.things:Drop("patch" .. i)
 		end
 	end
 	if step >= 3 and shut >= 1 then
 		local k = if self.sewn then math.min(1, (self.time - self.sewn) / 0.5) else 1
-		self.things
-			:Put("star", "plush/seam_star")
-			:At(CFrame.new(floor + V(0, 1.4, 0)), math.max(0.05, k * (1 + 0.4 * math.sin(k * math.pi))))
+		self.things:Put("star", "plush/seam_star"):At(
+			CFrame.new(floor + V(0, 1.4 + 9 * folds, 0)) * CFrame.Angles(0, folds * 0.6, 0),
+			math.max(0.05, k * (1 + 0.4 * math.sin(k * math.pi))) * (1 - 0.6 * folds)
+		)
 		if not self.whole then
 			self.whole = true
 			if self.stepped == 2 or self.pulled then
@@ -535,6 +570,61 @@ function Seam:_pull(step: number, pulls: number, full: boolean)
 			end,
 		}
 	end)
+end
+
+-- ─── What stays ──────────────────────────────────────────────────────────────────────
+
+-- The needle in the quilt, the loop on the patch, and who has been here.
+function Seam:_stays(step: number, done: any, near: boolean)
+	local on = step >= 3 and self.whole == true
+	self.hands:Offer("slide", on and not self.opens and self.size <= 1, function()
+		return {
+			icon = "hand",
+			x = C.SLIDE.x,
+			z = C.SLIDE.z,
+			up = 12,
+			reach = C.SLIDE.r - 4,
+			order = 5,
+			fn = function()
+				self.hands:Do("slide")
+			end,
+		}
+	end)
+	if not on then
+		return
+	end
+	local hole = self.ground(C.HOLE)
+	local lean = math.rad(C.STUCK.lean) + math.rad(0.7) * math.sin(self.time * 1.3)
+	local along = V(-math.sin(lean), math.cos(lean), 0) -- from its point to its eye
+	local foot = hole + V(C.STUCK.x, -5, C.STUCK.z)
+	self.things:Put("needle", "plush/big_needle"):At(CFrame.lookAt(foot, foot - along, V(0, 0, 1)), 1)
+
+	-- It waves at who comes near.
+	local wag = math.sin(self.time * 2.2)
+		* (if self.at and (self.at - hole).Magnitude < 90 then 0.22 else 0.06)
+	local loop = self.ground(C.SLIDE) + V(0, 2 + (if self.opens then 7 else 0), 0)
+	self.things
+		:Put("slide", "plush/seam_loop")
+		:At(CFrame.new(loop) * CFrame.Angles(0, 0.7, 0) * CFrame.Angles(0, 0, wag), 0.9)
+
+	local line
+	for name in done do
+		line = line or string.match(name, "^keep_(.+)$")
+	end
+	if line and Lines.ById[line] then
+		local spot = hole + V(C.KEEP.x, 2.6, C.KEEP.z)
+		local sits = CFrame.lookAlong(spot, V(-0.75, 0, 1)) -- she looks to the path one comes on
+		self.things:Put("keep", "plush/seam_keep"):At(sits * CFrame.Angles(0, math.pi, 0), 1)
+		if not self.doll and near then
+			self.doll =
+				self.ctx.Critters.New({ line = line, form = 1, size = 9, stuff = "plush", still = true })
+			self.doll:Place(sits * CFrame.new(0, 1.4, 0))
+		end
+	end
+	if self.doll and not near then
+		self.doll:Destroy()
+		self.doll = nil
+	end
 end
 
 -- For good: the ball runs along the thread's old way through the whole land, there and back, and she after it.
@@ -609,6 +699,8 @@ function Seam:Step(dt: number, feet: Vector3?)
 	self:_needle(dt, step, done, feet)
 	local pulls = self:_hole(dt, step, done)
 	self:_star(dt, step, done)
+	self:_stays(step, done, (eye - self.ground(C.HOLE)).Magnitude < DOLL)
+	self.swing:Step(dt, step >= 3 and self.whole == true)
 	self:_pull(step, pulls, full)
 	if step == 1 or step == 2 then
 		local scale = BALLS[if full then pulls + 1 else 4]
@@ -633,6 +725,12 @@ function Seam:_clear()
 		self.mark()
 		self.mark = nil
 	end
+	self.swing:Step(0, false)
+	if self.doll then
+		self.doll:Destroy()
+		self.doll = nil
+	end
+	self.opens = nil
 	self.held, self.caught, self.paw, self.post, self.cat, self.ballAt = false, nil, nil, nil, nil, nil
 	self.shut, self.pulls, self.whole, self.sewn, self.gust, self.stepped, self.large =
 		nil, nil, nil, nil, nil, nil, nil
@@ -640,6 +738,7 @@ end
 
 function Seam:Destroy()
 	self:_clear()
+	self.swing:Destroy()
 end
 
 return Seam

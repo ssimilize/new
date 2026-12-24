@@ -10,9 +10,9 @@ return function(T, _Content)
 			Photo = { args = T.none, rate = 0.5 },
 			-- All her light into the first new friend, and Mama onto its head: once (server/Pour)
 			Pour = { args = T.none, rate = 1 },
-			-- The prompt at a place of the story of the land she is in. Toon: mole, snail, rope, pants, pour (server/Toon);
+			-- The prompt at a place of the story of the land she is in. Toon: mole, snail, rope, pants, pour, swing (server/Toon);
 			-- Fluff: ruff, back, hip, tail, pen, pillow, bag, count (server/Fluff); Painted: eye1, eye2, snuff, brush (server/Painted);
-			-- Plush: thread, needle, pull, ball (server/Plush); Jelly: hat, tub, pour (server/Jelly)
+			-- Plush: thread, needle, pull, ball, slide, swing (server/Plush); Jelly: hat, tub, pour (server/Jelly)
 			Do = { args = T.struct({ id = T.id }), rate = 3 },
 		},
 		Events = {
