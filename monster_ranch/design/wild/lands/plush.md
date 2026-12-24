@@ -51,7 +51,7 @@ hats -200,-268 -255,-370 -290,-420
 spools -330,262 -420,300
 bear 330,268 352,320
 ```
-**The hem** runs once around her, 2,675 studs, 53 seconds on a horse: feet, mobile, tower, tug, cat, over her collarbone right under her nose, hole, washing machine, bear, feet. Something new every 5 seconds, 12 at the longest. **The knees** are the short way over her legs: ride fast there and she kicks.
+**The hem** runs once around her, 2,675 studs, 53 seconds on a horse: feet, mobile, tower, tug, cat, over her collarbone right under her nose, hole, washing machine, bear, feet. Something new every 5 seconds, 12 at the longest. All roads iron the seams of the quilt flat. **The knees** are the short way over her legs: ride fast there and she kicks.
 **Grazing grounds:** the hollow above her knees (200, 0), the south slope of her belly (-100, 170), the button wood (-60, 400). **Seams:** south to Clay (felt, then fur on pots), north to Foil (thread turns to tinsel, dusk comes early), east to Toon (stitches become ink dashes). The planks of the seesaws are rulers; whoever lands here lands softly.
 
 ## 3. Four floors
