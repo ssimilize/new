@@ -23,6 +23,7 @@ local Guest = require(replicated.Systems.Decor.World.Guest)
 local Config = require(replicated.Systems.Work.Config)
 local Places = require(replicated.Systems.Work.Places)
 local Paws = require(script.Parent.Paws)
+local Picture = require(script.Parent.Picture)
 local Things = require(replicated.Systems.Home.Things)
 local Works = require(replicated.Content.Works)
 
@@ -152,10 +153,10 @@ function Crew:_table(at: Vector3)
 			else nil
 		if (now and now.key) ~= key then
 			if now then
-				self.ctx.World.Kit:Drop(now.thing)
+				now.thing:Drop()
 				self.tables[id] = nil
 			end
-			if key and work and self.ctx.World.Kit:Has("toon/made_" .. work.id) then
+			if key and work and self.ctx.World.Kit:Has(Places.recipe(work.id)) then
 				local where = self.yard:Frame(spot)
 				if work.size < 2 then
 					where = self:_ground(where * CFrame.new(Places.TABLE))
@@ -166,8 +167,9 @@ function Crew:_table(at: Vector3)
 					key = key,
 					work = work,
 					at = where,
-					thing = self.ctx.World.Kit:Put(
-						"toon/made_" .. work.id,
+					thing = Picture.new(
+						self.ctx.World.Kit,
+						Places.picture(work.id),
 						where,
 						{ parent = self.yard.folder }
 					),
@@ -220,7 +222,7 @@ function Crew:_fly(dt: number)
 		local one = self.flying[index]
 		one.t += dt / FLY
 		if one.t >= 1 or not root then
-			self.ctx.World.Kit:Drop(one.thing)
+			one.thing:Drop()
 			table.remove(self.flying, index)
 			self.ctx.Stage.Sound:Play("pick", {
 				at = one.to,
@@ -766,7 +768,7 @@ function Crew:Destroy()
 	end
 	for _, list in { self.flying, self.tables } do
 		for _, one in list do
-			self.ctx.World.Kit:Drop(one.thing)
+			one.thing:Drop()
 		end
 	end
 	self.goods, self.flying, self.tables = {}, {}, {}

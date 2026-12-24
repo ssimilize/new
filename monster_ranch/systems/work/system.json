@@ -10,7 +10,8 @@
 		"friends",
 		"bag",
 		"big",
-		"mount"
+		"mount",
+		"nests"
 	],
 	"api": [
 		"Work:Works(player, place) -> boolean",

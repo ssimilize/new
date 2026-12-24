@@ -1,36 +1,31 @@
 --[[
 	Cloud: a thought, floating: a cloud with the real thing in it, small, always turned to the eye. It pops in a little too large.
 
-		local cloud = Cloud.new(ctx, recipe, tall?)      tall = how high the thing is drawn; without it it is measured
+		local cloud = Cloud.new(ctx, what, tall?)      what = a recipe, or the parts of a work (Places.picture); tall = how high
+		                                               the thing is drawn; without it it is measured
 		cloud:Show(at, scale, dt)      every frame       cloud:Drop()
 ]]
+local Picture = require(script.Parent.Picture)
+
 local Cloud = {}
 Cloud.__index = Cloud
 
 local POP = 0.32 -- seconds
 local ROOM = 3.6 -- studs of the cloud's inside
 
-local function put(Kit: any, name: string): any
-	local thing = Kit:Put(name, CFrame.new(0, -400, 0), { scale = 1, shadow = false })
-	return { thing = thing, size = if thing:IsA("Model") then nil else thing.Size }
-end
-
-local function place(one: any, scale: number, at: CFrame)
-	if one.size then
-		one.thing.Size = one.size * scale
-	else
-		one.thing:ScaleTo(scale)
-	end
-	one.thing:PivotTo(at)
-end
-
-function Cloud.new(ctx: any, recipe: string, tall: number?): any
+function Cloud.new(ctx: any, what: any, tall: number?): any
 	local Kit = ctx.World.Kit
-	local picture = put(Kit, recipe)
-	local size = picture.size or (if tall then nil else picture.thing:GetExtentsSize())
+	local parts = if type(what) == "string" then { { recipe = what, at = CFrame.identity } } else what
+	local hidden = CFrame.new(0, -400, 0)
+	local picture = Picture.new(Kit, parts, hidden, { scale = 1, shadow = false })
+	local size = if tall then nil else picture:Size()
 	return setmetatable({
-		Kit = Kit,
-		cloud = put(Kit, "toon/work_thought"),
+		cloud = Picture.new(
+			Kit,
+			{ { recipe = "toon/work_thought", at = CFrame.identity } },
+			hidden,
+			{ shadow = false }
+		),
 		picture = picture,
 		tall = tall or math.max(0.1, size.X * 0.8, size.Y),
 		age = 0,
@@ -52,19 +47,20 @@ function Cloud:Show(at: Vector3, scale: number, dt: number)
 		return
 	end
 	local face = CFrame.lookAt(at, flat) * CFrame.Angles(0, math.pi, 0) -- its front, +z, to the eye
-	place(self.cloud, scale, face)
-	place(
-		self.picture,
-		scale * ROOM / self.tall,
+	self.cloud:Scale(scale)
+	self.cloud:PivotTo(face)
+	self.picture:Scale(scale * ROOM / self.tall)
+	self.picture:PivotTo(
 		face
 			* CFrame.new(0, -1.7 * scale, 1.6 * scale)
-			* CFrame.Angles(0.12, 0.5 * math.sin(self.age * 0.8), 0)
+			* CFrame.Angles(0.12, 0.5 * math.sin(self.age * 0.8), 0),
+		self.age
 	)
 end
 
 function Cloud:Drop()
-	self.Kit:Drop(self.cloud.thing)
-	self.Kit:Drop(self.picture.thing)
+	self.cloud:Drop()
+	self.picture:Drop()
 end
 
 return Cloud

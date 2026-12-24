@@ -36,7 +36,7 @@ end
 return {
 	List = List, -- in the order in which goods run
 	ById = ById,
-	OPEN = { garden = true, mill = true, oven = true, press = true }, -- the ones whose four works there are: the others cannot be built yet
+	OPEN = { garden = true, mill = true, fetch = true, oven = true, press = true }, -- their four works are there: no other can be built yet
 	FRUIT = 3, -- treats in a basket
 	NEAR = 16, -- studs from the place to show it something
 	PARTY = { seconds = 300, near = 46, hear = 80 }, -- so long, so near one is part of it, and so far one hears it
@@ -56,6 +56,10 @@ return {
 		copier = 550,
 		tower = 600,
 	},
+	-- What comes out of the fetching post (shared/Fetching, server/Fetching).
+	CART = { seconds = 720, room = 3 }, -- one ride lasts half a game day; so many things more find room in the bag meanwhile
+	-- Shares of the hammock as it was drawn: half its length and width, the feet between low and high; studs thrown up, studs a second on.
+	HAMMOCK = { long = 3.2, wide = 1.8, low = -1, high = 3, throw = 30, on = 40, again = 1.4 },
 	-- What comes out of the press (shared/Press, server/Press).
 	-- Stones nobody asked for, against stars (NUMBERS.md 21.28): so many a real day, each at so much; after the last row none.
 	BUY = { { 30, 300 } },

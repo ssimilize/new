@@ -65,7 +65,7 @@ function Thoughts:Sync(crew: any, asked: string?, size: number?, evening: any?)
 			not work
 			or not eye
 			or not evening and (at - eye).Magnitude > FAR[big + 1]
-			or not Kit:Has("toon/made_" .. work.id)
+			or not Kit:Has(Places.recipe(work.id))
 		then
 			self:_drop(place)
 		else
@@ -75,7 +75,7 @@ function Thoughts:Sync(crew: any, asked: string?, size: number?, evening: any?)
 				self:_drop(place)
 				one = {
 					work = work,
-					cloud = Cloud.new(self.ctx, "toon/made_" .. work.id, TALL[big + 1]),
+					cloud = Cloud.new(self.ctx, Places.picture(work.id), TALL[big + 1]),
 				}
 				self.all[place] = one
 				if not first then

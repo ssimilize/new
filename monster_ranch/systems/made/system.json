@@ -7,7 +7,7 @@
 	"moscow": "should",
 	"depends_on": [],
 	"api": [
-		"Kit: toon/made_<work id>, and toon/made_<work id>_top for a part that turns"
+		"Kit: toon/made_<work id>, and toon/made_<work id>_top for a part that moves"
 	],
 	"events": [],
 	"extension_points": [

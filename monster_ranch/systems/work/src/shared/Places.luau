@@ -6,6 +6,9 @@
 		Places.of[place].strike(p, size)      one stroke of work: p = the piece; the worker's move meets it
 		Places.of[place].move                 what the worker does for it (Critters: Do)
 		Places.made(work id) -> row           a finished great one as a piece of the home      Places.TABLE   where a small one lies
+		Places.picture(work id) -> { { recipe, at, move? } }      what one sees of a work, the body first: at = in the frame of the body
+		Places.recipe(work id) -> the recipe of its body          Places.PARTS  what a picture has besides its body
+		Places.swing(p)                        the net of a great hammock flies out
 		Places.HEAPS                          where the goods lie, in the frame of the piece: one after the other
 		Places.stand(size) -> x, z, turn      where the worker stands beside it
 		p.State.pace                          0 nobody works, 1 a kitten .. 4 a hill: wheels turn with it
@@ -28,7 +31,23 @@ Places.TOP = {
 	balloon = 9.2,
 	spring = 7.4,
 	bridge = 4.8,
+	hammock = 1.6,
+	island = 8,
 }
+-- Shapes that are not named after the work: the cap is the one the egg wears (its brim lies at y 1).
+local BODIES: { [string]: any } = { cap = { recipe = "nest/cap", y = -1 } }
+-- What a work has besides its body, as rows of a piece: { name, x, y, z, yaw, pitch, roll }. move = what it does by itself in a picture.
+-- selene: allow(mixed_table)
+Places.PARTS = {
+	pinwheel = { { "top", 0, 2, 0.2, 0, 0, 0, recipe = "toon/made_pinwheel_top", move = "spin" } },
+	invitation = {
+		{ "wing", 1.2, 1.2, -0.08, 0, 0, 0, recipe = "toon/made_invitation_top", move = "flap" },
+		{ "other", -1.2, 1.2, -0.08, 180, 0, 0, recipe = "toon/made_invitation_top", move = "flap" },
+	},
+	chest = { { "lid", 0, 3.75, -2.1, 0, -30, 0, recipe = "toon/made_chest_top" } },
+	dinnerbell = { { "clapper", 0, 4.5, 0, 0, 0, 0, recipe = "toon/made_dinnerbell_top" } },
+	hammock = { { "net", 0, 5.6, 0, 0, 0, 0, recipe = "toon/made_hammock_top" } },
+} :: { [string]: { any } }
 Places.TABLE = V(0.4, 0, 6.6)
 -- In front on the right, low; the last two lie on top: then it is full, and looks it.
 Places.HEAPS = { V(2.6, 0, 5.6), V(5.2, 0, 4.4), V(6.4, 0, 1.8), V(3.9, 1.25, 5.1), V(5.8, 1.25, 3.1) }
@@ -325,6 +344,53 @@ function Places.row(place: string): any
 	return rows[place]
 end
 
+function Places.recipe(id: string): string
+	local other = BODIES[id]
+	return if other then other.recipe else "toon/made_" .. id
+end
+
+function Places.picture(id: string): { any }
+	local other = BODIES[id]
+	local list: { any } =
+		{ { recipe = Places.recipe(id), at = CFrame.new(0, if other then other.y else 0, 0) } }
+	for _, part in Places.PARTS[id] or {} do
+		local turned = CFrame.fromEulerAnglesYXZ(math.rad(part[6]), math.rad(part[5]), math.rad(part[7]))
+		table.insert(
+			list,
+			{ recipe = part.recipe, at = CFrame.new(part[2], part[3], part[4]) * turned, move = part.move }
+		)
+	end
+	return list
+end
+
+function Places.swing(p: any)
+	p:Busy(1.6)
+	p:Run(1.6, function(share)
+		p:Shift("net", CFrame.Angles(0.8 * math.sin(share * TAU * 2) * (1 - share), 0, 0))
+	end, function()
+		p:Shift("net", nil)
+	end)
+	p:Sound("whoosh", 0.8, 0.5)
+end
+
+-- What a great one does in the yard. An island keeps still: whatever home has put on it does not move with its breath.
+local ACTS: { [string]: any } = {
+	hammock = {
+		idle = { net = { nod = 9, period = 3.8 } },
+		touch = function(p)
+			Places.swing(p)
+		end,
+	},
+	island = {
+		idle = {},
+		touch = function(p)
+			p:Busy(1)
+			p:Burst("sparkle", V(0, 9, 0), { size = 1.4 })
+			p:Sound("pop", 0.9, 0.6)
+		end,
+	},
+}
+
 -- A great one: its picture as it was made, and what turns on it by itself.
 function Places.made(id: string): any
 	local name = "made_" .. id
@@ -334,12 +400,15 @@ function Places.made(id: string): any
 	if not rows[name] then
 		-- selene: allow(mixed_table)
 		local parts = { { "body", 0, 0, 0, recipe = "toon/" .. name } }
+		for _, part in Places.PARTS[id] or {} do
+			table.insert(parts, part)
+		end
 		rows[name] = {
 			id = name,
 			world = "toon",
 			size = 6,
 			parts = parts,
-			act = {
+			act = ACTS[id] or {
 				idle = { body = { breathe = 0.012, period = 4 } },
 				touch = function(p)
 					p:Busy(1)

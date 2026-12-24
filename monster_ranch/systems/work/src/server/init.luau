@@ -3,14 +3,16 @@
 	worker is decides which one (content/Works, shared/Tables). Messages: shared/Contract.luau. Save, session and global: Day.luau.
 
 	Hears     Friends.Team, Friends.Joined, Big.Sized, Home.Stepped, Home.Changed, Tasks.Done
-	Besides   Party.luau (the cake), Uses.luau (from the line, out in the land), Press.luau (medal, dominoes, bridge): each with its own save
+	Besides   Party.luau (the cake), Uses.luau (from the line, out in the land), Press.luau (medal, dominoes, bridge), Fetching.luau (egg
+	          cap, cart): each with its own save
 
 	API
 	  Work:Busy(player, id) -> string?        the workplace of this monster, also while it is out with you
 	  Work:Works(player, place) -> boolean    somebody is at it just now
 	  Work:Line(player) -> { [work id] = uses }        what hangs on the washing line      Work:Use(player, work id) -> boolean
-	  Work:Stones(player) -> n                          whole stones the press has stacked up
-	  Work:Pay(player, n) -> boolean                    that many of them are built in: all or none (the next step of a home)
+	  Work:Stones(player) -> n                          whole stones the press has stacked up, as last counted: cheap, asked every second
+	  Work:Pay(player, n) -> boolean                    that many of them are built in: all or none (the next step of a home). Start gives
+	                                                    home both (Home:RegisterStones), and the bag the room of a cart
 
 	Whoever walks in the team does not work: its place waits, and goes on when you leave the game or let it go again.
 
@@ -26,6 +28,7 @@ local Config = require(replicated.Systems.Work.Config)
 local Rounds = require(replicated.Systems.Work.Rounds)
 local Tables = require(replicated.Systems.Work.Tables)
 local Day = require(script.Day)
+local Fetching = require(script.Fetching)
 local Party = require(script.Party)
 local Press = require(script.Press)
 local Uses = require(script.Uses)
@@ -33,7 +36,7 @@ local Uses = require(script.Uses)
 local Work = {
 	Name = "Work",
 	Dependencies = { "Home", "Friends", "Bag", "Big", "Mount" },
-	OptionalDependencies = { "Wild", "Dew", "Land" },
+	OptionalDependencies = { "Wild", "Dew", "Land", "Nests" },
 	Profile = {
 		Version = 2,
 		Default = function()
@@ -64,8 +67,10 @@ local day: any
 local uses: any
 local party: any
 local press: any
+local fetching: any
 
 local OF_PRESS = { medal = true, dominoes = true, bridge = true }
+local OF_FETCH = { cap = true, cart = true }
 
 local function recipe(place: string): string
 	return "work_" .. place
@@ -83,12 +88,13 @@ function Work:Line(player: any): { [string]: number }
 	return ctx:Section(player).line
 end
 
+-- The crates are counted anew at least every 20 seconds.
 function Work:Stones(player: any): number
-	day:Again(player) -- what the press has made until now
 	return math.floor(ctx:Section(player).crate.stone or 0)
 end
 
 function Work:Pay(player: any, n: number): boolean
+	day:Again(player) -- what the press has made until now
 	if n % 1 ~= 0 or n < 0 or Work:Stones(player) < n then
 		return false
 	end
@@ -273,6 +279,18 @@ function Work.Init(context)
 			return Work:Use(player, id)
 		end,
 	})
+	fetching = Fetching.new(ctx, {
+		Mount = Mount,
+		Nests = function()
+			return ctx:GetSystem("Nests")
+		end,
+		Have = function(player, id)
+			return (Work:Line(player)[id] or 0) > 0
+		end,
+		Use = function(player, id)
+			return Work:Use(player, id)
+		end,
+	})
 	function day.Fresh(player, work)
 		if work == "party" then
 			party:Fresh(player)
@@ -301,6 +319,8 @@ function Work.Init(context)
 		local ok, news
 		if OF_PRESS[args.what] then
 			ok, news = press:Do(player, args.what)
+		elseif OF_FETCH[args.what] then
+			ok, news = fetching:Do(player, args.what, args.key)
 		else
 			ok, news = uses:Do(player, args.what, args.key)
 		end
@@ -327,6 +347,7 @@ function Work.Init(context)
 		uses:Step()
 		party:Step()
 		press:Step()
+		fetching:Step()
 	end)
 	-- Whoever works at home is large with the lights of the home, wherever its player is.
 	local function post(player, id)
@@ -411,9 +432,21 @@ function Work.Init(context)
 	end)
 end
 
+function Work.Start()
+	Home:RegisterStones("work", function(player)
+		return Work:Stones(player)
+	end, function(player, n)
+		return Work:Pay(player, n)
+	end)
+	Bag:RegisterRoom("Work", function(player, kind)
+		return fetching:Room(player, kind)
+	end)
+end
+
 function Work.PlayerAdded(player)
 	day:Come(player)
 	press:Come(player)
+	fetching:Come(player)
 	ctx:Dirty(player)
 end
 
@@ -422,6 +455,7 @@ function Work.PlayerRemoving(player)
 	uses:Go(player)
 	party:Go(player)
 	press:Go(player)
+	fetching:Go(player)
 end
 
 return Work

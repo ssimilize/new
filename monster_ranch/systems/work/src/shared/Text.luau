@@ -14,6 +14,9 @@ return {
 		["Not over a home."] = "Encima de una casa no.",
 		["Nobody is there just now."] = "Ahora no hay nadie ahí.",
 		["%s waves from your bridge."] = "%s saluda desde tu puente.",
+		["No egg can wear it just now."] = "Ahora ningún huevo puede ponérselo.",
+		["Ride the one who shall pull it."] = "Monta al que va a tirar de él.",
+		["It is already hitched."] = "Ya está enganchado.",
 	},
 	pt = {
 		["Ride it there first."] = "Primeiro monte nele até lá.",
@@ -29,5 +32,8 @@ return {
 		["Not over a home."] = "Por cima de uma casa não.",
 		["Nobody is there just now."] = "Não tem ninguém lá agora.",
 		["%s waves from your bridge."] = "%s acena da sua ponte.",
+		["No egg can wear it just now."] = "Nenhum ovo pode usar isso agora.",
+		["Ride the one who shall pull it."] = "Monte em quem vai puxar.",
+		["It is already hitched."] = "Já está engatado.",
 	},
 }

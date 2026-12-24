@@ -256,7 +256,7 @@ return function(t)
 					h:System("Home"), h:System("Big"), h:System("Bag"), h:System("Work")
 				Bag:Add(p, "star", "all", 500, "test")
 				h:Advance(1.1)
-				expect(h:Reject(p, "Work.Build", { place = "fetch", have = 1 })).toBe("Not just now.") -- still shut
+				expect(h:Reject(p, "Work.Build", { place = "tower", have = 1 })).toBe("Not just now.") -- still shut
 				h:Advance(1.1)
 				h:Call(p, "Work.Build", { place = "press", have = 1 })
 				expect(Bag:Count(p, "star", "all")).toBe(200) -- its own price, however many stand

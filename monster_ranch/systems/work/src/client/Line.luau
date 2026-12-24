@@ -10,7 +10,9 @@
 ]]
 local replicated = game:GetService("ReplicatedStorage")
 local HomeConfig = require(replicated.Systems.Home.Config)
+local Places = require(replicated.Systems.Work.Places)
 local Works = require(replicated.Content.Works)
+local Picture = require(script.Parent.Picture)
 
 local Line = {}
 Line.__index = Line
@@ -20,6 +22,7 @@ local HALF = 8.6 -- of the string between the posts
 local HIGH, SAG = 6.4, 1.3
 local SIZE = 0.8
 local HANG = 2.9 -- studs one of them reaches down from its peg
+local LIFT = { cap = 1 } -- studs a low one hangs higher, so that it reaches its peg
 
 function Line.new(ctx: any, yard: any): any
 	return setmetatable({ ctx = ctx, yard = yard, rows = {}, all = {}, clock = 0, look = 0 }, Line)
@@ -71,6 +74,9 @@ function Line:_drop(id: string)
 	for _, thing in one.things do
 		self.ctx.World.Kit:Drop(thing)
 	end
+	if one.picture then
+		one.picture:Drop()
+	end
 end
 
 function Line:_hang(frame: CFrame)
@@ -95,18 +101,14 @@ function Line:_hang(frame: CFrame)
 				table.insert(one.things, knot)
 				one.knots = n
 			end
-			local names = { "toon/made_" .. id, "toon/made_" .. id .. "_top" }
-			for n, name in names do
-				if Kit:Has(name) then
-					local thing =
-						Kit:Put(name, frame, { parent = self.yard.folder, shadow = false, scale = SIZE })
-					table.insert(one.things, thing)
-					if n == 2 then
-						one.top = thing
-					else
-						one.body = thing
-					end
-				end
+			if Kit:Has(Places.recipe(id)) then
+				one.picture = Picture.new(
+					Kit,
+					Places.picture(id),
+					frame,
+					{ parent = self.yard.folder, shadow = false, scale = SIZE }
+				)
+				one.lift = LIFT[id] or 0
 			end
 		end
 		one.goal = x
@@ -142,18 +144,11 @@ function Line:Step(dt: number)
 		for n = 1, one.knots do
 			one.things[n]:PivotTo(peg * CFrame.new((n - (one.knots + 1) / 2) * 0.55, 0, 0))
 		end
-		local hang = peg
-			* CFrame.Angles(wind, 0.2 * math.sin(self.clock * 0.6 + one.x), 0)
-			* CFrame.new(0, -HANG * SIZE, 0)
-		if one.body then
-			one.body:PivotTo(hang)
-		end
-		if one.top then
-			one.top:PivotTo(
-				hang
-					* CFrame.new(0, 2 * SIZE, 0.2 * SIZE)
-					* CFrame.Angles(0, 0, self.clock * 1.3 % (2 * math.pi))
-			)
+		if one.picture then
+			local hang = peg
+				* CFrame.Angles(wind, 0.2 * math.sin(self.clock * 0.6 + one.x), 0)
+				* CFrame.new(0, one.lift - HANG * SIZE, 0)
+			one.picture:PivotTo(hang, self.clock)
 		end
 	end
 end

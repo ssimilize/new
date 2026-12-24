@@ -24,6 +24,7 @@ local Config = require(replicated.Systems.Work.Config)
 local Places = require(replicated.Systems.Work.Places)
 local Crew = require(script.Crew)
 local Evening = require(script.Evening)
+local Fetching = require(script.Fetching)
 local Line = require(script.Line)
 local Morning = require(script.Morning)
 local Party = require(script.Party)
@@ -42,6 +43,7 @@ local thoughts: any = nil
 local evening: any, morning: any, rounds: any = nil, nil, nil -- of my own ranch
 local uses: any = nil
 local press: any = nil
+local fetching: any = nil
 local owners: { [any]: number } = {} -- [yard] = user id
 local offer: any = nil -- { place, stop }
 local look, busy, fetched = 0, false, -99
@@ -470,8 +472,12 @@ function Work.Start()
 		press = Press.new(ctx, ranches, function()
 			return Work:Lines()
 		end)
+		fetching = Fetching.new(ctx, ranches, function()
+			return Work:Lines()
+		end)
 		ctx:OnStep(function(dt)
 			press:Step(dt)
+			fetching:Step(dt)
 			thoughts:Step(dt)
 			pinwheel:Step(dt)
 			uses:Step(dt)
@@ -487,6 +493,7 @@ function Work.Start()
 			local at = me()
 			uses:Look(at)
 			press:Look(if dusk then nil else at)
+			fetching:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			if rounds then
 				rounds:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			end
@@ -510,6 +517,7 @@ function Work.Start()
 			pinwheel:Destroy()
 			uses:Destroy()
 			press:Destroy()
+			fetching:Destroy()
 			ctx.Stage.Works:Set({})
 		end)
 	end)
