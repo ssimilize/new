@@ -1,6 +1,7 @@
 -- The ranch on the server: pocket, place, sizes, rejoining, guests, steps, and whoever cheats.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
+	local Vector3 = t.Roblox.Vector3
 	local Rules, Things, Config =
 		t.Shared("Home", "Rules"), t.Shared("Home", "Things"), t.Shared("Home", "Config")
 
@@ -421,6 +422,30 @@ return function(t)
 			expect(h:Client(a).session.Home.friends).toEqual({ u503 = true })
 			expect(h:Client(b).session.Home.friends).toEqual({ u501 = true })
 			expect(h:Client(stranger).session.Home.friends).toBeNil()
+		end)
+
+		it("says once that the ranch sets off", function()
+			local h = boot()
+			local p, Home = h:Join(), h:System("Home")
+			local told, x = 0, 0
+			h.kernel.Bus:Subscribe("Home.Moved", function(who)
+				told += if who == p then 1 else 0
+			end)
+			local frame = Home:Frame(p)
+			Home:RegisterFrame("test", function()
+				return frame + Vector3.new(x, 0, 0)
+			end)
+			h:Advance(3)
+			expect(told).toBe(0)
+			for _ = 1, 4 do
+				x += 20
+				h:Advance(1)
+			end
+			expect(told).toBe(1)
+			h:Advance(3)
+			x += 20
+			h:Advance(2)
+			expect(told).toBe(2)
 		end)
 
 		it("opens its gate for everybody, for friends or for nobody", function()

@@ -15,6 +15,8 @@ local Rooms = require(replicated.Systems.Home.Rooms)
 local Stack = require(replicated.Systems.Home.Stack)
 local Things = require(replicated.Systems.Home.Things)
 
+local Nights = require(script.Parent.Nights)
+
 local Inside = {}
 Inside.__index = Inside
 
@@ -105,6 +107,17 @@ function Inside:_frame(piece: any): CFrame
 	return piece.At * CFrame.new(0, UP, 0)
 end
 
+-- Over the windows, from the back wall on: a front looks to -z, so into the room.
+function Inside:_hooks(): { CFrame }
+	local room, list = Stack.ROOMS[self.size + 1], {}
+	for index, turn in { 180, 90, 270 } do
+		list[index] = self:_frame(self.piece)
+			* CFrame.Angles(0, math.rad(turn), 0)
+			* CFrame.new(0, room[2] * 0.85, room[1] * 0.483)
+	end
+	return list
+end
+
 function Inside:_open(slot: string, piece: any)
 	local ctx, yard = self.ctx, self.yard
 	local spot = yard.want[slot]
@@ -148,6 +161,9 @@ function Inside:_open(slot: string, piece: any)
 		table.insert(self.walls, wall)
 	end
 	self:_cut(math.huge)
+	if yard.own then
+		self.nights = Nights(ctx, yard.folder, self:_hooks(), scale)
+	end
 	if thing.id == "made_cake" then
 		table.insert(
 			self.kit,
@@ -205,6 +221,10 @@ function Inside:_close()
 	end
 	for _, one in self.kit do
 		self.ctx.World.Kit:Drop(one)
+	end
+	if self.nights then
+		self.nights()
+		self.nights = nil
 	end
 	for _, wall in self.walls do
 		for _, one in wall.things do
@@ -450,6 +470,9 @@ function Inside:Step(dt: number)
 		else
 			for _, one in self.kit do
 				one:PivotTo(self:_frame(self.piece))
+			end
+			if self.nights then
+				self.nights(self:_hooks())
 			end
 			for _, wall in self.walls do
 				local at = self:_frame(self.piece) * CFrame.Angles(0, math.rad(wall.turn), 0)

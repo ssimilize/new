@@ -77,7 +77,7 @@ return function(T, _Content)
 			"Visited", -- player, { owner = user id }: walked in, once a day for each ranch
 			"Changed", -- player, { owner = user id, rev }: something stands, moved, grew or went
 			"Rises", -- player, { site }: the one underneath wants to get up, for the first time; walk plays it
-			"Moved", -- player, { site }: the ranch walked to another place
+			"Moved", -- player, { site }: the ranch sets off, once for each walk
 		},
 		Cues = {
 			"Placing", -- true while the player builds

@@ -63,7 +63,7 @@ local Things = require(replicated.Systems.Home.Things)
 local Home = {
 	Name = "Home",
 	Dependencies = { "Big", "Land", "Mount", "Friends", "Bag" },
-	OptionalDependencies = { "Story", "Dew" }, -- Story asks here as well: only while the game runs
+	OptionalDependencies = { "Story", "Dew", "Hud" }, -- Story asks here as well: only while the game runs
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -100,6 +100,7 @@ local more, posts, calls, hands, waits, frames =
 local places: { [string]: any } = {} -- [site id] = row of Lands.SITES
 local owners: { [number]: any } = {} -- user id -> player; the kernel knows her only when PlayerAdded is over, Big asks before
 local hushed: { [number]: boolean } = {}
+local stood: { [any]: { at: Vector3, goes: boolean } } = {} -- where each ranch was a second ago
 local friendly: { [string]: boolean } = {} -- "guest_owner": friends on Roblox, asked once
 local wakes: { [any]: any } = {} -- who has just come in: { left = seconds until she stands somewhere, away = seconds she was not here }
 local ROW = 3 -- so many at once are a row
@@ -157,6 +158,21 @@ function Home:Spot(player: any, x: number, z: number): (number?, number?)
 	end
 	local at = (frame * CFrame.new(x, 0, z)).Position
 	return at.X, at.Z
+end
+
+-- Said once, when the ranch sets off or is somewhere else all at once (its frame is walk's; the site stays hers).
+local function underway()
+	for _, player in ctx:Players() do
+		local frame = Home:Frame(player)
+		local was = stood[player]
+		if frame then
+			local goes = was ~= nil and (frame.Position - was.at).Magnitude > 3
+			if goes and not was.goes then
+				ctx.Bus:Publish("Moved", player, { site = ctx:Session(player).site })
+			end
+			stood[player] = { at = frame.Position, goes = goes }
+		end
+	end
 end
 
 -- Friends on Roblox. Asking takes time: once for each pair.
@@ -290,7 +306,12 @@ end
 -- Everybody, friends (of Roblox, or who builds here), nobody. Asking Roblox takes time: once for each pair.
 function Home:Open(player: any, owner: any): boolean
 	local who = ctx:Section(owner).gate
-	if player == owner or who == "all" then
+	local Hud = ctx:GetSystem("Hud")
+	if player == owner then
+		return true
+	elseif Hud and Hud.Hidden and Hud:Hidden(player, owner) then
+		return false -- one of the two hides from the other: that holds at the gate as well
+	elseif who == "all" then
 		return true
 	elseif who == "none" then
 		return false
@@ -1551,6 +1572,7 @@ function Home.Init(context)
 			lights(player) -- also workers and new friends count
 		end
 	end)
+	ctx:Every(1, underway)
 	ctx:Every(3, guests)
 	ctx:Every(20, function()
 		for _, player in ctx:Players() do
@@ -1627,7 +1649,7 @@ function Home.PlayerRemoving(player)
 	for slot in Home:Pieces(player) do
 		Big:Forget(Rules.key(player.UserId, slot)) -- the save keeps how large it was
 	end
-	owners[player.UserId], wakes[player] = nil, nil
+	owners[player.UserId], wakes[player], stood[player] = nil, nil, nil
 	local site = Home:Site(player)
 	if site then
 		ctx:Global().sites[site.id] = false
