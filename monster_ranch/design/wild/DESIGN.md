@@ -145,3 +145,17 @@ Throw away: the 50-second round, worlds stacked in the sky, stars that become ki
 3. *Kitten and hill in one picture on a phone.* A camera for each pair of sizes; low beside the kitten, looking up. To be tried first.
 4. *Phones.* Four bodies for each monster, hills in view, nine kits. Measured in `labs/openland`, budgets before art.
 5. *It is wide and samey.* Every activity must need a size, a stuff or a power in its own way; what does not is cut.
+
+## 13. What came to it on the first day (24 Dec, 19:55Z; where a page here says something else, the newer one wins)
+
+| What | In one sentence | Where |
+|---|---|---|
+| The weather is hers | from the second week on her own hill plays with the clouds, soaks one and wrings a weather out over the whole land | `CLOUDS.md` |
+| A golden friend | a great weather dresses the wild ones; who is won in it keeps the look and sews at the patch; the first one comes running by itself | `NUMBERS.md` 18.4, 19 |
+| A trick one knows | after the first fight against a stuff its habit is known: a strip of silhouettes at every later one | `NUMBERS.md` 20.9 |
+| Crumbs | stuffs lie about in the land, and her size decides how she finds them | `NUMBERS.md` 20.10, `systems/crumbs` |
+| On her own feet | a finger on yourself and you hop off; from a hill you jump and glide on what you wear | `HERO.md` 7 |
+| She wakes up at home | whoever comes back wakes on her ranch, and what has happened overnight says so itself | `NUMBERS.md` 20.11 |
+| The clock of the release | what comes on which day, and for whoever starts later | `content/Opening.luau`, `NUMBERS.md` 16.8, 20 |
+| What is missing | every promise of the first release beside the code, and who builds it | `GAPS.md` |
+| How far one can see and be seen in the ring | bodies are scaled by their real head, a hill fills three quarters of the picture | `../DECISIONS.md`, R3 |
