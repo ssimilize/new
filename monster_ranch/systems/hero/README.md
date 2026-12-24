@@ -41,7 +41,7 @@ on the ground all of her does it. It begins in the frame it is asked for. `Hero:
 | `won` / `lost` | `n`? | six ways to have won, two to laugh at oneself; never the same twice in a row. For a minute after it one sees it on her, from behind and with the monster hidden too: chest out, wings spread and a bop to a tune of her own, or a round back, a hanging head and wings let down, with the faces to it (`hero:Spirit`; the numbers are `Wear.Mood.Bear`). It steps aside while her whole body does something else. `Ring.Ended` does it when nobody has shown it yet |
 | `hold` | `critter`, `game`? | a kitten in her arms. `game`: `rub scratch rock lift still tickle hum look`, or `sneeze` (2.1 s) and `cheek`. Put the kitten at `walker.Hero:Cradle()` every frame. `face` (every deed takes it): hers instead of the one that comes with it, for a sad moment |
 | `job` | `id` = a place of `systems/work` | she shows that work with her own hands and its tool (`client/Tools`, `shared/Kit/tools`); her stroke falls at 0.35 s, when the place itself answers, then she looks: now you |
-| `feel` | `id`, `n`? | the wheel: `wave laugh dance sit cheer thank sorry sleep`. On this screen only; **the button of the wheel calls `Hero:Feel(id)`**: everybody sees it, and one that stays (dance, sit, sleep) ends at the second tap. Order and icons: `src/shared/Feelings.LIST` |
+| `feel` | `id`, `n`? | the wheel: `wave laugh dance sit cheer help thank hide`. On this screen only; **the button of the wheel calls `Hero:Feel(id)`**: everybody sees it, and one that stays (dance, sit) ends at the second tap. Order and icons: `src/shared/Feelings.LIST` |
 | `sing` | `n` 1..3 | a song in three heights, on the beat, until `stop`: from the belly, hand on the heart, on her toes with an arm in the air |
 | `warm` `stuck` | | hands to a fire; a foot that does not come out of the clay. Both until `stop` |
 | `dunk` | | under in a bath with her monster, up, and she shakes herself. She does it by herself when Mount dips her |
@@ -51,6 +51,12 @@ on the ground all of her does it. It begins in the frame it is asked for. `Hero:
 **A film with a figure of its own** (story): `Hero:Lend(true)` when it begins, `Hero:Lend(false)` in the frame in which its own figure goes. Meanwhile neither
 my hero nor the character of Roblox is seen, whatever else calls `Show` (an entrance that ends, the walker itself), and she goes on moving, so that she
 stands where she belongs when she is back. Nobody else hides her or the character: there is one of me in every frame (`tests/client_one`).
+
+**The eight signs** are this wheel (NUMBERS 21.18). `help` = the paw as high as it goes: in a fight of mine everybody may walk in from then on
+(`Ring:Help`), and Ring lets it go up by itself when a fight lasts too long; key 6 at any time, and in a fight a tap on yourself. `hide` = hands over
+her ears: with somebody near, the wheel first shows their faces, a tap on one hides the two from each other (`Hud:Hide`), and nobody is told.
+Who is hidden sees no sign, no greeting and no entrance of the other one. **Decided here:** of the eight in HERO.md `sorry` went (a bow says it) and
+`sleep` is one of the two ways to sit; both are still acts for whoever asks for them.
 
 **The wheel** (`src/client/Wheel`): a tap on your monster, a finger resting on her, G, or the right stick pressed opens the eight feelings in a ring around her; a choice, a tap beside it or
 six seconds close it. Nothing stands on the glass, no finger is taken from the camera, and it stays shut in a fight, a film, a dream and on a page.

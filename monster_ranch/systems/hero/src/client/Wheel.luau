@@ -4,6 +4,9 @@
 	while she rides: she hops off (Mount:Foot); while she is on her own feet it opens the wheel, and a tap on her monster is not for us:
 	Mount takes it, and she is on it again. The finger is not taken away from anybody: who slides, turns the camera as ever, and a thing
 	in front of you two is touched first.
+	They are the eight signs of the game too (NUMBERS.md 21.18). The paw (help!) is on key 6 at any time, and in a fight, where the
+	wheel stays shut, a tap on her holds it up. The ear asks whom she does not want to see: the discs become the faces of those who are
+	near, and a tap on one hides the two from each other (Hud:Hide).
 	The ninth disc, in the middle, opens the strip of her own dances and poses (hero_studio, Moves), when there is a studio.
 	In a fight, a film, a dream or on a page it does not open. Parts and place: systems/hud (Kit.Button, place "feel").
 
@@ -17,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
+local Faces = require(script.Parent.Faces)
 local Feelings = require(ReplicatedStorage.Systems.Hero.Feelings)
 local Live = require(ReplicatedStorage.Packages.Live)
 
@@ -30,6 +34,14 @@ local STAYS = 6 -- seconds
 local OUT, AFTER = 0.26, 0.022 -- seconds until a disc is in its place, and between two
 local TAP, STILL = 0.32, 14 -- seconds, points: longer or further is no tap
 local RESTS = 0.35 -- seconds: from there on it rests on her
+-- 1 to 4 are the sizes of her monster (Mount). The sixth goes without the wheel, too.
+local KEYS = {
+	Five = 5,
+	Six = 6,
+	Seven = 7,
+	Eight = 8,
+}
+local HELP = 6
 local THUMB = 22 -- points around her that are still her: at the size of a kitten she is as small as a pea
 
 local function finger(input: any): boolean
@@ -54,6 +66,8 @@ function Wheel.new(ctx: any, system: any): any
 			self.downs[input] = { at = input.Position, t = os.clock() }
 		elseif input.KeyCode == Enum.KeyCode.G or input.KeyCode == Enum.KeyCode.ButtonR3 then
 			self:Toggle()
+		elseif KEYS[input.KeyCode.Name] and (self.Open or KEYS[input.KeyCode.Name] == HELP) then
+			self:_choose(Feelings.LIST[KEYS[input.KeyCode.Name]].id)
 		elseif self.Open and input.KeyCode == Enum.KeyCode.ButtonB then
 			self:Toggle(false)
 		end
@@ -67,6 +81,8 @@ function Wheel.new(ctx: any, system: any): any
 			local afoot = Mount and Mount.Afoot and Mount:Afoot()
 			if self.Open then
 				self:Toggle(false)
+			elseif hit == "hero" and Mount and Mount.Busy and Mount:Busy() == "ring" then
+				self:_choose("help")
 			elseif hit == "hero" then
 				if afoot or not (Mount and Mount.Foot and self:_may() and Mount:Foot(true)) then
 					self:Toggle(true)
@@ -164,38 +180,75 @@ function Wheel:Toggle(on: boolean?)
 		self.off()
 		self.off, self.root = nil, nil
 	end
+	if not open then
+		self.asks = nil
+	end
 	self.Open, self.left, self.time = open, STAYS, 0
 	ctx.Stage.Sound:Play(if open then "open" else "close")
+end
+
+-- One of the eight. The ear asks first, when there is somebody to ask about.
+function Wheel:_choose(id: string)
+	local Hud = self.ctx:Get("Hud")
+	local near = if id == "hide" and Hud and Hud.Hide then self.system:Beside(#Feelings.LIST) else {}
+	self:Toggle(false)
+	if #near > 0 then
+		self.asks = near
+		self:Toggle(true)
+	else
+		self.system:Feel(id)
+	end
+end
+
+-- That one. She covers her ears for herself: nobody is told.
+function Wheel:_hides(player: any)
+	self:Toggle(false)
+	self.ctx:Get("Hud"):Hide(player.UserId)
+	self.system:Do("feel", { id = "hide" })
 end
 
 function Wheel:_build(): any
 	local Kit, Make = self.ctx:Get("Hud").Kit, self.ctx.UI.Make
 	local now = self.system:Feels()
 	local children = {}
-	for n, row in Feelings.LIST do
-		local way = math.rad((n - 1) * 360 / #Feelings.LIST - 90)
-		children[n] = Kit.Button({
-			Name = "Feel_" .. row.id,
-			Icon = row.icon,
-			Size = DISC,
-			Tone = if now == row.id then "main" else "soft",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			-- They fly out of her, one after the other, and a little too far.
-			Position = function()
-				local u = math.clamp((self.clock() - n * AFTER) / OUT, 0, 1) - 1
-				local r = RADIUS * (1 + u * u * (2.6 * u + 1.6))
-				return UDim2.new(0.5, math.cos(way) * r, 0.5, math.sin(way) * r)
-			end,
-			Do = function()
-				self.system:Feel(row.id)
-				self:Toggle(false)
-			end,
-		})
+	local function disc(n: number, all: number, props: any)
+		local way = math.rad((n - 1) * 360 / all - 90)
+		props.Size, props.AnchorPoint = DISC, Vector2.new(0.5, 0.5)
+		-- They fly out of her, one after the other, and a little too far.
+		props.Position = function()
+			local u = math.clamp((self.clock() - n * AFTER) / OUT, 0, 1) - 1
+			local r = RADIUS * (1 + u * u * (2.6 * u + 1.6))
+			return UDim2.new(0.5, math.cos(way) * r, 0.5, math.sin(way) * r)
+		end
+		children[n] = Kit.Button(props)
+	end
+	if self.asks then
+		for n, player in self.asks do
+			disc(n, #self.asks, {
+				Name = "Hide_" .. player.UserId,
+				Tone = "soft",
+				Children = { Faces.of(self.ctx, player.UserId, DISC * 0.86) },
+				Do = function()
+					self:_hides(player)
+				end,
+			})
+		end
+	else
+		for n, row in Feelings.LIST do
+			disc(n, #Feelings.LIST, {
+				Name = "Feel_" .. row.id,
+				Icon = row.icon,
+				Tone = if now == row.id then "main" else "soft",
+				Do = function()
+					self:_choose(row.id)
+				end,
+			})
+		end
 	end
 	-- Dances, poses, awakenings she owns: the studio has the strip for them.
 	local Studio = self.ctx:Get("HeroStudio")
 	local moves = Studio and Studio.Moves
-	if moves and moves.Toggle then
+	if moves and moves.Toggle and not self.asks then
 		table.insert(
 			children,
 			Kit.Button({

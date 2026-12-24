@@ -190,6 +190,37 @@ local function sleeves()
 	end
 end
 
+local BESIDE = 90 -- studs: who is meant by a sign that asks for somebody
+-- Whom I do not want to see, or who does not want to see me.
+local function hidden(player: any): boolean
+	local Hud = ctx:Get("Hud")
+	return Hud ~= nil and Hud.Hidden ~= nil and Hud:Hidden(ctx.Player, player)
+end
+
+-- Who stands near enough to be meant by a sign, the nearest first: { player }.
+function System:Beside(most: number): { any }
+	local mine, list, far = walkers[ctx.Player], {}, {}
+	if not mine or not mine.Hero:Ready() then
+		return list
+	end
+	local here = mine.Hero:Feet().Position
+	for player, walker in walkers do
+		if player ~= ctx.Player and walker.Hero:Ready() and not hidden(player) then
+			far[player] = (walker.Hero:Feet().Position - here).Magnitude
+			if far[player] < BESIDE then
+				table.insert(list, player)
+			end
+		end
+	end
+	table.sort(list, function(a, b)
+		return far[a] < far[b]
+	end)
+	while #list > most do
+		table.remove(list)
+	end
+	return list
+end
+
 function System:Lend(on: boolean)
 	lent = on
 	local mine = walkers[ctx.Player]
@@ -298,7 +329,7 @@ local function greet(now: number)
 	end
 	local here = mine.Hero:Feet()
 	for player, walker in walkers do
-		if player ~= ctx.Player and now > (met[player] or 0) and free(walker) then
+		if player ~= ctx.Player and now > (met[player] or 0) and free(walker) and not hidden(player) then
 			local way = walker.Hero:Feet().Position - here.Position
 			if
 				way.Magnitude < MEETS[math.max(size(mine), size(walker))]

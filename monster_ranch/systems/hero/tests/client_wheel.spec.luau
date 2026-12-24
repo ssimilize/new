@@ -102,6 +102,12 @@ return function(t)
 			Feel = function(_, id)
 				table.insert(b.felt, id)
 			end,
+			Beside = function()
+				return b.near or {}
+			end,
+			Do = function(_, name, how)
+				b.did = name .. " " .. how.id
+			end,
 		})
 		c.globals.workspace.CurrentCamera.CFrame = CF.lookAt(V3.new(0, 10, 30), V3.new(0, 6, 0))
 		return b
@@ -161,6 +167,41 @@ return function(t)
 				end
 				table.insert(places, b.V3.new(at.X.Offset, at.Y.Offset, 0))
 			end
+		end)
+
+		it("holds up the paw on key 6 and in a fight, and asks whom she does not want to see", function()
+			local b = bench()
+			local Key = b.c.globals.Enum.KeyCode
+			b.c:Press(Key.Six)
+			expect(b.felt).toEqual({ "help" })
+			-- The others only while the wheel is there: 5 and 7 are no signs of their own.
+			b.c:Press(Key.Seven)
+			expect(#b.felt).toBe(1)
+			b.wheel:Toggle(true)
+			b.c:Press(Key.Seven)
+			expect(b.felt).toEqual({ "help", "thank" })
+			expect(b.wheel.Open).toBe(false)
+			-- Nobody is near: the ear is a sign like the others.
+			b.wheel:Toggle(true)
+			b.buttons.Feel_hide.Do()
+			expect(b.felt[3]).toBe("hide")
+			-- Two are near: the wheel shows them, and only she knows whom she chose.
+			b.near = { { UserId = 501 }, { UserId = 502 } }
+			b.others.Hud.Hide = function(_, user)
+				b.hidden = user
+			end
+			b.wheel:Toggle(true)
+			b.buttons.Feel_hide.Do()
+			expect(b.wheel.Open).toBe(true)
+			expect(b.buttons.Hide_501 ~= nil and b.buttons.Hide_502 ~= nil and b.buttons.Feel_wave == nil).toBe(
+				true
+			)
+			b.buttons.Hide_502.Do()
+			expect({ b.hidden, b.did, #b.felt, b.wheel.Open }).toEqual({ 502, "feel hide", 3, false })
+			-- The next time all eight are back.
+			b.wheel:Toggle(true)
+			expect(b.buttons.Feel_wave ~= nil).toBe(true)
+			expect(b.c:Problems()).toEqual({})
 		end)
 
 		it("knows a tap on you two from one beside you, and leaves a fight alone", function()

@@ -45,6 +45,29 @@ function Ringside.start(ctx: any, system: any): (number) -> ()
 		end
 	end)
 
+	-- The paw goes up by itself when a fight has lasted too long (Ring does that): whoever sees the owner sees it.
+	local calls: { [any]: boolean } = {}
+	if ctx.Store then
+		ctx.Store:Watch("global.Ring.fights", function()
+			local now = ctx.Store:Get("global.Ring.fights") or {}
+			for id, row in now do
+				if row.help and not calls[id] then
+					calls[id] = true
+					local user = tonumber(string.match(tostring(row.owner), "%d+"))
+					local walker = user and system:Of(user)
+					if walker and walker.Hero:Deeds() ~= "help" then
+						system:Do("feel", { id = "help" }, user)
+					end
+				end
+			end
+			for id in calls do
+				if not now[id] then
+					calls[id] = nil
+				end
+			end
+		end)
+	end
+
 	return function(dt: number)
 		local show, walker = fight(), system:Of()
 		if not walker then

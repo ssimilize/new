@@ -204,6 +204,12 @@ function Door:Feel(id: string): boolean
 		n = table.find(row.acts, self.felt) :: number
 		self:Do("feel", { id = id, n = n })
 	end
+	if id == "help" then
+		local Ring = ctx:Get("Ring")
+		if Ring and Ring.Help then
+			Ring:Help()
+		end
+	end
 	ctx.Cue:Publish("Felt", ctx.Player.UserId, if ends then "none" else id)
 	task.spawn(function()
 		ctx.Net:Request("Feel", { id = if ends then "none" else id, n = n })

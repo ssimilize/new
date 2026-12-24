@@ -1302,7 +1302,79 @@ return function(Poses: any): any
 		},
 	})
 
-	-- ─── Two feelings of the wheel that nobody had yet ───────────────────────────────
+	-- ─── Feelings of the wheel that nobody had yet ───────────────────────────────────
+
+	-- Help!: one paw as high as it goes, on her toes, and the other one at her mouth: everybody can see it from the rope.
+	local function up(more: any): any
+		return P({
+			rs = v(4, 0, 158),
+			re = v(4),
+			ls = v(80, 0, 14),
+			le = v(98, 0, -8),
+			lw = v(0, 0, 10),
+			w = v(-4, 0, 15),
+			n = v(14, 0, 9),
+			A = -26,
+			quick = 24,
+			hand = 0,
+			face = more.face,
+			move = function(t, add)
+				add("rightwrist", 0, 0, 24 * sin(t * 11))
+				add("rightelbow", 0, 0, 9 * sin(t * 11 + 0.5))
+				add("waist", 0, 0, 2.5 * sin(t * 5.5))
+			end,
+		})
+	end
+	act("help", 3, {
+		{
+			0,
+			P({
+				S = v(20, 0, 24),
+				E = 70,
+				w = -14,
+				n = -6,
+				K = -34,
+				H = v(24, 0, 4),
+				A = 12,
+				hand = 0.6,
+				face = "o",
+				quick = 20,
+			}),
+		},
+		{ 0.22, up({ face = "shout" }), say = "call" },
+		{ 1.3, up({ face = "surprised" }) },
+		{ 1.75, up({ face = "shout" }), say = "call" },
+		{ 2.65, ready("smile") },
+	})
+	-- Hide: hands over her ears, eyes shut, and she shakes her head: nothing gets in.
+	act("hide", 2.4, {
+		{
+			0,
+			P({ S = v(60, 0, 70), E = v(110, 0, 0), w = -8, n = -4, hand = 0, face = "open", quick = 18 }),
+		},
+		{
+			0.24,
+			P({
+				S = v(50, 0, 152),
+				E = v(70, 0, 18),
+				w = -12,
+				n = -10,
+				K = -12,
+				H = v(8, 0, 2),
+				A = 4,
+				hand = 0.08,
+				face = "squeeze",
+				quick = 26,
+				move = function(t, add)
+					add("neck", 0, 13 * sin(t * 9), 0)
+					add("waist", 0, -5 * sin(t * 9 - 0.6), 0)
+				end,
+			}),
+			press = 0.1,
+			say = "pat",
+		},
+		{ 1.95, ready("smile") },
+	})
 
 	-- Sorry: small, both hands together, and one eye looks up whether it is all right again.
 	act("sorry", 2.3, {
