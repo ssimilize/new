@@ -37,6 +37,20 @@ Three things make a monster, and a child can see all three on its body:
 ## 3. The world: the Patchwork
 
 - One place, about 3,900 x 3,900 studs, up to 20 players, no loading screens. Nine lands of 1,300 x 1,300, stitched together with seams as thick as roads. Toon Meadows in the middle; Fluff Peaks north, Painted Forest east, Jelly Lagoon south, Plush Hills west; Moon north-east, Film City south-east, Clay Canyon south-west, Foil Fair north-west. All finished world kits move in.
+- **Every land has a shape one can draw from memory, and asks something else of the hands** (pages in `lands/`), so that the ninth land is as new as the first:
+
+| Land | Shape seen from above | The hands |
+|---|---|---|
+| Toon Meadows | a dog as long as a village, curled round a lake shaped like a paw | **change size:** four ways past him, one for each body |
+| Painted Forest | a painter's palette with a brush in the hole | **draw:** as paint you leave a line, and lines are roads and answers |
+| Jelly Lagoon | a ring with a face in it, a jellyfish looking up | **the beat:** who taps in time flies |
+| Clay Canyon | a snail shell that winds in to a potter's wheel | **think, then press:** everything keeps the dent |
+| Plush Hills | a very large rabbit under a quilt, playing hide-and-seek | **pull, and hold on:** everything has a cord, a zip, a loose thread |
+| Fluff Peaks | a bed with a cat asleep in the middle | **be gentle:** go on when all breathe out |
+| Film City | a face with a bowler hat | **the right moment:** everything comes round again, and you can take back five seconds |
+| The Moon | a crescent with a biscuit in its arm | **jump, and weigh:** where you stand counts as much as how big you are |
+| Foil Fair | a fair at night (page in work) | **steer:** a steady hand |
+
 - **Every land is four worlds in one place.** *Kitten:* grass jungle, burrows, mouse doors, crumbs as big as carts. *Horse:* paths, herds, races. *House:* roofs, gates to push, rivers to bridge. *Hill:* lakes to wade, clouds, other giants, the far view. Grow to look, shrink to go in. 9 x 4 = 36 floors, and there are 36 families: one is at home on each.
 - **The hills are monsters.** Three in every land, asleep under grass, as tall as 150 studs. Every 20 minutes one wakes somewhere, the whole server hears it and can come (section 8).
 - **Every prop is a toy.** Take the Big out of a mushroom house and it fits into your pocket. Take it home, put Big in, live in it. The land grows a new one after a minute. More than 600 finished props become tools, treasure and building pieces.
