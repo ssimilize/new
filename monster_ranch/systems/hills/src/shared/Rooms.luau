@@ -79,25 +79,12 @@ local Rooms: { [string]: Any } = {
 		soft = { "sketch/crumple", 1 },
 		things = {},
 	},
-	-- The laundry room of rain: every kind has its own tub, and the clouds hang on the line to dry.
+	-- Finished: where clouds are washed. Five grey lambs, a machine with a face, ropes, one sock (shared/Wash, client/Mizzle).
 	g_plush_1 = {
-		room = "hollow/room_wash",
-		wall = 0xA9C8F4,
-		path = 0xFFFBF4,
+		den = true,
 		light = 0xCFE4FF,
 		soft = { "hollow/tub", 1, { 0x8FC6FF, 0xFFB3D1, 0xFFE07A, 0xB9F29A, 0xD6B4FF } },
-		things = {
-			{ "plush/cloud", -25, 25, 14, 20, 0.5, "rain", "splash" },
-			{ "plush/cloud", 24, 27, 20, 80, 0.45, "rain", "petals" },
-			{ "plush/cloud", -30, 24, -18, 200, 0.45, "rain", "sparkle" },
-			{ "plush/cloud", 32, 25, -12, 300, 0.4, "rain", "feathers" },
-			{ "plush/sock", -12, 22, -38, 0, 0.5, "swing" },
-			{ "plush/sock", 0, 22, -41, 20, 0.6, "swing" },
-			{ "plush/sock", 13, 22, -38, -10, 0.5, "swing" },
-			{ "plush/mizzle_puddle", 6, 0, -22, 0, 1.2 },
-			{ "plush/mizzle_puddle", -8, 0, 24, 70, 1 },
-			{ "plush/duck", 8, 0.6, -20, 200, 0.5, "hop" },
-		},
+		things = {},
 	},
 	-- Her pantry: it smells of warm buns. Behind the last heap sit some who were thought lost.
 	g_plush_2 = {

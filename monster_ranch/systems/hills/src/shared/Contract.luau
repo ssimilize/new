@@ -14,9 +14,21 @@ return function(T, Content)
 			Enter = { args = T.none, rate = 1 },
 			-- As a kitten, beside one of the shy ones down there
 			Shy = { args = T.struct({ n = T.integer(1, 2) }), rate = 1 },
-			-- In Blot's Hollow a drawing of mine has got up; the last one comes out with me
+			-- What goes after me now and comes out with me: a drawing in Blot's Hollow, a clean cloud in Mizzle's
 			Draw = {
-				args = T.struct({ kind = T.key({ chick = true, bunny = true, whale = true, worm = true }) }),
+				args = T.struct({
+					kind = T.key({
+						chick = true,
+						bunny = true,
+						whale = true,
+						worm = true,
+						lamb1 = true,
+						lamb2 = true,
+						lamb3 = true,
+						lamb4 = true,
+						lamb5 = true,
+					}),
+				}),
 				rate = 1,
 			},
 		},

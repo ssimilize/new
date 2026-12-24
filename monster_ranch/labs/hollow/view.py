@@ -236,6 +236,40 @@ if __name__ == "__main__":
             e((0, 6, 20), (-4, 40, -6), 80),
             e((3, 7, 4), (-8, 2, -8), 60),
         ], 2, out)
+    elif what == "suds":
+        den, floor = data[".den"], data[".floor"]
+        s = Scene(data)
+        y = lambda x, z: floor.get(f"{round(x / 2) * 2} {round(z / 2) * 2}", 0)
+        for n in ("walls", "roof", "floor", "tongue", "ropes"):
+            s.put("suds/" + n)
+        s.put("hollow/door", (0, 0, 55), turn(180), 1.4)
+        s.put("suds/machine", (0, 0, -43))
+        s.put("suds/eyes", (0, 0, -43))
+        s.put("suds/drum", (0, 12.5, -43), turn(0, 0, 20))
+        s.put("suds/door", (-13, 12.5, -42.4), turn(-115))
+        s.put("suds/rainbow", (0, 0, -21))
+        P = den["PEGS"]
+        for i, n in ((0, 1), (1, 2), (3, 4), (4, 5)):
+            s.put(f"suds/lamb{n}", (P[i]["x"], P[i]["y"] - 4, P[i]["z"]), turn(-P[i]["x"]))
+        s.put("suds/sock", (P[5]["x"], P[5]["y"] - 3, P[5]["z"]), turn(0))
+        for i, l in enumerate(den["LAMBS"]):
+            if i in (0, 1, 4):
+                s.put("suds/grey", (l["x"], y(l["x"], l["z"]), l["z"]), turn(l["turn"]))
+        for name, x, z, a, k in den["Crumbs"]:
+            s.put(name, (x, y(x, z), z), turn(a), k)
+        for t in den["THROWS"]:
+            s.put("hollow/tub", (t["x"], 0.3, t["z"]), turn(t["turn"]))
+        s.put("suds/sock", (30, 3, 16), turn(-30))
+        lights = [((0, 32, 8), (1.25, 1.15, 1.1), 72), ((0, 20, -22), (1.0, 0.85, 0.7), 40), ((0, 8, 54), (0.8, 0.75, 0.6), 50)]
+        e = lambda *a: s.shot(*a, lights, (0.55, 0.52, 0.64))
+        paste([
+            e((0, 10, 48), (0, 13, -40), 74),
+            e((14, 6, 26), (-10, 8, -14), 74),
+            e((3, 8, -14), (0, 14, -43), 74),
+            e((0, 38, 20), (0, 0, -8), 80),
+            e((0, 5, 20), (4, 40, -14), 80),
+            e((-6, 5, 22), (-17, 4, 10), 50),
+        ], 2, out)
     elif what == "sketch":
         den = data[".den"]
         s = Scene(data)

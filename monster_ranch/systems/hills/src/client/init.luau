@@ -26,6 +26,7 @@ local Cave = require(script.Cave)
 local Chord = require(script.Chord)
 local Doodle = require(script.Doodle)
 local Gulp = require(script.Gulp)
+local Lamb = require(script.Lamb)
 local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
 local Pillar = require(script.Pillar)
 local Omen = require(script.Omen)
@@ -332,7 +333,7 @@ local function under(now: number)
 	end
 end
 
-local doodles: { [string]: any } = {} -- [u<id>]: what somebody has drawn in Blot's Hollow and brought out
+local doodles: { [string]: any } = {} -- [u<id>]: what somebody has brought out of a Hollow: a drawing of Blot's, a cloud of Mizzle's
 
 local function drawn(now: number, dt: number)
 	local all, Mount, Land = ctx.Store:Get("global.Hills.drawn") or {}, ctx:Get("Mount"), ctx:Get("Land")
@@ -349,7 +350,12 @@ local function drawn(now: number, dt: number)
 		local near = at and (at - eye).Magnitude < 260 and not (cave and cave.inside)
 		local one = doodles[id]
 		if near and not one then
-			one = Doodle.new(ctx, row.kind, CFrame.new(at + Vector3.new(4, 0, 4)), now)
+			one = (if Lamb.RAIN[row.kind] then Lamb else Doodle).new(
+				ctx,
+				row.kind,
+				CFrame.new(at + Vector3.new(4, 0, 4)),
+				now
+			)
 			doodles[id] = one
 		elseif not near and one then
 			one:Destroy()
@@ -430,7 +436,9 @@ local function step(dt: number)
 			beds[see.key]:Show(false)
 		end
 		if not pillar then
-			pillar, wanted = Pillar.new(workspace), nil
+			-- Until she has helped once it is gold for her, whoever it is.
+			local been = next(ctx.Store:Get("profile.Hills.helped") or {}) ~= nil
+			pillar, wanted = Pillar.new(workspace, if been then Config.ByKey[see.key].coat else nil), nil
 			if far > FAR and now - see.at < 3 and see.mood == "wake" then
 				ctx.Stage.Sound:Play("hill.gong", { at = beds[see.key].root.Position })
 			end

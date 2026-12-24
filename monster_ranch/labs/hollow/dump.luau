@@ -53,6 +53,8 @@ if den then
 		shelves = Den.shelves,
 		vents = Den.vents,
 		DUCKS = Den.DUCKS,
+		PEGS = Den.PEGS,
+		LAMBS = Den.LAMBS,
 		wide = Den.WELL and Den.wide(-Den.WELL.deep) or nil,
 	}
 	local floor = {}

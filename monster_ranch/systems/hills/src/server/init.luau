@@ -9,7 +9,7 @@
 	          hollow = false | { key, till }: the door in its flank is open; shut five seconds before the next one wakes
 	          waits = false | { key }: these have heard their chord and get up one after the other as soon as the place is free, before any gong
 	          free = unix: the first of them is up by then at the latest
-	          drawn = { [u<id>] = { kind, till } }: a drawing from Blot's Hollow goes after her, until she gets it wet
+	          drawn = { [u<id>] = { kind, till } }: a drawing from Blot's Hollow goes after her, until she gets it wet, or a cloud from Mizzle's
 	Session   hollow = false | key of the Hill she is under, shy = { [n] = true }: whom she has met there
 	Hears     nothing: it asks Mount and Big five times a second, and only while one is awake
 
@@ -312,7 +312,10 @@ local function runs(now: number)
 			one
 			and (
 				now >= one.till
-				or at and at.y < Land:Water(at.x, at.z) - 1 and not ctx:Session(player).hollow
+				or table.find(Sketch.KINDS, one.kind)
+					and at
+					and at.y < Land:Water(at.x, at.z) - 1
+					and not ctx:Session(player).hollow
 			)
 		then
 			drawn[id] = nil
@@ -743,9 +746,10 @@ function Hills.Init(context)
 
 	ctx.Net:Handle("Draw", function(player, args)
 		local row = Config.ByKey[ctx:Session(player).hollow]
-		if row and Hollow.DENS[row.key] == Sketch then
-			-- Only one can follow her: the one before it has found a picture to live in, for good (client/Blot).
-			if drew[player] then
+		local den = row and Hollow.DENS[row.key]
+		if den and den.KINDS and table.find(den.KINDS, args.kind) then
+			-- Only one can follow her: a drawing before it has found a picture to live in, for good (client/Blot); a cloud goes back to its peg.
+			if drew[player] and den == Sketch then
 				local save = ctx:Section(player)
 				local wall = "w" .. save.hung % 6 + 1
 				save.art[wall], save.hung = drew[player], save.hung + 1

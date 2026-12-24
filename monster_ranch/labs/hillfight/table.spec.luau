@@ -102,8 +102,8 @@ return function(t)
 				{ "three, after 15 fights, house", 3, 15, 2 },
 				{ "three, after 40 fights, hill", 3, 40, 3 },
 				{ "one, after 40 fights, hill", 1, 40, 3 },
-			{ "one, after 15 fights, house", 1, 15, 2 },
-			{ "one, after 40 fights, house", 1, 40, 2 },
+				{ "one, after 15 fights, house", 1, 15, 2 },
+				{ "one, after 40 fights, house", 1, 40, 2 },
 			}
 		do
 			for number, land in { "toon", "plush", "jelly" } do

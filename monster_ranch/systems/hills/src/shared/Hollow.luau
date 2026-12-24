@@ -17,11 +17,13 @@ local Bloom = require(script.Parent.Bloom)
 local Deep = require(script.Parent.Deep)
 local Den = require(script.Parent.Den)
 local Sketch = require(script.Parent.Sketch)
+local Wash = require(script.Parent.Wash)
 
 type Any = any
 
 local Hollow = {}
-local DENS: { [string]: Any } = { g_toon_1 = Den, g_toon_2 = Bloom, g_toon_3 = Sketch, g_jelly_1 = Deep } -- a floor of its own; WELL = a shaft down, EAR = one up, ROOF = a flat ceiling
+local DENS: { [string]: Any } =
+	{ g_toon_1 = Den, g_toon_2 = Bloom, g_toon_3 = Sketch, g_plush_1 = Wash, g_jelly_1 = Deep } -- a floor of its own; WELL = a shaft down, EAR = one up, ROOF = a flat ceiling
 
 local DEEP = 120 -- below the terrain, which goes 32 under its lowest point near by
 local WIDE = 54 -- where the wall is for feet
@@ -154,6 +156,12 @@ function Hollow.world(row: Any): Any
 				end
 				u, v = den.WELL.x + a / out * wide, den.WELL.z + b / out * wide
 				return row.x + u * c + v * s, row.z - u * s + v * c, "wall", out - wide
+			end
+			if den and den.push then -- something large that stands in it
+				local a, b, deep = den.push(u, v, r)
+				if deep > 0 and low < base + den.MACHINE.tall then
+					return row.x + a * c + b * s, row.z - a * s + b * c, "wall", deep
+				end
 			end
 			local far = math.sqrt(u * u + v * v)
 			-- The way out is a gap in the wall, a few steps deep.
