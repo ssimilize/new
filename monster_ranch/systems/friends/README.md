@@ -23,7 +23,9 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Message
 - A look this family has never worn in her book, won in a great weather, sews `rain1` to `rain8` at the patch of that land (`Story:Sew`); eggs,
   swaps and presents do not. Whoever made that weather gets a heart for it (`Clouds:Thank`).
 - A family or stuff this version does not know is laid aside (`lost`) and comes back when it is known again.
-- **The book** (`Screens/Book`): 36 families in nine stuffs, 324 patches; each family with the sentence it is known by and its hearts.
+- **The book** (`Screens/Book`): 36 families in nine stuffs, 324 patches; each family with the sentence it is known by and its hearts. Behind the
+  lands the nine tricks (saved by ring, `profile.Ring.tricks`; all nine: the page glows and a sock theatre comes home) and the weathers she made.
+- A friend that comes along at once because her hands are full says so on a label (`Join { tell }`).
 
 ## Decided here
 

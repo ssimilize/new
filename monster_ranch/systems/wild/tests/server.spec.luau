@@ -35,7 +35,7 @@ return function(t)
 		}
 		local h = t.TestKernel.new({
 			systems = { "big", "land", "friends", "wild" },
-			stubs = { Mount = Mount, Home = more and more.Home },
+			stubs = { Mount = Mount, Home = more and more.Home, Bag = more and more.Bag },
 			startTime = 1_800_000_720,
 		})
 		h:System("Big"):RegisterKind("x", {
@@ -124,6 +124,48 @@ return function(t)
 			h.adapters.setTime(h.adapters.Clock.Unix() + 86400)
 			h:Advance(65)
 			expect(check()).toBe(day + 1)
+		end)
+
+		it("brings a piece for the home when a guest is held for the first time in its week", function()
+			local got, room = {}, 1
+			local h, Wild, at = world({
+				Bag = {
+					Room = function()
+						return room
+					end,
+					Add = function(_, _, kind, id, n, why)
+						table.insert(got, { kind = kind, id = id, why = why })
+						return n
+					end,
+				},
+			}, Lands.FIRST)
+			local p = h:Join()
+			at[p] = { x = 0, z = 0, r = 0 }
+			local guest, other
+			for _, land in Lands.List do
+				for _, row in if Lands.open(land.id) then Wild:Near(land.x, land.z, 1500) else {} do
+					if row.guest and not guest then
+						guest = row
+					elseif not row.guest and not row.way and not other then
+						other = row
+					end
+				end
+			end
+			assert(guest and other, "nobody visits")
+			local function held(row)
+				h.kernel.Bus:Publish("Hold.Held", p, { key = row.key, line = row.line, right = true })
+			end
+			held(other)
+			room = 0
+			held(guest)
+			expect(#got).toBe(0) -- no room: it keeps it
+			room = 1
+			held(guest)
+			held(guest)
+			expect(#got).toBe(1)
+			local thing = t.Shared("Home", "Things").get(got[1].id)
+			expect(thing ~= nil).toBe(true)
+			expect({ got[1].kind, got[1].why, thing.world }).toEqual({ "thing", "guest", guest.land })
 		end)
 
 		it("lives only in the lands that are open", function()

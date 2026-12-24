@@ -8,5 +8,5 @@
 6. **First times:** eleven that nobody noticed (`friends/server/Firsts`), and a spec that no kind is left without a caller.
 7. **Bowl:** picture at phone size judged good, except that its button stood in front of the guest: it goes away now. After a crash the night counts.
 8. **Red:** bowl spec (the guest is turned while it curls up: mended, not run again). Hold's server spec counts old hearts (ring knows).
-9. **Next:** tricks page, weather tab, the weekly piece of a guest, Studio film with client ms and memory.
+9. **Book:** nine tricks and the weathers behind the lands; a weekly guest leaves a thing for the home. Next: laws of shadow and candy, Studio film with client ms and memory.
 10. **For others:** `Wild:Waits`, `Wild:Veil`, `Friends:Has/Worn/Order/Perch`, `Calendar.due/creeps`; ways end with `Wild:Give`.

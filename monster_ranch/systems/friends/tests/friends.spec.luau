@@ -273,6 +273,30 @@ return function(t)
 			expect(missing).toEqual({})
 		end)
 
+		it("brings a theatre home for all nine tricks, once", function()
+			local got = {}
+			local h = world({
+				Bag = {
+					Add = function(_, _, kind, id, n, why)
+						table.insert(got, { kind, id, n, why })
+						return n
+					end,
+				},
+			})
+			local p = h:Join()
+			local Stuffs = t.Content("Stuffs")
+			for i, stuff in Stuffs.List do
+				expect(#got).toBe(0)
+				h.kernel.Bus:Publish("Ring.Trick", p, { stuff = stuff.id })
+				expect(i <= 9).toBe(true)
+			end
+			expect(got).toEqual({ { "thing", Config.WISE, 1, "tricks" } })
+			expect(t.Content("Decor").ById[Config.WISE] ~= nil).toBe(true)
+			h.kernel.Bus:Publish("Ring.Trick", p, { stuff = "ink" })
+			h:Rejoin(p, 100)
+			expect(#got).toBe(1)
+		end)
+
 		it("remembers what one does by simply being out there", function()
 			local at = { x = 0, y = 0, z = 0 }
 			local sky, hour = "clear", 12

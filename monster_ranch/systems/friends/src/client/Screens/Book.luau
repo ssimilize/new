@@ -3,7 +3,8 @@
 	one of them is your friend, then felt; the hearts of the family; and nine little patches, one for each stuff you have it in.
 	A patch wears a band in the colour of every coat she has had it in there: with all ten it shimmers like a rainbow.
 	What it is known by stands beside it from the first day: that is how one finds it. The families of a land that is not open yet
-	are grey shadows, until a guest or an egg has brought one.
+	are grey shadows, until a guest or an egg has brought one. Behind the lands: the nine tricks of the nine stuffs (NUMBERS.md 20.9), which
+	glow when she knows them all, and the weathers she has made (Hud:Weather).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +17,9 @@ local Worlds = require(ReplicatedStorage.Content.Worlds)
 
 local WIDE, HIGH = 548, 304
 local LEAVE = 0.25
+local MORE = { "tricks", "weather" } -- the last two pages: what she knows, and what she has made
+local CARD = Vector2.new(173, 66) -- from one trick to the next
+local GOLD = Color3.fromRGB(255, 214, 92)
 local ALL = #Lines.List * #Stuffs.List
 
 -- The colours of a page: its stuff first, then each coat that is in it (bit 0 = the plain coat, then content/Coats).
@@ -41,7 +45,9 @@ return {
 		local UI = ctx.UI
 		local Make = UI.Make
 		local Kit = ctx:Get("Hud").Kit
+		local Hud = ctx:Get("Hud")
 		local Friends = ctx:Get("Friends")
+		local ring, clouds = ctx:Use("profile.Ring"), ctx:Use("profile.Clouds")
 		local land = Live.Value("toon")
 		local save = ctx:Use("profile.Friends")
 		local far: { [string]: string } = {}
@@ -166,8 +172,98 @@ return {
 			})
 		end
 
+		local function knows(stuff: string): boolean
+			return ((ring() or {}).tricks or {})[stuff] == true
+		end
+		local function wise(): boolean
+			for _, stuff in Stuffs.List do
+				if not knows(stuff.id) then
+					return false
+				end
+			end
+			return true
+		end
+
+		local extra = {
+			tricks = function(): any
+				local cards = {
+					Make("Frame", {
+						Name = "Glow",
+						Position = UDim2.fromOffset(-8, -8),
+						Size = UDim2.fromOffset(524, 206),
+						BackgroundColor3 = GOLD,
+						BackgroundTransparency = 0.45,
+						Visible = wise,
+						Children = { Make("UICorner", { CornerRadius = UDim.new(0, 18) }) },
+					}),
+				}
+				for i, stuff in Stuffs.List do
+					local card = Hud:TrickCard({
+						Stuff = stuff.id,
+						Known = function()
+							return knows(stuff.id)
+						end,
+					})
+					card.Position = UDim2.fromOffset((i - 1) % 3 * CARD.X, (i - 1) // 3 * CARD.Y)
+					card.ZIndex = 2
+					table.insert(cards, card)
+				end
+				return cards
+			end,
+			weather = function(): any
+				return {
+					Hud:Weather({
+						Made = function()
+							return (clouds() or {}).made or {}
+						end,
+						Thanks = function()
+							return (clouds() or {}).thanks or 0
+						end,
+					}),
+				}
+			end,
+		}
+		local face = {
+			tricks = function()
+				return Kit.Icon("question", {
+					Size = 30,
+					On = "page",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+				})
+			end,
+			weather = function()
+				return Kit.Cloud({
+					Size = 34,
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+				})
+			end,
+		}
+
 		local function page(): any
 			local tabs = {}
+			for index, id in MORE do
+				table.insert(
+					tabs,
+					Make("TextButton", {
+						Name = "Page_" .. id,
+						Text = "",
+						BackgroundTransparency = function()
+							return if land() == id then 0.8 else 1
+						end,
+						BackgroundColor3 = GOLD,
+						Position = UDim2.fromOffset((#Lands.List + index - 1) * 46, 0),
+						Size = UDim2.fromOffset(44, 44),
+						On = {
+							Activated = function()
+								land(id)
+							end,
+						},
+						Children = { Make("UICorner", { CornerRadius = UDim.new(0, 12) }), face[id]() },
+					})
+				)
+			end
 			for index, one in Lands.List do
 				local world = Worlds.ById[one.id]
 				table.insert(
@@ -211,7 +307,8 @@ return {
 			end
 			return Kit.Page({
 				Title = function()
-					return Worlds.ById[land()].name
+					local world = Worlds.ById[land()]
+					return if world then world.name elseif land() == "tricks" then "Tricks" else "Weather"
 				end,
 				Width = WIDE,
 				Height = HIGH,
@@ -228,6 +325,14 @@ return {
 						Children = {
 							function()
 								local here, list = land(), {}
+								if extra[here] then
+									return Make("Frame", {
+										Name = here,
+										BackgroundTransparency = 1,
+										Size = UDim2.fromScale(1, 1),
+										Children = extra[here](),
+									})
+								end
 								for _, line in Lines.List do
 									if line.world == here then
 										table.insert(list, family(#list + 1, line, Lands.open(here)))
@@ -249,7 +354,7 @@ return {
 						Name = "Lands",
 						BackgroundTransparency = 1,
 						Position = UDim2.fromOffset(-6, 196),
-						Size = UDim2.fromOffset(#Lands.List * 46, 44),
+						Size = UDim2.fromOffset((#Lands.List + #MORE) * 46, 44),
 						Children = tabs,
 					}),
 					Kit.Text({
@@ -263,8 +368,11 @@ return {
 							end
 							return { "%s of " .. ALL, n }
 						end,
-						Position = UDim2.fromOffset(418, 206),
-						Size = UDim2.fromOffset(92, 24),
+						Position = UDim2.fromOffset(340, -30),
+						Size = UDim2.fromOffset(100, 24),
+						Visible = function()
+							return extra[land()] == nil
+						end,
 					}),
 				},
 			})

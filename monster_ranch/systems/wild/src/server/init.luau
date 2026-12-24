@@ -6,6 +6,7 @@
 	          bowl = false | { lights, away, left }     what waits at the gate of her home (Bowl)
 	          rests = { [way] = seconds of play }       until then this way rests for her
 	          woke = { [line] = true }                  families whose blanket has come off for her (Blankets)
+	          brought = { week, lines = { [line] = true } }      which guests of this week have left their thing for the home (Gifts)
 	Session   blankets = { [line] = { x, z, r, knots } }  who still lies under one, and for how many days
 	Hears     Big.Sized
 
@@ -47,17 +48,26 @@ local Life = require(script.Life)
 local Glade = require(script.Glade)
 local LostBaby = require(script.LostBaby)
 local Blankets = require(script.Blankets)
+local Gifts = require(script.Gifts)
 local Bowl = require(script.Bowl)
 local Notice = require(script.Notice)
 
 local Wild = {
 	Name = "Wild",
 	Dependencies = { "Big", "Land", "Mount", "Friends" },
-	OptionalDependencies = { "Hold", "Home" },
+	OptionalDependencies = { "Bag", "Hold", "Home" },
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { marks = {}, rests = {}, bowl = false, gate = false, met = { day = 0, n = {} }, woke = {} }
+			return {
+				marks = {},
+				rests = {},
+				bowl = false,
+				gate = false,
+				met = { day = 0, n = {} },
+				woke = {},
+				brought = { week = 0, lines = {} },
+			}
 		end,
 	},
 }
@@ -373,7 +383,10 @@ function Wild:Give(player: any, way: string, who: any, size: number)
 	local row = { line = who.line, stuff = who.stuff, coat = coat, size = size, way = way, hearts = 9 }
 	if not (Hold and Hold:Offer(player, row)) then
 		Friends:Trust(player, who.line, 9)
-		Friends:Join(player, { line = who.line, stuff = who.stuff, coat = coat, way = way, start = size })
+		Friends:Join(
+			player,
+			{ line = who.line, stuff = who.stuff, coat = coat, way = way, start = size, tell = true }
+		)
 	end
 end
 
@@ -777,6 +790,7 @@ function Wild.Init(context)
 			life:Size(m, sized.size)
 		end
 	end)
+	Gifts.new({ ctx = ctx, Wild = Wild })
 	local Friends = ctx:GetSystem("Friends")
 	ctx.Net:Handle("Who", function(player, args)
 		local found = {}

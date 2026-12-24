@@ -13,7 +13,8 @@
 	Every player has Big Mama from the first minute. A new friend walks along at once while there is room in the team.
 
 	API
-	  Friends:Join(player, { line, stuff, coat?, way, start? }) -> id | nil
+	  Friends:Join(player, { line, stuff, coat?, way, start?, tell? }) -> id | nil
+	      tell = true: nothing else on her screen says so, a label does
 	      start = what it can hold from the first day: a wild one its size, a hatched one 0, Big Mama 3
 	  Friends:Get(player, id) -> row in monsters | nil          Friends:List(player) -> { id }
 	  Friends:Team(player) -> { id }                            one to three, the first is the lead        Friends:Lead(player) -> id
@@ -57,7 +58,7 @@ local Firsts = require(script.Firsts)
 local Friends = {
 	Name = "Friends",
 	Dependencies = { "Big" },
-	OptionalDependencies = { "Clouds", "Land", "Story", "Mount" },
+	OptionalDependencies = { "Bag", "Clouds", "Land", "Story", "Mount" },
 	Profile = {
 		Version = 2,
 		Migrate = function(old)
@@ -76,6 +77,7 @@ local Friends = {
 				wardrobe = {},
 				under = {},
 				lost = {},
+				wise = {},
 			}
 		end,
 	},
@@ -288,7 +290,7 @@ function Friends:Join(player: any, new: any): string?
 	end
 	ctx:Dirty(player)
 	if new.way ~= "mama" then
-		local row = { id = id, line = new.line, stuff = new.stuff, way = new.way }
+		local row = { id = id, line = new.line, stuff = new.stuff, way = new.way, tell = new.tell }
 		ctx.Bus:Publish("Joined", player, row)
 		ctx.Net:Fire(player, "Joined", row)
 		ctx:RequestSave(player)
@@ -764,6 +766,27 @@ local function dress(player: any, args: any): any
 	return { coat = monster.coat, hat = monster.hat }
 end
 
+-- All nine tricks known: the page glows, and a sock theatre to play them on comes home (NUMBERS.md 20.9). Without room for it: next time.
+local function wise(player: any, stuff: string?)
+	local mine, Bag = save(player), ctx:GetSystem("Bag")
+	if stuff then
+		mine.wise[stuff] = true
+		ctx:Dirty(player, "wise")
+	end
+	if mine.wise.paid or not Bag then
+		return
+	end
+	for _, row in Stuffs.List do
+		if not mine.wise[row.id] then
+			return
+		end
+	end
+	if Bag:Add(player, "thing", Config.WISE, 1, "tricks") > 0 then
+		mine.wise.paid = true
+		ctx:Dirty(player, "wise")
+	end
+end
+
 function Friends.Init(context)
 	ctx = context
 	Big = ctx:GetSystem("Big")
@@ -824,6 +847,10 @@ function Friends.Init(context)
 	ctx.Bus:Subscribe("Kernel.PlayerReady", function(player)
 		unfolded(player)
 		overnight(player)
+		wise(player)
+	end)
+	ctx.Bus:Subscribe("Ring.Trick", function(player, told)
+		wise(player, told.stuff)
 	end)
 	ctx:Every(60, function()
 		for _, player in ctx:Players() do

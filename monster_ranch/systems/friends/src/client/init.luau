@@ -282,6 +282,13 @@ function Friends.Init(context)
 	}
 	table.clear(packs)
 	Photos.Clear()
+	ctx.Net:On("Joined", function(new)
+		local Hud = ctx:Get("Hud")
+		if new.tell and Hud then
+			Hud:Toast({ Text = { "%s is with you now.", Lines.ById[new.line].name }, Icon = "heart" })
+			ctx.Stage.Sound:Play("heart")
+		end
+	end)
 	ctx.Net:On("Remembered", function(first)
 		Photos.Take(first.kind, first.id)
 	end)

@@ -30,7 +30,7 @@ return function(T, Content)
 			Whistle = { args = T.struct({ id = T.optional(T.id) }), rate = 2 },
 		},
 		Events = {
-			"Joined", -- { id, line, stuff, way }
+			"Joined", -- { id, line, stuff, way, tell }: tell = no hands and no egg show it, so a label does
 			"Remembered", -- { id, kind, holds, grew }: a picture for its album; grew = it can hold a bigger body now
 		},
 		Topics = {
