@@ -1,6 +1,6 @@
-# Eighth and ninth round: later starters in step, the Baron's problem played (24 Dec 2026)
+# Eighth to tenth round: later starters in step, the Baron's problem played (24 Dec 2026)
 
-`design/fathom/economy.json` holds NUMBERS 20 with the two rules of the ninth round (20.6 changes nothing) on the calendar of the release. Regular 2 x 26 min a day, casual 15 min, heavy 3 h. Runs of 50 to 62 days, heavy 26. Hours are hours *played*, d = the player's own days. Nobody has played any of this.
+`design/fathom/economy.json` holds NUMBERS 20 with the rules of the ninth and tenth round (20.6 changes nothing) on the calendar of the release. Regular 2 x 26 min a day, casual 15 min, heavy 3 h. Runs of 50 to 62 days, heavy 26. Hours are hours *played*, d = the player's own days. Nobody has played any of this.
 
 | | regular, release | casual, release | heavy, release | regular, d60 / d150 | casual, d60 / d150 |
 |---|---|---|---|---|---|
@@ -10,20 +10,26 @@
 | home step 5 | 4.4 h, d5 | 6.1 h, d24 | 6.0 h, d2 | 4.4 / 4.4 h, d5 | 6.0 / 6.0 h, d23 |
 | three empty days in a row | none | none | none | none / none | none / none |
 | dreams, h 8 to 12 (limit 35 %) | not open | **36 %** | not open | not open | 36 / 35 % |
-| third Hill | 4.1 h | 7.7 h, d30 | 3.5 h | 4.1 / 4.1 h | **not in 60 days** |
+| third Hill | 4.1 h | 7.7 h, d30 | 3.5 h | 4.1 / 4.1 h | d27 (d60 start) |
 | Small Cup opens | d56 | d56 | d56 | own day 8 | own day 8 |
 
-- All wishes are met but two: the casual later starter's third Hill, and dreams one point above the limit for the casual one. The column d150 and the regular later starters are from round eight.
+- All wishes are met but one: dreams are one point above the limit for the casual one. The column d150 and the regular later starters are from round eight.
 - From hour 25 to 35 dreams fill 44 / 42 % of the regular later starter's time. No limit was set for those hours.
 - Later starters have the Small Cup but hardly play it (one evening), so the Great Cup does not open for them in 50 days. The simulated player likes dreams better; whether people do, a run cannot say.
 
-## Ninth round: the dream's quarter heart, stones for stars (both in the file)
+## Ninth and tenth round: dreams sew, the press takes stars, the hem (all in the file)
 
-- **Quarter heart, at most eight a land together with golden friends: the casual later starter's third Hill stays open** (not in 60 days). Without a common limit it came on d27. A limit of ten together, or four and four, does not bring it either. **Smallest change that does, not in the file: eight for golden friends and four more for dreams** (d27), so fourteen hearts in a land instead of thirteen.
-- **Stones for stars (10 at 150, 10 at 300, 10 at 600 a day): the waits stay.** Heavy player: gaps over two hours to hour 72 go from six to four, two of them still old mouse holes (hours 39 to 42, 49 to 51). Stones give him nothing new to do in hours two and three.
-- He finishes the home on **d23**. "Later than d35" was not met before either: d27 without the press. Half the stones a day: d24; half and twice the price: d26. No price can make it later than without, so I turned nothing.
-- The stars do go: 25,000 in his purse at hour 47 instead of 90,000. After the home is finished they pile up again, 110,000 on d42.
-- **The press must leave the stars of the next step alone.** In the file the player presses only with what is over. A regular one who presses without looking has step 7 at 17.5 h instead of 12.1 and step 9 at 37.1 instead of 28.7.
+- **The first dream of a day sews a quarter heart, four a land, beside the eight of golden friends** (fourteen hearts one can sew). The casual later starter has the third Hill on **d27**. One limit of eight or ten for both, or four and four, left it open for 60 days.
+- **The press sells 30 stones a day** (10 at 150, 10 at 300, 10 at 600 stars), only while the purse holds the next step's whole price as well. Without that hand on the purse a regular player had step 7 at 17.5 h instead of 12.1.
+- **The hem** (from step 6, 500 stars a stitch, at most 40 a day, same rule as the press). The regular player loses nothing: every step at the same hour with and without it. He sews his first stitch only after the finished home (d50), 38 by d60.
+
+| Heavy player | d20 | d30 | d42 | d60 | d89 |
+|---|---|---|---|---|---|
+| stars in his purse | 13,800 | 5,300 | 9,600 | 9,800 | 5,500 |
+| stitches so far | 22 | 80 | 226 | 543 | 1,015 |
+
+- Before the hem he had 110,000 on d42. He sews 12 to 18 stitches a day, so the limit of 40 never holds him. His home is finished at 68.9 h, d22.
+- **His long gaps are not fewer.** With stones and hem there are six to hour 72, five of them 122 to 152 min against a limit of 120, one of 169. After d42 nearly every day has one: hours two and three bring him nothing new. Stones and stitches are something to spend on, not something new.
 
 ## The heavy player's six gaps (hour 24 to 72), before the press took stars
 

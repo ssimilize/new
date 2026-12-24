@@ -62,7 +62,9 @@
   "world": "9 if calendar < 0.5 else 3 + min(6, floor((day - 1 + late)/21))",
   "homestars": "300 if home < 1 else (900 if home < 2 else (2000 if home < 3 else (4000 if home < 4 else (7000 if home < 5 else (11000 if home < 6 else (16000 if home < 7 else (24000 if home < 8 else (36000))))))))",
   "looks": "n_look + n_first_gold",
-  "pressprice": "(150 if o_press < 10-0.02 else (300 if o_press < 20-0.02 else 600))"
+  "pressprice": "(150 if o_press < 10-0.02 else (300 if o_press < 20-0.02 else 600))",
+  "stepstars": "0 if home > 8.5 else homestars",
+  "hemfree": "min(40, floor(max(0, stars - stepstars)/500))"
  },
  "resources": {
   "stars": {
@@ -456,7 +458,19 @@
   "o_story": {
    "start": 0
   },
+  "u_dream": {
+   "start": 0
+  },
   "o_press": {
+   "start": 0
+  },
+  "o_hem": {
+   "start": 0
+  },
+  "stitches": {
+   "start": 0
+  },
+  "hemstars": {
    "start": 0
   }
  },
@@ -1180,9 +1194,8 @@
    "kind": "active",
    "seconds": "90*dreamfloors + 40",
    "yields": {
-    "hearts": "0.25*step(dreamused < 1)*step(landdone < open - 0.01)*step(u_look < 7.98)",
-    "lh": "0.25*step(dreamused < 1)*step(landdone < open - 0.01)*step(u_look < 7.98)",
-    "u_look": "step(dreamused < 1)*step(landdone < open - 0.01)*step(u_look < 7.98)",
+    "hearts": "0.25*step(dreamused < 1)*step(landdone < open - 0.01)*step(u_dream < 3.98)",
+    "lh": "0.25*step(dreamused < 1)*step(landdone < open - 0.01)*step(u_dream < 3.98)",
     "stars": "110*dreamfloors*step(dreamused*dreamfloors < depth + 3)",
     "dreamthing": 1,
     "things": 1,
@@ -1196,7 +1209,8 @@
     "weekdream": 1,
     "warm": "0 + 4*hasegg*step(dw_dream < 0.98)",
     "dw_dream": 1,
-    "dreamfl": "dreamfloors"
+    "dreamfl": "dreamfloors",
+    "u_dream": "step(dreamused < 1)*step(landdone < open - 0.01)*step(u_dream < 3.98)"
    },
    "requires": "dreams_open"
   },
@@ -1272,7 +1286,8 @@
     "lookused",
     "o_round",
     "o_story",
-    "o_press"
+    "o_press",
+    "o_hem"
    ]
   },
   {
@@ -1453,7 +1468,8 @@
     "u_game",
     "u_photo",
     "u_help",
-    "u_look"
+    "u_look",
+    "u_dream"
    ],
    "yields": {
     "landdone": 1,
@@ -1607,6 +1623,26 @@
    "yields": {
     "blocks": 5,
     "o_press": 5
+   }
+  },
+  {
+   "id": "sew_hem",
+   "system": "lands",
+   "label": "Sews stitches in her own colour into the hem of the next folded land",
+   "kind": "active",
+   "seconds": 60,
+   "cost": {
+    "stars": "500*hemfree"
+   },
+   "requires": "home >= 5",
+   "when": "o_hem < 0.5 and hemfree >= 1 and t - daystart >= 600",
+   "resets": [
+    "o_hem"
+   ],
+   "yields": {
+    "o_hem": 1,
+    "stitches": "hemfree",
+    "hemstars": "500*hemfree"
    }
   }
  ],
