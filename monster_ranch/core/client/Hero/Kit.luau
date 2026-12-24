@@ -387,8 +387,21 @@ function Kit:_flush()
 			end
 		end
 		Workspace:BulkMoveTo(self._parts, self._frames, Enum.BulkMoveMode.FireCFrameChanged)
+		self._parts, self._put = self._put or {}, self._parts
+		self._frames, self._where = self._where or {}, self._frames
 		table.clear(self._parts)
 		table.clear(self._frames)
+	end
+end
+
+-- Between two steps what is around her goes along with her (Hero:Along).
+function Kit:Along(by: CFrame)
+	local parts, frames = self._put, {}
+	if parts and #parts > 0 then
+		for i, frame in self._where do
+			frames[i] = by * frame
+		end
+		Workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 end
 

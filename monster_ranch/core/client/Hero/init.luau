@@ -605,6 +605,9 @@ function Hero:_solve(dt: number)
 	Workspace:BulkMoveTo(self.Parts, self._cframes, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
+-- What stands around her; a trail and a footstep stay where they are.
+local ROUND = { aura = true, awakening = true }
+
 -- Between two steps she goes along with what carries her, as she is: by = how that has moved since her last step.
 function Hero:Along(by: CFrame)
 	local frames = self._along
@@ -617,6 +620,11 @@ function Hero:Along(by: CFrame)
 	end
 	if #frames > 0 then
 		Workspace:BulkMoveTo(self.Parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+	for one in self._effects do
+		if ROUND[one.piece.slot] then
+			one.kit:Along(by)
+		end
 	end
 end
 

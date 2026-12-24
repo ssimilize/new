@@ -46,7 +46,7 @@ Newest last. A session that takes this lane over reads the tail first.
      NOT run yet: `client_one client_ride client_ringside client_wheel client_around client_crowd Wear`; they stand in `python tools/line.py hero --show`.
   10. Next: read those and mend; the rival of a duel (asked ring for `show:Rival()`, #1742); then Studio.
 - 2026-12-24T18:52:52Z doing: hero: stance, calls, stars and end of a fight by herself; wheel of eight feelings (needs place 'feel' in hud); weather and water reach her; specs and Studio films wait
-- 2026-12-24T19:45:00Z OPEN WORLD, second stretch, ten true lines (last commit before this: the frame of hers costs less):
+- 2026-12-24T19:39:00Z OPEN WORLD, second stretch, ten true lines (last commit before this: the frame of hers costs less):
   1. Since 18:55Z: she reaches for what the finger holds (`Big.Held`), only the one whose hand it was pulls (`Big:Giver`), light goes from hand to hand between friends (`give`),
      a deed can bring its own face, rain is four beats, `Hero:Hands()` gives the colours of her hands, `hero:Rides` seats the hero of a film.
   2. Two who meet wave to each other from the saddle, too. She answers the dog of Toon, a cloud that throws her back, stones and strings that have sung, a pile that laughs.
