@@ -1,4 +1,5 @@
--- Thirty different heroes around the player, as one meets them (own = false, detail "far"): what they weigh and what a frame of them costs.
+-- Thirty different heroes around the player, as one meets them (own = false; the nearest with their own pictures, the others as crowd, as
+-- systems/hero/src/client/Crowd deals them out): what they weigh and what a frame of them costs.
 -- Budget (design/wild/HERO.md): 8 MB for all of them. Lane hero.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -6,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local MANY = 30
+local NEAR = 5 -- Crowd.MOST
 local POSES = {
 	"stand",
 	"run",
@@ -84,7 +86,7 @@ return {
 				* CFrame.new(0, -3, -9 - ring * 7)
 			local hero = Hero.New({
 				look = Look.dress(Look.born(1000 + i * 37)),
-				detail = "far",
+				detail = if i > NEAR then "crowd" else "far",
 				parent = folder,
 				skip = { Players.LocalPlayer.Character },
 			})
