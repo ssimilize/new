@@ -62,6 +62,21 @@ task.spawn(function()
 		end,
 	})
 end)
+-- Blind seconds: the picture shows nothing (design/wild/CAMERA.md). Four looks a second, from the moment the scene begins.
+local blind = { seconds = 0, by = {}, at = {} }
+task.spawn(function()
+	local began = os.clock()
+	while true do
+		task.wait(0.25)
+		local found = call("blind")
+		if found and found[1] then
+			local name = tostring(found[2]) .. ": " .. found[1]
+			blind.seconds += 0.25
+			blind.by[name] = (blind.by[name] or 0) + 0.25
+			blind.at[name] = blind.at[name] or string.format("%.1f s", os.clock() - began)
+		end
+	end
+end)
 local till = os.clock() + seconds
 while os.clock() < till do
 	task.wait(1)
@@ -91,6 +106,7 @@ remote:FireServer(
 		long = call("long"),
 		critters = call("bodies"),
 		notes = notes,
+		blind = blind,
 		problems = Play.Problems(),
 		err = if worked then nil else why,
 	})

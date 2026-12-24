@@ -17,6 +17,7 @@
 	Critters.List() -> { critter }           Critters.Stats() -> { all, full, light, bones, writes, sizes,
 	                                         mb, bodies = memory of the workshop bodies here (computed), how many,
 	                                         coats, painted = the same for the pictures of coats }
+	Critters.Scene() -> { height, bodies }     for the guard of the camera
 	Critters.Floor(fn?)                      fn(x, z) -> studs or nil: the ground of the world, everybody who walks stays on it
 	Critters.Preload(line, form, stuff?)     fetches a body before it is needed
 	Critters.Ahead(coat, seconds? = 20)      a weather comes: the pictures of this coat are painted for every body in sight and for
@@ -99,6 +100,7 @@ local TIDY = 10 -- seconds between two looks at what nobody wears
 -- and use their far copy, and only so many are moved in one frame; whoever is large on the screen is always among them.
 local PUPPETS = { 4, 8, 14 }
 local LARGE = 260 -- pixels
+local POSING = 0.002 -- seconds a frame, then nobody new begins: only the two largest always do
 
 local clamp, max, min, sqrt = math.clamp, math.max, math.min, math.sqrt
 
@@ -431,7 +433,7 @@ function World:_crowded(list: { any }, limits: any): boolean
 		return false
 	end
 	table.sort(ridden, function(a, b)
-		return a.away < b.away
+		return a.range < b.range
 	end)
 	for i = #ridden, RIDERS + 1, -1 do
 		ridden[i] = nil
@@ -442,7 +444,7 @@ function World:_crowded(list: { any }, limits: any): boolean
 			continue
 		elseif role == "tail" then
 			critter.score = -1
-		elseif role == "close" or role == "hill" and critter.away < HILL or table.find(ridden, critter) then
+		elseif role == "close" or role == "hill" and critter.range < HILL or table.find(ridden, critter) then
 			critter.score *= 4
 			critter.named = true
 		else
@@ -539,7 +541,7 @@ function World:_rank()
 		local behind = away > size * 2 and to:Dot(look) < -size
 		local pixels = size * focal / max(1, away - size * 0.5)
 		critter.pixels = if behind then pixels * 0.05 else pixels
-		critter.away = away
+		critter.range = away
 		critter.score = if critter.portrait
 			then 1e9
 			elseif away > FAR * max(1, size / 3) then -1
@@ -558,6 +560,9 @@ function World:_rank()
 	end)
 	local fulls = if self.crowd then limits.named else limits.full
 	local lights = if self.crowd then limits.crowd else limits.light
+	for index, critter in list do
+		critter.first = index <= 2 and not critter.portrait
+	end
 	-- No room for one more full body: whoever wears a light one keeps it until somebody has gone.
 	local packed = self.meshes:Weight() + self.skins:Weight() > limits.mb
 	for _, critter in list do
@@ -681,6 +686,7 @@ function World:_step(dt: number)
 	local list = self.list
 	local left = PUPPETS[self.quality]
 	local all = #list
+	local till = os.clock() + POSING
 	self.turn = if all > 0 then (self.turn or 0) % all + 1 else 0
 	for n = all, 1, -1 do
 		-- Another one begins every frame, so that nobody always comes too late. (Whoever goes in the middle of this moves
@@ -694,7 +700,9 @@ function World:_step(dt: number)
 			critter.since += dt
 			local due = critter.now or critter.since >= critter.every
 			if due and critter.puppet and not critter.portrait and not critter.show then
-				if left <= 0 and critter.pixels < LARGE and not critter.fresh then
+				if critter.first then -- one of the two largest: always
+					left += 1
+				elseif os.clock() > till or left <= 0 and critter.pixels < LARGE and not critter.fresh then
 					due = false
 				end
 				left -= if due then 1 else 0
@@ -941,6 +949,36 @@ function Critters.Thump(position: Vector3, power: number)
 	if world then
 		world:Thump(position, power)
 	end
+end
+
+-- What the guard of the camera asks (Stage/Guard): the ground, and every body that is not the player's own as a ball.
+local scene: any = { bodies = nil, height = nil }
+local balls: { any } = {}
+scene.bodies = function()
+	return balls
+end
+function Critters.Scene(): any
+	if not world or not world.floor then
+		return nil
+	end
+	scene.height = world.floor
+	local count = 0
+	for _, critter in world.list do
+		if not critter.own and critter.level ~= "off" and critter.height > 1.5 then
+			count += 1
+			local ball = balls[count]
+			if not ball then
+				ball = {}
+				balls[count] = ball
+			end
+			ball.at = critter.place.Position + Vector3.new(0, critter.height * 0.45, 0)
+			ball.r, ball.who = critter.height * 0.36, critter
+		end
+	end
+	for i = #balls, count + 1, -1 do
+		balls[i] = nil
+	end
+	return scene
 end
 
 function Critters.List()

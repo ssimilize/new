@@ -55,6 +55,11 @@ function commands.skip(kernel)
 	return film ~= nil
 end
 
+-- Does the picture show nothing (Stage/Guard)? -> { reason, whose picture }
+function commands.blind(kernel)
+	return table.pack(kernel.Core.Stage.Camera:Blind())
+end
+
 function commands.long(kernel)
 	return kernel.Steps:Long()
 end

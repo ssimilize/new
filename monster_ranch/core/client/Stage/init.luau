@@ -38,6 +38,7 @@ local Live = require(game:GetService("ReplicatedStorage").Packages.Live)
 
 local Cover = require(script.Parent.Cover)
 
+local Release = require(game:GetService("ReplicatedStorage").Content.Release)
 local Audio = require(script.Audio)
 local Band = require(script.Band)
 local Beat = require(script.Beat)
@@ -275,7 +276,12 @@ function Stage.Attach(kernel: any)
 	Stage.Light = light
 
 	Stage.Time = time.Speed
-	Stage.Camera = Camera.new(steps, time.Speed, prefs)
+	Stage.Camera = Camera.new(steps, time.Speed, prefs, function()
+		if Release.Set == "sky" or not kernel.Core.Critters then
+			return nil
+		end
+		return kernel.Core.Critters.Scene()
+	end)
 	Stage.Beat = function()
 		return beat:Now()
 	end

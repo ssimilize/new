@@ -51,7 +51,7 @@ return function(t)
 				local c, Critters, g = client(prefs)
 				local world = Critters.World
 				world.limits = {
-					{ full = 9, light = 14, crowd = 60, mb = 500, keep = 4, idle = 20 },
+					{ full = 9, light = 14, crowd = 60, named = 8, mb = 500, keep = 4, idle = 20 },
 					{ full = 9, light = 60, mb = 500, keep = 4, idle = 20 },
 					{ full = 9, light = 60, mb = 500, keep = 4, idle = 20 },
 				}
@@ -89,7 +89,7 @@ return function(t)
 								index,
 								one.level,
 								one.pixels,
-								one.away
+								one.range
 							)
 						)
 					end

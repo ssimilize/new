@@ -3,7 +3,11 @@
 
 		local handle = camera:Take({
 			name = "Flight", priority = 10, blend = 0.6,
-			step = function(dt) return cframe, fov, focus end,
+			step = function(dt) return cframe, fov, focus, size, who end,
+			subject = part | Vector3 | function() return position, size, who end,      who the picture is about
+			through = function(thing) return true end,  this solid thing is seen through just now, so it is in nobody's way
+			film = true,                                a written shot: the guard sets it right at once, not softly
+			horizon = true | function() return bool end, the eye stays above her head, the sky line free over it (on a hill)
 		})
 		handle:Release(0.8)      gives it back, blending over 0.8 seconds
 		handle.Filming()         Live: is it this one that films?
@@ -11,6 +15,12 @@
 		step      runs every frame in stage time (0 while the picture is held), also while a higher one films.
 		          It films what stands where in this frame, so move your things first: add your OnStep before you Take
 		focus     what must stay in sight (Vector3). The camera then slides in front of a wall between them
+
+		size      how tall she is whom it follows, who = her critter: the guard keeps the eye out of her fur
+		camera:Solids(fn)        who knows the solid things: fn(from, way, far, fat, fn(thing, distance, broad)); nil = nobody
+		camera:Blind() -> reason | nil, name          does the picture show nothing right now, and whose picture is it
+		In the open world Guard.luau has the last word over every picture: never under the ground, never inside a thing or a
+		body, the subject in sight. Say your `subject`; without one it only keeps the eye out of ground and fur.
 
 		camera:Shake(strength, where?)   0..1: trauma. Adds up, fades, stays bounded; with `where` weaker by distance
 		camera:Kick({ fov = 26, roll = 6, push = 2 })   degrees, degrees, studs towards the picture; springs back
@@ -35,6 +45,7 @@ local Ease = require(Packages.Ease)
 local Live = require(Packages.Live)
 local Spring = require(Packages.Spring)
 
+local Guard = require(script.Parent.Guard)
 local Where = require(script.Parent.Where)
 
 local FOV = 70
@@ -97,11 +108,16 @@ function Camera.look(from: Vector3, at: Vector3, yaw: number?): CFrame
 	return CFrame.new(from) * CFrame.fromOrientation(tilt, heading, 0)
 end
 
-function Camera.new(steps: any, speed: () -> number, prefs: any)
+-- scene() -> what Guard asks, or nil where nobody has to watch
+function Camera.new(steps: any, speed: () -> number, prefs: any, scene: (() -> any)?)
 	return setmetatable({
 		_steps = steps,
 		_speed = speed,
 		_prefs = prefs,
+		_scene = scene,
+		_solids = nil :: any,
+		_guard = {} :: any,
+		_shot = {} :: any,
 		_takes = {}, -- highest first
 		_order = 0,
 		_blend = nil :: any,
@@ -167,7 +183,58 @@ function Camera:_cut(seconds: number)
 		self._blend = { length = seconds, time = 0, from = self._pose, speed = speed, frame = 0 }
 	else
 		self._blend = nil
+		self._guard = {} -- a cut: right from the first picture on
 	end
+end
+
+function Camera:Solids(fn: any?)
+	self._solids = fn
+end
+
+function Camera:_asks(): any
+	local scene = self._scene and self._scene()
+	if scene then
+		scene.cast = self._solids
+	end
+	return scene
+end
+
+-- The last word (Guard.luau).
+function Camera:_guarded(
+	top: any,
+	clean: CFrame,
+	fov: number,
+	dt: number,
+	focus: Vector3?,
+	size: number?,
+	who: any
+): CFrame
+	local shot = self._shot
+	shot.name, shot.film, shot.subject, shot.size, shot.who = top.name, top.film, focus, size, who
+	local subject = top.subject
+	if type(subject) == "function" then
+		shot.subject, shot.size, shot.who = subject()
+	elseif typeof(subject) == "Vector3" then
+		shot.subject = subject
+	elseif subject then
+		shot.subject, shot.size = subject.Position, subject.Size.Y
+	end
+	-- Things only for who says its subject: a camera that gives nothing but a focus finds its own way round them.
+	shot.things, shot.through = subject ~= nil, top.through
+	shot.horizon = if type(top.horizon) == "function" then top.horizon() else top.horizon
+	local scene = self:_asks()
+	return if scene then Guard.step(self._guard, scene, shot, clean, fov, dt) else clean
+end
+
+function Camera:Blind(): (string?, string?)
+	local top, scene = self:_top(), self:_asks()
+	if not top or not scene then
+		return nil, nil
+	end
+	local camera = workspace.CurrentCamera
+	local view = camera.ViewportSize
+	return Guard.blind(scene, self._shot, camera.CFrame, camera.FieldOfView, view.X / math.max(view.Y, 1)),
+		top.name
 end
 
 function Camera:_top(): any
@@ -183,6 +250,10 @@ function Camera:Take(options: any): any
 		priority = options.priority or 0,
 		order = self._order,
 		step = options.step,
+		subject = options.subject,
+		through = options.through,
+		horizon = options.horizon,
+		film = if options.film ~= nil then options.film else (options.priority or 0) >= 40,
 		Filming = Live.Value(false),
 	}
 	if not self._normal then
@@ -385,14 +456,14 @@ function Camera:_step(real: number)
 		return self:_onNormal(camera, dt)
 	end
 
-	local cframe, fov, focus
+	local cframe, fov, focus, size, who
 	for _, take in table.clone(self._takes) do
-		local ok, a, b, c = xpcall(take.step, debug.traceback, dt)
+		local ok, a, b, c, d, e = xpcall(take.step, debug.traceback, dt)
 		if not ok then
 			error(string.format("camera %s: %s", take.name, tostring(a)), 0)
 		end
 		if take == top then
-			cframe, fov, focus = a, b, c
+			cframe, fov, focus, size, who = a, b, c, d, e
 		end
 	end
 	if top.home then
@@ -426,6 +497,9 @@ function Camera:_step(real: number)
 		clean = clean.Rotation + self:_clear(pose, focus, dt)
 	else
 		self._pull = 1
+	end
+	if not top.home and cframe then
+		clean = self:_guarded(top, clean, pose.fov, dt, focus, size, who)
 	end
 	if done then
 		self._home, self._normal, self._pose, self._before, self._blend = nil, nil, nil, nil, nil
