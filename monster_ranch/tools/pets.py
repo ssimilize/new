@@ -412,6 +412,8 @@ def marks(rig, d, q):
     names = [b["name"] for b in rig["bones"]]
     at = {b["name"]: np.array(b["at"], float) for b in rig["bones"]}
     of = np.array(names)[main_bone(d, "body")]
+    if "hair" in rig["parts"] and not (np.isin(of, ["spine", "chest", "hips"]) & (np.abs(q[:, 0]) < 0.06)).any():  # all in fur: its back and its neck are hair
+        q, of = np.concatenate([q, d["hair_P"] @ TO.T]), np.concatenate([of, np.array(names)[main_bone(d, "hair")]])
     head = at["head"]
     top = q[(np.abs(q[:, 0]) < 0.05) & np.isin(of, ["head", "crown", "domeL", "domeR"])]
     crown = top[top[:, 1].argmax()]
@@ -554,11 +556,16 @@ def far_of(rig, d):
 
 
 def pack_form(job):
+    """One copy of a form. A workshop that made its own far copy (rig/<form>_far.npz, fur: thinning tears it) is believed; every other line is thinned here."""
     name, far = job
     rig, d = rig_of(name)
     rig, d = panes(rig, d, 160 if far else 700)
     if far:
         rig, d = far_of(rig, d)
+        own = lines.rig(name.replace("_light", "_far")) + ".npz"
+        if name.endswith("_light") and os.path.exists(own):
+            with np.load(own) as z:
+                d.update({k: z[k] for k in z.files})
     else:
         d = fit(name, rig, d)
     raw = b"".join([bytes([len(rig["parts"])]), *(pack_part(d, p, MOST[far]) for p in rig["parts"])])
