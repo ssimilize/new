@@ -406,11 +406,12 @@ Cheat: 60 stars each flight: a flight takes 8 s at least and pays what hung ther
 Depends on home, big, bag. Reads its own `shared/Verbs` (one row for each piece: verb, hears, says, reach) and `Home.Stack`. Page: `home/BUILDING.md` 3, 4, 7.
 ```
 Actions  Tickle { site, slot } 1        anybody, also when the owner is away
-Events   Chain { site, slot, rev, at }  every phone plays the same row from its own list
-Topics   Ran { owner, by, kinds, links, hill = boolean }
+Events   Chain { site, slot, user, by, rev, at }  every phone plays the same row from its own list
+Topics   Ran { owner, by, kinds, links, hill = boolean, laugh, seconds }
 P  best = { slot, kinds = { recipe } }, played = { [recipe] = true }      flags over the gate; 15 stars for each kind once
-Shared   Chain.run(pieces, start) -> { { slot, at, verb, to } }    pure, the same on server and phone; Verbs.of(recipe) -> { verb, act, hears, says }
-Client   Laugh(user, seconds)           the one underneath laughs: every body hops, every bell rings (home, walk)
+Shared   Chain.run(pieces, start) -> { { slot, at, verb, to } }    pure, the same on server and phone; Verbs.of(recipe) -> { verb, verbs, act, hears, says }
+         Chain.sum(pieces, links) -> { seconds, links, kinds, hill, laugh }     Verbs.FAMILIES = the twelve acts of a night, and plain
+Client   Playing(user) -> boolean     Laugh(user, seconds)           the one underneath laughs: every body hops, every bell rings (home, walk)
 ```
 Nothing is simulated: a fall is a hinge. One law: a thing topples what is at most four times as high as itself, towers add up. One chain at a time on a home, 5 s of
 rest, none while the hammer is out. Two seconds later all stand up again. Budget 0.5 MB, 24 things in motion near you.
@@ -454,6 +455,18 @@ G  streets = { u1 = { [who] = slot } }, wishes = { u1 = { { wish, slot, size, ti
 ```
 Shop goods are looks, toys, treats and jokes; what is on the shelf depends on how large the house is tonight. Streets are worked out, never saved. Budget 1 MB, 500 instances.
 
+### hero_studio: who I am, and where clothes come from
+Depends on nothing; asks bag, mount, story, friends, home, hud when they are there. Without `Bag` it is the old game's (parcels, hearts). Page: `HERO.md` 4, 5.
+```
+Actions  Save { outfit, code } Wear { outfit } Buy { path } Wish { path } Move { path }
+Hears    Story.Heart, Hills.Over, Friends.Joined, Dreams.Began, Dreams.Woke
+G  looks = { [u<id>] = code }                     what everybody wears; nobody's name is in it
+Server   Earn(player, source) -> new?             "wonder/toon": the next piece one lacks from there      Give(player, path, why) -> new?   Has  Code
+Client   Look(userId?) for Hero.New               New() -> has never chosen     First(done?)     Open(page?)     Tailor(land): the fitting
+Table    content/Wardrobe: every piece has exactly one source, nothing is chance; the spec `wardrobe` names a piece without one
+```
+Buying: the tailor of a land (he sews only there, for its stuff), the shop (stars). Gulp stands at home at `Home.Config.GULP`.
+
 ### hud: the edge of the screen (client only)
 Depends on nothing; everything else asks for it with `ctx:Get("Hud")` in `Start` and lives without it.
 ```
@@ -485,7 +498,7 @@ the hero 8 while playing: 37. The rest of the wardrobe (12 more) may load only w
 | `world_*` kits | their lanes | land only asks for recipes by name |
 
 **Two games in one tree:** `content/Release.luau`, `Set = "sky"` (old) or `"wild"` (new). In "wild" these old systems run on: `bodies things settings hero hero_*
-world_*` (not `hero_studio`). `decor toys band postcards season shop starbirth hero_studio` need `Pets`/`Worlds`: each is moved later by one session.
+world_*`, `hero_studio` too. `decor toys band postcards season shop starbirth` need `Pets`/`Worlds`: each is moved later by one session.
 
 **Changes wanted in `core` (lead, before the first play in Studio, nobody waits for them in tests):** (a) `ctx.Net:Stream(player, event, buffer)` on an
 `UnreliableRemoteEvent`, for `Wild.Herd` (until then `Fire`); (b) Layout: the new place without the flat `Ground`, with streaming on, 20 players; (c) `Critters.New{ stuff = }`:

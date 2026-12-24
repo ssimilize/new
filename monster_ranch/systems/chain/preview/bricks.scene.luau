@@ -1,4 +1,4 @@
--- Four bricks from kitten to hill on a bare yard, touched once; then a row of thirty round a curve, seen from the side.
+-- Four bricks from kitten to hill on a bare yard, touched once; then a row of fifteen round a curve, seen from the side.
 -- python tools/shot.py chain/bricks --size 568x320 --scale 1 --strip 6
 return function(s)
 	local replicated = game:GetService("ReplicatedStorage")
@@ -49,8 +49,8 @@ return function(s)
 		for index, x in { -34, -32, -26, -6 } do
 			slots[index] = put(x, 0, index - 1, 2)
 		end
-		for index = 1, 24 do
-			local a = index / 24 * math.pi * 1.5
+		for index = 1, 15 do
+			local a = index / 15 * math.pi * 1.6
 			slots[4 + index] = put(
 				math.round(math.cos(a) * 14) - 20,
 				math.round(math.sin(a) * 14) + 34,
