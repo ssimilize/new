@@ -54,8 +54,8 @@ return function(t)
 						return c.globals.Instance.new("TextButton")
 					end,
 				},
-				Put = function(_, id, build)
-					b.at, b.buttons = id, {}
+				Put = function(_, id, build, how)
+					b.at, b.buttons, b.back = id, {}, how.Back
 					build()
 					return function()
 						b.at = nil
@@ -113,6 +113,10 @@ return function(t)
 			b.buttons.Feel_dance.Do()
 			expect(b.felt).toEqual({ "dance" })
 			expect(b.at).toBe(nil)
+			-- Hud's way back (Backspace, B) closes it without a choice.
+			b.wheel:Toggle(true)
+			b.back()
+			expect({ b.wheel.Open, b.at or "gone", #b.felt }).toEqual({ false, "gone", 1 })
 			b.now = "dance"
 			b.wheel:Toggle(true)
 			expect(b.buttons.Feel_dance.Tone).toBe("main")

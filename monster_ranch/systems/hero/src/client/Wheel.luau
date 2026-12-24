@@ -120,13 +120,13 @@ function Wheel:Toggle(on: boolean?)
 	local ctx = self.ctx
 	if open then
 		self.clock(0)
-		local fine, off = pcall(ctx:Get("Hud").Put, ctx:Get("Hud"), PLACE, function()
+		self.off = ctx:Get("Hud"):Put(PLACE, function()
 			return self:_build()
-		end)
-		if not fine then
-			return -- hud has no place for it
-		end
-		self.off = off
+		end, {
+			Back = function()
+				self:Toggle(false)
+			end,
+		})
 	elseif self.off then
 		local at = GuiService.SelectedObject
 		if at and self.root and at:IsDescendantOf(self.root) then
