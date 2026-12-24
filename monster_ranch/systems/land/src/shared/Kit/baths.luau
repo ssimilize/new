@@ -504,7 +504,7 @@ return {
 				heaps:Add(Shape.ball(Vector3.new(2.5, size, 2.3), 4):Paint(PASTEL[i % 4 + 1]), x, 0.55, z)
 			end)
 			local pieces =
-				Craft.fluff(heaps, { unit = 7, puffs = 60, locks = 40, length = 1.6, width = 1.0, seed = 3 })
+				Craft.fluff(heaps, { unit = 7, puffs = 54, locks = 34, length = 1.6, width = 1.0, seed = 3 })
 			-- Two needles and their ball.
 			local things = Shape.new()
 			for i, turn in { 0.5, -0.5 } do
