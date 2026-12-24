@@ -1,15 +1,16 @@
 # Lane start: the first evening of the open world
 
-**The bot, 24 Dec 2026, 15:18Z: 0 of 17 steps reached.** That was before friends, mount, tasks and hills were committed; the next run has waited for memory since 16:05Z.
+**The bot, 24 Dec 2026, 18:56Z: 17 of 17 steps reached**, fresh save, one go, on the real servers, 10 s of real time (`lune run scripts/evening`, table:
+`previews/reports/evening.md`). Three players side by side: 17 of 17. With a minute of nonsense before every step: 16 of 17 (the door of the Hollow had shut, as it should).
 
-- Proven on a phone (specs green, 16:49Z): the first minute with idle hands, with steering hands and skipped; horse tap, bridge, written fight, the big one comes along;
-  underpants and mill; hearts that bloom on the dog. The film never takes the hands for more than six seconds.
-- Written, specs still in the queue: lake and opening eye (one line of the spec was old), the cloud flock of Fluff, footprints two to five
-  (Jelly's pond dances, Plush hides under a quilt, Foil has itself measured, Clay looks at itself). `names.spec` checks every name the client uses.
-- Seen in pictures: Baron Most and his vacuum (good; their squint is mended, not seen again). The ride: new pictures queued, camera and flight are mended.
-- Triangles: all recipes within their limits, 48,587 of 60,000 for Toon, a few thousand in the others.
-- Nobody else draws `toon/bridge`, the mill, the washing: the recipe is there, land puts it at (-10, 352), turned by 90 degrees.
-- Waits for other lanes: Jelly's story (a dry bay needs local water in land and mount).
+- Three numbers of the diary: kitten 71 % of the time (too much, half of it is waiting for the eye at home), 18 different activities in the first ten minutes and
+  2 in the second, longest stretch without anything new 9:27. The bot knows everything and is through in 10:30; the pace of a person is not in it yet.
+- Found by it: after the honest scales she stands 83 s without a light of her own (`Big:Forget` keeps lent lights away; asked body, #1738).
+- Minute one: rebuilt to the lead's notes and committed; strip of 18:41Z looked at. Being mended: the kitten's face to the lens, the first picture (her face larger, he on
+  her brow, the open eye), drops of light, "a hill again", the lake from the side.
+- Red until 18:41Z, mended, not run again: the film's frames and ladder, first minutes and red thread on a phone (all four stopped at one leftover line in `Hop`).
+- The first evening has a clock of its own (morning, golden, night): rule green; the screen follows as soon as land reads `Story:Hour()` (#1696).
+- Never seen in the game's pictures yet: hearts of Plush and Jelly, the bay of Jelly, footprints. Specs of phone_bay, phone_hearts, film_cover wait in the queue.
 
 # The seesaw game, 23 Dec 2026 (old lane start, kept as it was)
 

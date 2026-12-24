@@ -10,11 +10,16 @@
 	bot:Heard(topic) -> { detail }        what the servers told each other about this player since the step began
 	bot:Help(what, fn)                    gives what an earlier step should have brought; the report says so
 	bot:Doing(what)                       for the diary (scripts/evening/Diary): what she does now; Walk and the ring say it themselves
-	bot:Fight(fight)                      answers beat after beat until it is over -> won
+	bot:Fight()                           answers beat after beat until it is over -> won
+	bot:Toward(x, z) -> studs left        one fifth of a second of the way; for what runs away
+	bot:Hill(row, most)                   plays a Hill as somebody who knows it: true when it is over, or what it did last
+
+	No step may take longer than LONG seconds of real time: then it says where it hangs and what it did last, and the next one goes on.
 ]]
 
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
+local stdio = require("@lune/stdio")
 local Layout = require("../lib/layout")
 local Diary = require("./Diary")
 
@@ -53,6 +58,7 @@ end
 -- What a step left behind: the store of the servers, the clock, the diary, and the rows of the table so far. The next step can begin
 -- from it, as if she had left the game after this one and come back at once: she stands where everybody arrives.
 local SAVES = "build/evening"
+local LONG = 90
 
 local function kept(options: any, id: string): string
 	return string.format(
@@ -85,8 +91,10 @@ end
 
 function Bot.new(t, options)
 	local from = options.after and serde.decode("json", fs.readFile(kept(options, options.after)))
-	local self =
-		setmetatable({ t = t, helped = {}, heard = {}, failed = {}, diary = Diary.new() }, Bot) :: any
+	local self = setmetatable(
+		{ t = t, helped = {}, heard = {}, failed = {}, last = {}, diary = Diary.new() },
+		Bot
+	) :: any
 	local Release = t.Loader.get("Content.Release")
 	Release.choose("wild")
 	local ids = {}
@@ -105,6 +113,9 @@ function Bot.new(t, options)
 	if from then
 		for _, one in from.store do
 			one.lock = nil -- the server that held it is gone
+			if type(one.data) == "table" and one.data._meta then
+				one.data._meta.playSeconds = from.unix - from.start -- as if she had left properly
+			end
 		end
 		adapters.store = from.store
 		self.diary, self.rows = Diary.from(from.diary), from.rows
@@ -202,8 +213,29 @@ function Bot:Help(what: string, fn: () -> any)
 	end
 end
 
+function Bot:Unix(): number
+	return self.h.adapters.Clock.Unix()
+end
+
 function Bot:Now(): number
 	return self.h.adapters.Clock.Unix() - self.start
+end
+
+-- A step that goes round and round costs a processor and says nothing: after LONG seconds it ends here.
+function Bot:_long()
+	if self.since and os.clock() - self.since > LONG then
+		self.since = nil
+		self:Stuck(
+			self.asked or "?",
+			string.format(
+				"does not end: %d s of real time, %d s played; last: %s; at %s",
+				LONG,
+				self:Now() - self.from,
+				table.concat(self.last, ", "),
+				short((string.gsub(debug.traceback(nil, 3), "%s*\n%s*", " < ")), 300)
+			)
+		)
+	end
 end
 
 function Bot:Wait(seconds: number, done: (() -> boolean)?): boolean
@@ -213,6 +245,7 @@ function Bot:Wait(seconds: number, done: (() -> boolean)?): boolean
 		if done and done() then
 			return true
 		end
+		self:_long()
 		self.h:Advance(math.min(0.25, till - self:Now()))
 		self:_write()
 	end
@@ -220,6 +253,14 @@ function Bot:Wait(seconds: number, done: (() -> boolean)?): boolean
 end
 
 function Bot:Try(action: string, args: any?): (boolean, any)
+	self:_long()
+	self.asked = string.lower((string.match(action, "^%w+")) :: string)
+	if self.last[#self.last] ~= action then
+		table.insert(self.last, action)
+		if #self.last > 10 then
+			table.remove(self.last, 1)
+		end
+	end
 	for _ = 1, 4 do
 		local answer = self.h:Invoke(self.player, action, args)
 		if answer.ok then
@@ -277,6 +318,11 @@ function Bot:At(): any
 	)
 end
 
+function Bot:Place(): string
+	local at = self:At()
+	return string.format("%.0f %.0f %.0f", at.x, at.y, at.z)
+end
+
 -- What pulls within so many studs of where the player stands now (systems/story, shared/Pull): three is good.
 function Bot:Sight(reach: number): { any }?
 	local fine, list = pcall(function()
@@ -313,9 +359,33 @@ function Bot:Far(x: number, z: number): number
 	return math.sqrt((at.x - x) ^ 2 + (at.z - z) ^ 2)
 end
 
+-- The ground under her next step; in a mouse hole or a Hollow she stays down there.
+function Bot:_ground(x: number, z: number, now: number): number
+	local y = self:Sys("Land"):Height(x, z)
+	return if now < y - 60 then now else y
+end
+
+function Bot:Toward(x: number, z: number): number
+	local at, far = self:At(), self:Far(x, z)
+	if far < 0.5 then
+		self:Wait(0.2)
+		return far
+	end
+	local step = math.min(far, self.Big.SIZES[self:Size() + 1].speed * 0.2)
+	local nx, nz = at.x + (x - at.x) / far * step, at.z + (z - at.z) / far * step
+	self:Try("Mount.Walk", {
+		x = nx,
+		y = self:_ground(nx, nz, at.y),
+		z = nz,
+		r = math.atan2(x - at.x, z - at.z),
+	})
+	self:Wait(0.2)
+	return self:Far(x, z)
+end
+
 -- till() = true ends the way before she is there.
 function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
-	local Land, tries = self:Sys("Land"), 0
+	local tries = 0
 	local goal = near or 6
 	while self:Far(x, z) > goal and not (till and till()) do
 		local at, far = self:At(), self:Far(x, z)
@@ -323,7 +393,7 @@ function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
 		local nx, nz = at.x + (x - at.x) / far * step, at.z + (z - at.z) / far * step
 		local fine, why = self:Try("Mount.Walk", {
 			x = nx,
-			y = Land:Height(nx, nz),
+			y = self:_ground(nx, nz, at.y),
 			z = nz,
 			r = math.atan2(x - at.x, z - at.z),
 		})
@@ -350,6 +420,23 @@ function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
 	end
 end
 
+-- Takes the Big of the things around, the nearest first, until there is enough().
+function Bot:Borrow(enough: () -> boolean)
+	local Big, at = self:Sys("Big"), self:At()
+	local list = self:Sys("Land"):Things(at.x, at.z, 420)
+	table.sort(list, function(a, b)
+		return self:Far(a.x, a.z) < self:Far(b.x, b.z)
+	end)
+	for _, thing in list do
+		if enough() then
+			return
+		elseif Big:Size(thing.key) > 0 then
+			self:Walk(thing.x, thing.z, 20)
+			self:Try("Big.Size", { key = thing.key, size = 0 })
+		end
+	end
+end
+
 -- A size for what she rides; borrows from the things nearby when the hand is too empty.
 function Bot:Be(size: number, borrow: boolean?)
 	local key = self:Key()
@@ -358,17 +445,45 @@ function Bot:Be(size: number, borrow: boolean?)
 	end
 	local Big = self:Sys("Big")
 	if borrow then
-		local at = self:At()
-		for _, thing in self:Sys("Land"):Things(at.x, at.z, 420) do
-			if Big:Free(self.player) + self.Big.cost(self:Size()) >= self.Big.cost(size) then
-				break
-			elseif Big:Size(thing.key) > 0 then
-				self:Walk(thing.x, thing.z, 20)
-				self:Try("Big.Size", { key = thing.key, size = 0 })
+		self:Borrow(function()
+			return Big:Free(self.player) + self.Big.cost(self:Size()) >= self.Big.cost(size)
+		end)
+	end
+	local fine, why = self:Try("Big.Size", { key = key, size = size })
+	if
+		not fine
+		and string.find(tostring(why), "more Big")
+		and Big:Pool(self.player) >= self.Big.cost(size)
+	then
+		-- Her own lights are still out somewhere: they come home by themselves. How long she has to stand there goes into the report.
+		local began = self:Now()
+		self:Wait(95, function()
+			return Big:Free(self.player) + self.Big.cost(self:Size()) >= self.Big.cost(size)
+		end)
+		self.stood = (self.stood or 0) + self:Now() - began
+		fine, why = self:Try("Big.Size", { key = key, size = size })
+	end
+	if not fine then
+		local lent = {}
+		for _, thing in self:Sys("Land"):Things(self:At().x, self:At().z, 420) do
+			local now = Big:Size(thing.key)
+			if now ~= thing.natural then
+				table.insert(lent, string.format("%s %d to %d", thing.key, thing.natural, now))
 			end
 		end
+		self:Stuck(
+			"big",
+			string.format(
+				"she cannot be %d: %s (is %d, %d of %d lights free; other things: %s)",
+				size,
+				tostring(why),
+				self:Size(),
+				Big:Free(self.player),
+				Big:Pool(self.player),
+				table.concat(lent, ", ")
+			)
+		)
 	end
-	self:Ask("Big.Size", { key = key, size = size })
 	self:Need(self:Size() == size, "big", "asked for size " .. size .. " and got " .. self:Size())
 	self:Wait(0.3)
 end
@@ -387,12 +502,19 @@ end
 -- Looks at the body of the foe and answers with the best one it may have. `written`: the bodies to give, in order.
 function Bot:Fight(): boolean
 	local over, before = self:Heard("Ring.Over"), #self:Heard("Ring.Over")
-	local last, till = 0, self:Now() + 150
+	local last, shoved, till = 0, nil, self:Now() + 150
 	while #over == before do
 		if self:Now() > till then
 			self:Stuck("ring", "a fight that does not end in 150 s")
 		end
 		local id, fight = self:FightNow()
+		-- Nose to nose: one tap when the ring has closed.
+		local nose = self.h:LastEvent(self.player, "Ring.Nose")
+		nose = nose and nose.payload
+		if nose and nose.fight == id and nose.beat ~= shoved and self:Unix() >= (tonumber(nose.at) or 0) then
+			shoved = nose.beat
+			self:Try("Ring.Shove", { fight = id, beat = nose.beat, off = 50 })
+		end
 		if id and fight.beat ~= last and fight.foe then
 			last = fight.beat
 			self:Wait(0.4)
@@ -405,8 +527,7 @@ function Bot:Fight(): boolean
 				return if a.worth ~= b.worth then a.worth > b.worth else a.size < b.size
 			end)
 			for _, answer in answers do
-				local fine =
-					self:Try("Ring.Answer", { fight = id, beat = fight.beat, size = answer.size, off = 40 })
+				local fine = self:Try("Ring.Answer", { fight = id, beat = fight.beat, size = answer.size })
 				if fine then
 					break
 				end
@@ -415,6 +536,76 @@ function Bot:Fight(): boolean
 		self:Wait(0.25)
 	end
 	return over[#over].won == true
+end
+
+-- ─── A Hill ──────────────────────────────────────────────────────────────────────────
+
+-- Looks at what everybody sees of it (Hills:Awake) and does what its mood asks for, each time in the body that fits.
+function Bot:Hill(row: any, most: number): true | string
+	local Hills, Event = self:Sys("Hills"), self.t.Shared("Hills", "Event")
+	local over, till, doing, turn = self:Heard("Hills.Over"), self:Now() + most, "nothing yet", 0
+	local function there(x: number, z: number, near: number): boolean
+		if self:Far(x, z) <= near then
+			return true
+		end
+		self:Be(1)
+		self:Toward(x, z)
+		return false
+	end
+	while #over == 0 do
+		local see = Hills:Awake()
+		if not see or self:Now() > till then
+			return doing
+		end
+		local x, z = Event.at(see.leg, self:Unix())
+		doing = string.format("%s of size %d, %d hearts", see.mood, see.size, see.pulled or 0)
+		if see.mood == "itch" then
+			local best
+			for n, spot in row.spots do
+				local done = see.spots[n]
+				if done and done < 100 and spot.kind ~= "light" and self.Big.cost(spot.size) <= 3 then
+					best = best or n
+				end
+			end
+			if not best then
+				self:Wait(0.4)
+				continue
+			end
+			local spot = row.spots[best]
+			doing ..= string.format(", spot %s at %d", tostring(spot.id or best), see.spots[best])
+			local sx, sz = Event.world(row, spot.x, spot.z)
+			if there(sx, sz, spot.r * 0.7) then
+				self:Be(spot.size)
+				self:Try("Hills.Itch", { spot = best })
+				if spot.kind == "run" then -- to and fro along the back
+					turn += 1
+					self:Toward(sx + (if turn // 4 % 2 == 0 then 1 else -1) * spot.r * 0.6, sz)
+				else
+					self:Wait(0.4)
+				end
+			end
+		elseif see.mood == "laugh" or see.mood == "feast" then
+			if there(x, z, 60) then
+				self:Try("Hills.Pull", { ms = 600 })
+				self:Wait(0.55)
+			end
+		elseif see.mood == "run" and see.size == 2 then
+			if there(x, z, 90) then -- a house in its way: it wants to hide behind her
+				self:Be(2)
+				self:Wait(0.4)
+			end
+		elseif see.mood == "run" then
+			self:Be(1)
+			self:Toward((x + see.leg.x1) / 2, (z + see.leg.z1) / 2)
+		elseif see.mood == "hide" then
+			self:Be(1)
+			local hide = row.hides[self:Now() // 3 % #row.hides + 1]
+			self:Toward(hide[1], hide[2])
+		else
+			self:Wait(0.4)
+		end
+	end
+	return true
 end
 
 -- What sits in her hands: plays its game, gives its Big back.
@@ -528,6 +719,9 @@ function Bot.play(bot, steps, options)
 			step.before()
 		end
 		local began, noise = bot:Now(), #bot.t.warnings
+		local clock0 = os.clock()
+		bot.since, bot.from, bot.stood = clock0, began, nil
+		table.clear(bot.last)
 		bot:Doing(step.does or step.id)
 		local fine, problem = pcall(step.run)
 		local row: any = {
@@ -538,6 +732,7 @@ function Bot.play(bot, steps, options)
 			at = bot:Now(),
 			took = bot:Now() - began,
 			helped = table.clone(bot.helped),
+			stood = bot.stood,
 			sight = bot:Sight(350),
 		}
 		if not fine then
@@ -548,7 +743,18 @@ function Bot.play(bot, steps, options)
 				row.why = "broke: " .. short(problem, 160)
 			end
 		end
+		bot.since = nil
 		row.warned = bot.t.warnings[noise + 1]
+		stdio.ewrite(
+			string.format(
+				"%s %s: played %d s, took %d s%s\n",
+				if fine then "yes" else "NO ",
+				step.id,
+				row.took,
+				os.clock() - clock0,
+				if fine then "" else " | " .. tostring(row.system) .. ": " .. tostring(row.why)
+			)
+		)
 		table.insert(rows, row)
 		bot:_keep(options, step.id, rows)
 	end
@@ -599,6 +805,9 @@ function Bot.report(bot, rows, options): string
 		local note = if row.fine then "" else string.format("**%s**: %s", row.system, row.why)
 		if #row.helped > 0 then
 			note ..= (if note == "" then "" else " ") .. "(helped: " .. table.concat(row.helped, ", ") .. ")"
+		end
+		if row.stood and row.stood > 3 then
+			note ..= string.format(" (%d s without a light of her own)", row.stood)
 		end
 		if row.warned and not options.brief then
 			note ..= " (warned: " .. short(row.warned, 140) .. ")"

@@ -74,11 +74,21 @@ return function(bot, t)
 		if ASKED[best.kind] then
 			bot:Ask("Tasks.Begin", { task = best.id })
 		end
-		local refused = "nothing refused"
+		local asked = bot:Now()
+		local refused, wish = "nothing refused", "nothing"
 		local function try(action: string, args: any): boolean
 			local fine, why = bot:Try(action, args)
 			if not fine then
-				refused = string.format("%s: %s", action, tostring(why))
+				local Big = bot:Sys("Big")
+				refused = string.format(
+					"%s: %s (%d of %d lights free, she is %d, asked for %s)",
+					action,
+					tostring(why),
+					Big:Free(bot.player),
+					Big:Pool(bot.player),
+					bot:Size(),
+					string.format("%s to %s", tostring(args.key or args.what), tostring(args.size or args.n))
+				)
 			end
 			return fine
 		end
@@ -86,24 +96,49 @@ return function(bot, t)
 			bot:Need(
 				bot:Now() < till,
 				"tasks",
-				string.format("%s (%s) is not solved after four minutes; %s", best.id, best.kind, refused)
+				string.format(
+					"%s (%s) is not solved after four minutes; %s; she is at %s, last asked: %s",
+					best.id,
+					best.kind,
+					refused,
+					bot:Place(),
+					wish
+				)
 			)
 			-- Tasks:Hint says what somebody who knows the game does next: make key as big as to, go to x z, be as big as size, a gesture
 			local hint = Tasks:Hint(bot.player, best.id)
+			local words = {}
+			for key, value in hint or {} do
+				table.insert(
+					words,
+					key
+						.. " "
+						.. (if type(value) == "number" then string.format("%.0f", value) else tostring(value))
+				)
+			end
+			table.sort(words)
+			wish = table.concat(words, ", ")
 			if hint and hint.key and hint.to then
 				how.thing = true
 				if
 					not try("Big.Size", { key = hint.key, size = hint.to })
-					and not hint.size
-					and bot:Size() > 0
 					and string.find(refused, "more Big")
 				then
-					bot:Be(0) -- what she rides holds lights as well
+					if bot:Size() > 0 and not hint.size then
+						bot:Be(0) -- what she rides holds lights as well
+					else
+						how.borrow = true
+						local Big, big = bot:Sys("Big"), t.Content("Big")
+						local lacks = big.cost(hint.to) - big.cost(Big:Size(hint.key))
+						bot:Borrow(function()
+							return Big:Free(bot.player) >= lacks
+						end)
+					end
 				end
 			end
 			if hint and hint.x then
 				how.go = true
-				bot:Walk(hint.x, hint.z, 5)
+				bot:Walk(hint.x, hint.z, 2)
 			end
 			if hint and hint.size then
 				how.body = true
@@ -114,35 +149,66 @@ return function(bot, t)
 				try("Tasks.Act", { task = best.id, what = hint.what, n = hint.n })
 			end
 			bot:Wait(0.4)
+			-- Too large for it, and then she was small: she asks again.
+			if
+				ASKED[best.kind]
+				and #heard == before
+				and bot:Now() > asked + 3
+				and type(bot:Client("session.Tasks.now")) ~= "table"
+			then
+				asked = bot:Now()
+				try("Tasks.Begin", { task = best.id })
+			end
 		end
 		bot.diary:Trick(best.id, how)
 		return best
 	end
-	-- Fights whatever wild one is near and takes it home.
+	-- Fights a wild one that is near and takes it home. A family trusts after two hearts or more: she stays with the one that trusts her most.
 	local function befriend()
 		local Friends, Wild = bot:Sys("Friends"), bot:Sys("Wild")
-		local before = #Friends:List(bot.player)
-		for _ = 1, 4 do
-			local at, best, least = bot:At(), nil, 900
+		local Lines = t.Content("Lines")
+		local need = t.Shared("Friends", "Config").HEARTS
+		local before, met = #Friends:List(bot.player), {}
+		for _ = 1, 6 do
+			local at, best, least = bot:At(), nil, math.huge
 			for _, row in Wild:Near(at.x, at.z, 900) do
-				local away = bot:Far(row.x, row.z)
-				if away < least and not row.only and row.size <= 2 then
-					best, least = row, away
+				local left = need[Lines.ById[row.line].rarity] - Friends:Trust(bot.player, row.line, 0)
+				local far = bot:Far(row.x, row.z) + left * 400
+				if far < least and not row.only and row.size <= 2 then
+					best, least = row, far
 				end
 			end
 			bot:Need(best, "wild", "no wild one within 900 studs")
 			bot:Doing("ride")
-			bot:Walk(best.x, best.z, 14)
+			local till = bot:Now() + 90
+			while bot:Far(best.x, best.z) > 12 do -- it walks about as well
+				bot:Need(bot:Now() < till, "wild", best.line .. " runs away from her for 90 seconds")
+				bot:Toward(best.x, best.z)
+				best = bot:Need(Wild:Get(best.key), "wild", best.line .. " has gone while she rode there")
+			end
 			bot:Ask("Ring.Challenge", { key = best.key })
-			if bot:Fight() then
+			local won = bot:Fight()
+			if won then
 				bot:Hold()
 			end
+			table.insert(
+				met,
+				string.format(
+					"%s %s %d",
+					best.line,
+					if won then "won" else "lost",
+					Friends:Trust(bot.player, best.line, 0)
+				)
+			)
 			if #Friends:List(bot.player) > before then
 				return
 			end
 			bot:Wait(4)
 		end
-		bot:Stuck("friends", "four fights and nobody came along")
+		bot:Stuck(
+			"friends",
+			"six fights and nobody came along (family, end, hearts): " .. table.concat(met, ", ")
+		)
 	end
 
 	return {
@@ -213,9 +279,10 @@ return function(bot, t)
 			id = "friend",
 			minute = 3,
 			text = "Held, its Big given back, the first friend: 3 lights",
-			before = free,
 			run = function()
-				bot:Hold()
+				if not bot:Sys("Story"):Did(bot.player, "friend") then -- while she tapped nonsense it may have come along by itself
+					bot:Hold()
+				end
 				bot:Wait(Config.WAIT + 4, function()
 					return bot:Sys("Story"):Did(bot.player, "friend")
 				end)
@@ -355,10 +422,13 @@ return function(bot, t)
 				three()
 				bot:Be(1)
 				local Friends = bot:Sys("Friends")
-				while #Friends:List(bot.player) < 3 do
-					befriend()
+				-- Who works at the mill does not walk along: then it takes one more.
+				for _ = 1, 4 do
+					if #Friends:Team(bot.player) < 3 then
+						befriend()
+					end
 				end
-				bot:Need(#Friends:Team(bot.player) == 3, "friends", "three friends and no team of three")
+				bot:Need(#Friends:Team(bot.player) == 3, "friends", "four more friends and no team of three")
 				story("team")
 			end,
 		},
@@ -384,16 +454,13 @@ return function(bot, t)
 				end
 				local row = bot:Need(Hills:Awake(), "hills", "awake, and Hills:Awake knows nothing")
 				bot.hill = row.key
-				bot:Be(1)
-				bot:Walk(row.x, row.z, 60)
-				local over = bot:Heard("Hills.Over")
-				local till = bot:Now() + 420
-				while #over == 0 do
-					bot:Need(bot:Now() < till, "hills", "a Hill that is not done after 7 minutes")
-					bot:Try("Hills.Itch", { spot = bot.rng:Int(1, 4) })
-					bot:Try("Hills.Pull", { ms = 500 })
-					bot:Wait(0.5)
-				end
+				three()
+				local done = bot:Hill(t.Shared("Hills", "Config").ByKey[row.key], 480)
+				bot:Need(
+					done == true,
+					"hills",
+					"a Hill that is not done after 8 minutes; it stopped at: " .. tostring(done)
+				)
 				story("hill")
 				bot:Hold()
 			end,
@@ -411,6 +478,15 @@ return function(bot, t)
 				bot:Be(1)
 				bot:Walk(door[1], door[2], 10)
 				bot:Ask("Hills.Enter")
+				bot:Need(bot:At().y < -40, "hills", "through the door, and not under the ground")
+				bot:Wait(6) -- she looks about
+				-- Out again as one came in: into the gap in the wall.
+				local Hollow = t.Shared("Hills", "Hollow")
+				bot:Walk(door[1], door[2], 1, function()
+					return Hollow.leaves(row, bot:At().x, bot:At().z)
+				end)
+				bot:Ask("Hills.Enter")
+				bot:Need(bot:At().y > -40, "hills", "she stands in the way out and is not let out")
 			end,
 		},
 		{
@@ -423,8 +499,9 @@ return function(bot, t)
 				three()
 				local Friends = bot:Sys("Friends")
 				for _, id in Friends:List(bot.player) do
-					if Friends:Get(bot.player, id).line == "staticat" then
-						bot:Try("Friends.Team", { ids = { id } })
+					if Friends:Holds(bot.player, id) == 3 and Friends:Lead(bot.player) ~= id then
+						bot:Try("Work.Rest", { place = "mill" }) -- she may be at the mill
+						bot:Ask("Friends.Team", { ids = { id } })
 					end
 				end
 				bot:Be(1)
@@ -450,13 +527,21 @@ return function(bot, t)
 					end
 				end
 				bot:Need(
-					bot:Wait(60 * math.max(0, Config.EYE.minutes - bot:Now() / 60) + 10, function()
-						return bot.h:LastEvent(bot.player, "Story.Film") ~= nil
+					bot:Wait(60 * Config.EYE.minutes + 65, function() -- time away does not count
+						return Story:Did(bot.player, "eye")
+							or bot.h:LastEvent(bot.player, "Story.Film") ~= nil
 					end),
 					"story",
-					"at home, everything has happened, and no eye opens"
+					string.format(
+						"at home, everything has happened, and no eye opens (busy: %s, %.0f studs from the middle, %.1f minutes played)",
+						tostring(bot:Sys("Mount"):Busy(bot.player)),
+						bot:Far(site.x, site.z),
+						bot:Now() / 60
+					)
 				)
-				bot:Ask("Story.Seen", { step = "eye" })
+				if not Story:Did(bot.player, "eye") then
+					bot:Ask("Story.Seen", { step = "eye" })
+				end
 				story("eye")
 				local gone = {}
 				for _, row in Config.STEPS do
