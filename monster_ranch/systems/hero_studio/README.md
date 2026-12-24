@@ -36,10 +36,11 @@ Gulp, a hungry wardrobe, eats what one takes off and spits out what one wants.
 spec `wardrobe` fails on it. `row.way` is the way of the game that runs, `Rows.From[source]` the pieces of a source in their order.
 
 **The tailor** (`client/Screens/Tailor`, opened by `HeroStudio:Tailor(land)`): the next piece of each of his sets on a line, tried on for nothing, sewn for the stuff of
-his land. **His shop** (`client/Shop`, drawn by `client/Booth`, things in `shared/Kit/tailor.luau`) stands in the street: one walks in and sees oneself on three reels
+his land. **His shop** (`client/Shop`, drawn by `client/Booth`, things in `shared/Kit/tailor.luau`, `tack.luau`, `pinch.luau`) stands in the street: one walks in and sees oneself on three reels
 of thread, each doll with the own face and hair in one of his outfits; inside, `Room` has his shop around her in place of Gulp. A tailor is a row in
-`shared/Tailors.luau` (place, things, rig of the folk; `Folk:Body` moves him) and stands there from then on. Toon has one: Snip, whose face is a pair of
-scissors, on the west side of Washing Street. Scene: `hero_studio/wild_shop`, spec `client_shop`.
+`shared/Tailors.luau` (place, things, rig of the folk; `Folk:Body` moves him) and stands there from then on. So far:
+Toon has Snip, a bird whose face is a pair of scissors (button and umbrella); Plush has Tack, a hedgehog whose spines are pins (cushion, blanket,
+bobble hat); Jelly has Pinch, a crab whose claws are scissors (biscuit, shell, a jellyfish asleep). `tools/place` finds where a shop has room.
 
 **Decided here**
 - A piece lane wear has not sewn yet may have its place already: `Wardrobe.COMING`. It is shown nowhere, and the spec says when it has to leave that list.

@@ -14,40 +14,8 @@ local TEAL, CREAM, PLUM, GOLD, STEEL, RED, NIGHT, ORANGE, WHITE =
 
 local cos, sin, pi = math.cos, math.sin, math.pi
 
--- Line, shade, face and hand as all the folk have them (systems/folk, shared/Dress; not required: that game may be without folk).
-local Dress = {}
-function Dress.dress(make: Any, shape: Any, unit: number, line: number): Any
-	return make.Craft.toon(shape, { unit = unit, line = line, strokes = 0, shine = false, shade = 0.22 })
-end
-function Dress.face(make: Any, head: Any, unit: number, line: number, options: Any): Any
-	local bare = head:Clone()
-	local pieces = Dress.dress(make, head, unit, line)
-	local shape = pieces[1].shape
-	shape.Front = function(_: Any, x: number, y: number): any
-		return bare:Front(x, y)
-	end
-	make.Craft.Faces.put(shape, options)
-	shape.Front = nil
-	return pieces
-end
-function Dress.glove(Shape: Any, k: number, colour: number): Any
-	return Shape.puff({
-		{ 0, 0, 0, 0.42 * k },
-		{ 0.28 * k, -0.26 * k, 0.1, 0.21 * k },
-		{ 0, -0.38 * k, 0.13, 0.22 * k },
-		{ -0.27 * k, -0.27 * k, 0.1, 0.21 * k },
-		{ 0.34 * k, 0.1 * k, 0.24, 0.19 * k },
-	}, { detail = 1 }):Paint(colour)
-end
-
-local function ring(radius: number, points: number): { { number } }
-	local out = {}
-	for i = 1, points do
-		local a = i / points * pi * 2
-		out[i] = { cos(a) * radius, sin(a) * radius, 0 }
-	end
-	return out
-end
+local Dress = require(script.Parent.Parent.Dress)
+local ring = Dress.ring
 
 return {
 	-- ─── Snip ────────────────────────────────────────────────────────────────────────────
@@ -62,7 +30,7 @@ return {
 			{ 1.6, 0.1 },
 			{ 0.95, -0.6 },
 			{ 0, -0.75 },
-		}, { sides = 16, smooth = 1, colour = TEAL })
+		}, { sides = 14, smooth = 1, colour = TEAL })
 		body:Split(function(_: number, y: number, z: number)
 			return math.min(y - 0.35, 2.35 - y - math.max(0, z) * 0.1)
 		end, PLUM)
@@ -71,7 +39,7 @@ return {
 		end, CREAM)
 		for i = 0, 2 do
 			body:Add(
-				Shape.ball(Vector3.new(0.34, 0.34, 0.2), 2):Paint(GOLD),
+				Shape.ball(Vector3.new(0.34, 0.34, 0.2), 1):Paint(GOLD),
 				0,
 				0.75 + i * 0.52,
 				1.68 - i * 0.2
@@ -79,13 +47,14 @@ return {
 		end
 		-- The tape measure around his neck, both ends hanging down.
 		body:Add(
-			Shape.tube(ring(0.86, 12), 0.2, { sides = 6, closed = true, colour = GOLD }):Turn(90, 0, 0),
+			Shape.tube(ring(0.86, 12), 0.2, { smooth = 0, sides = 6, closed = true, colour = GOLD })
+				:Turn(90, 0, 0),
 			0,
 			2.5,
 			0
 		)
 		for _, side in { -1, 1 } do
-			local tape = Shape.box(Vector3.new(0.42, 1.7, 0.12), { round = 0.05, steps = 1, colour = GOLD })
+			local tape = Shape.box(Vector3.new(0.42, 1.7, 0.12), { colour = GOLD })
 			for i = 0, 3 do
 				tape:Add(
 					Shape.box(Vector3.new(0.24, 0.07, 0.06), { colour = NIGHT }),
@@ -99,7 +68,7 @@ return {
 		-- Three tail feathers.
 		for i, turn in { -24, 0, 24 } do
 			body:Add(
-				Shape.ball(Vector3.new(0.6, 1.9, 0.4), 2)
+				Shape.ball(Vector3.new(0.6, 1.9, 0.4), 1)
 					:Paint(if i == 2 then RED else TEAL)
 					:Turn(-58, 0, turn),
 				(i - 2) * -0.42,
@@ -112,12 +81,12 @@ return {
 
 	["toon/snip_head"] = function(make: Any): Any
 		local Shape = make.Shape
-		local head = Shape.ball(Vector3.new(2.5, 2.3, 2.2), 4):Paint(TEAL)
+		local head = Shape.ball(Vector3.new(2.5, 2.3, 2.2), 3):Paint(TEAL)
 		head:Move(0, 1.35, 0.1)
 		-- A crest like a needle threaded in red.
 		for i, turn in { -22, 4, 30 } do
 			head:Add(
-				Shape.ball(Vector3.new(0.34, 1.25 - math.abs(i - 2) * 0.3, 0.34), 2)
+				Shape.ball(Vector3.new(0.34, 1.25 - math.abs(i - 2) * 0.3, 0.34), 1)
 					:Paint(if i == 2 then RED else TEAL)
 					:Turn(-14, 0, turn),
 				(i - 2) * -0.34,
@@ -144,7 +113,7 @@ return {
 		local scissors = Shape.new()
 		for _, side in { -1, 1 } do
 			scissors:Add(
-				Shape.tube(ring(0.6, 14), 0.13, { sides = 6, closed = true, colour = RED }),
+				Shape.tube(ring(0.6, 14), 0.13, { smooth = 0, sides = 6, closed = true, colour = RED }),
 				side * 0.64,
 				1.62,
 				1.2
@@ -245,7 +214,7 @@ return {
 			end
 			-- The curtain goes around the back half in folds.
 			local curtain = Shape.sheet(1, 1, {
-				cells = { 60, 3 },
+				cells = { 52, 2 },
 				thick = 0.3,
 				at = function(u: number, v: number)
 					local a = pi * (1.04 + u * 0.92)
@@ -269,7 +238,7 @@ return {
 					return rail
 				end)(),
 				0.2,
-				{ sides = 8, colour = GOLD }
+				{ smooth = 0, sides = 8, colour = GOLD }
 			))
 			return make.Craft.toon(floor, { seed = 12, unit = 9, strokes = 0 })
 		end,
@@ -298,7 +267,7 @@ return {
 			for i = 1, 16 do
 				local a = (i + 0.5) / 16 * pi * 2
 				roof:Add(
-					Shape.ball(Vector3.new(4.1, 2.1, 0.5), 2)
+					Shape.ball(Vector3.new(4.1, 2.1, 0.5), 1)
 						:Paint(if i % 2 == 0 then RED else CREAM)
 						:Turn(0, 90 - math.deg(a), 0),
 					cos(a) * 11.45,
@@ -309,6 +278,7 @@ return {
 			-- Two needles hold it, the thread still in the eye.
 			for _, side in { -1, 1 } do
 				roof:Add(Shape.tube({ { side * 9.6, 0, 3.2 }, { side * 9.6, 12.6, 3.2 } }, 0.36, {
+					smooth = 0,
 					sides = 10,
 					colour = STEEL,
 				}))
@@ -321,12 +291,13 @@ return {
 				local x, y, z = cos(a) * cos(up), sin(up), sin(a) * cos(up)
 				roof:Add(
 					Shape.tube({ { x * 2, 18 + y * 1.5, z * 2 }, { x * 4.1, 18 + y * 3.9, z * 4.1 } }, 0.1, {
+						smooth = 0,
 						sides = 5,
 						colour = STEEL,
 					})
 				)
 				roof:Add(
-					Shape.ball(Vector3.new(0.9, 0.9, 0.9), 2)
+					Shape.ball(Vector3.new(0.9, 0.9, 0.9), 1)
 						:Paint(({ GOLD, 0x5CC8E8, 0x8BD450, WHITE })[i % 4 + 1]),
 					x * 4.2,
 					18 + y * 4,

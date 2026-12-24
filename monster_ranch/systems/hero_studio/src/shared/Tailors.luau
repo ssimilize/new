@@ -36,5 +36,41 @@ return {
 				seed = 31,
 			},
 		},
+		-- Where the spools stand in a ring with washing between them: at the way in, open to the road that ends there.
+		plush = {
+			x = -1734,
+			z = 324,
+			turn = 150,
+			things = { shop = "plush/tack_shop", roof = "plush/tack_roof", spool = "plush/tack_spool" },
+			look = {
+				recipe = "plush/tack",
+				tall = 7.6,
+				hips = 1.25,
+				neck = 2.75,
+				eyes = 1.5,
+				arm = { 1.6, 2.0 },
+				reach = 1.7,
+				foot = { 0.8, 0.35 },
+				seed = 32,
+			},
+		},
+		-- Between the gate and the way to the tubs: the first roof one sees when one comes from Toon.
+		jelly = {
+			x = 34,
+			z = 725,
+			turn = -112,
+			things = { shop = "jelly/pinch_shop", roof = "jelly/pinch_roof", spool = "jelly/pinch_spool" },
+			look = {
+				recipe = "jelly/pinch",
+				tall = 7.0,
+				hips = 1.5,
+				neck = 2.0,
+				eyes = 1.28,
+				arm = { 2.1, 1.35 },
+				reach = 2.2,
+				foot = { 0.85, 0.2 },
+				seed = 33,
+			},
+		},
 	} :: { [string]: Tailor },
 }
