@@ -20,8 +20,8 @@ return {
 
 		-- ── The body: a pear of plush; its lower end is tucked under the belt of the trousers ──
 		local rows = {
-			{ 1.6, 0.6, 0.56, 0.54 },
-			{ 1.64, 0.7, 0.62, 0.6 },
+			{ 1.48, 0.6, 0.56, 0.54 },
+			{ 1.52, 0.7, 0.62, 0.6 },
 			{ 1.8, 0.735, 0.655, 0.625 },
 			{ 2.0, 0.735, 0.665, 0.62 },
 			{ 2.12, 0.715, 0.65, 0.605 },
@@ -41,7 +41,7 @@ return {
 		})
 		-- The belly: three cushions one above the other.
 		local HALF = {
-			{ 1.6, 0.6 },
+			{ 1.4, 0.6 },
 			{ 1.8, 0.625 },
 			{ 1.96, 0.635 },
 			{ 2.06, 0.62 },
