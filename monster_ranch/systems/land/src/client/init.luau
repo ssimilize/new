@@ -222,6 +222,14 @@ local function cloud()
 	end
 end
 
+-- What the camera looks at, when it looks at her: her back.
+local BACK = { 1.5, 5, 16, 60 } -- studs over her feet, by size
+local function seen(): Vector3?
+	local Mount = ctx:Get("Mount")
+	local at = Mount and Mount.Place and Mount:Place()
+	return at and at.Position + Vector3.new(0, BACK[Mount:Size() + 1] or 5, 0)
+end
+
 -- The shape of the whole map under the real ground, a little every frame: four tiles, because only the one that the eye is over is
 -- surely drawn on a weak machine (labs/openland).
 local function shell()
@@ -258,6 +266,7 @@ function Land.Start()
 		hound = Hound.new(ctx)
 		express = Express.new(ctx)
 		grass = Grass.new(ctx)
+		Land._grass = grass -- for specs
 		drawn = Drawn.new(ctx)
 		glitter = Glitter.new(ctx)
 		sky = Sky.new(ctx, function()
@@ -288,7 +297,7 @@ function Land.Start()
 			if camera then
 				hound:Step(ctx:Now(), ctx.Stage.Beat(), camera.CFrame.Position)
 				stream:Float(ctx:Now())
-				grass:Step(camera.CFrame.Position)
+				grass:Step(camera.CFrame.Position, dt, seen())
 				sky:Step(dt, camera.CFrame.Position)
 			end
 		end, { name = "Stream" })

@@ -5,8 +5,10 @@
 	is set down again in front. Which cell has one, and which, is a pure function of the place, so a meadow looks the same when
 	one comes back. How coarse the cells are depends on how high the eye is over the ground: small ones stand in a forest.
 
-		Grass.new(ctx) -> grass      grass:Step(eye)      grass:Count() -> tufts that stand      grass:Destroy()
+		Grass.new(ctx) -> grass      grass:Step(eye, dt?, her?)      grass:Count() -> tufts that stand      grass:Destroy()
 		grass:Again(x, z, r)         something was built there, or taken away (Roof)
+	her = what must be seen: whatever stands between the eye and her makes way, to the side it stands on, and comes back behind her. The camera
+	cannot walk round a blade of grass, and nine tenths of a kitten's picture was two of them (24 Dec 2026).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -55,6 +57,12 @@ local MOWN = 6 -- studs beside a road and around a mouse hole in which nothing i
 local OVER = 4 -- so high it may be there
 local HIGH = { tuft_tall = 7.4, blades = 12 } -- how tall a tuft is at scale 1; the others:
 local TUFT = 3.6
+local WIDE = { blades = 4.4, tuft_clover = 2.3 } -- from its foot to its side, at scale 1; the others:
+local SLIM = 1.4
+local LANE = 1.7 -- studs that stay free on either side of the line from the eye to her
+local LEAN = math.rad(38) -- how far a tuft bends that stood right in it
+local BEND = 0.09 -- seconds to two thirds of the way
+local FARTHEST = 60 -- studs between eye and her; further away nobody looks for her
 local HOME = 54 -- studs around a site where nothing of this grows
 
 local Grass = {}
@@ -62,7 +70,7 @@ Grass.__index = Grass
 
 function Grass.new(ctx: any)
 	return setmetatable(
-		{ _ctx = ctx, _kit = ctx.World.Kit, _slots = {}, _step = 0, _todo = {}, _count = 0 },
+		{ _ctx = ctx, _kit = ctx.World.Kit, _slots = {}, _step = 0, _todo = {}, _count = 0, _bent = {} },
 		Grass
 	)
 end
@@ -75,6 +83,7 @@ local function clear(self: any)
 	end
 	table.clear(self._slots)
 	table.clear(self._todo)
+	table.clear(self._bent)
 	self._count = 0
 end
 
@@ -171,7 +180,11 @@ local function place(self: any, slot: any, step: any)
 		slot.thing = nil
 		self._count -= 1
 	end
+	slot.at, slot.push = at, 0
+	self._bent[slot] = nil
 	if name then
+		local kind = string.match(name, "/(.+)$")
+		slot.half, slot.tall = (WIDE[kind] or SLIM) * scale, (HIGH[kind] or TUFT) * scale
 		if slot.thing then
 			slot.thing:PivotTo(at)
 		else
@@ -182,7 +195,84 @@ local function place(self: any, slot: any, step: any)
 	end
 end
 
-function Grass:Step(eye: Vector3)
+-- How far a tuft has to go aside, and to which side of the line (1 | -1).
+function Grass.aside(eye: Vector3, her: Vector3, foot: Vector3, half: number, tall: number): (number, number)
+	local dx, dz = her.X - eye.X, her.Z - eye.Z
+	local long = math.sqrt(dx * dx + dz * dz)
+	if long < 0.5 or long > FARTHEST then
+		return 0, 1
+	end
+	local wx, wz = dx / long, dz / long
+	local fx, fz = foot.X - eye.X, foot.Z - eye.Z
+	local along = fx * wx + fz * wz
+	local across = fz * wx - fx * wz
+	local side = if across < 0 then -1 else 1
+	-- behind the lens and in front of her it goes back to its place, not all at once
+	local share = math.min(1, (along + half + 1.5) / 1.5, (long + 1.5 - along) / 1.5)
+	if share <= 0 then
+		return 0, side
+	end
+	local line = eye.Y + (her.Y - eye.Y) * math.clamp(along / long, 0, 1)
+	if foot.Y + tall < line - 0.9 then -- one sees over it
+		return 0, side
+	end
+	return math.max(0, LANE + half - math.abs(across)) * share, side
+end
+
+function Grass:_part(eye: Vector3, her: Vector3?, dt: number)
+	local bent = self._bent
+	local many, step = self._many, STEPS[self._step]
+	if her and many > 0 and self._step < 3 then
+		local reach = LANE + 4.4 * 1.3
+		local x0, x1 = math.min(eye.X, her.X) - reach, math.max(eye.X, her.X) + reach
+		local z0, z1 = math.min(eye.Z, her.Z) - reach, math.max(eye.Z, her.Z) + reach
+		if x1 - x0 < FARTHEST + 2 * reach and z1 - z0 < FARTHEST + 2 * reach then
+			for gx = floor(x0 / step.cell), floor(x1 / step.cell) do
+				for gz = floor(z0 / step.cell), floor(z1 / step.cell) do
+					local slot = self._slots[gx % many * many + gz % many]
+					if slot and slot.thing and slot.gx == gx and slot.gz == gz and not bent[slot] then
+						if Grass.aside(eye, her, slot.at.Position, slot.half, slot.tall) > 0 then
+							bent[slot] = true
+							slot.side = nil
+						end
+					end
+				end
+			end
+		end
+	end
+	local k = 1 - math.exp(-dt / BEND)
+	for slot in bent do
+		local wish, side = 0, slot.side or 1
+		if her then
+			wish, side = Grass.aside(eye, her, slot.at.Position, slot.half, slot.tall)
+		end
+		if slot.side == nil or slot.push < 0.05 then
+			slot.side = side
+		elseif slot.side ~= side and wish > 0 then
+			wish = 0 -- the line has gone over it: first back, then to the other side
+		end
+		slot.push += (wish - slot.push) * k
+		if wish == 0 and slot.push < 0.03 then
+			slot.push = 0
+			bent[slot] = nil
+			slot.thing:PivotTo(slot.at)
+		elseif her then
+			local wx, wz = her.X - eye.X, her.Z - eye.Z
+			local long = math.max(0.5, math.sqrt(wx * wx + wz * wz))
+			local way = Vector3.new(-wz / long, 0, wx / long) * slot.side
+			local lean = LEAN * math.min(1, slot.push / (LANE + slot.half))
+			slot.thing:PivotTo(
+				CFrame.new(
+					slot.at.Position + way * slot.push - Vector3.new(0, 0.7 * slot.half * math.sin(lean), 0)
+				)
+					* CFrame.fromAxisAngle(Vector3.new(way.Z, 0, -way.X), lean)
+					* slot.at.Rotation
+			)
+		end
+	end
+end
+
+function Grass:Step(eye: Vector3, dt: number?, her: Vector3?)
 	local up = eye.Y - Ground.Height(eye.X, eye.Z)
 	local index = self._step
 	-- a little slack, or a camera at the border would change it all the time
@@ -228,6 +318,7 @@ function Grass:Step(eye: Vector3)
 		slot.waits = nil
 		place(self, slot, step)
 	end
+	self:_part(eye, her, dt or 1)
 end
 
 function Grass:Again(x: number, z: number, r: number)
