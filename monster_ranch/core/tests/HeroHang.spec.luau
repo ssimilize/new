@@ -83,7 +83,14 @@ return function(t)
 						local own = (at - seat.Position) * k / stud
 						local under = Fur.skin(fur, own)
 						if under > -0.05 then
-							error(string.format("size %d: %s of the body is %.2f under", form - 1, tostring(own), under))
+							error(
+								string.format(
+									"size %d: %s of the body is %.2f under",
+									form - 1,
+									tostring(own),
+									under
+								)
+							)
 						end
 						expect(math.abs(own.X) < 1).toBe(true)
 					end
