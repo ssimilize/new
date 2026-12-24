@@ -4,6 +4,8 @@
 		local puff = Puff.new(ctx, land)
 		puff:Step(dt, see)      see = { at = its middle, front = the way its face looks (flat), size = 1 | 2, speed, way = where it rolls to (flat),
 		                                full = 0..1, dye = { bottom, middle, top } | nil, mood = "sleep" | "oh" | "laugh", drinks = boolean }
+		puff:Rest(dt, see) -> boolean      the cheap way for one that sleeps far away: 5 times a second, and only moved; false = it still
+		                                swings, Step it
 		puff:Kick(how)          "bat" | "take" | "drop" | "wring": it squashes and swings back
 		puff.at                 where it is on the screen now
 		puff:Destroy()
@@ -18,6 +20,7 @@ local BODY = { toon = "toon", plush = "plush", jelly = "jelly" }
 local TAU = 2 * math.pi
 local UP = Vector3.new(0, 1, 0)
 local R = 28
+local EVERY = 0.2 -- seconds
 
 local sin, exp, clamp, max, abs = math.sin, math.exp, math.clamp, math.max, math.abs
 
@@ -62,6 +65,7 @@ function Puff.new(ctx: any, land: string): any
 		speed = 0, -- of the squash
 		twist = 0,
 		t = math.random() * 9,
+		waits = 0,
 	}, Puff)
 	for n = 1, 3 do
 		self.storeys[n] = thing(ctx, body .. "/sky_" .. n)
@@ -157,6 +161,42 @@ function Puff:Step(dt: number, see: any)
 			end
 		end
 	end
+end
+
+function Puff:Rest(dt: number, see: any): boolean
+	if
+		not self.at
+		or self.roll ~= 0
+		or self.twist > 0
+		or abs(self.squash) > 0.01
+		or abs(self.speed) > 0.1
+		or abs(self.size - see.size) > 0.01
+		or not self.faces.sleep.seen
+		or (see.at - self.at).Magnitude > 12
+	then
+		return false
+	end
+	self.waits += dt
+	if self.waits < EVERY then
+		return true
+	end
+	local passed = self.waits
+	self.waits = 0
+	self.t += passed
+	self.at = self.at:Lerp(see.at, 1 - exp(-7 * passed))
+	if see.front.Magnitude > 0.1 then
+		self.turn = self.turn:Lerp(CFrame.lookAt(Vector3.zero, -see.front.Unit), 1 - exp(-5 * passed))
+	end
+	local frame = CFrame.new(self.at) * self.turn * CFrame.Angles(0, 0, sin(self.t * 0.9) * 0.04)
+	local parts, frames = {}, {}
+	for _, one in { self.storeys[1], self.storeys[2], self.storeys[3], self.faces.sleep } do
+		for _, row in one.parts do
+			table.insert(parts, row.part)
+			table.insert(frames, frame * (row.offset.Rotation + row.offset.Position * see.size))
+		end
+	end
+	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	return true
 end
 
 function Puff:Destroy()

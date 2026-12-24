@@ -99,10 +99,13 @@ return function(t)
 			local Tide, Clock = t.Shared("Land", "Tide"), t.Shared("Jelly", "Clock")
 			local h, p, c = game()
 			local Jelly, Mount, Land = c.kernel:Get("Jelly"), c.kernel:Get("Mount"), c.kernel:Get("Land")
-			local at = Clock.breaths(120)[2]
+			local Wonders = t.Content("Wonders")
+			local at = 1_800_000_000
+			Wonders.Force("jelly", at)
 			expect(Tide.level("lagoon", at - 5)).toBe(0)
 			expect(Tide.level("lagoon", at + 120)).toBe(-16)
 			expect(Tide.level("lagoon", at + Clock.LONG + 1)).toBe(0)
+			Wonders.Force(nil)
 			local x, z = Place.X + 20, Place.Z - 170
 			Land:RegisterTide("lagoon", function() -- on the client: it has its own copy of the tide
 				return 1

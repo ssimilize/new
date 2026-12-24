@@ -177,6 +177,7 @@ return function(t)
 				local p = w:Join({ line = "staticat", size = 1, x = 28, z = -590 })
 				local flight = w.h:Call(p, "Leap.Jump", { seam = "fluff_toon", off = 0 }).flight
 				expect(w.riders[p].busy).toBe("leap")
+				expect(w.remembered.seesaw).toBe(p)
 				w.h:Advance(3)
 				expect(w.h:Reject(p, "Leap.Land", { flight = flight.id, stars = 60 })).toBe("Not now.")
 				w.h:Advance(6)

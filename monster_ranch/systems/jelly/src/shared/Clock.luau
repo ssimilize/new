@@ -10,9 +10,10 @@
 	  Clock.wave(beat) -> studs | nil       how far her wave has run
 	  Clock.washed(was, now, far) -> 0..1   the wave went by here between these two beats: how strong; 0 = no
 	  Clock.breath(unix) -> 0..1            the Long Breath: how much of the lagoon she holds in her lungs
-	  Clock.breaths(week) -> { unix }       when it begins this week: three times on one day, eight hours apart
+	                                        when it begins says content/Wonders, for all lands
 ]]
 
+local Wonders = require(game:GetService("ReplicatedStorage").Content.Wonders)
 local Beat = require(script.Parent.Beat)
 
 local Clock = {
@@ -25,7 +26,7 @@ local Clock = {
 	SWIM = 24, -- and is carried up again
 	RUN = 32, -- studs a beat of her wave
 	SHORE = 300,
-	LONG = 480, -- seconds of the breath
+	LONG = Wonders.ById.jelly.long, -- seconds of the breath
 	IN = 25,
 	OUT = 50,
 }
@@ -76,24 +77,14 @@ function Clock.washed(was: number, now: number, far: number): number
 	return 1 - 0.6 * far / (Clock.SHORE * 2)
 end
 
-local DAY, WEEK = 86400, 604800
-local BEGIN = 18000 + 172800 -- a week begins on Saturday at 05:00 UTC (content/Calendar)
-
-function Clock.breaths(week: number): { number }
-	local day = (week * 5 + 3) % 7 -- another day every week
-	local first = BEGIN + week * WEEK + day * DAY + 3600 * (1 + week % 6)
-	return { first, first + DAY / 3, first + 2 * DAY / 3 }
-end
-
 function Clock.breath(unix: number): number
-	for _, at in Clock.breaths((unix - BEGIN) // WEEK) do
-		local t = unix - at
-		if t >= 0 and t < Clock.LONG then
-			local share = math.min(t / Clock.IN, (Clock.LONG - t) / Clock.OUT, 1)
-			return share * share * (3 - 2 * share)
-		end
+	local at = Wonders.at("jelly", unix)
+	if not at or unix < at then
+		return 0
 	end
-	return 0
+	local t = unix - at
+	local share = math.clamp(math.min(t / Clock.IN, (Clock.LONG - t) / Clock.OUT), 0, 1)
+	return share * share * (3 - 2 * share)
 end
 
 return Clock

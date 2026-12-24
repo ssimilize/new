@@ -21,12 +21,15 @@ local Skies = require(ReplicatedStorage.Content.Skies)
 local Shared = ReplicatedStorage.Systems.Clouds
 local Config = require(Shared.Config)
 local Sky = require(Shared.Sky)
+local Nose = require(script.Nose)
 local Puff = require(script.Puff)
 local Touch = require(script.Touch)
 
 local Clouds = { Name = "Clouds", Dependencies = { "Mount" }, OptionalDependencies = { "Hud" } }
 
 local FAR = 1700 -- studs from the camera to where one is still drawn
+local DREAMS = 400 -- and from where on one that sleeps is only moved now and then
+local TALL = 60 -- studs: below that nobody has a cloud between her paws, whatever the server still says
 local R = 34 -- so thick is it for a finger
 
 local ctx: any, Mount: any
@@ -39,6 +42,9 @@ local laughs: { [string]: number } = {}
 local gulps: { [string]: number } = {} -- [id] = the second of its drink one has heard
 local wrung: string? = nil -- the one I am twisting
 local hearts = 0
+local batted: { [string]: number } = {} -- [id] = my last bat
+local twisted = 0 -- when I last wrung
+local smells: Vector3?, smelt = nil, 0 -- what the one in my paws could drink, and when it last looked
 local told, met = 0, 0 -- the front I have heard coming; when two last met
 
 local function rows(): { [string]: any }
@@ -62,6 +68,12 @@ function Clouds:Where(id: string): Vector3?
 	return spots[id]
 end
 
+-- Does this land take no other weather just now?
+local function tired(land: string?, now: number): boolean
+	local rain = land and ctx.Store:Get("global.Clouds.rain." .. land)
+	return rain ~= nil and rain ~= false and now < rain.till + Config.REST
+end
+
 local function giant(): boolean
 	return Mount:Size() == 3 and not Mount:Busy()
 end
@@ -83,7 +95,7 @@ end
 -- Between her paws: before her breast, higher while she runs.
 local function paws(user: number): (Vector3?, Vector3)
 	local at, look, tall = rider(user)
-	if not at then
+	if not at or tall < TALL then
 		return nil, look
 	end
 	return at + look * tall * 0.52 + Vector3.new(0, tall * 0.34, 0), look
@@ -97,10 +109,11 @@ local function act(name: string, options: any?)
 end
 
 local function bat(id: string)
-	local at, feet = spots[id], Mount:Place()
-	if not at then
+	local at, feet, now = spots[id], Mount:Place(), ctx:Now()
+	if not at or now - (batted[id] or 0) < Config.BAT then
 		return
 	end
+	batted[id] = now
 	local way = (at - feet.Position) * Vector3.new(1, 0, 1)
 	way = if way.Magnitude > 20 then way.Unit else feet.LookVector
 	local puff = puffs[id]
@@ -118,6 +131,10 @@ local function bat(id: string)
 end
 
 local function wring(id: string)
+	if ctx:Now() - twisted < Config.WRING then
+		return
+	end
+	twisted = ctx:Now()
 	local puff = puffs[id]
 	if puff then
 		puff:Kick("wring")
@@ -127,8 +144,13 @@ local function wring(id: string)
 	wrung = id
 	task.spawn(function()
 		local ok, why = ctx.Net:Request("Wring")
-		if not ok and why then
-			ctx.UI.Say(why)
+		if ok and why.later then
+			why = "The last weather still hangs in the air here."
+		elseif ok then
+			return
+		end
+		if why and spots[id] then
+			ctx.Stage.Fx:Pop(ctx.UI.Say(why), spots[id] + Vector3.new(0, 34, 0), { size = 0.7, life = 2 })
 		end
 	end)
 end
@@ -142,6 +164,17 @@ local function take(id: string)
 	ctx.Stage.Buzz("light")
 	task.spawn(function()
 		ctx.Net:Request("Take", { id = id })
+	end)
+end
+
+local function drop(id: string)
+	local puff = puffs[id]
+	if puff then
+		puff:Kick("drop")
+	end
+	ctx.Stage.Sound:Play("cloud.drop", { at = spots[id] })
+	task.spawn(function()
+		ctx.Net:Request("Drop")
 	end)
 end
 
@@ -159,11 +192,7 @@ local function hold(id: string)
 	if not giant() then
 		return
 	elseif Clouds:Held() == id then
-		puffs[id]:Kick("drop")
-		ctx.Stage.Sound:Play("cloud.drop", { at = spots[id] })
-		task.spawn(function()
-			ctx.Net:Request("Drop")
-		end)
+		drop(id)
 	else
 		take(id)
 	end
@@ -191,35 +220,41 @@ local function under(origin: Vector3, direction: Vector3): string?
 	return best
 end
 
-local function offer(id: string?, row: any, now: number)
+-- With a button, for whoever has no finger to rest on it: take, let go, and when it is full: wring. Where the land takes no weather
+-- there is no drop to press; she can let it go, or carry it on.
+local function offer(id: string?, row: any, now: number, land: string?)
 	local Hud = ctx:Get("Hud")
 	if not Hud then
 		return
 	end
-	local held = id ~= nil and row.by ~= false
-	local key = if id then id .. tostring(held) else ""
+	local does = if not id or Clouds:Held() ~= id
+		then "take"
+		elseif Sky.full(row, now) >= 1 and not tired(land, now) then "wring"
+		else "drop"
+	local key = if id then id .. does else ""
 	if offered and offered.id == key then
 		return
 	elseif offered then
 		offered.away()
 		offered = nil
 	end
-	-- One in her paws asks for something only when it is full.
-	if not id or held and Sky.full(row, now) < 1 then
+	if not id then
 		return
 	end
 	offered = {
 		id = key,
 		away = Hud:Offer("clouds", {
-			icon = if held then "drop" else "cloud",
+			icon = if does == "wring" then "drop" elseif does == "drop" then "hand" else "cloud",
 			at = function()
 				return spots[id]
 			end,
 			reach = 400,
 			order = 2,
 			fn = function()
-				if held then
+				if does == "wring" then
 					wring(id)
+				elseif does == "drop" then
+					drop(id)
 				else
 					take(id)
 				end
@@ -283,6 +318,12 @@ local function step(dt: number)
 	local mine, best, close = giant(), nil, Config.REACH
 	local me = Mount:Place().Position
 	local here = Lands.at(me.X, me.Z)
+	local own = Clouds:Held()
+	if not own then
+		smells, smelt = nil, 0
+	elseif now - smelt > 0.5 then
+		smells, smelt = Nose.find(ctx, me, now), now
+	end
 	for id, row in all do
 		local x, y, z, speed = Sky.at(row, now)
 		local at, front = Vector3.new(x, y, z), (eye - Vector3.new(x, y, z)) * Vector3.new(1, 0, 1)
@@ -290,6 +331,12 @@ local function step(dt: number)
 			local spot, look = paws(row.by[1])
 			if spot then
 				at, front, speed = spot, look, 0
+				local to = if id == own and smells
+					then (smells - spot) * Vector3.new(1, 0, 1)
+					else Vector3.zero
+				front = if to.Magnitude > 60 then to else front
+			elseif spots[id] then -- she is small again: up it goes, where it was
+				at = Vector3.new(spots[id].X, y, spots[id].Z)
 			end
 		end
 		spots[id] = at
@@ -316,7 +363,17 @@ local function step(dt: number)
 			laughs[id] = now
 		end
 		local sky = row.coat and Skies.ByCoat[row.coat]
-		puff:Step(dt, {
+		local mood = "sleep"
+		if drinks or full >= 1 and not row.by then
+			mood = "laugh"
+		elseif row.by and full >= 1 then
+			mood = if id == own and tired(here, now) then "oh" else "laugh"
+		elseif row.by then
+			mood = if id ~= own or smells then "oh" else "sleep"
+		elseif speed > 1 then
+			mood = "oh"
+		end
+		local see = {
 			at = at,
 			front = front,
 			size = if row.by and #row.by >= 2 then 1.6 else 1,
@@ -324,9 +381,12 @@ local function step(dt: number)
 			way = way,
 			full = full,
 			dye = sky and sky.dye,
-			mood = if drinks or full >= 1 then "laugh" elseif row.by or speed > 1 then "oh" else "sleep",
+			mood = mood,
 			drinks = drinks,
-		})
+		}
+		if mood ~= "sleep" or row.by or (at - eye).Magnitude < DREAMS or not puff:Rest(dt, see) then
+			puff:Step(dt, see)
+		end
 		spots[id] = puff.at
 		drink(id, row, full, row.land == here)
 		if mine then
@@ -339,7 +399,7 @@ local function step(dt: number)
 	listen(now, me, here)
 	meet(now, all)
 	near = best
-	offer(best, best and all[best], now)
+	offer(best, best and all[best], now, here)
 	if touch then
 		touch:Step(dt)
 	end
@@ -353,8 +413,19 @@ end
 function Clouds.Start()
 	touch = Touch.new({ at = under, tap = tap, hold = hold })
 	ctx.Bin:Add(UserInputService.JumpRequest:Connect(function()
-		local id = near
-		if id and giant() and not Clouds:Held() then
+		local id, own = near, Clouds:Held()
+		if not id or not giant() then
+			return
+		elseif own then
+			-- A white one makes a shower; one that has drunk is not spilt by a jump.
+			if Sky.full(rows()[own], ctx:Now()) <= 0 then
+				wring(own)
+			end
+			return
+		end
+		local feet = Mount:Place()
+		local to = (spots[id] - feet.Position) * Vector3.new(1, 0, 1)
+		if to.Magnitude < 20 or to.Unit:Dot(feet.LookVector) > 0.3 then
 			bat(id)
 		end
 	end))

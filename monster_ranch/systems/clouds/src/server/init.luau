@@ -5,7 +5,8 @@
 	          paid = { [land] = day }        60 stars once a game day and land
 	Global    clouds = { [id] = row }        see shared/Sky; one row is sent when somebody touches it, nothing in between
 	          rain = { [land] = { coat, at, till, x, z, by = { userId } } }      made weather, for the front that runs over the land
-	Hears     nothing. A held cloud is looked at every half second: what does it drink here, is she still a hill?
+	Hears     Big.Sized: who is no hill any more lets go at once
+	A held cloud is looked at every half second: what does it drink here, is she still a hill?
 	API
 	  Clouds:Rain(land, coat, by?, seconds?, at?) -> boolean, why?     the one door to a made weather. by = { player }, at = { x, z }
 	  Clouds:Busy(land) -> unix | nil                                  until when it takes no other one
@@ -170,7 +171,7 @@ local function bat(player: Any, args: Any): Any
 		end
 	end
 	local x, _, z = Sky.at(row, now)
-	local taps = if Sky.rests(row, now) then 1 else (row.hop or 0) + 1
+	local taps = if Sky.rests(row, now - Config.GRACE) then 1 else (row.hop or 0) + 1
 	local path, other, after = Sky.bat(row, now, args.x, args.z, others)
 	send(which, x, z, now, path, taps)
 	if other then
@@ -385,7 +386,12 @@ local function wring(player: Any): Any
 	local x, z, at = head(player)
 	local land = Lands.at(at.x, at.z)
 	local stars = 0
-	if Sky.full(row, now) >= 1 then
+	if Sky.full(row, now) >= 1 and Clouds:Busy(land) then
+		-- The land takes no other weather yet: a few drops, and the cloud keeps what is in it.
+		ctx.Net:FireAll("Wrung", { id = which, land = land, coat = false, x = x or at.x, z = z })
+		ctx.Bus:Publish("Shower", player, { land = land, x = x or at.x, z = z })
+		return { stars = 0, later = true }
+	elseif Sky.full(row, now) >= 1 then
 		local coat, by = row.coat, {}
 		for _, user in row.by do
 			table.insert(by, ctx:PlayerByUserId(user))
@@ -478,6 +484,11 @@ function Clouds.Init(context)
 	ctx.Net:Handle("Drop", function(player)
 		let(player, ctx:Exact())
 		return {}
+	end)
+	ctx.Bus:Subscribe("Big.Sized", function(player)
+		if player and held[player] and not giant(player) then
+			let(player, ctx:Exact())
+		end
 	end)
 	ctx:Every(Config.TICK, function()
 		local now = ctx:Exact()

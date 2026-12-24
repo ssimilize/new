@@ -124,29 +124,23 @@ return function(t)
 			expect((Clock.cow(10))).toBe("dives")
 			expect((Clock.cow(200))).toBe("waits")
 		end)
-		it(
-			"the Long Breath comes on one day of the week, three times, and she gives everything back",
-			function()
-				local days = {}
-				for week = 2900, 2906 do
-					local list = Clock.breaths(week)
-					expect(#list).toBe(3)
-					expect(list[3] - list[1]).toBe(57600)
-					days[(list[1] - 190800) // 86400 % 7] = true
-					for _, at in list do
-						expect((at - 190800) // 604800).toBe(week)
-						expect(Clock.breath(at - 1)).toBe(0)
-						expect(Clock.breath(at + 100)).toBe(1)
-						expect(Clock.breath(at + 481)).toBe(0)
-					end
-				end
-				local count = 0
-				for _ in days do
-					count += 1
-				end
-				expect(count).toBe(7)
+		it("the Long Breath comes when the wonders say so, and she gives everything back", function()
+			local Wonders, at = t.Content("Wonders"), 1_800_000_000
+			expect(Clock.breath(at + 100)).toBe(0)
+			Wonders.Force("toon", at)
+			expect(Clock.breath(at + 100)).toBe(0)
+			Wonders.Force("jelly", at)
+			expect(Clock.breath(at - 1)).toBe(0)
+			local was = 0
+			for second = 0, Clock.LONG + 5 do
+				local now = Clock.breath(at + second)
+				expect(now >= 0 and now <= 1 and math.abs(now - was) < 0.1).toBe(true)
+				was = now
 			end
-		)
+			expect(Clock.breath(at + 100)).toBe(1)
+			expect(Clock.breath(at + Clock.LONG + 1)).toBe(0)
+			Wonders.Force(nil)
+		end)
 	end)
 
 	describe("Jelly: toys", function()

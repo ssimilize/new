@@ -7,7 +7,7 @@ return function(T)
 		Actions = {
 			Bat = { args = T.struct({ id = id, x = T.number(-1, 1), z = T.number(-1, 1) }), rate = 2 }, -- which way it goes
 			Take = { args = T.struct({ id = id }), rate = 1 },
-			Wring = { args = T.none, rate = 1 }, -- -> { stars }: full, it is the weather; white, a shower
+			Wring = { args = T.none, rate = 1 }, -- -> { stars, later }: full, it is the weather; white, a shower; later = the land still rests, it stays full
 			Drop = { args = T.none, rate = 1 },
 		},
 		Events = {

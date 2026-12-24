@@ -192,7 +192,8 @@ return function(t)
 			-- it is white again; the next one has to wait
 			expect(Clouds._row("toon_1").full).toBe(0)
 			h:Advance(11)
-			expect(h:Reject(p, "Clouds.Wring")).toBe("The last weather still hangs in the air here.")
+			expect(h:Call(p, "Clouds.Wring").later).toBe(true) -- a few drops, and it stays full
+			expect(#w.dress).toBe(1)
 			expect(Clouds._row("toon_1").full).toBe(1)
 			h:Advance(Config.RAIN + Config.REST)
 			expect(h:Call(p, "Clouds.Wring").stars).toBe(0) -- the same day
@@ -272,5 +273,26 @@ return function(t)
 			end
 			expect(Clouds._row("toon_1").coat).toBe("comet")
 		end)
+
+		it(
+			"a third tap that comes a breath after it has stopped still counts, a late one begins anew",
+			function()
+				local h, w = world()
+				local Clouds = h:System("Clouds")
+				local p = w.join(3)
+				w.hour.now = 21
+				Clouds._row("toon_1", { x = 0, z = -300, at = Clouds._now() })
+				local function hit(z: number): number
+					w.under(p, "toon_1")
+					return h:Call(p, "Clouds.Bat", { id = "toon_1", x = 0, z = z }).taps
+				end
+				expect(hit(1)).toBe(1)
+				h:Advance(Config.FLIGHT + 0.7)
+				expect(Sky.rests(Clouds._row("toon_1"), Clouds._now())).toBe(true)
+				expect(hit(-1)).toBe(2)
+				h:Advance(Config.FLIGHT + 2)
+				expect(hit(1)).toBe(1)
+			end
+		)
 	end)
 end

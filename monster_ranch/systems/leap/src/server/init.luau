@@ -28,6 +28,7 @@ local EARLY, LATE = 0.8, 6 -- seconds a client may be before the end; after the 
 local Leap = {
 	Name = "Leap",
 	Dependencies = { "Big", "Mount", "Land", "Bag" },
+	OptionalDependencies = { "Friends" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -148,6 +149,10 @@ function Leap.Init(context)
 		flight.at = now
 		ctx:Session(player).now = flight
 		ctx:DirtySession(player, "now")
+		local Friends = ctx:GetSystem("Friends")
+		if Friends then
+			Friends:Remember(player, "seesaw", lead)
+		end
 		ctx.Bus:Publish("Leapt", player, { seam = board.seam, to = flight.land, size = size, with = with })
 		ctx:After(flight.seconds + LATE, function()
 			if ctx:IsReady(player) then

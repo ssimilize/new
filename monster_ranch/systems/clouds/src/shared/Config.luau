@@ -18,9 +18,11 @@ return {
 	BAT = 1, -- seconds from one bat of a cloud to the next
 	HOP = 24, -- each tap in the air throws it so much higher
 	TAPS = 3,
+	GRACE = 1, -- seconds after it has come to rest in which the next tap still counts on
 	DRIFT = { r = 34, period = 96, bob = 4 },
 	DRINK = 8, -- seconds until it is full
 	DEEP = 3, -- water so deep counts
+	NOSE = 200, -- studs: so far off it smells what it could drink, and looks there
 	STILL = 7, -- studs a half second: she stands
 	RAIN = 240,
 	BOTH = 2, -- two hills on one: so many times as long
