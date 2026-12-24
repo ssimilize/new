@@ -14,7 +14,8 @@
 			On = Live or function,     false: cannot be touched now
 			Order = 0,                 a higher one lies over nearer things (a bubble over its pet)
 			Far = 150,                 studs from the camera
-			Near = 14,                 studs from the player; closest of these belongs to X on a pad and E on a keyboard
+			Near = 14,                 studs from the player; closest of these belongs to X on a pad and E on a keyboard, but
+			                           not while the HUD shows only something else (Hud:Only without its Name)
 			Icon = "bowl",             shown beside that key; without it there is no hint
 			Name = "Pet_staticat",     of the button, for specs
 		})
@@ -263,7 +264,7 @@ local function choose(places: { [any]: Vector3 })
 			if thing == target then
 				away -= 1.5 -- it does not flicker between two
 			end
-			if away < bestAway and away <= (thing.Near or 14) then
+			if away < bestAway and away <= (thing.Near or 14) and Hud.Wants(thing.button.Name) then
 				best, bestAway = thing, away
 			end
 		end
@@ -361,7 +362,8 @@ local function buildHint(): any
 		if now and at then
 			local point = camera:WorldToViewportPoint(at + Vector3.new(0, widthOf(now) * 0.6, 0))
 			size(scale())
-			tag.Position = UDim2.fromOffset(point.X, math.max(point.Y - 6, 70 * scale()))
+			-- Never so high that it lies on the counter in the middle of the top edge.
+			tag.Position = UDim2.fromOffset(point.X, math.max(point.Y - 6, 108 * scale()))
 		end
 	end
 end

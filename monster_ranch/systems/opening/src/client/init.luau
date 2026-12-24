@@ -441,6 +441,16 @@ local function kittenAt(): Vector3
 	return waiting() or cradle()
 end
 
+-- Until her own flight the kitten lives beside the landing flower: this minute is about her, and her spot is at the other end
+-- of the ranch. on = false: she has the whole ranch again.
+local function beside(on: boolean)
+	local Pets = ctx:Get("Pets")
+	if not Pets or not Pets.Near then
+		return
+	end
+	Pets:Near(Config.LINE, if on then (plot * CFrame.new(Config.BESIDE)).Position else nil)
+end
+
 -- With a kitten at home: who somebody is, if they were never asked, else her meal, or the jump if there is nothing to eat.
 local function onward(asked: boolean?): string
 	if not asked and Visit.wanted(ctx) then
@@ -451,6 +461,7 @@ end
 
 function enter.egg()
 	only({ "Pets.Stars" })
+	beside(true) -- before she is there: she never runs to her own spot first
 	look:At(kittenAt)
 end
 
@@ -478,6 +489,7 @@ end
 
 function enter.who()
 	only({ "Pets.Stars" })
+	beside(true)
 	look:At(kittenAt)
 end
 
@@ -510,18 +522,22 @@ end
 
 function enter.feed()
 	only({ "Pets.Stars", "Pets.Feed" })
+	beside(true)
 	look:At(kittenAt)
 	sated = 0
 end
 
 function during.feed(dt: number)
-	press("Pets.Feed", Config.POUR)
-	show("hold", "Pets.Feed")
 	local Pets = ctx:Get("Pets")
 	local hungry = Pets ~= nil
 		and Live.Untrack(function()
 			return Pets:Jar() > Config.ENOUGH and Pets:FeedFirst()
 		end)
+	-- Help is for somebody who still has something to pour: from LATE on it would hold an empty jar for good.
+	if hungry or pressed then
+		press("Pets.Feed", Config.POUR)
+	end
+	show("hold", "Pets.Feed")
 	-- The thumb is up and most of it is eaten: Feed stays where it is, and now there is Jump.
 	sated = if hungry or pressed or next(held) then 0 else sated + dt
 	if sated > 0.5 then
@@ -534,6 +550,7 @@ after.feed = release
 
 function enter.jump()
 	only({ "Pets.Stars", "Pets.Feed", "jump" }, FLIGHT)
+	beside(true)
 	look:At(kittenAt)
 end
 
@@ -550,6 +567,7 @@ after.jump = release
 
 function enter.fly()
 	look:At(nil)
+	beside(false)
 end
 
 function during.fly()
@@ -565,6 +583,7 @@ end
 
 function enter.over()
 	look:At(nil)
+	beside(false)
 	only(nil)
 	leave()
 	over(true)

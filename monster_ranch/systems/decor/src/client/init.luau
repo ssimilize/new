@@ -30,6 +30,7 @@ local ctx: any
 local troupe: any, play: any, build: any
 local mine: string
 local others: { [string]: any } = {}
+local gifts: { string } = {} -- what came and nobody has been told of yet
 local look = 0
 
 -- ─── Neighbours ──────────────────────────────────────────────────────────────────────
@@ -65,6 +66,27 @@ local function visit(at: Vector3?)
 	end
 end
 
+-- What came is told at home: not over the first minute, and not in a flight.
+local function tell()
+	local opening, Flight = ctx.Store:Get("profile.Opening"), ctx:Get("Flight")
+	if
+		#gifts == 0
+		or ctx.UI.Hud.Now() ~= "ranch"
+		or (opening and not opening.done)
+		or (Flight and Flight:Busy())
+	then
+		return
+	end
+	ctx.UI.Toast({
+		Text = if #gifts == 1
+			then { "New in your chest: %s", ctx.UI.Say(DecorRows.ById[gifts[1]].name) }
+			else { "%s new things in your chest!", #gifts },
+		Icon = "gift",
+		Kind = "good",
+	})
+	table.clear(gifts)
+end
+
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────
 
 local function step(real: number)
@@ -78,6 +100,7 @@ local function step(real: number)
 	if look <= 0 then
 		look = 0.5
 		visit(at)
+		tell()
 	end
 	for _, one in others do
 		one:Step(dt, beat, at)
@@ -113,19 +136,7 @@ local function open()
 	end)
 	ctx:OnStep(step, { name = "World" })
 	ctx.Net:On("Gift", function(news)
-		if #news.ids == 1 then
-			ctx.UI.Toast({
-				Text = { "New in your chest: %s", ctx.UI.Say(DecorRows.ById[news.ids[1]].name) },
-				Icon = "gift",
-				Kind = "good",
-			})
-		else
-			ctx.UI.Toast({
-				Text = { "%s new things in your chest!", #news.ids },
-				Icon = "gift",
-				Kind = "good",
-			})
-		end
+		table.move(news.ids, 1, #news.ids, #gifts + 1, gifts)
 	end)
 	ctx.Bin:Add(function()
 		build:Close()

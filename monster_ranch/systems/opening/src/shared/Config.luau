@@ -32,6 +32,9 @@ return {
 	BORN = 4.6, -- until she stands on her feet and has seen the player
 	WHO = 45, -- seconds nobody answers "Who are you?": the hero that stands there is a good one, and home it goes
 	POUR = 4, -- seconds it holds the food
+	-- Where the kitten lives until her own flight, on the plot: 13 studs before the landing flower. From there the camera of her
+	-- meal looks over the petals, nothing stands between, and Big Mama is behind her.
+	BESIDE = Vector3.new(25, 0, 1),
 
 	-- The steps after it
 	GLANCE = 5, -- seconds the camera stays on a pet that shows something, if nobody walks

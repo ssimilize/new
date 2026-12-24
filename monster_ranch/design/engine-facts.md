@@ -20,6 +20,11 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 | Neon burns | It shines about twice as bright as its colour. One star in gold: 0.8 and 1.0 of the colour = flat lemon (1, 1, 0) with a strong bloom, 0.65 yellow with a soft shine, **0.5 to 0.56 true gold without a shine**, 0.4 brown. Neon is always flat; SmoothPlastic keeps the form, or paint the roundness on it: `Craft.lamp(shape)` (all stars since 23 Dec). `packages/Craft/Glow` dims all things of the kit; hand-made parts use `Glow.colour`. |
 | Depth of field smears a painted sky | `FarIntensity` 0.3 turns the whole skybox into a grey blur, because the sky is always the farthest thing. `blurFar` stays 0 in every look. |
 | Glass over glass | A see-through thing behind Glass is not drawn: a jar of glass needs a filling of Neon or of an opaque material. |
+| The sky washes out matt things | `EnvironmentSpecularScale` mirrors the sky in every material, most in ground seen at a flat angle: lawn painted 74DB4C came out AEEC82, near the camera D7F4A1. 0.35 x (shine of the look)^3 keeps foil and jelly shining and leaves plastic alone (24 Dec, board of painted squares, four hours of the day: `labs/pitch/board.luau`). |
+| Sun and shade add up | Both strong = more than white, and every pale colour burns out. What looks at the camera mostly lies in the shade, because the sun stands behind the things: keep the shade, take the sun down to 0.42 of what the look says. All of it in one place: `core/client/Stage/Measure.luau`. Picture of the ranch by day before and after: light 0.78 to 0.61, strength of colour 0.34 to 0.53, nearly white 18 % to 4 %. |
+| The air counts from the first metre | `Atmosphere.Density` lies on everything behind the fence already: 0.3 of the painted value, `Offset` 0. |
+| A rough surface catches a low sun | The shine of a low sun spreads over a whole hero with `Roughness` 1 and lays a white fog on her. A black `RoughnessMap` (one of 8 x 8 for all) ends it; the glow map then needs `EmissiveStrength` 2.6 by day and 2.4 at night for paint at 0.56. |
+| A slow start says nothing about the machine | While the game loads every frame is long. Our own level (`Stage/Quality`) went down to the lowest in those seconds and stayed there for the whole visit: no shadows on a good PC. Frames under a cover do not count now, and soon after the start it tries to go up again. |
 
 ### Bodies made in the game (the player's figure, 23 Dec, Edit mode)
 | Fact | Numbers |
@@ -61,6 +66,7 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 |---|---|
 | A share of a box without a width is nothing | A TextScaled label of width scale 1 in a frame with `AutomaticSize` X: the frame asks the label, the label takes a share of the frame, both end at 0 and the text shrinks to its smallest size while its outline stays thick. Give the label `AutomaticSize` X and `Size` (0, 1) itself. `c:Problems()` reports such boxes. |
 | The first pictures | have a viewport of 1 x 1. |
+| A ViewportFrame on a board in the world | is not drawn at all, not even its background, when its `SurfaceGui` lies in the workspace; labels and images beside it are. Put the `SurfaceGui` into PlayerGui with `Adornee` = the part and `ResetOnSpawn` = false, and destroy it together with the part (24 Dec 2026; the flag on the Moon, `systems/world_moon/src/client/Flag.luau`). The picture tool draws both ways. |
 | A closed screen | is destroyed, its handlers run after the destruction (`Destroying` is deferred). Setting `Parent = nil` on a destroyed thing is fine, any other parent is an error. |
 
 ### What scripts may not write

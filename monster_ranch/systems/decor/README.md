@@ -43,7 +43,7 @@ hide in the chest and are burped out again; when a giant comes, Hermann is close
 | `Away` | `slot` | `slot`, also when it is away already | |
 | `Treat` | `line, food` | `taste, first, hearts` | a pet that does not live here |
 
-Event `Gift { ids, why }`. Topics `Bought Given Placed Loved`. Cues `Played(id, "touch" | "pet" | "giant")`, `Placing(on)`.
+Event `Gift { ids, why }`: told at home, never over the first minute or in a flight. Topics `Bought Given Placed Loved`. Cues `Played(id, "touch" | "pet" | "giant")`, `Placing(on)`.
 
 ## API
 

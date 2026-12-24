@@ -12,6 +12,8 @@
 		herd:Hold(line, who) -> entry?   she is somebody else's until herd:Free(line, who); nil: not here or taken
 		herd:Watch(entry, from, seconds)  the others make way for a camera at `from`, and look at her
 		herd:Visit(line)             she runs to the player and shows off
+		herd:Near(line, at?)         she lives at this place for now instead of at her own spot; nil: at her spot again
+		herd:Kept(line) -> boolean   does she live at such a place now?
 		herd:Welcome()               the player is home: the small ones come running
 		herd:Hatch(shell)            the egg opened in the cradle
 		herd.Entries[line] = { line, body, home, held, act, hidden }
@@ -46,6 +48,7 @@ function Herd.new(ctx: any, plot: CFrame, model: any)
 		_model = model,
 		_rng = Rng.new(Rng.seed("pets")),
 		_spots = {},
+		_near = {}, -- [line] = where she lives for now
 		_time = 0,
 		_order = {}, -- lines, for whose turn it is to think
 		_turn = 0,
@@ -70,6 +73,10 @@ end
 
 function Herd:_world(spot: Vector3): Vector3
 	return (self._plot * CFrame.new(spot)).Position
+end
+
+function Herd:_lives(line: string): Vector3
+	return self._near[line] or self:_world(self._spots[line])
 end
 
 function Herd:_player(): Vector3?
@@ -116,7 +123,7 @@ function Herd:_add(line: string, pet: any): any
 	local entry: any = {
 		line = line,
 		bin = Bin.new(),
-		home = self:_world(self._spots[line]),
+		home = self:_lives(line),
 		next = self._time + random(self, 0.3, 7),
 		worn = pet.worn or nil,
 		rank = pet.rank,
@@ -219,7 +226,7 @@ function Herd:Sync()
 		end
 		self:_dress(entry, pet)
 		self:_weigh(entry)
-		local home = self:_world(self._spots[line])
+		local home = self:_lives(line)
 		if (home - entry.home).Magnitude > 0.5 then
 			entry.home = home
 			if not entry.held then
@@ -557,6 +564,7 @@ end
 local CHILD = { { "stroll", 5 }, { "rest", 3 }, { "play", 4 }, { "star", 2 }, { "greet", 3 }, { "climb", 2 } }
 local GROWN = { { "stroll", 4 }, { "rest", 4 }, { "star", 1 }, { "greet", 3 } }
 local GIANT = { { "stroll", 2 }, { "rest", 4 }, { "greet", 4 }, { "sneeze", 1 } }
+local AWAY = { play = true, climb = true } -- they lead to somebody else: not while she is kept near somebody
 
 function Herd:_think(entry: any)
 	local body = entry.body
@@ -586,7 +594,7 @@ function Herd:_think(entry: any)
 		for _, row in list do
 			roll -= row[2]
 			if roll <= 0 then
-				if Ideas[row[1]](self, entry) then
+				if not (self:Kept(entry.line) and AWAY[row[1]]) and Ideas[row[1]](self, entry) then
 					return
 				end
 				break
@@ -594,6 +602,15 @@ function Herd:_think(entry: any)
 		end
 	end
 	entry.next = self._time + random(self, 2, 5) -- she just stands there and looks around
+end
+
+function Herd:Near(line: string, at: Vector3?)
+	self._near[line] = at and Vector3.new(at.X, self._plot.Y, at.Z) or nil
+	self:Sync()
+end
+
+function Herd:Kept(line: string): boolean
+	return self._near[line] ~= nil
 end
 
 function Herd:Visit(line: string)

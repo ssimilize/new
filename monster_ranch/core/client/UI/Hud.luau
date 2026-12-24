@@ -6,7 +6,9 @@
 		Hud:Aside("hatch", true)    everything steps aside as long as somebody asks for it, whatever the mode
 		Hud.Current()               the mode (Live)
 		Hud:Find("jar")             the control, for things that fly into it
-		Hud:Only("opening", { "jump" })   nothing but these, in the modes they have; nil gives the rest back
+		Hud:Only("opening", { "jump" })   nothing but these, in the modes they have; nil gives the rest back. Keys leave the
+		                                  things of the world alone meanwhile (Touch), but for those named here
+		Hud.Wants("jump") -> boolean       is this one named by everybody who asked for Only?
 
 	Slots: topLeft top topRight left right bottomLeft bottom bottomRight. The corner under the thumb puts its first
 	control into the corner, the second beside it, the third above. For left-handed players left and right change
@@ -60,13 +62,20 @@ function Hud.scale(size: Vector2): number
 	return math.clamp(math.min(size.Y / 320, size.X / 568) ^ 0.42, 0.85, 2.2)
 end
 
-local function visible(item: any, mode: string): boolean
+function Hud.Wants(id: string): boolean
 	for _, ids in only do
-		if not table.find(ids, item.id) then
+		if not table.find(ids, id) then
 			return false
 		end
 	end
-	return mode ~= "off" and next(aside) == nil and (item.modes == nil or table.find(item.modes, mode) ~= nil)
+	return true
+end
+
+local function visible(item: any, mode: string): boolean
+	return Hud.Wants(item.id)
+		and mode ~= "off"
+		and next(aside) == nil
+		and (item.modes == nil or table.find(item.modes, mode) ~= nil)
 end
 
 local function slotOf(item: any): string

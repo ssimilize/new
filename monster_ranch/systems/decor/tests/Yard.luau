@@ -2,7 +2,8 @@
 	Yard: what the client specs of the decor share.
 
 		local Yard = require("./Yard")(t)
-		local h, p, c, decor, parts = Yard.world({ lines, before = fn(h, p), placed = { id, ... }, clients, viewport, touch, network, localeId })
+		local h, p, c, decor, parts = Yard.world({ lines, before = fn(h, p), placed = { id, ... }, clients, viewport, touch, network, localeId,
+			more = { system, ... } })
 		Yard.put(h, p, id, x, z)      the player gets one and it stands there         Yard.stand(c, spot)   Yard.count(c)
 		Yard.inside(c, fn)            runs in the client                              Yard.heard(c, "Decor.Played") -> list
 ]]
@@ -19,9 +20,11 @@ return function(t)
 
 	function Yard.world(options: any?)
 		local o = options or {}
-		local h = t.TestKernel.new({
-			systems = { "pets", "worlds", "eggs", "flight", "seesaw", "ranch", "decor" },
-		})
+		local systems = { "pets", "worlds", "eggs", "flight", "seesaw", "ranch", "decor" }
+		for _, id in o.more or {} do
+			table.insert(systems, id)
+		end
+		local h = t.TestKernel.new({ systems = systems })
 		local p = h:Join()
 		for _, line in o.lines or { "staticat" } do
 			h:System("Pets"):Welcome(p, line)

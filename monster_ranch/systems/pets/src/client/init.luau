@@ -23,6 +23,7 @@ local Pour = require(script.Pour)
 local Shot = require(script.Shot)
 
 local LOST = "Connection problem"
+local WHIMS = { decor = true, ranch = true } -- they only play with her: not while she is kept near somebody (Near)
 
 local Pets = { Name = "Pets", Screens = { "PetCard", "Team" } } :: any
 
@@ -88,6 +89,9 @@ function Pets:Borrow(line: string, who: string): any
 	if feeding and feeding.Line == line then
 		return nil
 	end
+	if WHIMS[who] and herd and herd:Kept(line) then
+		return nil -- somebody looks for her where she is
+	end
 	local entry = herd and herd:Hold(line, who)
 	if entry then
 		entry.borrowed = who
@@ -110,6 +114,17 @@ function Pets:Visit(line: string)
 	if herd then
 		herd:Visit(line)
 	end
+end
+
+-- She lives at `at` for now, strolls and rests around it; nil: at her own spot again. She can be fed and borrowed meanwhile.
+function Pets:Near(line: string, at: Vector3?)
+	if herd then
+		herd:Near(line, at)
+	end
+end
+
+function Pets:Lives(line: string): string
+	return if herd and herd:Kept(line) then "near" else "home"
 end
 
 function Pets:Expect(): (any, number?) -> ()

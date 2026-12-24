@@ -58,6 +58,8 @@ Pets:FeedFirst()   -- Live: not CanBuy, and the jar holds at least a quarter of 
 | 90 | the opening | | | |
 
 HUD mode: seesaw sets `show` at the tap; flight sets `flight` at the bang and `ranch` when the player is home; nobody else sets one.
+While somebody shows only a few controls (`Hud:Only`), the key E or X belongs to nothing else in the world either: `Hud.Wants(name)`. A line that tells something new (a present, a medal)
+waits until the player is home and `profile.Opening.done`: the first minute has no words but its own.
 Music: `Energy(0.1)` at home; the tap hushes it to a roll; the last landing is the bang; each gate is a bang into the next world's song (worlds); flight lets it
 breathe at the top and bring it back in the dive; `Band:Resume()` and `Energy(0.1)` at home (flight).
 
@@ -87,6 +89,8 @@ Pets:Body(line) -> critter?                          -- to look at or point at, 
 Pets:Borrow(line, who) -> critter?                   -- nobody else moves her until GiveBack. nil: not here, or lent already
 Pets:GiveBack(line)                                  -- from where she is now she goes home by herself
 Pets:Visit(line)                                     -- book, wish: she comes running to the player and shows off
+Pets:Near(line, at?)                                 -- she lives at this place of the world for now, strolls and rests around it; nil: at her own spot again
+Pets:Lives(line) -> "home" | "near"                  -- "near": decor and ranch cannot borrow her for fun
 Pets:Expect() -> pay                                 -- stars are on their way
 Pets:JarTop() -> Vector3                             -- where stars go in
 Pets:FeedFirst() -> boolean                          -- Live, section 1
