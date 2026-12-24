@@ -11,6 +11,7 @@
 		stream:Site(id)              a home site has been taken or left: its present goes or comes
 		stream:Float(now)            what floats in a basin that runs dry goes down with the water (shared/Tide)
 		stream:Root(row) -> instance | nil
+		stream:Lay(row, move | nil)  the thing and all that is fastened to it stand at move * their place for now; nil: at their place again
 		stream:Waiting() -> count    how many are wanted and not down yet
 		stream:Count() -> all, shown
 ]]
@@ -66,6 +67,21 @@ local function measure(self: any, one: any)
 	end
 end
 
+-- Where it stands now.
+local function placed(one: any): CFrame
+	return if one.laid then one.laid * one.at else one.at
+end
+
+local function move(one: any, to: CFrame)
+	if one.life then
+		one.life:Move(to)
+	elseif one.swing then
+		one.swing:Move(to)
+	else
+		one.thing:PivotTo(to)
+	end
+end
+
 -- Reads a land in a thread of its own: about 100 ms of work, a slice of every frame.
 function Stream:_read(land: string)
 	self._lands[land] = true
@@ -105,7 +121,7 @@ end
 
 function Stream:_put(one: any)
 	local row, World = one.row, self._ctx.World
-	local thing = World.Kit:Put(row.recipe, one.at, {
+	local thing = World.Kit:Put(row.recipe, placed(one), {
 		scale = row.scale * one.factor,
 		shadow = if row.flat then false else nil,
 		colour = row.colour,
@@ -155,12 +171,7 @@ function Stream:Float(now: number)
 		local deep = sunk(one, now)
 		if math.abs(deep - one.deep) > 0.02 then
 			one.deep = deep
-			local at = one.at + Vector3.new(0, deep, 0)
-			if one.life then
-				one.life:Move(at)
-			else
-				one.thing:PivotTo(at)
-			end
+			move(one, placed(one) + Vector3.new(0, deep, 0))
 		end
 	end
 end
@@ -179,6 +190,18 @@ function Stream:Count(): (number, number)
 end
 
 -- Near enough that somebody may be looking at it.
+function Stream:Lay(row: any, to: CFrame?)
+	for _, part in { row, table.unpack(row.parts or {}) } do
+		local one = self._of[part]
+		if one and one.laid ~= to then
+			one.laid = to
+			if one.thing then
+				move(one, placed(one) + Vector3.new(0, one.deep or 0, 0))
+			end
+		end
+	end
+end
+
 function Stream:_seen(one: any): boolean
 	local camera = workspace.CurrentCamera
 	return camera ~= nil and (one.at.Position - camera.CFrame.Position).Magnitude < max(LOOK, one.long * 12)
@@ -326,7 +349,7 @@ function Stream:Step()
 		end
 	end
 	for one in self._wheels do
-		one.life:Move(one.at * CFrame.Angles(0, 0, math.rad(one.row.wheel) * (clock % 3600)))
+		one.life:Move(placed(one) * CFrame.Angles(0, 0, math.rad(one.row.wheel) * (clock % 3600)))
 	end
 end
 

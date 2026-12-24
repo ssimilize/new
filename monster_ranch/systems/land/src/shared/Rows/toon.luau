@@ -142,6 +142,8 @@ at leaf -371,-100 up268 turn152 x1.2 sway4
 at leaf -363,-85 up288 turn90 x1.2 sway4
 
 at steps -225,395 x0.4 flat
+at ink_ramp -222,341 y8 house turn90
+at ink_table -84,341 y8 house turn90
 ring lolly 3 -225,395 36 horse x0.7 from200 to320 sway3
 
 at monument -552,-552 house x2.6 turn45

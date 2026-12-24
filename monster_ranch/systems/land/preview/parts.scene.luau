@@ -31,6 +31,16 @@ return function(s)
 		{ "toon/fold_thread", 0, 33, 0, nil, nil, Color3.fromRGB(255, 111, 168) },
 		{ "toon/fold_stitch", -50, 0, 20, nil, nil, Color3.fromRGB(104, 172, 246) },
 	})
+	show("desk", Vector3.new(-120, 352, 70), Vector3.new(0, 312, -8), {
+		{ "toon/ink_ramp", -40, 0, 0, CFrame.Angles(0, math.pi / 2, 0) },
+		{ "toon/ink_table", 40, 0, 0, CFrame.Angles(0, math.pi / 2, 0) },
+	})
+	show("duck", Vector3.new(15, 312, 34), Vector3.new(0, 306, 0), {
+		{ "toon/duck", 0, 1, 0, CFrame.Angles(0, 0.5, 0), 2.6 },
+		{ "toon/lily", 13, 0.4, 8, CFrame.Angles(0, 1, 0), 2.6 },
+		{ "toon/lily", -14, 0.4, 2, CFrame.Angles(0, -1, 0), 3.4 },
+		{ "toon/duck", 11, 1, -9, CFrame.Angles(0, -0.8, 0), 1 },
+	})
 	show("pond", Vector3.new(-14, 326, 58), Vector3.new(4, 303, 4), {
 		{ "plush/button_pond", 0, 0, 0 },
 		{ "plush/rope", 34, 7, 0, CFrame.Angles(0, math.pi / 2, 0), 1.4 },

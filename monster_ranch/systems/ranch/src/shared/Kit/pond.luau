@@ -68,23 +68,42 @@ return {
 		end,
 	},
 
-	-- A leaf that carries a frog, 5 across, with its flower.
+	-- A leaf that carries a frog, 5 across, with its flower: a round pad with a rim that curls up, and three rings of petals. In the lake
+	-- it is three times as large and one swims past it.
 	["toon/lily"] = function(make)
 		local Shape = make.Shape
 		local outline = {}
-		for i = 0, 11 do
-			local a = 0.35 + i / 11 * (2 * math.pi - 0.7)
-			outline[i + 1] = { math.cos(a) * 2.5, math.sin(a) * 2.5 }
+		for i = 0, 27 do
+			local a = 0.24 + i / 27 * (2 * math.pi - 0.48)
+			local r = 2.5 + 0.05 * math.sin(a * 9)
+			outline[i + 1] = { math.cos(a) * r, math.sin(a) * r }
 		end
-		outline[13] = { 0.5, 0 }
-		local leaf = Shape.slab(outline, 0.3, { colour = 0x3FC45A }):Turn(-90, 0, 0)
-		leaf:Split(function(x, _, z)
-			return math.sin(math.atan2(z, x) * 6) - 0.6
-		end, 0x7BE070)
-		local flower = Shape.slab(Shape.Outline.star(6, 0.95, 0.5), 0.35, { colour = 0xFFB9DC })
-		flower:Add(Ink.disc(Shape, 0.7, 0.7, Ink.GOLD, 6), 0, 0, 0.2)
-		leaf:Add(flower:Turn(-62, 20, 0):Minor(), -1.3, 0.45, 0.9)
-		return dress(make, leaf, 4, 0.12)
+		outline[29] = { 0.35, 0 }
+		local leaf = Shape.slab(outline, 0.24, { round = 0.09, steps = 1, colour = 0x35B558 }):Turn(-90, 0, 0)
+		leaf:Split(function(x, _, z) -- veins from the notch, thinner outwards
+			local far = math.sqrt(x * x + z * z)
+			return 0.13 - 0.035 * far - math.abs(math.sin(math.atan2(z, x) * 4.5)) * far * 0.22
+		end, 0x86E37A)
+		leaf:Warp(function(x, y, z)
+			local far = math.sqrt(x * x + z * z) / 2.5
+			return x, y + 0.34 * math.max(0, far - 0.72) ^ 1.4 * 4, z
+		end)
+		local flower = Shape.new()
+		for ring, row in { { 9, 0.95, 24, 0xFF9CCB }, { 7, 0.74, 48, 0xFFC4E0 }, { 5, 0.5, 70, 0xFFEAF4 } } do
+			for i = 1, row[1] do
+				local petal = Shape.puff({
+					{ 0, 0, 0.2, 0.15 },
+					{ 0, 0, 0.55, 0.25 },
+					{ 0, 0.04, 0.95, 0.1 },
+				}, { detail = 1, blend = 0.3 })
+					:Scale(row[2] * 1.15, row[2] * 0.5, row[2] * 1.1)
+					:Paint(row[4])
+				flower:Add(petal:Turn(-row[3], 0, 0):Turn(0, (i + ring * 0.5) / row[1] * 360, 0))
+			end
+		end
+		flower:Add(Shape.ball(0.5, 3):Paint(0xFFC93C), 0, 0.22, 0)
+		leaf:Add(flower:Turn(-10, 0, 8), -1.1, 0.24, 0.75)
+		return dress(make, leaf, 4, 0.1)
 	end,
 
 	-- A frog with a crown who waits for something. 3 across, sits at 0, looks +z.

@@ -4,6 +4,8 @@
 	API       everything of shared/Api: At, Height, Thing, Things, Spots, All ..; Land:Hour(), Land:Weather(land); and
 	  Land:RootOf(row) -> instance | nil    the same for a row, also one without a key
 	  Land:Root(key) -> instance | nil      Land:Near() -> { land id }
+	  Land:Lay(row, move | nil)             the thing and all that is fastened to it stand at move * their place for now (a plant that
+	                                        steps out of a ring on its own feet); nil: back at their place. In every frame, if you like
 	  Land:Express(index) -> Model | nil    0 the engine, 1 to 4 a wagon of the train on the dog (shared/Express has the way)
 	  Land:Settled() -> boolean             all that is to be seen from here stands (pictures, the cover)
 	  Land:Ask(hour?, coat?)                only this hour and weather on this screen (pictures, films); nothing: by the clock
@@ -77,6 +79,10 @@ end
 
 function Land:RootOf(row: any): any
 	return stream:Root(row)
+end
+
+function Land:Lay(row: any, move: CFrame?)
+	stream:Lay(row, move)
 end
 
 function Land:Express(index: number): any

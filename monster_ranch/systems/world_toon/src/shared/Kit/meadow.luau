@@ -379,19 +379,67 @@ return {
 		return { make.Craft.piece(hill, "SmoothPlastic") }
 	end,
 
-	-- A duck, 6 long, swims towards +z; the small ones are the same at half the size.
+	-- A duck, 6 long, swims towards +z; the small ones are the same at half the size, the large one in the pond nearly three times as
+	-- large, so its outline has to be round. One skin from the breast to the tail that is up to something.
 	["toon/duck"] = function(make)
 		local Shape = make.Shape
-		local duck = Shape.ball(Vector3.new(4.6, 3.6, 6.2), 1, 2.2):Paint(Ink.GOLD):Move(0, 1, 0)
-		duck:Warp(function(x, y, z)
-			return x, y + math.max(0, -z - 1.4) * 0.7, z -- a tail that is up to something
+		local duck = Shape.puff({
+			{ 0, 1.1, -0.2, 2.15 },
+			{ 0, 1.2, 1.2, 1.9 },
+			{ 0, 1.5, -1.8, 1.5 },
+			{ 0, 2.5, -2.75, 0.75 },
+			{ 0, 3.1, -3.15, 0.36 },
+			{ 0, 2.6, 1.6, 1.15 },
+			{ 0, 4.1, 1.8, 1.72 },
+		}, { detail = 4, blend = 0.32 }):Paint(function(_, y, z)
+			return if y < 0.75 and z < 2.6 then 0xFFB52E else 0xFFD447
 		end)
-		duck:Add(Shape.ball(Vector3.new(3.4, 3.3, 3.4), 1):Paint(Ink.GOLD), 0, 4, 1.8)
-		duck:Add(Shape.box(Vector3.new(1.7, 0.6, 1.7), { colour = ORANGE }), 0, 3.6, 3.8)
-		local pieces = toon(make, duck, 5, 0.18)
+		for _, side in { -1, 1 } do -- wings folded, with two feathers each
+			local wing = Shape.puff({
+				{ 0, 0, 0.5, 1.0 },
+				{ 0, 0.1, -0.6, 0.85 },
+				{ 0, 0.45, -1.7, 0.42 },
+			}, { detail = 2, blend = 0.3 })
+				:Scale(0.5, 1, 1)
+				:Paint(function(_, y, z)
+					return if math.sin(z * 4.6 + y * 1.4) > 0.72 then 0xF0962A else 0xFFC22E
+				end)
+			duck:Add(wing:Turn(0, side * -8, side * 10), side * 2.05, 1.65, -0.35)
+		end
+		local bill = Shape.puff({
+			{ 0, 0, 0, 0.72 },
+			{ 0.42, 0.02, 0.62, 0.44 },
+			{ -0.42, 0.02, 0.62, 0.44 },
+			{ 0, 0.1, 0.72, 0.42 },
+		}, { detail = 2, blend = 0.3 })
+			:Scale(1, 0.62, 1)
+			:Paint(ORANGE)
+		duck:Add(bill, 0, 3.75, 3.3)
+		for i, x in { -0.28, 0.05, 0.36 } do -- what the wind does to a hairdo
+			duck:Add(
+				Shape.tube(
+					{ { x * 0.4, 5.55, 1.6 }, { x, 6.05, 1.35 }, { x * 2.1, 6.35 - 0.12 * i, 0.95 } },
+					{ 0.2, 0.17, 0.05 },
+					{ sides = 7, smooth = 2, colour = 0xFFC22E }
+				)
+			)
+		end
+		local pieces =
+			make.Craft.toon(duck, { unit = 5, line = 0.15, strokes = 0, shine = true, shade = 0.22 })
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 1.1, { look = { 0, 0.2 } }):Turn(0, side * 24, 0), side * 0.85, 4.6, 3.35)
+			face:Add(
+				Ink.eye(Shape, 1.15, { points = 14, look = { side * -0.1, 0.25 } }):Turn(-6, side * 27, 0),
+				side * 0.82,
+				4.55,
+				3.32
+			)
+			face:Add(
+				Ink.disc(Shape, 0.62, 0.4, 0xFF9FA6, 12):Turn(4, side * 44, 0):Minor(),
+				side * 1.28,
+				3.75,
+				3.0
+			)
 		end
 		pieces[1].shape:Add(face)
 		return pieces
