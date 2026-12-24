@@ -29,7 +29,7 @@ return {
 				{ 0.62, tall, true },
 				{ 0.5, tall - 0.8 },
 				{ 0, tall - 0.8 },
-			}, { sides = 7, colour = ({ RED, 0xFF9A3C, GOLD, 0x62D96B, SKY })[i] })
+			}, { sides = 6, colour = ({ RED, 0xFF9A3C, GOLD, 0x62D96B, SKY })[i] })
 			organ:Add(pipe, -4.8 + i * 1.6, 1.8, -0.2)
 		end
 		-- White keys, one of them pressed by nobody.
@@ -64,9 +64,9 @@ return {
 		end
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 0.46, { look = { 0, 0.5 } }), side * 0.42, 0.95, 0.7)
+			face:Add(Ink.eye(Shape, 0.46, { points = 6, look = { 0, 0.5 } }), side * 0.42, 0.95, 0.7)
 		end
-		face:Add(Ink.mouth(Shape, 0.55, 0.5), 0, 0.62, 0.74)
+		face:Add(Ink.mouth(Shape, 0.55, 0.5, { points = 6 }), 0, 0.62, 0.74)
 		local pieces = toon(make, cat, 1.6, 0.08)
 		pieces[1].shape:Add(face)
 		return pieces
@@ -169,7 +169,7 @@ return {
 		local pieces = make.Craft.clay(pot, { unit = 5, dents = 3, fine = 0.28, streaks = 0.1 })
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 0.95, { look = { side * 0.4, 0.3 } }), side * 0.66, 2.6, 2.28)
+			face:Add(Ink.eye(Shape, 0.95, { points = 7, look = { side * 0.4, 0.3 } }), side * 0.66, 2.6, 2.28)
 		end
 		face:Add(Ink.line(Shape, { { -0.4, 0 }, { 0, -0.2 }, { 0.4, 0 } }, 0.14), 0, 1.75, 2.3)
 		pieces[1].shape:Add(face)
@@ -207,7 +207,12 @@ return {
 		})
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 0.62, { look = { -side * 0.5, -0.6 } }), side * 0.95, 4.6, 2.78)
+			face:Add(
+				Ink.eye(Shape, 0.62, { points = 7, look = { -side * 0.5, -0.6 } }),
+				side * 0.95,
+				4.6,
+				2.78
+			)
 			face:Add(Ink.disc(Shape, 0.8, 0.5, 0xFF8FA3, 8), side * 1.3, 3.75, 2.75)
 		end
 		pieces[1].shape:Add(face)

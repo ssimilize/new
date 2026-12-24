@@ -66,7 +66,7 @@ for index = 1, 9 do
 				0
 			)
 		end
-		face:Add(Ink.mouth(Shape, top * 0.32, top * 0.2), 0, -top * 0.02, 0)
+		face:Add(Ink.mouth(Shape, top * 0.32, top * 0.2, { points = 6 }), 0, -top * 0.02, 0)
 		local pieces = make.Craft.toon(
 			pile,
 			{ unit = radius * 1.4, line = 0.07 + 0.016 * index, strokes = 0, shine = false, shade = 0.13 }

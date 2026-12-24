@@ -286,8 +286,8 @@ return {
 		local panel = fence(make, 4, { [3] = TEAL, [6] = 0xFFD23F })
 		local face = Shape.new()
 		face:Add(Ink.disc(Shape, 1.5, 1.25, 0x3A2B4F, 10), -8.6 + 4 * 2.87, 2.5, 0.32)
-		face:Add(Ink.eye(Shape, 0.52, { look = { 0.7, 0.1 } }), -8.6 + 4 * 2.87 - 0.3, 2.5, 0.38)
-		face:Add(Ink.eye(Shape, 0.52, { look = { 0.7, 0.1 } }), -8.6 + 4 * 2.87 + 0.3, 2.5, 0.38)
+		face:Add(Ink.eye(Shape, 0.52, { points = 7, look = { 0.7, 0.1 } }), -8.6 + 4 * 2.87 - 0.3, 2.5, 0.38)
+		face:Add(Ink.eye(Shape, 0.52, { points = 7, look = { 0.7, 0.1 } }), -8.6 + 4 * 2.87 + 0.3, 2.5, 0.38)
 		local heart = Shape.slab(Shape.Outline.heart(0.9, 6), 0.1, { colour = RED })
 		face:Add(heart:Turn(0, 0, 14):Minor(), -8.6 + 2.87, 2.7, 0.3)
 		local pieces = dress(make, panel, 6, 0.17)
@@ -368,7 +368,7 @@ return {
 			face:Add(Ink.disc(Shape, 0.24, 0.32, 0xFFFFFF, 6), side * 0.95 + 0.1, 0.8, 0.03)
 			face:Add(Ink.disc(Shape, 0.8, 0.5, 0xFF9A5A, 8):Minor(), side * 1.75, -0.35, 0)
 		end
-		face:Add(Ink.mouth(Shape, 1.5, 0.95), 0, -0.2, 0)
+		face:Add(Ink.mouth(Shape, 1.5, 0.95, { points = 6 }), 0, -0.2, 0)
 		local pieces = dress(make, pad, 5, 0.16)
 		pieces[1].shape:Add(face:Turn(-90, 0, 0), 0, 0.93, 0.1)
 		return pieces

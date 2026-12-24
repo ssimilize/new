@@ -55,7 +55,7 @@ return {
 		end
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 0.34, { look = { side * 0.8, 0 } }), side * 0.34, 2.5, 0.72)
+			face:Add(Ink.eye(Shape, 0.34, { points = 6, look = { side * 0.8, 0 } }), side * 0.34, 2.5, 0.72)
 		end
 		local pieces = dress(make, gnome, 2.4, 0.1)
 		pieces[1].shape:Add(face)
@@ -95,9 +95,9 @@ return {
 		local pieces = dress(make, carrot, 2.4, 0.11)
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 0.4), side * 0.34, -1.2, 0.98)
+			face:Add(Ink.eye(Shape, 0.4, { points = 6 }), side * 0.34, -1.2, 0.98)
 		end
-		face:Add(Ink.mouth(Shape, 0.4, 0.4), 0, -1.75, 0.98)
+		face:Add(Ink.mouth(Shape, 0.4, 0.4, { points = 6 }), 0, -1.75, 0.98)
 		pieces[1].shape:Add(face)
 		return pieces
 	end,
@@ -134,7 +134,7 @@ return {
 		end, 0xE85FA6)
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 0.5), side * 0.42, 5.55, 0.88)
+			face:Add(Ink.eye(Shape, 0.5, { points = 6 }), side * 0.42, 5.55, 0.88)
 			face:Add(Ink.disc(Shape, 0.44, 0.28, 0xFF9FB2, 7), side * 0.72, 5.1, 0.82)
 		end
 		face:Add(Ink.line(Shape, { { -0.4, 0.12 }, { 0, -0.1 }, { 0.4, 0.12 } }, 0.09), 0, 5.02, 0.92)
@@ -178,7 +178,7 @@ return {
 		}, { detail = 2 }):Paint(0xFFFFFF)
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 0.42, { look = { 0, -0.8 } }), side * 0.4, 0.1, 1.02)
+			face:Add(Ink.eye(Shape, 0.42, { points = 6, look = { 0, -0.8 } }), side * 0.4, 0.1, 1.02)
 		end
 		face:Add(Ink.line(Shape, { { -0.24, -0.08 }, { 0, 0.08 }, { 0.24, -0.08 } }, 0.08), 0, -0.4, 1.02)
 		local pieces = dress(make, cloud, 3, 0.11)
@@ -325,7 +325,12 @@ return {
 			end
 			local face = Shape.new()
 			for _, side in { -1, 1 } do
-				face:Add(Ink.eye(Shape, 0.56, { look = { -0.4, -0.5 } }), 1.6 + side * 0.36, 7.6, 4.05)
+				face:Add(
+					Ink.eye(Shape, 0.56, { points = 7, look = { -0.4, -0.5 } }),
+					1.6 + side * 0.36,
+					7.6,
+					4.05
+				)
 			end
 			local pieces = dress(make, tree, 9, 0.2)
 			pieces[1].shape:Add(face)
@@ -339,7 +344,7 @@ return {
 		make = function(make)
 			local Shape = make.Shape
 			-- One arch with five bands, a little rounded: smooth where one looks, and nothing between the bands.
-			local bow, steps = Shape.new(), 26
+			local bow, steps = Shape.new(), 24
 			local owner = bow:Part("box")
 			local bands = { RED, GOLD, 0x62D96B, 0x5CC6FF, 0xB78BFF }
 			local rows = {}
@@ -418,9 +423,9 @@ return {
 			stone:Add(cat, 0, 3.3, 0)
 			local face = Shape.new()
 			for _, side in { -1, 1 } do
-				face:Add(Ink.eye(Shape, 0.72), side * 0.66, 6.8, 1.56)
+				face:Add(Ink.eye(Shape, 0.72, { points = 7 }), side * 0.66, 6.8, 1.56)
 			end
-			face:Add(Ink.mouth(Shape, 0.7, 0.6), 0, 6.15, 1.56)
+			face:Add(Ink.mouth(Shape, 0.7, 0.6, { points = 6 }), 0, 6.15, 1.56)
 			local pieces = dress(make, stone, 6, 0.16)
 			pieces[1].shape:Add(face)
 			return pieces

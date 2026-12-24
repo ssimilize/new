@@ -97,7 +97,12 @@ return {
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
 			frog:Add(Shape.ball(1.25, 2):Paint(0x57D66B), side * 0.78, 2.45, 0.35)
-			face:Add(Ink.eye(Shape, 0.92, { look = { -side * 0.3, 0.8 } }), side * 0.78, 2.52, 1.02)
+			face:Add(
+				Ink.eye(Shape, 0.92, { points = 7, look = { -side * 0.3, 0.8 } }),
+				side * 0.78,
+				2.52,
+				1.02
+			)
 			frog:Add(Shape.ball(Vector3.new(1.3, 1.5, 1.9), 1, 2.3):Paint(0x3FBF62), side * 1.35, 0.6, -0.1)
 			frog:Add(Shape.ball(Vector3.new(0.9, 0.4, 1.1), 1):Paint(0x3FBF62), side * 0.95, 0.12, 1.3)
 			face:Add(Ink.disc(Shape, 0.5, 0.32, 0xFF9FB2, 7):Minor(), side * 1.05, 1.5, 1.28)
@@ -134,7 +139,7 @@ return {
 		)
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 0.5):Turn(0, side * 74, 0), side * 0.5, 0.2, 0.62)
+			face:Add(Ink.eye(Shape, 0.5, { points = 6 }):Turn(0, side * 74, 0), side * 0.5, 0.2, 0.62)
 		end
 		local pieces = dress(make, fish, 2, 0.1)
 		pieces[1].shape:Add(face)

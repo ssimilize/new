@@ -194,8 +194,15 @@ return {
 			local face = Shape.new()
 			local eye = Gate.EYE
 			for _, side in { -1, 1 } do
-				local white = Ink.eye(Shape, eye.size, { pupil = false })
-				face:Add(white, Gate.socket(side, 1))
+				-- Flat, not Ink.eye: its ball stands out, and her pupils are things of their own that wander over the white.
+				local white = Ink.disc(Shape, eye.size, eye.size * 1.25, Ink.INK, 16)
+				white:Add(
+					Ink.disc(Shape, eye.size * 0.84, eye.size * 1.08, 0xFFFFFF, 16),
+					0,
+					0,
+					eye.size * 0.03
+				)
+				face:Add(white:Minor(), Gate.socket(side, 1))
 				Ink.on(head, Ink.disc(Shape, 2, 1.25, 0xFF9FA8, 12):Minor(), side * 5.5, -1.5, face, 0.06)
 				for k, up in { 0.42, -0.2 } do
 					face:Add(Ink.line(Shape, {
@@ -222,7 +229,7 @@ return {
 				{ 1.15, -2.7, 3.72 },
 				{ 2.1, -2.05, 3.55 },
 			}, 0.15))
-			face:Add(Ink.mouth(Shape, 1.3, 1), 0, -2.35, 3.62)
+			face:Add(Ink.mouth(Shape, 1.3, 1, { points = 6 }), 0, -2.35, 3.62)
 			for _, turn in { 0, 180 } do
 				head:Add(muzzle:Clone():Turn(0, turn, 0))
 			end
@@ -306,7 +313,7 @@ return {
 			{ 4.6, 8.7, 0 },
 		}, function(t)
 			return 0.85 + 0.2 * math.sin(t * 3)
-		end, { sides = 6, smooth = 2, colour = FUR, soft = 180 })
+		end, { sides = 5, smooth = 2, colour = FUR, soft = 180 })
 		tail:Split(function(x, y)
 			return math.sin((x * 0.5 + y) * 1.9) - 0.5
 		end, TABBY)

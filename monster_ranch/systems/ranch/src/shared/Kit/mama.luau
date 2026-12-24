@@ -150,7 +150,12 @@ return {
 		)
 		local face = Shape.new()
 		for _, side in { -1, 1 } do
-			face:Add(Ink.eye(Shape, 0.46, { look = { -side * 0.4, 0.2 } }), side * 0.4, 1.42, 0.88)
+			face:Add(
+				Ink.eye(Shape, 0.46, { points = 6, look = { -side * 0.4, 0.2 } }),
+				side * 0.4,
+				1.42,
+				0.88
+			)
 		end
 		local pieces = dress(make, bird, 2, 0.09)
 		pieces[1].shape:Add(face)
