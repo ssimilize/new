@@ -124,7 +124,7 @@ return function(t)
 			for index, at in { { 2, -20, 9 }, { -14, -38, 20 }, { 1, 60, 9 }, { 0, -30, 80 }, { 70, -30, 9 } } do
 				rows[index] = { key = "k" .. index, x = at[1], z = at[2], tall = at[3], r = 3 }
 			end
-			local laid, last = {}, {}
+			local laid, lawns = {}, {}
 			local land = {
 				Height = function()
 					return 0
@@ -133,7 +133,10 @@ return function(t)
 					return rows
 				end,
 				Lay = function(_, row, move)
-					laid[row.key], last[row.key] = move, move
+					laid[row.key] = move
+				end,
+				Roof = function(_, id, room)
+					lawns[id] = room
 				end,
 			}
 			local stand = Stand.new({
@@ -158,7 +161,12 @@ return function(t)
 			expect(laid.k3).toBe(nil) -- behind the lens, and far to the side: nobody asks them
 			expect(laid.k5).toBe(nil)
 			expect(stand:Step(FRAME)).toBe(false)
+			-- One lawn without a tuft, from her feet to beyond the kitten; and it is no roof: the rain goes on.
+			local _, lawn = next(lawns)
+			expect(math.abs(lawn.z) < lawn.r and math.abs(lawn.z + 6) < lawn.r).toBe(true)
+			expect(lawn.high < 0).toBe(true)
 			stand:Back()
+			expect(next(lawns)).toBe(nil)
 			local frames = 0
 			while stand:Step(FRAME) do
 				frames += 1

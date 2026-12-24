@@ -1,7 +1,7 @@
 --[[
 	Room: makes room for a picture in the land. What stands in it steps aside on its own feet, hop by hop, and comes home
-	afterwards; what is too large for that, or has too far to go, sinks into the ground. Only on this screen. For the fight (Ring)
-	and for the two hands (Hold).
+	afterwards; what is too large for that, or has too far to go, sinks into the ground. Near the lens the grass is short: a tuft is
+	taller than a kitten. Only on this screen. For the fight (Ring) and for the two hands (Hold).
 
 		Room.new(land, base) -> room       base = the lens on the ground, looking along -z      land = the client half of Land, or nil
 		room:Clear(deep, wide)             nothing stands before it, `deep` studs far, `wide` studs to each side for each stud of
@@ -13,11 +13,13 @@
 local max, min, abs, sin, clamp = math.max, math.min, math.abs, math.sin, math.clamp
 local ASIDE = 0.8 -- seconds in which everybody has made room
 local TALLEST, FAR = 45, 30 -- studs: what is taller, or has farther to go, sinks
+local SHORT = 28 -- studs before the lens without a tuft; farther away they are small in the picture
 
 local Room = {}
 Room.__index = Room
 
 local whose: { [string]: any } = {} -- [key of a thing] = the room it has made
+local rooms = 0
 
 function Room.new(land: any, base: CFrame): any
 	return setmetatable({
@@ -34,6 +36,14 @@ function Room:Clear(deep: number, wide: number)
 		return
 	end
 	self.deep = deep
+	if land.Roof and not self.short then
+		rooms += 1
+		self.short = "room" .. rooms
+		local far = min(deep * 1.2, SHORT)
+		local lawn = self.base * Vector3.new(0, 0, 3 - far * 0.5)
+		-- A floor without a ceiling: nothing grows through it, and the rain falls as before.
+		land:Roof(self.short, { x = lawn.X, z = lawn.Z, r = far * 0.5 + 2, low = -1e6, high = -1e6 })
+	end
 	local mid = self.base * Vector3.new(0, 0, -deep * 0.5)
 	for _, row in land:Things(mid.X, mid.Z, deep * (0.5 + wide)) do
 		local key = row.key
@@ -79,8 +89,16 @@ function Room:_lay(one: any, move: CFrame?)
 	end
 end
 
+function Room:_grow()
+	if self.short then
+		self.land:Roof(self.short, nil)
+		self.short = nil
+	end
+end
+
 function Room:Back()
 	self.back = true
+	self:_grow()
 	for _, one in self.aside do
 		one.t = min(one.t, one.wait + ASIDE)
 	end
@@ -125,6 +143,7 @@ function Room:Step(dt: number): boolean
 end
 
 function Room:Destroy()
+	self:_grow()
 	for key, one in self.aside do
 		self:_lay(one, nil)
 		whose[key] = nil

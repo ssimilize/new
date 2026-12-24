@@ -164,8 +164,8 @@ function Lap:_mood()
 	local mood
 	if self.phase ~= "play" then
 		mood = if self.phase == "sit" then "calm" else "excited"
-	elseif s.right > 0.55 or s.full > 0.6 then
-		mood = "happy"
+	elseif s.right > (if self.moodName == "happy" then 0.12 else 0.3) or s.full > 0.45 then
+		mood = "happy" -- roughly right is right enough to smile: a plain face looks cross from so near
 	else
 		mood = MOOD[s.game] or "calm"
 	end
