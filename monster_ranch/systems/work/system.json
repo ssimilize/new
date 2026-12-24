@@ -19,8 +19,8 @@
 		"Work:Busy(player, id) -> string?"
 	],
 	"events": [
-		"Topics Shown, Fetched",
-		"Actions Build, Show, Rest, Fetch, Tonight, Use, Woken"
+		"Topics Shown, Fetched, Partied",
+		"Actions Build, Show, Rest, Fetch, Tonight, Use, Woken, Party, Join, Joined"
 	],
 	"extension_points": [
 		"content/Powers.luau, column work",

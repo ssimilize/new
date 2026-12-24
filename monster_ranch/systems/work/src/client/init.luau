@@ -12,7 +12,7 @@
 	  Work:Crew(user?) -> Crew | nil                         see Crew.luau; without user mine
 	  Work:Show(place) -> ok, why                            with the monster I ride
 	  Work:Evening() -> Evening | nil      Work:Morning() -> Morning | nil      Work:Lines(user?) -> Line | nil
-	  Work:Uses() -> Uses
+	  Work:Uses() -> Uses                  Work:Rounds() -> Rounds | nil
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -26,6 +26,7 @@ local Line = require(script.Line)
 local Morning = require(script.Morning)
 local Party = require(script.Party)
 local Pinwheel = require(script.Pinwheel)
+local Rounds = require(script.Rounds)
 local Thoughts = require(script.Thoughts)
 local Uses = require(script.Uses)
 
@@ -35,7 +36,7 @@ local ctx: any
 local crews: { [any]: any } = {} -- [yard] = crew
 local lines: { [any]: any } = {} -- [yard] = washing line
 local thoughts: any = nil
-local evening: any, morning: any = nil, nil -- of my own ranch
+local evening: any, morning: any, rounds: any = nil, nil, nil -- of my own ranch
 local uses: any = nil
 local offer: any = nil -- { place, stop }
 local look, busy, fetched = 0, false, -99
@@ -62,6 +63,10 @@ end
 
 function Work:Morning(): any
 	return morning
+end
+
+function Work:Rounds(): any
+	return rounds
 end
 
 function Work:Lines(user: number?): any
@@ -102,6 +107,8 @@ local function sync()
 					yard:Extra("work_evening", evening)
 					morning = Morning.new(ctx, yard, crew, lines[yard])
 					yard:Extra("work_morning", morning)
+					rounds = Rounds.new(ctx, yard, crew)
+					yard:Extra("work_round", rounds)
 				end
 			end
 			local rows = ctx.Store:Get("global.Work.crews." .. name(user))
@@ -119,7 +126,7 @@ local function sync()
 		if not seen[yard] then
 			crews[yard], lines[yard] = nil, nil -- the yard destroys its extras
 			if evening and evening.yard == yard then
-				evening, morning = nil, nil
+				evening, morning, rounds = nil, nil, nil
 			end
 		end
 	end
@@ -451,6 +458,9 @@ function Work.Start()
 			open(dusk) -- the same again is nothing
 			local at = me()
 			uses:Look(at)
+			if rounds then
+				rounds:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
+			end
 			if at and Work:Crew() then
 				offers(at)
 				fetch(at)

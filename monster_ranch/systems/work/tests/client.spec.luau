@@ -63,6 +63,9 @@ return function(t)
 					Join = function()
 						return "m3"
 					end,
+					Remember = function()
+						return 1
+					end,
 				},
 			},
 		})
@@ -104,6 +107,7 @@ return function(t)
 				Give = function()
 					state.taken = nil
 				end,
+				Carry = function() end,
 			},
 			Friends = {
 				Team = function()
@@ -334,6 +338,77 @@ return function(t)
 				expect(c:Problems()).toEqual({})
 			end
 		)
+	end)
+
+	describe("Joining in", function()
+		for _, place in { "garden", "mill", "oven" } do
+			it(
+				"a round at the " .. place .. ": its hands, the feast, and what she makes is finished",
+				function()
+					local h, p, c, state, stand = boot()
+					local Home, save = h:System("Home"), h:Section(p, "Work")
+					if not Home:Find(p, "work_" .. place) then
+						Home:Add(p, "work_" .. place, 14, 0)
+					end
+					save.places[place] = { id = "m2", size = 0, since = 1, work = 0 }
+					save.first, save.soon = false, false
+					h:Advance(21)
+					local _, piece = Home:Find(p, "work_" .. place)
+					stand(piece.x, piece.z + 8)
+					c:Advance(1, FRAME)
+					take(c, state, "work.join")
+					local rounds = c.kernel:Get("Work"):Rounds()
+					expect({ rounds.On, state.taken }).toEqual({ place, "round" })
+					local seconds = 0
+					while rounds.On and seconds < 60 do
+						local want = rounds:Want()
+						c.world:Run(function()
+							if want.x then
+								rounds:Steer(want.x)
+							end
+							if want.down and not rounds.pressed then
+								rounds.pressed = true
+								rounds:Down()
+							elseif not want.down and rounds.pressed then
+								rounds.pressed = nil
+								rounds:Up()
+							end
+						end)
+						c:Advance(0.1, FRAME)
+						h:Advance(0.1)
+						seconds += 0.1
+					end
+					expect({ rounds.On == nil, seconds > 8, seconds < 40 }).toEqual({ true, true, true })
+					expect({ state.taken == nil, next(rounds.things) == nil }).toEqual({ true, true })
+					c:Advance(1, FRAME)
+					expect({ save.places[place].joined ~= nil, h:Session(p, "Work").round == nil }).toEqual({
+						true,
+						true,
+					})
+					expect(c:Problems()).toEqual({})
+				end
+			)
+		end
+
+		it("ends with a touch of the cross, and nothing is worth something that was not played", function()
+			local h, p, c, state, stand = boot()
+			local save = h:Section(p, "Work")
+			save.places.mill = { id = "m2", size = 2, since = 1, work = 0 }
+			save.first = false
+			h:Advance(21)
+			local _, piece = h:System("Home"):Find(p, "work_mill")
+			stand(piece.x, piece.z + 8)
+			c:Advance(1, FRAME)
+			take(c, state, "work.join")
+			expect(h:Reject(p, "Work.Joined", { place = "mill" })).toBe("Not just now.")
+			local cross = c.playerGui:FindFirstChild("WorkRoundEnd", true)
+			expect(cross ~= nil).toBe(true)
+			c:Click(if cross:IsA("GuiButton") then cross else cross:FindFirstChildWhichIsA("GuiButton", true))
+			c:Advance(1, FRAME)
+			expect({ c.kernel:Get("Work"):Rounds().On == nil, state.taken == nil }).toEqual({ true, true })
+			expect({ save.places.mill.helps == nil, save.places.mill.joined == nil }).toEqual({ true, true })
+			expect(c:Problems()).toEqual({})
+		end)
 	end)
 
 	describe("Out in the land", function()

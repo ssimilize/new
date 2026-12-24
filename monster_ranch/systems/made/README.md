@@ -7,6 +7,7 @@ They are a system of their own because one system may have 60,000 triangles a wo
 | File | What |
 |---|---|
 | `Kit/first.luau` | garden, mill, oven: the twelve of the first evening and the first days |
+| `Kit/rounds.luau` | what one has in hand in the rounds at garden, mill and oven (`toon/round_<id>`) |
 
 Rules: at most 2,500 triangles, great ones 6,000; a face only where the thing is alive; front +z, stands on 0.
 Pictures: `python tools/shot.py made/made --strip 2 --size 1136x640`. Numbers: `lune run scripts/kit -- --of Made`.

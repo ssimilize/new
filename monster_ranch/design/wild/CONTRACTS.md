@@ -315,7 +315,8 @@ Actions  Build { place, have } 1        a new place, 150 stars for each that sta
          Show { place, id } 1           rode it there, did it once     Rest { place } 2       Fetch {} 1: what is ready -> { works }
          Tonight { place, size } 5      from the lantern at the gate: so large she works from now on -> { size }         Woken {} 1: the morning was seen
          Use { what, key? } 2           from the line, out in the land: buns, flower, biscuit (for this wild one), leaves (jump again in the air: `Mount:Lend`)
-         Join { place } 0.5             later: played one of its twelve toys with it: one note more, once a round, not before 15 s of it
+         Join { place } 1               one plays along at garden, mill or oven, once a round
+         Joined { place } 1 -> { gave = "done" | "hour" }      played; once a game day it finishes something small or takes an hour off (three a work)
          Party {} 1                     the candles of the party cake -> { till }: 5 minutes all dance, visitors come now, then the last small piece is left
 Topics   Shown { place, id }            Fetched { works }            Partied { owner, till }: she was there until it was eaten
 Cues     Made place, work, size

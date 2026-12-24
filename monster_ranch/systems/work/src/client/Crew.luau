@@ -22,6 +22,7 @@ local Big = require(replicated.Content.Big)
 local Guest = require(replicated.Systems.Decor.World.Guest)
 local Config = require(replicated.Systems.Work.Config)
 local Places = require(replicated.Systems.Work.Places)
+local Paws = require(script.Parent.Paws)
 local Things = require(replicated.Systems.Home.Things)
 local Works = require(replicated.Content.Works)
 
@@ -291,6 +292,31 @@ function Crew:_hire(place: string, row: any)
 	}
 end
 
+-- Who has finished something is full of it, and so is the way from her place to where she lies.
+function Crew:_dirty(worker: any)
+	if not worker.paws then
+		local _, spot = self:Slot(worker.place)
+		if spot then
+			local from = self:_ground(self.yard:Frame(spot) * CFrame.new(-2.5, 0, 6)).Position
+			worker.paws = Paws.on(
+				self.ctx,
+				worker.critter,
+				worker.place,
+				self.yard.folder,
+				from,
+				worker.critter.place.Position
+			)
+		end
+	end
+end
+
+function Crew:_clean(worker: any)
+	if worker.paws then
+		worker.paws()
+		worker.paws = nil
+	end
+end
+
 function Crew:_fire(place: string)
 	local worker = self.workers[place]
 	if worker then
@@ -300,6 +326,7 @@ function Crew:_fire(place: string)
 		if worker.load then
 			worker.load()
 		end
+		self:_clean(worker)
 		if worker.guest then
 			worker.guest:Free()
 			worker.guest.gone = true
@@ -541,6 +568,7 @@ function Crew:_work(worker: any)
 	end
 	local from, needs = self:_source(place)
 	if worker.row.done then
+		self:_dirty(worker)
 		if piece then
 			piece.State.pace = 0
 		end
@@ -549,6 +577,10 @@ function Crew:_work(worker: any)
 			{ seconds = 9 }
 		)
 		worker.state, worker.next = "idle", self.clock + 9
+	elseif worker.paws then -- a new one is begun, with clean hands
+		self:_clean(worker)
+		critter:Do("shake", { seconds = 0.8 })
+		worker.next = self.clock + 1
 	elseif needs and not from then
 		self:_pick(worker)
 	elseif from then

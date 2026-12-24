@@ -20,6 +20,7 @@ local Big = require(replicated.Content.Big)
 local Foods = require(replicated.Content.Foods)
 local Lands = require(replicated.Content.Lands)
 local Config = require(replicated.Systems.Work.Config)
+local Rounds = require(replicated.Systems.Work.Rounds)
 local Tables = require(replicated.Systems.Work.Tables)
 local Day = require(script.Day)
 local Party = require(script.Party)
@@ -28,7 +29,7 @@ local Uses = require(script.Uses)
 local Work = {
 	Name = "Work",
 	Dependencies = { "Home", "Friends", "Bag", "Big", "Mount" },
-	OptionalDependencies = { "Wild" },
+	OptionalDependencies = { "Wild", "Dew" },
 	Profile = {
 		Version = 2,
 		Default = function()
@@ -140,6 +141,21 @@ local function show(player: any, args: any): any
 	return { size = size, hours = Tables.TIME[size + 1] }
 end
 
+-- She stands at a place of hers where somebody works just now.
+local function beside(player: any, place: string)
+	local _, piece = Home:Find(player, recipe(place))
+	local row = ctx:Section(player).places[place]
+	if not Rounds.OPEN[place] or not piece or not row or row.on then
+		ctx:Fail("Not just now.")
+	elseif table.find(Friends:Team(player), row.id) then
+		ctx:Fail("Nobody is there just now.")
+	end
+	local x, z = Home:Spot(player, piece.x, piece.z)
+	if not Mount:Near(player, x, z, Rounds.NEAR) then
+		ctx:Fail("It is too far away.")
+	end
+end
+
 local function rest(player: any, args: any): any
 	day:Rest(player, args.place)
 	return {}
@@ -235,6 +251,26 @@ function Work.Init(context)
 	ctx.Net:Handle("Build", build)
 	ctx.Net:Handle("Show", show)
 	ctx.Net:Handle("Rest", rest)
+	ctx.Net:Handle("Join", function(player, args)
+		beside(player, args.place)
+		ctx:Session(player).round = { place = args.place, at = ctx:Exact() }
+		return {}
+	end)
+	ctx.Net:Handle("Joined", function(player, args)
+		local session = ctx:Session(player)
+		local round = session.round
+		session.round = nil
+		beside(player, args.place)
+		if not round or round.place ~= args.place or ctx:Exact() - round.at < Rounds.LEAST then
+			ctx:Fail("Not just now.")
+		end
+		Friends:Remember(player, "work")
+		local Dew = ctx:GetSystem("Dew")
+		if Dew then
+			Dew:Take(player, "work")
+		end
+		return { gave = day:Round(player, args.place) }
+	end)
 	ctx.Net:Handle("Fetch", fetch)
 	ctx.Net:Handle("Tonight", function(player, args)
 		local ok, why = day:Tonight(player, args.place, args.size)

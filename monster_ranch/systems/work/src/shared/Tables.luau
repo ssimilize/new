@@ -17,6 +17,7 @@
 		Tables.pegs(state, line, copied?) -> { { id, uses } }       small ones go on the line where a peg is free (changes both), the rest
 		                                                    stays on its table; copied = the place whose sets come out twice
 		Tables.wake(state, place)                           its great work was used, shrunk or put away: she goes on
+		Tables.round(row) -> "done" | "hour" | false        somebody has played a round with her (Rounds)
 		Tables.resize(state, place, size)                   she is another size now: the hours she has worked count, not how far she was
 		Tables.room(good, state) -> armfuls                 so much its crate holds
 		Tables.fits(size, free) -> size                     the largest she can have with so many lights
@@ -27,6 +28,7 @@
 local Content = game:GetService("ReplicatedStorage").Content
 local Big = require(Content.Big)
 local Works = require(Content.Works)
+local Rounds = require(script.Parent.Rounds)
 
 export type Row = { size: number, work: number, done: number?, speed: number? }
 export type State = {
@@ -297,8 +299,23 @@ end
 function Tables.wake(state: State, place: string)
 	local row = state.places[place]
 	if row and row.done then
-		row.done, row.work = nil, 0
+		row.done, row.work, (row :: any).helps = nil, 0, nil
 	end
+end
+
+-- Somebody has played a round with her: something small is finished on the spot, something great an hour sooner, three at most.
+function Tables.round(row: any): "done" | "hour" | false
+	if row.done then
+		return false
+	elseif row.size <= 1 then
+		row.work, row.done = 0, row.size
+		return "done"
+	elseif (row.helps or 0) >= Rounds.HELPS then
+		return false
+	end
+	row.helps = (row.helps or 0) + 1
+	row.work = math.min(0.9999, row.work + 1 / Tables.TIME[row.size + 1])
+	return "hour"
 end
 
 function Tables.resize(state: State, place: string, size: number)

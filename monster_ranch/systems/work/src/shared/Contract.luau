@@ -28,6 +28,9 @@ return function(T, Content)
 			},
 			-- The candles of my party cake: everybody at home dances around it, tomorrow's visitors come now -> { till }
 			Party = { args = T.none, rate = 1 },
+			-- A round with whoever works there (shared/Rounds): begun, and played to the end -> { gave = "done" | "hour" | false }
+			Join = { args = T.struct({ place = place }), rate = 1 },
+			Joined = { args = T.struct({ place = place }), rate = 1 },
 			-- The morning has been seen
 			Woken = { args = T.none, rate = 1 },
 		},

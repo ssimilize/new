@@ -1,7 +1,8 @@
 --[[
 	Day: what work does with the hours, one work a place each time (shared/Tables counts, content/Works says what comes out).
 
-		Save      places = { [place] = { id, size, since, work = 0..1, done = size | nil, on = slot | nil } }
+		Save      places = { [place] = { id, size, since, work = 0..1, done = size | nil, on = slot | nil, joined = game day of the last
+		          round that gave something, helps = hours rounds have taken off this one } }
 		          crate = { fruit, flour, bale, stone }     line = { [work id] = uses }     at = unix it was counted
 		          soon = the very first small one is still to come: it is ready after SOON seconds, while she is still looking
 		          first = the very first great one is still to come, and it is there whenever she comes back
@@ -16,6 +17,7 @@
 		day:Again(player)              somebody came, left, moved or grew: counts, then looks again who works and how quickly
 		day:Show(player, place, id)    from now on it is she            day:Rest(player, place)
 		day:Tonight(player, place, size) -> ok, why     whoever works there, from the lantern, also when it walks with her now
+		day:Round(player, place) -> "done" | "hour" | false       a round was played with her
 		day:Take(player) -> { { id, uses } }          all small ones that find a free peg
 		day:Sized(player, place, size), day:Stands(player)       her size has changed; pieces of the home have
 		day:Works(player, place) -> boolean          day.Fresh = fn(player, work id): something great has just been finished
@@ -31,6 +33,7 @@ local Lines = require(replicated.Content.Lines)
 local Powers = require(replicated.Content.Powers)
 local Big = require(replicated.Content.Big)
 local Works = require(replicated.Content.Works)
+local Rounds = require(replicated.Systems.Work.Rounds)
 local Tables = require(replicated.Systems.Work.Tables)
 
 local Day = {}
@@ -347,6 +350,22 @@ function Day:Where(player: any, id: string): string?
 		end
 	end
 	return nil
+end
+
+-- A round has been played with her: worth something once a game day at each place.
+function Day:Round(player: any, place: string): string | false
+	local row = self.ctx:Section(player).places[place]
+	local today = Rounds.day(self.ctx:Exact())
+	if not row or row.joined == today then
+		return false
+	end
+	self:Count(player)
+	local gave = Tables.round(row)
+	if gave then
+		row.joined = today
+		self:Again(player)
+	end
+	return gave
 end
 
 function Day:Rest(player: any, place: string)
