@@ -464,6 +464,11 @@ return function(t)
 			if far < 14 or far > 34 or over < 8 or over > 26 then
 				error(string.format("%.0f behind the hero, %.0f over his feet", far, over))
 			end
+			-- she looks where she runs, or her ear sweeps through the eye
+			local looks = mine:Body().looking
+			expect(type(looks)).toBe("function")
+			local ahead = mine:Place():PointToObjectSpace(looks())
+			expect(math.abs(math.deg(math.atan2(ahead.X, -ahead.Z))) < 26).toBe(true)
 			RobloxMock.rawSet(human, "MoveDirection", V3.zero)
 			c:Advance(6)
 			far, over = eye()
@@ -476,6 +481,7 @@ return function(t)
 					) .. tostring(mine:Place().Position)
 				)
 			end
+			expect(mine:Body().looking).toBe(nil)
 			-- a sign between eye and rider, on open ground
 			c.world:Run(function()
 				Big:Tap(0)

@@ -25,6 +25,7 @@ local Config = require(ReplicatedStorage.Systems.Mount.Config)
 local abs, clamp, exp, log, min, max, sqrt =
 	math.abs, math.clamp, math.exp, math.log, math.min, math.max, math.sqrt
 
+local GLANCE = 0.4 -- radians to either side she looks while she runs with somebody on her head
 local SWING = 0.12 -- a change swings this share past its goal, whatever the two sizes are
 
 local LIMBO = Instance.new("Folder") -- never in the world
@@ -43,6 +44,7 @@ function Body.new(ctx: any, user: number, mine: boolean): any
 		pitch = 0,
 		hero = 1,
 		aloft = 0,
+		stands = 0,
 		again = 0,
 		at = CFrame.identity,
 	}, Body)
@@ -214,10 +216,35 @@ function Body:Nose(at: Vector3)
 	end
 	local way = (at - critter.place.Position) * Vector3.new(1, 0, 1)
 	-- her own nose is about half her height in front of her feet
+	self.ahead = nil
 	self.nose = { t = 0, far = clamp(way.Magnitude - critter.height * 0.5, 0, critter.height * 0.4) }
 	critter:LookAt(at)
 	critter:Own("boop")
 	critter:Mood("happy")
+end
+
+-- He sits on her head and the eye right behind him: she looks where she runs and a little to both sides. Left to herself she turns up
+-- to 63 degrees to whatever there is, and her ear sweeps through the eye (start has seen it). Standing she looks at what she likes.
+function Body:_ahead(dt: number, ridden: boolean, speed: number)
+	local critter = self.critter
+	self.stands = if speed > 1 then 0 else self.stands + dt
+	local wants = ridden and self.size >= 2 and self.stands < Config.REST + 1 and not self.nose
+	if not wants then
+		if self.ahead == critter then
+			self.ahead = nil
+			critter:LookAt(nil)
+		end
+		return
+	elseif self.ahead == critter then
+		return
+	end
+	self.ahead = critter
+	critter:LookAt(function()
+		local her, tall = self.at, critter.height
+		return her:PointToWorldSpace(
+			CFrame.Angles(0, GLANCE * math.sin(os.clock() * 0.9), 0) * Vector3.new(0, tall * 0.8, -tall * 3)
+		)
+	end)
 end
 
 -- Over there, a moment, and back with a little hop: 0 .. 1 of the way.
@@ -263,7 +290,7 @@ function Body:Leap(from: CFrame)
 	if self.rest then
 		self.rest:Stop()
 	end
-	self.rest, self.mood = nil, nil
+	self.rest, self.mood, self.ahead = nil, nil, nil
 	if self.critter then
 		self.critter:LookAt(nil)
 		self.critter:Squash(0.16) -- it ducks for her
@@ -318,6 +345,7 @@ function Body:Step(dt: number, now: any)
 		)
 		self.aloft = if now.air then self.aloft + dt else 0
 		critter:Drive(now.speed, now.turn)
+		self:_ahead(dt, not legs, now.speed)
 		if critter.Trail then
 			critter:Trail(if self.size > 0 and now.speed > 2 and not legs then 1 else 0) -- out of the picture
 		end
@@ -391,6 +419,7 @@ end
 
 function Body:Carried(_: number, carry: any)
 	local critter, walker = self.critter, self.walker
+	self.ahead = nil -- she looks where he wants who has her
 	if critter and carry.body then
 		if carry.studs and self.studs ~= carry.studs then
 			self.studs = carry.studs
