@@ -5,6 +5,8 @@
 	  toon/bed_1 .. toon/bed_9    34 across, the heart in the middle 21 high; origin on the ground, front +z
 	  toon/bed_10                 the wreath, 46 across
 	  toon/bed_bud                a heart that is still missing: the same place, everything shut
+	  toon/bed_silver             seven silver stars in a ring 36 wide, for a heart that was sewn a second time; it turns round the
+	                              heart. Origin in the middle of the ring
 ]]
 local replicated = game:GetService("ReplicatedStorage")
 local Ink = require(replicated.Systems.WorldToon.Ink)
@@ -148,6 +150,25 @@ recipes["toon/bed_10"] = function(make)
 			cos(rad(a)) * 20,
 			4,
 			sin(rad(a)) * 20
+		)
+	end
+	return toon(make, out)
+end
+
+recipes["toon/bed_silver"] = function(make)
+	local Shape = make.Shape
+	local out = Shape.new()
+	for i = 0, 6 do
+		local a = i / 7 * 2 * math.pi
+		out:Add(
+			Shape.slab(
+				Shape.Outline.star(5, 2.3 + 0.5 * (i % 2), 1.2 + 0.25 * (i % 2)),
+				0.9,
+				{ colour = 0xE4ECFF, puff = 0.5, rings = 1 }
+			):Turn(0, 90 - math.deg(a), 0),
+			cos(a) * 18,
+			1.6 * sin(a * 2),
+			sin(a) * 18
 		)
 	end
 	return toon(make, out)

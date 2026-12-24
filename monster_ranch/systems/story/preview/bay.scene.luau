@@ -1,0 +1,40 @@
+-- Whale Bay, from a sea in a bathtub to a sea. python tools/shot.py story/bay --strip 2 --size 960x540
+return function(s)
+	local V = Vector3.new
+	local g = require("../tests/Ground")(s, function(h, p)
+		h:Section(p, "Story").seen.friend = true
+	end)
+	local C = require(s.game:GetService("ReplicatedStorage").Systems.Story.Config).JELLY
+	local Story, Big, player = g.server:System("Story"), g.server:System("Big"), g.player
+	local function tell(what: string, n: number)
+		g.server.kernel.Net:Fire(player, "Story.Sea", { what = what, n = n })
+	end
+	local bay = V(C.BAY.x, 0, C.BAY.z)
+	g.look(bay + V(30, 120, -430), bay + V(-10, 10, -60), 55, 2)
+	g.shot("the duck, the tub, the hole")
+	g.look(bay + V(-150, 60, -120), bay + V(10, 26, 40), 55, 1.2)
+	g.shot("she sighs")
+	local tub = V(C.TUB.x, 18, C.TUB.z)
+	g.look(tub + V(-14, 9, -17), tub + V(4, 3, 5), 50, 0.8)
+	g.shot("a sea in a tub")
+	local step = V(C.CUSHIONS[2].x, 4, C.CUSHIONS[2].z)
+	g.look(step + V(70, 40, -90), step + V(0, 26, 40), 60, 0.8)
+	g.shot("three cushions and a hat")
+	Big:SetSize(player, "s_plug", 1)
+	Story:Turn(player, "jelly", 0, "hat")
+	Big:SetSize(player, "s_duck", 1)
+	local hole = V(C.HOLE.x, 4, C.HOLE.z)
+	g.look(hole + V(50, 40, -70), hole, 55, 1.2)
+	g.shot("too small, it leaks")
+	Story:Turn(player, "jelly", 0, "plug")
+	Big:SetSize(player, "s_plug", 2)
+	Story:Turn(player, "jelly", 0, "tub")
+	tell("down", 0)
+	g.look(hole + V(50, 40, -70), hole, 55, 1.2)
+	g.shot("it fits")
+	Story:Turn(player, "jelly", 1)
+	g.look(bay + V(-190, 70, -190), bay + V(0, 40, 0), 60, 3.3)
+	g.shot("out she comes")
+	g.look(bay + V(-190, 90, -190), bay + V(0, 10, 0), 60, 4)
+	g.shot("a sea")
+end

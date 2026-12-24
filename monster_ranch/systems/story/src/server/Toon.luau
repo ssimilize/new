@@ -8,7 +8,7 @@
 	Mill and washing are bodies s_mill and s_pants with a size for each player (content of Big, `mine`). Nothing here can be lost: if
 	the lights fly home first, both are as before, and one does it again.
 
-		local toon = Toon.new(shelf)          shelf = { ctx, Story, Big, Mount, Friends }
+		local toon = Toon.new(shelf)          shelf = { ctx, Story, Big, Mount, Friends, Purse }
 		toon:Do(player, id) -> boolean        the prompt at a place: mole, snail, rope, pants, pour
 		toon:Step(player, now)                twice a second
 		toon:Gone(player)
@@ -26,23 +26,21 @@ Toon.__index = Toon
 
 function Toon.new(shelf: any): any
 	local self = setmetatable({ shelf = shelf, players = {} }, Toon) :: any
-	local Story, Big = shelf.Story, shelf.Big
-	Big:RegisterKind("s", {
-		Look = function(key: string, player: any?)
-			local at = if key == MILL then Config.MILL elseif key == PANTS then Config.WASHING else nil
-			if not at then
-				return nil
-			end
-			local step = if player then Story:Land(player, LAND).step else 0
-			return {
-				natural = if key == MILL then 0 else 3,
-				cap = 3,
-				owner = false,
-				mine = true,
-				x = at.x,
-				z = at.z,
-				may = player ~= nil and Story:Did(player, "mama") and step < 5 and (key == MILL or step == 4),
-			}
+	local Story = shelf.Story
+	shelf.Purse:Add(MILL, {
+		x = Config.MILL.x,
+		z = Config.MILL.z,
+		natural = 0,
+		may = function(player)
+			return Story:Land(player, LAND).step < 5
+		end,
+	})
+	shelf.Purse:Add(PANTS, {
+		x = Config.WASHING.x,
+		z = Config.WASHING.z,
+		natural = 3,
+		may = function(player)
+			return Story:Land(player, LAND).step == 4
 		end,
 	})
 	local bus = shelf.ctx.Bus
@@ -69,6 +67,12 @@ function Toon.new(shelf: any): any
 			if what.won then
 				self:_freed(player, row)
 			end
+		end
+	end)
+	bus:Subscribe("Friends.Joined", function(player, what)
+		local row = player and self.players[player]
+		if row and row.held and what.line == C.STOLEN.line then
+			row.came = true
 		end
 	end)
 	return self
@@ -110,15 +114,13 @@ end
 -- ─── The lights ──────────────────────────────────────────────────────────────────────
 
 function Toon:_sized(player: any, what: any)
-	local Story, Big = self.shelf.Story, self.shelf.Big
+	local Story = self.shelf.Story
 	if what.key ~= MILL or Story:Land(player, LAND).step >= 5 or not Story:Did(player, "mama") then
 		return
 	elseif what.size == 3 then
 		-- From now on that is how they are; her own lights come back to her at once, the borrowed ones stay in the mill.
 		Story:Turn(player, LAND, 5)
-		Big:SetSize(player, MILL, 3)
-		Big:SetSize(player, PANTS, 0)
-		Big:GiveBack(player, PANTS)
+		self.shelf.Purse:Keep(player, PANTS, MILL)
 	elseif what.size == 2 then
 		Story:Turn(player, LAND, 1)
 		self:_row(player).home = self.shelf.ctx:Exact() + C.TURNS
@@ -144,30 +146,37 @@ function Toon:Do(player: any, id: string): boolean
 		end
 		return true
 	elseif id == "pour" then
-		if not lead or not self:_near(player, Config.MILL, C.POUR) then
-			return false
-		end
-		if size > 0 then
-			Big:SetSize(player, lead, 0)
-		end
-		for to = 3, Big:Size(MILL, player) + 1, -1 do
-			if Big:SetSize(player, MILL, to, true) then
-				return true
-			end
-		end
+		return self:_near(player, Config.MILL, C.POUR) and self.shelf.Purse:Pour(player, MILL)
 	end
 	return false
 end
 
 -- ─── Who sat in a leg ────────────────────────────────────────────────────────────────
 
+-- Is it sitting in her hands right now?
+function Toon:_held(player: any, key: string): boolean
+	local Hold = self.shelf.ctx:GetSystem("Hold")
+	local now = Hold and Hold.Now and Hold:Now(player)
+	return now ~= nil and now ~= false and now.key == key
+end
+
+-- Hold hears first that it is won, and then it sits in her hands already: she strokes it, and it comes along from there. When it
+-- hops down without having come along, it comes along here. The story goes on only then, so nobody who leaves meanwhile loses it.
 function Toon:_freed(player: any, row: any)
 	local shelf, S = self.shelf, C.STOLEN
 	local Wild = shelf.ctx:GetSystem("Wild")
+	if row.key and not row.held and self:_held(player, row.key) then
+		row.held = row.key
+		return
+	end
+	local came = row.came
+	row.held, row.came = nil, nil
 	if not shelf.Story:Turn(player, LAND, 6) then
 		return
 	end
-	if Wild and row.key then
+	if came then
+		row.key = nil
+	elseif Wild and row.key then
 		Wild:Give(player, S.way, { line = S.line, stuff = S.stuff }, S.size)
 		Wild:Remove(row.key, "story")
 		row.key = nil
@@ -179,6 +188,12 @@ end
 function Toon:_stolen(player: any, row: any, now: number)
 	local shelf, S = self.shelf, C.STOLEN
 	local ctx = shelf.ctx
+	if row.held then
+		if not self:_held(player, row.held) then
+			self:_freed(player, row)
+		end
+		return
+	end
 	local Wild, Ring = ctx:GetSystem("Wild"), ctx:GetSystem("Ring")
 	if Wild and not (row.key and Wild:Get(row.key)) then
 		row.key = Wild:Spawn({

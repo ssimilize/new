@@ -37,9 +37,9 @@ end
 
 function Trail:All()
 	local Land = self.ctx:Get("Land")
-	for n = 1, Config.DROPS do
-		local x, z = Rules.drop(n)
-		self:Lay(n, Vector3.new(x, (if Land then Land:Height(x, z) else 0) + 1.6, z))
+	for n = 1, #Config.GOLD do
+		local x, z, up = Rules.drop(n)
+		self:Lay(n, Vector3.new(x, (if Land then Land:Height(x, z) else 0) + 1.6 + up, z))
 	end
 end
 
@@ -52,7 +52,7 @@ function Trail:Left(): number
 end
 
 function Trail:Next(): Vector3?
-	for n = 1, Config.DROPS do
+	for n = 1, #Config.GOLD do
 		if self.drops[n] and not self.drops[n].goes then
 			return self.drops[n].at
 		end
@@ -80,7 +80,7 @@ function Trail:Step(dt: number, feet: Vector3, tall: number)
 			continue
 		end
 		-- They wait one after the other: a wave runs through them towards the bridge.
-		local wave = math.max(0, math.sin(t * 3.4 - n * 0.55)) ^ 6
+		local wave = math.max(0, math.sin(t * 3.4 + (at.X - Config.BRIDGE.x) * 0.04)) ^ 6
 		local new = math.clamp((t - drop.born) * 5, 0, 1)
 		drop.thing:At(
 			CFrame.new(at + Vector3.new(0, 0.5 + 0.35 * math.sin(t * 2 + n) + wave * 1.4, 0))

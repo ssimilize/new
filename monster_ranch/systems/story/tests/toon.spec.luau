@@ -117,6 +117,37 @@ return function(t)
 			expect(w.Big:Size("s_mill", p) .. " " .. w.Big:Size("s_pants", p)).toBe("3 0")
 		end)
 
+		it("comes along once, also when it sat in her hands first", function()
+			for _, trusts in { true, false } do
+				local me = begin()
+				local w, h, p = me.w, me.h, me.p
+				me.ropes()
+				me.ask("pants")
+				w.go(p, Config.MILL)
+				me.ask("pour")
+				w.go(p, C.STOLEN)
+				h:Advance(1)
+				local before = #(w.friends[p] or {})
+				local now: any = { key = w.fights[p].foe.key }
+				w.stubs.Hold.Now = function()
+					return now
+				end
+				w.over(p, true)
+				h:Advance(5)
+				expect(#(w.friends[p] or {})).toBe(before) -- she is still stroking it
+				expect(me.land().step).toBe(5)
+				if trusts then
+					w.stubs.Friends.Join(nil, p, { line = C.STOLEN.line, way = "giveBack" })
+				end
+				now = nil
+				h:Advance(5)
+				expect(#w.friends[p]).toBe(before + 1)
+				expect(me.land().step).toBe(6)
+				h:Advance(60)
+				expect(#w.friends[p]).toBe(before + 1)
+			end
+		end)
+
 		it("lets one try again when the ninety seconds are over", function()
 			local me = begin()
 			me.ropes()

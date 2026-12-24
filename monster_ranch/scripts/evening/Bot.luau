@@ -9,11 +9,14 @@
 	bot:Wait(seconds, done?) -> boolean   until done() says yes
 	bot:Heard(topic) -> { detail }        what the servers told each other about this player since the step began
 	bot:Help(what, fn)                    gives what an earlier step should have brought; the report says so
+	bot:Doing(what)                       for the diary (scripts/evening/Diary): what she does now; Walk and the ring say it themselves
 	bot:Fight(fight)                      answers beat after beat until it is over -> won
 ]]
 
 local fs = require("@lune/fs")
+local serde = require("@lune/serde")
 local Layout = require("../lib/layout")
+local Diary = require("./Diary")
 
 local Bot = {}
 Bot.__index = Bot
@@ -47,8 +50,43 @@ local function short(problem: any, most: number): string
 	return string.sub(string.gsub(line, "^.-/systems/", ""), 1, most)
 end
 
+-- What a step left behind: the store of the servers, the clock, the diary, and the rows of the table so far. The next step can begin
+-- from it, as if she had left the game after this one and come back at once: she stands where everybody arrives.
+local SAVES = "build/evening"
+
+local function kept(options: any, id: string): string
+	return string.format(
+		"%s/%s%s%s.json",
+		SAVES,
+		id,
+		if options.nonsense > 0 then "-nonsense" else "",
+		if options.seed ~= 1 then "-" .. options.seed else ""
+	)
+end
+
+function Bot:_keep(options: any, id: string, rows: { any })
+	for _, dir in { "build", SAVES } do
+		if not fs.isDir(dir) then
+			fs.writeDir(dir)
+		end
+	end
+	self.h.kernel:SaveAll(false)
+	fs.writeFile(
+		kept(options, id),
+		serde.encode("json", {
+			store = self.h.adapters.store,
+			unix = self.h.adapters.Clock.Unix(),
+			start = self.start,
+			diary = self.diary:Save(),
+			rows = rows,
+		})
+	)
+end
+
 function Bot.new(t, options)
-	local self = setmetatable({ t = t, helped = {}, heard = {}, failed = {} }, Bot) :: any
+	local from = options.after and serde.decode("json", fs.readFile(kept(options, options.after)))
+	local self =
+		setmetatable({ t = t, helped = {}, heard = {}, failed = {}, diary = Diary.new() }, Bot) :: any
 	local Release = t.Loader.get("Content.Release")
 	Release.choose("wild")
 	local ids = {}
@@ -62,11 +100,16 @@ function Bot.new(t, options)
 	end
 	table.sort(ids)
 	self.systems = ids
-	self.h = t.TestKernel.new({
-		systems = ids,
-		mayFail = true,
-		startTime = 86400 * 20000 + 17 * 3600 + options.seed * 977,
-	})
+	local time = if from then from.unix else 86400 * 20000 + 17 * 3600 + options.seed * 977
+	local adapters = t.MockAdapters.new({ startTime = time })
+	if from then
+		for _, one in from.store do
+			one.lock = nil -- the server that held it is gone
+		end
+		adapters.store = from.store
+		self.diary, self.rows = Diary.from(from.diary), from.rows
+	end
+	self.h = t.TestKernel.new({ systems = ids, mayFail = true, adapters = adapters })
 	for _, id in ids do
 		local name = Layout.pascal(id)
 		if self.h.kernel:SystemState(name) ~= "ready" then
@@ -78,13 +121,14 @@ function Bot.new(t, options)
 		self.h.kernel.Bus:Subscribe(topic, function(player, detail)
 			if player == nil or self.player and player.UserId == self.player.UserId then
 				table.insert(self.heard[topic], detail or {})
+				self:_news(topic, detail or {})
 			end
 		end)
 	end
 	self.Big = t.Content("Big")
 	self.Lands = t.Content("Lands")
 	self.rng = t.Loader.get("Packages.Rng").new(options.seed)
-	self.start = self.h.adapters.Clock.Unix()
+	self.start = if from then from.start else time
 	self.player = self.h:Join()
 	self.others = {}
 	for _ = 2, options.players do
@@ -92,6 +136,41 @@ function Bot.new(t, options)
 	end
 	self:Wait(1)
 	return self
+end
+
+-- What is new to her when the servers say this. A second friend of the same family is not.
+function Bot:_news(topic: string, detail: any)
+	local what = if topic == "Story.Step"
+		then "step " .. tostring(detail.step)
+		elseif topic == "Story.Heart" then "heart " .. tostring(detail.piece)
+		elseif topic == "Friends.Joined" then "friend " .. tostring(detail.line or detail.id)
+		elseif topic == "Bag.Got" then "got " .. tostring(detail.kind)
+		else nil
+	if what and self.start then
+		self.diary:New(self:Now(), what)
+	end
+end
+
+function Bot:Doing(what: string)
+	self.diary:Does(what)
+end
+
+-- Once a second of play: how large she is, and what holds her.
+function Bot:_write()
+	local now = self:Now()
+	if now < (self.wrote or 0) + 1 or not self.player then
+		return
+	end
+	self.wrote = math.floor(now)
+	pcall(function()
+		local Mount, Big, Ring = self.h:System("Mount"), self.h:System("Big"), self.h:System("Ring")
+		local key = Mount and Mount:Lead(self.player)
+		local busy = if Ring and Ring:Of(self.player)
+			then "fight"
+			elseif type(self:Client("session.Hold.now")) == "table" then "hold"
+			else Mount and Mount:Busy(self.player)
+		self.diary:Second(self.wrote, if key and Big then Big:Size(key) else 0, busy)
+	end)
 end
 
 -- ─── Words ───────────────────────────────────────────────────────────────────────────
@@ -129,11 +208,13 @@ end
 
 function Bot:Wait(seconds: number, done: (() -> boolean)?): boolean
 	local till = self:Now() + seconds
-	while self:Now() < till do
+	-- What is left can be less than the clock can say (it counts from 1970): then it would never be over.
+	while till - self:Now() > 1e-3 do
 		if done and done() then
 			return true
 		end
 		self.h:Advance(math.min(0.25, till - self:Now()))
+		self:_write()
 	end
 	return done ~= nil and done()
 end
@@ -232,10 +313,11 @@ function Bot:Far(x: number, z: number): number
 	return math.sqrt((at.x - x) ^ 2 + (at.z - z) ^ 2)
 end
 
-function Bot:Walk(x: number, z: number, near: number?)
+-- till() = true ends the way before she is there.
+function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
 	local Land, tries = self:Sys("Land"), 0
 	local goal = near or 6
-	while self:Far(x, z) > goal do
+	while self:Far(x, z) > goal and not (till and till()) do
 		local at, far = self:At(), self:Far(x, z)
 		local step = math.min(far, self.Big.SIZES[self:Size() + 1].speed * 0.2)
 		local nx, nz = at.x + (x - at.x) / far * step, at.z + (z - at.z) / far * step
@@ -342,9 +424,11 @@ function Bot:Hold()
 	end)
 	self:Need(shown, "hold", "nothing sits in her hands after a won fight (session.Hold.now)")
 	self:Wait(8)
-	self:Ask("Hold.Done", { share = 90 })
-	self:Wait(0.5)
-	self:Ask("Hold.Give", { back = true })
+	local said = self:Ask("Hold.Done", { share = 90 })
+	if not said.over then -- one without a light has nothing to be given back: it has hopped down already
+		self:Wait(0.5)
+		self:Ask("Hold.Give", { back = true })
+	end
 	self:Wait(2)
 end
 
@@ -428,8 +512,11 @@ end
 -- ─── The evening ─────────────────────────────────────────────────────────────────────
 
 function Bot.play(bot, steps, options)
-	local rows = {}
-	for _, step in steps do
+	local rows = bot.rows or {}
+	for i, step in steps do
+		if i < options.first or i > options.last then
+			continue
+		end
 		table.clear(bot.helped)
 		for _, list in bot.heard do
 			table.clear(list)
@@ -441,6 +528,7 @@ function Bot.play(bot, steps, options)
 			step.before()
 		end
 		local began, noise = bot:Now(), #bot.t.warnings
+		bot:Doing(step.does or step.id)
 		local fine, problem = pcall(step.run)
 		local row: any = {
 			minute = step.minute,
@@ -462,6 +550,7 @@ function Bot.play(bot, steps, options)
 		end
 		row.warned = bot.t.warnings[noise + 1]
 		table.insert(rows, row)
+		bot:_keep(options, step.id, rows)
 	end
 	return rows
 end
@@ -542,6 +631,19 @@ function Bot.report(bot, rows, options): string
 	end
 	for id, why in bot.failed do
 		table.insert(lines, string.format("- DID NOT START %s: %s", id, why))
+	end
+	if not options.brief then
+		table.insert(lines, "")
+		for _, line in bot.diary:Report() do
+			table.insert(lines, line)
+		end
+	else
+		table.insert(lines, "")
+		for i, line in bot.diary:Report() do
+			if i <= 5 then -- the numbers without the minutes
+				table.insert(lines, line)
+			end
+		end
 	end
 	return table.concat(lines, "\n") .. "\n"
 end

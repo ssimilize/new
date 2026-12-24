@@ -180,6 +180,33 @@ return function(t)
 			expect(w.Story:Hearts(p, "moon")).toBe(0)
 		end)
 
+		it(
+			"says when a land has enough: six hearts for the first, seven for the second, and that stays",
+			function()
+				local w, h = world()
+				local p = h:Join()
+				local function sew(land, most)
+					for _, row in Hearts.List do
+						if w.Story:Hearts(p, land) < most then
+							w.Story:Sew(p, land, row.id)
+						end
+					end
+				end
+				local function needed(a, b)
+					return w.Story:Needed(p, a) .. " " .. w.Story:Needed(p, b)
+				end
+				expect(needed("toon", "jelly")).toBe("6 6")
+				sew("toon", 6)
+				expect(needed("toon", "jelly")).toBe("6 7")
+				sew("jelly", 7)
+				expect(needed("toon", "jelly")).toBe("6 7")
+				for _, land in { "plush", "painted", "clay", "foil" } do
+					sew(land, 10)
+				end
+				expect(needed("clay", "moon")).toBe("10 10")
+			end
+		)
+
 		it("finds the footprint with eight hearts, in the lake, with any body that has room", function()
 			local w, h = world()
 			local p = h:Join()
@@ -198,6 +225,16 @@ return function(t)
 			expect(w.remembered).toBe(1)
 			expect(Rules.fits(3, 130) and Rules.fits(0, 0.5)).toBe(true)
 			expect(Rules.fits(1, 0.5) or Rules.fits(3, 22)).toBe(false)
+		end)
+
+		it("remembers a photo, but not before the first minute is over", function()
+			local w, h = world()
+			local p = h:Join()
+			h:Reject(p, "Story.Photo")
+			h:Call(p, "Story.Seen", { step = "mama" })
+			h:Advance(3)
+			h:Call(p, "Story.Photo")
+			expect(w.remembered).toBe(1)
 		end)
 
 		it("keeps the story of a land for each player, and only forward", function()

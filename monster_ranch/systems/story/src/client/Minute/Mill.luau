@@ -6,7 +6,7 @@
 		mill:Set(1 | 0)            at once: 1 = as large as a hill, 0 = as small as a flower
 		mill:Go(0..1, seconds?)    there, with a jump at the end
 		mill:Pants(0..1, seconds?) the underpants: 0 = a pair of pants, 1 = a roof over the street
-		mill:Pose(leg 0..1, fly 0..1)     one leg lifts and gold shines out; all of it stands in the sky like a balloon
+		mill:Pose(leg 0..1, fly 0..1)     one leg lifts and gold shines out; full of wind all of it stands on its line, legs up
 		mill:Nudge(power)          the cloth starts and settles
 		mill:Hub() -> Vector3      mill:Scale() -> number       mill:Cloth() -> Vector3      its line
 		mill:Middle() -> Vector3   mill:Wide() -> 0..1.35       mill:Corner(id) -> Vector3   where the rope of mole, snail .. holds
@@ -22,12 +22,12 @@ Mill.__index = Mill
 
 local HUB = 95 -- of the recipe: the hub over the ground
 local rad, sin, max, min = math.rad, math.sin, math.max, math.min
-local MIDDLE = Vector3.new(31, 0, 0) -- of the pants' recipe
-local CORNERS = { -- in the same measure: the hem at the front, the waist at the back, and below
-	mole = Vector3.new(66, -29, 30),
-	snail = Vector3.new(-10, -29, -32),
-	rope = Vector3.new(72, -29, -32),
-	wind = Vector3.new(31, -30, 0),
+local MIDDLE = Vector3.new(0, -36, 0) -- of the underpants' recipe
+local CORNERS = { -- in the same measure: the outer ends of both hems, front and back, and where the legs part
+	mole = Vector3.new(62, -66, 5),
+	snail = Vector3.new(-62, -66, -5),
+	rope = Vector3.new(60, -66, -6),
+	wind = Vector3.new(0, -44, 0),
 }
 
 local function eased(row: any, dt: number): number
@@ -67,7 +67,7 @@ function Mill.new(ctx: any, parent: Instance): any
 	self.house = Thing.new(Kit, "toon/mill", parent, { shadow = true })
 	self.sails = Thing.new(Kit, "toon/mill_sails", parent, { shadow = true })
 	self.rope = Thing.new(Kit, "toon/laundry", parent)
-	self.cloth = Thing.new(Kit, "toon/pants", parent, { shadow = true })
+	self.cloth = Thing.new(Kit, "toon/undies", parent, { shadow = true })
 	self.gold = Thing.new(Kit, "toon/glow", parent)
 	self.hang = self.line
 	return self
@@ -136,16 +136,18 @@ function Mill:Step(dt: number)
 	local fly, leg = self.fly, self.leg + 0.5 * self.nudge * sin(time * 17)
 	local swing = rad(6 * sin(time * 1.1) * (1 - 0.7 * fly))
 	self.rope:At(self.line, Config.WASHING.posts / 85)
-	-- It hangs by its upper edge; the leg on the side of the street lifts, and full of wind the whole stands over the line.
-	local up = Vector3.new(0, 30 * p + 44 * fly + 3 * fly * sin(time * 0.8), 0)
+	-- It hangs on its pegs and swings; one leg lifts, and full of wind the whole goes round over the line and stands there.
 	self.hang = self.line
-		* CFrame.new(-31 * p, up.Y - 60 * p, 0)
-		* CFrame.Angles(swing - rad(24) * leg, 0, rad(7) * leg + rad(4) * fly * sin(time * 0.6))
+		* CFrame.Angles(
+			swing + rad(26) * leg + rad(158 + 5 * sin(time * 0.8)) * fly,
+			0,
+			rad(4) * leg + rad(4) * fly * sin(time * 0.6)
+		)
 	self.cloth:At(self.hang, p)
 	local shines = min(1, max(leg, fly) * 1.4)
 	self.gold:Show(shines > 0.05 and p > 0.5)
 	self.gold:At(
-		self.hang * CFrame.new(62 * p, 0, 0) * CFrame.Angles(0, time * 0.7, 0),
+		self.hang * CFrame.new(36 * p, -70 * p, 0) * CFrame.Angles(0, time * 0.7, 0),
 		2.2 * max(0.05, shines)
 	)
 end

@@ -11,19 +11,19 @@ return function(t)
 		w.Big:Grant(p, "friend")
 		local me = { w = w, h = h, p = p }
 		function me.be(size: number, place: string)
-			w.Big:SetSize(p, "m_" .. p.UserId .. "_1", size)
-			w.go(p, C.PLACES[place])
+			w.Big:SetSize(me.p, "m_" .. p.UserId .. "_1", size)
+			w.go(me.p, C.PLACES[place])
 		end
 		function me.ask(id: string)
 			h:Advance(1)
-			h:Call(p, "Story.Do", { id = id })
+			h:Call(me.p, "Story.Do", { id = id })
 		end
 		function me.no(id: string)
 			h:Advance(1)
-			h:Reject(p, "Story.Do", { id = id })
+			h:Reject(me.p, "Story.Do", { id = id })
 		end
 		function me.land()
-			return w.Story:Land(p, "fluff")
+			return w.Story:Land(me.p, "fluff")
 		end
 		return me
 	end

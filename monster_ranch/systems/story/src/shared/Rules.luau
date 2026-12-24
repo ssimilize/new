@@ -8,7 +8,13 @@
 	  Rules.full(bits) -> 0..10                 hearts of a land with their fraction, from what is sewn (content/Hearts)
 	  Rules.fits(size, r) -> boolean            a body has room in a footprint of this radius: nine prints, from a lake to a pinhead
 	  Rules.stand(stands, x, z, size) -> n | nil   on which of these places she stands with the body it wants
-	  Rules.drop(n) -> x, z                     where the n-th drop of gold lies on the way from the sneeze to the bridge
+	  Rules.passes(a, b, p, r) -> boolean       on the way from a to b she comes this near to p; all are { x, z }
+	  Rules.sweep(ring, a, b, marks) -> new     the cells of a ring { x, z, from, to, cells } she rides over from a to b; cell 1 lies west,
+	                                            then south, east, north
+	  Rules.seam(a, b) -> n | nil               the stitch from post a to post b of six: a star has only those that leave out one post
+	  Rules.loose(tear, caught) -> { x, z, r }  where the loose end of the red thread lies: at the tear where she was caught, or before the next
+	  Rules.needed(enough, land) -> 6..10       hearts of this land until its Hill may be called; enough = { [land] = what it took }
+	  Rules.drop(n) -> x, z, up                     where the n-th drop of gold lies on the way from the sneeze to the bridge
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -87,13 +93,49 @@ function Rules.stand(stands: { any }, x: number, z: number, size: number): numbe
 	return nil
 end
 
-function Rules.drop(n: number): (number, number)
-	local a, b = Config.SNEEZE, Config.BRIDGE
-	local k = 0.06 + 0.84 * n / Config.DROPS
+function Rules.passes(a: any, b: any, p: any, r: number): boolean
 	local dx, dz = b.x - a.x, b.z - a.z
-	local far = math.sqrt(dx * dx + dz * dz)
-	local side = math.sin(k * math.pi * 1.5) * 16 -- a bend, so that one leans into it
-	return a.x + dx * k - dz / far * side, a.z + dz * k + dx / far * side
+	local long = dx * dx + dz * dz
+	local k = if long > 0 then math.clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / long, 0, 1) else 0
+	return (a.x + dx * k - p.x) ^ 2 + (a.z + dz * k - p.z) ^ 2 <= r * r
+end
+
+function Rules.sweep(ring: any, a: any, b: any, marks: { [number]: boolean }): boolean
+	local new = false
+	for i = 0, 10 do
+		local x, z = a.x + (b.x - a.x) * i / 10 - ring.x, a.z + (b.z - a.z) * i / 10 - ring.z
+		local far = math.sqrt(x * x + z * z)
+		if far >= ring.from and far <= ring.to then
+			local cell = math.floor(math.atan2(z, -x) / (2 * math.pi) * ring.cells + 0.5) % ring.cells + 1
+			new = new or not marks[cell]
+			marks[cell] = true
+		end
+	end
+	return new
+end
+
+function Rules.seam(a: number, b: number): number?
+	local apart = (b - a) % 6
+	return if apart == 2 then a elseif apart == 4 then b else nil
+end
+
+function Rules.loose(tear: number, caught: number?): any
+	local C = Config.PLUSH
+	return C.TEARS[caught or tear - 1] or C.END
+end
+
+-- One more for each land that has had enough before this one. What it took stays, whatever is sewn later.
+function Rules.needed(enough: { [string]: number }, land: string): number
+	local lands = 0
+	for _ in enough do
+		lands += 1
+	end
+	return enough[land] or math.min(Hearts.ENOUGH, Config.ENOUGH + lands)
+end
+
+function Rules.drop(n: number): (number, number, number)
+	local at = Config.GOLD[n]
+	return at[1], at[2], at[3]
 end
 
 return Rules

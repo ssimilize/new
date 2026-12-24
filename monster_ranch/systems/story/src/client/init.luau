@@ -3,21 +3,27 @@
 	to a land as this player sees it. Get it with ctx:Get("Story"). Cues: shared/Contract.luau.
 
 	  Minute   the ride on Big Mama and the thief      Trail   the lost gold, a path to the bridge
-	  Thumb    the white hand                          Skip    for those who know the film
+	  Hop      the bale, the ring and the puddle on that path
+	  Skip     for those who know the film
 	  Washing  the mill and the biggest underpants of the world, put right by hand
 	  Bloom    the hearts of a land: ten beds of flowers on the dog
 	  Print    the footprint in the lake
 	  Treads   the others: Pond (Jelly), Pool (Plush), Tub (Foil), Puddle (Clay). Giant = whoever they belong to
 	  Spark    the light on her shoulder: it flies ahead a little when nothing happens (where to: shared/Pull)
 	  Lambs    the same for Fluff: twelve sheep as small as snowflakes
+	  Lion     the same for Painted: a lion who is still a pencil drawing      Gust = the whole land feels it
+	  Seam     the same for Plush: a cat, her ball and a hole that has to be sewn    Bits = ropes, things by name
+	  Bay      the same for Jelly: a whale without a sea, a bath duck as tall as a hill, and a bathtub
 	  Eye      the last film of the first evening: event Film { id = "eye" }
 
 	API
 	  Story:Step() -> string                    the first step that has not happened, or "done"
 	  Story:Did(step) -> boolean
 	  Story:Hearts(land) -> 0..10               Story:Sewn(land, piece) -> boolean      (content/Hearts)
+	  Story:Needed(land) -> 6..10               so many hearts until its Hill may be called
 	  Story:Land(land) -> { step, done }        how far the story of a land is for me
-	  Story:Film() -> phase | nil               the first minute is running
+	  Story:Film() -> phase, seconds | nil      the first minute is running, and since when it is in this phase
+	  Story:Reel() -> Minute | nil              the film itself, for specs that look at its pictures
 	  Story:Mill() -> mill                      the mill and the washing of Toon (Minute/Mill): their size is mine alone
 	Cues   Minute (phase | false)
 ]]
@@ -31,17 +37,22 @@ local Config = require(ReplicatedStorage.Systems.Story.Config)
 local Pull = require(ReplicatedStorage.Systems.Story.Pull)
 local Rules = require(ReplicatedStorage.Systems.Story.Rules)
 local Mill = require(script.Minute.Mill)
+local Bay = require(script.Bay)
 local Bloom = require(script.Bloom)
 local Eye = require(script.Eye)
 local Lambs = require(script.Lambs)
+local Lion = require(script.Lion)
 local Minute = require(script.Minute)
+local Pea = require(script.Pea)
+local Plate = require(script.Plate)
 local Pond = require(script.Pond)
 local Pool = require(script.Pool)
 local Puddle = require(script.Puddle)
 local Print = require(script.Print)
+local Seam = require(script.Seam)
 local Skip = require(script.Skip)
 local Spark = require(script.Spark)
-local Thumb = require(script.Thumb)
+local Hop = require(script.Hop)
 local Trail = require(script.Trail)
 local Treads = require(script.Treads)
 local Tub = require(script.Tub)
@@ -55,7 +66,9 @@ local Story = {
 
 local ctx: any
 local folder: any
-local minute: any, skip: any, trail: any, thumb: any, mill: any, washing: any, bloom: any, footprint: any, spark: any, lambs: any
+local blooms: { [string]: any } = {}
+local minute: any, skip: any, trail: any, hop: any, mill: any, washing: any, footprint: any, spark: any, lambs: any, lion: any, seam: any, bay: any
+local photo = false -- one was taken since she came
 local treads: { [string]: any } = {} -- [land] = the footprint one has to do something at
 local eye: any = nil -- the hill under the ranch is looking
 local idle = 0 -- seconds since the last step of the story
@@ -78,6 +91,10 @@ function Story:Hearts(land: string): number
 	return Hearts.count(save(".sewn." .. land) or 0)
 end
 
+function Story:Needed(land: string): number
+	return Rules.needed(save(".enough") or {}, land)
+end
+
 function Story:Sewn(land: string, piece: string): boolean
 	for _, row in Hearts.Silver do
 		if row.id == piece then
@@ -91,8 +108,20 @@ function Story:Land(land: string): any
 	return save(".lands." .. land) or { step = 0, done = {} }
 end
 
-function Story:Film(): string?
-	return if minute and not minute.told then minute.Phase else nil
+-- The film waits under the cover of the start until its first picture is complete; then it opens the cover itself.
+function Story:Opening(): boolean
+	return minute ~= nil and not minute.open
+end
+
+function Story:Film(): (string?, number?)
+	if minute and not minute.told then
+		return minute.Phase, minute.time
+	end
+	return nil
+end
+
+function Story:Reel(): any
+	return minute
 end
 
 function Story:Mill(): any
@@ -124,6 +153,9 @@ local function begin()
 	end)
 	minute.Dropped = function(n: number, ground: Vector3)
 		trail:Lay(n, ground)
+	end
+	minute.Lost = function(name: string)
+		hop:Lay(name)
 	end
 	skip = Skip.new(ctx, function()
 		minute:Skip()
@@ -175,11 +207,37 @@ local function feet(): (Vector3?, number)
 	return root and root.Position - Vector3.new(0, 3, 0), 5
 end
 
-local silhouette = Thumb.control(function()
+-- What a finger of light shows (Hud:Finger): one thing at a time, and it hides itself while anything moves. "drag" = how to
+-- steer, "size" = a silhouette, "light" = the light that whirls nearest.
+local shows, takeBack = nil :: string?, nil :: (() -> ())?
+local function point(kind: string?, size: number?)
+	local what = if kind then kind .. (size or "") else nil
+	if what == shows then
+		return
+	end
+	shows = what
+	if takeBack then
+		takeBack()
+		takeBack = nil
+	end
 	local Hud = ctx:Get("Hud")
-	local ladder = Hud and Hud:Find("ladder")
-	return ladder and ladder:FindFirstChild("Size1", true)
-end)
+	if not kind or not Hud then
+		return
+	elseif kind == "drag" then
+		takeBack = Hud:Finger("drag")
+	elseif kind == "size" then
+		takeBack = Hud:Finger("tap", size)
+	else
+		takeBack = Hud:Finger("tap", function()
+			local _, at = nil, nil
+			if minute then
+				_, at = minute:Hint()
+			end
+			local seen = at and Workspace.CurrentCamera:WorldToScreenPoint(at)
+			return if seen and seen.Z > 0 then Vector2.new(seen.X, seen.Y) else nil
+		end)
+	end
+end
 
 local stood, led = 0, 0 -- seconds she has stood still; since the light last flew ahead
 
@@ -248,24 +306,31 @@ local function pull(dt: number)
 		idle += dt
 	end
 	local row = Config.ById[step]
-	if step == "horse" and free and idle > row.help and silhouette() then
-		thumb:Show("tap", silhouette)
+	if minute and not minute.told then
+		local kind = minute:Hint()
+		point(kind, if kind == "size" then 0 else nil)
+	elseif step == "horse" and free and idle > row.help then
+		point("size", 1)
 	else
-		thumb:Hide()
+		point(nil)
 	end
-	thumb:Step(dt)
 
 	-- The gold lies there until the one on the bridge has come along.
 	if Story:Did("mama") and not Story:Did("friend") then
 		if trail:Left() == 0 and trail.got == 0 and not minute then
 			trail:All()
+			hop:All()
 		end
-	elseif Story:Did("friend") and trail:Left() > 0 then
+	elseif Story:Did("friend") and not hop.gone then
 		trail:Destroy()
+		hop:Destroy()
 	end
 	local at, tall = feet()
 	if at and not Story:Film() then
 		trail:Step(dt, at, tall)
+		if not hop.gone then
+			hop:Step(dt, if Mount then Mount:Seen(ctx.Player.UserId) else nil)
+		end
 	end
 	lead(dt, free and not eye, row, at)
 	spark:Step(dt, at, tall)
@@ -304,11 +369,23 @@ local function step(dt: number)
 	if math.max(math.abs(lens.X), math.abs(lens.Z)) < 1400 then
 		washing:Step(dt, minute ~= nil, at, tall)
 		mill:Step(dt)
-		bloom:Step(dt, at)
 		footprint:Step(dt, at)
 	end
+	for land, bloom in blooms do
+		local middle = Lands.ById[land]
+		if math.max(math.abs(lens.X - middle.x), math.abs(lens.Z - middle.z)) < 1400 then
+			bloom:Step(dt, at)
+		end
+	end
 	local Clock = ctx:Get("Land")
-	lambs:Step(dt, at, tall, if Clock.Hour then Clock:Hour() else 12)
+	if lambs then
+		lambs:Step(dt, at, tall, if Clock.Hour then Clock:Hour() else 12)
+	end
+	for _, tale in { lion or false, seam or false, bay or false } do
+		if tale then
+			tale:Step(dt, at)
+		end
+	end
 	local Mount = ctx:Get("Mount")
 	for _, one in treads do
 		one:Step(dt, at, if Mount then Mount:Size() else 0)
@@ -331,12 +408,39 @@ function Story.Start()
 	folder = ctx.Bin:Add(Instance.new("Folder"))
 	folder.Name = "Story"
 	folder.Parent = Workspace
-	trail, thumb = Trail.new(ctx, folder), Thumb.new(ctx)
+	trail, hop = Trail.new(ctx, folder), Hop.new(ctx, folder)
 	spark = Spark.new(ctx, shelf("Spark"))
 	ctx:OnStep(step, { name = "Story" })
+	local Big = ctx:Get("Big")
+	if Big then
+		Big:OnTap("story", function(size)
+			return minute ~= nil and minute:Tap(size)
+		end)
+	end
 	ctx.Net:On("Film", function(what)
 		if what.id == "eye" and mill then
 			look()
+		end
+	end)
+	-- The first photo is a memory of the whole team; the server knows whether it was the first.
+	ctx.Cue:Subscribe("Hud.Photo", function()
+		if Story:Did("mama") and not photo then
+			photo = ctx.Net:Request("Photo") == true
+		end
+	end)
+	ctx.Net:On("Paint", function(what)
+		if lion then
+			lion:Paint(what)
+		end
+	end)
+	ctx.Net:On("Thread", function(what)
+		if seam then
+			seam:Thread(what)
+		end
+	end)
+	ctx.Net:On("Sea", function(what)
+		if bay then
+			bay:Sea(what)
 		end
 	end)
 	ctx.Net:On("Tread", function(what)
@@ -347,17 +451,32 @@ function Story.Start()
 	ctx.Store:WhenReady(function()
 		mill = Mill.new(ctx, folder)
 		washing = Washing.new(ctx, shelf("Washing"), mill, Story)
-		bloom = Bloom.new(ctx, shelf("Hearts"), "toon", function()
-			return Rules.full(save(".sewn.toon"))
-		end)
+		for land in Config.BEDS do
+			if Lands.open(land) then
+				blooms[land] = Bloom.new(ctx, shelf("Hearts_" .. land), land, function()
+					return Rules.full(save(".sewn." .. land))
+				end, function(n: number)
+					return Hearts.has(save(".silver." .. land) or 0, Hearts.Silver[n].id)
+				end)
+			end
+		end
 		footprint = Print.new(ctx, shelf("Print"), Story, function()
 			return Story:Hearts("toon")
 		end, spark)
-		lambs = Lambs.new(ctx, shelf("Lambs"), Story, spark)
-		for land, Show in { jelly = Pond, plush = Pool, foil = Tub, clay = Puddle } do
-			treads[land] = Treads.new(ctx, shelf("Print_" .. land), land, function()
-				return Story:Hearts(land)
-			end, Show, spark)
+		-- A land that is still folded up has no story yet.
+		local function tale(land: string, name: string, Tale: any): any
+			return if Lands.open(land) then Tale.new(ctx, shelf(name), Story, spark) else nil
+		end
+		lambs, lion = tale("fluff", "Lambs", Lambs), tale("painted", "Lion", Lion)
+		seam, bay = tale("plush", "Seam", Seam), tale("jelly", "Bay", Bay)
+		for land, Show in
+			{ jelly = Pond, plush = Pool, foil = Tub, clay = Puddle, painted = Plate, fluff = Pea }
+		do
+			if Lands.open(land) then
+				treads[land] = Treads.new(ctx, shelf("Print_" .. land), land, function()
+					return Story:Hearts(land)
+				end, Show, spark)
+			end
 		end
 		if not Story:Did("mama") then
 			begin()
@@ -373,12 +492,22 @@ function Story.Start()
 		if eye then
 			eye:Destroy()
 		end
+		point(nil)
 		trail:Destroy()
+		if not hop.gone then
+			hop:Destroy()
+		end
 		if mill then
 			washing:Destroy()
-			bloom:Destroy()
+			for _, bloom in blooms do
+				bloom:Destroy()
+			end
 			footprint:Destroy()
-			lambs:Destroy()
+			for _, tale in { lambs or false, lion or false, seam or false, bay or false } do
+				if tale then
+					tale:Destroy()
+				end
+			end
 			for _, one in treads do
 				one:Destroy()
 			end

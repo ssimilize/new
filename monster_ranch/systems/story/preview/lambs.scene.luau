@@ -3,7 +3,7 @@ return function(s)
 	local V = Vector3.new
 	local g = require("../tests/Ground")(s, function(h, p)
 		h:Section(p, "Story").seen.friend = true
-	end)
+	end, true)
 	local server, player = g.server, g.player
 	local C = require(s.game:GetService("ReplicatedStorage").Systems.Story.Config).FLUFF
 	local Story = server:System("Story")

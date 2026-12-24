@@ -9,6 +9,10 @@
 	  clay/print_puddle    a puddle 20 across with a wet rim; origin in its middle
 	  foil/print_frame     a door frame without a door, 44 wide inside, 106 high, with a tub of rain before it; origin = its threshold
 	  foil/print_line      a line one can be measured by, 44 along x
+	  painted/print_plate  a plate 6.6 across, white; origin = the table below it
+	  painted/print_hollow the one that is none: a dent in the linen with five toes, 6.6 across
+	  painted/print_pan    a pan of orange paint, 15 across
+	  fluff/print_pea      a hollow 5 across with five toes, warm
 	  toon/print_hair      one hair, gold, as long as a tree: 96 along x
 ]]
 local replicated = game:GetService("ReplicatedStorage")
@@ -26,6 +30,18 @@ local function pool(Shape: any, wide: number, deep: number, colour: number, poin
 		table.insert(line, { cos(a) * wide / 2 * r, sin(a) * deep / 2 * r })
 	end
 	return Shape.slab(line, 0.2, { colour = colour }):Turn(-90, 0, 0)
+end
+
+-- A heel and five toes, as somebody left them who weighed next to nothing by then. Toes towards -z.
+local function hollow(Shape: any, wide: number, rim: number, deep: number): any
+	local out = pool(Shape, wide * 1.12, wide * 1.12, rim, 18)
+	out:Add(pool(Shape, wide * 0.92, wide * 0.92, deep, 16), 0, 0.12, 0)
+	for i = -2, 2 do
+		local a = i * 0.42
+		local toe = wide * (0.3 - 0.03 * math.abs(i))
+		out:Add(pool(Shape, toe, toe, deep, 9), sin(a) * wide * 0.78, 0.12, -cos(a) * wide * 0.78)
+	end
+	return out
 end
 
 -- Flat things are drawn facing +z with their top at +y and then laid down: the top looks to +z on the water.
@@ -95,6 +111,28 @@ return {
 			end
 		end
 		return { make.Craft.piece(out, "Fabric") }
+	end,
+	["painted/print_plate"] = function(make)
+		local plate = make.Shape.lathe(
+			{ { 0, 0.34 }, { 1.7, 0.34 }, { 2.2, 0.5 }, { 3.3, 0.86 }, { 3.1, 0.55 }, { 2, 0 } },
+			{ sides = 18, colour = 0xFFFFFF, soft = 60 }
+		)
+		return { make.Craft.piece(plate, "SmoothPlastic", { reflectance = 0.05 }) }
+	end,
+	["painted/print_hollow"] = function(make)
+		return { make.Craft.piece(hollow(make.Shape, 4.2, 0xFFFFFF, 0xE9E2F2), "SmoothPlastic") }
+	end,
+	["fluff/print_pea"] = function(make)
+		return { make.Craft.piece(hollow(make.Shape, 3.2, 0xFFE9B8, 0xFFC76B), "SmoothPlastic") }
+	end,
+	["painted/print_pan"] = function(make)
+		local Shape = make.Shape
+		local pan = Shape.lathe(
+			{ { 0, 0.3 }, { 6.2, 0.3 }, { 7.2, 1.5 }, { 7.7, 1.4 }, { 6.8, 0 } },
+			{ sides = 20, colour = 0x7E6BD6, soft = 60 }
+		)
+		pan:Add(pool(Shape, 13.4, 13.4, 0xFF8A2A, 20), 0, 0.9, 0)
+		return { make.Craft.piece(pan, "SmoothPlastic", { reflectance = 0.08 }) }
 	end,
 	["clay/print_puddle"] = function(make)
 		local Shape = make.Shape

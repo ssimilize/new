@@ -12,7 +12,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Systems.Story.Config)
 local Lines = require(ReplicatedStorage.Content.Lines)
+local Bits = require(script.Parent.Bits)
 local Chime = require(script.Parent.Chime)
+local Gust = require(script.Parent.Gust)
 local Hands = require(script.Parent.Hands)
 local Thing = require(script.Parent.Minute.Thing)
 
@@ -29,23 +31,7 @@ local THROW = { up = 215, far = 100 } -- a sail lets go: three seconds in the ai
 local Washing = {}
 Washing.__index = Washing
 
-local function bar(parent: Instance, colour: Color3): Part
-	local part = Instance.new("Part")
-	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
-	part.Material, part.Color = Enum.Material.SmoothPlastic, colour
-	part.TopSurface, part.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
-	part.Parent = parent
-	return part
-end
-
--- What a ray of the finger meets (big reads the attributes).
-local function finger(parent: Instance, key: string, natural: number): Part
-	local part = bar(parent, Color3.new(1, 1, 1))
-	part.Name, part.Transparency, part.CastShadow, part.CanQuery = key, 1, false, true
-	part:SetAttribute("Body", key)
-	part:SetAttribute("Natural", natural)
-	return part
-end
+local bar, finger = Bits.bar, Bits.finger
 
 function Washing.new(ctx: any, parent: Instance, mill: any, Story: any): any
 	local Land, Kit = ctx:Get("Land"), ctx.World.Kit
@@ -200,45 +186,9 @@ end
 
 -- ─── The mill turns again, and the whole land feels it ───────────────────────────────
 
-function Washing:_wind(dt: number, from: Vector3)
-	local wave = self.wave
-	if not wave then
-		return
-	end
-	wave.r += dt * 170
-	wave.next -= dt
-	if wave.next <= 0 then
-		wave.next = 0.12
-		-- Only the piece of the ring that is near her: a wave of leaves that comes, passes and goes.
-		local hub = self.mill:Hub()
-		local flat = V(from.X - hub.X, 0, from.Z - hub.Z)
-		local way = if flat.Magnitude > 1 then flat.Unit else V(0, 0, 1)
-		local Land = self.ctx:Get("Land")
-		for side = -2, 2 do
-			local a = math.atan2(way.Z, way.X) + side * math.min(0.5, 26 / math.max(wave.r, 26))
-			local x, z = hub.X + math.cos(a) * wave.r, hub.Z + math.sin(a) * wave.r
-			if math.max(math.abs(x), math.abs(z)) < 640 then
-				self.ctx.Stage.Fx:Burst(
-					if side % 2 == 0 then "petals" else "dust",
-					V(x, Land:Height(x, z) + 2, z),
-					{ size = 4, stream = V(math.cos(a), 0.1, math.sin(a)) * 40 }
-				)
-			end
-		end
-		if not wave.felt and wave.r > flat.Magnitude then
-			wave.felt = true
-			self.ctx.Stage.Sound:Play("gust", {})
-			self.ctx.Stage.Sound:Play("cheer", {})
-		end
-	end
-	if wave.r > 1250 then
-		self.wave = nil
-	end
-end
-
 function Washing:_whole()
 	local Stage, hub = self.ctx.Stage, self.mill:Hub()
-	self.wave = { r = 20, next = 0 }
+	self.gust = Gust.new(self.ctx, hub, "toon")
 	Stage.Fx:Burst("evolve", hub, { size = 12 })
 	Stage.Sound:Play("fanfare", {})
 	Stage.Camera:Shake(0.4, hub)
@@ -400,7 +350,7 @@ function Washing:Step(dt: number, film: boolean, from: Vector3?, tall: number)
 	local hub, scale = mill:Hub(), mill:Scale()
 	self.hits.mill.Size = V(60, 150, 60) * math.max(scale, 0.04)
 	self.hits.mill.CFrame = CFrame.new(hub.X, hub.Y - 18 * scale, hub.Z)
-	self.hits.pants.Size = V(150, 62, 60) * math.max(mill:Wide(), 0.02)
+	self.hits.pants.Size = V(130, 74, 56) * math.max(mill:Wide(), 0.02)
 	self.hits.pants.CFrame = CFrame.new(mill:Middle())
 	-- A finger finds them only when they can be sized: else it would hold them and nothing would happen.
 	self.hits.mill.CanQuery = robbed and step < 5
@@ -412,8 +362,8 @@ function Washing:Step(dt: number, film: boolean, from: Vector3?, tall: number)
 	end
 	self:_prompts(step, done, size)
 	self:_run(step, size)
-	if from then
-		self:_wind(dt, from)
+	if self.gust and from and not self.gust:Step(dt, from) then
+		self.gust = nil
 	end
 end
 

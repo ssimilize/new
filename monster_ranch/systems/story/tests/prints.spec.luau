@@ -130,15 +130,51 @@ return function(t)
 		end)
 	end)
 
+	describe("The plate that is none", function()
+		it("wants paint on the paws of a horse, the whole table, and then a kitten", function()
+			local me = begin(true, "painted")
+			me.tread(3) -- sits in it, but all 24 are white
+			me.tread(2)
+			expect(me.found()).toBe(false)
+			me.tread(1)
+			me.tread(3) -- too early: the paint is dry
+			me.tread(2)
+			expect(me.found()).toBe(false)
+			me.tread(1)
+			me.tread(2)
+			me.tread(3)
+			expect(me.found()).toBe(true)
+		end)
+	end)
+
+	describe("The pea below eight cushions", function()
+		it("is felt by a house, more by a hill, and found by a kitten", function()
+			local me = begin(true, "fluff")
+			for _, why in { "friend", "toon", "plush", "jelly", "clay", "foil", "step_3" } do -- a hill is eight lights
+				me.w.Big:Grant(me.p, why)
+			end
+			me.tread(3) -- a kitten sleeps like a stone up there
+			me.tread(2)
+			expect(me.found()).toBe(false)
+			me.tread(1)
+			me.tread(2)
+			expect(me.found()).toBe(false)
+			me.tread(3)
+			expect(me.found()).toBe(true)
+		end)
+	end)
+
 	describe("Every footprint", function()
-		it("lies in its own land, and asks for three different bodies", function()
+		it("lies in its own land, and asks for one body after the other", function()
 			local Lands = t.Content("Lands")
 			for land, rule in Config.PRINTS do
 				expect(#rule.stands).toBe(3)
 				for i, stand in rule.stands do
 					expect(Lands.at(stand.x, stand.z)).toBe(land)
+					-- The same body in the same place twice would be nothing to do.
 					for k, other in rule.stands do
-						expect(i == k or stand.size ~= other.size).toBe(true)
+						local far = (stand.x - other.x) ^ 2 + (stand.z - other.z) ^ 2 > 40 ^ 2
+						expect(i == k or stand.size ~= other.size or far).toBe(true)
 					end
 				end
 			end

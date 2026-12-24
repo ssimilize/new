@@ -8,7 +8,7 @@ return function(t)
 	describe("The sheep like snowflakes, on a phone", function()
 		it("come out of the fur with one tap, ride on her back and stand in the pen", function()
 			local at = C.PLACES.tail
-			local phone = Phone.start(t, { x = at.x + 4, z = at.z + 2, friend = true })
+			local phone = Phone.start(t, { x = at.x + 4, z = at.z + 2, friend = true, unfold = true })
 			local c, h, p = phone.c, phone.h, phone.p
 			local shelf = c.globals.workspace:FindFirstChild("Story"):FindFirstChild("Lambs")
 			local function sheep(): number
@@ -42,7 +42,7 @@ return function(t)
 
 		it("jump the fence, and everybody sleeps for a while and wakes up again", function()
 			local pen = C.PLACES.pen
-			local phone = Phone.start(t, { x = pen.x, z = pen.z + 6, friend = true })
+			local phone = Phone.start(t, { x = pen.x, z = pen.z + 6, friend = true, unfold = true })
 			local c, h, p = phone.c, phone.h, phone.p
 			local Story = h:System("Story")
 			for spot in C.SPOTS do

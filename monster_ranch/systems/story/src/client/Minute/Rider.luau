@@ -3,7 +3,7 @@
 
 		local rider = Rider.new(ctx, parent)
 		rider:Place(cframe)     feet, looks along -Z        rider:Pose(name, more?)     poses of packages/Wear, and degrees over it
-		rider:Look(point?)      rider:Face(name?)           rider:Hands() -> CFrame     between both hands, in the world
+		rider:Size(k)           1 = as he is                rider:Look(point?)      rider:Face(name?)           rider:Hands() -> CFrame     between both hands, in the world
 		rider:Step(dt)          rider:Destroy()
 
 	The character of Roblox waits unseen meanwhile, and a walker the hero system has made of it too.
@@ -60,6 +60,10 @@ end
 function Rider:Pose(name: string, more: any?)
 	self.hero.More = more
 	self.hero:Pose(name)
+end
+
+function Rider:Size(k: number)
+	self.hero:Size(k)
 end
 
 function Rider:Look(point: Vector3?)

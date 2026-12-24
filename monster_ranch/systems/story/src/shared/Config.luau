@@ -52,6 +52,123 @@ do
 end
 
 -- The second footprint: a pond with five toes along its south, the smallest in the east. Three of them sound.
+local PAINTED: any
+do
+	local land = Lands.ById.painted
+	local x, z = land.x + 420, land.z + 80
+	local lines = {}
+	for n = 1, 6 do -- three to his right, from the side to the front, three to his left
+		local a = math.rad(({ -84, -56, -28, 28, 56, 84 })[n])
+		lines[n] = {
+			{ x = x - 18 * math.cos(a), z = z + 18 * math.sin(a) },
+			{ x = x - 76 * math.cos(a), z = z + 76 * math.sin(a) },
+		}
+	end
+	PAINTED = {
+		LION = { x = x, z = z, up = 86, turn = -90 },
+		PAN = { x = land.x + 330, z = land.z + 150, r = 20 },
+		RING = { x = x, z = z, from = 34, to = 84, r = 58, cells = 12, enough = 10 },
+		LINES = lines,
+		EYES = { eye1 = { x = x - 58, z = z - 15, r = 10 }, eye2 = { x = x - 58, z = z + 15, r = 10 } },
+		CHIN = { x = x - 40, z = z, r = 46 },
+		BRUSH = { x = land.x + 545, z = land.z + 26, r = 50 },
+		WET = 90, -- seconds until the paint is dry
+		REACH = 13, -- studs from the end of a whisker
+		QUICK = 6, -- seconds from one end to the other
+	}
+end
+
+local PLUSH: any
+do
+	local land = Lands.ById.plush
+	local function at(x: number, z: number, r: number?): any
+		return { x = land.x + x, z = land.z + z, r = r }
+	end
+	local posts = {}
+	for n = 1, 6 do
+		local a = n / 6 * 2 * math.pi
+		posts[n] = at(-250 + 90 * math.cos(a), 400 + 90 * math.sin(a))
+	end
+	PLUSH = {
+		CAT = { x = land.x - 200, z = land.z - 468, up = 48, turn = 10 },
+		PAW = { x = land.x - 42, z = land.z - 458, up = 48, turn = -10 },
+		LIES = at(-100, -455), -- the ball between her paws
+		END = at(-140, -396, 26),
+		WAY = {
+			at(-140, -396),
+			at(-206, -292),
+			at(-300, -175),
+			at(-332, -55),
+			at(-326, 95),
+			at(-292, 225),
+			at(-250, 320),
+		},
+		TEARS = { at(-290, -190, 30), at(-332, 10, 30), at(-300, 200, 30) },
+		HOLE = at(-250, 400, 104),
+		BALL = at(-118, 345, 52),
+		NEEDLE = at(-462, 336, 24),
+		POSTS = posts,
+		LOOP = at(-250, 512, 26),
+		STITCH = 17,
+		CLAP = { first = 2.4, more = 0.6, most = 5, reach = 60 },
+	}
+end
+
+-- Whale Bay without its sea (server/Jelly, client/Bay; lands/jelly.md 6): the land's own studs, moved to the world.
+local JELLY
+do
+	local land = Lands.ById.jelly
+	local function at(x: number, z: number, r: number?): any
+		return { x = land.x + x, z = land.z + z, r = r }
+	end
+	JELLY = {
+		BAY = { x = land.x, z = land.z + 505, r = 140, up = 2 }, -- the dry floor lies over the water of the land
+		HOLE = at(0, 456, 34),
+		WHALE = at(0, 578), -- where she lies; and where she swims round when the bay is full: BAY
+		DUCK = at(0, 384, 60),
+		HAT = { x = land.x, z = land.z + 366, r = 40, up = 75, least = 45 }, -- she has to be up there, not below it
+		CUSHIONS = { at(34, 256, 14), at(6, 280, 14), at(-13, 304, 14) }, -- each throws her to the next, the last one onto the hat
+		TUB = at(-150, 420, 26),
+		SPILL = 42, -- studs a second: faster than that the sea slops over; a house may run, a horse has to trot
+		SLOPS = 3, -- so many waves, and it is empty
+		DRAINS = 2.6, -- seconds until an open hole has swallowed a sea
+	}
+end
+
+-- Where the hearts of a land are, ten in each: on the back of the dog in Toon; along her legs under the quilt in Plush, four on each side, one
+-- where they begin and one below her chin; in a ring on the lagoon in Jelly.
+local BEDS
+do
+	local function beds(land: string, list: { any }): { any }
+		local middle, out = Lands.ById[land], {}
+		for n, row in list do
+			out[n] = { x = middle.x + row[1], z = middle.z + row[2], yaw = row[3], swims = land == "jelly" }
+		end
+		return out
+	end
+	local ring = {}
+	for n = 1, 10 do
+		local a = math.rad(36 * n - 18)
+		ring[n] = { math.sin(a) * 212, -math.cos(a) * 212, math.pi - a } -- each looks outward, at who comes along the shore
+	end
+	local north, south, east = math.pi, 0, math.pi / 2
+	BEDS = {
+		plush = beds("plush", {
+			{ 256, 48, south },
+			{ 256, -48, north },
+			{ 200, 40, south },
+			{ 200, -40, north },
+			{ 104, 25, south },
+			{ 104, -25, north },
+			{ 50, 17, south },
+			{ 50, -17, north },
+			{ -22, 0, east },
+			{ -335, 0, east },
+		}),
+		jelly = beds("jelly", ring),
+	}
+end
+
 local POND = { x = Lands.ById.jelly.x - 500, z = Lands.ById.jelly.z + 175, r = 22 }
 local TOES: { { x: number, z: number, wide: number, stand: number? } } = {}
 for i, wide in { 10, 13, 17, 22, 28 } do
@@ -86,7 +203,35 @@ return {
 	LAKE = { x = 0, z = -9 }, -- the heel of the first footprint
 	-- When nothing happens the light on her shoulder flies ahead: so long after the last step, or once she has stood still, and again.
 	LEAD = { stands = 10, again = 22 },
-	DROPS = 11, -- gold on the way there
+	-- The gold on the way there, in the order in which his bag loses it: { x, z, studs over the ground }. Two rows: a short one over a
+	-- bale, and a long one round through a puddle; the first and the last drop belong to both.
+	GOLD = {
+		{ 131, 376, 0 },
+		{ 118, 374, 0 },
+		{ 102, 371, 8 },
+		{ 92, 369, 13 },
+		{ 80, 367, 8 },
+		{ 64, 364.5, 0 },
+		{ 48, 362, 0 },
+		{ 125, 390, 0 },
+		{ 113, 401, 0 },
+		{ 98, 409, 0 },
+		{ 83, 412, 0 },
+		{ 67, 410, 0 },
+		{ 52, 401, 0 },
+		{ 40, 388, 0 },
+		{ 30, 373, 0 },
+		{ 20, 358, 0 },
+	},
+	-- And what lies there (client/Hop). up = its middle over the ground; leaps = studs before the bale where she is thrown, with `throw`
+	-- upwards.
+	HOP = {
+		bale = { x = 92, z = 369, up = 4.3, scale = 0.58, turn = 80 },
+		ring = { x = 68, z = 365, up = 33, scale = 2.4 },
+		puddle = { x = 83, z = 412, up = 0.1, scale = 7, r = 13, turn = 20 },
+		leaps = 14,
+		throw = 74,
+	},
 	NEAR = 34, -- studs from the bridge at which the big one gets up
 	AGAIN = 4, -- seconds until it wants to play once more after a fight that was not won
 	WAIT = 15, -- seconds after the fight until it comes along by itself, if nobody offered it to her hands
@@ -122,6 +267,14 @@ return {
 		COUNT = 0.55, -- seconds from sheep to sheep over the fence
 		SLEEP = 10, -- and so long everybody sleeps after the twelfth
 	},
+	-- The brush as thin as a match (server/Painted, client/Lion; lands/painted.md 6), all places in the world. The lion is a head that
+	-- hangs over his hill and looks west. RING: the mane as one rides it; LINES: the whiskers, both ends; EYES: a dot each.
+	PAINTED = PAINTED,
+	-- The hole that has to be sewn (server/Plush, client/Seam; lands/plush.md 6), all places in the world. WAY: how the red thread lies,
+	-- from the cat to the hole. CLAP: seconds the paw hangs in the air before it falls: at first, more after each time it caught her, at
+	-- most; and how near to the tear she has to lie.
+	PLUSH = PLUSH,
+	JELLY = JELLY,
 	-- Where the ten hearts of a land bloom (client/Bloom). Toon: on the back of the dog, from his neck to his rump, then his head.
 	HOUND = { x = 0, z = 20 },
 	BEDS = {
@@ -137,9 +290,12 @@ return {
 			{ x = 216, z = 39 },
 			{ x = -165, z = 235, sink = 3.4 },
 		},
+		plush = BEDS.plush,
+		jelly = BEDS.jelly,
 	},
 	-- With this step the story of what the Baron did to a land is told to the end, and its piece of the patch is sewn.
-	TOLD = { toon = 5, fluff = 4 },
+	TOLD = { toon = 5, fluff = 4, painted = 2, plush = 3, jelly = 1 },
+	ENOUGH = 6, -- hearts until the Hill of the first land may be called; one more for each land after it, ten at most
 	PRINT = 8, -- from so many hearts on the footprint of the land can be found
 	-- Those one does not only step into: stands { x, z, r, size }, one after the other, or at once: each stays down `holds` seconds.
 	PRINTS = {
@@ -179,6 +335,25 @@ return {
 				{ x = Lands.ById.clay.x - 238, z = Lands.ById.clay.z, r = 11, size = 2 },
 				{ x = Lands.ById.clay.x - 224, z = Lands.ById.clay.z, r = 8, size = 1 },
 				{ x = Lands.ById.clay.x - 217, z = Lands.ById.clay.z + 1, r = 4, size = 0 },
+			},
+		},
+		-- The hedgehog's table: 24 white plates. A horse with paint on its paws from one end to the other, and one of them stays white:
+		-- it is none. PLATES of client/Plate stand between the first two.
+		painted = {
+			heel = { x = Lands.ById.painted.x - 228, z = Lands.ById.painted.z + 486, r = 3 },
+			stands = {
+				{ x = Lands.ById.painted.x - 292, z = Lands.ById.painted.z + 494, r = 11, size = 1 },
+				{ x = Lands.ById.painted.x - 168, z = Lands.ById.painted.z + 482, r = 13, size = 1 },
+				{ x = Lands.ById.painted.x - 228, z = Lands.ById.painted.z + 486, r = 4, size = 0 },
+			},
+		},
+		-- A pea below eight cushions: a house sits up again, a hill cannot lie there at all, a kitten finds out why.
+		fluff = {
+			heel = { x = Lands.ById.fluff.x + 511, z = Lands.ById.fluff.z - 170, r = 3 },
+			stands = {
+				{ x = Lands.ById.fluff.x + 540, z = Lands.ById.fluff.z - 200, r = 58, size = 2 },
+				{ x = Lands.ById.fluff.x + 540, z = Lands.ById.fluff.z - 200, r = 92, size = 3 },
+				{ x = Lands.ById.fluff.x + 511, z = Lands.ById.fluff.z - 170, r = 4.5, size = 0 },
 			},
 		},
 	} :: { [string]: any },

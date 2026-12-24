@@ -6,7 +6,7 @@ return function(s)
 		for _, row in require(s.game:GetService("ReplicatedStorage").Content.Hearts).List do
 			h:System("Story"):Sew(p, "foil", row.id)
 		end
-	end)
+	end, true)
 	local C = require(s.game:GetService("ReplicatedStorage").Systems.Story.Config).PRINTS.foil
 	local at = V(C.heel.x, 54, C.heel.z)
 	local from, to = at + V(-40, 34, 170), at + V(6, 48, 0)

@@ -6,8 +6,9 @@
 		phone:Tap()          the prompt that is shown now, with E
 		phone.story, .mount, .big                  the systems of this machine
 	Phone.seen(h, p): she has had the first minute already.
-	Phone.start(t, { x, z, friend?, fresh?, all? }) -> phone        for specs: a new phone, there; fresh = the first minute is still to
-	                     come; friend = the one from the bridge is with her; all = with ring, hold and home as well
+	Phone.start(t, { x, z, friend?, fresh?, all?, unfold? }) -> phone        for specs: a new phone, there; fresh = the first minute is still to
+	                     come; friend = the one from the bridge is with her; all = with ring, hold and home as well;
+	                     unfold = also the lands that are still folded up in this build
 	phone:Until(seconds, fn) -> seconds | nil
 ]]
 local Phone = {}
@@ -30,6 +31,10 @@ end
 
 function Phone.start(t: any, options: any): any
 	local o = options
+	if o.unfold then
+		t.Content("Lands").choose()
+		t.Shared("Land", "Ground").Forget()
+	end
 	local server, client = table.clone(Phone.SERVER), table.clone(Phone.CLIENT)
 	if o.all then
 		for _, id in { "powers", "ring", "hold", "nests", "work", "home" } do

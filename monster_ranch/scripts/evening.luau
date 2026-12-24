@@ -5,10 +5,13 @@
 		lune run scripts/evening -- --brief           only the table
 		lune run scripts/evening -- --nonsense 60     before each step 60 seconds of a player who taps everything and walks off
 		lune run scripts/evening -- --players 3       as many play side by side; the first one is watched
+		lune run scripts/evening -- --from hill --to giant     only these steps; it goes on from what the step before left in
+		                                              build/evening/<step>.json (every run writes it after every step)
 		lune run scripts/evening -- --out previews/reports/evening.md     --seed 1
 
 	What a step needs from an earlier one that is stuck is given to the bot ("helped"), so that one stuck step does not hide
-	the next. Every mark is the first thing that went wrong, with the refusal the player would have read.
+	the next. Below the table stands the diary (evening/Diary): time in each size, activities per ten minutes, the longest stretch without
+	anything new. Every mark is the first thing that went wrong, with the refusal the player would have read.
 ]]
 
 local fs = require("@lune/fs")
@@ -59,6 +62,18 @@ local ok, err = xpcall(function()
 			return Loader.get("Systems." .. system .. "." .. module)
 		end,
 	}
+	local names = Steps({}, t) -- only to know their order
+	local function place(id: string?): number?
+		for i, step in names do
+			if step.id == id then
+				return i
+			end
+		end
+		assert(id == nil, "there is no step " .. tostring(id))
+		return nil
+	end
+	options.first, options.last = place(options.from) or 1, place(options.to) or #names
+	options.after = if options.first > 1 then names[options.first - 1].id else nil
 	local bot = Bot.new(t, options)
 	local rows = Bot.play(bot, Steps(bot, t), options)
 	local text = Bot.report(bot, rows, options)

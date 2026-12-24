@@ -7,9 +7,14 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section story. Messages:
 
 ## What the player sees
 
-- **Minute one** (`client/Minute`): she rides a friend as tall as a hill and steers from the third second; what is in the way flies aside. A thief
+- **Minute one** (`client/Minute`): she rides a friend as tall as a hill and steers from the third second; what is in the way flies aside. A
+  thief
   with a vacuum cleaner on his back sucks the hill small in three pops. A kitten sneezes in her hands. One light, and she has a horse.
-  The way of the ride is `shared/Ride`, pure and tested; who does nothing gets there as well, who knows it already holds Skip.
+  The way of the ride is `shared/Ride`, pure and tested; who does nothing gets there as well, who knows it already holds Skip. The eye
+  (`Minute/Flight`) begins in front of her face and ends in the ring of drums behind her ears, the only free place on her; he sits on the tip
+  of her crown, so one sees him from both sides. The finger of light on the glass and the four silhouettes are the hud's.
+- **What his bag loses** (`client/Trail`, `client/Hop`): gold in two rows to the bridge. The short one goes over a bale that throws a horse
+  over by itself, and whoever taps while she rises (`shared/Over`) goes through a ring; the long one goes through a puddle.
 - **The bridge**: somebody large sits on it. A written fight that cannot be lost, then it comes along, whatever the ring or the hands answer.
 - **Nobody is told where to go.** When she stands for ten seconds the gold light on her shoulder flies a little way ahead and comes back
   (`client/Spark`). Where to is `shared/Pull`: the awake hill first, then the next thing of the evening, then whatever is near.
@@ -19,7 +24,21 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section story. Messages:
     Afterwards it strikes every third hour.
   - *Fluff* (`server/Fluff`, `client/Lambs`): twelve sheep as small as snowflakes in the fur of the cat. They have to be counted, and that is
     how everybody falls asleep. They jump again every evening at seven.
+  - *Painted* (`server/Painted`, `client/Lion`): a lion who is still a pencil drawing. She is the brush: wet from the orange pan, his mane as a
+    house, his whiskers as a horse, his eyes as a kitten. (The page says paws and tail; in the land there is only his head.)
+  - *Plush* (`server/Plush`, `client/Seam`): a cat with a ball as large as a hill. She brings it with the thread in her hand, a kitten under
+    each clap of the paw, sews a star around the hole and pulls it shut. From then on the cat chases a ball as small as a kitten.
+  - *Jelly* (`server/Jelly`, `client/Bay`): the sea is in a bathtub, and what made it large is in a bath duck as tall as a hill. A cherry
+    for the plug hole, three cushions up to the hat of the duck (`shared/Hops`), the tub on her back without galloping, and the sea
+    unfolds. In any order; with an open hole it runs out and is back in its tub.
+  A land that is still folded up (`Lands.open`) has no story yet.
 - **The first footprint** (`client/Print`): with eight hearts the lake is as smooth as glass, and somebody is in it who is not on the shore.
+- **The other footprints** (`client/Treads`, one show each): three places that want three bodies at once, and then one sees whom it belongs
+  to.
+  Jelly's pond dances (`Pond`), Plush plays hide-and-seek (`Pool`), Foil has itself measured (`Tub`), Clay looks at itself (`Puddle`),
+  Painted dips a finger (`Plate`), Fluff cannot sleep because of a pea (`Pea`).
+  In each of them somebody enormous gives a little of its Big away, and nobody says to whom.
+- **The first photo** is a memory of the whole team (cue `Hud.Photo`).
 - **The eye** (`client/Eye`): the hill opens one eye, looks at her, and goes one step west.
 
 ## Decided here
@@ -32,5 +51,9 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section story. Messages:
 
 ## Checks
 
-`story`, `toon`, `fluff`, `ride`, `pull` are rules alone; `film_*` is the first minute, `phone_*` the rest, both on the real client with a phone's screen.
-Pictures: `preview/*.scene.luau`. The whole evening: `lune run scripts/evening -- --brief`.
+- Rules alone, some seconds: `story`, `toon`, `fluff`, `painted`, `plush`, `jelly`, `prints`, `ride`, `over`, `hops`, `pull`.
+- The first minute on the real client with a phone's screen: `film_*`. `film_cover` starts under the cover of the game, `film_frames`
+  looks whether what a cut is about is in its picture. The rest of the evening in the same way: `phone_*`.
+- Pictures: `preview/*.scene.luau`; `first` is the whole first minute, `models` what the story builds, near.
+- The whole evening with the bot's diary: `lune run scripts/evening`. It keeps the player after every step, so a fault is tried again
+  alone: `-- --from pocket --to place`.

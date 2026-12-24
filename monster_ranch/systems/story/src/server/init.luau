@@ -5,6 +5,7 @@
 	Save      step = the first step that has not happened (shared/Config STEPS) | "done",  seen = { [step] = true },
 	          sewn = { [land] = bits }, silver = { [land] = bits }: the twenty pieces of a land's patch and the ten silver ones
 	          (content/Hearts), prints = { [land] = true },
+	          enough = { [land] = hearts it took until its Hill could be called },
 	          lands = { [land] = { step = 0.., done = { [name] = true } } }: how far the story of a land is for this player
 	Hears     Big.Sized, Ring.Over, Hold.Given, Friends.Joined, Friends.Team, Tasks.Done, Bag.Got, Home.Placed, Work.Shown, Hills.Over
 	Cheat     Seen: only for films, and it pays nothing. Everything else is heard from the systems where it happened
@@ -14,6 +15,8 @@
 	  Story:Did(player, step) -> boolean            whether it has happened
 	  Story:Hearts(player, land) -> number
 	      0 to 10
+	  Story:Needed(player, land) -> 6 to 10         so many hearts and the Hill of this land may be called: min(10, 6 + lands that have
+	      had enough before it). Never more for a land that has reached it. `Heart` says `enough` in that moment
 	  Story:Sew(player, land, piece) -> hearts       a piece of content/Hearts; twice is nothing, so nobody has to remember it.
 	      Silver ones only when the land has given its light (ten hearts)
 	  Story:Sewn(player, land, piece) -> boolean
@@ -23,7 +26,7 @@
 	      the story of a land goes on: only forward; name = a part of it that is done for good. true = something new
 
 	What the Baron did to a land, put right: server/<Land>, one module each with Do, Step and Gone (action Do goes
-	to the one of the land she stands in). Toon and Fluff are there; the others follow in the same way.
+	to the one of the land she stands in). Toon, Fluff, Painted and Plush are there; the others follow in the same way.
 	The one on the bridge belongs to one player: two in the same first evening have one each. If the ring or the hands do not
 	answer, it comes along all the same: nobody is stuck on a bridge (Config TRIES, WAIT).
 ]]
@@ -34,7 +37,11 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Story.Config)
 local Rules = require(ReplicatedStorage.Systems.Story.Rules)
 local Fluff = require(script.Fluff)
+local Jelly = require(script.Jelly)
+local Painted = require(script.Painted)
+local Plush = require(script.Plush)
 local Prints = require(script.Prints)
+local Purse = require(script.Purse)
 local Toon = require(script.Toon)
 
 local Story = {
@@ -44,7 +51,7 @@ local Story = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { step = "mama", sewn = {}, silver = {}, prints = {}, seen = {}, lands = {} }
+			return { step = "mama", sewn = {}, silver = {}, prints = {}, seen = {}, lands = {}, enough = {} }
 		end,
 	},
 }
@@ -91,6 +98,10 @@ function Story:Hearts(player: any, land: string): number
 	return Hearts.count(ctx:Section(player).sewn[land] or 0)
 end
 
+function Story:Needed(player: any, land: string): number
+	return Rules.needed(ctx:Section(player).enough or {}, land)
+end
+
 function Story:Sewn(player: any, land: string, piece: string): boolean
 	local save = ctx:Section(player)
 	return Hearts.has((if SILVER[piece] then save.silver else save.sewn)[land] or 0, piece)
@@ -108,7 +119,14 @@ function Story:Sew(player: any, land: string, piece: string): number
 	if new then
 		list[land] = bits
 		ctx:Dirty(player, if silver then "silver" else "sewn", land)
-		ctx.Bus:Publish("Heart", player, { land = land, hearts = Story:Hearts(player, land), piece = piece })
+		local hearts, enough = Story:Hearts(player, land), save.enough or {}
+		local reached = not enough[land] and hearts >= Story:Needed(player, land)
+		if reached then
+			enough[land] = Story:Needed(player, land)
+			save.enough = enough
+			ctx:Dirty(player, "enough")
+		end
+		ctx.Bus:Publish("Heart", player, { land = land, hearts = hearts, piece = piece, enough = reached })
 	end
 	return Story:Hearts(player, land)
 end
@@ -350,15 +368,24 @@ function Story.Init(context)
 	Big, Mount = ctx:GetSystem("Big"), ctx:GetSystem("Mount")
 	Land, Friends = ctx:GetSystem("Land"), ctx:GetSystem("Friends")
 	listen()
-	local shelf = { ctx = ctx, Story = Story, Big = Big, Mount = Mount, Friends = Friends, Land = Land }
+	local shelf: any = { ctx = ctx, Story = Story, Big = Big, Mount = Mount, Friends = Friends, Land = Land }
 	prints = Prints.new(shelf)
+	shelf.Purse = Purse.new(shelf)
 	tales.toon, tales.fluff = Toon.new(shelf), Fluff.new(shelf)
+	tales.painted, tales.plush, tales.jelly = Painted.new(shelf), Plush.new(shelf), Jelly.new(shelf)
 	ctx.Net:Handle("Do", function(player, args)
 		local at = Mount:Where(player)
 		local tale = at and tales[at.land]
 		if not tale or Mount:Busy(player) or not tale:Do(player, args.id) then
 			ctx:Fail("Not just now.")
 		end
+		return {}
+	end)
+	ctx.Net:Handle("Photo", function(player)
+		if not Story:Did(player, "mama") then
+			ctx:Fail("Not just now.")
+		end
+		Friends:Remember(player, "photo")
 		return {}
 	end)
 	ctx.Net:Handle("Seen", function(player, args)

@@ -1,8 +1,13 @@
 -- What the pictures of the story share: the server of the spec, the land drawn around the camera, the film run forward.
--- Ground(s, after) -> g: after = fn(server, player): the film is over, and this has happened since. That player leaves and comes back
+-- Ground(s, after, all) -> g: all = also the lands that are still folded up in this build.
+-- after = fn(server, player): the film is over, and this has happened since. That player leaves and comes back
 -- before the picture begins; g.player is the one who plays, g.server where.
-return function(s, after)
+return function(s, after, all: boolean?)
 	local RS = s.game:GetService("ReplicatedStorage")
+	if all then
+		require(RS.Content.Lands).choose()
+		require(RS.Systems.Land.Ground).Forget()
+	end
 	local w = require("./Stage")()
 	if after then
 		w.options.save = function(server, player)
@@ -15,13 +20,13 @@ return function(s, after)
 	local Far, Floor = require(mine.Land.Far), require(RS.Systems.Land.Ground)
 	local story = s.kernel:Get("Story")
 	-- Whoever waits for something to be baked runs the clock of the game on: what is a film stands still meanwhile.
-	local held, shows = false, {}
-	for _, name in { "Minute", "Print", "Treads", "Washing", "Lambs" } do
+	local held, treads = false, {}
+	for _, name in { "Minute", "Print", "Treads", "Washing", "Lambs", "Lion", "Seam", "Bay" } do
 		local class = require(mine.Story[name])
 		local step = class.Step
 		function class.Step(self, ...)
 			if name == "Treads" then
-				shows[self.land] = self.show -- to start the film of a footprint at any time: g.print(land)
+				treads[self.land] = self -- to start the film of a footprint at any time: g.print(land)
 			end
 			if not held then
 				step(self, ...)
@@ -38,7 +43,15 @@ return function(s, after)
 
 	local g: any = { story = story, floor = Floor, stage = w, server = s.h, player = s.player }
 	function g.print(land: string): any
-		return shows[land]
+		return treads[land].show
+	end
+	-- These stands are pressed, whatever the server says: g.down("painted", 1, 2)
+	function g.down(land: string, ...: number)
+		local down = {}
+		for _, n in { ... } do
+			down[tostring(n)] = true
+		end
+		treads[land].down = down
 	end
 	-- The camera there for so many seconds, then the picture.
 	function g.look(from: Vector3, at: Vector3, fov: number, seconds: number)
@@ -76,26 +89,25 @@ return function(s, after)
 			end
 		end
 	end
-	-- Runs until the film is `at` seconds into this phase. Coarse steps where nobody looks, fine ones before a picture.
-	function g.to(phase: string, at: number)
-		local waited, inside = 0, nil
+	-- Runs until the film is `at` seconds into this phase, by the clock of the film: Minute.time. Coarse steps where nobody looks, fine
+	-- ones before a picture. false: the phase went by before.
+	function g.to(phase: string, at: number): boolean
+		local waited, inside = 0, false
 		while waited < 90 do
-			local now = story:Film()
+			local now, time = story:Film()
 			if now == phase then
-				inside = inside or 0
-				if inside >= at then
-					return
+				inside = true
+				if time >= at then
+					return true
 				end
 			elseif inside then
-				return
+				return false
 			end
-			local step = if inside and at - inside > 0.5 or not inside then 1 / 15 else 1 / 30
+			local step = if inside and at - time < 0.5 then 1 / 30 else 1 / 15
 			s:Step(step, step)
 			waited += step
-			if inside then
-				inside += step
-			end
 		end
+		return false
 	end
 	function g.shot(name: string)
 		g.ground()

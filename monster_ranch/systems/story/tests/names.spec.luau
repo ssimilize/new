@@ -49,15 +49,19 @@ return function(t)
 	describe("What the story asks for by name", function()
 		it("are sounds that can be heard", function()
 			local known = keys("core/client/Stage/Sounds.luau", {})
-			for name in string.gmatch(fs.readFile("core/client/Stage/Sizes.luau"), "\nMake%.([%w_]+) = ") do
-				known[name] = true
+			for _, file in { "Sizes", "Wilds" } do
+				local text = fs.readFile("core/client/Stage/" .. file .. ".luau")
+				for _, pattern in { "\nMake%.([%w_]+) = ", '\nMake%["([%w_%.]+)"%] = ' } do
+					for name in string.gmatch(text, pattern) do
+						known[name] = true
+					end
+				end
 			end
-			expect(
-				unknown(
-					{ 'Sound:Play%(%s*"([%w_]+)"', 'Sound:Loop%(%s*"([%w_]+)"', ':_play%(%s*"([%w_]+)"' },
-					known
-				)
-			).toEqual({})
+			expect(unknown({
+				'Sound:Play%(%s*"([%w_%.]+)"',
+				'Sound:Loop%(%s*"([%w_%.]+)"',
+				':_play%(%s*"([%w_%.]+)"',
+			}, known)).toEqual({})
 		end)
 
 		it("are effects, and pictures for its prompts", function()

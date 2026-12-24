@@ -46,6 +46,8 @@ return function(bot, t)
 		end
 		return bot:Need(best, "land", "no thing of size " .. size .. " within " .. (far or 700) .. " studs")
 	end
+	-- These are asked for; every other kind begins by itself when she stands there in the right body.
+	local ASKED = { bridge = true, copy = true, hole = true, lookout = true, race = true }
 	-- One of the open tasks of Toon Meadows, of the first of these kinds that is there; played with what its kind says.
 	local function solve(kinds: { string }): any
 		local Tasks = bot:Sys("Tasks")
@@ -60,31 +62,60 @@ return function(bot, t)
 		bot:Need(best, "tasks", "none of these is open in Toon: " .. table.concat(kinds, ", "))
 		three()
 		bot:Be(1)
+		bot:Doing("ride")
 		bot:Walk(best.x, best.z, 10)
 		if best.needs then
 			bot:Be(best.needs)
 		end
+		bot:Doing("task " .. best.kind)
+		local how = {}
 		local heard = bot:Heard("Tasks.Done")
 		local before, till = #heard, bot:Now() + 240
-		bot:Ask("Tasks.Begin", { task = best.id })
+		if ASKED[best.kind] then
+			bot:Ask("Tasks.Begin", { task = best.id })
+		end
+		local refused = "nothing refused"
+		local function try(action: string, args: any): boolean
+			local fine, why = bot:Try(action, args)
+			if not fine then
+				refused = string.format("%s: %s", action, tostring(why))
+			end
+			return fine
+		end
 		while #heard == before do
-			bot:Need(bot:Now() < till, "tasks", best.id .. " is not solved after four minutes")
+			bot:Need(
+				bot:Now() < till,
+				"tasks",
+				string.format("%s (%s) is not solved after four minutes; %s", best.id, best.kind, refused)
+			)
 			-- Tasks:Hint says what somebody who knows the game does next: make key as big as to, go to x z, be as big as size, a gesture
 			local hint = Tasks:Hint(bot.player, best.id)
 			if hint and hint.key and hint.to then
-				bot:Try("Big.Size", { key = hint.key, size = hint.to })
+				how.thing = true
+				if
+					not try("Big.Size", { key = hint.key, size = hint.to })
+					and not hint.size
+					and bot:Size() > 0
+					and string.find(refused, "more Big")
+				then
+					bot:Be(0) -- what she rides holds lights as well
+				end
 			end
 			if hint and hint.x then
+				how.go = true
 				bot:Walk(hint.x, hint.z, 5)
 			end
 			if hint and hint.size then
+				how.body = true
 				bot:Be(hint.size)
 			end
 			if hint and hint.what then
-				bot:Try("Tasks.Act", { task = best.id, what = hint.what, n = hint.n })
+				how.act = true
+				try("Tasks.Act", { task = best.id, what = hint.what, n = hint.n })
 			end
 			bot:Wait(0.4)
 		end
+		bot.diary:Trick(best.id, how)
 		return best
 	end
 	-- Fights whatever wild one is near and takes it home.
@@ -100,6 +131,7 @@ return function(bot, t)
 				end
 			end
 			bot:Need(best, "wild", "no wild one within 900 studs")
+			bot:Doing("ride")
 			bot:Walk(best.x, best.z, 14)
 			bot:Ask("Ring.Challenge", { key = best.key })
 			if bot:Fight() then
@@ -116,6 +148,7 @@ return function(bot, t)
 	return {
 		{
 			id = "mama",
+			does = "arrives",
 			minute = 0,
 			text = "Big Mama is there, as a hill, and is sucked small",
 			run = function()
@@ -141,6 +174,7 @@ return function(bot, t)
 		},
 		{
 			id = "horse",
+			does = "ride",
 			minute = 1,
 			text = "One light, one tap: a horse, and off to the bridge",
 			before = free,
@@ -152,11 +186,15 @@ return function(bot, t)
 		},
 		{
 			id = "bridge",
+			does = "ride",
 			minute = 1,
 			text = "The big one on the bridge: the written fight",
 			before = free,
 			run = function()
-				bot:Walk(Config.BRIDGE.x, Config.BRIDGE.z, Config.NEAR - 4)
+				-- It may begin before she is all the way there.
+				bot:Walk(Config.BRIDGE.x, Config.BRIDGE.z, Config.NEAR - 4, function()
+					return bot:FightNow() ~= nil
+				end)
 				local began = bot:Wait(8, function()
 					return bot:FightNow() ~= nil
 				end)
@@ -188,6 +226,7 @@ return function(bot, t)
 		},
 		{
 			id = "touch",
+			does = "play with sizes",
 			minute = 6,
 			text = "A finger on a thing: it grows, it shrinks",
 			before = free,
@@ -224,7 +263,7 @@ return function(bot, t)
 			text = "Three more things in the wrong size",
 			before = free,
 			run = function()
-				for _, kinds in { { "plug", "noise" }, { "balance", "light" }, { "spot", "fit" } } do
+				for _, kinds in { { "plug" }, { "scales", "copy" }, { "keyhole", "lookout" } } do
 					solve(kinds)
 				end
 			end,
@@ -246,6 +285,7 @@ return function(bot, t)
 		},
 		{
 			id = "pocket",
+			does = "pocket a house",
 			minute = 10,
 			text = "A house in the pocket",
 			before = free,
@@ -265,6 +305,7 @@ return function(bot, t)
 		},
 		{
 			id = "place",
+			does = "build",
 			minute = 11,
 			text = "Home: put it down, slide it big",
 			before = free,
@@ -288,18 +329,19 @@ return function(bot, t)
 		},
 		{
 			id = "work",
+			does = "show work",
 			minute = 13,
 			text = "Show work once, and it goes on",
 			before = free,
 			run = function()
 				local lead = bot:Need(bot:Sys("Friends"):Lead(bot.player), "friends", "no lead")
-				local fine, why = false, "?"
-				for _, place in { "garden", "dynamo", "mill", "copier", "oven" } do
-					fine, why = bot:Try("Work.Show", { place = place, id = lead })
-					if fine then
-						break
-					end
-				end
+				local Home = bot:Sys("Home")
+				local _, piece = Home:Find(bot.player, "work_mill")
+				bot:Need(piece, "home", "no mill stands on her hill")
+				bot:Be(1)
+				local x, z = Home:Spot(bot.player, piece.x, piece.z)
+				bot:Walk(x, z, 12)
+				local fine, why = bot:Try("Work.Show", { place = "mill", id = lead })
 				bot:Need(fine, "work", "Work.Show says: " .. tostring(why))
 				story("work")
 			end,
@@ -331,6 +373,7 @@ return function(bot, t)
 		},
 		{
 			id = "hill",
+			does = "wake a hill",
 			minute = 20,
 			text = "The gong: a hill stands up; everybody pulls; the cub",
 			before = free,
@@ -340,6 +383,7 @@ return function(bot, t)
 					bot:Need(Hills:Wake("g_toon_1"), "hills", "no Hill wakes (Hills:Wake)")
 				end
 				local row = bot:Need(Hills:Awake(), "hills", "awake, and Hills:Awake knows nothing")
+				bot.hill = row.key
 				bot:Be(1)
 				bot:Walk(row.x, row.z, 60)
 				local over = bot:Heard("Hills.Over")
@@ -356,15 +400,22 @@ return function(bot, t)
 		},
 		{
 			id = "hollow",
+			does = "the Hollow",
 			minute = 26,
 			text = "Down into the Hollow",
 			before = free,
 			run = function()
+				-- Its door is a horse high, and she has just been a hill.
+				local row = t.Shared("Hills", "Config").ByKey[bot.hill or "g_toon_1"]
+				local door = bot:Need(row and row.door, "hills", "no Hill has a door")
+				bot:Be(1)
+				bot:Walk(door[1], door[2], 10)
 				bot:Ask("Hills.Enter")
 			end,
 		},
 		{
 			id = "giant",
+			does = "be a hill",
 			minute = 30,
 			text = "The Big of a village in one hand: a hill oneself for 90 seconds",
 			before = free,
@@ -385,6 +436,7 @@ return function(bot, t)
 		},
 		{
 			id = "eye",
+			does = "walk home",
 			minute = 40,
 			text = "Home in the evening: the hill under the ranch opens an eye",
 			before = free,

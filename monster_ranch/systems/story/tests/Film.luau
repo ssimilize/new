@@ -1,15 +1,16 @@
--- The first minute on the player's own machine, for the specs that play it: Film(t).world() -> w
+-- The first minute on the player's own machine, for the specs that play it: Film(t).world(cover?) -> w      cover = with the cover
+-- of the start over it, as a player has it (boot/first)
 --   w.story, w.h, w.p, w.c     w.push(x, z): a thumb that pushes that way
 --   w.until_(phase, most, each?) -> seconds, { how long each phase before it was }
 local RobloxMock = require("../../../scripts/runtime/RobloxMock")
 
 return function(t)
 	local FRAME = 1 / 20
-	local function world()
+	local function world(cover: boolean?)
 		local w = require("./Stage")()
 		w.h = t.TestKernel.new(w.options)
 		w.p = w.h:Join()
-		w.c = t.ClientHarness.new(w.h, w.p, { viewport = t.Roblox.Vector2.new(844, 390) })
+		w.c = t.ClientHarness.new(w.h, w.p, { viewport = t.Roblox.Vector2.new(844, 390), cover = cover })
 		w.story = w.c.kernel:Get("Story")
 		function w.push(x: number, z: number)
 			local human = w.c.localPlayer.Character:FindFirstChildOfClass("Humanoid")

@@ -1,8 +1,13 @@
 --[[
-	Bloom: the hearts of a land as something that grows there. In Toon each heart lets one of ten beds on the dog bloom; what is not
-	whole yet is a bud, the fuller the bigger. A new piece flies there from the player as a spark of gold, so one sees what one did.
+	Bloom: the hearts of a land as something that grows there. In Toon each heart lets one of ten beds on the dog bloom, in Plush it fills
+	one of ten cushions, in Jelly it lights one of ten lamps on the lagoon (recipes <land>/bed_1 to bed_10, places Config.BEDS); what is
+	not whole yet is <land>/bed_bud, the fuller the bigger. A new piece flies there from the player as a spark of gold, so one sees what
+	one did.
 
-		local bloom = Bloom.new(ctx, parent, land, function() return hearts end)      hearts with their fraction, 0 to 10
+	A heart whose silver piece is sewn as well has a ring of silver stars that turns round it.
+
+		local bloom = Bloom.new(ctx, parent, land, hearts, silver)
+			hearts() -> 0..10 with their fraction      silver(n) -> is the n-th silver piece sewn
 		bloom:Step(dt, from)      from = where the player stands
 		bloom:Destroy()
 ]]
@@ -16,15 +21,26 @@ local SEEN = 1500 -- studs from which nobody sees them any more
 local SWAY = 420 -- and from which they do not move
 local FLIES = 1.5 -- seconds of a spark
 local OPENS = 0.8
+local BURST = { toon = "petals", plush = "feathers", jelly = "bubbles" }
 
 local Bloom = {}
 Bloom.__index = Bloom
 
-function Bloom.new(ctx: any, parent: Instance, land: string, hearts: () -> number): any
+function Bloom.new(
+	ctx: any,
+	parent: Instance,
+	land: string,
+	hearts: () -> number,
+	silver: ((number) -> boolean)?
+): any
 	local self = setmetatable({
 		ctx = ctx,
 		parent = parent,
+		land = land,
 		hearts = hearts,
+		silver = silver or function(): boolean
+			return false
+		end,
 		shown = hearts(), -- what stands there now
 		beds = {},
 		sparks = {},
@@ -38,7 +54,18 @@ function Bloom.new(ctx: any, parent: Instance, land: string, hearts: () -> numbe
 		-- As the ground lies there, but never more than it can grow on.
 		local up = Vector3.new(high(-6, 0) - high(6, 0), 24, high(0, -6) - high(0, 6)).Unit
 		local middle = Config.HOUND
-		local out = Vector3.new(row.x - middle.x, 0, row.z - middle.z).Unit
+		local out = if row.yaw
+			then Vector3.new(math.sin(row.yaw), 0, math.cos(row.yaw))
+			else Vector3.new(row.x - middle.x, 0, row.z - middle.z).Unit
+		if row.swims then
+			self.beds[n] = {
+				at = CFrame.lookAlong(Vector3.new(row.x, 0, row.z), -out),
+				row = row,
+				n = n,
+				open = 0,
+			}
+			continue
+		end
 		local right = up:Cross(out).Unit
 		self.beds[n] = {
 			at = CFrame.fromMatrix(
@@ -72,10 +99,28 @@ function Bloom:_dress(bed: any, wants: string?)
 	end
 end
 
+-- The ring of stars. Its places are written every frame, so only where one is near enough to see it turn.
+function Bloom:_stars(bed: any, at: CFrame, near: boolean)
+	local wants = near and bed.open >= 1 and self.silver(bed.n)
+	if not wants then
+		if bed.stars then
+			bed.stars:Destroy()
+			bed.stars = nil
+		end
+		return
+	end
+	bed.stars = bed.stars or Thing.new(self.ctx.World.Kit, self.land .. "/bed_silver", self.parent)
+	local time = self.time + bed.n
+	bed.stars:At(
+		at * CFrame.new(0, 14 + math.sin(time * 0.9), 0) * CFrame.Angles(0.14, time * 0.5, 0),
+		if bed.n == 10 then 1.4 else 1
+	)
+end
+
 function Bloom:_burst(bed: any)
 	local Fx, Sound = self.ctx.Stage.Fx, self.ctx.Stage.Sound
 	local top = (bed.at * CFrame.new(0, 14, 0)).Position
-	Fx:Burst("petals", top, { size = 7 })
+	Fx:Burst(BURST[self.land] or "petals", top, { size = 7 })
 	Fx:Burst("hearts", top, { size = 5 })
 	Fx:Burst("sparkle", top, { size = 6 })
 	Sound:Play("chain", { n = bed.n, at = top })
@@ -146,27 +191,37 @@ function Bloom:Step(dt: number, from: Vector3?)
 		local far = (eye - bed.at.Position).Magnitude
 		if far > SEEN then
 			self:_dress(bed, nil)
+			self:_stars(bed, bed.at, false)
 			continue
 		end
 		local full = math.clamp(self.shown - (n - 1), 0, 1)
 		local blooms = full > 1 - 1e-3
-		if blooms and bed.wears == "toon/bed_bud" then
+		if blooms and bed.wears == self.land .. "/bed_bud" then
 			self:_burst(bed)
 			bed.open = 0
 		elseif blooms and not bed.wears then
 			bed.open = 1
 		end
-		self:_dress(bed, if blooms then "toon/bed_" .. n else "toon/bed_bud")
+		self:_dress(bed, self.land .. (if blooms then "/bed_" .. n else "/bed_bud"))
 		local still = bed.open >= 1 and not bed.nod
 		bed.open = if blooms then math.min(1, bed.open + dt / OPENS) else 0
 		bed.nod = if bed.nod and bed.nod > dt then bed.nod - dt else nil
 		local size = if blooms then math.max(0.05, pop(bed.open)) else 0.5 + 0.45 * full
 		local squash = if bed.nod then 0.12 * math.sin(bed.nod * 20) * bed.nod else 0
+		if bed.stars or far < SWAY then
+			self:_stars(bed, bed.at, far < SWAY)
+		end
 		if far < SWAY or not still or not bed.stood then
 			bed.stood = true
 			local wind = math.rad(1.6) * math.sin(self.time * 1.3 + n * 1.7)
+			local at = bed.at
+			if bed.row then -- it swims: up and down, and with the tide
+				local water = self.ctx:Get("Land"):Water(bed.row.x, bed.row.z)
+				at += Vector3.new(0, water + 0.5 * math.sin(self.time * 1.1 + n * 2.3), 0)
+				wind *= 2
+			end
 			bed.thing:At(
-				bed.at * CFrame.Angles(wind, 0, wind * 0.6),
+				at * CFrame.Angles(wind, 0, wind * 0.6),
 				size,
 				if squash ~= 0 then Vector3.new(1 - squash, 1 + squash, 1 - squash) else nil
 			)
@@ -182,6 +237,7 @@ function Bloom:Destroy()
 	table.clear(self.sparks)
 	for _, bed in self.beds do
 		self:_dress(bed, nil)
+		self:_stars(bed, bed.at, false)
 	end
 end
 

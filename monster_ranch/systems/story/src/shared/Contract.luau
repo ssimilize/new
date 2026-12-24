@@ -6,17 +6,23 @@ return function(T, _Content)
 		Actions = {
 			-- A film or a step was seen and does not come again
 			Seen = { args = T.struct({ step = T.id }), rate = 2 },
+			-- A photo was taken: the first one is a memory of the whole team, later ones change nothing
+			Photo = { args = T.none, rate = 0.5 },
 			-- The prompt at a place of the story of the land she is in. Toon: mole, snail, rope, pants, pour (server/Toon);
-			-- Fluff: ruff, back, hip, tail, pen, pillow, bag, count (server/Fluff)
+			-- Fluff: ruff, back, hip, tail, pen, pillow, bag, count (server/Fluff); Painted: eye1, eye2, snuff, brush (server/Painted);
+			-- Plush: thread, needle, pull, ball (server/Plush); Jelly: hat, tub, pour (server/Jelly)
 			Do = { args = T.struct({ id = T.id }), rate = 3 },
 		},
 		Events = {
 			"Film", -- { id }
+			"Paint", -- { wet, down }: seconds her paint stays wet, and which cells of the mane she has (server/Painted)
+			"Sea", -- { what, n }: the bathtub with the sea on her back, and what becomes of it (server/Jelly)
+			"Thread", -- { what, n }: the red thread in her hand, the paw above her, the post it hangs on (server/Plush)
 			"Tread", -- { land, down = { [number of a stand as text] = true } }: what is pressed at a footprint (server/Prints)
 		},
 		Topics = {
 			"Step", -- player, { step }
-			"Heart", -- player, { land, hearts, piece }
+			"Heart", -- player, { land, hearts, piece, enough }: enough = with this one its Hill may be called
 			"Print", -- player, { land }
 		},
 		Cues = {
