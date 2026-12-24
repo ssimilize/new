@@ -32,6 +32,9 @@ return function(t)
 						w.busy[p] = nil
 					end
 				end,
+				Lend = function(_, p, move, seconds)
+					w.lent = { p = p, studs = move.studs, seconds = seconds }
+				end,
 				Put = function(_, p, x, y, z, why, r)
 					w.at[p] = { x = x, y = y, z = z, r = r, land = "toon" }
 					w.put[p] = why
@@ -60,7 +63,7 @@ return function(t)
 					return ids
 				end,
 				Get = function(_, p, id)
-					return w.friends[p][tonumber(id)]
+					return w.friends[p][tonumber(string.match(id, "%d+"))]
 				end,
 				Team = function(_, p)
 					return w.friends[p] or {}
@@ -82,6 +85,12 @@ return function(t)
 				Offer = function(_, p, row)
 					w.offered = w.offered or {}
 					w.offered[p] = row
+					return true
+				end,
+			},
+			Plush = {
+				Under = function(_, p)
+					w.under = p
 					return true
 				end,
 			},
@@ -122,6 +131,9 @@ return function(t)
 						return nil, "Not just now."
 					end
 					w.fights[players[1]] = { id = "f" .. players[1].UserId, foe = foe }
+					for n = 2, #players do -- a friend is a guest in it
+						w.fights[players[n]] = { id = "f" .. players[1].UserId, foe = foe, guest = true }
+					end
 					return "f" .. players[1].UserId
 				end,
 				Of = function(_, p)

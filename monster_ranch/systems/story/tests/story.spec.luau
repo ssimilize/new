@@ -55,6 +55,44 @@ return function(t)
 			expect(ahead > 0.9).toBe(true)
 		end)
 
+		it("takes a friend who stands on the bridge into the fight, and then it is her turn", function()
+			local w, h = world()
+			local a = h:Join()
+			h.adapters.friends[a.UserId] = { [a.UserId + 1] = true }
+			h.adapters.friends[a.UserId + 1] = { [a.UserId] = true }
+			local b, c = h:Join(), h:Join()
+			for _, p in { a, b, c } do
+				h:Call(p, "Story.Seen", { step = "mama" })
+			end
+			h:Advance(1)
+			for _, p in { a, b, c } do
+				w.go(p, Config.BRIDGE)
+			end
+			h:Advance(1)
+			if w.fights[a].guest then -- whoever the server looks at first begins
+				a, b = b, a
+			end
+			expect(w.fights[a].id).toBe("f" .. a.UserId)
+			expect(w.fights[b].id).toBe("f" .. a.UserId)
+			expect(w.fights[b].guest).toBe(true)
+			expect(w.spawned["w_" .. b.UserId]).toBe(nil) -- one of them is enough in one picture
+			expect(w.fights[c].id).toBe("f" .. c.UserId) -- a stranger has her own
+			w.over(a, true)
+			w.over(b, true)
+			h:Advance(1)
+			expect(w.Story:Did(a, "bridge")).toBe(true)
+			expect(w.Story:Did(b, "bridge")).toBe(false) -- it was not hers
+			expect(w.spawned["w_" .. b.UserId].only).toBe(b.UserId) -- there sits the next one
+			h:Advance(Config.AGAIN + 1)
+			expect(w.fights[b].id).toBe("f" .. b.UserId)
+			expect(w.fights[a]).toBe(nil) -- whoever has hers already goes in by the door, if she likes
+			w.over(b, true)
+			expect(w.Story:Did(b, "bridge")).toBe(true)
+			h:Advance(Config.WAIT + 1)
+			expect(#w.friends[a]).toBe(1)
+			expect(#w.friends[b]).toBe(1)
+		end)
+
 		it("plays the bridge: a tap, a fight, a friend, three lights", function()
 			local w, h = world()
 			local p = h:Join()

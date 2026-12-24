@@ -224,6 +224,13 @@ return function(t)
 				change.seen, change.step, change.open, change.need = all, 9, open, change.need or 6
 				return Pull.where(state(change))
 			end
+			-- The heart of "a game that only this land has" is in the pudding of Toon and not in a race (NUMBERS.md 22.15).
+			local fresh = {
+				race = { kind = "race", x = 20, z = 300 },
+				own = { kind = "pudding", x = 260, z = 300 },
+			}
+			local first = Pull.where(state({ seen = all, step = 9, need = 6, sewn = patch(), open = fresh }))
+			expect(first.id .. " " .. first.x).toBe("task 260")
 			-- The race gave its heart long ago, and through the nearer hole she has been already: on another day, it would pay again.
 			local there = go({ sewn = patch("game", "hole1"), paid = { old = 1 } })
 			expect(there.id .. " " .. there.x).toBe("task 200")

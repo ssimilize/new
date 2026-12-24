@@ -31,7 +31,8 @@
 
 	What the Baron did to a land, put right: server/<Land>, one module each with Do, Step and Gone (action Do goes
 	to the one of the land she stands in). Toon, Fluff, Painted and Plush are there; the others follow in the same way.
-	The one on the bridge belongs to one player: two in the same first evening have one each. If the ring or the hands do not
+	The one on the bridge belongs to one player: two in the same first evening have one each, and two friends who stand there together
+	fight one after the other side by side (Party). If the ring or the hands do not
 	answer, it comes along all the same, and whoever loses twice has made it laugh so much that it lies down: nobody is stuck on
 	a bridge (Config TRIES, WAIT, LOSES).
 ]]
@@ -44,6 +45,7 @@ local Pull = require(ReplicatedStorage.Systems.Story.Pull)
 local Rules = require(ReplicatedStorage.Systems.Story.Rules)
 local Fluff = require(script.Fluff)
 local Jelly = require(script.Jelly)
+local Party = require(script.Party)
 local Painted = require(script.Painted)
 local Plush = require(script.Plush)
 local Pour = require(script.Pour)
@@ -54,7 +56,7 @@ local Toon = require(script.Toon)
 local Story = {
 	Name = "Story",
 	Dependencies = { "Big", "Mount", "Land", "Friends", "Bag" },
-	OptionalDependencies = { "Ring", "Wild", "Hold", "Home", "Hills" },
+	OptionalDependencies = { "Ring", "Wild", "Hold", "Home", "Hills", "Hud", "Plush" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -65,7 +67,8 @@ local Story = {
 
 local FILM = "film"
 local ctx, Big, Mount, Land, Friends
-local foes: { [any]: any } = {} -- [player] = { key, fight, tries, lost, at = not before, won = unix }
+local foes: { [any]: any } = {} -- [player] = { key, fight, tries, lost, at = not before, won = unix, guest = in the fight of her friend }
+local party: any -- who is on the bridge with whom
 local joined: { [any]: number } = {}
 local filmed: { [any]: number } = {} -- when the eye was last sent
 local wanted: { [any]: number } = {} -- not before then she asks for a Hill again
@@ -214,6 +217,17 @@ local function hiccup(foe: any, Wild: any, now: number)
 	Wild:Tell(foe.key, if foe.up then "boing" else "sit", 6)
 end
 
+-- Does she stand on the bridge for the same reason, with free hands?
+local function ready(player: any): boolean
+	local foe, Ring = foes[player], ctx:GetSystem("Ring")
+	return foe ~= nil
+		and not foe.won
+		and foe.lost < Config.LOSES
+		and Mount:Near(player, Config.BRIDGE.x, Config.BRIDGE.z, Config.NEAR)
+		and not Mount:Busy(player)
+		and not Ring:Of(player)
+end
+
 local function bridge(player: any, now: number)
 	local save = ctx:Section(player)
 	if not save.seen.mama or save.seen.friend then
@@ -234,6 +248,13 @@ local function bridge(player: any, now: number)
 			along(player)
 		end
 		return
+	end
+	if foe.guest then
+		if Ring and Ring:Of(player) then
+			return
+		end
+		foe.guest = nil -- and there it sits again: one for her as well
+		foe.at = math.max(foe.at, now + Config.AGAIN)
 	end
 	if Wild and not (foe.key and Wild:Get(foe.key)) then -- it sits there and is seen from afar
 		foe.key = Wild:Spawn({
@@ -275,8 +296,9 @@ local function bridge(player: any, now: number)
 		return
 	end
 	foe.at = now + Config.AGAIN
+	local all = if Ring then party:With(player, ctx:Players(), ready) else { player }
 	foe.fight = Ring
-		and Ring:Start({ player }, {
+		and Ring:Start(all, {
 			key = foe.key,
 			line = first.line,
 			stuff = first.stuff,
@@ -284,6 +306,16 @@ local function bridge(player: any, now: number)
 			kind = "wild",
 			brain = first.brain,
 		})
+	for index, friend in all do
+		if index > 1 and foe.fight and Ring:Of(friend) then
+			local hers = foes[friend]
+			hers.guest = true
+			if hers.key and Wild then -- one of them is enough in one picture
+				Wild:Remove(hers.key, "story")
+				hers.key = nil
+			end
+		end
+	end
 	if not foe.fight then
 		foe.tries += 1
 		if foe.tries >= Config.TRIES then
@@ -469,6 +501,7 @@ function Story.Init(context)
 	prints = Prints.new(shelf)
 	shelf.Purse = Purse.new(shelf)
 	pours = Pour.new(shelf)
+	party = Party.new(ctx)
 	ctx.Net:Handle("Pour", function(player)
 		if not pours:Do(player) then
 			ctx:Fail("Not just now.")
@@ -530,6 +563,7 @@ end
 function Story.PlayerAdded(player)
 	joined[player] = ctx:Exact()
 	pours:Came(player)
+	party:Came(player, ctx:Players())
 	-- A film the last build did not have yet, a step that was taken out: the pointer is always worked out anew.
 	local save = ctx:Section(player)
 	save.step = Rules.next(save.seen)
@@ -549,6 +583,7 @@ function Story.PlayerRemoving(player)
 	gone(player)
 	prints:Gone(player)
 	pours:Gone(player)
+	party:Gone(player)
 	for _, tale in tales do
 		tale:Gone(player)
 	end

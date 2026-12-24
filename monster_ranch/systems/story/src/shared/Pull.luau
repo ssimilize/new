@@ -64,7 +64,7 @@ local function free(state: any, id: string, row: any): boolean
 	return not row.till and not asleep and (state.paid or {})[id] ~= (state.day or -1)
 end
 
-local OWN = {
+local OWN = { -- [topic] = what her hands did
 	["Ring.Over"] = "fight",
 	["Home.Placed"] = "build",
 	["Hills.Over"] = "hill",
@@ -95,6 +95,9 @@ function Pull.tired(hands: any): string?
 	return if hands and hands[1] == hands[2] then hands[1] else nil
 end
 
+local OWNS: { [string]: { [string]: boolean } } = (require(ReplicatedStorage.Systems.Tasks.Config) :: any).OWN
+	or {}
+
 local function bits(state: any, land: string): number
 	return state.sewn and state.sewn[land] or 0
 end
@@ -106,7 +109,11 @@ local function gives(state: any, id: string, row: any): boolean
 	if not sew or not state.sewn then
 		return false
 	end
-	local has = bits(state, Lands.at(row.x, row.z))
+	local land = Lands.at(row.x, row.z)
+	if sew == "game" and not (OWNS[land] or {})[row.kind] then
+		return false -- this heart is only in the games that no other land has
+	end
+	local has = bits(state, land)
 	local count = if sew == "hole" then 6 elseif sew == "wrong" then 3 else 0
 	if count == 0 then
 		return not Hearts.has(has, sew)
