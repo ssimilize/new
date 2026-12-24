@@ -14,7 +14,7 @@ return {
 	SEES = 330, -- and it may be so far away
 	TOUCH = 50, -- between two middles when they meet
 	PUSH = 90, -- the one that was hit rolls on so far
-	RIM = 60, -- it bounces so far inside the border of its land
+	RIM = 70, -- it bounces so far inside the border of its land; more than the drift takes it (twice r)
 	BAT = 1, -- seconds from one bat of a cloud to the next
 	HOP = 24, -- each tap in the air throws it so much higher
 	TAPS = 3,

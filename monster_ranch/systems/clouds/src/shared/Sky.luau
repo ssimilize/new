@@ -160,7 +160,14 @@ function Sky.bat(
 	if hit then
 		local at = others[hit]
 		local share = max(0.05, near - Config.TOUCH) / near
-		local path = { { x + (at[1] - x) * share, z + (at[2] - z) * share } }
+		-- the other one may have drifted to the rim: this one does not follow it out there
+		local land, half = Lands.ById[row.land], Lands.SIDE / 2 - Config.RIM
+		local path = {
+			{
+				clamp(x + (at[1] - x) * share, land.x - half, land.x + half),
+				clamp(z + (at[2] - z) * share, land.z - half, land.z + half),
+			},
+		}
 		return path, hit, seconds(length(x, z, path))
 	end
 	local path = Sky.push(row.land, x, z, dx, dz, Config.ROLL)
