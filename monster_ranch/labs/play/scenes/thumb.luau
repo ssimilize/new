@@ -3,6 +3,7 @@
 --   thumb.start(stage, x, z, yaw)          server: twelve lights, and she stands there
 --   local my = thumb.new(stage)            client: waits until she does
 --   my.to(x, z, near, most, each?)   my.stop(seconds)   my.size(n)   my.hop(seconds)   my.place() -> Vector3   my.system(name, method, ..)
+--   my.law(stuff)                          she is made of it from now on
 --   my.step(name)                          the next part: PlayStep and PlayPart say so, a note says how the last one ran
 --   my.done()
 local Players = game:GetService("Players")
@@ -33,6 +34,12 @@ function thumb.start(stage: any, x: number, z: number, yaw: number)
 		stage.call("system", { system = "Mount", method = "Give", args = { player, why } })
 	end
 	stage.call("system", { system = "Mount", method = "Put", args = { player, x, 30, z, "lab", yaw } })
+	-- my.law(stuff): as if she came out of a bath of it
+	script.Parent.Parent:WaitForChild("PlayReport").OnServerEvent:Connect(function(_, kind, stuff)
+		if kind == "law" then
+			stage.call("system", { system = "Mount", method = "Dip", args = { player, stuff } })
+		end
+	end)
 	workspace:SetAttribute("PlayRide", true)
 end
 
@@ -110,6 +117,14 @@ function thumb.new(stage: any): any
 	end
 	function my.size(n: number)
 		my.system("Big", "Tap", n)
+	end
+	-- From now on she is made of this (nine laws, content/Stuffs); waits until this side knows it.
+	function my.law(stuff: string)
+		script.Parent.Parent.PlayReport:FireServer("law", stuff)
+		local till = os.clock() + 2
+		while my.system("Mount", "Stuff") ~= stuff and os.clock() < till do
+			task.wait()
+		end
 	end
 	-- Jumps at these seconds of a way.
 	function my.hops(at: { number }, long: number): (number) -> ()

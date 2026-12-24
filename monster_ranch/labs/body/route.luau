@@ -267,6 +267,69 @@ local WAYS: { [string]: () -> () } = {
 			end
 		end
 	end,
+	laws = function() -- labs/play/scenes/laws: every law once, around the ink bath
+		local Stuffs = Loader.get("Content.Stuffs")
+		-- to x, z in so many seconds; the button is held while held(t) says so
+		local function law(
+			stuff: string,
+			x: number,
+			z: number,
+			near: number,
+			most: number,
+			held: ((number) -> boolean)?
+		)
+			me.law = Stuffs.ById[stuff].move
+			local s, was, top, seen = 0, false, me.y, {}
+			local list = {}
+			while s < most and math.sqrt((x - me.x) ^ 2 + (z - me.z) ^ 2) > near do
+				local far = math.sqrt((x - me.x) ^ 2 + (z - me.z) ^ 2)
+				local hold = held ~= nil and held(s)
+				for _, what in
+					Motion.step(
+						me,
+						{ x = (x - me.x) / far, z = (z - me.z) / far, press = hold and not was, hold = hold },
+						1 / 60,
+						world
+					)
+				do
+					if not seen[what[1]] then
+						seen[what[1]] = true
+						table.insert(list, string.format("%s %.1f", what[1], s))
+					end
+				end
+				was = hold
+				top = math.max(top, me.y)
+				s += 1 / 60
+			end
+			t += s
+			print(
+				string.format(
+					"%-6s %4.1f s  at %4.0f %3.0f %4.0f  highest %3.0f  %s| %s",
+					stuff,
+					s,
+					me.x,
+					me.y,
+					me.z,
+					top,
+					if s >= most then "NOT THERE " else "",
+					table.concat(list, ", ")
+				)
+			)
+		end
+		local function first(from_: number, long: number): (number) -> boolean
+			return function(s)
+				return s >= from_ and s < from_ + long
+			end
+		end
+		from(-300, 341, 1)
+		law("ink", -110, 330, 8, 6)
+		law("jelly", -92, 366, 3, 4)
+		law("jelly", -62, 434, 6, 4, first(0.5, 9))
+		law("jelly", -10, 470, 8, 6, first(0, 9))
+		law("plush", -84, 341, 4, 9)
+		law("foil", 40, 420, 8, 6, first(0.3, 9))
+		law("moon", -60, 395, 8, 6, first(0.4, 0.5))
+	end,
 	giant = function() -- shot 10
 		from(-150, -420, 3)
 		to("village", -290, -330, 20, 9)

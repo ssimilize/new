@@ -16,6 +16,7 @@
 	                                       shows him itself). Mount:Hidden(user) -> boolean for whoever draws his hero
 	  Mount:Size() -> 0..3                 mine now
 	  Mount:Lead() -> body key | nil       what I ride (big asks for the ladder)
+	  Mount:Stuff(user?) -> stuff | nil    whose law she goes by now: a bath before her own (of others only what one sees)
 	  Mount:Busy() -> why | nil            why the server, or a system here, has me
 	  Mount:Take(why) / Mount:Give(why)    holds input and camera here, before the server has answered
 	  Mount:Eye()                          .yaw, .pitch, :Claim(input): this finger is mine, do not look around with it
@@ -1062,6 +1063,9 @@ local function stuffOf(user: number): string?
 	end
 	local row = riders["u" .. user]
 	return row and not row.foot and row.stuff or nil
+end
+function Mount:Stuff(user: number?): string?
+	return stuffOf(user or ctx.Player.UserId)
 end
 
 -- Film: a second jump in the air, and it runs backwards to where she was five seconds ago.
