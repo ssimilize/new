@@ -24,7 +24,7 @@ local ROWS: { [string]: any } = {
 		dark = rgb(0xE4DDF2),
 		range = 26,
 	},
-	["toon/house"] = {
+	["toon/cottage"] = {
 		at = Vector3.new(8.75, 6.6, 0),
 		on = "toon/window_light",
 		lit = rgb(0xFFD873),

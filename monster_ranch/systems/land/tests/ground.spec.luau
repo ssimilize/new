@@ -222,7 +222,7 @@ return function(t)
 				expect(sizes[size] >= least).toBe(true)
 			end
 			expect(#Things.near(0, 0, 200) > 0).toBe(true)
-			expect(Things.natural("toon/house")).toBe(2)
+			expect(Things.natural("toon/cottage")).toBe(2)
 			expect(Things.natural("toon/nothing")).toBeNil()
 		end)
 
@@ -234,13 +234,17 @@ return function(t)
 				for _, row in Things.seams() do
 					local land = string.match(row.recipe, "^(%a+)/bath$")
 					if land then
-						baths[land] = true
-						expect(Ground.At(row.x, row.z)).toBe(land)
+						baths[land .. if row.scale < 1 then " in " .. row.land else ""] = true
+						expect(Ground.At(row.x, row.z)).toBe(row.land)
+						expect(row.scale).toBe(if land == row.land then 1 else 0.5)
 						expect(Ground.Height(row.x, row.z) > 0).toBe(true)
 						expect(Ground.Road(row.x, row.z) < 0.5).toBe(true)
 					end
 				end
 				expect(baths.jelly).toBe(true)
+				-- At the open gates of Toon Meadows the neighbours leak.
+				expect(baths["jelly in toon"]).toBe(true)
+				expect(baths["plush in toon"]).toBe(true)
 			end
 		)
 

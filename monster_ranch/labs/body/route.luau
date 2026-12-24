@@ -223,10 +223,10 @@ local WAYS: { [string]: () -> () } = {
 	end,
 	brook = function() -- shot 6, second half: a cottage carries her over the brook
 		from(-52, 190, 1)
-		slide("toon/house", -25, 190, 0)
+		slide("toon/cottage", -25, 190, 0)
 		me.x, me.y, me.z = -25, 4, 190
 		go("on it", 0.5, -25, 190)
-		slide("toon/house", -25, 190, tonumber(process.args[2]) or 2)
+		slide("toon/cottage", -25, 190, tonumber(process.args[2]) or 2)
 		for _ = 1, 8 do
 			go("over", 0.5, 50, 187)
 		end

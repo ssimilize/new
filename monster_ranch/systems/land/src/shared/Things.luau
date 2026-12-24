@@ -34,6 +34,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Decor = require(ReplicatedStorage.Content.Decor)
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Stuffs = require(ReplicatedStorage.Content.Stuffs)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Dog = require(script.Parent.Dog)
 local Fold = require(script.Parent.Fold)
@@ -650,12 +651,34 @@ function Things.seams(given: (() -> ())?): { any }
 			add("toon/button", Ground.At(x - 1, z - 1), x, z, 0.4, 46, 12, 1)
 		end
 	end
-	-- A bath at every place for one (content/lands), as soon as its land has the recipe.
+	-- A bath at every place for one (content/lands), as soon as the land of its stuff has the recipe. At an open gate the neighbour
+	-- leaks: that one is half as large.
 	for _, land in Lands.List do
-		local size = Sizes[land.id .. "/bath"]
-		for _, spot in if size and Lands.open(land.id) then Spots.of(land.id, "bath") else {} do
-			local ax, az = land.x - spot.x, land.z - spot.z -- its front looks to the middle of the land
-			add(land.id .. "/bath", land.id, spot.x, spot.z, math.atan2(ax, az), size[1], size[2], 1)
+		for _, spot in if Lands.open(land.id) then Spots.of(land.id, "bath") else {} do
+			local stuff = Stuffs.ById[spot.id]
+			local of = if stuff then stuff.land else land.id
+			local size, scale = Sizes[of .. "/bath"], if of == land.id then 1 else 0.5
+			if size then
+				-- Its front looks to the road beside it, else to the middle of the land.
+				local ax, az, most = land.x - spot.x, land.z - spot.z, 0.3
+				for i = 0, 7 do
+					local dx, dz = sin(i * math.pi / 4), cos(i * math.pi / 4)
+					local road = Ground.Road(spot.x + dx * (spot.r + 8), spot.z + dz * (spot.r + 8))
+					if road > most then
+						ax, az, most = dx, dz, road
+					end
+				end
+				add(
+					of .. "/bath",
+					land.id,
+					spot.x,
+					spot.z,
+					atan2(ax, az),
+					size[1] * scale,
+					size[2] * scale,
+					scale
+				)
+			end
 		end
 	end
 	hem(add, list, rest)

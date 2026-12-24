@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 LAND = ROOT / "systems/land/src/shared"
 sizes, used = {}, set()
-for path in (ROOT / "build/labs").glob("sizes_*.txt"):
+for path in sorted((ROOT / "build/labs").glob("sizes_*.txt"), key=lambda p: p.stat().st_mtime):  # what was measured last counts
     world = path.stem[6:].split("+")[0]  # sizes_jelly+bath.txt: some of jelly, measured later
     for name, w, h, d, y in re.findall(r"(\w+) (\d+)x(\d+)x(\d+) y(-?[\d.]+) \d+", path.read_text(encoding="utf8", errors="ignore")):
         sizes[f"{world}/{name}"] = (int(w), int(h), int(d), float(y))

@@ -34,7 +34,7 @@ shore 80,150 135,95 130,-20 70,-105 -70,-105 -135,-20 -140,60 -120,120 -50,165
 	spots = [[
 gate fluff 0 -640; gate painted 640 0; gate jelly 0 640; gate plush -640 0
 seesaw fluff 28 -600; seesaw painted 600 -28; seesaw jelly 28 600; seesaw plush -600 -28
-bath ink -225 395 20; print lake 0 20 130
+bath ink -225 395 20; bath jelly 66 604 8; bath plush -560 30 8; print lake 0 20 130
 hill bolster 365 -75 85; hill posy 330 -330 85; hill blot -345 330 85
 champion honk -300 -330; champion baa 190 125; champion bean -350 -60
 hole under_the_dog -172 60; hole drain -300 -262; hole grass_a 300 300; hole grass_b 372 345; hole hat_den -412 -52; hole toe_door 287 -42

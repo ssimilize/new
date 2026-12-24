@@ -1,9 +1,8 @@
--- The house of Toon Meadows for whoever stands before its door as a kitten: plaster that has come off, tiles one can count, a door that
--- stands open, with a ring for a horse and a flap for a kitten. It is as large as world_toon's "toon/cottage", which the old tower keeps,
--- and "toon/cottage_home" fits on it as well. "toon/house" is what one sees from the hill; "toon/house_near" lies on it and is only there
--- for who is close (Rows: `on house_near 0,0,0 within110`).
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Ink = require(ReplicatedStorage.Systems.WorldToon.Ink)
+-- The house of Toon Meadows, glad about visitors: windows for eyes, the door is its mouth and the doormat its tongue. 23 tall, front +z.
+-- For whoever stands before it as a kitten: plaster that has come off, tiles one can count, a door that stands open, with a ring for a
+-- horse and a flap for a kitten. "toon/cottage" is what one sees from the hill; "toon/cottage_near" lies on it at the same place and scale
+-- and is only there for who is close (systems/land, Rows: `on cottage_near 0,0,0 within120`).
+local Ink = require(script.Parent.Parent.Ink)
 
 local CREAM, WARM = 0xFFEBC4, 0xF4CF96
 local WOOD, DARK, PALE, IRON = 0xB5703F, 0x7E4526, 0xD69A54, 0x4A4766
@@ -114,7 +113,7 @@ end
 local HINGE = CFrame.new(3.6, 0.3, DOOR + 0.55) * CFrame.Angles(0, rad(-62), 0)
 
 return {
-	["toon/house"] = function(make)
+	["toon/cottage"] = function(make)
 		local Shape = make.Shape
 		local mix = Shape.Colour.mix
 		local big, face = Shape.new(), Shape.new()
@@ -224,7 +223,7 @@ return {
 		return pieces
 	end,
 
-	["toon/house_near"] = {
+	["toon/cottage_near"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape

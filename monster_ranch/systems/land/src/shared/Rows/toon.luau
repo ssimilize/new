@@ -21,9 +21,9 @@ at decor_sign 74,-318 horse x1.4 turn140
 
 at decor_bouncer -36,62 horse turn40
 at decor_bouncer 38,60 kitten x0.35 turn-30
-at house -25,190 house x1.1 turn90
+at cottage -25,190 house x1.1 turn90
 on cottage_home 0,0,0
-on house_near 0,0,0 within120
+on cottage_near 0,0,0 within120
 at decor_bouncer 50,187 horse x1.1 turn-90
 at decor_bouncer -424,58 horse turn60
 
@@ -90,33 +90,33 @@ at decor_fountain -330,-300 horse x1.5
 at decor_bouncer -326,-338 horse turn20
 at decor_bouncer -326,-263 horse x0.9 turn160
 at decor_bouncer -300,-284 kitten x0.35 turn80
-at house -319,-361 house x0.95 turn-10
+at cottage -319,-361 house x0.95 turn-10
 on cottage_home 0,0,0
-on house_near 0,0,0 within120
-at house -345,-360 house x1 turn14
+on cottage_near 0,0,0 within120
+at cottage -345,-360 house x1 turn14
 on cottage_home 0,0,0
-on house_near 0,0,0 within120
-at house -371,-347 house x0.9 turn40
+on cottage_near 0,0,0 within120
+at cottage -371,-347 house x0.9 turn40
 on cottage_home 0,0,0
-on house_near 0,0,0 within120
-at house -388,-324 house x1 turn66
+on cottage_near 0,0,0 within120
+at cottage -388,-324 house x1 turn66
 on cottage_home 0,0,0
-on house_near 0,0,0 within120
-at house -391,-296 house x0.95 turn94
+on cottage_near 0,0,0 within120
+at cottage -391,-296 house x0.95 turn94
 on cottage_home 0,0,0
-on house_near 0,0,0 within120
-at house -340,-238 house x1 turn170
+on cottage_near 0,0,0 within120
+at cottage -340,-238 house x1 turn170
 on cottage_home 0,0,0
-on house_near 0,0,0 within120
-at house -312,-240 house x0.92 turn196
+on cottage_near 0,0,0 within120
+at cottage -312,-240 house x0.92 turn196
 on cottage_home 0,0,0
-on house_near 0,0,0 within120
-at house -272,-300 house x1 turn-90
+on cottage_near 0,0,0 within120
+at cottage -272,-300 house x1 turn-90
 on cottage_home 0,0,0
-on house_near 0,0,0 within120
-at house -278,-328 house x0.9 turn-66
+on cottage_near 0,0,0 within120
+at cottage -278,-328 house x0.9 turn-66
 on cottage_home 0,0,0
-on house_near 0,0,0 within120
+on cottage_near 0,0,0 within120
 ring lantern 6 -330,-300 30 horse x1.1 out from0 to300
 at pond -360,-392 x0.9 turn20
 at sheep -300,-392 horse x0.9 turn40 breathe0.04

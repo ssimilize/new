@@ -236,41 +236,6 @@ return {
 		return toon(make, wagon, 9, 0.28)
 	end,
 
-	-- A house that is glad about visitors: windows for eyes, the door is its mouth and the doormat its tongue. 21 tall,
-	-- front +z.
-	["toon/cottage"] = function(make)
-		local Shape = make.Shape
-		local house = Shape.lathe(
-			{ { 0, 11 }, { 7.6, 11 }, { 8.6, 5 }, { 8, 0 } },
-			{ sides = 8, colour = CREAM }
-		)
-			:Scale(1, 1, 0.86)
-		-- Its roof is a hat that somebody has slept on.
-		local roof = Shape.tube({ { 0, 10, 0 }, { -0.4, 15, 0 }, { 1.6, 20, 0 }, { 6, 22.4, 0 } }, function(t)
-			return 11.4 * (1 - t) ^ 0.85 + 0.6
-		end, { sides = 7, smooth = 1, cap = "flat", colour = RED })
-		roof:Split(function(_, y)
-			return math.sin(y * 1.25 + 1.2) - 0.55
-		end, 0xFF8A7A)
-		house:Add(roof)
-		house:Add(Shape.box(Vector3.new(2.6, 6, 2.6), { colour = 0xD69A54 }):Turn(0, 0, 9), -5.6, 17, -1.6)
-		local pieces = toon(make, house, 13, 0.32)
-		local face = Shape.new()
-		for _, side in { -1, 1 } do
-			face:Add(
-				Ink.eye(Shape, 3.4, { look = { side * 0.2, 0.5 }, points = 8 }):Turn(-3, side * 14, 0),
-				side * 3.2,
-				7.6,
-				7.5
-			)
-			face:Add(Ink.disc(Shape, 1.9, 1.2, Ink.CHEEK, 8):Turn(-3, side * 30, 0), side * 5.2, 4.6, 6.9)
-		end
-		face:Add(Ink.mouth(Shape, 6, 4.8), 0, 4.9, 7.8)
-		face:Add(Shape.sheet(2.8, 7, { cells = { 1, 2 }, colour = 0xFF7F96 }), 0, 0.5, 10.4)
-		pieces[1].shape:Add(face)
-		return pieces
-	end,
-
 	-- A field, 100 by 74, sown in rows; pale, so that the tint of the clone says what grows there.
 	["toon/field"] = function(make)
 		local Shape = make.Shape
