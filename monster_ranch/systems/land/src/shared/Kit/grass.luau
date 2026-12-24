@@ -81,6 +81,47 @@ local function blossoms(colours: { number }, petals: number, size: number): any
 	end
 end
 
+-- Wisps of felt, as a needle pulls them out of a cloth: low, soft, curled outwards. The foot has the colour of the ground, the end is a
+-- tenth lighter: from three steps away it is the ground that is soft, not something that lies on it.
+local WISP = {
+	{ 1.7, 0.22, 0.45, 80 },
+	{ 1.35, 0.2, 0.95, 140 },
+	{ 1.45, 0.2, 1, 20 },
+	{ 1.1, 0.19, 1.05, 205 },
+	{ 1.2, 0.19, 1.1, 265 },
+	{ 1.05, 0.19, 1.1, 325 },
+}
+local function pile(colour: number): any
+	return function(make)
+		local tip = make.Shape.Colour.mix(colour, 0xFFFFFF, 0.24)
+		return { make.Craft.piece(tuft(make.Shape, WISP, colour, tip, 0.9), "SmoothPlastic") }
+	end
+end
+
+local function drops(colour: number): any
+	return function(make)
+		local Shape = make.Shape
+		local out = Shape.new()
+		for _, d in { { 0, 0, 2.6, 1.1 }, { 1.2, 0.6, 1.7, 0.9 }, { -1, 0.8, 1.3, 0.8 } } do
+			out:Add(
+				Shape.lathe({
+					{ 0, d[3] },
+					{ d[4] * 0.35, d[3] * 0.72 },
+					{ d[4] * 0.95, d[3] * 0.3 },
+					{ d[4] * 0.7, -0.2 },
+				}, { sides = 7, smooth = 1, soft = 180, colour = colour, open = true }),
+				d[1],
+				0,
+				d[2]
+			)
+		end
+		out:Paint(function(_, y)
+			return Shape.Colour.mix(colour, 0xFFFFFF, 0.36 * math.clamp(y / 2.6, 0, 1))
+		end)
+		return { make.Craft.piece(out, "SmoothPlastic") }
+	end
+end
+
 return {
 	["toon/tuft"] = function(make)
 		return { make.Craft.piece(tuft(make.Shape, GRASS, 0x2FA338, 0x9BEF58), "SmoothPlastic") }
@@ -177,24 +218,9 @@ return {
 		return { make.Craft.piece(out, "SmoothPlastic") }
 	end,
 	-- Three drops that stand up.
-	["jelly/tuft"] = function(make)
-		local Shape = make.Shape
-		local out = Shape.new()
-		for _, d in { { 0, 0, 2.6, 1.1 }, { 1.2, 0.6, 1.7, 0.9 }, { -1, 0.8, 1.3, 0.8 } } do
-			out:Add(
-				Shape.lathe({
-					{ 0, d[3] },
-					{ d[4] * 0.35, d[3] * 0.72 },
-					{ d[4] * 0.95, d[3] * 0.3 },
-					{ d[4] * 0.7, -0.2 },
-				}, { sides = 7, smooth = 1, soft = 180, colour = 0x6FF3D6, open = true }),
-				d[1],
-				0,
-				d[2]
-			)
-		end
-		return { make.Craft.piece(out, "SmoothPlastic") }
-	end,
+	["jelly/tuft"] = drops(0x35DDC2),
+	["jelly/tuft_pink"] = drops(0xFF9CC4),
+	["jelly/tuft_lilac"] = drops(0xB690FF),
 	["clay/tuft"] = function(make)
 		local Shape = make.Shape
 		return {
@@ -210,32 +236,10 @@ return {
 			),
 		}
 	end,
-	-- Loops of yarn, fat and round, three behind each other as in a row of a carpet: wide, not tall, and all look the same way.
-	["plush/tuft"] = function(make)
-		local Shape = make.Shape
-		local out = Shape.new()
-		for i, l in { { 1, 0, 0 }, { 0.84, 0.3, -0.85 }, { 0.7, -0.28, 0.8 } } do
-			local k = l[1]
-			local loop = Shape.tube(
-				{
-					{ -k, -0.35, 0 },
-					{ -1.05 * k, 0.55 * k, 0 },
-					{ 0, 1.3 * k, 0 },
-					{ 1.05 * k, 0.55 * k, 0 },
-					{ k, -0.35, 0 },
-				},
-				0.42 * (0.7 + 0.3 * k),
-				{
-					sides = if i == 1 then 5 else 4,
-					smooth = if i == 1 then 2 else 1,
-					soft = 180,
-					colour = if i == 2 then 0xFFD3E2 else 0xFF9DBE,
-				}
-			)
-			out:Add(loop, l[2], 0, l[3])
-		end
-		return { make.Craft.piece(out, "SmoothPlastic") }
-	end,
+	-- The pile of the quilt, in the colour of the patch it grows from (Palette.Tuft): on a pink patch a pink one.
+	["plush/tuft"] = pile(0xF7A1BF),
+	["plush/tuft_lilac"] = pile(0xB6A0EA),
+	["plush/tuft_blue"] = pile(0x8FD6F2),
 	-- Streamers that stayed after the feast.
 	["foil/tuft"] = function(make)
 		local Shape = make.Shape

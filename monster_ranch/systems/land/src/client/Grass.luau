@@ -64,6 +64,7 @@ local LANE = 1.7 -- studs that stay free on either side of the line from the eye
 local LEAN = math.rad(38) -- how far a tuft bends that stood right in it
 local BEND = 0.09 -- seconds to two thirds of the way
 local FARTHEST = 60 -- studs between eye and her; further away nobody looks for her
+local BESIDE = 14 -- studs beside a road with half as many tufts: a way has to look like a way from far
 local HOME = 54 -- studs around a site where nothing of this grows
 
 local Grass = {}
@@ -147,6 +148,10 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 	if slot == look.road or slot == look.cliff or slot == Palette.SEAM or slot == Palette.BED then
 		return nil
 	end
+	local tone = Palette.Tuft[id]
+	if tone and edge < BESIDE and n // 7 % 2 == 0 then
+		return nil
+	end
 	if id == "toon" then
 		for _, site in Lands.SITES do
 			if (site.x - x) ^ 2 + (site.z - z) ^ 2 < HOME * HOME then
@@ -157,7 +162,7 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 	if tiny then
 		return tiny[1], CFrame.new(x, h, z) * CFrame.Angles(0, a * 6.28, 0), tiny[3] * (0.75 + 0.5 * d)
 	end
-	local name = id .. "/tuft"
+	local name = id .. "/" .. (tone and tone[slot] or "tuft")
 	local mown = step.cell < 5 and (edge < MOWN or beside(id, x, z))
 	if id == "toon" and step.cell < 5 and not mown and (x - TALL.X) ^ 2 + (z - TALL.Z) ^ 2 < 82 * 82 then -- the jungle, only for a kitten
 		return "toon/blades", CFrame.new(x, h, z) * CFrame.Angles(0, a * 6.28, 0), 0.75 + 0.5 * d

@@ -7,6 +7,7 @@
 	                                                          flowers, the squares of a quilt, strokes of a brush; rare: so much
 	                                                          less of it; clover: a third green that lies between the two
 	  Palette.Flower[slot] = "pink" | "sun" | "lilac"         what blooms on this ground of Toon
+	  Palette.Tuft[land][slot] = kind                         the tuft in the colour of this ground
 	  Palette.BED, Palette.SEAM, Palette.HEM                  the ground under water, the cloth of the seams and its hem
 	  Palette.Variants[name] = { base, StudsPerTile, maps }   Roblox's own maps, nothing uploaded. Without a colour map the
 	                                                          ground has exactly the colour of its slot
@@ -80,6 +81,11 @@ of.plush.bloom, of.plush.weave = { of.plush.patch, of.plush.road, slot(F, 0x8FD6
 of.painted.bloom, of.painted.weave = { of.toon.top, of.painted.summer }, "strokes"
 of.fluff.bloom, of.fluff.weave, of.fluff.rare = { of.plush.top, of.plush.patch }, "spots", 0.14
 of.moon.bloom, of.moon.weave, of.moon.rare = { of.moon.road }, "spots", 0.1
+-- What grows on a field of colour has the colour of the field: slot -> kind of tuft (Kit/grass). Every other one is "tuft".
+Palette.Tuft = {
+	plush = { [of.plush.patch] = "tuft_lilac", [of.plush.bloom[3]] = "tuft_blue" },
+	jelly = { [of.painted.patch] = "tuft_pink", [LILAC] = "tuft_lilac" },
+}
 Palette.Flower = { [of.painted.patch] = "pink", [of.painted.summer] = "sun", [LILAC] = "lilac" }
 
 -- The fields of blossoms (content/Skies): the ground and the swirl in it, so that one sees from a hill where candy floss grows.
