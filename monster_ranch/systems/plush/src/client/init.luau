@@ -23,6 +23,7 @@ local Swap = require(script.Swap)
 local Lining = require(script.Lining)
 local Mother = require(script.Mother)
 local Seek = require(script.Seek)
+local Slider = require(script.Slider)
 local Wash = require(Shared.Wash)
 local Wave = require(script.Wave)
 
@@ -55,6 +56,7 @@ local seek: any = nil
 local lining: any = nil
 local pals: any = nil
 local mother: any = nil
+local slider: any = nil
 local last = 0 -- when the wave was looked at last
 local wait = 0
 local walking: boolean? = nil
@@ -507,6 +509,7 @@ local function clear()
 	lining:Destroy()
 	pals:Destroy()
 	mother:Destroy()
+	slider:Destroy()
 	if dark then
 		dark = false
 		ctx:Get("Land"):Ask()
@@ -602,7 +605,10 @@ local function step(dt: number)
 	cords(dt)
 	mother:Step(now, at)
 	local zip = ctx.Store:Get("global.Plush.cords.zip")
-	lining:Slit(if zip then zip.out else 0, now)
+	local own = mine ~= nil and mine.id == "zip"
+	local out = if own then mine.state.out elseif zip then zip.out else 0
+	slider:Step(dt, out, own or (zip ~= nil and next(zip.by) ~= nil))
+	lining:Slit(out, now)
 	lining:Step(dt, now, at, drawn)
 	local dip = ctx.Store:Get("session.Mount.dip")
 	local rider = ctx.Store:Get("global.Mount.riders.u" .. ctx.Player.UserId)
@@ -622,6 +628,7 @@ function Plush.Init(context)
 	table.clear(places)
 	wave, last = Wave.new(ctx), 0
 	lining, pals, mother = Lining.new(ctx), Pals.new(ctx), Mother.new(ctx)
+	slider = Slider.new(ctx)
 	seek = Seek.new(ctx, function(x, z)
 		return ctx:Get("Land"):Floor(x, z)
 	end)

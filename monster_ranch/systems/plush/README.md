@@ -9,9 +9,10 @@ further the larger he was. Every bell rope and washing line is a slingshot; no g
 
 | What | Where in the code | What it asks |
 |---|---|---|
-| 20 cords | rows in `shared/Config`, rules in `shared/Pull` | zip: a house one yard, a hill all of it. Sock: ten bodies' worth. Thread: only a kitten, else it slips |
+| 20 cords | rows in `shared/Config`, rules in `shared/Pull` | zip: a house half of it (enough for a kitten, 18 seconds to turn small), a hill all of it. Sock: ten bodies' worth. Thread: only a kitten, else it slips |
 | the footprint | `story` | our three cords there only ring; kitten, horse and house together are the story's |
 | hide and seek | `shared/Seek`, `server/Hunt` | the rabbit under the quilt wakes and looks: sit still behind something, or be found and laugh |
+| the mouse on the zip | `shared/Slider`, `client/Slider` | runs along with the zip and thinks that he pulls; alone he tries every five seconds |
 | the lining | `shared/Lining` | under the zip: pockets, lint, a knot at the end that opens her chin. Only for kittens; whoever grows bursts out |
 | three pals | `shared/Pals` | the sheep in the tower shakes herself, the bear hugs who sits still, the turning mobile lifts one onto its cloud |
 | the toe | `shared/Kick` | rub, it curls, every size gets another kick, a hill a hug |
@@ -43,5 +44,5 @@ A new cord is a row. What it does at its end is a function of the name `does` in
 - Who sits behind somebody falls through the zip too, onto her own feet. Whoever is taken out of the land from down there leaves the lining.
 
 ## Not there yet
-Cords, rope and ducks drawn from `land`'s recipes, the slider of the zip that moves. Nothing has been seen in the game, no
-picture either; the server and client specs have not been green yet.
+Cords, rope and ducks drawn from `land`'s recipes. Nothing has been seen in Studio yet. Played: the bot tour `labs/plush/tour` does all nine stops on
+the servers of the whole game (24 Dec).

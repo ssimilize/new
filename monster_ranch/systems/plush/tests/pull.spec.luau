@@ -41,11 +41,14 @@ return function(t)
 		end)
 
 		it(
-			"opens the zip one yard for a house, all the way for a hill, and for a horse it only twitches",
+			"opens the zip half for a house, all the way for a hill, and for a horse it only twitches",
 			function()
 				expect(full("zip", 1) < 0.08).toBe(true)
-				expect(math.abs(full("zip", 2) - 0.08) < 0.001).toBe(true)
+				expect(math.abs(full("zip", 2) - 0.5) < 0.001).toBe(true)
 				expect(full("zip", 3) >= 0.99).toBe(true)
+				-- Whoever opened it alone must have the time to turn small and walk in.
+				local zip = Config.ById.zip
+				expect((0.5 - Config.LINING.open) * zip.back >= 15).toBe(true)
 			end
 		)
 
@@ -136,7 +139,7 @@ return function(t)
 			local _, state = full("zip", 3)
 			Pull.let(state, "me")
 			walk(state, "me", 0, 30)
-			expect(state.out > 0.45 and state.out < 0.55).toBe(true)
+			expect(math.abs(state.out - (1 - 30 / Config.ById.zip.back)) < 0.05).toBe(true)
 		end)
 
 		it("never lets anybody further than the leash, whatever she weighs", function()

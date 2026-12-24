@@ -241,8 +241,8 @@ local stops = {
 		"zip",
 		function()
 			put(-80, -9)
-			bot:Be(3)
-			pull("zip", 0.9)
+			bot:Be(2) -- a house alone, as most players have it on their first day here
+			pull("zip", 0.48)
 			local stars = bot:Sys("Bag"):Count(me, "star")
 			bot:Be(1)
 			go(-150, -9, 4, function()

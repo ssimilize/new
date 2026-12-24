@@ -37,10 +37,11 @@ Config.Cords = {
 		id = "zip",
 		x = -100,
 		z = -9,
-		steps = { { 3, 0.08 }, { 8, 1 } },
+		-- A house alone opens it as far as a kitten needs, and has time to become one.
+		steps = { { 3, 0.5 }, { 8, 1 } },
 		give = 150,
 		dir = { -1, 0 },
-		back = 60,
+		back = 90,
 		does = "zip",
 	},
 	-- Under the four clouds: all three rings turn and carry whoever hangs on.
@@ -87,7 +88,7 @@ Config.LINING = {
 	west = -412, -- under her chin
 	half = 42,
 	high = 40,
-	open = 0.4, -- so far the zip has to be open
+	open = 0.3, -- so far the zip has to be open
 	slit = 9,
 	knot = -296,
 	gap = 11,
