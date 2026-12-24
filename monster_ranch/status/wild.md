@@ -1,6 +1,6 @@
 # Lane wild (systems wild, friends), 24 Dec 2026
 
-1. **Wild, server:** 117 herds of 36 families, 644 monsters; reactions by size, bow, scenes, sleep. Life specs 10 of 10 (600 under budget), server specs 13 of 14: the lost baby walked in slow motion in its spec, mended, not run yet.
+1. **Wild, server:** 117 herds of 36 families, 644 monsters; reactions by size, bow, scenes, sleep. Life specs 10 of 10 (600 under budget), server specs 13 of 14: the lost baby stayed further behind a hill (96 studs tall) than counted as home, so nobody could have brought it; mended, queued.
 2. **Wild, screen:** client specs 3 of 3 (then shortened, that version queued). Second film: bodies come, but the scene let the server tick too slowly and herds fell silent; third film in the queue.
 3. **Friends, server:** team, names, trust, memories, set down and whistle, `Leave`, `Move`, `Wish`, `RegisterPost`.
 4. **Friends, screen:** followers seen in a film: wait, run, ride, get off, play, nap together. Album and book seen at phone size: good, four faults mended, new picture queued. Server specs 13 of 13, album and book specs queued.

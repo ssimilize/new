@@ -241,7 +241,8 @@ end
 function Wild:Follow(key: string, player: any?, seconds: number?)
 	local m = find(key)
 	local p
-	if player and player.size then
+	-- A real Player has no .size to ask for: that is an error, not nil.
+	if type(player) == "table" and player.UserId == nil then
 		p = {
 			user = 0,
 			x = player.x,

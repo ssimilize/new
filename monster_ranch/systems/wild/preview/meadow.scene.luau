@@ -61,10 +61,12 @@ return function(s)
 			tile.Parent = s.workspace
 		end
 	end
-	-- At the true beat of the server (a third of the herds every thirtieth of a second): a long step would let it tick once a second only, and the herds fall silent.
+	-- The picture tool lets the server tick once a second; then the herds would fall silent and vanish. Here it ticks at its true
+	-- beat, a third of the herds every thirtieth of a second.
 	local function go(seconds)
 		for _ = 1, math.round(seconds * 30) do
 			s:Step(1 / 30)
+			h.adapters._step()
 		end
 	end
 	local function look(from, to, fov)

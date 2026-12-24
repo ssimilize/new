@@ -57,4 +57,5 @@ a bowl filled from afar or with lights one does not have:
 ## Specs and films of herds
 
 The server moves a third of the herds every thirtieth of a second. `h:Advance(60)` lets it tick once a second only: enough for rules, but
-nobody gets anywhere and standing herds fall silent on the screen. Whatever is about walking steps in thirtieths.
+nobody gets anywhere and standing herds fall silent on the screen. Whatever is about walking steps in thirtieths; a
+picture scene calls `h.adapters._step()` after each of them, for `s:Step` too ticks the server once a second only.

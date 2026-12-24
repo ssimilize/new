@@ -21,7 +21,8 @@ local LIGHTS = 8 -- that is a hill
 local LATE = 10 * 3600 -- seconds of play: then it comes to her even without them, Big Mama may borrow
 local LIFE = 1200
 local SIGHT = 130 -- studs: so far it sees a hill
-local HOME = 70 -- studs from its mother it has found her
+local HOME = 70 -- studs from its herd its hill has brought it home
+local BEHIND = 70 -- studs more it may be behind a hill: it keeps three quarters of her height away
 local LOST = 5 -- seconds without a hill, then it sits down
 local HUG = 60 -- studs: rocks that far away are worth a hug
 
@@ -127,10 +128,10 @@ function LostBaby:Look()
 	end
 end
 
--- The hill it runs after: the one it has, or else the nearest.
-local function hill(self, run, baby): (any, any, number?)
+-- The hill it runs after, the one it has or else the nearest: its body, whom to follow, where it stands, and whose it is.
+local function hill(self, run, baby): (string?, any, any, any)
 	local env = self.env
-	local best, who, most = nil, nil, SIGHT
+	local best, who, place, whose, most = nil, nil, nil, nil, SIGHT
 	for _, player in env.Mount:Within(baby.x, baby.z, SIGHT) do
 		local lead = env.Mount:Lead(player)
 		if lead and env.Big:Size(lead) == 3 then
@@ -138,7 +139,7 @@ local function hill(self, run, baby): (any, any, number?)
 			local far = math.sqrt((at.x - baby.x) ^ 2 + (at.z - baby.z) ^ 2)
 				* (if run.after == lead then 0.6 else 1)
 			if far < most then
-				best, who, most = lead, player, far
+				best, who, place, whose, most = lead, player, at, player, far
 			end
 		end
 	end
@@ -151,13 +152,14 @@ local function hill(self, run, baby): (any, any, number?)
 					local far = math.sqrt((row.x - baby.x) ^ 2 + (row.z - baby.z) ^ 2)
 						* (if run.after == body then 0.6 else 1)
 					if far < most then
-						best, who, most = body, { x = row.x, z = row.z, size = 3, owner = owner }, far
+						best, who, place, whose, most =
+							body, { x = row.x, z = row.z, size = 3 }, row, owner, far
 					end
 				end
 			end
 		end
 	end
-	return best, who
+	return best, who, place, whose
 end
 
 -- Nobody there: rocks are big too.
@@ -215,15 +217,18 @@ function LostBaby:Step(now: number)
 			self.runs[key] = nil
 			continue
 		end
-		local body, who = hill(self, run, baby)
+		local body, who, place, whose = hill(self, run, baby)
 		if body then
 			run.seen, run.sits = now, false
 			if run.after ~= body or now > run.again then
 				run.after, run.again = body, now + 20
 				env.Wild:Follow(key, who, 40)
 			end
-			run.by[(who.owner or who).UserId] = true
-			if (baby.x - run.x) ^ 2 + (baby.z - run.z) ^ 2 < HOME * HOME then
+			run.by[whose.UserId] = true
+			if
+				(place.x - run.x) ^ 2 + (place.z - run.z) ^ 2 < HOME * HOME
+				and (baby.x - run.x) ^ 2 + (baby.z - run.z) ^ 2 < (HOME + BEHIND) ^ 2
+			then
 				found(self, key, run)
 			end
 		elseif next(run.by) == nil then
