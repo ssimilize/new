@@ -1,6 +1,6 @@
 --!native
 --[[
-	Out of the Mould: a skirt that is a jelly turned out on a plate: a raspberry ring on a lemon one, both fluted, both clear, over
+	Out of the Mold: a skirt that is a jelly turned out on a plate: a raspberry ring on a lemon one, both fluted, both clear, over
 	leggings of solid grape in stripes: one looks up there when she flies, so what is under it is clothes from hip to boot. When she lands it sags, and springs up again a beat later.
 	Page: design/hero/lands/jelly.md.
 ]]
@@ -15,7 +15,7 @@ local INK = 0.034
 return {
 	id = "outofthemould",
 	slot = "bottom",
-	name = "Out of the Mould",
+	name = "Out of the Mold",
 	set = "wobble",
 	tier = 3,
 	channels = { "main", "second", "accent", "glow" },

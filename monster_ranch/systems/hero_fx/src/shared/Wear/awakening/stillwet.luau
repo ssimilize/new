@@ -1,6 +1,6 @@
 --!native
 --[[
-	Coloured In. The printed back of a page is slapped over the picture and turned away: an empty page, and she is only a line on
+	Colored In. The printed back of a page is slapped over the picture and turned away: an empty page, and she is only a line on
 	it. Above her comes the nib of a pen as large as a house, and it has been dipped too deep. One drop. She holds out a hand, it
 	misses her, and the ink runs over the page in every direction and will not stay a blot: it draws hills, a house, flowers, a
 	crooked sun with a face, a dog that sleeps. Then the dots come, too large, right, too small to see, and that is colour. She gets
@@ -53,7 +53,7 @@ end
 local piece: any = {
 	id = "stillwet",
 	slot = "awakening",
-	name = "Coloured In",
+	name = "Colored In",
 	line = "An empty page, and you are only a line. Then somebody dips the pen.",
 	set = "stillwet",
 	tier = 5,

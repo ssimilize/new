@@ -181,7 +181,7 @@ return {
 	id = "coat",
 	slot = "trail",
 	name = "Fresh Coat",
-	line = "Three colours, one stroke. Please do not sit on the sky.",
+	line = "Three colors, one stroke. Please do not sit on the sky.",
 	tier = 4,
 	channels = { "main", "accent", "glow" },
 	budget = { particles = 20, parts = 28, lights = 0 },

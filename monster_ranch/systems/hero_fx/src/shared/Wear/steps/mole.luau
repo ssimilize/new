@@ -1,6 +1,6 @@
 --!native
 --[[
-	Upstairs Neighbour: under the meadow somebody is at work, and it is always just there where she puts her foot. A mole with a
+	Upstairs Neighbor: under the meadow somebody is at work, and it is always just there where she puts her foot. A mole with a
 	helmet comes up, with a lump on the helmet, and shakes its shovel. Every third one only holds up a sign.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -120,7 +120,7 @@ end
 return {
 	id = "mole",
 	slot = "steps",
-	name = "Upstairs Neighbour",
+	name = "Upstairs Neighbor",
 	line = "Somebody lives down there. Somebody works nights.",
 	set = "lanternmoth",
 	tier = 3,

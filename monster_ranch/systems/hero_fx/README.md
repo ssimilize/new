@@ -105,7 +105,7 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | lanternmoth | entrance | lanternmoth | Unfolded | 4 | A lantern opens like a flower, and its petals fly away. | passed |
 | lanternmoth | awakening | lanternmoth | One Cut | 5 | Silence. One line through the night. It was only painted on paper. | passed |
 | lanternmoth | trail | lights | Garden Party | 3 | The lamps are lit one by one. The moth would like to be introduced. | judged |
-| lanternmoth | steps | mole | Upstairs Neighbour | 3 | Somebody lives down there. Somebody works nights. | judged |
+| lanternmoth | steps | mole | Upstairs Neighbor | 3 | Somebody lives down there. Somebody works nights. | judged |
 | moonwitch | aura | moonwitch | Reads Along | 4 | Your book reads itself aloud, and what it says sails round your knees. | passed |
 | moonwitch | entrance | moonwitch | Wrong Page | 4 | Your book opens. A frog. It turns the page. | passed |
 | moonwitch | awakening | moonwitch | Moon on a String | 5 | You fish on a roof. What bites is the moon, and it sulks. | passed |
@@ -164,7 +164,7 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | byhand | aura | byhand | Work in Progress | 3 | Three lumps are kneaded into animals by nobody. Each one bows, and is a lump again. | judged |
 | dontletgo | aura | dontletgo | Static | 3 | Lost balloons drift by, get a shock and stick to you until you shake them off. | built |
 | fallsup | aura | fallsup | Falls Up | 3 | Crumbs leave the ground around you and rise. A very small moon lives on them. | built |
-| nearlydone | aura | nearlydone | Touching Up | 3 | Three brushes paint flowers around you. Two of them cannot agree on a colour. | built |
+| nearlydone | aura | nearlydone | Touching Up | 3 | Three brushes paint flowers around you. Two of them cannot agree on a color. | built |
 | readyornot | aura | readyornot | Sewn Into the Air | 3 | A needle nobody holds sews a rabbit, a star and a cloud. A real rabbit would love to see them, but does not dare to look. | judged |
 | stillwet | aura | stillwet | It Won't Stay Put | 3 | Somebody climbs out of the puddle, runs once round you and jumps back in. | judged |
 | taketwo | aura | taketwo | Old Stock | 3 | Scratches, dust, and a light that is always late. A cat has noticed the light. | built |
@@ -176,7 +176,7 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | dontletgo | entrance | dontletgo | Some Air, Please | 3 | A dog pumps you up. An arm, a leg, the head, and then a little too much. | built |
 | fallsup | entrance | fallsup | Soft Landing, Twice | 3 | A shadow, for a long time. Then you, and after you bounce, everything that was lying there. | built |
 | - | entrance | letter | Special Delivery | 3 | Sent by air, stamped too hard, and you were inside. | judged |
-| nearlydone | entrance | nearlydone | Hold Still, Please | 3 | Somebody paints you, sighs, and turns the picture round. You do not have a moustache. | built |
+| nearlydone | entrance | nearlydone | Hold Still, Please | 3 | Somebody paints you, sighs, and turns the picture round. You do not have a mustache. | built |
 | readyornot | entrance | readyornot | Found You | 3 | There is a lump under the blanket. It giggles. Its two pigs look out at the bottom. | judged |
 | - | entrance | saucer | Lost Property | 4 | They bring back a cow. Then they look at the list again. | judged |
 | stillwet | entrance | stillwet | Splat | 3 | A blot. By accident it looks like you. Then it gets up. | judged |
@@ -188,14 +188,14 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | fallsup | awakening | fallsup | Total Eclipse | 5 | Day goes out. Everything rises. You take a bite of the moon, and the light comes back on the other side. | built |
 | nearlydone | awakening | nearlydone | By Numbers | 5 | The tree is blue, the sun is violet. One stroke across the whole sky, and it opens an eye. | built |
 | readyornot | awakening | readyornot | Ready or Not | 5 | You count to three with your eyes shut. Then you look. The ground giggles. | judged |
-| stillwet | awakening | stillwet | Coloured In | 5 | An empty page, and you are only a line. Then somebody dips the pen. | judged |
+| stillwet | awakening | stillwet | Colored In | 5 | An empty page, and you are only a line. Then somebody dips the pen. | judged |
 | taketwo | awakening | taketwo | Take Two | 5 | A house, a piano, a pie, a train. The film runs back, and you do it again, all at once, dancing. | built |
 | tumbledry | awakening | tumbledry | High Voltage | 5 | You rub your feet, and every lost sock comes flying. Some find their other one. | built |
 | wobble | awakening | wobble | Second Helping | 5 | Somebody knocks on the plate. The third time you come down, somebody is under you. | judged |
 | - | trail | ants | Picnic Thieves | 3 | They have the cake, and they are leaving by air. | judged |
 | - | trail | bean | Growth Spurt | 4 | One bean, one second, and no gardener. | judged |
 | - | trail | bubbles | Handle With Care | 4 | Five passengers, very thin walls, and one of them is a hedgehog. | judged |
-| - | trail | coat | Fresh Coat | 4 | Three colours, one stroke. Please do not sit on the sky. | judged |
+| - | trail | coat | Fresh Coat | 4 | Three colors, one stroke. Please do not sit on the sky. | judged |
 | - | trail | ghosts | Day Trip | 4 | Hold on to the rope, everybody. Everybody! Who has the wrong side in front? | judged |
 | - | trail | paste | Say Aah | 3 | Three minutes, twice a day, and once around the sky. | judged |
 | - | trail | penguins | Belly First | 4 | You left a slide of ice. Of course there is a queue. | judged |

@@ -39,7 +39,7 @@ return {
 	id = "nearlydone",
 	slot = "aura",
 	name = "Touching Up",
-	line = "Three brushes paint flowers around you. Two of them cannot agree on a colour.",
+	line = "Three brushes paint flowers around you. Two of them cannot agree on a color.",
 	set = "nearlydone",
 	tier = 3,
 	channels = { "main", "second", "accent", "metal", "glow", "hair" },

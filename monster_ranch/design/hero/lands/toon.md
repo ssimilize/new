@@ -35,9 +35,9 @@ with orange dots, and wherever something is folded over, the back shows.
 | hand `neverdry` | Never Dry | a pen as tall as she is; at its nib hangs a drop with two eyes that will not fall |
 | aura `stillwet` | It Won't Stay Put | a puddle at her feet, out of it climb things drawn with one line, run once around her and jump back in |
 | entrance `stillwet` | Splat | one drop falls, the blot has a shape, the shape gets up |
-| awakening `stillwet` | Coloured In | below |
+| awakening `stillwet` | Colored In | below |
 
-## Awakening: Coloured In
+## Awakening: Colored In
 0.3 the picture is an empty page, she is only a line. 1.0 above her a nib as large as a house. 1.4 one drop falls, slowly; it hits: ink runs over the
 page in every direction. 2.2 the ink does not stay a blot: it draws. Hills, flowers, a dog that sleeps, a crooked sun with a face, each with one line.
 3.3 the dots come, yellow, red, blue, too large at first, then so small that they are colour. 4.2 she gets hers last, from the feet up, and

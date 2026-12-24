@@ -22,7 +22,7 @@ return {
 	id = "nearlydone",
 	slot = "entrance",
 	name = "Hold Still, Please",
-	line = "Somebody paints you, sighs, and turns the picture round. You do not have a moustache.",
+	line = "Somebody paints you, sighs, and turns the picture round. You do not have a mustache.",
 	set = "nearlydone",
 	tier = 3,
 	seconds = 3.6,

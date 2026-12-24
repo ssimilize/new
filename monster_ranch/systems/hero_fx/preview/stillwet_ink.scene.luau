@@ -1,4 +1,4 @@
--- Coloured In: the awakening of Still Wet in twenty pictures.
+-- Colored In: the awakening of Still Wet in twenty pictures.
 local TIMES = {
 	0.2,
 	0.46,
