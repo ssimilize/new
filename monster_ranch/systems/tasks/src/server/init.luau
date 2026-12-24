@@ -33,6 +33,7 @@
 	  Left(shelf, place, now, player)            she goes away in the middle of it; the shelf has freed her already
 	  Hint(shelf, place, now, player, mine)      see Tasks:Hint
 	Its shelf: Big Mount Land Friends Wild; All() -> open; Now() Fail(text) Size(player) Height(x, z) Player(user) Stuff(place) Casts(place)
+	  Did(player): she has done something        Lost(player) -> boolean: nothing for Config.LOST seconds; before that comes Oops "yawn"
 	  Join(player, place, more?, take?)  Free(player)  Mine(player)  In(task) -> { [player] = mine }  Show(task)  ShowMine(player)
 	  Piece(place, n, look) -> key, a body that belongs to the task   DropPiece(key)
 	  Save(player)  ShowSave(player, key, id)  Played(player) -> seconds
@@ -171,6 +172,24 @@ function shelf.Free(player: any)
 			shelf.Mount:Give(player, "task")
 		end
 	end
+end
+
+-- Whoever only looks around is not lost: the time counts from the last thing she did.
+function shelf.Did(player: any)
+	local this = shelf.Mine(player)
+	if this then
+		this.deed, this.yawned = ctx:Exact(), nil
+	end
+end
+
+function shelf.Lost(player: any): boolean
+	local this = shelf.Mine(player)
+	local idle = ctx:Exact() - (this.deed or this.at)
+	if idle > Config.LOST - Config.YAWN and not this.yawned then
+		this.yawned = true
+		shelf.Oops(player, this.task, "yawn")
+	end
+	return idle > Config.LOST
 end
 
 function shelf.Show(task: string)
@@ -476,6 +495,9 @@ function Tasks.Init(context)
 	ctx.Bus:Subscribe("Big.Sized", function(player, news)
 		local this = player and shelf.Mine(player)
 		local kind = this and kinds[this.kind]
+		if this then
+			shelf.Did(player)
+		end
 		if kind and kind.Sized and news.size ~= news.was and news.key == shelf.Mount:Lead(player) then
 			kind.Sized(shelf, places[this.task], ctx:Global().open[this.task].now, player, this, news.size)
 		end

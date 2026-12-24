@@ -3,12 +3,14 @@
 	back, as long as that back stays the size it was: a pop throws it off. In its bed it wants to be big again.
 
 	open[task].now = { seed, key, at = "road" | "back" | "bed" | "home", x, z, user = false }      Oops "stir": it fell off
+	Whoever rides further than FAR with it loses it: it lies in the road again. So it does when everybody has left.
 ]]
 local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
 local Plan = require(Shared.Kinds.Bedtime)
 
 local Bedtime = {}
 
+Bedtime.FAR = 250 -- studs from the road; the farthest bed is 239 away
 local REST = 1.6 -- seconds it lies there before it hops on again
 local backs: { [string]: number } = {} -- [task] = how big whoever carries it was when it hopped on
 local fell: { [string]: number } = {} -- [task] = when it was thrown off
@@ -49,7 +51,10 @@ function Bedtime.Tick(shelf: any, place: any, now: any)
 		if at then
 			now.x, now.z = at.x, at.z
 		end
-		if at and (at.x - bed.x) ^ 2 + (at.z - bed.z) ^ 2 <= Plan.BED ^ 2 then
+		if at and (at.x - place.x) ^ 2 + (at.z - place.z) ^ 2 > Bedtime.FAR ^ 2 then
+			now.at, now.user, now.x, now.z, fell[place.id] = "road", false, place.x, place.z, shelf.Now()
+			shelf.Oops(player, place.id, "stir")
+		elseif at and (at.x - bed.x) ^ 2 + (at.z - bed.z) ^ 2 <= Plan.BED ^ 2 then
 			now.at, now.user, now.x, now.z = "bed", false, bed.x, bed.z
 		elseif not at or size > 0 or Mount:Busy(player) or shelf.Size(player) ~= backs[place.id] then
 			now.at, now.user, fell[place.id] = "road", false, shelf.Now()
@@ -65,6 +70,17 @@ function Bedtime.Tick(shelf: any, place: any, now: any)
 		if now.at == "home" then
 			shelf.Solve(place.id, Mount:Within(bed.x, bed.z, 110))
 		end
+	end
+end
+
+function Bedtime.Idle(shelf: any, place: any, now: any)
+	if
+		now.at ~= "road"
+		or now.x ~= place.x
+		or now.z ~= place.z
+		or shelf.Big:Size(now.key) ~= Plan.NATURAL
+	then
+		shelf.Again(place.id)
 	end
 end
 

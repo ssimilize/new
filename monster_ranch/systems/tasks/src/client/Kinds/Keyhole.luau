@@ -14,6 +14,7 @@ local Walls = require(script.Parent.Parent.Walls)
 local V, CF, TURN = Vector3.new, CFrame.new, CFrame.Angles
 local FLY = 0.45 -- seconds
 local HINT = 60 -- studs from which the white hand shows how
+local SEEN = 120 -- studs from which the ideas breathe
 
 local Keyhole = {}
 Keyhole.__index = Keyhole
@@ -150,6 +151,13 @@ function Keyhole:Step(dt: number)
 	self.time += dt
 	local sizes = self.shelf.ctx:Get("Big")
 	local carried = nil
+	-- the ideas breathe ten times a second, and only for whoever stands near
+	self.veil = (self.veil or 0) - dt
+	local veils = self.veil <= 0
+		and (self.shelf.Mount:Place().Position - self.stand.Position).Magnitude < SEEN
+	if veils then
+		self.veil = 0.1
+	end
 	for _, row in self.rows do
 		local size = sizes:Size(row.key, row.plan.natural)
 		row.big = size
@@ -159,18 +167,19 @@ function Keyhole:Step(dt: number)
 			goal = row.from:Lerp(goal, t) + V(0, math.sin(t * math.pi) * 3, 0)
 		end
 		row.thing:Place(goal, studs)
-		local seen = if row.at == "done" then 1 else 0.7 + 0.14 * math.sin(self.time * 3)
-		row.idea:Veil(seen)
+		if veils then
+			row.idea:Veil(if row.at == "done" then 1 else 0.7 + 0.14 * math.sin(self.time * 3))
+		end
 		if row.at == "back" then
 			carried = row
 		end
 	end
-	self:_mouse(carried)
+	self:_mouse(carried, dt)
 	self:_show(dt)
 end
 
 -- She wrings her hands at the thing; runs ahead through the door when somebody carries it; sits on it when it stands.
-function Keyhole:_mouse(carried: any)
+function Keyhole:_mouse(carried: any, dt: number)
 	local time = self.time
 	local goal, hop, roll = self.stand, 0, 0
 	if self.done then
@@ -186,7 +195,7 @@ function Keyhole:_mouse(carried: any)
 	end
 	local at = self.seen or goal
 	local way = goal.Position - at.Position
-	local most = 0.3
+	local most = 18 * dt
 	if way.Magnitude > most and way.Magnitude < 80 then
 		local flat = V(way.X, 0, way.Z)
 		local next = at.Position + way.Unit * most

@@ -19,6 +19,7 @@ Cork.LIGHTS = 3 -- so much must pull together: a house, or three horses
 Cork.WORK = 0.7 -- seconds of pulling in one breath that make a notch
 Cork.GRACE = 0.5 -- seconds of breathing in that forgive a late finger
 Cork.IDLE = 9 -- seconds without a hand on the rope: she goes free
+Cork.THROUGH = 3 -- whole breaths held through without letting go: she sleeps, or does not know what to do
 Cork.MOST = 5 -- at the rope at once
 Cork.HILL, Cork.MOUTH, Cork.STAND = -26, -5, 36
 Cork.BACK = 16 -- studs from his nose, behind the hill, at which a kitten tickles him: that breath counts twice

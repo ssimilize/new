@@ -81,7 +81,7 @@ function Hat.Tick(shelf: any, place: any, now: any)
 	local left = false
 	for player, this in shelf.In(place.id) do
 		local at, since = shelf.Mount:Where(player), shelf.Now() - this.at
-		if since > Config.LOST or at and at.y > Config.UNDER / 2 and since > 3 then
+		if shelf.Lost(player) or at and at.y > Config.UNDER / 2 and since > 3 then
 			shelf.Free(player)
 			surface(shelf, place, player)
 			left = true
@@ -96,6 +96,9 @@ function Hat.Tick(shelf: any, place: any, now: any)
 	if not now.fit then
 		if shelf.Big:Size(now.hat) == shelf.Big:Size(now.head) then
 			now.fit = shelf.Now()
+			for player in shelf.In(place.id) do
+				shelf.Did(player)
+			end
 			shelf.Show(place.id)
 		end
 	elseif shelf.Now() - now.fit >= Plan.SPOON then

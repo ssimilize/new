@@ -7,6 +7,7 @@
 	Act "hold"     finger down        Act "loose"   finger up
 	All who pull while he breathes out count together (LIGHTS); one notch a breath, two while a kitten tickles his nose behind the hill.
 	Whoever still pulls when he breathes in is bumped, and he slides back one notch: always pulling comes to nothing.
+	Whoever does nothing goes free: after IDLE seconds without a hand on the rope, and after THROUGH whole breaths without letting go.
 	Way "cork": behind him sits somebody who could not get out for a week.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -63,7 +64,8 @@ function Cork.Act(shelf: any, place: any, now: any, player: any, what: string)
 		shelf.Fail("Not just now.")
 	end
 	mine.on = what == "hold"
-	shelf.Mine(player).idle = shelf.Now()
+	local this = shelf.Mine(player)
+	this.idle, this.through = shelf.Now(), 0
 	shelf.Show(place.id)
 end
 
@@ -122,6 +124,16 @@ function Cork.Tick(shelf: any, place: any, now: any, seconds: number)
 	local breath, out, share = Plan.at(plan, time - now.at)
 	if breath ~= my.breath then
 		my.breath, my.work, my.done, my.slipped = breath, 0, false, false
+		for name, one in table.clone(now.rope) do
+			local player = one.on and shelf.Player(tonumber(string.sub(name, 2)))
+			local this = player and shelf.Mine(player)
+			if this then
+				this.through = (this.through or 0) + 1 -- the first one may have been only half a breath
+				if this.through > Plan.THROUGH then
+					off(shelf, place, now, player)
+				end
+			end
+		end
 	end
 	local tickles = next(now.rope) ~= nil and tickled(shelf, place, now)
 	if tickles ~= now.tickled then

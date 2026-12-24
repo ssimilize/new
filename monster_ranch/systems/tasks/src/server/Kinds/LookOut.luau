@@ -14,7 +14,6 @@ local Pick = require(ReplicatedStorage.Systems.Tasks.Kinds.LookOut)
 
 local LookOut = {}
 LookOut.SIZE = 3
-local PAUSE = 0.5 -- seconds between two finds: nobody looks quicker
 
 local function sights(shelf: any, place: any): { any }
 	local list = {}
@@ -76,10 +75,11 @@ function LookOut.Act(shelf: any, place: any, _now: any, player: any, what: strin
 	local this = shelf.Mine(player)
 	if what ~= "find" or not this or this.task ~= place.id or not this.sights[n] or this.found["s" .. n] then
 		shelf.Fail("Not just now.")
-	elseif shelf.Now() - this.last < PAUSE then
+	elseif shelf.Now() - this.last < Pick.PAUSE then
 		shelf.Fail("Slow down a little.")
 	end
 	this.found["s" .. n], this.last = true, shelf.Now()
+	shelf.Did(player)
 	this.count += 1
 	if this.count >= Pick.FINDS then
 		shelf.Free(player)
@@ -91,8 +91,8 @@ function LookOut.Act(shelf: any, place: any, _now: any, player: any, what: strin
 end
 
 function LookOut.Tick(shelf: any, place: any, _now: any)
-	for player, this in shelf.In(place.id) do
-		if shelf.Size(player) < LookOut.SIZE or shelf.Now() - this.at > Config.LOST then
+	for player in shelf.In(place.id) do
+		if shelf.Size(player) < LookOut.SIZE or shelf.Lost(player) then
 			shelf.Free(player)
 			shelf.Oops(player, place.id, "home")
 		end

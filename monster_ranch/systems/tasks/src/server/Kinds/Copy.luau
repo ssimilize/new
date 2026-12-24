@@ -6,7 +6,6 @@
 ]]
 local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
 local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
-local Config = require(Shared.Config)
 local Plan = require(Shared.Kinds.Copy)
 
 local Copy = {}
@@ -31,6 +30,7 @@ end
 local function right(shelf: any, place: any, player: any, this: any)
 	this.step += 1
 	this.since = shelf.Now()
+	shelf.Did(player)
 	if this.step < Plan.LONG[this.round] then
 		shelf.ShowMine(player)
 	elseif this.round < #Plan.LONG then
@@ -56,7 +56,7 @@ end
 function Copy.Tick(shelf: any, place: any, _now: any)
 	local time = shelf.Now()
 	for player, this in shelf.In(place.id) do
-		if not shelf.Mount:Near(player, place.x, place.z, Plan.FAR) or time - this.at > Config.LOST then
+		if not shelf.Mount:Near(player, place.x, place.z, Plan.FAR) or shelf.Lost(player) then
 			shelf.Free(player)
 		elseif not this.mine and time >= Plan.over(this.round, this.since) then
 			this.mine, this.since = true, time

@@ -14,6 +14,7 @@ local V, CF = Vector3.new, CFrame.new
 local WIDE, CLOSE = 64, 40 -- the lens, and when something is in the middle
 local MIDDLE = math.rad(13) -- so near to the middle one sees what it is
 local TAP = 46 -- thumb pixels around a glitter that count
+local TELL = 0.45 -- seconds between two finds that go to the server: a quick finger loses none of them
 local RISE = 0.6 -- seconds until the picture is in her head
 local LOW, HIGH = math.rad(-38), math.rad(4)
 
@@ -54,6 +55,7 @@ function LookOut:_open(this: any)
 	shelf.Mount:Take("task")
 	self.up, self.turn, self.tilt, self.lens = true, self.place.turn or 0, math.rad(-12), WIDE
 	self.found, self.sights, self.rise = 0, {}, 0
+	self.tells, self.told = {}, -9
 	self.count = Count.new(ctx, "camera", Pick.FINDS)
 	for n, sight in this.sights do
 		local at = V(sight.x, shelf.Ground(sight.x, sight.z) + sight.up, sight.z)
@@ -163,7 +165,7 @@ function LookOut:_tap(at: Vector2, key: boolean)
 		local middle = self:_nearest()
 		best = middle and table.find(self.sights, middle)
 	end
-	if best then
+	if best and self.found < Pick.FINDS then
 		self:_find(best)
 	else
 		self.shelf.Stage.Sound:Play("pick", { pitch = 0.7, volume = 0.5 })
@@ -188,7 +190,7 @@ function LookOut:_find(n: number)
 		till = self.shelf.Now() + Pick.STAY,
 		order = 10 + self.found,
 	})
-	self.shelf.Act(self.place.id, "find", n)
+	table.insert(self.tells, n)
 end
 
 -- The bubble that says what it is.
@@ -254,6 +256,10 @@ function LookOut:Step(dt: number)
 		if self.rise > RISE and time - (self.gone or -9) > 0.3 then
 			self.gone = time
 			self:_gone(true)
+		end
+		if self.tells[1] and time - self.told > TELL then
+			self.told = time
+			self.shelf.Act(self.place.id, "find", table.remove(self.tells, 1))
 		end
 		self:_name(self:_nearest())
 		local view = Workspace.CurrentCamera.ViewportSize

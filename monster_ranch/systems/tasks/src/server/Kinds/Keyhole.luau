@@ -3,6 +3,7 @@
 	your back, through the little door, off at its place, slide it big again. Nobody begins it and nobody asks: it only looks.
 
 	open[task].now = { seed, things = { a1 = { key, at = "out" | "back" | "in" | "done", x, z, user = false } } }
+	Nothing goes further than FAR: then it lies where it began, and when everybody has left, all of it does.
 	Oops "cork": whoever or whatever grows large inside is shot out through the door.
 ]]
 local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
@@ -10,6 +11,7 @@ local Fit = require(Shared.Fit)
 local Plan = require(Shared.Kinds.Keyhole)
 
 local Keyhole = {}
+Keyhole.FAR = 200 -- studs: so far away a thing is lost to the house
 
 local function each(place: any, now: any): any
 	local plan = Plan.make(now.seed)
@@ -79,7 +81,7 @@ function Keyhole.Tick(shelf: any, place: any, now: any)
 		if thing.at == "out" and size == 0 then
 			for _, player in Mount:Within(thing.x, thing.z, Plan.TAKE) do
 				if shelf.Size(player) <= 1 and not carries(now, player) then
-					thing.at, thing.user, shown = "back", player.UserId, true
+					thing.at, thing.user, thing.moved, shown = "back", player.UserId, true, true
 					break
 				end
 			end
@@ -88,6 +90,11 @@ function Keyhole.Tick(shelf: any, place: any, now: any)
 			local at = player and Mount:Where(player)
 			if at then
 				thing.x, thing.z = at.x, at.z
+			end
+			if (thing.x - place.x) ^ 2 + (thing.z - place.z) ^ 2 > Keyhole.FAR ^ 2 then
+				thing.at, thing.user, shown, all = "out", false, true, false
+				thing.x, thing.z = Fit.out(place, row.out[1], row.out[2])
+				continue
 			end
 			local inside = Plan.inside(Fit.into(place, thing.x, thing.z))
 			if not at or size > 0 or Mount:Busy(player) then
@@ -111,6 +118,16 @@ function Keyhole.Tick(shelf: any, place: any, now: any)
 	end
 	if all then
 		shelf.Solve(place.id, Mount:Within(place.x, place.z, reach))
+	end
+end
+
+-- Nobody within sight: whatever was moved, small or on a back lies there as in the beginning, for whoever comes next.
+function Keyhole.Idle(shelf: any, place: any, now: any)
+	for thing, row in each(place, now) do
+		if thing.at ~= "out" or thing.moved or shelf.Big:Size(thing.key) ~= row.natural then
+			shelf.Again(place.id)
+			return
+		end
 	end
 end
 

@@ -9,7 +9,8 @@
 	  Prompt() -> icon?    what a tap would do here now            Ask()          the tap; without it the shelf sends Begin
 	  Oops(what)           a wrong body: it is funny               Feast(stars)   it is right, and I helped
 	  Destroy()
-	Its shelf: ctx Kit Life Stage; Now() Ground(x, z) Mount; Me = my user id; Size() my own; Begin(task) Act(task, what, n) Leave()
+	Its shelf: ctx Kit Life Stage; Now() Ground(x, z) Mount; Me = my user id; Size() my own; Begin(task) Act(task, what, n)
+	The way out of whatever has her is the ribbon of the hud: it asks Leave by itself (Hud:Door)
 	  Offer order: 30
 	Cues: shared/Contract.luau
 ]]
@@ -25,6 +26,8 @@ local Tug = require(script.Tug)
 local Wet = require(script.Wet)
 
 local SEE, GONE = 420, 500 -- studs at which something is built, and taken away again
+local NEAR, FAR = 150, 260 -- studs from the eye: nearer it moves in every frame, then in every third, then in every sixth
+local BEHIND = 60 -- studs behind the eye: nobody sees it
 
 local Tasks = {
 	Name = "Tasks",
@@ -39,6 +42,9 @@ local places: { [string]: any } = {}
 local views: { [string]: any } = {}
 local wet: { [string]: () -> () } = {} -- [task] = takes its dew away
 local offers: { [string]: any } = {} -- [task] = { icon, stop }
+local owed: { [string]: any } = {} -- [task] = { time, turn }: stage time a view has not been told yet
+local ended: any = nil -- { kind, task, wait }: said a moment later, for the good news travels beside it
+local won: string? = nil -- the task of the last "Solved"
 
 function Tasks:Now(): any
 	return ctx.Store:Get("session.Tasks.now") or nil
@@ -70,15 +76,39 @@ function shelf.Size(): number
 end
 
 function shelf.Begin(task: string)
-	ctx.Net:Request("Begin", { task = task })
+	local ok, why = ctx.Net:Request("Begin", { task = task })
+	if not ok and type(why) == "string" then
+		ctx.UI.Toast(why)
+	end
 end
 
 function shelf.Act(task: string, what: string, n: number?)
 	ctx.Net:Request("Act", { task = task, what = what, n = n })
 end
 
-function shelf.Leave()
-	ctx.Net:Request("Leave")
+-- What is far or behind her back moves in fewer frames, with the time added up; what she plays in every one.
+local function lazy(state: any, eye: CFrame): number
+	local away = Vector3.new(state.x, eye.Y, state.z) - eye.Position
+	local far = away.Magnitude
+	if far > BEHIND and away:Dot(eye.LookVector) < -BEHIND / 2 or far > FAR then
+		return 6
+	end
+	return if far > NEAR then 3 else 1
+end
+
+local function play(dt: number)
+	local open = ctx.Store:Get("global.Tasks.open") or {}
+	local eye, mine = workspace.CurrentCamera.CFrame, Tasks:Now()
+	for task, view in views do
+		local debt = owed[task]
+		debt.time += dt
+		debt.turn += 1
+		if mine and mine.task == task or not open[task] or debt.turn >= lazy(open[task], eye) then
+			local time = debt.time
+			debt.time, debt.turn = 0, 0
+			view:Step(time)
+		end
+	end
 end
 
 local function drop(task: string)
@@ -91,7 +121,7 @@ local function drop(task: string)
 		wet[task] = nil
 	end
 	views[task]:Destroy()
-	views[task] = nil
+	views[task], owed[task] = nil, nil
 end
 
 local function look()
@@ -104,6 +134,7 @@ local function look()
 			drop(task)
 		elseif not view and far < SEE and place and kinds[place.kind] then
 			views[task] = kinds[place.kind].new(Dress.of(shelf, place.land), place, state)
+			owed[task] = { time = 0, turn = 0 }
 			wet[task] = Wet.hang(shelf, place, views[task], state) :: any
 		end
 	end
@@ -160,17 +191,28 @@ function Tasks.Init(context)
 		if now and not mine then
 			ctx.Cue:Publish("Began", now.kind)
 		elseif mine and not now then
-			local state = ctx.Store:Get("global.Tasks.open." .. mine.task)
-			ctx.Cue:Publish("Ended", mine.kind, state ~= nil and state.till ~= false)
+			ended = { kind = mine.kind, task = mine.task, wait = 0.25 }
+		end
+		if now and not mine then
+			won = nil
 		end
 		mine = now
 	end)
 	ctx.Net:On("Oops", function(news)
+		if news.what == "yawn" then -- nothing has happened for long: soon she stands outside again
+			local body = shelf.Mount:Body()
+			if body then
+				body:Do("yawn", {})
+			end
+			ctx.Stage.Sound:Play("yawn")
+			return
+		end
 		if views[news.task] and views[news.task].Oops then
 			views[news.task]:Oops(news.what)
 		end
 	end)
 	ctx.Net:On("Solved", function(news)
+		won = news.task
 		if views[news.task] and views[news.task].Feast then
 			views[news.task]:Feast(news.stars)
 		end
@@ -186,10 +228,16 @@ function Tasks.Init(context)
 			look()
 			prompts()
 		end
-		local dt = real * ctx.Stage.Time()
-		for _, view in views do
-			view:Step(dt)
+		if ended then
+			ended.wait -= real
+			if ended.wait <= 0 then
+				local state = ctx.Store:Get("global.Tasks.open." .. ended.task)
+				local solved = won == ended.task or state ~= nil and state.till ~= false
+				ctx.Cue:Publish("Ended", ended.kind, solved)
+				ended = nil
+			end
 		end
+		play(real * ctx.Stage.Time())
 	end, { name = "Shelf" })
 	ctx.Bin:Add(function()
 		for task in views do

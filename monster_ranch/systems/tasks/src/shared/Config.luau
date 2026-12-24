@@ -373,9 +373,9 @@ return {
 			{
 				id = "snore",
 				kind = "bedtime",
-				x = 300,
-				z = 30,
-				beds = { { 410, 70 }, { 340, -200 }, { 310, 220 } },
+				x = 290,
+				z = 50,
+				beds = { { 410, 70 }, { 335, -185 }, { 310, 220 } },
 			},
 			{ id = "bale_cork", kind = "plug", problem = "steam", x = 300, z = 372 },
 			{ id = "snail_scale", kind = "scales", x = -450, z = -210, turn = 1.2 },
@@ -409,27 +409,27 @@ return {
 					{ -470, 470 },
 					{ 310, 220 },
 					{ 410, 70 },
-					{ 490, -40 },
+					{ 520, -40 },
 					{ 340, -200 },
 				},
 			},
-			{ id = "three_rocks", kind = "copy", x = 320, z = -360, turn = -0.75, wide = 20 },
+			{ id = "three_rocks", kind = "copy", x = 320, z = -480, turn = -0.6, wide = 20 },
 			{
 				id = "runaway_sack",
 				kind = "dash",
-				x = -440,
-				z = 240,
+				x = -470,
+				z = 180,
 				way = {
 					{ -360, 160 },
 					{ -400, 80 },
 					{ -480, 10 },
-					{ -480, 160 },
-					{ -320, 220 },
-					{ -360, 280 },
-					{ -440, 330 },
-					{ -320, 330 },
-					{ -400, 400 },
-					{ -300, 400 },
+					{ -420, 180 },
+					{ -300, 200 },
+					{ -455, 235 },
+					{ -500, 300 },
+					{ -480, 340 },
+					{ -470, 400 },
+					{ -500, 380 },
 					{ -520, 290 },
 					{ -520, 90 },
 				},
@@ -443,7 +443,7 @@ return {
 			{ id = "posy_root", kind = "hole", x = 262, z = -262 },
 			{ id = "tail_hole", kind = "hole", x = 262, z = 332 },
 			{ id = "soft_ground", kind = "pond", x = 120, z = 250 },
-			{ id = "hat_den", kind = "hat", x = -262, z = 424 },
+			{ id = "hat_den", kind = "hat", x = -320, z = 480 },
 			{
 				id = "round_dog",
 				kind = "race",
@@ -455,7 +455,7 @@ return {
 					{ 225, 325 },
 					{ 265, 235 },
 					{ 302, 110 },
-					{ 275, -40 },
+					{ 235, -20 }, -- beside Bolster, who sleeps across the road
 					{ 285, -165 },
 					{ 170, -255 },
 					{ 90, -280 },
@@ -464,7 +464,7 @@ return {
 			},
 			{ id = "stump_count", kind = "seek", x = 320, z = 262, turn = -1.2 },
 			{ id = "stuck_giant", kind = "cork", x = 126, z = -236 },
-			{ id = "big_pan", kind = "sumo", x = 278, z = -124, turn = 0.9 },
+			{ id = "big_pan", kind = "sumo", x = 240, z = -145, turn = 0.9 },
 		},
 		-- design/wild/lands/plush.md: on squares of the quilt where nothing else is
 		plush = {
@@ -632,7 +632,8 @@ return {
 	TURN = { waits = 75, near = { 9, 18, 40, 110 }, sits = 1.2 },
 
 	GATE = 18, -- studs from the middle of a gate that count as through
-	LOST = 180, -- seconds after which a race that nobody runs any more ends
+	LOST = 180, -- seconds since she did something last, after which she stands outside again
+	YAWN = 15, -- so long before that whoever she rides yawns
 	STEP = 0.2, -- seconds between two looks
 	LOOK = 260, -- no player so near: nothing happens there
 	FEAST = 9, -- seconds a solved one is celebrated before its rest begins

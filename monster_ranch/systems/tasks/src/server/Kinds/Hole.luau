@@ -1,6 +1,6 @@
 --[[
 	Mouse hole, server. Only a kitten goes in. Below lies a burrow (shared/Kinds/Hole) for everybody who is in it together; behind its
-	last door one comes out again. Nobody is kept: after LOST seconds, or with Leave, one stands before the hole again.
+	last door one comes out again. Nobody is kept: after LOST seconds without doing anything, or with Leave, one stands before the hole again.
 
 	open[task].now = { seed, rooms = { r1 = { key, open = false } } }     open for good, also when the light is taken back
 	Begin -> { fit = "big" | "fits" }        Oops "stuck": too big for the hole
@@ -83,6 +83,9 @@ function Hole.Tick(shelf: any, place: any, now: any)
 	end
 	if opened then
 		shelf.Show(place.id)
+		for player in shelf.In(place.id) do
+			shelf.Did(player)
+		end
 	end
 	local frame, left = Plan.frame(place), false
 	for player, this in shelf.In(place.id) do
@@ -97,10 +100,7 @@ function Hole.Tick(shelf: any, place: any, now: any)
 			surface(shelf, place, player, true)
 			shelf.Finish(player, place.id)
 			left = true
-		elseif
-			shelf.Now() - this.at > Config.LOST
-			or at and at.y > Config.UNDER / 2 and shelf.Now() - this.at > 3
-		then
+		elseif shelf.Lost(player) or at and at.y > Config.UNDER / 2 and shelf.Now() - this.at > 3 then
 			shelf.Free(player)
 			surface(shelf, place, player, false)
 			left = true

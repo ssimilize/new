@@ -111,6 +111,7 @@ function Cork:_hold(on: boolean)
 end
 
 function Cork:_take()
+	self.tried = 0
 	local ctx, frame = self.shelf.ctx, self.frame
 	self.shelf.Mount:Take("task")
 	self.finger = false
@@ -124,6 +125,14 @@ function Cork:_take()
 		Keys = { "Space", "ButtonA" },
 	})
 	self.ghost = self.ghost or Ghost.new(ctx)
+	-- The ladder works on the rope too: that is the answer when he does not move.
+	ctx:Get("Big"):OnTap("cork", function(size: number)
+		local key = self.shelf.Mount:Lead()
+		if key then
+			ctx:Get("Big"):Wish(key, size)
+		end
+		return key ~= nil
+	end)
 	local from, at = frame * V(-62, 27, 44), frame * V(0, 10, 13)
 	self.film = self.shelf.Stage.Camera:Take({
 		name = "Tasks.Cork",
@@ -147,6 +156,8 @@ function Cork:_give()
 	if self.ghost then
 		self.ghost:Hide()
 	end
+	self.shelf.ctx:Get("Big"):OnTap("cork", nil)
+	self:_bigger(false)
 	self.finger = false
 	self.shelf.Mount:Carry(nil)
 	self.shelf.Mount:Give("task")
@@ -357,6 +368,27 @@ function Cork:Step(dt: number)
 	end
 end
 
+-- All who pull together are too small: a finger of light taps the house on the ladder.
+function Cork:_bigger(on: boolean)
+	if on and not self.points then
+		self.points = self.shelf.ctx:Get("Hud"):Finger("tap", 2, 0)
+	elseif not on and self.points then
+		self.points()
+		self.points = nil
+	end
+end
+
+function Cork:_weak(): boolean
+	local lights = 0
+	for name, one in self.now.rope do
+		local me = name == "u" .. self.shelf.Me
+		if me or one.on then
+			lights += Big.cost(if me then self.shelf.Size() else one.size)
+		end
+	end
+	return lights < Plan.LIGHTS
+end
+
 -- Until he has moved twice, the white hand breathes with him.
 function Cork:_show(out: boolean, dt: number)
 	local ghost, view = self.ghost, workspace.CurrentCamera.ViewportSize
@@ -364,10 +396,13 @@ function Cork:_show(out: boolean, dt: number)
 		return Vector2.new(view.X * 0.78, view.Y * 0.7)
 	end
 	local learns = self.now.out < 2 or self.bump > 0
-	if learns and out and not self.finger then
-		ghost:Show("hold", where)
-	elseif learns and not out and self.finger then
-		ghost:Show("lift", where)
+	-- one breath of trying first: that he does not even creak is the question, the house is the answer
+	self.tried = if self.finger and out then self.tried + dt else self.tried
+	local weak = self.tried > 0.8 and self:_weak()
+	self:_bigger(weak)
+	local shows = if weak or not learns or out == self.finger then nil elseif out then "hold" else "lift"
+	if shows then
+		ghost:Show(shows, where)
 	else
 		ghost:Hide()
 	end

@@ -12,6 +12,7 @@ local Rival = require(Shared.Kinds.Rival)
 local Rules = require(Shared.Rules)
 
 local Race = {}
+Race.FAR = 200 -- studs from the last gate and from the next one: she does something else now
 
 function Race.Open(shelf: any, place: any, seed: number): any
 	return { gates = Course.make(seed, place), day = Rules.day(shelf.Now()) }
@@ -22,16 +23,23 @@ function Race.Begin(shelf: any, place: any, _now: any, player: any): any
 	return {}
 end
 
+local function away(shelf: any, place: any, now: any, player: any, n: number): boolean
+	local last, gate = now.gates[n - 1] or place, now.gates[n]
+	return not shelf.Mount:Near(player, last.x, last.z, Race.FAR)
+		and not shelf.Mount:Near(player, gate.x, gate.z, Race.FAR)
+end
+
 function Race.Tick(shelf: any, place: any, now: any)
 	local anybody = false
 	for player, this in shelf.In(place.id) do
 		local gate = now.gates[this.gate]
 		local took = shelf.Now() - this.at
-		if took > Config.LOST then
+		if shelf.Lost(player) or away(shelf, place, now, player, this.gate) then
 			shelf.Free(player)
 		elseif shelf.Size(player) == gate.size and shelf.Mount:Near(player, gate.x, gate.z, Config.GATE) then
 			if now.gates[this.gate + 1] then
 				this.gate += 1
+				shelf.Did(player)
 				shelf.ShowMine(player)
 				anybody = true
 			else
