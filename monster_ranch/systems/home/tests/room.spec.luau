@@ -123,6 +123,17 @@ return function(t)
 			expect(worlds[2]).toBe(false)
 			expect(home:Yard().open).toBeNil()
 			expect(home:Root(inner)).toBeNil()
+			-- Out through the door and still before it: it stays shut until one has stepped away.
+			c:Advance(1, FRAME)
+			stand(0, 15)
+			stand(0, 17.2)
+			local count = #worlds
+			c:Advance(2, FRAME)
+			expect(#worlds).toBe(count)
+			expect(home:Yard().open).toBeNil()
+			stand(0, 30)
+			table.clear(worlds)
+			worlds[1], worlds[2] = true, false
 			-- It grows while I am in it: out I pop.
 			c:Advance(1, FRAME)
 			stand(0, 15)

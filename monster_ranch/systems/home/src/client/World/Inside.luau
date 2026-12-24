@@ -18,7 +18,7 @@ local Inside = {}
 Inside.__index = Inside
 
 local LOOK = 0.1 -- seconds between two looks at the doors
-local WAIT = 1.2 -- after coming out one is not in again at once
+local WAIT = 0.6 -- after coming out; and that very door opens again only for who has stepped away from it
 local TILT = math.rad(-38)
 local UP = 0.3 -- the floor lies over the grass
 local PAPER: { [string]: number } = { -- the wallpaper of each land
@@ -150,6 +150,7 @@ function Inside:_enter(slot: string, piece: any)
 	yard.player:Free()
 	local frame, shape, size = self:_frame(piece), Rooms.shape(yard.want[slot].recipe), self.size
 	self.frame = frame
+	self.step, self.deep = frame:PointToObjectSpace(yard.me()).Z, false
 	if Mount and Mount.World then
 		local lead = "home" .. (yard.user or 0)
 		Mount:World(Rooms.world(frame, shape, size, Mount:Solids(), function(thing)
@@ -174,10 +175,21 @@ function Inside:_enter(slot: string, piece: any)
 	})
 end
 
+-- The doorstep lies before the room: one is out again when one has been in, or turned round on the step.
+function Inside:_out(me: Vector3): boolean
+	if self.deep then
+		return Rooms.left(self.frame, self.size, me)
+	end
+	local z = self.frame:PointToObjectSpace(me).Z
+	self.deep = z < Stack.ROOMS[self.size + 1][1] / 2
+	return z > self.step + 1.2
+end
+
 function Inside:_leave()
 	if self.here then
 		self.here = false
 		self.shut = self.yard.clock + WAIT
+		self.left = self.slot
 		self.camera:Release(0.5)
 		self.camera = nil
 		local Mount = self.ctx:Get("Mount")
@@ -210,11 +222,7 @@ function Inside:Step(dt: number)
 		veil(self.piece, true) -- its meshes may have arrived only now
 		if self.here then
 			local me = yard.me()
-			if
-				not me
-				or select(2, yard:_tall()) > Rooms.guest(self.size)
-				or Rooms.left(self.frame, self.size, me)
-			then
+			if not me or select(2, yard:_tall()) > Rooms.guest(self.size) or self:_out(me) then
 				self:_leave()
 			end
 		else
@@ -234,7 +242,10 @@ function Inside:Step(dt: number)
 	local me = yard.me()
 	if me and not yard.player.ride then
 		local slot, piece = self:_door(me)
-		if slot then
+		if slot ~= self.left then
+			self.left = nil
+		end
+		if slot and slot ~= self.left then
 			self:_enter(slot, piece)
 		end
 	end
