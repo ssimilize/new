@@ -186,14 +186,15 @@ return {
 		end
 
 		-- ── The thread ──
-		local from = HEAD + BALL + V(0.42, -0.36, 0.16)
+		-- (On her left: on her right shoulder the cat of this set is asleep, and it lay across its nose.)
+		local from = HEAD + BALL + V(-0.42, -0.36, 0.16)
 		local path = {
 			from,
-			from + V(0.2, -0.22, 0.14),
-			from + V(0.26, -0.62, 0.16),
-			from + V(0.18, -1.05, 0.14),
-			from + V(0.28, -1.5, 0.16),
-			from + V(0.2, -1.9, 0.2),
+			from + V(-0.16, -0.22, 0.14),
+			from + V(-0.18, -0.62, 0.17),
+			from + V(-0.08, -1.05, 0.15),
+			from + V(-0.18, -1.5, 0.17),
+			from + V(-0.1, -1.9, 0.2),
 		}
 		local bind = Act.swing(
 			w,
@@ -206,7 +207,7 @@ return {
 			for i = 1, 7 do
 				local a = i * 0.8
 				local r = 0.1 * (1 - i / 11)
-				table.insert(whole, tail + V(r * sin(a) + 0.02 * i, -0.1 + r * cos(a) - 0.0, 0.02))
+				table.insert(whole, tail + V(-r * sin(a) - 0.02 * i, r * cos(a) - 0.1, 0.02))
 			end
 		end
 		w:Put(

@@ -27,7 +27,7 @@ local function start(w: any, hair: any): any
 		shade = Tone.mix(w, OWN, c.hair, 0xD8653C, 0.42),
 		deep = Tone.mix(w, OWN, c.hair, 0xC0502E, 0.56),
 		glint = Tone.glint(w, OWN),
-	}, { tipFrom = 0.62, tipMuch = 0.9 })
+	}, { tipFrom = 0.52, tipMuch = 0.9 })
 end
 
 -- The bow, seen from the middle of the head: the knot, her right loop.
@@ -61,7 +61,7 @@ return {
 				{ 206, -0.84, 0, 0.8 },
 				{ 258, -0.78, 0, 0.8 },
 			},
-			lift = 0.15,
+			lift = 0.08,
 			puff = 0.03,
 			step = 0,
 			fall = 1,
@@ -92,9 +92,9 @@ return {
 				"wave",
 				{ size * 0.72, size * 0.92, size, size * 0.96, size * 0.98, size * 0.86, size * 0.52, 0 },
 				{
-					Mane.on(w, turn, 32, -0.04),
-					Mane.on(w, turn, 12, 0.08),
-					out(1.33, -0.16),
+					Mane.on(w, turn, 32, -0.1),
+					Mane.on(w, turn, 12, -0.03),
+					out(1.28, -0.18),
 					out(1.24, -0.52),
 					out(1.37, low * -0.84),
 					out(one[4], -low),
