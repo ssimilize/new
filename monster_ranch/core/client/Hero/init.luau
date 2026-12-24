@@ -113,6 +113,7 @@ function Hero.New(options: Any): Any
 		_turning = Vector2.zero,
 		_chest = 0,
 		_care = 1,
+		_burn = 1,
 		_time = 0,
 		_serial = 0,
 	}, Hero)
@@ -531,7 +532,16 @@ function Hero:Effect(piece: Any, later: boolean?): Any
 	return one
 end
 
+-- Who lies on the ground has no fire standing over her: her aura burns low until she is up again. (In the flight she lies in
+-- the air, and there the place itself lies.)
+local EMBERS = 0.16
+function Hero:_lies(): boolean
+	local waist = self.CFrames[Figure.INDEX.waist]
+	return waist ~= nil and self._place.UpVector.Y > 0.7 and waist.UpVector.Y < 0.45
+end
+
 function Hero:_live(dt: number)
+	self._burn += ((if self:_lies() then EMBERS else 1) - self._burn) * (1 - math.exp(-dt * 3.5))
 	for one in self._effects do
 		local kit = one.kit
 		if one.state and one.piece.step and (one.on or one.ends > 0) then
@@ -540,7 +550,12 @@ function Hero:_live(dt: number)
 				one.ends -= dt
 				kit.strength *= math.exp(-dt * 12)
 			end
+			local whole = kit.strength
+			if one.piece.slot == "aura" and not self._show then
+				kit.strength = whole * self._burn
+			end
 			one.piece.step(one.state, dt)
+			kit.strength = whole
 			kit:_flush()
 		end
 		if not one.on then

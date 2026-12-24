@@ -18,7 +18,8 @@
 		                                   more up, under the crown
 		back = function(w, hair, look)     crown, sides over the ears, nape, tails, and what holds them
 		line = { front, side, shade }      the hair line over the face and its shade (Cap): the front's
-		cap = { back, lift, cell, ink, bulk, ring = 47 }      the rest of the cap, and how high the ring of light runs
+		cap = { back, lift, cell, ink, bulk, ring = 47 }      the rest of the cap, and how high the ring of light runs.
+		                                   ears = false: it covers them, so they are not made (they would show when it swings)
 	The cap lies closed under both, so there is never a bald spot; the spec puts every front with every back.
 
 	Colours: hair, tip (channel colours of the look). A lock runs from one into the other from `tipFrom` of its way on. All

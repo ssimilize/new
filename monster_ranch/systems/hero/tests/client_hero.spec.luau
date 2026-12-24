@@ -61,6 +61,18 @@ return function(t)
 				end
 			end
 			expect(living <= 150).toBe(true)
+			-- She lies down: her fire burns low, and it is back when she gets up. What others said of its strength stays.
+			c.world:Run(function()
+				hero:Pose("nap")
+			end)
+			run(c, hero, 2.5)
+			expect(hero._burn < 0.3).toBe(true)
+			expect(aura.kit.strength).toBe(1)
+			c.world:Run(function()
+				hero:Pose("stand")
+			end)
+			run(c, hero, 2.5)
+			expect(hero._burn > 0.9).toBe(true)
 			aura:Stop()
 			run(c, hero, 2.5)
 			expect(#hero.Model:GetDescendants()).toBe(before)

@@ -555,6 +555,23 @@ return function(t)
 			end
 		end)
 
+		it("leave out the ears when the hair covers them", function()
+			local function one(ears: boolean?): any
+				local hair = {
+					id = "bob",
+					slot = "hair",
+					cap = { ears = ears },
+					front = function() end,
+					back = function() end,
+				}
+				return Wear.dress({ colours = { skin = SKIN, hair = GOLD }, pieces = { hair } }, nil, true, 128)
+			end
+			local seen, covered = one(nil), one(false)
+			expect(seen.failed).toEqual({})
+			expect(covered.failed).toEqual({})
+			expect(seen.triangles > covered.triangles + 20).toBe(true)
+		end)
+
 		it("take another fabric: two colours stay two, ink stays ink, and none of them is skin", function()
 			local colours = { main = 0xF6F1E4, second = 0x2B3F8C, accent = 0xE8455A }
 			for _, id in Wear.Stuff.IDS do

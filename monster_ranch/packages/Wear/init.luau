@@ -886,7 +886,12 @@ local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: num
 	end
 	Body.make(w, body)
 	w.sheet, w.Cut = nil, Cut
-	Head.make(w, look.head)
+	local head = look.head
+	if halves.back and halves.back.cap and halves.back.cap.ears == false then
+		head = table.clone(head or {})
+		head.ears = false
+	end
+	Head.make(w, head)
 	local hero = w:Finish()
 	hero.failed, hero.lives, hero.spots = failed, lives, w.spots
 	hero.friend = w.friend
