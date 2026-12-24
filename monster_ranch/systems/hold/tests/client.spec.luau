@@ -201,6 +201,45 @@ return function(t)
 		expect(#h:System("Friends"):List(p)).toBe(2)
 	end)
 
+	it("the ribbon of the hands works on a pad", function()
+		local _, _, c, hold =
+			phone({ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 })
+		c:Advance(1)
+		c:Press("ButtonB") -- the first one only takes the ribbon into the hand
+		c:Advance(0.3)
+		expect(hold:Lap() ~= nil).toBe(true)
+		c:Press("ButtonB")
+		expect(until_(c, 5, function()
+			return hold:Lap() == nil
+		end)).toBe(true)
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("let go early it hops down, and the bowl of the album feeds a friend", function()
+		local h, p, c, hold = phone(
+			{ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 },
+			{ berry = 1 }
+		)
+		c:Advance(1)
+		expect(c.kernel:Get("Hud"):Find("wake") ~= nil).toBe(true)
+		c.world:Run(function()
+			hold:Go()
+		end)
+		expect(until_(c, 5, function()
+			return hold:Lap() == nil
+		end)).toBe(true)
+		expect(c.kernel:Get("Hud"):Find("wake")).toBeNil()
+		expect(#h:System("Friends"):List(p)).toBe(1)
+		local ok, got = nil, nil
+		c.world:Run(function()
+			ok, got = hold:Treat("berry", h:System("Friends"):List(p)[1])
+		end)
+		c:Advance(0.5)
+		expect(ok).toBe(true)
+		expect(type(got.love)).toBe("boolean")
+		expect(c:Problems()).toEqual({})
+	end)
+
 	it("nobody has to: it hops down by itself, and the server ends what never ends", function()
 		local h, p, c, hold =
 			phone({ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 })

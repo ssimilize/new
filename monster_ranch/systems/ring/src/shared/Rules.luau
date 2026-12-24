@@ -30,6 +30,7 @@
 ]]
 
 local Big = require(game:GetService("ReplicatedStorage").Content.Big)
+local Laws = require(script.Parent.Laws)
 local Tricks = require(script.Parent.Tricks)
 
 local band, lshift = bit32.band, bit32.lshift
@@ -65,9 +66,22 @@ export type Side = {
 	spill: boolean, -- a comet had a star left over: it falls on the next one that comes in
 	kept: boolean, -- its last star never falls: the very first fight
 	load: number, -- beats until a power of this team is ready
+	-- Under a law (Laws.luau):
+	full: number, -- ... and how many it would be without
+	iced: boolean, -- it was hit and has to stay what it is
+	glass: boolean, -- its echo is the one of the prism: only what it beats
+	plain: number?, -- its largest body without the light of the law
 }
+
 -- owner = whose fight it is: when hers are all out it is over, whoever of her helpers still stands
-export type Fight = { sides: { [string]: Side }, foe: Side, beat: number, over: string?, owner: string? }
+export type Fight = {
+	sides: { [string]: Side },
+	foe: Side,
+	beat: number,
+	over: string?,
+	owner: string?,
+	law: Laws.Law?,
+}
 export type Answer = {
 	body: number,
 	off: number,
@@ -121,11 +135,26 @@ function Rules.side(team: { any }, options: any?): Side
 		spill = false,
 		kept = o.kept == true,
 		load = o.load or Rules.CHARGE,
+		full = o.load or Rules.CHARGE,
+		iced = false,
+		glass = false,
+		plain = nil,
 	}
 end
 
-function Rules.fight(sides: { [string]: Side }, foe: Side): Fight
-	return { sides = sides, foe = foe, beat = 0, over = nil }
+-- Whoever comes into a fight comes under its law.
+function Rules.under(side: Side, law: Laws.Law?)
+	if law and law.load then
+		side.load = min(side.load, law.load)
+	end
+end
+
+function Rules.fight(sides: { [string]: Side }, foe: Side, law: Laws.Law?): Fight
+	for _, side in sides do
+		Rules.under(side, law)
+	end
+	Rules.under(foe, law)
+	return { sides = sides, foe = foe, beat = 0, over = nil, law = law }
 end
 
 local function trait(monster: Monster): Tricks.Trait
@@ -270,6 +299,25 @@ function Rules.left(side: Side): number
 	return n
 end
 
+-- Is this one behind? What everybody can see: fewer who can still play, then more stars round the head. A wild one never is: its
+-- lights have flown away, and none comes back.
+function Rules.behind(fight: Fight, id: string): boolean
+	local me = if id == "foe" then fight.foe else fight.sides[id]
+	local it = fight.foe
+	if id == "foe" then
+		it = fight.sides[fight.owner or ""] or select(2, next(fight.sides))
+	end
+	if not me or not it or me.shrinks then
+		return false
+	end
+	local mine, its = Rules.left(me), Rules.left(it)
+	if mine ~= its and not it.shrinks then
+		return mine < its
+	end
+	local a, b = me.team[Rules.next(me)], it.team[Rules.next(it)]
+	return a ~= nil and b ~= nil and a.stars > b.stars
+end
+
 -- ─── One beat ───────────────────────────────────────────────────────────────────────
 
 type Role = {
@@ -286,16 +334,34 @@ type Role = {
 	shows: string?, -- its stuff has just done what it does
 	slid: boolean?, -- its power has slid off
 	sprung: number?, -- its echo has hit: the body of the echo
+	soon: boolean?, -- without the law its power would not have been ready
 }
 
 local NONE: Tricks.Trick = {}
+local NO_LAW: Laws.Law = { coat = "" }
+
+-- An echo hits whoever steps into it with the same body or one that it beats; the one of the prism only what it beats.
+local function echoes(side: Side, body: number): boolean
+	return side.trap >= 0 and Rules.clash(side.trap, body) >= (if side.glass then 1 else 0)
+end
+
+-- Under a prism the body she has just been stays beside her. An echo that her power has left there goes first.
+local function glass(one: Role, gone: boolean)
+	local side = one.side
+	if side.glass or side.trap < 0 then
+		side.trap = if gone then -1 else one.body
+		side.glass = not gone
+	end
+end
 
 local function role(side: Side, answer: Answer): Role
 	local index = answer.monster or Rules.next(side)
 	local monster = side.team[index]
-	local trick = nil
+	local trick, soon = nil, false
 	if answer.use then
 		trick = power(monster)
+		soon = monster.charge < side.full
+
 		monster.uses -= 1
 		monster.charge = 0
 	end
@@ -309,6 +375,7 @@ local function role(side: Side, answer: Answer): Role
 		pull = answer.pull,
 		trick = trick,
 		trait = trait(monster),
+		soon = soon,
 	}
 end
 
@@ -368,6 +435,8 @@ end
 function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 	assert(not fight.over, "this fight is over")
 	fight.beat += 1
+	local law: Laws.Law = fight.law or NO_LAW
+	local iced = fight.foe.iced
 	local foe = role(fight.foe, answers.foe)
 	local ids, us = {}, {} :: { [string]: Role }
 	for id, side in fight.sides do
@@ -430,7 +499,8 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			side.spill = false
 			one.monster.stars = min(side.need - 1, one.monster.stars + 1)
 		end
-		side.mask, side.see, side.stuck = ALL, false, 0
+		side.mask, side.see, side.stuck, side.iced = ALL, false, 0, false
+
 		side.small = max(0, side.small - 1)
 		if one.trick and one.trick.heals and one.monster.stars > 0 and one.monster.stars < side.need then
 			one.monster.stars -= 1
@@ -460,13 +530,24 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		local spared = n == 0
 		-- An echo in the ring hits whoever has stepped into it with the same body or one it beats.
 		local gain, got = 0, 0
-		if me.side.trap >= 0 and Rules.clash(me.side.trap, foe.body) >= 0 and not its.shield then
+		if echoes(me.side, foe.body) and not its.shield then
 			gain += star(foe.side, foe.monster, 1)
 			sprung[me.side], me.sprung = true, me.side.trap
 		end
-		if foe.side.trap >= 0 and Rules.clash(foe.side.trap, me.body) >= 0 and not mine.shield then
+		if echoes(foe.side, me.body) and not mine.shield then
 			got += star(me.side, me.monster, 1)
 			sprung[foe.side], foe.sprung = true, foe.side.trap
+		end
+		local both = law.both and pair.tie
+		if both then
+			n = if downTrick.shield then 0 else max(n, 1)
+			if not upTrick.shield then -- the one who was nearer the beat gets one as well
+				if up == foe then
+					gain += star(foe.side, foe.monster, 1)
+				else
+					got += star(up.side, up.monster, 1)
+				end
+			end
 		end
 		if n > 0 then
 			local room = down.side.need - down.monster.stars
@@ -491,6 +572,9 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 				up.trait.won(up.side, down.side, up.body, down.body)
 			end
 		end
+		if law.keeps and n > 0 then
+			down.side.mask, down.side.stuck, down.side.iced = lshift(1, down.body), 2, true
+		end
 		if me.body == foe.body then
 			-- The same size: they bounce apart, and everything is open again.
 			for _, one in { me, foe } do
@@ -503,14 +587,24 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			body = me.body,
 			won = pair.won,
 			tie = pair.tie,
-			even = pair.even or nil,
+			even = pair.even or both or nil,
+
 			spared = spared,
 			power = me.name,
 			gain = gain,
 			got = got,
 			stars = 0,
+			-- The law was good for her: her power came early, a tie or her body of glass has hit, or it stood there in ice.
+			law = (
+				me.soon
+				or gain > 0 and (both or iced or law.hidden or me.sprung and me.side.glass)
+				or false
+			)
+					and true
+				or nil,
 		}
 	end
+
 	for _, pair in pairs_ do
 		local me: Role = pair.me
 		if pair.mine.after then
@@ -529,7 +623,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 	for _, pair in pairs_ do
 		for one, trick in { [pair.me] = pair.mine, [foe] = pair.its } do
 			if trick.trap then
-				one.side.trap = one.body
+				one.side.trap, one.side.glass = one.body, false
 			elseif sprung[one.side] then
 				one.side.trap = -1
 			end
@@ -612,6 +706,13 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		end
 	end
 
+	if law.glass then
+		glass(foe, result.shaken > 0 or result.rests.foe ~= nil)
+		for _, id in ids do
+			glass(us[id], result.rests[id] ~= nil)
+		end
+	end
+
 	local standing = 0
 	for _, side in fight.sides do
 		standing += Rules.left(side)
@@ -639,6 +740,10 @@ end
 -- With powers a tie is not only two of the same size: so it is played, on a copy.
 function Rules.nose(fight: Fight, answers: { [string]: Answer }): { string }
 	local list = {}
+	if fight.law and fight.law.both then
+		return list -- it counts for both: nothing to ask
+	end
+
 	for id, one in Rules.step(copy(fight), copy(answers)).sides do
 		if one.tie then
 			table.insert(list, id)

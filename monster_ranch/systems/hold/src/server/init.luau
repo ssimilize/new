@@ -29,7 +29,7 @@ local TRUST = require(ReplicatedStorage.Systems.Friends.Config).HEARTS
 local Hold = {
 	Name = "Hold",
 	Dependencies = { "Big", "Friends", "Mount", "Bag" },
-	OptionalDependencies = { "Wild", "Ring" },
+	OptionalDependencies = { "Clouds", "Land", "Ring", "Wild" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -206,6 +206,22 @@ local function comfort(player: any, foe: any)
 	ctx.Net:Fire(player, "Comfort", { key = foe.key or false, line = foe.line, hearts = hearts, need = need })
 end
 
+-- Is this its favourite? Under a sky of candy every treat is (NUMBERS.md 21.2). look: she has not given it yet.
+local function likes(player: any, line: string, food: string, look: boolean?): boolean
+	if Config.favourite(line) == food then
+		return true
+	end
+	local Land, at = ctx:GetSystem("Land"), Mount:Where(player)
+	if not Land or not at or Land:WeatherAt(at.x, at.z) ~= "candy" then
+		return false
+	end
+	local Clouds = ctx:GetSystem("Clouds")
+	if Clouds and not look then
+		Clouds:Use(player, "candy")
+	end
+	return true
+end
+
 function Hold.Init(context)
 	ctx = context
 	Big, Friends = ctx:GetSystem("Big"), ctx:GetSystem("Friends")
@@ -245,6 +261,8 @@ function Hold.Init(context)
 			end
 			trust(player, now, 1)
 			give(player, now)
+		elseif not now.done and now.first and not now.own then
+			Bag:Add(player, "star", "all", Config.EARLY, "hold") -- she has let it go early: no hard feelings (HANDS.md 4)
 		end
 		return answer(player, now, true, args.back)
 	end)
@@ -256,21 +274,22 @@ function Hold.Init(context)
 			if not friend or not Bag:Take(player, "treat", args.food, 1, "snack") then
 				ctx:Fail("Your basket has none of these.")
 			end
-			local love = Config.favourite(friend.line) == args.food
+			local love = likes(player, friend.line, args.food)
 			if love then
 				Friends:Remember(player, "snack", id)
 			end
 			return { love = love }
 		end
 		local now = mine(player)
-		local love = Config.favourite(now.line) == args.food
-		if not now.done or now.fed or not love then
+		if not now.done or now.fed or not likes(player, now.line, args.food, true) then
 			ctx:Fail("It shakes its head.") -- and she keeps it
 		elseif not Bag:Take(player, "treat", args.food, 1, "treat") then
 			ctx:Fail("Your basket has none of these.")
 		end
 		now.fed = true
+		likes(player, now.line, args.food)
 		trust(player, now, 1)
+
 		local said = answer(player, now, idle(player, now), false)
 		said.love = true
 		return said

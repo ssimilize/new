@@ -14,7 +14,8 @@
 	                             trick = it has the habit of its stuff: whoever knows it may be reminded },
 
 	                     sides = { [u<id>] = { user, key, line, stuff, coat, body, stars, charge, may, can, answered, act, stands, team = { row } } } } }
-	          	          owner = "u<id>": whose fight it is; help = she holds up the paw: not only friends of Roblox may walk in
+	          	          	          law = coat | false: the weather whose law counts in it (Laws), from the bow to the end
+	          owner = "u<id>": whose fight it is; help = she holds up the paw: not only friends of Roblox may walk in
 	          at = the foe changes, ends = the clash, foe.turn = the beat its body is for; foe.glows, use: its trick comes
 	          next beat, in this one; foe.yawns: a dreamer, it is about to be a kitten. A hidden choice is in none of them.
 	          stay = what she is if she says nothing. stands = who of hers stands there (0 = nobody), act = who answers. may = the bodies she may take now, can = those her power goes with (0: not now), both as sets: bit 0 kitten to bit 3 hill
@@ -44,13 +45,15 @@ local Memories = require(ReplicatedStorage.Content.Memories)
 local Bout = require(script.Bout)
 local Brains = require(ReplicatedStorage.Systems.Ring.Brains)
 local Config = require(ReplicatedStorage.Systems.Ring.Config)
+local Laws = require(ReplicatedStorage.Systems.Ring.Laws)
 local Rules = require(ReplicatedStorage.Systems.Ring.Rules)
+
 local TableUtil = require(ReplicatedStorage.Packages.TableUtil)
 
 local Ring = {
 	Name = "Ring",
 	Dependencies = { "Big", "Mount", "Friends", "Wild" },
-	OptionalDependencies = { "Bag", "Dew", "Folk", "Hud" },
+	OptionalDependencies = { "Bag", "Clouds", "Dew", "Folk", "Hud", "Land" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -59,7 +62,7 @@ local Ring = {
 	},
 }
 
-local ctx, Big, Mount, Friends, Wild, Bag, Dew
+local ctx, Big, Mount, Friends, Wild, Bag, Dew, Clouds
 
 local fights: { [string]: any } = {} -- [id] = { bout, foe, x, z, people = { [uid] = { player, ids, keys, shown } }, first }
 local inside: { [any]: any } = {} -- [player] = fight
@@ -336,6 +339,27 @@ function hooks.most(bout, uid: string): number?
 	return most(person.player, if index > 0 then person.team[index].key else nil)
 end
 
+-- What the law lends for a beat. Outside of a cup it lies in her hands like every light.
+function hooks.light(bout, uid: string, side: any, n: number)
+	local fight = fights[bout.id]
+	local person = fight.people[uid]
+	if fight.cup or not person then
+		if not side.shrinks then
+			side.plain = side.plain or side.most
+			side.most = BigRules.sizeOf(BigRules.cost(side.plain) + n)
+		end
+	elseif n ~= (person.lent or 0) then
+		Big:Shine(person.player, n, "ring")
+		person.lent = n
+	end
+	if person and not fight.cup then
+		local index = bout.members[uid].side.act
+		local key = if index > 0 then person.team[index].key else nil
+		side.plain =
+			BigRules.sizeOf(Big:Free(person.player) - n + (if key then BigRules.cost(Big:Size(key)) else 0))
+	end
+end
+
 -- She becomes this. In a cup nobody's lights move, and nobody hears of it.
 function hooks.size(bout, uid: string, index: number, size: number): (boolean, string?)
 	local fight = fights[bout.id]
@@ -470,6 +494,13 @@ function hooks.beat(bout, result, answers)
 		local id = person.team[answers[uid].monster].id
 		one.id = id
 		one.monster = answers[uid].monster
+		local side = bout.members[uid].side
+		if one.law or one.gain > 0 and side.plain and one.body > side.plain then
+			one.law = true
+			if Clouds and not fight.cup then
+				Clouds:Use(person.player, fight.law.coat)
+			end
+		end
 		if one.won > 0 and one.body == 0 and result.foe >= 2 then
 			remember(person.player, "giant", id)
 		end
@@ -571,6 +602,9 @@ local function out(fight: any, uid: string)
 	local person = fight.people[uid]
 	fight.people[uid] = nil
 	inside[person.player] = nil
+	if (person.lent or 0) > 0 then
+		Big:Shine(person.player, 0, "ring")
+	end
 	if not fight.cup then
 		for index = 2, #person.team do -- whoever has hopped in walks beside her again, as a kitten; its lights are hers
 			if person.hopped[index] and Big:Size(person.team[index].key) > 0 then
@@ -683,7 +717,17 @@ end
 
 -- ─── Beginning ───────────────────────────────────────────────────────────────────────
 
--- The fight and its row in the state. how = { held = a wild one stands still for it, first = the player, hidden, user = "u<id>" }
+-- The weather that stands over a ring when they bow, if it has a law. A cup names its turned rule (CALENDAR.md 3) by number, and then
+-- the sky has no say.
+local function lawOf(at: any, turned: number?): any
+	if turned then
+		return Laws.ByCup[turned]
+	end
+	local Land = ctx:GetSystem("Land")
+	return Land and Laws.ByCoat[Land:WeatherAt(at.x, at.z)]
+end
+
+-- The fight and its row in the state. how = { law = a row of Laws, { held = a wild one stands still for it, first = the player, hidden, user = "u<id>" }
 local function open(foe: any, side: any, at: any, how: any): string
 	local shown = {}
 	for index, one in foe.team or { foe } do
@@ -718,15 +762,19 @@ local function open(foe: any, side: any, at: any, how: any): string
 		trick = trick,
 
 		cup = foe.cup,
+		law = how.law,
 		list = foe.team or { foe },
+
 		x = at.x,
 		z = at.z,
 		people = {},
 		bout = Bout.new(hooks, {
 			id = id,
 			kind = foe.kind,
+			law = how.law,
 			hidden = how.hidden,
 			patient = how.patient or how.endless,
+
 			endless = how.endless,
 			seed = ctx.Rng:Int(1, 1e9),
 			foe = {
@@ -755,8 +803,10 @@ local function open(foe: any, side: any, at: any, how: any): string
 		at = 0,
 		ends = 0,
 		over = false,
-		hidden = how.hidden == true,
+		hidden = fight.bout.hidden,
+		law = how.law and how.law.coat or false,
 		patient = how.patient == true or how.endless == true,
+
 		endless = how.endless == true,
 		owner = false,
 		help = false,
@@ -830,7 +880,9 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 		shrinks = shy,
 	})
 	local id = open(foe, side, at, {
+		law = if foe.brain then nil else lawOf(at, foe.law), -- none in a fight of the story
 		held = wild,
+
 		hidden = foe.kind == "champion",
 		patient = shy and #players == 1 and ctx:Section(players[1]).fights < Config.FIRST,
 		endless = first,
@@ -858,7 +910,7 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 end
 
 -- Two friends, or two in a cup: both choose hidden, both have the same lights, nobody's Big moves.
-function Ring:Duel(a: any, b: any, cup: number): (string?, string?)
+function Ring:Duel(a: any, b: any, cup: number, turned: number?): (string?, string?)
 	if a == b or inside[a] or inside[b] then
 		return nil, "Not just now."
 	end
@@ -873,8 +925,10 @@ function Ring:Duel(a: any, b: any, cup: number): (string?, string?)
 	local given = { list = list, side = cupSide(list, cup) }
 	local uid = uidOf(b)
 	local lead = list[1]
+	local at = { x = (from.x + to.x) / 2, z = (from.z + to.z) / 2 }
 	local id = open({
 		kind = "friend",
+
 		line = lead.line,
 		stuff = lead.stuff,
 		coat = lead.coat,
@@ -882,7 +936,8 @@ function Ring:Duel(a: any, b: any, cup: number): (string?, string?)
 		name = b.DisplayName,
 		user = b.UserId,
 		cup = cup,
-	}, given.side, { x = (from.x + to.x) / 2, z = (from.z + to.z) / 2 }, { hidden = true, user = uid })
+	}, given.side, at, { hidden = true, user = uid, law = lawOf(at, turned) })
+
 	local fight = fights[id]
 	local ok, why = enter(fight, a, false)
 	if ok then
@@ -945,7 +1000,7 @@ function Ring.Init(context)
 	ctx = context
 	Big, Mount, Friends, Wild =
 		ctx:GetSystem("Big"), ctx:GetSystem("Mount"), ctx:GetSystem("Friends"), ctx:GetSystem("Wild")
-	Bag, Dew = ctx:GetSystem("Bag"), ctx:GetSystem("Dew")
+	Bag, Dew, Clouds = ctx:GetSystem("Bag"), ctx:GetSystem("Dew"), ctx:GetSystem("Clouds")
 
 	ctx:Global().fights = {}
 

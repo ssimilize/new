@@ -2,7 +2,7 @@
 	Bout: one fight on its clock. It asks, waits, closes, lets Rules play the beat and tells what came of it. It knows nothing
 	of players, lights or lands: `hooks` do (server/init.luau).
 
-		local bout = Bout.new(hooks, { id, kind, hidden = boolean, patient = boolean, foe = { side, brain, lag, more, ... } })
+				local bout = Bout.new(hooks, { id, kind, law = row of Laws?, hidden = boolean, patient = boolean, foe = { side, brain, lag, more, ... } })
 		bout:Add(uid, side, body)                in from the next change on        bout:Begin()
 		bout:Answer(uid, beat, size, off)        bout:Use(uid, beat)        bout:Name(uid, beat, index)        each -> ok, why
 	    the last word before the clash counts, for what and for when; Use and Name a second time take it back
@@ -10,7 +10,8 @@
 
 	hooks   now() -> seconds       after(seconds, fn)       most(bout, uid) -> the largest size her lights allow now
 	        size(bout, uid, index, size) -> ok, why         she becomes this: said to `big`, or refused
-	        changed(bout)          the row in the state is old
+	        	        light(bout, uid | "foe", side, n)      under a golden sky: so many lights more in this beat
+	        changed(bout)           the row in the state is old
 	        beat(bout, result)     a clash is decided; it is seen at bout.ends
 	        over(bout, won)        won = the side of `sides` has won; nil = it was stopped, or bout.draw: both laugh
 	        silent(bout, uid)      she has not answered for some beats
@@ -41,7 +42,7 @@ function Bout.new(hooks, options)
 		hooks = hooks,
 		id = options.id,
 		kind = options.kind,
-		hidden = options.hidden == true,
+		hidden = options.hidden == true or options.law ~= nil and options.law.hidden == true,
 		foe = foe.side,
 		foeUser = foe.user, -- a person sits there, not a brain
 		brain = foe.brain or "even",
@@ -63,7 +64,8 @@ function Bout.new(hooks, options)
 		lag = foe.lag or Config.LAG[1],
 		early = foe.early or 0, -- it shows its new body so many seconds earlier
 		rng = Rng.new(options.seed or 1),
-		rules = Rules.fight({}, foe.side),
+		rules = Rules.fight({}, foe.side, options.law),
+
 		members = {}, -- [uid] = { uid, side, from = first beat she is asked in, go = her answer, use, named, silent,
 		--                    beats she was asked in, those she tapped in, those she won }
 		phase = "new", -- new, open, over
@@ -101,6 +103,8 @@ function Bout:Add(uid: string, side, body: number?)
 			self.patient = false
 		end
 		self.rules.sides[uid] = side
+		Rules.under(side, self.rules.law)
+
 		self.rules.owner = self.rules.owner or uid
 	end
 	self.members[uid] = member
@@ -129,6 +133,20 @@ function Bout:Begin()
 	self:_open(0)
 end
 
+-- A golden sky: whoever is behind has a light more in this beat.
+function Bout:_light()
+	local n = self.rules.law and self.rules.law.light
+	if not n then
+		return
+	elseif not self.foeUser then
+		self.hooks.light(self, "foe", self.foe, if Rules.behind(self.rules, "foe") then n else 0)
+	end
+	for uid, member in self.members do
+		local behind = Rules.behind(self.rules, if uid == self.foeUser then "foe" else uid)
+		self.hooks.light(self, uid, member.side, if behind then n else 0)
+	end
+end
+
 -- The next beat. show = seconds that belong to what the last one has done.
 function Bout:_open(show: number)
 	self.token += 1
@@ -136,6 +154,7 @@ function Bout:_open(show: number)
 	self.turned = false
 	local from = self.ends + show
 	self.from = self.ends
+	self:_light()
 	local largest = self.foe.most
 	for uid, member in self.members do
 		member.go, member.use, member.named, member.told, member.locked = nil, nil, nil, nil, nil

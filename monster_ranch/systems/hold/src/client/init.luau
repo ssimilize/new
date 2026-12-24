@@ -6,8 +6,12 @@
 
 	API
 	  Hold:Now() -> row | nil         what sits in my hands (session.now)
-	  Hold:Lap() -> Lap | nil         what one sees of it
-	Pad: A holds, the left stick moves the hand. Keys: Space holds, the arrows move it. Choosing: left and right as everywhere.
+	  	  Hold:Lap() -> Lap | nil         what one sees of it
+	  Hold:Go()                       the ribbon: it hops off early, no hard feelings
+	  Hold:Treat(food, id) -> ok, { love } | why      a snack for a friend of mine (the bowl in the album)
+	Pad: A holds, the left stick moves the hand, B is the ribbon. Keys: Space holds, the arrows move it, Backspace is the ribbon.
+	Choosing: left and right as everywhere.
+
 ]]
 
 local GuiService = game:GetService("GuiService")
@@ -40,6 +44,7 @@ local finger = { down = false, x = 0, y = 0 }
 local stick = { x = 0, y = 0, on = false } -- from a pad or keys, on its body
 local over: number? = nil -- seconds until the picture closes
 local leaving: any = nil -- the room of the last picture, while the plants hop home
+local door: (() -> ())? = nil -- the ribbon goes
 local soon = false -- the hands are made while the fight goes on
 local asked = false -- an answer of the server is on its way
 
@@ -49,6 +54,10 @@ end
 
 function Hold:Lap(): any
 	return lap
+end
+
+function Hold:Treat(food: string, id: string): (boolean, any)
+	return ctx.Net:Request("Treat", { food = food, id = id })
 end
 
 -- ─── The finger ──────────────────────────────────────────────────────────────────────
@@ -184,9 +193,14 @@ local function close(joined: any)
 	lap, choice, now, over, held, asked = nil, nil, nil, nil, nil, false
 	finger.down, stick.on = false, false
 	local Hud, Mount = ctx:Get("Hud"), ctx:Get("Mount")
+	if door then
+		door()
+		door = nil
+	end
 	if Hud then
 		Hud:Quiet("hold", false)
 	end
+
 	if Mount then
 		if Mount.Veil then
 			Mount:Veil("hold", nil)
@@ -245,11 +259,35 @@ local function request(action: string, args: any, back: boolean, fn: ((any) -> (
 	end)
 end
 
+-- Under a sky of candy every treat is its favourite: then the one she has most of.
+local function sweet(): boolean
+	local Land, mine = ctx:Get("Land"), ctx.Player.Character
+	if not Land or not Land.WeatherAt or not mine then
+		return false
+	end
+	local at = mine:GetPivot().Position
+	return Land:WeatherAt(at.X, at.Z) == "candy"
+end
+
 local function treat(): string?
 	local food = Config.favourite(now.line)
-	local basket = ctx.Store:Get("profile.Bag.treat")
+	local basket = ctx.Store:Get("profile.Bag.treat") or {}
 	local left = (ctx.Store:Get("session.Hold.now") or now).left
-	return if now.first and not now.fed and left > 0 and basket and (basket[food] or 0) > 0 then food else nil
+	if not now.first or now.fed or left <= 0 then
+		return nil
+	elseif (basket[food] or 0) > 0 then
+		return food
+	end
+	local best: string? = nil
+	if sweet() then
+		for id, n in basket do
+			local most = if best then basket[best] else 0
+			if n > most or n == most and best and id < best then
+				best = id
+			end
+		end
+	end
+	return best
 end
 
 local function ask()
@@ -279,6 +317,13 @@ local function full()
 	end)
 end
 
+-- Before its game is over: it hops down and waves. The first friend of all has no ribbon: he stays.
+function Hold:Go()
+	if lap and not over and not now.own then
+		request("Give", { back = false }, false)
+	end
+end
+
 local function begin(row: any)
 	now = table.clone(row)
 	local where = place()
@@ -286,7 +331,13 @@ local function begin(row: any)
 	local Hud, Mount = ctx:Get("Hud"), ctx:Get("Mount")
 	if Hud then
 		Hud:Quiet("hold", true)
+		door = if now.own
+			then nil
+			else Hud:Door(function()
+				Hold:Go()
+			end)
 	end
+
 	if Mount then
 		Mount:Take("hold")
 	end

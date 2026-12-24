@@ -32,6 +32,8 @@ local Config = {
 	MOST = 45, -- seconds: then it hops down by itself
 	RIGHT = 50, -- percent: held right
 	HEARTS = 3, -- so many one meeting can give
+	EARLY = 10, -- stars when she lets it hop off before it is content: half of what a treat brings
+
 	COMFORT = 3, -- so many real defeats by one family on one day are worth a heart, once a week
 }
 

@@ -26,6 +26,8 @@ return function(t)
 			shoved = {},
 			count = 0,
 			strangers = options.strangers == true, -- nobody is a friend of anybody
+			weather = options.weather, -- the sky, if there is one
+			used = {}, -- { player, coat }: a law was good for her
 		}, Meadow)
 
 		local stubs = {
@@ -112,6 +114,19 @@ return function(t)
 			}
 		end
 		stubs.Folk = options.folk
+		if options.weather then
+			stubs.Land = {
+				WeatherAt = function()
+					return self.weather
+				end,
+			}
+			stubs.Clouds = {
+				Use = function(_, player, coat)
+					table.insert(self.used, { player = player, coat = coat })
+				end,
+			}
+		end
+
 		self.h = t.TestKernel.new({ systems = options.systems or { "big", "ring" }, stubs = stubs })
 		self.Ring = self.h:System("Ring")
 		local big = self.h:System("Big")

@@ -14,6 +14,11 @@ return {
 		["This fight is over."] = "Este combate ha terminado.",
 		["Too late."] = "Demasiado tarde.",
 		["Wait until you are called."] = "Espera a que te llamen.",
+		-- content/Skies: the laws that are mine
+		["Whoever is behind gets a light"] = "Quien va perdiendo recibe una luz",
+		["Every treat is a favorite one"] = "Cada golosina es la favorita",
+		["Your last size fights along"] = "Tu última talla lucha contigo",
+
 		["You need a monster for that."] = "Necesitas un monstruo para eso.",
 
 		["Your friend has gone."] = "Tu amigo se ha ido.",
@@ -32,6 +37,10 @@ return {
 		["This fight is over."] = "Esta luta acabou.",
 		["Too late."] = "Tarde demais.",
 		["Wait until you are called."] = "Espere até ser chamado.",
+		["Whoever is behind gets a light"] = "Quem está perdendo ganha uma luz",
+		["Every treat is a favorite one"] = "Todo petisco é o favorito",
+		["Your last size fights along"] = "Seu último tamanho luta com você",
+
 		["You need a monster for that."] = "Você precisa de um monstro para isso.",
 
 		["Your friend has gone."] = "Seu amigo foi embora.",

@@ -4,12 +4,15 @@ return function(t)
 	local Config = t.Shared("Hold", "Config")
 
 	-- Friends, Big and Bag are real; the wild ones and the ride are small tables.
-	local function world()
-		local w = { busy = {}, wild = {}, held = {}, gone = {}, log = {} }
+	local function world(sky: string?)
+		local w = { busy = {}, wild = {}, held = {}, gone = {}, log = {}, used = {} }
 		w.h = t.TestKernel.new({
 			systems = { "big", "bag", "friends", "hold" },
 			stubs = {
 				Mount = {
+					Where = function()
+						return { x = 0, z = 0 }
+					end,
 					Take = function(_, player, why)
 						if w.busy[player] then
 							return false
@@ -35,6 +38,19 @@ return function(t)
 					end,
 					Remove = function(_, key, why)
 						w.gone[key], w.wild[key], w.held[key] = why, nil, nil
+					end,
+				},
+				Land = {
+					WeatherAt = function()
+						return sky or "clear"
+					end,
+					Hour = function()
+						return 12
+					end,
+				},
+				Clouds = {
+					Use = function(_, _, coat)
+						table.insert(w.used, coat)
 					end,
 				},
 			},
@@ -151,6 +167,25 @@ return function(t)
 			expect((w.Friends:Trust(p, "budling", 0))).toBe(1)
 		end)
 
+		it("let go early it hops off: no heart, a few stars, and only the first time that day", function()
+			local w = world()
+			local p = w.h:Join()
+			local function stars()
+				return w.Bag:Count(p, "star", "all")
+			end
+			local had = stars()
+			win(w, { p }, "w_1", { line = "budling", size = 2 })
+			local said = w.h:Call(p, "Hold.Give", { back = false })
+			expect(said.over).toBe(true)
+			expect(said.hearts).toBe(0)
+			expect(now(w, p)).toBe(false)
+			expect(stars() - had).toBe(Config.EARLY)
+			w.h:Advance(2)
+			win(w, { p }, "w_1", { line = "budling", size = 2 }, false)
+			w.h:Call(p, "Hold.Give", { back = false })
+			expect(stars() - had).toBe(Config.EARLY)
+		end)
+
 		it("every pop it loved is a heart, and three are the most one meeting gives", function()
 			for _, case in
 				{
@@ -248,6 +283,27 @@ return function(t)
 			expect(said.hearts).toBe(need)
 			expect(friends(w, p, "inklet")).toBe(1)
 		end)
+
+		it(
+			"under a sky of candy every treat is its favourite, and the page of the book hears of it",
+			function()
+				local w = world("candy")
+				local p = w.h:Join()
+				local need = lacks(w, p, "inklet", 3)
+				w.Bag:Add(p, "treat", "cheese", 2, "test")
+				win(w, { p }, "w_1", { line = "inklet", size = 1 })
+				w.h:Advance(5)
+				w.h:Reject(p, "Hold.Treat", { food = "cheese" }) -- first it wants to be held, all the same
+				w.h:Advance(2)
+				w.h:Call(p, "Hold.Done", { share = 80 })
+				w.h:Advance(2)
+				expect(#w.used).toBe(0)
+				expect(w.h:Call(p, "Hold.Treat", { food = "cheese" }).love).toBe(true)
+				expect(w.Bag:Count(p, "treat", "cheese")).toBe(1)
+				expect(w.used).toEqual({ "candy" })
+				expect(need > 0).toBe(true)
+			end
+		)
 
 		it("nobody is held when the ranch is full, and she is told so", function()
 			local w = world()

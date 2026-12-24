@@ -125,6 +125,43 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it("under a sky of shadow the wild one hides it as well, until both change on the beat", function()
+		local m = Meadow.new({ systems = { "big", "ring" }, weather = "shadow" })
+		local p = m:Join(nil, 12)
+		local c, ring = phone(m, p)
+		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ size = 2 }) })
+		c:Advance(0.2)
+		local show = ring:Show()
+		expect(show.row.law).toBe("shadow")
+		local seen = 0
+		for _ = 1, 3 do
+			local beat, before = show.beat, show.its
+			for size = 0, 3 do
+				if show:May(size) then
+					taps(c, size)
+					break
+				end
+			end
+			expect(until_(c, 6, function()
+				m:Shoves()
+				if
+					show.beat == beat
+					and not (show.clashes[beat] or show.noses[beat])
+					and show.its ~= before
+				then
+					error("it has shown what it becomes")
+				end
+				return show.beat > beat or show.over ~= nil
+			end)).toBe(true)
+			seen += if show.clashes[beat] then 1 else 0
+			if show.over then
+				break
+			end
+		end
+		expect(seen > 1).toBe(true)
+		expect(c:Problems()).toEqual({})
+	end)
+
 	it("a tap that comes too late on a slow line: I see what has really fought", function()
 		local m = Meadow.new({ systems = { "big", "ring" } })
 		local p = m:Join(nil, 12)
@@ -237,8 +274,9 @@ return function(t)
 		c:Advance(0.3)
 		expect(show.mine).toBe(0) -- she hops in as a kitten, and that is the answer
 		expect(m:Row(p).sides["u" .. p.UserId].line).toBe("inklet")
-		bench() -- she who stood there
+		c:Press("Z") -- she who stood there, by her key
 		expect(me.fighter.line).toBe("staticat")
+
 		expect(show:May(1)).toBe(true)
 		c:Advance(0.3)
 		expect(show.answer).toBe(nil)

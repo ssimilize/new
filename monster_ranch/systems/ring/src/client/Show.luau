@@ -123,6 +123,9 @@ function Show.new(ctx, uid: string, row)
 	self.lens:Go(self.mine, self.its, true)
 	stand:Clear(Places.deep(math.max(self.mine, self.its, row.foe.max)))
 	ctx.Stage.Sound:Play("ring.bow", { body = self.its, stuff = row.foe.stuff, line = row.foe.line })
+	if row.law and row.beat <= 1 then
+		ctx.Stage.Sound:Play("law." .. row.law) -- the sky over them has a say in this one: its bar, before the first beat
+	end
 	return self
 end
 

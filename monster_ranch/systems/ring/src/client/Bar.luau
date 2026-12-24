@@ -6,14 +6,35 @@
 		bar.live = { line, size, free, states = { 4 }, hint }        Live, for the ladder of `big`
 ]]
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local UserInputService = game:GetService("UserInputService")
+
 local BigRows = require(ReplicatedStorage.Content.Big)
 local Live = require(ReplicatedStorage.Packages.Live)
+local Laws = require(ReplicatedStorage.Systems.Ring.Laws)
 local Rules = require(ReplicatedStorage.Systems.Ring.Rules)
 
 local Bar = {}
 Bar.__index = Bar
+
+-- The first and the second who wait: Z and C, LB and RB (design/wild/HANDS.md 4).
+local BENCH: { [string]: number } = { Z = 1, C = 2, ButtonL1 = 1, ButtonR1 = 2 }
+
+local LETTER = { { Enum.KeyCode.Z, "LB" }, { Enum.KeyCode.C, "RB" } }
+
+-- What stands on that key: nothing for a finger. hud knows the keyboards of the world.
+local function letter(n: number): string?
+	local Env = require(Players.LocalPlayer.PlayerScripts.Core.UI.Env) :: any
+	if Env.Pad() then
+		return LETTER[n][2]
+	end
+	local Hud = script.Parent.Parent:FindFirstChild("Hud")
+	local Keys = Hud and Hud:FindFirstChild("Keys")
+	local keys = Keys and (require(Keys) :: any)
+	return if keys and keys.typing(Env) then keys.letter(LETTER[n][1]) else nil
+end
 
 function Bar.new(ctx, show, does)
 	local self = setmetatable({
@@ -82,8 +103,25 @@ function Bar.new(ctx, show, does)
 				return self:_seats(Hud.Kit)
 			end)
 		)
+		table.insert(
+			self.links,
+			UserInputService.InputBegan:Connect(function(input, taken)
+				local n = BENCH[input.KeyCode.Name]
+
+				if n and not taken then
+					self:_hop(n)
+				end
+			end)
+		)
 	end
 	return self
+end
+
+function Bar:_hop(n: number)
+	local now = self.bench[n]()
+	if now and now.may then
+		self.does.Swap(now.index)
+	end
 end
 
 -- The two who wait, cut from felt; whoever sits down with stars round her head is chalk.
@@ -100,10 +138,7 @@ function Bar:_seats(Kit): any
 					return not now or not now.may
 				end,
 				Do = function()
-					local now = one()
-					if now then
-						self.does.Swap(now.index)
-					end
+					self:_hop(n)
 				end,
 			}, function(on)
 				local art = Make("Frame", {
@@ -131,8 +166,23 @@ function Bar:_seats(Kit): any
 									else "no"
 							end,
 						}),
+						function()
+							local text = letter(n)
+							return text
+									and Kit.Label({
+										Name = "Key",
+										Text = text,
+										Raw = true,
+										Tall = 8,
+										AnchorPoint = Vector2.new(0.5, 0.5),
+										Position = UDim2.new(0, 6, 1, -6),
+										ZIndex = 6,
+									})
+								or nil
+						end,
 					},
 				})
+
 				local root = Make("TextButton", {
 					Name = "Bench" .. n,
 					Size = UDim2.fromOffset(56, 56),
@@ -169,7 +219,9 @@ function Bar:Refresh()
 	end
 	live.hint(show:Hint())
 	self.power(lead and lead.power or nil)
-	local load = if show.row.kind == "wild" then Rules.WILD else Rules.CHARGE
+	local law = Laws.ByCoat[show.row.law or ""]
+	local load = law and law.load or (if show.row.kind == "wild" then Rules.WILD else Rules.CHARGE)
+
 	self.fill(if show:CanPower() then 1 else math.min(0.99, (lead and lead.charge or side.charge) / load))
 	local n = 0
 	for index, monster in side.team do
