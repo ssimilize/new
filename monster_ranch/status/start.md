@@ -1,6 +1,15 @@
-# Lane start: running note
+# Lane start: the first evening of the open world
 
-Newest last. A session that takes this lane over reads the tail first.
+**The bot, 24 Dec 2026, 15:18Z: 0 of 17 steps reached** (`lune run scripts/evening -- --brief`; the lanes are only just building). Whose turn: friends (7 steps: a new
+player owns no Big Mama), tasks (4: server and contract did not match), mount (3: `Where` knows nothing), hills (2), hold (1).
+
+- `systems/story`: server done, 10 specs green (`story.spec`): steps, hearts, footprints, land stories (`Turn`), the one on the bridge, the eye. Nobody can be stuck on it.
+- `scripts/evening.luau`: the bot, also `--nonsense 60`, `--players 3`. The nonsense has not been run yet: it needs friends and mount.
+- `systems/tasks` belongs to lane games since 15:10Z.
+- Agreed with land: story draws mill, washing, Baron Most and makes the recipe `toon/bridge`; land makes the dog, wet stones, boulder.
+- Now: minute one on the client (ride as a hill, Baron Most, three pops, the sneeze). Then the bridge, hearts in the land, underpants, footprints, the eye.
+
+# The seesaw game, 23 Dec 2026 (old lane start, kept as it was)
 
 - 2026-12-23T09:32:07Z doing: opening, settings, milestones, postcards: reading
 - 2026-12-23T10:30:13Z doing: settings and the More screen
@@ -46,3 +55,4 @@ nothing lasting. It passed alone at normal speed (24 of 24, 23 Dec, after 15:35Z
 - Flight, two lines (glue had finished): in the 1.4 s before the egg the hero looks into the lens; a report that is quicker than the launch no longer ends the flight
   (`Sender:Known`). On a bad line that sent the player home at once; found by `opening/client_slow_home`, which failed on it before this change too.
 - 2026-12-23T15:27:56Z doing: start: done. 19405c8 plus status; one Studio measurement and the frozen hero are what is left
+- 2026-12-24T15:08:33Z doing: story server and the evening bot are written; tasks handed to lane games; now toon.md, then minute one
