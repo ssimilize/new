@@ -53,6 +53,7 @@ local Rules = {
 	PERFECT = 90, -- milliseconds beside it
 	GOOD = 260,
 	STARS = { 60, 48, 36 }, -- hanging in the air, by quality
+	THROWN = { 24, 16, 8 }, -- for the throw itself, by quality: with 36 caught 60, with 24 caught 40, and the late one is paid for the laugh
 	TOP = 0.4, -- share of the time until the top
 	EDGE = 70, -- studs from the end of the map in which nobody comes down
 }

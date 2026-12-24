@@ -12,8 +12,10 @@
 	A friend on the same board: who leaps within FRIEND seconds after somebody on the same seesaw is thrown as far as the larger of
 	the two, and flies the same stars. So the Hill of a friend carries a kitten over two lands.
 
+	Pay       each star she caught, and something for the throw itself (Rules.THROWN), so that one who catches nothing has it too.
+
 	Laziest cheat: 60 stars for each flight at once. A flight has an end before which nobody lands, pays each star once, and no more
-	than hung there. Who never lands is put down by the server.
+	than hung there. Who never lands is put down by the server, without pay.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -173,7 +175,7 @@ function Leap.Init(context)
 		if ctx:Exact() < flight.at + flight.seconds - EARLY then
 			ctx:Fail("Not now.")
 		end
-		return finish(player, math.min(args.stars, Rules.STARS[flight.quality]))
+		return finish(player, Rules.THROWN[flight.quality] + math.min(args.stars, Rules.STARS[flight.quality]))
 	end)
 end
 

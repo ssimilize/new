@@ -181,7 +181,7 @@ return function(t)
 				w.h:Advance(3)
 				expect(w.h:Reject(p, "Leap.Land", { flight = flight.id, stars = 60 })).toBe("Not now.")
 				w.h:Advance(6)
-				expect(w.h:Call(p, "Leap.Land", { flight = flight.id, stars = 60 }).stars).toBe(60)
+				expect(w.h:Call(p, "Leap.Land", { flight = flight.id, stars = 36 }).stars).toBe(60)
 				expect(w.riders[p].busy).toBe(nil)
 				expect(Lands.at(w.riders[p].x, w.riders[p].z)).toBe("fluff")
 				w.h:Advance(2)
@@ -191,19 +191,19 @@ return function(t)
 		)
 
 		it(
-			"pays no more than hung there, and lands whoever forgets to",
+			"pays no more than hung there and the throw, and lands whoever forgets to",
 			all(function()
 				local w, bag = world()
 				local p = w:Join({ line = "staticat", size = 0, x = 28, z = -590 })
 				local flight = w.h:Call(p, "Leap.Jump", { seam = "fluff_toon", off = 999 }).flight
 				w.h:Advance(8.5)
-				expect(w.h:Call(p, "Leap.Land", { flight = flight.id, stars = 60 }).stars).toBe(36)
+				expect(w.h:Call(p, "Leap.Land", { flight = flight.id, stars = 60 }).stars).toBe(44)
 				w.riders[p].x, w.riders[p].z = 28, -590
 				w.h:Advance(2)
 				w.h:Call(p, "Leap.Jump", { seam = "fluff_toon", off = 0 })
 				w.h:Advance(20)
 				expect(w.riders[p].busy).toBe(nil)
-				expect(bag.stars).toBe(36)
+				expect(bag.stars).toBe(44)
 			end)
 		)
 
@@ -218,9 +218,9 @@ return function(t)
 					local flight = w.h:Call(p, "Leap.Jump", { seam = "fluff_toon", off = 0 }).flight
 					w.h:Advance(9)
 					local got = w.h:Call(p, "Leap.Land", { flight = flight.id, stars = 60 }).stars
-					expect(got).toBe(if n > 10 then 6 else 60)
+					expect(got).toBe(if n > 10 then 9 else 84)
 				end
-				expect(bag.stars).toBe(606)
+				expect(bag.stars).toBe(849)
 			end)
 		)
 
