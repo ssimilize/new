@@ -38,10 +38,21 @@ local V3 = Vector3.new
 local Toon = { Brush = Brush }
 
 --[[
-	What is painted here shines by itself (Neon at 0.56), and the light of the worlds makes the pale half of all colours paler
-	and everything a little more colourful: cream came out as lemon. Measured with preview/swatch: up to 128 a colour stays, from
-	there on it grows twice as fast. This is the way back, so that one sees what was painted.
+	What is painted here shines by itself (Neon, the part at 0.56) and is seen darker than it was painted, most of all in the
+	dark half: 160 arrives as 109, 96 as next to nothing. Measured on the screen with painted squares, in the light of the
+	game at four hours (labs/pitch/board.luau, 24 December 2026); by night all of it is a sixth darker, and may be. This is
+	the way back, so that one sees what was painted. Whoever changes Stage/Measure measures again.
 ]]
+local SEEN = { 0, 4, 22, 47, 76, 109, 142, 173, 199, 220, 237, 248, 256 }
+local PAINT = { 72, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 255, 255 }
+local function paint(value: number): number
+	local i = 1
+	while SEEN[i + 1] <= value do
+		i += 1
+	end
+	return (PAINT[i] + (PAINT[i + 1] - PAINT[i]) * (value - SEEN[i]) / (SEEN[i + 1] - SEEN[i])) // 1
+end
+
 Toon.Fit = true -- tools/film draws without that light
 local fitted: { [number]: number } = {}
 function Toon.fit(value: number): number
@@ -50,16 +61,7 @@ function Toon.fit(value: number): number
 		return own
 	end
 	local base = value % 16777216
-	local r, g, b = base // 65536, base // 256 % 256, base % 256
-	local light = 0.3 * r + 0.59 * g + 0.11 * b
-	local function back(v: number, much: number): number
-		v = light + (v - light) / 1.18
-		return math.clamp(if v > 126 then 128 + (v - 126) * much else v, 0, 255) // 1
-	end
-	-- Near white the light eats the blue first: white came out as cream (preview/white).
-	local near = math.clamp((math.min(r, g, b) - 215) / 30, 0, 1)
-	local warm = 0.52 + 0.075 * near
-	own = value - base + back(r, warm) * 65536 + back(g, warm) * 256 + back(b, 0.58 + 0.13 * near)
+	own = value - base + paint(base // 65536) * 65536 + paint(base // 256 % 256) * 256 + paint(base % 256)
 	fitted[value] = own
 	return own
 end

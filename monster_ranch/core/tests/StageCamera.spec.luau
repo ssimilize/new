@@ -369,9 +369,30 @@ return function(t)
 	end)
 
 	describe("Quality and buzz", function()
+		it("does not take the loading for a slow machine", function()
+			local c = client()
+			local prefs = c.kernel.Prefs
+			local first = c.world.game:GetService("ReplicatedFirst")
+			first:SetAttribute("Covered", true)
+			c:Advance(8, 1 / 15)
+			expect(prefs.Quality()).toBe(2) -- behind the cover nothing counts
+			first:SetAttribute("Covered", nil)
+			c:Advance(6, 1 / 20)
+			expect(prefs.Quality()).toBe(1) -- slow is slow ...
+			c:Advance(11, FRAME)
+			expect(prefs.Quality()).toBe(2) -- ... but so early it is tried again as soon as it runs well
+		end)
+
 		it("goes down after five bad seconds, up only after twenty good ones", function()
 			local c = client()
 			local prefs = c.kernel.Prefs
+			prefs.Auto(false)
+			c:Advance(50, 1 / 30) -- the start is over
+			local first = c.world.game:GetService("ReplicatedFirst")
+			first:SetAttribute("Covered", true)
+			c:Advance(0.1, FRAME) -- and a new window begins
+			first:SetAttribute("Covered", nil)
+			prefs.Auto(true)
 			prefs.Quality(3)
 			c:Advance(6, 1 / 30)
 			expect(prefs.Quality()).toBe(2)

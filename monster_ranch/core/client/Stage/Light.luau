@@ -19,6 +19,7 @@ local Lighting = game:GetService("Lighting")
 local Ease = require(game:GetService("ReplicatedStorage").Packages.Ease)
 
 local Looks = require(script.Parent.Looks)
+local Measure = require(script.Parent.Measure)
 local Sky = require(script.Parent.Sky)
 
 local DAY = 16 * 60 -- seconds from morning to morning
@@ -27,7 +28,7 @@ local FLASH = 20 -- a push this quick (a twentieth of a second) counts as a flas
 
 local Light = {}
 Light.__index = Light
-Light.deep = Looks.deep
+Light.deep = Looks.Deep
 
 local function mix(a: any, b: any, u: number): any
 	return if typeof(a) == "Color3" then a:Lerp(b, u) else a + (b - a) * u
@@ -231,23 +232,24 @@ end
 function Light:_apply(look: any)
 	local level = self._level or 2
 	local rich = level > 1
+	local seen = Measure.of(look)
 	self:_write(Lighting, {
 		GlobalShadows = rich,
 		ShadowSoftness = look.soft,
 		ClockTime = look.clock,
 		GeographicLatitude = look.latitude,
-		Brightness = look.bright,
+		Brightness = seen.bright,
 		ExposureCompensation = look.exposure,
-		Ambient = look.indoor,
-		OutdoorAmbient = look.shade,
+		Ambient = seen.indoor,
+		OutdoorAmbient = seen.shade,
 		ColorShift_Top = look.shift:Lerp(Color3.new(), 0.75),
-		EnvironmentDiffuseScale = 0.35,
-		EnvironmentSpecularScale = look.mirror,
+		EnvironmentDiffuseScale = 0.25,
+		EnvironmentSpecularScale = seen.mirror,
 	})
 	self:_write(self._air, {
 		Color = look.air,
-		Density = look.dense,
-		Offset = look.offset,
+		Density = seen.dense,
+		Offset = seen.offset,
 	})
 	if self._clearFails == nil then
 		self._clearFails = not pcall(function()
@@ -257,14 +259,14 @@ function Light:_apply(look: any)
 		self:_write(self._air, { StartDistance = look.clear })
 	end
 	self:_write(self._bloom, {
-		Intensity = look.bloom,
+		Intensity = seen.bloom,
 		Size = look.bloomSize,
-		Threshold = look.bloomFrom,
+		Threshold = seen.bloomFrom,
 	})
 	self:_write(self._grade, {
 		Brightness = look.light,
-		Contrast = look.contrast,
-		Saturation = look.colour,
+		Contrast = seen.contrast,
+		Saturation = seen.colour,
 		TintColor = look.tint,
 	})
 	self:_write(self._depth, {

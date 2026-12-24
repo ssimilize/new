@@ -251,6 +251,54 @@ return function(t)
 			expect(problems(c)).toEqual({})
 		end)
 
+		it("keeps every place and every moment within what the engine shows as it was painted", function()
+			local c = client()
+			local content = c.world.game:GetService("ReplicatedStorage").Content
+			local stage = c.world.game:GetService("ReplicatedStorage"):FindFirstChild("Stage", true)
+			for _, item in if stage then {} else c.world.game:GetDescendants() do
+				if item.Name == "Measure" and item.Parent.Name == "Stage" then
+					stage = item.Parent
+				end
+			end
+			local Looks, Measure = c:require(stage.Looks), c:require(stage.Measure)
+			local wrong, seen = {}, 0
+			local function look(name: string, what: any)
+				local is = Measure.of(what)
+				local shade = 0.3 * is.shade.R + 0.59 * is.shade.G + 0.11 * is.shade.B
+				seen += 1
+				-- A white wall in the sun is white, not three times that.
+				if is.bright * 0.5 + shade > 1.7 then
+					table.insert(
+						wrong,
+						string.format("%s burns out: sun %.2f, shade %.2f", name, is.bright, shade)
+					)
+				end
+				if is.mirror > 0.36 or is.dense > 0.2 or is.offset ~= 0 or is.bloomFrom < 1.8 then
+					table.insert(wrong, name .. " lies in milk")
+				end
+				if is.contrast > 0.5 or is.colour > 0.9 then
+					table.insert(wrong, name .. " is gaudy")
+				end
+			end
+			for _, list in { c:require(content.Worlds).List, c:require(content.Dreams).All } :: { any } do
+				for _, world in list do
+					look(world.id, Looks[world.id])
+					for zone = 1, 8 do
+						look(world.id .. " in zone " .. zone, Looks.Deep(world.id, zone))
+					end
+					for name, change in Looks.Changes do
+						local now = table.clone(Looks[world.id])
+						for key, value in change do
+							now[key] = value
+						end
+						look(world.id .. " with " .. name, now)
+					end
+				end
+			end
+			expect(wrong).toEqual({})
+			expect(seen > 200).toBe(true)
+		end)
+
 		it("is never night at home, and the day costs two steps a second", function()
 			local c, Stage = client()
 			Stage.Light:Look("toon", 0)

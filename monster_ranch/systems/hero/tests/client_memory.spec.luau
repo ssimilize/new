@@ -86,13 +86,13 @@ return function(t)
 				expect(faceOf(hero)).toBe(face)
 				most = math.max(most, c.world.livePictures - before)
 			end
-			-- Her face, the glow map, and the sheets of two looks.
-			expect(most <= 2 + 2 * 2).toBe(true)
+			-- Her face, the glow map, the smooth one, and the sheets of two looks.
+			expect(most <= 3 + 2 * 2).toBe(true)
 			c.world:Run(function()
 				hero:Destroy()
 			end)
 			c:Advance(25, 0.1)
-			expect(c.world.livePictures - before).toBe(1) -- the glow map, 8 x 8, for whoever comes next
+			expect(c.world.livePictures - before).toBe(2) -- the glow map and the smooth one, 8 x 8, for whoever comes next
 			expect((select(2, Hero.Live.kept()))).toBe(0)
 			expect(c:Problems()).toEqual({})
 		end)

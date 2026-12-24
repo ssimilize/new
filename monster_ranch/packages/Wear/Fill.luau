@@ -85,9 +85,10 @@ function Fill.exact(value: number): (number, number, number)
 end
 
 local function fill(mesh: Any, group: Any, rest: () -> (), exact: boolean?)
-	-- Painted on Neon: the paint is as it is. Only over a picture (a face) is it made for the light: under a glowing surface
-	-- it counts for nothing, and without one the engine lights the picture.
-	local neon = group.painted and group.material == "Neon" and not group.base
+	-- Painted on Neon: the paint is as it is, and so is what shines by itself in every light (finish "night": white lost a
+	-- seventh). Only over a picture (a face) is it made for the light: under a glowing surface it counts for nothing, and
+	-- without one the engine lights the picture.
+	local neon = (group.painted or group.finish == "night") and group.material == "Neon" and not group.base
 	local plain = not group.light and not neon and not exact
 	-- The skin of a face is in its picture, and a part with a picture does not listen to its own Color: paint does.
 	local all = if group.base then dim(group.base) else nil

@@ -32,6 +32,8 @@ local UserInputService = game:GetService("UserInputService")
 
 local Live = require(game:GetService("ReplicatedStorage").Packages.Live)
 
+local Cover = require(script.Parent.Cover)
+
 local Audio = require(script.Audio)
 local Band = require(script.Band)
 local Beat = require(script.Beat)
@@ -198,7 +200,7 @@ function Stage.Attach(kernel: any)
 	local quality = Quality.new(prefs)
 	local held = time.Speed
 	steps:Add(function(dt)
-		quality:Frame(dt)
+		quality:Frame(dt, Cover.Closed())
 		time:Tick()
 		beat:Step(dt, held() == 0)
 		band:Step(dt)

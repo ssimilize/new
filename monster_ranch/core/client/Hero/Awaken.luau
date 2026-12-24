@@ -27,7 +27,7 @@ local FONT = "rbxasset://fonts/families/LuckiestGuy.json"
 local rad, sin, cos, exp = math.rad, math.sin, math.cos, math.exp
 
 -- The world is covered by the night of the piece, not darkened: she stands in full light, the brightest thing there is.
-local DARK = { vignette = 0.22, colour = 0.12, contrast = 0.14, sunGlow = 0 }
+local DARK = { vignette = 0.22, sunGlow = 0 } -- colour and contrast as everywhere: the paint is made for them (Toon.fit)
 
 -- Where the camera stands, seen from her: t since the cut, f = the frame of her feet (she looks along -Z).
 local CAMERAS: { [string]: (number, Any) -> (Vector3, Vector3, number) } = {

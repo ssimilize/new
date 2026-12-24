@@ -401,6 +401,7 @@ local function fever(on: boolean)
 		-- At this speed everything would be left behind at once: it rides along, and the wind takes it.
 		local scarf, back = flight.flyer.Folder:FindFirstChild("Scarf"), -flight.frame.LookVector
 		stage.Moment("fever", flight.flyer.Middle().Position, { ride = scarf, stream = back * 26 })
+		flight.gold = stage.Light:Push("fever", nil, 0.35) -- the whole sky turns gold
 		stage.Band:Energy(1)
 		local world = stage.Fx:Craft()
 		flight.rim = stage.Fx.FEVER[world]
@@ -413,6 +414,10 @@ local function fever(on: boolean)
 		stage.Fx:Lines(0)
 		stage.Band:Energy(0.7)
 		stage.Sound:Play("feverEnd")
+		if flight.gold then
+			flight.gold:Release(0.7)
+			flight.gold = nil
+		end
 		if flight.fire then
 			flight.fire:Stop()
 			flight.fire = nil
@@ -744,7 +749,8 @@ local function fly(real: number, dt: number)
 	if flight.hot then
 		if leg.Now > flight.tally.fever then
 			fever(false)
-		elseif flight.tell % 10 == 0 then -- moments and tricks use the rim too: it is gold again after them
+		elseif flight.tell % 10 == 0 then -- moments and tricks use the rim too, and the next world has another colour
+			flight.rim = stage.Fx.FEVER[stage.Fx:Craft()] or flight.rim
 			stage.Fx:Edge(flight.rim, 0.42 - 0.1 * (stage.Beat() % 1))
 			stage.Fx:Lines(0.45)
 		end

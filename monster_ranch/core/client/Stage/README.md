@@ -102,6 +102,16 @@ All of it in one picture: `python tools/shot.py fx_gallery --strip 8 --size 568x
 Stage.Light:Look(Stage.Light.deep("clay", 3), 1)                       -- zone 3 of the Deep Sky
 local storm = Stage.Light:Push("storm", nil, 0.6); storm:Release(1)    -- also fever birth morning dark, or your numbers
 ```
+The numbers of a look (`Looks.luau`) are written against each other; `Measure.luau` alone decides what the engine gets. The owner, 24 December 2026:
+"the lighting in the studio its making everything look washed out". Measured on pictures of the ranch by day, before and after: light 0.78 and 0.61,
+strength of colour 0.34 and 0.53, nearly white 18 % and 4 %. What keeps it so:
+
+- Matt things mirror no sky (`mirror` to the third power), sun and shade together stay about one, the air is thin, white blooms late.
+- Things from 5 studs on throw a shadow from level 2 on, those from 2.6 on at level 3 (`World/Kit`). A slow start does not leave the game on level 1:
+  `Quality.luau` tries the next level again.
+- Fever turns the whole sky gold (`Looks.Changes.fever`), its rim is thin and in the colour of the world; the horizon of Toon Meadows is blue, not white.
+- What brings its own drawn shade (the heroes' clothes) is painted for this light: `Toon.fit` in `systems/hero_fx`.
+- Judge colours in the engine, not in the headless pictures alone: a board of painted squares stands in `labs/pitch/board.luau`.
 
 ## Sound and buzz
 

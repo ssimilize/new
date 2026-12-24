@@ -28,7 +28,7 @@ local Looks = c:require(stage.Looks)
 local Sky = c:require(stage.Sky)
 
 local id, zone = string.match(WHAT, "^([%w_]+):?(%d*)$")
-local look = if zone ~= "" then Looks.deep(id, tonumber(zone)) else Looks[id]
+local look = if zone ~= "" then Looks.Deep(id, tonumber(zone)) else Looks[id]
 assert(look, "there is no look " .. WHAT)
 
 local started = os.clock()

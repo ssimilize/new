@@ -11,12 +11,26 @@ return function(t)
 			local plan, ended = launch(h, p, c, flight)
 			answer(c, flight, plan)
 			local tally
+			local function gold(): boolean -- the sky of a Fever lies over that of the world
+				for _, push in c.kernel.Core.Stage.Light._pushes do
+					if push.name == "fever" and push.goal == 1 then
+						return true
+					end
+				end
+				return false
+			end
+			local wrong, golden = 0, false
 			play(c, flight, plan, {
 				thumb = true,
 				each = function(inside)
 					tally = inside.tally
+					golden = golden or gold()
+					wrong += if (inside.hot or false) ~= gold() then 1 else 0
 				end,
 			})
+			expect(golden).toBe(true)
+			expect(wrong).toBe(0)
+			expect(gold()).toBe(false)
 			expect(c:Problems()).toEqual({})
 			expect(#ended).toBe(1)
 			local result = ended[1]

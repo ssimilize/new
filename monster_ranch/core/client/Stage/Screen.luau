@@ -50,7 +50,8 @@ local function layer(name: string, order: number, gui: Instance): any
 	})
 end
 
--- A coloured rim: nothing in the middle, `from` of the way out it begins.
+-- A coloured rim: nothing in the middle, `from` of the way out it begins. It stays thin on purpose: a rim that reaches
+-- into the picture lies on it like fog (yellow over a blue sky is a pale green).
 local function rim(parent: Instance, name: string, from: number, order: number): any
 	local frame = make("Frame", parent, {
 		Name = name,
@@ -66,7 +67,7 @@ local function rim(parent: Instance, name: string, from: number, order: number):
 			Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 1),
 				NumberSequenceKeypoint.new(from, 1),
-				NumberSequenceKeypoint.new(from + (1 - from) * 0.6, 0.62),
+				NumberSequenceKeypoint.new(from + (1 - from) * 0.6, 0.72),
 				NumberSequenceKeypoint.new(1, 0),
 			}),
 		});
@@ -89,7 +90,7 @@ function Screen.new(steps: any, speed: () -> number, prefs: any, sprites: any, g
 		_back = back,
 		_front = front,
 		_vignette = rim(back, "Vignette", 0.5, 1),
-		_edge = rim(back, "Edge", 0.42, 3),
+		_edge = rim(back, "Edge", 0.66, 3),
 		_flash = make("Frame", front, {
 			Name = "Flash",
 			Size = UDim2.fromScale(1, 1),

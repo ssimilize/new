@@ -8,9 +8,8 @@
 	  air               colour far things fade into                    dense, offset, clear   (Atmosphere). Its Haze stays 0:
 	                    the smallest bit of it would cover the painted sky
 	  bloom, bloomSize, bloomFrom                  rays                sunbeams
-	                    White burns out in the engine, not in the viewer: a light shade (above 0xC0) wants a sun of at most 2.2,
-	                    bloomFrom is never under 1.5, exposure at most 0.15. Lamps of neon still bloom at 1.6
 	  light, contrast, colour, tint                colour correction (colour = saturation)
+	  rich              how much of the strength of colour that Measure adds to every look comes into this one (film: 0)
 	  blurFar, blurNear, focus, sharp              depth of field. blurFar stays 0 in every look: it smears the painted
 	                    sky, which is always the farthest thing. For a close-up only, with Light:Push
 	  top, high, low, ground                       the air: overhead, above the horizon, at it, below it. The painters of
@@ -20,8 +19,12 @@
 	  clouds, cloudColour                          drift               share of the slow day (0 = the sun stands still)
 	  grain, vignette                              the old film
 
-	Looks.deep(look, zone) is the same place high up in the Deep Sky, under the rule of that zone (content/SkyRules): the
-	rule decides about air, light and shadows, the world about shapes. look.rule = its id, for Sky/Signs.
+	These numbers are written against each other, not for the engine: Measure.luau turns them into what Lighting gets, and
+	keeps white from burning out and matt things from mirroring the sky.
+
+	Looks.Deep(look, zone) is the same place high up in the Deep Sky, under the rule of that zone (content/SkyRules): the
+	rule decides about air, light and shadows, the world about shapes. look.rule = its id, for Sky/Signs. (Whatever is not a
+	world begins with a capital here: a dream is called "deep".)
 	Looks.Changes are laid over any look with Light:Push(name): only the numbers they name, by their share.
 ]]
 
@@ -54,6 +57,7 @@ local BASE = {
 	light = 0,
 	contrast = 0.05,
 	colour = 0.05,
+	rich = 1,
 	tint = WHITE,
 	blurFar = 0,
 	blurNear = 0,
@@ -82,6 +86,10 @@ local OWN: { [string]: any } = {
 		clear = 260,
 		sunGlow = 0.35,
 		shade = rgb(0xCEC6CE), -- a blue shade made yellow fur olive (seen in Studio)
+		-- A blue one can see down to the hills: nearly white there, everything far away was a pale band.
+		low = rgb(0xA9E2FF),
+		ground = rgb(0xC0ECFF),
+		air = rgb(0xBCE8FF),
 		drift = 1,
 	},
 	-- Light from everywhere, as inside a sweet: pink shadows, wet shine, a big bloom.
@@ -178,6 +186,7 @@ local OWN: { [string]: any } = {
 		soft = 0.15,
 		contrast = 0.24,
 		colour = -0.92,
+		rich = 0,
 		light = 0.02,
 		tint = rgb(0xFFF6E3),
 		shade = rgb(0x6E6E74),
@@ -206,6 +215,11 @@ local OWN: { [string]: any } = {
 		colour = 0.16,
 		shade = rgb(0xD0CCF0),
 		shift = rgb(0xFFD9C2),
+		-- Deep where the coat is deep, warm at its edge: all pastel it was a white picture.
+		top = rgb(0x5468E0),
+		high = rgb(0x8C9BFA),
+		low = rgb(0xFFC09C),
+		ground = rgb(0xA99AEC),
 		dense = 0.17,
 		clear = 200,
 		offset = 0.3,
@@ -448,7 +462,7 @@ local RULES: { [string]: any } = {
 }
 
 local made: { [string]: any } = {}
-function Looks.deep(id: string, zone: number): any
+function Looks.Deep(id: string, zone: number): any
 	local key = id .. zone
 	if made[key] then
 		return made[key]
@@ -482,17 +496,17 @@ Looks.Changes = {
 	-- Ten rings in a row: the world turns gold.
 	fever = {
 		tint = rgb(0xFFF0C4),
-		colour = 0.4,
+		colour = 0.3,
 		contrast = 0.14,
 		bloom = 1.2,
 		bloomFrom = 0.95,
-		air = rgb(0xFFD24A),
-		top = rgb(0xFF9A1F),
-		high = rgb(0xFFC23D),
-		low = rgb(0xFFF0A8),
-		ground = rgb(0xFFD978),
+		air = rgb(0xFFC23D),
+		top = rgb(0xFF8C1A),
+		high = rgb(0xFFAE2B),
+		low = rgb(0xFFD23F),
+		ground = rgb(0xFFB52E),
 		shift = rgb(0xFFD24A),
-		wash = 0.6,
+		wash = 1, -- the whole sky: three quarters of gold over blue were a pale green
 		shades = 1,
 		sunGlow = 1,
 		rays = 0.12,

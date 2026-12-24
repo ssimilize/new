@@ -41,7 +41,7 @@ Every set tells **one idea** in all five of its effects (`design/hero/sets.json`
 Own hero 150 living particles, others 40; one light without shadow; two trails; one beam; three qualities; at most three flashes in a second; nothing left ten seconds after the end.
 Triangles of an effect, own / others: aura 9,000 / 6,000, trail and steps 5,000 / 3,000, entrance 16,000, film 40,000, short awakenings 9,000, an aura with what stays of the film 15,000 / 9,000.
 
-Colours: what is drawn here shines by itself, and the light of the worlds makes pale colours paler. `Toon.fit` takes that back, so one sees what was painted (`preview/swatch`). Paint a cream as a cream.
+Colours: what is drawn here shines by itself and is seen darker than it was painted. `Toon.fit` takes that back, so one sees what was painted (measured in Studio with `labs/pitch/board.luau`). Paint a cream as a cream.
 
 ## The pieces
 
