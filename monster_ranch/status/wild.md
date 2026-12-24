@@ -7,6 +7,7 @@
 5. **Weather:** the maker is thanked, a look counts for each family, ways keep the look, herds change in time, far ones wear the colour. Specs in the line.
 6. **First times:** eleven that nobody noticed (`friends/server/Firsts`), and a spec that no kind is left without a caller.
 7. **Bowl:** picture at phone size judged good, except that its button stood in front of the guest: it goes away now. After a crash the night counts.
-8. **Red:** bowl spec (the guest is turned while it curls up: mended, not run again). Hold's server spec counts old hearts (ring knows).
-9. **Book:** nine tricks and the weathers behind the lands; a weekly guest leaves a thing for the home. Next: laws of shadow and candy, Studio film with client ms and memory.
+8. **Red:** wild server 18 of 22 at 16:17; all four mended (three were the spec itself, one the cloud on open-land visitors), not run again. Hold's server spec counts old hearts (ring knows).
+9. **Book:** nine tricks and the weathers behind the lands. The piece of a weekly guest is home's (`Rules.brings`); my double is out again. Next: Studio film with client ms and memory.
 10. **For others:** `Wild:Waits`, `Wild:Veil`, `Friends:Has/Worn/Order/Perch`, `Calendar.due/creeps`; ways end with `Wild:Give`.
+- 2026-12-24T21:07:35Z doing: wild: blankets, album hanger and bowl, eleven first times, tricks and weather pages, weekly gift, law of shadow written and committed; specs and two films wait in the queue

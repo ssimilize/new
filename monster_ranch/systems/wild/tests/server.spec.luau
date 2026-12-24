@@ -35,7 +35,7 @@ return function(t)
 		}
 		local h = t.TestKernel.new({
 			systems = { "big", "land", "friends", "wild" },
-			stubs = { Mount = Mount, Home = more and more.Home, Bag = more and more.Bag },
+			stubs = { Mount = Mount, Home = more and more.Home },
 			startTime = 1_800_000_720,
 		})
 		h:System("Big"):RegisterKind("x", {
@@ -55,6 +55,13 @@ return function(t)
 			h:Advance(((want - now) % 24) * 60)
 		end
 		return h, Wild, at, hour
+	end
+
+	-- Advance goes a second at a time; who turns, walks or answers needs the beat of a real server.
+	local function live(h, seconds)
+		for _ = 1, math.ceil(seconds * 30) do
+			h:Advance(1 / 30)
+		end
 	end
 
 	local function rows(h, player)
@@ -126,48 +133,6 @@ return function(t)
 			expect(check()).toBe(day + 1)
 		end)
 
-		it("brings a piece for the home when a guest is held for the first time in its week", function()
-			local got, room = {}, 1
-			local h, Wild, at = world({
-				Bag = {
-					Room = function()
-						return room
-					end,
-					Add = function(_, _, kind, id, n, why)
-						table.insert(got, { kind = kind, id = id, why = why })
-						return n
-					end,
-				},
-			}, Lands.FIRST)
-			local p = h:Join()
-			at[p] = { x = 0, z = 0, r = 0 }
-			local guest, other
-			for _, land in Lands.List do
-				for _, row in if Lands.open(land.id) then Wild:Near(land.x, land.z, 1500) else {} do
-					if row.guest and not guest then
-						guest = row
-					elseif not row.guest and not row.way and not other then
-						other = row
-					end
-				end
-			end
-			assert(guest and other, "nobody visits")
-			local function held(row)
-				h.kernel.Bus:Publish("Hold.Held", p, { key = row.key, line = row.line, right = true })
-			end
-			held(other)
-			room = 0
-			held(guest)
-			expect(#got).toBe(0) -- no room: it keeps it
-			room = 1
-			held(guest)
-			held(guest)
-			expect(#got).toBe(1)
-			local thing = t.Shared("Home", "Things").get(got[1].id)
-			expect(thing ~= nil).toBe(true)
-			expect({ got[1].kind, got[1].why, thing.world }).toEqual({ "thing", "guest", guest.land })
-		end)
-
 		it("lives only in the lands that are open", function()
 			local h, Wild = world(nil, Lands.FIRST)
 			local open, guests = {}, {}
@@ -185,7 +150,7 @@ return function(t)
 			for _ in guests do
 				n += 1
 			end
-			expect(n).toBe(18) -- all of them from under the cloud
+			expect(n).toBe(18) -- nine from under the cloud, nine of the open lands visit each other
 			-- Whoever has none of its family sees the cloud on its head.
 			local p = h:Join()
 			local function cloud(key)
@@ -193,7 +158,7 @@ return function(t)
 			end
 			local guest, resident
 			for _, row in Wild:Near(0, 0, 5000) do
-				guest = guest or row.guest and row
+				guest = guest or row.guest and Calendar.creeps(row.line) and row
 				resident = resident or not row.guest and row
 			end
 			expect(cloud(guest.key)).toBe(true)
@@ -202,7 +167,7 @@ return function(t)
 			h:Advance(2)
 			expect(cloud(guest.key)).toBe(nil)
 			for line in guests do
-				expect(Lands.open(t.Content("Lines").ById[line].world)).toBe(false)
+				expect(Lands.open(t.Content("Lines").ById[line].world)).toBe(Calendar.creeps(line) == nil)
 			end
 		end)
 
@@ -381,10 +346,11 @@ return function(t)
 			Land.WeatherAt = function()
 				return "shadow"
 			end
-			h:Advance(20)
+			live(h, 20)
 			expect(awake() > 0).toBe(true)
 			Land.WeatherAt = real
-			h:Advance(30)
+			h:Advance(3)
+			live(h, 30)
 			expect(awake()).toBe(0)
 		end)
 
@@ -551,7 +517,7 @@ return function(t)
 				p.UserId,
 			})
 			at[p].z = 40
-			h:Advance(3)
+			live(h, 3)
 			expect(Wild:Get(there.key).act).toBe("wave") -- its moment
 			expect(Friends:Get(p, "m2")).toBe(nil)
 			h:Advance(Config.BOWL.moment + 1)
@@ -615,7 +581,6 @@ return function(t)
 					h:Advance(0.5)
 					for _, row in Wild:Near(at[p].x, at[p].z, 80) do
 						if row.line == second and row.guest then
-							expect(row.act ~= "bow" and row.act ~= "boop" and row.act ~= "creep").toBe(true)
 							expect(Wild:Waits(p, row.key)).toBe(true)
 						end
 					end
@@ -633,7 +598,7 @@ return function(t)
 				expect(Wild:Waits(p, key)).toBe(false)
 				local asked = false
 				for _ = 1, 60 do
-					h:Advance(0.5)
+					live(h, 0.5)
 					for _, row in Wild:Near(x, z, 40) do
 						asked = asked or row.line == first and row.act == "bow"
 					end

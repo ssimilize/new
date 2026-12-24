@@ -13,7 +13,7 @@
 	Every player has Big Mama from the first minute. A new friend walks along at once while there is room in the team.
 
 	API
-	  Friends:Join(player, { line, stuff, coat?, way, start?, tell? }) -> id | nil
+	  Friends:Join(player, { line, stuff, coat?, way, start?, hat?, tell? }) -> id | nil
 	      tell = true: nothing else on her screen says so, a label does
 	      start = what it can hold from the first day: a wild one its size, a hatched one 0, Big Mama 3
 	  Friends:Get(player, id) -> row in monsters | nil          Friends:List(player) -> { id }
@@ -50,6 +50,7 @@ local Lines = require(ReplicatedStorage.Content.Lines)
 local Memories = require(ReplicatedStorage.Content.Memories)
 local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Stuffs = require(ReplicatedStorage.Content.Stuffs)
+local Toys = require(ReplicatedStorage.Content.Toys)
 local Ways = require(ReplicatedStorage.Content.Ways)
 local Providers = require(ReplicatedStorage.Packages.Providers)
 local Config = require(ReplicatedStorage.Systems.Friends.Config)
@@ -264,6 +265,7 @@ end
 function Friends:Join(player: any, new: any): string?
 	local mine = save(player)
 	assert(Lines.ById[new.line] and Stuffs.ById[new.stuff], "Friends:Join: no such line or stuff")
+	assert(not new.hat or Toys.HatById[new.hat], "Friends:Join: no such hat: " .. tostring(new.hat))
 	assert(new.way == "mama" or Ways.ById[new.way], "Friends:Join: no such way: " .. tostring(new.way))
 	if Friends:Full(player) then
 		return nil
@@ -274,7 +276,7 @@ function Friends:Join(player: any, new: any): string?
 		line = new.line,
 		stuff = new.stuff,
 		coat = new.coat or false,
-		hat = false,
+		hat = new.hat or false,
 		name = "",
 		way = new.way,
 		at = ctx:Now(),
@@ -283,6 +285,9 @@ function Friends:Join(player: any, new: any): string?
 	}
 	if new.coat then
 		mine.wardrobe["coat_" .. new.coat] = true
+	end
+	if new.hat then -- what it came with is hers
+		mine.wardrobe["hat_" .. new.hat] = true
 	end
 	local along = #mine.team < Config.TEAM
 	if along then

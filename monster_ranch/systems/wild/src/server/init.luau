@@ -6,7 +6,6 @@
 	          bowl = false | { lights, away, left }     what waits at the gate of her home (Bowl)
 	          rests = { [way] = seconds of play }       until then this way rests for her
 	          woke = { [line] = true }                  families whose blanket has come off for her (Blankets)
-	          brought = { week, lines = { [line] = true } }      which guests of this week have left their thing for the home (Gifts)
 	Session   blankets = { [line] = { x, z, r, knots } }  who still lies under one, and for how many days
 	Hears     Big.Sized
 
@@ -40,6 +39,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Lines = require(ReplicatedStorage.Content.Lines)
 local Rules = require(ReplicatedStorage.Content.Big)
 local Config = require(ReplicatedStorage.Systems.Wild.Config)
 local Herd = require(ReplicatedStorage.Systems.Wild.Herd)
@@ -48,14 +48,13 @@ local Life = require(script.Life)
 local Glade = require(script.Glade)
 local LostBaby = require(script.LostBaby)
 local Blankets = require(script.Blankets)
-local Gifts = require(script.Gifts)
 local Bowl = require(script.Bowl)
 local Notice = require(script.Notice)
 
 local Wild = {
 	Name = "Wild",
 	Dependencies = { "Big", "Land", "Mount", "Friends" },
-	OptionalDependencies = { "Bag", "Clouds", "Hold", "Home" },
+	OptionalDependencies = { "Clouds", "Hold", "Home" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -797,7 +796,6 @@ function Wild.Init(context)
 			life:Size(m, sized.size)
 		end
 	end)
-	Gifts.new({ ctx = ctx, Wild = Wild })
 	local Friends = ctx:GetSystem("Friends")
 	ctx.Net:Handle("Who", function(player, args)
 		local found = {}
@@ -805,7 +803,8 @@ function Wild.Init(context)
 			local m = life:Get(id)
 			if m and (not m.only or m.only == player.UserId) then
 				-- Out from under the cloud: whoever has none of its family yet sees a bit of cloud on its head.
-				local cloud = m.herd.guest and not Friends:Has(player, m.line) or nil
+				local under = m.herd.guest and not Lands.open(Lines.ById[m.line].world)
+				local cloud = under and not Friends:Has(player, m.line) or nil
 				table.insert(found, {
 					id = m.id,
 					line = m.line,
@@ -813,7 +812,7 @@ function Wild.Init(context)
 					coat = m.coat,
 					way = m.way,
 					cloud = cloud,
-					guest = m.herd.guest and true,
+					guest = if m.herd.guest then true else nil,
 				})
 			end
 		end

@@ -66,8 +66,7 @@ A herd nobody is near is not moved at all: it is put where it would be now when 
   everybody would be a stranger again.
 - **A great weather dresses the herds** (NUMBERS.md 18.4). Nothing is sent: server and client both ask `Land:WeatherAt` where one stands, so the
   front runs through a herd one by one. `Wild:Get(key).coat` is that look; from `Wild:Hold` on it stays as it was. The client paints ahead.
-- Held for the first time in its week, a guest leaves a thing for the home: a recipe of one open land in the stuff of the land it visits, the same for
-  everybody (`server/Gifts`; NUMBERS.md 13.14). Without room in the bag it keeps it.
+- What a guest leaves for the home when it is held for the first time in its week is home's (`Rules.brings`).
 - **The law of shadow** (NUMBERS.md 21.2): where that weather hangs it is night at noon, and herds that only come at night are up; those of the day
   stay up. Meeting one of them counts for the maker (`Clouds:Use`).
 - Whoever is won by a way while a weather hangs keeps its look, as in the ring; the first look of a family sews a quarter heart.
