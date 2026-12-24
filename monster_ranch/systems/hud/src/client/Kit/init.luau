@@ -1238,7 +1238,13 @@ function Kit.Pressable(props: any, build: (any) -> (any, any)): any
 	root, art = build({
 		InputBegan = function(input: InputObject)
 			if presses(input) then
-				begin(if input.KeyCode == Enum.KeyCode.Unknown then input else nil) -- a finger or a mouse has a place, a key has none
+				local kind = input.UserInputType
+				-- a finger or a mouse has a place, a key has none
+				begin(
+					if kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.MouseButton1
+						then input
+						else nil
+				)
 			end
 		end,
 		InputEnded = function(input: InputObject)
