@@ -208,6 +208,11 @@ local function close(joined: any)
 		Mount:Stand(nil)
 		Mount:Give("hold")
 	end
+	local Wild = ctx:Get("Wild")
+	if Wild and Wild.Veil then
+		Wild:Veil("hold", nil)
+	end
+
 	ctx.Stage.Band:RingHold(false)
 	ctx.Cue:Publish("Over", joined or false)
 end
@@ -346,6 +351,12 @@ local function begin(row: any)
 		leaving = nil
 	end
 	lap = Lap.new(ctx, now, where)
+	local Wild, key = wild()
+	if Wild and Wild.Veil then -- it sits in her hands: nothing of it stands in the meadow, not even the rough shape from afar
+		Wild:Veil("hold", function(row)
+			return row.key == key
+		end)
+	end
 	if Mount then
 		Mount:Stand(lap.base * BESIDE) -- on her own feet: she is there when the lens goes back
 		if Mount.Veil then -- nobody else stands between her eyes and her hands

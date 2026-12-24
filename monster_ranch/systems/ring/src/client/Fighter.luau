@@ -37,7 +37,7 @@ local PATCH = {
 	friend = Color3.fromRGB(255, 236, 178),
 	foe = Color3.fromRGB(70, 150, 255),
 }
-local DISCS = { { 0.62, 0.5 }, { 0.78, 0.78 } } -- of the patch: how wide (half), of its height, and how clear
+local POOL, CLEAR = 1.05, 0.12 -- the patch: how wide (half), of its height, and how clear in its middle. It melts into the grass
 
 local Fighter = {}
 Fighter.__index = Fighter
@@ -70,19 +70,19 @@ function Fighter.new(ctx, stand, options)
 	return self
 end
 
--- Two flat discs, the outer one fainter: who is who, and where the smallest one stands in rain and dusk.
+-- A soft pool, no disc with an edge: in the bright sun of the engine flat neon was a yellow hole in the meadow (bus 3).
+-- It says who is who, and where the smallest one stands in rain and dusk.
 function Fighter:_light()
-	self.discs = {}
-	for index, row in DISCS do
-		local disc = Instance.new("Part")
-		disc.Name, disc.Shape = "Patch", Enum.PartType.Cylinder
-		disc.Material, disc.Color, disc.Transparency = Enum.Material.Neon, PATCH[self.patch], row[2]
-		disc.Anchored, disc.CanCollide, disc.CanQuery, disc.CanTouch, disc.CastShadow =
-			true, false, false, false, false
-		disc.CFrame = AWAY
-		disc.Parent = self.folder
-		self.discs[index] = disc
-	end
+	local plate, pool = Instance.new("Part"), Instance.new("Decal")
+	plate.Name, plate.Transparency = "Patch", 1
+	plate.Anchored, plate.CanCollide, plate.CanQuery, plate.CanTouch, plate.CastShadow =
+		true, false, false, false, false
+	plate.CFrame = AWAY
+	pool.Face, pool.Color3, pool.Transparency = Enum.NormalId.Top, PATCH[self.patch], CLEAR
+	self.stand.stage.Fx:Sprite(pool, "glow")
+	pool.Parent = plate
+	plate.Parent = self.folder
+	self.plate = plate
 end
 
 -- It lies on the ground as the ground is, below whoever jumps, and gets smaller when they are high up.
@@ -98,11 +98,8 @@ function Fighter:_shine(at_: Vector3)
 	local east = stand:World(flat + V(r, 0, 0)) - stand:World(flat - V(r, 0, 0))
 	local south = stand:World(flat + V(0, 0, r)) - stand:World(flat - V(0, 0, r))
 	local middle, up = stand:World(flat), south:Cross(east).Unit
-	for index, disc in self.discs do
-		local half = DISCS[index][1] * wide
-		disc.Size = V(0.02 * wide + 0.04, 2 * half, 2 * half)
-		disc.CFrame = CFrame.fromMatrix(middle + up * (0.012 * wide / index), up, east.Unit)
-	end
+	self.plate.Size = V(2 * POOL * wide, 0.05, 2 * POOL * wide)
+	self.plate.CFrame = CFrame.fromMatrix(middle + up * (0.012 * wide), east.Unit, up)
 end
 
 -- Another body, another head.
@@ -499,9 +496,7 @@ function Fighter:Destroy()
 	self.keeps = nil
 	self:_keep()
 	self.body:Destroy()
-	for _, disc in self.discs do
-		disc:Destroy()
-	end
+	self.plate:Destroy()
 	for _, one in self.stars do
 		self.ctx.World.Kit:Drop(one.thing)
 	end

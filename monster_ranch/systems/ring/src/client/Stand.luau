@@ -109,6 +109,9 @@ function Stand.new(ctx, options)
 			Confetti = function()
 				return stage.Fx:Confetti()
 			end,
+			Sprite = function(_, instance, name)
+				stage.Fx:Sprite(instance, name)
+			end,
 		},
 		Sound = {
 			Play = function(_, name, more)

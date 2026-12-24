@@ -1,6 +1,7 @@
 -- For the scenes of the ring: the real server on real land, one player on a monster, one wild one, and a thumb that plays.
 --		local Fight = require("systems/ring/tools/Fight")   (loaded by path, see house.scene.luau)
 --		local f = Fight.open(s, { mine = "staticat", stuff = "ink", lights = 4, wild = { line, stuff, size }, x, z })
+--		options.weather = "shadow": the law of that sky counts (shared/Laws)
 --		options.friends = { line }: the other two of her team    wild.team = { { line, stuff } }: a champion, hidden, with these
 --		f:Begin()                 the bow; wild.brain = "first": the fight on the bridge, by the word of the story
 --		f:Play(seconds, every?)   plays, a picture every so many seconds
@@ -35,6 +36,9 @@ function Fight.open(s, options)
 		end
 	end
 	Mount:Put(p, x, Land:Height(x, z), z, "scene", 0)
+	-- One sky for the server and for the picture, or the wild one wears a weather nobody sees.
+	self.weather = options.weather or "clear"
+	Land:SetWeather(Land:At(x, z), self.weather, 9999)
 	local wild = options.wild or {}
 	self.wild = wild
 	self.key = Wild:Spawn({
@@ -63,7 +67,7 @@ function Fight:Ground(x: number, z: number)
 end
 
 function Fight:Begin()
-	self.c.kernel:Get("Land"):Ask(10, "clear")
+	self.c.kernel:Get("Land"):Ask(10, self.weather)
 	local wild = self.wild
 	if wild.brain or wild.team then
 		self.Ring:Start({ self.p }, {

@@ -37,7 +37,8 @@ local SIT = 0.55 -- seconds until it sits
 local HALF = TALL * 0.5
 local TEACH = 2.6 -- seconds without a finger until a hand shows it
 local HIC, STAY = 0.3, 2.9 -- the first friend: when the hiccup comes, how long the good end takes
-local PATIENCE = 1.5 -- it waits so long for hands that are still being made
+local PATIENCE, LONGEST = 1.5, 3 -- so many seconds it waits for hands that are still being made, and for its body. Then it plays as it is
+
 -- The hand that strokes: its face is what one looks at, never the back of a glove. Two fingers, a third as wide as it is.
 local SMALL = 0.62
 local FROM = 62 -- degrees: the hand comes from its own side and a little from below
@@ -46,6 +47,12 @@ local THICK = 0.24 -- half as thick as the two fingers
 -- Her hands by what they do; each is there twice, _l and _r. Real ones (hero) are written in here and nowhere else.
 local HANDS = { cup = "toon/hold_cup", stroke = "toon/hold_touch" }
 local THINGS = { HANDS.cup .. "_l", HANDS.cup .. "_r", HANDS.stroke .. "_l", HANDS.stroke .. "_r" }
+-- A hand that has not come yet: one white shape, so that she sees at once where she strokes. How large, and where from its fingertips.
+local MITTENS = {
+	cup = { size = V(1.15, 0.42, 1.5), at = C(0, -0.2, 0.2) },
+	stroke = { size = V(0.42, 0.95, 0.3), at = C(0, -0.42, 0.12) },
+}
+local GLOVE = Color3.fromRGB(255, 252, 244)
 
 local BLISS = { rub = true, scratch = true, still = true, rock = true } -- eyes shut, it leans into the hand
 
@@ -109,6 +116,14 @@ function Lap.new(ctx, now, at)
 			bend = 0, -- how firmly its fingertips lie on it
 		}
 	end
+	self.mittens = {}
+	if not Lap.Soon(ctx) then
+		for _, hand in self.hands do
+			self:_mitten(hand.cup, MITTENS.cup)
+			self:_mitten(hand.stroke, MITTENS.stroke)
+		end
+	end
+
 	local Big = ctx:Get("Big") -- THE LIGHT is drawn by it, everywhere the same
 	for n = 1, min(now.lights, 8) do
 		self.lights[n] = { glow = Big and Big.Glow and Big:Glow(LIGHT), gone = 0 }
@@ -347,6 +362,29 @@ function Lap:_skin(x: number, y: number, side: number): Vector3
 	return V(x, HALF * 0.84 + y, max(0.2, z))
 end
 
+function Lap:_mitten(thing: any, how: any)
+	local part, round = Instance.new("Part"), Instance.new("SpecialMesh")
+	part.Name, part.Material, part.Color, part.Size = "Mitten", Enum.Material.SmoothPlastic, GLOVE, how.size
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow =
+		true, false, false, false, false
+	part.CFrame = AWAY
+	round.MeshType = Enum.MeshType.Sphere
+	round.Parent = part
+	part.Parent = Workspace
+	self.mittens[thing] = { part = part, at = how.at }
+	self.ctx.World.Kit:Watch(thing, function()
+		self:_bare(thing)
+	end)
+end
+
+function Lap:_bare(thing: any)
+	local mitten = self.mittens[thing]
+	if mitten then
+		self.mittens[thing] = nil
+		mitten.part:Destroy()
+	end
+end
+
 local CARRIED = { lift = true, rock = true, hum = true } -- both hands stay under it
 
 function Lap:_hands(dt: number, seat: CFrame, spread: number)
@@ -465,7 +503,8 @@ end
 
 -- Its body and the hands are really there, or have been waited for long enough.
 function Lap:_here(): boolean
-	return self.body.mesh ~= nil and (self.since > SIT + PATIENCE or Lap.Soon(self.ctx))
+	local body = self.body.mesh ~= nil or self.since > SIT + LONGEST
+	return body and (self.since > SIT + PATIENCE or Lap.Soon(self.ctx))
 end
 
 function Lap:Step(dt: number, finger: any)
@@ -516,6 +555,9 @@ function Lap:Step(dt: number, finger: any)
 		self:_hands(dt, seat * A(0, 0, rad(roll * 0.35)), 0)
 	end
 	self:_circle(dt)
+	for thing, mitten in self.mittens do
+		mitten.part.CFrame = thing:GetPivot() * mitten.at
+	end
 end
 
 -- ─── What becomes of it ──────────────────────────────────────────────────────────────
@@ -662,6 +704,9 @@ function Lap:Destroy(seconds: number?)
 		self.room:Destroy()
 	end
 	self.body:Destroy()
+	for thing in table.clone(self.mittens) do
+		self:_bare(thing)
+	end
 	for _, hand in self.hands do
 		self.ctx.World.Kit:Drop(hand.cup)
 		self.ctx.World.Kit:Drop(hand.stroke)

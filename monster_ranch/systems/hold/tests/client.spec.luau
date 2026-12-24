@@ -240,6 +240,68 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it("neither its body nor the hands have come: she plays all the same, with two white mittens", function()
+		local _, _, c, hold = phone({ line = "staticat", stuff = "ink", size = 1, key = "w_1", way = "ring" })
+		local lap = hold:Lap()
+		local real, kit = lap.body, c.kernel.Core.World.Kit
+		lap.body = setmetatable({}, {
+			__index = function(_, name)
+				if name == "mesh" then
+					return nil
+				elseif type(real[name]) == "function" then
+					return function(_, ...)
+						return real[name](real, ...)
+					end
+				end
+				return real[name]
+			end,
+		})
+		for _, hand in lap.hands do -- the real loader is quick here: it has nothing to say any more
+			kit:Watch(hand.cup, function() end)
+			kit:Watch(hand.stroke, function() end)
+		end
+		local come = {}
+		kit.Expect = function()
+			return false
+		end
+		kit.Watch = function(_, thing, fn)
+			come[thing] = fn
+			return function() end
+		end
+		for thing in table.clone(lap.mittens) do
+			lap:_bare(thing)
+		end
+		local round = { size = t.Roblox.Vector3.new(0.4, 0.9, 0.3), at = t.Roblox.CFrame.new() }
+		for _, hand in lap.hands do
+			lap:_mitten(hand.stroke, round)
+			lap:_mitten(hand.cup, round)
+		end
+		expect(until_(c, 4, function()
+			return lap.phase == "play"
+		end)).toBe(true)
+		local seen = false
+		until_(c, 6, function()
+			for thing, mitten in lap.mittens do
+				local at = lap.base:PointToObjectSpace(mitten.part.Position)
+				seen = seen or at.Y > 0 and at.Magnitude < 8
+				expect((mitten.part.Position - thing:GetPivot().Position).Magnitude < 1).toBe(true)
+			end
+			return seen
+		end)
+		expect(seen).toBe(true)
+		expect(until_(c, 30, function()
+			return lap.phase ~= "play"
+		end)).toBe(true)
+		-- The real one is there: its mitten goes. The others go with the hold.
+		local cup = lap.hands[1].cup
+		come[cup]()
+		expect(lap.mittens[cup]).toBeNil()
+		expect(next(lap.mittens) ~= nil).toBe(true)
+		kit.Watch = nil
+		lap:Destroy()
+		expect(next(lap.mittens)).toBeNil()
+	end)
+
 	it("nobody has to: it hops down by itself, and the server ends what never ends", function()
 		local h, p, c, hold =
 			phone({ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 })

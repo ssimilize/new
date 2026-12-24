@@ -145,7 +145,12 @@ function Show:Hero(): CFrame
 end
 
 -- Does this wild one (x, z, studs) stand before the lens so large that nobody looks at the two? Small ones may watch from afar.
+-- The one she fights is in the picture already: its body of the meadow, and the rough shape that stands in for it, are not.
 function Show:Looms(row: any): boolean
+	if row.key == self.row.foe.key then
+		return true
+	end
+
 	local at = self.stand:Local(Vector3.new(row.x, 0, row.z))
 	local away = -at.Z
 	return away > -row.studs
