@@ -146,6 +146,8 @@ Events   Herd buffer                    10 a second to each player: all within 2
          Gone { ids }
 Topics   Came { key, line, way }        Left { key, why }
 P  marks = { { way, land, x, z, at } }  at most three: what you left out there and what comes of it, on any server
+Reads `Calendar.guests(week, land)`: one herd each of the two families visiting this land this week, in its stuff, five places in turn. `Get(key).guest = true`. Nobody else is
+of a stuff that is not of this land, except by a way.
 Server   Mark(player, way, x, z) -> boolean      Marks(player) -> { mark }
          Get(key) -> { key, id, line, stuff, coat, size, x, z, r, mood, land, way = false | id, only = false | user } | nil
          Near(x, z, reach) -> { row }   Spawn({ line, stuff, coat?, size, x, z, way?, life?, only? }) -> key | nil    Remove(key, why)
@@ -170,8 +172,9 @@ Topics   Began { fight, kind }          Over player { fight, kind, won, first, f
 G  fights = { f1 = { id, kind, x, z, beat, at, ends, over = false | "won" | "lost" | "left", foe = { key, line, stuff, coat, name, body, turn, max, stars, need },
               sides = { u1 = { user, key, line, stuff, coat, body, stars, charge, may, can, answered, act, team } } } }
               at = when it changes, ends = the clash, foe.turn = the beat its body is for; may, can (with the power) = sets of bodies as bits
-Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival"|"champion"|"friend", team?, brain?, name? }) -> id | nil, why
-         Of(player) -> fight | nil      Stop(id, why)
+P  habit = { 68 numbers 0..99 }: what she chooses after what; row 0 = first beat, else (mine, its) of the last beat; four sizes a row. A row over 64 is halved
+Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival"|"champion"|"friend", team?, brain?, habit?, name? }) -> id | nil, why
+         Of(player) -> fight | nil      Stop(id, why)      Habit(player) -> { 68 numbers }: with `habit` in Start somebody fights as she does
 Shared   Rules.clash(a, b) -> 1 | 0 | -1      Rules.step(fight, answers) -> hits       Rules.brain(name, view, rng) -> body
 ```
 A hidden choice (people, brains) is **never** in G before the beat closes. Two hits on a wild one = `Big:Shake`: its lights are yours. 0 with two stars: over, won.
@@ -212,9 +215,9 @@ A new player owns Big Mama: `staticat`, ink, start 3. At most 400. Cheat: team o
 Depends on nothing. No actions, so nothing to cheat.
 ```
 Events   Got { kind, id, n, why }       Topics   Got { kind, id, n, why }
-P  star = { all = n }, stuff = { [stuff] = n }, treat = { [food] = n }, thing = { [recipe] = n }, dream = { [id] = n }
+P  star = { all = n }, stuff = { [stuff] = n }, treat = { [food] = n }, thing = { [recipe] = n }, dream = { [id] = n }, dye = { [coat] = n }
 Server   Add(player, kind, id, n, why) -> added      Take(player, kind, id, n, why) -> boolean       Count(player, kind, id?) -> n
-         Room(player, kind) -> n        kinds: star (id "all") stuff treat thing dream;  RegisterRoom(name, fn(player, kind) -> more)
+         Room(player, kind) -> n        kinds: star (id "all") stuff treat thing dream dye;  RegisterRoom(name, fn(player, kind) -> more)
 ```
 Prices are flat; nothing multiplies. Treats 30, things 12 (home makes it 60). Budget 0.5 MB.
 
@@ -240,16 +243,20 @@ Depends on big (kind `h`, purse `home`), land, mount, friends, bag. Takes over b
 Actions  Pocket { key } 2               a kitten-sized thing of a land goes into the bag -> { recipe }
          Place { recipe, x, z, turn 0..7 } 6    Move { slot, x, z, turn } 6    Away { slot } 6       x, z = studs from the middle, -48..48
          Make { id, have } 3            a finished toy of content/Decor, for stars and stuff, into the bag -> { count }
-         Step { to } 1                  the next home step       Look { site, rev } 4: what stands there -> { rev, pieces }
+         Step { to } 1                  the next home step       Look { site, rev } 4: what stands there -> { rev, may, pieces, guests, pals }
          Invite { user, on } 2          may change sizes and pieces here      Visit { site } 1: takes me to its gate
-Topics   Placed { recipe, slot, owner } Stepped { step }      Visited { owner }    Moved { site }
+         Greet { guest } 2              thanks a visitor -> { gift, likes, joined? }
+Topics   Greeted { line, likes, joined? }    Placed { recipe, slot, owner } Stepped { step }      Visited { owner }    Moved { site }
 S  site = id | false, lights, free      lights of the home: all, and those nobody uses
-P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size } }, next, invited = { u2 = true }
+P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size } }, next, invited = { u2 = true },
+   guests = { g1 = { line, stuff, slot, gift } }, likes = { [line] = 1..2 }, came = six-hour period of the last ones
 G  sites = { s1 = false | { user, name, step, rev } }
 Server   Site(player) -> { id, x, z } | nil     Owner(x, z) -> player | nil      Step(player)      Pieces(player)      May(player, owner) -> boolean
          Lights(player) -> lights of the home: friends + 2 a step      RegisterLights(name, fn(player) -> more)
          Spot(player, x, z) -> X, Z     Add(player, recipe, x, z, turn?) -> slot: a present     Find(player, recipe) -> slot, piece
-Client   Root(key)   Placing() -> boolean
+         Pals(player) -> { [id] = row }: friends who laze about at home      RegisterPost(name, fn(player, id) -> boolean): this one has something to do
+Client   Root(key)   Placing() -> boolean   Mine() -> site   Yard(user?)   Build(recipe?)
+         Rows(fn(recipe) -> { look, act } | nil)     Makes(name, { list, make }): what else is made on the hammer shelf
 ```
 Claims a site when you join, leaves it when you go. Pieces of others come with `Look` when `rev` moved, never through G. Cheat: building what you do not have:
 `Bag:Take` first. Budget 2 MB, 6,000 instances (300 pieces x 20).
@@ -257,9 +264,11 @@ Claims a site when you join, leaves it when you go. Pieces of others come with `
 ### work: shown once, done for ever
 Depends on home, friends, bag, big, mount. Reads `Powers[..].work`.
 ```
-Actions  Show { place, id } 1           rode it there, did it once     Rest { place } 2       Fetch {} 1: the store into the bag -> { goods }
+Actions  Build { place, have } 1        a new place, 150 stars for each that stands -> { slot }
+         Show { place, id } 1           rode it there, did it once     Rest { place } 2       Fetch {} 1: the store into the bag -> { goods }
 Topics   Shown { place, id }            Fetched { goods }
-P  places = { garden = { id, size, since } }, store = { [good] = n }
+P  places = { garden = { id, size, since } }, store = { [good] = n }, at, given
+S  rates, room      G  crews = { u2 = { [place] = who } }, heaps = { u2 = { [good] = 0..5 } }: everybody sees them
 Server   Rate(player, place) -> units an hour      Store(player)     Busy(player, id) -> place | nil
 ```
 Same speed there or away, until the store is full. A worker's size costs lights of the home. Cheat: clock: server time only; gain 0. Budget 0.5 MB, 400 instances.
@@ -283,8 +292,13 @@ Depends on friends, big, mount, bag, hold, wild. Reads `content/Dreams`.
 Actions  Begin { ids 1..3 } 0.5   Enter { dream } 1    Reach { dream, floor, door 0..3 } 2     Call { dream, id } 1: a sleeper's power    Wake {} 1
 Topics   Began { dream, place, trouble, wish }         Floor { dream, floor }      Woke { dream, floors, wish }
 P  depth, seen = { [place] = true }
-G  open = { d1 = { id, slot, seed, place, trouble, wish, floor, allows, ends, users = { userId }, sleepers = { { line, stuff, size, calls } } } }
+G  open = { d1 = { id, slot, seed, place, trouble, wish, first, floor, door, allows, began, ends, users = { userId }, power, bed = { x, y, z },
+                  sleepers = { { id, line, stuff, coat, size, calls } }, done, gate, grown = { per room }, guard, found, wished } }
+Events   Act { what, room?, user?, size? }: struck, won, lost, found, wish ...      Morning { floors, wish, stars, gift, depth, record }
+Cues     Opened { floor, place }      Closed
 Server   Of(player) -> dream | nil      what a floor allows goes to big: Big:RegisterLimit("Dreams", fn)
+Client   Now() -> row | nil   Fall(ids)   Enter(id)   Call(monster)   Wake()   At() -> x, y, z, size
+Things of a dream are bodies of kind `d`: `d_<slot>_<floor>_<room>` (Big:RegisterKind). A dream floor lies at y 60: riding takes ground below 0 as water.
 ```
 Everything of a dream comes from its seed. Cheat: jumping floors: at least 20 s a floor, doors by size. Budget 2 MB, 1,500 instances.
 
@@ -292,23 +306,31 @@ Everything of a dream comes from its seed. Cheat: jumping floors: at least 20 s 
 Depends on big, friends, home, land, mount, bag.
 ```
 Actions  Lay { a, b } 0.5         Carry { egg | "none" } 2     Bed { egg, stuff } 1     Open { egg } 1     Adopt {} 1: the egg that hops after me
+         Pour { egg, coat } 1     a jar of weather over it
 Events   Liked { egg, land, n, x, z }     Sat { egg, sits, well }     Born { user, id, line, stuff, coat, x, z } to all within 300 studs
 Topics   Laid { egg, line, way }          Hatched { id, line, stuff, coat, way }
 P  eggs = { e1 = { line, coat, way, at, seed, warm = { [land] = seconds }, likes = { [land] = n }, bed = false | stuff, till, of?, sits?, wish?, ask? } },
    next, carry = false | egg, tail = false | egg, laid = { unix } one a nest
 S  stray = false | { x, z, line, till }, place = false | { x, z, count }
 G  backs = { [u<id>] = { user, line, coat, land = false | land, stage = 0..3 } }
+   egg also: wish = false | { kind, at? }, granted = n, sky = { [coat] = seconds }      jars = { [coat] = n }      lived = { ["m1 m4"] = { n, n } }
 Server   Give(player, { line, coat?, way }) -> egg     Carried(player) -> egg | nil     Eggs(player)     Stray(player, line?) -> boolean
+         Jar(player, coat) -> n: she won a weather
 ```
-10 minutes carried in one land, counted for each land, or 40 stuff and 2 hours at home. No dice: the first parent gives the family, the second the coat. The corner 36 west and 36 north of the middle of a ranch, 13 studs around, belongs to the nests. Cheat: none can choose the land without being there; who does not move warms nothing. Budget 0.5 MB, 60 instances.
+10, 15 or 20 minutes carried in one land (rarity in `Lines`), counted for each land, 2.5 less for each wish granted, or 40 stuff and 2 hours at home. **Wishes** are things one does: a ring won
+here, a mouse hole, the head of a hill, a song in three sizes, wet, another egg close by, a place. One at a time, a new one when one strokes it. **No nest rests:** two who share three
+first times lay, and again when each of them has a new one (`lived`). **Look:** a whole minute under a great weather (`Land:Weather`) with it on the back, or a jar, else the second
+parent's. No dice: the first parent gives the family, the second the coat. The corner 36 west and 36 north of the middle of a ranch, 13 studs around, belongs to the nests. Cheat: none can choose the land without being there; who does not move warms nothing. Budget 0.5 MB, 60 instances.
 
 ### story: the first minute, footprints, hearts, Baron Most
 Depends on big, mount, land, friends, bag. Must not hold rewards of others: it counts.
 ```
 Actions  Seen { step } 2
-Events   Film { id }              Topics   Step { step }     Heart { land, hearts }     Print { land }
-P  step = "mama", twelfths = { [land] = 0..120 }, prints = { [land] = true }, seen = { [step] = true }
-Server   Step(player) -> id       Hearts(player, land) -> 0..10          AddHeart(player, land, twelfths, why) -> hearts
+Events   Film { id }              Topics   Step { step }     Heart { land, hearts, piece }     Print { land }
+P  step = "mama", sewn = { [land] = bits }, silver = { [land] = bits }, prints = { [land] = true }, seen = { [step] = true }
+Server   Step(player) -> id       Hearts(player, land) -> 0..10     Sewn(player, land, piece) -> boolean
+         Sew(player, land, piece) -> hearts      `content/Hearts` names the twenty pieces and the ten silver ones, and which system sews which. A piece
+                                                 twice is nothing, so nobody has to remember it. Silver only when the land has given its light
 ```
 `"friend"` (3 lights) is granted when the first new friend has joined. Cheat: `Seen` skips a film, pays nothing. Budget 1 MB, 200 instances.
 
@@ -327,9 +349,13 @@ Depends on ring, friends, land, mount, bag, story. Muchlings, rivals, champions,
 ```
 Actions  Greet { who } 1          Cup { cup 3 | 8 } 0.5
 Topics   Beaten { who, kind, land }
-P  beaten = { [who] = true }      G  out = { [who] = { who, land, x, z } }
+P  beaten = { [who] = true }, met = { { look, won } } at most five: whom her three have met since she was last here
+G  out = { [who] = { who, land, x, z } }, camp = { [land] = { x, z, team = { { line, stuff, coat, hat } x3 }, coat, day } }
 Server   Beaten(player, who) -> boolean
 ```
+**A camp is a real team:** when somebody leaves, folk puts her three and `Ring:Habit` into one shared shelf (no name, no user id shown); every land has one camp a day, drawn from it by
+strength, made up while the shelf is empty. Whoever wins gets `Nests:Jar(player, camp.coat)`; the other one loses nothing and finds the meeting in `met`. **Champions of the week:**
+`Calendar.champions(week)` walk the roads again under the turned rule, for a jar and a silver piece.
 Fights only through `Ring:Start`. Cheat: `Greet` from afar: near only. Budget 0.5 MB, 400 instances.
 
 ### leap: the seesaw as travel
@@ -411,8 +437,20 @@ Startup order follows from the dependencies: big, bag | land, friends | mount | 
 | folk | a Muchling with three stolen monsters | ring (`Start` with a team) |
 | dreams | three floors from three sleepers | mount (`Put`), hold (`Offer`), big |
 
-## 6b. Changes since the lanes started (newest last; lane named = please build it)
+## 6b. Changes since the lanes started (newest first; lane named = please build it)
 
+- 15:55Z **the long run** (`NUMBERS.md` 13, from the simulated players; the blocks above say it already). Two shared tables are in: `content/Hearts.luau`,
+  `content/Calendar.luau` (day, week, guests, champions; hills adds wonders and the turned rules), spec `core/tests/LongRun`.
+  **story** `Sew(player, land, piece)` instead of `AddHeart`, bits instead of twelfths; sews `baron` and `family1..4` itself (start).
+  **tasks** sews `wrong1..3`, `hole1..6`, `game`, `shape` (a picture on which one sees what the whole land is: from a hill's back, a leap, a far seat); a mouse hole pays 90; once a game
+  day a lost egg lies in one of the six (`Nests:Give`) (games). **folk** sews `champion1..3`, camps, champions of the week, jars (folk). **hills** sews `hill`; a gong pays 500 the first
+  time of a real day (`Calendar.day`), then 150 (hills). **wild** guests instead of `WANDERER`; a way gives each of its families once, for one you know its egg (`Nests:Give`, with the
+  weather of the moment); a way at most once a real day gives a page (wild). **ring** `habit` (ring). **nests** wishes, weather, jars, no resting nest (folk). **friends**
+  `book = { [line_stuff] = bits }`: bit 0 plain, then the ten coats in the order of `content/Coats`; topic `Page { line, stuff, look, first }`; `Friends:Kin(player, stuff) -> n` families
+  in this stuff, sews `kin12 kin24 kin36` (wild). **dreams** any floor down to the record; the first dream of a real day brings a family she lacks, else a page; one seed a week is the same
+  for everybody, how deep her friends came hangs there as night lamps (dreams). **home** lights = families that live there (36 at most) + 2 a step; from step 5 on in blocks; no pay
+  by the minute, 45 stars for each first new kind of thing (home). **hud** the patch of a land with twenty pieces, a page of the book with eleven patches (hud).
+  Silver pieces, camps, champions of the week and habits are not needed for the first evening.
 - 15:25Z all nine land pages are in. **A way may be awake in several lands** (the four of a land are drawn from the seed; a page only says where one fits
   best) (wild). **Laws of the stuffs, starting numbers** for whoever moves a body: jelly gives back 0.8 of a fall on the beat, 0.5 off it; clay squeezes to
   1 stud and runs 1.3 times as fast through gaps; plush climbs 14 studs/s; foil glides 40 studs/s and sinks 14 / 20 / 30 / 45 from hill to kitten;
