@@ -202,7 +202,7 @@ function Pudding.Hint(shelf: any, place: any, now: any, player: any): any
 	local dx, dz = tx - x, tz - z
 	local long = math.max(0.1, math.sqrt(dx * dx + dz * dz))
 	local step = math.min(4, long)
-	return { x = at.x + dx / long * step, z = at.z + dz / long * step, size = 0 }
+	return { x = at.x + dx / long * step, z = at.z + dz / long * step, size = 0, near = 0.4 }
 end
 
 return Pudding

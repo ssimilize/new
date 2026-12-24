@@ -22,8 +22,8 @@
 	  Tasks:Ever(player, kind) -> boolean         has she ever finished one of this kind
 	  Tasks:Finish(player, task) -> boolean       the server saw it solved: pays, once a game day
 	  Tasks:Place(task) -> its row in Config.PLACES
-	  Tasks:Hint(player, task?) -> nil | { key?, to?, x?, z?, size?, what?, n? }     what somebody who knows the game does next, in
-	              this order: make `key` as big as `to`, go to x z, be as big as `size`, Act { what, n }. Without task: the one she is in
+	  Tasks:Hint(player, task?) -> nil | { key?, to?, x?, z?, near?, size?, what?, n? }     what somebody who knows the game does next, in
+	              this order: make `key` as big as `to`, go to x z (as exactly as `near` studs, 2 is enough without it), be as big as `size`, Act { what, n }. Without task: the one she is in
 
 	Topic Done { task, kind, land, problem, paid }: problem = it was something in the wrong size
 

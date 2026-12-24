@@ -53,6 +53,7 @@ return {
 	KINDS = {
 		bridge = {
 			module = "Bridge",
+			verb = "fit",
 			icon = "paw",
 			problem = true,
 			length = "short",
@@ -65,6 +66,7 @@ return {
 		},
 		keyhole = {
 			module = "Keyhole",
+			verb = "carry",
 			icon = "home",
 			problem = true,
 			length = "short",
@@ -77,6 +79,7 @@ return {
 		},
 		lookout = {
 			module = "LookOut",
+			verb = "look",
 			icon = "camera",
 			length = "short",
 			mood = "calm",
@@ -86,6 +89,7 @@ return {
 		},
 		hole = {
 			module = "Hole",
+			verb = "steer",
 			icon = "feather",
 			length = "middle",
 			mood = "calm",
@@ -97,6 +101,7 @@ return {
 		},
 		bedtime = {
 			module = "Bedtime",
+			verb = "carry",
 			icon = "moon",
 			problem = true,
 			length = "short",
@@ -109,6 +114,7 @@ return {
 		},
 		scales = {
 			module = "Scales",
+			verb = "fit",
 			icon = "scale",
 			problem = true,
 			length = "short",
@@ -121,6 +127,7 @@ return {
 		},
 		herd = {
 			module = "Herd",
+			verb = "drive",
 			icon = "friends",
 			length = "middle",
 			mood = "calm",
@@ -132,6 +139,7 @@ return {
 		},
 		trail = {
 			module = "Trail",
+			verb = "fit",
 			icon = "leaf",
 			length = "long",
 			mood = "calm",
@@ -142,6 +150,7 @@ return {
 		},
 		race = {
 			module = "Race",
+			verb = "steer",
 			icon = "flag",
 			length = "short",
 			mood = "wild",
@@ -152,6 +161,7 @@ return {
 		},
 		cork = {
 			module = "Cork",
+			verb = "pull",
 			icon = "paw",
 			length = "short",
 			mood = "wild",
@@ -162,6 +172,7 @@ return {
 		},
 		hat = {
 			module = "Hat",
+			verb = "still",
 			icon = "paw",
 			length = "short",
 			mood = "wild",
@@ -172,6 +183,7 @@ return {
 		},
 		pond = {
 			module = "Pond",
+			verb = "still",
 			icon = "paw",
 			length = "long",
 			mood = "calm",
@@ -182,6 +194,7 @@ return {
 		},
 		copy = {
 			module = "Copy",
+			verb = "fit",
 			icon = "music",
 			length = "short",
 			mood = "wild",
@@ -191,6 +204,7 @@ return {
 		},
 		dash = {
 			module = "Dash",
+			verb = "steer",
 			icon = "bag",
 			length = "short",
 			mood = "wild",
@@ -202,6 +216,7 @@ return {
 		},
 		seek = {
 			module = "Seek",
+			verb = "look",
 			icon = "question",
 			length = "middle",
 			mood = "wild",
@@ -212,6 +227,7 @@ return {
 		},
 		sumo = {
 			module = "Sumo",
+			verb = "time",
 			icon = "bowl",
 			length = "short",
 			mood = "wild",
@@ -222,6 +238,7 @@ return {
 		},
 		bell = {
 			module = "Bell",
+			verb = "time",
 			icon = "music",
 			problem = true,
 			length = "short",
@@ -234,6 +251,7 @@ return {
 		},
 		bubble = {
 			module = "Bubble",
+			verb = "time",
 			icon = "moon",
 			problem = true,
 			length = "short",
@@ -246,6 +264,7 @@ return {
 		},
 		pudding = {
 			module = "Pudding",
+			verb = "drive",
 			icon = "bowl",
 			length = "short",
 			mood = "wild",
@@ -256,6 +275,7 @@ return {
 		},
 		lamps = {
 			module = "Lamps",
+			verb = "steer",
 			icon = "leaf",
 			length = "short",
 			mood = "wild",
@@ -266,6 +286,7 @@ return {
 		},
 		flower = {
 			module = "Flower",
+			verb = "steer",
 			icon = "leaf",
 			length = "short",
 			mood = "calm",
@@ -276,6 +297,7 @@ return {
 		},
 		picnic = {
 			module = "Picnic",
+			verb = "drive",
 			icon = "bowl",
 			length = "middle",
 			mood = "wild",
@@ -286,6 +308,7 @@ return {
 		},
 		rope = {
 			module = "Rope",
+			verb = "pull",
 			icon = "friends",
 			length = "short",
 			mood = "wild",
@@ -296,6 +319,7 @@ return {
 		},
 		boats = {
 			module = "Boats",
+			verb = "look",
 			icon = "friends",
 			length = "short",
 			mood = "wild",
@@ -306,6 +330,7 @@ return {
 		},
 		plug = {
 			module = "Problem",
+			verb = "fit",
 			icon = "cloud",
 			problem = true,
 			length = "short",

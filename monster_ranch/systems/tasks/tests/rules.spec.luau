@@ -105,4 +105,13 @@ return function(t)
 			end
 		)
 	end)
+
+	describe("What the hands do", function()
+		it("is said in one of eight words for every kind", function()
+			local words = { "fit", "steer", "drive", "look", "still", "time", "pull", "carry" }
+			for id, kind in t.Shared("Tasks", "Config").KINDS do
+				expect({ id, table.find(words, kind.verb) ~= nil }).toEqual({ id, true })
+			end
+		end)
+	end)
 end

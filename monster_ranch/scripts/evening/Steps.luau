@@ -69,7 +69,6 @@ return function(bot, t)
 			bot:Be(best.needs, best.needs == 3)
 		end
 		bot:Doing("task " .. best.kind)
-		local how = {}
 		local heard = bot:Heard("Tasks.Done")
 		local before, till = #heard, bot:Now() + patience
 		-- A friend is at it, or she lies there herself, or it is bedtime: she waits a little, then it is something for another time.
@@ -154,7 +153,6 @@ return function(bot, t)
 			table.sort(words)
 			wish = table.concat(words, ", ")
 			if hint and hint.key and hint.to then
-				how.thing = true
 				if
 					not try("Big.Size", { key = hint.key, size = hint.to })
 					and string.find(refused, "more Big")
@@ -162,7 +160,6 @@ return function(bot, t)
 					if bot:Size() > 0 and not hint.size then
 						bot:Be(0) -- what she rides holds lights as well
 					else
-						how.borrow = true
 						local Big, big = bot:Sys("Big"), t.Content("Big")
 						local lacks = big.cost(hint.to) - big.cost(Big:Size(hint.key))
 						bot:Borrow(function()
@@ -172,15 +169,12 @@ return function(bot, t)
 				end
 			end
 			if hint and hint.x then
-				how.go = true
-				bot:Walk(hint.x, hint.z, 2)
+				bot:Walk(hint.x, hint.z, hint.near or 2)
 			end
 			if hint and hint.size then
-				how.body = true
 				bot:Be(hint.size)
 			end
 			if hint and hint.what then
-				how.act = true
 				try("Tasks.Act", { task = best.id, what = hint.what, n = hint.n })
 			end
 			bot:Wait(0.4)
@@ -198,7 +192,6 @@ return function(bot, t)
 				try("Tasks.Begin", { task = best.id })
 			end
 		end
-		bot.diary:Trick(best.id, how)
 		return best
 	end
 	-- One of the open tasks of Toon Meadows, of the first of these kinds that is there.

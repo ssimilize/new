@@ -70,17 +70,24 @@ function Lamps.Idle(shelf: any, place: any, now: any)
 end
 
 function Lamps.Hint(shelf: any, place: any, now: any, player: any): any
-	local lamps, at = Plan.make(now.seed).lamps, shelf.Mount:Where(player)
-	local x, z = if at then at.x - place.x else 0, if at then at.z - place.z else 0
-	local best, least = nil, math.huge
+	local lamps, at, size = Plan.make(now.seed).lamps, shelf.Mount:Where(player), shelf.Size(player)
+	local list, burns = {}, false
 	for n, when in now.lit do
-		local far = (lamps[n].x - x) ^ 2 + (lamps[n].z - z) ^ 2
-		if not when and far < least then
-			best, least = lamps[n], far
+		if when then
+			burns = true
+		else
+			table.insert(list, n)
 		end
 	end
-	best = best or lamps[1]
-	return { x = place.x + best.x, z = place.z + best.z, size = if best.high then 1 else 0 }
+	-- none burns yet: the one to begin with is the one from which the way is shortest, however far it is
+	local from = burns and at and { x = at.x - place.x, z = at.z - place.z, size = size } or nil
+	local way = Plan.way(lamps, list, from)
+	local lamp = lamps[way[1] or 1]
+	local want = if lamp.high then 1 else 0
+	if at and size ~= want then
+		return { size = want } -- first the body, then the way: a horse is there three times as soon
+	end
+	return { x = place.x + lamp.x, z = place.z + lamp.z, size = want }
 end
 
 return Lamps
