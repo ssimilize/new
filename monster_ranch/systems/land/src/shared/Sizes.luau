@@ -323,7 +323,7 @@ return {
 	["jelly/nest"] = { 7, 3, 7, -0.1 },
 	["jelly/octo"] = { 92, 82, 96, -22.7 },
 	["jelly/old_cup"] = { 17, 12, 13, -0 },
-	["jelly/old_cup_lies"] = { 14, 16, 13, 1.1 },
+	["jelly/old_cup_lies"] = { 14, 16, 13, -0.5 },
 	["jelly/old_stone"] = { 9, 2, 9, -0.1 },
 	["jelly/piano"] = { 57, 62, 52, -21.1 },
 	["jelly/plain_isle"] = { 36, 22, 33, -20.9 },

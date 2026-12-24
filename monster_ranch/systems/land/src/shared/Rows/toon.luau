@@ -5,6 +5,13 @@ return [[
 ring bale 5 115,-350 50 horse x0.7-0.95 from20 to200
 at decor_sign 74,-318 horse x1.4 turn140
 
+at decor_bouncer -36,62 horse turn40
+at decor_bouncer 38,60 kitten x0.35 turn-30
+at cottage -25,190 house x1.1 turn90
+on cottage_home 0,0,0
+at decor_bouncer 50,187 horse x1.1 turn-90
+at decor_bouncer -424,58 horse turn60
+
 at lantern -202,84 horse x1.2 turn-70
 at lantern -227,91 horse x1.2 turn110
 at decor_sign -199,72 kitten x0.8 turn110
@@ -39,10 +46,10 @@ at goose -152,418 horse x1 turn60 breathe0.03
 at goose -138,416 horse x0.8 turn100 breathe0.03
 at goose -58,396 horse x1 turn220 breathe0.03
 at goose -44,404 horse x1.1 turn250 breathe0.03
-at decor_bouncer -152,374 kitten x0.7
+at decor_bouncer -152,374 kitten x0.4
 at decor_bouncer -160,398 horse x2.6
 at decor_bouncer -62,434 house x7
-at decor_bouncer -106,430 kitten x0.7
+at decor_bouncer -106,430 kitten x0.4
 ring flowers 3 -10,424 16 kitten x0.5
 
 ring sunflower 8 335,330 62 house x0.8-1 in sway3 from10 to330
@@ -65,6 +72,9 @@ line fence_peep 24 282,-292 258,-330 282,-372 330,-392
 
 at plaza -330,-300 x0.45 flat
 at decor_fountain -330,-300 horse x1.5
+at decor_bouncer -326,-338 horse turn20
+at decor_bouncer -326,-263 horse x0.9 turn160
+at decor_bouncer -300,-284 kitten x0.35 turn80
 at cottage -319,-361 house x0.95 turn-10
 on cottage_home 0,0,0
 at cottage -345,-360 house x1 turn14
