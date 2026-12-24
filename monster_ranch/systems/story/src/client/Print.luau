@@ -165,6 +165,8 @@ function Print:_runner(): any
 	}
 end
 
+Print.HEEL = HEEL
+
 function Print:Step(dt: number, from: Vector3?)
 	self.time += dt
 	local found = self:_found()

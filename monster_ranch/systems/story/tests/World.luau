@@ -32,8 +32,8 @@ return function(t)
 						w.busy[p] = nil
 					end
 				end,
-				Put = function(_, p, x, y, z, why)
-					w.at[p] = { x = x, y = y, z = z, land = "toon" }
+				Put = function(_, p, x, y, z, why, r)
+					w.at[p] = { x = x, y = y, z = z, r = r, land = "toon" }
 					w.put[p] = why
 				end,
 			},

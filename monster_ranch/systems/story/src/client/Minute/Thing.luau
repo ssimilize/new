@@ -86,6 +86,9 @@ end
 
 function Thing:At(cframe: CFrame, scale: number?, squash: Vector3?, again: boolean?)
 	local to, form = scale or self.scale, squash or ONE
+	if not again and cframe == self.at and to == self.scale and form == self.form then
+		return
+	end
 	local new = again or to ~= self.scale or form ~= self.form
 	self.at, self.scale, self.form = cframe, to, form
 	local all = form * to

@@ -266,6 +266,20 @@ local function bridge(player: any, now: number)
 	end
 end
 
+-- ─── The first minute ────────────────────────────────────────────────────────────────
+
+-- Out of the film's hands, onto the grass where she sat, with her face to where the gold leads. Whoever ends it: her client that has
+-- shown it, or the clock, should that client have broken on the way.
+local function release(player: any)
+	if Story:Did(player, "mama") then
+		return
+	end
+	local at, to = Config.SNEEZE, Config.BARON
+	Mount:Put(player, at.x, Land:Height(at.x, at.z), at.z, FILM, math.atan2(at.x - to.x, at.z - to.z))
+	Mount:Give(player, FILM)
+	did(player, "mama")
+end
+
 -- ─── The first Hill, and the eye ──────────────────────────────────────────────────────
 
 local function played(player: any, now: number): number
@@ -414,17 +428,11 @@ function Story.Init(context)
 		if not row or not row.film or args.step == "eye" and not filmed[player] then
 			ctx:Fail("Not just now.")
 		end
-		if args.step == "mama" and not Story:Did(player, "mama") then
-			Mount:Put(
-				player,
-				Config.SNEEZE.x,
-				Land:Height(Config.SNEEZE.x, Config.SNEEZE.z),
-				Config.SNEEZE.z,
-				FILM
-			)
-			Mount:Give(player, FILM)
+		if args.step == "mama" then
+			release(player)
+		else
+			did(player, args.step)
 		end
-		did(player, args.step)
 		return {}
 	end)
 	ctx:Every(0.5, function()
@@ -440,6 +448,9 @@ function Story.Init(context)
 	ctx:Every(2, function()
 		local now = ctx:Exact()
 		for _, player in ctx:Players() do
+			if now - (joined[player] or now) > Config.FILM then
+				release(player)
+			end
 			gong(player, now)
 			eye(player, now)
 		end

@@ -48,10 +48,9 @@ function Rider:_hide()
 		end
 	end
 	local system = self.ctx:Get("Hero")
-	local mine = system and system:Mine()
-	if mine and mine ~= self.hero then
-		mine:Show(0)
-		self.mine = mine
+	if system and not self.system then
+		self.system = system
+		system:Lend(true)
 	end
 end
 
@@ -97,11 +96,12 @@ end
 
 function Rider:Destroy()
 	self.hero:Destroy()
+	if self.system then
+		self.system:Lend(false) -- it knows whether one sees the character of Roblox or not
+		return
+	end
 	for part, was in self.hidden do
 		part.LocalTransparencyModifier = was
-	end
-	if self.mine then
-		self.mine:Show(1)
 	end
 end
 

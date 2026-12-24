@@ -145,11 +145,14 @@ function Mill:Step(dt: number)
 		)
 	self.cloth:At(self.hang, p)
 	local shines = min(1, max(leg, fly) * 1.4)
-	self.gold:Show(shines > 0.05 and p > 0.5)
-	self.gold:At(
-		self.hang * CFrame.new(36 * p, -70 * p, 0) * CFrame.Angles(0, time * 0.7, 0),
-		2.2 * max(0.05, shines)
-	)
+	local lit = shines > 0.05 and p > 0.5
+	self.gold:Show(lit)
+	if lit then
+		self.gold:At(
+			self.hang * CFrame.new(36 * p, -70 * p, 0) * CFrame.Angles(0, time * 0.7, 0),
+			2.2 * shines
+		)
+	end
 end
 
 function Mill:Destroy()

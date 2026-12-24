@@ -26,8 +26,10 @@ function Skip.new(ctx: any, fn: () -> ()): any
 		end
 	end
 	self.links = {
-		UserInputService.InputBegan:Connect(function(input)
-			key(input, true)
+		UserInputService.InputBegan:Connect(function(input, taken)
+			if not taken then -- somebody corrects a word in the chat
+				key(input, true)
+			end
 		end),
 		UserInputService.InputEnded:Connect(function(input)
 			key(input, false)

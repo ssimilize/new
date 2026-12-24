@@ -214,9 +214,9 @@ function Minute.new(ctx: any, parent: Instance, mill: any, done: () -> ()): any
 	local Mount = ctx:Get("Mount")
 	if Mount then
 		Mount:Take("film")
-		local feet =
-			CFrame.new(Config.SNEEZE.x, self.height(Config.SNEEZE.x, Config.SNEEZE.z), Config.SNEEZE.z)
-		Mount:Carry({ hero = feet, body = feet * CFrame.new(0, -400, 0), pose = "sit" })
+		self.carry = { hero = self.lap, body = self.lap * CFrame.new(0, -400, 0), pose = "sit" }
+		self:_carries()
+		Mount:Carry(self.carry)
 	end
 
 	self.light = Stage.Light:Push("morning", nil, 0)
@@ -231,6 +231,16 @@ function Minute.new(ctx: any, parent: Instance, mill: any, done: () -> ()): any
 		end,
 	})
 	return self
+end
+
+-- Her real character goes with the picture, deep under the hill: the land is there where the player is, and no other newcomer sees her
+-- sitting in his own film. When it is over, she stands where she sat, with her face to where the gold leads.
+local UNDER = CFrame.new(0, -60, 0)
+function Minute:_carries()
+	local on = self.Phase == "wake" or self.Phase == "ride"
+	if self.carry then
+		self.carry.hero = (if on then CFrame.new(self.me.x, 0, self.me.z) else self.lap) * UNDER
+	end
 end
 
 function Minute:_body(size: number): any
@@ -509,16 +519,19 @@ end
 
 -- Under the cover (boot/first: her closed eyes over the whole screen) no second of the film passes. When she has her body, he is there
 -- and the land stands, it may go: behind it she sleeps.
+-- A slow save may find the cover gone: then she is waited for all the same, else the film would begin with an egg.
 function Minute:_covered(dt: number): boolean
-	if self.open or not Cover.Closed() then
-		self.open = true
+	if self.open then
 		return false
 	end
 	self.waited = (self.waited or 0) + dt
-	if ReplicatedFirst:GetAttribute("Ready") == nil then
-		local Land = self.ctx:Get("Land")
-		local stands = self.mama.mesh and self.rider.hero:Ready() and (not Land or Land:Settled())
-		if stands or self.waited > COVERED then
+	local Land, closed = self.ctx:Get("Land"), Cover.Closed()
+	local stands = self.mama.mesh and self.rider.hero:Ready() and (not Land or Land:Settled())
+	if stands or self.waited > COVERED then
+		if not closed then
+			self.open = true
+			return false
+		elseif ReplicatedFirst:GetAttribute("Ready") == nil then
 			ReplicatedFirst:SetAttribute("Ready", "asleep")
 		end
 	end
@@ -1260,6 +1273,18 @@ function Minute:Handover()
 	end
 end
 
+-- Something in here is broken: her hands, her picture and her light come back one by one, whatever else can no longer be put away.
+function Minute:Break()
+	self.told, self.open = true, true
+	for _, name in { "_release", "Handover", "Destroy" } do
+		local fine, why = pcall(self[name], self, 0)
+		if not fine then
+			warn("[Story] " .. name .. " of the broken film: " .. tostring(why))
+		end
+	end
+	self.Phase = "over"
+end
+
 function Minute:Skip()
 	if self.told then
 		return
@@ -1311,6 +1336,7 @@ function Minute:Step(dt: number)
 	end
 	self.time += dt
 	self.clock = (self.clock or 0) + dt
+	self:_carries()
 	local phase = self.Phase
 	if phase == "wake" then
 		self:_wake(dt)

@@ -71,12 +71,16 @@ local ctx: any
 local folder: any
 local blooms: { [string]: any } = {}
 local minute: any, skip: any, trail: any, hop: any, mill: any, washing: any, footprint: any, spark: any, lambs: any, lion: any, seam: any, bay: any
+local built = false -- all that stands in the lands is there
 local photo = false -- one was taken since she came
 local treads: { [string]: any } = {} -- [land] = the footprint one has to do something at
+local stands: { [string]: { any } } = {} -- [land] = its hearts, its story and its footprint: stepped together
 local eye: any = nil -- the hill under the ranch is looking
 local idle = 0 -- seconds since the last step of the story
 local now = "" -- the step it counts for
 local handing = 0 -- seconds since the film was over for the player, until the real ones stand there
+local WAITS = 15 -- so many at most
+local FAILS = 0.75 -- seconds of nothing but failing steps after which the film is given up
 
 local function save(path: string): any
 	return ctx.Store:Get("profile.Story" .. path)
@@ -152,16 +156,41 @@ end
 
 -- ─── The first minute ────────────────────────────────────────────────────────────────
 
--- The server is told until it has heard it; the player does not wait for that.
+-- The server is told until it has heard it.
 local function seen(step: string)
 	task.spawn(function()
-		for _ = 1, 5 do
-			if Story:Did(step) or ctx.Net:Request("Seen", { step = step }) then
-				return
-			end
-			task.wait(2)
+		local pause = 2
+		while folder.Parent and not Story:Did(step) and not ctx.Net:Request("Seen", { step = step }) do
+			task.wait(pause)
+			pause = math.min(pause * 1.5, 15)
 		end
 	end)
+end
+
+-- Something in the film is broken. It is put away as far as that goes, and she gets her hands back: a lost picture is a pity, lost
+-- hands are the end of the game.
+local broken = 0 -- seconds in which each of its steps has failed
+local function broke(why: any)
+	warn("[Story] the first minute broke: " .. tostring(why))
+	broken = 0
+	if minute then
+		minute:Break()
+		minute = nil
+	else
+		local Mount, Hud = ctx:Get("Mount"), ctx:Get("Hud")
+		if Mount then
+			Mount:Give("film")
+		end
+		if Hud then
+			Hud:Quiet("film", false)
+		end
+	end
+	if skip then
+		skip:Destroy()
+		skip = nil
+	end
+	handing = 0
+	seen("mama")
 end
 
 local function begin()
@@ -180,17 +209,21 @@ local function begin()
 		hop:Lay(name)
 	end
 	skip = Skip.new(ctx, function()
-		minute:Skip()
+		local fine, why = pcall(minute.Skip, minute)
+		if not fine then
+			broke(why)
+		end
 	end)
 end
 
--- The film's rider and kitten stay until the real ones are there; after three seconds they go all the same.
+-- The film's rider and kitten, and with them its last picture, stay until the server has let her go and the real ones are there: before
+-- that nothing would answer her thumb.
 local function hand(dt: number)
 	handing += dt
 	local Mount = ctx:Get("Mount")
 	local there = Story:Did("mama")
 		and (not Mount or not ctx.Store:Get("session.Mount.busy") and Mount:Body() ~= nil)
-	if there and handing > 0.3 or handing > 3 then
+	if there and handing > 0.3 or handing > WAITS then
 		minute:Handover()
 		handing = 0
 	end
@@ -358,19 +391,47 @@ local function pull(dt: number)
 	spark:Step(dt, at, tall)
 end
 
+local function film(dt: number)
+	local fine, why = pcall(minute.Step, minute, dt)
+	if fine then
+		broken = 0
+		return
+	end
+	broken += math.max(dt, 1 / 60)
+	if broken > FAILS then
+		broke(why)
+	end
+end
+
+-- How often something is worth a step: in every frame where one sees it, ten times a second from afar or with one's back to it, four
+-- times from another land. -> the seconds it is owed | nil: not now
+local owed: { [any]: number } = {}
+local function due(what: any, dt: number, x: number, z: number, reach: number): number?
+	local camera = Workspace.CurrentCamera
+	local lens = if camera then camera.CFrame else CFrame.identity
+	local way = Vector3.new(x, lens.Y, z) - lens.Position
+	local far = way.Magnitude - reach
+	local pause = if far > 1400 then 0.25 elseif far > 500 or way:Dot(lens.LookVector) < -reach then 0.1 else 0
+	local all = (owed[what] or 0) + dt
+	owed[what] = if all < pause then all else 0
+	return if all < pause then nil else all
+end
+
 local function step(dt: number)
 	if not mill then
 		return
 	end
+	if minute and minute.open and skip then -- first, so that it is a way out also when the film stands still
+		skip:Step(dt)
+	end
 	if minute then
-		minute:Step(dt)
+		film(dt)
+	end
+	if minute then
 		local phase = if minute.told then false else minute.Phase
 		if phase ~= minute.said then
 			minute.said = phase
 			ctx.Cue:Publish("Minute", phase)
-		end
-		if skip then
-			skip:Step(dt)
 		end
 		if handing > 0 then
 			hand(dt)
@@ -384,35 +445,42 @@ local function step(dt: number)
 		eye:Destroy()
 		eye = nil
 	end
+	if not built then
+		return
+	end
 	local at, tall = feet()
-	-- From another land nobody sees whether it turns.
-	local camera = Workspace.CurrentCamera
-	local lens = if camera then camera.CFrame.Position else Vector3.zero
-	if math.max(math.abs(lens.X), math.abs(lens.Z)) < 1400 then
-		washing:Step(dt, minute ~= nil, at, tall)
-		mill:Step(dt)
-		footprint:Step(dt, at)
+	local MILL, LINE = Config.MILL, Config.WASHING
+	local owes = if minute then dt else due(mill, dt, (MILL.x + LINE.x) / 2, (MILL.z + LINE.z) / 2, 330)
+	if owes then
+		washing:Step(owes, minute ~= nil, at, tall)
+		mill:Step(owes)
 	end
-	for land, bloom in blooms do
+	owes = due(footprint, dt, Print.HEEL.X, Print.HEEL.Z, 200)
+	if owes then
+		footprint:Step(owes, at)
+	end
+	local Clock, Mount = ctx:Get("Land"), ctx:Get("Mount")
+	local size = if Mount then Mount:Size() else 0
+	for land, tales in stands do
 		local middle = Lands.ById[land]
-		if math.max(math.abs(lens.X - middle.x), math.abs(lens.Z - middle.z)) < 1400 then
-			bloom:Step(dt, at)
+		owes = due(land, dt, middle.x, middle.z, 700)
+		if owes then
+			for _, one in tales do
+				if one == lambs then
+					one:Step(owes, at, tall, if Clock.Hour then Clock:Hour() else 12)
+				else
+					one:Step(owes, at, size)
+				end
+			end
 		end
-	end
-	local Clock = ctx:Get("Land")
-	if lambs then
-		lambs:Step(dt, at, tall, if Clock.Hour then Clock:Hour() else 12)
-	end
-	for _, tale in { lion or false, seam or false, bay or false } do
-		if tale then
-			tale:Step(dt, at)
-		end
-	end
-	local Mount = ctx:Get("Mount")
-	for _, one in treads do
-		one:Step(dt, at, if Mount then Mount:Size() else 0)
 	end
 	pull(dt)
+end
+
+local function stand(land: string, one: any): any
+	stands[land] = stands[land] or {}
+	table.insert(stands[land], one)
+	return one
 end
 
 local function shelf(name: string): any
@@ -444,7 +512,7 @@ function Story.Start()
 		end)
 	end
 	ctx.Net:On("Film", function(what)
-		if what.id == "eye" and mill then
+		if what.id == "eye" and built then
 			look()
 		end
 	end)
@@ -476,14 +544,23 @@ function Story.Start()
 	end)
 	ctx.Store:WhenReady(function()
 		mill = Mill.new(ctx, folder)
+		if not Story:Did("mama") then -- before all others: none of them may keep her from it
+			local fine, why = pcall(begin)
+			if not fine then
+				broke(why)
+			end
+		end
 		washing = Washing.new(ctx, shelf("Washing"), mill, Story)
 		for land in Config.BEDS do
 			if Lands.open(land) then
-				blooms[land] = Bloom.new(ctx, shelf("Hearts_" .. land), land, function()
-					return Rules.full(save(".sewn." .. land))
-				end, function(n: number)
-					return Hearts.has(save(".silver." .. land) or 0, Hearts.Silver[n].id)
-				end)
+				blooms[land] = stand(
+					land,
+					Bloom.new(ctx, shelf("Hearts_" .. land), land, function()
+						return Rules.full(save(".sewn." .. land))
+					end, function(n: number)
+						return Hearts.has(save(".silver." .. land) or 0, Hearts.Silver[n].id)
+					end)
+				)
 			end
 		end
 		footprint = Print.new(ctx, shelf("Print"), Story, function()
@@ -491,7 +568,7 @@ function Story.Start()
 		end, spark)
 		-- A land that is still folded up has no story yet.
 		local function tale(land: string, name: string, Tale: any): any
-			return if Lands.open(land) then Tale.new(ctx, shelf(name), Story, spark) else nil
+			return if Lands.open(land) then stand(land, Tale.new(ctx, shelf(name), Story, spark)) else nil
 		end
 		lambs, lion = tale("fluff", "Lambs", Lambs), tale("painted", "Lion", Lion)
 		seam, bay = tale("plush", "Seam", Seam), tale("jelly", "Bay", Bay)
@@ -499,14 +576,15 @@ function Story.Start()
 			{ jelly = Pond, plush = Pool, foil = Tub, clay = Puddle, painted = Plate, fluff = Pea }
 		do
 			if Lands.open(land) then
-				treads[land] = Treads.new(ctx, shelf("Print_" .. land), land, function()
-					return Story:Hearts(land)
-				end, Show, spark)
+				treads[land] = stand(
+					land,
+					Treads.new(ctx, shelf("Print_" .. land), land, function()
+						return Story:Hearts(land)
+					end, Show, spark)
+				)
 			end
 		end
-		if not Story:Did("mama") then
-			begin()
-		end
+		built = true
 	end)
 	ctx.Bin:Add(function()
 		if minute then
@@ -523,7 +601,7 @@ function Story.Start()
 		if not hop.gone then
 			hop:Destroy()
 		end
-		if mill then
+		if built then
 			washing:Destroy()
 			for _, bloom in blooms do
 				bloom:Destroy()

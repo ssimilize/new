@@ -39,6 +39,22 @@ return function(t)
 			expect(w.Story:Did(p, "mama")).toBe(true)
 		end)
 
+		it("lets go of a new player by the clock when nobody says that the film is over", function()
+			local w, h = world()
+			local p = h:Join()
+			h:Advance(Config.FILM - 5)
+			expect(w.busy[p]).toBe("film")
+			h:Advance(8)
+			expect(w.busy[p]).toBe(nil)
+			expect(w.Story:Did(p, "mama")).toBe(true)
+			expect(w.at[p].x).toBe(Config.SNEEZE.x)
+			-- with her face to the Baron, and behind him the gold and the bridge
+			local r = w.at[p].r
+			local to = { x = Config.BRIDGE.x - Config.SNEEZE.x, z = Config.BRIDGE.z - Config.SNEEZE.z }
+			local ahead = (-math.sin(r) * to.x - math.cos(r) * to.z) / math.sqrt(to.x ^ 2 + to.z ^ 2)
+			expect(ahead > 0.9).toBe(true)
+		end)
+
 		it("plays the bridge: a tap, a fight, a friend, three lights", function()
 			local w, h = world()
 			local p = h:Join()

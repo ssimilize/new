@@ -189,6 +189,7 @@ return {
 	FIRST = { line = "budling", stuff = "ink", size = 2, brain = "first", way = "giveBack" },
 	-- The way of the first two minutes (lands/toon.md 8): in from the north on her head, past the mill, over the dog, through
 	-- the lake, out between his nose and his tail. There stands a small man on a large vacuum, between her and the bridge.
+	FILM = 150, -- seconds after which the server lets her go, whatever became of the film: it takes 60 to 95
 	START = { x = 0, z = -620 },
 	WAY = { { x = 0, z = -290 }, { x = 0, z = -10 }, { x = 180, z = 398 } },
 	BARON = { x = 60, z = 366 },
