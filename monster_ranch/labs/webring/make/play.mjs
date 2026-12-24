@@ -1,0 +1,120 @@
+// Plays the real page in headless Chrome.   python tools/slot.py look node labs/webring/make/play.mjs <what> [out folder]      SCREEN=pc or phone for one of them
+//   clash   every pair and every kind of clash at some moments, both screens      flow   the pictures between the fights
+//   bots    whole fights by players of different skill, game time, through the page's own buttons      speed   milliseconds a frame, real time
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
+const { chromium } = createRequire(path.join(root, 'tools/snapshot/render.mjs'))('playwright-core');
+const [what = 'bots', out = path.join(process.env.TEMP, 'webring/play')] = process.argv.slice(2);
+fs.mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files'] });
+async function page(size, more = '') {
+	const p = await browser.newPage({ viewport: size, deviceScaleFactor: size.width < 800 ? 2 : 1 });
+	p.on('pageerror', (e) => console.log('ERROR', e.message.slice(0, 300))); p.on('console', (m) => { if (/error|warning/.test(m.type())) console.log(m.type(), m.text().slice(0, 200)); });
+	await p.goto(`${pathToFileURL(path.join(here, '../index.html'))}?all${more}`);
+	await p.waitForFunction(() => window.webring && window.webring.G.mode === 'title', null, { timeout: 60000 });
+	return p;
+}
+const SCREENS = Object.fromEntries(Object.entries({ pc: { width: 1280, height: 720 }, phone: { width: 740, height: 360 } }).filter(([k]) => !process.env.SCREEN || k === process.env.SCREEN));
+
+if (what === 'clash') {
+	const NAMES = ['kitten', 'horse', 'house', 'hill'], only = process.argv[4];
+	for (const [screen, size] of Object.entries(SCREENS)) {
+		const p = await page(size);
+		await p.evaluate(async () => { webring.held = true; for (const l of ['budling', 'inklet', 'boolet', 'yetikit', 'gravitoad']) { webring.enter(webring.Rules.FIGHTS.findIndex((f) => f.line === l) < 0 ? 4 : webring.Rules.FIGHTS.findIndex((f) => f.line === l)); } await new Promise((r) => setTimeout(r, 2500)); });
+		for (let me = 0; me < 4; me++) for (let foe = 0; foe < 4; foe++) {
+			if (only && only !== `${me}${foe}`) continue;
+			for (const odd of me !== foe && Math.min(me, foe) > 0 ? [0, 1] : [me === foe ? foe % 2 : 0]) {
+				const times = [-0.5, -0.12, 0.05, 0.25, 0.42, 0.62];
+				await p.evaluate(({ me, foe, odd }) => {
+					const w = webring, G = w.G; w.enter(3, true); G.mode = 'intro'; w.step(0.01);
+					const f = G.fight; f.pool = 3; f.lights = 8; f.open = true; f.beat = odd; f.me = me === 0 ? 1 : 0;
+					f.pick = () => foe; G.me.size = f.me;
+				}, { me, foe, odd });
+				for (const [i, t] of times.entries()) {
+					await p.evaluate(({ me, t }) => {
+						const w = webring, G = w.G;
+						if (!w.start) w.start = 0;
+						for (let n = 0; n < 900; n++) {
+							const b = G.beat;
+							if (!G.show && b && G.mode === 'beat' && b.open && b.answer === null && w.clock() > b.start + b.T - 0.75) w.choose(me);
+							const at = G.show ? G.show.start : b ? b.start + b.T : 1e9;
+							if (w.clock() >= at + t - 0.004) break;
+							w.step(1 / 120);
+						}
+						w.paint();
+					}, { me, t });
+					await p.screenshot({ path: path.join(out, `${screen}_${me}${foe}_${odd}_${i}.jpg`), type: 'jpeg', quality: 88 });
+				}
+			}
+		}
+		await p.close(); console.log(screen, 'done');
+	}
+}
+
+if (what === 'flow') {
+	for (const [screen, size] of Object.entries(SCREENS)) {
+		const p = await page(size), shot = (n) => p.screenshot({ path: path.join(out, `${screen}_${n}.jpg`), type: 'jpeg', quality: 88 }), run = (s) => p.evaluate((s) => { for (let i = 0; i < s * 60; i++) webring.step(1 / 60); webring.paint(); }, s);
+		await shot('00_title'); await p.click('#help'); await p.waitForTimeout(300); await shot('01_rule'); await p.click('#shut');
+		await p.evaluate(() => { webring.held = true; webring.enter(0); webring.begin(); });
+		await p.waitForTimeout(1500); await run(2.1); await shot('02_first'); await p.evaluate(() => webring.choose(0)); await run(0.12); await shot('03_answer');
+		const upto = (mode, step) => p.evaluate(({ mode, step }) => { const w = webring, G = w.G; for (let n = 0; n < 9000 && !(G.mode === mode && (step === undefined || G.step >= step)); n++) { const b = G.beat; if (G.mode === 'beat' && b.open && b.answer === null && w.clock() > b.lastPop + 0.5 && b.popped === b.p.pops.length) w.choose(b.p.right[0] ?? b.p.final.body); w.step(1 / 60); } w.paint(); }, { mode, step });
+		await upto('sit', 2); await run(0.4); await shot('04_sits'); await upto('choice'); await run(0.8); await shot('05_choice'); await p.evaluate(() => webring.decide(true)); await run(0.95); await shot('06_given');
+		await upto('breath', 1); await run(0.25); await shot('07_shrinks'); await upto('choice'); await run(0.6); await shot('08_choice'); await p.evaluate(() => webring.decide(false)); await run(0.7); await shot('09_kept');
+		await p.evaluate(() => { webring.enter(3); webring.begin(); }); await p.waitForTimeout(2500); await run(1.9); await shot('10_hill');
+		await p.evaluate(() => { const w = webring, G = w.G; for (let n = 0; n < 9000 && !(G.mode === 'lost' && G.step >= 1); n++) { const b = G.beat; if (G.mode === 'beat' && b.open && b.answer === null) { const bad = G.fight.choices().find((c) => w.Rules.WIN[c][b.p.final.body] < 0); if (bad !== undefined) w.choose(bad); } w.step(1 / 60); } }); await run(0.8); await shot('11_lost');
+		for (const [trick, n] of [['cloud', 12], ['comet', 13], ['twice', 14]]) { await p.evaluate((trick) => { const w = webring; w.enter(4); const f = w.G.fight; f.who = { line: 'inklet', pool: 3, brain: 'any', tricks: [trick] }; f.pool = 3; f.beat = 5; f.charge = 3; f.rng = () => 0.3; w.G.foe.size = 3; w.begin(); }, trick); await p.waitForTimeout(1500); await run(1.05 + (trick === 'comet' ? 1.35 : trick === 'cloud' ? 1.0 : 0.62)); await shot(`${n}_${trick}`); }
+		await p.evaluate(() => webring.strike()); await run(0.1); await shot('15_bolt');
+		await p.close();
+	}
+}
+
+if (what === 'bots') {
+	const PLAYERS = {
+		random: { knows: 0, react: 700 }, 'child 900 ms': { knows: 0.72, react: 900, calm: 0.3, reads: 0.4 }, '500 ms': { knows: 0.92, react: 500, calm: 0.6, reads: 0.7, bolt: 1 },
+		'900 ms, sure': { knows: 0.95, react: 900, calm: 0.6, reads: 0.7, bolt: 1 }, perfect: { knows: 1, react: 350, calm: 1, reads: 1, plans: 1, bolt: 1 } };
+	const n = Number(process.env.PLAYS) || 6, p = await page({ width: 1280, height: 720 });
+	for (const [name, who] of Object.entries(PLAYERS)) {
+		const row = await p.evaluate(({ who, n }) => {
+			const w = webring, G = w.G, W = w.Rules.WIN, out = []; w.held = true;
+			for (let index = 0; index < 5; index++) {
+				let won = 0, beats = 0, far = [], secs = 0;
+				for (let i = 0; i < n; i++) {
+					G.friends = []; G.extra = 0; w.enter(index); w.begin(); let plan = null, t0 = w.clock();
+					for (let k = 0; k < 60 * 400; k++) {
+						const b = G.beat;
+						if (G.mode === 'beat' && b.open && !b.closed && plan?.b !== b) {
+							const f = G.fight, may = f.choices(), any = () => may[Math.floor(Math.random() * may.length)], foe = b.p.final.body, seen = Math.random() < (b.p.cloud ? who.reads ?? 0 : 1);
+							let a = any(); if (seen && Math.random() < who.knows) a = b.p.right.length ? (who.plans ? Math.max(...b.p.right) : b.p.right[Math.floor(Math.random() * b.p.right.length)]) : may.includes(foe) ? foe : a;
+							let at = b.start + b.p.final.at * b.p.T + (who.react / 1000) * (0.75 + 0.5 * Math.random());
+							if (a === foe && Math.random() < (who.calm ?? 0) && b.T < Infinity) at = b.start + b.T - 0.1 - Math.random() * 0.25;
+							plan = { b, a, at };
+						}
+						if (plan && plan.b === b && b.answer === null && !b.closed && w.clock() >= plan.at) w.choose(plan.a);
+						w.step(1 / 60);
+						if (G.mode === 'choice' || (G.mode === 'lost' && G.step >= 1)) break;
+					}
+					won += G.mode === 'choice'; beats += G.fight.beat; far.push(G.fight.foes); secs += w.clock() - t0; w.ask(false);
+				}
+				far.sort((a, b) => a - b); out.push(index === 4 ? `e ${far[n >> 1]} beaten` : `${'abcd'[index]} ${Math.round(100 * won / n)}% ${(beats / n).toFixed(1)}b ${(secs / n).toFixed(0)}s`);
+			}
+			return out;
+		}, { who, n });
+		console.log(name.padEnd(14), row.join('   '));
+	}
+	const log = await p.evaluate(() => JSON.parse(localStorage.getItem('webring.log') || '[]'));
+	fs.writeFileSync(path.join(out, 'log.json'), JSON.stringify(log, null, 1)); console.log(log.length, 'fights in the log; one beat:', JSON.stringify(log.find((l) => l.fight === 'd')?.beats[1]));
+}
+
+if (what === 'speed') {
+	for (const [screen, size] of Object.entries(SCREENS)) {
+		const p = await page(size, '&fight=d&go');
+		await p.evaluate(() => { setInterval(() => { const w = webring, G = w.G, b = G.beat; if (G.mode === 'beat' && b.open && b.answer === null && w.clock() > b.lastPop + 0.4) w.choose(b.p.right[0] ?? b.p.final.body); if (G.mode === 'lost' && G.step >= 1) w.again(); }, 30); let last = performance.now(); window.gaps = []; const loop = () => { const n = performance.now(); gaps.push(n - last); last = n; requestAnimationFrame(loop); }; loop(); });
+		await p.waitForTimeout(16000);
+		console.log(screen, await p.evaluate(() => { const q = (l, u) => { const s = [...l].sort((a, b) => a - b); return +s[Math.floor(s.length * u)].toFixed(1); }; return `work a frame: middle ${q(webring.Watch.ms, 0.5)} ms, 95 % ${q(webring.Watch.ms, 0.95)} ms, worst ${q(webring.Watch.ms, 0.999)} ms; from frame to frame: middle ${q(gaps, 0.5)}, 95 % ${q(gaps, 0.95)}, worst ${q(gaps, 0.999)}`; }));
+		await p.close();
+	}
+}
+await browser.close();
