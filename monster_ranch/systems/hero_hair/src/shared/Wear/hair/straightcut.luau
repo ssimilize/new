@@ -55,7 +55,17 @@ return {
 		end
 		Fan.put(w, hair, {
 			name = "fall",
-			swing = { from = 0.2, many = 6, stiff = 0.42, wind = 0.75, heavy = 0.36 },
+			swing = {
+				from = 0.2,
+				many = 6,
+				stiff = 0.42,
+				wind = 0.75,
+				heavy = 0.36,
+				-- Over the ears it hardly opens: power made a lampshade of it.
+				give = function(turn)
+					return 0.3 + 0.5 * (0.5 - 0.5 * math.cos(math.rad(turn)))
+				end,
+			},
 			part = { 180, 88 },
 			cuts = cuts,
 			tips = tips,

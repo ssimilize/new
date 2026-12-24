@@ -176,7 +176,7 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hat/eggcap` | Still in the Shell | hatched | 2 | 2042 | 728 | built, waits for the lead |
 | `hat/drumcap` | Tin Drummer's Cap | windup | 2 | 1696 | 456 | built, waits for the lead |
 | `hat/toasterhood` | Pop-Up Toaster Hood | toasted | 3 | 3144 | 536 | built, waits for the lead |
-| `hat/bubblehelm` | Moon Cat Helmet | firstcheese | 4 | 2742 | 697 | built, waits for the lead |
+| `hat/bubblehelm` | Moon Cat Helmet | firstcheese | 4 | 2724 | 697 | built, waits for the lead |
 | `hat/ceilinglight` | Ceiling Light Cap | yellowrooms | 3 | 367 | 236 | built, waits for the lead |
 | `mask/cometmask` | Hero Mask | comet | 2 | 772 | 192 | built, waits for the lead |
 | `hat/laurelcrown` | Golden Laurel | laurel | 3 | 3154 | 926 | built, waits for the lead |
@@ -202,14 +202,14 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hair/fluffcat` | Whipped Cream Cat | - | 3 | 9802 | 2626 | passed as a design |
 | `hair/goldlocs` | Golden Locs | - | 2 | 8224 | 2790 | passed as a design |
 | `hair/highpony` | Sky Ponytail | - | 1 | 6662 | 880 | passed as a design |
-| `hair/moontails` | Moon Tails | - | 4 | 9174 | 1622 | passed as a design |
+| `hair/moontails` | Moon Tails | - | 4 | 9174 | 1626 | passed as a design |
 | `hair/ringlets` | Ginger Snails | - | 2 | 8192 | 2218 | passed as a design |
 | `hair/sideshave` | Lightning Shave | - | 2 | 8098 | 2026 | passed as a design |
-| `hair/springtop` | Springy Coils | - | 2 | 9806 | 2531 | passed as a design |
+| `hair/springtop` | Springy Coils | - | 2 | 9806 | 2286 | passed as a design |
 | `hair/starfallhair` | Night Sky | - | 4 | 9574 | 2272 | passed as a design |
 | `hair/stormhair` | Living Lightning | - | 4 | 8364 | 1968 | passed as a design |
 | `hair/straightcut` | Ink Straight Cut | - | 1 | 4986 | 1208 | passed as a design |
-| `hair/twinbuns` | Candy Buns | - | 1 | 7838 | 1254 | passed as a design |
+| `hair/twinbuns` | Candy Buns | - | 1 | 7838 | 1258 | passed as a design |
 | `hair/twobraids` | Shoulder Braids | - | 1 | 8510 | 1398 | passed as a design |
 | `hair/twopuffs` | Two Puffs | - | 2 | 7630 | 1432 | passed as a design |
 | `hair/wavehair` | Breaking Wave | - | 4 | 9400 | 1802 | passed as a design |
@@ -217,11 +217,11 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hair/bluestreak` | Streak of Light | comet | 3 | 8916 | 2564 | built |
 | `hair/chickfluff` | Chick Fluff | hatched | 2 | 7830 | 2030 | built |
 | `hair/cratermop` | Crater Mop | firstcheese | 1 | 8558 | 2108 | built |
-| `hair/hallpigtails` | Hallway Pigtails | yellowrooms | 1 | 6322 | 1106 | built |
+| `hair/hallpigtails` | Hallway Pigtails | yellowrooms | 1 | 6322 | 1110 | built |
 | `hair/honeyloaf` | Honey Slice | toasted | 1 | 6208 | 1418 | built |
 | `hair/marblecurls` | Marble Curls | laurel | 3 | 8046 | 1761 | built |
 | `hair/patchlocks` | Patchwork Locks | stitches | 2 | 7978 | 2150 | built |
-| `hair/rosecoil` | Rose Coiffure | gemqueen | 3 | 9324 | 1792 | built |
+| `hair/rosecoil` | Rose Coiffure | gemqueen | 3 | 9324 | 1788 | built |
 | `hair/saltcurls` | Salt and Curls | crosswind | 2 | 9142 | 2202 | built |
 | `hair/tinmop` | Overwound | windup | 2 | 6834 | 1832 | built |
 

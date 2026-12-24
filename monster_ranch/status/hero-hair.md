@@ -35,3 +35,9 @@ Newest last. A session that takes this lane over reads the tail first.
   without the pineapple, taller flames on burning tips. From hero-wings' judges: from afar round hair broke into shards with holes (`rosecoil`, `ringlets`,
   `twinbuns`, `springtop`, the tails): the kit thins every far shape to 30 %, so round ones say `thin = false` there; the helmet is a round bowl from the
   side, the monster hood shows her profile, the halo's stars sit lower and are chunkier. New: `tools/far.luau` draws all hairstyles as others see them.
+- 2026-12-24T10:32Z a third outside judge: stills "a modest polish, not a big jump", motion mixed, the helmet poor, the wreath poor to fair. Mended after it and judged
+  only by the lane itself: the bob stays closed over ears and neck (`Hem` option `give`), the helmet has a visible glass bowl, from afar the coils of
+  `springtop` are round bumps instead of loose squares and no skin comes through the nape of combed-back hair (`Slick` sits higher there).
+  Left open: the white curls and the pink rolls are balls with drawn spirals, not hair that interlocks; the comet's streak lies on the hair; the wreath
+  is hardly seen from behind; `wavehair` and `starfallhair` barely changed; parallel lines on `moonveil`; a thin seam line at the back of the helmet.
+  Wish at lane hero: a back that covers the ears should be able to leave them out (`Head.make` has `ears = false`, no piece can ask for it).

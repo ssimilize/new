@@ -51,7 +51,7 @@ local function way(turn: number, high: number): Vector3
 end
 
 function Slick.put(w: any, hair: any, o: any)
-	local near, lift = w.Head.near, o.lift or 0.1
+	local near, lift = w.Head.near, (o.lift or 0.1) + (if w.far then 0.06 else 0) -- from afar the skin is coarse and came through
 	local dome = Shell.DOME * 0.7
 	local ears = (o.line or Slick.LINE) ~= Slick.COVER
 	local function form(a: number, b: number, z: number): number

@@ -7,6 +7,7 @@
 			first, last    degrees around the head, as in Fan;   from: so high it begins to give, in the space of the head
 			low            how far down it hangs;   out: studs it lies off the skin
 			stiff = 0.55, damp = 0.36, heavy = 0.3, wind = 0.8
+			give = fn(turn) -> 0..1: how much of the swing it follows there (over the ears less, or it bares them)
 		Fan.put(w, hair, { swing = { from = 0.1, many = 5, ... } }) does it for a fan.
 
 	From afar everything hangs on the head.
@@ -94,7 +95,7 @@ function Hem.new(w: any, o: any): any
 			if share > 0.001 then
 				local deep = clamp((from - high) / math.max(from - lows[one], 0.05), 0, 1.2) * bones
 				-- The head lets go of it over the first piece; one piece hands on to the next.
-				local free = soft(deep / 0.55)
+				local free = soft(deep / 0.55) * (if o.give then o.give(turn) else 1)
 				held += share * (1 - free)
 				local piece = clamp(math.floor(deep) + 1, 1, bones)
 				into[count * 2 + 1], into[count * 2 + 2] = chains[one].bones[piece], share * free

@@ -53,16 +53,16 @@ return {
 		end
 		local grey = mix(c.main, 0x9AA3CC, 0.55)
 		local frame = turned({
-			{ 0.565, 1.45, 1.25 },
-			{ 0.488, 1.5, 1.31 },
-			{ 0.463, 1.58, 1.38 },
-			{ 0.501, 1.64, 1.43 },
-			{ 0.584, 1.655, 1.445 },
-			{ 0.668, 1.61, 1.41 },
-			{ 0.732, 1.5, 1.32 },
-			{ 0.757, 1.39, 1.23 },
-			{ 0.744, 1.31, 1.16 },
-			{ 0.68, 1.29, 1.14 },
+			{ 0.583, 1.45, 1.25 },
+			{ 0.537, 1.5, 1.31 },
+			{ 0.522, 1.58, 1.38 },
+			{ 0.545, 1.64, 1.43 },
+			{ 0.594, 1.655, 1.445 },
+			{ 0.645, 1.61, 1.41 },
+			{ 0.683, 1.5, 1.32 },
+			{ 0.698, 1.39, 1.23 },
+			{ 0.69, 1.31, 1.16 },
+			{ 0.652, 1.29, 1.14 },
 		}, 34, c.main)
 		w.Cut.split(frame, function(x, y, z)
 			local a, b, k = x - head.X, y - head.Y - HIGH, z - head.Z
@@ -140,7 +140,7 @@ return {
 		if not w.far then
 			local before, behind = {}, {}
 			for i = 0, 6 do
-				before[i + 1] = head + (on(0, 46 + 44 * i / 6, 0.01))
+				before[i + 1] = head + (on(0, 34 + 56 * i / 6, 0.01))
 				local a = math.rad(78 - 150 * i / 6)
 				behind[i + 1] = head + V(0, HIGH + 1.19 * math.sin(a), 0.78 + 0.77 * math.cos(a))
 			end
@@ -149,12 +149,12 @@ return {
 					(
 						Tube.make(w, {
 							path = seam,
-							wide = { 0.02, 0.05, 0.056, 0.05, 0.02 },
+							wide = { 0.03, 0.1, 0.115, 0.1, 0.03 },
 							sides = 6,
 							rings = 9,
-							flat = 0.03, -- a ribbon on edge: the round of the glass from the side, nothing from behind or before
+							flat = 0.02, -- a ribbon on edge: the round of the glass from the side, nothing from behind or before
 							up = Vector3.xAxis,
-							colour = 0xE4F2FF,
+							colour = mix(c.main, 0xE4F2FF, 0.35),
 						})
 					),
 					{

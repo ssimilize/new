@@ -6,6 +6,7 @@ local Curl = require(Build.Curl)
 local Mane = require(Build.Mane)
 local Puff = require(Build.Puff)
 local Shell = require(Build.Shell)
+local Small = require(Build.Small)
 local Tone = require(Build.Tone)
 
 local OWN = 0xA83238 -- the hair it was drawn in
@@ -69,6 +70,34 @@ end
 local function rows(w: any, hair: any, list: any, first: number)
 	local _, whole = Act.heap(w, { quick = 11, much = 1.1 })
 	local i = first
+	if w.far then
+		-- From afar a coil is a dot: round ones, or the whole head is confetti.
+		local shape, c = w.Shape.new(), w.colours
+		for _, one in list do
+			for n = 0, one[4] - 1 do
+				local turn = one[2] + (one[3] - one[2]) * (n + 0.5) / one[4] + 5 * math.sin(i * 2.7)
+				local foot = w.Hair.at(turn, one[1] + 4 * math.sin(i * 1.9), 0.09)
+				local out = (foot - w.M.head).Unit
+				local tone = w.Colour.mix(c.hair, c.tip, 0.25 + 0.25 * math.sin(i * 2.1))
+				shape:Add(
+					Small.bead(w, (0.33 + 0.04 * math.sin(i * 2.9)) * one[5], tone),
+					CFrame.new(foot + out * (0.14 + 0.06 * math.sin(i * 1.3)))
+				)
+				i += 1
+			end
+		end
+		w:Put(shape, {
+			name = "curl",
+			finish = hair.finish,
+			bind = "neck",
+			home = "neck",
+			tones = false,
+			line = 0.03,
+			thin = false,
+			far = true,
+		})
+		return
+	end
 	for _, one in list do
 		local many = one[4]
 		for n = 0, many - 1 do
