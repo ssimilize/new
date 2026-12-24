@@ -88,6 +88,11 @@ local function wave(w: any, hair: any, o: any): any
 		local function half(p: number): number
 			return w.Lock.pick(options.wide, math.clamp(p, 0, 1)) / 2
 		end
+		-- At its root it is hair like all the rest; on its way it turns into water, and only where it breaks it foams.
+		local function calm(p: number): number
+			local t = 1 - math.clamp((p - (o.from or 0.08)) / 0.3, 0, 1)
+			return t * t * (3 - 2 * t)
+		end
 		shape.rules = {
 			{
 				-- Its hollow side is deep water.
@@ -99,7 +104,7 @@ local function wave(w: any, hair: any, o: any): any
 			{
 				field = function(_, _, _, _, _, _, p, q)
 					local v = q * side
-					return (0.3 - math.abs(v - 0.16 - 0.1 * math.sin(p * 9))) * half(p)
+					return (v - 0.3 - 0.07 * math.sin(p * 9) - 0.9 * calm(p)) * half(p)
 				end,
 				inside = c.tip,
 			},
@@ -110,10 +115,22 @@ local function wave(w: any, hair: any, o: any): any
 					if t <= 0 or t >= 1 then
 						return -0.05
 					end
-					return (0.1 * math.sin(math.pi * t) - math.abs(v + 0.44 + 0.08 * math.sin(p * 8)))
+					return (0.08 * math.sin(math.pi * t) - math.abs(v + 0.5 + 0.08 * math.sin(p * 8)))
 						* half(p)
 				end,
 				inside = Tone.mix(w, OWN, c.hair, 0x0A2A9A, 0.4),
+			},
+			{
+				-- One thread of light along the middle of the water.
+				field = function(_, _, _, _, _, _, p, q)
+					local t = (p - 0.16) / 0.66
+					if t <= 0 or t >= 1 then
+						return -0.05
+					end
+					return (0.07 * math.sin(math.pi * t) - math.abs(q * side + 0.06 + 0.08 * math.sin(p * 8)))
+						* half(p)
+				end,
+				inside = c.tip,
 			},
 			{
 				field = function(_, _, _, _, _, _, p, q)
@@ -122,7 +139,7 @@ local function wave(w: any, hair: any, o: any): any
 					if p > 0.7 then
 						v = math.max(v, -q * side + 1.6 * math.max(0, 0.86 - p))
 					end
-					return (v - 0.6 + bump) * half(p)
+					return if o.foam == false then -0.05 else (v - 0.66 + bump - 0.7 * calm(p)) * half(p)
 				end,
 				inside = FOAM,
 			},
@@ -136,7 +153,7 @@ local function wave(w: any, hair: any, o: any): any
 		for i = 1, #f, 3 do
 			if h[f[i]] + h[f[i + 1]] + h[f[i + 2]] < -0.2 then
 				local v = (qq[f[i]] + qq[f[i + 1]] + qq[f[i + 2]]) / 3 * o.side
-				local inner = if v > 0.5
+				local inner = if v > 0.5 and o.foam ~= false
 					then w.Colour.mix(FOAM, c.tip, 0.3)
 					else Tone.mix(w, OWN, c.hair, 0x0A2A9A, 0.3)
 				k[i], k[i + 1], k[i + 2] = inner, inner, inner
@@ -176,7 +193,7 @@ local function splash(w: any, hair: any, at: Vector3, act: any)
 		for i, a in TURNS do
 			local d = math.abs((t - a + 180) % 360 - 180) / 36
 			if d < 1 then
-				best = math.max(best, (0.5 + 0.5 * math.cos(math.pi * d)) ^ 1.7 * HIGH[i])
+				best = math.max(best, (0.5 + 0.5 * math.cos(math.pi * d)) ^ 1.25 * HIGH[i])
 			end
 		end
 		return best
@@ -235,7 +252,7 @@ local function splash(w: any, hair: any, at: Vector3, act: any)
 	for i, t in TURNS do
 		local a, p = math.rad(t), HIGH[i]
 		local way = V(math.sin(a), 0, -math.cos(a))
-		local r = 0.12 + 0.03 * p
+		local r = 0.09 + 0.03 * p
 		local put =
 			Small.on(w, CFrame.new(at + way * (0.5 + 0.46 * p) + V(0, 0.45 + 0.76 * p, 0)), act["drop" .. i])
 		put.name, put.finish, put.tones = "foam", "matt", false
@@ -297,12 +314,12 @@ return {
 		wave(w, hair, {
 			name = "roll",
 			side = 1,
-			wide = { 0.3, 0.66, 0.8, 0.74, 0.6, 0.42, 0.24, 0.04 },
+			wide = { 0.5, 1.0, 1.24, 1.16, 0.9, 0.56, 0.3, 0.04 },
 			path = {
-				{ 236, 26, 0.12 },
-				{ 206, 8, 0.24 },
-				{ 172, -14, 0.3 },
-				V(0.62, -0.66, 1.3),
+				{ 254, 44, 0.14 },
+				{ 224, 30, 0.27 },
+				{ 188, 10, 0.34 },
+				V(0.56, -0.44, 1.42),
 				V(1.06, -1.0, 1.24),
 				V(1.46, -1.02, 1.1),
 				V(1.56, -0.72, 1.04),
@@ -355,12 +372,31 @@ return {
 		})
 		-- The great wave: up from behind her right ear, over the forehead, and down in a curl before her left temple.
 		wave(w, hair, {
+			name = "swell",
 			side = 1,
-			wide = { 0.2, 0.56, 0.9, 1.16, 1.24, 1.14, 0.92, 0.76, 0.62, 0.54, 0.4, 0.1 },
+			foam = false,
+			from = 0.3,
+			wide = { 0.5, 0.94, 1.2, 1.3, 1.24, 1.0, 0.66, 0.1 },
 			path = {
-				{ 106, -4, 0.2 },
-				{ 84, 14, 0.36 },
-				{ 60, 38, 0.4 },
+				{ 128, 2, 0.12 },
+				{ 108, 28, 0.25 },
+				{ 80, 54, 0.28 },
+				{ 20, 76, 0.27 },
+				{ -46, 66, 0.28 },
+				{ -72, 44, 0.3 },
+				{ -84, 20, 0.28 },
+				{ -92, -2, 0.2 },
+			},
+			rings = 11,
+			thick = 0.3,
+		})
+		wave(w, hair, {
+			side = 1,
+			wide = { 0.5, 0.76, 0.98, 1.14, 1.2, 1.12, 0.92, 0.76, 0.62, 0.54, 0.4, 0.1 },
+			path = {
+				{ 112, -10, 0.16 },
+				{ 88, 12, 0.31 },
+				{ 61, 37, 0.38 },
 				{ 28, 57, 0.42 },
 				{ -14, 60, 0.46 },
 				V(-0.94, 1.2, -0.62),
@@ -371,7 +407,7 @@ return {
 				V(-0.98, 0.3, -1.06),
 				V(-1.18, 0.5, -1.06),
 			},
-			rings = 30,
+			rings = 27,
 			twist = 74,
 			chain = act.with("curl", function(a, b)
 				return Act.soft((-0.5 - a) / 0.8) * Act.soft((1.25 - b) / 0.5)

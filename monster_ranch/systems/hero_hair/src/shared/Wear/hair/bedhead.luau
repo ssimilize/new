@@ -33,6 +33,7 @@ return {
 		sprite = "z",
 		colour = { 0xFFFFFF, 0xC4CCFF },
 		rate = 0.28,
+		calm = true, -- never over a face that laughs or dances
 		fast = 0,
 		awake = 0,
 		size = 0.34,
@@ -43,16 +44,16 @@ return {
 	line = { front = 0.78, side = 0.16, shade = 0.1 },
 	cap = { back = -0.5, lift = 0.12, cell = 0.24, ring = 200 },
 	back = function(w, hair)
-		w:Spot("dream", "neck", w.M.head + V(0.7, 1.5, 0.1))
-		w:Spot("dream", "neck", w.M.head + V(0.86, 1.3, 0.2))
+		w:Spot("dream", "neck", w.M.head + V(0.7, 1.5, 0.4))
+		w:Spot("dream", "neck", w.M.head + V(0.86, 1.3, 0.5))
 		local lock = start(w, hair)
 		local head = w.M.head
 		local cuts, tips = {}, {}
 		for i = 0, 8 do
 			local t = 82 + 24.5 * i
-			cuts[i + 1] = { t, -0.42 }
+			cuts[i + 1] = { t, if i < 3 or i > 5 then -0.66 else -0.5 } -- deep beside the ears: skin showed there
 			if i < 8 then
-				tips[i + 1] = { t + 12, -0.86 - 0.12 * ((i * 2) % 3) / 2, if i < 4 then -5 else 5, 1.1 }
+				tips[i + 1] = { t + 12, -0.92 - 0.12 * ((i * 2) % 3) / 2, if i < 4 then -5 else 5, 1.1 }
 			end
 		end
 		Fan.put(w, hair, {
@@ -96,6 +97,16 @@ return {
 				stiff = 0.8,
 				rings = 7,
 			})
+		end
+		-- One over each ear: a piece of it between two locks looks like a hole.
+		for s = -1, 1, 2 do
+			lock("cover", wide("leaf", 0.7), {
+				{ 104 * s, 44, 0.08 },
+				{ 99 * s, 18, 0.22 },
+				{ 95 * s, -6, 0.3 },
+				{ 93 * s, -26, 0.28 },
+				head + V(1.12 * s, -0.8, 0.02),
+			}, { bones = 1, hold = 0.5, rings = 9 })
 		end
 		lock("tuft", { 0.24, 0.36, 0.3, 0.16, 0 }, {
 			{ 170, 80, 0.06 },

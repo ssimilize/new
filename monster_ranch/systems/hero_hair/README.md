@@ -100,6 +100,15 @@ What it learned the hard way:
 - A surface that shows only its dark line is wound the wrong way round: `Shape:Quad(low, high, high next, low next)` faces out
   when "next" goes on around the head (0 in front, 90 her right, 180 behind).
 - Locks before the ears lie at most 0.18 off the scalp, or they stand off the head like a hoop.
+- Hair longer than her shoulders gets `rise = false` on every lock: in the awakening it then spreads like water. Without it each lock
+  stands straight up and forks, and she has antlers. Short hair may rise.
+- Waves on neighbouring locks run side by side: the same phase, the same `much`, and `waves` in step with the length
+  (`0.68 * (1.9 - low)`). Mirrored to the left and right of the middle they cut into each other, and ink draws every cut as a crack.
+- `cap.back = -0.8` for hair that lifts in the flight: at -0.5 her bare nape shows under it.
+- A flame out of a tip: `Tongues` with `{ lick = true, sink = 0.4 }`. It needs a dark edge and a bright middle and must point up; pale
+  outside with a dark middle, or lying on its side, it is a leaf.
+- A thing that lies ON the hair (streak, great wave) grows out of it: broad at its root and in the colour of the hair there, its own
+  colour only further on. Narrow at the root and coloured from the start it is a ribbon, or a nightcap.
 
 ## Tools
 

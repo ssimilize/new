@@ -53,16 +53,16 @@ return {
 		end
 		local grey = mix(c.main, 0x9AA3CC, 0.55)
 		local frame = turned({
-			{ 0.42, 1.44, 1.24 },
-			{ 0.26, 1.49, 1.3 },
-			{ 0.2, 1.58, 1.38 },
-			{ 0.28, 1.66, 1.45 },
-			{ 0.5, 1.68, 1.47 },
-			{ 0.78, 1.6, 1.41 },
-			{ 0.98, 1.46, 1.3 },
-			{ 1.05, 1.34, 1.19 },
-			{ 1.02, 1.26, 1.11 },
-			{ 0.9, 1.24, 1.09 },
+			{ 0.54, 1.45, 1.25 },
+			{ 0.42, 1.5, 1.31 },
+			{ 0.38, 1.58, 1.38 },
+			{ 0.44, 1.64, 1.43 },
+			{ 0.57, 1.655, 1.445 },
+			{ 0.7, 1.61, 1.41 },
+			{ 0.8, 1.5, 1.32 },
+			{ 0.84, 1.39, 1.23 },
+			{ 0.82, 1.31, 1.16 },
+			{ 0.72, 1.29, 1.14 },
 		}, 34, c.main)
 		w.Cut.split(frame, function(x, y, z)
 			local a, b, k = x - head.X, y - head.Y - HIGH, z - head.Z
@@ -88,11 +88,11 @@ return {
 		end
 		if not w.far then
 			w:Put(
-				bubble(0.3, -1.62, 1.5, 1.31, 6),
+				bubble(0.46, -1.78, 1.5, 1.31, 7),
 				{ name = "glass", bind = "neck", home = "neck", finish = "glass", line = false, far = false }
 			)
 			w:Put(
-				bubble(0.98, 0.56, 1.28, 1.13, 3),
+				bubble(0.78, 0.76, 1.33, 1.18, 4),
 				{ name = "glass", bind = "neck", home = "neck", finish = "glass", line = false, far = false }
 			)
 		end
@@ -100,8 +100,8 @@ return {
 		local function on(degrees: number, up: number, more: number): (Vector3, Vector3)
 			local a, e = math.rad(degrees), math.rad(up)
 			local way = V(math.sin(a) * math.cos(e), math.sin(e), -math.cos(a) * math.cos(e))
-			local p = V(way.X * (1.5 + more), HIGH + way.Y * (1.31 + more), 0.3 + way.Z * (1.62 + more))
-			return p, V(way.X / 1.5, way.Y / 1.31, way.Z / 1.62).Unit
+			local p = V(way.X * (1.5 + more), HIGH + way.Y * (1.31 + more), 0.46 + way.Z * (1.78 + more))
+			return p, V(way.X / 1.5, way.Y / 1.31, way.Z / 1.78).Unit
 		end
 		local function light(degrees: number, up: number, wide: number, high: number, turn: number)
 			local outline = {}
@@ -136,8 +136,30 @@ return {
 			up = V(0, 0, 1),
 			colour = 0xB9DBFA,
 		})), { name = "gleam", bind = "neck", home = "neck", finish = "clear", line = false, far = false })
+		-- The round edge of the glass above her hair: from the side it shows that this is a bubble.
+		if not w.far then
+			local seam = {}
+			for i = 0, 6 do
+				seam[i + 1] = head + (on(0, 46 + 44 * i / 6, 0.01))
+			end
+			w:Put((Tube.make(w, {
+				path = seam,
+				wide = { 0.01, 0.045, 0.05, 0.045, 0.01 },
+				sides = 6,
+				rings = 9,
+				colour = 0xE4F2FF,
+			})), {
+				name = "seam",
+				bind = "neck",
+				home = "neck",
+				finish = "matt",
+				line = false,
+				far = false,
+				tones = false,
+			})
+		end
 		Ear.put(w, {
-			at = { 0.98, 1.32, 0.52 },
+			at = { 0.98, 1.31, 0.58 },
 			high = 0.8,
 			wide = 0.86,
 			outline = Ear.CAT,

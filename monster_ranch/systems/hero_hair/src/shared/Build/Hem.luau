@@ -58,10 +58,10 @@ function Hem.new(w: any, o: any): any
 			name = "hem" .. i,
 			above = "neck",
 			points = points,
-			stiff = (o.stiff or 0.55) * (1 + 0.1 * sin(i * 2.4)),
+			stiff = (o.stiff or 0.55) * 0.76 * (1 + 0.1 * sin(i * 2.4)),
 			damp = o.damp or 0.36,
 			heavy = o.heavy or 0.3,
-			wind = (o.wind or 0.8) * (1 + 0.2 * sin(i * 1.7 + 1)),
+			wind = (o.wind or 0.8) * 1.4 * (1 + 0.2 * sin(i * 1.7 + 1)),
 			most = o.most or 46,
 			kind = "tail", -- power opens it a little, it does not stand on end
 		})

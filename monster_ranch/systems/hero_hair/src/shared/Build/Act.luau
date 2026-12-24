@@ -130,8 +130,8 @@ function Act.mass(o: any?): (any, any) -> CFrame
 	local quick, much = o and o.quick or 9, o and o.much or 1
 	return function(s, own)
 		local dt, jolt, air = s.dt, s.jolt, s.air
-		local x = clamp(jolt.X * 0.05 - s.turn * 0.035 + air.X * 0.2, -10, 10) * much
-		local z = clamp(jolt.Z * 0.05 + air.Z * 0.2, -7, 9) * much
+		local x = clamp(jolt.X * 0.06 - s.turn * 0.045 + air.X * 0.26, -13, 13) * much
+		local z = clamp(jolt.Z * 0.06 + air.Z * 0.26, -9, 12) * much
 		local y = clamp(air.Y * 0.004 - jolt.Y * 0.0008, -0.1, 0.12) * much
 		x, z = Move.spring(own, "x", x, quick, 0.2, dt), Move.spring(own, "z", z, quick, 0.2, dt)
 		y = Move.spring(own, "y", y, quick * 1.2, 0.17, dt) + s.lift * 0.05 * math.sin(s.time * 3.1)
@@ -149,15 +149,15 @@ local function quiver(i: number, way: Vector3, quick: number, much: number): (an
 	return function(s, own)
 		local dt, jolt, air = s.dt, s.jolt, s.air
 		local fast = clamp((s.speed - 10) / 24, 0, 1)
-		local x = clamp(air.X * 0.0035 + jolt.X * 0.0006, -0.09, 0.09)
-		local y = clamp(air.Y * 0.003 - jolt.Y * 0.0007, -0.1, 0.11)
-		local z = clamp(air.Z * 0.0035 + jolt.Z * 0.0006, -0.08, 0.1)
+		local x = clamp(air.X * 0.0055 + jolt.X * 0.001, -0.14, 0.14)
+		local y = clamp(air.Y * 0.0048 - jolt.Y * 0.0011, -0.15, 0.17)
+		local z = clamp(air.Z * 0.0055 + jolt.Z * 0.001, -0.11, 0.16)
 		x = Move.spring(own, "x" .. i, x * much, own_, 0.14, dt)
 		y = Move.spring(own, "y" .. i, y * much, own_ * 1.1, 0.12, dt)
 		z = Move.spring(own, "z" .. i, z * much, own_, 0.14, dt)
 		-- It breathes at rest, flutters in the wind, boils in the awakening.
 		local out = 0.01 * math.sin(s.time * 1.9 + i * 1.7)
-			+ fast * 0.022 * math.sin(s.time * 13 + i * 2.1)
+			+ fast * 0.036 * math.sin(s.time * 13 + i * 2.1)
 			+ s.lift * 0.06 * math.sin(s.time * 5 + i * 1.6)
 		return CFrame.new(Vector3.new(x, y, z) + way * (out * much))
 	end

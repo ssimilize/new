@@ -6,6 +6,7 @@
 		live = Dust({ spot = "dust", sprite = "heart", colour = { from, to } | "accent", rate = 0.5, fast = 6, size = 0.4,
 			gravity = 1, turn = 60, life = { 1, 1.8 }, felt = { "love", "pet" }, throw = 8, awake = 14 })
 			rate at rest, fast in the flight, awake in the awakening: so many a second
+			calm = true: only while she just stands there; not while she dances, poses or plays a scene
 ]]
 
 local Hop = require(script.Parent.Hop)
@@ -51,6 +52,9 @@ return function(o: any): any
 		local fast = math.clamp((math.max(speed, math.abs(fall)) - 8) / 24, 0, 1)
 		local rate = (o.rate or 0.5) + ((o.fast or 4) - (o.rate or 0.5)) * fast
 		rate += ((o.awake or 10) - rate) * lift
+		if o.calm and not kit:Idle() then
+			rate = 0
+		end
 		s.hop:Step(dt, rate * kit.strength)
 		if o.felt and Sense.once(s, "nice", Sense.felt(kit, table.unpack(o.felt))) then
 			for i = 1, math.min(#s.spots, 2) do

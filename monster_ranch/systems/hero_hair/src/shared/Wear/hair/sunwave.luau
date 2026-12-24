@@ -47,7 +47,7 @@ return {
 		throw = 8,
 	}),
 	line = { front = 0.78, side = 0.12, shade = 0.1 },
-	cap = { back = -0.5, lift = 0.05, cell = 0.22, ink = false, ring = 200 },
+	cap = { back = -0.8, lift = 0.05, cell = 0.22, ink = false, ring = 200 },
 	back = function(w, hair)
 		-- Where it comes loose: all along the lower edge.
 		for i = 0, 6 do
@@ -67,9 +67,9 @@ return {
 					belly = o.belly,
 					out = o.out,
 					back = 0.2 + (o.back or 0),
-					waves = 3.1,
+					waves = 0.68 * (1.9 - low), -- the same wave on long and short ones: they lie side by side
 					much = o.much or 0.13,
-					phase = o.phase,
+					phase = 0.5,
 					swell = o.swell,
 					steps = 22,
 					flick = 0.14,
@@ -81,10 +81,12 @@ return {
 					damp = 0.5,
 					heavy = 0.5,
 					wind = 0.9,
+					rise = false, -- power spreads it like water; straight up it would be a pair of antlers
 					rings = o.rings or 23,
 					dark = o.dark,
 					fine = o.fine,
 					thick = o.thick or 0.32,
+					ink = o.ink,
 				}
 			)
 		end
@@ -95,13 +97,12 @@ return {
 				fall("under", 180 + (one[1] - 180) * side, one[2], one[3], {
 					lift = 0,
 					back = -0.3,
-					much = 0.08 * side,
-					swell = 0.3 * side,
+					much = 0.08,
+					swell = 0.3,
 					belly = 1.3,
 					spread = 1.2,
 					dark = 0.5,
 					fine = 0,
-					phase = 0.5,
 					rings = 12,
 					bones = 2,
 				})
@@ -120,10 +121,11 @@ return {
 				fall("fall", 180 + (one[1] - 180) * side, one[2], one[3], {
 					lift = one[8],
 					thick = if one[8] < 0.1 then 0.18 else 0.34,
+					-- Where a thin one bends under a thick one its line showed as a black slit.
+					ink = if one[8] < 0.1 then 0.012 else nil,
 					out = one[8] * 1.2 - 0.1,
-					phase = 0.5 + (180 - one[1]) * 0.012,
-					much = one[4] * side,
-					swell = one[5] * side,
+					much = one[4], -- all to one side at one height, or they would cut into each other
+					swell = one[5],
 					belly = one[6],
 					spread = one[7],
 				})

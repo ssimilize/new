@@ -45,7 +45,7 @@ return {
 		throw = 8,
 	}),
 	line = { front = 0.78, side = 0.12, shade = 0.1 },
-	cap = { back = -0.5, lift = 0.12, cell = 0.22, ring = 200 },
+	cap = { back = -0.8, lift = 0.12, cell = 0.22, ring = 200 },
 	back = function(w, hair)
 		-- Where it comes loose: all along the lower edge.
 		for i = 0, 6 do
@@ -87,6 +87,7 @@ return {
 					damp = 0.5,
 					heavy = 0.5,
 					wind = 0.9,
+					rise = false, -- power spreads it like water
 					rings = o.rings or 28,
 					dark = o.dark,
 					fine = o.fine,

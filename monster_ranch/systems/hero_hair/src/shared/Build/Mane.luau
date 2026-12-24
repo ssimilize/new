@@ -206,6 +206,9 @@ function Mane.flick(lock: any, w: any, o: any)
 	options.bones = o.bones or 1
 	options.hold = o.hold or 0.5
 	options.thick = o.thick or 0.3
+	-- An end is short and light: it flutters where a long lock only sways.
+	options.stiff = (o.stiff or 0.7) * 0.76
+	options.wind = (o.wind or 1) * 1.25
 	options.rings = o.rings or 9
 	local wide = { 0.34, 0.58, 0.68, 0.68, 0.54, 0.3, 0 }
 	for i, v in wide do

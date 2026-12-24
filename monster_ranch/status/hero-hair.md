@@ -21,3 +21,11 @@ Newest last. A session that takes this lane over reads the tail first.
   four parts (`Act.heap`); spirals drawn on round curls (`Puff`, `swirl`); small effects on ten more styles (spray, down, honey, gold and moon dust, paper,
   sparks, z, glints). Rule in `acts`: every hairstyle has bones of its own. Fixed: the red pillar out of the captain's head (`Shell.reachOf`), crownhorn's weight.
   Still to do: strips before/after, `tools/table.py`, the independent check, the report.
+- 2026-12-24T08:53Z an outside judge looked at everything and said no: antlers in the awakening of the long waves, a great wave like a nightcap, flames like
+  leaves, stiff short hair, a hole by the ear of `bedhead`, a slab of a helmet. All mended: long hair spreads like water (`rise = false` on `sunwave`,
+  `moonveil`, `festival`), `wavehair` grows out of the hair and foams only where it breaks, `Tongues` lick and point up, bobs, short ends and curl heaps
+  swing about half as much again, `bubblehelm` has a slender frame and a round edge of glass, hair on the skull reaches the nape of seven styles, no dark arch
+  over `starfallhair`, the streak of `bluestreak` lies on the hair, sleepy z only while she stands still (wish of lane hero).
+  Pictures: `systems/hero_hair/preview/before_after.jpg`, `in_motion.jpg`, `beside_sheets.jpg`.
+  Weak: `springtop` (coils like cut tubes), `chickfluff` from behind (flat tiles), `rosecoil` from the side, `hallpigtails` longer than drawn, clumps of
+  `bluestreak` are smooth. Only the Studio shows: how long a phone paints a head, particles in the world, sounds.

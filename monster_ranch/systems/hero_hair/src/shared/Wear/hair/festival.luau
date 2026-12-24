@@ -30,7 +30,7 @@ return {
 	tier = 2,
 	channels = { "hair", "tip" },
 	line = { front = 0.62, side = 0.1, shade = 0.3 },
-	cap = { back = -0.5, lift = 0.1, cell = 0.22, ring = 200 },
+	cap = { back = -0.8, lift = 0.1, cell = 0.22, ring = 200 },
 	back = function(w, hair)
 		local lock = start(w, hair)
 		local head = w.M.head
@@ -53,6 +53,7 @@ return {
 				damp = 0.5,
 				heavy = 0.55,
 				wind = 0.9,
+				rise = false, -- power spreads it like water
 				rings = 14,
 				dark = options.dark,
 				strands = options.strands,
@@ -84,7 +85,7 @@ return {
 				head + V(0.88 * s, -1.02, -0.42),
 				head + V(0.84 * s, -1.42, -0.5),
 				head + V(0.78 * s, -1.78, -0.48),
-			}, { bones = 3, hold = 0.5, stiff = 0.45, heavy = 0.5, rings = 13, dip = 0.6 })
+			}, { bones = 3, hold = 0.5, stiff = 0.45, heavy = 0.5, rings = 13, dip = 0.6, rise = false })
 			lock("side", wide("leaf", 0.66), {
 				{ 60 * s, 74, 0.12 },
 				{ 80 * s, 50, 0.16 },
@@ -93,7 +94,7 @@ return {
 				{ 88 * s, -34, 0.12 },
 				head + V(1 * s, -1.12, -0.08),
 				head + V(1.02 * s, -1.62, -0.02),
-			}, { bones = 3, hold = 0.5, stiff = 0.45, heavy = 0.5, rings = 11, dip = 0.74 })
+			}, { bones = 3, hold = 0.5, stiff = 0.45, heavy = 0.5, rings = 11, dip = 0.74, rise = false })
 		end
 		-- The fringe: cut in one line over the lashes, three slits.
 		Fan.put(w, hair, {

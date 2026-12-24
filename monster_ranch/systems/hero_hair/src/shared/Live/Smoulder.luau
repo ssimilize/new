@@ -22,7 +22,8 @@ return function(o: any): any
 				tips,
 				if kit.own then o.flames or 8 else 3,
 				o.key or "smoulder",
-				o.tones(kit)
+				o.tones(kit),
+				{ lick = true, sink = 0.4 }
 			),
 			dust = Hop.new(kit, tips, 1, {
 				sprite = o.sprite or "smoke",
@@ -48,7 +49,7 @@ return function(o: any): any
 		local great = math.clamp(lift * 1.5 - 0.2, 0, 1)
 		local rest, wind, power = o.rate or 1.2, o.fast or 9, o.awake or 16
 		s.dust:Step(dt, kit.strength * (rest + (wind - rest) * fast + (power - rest) * great))
-		s.flames:Step(dt, kit.strength * (0.3 * fast + 0.85 * great), math.max(0.4 * fast, great))
+		s.flames:Step(dt, kit.strength * (0.3 * fast + 0.85 * great), math.max(0.4 * fast, great), great)
 	end
 
 	return live

@@ -30,7 +30,7 @@ return {
 	tier = 3,
 	channels = { "hair", "tip" },
 	line = { front = 0.8, side = 0.16, shade = 0.1 },
-	cap = { back = -0.5, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
+	cap = { back = -0.8, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		local lock = start(w, hair)
 		local function fall(name: string, turn: number, low: number, size: number, o: any)
@@ -135,11 +135,11 @@ return {
 			-- The wave: out from the parting, in at the cheek, out again on the chest.
 			lock("wave", { 0.05, 0.42, 0.6, 0.72, 0.74, 0.62, 0.5, 0.4, 0 }, {
 				{ 3 * s, 80, 0.16 },
-				{ 24 * s, 64, 0.26 },
-				{ 46 * s, 42, 0.31 },
-				{ 62 * s, 14, 0.4 },
-				head + V(1.3 * s, -0.3, -0.56),
-				head + V(1.12 * s, -0.86, -0.74),
+				{ 24 * s, 64, 0.23 },
+				{ 47 * s, 42, 0.25 },
+				{ 63 * s, 14, 0.28 },
+				head + V(1.2 * s, -0.3, -0.56),
+				head + V(1.08 * s, -0.86, -0.72),
 				head + V(1.02 * s, -1.4, -0.8),
 				head + V(1.26 * s, -1.96, -0.76),
 				head + V(1.02 * s, -2.5, -0.74),

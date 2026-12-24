@@ -50,7 +50,7 @@ return {
 	channels = { "hair", "tip", "metal" },
 	live = require(Live.Stars),
 	line = { front = 0.78, side = 0.16, shade = 0.1 },
-	cap = { back = -0.5, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
+	cap = { back = -0.8, lift = 0.1, cell = 0.3, ink = false, ring = 200 },
 	back = function(w, hair)
 		local lock = start(w, hair)
 		local c, head = w.colours, w.M.head
@@ -98,7 +98,7 @@ return {
 		end
 		local stars = {}
 		for i, t in { 94, 266, 118, 242, 144, 216, 180 } do
-			local chain, path = fall("fall", t, -2.62 + 0.2 * (i % 3), 0.98, { lift = 0.26 })
+			local chain, path = fall("fall", t, -2.62 + 0.2 * (i % 3), 0.98, { lift = 0.2 })
 			stars[i] = { chain, path, t }
 		end
 		-- Stars that lie on the waves, stars that hang from two of them.
@@ -159,7 +159,7 @@ return {
 			crown = true,
 			cuts = cuts,
 			tips = tips,
-			lift = 0.34,
+			lift = 0.27,
 			puff = 0.05,
 			step = 0.01,
 			rows = 6,
@@ -242,7 +242,7 @@ return {
 				{ 31, 0.16, 6, 1.05 },
 				{ 64, -0.2, 6, 1 },
 			},
-			lift = 0.18,
+			lift = 0.23,
 			puff = 0.08,
 			step = 0.03,
 			hug = 0.4,

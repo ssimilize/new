@@ -93,7 +93,7 @@ return {
 			local root = w.M.head + place
 			local stem = Tube.make(w, {
 				path = { root - out * 0.2, root + out * 0.1, root + out * 0.5 },
-				wide = { 0.5, 0.385, 0.42 },
+				wide = { 0.46, 0.27, 0.42 },
 				sides = 9,
 				rings = 4,
 				colour = c.hair,
@@ -107,10 +107,10 @@ return {
 				far = false,
 			})
 			-- The band.
-			local frame = CFrame.fromMatrix(place + out * 0.16, out:Cross(Vector3.zAxis).Unit, out)
+			local frame = CFrame.fromMatrix(place + out * 0.17, out:Cross(Vector3.zAxis).Unit, out)
 			local band = Small.at(w, frame.Position, frame.Rotation)
 			band.name, band.finish, band.line, band.far = "band", "gold", 0.028, true
-			w:Put(Small.ring(w, 0.4, 0.12, c.metal, { sides = 18, high = 1.25, around = 6 }), band)
+			w:Put(Small.ring(w, 0.29, 0.085, c.metal, { sides = 18, high = 1.6, around = 6 }), band)
 			local chain = hair:Chain({
 				name = "puff",
 				path = { w.M.head + place, w.M.head + at },

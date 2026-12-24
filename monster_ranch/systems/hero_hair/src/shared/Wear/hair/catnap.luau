@@ -42,7 +42,7 @@ return {
 			local c, mix = kit.colours, kit.mix
 			return {
 				rim = mix(c.hair, 0x08040F, 0.6),
-				edge = mix(c.hair, c.tip, 0.35),
+				edge = mix(mix(c.hair, c.tip, 0.8), 0x12040F, 0.24), -- darker than its middle on any hair, or it is a leaf
 				body = c.tip,
 				core = mix(c.tip, 0xFFFFFF, 0.55),
 			}
