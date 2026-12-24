@@ -307,6 +307,7 @@ local function met(owner: any, name: string, row: any, seen: any)
 		Friends:Remember(owner, "photo")
 	end
 	if row.line then
+		Home:Wished(owner, name) -- one wish a visit
 		for _ = 1, 1 + (leaves.like or 0) do
 			if Home:Guests(owner)[name] then -- the third time it stays, and is no guest any more
 				Home:Like(owner, name)
@@ -469,6 +470,11 @@ function Village.Init(context)
 		end
 	end)
 	ctx.Net:Handle("Fit", fit)
+	-- She wakes at home, and somebody stands at the gate.
+	Home:Morning("village", function(player)
+		local x, z = Home:Spot(player, Config.STAND.x, Config.STAND.z)
+		return if x and ctx:Section(player).asks[FOLK] then { x = x, z = z, act = "wave" } else nil
+	end)
 
 	ctx:Every(1, function()
 		for _, player in ctx:Players() do

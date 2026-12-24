@@ -532,6 +532,11 @@ function Nests.Init(context)
 			tail:Sat(sat.well)
 		end
 	end)
+	ctx.Cue:Subscribe("Home.Tells", function(tell)
+		if tell.name == "nests" then
+			nest:Rock()
+		end
+	end)
 	ctx.Net:On("Born", function(born)
 		if born.user ~= ctx.Player.UserId then
 			table.insert(shows, Hatch.show(ctx, born))

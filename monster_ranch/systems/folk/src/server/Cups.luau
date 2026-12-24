@@ -2,14 +2,16 @@
 	Cups: everybody rings everybody once, with the same lights, and nothing to lose. A ring of lanterns stands on every square: whoever
 	puts a paw on the small bowl (3 lights) or the great one (8) waits there; folk take the places that stay empty.
 
-		local cups = Cups.new(ctx, { Ring, Mount, Bag, Land })
+		local cups = Cups.new(ctx, { Ring, Mount, Bag, Land, Friends })
 		cups:Enter(player, 3 | 8) -> { cup = id }     cups:Step(now)     cups:Over(player, told) -> was it one of mine?     cups:Gone(player)
 		cups:Of(player) -> row | nil
 
 	Global (global.Folk.cups[id])
 	    { id, land, x, z, cup, phase = "gather" | "play" | "rest" | "over", till, round, rounds,
 	      who = { [u<id> | f_<who>] = { name = of folk, "" of a player, user = id | false, wins, sash = false | id, out = boolean } } }
-	Save (profile.Folk.cup)      { day, paid, sashes = { [id] = n } }
+	Save (profile.Folk.cup)      { day, paid, sashes = { [id] = n }, small = n, last = day }      small: evenings with a small cup, last: the newest
+
+	When they open is written in content/Opening (NUMBERS.md 20.4): Rules.cup says what is still missing, here and on her screen.
 
 	Who leaves loses only the rings that are still to come. A ring pays whoever stayed in it, won or not, PAID times a real day: with folk if
 	she really played, with somebody else only the first real one of the day of these two (NUMBERS.md 17.4: Ring says which).
@@ -38,6 +40,7 @@ function Cups.new(ctx: Any, systems: Any): Any
 		_Mount = systems.Mount,
 		_Bag = systems.Bag,
 		_Land = systems.Land,
+		_Friends = systems.Friends,
 		_cups = {}, -- [id] = { row, people = { [key] = person }, order, plan, matches }
 		_in = {}, -- [player] = cup
 		_count = 0,
@@ -55,6 +58,16 @@ end
 
 function Cups:_show(cup: Any)
 	self._ctx:DirtyGlobal("cups", cup.row.id)
+end
+
+-- How many of her friends have won a ring.
+function Cups:_winners(player: Any): number
+	local n = 0
+	for _, id in self._Friends:List(player) do
+		local one = self._Friends:Get(player, id)
+		n += if one and one.memories and one.memories.fight then 1 else 0
+	end
+	return n
 end
 
 -- ─── Before it begins ────────────────────────────────────────────────────────────────
@@ -95,6 +108,10 @@ function Cups:Enter(player: Any, lights: number): any
 	local spot, land = self:_square(player)
 	if not spot then
 		ctx:Fail("Go to the lanterns on the square.")
+	end
+	local lacks = Rules.cup(lights, ctx:Now(), ctx:Section(player), self:_winners(player))
+	if lacks then
+		ctx:Fail(Config.LACKS[lacks] or "Not just now.")
 	end
 	local open
 	for _, cup in self._cups do
@@ -378,6 +395,11 @@ function Cups:_end(cup: Any)
 			local mine = ctx:Section(player).cup
 			local id = row.who[key].sash
 			mine.sashes[id] = (mine.sashes[id] or 0) + 1
+			local today = Calendar.day(ctx:Now())
+			if row.cup == 3 and mine.last ~= today then
+				mine.small, mine.last = (mine.small or 0) + 1, today
+			end
+			self._Friends:Remember(player, "cup")
 			ctx:Dirty(player, "cup")
 			ctx.Bus:Publish("Cup", player, { cup = row.cup, sash = id, wins = row.who[key].wins })
 			ctx:RequestSave(player)

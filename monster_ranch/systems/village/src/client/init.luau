@@ -58,7 +58,10 @@ local function sync(me: Vector3)
 	for id, site in ctx.Store:Get("global.Home.sites") or {} do
 		local place = site and places[id]
 		if place then
-			local far = math.sqrt((place.x - me.X) ^ 2 + (place.z - me.Z) ^ 2)
+			-- Where it is now: he may be on his way with it, or lie in another land.
+			local yard = ctx:Get("Home"):Yard(site.user)
+			local middle = if yard and yard.plot then yard.plot.Position else Vector3.new(place.x, 0, place.z)
+			local far = ((middle - me) * FLAT).Magnitude
 			for name, row in all["u" .. site.user] or {} do
 				local key = site.user .. "_" .. name
 				local one = callers[key]
@@ -173,6 +176,12 @@ function Village.Init(context)
 	for _, site in Lands.SITES do
 		places[site.id] = site
 	end
+	ctx.Cue:Subscribe("Home.Tells", function(tell)
+		local one = callers[ctx.Player.UserId .. "_f1"]
+		if tell.name == "village" and one then
+			one:Wave()
+		end
+	end)
 	ctx.Net:On("Fitted", function(told)
 		local one = callers[told.user .. "_" .. told.name]
 		local Hud = ctx:Get("Hud")

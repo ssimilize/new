@@ -62,6 +62,14 @@ function Caller.new(ctx: Any, site: Any, user: number, name: string, row: Any): 
 	return self
 end
 
+-- She has just come home and looks over the yard.
+function Caller:Wave()
+	if self._body and self._state == "waits" then
+		self._body:Mood("wave")
+		self._calm = self._time + 2.4
+	end
+end
+
 -- The ranch, wherever it is just now: the giant under it may be on his feet.
 function Caller:_plot(): CFrame
 	local yard = self:_yard()

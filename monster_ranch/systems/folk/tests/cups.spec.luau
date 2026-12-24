@@ -44,6 +44,32 @@ return function(t)
 	end
 
 	describe("Cups", function()
+		it("opens by what she has done: a week, three winners, three evenings", function()
+			local w = World.new(t)
+			local p = w:Join()
+			at(w, p)
+			local mine = w.h:Section(p, "Folk")
+			mine.since += 25 -- five days
+			w.h:Reject(p, "Folk.Cup", { cup = 3 })
+			w.h:Advance(2)
+			mine.since -= 25
+			w.winners[p] = 2
+			w.h:Reject(p, "Folk.Cup", { cup = 3 })
+			w.h:Advance(2)
+			w.winners[p], mine.cup.small = 3, 2
+			w.h:Reject(p, "Folk.Cup", { cup = 8 })
+			w.h:Advance(2)
+			expect(next(w.h:Client(p).global.Folk.cups)).toBeNil()
+			w.h:Call(p, "Folk.Cup", { cup = 3 })
+			play(w, function()
+				return true
+			end)
+			expect(mine.cup.small).toBe(3)
+			expect(w.remembered[1].kind).toBe("cup")
+			w.h:Advance(Config.AFTER + 2)
+			w.h:Call(p, "Folk.Cup", { cup = 8 })
+		end)
+
 		it("one player: three folk come, three rings with the same lights, a sash and the pay", function()
 			local w = World.new(t)
 			local p = w:Join()

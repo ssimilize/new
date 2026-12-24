@@ -32,6 +32,12 @@ return {
 
 	-- Cups on the squares
 	CUP = {
+		-- What is missing until it opens (content/Opening: day, winners, small_cups).
+		LACKS = {
+			day = "Look around for a week first. Watching is free!",
+			winners = "Bring three friends who have each won a ring.",
+			small_cups = "Play the small cup on three evenings first.",
+		},
 		RING = 24, -- studs from the middle to each of the eight lanterns
 		NEAR = 40, -- studs from the middle of the lanterns
 		AWAY = 110, -- whoever goes farther has gone home

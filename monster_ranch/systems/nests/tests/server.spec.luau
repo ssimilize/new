@@ -207,6 +207,39 @@ return function(t)
 		end)
 	end)
 
+	describe("The nests of a ranch that walks", function()
+		it("are tucked in on the way and stand again where he lies down", function()
+			local w = World.new(t)
+			local p = w:Join()
+			w.h:Advance(12)
+			local session = w.h:Session(p, "Nests")
+			expect(session.place.x).toBe(w.NEST.x)
+			for step = 1, 4 do
+				w.walks = { x = w.SITE.x + step * 50, z = w.SITE.z }
+				w.h:Advance(5)
+			end
+			expect(session.place).toBe(false)
+			w.h:Advance(10)
+			expect(session.place.x).toBe(w.NEST.x + 200)
+			w.at[p] = { x = w.NEST.x + 200, z = w.NEST.z, r = 0 }
+			w.h:Call(p, "Nests.Lay", { a = "m1", b = "m2" })
+		end)
+
+		it("say in the morning which egg is ready", function()
+			local w = World.new(t)
+			local p = w:Join()
+			expect(w.mornings.nests(p)).toBeNil()
+			w:Home(p)
+			local id = w.h:Call(p, "Nests.Lay", { a = "m1", b = "m2" }).egg
+			w.bag[p] = { plush = 40 }
+			w.h:Advance(3)
+			w.h:Call(p, "Nests.Bed", { egg = id, stuff = "plush" })
+			expect(w.mornings.nests(p)).toBeNil()
+			w:Egg(p, id).till = 0
+			expect(w.mornings.nests(p).act).toBe("rock")
+		end)
+	end)
+
 	describe("What an egg wants to see", function()
 		local function carrying()
 			local w = World.new(t)
@@ -341,6 +374,7 @@ return function(t)
 			w:Wish(p, id, "egg", "jelly")
 			w:Ride(p, JELLY.x, JELLY.z, 200)
 			expect(w:Egg(p, id).wish.kind).toBe("egg") -- as long as she is about, it waits
+			w.at[q] = nil
 			w.h:Leave(q)
 			w:Ride(p, JELLY.x, JELLY.z, 100)
 			expect(w:Egg(p, id).wish.kind).toBe("egg")

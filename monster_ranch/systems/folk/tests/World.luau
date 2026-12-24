@@ -30,6 +30,7 @@ function World.new(t, more)
 		bagged = {},
 		away = {}, -- [player] = "ring" ...: what Mount:Busy says
 		grants = {},
+		winners = {}, -- [player] = how many of her friends have won a ring (3)
 		pairs = {},
 		near = nil,
 	}, World)
@@ -89,7 +90,12 @@ function World.new(t, more)
 			end,
 			Get = function(_, player, id)
 				local team = w.team[player] or { { line = "budling", stuff = "ink", name = "Moppet" } }
-				return team[tonumber(string.sub(id, 2))]
+				local one = team[tonumber(string.sub(id, 2))] or {}
+				local row = table.clone(one)
+				row.memories = if (w.winners[player] or 3) >= tonumber(string.sub(id, 2))
+					then { fight = "toon 1 1" }
+					else {}
+				return row
 			end,
 			Join = function(_, player, new)
 				if w.full then
@@ -97,6 +103,9 @@ function World.new(t, more)
 				end
 				table.insert(w.joined, { player = player, new = new })
 				return "m" .. (#w.joined + 1)
+			end,
+			List = function()
+				return { "m1", "m2", "m3" }
 			end,
 			Remember = function(_, player, kind)
 				table.insert(w.remembered, { player = player, kind = kind })
@@ -160,7 +169,8 @@ function World.new(t, more)
 		},
 		Home = {
 			Spot = function(_, _player, x, z)
-				return -407 + x, -552 + z
+				local at = w.walks or { x = -407, z = -552 }
+				return at.x + x, at.z + z
 			end,
 			Add = function(_, player, recipe)
 				if w.ranchFull then
@@ -189,6 +199,8 @@ function World:Join(id)
 	local player = self.h:Join(id)
 	self.first = self.first or player
 	self.at[player] = { x = 0, z = 0 }
+	self.h:Section(player, "Folk").since -= 30 -- she has been here for a while: the cups are open
+	self.h:Section(player, "Folk").cup.small = 3
 	return player
 end
 

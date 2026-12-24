@@ -102,6 +102,22 @@ return function(t)
 			expect(h:Section(p, "Village").thanks.tub).toBe(true)
 		end)
 
+		it("of a visitor is one for each visit", function()
+			local h, p, _, Home = boot()
+			local slot = Home:Find(p, "toon_fountain")
+			h:Section(p, "Home").guests.g9 = { line = "budling", stuff = "ink", slot = slot, gift = false }
+			h:System("Big"):SetSize(p, Rules.key(p.UserId, slot), 0)
+			h:Section(p, "Village").asks.g9 = { wish = "tub", g = 0, line = "budling", stuff = "ink" }
+			h:Advance(3)
+			expect(asks(h, p).g9.size).toBe(1)
+			h:System("Big"):SetSize(p, Rules.key(p.UserId, slot), 1)
+			h:Advance(13)
+			expect(asks(h, p).g9.met ~= nil).toBe(true)
+			expect(Home:Guests(p).g9.wished).toBe(true)
+			h:Advance(60)
+			expect(h:Section(p, "Village").asks.g9).toBeNil()
+		end)
+
 		it("a full bag eats nothing: what has no room comes later", function()
 			local h, p = boot()
 			local Big, Bag = h:System("Big"), h:System("Bag")

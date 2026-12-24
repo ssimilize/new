@@ -225,6 +225,12 @@ return function(t)
 			w.at[p] = { x = 640, z = 640 }
 			w.h:Advance(3)
 			expect(save.sack.home).toBe(true)
+			-- the ranch gets up and walks off: the sack goes along
+			w.walks = { x = 500, z = 700 }
+			w.h:Advance(2)
+			expect(save.sack.x > 400 and save.sack.z > 600).toBe(true)
+			w.walks = nil
+			w.h:Advance(2)
 			local x, z = save.sack.x, save.sack.z
 			w.at[p] = { x = 0, z = 0 }
 			w.h:Reject(p, "Folk.Untie", {})

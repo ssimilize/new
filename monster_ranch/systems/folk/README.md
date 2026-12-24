@@ -36,6 +36,8 @@ People with teams of monsters, and what friends do for each other. Contract: `sr
   both handshakes and starts five seconds of looking. Both monsters move or none. Big Mama never. Gifts only of what is there twice,
   three a day. Back within a day, once, if both agree. Before the first one moves, both ways are asked for (`Friends:MayMove`), and nobody
   shakes hands while one of the two is in a ring or on a ride, or could not be saved (`ctx:SaveFailed`, coming from the engine).
+- Cups open by what she has done (`Rules.cup`, `content/Opening`): own day 8 and three winners, the great one after three evenings of the small one.
+- A sack at home goes along when the ranch walks off, and the glass shows where it waits.
 - No names of players, neither on the screen (`World/Face`: the head of the hero) nor in a save; the user id of a swap goes after a day.
 - A prize without room goes to the ranch, else into the bag, else he keeps it (`things[who] = "owed"`) and it comes as soon as there is room.
 - A cup pays 150 stars a ring to both, nine rings a day, and only for a ring of three beats or more.

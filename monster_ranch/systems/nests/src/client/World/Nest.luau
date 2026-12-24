@@ -5,6 +5,7 @@
 		local nest = Nest.new(ctx, act)     act = { open(egg), carry(egg | "none"), bed(egg, stuff), lay(a, b), pour(egg, coat), pair() -> { a, b } | nil }
 		nest:Show(save)                     what the server says: { eggs, carry, tail, lived, jars }
 		nest:Step(dt)   nest:Destroy()      nest:Egg(id) -> egg, cframe, k       takes it out for a show
+		nest:Rock()                         whoever is ready hops in its cradle
 		nest:Laid(id)                       feathers fly, and there it is
 		Nest.place(site, index) -> x, z     where cradle `index` stands; site = session.Nests.place
 ]]
@@ -352,6 +353,16 @@ function Nest:Egg(id: string): (Any, CFrame?, number?)
 	self._eggs[id] = nil
 	self:_offer(id, nil)
 	return held.egg, held.at, held.k
+end
+
+-- She has just come home: whoever is ready rocks in its cradle.
+function Nest:Rock()
+	for _, held in self._eggs do
+		if held.till and held.till <= self._ctx:Now() then
+			held.egg:Hop(1.4)
+			held.egg:Kick(1.2)
+		end
+	end
 end
 
 function Nest:Step(dt: number)

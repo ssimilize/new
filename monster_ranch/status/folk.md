@@ -9,9 +9,11 @@ Systems: `nests`, `folk`, `village`, `stowaway`. Newest last. A session that tak
 - Reviews mended (cheaters 1, 4, 14; saves 2, 3, 4, 9, 10, 12; play 6; thumbs 14): swap asks both ways first, nothing eaten by a full bag, no names. Open: `ctx:SaveFailed` (engine), `Big:GiveBack` for lights put INTO a thing (body; village/wishes 'lets a stranger give' is red until then).
 - Shop: Chester, suitcase and foam hand are built, not seen; hero_studio has to put them at (-301, -291) and sell there. Nothing of it stands in the game yet.
 - For later: the village asks for stars for its shops only from home step 5 on (NUMBERS 20.5); in the six later lands the Baron's problem comes in three evenings (20.7).
+- Review comeback 2 and 5, GAPS: sack and nests go along with a walking ranch, one wish a visit, memory cup, cups open by content/Opening, three words for Home:Morning (sack, nests, village). Specs written, run waits in the line. Of the shops of the village there is no server yet, so there is nothing to shut.
 - **Not seen:** champions of Plush and Jelly, goose, bath, hatching (its scene showed the wrong camera; the show itself is measured by nests/client and fine).
 - Folded lands (`Lands.open`) have no camps, no champions, no warm eggs.
 - Runs: `python tools/line.py folk --show`; results in `build/line/folk/`. Studio: scene `labs/play/scenes/folk.luau`, all stories in one drive.
 - **Nothing played in Studio yet.**
 - Later: a rule of the week for the cups, twin eggs, wishes `view`, `sea`, `seek`, folk for the six folded lands.
 - 2026-12-24T18:53:22Z doing: folk: all four systems and NUMBERS 17 committed; specs and five pictures wait in the queue, scene folk waits for the bus
+- 2026-12-24T19:32:00Z doing: folk: review points mended and committed; Chester's shop built; specs and pictures in the line

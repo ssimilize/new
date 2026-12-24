@@ -74,6 +74,12 @@ function Sack:Row(row: Any)
 	end
 end
 
+-- Somebody has come home: whoever is in it has heard that.
+function Sack:Hop()
+	self._soft.v += 9
+	self._peep = 1
+end
+
 -- The knot gives way.
 function Sack:_fly()
 	local knot = self._knot

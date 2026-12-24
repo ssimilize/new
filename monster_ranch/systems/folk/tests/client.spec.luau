@@ -59,7 +59,30 @@ return function(t)
 				w:Until(true)
 				c:Advance(0.02)
 				local button = c.playerGui:FindFirstChild("sack", true)
-				expect(button ~= nil).toBe(true)
+				if not button then
+					local names = {}
+					for _, one in c.playerGui:GetDescendants() do
+						if one:IsA("TextButton") then
+							table.insert(names, one.Name)
+						end
+					end
+					local there = find(c, "Folk_sack")
+					error(
+						string.format(
+							"no button at knot %s of %s; folder %s, host %s, hero %s, sack %s %s home %s, client sack %s, buttons: %s",
+							tostring(save.sack and save.sack.step),
+							tostring(save.sack and #save.sack.knots),
+							tostring(there),
+							tostring(there and there:FindFirstChild("Host") and there.Host.Position),
+							tostring(c.character:GetPivot().Position),
+							tostring(save.sack and save.sack.x),
+							tostring(save.sack and save.sack.z),
+							tostring(save.sack and save.sack.home),
+							tostring(c:Store("profile.Folk.sack") ~= false),
+							table.concat(names, " ")
+						)
+					)
+				end
 				c:Click(button)
 				c:Advance(0.6)
 				expect(c:Problems()).toEqual({})

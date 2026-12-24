@@ -61,6 +61,7 @@ local rest: { [Any]: Any } = {} -- [player] = { x, z, since }: where she last mo
 local sitting: { [Any]: number } = {} -- [player] = since when she has the right size for the egg behind her
 local spots: { [string]: { Any } } = {} -- [land kind] = the places that belong to a wish
 local alone: { [Any]: number } = {} -- [player] = since when the wish of her egg can come from nobody here
+local stood: { [Any]: Any } = {} -- [player] = where her nests were at the last look
 local heard: { [Any]: { [number]: number } } = {} -- [player] = { [size] = when a body of it was last beside her }
 
 -- ─── Small things ────────────────────────────────────────────────────────────────────
@@ -77,11 +78,7 @@ local function landOf(at: Any): string?
 end
 
 local function nestOf(player: Any): (number?, number?)
-	local site = Home:Site(player)
-	if not site then
-		return nil, nil
-	end
-	return site.x + Config.PLACE.x, site.z + Config.PLACE.z
+	return Home:Spot(player, Config.PLACE.x, Config.PLACE.z) -- on its hill, on his back, or in another land
 end
 
 local function atNest(player: Any): boolean
@@ -117,6 +114,12 @@ local function stand(player: Any)
 	local x, z = nestOf(player)
 	local count = if x then Rules.nests(Home:Step(player)) else 0
 	local was = session.place
+	-- While he walks with it nothing is laid and nothing opened: the nests are tucked in, and stand again where he lies down.
+	local still = stood[player]
+	stood[player] = x and { x = x, z = z }
+	if x and still and (still.x - x) ^ 2 + (still.z - z) ^ 2 > 1 then
+		x, z = nil, nil
+	end
 	if (was and was.x) ~= x or (was and (was.z ~= z or was.count ~= count)) then
 		session.place = if x then { x = x, z = z, count = count } else false
 		ctx:DirtySession(player)
@@ -809,6 +812,20 @@ function Nests.Init(context)
 	if Wild then
 		Wild:RegisterWay("lostEgg", wander)
 	end
+	-- She wakes at home, and one of them is ready.
+	if Home.Morning then
+		Home:Morning("nests", function(player)
+			local x, z = nestOf(player)
+			local eggs, now = ctx:Section(player).eggs, ctx:Exact()
+			for index, id in Rules.cots(eggs) do
+				local cot = Config.COTS[index]
+				if x and z and cot and Rules.ready(eggs[id], nil, now) then
+					return { x = x + cot[1], z = z + cot[2], act = "rock" }
+				end
+			end
+			return nil
+		end)
+	end
 	ctx:Every(Config.TICK, function()
 		local now = ctx:Exact()
 		for _, player in ctx:Players() do
@@ -865,7 +882,7 @@ function Nests.PlayerAdded(player)
 end
 
 function Nests.PlayerRemoving(player)
-	rest[player], sitting[player], heard[player], alone[player] = nil, nil, nil, nil
+	rest[player], sitting[player], heard[player], alone[player], stood[player] = nil, nil, nil, nil, nil
 	local backs, key = ctx:Global().backs, "u" .. player.UserId
 	if backs[key] then
 		backs[key] = nil

@@ -41,6 +41,7 @@ local people: { [string]: Any } = {}
 local spots: { [string]: any } = {}
 local save: Any = nil
 local sack: Any = nil
+local marked: string?, unmark: (() -> ())? = nil, nil -- where the glass says the sack waits
 local near: string? = nil
 local look = 0
 local ring: Any = nil -- the lanterns near me
@@ -171,6 +172,11 @@ local function cupAt(land: string): any
 	return nil
 end
 
+-- Before the day of the cups there are lanterns on the square, and no bowl one could touch.
+local function dated(lights: number): boolean
+	return save ~= nil and Rules.cup(lights, ctx:Now(), save, 0) ~= "date"
+end
+
 local function places(feet: Vector3)
 	local land = Me.land(feet)
 	local spot = land and Rules.square(land, Spots.of(land, "square"))
@@ -187,7 +193,10 @@ local function places(feet: Vector3)
 	end
 	local mine = row and row.who["u" .. ctx.Player.UserId]
 	for _, lights in { 3, 8 } do
-		local can = ring and far < 40 and (not row or row.phase == "gather" and row.cup == lights)
+		local can = ring
+			and far < 40
+			and dated(lights)
+			and (not row or row.phase == "gather" and row.cup == lights)
 		offer("cup_" .. lights, can and {
 			icon = if mine then "cross" else "trophy",
 			size = 5,
@@ -371,6 +380,16 @@ local function show()
 	elseif now and not sack._freed then
 		sack:Row(now)
 	end
+	-- At home it waits for ever, so the glass says where. Beside it the paw is enough.
+	local Hud = ctx:Get("Hud")
+	local place = if now and now.home and Hud then math.round(now.x) .. " " .. math.round(now.z) else nil
+	if place ~= marked then
+		if unmark then
+			unmark()
+		end
+		marked = place
+		unmark = if place then Hud:Mark("sack", { icon = "bag", x = now.x, z = now.z, order = 1 }) else nil
+	end
 	-- An empty one goes by itself, when its show is over.
 end
 
@@ -467,6 +486,11 @@ end
 
 function Folk.Start()
 	blanket = Blanket.new(ctx, ask)
+	ctx.Cue:Subscribe("Home.Tells", function(tell)
+		if tell.name == "sack" and sack then
+			sack:Hop()
+		end
+	end)
 	ctx.Net:On("Owed", function()
 		ctx.UI.Toast({ Text = "The prize has come after you!", Icon = "gift" })
 	end)

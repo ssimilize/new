@@ -8,7 +8,8 @@
 	          wins = n: over champions, each once a real week; the 9th, 18th and 27th are a light of her own (NUMBERS.md 17.1)
 	          sack = false | { who, line, stuff, legend, knots = { 1..3 }, step, x, z, home }     won, not open yet; it waits for ever
 	          opened = n, things = { [who] = true: his prize has arrived }, swaps = { row }     see Swaps
-	          cup = { day, paid, sashes }                                    see Cups
+	          cup = { day, paid, sashes, small, last }                       see Cups
+	          since = the real day on which she was here for the first time: cups open by it (content/Opening)
 	Session   swap, asked                               see Swaps
 	Global    out = { [who] = { x, z, till } }        he stands still, because somebody is with him; else he is where Rules.walk says
 	          camps = { [land] = { x, z, turn, day, coat, team } }     the fire of today, see Camps
@@ -397,17 +398,18 @@ end
 -- Whoever went on without it finds it at home.
 local function carry(player: any, at: any)
 	local sack = save(player).sack
-	if not sack or sack.home then
+	if not sack then
 		return
 	end
-	if at and (at.x - sack.x) ^ 2 + (at.z - sack.z) ^ 2 < Config.AWAY ^ 2 then
+	if not sack.home and at and (at.x - sack.x) ^ 2 + (at.z - sack.z) ^ 2 < Config.AWAY ^ 2 then
 		return
 	end
 	local x, z
 	if Home then
 		x, z = Home:Spot(player, Config.HOME.x, Config.HOME.z)
 	end
-	if x then
+	-- The ranch gets up and walks off, or lies in another land by now: the sack goes along.
+	if x and not (sack.home and (sack.x - x) ^ 2 + (sack.z - z) ^ 2 < 1) then
 		sack.x, sack.z, sack.home = x, z, true
 		ctx:Dirty(player, "sack")
 	end
@@ -458,7 +460,7 @@ function Folk.Init(context)
 	ctx.Net:Handle("Return", function(player, args)
 		return swaps:Return(player, args.n)
 	end)
-	cups = Cups.new(ctx, { Ring = Ring, Mount = Mount, Bag = Bag, Land = Land })
+	cups = Cups.new(ctx, { Ring = Ring, Mount = Mount, Bag = Bag, Land = Land, Friends = Friends })
 	camps = Camps.new(ctx, { Ring = Ring, Friends = Friends, Big = Big, Land = Land })
 	ctx.Net:Handle("Cup", function(player, args)
 		return cups:Enter(player, args.cup)
@@ -472,6 +474,13 @@ function Folk.Init(context)
 			over(player, told)
 		end
 	end)
+	-- She wakes at home: the sack she has not opened yet hops once.
+	if Home and Home.Morning then
+		Home:Morning("sack", function(player)
+			local x, z = Home:Spot(player, Config.HOME.x, Config.HOME.z)
+			return if save(player).sack and x then { x = x, z = z, act = "hop" } else nil
+		end)
+	end
 	local tick = 0
 	ctx:Every(1, function()
 		tick += 1
@@ -501,6 +510,10 @@ end
 
 -- A sack that was not open yet waits at home. (The home of today may stand somewhere else than that of yesterday.)
 function Folk.PlayerAdded(player)
+	if not save(player).since then
+		save(player).since = Calendar.day(ctx:Now())
+		ctx:Dirty(player, "since")
+	end
 	local sack = save(player).sack
 	if sack then
 		sack.home = false

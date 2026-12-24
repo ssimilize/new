@@ -41,6 +41,7 @@ function World.new(t, options)
 		sky = {},
 		sewn = {},
 		full = false, -- friends says no
+		mornings = {}, -- [name] = what home asks when she wakes there
 		ways = {}, -- [id] = what wild calls every five seconds
 		rested = {},
 		played = 0,
@@ -98,6 +99,16 @@ function World.new(t, options)
 		Home = {
 			Site = function(_, player)
 				return if w.homeless == player then nil else SITE
+			end,
+			Spot = function(_, player, x, z)
+				if w.homeless == player then
+					return nil, nil
+				end
+				local at = w.walks or SITE
+				return at.x + x, at.z + z
+			end,
+			Morning = function(_, name, fn)
+				w.mornings[name] = fn
 			end,
 			Step = function(_, player)
 				return w.step[player] or 1

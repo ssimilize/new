@@ -13,6 +13,8 @@
 		Rules.early(losses) -> seconds                how much earlier he shows his new body
 		Rules.brain(row, wins) -> name                what he has learned
 		Rules.travels(champion, week) -> coat | nil   it is out on the roads this week: the weather its scarf shows, and gives in a jar
+		Rules.cup(3 | 8, now, save, winners) -> nil | "date" | "day" | "winners" | "small_cups"      what this cup still waits for;
+		                                              save = profile.Folk, winners = friends of hers who have won a ring
 		Rules.square(land, spots) -> { x, z } | nil   where the lanterns of the cups stand; spots = Land:Spots(land, "square")
 ]]
 
@@ -21,6 +23,7 @@ local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Coats = require(ReplicatedStorage.Content.Coats)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
+local Opening = require(ReplicatedStorage.Content.Opening)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Config = require(script.Parent.Config)
 
@@ -180,6 +183,15 @@ function Rules.travels(champion: any, week: number): string?
 		end
 	end
 	return nil
+end
+
+function Rules.cup(lights: number, now: number, save: any, winners: number): string?
+	local today = Calendar.day(now)
+	return Opening.lacks(if lights == 3 then "small_cup" else "great_cup", now, {
+		day = today - (save.since or today),
+		winners = winners,
+		small_cups = save.cup.small or 0,
+	})
 end
 
 function Rules.square(_land: string, spots: { any }): any
