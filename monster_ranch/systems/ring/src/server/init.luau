@@ -57,9 +57,11 @@ local ctx, Big, Mount, Friends, Wild, Bag
 local fights: { [string]: any } = {} -- [id] = { bout, foe, x, z, people = { [uid] = { player, ids, keys, shown } }, first }
 local inside: { [any]: any } = {} -- [player] = fight
 local count = 0
-local ORDER = {} -- land ids, from the first to the last
-for index, land in Lands.List do
-	ORDER[index] = land.id
+local ORDER = {} -- land ids in the order in which they open: the later, the quicker and the cleverer are its wild ones
+for _, list in { Lands.FIRST, Lands.NEXT } do
+	for _, id in list do
+		table.insert(ORDER, id)
+	end
 end
 
 local function uidOf(player: any): string

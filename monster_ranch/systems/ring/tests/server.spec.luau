@@ -141,28 +141,40 @@ return function(t)
 			expect(lag(3)).toBe(0.7)
 			expect(lag(9)).toBe(1)
 			expect(lag(9, true)).toBe(1.6)
-			local m = Meadow.new()
-			local p = m:Join(nil, 3)
-			m.at[p] = { x = 1300, z = 0 }
-			challenge(m, p, m:Wild({ x = 1310, size = 2, line = "silklet", stuff = "paint" }))
-			local glowed, used = nil, nil
-			for _ = 1, 60 do
-				local row = m:Row(p)
-				if not row or used then
-					break
+			local function played(land)
+				local at = t.Content("Lands").ById[land]
+				local m = Meadow.new()
+				local p = m:Join(nil, 3)
+				m.at[p] = { x = at.x, z = at.z }
+				challenge(
+					m,
+					p,
+					m:Wild({ x = at.x + 10, z = at.z, size = 2, line = "silklet", stuff = "paint" })
+				)
+				local glowed, used = nil, nil
+				for _ = 1, 60 do
+					local row = m:Row(p)
+					if not row or used then
+						break
+					end
+					if row.foe.glows then
+						glowed = glowed or row.beat
+					end
+					if row.foe.turn == row.beat and row.foe.use then
+						used = row.beat
+					elseif row.foe.turn == row.beat then
+						-- the wrong answer each time would end it too early: one and one
+						local size = if row.beat % 2 == 0 then m:Right(p) else m:Wrong(p)
+						m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = size })
+					end
+					m.h:Advance(0.25)
 				end
-				if row.foe.glows then
-					glowed = glowed or row.beat
-				end
-				if row.foe.turn == row.beat and row.foe.use then
-					used = row.beat
-				elseif row.foe.turn == row.beat then
-					-- the wrong answer each time would end it too early: one and one
-					local size = if row.beat % 2 == 0 then m:Right(p) else m:Wrong(p)
-					m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = size })
-				end
-				m.h:Advance(0.25)
+				return glowed, used
 			end
+			-- Counted as they open, not as they lie on the map: Plush is the second land, Jelly the third.
+			expect(played("toon")).toBe(nil)
+			expect(played("plush")).toBe(nil)
+			local glowed, used = played("jelly")
 			expect(glowed ~= nil).toBe(true)
 			expect(used).toBe(glowed + 1)
 		end)
