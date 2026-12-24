@@ -64,7 +64,7 @@ Visitors: every 6 hours of real time 1 to 3 come, chosen by what stands there (s
 
 ## 7. Dreams
 
-Floors: 90 seconds, 3 at the start, 5 from depth 6. Big allowed: floors 1 to 2 twelve, 3 to 4 eight, 5 to 6 four, 7 to 8 three, 9 and deeper one; every ninth floor starts again with twelve and one more trouble. A sleeper gives its power to the whole dream for three seconds, 8 times as a kitten, 6 horse, 4 house, 2 hill; then it wakes and is out. Nobody left asleep: the dream ends softly, everything found is kept. Next time you may start on any floor down to your record.
+Floors: 90 seconds, 3 at the start, 5 from depth 6. **The Big of a floor is the same for every dreamer, whatever they own awake** (somebody on the first evening and somebody in the second year dream together as equals, and a first dream shows what twelve feel like). Big allowed: floors 1 to 2 twelve, 3 to 4 eight, 5 to 6 four, 7 to 8 three, 9 and deeper one; every ninth floor starts again with twelve and one more trouble. A sleeper gives its power to the whole dream for three seconds, 8 times as a kitten, 6 horse, 4 house, 2 hill; then it wakes and is out. Nobody left asleep: the dream ends softly, everything found is kept. Next time you may start on any floor down to your record.
 
 ## 8. Loops
 
