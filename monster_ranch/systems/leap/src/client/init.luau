@@ -220,6 +220,12 @@ function Leap.Init(context)
 	ctx = context
 end
 
+-- On the side of the glass that does not hold the stick (as Mount's Eye has it).
+local function lookside(input: any): boolean
+	local camera = workspace.CurrentCamera
+	return camera ~= nil and input.Position.X > camera.ViewportSize.X * 0.42
+end
+
 function Leap.Start()
 	ctx.Store:WhenReady(function()
 		ctx:OnStep(look, { name = "Boards", hz = 2 })
@@ -244,7 +250,8 @@ function Leap.Start()
 				leap
 				and (
 					input.UserInputType == Enum.UserInputType.MouseButton1
-					or (input.UserInputType == Enum.UserInputType.Touch and leap.phase == "jump")
+					or input.UserInputType == Enum.UserInputType.Touch
+						and (leap.phase == "jump" or lookside(input)) -- in the air the left thumb steers
 				)
 			then
 				leap:Tap()

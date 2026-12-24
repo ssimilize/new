@@ -30,6 +30,7 @@ local Jelly = { Name = "Jelly", Dependencies = { "Mount", "Land" } }
 
 local NEAR = 900 -- studs from her face: further away nothing moves
 local LIFTS = { 9, 16, 26, 40 } -- how high her heart throws each size
+local DEEP = -60 -- below this she is in a room under the land
 local WAVE = 45 -- and the wave of the cow, at its splash
 
 local ctx: any, Mount: any, Land: any
@@ -144,6 +145,10 @@ local function step(dt: number)
 		bouncer:Step(dt)
 		return
 	end
+	if at.Y < DEEP then -- in a burrow under the lagoon: what is above her is not her water
+		bouncer:Step(dt)
+		return
+	end
 	frog:Step(at, beat, before)
 	sock:Step(at, beat)
 	bouncer:Step(dt)
@@ -215,7 +220,7 @@ function Jelly.Start()
 	end))
 	ctx.Cue:Subscribe("Mount.Landed", function()
 		local at = Mount:Place().Position
-		if Land:At(at.X, at.Z) == "jelly" then
+		if Land:At(at.X, at.Z) == "jelly" and (at.Y > DEEP or hall:In()) then
 			frog:Landed()
 			bouncer:Landed()
 		end

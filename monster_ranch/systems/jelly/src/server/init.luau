@@ -39,7 +39,10 @@ local Jelly = {
 	},
 }
 
-function Jelly.Init(ctx)
+local ctx: any
+
+function Jelly.Init(context)
+	ctx = context
 	local Bag, Big = ctx:GetSystem("Bag"), ctx:GetSystem("Big")
 	local Land, Mount = ctx:GetSystem("Land"), ctx:GetSystem("Mount")
 	local down: { [any]: number } = setmetatable({}, { __mode = "k" }) :: any -- [player] = since
@@ -47,23 +50,6 @@ function Jelly.Init(ctx)
 	Land:RegisterTop("jelly_bell", Place.face)
 	Land:RegisterTop("jelly_bridge", Place.deck)
 	Land:RegisterTide("lagoon", Clock.breath)
-
-	local Wild, Friends = ctx:GetSystem("Wild"), ctx:GetSystem("Friends")
-	if Wild and Friends then
-		local hiccups = Hiccups.new({ ctx = ctx, Wild = Wild, Big = Big, Mount = Mount, Friends = Friends })
-		Wild:RegisterWay(Hic.WAY, function()
-			hiccups:Look()
-		end)
-		ctx.Bus:Subscribe("Big.Sized", function(player, sized)
-			if player then
-				hiccups:Grew(player, sized.key, sized.was, sized.size)
-			end
-		end)
-		ctx:Every(0.2, function()
-			hiccups:Step(ctx:Exact(), 0.2)
-		end)
-		Jelly._hiccups = hiccups -- for specs
-	end
 
 	ctx:Global().tune = Piano.FIRST
 	ctx.Net:Handle("Tune", function(player, args)
@@ -154,6 +140,27 @@ function Jelly.Init(ctx)
 		sneeze(player)
 		return { stars = stars }
 	end)
+end
+
+-- Way 7. Wild is optional and may begin after me: only now is it certain whether it is here.
+function Jelly.Start()
+	local Big, Mount = ctx:GetSystem("Big"), ctx:GetSystem("Mount")
+	local Wild, Friends = ctx:GetSystem("Wild"), ctx:GetSystem("Friends")
+	if Wild and Friends then
+		local hiccups = Hiccups.new({ ctx = ctx, Wild = Wild, Big = Big, Mount = Mount, Friends = Friends })
+		Wild:RegisterWay(Hic.WAY, function()
+			hiccups:Look()
+		end)
+		ctx.Bus:Subscribe("Big.Sized", function(player, sized)
+			if player then
+				hiccups:Grew(player, sized.key, sized.was, sized.size)
+			end
+		end)
+		ctx:Every(0.2, function()
+			hiccups:Step(ctx:Exact(), 0.2)
+		end)
+		Jelly._hiccups = hiccups -- for specs
+	end
 end
 
 return Jelly

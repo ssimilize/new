@@ -199,6 +199,14 @@ function Hall:Step(at: Vector3, beat: number)
 	if inside ~= self.inside then
 		if inside then
 			self.inside, self.at, self.run = true, 1, Bell.new()
+			-- a room: no rain falls in here
+			self.ctx:Get("Land"):Roof("jelly_hall", {
+				x = Place.X,
+				z = Place.Z,
+				r = Bell.R + 6,
+				low = Bell.Y - 2,
+				high = Bell.Y + Bell.HIGH,
+			})
 			self:_build()
 			self.ctx:Get("Mount"):World(self:_world())
 			self.ctx.Stage.Sound:Play("breath", { pitch = 0.6 })
@@ -232,6 +240,7 @@ function Hall:Clear()
 	if self.inside then
 		self.inside = false
 		self.ctx:Get("Mount"):World(nil)
+		self.ctx:Get("Land"):Roof("jelly_hall", nil)
 	end
 	if self.parts then
 		for _, one in self.parts do
