@@ -623,7 +623,13 @@ function Bot:Be(size: number, borrow: boolean?)
 		and string.find(tostring(why), "more Big")
 		and Big:Pool(self.player) >= self.Big.cost(size)
 	then
-		-- Her own lights are still out somewhere: they come home by themselves. How long she has to stand there goes into the report.
+		-- They are in a friend she has set down: she whistles, and it comes running with them.
+		local Friends = self:Sys("Friends")
+		if Friends.Out and #Friends:Out(self.player) > 0 then
+			self:Try("Friends.Whistle", {})
+			self:Wait(1)
+		end
+		-- Else they are still out somewhere and come home by themselves. How long she has to stand there goes into the report.
 		local began, held = self:Now(), {}
 		for _, loan in self:Client("session.Big.loans") or {} do
 			if loan.n < 0 then
