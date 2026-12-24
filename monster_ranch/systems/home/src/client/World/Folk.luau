@@ -3,7 +3,7 @@
 	stands around, run to meet whoever comes home, and sleep at night, a large one outside, seen from far away. And visitors: they
 	come in through the gate, try what they like and carry a present on the head. An Extra of the yard (World/Yard).
 
-		local folk = Folk.new(ctx, yard)      reads yard.guests = { [g<n>] = { line, stuff, slot, gift } }
+		local folk = Folk.new(ctx, yard)      reads yard.guests = { [g<n>] = { line, stuff, slot, body, gift } }
 		                                      and yard.pals = { [m<n>] = { line, stuff, coat, hat, size } }
 		folk:Greet(name) -> ok, news          what the offer over a visitor does
 		folk.all[name] = { critter, row, studs, state }
@@ -38,9 +38,14 @@ function Folk:_at(x: number, z: number): Vector3
 	return Vector3.new(at.X, if Land then Land:Height(at.X, at.Z) else 0, at.Z)
 end
 
+-- A friend is as large as it is, a visitor as large as it likes to travel.
+local function large(row: any): number
+	return row.size or row.body or 0
+end
+
 function Folk:_enter(name: string, row: any, index: number)
-	local size = row.size or 0
-	local studs = if row.size then Big.SIZES[size + 1].studs else STUDS
+	local size = large(row)
+	local studs = if row.size or size > 0 then Big.SIZES[size + 1].studs else STUDS
 	local critter = self.ctx.Critters.New({
 		line = row.line,
 		form = size + 1,
@@ -77,8 +82,10 @@ function Folk:_enter(name: string, row: any, index: number)
 		state = "looks",
 	}
 	if row.gift then
-		one.present =
-			self.ctx.World.Kit:Put("toon/home_present", CFrame.new(at), { parent = self.yard.folder })
+		one.present = self.ctx.World.Kit:Put("toon/home_present", CFrame.new(at), {
+			parent = self.yard.folder,
+			scale = math.clamp(studs / STUDS * 0.7, 1, 4),
+		})
 	end
 	self.all[name] = one
 end
@@ -108,7 +115,7 @@ function Folk:_sync(at: Vector3)
 	local rows, count = {}, 0
 	for _, list in { self.yard.guests or {}, self.yard.pals or {} } do
 		for name, row in list do
-			local reach = SHOW[(row.size or 0) + 1]
+			local reach = SHOW[large(row) + 1]
 			if far < reach * (if self.all[name] then LEAVE else 1) and (count < MOST or self.all[name]) then
 				rows[name] = row
 				count += 1
@@ -257,7 +264,7 @@ function Folk:Greet(name: string): (boolean, any)
 		ctx.UI.Toast({ Text = tostring(news), Icon = "gift", Kind = "bad" })
 		return false, news
 	end
-	local at = one.critter.place.Position + Vector3.new(0, STUDS, 0)
+	local at = one.critter.place.Position + Vector3.new(0, one.studs, 0)
 	ctx.Stage.Fx:Burst("hearts", at, { size = 1 + 0.4 * news.likes })
 	ctx.Stage.Sound:Play(if news.joined then "duet" elseif news.food then "gulp" else "unwrap", { at = at })
 	if news.food then
@@ -288,7 +295,7 @@ function Folk:_ask(at: Vector3)
 	end
 	local treats, best, found = self:_treats(), 11, nil
 	for name, one in self.all do
-		local far = ((one.critter.place.Position - at) * Vector3.new(1, 0, 1)).Magnitude
+		local far = ((one.critter.place.Position - at) * Vector3.new(1, 0, 1)).Magnitude - one.studs * 0.4
 		local wants = one.row.gift or treats and not one.row.size and not one.row.fed
 		if wants and far < best then
 			best, found = far, name
@@ -311,12 +318,12 @@ function Folk:_ask(at: Vector3)
 				icon = icon,
 				at = function()
 					return if one.critter.place
-						then one.critter.place.Position + Vector3.new(0, STUDS + 2, 0)
+						then one.critter.place.Position + Vector3.new(0, one.studs + 2, 0)
 						else nil
 				end,
 				x = one.critter.place.X,
 				z = one.critter.place.Z,
-				reach = 12,
+				reach = 12 + one.studs * 0.4,
 				order = 4,
 				fn = function()
 					task.spawn(function()

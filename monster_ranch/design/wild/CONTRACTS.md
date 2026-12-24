@@ -275,13 +275,15 @@ Topics   Greeted { line, likes, joined? }    Placed { recipe, slot, owner } Step
 S  site = id | false, lights, free      lights of the home: all, and those nobody uses
 P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size, on = slot?, at = "top" | "heart" | "shelf" | "corner", n?, stuff?, packed? } },
    moods = { m1..m3 = { [slot] = size } }, cases = { [c1] = { pieces, the carrier first; on = index } }, next, invited = { u2 = true },
-   guests = { g1 = { line, stuff, slot, gift } }, likes = { [line] = 1..2 }, came = six-hour period of the last ones
+   guests = { g1 = { line, stuff, slot, body = 0..2, gift } }, likes = { [line] = 1..2 }, came = six-hour period of the last ones
 G  sites = { s1 = false | { user, name, step, rev } }
 Server   Site(player) -> { id, x, z } | nil     Owner(x, z) -> player | nil      Step(player)      Pieces(player)      May(player, owner) -> boolean
          Lights(player) -> lights of the home: families living there (36 at most) + 2 a step + Big:Over      RegisterLights(name, fn(player) -> more)
          Spot(player, x, z) -> X, Z     Add(player, recipe, x, z, turn?) -> slot: a present     Find(player, recipe) -> slot, piece
          Pals(player) -> { [id] = row }: friends who laze about at home      RegisterPost(name, fn(player, id) -> boolean): this one has something to do
          RegisterCalls(name, fn(player) -> boolean): visitors come twice as often      Call(player): they come now
+         Guests(player) -> { [g1] = row }: who visits, a copy     Like(player, name) -> likes, joined?: it likes it here once more
+         RegisterHand(name, fn(player, owner, slot) -> 0..3 | nil): so large may somebody who is not invited fill this thing out of her own hand
          Hush(player, on)               nobody builds, no visitor comes: a Suction Night
 Client   Root(key)   Placing() -> boolean   Mine() -> site   Yard(user?)   Build(recipe?)
          Rows(fn(recipe) -> { look, act } | nil)     Makes(name, { list, make }): what else is made on the hammer shelf

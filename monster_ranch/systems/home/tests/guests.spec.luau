@@ -18,17 +18,19 @@ return function(t)
 			expect(#first).toBe(3)
 			expect(Guests.pick(pieces, {}, 7, 100, 0)).toEqual(first)
 			expect(#Guests.pick(pieces, {}, 7, 100, 1)).toBe(4)
-			local kinds, came = {}, {}
+			local kinds, came, bodies = {}, {}, { [0] = 0, 0, 0 }
 			for period = 1, 300 do
 				local seen = {}
 				for _, guest in Guests.pick(pieces, {}, 7, period, 0) do
 					expect(seen[guest.line]).toBeNil()
 					seen[guest.line] = true
 					came[guest.line] = (came[guest.line] or 0) + 1
+					bodies[guest.body] += 1
 					expect(Guests.joy(guest.line, pieces[guest.slot]) > 0).toBe(true)
 					kinds[if guest.gift.id == Config.SEED.id then "seed" else guest.gift.kind] = true
 				end
 			end
+			expect(bodies[0] > bodies[1] and bodies[1] > bodies[2] and bodies[2] > 0).toBe(true)
 			for _, row in Config.GIFTS do
 				expect(kinds[row[1]]).toBe(true)
 			end

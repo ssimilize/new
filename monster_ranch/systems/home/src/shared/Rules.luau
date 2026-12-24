@@ -133,6 +133,18 @@ end
 -- ─── Prices ──────────────────────────────────────────────────────────────────────────
 
 -- The stuffs she has most of are taken, so nobody has to choose, and what is rare stays.
+-- The lands one can go to in this build. (Lands.open is new: until it is in, all nine.)
+function Rules.lands(): { any }
+	local list = {}
+	for _, land in Lands.List do
+		if not Lands.open or Lands.open(land.id) then
+			table.insert(list, land)
+		end
+	end
+	return list
+end
+
+-- Never more kinds of stuff than there are lands one can go to: otherwise the home stops growing until the next one opens.
 function Rules.cost(
 	step: number,
 	stuffs: { [string]: number }
@@ -147,14 +159,15 @@ function Rules.cost(
 			table.insert(order, id)
 		end
 	end
-	if #order < row.kinds then
+	local kinds = math.min(row.kinds, #Rules.lands())
+	if #order < kinds then
 		return nil
 	end
 	table.sort(order, function(a, b)
 		return if stuffs[a] ~= stuffs[b] then stuffs[a] > stuffs[b] else a < b
 	end)
 	local take = {}
-	for index = 1, row.kinds do
+	for index = 1, kinds do
 		take[order[index]] = row.n
 	end
 	return { stars = row.stars, stuffs = take }

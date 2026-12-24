@@ -5,8 +5,9 @@
 
 		Guests.taste(line) -> "house" | "bounce" | ...           what this family likes best
 		Guests.joy(line, piece) -> 0..                           how much it likes this one
-		Guests.pick(pieces, likes, user, period, extra) -> { { line, stuff, slot, gift = { kind, id, n } } }
+		Guests.pick(pieces, likes, user, period, extra) -> { { line, stuff, slot, body, gift = { kind, id, n } } }
 		      always the same for the same ranch, player and hour. likes: who has been here comes back sooner
+		      body = 0..2: how large it comes, mostly a kitten, seldom a house
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -16,12 +17,14 @@ local Lands = require(replicated.Content.Lands)
 local Lines = require(replicated.Content.Lines)
 local Config = require(script.Parent.Config)
 local Kinds = require(script.Parent.Kinds)
+local Rules = require(script.Parent.Rules)
 local Things = require(script.Parent.Things)
 
 export type Guest = {
 	line: string,
 	stuff: string,
 	slot: string,
+	body: number,
 	gift: { kind: string, id: string, n: number } | false,
 }
 
@@ -111,9 +114,13 @@ function Guests.pick(
 	if #slots == 0 then
 		return {}
 	end
+	local open = {}
+	for _, land in Rules.lands() do
+		open[land.id] = true
+	end
 	local pool, sum = {}, 0
 	for _, line in Lines.List do
-		if line.rarity <= 3 then -- legends are met out there
+		if line.rarity <= 3 and open[line.world] then -- legends are met out there
 			local joy, best, found = 0, 0, nil
 			for _, slot in slots do
 				local one = Guests.joy(line.id, pieces[slot])
@@ -137,10 +144,12 @@ function Guests.pick(
 			if at <= 0 then
 				table.remove(pool, index)
 				sum -= one.weight
+				local size = roll(10)
 				table.insert(list, {
 					line = one.line.id,
 					stuff = Lands.ById[one.line.world].stuff,
 					slot = one.slot,
+					body = if size <= 5 then 0 elseif size <= 9 then 1 else 2,
 					gift = gift(one.line.id, roll),
 				})
 				break

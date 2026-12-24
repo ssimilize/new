@@ -279,12 +279,12 @@ function Place:_tenants(at: Vector3?)
 	end
 	for slot in there do
 		if not self.tenants[slot] then
-			local number = tonumber(string.sub(slot, 2)) or 1
+			local number, lands = tonumber(string.sub(slot, 2)) or 1, Rules.lands()
 			local spot = yard.want[slot]
 			local critter = self.ctx.Critters.New({
 				line = Lines.List[number * 7 % #Lines.List + 1].id,
 				form = 1,
-				stuff = Lands.List[number % #Lands.List + 1].stuff,
+				stuff = lands[number % #lands + 1].stuff,
 				size = SMALL,
 				own = false,
 				parent = yard.folder,

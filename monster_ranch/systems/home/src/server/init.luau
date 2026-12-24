@@ -65,8 +65,11 @@ local Home = {
 }
 
 local ctx, Big, Land, Mount, Friends, Bag
-local more, posts, calls =
-	Providers.new("Home.Lights"), Providers.new("Home.Posts"), Providers.new("Home.Calls")
+local more, posts, calls, hands =
+	Providers.new("Home.Lights"),
+	Providers.new("Home.Posts"),
+	Providers.new("Home.Calls"),
+	Providers.new("Home.Hands")
 local places: { [string]: any } = {} -- [site id] = row of Lands.SITES
 local owners: { [number]: any } = {} -- user id -> player; the kernel knows her only when PlayerAdded is over, Big asks before
 local hushed: { [number]: boolean } = {}
@@ -152,6 +155,11 @@ end
 
 function Home:RegisterCalls(name: string, fn: (any) -> boolean)
 	return calls:Register(name, fn)
+end
+
+-- Up to which size somebody who is not invited may fill a thing here out of her own hand: fn(player, owner, slot) -> 0..3 | nil.
+function Home:RegisterHand(name: string, fn: (any, any, string) -> number?)
+	return hands:Register(name, fn)
 end
 
 function Home:RegisterPost(name: string, fn)
@@ -836,6 +844,23 @@ local function liked(player: any, name: string, guest: any): (number, string?)
 	return likes, joined
 end
 
+-- For the wishes of visitors (village): who is here, and one more liking.
+function Home:Guests(player: any): { [string]: any }
+	local list = {}
+	for name, guest in ctx:Section(player).guests do
+		list[name] = table.clone(guest)
+	end
+	return list
+end
+
+function Home:Like(player: any, name: string): (number?, string?)
+	local guest = ctx:Section(player).guests[name]
+	if not guest then
+		return nil, nil
+	end
+	return liked(player, name, guest)
+end
+
 local function greet(player: any, args: any)
 	local save = ctx:Section(player)
 	local guest, site = save.guests[args.guest], Home:Site(player)
@@ -895,6 +920,15 @@ end
 
 -- ─── Life ────────────────────────────────────────────────────────────────────────────
 
+-- So far the hand of somebody who is not invited may fill this thing: a visitor wishes for it.
+local function wished(player: any, owner: any, slot: string): number?
+	local most = 0
+	for _, size in hands:List(player, owner, slot) do
+		most = math.max(most, size)
+	end
+	return if most > 0 then math.min(most, 3) else nil
+end
+
 function Home.Init(context)
 	ctx = context
 	Big, Land = ctx:GetSystem("Big"), ctx:GetSystem("Land")
@@ -934,7 +968,7 @@ function Home.Init(context)
 					)
 					elseif hills >= Config.HILLS then math.min(thing.cap, 2)
 					else thing.cap,
-				hand = if player and may then 3 else nil, -- so far a hand may fill it for a moment (big)
+				hand = if not player then nil elseif may then 3 else wished(player, owner, slot),
 				owner = user,
 				purse = "home",
 				may = may,

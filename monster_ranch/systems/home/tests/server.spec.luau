@@ -209,6 +209,29 @@ return function(t)
 			grants.step_3 = was
 		end)
 
+		it("lets a stranger fill what a visitor wishes for, and only that far", function()
+			local h, at = boot()
+			local p, b = h:Join(), h:Join()
+			local Home, Big = h:System("Home"), h:System("Big")
+			local slot = Home:Add(p, "toon/cottage", 10, 8)
+			local key, x, z = Rules.key(p.UserId, slot), Home:Spot(p, 10, 8)
+			at[p.UserId], at[b.UserId] = { x = x, z = z }, { x = x, z = z }
+			h:Reject(b, "Big.Size", { key = key, size = 1 })
+			expect(Big:Size(key)).toBe(0)
+			local asked
+			Home:RegisterHand("spec", function(player, owner, wanted)
+				asked = player == b and owner == p
+				return if wanted == slot then 1 else nil
+			end)
+			h:Advance(1)
+			h:Call(b, "Big.Size", { key = key, size = 1 })
+			expect(asked).toBe(true)
+			expect(Big:Size(key)).toBe(1)
+			h:Advance(1)
+			h:Reject(b, "Big.Size", { key = key, size = 2 })
+			expect(Big:Size(key)).toBe(1)
+		end)
+
 		it("makes a toy once, also when the answer got lost, and takes a step", function()
 			local h = boot()
 			local p, Bag, Home = h:Join(), h:System("Bag"), h:System("Home")
