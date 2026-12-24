@@ -6,8 +6,10 @@ return function(t)
 	end
 	local Config, Rooms, Ground, Judge, Make, Places =
 		shared("Config"), shared("Rooms"), shared("Ground"), shared("Judge"), shared("Make"), shared("Places")
+	local Body, Troubles = shared("Body"), shared("Troubles")
 	local Motion, Feel = t.Shared("Mount", "Motion"), t.Shared("Mount", "Config")
 	local Rng = t.Package("Rng")
+	local Solver = shared("Solver")
 	local LONG, HIGH = Config.ROOM.long, Config.HIGH
 	Feel.BOUNCE["dream/cushion"] = Feel.BOUNCE["dream/cushion"] or { 0.85, 2 } -- until riding has the row
 
@@ -21,8 +23,9 @@ return function(t)
 			local x, z = Make.point(room, 0, ahead)
 			return { x = x, z = z, turn = room.turn }
 		end
-		local made = { floor = 1, rooms = { room }, start = frame(-40), doors = frame(LONG + 40) }
-		return room, Ground.new(made, Places.List[seed % #Places.List + 1])
+		local made =
+			{ floor = 1, rooms = { room }, start = frame(-40), doors = frame(LONG + 40), troubles = {} }
+		return room, Ground.new(made, Places.List[seed % #Places.List + 1]), made
 	end
 
 	-- Where a clever child would go: { right, ahead } one after the other.
@@ -62,12 +65,19 @@ return function(t)
 		return list
 	end
 
-	local function try(id, seed, size, way, early)
-		local room, ground = lay(id, seed)
+	local function try(id, seed, size, way, early, trouble)
+		local room, ground, made = lay(id, seed)
+		made.troubles = { trouble }
+		local body = Body.new(made, ground)
 		if way.grow then
 			ground:Toy(1, way.grow)
 		end
-		if way.grow or way.set or id == "guard" then
+		if way.set and not room.weight then
+			-- A friend long enough lies at the edge, one before a ledge sits in front of it.
+			local x, z = Make.point(room, 0, if id == "ledge" then 80 else Ground.Holes[id] - 12)
+			ground:Friends({ { x = x, z = z, size = way.set[1] } })
+		end
+		if way.grow or way.set or id == "guard" or trouble == "slam" or trouble == "copy" then
 			ground:Gate(1, true)
 		end
 		local x, z = Make.point(room, 0, -30)
@@ -84,7 +94,11 @@ return function(t)
 			local dx, dz = gx - me.x, gz - me.z
 			local d = math.sqrt(dx * dx + dz * dz)
 			local cushioned = way.grow and id == "ledge" and at == 2
-			if goal[at + 1] and (if cushioned then thrown else d < 4) then
+			if way.grow and id == "ledge" and at == 3 and not me.air and me.y < HIGH + 2 then
+				at, thrown = 1, false -- once more
+				continue
+			end
+			if goal[at + 1] and (if cushioned then thrown or me.y > HIGH + room.high else d < 4) then
 				at += 1
 				continue
 			end
@@ -112,23 +126,45 @@ return function(t)
 					press, stuck = true, 0
 				end
 			end
-			local wx, wz = ground.wind(me.x, me.y, me.z, size)
-			me.x += wx * step
-			me.z += wz * step
+			local up = body:Step(step, seconds, me)
+			if up then
+				if trouble == nil then
+					return false, string.format("fell at %d %d", right, ahead)
+				end
+				Motion.fling(me, up)
+				if body.Tossed then
+					at, thrown = 1, false
+				end
+			end
 			local leap = cushioned and (size == 1 or size == 0 and d < 9 and d > 4)
 			local gas = if goal[at + 1] and not (cushioned and size == 0)
 				then math.min(1, d / 24 + 0.15)
 				else 1
 			local jump = press or leap and not me.air
+			-- Sliding along a wall the wrong way: let go for a moment.
+			if id == "crack" and me.vx * dx + me.vz * dz < 0 then
+				gas = 0
+			end
+			-- The boat: wait at the bank until it lies there, then hop on and stand still until it is over.
+			if id == "river" and size == 0 then
+				local boat = ground:Of("boat")[1]
+				local _, there = Make.inside(room, (boat.x0 + boat.x1) / 2, (boat.z0 + boat.z1) / 2)
+				local _, mine = Make.inside(room, me.x, me.z)
+				if
+					mine > 48 and mine < 56 and there > 61.5
+					or mine >= 56 and mine > there + 1 and there < 56 + room.wide - 5.5
+				then
+					gas = 0
+				end
+				jump = false
+			end
 			local input = { x = dx / d * gas, z = dz / d * gas, hold = true, press = jump }
-			for _, one in Motion.step(me, input, step, ground) do
-				thrown = thrown or one[1] == "bounce"
-			end
-			if ground:Fell(me.y) then
-				return false, string.format("fell at %d %d", right, ahead)
-			end
-			if room.id == "river" and size < 2 and me.y + me.tall * 0.8 < HIGH - 1.4 then
-				return false, string.format("under water at %d", ahead)
+			-- In slices, as the client does it.
+			for _ = 1, 2 do
+				for _, one in Motion.step(me, input, step / 2, ground) do
+					thrown = thrown or one[1] == "bounce"
+				end
+				input.press = false
 			end
 			if Judge.past(room, { right = right, ahead = ahead }) then
 				return true
@@ -144,10 +180,10 @@ return function(t)
 	end
 
 	-- Not every jump is timed well: three tries, as a child would.
-	local function ride(id, seed, size, way)
+	local function ride(id, seed, size, way, trouble)
 		local ok, why
 		for _, early in if id == "ledge" then { 0.22, 0.34, 0.46 } else { 0.22 } do
-			ok, why = try(id, seed, size, way, early)
+			ok, why = try(id, seed, size, way, early, trouble)
 			if ok then
 				break
 			end
@@ -163,12 +199,7 @@ return function(t)
 					local room = lay(kind.id, seed)
 					for _, way in Rooms.ways(room) do
 						local plain = way.stuff == nil and way.call == nil
-						-- The boat is waited for, and over a back or a long friend one goes on friends: those need bodies of others.
-						if
-							plain
-							and not (kind.id == "river" and way.by == 0)
-							and not (way.set and not room.weight)
-						then
+						if plain then
 							ways += 1
 							local ok, why = ride(kind.id, seed, way.by, way)
 							if not ok then
@@ -189,6 +220,54 @@ return function(t)
 				if #wrong > 0 then
 					error(
 						#wrong .. " of " .. ways .. ": " .. table.concat(wrong, "; ", 1, math.min(#wrong, 9))
+					)
+				end
+			end)
+		end
+
+		for _, trouble in Troubles.List do
+			it("can be done in spite of: " .. trouble.name, function()
+				local wrong, ways = {}, 0
+				for _, kind in Rooms.List do
+					for seed = 1, 2 do
+						local room = lay(kind.id, seed)
+						local all = Rooms.ways(room)
+						for _, way in trouble.adds(room) do
+							table.insert(all, way)
+						end
+						for _, way in all do
+							-- Whatever the server does (the garden grows the toy) counts as done here.
+							if trouble.id == "bloom" and room.toy and not way.set then
+								way = table.clone(way)
+								way.grow = way.grow or room.toy.needs
+							end
+							if Solver.plain(way) and not trouble.spoils(way, room) then
+								ways += 1
+								-- The double keeps the weight on the plate; she herself goes through as a horse.
+								local by = if trouble.id == "copy" and room.weight
+									then math.min(way.by, 1)
+									else way.by
+								local ok, why = ride(kind.id, seed, by, way, trouble.id)
+								if not ok then
+									table.insert(
+										wrong,
+										string.format(
+											"%s seed %d size %d%s: %s",
+											kind.id,
+											seed,
+											way.by,
+											if way.grow then " grown" else "",
+											why
+										)
+									)
+								end
+							end
+						end
+					end
+				end
+				if #wrong > 0 then
+					error(
+						#wrong .. " of " .. ways .. ": " .. table.concat(wrong, "; ", 1, math.min(#wrong, 12))
 					)
 				end
 			end)

@@ -6,6 +6,8 @@
 	  g.ground g.floor g.push g.roof g.wind   what Motion.step wants as `world`: give it g
 	  g:Of(role) -> { box }                   box = { item, room, x0 x1 z0 z1 y0 y1, off, recipe }
 	  g:Gate(room, open)   g:Toy(room, size)   g:Tear(room, row)     what the server says, or what one has done oneself
+	  g:Friends(list)                         { { x, z, size } } those who were set down: a bridge over a hole, or a back with a tail to walk up
+	  g:Down(room, all)                       the wall with the crack: a hole as high as the wall, or all of it is gone
 	  g:At(seconds)                           where those who march and swim are now; the picture asks Ground.folk and Ground.boat too
 	  g:Fell(y) -> boolean                    out at the bottom
 	  Ground.folk(item, room, seconds) -> right       Ground.boat(item, room, seconds) -> ahead
@@ -24,6 +26,7 @@ local min, max, floor, sqrt, huge = math.min, math.max, math.floor, math.sqrt, m
 local Ground = {}
 Ground.__index = Ground
 
+Ground.Holes = { gap = 72, canyon = 50 } -- where the hole of a room begins (Plan)
 local LANE = 76 -- half the way of those who march; then they start again on the other side
 
 function Ground.folk(item: any, room: any, seconds: number): number
@@ -98,7 +101,7 @@ local function add(self: any, list: { any }, frame: any, room: number)
 			table.insert(self._live, box(self, frame, room, item, 0, item.ahead, FOLK_WIDE, FOLK_WIDE))
 		elseif item.role == "boat" then
 			table.insert(self._live, box(self, frame, room, item, 0, item.ahead, 14, 10))
-		elseif item.shape == "mark" or item.shape == "wind" then
+		elseif item.shape == "mark" or item.shape == "wind" or item.shape == "water" then
 			box(self, frame, room, item, item.right, item.ahead, item.wide, item.long)
 		elseif item.shape == "ramp" then
 			local one = box(self, frame, room, item, item.right, item.ahead, item.wide, item.long)
@@ -209,6 +212,9 @@ function Ground.new(made: any, place: any): any
 				local nx, nz = math.clamp(x, one.x0, one.x1), math.clamp(z, one.z0, one.z1)
 				local dx, dz = x - nx, z - nz
 				local d = dx * dx + dz * dz
+				if d < 1e-8 and one.y1 <= low + 3 then
+					continue -- she came from above, faster than a frame: the floor lifts her onto it
+				end
 				if d >= r * r or (one.ramp and topOf(one, nx, nz) <= low) then
 					continue
 				end
@@ -356,7 +362,63 @@ function Ground:At(seconds: number)
 	for _, one in self:Of("boat") do
 		local room = self.Made.rooms[one.room]
 		one.y0, one.y1 = HIGH - 2.4, HIGH + 0.2
+		local x, z = one.x0, one.z0
 		move(one, 0, Ground.boat(one.item, room, seconds), 14, 12)
+		-- How fast it goes, for whoever stands on it.
+		local dt = seconds - (one.at or seconds)
+		one.vx, one.vz =
+			if dt > 0 and dt < 1 then (one.x0 - x) / dt else 0,
+			if dt > 0 and dt < 1 then (one.z0 - z) / dt else 0
+		one.at = seconds
+	end
+end
+
+-- Whoever is long enough and lies near a hole lies over it. Before a ledge he sits down, and his tail is the way up.
+function Ground:Friends(list: { any })
+	for index = #self._live, 1, -1 do
+		if self._live[index].friend then
+			table.remove(self._live, index)
+		end
+	end
+	for _, one in list do
+		local wide, long, high = BODY.wide[one.size + 1], BODY.long[one.size + 1], BODY.high[one.size + 1]
+		for index, room in self.Made.rooms do
+			local right, ahead = Make.inside(room, one.x, one.z)
+			if
+				math.abs(right) > Config.ROOM.wide / 2 + 10
+				or ahead < -20
+				or ahead > Config.ROOM.long + 10
+			then
+				continue
+			end
+			local function put(more: any, r: number, a: number, w: number, l: number): any
+				local item = { up = more.up or 0, high = more.high, ahead = a, long = l, right = r, wide = w }
+				local made = box(self, room, index, item, r, a, w, l)
+				made.friend, made.ramp = one, more.ramp
+				table.insert(self._live, made)
+				return made
+			end
+			local hole = Ground.Holes[room.id]
+			if hole and long >= room.wide + 4 and ahead > hole - 40 and ahead < hole + room.wide + 40 then
+				put({ up = -6, high = 7 }, right, hole + room.wide / 2, wide, room.wide + 8)
+			else
+				local back = high * 0.86
+				put({ high = back }, right, ahead, wide * 0.7, wide * 0.9)
+				if one.size >= 2 then
+					local tail = back * 1.7
+					put({ high = back, ramp = 1 }, right, ahead - wide * 0.45 - tail / 2, 7, tail)
+				end
+			end
+			break
+		end
+	end
+end
+
+function Ground:Down(room: number, all: boolean)
+	for _, one in self:Of("crackwall") do
+		if one.room == room and (all or one.item.over) then
+			one.off = true
+		end
 	end
 end
 

@@ -27,6 +27,10 @@ return function(T, _Content)
 			"Floor", -- player, { dream, floor }
 			"Woke", -- player, { dream, floors, wish = came true? }
 		},
+		Cues = {
+			"Opened", -- { floor, place }: a floor lies before me
+			"Closed", -- I am awake
+		},
 		State = { profile = true, global = true },
 	}
 end

@@ -88,7 +88,8 @@ function Live:_open(dt: number, row: any)
 	for _, thing in self._floor:Of("toy") do
 		local look = self._ctx:Get("Big")
 		local key = string.format("d_%d_%d_%d", row.slot, row.floor, thing.room)
-		local size = if look then look:Size(key, thing.item.natural) else thing.item.natural
+		local natural = math.max(thing.item.natural, row.grown and row.grown[thing.room] or 0)
+		local size = if look then look:Size(key, natural) else natural
 		if thing.body and size ~= thing.size then
 			self._floor:Toy(thing, size)
 			thing.pop = 0
@@ -187,6 +188,20 @@ function Live:Tears(me: any): { any }
 	return list
 end
 
+-- The wall with the crack: what riding no longer feels sinks away.
+function Live:_wall(dt: number)
+	local boxes = self._ground:Of("crackwall")
+	for index, thing in self._floor:Of("crackwall") do
+		if boxes[index] and boxes[index].off and thing.up >= 1 and (thing.gone or 0) < 1 then
+			thing.gone = math.min(1, (thing.gone or 0) + dt / 0.6)
+			thing.set(
+				thing.home
+					* CFrame.new(0, -thing.gone * thing.gone * (thing.item.up + thing.item.high + 12), 0)
+			)
+		end
+	end
+end
+
 function Live:_paper(dt: number)
 	for key, since in self._torn do
 		if since < 1 then
@@ -283,6 +298,7 @@ function Live:Step(dt: number, seconds: number, row: any, me: any)
 	self:_open(dt, row)
 	self:_watch(dt, row, me)
 	self:_paper(dt)
+	self:_wall(dt)
 	self:_jump(dt)
 	self:_nap(seconds)
 	self:_plate(dt, row)

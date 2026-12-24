@@ -6,7 +6,7 @@
 	Global    open = { [d<n>] = { id, slot, seed, place, trouble, wish, first, floor, door = false | 0..3, allows, began, ends, users = { user id },
 	              kit = { lights, team = { { hold, stuff } } },               what the floor was made for (Make.floor)
 	              sleepers = { { id, user, line, stuff, coat, size, calls } }, power = false | { id, till },
-	              done = { boolean }, gate = { boolean }, guard = 1.., found, wished } } }
+	              done = { boolean }, gate = { boolean }, guard = 1.., grown = { 0..3: what the garden made of a toy }, found, wished } } }
 
 	API
 	  Dreams:Of(player) -> the row of open she is in, or nil
@@ -176,9 +176,9 @@ local function lay(row: any, floor: number, door: number | false)
 	local made = Make.floor(row, floor, door or nil)
 	at.made, at.since, at.acts, at.turn, at.late = made, {}, 0, 0, 0
 	at.stage, at.last = 1, {}
-	row.done, row.gate, row.guard = {}, {}, 1
+	row.done, row.gate, row.guard, row.grown = {}, {}, 1, {}
 	for index in made.rooms do
-		row.done[index], row.gate[index] = false, false
+		row.done[index], row.gate[index], row.grown[index] = false, false, 0
 	end
 	row.began = ctx:Exact()
 	row.ends = row.began + Config.FLOOR
@@ -334,7 +334,15 @@ local ACTS: { [string]: (any, any, { any }) -> () } = {
 			pop(row, tallest, -1, "struck")
 		end
 	end,
-	-- Whoever has not moved since the last look of the garden has grown.
+	-- The ceiling comes down to be counted: whoever is as big as a house is not, for a moment.
+	slam = function(row, at, list)
+		for _, body in list do
+			if body.size >= 2 and not sheltered(at, body) then
+				pop(row, body, -1, "pressed")
+			end
+		end
+	end,
+	-- Whoever has not moved since the last look of the garden has grown. The things grow as well, up to what is needed.
 	bloom = function(row, at, list)
 		for _, body in list do
 			local was = at.last[body.key]
@@ -347,6 +355,21 @@ local ACTS: { [string]: (any, any, { any }) -> () } = {
 				pop(row, body, 1, "bloomed")
 			end
 			at.last[body.key] = { x = body.x, z = body.z }
+		end
+		for index, room in at.made.rooms do
+			if row.done[index] then
+				continue
+			end
+			if room.toy and not room.shelter and room.toy.natural < math.min(room.toy.needs, 2) then
+				at.sun = (at.sun or 0) + 1
+				local key = toyKey(row, index)
+				if at.sun % 2 == 0 and Big:Size(key) == room.toy.natural then
+					room.toy.natural += 1
+					row.grown[index] = room.toy.natural
+					dirty(row, "grown")
+				end
+			end
+			break
 		end
 	end,
 }
@@ -428,6 +451,9 @@ local function look(row: any)
 	local at, now = live[row.id], ctx:Exact()
 	local made, list = at.made, bodies(row)
 	local power = row.power and row.power.id or nil
+	-- The ceiling leans on the plate for half of each turn.
+	local pressed = table.find(made.troubles, "slam") ~= nil
+		and (now - row.began) % Troubles.ById.slam.every > 3
 	if row.power and row.power.till <= now then
 		row.power, power = false, nil
 		dirty(row, "power")
@@ -465,7 +491,13 @@ local function look(row: any)
 			if table.find(made.troubles, "copy") then
 				copies = at.copies -- where they were three seconds ago
 			end
-			local now2 = Judge.open(room, here, Big:Size(toyKey(row, index)), power, copies)
+			local now2 = Judge.open(
+				room,
+				here,
+				Big:Size(toyKey(row, index)),
+				if pressed and not room.shelter then "slam" else power,
+				copies
+			)
 			if row.gate[index] ~= now2 then
 				row.gate[index] = now2
 				dirty(row, "gate")

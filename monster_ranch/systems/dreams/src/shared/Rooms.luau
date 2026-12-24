@@ -171,7 +171,7 @@ local List: { any } = {
 		id = "ledge",
 		size = { 3, 1 },
 		make = function(rng)
-			return { high = rng:Float(22, 25), toy = { natural = 0, needs = 1 } }
+			return { high = rng:Float(19, 21.5), toy = { natural = 0, needs = 1 } }
 		end,
 		ways = function(room)
 			local ways: { Way } = {}

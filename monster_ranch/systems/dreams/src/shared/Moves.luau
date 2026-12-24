@@ -43,7 +43,7 @@ local ACT: { [string]: (any, number, any) -> () } = {
 	-- Hic. Everybody is thrown up a little, the big ones less.
 	updraft = function(out, now, body)
 		if fell(Troubles.ById.updraft.every, body.was, now) then
-			out.up = ({ 74, 84, 60, 40 })[body.size + 1]
+			out.up = ({ 84, 84, 60, 40 })[body.size + 1]
 		end
 	end,
 	-- The ground is hot: who stands still hops from one foot to the other.
@@ -72,6 +72,12 @@ local ACT: { [string]: (any, number, any) -> () } = {
 	lasso = function(out, now, body)
 		if now >= 5 and now % Troubles.ById.lasso.every < 1.1 then
 			toward(out, body.back.x - body.x, body.back.z - body.z, ({ 0, 34, 14, 0 })[body.size + 1])
+		end
+	end,
+	-- The one who was me walks where I was three seconds ago. Whoever dawdles is hugged, and hugged all the way back a bit.
+	copy = function(out, now, body)
+		if body.still > 2.6 and body.size <= 1 and now >= 4 then
+			toward(out, body.back.x - body.x, body.back.z - body.z, 30)
 		end
 	end,
 	-- Monday morning: everybody is slow, whoever is big most of all.

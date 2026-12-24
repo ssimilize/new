@@ -1,17 +1,292 @@
 --[[
-	Dreams, client: a STUB, as on the server. Get it with ctx:Get("Dreams"). Cues: shared/Contract.luau.
+	Dreams, client: into the sleeper, through its rooms, and out in the morning. What a floor is comes from its seed (shared/Make), what has
+	happened in it from the server (global.Dreams.open); this puts it before one's feet and tells riding what one stands on.
 
-	API
-	  Dreams:Now() -> any
-	      the dream I am in
+	  Dreams:Now() -> row | nil              the dream I am in, as the server says it
+	  Dreams:Fall(ids)                       these friends fall asleep, the first brings the place; says why not with a toast
+	  Dreams:Enter(id)                       into a friend's dream
+	  Dreams:Call(monster)                   a sleeper lends its power
+	  Dreams:Wake()
+	  Dreams:At() -> x, y, z, size           me, in studs of the slot
+	Cues   Opened { floor, place }: a floor is there         Closed: I am awake
+	Riding is asked for `World(ground | nil)` and `Fling(up)`; without them (or without riding) one sees the dream and stands in it.
 ]]
 
-local Dreams = { Name = "Dreams" }
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lines = require(ReplicatedStorage.Content.Lines)
+local Live = require(ReplicatedStorage.Packages.Live)
+local Shared = ReplicatedStorage.Systems.Dreams
+local Body = require(Shared.Body)
+local Config = require(Shared.Config)
+local Ground = require(Shared.Ground)
+local Make = require(Shared.Make)
+local Places = require(Shared.Places)
+local Plan = require(Shared.Plan)
+local Calls = require(script.Calls)
+local World = script.World
+local Floor = require(World.Floor)
+local Lids = require(World.Lids)
+local Moving = require(World.Live)
+local Sleeper = require(World.Sleeper)
 
-function Dreams:Now(): any
+local Dreams = { Name = "Dreams", Dependencies = { "Big", "Mount", "Friends", "Hud" } }
+
+local ASK = 1.2 -- seconds between two knocks at a door
+
+local ctx: any
+local lids: any
+local now: any = nil -- { row, key, made, floor, ground, live, body, sleeper, x, z, asked, heard }
+local rows = Live.Value({}) -- the sleepers, for the buttons
+local remove: (() -> ())? = nil
+
+local function mine(open: any): any
+	for _, row in open or {} do
+		if table.find(row.users, ctx.Player.UserId) then
+			return row
+		end
+	end
 	return nil
 end
 
-function Dreams.Init(_ctx) end
+function Dreams:Now(): any
+	return now and now.row or nil
+end
+
+function Dreams:At(): (number, number, number, number)
+	local Mount = ctx:Get("Mount")
+	local place = if Mount then Mount:Place() else CFrame.identity
+	local at = place.Position
+	if not now then
+		return at.X, at.Y, at.Z, 0
+	end
+	return at.X - now.x, at.Y, at.Z - now.z, if Mount then Mount:Size() else 0
+end
+
+-- ─── A floor comes and goes ─────────────────────────────────────────────────────────
+
+local function close()
+	if not now then
+		return
+	end
+	local Mount = ctx:Get("Mount")
+	if Mount and Mount.World then
+		Mount:World(nil)
+	end
+	now.floor:Destroy()
+	now.sleeper:Destroy()
+	now = nil
+end
+
+local function open(row: any)
+	close()
+	local x, z = Config.slot(row.slot)
+	local made = Make.floor(row, row.floor, row.door or nil)
+	local place = Places.ById[row.place]
+	local ground = Ground.new(made, place)
+	local floor = Floor.new(ctx, { place = row.place, made = made, x = x, z = z, slot = row.slot })
+	now = {
+		row = row,
+		key = row.id .. ":" .. row.floor,
+		made = made,
+		floor = floor,
+		ground = ground,
+		live = Moving.new(ctx, floor, ground, made),
+		body = Body.new(made, ground),
+		sleeper = Sleeper.new(ctx, row.sleepers[1], made, x, z),
+		x = x,
+		z = z,
+		asked = 0,
+	}
+	-- Riding thinks in studs of the world, the ground in those of the slot.
+	local world = {
+		ground = function(px: number, pz: number)
+			return ground.ground(px - x, pz - z)
+		end,
+		floor = function(px: number, pz: number, top: number, tall: number)
+			return ground.floor(px - x, pz - z, top, tall)
+		end,
+		push = function(px: number, pz: number, r: number, low: number, high: number, tall: number)
+			local ax, az, thing, far = ground.push(px - x, pz - z, r, low, high, tall)
+			return ax + x, az + z, thing, far
+		end,
+		roof = function(px: number, pz: number, r: number, low: number, tall: number)
+			return ground.roof(px - x, pz - z, r, low, tall)
+		end,
+		air = ground.air,
+		wind = function(px: number, py: number, pz: number, size: number)
+			return ground.wind(px - x, py, pz - z, size)
+		end,
+	}
+	local Mount = ctx:Get("Mount")
+	if Mount and Mount.World then
+		Mount:World(world)
+	end
+	ctx.Stage.World(place.world, 0.2)
+	ctx.Stage.Listen({ body = if Mount then Mount:Size() else 0, dream = row.place })
+	-- The bare tile is there when the eyes open; all else comes when she looks.
+	local sx, sz = made.start.x, made.start.z
+	floor:Step(0, { x = x + sx, z = z + sz, size = 0 })
+	ctx.Cue:Publish("Opened", { floor = row.floor, place = row.place })
+end
+
+local function buttons(row: any)
+	local list = {}
+	for _, sleeper in row.sleepers do
+		table.insert(list, {
+			id = sleeper.id,
+			line = sleeper.line,
+			power = Lines.ById[sleeper.line].trick,
+			calls = sleeper.calls,
+			busy = row.power ~= false,
+		})
+	end
+	rows:Set(list)
+end
+
+local function sync(all: any)
+	local row = mine(all)
+	if not row then
+		if now then
+			lids:Shut(function()
+				close()
+				ctx.Cue:Publish("Closed")
+			end)
+			lids:Heavy(0)
+		end
+		if remove then
+			remove()
+			remove = nil
+		end
+		return
+	end
+	buttons(row)
+	if not remove then
+		local Hud = ctx:Get("Hud")
+		remove = Hud
+				and Hud:Put("dream", function()
+					return Calls.build(ctx, rows, function(id)
+						Dreams:Call(id)
+					end)
+				end)
+			or function() end
+	end
+	local key = row.id .. ":" .. row.floor
+	if now and now.key == key then
+		now.row = row
+	elseif not now or now.coming ~= key then
+		if now then
+			now.coming = key
+		end
+		lids:Shut(function()
+			local fresh = mine(ctx.Store:Get("global.Dreams.open"))
+			if fresh then
+				open(fresh)
+			end
+		end)
+	end
+end
+
+-- ─── Every frame ────────────────────────────────────────────────────────────────────
+
+-- Before a door that is my size it opens by itself: knocking is walking on.
+local function knock(x: number, z: number, size: number)
+	local row = now.row
+	if now.asked > ctx:Now() then
+		return
+	end
+	for _, done in row.done do
+		if not done then
+			return
+		end
+	end
+	local right, ahead = Make.inside(now.made.doors, x, z)
+	if ahead < 66 or ahead > 96 then
+		return
+	end
+	local door = Plan.DOORS[size + 1]
+	if math.abs(right - door.at) < math.max(door.wide / 2, 6) + 3 then
+		now.asked = ctx:Now() + ASK
+		task.spawn(function()
+			ctx.Net:Request("Reach", { dream = row.id, floor = row.floor + 1, door = size })
+		end)
+	end
+end
+
+local function step(dt: number)
+	if not now then
+		return
+	end
+	local row = now.row
+	local seconds = math.max(ctx:Now() - row.began, 0)
+	local x, y, z, size = Dreams:At()
+	local tall = Config.BODY.high[size + 1]
+	local me = { x = x, y = y, z = z, size = size, tall = tall }
+	now.floor:Step(dt, { x = x + now.x, z = z + now.z, size = size })
+	now.live:Step(dt, seconds, row, me)
+	now.live:Tears(me)
+	local up = now.body:Step(dt, seconds, me, row.power and row.power.id or nil)
+	local Mount = ctx:Get("Mount")
+	if up and Mount and Mount.Fling then
+		Mount:Fling(up)
+		ctx.Stage.Sound:Play(if now.body.Tossed then "whoosh" else "jump", {})
+	end
+	if now.sleeper:Step(dt, seconds) then
+		now.live:Snore(1)
+		ctx.Stage.Sound:Voice(row.sleepers[1].line, "snore", { body = 3 })
+		ctx.Stage.Camera:Shake(0.08)
+	end
+	-- It has slept long enough: the eyelids of the world get light and heavy by turns.
+	local late = math.clamp((ctx:Now() - row.ends + 10) / 10, 0, 1)
+	lids:Heavy(late * (0.5 + 0.5 * math.sin(seconds * 1.6)))
+	knock(x, z, size)
+end
+
+-- ─── What one can do ────────────────────────────────────────────────────────────────
+
+local function ask(action: string, payload: any)
+	task.spawn(function()
+		local ok, why = ctx.Net:Request(action, payload)
+		if not ok and type(why) == "string" then
+			ctx.UI.Toast({ Text = why })
+		end
+	end)
+end
+
+function Dreams:Fall(ids: { string })
+	ask("Begin", { ids = ids })
+end
+
+function Dreams:Enter(id: string)
+	ask("Enter", { dream = id })
+end
+
+function Dreams:Call(monster: string)
+	if now then
+		ask("Call", { dream = now.row.id, id = monster })
+	end
+end
+
+function Dreams:Wake()
+	ask("Wake", {})
+end
+
+function Dreams.Init(context)
+	ctx = context
+	ctx.Net:On("Act", function(act)
+		if now then
+			now.live:Act(act)
+		end
+	end)
+	ctx.Net:On("Morning", function(got)
+		Calls.morning(ctx, got)
+	end)
+end
+
+function Dreams.Start()
+	lids = Lids.new(ctx)
+	ctx.Store:Watch("global.Dreams.open", sync)
+	ctx:OnStep(step, { name = "Dreams.Step" })
+	ctx.Bin:Add(close)
+end
 
 return Dreams

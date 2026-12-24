@@ -84,7 +84,10 @@ local function wall(list: { any }, ahead: number, high: number, thick: number, o
 	local a, b = opening.at - opening.wide / 2, opening.at + opening.wide / 2
 	piece(-half, a, 0, high)
 	piece(b, half, 0, high)
-	piece(a, b, opening.high, high)
+	if opening.high < high then
+		piece(a, b, opening.high, high)
+		list[#list].over = true -- the lintel
+	end
 end
 
 local function piece(
@@ -161,7 +164,7 @@ local BUILD: { [string]: (any, any, { any }, any) -> () } = {
 	crack = function(room, place, list, rng)
 		ground(list, 0, LONG, 0)
 		local hole = rng:Pick({ -34, 0, 34 })
-		wall(list, 92, room.high, 12, { at = hole, wide = 7, high = room.crack })
+		wall(list, 92, room.high, 12, { at = hole, wide = 7, high = room.crack }, { role = "crackwall" })
 		item(
 			list,
 			"mark",
@@ -237,7 +240,7 @@ local BUILD: { [string]: (any, any, { any }, any) -> () } = {
 		ground(list, from, LONG - 22, room.high)
 		ground(list, LONG - 22, LONG, 0)
 		item(list, "ramp", 0, 0, LONG - 11, { wide = WIDE, high = room.high, long = 22, tone = "other" })
-		toy(list, room, rng:Pick({ -30, 0, 30 }), 0, from - 9, { bounce = true })
+		toy(list, room, rng:Pick({ -30, 0, 30 }), 0, from - 7, { bounce = true })
 		dress(list, place, rng, function(_, ahead)
 			return ahead < from - 10
 		end)

@@ -82,7 +82,7 @@ local List: { any } = {
 		spoils = function(way)
 			return way.by >= 2 and slow(way, 4)
 		end,
-		adds = onlyIn("crack", { { by = 1 }, { by = 2 } }), -- melts a hole into the wall
+		adds = onlyIn("crack", { { by = 1, slow = 3 } }), -- whoever leans on the wall melts a hole into it
 	},
 	{
 		id = "bubble",
@@ -102,10 +102,13 @@ local List: { any } = {
 		likes = { "canyon", "gap", "gust" },
 		shelter = "roof",
 		spoils = function(way, room)
-			return room.id == "gust" and way.by == 2 -- lighter than it looks
+			-- Lighter than it looks; and the cushion throws nobody who comes down like a feather.
+			return room.id == "gust" and way.by == 2 or room.id == "ledge" and way.by == 0 and way.grow ~= nil
 		end,
 		adds = function(room)
-			if room.id == "gap" or room.id == "canyon" or room.id == "ledge" then
+			if room.id == "ledge" then
+				return { { by = 0 }, { by = 1 } }
+			elseif room.id == "gap" or room.id == "canyon" then
 				return { { by = 1 } }
 			end
 			return {}
@@ -151,7 +154,10 @@ local List: { any } = {
 		likes = { "march", "river", "gust" },
 		shelter = "coffee",
 		spoils = function(way, room)
-			return room.id == "gap" and way.by >= 2 and not way.set
+			-- Too sleepy to leap; a bridge, a stuff or a friend still does it.
+			return (room.id == "gap" or room.id == "canyon")
+					and not (way.set or way.grow or way.stuff or way.call)
+				or room.id == "ledge" and way.by == 0 and way.grow ~= nil
 		end,
 		adds = onlyIn("march", { { by = 0 }, { by = 2 } }),
 	},
