@@ -49,9 +49,6 @@ export type Place = {
 	later: boolean?, -- nobody has given it a face yet: it does not open
 }
 
-local LOUD = { "slam", "echo", "bolt", "comet" }
-local BRIGHT = { "bolt", "comet", "bloom" }
-
 return {
 	KINDS = {
 		bridge = {
@@ -307,42 +304,6 @@ return {
 			sew = "game",
 			rest = 120,
 		},
-		gap = {
-			module = "Problem",
-			icon = "paw",
-			problem = true,
-			length = "short",
-			mood = "calm",
-			seconds = 4,
-			stars = 100,
-			sew = "wrong",
-			memory = "gap",
-			rest = 90,
-		},
-		wall = {
-			module = "Problem",
-			icon = "question",
-			problem = true,
-			length = "short",
-			mood = "calm",
-			seconds = 4,
-			stars = 100,
-			sew = "wrong",
-			memory = "gap",
-			rest = 90,
-		},
-		plate = {
-			module = "Problem",
-			icon = "leaf",
-			problem = true,
-			length = "short",
-			mood = "calm",
-			seconds = 4,
-			stars = 100,
-			sew = "wrong",
-			memory = "gap",
-			rest = 90,
-		},
 		plug = {
 			module = "Problem",
 			icon = "cloud",
@@ -355,93 +316,13 @@ return {
 			memory = "gap",
 			rest = 90,
 		},
-		balance = {
-			module = "Problem",
-			icon = "scale",
-			problem = true,
-			length = "short",
-			mood = "calm",
-			seconds = 4,
-			stars = 100,
-			sew = "wrong",
-			memory = "gap",
-			rest = 90,
-		},
-		flock = {
-			module = "Problem",
-			icon = "bowl",
-			problem = true,
-			length = "short",
-			mood = "calm",
-			seconds = 4,
-			stars = 100,
-			sew = "wrong",
-			memory = "gap",
-			rest = 90,
-		},
-		noise = {
-			module = "Problem",
-			icon = "moon",
-			problem = true,
-			length = "short",
-			mood = "calm",
-			seconds = 4,
-			stars = 100,
-			sew = "wrong",
-			memory = "gap",
-			rest = 90,
-		},
-		light = {
-			module = "Problem",
-			icon = "bolt",
-			problem = true,
-			length = "short",
-			mood = "calm",
-			seconds = 4,
-			stars = 100,
-			sew = "wrong",
-			memory = "gap",
-			rest = 90,
-		},
 	},
 
 	PROBLEMS = {
-		-- A torn footbridge: something as big as a house fills the hole.
-		torn_bridge = { kind = "gap", hold = 1.5, points = { { x = 0, z = 0, reach = 16, least = 2 } } },
-		-- A cart behind a hedge without a door: a kitten under it, or a hill over it.
-		hedge = { kind = "wall", hold = 0.5, points = { { x = 0, z = -26, reach = 9 } } },
-		-- A plate with a flower that opens under three lights of weight, however they come together.
-		flower_plate = { kind = "plate", hold = 1.5, points = { { x = 0, z = 0, reach = 14, lights = 3 } } },
 		-- Steam out of the ground lifts the washing away: a house sits on it, nothing else is right.
 		steam = { kind = "plug", hold = 2.5, points = { { x = 0, z = 0, reach = 12, size = 2 } } },
-		-- The baker's scales.
-		scales = {
-			kind = "balance",
-			hold = 1.5,
-			same = true,
-			points = { { x = -14, z = 0, reach = 9 }, { x = 14, z = 0, reach = 9 } },
-		},
-		-- A snail as big as a house sleeps on the road.
-		sleeper = {
-			kind = "noise",
-			hold = 0,
-			points = { { x = 0, z = 0, reach = 30, power = LOUD, least = 3 } },
-		},
-		-- Three lamps, all at once: light in them, or a bright trick.
-		lamps = {
-			kind = "light",
-			hold = 1,
-			points = {
-				{ x = -22, z = 0, reach = 8, power = BRIGHT, lights = 1 },
-				{ x = 0, z = -10, reach = 8, power = BRIGHT, lights = 1 },
-				{ x = 22, z = 0, reach = 8, power = BRIGHT, lights = 1 },
-			},
-		},
-		-- The picnic waits for its guests.
-		picnic = { kind = "flock", hold = 1, points = { { x = 0, z = 0, reach = 26, wild = 3 } } },
 	},
 
-	-- Toon: where design/wild/lands/toon.md puts them.
 	PLACES = {
 		toon = {
 			-- the first evening: five sheep and a lamb at the brook

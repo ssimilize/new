@@ -3,7 +3,7 @@
 Newest last. A session that takes this lane over reads the tail first.
 
 - System `tasks`; how it is built and how to add an activity: `systems/tasks/README.md`. Contract: `design/wild/CONTRACTS.md`, section tasks.
-- `tasks` (24 Dec): twenty-six kinds, 65 places in Toon, Plush and Jelly: look-out, living bridge, keyhole, mouse hole, race, bedtime, honest scales, herd,
+- `tasks` (24 Dec): twenty-seven kinds, 71 places in Toon, Plush and Jelly: look-out, living bridge, keyhole, mouse hole, race, bedtime, honest scales, herd,
   footprint trail, steam, runaway sack, singing rocks, pancake sumo, hide and seek, the cork, the hat thief, the footprint pond, the pudding, the bell, the snore bubble, the lamps, the flower that shuts, the picnic, the tug of war, the boats, Boo; the watcher, the friend who tugs. Plush and Jelly play the same kinds made of their
   own stuff (`client/Dress`), from rows in studs of their page.
 - Ways to a friend, written, not yet run: level plank, race, cork, hat thief, footprint, herd. Silver piece `run`: six mouse holes in one go.
