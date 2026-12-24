@@ -1,0 +1,33 @@
+{
+	"id": "chain",
+	"name": "Chain",
+	"purpose": "Things that set each other off: a brick topples the next, a gong opens a door.",
+	"lane": "tools",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": [
+		"home",
+		"big",
+		"bag"
+	],
+	"api": [
+		"Shared Chain.run(pieces, start)",
+		"Shared Chain.sum(pieces, links)",
+		"Shared Verbs.of(recipe)",
+		"Client Chain:Laugh(user, seconds)"
+	],
+	"events": [
+		"Actions Tickle",
+		"Events Chain",
+		"Topics Ran"
+	],
+	"extension_points": [
+		"shared/Verbs PIECES: a new piece needs one line"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 0.5,
+		"instances": 60,
+		"note": "client: moves what home has drawn; its own are dust, words and rings"
+	}
+}
