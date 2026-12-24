@@ -7,7 +7,7 @@ return function(s)
 	local slots: { [string]: string } = {}
 	local c = s:Play({
 		systems = { "big", "land", "bag", "home" },
-		clients = { "big", "land", "bag", "home" },
+		clients = { "big", "land", "bag", "home", "hud" },
 		stubs = {
 			Mount = {
 				Where = function()
@@ -160,7 +160,9 @@ return function(s)
 	s:Shot("in through the door")
 	stand(-8, 40)
 	s:Step(2)
-	Land:Ask(21, "clear")
+	local DAY = require(replicated.Content.Lands).DAY -- the lamps go by the clock of the server, not by the painted sky
+	host:Advance((21 / 24 * DAY - host.adapters.Clock.Unix() % DAY) % DAY)
+	Land:Ask(nil, "clear")
 	look(Vector3.new(30, 16, 60), Vector3.new(-4, 8, 0))
 	settle()
 	s:Shot("evening")

@@ -199,7 +199,7 @@ function Place:_gift(from: Vector3)
 		size = 64,
 		seconds = 1.2,
 		done = function()
-			ctx.Stage.Sound:Play("light", { count = 5 })
+			ctx.Stage.Sound:Play("light.pour", { count = 5, over = 0.1 })
 			ctx.Stage.Buzz("heavy")
 			local me = yard.me()
 			if me then
@@ -219,12 +219,12 @@ function Place:Rise()
 	local from = eye.At.Position
 	self:Look(16)
 	eye:Kick("body", "fat", 0.16)
-	ctx.Stage.Sound:Play("purr", { pitch = 0.4, at = from })
+	ctx.Stage.Sound:Play("giant.look", { at = from })
 	yard.later(1.4, function()
 		ctx.Stage.Ground:Jolt(from, 1)
 		ctx.Stage.Camera:Shake(0.5, from)
 		ctx.Stage.Buzz("heavy")
-		ctx.Stage.Sound:Play("size", { body = 3, was = 1, at = from })
+		ctx.Stage.Sound:Play("giant.stand", { at = from })
 		ctx.Stage.Fx:Burst("dust", from, { size = 6 })
 	end)
 	for _, piece in yard.pieces do
