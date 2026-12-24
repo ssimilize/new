@@ -1,6 +1,6 @@
 #!/bin/sh
 # see.sh <look> [views ...]: draws the views one after the other and makes one small JPG of each (tools/look.py prints the paths).
-# Each view waits until the PC has memory for it (room.py; 24 Dec 2026: a full memory stopped the whole PC).
+# Each view takes a slot of the kind "view" (tools/slot.py), which waits until the PC has memory for it.
 # A picture that could not be drawn is never shown as an old one: the file goes first, and the fault is printed.
 export PATH="$HOME/.rokit/bin:$PATH"
 look=$1; shift
@@ -9,8 +9,7 @@ for v in "${@:-sheet}"; do
   (
     p="build/shots/hw_${tag}_$v.png"
     rm -f "$p"
-    python systems/hero_wings/tools/room.py
-    said=$(lune run systems/hero_wings/tools/back "$look" "$v" "hw_${tag}_$v" $SECONDS_OF 2>&1)
+    said=$(python tools/slot.py view lune run systems/hero_wings/tools/back "$look" "$v" "hw_${tag}_$v" $SECONDS_OF 2>&1)
     if [ ! -f "$p" ]; then
       echo "FAILED $look $v"; echo "$said" | head -${LINES_OF:-14}
       exit

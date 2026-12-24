@@ -58,6 +58,10 @@ return {
 		["Crumb Tray"] = "Bandeja de migas",
 		["Rubber Feet"] = "Patas de goma",
 		["Hot Mitts"] = "Manoplas calientes",
+		["Marching Jacket"] = "Chaqueta de desfile",
+		["Parade Trousers"] = "Pantalón de gala",
+		["Tin Soldiers"] = "Soldaditos de hojalata",
+		["Drum Roll Cuffs"] = "Puños de redoble",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -116,5 +120,9 @@ return {
 		["Crumb Tray"] = "Bandeja de migalhas",
 		["Rubber Feet"] = "Pés de borracha",
 		["Hot Mitts"] = "Luvas quentes",
+		["Marching Jacket"] = "Jaqueta de desfile",
+		["Parade Trousers"] = "Calça de gala",
+		["Tin Soldiers"] = "Soldadinhos de lata",
+		["Drum Roll Cuffs"] = "Punhos de rufar",
 	},
 }

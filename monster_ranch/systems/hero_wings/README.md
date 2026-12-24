@@ -89,6 +89,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | skimmer | Skimmer | wings | free | 3 | A dragonfly's four long wings of thin glass with a net of veins and a dark spot at each tip |
 | sleepyking | Sleepy King | wings | shadowking | 5 | A cat made of night lies on her back, chin on her head, both paws over her shoulders, a crown that is too small for it |
 | summerslice | Summer Slice | wings | free | 2 | Two slices of melon a side, one of them bitten |
+| suncatchers | Sun Catchers | wings | firstcheese | 4 | Two blue solar panels on orange hinges |
 | sundaybest | Sunday Best | wings | free | 4 | One pair of wings as they are in old paintings, three layers of feathers, longer than she is tall |
 | sweetswirl | Sugar Rush | wings | free | 2 | A butterfly made of lollipops |
 | thousandwishes | A Thousand Wishes | wings | free | 4 | Five paper cranes a side, the largest nearest to her |
@@ -114,5 +115,6 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | surprise | Peekaboo | cape | free | 3 | From outside a well-behaved cape with a small bow |
 | thousandfeathers | Thousand Feathers | cape | free | 4 | A cape of feathers in rows, every row lighter than the one above, the last ones hang over the edge |
 | flyingbook | Next Chapter | pack | moonwitch | 3 | A small open book with a silver cover that hovers beside her shoulder and turns its own pages |
+| lunarlunch | Lunar Lunch | pack | firstcheese | 3 | A white rocket pack as round as an egg, with an orange nozzle that looks like an eye |
 | softplates | Felt Plates | pack | tinyterror | 2 | Three round plates of stuffed felt in a row down her back, as large as cushions |
 | woodsword | Calm Blade | pack | lanternmoth | 2 | A wooden practice sword across the back of the belt, tied with two cords |

@@ -17,7 +17,7 @@ Names in Spanish and Portuguese: `src/shared/Text.luau`.
    `fit.py <set>` and `pattern.py <set>`. That writes `src/shared/Patterns/<set>.luau`; `Build/Pattern` turns each line into a
    rule. Straight cloth needs none of this: a border is a line between two points.
 4. **Sew** the pieces from the parts below.
-5. **Look.** Views are drawn one after the other and wait for free memory by themselves (`systems/hero_wings/tools/room.py`).
+5. **Look.** Views are drawn one after the other and wait for free memory by themselves (`tools/slot.py view`).
    `python systems/hero_wear/tools/strip.py <set> drawing model flight` puts what was drawn into one JPG, for a judge or a message.
    `WIDE=2000 sh systems/hero_wings/tools/see.sh <set> wear` lays the sheet over the model, close. Then `sheet`,
    `poses`, `flight`, `far`, and `INK=gold` / `INK=neon` in front of `sheet`. Edges large:
@@ -49,6 +49,7 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Foot` | how a big shoe goes with the leg: a high toe stays with the foot when she kicks or crouches |
 | `Drape` | a cape or collar given as on the sheet, turned into the bind pose; its sides follow the arms |
 | `Stitch` | big stitches and seams, painted |
+| `Stud` | round metal buttons and rivets: only the half one sees |
 | `Mech` | armour of a robot: its colours, a box with round corners |
 
 ## What went wrong before, so that it does not again
@@ -89,6 +90,10 @@ where there is armour or fur, which nobody has tried this way yet.
 - **Holes nobody saw.** Hair hides them: look once with `see.sh <set>-hair-hat wear`.
 - **Trousers without pockets.** `Wear.Seat` looks for the name `"trousers"` in `w:Put`.
 - **A sail that tears from its boom.** Cloth next to a spar is weighted fully to the wood.
+- **Paint does not travel.** What `Cut` and `Lay.on` paint belongs to the place where the shape stood: cut after `Shape:Add` or `Puff.at`.
+- **A button that sits flush on cloth** shows no hull from the front: paint its ink ring on the cloth below. A small dome needs a flat lid
+  (`Build/Stud`), or the ink of its many corners sticks out at the tip.
+- **A stiff strap on a hem** needs `Bind.mix(Torso.bind, Skirt.close)` where it lies, or it folds when she walks.
 
 ## The pieces
 
@@ -146,6 +151,10 @@ where there is armour or fur, which nobody has tried this way yet.
 | crumbtray | bottom | toasted | 2 | 1344 | with ink; a stiff bowl, two short legs |
 | rubberfeet | shoes | toasted | 1 | 1460 | with ink |
 | hotmitts | gloves | toasted | 1 | 1476 | with ink; the mitten is the whole hand |
+| marchjacket | top | windup | 3 | 5374 | with ink; cords, half-dome buttons (`Build/Stud`), epaulettes |
+| paradetin | bottom | windup | 2 | 2760 | with ink; a buttoned flap outside each leg |
+| tinsoldiers | shoes | windup | 2 | 2444 | with ink; a golden gear under each sole |
+| drumrollcuffs | gloves | windup | 2 | 1352 | with ink; her own hands |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |
