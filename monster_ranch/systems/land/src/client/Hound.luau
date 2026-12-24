@@ -7,7 +7,7 @@
 
 		Hound.new(ctx) -> hound      hound:Step(unix, beat, eye)     hound:Peep(seconds?)  he looks      hound:Destroy()
 		hound.Pose: CFrame           how far he is from where he lies: whatever is on him moves with it
-	Cue  Hound ("beats" | "wakes" | "stands" | "turns" | "lies")
+	Cue  Hound ("beats" | "wakes" | "stands" | "turns" | "lies" | "rolls": somebody leans on him)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -185,6 +185,21 @@ function Hound:_thud(at: Vector3, force: number)
 	Stage.Camera:Shake(0.6 * force, at)
 end
 
+-- Somebody leans on him: he says what he thinks of that and looks who it was.
+function Hound:_grunts(eye: Vector3)
+	local by = Dog.Leant
+	if not by or (eye - MIDDLE.Position).Magnitude > HEARD then
+		return
+	end
+	local at = Vector3.new(Dog.X + by.x * Dog.RADIUS, 20, Dog.Z + by.z * Dog.RADIUS)
+	local Stage = self._ctx.Stage
+	Stage.Sound:Play("yawn", { at = at, body = 3, pitch = 0.62, volume = 0.9 })
+	Stage.Sound:Play("rustle", { at = at, pitch = 0.6 })
+	Stage.Camera:Shake(0.4, at)
+	self:Peep(4)
+	self._ctx.Cue:Publish("Hound", "rolls")
+end
+
 -- How far his tail is up, in radians: three beats before he gets up, wagging while he stands.
 function Hound:_wag(unix: number, beat: number, k: number, near: boolean): (number, number)
 	local up, side = 0.3 * k, 0.42 * k * math.sin(beat * math.pi)
@@ -257,7 +272,16 @@ function Hound:Step(unix: number, beat: number, eye: Vector3)
 		for _, part in self._body do
 			part[1]:PivotTo(self.Pose * part[2])
 		end
-		if lift > 0 then
+		if at.leant then -- all of him goes up on one side, as he lies
+			if not self._leant then
+				self:_grunts(eye)
+			end
+			self:_more()
+			self._belly:PivotTo(self.Pose * MIDDLE)
+			for _, paw in self._paws do
+				paw.thing:PivotTo(if paw.home then self.Pose * paw.home else AWAY)
+			end
+		elseif lift > 0 then
 			self:_more()
 			self._belly:PivotTo(self.Pose * MIDDLE)
 			self:_feet(beat)
@@ -273,9 +297,15 @@ function Hound:Step(unix: number, beat: number, eye: Vector3)
 			end
 		end
 	end
-	local k = soft(lift / Dog.LIFT)
+	self._leant = at.leant
+	local k = if at.leant then 0 else soft(lift / Dog.LIFT)
 	if lift > 0 or stood then -- he folds his legs under him
-		self._limbs:PivotTo(if lift > 26 then AWAY else MIDDLE * CFrame.new(0, -1.7 * lift, 0))
+		self._limbs:PivotTo(
+			if at.leant
+				then self.Pose * MIDDLE
+				elseif lift > 26 then AWAY
+				else MIDDLE * CFrame.new(0, -1.7 * lift, 0)
+		)
 	end
 	-- In and out, both sides; one sees it from the ground as well as from his neck.
 	local full = Dog.breath(beat)

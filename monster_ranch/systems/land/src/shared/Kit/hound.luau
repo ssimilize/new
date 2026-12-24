@@ -60,6 +60,52 @@ local function lock(out: any, at: Lock, root: number, tip: number, edge: number?
 	end
 end
 
+-- A broad curl with a round end, for the hem of his coat; the one beside it lies a little under it, a warm line between them.
+local RIM = {
+	{ 0, -0.3 },
+	{ 0.32, -0.5 },
+	{ 0.66, -0.5 },
+	{ 0.9, -0.3 },
+	{ 1, 0 },
+	{ 0.9, 0.3 },
+	{ 0.66, 0.5 },
+	{ 0.32, 0.5 },
+	{ 0, 0.3 },
+}
+local function curl(out: any, at: Lock, root: number, tip: number, line: number)
+	local arc = Dog.RADIUS * Dog.WAY
+	for layer = 1, 2 do
+		local more = if layer == 1 then 1.1 else 1
+		local function put(share: number, side: number, off: number): number
+			local t = at.t + (at.lean * share * share * at.long + side * at.wide * more) / arc
+			local x, y, z =
+				skin(t, Dog.turn(t, at.y - at.long * share * (1 + (more - 1) * 0.6), at.outer), off)
+			return out:Vertex(x, y, z)
+		end
+		local middle = put(0.55, 0, if layer == 1 then 0.8 else 3)
+		local last
+		for n, rim in RIM do
+			local point =
+				put(rim[1], rim[2], if n == 1 or n == #RIM then -0.9 elseif layer == 1 then 0.25 else 0.8)
+			if last then
+				local b, c = last, point
+				local cb, cc = RIM[n - 1][1], rim[1]
+				if at.outer then
+					b, c, cb, cc = c, b, cc, cb
+				end
+				local k = #out.c
+				out:Triangle(middle, b, c, line, -1, 0)
+				if layer == 2 then
+					local mix = out.Colour.mix
+					out.c[k + 1], out.c[k + 2], out.c[k + 3] =
+						mix(root, tip, 0.6), mix(root, tip, cb), mix(root, tip, cc)
+				end
+			end
+			last = point
+		end
+	end
+end
+
 local function noise(a: number, b: number): number
 	return math.clamp(math.noise(a * 7.31, b * 3.17, 9.4) * 1.6, -1, 1)
 end
@@ -82,29 +128,37 @@ local function fur(from: number, till: number): any
 				local stretch = Dog.RADIUS * Dog.WAY / arc -- one stud on him is so much of the middle line
 				local floor = if outer then 4 else -1
 				for row = 1, 2 do
-					local step = (if row == 1 then 9.5 else 11) / arc
+					local step = (if row == 1 then 20 else 11) / arc
 					for i = math.ceil(from / step), math.floor(till / step) do
 						local t = (i + 0.5 * (row - 1)) * step
 						if t > 0.05 and t < 0.985 then
 							local n = noise(i, row + (if outer then 0 else 5))
-							local y = if row == 1 then 24 + 2 * n else 34 + 4 * n
-							local low = if row == 1 then floor + 2 * n else 13.5 + 4 * n
 							local dark = row == 2 and brown(t, 26, outer)
-							local root = if row == 1 then 0xFFE8BE elseif dark then Dog.CARAMEL else 0xFFCF7D
-							local tip = if row == 1 then 0xFFF8E6 elseif dark then 0xDE9C5A else 0xFFE1A0
-							lock(out, {
+							local at = {
 								t = t,
-								y = y,
+								y = if row == 1 then 25 + 2 * n else 34 + 4 * n,
 								outer = outer,
-								long = y - low,
-								wide = (if row == 1 then 12.5 else 14.5) * (1 + 0.16 * n) * stretch,
-								lean = 0.34 + 0.3 * n,
-							}, root, tip, EDGE)
+								long = 0,
+								wide = (if row == 1 then 24 else 14.5) * (1 + 0.16 * n) * stretch,
+								lean = if row == 1 then 0.3 + 0.15 * n else 0.34 + 0.3 * n,
+							}
+							at.long = at.y - (if row == 1 then floor + 2 * n else 13.5 + 4 * n)
+							if row == 1 then
+								curl(out, at, 0xFFC876, 0xFFE3A8, 0xDD9C50)
+							else
+								lock(
+									out,
+									at,
+									if dark then Dog.CARAMEL else 0xFFCF7D,
+									if dark then 0xDE9C5A else 0xFFE1A0,
+									EDGE
+								)
+							end
 						end
 					end
 				end
 			end
-			return { make.Craft.piece(out:Calm(0.55), "SmoothPlastic") }
+			return { make.Craft.piece(out:Calm(0.75), "SmoothPlastic") }
 		end,
 	}
 end

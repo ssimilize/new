@@ -83,6 +83,15 @@ Config.GONG = {
 	warns = 60, -- seconds before a Hill wakes it trembles and leans to where it lies
 }
 
+-- Whoever is large enough leans on the dog (shared/Dog of land: he rolls away from her).
+Config.LEAN = {
+	least = 2, -- a house
+	push = 0.7, -- seconds against him until he gives in
+	reach = 34, -- from his skin to the middle of her
+	rests = 22, -- seconds from one roll to the next: he has to be down again
+	stars = 25, -- for whoever goes under him then, once a day
+}
+
 -- The five wet stones between the toes of the lake (rows wetstone_n): notes from west to east. Three of them are Bolster's chord.
 Config.STONES = {
 	{ x = -114, z = 72, note = 0 },

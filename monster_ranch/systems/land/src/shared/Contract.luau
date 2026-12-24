@@ -21,7 +21,7 @@ return function(T, _Content)
 			"Built", -- land: its things stand
 			"Dropped", -- land
 			"Cloud", -- the cloud over a folded land has thrown me back
-			"Hound", -- "beats" | "wakes" | "stands" | "turns" | "lies": the dog of Toon, once a week, when I am near
+			"Hound", -- "beats" | "wakes" | "stands" | "turns" | "lies": the dog of Toon, once a week, when I am near; "rolls": somebody leans on him
 		},
 		State = { global = true, profile = true },
 	}

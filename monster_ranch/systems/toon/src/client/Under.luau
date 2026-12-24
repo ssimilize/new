@@ -1,5 +1,5 @@
 --[[
-	Under: he lies down, and somebody is still there. His belly comes down slowly; whoever it touches is blown out to the nearer side, like a
+	Under: he lies down, or back from where somebody has leant on him, and somebody is still there. His belly comes down slowly; whoever it touches is blown out to the nearer side, like a
 	feather from under a cushion. Nobody is ever caught in him.
 
 	  under:Step(dt, at, now)
@@ -21,8 +21,7 @@ end
 
 function Under:Step(dt: number, at: Vector3, now: number)
 	self.rest = math.max(0, self.rest - dt)
-	local since = Dog.since(now)
-	if not since or since < Dog.DOWN or self.rest > 0 then
+	if self.rest > 0 or not Dog.sinks(now) then
 		return
 	end
 	local Mount = self.ctx:Get("Mount")

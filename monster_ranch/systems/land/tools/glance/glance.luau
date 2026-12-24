@@ -77,10 +77,18 @@ local function meadow(eye, her)
 	end
 	return up
 end
--- The dog of Toon Meadows as he sleeps.
-local function hound()
+-- The dog of Toon Meadows as he sleeps, or as somebody leans on him from there.
+local function hound(lean)
 	table.clear(up)
-	client("Hound").new(fake)
+	local Dog = get("Systems.Land.Dog")
+	Dog.Leant = nil
+	Dog.set(5)
+	local it = client("Hound").new(fake)
+	Dog.Leant = lean and { at = 0, x = tonumber(lean[1]), z = tonumber(lean[2]) }
+	Dog.set(5)
+	it:Step(5, 5, Vector3.new(0, 5000, 0))
+	Dog.Leant = nil
+	Dog.set(5)
 	return up
 end
 local views, used = {}, {}
@@ -119,6 +127,9 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 				d
 		end
 		local function take(row)
+			if row.lost then
+				return -- the dog lies on it
+			end
 			local f = 1
 			local at = Things.place(row, f)
 			local size = math.max((row.on or row).wide, (row.on or row).tall)
@@ -164,7 +175,8 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 			set(meadow(Vector3.new(n[1], n[3], n[2]), her))
 		end
 		if ex * ex + ez * ez < 1500 * 1500 then
-			set(hound())
+			local lean = string.match(line, "lean(%S+)") -- lean-1,0 = from the west
+			set(hound(lean and string.split(lean, ",")))
 		end
 		-- the ground: fine near, coarse far
 		local function grid(x0, z0, cells, step, skip)

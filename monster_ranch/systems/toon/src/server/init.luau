@@ -3,14 +3,17 @@
 	flights themselves are movement on the own phone (Mount:Lend). Nothing runs while nobody is near.
 
 	Save      day = the last day the chord of the dents paid (Calendar.day)      top = the same for the top of the beanstalk
+	          under = the same for going under the dog while he is held up
 	Global    dents = { [n] = unix until when it hums | 0 }      floats = { [u<id>] = { n = basket, at = unix } }
+	          lean = { at = unix, x, z }: who leans on the dog, seen from his middle (land's Dog.Leant)
 	          empty = { [n] = unix when the next balloon hangs there }      lift, bloom: the top of the beanstalk (Sky)
-	Cheats    a cannon from afar, a balloon as a hill, a dent in a body she has not: place and size are the server's. The speed that is lent is
-	          that of the toy, for as long as it lasts.
+	Cheats    a cannon from afar, a balloon as a hill, a dog who rolls for a kitten, a dent in a body she has not: place and size are the
+	          server's. The speed that is lent is that of the toy, for as long as it lasts.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Calendar = require(ReplicatedStorage.Content.Calendar)
+local Dog = require(ReplicatedStorage.Systems.Land.Dog)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Shared = ReplicatedStorage.Systems.Toon
 local Config = require(Shared.Config)
@@ -25,7 +28,7 @@ local Toon = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { day = 0, top = 0 }
+			return { day = 0, top = 0, under = 0 }
 		end,
 	},
 }
@@ -160,6 +163,59 @@ local function gong(player: any): any
 	return { ok = true }
 end
 
+-- ─── She leans on the dog ───────────────────────────────────────────────────────────
+
+local function lean(player: any): any
+	local L, now = Config.LEAN, ctx:Exact()
+	local at, last = Mount:Where(player), Dog.Leant
+	if not at or size(player) < L.least or Mount:Busy(player) or Mount:Behind(player) then
+		return { ok = false }
+	end
+	if Dog.At.lift > 0 or (last and now - last.at < L.rests) then
+		return { ok = false }
+	end
+	local x, z = at.x - Dog.X, at.z - Dog.Z
+	local far = math.sqrt(x * x + z * z)
+	if far < 1 or Dog.lying(at.x, at.z, true) then
+		return { ok = false } -- on him, not beside him
+	end
+	-- is he there, where she pushes?
+	local way = if far > Dog.RADIUS then -1 else 1
+	if not Dog.lying(at.x + x / far * way * L.reach, at.z + z / far * way * L.reach, true) then
+		return { ok = false }
+	end
+	local by = { at = now, x = x / far, z = z / far }
+	Dog.Leant = by
+	ctx:Global().lean = by
+	ctx:DirtyGlobal("lean")
+	ctx.Bus:Publish("Leant", player)
+	return { ok = true }
+end
+
+-- Who goes under him while somebody holds him up?
+local function under()
+	if not Dog.At.leant then
+		return
+	end
+	local today = Calendar.day(ctx:Now())
+	for _, player in Mount:Within(Dog.X, Dog.Z, Dog.RADIUS + 60) do
+		local save, at = ctx:Section(player), Mount:Where(player)
+		if save and at and save.under ~= today then
+			local _, belly = Dog.top(at.x, at.z)
+			if belly and at.y < belly then
+				save.under = today
+				ctx:Dirty(player, "under")
+				ctx.Bus:Publish(
+					"Under",
+					player,
+					{ stars = Bag:Add(player, "star", "all", Config.LEAN.stars, "dog") }
+				)
+				ctx.Net:Fire(player, "Fact", { what = "under", user = player.UserId })
+			end
+		end
+	end
+end
+
 function Toon.Init(context)
 	ctx = context
 	Bag, Big, Mount = ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Mount")
@@ -170,6 +226,8 @@ function Toon.Init(context)
 	ctx.Net:Handle("Cannon", cannon)
 	ctx.Net:Handle("Float", float)
 	ctx.Net:Handle("Gong", gong)
+	ctx.Net:Handle("Lean", lean)
+	Dog.Leant = nil
 	Ground.RegisterTop("stalk", Stalk.top)
 	Mount:Frames(
 		"lift",
@@ -187,6 +245,7 @@ function Toon.Init(context)
 	end)
 	ctx:Every(LOOKS, function()
 		look()
+		under()
 		sky:Look(ctx:Exact())
 	end)
 	ctx:Every(1, function()

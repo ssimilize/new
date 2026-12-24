@@ -223,4 +223,16 @@ at leaf_big -336,-97 up12 turn105 x1 sway4
 free -361,-321 15
 free 28,142 20
 free 138,362 15
+at lost_bone -232,30 up10.8 x0.22 turn40 within260
+at plush/sock -209,-26 up10.5 x0.5 turn70 within260
+at plush/toy_ball -194,-104 up12.2 x3 turn0 within260
+at lost_boot -132,-152 up4.6 x0.7 turn200 within260
+at plush/yarn -81,-202 up12.1 x0.9 turn30 within260
+at lost_bone 0,-199 up5.0 x0.3 turn110 within260
+at decor_box_duck 70,-204 up7.4 x1 turn300 within260
+at plush/sock 123,-156 up9.0 x0.42 turn160 within260
+at plush/toy_ball 184,-121 up14.7 x2.4 turn0 within260
+at decor_bowl 206,-55 up8.1 x1.5 turn20 within260
+at lost_key 230,9 up11.0 x0.6 turn80 within260
+at lost_boot 211,57 up5.3 x0.55 turn20 within260
 ]]

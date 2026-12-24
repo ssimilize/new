@@ -5,6 +5,7 @@
 	  Shot     the hat cannon      Float    the balloons, mine and the others'      Prints   four dents and five wet stones
 	  Climb    the beanstalk, its flower and the small cloud beside it
 	  Bell     the gong stone, which knows a minute before who will wake
+	  Lean     a house leans on the dog, and he rolls away
 	  Round    (shared) before he lies down the dog turns round three times: his back is ground that moves      Under    and lies down on nobody
 
 	Hears     Fact (server); global.Toon; the jump button
@@ -20,6 +21,7 @@ local Ground = require(game:GetService("ReplicatedStorage").Systems.Land.Ground)
 local Bell = require(script.Bell)
 local Climb = require(script.Climb)
 local Float = require(script.Float)
+local Lean = require(script.Lean)
 local Prints = require(script.Prints)
 local Round = require(Shared.Round)
 local Stalk = require(Shared.Stalk)
@@ -30,7 +32,7 @@ local Toon =
 	{ Name = "Toon", Dependencies = { "Big", "Land", "Mount" }, OptionalDependencies = { "Hud", "Hills" } }
 
 local ctx: any, Mount: any
-local shot: any, float: any, prints: any, bell: any, climb: any
+local shot: any, float: any, prints: any, bell: any, climb: any, lean: any
 local offer: any = nil -- { what, stop }: the one prompt of this land
 
 local function near(at: Vector3): boolean
@@ -67,7 +69,8 @@ function Toon.Init(context)
 	ctx = context
 	Mount = ctx:Get("Mount")
 	shot, float, prints, bell = Shot.new(ctx), Float.new(ctx, stick), Prints.new(ctx), Bell.new(ctx)
-	climb = Climb.new(ctx)
+	climb, lean = Climb.new(ctx), Lean.new(ctx, stick)
+	Toon._lean = lean
 	Toon._shot, Toon._float, Toon._prints, Toon._bell, Toon._climb = shot, float, prints, bell, climb -- for specs and scenes
 	ctx.Net:On("Fact", function(fact)
 		if fact.what == "chord" then
@@ -78,6 +81,8 @@ function Toon.Init(context)
 			end
 		elseif fact.what == "gong" then
 			bell:Rings(fact.user, fact.size)
+		elseif fact.what == "under" then
+			lean:Under()
 		else
 			shot:Fact(fact)
 		end
@@ -109,6 +114,7 @@ function Toon.Start()
 			float:Step(dt, at, here)
 			bell:Step(dt, at, here)
 			climb:Step(dt, at, beat, here)
+			lean:Step(dt, at, here)
 			under:Step(dt, at, ctx:Now())
 		end, { name = "Toys" })
 		ctx:OnStep(function()

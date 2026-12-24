@@ -10,6 +10,8 @@ return function(T)
 			Float = { args = T.struct({ on = T.boolean }), rate = 2 },
 			-- I hit the gong, as large as I am
 			Gong = { args = T.none, rate = 1 },
+			-- I lean on the dog with all I am, a house at least (-> { ok }): he rolls away from me for ten seconds
+			Lean = { args = T.none, rate = 1 },
 			-- I stand on the cloud over the beanstalk (-> { ok, stars })
 			Top = { args = T.none, rate = 1 },
 		},
@@ -21,6 +23,8 @@ return function(T)
 			"Dents", -- player, { stars }: one of those who stood in the four dents; stars = 0 when he had them today already
 			"Shot", -- player, { size }
 			"Floated", -- player, { seconds }
+			"Leant", -- player: he has made room
+			"Under", -- player, { stars }: he went under the dog while another one or he himself held him up; 0 = had them today already
 			"Climbed", -- player, { stars }: he is on top of the beanstalk; stars = 0 when he had them today already
 		},
 		State = { global = true, profile = true },

@@ -23,8 +23,17 @@
 		Dog.week(unix)
 		Dog.pose(seconds | nil) -> lift, turn, tilt      studs up, radians round his middle, studs a stud his rump is higher
 		Dog.set(unix)                    both sides, every step: Dog.top and Dog.At follow. Dog.Force = seconds: for pictures
-		Dog.At = { lift, turn, tilt }    Dog.frame() -> CFrame   his middle at height 0 as he is now
+		Dog.At = { lift, turn, tilt, side, leant }    Dog.frame() -> CFrame   his middle at height 0 as he is now
+		                                 side: studs a stud he is higher towards +z; leant: only somebody who leans on him
+		Dog.sinks(unix) -> boolean       he is coming down: nobody stays under him
 		Dog.leg(index, lift, turn, beat) -> x, z, high      where one of his four feet stands; high = studs over the ground
+
+	Whoever is as large as a house and leans on him (systems/toon Lean) makes him grunt and roll away: for ten seconds one can walk under that
+	side of him.
+
+		Dog.Leant = { at = unix, x, z } | nil    both sides, from global.Toon.lean; x, z: from his middle to her, 1 long
+		Dog.rolled(unix) -> 0..1
+
 ]]
 
 local Wonders = require(game:GetService("ReplicatedStorage").Content.Wonders)
@@ -46,7 +55,7 @@ local sqrt, abs, max, min, clamp, sin, cos, exp, atan2, sign, pi =
 	math.sign,
 	math.pi
 local WHEAT, HONEY, CARAMEL, GRASS = 0xFFDD94, 0xFFC76E, 0xC98444, 0x7FDC4C
-local CREAM = 0xFFF1CF
+local CREAM, HEM = 0xFFF1CF, 0xFFD08A -- his toes; his belly, warm enough not to be grey in his own shadow
 Dog.WHEAT, Dog.HONEY, Dog.CARAMEL, Dog.CREAM = WHEAT, HONEY, CARAMEL, CREAM
 
 Dog.X, Dog.Z, Dog.RADIUS = 0, 20, 225
@@ -261,7 +270,9 @@ local BELLY = -14 -- the lowest of him, over his feet as he lies
 Dog.LONG, Dog.LIFT = 720, 63
 Dog.TURNS = { 652, 698 } -- three times round
 Dog.DOWN = 700
-Dog.At = { lift = 0, turn = 0, tilt = 0 }
+Dog.At = { lift = 0, turn = 0, tilt = 0, side = 0, leant = false }
+Dog.Leant = nil :: { at: number, x: number, z: number }?
+Dog.ROLL = { high = 60, up = 1.4, long = 10, down = 1.8 } -- studs where she leans; seconds
 Dog.Force = nil :: number?
 
 function Dog.week(unix: number): number
@@ -298,15 +309,43 @@ function Dog.pose(s: number?): (number, number, number)
 		Dog.LIFT * (hind - front) / 400
 end
 
+function Dog.rolled(unix: number): number
+	local by, R = Dog.Leant, Dog.ROLL
+	if not by then
+		return 0
+	end
+	local s = unix - by.at
+	local up = clamp(s / R.up, 0, 1)
+	-- up with a swing, as something heavy does
+	return clamp(soft(up) + 0.1 * sin(pi * up) * up, 0, 1.1) - soft((s - R.up - R.long) / R.down)
+end
+
+function Dog.sinks(unix: number): boolean
+	local s = Dog.since(unix)
+	if s then
+		return s >= Dog.DOWN
+	end
+	local by = Dog.Leant
+	return by ~= nil and Dog.At.leant and unix - by.at > Dog.ROLL.up + Dog.ROLL.long
+end
+
 function Dog.set(unix: number)
 	local at = Dog.At
 	at.lift, at.turn, at.tilt = Dog.pose(Dog.since(unix))
+	at.side, at.leant = 0, false
+	local by = Dog.Leant
+	local k = if by and at.lift == 0 then Dog.rolled(unix) else 0
+	if by and k > 0 then -- the far side of him stays where it is
+		at.lift, at.leant = Dog.ROLL.high * k / 2, true
+		at.tilt, at.side = at.lift * by.x / Dog.RADIUS, at.lift * by.z / Dog.RADIUS
+	end
 end
 
 function Dog.frame(): CFrame
 	local at = Dog.At
 	return CFrame.new(Dog.X, at.lift, Dog.Z)
 		* CFrame.Angles(0, at.turn, 0)
+		* CFrame.Angles(-atan2(at.side, 1), 0, 0)
 		* CFrame.Angles(0, 0, atan2(at.tilt, 1))
 end
 
@@ -322,7 +361,7 @@ function Dog.top(x: number, z: number): (number?, number?)
 	if not top then
 		return nil
 	end
-	local up = at.lift + lx * at.tilt
+	local up = at.lift + lx * at.tilt + lz * at.side
 	return top + up, up + BELLY
 end
 
@@ -400,7 +439,7 @@ function Dog.belly(Shape: Any, steps: number, across: number): Any
 	for i = 1, steps do
 		for k = 1, across do
 			local first = #out.f
-			out:Quad(rows[i - 1][k - 1], rows[i][k - 1], rows[i][k], rows[i - 1][k], 0xFFFFFF, -1, owner)
+			out:Quad(rows[i - 1][k - 1], rows[i - 1][k], rows[i][k], rows[i][k - 1], 0xFFFFFF, -1, owner) -- seen from below
 			for n = first + 1, #out.f do
 				out.c[n] = tone[out.f[n]]
 			end
@@ -437,7 +476,7 @@ function Dog.body(Shape: Any, from: number, till: number, steps: number, across:
 	out:Split(Dog.brown, CARAMEL)
 	out:Split(function(_, y)
 		return 19 - y
-	end, CREAM)
+	end, HEM)
 	local spots = Dog.spots()
 	return out:Split(function(x, y, z)
 		local best = -1000
