@@ -62,7 +62,7 @@ Meant to be reached at: 25 min, 1.2 h, 2.5 h, 5 h, 9 h, 15 h, 24 h, 40 h, 65 h.
 **Lights of the home** = families that live here (+1 each, 36 at most) + 2 a step: 56 at the end. Things, workers and the giant all cost 0, 1, 3 or 8 of it; the giant looks at 1, stands at 3, walks at 8. At most three things as large as hills. A thing may drink from the owner's or an invited friend's hand for 90 seconds.
 **Work:** one place makes one work, each time: 20 minutes as a kitten, 40 as a horse, 3 hours as a house, 8 as a hill, and takes 1, 3, 8, 20 armfuls from the crates. Crates fill 1, 2, 5, 12 an hour. Up to four notes (played together, favourite snack, friend beside it, the right weather), each a quarter quicker. Then the work waits; nothing spoils.
 **Building:** a copy costs 40 stars and 2 stuff, a toy its own price, a brick 5 stars; bricks are free at horse size. A tower at most 12 things or 300 studs, 24 rooms, undo 20 steps. 45 stars for each new kind of thing that finds its place, 15 for each new kind in a chain, once.
-**Suction Night:** 12 lights awake and 6 more a guest, lent up to 8 by the giant to a home that has fewer; 75 stars a wave, half from the fourth night of a real day on.
+**Suction Night:** 12 lights awake and 6 more a guest, lent up to 8 by the giant to a home that has fewer; 75 stars a wave for 15 waves of a real day, half for the next 15, then nothing (17.4).
 Visitors: every 6 hours of real time 1 to 3 come, chosen by what stands there (stuffs, sizes, ponds, sounds). They try one thing and leave a gift; what they liked three times makes them stay.
 
 ## 7. Dreams
@@ -137,11 +137,11 @@ What they showed: everything was there, and it was used up. All families after 7
 
 ## 14. Decided after three critics and the third simulation (17:20Z)
 
-1. **Lights 4 to 12 come from four kinds of play.** +1 own light each: the called Hill of every land (nine), **home** steps 3, 7 and 9 (the giant under you gives one of his), 12, 24 and 36 **families** as friends, 9, 18 and 27 **champions** beaten. Eighteen chances, the pool stops at 12; what comes after that is +1 light of the *home*. A hill of one's own needs any five: **two of the four kinds of play are enough, whichever two; one alone ends at six lights** (a house and a horse at once). So nobody has to do any one of them. (Numbers changed 17:55Z after the fourth simulation, see 16.)
+1. **Lights 4 to 12 come from four kinds of play.** +1 own light each: the called Hill of every land (nine), **home** steps 3, 7 and 9 (the giant under you gives one of his), 25, 50 and 75 **pages** of the book, 9, 18 and 27 wins over **champions** (each once a week). Eighteen chances, the pool stops at 12; what comes after that is +1 light of the *home*. A hill of one's own needs any five: **two of the four kinds of play are enough, whichever two; one alone ends at six lights** (a house and a horse at once). So nobody has to do any one of them. (Numbers changed after the fourth simulation and the exploiter, see 17.1.)
 2. **No land is ever locked.** One can walk into any of them from minute 10. Where something is asked "of three lands", it is their stuff that is asked, never their light.
-3. **Weekly things feed the story.** A guest who becomes a friend gives one heart to the land it came from, a returning champion beaten under turned rules one heart to its own.
+3. **Weekly things feed the story.** A guest who becomes a friend sews "first friend of this family" on the patch of its own land (a quarter heart, once), a returning champion his own piece, after that the silver one.
 4. **Guests come every morning, two or three, and each stays seven days** (18 a week). Saturday keeps the new pieces, the ribbons and the turned rules.
-5. One server plan a week, not three. Half pay from the 16th *wave* of a real day on, whatever the bell.
+5. One server plan a week, not three. Half pay from the 16th *wave* of a real day on, none from the 31st, whatever the bell.
 6. **Around a woken Hill** everybody who helped has a round of eight lights (`Big:Play`, own lights wait outside) from the last pull for **90 seconds**: the great photo. Then his light goes back to him. The Hollow stays open for the rest of ten minutes, and its door is a mouse hole: whoever wants to be first in there makes herself small while the others still stand about as giants.
 7. **Lights of the home count families, not friends:** the first of each family that lives there is a light (36 at most), 2 more a step.
 8. A thing whose light somebody has borrowed grows again only when that light is home. What must stay equal, for every source by itself: lights in it + lights lent from it = what it cost.
@@ -174,11 +174,33 @@ The map shows all nine from the first day: six lie folded under cloud at their s
 
 What it found: 27 families move in within 2.3 hours; who only builds or only collects never becomes a hill; in the first release the first three empty days come on day 24.
 
-1. **Lights:** families 12, 24, 36; home steps 3, 7, 9; champions 9, 18, 27 and the nine Hills stay. Rows in `content/Big`: `families_12 / 24 / 36`, `step_3 / 7 / 9`.
-2. **The guests come from under the cloud.** All eighteen are always in the lands that are open (six in each of the first three), and as long as there are folded lands they are of *their* families, made of the stuff of the land they visit: they have crept out under the hem. So all 36 families can be met from the first day, 12 of them wild and 24 only as guests, and the book has 108 pages in reach, not 36. When their land opens they are at home there, and whoever has one already is greeted by name. Costs no new art: every family is modelled.
-3. **Dew.** In the morning of a real day every kind of thing glitters with dew: the gate of a race, a mouse hole, the first wild one that asks, the bath, the row of bricks, the bell. Whoever does it for the first time that day shakes it off, and **the first go of each kind counts twice in stars.** No list, no streak, nothing is lost; by the evening it has dried. One module for all: `Dew:Take(player, kind) -> 1 | 2`, `P.dew = { day, [kind] = true }` (games).
-4. **The giant's story has three steps.** He opens an eye (minute 43). He gets up and walks **once your first Hill has given its light**: he has watched it get up and wants to as well (and the home has eight lights). After his first walk he trusts you, and only then can step 3 be taken: a light of his own. Hours 0.7, 1.7, 2.3.
+1. **Lights:** home steps 3, 7, 9; champions 9, 18, 27 and the nine Hills stay; *the fourth kind is the book, see 17.1.*
+2. **The guests come from under the cloud.** All eighteen are always in the lands that are open (six in each of the first three), and as long as there are folded lands they are of *their* families, made of the stuff of the land they visit: they have crept out under the hem. *(Without the legends, and their lights come later: 17.2.)* So 30 families can be met from the first day, 12 of them wild and 18 only as guests, and the book has 90 pages in reach, not 36. When their land opens they are at home there, and whoever has one already is greeted by name. Costs no new art: every family is modelled.
+3. **Dew.** In the morning of a real day every kind of thing glitters with dew: the gate of a race, a mouse hole, the first wild one that asks, the bath, the row of bricks, the bell. Whoever does it for the first time that day shakes it off, and **that warms the egg on her back** (17.5; not stars). No list, no streak, nothing is lost. One module for all: `Dew:Take(player, kind)` (games).
+4. **The giant's story has three steps.** He opens an eye (minute 43). He gets up and walks **the first time he sees a Hill get up** and the home has eight lights: he wants to as well (17.6). After his first walk he trusts you, and only then can step 3 be taken: a light of his own. Hours 0.7, 1.7, 2.3.
 5. **A step of the home asks only for stuffs of open lands:** as many kinds as the table says, at most as many as are open; the sum stays.
 6. **Silver goals are in the release.** They are rows: old holes in one go, births of one's own, families in the stuff of the land, the Hill once more.
 7. **The bell of Suction Night** hangs from step 3 on.
 8. **Every third Saturday a land, and in the middle between two lands one new thing to do:** day 14 Suction Night, 21 Painted Forest, 35 dreams, 42 Fluff Peaks, 56 the Small Cup and champions that return, 63 Clay Canyon, 77 shops of the village and plans of the whole server, 84 Foil Fair, 98 wonders and giants at dusk, 105 Film City, 119 the Great Cup, 126 the Moon and the end of the Baron. The official simulation (`design/fathom/economy.json`) plays *this* calendar from release day; all nine lands at once is the variant for who comes later.
+
+## 17. Decided after the exploiter (18:10Z)
+
+A critic looked for the laziest way through and found ten holes (`design/fathom/trials/exploiter.json`). What stands here replaces 14.1, 14.3 and 16.1 to 16.4 where it says something else.
+
+1. **Own lights: four kinds of play with three chances each, already in the first release.** The called Hill of each land (three now, nine in the end). Home steps 3, 7, 9. **25, 50, 75 pages of the book** (not families: a guest's page counts at once). **9, 18, 27 wins over champions, each champion once a real week** (beaten, he says: come again on Saturday). Any five make a hill of one's own, so any two kinds are enough; one kind alone ends at six lights, a house and a horse at once. Rows in `content/Big`: `step_3/7/9`, `pages_25/50/75`, `champions_9/18/27`.
+2. **A guest is won like everybody else:** the first one of a family needs its hearts (common 2, shy 3), later ones of a family one knows a win and a right holding. Eighteen are there at any time, three families of each folded land. **The legend never creeps out from under the cloud,** it stays a secret until its land opens. So 30 families can be met from the first day and 90 pages are in reach. A guest fills its page at once, walks along, fights, works. **But its light is still at home under the wool:** it becomes a light of your home on the Saturday when its land unfolds, and then they all come flying at once.
+3. **No extra hearts from guests.** A guest sews the piece that is there anyway, "first friend of this family", a quarter heart, once, on the patch of its own land. A returning champion sews his own piece, after that the silver one.
+4. **What pays again, and when. One rule: every place, every person and every monster pays stars once a game day (24 minutes).** After that it is for fun, and it does not glitter.
+
+   | Not by that rule | Pays |
+   |---|---|
+   | gong | 500 the first of a real day, then 150 |
+   | champion | once a real week |
+   | floor of a dream | each number once a real day; deeper pays again |
+   | Suction Night | the first 15 waves of a real day full, the next 15 half, then toys and fun; a wave only if the player moved a light during it |
+   | cup, duel between people | once a real day for each pair, and only if the loser tapped in at least half of the beats |
+
+5. **Dew warms the egg and pays no stars** (stars pile up unspent; eggs are what is wanted). The first go of each kind of thing on a real day counts for the egg on your back like four minutes of carrying: half an hour of different things hatches a common egg. Without an egg up to five showers wait for the next one. A day begins at 05:00 UTC and the drops wait all day.
+6. **The giant gets up the first time he sees a Hill get up,** whoever woke it (the eye is open, the home has eight lights; a gong sounds every 20 minutes). If nobody comes to the gong he dreams of it: after one more hour of play, or when the player comes home on another day. So nobody has to wake a Hill to get past step 2.
+7. **Losing is never a way to a friend.** Three real defeats (a tap in at least half of the beats) by one family on one day give one heart of that family, once a week: it trots beside you and holds out a treat.
+8. **Friends in the ring:** who gave at least one right answer has helped and gets trust and page like the owner. A helper's monster with three stars sits down and watches; only the owner's own ends the fight.

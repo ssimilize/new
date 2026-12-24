@@ -193,7 +193,7 @@ Not together: all kittens / riding boots / giants only / leapfrog; heavy / loose
 ## 9. What one gets (always certain)
 | When | What |
 |---|---|
-| each wave past | about 90 stars a minute as everywhere: **75 a wave**, 375 for a whole night; a kitten bell half; from the fourth night of a real day on half |
+| each wave past | about 90 stars a minute as everywhere: **75 a wave**, 375 for a whole night; a kitten bell half; 15 waves of a real day full, the next 15 half, then toys and fun only, and a wave pays only who moved a light during it (`NUMBERS.md` 17.4) |
 | each night won for the first time | 6 stuffs of the land it lies in, 1 thread of the bell |
 | each machine beaten for the first time | **the machine itself as a toy**, works in four sizes, also at night (acts: slide, room, leaf, throw, leaf, bounce, music, light, wet, wet) |
 | each kind, after 10 / 25 / 60 laughs | his hat for you and your monsters / his plan: a thing for the yard (his vacuum as flower pot, umbrella, bath, coat stand ...) / **one of him hangs his vacuum on a nail and moves into the village under the doorstep**; he sweeps, waves, comes to the fence at night and tells the others where it is funny |

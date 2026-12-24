@@ -1161,6 +1161,199 @@
       "at": "2026-12-24T17:58Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D63",
+      "question": "What exactly does losing three times give, and can it ever be a whole friend?",
+      "choice": "Three real defeats by one family on one day give one heart of that family, once a week; never a friend",
+      "why": "Losing on purpose was the shortest way to any monster, an auto-clicker could do it",
+      "pillar": "kind",
+      "options": [
+        "it moves in after three defeats",
+        "it holds out a treat",
+        "one heart, once a week",
+        "nothing"
+      ],
+      "kills": "",
+      "q": [
+        "Q40"
+      ],
+      "at": "2026-12-24T18:05Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D64",
+      "question": "Is a guest from under the cloud a full family (light, team, rarity) before its land has opened?",
+      "choice": "A guest from under the cloud is won with hearts like everybody, fills its page at once and gives its light to the home only when its land opens; legends never come as guests",
+      "why": "Thirty families on the first evening would end the question who is big tonight and leave nothing to find when a land opens",
+      "pillar": "body",
+      "options": [
+        "full family at once",
+        "page now, light when the land opens",
+        "no guests from folded lands"
+      ],
+      "kills": "",
+      "q": [
+        "Q41"
+      ],
+      "at": "2026-12-24T18:05Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D65",
+      "question": "Do champion rows count different champions, and can a builder reach home step 3 without calling a Hill?",
+      "choice": "Own lights come from Hills, home steps 3 7 9, 25 50 75 pages and 9 18 27 champion wins with each champion once a real week; the giant gets up the first time he sees any Hill get up",
+      "why": "Counted for three open lands each kind has three chances, so any two really are enough; 27 wins over the postman are worth nothing and a builder is not stuck at step 2",
+      "pillar": "body",
+      "options": [
+        "families 12 24 36",
+        "different champions only",
+        "pages and one win a week",
+        "walk after the first gong one helped at"
+      ],
+      "kills": "",
+      "q": [
+        "Q42"
+      ],
+      "at": "2026-12-24T18:05Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D66",
+      "question": "How many hearts can guests ever put on one land, and on which of the ten pieces?",
+      "choice": "A guest sews only the existing piece first friend of this family on the patch of its own land, a quarter heart, once",
+      "why": "Six guests a week would have sewn a land without a champion, a hole or a wrong-size thing",
+      "pillar": "toybox",
+      "options": [
+        "one heart a guest",
+        "half a heart a family",
+        "the piece that exists already"
+      ],
+      "kills": "",
+      "q": [
+        "Q43"
+      ],
+      "at": "2026-12-24T18:05Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D67",
+      "question": "Which actions pay stars on the second and tenth go of a real day?",
+      "choice": "Every place, person and monster pays stars once a game day of 24 minutes; gong, champion, dream floor, night and cup have a row of their own in NUMBERS 17.4",
+      "why": "One sentence a child can guess, and the shortest thing on a learned route cannot be repeated",
+      "pillar": "toybox",
+      "options": [
+        "only the first time that day",
+        "full three times then half",
+        "once a game day for each place"
+      ],
+      "kills": "",
+      "q": [
+        "Q44"
+      ],
+      "at": "2026-12-24T18:05Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D68",
+      "question": "What does a cup win pay when the loser did not play, or was beaten by the same winner a minute ago?",
+      "choice": "A cup or a duel pays and counts for the belt once a real day for each pair of players, and only if the loser tapped in at least half of the beats",
+      "why": "A second account that never taps would win a belt every ten minutes",
+      "pillar": "kind",
+      "options": [
+        "no pay for cups",
+        "once a day for each pair",
+        "only against strangers"
+      ],
+      "kills": "",
+      "q": [
+        "Q45"
+      ],
+      "at": "2026-12-24T18:05Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D69",
+      "question": "After how many waves of a real day does the bell pay nothing?",
+      "choice": "Suction Night pays 15 waves of a real day full, 15 half, then only toys and fun, and a wave pays only who moved a light during it",
+      "why": "A bell that an auto-clicker rings again all night must run dry, but who loves it may play on",
+      "pillar": "toybox",
+      "options": [
+        "half for ever",
+        "three nights a day",
+        "15 full, 15 half, then fun"
+      ],
+      "kills": "",
+      "q": [
+        "Q46"
+      ],
+      "at": "2026-12-24T18:05Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D70",
+      "question": "Who counts as having helped in a ring, and can a helper's monster end the owner's fight?",
+      "choice": "Who gave at least one right answer in a ring has helped and is paid like the owner; a helper's monster that is out sits down and never ends the fight",
+      "why": "A silent crowd must not collect legends and a passer-by must not be able to end somebody's fight",
+      "pillar": "kind",
+      "options": [
+        "everybody in the ring",
+        "one right answer",
+        "shares by hits"
+      ],
+      "kills": "",
+      "q": [
+        "Q47"
+      ],
+      "at": "2026-12-24T18:05Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D71",
+      "question": "What should dew make a child do that stars piling up unspent will not?",
+      "choice": "Dew pays no stars: the first go of each kind on a real day warms the egg on the back like four minutes of carrying, up to five showers wait for the next egg",
+      "why": "Stars pile up unspent, eggs are what everybody wants, and half an hour of different things then hatches one",
+      "pillar": "toybox",
+      "options": [
+        "twice the stars",
+        "a memory",
+        "trust",
+        "warmth for the egg"
+      ],
+      "kills": "",
+      "q": [
+        "Q48"
+      ],
+      "at": "2026-12-24T18:05Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D72",
+      "question": "Does a floor already finished pay the same stars again?",
+      "choice": "A dream floor number pays its stars once a real day, only deeper pays again",
+      "why": "Racing learned floors paid three times as much as everything else",
+      "pillar": "toybox",
+      "options": [
+        "by seconds spent",
+        "once a real day for each floor number",
+        "no stars in dreams"
+      ],
+      "kills": "",
+      "q": [
+        "Q49"
+      ],
+      "at": "2026-12-24T18:05Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }

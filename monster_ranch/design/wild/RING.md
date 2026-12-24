@@ -8,7 +8,7 @@ Goes with `DESIGN.md` section 4 and `NUMBERS.md` sections 3 and 11; where they d
 
 **Setting up**
 1. Bodies by Big: 0 kitten, 1 horse, 3 house, 8 hill, and never more than this monster can hold. Small Cup: everybody has 3 (three bodies). Great Cup: everybody has 8 (all four). The Big of the ring is not spent, it only opens bodies.
-2. Rivals, champions, friends: three monsters a side, one of each in the ring. **A wild kitten, horse or house is alone: your friends may hop in, but the first of yours that is out ends the fight.** (With three times three stars nobody would ever lose, see 7.) An old hill takes on all three until the last one sits.
+2. Rivals, champions, friends: three monsters a side, one of each in the ring. **A wild kitten, horse or house is alone: your friends may hop in, but only your own first one ends it when it is out; a helper's sits down and watches.** Who gave at least one right answer has helped (`NUMBERS.md` 17.8). (With three times three stars nobody would ever lose, see 7.) An old hill takes on all three until the last one sits.
 3. Yours rests at 3 stars until the fight is over. No side has levels, damage or luck.
 
 **One beat**

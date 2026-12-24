@@ -58,7 +58,7 @@ All eight end in the same last picture: it sits in your hands, looks up, its pag
 **10 The braggart.** Pebblet, Yetikit, Wyrmlet. S. Opens with friend 16.
 - **Sign:** a kitten with a sash and a puffed-out chest stands on a molehill and stamps.
 - **Do:** a ring in which you must lose: on each beat choose the body that *it* beats, until yours has three stars and falls over nicely. It is so proud that it wants to show you the world.
-- **Slip, certain:** if you win a beat it sulks for 2 s; the same losing body twice in a row and it frowns. Three lost beats in one ring are enough. **Pity:** whoever has really lost to one family three times finds one of them on the road, holding out a treat.
+- **Slip, certain:** if you win a beat it sulks for 2 s; the same losing body twice in a row and it frowns. Three lost beats in one ring are enough. **Pity:** whoever has really lost to one family three times in a day gets one heart of it, once a week: it trots along and holds out a treat. Never a friend (`NUMBERS.md` 17.7).
 - **Together, honest:** a friend may fall over as well. The ring's own result decides.
 
 **24 Out of the Baron's bag.** One family of another land, in that land's stuff; a legend in every ninth bag. M (rivals). Opens with the first rival.

@@ -22,7 +22,7 @@
         {
           "when": "the player starts, wins the first new friend, or lives through one of eighteen great moments",
           "then": "the own pool grows, once for each reason and for ever",
-          "numbers": "1 at the start, 3 with the first new friend (at 1:35: the bridge budling keeps one of the three drops it swallowed and pushes two to you), then +1 for each great moment: the called Hill of every land (nine), home steps 3, 7 and 9, 12, 24 and 36 families as friends, 9, 18 and 27 champions beaten. It is full at 12. One of the four kinds of play alone ends at six lights, any two of them are enough for a hill of eight."
+          "numbers": "1 at the start, 3 with the first new friend (at 1:35: the bridge budling keeps one of the three drops it swallowed and pushes two to you), then +1 for each great moment: the called Hill of every land (nine), home steps 3, 7 and 9, 25, 50 and 75 pages of the book, 9, 18 and 27 wins over champions (each champion counts once a real week). It is full at 12. Each of the four kinds of play has three chances already with the first three lands: one kind alone ends at six lights, any two of them are enough for a hill of eight."
         },
         {
           "when": "a light comes from a thing, a beaten monster or a friend's hand",
@@ -161,7 +161,7 @@
         {
           "when": "the clock of all servers says so",
           "then": "a great weather lies over one land, foreign families are guests in the lands that are open, a camp smokes",
-          "numbers": "ten weathers; 18 guests at a time, two or three new ones each morning, each stays seven days, made of the material of the land where it is. As long as lands lie folded under cloud, all 18 are of THEIR families (they crept out under the hem): so all 36 families can be met from release day, 24 of them only as guests; when their land opens they are at home there. One rival camp a land, new at each sunrise (24 minutes)."
+          "numbers": "ten weathers; 18 guests at a time, two or three new ones each morning, each stays seven days, made of the material of the land where it is. As long as lands lie folded under cloud the guests are of THEIR families, three of each land and never its legend (they crept out under the hem): so 30 families can be met from release day, 18 of them only as guests; when their land opens they are at home there. One rival camp a land, new at each sunrise (24 minutes)."
         },
         {
           "when": "a mouse hole is ridden through",
@@ -175,8 +175,8 @@
         },
         {
           "when": "a player does a kind of thing for the first time on a real day",
-          "then": "the dew on it flies up in a small shower, and this one go counts twice in stars",
-          "numbers": "about 14 kinds: race, herd, hide, sumo, own game of the land, mouse hole, wild fight, Hill, row of bricks, bath, work, nest, leap, folk. The things themselves glitter in the morning; no list, no streak, nothing to lose; dry by evening."
+          "then": "the dew on it flies up in a small shower and warms the egg on the player's back",
+          "numbers": "like four minutes of carrying, so half an hour of different things hatches a common egg; without an egg up to five showers wait for the next one. About 14 kinds: race, herd, hide, sumo, own game of the land, mouse hole, wild fight, Hill, row of bricks, bath, work, nest, leap, folk. The things themselves glitter; no stars, no list, no streak, nothing to lose; a day begins at 05:00 UTC and the drops wait all day."
         }
       ],
       "decisions": [
@@ -228,7 +228,7 @@
       "exploits": [
         {
           "abuse": "A script walks in circles all night.",
-          "counter": "Walking pays nothing: stars come only from things done, and only things done for the first time that day by this player."
+          "counter": "Walking pays nothing: stars come only from things done, and every place, every person and every monster pays once a game day (24 minutes). The gong pays 500 once a real day, then 150."
         },
         {
           "abuse": "Leap to and fro over one seam for stars.",
@@ -283,12 +283,12 @@
         {
           "when": "a friend walks into the ring",
           "then": "he answers too, and each right answer is a star",
-          "numbers": "up to four players; his lights may be poured into your monster."
+          "numbers": "up to four players; his lights may be poured into your monster. Who gave at least one right answer has helped and gets trust and page like the owner; a helper's monster with three stars sits down and watches, only the owner's own ends the fight."
         },
         {
           "when": "people fight people or enter a cup",
           "then": "both choose hidden and both open on the beat",
-          "numbers": "Small Cup with 3 lights each, Great Cup with 8, a rule of the week that turns something round, five wins are a belt. The game hands out equal lights and lifts the limit of what a monster can hold; own lights wait outside. Nothing can be lost."
+          "numbers": "Small Cup with 3 lights each, Great Cup with 8, a rule of the week that turns something round, five wins are a belt. The game hands out equal lights and lifts the limit of what a monster can hold; own lights wait outside. Nothing can be lost. A win pays stars and counts for the belt once a real day for each pair of players, and only if the loser tapped in at least half of the beats."
         },
         {
           "when": "a player fights at a rival's camp",
@@ -298,7 +298,7 @@
         {
           "when": "a champion has been beaten",
           "then": "he walks the roads again in some weeks, under the rule of the week",
-          "numbers": "three of the 27 each week, with a jar."
+          "numbers": "three of the 27 each week, with a jar. A champion pays, and counts for the own lights, once a real week: beaten, he says come again on Saturday."
         },
         {
           "when": "a wild monster pops one body smaller by a hit in the body it loves",
@@ -346,7 +346,7 @@
         "late": "Hidden choice against people, a weekly rule, duets with friends, rivals with the habits of real players, champions who return under a turned rule."
       },
       "mastery": "Counts what the other one still has, wastes its beats with a horse that cannot be beaten by what is left, and keeps the power for the forbidden answer.",
-      "fail_states": "Answering the old body instead of the new one loses three beats of four; the new body growls in its octave and flashes, and the third defeat by the same one ends with it moving in out of pity.",
+      "fail_states": "Answering the old body instead of the new one loses three beats of four; the new body growls in its octave and flashes, and three real defeats by one family on one day (a tap in at least half of the beats) give one heart of it, once a week: it trots along and holds out a treat. Losing never brings a friend.",
       "exploits": [
         {
           "abuse": "Beat one weak kitten again and again.",
@@ -416,8 +416,8 @@
         },
         {
           "when": "a guest is won in the ring and held",
-          "then": "its page is filled",
-          "numbers": "18 foreign pages at a time, seven days each, the same on every server; its family counts as a new one if the player has none of it yet. After sixteen weeks every family has been in every land."
+          "then": "its page is filled at once and it may walk along; its light comes to the home when its land is open",
+          "numbers": "18 foreign ones at a time, seven days each, the same on every server; won like everybody: the first of a family needs its hearts, later ones a win and a right holding. As long as its land lies folded a guest is not yet a family for the home; on the Saturday when the land unfolds the lights of all its families one has come flying at once. A guest sews 'first friend of this family' on the patch of its land, a quarter heart, once."
         }
       ],
       "decisions": [
@@ -492,7 +492,7 @@
         {
           "when": "a new family moves in or the home grows a step",
           "then": "the home has more lights of its own",
-          "numbers": "1 for each family that lives here (36 at most, not for each friend) + 2 a step: 8 on the first evening, 12 at hour 2, 56 at the end. Things, workers and the giant cost 0, 1, 3 or 8 of them; at most three things as large as hills."
+          "numbers": "1 for each family that lives here (36 at most, not for each friend; a guest from a folded land gives its light when that land opens) + 2 a step: 8 on the first evening, 12 at hour 2, 56 at the end. Things, workers and the giant cost 0, 1, 3 or 8 of them; at most three things as large as hills."
         },
         {
           "when": "a thing changes size",
@@ -517,12 +517,12 @@
         {
           "when": "the player rings the dinner bell, which hangs from step 3 on",
           "then": "the Baron's Muchlings come up the hill in five waves to suck up the light, and every thing does its act to them until they roll down laughing",
-          "numbers": "12 lights awake + 6 a guest, everything else sleeps. After its joke a thing is out of breath 4, 6, 9, 12 seconds, its light is free to move. What a Muchling sucks up makes him bigger. The same joke twice does nothing. 4.5 minutes, 75 stars a wave, half from the fourth night of a day; losing costs nothing and the same night starts again at once."
+          "numbers": "12 lights awake + 6 a guest, everything else sleeps. After its joke a thing is out of breath 4, 6, 9, 12 seconds, its light is free to move. What a Muchling sucks up makes him bigger. The same joke twice does nothing. 4.5 minutes, 75 stars a wave for the first 15 waves of a real day, half for the next 15, then only toys and fun, and a wave pays only who moved a light during it; losing costs nothing and the same night starts again at once."
         },
         {
-          "when": "the player's first own Hill has given its light and the home has eight lights for him",
+          "when": "the giant has seen a Hill get up and the home has eight lights for him",
           "then": "it stands up with everything on its back and carries the ranch to a bed in another land; when it lies down each thing gets back the size it had",
-          "numbers": "Three steps of trust: he opens an eye (minute 43); he gets up for the first time after your first woken Hill, for he has watched it (about 1.7 hours); after that walk step 3 can be built, and he gives a light of his own (about 2.3 hours). A walk takes 40 seconds to 5.5 minutes along the seams, or happens asleep while the player is away. Four beds a land, nine patches."
+          "numbers": "Three steps of trust: he opens an eye (minute 43); once the home has eight lights he gets up the first time he sees a Hill get up, whoever woke it (a gong sounds every 20 minutes; if nobody comes he dreams of it: after one more hour of play or on another day); after that walk step 3 can be built, and he gives a light of his own (about 2 hours). A walk takes 40 seconds to 5.5 minutes along the seams, or happens asleep while the player is away. Four beds a land, nine patches."
         },
         {
           "when": "six hours of real time have passed",
@@ -604,7 +604,7 @@
         },
         {
           "abuse": "Ring the easiest night over and over.",
-          "counter": "190 stars for four minutes, half from the fourth of the day: less than walking."
+          "counter": "After 15 waves of a real day half pay, after 30 none, and a wave pays only a player who moved a light during it."
         },
         {
           "abuse": "Fill an old home with light and let the yard win.",
@@ -653,7 +653,7 @@
         {
           "when": "nobody sleeps any more or the player wakes up",
           "then": "the dream ends softly and everything found is kept",
-          "numbers": "one dream thing for each fulfilled wish, 110 stars a floor."
+          "numbers": "one dream thing for each fulfilled wish, 110 stars a floor, each floor number once a real day: only deeper pays again."
         },
         {
           "when": "the first dream of a real day ends",
@@ -715,6 +715,10 @@
         {
           "abuse": "One player waits at the door while three play.",
           "counter": "Finds go to those who touched a wish or a call on that floor."
+        },
+        {
+          "abuse": "Race the easy floors of a known dream round and round.",
+          "counter": "A floor number pays once a real day; what grows without end is the depth, not the purse."
         }
       ]
     },
@@ -757,7 +761,7 @@
         {
           "when": "a player has helped at a gong",
           "then": "he knows how a Hill is called; with enough hearts of a land its own chord sounds",
-          "numbers": "min(10, 6 + lands already sewn) hearts: Toon's at six. Called: 1 to 6 players, 6 to 8 minutes, 600 stars, the first time in each land +1 for the own pool. The first one wakes something at home as well: the giant under the ranch has watched and wants to get up too."
+          "numbers": "min(10, 6 + lands already sewn) hearts: Toon's at six. Called: 1 to 6 players, 6 to 8 minutes, 600 stars, the first time in each land +1 for the own pool. Any Hill that gets up wakes something at home as well: the giant under the ranch has watched and wants to get up too."
         },
         {
           "when": "everybody gives the Big back",
@@ -875,6 +879,11 @@
           "when": "a lost egg hops after somebody",
           "then": "it wants a sitter of the right size",
           "numbers": "60 seconds of sitting; kitten eggs like a kitten, stone-heavy ones a house."
+        },
+        {
+          "when": "the player does a kind of thing for the first time on a real day",
+          "then": "the dew of it warms the egg on the back",
+          "numbers": "like four minutes of carrying for each of about 14 kinds; without an egg up to five wait for the next one."
         }
       ],
       "decisions": [
@@ -1069,7 +1078,7 @@
     {
       "a": "ring",
       "b": "friends",
-      "effect": "How it fought is how it wants to be held: whoever read its habit in the ring knows the touch, and losing three times to the same one makes it move in out of pity."
+      "effect": "How it fought is how it wants to be held: whoever read its habit in the ring knows the touch; three real defeats on one day give one heart of its family, once a week."
     },
     {
       "a": "ring",
@@ -1144,7 +1153,7 @@
     {
       "a": "hills",
       "b": "home",
-      "effect": "The giant under the ranch watches the first mountain you wake; that evening he gets up himself with your house on his back, so waking Toon's Hill is what brings you, without a step of your own, to the bed in the second land."
+      "effect": "The giant under the ranch watches the mountains get up; the first one he sees with eight lights in the home makes him get up himself with your house on his back, so a gong that others answer is what brings you, without a step of your own, to the bed in the second land."
     }
   ]
 }

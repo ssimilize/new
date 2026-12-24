@@ -918,10 +918,10 @@
         },
         {
           "n": 10,
-          "id": "pity",
+          "id": "braggart",
           "system_of_the_game": "ring",
-          "sign": "It has beaten you three times",
-          "act": "Lose to the same one three times",
+          "sign": "A kitten with a sash and a puffed-out chest stands on a molehill and stamps",
+          "act": "Lose a ring cleverly: on each beat take the body that it beats, never the same one twice",
           "opens": "5 h",
           "who_is_big": "the body that it beats: lose cleverly",
           "certain": "three lost beats"
@@ -3820,7 +3820,7 @@
       "what": "Guests of the week",
       "system": "friends",
       "count": 18,
-      "rule": "Two foreign families in each land, in its material, new each Saturday 05:00 UTC, the same everywhere (content/Calendar.luau); after sixteen weeks each has been in every land.",
+      "rule": "Eighteen at a time in the lands that are open, two or three new ones each morning, each stays seven days, in the material of the land where it is, the same on every server (content/Calendar.luau). As long as lands lie folded they are three families of each folded land, never its legend; later two foreign families in each land.",
       "rows": [
         {
           "n": 1,
