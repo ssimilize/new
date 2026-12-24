@@ -16,7 +16,8 @@
 	  Calendar.creeps(line) -> 1..9 | nil                one of the nine: the how manieth
 	  Calendar.came(day) -> { { line, land } }           who is new this morning
 	  Calendar.visits(day, line) -> land id | nil, first day       where this family is a guest today, and since when
-	  Calendar.champions(week) -> { { land, n } }        three of the 27 walk the roads: a first, a second and a third one; all in nine weeks
+	  Calendar.champions(week) -> { { land, n } }        three walk the roads of the open lands: a first, a second and a third one, each in another
+	                                     land. With three lands open all nine in three weeks, with nine all 27 in nine
 ]]
 
 local Lands = require(script.Parent.Lands)
@@ -181,9 +182,14 @@ function Calendar.visits(day: number, line: string): (string?, number?)
 end
 
 function Calendar.champions(week: number): { { land: string, n: number } }
-	local out = {}
-	for n = 1, 3 do
-		table.insert(out, { land = Lands.List[(week + 3 * (n - 1)) % LANDS + 1].id, n = n })
+	local open, out = {}, {}
+	for _, row in Lands.List do
+		if Lands.open(row.id) then -- nobody walks where nobody can go
+			table.insert(open, row.id)
+		end
+	end
+	for n = 1, if #open > 0 then 3 else 0 do
+		table.insert(out, { land = open[(week + math.max(1, #open // 3) * (n - 1)) % #open + 1], n = n })
 	end
 	return out
 end

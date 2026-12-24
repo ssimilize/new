@@ -223,5 +223,24 @@ return function(t)
 			end
 			expect(count).toBe(27)
 		end)
+
+		it("lets champions walk only where somebody can go, and all of them soon", function()
+			for _, lands in { { "toon", "plush", "jelly" }, { "toon", "plush", "jelly", "painted" } } do
+				Lands.choose(lands)
+				local met, count = {}, 0
+				for week = 2970, 2969 + #lands do
+					local here = {}
+					for _, who in Calendar.champions(week) do
+						expect(table.find(lands, who.land) ~= nil).toBe(true)
+						expect(here[who.land]).toBe(nil)
+						expect(met[who.land .. who.n]).toBe(nil)
+						here[who.land], met[who.land .. who.n] = true, true
+						count += 1
+					end
+				end
+				expect(count).toBe(3 * #lands)
+			end
+			Lands.choose()
+		end)
 	end)
 end
