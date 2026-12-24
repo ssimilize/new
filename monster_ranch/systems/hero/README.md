@@ -59,6 +59,9 @@ A ninth disc in the middle opens the studio's strip of dances and poses. `Hero:W
 head, a shiver, a yawn); a weather that comes she notices once (`drops`, `cold`, `awe` and a look up); after a swim on a kitten or a horse she shakes herself
 (`wet`), out of a dream she stretches (`woke`). The words are rows of `Mind.REACT`.
 
+**A film with a hero of its own** (story, a trailer) need not pose her on a monster: `hero:Rides({ critter, size, speed, full, turn, vy, air, swim }, dt)` before
+`hero:Step(dt)` seats, throws and catches her as in the game; another `size` in that table is a pop. It returns her place, or nil for a monster without a map of its fur.
+
 **Only her hands** (a kitten seen with her own eyes): `Hero:Mine():Hands()` gives the colours of her hand (skin or glove) and of her sleeve, as `Color3`; nil until
 she is made. `packages/Wear/Wrist` asks what she wears for them, `lune run systems/hero/tools/wrist gloves` prints them for every piece.
 

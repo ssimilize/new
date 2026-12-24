@@ -23,6 +23,9 @@
 		ride:Asleep() -> boolean
 		ride:Pop(name)                  the next pop is this one (pictures, tests)
 
+		Ride.carry(hero, ride, dt, awake?) -> place?, name      one step of a hero on a monster: hero.Bond is her Ride from then on.
+		                                    ride = { critter, size, speed, full, turn?, vy?, air?, .. }. For Walker and Hero:Rides
+
 	Everything in studs of the rider and seconds, so a kitten's rider is as heavy for her size as a hill's.
 ]]
 
@@ -85,6 +88,29 @@ end
 
 function Ride:Pop(name: string)
 	self.next = name
+end
+
+function Ride.carry(hero: Any, ride: Any, dt: number, awake: boolean?): (CFrame?, string?)
+	local critter = ride.critter
+	local fur = Fur.of(critter.line, ride.size + 1)
+	if not fur or not critter.body then
+		return nil, nil
+	end
+	local mover = hero._mover
+	local now = hero.Bond
+	if not now then
+		now = Ride.new(mover, { seed = math.floor(os.clock() * 1000) })
+		hero.Bond = now
+	end
+	now.plain = mover.plain
+	ride.fur, ride.k = fur, hero._k
+	ride.frame, ride.stud = Fur.frame(critter, fur)
+	ride.full, ride.turn, ride.vy = ride.full or 60, ride.turn or 0, ride.vy or 0
+	now.Awake = awake == true
+	local place, shift, name = now:Step(dt, ride)
+	hero.Shift = shift
+	hero:Wind(now.wind)
+	return place, name
 end
 
 -- Which of the six: any but the last two.

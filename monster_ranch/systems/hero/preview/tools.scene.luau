@@ -1,6 +1,7 @@
 -- The twelve jobs with what she has in her hands, each at the moment its tool does the work.
 -- python tools/shot.py hero/tools --strip 2 --size 1136x640
 return function(s)
+	s:Play({ systems = {}, clients = { "hero" } }) -- a scene has no systems of its own; this one wants her tools
 	local Scripts = game:GetService("Players").LocalPlayer.PlayerScripts
 	local Hero = require(Scripts.Core.Hero)
 	local Tools = require(Scripts.Systems.Hero.Tools)

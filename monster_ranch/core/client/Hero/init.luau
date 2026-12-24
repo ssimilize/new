@@ -34,7 +34,11 @@
 		hero.Friend                 is there a companion? hero:Beside() -> Vector3 is where it floats; Feel("love") makes it whirl
 		hero.Laid = true            who places her in the air lays her down himself: her poses there do not tilt her
 		hero:Do(name, how?)         her hands do something while the rest goes on: "pull3" "pour1" "wave" ... (Deed)
-		hero.Bond                   her Ride, while she sits on a monster (Walker)
+		hero:Rides(ride?, dt) -> place?   a film with a hero of its own: she rides this monster as in the game, before Step, instead
+		                            of Pose and Place. ride = { critter, size = 0..3, speed, full = its fastest, turn?, vy?, air?,
+		                            climbs?, glides?, swim? }: another size and she flies up or falls by herself. A place of
+		                            nil: no map of that fur, do it yourself. ride nil = she gets off
+		hero.Bond                   her Ride, while she sits on a monster (Walker, Rides)
 		hero.More = { [joint] = Vector3 }?   degrees over those of the pose: she leans into a turn, her legs come after
 		hero:Show(much)             1 = there, 0 = nothing of her to see; also after a change of clothes
 		hero:Lend(on)               a film shows this player with a figure of its own: she is not seen, whatever Show says meanwhile
@@ -71,6 +75,7 @@ local Flyer = require(script.Flyer)
 local Kit = require(script.Kit)
 local Live = require(script.Live)
 local Make = require(script.Make)
+local Ride = require(script.Ride)
 local Rope = require(script.Rope)
 local Shade = require(script.Shade)
 local Walker = require(script.Walker)
@@ -370,6 +375,25 @@ function Hero:Cradle(): CFrame?
 	return self._deed and self._deed.Cradle
 end
 
+-- She rides as in the game (Ride), for whoever makes a film with a hero of their own.
+function Hero:Rides(ride: Any?, dt: number): CFrame?
+	local place, name = nil, nil
+	if ride then
+		place, name = Ride.carry(self, ride, dt, true)
+	end
+	if not place then
+		if self.Bond then
+			self.Bond, self.Shift = nil, nil
+			self:Wind(nil)
+		end
+		return nil
+	end
+	self._mover.Lean = Vector2.zero -- her back says it
+	self:Pose(name)
+	self:Place(place)
+	return place
+end
+
 -- The hand in which a rope of somebody else ends while she hauls (hero:Do("haul", { at })), in the world.
 function Hero:Grip(): Vector3?
 	return self._deed and self._deed.Grip
@@ -630,7 +654,10 @@ function Hero:Step(dt: number)
 	if self._own ~= false then
 		local mover = self._mover
 		mover:Step(dt)
-		local root = mover:Root(if self.Shift then self._place * self.Shift else self._place, self.Laid)
+		local root = mover:Root(
+			if self.Shift then self._place * self.Shift else self._place,
+			self.Laid and not self.Bond
+		)
 		local angles = mover.angles
 		if self.More then
 			angles = table.clone(angles)

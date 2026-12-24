@@ -155,6 +155,51 @@ return function(t)
 			expect(s.c:Problems()).toEqual({})
 		end)
 
+		it("rides in a film too, where there is no walker and somebody else counts the time", function()
+			local s = set()
+			local hero
+			local ride = { critter = s.critter, size = 1, speed = 0, full = 60 }
+			s.c.world:Run(function()
+				local Hero = s.c:require(s.c.core.Hero)
+				hero = Hero.New({ look = { pieces = {} }, own = true, now = true })
+				hero.Laid = true
+			end)
+			local place, flew = nil, false
+			local function film(seconds: number)
+				for _ = 1, math.ceil(seconds / FRAME) do
+					s.c:Advance(FRAME, FRAME)
+					s.c.world:Run(function()
+						place = hero:Rides(ride, FRAME)
+						hero:Step(FRAME)
+					end)
+					flew = flew or hero.Bond.Flying ~= nil
+				end
+			end
+			local function off(): number
+				local frame = s.Fur.frame(s.critter, s.Fur.of("mossbun", ride.size + 1))
+				return (hero._place.Position - frame.Position).Magnitude / hero._k
+			end
+			film(1)
+			expect(place ~= nil).toBe(true)
+			expect(flew).toBe(false)
+			expect(off()).toBeLessThan(0.6)
+			s.size(2)
+			ride.size = 2
+			film(1.6)
+			expect(flew).toBe(true)
+			expect(hero.Bond.Flying).toBe(nil)
+			expect(off()).toBeLessThan(2.4)
+			s.c.world:Run(function()
+				expect(hero:Rides(nil, FRAME)).toBe(nil)
+				expect(hero.Bond).toBe(nil)
+				hero:Step(FRAME)
+				hero:Destroy()
+				s.walker:Destroy()
+				s.critter:Destroy()
+			end)
+			expect(s.c:Problems()).toEqual({})
+		end)
+
 		it("pulls light with her hands while she rides, and has them back afterwards", function()
 			local s = set()
 			local walker, hero = s.walker, s.walker.Hero

@@ -44,7 +44,6 @@
 
 local Workspace = game:GetService("Workspace")
 
-local Fur = require(script.Parent.Fur)
 local Mind = require(script.Parent.Mind)
 local Ride = require(script.Parent.Ride)
 local Star = require(script.Parent.Star)
@@ -178,25 +177,15 @@ function Walker:Carried(): any
 end
 
 -- On a monster (Ride): where she is, and what she does there.
-function Walker:_rides(ride: any, k: number, dt: number): (CFrame?, string?)
-	local critter = ride.critter
-	local fur = Fur.of(critter.line, ride.size + 1)
-	if not fur or not critter.body then
+function Walker:_rides(ride: any, dt: number): (CFrame?, string?)
+	local hero = self.Hero
+	local wakes = self._gesture ~= nil or hero:Deeds() ~= nil or self.Mind:Wakes()
+	local place, name = Ride.carry(hero, ride, dt, wakes)
+	if not place then
 		return nil, nil
 	end
-	local hero = self.Hero
-	local now = self._ride
-	if not now then
-		now = Ride.new(hero._mover, { seed = math.floor(os.clock() * 1000) })
-		self._ride, hero.Bond = now, now
-	end
-	local frame, stud = Fur.frame(critter, fur)
-	now.plain = hero._mover.plain
-	ride.fur, ride.frame, ride.stud, ride.k = fur, frame, stud, k
-	now.Awake = self._gesture ~= nil or hero:Deeds() ~= nil or self.Mind:Wakes()
-	local place, shift, name = now:Step(dt, ride)
-	hero.Shift = shift
-	hero:Wind(now.wind)
+	local now = hero.Bond
+	self._ride = now
 	self:_rises(ride.size, now)
 	self:_naps(now:Asleep(), now, dt)
 	return place, name
@@ -445,7 +434,7 @@ function Walker:Step(dt: number)
 	local place, speed, name, share, rides
 	if carried then
 		if carried.ride then
-			place, rides = self:_rides(carried.ride, k, dt)
+			place, rides = self:_rides(carried.ride, dt)
 		elseif self._ride then
 			self:_dismounts()
 		end
