@@ -78,15 +78,15 @@ On a horse the ring takes 35 seconds and passes four heads, the bridge, the shal
 ## 5. Three Hills
 *Everywhere:* four itches. When the server wakes a Hill all four itch at once; "hill" may also be 8 Big in any bodies. Called alone (4 to 8 Big) they come one by one and stay good for 40 seconds; the hill one is left out, and doing it anyway saves a whole round.
 
-| | **Burble** (`bubblin`), *the friend of this land* | **Aunt Pancake** (`tempestray`) | **Lamplight** (`gulperling`) |
+| | **Burble** (`bubblin`), *the friend of this land* | **Aunt Pancake** (`tempestray`) | **Lamplight** (`jellow`) |
 |---|---|---|---|
-| Character | laughs in her sleep and is sure she never sleeps | thinks nobody has noticed that she is not an island | a giant who is afraid of the dark, so he leaves his lamp on |
-| Where | -205, -530, beside the north road | 215, 62, in the lagoon | 440, 520, the cape: sailors would call it a lighthouse |
-| Asleep | a grassy hill with a grove of pink coral (gills), on top a little sea with a goldfish on a surfboard and a treasure chest | flat island under grass and lollies; in its middle a glass dome with ships and its own weather | a blue-black rock in the surf, a lantern on a bent rod 150 up; behind the glass of his throat a rubber duck, a chair, a bicycle |
-| **Itches** | gills: **kitten** climbs in the coral. Little sea: **horse** gallops round until it slops. Chest: **house** sits on the lid. Belly: **hill** | ear: **kitten** pulls out a lolly. Dome: **horse** skates it clean. Tail: **house** stands on it while it sparks. Wing: **hill** lifts it and looks under | lamp: **kitten** up the rod, chases the moth. Lip: **horse** along the lower lip. Throat: **house** jumps until the bicycle comes loose. Fin: **hill** pulls him a step ashore |
-| As a house | bounces across the lagoon; each landing sends a ring wave: jump over it on the beat | flies low circles; the shadow comes first. Jump as a house when it touches you | swims under the road; only the lamp shows. Stand where it will come up |
+| Character | laughs in her sleep and is sure she never sleeps | thinks nobody has noticed that she is not an island | is afraid of the dark, so he leaves his fireflies on |
+| Where | -205, -530, beside the north road | 215, 62, in the lagoon | 440, 520, the cape: everybody calls it the lighthouse |
+| Asleep | a grassy hill with a grove of pink coral (gills), on top a little sea with a goldfish on a surfboard and a treasure chest | flat island under grass and lollies; in its middle a glass dome with ships and its own weather | a closed umbrella of green glass, 150 high, furled, moss in its folds; fireflies circle inside it, and the crooked handle lies in the surf as a quay |
+| **Itches** | gills: **kitten** climbs in the coral. Little sea: **horse** gallops round until it slops. Chest: **house** sits on the lid. Belly: **hill** | ear: **kitten** pulls out a lolly. Dome: **horse** skates it clean. Tail: **house** stands on it while it sparks. Wing: **hill** lifts it and looks under | fireflies: **kitten** climbs in and shows one the way back. Handle: **horse** gallops round and round the crook. Rib: **house** leans on the one the wind bent, until it clicks. Tip: **hill** shakes the rain off him |
+| As a house | bounces across the lagoon; each landing sends a ring wave: jump over it on the beat | flies low circles; the shadow comes first. Jump as a house when it touches you | drifts on the wind with the bell open; at each gust it turns inside out and he sinks: be a house where he comes down |
 | As a horse | round the ring road, always clockwise, skipping every fourth beat | skims the skin of the lagoon, turns at each head | runs from lamp to lamp in the candy forest |
-| As a kitten | hides among the `gummy` of the tubs and holds very still, but giggles in bubbles | rolls up as a pancake among the sugar crumbs of the beach | under the only lamp that is on |
+| As a kitten | hides among the `gummy_glad` of the tubs and holds very still, but giggles in bubbles | rolls up as a pancake among the sugar crumbs of the beach | under the only lamp that is on |
 | **The Hollow** | the inside of a chest: bath toys as big as ships, Bubblins that sleep in cups | a hangar of weather: a small sun, a small storm, one may carry each to the door | his collection against the dark: 100 night lights from all nine lands, one is yours |
 
 **Burble** gives the Big of this land. Her chord: *Bubblin kitten (drops), Jellow horse (humming), Tempestray house (violins)*: 0 + 1 + 3 = the four Big a player has when she comes.
@@ -113,7 +113,7 @@ Then the water falls down laughing. One has seen it, and one can now play Burble
 ## 8. Three champions
 | Who, where | Three monsters | Habit one can learn |
 |---|---|---|
-| **Moo**, the cow in the swimming ring, 285, -285 (first, 3 lights) | Bubblin jelly, Mochibun plush, Bubblin moon | *she dives*: begins high and falls one body each beat: house, horse, kitten, splash, house. Answer kitten, house, horse, and round again |
+| **Moo**, the cow in the swimming ring, 285, -285 (first, 3 lights) | Bubblin jelly, Mochibun plush, Bubblin moon | *kittens cannot swim, says the ring*: she never makes herself small, only house, horse, house. Answer kitten, house. When she has two stars the ring bursts, and now she is a kitten every second beat |
 | **Custard**, the pudding, 215, 415 (8 lights) | Jellow jelly, Castlet clay, Gulperling jelly | *his nerves*: whenever he was hit he makes himself a kitten; whenever he hit you he goes one bigger |
 | **Octavio**, the octopus, -395, 55 (8 lights, quick) | Tempestray jelly, Orbiton moon, Lodebug foil | *he juggles*: all three fly round in turn, one a beat, and each ball has its own size: ray horse, planet house, magnet kitten. Watch the ball, not the body. When one has sat down, the round gets quicker |
 
@@ -121,9 +121,10 @@ Then the water falls down laughing. One has seen it, and one can now play Burble
 - **Day** (6 to 19): pink and loud, herds at the shore. **Dusk:** the heads yawn one after another, clockwise. **Night:** the lagoon shines from below, the medusas rise, Lamplight's lamp turns, humming.
 - **Sugar drizzle** (`candy`): bounces go half as high again, everybody's fur gets sticky sprinkles. **Thunderstorm**: Tempestrays come in from the sea; lightning strikes the highest thing, so be small or be proud. **Sun after rain** (`rainbow`): the footprint sings by itself.
 - **Once a week, three times that day: the Long Breath.** Medusa breathes in, and for eight minutes the lagoon is empty. On its floor stand things nobody has seen since last week: cups like towers, the first road, old Gulperlings asleep in shells. Then she breathes out, slowly, and carries everybody up.
-- **Way 5, the lost egg:** an egg hops after you over the beach. It follows while you bounce and stops when you walk. It wants a sitter who is as large as its shadow.
-- **Way 11, it carries you off:** a large Tempestray scoops up kittens at dusk and flies them to its nest on the hippo's head. Play along (be fed, be combed) until it sleeps: then it is yours, or you are its.
-- **Way 18, a puddle of Big:** a golden puddle on the ring road, one body smaller each hour. Leave it: in the morning a tiny Jellow has drunk it and floats at your shoulder, much too large.
+Ways as in `WAYS.md`; these three have their first place here.
+- **Way 7, hiccups** (Bubblin): on the shore at `tubs`. Every hic is a bubble with a smaller hic in it. Creep up as a kitten, then be a house; on jelly ground the fright throws you both up, and you land in the same bubble.
+- **Way 22, the lost baby** (Tempestray): at dusk a tiny ray flies along the strait and hugs `spoon`, `rib`, `cherry`, whatever is large. Be a hill; lead it over the lagoon (the bridge is the arch that stops you) to the herd in front of the bay. The mother is the large shadow that nods.
+- **Way 27, the footprint pond** (hill print: Gulperling): stamp on the beach of the ring road as a hill. By the next drizzle it is full, and at night a lamp on a rod looks out of it, with a duck behind the glass.
 
 ## 10. Rows for the program
 ```spots

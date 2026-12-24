@@ -80,12 +80,12 @@ Rules for all Hills as in `jelly.md`, section 5. **None of the four families of 
 |---|---|---|---|
 | Character | in a great hurry for three hundred years, says sorry to every ant | counts his stones and always gets one too few | so ticklish that she holds her breath all day |
 | Where | -480, 470, the south-west corner | -262, -262, a piece of the wall between the two arms | 425, 480, the mire |
-| Asleep | a hill with a little castle on it, a way winds up to it in a spiral: the same shape as the whole land | a wall of boulders with moss; everybody has ridden past him twenty times | a round hill in the mud with reeds, a cork as large as a house in its side (way 25) |
+| Asleep | a hill with a little castle on it, a way winds up to it in a spiral: the same shape as the whole land | a wall of boulders with moss; everybody has ridden past him twenty times | a round hill in the mud with reeds and two closed eyes that everybody takes for boulders |
 | **Itches** | highest window: **kitten** sweeps the cobweb out. Spiral way: **horse** gallops up without stopping. Castle gate: **house** leans on it until it shuts. Sole: **hill** lifts the front edge and blows | nose: **kitten** in the left hole, out at the right. Back: **horse** jumps from stone to stone. Gap: **house** sits down where the stone is missing. Chin: **hill** props it | ear: **kitten** hums into it. Belly: **horse** trots in the mud, round. Throat: **house** jumps until she hiccups. Back foot: **hill** holds it still |
 | As a house | draws in his head and rolls down the canyon, bend after bend: be a wall for him, and he stops with a sorry | rolls himself into a ball and bowls; stand where the canyon is narrow | one jump each four beats; the ground shakes one beat before |
 | As a horse | is fast on his own wet trail and slow beside it: wipe it out in front of him | runs in a bow from stone to stone and picks one up at each: be there first | sticks out her tongue at things and pulls herself along |
 | As a kitten | a pot with a door among the twelve pots of `drying`. Knock: only his says *nobody at home* | a pebble among pebbles. Count them aloud (tap each): he cannot bear a wrong number | only two eyes in the mud. Whoever turns round and looks away gets her on his back |
-| **The Hollow** | the castle from inside: a spiral of rooms, each half as high as the last, and in the last one the whole castle stands on a table | a hall of stones that hatch: warm, freckled, some are eggs that want a sitter | behind the cork a warm cave with a bath for giants; somebody has been stuck here since Tuesday |
+| **The Hollow** | the castle from inside: a spiral of rooms, each half as high as the last, and in the last one the whole castle stands on a table | a hall of stones that hatch: warm, freckled, some are eggs that want a sitter | a warm cave with a bath for giants and towels as large as fields; three Mudpuffs who say they only wanted to look |
 
 **Sir Spindle** gives the Big of this land. His chord: *Scarabit kitten (accordion), Mudpuff horse (big bass), Pebblet house (drums)*: four Big.
 
@@ -112,16 +112,16 @@ Play them back, and the puddle shows whose face was in it first: enormous and sh
 | Who, where | Three monsters | Habit one can learn |
 |---|---|---|
 | **Bullseye**, the goat, -30, -492 (first, 3 lights) | Pebblet clay, Scarabit clay, Budling ink | *aims at where you were*: takes the body that would have beaten your last one. So she is always one beat late: horse, kitten, house, horse, and she never hits |
-| **Strike**, the armadillo, -92, 540 (8 lights) | Scarabit clay, Pebblet foil, Gravitoad moon | *every second beat he is a ball*, small as a kitten. Have a horse ready each time; between two balls he is big, and a kitten gets under him |
+| **Strike**, the armadillo, -92, 540 (8 lights) | Scarabit clay, Pebblet foil, Gravitoad moon | *rolls where the most pins stand*: every body you use puts up a pin beside the lane, in four rows, and he takes the body that beats your fullest row. Fill the kitten row on purpose, and he comes as a horse whenever he can: be a house |
 | **Madam Been-There**, the llama, -480, 90 (8 lights, late) | Castlet clay, Mudpuff clay, Drizzlet plush | *never hurries*: only one step on the ladder at a time. After a kitten comes a horse, after a hill comes a house: at both ends one knows it, in the middle one looks at her ears |
 
 ## 9. Weather, day and night, a rare thing, ways to a monster
 - **Day:** hard shadows that wander through the canyon like the hand of a clock; Scarabits follow the sun. **Dusk:** the kilns glow, the walls hum. **Night:** the glaze in the cracks shines blue, owls lift their lids, `pot_nap` snores in three notes.
 - **Rain** (`rainbow` after it): the ground gets soft, everybody sinks in a little, prints fill, toads everywhere. **Ash wind** (`ember`): the kilns are open; what is wet dries at once, and prints made now stay a day. **Golden hour:** the walls look like gold, and Pebblets come out to be looked at.
 - **Once a week, three times that day: the Big Hands.** They come down between the walls and wait, palms up. Everybody brings lumps for five minutes, as large as one can carry; then they knead, look, shake their head, try again, and at the third try it is a thing nobody planned, made of the bodies and stuffs that brought the most. It stands on the wheel for a week.
-- **Way 13, the house that breathes:** one pot of the drying yard goes up and down a little. Do not knock: sit down next to it as a house and breathe with it for four beats. It has always wanted a neighbour. (Castlet.)
-- **Way 25, the cork:** eight Big on the reeds, pull on the beat, *plopp*: the cork flies over three lands, and behind Miss Mudge's cork sits a small Mudpuff, blinking, who got stuck on the way to a party.
-- **Way 26, beat it in a race:** a Scarabit pushes its ball up the ramp to the Hands and looks at you. Roll one, too: the ball grows with the way, and you must grow with your ball. Win or lose by one length, it laughs; the third time it comes along whatever happens.
+- Ways as in `WAYS.md`. **Way 13, the house that breathes** (Castlet, Pebblet): five equal `pots` in the drying yard, one lid goes up and down. Pull its Big: "hey!", it sits there without a house; pour the lights into a real one, and it asks you in.
+- **Way 25, the cork** (Scarabit): in the bank of the mire, at 330, 420, a giant's bottom sticks out of a burrow and paddles. One friend goes in as a kitten by the pipe behind and tickles, you pull as a house while he breathes out. In clay he comes out with a plopp and as long as a sausage.
+- **Way 10, the braggart** (Pebblet): a pebble with a sash stands on `mesa` and stamps; twelve pictures a second make him look even angrier. Lose to him cleverly, three beats, and fall over nicely: he shows you his whole canyon.
 
 ## 10. Rows for the program
 ```spots
