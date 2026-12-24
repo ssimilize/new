@@ -14,6 +14,7 @@
 local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
+local Hear = require(ReplicatedStorage.Systems.Powers.Hear)
 local Meetings = require(ReplicatedStorage.Systems.Powers.Meetings)
 local Answers = require(script.Parent.Answers)
 local Cast = require(script.Parent.Cast)
@@ -110,6 +111,14 @@ function Play:Show(told: any, own: boolean?): any
 			})
 		end
 		if told.meet and Meetings.ById[told.meet] then
+			for _, word in (if told.quiet then nil else Hear.of(told.meet, told.size)) or {} do
+				self.stage.Sound:Play(word.name, {
+					at = cast.from,
+					delay = word.delay,
+					pitch = word.pitch,
+					volume = if cast.own then 0.8 else 0.5,
+				})
+			end
 			self.stage.Fx:Pop(
 				self.say(Meetings.ById[told.meet].name),
 				cast.from + Vector3.new(0, cast.high * 0.5 + Wonders.size(told.size) * 3.4, 0), -- over its picture
