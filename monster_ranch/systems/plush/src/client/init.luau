@@ -21,6 +21,7 @@ local Pals = require(script.Pals)
 local Rides = require(script.Rides)
 local Swap = require(script.Swap)
 local Lining = require(script.Lining)
+local Mother = require(script.Mother)
 local Seek = require(script.Seek)
 local Wash = require(Shared.Wash)
 local Wave = require(script.Wave)
@@ -53,6 +54,7 @@ local wave: any = nil
 local seek: any = nil
 local lining: any = nil
 local pals: any = nil
+local mother: any = nil
 local last = 0 -- when the wave was looked at last
 local wait = 0
 local walking: boolean? = nil
@@ -468,6 +470,8 @@ local function fact(it: any)
 	elseif it.what == "giggle" or it.what == "found" or it.what == "sought" then
 		local seen = it.user and ctx:Get("Mount"):Seen(it.user)
 		seek:Fact(it, own, seen and seen.at)
+	elseif it.what == "glad" or it.what == "puzzled" or it.what == "hers" then
+		mother:Fact(it, own)
 	elseif it.what == "pocket" or it.what == "knot" then
 		lining:Fact(it)
 	elseif it.what == "chin" or it.what == "burst" then
@@ -502,6 +506,7 @@ local function clear()
 	seek:Destroy()
 	lining:Destroy()
 	pals:Destroy()
+	mother:Destroy()
 	if dark then
 		dark = false
 		ctx:Get("Land"):Ask()
@@ -555,6 +560,11 @@ local function step(dt: number)
 		end
 	elseif has == "wash" and wash and Wash.phase(wash, now) ~= "over" then
 		ride = Rides.wash(ctx, wash, size, ground)
+	elseif has == "nest" and ctx.Store:Get("global.Plush.mother") then
+		if mine then
+			Plush:Let()
+		end
+		ride = Rides.nest(ctx, size, ctx.Store:Get("global.Plush.mother"), mother)
 	end
 	if mine and mine.sure then
 		-- The server let go (a duck that got up, somebody took me): then I am on no leash either.
@@ -590,6 +600,7 @@ local function step(dt: number)
 		end
 	end
 	cords(dt)
+	mother:Step(now, at)
 	local zip = ctx.Store:Get("global.Plush.cords.zip")
 	lining:Slit(if zip then zip.out else 0, now)
 	lining:Step(dt, now, at, drawn)
@@ -610,7 +621,7 @@ function Plush.Init(context)
 	table.clear(drawn)
 	table.clear(places)
 	wave, last = Wave.new(ctx), 0
-	lining, pals = Lining.new(ctx), Pals.new(ctx)
+	lining, pals, mother = Lining.new(ctx), Pals.new(ctx), Mother.new(ctx)
 	seek = Seek.new(ctx, function(x, z)
 		return ctx:Get("Land"):Floor(x, z)
 	end)

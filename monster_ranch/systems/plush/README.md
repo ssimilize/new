@@ -27,6 +27,10 @@ A new cord is a row. What it does at its end is a function of the name `does` in
 - The washer wets by `mount`'s own bath: she is put into the drum at height 0. If `mount` gets a call for it, that line changes.
 - The giggle is a top of `land` (`RegisterTop`), like a Hill that lies there: no `Land:Lift` is needed. Terrain cannot move, so a roll of quilt runs along.
 - The toe needs no button. Whoever rides about under it tickles.
+- **Carried off** (way 11, `Mother`): from 7 to 9 a Pengling as tall as a house looks under the hats beside Uncle Floe, for whoever knows twenty families (the page says
+  forty; the other ways ask for half as well). Kittens who sit still for 2 s, three at most, ride on her feet, 24 s and one leap. Her nest is on the bear's **head**,
+  not his shoulder: his head is as wide as he is, there is no room beside it. In the nest she is free: whoever walks over the edge has jumped off. The wishes, always in
+  this order: eat (tap), be washed (a kitten that keeps still), be big once, be small again, sleep.
 - Her whisker starts a small round of hide and seek at any time. The great round is the wonder of the land (`content/Wonders` says when) and pays once a real day; it laughs first, and that wave carries everybody to her face.
 - Sitting still behind a thing for 40 s makes one giggle once; after 65 s one is found anyway. So nobody wins by going to make tea.
 - Footprint and sewing belong to `story`. What this land once had of the footprint is gone.
@@ -37,5 +41,5 @@ A new cord is a row. What it does at its end is a function of the name `does` in
 - Who sits behind somebody falls through the zip too, onto her own feet. Whoever is taken out of the land from down there leaves the lining.
 
 ## Not there yet
-Cords, rope and ducks drawn from `land`'s recipes, the slider of the zip that moves, way 11 (carried off). Nothing has been seen in the game, no
+Cords, rope and ducks drawn from `land`'s recipes, the slider of the zip that moves. Nothing has been seen in the game, no
 picture either; the server and client specs have not been green yet.

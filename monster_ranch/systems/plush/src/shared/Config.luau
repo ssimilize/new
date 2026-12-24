@@ -279,4 +279,31 @@ Config.SEEK = {
 	away = 14, -- another place
 }
 
+-- Carried off (shared/Mother). In the morning, beside Uncle Floe.
+Config.MOTHER = {
+	line = "pengling",
+	from = 7, -- o'clock
+	till = 9,
+	friends = 20, -- so many families one has to know first
+	hats = { { 470, -390 }, { 500, -376 }, { 452, -360 }, { 478, -350 } }, -- under these she looks
+	reach = 34,
+	sits = 2, -- seconds a kitten sits still beside her
+	most = 3, -- fit on her feet, and into the nest
+	road = {
+		{ 470, -390 },
+		{ 500, -215 },
+		{ 540, -60 },
+		{ 556, 50 },
+		{ 488, 115 },
+		{ 410, 215 },
+		{ 372, 290 },
+	},
+	walk = 24, -- seconds for it
+	leap = 3, -- and for the last jump,
+	high = 60, -- so far over the straight line
+	nest = { x = 424, z = 369, up = 222, r = 17, edge = 44 }, -- on the head of the bear; past the edge one has left it
+	wishes = { "eat", "wash", "big", "small", "sleep" },
+	still = { wash = 2, sleep = 3 },
+}
+
 return Config

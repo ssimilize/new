@@ -5,6 +5,7 @@ return function(s)
 		{ "lining", require("./lining.scene") },
 		{ "pals", require("./pals.scene") },
 		{ "hands", require("./hands.scene") },
+		{ "mother", require("./mother.scene") },
 		{ "seek", require("./seek.scene") },
 	}
 	local wrong = {}

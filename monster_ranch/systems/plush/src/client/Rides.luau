@@ -5,6 +5,7 @@
 	  Rides.kick(ctx, size, from: Vector3, ground) -> ride        ground(x, z) -> height
 	  Rides.wash(ctx, wash = { shuts }, ground) -> ride
 	  Rides.lift(ctx, size, floor), Rides.hug(ctx, size, floor) -> ride
+	  Rides.nest(ctx, size, trip, mother) -> ride                  on the feet of the mother (shared/Mother)
 	  ride:Step(dt, now) -> boolean                                false = over
 	  ride:Flown() -> boolean                                      its way is at the end: the word of the server may end it
 	  ride:Destroy()
@@ -15,6 +16,7 @@ local Big = require(ReplicatedStorage.Content.Big)
 local Shared = ReplicatedStorage.Systems.Plush
 local Config = require(Shared.Config)
 local Kick = require(Shared.Kick)
+local Mother = require(Shared.Mother)
 local Pals = require(Shared.Pals)
 local Wash = require(Shared.Wash)
 
@@ -172,6 +174,27 @@ function Rides.hug(ctx: any, size: number, floor: (number, number) -> number): a
 	end, function(at)
 		return at + front * 120 + Vector3.new(0, 36, 0), Vector3.new(mx, base + 80, mz):Lerp(at, 0.55)
 	end)
+end
+
+function Rides.nest(ctx: any, size: number, trip: any, mother: any): any
+	local self = new(ctx, "nest", size)
+	local seat = 0
+	for i, user in trip.who do
+		seat = if user == ctx.Player.UserId then i - 2 else seat
+	end
+	local long = Mother.long()
+	ctx.Stage.Sound:Voice(Config.MOTHER.line, "happy", { body = 2, at = ctx:Get("Mount"):Place().Position })
+	along(self, long, function(share)
+		-- On her feet, the face where she goes, and with every step it rocks.
+		local rocks = math.sin(share * long * 6) * 0.08
+		return mother:Body(share * long) * CFrame.new(seat * 4.5, 2.4, -9) * CFrame.Angles(0, 0, rocks)
+	end, function(at)
+		local body = mother:Body(math.min(self.t, long - 0.01))
+		return body.Position + body.LookVector * 52 + body.RightVector * 26 + Vector3.new(0, 22, 0),
+			at + Vector3.new(0, 9, 0)
+	end)
+	self.t = math.max(0, ctx:Now() - trip.began)
+	return self
 end
 
 function Rides:Step(dt: number, now: number): boolean

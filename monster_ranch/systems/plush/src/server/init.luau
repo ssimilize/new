@@ -9,8 +9,10 @@
 	          knot = { seed, loose }: the one in the lining
 	          seek = false | the round of hide and seek (Hunt)
 	          giggle = unix when it ran through the quilt last      sock = unix until when it hangs off
-	Session   lining = boolean: under the quilt (Lining)
-	          cord = false | id | "tug" | "wash" | "kick" | "lift" | "hug"      duck = false | id: this one goes along today
+	          mother = false | { began, who = { user id } }: she carries somebody off (Mother)
+	Session   nest = false | { n, wish }: in her nest (Mother)
+	          lining = boolean: under the quilt (Lining)
+	          cord = false | id | "tug" | "wash" | "kick" | "lift" | "hug" | "nest"      duck = false | id: this one goes along today
 
 	API       Plush:Out(cord) -> 0..1        Plush:Follows(player) -> duck | false
 	Cheats    a cord from afar, two at once, a body she has not: size and place are the server's. Holding all the time in the washer is one try.
@@ -26,11 +28,13 @@ local Tug = require(Shared.Tug)
 local Wash = require(Shared.Wash)
 local Hunt = require(script.Hunt)
 local Lining = require(script.Lining)
+local Mother = require(script.Mother)
 local Pals = require(script.Pals)
 
 local Plush = {
 	Name = "Plush",
 	Dependencies = { "Bag", "Big", "Land", "Mount", "Friends" },
+	OptionalDependencies = { "Wild" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -54,6 +58,7 @@ local wash: any = nil
 local hunt: any = nil
 local lining: any = nil
 local pals: any = nil
+local mother: any = nil
 local tug = Tug.new()
 local walks: { [any]: boolean } = {} -- [player] = who has the thick rope
 local shown = { rope = 0, heaves = false }
@@ -494,6 +499,7 @@ local function step()
 	hunt:Step(STEP, folk)
 	lining:Step(folk)
 	pals:Step(STEP, folk)
+	mother:Step(STEP, folk)
 end
 
 function Plush:Out(cord: string): number
@@ -524,18 +530,24 @@ function Plush.Init(context)
 		Bag = Bag,
 		Mount = Mount,
 		Land = Land,
+		Friends = Friends,
+		Wild = ctx:GetSystem("Wild"),
 		size = size,
 		tell = tell,
 		has = has,
 		wave = function()
 			global("giggle", ctx:Exact())
 		end,
+		anybody = function()
+			return next(folk) ~= nil
+		end,
 		out = function(cord)
 			return Plush:Out(cord)
 		end,
 	}
 	hunt, lining, pals = Hunt.new(shelf), Lining.new(shelf), Pals.new(shelf)
-	Plush._lining = lining -- for the pictures
+	mother = Mother.new(shelf)
+	Plush._lining, Plush._mother = lining, mother -- for the pictures
 
 	Land:RegisterTop("giggle", function(x, z)
 		local began = ctx:Global().giggle
@@ -556,6 +568,12 @@ function Plush.Init(context)
 	ctx.Net:Handle("Lean", function(player, args)
 		if walks[player] ~= nil then
 			walks[player] = args.walk
+		end
+		return {}
+	end)
+	ctx.Net:Handle("Tend", function(player)
+		if not mother:Tend(player) then
+			ctx:Fail("Not just now.")
 		end
 		return {}
 	end)
@@ -585,7 +603,7 @@ end
 
 function Plush.PlayerAdded(player)
 	local session = ctx:Session(player)
-	session.cord, session.duck, session.lining = false, false, false
+	session.cord, session.duck, session.lining, session.nest = false, false, false, false
 end
 
 function Plush.PlayerRemoving(player)
@@ -593,6 +611,7 @@ function Plush.PlayerRemoving(player)
 	hunt:Gone(player)
 	lining:Gone(player)
 	pals:Gone(player)
+	mother:Gone(player)
 	folk[player], kicks[player], walks[player] = nil, nil, nil
 	if wash and wash.who[player] then
 		wash.who[player] = nil

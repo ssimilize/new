@@ -42,16 +42,49 @@ return function(t)
 				table.insert(puts, { why = why, x = x, y = y, z = z })
 			end,
 		}
+		local wild = { rests = {}, given = {}, families = {}, hour = 8 }
 		local h = t.TestKernel.new({
 			systems = { "bag", "big", "plush" },
 			stubs = {
 				Mount = Mount,
+				Wild = {
+					RegisterWay = function(_, _, fn)
+						wild.look = fn
+					end,
+					Spawn = function(_, one)
+						wild.one = one
+						return "w_1"
+					end,
+					Get = function(_, key)
+						return if key == "w_1" then wild.one else nil
+					end,
+					Remove = function()
+						wild.one = nil
+					end,
+					Tell = function() end,
+					Face = function() end,
+					Ready = function(_, p)
+						return not wild.rests[p]
+					end,
+					Rest = function(_, p)
+						wild.rests[p] = true
+					end,
+					Give = function(_, p, way, who, size)
+						table.insert(wild.given, { p = p, way = way, line = who.line, size = size })
+					end,
+				},
 				Friends = {
+					Families = function(_, p)
+						return wild.families[p] or 0
+					end,
 					Out = function(_, p)
 						return out[p] or {}
 					end,
 				},
 				Land = {
+					Hour = function()
+						return wild.hour
+					end,
 					Floor = function()
 						return 24
 					end,
@@ -85,6 +118,7 @@ return function(t)
 			puts = puts,
 			lent = lent,
 			behind = behind,
+			wild = wild,
 		}
 		local walkers, watcher = {}, nil
 		function w.put(p, x, z, y)
@@ -144,6 +178,87 @@ return function(t)
 	end
 
 	describe("Plush, server", function()
+		it(
+			"carries a kitten off that sits still, into the nest, and gives the little one after five wishes",
+			function()
+				local w = world()
+				local M = Config.MOTHER
+				local p, big, new = w.join(0), w.join(1), w.join(0)
+				w.wild.families[p], w.wild.families[big] = 30, 30
+				w.go(0.5)
+				w.wild.hour = 12
+				w.wild.look()
+				expect(w.wild.one).toBe(nil)
+				w.wild.hour = 8
+				w.wild.look()
+				expect(w.wild.one.line).toBe("pengling")
+				local carried
+				w.h.kernel.Bus:Subscribe("Plush.Carried", function(_, news)
+					carried = news.by
+				end)
+				-- A horse is not hers, and somebody with few friends is not yet.
+				w.put(big, M.road[1][1] + 10, M.road[1][2])
+				w.put(new, M.road[1][1] - 10, M.road[1][2])
+				w.go(4)
+				expect(w.taken[big]).toBe(nil)
+				expect(w.taken[new]).toBe(nil)
+				w.put(p, M.road[1][1], M.road[1][2] + 10)
+				w.go(3.5)
+				expect(w.taken[p]).toBe("nest")
+				expect(w.global().mother.who).toEqual({ p.UserId })
+				expect(w.wild.one).toBe(nil)
+				w.go(M.walk + M.leap)
+				expect(w.taken[p]).toBe(nil)
+				local up = w.puts[#w.puts]
+				expect(up.y).toBe(24 + M.nest.up)
+				local function wish()
+					local nest = w.h:Session(p, "Plush").nest
+					return nest and nest.wish
+				end
+				expect(wish()).toBe("eat")
+				w.h:Call(p, "Plush.Tend")
+				w.go(0.5)
+				expect(wish()).toBe("wash")
+				w.go(3)
+				expect(wish()).toBe("big")
+				w.size(p, 1) -- not that
+				w.go(0.5)
+				expect(wish()).toBe("big")
+				w.size(p, 2)
+				w.go(0.5)
+				expect(wish()).toBe("small")
+				w.size(p, 0)
+				w.go(0.5)
+				expect(wish()).toBe("sleep")
+				w.go(3.5)
+				expect(wish()).toBe(false)
+				expect(w.wild.given).toEqual({ { p = p, way = "carriedOff", line = "pengling", size = 0 } })
+				expect(carried).toBe("mother")
+				w.go(0.5)
+				expect(w.global().mother).toBe(false)
+				expect(w.wild.rests[p]).toBe(true)
+			end
+		)
+
+		it("lets go whoever jumps out of the nest, and takes nothing for it", function()
+			local w = world()
+			local M = Config.MOTHER
+			local p = w.join(0)
+			w.wild.families[p] = 30
+			w.go(0.5)
+			w.wild.look()
+			w.put(p, M.road[1][1], M.road[1][2])
+			w.go(3.5 + M.walk + M.leap)
+			expect(w.h:Session(p, "Plush").nest.wish).toBe("eat")
+			w.put(p, 0, 0)
+			w.go(1)
+			expect(w.h:Session(p, "Plush").nest).toBe(false)
+			expect(w.global().mother).toBe(false)
+			expect(#w.wild.given).toBe(0)
+			expect(w.wild.rests[p]).toBe(nil)
+			w.h:Reject(p, "Plush.Tend", {})
+		end)
+
 		it("lets a hill open the zip and a house one yard of it; from afar nobody", function()
 			local w = world()
 			local p = w.join(3)

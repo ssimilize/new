@@ -9,6 +9,8 @@ return function(T)
 			Let = { args = T.none, rate = 4 },
 			-- At the rope of the sheep: do I walk, or do I stand and hold on
 			Lean = { args = T.struct({ walk = T.boolean }), rate = 6 },
+			-- Something to eat for the little one in the nest -> {}
+			Tend = { args = T.none, rate = 2 },
 			-- In the washing machine: I hold on, my finger came down at this time -> { held = 0..7, good = boolean }
 			Hold = { args = T.struct({ at = T.optional(T.number()) }), rate = 4 },
 		},
@@ -16,6 +18,7 @@ return function(T)
 			-- { what, ... } to everybody in the land: what has just happened, for eyes and ears. what =
 			--   full | slip | home { cord, user? }     curl { user }     kick { user, size, at }     wet { user }     out { user, held, size }
 			--   won | lost     giggle | found { user }     sought { users }: hide and seek, whom she has not found
+			--   glad | puzzled | hers { user }: a wish in the nest of the mother
 			--   lift | hug { user, size }     in the lining: in | burst | chin | zip { user }     pocket { n, users }     knot { n, good }
 			"Fact",
 		},
@@ -23,7 +26,7 @@ return function(T)
 			"Pulled", -- player, { cord }: all the way out, once for each pull, for each who pulled
 			"Sought", -- player, { kind = "small" | "week", found, stars }: a round of hide and seek is over
 			"Lining", -- player, { land }: through the lining and out at her chin
-			"Carried", -- player, { by = "bear" | "mobile" }
+			"Carried", -- player, { by = "bear" | "mobile" | "mother" }
 			"Tug", -- player, { won }
 			"Kicked", -- player, { size }
 			"Washed", -- player, { held }
