@@ -18,6 +18,14 @@ return function(T, Content)
 			Fetch = { args = T.none, rate = 1 },
 			-- From the lantern at the gate: whoever works there, so large from now on -> { size }
 			Tonight = { args = T.struct({ place = place, size = T.integer(0, 3) }), rate = 5 },
+			-- Something from the line, out in the land: buns for a herd, the flower on her side, a biscuit for this wild one -> { n, key? }
+			Use = {
+				args = T.struct({
+					what = T.key({ buns = true, flower = true, biscuit = true }),
+					key = T.optional(T.id),
+				}),
+				rate = 2,
+			},
 			-- The morning has been seen
 			Woken = { args = T.none, rate = 1 },
 		},
@@ -27,7 +35,7 @@ return function(T, Content)
 		},
 		-- session: { morning = false | { works = { { place, size } }, short }, lamp = hours, speed = { [place] = n } }: with the save enough to count along (Tables.later)
 		-- global: crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, size, name, away?, done?, on? } } }, heaps = { [u<id>] = { [good] = 0..5 } },
-		--          lines = { [u<id>] = { [work id] = uses } }
+		--          lines = { [u<id>] = { [work id] = uses } }, out = { [u<id>] = { id, till } }: the tray or flower she carries now
 		State = { profile = true, session = true, global = true },
 	}
 end

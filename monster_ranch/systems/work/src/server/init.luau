@@ -16,15 +16,18 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
+local Big = require(replicated.Content.Big)
 local Foods = require(replicated.Content.Foods)
 local Lands = require(replicated.Content.Lands)
 local Config = require(replicated.Systems.Work.Config)
 local Tables = require(replicated.Systems.Work.Tables)
 local Day = require(script.Day)
+local Uses = require(script.Uses)
 
 local Work = {
 	Name = "Work",
 	Dependencies = { "Home", "Friends", "Bag", "Big", "Mount" },
+	OptionalDependencies = { "Wild" },
 	Profile = {
 		Version = 2,
 		Default = function()
@@ -52,6 +55,7 @@ local Work = {
 local ctx: any
 local Home: any, Friends: any, Bag: any, Mount: any
 local day: any
+local uses: any
 
 local function recipe(place: string): string
 	return "work_" .. place
@@ -174,6 +178,33 @@ function Work.Init(context)
 		ctx:GetSystem("Home"), ctx:GetSystem("Friends"), ctx:GetSystem("Bag"), ctx:GetSystem("Mount")
 	ctx:Global().crews, ctx:Global().heaps, ctx:Global().lines = {}, {}, {}
 	day = Day.new(ctx, { Home = Home, Friends = Friends, Big = ctx:GetSystem("Big") })
+	ctx:Global().out = {}
+	uses = Uses.new(ctx, {
+		Mount = Mount,
+		Wild = function()
+			return ctx:GetSystem("Wild")
+		end,
+		Use = function(player, id)
+			return Work:Use(player, id)
+		end,
+		Tall = function(size)
+			return Big.SIZES[size + 1].studs
+		end,
+		Wide = function(player)
+			local key = Mount:Lead(player)
+			return if key then Big.SIZES[ctx:GetSystem("Big"):Size(key) + 1].studs else 0
+		end,
+	})
+	ctx.Net:Handle("Use", function(player, args)
+		local ok, news = uses:Do(player, args.what, args.key)
+		if not ok then
+			ctx:Fail(news)
+		end
+		return news
+	end)
+	ctx:Every(1, function()
+		uses:Step()
+	end)
 	-- Whoever works at home is large with the lights of the home, wherever its player is.
 	local function post(player, id)
 		return day:Where(player, id) ~= nil
@@ -244,6 +275,7 @@ end
 
 function Work.PlayerRemoving(player)
 	day:Go(player)
+	uses:Go(player)
 end
 
 return Work

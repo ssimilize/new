@@ -107,6 +107,14 @@ return function(t)
 					return monsters[id]
 				end,
 			},
+			Wild = {
+				Near = function()
+					return state.wild or {}
+				end,
+				Row = function()
+					return (state.wild or {})[1]
+				end,
+			},
 			Hud = {
 				Offer = function(_, id, offer)
 					state.offers[id] = offer
@@ -220,7 +228,7 @@ return function(t)
 
 	describe("Evening and morning", function()
 		it("from the lantern a finger makes the baker large, and the line shows what was fetched", function()
-			local h, p, c, stand = boot()
+			local h, p, c, _, stand = boot()
 			local Home = h:System("Home")
 			local save = h:Section(p, "Work")
 			Home:RegisterLights("spec", function()
@@ -259,7 +267,7 @@ return function(t)
 		end)
 
 		it("a morning goes by itself, sets everything free again and is not told twice", function()
-			local h, p, c, stand = boot()
+			local h, p, c, _, stand = boot()
 			local save = h:Section(p, "Work")
 			save.places.mill = { id = "m2", size = 0, since = 1, work = 0, done = 0 }
 			stand(0, 52)
@@ -277,6 +285,46 @@ return function(t)
 			expect(c.kernel:Get("Mount"):Busy()).toBeNil()
 			expect(c:Problems()).toEqual({})
 		end)
+	end)
+
+	describe("Out in the land", function()
+		it(
+			"the flower is taken at the line and worn; a biscuit is offered to one beside her, who thinks of what it loves",
+			function()
+				local h, p, c, state, stand = boot()
+				local save = h:Section(p, "Work")
+				stand(0, 52)
+				save.line.flower, save.line.biscuit = 2, 1
+				h:System("Work"):Use(p, "flower")
+				c:Advance(1.2, FRAME)
+				local Work = c.kernel:Get("Work")
+				local at = Work:Lines():Middle()
+				state.wild = {
+					{
+						key = "w_1",
+						line = "staticat",
+						stuff = "ink",
+						size = 1,
+						studs = 8,
+						x = at.X,
+						y = 0,
+						z = at.Z + 200,
+						r = 0,
+						way = false,
+					},
+				}
+				c.character.PrimaryPart.CFrame = CFrame.new(at.X, 3, at.Z + 4)
+				c:Advance(0.7, FRAME)
+				take(c, state, "work.use")
+				expect(h.kernel.State:GlobalRoot("Work").out["u" .. p.UserId].id).toBe("flower")
+				expect(Work:Uses().worn["u" .. p.UserId].id).toBe("flower")
+				c.character.PrimaryPart.CFrame = CFrame.new(at.X, 3, at.Z + 190)
+				c:Advance(0.7, FRAME)
+				expect(state.offers["work.use"] ~= nil).toBe(true)
+				expect(state.offers["work.use"].icon).toBe("candy")
+				expect(c:Problems()).toEqual({})
+			end
+		)
 	end)
 
 	describe("The pinwheel", function()

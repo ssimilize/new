@@ -12,6 +12,7 @@
 	  Work:Crew(user?) -> Crew | nil                         see Crew.luau; without user mine
 	  Work:Show(place) -> ok, why                            with the monster I ride
 	  Work:Evening() -> Evening | nil      Work:Morning() -> Morning | nil      Work:Lines(user?) -> Line | nil
+	  Work:Uses() -> Uses
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -25,6 +26,7 @@ local Line = require(script.Line)
 local Morning = require(script.Morning)
 local Pinwheel = require(script.Pinwheel)
 local Thoughts = require(script.Thoughts)
+local Uses = require(script.Uses)
 
 local Work = { Name = "Work", Dependencies = { "Home" } }
 
@@ -33,6 +35,7 @@ local crews: { [any]: any } = {} -- [yard] = crew
 local lines: { [any]: any } = {} -- [yard] = washing line
 local thoughts: any = nil
 local evening: any, morning: any = nil, nil -- of my own ranch
+local uses: any = nil
 local offer: any = nil -- { place, stop }
 local look, busy, fetched = 0, false, -99
 local heard = ""
@@ -63,6 +66,10 @@ end
 function Work:Lines(user: number?): any
 	local yard = ctx:Get("Home"):Yard(user)
 	return yard and lines[yard]
+end
+
+function Work:Uses(): any
+	return uses
 end
 
 local function name(user: number): string
@@ -423,9 +430,13 @@ function Work.Start()
 		touchable()
 		thoughts = Thoughts.new(ctx)
 		local pinwheel = Pinwheel.new(ctx)
+		uses = Uses.new(ctx, function()
+			return Work:Lines()
+		end)
 		ctx:OnStep(function(dt)
 			thoughts:Step(dt)
 			pinwheel:Step(dt)
+			uses:Step(dt)
 			look -= dt
 			if look > 0 then
 				return
@@ -435,10 +446,9 @@ function Work.Start()
 			rhythm()
 			wake()
 			local dusk = evening ~= nil and evening.On
-			if Live.Untrack(open) ~= dusk then
-				open(dusk)
-			end
+			open(dusk) -- the same again is nothing
 			local at = me()
+			uses:Look(at)
 			if at and Work:Crew() then
 				offers(at)
 				fetch(at)
@@ -457,6 +467,7 @@ function Work.Start()
 			quiet()
 			thoughts:Destroy()
 			pinwheel:Destroy()
+			uses:Destroy()
 			ctx.Stage.Works:Set({})
 		end)
 	end)
