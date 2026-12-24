@@ -50,6 +50,9 @@ function House.Pick(player: any, row: any)
 	ctx:DirtySession(player, "ways")
 end
 
+local SHAKES = 1 -- seconds a real one stays small
+local back: { any } = {}
+
 local function sized(player: any, news: any)
 	local row = player and shelf.Ways.Of(player, WAY)
 	if not row or not row.key or row.wait or news.size >= (news.was or 9) then
@@ -67,6 +70,8 @@ local function sized(player: any, news: any)
 		shelf.Ways.Turn(player, WAY, thing.x, thing.z, 0)
 	elseif news.was == thing.natural then
 		row.wrong += 1
+		-- a real house shakes itself and is large again: its light may not fill the hand she still needs
+		table.insert(back, { player = player, key = news.key, at = ctx:Exact() + SHAKES })
 		row.sneezes = row.wrong >= 2 or nil
 		ctx:DirtySession(player, "ways")
 	end
@@ -74,6 +79,15 @@ end
 
 -- It has waited and nobody of its size came: tomorrow's house already today, and it breathes deeper.
 function House.Look()
+	for index = #back, 1, -1 do
+		local one = back[index]
+		if ctx:Exact() >= one.at then
+			table.remove(back, index)
+			if ctx:Section(one.player) then
+				shelf.Big:GiveBack(one.player, one.key)
+			end
+		end
+	end
 	for _, player in ctx:Players() do
 		local row = shelf.Ways.Of(player, WAY)
 		if not row then
@@ -93,6 +107,7 @@ end
 
 function House.Init(context: any, itsShelf: any)
 	ctx, shelf = context, itsShelf
+	table.clear(back)
 	ctx.Bus:Subscribe("Big.Sized", sized)
 	ctx:Every(1, House.Look)
 end

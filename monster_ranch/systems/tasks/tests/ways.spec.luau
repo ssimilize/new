@@ -158,7 +158,8 @@ return function(t)
 					if small < 2 and one.key ~= key and string.match(one.recipe, "/cottage$") then
 						small += 1
 						w.h:Call(p, "Big.Size", { key = one.key, size = 0 })
-						w.h:Advance(1)
+						w.h:Advance(3)
+						expect(w.Big:Size(one.key)).toBe(one.natural) -- it shakes itself, and the hand is free again
 					end
 				end
 				expect({ row(w, p).wrong, row(w, p).sneezes }).toEqual({ 2, true })
