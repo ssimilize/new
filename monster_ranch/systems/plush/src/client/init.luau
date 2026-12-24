@@ -23,7 +23,9 @@ local Swap = require(script.Swap)
 local Lining = require(script.Lining)
 local Mother = require(script.Mother)
 local Seek = require(script.Seek)
+local Rules = require(Shared.Slope)
 local Slider = require(script.Slider)
+local Slope = require(script.Slope)
 local Wash = require(Shared.Wash)
 local Wave = require(script.Wave)
 
@@ -57,6 +59,7 @@ local lining: any = nil
 local pals: any = nil
 local mother: any = nil
 local slider: any = nil
+local slope: any = nil
 local last = 0 -- when the wave was looked at last
 local wait = 0
 local walking: boolean? = nil
@@ -467,6 +470,12 @@ local function fact(it: any)
 		if own and it.held >= 5 then
 			Stage.Sound:Play("cheer", { at = at })
 		end
+	elseif it.what == "sledged" then
+		local seen = ctx:Get("Mount"):Seen(it.user)
+		if seen and it.hops >= 4 then
+			Stage.Fx:Burst("stars", seen.at + Vector3.new(0, seen.tall, 0), { size = 1 + it.hops * 0.3 })
+			Stage.Sound:Play("cheer", { at = seen.at })
+		end
 	elseif it.what == "won" or it.what == "lost" then
 		local at = hook(TUG)
 		Stage.Sound:Play(if it.what == "won" then "cheer" else "splash", { at = at })
@@ -568,6 +577,8 @@ local function step(dt: number)
 		end
 	elseif has == "wash" and wash and Wash.phase(wash, now) ~= "over" then
 		ride = Rides.wash(ctx, wash, size, ground)
+	elseif has == "sledge" and ctx.Store:Get("global.Plush.sledges.u" .. ctx.Player.UserId) then
+		ride = Rides.sledge(ctx, ctx.Store:Get("global.Plush.sledges.u" .. ctx.Player.UserId))
 	elseif has == "nest" and ctx.Store:Get("global.Plush.mother") then
 		if mine then
 			Plush:Let()
@@ -584,6 +595,9 @@ local function step(dt: number)
 	follow(dt, at, size)
 	local round = ctx.Store:Get("global.Plush.seek") or nil
 	seek:Step(dt, now, round, if here then { at = at, size = size, moving = moving() } else nil)
+	-- From far one sees it as well: it is the largest thing in the world.
+	local wide = math.max(math.abs(at.X - Config.LAND.x), math.abs(at.Z - Config.LAND.z)) < NEAR + 260
+	slope:Step(dt, now, round, ctx.Store:Get("global.Plush.sledges") or {}, wide)
 	lining:Go(here and ctx.Store:Get("session.Plush.lining") == true)
 	if not here then
 		if inland then
@@ -645,6 +659,11 @@ function Plush.Init(context)
 		local up = Giggle.lift(began, now, x - Config.LAND.x, z - Config.LAND.z)
 		return if up > 0.05 then ctx:Get("Land"):Floor(x, z) + up else nil
 	end)
+	slope = Slope.new(ctx, seek)
+	ctx:Get("Land"):RegisterTop("slope", function(x, z)
+		local up = Rules.up(ctx.Store:Get("global.Plush.seek") or nil, ctx:Now())
+		return Rules.over(up, x, z, ctx:Get("Land"))
+	end)
 	ctx.Net:On("Fact", fact)
 	ctx.Cue:Subscribe("Big.Sized", sized)
 	local bin = Bin.new()
@@ -652,7 +671,15 @@ function Plush.Init(context)
 		local press = input.UserInputType == Enum.UserInputType.Touch
 			or input.UserInputType == Enum.UserInputType.MouseButton1
 			or PRESS[input.KeyCode]
-		if not taken and press and ride and ride.why == "wash" then
+		if not taken and press and ride and ride.why == "sledge" then
+			local pressed = ctx:Now()
+			if ride:Tap(pressed) then
+				ctx.Stage.Sound:Play("squeak", { at = ctx:Get("Mount"):Place().Position })
+				task.spawn(function()
+					ctx.Net:Request("Hold", { at = pressed })
+				end)
+			end
+		elseif not taken and press and ride and ride.why == "wash" then
 			local pressed = ctx:Now()
 			task.spawn(function()
 				local ok, answer = ctx.Net:Request("Hold", { at = pressed })
@@ -676,6 +703,7 @@ function Plush.Init(context)
 			home()
 		end
 		clear()
+		slope:Destroy()
 	end)
 end
 

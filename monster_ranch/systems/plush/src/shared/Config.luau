@@ -281,12 +281,43 @@ Config.HUG = {
 	rest = 6, -- before he takes the same one again
 }
 
+-- The game is over (shared/Slope): the quilt from her lap down to the meadow of Toon. x on the page, up in the world.
+Config.SLOPE = {
+	top = { x = -392, up = 196 },
+	foot = { x = 744, up = 13 },
+	wide = 74,
+	field = 71, -- one piece of it
+	rises = 6,
+	falls = 4,
+	last = 36, -- seconds before its end nobody begins any more
+	reach = 10,
+	still = 0.5, -- on it so long, and one is pulled up
+	rest = 5, -- after a ride
+	out = 8, -- so far behind the end one gets off
+	pull = 170, -- studs a second, up to her
+	least = 1.4,
+	sits = 1.1, -- in her lap she turns round
+	speed = { 64, 76, 88 }, -- the heavier, the faster
+	slow = 2.2,
+	seams = { -250, -110, 30, 170, 310, 450, 590 },
+	fold = 17,
+	bulge = 5,
+	air = 12, -- where it is higher over the ground, one is under it or on it
+	low = { seconds = { 1, 0.8, 0.6 }, studs = { 11, 7, 4 } }, -- a seam throws whoever does nothing, and
+	high = { seconds = { 1.6, 1.4, 1.15 }, studs = { 34, 22, 13 } }, -- whoever taps just before it. The smaller, the higher
+	early = 0.38,
+	late = 0.06,
+	lanes = { -26, -13, 0, 13, 26 },
+	sits_up = 78,
+	leans = 26,
+}
+
 -- Hide and seek (shared/Seek).
 Config.SEEK = {
 	face = { x = -530, z = 0, r = 130 },
 	eyes = 118, -- how high they are
-	--         laughs, counts, seeks, comes back
-	rounds = { small = { 0, 12, 90, 6 }, week = { 60, 20, 180, 10 } },
+	--         laughs, the quilt is a slope, counts, seeks, comes back
+	rounds = { small = { 0, 0, 12, 90, 6 }, week = { 60, 180, 20, 180, 10 } },
 	stars = { small = 135, week = 270 }, -- once a day of the world, and once a real day
 	rest = 120, -- after a round nobody wakes her for so long
 	laugh = 8, -- while she laughs a wave goes through the quilt so often

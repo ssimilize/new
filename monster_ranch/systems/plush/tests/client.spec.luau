@@ -191,7 +191,7 @@ return function(t)
 		it("sees her open her eyes when she seeks, and they are shut again after it", function()
 			local w = start(1, Config.ById.whisker.x, Config.ById.whisker.z)
 			local long = Config.SEEK.rounds.small
-			Config.SEEK.rounds.small = { 0, 3, 8, 2 } -- a short one: a mock second is a real one
+			Config.SEEK.rounds.small = { 0, 0, 3, 8, 2 } -- a short one: a mock second is a real one
 			local function awake()
 				for _, one in w.c.world.workspace:GetDescendants() do
 					if one.Name == "plush/sleeper_wake" then

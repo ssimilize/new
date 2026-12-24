@@ -25,12 +25,14 @@ local Config = require(Shared.Config)
 local Giggle = require(Shared.Giggle)
 local Kick = require(Shared.Kick)
 local Pull = require(Shared.Pull)
+local Slope = require(Shared.Slope)
 local Tug = require(Shared.Tug)
 local Wash = require(Shared.Wash)
 local Hunt = require(script.Hunt)
 local Lining = require(script.Lining)
 local Mother = require(script.Mother)
 local Pals = require(script.Pals)
+local Sledges = require(script.Sledges)
 
 local Plush = {
 	Name = "Plush",
@@ -60,6 +62,7 @@ local hunt: any = nil
 local lining: any = nil
 local pals: any = nil
 local mother: any = nil
+local sledges: any = nil
 local tug = Tug.new()
 local walks: { [any]: boolean } = {} -- [player] = who has the thick rope
 local shown = { rope = 0, heaves = false }
@@ -500,6 +503,7 @@ local function step()
 		end
 	end
 	hunt:Step(STEP, folk)
+	sledges:Step(STEP, folk)
 	lining:Step(folk)
 	pals:Step(STEP, folk)
 	mother:Step(STEP, folk)
@@ -568,7 +572,7 @@ function Plush.Init(context)
 		end,
 	}
 	hunt, lining, pals = Hunt.new(shelf), Lining.new(shelf), Pals.new(shelf)
-	mother = Mother.new(shelf)
+	mother, sledges = Mother.new(shelf), Sledges.new(shelf)
 	Plush._lining, Plush._mother = lining, mother -- for the pictures
 
 	Land:RegisterTop("giggle", function(x, z)
@@ -578,6 +582,11 @@ function Plush.Init(context)
 		end
 		local up = Giggle.lift(began, ctx:Exact(), x - Config.LAND.x, z - Config.LAND.z)
 		return if up > 0.05 then Land:Floor(x, z) + up else nil
+	end)
+
+	Land:RegisterTop("slope", function(x, z)
+		local up = Slope.up(ctx:Global().seek, ctx:Exact())
+		return Slope.over(up, x, z, Land)
 	end)
 
 	ctx.Net:Handle("Grab", grab)
@@ -600,11 +609,14 @@ function Plush.Init(context)
 		return {}
 	end)
 	ctx.Net:Handle("Hold", function(player, args)
-		if not wash or not wash.who[player] then
-			ctx:Fail("Not just now.")
-		end
 		-- The word of a phone is late; more than that it cannot win by it.
 		local now = ctx:Exact()
+		local hops, hit = sledges:Tap(player, math.clamp(args.at or now, now - Config.WASH.grace, now))
+		if hops then
+			return { held = hops, good = hit }
+		elseif not wash or not wash.who[player] then
+			ctx:Fail("Not just now.")
+		end
 		local good = Wash.hold(wash, player, math.clamp(args.at or now, now - Config.WASH.grace, now))
 		return { held = wash.who[player].held, good = good }
 	end)
@@ -634,6 +646,7 @@ function Plush.PlayerRemoving(player)
 	lining:Gone(player)
 	pals:Gone(player)
 	mother:Gone(player)
+	sledges:Gone(player)
 	folk[player], kicks[player], walks[player] = nil, nil, nil
 	if wash and wash.who[player] then
 		wash.who[player] = nil

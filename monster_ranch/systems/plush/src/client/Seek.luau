@@ -110,6 +110,15 @@ function Seek:_eyes(open: boolean)
 	end
 end
 
+-- While she sits up (client/Slope) her eyes go with her head.
+function Seek:Raise(rise: CFrame?)
+	local eyes, row = self.eyes:Other(), self.eyes:Row()
+	if eyes and row and (rise or self.raised) then
+		eyes:PivotTo(self.ctx:Get("Land"):Place(row) * (rise or CFrame.identity))
+	end
+	self.raised = rise ~= nil
+end
+
 function Seek:_hides(): { any }
 	if not self.hides then
 		local Land = self.ctx:Get("Land")
@@ -148,7 +157,7 @@ function Seek:Step(dt: number, now: number, state: any, me: any)
 	if state then
 		phase, into = Rules.phase(state, now)
 	end
-	self:_eyes(me ~= nil and (phase == "laugh" or phase == "seek" or phase == "over"))
+	self:_eyes(me ~= nil and (phase == "laugh" or phase == "slope" or phase == "seek" or phase == "over"))
 	if not me or phase == "done" then
 		self:_dark()
 		self.hidden, self.sit = false, {}

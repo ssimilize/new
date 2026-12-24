@@ -6,6 +6,7 @@
 	  Rides.wash(ctx, wash = { shuts }, ground) -> ride
 	  Rides.lift(ctx, size, floor), Rides.hug(ctx, size, floor) -> ride
 	  Rides.needle(ctx, size, floor) -> ride                       up and down on the knitting needle, and what one sees from there
+	  Rides.sledge(ctx, run) -> ride                               down the quilt (shared/Slope); ride:Tap(at) before a seam
 	  Rides.nest(ctx, size, trip, mother) -> ride                  on the feet of the mother (shared/Mother)
 	  ride:Step(dt, now) -> boolean                                false = over
 	  ride:Flown() -> boolean                                      its way is at the end: the word of the server may end it
@@ -19,6 +20,8 @@ local Config = require(Shared.Config)
 local Kick = require(Shared.Kick)
 local Mother = require(Shared.Mother)
 local Pals = require(Shared.Pals)
+local Rules = require(Shared.Slope)
+local Slope = require(script.Parent.Slope)
 local Wash = require(Shared.Wash)
 
 local Rides = {}
@@ -230,8 +233,84 @@ function Rides.nest(ctx: any, size: number, trip: any, mother: any): any
 	return self
 end
 
+function Rides.sledge(ctx: any, run: any): any
+	local self = new(ctx, "sledge", run.size)
+	local _, all = Rules.long(run)
+	-- hops: mine at once, not when the server has said so.
+	self.run, self.long, self.seam = table.clone(run), all, 0
+	self.run.hops = table.clone(run.hops)
+	self.t = math.max(0, ctx:Now() - run.began)
+	local body, seat = Slope.body(self.run, self.t)
+	carry(self, body * CFrame.new(0, seat, 0), "ride")
+	self.film = ctx.Stage.Camera:Take({
+		name = "PlushSledge",
+		priority = 6,
+		blend = 0.6,
+		subject = rider(self),
+		step = function()
+			local tall = self.carry.studs
+			local _, _, hop, turn = Rules.at(self.run, self.t)
+			local look = Vector3.new(-math.cos(turn * math.pi), 0, -math.sin(turn * math.pi))
+			local at = self.carry.body.Position - Vector3.new(0, hop * 0.45, 0)
+			local eye = at - look * (17 + tall * 2) + Vector3.new(0, 8 + tall * 1.1, 0)
+			-- Up she looks at her who holds the quilt, down at the whole land.
+			local to = at + look * 60 + Vector3.new(0, if turn < 0.5 then 26 else -4, 0)
+			return ctx.Stage.Camera.look(eye, to), 72 + 8 * turn, at
+		end,
+	})
+	self.hint = ctx:Get("Hud"):Finger("tap", function()
+		local camera = workspace.CurrentCamera
+		return if self.holds and camera then camera.ViewportSize * Vector2.new(0.5, 0.7) else nil
+	end, 0)
+	ctx.Stage.Sound:Play("whoosh", { at = body.Position, pitch = 0.9 })
+	return self
+end
+
+-- A finger: does this seam throw me high? Known here at once, the server counts it.
+function Rides:Tap(at: number): boolean
+	local n = self.run and Rules.tap(self.run, at - self.run.began)
+	if not n or self.run.hops["k" .. n] then
+		return false
+	end
+	self.run.hops["k" .. n] = true
+	return true
+end
+
+function Rides:_sledge(now: number): boolean
+	local ctx, run = self.ctx, self.run
+	self.t = math.max(now - run.began, 0)
+	local body, seat = Slope.body(run, math.min(self.t, self.long))
+	carry(self, body * CFrame.new(0, seat, 0), "ride")
+	local pulled = Rules.long(run)
+	local down = self.t - pulled - Config.SLOPE.sits
+	local nearest = Rules.tap(run, self.t)
+	self.holds = nearest ~= nil and not run.hops["k" .. nearest]
+	local at = self.carry.body.Position
+	for n = self.seam + 1, #Config.SLOPE.seams do
+		if down < Rules.crest(run.size, n) then
+			break
+		end
+		self.seam = n
+		local high = run.hops["k" .. n]
+		ctx.Stage.Sound:Play(if high then "bounce" else "rustle", { at = at, pitch = 1.4 - run.size * 0.2 })
+		ctx.Stage.Buzz(if high then "medium" else "light")
+		if high then
+			ctx.Stage.Fx:Burst("feathers", at, { size = 1 + run.size * 0.7 })
+		end
+	end
+	if self.t >= self.long and not self.down then
+		self.down = true
+		ctx.Stage.Fx:Burst("poof", at, { size = 1.5 + run.size })
+		ctx.Stage.Sound:Play("land", { at = at })
+	end
+	return self.t < self.long + 1
+end
+
 function Rides:Step(dt: number, now: number): boolean
 	self.t += dt
+	if self.run then
+		return self:_sledge(now)
+	end
 	if self.toss then
 		if self.toss.hug then
 			local squeeze = math.sin(math.min(self.t / self.toss.seconds, 1) * math.pi)

@@ -5,7 +5,7 @@
 	and everybody in the land plays.
 
 	  Seek.phase(round, now) -> phase, into it, left        round = { kind = "small" | "week", began = unix }
-	                                                        "laugh" | "count" | "seek" | "over" | "done"
+	                                                        "laugh" | "slope" (shared/Slope) | "count" | "seek" | "over" | "done"
 	  Seek.look(into) -> n, "moves" | "lies" | "lifts"      in "seek": which look it is, and whether the light lies there already
 	  Seek.weekly(unix) -> began | nil                      the wonder of this land (content/Wonders), once it has begun
 	  Seek.hides(rows, height) -> { { x, z, wide, tall } }  what of the land somebody can stand beside
@@ -25,7 +25,7 @@ local Seek = {}
 type Round = { kind: string, began: number }
 type Hide = { x: number, z: number, wide: number, tall: number }
 
-local PHASES = { "laugh", "count", "seek", "over" }
+local PHASES = { "laugh", "slope", "count", "seek", "over" }
 
 function Seek.phase(round: Round, now: number): (string, number, number)
 	local t = now - round.began

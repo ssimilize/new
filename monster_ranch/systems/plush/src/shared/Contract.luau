@@ -12,6 +12,7 @@ return function(T)
 			-- Something to eat for the little one in the nest -> {}
 			Tend = { args = T.none, rate = 2 },
 			-- In the washing machine: I hold on, my finger came down at this time -> { held = 0..7, good = boolean }
+			-- And on a sledge: just before a seam of the quilt, it throws me high -> { held = seams so far, good }
 			Hold = { args = T.struct({ at = T.optional(T.number()) }), rate = 4 },
 		},
 		Events = {
@@ -19,6 +20,7 @@ return function(T)
 			--   full | slip | home { cord, user? }     curl { user, under? }     kick { user, size, at }     wet { user }     out { user, held, size }
 			--   won | lost     giggle | found { user }     sought { users }: hide and seek, whom she has not found
 			--   glad | puzzled | hers { user }: a wish in the nest of the mother
+			--   sledged { user, hops }: down the quilt to Toon
 			--   lift | hug | needle { user, size }     in the lining: in | burst | chin | zip { user }     pocket { n, users }     knot { n, good }
 			"Fact",
 		},
@@ -27,6 +29,7 @@ return function(T)
 			"Sought", -- player, { kind = "small" | "week", found, stars }: a round of hide and seek is over
 			"Lining", -- player, { land }: through the lining and out at her chin
 			"Carried", -- player, { by = "bear" | "mobile" | "mother" | "needle" }
+			"Sledged", -- player, { size, hops = 0..7 }: down the quilt while she sits up
 			"Tug", -- player, { won }
 			"Kicked", -- player, { size }
 			"Washed", -- player, { held }
