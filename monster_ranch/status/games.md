@@ -3,8 +3,8 @@
 Newest last. A session that takes this lane over reads the tail first.
 
 - System `tasks`; how it is built and how to add an activity: `systems/tasks/README.md`. Contract: `design/wild/CONTRACTS.md`, section tasks.
-- `tasks` (24 Dec): twenty-seven kinds, 71 places in Toon, Plush and Jelly: look-out, living bridge, keyhole, mouse hole, race, bedtime, honest scales, herd,
-  footprint trail, steam, runaway sack, singing rocks, pancake sumo, hide and seek, the cork, the hat thief, the footprint pond, the pudding, the bell, the snore bubble, the lamps, the flower that shuts, the picnic, the tug of war, the boats, Boo; the watcher, the friend who tugs. Plush and Jelly play the same kinds made of their
+- `tasks` (24 Dec): thirty-one kinds in Toon, Plush and Jelly: look-out, living bridge, keyhole, mouse hole, race, bedtime, honest scales, herd,
+  footprint trail, steam, runaway sack, singing rocks, pancake sumo, hide and seek, the cork, the hat thief, the footprint pond, the pudding, the bell, the snore bubble, the lamps, the flower that shuts, the picnic, the tug of war, the boats, the zip and the mould (two bodies at once), the night light, the parcel throw, Boo; the watcher, the friend who tugs. Plush and Jelly play the same kinds made of their
   own stuff (`client/Dress`), from rows in studs of their page.
 - Ways to a friend, written, not yet run: level plank, race, cork, hat thief, footprint, herd. Silver piece `run`: six mouse holes in one go.
 - `dew` (24 Dec): the first go of each kind a real day says `Dew.Shaken`; warms the egg, pays no stars.
@@ -22,6 +22,13 @@ Newest last. A session that takes this lane over reads the tail first.
 - Nothing in Toon is shut any more. Third wrong-size problem in Plush (`high_bell`) and Jelly (`snore_path`). Way 13, the breathing house, stands in the washing street.
 - The five new ones ran with their real server rules and their real screens against stand-ins (`build/labs/tasks_shut`): a quick and a slow child get there in 10 to 36 s, one size alone never does. Kernel specs `shut`, `phone_shut` and five films wait in the line.
 - `work`: the press is open with all four works and buys spare stones; fetching is being built, then dye, tower, post.
+- **Three flags** (done, well, clean) at every kind that has a time or a slip; the quickest of another player stands beside them.
+- **Night light** (Plush `warm_basket`, Jelly `warm_cup`): five mushrooms, three lights, shy shadows that need 1.6 s in the light. Simulated over 100 seeds: with 0.8 s a slide
+  clean, with 1.8 s about one slip, left alone never. **Parcel throw** (Plush `hem_post`, Jelly `drop_post`): the wish says how large the parcel, his mat how large she; 19 to 45 s.
+  Both ran with their real rules and views against stand-ins; specs `night`, `parcel` and films have not run.
+- Toon of Tasks is full (59,954 of 60,000 triangles): new shapes only under `plush/` and `jelly/`.
+- 16:50, battery: the worker of my line is stopped, the line itself is kept (`python tools/line.py games` takes it up again; put `tasks/tests/parcel` in as well).
+  A helper builds `fetch` in `work`; afterwards dye, tower, post (shapes are made, `systems/made_more`).
 - Next: read the line, mend, evening bot, Studio.
 - Labs that help (build/labs, not in git): `tasks_check` (is every place flat, dry, free), `tasks_spot <land> <radius> <steepness>`, `tasks_hide`, `tasks_dress`,
   `tasks_pure <spec>` (specs without a kernel, no queue).
