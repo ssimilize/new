@@ -188,20 +188,25 @@ def _queue_up(kind):
     return path, open(path, "a+")
 
 
-def _before(path):
+def _before(path, few=8):
     """How many wait before me. Everybody looks only at the one right before him and takes his file away when he is dead: so the line stays
-    clean, and eighty who wait do not each try all eighty files (24 Dec 2026: that cost two cores, and the virus scanner as much again)."""
+    clean, and eighty who wait do not each try all eighty files (24 Dec 2026: that cost two cores, and the virus scanner as much again).
+    Near the front one looks at all of them: who holds a slot and waits for memory no longer looks, and a dead one before him blocked a slot."""
     line, me = os.path.split(path)
     names = sorted(name for name in os.listdir(line) if name < me)
-    while names:
+
+    def dead(name):
         try:
-            os.remove(os.path.join(line, names[-1]))
+            os.remove(os.path.join(line, name))
         except FileNotFoundError:
             pass
         except OSError:
-            break  # held open: he lives
+            return False  # held open: he lives
+        return True
+
+    while names and dead(names[-1]):
         names.pop()
-    return len(names)
+    return len(names) if len(names) > few else sum(not dead(name) for name in names)
 
 
 def _still(needs, peak, seconds):
