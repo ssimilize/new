@@ -4,7 +4,7 @@
 
 		local asks = Asks.new(ctx, { Mount, Ring, Home, Hud, deal = fn(player) -> busy })
 		asks:May(from, to) -> ok, why         ok = false: not now, and she is told nothing more (a "nobody" in the settings stays her own business)
-		asks:Ask(from, to, kind, seconds, more?)       "swap" | "ring"; after May
+		asks:Ask(from, to, kind, seconds, more?)       "swap" | "ring" | "ride"; after May
 		asks:Of(to) -> { from, kind, till } | nil       asks:Said(from, to, yes)       asks:Wave(to)       asks:Take(from)
 		asks:Step(now)        asks:Gone(player)
 

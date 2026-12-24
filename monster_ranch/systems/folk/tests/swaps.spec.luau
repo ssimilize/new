@@ -297,6 +297,67 @@ return function(t)
 			w.h:Reject(a, "Folk.Return", { n = 1 })
 		end)
 
+		it("nothing moves while the store does not take both of them, whoever of the two it is", function()
+			local w, f, a, b = two()
+			local mine, theirs = f.add(a, "budling"), f.add(b, "inklet")
+			begin(w, a, b)
+			w.h:Call(a, "Folk.Put", { id = mine })
+			w.h:Call(b, "Folk.Put", { id = theirs })
+			local store = w.h.adapters.DataStore
+			local update = store.Update
+			for _, down in { a, b } do
+				w.h:Advance(Config.LOOK + 0.2)
+				store.Update = function(self, key, transform)
+					if string.find(tostring(key), tostring(down.UserId), 1, true) then
+						return false, "down"
+					end
+					return update(self, key, transform)
+				end
+				expect(shake(w, a).done).toBe(false)
+				w.h:Reject(b, "Folk.Shake", {})
+				expect(f.moves).toBe(0)
+				-- Both see that the hands are open again, and nothing is lost.
+				expect(session(w, a).swap.ready).toBe(false)
+				expect(session(w, b).swap.ready).toBe(false)
+				expect(f.of[a][mine].line).toBe("budling")
+				expect(f.of[b][theirs].line).toBe("inklet")
+				store.Update = update
+			end
+			-- It is back: the same two shake hands once more.
+			w.h:Advance(Config.LOOK + 0.2)
+			shake(w, a)
+			expect(shake(w, b).done).toBe(true)
+			expect(f.moves).toBe(2)
+			sound(f, a, b, 4)
+		end)
+
+		it(
+			"whoever lays down something else while the store is at work has shaken no hand on that",
+			function()
+				local w, f, a, b = two()
+				local mine, theirs = f.add(a, "budling", { coat = "golden" }), f.add(b, "inklet")
+				local poor = f.add(a, "budling")
+				begin(w, a, b)
+				w.h:Call(a, "Folk.Put", { id = mine })
+				w.h:Call(b, "Folk.Put", { id = theirs })
+				w.h:Advance(Config.LOOK + 0.2)
+				shake(w, a)
+				local store = w.h.adapters.DataStore
+				local update, done = store.Update, false
+				store.Update = function(self, key, transform)
+					if not done then
+						done = true
+						w.h:Call(a, "Folk.Put", { id = poor })
+					end
+					return update(self, key, transform)
+				end
+				w.h:Reject(b, "Folk.Shake", {})
+				expect(done).toBe(true)
+				expect(f.moves).toBe(0)
+				expect(session(w, b).swap.theirs.coat).toBe(false) -- and she sees what lies there now
+			end
+		)
+
 		it("whom I have hidden, or who has hidden me, is asked nothing", function()
 			local hidden = false
 			local w = World.new(t, {

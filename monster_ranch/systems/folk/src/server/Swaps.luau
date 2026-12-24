@@ -16,7 +16,7 @@
 
 	Nothing a player sends is ever shown to the other one or believed: an id is looked up in her own ranch, by the server, when it
 	is laid down and once more when both have shaken hands. Before the first one moves, both ways are asked for (Friends:MayMove),
-	and nobody shakes hands while one of the two is in a ring or could not be saved. Names of players are neither kept nor sent.
+	nobody shakes hands while one of the two is in a ring, and the store has to take both saves before anything moves (ctx:SaveNow). Names of players are neither kept nor sent.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -220,15 +220,47 @@ function Swaps:_same(player: Any, body: Any): boolean
 		and now.at == body.at
 end
 
--- Somebody in a ring, or on a ride, cannot give and cannot take back. And what the store does not take today would be there twice
--- tomorrow, or not at all.
+-- Somebody in a ring, or on a ride, cannot give and cannot take back.
 function Swaps:_free(deal: Any)
 	local ctx = self._ctx
 	for _, player in { deal.a, deal.b } do
-		if self._Mount:Busy(player) or ctx.SaveFailed and ctx:SaveFailed(player) then
+		if self._Mount:Busy(player) then
 			ctx:Fail("Not just now.")
 		end
 	end
+end
+
+-- One may only give away what one has twice, and three a day.
+function Swaps:_fair(deal: Any)
+	local ctx, one, two = self._ctx, deal.bodies[deal.a], deal.bodies[deal.b]
+	if one and two or deal.back then
+		return
+	end
+	local giver, body = if one then deal.a else deal.b, one or two
+	if not self:_twice(giver, body) then
+		ctx:Fail("Only give away doubles.")
+	elseif self:_gifts(giver) >= Config.GIFTS then
+		ctx:Fail("Enough presents for today.")
+	end
+end
+
+-- What the store does not take today would be there twice tomorrow, or not at all: so it has to take both of them now, or nothing
+-- moves. That needs time, and in this time everybody can do what they like: afterwards all is asked once more.
+function Swaps:_kept(deal: Any)
+	local ctx, a, b = self._ctx, deal.a, deal.b
+	deal.keeps = true
+	local kept = ctx:SaveNow(a) and ctx:SaveNow(b)
+	deal.keeps = nil
+	if self._deals[a] ~= deal or self._deals[b] ~= deal then
+		ctx:Fail("Not just now.")
+	elseif not kept then
+		self:_changed(deal) -- both hands go back, for both to see
+		ctx:Fail("Not just now.")
+	elseif not (deal.ready[a] and deal.ready[b]) then
+		ctx:Fail("Look at it first.") -- something else lies there now
+	end
+	self:_free(deal)
+	self:_fair(deal)
 end
 
 function Swaps:Shake(player: Any): any
@@ -243,20 +275,17 @@ function Swaps:Shake(player: Any): any
 	elseif not self:_near(player, friend) then
 		ctx:Fail("Nobody is there.")
 	end
-	self:_free(deal)
-	if not (mine and theirs) and not deal.back then
-		local giver, body = if mine then player else friend, mine or theirs
-		if not self:_twice(giver, body) then
-			ctx:Fail("Only give away doubles.")
-		elseif self:_gifts(giver) >= Config.GIFTS then
-			ctx:Fail("Enough presents for today.")
-		end
+	if deal.keeps then
+		ctx:Fail("Not just now.")
 	end
+	self:_free(deal)
+	self:_fair(deal)
 	deal.ready[player] = true
 	if not deal.ready[friend] then
 		self:_show(deal)
 		return { done = false }
 	end
+	self:_kept(deal)
 	return self:_carry(deal)
 end
 

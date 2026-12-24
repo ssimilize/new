@@ -48,7 +48,8 @@ People with teams of monsters, and what friends do for each other. Contract: `sr
 - Swaps: the server reads each body from the owner's save, when it is laid down and again at the last handshake. Any change takes back
   both handshakes and starts five seconds of looking. Both monsters move or none. Big Mama never. Gifts only of what is there twice,
   three a day. Back within a day, once, if both agree. Before the first one moves, both ways are asked for (`Friends:MayMove`), and nobody
-  shakes hands while one of the two is in a ring or on a ride, or could not be saved (`ctx:SaveFailed`, coming from the engine).
+  shakes hands while one of the two is in a ring or on a ride. When both have, the store has to take both saves (`ctx:SaveNow`) before anything moves, and
+  all is asked once more after that: nobody doubles a monster while the store is down.
 - Cups open by what she has done (`Rules.cup`, `content/Opening`): own day 8 and three winners, the great one after three evenings of the small one.
 - A sack at home goes along when the ranch walks off, and the glass shows where it waits.
 - No names of players, neither on the screen (`World/Face`: the head of the hero) nor in a save; the user id of a swap goes after a day.

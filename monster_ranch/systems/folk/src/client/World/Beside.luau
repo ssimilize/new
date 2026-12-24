@@ -25,7 +25,8 @@ local NEAR, FAR = 18, 30 -- studs: the prompt comes; the tray goes
 local CARD, GAP = 44, 4
 local ORDER, ASKS = 31, 50 -- above eggs and lanterns, below a villager with a wish; whoever asks comes first
 local CUP = 3 -- Big for both in a play fight
-local PICTURE = { swap = "gift", ring = "ring" }
+local PICTURE = { swap = "gift", ring = "ring", ride = "arrowUp" }
+local CALLS = 72 -- studs: whoever asks may stand so far away: at the foot of a hill that carries me
 
 function Beside.new(ctx: Any, how: Any): Any
 	return setmetatable({
@@ -46,6 +47,11 @@ function Beside:_yes(row: Any)
 			task.spawn(function()
 				Ring:Ask(row.user, row.cup or CUP) -- she has asked me the same: that is a yes
 			end)
+		end
+	elseif row.kind == "ride" then
+		local Mount = ctx:Get("Mount")
+		if Mount then
+			Mount:Lift(row.user) -- up behind me; it says Folk:Said
 		end
 	else
 		self._ask("Offer", { user = row.user })
@@ -215,7 +221,7 @@ function Beside:_nearest(feet: Vector3): (Any, number)
 		local place = Me.feet(ctx, player.UserId)
 		local far = if place then ((place.Position - feet) * FLAT).Magnitude else math.huge
 		if asked and asked.user == player.UserId then
-			far -= 24
+			far -= CALLS
 		end
 		if far < away then
 			best, away = player, far
@@ -226,7 +232,9 @@ end
 
 function Beside:_far(player: Any, feet: Vector3): boolean
 	local place = player.Parent and Me.feet(self._ctx, player.UserId)
-	return not place or ((place.Position - feet) * FLAT).Magnitude > FAR
+	local asked = self._asked
+	local reach = if asked and asked.user == player.UserId then CALLS else FAR
+	return not place or ((place.Position - feet) * FLAT).Magnitude > reach
 end
 
 function Beside:Step(feet: Vector3, busy: boolean)
