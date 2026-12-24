@@ -31,8 +31,14 @@ Pictures: `python tools/shot.py ring/<scene> --size 568x320` with `house` (a who
 
 ## Decided here
 - **The last tap counts**, until 0.2 s before the clash. Whoever says nothing stays as she is and loses ties.
-- **Near the beat means near any quarter of it.** A tap is measured to the closest beat of the music, four to a beat of the ring. So whoever answers
-  early but in rhythm loses no tie. (RING.md measures to the clash.)
+- **A tie has a moment of its own.** Both stand nose to nose, a ring closes round them and touches (four notes up, a thud): whoever taps nearest to that
+  pushes the other one over. The first two of a life are slow (1.2 s, then 0.6) and cost whoever does not tap nothing: both bounce off, `even`. From the
+  third on, not tapping loses it. So an answer needs no rhythm any more, only a tie does. The ring is white, because gold means Big and nothing else.
+  Three beats without any tap still end in laughter: ties nobody taps in give no star.
+- **The first fight** (brain `first`, the bridge) is four beats exactly: it has one star when it begins, its ink does not run on, in beat one only the
+  kitten is lit, every beat waits for her without end (hiccup every 2.2 s, after 6 s the right silhouette breathes, after 12 s a finger of light), her
+  last star never falls, and it wears no heart: one new thing at a time.
+- **The heart** (NUMBERS.md 15.4): whoever won the beat in which it pops, in the body it loves, gets one. Friends each have a heart of their own.
 - **The length of a beat follows the largest body the wild one can still have**, not the one it takes now: steady music, and no hint in it.
 - **Cloud and float in the wild** show its next body at once; they do not stretch the beat.
 - **Its last body always gets a beat of its own**, however many stars came at once: the last picture is a kitten.
@@ -46,6 +52,20 @@ Pictures: `python tools/shot.py ring/<scene> --size 568x320` with `house` (a who
   same time to answer as always. Never in the beat of its trick.
 - **Three silent beats** and both laugh: a draw, nobody has lost.
 - **A duet** (two friends' powers in the same beat) is one of the twelve wonders of `powers`, and no star more.
+
+## What a power is worth (24 Dec 2026, `tests/powers.spec.luau`, 1,200 fights each, the same fights with and without it)
+Points of a hundred fights that are won more. She reads what a power does and uses it when it is good; the other one has none.
+
+| | hole | bloom | bolt | bubble | cloud | comet | copy | echo | float | lasso | slam | updraft | without |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Champion, three against three | 12 | 18 | 14 | 14 | 18 | 12 | 14 | 17 | 13 | 8 | 19 | 24 | 58 % |
+| Champion, one against one | 7 | 8 | **4** | 8 | 12 | 5 | 8 | **1** | 6 | 5 | 13 | 11 | 56 % |
+| Old hill, sees 45 % in time | **3** | 7 | **2** | **4** | 6 | **4** | **1** | **4** | 5 | **2** | **1** | 5 | 89 % |
+| House, sees 45 % in time | **2** | 11 | **3** | 5 | 8 | **1** | **3** | **3** | 5 | **2** | **3** | 5 | 64 % |
+| Old hill, sees 60 % in time | 0 | 2 | 1 | 1 | 2 | 1 | 0 | 1 | 1 | 1 | 0 | 1 | 98 % |
+
+Against champions all twelve count (bolt and echo come late in a fight of one: it takes six beats). In the wild the other one shows its body first, so what
+narrows its choice says little; and whoever looks wins there anyway.
 
 ## Cheats, each with a spec
 A late, early or forged answer; a body one has no Big for; an answer for somebody else's fight; reading a hidden choice out of the state; asking after
