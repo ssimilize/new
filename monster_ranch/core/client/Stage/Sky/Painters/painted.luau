@@ -1,6 +1,6 @@
 --!native
--- Painted Forest: a sky of thousands of brush strokes that run along a great swirl, hills of strokes in rows, flames of dark
--- trees, a river. In one place the picture is not finished yet: bare linen, a few pencil lines, a stroke that has just begun.
+-- Painted Forest: a deep blue sky of long brush strokes that run around golden whirls, two of them so high that whoever climbs
+-- flies towards them; hills of strokes in rows, flames of dark trees, a river. In one place the picture is not finished yet: bare linen, a few pencil lines, a stroke that has just begun.
 
 local WHITE = Color3.new(1, 1, 1)
 
@@ -13,12 +13,12 @@ end
 
 -- The eyes of the wind: azimuth, elevation, reach, and which way they turn.
 local EYES = {
-	{ 26, 40, 21, 1 },
-	{ 78, 27, 13, -1 },
-	{ 128, 44, 19, 1 },
-	{ 176, 25, 11, -1 },
-	{ 302, 38, 22, -1 },
-	{ 344, 20, 9, 1 },
+	{ 96, 64, 24, 1 },
+	{ 282, 60, 23, -1 },
+	{ 26, 38, 15, -1 },
+	{ 178, 34, 14, 1 },
+	{ 330, 24, 9, 1 },
+	{ 132, 22, 8, -1 },
 }
 local BARE = { 236, 17 } -- the middle of the unfinished place, and its half width
 
@@ -32,15 +32,18 @@ return {
 	Paint = function(c: any, look: any, rng: any)
 		local green, leaf, red, blue = look.paint.base, look.paint.second, look.paint.third, look.paint.accent
 		local linen = rgb(0xEFE3CB)
-		local cream, gold, teal = rgb(0xFFF2CC), rgb(0xF6C445), look.top
+		local cream, gold = rgb(0xFFF0C0), rgb(0xFFC83A)
+		-- The air of this picture, from the horizon up; the hour and the zone of the sky tint it a little.
+		local peach, sea = rgb(0xFFD79A):Lerp(look.low, 0.2), rgb(0x6FD0D2):Lerp(look.high, 0.15)
+		local azure, cobalt = rgb(0x3F8FE0):Lerp(look.high, 0.1), rgb(0x2A55BE):Lerp(look.top, 0.12)
 		c:Sweep({
 			{ -90, green:Lerp(blue, 0.3) },
 			{ -12, leaf:Lerp(green, 0.4) },
-			{ 0, look.low },
-			{ 14, cream },
-			{ 34, look.high },
-			{ 62, teal },
-			{ 90, teal:Lerp(blue, 0.45) },
+			{ 0, peach },
+			{ 12, cream },
+			{ 28, sea },
+			{ 48, azure },
+			{ 90, cobalt },
 		})
 
 		-- How much of the picture is there: 0 on the bare linen, 1 where it is done; its edge is made of strokes.
@@ -59,17 +62,19 @@ return {
 			local wx, wy = 1, 0.55 * sin(rad(az * 3)) + 0.5 * noise(az * 0.03, el * 0.05, 1.7)
 			local tone: Color3
 			local h = clamp((el + noise(az * 0.045, el * 0.08, 5.5) * 17) / 75, 0, 1)
-			if h < 0.2 then
-				tone = look.low:Lerp(cream, h / 0.2)
-			elseif h < 0.48 then
-				tone = cream:Lerp(leaf:Lerp(teal, 0.55), (h - 0.2) / 0.28)
+			if h < 0.16 then
+				tone = peach:Lerp(cream, h / 0.16)
+			elseif h < 0.36 then
+				tone = cream:Lerp(sea, (h - 0.16) / 0.2)
+			elseif h < 0.62 then
+				tone = sea:Lerp(azure, (h - 0.36) / 0.26)
 			else
-				tone = leaf:Lerp(teal, 0.55):Lerp(teal:Lerp(blue, 0.7), (h - 0.48) / 0.52)
+				tone = azure:Lerp(cobalt, (h - 0.62) / 0.38)
 			end
 			for _, eye in EYES do
 				local dx, dy = off(az, eye[1]) * cos(rad(el)), el - eye[2]
 				local far = sqrt(dx * dx + dy * dy)
-				local pull = math.exp(-(far / eye[3]) ^ 2 * 1.5)
+				local pull = math.exp(-(far / eye[3]) ^ 2 * 1.3)
 				if pull > 0.02 then
 					-- Around, and a little inwards: a spiral.
 					local r = math.max(far, 0.5)
@@ -78,10 +83,12 @@ return {
 					wy += (dx * s - dy * 0.24) / r * pull * 7
 					local ring = far / eye[3] * 13 - atan2(dy, dx) * s
 					local k = 0.5 + 0.5 * sin(ring)
-					local light = if far < eye[3] * 0.2 then gold else cream:Lerp(gold, 0.5 * k)
+					local light = if far < eye[3] * 0.24
+						then gold
+						else cream:Lerp(if far > eye[3] * 0.7 then sea else gold, 0.6)
 					tone = tone:Lerp(
-						if k > 0.45 then light else blue:Lerp(teal, 0.5),
-						math.min(1, pull * 1.15) * 0.82
+						if k > 0.5 then light else cobalt:Lerp(azure, 0.35),
+						math.min(1, pull * 1.3) * 0.94
 					)
 				end
 			end
@@ -104,8 +111,8 @@ return {
 			c:Stroke(az, el, long, wide, turn, colour, 0.95, seed * 0.731)
 		end
 
-		-- The air: big strokes, then smaller ones over them.
-		for pass, row in { { 1500, 9, 2.3, 0.12 }, { 3000, 5.6, 1.05, 0.2 } } do
+		-- The air: long strokes, then narrower ones over them. Few and calm: what stands in front of them is painted too.
+		for pass, row in { { 1300, 12, 2.9, 0.06 }, { 2100, 8.4, 1.25, 0.12 } } do
 			for i = 1, row[1] do
 				local el = deg(math.asin(-0.06 + 1.06 * ((i - 0.5) / row[1])))
 				local az = (i * 222.4922) % 360
@@ -124,28 +131,20 @@ return {
 			end
 		end
 
-		-- Accents nobody expects: red and pure blue, here and there along the wind.
-		for i = 1, 150 do
-			local az, el = rng:Float(0, 360), rng:Float(10, 74)
+		-- Sparks of gold that the whirls have thrown off, here and there along the wind.
+		for _ = 1, 60 do
+			local az, el = rng:Float(0, 360), rng:Float(24, 80)
 			if done(az, el) > 0.8 then
-				dab(
-					az,
-					el,
-					rng:Float(2.5, 4.5),
-					0.55,
-					(wind(az, el)),
-					if i % 3 == 0 then red else if i % 3 == 1 then gold else blue,
-					0.1
-				)
+				dab(az, el, rng:Float(2.5, 4.5), 0.6, (wind(az, el)), gold, 0.06)
 			end
 		end
 
 		-- Hills, far ones pale and blue, near ones deep; the strokes run down their backs in rows.
 		local HILLS = {
-			{ low = 1, high = 13, count = 9, tone = rgb(0x8FB7C9), other = rgb(0xC7B6D9) },
-			{ low = -4, high = 8, count = 12, tone = rgb(0x7FBF8E), other = gold },
-			{ low = -11, high = 3, count = 14, tone = leaf, other = rgb(0xC9D86A) },
-			{ low = -20, high = -7, count = 11, tone = green, other = rgb(0xE8A33D) },
+			{ low = 1, high = 13, count = 9, tone = rgb(0x7FA6E0), other = rgb(0xC79AE0) },
+			{ low = -4, high = 8, count = 12, tone = rgb(0x5FC08A), other = gold },
+			{ low = -11, high = 3, count = 14, tone = rgb(0x4FA85A), other = rgb(0xD0E04A) },
+			{ low = -20, high = -7, count = 11, tone = rgb(0x2A8A5E), other = rgb(0xF2A53A) },
 		}
 		for index, hill in HILLS do
 			local top = c.wave(rng:Int(1, 60), hill.count, hill.low, hill.high)
@@ -229,8 +228,15 @@ return {
 		end
 
 		-- Underneath: fields in stripes, sewn together by hedges, and a river that winds through all of them.
-		local fields =
-			{ leaf, gold, green, rgb(0xE9A24B), rgb(0x8FCB74), red:Lerp(gold, 0.35), rgb(0x7D9BD0) }
+		local fields = {
+			rgb(0x58B04E),
+			gold,
+			rgb(0x2F8F5E),
+			rgb(0xF2A53A),
+			rgb(0xA8D84E),
+			red:Lerp(gold, 0.4),
+			rgb(0x9A7FE0),
+		}
 		local function patch(x: number, y: number): (number, number)
 			-- The nearest of some points on a crooked net: its number, and the direction of its furrows.
 			local u, v = x * 4.2 + noise(x * 2, y * 2, 4) * 0.8, y * 4.2 + noise(x * 2, y * 2, 9) * 0.8
@@ -250,7 +256,7 @@ return {
 			local tone
 			if river < 0.085 then
 				turn = deg(atan2(1, -0.34 * 4.4 * cos(y * 4.4)))
-				tone = blue:Lerp(rgb(0x9FE0E6), clamp(0.55 + noise(x * 9, y * 9, 2) * 1.4, 0, 1))
+				tone = azure:Lerp(rgb(0xA8ECF2), clamp(0.5 + noise(x * 9, y * 9, 2) * 1.4, 0, 1))
 			elseif river < 0.12 then
 				turn = deg(atan2(1, -0.34 * 4.4 * cos(y * 4.4)))
 				tone = cream
@@ -258,7 +264,7 @@ return {
 				tone = fields[at]:Lerp(green, 0.42 * clamp(far - 0.55, 0, 1))
 			end
 			local size = 1 - 0.4 * clamp(far - 0.3, 0, 1)
-			dab(az, el, 6.4 * size, 1.75 * size, turn + az, tone, 0.2)
+			dab(az, el, 7.4 * size, 2.1 * size, turn + az, tone, 0.12)
 		end
 		-- Trees from above, in little heaps.
 		for i = 1, 90 do
