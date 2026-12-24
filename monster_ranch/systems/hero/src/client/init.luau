@@ -39,6 +39,7 @@ local Finds = require(script.Finds)
 local Ringside = require(script.Ringside)
 local Rows = require(script.Rows)
 local Saddle = require(script.Saddle)
+local Shows = require(script.Shows)
 local Tools = require(script.Tools)
 local Wheel = require(script.Wheel)
 
@@ -60,6 +61,7 @@ local tools: any
 local ringside: ((number) -> ())?
 local around: ((number) -> ())?
 local finds: (() -> ())?
+local shows: (() -> ())?
 local wheel: any
 local enters: any
 local met: { [Player]: number } = {} -- before this moment she does not wave to them again
@@ -464,6 +466,7 @@ local function begin()
 	ringside = Ringside.start(ctx, System)
 	around = Around.start(ctx, System)
 	finds = Finds.start(ctx, System)
+	shows = Shows.start(ctx, System)
 	wheel = Wheel.new(ctx, System)
 	enters = Enters.new(ctx, System)
 	door:Start()
@@ -497,6 +500,9 @@ local function walk(dt: number)
 		else
 			leave(player)
 		end
+	end
+	if shows then
+		shows()
 	end
 	door:Step(dt)
 	tools:Step(dt)

@@ -47,7 +47,9 @@ return function(Poses: any): any
 		touch.t = (touch.t or 0) + dt
 		touch.least = math.min(touch.least or math.huge, way.Magnitude)
 		if touch.at then
-			local gone = touch.t - touch.at > 0.75 or touch.t - touch.at > 0.2 and want < 0.05
+			local since = touch.t - touch.at
+			-- A long neck needs a while until it is out of her way; from a small one she herself has risen.
+			local gone = since > (if way.Y < 0 then 0.3 else 0.75) or since > 0.2 and want < 0.05
 			return want, if gone then "gone" else nil
 		end
 		-- Up and down only: she herself gives way along the ground.
