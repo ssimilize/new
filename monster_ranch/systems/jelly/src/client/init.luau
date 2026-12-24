@@ -23,6 +23,7 @@ local Toys = require(Shared.Toys)
 local Bouncer = require(script.Bouncer)
 local Fish = require(script.Fish)
 local Frog = require(script.Frog)
+local Glad = require(script.Glad)
 local Hall = require(script.Hall)
 local Heads = require(script.Heads)
 local Hics = require(script.Hics)
@@ -39,7 +40,7 @@ local DEEP = -60 -- below this she is in a room under the land
 local WAVE = 45 -- and the wave of the cow, at its splash
 
 local ctx: any, Mount: any, Land: any
-local bouncer: any, show: any, frog: any, sock: any, hall: any, hics: any, sugar: any, fish: any, heads: any, night: any
+local bouncer: any, show: any, frog: any, sock: any, hall: any, hics: any, sugar: any, fish: any, heads: any, night: any, glad: any
 local steps, harp = Toys.steps(), Toys.harp()
 local was: number? = nil -- the beat of the last frame
 local lastX: number? = nil -- where I was on the bridge
@@ -105,7 +106,10 @@ local function under(x: number, y: number, z: number): (number?, string?)
 end
 
 local function aim(what: any): any
-	local up = frog:Aim(what.recipe, what.x, what.z) or sock:Aim(what.recipe, what.tapped) or hall:Aim(what)
+	local up = frog:Aim(what.recipe, what.x, what.z)
+		or sock:Aim(what.recipe, what.tapped)
+		or hall:Aim(what)
+		or glad:Aim(what)
 	if up then
 		return up
 	end
@@ -167,11 +171,13 @@ local function step(dt: number)
 		fish:Clear()
 		heads:Clear()
 		night:Clear()
+		glad:Clear()
 		return
 	end
 	show:Step(dt, beat, before, Clock.breath(ctx:Now()))
 	heads:Step(Land:Hour())
 	night:Step(at, Land:Dark(), ctx:Now())
+	glad:Step(beat, dt)
 	hall:Step(at, beat)
 	if hall:In() then
 		bouncer:Step(dt)
@@ -196,6 +202,9 @@ local function step(dt: number)
 	end
 	if recipe == "jelly/bell" and Beat.passed(before, beat, Clock.PULSE) then
 		bouncer:Lift(LIFTS[Mount:Size() + 1])
+	elseif recipe == "ground" and Beat.passed(before, beat, 2) and glad:Middle(at.X, at.Z) then
+		local to = glad:Middle(at.X, at.Z)
+		bouncer:Lift(to.high, to)
 	elseif recipe == "water" then
 		local cow = Place.COW
 		local strong = Clock.washed(before, beat, math.sqrt((at.X - cow.x) ^ 2 + (at.Z - cow.z) ^ 2))
@@ -214,7 +223,7 @@ function Jelly.Init(context)
 	show = Show.new(ctx)
 	frog, sock, hall = Frog.new(ctx), Sock.new(ctx), Hall.new(ctx)
 	hics, sugar, fish = Hics.new(ctx), Sugar.new(ctx), Fish.new(ctx)
-	heads, night = Heads.new(ctx), Night.new(ctx)
+	heads, night, glad = Heads.new(ctx), Night.new(ctx), Glad.new(ctx)
 	bouncer = Bouncer.new({
 		place = function()
 			return Mount:Place().Position
@@ -247,11 +256,12 @@ function Jelly.Init(context)
 		end,
 		bounced = function(what)
 			show:Bounced(what)
+			glad:Bounced(what)
 			ctx.Cue:Publish("Bounced", what)
 		end,
 	})
 	Jelly._fish, Jelly._heads, Jelly._show = fish, heads, show
-	Jelly._night = night
+	Jelly._night, Jelly._glad = night, glad
 	Jelly._bouncer, Jelly._frog, Jelly._sock, Jelly._hall, Jelly._sugar = bouncer, frog, sock, hall, sugar -- for specs and scenes
 end
 
@@ -279,6 +289,7 @@ function Jelly.Start()
 		fish:Clear()
 		heads:Clear()
 		night:Clear()
+		glad:Clear()
 	end)
 end
 

@@ -12,7 +12,7 @@
 		             bounced = fn(what) }     what = { x, y, z, recipe, tapped, high, count, late }
 		b:Tap()                a press, whenever it comes
 		b:Landed()             I have come down on something
-		b:Lift(high)           something lifts me now (her heart, the wave), if I stand
+		b:Lift(high, to?)      something lifts me now (her heart, the wave), if I stand; to = { x, y, z }: and throws me there
 		b:Step(dt)
 		b.flight               the flight now, or nil          b.count   landings in time, one after the other
 ]]
@@ -127,13 +127,14 @@ function Bouncer:Landed()
 	self:_throw(self.last, tapped)
 end
 
-function Bouncer:Lift(high: number)
+function Bouncer:Lift(high: number, to: any?)
 	local host = self.host
 	if self.flight or not host.free() then
 		return
 	end
 	local at = host.place()
-	self.flight = Bounce.flight(host.beat(), high, { x = at.X, y = at.Y, z = at.Z })
+	self.flight = Bounce.flight(host.beat(), high, { x = at.X, y = at.Y, z = at.Z }, to)
+	self.against = 0
 	self.last = nil
 	self.peak = at.Y
 	self:Step(1 / 60)
