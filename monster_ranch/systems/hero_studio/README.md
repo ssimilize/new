@@ -28,7 +28,7 @@ Gulp, a hungry wardrobe, eats what one takes off and spits out what one wants.
 |---|---|---|
 | Where pieces come from | `server/Parcels`: parcels, hearts | `server/Wild` and the table `content/Wardrobe.luau` |
 | Way in | a button on the ranch | Gulp at home (`client/Visit`): hops in on the first evening after the story step `place` |
-| Dances and poses (`client/Moves`) | a strip at the lower edge | the `tray` of hud, 190 wide, only while it is open |
+| Dances and poses (`client/Moves`) | a strip at the lower edge | the `tray` of hud, 190 wide, only while it is open; on foot and on a monster. The middle of the wheel of feelings (hero) opens it: `HeroStudio.Moves:Toggle()` |
 | Look of the screens | `core/client/UI` | the cloth kit (`client/Cloth`: same names and options, so a screen is written once) |
 | First visit | three questions | four: face, hair, clothes, colours; one begins as the person `Look.born(userId)` threw |
 
@@ -42,6 +42,7 @@ of thread, each doll with the own face and hair in one of his outfits; inside, `
 scissors, on the west side of Washing Street. Scene: `hero_studio/wild_shop`, spec `client_shop`.
 
 **Decided here**
+- A piece lane wear has not sewn yet may have its place already: `Wardrobe.COMING`. It is shown nowhere, and the spec says when it has to leave that list.
 - Who one is costs nothing: skins, colours, plain faces and all natural hair are free.
 - The first friend of a family teaches a face; each of the 27 Hills gives one thing for the back; a dream gives a piece for every three floors *done*.
 - Aura, entrance and awakening of a set come by themselves when the rest is there.

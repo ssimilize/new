@@ -42,6 +42,22 @@ local Sets = {
 			"A dessert that got out of the mould too early"
 		),
 		set("byhand", "By Hand", "clay", 0xDD6B3C, "stars", "A knight kneaded by somebody with big thumbs"),
+		set(
+			"dontletgo",
+			"Don't Let Go",
+			"foil",
+			0xE8274B,
+			"sparks",
+			"A balloon, and only the weights on her shoes keep her on the ground"
+		),
+		set(
+			"nearlydone",
+			"Nearly Done",
+			"painted",
+			0x2B50D6,
+			"stars",
+			"A picture somebody went to lunch from"
+		),
 		-- The others.
 		set(
 			"stormstar",

@@ -39,7 +39,7 @@ local Wardrobe = Loader.get("Content.Wardrobe")
 local kinds, seen = {}, {}
 for _, from in Wardrobe.List do
 	kinds[from.kind] = (kinds[from.kind] or 0) + #Rows.From[from.id]
-	if #Rows.From[from.id] == 0 then
+	if #Rows.From[from.id] == 0 and not Wardrobe.COMING[from.pieces[1]] then
 		print("nothing to give:", from.id)
 	end
 	if from.kind == "tailor" or from.kind == "shop" then
@@ -47,7 +47,9 @@ for _, from in Wardrobe.List do
 	end
 	for _, path in from.pieces do
 		local row = Rows.ById[path]
-		if not row or seen[path] then
+		if Wardrobe.COMING[path] then
+			print("to be sewn:", from.id, path)
+		elseif not row or seen[path] then
 			print("no such piece, or twice:", from.id, path)
 		elseif Wardrobe.free(path, row.slot, row.tier, row.set) then
 			print("free, and at", from.id, path)

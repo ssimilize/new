@@ -72,7 +72,11 @@ return function(t)
 			for _, from in Wardrobe.List do
 				for _, path in from.pieces do
 					local row = Rows.ById[path]
-					if not row then
+					if Wardrobe.COMING[path] then
+						if row then
+							table.insert(wrong, path .. " is there: take it out of COMING")
+						end
+					elseif not row then
 						table.insert(wrong, from.id .. " names what does not exist: " .. path)
 					elseif seen[path] then
 						table.insert(wrong, path .. " is at " .. seen[path] .. " and at " .. from.id)
@@ -83,7 +87,7 @@ return function(t)
 					end
 					seen[path] = from.id
 				end
-				if #Rows.From[from.id] == 0 then
+				if #Rows.From[from.id] == 0 and not Wardrobe.COMING[from.pieces[1]] then
 					table.insert(wrong, from.id .. " has nothing to give")
 				end
 			end

@@ -1,7 +1,7 @@
 --[[
 	Wild: where pieces come from in the open world. The table is content/Wardrobe; here is only who says that something happened.
 
-	Hears     Story.Heart (a piece of a land's patch), Hills.Over, Dreams.Began and Woke, Friends.Joined. The wonders of the
+	Hears     Story.Heart (a piece of a land's patch), Hills.Over, Dreams.Began and Woke, Friends.Joined, Clouds.Made and Thanked. The wonders of the
 	          week are not built yet: whoever builds them calls HeroStudio:Earn(player, "wonder/toon")
 	Buy       a tailor's piece: one stands in his land, it is one of those he shows, and the bag has the stuff; or one of the six
 	          the shop shows, for stars
@@ -99,6 +99,19 @@ return function(ctx: any, Server: any): any
 	on("Friends.Joined", function(player, what)
 		Wild.earn(player, "friend/" .. what.line)
 	end)
+	-- Every time, not only the first: whoever made a weather before its scarf was sewn gets it with the next one.
+	if ctx:HasSystem("Clouds") then
+		on("Clouds.Made", function(player, what)
+			Wild.earn(player, "sky/" .. what.coat)
+		end)
+		on("Clouds.Thanked", function(player, what)
+			for _, from in Wardrobe.List do
+				if from.kind == "sky" and from.n and what.n >= from.n then
+					Wild.earn(player, from.id)
+				end
+			end
+		end)
+	end
 	on("Dreams.Began", function(player, what)
 		dreams[player] = what.place
 	end)

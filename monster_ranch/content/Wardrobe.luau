@@ -8,6 +8,7 @@
 		Wardrobe.ById[id]                  "tailor/toon" "dream/neon" "hill/g_toon_2" "sewn/toon/hole1" "friend/budling" "wonder/toon" "shop"
 		Wardrobe.Sets[set]                 the source that has the clothes of a set: a tailor, a dream or the shop
 		Wardrobe.free(path, slot, tier, set?)   everybody has it from the start
+		Wardrobe.COMING[path]              has its place already, but lane wear has not sewn it yet: nobody is promised it
 		Wardrobe.FINALE[slot]              of a set: comes by itself when all the rest of it is there
 
 	kind      who gives it                                     when
@@ -17,6 +18,7 @@
 	"sewn"    a piece of a land's patch (content/Hearts)       when Story sews it: champions, mouse holes, the land's own game, silver
 	"friend"  a family (line)                                  its first friend teaches a face
 	"wonder"  the wonder of a land, once a week                seen: the next of its two
+	"sky"     a weather she made herself (design/wild/CLOUDS.md) "sky/<coat>": the first time; "sky/thanks10": so many thanks for it
 	"shop"    the shops of the folk                            STARS each; six at a time, tomorrow it begins elsewhere in the list
 
 	A new set is a word in TAILORS, DREAMS or at the shop; a new piece without a set is a word in one of the other tables. The spec names what
@@ -30,6 +32,7 @@ export type Source = {
 	place: string?,
 	line: string?,
 	key: string?,
+	n: number?, -- "sky": thanks
 	sets: { string }?,
 	pieces: { string },
 }
@@ -43,6 +46,7 @@ local Wardrobe = {
 	SHELF = 6, -- looks a shop shows at a time
 	EVERY = 3, -- floors of a dream from piece to piece
 	FINALE = { aura = true, entrance = true, awakening = true },
+	COMING = {} :: { [string]: boolean },
 	List = {} :: { Source },
 	ById = {} :: { [string]: Source },
 	Sets = {} :: { [string]: Source },
@@ -56,8 +60,8 @@ local TAILORS: { { any } } = {
 	{ "jelly", "wobble", "grandvoyage" },
 	{ "clay", "byhand", "surge" },
 	{ "plush", "readyornot", "stitches" },
-	{ "foil", "pilotzero" },
-	{ "painted", "lanternmoth" },
+	{ "foil", "dontletgo", "pilotzero" },
+	{ "painted", "nearlydone", "lanternmoth" },
 	{ "film", "shadowking" },
 	{ "fluff", "sixwings" },
 	{ "moon", "firstcheese", "moonwitch" },
@@ -284,6 +288,24 @@ local WONDERS: { [string]: { string } } = {
 	moon = { "entrance/saucer", "trail/ants" },
 }
 
+-- A great weather she has wrung out of a cloud (content/Coats): the first of each is a scarf of it. And what the thanks of others bring.
+local SKY =
+	{ "rainbow", "golden", "shadow", "aurora", "frost", "ember", "candy", "thunder", "comet", "prism" }
+local THANKS: { { any } } = {
+	{ 10, "cape/raincape" },
+	{ 30, "hand/thunderdrum" },
+	{ 100, "hat/weathercrown" },
+}
+-- To be sewn (lane wear). The spec says when one of them is there and has to leave this list.
+local COMING = {
+	["cape/raincape"] = true,
+	["hand/thunderdrum"] = true,
+	["hat/weathercrown"] = true,
+}
+for _, coat in SKY do
+	COMING["neck/" .. coat .. "scarf"] = true
+end
+
 local SHOP = {
 	"fabric/stars",
 	"marks/gem",
@@ -380,6 +402,12 @@ for _, land in Lands.List do
 	end
 	source({ id = "wonder/" .. land.id, kind = "wonder", land = land.id, pieces = WONDERS[land.id] })
 end
+for _, coat in SKY do
+	source({ id = "sky/" .. coat, kind = "sky", key = coat, pieces = { "neck/" .. coat .. "scarf" } })
+end
+for _, row in THANKS do
+	source({ id = "sky/thanks" .. row[1], kind = "sky", n = row[1], pieces = { row[2] } })
+end
 source({
 	id = "shop",
 	kind = "shop",
@@ -387,6 +415,6 @@ source({
 	pieces = SHOP,
 })
 
-Wardrobe.List, Wardrobe.ById, Wardrobe.Sets = List, ById, Sets
+Wardrobe.List, Wardrobe.ById, Wardrobe.Sets, Wardrobe.COMING = List, ById, Sets, COMING
 
 return Wardrobe

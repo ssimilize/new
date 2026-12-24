@@ -21,6 +21,7 @@ local ICONS = {
 	sewn = "heart",
 	friend = "friends",
 	wonder = "aurora",
+	sky = "aurora",
 	shop = "star",
 }
 -- What of a land's patch it hangs on (content/Hearts), by the first letters of the piece.
@@ -65,6 +66,8 @@ function Ways.how(row: any): any
 		return "Make a new friend"
 	elseif way.kind == "hill" then
 		return "Help a waking Hill"
+	elseif way.kind == "sky" then
+		return if from.n then { "%s thanks for your weather", tostring(from.n) } else "Wring out a cloud"
 	elseif way.kind == "dream" then
 		return if Worlds.ById[from.place] then Worlds.ById[from.place].name else "Dream worlds"
 	elseif way.kind == "sewn" then

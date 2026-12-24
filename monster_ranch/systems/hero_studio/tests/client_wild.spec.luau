@@ -57,6 +57,11 @@ return function(t)
 			end
 			expect(Hud:Find("tray")).toBeNil()
 			w.c.world:Run(function()
+				-- As on a monster: the tray must not mind that she does not stand.
+				local mine = w.c.kernel:Get("Hero"):Of()
+				mine.Standing = function()
+					return false
+				end
 				w.own.Moves:Toggle()
 			end)
 			w.c:Advance(0.6, FRAME)

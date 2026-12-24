@@ -3,11 +3,14 @@
 	dances, her poses, her awakening, a camera and the way into the studio. A tap shows it, everybody around sees it; the same one again, or walking
 	on, ends it. A tap on somebody else's hero says hello, or joins in when that one dances: dances may be borrowed for that.
 
-	In the open world the strip lies in the tray of systems/hud, 190 wide, and only while it is open.
+	In the open world the strip lies in the tray of systems/hud, 190 wide, and only while it is open. There she rides nearly always:
+	her arms, back and head do the dance, her legs go on riding. The tap on herself belongs to the wheel of feelings (systems/hero),
+	and its middle calls Toggle.
 
 		local moves = Moves.new(ctx)
 		moves:Start(wild)          once, when all systems are there
 		moves.Open                 Live: is the strip there?
+		moves:Toggle()             opens or closes it, on foot and on a monster
 		moves:Show(path)           "dance/paws", "pose/star", "awakening/..", or "none"
 ]]
 
@@ -334,8 +337,9 @@ function Moves:_step(dt: number)
 		end
 	end
 	if peek(self.Open) then
-		self.left -= if peek(self.Now) == "none" then dt else 0
-		if not mine or mine.Doing ~= "stand" and not mine:Shows() or self.left <= 0 then
+		self.left -= if self.wild or peek(self.Now) == "none" then dt else 0
+		local stays = mine and (self.wild or mine.Doing == "stand" or mine:Shows())
+		if not stays or self.left <= 0 then
 			self:_open(false)
 		end
 	end
@@ -346,8 +350,8 @@ function Moves:_step(dt: number)
 		end
 	end
 	for _, walker in heroes:All() do
-		if not self.touches[walker] then
-			local own = walker == mine
+		local own = walker == mine
+		if not self.touches[walker] and not (own and self.wild) then
 			self.touches[walker] = ctx.UI.Touch({
 				Name = if own then "Hero_me" else "Hero_other",
 				At = function()
@@ -359,7 +363,7 @@ function Moves:_step(dt: number)
 				Order = -1,
 				Far = 60,
 				On = function()
-					return walker:Standing()
+					return walker:Standing() or self.wild and walker:Riding()
 				end,
 				Do = function()
 					if own then
