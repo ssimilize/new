@@ -26,6 +26,7 @@ local Data = require(script.Parent.Data)
 local Net = require(script.Parent.Net)
 local Scheduler = require(script.Parent.Scheduler)
 local State = require(script.Parent.State)
+local Traffic = require(script.Parent.Traffic)
 
 local Kernel = {}
 Kernel.__index = Kernel
@@ -51,6 +52,7 @@ function Kernel.new(options)
 	self.Rng = Rng.new(adapters.Seed and adapters.Seed() or nil)
 	self.Scheduler = Scheduler.new(self.Clock)
 	self.Bus = Bus.new()
+	self.Traffic = Traffic.new(self.Clock)
 	self.Data = Data.new(self, adapters.DataStore, adapters)
 	self.State = State.new(self, adapters.Transport)
 	self.Net = Net.new(self, adapters.Transport)

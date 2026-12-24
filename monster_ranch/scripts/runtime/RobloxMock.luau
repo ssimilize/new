@@ -1685,6 +1685,10 @@ define("RemoteEvent", {
 	},
 })
 
+define("UnreliableRemoteEvent", {
+	events = { "OnClientEvent", "OnServerEvent" },
+})
+
 define("RemoteFunction", {
 	methods = {
 		InvokeServer = function(self, ...)

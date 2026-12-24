@@ -4,13 +4,15 @@
 
 		local ok, dataOrErr = net:Request("Shop.BuyEgg", { egg = "meadow", amount = 1 })
 		net:On("Eggs.Hatched", function(payload) ... end)
+		net:On("Wild.Herd", function(data, at) ... end)       a stream: a buffer, and the server time it was sent at
 
 	Requests yield. Patches attached to a response are applied to the Store before the
 	request returns, so UI reading the Store right after sees the new values. When an answer gets lost its patches are lost
 	with it: the client then asks "Kernel.Again", as often as it takes, and has the values of now (core/server/State).
 
 	Events that come while the systems are still starting wait until net:Open(): the start runs over several frames, and
-	nobody may miss what was said meanwhile.
+	nobody may miss what was said meanwhile. Streams do not wait: they are old news by then. A packet that is older than the last
+	one of its event is dropped; the pieces of one long buffer carry the same time and all count.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,6 +30,7 @@ function NetClient.new(store)
 		_handlers = {},
 		_pending = {}, -- actions currently in flight (debounce)
 		_held = {} :: any, -- { { name, payload } } until Open
+		_streamed = {}, -- [event] = the time of its newest packet
 		_since = nil :: number?, -- when the oldest call began whose answer never came
 		_asking = false,
 	}, NetClient)
@@ -37,6 +40,11 @@ function NetClient.new(store)
 			table.insert(self._held, { name, payload })
 		else
 			self:_tell(name, payload)
+		end
+	end)
+	folder:WaitForChild("Stream").OnClientEvent:Connect(function(name, packet)
+		if not self._held then
+			self:_stream(name, packet)
 		end
 	end)
 	folder:WaitForChild("State").OnClientEvent:Connect(function(message)
@@ -49,10 +57,26 @@ function NetClient.new(store)
 	return self
 end
 
-function NetClient:_tell(name: string, payload: any)
+function NetClient:_tell(name: string, payload: any, at: number?)
 	for _, fn in table.clone(self._handlers[name] or {}) do
-		task.spawn(fn, payload)
+		task.spawn(fn, payload, at)
 	end
+end
+
+local ROUND = 4294967296 -- the time in a packet counts milliseconds up to here and begins again (49 days)
+
+function NetClient:_stream(name: string, packet: buffer)
+	local now = workspace:GetServerTimeNow()
+	local age = (math.floor(now * 1000) - buffer.readu32(packet, 0)) % ROUND
+	local at = now - (if age > ROUND / 2 then age - ROUND else age) / 1000
+	local last = self._streamed[name]
+	if last and at < last - 0.0015 then -- a little less than the clocks of two packets of one moment can differ by rounding
+		return
+	end
+	self._streamed[name] = if last then math.max(at, last) else at
+	local data = buffer.create(buffer.len(packet) - 4)
+	buffer.copy(data, 0, packet, 4)
+	self:_tell(name, data, at)
 end
 
 -- Everybody listens now.

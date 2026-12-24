@@ -9,6 +9,10 @@
 	them before the request resolves (a RemoteFunction response and a RemoteEvent are not
 	ordered relative to each other).
 
+	Stream is for what is told many times a second and is old news at once (herds, riders): a buffer over an unreliable remote.
+	The first four bytes say when it was sent (milliseconds, u32), so that the client can drop what comes too late and knows the
+	moment it shows. One packet holds Net.Body bytes; a longer buffer goes out as several, cut between rows.
+
 	One action belongs to the kernel itself: "Kernel.Again" with the seconds since the client began a call whose answer
 	never came. Its answer carries the patches that got lost with others (State:Again).
 ]]
@@ -21,6 +25,7 @@ Net.__index = Net
 
 Net.GenericError = "Something went wrong. Please try again."
 Net.Again = "Kernel.Again"
+Net.Body = 896 -- of the 1,000 bytes the engine lets an unreliable call have: 112 rows of 8
 
 function Net.new(kernel, transport)
 	local self = setmetatable({
@@ -47,6 +52,7 @@ end
 
 local function respond(self, player, response)
 	response.patches = self._kernel.State:AnswerPatches(player)
+	self._kernel.Traffic:Patches(response.patches)
 	return response
 end
 
@@ -90,6 +96,7 @@ function Net:Invoke(player: any, action: any, payload: any)
 		return debug.traceback(tostring(err), 2)
 	end, player, payload)
 	if ok then
+		kernel.Traffic:Count("answer", action, result)
 		return respond(self, player, { ok = true, data = result })
 	end
 	if Failure.is(result) then
@@ -100,12 +107,43 @@ function Net:Invoke(player: any, action: any, payload: any)
 end
 
 function Net:Fire(player: any, event: string, payload: any)
+	self._kernel.Traffic:Count("event", event, payload)
 	self._transport:Fire(player, event, payload)
+end
+
+-- row: how many bytes belong together (default: the whole buffer, which then must fit into one packet).
+function Net:Stream(player: any, event: string, data: buffer, row: number?)
+	local kernel = self._kernel
+	if not kernel:IsReady(player) then
+		return
+	end
+	local length = buffer.len(data)
+	local most = Net.Body
+	if row then
+		most -= most % row
+		assert(
+			row >= 1 and most > 0 and length % row == 0,
+			"[Net] " .. event .. ": the buffer must be whole rows"
+		)
+	else
+		assert(length <= most, "[Net] " .. event .. ": too long for one packet, say how long a row is")
+	end
+	local sent = math.floor(kernel.Clock.Unix() * 1000) % 4294967296
+	local from = 0
+	repeat
+		local size = math.min(length - from, most)
+		local packet = buffer.create(4 + size)
+		buffer.writeu32(packet, 0, sent)
+		buffer.copy(packet, 4, data, from, size)
+		kernel.Traffic:Count("stream", event, packet)
+		self._transport:Stream(player, event, packet)
+		from += size
+	until from >= length
 end
 
 function Net:FireAll(event: string, payload: any)
 	for _, player in self._kernel:ReadyPlayers() do
-		self._transport:Fire(player, event, payload)
+		self:Fire(player, event, payload)
 	end
 end
 

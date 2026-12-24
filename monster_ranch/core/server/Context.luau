@@ -56,6 +56,13 @@ function Context.new(kernel, entry)
 				kernel.Net:FireAll(full, payload)
 			end
 		end,
+		-- A declared event as a buffer that may get lost, many times a second. row: bytes that belong together (Net)
+		Stream = function(_, player, event: string, data: buffer, row: number?)
+			local full = contracts:Name("Events", name, event, true)
+			if full then
+				kernel.Net:Stream(player, full, data, row)
+			end
+		end,
 	}
 	self.Bus = {
 		Publish = function(_, topic: string, player, detail)

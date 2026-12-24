@@ -197,6 +197,7 @@ function State:FlushAll()
 			self._pending[player] = set
 			local patches = self:TakePatches(player)
 			if #patches > 0 then
+				self._kernel.Traffic:Patches(patches)
 				self._transport:SendState(player, { kind = "patch", patches = patches })
 			end
 		end

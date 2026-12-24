@@ -36,6 +36,7 @@ local function makeTransport()
 	local request = remote("RemoteFunction", "Request")
 	local event = remote("RemoteEvent", "Event")
 	local state = remote("RemoteEvent", "State")
+	local stream = remote("UnreliableRemoteEvent", "Stream")
 
 	return {
 		OnRequest = function(_, fn)
@@ -45,6 +46,9 @@ local function makeTransport()
 		end,
 		Fire = function(_, player, name, payload)
 			event:FireClient(player, name, payload)
+		end,
+		Stream = function(_, player, name, packet)
+			stream:FireClient(player, name, packet)
 		end,
 		SendState = function(_, player, message)
 			state:FireClient(player, message)

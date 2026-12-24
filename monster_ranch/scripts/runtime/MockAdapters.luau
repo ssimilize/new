@@ -66,7 +66,16 @@ function MockAdapters.new(options: { startTime: number?, network: any? }?)
 	local precise = 0
 
 	local a = {}
-	a.log = { kicks = {}, events = {}, states = {}, folded = {}, analytics = {}, published = {}, ads = {} }
+	a.log = {
+		kicks = {},
+		events = {},
+		states = {},
+		streams = {},
+		folded = {},
+		analytics = {},
+		published = {},
+		ads = {},
+	}
 	jobCounter += 1
 	a.JobId = "test-job-" .. tostring(jobCounter)
 	a.PlaceId = 0
@@ -206,6 +215,19 @@ function MockAdapters.new(options: { startTime: number?, network: any? }?)
 			local client = a.clients[player]
 			if client then
 				client("event", name, deepCopy(payload))
+			end
+		end,
+		-- Streams are not logged, only the last packet of each: adapters.log.streams[player][name] = { count, packet }
+		Stream = function(_, player, name, packet)
+			local of = a.log.streams[player] or {}
+			a.log.streams[player] = of
+			local row = of[name] or { count = 0 }
+			of[name] = row
+			row.count += 1
+			row.packet = packet
+			local client = a.clients[player]
+			if client then
+				client("stream", name, packet)
 			end
 		end,
 		SendState = function(_, player, message)

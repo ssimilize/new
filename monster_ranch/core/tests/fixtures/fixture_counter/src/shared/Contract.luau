@@ -6,7 +6,7 @@ return function(T, _Content)
 			Refuse = { args = T.none, rate = 5 },
 			Crash = { args = T.none, rate = 5 },
 		},
-		Events = { "Added" },
+		Events = { "Added", "Moved" },
 		Topics = { "Added" },
 		Cues = { "Added" },
 		State = { profile = true, session = true },

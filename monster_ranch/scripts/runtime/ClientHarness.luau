@@ -170,6 +170,7 @@ end
 	                              -- seconds for the way there and back, and the share of calls that get lost: half
 	                              -- of those never arrive, half are done but their answer is lost (default none).
 	                              -- `order`: what gets lost of the next calls, one after the other; then `loss` again
+	                              -- streams = { "fine" | "late" | "lost" }: what happens to the next packets of Net:Stream
 	                              -- c.network can be changed while the test runs
 	}
 ]]
@@ -263,8 +264,8 @@ function ClientHarness.new(testKernel, player, options)
 	local request = self.Instance.new("RemoteFunction")
 	request.Name = "Request"
 	request.Parent = remotes
-	for _, name in { "Event", "State" } do
-		local remote = self.Instance.new("RemoteEvent")
+	for _, name in { "Event", "State", "Stream" } do
+		local remote = self.Instance.new(if name == "Stream" then "UnreliableRemoteEvent" else "RemoteEvent")
 		remote.Name = name
 		RobloxMock.records[remote].queueEvents = { OnClientEvent = true }
 		remote.Parent = remotes
@@ -318,7 +319,20 @@ function ClientHarness.new(testKernel, player, options)
 	-- Server → client delivery (async, in order), including anything sent before we attached.
 	local function deliver(kind: string, a, b)
 		local remote = remotes:FindFirstChild(if kind == "state" then "State" else "Event")
-		if kind == "state" then
+		if kind == "stream" then
+			local order = self.network.streams and table.remove(self.network.streams, 1)
+			if buffer.len(b) + #a > 990 then
+				table.insert(
+					issues,
+					"stream(" .. a .. "): " .. buffer.len(b) .. " bytes, the engine drops it"
+				)
+			end
+			if order ~= "lost" then
+				world.sched:delay(if order == "late" then 0.25 else 0, function()
+					RobloxMock.fire(remotes.Stream, "OnClientEvent", a, b)
+				end)
+			end
+		elseif kind == "state" then
 			local message = remoteCopy(a, "state", issues)
 			world.sched:defer(function()
 				RobloxMock.fire(remote, "OnClientEvent", message)
