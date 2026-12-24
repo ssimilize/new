@@ -254,19 +254,22 @@ return function(t)
 
 			-- As a hill one is its mother. She goes to the herd, not faster than small feet.
 			at[p].size = 3
-			for _ = 1, 400 do
+			-- At the true beat of the server: in a long step it ticks only once, and small feet would hardly move.
+			local beat = 1 / (Config.RATE * Config.PARTS)
+			for _ = 1, 120 / beat do
 				local dx, dz = mother.x - at[p].x, mother.z - at[p].z
 				local d = math.sqrt(dx * dx + dz * dz)
 				if d > 4 then
-					at[p].x += dx / d * 4
-					at[p].z += dz / d * 4
+					at[p].x += dx / d * 8 * beat
+					at[p].z += dz / d * 8 * beat
 				end
-				h:Advance(0.4)
+				h:Advance(beat)
 				if #Friends:List(p) > 1 then
 					break
 				end
 			end
 			local got = Friends:Get(p, "m2")
+			expect(got ~= nil).toBe(true)
 			expect({ got.line, got.way, got.stuff, got.start }).toEqual({ one.line, "lostBaby", "ink", 0 })
 			expect(Friends:Knows(p, one.line)).toBe(true)
 			expect(Wild:Get(one.key)).toBe(nil)
@@ -321,6 +324,7 @@ return function(t)
 			at[p].z = 40
 			h:Advance(3)
 			local got = Friends:Get(p, "m2")
+			expect(got ~= nil).toBe(true)
 			expect({ got.line, got.way, got.start }).toEqual({ "twinklet", "puddle", 1 })
 			h:Reject(p, "Wild.Bowl", { lights = 1 }) -- it is still warm
 		end)

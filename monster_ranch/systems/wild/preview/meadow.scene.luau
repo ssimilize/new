@@ -61,6 +61,12 @@ return function(s)
 			tile.Parent = s.workspace
 		end
 	end
+	-- At the true beat of the server (a third of the herds every thirtieth of a second): a long step would let it tick once a second only, and the herds fall silent.
+	local function go(seconds)
+		for _ = 1, math.round(seconds * 30) do
+			s:Step(1 / 30)
+		end
+	end
 	local function look(from, to, fov)
 		s:Camera(CFrame.lookAt(from, to), fov or 62)
 	end
@@ -83,20 +89,20 @@ return function(s)
 		)
 	end
 	look(eye + Vector3.new(0, 12, 14), eye + Vector3.new(0, 2, -40))
-	s:Step(5)
+	go(5)
 	report()
 	for i = 1, 6 do
-		s:Step(0.35)
+		go(0.4)
 		s:Shot("a" .. i)
 	end
-	s:Step(14)
+	go(14)
 	look(eye + Vector3.new(-26, 7, -10), eye + Vector3.new(-50, 2, -56))
-	s:Step(0.5)
+	go(0.5)
 	s:Shot("left")
 	look(eye + Vector3.new(18, 7, -20), eye + Vector3.new(40, 2, -70))
-	s:Step(0.5)
+	go(0.5)
 	s:Shot("right")
-	s:Step(10)
+	go(10)
 	s:Shot("later")
 	report()
 end

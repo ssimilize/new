@@ -3,6 +3,13 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Config = t.Shared("Wild", "Config")
 
+	-- At the true beat of the server (a third of the herds every thirtieth of a second): the harness lets it tick once a second only in a long step, and the herds fall silent.
+	local function go(c, seconds)
+		for _ = 1, seconds * 30 do
+			c:Advance(1 / 30, 1 / 30)
+		end
+	end
+
 	local function world()
 		local at = {}
 		local h = t.TestKernel.new({
@@ -48,7 +55,7 @@ return function(t)
 	describe("Wild on the screen", function()
 		it("shows everybody who is near, where they are", function()
 			local _, _, Wild, c, stand = world()
-			c:Advance(4)
+			go(c, 4)
 			expect(c:Problems()).toEqual({})
 			local mine = c.kernel:Get("Wild")
 			local near = Wild:Near(335, 330, Config.SEEN[1] - 15)
@@ -62,14 +69,14 @@ return function(t)
 			expect(mine:Stats().all >= #near).toBe(true)
 			-- Far away nobody of them is left, neither as a row nor as a body.
 			stand(-600, -600)
-			c:Advance(5)
+			go(c, 5)
 			expect(mine:Row(near[1].key)).toBe(nil)
 			expect(c:Problems()).toEqual({})
 		end)
 
 		it("moves without a jump, also when packets are lost or late", function()
 			local h, _, Wild, c = world()
-			c:Advance(3)
+			go(c, 3)
 			local mine = c.kernel:Get("Wild")
 			local key = Wild:Near(335, 330, 100)[1].key
 			local from = Wild:Get(key)
@@ -101,10 +108,10 @@ return function(t)
 					table.insert(told, "rested " .. who.key)
 				end)
 			end)
-			c:Advance(3)
+			go(c, 3)
 			local one = Wild:Near(335, 330, 60)[1]
 			Wild:Tell(one.key, "bow", 3, 337, 326)
-			c:Advance(18)
+			go(c, 18)
 			expect(table.find(told, "bowed " .. one.key) ~= nil).toBe(true)
 			expect(table.find(told, "rested " .. one.key) ~= nil).toBe(true)
 			expect(c:Problems()).toEqual({})
