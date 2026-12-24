@@ -57,7 +57,7 @@ By herself she hears `Big.Sized` (pull, pour, feed) and `Big.Refused` (no): nobo
 ## On a monster
 
 Lane `body` says where: `walker:Carry({ place, pose = "sit" | "stand", size })` every frame, no more. `src/client/Saddle` reads off the monster
-under her how it goes (speed, bend, jump, climbing, gliding on foil, clay squeezed flat, faster than it can run: on its own paint) and puts
+under her how it goes (speed, bend, jump, climbing, gliding on foil, clay squeezed flat, how deep it swims, faster than it can run: on its own paint) and puts
 `ride = { critter, size, speed, full, turn, vy, air, climbs, glides, flat, swim }` into that carry; whoever gives a `ride` of their own is believed. The hero steps before `Mount` does: a monster is drawn where it was put
 a frame ago, and that is the back she sits on (`tests/client_ride` measures it at a gallop). How she is there
 is `core/client/Hero/Ride`: she lies on a kitten, rides a horse, stands on a house and at the bow of a hill; she has weight, looks into the bend,

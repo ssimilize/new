@@ -110,6 +110,19 @@ return function(t)
 				w.push(0, 0)
 				w.go(1)
 				expect(w.hero.Bond.now.speed).toBeLessThan(3)
+				-- Up to its middle in water it swims, and her feet come up; when the water has gone she sits as before.
+				local Land = w.c.kernel:Get("Land")
+				local wet = w.Mount:Body().place.Position.Y + 0.6 * w.Mount:Body().height
+				local was = Land.Water
+				function Land.Water()
+					return wet
+				end
+				w.go(1.5)
+				expect(w.hero.Bond.now.swim > 0.9).toBe(true)
+				expect(w.hero.Bond:_name(w.hero.Bond.now, 0, FRAME)).toBe("rideswim")
+				Land.Water = was
+				w.go(1.5)
+				expect(w.hero.Bond.now.swim).toBe(0)
 				-- Flat in a gap she lies on its neck; on her own paint, faster than anybody runs, she takes her hands off.
 				local bond = w.hero.Bond
 				expect(bond:_name({ size = 1, flat = true, turn = 0, vy = 0 }, 0, FRAME)).toBe("rideduck")

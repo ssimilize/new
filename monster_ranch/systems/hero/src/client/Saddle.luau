@@ -21,6 +21,9 @@ local LOST = 240 -- studs a second more than she can run: she was put somewhere 
 local FALLS = 7 -- studs a second up or down, for a horse: from there on it is no step and no slope
 local SINKS = { 3, 26 } -- slower than one falls: on foil
 local FLAT = 0.68 -- of its height
+local FLOAT = 0.55 -- of its height a monster that swims is under water (Mount: Config.FLOAT)
+local UNDER = 1.6 -- times that: whoever is deeper does not swim, but stands in a room under the sea
+local DIPS = 0.2 -- seconds: so often the water is asked for
 local WALL = 0.6 -- the nose so high: up a wall
 
 function Saddle.new(ctx: any): any
@@ -103,6 +106,15 @@ function Saddle:Step(player: any, walker: any, dt: number)
 	ride.size, ride.speed, ride.full = size, now.speed, rule.speed
 	ride.turn, ride.vy, ride.air = now.turn, now.vy, air
 	ride.climbs, ride.glides = climbs, now.sinks > 0.35
+	-- In the water: 1 = it swims. Whoever flies over it, or stands on a bridge, is dry.
+	now.dips = (now.dips or 0) - dt
+	if now.dips <= 0 then
+		now.dips = DIPS
+		local Land = self.ctx:Get("Land")
+		now.water = if Land and Land.Water then Land:Water(at.X, at.Z) else nil
+	end
+	local deep = if now.water and not air then (now.water - at.Y) / (FLOAT * max(critter.height, 0.1)) else 0
+	ride.swim = if deep > UNDER then 0 else math.clamp(deep, 0, 1)
 	-- Clay in a gap is held down; a landing is over sooner.
 	local scale = critter.body and critter.body.scale
 	now.low = if scale and scale.Y < FLAT then (now.low or 0) + dt else 0
