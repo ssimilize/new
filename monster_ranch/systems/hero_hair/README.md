@@ -149,26 +149,26 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hair/encore` | Encore Tail | encore | 3 | 8936 | 1428 | passed; small mends since |
 | `hat/onair` | On Air Headset | encore | 2 | 2416 | 220 | passed |
 | `ears/lanternfox` | Lantern Fox Ears | foxlantern | 2 | 992 | 192 | passed |
-| `hair/festival` | Festival Silk | foxlantern | 2 | 6780 | 1762 | passed; small mends since |
+| `hair/festival` | Festival Silk | foxlantern | 2 | 6876 | 1774 | passed; small mends since |
 | `hair/wildfire` | Wildfire Mane | dragonlord | 3 | 9272 | 2460 | passed; small mends since |
 | `horns/crownhorn` | Ringed Dragon Horns | dragonlord | 3 | 2296 | 468 | passed |
-| `hair/sunwave` | Sunlit Waves | sixwings | 2 | 8464 | 2382 | passed |
+| `hair/sunwave` | Sunlit Waves | sixwings | 2 | 8500 | 2380 | passed |
 | `halo/twinhalo` | Halo and Star Ring | sixwings | 4 | 1495 | 456 | passed |
 | `hair/pilotmop` | Helmet Hair | cometunit | 1 | 7606 | 1862 | passed |
 | `hat/cometcap` | Comet Helmet | cometunit | 3 | 2974 | 912 | passed |
 | `hair/peachfluff` | Just Woke Up | streamcat | 2 | 9374 | 2252 | passed |
 | `hat/purrphones` | Purr Phones | streamcat | 3 | 2620 | 854 | passed |
-| `hair/bedhead` | Never Combed | tinyterror | 1 | 7296 | 1862 | passed |
+| `hair/bedhead` | Never Combed | tinyterror | 1 | 7684 | 1974 | passed |
 | `hat/terrorhood` | Sleepy Monster Hood | tinyterror | 3 | 3564 | 1112 | sent back, mended, waits for the lead |
 | `hair/moonlow` | Midnight Knot | lanternmoth | 2 | 9414 | 2192 | passed |
-| `hair/moonveil` | Moonlit Veil | moonwitch | 2 | 8962 | 2394 | sent back, mended, waits for the lead |
+| `hair/moonveil` | Moonlit Veil | moonwitch | 2 | 9104 | 2404 | sent back, mended, waits for the lead |
 | `hat/moonhat` | Crescent Hat | moonwitch | 3 | 3234 | 661 | sent back, mended, waits for the lead |
 | `hat/tricorne` | Captain's Three Corners | crosswind | 3 | 3564 | 496 | built, waits for the lead |
 | `hat/icetiara` | Tiara of Cut Ice | gemqueen | 4 | 1200 | 335 | built, waits for the lead |
 | `hat/eggcap` | Still in the Shell | hatched | 2 | 2042 | 728 | built, waits for the lead |
 | `hat/drumcap` | Tin Drummer's Cap | windup | 2 | 1696 | 456 | built, waits for the lead |
 | `hat/toasterhood` | Pop-Up Toaster Hood | toasted | 3 | 3144 | 536 | built, waits for the lead |
-| `hat/bubblehelm` | Moon Cat Helmet | firstcheese | 4 | 2548 | 697 | built, waits for the lead |
+| `hat/bubblehelm` | Moon Cat Helmet | firstcheese | 4 | 2722 | 697 | built, waits for the lead |
 | `hat/ceilinglight` | Ceiling Light Cap | yellowrooms | 3 | 367 | 236 | built, waits for the lead |
 | `mask/cometmask` | Hero Mask | comet | 2 | 772 | 192 | built, waits for the lead |
 | `hat/laurelcrown` | Golden Laurel | laurel | 3 | 2598 | 974 | built, waits for the lead |
@@ -187,10 +187,10 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `glasses/neonvisor` | Night Drive Visor | - | 4 | 906 | 284 | built, waits for the lead |
 | `hair/beadbraids` | Beaded Braids | - | 2 | 8606 | 1938 | passed as a design |
 | `hair/blazehair` | Campfire Crown | - | 4 | 8260 | 1866 | passed as a design |
-| `hair/bobbraid` | Braided Bob | - | 1 | 7214 | 1116 | passed as a design |
+| `hair/bobbraid` | Braided Bob | - | 1 | 7256 | 1134 | passed as a design |
 | `hair/cloudcrown` | Cloud Crown | - | 2 | 7954 | 2154 | passed as a design |
 | `hair/cloudhair` | Cumulus | - | 3 | 7436 | 1082 | passed as a design |
-| `hair/duskfall` | Falling Dusk | - | 3 | 9478 | 2544 | passed as a design |
+| `hair/duskfall` | Falling Dusk | - | 3 | 9514 | 2562 | passed as a design |
 | `hair/fluffcat` | Whipped Cream Cat | - | 3 | 9802 | 2626 | passed as a design |
 | `hair/goldlocs` | Golden Locs | - | 2 | 8224 | 2790 | passed as a design |
 | `hair/highpony` | Sky Ponytail | - | 1 | 6662 | 648 | passed as a design |
@@ -198,15 +198,15 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hair/ringlets` | Ginger Snails | - | 2 | 8192 | 898 | passed as a design |
 | `hair/sideshave` | Lightning Shave | - | 2 | 8098 | 2026 | passed as a design |
 | `hair/springtop` | Springy Coils | - | 2 | 9806 | 965 | passed as a design |
-| `hair/starfallhair` | Night Sky | - | 4 | 9524 | 2270 | passed as a design |
+| `hair/starfallhair` | Night Sky | - | 4 | 9574 | 2272 | passed as a design |
 | `hair/stormhair` | Living Lightning | - | 4 | 8364 | 1968 | passed as a design |
-| `hair/straightcut` | Ink Straight Cut | - | 1 | 4926 | 1188 | passed as a design |
+| `hair/straightcut` | Ink Straight Cut | - | 1 | 4968 | 1206 | passed as a design |
 | `hair/twinbuns` | Candy Buns | - | 1 | 7838 | 934 | passed as a design |
 | `hair/twobraids` | Shoulder Braids | - | 1 | 8510 | 1398 | passed as a design |
-| `hair/twopuffs` | Two Puffs | - | 2 | 7562 | 1424 | passed as a design |
-| `hair/wavehair` | Breaking Wave | - | 4 | 9110 | 1534 | passed as a design |
+| `hair/twopuffs` | Two Puffs | - | 2 | 7630 | 1432 | passed as a design |
+| `hair/wavehair` | Breaking Wave | - | 4 | 9400 | 1582 | passed as a design |
 | `hair/wolfcut` | Silver Wolf Cut | - | 2 | 9724 | 2650 | passed as a design |
-| `hair/bluestreak` | Streak of Light | comet | 3 | 8868 | 2580 | built |
+| `hair/bluestreak` | Streak of Light | comet | 3 | 8892 | 2580 | built |
 | `hair/chickfluff` | Chick Fluff | hatched | 2 | 9056 | 2500 | built |
 | `hair/cratermop` | Crater Mop | firstcheese | 1 | 8558 | 2108 | built |
 | `hair/hallpigtails` | Hallway Pigtails | yellowrooms | 1 | 6322 | 1106 | built |
