@@ -195,6 +195,8 @@ return {
 		["Lopsided"] = "De lado",
 		["Dip First"] = "Primero se moja",
 		["Thumb Hole"] = "El hueco del pulgar",
+		["Runs in Circles"] = "Corre en círculos",
+		["Permanent Wave"] = "Ondas permanentes",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -390,5 +392,7 @@ return {
 		["Lopsided"] = "De lado",
 		["Dip First"] = "Molhe primeiro",
 		["Thumb Hole"] = "O furo do polegar",
+		["Runs in Circles"] = "Corre em círculos",
+		["Permanent Wave"] = "Ondas permanentes",
 	},
 }

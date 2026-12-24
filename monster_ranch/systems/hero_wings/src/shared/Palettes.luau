@@ -612,4 +612,21 @@ return {
 			brow = 0x6E3B1C,
 		},
 	},
+	taketwo = {
+		colours = {
+			skin = 0xE4DFDA,
+			hair = 0x26262E,
+			tip = 0xC9C9D4,
+			main = 0x1B1B21,
+			second = 0xF1EFE9,
+			accent = 0x9A9AA4,
+			metal = 0xD2D2DA,
+			glow = 0xFFE9B0,
+		},
+		face = {
+			eye = 0x5C5C68,
+			eye2 = 0xFFE9B0,
+			brow = 0x1B1B21,
+		},
+	},
 }

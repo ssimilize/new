@@ -7,13 +7,13 @@
 local Systems = game:GetService("ReplicatedStorage").Systems
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
-local Braid = require(Build.Braid)
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Slick = require(Build.Slick)
 local Tone = require(Build.Tone)
 local Tube = require(Build.Tube)
 local Stone = require(Systems.HeroWear.Build.Stone)
+local Sweep = require(Systems.HeroWings.Build.Sweep)
 
 local OWN = 0x5A2F24 -- the hair it was drawn in
 
@@ -95,6 +95,71 @@ local function twist(w: any, shape: any, step: number, groove: number)
 	}
 end
 
+-- A braid as thick as her arm in one piece: it swells at every lobe, right and left in turn, and the strands are painted on it. (Lobes
+-- one by one were a heap of stones at this size, or twice as dear.)
+local LOBES = 4.5
+local function plait(w: any, hair: any, path: { Vector3 }, out: Vector3, lit: any): any
+	local c, mix = w.colours, w.Colour.mix
+	-- In which lobe a place lies (0 at its upper edge, 1 at the lower one), how far from the middle.
+	local function lobe(t: number, q: number): (number, number)
+		local n = t * LOBES
+		local across = q - 0.2 * math.sin(n * 2 * math.pi)
+		local v = n + 0.62 * math.abs(across) + (if across > 0 then 0 else 0.5)
+		return v - math.floor(v), across
+	end
+	local shape = Sweep.make({
+		path = path,
+		wide = { 0.2, 0.28, 0.29, 0.28, 0.26, 0.2 },
+		deep = { 0.17, 0.23, 0.24, 0.23, 0.22, 0.18 },
+		out = out,
+		sides = if w.far then 5 else 9,
+		rings = if w.far then 7 else 19,
+		ends = { 0, 0 },
+		place = true,
+		colour = c.hair,
+		wave = function(t, degrees)
+			if w.far then
+				return 1
+			end
+			local v = lobe(t, math.cos(math.rad(degrees)))
+			return 0.86 + 0.26 * math.sin(math.pi * v) ^ 0.8
+		end,
+	})
+	local function pale(t: number, before: any): any
+		local u = math.clamp((t - 0.6) / 0.3, 0, 1)
+		return mix(before, c.tip, u * u * (3 - 2 * u))
+	end
+	w.Cut.split(shape, function()
+		return 1
+	end, function(_, _, _, _, _, _, before, t)
+		return pale(t, before)
+	end)
+	if w.far then
+		return shape
+	end
+	local high = 1.9 / LOBES -- studs from lobe to lobe
+	-- Every lobe dives into the shade of the one above it, and catches the light on its shoulder.
+	w.Cut.split(shape, function(_, _, _, _, _, _, t, q)
+		local v, across = lobe(t, q)
+		return (math.max(0.24 + 0.16 * math.abs(across) - v, v - 0.93) * high)
+	end, function(_, _, _, _, _, _, before)
+		return if type(hair.shadeOf) == "function" then hair.shadeOf(before) else hair.shadeOf
+	end)
+	w.Cut.split(shape, function(_, _, _, _, _, _, t, q)
+		local v, across = lobe(t, q)
+		return (0.07 - math.abs(v - 0.56) - 0.1 * math.abs(math.abs(across) - 0.5)) * high
+	end, function(_, _, _, _, _, _, before, t)
+		return pale(t * 0.9, mix(before, lit, 0.75))
+	end)
+	-- Two fine strands in each, and the line between two lobes.
+	w.Cut.split(shape, function(_, _, _, _, _, _, t, q)
+		local v, across = lobe(t, q)
+		local long = math.clamp(1 - math.abs(math.abs(across) - 0.45) / 0.5, 0, 1)
+		return math.max(0.016 - math.min(v, 1 - v) * high, 0.009 * long - math.abs(v - 0.78) * high - 0.001)
+	end, hair.line)
+	return shape
+end
+
 return {
 	id = "heavythoughts",
 	slot = "hair",
@@ -113,8 +178,8 @@ return {
 			knots = { { 115, 4 }, { 245, 4 } },
 			both = true,
 			lit = lit,
-			step = 13,
-			back = 15,
+			step = 10,
+			back = 13,
 			rows = 6,
 			from = {
 				{ 74, 10 },
@@ -141,40 +206,24 @@ return {
 				head + V(X * s, END, Z),
 			}
 			local chain = hang(w, s)
-			w:Put(
-				Braid.make(w, {
-					path = spine,
-					wide = { 0.4, 0.56, 0.56, 0.54, 0.5, 0.42 },
-					links = 5,
-					colour = function(t)
-						local u = math.clamp((t - 0.6) / 0.3, 0, 1)
-						return mix(c.hair, c.tip, u * u * (3 - 2 * u))
-					end,
-					shade = hair.shadeOf,
-					lit = lit,
-					out = V(0.25 * s, 0, 1),
-					rings = 3,
-				}),
-				{
-					name = "braid",
-					bind = chain,
-					home = "neck",
-					finish = hair.finish,
-					line = 0.028,
-					tones = false,
-					far = true,
-				}
-			)
+			w:Put(plait(w, hair, spine, V(0.25 * s, 0, 1), lit), {
+				name = "braid",
+				bind = chain,
+				home = "neck",
+				finish = hair.finish,
+				line = 0.028,
+				tones = false,
+				far = true,
+			})
 			-- The ring stands upright, its hole looks behind her.
 			local at = CFrame.new(head + V(X * s, RING, Z))
 				* CFrame.Angles(0, math.rad(9 * s), 0)
 				* CFrame.Angles(math.rad(90), 0, 0)
 			local ring, drawn = Stone.ring(w, at, {
 				r = 0.46,
-				count = 7,
 				high = 0.27,
 				thick = 0.2,
-				chips = { { 2, 1, 0.045 }, { 7, 1, 0.05 }, { 11, 1, 0.04 } },
+				chips = { { 2, 1, 0.045 }, { 7, 1, 0.05 }, { 12, 1, 0.04 } },
 				cracks = { 62, -118 },
 				tally = 20,
 			})

@@ -180,6 +180,11 @@
    "colours": { "skin": "7E4C34", "hair": "A8602F", "tip": "FF5F52", "main": "2B50D6", "second": "FFBE1A", "accent": "FF5F52", "metal": "C2CDD8", "glow": "FBEFD6" },
    "face": { "eye": "1FA37A", "eye2": "D8FF9A", "brow": "6E3B1C" },
    "what": "land Painted Forest, wet paint: second = sunflower (shoulders, poured on), accent = coral (middle of the coat), main = ultramarine (hem, drips), glow = linen that nobody has painted yet (trousers, canvas), metal = tin (paint tins, band of the brush, tube); hair = bristles, tip = the paint they are dipped in"
+  },
+  "taketwo": {
+   "colours": { "skin": "E4DFDA", "hair": "26262E", "tip": "C9C9D4", "main": "1B1B21", "second": "F1EFE9", "accent": "9A9AA4", "metal": "D2D2DA", "glow": "FFE9B0" },
+   "face": { "eye": "5C5C68", "eye2": "FFE9B0", "brow": "1B1B21" },
+   "what": "land Film City, black and white: main = black satin and the strips, second = white of the screen and the shirt, accent = silver grey between the two, metal = reels, buttons, projector, glow = the warm lamp, the only colour; hair = black waves, tip = silver on their crests"
   }
  }
 }

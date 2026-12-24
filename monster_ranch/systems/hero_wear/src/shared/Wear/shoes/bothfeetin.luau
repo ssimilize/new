@@ -193,16 +193,9 @@ return {
 				}
 			)
 		end
-		w:Cover(
-			Field.pair(
-				Field.column(
-					{
-						{ -0.1, R - 0.06, R - 0.06, R - 0.06, X, Z },
-						{ RIM - 0.07, R - 0.06, R - 0.06, R - 0.06, X, Z },
-					},
-					0.02
-				)
-			)
-		)
+		w:Cover(Field.pair(Field.column({
+			{ -0.1, R - 0.06, R - 0.06, R - 0.06, X, Z },
+			{ RIM - 0.07, R - 0.06, R - 0.06, R - 0.06, X, Z },
+		}, 0.02)))
 	end,
 }

@@ -144,6 +144,11 @@ return {
 		["It Runs a Bit"] = "Chorrea un poco",
 		["Both Feet In"] = "Con los dos pies",
 		["The Last Bit"] = "Lo último del tubo",
+		["Black Tie, White Lie"] = "Pajarita blanca, mentira negra",
+		["Cut Scenes"] = "Escenas cortadas",
+		["Take One, Take Two"] = "Toma uno, toma dos",
+		["Wait for It"] = "Espera, espera...",
+		["Take Two"] = "Segunda toma",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -288,5 +293,10 @@ return {
 		["It Runs a Bit"] = "Escorre um pouco",
 		["Both Feet In"] = "Com os dois pés",
 		["The Last Bit"] = "O restinho",
+		["Black Tie, White Lie"] = "Gravata branca, mentira preta",
+		["Cut Scenes"] = "Cenas cortadas",
+		["Take One, Take Two"] = "Take um, take dois",
+		["Wait for It"] = "Espera só...",
+		["Take Two"] = "Segunda tomada",
 	},
 }

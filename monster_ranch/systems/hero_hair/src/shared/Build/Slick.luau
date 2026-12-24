@@ -13,6 +13,9 @@
 			many = 28, ring = 42             how many lines go around a knot; how far from it the ring lies, degrees
 			parting = true                   a straight line of skin (or of partingOf = 0x) from the forehead over the crown (or fn(a, b, c) -> above 0)
 			wool = 0.115                     not hair but threads of wool, so thick; no ring of light
+			more = fn(a, b, c) -> studs      waves: so much farther from the head there
+			drawn = { { colour, field } }    painted instead of the lines that run to the knot (as `shapes` of Shell)
+			ears = false                     the hair lies over her ears (with a line of its own)
 			colour, step, back, rows, ink, thin, soft
 		})
 ]]
@@ -54,13 +57,16 @@ end
 function Slick.put(w: any, hair: any, o: any)
 	local near, lift = w.Head.near, (o.lift or 0.1) + (if w.far then 0.06 else 0) -- from afar the skin is coarse and came through
 	local dome = Shell.DOME * 0.7
-	local ears = (o.line or Slick.LINE) ~= Slick.COVER
+	local ears = o.ears ~= false and (o.line or Slick.LINE) ~= Slick.COVER
 	local function form(a: number, b: number, z: number): number
 		local much = lift
 		if ears then
 			-- Close to the head around the ears: they stand free.
 			local far = math.sqrt((b + 0.06) ^ 2 + (z - 0.02) ^ 2 + (math.abs(a) - 1) ^ 2)
 			much *= 0.2 + 0.8 * Shell.soft((far - 0.2) / 0.5)
+		end
+		if o.more then
+			much += o.more(a, b, z)
 		end
 		return near(a, b, z) - much - dome * math.max(b, 0) ^ 2
 	end
@@ -90,7 +96,7 @@ function Slick.put(w: any, hair: any, o: any)
 			colour = if bright then (o.lit or w.Colour.mix(hair.base, 0xFFFFFF, 0.3)) else hair.line,
 		})
 	end
-	for i, one in if o.wool then {} else o.from do
+	for i, one in if o.wool or o.drawn then {} else o.from do
 		strand(one[1], one[2], i)
 		if o.both then
 			strand(-one[1], one[2], i)
@@ -109,7 +115,9 @@ function Slick.put(w: any, hair: any, o: any)
 			end,
 		},
 	}
-	if o.wool and not w.far then
+	if o.drawn then
+		shapes = o.drawn
+	elseif o.wool and not w.far then
 		local knots = {}
 		for i, k in o.knots do
 			knots[i] = way(k[1], k[2])
