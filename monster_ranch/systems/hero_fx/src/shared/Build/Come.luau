@@ -6,6 +6,8 @@
 		local come = Come.new(kit)          in start: she is hidden
 		come:Step()                         first of all in step; come.t is the time
 		come:At(right, up, near?) -> cframe        upright, looking at us; near > 0 = before her
+		come:Flat(right, near, turn?) -> cframe     on the ground, its right is the right of the picture (Toon.shade, drawings
+		                                    turned with shape:Turn(90, 0, 0))
 		come:Once(name, when) -> boolean    true once, when its time has come
 		come:Sound(name, volume?)
 		come:Here(pose?, face?, seconds?)   she is there from now on
@@ -37,6 +39,15 @@ end
 
 function Come:At(right: number, up: number, near: number?): CFrame
 	return self.face * CFrame.new(-right, up, -(near or 0))
+end
+
+function Come:Flat(right: number, near: number, turn: number?): CFrame
+	local side = self.face.XVector
+	local x = V(side.X, 0, side.Z)
+	x = if x.Magnitude > 0.01 then x.Unit else V(1, 0, 0)
+	local z = x:Cross(V(0, 1, 0))
+	local place = self.ground - x * right - z * near + V(0, 0.045, 0)
+	return CFrame.fromMatrix(place, x, V(0, 1, 0), z) * CFrame.Angles(0, turn or 0, 0)
 end
 
 function Come:Once(name: string, when: number): boolean

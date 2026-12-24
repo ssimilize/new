@@ -196,6 +196,13 @@ return {
 		["Somebody has sat on you for three weeks. They would like to meet you now."] = "Alguien lleva tres semanas sentado encima de ti. Ahora quiere conocerte.",
 		["First Steps"] = "Primeros pasos",
 		["The legs hatched first. Nobody had told the eyes."] = "Las patas nacieron primero. Nadie avisó a los ojos.",
+		["You Dropped This"] = "Se te cayó esto",
+		["YOU DROPPED THIS"] = "SE TE CAYÓ ESTO",
+		["You drop the anchor. The one it fell on brings it back."] = "Sueltas el ancla. Te la devuelve aquel al que le cayó encima.",
+		["X Marks You"] = "La X eres tú",
+		["A spade digs up a boot, a duck and a treasure. You are the treasure."] = "Una pala desentierra una bota, un pato y un tesoro. El tesoro eres tú.",
+		["Tiny Fleet"] = "Flota diminuta",
+		["Three small ships sail around you. They are at war about a biscuit."] = "Tres barquitos navegan a tu alrededor. Están en guerra por una galleta.",
 	},
 	pt = {
 		-- surge
@@ -393,5 +400,12 @@ return {
 		["Somebody has sat on you for three weeks. They would like to meet you now."] = "Alguém ficou três semanas sentado em cima de você. Agora quer te conhecer.",
 		["First Steps"] = "Primeiros passos",
 		["The legs hatched first. Nobody had told the eyes."] = "As pernas nasceram primeiro. Ninguém avisou os olhos.",
+		["You Dropped This"] = "Você deixou cair isto",
+		["YOU DROPPED THIS"] = "VOCÊ DEIXOU CAIR ISTO",
+		["You drop the anchor. The one it fell on brings it back."] = "Você solta a âncora. Quem levou com ela na cabeça a devolve.",
+		["X Marks You"] = "O X é você",
+		["A spade digs up a boot, a duck and a treasure. You are the treasure."] = "Uma pá desenterra uma bota, um pato e um tesouro. O tesouro é você.",
+		["Tiny Fleet"] = "Frota miudinha",
+		["Three small ships sail around you. They are at war about a biscuit."] = "Três barquinhos navegam em volta de você. Estão em guerra por um biscoito.",
 	},
 }

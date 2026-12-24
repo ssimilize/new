@@ -42,7 +42,7 @@ Colours: what is drawn here shines by itself, and the light of the worlds makes 
 
 State: built, judged (by this lane, by day and night), passed (by the lead).
 
-12 aura, 16 entrance, 12 awakening, 30 trail, 20 steps.
+14 aura, 18 entrance, 14 awakening, 30 trail, 20 steps.
 
 | Set | Slot | Id | Name | Tier | In one sentence | State |
 |---|---|---|---|---|---|---|
@@ -82,6 +82,12 @@ State: built, judged (by this lane, by day and night), passed (by the lead).
 | moonwitch | aura | moonwitch | Reads Along | 4 | Your book reads itself aloud, and what it says sails round your knees. | judged |
 | moonwitch | entrance | moonwitch | Wrong Page | 4 | Your book opens. A frog. It turns the page. | judged |
 | moonwitch | awakening | moonwitch | Moon on a String | 5 | You fish on a roof. What bites is the moon, and it sulks. | judged |
+| crosswind | aura | crosswind | Tiny Fleet | 3 | Three small ships sail around you. They are at war about a biscuit. | judged |
+| crosswind | entrance | crosswind | X Marks You | 3 | A spade digs up a boot, a duck and a treasure. You are the treasure. | judged |
+| crosswind | awakening | crosswind | You Dropped This | 5 | You drop the anchor. The one it fell on brings it back. | judged |
+| hatched | aura | hatched | Not Yet | 3 | Three eggs follow you. One looks out, sees the world, and closes the lid again. | judged |
+| hatched | entrance | hatched | First Steps | 3 | The legs hatched first. Nobody had told the eyes. | judged |
+| hatched | awakening | hatched | Knock Knock | 4 | Somebody has sat on you for three weeks. They would like to meet you now. | judged |
 | - | entrance | anvil | Look Out | 3 | Something very heavy falls from the sky. It is made of foam. | judged |
 | - | entrance | cannon | Dramatic Pause | 4 | Three, two, one, pff. Wait for it. | judged |
 | - | entrance | letter | Special Delivery | 3 | Sent by air, stamped too hard, and you were inside. | judged |
