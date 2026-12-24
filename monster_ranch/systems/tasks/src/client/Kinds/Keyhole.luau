@@ -18,8 +18,19 @@ local HINT = 60 -- studs from which the white hand shows how
 local Keyhole = {}
 Keyhole.__index = Keyhole
 
+-- The floor lies on the highest spot the house stands on: no meadow in the parlour.
+local function level(shelf: any, place: any): number
+	local high = shelf.Ground(place.x, place.z)
+	for right = -24, 24, 6 do
+		for ahead = -21, 21, 6 do
+			high = math.max(high, shelf.Ground(Fit.out(place, right, ahead)))
+		end
+	end
+	return high + 0.2
+end
+
 function Keyhole.new(shelf: any, place: any, state: any)
-	local frame = CF(place.x, shelf.Ground(place.x, place.z) + 0.3, place.z) * TURN(0, place.turn or 0, 0)
+	local frame = CF(place.x, level(shelf, place), place.z) * TURN(0, place.turn or 0, 0)
 	local self = setmetatable(
 		{ shelf = shelf, place = place, frame = frame, time = 0, glad = -100, rows = {} },
 		Keyhole
@@ -30,7 +41,7 @@ function Keyhole.new(shelf: any, place: any, state: any)
 	shelf.ctx:Get("Land"):Roof("task_" .. place.id, {
 		x = place.x,
 		z = place.z,
-		r = Plan.WIDE / 2,
+		r = 30, -- as far as the corners
 		low = frame.Y - 1,
 		high = frame.Y + Plan.TALL,
 	})
@@ -45,6 +56,7 @@ function Keyhole.new(shelf: any, place: any, state: any)
 	local x, z, wall = Plan.WIDE / 2, Plan.DEEP / 2, 2.4
 	self.walls = Walls.new(frame, {
 		{ -x - wall, x + wall, -4, 0.15, -z - wall, z + wall },
+		{ -2.6, 2.6, -4, 0, z + wall, z + wall + 3 }, -- the doorstep
 		{ -x - wall, x + wall, Plan.TALL, Plan.TALL + 14, -z - wall, z + wall },
 		{ -x - wall, -x, 0, Plan.TALL, -z - wall, z + wall },
 		{ x, x + wall, 0, Plan.TALL, -z - wall, z + wall },
