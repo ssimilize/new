@@ -253,7 +253,7 @@ return function(t)
 			expect(w2.h:Section(back, "Folk").sack.home).toBe(true)
 		end)
 
-		it("champions want a happy land first, then pay once, and a little every day", function()
+		it("champions want a happy land first, then pay once, and a little every week", function()
 			local w = World.new(t)
 			local p = w:Join()
 			w:To(p, "honk")
@@ -271,12 +271,48 @@ return function(t)
 			w.h:Call(p, "Folk.Greet", { who = "honk" })
 			w:End(true)
 			expect(w.stars[p]).toBe(250)
-			w.h:Advance(1500, 5)
+			expect(w.h:LastEvent(p, "Folk.Met").payload.again).toBe(true)
+			w.h:Advance(1500, 5) -- the next day of the game is still this week
+			w.h:Call(p, "Folk.Greet", { who = "honk" })
+			w:End(true)
+			expect(w.stars[p]).toBe(250)
+			w.h:Section(p, "Folk").met.honk.week -= 1 -- Saturday
+			w.h:Advance(2)
 			w.h:Call(p, "Folk.Greet", { who = "honk" })
 			w:End(true)
 			expect(w.stars[p]).toBe(400)
+			expect(w.h:LastEvent(p, "Folk.Met").payload.again).toBe(false)
 			expect(#w.prizes).toBe(1)
 		end)
+
+		it(
+			"every ninth champion of a week is a light, and nobody beats the same one nine times for it",
+			function()
+				local w = World.new(t)
+				local p = w:Join()
+				w.hearts[p] = 10
+				w:To(p, "honk")
+				local mine = w.h:Section(p, "Folk")
+				mine.wins = 7
+				for _ = 1, 4 do
+					w.h:Advance(2)
+					w.h:Call(p, "Folk.Greet", { who = "honk" })
+					w:End(true)
+				end
+				expect(mine.wins).toBe(8)
+				expect(#w.grants).toBe(0)
+				w.h:Advance(60)
+				w:To(p, "baa")
+				w.h:Call(p, "Folk.Greet", { who = "baa" })
+				w:End(false)
+				expect(mine.wins).toBe(8)
+				w.h:Advance(2)
+				w.h:Call(p, "Folk.Greet", { who = "baa" })
+				w:End(true)
+				expect(mine.wins).toBe(9)
+				expect(w.grants).toEqual({ { player = p, reason = "champions_9" } })
+			end
+		)
 
 		it("on the road for a week they give a jar and a silver piece, once", function()
 			local Calendar = t.Content("Calendar")
@@ -308,8 +344,11 @@ return function(t)
 				w.h:Advance(2)
 				w.h:Call(p, "Folk.Greet", { who = who.name })
 				w:End(true)
-				-- the first time is the first time, the second one is for the jar, the third one for fun
+				-- the first time is the first time, the one of another week is for the jar, the third one for fun
 				expect(#w.jars).toBe(math.min(1, time - 1))
+				if time == 1 then
+					w.h:Section(p, "Folk").met[who.name].week -= 1
+				end
 			end
 			expect(w.jars[1].coat).toBe(coat)
 			expect(w.sewn[p]["toon turned" .. Cast.Champions[who.name].n]).toBe(true)

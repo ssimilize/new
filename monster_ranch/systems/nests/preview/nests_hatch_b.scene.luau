@@ -26,6 +26,15 @@ return function(s)
 			Join = function()
 				return "m9"
 			end,
+			List = function()
+				return { "m1", "m2" }
+			end,
+			Lead = function()
+				return "m1"
+			end,
+			Team = function()
+				return { "m1", "m2" }
+			end,
 			Remember = nothing,
 		},
 		Home = {
@@ -37,6 +46,9 @@ return function(s)
 			end,
 		},
 		Land = {
+			Weather = function()
+				return "clear"
+			end,
 			Spots = function()
 				return {}
 			end,
@@ -91,6 +103,7 @@ return function(s)
 	end
 	-- Nine lands: the full show once, then only what comes out of the others.
 	local Lands = s.Content.Lands
+	Lands.choose() -- the folded ones too
 	local PICK =
 		{ toon = "budling", jelly = "jellow", clay = "mudpuff", plush = "mochibun", foil = "brassling" }
 	PICK.painted, PICK.film, PICK.fluff, PICK.moon = "mossbun", "boolet", "yetikit", "twinklet"
@@ -127,6 +140,8 @@ return function(s)
 		local function on(seconds, name)
 			s:Step(seconds)
 			if first or name then
+				local camera = s.workspace.CurrentCamera
+				print(land.id, name, camera.CameraType.Name, camera.CFrame.Position, camera.FieldOfView)
 				s:Shot(land.id .. ": " .. (name or ""))
 			end
 		end

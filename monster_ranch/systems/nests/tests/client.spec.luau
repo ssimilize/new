@@ -5,6 +5,7 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Vector2, Vector3 = t.Roblox.Vector2, t.Roblox.Vector3
 	local LAGOON = { x = 0, z = 900, r = 0 }
+	local EGG = 0.92 -- how large it is in the show (World/Hatch)
 
 	local function find(c, name)
 		return c.world.workspace:FindFirstChild(name, true)
@@ -93,7 +94,19 @@ return function(t)
 			c:Advance(1)
 			expect(c:Problems()).toEqual({})
 			expect(#w.joined).toBe(0) -- it stands there and waits for me
+			-- The eye is close: the egg fills a third of the picture and more, and nearly in the middle.
+			local function share(): (number, number)
+				local camera = c.world.workspace.CurrentCamera
+				local at = camera.CFrame:PointToObjectSpace(
+					find(c, "NestEgg"):FindFirstChildWhichIsA("BasePart", true).Position
+				)
+				local high = 2 * -at.Z * math.tan(math.rad(camera.FieldOfView) / 2)
+				return 4 * EGG / high, math.abs(at.X) / high
+			end
 			for _ = 1, 3 do
+				local tall, aside = share()
+				expect(tall > 0.3 and tall < 0.9).toBe(true)
+				expect(aside < 0.15).toBe(true)
 				c:Finger(Vector2.new(400, 200)):Up()
 				c:Advance(0.5)
 				expect(c:Problems()).toEqual({})

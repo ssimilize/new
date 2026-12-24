@@ -332,6 +332,81 @@ return function(t)
 		end)
 	end)
 
+	describe("Dew", function()
+		it("warms the egg on her back like four minutes; without one five showers wait, no more", function()
+			local w = World.new(t)
+			local p = w:Join()
+			local id = w.h:Call(p, "Nests.Lay", { a = "m1", b = "m2" }).egg
+			for _ = 1, 9 do
+				w:Tell(p, "Dew.Shaken", { kind = "ball" })
+			end
+			w:Ride(p, JELLY.x, JELLY.z, 10)
+			expect(w.h:Section(p, "Nests").dew).toBe(5)
+			expect(w:Egg(p, id).warm.jelly).toBeNil()
+			w:Home(p)
+			w.h:Call(p, "Nests.Carry", { egg = id })
+			w:Egg(p, id).ask = 0
+			w:Ride(p, JELLY.x, JELLY.z, 10)
+			expect(w.h:Section(p, "Nests").dew).toBe(0)
+			expect(w:Egg(p, id).warm.jelly).toBe(5 * 240 + 10)
+			expect(w.h:LastEvent(p, "Nests.Dewed").payload).toEqual({ egg = id, left = 0 })
+		end)
+
+		it("is not poured over an egg that is warm enough: it waits for the next", function()
+			local w = World.new(t)
+			local p = w:Join()
+			local id = w.h:Call(p, "Nests.Lay", { a = "m1", b = "m2" }).egg
+			w.h:Call(p, "Nests.Carry", { egg = id })
+			w:Egg(p, id).ask = 0
+			w:Egg(p, id).warm.jelly = 2400
+			w:Tell(p, "Dew.Shaken", { kind = "ball" })
+			w:Ride(p, JELLY.x, JELLY.z, 5)
+			expect(w.h:Section(p, "Nests").dew).toBe(1)
+		end)
+	end)
+
+	describe("The sky it wishes for", function()
+		local function carrying(clouds)
+			local w = World.new(t, { clouds = clouds })
+			local p = w:Join()
+			local id = w.h:Call(p, "Nests.Lay", { a = "m1", b = "m2" }).egg
+			w.h:Call(p, "Nests.Carry", { egg = id })
+			local egg = w:Egg(p, id)
+			egg.ask = 0
+			for _, kind in { "place", "wet", "hole", "head", "song", "ring", "egg" } do
+				egg.seen[kind] = 5 -- it has seen everything but the sky
+			end
+			w:Ride(p, JELLY.x, JELLY.z, 2)
+			return w, p, id
+		end
+
+		it("is one of the ten, everybody can read it, and it is granted when it comes", function()
+			local w, p, id = carrying(true)
+			w.size[p] = 3
+			local wish = w.h:Call(p, "Nests.Stroke").wish
+			expect(wish.kind).toBe("sky")
+			expect(t.Content("Coats").ById[wish.coat] ~= nil).toBe(true)
+			expect(wish.coat ~= w:Egg(p, id).coat).toBe(true)
+			w.h:Advance(1)
+			local backs = w.h:Client(p).global.Nests.backs
+			expect(backs["u" .. p.UserId].sky).toBe(wish.coat)
+			w.sky.jelly = if wish.coat == "frost" then "candy" else "frost"
+			w:Ride(p, JELLY.x, JELLY.z, 3)
+			expect(w:Egg(p, id).granted).toBe(0)
+			w.sky.jelly = wish.coat
+			w:Ride(p, JELLY.x, JELLY.z, 2)
+			expect(w:Egg(p, id).granted).toBe(1)
+			expect(w.h:LastEvent(p, "Nests.Liked").payload.kind).toBe("sky")
+			expect(w.h:Client(p).global.Nests.backs["u" .. p.UserId].sky).toBe(false)
+		end)
+
+		it("is never asked for where nobody can make it", function()
+			local w, p = carrying(false)
+			w.size[p] = 3
+			expect(w.h:Call(p, "Nests.Stroke").wish.kind ~= "sky").toBe(true)
+		end)
+	end)
+
 	describe("The weather it is carried through", function()
 		local function carrying()
 			local w = World.new(t)

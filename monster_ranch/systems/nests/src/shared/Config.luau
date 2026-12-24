@@ -36,7 +36,7 @@ return {
 			hole = { "hole" },
 			head = { "hill" },
 		},
-		kinds = { "place", "wet", "hole", "head", "song", "ring", "egg" },
+		kinds = { "place", "wet", "hole", "head", "song", "ring", "egg", "sky" },
 	},
 
 	-- The great weathers: a whole minute under one of them with the egg on her back
@@ -61,6 +61,8 @@ return {
 		shy = 1200, -- seconds until the next one, when nobody has touched it
 		seldom = 20, -- one look in so many (every 5 s): it does not wait at the door for its hour
 	},
+	-- The first go of each kind of thing on a real day (system dew) warms like so many seconds on her back; without an egg some wait
+	DEW = { seconds = 240, most = 5 },
 	TICK = 1,
 	TELL = 5, -- seconds between two reports of the warmth
 }

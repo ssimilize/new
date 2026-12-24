@@ -4,7 +4,7 @@
 		local w = World.new(t, { extra stubs, start = unix })     w.h   w:Join(id?) -> player     w:To(player, who) stands beside somebody
 		w.at[player] = { x, z }   w.pool[player]   w.size[player]   w.hearts[player]   w.full = true
 		w.fights = { { players, foe, id } }         w:Win(n?)  w:Lose(n?)     the ring n (the last one) ends
-		w.joined   w.stars[player]   w.sewn[player] = { ["toon champion1"] = true }   w.jars = { { player, coat } }   w.prizes
+		w.joined   w.stars[player]   w.sewn[player] = { ["toon champion1"] = true }   w.jars = { { player, coat } }   w.prizes   w.grants = { { player, reason } }
 ]]
 
 local World = {}
@@ -27,6 +27,7 @@ function World.new(t, more)
 		jars = {},
 		remembered = {},
 		prizes = {},
+		grants = {},
 		near = nil,
 	}, World)
 	local lands = t.Shared("Land", "Spots")
@@ -74,6 +75,9 @@ function World.new(t, more)
 			end,
 			Size = function(_, key)
 				return w.size[key] or 0
+			end,
+			Grant = function(_, player, reason)
+				table.insert(w.grants, { player = player, reason = reason })
 			end,
 		},
 		Friends = {

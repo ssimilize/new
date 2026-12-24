@@ -31,6 +31,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section nests. Messages:
 ## Decided here
 - Wishes come out of what can be done here and now (`may` in the server), what it has seen least first. None has a clock; ride into another land and it
   wants the same there, or something else.
+- **Dew:** the first go of each kind of thing on a real day warms the egg on her back like four minutes of carrying, one shower a second. Without an egg five wait.
+- **A sky:** only with system `clouds` and somebody in the land who can be a hill. Others see that wish as high as a house, up to 500 studs away: whoever sits on a hill reads it.
 - A wish granted is a memory for the two: the lead remembers its first egg, and the little one hatches with as many memories as it had wishes granted.
 - Beside the biggest sleeper: the largest body whose fur reaches the cradle, ridden or set down, also a guest's; of two eggs beside the same one the nearer.
   What was last seen counts for the night. The others follow, one every morning, also while nobody is there.

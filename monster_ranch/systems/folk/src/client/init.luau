@@ -462,7 +462,7 @@ function Folk.Init(context)
 	ctx.Net:On("Met", function(met)
 		local person = people[met.who]
 		if person then
-			person:Won(met.won, met.draw)
+			person:Won(met.won, met.draw, met.again)
 		end
 		if met.prize then
 			ctx.UI.Toast(row(met.who).title)

@@ -62,6 +62,6 @@ return {
 	PAY = {
 		rival = { stars = 150 },
 		champion = { stars = 250 },
-		again = { stars = 150 }, -- a champion, once a day after the first time
+		again = { stars = 150 }, -- a champion, once a real week after the first time
 	},
 }

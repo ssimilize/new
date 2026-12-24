@@ -22,6 +22,7 @@ Back.__index = Back
 Back.K = 0.44 -- of an egg of 4 studs, on a hero of size 1
 local SEAT = CFrame.new(0, 0.42, 1.12) * CFrame.Angles(0.1, 0, 0) -- from her waist; she looks to -z
 local AFAR = 140 -- studs from the camera: there it is a dot
+local HIGH, SEEN = 26, 600 -- the sky that somebody else's egg wishes for stands as high as a house and is read from a hill
 
 -- What a wish looks like. No words: a picture, and the song in three sizes.
 local SHOWS: { [string]: { any } } = {
@@ -34,6 +35,14 @@ local SHOWS: { [string]: { any } } = {
 	egg = { { "egg", 24 }, { "egg", 24 } },
 	ask = { { "hand", 30 } },
 }
+local SKIES: { [string]: string } = {
+	thunder = "bolt",
+	frost = "snow",
+	golden = "star",
+	shadow = "cloud",
+	ember = "flame",
+	prism = "gem",
+} -- the others are called like their picture
 local TELLS, AGAIN = 6, 45 -- seconds it shows the picture, and until it does so again
 
 function Back.new(ctx: Any, user: number, row: Any): Any
@@ -58,6 +67,9 @@ end
 function Back:Show(row: Any)
 	self.Egg:Coat(row.coat)
 	self.Egg:Look(row.land, row.stage)
+	if self._user ~= self._ctx.Player.UserId then
+		self:Wish(if row.sky then "sky" else false, row.sky)
+	end
 end
 
 function Back:_hide()
@@ -68,8 +80,10 @@ function Back:_hide()
 end
 
 function Back:Tell()
-	local shows = SHOWS[self._wish]
-	self._until, self._again = TELLS, AGAIN
+	local coat = self._coat
+	local shows = if self._wish == "sky" then { { SKIES[coat] or coat, 36 } } else SHOWS[self._wish]
+	local tall = self._wish == "sky" and self._user ~= self._ctx.Player.UserId
+	self._until, self._again, self._tall = if tall then math.huge else TELLS, AGAIN, tall
 	if not shows or self._bubble or not self.Egg then
 		return
 	end
@@ -82,7 +96,8 @@ function Back:Tell()
 		end
 		return UI.Bubble({
 			At = host,
-			Up = 1.5,
+			Up = if tall then HIGH else 1.5,
+			Far = if tall then SEEN else nil,
 			Size = Vector2.new(if #shows == 1 then 56 else 38 * #shows, 50),
 			Children = {
 				UI.Row({ Gap = 4, Size = UDim2.fromScale(1, 1), Align = "center", Children = pictures }),
@@ -91,11 +106,11 @@ function Back:Tell()
 	end)
 end
 
-function Back:Wish(kind: any)
-	if kind == self._wish then
+function Back:Wish(kind: any, coat: any)
+	if kind == self._wish and coat == self._coat then
 		return
 	end
-	self._wish = kind
+	self._wish, self._coat, self._tall = kind, coat, false
 	self:_hide()
 	if kind then
 		self:Tell()
@@ -130,7 +145,7 @@ function Back:Step(dt: number)
 		base, k = feet * CFrame.new(0, 2.1, 0), 1
 	end
 	local camera = workspace.CurrentCamera
-	if camera and (camera.CFrame.Position - base.Position).Magnitude > AFAR then
+	if camera and not self._tall and (camera.CFrame.Position - base.Position).Magnitude > AFAR then
 		return
 	end
 	-- It is heavy: it comes a little later than she does.

@@ -6,7 +6,7 @@
 		w.at[player] = { x, z, r }   w.size[player] = 0..3   w.busy[player] = why   w.pool[player]   w.step[player]
 		w.friends[player] = { m1 = row }   w.bag[player] = { ink = 40 }   w.out[player] = { { size, x, z } }
 		w.sky[land] = coat      w:Learn(player, id, kind)      something new has happened to a friend
-		w.sewn = { { player, land, piece } }
+		w.sewn = { { player, land, piece } }     options.clouds: the weather can be made
 		w.joined = { { player, new } }   w.remembered = { { player, kind, id } }
 ]]
 
@@ -119,6 +119,8 @@ function World.new(t, options)
 		},
 		Ring = {},
 		Tasks = {},
+		Dew = {},
+		Clouds = if options.clouds then {} else nil,
 		Story = {
 			Sew = function(_, player, land, piece)
 				table.insert(w.sewn, { player = player, land = land, piece = piece })

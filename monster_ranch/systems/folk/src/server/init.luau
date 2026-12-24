@@ -4,7 +4,8 @@
 	Rules, cheats, budget: design/wild/CONTRACTS.md. Messages: shared/Contract.luau. Who they are: shared/Cast.luau.
 
 	Save      beaten = { [who] = how often }
-	          met = { [who] = { day = the day of the last sack or prize, losses = in a row, week = the last one in which she won a jar } }
+	          met = { [who] = { day = the day of the last sack, losses = in a row, week = the last real week in which a champion paid } }
+	          wins = n: over champions, each once a real week; the 9th, 18th and 27th are a light of her own (NUMBERS.md 17.1)
 	          sack = false | { who, line, stuff, legend, knots = { 1..3 }, step, x, z, home }     won, not open yet; it waits for ever
 	          opened = n, things = { [who] = true }, swaps = { row }     see Swaps
 	          cup = { day, paid, sashes }                                    see Cups
@@ -46,6 +47,7 @@ local Folk = {
 				things = {},
 				swaps = {},
 				cup = { day = 0, paid = 0, sashes = {} },
+				wins = 0,
 			}
 		end,
 	},
@@ -206,17 +208,42 @@ local function pay(player: any, what: any)
 	Bag:Add(player, "star", "all", what.stars, "folk")
 end
 
--- Beaten before, and out on the roads this week: a jar of what its scarf shows, and a silver piece. Once a week.
-local function travel(player: any, champion: any, row: any): string?
-	local week = Calendar.week(ctx:Now())
-	local coat = Rules.travels(champion, week)
-	if not coat or row.week == week or not Nests then
+-- Beaten before, and out on the roads this week: a jar of what its scarf shows, and a silver piece.
+local function travel(player: any, champion: any): string?
+	local coat = Rules.travels(champion, Calendar.week(ctx:Now()))
+	if not coat or not Nests then
 		return nil
 	end
-	row.week = week
 	Nests:Jar(player, coat)
 	Story:Sew(player, champion.land, "turned" .. champion.n)
 	return coat
+end
+
+-- A champion counts and pays once a real week; every ninth such win is a light of her own. After that it is for fun until Saturday.
+local function crown(player: any, who: string, champion: any, row: any, result: any)
+	local mine, week = save(player), Calendar.week(ctx:Now())
+	if row.week == week then
+		result.again = true
+		return
+	end
+	row.week = week
+	mine.wins = (mine.wins or 0) + 1
+	local reason = "champions_" .. mine.wins
+	if BigRules.GRANTS[reason] then
+		Big:Grant(player, reason)
+	end
+	local what = Config.PAY.again
+	if mine.things[who] then
+		result.jar = travel(player, champion) or false
+	else
+		what = Config.PAY.champion
+		mine.things[who], result.prize = true, true
+		if Home then
+			Home:Add(player, champion.prize, 0, -30)
+		end
+	end
+	result.stars = what.stars
+	pay(player, what)
 end
 
 -- The first win of a day opens the jar beside the fire; after that it is only for fun. Whoever does not win loses nothing.
@@ -268,12 +295,12 @@ local function over(player: any, told: any)
 		prize = false,
 		stars = 0,
 		jar = false,
+		again = false,
 	}
 	if not told.won then
 		-- He shows his next body a little earlier each time: nobody gets stuck on him.
 		row.losses += if told.draw then 0 else 1 -- both laughed: nobody has lost
 	else
-		local first = not Folk:Beaten(player, who)
 		row.losses = 0
 		mine.beaten[who] = (mine.beaten[who] or 0) + 1
 		if rival then
@@ -299,20 +326,7 @@ local function over(player: any, told: any)
 		else
 			-- a piece twice is nothing, so it may be said every time
 			Story:Sew(player, champion.land, "champion" .. champion.n)
-			result.jar = not first and travel(player, champion, row) or false
-		end
-		if champion and first then
-			row.day = today
-			mine.things[who] = true
-			result.prize, result.stars = true, Config.PAY.champion.stars
-			pay(player, Config.PAY.champion)
-			if Home then
-				Home:Add(player, champion.prize, 0, -30)
-			end
-		elseif champion and row.day ~= today then
-			row.day = today
-			result.stars = Config.PAY.again.stars
-			pay(player, Config.PAY.again)
+			crown(player, who, champion, row, result)
 		end
 		ctx.Bus:Publish("Beaten", player, { who = who, kind = told.kind, land = (rival or champion).land })
 		ctx:RequestSave(player)

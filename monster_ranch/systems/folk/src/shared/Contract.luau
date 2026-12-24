@@ -29,7 +29,7 @@ return function(T, _Content)
 			Return = { args = T.struct({ n = T.integer(1, 20) }), rate = 1 },
 		},
 		Events = {
-			"Met", -- { who, won, draw = both laughed, sack = boolean, prize = boolean, stars, jar = false | coat }: how a ring with one of the folk ended for me
+			"Met", -- { who, won, draw = both laughed, sack = boolean, prize = boolean, stars, jar = false | coat, again = a champion who has paid this week }: how a ring with one of the folk ended for me
 			"Swapped", -- { user, got = false | { id, line, stuff } }
 		},
 		Topics = {

@@ -321,7 +321,7 @@ function Hatch:_film()
 				then 0
 				elseif
 					self._state == "born"
-				then (if self._time > GAG then 1.25 else 0.8) -- it is half as tall as its egg
+				then (if self._time > GAG then 1.65 else 0.8) -- it looks at me for the first time: close, half of the picture
 				else 0.3 + 0.23 * self._taps
 			near += (goal - near) * math.min(1, dt * 3.4)
 			local look = self._seat.Position + Vector3.new(0, 0.1, 0)

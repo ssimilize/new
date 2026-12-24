@@ -64,10 +64,10 @@ local List: { Way } = {
 		act = "Give it somebody to belong to",
 	},
 	{
-		id = "pity",
+		id = "braggart",
 		system = "ring",
-		sign = "It has beaten you three times",
-		act = "Lose to the same one three times",
+		sign = "A kitten with a sash stamps on a molehill",
+		act = "Lose three beats to it, nicely",
 	},
 	{
 		id = "carriedOff",

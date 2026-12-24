@@ -4,10 +4,12 @@
 	Save      eggs = { [e<n>] = egg (shape: shared/Rules) }, next, carry = false | egg on her back, tail = false | egg that hops after her,
 	          lived = { ["m1 m4"] = { n, n } }: how many first times each of the two had at their last egg
 	          jars = { [coat] = n }: weather in a jar, out of rings
+	          dew = 0..5: showers that wait for the next egg
 	Session   stray = false | { x, z, line, till }      an egg with two feet that looks at her and stops when she looks
 	          place = false | { x, z, count }           where her nests stand and how many
-	Global    backs = { [u<id>] = { user, line, coat, land = false | id, stage = 0..3 } }       what others see on her back
-	Hears     Ring.Over, Tasks.Done, Mount.Dipped: what an egg on her back may have wished for.
+	Global    backs = { [u<id>] = { user, line, coat, land = false | id, stage = 0..3, sky = false | coat } }       what others see on her
+	          back; sky = the weather it wishes for: whoever sits on a hill reads it from above
+	Hears     Ring.Over, Tasks.Done, Mount.Dipped: what an egg on her back may have wished for. Dew.Shaken: it is warmer.
 	          Asks Mount where she is, Big how large everybody is and Land what the sky does, once a second
 
 	API
@@ -33,11 +35,11 @@ type Any = any
 local Nests = {
 	Name = "Nests",
 	Dependencies = { "Big", "Friends", "Home", "Land", "Mount", "Bag" },
-	OptionalDependencies = { "Wild", "Ring", "Tasks", "Story" },
+	OptionalDependencies = { "Wild", "Ring", "Tasks", "Story", "Dew", "Clouds" },
 	Profile = {
 		Version = 2,
 		Default = function()
-			return { eggs = {}, next = 1, carry = false, tail = false, lived = {}, jars = {} }
+			return { eggs = {}, next = 1, carry = false, tail = false, lived = {}, jars = {}, dew = 0 }
 		end,
 		-- 2: no nest rests, eggs make wishes and wear the weather
 		Migrate = function(save)
@@ -133,13 +135,14 @@ local function show(player: Any)
 			coat = egg.coat,
 			land = land or false,
 			stage = Rules.stage(share),
+			sky = egg.wish and egg.wish.coat or false,
 		}
 	end
 	local was = backs[key]
 	if
 		(was == nil) ~= (now == nil)
 		or now
-			and (was.line ~= now.line or was.coat ~= now.coat or was.land ~= now.land or was.stage ~= now.stage)
+			and (was.line ~= now.line or was.coat ~= now.coat or was.land ~= now.land or was.stage ~= now.stage or was.sky ~= now.sky)
 	then
 		backs[key] = now
 		ctx:DirtyGlobal("backs", key)
@@ -550,6 +553,21 @@ local function aim(egg: Any, kind: string, land: string, at: Any): Any
 	return spot and { x = spot.x, z = spot.z } or false
 end
 
+-- Somebody in this land who can be a hill: only hills reach the clouds.
+local function giant(land: string): boolean
+	for _, other in ctx:Players() do
+		local lead = Mount:Lead(other)
+		if
+			lead
+			and landOf(Mount:Where(other)) == land
+			and (Big:Size(lead) == 3 or Big:May(other, lead, 3))
+		then
+			return true
+		end
+	end
+	return false
+end
+
 -- What can be done here and now: it never asks for something that is not there.
 local function may(player: Any, land: string, at: Any): { [string]: boolean }
 	local lead = Mount:Lead(player)
@@ -565,14 +583,19 @@ local function may(player: Any, land: string, at: Any): { [string]: boolean }
 		song = sizes >= 3,
 		ring = ctx:GetSystem("Ring") ~= nil,
 		egg = company(player, at, 300),
+		sky = ctx:GetSystem("Clouds") ~= nil and giant(land),
 	}
 end
 
 local function think(player: Any, id: string, egg: Any, land: string, at: Any)
 	local kind = Rules.wish(egg, may(player, land, at))
 	egg.wish = if kind then { kind = kind, land = land, at = aim(egg, kind, land, at) } else false
+	if kind == "sky" then
+		egg.wish.coat = Rules.weather(egg)
+	end
 	heard[player] = nil
 	ctx:Dirty(player, "eggs", id)
+	show(player)
 end
 
 local function granted(player: Any, id: string, egg: Any)
@@ -668,6 +691,7 @@ local function wishing(player: Any, id: string, egg: Any, land: string, at: Any,
 		or (wish.kind == "head" and (here or (lead and Big:Size(lead) == 3)))
 		or (wish.kind == "egg" and company(player, at, Config.WISH.other))
 		or (wish.kind == "song" and sing(player, at, now))
+		or (wish.kind == "sky" and Land:Weather(land) == wish.coat)
 	then
 		granted(player, id, egg)
 	end
@@ -685,6 +709,12 @@ local function warm(player: Any, now: number)
 	local before, need = egg.warm[land] or 0, Rules.need(egg)
 	if before < need then
 		Rules.warm(egg, land, Config.TICK, Rules.heat(bodies(at.x, at.z, player)))
+		if (save.dew or 0) > 0 then -- one shower a second, so that she sees each of them
+			save.dew -= 1
+			Rules.warm(egg, land, Config.DEW.seconds, 1)
+			ctx:Dirty(player, "dew")
+			ctx.Net:Fire(player, "Dewed", { egg = id, left = save.dew })
+		end
 	end
 	local sky = Land:Weather(land)
 	local dyed = Coats.ById[sky] ~= nil and Rules.sky(egg, sky, Config.TICK, land)
@@ -739,6 +769,15 @@ function Nests.Init(context)
 	ctx.Bus:Subscribe("Mount.Dipped", function(player)
 		happened(player, "wet")
 	end)
+	if ctx:GetSystem("Dew") then
+		ctx.Bus:Subscribe("Dew.Shaken", function(player)
+			local save = ctx:Section(player)
+			if save then
+				save.dew = math.min(Config.DEW.most, (save.dew or 0) + 1)
+				ctx:Dirty(player, "dew")
+			end
+		end)
+	end
 	if ctx:GetSystem("Ring") then
 		ctx.Bus:Subscribe("Ring.Over", function(player, over)
 			if over.won then

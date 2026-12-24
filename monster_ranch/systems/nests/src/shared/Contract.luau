@@ -15,7 +15,7 @@ return function(T, Content)
 			Open = { args = T.struct({ egg = egg }), rate = 1 },
 			-- The egg that hops after me may come along -> { egg }
 			Adopt = { args = T.none, rate = 1 },
-			-- The egg on my back: it thinks of something it wants to see -> { wish = false | { kind, land, at } }
+			-- The egg on my back: it thinks of something it wants to see -> { wish = false | { kind, land, at, coat? } }
 			Stroke = { args = T.none, rate = 2 },
 			-- A jar of weather over an egg, on my back or at my nest -> { left }
 			Pour = { args = T.struct({ egg = egg, coat = T.key(Content.Coats.ById) }), rate = 1 },
@@ -23,6 +23,7 @@ return function(T, Content)
 		Events = {
 			"Liked", -- { egg, kind, granted, x, z }: it has seen what it wanted to see
 			"Dyed", -- { egg, coat }: a whole minute under this weather, now it wears it
+			"Dewed", -- { egg, left }: a shower of dew has warmed it; left = so many still wait
 			"Sat", -- { egg, sits, well }: well = false: nobody sat down in time, it asks again
 			"Born", -- { user, id, line, stuff, coat, x, z }: to everybody near
 		},

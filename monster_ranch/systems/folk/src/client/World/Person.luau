@@ -118,12 +118,13 @@ function Person:Fight(row: Any, stand: Any)
 	self._fight, self._stand = row, stand
 end
 
-function Person:Won(won: boolean, draw: boolean?)
+-- again = a champion who has already paid this week.
+function Person:Won(won: boolean, draw: boolean?, again: boolean?)
 	local ctx, body = self._ctx, self._body
 	if won or draw then
 		-- He is so ticklish that he has to sit down.
 		self:_feel("laugh", 4.5)
-		self:Say(self.Row.say.lost)
+		self:Say(if again then "Come again on Saturday!" else self.Row.say.lost)
 		ctx.Stage.Sound:Play("giggle", { at = self.Host })
 		ctx.Stage.Fx:Burst("feathers", self.Host, { size = 1 })
 	else

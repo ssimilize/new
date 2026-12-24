@@ -1,5 +1,5 @@
 -- Three taps, and who comes out where.  python tools/shot.py nests_hatch_a --strip 4 --size 1136x640
-local WHICH = { "toon", "jelly", "clay" }
+local WHICH = { "toon", "jelly", "plush" } -- the first release
 return function(s)
 	local at = { x = 0, z = 0, r = 0 }
 	local rows = {
@@ -26,6 +26,15 @@ return function(s)
 			Join = function()
 				return "m9"
 			end,
+			List = function()
+				return { "m1", "m2" }
+			end,
+			Lead = function()
+				return "m1"
+			end,
+			Team = function()
+				return { "m1", "m2" }
+			end,
 			Remember = nothing,
 		},
 		Home = {
@@ -37,6 +46,9 @@ return function(s)
 			end,
 		},
 		Land = {
+			Weather = function()
+				return "clear"
+			end,
 			Spots = function()
 				return {}
 			end,
@@ -127,6 +139,8 @@ return function(s)
 		local function on(seconds, name)
 			s:Step(seconds)
 			if first or name then
+				local camera = s.workspace.CurrentCamera
+				print(land.id, name, camera.CameraType.Name, camera.CFrame.Position, camera.FieldOfView)
 				s:Shot(land.id .. ": " .. (name or ""))
 			end
 		end

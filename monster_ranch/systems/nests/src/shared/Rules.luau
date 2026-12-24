@@ -4,7 +4,7 @@
 
 	  egg = { line, coat = false | id, way, at, seed, warm = { [land] = seconds }, likes = { [land] = n },
 	          bed = false | stuff, till = 0 | unix, lap? = how warm it lies there, of? = { id, id }, ask = unix: when it thinks of something by itself,
-	          wish = false | { kind, land, at = false | { x, z } }, granted = n, seen = { [kind] = n },
+	          wish = false | { kind, land, at = false | { x, z }, coat? = the weather it wants to see (kind sky) }, granted = n, seen = { [kind] = n },
 	          sky = { [coat] = seconds }, dyed = false | "sky" | "jar", under = false | land where the sky did it,
 	          sits? = n }      only an egg that hops (way lostEgg): its wishes are { kind = "sit", size }
 
@@ -25,12 +25,14 @@
 	  Rules.nights(eggs, now) -> { id }          sets `till`: one egg a night, the warmest first; these have changed
 	  Rules.order(id) -> number                  the older one first
 	  Rules.nearest(spots, x, z) -> spot | nil
+	  Rules.weather(egg) -> coat                 which of the ten skies it would love to see: never the one it wears
 	  Rules.sky(egg, coat, seconds, land) -> boolean      carried under a weather; true: from now on it wears it
 	  Rules.knocks(away) -> seconds | nil        between two knocks: the nearer, the faster. nil: it hears nothing
 	  Rules.stage(share) -> 0..3                 how much of the shell is already what the land is made of
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Coats = require(ReplicatedStorage.Content.Coats)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Rng = require(ReplicatedStorage.Packages.Rng)
@@ -146,6 +148,13 @@ function Rules.wish(egg: Any, may: { [string]: boolean }): string?
 		end
 	end
 	return best
+end
+
+function Rules.weather(egg: Any): string
+	local rng = Rng.new(Rng.seed("weather", egg.seed, egg.granted))
+	local at = rng:Int(1, #Coats.List)
+	local coat = Coats.List[at].id
+	return if coat == egg.coat then Coats.List[at % #Coats.List + 1].id else coat
 end
 
 function Rules.nearest(spots: { Any }, x: number, z: number): Any

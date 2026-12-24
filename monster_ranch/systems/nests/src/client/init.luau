@@ -1,7 +1,7 @@
 --[[
 	Nests, client: eggs one carries, warms, and opens where one likes the land. What the player sees: README.md.
 
-	Hears     Net   Liked, Dyed, Sat, Born        Store   profile.Nests, session.Nests { stray, place }, global.Nests.backs
+	Hears     Net   Liked, Dewed, Dyed, Sat, Born        Store   profile.Nests, session.Nests { stray, place }, global.Nests.backs
 	Cues      Hatched (born)                { id, line, stuff, coat }: it is out, in this frame
 	Asks      Mount, Hero (Me.luau), Land (Height), Friends (Team, Get, Body), Hud (Offer, Quiet), Bag (state)
 
@@ -101,7 +101,8 @@ local function mine()
 			if egg.wish
 				then egg.wish.kind
 				elseif egg.granted > 0 and egg.granted < Config.WISH.most then "ask"
-				else false
+				else false,
+			egg.wish and egg.wish.coat
 		)
 	end
 end
@@ -113,7 +114,7 @@ local function others()
 	for key, row in ctx.Store:Get("global.Nests.backs") or {} do
 		if row.user ~= ctx.Player.UserId then
 			local at = Me.feet(ctx, row.user)
-			if at and (at.Position - here).Magnitude < 150 then
+			if at and (at.Position - here).Magnitude < (if row.sky then 500 else 150) then
 				table.insert(list, { key = key, row = row, away = (at.Position - here).Magnitude })
 			end
 		end
@@ -501,6 +502,14 @@ function Nests.Init(context)
 			end
 		end,
 	})
+	ctx.Net:On("Dewed", function()
+		local egg = Nests:Back()
+		if egg then
+			egg:Hop(0.7)
+			ctx.Stage.Sound:Play("drink", { at = egg.Host, pitch = 1.4 })
+			ctx.Stage.Fx:Burst("drops", egg.Host, { size = 0.7 })
+		end
+	end)
 	ctx.Net:On("Liked", function(liked)
 		local egg = Nests:Back()
 		if egg then
