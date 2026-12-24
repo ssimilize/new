@@ -1,11 +1,14 @@
 --[[
 	Land, server: what of the Patchwork changes: weather, things that were pocketed, things a power has woken.
 
-	Global    weather = { [land] = coat id | "clear" }, gone = { [key] = back }, awake = { [key] = { power, till } }
+	Global    weather = { [land] = coat id | "clear" }, fronts = { [land] = { x, z, at } }, gone = { [key] = back }, awake = { [key] = { power, till } }
 
 	API       everything of shared/Api: At, Height, Thing, Things, Spots, All ..; and
 	  Land:Hour() -> 0..24                  Land:Weather(land) -> coat id | "clear"
-	  Land:SetWeather(land, coat | "clear", seconds)      a power or an event has called it; the sky's own changes wait so long
+	  Land:SetWeather(land, coat | "clear", seconds, from?)      a power or an event has called it; the sky's own changes wait so long.
+	                                        from = { x, z }: there it begins, and its front runs over the land (shared/Front)
+	  Land:WeatherAt(x, z) -> coat id | "clear"      what it is there now: clear until the front has passed
+	  Land:Front(land) -> { x, z, at } | nil         how the weather came in; Front.reaches(land, front, x, z) says when it is there
 	  Land:Pocket(key) -> recipe | nil, why     only a kitten-sized one that is there; it grows again after a minute.
 	                                        Whether the player may and is near: the caller asks Mount (home does)
 	  Land:Ready() -> boolean               the ground around the start carries (server/Writer makes it in slices)
@@ -20,6 +23,7 @@ local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 local Things = require(ReplicatedStorage.Systems.Land.Things)
 local Tide = require(ReplicatedStorage.Systems.Land.Tide)
 local Dog = require(ReplicatedStorage.Systems.Land.Dog)
+local Front = require(ReplicatedStorage.Systems.Land.Front)
 local Ebb = require(script.Ebb)
 local Lost = require(script.Lost)
 local Writer = require(script.Writer)
@@ -62,11 +66,30 @@ function Land:Ready(): boolean
 	return ready
 end
 
-local function weather(land: string, now: string)
-	if ctx:Global().weather[land] == now then
+function Land:Front(land: string): any
+	return ctx:Global().fronts[land]
+end
+
+function Land:WeatherAt(x: number, z: number): string
+	local land = Lands.at(x, z)
+	local front = ctx:Global().fronts[land]
+	if front and not Front.over(land, front, x, z, ctx:Exact()) then
+		return "clear"
+	end
+	return ctx:Global().weather[land]
+end
+
+local function weather(land: string, now: string, from: any?)
+	local state = ctx:Global()
+	if state.weather[land] == now then
 		return
 	end
-	ctx:Global().weather[land] = now
+	state.weather[land] = now
+	state.fronts[land] = if now == "clear"
+		then nil
+		elseif from then { x = from.x, z = from.z, at = ctx:Exact() }
+		else Front.own(land, ctx:Exact())
+	ctx:DirtyGlobal("fronts", land)
 	ctx:DirtyGlobal("weather", land)
 	ctx.Bus:Publish("Weather", nil, { land = land, weather = now })
 end
@@ -80,17 +103,17 @@ local function skies()
 	end
 end
 
-function Land:SetWeather(land: string, now: string, seconds: number)
+function Land:SetWeather(land: string, now: string, seconds: number, from: any?)
 	assert(Lands.ById[land], "no such land")
 	called[land] = ctx:Exact() + seconds
-	weather(land, now)
+	weather(land, now, from)
 end
 
 function Land.Init(context)
 	ctx = context
 	Big = ctx:GetSystem("Big")
 	local state = ctx:Global()
-	state.weather, state.gone, state.awake = {}, {}, {}
+	state.weather, state.fronts, state.gone, state.awake = {}, {}, {}, {}
 	for _, land in Lands.List do
 		state.weather[land.id] = Air.weather(land.id, ctx:Exact())
 	end

@@ -8,6 +8,8 @@
 	                                        steps out of a ring on its own feet); nil: back at their place. In every frame, if you like
 	  Land:Express(index) -> Model | nil    0 the engine, 1 to 4 a wagon of the train on the dog (shared/Express has the way)
 	  Land:Settled() -> boolean             all that is to be seen from here stands (pictures, the cover)
+	  Land:WeatherAt(x, z) -> coat | "clear"      what it is there now: clear until the front has passed (shared/Front)
+	  Land:Front(land) -> { x, z, at } | nil      how its weather came in
 	  Land:Ask(hour?, coat?)                only this hour and weather on this screen (pictures, films); nothing: by the clock
 	  Land:Roof(id, { x, z, r, low, high } | nil)    a room stands there (low, high: floor and ceiling): no tuft in it, and nothing
 	                                        falls on whoever looks from inside, the rain is only heard. nil: it is gone
@@ -26,6 +28,7 @@ local Drawn = require(script.Drawn)
 local Express = require(script.Express)
 local Far = require(script.Far)
 local Fold = require(ReplicatedStorage.Systems.Land.Fold)
+local Front = require(ReplicatedStorage.Systems.Land.Front)
 local Glitter = require(script.Glitter)
 local Grass = require(script.Grass)
 local Hound = require(script.Hound)
@@ -100,6 +103,21 @@ function Land:Settled(): boolean
 		_, wanted = drawn:Count()
 	end
 	return all > 0 and shown > 0 and stream:Waiting() == 0 and wanted == 0
+end
+
+-- How the weather of a land came in: { x, z, at } | nil; shared/Front says how far it is.
+function Land:Front(land: string): any
+	return ctx.Store:Get("global.Land.fronts." .. land)
+end
+
+-- What the weather is in this place now: clear until its front has passed.
+function Land:WeatherAt(x: number, z: number): string
+	local land = Lands.at(x, z)
+	local front = Land:Front(land)
+	if front and not Front.over(land, front, x, z, ctx:Now()) then
+		return "clear"
+	end
+	return Land:Weather(land)
 end
 
 function Land:Ask(hour: number?, coat: string?)
@@ -246,6 +264,8 @@ function Land.Start()
 			return Land:Hour()
 		end, function(land)
 			return Land:Weather(land)
+		end, function(land)
+			return Land:Front(land)
 		end)
 		ctx:OnStep(function()
 			local camera = workspace.CurrentCamera

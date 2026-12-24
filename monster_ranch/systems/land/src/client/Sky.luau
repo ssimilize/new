@@ -2,7 +2,8 @@
 	Sky: hour and weather over the eye: the light of the land it is in (Stage.World), turned by the clock (shared/Air), and what falls
 	from the sky around the camera; under a roof (Roof) one only hears it. Only while the player is on the ground of the Patchwork: a dream and a room have light of their own.
 
-		local sky = Sky.new(ctx, hour, weather)       hour() -> 0..24, weather(land) -> coat | "clear"
+		local sky = Sky.new(ctx, hour, weather, front)       hour() -> 0..24, weather(land) -> coat | "clear", front(land) -> { x, z, at } | nil
+	A weather comes with a front (shared/Front, Wall): the light turns when it goes over the eye, not before.
 		sky:Step(dt, eye)      sky:Land() -> land     sky:Destroy()
 		sky:Hour() -> 0..24
 		sky:Ask(hour?, coat?)  only this, from now on (pictures, films, specs); nothing: by the clock
@@ -11,7 +12,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Air = require(ReplicatedStorage.Systems.Land.Air)
+local Front = require(ReplicatedStorage.Systems.Land.Front)
 local Roof = require(script.Parent.Roof)
+local Wall = require(script.Parent.Wall)
 
 local Sky = {}
 Sky.__index = Sky
@@ -20,6 +23,7 @@ local OUTSIDE = 40 -- studs past the edge of the map where the sky of the Patchw
 local STAY = 12 -- studs into the next land before its light comes: whoever walks along a seam has one sky
 local TURN = 5 -- seconds from one land's light to the next
 local BLEND = 9 -- seconds from one weather to the next
+local OVER = 1.4 -- and when its front goes over the eye
 
 local function rgb(hex: number): Color3
 	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
@@ -38,11 +42,23 @@ local FALLS: { [string]: any } = {
 	ember = { fx = "embers", count = 6, size = 1.1, colour = 0xFF7A3C },
 	prism = { fx = "petals", count = 6, colour = 0xB78BFF },
 }
+local FRONTS: { [string]: any } = {} -- what the wall of each looks like
+for coat, row in FALLS do
+	local sky = Air.SKIES[coat]
+	FRONTS[coat] = {
+		low = sky.low,
+		high = sky.sky,
+		fx = row.fx,
+		count = row.count,
+		size = row.size,
+		colour = rgb(row.colour),
+	}
+end
 local NIGHT = { fx = "fireflies", count = 9, size = 0.6, colour = 0xFFC04D }
 local ROOM = Vector3.new(64, 26, 64)
 local LOUD, DULL = 0.35, 0.14 -- the rain in the open and under a roof
 
-function Sky.new(ctx: any, hour: () -> number, weather: (string) -> string): any
+function Sky.new(ctx: any, hour: () -> number, weather: (string) -> string, front: ((string) -> any)?): any
 	local host = Instance.new("Part")
 	host.Name = "LandSky"
 	host.Anchored = true
@@ -54,6 +70,10 @@ function Sky.new(ctx: any, hour: () -> number, weather: (string) -> string): any
 		_ctx = ctx,
 		_hour = hour,
 		_weather = weather,
+		_front = front or function()
+			return nil
+		end,
+		_wall = Wall.new(ctx),
 		_host = host,
 		_land = nil :: string?,
 		_share = 0, -- of the weather that comes
@@ -147,8 +167,22 @@ function Sky:_leave()
 	end
 end
 
+-- The nearest land whose weather is just coming in.
+function Sky:_fronts(eye: Vector3, now: number)
+	local best, most = nil, math.huge
+	for _, land in Lands.List do
+		local d = (land.x - eye.X) ^ 2 + (land.z - eye.Z) ^ 2
+		if d < most and Front.runs(self._front(land.id), now) then
+			best, most = land.id, d
+		end
+	end
+	self._wall:Step(best, best and self._front(best), best and FRONTS[self._weather(best)], eye, now)
+end
+
 function Sky:Step(dt: number, eye: Vector3)
 	self._time += dt
+	local now = self._ctx:Now()
+	self:_fronts(eye, now)
 	local edge = Lands.HALF + OUTSIDE
 	if math.abs(eye.X) > edge or math.abs(eye.Z) > edge then
 		self:_leave()
@@ -178,13 +212,25 @@ function Sky:Step(dt: number, eye: Vector3)
 	if wish == "clear" then
 		wish = nil
 	end
+	local front = if wish and not self._askCoat then self._front(here) else nil
+	local fast = false
+	if front and now < front.at + Front.SECONDS + 2 then
+		fast = Front.over(here, front, eye.X, eye.Z, now)
+		if not fast then
+			wish = nil -- it is still coming: what was before goes meanwhile
+		elseif self._coat ~= wish then
+			self:_turn(wish) -- here it is, all at once
+			Stage.Sound:Play("whoosh", { pitch = 0.8 })
+			Stage.Buzz("light")
+		end
+	end
 	if wish ~= self._coat then
 		self._share -= dt / BLEND * 2
 		if self._share <= 0 then
 			self:_turn(wish)
 		end
 	elseif self._coat then
-		self._share = math.min(1, self._share + dt / BLEND)
+		self._share = math.min(1, self._share + dt / (if fast then OVER else BLEND))
 	end
 	local hour = self:Hour()
 	local row = if self._coat and self._share > 0.3
@@ -204,6 +250,7 @@ end
 
 function Sky:Destroy()
 	self:_leave()
+	self._wall:Destroy()
 	self._host:Destroy()
 end
 
