@@ -14,6 +14,14 @@ local function dress(make: any, shape: any, unit: number, line: number, more: an
 	return make.Craft.toon(shape, options)
 end
 
+-- The glass of a lantern: of light when it burns, plain glass when not.
+local function bulb(make: any): any
+	return make.Shape.lathe(
+		{ { 0, 0.55 }, { 0.62, 0.4 }, { 0.8, -0.2 }, { 0.5, -0.8 }, { 0, -0.95 } },
+		{ sides = 8, smooth = 1, colour = 0xFFFFFF }
+	)
+end
+
 return {
 	-- 4.6 tall, looks to +z, and only when nobody looks at him.
 	["toon/gnome"] = function(make)
@@ -233,16 +241,10 @@ return {
 		return pieces
 	end,
 	["toon/lantern_light"] = function(make)
-		local Shape = make.Shape
-		local glass = Shape.lathe(
-			{ { 0, 0.55 }, { 0.62, 0.4 }, { 0.8, -0.2 }, { 0.5, -0.8 }, { 0, -0.95 } },
-			{
-				sides = 9,
-				smooth = 1,
-				colour = 0xFFFFFF,
-			}
-		)
-		return { make.Craft.piece(glass, "Neon") }
+		return { make.Craft.piece(bulb(make), "Neon") }
+	end,
+	["toon/lantern_glass"] = function(make)
+		return { make.Craft.piece(bulb(make), "SmoothPlastic") }
 	end,
 
 	-- ─── What comes when the family grows (World/Growth.luau) ──────────
@@ -331,7 +333,7 @@ return {
 		end,
 	},
 
-	-- A rainbow behind the gate for whoever has all nine: 34 wide, 17 high; Growth makes it larger, so the name stays free.
+	-- A rainbow around the gate for whoever has all nine: 35 wide, 17 high, 13 to its inner edge; Growth makes it larger.
 	["toon/rainbow"] = {
 		landmark = true,
 		make = function(make)
@@ -345,7 +347,7 @@ return {
 				local a = math.pi * k / steps
 				local row = {}
 				for i = 0, #bands do
-					local r, deep = 17.6 - i * 1.16, 0.85 - 0.05 * (i - 2.5) ^ 2
+					local r, deep = 17.6 - i * 0.9, 0.85 - 0.05 * (i - 2.5) ^ 2
 					row[i] = bow:Vertex(math.cos(a) * r, math.sin(a) * r, deep)
 					row[-1 - i] = bow:Vertex(math.cos(a) * r, math.sin(a) * r, -deep)
 				end
@@ -366,7 +368,7 @@ return {
 						{ { 0, 1, 0.1, 2 }, { -2, 0.6, 0.8, 1.5 }, { 2, 0.7, 0.6, 1.6 } },
 						{ detail = 2, colour = WHITE }
 					),
-					side * 14.6,
+					side * 15.3,
 					0,
 					0
 				)

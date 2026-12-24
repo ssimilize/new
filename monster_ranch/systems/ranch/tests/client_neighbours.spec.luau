@@ -91,6 +91,36 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("their pets wear the hats their player gave them, and nothing stays when they go", function()
+			local h, p, c, ranch, parts = Yard.world({
+				systems = { "pets", "worlds", "eggs", "flight", "seesaw", "ranch", "decor", "toys" },
+				clients = { "ranch", "toys" },
+			})
+			local all = parts.neighbours
+			local first, second = Lines.List[2].id, Lines.List[4].id
+			local function visit(hats: any)
+				local one = row(9002, 2, 60)
+				one.hats = hats
+				put(h, 2, one)
+				c:Advance(2.4, FRAME)
+				return all.Homes.p2
+			end
+			go(c, 2)
+			local home = visit({ [first] = "toon_party" })
+			c:Advance(2, FRAME)
+			expect(home.bodies[first].hat).toBe("toon_party")
+			expect(home.bodies[first].off ~= nil).toBe(true)
+			expect(home.bodies[second].off).toBe(nil)
+			-- One more, one less, and one that nobody knows.
+			visit({ [second] = "toon_party", [first] = "toon_nothing_like_that" })
+			expect(home.bodies[first].off).toBe(nil)
+			expect(home.bodies[second].off ~= nil).toBe(true)
+			put(h, 2, nil)
+			c:Advance(1.6, FRAME)
+			expect(#all.folder:GetChildren()).toBe(0)
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("they come and go ten times and leave nothing", function()
 			local h, p, c, ranch, parts = Yard.world()
 			local all = parts.neighbours

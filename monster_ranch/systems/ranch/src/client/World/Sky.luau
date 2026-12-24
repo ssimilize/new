@@ -216,7 +216,14 @@ local LAMPS = {
 	Vector3.new(9, 0, -51),
 }
 local BULB = Vector3.new(1.7, 5.4, 0) -- where the light hangs on its stalk
-local ON, OFF = rgb(0xFFE08A), rgb(0xC9C2DA)
+local ON, OFF = rgb(0xFFE08A), rgb(0xE4DDF2)
+local WARM = rgb(0xFFA63D) -- the light in the air: as yellow as the bulb it would turn white over the blue of the night
+-- What a lamp does to the night around it: a soft ball of light at the glass, a warm round spot on the grass below. Both
+-- are one slow particle at a time, so they breathe a little and cost nothing.
+local SHINE = {
+	{ sprite = "glow", at = BULB, size = 7, clear = 0.3, life = 2.4 },
+	{ sprite = "glow", at = Vector3.new(1.7, 0.3, 0), size = 20, clear = 0.4, life = 3, lie = true },
+}
 local ROOM = Vector3.new(56, 24, 56)
 
 function Sky.new(ctx: any, plot: CFrame, slices: any, tools: any)
@@ -262,7 +269,8 @@ function Sky:_lamp(index: number, spot: Vector3)
 	self.tools.put("toon/lantern", at)
 	local lamp: any = { at = at, spot = spot, on = false }
 	self.lamps[index] = lamp
-	self:_shine(lamp, false)
+	-- Whoever comes home in the evening finds it burning: somebody was here before.
+	self:_shine(lamp, self.hour == "evening" or self.hour == "night")
 	table.insert(
 		self.stops,
 		self.ctx.UI.Touch({
@@ -285,22 +293,56 @@ function Sky:_shine(lamp: any, on: boolean)
 		self.tools.drop(lamp.glass)
 	end
 	lamp.on = on
-	lamp.glass = self.tools.put("toon/lantern_light", lamp.at * CFrame.new(BULB), {
-		colour = if on then ON else OFF,
-		shadow = false,
-	})
-	if on and not lamp.light and self.ctx.Prefs.Quality() > 1 then
-		local light = Instance.new("PointLight")
-		light.Color, light.Range, light.Brightness, light.Shadows = ON, 22, 1.6, false
-		local place = Instance.new("Attachment")
-		light.Parent = place
-		place.Parent = self.fixed
-		place.WorldCFrame = self.plot * lamp.at * CFrame.new(BULB)
-		lamp.light = place
+	-- Dark it is glass with a shade side; only what burns is of light.
+	lamp.glass = self.tools.put(
+		if on then "toon/lantern_light" else "toon/lantern_glass",
+		lamp.at * CFrame.new(BULB),
+		{ colour = if on then ON else OFF, shadow = false }
+	)
+	if on and not lamp.light then
+		lamp.light = {}
+		for index, row in SHINE do
+			local place = Instance.new("Attachment")
+			place.Name = "Shine"
+			place.Parent = self.fixed
+			place.WorldCFrame = self.plot * lamp.at * CFrame.new(row.at)
+			table.insert(lamp.light, place)
+			self:_shimmer(place, row)
+			if index == 1 and self.ctx.Prefs.Quality() > 1 then
+				local light = Instance.new("PointLight")
+				light.Color, light.Range, light.Brightness, light.Shadows = WARM, 26, 2.6, false
+				light.Parent = place
+			end
+		end
 	elseif not on and lamp.light then
-		lamp.light:Destroy()
+		for _, place in lamp.light do
+			place:Destroy()
+		end
 		lamp.light = nil
 	end
+end
+
+function Sky:_shimmer(place: Attachment, row: any)
+	local emitter = Instance.new("ParticleEmitter")
+	self.ctx.Stage.Fx:Sprite(emitter, row.sprite)
+	emitter.Color = ColorSequence.new(WARM)
+	emitter.LightEmission, emitter.LightInfluence = 0.45, 0
+	emitter.Size = NumberSequence.new(row.size)
+	emitter.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, row.clear),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	emitter.Lifetime = NumberRange.new(row.life)
+	emitter.Rate = 2 / row.life
+	emitter.Speed = NumberRange.new(if row.lie then 0.01 else 0)
+	emitter.SpreadAngle = Vector2.zero
+	emitter.EmissionDirection = Enum.NormalId.Top
+	if row.lie then
+		emitter.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+	end
+	emitter.Parent = place
+	emitter:Emit(1)
 end
 
 function Sky:Switch(index: number, on: boolean)

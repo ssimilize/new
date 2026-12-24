@@ -103,18 +103,24 @@ in the jump, 7 to 9 the seat. A pet that is still in an unopened shell (`Eggs:Sh
   runs through `Seesaw:Launch`, the server is asked behind it.
 - **Pets that play along** are borrowed through `Friends` and given back when their time is over, when the seesaw calls or when a finger wants them. Who is in the team is never asked, so a jump never waits.
 - **She comes to meet you.** Whoever comes home is met by the first of the team (`greet` in `init.luau`): she waits near by while the loading cover is closed (`ReplicatedFirst` attribute `Covered`), then runs
-  past the player and waves into the first picture. Giants are seen anyway. The seesaw may have her at any time. While the cover is closed the slices take 12 ms of a frame, so the ranch stands sooner.
+  past the player and waves into the first picture. Without a team the nearest small pet within 35 studs does it (`greeter`). Giants are seen anyway. The seesaw may have her at any time. While the cover is closed the slices take 12 ms of a frame, so the ranch stands sooner.
+- **The first arrival of a session flies in** (`Home.Glide`, 2.6 s): from Big Mama's face, above the biggest pet that lies there, over the meadow to the place behind the player. The first step ends it, and there is none when the cover opens before everything stands. Only behind a
+  loading cover, with motion on, and for whoever has flown before; every later arrival is there at once. Who greets sets off in its second half.
+- **The first picture** (`Ground.LOOK`, `Home.View`): Big Mama's face left beside the round buttons, the gate in the middle, the tower right. The spec holds it there.
+- **The opening has the picture.** Until `profile.Opening.done` the mole stays down, no butterfly sits on the player, and they keep 15 studs from the camera (`shy` in `World/Odd.luau`).
 - **Weight is felt.** Fence, daisies and gnome hop when a giant lands: `own:Put(name, at, { hop = true })` gives a thing that stands still to `Stage.Ground`.
 - **Nothing presses.** No text says how long the player was away, nothing counts down, nothing is lost. A pile that is full just stays.
-- **Day.** 780 seconds of server time: day, from 560 evening, 625 night, 735 dawn, the same for everybody; who has never flown stays in the day. A small pet walks to each lantern and switches it on; without pets they light themselves.
+- **Day.** 780 seconds of server time: day, from 560 evening, 625 night, 735 dawn, the same for everybody; who has never flown stays in the day. A small pet walks to each lantern and switches it on; without pets they light themselves, and who comes home late finds them burning.
+  A lit lamp (`Sky:_shine`) is a glowing bulb (`toon/lantern_light`, Neon), a ball of light around it, a warm spot on the grass and, on the nearest, a real light; a dark one is pale glass (`toon/lantern_glass`).
   Whoever flies takes neither night nor weather along.
 - **Evening light.** The sun stays at 15.2 o'clock: lower, and the meadow mirrors it as a white sheet. Violet shade, half-orange light: green under full orange looks like army green.
 - **Morning light.** The first minute of a day has the sun at 8.4 o'clock and a cream tint with violet shade; the dawn of the day before it is the same, a little paler (`Morning.GOLD`, `Sky`).
 - **Socks** are five pieces of wool, each colour a tube of its own: a border painted into one tube frays when the shade cuts through it.
-- **Free ground.** Nothing of the ranch stands before the medal shelf: the gnome does not haunt its diagonal, the snail turns 20 studs before it. The line from the spawn to the gate is free too: the board with the name is in the first picture.
+- **Free ground.** Nothing of the ranch stands before the medal shelf: the gnome does not haunt its diagonal, the snail walks behind the pond. The line from the spawn to the gate is free too: the board with the name is in the first picture.
+- **Hats of others.** Guests wear what `home.row.hats` says, put on by `Toys:_parts().hats` and fitted again when they grow (`Neighbours:_hat`).
 - **Weather** is `Eggs.Weather.over(1, ...)`: the storm over the eggs of the first world. Rain keeps footprints full (`Small.wet`), wind turns the socks (`Plot.gust`).
 - **The meadow** is one painted sheet (`toon/lawn`) with flat drawings on it (`toon/turf`). Colours sit on corners, so tones run softly; a new big thing gets a row in `Lawn.OVER`: shade under it, no
-  clover in it. Small things (stones, daisies) are painted the same way, without an ink shell: that is what they cost a third for.
+  clover in it. Ticks in the grass lie beside each other: a fan from one foot reads as an arrow. Small things (stones, daisies) are painted the same way, without an ink shell: that is what they cost a third for.
 - **She woke again**: `Mama:_greet` yawns so that hats fly, and one picture stands over her until she jumps.
 - **Light.** Stars of the pile are solid, only a few have a small core of Neon: as Neon they would burn into one yellow blob. Neon made by hand takes its colour from `Craft.Glow.colour`.
 - **Before the lens** stands the pet and nothing bigger: the daisies near the spawn are small. A burst pile throws only gold, no dust.
@@ -139,14 +145,18 @@ Slow things (`EVERY` in Odd) move every second to eighth frame, and every frame 
 
 | Spec | Proves |
 |---|---|
-| `client` | the spawn, who greets in the first picture, `Standing`, the burst in the frame, nine sizes, the socks |
+| `client_arrive` | the first picture, who greets in it, the flight in |
+| `client` | the spawn, `Standing`, the burst in the frame, nine sizes, the socks |
 | `client_pile` | slow and lossy server: no star twice, none lost |
 | `client_mama` | leap in the frame of the tap, one jump with a lossy server, ten times without a leak, no seesaw, lent three times |
 | `client_wishes` | twelve kinds in three languages, granting, the screen, ten times |
-| `client_neighbours` | far and near, twelve bodies, their flights, ten visitors |
+| `client_neighbours` | far and near, twelve bodies, their flights, their hats, ten visitors |
 | `client_keepsakes`, `_middle`, `_last`, `_leak` | nine shows, three a file; guests go home; ten rounds that the seesaw ends, without a leak (`Keepsakes.luau`: what they share) |
 | `client_small` | fish, frog, bell, prints, belly, morning |
-| `client_odd` | thirteen odd things, what hops under a giant, growth, ten kinds of weather, the lanterns |
+| `client_odd` | thirteen odd things, what hops under a giant |
+| `client_near` | feet that play, mole and butterfly, both hidden during the opening, what flies keeps off the camera, the round grass |
+| `client_grows` | growth, ten kinds of weather |
+| `client_lamps` | pets light the lanterns, dawn puts them out, whoever comes home late finds them burning |
 | `client_proof` | pad, left hand, calm motion, nothing left in English, ten collects, script time |
 
-Scenes (`preview/`): `ranch_first` (what a new player sees, day and evening), `ranch_gate`, `ranch_rich`, `ranch_home`, `ranch_pile`, `ranch_mama`, `ranch_wishes`, `ranch_neighbours`, `ranch_keepsakes` (three files), `ranch_morning`, `ranch_odd`, `ranch_grows` and `ranch_grows2`, `ranch_sky`, `ranch_kit`.
+Scenes (`preview/`): `ranch_first` (what a new player sees, day and evening), `ranch_gate`, `ranch_rich`, `ranch_home`, `ranch_pile`, `ranch_mama`, `ranch_wishes`, `ranch_neighbours`, `ranch_keepsakes` (three files), `ranch_morning`, `ranch_odd`, `ranch_grows` and `ranch_grows2`, `ranch_sky`, `ranch_lamps`, `ranch_welcome` (the flight in), `ranch_kit`.

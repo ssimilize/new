@@ -110,7 +110,6 @@ function Odd:_burst(name: string, at: Vector3, options: any?)
 	self.ctx.Stage.Fx:Burst(name, (self.plot * CFrame.new(at)).Position, options)
 end
 
--- Can the player see this spot of the plot?
 -- Where something that wants to be at `at` may be: not closer to the camera than `room`, and not in the ground.
 function Odd:_clear(at: Vector3, room: number): Vector3
 	local eye = self.plot:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position)
@@ -129,6 +128,7 @@ function Odd:_clear(at: Vector3, room: number): Vector3
 	return Vector3.new(eye.X, 1, eye.Z) + (if flat.Magnitude > 0.01 then flat.Unit else Vector3.xAxis) * out
 end
 
+-- Can the player see this spot of the plot?
 function Odd:_seen(at: Vector3): boolean
 	local camera = workspace.CurrentCamera
 	if not camera then
@@ -492,8 +492,8 @@ function THINGS.snail(self)
 	if not snail.thing then
 		return nil
 	end
-	-- Along the fence, from before the medal shelf to the pad and back.
-	local A, B = Vector3.new(55, 0, -28), Vector3.new(55, 0, -2)
+	-- Along the fence behind the pond: the medal shelf has the other side for itself.
+	local A, B = Vector3.new(-56, 0, -22), Vector3.new(-56, 0, 6)
 	local long = (B - A).Magnitude
 	snail.way = 1
 	function snail.at()
@@ -569,7 +569,7 @@ function THINGS.butterflies(self)
 			local way = to - one.place
 			one.sits = way.Magnitude < 0.4 and self.still > 5
 			local pull = math.min(1, dt * (if index == 1 and self.still > 5 then 2.2 else 0.9))
-			local place = self:_clear(one.place + way * pull, EYE)
+			local place = self:_clear(one.place + way * pull, if self.shy then 2.5 * EYE else EYE)
 			local step = place - one.place
 			one.place = place
 			if one.sits then
@@ -838,7 +838,10 @@ function Odd:Step(dt: number, me: Vector3?)
 	self.time += dt
 	local way = if self.me then ((me - self.me) * FLAT).Magnitude else 0
 	self.pace = if dt > 0 then math.min(40, way / dt) else 0
-	self.still = if self.pace > 0.6 then 0 else (self.still or 0) + dt
+	-- While the opening shows how to jump, everybody holds still for it: then nobody pops up or sits down in the picture.
+	local opening = self.ctx.Store:Get("profile.Opening")
+	self.shy = opening ~= nil and not opening.done
+	self.still = if self.pace > 0.6 or self.shy then 0 else (self.still or 0) + dt
 	self.me = me
 	self.frame += 1
 	for index, name in ORDER do

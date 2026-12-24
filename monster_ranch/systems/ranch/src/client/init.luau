@@ -47,6 +47,8 @@ local time = 0
 local hello: number? -- seconds since somebody came home and nobody has greeted yet
 local first = true -- nobody has seen the ranch yet
 local waits: string? -- who stands ready behind the cover
+local welcome = true -- the glide of the first arrival is still to come
+local coming = 1 -- how far that glide is, 0 to 1; who greets waits until the picture is nearly there
 
 -- ─── The player ──────────────────────────────────────────────────────────────────────
 
@@ -65,12 +67,79 @@ local function me(): Vector3?
 	return plot:PointToObjectSpace(part.Position)
 end
 
+-- Does the cover of the first seconds lie over the screen (core/client/Cover)? nil where there is none: specs, scenes.
+local function covered(): boolean?
+	return ReplicatedFirst:GetAttribute("Covered")
+end
+
 -- The first look: over the shoulder, at the seesaw, with the tower in the picture.
 function Home.View(at: CFrame): CFrame
 	local eye = Ground.SPAWN + Vector3.new(0, 4.6, 0)
 	local way = (Ground.LOOK - Ground.SPAWN) * Vector3.new(1, 0, 1)
 	local turn = CFrame.lookAt(Vector3.zero, way) * CFrame.Angles(math.rad(-4), 0, 0)
 	return at * (CFrame.new(eye) * turn * CFrame.new(0, 0, 15))
+end
+
+-- The first arrival of a session: from Big Mama's sleeping face backwards over the meadow and everybody in it, to the place
+-- behind the player. Whoever wants to walk just walks: the first step ends it. Later arrivals are there at once, and whoever
+-- has never flown gets the opening instead.
+local GLIDE = 2.6
+local FROM = Vector3.new(5, 25, -3) -- the eye, before her bed and over the biggest pet that lies there
+local FACE = Vector3.new(-26, 16, 20)
+
+function Home.Glide(at: CFrame, u: number): CFrame
+	local to = Home.View(CFrame.identity)
+	local k = u * u * u * (u * (6 * u - 15) + 10)
+	local eye = FROM:Lerp(to.Position, k) + Vector3.new(0, 4 * math.sin(math.pi * k), 0) -- over lanterns and board
+	-- The look runs a little ahead of the way, so nobody flies backwards into the unknown.
+	local ahead = to.Position + to.LookVector * 60
+	local look = FACE:Lerp(ahead, math.min(1, k * 1.1))
+	return at * CFrame.lookAt(eye, look):Lerp(to, k * k * k)
+end
+
+local function arrive(humanoid: any)
+	local seconds = 0
+	local flies = welcome
+		and covered() ~= nil
+		and ctx.Prefs.Motion()
+		and (ctx.Store:Get("profile.Worlds.best") or 0) > 0
+	coming = if flies then 0 else 1
+	local camera = ctx.Stage.Camera:Take({
+		name = "Ranch.Home",
+		priority = 1,
+		blend = 0,
+		step = function(dt)
+			if not flies then
+				return Home.View(plot), 70
+			end
+			if not covered() then
+				if welcome then
+					welcome = false
+					-- The cover does not wait for ever: over a ranch that is still being built nobody flies, she is home.
+					if not slices or slices:Busy() then
+						flies, coming = false, 1
+						return Home.View(plot), 70
+					end
+				end
+				seconds += dt
+				coming = math.min(1, seconds / GLIDE)
+			end
+			return Home.Glide(plot, coming), 70
+		end,
+	})
+	task.wait(0.05)
+	while flies and seconds < GLIDE and humanoid.Parent and humanoid.MoveDirection.Magnitude < 0.1 do
+		local Flight = ctx:Get("Flight")
+		if Flight and Flight:Busy() then
+			break
+		end
+		task.wait(0.05)
+	end
+	if not covered() then
+		welcome = false -- also for whoever had none: the next time home is no first arrival
+	end
+	coming = 1
+	camera:Release(if seconds > 0 then 0.8 else 0) -- the camera of the player stands a few studs elsewhere: no hop
 end
 
 local function settle(character: any)
@@ -93,28 +162,25 @@ local function settle(character: any)
 	local way = (Ground.LOOK - Ground.SPAWN) * Vector3.new(1, 0, 1)
 	hello = 0
 	part.CFrame = plot * (CFrame.new(Ground.SPAWN + up) * CFrame.lookAt(Vector3.zero, way))
-	local camera = ctx.Stage.Camera:Take({
-		name = "Ranch.Home",
-		priority = 1,
-		blend = 0,
-		step = function()
-			return Home.View(plot), 70
-		end,
-	})
-	task.wait(0.05)
-	camera:Release(0)
+	arrive(humanoid)
 end
 
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────
 
--- Does the cover of the first seconds lie over the screen (core/client/Cover)? nil where there is none: specs, scenes.
-local function covered(): boolean?
-	return ReplicatedFirst:GetAttribute("Covered")
-end
-
 -- Who comes home is met by the first of the team: she runs past the player and waves into the first picture, in front.
 -- Small legs need ten seconds from the meadow, so on the first arrival she waits near by while the cover is still closed.
 local NEAR = 35
+
+-- The first of the team; when she is far off or a giant, whoever small is nearest to the pad.
+local function greeter(Pets: any): string?
+	local spawn = own:At(Ground.SPAWN)
+	local line = Pets and Pets:Team().jump[1]
+	local body = line and Pets:Body(line)
+	if first or body and (body.height >= Ranch.GIANT or (body.place.Position - spawn).Magnitude <= NEAR) then
+		return line
+	end
+	return friends:Near(spawn, NEAR, 1, 9)[1] or line
+end
 
 local function greet(dt: number, at: Vector3?)
 	if not hello or not at then
@@ -126,7 +192,7 @@ local function greet(dt: number, at: Vector3?)
 		return
 	end
 	local Pets = ctx:Get("Pets")
-	local line = waits or Pets and Pets:Team().jump[1]
+	local line = waits or greeter(Pets)
 	local body = line and Pets:Body(line)
 	if not body then
 		return
@@ -147,7 +213,7 @@ local function greet(dt: number, at: Vector3?)
 			plot * CFrame.new(spot + way * Vector3.new(-1.5, 0, -8)) * way * CFrame.Angles(0, math.pi, 0)
 		)
 	end
-	if covered() or hello < 0.5 then
+	if covered() or hello < 0.5 or coming < 0.55 then
 		return
 	end
 	hello, first = nil, false

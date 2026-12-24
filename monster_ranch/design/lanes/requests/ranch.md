@@ -22,3 +22,9 @@ Done: 2 (`Ranch.FORECAST`), 8 (she lies down by now, the quilt follows the hill)
 ## Where each request stands (lane glue, 23 Dec 2026)
 
 1 done (`decor/Config.ROUND`). 2 done. 3 done (`seesaw/Signs.luau`; from afar the goal is a round flag on the pole). 4 done: beyond 60 studs every fourth frame. 5 done (cream dust). 6 done. 7 done. 8 done. 9 done (31cf547).
+
+## 24 Dec 2026
+
+10. **`systems/toys/src/client/init.luau`** (lane props): a name for "put this hat on that head", because neighbours' pets wear theirs now (`Neighbours:_hat`):
+    `function Toys:Hat(critter, id, parent) return if hats then Hats.put(ctx, critter, id, parent) else nil end` (returns the function that takes it off). Meanwhile `Neighbours` uses `Toys:_parts().hats.put`,
+    which is meant for scenes and specs.

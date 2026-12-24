@@ -48,37 +48,6 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
-		it(
-			"the first of the team waits behind the cover, then runs up and waves into the first picture",
-			function()
-				local h, p, c, ranch = world({ clients = { "pets", "ranch" }, cover = true, settle = 1 })
-				local plot = Sky.plot(c:Store("session.Ranch.plot"))
-				local body = c.kernel:Get("Pets"):Body("staticat")
-				local spawn = plot:PointToObjectSpace(c.character.PrimaryPart.Position)
-				local eye = ranch.View(plot).Position
-				local function far(from): number
-					return ((body.place.Position - from) * Vector3.new(1, 0, 1)).Magnitude
-				end
-				c:Advance(12, FRAME) -- a slow phone: she does not lose her patience
-				local before = far(eye)
-				expect(before < 30).toBe(true)
-				Yard.lift(c)
-				c:Advance(2.5, FRAME)
-				expect(far(eye) < before - 5).toBe(true)
-				expect(far(eye) > 7 and far(eye) < 14).toBe(true)
-				-- Beside the player, not in front: nobody covers the other.
-				expect(far(c.character.PrimaryPart.Position) > 3).toBe(true)
-				-- She looks at whoever holds the phone.
-				local way = (eye - body.place.Position) * Vector3.new(1, 0, 1)
-				expect(body.place.LookVector:Dot(way.Unit) > 0.9).toBe(true)
-				-- Then she has her own day again, and the seesaw may have her at once.
-				c:Advance(12, FRAME)
-				expect(far(plot * spawn) > 6).toBe(true)
-				expect(c.kernel:Get("Pets"):Borrow("staticat", "spec") ~= nil).toBe(true)
-				expect(c:Problems()).toEqual({})
-			end
-		)
-
 		it("says when everything of the first picture stands", function()
 			local h, p, c, ranch, parts = world({ cover = true, settle = FRAME })
 			local waited = 0

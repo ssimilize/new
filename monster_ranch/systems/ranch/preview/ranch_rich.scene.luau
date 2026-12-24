@@ -9,12 +9,12 @@ return function(s)
 			lines[#lines + 1] = { line.id, 40 * 1.9 ^ (index % 14), 1 + index % 4 }
 		end
 	end
-	for place = 1, 8 do
+	for place = 1, 9 do
 		pages[place] = place
 	end
 	local jump = { lines[1][1], lines[2][1], lines[3][1] }
 	local c, h, player, Ranch =
-		home({ pets = lines, jump = jump, jar = 48000, pages = pages, open = 8, hours = 6, wait = 3 })
+		home({ pets = lines, jump = jump, jar = 48000, pages = pages, open = 9, hours = 6, wait = 3 })
 	s:Avatar(plot * CFrame.new(47, 0.1, 10) * CFrame.Angles(0, math.rad(41.7), 0))
 	local function look(label, view, fov)
 		s:Camera(view, fov or 65)

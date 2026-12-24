@@ -77,7 +77,7 @@ The flight waits for it: `more.quiet` (lane glue), with `Config.QUIET` of the op
 ## Where each request stands (lane glue, 23 Dec 2026)
 
 1 done: a flight that opens nothing shouts no record; `nest = false` gives one egg without a choice. "Best of today": done (`profile.Worlds.today`).
-2 done: the client asks "Kernel.Again" for what an answer took with it. 3 done (decor and pets). 4 the signs: done; flowers and glasses: open: ranch. 5 done as far as this spec says it; `toon/plaza_pad` with 2,668: done, 2,454.
+2 done: the client asks "Kernel.Again" for what an answer took with it. 3 done (decor and pets). 4 the signs: done; flowers and glasses: done 24 Dec (ranch): daisies and snail moved, the gnome stays off that line, her glasses come in the same slice as she does. 5 done as far as this spec says it; `toon/plaza_pad` with 2,668: done, 2,454.
 6 not worth it: there is no system wardrobe. A code gives through `row.system:Give(player, id, count, why)`, and decor and toys have it.
 7 open: owner. 8 done (`core/client/Cover.luau`). 9 done: both bars are built when they are opened for the first time.
 The hero's first shot: done by lane start; `more.quiet` instead of a hand in the clock of the flight: done in the flight; `opening/Shot.luau` uses it. The hole of twenty minutes: answered by the lead (paw prints, D23 and D26).

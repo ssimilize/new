@@ -1,7 +1,7 @@
 -- The ranch next door: from home, from the gate, inside, and when its owner flies. python tools/shot.py ranch/ranch_neighbours --strip 3
 return function(s)
 	local home = require(game:GetService("ReplicatedStorage").Systems.Ranch.Homes)(s)
-	local Lines, Sky = s.Content.Lines, s.Content.Sky
+	local Lines, Sky, Toys = s.Content.Lines, s.Content.Sky, s.Content.Toys
 	local function row(user, name, from, sizes, pages, pile)
 		local pets = {}
 		for index, kg in sizes do
@@ -14,13 +14,21 @@ return function(s)
 				job = if index <= 3 then index else 0,
 			}
 		end
-		return { user = user, name = name, best = 900, pages = pages, pile = pile, pets = pets }
+		local hats, count = {}, 0
+		for _, line in Lines.List do
+			if pets[line.id] and count < 5 then
+				count += 1
+				hats[line.id] = Toys.Hats[(count * 4) % #Toys.Hats + 1].id
+			end
+		end
+		return { user = user, name = name, best = 900, pages = pages, pile = pile, pets = pets, hats = hats }
 	end
 	local c, h, _, Ranch, plot = home({
 		pets = { { "staticat", 9 }, { "budling", 40 } },
 		jump = { "budling" },
 		open = 2,
 		mama = false,
+		clients = { "pets", "worlds", "world_toon", "flight", "seesaw", "ranch", "toys" },
 		others = {
 			[2] = row(9002, "Mika", 0, { 30, 120, 9, 4, 700, 2, 60000, 900000 }, { 1, 2, 4, 5 }, 6),
 			[3] = row(9003, "Sunny_Bear", 2, { 5, 14, 3, 200000 }, { 1 }, 3),

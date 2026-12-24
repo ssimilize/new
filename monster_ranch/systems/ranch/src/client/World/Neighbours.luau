@@ -240,12 +240,36 @@ function Neighbours:_arrive(home: any, line: string, pet: any)
 		end,
 	})
 	home.bodies[line] = guest
+	self:_hat(home, guest)
+end
+
+-- Every player's hats are in their row; Toys knows how one sits on a head (requests/ranch.md asks for a name of its own).
+function Neighbours:_hat(home: any, guest: any)
+	local id = (home.row.hats or {})[guest.line]
+	local body = guest.body
+	local fits = guest.hatOn and math.abs(body.height / guest.hatOn - 1) < 0.08 and guest.hatForm == body.form
+	if guest.hat == id and (fits or not id) then
+		return
+	end
+	if guest.off then
+		guest.off()
+		guest.off = nil
+	end
+	guest.hat, guest.hatOn, guest.hatForm = id, body.height, body.form
+	local Toys = self.ctx:Get("Toys")
+	local hats = id and Toys and Toys:_parts().hats
+	if hats and self.ctx.World.Kit:Has(hats.recipe(id)) then
+		guest.off = hats.put(self.ctx, body, id, self.folder)
+	end
 end
 
 function Neighbours:_leave(home: any, line: string)
 	local guest = home.bodies[line]
 	home.bodies[line] = nil
 	guest.stop()
+	if guest.off then
+		guest.off() -- before the body: a hat goes back to the kit, not down with her
+	end
 	if not guest.body.gone then
 		guest.body:Destroy()
 	end
@@ -300,6 +324,9 @@ function Neighbours:_cast(at: Vector3)
 					guest.body:Rank(one.pet.rank)
 				end
 				guest.home = spot(line, one.pet, Laws.bodyStuds(one.pet.kg))
+			end
+			if one then
+				self:_hat(home, guest)
 			end
 		end
 	end

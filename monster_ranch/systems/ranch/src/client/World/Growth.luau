@@ -29,7 +29,7 @@ local STEPS = {
 		name = "balloon",
 		lines = 24,
 		things = {
-			{ "toon/balloon", at(-44, 31, -20), 1.1, { bob = 1.6, sway = 4, period = 14 } },
+			{ "toon/balloon", at(-85, 70, -40), 1.05, { bob = 1.6, sway = 4, period = 14 } },
 		},
 	},
 	{ name = "monument", lines = 36, things = { { "toon/monument", at(-6, 0, -17, 60), 1 } } },
@@ -42,7 +42,7 @@ local STEPS = {
 			{ "toon/lolly", at(10.5, 0, -62.5, 0), 0.5, { sway = 3, period = 7 } },
 		},
 	},
-	{ name = "rainbow", pages = 9, things = { { "toon/rainbow", at(0, 0, -54.5), 1.4 } } },
+	{ name = "rainbow", pages = 9, things = { { "toon/rainbow", at(0, 0, -60), 2.1 } } }, -- in the plane of the gate and wider than its ears: a frame from both sides, never a bar
 }
 local HIGH, FALL = 46, 0.9 -- studs, seconds
 

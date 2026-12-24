@@ -90,21 +90,28 @@ return {
 					turf.c[#turf.c - 2] = colour
 				end
 			end
-			-- Ticks: three blades from one foot, darker or lighter than what they lie on.
+			-- Ticks: three strokes beside each other, long, middling and short, a little darker or lighter than what they
+			-- lie on. Never a fan from one foot: lying flat before the camera that is an arrow somebody dropped.
 			for index = 1, 190 do
 				local x, z = (random() - 0.5) * 114, (random() - 0.5) * 114
 				if Lawn.free(x, z, -0.6) then
-					local size = 1 + 0.9 * random()
+					local size = 0.5 + 0.45 * random()
 					local colour = if index % 3 == 0
 						then Shape.Colour.light(Lawn.tone(x, z), 0.28)
-						else Shape.Colour.mix(Lawn.tone(x, z, true), 0x3BA85C, 0.6)
-					local lean = (random() - 0.5) * 0.8
+						else Shape.Colour.mix(Lawn.tone(x, z, true), 0x3BA85C, 0.36)
+					local lean = (random() - 0.5) * 0.8 + index * 2.4 -- each its own way
 					for k = -1, 1 do
-						local a = k * 0.55 + lean
-						local long = size * (1 - 0.25 * math.abs(k))
-						local ex, ez = x + math.sin(a) * long, z + math.cos(a) * long
-						local w = 0.17 * size
-						flat({ { x + k * 0.2 + w, z }, { ex, ez }, { x + k * 0.2 - w, z } }, colour)
+						local a = lean + k * 0.1
+						local long = size * (0.85 - 0.25 * k)
+						local w = 0.13 * size
+						local ax, az = math.sin(a), math.cos(a)
+						local fx, fz =
+							x + math.cos(lean) * k * 0.42 * size, z - math.sin(lean) * k * 0.42 * size
+						flat({
+							{ fx + az * w, fz - ax * w },
+							{ fx + ax * long, fz + az * long },
+							{ fx - az * w, fz + ax * w },
+						}, colour)
 					end
 				end
 			end

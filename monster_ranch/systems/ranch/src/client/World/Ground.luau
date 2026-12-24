@@ -17,7 +17,8 @@ Ground.WATER = 0.5 -- height of its water
 Ground.BELL = Vector3.new(12, 0, -57)
 Ground.HILL = 6 -- height of her hill
 Ground.SPAWN = Vector3.new(47, 0, 10) -- beside the pad
-Ground.LOOK = Vector3.new(6, 0, -36) -- what the first look falls on
+-- What the first look falls on: a little left of the seesaw, so that Big Mama's face is in the picture as well as the tower.
+Ground.LOOK = Vector3.new(-3.7, 0, -25)
 
 local HALF = 60
 local PANEL = 20
@@ -50,7 +51,7 @@ end
 -- Where daisies stand: x, z, size. Around the places where somebody stands and looks.
 Ground.DAISIES = {
 	{ 40.5, 13, 0.65 },
-	{ 52.5, 8, 0.75 },
+	{ -27, 10, 1.1 }, -- none beside the pad: there one looks at the medal shelf
 	{ 47, 19, 0.6 },
 	{ 31, 11.5, 0.9 },
 	{ 34, -10, 0.8 },
