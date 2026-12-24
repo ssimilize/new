@@ -91,6 +91,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | seraph | Six Wings | wings | sixwings | 5 | Two up, two to the sides, two small ones down, white feathers with ends of sky |
 | skimmer | Skimmer | wings | free | 3 | A dragonfly's four long wings of thin glass with a net of veins and a dark spot at each tip |
 | sleepyking | Sleepy King | wings | shadowking | 5 | A cat made of night lies on her back, chin on her head, both paws over her shoulders, a crown that is too small for it |
+| slips | Overdue Slips | wings | nightschool | 4 | Three detention slips of thick paper stand in the air behind her, each with the red stamp of a grumpy little face, their lower corners burning with small mint flames |
 | summerslice | Summer Slice | wings | free | 2 | Two slices of melon a side, one of them bitten |
 | suncatchers | Sun Catchers | wings | firstcheese | 4 | Two blue solar panels on orange hinges |
 | sundaybest | Sunday Best | wings | free | 4 | One pair of wings as they are in old paintings, three layers of feathers, longer than she is tall |

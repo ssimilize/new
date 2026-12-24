@@ -115,6 +115,11 @@
    "colours": { "skin": "FBDCC8", "hair": "989DB2", "tip": "7A3F82", "main": "2C3A66", "second": "5E2E5C", "accent": "D8473C", "metal": "CF9F43", "glow": "7DE8C2" },
    "face": { "eye": "3FAE92", "eye2": "B4F5DD", "brow": "5A5E74" },
    "what": "hair = ash grey, tip = plum strand, main = ink blue coat, second = dark plum lining and trousers, accent = red stamps, metal = brass, glow = mint flames; paper and soles are cream F4EAD2 = metal towards white"
+  },
+  "moonpatrol": {
+   "colours": { "skin": "FBE0CB", "hair": "1F5A60", "tip": "3F9A98", "main": "26356F", "second": "667089", "accent": "F8E39A", "metal": "C9D2E2", "glow": "FFF3C0" },
+   "face": { "eye": "7E9CC8", "eye2": "D6E6FA", "brow": "17424A" },
+   "what": "hair = dark teal, tip = lighter teal and sandal straps, main = night blue coat, second = slate jacket and trousers, accent = moon yellow and sash, metal = silver, glow = moonlight; wood of the sheath is 4A3026"
   }
  }
 }

@@ -18,7 +18,7 @@ local PATH = {
 	V(0, 0.71, 2.64),
 }
 local WIDE = { 0.48, 0.58, 0.53, 0.43, 0.32, 0.2 }
-local PLATES = { { 0.36, 0.56, 0.31 }, { 0.585, 0.46, 0.27 }, { 0.775, 0.34, 0.2 } } -- share, height, half its width
+local PLATES = { { 0.36, 0.7, 0.32 }, { 0.61, 0.56, 0.27 }, { 0.83, 0.36, 0.19 } } -- share, height, half its width
 
 return {
 	id = "plushtail",
@@ -102,10 +102,10 @@ return {
 					path = {
 						foot,
 						foot + way * (high + 0.12) * 0.5,
-						foot + way * (high + 0.12) + along * 0.16,
+						foot + way * (high + 0.12) + along * high * 0.16,
 					},
 					wide = { half * 0.86, half, half * 0.92, half * 0.58 },
-					deep = { half * 0.62, half * 0.78, half * 0.66, half * 0.36 },
+					deep = { half * 0.6, half * 0.66, half * 0.56, half * 0.3 },
 					out = along,
 					sides = if w.far then 7 else 13,
 					rings = if w.far then 5 else 7,
@@ -126,7 +126,7 @@ return {
 				local ring = {}
 				for j = 0, 10 do
 					local a = j / 10 * 2 * math.pi
-					local x, y = math.cos(a) * (half * 0.96 + 0.015), math.sin(a) * (half * 0.86 + 0.02)
+					local x, y = math.cos(a) * (half * 0.96 + 0.015), math.sin(a) * (half * 0.66 + 0.02)
 					local share = one[1] + y / sum[#line]
 					local m = share * (#WIDE - 1)
 					local round = WIDE[m // 1 + 1] + (WIDE[m // 1 + 2] - WIDE[m // 1 + 1]) * (m % 1)

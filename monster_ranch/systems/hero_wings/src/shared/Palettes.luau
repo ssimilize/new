@@ -391,4 +391,21 @@ return {
 			brow = 0x5A5E74,
 		},
 	},
+	moonpatrol = {
+		colours = {
+			skin = 0xFBE0CB,
+			hair = 0x1F5A60,
+			tip = 0x3F9A98,
+			main = 0x26356F,
+			second = 0x667089,
+			accent = 0xF8E39A,
+			metal = 0xC9D2E2,
+			glow = 0xFFF3C0,
+		},
+		face = {
+			eye = 0x7E9CC8,
+			eye2 = 0xD6E6FA,
+			brow = 0x17424A,
+		},
+	},
 }
