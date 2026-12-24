@@ -4,7 +4,7 @@
 
 	  Light.awake(lights of the home, guests, night?) -> n    how many are awake tonight (the giant lends a small home some; one more from
 	                                                      night 25, two from 50)
-	  Light.new({ hands = { [user] = lights }, things = { [id] = natural size } }) -> book
+	  Light.new({ hands = { [user] = lights }, things = { [id] = natural size | { natural, size = as it stands there, cap } } }) -> book
 	  book.things[id] = { natural, size, lights, awake, by = whose light it is | nil, coming = lights on their way to it }
 	  book.hands[user]  book.sacks[who]  book.cart  book.air = { { at, to, lights, size, by } }
 
@@ -44,8 +44,16 @@ function Light.new(options: any): any
 	for user, lights in options.hands do
 		self.hands[user] = lights
 	end
-	for id, natural in options.things do
-		self.things[id] = { natural = natural, size = natural, lights = 0, awake = false, coming = 0 }
+	for id, row in options.things do
+		local thing = if type(row) == "table" then row else { natural = row }
+		self.things[id] = {
+			natural = thing.natural,
+			size = thing.size or thing.natural,
+			cap = thing.cap or 3,
+			lights = 0,
+			awake = false,
+			coming = 0,
+		}
 	end
 	self.total = self:Sum()
 	return self
@@ -125,7 +133,7 @@ function Light:Draw(by: any, from: any, to: any, size: number, now: number): (an
 		return nil, "same"
 	end
 	local can = hands[by] + (if giver and giver.by == by then giver.lights else 0)
-	local want = math.clamp(size, 0, 3)
+	local want = math.clamp(size, 0, taker.cap)
 	while want > 0 and price(taker.natural, want) > own + can do
 		want -= 1 -- not enough for a hill: then a house
 	end

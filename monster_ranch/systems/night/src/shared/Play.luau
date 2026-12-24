@@ -10,7 +10,7 @@
 	        ask { sizes } | met | take { thing, lights } | tip { user, lights } | full | over { won, kept }
 	        hot { thing } | bowl { way } | polish { who, thing } | umbrella { who } | pillow { who, thing } | sheet { who } | parcel { user }
 	  play:Draw(user, from, to, size) -> flight | nil, why        play:Shrink(user, id) -> boolean
-	  play:Bump(user, who) -> "laugh" | "stop" | nil              she rides into one of them
+	  play:Bump(user, who, size?) -> "laugh" | "stop" | nil       she rides into one of them, as large as that (else a kitten)
 	  play.crowd[who] = { who, kind, born, size, x, z, way, d, need, hold, slow, out, thing }        play.t = seconds since the first bell
 	  play.ready[id] = second from which a thing can do something again          play.over = false | { won, kept }
 
@@ -660,7 +660,7 @@ function Play:Shrink(user: any, id: any): boolean
 	return true
 end
 
-function Play:Bump(user: any, who: number): string?
+function Play:Bump(user: any, who: number, size: number?): string?
 	local one = self.crowd[who]
 	if not one or self.over or (self.bumps[user] or 0) > self.t then
 		return nil
@@ -670,8 +670,8 @@ function Play:Bump(user: any, who: number): string?
 		one.sheet, one.hold = nil, self.t + 1.5 -- so that is no chair
 		self:_tell("sheet", { who = who })
 	end
-	if one.size == 1 then
-		one.hold = math.max(one.hold, self.t + 1) -- as large as she: they only stop and stare
+	if not Rules.beats(size or 0, one.size) then
+		one.hold = math.max(one.hold, self.t + 1) -- the wrong size: they only stop and stare
 		return "stop"
 	end
 	if self:_laugh(one, 1, "rider") then

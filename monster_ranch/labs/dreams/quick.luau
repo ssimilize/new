@@ -1,12 +1,16 @@
 -- Runs pure specs of dreams without the mock of the engine: seconds instead of a place in the queue. The real run stays scripts/test.
 --   lune run labs/dreams/quick solver plan ride          only=river: just the tests with this in their name
 local fs, luau, process = require("@lune/fs"), require("@lune/luau"), require("@lune/process")
-local loaded, tree = {}, nil
+local roblox = require("@lune/roblox")
+local loaded = {}
 local function node(path)
 	return setmetatable({}, {
 		__index = function(_, key)
 			if key == "Path" then
 				return path
+			end
+			if key == "Name" then
+				return string.match(path, "[^/]+$")
 			end
 			if key == "Parent" then
 				return node(string.match(path, "^(.*)/[^/]+$"))
@@ -41,7 +45,11 @@ local function load(one)
 				},
 				script = node(path),
 				require = load,
-				Color3 = require("@lune/roblox").Color3,
+				Color3 = roblox.Color3,
+				Vector3 = roblox.Vector3,
+				Vector2 = roblox.Vector2,
+				CFrame = roblox.CFrame,
+				Enum = roblox.Enum,
 			},
 			codegenEnabled = true,
 		})()

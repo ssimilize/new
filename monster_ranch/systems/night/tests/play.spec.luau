@@ -200,7 +200,7 @@ return function(t)
 					end
 				end
 				if near then
-					play:Bump("me", near)
+					play:Bump("me", near, if play.crowd[near].size == 0 then 1 else 0) -- kitten and horse she is at will
 				end
 			end
 			if who ~= "never" and play.t > hands then

@@ -2,7 +2,8 @@
 	Yard: the ways up the hill, laid round what stands there. Pure. One field of steps from the bell over a grid of 2 studs, one for the small
 	(kitten, horse: a horse stands in their way) and one for the large (a house steps over a horse); from each gate one walks downhill in it.
 
-	  Yard.new({ bell = { x, z }, gates = { { x, z } }, things = { { x, z, size 0..3, wide? } }, path? = (x, z) -> boolean }) -> yard
+	  Yard.new({ bell = { x, z }, gates = { { x, z } }, things = { { x, z, size 0..3, wide? } }, path? = (x, z) -> boolean }, pause?) -> yard
+	        pause() is called after each field and each way: 20 ms on a PC is too long for one frame
 	  yard[1].small, yard[1].large = way       way = { points = { { x, z, d } }, long, knocks }      d = studs still to go; the gate first
 	        knocks = something is walled in: they knock politely, the hedge bows. There is always a way.
 	  Yard.at(way, d) -> x, z, dx, dz          where one is with d studs to go, and which way one looks
@@ -182,15 +183,18 @@ local function walk(self: any, cost: { number }, far: { number }, gate: any): an
 	return { points = line, long = long, knocks = knocks }
 end
 
-function Yard.new(options: any): { any }
+function Yard.new(options: any, pause: (() -> ())?): { any }
+	local rest = pause or function() end
 	local self = { x = options.bell.x, z = options.bell.z }
 	local yard = {}
 	for name, from in { small = 1, large = 2 } do
 		local cost = ground(self, options, from, ROOM[name])
 		local far = field(self, cost)
+		rest()
 		for index, gate in options.gates do
 			yard[index] = yard[index] or {}
 			yard[index][name] = walk(self, cost, far, gate)
+			rest()
 		end
 	end
 	return yard
