@@ -11,6 +11,7 @@
 		                                              the glass shows, and says what nobody could have pressed. One to three minutes a
 		                                              step, so through the queue: python tools/line.py start + test ! lune run scripts/evening ...
 		lune run scripts/evening -- --clumsy          somebody who gets everything wrong first (evening/Clumsy) and still has to arrive
+		lune run scripts/evening -- --release 14      this day of the release (content/Opening); 0 when nothing is said, the day it opens
 		lune run scripts/evening -- --out previews/reports/evening.md     --seed 1
 
 	What a step needs from an earlier one that is stuck is given to the bot ("helped"), so that one stuck step does not hide
@@ -44,7 +45,7 @@ task.wait = function()
 end
 Loader.setGlobal("task", task)
 
-local options: any = { seed = 1, nonsense = 0, players = 1 }
+local options: any = { seed = 1, nonsense = 0, players = 1, release = 0 }
 local index = if process.args[1] == "--" then 2 else 1
 while process.args[index] do
 	local name = string.match(process.args[index], "^%-%-(%w+)$")
@@ -76,6 +77,8 @@ local ok, err = xpcall(function()
 			return Loader.get("Systems." .. system .. "." .. module)
 		end,
 	}
+	-- The day the game opens: what comes later (content/Opening) is not there yet. --release 14 and 35 ask for other days.
+	t.Content("Opening").pretend(options.release)
 	local names = Steps({}, t) -- only to know their order
 	local function place(id: string?): number?
 		for i, step in names do

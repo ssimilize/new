@@ -7,6 +7,7 @@
 	          (content/Hearts), prints = { [land] = true },
 	          enough = { [land] = hearts it took until its Hill could be called },
 	          poured = nil | { old, new } | true: the first new friend had all the light, once (server/Pour)
+	          feet = true: she has come home for the first time and hopped off (HERO.md 7)
 	          began = when the first evening began, seconds since 1970, as long as its eye has not been seen,
 	          lands = { [land] = { step = 0.., done = { [name] = true } } }: how far the story of a land is for this player
 	Hears     Big.Sized, Ring.Over, Hold.Given, Friends.Joined, Friends.Team, Tasks.Done, Bag.Got, Home.Placed, Work.Shown, Hills.Over
@@ -325,6 +326,22 @@ local function gong(player: any, now: number)
 	end
 end
 
+-- The first time she comes home with something in her pocket: she hops off, and walks into her garden on her own feet. In the air, in
+-- a fight or in somebody's hands Mount says no; then a little later.
+local function feet(player: any)
+	local save, Home = ctx:Section(player), ctx:GetSystem("Home")
+	local site = Home and not save.feet and save.began and save.seen.pocket and Home:Site(player)
+	if
+		site
+		and Mount.Foot
+		and Mount:Near(player, site.x, site.z, Config.GARDEN)
+		and Mount:Foot(player, true)
+	then
+		save.feet = true
+		ctx:Dirty(player, "feet")
+	end
+end
+
 local function eye(player: any, now: number)
 	local Home = ctx:GetSystem("Home")
 	local minutes = played(player, now)
@@ -492,6 +509,7 @@ function Story.Init(context)
 				release(player)
 			end
 			gong(player, now)
+			feet(player)
 			eye(player, now)
 		end
 	end)

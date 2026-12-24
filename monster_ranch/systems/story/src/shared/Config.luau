@@ -201,6 +201,7 @@ return {
 	-- The pants over the street: the line, half its length between the posts, the pants as a pair and as a roof (it ends at 30).
 	WASHING = { x = -330, z = -300, up = 114, posts = 94, small = 0.12, scale = 1.35 },
 	BRIDGE = { x = -10, z = 352 },
+	GARDEN = 34, -- studs from the middle of her ranch: here she hops off when she comes home for the first time
 	BANK = { x = -125, z = 395 }, -- four mushrooms in four sizes: the first things a finger is tried on
 	LAKE = { x = 0, z = -9 }, -- the heel of the first footprint
 	-- When nothing happens the light on her shoulder flies ahead: so long after the last step, or once she has stood still, and again.

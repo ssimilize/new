@@ -75,6 +75,21 @@ return function(bot, t)
 		-- A friend is at it, or she lies there herself, or it is bedtime: she waits a little, then it is something for another time.
 		if ASKED[best.kind] then
 			local fine, why, wait = false, nil, bot:Now() + 40
+			-- It wears a nightcap: she stamps beside it as a house, and it wakes.
+			if not bot:Awake(best.kind) then
+				local was = bot:Size()
+				bot:Doing("wake a sleeper")
+				bot:Be(2)
+				local answer = bot:Ask("Tasks.Begin", { task = best.id })
+				bot:Need(
+					answer.fit == "woke" and bot:Awake(best.kind),
+					"caps",
+					best.kind .. " sleeps on beside a house that stamps"
+				)
+				bot:Wait(3)
+				bot:Be(was)
+				bot:Doing("task " .. best.kind)
+			end
 			repeat
 				fine, why = bot:Try("Tasks.Begin", { task = best.id })
 				if not fine then
@@ -603,6 +618,13 @@ return function(bot, t)
 					end)
 				end
 				bot:Walk(site.x, site.z, 20)
+				bot:Need(
+					bot:Wait(4, function()
+						return bot:Afoot()
+					end),
+					"story",
+					"she comes home and does not hop off"
+				)
 				local recipe = next(bot.h:Section(bot.player, "Bag").thing)
 				local answer = bot:Ask("Home.Place", { recipe = recipe, x = 10, z = 10, turn = 0 })
 				local slot = bot:Need(answer and answer.slot, "home", "Home.Place names no slot")
@@ -610,6 +632,61 @@ return function(bot, t)
 				bot:Ask("Big.Size", { key = key, size = 1 })
 				bot:Need(bot:Sys("Big"):Size(key) == 1, "home", "a piece at home that does not grow")
 				story("place")
+			end,
+		},
+		{
+			id = "bricks",
+			does = "build",
+			minute = 11,
+			text = "A present beside the door: four bricks, tink, tonk; the light goes from the cottage into the third: TOCK",
+			before = free,
+			run = function()
+				local home = bot.h:Section(bot.player, "Home")
+				local site, Big = bot:Sys("Home"):Site(bot.player), bot:Sys("Big")
+				local key = nil
+				for slot, piece in home.pieces do
+					local n = tonumber(string.match(slot, "%d+"))
+					if string.sub(piece.recipe, 1, 5) == "toon/" and piece.size > 0 then
+						key = "h_" .. bot.player.UserId .. "_" .. n
+					end
+				end
+				bot:Need(key, "home", "no cottage stands there")
+				bot:Ask("Big.Size", { key = key, size = 2 })
+				bot:Need(
+					bot:Wait(5, function()
+						return type(home.bricks) == "table"
+					end),
+					"home",
+					"the cottage is a house and no present lies beside its door"
+				)
+				bot:Walk(site.x + home.bricks.x, site.z + home.bricks.z, 12)
+				local row = bot:Ask("Home.Unwrap", {}).slots
+				local Chain = t.Shared("Chain", "Chain")
+				bot:Wait(1)
+				local function last(): boolean -- does the row reach its end?
+					for _, link in Chain.run(home.pieces, row[1]) do
+						if link.slot == row[4] then
+							return true
+						end
+					end
+					return false
+				end
+				bot:Need(
+					not last(),
+					"home",
+					"the last brick falls before the third is a house: nothing to learn"
+				)
+				bot:Ask("Chain.Tickle", { site = site.id, slot = row[1] })
+				bot:Wait(8)
+				bot:Ask("Big.Size", { key = key, size = 0 })
+				bot:Ask("Big.Size", {
+					key = "h_" .. bot.player.UserId .. "_" .. string.match(row[3], "%d+"),
+					size = 2,
+				})
+				bot:Need(last(), "tools", "three lights in the third brick and the last one stands")
+				bot:Ask("Chain.Tickle", { site = site.id, slot = row[1] })
+				bot:Wait(8)
+				bot:Need(Big:Pool(bot.player) >= 3, "big", "lights are lost")
 			end,
 		},
 		{
@@ -653,9 +730,29 @@ return function(bot, t)
 		{
 			id = "race",
 			minute = 17,
-			text = "A race through gates in four sizes",
+			text = "The first nightcap flies up; who lies under it is awake: a race through gates in four sizes",
 			before = free,
 			run = function()
+				local Caps = bot:Sys("Caps")
+				if not bot:Awake("race") then
+					play(180, function()
+						return Caps:Up(bot.player) ~= nil
+					end)
+					local cap = bot:Need(
+						Caps:Up(bot.player),
+						"caps",
+						"three minutes after her house stands no cap has flown"
+					)
+					bot:Need(cap.id == "race", "caps", "the first cap hangs over " .. cap.id)
+					bot:Walk(cap.x, cap.z, 24)
+					bot:Need(
+						bot:Wait(4, function()
+							return bot:Awake("race")
+						end),
+						"caps",
+						"she stands under the cap and the dog sleeps on"
+					)
+				end
 				first({ "race" })
 			end,
 		},

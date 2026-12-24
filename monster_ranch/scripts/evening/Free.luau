@@ -79,8 +79,12 @@ return function(bot, t, hands)
 						bot:Wait(4)
 					end)
 				end
-			else
+			elseif bot:Awake(row.kind) or bot:Now() > (bot.stamps or 0) then
+				-- Whoever sleeps is left to the sunrises, but now and then somebody curious cannot wait.
 				add("task " .. row.kind, row.id, row.x, row.z, function()
+					if not bot:Awake(row.kind) then
+						bot.stamps = bot:Now() + 360
+					end
 					hands.solve(row, PATIENCE)
 				end)
 			end

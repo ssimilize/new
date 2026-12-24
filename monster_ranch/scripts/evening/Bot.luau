@@ -408,7 +408,7 @@ function Bot:Sight(reach: number): { any }?
 		local open, paid = {}, {}
 		local Tasks, Home, Hills = self.h:System("Tasks"), self.h:System("Home"), self.h:System("Hills")
 		if Tasks then
-			for _, row in Tasks:Open(self.Lands.at(at.x, at.z)) do
+			for _, row in Tasks:Open(self.Lands.at(at.x, at.z), me) do
 				open[row.id] = row
 			end
 			paid = self.h:Section(me, "Tasks").done
@@ -443,13 +443,35 @@ function Bot:_ground(x: number, z: number, now: number): number
 	return if now < y - 60 then now else y
 end
 
+-- This kind of play is awake for her (systems/caps).
+function Bot:Awake(kind: string): boolean
+	local Caps = self.h:System("Caps")
+	return Caps == nil or Caps:Awake(self.player, kind)
+end
+
+-- On her own feet since she hopped off (HERO.md 7).
+function Bot:Afoot(): boolean
+	local Mount = self:Sys("Mount")
+	return Mount.Afoot ~= nil and Mount:Afoot(self.player)
+end
+-- Up again, as holding the stick for two seconds or a tap on it does.
+function Bot:Up()
+	if self:Afoot() then
+		self:Ask("Mount.Foot", { on = false })
+		self:Wait(1)
+	end
+end
+function Bot:Pace(): number
+	return if self:Afoot() then 18 else self.Big.SIZES[self:Size() + 1].speed
+end
+
 function Bot:Toward(x: number, z: number): number
 	local at, far = self:At(), self:Far(x, z)
 	if far < 0.5 then
 		self:Wait(0.2)
 		return far
 	end
-	local step = math.min(far, self.Big.SIZES[self:Size() + 1].speed * 0.2)
+	local step = math.min(far, self:Pace() * 0.2)
 	local nx, nz = at.x + (x - at.x) / far * step, at.z + (z - at.z) / far * step
 	self:Try("Mount.Walk", {
 		x = nx,
@@ -463,6 +485,9 @@ end
 
 -- till() = true ends the way before she is there.
 function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
+	if self:Far(x, z) > 60 then
+		self:Up()
+	end
 	local tries, late = 0, self:Now() + 20 + self:Far(x, z) / 8
 	local goal = near or 6
 	while self:Far(x, z) > goal and not (till and till()) do
@@ -470,7 +495,7 @@ function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
 			self:Stuck("mount", string.format("comes no nearer than %.0f to %d, %d", self:Far(x, z), x, z))
 		end
 		local at, far = self:At(), self:Far(x, z)
-		local step = math.min(far, self.Big.SIZES[self:Size() + 1].speed * 0.2)
+		local step = math.min(far, self:Pace() * 0.2)
 		local nx, nz = at.x + (x - at.x) / far * step, at.z + (z - at.z) / far * step
 		local fine, why = self:Try("Mount.Walk", {
 			x = nx,
@@ -531,6 +556,7 @@ end
 -- A size for what she rides; borrows from the things nearby when the hand is too empty.
 function Bot:Be(size: number, borrow: boolean?)
 	local key = self:Key()
+	self:Up()
 	if self:Size() == size then
 		return
 	end
