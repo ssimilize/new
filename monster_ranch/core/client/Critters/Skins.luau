@@ -137,9 +137,24 @@ function Skins:_work()
 	end)
 end
 
+-- Who wears it now goes before what is painted ahead.
+function Skins:_first(skin: any)
+	skin.ahead = false
+	local at = table.find(self.queue, skin)
+	if not at then
+		return
+	end
+	table.remove(self.queue, at)
+	local to = 1
+	while self.queue[to] and not self.queue[to].ahead do
+		to += 1
+	end
+	table.insert(self.queue, to, skin)
+end
+
 function Skins:_get(skin: any, fn: (any, { number }) -> (), ahead: boolean?): () -> ()
 	if not self.made[skin.key] then
-		skin.ramp, skin.users, skin.waiting, skin.mb = Kept.ramp(skin.look), 0, {}, 0
+		skin.ramp, skin.users, skin.waiting, skin.mb, skin.ahead = Kept.ramp(skin.look), 0, {}, 0, true
 		self.made[skin.key] = skin
 		table.insert(self.queue, skin)
 	end
@@ -149,12 +164,9 @@ function Skins:_get(skin: any, fn: (any, { number }) -> (), ahead: boolean?): ()
 		fn(skin.content, skin.ramp)
 	elseif not skin.failed then
 		skin.waiting[fn] = true
-		-- Who wears it now goes before what is painted ahead.
-		local at = not ahead and skin.ahead and table.find(self.queue, skin)
-		if at then
-			table.insert(self.queue, 1, table.remove(self.queue, at))
+		if skin.ahead and not ahead then
+			self:_first(skin)
 		end
-		skin.ahead = ahead and skin.ahead ~= false
 		self:_work()
 	end
 	local back = false
