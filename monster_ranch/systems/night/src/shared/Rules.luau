@@ -3,7 +3,7 @@
 
 	  by size + 1    PACE studs a second   BREATH seconds a thing pants after its joke   GROW until it can do something again
 	                 REACH studs along the way   MOST how many one joke hits   LAUGHS until somebody rolls down the hill
-	  KINDS          { id, size, pace, loves, never (acts: Acts.luau), from = first night, wants }
+	  KINDS          { id, size, pace, loves, never (acts: Acts.luau), from = first night, wants, three = who jumps out of him when he rolls }
 	  MACHINES       { id, name, from, asks = { { sizes that must be awake at once }, ... } }
 	  TRICKS         { id, from, ... } what one of them can do besides walking and sucking: a new one every five nights from 20 to 50
 	  TRAITS         { id, name, many, ... } what a night does to all of them; what is not said is as always
@@ -57,6 +57,9 @@ local Rules = {
 	WISH = 14, -- seconds a machine waits for its sizes
 	GRAB = 10, -- then it takes a light and asks again
 	GRABS = 4, -- and is full
+	POKE = 0.6, -- seconds it has asked for a kitten before one can tickle it oneself
+	TRIPS = 5, -- studs before the gate: in the first night whoever carries light falls over there
+	MACHINE = { x = 13, z = 1, reach = 12 }, -- where it stands, from the first gate
 }
 
 Rules.KINDS = {
@@ -67,7 +70,16 @@ Rules.KINDS = {
 	{ id = "snatch", size = 0, pace = 1.3, loves = "throw", never = "light", from = 4, wants = "hats" },
 	{ id = "dusty", size = 1, pace = 0.9, loves = "leaf", never = "wet", from = 5, wants = "panting" },
 	{ id = "drip", size = 0, pace = 0.8, loves = "light", never = "slide", from = 6, wants = "high" },
-	{ id = "coat", size = 2, pace = 0.9, loves = "music", never = "leaf", from = 7, wants = "near" },
+	{
+		id = "coat",
+		size = 2,
+		pace = 0.9,
+		loves = "music",
+		never = "leaf",
+		from = 7,
+		wants = "near",
+		three = "pip",
+	},
 	{ id = "shh", size = 1, pace = 0.8, loves = "ring", never = "throw", from = 8, wants = "unseen" },
 	{ id = "plug", size = 2, pace = 0.7, loves = "roll", never = "bounce", from = 9, wants = "distant" },
 	{ id = "doze", size = 2, pace = 0.6, loves = "room", never = "ring", from = 10, wants = "bed" },
@@ -100,13 +112,13 @@ Rules.TRICKS = {
 	{ id = "baron", name = "The Baron on Foot", from = 50, size = 2, haste = 1.25 }, -- all hurry; he laughs only at what is beside itself
 } :: { any }
 
--- The nine that were played through; the other fourteen of the page come in when their rule is built.
+-- Tuned in the browser with bowling and "beside itself" in it (labs/webnight, 5,000 nights). The nine that were played through; the other fourteen of the page come in when their rule is built.
 Rules.TRAITS = {
-	{ id = "fog", name = "Fog", pace = 0.9, sight = 7, many = 1 },
-	{ id = "snow", name = "Snow", pace = 0.75, breath = 1.3, grow = 1.5, many = 0.7 },
+	{ id = "fog", name = "Fog", pace = 0.85, sight = 7, many = 0.9 },
+	{ id = "snow", name = "Snow", pace = 0.75, breath = 1.3, grow = 1.5, many = 0.95 },
 	{ id = "nomoon", name = "No moon", reach = 0.8, sight = 10, many = 1 },
 	{ id = "kittens", name = "All kittens", size = 0, many = 1.2, not_with = "boots" },
-	{ id = "boots", name = "Riding boots", size = 1, many = 0.6, not_with = "kittens" },
+	{ id = "boots", name = "Riding boots", size = 1, many = 0.8, not_with = "kittens" },
 	{ id = "tail", name = "Tail wind", pace = 1.35, many = 0.9 },
 	{ id = "sleepy", name = "Sleepy yard", pace = 0.85, breath = 1.5, many = 1 },
 	{ id = "backdoor", name = "Back door", pace = 0.9, sight = 14, ways = 2, many = 1 },

@@ -569,6 +569,10 @@ function Night.Init(context)
 	ctx.Net:Handle("Bump", function(player, args)
 		local at = mine(player, args.user)
 		local one = at.play.crowd[args.who]
+		if args.who == 0 then
+			local gate, M = at.field.gates[1], Rules.MACHINE
+			one = { x = gate.x + M.x, z = gate.z + M.z }
+		end
 		local x, z = inside(at, player)
 		if not one or not x or not z then
 			return { what = false }
@@ -577,6 +581,9 @@ function Night.Init(context)
 		local reach = Config.BUMP + Table.SIZES[size + 1].studs / 2
 		if (one.x - x) ^ 2 + (one.z - z) ^ 2 > reach * reach then
 			return { what = false }
+		end
+		if args.who == 0 then
+			return { what = at.play:Poke(player.UserId, size) and "laugh" }
 		end
 		return { what = at.play:Bump(player.UserId, args.who, size) or false }
 	end)

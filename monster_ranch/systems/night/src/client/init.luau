@@ -11,6 +11,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Live = require(ReplicatedStorage.Packages.Live)
 local HomeRules = require(ReplicatedStorage.Systems.Home.Rules)
+local Rules = require(ReplicatedStorage.Systems.Night.Rules)
 local Shared = ReplicatedStorage.Systems.Night
 local Config = require(Shared.Config)
 local Crowd = require(Shared.Crowd)
@@ -297,7 +298,13 @@ local function bumps(dt: number, at: Vector3)
 	if bump > 0 then
 		return
 	end
-	local who = show:Nearest(at.X, at.Z, 3 + ({ 1, 4, 13, 40 })[ctx:Get("Mount"):Size() + 1])
+	local size = ctx:Get("Mount"):Size()
+	local who = show:Nearest(at.X, at.Z, 3 + ({ 1, 4, 13, 40 })[size + 1])
+	-- The machine asks for a kitten, and she is one: under its belly with her.
+	if not who and size == 0 and show.asks and #show.asks == 1 and show.asks[1] == 0 then
+		local far = (show:Machine() - at) * V(1, 0, 1)
+		who = if far.Magnitude < Rules.MACHINE.reach then 0 else nil
+	end
 	if who then
 		bump = BUMP
 		local on = show

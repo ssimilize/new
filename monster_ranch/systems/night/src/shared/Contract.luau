@@ -16,8 +16,8 @@ return function(T)
 			},
 			-- Its light flies home and it is a kitten -> { ok }
 			Shrink = { args = T.struct({ user = T.userId, id = id }), rate = 6 },
-			-- I ride into one of them -> { what = "laugh" | "stop" | false }
-			Bump = { args = T.struct({ user = T.userId, who = T.integer(1, 65535) }), rate = 4 },
+			-- I ride into one of them, or as a kitten into the machine (who = 0) -> { what = "laugh" | "stop" | false }
+			Bump = { args = T.struct({ user = T.userId, who = T.integer(0, 65535) }), rate = 4 },
 			-- My own night is over now: nothing is lost by it
 			Stop = { args = T.none, rate = 1 },
 		},

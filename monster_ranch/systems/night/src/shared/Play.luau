@@ -8,8 +8,9 @@
 	        come { who, kind, size, way } | laugh { who, thing, act, double } | dull { thing } (the crowd knows that one) | roll { who, thing?, user, lights, kind }
 	        suck { who, thing, lights, size } | grab { who, user } | home { who, lights } | land { thing, size } | call { n } comes now | wave { n, moved = { [user] = true } } is past
 	        ask { sizes } | met | take { thing, lights } | tip { user, lights } | full | over { won, kept }
-	        hot { thing } | bowl { way } | polish { who, thing } | umbrella { who } | pillow { who, thing } | sheet { who } | parcel { user }
+	        hot { thing } | bowl { way } | polish { who, thing } | trip { who } | poke { user } | umbrella { who } | pillow { who, thing } | sheet { who } | parcel { user }
 	  play:Draw(user, from, to, size) -> flight | nil, why        play:Shrink(user, id) -> boolean
+	  play:Poke(user, size) -> boolean                            she tickles the machine herself: one wish for a kitten, if she is one
 	  play:Bump(user, who, size?) -> "laugh" | "stop" | nil       she rides into one of them, as large as that (else a kitten)
 	  play.crowd[who] = { who, kind, born, size, x, z, way, d, need, hold, slow, out, thing }        play.t = seconds since the first bell
 	  play.ready[id] = second from which a thing can do something again          play.over = false | { won, kept }
@@ -17,6 +18,8 @@
 	From night.py, played there: a joke is not funny twice running to the same one, the fourth telling in a row makes nobody laugh, a thing is out of
 	breath after its joke but its light is not. Here the yard is a yard, so "near" is studs and no longer "on the same way".
 	From the browser (labs/webnight/make/parts/rules.js): beside itself, bowling, he comes close before the joke, polishing, no waiting for an empty yard.
+	The first night nobody loses: whoever carries a light falls over the last step and it rolls home, and the machine only asks again.
+	Not from there: who finds nothing at the bell goes to what still shines (there he turned round: here he can cross the grass).
 	Powers as posts are not in it yet.
 ]]
 
@@ -151,6 +154,15 @@ function Play:_roll(one: any, thing: any, bowls: boolean?)
 			end
 		end
 	end
+	-- He was three on each other's shoulders.
+	if one.kind.three and not self.plan.rule.size then
+		for i = 1, 2 do
+			self:_enter(
+				{ kind = one.kind.three, size = 0, way = one.way },
+				{ d = one.d + 3 + 3 * i, hold = self.t + 0.7 }
+			)
+		end
+	end
 end
 
 -- He rolls down his way and takes along who is no larger than he.
@@ -217,7 +229,8 @@ function Play:_come()
 	end
 end
 
-function Play:_enter(row: any)
+-- at = { d, hold }: not from the gate, but from there, and after a moment.
+function Play:_enter(row: any, at: any?)
 	self.names = (self.names or 0) + 1
 	local kind = Rules.KindById[row.kind]
 	local one = {
@@ -248,9 +261,23 @@ function Play:_enter(row: any)
 			one.sheet = one.hold
 		end
 	end
+	if at then
+		one.d, one.hold = math.min(one.d - 4, at.d), at.hold
+	end
 	one.x, one.z = Yard.at(self:_way(one), one.d)
 	self.crowd[one.who] = one
-	self:_tell("come", { who = one.who, kind = row.kind, size = row.size, way = one.way, trick = row.trick })
+	self:_tell(
+		"come",
+		{
+			who = one.who,
+			kind = row.kind,
+			size = row.size,
+			way = one.way,
+			trick = row.trick,
+			x = one.x,
+			z = one.z,
+		}
+	)
 end
 
 -- ─── What the yard does by itself ────────────────────────────────────────────────────
@@ -411,7 +438,9 @@ function Play:_suck(one: any, id: any, dt: number)
 		end
 	end
 	self:_resize(one, size)
-	one.need = math.max(one.need, Rules.LAUGHS[size + 1])
+	if self.plan.night > 1 then
+		one.need = math.max(one.need, Rules.LAUGHS[size + 1])
+	end
 	self:_tell("suck", { who = one.who, thing = id, lights = lights, size = thing.size })
 	if sack >= (if one.born == 0 then 1 else 2) or thing.lights == 0 then
 		self:_leave(one)
@@ -477,6 +506,15 @@ function Play:_walk(dt: number)
 		if one.out then
 			local way = self:_way(one)
 			one.d += pace * LEAVES
+			if
+				self.plan.night == 1
+				and (self.book.sacks[who] or 0) > 0
+				and one.d >= way.long - Rules.TRIPS
+			then
+				self:_tell("trip", { who = who })
+				self:_roll(one, nil)
+				continue
+			end
 			if one.d >= way.long then
 				local lights = self.book:Cart(who)
 				self.crowd[who] = nil
@@ -543,24 +581,48 @@ function Play:_answer(): { any }?
 	return list
 end
 
+-- One wish is granted: by things of the yard, or by nobody but her.
+function Play:_met(list: { any })
+	for _, id in list do
+		self.ready[id] = self.t + Rules.BREATH[self.book.things[id].size + 1]
+	end
+	self:_tell("met", { things = list })
+	table.remove(self.asks, 1)
+	if #self.asks > 0 then
+		self:_ask(Rules.WISH)
+	else
+		local user = if self.last and self.book.hands[self.last] then self.last else next(self.book.hands)
+		self.kept = (self.book.total - self.book.cart) / self.book.total
+		self:_tell("tip", { user = user, lights = self.book:Tip(user) })
+	end
+end
+
+function Play:Poke(user: any, size: number): boolean
+	local ask = self.asks and self.asks[1]
+	if
+		self.over
+		or not ask
+		or #ask ~= 1
+		or ask[1] ~= 0
+		or size ~= 0
+		or self.t < self.asked + Rules.POKE
+		or (self.bumps[user] or 0) > self.t
+	then
+		return false
+	end
+	self.bumps[user] = self.t + Rules.BUMP
+	self:_tell("poke", { user = user })
+	self:_met({})
+	return true
+end
+
 function Play:_machine()
 	if not self.asks or #self.asks == 0 then
 		return
 	end
 	local list = if self.t > self.asked + 3 then self:_answer() else nil
 	if list then
-		for _, id in list do
-			self.ready[id] = self.t + Rules.BREATH[self.book.things[id].size + 1]
-		end
-		self:_tell("met", { things = list })
-		table.remove(self.asks, 1)
-		if #self.asks > 0 then
-			self:_ask(Rules.WISH)
-		else
-			local user = if self.last and self.book.hands[self.last] then self.last else next(self.book.hands)
-			self.kept = (self.book.total - self.book.cart) / self.book.total
-			self:_tell("tip", { user = user, lights = self.book:Tip(user) })
-		end
+		self:_met(list)
 	elseif self.t >= self.till then
 		local best, most = nil, 0
 		for id, thing in self.book.things do
@@ -568,7 +630,7 @@ function Play:_machine()
 				best, most = id, thing.lights
 			end
 		end
-		if best then
+		if best and self.plan.night > 1 then -- in the first night it only asks again
 			self:_tell("take", { thing = best, lights = self.book:Take(best) })
 		end
 		self.grabs += 1
@@ -678,8 +740,13 @@ function Play:Bump(user: any, who: number, size: number?): string?
 		one.hold = math.max(one.hold, self.t + 1) -- the wrong size: they only stop and stare
 		return "stop"
 	end
-	if self:_laugh(one, 1, "rider") then
+	if one.last == "rider" then
+		one.hold = math.max(one.hold, self.t + 0.8) -- that one he knows: something else has to come between
+		return "stop"
+	elseif self:_laugh(one, 1, "rider") then
 		self:_roll(one, nil)
+	else
+		one.hold = math.max(one.hold, self.t + 1)
 	end
 	return "laugh"
 end

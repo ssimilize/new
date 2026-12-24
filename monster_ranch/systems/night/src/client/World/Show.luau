@@ -15,6 +15,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local HomeRules = require(ReplicatedStorage.Systems.Home.Rules)
+local Rules = require(ReplicatedStorage.Systems.Night.Rules)
 local HomeThings = require(ReplicatedStorage.Systems.Home.Things)
 local Piece = require(ReplicatedStorage.Systems.Decor.World.Piece)
 local Table = require(ReplicatedStorage.Content.Big)
@@ -128,7 +129,7 @@ end
 
 function Show:Machine(): Vector3
 	local gate = self.gates[1]
-	return self:World(gate.x + 13, gate.z + 1)
+	return self:World(gate.x + Rules.MACHINE.x, gate.z + Rules.MACHINE.z)
 end
 
 -- ─── What stands there for one night ─────────────────────────────────────────────────
@@ -419,6 +420,22 @@ function ONE.met(self, news)
 	end
 	self.tickled = 1.2
 	self.ctx.Stage.Sound:Play("great", { at = self:Machine() })
+end
+
+-- A kitten under its belly: it did not see that coming.
+function ONE.poke(self, news)
+	self.ctx.Stage.Fx:Burst("hearts", self:Machine() + V(0, 9, 0), { size = 2 })
+	self.ctx.Stage.Sound:Play("giggle", { at = self:Machine(), pitch = 0.5 })
+	if news.user == self.ctx.Player.UserId then
+		self.ctx.Stage.Buzz("medium")
+	end
+end
+
+function ONE.trip(self, news)
+	local head = self.heads[news.who]
+	if head then
+		self.ctx.Stage.Sound:Play("bump", { at = head:At() })
+	end
 end
 
 function ONE.take(self, news)

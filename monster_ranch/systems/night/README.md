@@ -78,5 +78,10 @@ Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts
 - A thing that is a kitten by nature sleeps without a light, so the first size a pull gives it is 0; everything else gets 1.
 - The small bell plays three waves of the last won night and pays half.
 
+- **From the toy in the browser** (`labs/webnight`, 5,000 nights; where the two differed the toy won): the moods' numbers; the first night takes no light
+  (who carries one falls over the last step, the machine only asks again); the coat was three; a kitten tickles the machine herself (`Bump` with who = 0);
+  a bump is not funny twice running. Not taken: who finds nothing at the bell crosses the grass to what still shines (there he turns round, his yard is two
+  lanes), and "back door" opens two more ways instead of a cellar. Bots now: who looks wins 7 to 8 of 10 nights, who sits there none after night 15.
+
 ## Not done
 Powers as posts, presents of the machine (toys, hats, beads), the endless bell, the doll's house, music that grows with the crowd.

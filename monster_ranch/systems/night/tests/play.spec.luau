@@ -237,6 +237,63 @@ return function(t)
 		end)
 
 		it(
+			"takes no light away in the first night: he trips at the gate, and the machine only asks",
+			function()
+				for seed = 1, 4 do
+					local play, book = start(1, seed)
+					local carts = 0
+					while not play.over do
+						for _, news in play:Step(0.25) do
+							carts += if news.what == "home" and news.lights > 0
+									or news.what == "take"
+								then 1
+								else 0
+							end
+					end
+					expect(carts).toBe(0)
+					expect(book:Home()).toBe(book.total)
+					expect(play.over.won).toBe(true)
+					end
+			end
+		)
+
+		it("lets a kitten tickle the machine herself, one wish at a time, and nobody larger", function()
+			local play = start(2, 1)
+			play.asks, play.asked, play.till = { { 0 }, { 0 }, { 2 } }, 0, 99
+			play.t = 1
+			expect(play:Poke("me", 1)).toBe(false)
+			expect(play:Poke("me", 0)).toBe(true)
+			expect(#play.asks).toBe(2)
+			expect(play:Poke("me", 0)).toBe(false) -- out of breath
+			play.t += Rules.BUMP + 0.1
+			expect(play:Poke("me", 0)).toBe(true)
+			play.t += Rules.BUMP + 0.1
+			expect(play:Poke("me", 0)).toBe(false) -- now it wants a house
+			expect(#play.asks).toBe(1)
+		end)
+
+		it("shows that the coat was three, and does not laugh at the same bump twice", function()
+			local play = start(7, 1)
+			play.plan.rule.size = nil
+			play:_enter({ kind = "coat", size = 2, way = 1 })
+			local coat = play.names
+			play.crowd[coat].d = 20
+			expect(play:Bump("me", coat, 1)).toBe("stop") -- a horse makes no house laugh
+			play.t += Rules.BUMP + 0.1
+			expect(play:Bump("me", coat, 0)).toBe("laugh")
+			play.t += Rules.BUMP + 0.1
+			if play.crowd[coat] then
+				expect(play:Bump("me", coat, 0)).toBe("stop")
+				play:_roll(play.crowd[coat], nil)
+			end
+			local pips = 0
+			for _, one in play.crowd do
+				pips += if one.kind.id == "pip" and one.size == 0 then 1 else 0
+			end
+			expect(pips).toBe(2)
+		end)
+
+		it(
 			"looking hands win most nights, tapping and sitting there hardly any later on; and each night ends",
 			function()
 				for _, nights in { { 7, 9, 12 }, { 16, 20, 24 }, { 28, 35, 45 }, { 55, 80, 120 } } do
