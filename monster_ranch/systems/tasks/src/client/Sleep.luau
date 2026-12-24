@@ -114,6 +114,12 @@ local HEADS: { [string]: (any, { any }) -> () } = {
 			head(list, one.thing)
 		end
 	end,
+	zip = function(view, list)
+		on(list, view.slider, 1, V(0, 2.6, 0), 2.4, 0.15)
+	end,
+	mould = function(view, list)
+		on(list, view.pudding, 1, V(0, 7.4, 0), 2.4)
+	end,
 }
 
 local Sleep = {}

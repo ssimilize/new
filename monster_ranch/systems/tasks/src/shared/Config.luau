@@ -4,6 +4,8 @@
 
 	KINDS   module, icon (of its mark), length = "short" "middle" "long", mood = "calm" "wild" (what the watcher asks for), seconds = shortest honest
 	        time, stars, stuff, memory; sew = the piece of content/Hearts (wrong1..3, hole1..6, game, shape); problem = something in the wrong size
+	        bodies = 2: it needs two at the same time; whoever has no second friend yet is not sent there
+	        view = the module in client/Kinds when it is not called like the one on the server
 	        well = seconds: the place has a line with three flags, whoever is so quick gets the second (Flags; a kind may say its own with Par)
 	        rest = seconds after which the next one happens here (another seed); a player is paid once a game day for each place
 	PROBLEMS   what is wrong and what puts it right. x, z are studs from the middle of the problem.
@@ -315,6 +317,34 @@ return {
 			sew = "game",
 			rest = 120,
 		},
+		zip = {
+			module = "Pair",
+			view = "Zip",
+			bodies = 2,
+			verb = "pull",
+			icon = "friends",
+			length = "short",
+			mood = "wild",
+			seconds = 6,
+			well = 25,
+			stars = 150,
+			sew = "game",
+			rest = 120,
+		},
+		mould = {
+			module = "Pair",
+			view = "Mould",
+			bodies = 2,
+			verb = "fit",
+			icon = "friends",
+			length = "short",
+			mood = "wild",
+			seconds = 6,
+			well = 30,
+			stars = 150,
+			sew = "game",
+			rest = 120,
+		},
 		rope = {
 			module = "Rope",
 			verb = "pull",
@@ -547,6 +577,7 @@ return {
 			{ id = "yarn_rope", kind = "rope", x = -60, z = 180 },
 			{ id = "night_buttons", kind = "lamps", x = 100, z = -400 },
 			{ id = "high_bell", kind = "bell", x = -60, z = 490, turn = math.pi },
+			{ id = "stuck_zip", kind = "zip", x = 500, z = 180, turn = -1.57 },
 		},
 		-- design/wild/lands/jelly.md: around the ring road
 		jelly = {
@@ -629,6 +660,7 @@ return {
 			{ id = "shy_blossom", kind = "flower", x = 520, z = -280 },
 			{ id = "sweet_table", kind = "picnic", x = -240, z = -440 },
 			{ id = "snore_path", kind = "bubble", x = -400, z = 190, turn = 2 },
+			{ id = "sliding_mould", kind = "mould", x = 460, z = 500, turn = -2.4 },
 		},
 	} :: { [string]: { Place } },
 

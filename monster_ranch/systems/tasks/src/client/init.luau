@@ -211,7 +211,7 @@ function Tasks.Init(context)
 	shelf.ctx, shelf.Kit, shelf.Life, shelf.Stage = ctx, ctx.World.Kit, ctx.World.Life, ctx.Stage
 	shelf.Mount, shelf.Me = ctx:Get("Mount"), ctx.Player.UserId
 	for id, row in Config.KINDS do
-		local module = script.Kinds:FindFirstChild(row.module)
+		local module = script.Kinds:FindFirstChild(row.view or row.module)
 		kinds[id] = module and require(module)
 	end
 	for _, place in Rules.places() do

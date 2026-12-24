@@ -475,7 +475,6 @@ local List: { Row } = {
 		built = true,
 		cap = { 0xC62828, 0xFFD700, "lanterns" },
 	},
-	-- Not built yet; whoever builds it turns it on (NUMBERS.md 21).
 	{
 		id = "zip",
 		name = "The zip that needs two",
@@ -483,7 +482,7 @@ local List: { Row } = {
 		with = { kind = "zip" },
 		land = "plush",
 		need = { pool = 4, friends = 2 },
-		built = false,
+		built = true,
 		cap = { 0x6A1B9A, 0xCFD8DC, "zips" },
 	},
 	{
@@ -493,9 +492,10 @@ local List: { Row } = {
 		with = { kind = "mould" },
 		land = "jelly",
 		need = { pool = 4, friends = 2 },
-		built = false,
+		built = true,
 		cap = { 0xEC407A, 0x80DEEA, "wobbles" },
 	},
+	-- Not built yet; whoever builds it turns it on (NUMBERS.md 21).
 	{
 		id = "fires",
 		name = "From fire to fire",

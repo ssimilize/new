@@ -23,8 +23,8 @@
 	  Tasks:Ever(player, kind) -> boolean         has she ever finished one of this kind
 	  Tasks:Finish(player, task) -> boolean       the server saw it solved: pays, once a game day
 	  Tasks:Place(task) -> its row in Config.PLACES
-	  Tasks:Hint(player, task?) -> nil | { key?, to?, x?, z?, near?, size?, what?, n? }     what somebody who knows the game does next, in
-	              this order: make `key` as big as `to`, go to x z (as exactly as `near` studs, 2 is enough without it), be as big as `size`, Act { what, n }. Without task: the one she is in
+	  Tasks:Hint(player, task?) -> nil | { key?, to?, x?, z?, near?, size?, set?, what?, n? }     what somebody who knows the game does next, in
+	              this order: make `key` as big as `to`, go to x z (as exactly as `near` studs, 2 is enough without it), be as big as `size`, with `set` get off and leave it there, Act { what, n }. Without task: the one she is in
 
 	Topic Done { task, kind, land, problem, paid }: problem = it was something in the wrong size
 
@@ -276,10 +276,16 @@ function Tasks:Ever(player: any, kind: string): boolean
 	return false
 end
 
+-- Two at once is nothing for somebody with one friend, or with lights for one.
+local function alone(player: any): boolean
+	return shelf.Friends.Team ~= nil and #shelf.Friends:Team(player) < 2 or shelf.Big:Pool(player) < 4
+end
+
 function Tasks:Open(land: string, player: any?): { any }
-	local list = {}
+	local list, single = {}, player ~= nil and alone(player)
 	for id, row in ctx:Global().open do
-		if row.land == land and not (player and Sleep.still(player, row.kind)) then
+		local shut = player and Sleep.still(player, row.kind) or single and Config.KINDS[row.kind].bodies
+		if row.land == land and not shut then
 			table.insert(list, {
 				id = id,
 				kind = row.kind,

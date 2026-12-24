@@ -5,6 +5,7 @@
 	open[task].now = { shares = { 0..1 } }     how far each of its points is: what the thing itself shows
 ]]
 local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
+local Bodies = require(script.Parent.Parent.Bodies)
 local Config = require(Shared.Config)
 local Rules = require(Shared.Rules)
 
@@ -20,38 +21,8 @@ function Problem.Open(_shelf: any, place: any, _seed: number): any
 	return { shares = shares }
 end
 
-local function around(shelf: any, place: any): ({ any }, { any })
-	local Big, Mount, Friends = shelf.Big, shelf.Mount, shelf.Friends
-	local bodies, here = {}, Mount:Within(place.x, place.z, Config.PAYS)
-	local function add(key: string, x: number, z: number, wild: boolean?)
-		table.insert(
-			bodies,
-			{ key = key, x = x - place.x, z = z - place.z, size = Big:Size(key), wild = wild }
-		)
-	end
-	for _, player in here do
-		local at, key = Mount:Where(player), Mount:Lead(player)
-		if at and key then
-			add(key, at.x, at.z)
-		end
-		for _, row in if Friends.Out then Friends:Out(player) else {} do
-			add(row.key, row.x, row.z)
-		end
-	end
-	-- A thing of the land counts as soon as somebody has made it another size: what always stood there has not helped.
-	for _, thing in shelf.Land:Things(place.x, place.z, Config.NEAR + 20) do
-		if Big:Size(thing.key) ~= thing.natural then
-			add(thing.key, thing.x, thing.z)
-		end
-	end
-	for _, row in if shelf.Wild then shelf.Wild:Near(place.x, place.z, Config.NEAR + 20) else {} do
-		add(row.key, row.x, row.z, true)
-	end
-	return bodies, here
-end
-
 function Problem.Tick(shelf: any, place: any, now: any, seconds: number)
-	local bodies, here = around(shelf, place)
+	local bodies, here = Bodies.at(shelf, place, Config.NEAR + 20)
 	local problem = Config.PROBLEMS[place.problem]
 	local right, shares = Rules.state(problem, bodies, shelf.Casts(place))
 	for index, share in shares do

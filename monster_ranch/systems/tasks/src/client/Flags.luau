@@ -32,6 +32,8 @@ local STANDS: { [string]: any } = {
 	copy = { -22, 4, 0.8 },
 	scales = { 0, -12, 0 },
 	trail = { 11, -7, -0.4 },
+	zip = { -30, 14, 0.4 },
+	mould = { 0, -17, 0 },
 }
 
 local Flags = {}
