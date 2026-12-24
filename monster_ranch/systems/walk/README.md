@@ -5,9 +5,17 @@ He sleeps under every ranch. With eight lights of the home he gets up and carrie
 | Written | Not yet |
 |---|---|
 | `shared/Line`: the way along the seams, from 24 ranches to every bed | the measurement of day 1: 300 pieces on one frame, a player on it, under 4 ms on a weak phone |
-| `shared/Walk`: deck and feet from his row and the time | server, contract, his body, everything one sees |
+| `shared/Walk`: deck and feet from his row and the time | the plank from gate to gate, when two meet |
+| server: who is on the way, to which bed, saves; `Contract` | |
+| client: `Giant` (body, neck, legs, tail: `shared/Kit`), `Pads` (cushions beside the gate: stand on one and he goes there), humming | |
 
 ## Decided here
+- He costs no lights. Whoever has eight has woken him (home), more is not asked, so nothing has to be lent and given back.
+- The first walk begins by itself five seconds after he got up (`Home.Rises`), to the nearest open land.
+- A full land: whoever has slept there longest, ten minutes at least and with nobody at home, goes back to Toon.
+- Two never meet: the second one yawns and waits until his way is free, 90 seconds at most. Four are on their feet at once at most.
+- He stops for a Hill that is awake within 700 studs. Half of those on deck humming makes him faster.
+- While the ranch is away from its hill it is ground of its own, `h_<user>_0` (`Mount:Frames`), walking or lying in a bed.
 - A row says `set = { { t, pace } }`, t = seconds since he set off, not `{ s, pace }`: from s alone nobody knows how long he stood.
 - He turns round **once** before he lies down, not three times: 50 studs from the middle that would be about 100 studs a second.
 - He lies looking the way he will leave (`Line.out`), so he never has to turn when he gets up. `home` has to draw the ranch that way round.

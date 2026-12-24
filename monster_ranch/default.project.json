@@ -45,6 +45,9 @@
 				"Dreams": {
 					"$path": "systems/dreams/src/shared"
 				},
+				"Dusk": {
+					"$path": "systems/dusk/src/shared"
+				},
 				"Eggs": {
 					"$path": "systems/eggs/src/shared"
 				},
@@ -290,6 +293,9 @@
 				"Dreams": {
 					"$path": "systems/dreams/src/server"
 				},
+				"Dusk": {
+					"$path": "systems/dusk/src/server"
+				},
 				"Folk": {
 					"$path": "systems/folk/src/server"
 				},
@@ -409,6 +415,9 @@
 					},
 					"Dreams": {
 						"$path": "systems/dreams/src/client"
+					},
+					"Dusk": {
+						"$path": "systems/dusk/src/client"
 					},
 					"Folk": {
 						"$path": "systems/folk/src/client"

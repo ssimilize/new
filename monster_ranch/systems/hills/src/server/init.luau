@@ -21,6 +21,7 @@
 	  Hills:Next() -> { land, hill, at }          what the coming gong will wake
 	  Hills:Want(player, land, hill, within) -> at     story: the gong due within that time wakes this one; if none is due it turns over
 	                                              for her alone, soon, as if called; if it was awake just now, another Hill of its land
+	  Hills:Claim(from, long) -> at               dusk: the first time from then on that is free; gongs and wonders keep out of it
 	  Hills:Stats() -> { ms, most, steps }
 
 	Cheat     Pull is worth no more seconds than have gone by since the last one; Itch counts only where the right body is (Event);
@@ -561,6 +562,10 @@ local function call(player: any, land: string)
 		ctx:Global().waits = row.key
 		ctx:DirtyGlobal("waits")
 	end
+end
+
+function Hills:Claim(from: number, long: number): number
+	return marvel:Claim(from, long)
 end
 
 function Hills.Init(context)

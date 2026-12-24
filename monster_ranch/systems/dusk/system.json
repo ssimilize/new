@@ -1,0 +1,14 @@
+{
+	"id": "dusk",
+	"name": "Dusk",
+	"purpose": "Every third sunset a giant out of a dream comes over the horizon and has three wishes, each for another size of body",
+	"lane": "hills",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["big", "bag", "land", "mount", "hills", "world_sugar"],
+	"api": ["Server Dusk:Now()", "Server Dusk:Come(land?, at?)", "Client Dusk:Now()"],
+	"events": ["Topics Came, Gone"],
+	"extension_points": ["a giant is a row in shared/Config and a figure in client/Figures", "a wish is a row in shared/Wishes"],
+	"status": "building",
+	"budget": { "luau_heap_mb": 1, "instances": 200, "note": "client: one giant and what his wish needs" }
+}

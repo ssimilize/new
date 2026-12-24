@@ -1,0 +1,165 @@
+--[[
+	Dusk, server: when the giant comes, who is there with what body, and the thanks. What happens stands in shared/Visit.
+
+	Save      met = { [giant] = how often she has helped him }
+	Global    now = false | Visit.see
+
+	API
+	  Dusk:Now() -> see | nil
+	  Dusk:Come(land?, at?) -> see      scenes and specs: now, or at that time. Otherwise he comes by himself (Visit.due); Hills:Claim keeps
+	                                    gongs and wonders out of his way
+
+	Cheat     he sends nothing: where somebody is and how large says the server itself.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Costs = require(ReplicatedStorage.Content.Big)
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Config = require(ReplicatedStorage.Systems.Dusk.Config)
+local Visit = require(ReplicatedStorage.Systems.Dusk.Visit)
+
+local Dusk = {
+	Name = "Dusk",
+	Dependencies = { "Bag", "Big", "Hills", "Land", "Mount" },
+	Profile = {
+		Version = 1,
+		Default = function()
+			return { met = {} }
+		end,
+	},
+}
+
+local ctx, Bag, Big, Hills, Mount
+local visit: any = nil
+local last = 0
+local come: { at: number, n: number }? = nil
+local places: { [any]: { number } } = {}
+
+function Dusk:Now(): any
+	return ctx:Global().now or nil
+end
+
+local function tell()
+	ctx:Global().now = if visit then visit.see else false
+	ctx:DirtyGlobal("now")
+end
+
+function Dusk:Come(land: string?, at: number?): any
+	local due, n = Visit.due(ctx:Exact())
+	local open = {}
+	for _, row in Lands.List do
+		if Lands.open(row.id) and Config.Stands[row.id] then
+			table.insert(open, row.id)
+		end
+	end
+	local giant = Config.Giants[n % #Config.Giants + 1]
+	visit = Visit.new(giant.id, land or open[n % #open + 1], at or ctx:Exact(), ctx.Rng)
+	last = ctx:Exact()
+	tell()
+	ctx.Bus:Publish("Came", nil, { giant = giant.id, land = visit.see.land, at = visit.see.at })
+	return visit.see, due
+end
+
+local function gather(): { any }
+	local list = {}
+	for _, player in ctx:Players() do
+		local at, key = Mount:Where(player), Mount:Lead(player)
+		if at and key then
+			local size, was = Big:Size(key), places[player] or { at.x, at.z }
+			table.insert(list, {
+				user = player.UserId,
+				x = at.x,
+				z = at.z,
+				size = size,
+				lights = Costs.cost(size),
+				moved = math.sqrt((at.x - was[1]) ^ 2 + (at.z - was[2]) ^ 2),
+			})
+			places[player] = { at.x, at.z }
+		end
+	end
+	return list
+end
+
+local function thank(player: any)
+	local share = Visit.share(visit, player.UserId)
+	if share <= 0 or visit.paid and visit.paid[player] then
+		return
+	end
+	visit.paid = visit.paid or {}
+	visit.paid[player] = true
+	local see, save = visit.see, ctx:Section(player)
+	local met = (save.met[see.giant] or 0) + 1
+	save.met[see.giant] = met
+	ctx:Dirty(player, "met", see.giant)
+	local stars = Config.STARS[1] + (Config.STARS[2] - Config.STARS[1]) * share
+	stars = Bag:Add(player, "star", "all", math.floor(stars / 10 + 0.5) * 10, "dusk")
+	local gifts
+	for _, row in Config.Giants do
+		gifts = if row.id == see.giant then row.gifts else gifts
+	end
+	local gift = gifts[(met - 1) % #gifts + 1]
+	if Bag:Add(player, "thing", gift, 1, "dusk") <= 0 then
+		gift = nil
+	end
+	ctx.Net:Fire(player, "Thanks", { share = share, stars = stars, gift = gift })
+	ctx.Bus:Publish("Gone", player, { giant = see.giant, land = see.land, share = share })
+	ctx:RequestSave(player)
+end
+
+local function step()
+	local now = ctx:Exact()
+	if not visit then
+		local due, n = Visit.due(now)
+		if come and now >= come.at - Config.TOLD then
+			local at = come.at
+			come = nil
+			Dusk:Come(nil, at)
+		elseif not come and due - now < 2 * Config.TOLD then
+			-- Not into a gong or a wonder; when he would come in the middle of the night he stays away this time.
+			local at = Hills:Claim(due, Config.LONG)
+			if at - due < 600 then
+				come = { at = at, n = n }
+			end
+		end
+		return
+	end
+	local dt = math.clamp(now - last, 0, 1)
+	last = now
+	if now < visit.see.at then
+		return
+	end
+	local share, spot = visit.see.share, visit.see.spot
+	local facts = Visit.step(visit, now, dt, gather())
+	for _, fact in facts do
+		if fact.what == "joy" then
+			for _, player in ctx:Players() do
+				thank(player)
+			end
+		end
+		ctx.Net:FireAll("Fact", fact)
+	end
+	if visit.over then
+		visit = nil
+		tell()
+	elseif #facts > 0 or math.abs(visit.see.share - share) > 0 or visit.see.spot ~= spot then
+		tell()
+	end
+end
+
+function Dusk.Init(context)
+	ctx = context
+	Bag, Big, Hills, Mount =
+		ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Hills"), ctx:GetSystem("Mount")
+	visit, come, places = nil, nil, {}
+	ctx:Global().now = false
+	ctx:Every(0.25, step)
+end
+
+function Dusk.PlayerRemoving(player)
+	places[player] = nil
+	if visit then
+		thank(player) -- whoever has to go before the end has earned it, too
+	end
+end
+
+return Dusk

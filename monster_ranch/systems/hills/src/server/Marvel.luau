@@ -4,6 +4,7 @@
 		local marvel = Marvel.new(ctx, { quiet = fn(from, till), busy = fn() -> unix | nil, Mount, Story })
 		marvel:Step(now)                 once a second
 		marvel:Free(from, long) -> at    the first moment from then on at which a Hill may wake without falling into it
+		marvel:Claim(from, long) -> at   something else that is great (dusk) takes that time: it is kept free of gongs and wonders
 		marvel:Joined(player) :Gone(player)
 
 	Global    wonder = false | { land, at, till }      told minutes ahead, so nothing has to be sent when it begins
@@ -24,7 +25,10 @@ Marvel.__index = Marvel
 function Marvel.new(ctx: any, shelf: any): any
 	ctx:Global().wonder = false
 	Wonders.set(false)
-	return setmetatable({ ctx = ctx, shelf = shelf, last = -math.huge, came = {}, seen = {} }, Marvel)
+	return setmetatable(
+		{ ctx = ctx, shelf = shelf, last = -math.huge, came = {}, seen = {}, claims = {} },
+		Marvel
+	)
 end
 
 function Marvel:Joined(player: any)
@@ -58,10 +62,29 @@ end
 
 function Marvel:Free(from: number, long: number): number
 	local one = self.ctx:Global().wonder
-	if one and from + long + Clock.QUIET > one.at and from < one.till + Clock.QUIET then
-		return one.till + Clock.QUIET
+	local moved = true
+	while moved do
+		moved = false
+		for _, other in if one then { one, table.unpack(self.claims) } else self.claims do
+			if from + long + Clock.QUIET > other.at and from < other.till + Clock.QUIET then
+				from, moved = other.till + Clock.QUIET, true
+			end
+		end
 	end
 	return from
+end
+
+function Marvel:Claim(from: number, long: number): number
+	local now = self.ctx:Exact()
+	for i = #self.claims, 1, -1 do
+		if now > self.claims[i].till + Clock.QUIET then
+			table.remove(self.claims, i)
+		end
+	end
+	local at = math.max(self:Free(from, long), (self.shelf.busy() or 0) + Clock.QUIET)
+	table.insert(self.claims, { at = at, till = at + long })
+	self.shelf.quiet()
+	return at
 end
 
 function Marvel:_watch(dt: number, one: any)
@@ -100,8 +123,9 @@ function Marvel:Step(now: number)
 	elseif not one then
 		local land, at = Wonders.plan(now, self.last, self:_lacks(now + Wonders.soon(now)))
 		if land then
-			-- Whoever is awake goes to sleep first.
+			-- Whoever is awake goes to sleep first, and the giant at dusk goes home.
 			at = math.max(at, (self.shelf.busy() or 0) + Clock.QUIET)
+			at = self:Free(at, Wonders.ById[land].long)
 			self.last, self.seen = at, {}
 			local state = { land = land, at = at, till = at + Wonders.ById[land].long }
 			self:_set(state)
