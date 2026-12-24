@@ -717,7 +717,7 @@ return {
 			lines = { "inklet", "nullkit", "brassling" },
 		},
 		pond = {
-			id = "puddle",
+			id = "footprint",
 			kind = "pond",
 			friends = 17,
 			hours = 7,
