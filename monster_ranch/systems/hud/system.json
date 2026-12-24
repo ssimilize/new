@@ -17,6 +17,8 @@
 		"Hud:Marks() -> { mark }",
 		"Hud:Knows(land) -> boolean",
 		"Hud:Found(line) -> boolean",
+		"Hud:Lit(size) -> ()",
+		"Hud:Finger(kind, where?, wait?) -> () -> ()",
 		"Hud:Toast({ Text, Icon?, Seconds? }) -> ()",
 		"Hud.Kit: README.md"
 	],

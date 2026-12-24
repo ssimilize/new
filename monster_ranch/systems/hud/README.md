@@ -102,3 +102,18 @@ parts are plain colours and text and still work.
 - Roblox's own text size setting makes `Kit.Text` larger; sewn capitals follow. What no longer fits its box is shown as large as it fits. Give `Kit.Letters` a `Most` (points), then it grows and shrinks too.
 - `M` / cross right: the map. `T` / cross left: the page of whom you ride. `E` / `Y`: the prompt. `B`, Backspace and the ribbon: close. With a pad the first control of a page is chosen by itself; the thread around it is `Env.ClothRing`.
 - `python labs/hud/dry.py large` shows the largest text.
+
+## Minute one, and everybody who does nothing
+
+| What | Who asks | What one sees |
+|---|---|---|
+| a tap on a grey size | nobody, the ladder knows | it shivers; the lights that are missing are dark holes for 1.7 seconds |
+| lights come, a size is within reach | nobody | they run up the thread, the size flares once |
+| lights go | nobody | their beads go out, the size ducks |
+| `Hud:Lit(2)` | `ring`, in the first fight | the great moment: the lights run, the house glows like a sewn sun, the others step back; it glows until it is taken, 20 seconds at most |
+| `Hud:Finger("drag")` | `story`, second 0 | a finger of light pulls over the steering half and sews golden stitches |
+| `Hud:Finger("tap", 2)` | `ring`, after 12 seconds | it taps that silhouette. `fn() -> Vector2?` instead of the number: anything else |
+
+The finger is gone in the frame something moves and comes back after 3 seconds of nothing; `back()` ends it. One at a time.
+The lights count for the ladder, not `State`: whoever lends it and lets lights go has to lower `Free` too.
+Pictures: `python labs/hud/dry.py minute --size 568x320`.

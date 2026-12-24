@@ -897,7 +897,14 @@ function Painter.bead(size: number, look: any, density: number): (buffer, number
 			local x, y = (column + 0.5) / k - air - r0, (row + 0.5) / k - air - r0
 			local d = sqrt(x * x + y * y)
 			local r, g, b, a = 1, 0.8, 0.2, 0
-			if look.hollow then
+			if look.dark then -- a light that is missing: a hole burnt in the cloth, with a thin rim of thread
+				local hole = clamp((r0 - d) * k + 0.5)
+				local rim = clamp((1 - abs(d - r0)) * k + 0.5)
+				a = max(hole, rim, 0.35 * clamp(1 - (d - r0) / 2.4))
+				local deep = 0.5 + 0.5 * clamp((y + r0) / size)
+				r, g, b = 0.17 * deep, 0.07 * deep, 0.2 * deep
+				r, g, b = r + (1 - r) * rim, g + (0.95 - g) * rim, b + (0.84 - b) * rim
+			elseif look.hollow then
 				local ring = clamp((0.8 - abs(d - r0 + 1.2)) * k + 0.5)
 				local turn = math.atan2(y, x)
 				a = ring * (if sin(turn * 7) > -0.35 then 0.9 else 0)
@@ -948,6 +955,87 @@ function Painter.bead(size: number, look: any, density: number): (buffer, number
 		end
 	end
 	return pixels, side, side
+end
+
+--[[
+	Light without a thing. "halo": a glow, and around it stitches that point outward, as a child sews a sun.
+	"finger": the tip of a finger, its light thinning out downward. size = across the glow; for the finger from its tip down.
+	Both have an ink line, so that they also show before a white sky.
+]]
+function Painter.light(size: number, look: any, density: number): (buffer, number, number)
+	local k, air = density, 10
+	local finger = look.kind == "finger"
+	local wide = if finger then size * 0.44 else size
+	local width, height = math.ceil((wide + air * 2) * k), math.ceil((size + air * 2) * k)
+	local pixels = buffer.create(width * height * 4)
+	local r0 = size / 2
+	local fat = wide / 2
+	for row = 0, height - 1 do
+		for column = 0, width - 1 do
+			local x, y = (column + 0.5) / k - air, (row + 0.5) / k - air
+			local r, g, b, a = 1, 0.8, 0.3, 0
+			local function lay(cr: number, cg: number, cb: number, c: number)
+				local all = c + a * (1 - c)
+				if all > 0 then
+					r = (cr * c + r * a * (1 - c)) / all
+					g = (cg * c + g * a * (1 - c)) / all
+					b = (cb * c + b * a * (1 - c)) / all
+					a = all
+				end
+			end
+			if finger then
+				local along = clamp(y / size)
+				local thin = 1 - smooth(0.42, 1, along)
+				local px, py = x - wide / 2, y - max(fat, y)
+				local half = fat * (0.9 + 0.1 * smooth(0.1, 0.5, along))
+				local d = half - sqrt(px * px + py * py)
+				lay(1, 0.76, 0.24, 0.75 * clamp(1 + d / 9) ^ 2 * thin)
+				lay(0.23, 0.1, 0.16, clamp((d + 1.6) * k + 0.5) * thin)
+				local cover = clamp(d * k + 0.5)
+				if cover > 0 then
+					local core = clamp(d / fat)
+					lay(1, 0.72 + 0.24 * core, 0.24 + 0.52 * core, cover * thin)
+					-- the nail
+					local nx, ny = px / (fat * 0.56), (y - fat * 0.92) / (fat * 0.68)
+					local nail = 1 - sqrt(nx * nx + ny * ny)
+					lay(1, 0.99, 0.9, clamp(nail * fat * 0.6 * k + 0.5) * 0.9 * thin)
+					lay(0.8, 0.42, 0.1, clamp((0.7 - abs(nail) * fat * 0.6) * k + 0.4) * 0.75 * thin)
+					-- the bend of the joint
+					local bend = abs(y - size * 0.5 - px * px * 0.02) - 0.6
+					lay(
+						0.8,
+						0.42,
+						0.1,
+						clamp(0.5 - bend * k) * 0.6 * thin * clamp((fat * 0.55 - abs(px)) * k)
+					)
+				end
+			else
+				local dx, dy = x - r0, y - r0
+				local d = sqrt(dx * dx + dy * dy)
+				lay(1, 0.8, 0.3, 0.95 * clamp(1.35 * (1 - d / (r0 * 0.9))))
+				local n = 14
+				local turn = math.atan2(dy, dx) / (2 * math.pi) * n
+				local which = floor(turn + 0.5)
+				local ray = which / n * 2 * math.pi
+				local cx, cy = math.cos(ray), sin(ray)
+				local along, across = dx * cx + dy * cy, abs(dy * cx - dx * cy)
+				local from = r0 * (if which % 2 == 0 then 0.74 else 0.8)
+				local to = r0 * (if which % 2 == 0 then 1 else 0.93)
+				local past = max(0, from + 1.7 - along, along - to + 1.7)
+				local dist = 1.7 - sqrt(across * across + past * past)
+				lay(0.23, 0.1, 0.16, clamp((dist + 1.2) * k + 0.5))
+				lay(1, 0.84, 0.34, clamp(dist * k + 0.5))
+			end
+			if a > 0.003 then
+				local at = (row * width + column) * 4
+				writeu8(pixels, at, floor(clamp(r) * 255 + 0.5))
+				writeu8(pixels, at + 1, floor(clamp(g) * 255 + 0.5))
+				writeu8(pixels, at + 2, floor(clamp(b) * 255 + 0.5))
+				writeu8(pixels, at + 3, floor(clamp(a) * 255 + 0.5))
+			end
+		end
+	end
+	return pixels, width, height
 end
 
 --[[

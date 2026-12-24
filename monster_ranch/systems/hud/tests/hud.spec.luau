@@ -243,6 +243,101 @@ return function(t)
 		end)
 	end)
 
+	describe("Minute one", function()
+		local function shown(c, Hud, options)
+			local Live = c:require(c.world.game:GetService("ReplicatedStorage").Packages.Live)
+			local size, free = Live.Value(1), Live.Value(0)
+			Hud:Put("ladder", function(info)
+				local props =
+					{ Line = "cometkit", Size = size, Free = free, Centre = info.centre, Tap = size }
+				for name, value in options or {} do
+					props[name] = value
+				end
+				return Hud.Kit.Ladder(props)
+			end)
+			c:Advance(1)
+			return size, free
+		end
+
+		it("shows a grey size what is missing, and asks for nothing when no light is missing", function()
+			local c, Hud = boot()
+			local size = shown(c, Hud)
+			local scale = find(Hud:Find("ladder"), "Light2").UIScale
+			c:Click(find(Hud:Find("ladder"), "Size2"))
+			c:Advance(0.1)
+			expect(math.abs(scale.Scale - 1) > 0.02).toBe(true)
+			expect(find(Hud:Find("ladder"), "Light1").UIScale.Scale).toBe(1) -- she has this one
+			expect(size()).toBe(1)
+			c:Advance(3)
+			expect(math.abs(scale.Scale - 1) < 0.02).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it(
+			"flares by itself when lights make a size possible, not while size and lights change places",
+			function()
+				local c, Hud = boot()
+				local size, free = shown(c, Hud)
+				free(2)
+				c:Advance(0.6)
+				expect(find(Hud:Find("ladder"), "Halo") ~= nil).toBe(true)
+				c:Advance(3)
+				expect(find(Hud:Find("ladder"), "Halo")).toBeNil()
+				size(2) -- 3 lights in her, 2 beside: for one moment it looks like 5
+				free(0)
+				c:Advance(0.6)
+				expect(find(Hud:Find("ladder"), "Halo")).toBeNil()
+				expect(c:Problems()).toEqual({})
+			end
+		)
+
+		it("keeps the first glow until it is taken, even where a fight still says no", function()
+			local c, Hud = boot()
+			local taken = {}
+			local _, free = shown(c, Hud, {
+				State = function(size)
+					return if size == 1 then "now" else "no"
+				end,
+				Tap = function(size)
+					table.insert(taken, size)
+				end,
+			})
+			free(2)
+			Hud:Lit(2)
+			c:Advance(8)
+			expect(find(Hud:Find("ladder"), "Halo") ~= nil).toBe(true)
+			c:Click(find(Hud:Find("ladder"), "Size2"))
+			c:Advance(0.3)
+			expect(taken).toEqual({ 2 })
+			expect(find(Hud:Find("ladder"), "Halo")).toBeNil()
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("points with a finger of light, only at somebody who does nothing", function()
+			local c, Hud = boot()
+			shown(c, Hud)
+			local back = Hud:Finger("tap", 2, 1)
+			c:Advance(0.5)
+			local gui = find(layerOf(c), "Finger")
+			expect(gui.Visible).toBe(false) -- it waits
+			c:Advance(1)
+			expect(gui.Visible).toBe(true)
+			c:Press("W")
+			c:Advance(0.1)
+			expect(gui.Visible).toBe(false)
+			c:Advance(4)
+			expect(gui.Visible).toBe(true)
+			local second = Hud:Finger("drag")
+			back() -- the old one has nothing to say any more
+			c:Advance(1)
+			expect(gui.Visible).toBe(true)
+			second()
+			c:Advance(0.1)
+			expect(gui.Visible).toBe(false)
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+
 	describe("Pages", function()
 		it("open, close and leave nothing behind", function()
 			local c, Hud = boot()

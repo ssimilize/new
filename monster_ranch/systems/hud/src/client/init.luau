@@ -19,6 +19,11 @@
 	  Hud:Where() -> Vector3?      where I am        Hud:Lead() -> { id, line, ... }?     whom I ride
 	  Hud:Marks() -> { { x, z, icon, colour } }      the pins that are shown, for the map
 	  Hud:Knows(land) -> boolean   have I been there, or found somebody who lives there?   Hud:Found(line) -> boolean
+	  Hud:Lit(size)
+	      the great moment of the ladder: this size glows for the first time (0 to 3). It glows until it is taken
+	  Hud:Finger(kind, where?, wait?) -> () -> ()
+	      a finger of light shows "drag" or "tap" to somebody who does nothing. where: 0 to 3 = that silhouette,
+	      fn() -> Vector2? = pixels, nothing = where the steering thumb lies. Gone while anything moves (Finger.luau)
 	  Hud:Toast{ Text, Icon?, Seconds? }
 	      a woven label comes down for a moment; the same words twice are one
 ]]
@@ -32,6 +37,7 @@ local Live = require(ReplicatedStorage.Packages.Live)
 local Kit = require(script.Kit) :: any
 local Places = require(script.Places) :: any
 local World = require(script.World) :: any
+local Finger = require(script.Finger) :: any
 
 local Lands = require(ReplicatedStorage.Content.Lands) :: any
 local Stuffs = require(script.Kit.Stuffs) :: any
@@ -42,6 +48,7 @@ local ctx: any
 local Env: any, Make: any, Motion: any
 local layer: any
 local world: any
+local finger: any
 local puts: { [string]: any } = {}
 local quiet: { [string]: boolean } = {}
 local info = Live.Value(nil :: any) -- { mirror, centre }
@@ -205,6 +212,14 @@ function Hud:Quiet(why: string, on: boolean)
 		end
 	end
 	world.step()
+end
+
+function Hud:Lit(size: number)
+	Kit.Lit(size)
+end
+
+function Hud:Finger(kind: string, where: any, wait: number?): () -> ()
+	return finger.Show(kind, where, wait)
 end
 
 -- ─── The map ─────────────────────────────────────────────────────────────────────────
@@ -481,6 +496,26 @@ function Hud.Init(context)
 		end,
 		pad = function()
 			return UserInputService.GamepadEnabled
+		end,
+	})
+	finger = Finger({
+		Live = Live,
+		Make = Make,
+		Motion = Motion,
+		Env = Env,
+		Kit = Kit,
+		free = free,
+		scale = scaleOf,
+		size = sizeOf,
+		mirror = function()
+			return ctx.Prefs.LeftHanded() == true
+		end,
+		ladder = function()
+			local put = puts.ladder
+			return put and put.out < 0.5 and put.root
+		end,
+		layer = function()
+			return layer
 		end,
 	})
 	ctx:OnStep(world.step, { name = "World", hz = 8 })

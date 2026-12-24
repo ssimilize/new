@@ -9,10 +9,13 @@
 
 		Kit.Ladder{ Line, Size = 0 to 3, Cap = 0 to 3, Free = lights, Loans = lights, Tap = fn(size), Centre?, Mirror?,
 		            State? = fn(size) -> "now" | "can" | "no" | "chalk" | nil }      a fight has its own rules; nil: as above
+	By itself: a tap on a grey one makes it shiver and shows the lights that are missing as dark holes. When lights come and a
+	size is within reach, they run up the thread and it flares; when they go, it ducks. Kit.Lit(size): the great moment of a
+	size that glows for the first time (Hud:Lit).
 	All Live. The frame stands in the lower right corner; Centre is the middle of the bow, from that corner.
 ]]
 
-return function(Kit: any, Live: any, Make: any, Env: any, Big: any): any
+return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any): any
 	local Ladder = {}
 
 	local read = Env.read
@@ -22,6 +25,16 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any): any
 	local OUTER, INNER = 113, 71 -- radius of the outlines, and of the thread with the lights
 	local GOLD = Color3.fromRGB(255, 200, 60)
 	local MOST = Big.cost(3)
+
+	local DARK = 1.7 -- seconds the missing lights are shown
+	local RUN = 0.07 -- seconds from light to light
+	local SETTLE = 0.12 -- size and lights change one after the other: only what stays counts
+	local LONG = 20 -- seconds a size that is lit for the first time glows, if nobody takes it
+
+	local moment = Live.Value(nil :: any)
+	function Ladder.lit(size: number)
+		moment({ size = math.clamp(size, 0, 3) })
+	end
 
 	-- where light number n sits: evenly between the two sizes it leads to
 	local function turnOf(light: number): number
@@ -52,7 +65,17 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any): any
 		local function reach(): number
 			return free() + Big.cost(now())
 		end
+		local dark = Live.Value(0) -- up to this light the missing ones are shown
+		local halo = Live.Value(nil :: any) -- { size, big }
+		local jumps: { any }, swells: { any } = {}, {} -- a spring for each light, for each size
+		local turn = 0
+		local great = false -- the great moment is on its way or there: nothing small in between
+
 		local function state(size: number): string
+			local shines = halo()
+			if shines and shines.size == size and size ~= now() then
+				return "can"
+			end
 			local given = props.State and props.State(size)
 			if given then
 				return given
@@ -89,23 +112,146 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any): any
 		-- the lights on it
 		for light = 1, MOST do
 			local at = spot(turnOf(light), INNER)
-			table.insert(
-				children,
-				Kit.Bead({
-					Name = "Light" .. light,
-					Size = 10,
-					AnchorPoint = CENTRE,
-					Position = UDim2.fromOffset(at.X, at.Y),
-					ZIndex = 3,
-					Hollow = function()
-						return light > reach()
-					end,
-					Free = function()
-						return light > Big.cost(now())
-					end,
-				})
-			)
+			local bead = Kit.Bead({
+				Name = "Light" .. light,
+				Size = 10,
+				AnchorPoint = CENTRE,
+				Position = UDim2.fromOffset(at.X, at.Y),
+				ZIndex = 3,
+				Dark = function()
+					return light <= dark() and light > reach()
+				end,
+				Hollow = function()
+					return light > reach()
+				end,
+				Free = function()
+					return light > Big.cost(now())
+				end,
+			})
+			local scale = Make("UIScale", { Parent = bead })
+			jumps[light] = Motion.spring(1, 3.4, 0.4, function(k)
+				scale.Scale = math.max(0.2, k)
+			end)
+			table.insert(children, bead)
 		end
+
+		-- lights from here to there jump, one after the other
+		local function run(from: number, to: number, kick: number)
+			for light = from, math.min(to, MOST) do
+				Motion.after((light - from) * RUN, function()
+					jumps[light]:Kick(kick)
+				end)
+			end
+			return math.max(0, math.min(to, MOST) - from + 1) * RUN
+		end
+		-- a grey one was asked: these are missing
+		local function ask(size: number)
+			local has, cost = Env.peek(reach), Big.cost(size)
+			if cost <= has then
+				return
+			end
+			if great then
+				return
+			end
+			turn += 1
+			local mine = turn
+			dark(cost)
+			run(has + 1, cost, 16)
+			Motion.after(DARK, function()
+				if mine == turn then
+					dark(0)
+				end
+			end)
+		end
+		-- a size is within reach: the lights run to it, then it flares
+		local function flare(size: number, big: boolean, from: number)
+			turn += 1
+			local mine = turn
+			great = big
+			dark(0)
+			local long = run(from, Big.cost(size), if big then 20 else 12)
+			Motion.after(long, function()
+				if mine ~= turn then
+					return
+				end
+				halo({ size = size, big = big })
+				swells[size + 1]:Kick(if big then 11 else 5)
+				Env.sound("open", { pitch = 1.5 - size * 0.12 })
+				if big then
+					Env.buzz("medium")
+					for other = 0, 3 do
+						if other ~= size then
+							swells[other + 1]:To(0.84)
+						end
+					end
+				end
+				Motion.after(1.4, function()
+					for other = 0, 3 do
+						swells[other + 1]:To(1)
+					end
+				end)
+				Motion.after(if big then LONG else 1.2, function()
+					local shines = Env.peek(halo)
+					if shines and mine == turn then
+						great = false
+						halo(nil)
+					end
+				end)
+			end)
+		end
+
+		local before: number? = nil
+		Live.Effect(function()
+			local has = reach()
+			Motion.after(SETTLE, function()
+				local was = before
+				before = has
+				if not was or was == has then
+					return
+				end
+				local shown = Env.peek(halo)
+				if has > was then
+					if great then
+						return
+					end
+					for size = math.min(
+						3,
+						Live.Untrack(function()
+							return read(props.Cap) or 3
+						end)
+					), 1, -1 do
+						local cost = Big.cost(size)
+						if cost > was and cost <= has and size ~= Env.peek(now) then
+							flare(size, false, was + 1)
+							return
+						end
+					end
+					run(was + 1, has, 10)
+				else
+					for size = 1, 3 do
+						local cost = Big.cost(size)
+						if cost > has and cost <= was then -- it goes out
+							swells[size + 1]:Kick(-7)
+							if shown and shown.size == size then
+								great = false
+								halo(nil)
+							end
+						end
+					end
+				end
+			end)
+		end)
+		local first = true
+		Live.Effect(function()
+			local one = moment()
+			if not first and one then
+				Live.Untrack(function()
+					flare(one.size, true, 1)
+					return nil
+				end)
+			end
+			first = false
+		end)
 		-- the four sizes
 		for size = 0, 3 do
 			local own = SIZES[size + 1]
@@ -126,7 +272,16 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any): any
 						local is = how()
 						return is == "chalk" or is == "no"
 					end,
+					No = function()
+						ask(size)
+					end,
 					Do = function()
+						local shines = Env.peek(halo)
+						if shines and shines.size == size then
+							turn += 1
+							great = false
+							halo(nil)
+						end
 						if props.Tap then
 							props.Tap(size)
 						end
@@ -158,10 +313,42 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any): any
 						On = on,
 						Children = { art },
 					})
+					local swell = Make("UIScale", { Parent = root })
+					swells[size + 1] = Motion.spring(1, 2.6, 0.32, function(k)
+						swell.Scale = math.clamp(k, 0.6, 1.6)
+					end)
 					return root, art
 				end)
 			)
 		end
+		-- the light behind the one that glows
+		table.insert(children, function()
+			local one = halo()
+			if not one then
+				return nil
+			end
+			local at = spot(TURN[one.size + 1], OUTER)
+			local sun = Kit.Halo({
+				Name = "Halo",
+				Size = SIZES[one.size + 1] * 1.9,
+				AnchorPoint = CENTRE,
+				Position = UDim2.fromOffset(at.X, at.Y),
+				ZIndex = 2,
+			})
+			local scale = Make("UIScale", { Parent = sun, Scale = if Env.calm() then 1 else 0.3 })
+			local time = 0
+			if not Env.calm() then
+				Motion.run(function(dt)
+					time += dt
+					local open = 1 - (1 - math.min(1, time / 0.35)) ^ 3
+					scale.Scale = 0.3 + 0.7 * open + 0.05 * math.sin(time * 5) * open
+					sun.Rotation = time * 14
+					Kit.Fade(sun, if one.big then 0 else math.clamp((time - 0.7) / 0.5, 0, 1))
+					return true
+				end)
+			end
+			return sun
+		end)
 		-- more lights than the largest size needs: a number is honest here
 		table.insert(children, function()
 			local more = reach() - MOST

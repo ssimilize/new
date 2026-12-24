@@ -679,25 +679,68 @@ function Kit.Bead(props: any): any
 			Size = UDim2.fromOffset(size, size),
 			Children = {
 				painted(function()
-					local how = if read(props.Hollow)
-						then "hollow"
+					local how = if read(props.Dark)
+						then "dark"
+						elseif read(props.Hollow) then "hollow"
 						elseif read(props.Free) == false then "gold"
 						else "free"
 					return {
 						key = "bead" .. size .. how,
 						air = size * 0.55,
 						paint = function(density: number)
-							return Painter.bead(
-								size,
-								{ glow = if how == "free" then 1 else 0, hollow = how == "hollow" },
-								density
-							)
+							return Painter.bead(size, {
+								glow = if how == "free" then 1 else 0,
+								hollow = how == "hollow",
+								dark = how == "dark",
+							}, density)
 						end,
 					}
 				end),
 			},
 		})
 	)
+end
+
+-- Light alone. Halo: a sun of stitches, Size across. Light: the tip of a finger, Size long, its tip at Position.
+local function light(kind: string, props: any): any
+	local size = props.Size or 60
+	local wide = if kind == "finger" then size * 0.44 else size
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Light",
+			BackgroundTransparency = 1,
+			AnchorPoint = props.AnchorPoint or Vector2.new(0.5, 0),
+			Size = UDim2.fromOffset(wide, size),
+			Children = {
+				painted(function()
+					return {
+						key = "light" .. kind .. size,
+						air = 10,
+						paint = function(density: number)
+							return Painter.light(size, { kind = kind }, density)
+						end,
+					}
+				end, { Name = "Glow" }),
+			},
+		})
+	)
+end
+
+function Kit.Halo(props: any): any
+	return light("halo", props)
+end
+
+function Kit.Light(props: any): any
+	return light("finger", props)
+end
+
+-- 0 = there, 1 = gone. For a Halo and a Light.
+function Kit.Fade(gui: any, gone: number)
+	local glow = gui:FindFirstChild("Glow")
+	if glow then
+		glow.ImageTransparency = gone
+	end
 end
 
 -- A dressmaker's pin: here. Its point is at the lower middle: AnchorPoint (0.5, 1).
@@ -1064,6 +1107,9 @@ function Kit.Pressable(props: any, build: (any) -> (any, any)): any
 			swing:Kick(150)
 			if why ~= true then
 				Kit.Tip(root, why)
+			end
+			if props.No then
+				props.No(root)
 			end
 		elseif props.Do then
 			props.Do(root)
@@ -1520,10 +1566,25 @@ end
 
 local ladder: any = nil
 
-function Kit.Ladder(props: any): any
+local function ladders(): any
 	ladder = ladder
-		or (require(script.Ladder) :: any)(Kit, Live, Make, Env, require(ReplicatedStorage.Content.Big))
-	return ladder.build(props)
+		or (require(script.Ladder) :: any)(
+			Kit,
+			Live,
+			Make,
+			Env,
+			require(ReplicatedStorage.Content.Big),
+			Motion
+		)
+	return ladder
+end
+
+function Kit.Ladder(props: any): any
+	return ladders().build(props)
+end
+
+function Kit.Lit(size: number)
+	ladders().lit(size)
 end
 
 function Kit.Team(props: any): any
