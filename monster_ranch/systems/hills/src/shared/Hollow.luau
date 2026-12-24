@@ -14,6 +14,7 @@
 ]]
 
 local Bloom = require(script.Parent.Bloom)
+local Covers = require(script.Parent.Covers)
 local Deep = require(script.Parent.Deep)
 local Den = require(script.Parent.Den)
 local Sketch = require(script.Parent.Sketch)
@@ -22,8 +23,14 @@ local Wash = require(script.Parent.Wash)
 type Any = any
 
 local Hollow = {}
-local DENS: { [string]: Any } =
-	{ g_toon_1 = Den, g_toon_2 = Bloom, g_toon_3 = Sketch, g_plush_1 = Wash, g_jelly_1 = Deep } -- a floor of its own; WELL = a shaft down, EAR = one up, ROOF = a flat ceiling
+local DENS: { [string]: Any } = {
+	g_toon_1 = Den,
+	g_toon_2 = Bloom,
+	g_toon_3 = Sketch,
+	g_plush_1 = Wash,
+	g_plush_2 = Covers,
+	g_jelly_1 = Deep,
+} -- a floor of its own; WELL = a shaft down, EAR = one up, ROOF = a flat ceiling
 
 local DEEP = 120 -- below the terrain, which goes 32 under its lowest point near by
 local WIDE = 54 -- where the wall is for feet
@@ -159,7 +166,7 @@ function Hollow.world(row: Any): Any
 			end
 			if den and den.push then -- something large that stands in it
 				local a, b, deep = den.push(u, v, r)
-				if deep > 0 and low < base + den.MACHINE.tall then
+				if deep > 0 and low < base + den.TALL then
 					return row.x + a * c + b * s, row.z - a * s + b * c, "wall", deep
 				end
 			end

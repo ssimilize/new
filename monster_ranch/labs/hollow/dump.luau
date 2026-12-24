@@ -40,6 +40,10 @@ end
 local den = one:FindFirstChild(process.args[4] or "Den")
 if den then
 	local Den = Loader.get("Systems." .. process.args[1] .. "." .. den.Name)
+	local hooks = {}
+	for n, at in Den.HOOKS or {} do
+		hooks[n] = { at.X, at.Y, at.Z, math.deg(math.atan2(-at.LookVector.X, -at.LookVector.Z)) }
+	end
 	out[".den"] = {
 		Lost = Den.Lost,
 		Crumbs = Den.Crumbs,
@@ -54,6 +58,9 @@ if den then
 		vents = Den.vents,
 		DUCKS = Den.DUCKS,
 		PEGS = Den.PEGS,
+		CORNERS = Den.CORNERS,
+		LOST = Den.LOST,
+		HOOKS = hooks,
 		LAMBS = Den.LAMBS,
 		wide = Den.WELL and Den.wide(-Den.WELL.deep) or nil,
 	}

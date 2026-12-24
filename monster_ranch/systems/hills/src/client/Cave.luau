@@ -22,6 +22,7 @@ local DENS = {
 	g_toon_2 = require(script.Parent.Posy),
 	g_toon_3 = require(script.Parent.Blot),
 	g_plush_1 = require(script.Parent.Mizzle),
+	g_plush_2 = require(script.Parent.Granny),
 	g_jelly_1 = require(script.Parent.Burble),
 }
 

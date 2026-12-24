@@ -22,6 +22,7 @@ local Wash = {
 	WALL = 57.4,
 	ROOF = 41,
 	MACHINE = MACHINE,
+	TALL = MACHINE.tall, -- so high push counts
 	TONGUE = TONGUE,
 	KINDS = { "lamb1", "lamb2", "lamb3", "lamb4", "lamb5" },
 	LASTS = 900,

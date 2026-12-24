@@ -25,8 +25,8 @@ local Bed = require(script.Bed)
 local Cave = require(script.Cave)
 local Chord = require(script.Chord)
 local Doodle = require(script.Doodle)
+local Fellow = require(script.Fellow)
 local Gulp = require(script.Gulp)
-local Lamb = require(script.Lamb)
 local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
 local Pillar = require(script.Pillar)
 local Omen = require(script.Omen)
@@ -333,7 +333,7 @@ local function under(now: number)
 	end
 end
 
-local doodles: { [string]: any } = {} -- [u<id>]: what somebody has brought out of a Hollow: a drawing of Blot's, a cloud of Mizzle's
+local doodles: { [string]: any } = {} -- [u<id>]: what somebody has brought out of a Hollow: a drawing of Blot's, a cloud of Mizzle's, a bun
 
 local function drawn(now: number, dt: number)
 	local all, Mount, Land = ctx.Store:Get("global.Hills.drawn") or {}, ctx:Get("Mount"), ctx:Get("Land")
@@ -350,7 +350,7 @@ local function drawn(now: number, dt: number)
 		local near = at and (at - eye).Magnitude < 260 and not (cave and cave.inside)
 		local one = doodles[id]
 		if near and not one then
-			one = (if Lamb.RAIN[row.kind] then Lamb else Doodle).new(
+			one = (if Fellow.KINDS[row.kind] then Fellow else Doodle).new(
 				ctx,
 				row.kind,
 				CFrame.new(at + Vector3.new(4, 0, 4)),

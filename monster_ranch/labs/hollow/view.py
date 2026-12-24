@@ -270,6 +270,43 @@ if __name__ == "__main__":
             e((0, 5, 20), (4, 40, -14), 80),
             e((-6, 5, 22), (-17, 4, 10), 50),
         ], 2, out)
+    elif what == "covers":
+        den = data[".den"]
+        s = Scene(data)
+        for n in ("walls", "roof", "floor"):
+            s.put("covers/" + n)
+        s.put("hollow/door", (0, 0, 55), turn(180), 1.4)
+        s.put("covers/moon", (0, 34, 4), turn(20), 1.3)
+        s.put("covers/oven", (0, 0, -46), None, 1.25)
+        s.put("covers/eyes", (0, 0, -46), None, 1.25)
+        lie = int(sys.argv[4]) if len(sys.argv) > 4 else 9
+        for n in range(1, 10):
+            if n == lie:
+                s.put(f"covers/cover{n}")
+                c = den["CORNERS"][n - 1]
+                s.put("covers/corner", (c["x"], 0, c["z"]), turn(math.degrees(math.atan2(c["x"], c["z"]))))
+            elif n > lie:
+                h = den["HOOKS"][n - 1]
+                s.put(f"covers/flat{n}", h[:3], turn(h[3]))
+        if lie == 0:
+            for name, x, z, a, k in den["LOST"]:
+                s.put(name, (x, 0, z), turn(a), k)
+        for i in range(3):
+            s.put("covers/bun", (-13 + i * 13, 0, -31 + i % 2 * 2), turn(-20 + i * 20))
+        for name, x, z, a, k in den["Crumbs"]:
+            s.put(name, (x, 0, z), turn(a), k)
+        for t in den["THROWS"]:
+            s.put("hollow/buns", (t["x"], 0, t["z"]), turn(t["turn"]))
+        lights = [((0, 27, 6), (1.35, 1.1, 0.8), 76), ((0, 10, -30), (1.3, 0.75, 0.4), 34), ((0, 8, 54), (0.8, 0.72, 0.55), 50)]
+        e = lambda *a: s.shot(*a, lights, (0.56, 0.48, 0.46))
+        paste([
+            e((0, 11, 48), (0, 12, -40), 74),
+            e((30, 14, 14), (-14, 6, -14), 74),
+            e((6, 12, -14), (0, 10, -46), 74),
+            e((0, 37, 22), (0, 0, -6), 80),
+            e((0, 5, 34), (4, 40, -8), 80),
+            e((-20, 6, -20), (-12, 3, -32), 50),
+        ], 2, out)
     elif what == "sketch":
         den = data[".den"]
         s = Scene(data)

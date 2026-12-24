@@ -86,23 +86,12 @@ local Rooms: { [string]: Any } = {
 		soft = { "hollow/tub", 1, { 0x8FC6FF, 0xFFB3D1, 0xFFE07A, 0xB9F29A, 0xD6B4FF } },
 		things = {},
 	},
-	-- Her pantry: it smells of warm buns. Behind the last heap sit some who were thought lost.
+	-- Finished: nine blankets from nine lands, and under the last one three who were thought lost (shared/Covers, client/Granny).
 	g_plush_2 = {
-		room = "hollow/room_chest",
-		wall = 0xD9995F,
-		path = 0xF3A3AE,
+		den = true,
 		light = 0xFFE1A6,
 		soft = { "hollow/buns", 1 },
-		things = {
-			{ "hollow/buns", 42, 0, 26, 30, 0.9 },
-			{ "hollow/buns", -43, 0, 24, 80, 0.8 },
-			{ "plush/bunny", 0, 0, -43, 0, 0.55, "hop" },
-			{ "plush/owl", -10, 0, -43, 14, 0.6, "hop" },
-			{ "plush/mouse", 10, 0, -43, -14, 0.6, "hop" },
-			{ "plush/star", -22, 29, -20, 0, 2, "swing" },
-			{ "plush/star", 24, 27, -26, 0, 1.7, "swing" },
-			{ "plush/star", 0, 34, 14, 0, 2.2, "swing" },
-		},
+		things = {},
 	},
 	-- A warm hall of eggs that other people forgot. They hear who comes.
 	g_plush_3 = {

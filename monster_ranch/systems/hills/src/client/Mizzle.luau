@@ -15,7 +15,7 @@
 local Hills = game:GetService("ReplicatedStorage").Systems.Hills
 local Wash = require(Hills.Wash)
 local Inside = require(script.Parent.Inside)
-local Lamb = require(script.Parent.Lamb)
+local Fellow = require(script.Parent.Fellow)
 
 local Mizzle = {}
 Mizzle.__index = Mizzle
@@ -257,7 +257,7 @@ function Mizzle:_takes(now: number, dt: number, at: Vector3)
 	end
 	best.doing, self.palOf = "gone", best
 	best.thing:PivotTo(self.frame * AWAY)
-	self.pal = Lamb.new(ctx, best.kind, self.frame * C(best.at), now)
+	self.pal = Fellow.new(ctx, best.kind, self.frame * C(best.at), now)
 	ctx.Stage.Sound:Play("heart", { at = self:_at(best.at) })
 	ctx.Stage.Fx:Burst("hearts", self:_at(best.at), { size = 2 })
 	task.spawn(function()
