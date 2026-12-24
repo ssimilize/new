@@ -1,30 +1,468 @@
 --[[
-	Folk, server: a STUB. People with teams of monsters: Muchlings, rivals, champions, cups. Every function is there and answers with nothing; the lane that owns
-	Folk fills them in. Rules, cheats, budget: design/wild/CONTRACTS.md. Messages: shared/Contract.luau.
+	Folk, server: people with teams of monsters. Muchlings carry somebody in a sack along the roads; win three against three and the
+	sack is yours to open. Champions stand in their place and teach one habit each. Nobody ever loses anything here.
+	Rules, cheats, budget: design/wild/CONTRACTS.md. Messages: shared/Contract.luau. Who they are: shared/Cast.luau.
 
-	Save      beaten = { [who] = true }
-	Global    out = { [who] = { who, land, x, z } }
+	Save      beaten = { [who] = how often }
+	          met = { [who] = { day = the day of the last sack or prize, losses = in a row, week = the last one in which she won a jar } }
+	          sack = false | { who, line, stuff, legend, knots = { 1..3 }, step, x, z, home }     won, not open yet; it waits for ever
+	          opened = n, things = { [who] = true }, swaps = { row }     see Swaps
+	          cup = { day, paid, sashes }                                    see Cups
+	Session   swap, asked                               see Swaps
+	Global    out = { [who] = { x, z, till } }        he stands still, because somebody is with him; else he is where Rules.walk says
+	          camps = { [land] = { x, z, turn, day, coat, team } }     the fire of today, see Camps
 	Hears     Ring.Over
 
 	API
 	  Folk:Beaten(player, who) -> boolean
+	  Folk:Where(who) -> x, z                         where one of them is now
+	  Folk:Sack(player) -> the sack | nil
 ]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local BigRules = require(ReplicatedStorage.Content.Big)
+local Calendar = require(ReplicatedStorage.Content.Calendar)
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Cast = require(ReplicatedStorage.Systems.Folk.Cast)
+local Config = require(ReplicatedStorage.Systems.Folk.Config)
+local Rules = require(ReplicatedStorage.Systems.Folk.Rules)
+require(ReplicatedStorage.Systems.Folk.Habits) -- six more brains for ring
+local Camps = require(script.Camps)
+local Cups = require(script.Cups)
+local Swaps = require(script.Swaps)
 
 local Folk = {
 	Name = "Folk",
-	Dependencies = { "Ring", "Friends", "Land", "Mount", "Bag", "Story" },
+	Dependencies = { "Ring", "Big", "Friends", "Land", "Mount", "Bag", "Story" },
+	OptionalDependencies = { "Home", "Nests" },
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { beaten = {} }
+			return {
+				beaten = {},
+				met = {},
+				sack = false,
+				opened = 0,
+				things = {},
+				swaps = {},
+				cup = { day = 0, paid = 0, sashes = {} },
+			}
 		end,
 	},
 }
 
-function Folk:Beaten(_player: any, _who: string): boolean
-	return false
+local ctx: any
+local Ring, Big, Friends, Land, Mount, Bag, Story, Home, Nests
+local swaps: any
+local cups: any
+local camps: any
+local spots: { [string]: any } = {} -- [champion] = { x, z }
+local fights: { [string]: string } = {} -- [fight] = who
+
+local function save(player: any): any
+	return ctx:Section(player)
 end
 
-function Folk.Init(_ctx) end
+local function met(player: any, who: string): any
+	local all = save(player).met
+	if not all[who] then
+		all[who] = { day = -1, losses = 0 }
+	end
+	return all[who]
+end
+
+-- ─── Where they are ──────────────────────────────────────────────────────────────────
+
+function Folk:Where(who: string): (number?, number)
+	local held = ctx:Global().out[who]
+	if held then
+		return held.x, held.z
+	end
+	local one = Cast.Muchlings[who]
+	if one then
+		local now = ctx:Exact()
+		local day = Rules.day(now)
+		local x, z = Rules.walk(Rules.road(one.land, who, day), now - day * Lands.DAY)
+		return x, z
+	end
+	local at = spots[who]
+	if at then
+		return at.x, at.z
+	end
+	return nil, 0
+end
+
+local function campOf(who: string): string?
+	local land = string.match(who, "^camp_(.+)$")
+	return if land and Lands.ById[land] then land else nil
+end
+
+-- He stays where he is as long as somebody is with him, and a while after.
+local function hold(who: string, seconds: number)
+	local x, z = Folk:Where(who)
+	if x and Cast.Muchlings[who] then
+		ctx:Global().out[who] = {
+			x = math.round(x * 10) / 10,
+			z = math.round(z * 10) / 10,
+			till = ctx:Exact() + seconds,
+		}
+		ctx:DirtyGlobal("out", who)
+	end
+end
+
+function Folk:Beaten(player: any, who: string): boolean
+	return (save(player).beaten[who] or 0) > 0
+end
+
+function Folk:Sack(player: any): any
+	return save(player).sack or nil
+end
+
+-- ─── A ring ──────────────────────────────────────────────────────────────────────────
+
+-- Around the fire sits somebody's own three. They play as she plays.
+local function sit(player: any, who: string, land: string): any
+	local row, at = camps:At(land)
+	if not row or not Mount:Near(player, at.x, at.z, Config.CAMP.NEAR) then
+		ctx:Fail("Nobody is there.")
+	end
+	local first = row.team[1]
+	local fight, why = Ring:Start({ player }, {
+		key = "f_" .. who,
+		kind = "rival",
+		team = table.clone(row.team),
+		line = first.line,
+		stuff = first.stuff,
+		coat = first.coat,
+		habit = row.habit,
+		size = math.max(1, BigRules.sizeOf(Big:Pool(player))),
+	})
+	if not fight then
+		ctx:Fail(why or "Not just now.")
+	end
+	fights[fight] = who
+	return { fight = fight }
+end
+
+local function greet(player: any, args: any): any
+	local who = args.who
+	local land = campOf(who)
+	if land then
+		return sit(player, who, land)
+	end
+	local rival, champion = Cast.Muchlings[who], Cast.Champions[who]
+	local one = rival or champion
+	local x, z = Folk:Where(who)
+	if not one or not x or not Mount:Near(player, x, z, Config.NEAR) then
+		ctx:Fail("Nobody is there.")
+	end
+	local mine = save(player)
+	local now = ctx:Exact()
+	local foe: any
+	if rival then
+		if mine.sack then
+			ctx:Fail("Open the sack first. Somebody is in it!")
+		end
+		local team = Rules.team(who, rival.land, Rules.day(now), mine.opened)
+		foe = {
+			kind = "rival",
+			team = team,
+			brain = Rules.brain(rival, mine.beaten[who] or 0),
+			-- As large as she could be herself, never smaller than a horse.
+			size = math.max(1, BigRules.sizeOf(Big:Pool(player))),
+			early = Rules.early(met(player, who).losses),
+		}
+	else
+		if Story:Hearts(player, champion.land) < champion.hearts then
+			ctx:Fail("First make this land a little happier.")
+		end
+		local team = {}
+		for n, line in champion.team do
+			team[n] = {
+				line = line,
+				stuff = if champion.stuffs then champion.stuffs[n] else Lands.ById[champion.land].stuff,
+			}
+		end
+		foe = {
+			kind = "champion",
+			team = team,
+			brain = champion.brain,
+			size = champion.size,
+			early = Rules.early(met(player, who).losses),
+		}
+	end
+	foe.key, foe.name = "f_" .. who, one.name
+	foe.line, foe.stuff = foe.team[1].line, foe.team[1].stuff
+	local fight, why = Ring:Start({ player }, foe)
+	if not fight then
+		ctx:Fail(why or "Not just now.")
+	end
+	fights[fight] = who
+	hold(who, 600)
+	return { fight = fight }
+end
+
+local function pay(player: any, what: any)
+	Bag:Add(player, "star", "all", what.stars, "folk")
+end
+
+-- Beaten before, and out on the roads this week: a jar of what its scarf shows, and a silver piece. Once a week.
+local function travel(player: any, champion: any, row: any): string?
+	local week = Calendar.week(ctx:Now())
+	local coat = Rules.travels(champion, week)
+	if not coat or row.week == week or not Nests then
+		return nil
+	end
+	row.week = week
+	Nests:Jar(player, coat)
+	Story:Sew(player, champion.land, "turned" .. champion.n)
+	return coat
+end
+
+-- The first win of a day opens the jar beside the fire; after that it is only for fun. Whoever does not win loses nothing.
+local function camped(player: any, told: any, who: string, land: string)
+	local row, at = met(player, who), ctx:Global().camps[land]
+	local result = {
+		who = who,
+		won = told.won,
+		draw = told.draw == true,
+		sack = false,
+		prize = false,
+		stars = 0,
+		jar = false,
+	}
+	if told.won and at and row.day ~= at.day then
+		row.day = at.day
+		result.stars = Config.PAY.rival.stars
+		pay(player, Config.PAY.rival)
+		if Nests then
+			Nests:Jar(player, at.coat)
+			result.jar = at.coat
+		end
+		ctx.Bus:Publish("Camp", player, { land = land, coat = at.coat })
+		ctx:RequestSave(player)
+	end
+	ctx:Dirty(player)
+	ctx.Net:Fire(player, "Met", result)
+end
+
+local function over(player: any, told: any)
+	local who = string.match(told.foe.key or "", "^f_(.+)$")
+	local land = who and campOf(who)
+	if land then
+		camped(player, told, who, land)
+		return
+	end
+	local rival, champion = Cast.Muchlings[who or ""], Cast.Champions[who or ""]
+	if not who or not (rival or champion) then
+		return
+	end
+	hold(who, Config.AFTER)
+	local mine, row = save(player), met(player, who)
+	local today = Rules.day(ctx:Exact())
+	local result = {
+		who = who,
+		won = told.won,
+		draw = told.draw == true,
+		sack = false,
+		prize = false,
+		stars = 0,
+		jar = false,
+	}
+	if not told.won then
+		-- He shows his next body a little earlier each time: nobody gets stuck on him.
+		row.losses += if told.draw then 0 else 1 -- both laughed: nobody has lost
+	else
+		local first = not Folk:Beaten(player, who)
+		row.losses = 0
+		mine.beaten[who] = (mine.beaten[who] or 0) + 1
+		if rival then
+			Friends:Remember(player, "rival")
+			if row.day ~= today and not mine.sack then
+				row.day = today
+				local line, legend = Rules.sack(who, rival.land, today, mine.opened)
+				local x, z = Folk:Where(who)
+				mine.sack = {
+					who = who,
+					line = line,
+					stuff = Lands.ById[rival.land].stuff,
+					legend = legend,
+					knots = Rules.knots(Big:Pool(player)),
+					step = 1,
+					x = x,
+					z = z,
+					home = false,
+				}
+				result.sack, result.stars = true, Config.PAY.rival.stars
+				pay(player, Config.PAY.rival)
+			end
+		else
+			-- a piece twice is nothing, so it may be said every time
+			Story:Sew(player, champion.land, "champion" .. champion.n)
+			result.jar = not first and travel(player, champion, row) or false
+		end
+		if champion and first then
+			row.day = today
+			mine.things[who] = true
+			result.prize, result.stars = true, Config.PAY.champion.stars
+			pay(player, Config.PAY.champion)
+			if Home then
+				Home:Add(player, champion.prize, 0, -30)
+			end
+		elseif champion and row.day ~= today then
+			row.day = today
+			result.stars = Config.PAY.again.stars
+			pay(player, Config.PAY.again)
+		end
+		ctx.Bus:Publish("Beaten", player, { who = who, kind = told.kind, land = (rival or champion).land })
+		ctx:RequestSave(player)
+	end
+	ctx:Dirty(player)
+	ctx.Net:Fire(player, "Met", result)
+end
+
+-- ─── The sack ────────────────────────────────────────────────────────────────────────
+
+local function untie(player: any): any
+	local mine = save(player)
+	local sack = mine.sack
+	if not sack or not Mount:Near(player, sack.x, sack.z, Config.NEAR) then
+		ctx:Fail("Nobody is there.")
+	end
+	local lead = Mount:Lead(player)
+	if sack.step <= #sack.knots then
+		if not lead or Big:Size(lead) ~= Rules.size(sack.knots[sack.step]) then
+			return { slip = "size" }
+		elseif not Rules.wriggles(ctx:Exact(), Config.GRACE) then
+			return { slip = "still" }
+		end
+		sack.step += 1
+		if sack.step <= #sack.knots then
+			ctx:Dirty(player, "sack")
+			return { step = sack.step }
+		end
+	end
+	local id = Friends:Join(player, {
+		line = sack.line,
+		stuff = sack.stuff,
+		way = "freed",
+		start = Config.START,
+	})
+	if not id then
+		ctx:Dirty(player, "sack")
+		ctx:Fail("Your ranch is full. The sack waits for you.")
+	end
+	mine.sack = false
+	mine.opened += 1
+	ctx:Dirty(player)
+	ctx.Bus:Publish("Freed", player, { id = id, line = sack.line, stuff = sack.stuff, legend = sack.legend })
+	ctx:RequestSave(player)
+	return { id = id, line = sack.line, stuff = sack.stuff, legend = sack.legend }
+end
+
+-- Whoever went on without it finds it at home.
+local function carry(player: any, at: any)
+	local sack = save(player).sack
+	if not sack or sack.home then
+		return
+	end
+	if at and (at.x - sack.x) ^ 2 + (at.z - sack.z) ^ 2 < Config.AWAY ^ 2 then
+		return
+	end
+	local x, z
+	if Home then
+		x, z = Home:Spot(player, Config.HOME.x, Config.HOME.z)
+	end
+	if x then
+		sack.x, sack.z, sack.home = x, z, true
+		ctx:Dirty(player, "sack")
+	end
+end
+
+-- ─── Life of the system ──────────────────────────────────────────────────────────────
+
+function Folk.Init(context)
+	ctx = context
+	Ring, Big, Friends = ctx:GetSystem("Ring"), ctx:GetSystem("Big"), ctx:GetSystem("Friends")
+	Land, Mount, Bag = ctx:GetSystem("Land"), ctx:GetSystem("Mount"), ctx:GetSystem("Bag")
+	Story, Home = ctx:GetSystem("Story"), ctx:GetSystem("Home")
+	Nests = ctx:GetSystem("Nests")
+	ctx:Global().out = {}
+	for who, one in Cast.Champions do
+		for _, spot in Land:Spots(one.land, "champion") do
+			if spot.id == who then
+				spots[who] = { x = spot.x, z = spot.z }
+			end
+		end
+	end
+	ctx.Net:Handle("Greet", greet)
+	ctx.Net:Handle("Untie", untie)
+	swaps = Swaps.new(ctx, { Friends = Friends, Mount = Mount })
+	ctx.Net:Handle("Offer", function(player, args)
+		return swaps:Offer(player, args.user)
+	end)
+	ctx.Net:Handle("Put", function(player, args)
+		return swaps:Put(player, args.id)
+	end)
+	ctx.Net:Handle("Shake", function(player)
+		return swaps:Shake(player)
+	end)
+	ctx.Net:Handle("Leave", function(player)
+		return swaps:Leave(player)
+	end)
+	ctx.Net:Handle("Return", function(player, args)
+		return swaps:Return(player, args.n)
+	end)
+	cups = Cups.new(ctx, { Ring = Ring, Mount = Mount, Bag = Bag, Land = Land })
+	camps = Camps.new(ctx, { Ring = Ring, Friends = Friends, Big = Big, Land = Land })
+	ctx.Net:Handle("Cup", function(player, args)
+		return cups:Enter(player, args.cup)
+	end)
+	ctx.Bus:Subscribe("Ring.Over", function(player, told)
+		if cups:Over(player, told) then
+			return
+		end
+		local who = fights[told.fight]
+		if who then
+			over(player, told)
+		end
+	end)
+	ctx:Every(1, function()
+		local now = ctx:Exact()
+		for who, row in ctx:Global().out do
+			if row.till < now then
+				ctx:Global().out[who] = nil
+				ctx:DirtyGlobal("out", who)
+			end
+		end
+		swaps:Step(now)
+		cups:Step(now)
+		camps:Step(now)
+		for _, player in ctx:Players() do
+			if ctx:IsReady(player) then
+				local at = Mount:Where(player)
+				if at then
+					carry(player, at)
+				end
+			end
+		end
+	end)
+end
+
+-- A sack that was not open yet waits at home. (The home of today may stand somewhere else than that of yesterday.)
+function Folk.PlayerAdded(player)
+	local sack = save(player).sack
+	if sack then
+		sack.home = false
+	end
+	ctx:Session(player).swap, ctx:Session(player).asked = false, false
+	ctx:DirtySession(player)
+end
+
+function Folk.PlayerRemoving(player)
+	swaps:Gone(player)
+	cups:Gone(player)
+	camps:Leave(player)
+end
 
 return Folk

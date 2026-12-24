@@ -1,12 +1,15 @@
 --[[
-	Folk: people with teams of monsters: Muchlings, rivals, champions, cups.
+	Folk: people with teams of monsters: Muchlings with sacks, champions, cups, and what friends do for each other: swaps and gifts.
 ]]
 return function(T, _Content)
 	return {
 		Actions = {
-			-- I walk up to somebody who wants to play -> { fight }
+			-- I stand before somebody and want to play -> { fight }
+			-- (a camp is "camp_<land>")
 			Greet = { args = T.struct({ who = T.id }), rate = 1 },
-			-- The Small Cup or the Great Cup
+			-- Now, with this body, at the knot of my sack -> { step } or { slip = "size" | "still" } or { id, line, stuff }: somebody is out
+			Untie = { args = T.struct({}), rate = 4 },
+			-- The Small Cup or the Great Cup, at the lanterns of a square; once more while they still wait: no, thanks -> { cup = id | false }
 			Cup = {
 				args = T.struct({
 					cup = function(value)
@@ -15,10 +18,27 @@ return function(T, _Content)
 				}),
 				rate = 0.5,
 			},
+			-- Swaps: I ask somebody beside me, or say yes -> { swap }
+			Offer = { args = T.struct({ user = T.userId }), rate = 1 },
+			-- This one of mine lies on the blanket, or none
+			Put = { args = T.struct({ id = T.id }), rate = 2 },
+			-- I agree to exactly this -> { done }
+			Shake = { args = T.struct({}), rate = 2 },
+			Leave = { args = T.struct({}), rate = 1 },
+			-- Row n of my swaps: back, if the other one agrees too
+			Return = { args = T.struct({ n = T.integer(1, 20) }), rate = 1 },
+		},
+		Events = {
+			"Met", -- { who, won, draw = both laughed, sack = boolean, prize = boolean, stars, jar = false | coat }: how a ring with one of the folk ended for me
+			"Swapped", -- { user, got = false | { id, line, stuff } }
 		},
 		Topics = {
-			"Beaten", -- player, { who, kind, land }
+			"Beaten", -- player, { who, kind = "rival" | "champion", land }
+			"Freed", -- player, { id, line, stuff, legend }
+			"Swapped", -- player, { user, got = false | { id, line, stuff } }
+			"Camp", -- player, { land, coat }: her first win of the day at the fire of this land
+			"Cup", -- player, { cup = 3 | 8, sash, wins }: a whole cup played
 		},
-		State = { profile = true, global = true },
+		State = { profile = true, session = true, global = true },
 	}
 end

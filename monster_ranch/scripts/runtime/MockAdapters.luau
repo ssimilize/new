@@ -42,6 +42,8 @@ function MockAdapters.network()
 		teleports = {}, -- { { userId, placeId, jobId? } } in call order
 		designs = {}, -- Workshop design records by id
 		designFeed = {}, -- design ids, newest first
+		shelf = {}, -- [key] = a record of everybody
+		shelfDown = false,
 		royalties = {}, -- [userId] = ribbons owed
 		reported = {}, -- design ids hidden by reports, oldest first
 		designReads = 0, -- Designs.Get calls, to check caching
@@ -325,6 +327,26 @@ function MockAdapters.new(options: { startTime: number?, network: any? }?)
 		Subscribe = function(topic, fn)
 			a._subscribers[topic] = a._subscribers[topic] or {}
 			table.insert(a._subscribers[topic], fn)
+		end,
+	}
+
+	-- Shared records that belong to nobody. network.shelfDown fails the calls.
+	a.Shelf = {
+		Get = function(key)
+			if network.shelfDown then
+				return false, nil
+			end
+			return true, deepCopy(network.shelf[key])
+		end,
+		Update = function(key, transform)
+			if network.shelfDown then
+				return false, nil
+			end
+			local result = transform(deepCopy(network.shelf[key]))
+			if result ~= nil then
+				network.shelf[key] = deepCopy(result)
+			end
+			return true, deepCopy(result)
 		end,
 	}
 

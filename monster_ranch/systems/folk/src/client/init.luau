@@ -1,17 +1,513 @@
 --[[
-	Folk, client: a STUB, as on the server. Get it with ctx:Get("Folk"). Cues: shared/Contract.luau.
+	Folk, client: people with teams. They walk their roads, see me coming, and want to play; a sack I have won waits to be opened.
+
+	Also here: his den, the camp fires, the lanterns of the cups on each square, and the blanket on which two friends swap.
+
+	Hears     Net   Met, Swapped      Store   profile.Folk, session.Folk { swap, asked }, global.Folk { out, cups, camps }
+	Asks      Ring (Fight, Show), Hud (Offer, Quiet), Land (Height, Spots), Mount, Hero
 
 	API
-	  Folk:Near() -> any
-	      who would play with me
+	  Folk:Near() -> who | nil            the one I could talk to now
+	  Folk:Where(who) -> x, z | nil       where one of them is now, also far away (map, marks)
+	  Folk:Body(parent, look) -> body     a body of the folk for somebody else's play (World/Body); look = id of shared/Looks
+	  Folk:Thing(name, parent, options?) -> thing      something of the Kit that moves every frame (World/Thing)
 ]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Cast = require(ReplicatedStorage.Systems.Folk.Cast)
+local Looks = require(ReplicatedStorage.Systems.Folk.Looks)
+local Rules = require(ReplicatedStorage.Systems.Folk.Rules)
+local Spots = require(ReplicatedStorage.Systems.Land.Spots)
+local Lands = require(ReplicatedStorage.Content.Lands)
+
+local Blanket = require(script.World.Blanket)
+local Body = require(script.World.Body)
+local Den = require(script.World.Den)
+local Fire = require(script.World.Fire)
+local Lanterns = require(script.World.Lanterns)
+local Me = require(script.World.Me)
+local Person = require(script.World.Person)
+local Sack = require(script.World.Sack)
+local Thing = require(script.World.Thing)
+
+type Any = any
 
 local Folk = { Name = "Folk" }
 
-function Folk:Near(): any
+local ctx: Any
+local people: { [string]: Any } = {}
+local spots: { [string]: any } = {}
+local save: Any = nil
+local sack: Any = nil
+local near: string? = nil
+local look = 0
+local ring: Any = nil -- the lanterns near me
+local dens: { [string]: Any } = {}
+local fires: { [string]: Any } = {} -- [land]
+local blanket: Any = nil
+local beside: Any = nil -- the player I could swap with
+local asked: Any = nil
+local PROBE: any
+local offers: { [string]: () -> () } = {}
+local jars: { Any } = {} -- on their way from somebody to me
+
+local FLAT = Vector3.new(1, 0, 1)
+local COME, GO = 300, 360 -- studs: so near they are there
+local TALK = 24
+
+local function campOf(who: string): string?
+	return string.match(who, "^camp_(.+)$")
+end
+
+local function row(who: string): Any
+	return Cast.Muchlings[who] or Cast.Champions[who]
+end
+
+function Folk:Near(): string?
+	return near
+end
+
+function Folk:Body(parent: Instance, look: string): Any
+	return Body.new(ctx, parent, Looks[look])
+end
+
+function Folk:Thing(name: string, parent: Instance, options: Any?): Any
+	return Thing.new(ctx.World.Kit, name, parent, options)
+end
+
+function Folk:Where(who: string): (number?, number?, number?, number?)
+	local held = ctx.Store:Get("global.Folk.out." .. who)
+	if held then
+		return held.x, held.z, 0, 0
+	end
+	local land = campOf(who)
+	if land then
+		local camp = ctx.Store:Get("global.Folk.camps." .. land)
+		if camp then
+			return camp.x, camp.z, 0, 0
+		end
+		return nil, nil, nil, nil
+	end
+	local one = Cast.Muchlings[who]
+	if one then
+		local now = ctx:Now()
+		local day = Rules.day(now)
+		local x, z, dx, dz = Rules.walk(Rules.road(one.land, who, day), now - day * Lands.DAY)
+		return x, z, dx, dz
+	end
+	local at = spots[who]
+	if at then
+		return at.x, at.z, 0, 0
+	end
+	return nil, nil, nil, nil
+end
+
+local function ask(action: string, args: Any): Any
+	local ok, answer = ctx.Net:Request(action, args)
+	if not ok and type(answer) == "string" then
+		ctx.UI.Toast(answer)
+	end
+	return if ok then answer else nil
+end
+
+-- ─── What I can do ───────────────────────────────────────────────────────────────────
+
+local function offer(id: string, what: Any?)
+	if what and not offers[id] then
+		local Hud = ctx:Get("Hud")
+		local stops = {
+			ctx.UI.Touch({ At = what.at, Size = what.size, Far = 90, Near = 0, Name = id, Do = what.fn }),
+		}
+		if Hud then
+			table.insert(
+				stops,
+				Hud:Offer(id, {
+					icon = what.icon,
+					x = 0,
+					z = 0,
+					at = what.at,
+					reach = TALK,
+					order = what.order,
+					fn = what.fn,
+				})
+			)
+		end
+		offers[id] = function()
+			for _, stop in stops do
+				stop()
+			end
+		end
+	elseif not what and offers[id] then
+		offers[id]()
+		offers[id] = nil
+	end
+end
+
+local function greet(who: string)
+	local person = people[who]
+	if person then
+		person:Greeted()
+	end
+	ask("Greet", { who = who })
+end
+
+-- Has he a sack for me today?
+local function loaded(who: string): boolean
+	if not Cast.Muchlings[who] or not save then
+		return false
+	end
+	local met = save.met[who]
+	return not save.sack and not (met and met.day == Rules.day(ctx:Now()))
+end
+
+-- The square of this land, and who plays there.
+local function cupAt(land: string): any
+	for _, row in ctx.Store:Get("global.Folk.cups") or {} do
+		if row.land == land then
+			return row
+		end
+	end
 	return nil
 end
 
-function Folk.Init(_ctx) end
+local function places(feet: Vector3)
+	local land = Me.land(feet)
+	local spot = land and Rules.square(land, Spots.of(land, "square"))
+	local far = if spot then math.sqrt((spot.x - feet.X) ^ 2 + (spot.z - feet.Z) ^ 2) else math.huge
+	if ring and (ring.Land ~= land or far > GO) then
+		ring:Destroy()
+		ring = nil
+	elseif spot and not ring and far < COME then
+		ring = Lanterns.new(ctx, land :: string, spot.x, spot.z)
+	end
+	local row = ring and cupAt(ring.Land)
+	if ring then
+		ring:Row(row)
+	end
+	local mine = row and row.who["u" .. ctx.Player.UserId]
+	for _, lights in { 3, 8 } do
+		local can = ring and far < 40 and (not row or row.phase == "gather" and row.cup == lights)
+		offer("cup_" .. lights, can and {
+			icon = if mine then "cross" else "trophy",
+			size = 5,
+			order = 24,
+			at = function()
+				return ring and ring:Bowl(lights)
+			end,
+			fn = function()
+				if ring then
+					ring:Press(lights)
+					ask("Cup", { cup = lights })
+				end
+			end,
+		} or nil)
+	end
+
+	for who, one in Cast.Muchlings do
+		local x, z = Den.at(one)
+		local away = math.sqrt((x - feet.X) ^ 2 + (z - feet.Z) ^ 2)
+		if dens[who] and away > GO then
+			dens[who]:Destroy()
+			dens[who] = nil
+		elseif not dens[who] and away < COME then
+			dens[who] = Den.new(ctx, one)
+		end
+		if dens[who] and save then
+			dens[who]:Opened(save.opened)
+		end
+	end
+end
+
+-- The fires of today near me, and who sits there.
+local function camping(feet: Vector3, busy: boolean)
+	local Ring = ctx:Get("Ring")
+	local fight = busy and Ring:Fight()
+	local rows = ctx.Store:Get("global.Folk.camps") or {}
+	for land, camp in rows do
+		local far = math.sqrt((camp.x - feet.X) ^ 2 + (camp.z - feet.Z) ^ 2)
+		local fire = fires[land]
+		if fire and (far > GO or fire.Day ~= camp.day) then
+			fire:Destroy()
+			fires[land], fire = nil, nil
+		end
+		if not fire and far < COME then
+			fire = Fire.new(ctx, camp)
+			fires[land] = fire
+		end
+		if fire then
+			local met = save and save.met["camp_" .. land]
+			fire:Row(camp)
+			fire:Jar(save ~= nil and not (met and met.day == camp.day))
+			fire:Away(
+				fight ~= false and fight ~= nil and fight.foe ~= nil and fight.foe.key == "f_camp_" .. land
+			)
+		end
+		offer("camp_" .. land, fire and far < TALK and not busy and {
+			icon = "paw",
+			size = 7,
+			order = 27,
+			at = function()
+				return fires[land] and fires[land]:At()
+			end,
+			fn = function()
+				ask("Greet", { who = "camp_" .. land })
+			end,
+		} or nil)
+	end
+end
+
+-- Somebody beside me: shall we swap? Whoever has asked me comes first.
+local function friends(feet: Vector3, busy: boolean)
+	local best, away = nil, 18
+	for _, player in Players:GetPlayers() do
+		if player ~= ctx.Player then
+			local place = Me.feet(ctx, player.UserId)
+			local far = if place then ((place.Position - feet) * FLAT).Magnitude else math.huge
+			if asked and asked.user == player.UserId then
+				far -= 24
+			end
+			if far < away then
+				best, away = player, far
+			end
+		end
+	end
+	if beside ~= best then
+		offer("swap", nil)
+		beside = best
+	end
+	offer("swap", best and not busy and not blanket:Open() and {
+		icon = "gift",
+		size = 4,
+		order = if asked and asked.user == best.UserId then 50 else 12,
+		at = function()
+			local place = Me.feet(ctx, best.UserId)
+			return place and place.Position + Vector3.new(0, 4, 0)
+		end,
+		fn = function()
+			local answer = ask("Offer", { user = best.UserId })
+			if answer and not answer.swap then
+				ctx.UI.Toast({ Text = { "%s is thinking about it.", best.DisplayName }, Icon = "gift" })
+			end
+		end,
+	} or nil)
+end
+
+local function around(feet: Vector3)
+	local best, away = nil, TALK
+	local Ring = ctx:Get("Ring")
+	local busy = Ring and Ring:Fight() ~= nil
+	for _, list in { Cast.Muchlings, Cast.Champions } do
+		for who in list do
+			local x, z = Folk:Where(who)
+			local person = people[who]
+			local far = if x then math.sqrt((x - feet.X) ^ 2 + (z - feet.Z) ^ 2) else math.huge
+			if not person and far < COME then
+				person = Person.new(ctx, who, row(who))
+				people[who] = person
+			elseif person and far > GO then
+				person:Destroy()
+				people[who] = nil
+				person = nil
+			end
+			if person then
+				person:Load(loaded(who))
+				if far < away then
+					best, away = who, far
+				end
+			end
+		end
+	end
+	near = best
+	PROBE = {
+		sack = sack ~= nil,
+		freed = sack and sack._freed,
+		busy = busy,
+		feet = tostring(feet),
+		at = sack and tostring(sack:At()),
+		best = best,
+	}
+	for who in people do
+		local can = not busy and who == best and not (sack and Cast.Muchlings[who])
+		offer("folk_" .. who, can and {
+			icon = "paw",
+			size = 6,
+			order = 28,
+			at = function()
+				local one = people[who]
+				return one and one.Host.Position
+			end,
+			fn = function()
+				greet(who)
+			end,
+		} or nil)
+	end
+	for id in table.clone(offers) do
+		local who = string.match(id, "^folk_(.+)$")
+		if who and not people[who] then
+			offer(id, nil)
+		end
+	end
+	places(feet)
+	camping(feet, busy)
+	friends(feet, busy)
+	local open = sack and not sack._freed and not busy and ((sack:At() - feet) * FLAT).Magnitude < TALK
+	offer("sack", open and {
+		icon = "bag",
+		size = 6,
+		order = 45,
+		at = function()
+			return sack and sack.Host.Position
+		end,
+		fn = function()
+			if sack then
+				sack:Pull()
+			end
+		end,
+	} or nil)
+end
+
+function Folk:Probe()
+	local names = {}
+	for id in offers do
+		table.insert(names, id)
+	end
+	return PROBE, names
+end
+
+-- ─── The sack ────────────────────────────────────────────────────────────────────────
+
+local function show()
+	local now = save and save.sack
+	if now and not sack then
+		sack = Sack.new(ctx, now, function()
+			return ask("Untie", nil)
+		end)
+	elseif now and not sack._freed then
+		sack:Row(now)
+	end
+	-- An empty one goes by itself, when its show is over.
+end
+
+-- A jar of weather, thrown to me: up, a turn, and into my arms.
+local function toss(coat: string, from: Vector3)
+	local thing = Thing.new(ctx.World.Kit, "nest/jar_" .. coat, workspace, {})
+	table.insert(jars, { thing = thing, from = from + Vector3.new(0, 4, 0), time = 0 })
+	ctx.Stage.Sound:Play("whoosh", { at = from })
+end
+
+local function flying(dt: number, feet: CFrame)
+	for index = #jars, 1, -1 do
+		local jar = jars[index]
+		jar.time += dt
+		local u = math.min(1, jar.time / 1.1)
+		local at = jar.from:Lerp(feet.Position + Vector3.new(0, 2.4, 0), u)
+			+ Vector3.new(0, 9 * math.sin(u * math.pi), 0)
+		jar.thing:At(CFrame.new(at) * CFrame.Angles(u * 5, u * 7, 0), 1.3)
+		if u >= 1 then
+			ctx.Stage.Sound:Play("jar", { at = at })
+			ctx.Stage.Fx:Burst("hearts", at, { size = 0.8 })
+			ctx.Stage.Buzz("light")
+			jar.thing:Destroy()
+			table.remove(jars, index)
+		end
+	end
+end
+
+local function step(dt: number)
+	local feet = Me.feet(ctx)
+	if not feet then
+		return
+	end
+	look -= dt
+	if look <= 0 then
+		look = 0.3
+		around(feet.Position)
+	end
+	local Ring = ctx:Get("Ring")
+	local fight = Ring and Ring:Fight()
+	local whose = fight and fight.foe and string.match(fight.foe.key or "", "^f_(.+)$")
+	for who, person in people do
+		local x, z, dx, dz = Folk:Where(who)
+		if x then
+			person:Goal(x, z, dx, dz)
+		end
+		local mine = whose == who
+		local show_ = mine and Ring:Show()
+		person:Fight(if mine then fight else nil, show_ and show_.stand)
+		person:Step(dt, feet.Position)
+	end
+	if ring then
+		ring:Step(dt)
+	end
+	for _, den in dens do
+		den:Step(dt)
+	end
+	for _, fire in fires do
+		fire:Step(dt, feet.Position)
+	end
+	blanket:Step(dt)
+	flying(dt, feet)
+	if sack and not sack:Step(dt) then
+		sack:Destroy()
+		sack = nil
+		show()
+	end
+end
+
+-- ─── The kernel ──────────────────────────────────────────────────────────────────────
+
+function Folk.Init(context)
+	ctx = context
+	ctx.Net:On("Met", function(met)
+		local person = people[met.who]
+		if person then
+			person:Won(met.won, met.draw)
+		end
+		if met.prize then
+			ctx.UI.Toast(row(met.who).title)
+		end
+		local fire = fires[campOf(met.who) or ""]
+		if fire then
+			fire:Won(met.won)
+		end
+		if met.jar and (person or fire) then
+			toss(met.jar, (person or fire):At())
+		end
+	end)
+end
+
+function Folk.Start()
+	blanket = Blanket.new(ctx, ask)
+	ctx.Net:On("Swapped", function(event)
+		blanket:Swapped(event)
+	end)
+	for who, one in Cast.Champions do
+		for _, spot in Spots.of(one.land, "champion") do
+			if spot.id == who then
+				spots[who] = { x = spot.x, z = spot.z }
+			end
+		end
+	end
+	ctx.Store:WhenReady(function()
+		ctx.Store:Watch("profile.Folk", function(now)
+			save = now
+			if now then
+				show()
+			end
+		end)
+		ctx.Store:Watch("session.Folk.swap", function(row)
+			blanket:Row(row)
+		end)
+		ctx.Store:Watch("session.Folk.asked", function(row)
+			if row and row ~= asked then
+				ctx.UI.Toast({ Text = { "%s would like to swap.", row.name }, Icon = "gift" })
+				ctx.Stage.Sound:Play("asks", {})
+			end
+			asked = row or nil
+		end)
+		ctx:OnStep(step, { name = "Folk" })
+	end)
+end
 
 return Folk

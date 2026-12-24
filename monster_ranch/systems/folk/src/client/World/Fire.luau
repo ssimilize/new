@@ -1,0 +1,215 @@
+--[[
+	Fire: a camp of today. A fire whose smoke one sees from the road, a tent, and around the fire somebody's own three. They look into
+	the flames, sleep at night, and look up when I come. The jar beside the fire is what I can win, as long as I have not won it.
+
+		local fire = Fire.new(ctx, row)      row = global.Folk.camps[land]      fire.Day, fire.Host
+		fire:Row(row)                        somebody else sits there now
+		fire:Jar(on)       is there still a jar for me      fire:Away(on)       they are in the ring just now
+		fire:Won(won)      fire:Step(dt, feet)     fire:At() -> Vector3     fire:Destroy()
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lines = require(ReplicatedStorage.Content.Lines)
+
+local Me = require(script.Parent.Me)
+local Thing = require(script.Parent.Thing)
+
+type Any = any
+
+local Fire = {}
+Fire.__index = Fire
+
+local BODY = 4.6 -- studs of each of them
+local SEAT = 6.2
+local SEES = 26
+local sin = math.sin
+
+function Fire.new(ctx: Any, row: Any): Any
+	local folder = Instance.new("Folder")
+	folder.Name = "Folk_camp"
+	folder.Parent = workspace
+	local place = CFrame.new(row.x, Me.floor(ctx, row.x, row.z), row.z)
+		* CFrame.Angles(0, math.rad(row.turn), 0)
+	local Kit = ctx.World.Kit
+	Kit:Put("folk/camp", place, { parent = folder, shadow = true })
+	local host = Instance.new("Part")
+	host.Name = "Fire"
+	host.Anchored, host.CanCollide, host.CanQuery, host.CanTouch = true, false, false, false
+	host.Transparency, host.Size = 1, Vector3.one
+	host.CFrame = place * CFrame.new(0, 2.6, 0)
+	host.Parent = folder
+	local light = Instance.new("PointLight")
+	light.Color, light.Range, light.Brightness = Color3.fromRGB(255, 176, 92), 22, 1.4
+	light.Parent = host
+	local self = setmetatable({
+		_ctx = ctx,
+		_folder = folder,
+		_place = place,
+		_light = light,
+		_time = 0,
+		_look = 0,
+		_bodies = {},
+		_flames = {},
+		_away = false,
+		_awake = nil,
+		_glad = 0,
+		Host = host,
+		Day = row.day,
+	}, Fire) :: Any
+	for index = 1, 3 do
+		self._flames[index] = Thing.new(Kit, "folk/camp_flame", folder)
+	end
+	self._smoke = ctx.Stage.Fx:Loop("smoke", host, { size = 1.5, life = 2.6, count = 0.7 })
+	self:Row(row)
+	return self
+end
+
+local function same(a: Any, b: Any): boolean
+	for index = 1, 3 do
+		if
+			a[index].line ~= b[index].line
+			or a[index].stuff ~= b[index].stuff
+			or a[index].coat ~= b[index].coat
+		then
+			return false
+		end
+	end
+	return true
+end
+
+function Fire:Row(row: Any)
+	self.Coat = row.coat
+	if self._team and same(self._team, row.team) then
+		return
+	end
+	self._team = row.team
+	self:_clear()
+	self:_sit()
+end
+
+function Fire:_clear()
+	for _, critter in self._bodies do
+		critter:Destroy()
+	end
+	self._bodies = {}
+	self._awake = nil
+end
+
+function Fire:_sit()
+	if self._away then
+		return
+	end
+	local ctx = self._ctx
+	for index, one in self._team do
+		local a = math.rad(180 + (if index == 1 then 0 elseif index == 2 then -1 else 1) * 78)
+		local spot = self._place * CFrame.new(math.sin(a) * SEAT, 0.36, math.cos(a) * SEAT)
+		local line = Lines.ById[one.line]
+		local critter = ctx.Critters.New({
+			line = one.line,
+			form = 1,
+			size = BODY * (if line and line.rarity == 4 then 1.15 else 1),
+			coat = one.coat or nil,
+			stuff = one.stuff,
+			still = true,
+		})
+		critter:Place(
+			CFrame.lookAt(spot.Position, Vector3.new(self.Host.Position.X, spot.Y, self.Host.Position.Z))
+		)
+		self._bodies[index] = critter
+	end
+end
+
+function Fire:Jar(on: boolean)
+	if on and self._jar and self._jarOf ~= self.Coat then
+		self._jar:Destroy()
+		self._jar = nil
+	end
+	if on and not self._jar then
+		self._jarOf = self.Coat
+		self._jar = Thing.new(self._ctx.World.Kit, "nest/jar_" .. self.Coat, self._folder, { shadow = true })
+	elseif not on and self._jar then
+		self._jar:Destroy()
+		self._jar = nil
+	end
+end
+
+function Fire:Away(on: boolean)
+	if on ~= self._away then
+		self._away = on
+		self:_clear()
+		self:_sit()
+	end
+end
+
+-- They are glad about a good ring, whoever has won it.
+function Fire:Won(won: boolean)
+	self:Away(false)
+	self._glad = 3
+	self._awake = nil
+	for _, critter in self._bodies do
+		critter:Do(if won then "cheer" else "hop", { seconds = 2 })
+	end
+	self._ctx.Stage.Sound:Play("giggle", { at = self.Host })
+end
+
+function Fire:At(): Vector3
+	return self.Host.Position
+end
+
+function Fire:_mood(feet: Vector3)
+	local Land = self._ctx:Get("Land")
+	local hour = if Land then Land:Hour() else 12
+	local near = (feet - self.Host.Position).Magnitude < SEES
+	local how = if near then "near" elseif hour >= 21 or hour < 6 then "night" else "day"
+	if how == self._awake or self._glad > 0 then
+		return
+	end
+	self._awake = how
+	for index, critter in self._bodies do
+		critter:Stop()
+		critter:Do(if how == "night" and index ~= 2 then "sleep" else "sit")
+		critter:Mood(if how == "near" then "curious" elseif how == "night" then "sleepy" else "calm")
+		critter:LookAt(if how == "near"
+			then function()
+				local place = Me.feet(self._ctx)
+				return if place then place.Position + Vector3.new(0, 4, 0) else nil
+			end
+			else self.Host)
+	end
+end
+
+function Fire:Step(dt: number, feet: Vector3)
+	self._time += dt
+	self._glad = math.max(0, self._glad - dt)
+	local t = self._time
+	for index, flame in self._flames do
+		local a = index * 2.1
+		local tall = 0.78 + 0.16 * sin(t * (7 + index) + a) + 0.08 * sin(t * 17 + a * 3)
+		local at = self._place
+			* CFrame.new(sin(a) * 0.55, 0.45, math.cos(a) * 0.55)
+			* CFrame.Angles(0.1 * sin(t * 3 + a), a, 0.12 * sin(t * 4.1 + a))
+		flame:At(at, if index == 1 then 1.15 else 0.8, Vector3.new(1, tall, 1))
+	end
+	self._light.Brightness = 1.3 + 0.25 * sin(t * 9) + 0.12 * sin(t * 23)
+	if self._jar then
+		local up = 0.1 * math.abs(sin(t * 2.2))
+		self._jar:At(self._place * CFrame.new(3.4, 0.1 + up, 3.2) * CFrame.Angles(0, t * 0.5, 0), 1.2)
+	end
+	self._look -= dt
+	if self._look <= 0 then
+		self._look = 0.5
+		self:_mood(feet)
+	end
+end
+
+function Fire:Destroy()
+	self:_clear()
+	self._smoke:Stop()
+	for _, flame in self._flames do
+		flame:Destroy()
+	end
+	self:Jar(false)
+	self._folder:Destroy()
+end
+
+return Fire

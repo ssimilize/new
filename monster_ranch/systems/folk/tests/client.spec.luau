@@ -1,0 +1,263 @@
+-- The folk on the screen: they come, greet, laugh; a sack is opened by hand. Without any neighbour's client.
+local World = require("./World")
+
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+
+	local function screen(w, p, clients)
+		local c = t.ClientHarness.new(w.h, p, { clients = clients or { "folk" } })
+		return c
+	end
+	local function stand(w, c, p, x, z)
+		w.at[p] = { x = x, z = z }
+		c.character:PivotTo(c.globals.CFrame.new(x, 3, z))
+	end
+	local function find(c, name)
+		return c.world.workspace:FindFirstChild(name, true)
+	end
+
+	describe("Folk on the screen", function()
+		it("Nib walks where the server says, sees me, and is gone when I am far", function()
+			local w = World.new(t)
+			local p = w:Join()
+			local c = screen(w, p)
+			stand(w, c, p, 5000, 5000)
+			c:Advance(1)
+			expect(c:Problems()).toEqual({})
+			expect(find(c, "Folk_nib")).toBeNil()
+			local x, z = w.h:System("Folk"):Where("nib")
+			stand(w, c, p, x + 10, z)
+			c:Advance(1.5)
+			expect(c:Problems()).toEqual({})
+			local nib = find(c, "Folk_nib")
+			expect(nib ~= nil).toBe(true)
+			x, z = w.h:System("Folk"):Where("nib")
+			local host = nib:FindFirstChild("Host").Position
+			expect(math.abs(host.X - x) + math.abs(host.Z - z) < 9).toBe(true)
+			expect(c.kernel:Get("Folk"):Near()).toBe("nib")
+			expect(find(c, "folk/sack") ~= nil).toBe(true)
+			stand(w, c, p, 5000, 5000)
+			c:Advance(1)
+			expect(find(c, "Folk_nib")).toBeNil()
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("a won sack stands there, wriggles, says which body it wants, and opens", function()
+			local w = World.new(t)
+			local p = w:Join()
+			w:To(p, "nib")
+			w.h:Call(p, "Folk.Greet", { who = "nib" })
+			w:End(true)
+			local save = w.h:Section(p, "Folk")
+			local c = screen(w, p)
+			stand(w, c, p, save.sack.x + 5, save.sack.z)
+			c:Advance(1)
+			expect(c:Problems()).toEqual({})
+			expect(find(c, "Folk_sack") ~= nil).toBe(true)
+			local function pull()
+				w:Until(true)
+				c:Advance(0.02)
+				local button = c.playerGui:FindFirstChild("sack", true)
+				if not button then
+					local there = find(c, "Folk_sack")
+					local log = {}
+					local probe, names = c.kernel:Get("Folk"):Probe()
+					for key, value in probe do
+						table.insert(log, key .. "=" .. tostring(value))
+					end
+					table.insert(log, "offers " .. table.concat(names, ","))
+					for _, one in c.playerGui:GetDescendants() do
+						if one.ClassName == "TextButton" or one.ClassName == "ImageButton" then
+							table.insert(log, "button " .. one.Name)
+						end
+					end
+					error(
+						string.format(
+							"no button: step %s, sack %s, offers %s, log %s",
+							tostring(save.sack and save.sack.step),
+							tostring(there),
+							tostring(c.playerGui:FindFirstChild("folk_nib", true)),
+							table.concat(log, " | ")
+						)
+					)
+				end
+				c:Click(button)
+				c:Advance(0.6)
+				expect(c:Problems()).toEqual({})
+			end
+			-- too large: four paws, one is meant
+			w:Grow(p, 3)
+			pull()
+			expect(save.sack.step).toBe(1)
+			expect(c.playerGui:FindFirstChild("Bubble", true) ~= nil).toBe(true)
+			for step = 1, 3 do
+				w:Grow(p, step - 1)
+				c:Advance(0.5)
+				pull()
+			end
+			expect(#w.joined).toBe(1)
+			expect(save.sack).toBe(false)
+			expect(#c.kernel.Core.Critters.List()).toBe(1)
+			c:Advance(6)
+			expect(#c.kernel.Core.Critters.List()).toBe(0)
+			expect(find(c, "Folk_sack")).toBeNil()
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("a ring ends with a laugh or with once more, and leaves nothing behind", function()
+			local w = World.new(t)
+			local p = w:Join()
+			local c = screen(w, p)
+			w:To(p, "nib")
+			stand(w, c, p, w.at[p].x, w.at[p].z)
+			c:Advance(1.2)
+			for _, won in { false, true } do
+				c:Request("Folk.Greet", { who = "nib" })
+				w:End(won)
+				c:Advance(1)
+				expect(c:Problems()).toEqual({})
+				expect(c.playerGui:FindFirstChild("Bubble", true) ~= nil).toBe(true)
+				c:Advance(4)
+			end
+			-- a champion on the road throws me a jar of weather: it flies, and is gone
+			local before = #c.world.workspace:GetDescendants()
+			w.h.kernel.Net:Fire(p, "Folk.Met", { who = "nib", won = true, stars = 0, jar = "frost" })
+			c:Advance(0.4)
+			expect(c:Problems()).toEqual({})
+			expect(#c.world.workspace:GetDescendants() > before).toBe(true)
+			c:Advance(6)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("the lanterns of a cup: a paw on the bowl, everybody on the board, a sash at the end", function()
+			local w = World.new(t)
+			local p = w:Join()
+			local c = screen(w, p)
+			local spot = t.Shared("Folk", "Rules")
+				.square("toon", t.Shared("Land", "Spots").of("toon", "square"))
+			stand(w, c, p, spot.x + 6, spot.z + 6)
+			c:Advance(1)
+			expect(c:Problems()).toEqual({})
+			expect(find(c, "Folk_lanterns") ~= nil).toBe(true)
+			c:Click(c.playerGui:FindFirstChild("cup_3", true))
+			c:Advance(1)
+			c:Advance(0.5) -- the news came with the last frame
+			expect(c:Problems()).toEqual({})
+			local cup = select(2, next(c:Store("global.Folk.cups")))
+			expect(cup.phase).toBe("gather")
+			if c.playerGui:FindFirstChild("cup_8", true) then
+				local ring = find(c, "Folk_lanterns")
+				error(
+					string.format(
+						"the other bowl is still open: cup %s %s in %s, ring %s, cup_3 %s, bubble %s, %s",
+						tostring(cup.cup),
+						cup.phase,
+						cup.land,
+						tostring(ring),
+						tostring(c.playerGui:FindFirstChild("cup_3", true)),
+						tostring(c.playerGui:FindFirstChild("Bubble", true)),
+						table.concat(c.world.warnings, " | ")
+					)
+				)
+			end
+			for _ = 1, 60 do
+				for n, fight in w.fights do
+					if not fight.over then
+						w:End(true, n)
+					end
+				end
+				c:Advance(1)
+			end
+			expect(c:Problems()).toEqual({})
+			expect(w.h:Section(p, "Folk").cup.sashes.cup).toBe(1)
+			c:Advance(20)
+			expect(next(c:Store("global.Folk.cups"))).toBeNil()
+			expect(c:Problems()).toEqual({})
+			stand(w, c, p, 5000, 5000)
+			c:Advance(1)
+			expect(find(c, "Folk_lanterns")).toBeNil()
+		end)
+
+		it("his den: an empty sack on the line for each one opened", function()
+			local w = World.new(t)
+			local p = w:Join()
+			w.h:Section(p, "Folk").opened = 4
+			w.h.kernel.State:Dirty(p, { "profile", "Folk" })
+			w.h.kernel.State:FlushAll()
+			local c = screen(w, p)
+			local Cast = t.Shared("Folk", "Cast")
+			local land = c:require(c.world.game:GetService("ReplicatedStorage").Content.Lands).ById.toon
+			stand(w, c, p, land.x + Cast.Muchlings.nib.den.x, land.z + Cast.Muchlings.nib.den.z + 30)
+			c:Advance(1)
+			expect(c:Problems()).toEqual({})
+			local n = 0
+			for _, one in find(c, "Folk_den"):GetChildren() do
+				n += if one.Name == "folk/sack_flat" then 1 else 0
+			end
+			expect(n).toBe(4)
+		end)
+
+		it("the blanket: both bodies lie there, the tray puts one down, and it goes away again", function()
+			local rows = {
+				m1 = {
+					line = "staticat",
+					stuff = "ink",
+					coat = false,
+					name = "",
+					way = "mama",
+					at = 1,
+					memories = {},
+				},
+				m2 = {
+					line = "budling",
+					stuff = "ink",
+					coat = false,
+					name = "",
+					way = "freed",
+					at = 2,
+					memories = {},
+				},
+			}
+			local w = World.new(t, {
+				Friends = {
+					Get = function(_, _, id)
+						return rows[id]
+					end,
+					List = function()
+						return { "m1", "m2" }
+					end,
+					Holds = function()
+						return 1
+					end,
+				},
+			})
+			local p, q = w:Join(1001), w:Join(1002)
+			w.at[q] = { x = 8, z = 0 }
+			local c = screen(w, p, { "hud", "folk" }) -- the tray has its place on the real screen
+			stand(w, c, p, 0, 0)
+			w.h:Call(q, "Folk.Offer", { user = 1001 })
+			c:Advance(0.5)
+			expect(c:Problems()).toEqual({})
+			c:Request("Folk.Offer", { user = 1002 })
+			c:Advance(0.5)
+			expect(c:Problems()).toEqual({})
+			expect(find(c, "folk/blanket") ~= nil).toBe(true)
+			expect(c.playerGui:FindFirstChild("SwapShake", true) ~= nil).toBe(true)
+			expect(c.playerGui:FindFirstChild("SwapBack", true)).toBeNil() -- nothing to take back
+			c:Request("Folk.Put", { id = "m2" })
+			w.h:Call(q, "Folk.Put", { id = "m2" })
+			c:Advance(0.5)
+			expect(#c.kernel.Core.Critters.List()).toBe(2)
+			c:Advance(5)
+			c:Click(c.playerGui:FindFirstChild("SwapShake", true))
+			c:Advance(0.5)
+			expect(c:Store("session.Folk.swap").ready).toBe(true)
+			c:Click(c.playerGui:FindFirstChild("SwapLeave", true))
+			c:Advance(1)
+			expect(c:Problems()).toEqual({})
+			expect(c:Store("session.Folk.swap")).toBe(false)
+			expect(find(c, "folk/blanket")).toBeNil()
+			expect(#c.kernel.Core.Critters.List()).toBe(0)
+		end)
+	end)
+end

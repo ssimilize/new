@@ -1,6 +1,39 @@
-# Folk
+# folk
 
-People with teams of monsters: Muchlings, rivals, champions, cups.
+People with teams of monsters, and what friends do for each other. Contract: `src/shared/Contract.luau`; save and API: header of
+`src/server/init.luau`.
 
-Contract, cheat and budget: `design/wild/CONTRACTS.md`, section folk. Messages: `src/shared/Contract.luau`. State and API: the headers of
-`src/server/init.luau` and `src/client/init.luau`. What the player sees and the rules with their numbers: the lane writes them here.
+## What there is
+- **Nib**, a Muchling of Baron Most, walks the roads of Toon with a wriggling sack (`Rules.road`, `Rules.walk`: the same on server and
+  client, nothing is sent). Talk to him: a ring of three against three. Won: he laughs and leaves the sack.
+- **The sack** (way 24): three knots, thread, rope, chain, for a kitten, a horse, a house, each while it wriggles. A slip costs nothing. It
+  waits; whoever goes on finds it at home. Every ninth holds a legend. Empty ones hang on the line beside his pot. **Tuck** does the same in Plush Hills, **Drip** in Jelly Lagoon:
+  one sack for each of them a day, one waiting sack at a time.
+- **Three champions** of Toon: Madame Honk ducks before she changes, Conductor Baa keeps to a timetable, Grandpa Bean plays musical
+  chairs. Each opens with the hearts of the land and gives a thing for the ranch, and sews its piece of the patch. One week in nine it is on
+  the road (`Calendar.champions`): beaten once more it throws you a jar of the weather on its scarf, and sews a silver piece.
+- **Three of Plush Hills:** Mister Hold holds on to what was nice (the body that hit you comes back two beats later), Professor Darn wears his
+  bodies in pairs (first and third the same), Sir Thimble gets braver with every star. **Three of Jelly Lagoon:** Moo is no kitten while her
+  ring holds, Custard has nerves (hit: a kitten; has hit: one larger), Octavio juggles horse, house, kitten, the other way round after a star.
+  Their brains are `shared/Habits`, rows added to those of `ring`; what gives them away on the body is `Person:_tell`.
+- **Cups** (`server/Cups`): eight lanterns on the square of each land. Small Cup 3 lights, Great Cup 8. Everybody rings everybody once,
+  folk fill up to four, everybody goes home with a sash for something she has really done.
+- **Camps** (`shared/Camp`, `server/Camps`): one fire a day in every land, beside a road, somewhere else each day. Around it sits the real
+  team of somebody who has gone home, and it plays as she plays (`Ring:Habit`). The first win of the day is the jar beside the fire. Whoever
+  leaves with three monsters and 40 choices behind her goes onto a shared shelf (`Services.Shelf`), without name or user id; so nobody can
+  be told whom her own three met. While the shelf is empty, somebody made up sits there.
+- **Swaps and gifts** (`server/Swaps`): two friends on a blanket.
+
+## Decided here
+- A body of the folk is built like the Baron (`systems/story`, Kit/most): body, head, arm, foot; one rig for all (`World/Body`), numbers in
+  `shared/Looks`. A new one is a row in Cast, a row in Looks and four recipes; what all share in the making is `shared/Dress`. Recipes carry the
+  name of their land (`plush/folk_hold`), because the limit of triangles counts for each land. Others may borrow bodies: `Folk:Body`, `Folk:Thing`.
+- Nobody gets stuck: each ring lost to somebody shows his next body 0.2 s earlier, 0.8 s at most.
+- Knots never ask for more lights than she has.
+- Swaps: the server reads each body from the owner's save, when it is laid down and again at the last handshake. Any change takes back
+  both handshakes and starts five seconds of looking. Both monsters move or none. Big Mama never. Gifts only of what is there twice,
+  three a day. Back within a day, once, if both agree.
+- A cup pays 150 stars a ring to both, nine rings a day, and only for a ring of three beats or more.
+
+## Later
+The weekly rule of the cups needs Ring (asked for). Muchlings and champions for the six lands after the first release.

@@ -264,6 +264,45 @@ function Adapters.Roblox()
 	adapters.Transport = makeTransport()
 	adapters.DataStore = makeDataStore(DataStoreService)
 
+	-- Shelf: small shared records that belong to no player (a team for a camp fire, what everybody sees today). A system
+	-- names its keys; nothing personal may lie there. Get -> ok, record; Update is atomic, nil from the transform writes nothing.
+	local shelfStore = nil
+	local function shelf()
+		if shelfStore == nil then
+			local ok, store = pcall(function()
+				return DataStoreService:GetDataStore("MonsterRanch2_Shelf_v1")
+			end)
+			shelfStore = if ok then store else false
+		end
+		return shelfStore or nil
+	end
+	adapters.Shelf = {
+		Get = function(key: string): (boolean, any)
+			local store = shelf()
+			if not store then
+				return false, nil
+			end
+			local ok, record = pcall(function()
+				return store:GetAsync(key)
+			end)
+			return ok, if ok then record else nil
+		end,
+		Update = function(key: string, transform): (boolean, any)
+			local store = shelf()
+			if not store then
+				return false, nil
+			end
+			local result = nil
+			local ok = pcall(function()
+				store:UpdateAsync(key, function(current)
+					result = transform(current)
+					return result
+				end)
+			end)
+			return ok, if ok then result else nil
+		end,
+	}
+
 	-- Clubs: one record per club in its own DataStore, keyed by the club code. Update is
 	-- atomic (UpdateAsync) so servers can write the same club at the same time; the
 	-- transform may return nil to leave the record unchanged.
