@@ -8,7 +8,8 @@ return function(T, _Content)
 		Actions = {
 			-- A wild one near me -> { fight }
 			Challenge = { args = T.struct({ key = T.id }), rate = 1 },
-			-- My body for this beat, once a beat; off = milliseconds beside the beat -> { size }
+			-- My body for this beat, once a beat; off = milliseconds beside the beat -> { size }. 999: nobody has tapped,
+			-- the monster chose by itself
 			Answer = {
 				args = T.struct({
 					fight = fight,
@@ -42,6 +43,8 @@ return function(T, _Content)
 			"Began", -- player, { fight, kind }
 			"Over", -- player, { fight, kind, won, foe = { key, line, stuff, coat, size }, beats }: once for everybody in it
 		},
+		-- On my screen: a fight begins (row), what I may tap is another now, it is over (won | nil)
+		Cues = { "Began", "Changed", "Ended" },
 		State = { global = true },
 	}
 end

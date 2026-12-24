@@ -1,0 +1,675 @@
+--[[
+	Show: one fight as one sees it. It has no rules and decides nothing: it gets the row of the fight (state) and the clashes
+	(event Beat), often before they are to be seen, keeps them by the number of the beat, and plays them on the shared clock.
+	So it can begin in the middle: whoever comes back gets the row and is in the beat that runs.
+
+		Show.new(ctx, uid, row) -> show           uid = "u<user>"; the seat of the picture. nobody of that name in it = a watcher
+		show:Row(row)                             the row has changed          show:Beat(event)        a clash is decided
+		show:May(size) -> boolean                 may I become this now?       show:Tap(size, off?) -> { beat, off } | nil    I do, at once
+		show:Back(beat)                           the server said no to that one
+		show:Step(dt, now)                        show:Destroy(seconds?)
+		show.beat, show.mine, show.its (sizes), show.stars, show.over ("us" | "foe" | nil), show.t (seconds to the clash, below 0)
+		show.Changed                              fn(): what one may tap is another now
+
+	One beat:   the foe pops at `at` ── I pop when I tap ── both run at ends - 0.2 ── clash at `ends` ── stars, or somebody shrinks
+	What nobody has said by then the monster chooses itself (Tap by Step), off = 999: the server counts that as silence.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Big = require(ReplicatedStorage.Content.Big)
+local Clashes = require(script.Parent.Clashes)
+local Config = require(ReplicatedStorage.Systems.Ring.Config)
+local Fighter = require(script.Parent.Fighter)
+local Lens = require(script.Parent.Lens)
+local Places = require(ReplicatedStorage.Systems.Ring.Places)
+local Ribbon = require(script.Parent.Ribbon)
+local Rng = require(ReplicatedStorage.Packages.Rng)
+local Rules = require(ReplicatedStorage.Systems.Ring.Rules)
+local Spot = require(script.Parent.Spot)
+local Stand = require(script.Parent.Stand)
+
+local RUN = -0.2 -- the run-in of every clash
+local PATIENCE = 0.7 -- seconds they stand nose to nose when the word of the server is late
+
+local Show = {}
+Show.__index = Show
+Show.ITSELF = 999
+
+local function has(bits: number, size: number): boolean
+	return math.floor((bits or 0) / 2 ^ size) % 2 == 1
+end
+
+function Show.new(ctx, uid: string, row)
+	local land = ctx:Get("Land")
+	local folder = Instance.new("Folder")
+	folder.Name = "Ring"
+	folder.Parent = workspace
+	local x, z, yaw = row.x, row.z, 0
+	if land then
+		x, z, yaw = Stand.pick(land, row.x, row.z, row.foe.body)
+	end
+	local stand = Stand.new(ctx, { x = x, z = z, yaw = yaw })
+	local self = setmetatable({
+		ctx = ctx,
+		uid = uid,
+		row = row,
+		folder = folder,
+		stand = stand,
+		plans = {}, -- [beat] = { at, ends, foe = body, may, can }
+		clashes = {}, -- [beat] = event
+		people = {}, -- [uid] = { fighter, size, stars, act, seat }
+		beat = math.max(1, row.beat),
+		answer = nil :: any, -- { beat, body } of mine in this beat
+		mine = 0,
+		its = row.foe.body,
+		stars = row.foe.stars,
+		max = row.foe.max,
+		lights = Big.cost(row.foe.max),
+		over = nil :: string?,
+		phase = "wait", -- wait, run, show, over
+		t = -9,
+		clock = 0,
+		rng = Rng.new(row.beat + 11),
+		Changed = nil :: any,
+	}, Show) :: any
+	self.it = Fighter.new(
+		ctx,
+		stand,
+		{ line = row.foe.line, stuff = row.foe.stuff, coat = row.foe.coat, folder = folder }
+	)
+	self.ribbon = Ribbon.new(ctx, stand, folder)
+	self.spot = Spot.new(stand, folder)
+	self.lens = Lens.new(ctx, stand)
+	self:Row(row)
+	for _, person in self.people do
+		person.fighter:Set(person.size, self:_home(person))
+	end
+	local home, turn = Places.home("it", self.mine, self.its)
+	self.it:Set(self.its, home, turn)
+	self.it:Want(self.max)
+	self.it:Stars(self.stars)
+	self.it:Lights(if row.kind == "wild" then self.lights else 0)
+	self.lens:Go(self.mine, self.its, true)
+	stand:Clear(Places.deep(math.max(self.mine, self.its)))
+	ctx.Stage.Sound:Play("ring.bow", { body = self.its, stuff = row.foe.stuff, line = row.foe.line })
+	return self
+end
+
+-- ─── Where they stand ────────────────────────────────────────────────────────────────
+
+function Show:_home(person): (Vector3, number)
+	return Places.home("me", person.size, self.its, person.seat)
+end
+
+function Show:_me(): any
+	return self.people[self.uid] or select(2, next(self.people))
+end
+
+-- Another pair: everybody who is not popping glides to where it wants them, the lens nods.
+function Show:_pair()
+	local me = self:_me()
+	self.mine = if me then me.size else 1
+	self.lens:Go(self.mine, self.its)
+	self.stand:Clear(Places.deep(math.max(self.mine, self.its)))
+end
+
+function Show:_leave(fighter)
+	local m = self.meeting
+	if m then
+		if m.c.w == fighter then
+			m.c.gone.w = true
+		elseif m.c.l == fighter then
+			m.c.gone.l = true
+		end
+	end
+end
+
+function Show:_pop(person, size: number)
+	person.size = size
+	self:_leave(person.fighter)
+	person.fighter:Pop(size, self:_home(person))
+	self:_pair()
+end
+
+function Show:_popFoe(size: number)
+	self.its = size
+	self:_leave(self.it)
+	self:_pair()
+	local home, turn = Places.home("it", self.mine, size)
+	self.it:Pop(size, home, turn)
+end
+
+-- ─── What the server says ────────────────────────────────────────────────────────────
+
+function Show:_enter(uid: string, side, seat: number?)
+	local fighter = Fighter.new(self.ctx, self.stand, {
+		line = side.line,
+		stuff = side.stuff,
+		coat = side.coat,
+		own = uid == self.uid,
+		folder = self.folder,
+	})
+	local person = {
+		uid = uid,
+		fighter = fighter,
+		size = math.max(0, side.body),
+		act = side.act,
+		stars = side.stars,
+		seat = seat,
+	}
+	self.people[uid] = person
+	fighter:Watch(self.it)
+	fighter:Set(person.size, self:_home(person))
+	fighter:Stars(side.stars)
+	fighter:Want(3)
+	if not seat then
+		self.it:Watch(fighter)
+	end
+end
+
+function Show:Row(row)
+	self.row = row
+	local names = {}
+	for uid in row.sides do
+		if not self.people[uid] then
+			table.insert(names, uid)
+		end
+	end
+	table.sort(names)
+	for _, uid in names do
+		local taken = {}
+		for _, person in self.people do
+			taken[person.seat or 0] = true
+		end
+		local seat = 0
+		while taken[seat] do
+			seat += 1
+		end
+		if uid ~= self.uid and seat == 0 and row.sides[self.uid] then
+			seat = 1
+		end
+		self:_enter(uid, row.sides[uid], if seat > 0 then math.min(seat, 3) else nil)
+	end
+	for uid, person in self.people do
+		if not row.sides[uid] and uid ~= self.uid then
+			self:_leave(person.fighter)
+			person.fighter:Destroy()
+			self.people[uid] = nil
+		end
+	end
+	if row.beat > 0 and not row.over then
+		local plan = self.plans[row.beat]
+		if not plan then
+			plan = {}
+			self.plans[row.beat] = plan
+			self.ctx.Stage.Band:Ring({
+				closes = row.ends,
+				beat = Config.beat(math.min(3, row.foe.max)),
+				size = row.foe.max,
+				heat = row.beat,
+			})
+		end
+		plan.at, plan.ends = row.at, row.ends
+		if row.foe.turn == row.beat then
+			plan.foe = row.foe.body
+		end
+		plan.sides = {}
+		for uid, side in row.sides do
+			plan.sides[uid] = {
+				may = side.may,
+				can = side.can,
+				body = if side.answered then side.body else nil,
+				act = side.act,
+			}
+		end
+	end
+	self:_tell()
+end
+
+function Show:Beat(event)
+	self.clashes[event.beat] = event
+	if event.beat < self.beat then
+		self.clashes[event.beat] = nil -- I came in after it
+	end
+end
+
+function Show:_tell()
+	if self.Changed then
+		self.Changed()
+	end
+end
+
+-- ─── My thumb ────────────────────────────────────────────────────────────────────────
+
+function Show:May(size: number): boolean
+	local plan = self.plans[self.beat]
+	local side = plan and plan.sides[self.uid]
+	return side ~= nil
+		and self.phase == "wait"
+		and self.answer == nil
+		and self.t < -Config.CLOSE
+		and has(if self.power then side.can else side.may, size)
+end
+
+-- How far beside the music that was, in milliseconds: four beats of the song are one of the ring.
+function Show:_off(): number
+	local long = Config.beat(math.min(3, self.max)) / 4
+	local beside = self.t - math.round(self.t / long) * long
+	return math.clamp(math.round(beside * 1000), -998, 998)
+end
+
+function Show:Tap(size: number, off: number?): any
+	if not self:May(size) then
+		return nil
+	end
+	local me = self.people[self.uid]
+	self.answer = { beat = self.beat, body = size, was = me.size }
+	self:_pop(me, size)
+	self:_tell()
+	return { beat = self.beat, off = off or self:_off() }
+end
+
+function Show:Back(beat: number)
+	local answer = self.answer
+	if answer and answer.beat == beat and self.beat == beat and self.phase == "wait" then
+		self.answer = nil
+		self:_pop(self.people[self.uid], answer.was)
+		self:_tell()
+	end
+end
+
+-- ─── A clash ─────────────────────────────────────────────────────────────────────────
+
+function Show:_meet(person, wins: boolean, of: any?)
+	local me, it = person.fighter, self.it
+	local w, l = if wins then me else it, if wins then it else me
+	local hw, tw = self:_home(person)
+	local hl, tl = Places.home("it", person.size, self.its)
+	if not wins then
+		hw, tw, hl, tl = hl, tl, hw, tw
+	end
+	local sw, sl = if wins then person.size else self.its, if wins then self.its else person.size
+	local row = Clashes.of(sw, sl)
+	self.meeting = {
+		row = row,
+		t = RUN,
+		cue = 1,
+		wins = wins,
+		person = person,
+		beat = if of then of.beat else self.beat,
+		ends = if of then of.ends else self.plans[self.beat].ends,
+		c = {
+			w = w,
+			l = l,
+			hw = hw,
+			hl = hl,
+			m = hl:Lerp(hw, row.meet or 0.5),
+			tw = tw,
+			tl = tl,
+			dw = Places.studs(sw),
+			dl = Places.studs(sl),
+			side = if wins then 1 else -1,
+			stage = self.stand.stage,
+			gone = {},
+		},
+	}
+	self.trailed = false
+end
+
+-- Who wins as far as this side knows: the word of the server, or the rule everybody knows. nil = it is on the beat.
+function Show:_wins(person): boolean?
+	local event = self.clashes[self.beat]
+	local side = event and event.sides[person.uid]
+	if side then
+		return side.won > 0
+	end
+	local won = Rules.clash(person.size, self.its)
+	return if won == 0 then nil else won > 0
+end
+
+function Show:_run()
+	self.phase = "run"
+	for _, person in self.people do
+		if person.uid == self.uid or not self.people[self.uid] then
+			self:_meet(person, self:_wins(person) ~= false)
+			break
+		end
+	end
+	self:_tell()
+end
+
+function Show:_meeting(dt: number)
+	local m = self.meeting
+	if not m then
+		return
+	end
+	-- Its own beat and its own clock: the next beat may have begun while somebody still lies there flat.
+	local event = self.clashes[m.beat]
+	local before = m.t < 0
+	m.t = if before then math.max(m.t, math.min(self.now - m.ends, m.t + dt * 2)) else m.t + dt
+	if before and m.t >= -0.03 and not event and self.now - m.ends < PATIENCE then
+		m.t = -0.03 -- nose to nose: who won is still on its way
+	elseif before and event then
+		local side = event.sides[m.person.uid]
+		if side and (side.won > 0) ~= m.wins then
+			-- It was the other way round (a power, a trait, the beat).
+			local t = m.t
+			self:_meet(m.person, side.won > 0, m)
+			m = self.meeting
+			m.t = t
+		end
+	end
+	local c, row = m.c, m.row
+	if row.trail and not self.trailed then
+		self.trailed = true
+		self.ribbon:Tail(c.w)
+	end
+	if before and m.t >= 0 then
+		self:_hit(m)
+	end
+	local cues = row.cues
+	while cues[m.cue] and cues[m.cue][1] <= m.t do
+		cues[m.cue][2](c)
+		m.cue += 1
+	end
+	local done = m.t >= row.long
+	local w, l
+	if not done then
+		w, l = row.pose(c, m.t)
+	end
+	if not c.gone.w then
+		c.w.pose = w
+	end
+	if not c.gone.l then
+		c.l.pose = l
+	end
+	if done then
+		self.meeting = nil
+	end
+end
+
+function Show:_hit(m)
+	local c = m.c
+	self.ctx.Stage.Moment("clash", self.stand:World(c.m), {
+		body = c.w.size,
+		other = c.l.size,
+		stuff = c.w.stuff,
+		line = c.w.line,
+		loser = c.l.line,
+	})
+end
+
+-- The stars of a beat go up when it has been seen.
+function Show:_count(event)
+	self.stars = math.min(self.stars + event.lost, self.row.foe.need)
+	self.it:Stars(self.stars)
+	for uid, side in event.sides do
+		local person = self.people[uid]
+		if person then
+			person.stars = side.stars
+			person.fighter:Stars(person.stars)
+		end
+	end
+end
+
+-- The foe had its last star: a body smaller, and the lights that body has cost fly over.
+function Show:_shrink(event)
+	self.shrunk = true
+	local before = self.lights
+	self.max = math.max(0, self.max - event.shaken)
+	self.lights = Big.cost(self.max)
+	self.stars = 0
+	self.it:Stars(0)
+	if self.its > self.max then
+		self:_popFoe(self.max)
+	end
+	local me = self:_me()
+	local free = before - self.lights
+	self.stand.stage.Fx:Burst(
+		"stars",
+		self.it.at + Vector3.new(0, self.it.tall * 0.5, 0),
+		{ size = self.it.tall / 6 }
+	)
+	if free > 0 and me then
+		local had = me.fighter.lightCount
+		self.ribbon:Fly(self.it, me.fighter, free, function(left, arrived)
+			self.it:Lights(self.lights + left)
+			me.fighter:Lights(had + arrived)
+		end)
+	end
+end
+
+function Show:_finish(event)
+	self.phase, self.over = "over", event.over
+	local won = event.over == "us"
+	local me = self:_me()
+	local mine = me and me.fighter
+	local up, down = if won then mine else self.it, if won then self.it else mine
+	if down then
+		down:Act("sit")
+		self.ctx.Stage.Moment(
+			"ring.sit",
+			self.stand:World(down.at),
+			{ body = down.size, stuff = down.stuff, line = down.line }
+		)
+	end
+	if up then
+		up:Act("dance", 6)
+	end
+	self.ctx.Stage.Moment(if won then "ring.win" else "ring.lose", self.stand:World(self.it.at), {})
+	self.ctx.Stage.Band:RingOver(if won then "won" else "lost")
+	self:_tell()
+end
+
+-- On to the next beat, as soon as this one has been seen.
+function Show:_next()
+	self.beat += 1
+	self.phase, self.answer, self.power = "wait", nil, nil
+	self.shrunk, self.counted, self.showing = false, false, nil
+	self.plans[self.beat - 1] = nil
+	self.clashes[self.beat - 2] = nil
+	for _, person in self.people do
+		person.done = nil
+	end
+	self:_tell()
+end
+
+-- The phone was away: everything it missed has happened. It is in the beat that runs.
+function Show:_catch()
+	local row = self.row
+	self.beat = row.beat - 1
+	self:_next()
+	self.meeting = nil
+	self.max, self.lights, self.stars = row.foe.max, Big.cost(row.foe.max), row.foe.stars
+	self.its = math.min(row.foe.body, self.max)
+	for uid, person in self.people do
+		local side = row.sides[uid]
+		if side then
+			person.size = math.max(0, side.body)
+			person.stars = side.stars
+			person.fighter:Stars(side.stars)
+			if side.act > 0 and side.act ~= person.act then
+				self:_swap(person, side.act)
+			end
+		end
+	end
+	self:_pair()
+	for _, person in self.people do
+		person.fighter:Set(person.size, self:_home(person))
+	end
+	local home, turn = Places.home("it", self.mine, self.its)
+	self.it:Set(self.its, home, turn)
+	self.it:Stars(self.stars)
+	self.it:Lights(if row.kind == "wild" then self.lights else 0)
+	self.lens:Go(self.mine, self.its, true)
+end
+
+-- ─── The clock ───────────────────────────────────────────────────────────────────────
+
+function Show:Step(dt: number, now: number): any
+	self.clock += dt
+	self.now = now
+	local plan = self.plans[self.beat]
+	local asks: any = nil
+	if self.phase == "wait" and self.row.beat > self.beat and (not plan or now - plan.ends > PATIENCE) then
+		self:_catch()
+		plan = self.plans[self.beat]
+	end
+	if plan then
+		self.t = now - plan.ends
+	elseif self.phase ~= "wait" then
+		self.t += dt
+	end
+	if self.phase == "wait" and plan then
+		if not plan.turned and plan.foe and now >= plan.at then
+			plan.turned = true
+			self:_popFoe(plan.foe)
+			self.stand.stage.Sound:Voice(
+				self.it.line,
+				"growl",
+				{ body = plan.foe, stuff = self.it.stuff, at = self.it.home }
+			)
+			self:_tell()
+		end
+		-- the others, as soon as they have answered
+		for uid, person in self.people do
+			local side = plan.sides[uid]
+			local event = self.clashes[self.beat]
+			local body = side and side.body
+			if event and event.sides[uid] then
+				body = event.sides[uid].body
+			end
+			if body and not person.done and (uid ~= self.uid or not self.answer) then
+				person.done = true
+				if side and side.act ~= person.act and side.act > 0 then
+					self:_swap(person, side.act)
+				end
+				self:_pop(person, body)
+				if uid == self.uid then
+					self.answer = { beat = self.beat, body = body, was = person.size }
+				end
+			end
+		end
+		if self.t >= -Config.CLOSE - 0.02 and not self.answer and self.people[self.uid] then
+			-- Nobody has said anything: she chooses by herself, in time for a pop.
+			local bodies = {}
+			local side = plan.sides[self.uid]
+			for size = 0, 3 do
+				if side and has(if self.power then side.can else side.may, size) then
+					table.insert(bodies, size)
+				end
+			end
+			if #bodies > 0 then
+				local size = bodies[self.rng:Int(1, #bodies)]
+				local me = self.people[self.uid]
+				self.answer = { beat = self.beat, body = size, was = me.size, itself = true }
+				self:_pop(me, size)
+				asks = { beat = self.beat, size = size, off = Show.ITSELF }
+			end
+		end
+		if self.t >= RUN and plan.turned then
+			self:_run()
+		elseif self.t >= 0 and self.clashes[self.beat] and plan.foe == nil then
+			plan.foe = self.clashes[self.beat].foe
+			plan.at = now
+		end
+	elseif self.phase == "run" and self.t >= 0 then
+		local event = self.clashes[self.beat]
+		if event and not self.counted and not (self.meeting and self.meeting.t < 0) then
+			self.counted = true
+			self:_count(event)
+		end
+		local stays = event and (event.shaken > 0 or event.over or next(event.rests) ~= nil)
+		if not self.counted and self.t < 3 or stays and self.meeting then
+			-- the clash is still to be seen
+		elseif event and event.shaken > 0 and not self.shrunk then
+			self:_shrink(event)
+			self.showing = 0.9
+		elseif self.showing and self.showing > 0 then
+			self.showing -= dt
+		elseif event and event.over then
+			self:_finish(event)
+		else
+			self:_next()
+		end
+	end
+	self:_meeting(dt)
+
+	-- Whoever is not popping and not fighting glides to where the new pair wants it.
+	local soft = 1 - math.exp(-dt * 9)
+	for _, person in self.people do
+		local fighter = person.fighter
+		if not fighter.pop then
+			local home, turn = self:_home(person)
+			fighter.home = fighter.home:Lerp(home, soft)
+			fighter.turn += (turn - fighter.turn) * soft
+		end
+	end
+	if not self.it.pop then
+		local home, turn = Places.home("it", self.mine, self.its)
+		self.it.home = self.it.home:Lerp(home, soft)
+		self.it.turn += (turn - self.it.turn) * soft
+	end
+	self.lens:Step(dt)
+	self.stand:Step(dt)
+	local eye = Vector3.new(0, self.lens.at.y, self.lens.at.z)
+	for _, person in self.people do
+		person.fighter:Step(dt, eye)
+	end
+	self.it:Step(dt, eye)
+	self.ribbon:Step(dt)
+	if self.phase == "wait" and plan and plan.turned and self.t < 0 then
+		local where, wide = self:_middle()
+		self.spot:Show(where, wide, math.clamp(self.t / (plan.at - plan.ends), 0, 1))
+	else
+		self.spot:Hide()
+	end
+	self.spot:Step(dt)
+	return asks
+end
+
+-- Another one of her team stands here now.
+function Show:_swap(person, act: number)
+	local side = self.row.sides[person.uid]
+	local monster = side and side.team[act]
+	if monster then
+		person.act = act
+		person.fighter:Wear(monster)
+		person.fighter:Want(3)
+		self.ctx.Stage.Sound:Play("ring.swap", { body = 0, stuff = monster.stuff, line = monster.line })
+	end
+end
+
+-- Where it will happen: between the two, as far away as the smaller one likes it.
+function Show:_middle(): (Vector3, number)
+	local a = Places.home("me", self.mine, self.its)
+	local b = Places.home("it", self.mine, self.its)
+	local za, zb = -a.Z, -b.Z
+	local z = math.min(za, zb) * 1.18
+	return Vector3.new((a.X / za + b.X / zb) / 2 * z, 0, -z), z * 0.13
+end
+
+function Show:Ready(): boolean
+	local all = self.it:Ready()
+	for _, person in self.people do
+		all = person.fighter:Ready() and all
+	end
+	return all
+end
+
+function Show:Destroy(seconds: number?)
+	self.lens:Destroy(seconds)
+	self.ribbon:Destroy()
+	self.spot:Destroy()
+	for _, person in self.people do
+		person.fighter:Destroy()
+	end
+	self.it:Destroy()
+	self.stand:Destroy()
+	self.folder:Destroy()
+	if not self.over then
+		self.ctx.Stage.Band:RingOver(nil)
+	end
+end
+
+return Show

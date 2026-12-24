@@ -18,7 +18,7 @@
 	not rest but becomes one body smaller, and its lights fly to the others.
 	Everybody of `sides` meets the foe alone: two right answers are two stars. A duel is one side against the other's as foe.
 
-	A result: { beat, foe = body, sides = { [id] = { body, won = 1 | -1, tie, stars = { mine now, its gain }, power?, spared? } },
+	A result: { beat, foe = body, sides = { [id] = { body, won = 1 | -1, tie, stars = mine now, gain, power?, spared? } },
 	            lost = stars the foe got, power? = the foe's, shaken = how many bodies smaller, rests = { [id] = index }, over = nil | "us" | "foe" }
 ]]
 

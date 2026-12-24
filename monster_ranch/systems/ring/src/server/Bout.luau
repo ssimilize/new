@@ -156,7 +156,14 @@ function Bout:_member(uid: string, beat: number): (any, string?)
 	return member
 end
 
-function Bout:Answer(uid: string, beat: number, size: number, off: number): (boolean, string?)
+-- itself = nobody has tapped, her screen lets the monster choose: that is silence as well.
+function Bout:Answer(
+	uid: string,
+	beat: number,
+	size: number,
+	off: number,
+	itself: boolean?
+): (boolean, string?)
 	local member, why = self:_member(uid, beat)
 	if not member then
 		return false, why
@@ -177,7 +184,7 @@ function Bout:Answer(uid: string, beat: number, size: number, off: number): (boo
 		return false, no
 	end
 	member.go = { monster = index, body = size, off = math.clamp(off, 0.01, 1), use = member.use }
-	member.silent = 0
+	member.silent = if itself then member.silent + 1 else 0
 	self.hooks.changed(self)
 	self:_early()
 	return true
@@ -239,9 +246,9 @@ function Bout:_close()
 				self.hooks.size(self, uid, index, body)
 				member.go = { monster = index, body = body, off = 1 }
 				member.silent += 1
-				if member.silent >= Config.SILENT then
-					table.insert(gone, uid)
-				end
+			end
+			if member.silent >= Config.SILENT then
+				table.insert(gone, uid)
 			end
 			answers[if uid == self.foeUser then "foe" else uid] = member.go
 		end

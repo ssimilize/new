@@ -537,7 +537,8 @@ function Ring.Init(context)
 		local fight = mine(player, args.fight)
 		-- Beside the beat of the music: four of them to a beat of the ring, so half of one is the farthest one can be.
 		local half = fight.bout.long / 8
-		check(fight.bout:Answer(uidOf(player), args.beat, args.size, math.abs(args.off) / 1000 / half))
+		local off = math.abs(args.off)
+		check(fight.bout:Answer(uidOf(player), args.beat, args.size, off / 1000 / half, off == 999))
 		return { size = args.size }
 	end)
 	ctx.Net:Handle("Power", function(player, args)
