@@ -1,5 +1,5 @@
 --[[
-	Cover: what the player sees from the very first frame until the game stands. Big Mama's fur over the whole screen, two
+	Cover: what the player sees from the very first frame until the game stands. Mama Mountain's fur over the whole screen, two
 	closed eyes, a slow breath. When the game is ready she opens her eyes, and the fur goes away.
 
 	It lies in ReplicatedFirst and runs before anything else is there, so it needs nothing of ours: no package, no picture, no
@@ -37,9 +37,9 @@ local BLUSH = Color3.fromRGB(222, 84, 92)
 local NOSE = Color3.fromRGB(240, 128, 150)
 
 local WORDS = {
-	en = "Big Mama is waking up...",
-	es = "Big Mama se está despertando...",
-	pt = "A Big Mama está acordando...",
+	en = "Mama Mountain is waking up...",
+	es = "Mamá Montaña se está despertando...",
+	pt = "A Mamãe Montanha está acordando...",
 }
 
 local player = Players.LocalPlayer

@@ -66,10 +66,10 @@ return function(t)
 		it("has one line for who waits longer than six seconds, in three languages", function()
 			for locale, text in
 				{
-					["en-us"] = "Big Mama is waking up...",
-					["es-mx"] = "Big Mama se está despertando...",
-					["pt-br"] = "A Big Mama está acordando...",
-					["de-de"] = "Big Mama is waking up...",
+					["en-us"] = "Mama Mountain is waking up...",
+					["es-mx"] = "Mamá Montaña se está despertando...",
+					["pt-br"] = "A Mamãe Montanha está acordando...",
+					["de-de"] = "Mama Mountain is waking up...",
 				}
 			do
 				local c = start({ localeId = locale })
