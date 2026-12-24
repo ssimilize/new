@@ -880,7 +880,7 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 		shrinks = shy,
 	})
 	local id = open(foe, side, at, {
-		law = if foe.brain then nil else lawOf(at, foe.law), -- none in a fight of the story
+		law = if foe.law or not foe.brain then lawOf(at, foe.law) else nil, -- somebody with a brain of his own only if a cup says so
 		held = wild,
 
 		hidden = foe.kind == "champion",
@@ -1084,7 +1084,6 @@ function Ring.Init(context)
 	end)
 	ctx.Net:Handle("Duel", function(player, args)
 		local friend = ctx:PlayerByUserId(args.user)
-		local uid = uidOf(player)
 		if not friend or friend == player then
 			ctx:Fail("Your friend has gone.")
 		elseif inside[player] or inside[friend] then

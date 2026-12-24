@@ -200,6 +200,26 @@ return function(t)
 			expect(m:Row(p).hidden).toBe(false)
 		end)
 
+		it(
+			"a rival with a brain of its own fights under the law its cup names, whatever the sky does",
+			function()
+				local m = Meadow.new({ weather = "thunder" })
+				local p = m:Join(nil, 1)
+				m.Ring:Start({ p }, {
+					key = "f_cup",
+					line = "budling",
+					stuff = "ink",
+					size = 2,
+					kind = "rival",
+					brain = "even",
+					cup = 3,
+					law = 7,
+				})
+				expect(m:Row(p).law).toBe("shadow")
+				expect(m:Row(p).hidden).toBe(true)
+			end
+		)
+
 		it("the page of the book hears when it was good for something", function()
 			local m, p = begin("thunder", 3, 6)
 			for _ = 1, 40 do

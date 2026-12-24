@@ -12,6 +12,7 @@
 	lights  lights for everybody. Under the sky of a comet they are there already (clouds gives them), a cup adds them itself
 	both    a tie counts for both, and nobody is asked for a tap
 	keeps   whoever is hit is that body in the next beat, too
+	brain   who plays well under it, for whoever names one for the rivals of a cup; nil: "even", the solver's own mix, which is right for all that are built
 	glass   the last body stands beside her for a beat, made of glass, and hits what it beats
 ]]
 
@@ -25,6 +26,7 @@ export type Law = {
 	both: boolean?,
 	keeps: boolean?,
 	glass: boolean?,
+	brain: string?,
 }
 
 local List: { Law } = {
