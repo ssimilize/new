@@ -23,7 +23,10 @@ for index, row in Things.of("toon") do
 			scale,
 			row
 		)
-		if row.recipe == "toon/leaf" and (V3.new(row.x + 380, 0, row.z + 85)).Magnitude < 40 then
+		if
+			string.find(row.recipe, "toon/leaf", 1, true)
+			and (V3.new(row.x + 380, 0, row.z + 85)).Magnitude < 40
+		then
 			table.insert(leaves, place.Position)
 		end
 	end
@@ -47,7 +50,7 @@ local world = {
 }
 -- The trick: whoever stands on a leaf as a house and is suddenly a kitten is flung up by it, and comes down on one that is higher.
 -- From the ground: a hill jumps, and is a kitten at the top.
-local me = Motion.new(-335, 20, -85, 0, 3)
+local me = Motion.new(-398, 20, -18, 0, 3)
 local t = 0
 local function run(seconds: number, go: any, till: (() -> boolean)?): number
 	local n = 0
@@ -72,7 +75,7 @@ end
 local spots = {}
 for i, leaf in leaves do
 	local out = V3.new(leaf.X + 380, 0, leaf.Z + 85).Unit
-	local x, z = leaf.X + out.X * 14, leaf.Z + out.Z * 14
+	local x, z = leaf.X + out.X * 27, leaf.Z + out.Z * 27
 	spots[i] = { i = i, x = x, z = z, y = solids:Floor(x, z, leaf.Y + 34, 2) or leaf.Y }
 end
 run(3, still, landed)
@@ -169,6 +172,9 @@ for round = 1, 14 do
 	local to = choose(top, rise + 0.7)
 	if not to then
 		print("no leaf from here", me.x, me.y, me.z)
+		for _, spot in spots do
+			print(spot.i, spot.y, math.sqrt((spot.x - me.x) ^ 2 + (spot.z - me.z) ^ 2))
+		end
 		break
 	end
 	run(0.25, still)

@@ -37,7 +37,10 @@ return {
 		local Things = require(game:GetService("ReplicatedStorage").Systems.Land.Things) :: any
 		local leaves = {}
 		for _, row in Things.of("toon") do
-			if row.recipe == "toon/leaf" and (Vector3.new(row.x, 0, row.z) - STALK).Magnitude < 40 then
+			if
+				string.find(row.recipe, "toon/leaf", 1, true)
+				and (Vector3.new(row.x, 0, row.z) - STALK).Magnitude < 40
+			then
 				table.insert(leaves, Things.place(row, 1).Position)
 			end
 		end
@@ -59,7 +62,7 @@ return {
 		high = my.place().Y
 		local leaf = leaves[3]
 		-- the middle of a leaf lies further out from the stem than where it is fastened
-		local out = Vector3.new(leaf.X - STALK.X, 0, leaf.Z - STALK.Z).Unit * 14
+		local out = Vector3.new(leaf.X - STALK.X, 0, leaf.Z - STALK.Z).Unit * 27
 		my.to(leaf.X + out.X, leaf.Z + out.Z, 1.5, 3.5)
 		stage.note(
 			"how high",

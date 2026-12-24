@@ -646,6 +646,39 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it(
+		"the client: somebody has her and films nothing: one sees the land where she stands, not the ground under it",
+		function()
+			local h, Mount = game(12)
+			local p = h:Join()
+			local c = t.ClientHarness.new(h, p)
+			c:Advance(1)
+			local workspace = c.world.game:GetService("Workspace")
+			local me = c.kernel:Get("Mount"):Place().Position
+			Mount:Take(p, "film")
+			local take
+			c.world:Run(function()
+				take = c.kernel.Core.Stage.Camera:Take({
+					name = "Film",
+					priority = 60,
+					blend = 0,
+					step = function()
+						return t.Roblox.CFrame.new(me + t.Roblox.Vector3.new(0, 300, 0)), 70
+					end,
+				})
+			end)
+			c:Advance(1.5)
+			expect(workspace.CurrentCamera.CFrame.Position.Y > me.Y + 250).toBe(true)
+			c.character.HumanoidRootPart.CFrame = t.Roblox.CFrame.new(me.X, -400, me.Z)
+			c.world:Run(function()
+				take:Release(0)
+			end)
+			c:Advance(3)
+			expect((workspace.CurrentCamera.CFrame.Position - me).Magnitude < 40).toBe(true)
+			expect(workspace.CurrentCamera.CFrame.Position.Y > me.Y).toBe(true)
+		end
+	)
+
 	it("nobody climbs up behind somebody who has hidden him", function()
 		local h, Mount = game(12)
 		local hides = true

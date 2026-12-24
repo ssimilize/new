@@ -13,6 +13,7 @@ and believes it, or puts it back softly.
 | `src/shared/Seats.luau` | from where one sees the hero on every house and hill; written by `python labs/body/seat.py` |
 | `src/shared/Config.luau` | how each size feels, what the server lets through, the camera of each size |
 | `src/server/init.luau` | where everybody is, who has her (`Take` / `Give`), climbing up behind a friend, baths |
+| `src/server/Noses.luau` | two noses touch, and a light comes of it |
 | `src/client/init.luau` | thumb, steps, the others, what stands around |
 | `src/client/Body.luau`, `Eye.luau`, `Feel.luau` | monster and hero; the camera; dust, wind, things that hop, bend and are flat |
 | `src/client/Rooms.luau`, `Trail.luau` | walls of real parts (dreams, homes); the paint behind a painted one |
@@ -27,7 +28,7 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
 
 - **The character of Roblox only carries messages.** Its state machine is off. A capsule cannot be 96 studs high, step over a house and shoot through
   a mouse hole, so the body moves by its own numbers and the root goes along for the others to see.
-- **Small things do not collide.** What is lower than 42 % of a body is stepped over and gets flat for a moment. So a hill walks through a village
+- **Small things do not collide.** What is lower than 46 % of a body is stepped over and gets flat for a moment. So a hill walks through a village
   without a single wall, and "who is big enough" is answered by looking.
 - **In the air the rider stays where he is.** Growing lets the feet down (a slam), shrinking pulls the small body up to him. A hill that jumps and
   becomes a kitten is higher than any hill can jump. That was not planned; it is the best move we have.
@@ -46,7 +47,10 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
 - **On a house and on a hill he is on her head.** Behind a tail, wings or drums nobody sees him. While she runs the eye is right behind him: he is in the
   middle, a sixth of the picture high, only tips of her in the lower edge. Every monster has a seat of its own, searched with rays against her measured
   parts; the eye is never in one of them. `false` in Seats: a shell or a high back hides him from everywhere near, she is seen from far out (scarabit,
-  eclipsette, pebblet, ...). When she stands for a moment the eye goes out until one sees all of her.
+  eclipsette, pebblet, ...). When she stands for a moment the eye goes out until one sees all of her, and 50 degrees round
+  to her side: from right behind, the castle on Big Mama's tail stands before both of them. A finger that has turned the picture is never overruled.
+- **The eye of the ride is always there,** in the lowest place. Whoever has her films over it; when he has let go and she is not given back yet, one sees
+  the land where she stands.
 - **On her own feet** (`design/wild/HERO.md` 7) one is off and on with one tap, never asked for it, and never lost. She keeps no more than 26 studs a
   second of a gallop when she hops off. From a hill she sails by herself, without a key: 15 studs a second down, 34 ahead. The monster goes by the same
   laws as you do (`Beside` steers `Motion`), on the side where it is, never through her; every client works it out alone, so it costs no line. More than
@@ -62,4 +66,13 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
 - **In a film nobody else is in the picture** within 14 studs around her (`Mount:Veil`, `Mount:Hidden`).
 - **Ground that moves carries you.** On a deck she runs in its numbers; only the last step puts her into the world. Who jumps off keeps its speed.
 - **What lies on its side bumps into nobody** (more than 20 degrees): whoever put it there brings its top (`Land:RegisterTop`).
+- **A weather is a law** (`design/wild/NUMBERS.md` 21.2). In an aurora everything weighs half: every size jumps twice as high and twice as far, on foot too.
+  In frost water carries everybody but a hill; on it one starts slowly, turns wide and slides for five seconds. The server tells the clouds when it was
+  good for something: she stands on frozen water, or is a third higher than anybody of her size jumps by himself.
+- **Two noses** (21.13): two who stand still for a moment, nose to nose and looking at each other, touch. Both lean over, hearts, and each has a light more
+  for 90 seconds. Any two sizes can: a kitten at the foot of a hill gets her nose. Each other one counts once a day of the land, and it lends at most
+  two. `Mount:RegisterNoses` lets those of the village do it as well.
+- **She sways when she is larger than she has lived for** (Big, dizzy): slowly, more in the last second and a half, then hic, and she is smaller.
+- **Climbing up behind a friend** is one of the four pictures over another player (folk, `Mount:Carries`, `Mount:Climb`), or a tap on his monster. Not when
+  one of the two has hidden the other.
 - **Water stands as high as `Land:Water` says.** `Mount:Floor` lays ground over it for one player.

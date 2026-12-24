@@ -33,4 +33,10 @@ The ledger of all golden lights: who holds how many, what size everything has. A
   change scenery, and then sees the line.
 - **What is granted beyond twelve is not lost:** `Big:Over(player)`, it burns at home.
 - **`Held` and `Refused` say everything a picture needs:** where the finger is, what it wants, how many lights are missing.
+- **Every friend can be every body** (21.9). Nothing on the ladder is locked. What has not lived enough for a size (friends say so: `holds`) keeps it for twelve
+  seconds, sways, says hic and sinks back to what it can hold; its lights are home at once. Changing again starts the clock anew, a round (`Play`) and a
+  fight (`RegisterSteady`) stop it.
+- **The sky lends too** (`Big:Shine`): two lights in a comet's weather, one for two noses. Nobody has to give them back: they go out by themselves, are not
+  counted as borrowed, and what stands with them pops softly. The sum stays right through all of it (spec, a thousand random calls).
+- **Whose lights are in it** (`Big:Giver`): mine when I have asked, else those of whoever stands nearest. The hero's arm asks that.
 - **Story things** keep a size for each player; when a system sets one, no light moves.

@@ -9,7 +9,7 @@
 		                      head = where her head is from her feet (Vector3, front -z) | nil,
 		                      seats = her row of shared/Seats | nil, aim = studs higher | nil, critter = the body } | nil
 		eye:Look(yaw, pitch)  turns it (radians); eye:Behind() at once behind her
-		eye:Take(on)          somebody else films (Mount:Take)
+		eye:Take(on)          somebody else has her, and films over this one (Mount:Take)
 		eye.yaw, eye.pitch, eye.free (somebody looks around right now)
 ]]
 
@@ -148,14 +148,16 @@ function Eye:Follow(who: any)
 	self:Take(false)
 end
 
+-- It keeps the lowest place among the cameras all the time: whoever has her films over it. When he has let go and she is not
+-- given back yet (a slow server after a skipped film), one sees the land where she stands, and not the ground under it.
 function Eye:Take(away: boolean)
-	if away and self.take then
-		self.take:Release(0.6)
-		self.take = nil
+	self.away = away
+	if away then
 		self:_letGo()
 		self.seeing = {}
 		self.see({})
-	elseif not away and not self.take then
+	end
+	if not self.take then
 		self.take = self.ctx.Stage.Camera:Take({
 			name = "Mount",
 			priority = 1,
@@ -186,6 +188,13 @@ end
 local PULL = 140 -- of the spring from size to size
 
 function Eye:_step(real: number): (CFrame?, number, Vector3?)
+	if self.away and self.take and not self.take.Filming() then
+		if next(self.seeing) then
+			self.seeing = {}
+			self.see({})
+		end
+		return nil, 70, nil
+	end
 	local dt = min(real, 0.25) -- after a long halt it goes on from where it was
 	local who = self.who and self.who()
 	if not who then
@@ -221,6 +230,14 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 		self.near += (0 - self.near) * (1 - exp(-dt * 1.4))
 	elseif who.moving and off < 1.1 then
 		self.near += (1 - self.near) * (1 - exp(-dt * 1.7))
+	end
+	-- and a little round to her side: from right behind the tail of a house or a hill hides her and him. Not when a finger has
+	-- turned the picture since she stands, or somebody looks at her from the front.
+	local rests = self.still - Config.REST
+	if rests > 0 and self.idle > self.still and who.size >= 2 and who.head and off < Config.ASIDE then
+		local side = if wrap(self.yaw - who.yaw) < -0.05 then -1 else 1
+		local way = wrap(who.yaw + side * Config.ASIDE - self.yaw)
+		self.yaw = wrap(self.yaw + way * (1 - exp(-dt * min(rests, 1.2))))
 	end
 
 	local tall = who.tall
