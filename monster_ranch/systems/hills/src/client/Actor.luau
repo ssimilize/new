@@ -15,6 +15,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Hills = ReplicatedStorage.Systems.Hills
+local Coats = require(ReplicatedStorage.Content.Coats)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(Hills.Config)
 local Event = require(Hills.Event)
