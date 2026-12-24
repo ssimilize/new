@@ -4,7 +4,8 @@
 
 		{ id, page, name, icon, must?, kind, view, react }
 	must     it is never empty: without it she would be bald or in her underwear
-	kind     "wear" = a shape she wears, "face" = a feature the face is painted with, "fx" = an effect, "motion"
+	kind     "wear" = a shape she wears, "face" = a feature the face is painted with, "fx" = an effect, "motion",
+	         "stuff" = what her clothes are made of
 	view     where the camera goes while one chooses
 	The order is part of the short code (Look): new ones only at the end of LIST; ORDER says how they stand on the screen.
 ]]
@@ -73,6 +74,11 @@ local LIST: { Slot } = {
 	slot("awakening", "fx", "Awakenings", "bolt", "fx", "whole"),
 	slot("pose", "motion", "Poses", "pose", "motion", "whole"),
 	slot("idle", "motion", "Standing", "hand", "motion", "whole"),
+	slot("go", "motion", "Walking and running", "shoe", "motion", "whole"),
+	slot("fly", "motion", "Flying", "feather", "motion", "whole"),
+	slot("dance", "motion", "Dances", "note", "motion", "whole"),
+	slot("fabric", "outfit", "Fabrics", "fabric", "stuff", "whole"),
+	slot("friend", "back", "Companions", "friend", "wear", "head"),
 }
 
 local Slots = { LIST = LIST, ById = {} :: { [string]: Slot }, MUST = 4 }
@@ -93,16 +99,16 @@ Slots.PAGES = {
 		id = "outfit",
 		name = "Outfit",
 		icon = "shirt",
-		slots = { "top", "bottom", "shoes", "gloves", "neck", "hand" },
+		slots = { "top", "bottom", "shoes", "gloves", "neck", "fabric", "hand" },
 	},
-	{ id = "back", name = "Wings", icon = "wings", slots = { "wings", "tail", "cape", "pack" } },
+	{ id = "back", name = "Wings", icon = "wings", slots = { "wings", "tail", "cape", "pack", "friend" } },
 	{
 		id = "fx",
 		name = "Effects",
 		icon = "bolt",
 		slots = { "aura", "trail", "steps", "entrance", "awakening" },
 	},
-	{ id = "motion", name = "Motion", icon = "pose", slots = { "pose", "idle" } },
+	{ id = "motion", name = "Motion", icon = "pose", slots = { "dance", "pose", "idle", "go", "fly" } },
 	{ id = "sets", name = "Sets", icon = "crown", slots = {} :: { string } },
 }
 

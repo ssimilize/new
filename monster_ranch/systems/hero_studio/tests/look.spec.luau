@@ -113,6 +113,92 @@ return function(t)
 			expect(mine.wear.hair ~= nil).toBe(true)
 		end)
 
+		it(
+			"single pieces keep colours of their own: in the code, on her, and until another piece comes",
+			function()
+				local look = Look.first(1)
+				look.wear.top, look.wear.bottom = "varsity", nil
+				local slots = {}
+				for _, slot in Slots.LIST do
+					if look.wear[slot.id] and Look.paints(slot.id) then
+						table.insert(slots, slot.id)
+					end
+				end
+				expect(#slots >= 2).toBe(true)
+				local one, two = slots[1], slots[2]
+				look.paint = {
+					[one] = { main = 9, second = 3, accent = 21 },
+					[two] = { main = 1, second = 2, accent = 4 },
+				}
+				look = Look.clean(look)
+				local code = Look.code(look)
+				expect(#code <= 140).toBe(true)
+				local back = Look.read(code)
+				expect(back.paint).toEqual(look.paint)
+				expect(Look.code(back)).toBe(code)
+				local dress = Look.dress(back)
+				expect(dress.paints[one].main).toBe(Colours.BOX[9].hex)
+				expect(dress.colours.main).toBe(Colours.BOX[back.main].hex)
+				-- What is not worn, what cannot be painted and numbers without a colour are left out.
+				local bad = Look.copy(back)
+				bad.paint = {
+					hair = { main = 1, second = 1, accent = 1 },
+					[one] = { main = 999, second = 1, accent = 1 },
+				}
+				expect((Look.clean(bad)).paint).toBeNil()
+				-- Without any the code is as long as it always was.
+				local plain = Look.copy(back)
+				plain.paint = nil
+				expect(#Look.code(plain) < #code).toBe(true)
+			end
+		)
+
+		it(
+			"a fabric for all, another one for a single piece: in the code, on her, and only when it is hers",
+			function()
+				for _, row in Rows.Slot.fabric do
+					expect(t.Package("Wear").Stuff.new(row.id, Look.dress(Look.first(1)).colours) ~= nil).toBe(
+						true
+					)
+				end
+				expect(#Rows.Slot.fabric).toBe(#t.Package("Wear").Stuff.IDS)
+				local look = Look.first(1)
+				local plain = Look.dress(Look.copy(look))
+				look.wear.fabric = "stripes"
+				look.paint = {
+					top = { main = 9, second = 3, accent = 21, fabric = "galaxy" },
+					shoes = { main = 1, second = 2, accent = 4 },
+				}
+				look = Look.clean(look)
+				local back = Look.read(Look.code(look))
+				expect(back).toEqual(look)
+				local dress = Look.dress(back)
+				expect(dress.fabric).toBe("stripes")
+				expect(dress.shape.fabric).toBe("stripes")
+				expect(dress.paints.top.fabric).toBe("galaxy")
+				expect(dress.paints.shoes.fabric).toBeNil()
+				expect(dress.shape ~= plain.shape).toBe(true)
+				local mine, dropped = Look.clean(look, function(path)
+					return Rows.ById[path].way.kind == "start"
+				end)
+				expect(mine.wear.fabric).toBe("stripes")
+				expect(mine.paint.top.fabric).toBeNil()
+				expect(mine.paint.top.main).toBe(9)
+				expect(table.find(dropped, "fabric/galaxy") ~= nil).toBe(true)
+			end
+		)
+
+		it("another effect or another dance is no other figure: it is not sewn again", function()
+			local a, b = Look.first(1), Look.first(1)
+			b.wear.dance, b.wear.pose = "starshuffle", "star"
+			local first, second = Look.dress(a), Look.dress(b)
+			expect(first ~= second).toBe(true)
+			expect(first.shape).toBe(second.shape)
+			expect(first.pieces).toBe(second.pieces)
+			b.main = if b.main == 5 then 6 else 5
+			expect(Look.dress(b).shape ~= first.shape).toBe(true)
+		end)
+
 		it("dice leave alone what is locked and give only what one has", function()
 			local from = Look.first(2)
 			for seed = 1, 60 do

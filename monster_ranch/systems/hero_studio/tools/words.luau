@@ -13,7 +13,7 @@ local Rows, Slots = get("Rows"), get("Slots")
 local fine, Text = pcall(get, "Text")
 local own = if fine then Text else { es = {}, pt = {} }
 local others = { es = {}, pt = {} }
-for _, system in { "HeroHair", "HeroWings", "HeroFx", "Hero" } do
+for _, system in { "HeroHair", "HeroWear", "HeroWings", "HeroFx", "Hero" } do
 	local has, words = pcall(function()
 		return Loader.get("Systems." .. system .. ".Text")
 	end)

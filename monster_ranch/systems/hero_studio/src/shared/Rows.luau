@@ -7,7 +7,8 @@
 		Rows.Slot[slot]    the rows of one slot             Rows.Set[set]    the rows of one set, in the order they are found
 		Rows.Sets          the sets that have pieces, in the order of Sets.List
 
-	row = { path, id, slot, name, line?, set?, tier = 1..5, channels, first, way = { kind, n?, world? } }
+	row = { path, id, slot, name, line?, set?, tier = 1..5, channels, first, icon, way = { kind, n?, world? }, sound? }
+	sound      what one hears when she uses it (slot hand)
 	first      its file says first = true: it leads its slot, and a new hero wears it
 	way.kind   "start"     everybody has it
 	           "parcel"    in a parcel over the world `world`, in the order of the set
@@ -20,6 +21,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Wear = require(ReplicatedStorage.Packages.Wear)
+local Fabrics = require(script.Parent.Fabrics)
 local Motions = require(script.Parent.Motions)
 local Sets = require(script.Parent.Sets)
 local Slots = require(script.Parent.Slots)
@@ -61,6 +63,8 @@ local function add(slot: string, id: string, from: Any)
 		tier = math.clamp(from.tier or 1, 1, 5),
 		channels = from.channels or {},
 		first = from.first == true,
+		sound = from.sound,
+		icon = if type(from.icon) == "string" then from.icon else Slots.ById[slot].icon,
 		way = nil :: Any,
 	}
 	row.way = from.way or way(row)
@@ -106,8 +110,10 @@ do
 		add(slot, id, if type(row) == "table" then row else {})
 	end
 end
-for _, row in Motions.List do
-	add(row.slot, row.id, row)
+for _, list in { Motions.List, Fabrics.List } do
+	for _, row in list do
+		add(row.slot, row.id, row)
+	end
 end
 
 table.sort(Rows.List, function(a, b)

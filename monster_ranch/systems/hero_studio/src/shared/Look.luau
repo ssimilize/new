@@ -2,15 +2,20 @@
 --[[
 	Look: how a hero looks, as a small table and as a short code. Pure: the same on the server, on a client and in a spec.
 
-		look = { skin, hair, tip, brow, eye, eye2, main, second, accent, metal, glow = places in Colours, wear = { [slot] = id } }
+		look = { skin, hair, tip, brow, eye, eye2, main, second, accent, metal, glow = places in Colours, wear = { [slot] = id },
+		         paint = { [slot] = { main, second, accent, fabric? } } or nil: pieces with colours of their own, and of another
+		         fabric than the rest }
 
 		Look.first(n?)              a good one to begin with (three of them)
 		Look.clean(any, owns?)      -> look, dropped   whatever comes in, a whole look comes out: what is no colour, no piece or not
 		                            owned (owns(path) -> boolean) gives way to what she had to begin with
-		Look.code(look) -> string   13 to 26 letters; the same look always gives the same code
+		Look.code(look) -> string   13 to 26 letters, some more with colours and fabrics of its own on single pieces; the
+		                            same look always gives the same code
 		Look.read(code) -> look?    nil when it is no code: a letter wrong, too short, of a time to come. Spaces and lines do not count
-		Look.dress(look) -> hero    for Hero.New: { colours, face, pieces, body, effects, pose, idle, code }. The same table for the
+		Look.dress(look) -> hero    for Hero.New: { colours, face, pieces, body, effects, pose, idle, go, fly, dance, fabric, paints, code }. The same table for the
 		                            same look, so that two who look alike share their meshes
+		Look.shape(look) -> code    the code of what is sewn and painted of her: without effects and ways to move. hero.shape is
+		                            one table for all looks with the same (core/client/Hero/Make)
 		Look.glitter(look) -> set?  three pieces of one set are worn: they sparkle (aura/glitter), unless she wears an aura
 		Look.same(a, b)  Look.copy(look)  Look.dice(look, rng, locks, rows)
 ]]
@@ -29,7 +34,30 @@ local Look = {}
 local PARTS = { "skin", "hair", "tip", "brow", "eye", "eye2", "main", "second", "accent", "metal", "glow" }
 local HAIR, EYES, CLOTHES =
 	{ "hair", "tip", "brow" }, { "eye", "eye2" }, { "main", "second", "accent", "metal", "glow" }
-Look.PARTS, Look.HAIR, Look.EYES, Look.CLOTHES = PARTS, HAIR, EYES, CLOTHES
+local PAINT = { "main", "second", "accent" } -- what a single piece may have of its own; metal and light are one for all
+Look.PARTS, Look.HAIR, Look.EYES, Look.CLOTHES, Look.PAINT = PARTS, HAIR, EYES, CLOTHES, PAINT
+local MOST = 8 -- pieces with colours of their own
+
+-- Clothes and wings can be painted one by one; hair and face have their own colours anyway.
+function Look.paints(slot: string): boolean
+	local row = Slots.ById[slot]
+	return row ~= nil and row.kind == "wear" and (row.page == "outfit" or row.page == "back")
+end
+
+-- What is of the fabric she has chosen for all. (packages/Wear/init: CLOTHES.)
+local CLOTH = {
+	top = true,
+	bottom = true,
+	shoes = true,
+	gloves = true,
+	neck = true,
+	hat = true,
+	cape = true,
+	pack = true,
+}
+function Look.cloth(slot: string): boolean
+	return CLOTH[slot] == true
+end
 
 local function top(part: string): number
 	return if part == "skin" then #Colours.SKINS else #Colours.BOX
@@ -84,6 +112,13 @@ local FIRST: { () -> Look } = {
 function Look.copy(look: Look): Look
 	local out = table.clone(look)
 	out.wear = table.clone(look.wear)
+	if look.paint then
+		local paint = {}
+		for slot, colours in look.paint do
+			paint[slot] = table.clone(colours)
+		end
+		out.paint = paint
+	end
 	return out
 end
 
@@ -115,6 +150,32 @@ function Look.clean(value: any, owns: ((string) -> boolean)?): (Look, { string }
 			out.wear[slot.id] = first(slot.id)
 		end
 	end
+	local painted = if type(from.paint) == "table" then from.paint else {}
+	local many, paint = 0, {}
+	for _, slot in Slots.LIST do
+		local own = painted[slot.id]
+		if type(own) == "table" and many < MOST and out.wear[slot.id] and Look.paints(slot.id) then
+			local good, colours: Any = true, {}
+			for _, part in PAINT do
+				local n = own[part]
+				good = good and type(n) == "number" and n == math.floor(n) and n >= 1 and n <= #Colours.BOX
+				colours[part] = n
+			end
+			if type(own.fabric) == "string" then
+				local path = "fabric/" .. own.fabric
+				if Rows.ById[path] and (not owns or owns(path)) then
+					colours.fabric = own.fabric
+				else
+					table.insert(dropped, path)
+				end
+			end
+			if good then
+				many += 1
+				paint[slot.id] = colours
+			end
+		end
+	end
+	out.paint = if many > 0 then paint else nil
 	return out, dropped
 end
 
@@ -127,7 +188,8 @@ for i = 1, 64 do
 	VALUE[string.sub(LETTERS, i, i)] = i - 1
 end
 local VERSION = 1
-local LONGEST = 80 -- letters; every slot filled with pieces that have no number is 135, and nobody shares that
+local FAR = 31
+local LONGEST = 140 -- letters; every slot filled with pieces that have no number is more, and nobody shares that
 
 local function hash(text: string): number
 	local h = 5381
@@ -216,11 +278,40 @@ function Look.code(look: Look): string
 		end
 	end
 	for _, slot in more do
-		write(slot.number, 5)
+		-- Five bits hold 1..30; 31 says that the rest of the number follows.
+		write(math.min(slot.number, FAR), 5)
+		if slot.number >= FAR then
+			write(slot.number - FAR, 5)
+		end
 		piece(write, slot.id, look.wear[slot.id])
 	end
+	-- A slot number 0 ends the list; behind it stands what has colours of its own.
+	local own = look.paint
+	if own and next(own) then
+		write(0, 5)
+		for _, slot in Slots.LIST do
+			local colours = own[slot.id]
+			if colours and look.wear[slot.id] and slot.number < FAR then
+				write(slot.number, 5)
+				put(write, colours, PAINT, Colours.CLOTHES, 6)
+			end
+		end
+		-- Once more a 0, and behind it what is of another fabric than the rest.
+		local begun = false
+		for _, slot in Slots.LIST do
+			local colours = own[slot.id]
+			if colours and colours.fabric and look.wear[slot.id] and slot.number < FAR then
+				if not begun then
+					begun = true
+					write(0, 5)
+				end
+				write(slot.number, 5)
+				piece(write, "fabric", colours.fabric)
+			end
+		end
+	end
 	while #bits % 6 ~= 0 do
-		table.insert(bits, 0) -- a slot number 0 ends the list
+		table.insert(bits, 0)
 	end
 	local out, sum = { string.sub(LETTERS, VERSION + 1, VERSION + 1) }, VERSION
 	for i = 1, #bits, 6 do
@@ -296,11 +387,40 @@ function Look.read(text: any): Look?
 		look.wear[slot] = id(slot)
 	end
 	while at + 11 <= last do
-		local slot = Slots.LIST[take(5)]
+		local n = take(5)
+		local slot = Slots.LIST[if n == FAR then FAR + take(5) else n]
 		if not slot then
 			break
 		end
 		look.wear[slot.id] = id(slot.id)
+	end
+	while at + 12 <= last do
+		local slot = Slots.LIST[take(5)]
+		if not slot then
+			break
+		end
+		look.paint = look.paint or {}
+		look.paint[slot.id] = {}
+		if take(1) == 1 then
+			local row: Any = Colours.CLOTHES[take(6) + 1] or Colours.CLOTHES[1]
+			for _, part in PAINT do
+				look.paint[slot.id][part] = row[part]
+			end
+		else
+			for _, part in PAINT do
+				look.paint[slot.id][part] = take(6) + 1
+			end
+		end
+	end
+	while at + 11 <= last do
+		local slot = Slots.LIST[take(5)]
+		if not slot then
+			break
+		end
+		local fabric = id("fabric")
+		if look.paint and look.paint[slot.id] then
+			look.paint[slot.id].fabric = fabric
+		end
 	end
 	return (Look.clean(look))
 end
@@ -315,7 +435,7 @@ function Look.glitter(look: Look): string?
 	local count, best = {}, nil
 	for slot, id in look.wear do
 		local row = Rows.ById[slot .. "/" .. id]
-		if row and row.set and Rows.Set[row.set] then
+		if row and row.set and Rows.Set[row.set] and Slots.ById[slot].kind ~= "motion" then
 			count[row.set] = (count[row.set] or 0) + 1
 			if count[row.set] >= Config.SPARK and (not best or count[row.set] > count[best]) then
 				best = row.set
@@ -325,6 +445,19 @@ function Look.glitter(look: Look): string?
 	return best
 end
 
+local SHAPE = { wear = true, face = true, stuff = true }
+function Look.shape(look: Look): string
+	local out = table.clone(look)
+	out.wear = {}
+	for slot, id in look.wear do
+		if SHAPE[Slots.ById[slot].kind] then
+			out.wear[slot] = id
+		end
+	end
+	return Look.code(out)
+end
+
+local shapes: { [string]: Any } = setmetatable({}, { __mode = "v" }) :: any
 local dressed: { [string]: Any } = {}
 local kept: { string } = {}
 local KEPT = 60 -- looks that are remembered; who forgets one only makes it again
@@ -360,10 +493,39 @@ function Look.dress(look: Look): Any
 			end
 		end
 	end
+	if look.paint then
+		out.paints = {}
+		for slot, own in look.paint do
+			local set = {}
+			for _, part in PAINT do
+				set[part] = Colours.BOX[own[part]].hex
+			end
+			set.fabric = own.fabric
+			out.paints[slot] = set
+		end
+	end
 	if not out.effects.aura and Look.glitter(look) then
 		out.effects.aura = "aura/glitter"
 	end
 	out.body = { shoes = wear.shoes ~= nil }
+	local plain = Look.shape(look)
+	local shape = shapes[plain]
+	if shape then
+		out.colours, out.face, out.pieces, out.body, out.paints =
+			shape.colours, shape.face, shape.pieces, shape.body, shape.paints
+	else
+		shape = {
+			colours = colours,
+			face = face,
+			pieces = out.pieces,
+			body = out.body,
+			fabric = out.fabric,
+			paints = out.paints,
+			code = plain,
+		}
+		shapes[plain] = shape
+	end
+	out.shape = shape
 	dressed[code] = out
 	table.insert(kept, code)
 	if #kept > KEPT then
@@ -400,8 +562,20 @@ function Look.dice(
 	if not locks.outfit then
 		colours(CLOTHES, Colours.CLOTHES)
 	end
+	-- What gets another piece gets the colours of all again.
+	for slot in table.clone(out.paint or {}) do
+		if not locks[Slots.ById[slot].page] then
+			out.paint[slot] = nil
+		end
+	end
+	if out.paint and next(out.paint) == nil then
+		out.paint = nil
+	end
 	for _, slot in Slots.LIST do
 		if locks[slot.page] or slot.kind == "motion" then
+			continue
+		elseif slot.kind == "stuff" and int(1, 3) > 1 then
+			out.wear[slot.id] = nil -- most of the time cloth is cloth
 			continue
 		end
 		local list = {}

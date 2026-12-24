@@ -3,7 +3,7 @@
 	Save      { looks = { code or false }, on, owned = { [path] = true }, first, wish = path or false, bag = { path },
 	            throws, got, day, left, loved, given }      throws .. left are the pace of the parcels: shared/Rules
 	Global    stage: the show on the plaza, Show.luau
-	Actions   Save, Wear, Buy, Wish, Unpack, Show, Love, Shine      Event   Got      Topics   Changed, Got
+	Actions   Save, Wear, Buy, Wish, Unpack, Move, Show, Love, Shine      Events   Got, Moved      Topics   Changed, Got
 	A look comes in as a short code and is read, cleaned and written again here: colours and pieces that do not exist or are not
 	owned never get into a save. Hearts are counted and spent by Decor. Others see the look through Ranch (`hero` in a plot).
 ]]
@@ -146,6 +146,40 @@ local function wish(player, args)
 	return { wish = args.path }
 end
 
+-- She dances where she stands, and everybody sees it. Only what is hers; what an awakening costs is a breath of time.
+local MOVES = { pose = true, dance = true, awakening = true, hand = true, friend = true }
+local shone: { [any]: number } = {}
+local dances: { [any]: string } = {} -- who dances what: whoever joins in needs not own it
+local function joins(player: any, path: string): boolean
+	for other, dance in dances do
+		if other ~= player and dance == path then
+			return true
+		end
+	end
+	return false
+end
+local function move(player, args)
+	local row = Rows.ById[args.path]
+	if args.path ~= "none" then
+		if
+			not row
+			or not MOVES[row.slot]
+			or not (Rules.owns(ctx:Section(player), args.path) or joins(player, args.path))
+		then
+			ctx:Fail("Nobody knows this piece.")
+		end
+		if row.slot == "awakening" then
+			if ctx:Now() - (shone[player] or 0) < Config.SHINE then
+				ctx:Fail("Breathe first. Again in a moment!")
+			end
+			shone[player] = ctx:Now()
+		end
+	end
+	dances[player] = if row and row.slot == "dance" then args.path else nil
+	ctx.Net:FireAll("Moved", { user = player.UserId, path = args.path })
+	return { path = args.path }
+end
+
 -- A flight came home. Its parcel was known on both sides before it began; here it is counted.
 local function landed(player, result)
 	local own = ctx:Section(player)
@@ -182,6 +216,7 @@ function Server.Init(context)
 	ctx.Net:Handle("Buy", buy)
 	ctx.Net:Handle("Wish", wish)
 	ctx.Net:Handle("Unpack", unpack_)
+	ctx.Net:Handle("Move", move)
 	ctx.Bus:Subscribe("Flight.Landed", landed)
 	ctx:Global().stage = false
 	show = Show(ctx, function(player)
@@ -216,6 +251,7 @@ function Server.PlayerAdded(player)
 end
 
 function Server.PlayerRemoving(player)
+	shone[player], dances[player] = nil, nil
 	show.Leave(player)
 end
 

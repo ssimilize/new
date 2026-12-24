@@ -13,7 +13,10 @@ Gulp, a hungry wardrobe, eats what one takes off and spits out what one wants.
 | Owning, prices, parcels, wishes (pure rules) and their numbers | `shared/Rules`, `shared/Config` |
 | Actions, saving, `Give`, `Has`, `Code`; the row of the stage | `server/init`, `server/Show` |
 | The place behind the screen and the living wardrobe | `client/Room`, `client/Gulp` |
-| Photos of pieces on one's own hero, on clothes lines | `client/Portrait`, `client/Photo`, `client/Line` |
+| Photos of pieces on one's own hero, on clothes lines; on the motion page they move | `client/Portrait`, `client/Photo`, `client/Line` |
+| The fashion show and the photo studio, over the same room | `client/Film`, `client/Shoot` |
+| Dances, poses and the awakening on the ranch: a strip that a tap on oneself opens | `client/Moves`, action `Move`, event `Moved` |
+| Ways to pose, stand, go, fly and dance as rows | `shared/Motions` (their movement: `packages/Wear`) |
 | Studio, first visit ("Who are you?"), unpacking a parcel | `client/Screens/` |
 | Parcel in the flight, button on the ranch, stage on the plaza | `client/Sky`, `client/Hud`, `client/Show` |
 
@@ -32,6 +35,19 @@ Gulp, a hungry wardrobe, eats what one takes off and spits out what one wants.
 3. `lune run systems/hero_studio/tools/words` prints names without Spanish or Portuguese; they go into `shared/Text`.
 4. `client_pages`, `client_pages2` and `client_pages3` tap every piece in the studio.
 
+## Trying on is play
+
+- A tapped piece flies from its photo to her (`fling` in `Screens/Studio`), what she had on flies into Gulp; then `Room:Try` picks the scene for its slot. Four and five stars: `Room:Moment`, once a visit to the game.
+- `Room:Poke(point)` says what a finger touched and lets her answer; `Room:Turn` counts the rounds.
+- **Colours of its own**: `look.paint = { [slot] = { main, second, accent } }` for clothes and the back, at most eight. It stands behind the end of the list in the code, so old codes read as before. `Look.dress` turns it into `paints`, `Wear` uses them while it sews this piece. Another piece in the slot: the colours of all again.
+- **Fabrics** (`shared/Fabrics`, painted by `packages/Wear/Stuff`): the slot `fabric` is for all her clothes, `look.paint[slot].fabric` for one piece with colours of its own. In the code the second kind stands behind a second end of the list. `client/Swatch` paints the cushions in the paint panel, all in one picture. A new fabric: a rule in `Stuff`, a line in `Fabrics`, then `tools/numbers`.
+- **Same figure, sewn once**: `Look.shape(look)` is the code without effects and movement; looks with the same one share `hero.shape`, and `Hero.Make` makes them once.
+- `Room:Alone(true)`: Gulp goes down through its stage, for a picture without it.
+- **The frames** (`Shoot`, `FRAME` and `LOWER`): the camera stands lower while a table covers the lower end of the picture, and for the paper of a frame; a second tap on the round button of a table puts it away and shows the whole picture.
+- **A director** (`room:Direct(film or shoot)`) says where she stands and what the camera sees; nil gives the room back. The sky is borrowed with `Stage.Light:Which()` and given back.
+- **What she holds and who is with her** (slots `hand` and `friend`, built by lane hero, design/HERO.md 5e and 5f): a tapped one has a scene of its own (`tryhand`, `tryfriend`); a finger on it lets her use it (`Room:Poke` says "hand" or "friend"), with the `sound` of its row. On the ranch it comes first in the strip (`client/Moves`): never "on" like a dance, as often as one likes, and everybody sees it (`Move` with `hand/..` or `friend/..`).
+- New pieces wear a spark until they were tried on (`HeroStudio.Fresh`); the star button goes round: all, mine, near, new.
+
 ## Proofs
 
 `lune run systems/hero_studio/tools/pace -- hour` and `-- week` play the real servers.
@@ -43,12 +59,11 @@ studs of walking end it, and the camera, the HUD and the character come back.
 **Photos.** Until one is drawn its card shows a head in the shade. `Portrait` keeps the last 40; `Portrait.ahead(list)` makes what will be asked next
 (the first visit does so for every answer one may give, and `HeroStudio:Ready()` for its first question). She always wears a top and trousers.
 
-Specs: `look server show sets` (`sets` compares names and ideas with design/hero/sets.json), and `client_first wear hangers pages pages2 pages3 parcel photos fit sky show rounds words story`.
-Scenes: `python tools/shot.py hero_studio/studio_tour --size 568x320 --strip 2` (also `_first _unpack _show _hair _sets`).
+Specs: `look server show sets` (`sets` compares names and ideas with design/hero/sets.json), and `client_first wear play moves hangers pages pages2 pages3 parcel photos fit sky show rounds words story`.
+Scenes: `python tools/shot.py hero_studio/studio_tour --size 568x320 --strip 2` (also `_first _unpack _show _hair _sets _try _motion _film _photo _friends _fabric _hand _friend`); in a scene `play.slot(id)` finds a kind behind the arrow.
 
 ## Not done
 
-- Finish and pattern of a piece cannot be chosen: `packages/Wear` has no such choice for a look yet.
 - A portrait costs about 0.35 s of work on this PC, nearly all of it her hair, and half of that is one piece (`Wear.dress`) that lets no frame pass.
   Painting it smaller saves nothing (128 instead of 256 pixels: the same). So the portraits are made ahead, not smaller.
-- Aura, trail and steps are played in the studio and on the stage (aura), not yet while walking or flying: lane hero.
+- The shutter, the frame time of twelve dancing heroes and of the moving photos are not measured on a phone yet.

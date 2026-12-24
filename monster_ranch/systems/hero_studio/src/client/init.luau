@@ -1,16 +1,19 @@
 --[[
 	HeroStudio, client: the look of the own hero, the studio where one changes it, and the looks of others.
 
-	Reads     profile.HeroStudio       Actions   Save, Wear, Buy, Wish, Unpack      Event   Got
-	Cues      Changed { userId, look }, Open { boolean }
+	Reads     profile.HeroStudio       Actions   Save, Wear, Buy, Wish, Unpack, Move      Events   Got, Moved
+	Cues      Changed { userId, look }, Moved { userId, path }, Open { boolean }
 	API       HeroStudio:Look(userId?) -> look for Hero.New      the same table for the same look
 	          HeroStudio:Open(page?)                             opens the studio
 	          HeroStudio:First(done?)                            "Who are you?", forty seconds; done() when it is closed
 	          HeroStudio:Ready() -> boolean                      is all there that First and the studio show? Asking makes it
 	          HeroStudio:New() -> boolean                        has never chosen: First is still to come
+	          HeroStudio:Photo()                                 a postcard with her pets (Postcards)
+	          HeroStudio.Moves                                   her dances on the ranch: Moves
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Live = require(ReplicatedStorage.Packages.Live)
 local shared = ReplicatedStorage.Systems.HeroStudio
 local Look = require(shared.Look)
 local Rows = require(shared.Rows)
@@ -18,9 +21,17 @@ local Rules = require(shared.Rules)
 
 local Hud = require(script.Hud)
 local Icons = require(script.Icons)
+local Moves = require(script.Moves)
 local Room = require(script.Room)
 local Show = require(script.Show)
 local Sky = require(script.Sky)
+
+-- What it says now, without listening to it.
+local function peek(live: any): any
+	return Live.Untrack(function()
+		return live()
+	end)
+end
 
 local HeroStudio =
 	{ Name = "HeroStudio", Screens = { "Studio", "First", "Unpack" }, Portrait = script.Portrait } :: any
@@ -28,6 +39,17 @@ local HeroStudio =
 local ctx: any
 
 -- Is everything there that the first visit and the studio show? Asking makes it.
+HeroStudio.Fresh = Live.Value({}) -- { [path] = true }: came to her since she was last in the studio, not tried on yet
+HeroStudio.Shown = {} -- { [path] = true }: rare ones that have had their moment
+function HeroStudio:Tried(path: string)
+	local fresh = peek(self.Fresh)
+	if fresh[path] then
+		fresh = table.clone(fresh)
+		fresh[path] = nil
+		self.Fresh(fresh)
+	end
+end
+
 local asked = false
 function HeroStudio:Ready(): boolean
 	if not asked and HeroStudio:New() then
@@ -62,6 +84,14 @@ end
 function HeroStudio:Leave()
 	if self.State then
 		self.State:Keep()
+	end
+end
+
+-- The page of the postcards: her pets come running and stand around her.
+function HeroStudio:Photo()
+	local postcards = ctx:Get("Postcards")
+	if postcards then
+		postcards:OpenMore()
 	end
 end
 
@@ -120,9 +150,18 @@ function HeroStudio.Init(context)
 		end
 	end, { name = "Studio" })
 	ctx.Bin:Add(Hud(ctx))
+	HeroStudio.Moves = Moves.new(ctx)
+	ctx.Net:On("Moved", function(news)
+		ctx.Cue:Publish("Moved", news.user, news.path)
+	end)
 	Sky.start(ctx)
 	-- What others give (a milestone, a season, a finished set) says so itself. The studio and the parcel show their own.
 	ctx.Net:On("Got", function(news)
+		local fresh = table.clone(peek(HeroStudio.Fresh))
+		for _, path in news.paths do
+			fresh[path] = true
+		end
+		HeroStudio.Fresh(fresh)
 		if news.why == "hearts" or news.why == "parcel" and #news.paths == 1 then
 			return
 		end

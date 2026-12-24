@@ -76,8 +76,9 @@ function Photo.picture(UI: any, look: any, path: string, dark: any): any
 				return if dark() then Color3.fromRGB(46, 34, 84) else Color3.new(1, 1, 1)
 			end
 			else nil,
-		Ambient = Color3.fromRGB(190, 186, 200),
-		LightColor = Color3.fromRGB(255, 250, 240),
+		-- Her clothes are painted with light and shade already: they are shown as they are painted, with a little sun on top.
+		Ambient = Color3.fromRGB(250, 247, 255),
+		LightColor = Color3.fromRGB(64, 58, 48),
 		LightDirection = Vector3.new(-0.5, -0.8, 0.9),
 	})
 	local function now(): any

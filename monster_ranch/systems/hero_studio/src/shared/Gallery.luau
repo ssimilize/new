@@ -92,6 +92,16 @@ function Gallery.open(s, options)
 		c:Click(c.playerGui:FindFirstChild(name, true))
 		s:Step(seconds or 0.6)
 	end
+	-- A kind of pieces; on a phone some of them hang behind the arrow.
+	function play.slot(id, seconds)
+		for _ = 1, 6 do
+			if c.playerGui:FindFirstChild("Slot_" .. id, true) then
+				break
+			end
+			play.click("MoreSlots", 0.3)
+		end
+		play.click("Slot_" .. id, seconds)
+	end
 	return play
 end
 

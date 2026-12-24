@@ -1,0 +1,23 @@
+-- What her clothes are made of: the line of fabrics on her own clothes, then the cushions, for all she wears and for one piece.
+return function(s)
+	local play =
+		require(game:GetService("ReplicatedStorage").Systems.HeroStudio.Gallery)(s, { page = "outfit" })
+	s:Step(0.8)
+	play.slot("fabric", 0.4)
+	play.wait(3)
+	play.click("Piece_fabric_stars", 2.4)
+	s:Shot("line")
+	play.click("Paint", 0.4)
+	play.click("Fabrics", 0.4)
+	play.wait(1)
+	play.click("Fabric_galaxy", 5)
+	s:Shot("night")
+	play.click("MoreSlots", 0.3)
+	play.click("Slot_top", 0.3)
+	play.click("Paint", 0.3)
+	play.click("OnlyThis", 0.3)
+	play.click("Fabrics", 0.4)
+	play.click("Fabric_gold", 5)
+	play.wait(1)
+	s:Shot("one of gold")
+end

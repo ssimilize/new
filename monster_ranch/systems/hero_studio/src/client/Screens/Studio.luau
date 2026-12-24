@@ -23,7 +23,9 @@ local client = script.Parent.Parent
 local Line = require(client.Line)
 local Photo = require(client.Photo)
 local Room = require(client.Room)
+local Shoot = require(client.Shoot)
 local State = require(client.State)
+local Swatch = require(client.Swatch)
 local Words = require(client.Words)
 
 local rgb = Color3.fromHex
@@ -48,6 +50,7 @@ local PAINTS = {
 	},
 }
 PAINTS.back = PAINTS.outfit
+local WAY = { idle = true, go = true, fly = true } -- slots that are never empty: nothing chosen is the first of them
 PAINTS.fx = PAINTS.outfit
 
 local CENTRE = Vector2.new(0.5, 0.5)
@@ -107,6 +110,11 @@ return {
 			-- ─── Gulp speaks ─────────────────────────────────────────────────────
 
 			local said = Live.Value(nil :: string?)
+			local mode = Live.Value(nil :: string?) -- "film" or "photo": she has the screen for herself (Shoot)
+			local staged = Live.Map(function()
+				return mode() ~= nil
+			end)
+			local grand = Live.Value(nil :: any) -- the row of the rare piece whose moment it is
 			local quiet: any
 			local count = 0
 			local function say(kind: string)
@@ -143,33 +151,152 @@ return {
 				state.Slot()
 				state.Paint()
 			end, view)
+			-- ─── Clothes fly ─────────────────────────────────────────────────────
+
+			local from: Vector2? = nil -- the middle of the photo that was tapped, in pixels of the picture
+			local function middle(thing: GuiObject): Vector2
+				return thing.AbsolutePosition - whole.AbsolutePosition + thing.AbsoluteSize / 2
+			end
+			-- A thing in a high arc, turning over: from the line to her, from her into the mouth behind her.
+			local function fling(
+				icon: string,
+				start: Vector2,
+				goal: Vector2,
+				seconds: number,
+				small: boolean,
+				done: () -> ()
+			)
+				local scale = UI.Hud.scale(whole.AbsoluteSize)
+				local thing: any
+				local gone = UI.Mount(root, function()
+					thing = UI.Icon(icon, {
+						Size = 52,
+						AnchorPoint = CENTRE,
+						Position = UDim2.fromOffset(start.X / scale, start.Y / scale),
+						ZIndex = 9,
+					})
+					return thing
+				end)
+				local high = math.max(46, (start - goal).Magnitude / scale * 0.24)
+				Motion.tween(seconds, function(u: number)
+					local at = start:Lerp(goal, u) / scale
+					thing.Position = UDim2.fromOffset(at.X, at.Y - 4 * high * u * (1 - u))
+					thing.Rotation = (if small then -300 else 200) * u
+					local grow = if small then 1 - 0.6 * u else 0.7 + 0.5 * math.sin(u * math.pi)
+					thing.Size = UDim2.fromOffset(52 * grow, 52 * grow)
+				end, function()
+					gone()
+					done()
+				end)
+			end
+
+			-- ─── A rare one ──────────────────────────────────────────────────────
+
+			local function moment(row: any)
+				own.Shown[row.path] = true
+				room:Moment(row)
+				Motion.after(0.6, function()
+					grand(row)
+				end)
+				Motion.after(3, function()
+					if peek(grand) == row then
+						grand(nil)
+					end
+				end)
+			end
+
 			local soon: any
-			local listening = state.Changed:Connect(function(what: string, row: any)
+			local function dress(after: number)
+				if soon then
+					soon()
+				end
+				soon = Motion.after(after, function()
+					room:Dress(Look.dress(peek(state.Look)))
+				end)
+			end
+			-- She has it on now.
+			local function wears(row: any)
+				Stage.Sound:Play("pop")
+				Stage.Buzz("light")
+				Stage.Fx:Burst("stars", room.Hero:Middle().Position, { size = 0.8 })
+				if row.tier >= 4 and not own.Shown[row.path] then
+					moment(row)
+					say("great")
+				else
+					room:Try(row)
+					say(if Slots.ById[row.slot].kind == "stuff" then "stuff" else "put")
+				end
+			end
+			local listening = state.Changed:Connect(function(what: string, row: any, old: string?)
 				if what == "keep" then
 					Stage.Sound:Play("nope")
 					say("keep")
 					return
 				end
-				-- A row of quick taps dresses her once, not five times.
-				if soon then
-					soon()
+				local start = from
+				from = nil
+				local kind = row and Slots.ById[row.slot].kind
+				if start and row and (kind == "wear" or kind == "face" or kind == "stuff") then
+					-- What she had on flies into the mouth behind her, what she gets comes from the line.
+					if what == "off" or old and kind == "wear" then
+						fling(
+							Slots.ById[row.slot].icon,
+							room:Aim("her"),
+							room:Aim("mouth"),
+							0.34,
+							true,
+							function()
+								room:Bite()
+								Stage.Sound:Play("gulp")
+							end
+						)
+					end
+					if what == "put" then
+						dress(0.24)
+						fling(Slots.ById[row.slot].icon, start, room:Aim("her"), 0.26, false, function()
+							if peek(state.Look).wear[row.slot] == row.id then
+								wears(row)
+							end
+						end)
+						return
+					end
 				end
-				soon = Motion.after(if what == "colour" then 0.12 else 0.03, function()
-					room:Dress(Look.dress(peek(state.Look)))
-				end)
-				if row and Slots.ById[row.slot].kind == "motion" then
-					room:Pose(row.id, "joy", 3)
+				-- A row of quick taps dresses her once, not five times.
+				dress(if what == "colour" then 0.12 else 0.03)
+				if row and kind == "stuff" then
+					-- (From the cushions.) A turn, so that it is seen from all sides.
+					if what == "put" then
+						if row.tier >= 4 and not own.Shown[row.path] then
+							moment(row)
+							say("great")
+						else
+							room:Try(row)
+						end
+					end
+				elseif row and kind == "motion" then
+					if what == "put" then
+						room:Way(row)
+					else
+						room:Pose("shrug")
+					end
 				elseif row and Slots.ById[row.slot].kind == "fx" and what == "put" then
 					room:Effect(row.path)
 					room:Pose("power", "power", 1.6)
 				elseif what == "put" or what == "set" or what == "wear" or what == "hang" then
 					room:Bite()
-					room:Pose(if what == "set" then "star" else "cheer", "joy", 1.1)
+					if what == "set" then
+						room:Pose("victory")
+					else
+						room:Pose("cheer", "joy", 1.1)
+					end
 				elseif what == "dice" then
 					room:Spit()
-					room:Pose("star", "surprised", 1.2)
+					room:Pose("twirl")
 				elseif what == "colour" then
 					room.Hero:Face("happy", 1)
+				end
+				if what == "set" and row and row.tier >= 4 and not own.Shown[row.path] then
+					moment(row)
 				end
 				Stage.Sound:Play(
 					if what == "colour" then "splash" elseif what == "off" then "gulp" else "pop"
@@ -181,7 +308,13 @@ return {
 					{ size = 0.8 }
 				)
 				if what ~= "colour" and what ~= "undo" then
-					say(if row and row.tier >= 4 and what == "put" then "great" else what)
+					say(
+						if what ~= "put" or not row
+							then what
+							elseif row.tier >= 4 then "great"
+							elseif kind == "stuff" then "stuff"
+							else what
+					)
 				end
 			end)
 
@@ -280,20 +413,40 @@ return {
 						return not state:Owns(row.path)
 					end)
 				end
-				return photo({
+				local card: any
+				card = photo({
 					size = room_ - Vector2.new(8, 10),
 					name = "Piece_" .. row.slot .. "_" .. row.id,
 					wall = if slot.kind == "fx" then hex(0x4A3F8C) else hex(WALLS[row.tier]),
 					picture = face,
-					under = ticket(row),
+					under = {
+						ticket(row),
+						function()
+							return own.Fresh()[row.path]
+									and UI.Icon("sparkle", {
+										Name = "Fresh",
+										Size = 24,
+										AnchorPoint = CENTRE,
+										Position = UDim2.new(1, -9, 0, 10),
+										ZIndex = 6,
+									})
+								or nil
+						end,
+					},
 					on = function()
-						return state.Look().wear[row.slot] == row.id
+						-- Whoever has chosen no way of their own goes as everybody does: that is the first one.
+						local worn = state.Look().wear[row.slot]
+						return worn == row.id
+							or worn == nil and WAY[row.slot] ~= nil and row == Rows.Slot[row.slot][1]
 					end,
 					press = function()
 						kick(130)
+						from = if card then middle(card) else nil
+						own:Tried(row.path)
 						state:Put(row.path)
 					end,
 				})
+				return card
 			end
 
 			-- ─── The lines ───────────────────────────────────────────────────────
@@ -313,6 +466,7 @@ return {
 						filter == "all"
 						or filter == "mine" and mine
 						or filter == "near" and state:Near(row.path)
+						or filter == "new" and own.Fresh()[row.path]
 					then
 						table.insert(out, row)
 					end
@@ -583,6 +737,82 @@ return {
 				})
 			end
 
+			-- ─── Fabrics: a cushion of each, in her colours ──────────────────────
+
+			local function stuff(): any
+				local swatch = Swatch.new(calm)
+				local list = { "" }
+				for _, row in Rows.Slot.fabric do
+					table.insert(list, row.id)
+				end
+				local deep = math.max(1, math.floor((high() - 106) / 54))
+				local made = {}
+				for n, id in list do
+					local row = Rows.ById["fabric/" .. id]
+					local function on(): boolean
+						return (state:Stuff() or "") == id
+					end
+					local at, cell_ = Swatch.cell(id)
+					made[n] = Make("TextButton", {
+						Name = "Fabric_" .. (if id == "" then "plain" else id),
+						Size = UDim2.fromOffset(48, 48),
+						Position = UDim2.fromOffset((n - 1) // deep * 54 + 3, (n - 1) % deep * 54 + 3),
+						BackgroundTransparency = 1,
+						On = {
+							Activated = function()
+								if id ~= "" then
+									own:Tried(row.path)
+									state:Fabric(id)
+								elseif not on() then
+									state:Fabric(nil)
+								end
+							end,
+						},
+						Children = {
+							Make("ImageLabel", {
+								Name = "Cushion",
+								AnchorPoint = CENTRE,
+								Position = UDim2.fromScale(0.5, 0.5),
+								Size = function()
+									return if on() then UDim2.fromOffset(48, 48) else UDim2.fromOffset(42, 42)
+								end,
+								BackgroundTransparency = 1,
+								ImageContent = swatch.Content,
+								ImageRectOffset = at,
+								ImageRectSize = cell_,
+							}),
+							function()
+								if on() then
+									return UI.Icon("check", {
+										Size = 20,
+										AnchorPoint = Vector2.new(1, 1),
+										Position = UDim2.new(1, 2, 1, 2),
+										ZIndex = 3,
+									})
+								elseif row and not state:Owns(row.path) then
+									return UI.Icon(WAYS[row.way.kind] or "gift", {
+										Size = 18,
+										AnchorPoint = Vector2.new(1, 1),
+										Position = UDim2.new(1, 1, 1, 1),
+										ZIndex = 3,
+									})
+								end
+								return nil
+							end,
+						},
+					})
+				end
+				return Make("ScrollingFrame", {
+					Name = "Cushions",
+					Position = UDim2.fromOffset(0, 104),
+					Size = UDim2.new(1, 0, 1, -104),
+					CanvasSize = UDim2.fromOffset(math.ceil(#list / deep) * 54 + 6, 0),
+					ScrollingDirection = Enum.ScrollingDirection.X,
+					ScrollBarThickness = 0,
+					Children = made,
+				})
+			end
+
 			-- ─── Paint ───────────────────────────────────────────────────────────
 
 			local function pots(): any
@@ -598,9 +828,54 @@ return {
 						Colours.CLOTHES, Look.CLOTHES, { "main", "second", "accent", "glow" }
 				end
 				local part = Live.Value(channels[1][1])
+				local cloth = Live.Value(false) -- the fabrics lie there instead of the pots
+				Motion.watch(function()
+					part()
+				end, function()
+					cloth(false)
+				end)
 				local function colour(place: number, which: string): Color3
 					return hex(if which == "skin" then Colours.SKINS[place] else Colours.BOX[place].hex)
 				end
+				-- All she wears, or only the piece of this slot: a wing of another colour than the coat.
+				local function one(): boolean
+					return state.Only()
+						and Look.paints(state.Slot())
+						and state.Look().wear[state.Slot()] ~= nil
+				end
+				local single = (at == "outfit" or at == "back")
+					and UI.Round({
+						Name = "OnlyThis",
+						Icon = function()
+							return if one() then Slots.ById[state.Slot()].icon else "hanger"
+						end,
+						Size = 46,
+						Kind = function()
+							return if one() then "main" else "plain"
+						end,
+						Position = UDim2.fromOffset(3, 4),
+						Do = function()
+							local alone = not peek(state.Only)
+							state.Only(alone)
+							say(if alone then "one" else "all")
+							Stage.Sound:Play("page")
+						end,
+					})
+				local stuffs = single
+					and UI.Round({
+						Name = "Fabrics",
+						Icon = "fabric",
+						Size = 46,
+						Kind = function()
+							return if cloth() then "main" else "plain"
+						end,
+						Position = UDim2.fromOffset(55, 4),
+						Do = function()
+							cloth(not peek(cloth))
+							Stage.Sound:Play("page")
+						end,
+					})
+				local ahead = if single then 110 else 0
 				local strips = {}
 				for n, row in ready do
 					local bands = {}
@@ -615,13 +890,13 @@ return {
 						Name = "Palette_" .. n,
 						Pad = 5,
 						Kind = function()
-							local look, same = state.Look(), true
-							for _, which in parts do
-								same = same and look[which] == row[which]
+							local same = true
+							for _, which in if one() then Look.PAINT else parts do
+								same = same and state:Shade(which) == row[which]
 							end
 							return if same then "main" else "paper"
 						end,
-						Position = UDim2.fromOffset((n - 1) * 70, 2),
+						Position = UDim2.fromOffset((n - 1) * 70 + ahead, 2),
 						Size = UDim2.fromOffset(64, 50),
 						Do = function()
 							state:Palette(parts, row)
@@ -638,10 +913,10 @@ return {
 					Make("ScrollingFrame", {
 						Name = "Palettes",
 						Size = UDim2.new(1, 0, 0, 58),
-						CanvasSize = UDim2.fromOffset(#ready * 70, 0),
+						CanvasSize = UDim2.fromOffset(#ready * 70 + ahead, 0),
 						ScrollingDirection = Enum.ScrollingDirection.X,
 						ScrollBarThickness = 0,
-						Children = strips,
+						Children = { strips, single, stuffs },
 					}),
 					UI.Tabs({
 						Name = "Parts",
@@ -657,6 +932,9 @@ return {
 						end)(),
 					}),
 					function()
+						if cloth() then
+							return stuff()
+						end
 						local which = part()
 						local list = if which == "skin" then Colours.SKINS else Colours.BOX
 						local deep = math.max(1, math.floor((high() - 106) / 46))
@@ -683,7 +961,7 @@ return {
 									Make("UIStroke", {
 										Color = UI.Colours().ink,
 										Thickness = function()
-											return if state.Look()[which] == n then 5 else 2.5
+											return if state:Shade(which) == n then 5 else 2.5
 										end,
 									}),
 									Make("Frame", {
@@ -786,11 +1064,12 @@ return {
 				})
 			end
 
-			-- How many are found, how far to the next pose, and the book behind it.
+			-- How many are found, how far to what the book pays next, and the book behind it.
+			local BOOK = { pose = "%s of %s to a new pose", dance = "%s of %s to a new dance" }
 			local function count(): any
 				local found, all = Rules.found(state.Save())
 				local coming = nil
-				for _, row in Rows.Slot.pose do
+				for _, row in Rows.List do
 					if row.way.kind == "book" and row.way.n > found then
 						coming = if coming and coming.way.n < row.way.n then coming else row
 					end
@@ -800,9 +1079,13 @@ return {
 						Name = "Found",
 						Value = found / (if coming then coming.way.n else all),
 						Kind = "good",
-						Icon = if coming then "pose" else "crown",
+						Icon = if coming then coming.icon else "crown",
 						Text = if coming
-							then { "%s of %s to a new pose", tostring(found), tostring(coming.way.n) }
+							then {
+								BOOK[coming.slot] or "%s of %s to a new way to move",
+								tostring(found),
+								tostring(coming.way.n),
+							}
 							else {
 								"%s of %s pieces found",
 								tostring(found),
@@ -828,7 +1111,12 @@ return {
 				}
 			end
 
-			local FILTERS = { all = { "mine", "star" }, mine = { "near", "check" }, near = { "all", "gift" } }
+			local FILTERS = {
+				all = { "mine", "star" },
+				mine = { "near", "check" },
+				near = { "new", "gift" },
+				new = { "all", "sparkle" },
+			}
 			local pages = {}
 			for n, info in Slots.PAGES do
 				pages[n] = UI.Round({
@@ -1142,8 +1430,29 @@ return {
 				})
 			end
 
-			-- A finger on her turns her.
+			-- A finger on her turns her; a tap tickles her, and Gulp too.
 			local finger: any
+			local touched: any
+			local function poke(point: Vector2)
+				local what = room:Poke(point)
+				if what == "gulp" then
+					room:Spit()
+					Stage.Sound:Play("burp")
+					say("burp")
+				elseif what == "hand" or what == "friend" then
+					local row = Rows.ById[what .. "/" .. (peek(state.Look).wear[what] or "")]
+					Stage.Sound:Play(row and row.sound or "pop")
+				elseif what then
+					Stage.Sound:Play(
+						if what == "head" then "heart" elseif what == "belly" then "giggle" else "squeak"
+					)
+					Stage.Fx:Burst(
+						if what == "head" then "hearts" else "stars",
+						(if what == "head" then room.Hero:Head() else room.Hero:Middle()).Position,
+						{ size = 0.5 }
+					)
+				end
+			end
 			local hand = Make("TextButton", {
 				Name = "Turn",
 				Size = function()
@@ -1157,12 +1466,16 @@ return {
 							or input.UserInputType == Enum.UserInputType.MouseButton1
 						then
 							finger = input.Position.X
+							touched = { at = input.Position, time = os.clock(), far = 0 }
 						end
 					end,
 					InputChanged = function(input)
 						if finger then
 							room:Turn(input.Position.X - finger)
 							finger = input.Position.X
+							if touched then
+								touched.far = math.max(touched.far, (input.Position - touched.at).Magnitude)
+							end
 						end
 					end,
 					InputEnded = function(input)
@@ -1172,6 +1485,11 @@ return {
 						then
 							finger = nil
 							room:Free()
+							local tap = touched
+							touched = nil
+							if tap and tap.far < 9 and os.clock() - tap.time < 0.45 then
+								poke(Vector2.new(input.Position.X, input.Position.Y) - whole.AbsolutePosition)
+							end
 						end
 					end,
 				},
@@ -1180,7 +1498,7 @@ return {
 			Motion.after(0.7, function()
 				say("hello")
 			end)
-			return {
+			local desk = {
 				hand,
 				boardRoot,
 				buttons,
@@ -1196,6 +1514,60 @@ return {
 						ctx.Router:Close("Studio")
 					end,
 				}),
+				-- The name of a rare one: it lands, its stars come one after the other, it goes.
+				function()
+					local row = grand()
+					if not row then
+						return nil
+					end
+					local stars = {}
+					for i = 1, row.tier do
+						local star = UI.Icon("star", { Size = 26, LayoutOrder = i })
+						local grow = Motion.spring(0, 5, 0.4, function(s)
+							star.Size = UDim2.fromOffset(26 * s, 26 * s)
+						end)
+						Motion.after(0.18 + i * 0.12, function()
+							grow:To(1)
+							Stage.Sound:Note(i, { volume = 0.5 })
+						end)
+						stars[i] = star
+					end
+					local banner, sticker = UI.Sticker({
+						Name = "Moment",
+						Kind = "dark",
+						Shape = "card",
+						AnchorPoint = Vector2.new(0.5, 1),
+						Position = function()
+							return UDim2.new(0, left() / 2, 1, -70)
+						end,
+						Size = function()
+							return UDim2.fromOffset(math.min(236, left() - 12), 68)
+						end,
+						ZIndex = 8,
+						Children = {
+							UI.Text({
+								Text = row.name,
+								Style = "head",
+								On = "dark",
+								Position = UDim2.fromOffset(8, 4),
+								Size = UDim2.new(1, -16, 0, 30),
+								Wrap = false,
+							}),
+							UI.Row({
+								Name = "Stars",
+								Gap = 2,
+								Position = UDim2.fromOffset(0, 35),
+								Size = UDim2.new(1, 0, 0, 28),
+								Children = stars,
+							}),
+						},
+					})
+					local spring = Motion.spring(0.2, 5, 0.34, function(s)
+						sticker.swell(s, (1 - s) * 14)
+					end)
+					spring:To(1)
+					return banner
+				end,
 				function()
 					local text = said()
 					if not text then
@@ -1223,6 +1595,47 @@ return {
 					end)
 					spring:To(1)
 					return bubble
+				end,
+				-- Sixteen seconds of show, and pictures.
+				UI.Round({
+					Name = "Show",
+					Icon = "music",
+					Size = 44,
+					Kind = "main",
+					Position = UDim2.fromOffset(8, 60),
+					ZIndex = 6,
+					Do = function()
+						mode("film")
+					end,
+				}),
+				UI.Round({
+					Name = "Shoot",
+					Icon = "camera",
+					Size = 44,
+					Kind = "soft",
+					Position = UDim2.fromOffset(8, 110),
+					ZIndex = 6,
+					Do = function()
+						mode("photo")
+					end,
+				}),
+			}
+			return {
+				Make("Frame", {
+					Name = "Desk",
+					BackgroundTransparency = 1,
+					Size = UDim2.fromScale(1, 1),
+					Visible = function()
+						return not staged()
+					end,
+					Children = desk,
+				}),
+				function()
+					return staged()
+							and Shoot.view(UI, ctx, room, peek(state.Look), mode, function()
+								mode(nil)
+							end)
+						or nil
 				end,
 			}
 		end

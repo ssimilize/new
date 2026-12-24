@@ -15,6 +15,14 @@ local SCENES = {
 		"On the stage: filmed from close, a heart flies to her, her awakening, somebody else up there",
 	},
 	{ "gulp", "Gulp, the wardrobe" },
+	{ "try", "Trying on is a scene of its own: she looks at what is new, turns, is glad of it" },
+	{ "motion", "How she stands, walks, runs and flies: every way tried out at once" },
+	{ "film", "Her film: she dances, the camera goes round, one keeps the picture one likes" },
+	{ "photo", "The photo studio: light, lens, frame, stickers, a pose at the shutter" },
+	{ "friends", "A picture together: friends step into it" },
+	{ "fabric", "Seventeen fabrics over colours of one's own" },
+	{ "hand", "Things for her hand: she looks at it, holds it up, uses it when a finger asks" },
+	{ "friend", "Companions: somebody small beside her shoulder, glad when she is" },
 }
 
 local function newest(folder: string): number

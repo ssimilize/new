@@ -14,7 +14,20 @@ local function gloss(x: number, y: number, x2: number, y2: number, r: number)
 	return { "cap", x, y, x2, y2, r, c = 2, line = false, flat = true }
 end
 
+-- A star of four long points.
+local function spark(r: number, x: number, y: number): { number }
+	local out = {}
+	for i = 0, 7 do
+		local far, way = if i % 2 == 0 then r else r * 0.34, math.rad(i * 45 - 90)
+		table.insert(out, x + far * math.cos(way))
+		table.insert(out, y + far * math.sin(way))
+	end
+	return out
+end
+
 return {
+	-- something new
+	sparkle = { "gold", { { "poly", spark(40, -7, 5), 4 }, { "poly", spark(18, 28, -26), 3, c = 2 } } },
 	-- a tuft like a flame
 	hair = {
 		"orange",
@@ -74,6 +87,17 @@ return {
 			},
 			pale("arc", 0, -40, 14, 0, 180, 5),
 			pale("poly", { 0, -12, 5, -1, 16, 0, 8, 8, 10, 20, 0, 14, -10, 20, -8, 8, -16, 0, -5, -1 }, 2),
+		},
+	},
+	-- a cloth, folded once, with stripes
+	fabric = {
+		"coral",
+		{
+			{ "poly", { -40, -22, 24, -38, 42, 14, -22, 32 }, 6 },
+			pale("poly", { -29, -24, -17, -27, 1, 25, -11, 28 }, 2),
+			pale("poly", { 1, -32, 13, -35, 31, 17, 19, 20 }, 2),
+			{ "poly", { -40, -22, -22, 32, -30, 44, -46, -8 }, 5 },
+			ink("line", { -40, -22, -22, 32 }, 3),
 		},
 	},
 	trousers = {
@@ -191,6 +215,17 @@ return {
 		{
 			{ "arc", 0, -26, 11, 180, 90, 4 },
 			{ "line", { 0, -12, -42, 22, 42, 22, 0, -12 }, 5 },
+		},
+	},
+	friend = {
+		"clay",
+		{
+			{ "disc", 0, 6, 36 },
+			{ "poly", { -34, -8, -30, -44, -8, -26 }, 4 },
+			{ "poly", { 34, -8, 30, -44, 8, -26 }, 4 },
+			ink("disc", -13, 0, 6),
+			ink("disc", 13, 0, 6),
+			ink("cap", 0, 16, 0, 14, 5),
 		},
 	},
 	dice = {

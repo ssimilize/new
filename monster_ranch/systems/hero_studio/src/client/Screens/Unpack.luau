@@ -1,6 +1,7 @@
 --[[
 	Unpack: four seconds for a parcel. It drops onto the stage, jumps three times, Gulp cannot wait and swallows it whole, and what
 	comes out again sits on her. Then its name, how far its set is, and one question: keep it on?
+	A piece of four or five stars has its moment first: dark, a cone of light (Room:Moment).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +17,7 @@ local Room = require(script.Parent.Parent.Room)
 
 local PLACE = CFrame.new(4.2, 1.5, 5.6) -- beside her, on the stage
 local LAND, JUMPS, GONE, BACK, CARD = 0.45, 1.9, 2.25, 2.65, 3.2 -- seconds
+local RARE, STAYS = 4, 1.5 -- stars; seconds her moment takes before the card comes
 
 return {
 	Build = function(ctx)
@@ -132,15 +134,21 @@ return {
 						room:Spit()
 						room:Dress(new)
 						local view = Slots.ById[row.slot].view
-						room:View(if view == "back" then "behind" else view)
-						room:Pose("star", "joy", 1.6)
+						view = if view == "back" then "behind" else view
+						-- In her moment all of her is seen; then one looks at the piece.
+						room:View(if row.tier >= RARE then "both" else view)
 						if Slots.ById[row.slot].kind == "fx" then
 							room:Effect(row.path)
 						end
-						Stage.Sound:Play("star")
 						Stage.Buzz("heavy")
+						if row.tier >= RARE then
+							room:Moment(row)
+							return
+						end
+						room:Pose("star", "joy", 1.6)
+						Stage.Sound:Play("star")
 						Stage.Fx:Burst(
-							if row.tier >= 5 then "legendary" elseif row.tier >= 3 then "rare" else "stars",
+							if row.tier >= 3 then "rare" else "stars",
 							room.Hero:Middle().Position,
 							{ size = 1 }
 						)
@@ -161,9 +169,15 @@ return {
 						end
 						thing:PivotTo(room.Home * PLACE * at)
 					end
-					if once("card", CARD, function()
-						shown(row)
-					end) then
+					if
+						once("card", CARD + (if row and row.tier >= RARE then STAYS else 0), function()
+							if row.tier >= RARE then
+								local view = Slots.ById[row.slot].view
+								room:View(if view == "back" then "behind" else view)
+							end
+							shown(row)
+						end)
+					then
 						return false
 					end
 					return true
@@ -212,6 +226,21 @@ return {
 						Size = UDim2.fromOffset(236, if set then 246 else 184),
 						ZIndex = 5,
 						Children = {
+							-- Its stars stand on the upper edge of the card.
+							UI.Row({
+								Name = "Stars",
+								Gap = 2,
+								Position = UDim2.fromOffset(0, -18),
+								Size = UDim2.new(1, 0, 0, 28),
+								ZIndex = 6,
+								Children = (function()
+									local list = {}
+									for i = 1, row.tier do
+										list[i] = UI.Icon("star", { Size = 28, LayoutOrder = i })
+									end
+									return list
+								end)(),
+							}),
 							UI.Text({
 								Text = row.name,
 								Style = "title",

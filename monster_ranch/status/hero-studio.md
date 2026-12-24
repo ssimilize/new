@@ -23,3 +23,9 @@ Newest last. A session that takes this lane over reads the tail first.
 - 2026-12-23T18:10:57Z All pictures drawn again with the hands of 267c5ba0, from a copy of the committed state. A parcel and the stage wait until the hero is
   made (757a9353): heroes are made in slices now, and she was missing for seconds. Open: with lane hero's uncommitted light change
   (Fill.lit, Live) the small portraits go white; they know. When it is committed, look at studio_hair and draw again.
+- 2026-12-24T05:57:13Z Trying on is play: what one taps flies to her, the old piece into Gulp; rare pieces have a moment; she can be tickled and turned dizzy;
+  a pot for all or for one piece; seventeen fabrics on a line beside the scarves and as cushions in the paint. The show (`client/Film`, 16 s to the beat) and the photo
+  studio (`client/Shoot`: poses, dances, faces, skies of the worlds reached, four frames). On a postcard with her pets she poses with them (systems/postcards).
+  Codes may be 140 letters long now (8 pieces with colours and fabrics of their own); old codes read as before.
+  New kinds: things for her hand and companions; a finger on them and she plays with them, on the ranch from the strip as well.
+  Specs new: client_play, client_moves. Scenes new: try, motion, film, photo, friends, fabric, hand, friend. Open: seen in Studio, the shutter on a real phone.

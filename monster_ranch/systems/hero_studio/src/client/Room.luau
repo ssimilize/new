@@ -8,9 +8,17 @@
 		room:View(name)                        head face eyes chest legs feet back whole: the camera flies there
 		room:Share(x)                          where on the screen she stands, 0..1 from the left
 		room:Turn(pixels)  room:Free()         a finger turns her; let go, she spins out
-		room:Pose(name?, face?, seconds?)      then back to standing
+		room:Pose(name?, face?, seconds?)      then back to standing; a scene (Wear.Poses.ACTS) takes as long as it takes
+		room:Try(row)                          she has it on now and looks at it: another scene for every place on her
+		room:Way(row)                          shows a way to stand, go, fly or dance
+		room:Moment(row)                       a rare one: the light goes, a beam falls on her, and everybody holds their breath
+		room:Poke(point) -> what?              a finger on the screen: "friend" (it whirls) "hand" (what she holds: she uses it) "head" "belly" "feet" of
+		                                       her, "gulp", or nil for nothing
+		room:Aim(place) -> Vector2             where a place of the room is on the screen; "her" and "mouth" are known
 		room:Bite()  room:Spit()  room:Love()  what Gulp does: snaps, throws out, is charmed
 		room:Effect(path?)                     shows one effect, whatever she wears
+		room:Direct(director?)                 a Film or a Shoot says where she stands and what the camera sees; nil: the room again.
+		                                       director:Step(dt), then .place .floor .eye (in the space of the stage) and .lens
 		room.Home                              the middle of the stage; Gulp looks along +z
 		room.Hero  room.Head                   the hero; a point over Gulp for words
 		room:Destroy()
@@ -22,6 +30,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage.Systems.HeroStudio
 local Live = require(ReplicatedStorage.Packages.Live)
 local Rows = require(shared.Rows)
+
+local Wear = require(ReplicatedStorage.Packages.Wear)
 
 local Gulp = require(script.Parent.Gulp)
 local Portrait = require(script.Parent.Portrait)
@@ -52,7 +62,7 @@ local FRONT = CFrame.Angles(0, math.pi, 0) -- a hero looks along -z
 local Room = {}
 Room.__index = Room
 
-local exp, rad = math.exp, math.rad
+local exp, rad, sin = math.exp, math.rad, math.sin
 
 function Room.new(ctx: any, dress: any): any
 	local Hero = require(ctx.Player.PlayerScripts.Core.Hero)
@@ -72,6 +82,7 @@ function Room.new(ctx: any, dress: any): any
 		effects = {},
 	}, Room)
 	self.gulp = Gulp.new(ctx, HOME, folder)
+	self.alone, self.down = false, 0
 	-- A soft lamp from the front left, so that no face lies in the shade whatever the sky does.
 	local lamp = Instance.new("Attachment")
 	lamp.Name = "StudioLamp"
@@ -106,6 +117,13 @@ end
 function Room:Dress(dress: any)
 	self.Hero:Look(dress)
 	self:_effects(dress)
+	-- She stands in here as she stands everywhere.
+	if self.idle ~= dress.idle then
+		self.idle = dress.idle
+		if not self.poseEnds and not self.director then
+			self.Hero:Pose(self.idle or "stand")
+		end
+	end
 end
 
 -- A look made ahead in the background; dressed in it later, she changes at once.
@@ -158,13 +176,217 @@ function Room:Effect(path: string?)
 end
 
 function Room:Pose(name: string?, face: string?, seconds: number?)
+	local long = seconds or name and Wear.Poses.seconds(name) or 2
 	self.Hero:Pose(name or self.idle or "stand")
-	self.Hero:Face(face, seconds)
-	self.poseEnds = if name then self.time + (seconds or 2) else nil
+	self.Hero:Face(face, if long == math.huge then nil else long)
+	self.poseEnds = if name then self.time + long else nil
+	self.next = nil
+end
+
+-- What she does with a new piece. What has no line here makes her cheer.
+local TRY = {
+	top = "trytop",
+	neck = "trytop",
+	gloves = "trytop",
+	bottom = "trylegs",
+	shoes = "tryfeet",
+	hat = "tryhead",
+	ears = "tryhead",
+	horns = "tryhead",
+	halo = "tryhead",
+	glasses = "tryhead",
+	mask = "tryhead",
+	hair = "tryhair",
+	wings = "tryback",
+	tail = "tryback",
+	cape = "tryback",
+	pack = "tryback",
+	fabric = "twirl",
+	hand = "tryhand",
+	friend = "tryfriend",
+}
+local LOOKS =
+	{ eyes = "sparkle", pupils = "sparkle", brows = "smug", mouth = "laugh", marks = "wink", makeup = "love" }
+function Room:Try(row: any)
+	local look = LOOKS[row.slot]
+	if look then
+		self:Pose("cheer", look, 1.1)
+	else
+		self:Pose(TRY[row.slot] or "cheer")
+	end
+end
+
+function Room:Way(row: any)
+	if row.slot == "go" then
+		-- First as if she had time, then as if she had none.
+		self:Pose("walk", nil, 2)
+		self.next = { "run", 3.4 }
+	elseif row.slot == "fly" then
+		self:Pose("ready", nil, 0.3)
+		self.next = { "fly", 5 }
+	elseif row.slot == "idle" then
+		self:Pose("stand", nil, 1)
+	elseif row.slot == "dance" then
+		self:Pose(row.id, nil, 16)
+	else
+		self:Pose(row.id, nil, 4)
+	end
+end
+
+-- ─── A rare one ──────────────────────────────────────────────────────────────────────
+
+local NIGHT = { exposure = -0.9, colour = -0.12, vignette = 0.4 }
+function Room:Moment(row: any)
+	self:_dawn()
+	local stage = self.ctx.Stage
+	local much = row.tier >= 5
+	-- A cone of light behind her, wide and pale, with a bright one in it: she stands before it and stays to be seen.
+	local lamp = Instance.new("Part")
+	lamp.Name = "Beam"
+	lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch, lamp.CastShadow =
+		true, false, false, false, false
+	lamp.Transparency, lamp.Size = 1, Vector3.one
+	lamp.CFrame = HOME * STAND * CFrame.new(0, 12, -1.6)
+	local light = Instance.new("SpotLight")
+	light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Bottom, 46, 22, 0
+	light.Color = Color3.fromRGB(255, 236, 196)
+	light.Parent = lamp
+	local top, bottom = Instance.new("Attachment"), Instance.new("Attachment")
+	top.Position, bottom.Position = Vector3.new(0, 1, 0), Vector3.new(0, -12, 0)
+	top.Parent, bottom.Parent = lamp, lamp
+	local cones = {}
+	for i, wide in { 9, 5.4 } do
+		local cone = Instance.new("Beam")
+		cone.Attachment0, cone.Attachment1 = top, bottom
+		cone.Width0, cone.Width1 = wide * 0.3, wide
+		cone.FaceCamera, cone.Segments = true, 1
+		cone.Color = ColorSequence.new(Color3.fromRGB(255, 246, 190), Color3.fromRGB(255, 214, 120))
+		cone.LightEmission, cone.LightInfluence, cone.Brightness = 0.8, 0, 0
+		cone.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.45),
+			NumberSequenceKeypoint.new(0.8, 0.72),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		cone.Parent = lamp
+		cones[i] = cone
+	end
+	lamp.Parent = self.folder
+	self.moment = {
+		time = 0,
+		beam = lamp,
+		cones = cones,
+		lamp = light,
+		light = stage.Light:Push("hero_moment", NIGHT, 0.2),
+		much = much,
+		row = row,
+	}
+	stage.Sound:Play("ready")
+	self:Pose("ready", "surprised", 0.7)
+end
+
+function Room:_dawn()
+	local moment = self.moment
+	if moment then
+		self.moment = nil
+		moment.beam:Destroy()
+		moment.light:Release(0.5)
+	end
+end
+
+function Room:_moment(dt: number)
+	local moment = self.moment
+	if not moment then
+		return
+	end
+	local before = moment.time
+	moment.time += dt
+	local time = moment.time
+	local on = math.clamp(time / 0.25, 0, 1) * math.clamp((2.7 - time) / 0.6, 0, 1)
+	for _, cone in moment.cones do
+		cone.Brightness = on * (0.95 + 0.05 * sin(time * 9))
+	end
+	moment.lamp.Brightness = 3 * on
+	if before < 0.6 and time >= 0.6 then
+		local stage, middle = self.ctx.Stage, self.Hero:Middle().Position
+		stage.Fx:Burst(if moment.much then "legendary" else "rare", middle, { size = 1 })
+		stage.Sound:Play(if moment.much then "legendary" else "rare")
+		stage.Camera:Shake(if moment.much then 0.35 else 0.2)
+		stage.Buzz("heavy")
+		self:Love()
+		self:Pose("victory")
+	elseif time > 2.8 then
+		self:_dawn()
+	end
+end
+
+-- ─── A finger ────────────────────────────────────────────────────────────────────────
+
+function Room:Aim(place: any): Vector2
+	local camera = workspace.CurrentCamera
+	local at = if place == "her"
+		then self.Hero:Middle().Position
+		elseif place == "mouth" then (HOME * CFrame.new(0, 7.4, -1)).Position
+		else place
+	if not camera then
+		return Vector2.zero
+	end
+	local point = camera:WorldToViewportPoint(at)
+	return Vector2.new(point.X, point.Y)
+end
+
+-- What she does when somebody tickles her, one after the other; whoever goes on for long makes her laugh out loud.
+local POKED = {
+	head = { { "stand", "love" }, { "shrug" }, { "stand", "wink" } },
+	belly = { { "giggle" }, { "startled" }, { "giggle" } },
+	feet = { { "tryfeet" }, { "hop", "surprised", 0.5 }, { "startled" } },
+}
+function Room:Poke(point: Vector2): string?
+	local hero = self.Hero
+	local head, feet = self:Aim(hero:Head().Position), self:Aim(hero:Feet().Position)
+	local tall = math.max(20, feet.Y - head.Y)
+	if hero.Friend and (point - self:Aim(hero:Beside())).Magnitude < tall * 0.17 then
+		self:Pose("tryfriend")
+		hero:Feel("love")
+		return "friend"
+	end
+	if hero.Holds then
+		-- Beside her, from her fist up: a finger's breadth to both sides.
+		local fist = hero:At("rightwrist").Position
+		local low, high = self:Aim(fist - Vector3.new(0, 0.4, 0)), self:Aim(fist + Vector3.new(0, 1.7, 0))
+		local way = high - low
+		local share = math.clamp((point - low):Dot(way) / math.max(1, way:Dot(way)), 0, 1)
+		if (point - low - way * share).Magnitude < tall * 0.17 then
+			self:Pose("use")
+			hero:Feel("use")
+			return "hand"
+		end
+	end
+	if math.abs(point.X - head.X) > tall * 0.42 or point.Y > feet.Y + tall * 0.12 then
+		return nil
+	elseif point.Y < head.Y - tall * 0.42 then
+		return if math.abs(point.X - head.X) < tall * 0.6 then "gulp" else nil
+	end
+	local where = if point.Y < head.Y + tall * 0.22
+		then "head"
+		elseif point.Y < feet.Y - tall * 0.3 then "belly"
+		else "feet"
+	self.pokes = if self.time - (self.poked or -9) < 1.4 then (self.pokes or 0) + 1 else 1
+	self.poked = self.time
+	local list = POKED[where]
+	local row = list[(self.pokes - 1) % #list + 1]
+	if self.pokes > 5 then
+		row = { "applaud", "laugh" }
+	end
+	self:Pose(row[1], row[2], row[3] or if row[2] then 1.4 else nil)
+	hero:Feel("pet")
+	return where
 end
 
 function Room:Turn(pixels: number)
 	self.held = true
+	-- Round and round: everybody gets dizzy.
+	self.round = (if self.time - (self.turned or 0) < 0.8 then self.round or 0 else 0) + pixels * 0.011
+	self.turned = self.time
 	self.yaw += pixels * 0.011
 	self.spin = pixels * 0.011 * 60
 end
@@ -199,7 +421,25 @@ function Room:Share(x: number)
 	self.share = x
 end
 
+function Room:Direct(director: any)
+	self.director = director
+	self.Hero.Floor = HOME.Position.Y + STAND.Y
+	self.yaw, self.spin, self.back = 0, 0, false
+end
+
+-- Gulp goes down through its stage and is not in the picture; it comes up again when it is asked to.
+function Room:Alone(on: boolean)
+	if self.alone ~= on then
+		self.alone = on
+		self.ctx.Stage.Sound:Play(if on then "whoosh" else "pop")
+	end
+end
+
 function Room:_film(dt: number): (CFrame, number)
+	local director = self.director
+	if director and director.eye then
+		return HOME * director.eye, director.lens
+	end
 	local eye, view = self.eye, self.view
 	local ease = 1 - exp(-dt * 6.5)
 	for _, key in { "at", "far", "yaw", "up" } do
@@ -234,16 +474,37 @@ function Room:Step(dt: number)
 			self.back = math.abs(way) > 0.01
 		end
 	end
-	if self.poseEnds and self.time > self.poseEnds then
-		self.poseEnds = nil
-		self.Hero:Pose(self.idle or "stand")
+	if self.round and not self.held and math.abs(self.spin) < 5 then
+		if math.abs(self.round) > 14 then
+			self:Pose("dizzy")
+			self.ctx.Stage.Fx:Burst("dizzy", self.Hero:Head().Position + Vector3.new(0, 1, 0), { size = 0.8 })
+			self.ctx.Stage.Sound:Play("wobble")
+		end
+		self.round = nil
+	elseif self.round and not self.held then
+		self.round += self.spin * dt
 	end
+	if self.poseEnds and self.time > self.poseEnds then
+		local coming = self.next
+		self.poseEnds, self.next = nil, nil
+		if coming then
+			self.Hero:Pose(coming[1])
+			self.poseEnds = self.time + coming[2]
+		else
+			self.Hero:Pose(self.idle or "stand")
+		end
+	end
+	self:_moment(dt)
+	self.Hero._mover.Clock = self.ctx.Stage.Beat() * 0.5
+	Portrait.Step(dt, self.ctx.Stage.Beat() * 0.5)
 	if self.shown and self.time > self.shownEnds then
 		self.shown:Stop()
 		self.shown = nil
 	end
 	-- It looks at her, now and then at whoever sits in front of the screen.
 	local eye = workspace.CurrentCamera
+	self.down += ((if self.alone then 1 else 0) - self.down) * (1 - exp(-dt * 7))
+	self.gulp.Home = HOME * CFrame.new(0, -18 * self.down, 0)
 	self.gulp:Step(
 		dt,
 		if (self.time % 7) < 4.4 or not eye
@@ -251,9 +512,16 @@ function Room:Step(dt: number)
 			else eye.CFrame.Position
 	)
 	local hero = self.Hero
-	hero:Place(if self.gulp.Late then AWAY else HOME * STAND * FRONT * CFrame.Angles(0, self.yaw, 0))
+	local director = self.director
+	if director then
+		director:Step(dt)
+		hero.Floor = HOME.Position.Y + director.floor
+		hero:Place(HOME * director.place)
+	else
+		hero:Place(if self.gulp.Late then AWAY else HOME * STAND * FRONT * CFrame.Angles(0, self.yaw, 0))
+	end
 	local camera = workspace.CurrentCamera
-	if camera and math.cos(self.yaw) > 0.2 then
+	if camera and (if director then not director.back else math.cos(self.yaw) > 0.2) then
 		hero:LookAt(camera.CFrame.Position)
 	else
 		hero:LookAt(nil)
@@ -283,6 +551,7 @@ function Room:_calm()
 end
 
 function Room:Destroy()
+	self:_dawn()
 	self.camera:Release(0)
 	self.Hero:Destroy()
 	self.gulp:Destroy()
@@ -303,6 +572,8 @@ function Room.open(ctx: any, dress: any): any
 	ctx.Cue:Publish("Open", true)
 	local room = Room.new(ctx, dress)
 	own.Room = room
+	room.idle = dress.idle
+	room:Pose()
 	own.Step = function(dt: number)
 		room:Step(dt)
 	end

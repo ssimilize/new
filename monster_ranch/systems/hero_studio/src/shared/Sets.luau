@@ -55,7 +55,7 @@ local Sets = {
 			"shrine",
 			0xE02F4B,
 			"embers",
-			"A shrine fox with a fan of five tails"
+			"A shrine fox with a fan of seven tails"
 		),
 		set(
 			"dragonlord",

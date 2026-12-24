@@ -49,6 +49,33 @@ return function(t)
 			expect(h:Reject(p, "HeroStudio.Wear", { outfit = 7 })).toContain("Nothing hangs")
 		end)
 
+		it("what she shows, everybody sees: only what is hers, but a dance may be joined", function()
+			local h, p, studio = start()
+			local q = h:Join()
+			studio:Give(p, "hand/hammer", "test")
+			studio:Give(p, "dance/starshuffle", "test")
+			h:Advance(2)
+			h:Call(p, "HeroStudio.Move", { path = "hand/hammer" })
+			h:Advance(1)
+			expect(h:LastEvent(q, "HeroStudio.Moved").payload).toEqual({
+				user = p.UserId,
+				path = "hand/hammer",
+			})
+			expect(h:Reject(q, "HeroStudio.Move", { path = "hand/hammer" })).toContain("Nobody knows")
+			h:Advance(1)
+			expect(h:Reject(p, "HeroStudio.Move", { path = "wings/starfeather" })).toContain("Nobody knows")
+			h:Advance(1)
+			h:Reject(p, "HeroStudio.Move", { path = 7 })
+			h:Reject(q, "HeroStudio.Move", { path = "dance/starshuffle" })
+			h:Advance(1)
+			h:Call(p, "HeroStudio.Move", { path = "dance/starshuffle" })
+			h:Advance(1)
+			h:Call(q, "HeroStudio.Move", { path = "dance/starshuffle" })
+			h:Call(p, "HeroStudio.Move", { path = "none" })
+			h:Advance(1)
+			expect(h:LastEvent(q, "HeroStudio.Moved").payload.path).toBe("none")
+		end)
+
 		it(
 			"the laziest cheats: wings that are not hers, codes that are none, pieces for no hearts",
 			function()
@@ -76,6 +103,33 @@ return function(t)
 				h:Reject(p, "HeroStudio.Wish", { path = "wings/nobody" })
 				expect(h:Reject(p, "HeroStudio.Unpack")).toContain("no parcel")
 				expect(next(save.owned)).toBe(nil)
+			end
+		)
+
+		it(
+			"she shows a move to everybody: hers, the dance somebody dances already, and nothing else",
+			function()
+				local h, p, studio = start()
+				local other = h:Join()
+				h:System("Pets"):Welcome(other, "staticat")
+				studio:Give(p, "dance/robot", "test")
+				h:Advance(2)
+				expect(h:Reject(other, "HeroStudio.Move", { path = "dance/robot" })).toContain("Nobody knows")
+				h:Advance(2)
+				expect(h:Call(p, "HeroStudio.Move", { path = "dance/robot" }).path).toBe("dance/robot")
+				local heard = h:LastEvent(other, "HeroStudio.Moved")
+				expect(heard.payload).toEqual({ user = p.UserId, path = "dance/robot" })
+				h:Advance(2)
+				-- One dances: others may join without having it.
+				expect(h:Call(other, "HeroStudio.Move", { path = "dance/robot" }).path).toBe("dance/robot")
+				h:Advance(2)
+				h:Call(p, "HeroStudio.Move", { path = "none" })
+				h:Call(other, "HeroStudio.Move", { path = "none" })
+				h:Advance(2)
+				expect(h:Reject(other, "HeroStudio.Move", { path = "dance/robot" })).toContain("Nobody knows")
+				expect(h:Reject(p, "HeroStudio.Move", { path = "wings/starfeather" })).toContain(
+					"Nobody knows"
+				)
 			end
 		)
 
