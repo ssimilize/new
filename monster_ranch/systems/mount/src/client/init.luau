@@ -54,6 +54,7 @@ local Lines = require(ReplicatedStorage.Content.Lines)
 local Stuffs = require(ReplicatedStorage.Content.Stuffs)
 local Config = require(ReplicatedStorage.Systems.Mount.Config)
 local Seats = require(ReplicatedStorage.Systems.Mount.Seats) :: any
+local Asides = require(ReplicatedStorage.Systems.Mount.Asides) :: any
 local Frames = require(ReplicatedStorage.Systems.Mount.Frames)
 local Motion = require(ReplicatedStorage.Systems.Mount.Motion)
 local Solids = require(ReplicatedStorage.Systems.Mount.Solids)
@@ -1713,6 +1714,7 @@ function Mount.Start()
 				air = me.air,
 				head = if size >= 2 and not me.foot then headOf(front or body) else nil,
 				seats = Seats[(front or body or {}).line],
+				aside = (Asides[(front or body or {}).line] or {})[size - 1],
 				critter = (front or body or {}).critter,
 				aim = if elsewhere then elsewhere.aim else nil,
 			}

@@ -47,8 +47,8 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
 - **On a house and on a hill he is on her head.** Behind a tail, wings or drums nobody sees him. While she runs the eye is right behind him: he is in the
   middle, a sixth of the picture high, only tips of her in the lower edge. Every monster has a seat of its own, searched with rays against her measured
   parts; the eye is never in one of them. `false` in Seats: a shell or a high back hides him from everywhere near, she is seen from far out (scarabit,
-  eclipsette, pebblet, ...). When she stands for a moment the eye goes out until one sees all of her, and 50 degrees round
-  to her side: from right behind, the castle on Big Mama's tail stands before both of them. A finger that has turned the picture is never overruled.
+  eclipsette, pebblet, ...). When she stands for a moment the eye goes out until one sees all of her, and as far round
+  to her side as this monster needs (`Asides.luau`, written by `python labs/body/cover.py`): from right behind, the castle on Big Mama's tail stands before both of them. A finger that has turned the picture is never overruled.
 - **The eye of the ride is always there,** in the lowest place. Whoever has her films over it; when he has let go and she is not given back yet, one sees
   the land where she stands.
 - **On her own feet** (`design/wild/HERO.md` 7) one is off and on with one tap, never asked for it, and never lost. She keeps no more than 26 studs a

@@ -133,7 +133,6 @@ return {
 	SWAY = 0.35, -- the same sideways: she looks around, the picture follows her slowly
 	NEAR_LAG = 0.05, -- seconds the eye is behind there: he is close, more would throw him about in the picture
 	REST = 1.5, -- seconds of standing still until then
-	ASIDE = 0.87, -- radians the eye goes round to her side then, or the tail of a house stands before him
 	LIFTS = { 0, 14, 28, 42 }, -- degrees the eye may rise to look over what is in its way
 	SEE = 0.15, -- seconds until a thing in the way is seen through
 	GLASS = 0.82, -- and how much

@@ -7,7 +7,7 @@
 		local eye = Eye.new(ctx, height(x, z) -> studs, look() -> look of shared/Sight, see({ [thing] = true }))
 		eye:Follow(who)       who() -> { at = feet (Vector3), yaw, size, tall, speed (share of the full one), moving,
 		                      head = where her head is from her feet (Vector3, front -z) | nil,
-		                      seats = her row of shared/Seats | nil, aim = studs higher | nil, critter = the body } | nil
+		                      aside = degrees of shared/Asides, seats = her row of shared/Seats | nil, aim = studs higher | nil, critter = the body } | nil
 		eye:Look(yaw, pitch)  turns it (radians); eye:Behind() at once behind her
 		eye:Take(on)          somebody else has her, and films over this one (Mount:Take)
 		eye.yaw, eye.pitch, eye.free (somebody looks around right now)
@@ -234,9 +234,10 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	-- and a little round to her side: from right behind the tail of a house or a hill hides her and him. Not when a finger has
 	-- turned the picture since she stands, or somebody looks at her from the front.
 	local rests = self.still - Config.REST
-	if rests > 0 and self.idle > self.still and who.size >= 2 and who.head and off < Config.ASIDE then
+	local aside = rad(who.aside or 0)
+	if rests > 0 and self.idle > self.still and who.size >= 2 and who.head and off < aside then
 		local side = if wrap(self.yaw - who.yaw) < -0.05 then -1 else 1
-		local way = wrap(who.yaw + side * Config.ASIDE - self.yaw)
+		local way = wrap(who.yaw + side * aside - self.yaw)
 		self.yaw = wrap(self.yaw + way * (1 - exp(-dt * min(rests, 1.2))))
 	end
 
