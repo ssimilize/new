@@ -131,11 +131,13 @@ if #ids == 0 then
 	end
 end
 for _, id in ids do
-	local before = #files
+	local before, given = #files, (string.gsub(id, "\\", "/"))
 	-- systems/flight/tests/judge.spec.luau, flight/tests/judge and flight/judge are the same file.
 	id = string.gsub(string.gsub(id, "%.spec%.luau$", ""), "/tests/", "/")
 	id = string.gsub(string.gsub(id, "^systems/", ""), "/$", "")
-	if id == "core" then
+	if fs.isFile(given) then -- its whole path: exactly this one
+		table.insert(files, given)
+	elseif id == "core" then
 		findSpecs("packages", files)
 		findSpecs("core", files)
 	elseif fs.isDir("systems/" .. id) then
