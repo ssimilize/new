@@ -26,6 +26,9 @@ return {
 		["Lantern Sleeves"] = "Mangas de farol",
 		["Purring Hoodie"] = "Sudadera ronroneante",
 		["Soundcheck Jacket"] = "Chaqueta de prueba de sonido",
+		["Moonspot Coat"] = "Abrigo lunar",
+		["Lantern Trail"] = "Senda del farol",
+		["Soft Wanderers"] = "Botas andariegas",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -52,5 +55,8 @@ return {
 		["Lantern Sleeves"] = "Mangas de lanterna",
 		["Purring Hoodie"] = "Moletom ronronante",
 		["Soundcheck Jacket"] = "Jaqueta de passagem de som",
+		["Moonspot Coat"] = "Casaco lunar",
+		["Lantern Trail"] = "Trilha da lanterna",
+		["Soft Wanderers"] = "Botas andarilhas",
 	},
 }

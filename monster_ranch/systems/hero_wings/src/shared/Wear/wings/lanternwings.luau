@@ -5,30 +5,78 @@
 	In the flight they clap, the hind pair a moment after the fore pair; in a dive all four lie back like one arrow.
 ]]
 local Panel = require(script.Parent.Parent.Parent.Build.Panel)
+local Tint = require(script.Parent.Parent.Parent.Build.Tint)
 
 local V = Vector3.new
 local sqrt, abs = math.sqrt, math.abs
 
+-- Read off the sheet: from behind their outline, from the side how far they lean back (studs of the finished hero, GROW with it).
 local WINGS = {
 	{
 		name = "fore",
-		root = V(0.26, 2.9, 0.84),
-		way = V(2.2, 0.7, 1.4),
-		top = { { 0, 0.01 }, { 0.62, 0.44 }, { 1.32, 0.62 }, { 2.06, 0.5 }, { 2.52, 0.24 } },
-		bottom = { { 0, -0.01 }, { 0.6, -0.42 }, { 1.32, -0.68 }, { 2.04, -0.56 }, { 2.52, 0.24 } },
-		eye = { 1.86, 0.02, 0.28, 0.14 },
-		ribs = { 21, 9.5, -1.5, -12, -23 },
+		root = V(0.28, 3, 0.62),
+		way = V(0.84, 0.277, 0.466),
+		up = V(0, 1, 0.53),
+		top = {
+			{ 0, 0.015 },
+			{ 0.32, 0.12 },
+			{ 0.68, 0.262 },
+			{ 1.08, 0.413 },
+			{ 1.49, 0.515 },
+			{ 1.9, 0.53 },
+			{ 2.24, 0.475 },
+			{ 2.5, 0.365 },
+			{ 2.66, 0.225 },
+			{ 2.708, 0.06 },
+		},
+		bottom = {
+			{ 0, -0.015 },
+			{ 0.32, -0.22 },
+			{ 0.68, -0.43 },
+			{ 1.08, -0.6 },
+			{ 1.49, -0.64 },
+			{ 1.9, -0.55 },
+			{ 2.22, -0.4 },
+			{ 2.46, -0.22 },
+			{ 2.62, -0.06 },
+			{ 2.708, 0.06 },
+		},
+		eye = { 1.95, 0, 0.285, 0.13 },
+		ribs = { 14, 6, -2, -10, -18, -26 },
 		move = { phase = 0, tilt = 56, spread = 12, up = 5, clap = 34, beat = 15, fold = 20, seed = 0 },
 	},
 	{
 		name = "hind",
-		root = V(0.26, 2.62, 0.82),
-		way = V(1.8, -0.6, 1.14),
-		top = { { 0, 0.01 }, { 0.5, 0.33 }, { 1.1, 0.46 }, { 1.72, 0.32 }, { 2.05, 0.02 } },
-		bottom = { { 0, -0.01 }, { 0.5, -0.32 }, { 1.12, -0.47 }, { 1.72, -0.34 }, { 2.05, 0.02 } },
-		eye = { 1.5, 0, 0.215, 0.1 },
-		ribs = { 18, 6, -6, -18 },
-		move = { phase = 0.5, tilt = 50, spread = 12, up = -6, clap = 28, beat = 12, fold = -14, seed = 1 },
+		root = V(0.28, 2.68, 0.6),
+		way = V(0.842, -0.325, 0.431),
+		up = V(0, 1, 0.1),
+		top = {
+			{ 0, 0.015 },
+			{ 0.26, 0.125 },
+			{ 0.54, 0.208 },
+			{ 0.87, 0.285 },
+			{ 1.19, 0.332 },
+			{ 1.52, 0.33 },
+			{ 1.78, 0.28 },
+			{ 1.98, 0.195 },
+			{ 2.12, 0.08 },
+			{ 2.165, -0.04 },
+		},
+		bottom = {
+			{ 0, -0.015 },
+			{ 0.26, -0.09 },
+			{ 0.54, -0.18 },
+			{ 0.87, -0.3 },
+			{ 1.19, -0.387 },
+			{ 1.52, -0.4 },
+			{ 1.78, -0.35 },
+			{ 1.98, -0.262 },
+			{ 2.12, -0.15 },
+			{ 2.165, -0.04 },
+		},
+		eye = { 1.63, 0, 0.215, 0.095 },
+		ribs = { 11, 3, -5, -13 },
+		move = { phase = 0.5, tilt = 50, spread = 12, up = 8, clap = 28, beat = 12, fold = -14, seed = 1 },
 	},
 }
 
@@ -41,7 +89,7 @@ return {
 	channels = { "accent", "metal", "glow", "second" },
 	make = function(w)
 		local c, mix, soft = w.colours, w.Shape.Colour.mix, w.Bind.soft
-		local rib = mix(c.accent, c.metal, 0.42)
+		local rib = mix(mix(c.accent, c.metal, 0.1), 0xE08A3C, 0.42)
 		for _, one in WINGS do
 			local eye = one.eye
 			local slopes = {}
@@ -52,21 +100,18 @@ return {
 				name = one.name,
 				root = one.root,
 				way = one.way,
+				up = one.up,
 				top = one.top,
 				bottom = one.bottom,
 				bow = 0.1,
 				thick = 0.05,
-				cells = { 10, 4 },
+				cells = { 12, 4 },
 				-- The candle stands near the root: there the paper is brightest, at the frame it is warm.
 				colour = function(a, b)
 					local far = sqrt((a - 0.8) ^ 2 + (b * 1.4) ^ 2)
-					return mix(
-						mix(c.accent, 0xFFFFFF, 0.35),
-						mix(c.accent, c.glow, 0.45),
-						soft(0.3, 1.7, far)
-					)
+					return mix(mix(c.accent, 0xFFFFFF, 0.35), mix(c.accent, c.glow, 0.3), soft(0.3, 1.7, far))
 				end,
-				paint = function(shape, flat)
+				paint = function(shape, flat, rim)
 					w.Cut.split(shape, function(x, y, z)
 						local a, b = flat(x, y, z)
 						local best = 9
@@ -78,13 +123,30 @@ return {
 					w.Cut.split(shape, function(x, y, z)
 						local a, b = flat(x, y, z)
 						return eye[3] - sqrt((a - eye[1]) ^ 2 + (b - eye[2]) ^ 2)
-					end, c.metal)
+					end, Tint.seen(c.metal, c.accent, 0.3))
 					w.Cut.split(shape, function(x, y, z)
 						local a, b = flat(x, y, z)
 						return eye[4] - sqrt((a - eye[1]) ^ 2 + (b - eye[2]) ^ 2)
 					end, mix(c.accent, c.second, 0.5))
+					-- The line where the frame lies on the paper: painted, so that it holds from every side.
+					if not w.far then
+						w.Cut.split(shape, function(x, y, z)
+							local a, b = flat(x, y, z)
+							return 0.1 - rim(a, b)
+						end, w.ink)
+					end
 				end,
-				frame = { wide = 0.062, deep = 0.07, colour = c.metal, finish = "satin" },
+				-- Lit from inside: no shade lies on the paper, from behind it is as bright as in front.
+				tones = false,
+				frame = {
+					wide = 0.07,
+					deep = 0.06,
+					sides = 6,
+					rings = 58,
+					colour = mix(c.metal, 0x8A4A36, 0.25),
+					finish = "matt",
+					line = 0.034,
+				},
 				move = Panel.fly(w, one.move),
 			})
 		end

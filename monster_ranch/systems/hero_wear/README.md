@@ -102,6 +102,9 @@ where there is armour or fur, which nobody has tried this way yet.
 | purrhoodie | top | streamcat | 3 | 2676 + 2508 | measured on the grid; the sleeping face is painted |
 | replayshorts | bottom | streamcat | 1 | 908 + 988 | from measures |
 | cloudclickers | shoes | streamcat | 2 | 1596 + 1716 | from measures |
+| mothcoat | top | lanternmoth | 4 | 2518 + 2092 | measured on the grid; one open coat from neck to hem |
+| lanternbelt | bottom | lanternmoth | 3 | 2232 + 2038 | measured on the grid; the lantern swings on its own bone |
+| softwander | shoes | lanternmoth | 2 | 1348 + 1268 | measured on the grid |
 
 Beside their drawings: `preview/surge.jpg`, `preview/paperwind.jpg`; flying: `preview/surge_flight.jpg`,
 `preview/paperwind_flight.jpg`. Known and left: when she crouches or kneels, the hem of a tunic and the leg below it cut into

@@ -10,13 +10,15 @@ local Tint = require(Build.Tint)
 
 local V = Vector3.new
 
--- Its grip is at her left hip, the point looks out behind her right one.
+-- One plain bent stick, highest behind her back; both ends sink and stand off, clear of the wide coat.
 local PATH = {
-	V(1.42, 1.24, 1.16),
-	V(0.86, 1.5, 0.98),
-	V(0.1, 1.68, 0.8),
-	V(-0.72, 1.66, 0.7),
-	V(-1.36, 1.52, 0.56),
+	V(1.36, 1.44, 1.16),
+	V(1.0, 1.6, 0.97),
+	V(0.5, 1.74, 0.79),
+	V(0, 1.785, 0.74),
+	V(-0.5, 1.76, 0.78),
+	V(-1.0, 1.65, 0.93),
+	V(-1.36, 1.53, 1.08),
 }
 
 return {
@@ -29,7 +31,7 @@ return {
 	make = function(w)
 		local c, Move, mix = w.colours, w.Move, w.Shape.Colour.mix
 		Tint.paint(w)
-		local wood = mix(c.metal, 0xD98A5A, 0.3)
+		local wood = mix(c.metal, 0xD98A5A, 0.46)
 		local chain = w:Chain({
 			name = "sword",
 			kind = "own",
@@ -47,77 +49,59 @@ return {
 		w:Put(
 			Sweep.make({
 				path = PATH,
-				wide = { 0.1, 0.105, 0.115, 0.11, 0.105 },
-				deep = { 0.075, 0.08, 0.085, 0.08, 0.075 },
-				square = 2.6,
+				wide = { 0.092, 0.095, 0.095, 0.092 },
+				deep = { 0.085, 0.088, 0.085 },
+				square = 2.3,
 				out = V(0, 0, 1),
 				sides = if w.far then 5 else 10,
-				rings = if w.far then 5 else 14,
+				rings = if w.far then 6 else 20,
 				ends = { 0.45, 0.45 },
 				colour = wood,
 			}),
 			{
 				name = "blade",
-				finish = "satin",
+				finish = "matt",
 				bind = own,
 				far = true,
+				thin = if w.far then false else nil,
+				line = 0.034,
 				after = function(shape)
+					if w.far then
+						return
+					end
 					local along = Near.line(PATH, 8, Vector3.zAxis)
-					-- The grain, long soft strokes.
+					-- The grain: two long soft strokes.
 					w.Cut.split(shape, function(x, y, z)
 						local _, t, across = along(x, y, z)
-						return 0.011 - math.abs(across - 0.03 * math.sin(t * 19) - 0.02)
-					end, mix(wood, c.metal, 0.75))
-					-- The grip: cloth wound round it crosswise, and a ring of dark wood before the blade.
-					w.Cut.split(shape, function(x, y, z)
-						local _, t = along(x, y, z)
-						return (t - 0.72) * 2.9
-					end, c.second)
-					w.Cut.split(shape, function(x, y, z)
-						local _, t, across = along(x, y, z)
-						local s = t * 24
-						local cross = math.min(
-							math.abs((s + across * 4) % 1 - 0.5),
-							math.abs((s - across * 4) % 1 - 0.5)
-						)
-						return math.min((t - 0.74) * 2.9, (0.085 - cross) * 0.12)
-					end, mix(c.second, c.metal, 0.7))
-					w.Cut.split(shape, function(x, y, z)
-						local _, t = along(x, y, z)
-						return 0.035 - math.abs(t - 0.715) * 2.9
-					end, c.metal)
+						return 0.007 * math.min(1, 8 * t, 8 * (1 - t))
+							- math.abs(math.abs(across - 0.01) - 0.035 - 0.012 * math.sin(t * 17))
+					end, mix(wood, c.metal, 0.5))
 				end,
 			}
 		)
+		-- Two bindings of cream cord, three turns each.
 		for side = 1, -1, -2 do
-			local at = if side > 0
-				then PATH[2]:Lerp(PATH[3], 0.4) + V(0, 0.03, 0)
-				else PATH[3]:Lerp(PATH[4], 0.55) + V(0, 0.015, 0)
-			local lean = (PATH[4] - PATH[2]).Unit * 0.11 + V(0, 0.012 * side, 0)
-			w:Put(
-				Sweep.make({
-					path = { at - lean, at, at + lean },
-					wide = { 0.135, 0.15, 0.135 },
-					deep = { 0.105, 0.12, 0.105 },
-					square = 2.6,
-					out = V(0, 0, 1),
-					sides = if w.far then 5 else 10,
-					rings = if w.far then 2 else 4,
-					ends = { 0.3, 0.3 },
-					colour = c.second,
-				}),
-				{
-					name = "cord",
-					finish = "matt",
-					bind = own,
-					after = function(shape)
-						-- Three turns of the cord.
-						w.Cut.split(shape, function(x)
-							return 0.009 - math.min(math.abs(x - at.X - 0.04), math.abs(x - at.X + 0.045))
-						end, mix(c.second, c.metal, 0.6))
-					end,
-				}
-			)
+			local at = PATH[if side > 0 then 3 else 5]:Lerp(PATH[if side > 0 then 2 else 6], 0.14)
+			local lean = (PATH[2] - PATH[3]) * V(side, 1, 1)
+			lean = lean.Unit * 0.082
+			local cord = Sweep.make({
+				path = { at - lean, at, at + lean },
+				wide = { 0.12, 0.13, 0.12 },
+				deep = { 0.112, 0.122, 0.112 },
+				square = 2.3,
+				out = V(0, 0, 1),
+				sides = if w.far then 5 else 10,
+				rings = if w.far then 2 else 5,
+				ends = { 0.25, 0.25 },
+				colour = c.second,
+			})
+			if not w.far then
+				w.Cut.split(cord, function(x, y)
+					local s = (x - at.X) * side - 0.2 * (y - at.Y)
+					return 0.0085 - math.min(math.abs(s - 0.032), math.abs(s + 0.034))
+				end, mix(c.second, c.metal, 0.6))
+			end
+			w:Put(cord, { name = "cord", finish = "matt", bind = own, line = 0.03 })
 		end
 	end,
 }
