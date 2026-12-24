@@ -257,6 +257,7 @@ end
 	Of[name] says what becomes of it:
 	  relief   how steep the normal map is            light    how much of the light on it is painted in
 	  hollow   how dark what lies deeper than its surroundings (within `reach` pixels) gets
+	  even     takes the spots out that many dark pixels together make from afar (0 to 1; for quiet light things)
 	  tone     how much of the painter's own tone      dark, pale   the two colours of the overlay
 	  rough, metal   shine                             grain    size of the picture against Tiles.studs
 	  sink     how much darker than the paint the picture is as a whole, so that light on the relief never bleaches it (0)
@@ -413,14 +414,15 @@ function Painters.plush(rest)
 	return { height = height, tone = tone }
 end
 
--- ─── Fluff: long combed locks that lie over each other like shingles ────────────────
+-- ─── Fluff: short wavy locks that lie over each other like shingles, in whirls ─────────
 
 Of.fluff = {
-	relief = 0.75,
-	light = 0.3,
-	hollow = 0.06,
+	relief = 0.6,
+	light = 0.17,
+	hollow = 0.045,
 	reach = 7,
 	tone = 1,
+	even = 0.9,
 	sink = 0.03,
 	glow = 0.6,
 	dark = 0x3A2A62,
@@ -431,19 +433,19 @@ Of.fluff = {
 }
 function Painters.fluff(rest)
 	local random = stream(19)
-	local height, tone, swirl = field(-1), field(-0.12), field()
-	cloud(swirl, 3, 3, 0.7, 14, rest)
-	local across, up = 9, 10
-	for n = 0, across * up * 3 - 1 do
+	local height, tone, swirl = field(1.2), field(-0.05), field()
+	cloud(swirl, 4, 4, 1.5, 14, rest)
+	local across, up = 12, 15
+	for n = 0, across * up * 5 - 1 do
 		local col, row = n % across, n // across % up
 		local x = (col + 0.5 * (row % 2) + random()) * N / across
 		local y = (row + random()) * N / up
 		local at = floor(y) % N * N + floor(x) % N + 1
 		local angle = -math.pi / 2 + swirl[at] + (random() - 0.5) * 0.6
-		local long, wide = 58 + 44 * random(), 11 + 8 * random()
-		local lift, shade = random() * 1.6, (random() - 0.5) * 0.12
+		local long, wide = 34 + 22 * random(), 11 + 7 * random()
+		local lift, shade = random() * 1.6, (random() - 0.5) * 0.06
 		local hairs, phase, other = wide * 0.95, random() * TAU, random() * TAU
-		stroke(x, y, angle, long, wide, (random() - 0.5) * 2.2, function(i, a, along)
+		stroke(x, y, angle, long, wide, (random() - 0.5) * 3.6, function(i, a, along)
 			-- A lock is broad and thins out: its hairs end one after the other, the middle ones last.
 			local comb = cos(a * hairs + phase + sin(along * 4 + phase) * 0.8)
 			local stop = 1 - a * a * 0.55 - 0.2 * (0.5 + 0.5 * cos(a * hairs * 0.5 + other))
@@ -452,12 +454,21 @@ function Painters.fluff(rest)
 				local h = lift + along * 5 + sqrt(left) * 3.2 + comb * 0.5
 				if h > height[i] then
 					height[i] = h
-					tone[i] = shade + (along - 0.45) * 0.3 + comb * 0.05
+					tone[i] = shade + (along - 0.45) * 0.26 + comb * 0.025
 				end
 			end
 		end)
 		if n % 8 == 0 then
 			rest()
+		end
+	end
+	-- Between two locks there is more fur and never a hole: a dark spot in light fur is a speck of dirt from afar.
+	local mean = blurred(height, 7, rest)
+	for i = 1, N * N do
+		local floorOf = mean[i] - 1.5
+		if height[i] < floorOf then
+			height[i] = floorOf + (height[i] - floorOf) * 0.15
+			tone[i] = max(tone[i], -0.03)
 		end
 	end
 	return { height = height, tone = tone }
@@ -736,6 +747,15 @@ function Tiles.paint(name: string, pause: Rest?): Any
 		end
 		if y % 16 == 15 then
 			rest()
+		end
+	end
+	if look.even then
+		-- What is dark together over many pixels becomes a spot from afar: only the fine marks may stay.
+		local wide = blurred(shade, 6, rest)
+		sum = 0
+		for i = 1, N * N do
+			shade[i] -= wide[i] * look.even
+			sum += shade[i]
 		end
 	end
 	local mean = sum / (N * N) + (look.sink or 0)

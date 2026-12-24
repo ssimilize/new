@@ -746,13 +746,37 @@ end
 	  strokes  how many (34)         size   length of a stroke as a share of unit (0.3)
 	  flow     function(x, y, z, nx, ny, nz) -> dx, dy, dz: which way the brush went (default around and down)
 	  drips    how many (4)          accents  colours of a few odd strokes, a list
-	  where    function(x, y, z, nx, ny, nz) -> boolean: strokes only there (not across a window)
+	  	  where    function(x, y, z, nx, ny, nz) -> boolean: strokes only there (not across a window)
+	  thin     width of a stroke against the usual one (1): 0.55 for fur, 1.3 for a wall         cells  of a stroke ({ 4, 4 })
+	  tones    { shadow, low, middle, light }: what has the colour `base` is painted in these four, by where the light falls,
+	           and every stroke takes the one beside it: that is what makes a painting of it. Muzzles and paws stay as they are
+	  under    how dark an underside is (0.6); 0.2 for what is mostly seen from below
 ]]
 function Craft.painted(shape: Any, options: any): { Piece }
 	options = options or {}
 	local unit = sizes(shape, options)
 	local seed = options.seed or 1
 	shape:Lumps(unit * 0.012, unit * 0.3, seed)
+	local tones, plain = options.tones, nil
+	local function level(x: number, y: number, z: number, nx: number, ny: number, nz: number): number
+		return 0.56
+			+ 0.26 * ny
+			- 0.12 * nx
+			+ 0.12 * nz
+			+ 0.5 * math.noise(x * 4 / unit, y * 4 / unit + seed, z * 4 / unit)
+	end
+	local function tone(share: number): number
+		return tones[math.clamp(math.ceil(share * #tones), 1, #tones)]
+	end
+	if tones then
+		local base = Colour.of(options.base)
+		plain = shape:Clone():Paint(function(_, _, _, _, _, _, colour)
+			return if colour == base then 0xFFFFFF else 0
+		end)
+		shape:Paint(function(x, y, z, nx, ny, nz, colour)
+			return if colour == base then Colour.mix(base, tone(level(x, y, z, nx, ny, nz)), 0.8) else colour
+		end)
+	end
 	shape:Shade({
 		top = 0.16,
 		bottom = 0.1,
@@ -760,7 +784,7 @@ function Craft.painted(shape: Any, options: any): { Piece }
 		contact = 0.3,
 		edge = 0.05,
 		fall = 0.08,
-		under = 0.6,
+		under = options.under or 0.6,
 	})
 	local canvas = shape:Clone()
 	local size = unit * (options.size or 0.3)
@@ -772,17 +796,23 @@ function Craft.painted(shape: Any, options: any): { Piece }
 			local turn = math.noise(x * wave, y * wave + seed, z * wave) * 2.4 + 0.5
 			return -nz * math.cos(turn), -math.sin(turn), nx * math.cos(turn)
 		end
+	local thin, cells = options.thin or 1, options.cells or { 4, 4 }
+	-- The same places once more, to know which of them lie on the base colour.
+	local own = if plain then plain:Spots(options.strokes or 34, seed, { where = options.where }) else nil
 	for i, at in canvas:Spots(options.strokes or 34, seed, { where = options.where }) do
-		local tone = at[7]
+		local ink = at[7]
 		if accents and i % 7 == 3 then
-			tone = Colour.mix(tone, accents[(i // 7) % #accents + 1], 0.6)
+			ink = Colour.mix(ink, accents[(i // 7) % #accents + 1], 0.6)
+		elseif own and own[i][7] > 0x7F7F7F then
+			local share = level(at[1], at[2], at[3], at[4], at[5], at[6])
+			ink = Colour.mix(ink, tone(share + (random() - 0.35) * 0.55), 0.85)
 		else
-			tone = Colour.vary(tone, random() * 2 - 0.8, 0.22)
+			ink = Colour.vary(ink, random() * 2 - 0.8, 0.22)
 		end
 		local dx, dy, dz = flow(at[1], at[2], at[3], at[4], at[5], at[6])
 		local size1 = math.max(math.sqrt(dx * dx + dy * dy + dz * dz), 1e-6)
 		dx, dy, dz = dx / size1, dy / size1, dz / size1
-		local long, wide = size * (0.7 + 0.6 * random()), size * (0.3 + 0.16 * random())
+		local long, wide = size * (0.7 + 0.6 * random()), size * (0.3 + 0.16 * random()) * thin
 		if not clear(options.where, at, dx, dy, dz, long * 1.1) then
 			continue
 		end
@@ -793,12 +823,12 @@ function Craft.painted(shape: Any, options: any): { Piece }
 				* (0.72 + 0.28 * math.sin(math.min(share * 2.2, 1) * math.pi / 2))
 				* (1 - 0.25 * share)
 		end, {
-			cells = { 4, 4 },
+			cells = cells,
 			height = size * 0.075,
 			ragged = 0.55,
 			bristles = 0.16,
-			colour = tone,
-			turn = (random() - 0.5) * 1.2,
+			colour = ink,
+			turn = (random() - 0.5) * (options.turn or 1.2),
 			seed = i + seed * 100,
 		}))
 	end
@@ -909,7 +939,52 @@ end
 	  locks    how many (340)         length  as a share of unit (0.13)       width  as a share of the length (0.62)
 	  puffs    wool instead of locks: how many places; each has 13 triangles, a lock 5       length  their size
 	  comb     { x, y, z }: which way they lie (default down)                 where  field-like function: only there
+	  tufts    { count =, length = 0.2, width = 0.75, pale = 0.3, lean = 2.9 }: thick curls of wool, 21 triangles each, that break
+	           the outline and hang over each other. For giants; locks = 0 beside them
 ]]
+-- Thick curls on `body`, laid into `into`, each lit half like the body and half like something round.
+local function tufts(into: any, body: any, unit: number, o: any, options: any)
+	local long = unit * (o.length or 0.2)
+	local comb, where, seed =
+		o.comb or options.comb or { 0.2, -1, 0.35 }, o.where or options.where, options.seed or 1
+	local random = Shape.stream(seed * 13 + 5)
+	local spots = body:Spots(o.count or 60, seed + 3, { where = where, apart = o.apart })
+	-- From the tips to the roots: what hangs above lies over what hangs below.
+	local wave = 1.4 / unit
+	for _, at in spots do
+		local x, y, z, nx, ny, nz = table.unpack(at, 1, 6)
+		local dx = comb[1] + 0.9 * math.noise(x * wave + seed, y * wave, z * wave) + (random() - 0.5) * 0.4
+		local dy = comb[2] + 0.4 * math.noise(x * wave, y * wave + seed, z * wave) + (random() - 0.5) * 0.3
+		local dz = comb[3] + 0.9 * math.noise(x * wave, y * wave, z * wave + seed) + (random() - 0.5) * 0.4
+		local d = dx * nx + dy * ny + dz * nz
+		dx, dy, dz = dx - nx * d, dy - ny * d, dz - nz * d
+		local size = math.max(math.sqrt(dx * dx + dy * dy + dz * dz), 1e-3)
+		dx, dy, dz = dx / size, dy / size, dz / size
+		local lean = o.lean or 2.9
+		local lx, ly, lz = nx + dx * lean, ny + dy * lean, nz + dz * lean
+		size = math.sqrt(lx * lx + ly * ly + lz * lz)
+		local tall = long * (0.8 + 0.45 * random())
+		local place = { x, y, z, lx / size, ly / size, lz / size }
+		if where and not where(x + place[4] * tall, y + place[5] * tall, z + place[6] * tall, nx, ny, nz) then
+			continue
+		end
+		local root = Colour.vary(Colour.dark(at[7], 0.07), random() * 2 - 1, 0.03)
+		local curl = Details.tuft(
+			(o.width or 0.75) * (0.85 + 0.3 * random()),
+			root,
+			Colour.light(at[7], o.pale or 0.3),
+			(random() - 0.5) * 0.3
+		)
+		local first = #into.x
+		Details.stand(into, curl, place, tall, dx, dy, dz, -long * 0.12)
+		for n = first + 1, #into.x do
+			local u, v, w =
+				into.u[n] * 0.62 + nx * 0.6, into.v[n] * 0.62 + ny * 0.6, into.w[n] * 0.62 + nz * 0.6
+			local much = math.max(math.sqrt(u * u + v * v + w * w), 1e-3)
+			into.u[n], into.v[n], into.w[n] = u / much, v / much, w / much
+		end
+	end
+end
 function Craft.fluff(shape: Any, options: any): { Piece }
 	options = options or {}
 	local unit = sizes(shape, options)
@@ -920,7 +995,7 @@ function Craft.fluff(shape: Any, options: any): { Piece }
 		return Colour.strong(Colour.rich(colour, 0.2), 0.05)
 	end)
 	local body = shape:Clone()
-	local many, long = options.locks or 340, unit * (options.length or 0.13)
+	local many, long = options.locks or (if options.tufts then 0 else 340), unit * (options.length or 0.13)
 	local wide = long * (options.width or 0.62)
 	local comb = options.comb or { 0.35, -1, 0.5 }
 	local random = Shape.stream(seed * 7 + 4)
@@ -974,6 +1049,9 @@ function Craft.fluff(shape: Any, options: any): { Piece }
 		for n = first + 1, #fur.x do
 			fur.u[n], fur.v[n], fur.w[n] = nx, ny, nz
 		end
+	end
+	if options.tufts then
+		tufts(fur, body, unit, options.tufts, options)
 	end
 	shape:Add(fur:Minor())
 	shape:Calm(0.35)

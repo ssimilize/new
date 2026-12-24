@@ -257,6 +257,45 @@ return function(Shape: Any)
 		return out
 	end
 
+	-- A thick tuft of wool, one long along y: a dome over its outside (-x) that swings to the side and curls off at its tip.
+	-- 21 triangles; the light goes over it as over something round. For whoever is large and shaggy (Craft.fluff, `tufts`).
+	function Details.tuft(width: number, root: any, tip: any, swing: number?): Any
+		local out = Shape.new()
+		local low, high = Colour.of(root), Colour.of(tip)
+		out.u, out.v, out.w = {}, {}, {}
+		local tones, rows = {}, {}
+		local function put(x: number, y: number, z: number, u: number, w: number, share: number): number
+			local at = out:Vertex(x, y, z)
+			local size = math.sqrt(u * u + w * w)
+			out.u[at], out.v[at], out.w[at] = u / size, 0, w / size
+			tones[at] = Colour.mix(low, high, share * share * 0.8 + share * 0.2)
+			return at
+		end
+		for i, row in { { 0, 0.7, 0.02 }, { 0.3, 1, 0.2 }, { 0.66, 0.92, 0.24 }, { 0.92, 0.54, 0.13 } } do
+			local t, w = row[1], row[2] * width / 2
+			local curl, side = -0.1 * t ^ 3, (swing or 0.08) * math.sin(t * 4.6)
+			rows[i] = {
+				put(curl, t, side - w, -0.35, -1, t),
+				put(curl - row[3] * width, t, side - w * 0.42, -1, -0.45, t),
+				put(curl - row[3] * width, t, side + w * 0.42, -1, 0.45, t),
+				put(curl, t, side + w, -0.35, 1, t),
+			}
+		end
+		local peak = put(-0.14, 1.06, (swing or 0.08) * -1.1, -1, 0, 1)
+		for i = 1, 3 do
+			for k = 1, 3 do
+				out:Quad(rows[i][k], rows[i][k + 1], rows[i + 1][k + 1], rows[i + 1][k], 0, -1, 0)
+			end
+		end
+		for k = 1, 3 do
+			out:Triangle(rows[4][k], rows[4][k + 1], peak, 0, -1, 0)
+		end
+		for at = 1, #out.c do
+			out.c[at] = tones[out.f[at]]
+		end
+		return out
+	end
+
 	function Details.puff(size: number, root: any, tip: any): Any
 		local out = Shape.new()
 		local low, high = Colour.of(root), Colour.of(tip)
