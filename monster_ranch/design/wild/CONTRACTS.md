@@ -165,9 +165,11 @@ Actions  Challenge { key } 1            a wild one near          -> { fight }
          Power { fight, beat } 2        Swap { fight, id } 2     Join { fight } 1       Flee { fight } 1
          Duel { user, cup 3 | 8 } 1     Accept { user } 1
 Events   Beat { fight, beat, foe, body, sides = { u1 = { body, hit, star } }, shaken, power? }     what the clash did, one a beat
-Topics   Began { fight, kind }          Over player { fight, kind, won, foe = { key, line, stuff, size }, beats }
-G  fights = { f1 = { id, kind, x, z, beat, at, ends, foe = { key, line, stuff, coat, name, body, max, stars },
-              sides = { u1 = { user, key, line, body, stars, charge, answered } } } }      at = when it changed, ends = closing time
+Topics   Began { fight, kind }          Over player { fight, kind, won, first, foe = { key, line, stuff, coat, size }, beats }      first = her first win
+                                        over this one today (Wild:Meet, asked here, once): only then it pays and trusts
+G  fights = { f1 = { id, kind, x, z, beat, at, ends, over = false | "won" | "lost" | "left", foe = { key, line, stuff, coat, name, body, turn, max, stars, need },
+              sides = { u1 = { user, key, line, stuff, coat, body, stars, charge, may, can, answered, act, team } } } }
+              at = when it changes, ends = the clash, foe.turn = the beat its body is for; may, can (with the power) = sets of bodies as bits
 Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival"|"champion"|"friend", team?, brain?, name? }) -> id | nil, why
          Of(player) -> fight | nil      Stop(id, why)
 Shared   Rules.clash(a, b) -> 1 | 0 | -1      Rules.step(fight, answers) -> hits       Rules.brain(name, view, rng) -> body
@@ -217,13 +219,18 @@ Server   Add(player, kind, id, n, why) -> added      Take(player, kind, id, n, w
 Prices are flat; nothing multiplies. Treats 30, things 12 (home makes it 60). Budget 0.5 MB.
 
 ### powers: your monster's trick, out in the world
-Depends on big, mount, friends, land. Reads `Powers[..].world`. Must not change things itself: it says what was hit.
+Depends on big, mount, friends, land. Reads `Powers[..].world`. Must not change things itself: it says what was hit. Its page: `systems/powers/README.md`.
 ```
-Actions  Cast { x, z, key? } 1          -> { ready }
-Events   Cast { user, key, power, size, x, z, tx, tz, keys }                        to everybody within 600 studs
-Topics   Cast { key, line, power, stuff, size, shape, x, z, tx, tz, reach, keys }     who cares, answers: land, tasks, hills, home, wild
-S  ready = when it may again (8 s)
-Server   RegisterTargets(name, fn(x, z, reach) -> { key })
+Actions  Cast { x, z, key? } 1          -> { ready }      key = the one thing a kitten means
+Events   Cast = the topic               to everybody within 260, 320, 450, 1400 studs, by size
+Topics   Cast { id, key, line, power, stuff, size, shape, x, z, tx, tz, reach, land, keys, user, step, from = false | key, meet = false | id,
+                awake 1 | 2, quiet }    who cares, answers: land, tasks, hills, home, wild. from: a thing cast it (a chain)
+         Met { meet, users, x, z, size }        two powers in one place became a wonder: twelve pairs in Meetings
+Cues     Cast                           my own at the touch, with id = 0
+S  ready = when it may again (8 s)      G  airs = { [id] = { power, size, shape, x, z, tx, tz, reach, land, till } }: what hangs in the air, 16 at most
+Server   Cast(player, x, z, key?)       Airs(x, z, reach) -> { air }      RegisterTargets(name, fn(x, z, reach) -> { { key, x, z, size, nature? } })
+         RegisterRule(name, fn(player, x, z) -> boolean): false = not here (somebody's home)
+Client   Ready()   Cast(x?, z?, key?)   Aim()   Air(x, z) -> lift, light, slow: for whoever moves there (mount)   RegisterSpot(name, fn(key) -> x, z, high)
 ```
 Shape by size: kitten one thing (20), horse a line (90), house a ring (120), hill the whole land (650). Cheat: casting afar: only from where mount has you. Budget 1 MB, 250 instances.
 
@@ -282,14 +289,18 @@ Server   Of(player) -> dream | nil      what a floor allows goes to big: Big:Reg
 Everything of a dream comes from its seed. Cheat: jumping floors: at least 20 s a floor, doors by size. Budget 2 MB, 1,500 instances.
 
 ### nests: eggs, and the land gives the stuff
-Depends on friends, home, land, mount, bag.
+Depends on big, friends, home, land, mount, bag.
 ```
-Actions  Lay { a, b } 0.5         Carry { egg | "none" } 2     Bed { egg, stuff } 1     Open { egg } 1
-Topics   Laid { egg, line }       Hatched { id, line, stuff }
-P  eggs = { e1 = { line, coat, at, land = false | land, warm = seconds, bed = false | stuff } }, next, carry = false | egg, laid = unix
-Server   Give(player, { line, coat?, way }) -> egg | nil          Carried(player) -> egg | nil
+Actions  Lay { a, b } 0.5         Carry { egg | "none" } 2     Bed { egg, stuff } 1     Open { egg } 1     Adopt {} 1: the egg that hops after me
+Events   Liked { egg, land, n, x, z }     Sat { egg, sits, well }     Born { user, id, line, stuff, coat, x, z } to all within 300 studs
+Topics   Laid { egg, line, way }          Hatched { id, line, stuff, coat, way }
+P  eggs = { e1 = { line, coat, way, at, seed, warm = { [land] = seconds }, likes = { [land] = n }, bed = false | stuff, till, of?, sits?, wish?, ask? } },
+   next, carry = false | egg, tail = false | egg, laid = { unix } one a nest
+S  stray = false | { x, z, line, till }, place = false | { x, z, count }
+G  backs = { [u<id>] = { user, line, coat, land = false | land, stage = 0..3 } }
+Server   Give(player, { line, coat?, way }) -> egg     Carried(player) -> egg | nil     Eggs(player)     Stray(player, line?) -> boolean
 ```
-10 minutes carried in one land, or 40 stuff and 2 hours at home. Cheat: none can choose the land without being there. Budget 0.5 MB, 60 instances.
+10 minutes carried in one land, counted for each land, or 40 stuff and 2 hours at home. No dice: the first parent gives the family, the second the coat. The corner 36 west and 36 north of the middle of a ranch, 13 studs around, belongs to the nests. Cheat: none can choose the land without being there; who does not move warms nothing. Budget 0.5 MB, 60 instances.
 
 ### story: the first minute, footprints, hearts, Baron Most
 Depends on big, mount, land, friends, bag. Must not hold rewards of others: it counts.
@@ -324,12 +335,15 @@ Fights only through `Ring:Start`. Cheat: `Greet` from afar: near only. Budget 0.
 ### leap: the seesaw as travel
 Depends on big, mount, land, bag. Copies what it needs from `flight` and `seesaw` into its own folder (they need the old `pets`).
 ```
-Actions  Jump { seam, off -999..999 } 1      -> { flight, seconds, to }          Land { flight, stars 0..60 } 1
-Topics   Leapt { seam, to, size }            Landed { to, stars }
-S  now = false | { id, seam, to, at, seconds }
-Server   Now(player) -> flight | nil
+Actions  Jump { seam, off -999..999, aim? left | right } 1     -> { flight = Rules.Flight }      aim: the corner land a Hill flies to
+         Land { flight, stars 0..60 } 1
+Topics   Leapt { seam, to, size, with = false | user }         Landed { to, stars }
+Cues     Leapt flight, Landed { to, stars }                    my own, in the same frame
+S  now = false | Rules.Flight + { at }
+Server   Now(player) -> flight | nil      Boards(land?) -> { { x, y, z, seam, to, land } }      Client  Flying(), Go(seesaw), Boards()
 ```
-Cheat: 60 stars each flight: a flight takes 8 s at least and pays 60 at most, less than walking about. Budget 1 MB, 400 instances.
+Who leaps within 6 s after somebody on the same seesaw is thrown as far as the larger of the two. Her size changes only in the picture: no light moves.
+Cheat: 60 stars each flight: a flight takes 8 s at least and pays what hung there at most, less than walking about. Who never lands is put down 6 s after the end. Budget 1 MB, 400 instances.
 
 ### hud: the edge of the screen (client only)
 Depends on nothing; everything else asks for it with `ctx:Get("Hud")` in `Start` and lives without it.

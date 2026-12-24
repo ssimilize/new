@@ -1,0 +1,165 @@
+-- Thrown as far as the body is large, over two lands by a Hill; nobody is paid twice, early or for more than hung there.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local World = require("../../powers/tests/World")
+	local Rules, Lands = t.Shared("Leap", "Rules"), t.Content("Lands")
+	local GROUND = {
+		Height = function()
+			return 0
+		end,
+		free = function()
+			return true
+		end,
+	}
+	local function seesaw(land, to, x, z)
+		return { x = x, y = 0, z = z, seam = "s", to = to, land = land }
+	end
+	local NORTH = seesaw("toon", "fluff", 28, -600)
+
+	local function world()
+		local bag = { stars = 0 }
+		function bag.Add(_, _, _, _, n)
+			bag.stars += n
+			return n
+		end
+		local w = World.new(t, { systems = { "big", "leap" }, Bag = bag })
+		return w, bag
+	end
+
+	describe("Leap", function()
+		it("flies further the larger she is, for eight to twelve seconds", function()
+			local far = 0
+			for size = 0, 3 do
+				local flight =
+					Rules.flight({ seesaw = NORTH, size = size, off = 0, seed = 5, ground = GROUND })
+				local studs = -600 - flight.tz
+				expect(studs > far).toBe(true)
+				far = studs
+				expect(flight.land).toBe("fluff")
+				expect(flight.seconds >= 8 and flight.seconds <= 12).toBe(true)
+				expect((Rules.at(flight, 0, 9) - Vector3.new(28, 0, -600)).Magnitude < 0.01).toBe(true)
+				expect((Rules.at(flight, 99, 9) - Vector3.new(flight.tx, 0, flight.tz)).Magnitude < 0.01).toBe(
+					true
+				)
+			end
+		end)
+
+		it("a Hill goes over the next land into the one behind, or to the side she looks", function()
+			local function goal(board, aim)
+				return Rules.flight({
+					seesaw = board,
+					size = 3,
+					off = 0,
+					aim = aim,
+					seed = 1,
+					ground = GROUND,
+				}).land
+			end
+			expect(goal(seesaw("fluff", "toon", 28, -700))).toBe("jelly")
+			expect(goal(seesaw("plush", "toon", -700, 0))).toBe("painted")
+			expect(goal(NORTH)).toBe("fluff") -- the map ends behind it
+			expect(goal(NORTH, "right")).toBe("moon")
+			expect(goal(NORTH, "left")).toBe("foil")
+			expect(goal(seesaw("toon", "painted", 600, 0), "right")).toBe("film")
+		end)
+
+		it("ends level and fast: she lands at a run", function()
+			for size = 0, 3 do
+				local flight =
+					Rules.flight({ seesaw = NORTH, size = size, off = 0, seed = 5, ground = GROUND })
+				local step = Rules.at(flight, flight.seconds, 0) - Rules.at(flight, flight.seconds - 0.1, 0)
+				expect(-step.Y < 1.5).toBe(true)
+				expect(-step.Z / 0.1 > 20).toBe(true)
+			end
+		end)
+
+		it("hangs 60 stars for the perfect tap, every one within reach", function()
+			for seed = 1, 60 do
+				for quality, off in { 0, 200, 999 } do
+					local flight = Rules.flight({
+						seesaw = NORTH,
+						size = seed % 4,
+						off = off,
+						seed = seed,
+						ground = GROUND,
+					})
+					local stars, before = Rules.stars(flight), 0
+					expect(#stars).toBe(Rules.STARS[quality])
+					for _, star in stars do
+						expect(star.t >= before and star.t < flight.seconds * 0.9).toBe(true)
+						expect(math.abs(star.aside) <= Rules.SIDE).toBe(true)
+						before = star.t
+					end
+				end
+			end
+		end)
+
+		it("comes down where it is clear", function()
+			local flight = Rules.flight({
+				seesaw = NORTH,
+				size = 1,
+				off = 0,
+				seed = 5,
+				ground = {
+					Height = GROUND.Height,
+					free = function(_, z)
+						return z < -1090
+					end,
+				},
+			})
+			expect(flight.tz < -1090).toBe(true)
+			expect(Lands.at(flight.tx, flight.tz)).toBe("fluff")
+		end)
+
+		it("throws, holds her in the air, puts her down there and pays once", function()
+			local w, bag = world()
+			local p = w:Join({ line = "staticat", size = 1, x = 28, z = -590 })
+			local flight = w.h:Call(p, "Leap.Jump", { seam = "fluff_toon", off = 0 }).flight
+			expect(w.riders[p].busy).toBe("leap")
+			w.h:Advance(3)
+			expect(w.h:Reject(p, "Leap.Land", { flight = flight.id, stars = 60 })).toBe("Not now.")
+			w.h:Advance(6)
+			expect(w.h:Call(p, "Leap.Land", { flight = flight.id, stars = 60 }).stars).toBe(60)
+			expect(w.riders[p].busy).toBe(nil)
+			expect(Lands.at(w.riders[p].x, w.riders[p].z)).toBe("fluff")
+			w.h:Advance(2)
+			expect(w.h:Reject(p, "Leap.Land", { flight = flight.id, stars = 60 })).toBe("Not now.")
+			expect(bag.stars).toBe(60)
+		end)
+
+		it("pays no more than hung there, and lands whoever forgets to", function()
+			local w, bag = world()
+			local p = w:Join({ line = "staticat", size = 0, x = 28, z = -590 })
+			local flight = w.h:Call(p, "Leap.Jump", { seam = "fluff_toon", off = 999 }).flight
+			w.h:Advance(8.5)
+			expect(w.h:Call(p, "Leap.Land", { flight = flight.id, stars = 60 }).stars).toBe(36)
+			w.riders[p].x, w.riders[p].z = 28, -590
+			w.h:Advance(2)
+			w.h:Call(p, "Leap.Jump", { seam = "fluff_toon", off = 0 })
+			w.h:Advance(20)
+			expect(w.riders[p].busy).toBe(nil)
+			expect(bag.stars).toBe(36)
+		end)
+
+		it("needs the seesaw, and nobody who has her", function()
+			local w = world()
+			local p = w:Join({ line = "staticat", size = 1, x = 300, z = 0 })
+			expect(w.h:Reject(p, "Leap.Jump", { seam = "fluff_toon", off = 0 })).toBe("Too far away.")
+			w.riders[p].x, w.riders[p].z, w.riders[p].busy = 28, -590, "ring"
+			w.h:Advance(2)
+			expect(w.h:Reject(p, "Leap.Jump", { seam = "fluff_toon", off = 0 })).toBe("Not now.")
+			expect(w.riders[p].busy).toBe("ring")
+		end)
+
+		it("a friend's Hill throws a kitten as far as itself, through the same stars", function()
+			local w = world()
+			local a = w:Join({ line = "staticat", size = 3, x = 28, z = -590 })
+			local b = w:Join({ line = "staticat", size = 0, x = 28, z = -590 })
+			local first = w.h:Call(a, "Leap.Jump", { seam = "fluff_toon", off = 0, aim = "right" }).flight
+			w.h:Advance(3)
+			local second = w.h:Call(b, "Leap.Jump", { seam = "fluff_toon", off = 0, aim = "right" }).flight
+			expect(second.land).toBe("moon")
+			expect(second.seed).toBe(first.seed)
+		end)
+	end)
+end

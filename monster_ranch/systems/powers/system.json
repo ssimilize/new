@@ -2,27 +2,40 @@
 	"id": "powers",
 	"name": "Powers",
 	"purpose": "The trick of your monster, out in the world.",
-	"lane": "powers",
+	"lane": "tools",
 	"milestone": "M2",
 	"moscow": "must",
 	"depends_on": [
 		"big",
 		"mount",
 		"friends",
-		"land"
+		"land",
+		"hud"
 	],
 	"api": [
-		"Powers:RegisterTargets(name, fn) -> ()"
+		"Server Powers:Cast(player, x, z, key?)",
+		"Server Powers:Airs(x, z, reach)",
+		"Server Powers:RegisterTargets(name, fn)",
+		"Server Powers:RegisterRule(name, fn)",
+		"Client Powers:Ready()",
+		"Client Powers:Cast(x?, z?, key?)",
+		"Client Powers:Aim()",
+		"Client Powers:Air(x, z)",
+		"Client Powers:RegisterSpot(name, fn)"
 	],
 	"events": [
-		"Topics Cast",
-		"Actions Cast"
+		"Actions Cast",
+		"Events Cast",
+		"Topics Cast, Met",
+		"Cues Cast"
 	],
 	"extension_points": [
 		"content/Powers.luau: a new power",
-		"Powers:RegisterTargets"
+		"shared/Meetings.luau: a new wonder",
+		"shared/Natures.luau: what a new thing gives back",
+		"Powers:RegisterTargets, RegisterRule"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 1,
 		"instances": 250,

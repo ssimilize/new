@@ -37,6 +37,20 @@ function World.new(t, options)
 	function Land.Height()
 		return 0
 	end
+	function Land.Floor()
+		return 5
+	end
+	function Land.Slope()
+		return 0
+	end
+	function Land.Spots(_, land, kind)
+		if kind ~= "seesaw" then
+			return {}
+		elseif land == "toon" then
+			return { { seam = "fluff_toon", to = "fluff", x = 28, z = -600, r = 25 } }
+		end
+		return {}
+	end
 	local Mount = { given = {}, puts = {} }
 	function Mount.Where(_, player)
 		return self.riders[player]

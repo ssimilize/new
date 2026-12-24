@@ -43,7 +43,7 @@ local function rgb(hex: number): Color3
 end
 
 Shows.COLOURS = {
-	bolt = rgb(0xFFE14D),
+	bolt = rgb(0xE9FF5A),
 	updraft = rgb(0x9FF5CF),
 	copy = rgb(0xFF6FD0),
 	comet = rgb(0xFF8A2B),

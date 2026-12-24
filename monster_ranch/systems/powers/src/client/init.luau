@@ -1,16 +1,315 @@
 --[[
-	Powers, client: a STUB, as on the server. Get it with ctx:Get("Powers"). Cues: shared/Contract.luau.
+	Powers, client: the button, the show at the touch, and what everybody else casts. How it looks: Shows and Answers, driven by Play.
 
-	API
 	  Powers:Ready() -> boolean
+	  Powers:Cast(x?, z?, key?)            what the button does; without a place towards what she looks at
+	  Powers:Aim() -> x, z, key?           where it would go now
+	  Powers:Air(x, z) -> lift, light, slow       each 0 to 1: what hangs in the air there does to whoever moves in it (body)
+	  Powers:RegisterSpot(name, fn(key) -> x, z, high | nil)      where something is that is no thing of the land (wild, folk)
+	Cue  Cast (told): the own one at the touch, with id = 0
+	Keys: Q, on a pad X.
 ]]
 
-local Powers = { Name = "Powers" }
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+local BigRows = require(ReplicatedStorage.Content.Big)
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Lines = require(ReplicatedStorage.Content.Lines)
+local PowerRows = require(ReplicatedStorage.Content.Powers)
+local Live = require(ReplicatedStorage.Packages.Live)
+local Natures = require(ReplicatedStorage.Systems.Powers.Natures)
+local Rules = require(ReplicatedStorage.Systems.Powers.Rules)
+local Play = require(script.Play)
 
-function Powers:Ready(): boolean
-	return false
+local Powers = { Name = "Powers", Dependencies = { "Big", "Mount", "Friends", "Land", "Hud" } }
+
+local ICONS = {
+	bolt = "bolt",
+	updraft = "feather",
+	copy = "copy",
+	comet = "flame",
+	bubble = "bubble",
+	float = "ring",
+	blackhole = "magnet",
+	slam = "hammer",
+	lasso = "lasso",
+	cloud = "cloud",
+	bloom = "leaf",
+	echo = "twin",
+}
+
+local ctx: any
+local play: any
+local mine: any = nil -- the own cast that the server has not answered yet
+local spots: { [string]: (string) -> (number?, number?, number?) } = {}
+local fill, power = Live.Value(1), Live.Value("bolt")
+local rested = 0 -- by this client, until the server says otherwise
+local remove: (() -> ())? = nil
+
+function Powers:RegisterSpot(name: string, fn: (string) -> (number?, number?, number?))
+	spots[name] = fn
 end
 
-function Powers.Init(_ctx) end
+local function readyAt(): number
+	return math.max(rested, ctx.Store:Get("session.Powers.ready") or 0)
+end
+
+-- The trick of the one she rides, and her line; nil without her.
+local function hers(): (string?, string?, string?)
+	local lead = ctx:Get("Mount"):Lead()
+	local id = lead and string.match(lead, "^m_%d+_(%d+)$")
+	local monster = id and ctx:Get("Friends"):Get("m" .. id)
+	local line = monster and Lines.ById[monster.line]
+	if not line then
+		return nil, nil, nil
+	end
+	return line.trick, line.id, monster.stuff
+end
+
+function Powers:Ready(): boolean
+	return readyAt() <= ctx:Now() and hers() ~= nil and ctx:Get("Mount"):Busy() == nil
+end
+
+local function rowsNear(x: number, z: number, reach: number, land: string): { any }
+	local rows = {}
+	for _, thing in ctx:Get("Land"):Things(x, z, reach) do
+		if thing.key then
+			table.insert(rows, {
+				key = thing.key,
+				x = thing.x,
+				z = thing.z,
+				natural = thing.natural,
+				size = ctx:Get("Big"):Size(thing.key, thing.natural),
+				nature = Natures.of(thing.recipe),
+				land = land,
+			})
+		end
+	end
+	return rows
+end
+
+-- Towards where the camera looks; a kitten takes what lies nearest to that.
+function Powers:Aim(): (number, number, string?)
+	local at = ctx:Get("Mount"):Place().Position
+	local look = Workspace.CurrentCamera.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	flat = if flat.Magnitude > 0.01 then flat.Unit else -Vector3.zAxis
+	local size = ctx:Get("Mount"):Size()
+	local reach = PowerRows.SHAPES[size + 1].reach
+	local x, z = at.X + flat.X * reach * 0.6, at.Z + flat.Z * reach * 0.6
+	if size == 0 then
+		local land = Lands.at(at.X, at.Z)
+		local place = Rules.place(at.X, at.Z, x, z, 0, { land = land, power = power() })
+		local row = Rules.nearest(place, rowsNear(at.X, at.Z, reach + 4, land), {})
+		if row then
+			return row.x, row.z, row.key
+		end
+	end
+	return x, z, nil
+end
+
+function Powers:Cast(aimX: number?, aimZ: number?, key: string?)
+	if not self:Ready() then
+		return
+	end
+	local x, z, only = aimX, aimZ, key
+	if not x or not z then
+		x, z, only = self:Aim()
+	end
+	local trick, line, stuff = hers()
+	local Mount = ctx:Get("Mount")
+	local at, size = Mount:Place().Position, Mount:Size()
+	local land = Lands.at(at.X, at.Z)
+	local options =
+		{ power = trick, stuff = stuff, land = land, weather = ctx:Get("Land"):Weather(land), key = only }
+	local place: any = Rules.place(at.X, at.Z, x :: number, z :: number, size, options)
+	local keys = {}
+	for _, row in Rules.hits(place, rowsNear(at.X, at.Z, math.min(place.reach, 700) + 64, land), options) do
+		table.insert(keys, row.key)
+	end
+	local told = {
+		id = 0,
+		line = line,
+		power = trick,
+		stuff = stuff,
+		size = size,
+		shape = place.shape,
+		x = place.x,
+		z = place.z,
+		tx = place.tx,
+		tz = place.tz,
+		reach = place.reach,
+		land = land,
+		behind = place.behind,
+		keys = keys,
+		user = ctx.Player.UserId,
+		step = 1,
+		from = false,
+		meet = false,
+		awake = 1,
+		quiet = stuff == "fluff",
+		glow = Lines.ById[line :: string].glow,
+	}
+	rested = ctx:Now() + 1.5 -- until the server has said how long
+	mine = play:Show(told, true)
+	local body = Mount:Body()
+	if body then
+		body:Do("trick")
+	end
+	ctx.Cue:Publish("Cast", told)
+	local shown = mine
+	task.spawn(function()
+		local ok = ctx.Net:Request("Cast", { x = x, z = z, key = only })
+		if not ok then
+			play:Drop(shown)
+			if mine == shown then
+				mine = nil
+			end
+		end
+	end)
+end
+
+function Powers:Air(x: number, z: number): (number, number, number)
+	return Rules.air(ctx.Store:Get("global.Powers.airs") or {}, x, z, ctx:Now())
+end
+
+local function onCast(told: any)
+	local line = Lines.ById[told.line]
+	told.glow = line and line.glow
+	if mine and told.user == ctx.Player.UserId and told.step == 1 then
+		local cast = mine
+		mine = nil
+		play:Adopt(cast, told)
+		return
+	end
+	play:Show(told, told.user == ctx.Player.UserId)
+	if not told.from and not told.meet and told.user ~= ctx.Player.UserId then
+		local body = ctx:Get("Mount"):Body(told.user)
+		if body then
+			body:Do("trick")
+		end
+	end
+	ctx.Cue:Publish("Cast", told)
+end
+
+-- What hung there before I came, and hearts that make an air hang longer.
+local function onAirs(airs: any)
+	for id, air in airs or {} do
+		local number, left = tonumber(string.sub(id, 2)), air.till - ctx:Now()
+		if left > 0.5 then
+			if play:Find(number) then
+				play:Till(number, left)
+			elseif Powers._late then
+				local hang = Rules.hang(air.size, air.stuff)
+				local told = table.clone(air)
+				told.id, told.keys, told.ago, told.last =
+					number, {}, math.max(0.01, hang - left), math.max(hang, left)
+				play:Show(told)
+			end
+		end
+	end
+end
+
+-- Grey cloth while she catches her breath; then it breathes again.
+local function button()
+	return ctx:Get("Hud").Kit.Button({
+		Name = "Power",
+		Icon = function()
+			return ICONS[power()]
+		end,
+		Size = 54,
+		Tone = "main",
+		Off = function()
+			return fill() < 1
+		end,
+		Wants = function()
+			return fill() >= 1
+		end,
+		Do = function()
+			Powers:Cast()
+		end,
+	})
+end
+
+function Powers.Init(context)
+	ctx = context
+	play = Play.new({
+		kit = ctx.World.Kit,
+		stage = ctx.Stage,
+		say = ctx.UI.Say,
+		height = function(x, z)
+			return ctx:Get("Land"):Height(x, z)
+		end,
+		thing = function(key)
+			local row = ctx:Get("Land"):Thing(key)
+			return row
+				and {
+					recipe = row.recipe,
+					x = row.x,
+					z = row.z,
+					size = ctx:Get("Big"):Size(key, row.natural),
+				}
+		end,
+		root = function(key)
+			return ctx:Get("Land"):Root(key)
+		end,
+		hills = function(land)
+			local list = {}
+			for _, spot in ctx:Get("Land"):Spots(land, "hill") do
+				table.insert(
+					list,
+					Vector3.new(
+						spot.x,
+						ctx:Get("Land"):Height(spot.x, spot.z) + BigRows.SIZES[4].studs,
+						spot.z
+					)
+				)
+			end
+			return list
+		end,
+		spot = function(key)
+			for _, fn in spots do
+				local x, z, high = fn(key)
+				if x then
+					return x, z, high
+				end
+			end
+			return nil
+		end,
+	})
+	Powers._play = play -- for specs and scenes
+	ctx.Net:On("Cast", onCast)
+end
+
+function Powers.Start()
+	ctx.Store:WhenReady(function()
+		Powers._late = true
+		onAirs(ctx.Store:Get("global.Powers.airs"))
+		Powers._late = false
+		ctx.Store:Watch("global.Powers.airs", onAirs)
+		ctx:OnStep(function(dt)
+			play:Step(dt * ctx.Stage.Time())
+		end, { name = "Show" })
+		ctx:OnStep(function()
+			local trick = hers()
+			if trick then
+				power(trick)
+			end
+			fill(math.clamp(1 - (readyAt() - ctx:Now()) / PowerRows.REST, 0, 1))
+			if trick and not remove then
+				remove = ctx:Get("Hud"):Put("power", button)
+			elseif not trick and remove then
+				remove()
+				remove = nil
+			end
+		end, { name = "Button", hz = 10 })
+		ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
+			if not taken and (input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonX) then
+				Powers:Cast()
+			end
+		end))
+	end)
+end
 
 return Powers

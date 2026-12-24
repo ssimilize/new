@@ -2,26 +2,32 @@
 	"id": "leap",
 	"name": "Leap",
 	"purpose": "The seesaw as the best way to travel.",
-	"lane": "leap",
+	"lane": "tools",
 	"milestone": "M2",
 	"moscow": "should",
 	"depends_on": [
 		"big",
 		"mount",
 		"land",
-		"bag"
+		"bag",
+		"hud"
 	],
 	"api": [
-		"Leap:Now(player) -> any"
+		"Server Leap:Now(player)",
+		"Server Leap:Boards(land?)",
+		"Client Leap:Flying()",
+		"Client Leap:Go(seesaw)",
+		"Client Leap:Boards()"
 	],
 	"events": [
+		"Actions Jump, Land",
 		"Topics Leapt, Landed",
-		"Actions Jump, Land"
+		"Cues Leapt, Landed"
 	],
 	"extension_points": [
-		"content/Lands.luau SEAMS: a new border has its seesaw"
+		"the `seesaw` rows of the land pages: a new border has its seesaws"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 1,
 		"instances": 400,

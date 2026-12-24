@@ -8,13 +8,25 @@ return function(T, Content)
 	end
 	return {
 		Actions = {
-			-- off = milliseconds beside the landing of my monster -> { flight, seconds, to }
-			Jump = { args = T.struct({ seam = T.key(seams), off = T.integer(-999, 999) }), rate = 1 },
+			-- off = milliseconds beside the landing of my monster (999 = nobody tapped); aim = where a Hill throws one beyond the next
+			-- land -> { flight = Rules.Flight, at }
+			Jump = {
+				args = T.struct({
+					seam = T.key(seams),
+					off = T.integer(-999, 999),
+					aim = T.optional(T.enum({ "left", "right" })),
+				}),
+				rate = 1,
+			},
 			Land = { args = T.struct({ flight = T.integer(1, 1e9), stars = T.integer(0, 60) }), rate = 1 },
 		},
 		Topics = {
-			"Leapt", -- player, { seam, to, size }
+			"Leapt", -- player, { seam, to, size, with = false | userId }
 			"Landed", -- player, { to, stars }
+		},
+		Cues = {
+			"Leapt", -- flight: my own, in the frame of the throw
+			"Landed", -- { to, stars }
 		},
 		State = { session = true },
 	}

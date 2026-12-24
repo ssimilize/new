@@ -1,17 +1,258 @@
 --[[
-	Leap, client: a STUB, as on the server. Get it with ctx:Get("Leap"). Cues: shared/Contract.luau.
+	Leap, client: the seesaws at the seams, the one prompt beside them, and the flight. The flight itself: Flight.luau; its course: Rules.
 
-	API
-	  Leap:Now() -> any
-	      my flight
+	  Leap:Flying() -> flight | nil
+	  Leap:Go(seesaw)              what the prompt does; seesaw = a row of Leap:Boards()
+	  Leap:Boards() -> { { x, y, z, seam, to, land } }
+	Cues  Leapt (flight), Landed ({ to, stars })
+	A tap, the space bar or A: now! before the throw, a trick in the air. Steering is walking to the left and right.
+
+	Mount draws both bodies. While it has no Mount:Carry({ hero = cframe, pose, body = cframe | nil, studs }) the character and the
+	critter are moved from here.
 ]]
 
-local Leap = { Name = "Leap" }
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+local BigRows = require(ReplicatedStorage.Content.Big)
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Rules = require(ReplicatedStorage.Systems.Leap.Rules)
+local Board = require(script.Board)
+local Flight = require(script.Flight)
 
-function Leap:Now(): any
-	return nil
+local Leap = { Name = "Leap", Dependencies = { "Big", "Mount", "Land", "Hud" } }
+
+local NEAR, SHOWN = 34, 620 -- studs: the prompt; where a seesaw stands
+
+local ctx: any
+local boards: { any }? = nil
+local standing: { [any]: any } = {} -- [seesaw row] = { board, remove }
+local leap: any = nil
+local own = 0
+
+function Leap:Flying(): any
+	return leap and leap.flight
 end
 
-function Leap.Init(_ctx) end
+function Leap:Boards(): { any }
+	if not boards then
+		local Land, list = ctx:Get("Land"), {}
+		for _, row in Lands.List do
+			for _, spot in Land:Spots(row.id, "seesaw") do
+				table.insert(list, {
+					x = spot.x,
+					y = Land:Height(spot.x, spot.z),
+					z = spot.z,
+					seam = spot.seam,
+					to = spot.to,
+					land = row.id,
+				})
+			end
+		end
+		boards = list
+	end
+	return boards :: { any }
+end
+
+-- The end of the monster looks at the other land.
+local function base(row: any): CFrame
+	local near, far = Lands.ById[row.land], Lands.ById[row.to]
+	local ahead = Vector3.new(far.at[1] - near.at[1], 0, far.at[2] - near.at[2])
+	return CFrame.lookAlong(Vector3.new(row.x, row.y, row.z), Vector3.new(-ahead.Z, 0, ahead.X))
+end
+
+local function root(): any
+	local character = ctx.Player.Character
+	return character and character:FindFirstChild("HumanoidRootPart")
+end
+
+local function host(): any
+	local Mount = ctx:Get("Mount")
+	local carry = { hero = nil :: any, pose = "ready", body = nil :: any, studs = 2 }
+	local pet = Mount:Body()
+	local one = {}
+	function one.Player(_, cframe, pose)
+		carry.hero, carry.pose = cframe, pose
+		local part = root()
+		if part then
+			part.CFrame = cframe * CFrame.new(0, 3, 0)
+			part.AssemblyLinearVelocity = Vector3.zero
+		end
+		if Mount.Carry then
+			Mount:Carry(carry)
+		end
+	end
+	function one.Pet(_, cframe, studs)
+		carry.body, carry.studs = cframe, studs
+		if pet and not Mount.Carry then
+			if one.studs ~= studs then
+				one.studs = studs
+				pet:Resize(studs, 0)
+			end
+			if one.free ~= true then -- while she jumps by herself nobody places her
+				pet:Place(cframe)
+			end
+		end
+	end
+	function one.Act(_, name, options)
+		pet = Mount:Body() or pet
+		one.free = name == "jump"
+		if pet then
+			pet:Do(name, options)
+		end
+	end
+	return one
+end
+
+local function steer(): number
+	local character = ctx.Player.Character
+	local human = character and character:FindFirstChildOfClass("Humanoid")
+	return if human and leap and leap.right then human.MoveDirection:Dot(leap.right) * 1.2 else 0
+end
+
+local function aim(row: any): string?
+	-- Where the camera looks, seen from the way over the seam.
+	local ahead = -base(row).RightVector
+	local look = Workspace.CurrentCamera.CFrame.LookVector
+	local side = look:Dot(Vector3.new(-ahead.Z, 0, ahead.X))
+	return if side > 0.35 then "right" elseif side < -0.35 then "left" else nil
+end
+
+function Leap:Go(row: any)
+	local Mount, Land = ctx:Get("Mount"), ctx:Get("Land")
+	local stand = standing[row]
+	if leap or not stand or Mount:Busy() then
+		return
+	end
+	own += 1
+	local size, seed, way = Mount:Size(), own * 131 + math.floor(ctx:Now()) % 9973, aim(row)
+	local ground = {
+		Height = function(x, z)
+			return Land:Height(x, z)
+		end,
+		free = function(x, z)
+			return Rules.free(Land, x, z)
+		end,
+	}
+	Mount:Take("leap")
+	local mine
+	mine = Flight.new(
+		{
+			stage = ctx.Stage,
+			kit = ctx.World.Kit,
+			ground = ground,
+			steer = steer,
+			host = host(),
+		},
+		stand.board,
+		{
+			size = size,
+			studs = BigRows.SIZES[size + 1].studs,
+			plan = function(off)
+				return Rules.flight({
+					seesaw = row,
+					size = size,
+					off = off,
+					aim = way,
+					seed = seed,
+					ground = ground,
+				})
+			end,
+			thrown = function(flight, off)
+				ctx.Cue:Publish("Leapt", flight)
+				task.spawn(function()
+					local ok, answer = ctx.Net:Request("Jump", { seam = row.seam, off = off, aim = way })
+					if leap ~= mine then
+						return
+					elseif ok then
+						mine:Goal(answer.flight)
+					else -- the server knows better: back beside the seesaw, softly
+						mine:Stop()
+						leap = nil
+						Mount:Give("leap")
+					end
+				end)
+			end,
+			done = function(flight, stars)
+				ctx.Cue:Publish("Landed", { to = flight.land, stars = stars })
+				-- The hands are free at once; the server says it a moment later.
+				Mount:Give("leap")
+				if flight.id ~= 0 then
+					task.spawn(function()
+						ctx.Net:RequestOnce("Land", { flight = flight.id, stars = math.min(stars, 60) })
+					end)
+				end
+			end,
+		}
+	)
+	leap = mine
+end
+
+local function look()
+	local at = ctx:Get("Mount"):Place().Position
+	for _, row in Leap:Boards() do
+		local far = math.sqrt((row.x - at.X) ^ 2 + (row.z - at.Z) ^ 2)
+		local stand = standing[row]
+		if far < SHOWN and not stand then
+			local board = Board.new(ctx.World.Kit, base(row))
+			standing[row] = {
+				board = board,
+				remove = ctx:Get("Hud"):Offer("leap." .. row.land .. "." .. row.to, {
+					icon = "feather",
+					x = row.x,
+					z = row.z,
+					reach = NEAR,
+					order = 40,
+					fn = function()
+						Leap:Go(row)
+					end,
+				}),
+			}
+		elseif stand and far > SHOWN * 1.2 and not (leap and leap.board == stand.board) then
+			stand.remove()
+			stand.board:Destroy()
+			standing[row] = nil
+		elseif stand and far < 90 and not leap then
+			stand.board:Size(BigRows.SIZES[ctx:Get("Mount"):Size() + 1].studs)
+		end
+	end
+end
+
+function Leap.Init(context)
+	ctx = context
+end
+
+function Leap.Start()
+	ctx.Store:WhenReady(function()
+		ctx:OnStep(look, { name = "Boards", hz = 2 })
+		ctx:OnStep(function(dt)
+			local time = dt * ctx.Stage.Time()
+			for _, stand in standing do
+				if not (leap and leap.board == stand.board) then
+					stand.board:Step(time)
+				end
+			end
+			if leap and not leap:Step(time) then
+				leap = nil
+			end
+		end, { name = "Flight" })
+		ctx.Bin:Add(UserInputService.JumpRequest:Connect(function()
+			if leap then
+				leap:Tap()
+			end
+		end))
+		ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input)
+			if
+				leap
+				and (
+					input.UserInputType == Enum.UserInputType.MouseButton1
+					or (input.UserInputType == Enum.UserInputType.Touch and leap.phase == "jump")
+				)
+			then
+				leap:Tap()
+			end
+		end))
+	end)
+end
 
 return Leap

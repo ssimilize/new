@@ -1,0 +1,95 @@
+-- With a thumb: the light is there in the frame of the press, others see it too, and everything stands where it stood.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+
+	-- The real server and client of the open world, as far as powers need it, on the meadow of Toon.
+	local function game(): (any, any, any, any)
+		local h = t.TestKernel.new({ systems = { "big", "land", "friends", "mount", "powers" } })
+		local p = h:Join()
+		local c =
+			t.ClientHarness.new(h, p, { clients = { "big", "land", "friends", "mount", "hud", "powers" } })
+		c:Advance(1)
+		return h, p, c, c.kernel:Get("Powers")
+	end
+	-- Beside something with a key, so that a kitten has what to reach for.
+	local function beside(h, p, c): any
+		local Land = h:System("Land")
+		for _, row in Land:Things(0, 0, 500) do
+			if row.natural == 1 then
+				h:System("Mount"):Put(p, row.x + 8, Land:Height(row.x + 8, row.z), row.z, "test")
+				c:Advance(0.6)
+				return row
+			end
+		end
+		error("nothing on the meadow")
+	end
+
+	describe("Powers on the screen", function()
+		it("shows at the touch, adopts the server's word, lets go again", function()
+			local h, p, c, Powers = game()
+			beside(h, p, c)
+			expect(Powers:Ready()).toBe(true)
+			c.network.lag = 0.4
+			c:Press(Enum.KeyCode.Q)
+			local play = Powers._play
+			expect(play:Count()).toBe(1)
+			expect(play.list[1].id).toBe(0)
+			expect(Powers:Ready()).toBe(false)
+			c:Advance(1)
+			expect(play:Count()).toBe(1)
+			expect(play.list[1].id > 0).toBe(true)
+			expect(#h:System("Powers"):Airs(h:System("Mount"):Where(p).x, h:System("Mount"):Where(p).z, 40)).toBe(
+				1
+			)
+			c:Advance(8)
+			expect(play:Count()).toBe(0)
+			expect(Powers:Ready()).toBe(true)
+			expect(#c:Problems()).toBe(0)
+		end)
+
+		it("puts every thing back where it stood", function()
+			local h, p, c, Powers = game()
+			local row = beside(h, p, c)
+			local Land = c.kernel:Get("Land")
+			local root = Land:Root(row.key)
+			expect(root ~= nil).toBe(true)
+			local stood = root:GetPivot()
+			local n = 0
+			for _, power in t.Content("Powers").List do
+				n += 1
+				local at = h:System("Mount"):Where(p)
+				local told = {
+					id = 900 + n,
+					line = "staticat",
+					power = power.id,
+					stuff = "ink",
+					size = 1,
+					shape = "line",
+					x = at.x,
+					z = at.z,
+					tx = row.x - 82,
+					tz = row.z,
+					reach = 90,
+					land = "toon",
+					keys = { row.key },
+					user = 1,
+					step = 1,
+					from = false,
+					meet = false,
+					awake = 1,
+					quiet = false,
+				}
+				c.world:Run(function()
+					Powers._play:Show(told)
+				end)
+				c:Advance(0.8)
+				c.world:Run(function()
+					Powers._play:Clear()
+				end)
+				c:Advance(0.1)
+				expect((root:GetPivot().Position - stood.Position).Magnitude < 0.01).toBe(true)
+			end
+			expect(#c:Problems()).toBe(0)
+		end)
+	end)
+end
