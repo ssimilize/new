@@ -350,8 +350,177 @@ return function(t)
 			expect(awake() > 0).toBe(true)
 			Land.WeatherAt = real
 			h:Advance(3)
-			live(h, 30)
+			live(h, 55)
 			expect(awake()).toBe(0)
+		end)
+
+		it(
+			"hangs wet socks on the roofs at night, and one drops down before whoever stands under it",
+			function()
+				local h, Wild, at, hour = world(nil, Lands.FIRST)
+				local p = h:Join()
+				at[p] = { x = -330, z = -200, r = 0, land = "toon" }
+				hour(22)
+				live(h, 4)
+				local function hanging()
+					local found = {}
+					for _, row in Wild:Near(-330, -300, 140) do
+						if row.line == "inklet" and row.act == "hang" then
+							table.insert(found, row)
+						end
+					end
+					return found
+				end
+				local up = hanging()
+				expect(#up >= 3).toBe(true)
+				local Land = h:System("Land")
+				for i, row in up do
+					-- At a cottage each, and no two in one place.
+					local near = 1e9
+					for _, thing in Land:Things(row.x, row.z, 24) do
+						if thing.recipe == "toon/cottage" then
+							near = math.min(near, math.sqrt((thing.x - row.x) ^ 2 + (thing.z - row.z) ^ 2))
+						end
+					end
+					expect(near < 13).toBe(true)
+					for k = i + 1, #up do
+						expect(math.abs(up[k].x - row.x) + math.abs(up[k].z - row.z) > 3).toBe(true)
+					end
+				end
+				local one
+				for _, row in up do
+					one = one or row.size == 1 and row
+				end
+				at[p].x, at[p].z = one.x - math.sin(one.r) * 5, one.z - math.cos(one.r) * 5
+				local came = false
+				for _ = 1, 16 do
+					live(h, 0.5)
+					came = came or Wild:Get(one.key).act ~= "hang"
+				end
+				expect(came).toBe(true)
+			end
+		)
+
+		it(
+			"lets the cometkits sleep in the lamps of the beanstalk and fall down as stars at night",
+			function()
+				local h, Wild, at, hour = world(nil, Lands.FIRST)
+				local p = h:Join()
+				at[p] = { x = 0, z = -205, r = 0, land = "toon" }
+				hour(12)
+				live(h, 4)
+				local function acts()
+					local found = {}
+					for _, row in Wild:Near(-200, -140, 420) do
+						if row.line == "cometkit" and row.size == 1 then
+							found[row.act] = (found[row.act] or 0) + 1
+						end
+					end
+					return found
+				end
+				expect(acts()).toEqual({ lamp = 4 })
+				hour(21)
+				local fell = 0
+				for _ = 1, 40 do
+					live(h, 0.5)
+					fell = math.max(fell, acts().comet or 0)
+				end
+				expect(fell > 0).toBe(true)
+				live(h, 10)
+				expect(acts().lamp).toBe(nil)
+				for _, row in Wild:Near(0, -205, 60) do
+					if row.line == "cometkit" then
+						fell += 100
+					end
+				end
+				expect(fell > 300).toBe(true)
+			end
+		)
+
+		it(
+			"brings the tempestrays in from the sea when it thunders, also when they slept, and lets them go after",
+			function()
+				local h, Wild, at, hour = world(nil, Lands.FIRST)
+				local home, Land = Lands.ById.jelly, h:System("Land")
+				local p = h:Join()
+				at[p] = { x = home.x + 60, z = home.z + 330, r = 0, land = "jelly" }
+				hour(3)
+				live(h, 3)
+				local function skims(): (number, number)
+					local n, far = 0, 0
+					for _, row in Wild:Near(home.x + 60, home.z + 400, 340) do
+						if row.line == "tempestray" and row.size == 1 and row.act == "skim" then
+							n += 1
+							far = math.max(far, row.z - home.z)
+						end
+					end
+					return n, far
+				end
+				expect((skims())).toBe(0)
+				Land:SetWeather("jelly", "thunder", 60)
+				local most, out = 0, 0
+				for _ = 1, 40 do
+					live(h, 1)
+					local n, far = skims()
+					most, out = math.max(most, n), math.max(out, far)
+				end
+				expect(most >= 12).toBe(true)
+				expect(out > 420).toBe(true) -- they were out where it is deep
+				Land:SetWeather("jelly", "clear", 60)
+				live(h, 6)
+				expect((skims())).toBe(0)
+			end
+		)
+
+		it("sleeps under the grass of a hill until a kitten has walked about on it", function()
+			local h, Wild, at, hour = world(nil, Lands.FIRST)
+			local Land = h:System("Land")
+			local p = h:Join()
+			at[p] = { x = 430, z = 300, r = 0, land = "toon" }
+			hour(12)
+			live(h, 3)
+			local function sleeper(): any
+				for _, row in Wild:Near(430, 430, 9) do
+					if row.size == 3 then
+						return row
+					end
+				end
+				return nil
+			end
+			expect(sleeper().act).toBe("sleep")
+			expect(Land:Height(430, 430) - Land:Floor(430, 430) > 40).toBe(true)
+			at[p].size = 1
+			at[p].x, at[p].z = 432, 440
+			live(h, 9)
+			expect(sleeper().act).toBe("sleep") -- a horse it does not even feel
+			at[p].size = 0
+			local seen = {}
+			for _ = 1, 40 do
+				live(h, 0.5)
+				seen[sleeper().act] = true
+			end
+			expect(seen).toEqual({ sleep = true, doze = true, sneeze = true })
+			expect(sleeper().act).toBe("sleep")
+		end)
+
+		it("keeps the mochibuns in their pockets, and ties the drizzlets to strings", function()
+			local h, Wild, at, hour = world(nil, Lands.FIRST)
+			local home = Lands.ById.plush
+			local p = h:Join()
+			local function count(line, act, x, z)
+				at[p] = { x = home.x + x, z = home.z + z + 60, r = 0, land = "plush" }
+				live(h, 4)
+				local n = 0
+				for _, row in Wild:Near(home.x + x, home.z + z, 110) do
+					n += if row.line == line and row.act == act then 1 else 0
+				end
+				return n
+			end
+			hour(12)
+			expect(count("mochibun", "tuck", -120, 150)).toBe(8) -- day: the little ones sleep in it
+			expect(count("mochibun", "pocket", -100, -170) >= 2).toBe(true)
+			hour(16)
+			expect(count("drizzlet", "float", -60, 400) >= 5).toBe(true)
 		end)
 
 		it("sends somebody new running to her in her first great weather", function()
@@ -602,7 +771,7 @@ return function(t)
 				local key = one(first, 120).key
 				expect(Wild:Waits(p, key)).toBe(true)
 				at[p].x, at[p].z = x, z
-				h:Advance(3)
+				live(h, 5)
 				expect(h:LastEvent(p, "Wild.Woke").payload.line).toBe(first)
 				expect(blankets()[first]).toBe(nil)
 				expect(Wild:Waits(p, key)).toBe(false)

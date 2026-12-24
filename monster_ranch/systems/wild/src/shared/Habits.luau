@@ -8,6 +8,11 @@
 	  pace    legs: 1 = as its size goes; dash = it darts and stops, amble = it never hurries
 	  bold    0 runs from a leaf, 1 walks up to a hill          play   0 to 1: how much it wants to bow and race
 	  sleep   pile (in a heap), side (next to each other), alone, guard (one stays awake)
+	  up      where it is most of the time when it is awake, not on the ground (shared/Perches): what it does there (Herd.ACTS), seconds
+	          up there and on the ground. bed = what it does there when it sleeps
+	  often   its scene comes so many times as late as others' do (0.35: it is what they do nearly all day)
+	  hill    what one as tall as a hill does, instead of the quiet things they all do
+	  storm   thunder: "sea" = they come in from the sea and leap through the lagoon, "out" = nobody sleeps through it
 	  swims   goes into water as if it were grass
 	  sign    its one gesture that points at something: "hill" = it turns to somebody big and does this, "kitten" = it hides behind the
 	          smallest one from somebody big, "land" = it looks over to another land (a guest: to its home under the cloud)
@@ -25,6 +30,11 @@ export type Habit = {
 	sleep: string,
 	swims: boolean?,
 	sign: { to: string, act: string },
+	up: { act: string, stay: { number }, rest: { number } }?,
+	bed: string?,
+	often: number?,
+	hill: { string }?,
+	storm: string?,
 }
 
 local function habit(row: any): Habit
@@ -74,9 +84,10 @@ local Habits: { [string]: Habit } = {
 		bold = 0.7,
 		play = 0.9,
 		sleep = "pile",
+		storm = "out",
 	}),
 	inklet = habit({
-		far = "One makes a face, and a beat later they all make it.",
+		far = "Hang on the roofs like wet socks and drip pictures on the street.",
 		sign = { to = "kitten", act = "shy" },
 		scene = "copy",
 		with = { list = { "wave", "spin", "shy", "boing", "proud" } },
@@ -85,6 +96,7 @@ local Habits: { [string]: Habit } = {
 		bold = 0.25,
 		play = 0.4,
 		sleep = "side",
+		up = { act = "hang", stay = { 45, 100 }, rest = { 14, 30 } },
 	}),
 	cometkit = habit({
 		far = "They press together, count to three and shoot apart like a star.",
@@ -97,6 +109,7 @@ local Habits: { [string]: Habit } = {
 		bold = 0.8,
 		play = 0.95,
 		sleep = "pile",
+		bed = "lamp",
 	}),
 	-- ─── Jelly Lagoon ───
 	bubblin = habit({
@@ -141,6 +154,7 @@ local Habits: { [string]: Habit } = {
 		play = 0.8,
 		sleep = "side",
 		swims = true,
+		storm = "sea",
 	}),
 	gulperling = habit({
 		far = "One tells a story, the others sit before it with their mouths open.",
@@ -203,7 +217,7 @@ local Habits: { [string]: Habit } = {
 	}),
 	-- ─── Plush Hills ───
 	mochibun = habit({
-		far = "Lie in a heap like dumplings, and the heap breathes.",
+		far = "Look out of a pocket in a row, and duck one after the other.",
 		sign = { to = "kitten", act = "shy" },
 		scene = "pile",
 		with = { act = "doze", last = "boing" },
@@ -212,11 +226,14 @@ local Habits: { [string]: Habit } = {
 		bold = 0.45,
 		play = 0.5,
 		sleep = "pile",
+		up = { act = "pocket", stay = { 40, 90 }, rest = { 14, 30 } },
+		bed = "tuck",
 	}),
 	pengling = habit({
-		far = "Stand pressed together, and the ones outside keep pushing in.",
+		far = "Walk one behind another, all in one long scarf.",
 		sign = { to = "kitten", act = "shiver" },
-		scene = "huddle",
+		scene = "scarf",
+		often = 0.35,
 		day = { shiver = 2, wander = 3, proud = 2, bump = 1, trick1 = 2, look = 1, greet = 1 },
 		pace = 0.75,
 		bold = 0.5,
@@ -225,7 +242,7 @@ local Habits: { [string]: Habit } = {
 		swims = true,
 	}),
 	drizzlet = habit({
-		far = "Jump in a ring, one after the other, as if there were puddles.",
+		far = "Float on strings like balloons and water the flowers below.",
 		sign = { to = "land", act = "hop" },
 		scene = "wave",
 		with = { act = "hop", rest = "stand", ring = true },
@@ -233,6 +250,7 @@ local Habits: { [string]: Habit } = {
 		pace = 0.85,
 		bold = 0.5,
 		play = 0.55,
+		up = { act = "float", stay = { 50, 110 }, rest = { 12, 26 } },
 	}),
 	tinselkit = habit({
 		far = "Sing in a half circle; each takes a turn in front.",
@@ -243,6 +261,7 @@ local Habits: { [string]: Habit } = {
 		bold = 0.65,
 		play = 0.75,
 		sleep = "pile",
+		hill = { "trick1", "call", "trick1", "sit", "trick3", "awe" }, -- its railway leaves the station
 	}),
 	-- ─── Foil Fair ───
 	nullkit = habit({

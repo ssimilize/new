@@ -4,7 +4,7 @@
 	    id u16, x i16, z i16 (sixteenths of a stud), heading u8 (256 = a full turn), size (2 bits, high) + act (6 bits) u8
 
 		Herd.write(data, at, id, x, z, r, size, act)        Herd.read(data, at) -> id, x, z, r, size, act
-		Herd.ACTS[code] = { name, moves?, own?, act?, mood?, again? }        Herd.CODE[name] = code
+		Herd.ACTS[code] = { name, moves?, own?, act?, mood?, again?, up? }        Herd.CODE[name] = code
 		Herd.studs(id, size) -> how tall this one is: nobody is exactly as tall as the next
 
 	An act says what a body does; the client knows how (client/Bodies). own = a move of the pet library or of its line,
@@ -22,6 +22,7 @@ export type Act = {
 	trick: number?,
 	mood: string?,
 	again: number?,
+	up: boolean?, -- not on the ground
 	look: string?, -- "player": at the nearest one, "other": at the nearest monster, "sky"
 }
 
@@ -76,6 +77,15 @@ local ACTS: { Act } = {
 	{ name = "eat", own = "eat", again = 0.4 },
 	{ name = "surprised", own = "surprised", again = 5, look = "player" },
 	{ name = "arrive", own = "shake", again = 9 }, -- out of a burrow: it grows into the picture
+	-- Not on the ground (shared/Perches, client/Perch): how high is no matter of the wire.
+	{ name = "hang", own = "shake", again = 7, mood = "sleepy", up = true }, -- head down from an eave, a big one over the roof
+	{ name = "lamp", act = "sleep", mood = "sleepy", up = true }, -- in a lamp of the beanstalk
+	{ name = "comet", moves = true, mood = "excited", up = true }, -- a falling star, down to the meadow or home again
+	{ name = "float", act = "wave", again = 4, mood = "happy", up = true }, -- a balloon on a string
+	{ name = "pocket", own = "wow", again = 5, up = true }, -- only its head looks out
+	{ name = "tuck", act = "sleep", mood = "sleepy", up = true }, -- the same, asleep
+	{ name = "scarf", moves = true, mood = "happy" }, -- in a row, each holding on to one long scarf
+	{ name = "skim", moves = true, mood = "excited", up = true }, -- over the water in leaps
 }
 
 local CODE: { [string]: number } = {}

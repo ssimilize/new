@@ -220,7 +220,8 @@ budling 0 7 5-20 335 330 70; budling 1 3 5-20 335 330 70; budling 0 3 5-20 -125 
 staticat 1 10 7-19 370 145 55; staticat 2 1 7-19 370 145 55; staticat 3 1 0-24 370 145 55; staticat 1 4 7-19 -385 110 35; staticat 0 4 7-19 235 -210 30; staticat 1 3 7-19 235 -210 30
 inklet 2 3 18-6 -330 -300 70; inklet 1 4 18-6 -330 -300 70; inklet 0 2 18-6 -225 395 45; inklet 1 4 18-6 -225 395 45; inklet 2 1 18-6 -225 395 45
 cometkit 1 4 21-4 0 -205 30; cometkit 3 1 21-4 -170 -430 35; yetikit 1 4 0-24 0 -440 25; mossbun 2 1 0-24 440 0 25
+budling 3 1 0-0 430 430 8
 ```
-The last two are guests from the neighbours, in their own stuff; every day another family at another gate.
+The last row is the hill that is none (`Perches.mound`): it always sleeps, grass on its back. The two before it are guests from the neighbours, in their own stuff; every day another family at another gate.
 
 **To be built, in the order of the first evening:** 1 the dog along his new line, with `Dog.top` · 2 Baron Most, vacuum, drops · 3 bridge, wet stones, boulder · 4 burrow kit (fur wall, root, mole's room, letter slot, doormat) · 5 grass blades for kittens · 6 posts, pegs, rope · 7 Bolster at 150 studs under a grass blanket, and his Hollow · 8 the eye at the foot of a home hill · 9 bed sheet. Later: Posy, Blot, the dog standing up.

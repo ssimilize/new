@@ -23,6 +23,7 @@ local Lands, Lines = require(Content.Lands), require(Content.Lines)
 local Herd = require(Wild.Herd)
 local Habits = require(Wild.Habits)
 local Config = require(Wild.Config)
+local Aloft = require(script.Parent.Aloft)
 local Notice = require(script.Parent.Notice)
 local Scenes = require(script.Parent.Scenes)
 
@@ -35,6 +36,7 @@ local STAND, WALK, RUN, CREEP, FLEE = CODE.stand, CODE.walk, CODE.run, CODE.cree
 local Life = { Notice = Notice, RACE = Config.RACE, RUNS = RUN, CREEPS = CREEP, FLEES = FLEE }
 Life.__index = Life
 Notice.Attach(Life)
+Aloft.Attach(Life)
 
 -- Everyday acts: seconds at least and at most.
 local LONG: { [string]: { number } } = {
@@ -128,6 +130,7 @@ function Life:Herd(row): any
 		guest = row.guest or false, -- the day it came: a family that visits this land (content/Calendar)
 		leaves = false, -- its week is over: who goes is not made up for
 		own = row.own == true, -- a single one that somebody leads: where it is, there is its home
+		still = row.still, -- it lies there and faces so (radians): grass grows on it
 		alone = row.alone == true, -- one that came for its own reasons: no scenes, no trips
 	}
 	table.insert(self.herds, herd)
@@ -219,6 +222,7 @@ function Life:Drop(m)
 	local herd = m.herd
 	table.remove(herd.list, table.find(herd.list, m))
 	self:Alone(m)
+	Aloft.Off(m)
 	if #herd.list == 0 and (herd.alone or herd.leaves) then
 		table.remove(self.herds, table.find(self.herds, herd))
 	else
@@ -389,7 +393,16 @@ function Life:Alone(m)
 end
 
 function Life:Free(m): boolean
-	return not (m.held or m.notice or m.pair or m.gone or m.herd.asleep or m.herd.trip or m.herd.scene)
+	return not (
+		m.held
+		or m.notice
+		or m.pair
+		or m.gone
+		or m.perch
+		or m.herd.asleep
+		or m.herd.trip
+		or m.herd.scene
+	)
 end
 
 function Life:Pair(a, b, kind: string, now: number)
@@ -619,6 +632,9 @@ end
 
 function Life:_feel(m, now: number)
 	local rng, h = self.rng, m.herd
+	if Aloft.Up(self, h, m, now) then
+		return
+	end
 	if rng:Next() < Config.SIGN.often and self:Sign(m, now) then
 		return
 	end
@@ -644,7 +660,8 @@ function Life:_feel(m, now: number)
 	elseif m.size >= 2 and (name == "boing" or name == "hop" or name == "roll" or name == "tailspin") then
 		name = if rng:Next() < 0.5 then "stretch" else "shake" -- the big ones know that the ground would answer
 	elseif m.size == 3 then
-		name = ({ "lie", "doze", "awe", "sit", "yawn", "look" })[rng:Int(1, 6)]
+		local quiet = m.habit.hill or { "lie", "doze", "awe", "sit", "yawn", "look" }
+		name = quiet[rng:Int(1, #quiet)]
 	end
 	local long = LONG[name] or OTHER
 	local seconds = long[1] + rng:Next() * (long[2] - long[1])
@@ -677,7 +694,25 @@ function Life:Lent(h, hour: number): boolean
 end
 
 function Life:_out(h, hour: number): boolean
-	return within(hour, h.from, h.till) or self:Lent(h, hour)
+	return within(hour, h.from, h.till) or self:Lent(h, hour) or self:Storms(h)
+end
+
+-- Thunder over its land, and it is one of those who love it (or cannot sleep).
+function Life:Storms(h): boolean
+	return h.habit.storm ~= nil and not h.guest and self.env.Thunder ~= nil and self.env.Thunder(h.land)
+end
+
+-- In a storm they come in from the sea and leap in a long bow through the lagoon: a wedge, the first one in front. a = how far round.
+local BOW = { x = -30, z = 175, wide = 150, long = 190, pace = 38 } -- from the home of the herd: its middle, half its width and length
+local function wedge(h, m, now: number): (number, number)
+	local row = (m.part + 1) // 2
+	local back = row * 1.5 * h.unit
+	local a = (now - h.trip.at) * BOW.pace / BOW.long - back / BOW.long
+	local x, z = h.homeX + BOW.x + sin(a) * BOW.wide, h.homeZ + BOW.z + cos(a) * BOW.long
+	local side = row * 1.1 * h.unit * (if m.part % 2 == 0 then 1 else -1)
+	local dx, dz = cos(a) * BOW.wide, -sin(a) * BOW.long
+	local d = sqrt(dx * dx + dz * dz)
+	return x + dz / d * side, z - dx / d * side
 end
 
 -- Its place in the night.
@@ -706,6 +741,9 @@ end
 -- Where they are together: at home in their sleep; by day in the clearing where one sees them best (Glade).
 function Life:_stage(h)
 	h.x, h.z = h.homeX, h.homeZ
+	if h.still then
+		return
+	end
 	if h.asleep or h.alone or not self.env.Glades then
 		return
 	end
@@ -721,13 +759,25 @@ function Life:_blocks(h)
 	h.blocks = self.env.Blocks(h.x, h.z, h.r + 60)
 end
 
+-- Whoever has something better to do than stand on the ground is called together less often.
+local function late(h): number
+	return if h.perches and h.habit.up then 3 else h.habit.often or 1
+end
+
 -- Somebody comes near for the first time in a while: everybody is where the hour wants it.
 function Life:_settle(h, now: number, hour: number)
 	h.asleep = not self:_out(h, hour)
 	h.scene, h.trip = nil, nil
 	self:_stage(h)
-	h.sceneAt = now + 8 + self.rng:Next() * 25
+	if h.perches == nil then
+		h.perches = self.env.Perches and self.env.Perches(h) or false
+	end
+	h.sceneAt = now + (8 + self.rng:Next() * 25) * late(h)
 	h.driftAt = now + 30 + self.rng:Next() * 40
+	local storm = h.habit.storm == "sea" and self:Storms(h)
+	if storm then
+		h.trip = { kind = "storm", at = now, till = math.huge }
+	end
 	h.tripAt = now + 70 + self.rng:Next() * 120
 	self:_blocks(h)
 	for _, m in h.list do
@@ -735,7 +785,22 @@ function Life:_settle(h, now: number, hour: number)
 			self:Alone(m)
 			halt(m)
 			m.notice, m.v, m.face = nil, 0, nil
-			if h.asleep then
+			Aloft.Off(m)
+			if h.still then
+				m.x, m.z, m.r = h.homeX, h.homeZ, h.still
+				say(m, "sleep")
+			elseif storm then
+				m.x, m.z = wedge(h, m, now)
+				m.till = 0
+			elseif h.asleep and Aloft.Put(h, m, now, true, math.huge) then
+				m.up = nil
+			elseif
+				not h.asleep
+				and self.rng:Next() < 0.8
+				and Aloft.Put(h, m, now, false, 10 + self.rng:Next() * 80)
+			then
+				m.up = true
+			elseif h.asleep then
 				m.x, m.z, m.r = bed(h, m)
 				say(m, sleeper(h, m))
 			else
@@ -795,6 +860,18 @@ function Life:_plan(h, now: number, hour: number)
 	if asleep or h.alone then
 		return
 	end
+	local stormy = h.trip ~= nil and h.trip.kind == "storm"
+	if h.habit.storm == "sea" and self:Storms(h) ~= stormy then
+		h.scene = nil
+		h.trip = if stormy then nil else { kind = "storm", at = now, till = math.huge }
+		self:_stage(h)
+		h.sceneAt = now + 25
+		for _, m in h.list do
+			self:Alone(m)
+			halt(m)
+			m.till, m.after, m.there = now + 1 + m.luck * 2, "shake", nil
+		end
+	end
 	local scene = h.scene
 	if scene then
 		if not scene.began then
@@ -803,7 +880,7 @@ function Life:_plan(h, now: number, hour: number)
 			end
 		elseif now > scene.began + scene.def.seconds then
 			h.scene = nil
-			h.sceneAt = now + Config.SCENE[1] + rng:Next() * (Config.SCENE[2] - Config.SCENE[1])
+			h.sceneAt = now + (Config.SCENE[1] + rng:Next() * (Config.SCENE[2] - Config.SCENE[1])) * late(h)
 			for _, m in h.chorus do
 				halt(m)
 				m.till = now + rng:Next() * 2.5
@@ -914,7 +991,7 @@ function Life:_play(h, m, now: number, dt: number)
 		-- Whoever is behind hurries; who is nearly there goes as fast as its place does.
 		m.speed = min(walk * pace * (1 + min(1.2, far / (3 * m.studs))), Config.RUN[m.size + 1] * 1.15)
 		m.brave = true
-		if not self:Move(m, dt) then
+		if not self:Move(m, dt, if scene.began and scene.def.does then CODE[scene.def.does] else nil) then
 			if not scene.began and far > 1.2 * m.studs then
 				scene.missing += 1
 			end
@@ -936,7 +1013,18 @@ end
 -- On the way together: each behind the one before it, the first one knows where to.
 function Life:_trip(h, m, now: number, dt: number)
 	local trip = h.trip
-	if trip.kind == "drink" then
+	if trip.kind == "storm" then
+		m.tx, m.tz = wedge(h, m, now)
+		if m.part == 0 then
+			h.x, h.z = m.x, m.z -- the herd is where they are, so that whoever is near them is told
+		end
+		local far = sqrt((m.tx - m.x) ^ 2 + (m.tz - m.z) ^ 2)
+		m.speed = BOW.pace + min(40, far * 0.9)
+		m.brave = true
+		self:Move(m, dt, CODE.skim)
+		m.brave = nil
+		return
+	elseif trip.kind == "drink" then
 		if not m.tx and not m.there then
 			local off = (m.part - (#h.chorus - 1) / 2) * 1.15 * h.unit
 			local x, z = trip.x + cos(trip.face) * off, trip.z - sin(trip.face) * off
@@ -989,8 +1077,14 @@ function Life:_trip(h, m, now: number, dt: number)
 end
 
 function Life:_sleep(h, m, now: number, dt: number)
+	if h.still then
+		say(m, "sleep") -- the hill that is none: it never turns over
+		return
+	end
 	if now < (m.bedAt or 0) then
 		self:Carry(m, dt, now)
+		return
+	elseif h.perches and m.act ~= CODE.sleep and Aloft.Bed(self, h, m, now) then
 		return
 	end
 	if m.act == CODE.sleep then
@@ -1013,9 +1107,11 @@ end
 function Life:_member(h, m, now: number, dt: number)
 	if m.held then
 		m.v = 0
+		Aloft.Off(m)
 		return
 	end
 	if m.notice then
+		Aloft.Off(m) -- right in front of whoever looked up
 		if Notice.Step(self, m, now, dt) then
 			return
 		end
@@ -1025,6 +1121,26 @@ function Life:_member(h, m, now: number, dt: number)
 		if h.asleep then
 			m.bedAt = now + 2
 		end
+	end
+	if m.wake then
+		-- Somebody small has walked about on it: one eye opens, it has to sneeze, and it sleeps on.
+		local since = now - m.wake
+		m.v = 0
+		say(
+			m,
+			if since < 4.5
+				then "doze"
+				elseif since < 7.5 then "sneeze"
+				elseif since < 10 then "doze"
+				else "sleep"
+		)
+		if since > 10 then
+			m.wake = nil
+		end
+		return
+	end
+	if m.perch and Aloft.Step(self, h, m, now, dt) then
+		return
 	end
 	if h.asleep then
 		self:_sleep(h, m, now, dt)

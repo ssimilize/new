@@ -112,6 +112,35 @@ return function(t)
 			expect(problems(c)).toEqual({})
 		end)
 
+		it("shows them on the roofs at night: over the street, with pictures under them", function()
+			local h, _, Wild, c, stand = world()
+			h:Advance(((22 - h:System("Land"):Hour()) % 24) * 60)
+			stand(-318, -268)
+			go(c, 12)
+			local mine, Land = c.kernel:Get("Wild"), h:System("Land")
+			local hang, high = 0, 0
+			for _, row in Wild:Near(-330, -300, 110) do
+				local at = row.act == "hang" and mine:At(row.key)
+				if at then
+					hang += 1
+					high += if at.Position.Y - Land:Floor(row.x, row.z) > 4 then 1 else 0
+				end
+			end
+			expect(hang >= 3).toBe(true)
+			expect(high).toBe(hang)
+			local stats = mine:Stats()
+			expect({ stats.aloft >= hang, stats.pictures > 0, stats.pictures <= 18 }).toEqual({
+				true,
+				true,
+				true,
+			})
+			-- She goes: nothing of theirs is left behind.
+			stand(600, 600)
+			go(c, 18)
+			expect(mine:Stats().pictures).toBe(0)
+			expect(problems(c)).toEqual({})
+		end)
+
 		it("shows everybody who is near, where they are", function()
 			local _, _, Wild, c, stand = world()
 			go(c, 3)

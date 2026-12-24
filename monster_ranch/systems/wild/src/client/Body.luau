@@ -2,7 +2,7 @@
 	Body: a wild monster near enough to be a critter. It knows how to do each act of shared/Herd.
 
 		Body.new(ctx, row) -> body           unseen until its mesh is there: `body.shown`
-		body:Step(now, x, y, z, r, act, speed, turn, slope)
+		body:Step(now, x, y, z, r, act, speed, turn, slope, aloft?)
 		body:Size(size)                      it is another size now: it swells or shrinks, and gets the body of that size as soon as there is one
 		body:Coat(id | nil)                  the look of a weather, or its own again
 		body:Hide(on)                        out of the world, but kept ready
@@ -222,7 +222,8 @@ function Body:Step(
 	act: number,
 	speed: number,
 	turn: number,
-	slope: number
+	slope: number,
+	aloft: CFrame? -- not on the ground: exactly here (Perch)
 )
 	local one = self.critter
 	if self.next then
@@ -245,7 +246,10 @@ function Body:Step(
 		return
 	end
 	local place = CFrame.new(x, y, z) * CFrame.Angles(0, r, 0) * CFrame.Angles(slope, 0, 0)
-	if speed > 0 or turn ~= 0 or self.x ~= x or self.z ~= z or self.r ~= r or self.y ~= y then
+	if aloft then
+		self.x = nil
+		one:Place(aloft)
+	elseif speed > 0 or turn ~= 0 or self.x ~= x or self.z ~= z or self.r ~= r or self.y ~= y then
 		self.x, self.y, self.z, self.r = x, y, z, r
 		one:Place(place)
 	end

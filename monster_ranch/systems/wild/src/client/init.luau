@@ -14,7 +14,8 @@
 	                                    (Wild:Body), whoever holds it may move that
 	  Wild:Soon(x, z, seconds?)         she will be there in a moment (a film, a flight): the bodies of the herds round this place are
 	                                    made first, the nearest before all others. Ends by itself when she is there, or after 90 s
-	  Wild:Stats() -> { all, bodies, shapes, leaves, ms }      leaves = so many still sleep under a leaf, without a body
+	  Wild:Stats() -> { all, bodies, shapes, leaves, aloft, pictures, scarves, ms }      leaves = so many still sleep under
+	                                    a leaf, without a body; aloft = so many hang, float or look out of a pocket (Perch)
 	Cues
 	  Bowed { key, id, line, stuff, size }      this one asks YOU to play        Rested { key }      it has given up asking
 ]]
@@ -27,10 +28,12 @@ local Air = require(ReplicatedStorage.Systems.Land.Air)
 local Config = require(ReplicatedStorage.Systems.Wild.Config)
 local Habits = require(ReplicatedStorage.Systems.Wild.Habits)
 local Herd = require(ReplicatedStorage.Systems.Wild.Herd)
+local Perches = require(ReplicatedStorage.Systems.Wild.Perches)
 local Blanket = require(script.Blanket)
 local Body = require(script.Body)
 local Bowl = require(script.Bowl)
 local Far = require(script.Far)
+local Perch = require(script.Perch)
 local Track = require(script.Track)
 local Tuft = require(script.Tuft)
 
@@ -41,6 +44,7 @@ local Land: any
 local far: any
 local blanket: any
 local tuft: any
+local perch: any
 local soon: any -- { x, z, till }: where she will be in a moment
 local veils: { [string]: (any) -> boolean } = {}
 local rows: { [number]: any } = {}
@@ -89,7 +93,7 @@ end
 
 function Wild:At(key: string): CFrame?
 	local row = find(key)
-	return row and CFrame.new(row.x, row.y, row.z) * CFrame.Angles(0, row.r, 0)
+	return row and (row.at or CFrame.new(row.x, row.y, row.z) * CFrame.Angles(0, row.r, 0))
 end
 
 function Wild:Body(key: string): any
@@ -127,7 +131,17 @@ function Wild:Stats(): any
 	for _, row in list do
 		shapes += if row.shape then 1 else 0
 	end
-	return { all = #list, bodies = bodies, shapes = shapes, leaves = tuft:Count(), ms = spent }
+	local up = perch:Stats()
+	return {
+		all = #list,
+		bodies = bodies,
+		shapes = shapes,
+		leaves = tuft:Count(),
+		aloft = up.aloft,
+		pictures = up.pictures,
+		scarves = up.scarves,
+		ms = spent,
+	}
 end
 
 -- ─── Who is there ────────────────────────────────────────────────────────────────────
@@ -140,6 +154,7 @@ local function drop(row)
 	end
 	far:Hide(row)
 	tuft:Hide(row)
+	perch:Hide(row)
 	if row.bowed then
 		row.bowed = false
 		ctx.Cue:Publish("Rested", { key = row.key })
@@ -345,7 +360,8 @@ local function rank()
 			drop(row)
 			continue
 		end
-		local to = Vector3.new(row.x, row.y + row.studs / 2, row.z) - eye
+		local high = if row.aloft and row.at then row.at.Position.Y else row.y
+		local to = Vector3.new(row.x, high + row.studs / 2, row.z) - eye
 		local away = to.Magnitude
 		local pixels = row.studs * focal / max(1, away - row.studs * 0.5)
 		if away > row.studs * 2 and to:Dot(look) < -row.studs then
@@ -405,7 +421,8 @@ local function stand(row, dt: number, moved: boolean)
 		return
 	end
 	local x, z = row.x, row.z
-	local y = Land:Height(x, z)
+	-- Whoever lies under the grass of a hill does not lie on it.
+	local y = if row.size == 3 and perch:Under(row) then Land:Floor(x, z) else Land:Height(x, z)
 	local slope = 0
 	if row.swims and y < 0 then
 		y = max(y, -0.3 * row.studs) -- it swims: what is over the water is its back and head
@@ -463,6 +480,7 @@ local function step(dt: number)
 		if row.hidden or row.veiled then
 			far:Hide(row)
 			tuft:Hide(row)
+			perch:Hide(row)
 			if row.body and (row.hidden or act ~= HELD) then
 				row.body:Hide(true)
 			end
@@ -488,6 +506,12 @@ local function step(dt: number)
 		if row.veiled and act ~= HELD then
 			continue
 		end
+		-- Not on the ground: it hangs, floats, flies or looks out of a pocket.
+		local place = if act ~= HELD and not ox
+			then perch:Pose(row, x, row.y, z, r, act, speed, now, dt)
+			else nil
+		local y = if place then place.Position.Y else row.y
+		row.at = place or CFrame.new(x, y, z) * CFrame.Angles(0, r, 0)
 		local body = row.body
 		if body then
 			body:Hide(false)
@@ -496,7 +520,7 @@ local function step(dt: number)
 			else
 				body:Back()
 			end
-			body:Step(now, x, row.y, z, r, act, speed, turn, row.slope)
+			body:Step(now, x, y, z, r, act, speed, turn, row.slope, place)
 		end
 		if row.veiled then
 			continue -- held: its body belongs to whoever shows it
@@ -510,16 +534,17 @@ local function step(dt: number)
 		elseif act ~= HELD and row.due and row.pixels > (if row.tuft then 0.7 * BARE else BARE) then
 			far:Hide(row)
 			row.seen = true
-			tuft:Show(row, x, row.y, z, r, speed, now)
+			tuft:Show(row, x, y, z, r, speed, now)
 		elseif row.pixels > 3 then
 			tuft:Hide(row)
-			far:Show(row, x, row.y, z, r, act, speed, now)
+			far:Show(row, x, y, z, r, act, speed, now)
 		else
 			far:Hide(row)
 			tuft:Hide(row)
 		end
 	end
 	tuft:Step(now)
+	perch:Step(list, now)
 	far:Flush()
 	spent += ((os.clock() - began) * 1000 - spent) * 0.05
 end
@@ -538,6 +563,14 @@ function Wild.Init(context)
 	table.clear(veils)
 	blanket = Blanket.start(ctx)
 	tuft, soon = Tuft.new(ctx), nil
+	perch = Perch.new(ctx, Land)
+	for _, land in Lands.List do
+		if Lands.open(land.id) and Perches.mound(land.id) then
+			Land:RegisterTop("mound_" .. land.id, function(x, z)
+				return Perches.top(Land, land.id, x, z)
+			end)
+		end
+	end
 	ctx.Net:On("Herd", told)
 	ctx.Net:On("Gone", function(gone)
 		for _, id in gone.ids do

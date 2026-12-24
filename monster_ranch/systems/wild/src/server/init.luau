@@ -44,6 +44,7 @@ local Rules = require(ReplicatedStorage.Content.Big)
 local Config = require(ReplicatedStorage.Systems.Wild.Config)
 local Herd = require(ReplicatedStorage.Systems.Wild.Herd)
 local Herds = require(ReplicatedStorage.Systems.Wild.Herds)
+local Perches = require(ReplicatedStorage.Systems.Wild.Perches)
 local Life = require(script.Life)
 local Glade = require(script.Glade)
 local LostBaby = require(script.LostBaby)
@@ -105,8 +106,8 @@ end
 local function blocks(x: number, z: number, reach: number): { any }
 	local list = {}
 	for _, thing in Land:Things(x, z, reach) do
-		if (thing.r or 0) > 0.8 then
-			table.insert(list, { x = thing.x, z = thing.z, r = thing.r })
+		if thing.wide > 2 and thing.tall > 1 and not thing.up and not thing.on then
+			table.insert(list, { x = thing.x, z = thing.z, r = 0.42 * thing.wide })
 		end
 	end
 	return list
@@ -542,6 +543,25 @@ local function watched(m): boolean
 	return false
 end
 
+-- A kitten walks about on a hill, and it is none.
+local function tickle()
+	local now = ctx:Exact()
+	for _, h in life.herds do
+		local m = h.still and h.awake and h.list[1]
+		if m and not m.held and not m.wake and now > (m.rested or 0) then
+			local on = false
+			for _, p in players do
+				local top = if p.size == 0 then Perches.top(Land, h.land, p.x, p.z) else nil
+				on = on or top ~= nil
+			end
+			m.trod = if on then (m.trod or 0) + 0.5 else 0
+			if m.trod > 5 then
+				m.wake, m.trod, m.rested = now, 0, now + 50
+			end
+		end
+	end
+end
+
 -- Once a second: who came for a while goes, a herd that lost one grows when nobody looks.
 -- The first golden friend comes by herself (NUMBERS.md 19.4): when a great weather has run over somebody whose book has no look yet,
 -- the nearest one that she lacks and could win now runs to her and asks. Once for each weather.
@@ -649,6 +669,10 @@ local function settle()
 		for _, set in if Lands.open(land.id) then Herds[land.id] else {} do -- nobody lives in a land that is still folded up
 			local here = table.clone(set)
 			here.x, here.z = land.x + set.x, land.z + set.z
+			local mound = if set.n[4] > 0 then Perches.mound(land.id) else nil
+			if mound and mound.line == set.line and mound.x == here.x and mound.z == here.z then
+				here.still = mound.r
+			end
 			Wild:Herd(here)
 		end
 	end
@@ -771,6 +795,29 @@ function Wild.Init(context)
 		Good = good,
 		Blocks = blocks,
 		Glades = clearing,
+		Perches = function(h)
+			return Perches.of(Land, {
+				line = h.line,
+				land = h.land,
+				homeX = h.homeX,
+				homeZ = h.homeZ,
+				r = h.r,
+				guest = h.guest,
+				own = h.own,
+				alone = h.alone,
+				good = function(x, z)
+					return good(x, z, h.land, h.habit.swims)
+				end,
+			})
+		end,
+		Thunder = function(land)
+			return Land:Weather(land) == "thunder"
+		end,
+		-- A roof that somebody has shrunk or carries about holds nobody.
+		Gone = function(key)
+			local thing = Land:Thing(key)
+			return not thing or thing.natural and Big:Size(key) ~= thing.natural or false
+		end,
 		Dark = function(x, z)
 			return Land:WeatherAt(x, z) == "shadow"
 		end,
@@ -820,6 +867,14 @@ function Wild.Init(context)
 	end)
 	ctx:Every(1 / (Config.RATE * Config.PARTS), step)
 	ctx:Every(1, tidy)
+	ctx:Every(0.5, tickle)
+	for _, land in Lands.List do
+		if Lands.open(land.id) and Perches.mound(land.id) then
+			Land:RegisterTop("mound_" .. land.id, function(x, z)
+				return Perches.top(Land, land.id, x, z)
+			end)
+		end
+	end
 	ctx:Every(60, welcome)
 	lost = LostBaby.new({
 		ctx = ctx,

@@ -74,6 +74,19 @@ list.line = {
 	end,
 }
 
+-- One long scarf: slowly in a bow through the land, everybody holds on to the one before (client/Perch knits it).
+list.scarf = {
+	seconds = 60,
+	least = 3,
+	does = "scarf",
+	slot = function(i, n, t, u, _with, s)
+		local room = 1.25
+		local size = max(4.5 * u, n * u * room / 3)
+		local x, z, r = along(t * s.speed * 1.3 - i * u * room, size)
+		return x, z, "scarf", r, 1.9
+	end,
+}
+
 list.ring = {
 	seconds = 16,
 	least = 4,

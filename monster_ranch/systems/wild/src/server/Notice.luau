@@ -21,6 +21,7 @@
 
 local sin, cos, sqrt, min, max = math.sin, math.cos, math.sqrt, math.min, math.max
 
+local Aloft = require(script.Parent.Aloft)
 local Config = require(game:GetService("ReplicatedStorage").Systems.Wild.Config)
 
 local Notice = {}
@@ -60,7 +61,7 @@ local function meet(life, h, m, p, now: number): boolean
 	local far = away(m, p)
 	local gap = p.size - m.size
 	local reach = (16 + 1.8 * m.studs + 0.9 * p.studs) * p.unseen
-	if far > reach * 1.7 or now < (m.bored[p.user] or 0) then
+	if far > reach * 1.7 or now < (m.bored[p.user] or 0) or not Aloft.Near(m, far, p) then
 		return false
 	end
 	local rng, habit = life.rng, m.habit

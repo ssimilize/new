@@ -20,6 +20,7 @@ return {
 		{ line = "cometkit", n = { 0, 0, 0, 1 }, from = 21, till = 4, x = -170, z = -430, r = 35 },
 		{ line = "yetikit", n = { 0, 4, 0, 0 }, from = 0, till = 24, x = 0, z = -440, r = 25 },
 		{ line = "mossbun", n = { 0, 0, 1, 0 }, from = 0, till = 24, x = 440, z = 0, r = 25 },
+		{ line = "budling", n = { 0, 0, 0, 1 }, from = 0, till = 0, x = 430, z = 430, r = 8 },
 	},
 	jelly = {
 		{ line = "bubblin", n = { 10, 0, 0, 0 }, from = 6, till = 19, x = -130, z = -322, r = 70 },

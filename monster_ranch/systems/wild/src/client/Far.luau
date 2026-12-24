@@ -125,10 +125,10 @@ function Far:Show(row, x: number, y: number, z: number, r: number, act: number, 
 		local pace = 2.2 + speed / (2 * row.studs)
 		hop = math.abs(math.sin((now + row.id * 0.7) * pace * math.pi * 0.5)) * 0.16 * s
 		lean = -math.min(0.25, speed / row.studs * 0.05)
-	elseif shape.x == x and shape.z == z and shape.r == r and shape.flat == flat then
+	elseif shape.x == x and shape.y == y and shape.z == z and shape.r == r and shape.flat == flat then
 		return -- it stands: nothing to write
 	end
-	shape.x, shape.z, shape.r, shape.flat = x, z, r, flat
+	shape.x, shape.y, shape.z, shape.r, shape.flat = x, y, z, r, flat
 	local place = CFrame.new(x, y + hop, z) * CFrame.fromOrientation(lean, r, 0)
 	local parts, frames, count = self.parts, self.frames, self.count
 	for i, piece in PIECES do

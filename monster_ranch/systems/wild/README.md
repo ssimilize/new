@@ -29,6 +29,7 @@ Whoever liked it **bows**: chest down, rump up. That is the only way a fight beg
 |---|---|
 | `herds.py` -> `shared/Herds.luau` | who lives where, from the tables in `design/wild/lands/*.md`. Run it again after a land changed |
 | `server/Life`, `Scenes`, `Notice` | walking, needs and mood; what a herd does together; how one takes a player |
+| `shared/Perches`, `server/Aloft`, `client/Perch` | places on roofs, in lamps, in pockets, on strings: where, how one gets there, how it looks |
 | `server/LostBaby` | way 22. A way in a file of its own is the pattern for the next |
 | `server/Blankets`, `client/Blanket` | nine families that come early, each under a blanket until its day |
 | `server/Bowl`, `client/Bowl` | way 18: a bowl at your gate, one or three of your lights in it; after two hours away somebody sits there |
@@ -87,6 +88,17 @@ a bowl filled from afar or with lights one does not have:
 The server moves a third of the herds every thirtieth of a second. `h:Advance(60)` lets it tick once a second only: enough for rules, but
 nobody gets anywhere and standing herds fall silent on the screen. Whatever is about walking steps in thirtieths; a
 picture scene calls `h.adapters._step()` after each of them, for `s:Step` too ticks the server once a second only.
+
+## Not on the ground (shared/Perches, server/Aloft, client/Perch)
+- A family may have places that are not on the ground: `Habits.up` (where it is most of the day) and `Habits.bed` (where it sleeps).
+  `Perches.of` finds the places in the land; the wire tells only x and z and the act, each side works out how high that is.
+- Inklets hang from the eaves of the washing street, a big one over a whole roof, and drip pictures that live for five seconds.
+  Cometkits sleep in the six lamps over the beanstalk by day and fall down as stars at nine. Mochibuns look out of pockets, drizzlets
+  float on strings and water flowers, penglings walk in one long scarf (scene `scarf`), the Tinselkit hill shows its railway.
+- Up there nobody notices a player unless she comes right under it, slowly: then it drops down before her and is like any other.
+- Thunder (`Habits.storm`): Tempestrays come in from the sea and leap through the lagoon in a wedge; staticats do not sleep.
+- The hill that is none (`Perches.mound`, Toon 430, 430): a Budling as tall as a hill under grass one can climb. A kitten that walks on it
+  for five seconds makes it open an eye, sneeze and sleep on; then it rests 50 seconds.
 
 ## Nobody is bare near by (client/Tuft)
 - Larger than 24 pixels nobody is shown as a mere shape. Until its body is there it sleeps under a leaf as large as itself (`wild/leaf`,
