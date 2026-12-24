@@ -1,4 +1,5 @@
 --!native
+--# selene: allow(mixed_table)
 --[[
 	Map in the Lining: a captain without a ship. Her long coat hangs over her shoulders, nobody is in its sleeves, and the wind takes
 	it for a sail: two broad points, a compass rose on the back with a paw where south should be. Whoever flies behind her sees why

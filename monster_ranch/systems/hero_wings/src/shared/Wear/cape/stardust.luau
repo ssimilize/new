@@ -1,4 +1,5 @@
 --!native
+--# selene: allow(mixed_table)
 --[[
 	Wishes: a cape of evening light that has no hem: below it breaks up into stars, and they hang on nothing and come after
 	her. It shines by itself; in a dive the stars draw a trail.

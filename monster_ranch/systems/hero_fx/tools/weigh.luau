@@ -24,7 +24,10 @@ for _, part in effect.kit._folder:GetDescendants() do
 		local n = #part._group.face / 3
 		all += n
 		local size = part._first
-		table.insert(rows, { n, string.format("%6d  %-10s %.1f x %.1f x %.1f", n, part.Name, size.X, size.Y, size.Z) })
+		table.insert(
+			rows,
+			{ n, string.format("%6d  %-10s %.1f x %.1f x %.1f", n, part.Name, size.X, size.Y, size.Z) }
+		)
 	end
 end
 table.sort(rows, function(a, b)

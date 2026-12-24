@@ -100,7 +100,7 @@ return {
 			end,
 		})
 		local WIDE = 0.09
-		Cut.split(vest, function(x, y, z)
+		Cut.split(vest, function(x, _, z)
 			-- They run down side by side; from her side on they go by the angle, or they would grow broad there.
 			local a = math.atan2(x, -z) * 0.44
 			local u = abs(a) / (2 * WIDE)
@@ -431,7 +431,7 @@ return {
 			line = if w.far then 0.02 else INK,
 			tones = {
 				tint = Lay.tone,
-				drawn = function(x: number, y: number, z: number, _, b): number
+				drawn = function(x: number, y: number, _, _, b): number
 					if b and b < 0 then
 						return 0.2
 					end

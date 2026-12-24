@@ -1,12 +1,12 @@
 {
-	"_note": "Starting defaults, to be tuned per game on a real low-end device. Runtime numbers and static instances/unique_textures/gui_objects come from the low-end-mobile column of research/04-roblox-memory-and-engine-limits.md section 2 (client_mb = total-process targets; server_mb = the < 3 GB guideline; luau_heap_mb.server = its server row). The other static counts are conservative template defaults. script_bytes: raised from 2 to 6 MB on 2026-12-23, when nine world packs and twenty systems joined the plan, to 9 MB the same day for the character creator (system hero) and the dream worlds, and to 12 MB the same evening for the moves, effects and bones of the hand-made pet lines (about 100 KB a line, 36 lines planned; the old Bodies.luau goes as they come); what a phone really pays is luau_heap_mb, measured in play. A world, a dream or a wardrobe part is required when it is first needed, never at start.",
+	"_note": "Starting defaults, to be tuned per game on a real low-end device. Runtime numbers and static instances/unique_textures/gui_objects come from the low-end-mobile column of research/04-roblox-memory-and-engine-limits.md section 2 (client_mb = total-process targets; server_mb = the < 3 GB guideline; luau_heap_mb.server = its server row). The other static counts are conservative template defaults. script_bytes: raised from 2 to 6 MB on 2026-12-23, when nine world packs and twenty systems joined the plan, to 9 MB the same day for the character creator (system hero) and the dream worlds, and to 12 MB the same evening for the moves, effects and bones of the hand-made pet lines (about 100 KB a line, 36 lines planned; the old Bodies.luau goes as they come); To 20 MB on 2026-12-24, with 31 of 36 pet lines, the sky and dream worlds and the hero's wardrobe in. Measured with scripts/weigh.luau, 16.9 MB of source are 6.1 MB on the way to a player (compiled and compressed), and a module costs memory only when it is required. what a phone really pays is luau_heap_mb, measured in play. A world, a dream or a wardrobe part is required when it is first needed, never at start.",
 	"static": {
 		"instances": 40000,
 		"parts": 15000,
 		"mesh_parts": 3000,
 		"unique_meshes": 300,
 		"unique_textures": 64,
-		"script_bytes": 12000000,
+		"script_bytes": 20000000,
 		"gui_objects": 1500,
 		"lights": 40,
 		"particle_emitters": 60,

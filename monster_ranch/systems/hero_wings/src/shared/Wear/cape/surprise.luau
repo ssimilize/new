@@ -1,4 +1,5 @@
 --!native
+--# selene: allow(mixed_table)
 --[[
 	Peekaboo: from outside a well-behaved cape with a small bow. Inside sits a cat as wide as the cape: one sees it only when the
 	cape flies up, that is with every stroke, and then it looks whoever flies behind straight in the eyes.

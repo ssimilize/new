@@ -1,4 +1,5 @@
 --!native
+--# selene: allow(mixed_table)
 --[[
 	Night Lining: a long plain cape, and nobody knows what is inside until she flies: a whole night sky, sewn in with golden
 	stars. It hangs in deep folds, blows back when she runs and lies along her in the flight, its hem curled up.

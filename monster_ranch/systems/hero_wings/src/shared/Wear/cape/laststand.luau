@@ -1,4 +1,5 @@
 --!native
+--# selene: allow(mixed_table)
 --[[
 	Last Stand: a long cape that has seen everything. The hem is torn to rags, three patches are sewn on with large stitches,
 	and it is still proud: in the flight its rags stream like small flags.

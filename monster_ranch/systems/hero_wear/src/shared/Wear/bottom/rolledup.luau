@@ -174,9 +174,7 @@ return {
 				{ P, TOP },
 				{ 0, TOP - 0.015 },
 			}
-			for i, p in line do
-				rows[i] = p
-			end
+			table.move(line, 1, #line, 1, rows)
 			local patch = w.Shape.new()
 			local owner = patch:Part("ball")
 			local function ring(share: number, z: number): { number }
@@ -238,7 +236,7 @@ return {
 				place = true,
 			})
 			-- Its end shows how it is rolled, and a coral ribbon holds it.
-			Cut.split(scroll, function(_, _, _, _, _, _, p, q2, h)
+			Cut.split(scroll, function(_, _, _, _, _, _, p)
 				if p < 0.97 then
 					return -0.1
 				end

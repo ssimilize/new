@@ -66,7 +66,8 @@ local function background()
 		local v = (H / 2 - y) / focus
 		for x = 0, W - 1 do
 			local u = (x - W / 2) / focus
-			local dx, dy, dz = vx.X + rx.X * u + ux.X * v, vx.Y + rx.Y * u + ux.Y * v, vx.Z + rx.Z * u + ux.Z * v
+			local dx, dy, dz =
+				vx.X + rx.X * u + ux.X * v, vx.Y + rx.Y * u + ux.Y * v, vx.Z + rx.Z * u + ux.Z * v
 			local r, g, bl
 			if dy < -0.01 and at.Y > 0 then
 				local far = -at.Y / dy
@@ -114,17 +115,18 @@ local function fill(p: { number }, q: { number }, o: { number }, picture: any, c
 				local d = w0 * d0 + w1 * d1 + w2 * d2
 				if d > buffer.readf32(depth, at) then
 					local e0, e1, e2 = w0 * d0 / d, w1 * d1 / d, w2 * d2 / d
-					local r, g, bl = e0 * r0 + e1 * r1 + e2 * r2, e0 * g0 + e1 * g1 + e2 * g2, e0 * b0 + e1 * b1 + e2 * b2
+					local r, g, bl =
+						e0 * r0 + e1 * r1 + e2 * r2, e0 * g0 + e1 * g1 + e2 * g2, e0 * b0 + e1 * b1 + e2 * b2
 					local see = 1 - clear
 					if picture then
 						local side = picture.side
 						local u = clamp((e0 * p[7] + e1 * q[7] + e2 * o[7]) * side // 1, 0, side - 1)
 						local v = clamp((e0 * p[8] + e1 * q[8] + e2 * o[8]) * side // 1, 0, side - 1)
 						local k = (v * side + u) * 4
-						r, g, bl = r * buffer.readu8(picture.pixels, k) / 255, g * buffer.readu8(picture.pixels, k + 1) / 255, bl * buffer.readu8(
-							picture.pixels,
-							k + 2
-						) / 255
+						r, g, bl =
+							r * buffer.readu8(picture.pixels, k) / 255,
+							g * buffer.readu8(picture.pixels, k + 1) / 255,
+							bl * buffer.readu8(picture.pixels, k + 2) / 255
 						if picture.soft then
 							see *= buffer.readu8(picture.pixels, k + 3) / 255
 						end
@@ -136,7 +138,11 @@ local function fill(p: { number }, q: { number }, o: { number }, picture: any, c
 						g = g * see + buffer.readu8(colour, at + 1) * (1 - see)
 						bl = bl * see + buffer.readu8(colour, at + 2) * (1 - see)
 					end
-					buffer.writeu32(colour, at, min(r, 255) // 1 + min(g, 255) // 1 * 256 + min(bl, 255) // 1 * 65536 + 4278190080)
+					buffer.writeu32(
+						colour,
+						at,
+						min(r, 255) // 1 + min(g, 255) // 1 * 256 + min(bl, 255) // 1 * 65536 + 4278190080
+					)
 				end
 			end
 			w0 += ax
@@ -156,7 +162,9 @@ local function between(p: { number }, q: { number }): { number }
 end
 
 local function triangle(p, q, o, picture, clear)
-	local inside = (if p[3] > NEAR then 1 else 0) + (if q[3] > NEAR then 1 else 0) + (if o[3] > NEAR then 1 else 0)
+	local inside = (if p[3] > NEAR then 1 else 0)
+		+ (if q[3] > NEAR then 1 else 0)
+		+ (if o[3] > NEAR then 1 else 0)
 	if inside == 3 then
 		fill(p, q, o, picture, clear)
 		return
@@ -176,7 +184,16 @@ local function triangle(p, q, o, picture, clear)
 	end
 end
 
-local function corner(x: number, y: number, z: number, r: number, g: number, bl: number, u: number?, v: number?): { number }
+local function corner(
+	x: number,
+	y: number,
+	z: number,
+	r: number,
+	g: number,
+	bl: number,
+	u: number?,
+	v: number?
+): { number }
 	return {
 		b[1] + b[4] * x + b[5] * y + b[6] * z,
 		b[2] + b[7] * x + b[8] * y + b[9] * z,
@@ -190,7 +207,13 @@ local function corner(x: number, y: number, z: number, r: number, g: number, bl:
 end
 
 -- place(i) -> where corner i is in the world; m(i) -> the turn of its normal.
-local function mesh(group: any, place: (number) -> (number, number, number), turn: (number) -> any, picture: any, clear: number)
+local function mesh(
+	group: any,
+	place: (number) -> (number, number, number),
+	turn: (number) -> any,
+	picture: any,
+	clear: number
+)
 	local n = group.normals
 	local count = #group.vertices // 3
 	local cx, cy, cz = table.create(count, 0), table.create(count, 0), table.create(count, 0)
@@ -200,7 +223,8 @@ local function mesh(group: any, place: (number) -> (number, number, number), tur
 		cy[i] = b[2] + b[7] * x + b[8] * y + b[9] * z
 		cz[i] = -(b[3] + b[10] * x + b[11] * y + b[12] * z)
 	end
-	local face, fn, fc, fu, uvs, colours = group.face, group.faceNormal, group.faceColour, group.faceUv, group.uvs, group.colours
+	local face, fn, fc, fu, uvs, colours =
+		group.face, group.faceNormal, group.faceColour, group.faceUv, group.uvs, group.colours
 	local flat = group.finish == "night" or group.finish == "ink" or group.ink
 	local function make(t: number): { number }
 		local i = face[t]
@@ -214,7 +238,9 @@ local function mesh(group: any, place: (number) -> (number, number, number), tur
 				+ 0.2
 					* max(
 						-0.3,
-						(m[4] * a + m[5] * bb + m[6] * cc) * lx + (m[7] * a + m[8] * bb + m[9] * cc) * ly + (m[10] * a + m[11] * bb + m[12] * cc) * lz
+						(m[4] * a + m[5] * bb + m[6] * cc) * lx
+							+ (m[7] * a + m[8] * bb + m[9] * cc) * ly
+							+ (m[10] * a + m[11] * bb + m[12] * cc) * lz
 					)
 		end
 		local r, g, bl = split(colours[fc[t]])
@@ -227,7 +253,8 @@ local function mesh(group: any, place: (number) -> (number, number, number), tur
 		end
 		-- Turned away: not even begun.
 		if cz[i] > NEAR and cz[j] > NEAR and cz[k] > NEAR then
-			local xi, yi, xj, yj, xk, yk = cx[i] / cz[i], cy[i] / cz[i], cx[j] / cz[j], cy[j] / cz[j], cx[k] / cz[k], cy[k] / cz[k]
+			local xi, yi, xj, yj, xk, yk =
+				cx[i] / cz[i], cy[i] / cz[i], cx[j] / cz[j], cy[j] / cz[j], cx[k] / cz[k], cy[k] / cz[k]
 			if (xj - xi) * (yk - yi) - (xk - xi) * (yj - yi) <= 0 then
 				continue
 			end
@@ -286,7 +313,9 @@ local function drawPart(part: any)
 	local m = { frame:GetComponents() }
 	mesh(group, function(i)
 		local x, y, z = v[i * 3 - 2] * sx, v[i * 3 - 1] * sy, v[i * 3] * sz
-		return m[1] + m[4] * x + m[5] * y + m[6] * z, m[2] + m[7] * x + m[8] * y + m[9] * z, m[3] + m[10] * x + m[11] * y + m[12] * z
+		return m[1] + m[4] * x + m[5] * y + m[6] * z,
+			m[2] + m[7] * x + m[8] * y + m[9] * z,
+			m[3] + m[10] * x + m[11] * y + m[12] * z
 	end, function()
 		return m
 	end, nil, max(part.Transparency or 0, group.transparency))
@@ -365,7 +394,9 @@ local function drawParticles(emitter: any)
 		end
 		local stretch = if emitter.Squash then along(emitter.Squash, t) else 0
 		local half = size / c[3] * focus
-		local wide, tall = half * (if stretch > 0 then 1 / (1 + stretch) else 1 - stretch), half * (if stretch > 0 then 1 + stretch else 1 / (1 - stretch))
+		local wide, tall =
+			half * (if stretch > 0 then 1 / (1 + stretch) else 1 - stretch),
+			half * (if stretch > 0 then 1 + stretch else 1 / (1 - stretch))
 		local px, py = W / 2 + c[1] / c[3] * focus, H / 2 - c[2] / c[3] * focus
 		local d = 1 / max(0.05, c[3] - (emitter.ZOffset or 0))
 		local keys = emitter.Color.Keypoints
@@ -393,12 +424,14 @@ local function drawParticles(emitter: any)
 				local a, r, g, bl = 0, cr, cg, cb
 				if picture then
 					local side = picture.side
-					local k = (min(side - 1, (1 - v) / 2 * side // 1) * side + min(side - 1, (u + 1) / 2 * side // 1)) * 4
+					local k = (
+						min(side - 1, (1 - v) / 2 * side // 1) * side + min(side - 1, (u + 1) / 2 * side // 1)
+					) * 4
 					a = buffer.readu8(picture.pixels, k + 3) / 255
-					r, g, bl = r * buffer.readu8(picture.pixels, k) / 255, g * buffer.readu8(picture.pixels, k + 1) / 255, bl * buffer.readu8(
-						picture.pixels,
-						k + 2
-					) / 255
+					r, g, bl =
+						r * buffer.readu8(picture.pixels, k) / 255,
+						g * buffer.readu8(picture.pixels, k + 1) / 255,
+						bl * buffer.readu8(picture.pixels, k + 2) / 255
 				else
 					a = mask(u, v)
 				end
@@ -432,7 +465,8 @@ local function drawTrail(trail: any)
 		end
 		local side = way:Cross(m - eye.Position)
 		side = if side.Magnitude > 1e-4 then side.Unit else V3.new(0, 1, 0)
-		local one, two = half * along(trail.WidthScale, clamp(s, 0, 1)), half * along(trail.WidthScale, clamp(t, 0, 1))
+		local one, two =
+			half * along(trail.WidthScale, clamp(s, 0, 1)), half * along(trail.WidthScale, clamp(t, 0, 1))
 		local c = keys[1].Value:Lerp(keys[#keys].Value, clamp(s, 0, 1))
 		local r, g, bl = c.R * 255, c.G * 255, c.B * 255
 		local clear = clamp(along(trail.Transparency, clamp((s + t) / 2, 0, 1)), 0.02, 1)
@@ -531,7 +565,11 @@ function world.onShot(label)
 		for a = 0, if much > 0.01 then WIDE * TALL * 4 - 4 else -1, 4 do
 			for k = 0, 2 do
 				local own = buffer.readu8(small, a + k)
-				buffer.writeu8(small, a + k, own + ((if k == 0 then fr elseif k == 1 then fg else fb) - own) * much)
+				buffer.writeu8(
+					small,
+					a + k,
+					own + ((if k == 0 then fr elseif k == 1 then fg else fb) - own) * much
+				)
 			end
 		end
 	end

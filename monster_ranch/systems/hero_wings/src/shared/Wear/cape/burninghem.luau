@@ -1,4 +1,5 @@
 --!native
+--# selene: allow(mixed_table)
 --[[
 	Burning Hem: a short blue cape, wide as a tent, that turns to fire at its edge: orange, then yellow, then nothing at all. It was
 	not meant to burn. She was only a little too fast. Measured on the sheet (tools/cells.py comet grid).

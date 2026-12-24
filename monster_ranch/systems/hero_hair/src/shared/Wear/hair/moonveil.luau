@@ -130,6 +130,7 @@ return {
 					swell = if side < 0 and i > 2 then -0.95 else 0.95,
 				}
 			)
+			held[group] = held[group] or chain
 		end
 	end,
 	front = function(w, hair)
