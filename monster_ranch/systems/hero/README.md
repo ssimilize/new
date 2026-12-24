@@ -31,6 +31,7 @@ on the ground all of her does it. It begins in the frame it is asked for. `Hero:
 | `reach` | `at` = Vector3 or fn, `size` of the thing, `want` 0..1 | she has the thing by its light: two fingers, or both hands for a house and a hill. Until `stop` |
 | `pull` | `at`, `count` = lights | hand over hand on a rope of light: a flick for 1, both hands for 3, all of her for 8; then she catches it and lifts it up |
 | `pour` | `at`, `count` | the arms open and it flows |
+| `give` | `to` = user, `count` | light from hand to hand: one throws it at the other one's chest, who looks, and has it when it arrives. By itself when Big's loans say so (`Big:Lend`) |
 | `haul` | `at` | the same with all her weight and without an end, for whoever pulls together with others, until `stop`. Its rope is the caller's: it ends at `walker.Hero:Grip()` |
 | `feed` | `count` | both palms into the fur of the one she rides |
 | `no` | | that does not go: a shake of the head, and she shows empty hands |

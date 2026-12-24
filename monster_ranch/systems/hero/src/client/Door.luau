@@ -5,6 +5,7 @@
 		door:Feel(id)                                one of the eight Feelings, for everybody to see; the same one again ends it
 		door:Held(key | false, at?, tall?, want?)    a finger lies on a thing, or has let go
 		door:Do(name, how?, userId?) -> boolean      false = nobody of that id here, or no such word
+		door:Give(from, to, count) -> boolean        light from hand to hand, two users: one throws, the other has it when it arrives
 
 	A word is one of WORDS here (it needs its options to know which movement is meant), or any deed (Packages/Wear/Deeds), act or
 	pose there is. On a monster her arms, back and head do it and her legs go on riding; on the ground all of her does it.
@@ -19,6 +20,8 @@ local Calls, Deeds, Holds, Jobs = Poses.Calls, Poses.Deeds, Poses.Holds, Poses.J
 local Door = {}
 Door.__index = Door
 
+local THROW, FLIES = 0.24, 28 -- seconds before a light leaves her hand; and how fast it is, studs a second, at most so long:
+local LATE = 0.9
 local AGAIN = 60 -- seconds: a fight is not won twice (Ringside shows it when it happens, Ring.Ended comes when the picture goes)
 
 -- Never the same of a list twice in a row, and on every screen the same one when somebody says which.
@@ -97,6 +100,9 @@ function Door:Do(name: string, how: any?, userId: number?): boolean
 		walker.Mind:Notice(options.at, options.seconds or 2.5, options.much)
 		return true
 	end
+	if name == "give" then -- { to = userId, count }
+		return self:Give(userId or self.ctx.Player.UserId, options.to, options.count or 1)
+	end
 	local word = WORDS[name]
 	local id = if word then word(self, options) else name
 	local deed = id and Deeds.Any(id)
@@ -120,6 +126,47 @@ function Door:Do(name: string, how: any?, userId: number?): boolean
 		walker:Pose(deed.whole, options.seconds)
 	end
 	return walker.Hero:Do(id, options)
+end
+
+function Door:Give(from: number, to: number, count: number): boolean
+	local giver, taker = self.system:Of(from), to and self.system:Of(to)
+	if not giver or not taker or giver == taker or not giver.Hero:Ready() or not taker.Hero:Ready() then
+		return false
+	end
+	-- Each keeps an eye on the other one.
+	local function chest(walker: any): () -> Vector3?
+		return function()
+			return if walker.Hero._gone then nil else walker.Hero:At("waist").Position
+		end
+	end
+	local out, into = giver.Hero:At("waist").Position, chest(taker)
+	local where = taker.Hero:At("waist").Position
+	self:Do("pour", {
+		at = function()
+			return into() or where
+		end,
+		count = count,
+	}, from)
+	taker.Mind:Notice(chest(giver), 2, 0.9)
+	local way = (where - out).Magnitude
+	task.delay(THROW + math.min(way / FLIES, LATE), function()
+		if self.system:Of(to) == taker and not taker.Hero._gone then
+			self:Do(if count >= 8 then "catchall" elseif count >= 3 then "catch" else "catch1", nil, to)
+		end
+	end)
+	return true
+end
+
+-- What of my light lies in a friend's hand, or of theirs in mine: Big's loans say it ("u<user>", less than nothing = lent out).
+local function between(loans: any): { [number]: number }
+	local list = {}
+	for _, loan in loans or {} do
+		local user = tonumber(string.match(tostring(loan.key), "^u(%-?%d+)$"))
+		if user then
+			list[user] = loan.n
+		end
+	end
+	return list
 end
 
 -- Which of the eight she shows now, if it is one that stays.
@@ -272,6 +319,20 @@ function Door:Start()
 				whose
 			)
 		end
+	end)
+	-- Light from my hand into a friend's, or the other way. What goes home by itself after its time nobody throws.
+	local lent = between(ctx.Store:Get("session.Big.loans"))
+	ctx.Store:Watch("session.Big.loans", function(loans)
+		local now, me = between(loans), ctx.Player.UserId
+		for user, n in now do
+			local more = n - (lent[user] or 0)
+			if more < 0 then
+				self:Give(me, user, -more)
+			elseif more > 0 then
+				self:Give(user, me, more)
+			end
+		end
+		lent = now
 	end)
 	-- Whoever lets their monster use its power shows it with the whole body. What goes on by itself (a machine, a wonder) is nobody's call.
 	ctx.Cue:Subscribe("Powers.Cast", function(told: any)
