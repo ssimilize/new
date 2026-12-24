@@ -26,6 +26,15 @@ local STAND_IN = { hair = "hair/spark", top = "top/nova", bottom = "bottom/drift
 function Preview.look(set: string): Any
 	local Systems: Any = ReplicatedStorage:FindFirstChild("Systems")
 	local own = (require(Systems.HeroHair.Palettes) :: Any)[set]
+	if not own then
+		-- The sets since the anime ones stand only in design/hero/palettes.json, and that is HeroWings.Palettes.
+		local row = (require(Systems.HeroWings.Palettes) :: Any)[set]
+			or error("no palette is called " .. set, 0)
+		own = table.clone(row.colours)
+		for name, colour in row.face or {} do
+			own[name] = own[name] or colour
+		end
+	end
 	local filled = {}
 	for _, system in Systems:GetChildren() do
 		local home = string.sub(system.Name, 1, 4) == "Hero" and system:FindFirstChild("Wear")

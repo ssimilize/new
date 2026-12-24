@@ -26,6 +26,8 @@ return {
 		["Sleeves in the Wind"] = "Mangas al viento",
 		["Long Way Up"] = "Largo camino arriba",
 		["Hands Off"] = "Manos libres",
+		["Passed Around in Class"] = "De mano en mano en clase",
+		["Late Again"] = "Otra vez tarde",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -51,5 +53,7 @@ return {
 		["Sleeves in the Wind"] = "Mangas ao vento",
 		["Long Way Up"] = "Longo caminho acima",
 		["Hands Off"] = "Mãos livres",
+		["Passed Around in Class"] = "De mão em mão na aula",
+		["Late Again"] = "Atrasada de novo",
 	},
 }

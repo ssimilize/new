@@ -510,4 +510,38 @@ return {
 			brow = 0x8E79B4,
 		},
 	},
+	stillwet = {
+		colours = {
+			skin = 0xFFE0C8,
+			hair = 0x1D1A38,
+			tip = 0x4A5BD8,
+			main = 0xFFF8E6,
+			second = 0x211C3E,
+			accent = 0xFF5B45,
+			metal = 0xFFC52E,
+			glow = 0x39C6FF,
+		},
+		face = {
+			eye = 0xF09A12,
+			eye2 = 0xFFE86B,
+			brow = 0x1D1A38,
+		},
+	},
+	wobble = {
+		colours = {
+			skin = 0xA8694A,
+			hair = 0x58DCD0,
+			tip = 0xFF8AC6,
+			main = 0xFF4F93,
+			second = 0x5B2A9E,
+			accent = 0xFFE24D,
+			metal = 0xDCE6FF,
+			glow = 0x62F5D8,
+		},
+		face = {
+			eye = 0xFF5FA2,
+			eye2 = 0xFFE24D,
+			brow = 0x2F7F8C,
+		},
+	},
 }

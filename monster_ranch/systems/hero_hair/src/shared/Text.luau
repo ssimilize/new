@@ -179,6 +179,10 @@ return {
 		["Neon Lines"] = "Líneas de neón",
 		["Pearls"] = "Perlas",
 		["Frost Lashes"] = "Pestañas de escarcha",
+		["Runny Ink"] = "Tinta corrida",
+		["Yesterday's News"] = "Noticias de ayer",
+		["Jellyfish Cut"] = "Corte medusa",
+		["Emergency Pudding"] = "Flan de emergencia",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -358,5 +362,9 @@ return {
 		["Neon Lines"] = "Linhas de neon",
 		["Pearls"] = "Pérolas",
 		["Frost Lashes"] = "Cílios de geada",
+		["Runny Ink"] = "Tinta escorrida",
+		["Yesterday's News"] = "Notícias de ontem",
+		["Jellyfish Cut"] = "Corte água-viva",
+		["Emergency Pudding"] = "Pudim de emergência",
 	},
 }

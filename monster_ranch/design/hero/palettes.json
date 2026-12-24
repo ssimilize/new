@@ -150,6 +150,16 @@
    "colours": { "skin": "FBE1D0", "hair": "B9A3DC", "tip": "F8F4FF", "main": "F5EDDC", "second": "BCA9DE", "accent": "4C5568", "metal": "F0B63C", "glow": "8CF0C8" },
    "face": { "eye": "D9A21E", "eye2": "FFE79A", "brow": "8E79B4" },
    "what": "hair = lilac, tip = white, main = cream plates, second = lilac suit, accent = slate, metal = golden lamp, glow = mint strips"
+  },
+  "stillwet": {
+   "colours": { "skin": "FFE0C8", "hair": "1D1A38", "tip": "4A5BD8", "main": "FFF8E6", "second": "211C3E", "accent": "FF5B45", "metal": "FFC52E", "glow": "39C6FF" },
+   "face": { "eye": "F09A12", "eye2": "FFE86B", "brow": "1D1A38" },
+   "what": "land Toon Meadows, ink: main = paper, second = wet ink, metal = the printed back of the sheets, accent = red clip and pencil, glow = light in the ink; hair = poured ink, tip = its blue light"
+  },
+  "wobble": {
+   "colours": { "skin": "A8694A", "hair": "58DCD0", "tip": "FF8AC6", "main": "FF4F93", "second": "5B2A9E", "accent": "FFE24D", "metal": "DCE6FF", "glow": "62F5D8" },
+   "face": { "eye": "FF5FA2", "eye2": "FFE24D", "brow": "2F7F8C" },
+   "what": "land Jelly Lagoon, jelly: main = the clear raspberry shell, second = the solid grape inside, accent = lemon slices, metal = spoon, glow = bubbles and the light in every edge; hair = a bell of mint jelly, tip = its pink arms"
   }
  }
 }

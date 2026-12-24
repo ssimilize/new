@@ -1,0 +1,209 @@
+--!native
+--[[
+	Late Again: a cape of clear grape jelly in five lobes, threads of light in it, a fringe of small arms along its hem. She stands
+	already; it is still arriving. In the air it opens to a bell and beats as a jellyfish swims: shut with a snap, open slowly.
+	Page: design/hero/lands/jelly.md.
+]]
+local HeroWear = game:GetService("ReplicatedStorage").Systems.HeroWear
+local Jelly = require(HeroWear.Build.Jelly)
+
+local V = Vector3.new
+local rad, sin, cos, min, max, clamp = math.rad, math.sin, math.cos, math.min, math.max, math.clamp
+
+local FROM, TO, LOBES = 114, 246, 5
+local WIDE = (TO - FROM) / LOBES
+local TOP, FOLD = 2.96, 2.02 -- where it hangs, and where every lobe bends once more
+
+-- One stroke: shut in the first quarter, open again in the rest.
+local function stroke(phase: number): number
+	local t = phase % 1
+	return if t < 0.26 then sin(t / 0.26 * math.pi / 2) else 0.5 + 0.5 * cos((t - 0.26) / 0.74 * math.pi)
+end
+
+return {
+	id = "lateagain",
+	slot = "wings",
+	name = "Late Again",
+	set = "wobble",
+	tier = 4,
+	channels = { "second", "glow", "tip" },
+	make = function(w)
+		local c, mix, Move = w.colours, w.Colour.mix, w.Move
+		local far = w.far
+		local cape = Jelly.bell(w, {
+			rows = {
+				{ TOP, 0.4, 0.3, 0.45, 0.03 },
+				{ 2.8, 0.7, 0.4, 0.7, 0.03 },
+				{ 2.3, 0.95, 0.5, 0.92, 0.05 },
+				{ 1.7, 1.08, 0.6, 1.06, 0.06 },
+				{ 1.12, 1.12, 0.7, 1.16, 0.06 },
+			},
+			from = FROM,
+			to = TO,
+			flutes = { many = 360 / WIDE, deep = 0.13, from = 0.12, turn = FROM },
+			-- Every lobe is round below, the middle ones are longer.
+			lift = function(degrees: number): number
+				local lobe = ((degrees - FROM) / WIDE) % 1
+				local side = math.abs(degrees - 180) / (TO - 180)
+				return 0.2 - 0.26 * math.sqrt(max(0, sin(lobe * math.pi))) + 0.2 * side * side
+			end,
+		})
+
+		-- ── Its bones: every lobe two, all of them on one that lies between her shoulders ──
+		local points, from, outs = { V(0, TOP, 0.4) }, { 0 }, {}
+		for i = 1, LOBES do
+			local degrees = FROM + (i - 0.5) * WIDE
+			outs[i] = V(sin(rad(degrees)), 0, -cos(rad(degrees)))
+			table.insert(points, cape:At(degrees, 0.1))
+			table.insert(from, 1)
+			table.insert(points, cape:At(degrees, (TOP - FOLD) / (TOP - 1.12)))
+			table.insert(from, #points - 1)
+		end
+		table.insert(points, points[#points] + V(0, -0.5, 0))
+		local function move(b: number, s: any): CFrame
+			local own, dt = s.own, s.dt
+			if b == 1 then
+				return CFrame.identity
+			end
+			local i, low = b // 2, b % 2 == 1
+			local out = outs[i]
+			local axis = V(0, -1, 0):Cross(out).Unit -- turning round it swings the lobe outwards
+			local flat, t = s.flat, s.time
+			local dive = clamp((s.sweep - 26) / 16, 0, 1) * flat
+			local air, jolt = s.air, s.jolt
+			-- Every lobe a little after its neighbour nearer to the middle.
+			local late = math.abs(i - 3) * 0.05 + (if low then 0.13 else 0)
+			local goal
+			-- What the wind, a stop and a turn do to it.
+			local blown = clamp(air:Dot(out) * 1.5 + math.max(air.Y, 0) * 1.7 + jolt:Dot(out) * 0.12, -10, 74)
+			local around = clamp(-s.turn * 0.09, -20, 20) * (if low then 1.2 else 0.8)
+			local breath = 2.2 * sin(t * 1.7 - i * 0.7 - (if low then 1.1 else 0))
+			if low then
+				goal = blown * 0.35 + breath + 14 * s.lift
+			else
+				goal = blown * 0.8 + breath * 0.7 + 5 + 22 * s.lift
+			end
+			if flat > 0 then
+				local beat = stroke(s.phase / (2 * math.pi) - late) * clamp(s.beat / 24, 0.25, 1) * (1 - dive)
+				local open = if low then -26 + 62 * beat - 30 * dive else 66 - 44 * beat - 48 * dive
+				-- (Shut, the hem still stands out: the water is pressed out below.)
+				goal += (open - goal) * flat
+			end
+			local angle = Move.spring(own, "open" .. b, goal, if low then 7.5 else 10, 0.17 + 0.2 * flat, dt)
+			local twist = Move.spring(own, "twist" .. b, around * (1 - flat), 6.5, 0.14, dt)
+			return CFrame.fromAxisAngle(axis, rad(angle)) * CFrame.Angles(0, rad(twist), 0)
+		end
+		local chain = w:Chain({
+			name = "bell",
+			kind = "own",
+			above = "waist",
+			points = points,
+			from = from,
+			move = move,
+		})
+		local bones = chain.bones
+		local function bind(x: number, y: number, z: number, out: { number }): number
+			local degrees = math.deg(math.atan2(x, -(z - 0.05))) % 360
+			local at = clamp((degrees - FROM) / WIDE + 0.5, 1, LOBES)
+			local i = min(math.floor(at), LOBES - 1)
+			local t = clamp((at - i - 0.5) * 1.6 + 0.5, 0, 1) -- the seam gives, a lobe stays whole
+			local hold = clamp((y - 2.78) / 0.16, 0, 1)
+			local low = clamp((FOLD + 0.28 - y) / 0.56, 0, 1)
+			low = low * low * (3 - 2 * low)
+			if far then
+				out[1], out[2], out[3], out[4] = bones[1], hold, bones[i * 2], (1 - hold) * (1 - t)
+				out[5], out[6] = bones[i * 2 + 2], (1 - hold) * t
+				return 3
+			end
+			if hold > 0 then
+				out[1], out[2], out[3], out[4] = bones[1], hold, bones[i * 2], (1 - hold) * (1 - t)
+				out[5], out[6] = bones[i * 2 + 2], (1 - hold) * t
+				return 3
+			end
+			out[1], out[2], out[3], out[4] =
+				bones[i * 2], (1 - low) * (1 - t), bones[i * 2 + 1], low * (1 - t)
+			out[5], out[6], out[7], out[8] = bones[i * 2 + 2], (1 - low) * t, bones[i * 2 + 3], low * t
+			return 4
+		end
+
+		-- ── The jelly ──
+		local own: any = { name = "cape", bind = bind, far = true }
+		local grape = mix(c.second, c.tip, 0.28)
+		cape:Shell(own, { colour = grape, rows = 9, each = 6 })
+		own.name = "hem"
+		cape:Lip(own, { colour = grape, tone = mix(c.tip, 0xFFFFFF, 0.2), r = 0.045, each = 6, sides = 4 })
+		own.name = "collar"
+		cape:Lip(own, {
+			path = { { FROM, 1 }, { FROM, 0 }, { TO, 0 }, { TO, 1 } },
+			colour = grape,
+			tone = mix(c.tip, 0xFFFFFF, 0.2),
+			r = 0.045,
+			step = 0.2,
+			sides = 4,
+		})
+		if far then
+			return
+		end
+		-- Threads of light: one down the middle of each lobe, a short one at both sides.
+		local threads, lights = {}, {}
+		for i = 1, LOBES do
+			local middle = FROM + (i - 0.5) * WIDE
+			table.insert(threads, { middle, 0.12, 0.84, 0.02, 0 })
+			table.insert(threads, { middle - 7, 0.44, 0.76, 0.013, -2 })
+			table.insert(threads, { middle + 7, 0.44, 0.76, 0.013, 2 })
+			table.insert(lights, { middle + 9, 0.16, 0.36, 0.03, 2 })
+		end
+		own.name, own.finish = "thread", "glow"
+		cape:Light(own, threads, c.glow)
+		own.name, own.finish = "light", nil
+		cape:Light(own, lights)
+		own.name = "bubble"
+		local list = {}
+		for i, b in
+			{
+				{ 126, 0.55, 0.05 },
+				{ 151, 0.72, 0.06 },
+				{ 171, 0.5, 0.045 },
+				{ 200, 0.66, 0.055 },
+				{ 233, 0.48, 0.05 },
+			}
+		do
+			local p = cape:At(b[1], b[2], -0.09)
+			list[i] = { p.X, p.Y, p.Z, b[3] }
+		end
+		Jelly.bubbles(w, own, list)
+		-- The fringe: each arm with a bead at its end.
+		for i = 1, LOBES do
+			for k = -1, 1, 2 do
+				local degrees = FROM + (i - 0.5 + k * 0.2) * WIDE
+				local top = cape:At(degrees, 1)
+				local out = outs[i]
+				local long = 0.3 + 0.07 * sin(i * 2.3 + k)
+				local arm = w.Loft.make({
+					{ -long - 0.055, 0.012 },
+					{ -long - 0.03, 0.05 },
+					{ -long + 0.02, 0.055 },
+					{ -long + 0.07, 0.024 },
+					{ 0.02, 0.03 },
+				}, {
+					sides = 4,
+					crisp = 180,
+					colour = function(r: number): number
+						return if r <= 3 then mix(c.glow, 0xFFFFFF, 0.3) else mix(c.tip, 0xFFFFFF, 0.2)
+					end,
+				})
+				w:Put(arm, {
+					name = "fringe",
+					on = "waist",
+					at = w.Figure.bind("waist"):Inverse() * CFrame.new(top + out * 0.01),
+					bind = bind,
+					finish = "satin",
+					tones = false,
+					line = 0.022,
+					thin = false,
+					far = true,
+				})
+			end
+		end
+	end,
+}
