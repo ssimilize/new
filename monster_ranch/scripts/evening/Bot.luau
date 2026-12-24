@@ -63,9 +63,10 @@ local LONG = 90
 
 local function kept(options: any, id: string): string
 	return string.format(
-		"%s/%s%s%s.json",
+		"%s/%s%s%s%s.json",
 		SAVES,
 		id,
+		if options.away ~= 16 and id ~= "bed" then "-" .. options.away .. "h" else "",
 		if options.nonsense > 0 then "-nonsense" else "",
 		if options.seed ~= 1 then "-" .. options.seed else ""
 	)
@@ -80,13 +81,16 @@ function Bot:_keep(options: any, id: string, rows: { any })
 	if options.phone then
 		return -- the next step goes on from what the quick run has left
 	end
-	self.h.kernel:SaveAll(false)
+	if not self.asleep then
+		self.h.kernel:SaveAll(false)
+	end
 	fs.writeFile(
 		kept(options, id),
 		serde.encode("json", {
 			store = self.h.adapters.store,
 			unix = self.h.adapters.Clock.Unix(),
 			start = self.start,
+			before = self.before, -- seconds played on the evenings before
 			diary = self.diary:Save(),
 			rows = rows,
 		})
@@ -113,16 +117,25 @@ function Bot.new(t, options)
 	table.sort(ids)
 	self.systems = ids
 	local time = if from then from.unix else 86400 * 20000 + 17 * 3600 + options.seed * 977
+	local morning = from and options.day == 2 and options.first == 1 -- she was away since then
+	if morning then
+		time += options.away * 3600
+	end
 	local adapters = t.MockAdapters.new({ startTime = time })
 	if from then
 		for _, one in from.store do
 			one.lock = nil -- the server that held it is gone
 			if type(one.data) == "table" and one.data._meta then
-				one.data._meta.playSeconds = from.unix - from.start -- as if she had left properly
+				one.data._meta.playSeconds = (from.before or 0) + from.unix - from.start -- as if she had left properly
 			end
 		end
 		adapters.store = from.store
 		self.diary, self.rows = Diary.from(from.diary), from.rows
+		self.before = from.before or 0
+		if morning then
+			self.before += from.unix - from.start
+			self.diary, self.rows, from.start = Diary.after(self.diary), nil, time
+		end
 	end
 	self.h = t.TestKernel.new({ systems = ids, mayFail = true, adapters = adapters })
 	for _, id in ids do
@@ -236,6 +249,9 @@ function Bot:_news(topic: string, detail: any)
 		else nil
 	if what and self.start then
 		self.diary:New(self:Now(), what)
+	end
+	if topic == "Bag.Got" and detail.kind == "star" and self.start then
+		self.diary:Star(self:Now(), detail.n, detail.why)
 	end
 	local verb = self.t.Shared("Story", "Pull").verb(topic, detail)
 	if verb and self.start then
@@ -860,6 +876,7 @@ function Bot.play(bot, steps, options)
 		local began, noise = bot:Now(), #bot.t.warnings
 		local clock0 = os.clock()
 		bot.since, bot.from, bot.stood, bot.tall = clock0, began, nil, nil
+		bot.note = nil
 		table.clear(bot.last)
 		bot.step = step.id
 		bot:Doing(step.does or step.id)
@@ -892,6 +909,7 @@ function Bot.play(bot, steps, options)
 			helped = table.clone(bot.helped),
 			stood = bot.stood,
 			tall = bot.tall,
+			note = bot.note,
 			again = if again > 0 then again else nil,
 			sight = bot:Sight(350),
 		}
@@ -941,7 +959,8 @@ function Bot.report(bot, rows, options): string
 	table.insert(
 		lines,
 		string.format(
-			"# The first evening: %d of %d steps reached%s\n",
+			"# The %s evening: %d of %d steps reached%s\n",
+			if options.day == 2 then "second" else "first",
 			reached,
 			#rows,
 			if options.nonsense > 0
@@ -957,6 +976,7 @@ function Bot.report(bot, rows, options): string
 	table.insert(
 		lines,
 		"`lune run scripts/evening"
+			.. (if options.day == 2 then " -- --day 2 --away " .. options.away else "")
 			.. (if options.nonsense > 0 then " -- --nonsense " .. options.nonsense else "")
 			.. "`. Time is time played by the bot.\n"
 	)
@@ -968,6 +988,9 @@ function Bot.report(bot, rows, options): string
 		local note = if row.fine then "" else string.format("**%s**: %s", row.system, row.why)
 		if #row.helped > 0 then
 			note ..= (if note == "" then "" else " ") .. "(helped: " .. table.concat(row.helped, ", ") .. ")"
+		end
+		if row.note then
+			note ..= " (" .. row.note .. ")"
 		end
 		if row.again then
 			note ..= string.format(" (at the %s try)", if row.again == 1 then "second" else "third")

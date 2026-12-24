@@ -385,6 +385,10 @@ return function(bot, t)
 		end
 	end
 
+	-- For the second evening (evening/Day2).
+	bot.hands.play, bot.hands.first, bot.hands.up = play, first, up
+	bot.hands.three, bot.hands.befriend = three, befriend
+
 	return {
 		{
 			id = "mama",
@@ -928,6 +932,52 @@ return function(bot, t)
 					end
 				end
 				bot:Need(#gone == 0, "story", "over, and never happened: " .. table.concat(gone, ", "))
+			end,
+		},
+		{
+			id = "bed",
+			does = "good night",
+			minute = 45,
+			text = "She plays on until her eyes fall shut: a light sleeps in the bowl at the gate, somebody works through the night",
+			before = free,
+			run = function()
+				local Home, Bag = bot:Sys("Home"), bot:Sys("Bag")
+				play(math.max(60, 45 * 60 - bot:Now()))
+				free()
+				local site = Home:Site(bot.player)
+				bot:Up()
+				bot:Walk(site.x, site.z, 20)
+				-- An oven, if she can pay for one: whoever carries her shows how it is done.
+				if
+					Home:Find(bot.player, "work_oven") == nil
+					and Bag:Count(bot.player, "star", "all") >= 150
+				then
+					bot:Try("Work.Build", { place = "oven", have = 0 })
+				end
+				local _, oven = Home:Find(bot.player, "work_oven")
+				if oven then
+					bot:Be(1)
+					bot:Walk(Home:Spot(bot.player, oven.x, oven.z))
+					bot:Try("Work.Show", { place = "oven", id = bot:Sys("Friends"):Lead(bot.player) })
+				end
+				-- What is done goes onto the line, and tonight somebody is a house: from that comes something great.
+				bot:Try("Work.Fetch")
+				local C = t.Shared("Wild", "Config").BOWL
+				local x, z = Home:Spot(bot.player, C.x, C.z)
+				bot:Walk(x, z, 8)
+				bot:Try("Work.Tonight", { place = "mill", size = 2 })
+				bot:Be(0)
+				local fine, why = bot:Try("Wild.Bowl", { lights = 1 })
+				bot:Need(fine, "wild", "Wild.Bowl says: " .. tostring(why))
+				bot:Need(
+					next(bot.h:Section(bot.player, "Work").places) ~= nil,
+					"work",
+					"nobody works through the night"
+				)
+				if not bot.crew then
+					bot.h:Leave(bot.player) -- good night; whoever walked with her goes back to work
+					bot.asleep = true
+				end
 			end,
 		},
 	}

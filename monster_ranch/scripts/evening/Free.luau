@@ -91,7 +91,7 @@ return function(bot, t, hands)
 					if not bot:Awake(row.kind) then
 						bot.stamps = bot:Now() + 360
 					end
-					hands.solve(row, PATIENCE)
+					hands.solve(row, if row.kind == "trail" then 2 * PATIENCE else PATIENCE)
 				end, Pull.verb("Tasks.Done", row))
 			end
 		end
@@ -179,6 +179,17 @@ return function(bot, t, hands)
 						bot:Ask("Home.Greet", { guest = id })
 						bot:Wait(4)
 					end)
+					break
+				end
+			end
+			-- What somebody has finished lies on a table: she takes it whenever she comes by, and the place begins again.
+			for id, place in save("Work").places do
+				if type(place) == "table" and place.done then
+					add("takes the work", "work" .. id .. turn // 6, site.x, site.z, function()
+						bot:Walk(site.x, site.z, 20)
+						bot:Ask("Work.Fetch")
+						bot:Wait(3)
+					end, "show")
 					break
 				end
 			end

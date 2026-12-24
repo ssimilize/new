@@ -1,0 +1,596 @@
+--[[
+	The table of the second evening (design/wild/DAY2.md 2), step by step, as a player would do it who comes back after a night. It begins
+	with what the first evening has left (build/evening/bed.json). Nothing is given: where a row of the page is not there yet, or cannot be
+	reached, the step says so and names the system, and the next one goes on.
+
+		lune run scripts/evening -- --day 2                 16 hours later
+		lune run scripts/evening -- --day 2 --away 504      three weeks later
+]]
+
+return function(bot, t)
+	local hands = bot.hands or {}
+	local TOON = "toon"
+	local function free()
+		hands.free()
+	end
+	local function player(): any
+		return bot.player
+	end
+	local function hearts(): number
+		return bot:Sys("Story"):Hearts(player(), TOON)
+	end
+	local function site(): any
+		return bot:Need(bot:Sys("Home"):Site(player()), "home", "a player without a ranch (Home:Site)")
+	end
+	local function minute(n: number): number
+		return n * 60 - bot:Now()
+	end
+	-- She plays on until this is so, or it is that late.
+	local function until_(late: number, done: () -> any)
+		if not done() and minute(late) > 0 then
+			hands.play(minute(late), done)
+		end
+		return done()
+	end
+	-- One Hill from its first itch to the hug.
+	local function hill(row: any, text: string)
+		bot.hill = row.key
+		hands.three()
+		local over = bot:Hill(t.Shared("Hills", "Config").ByKey[row.key], 480)
+		bot:Need(
+			over == true,
+			"hills",
+			text .. ": not done after 8 minutes, it stopped at " .. tostring(over)
+		)
+		if bot:Wait(6, function()
+			return type(bot:Client("session.Hold.now")) == "table"
+		end) then
+			bot:Hold()
+		end
+	end
+	local first: string? = nil -- the Hill of tonight that came by itself
+
+	return {
+		{
+			id = "gate",
+			does = "wakes at home",
+			minute = "0:00",
+			text = "She stands at her own gate, and something tells what has happened meanwhile",
+			run = function()
+				local began = bot:Now()
+				local home = site()
+				local there = bot:Wait(6, function()
+					return bot:Far(home.x, home.z) < 90 and bot:Sys("Mount"):Busy(player()) == nil
+				end)
+				bot:Need(
+					there,
+					"home",
+					string.format(
+						"after 6 s she is %.0f studs from her ranch, busy: %s",
+						bot:Far(home.x, home.z),
+						tostring(bot:Sys("Mount"):Busy(player()))
+					)
+				)
+				bot:Need(bot:Now() - began < 5, "home", "more than 5 s until she can walk")
+				bot:Wait(2)
+				local tells = bot:Client("session.Home.morning") or {}
+				local names = {}
+				for _, one in tells do
+					table.insert(names, one.name)
+				end
+				bot.note = "says something: " .. table.concat(names, ", ")
+				bot:Need(
+					#tells >= 3,
+					"home",
+					#tells
+						.. " things say something in the morning, 3 or 4 is good: "
+						.. table.concat(names, ", ")
+				)
+			end,
+		},
+		{
+			id = "sleepers",
+			does = "a morning",
+			minute = "0:20",
+			text = "Her friends bring what they have made; what is on the tables goes onto the line",
+			before = free,
+			run = function()
+				local morning = bot:Client("session.Work.morning")
+				bot:Need(
+					type(morning) == "table",
+					"work",
+					"nobody has finished anything over night (session.Work.morning)"
+				)
+				local home = site()
+				bot:Walk(home.x, home.z, 20)
+				bot:Try("Work.Fetch")
+				bot:Try("Work.Woken")
+				bot:Need(#(morning.works or {}) > 0, "work", "a night, and nobody has finished anything")
+				bot.note = #morning.works .. " works"
+			end,
+		},
+		{
+			id = "cake",
+			does = "a morning",
+			minute = "1:00",
+			text = "One great thing stands there that was not there yesterday",
+			before = free,
+			run = function()
+				local made = {}
+				for _, piece in bot:Sys("Home"):Pieces(player()) do
+					if string.sub(piece.recipe, 1, 5) == "made_" then
+						table.insert(made, piece.recipe .. " " .. piece.size)
+					end
+				end
+				bot.note = table.concat(made, ", ")
+				bot:Need(#made > 0, "work", "no great work stands on the ranch (made_*)")
+			end,
+		},
+		{
+			id = "bowl",
+			does = "a morning",
+			minute = "2:00",
+			text = "In the bowl at the gate lies a kitten nobody has ever seen",
+			before = free,
+			run = function()
+				local Friends, bowl = bot:Sys("Friends"), bot.h:Section(player(), "Wild").bowl
+				bot:Need(
+					type(bowl) == "table",
+					"wild",
+					"there was no light in the bowl over night: the bowl stands only after 40 minutes of play"
+				)
+				local before = #Friends:List(player())
+				local C = t.Shared("Wild", "Config").BOWL
+				local x, z = bot:Sys("Home"):Spot(player(), C.x, C.z)
+				bot:Be(0)
+				bot:Walk(x, z, 8)
+				bot:Wait(12, function()
+					return type(bot:Client("session.Hold.now")) == "table" or #Friends:List(player()) > before
+				end)
+				if type(bot:Client("session.Hold.now")) == "table" then
+					bot:Hold()
+				end
+				bot:Need(
+					#Friends:List(player()) > before,
+					"wild",
+					"a whole night with a light in it, and nobody lies in the bowl"
+				)
+			end,
+		},
+		{
+			id = "wish",
+			does = "a wish",
+			minute = "3:00",
+			text = "Somebody at the fence would like something larger: she slides it, he jumps in, a present",
+			before = free,
+			run = function()
+				local Village, Home = bot:Sys("Village"), bot:Sys("Home")
+				local function asks(): (string?, any)
+					for name, row in Village:Asks(player()) do
+						if row.slot and row.size and not row.met then
+							return name, row
+						end
+					end
+					return nil, nil
+				end
+				bot:Wait(30, function()
+					return asks() ~= nil
+				end)
+				local name, row = asks()
+				bot:Need(
+					name,
+					"village",
+					"nobody at the fence wishes for a size within three minutes of her waking"
+				)
+				local piece =
+					bot:Need(Home:Pieces(player())[row.slot], "village", "wished: a thing that is not there")
+				local x, z = Home:Spot(player(), piece.x, piece.z)
+				bot:Be(1)
+				bot:Walk(x, z, 14)
+				local key = t.Shared("Home", "Rules").key(player().UserId, row.slot)
+				local fine, why = bot:Try("Big.Size", { key = key, size = row.size })
+				if not fine then -- she has not lights enough: whoever wishes brings the missing one
+					local fits, no = bot:Try("Village.Fit", { user = player().UserId, name = name })
+					why = if fits
+						then why
+						else string.format("%s (Village.Fit: %s)", tostring(why), tostring(no))
+				end
+				bot:Need(
+					bot:Wait(20, function()
+						local now = Village:Asks(player())[name]
+						return now == nil or now.met ~= nil
+					end),
+					"village",
+					string.format(
+						"%s as large as wished (%d), and nothing happens: %s",
+						piece.recipe,
+						row.size,
+						tostring(why)
+					)
+				)
+			end,
+		},
+		{
+			id = "cap",
+			does = "wake a sleeper",
+			minute = "4:00",
+			text = "A nightcap flies up over the hill; who lies under it wakes because she came",
+			before = free,
+			run = function()
+				local Caps = bot:Sys("Caps")
+				local flew = until_(7, function()
+					return Caps:Up(player())
+				end)
+				local cap = bot:Need(flew, "caps", "the second evening, minute 7, and no cap has flown")
+				bot:Up()
+				bot:Be(1)
+				bot:Walk(cap.x, cap.z, 24)
+				bot:Need(
+					bot:Wait(5, function()
+						return bot:Awake(cap.id)
+					end),
+					"caps",
+					cap.id .. " sleeps on although she stands under its cap"
+				)
+				bot.note = cap.id
+				hands.first({ cap.id })
+			end,
+		},
+		{
+			id = "stranger",
+			does = "looks round",
+			minute = "5:00",
+			text = "At the fence stands a guest made of another land's stuff",
+			before = free,
+			run = function()
+				local seen = {}
+				for _, guest in bot:Sys("Home"):Guests(player()) do
+					table.insert(seen, guest.line .. " of " .. guest.stuff)
+					if guest.stuff ~= t.Content("Lands").ById[TOON].stuff then
+						bot.note = guest.line .. " of " .. guest.stuff
+						return
+					end
+				end
+				bot:Stuck("home", "today's guests are all of this land: " .. table.concat(seen, ", "))
+			end,
+		},
+		{
+			id = "ring",
+			does = "fight",
+			minute = "6:00",
+			text = "First ring of the day against a family she has fought: its habit is written over it",
+			before = free,
+			run = function()
+				local Friends, best, least = bot:Sys("Friends"), nil, math.huge
+				local at = bot:At()
+				for _, row in bot:Sys("Wild"):Near(at.x, at.z, 900) do
+					local far = bot:Far(row.x, row.z)
+					if Friends:Has(player(), row.line) and row.size <= 2 and not row.only and far < least then
+						best, least = row, far
+					end
+				end
+				bot:Need(best, "wild", "nobody of a family she knows within 900 studs")
+				bot:Need(hands.meet(best), "ring", "lost against somebody whose habit she knows")
+				bot.note = best.line
+			end,
+		},
+		{
+			id = "roads",
+			does = "looks round",
+			minute = "9:00",
+			text = "On the way: crumbs, a thing in the wrong size, a herd",
+			before = free,
+			run = function()
+				local was = hearts()
+				hands.play(math.max(120, minute(14)))
+				bot.note = string.format("hearts %d, then %d", was, hearts())
+			end,
+		},
+		{
+			id = "honk",
+			does = "a champion",
+			minute = "14:00",
+			text = "Madame Honk stands up from her washing",
+			before = free,
+			run = function()
+				local Folk = bot:Sys("Folk")
+				local need = t.Shared("Folk", "Cast").Champions.honk.hearts
+				bot:Need(
+					until_(30, function()
+						return hearts() >= need
+					end),
+					"story",
+					string.format("minute 30 and %d hearts, she takes nobody below %d", hearts(), need)
+				)
+				free()
+				local x, z = Folk:Where("honk")
+				bot:Need(x, "folk", "Madame Honk stands nowhere")
+				bot:Be(1)
+				bot:Walk(x, z, 11)
+				bot:Ask("Folk.Greet", { who = "honk" })
+				local won = bot:Fight()
+				bot.note = if won then "won" else "lost, and nothing is lost"
+				bot:Need(not won or Folk:Beaten(player(), "honk"), "folk", "won, and she is not beaten")
+			end,
+		},
+		{
+			id = "posy",
+			does = "wake a hill",
+			minute = "20:00",
+			text = "The gong, and it is another one: both soles itch at the same time",
+			before = free,
+			run = function()
+				local row = bot:Need(until_(34, hands.up), "hills", "34 minutes, and no hill gets up")
+				first = row.key
+				local spots = t.Shared("Hills", "Config").ByKey[row.key]
+				bot.note = row.key
+				hill(row, "the hill of the second evening")
+				bot:Need(
+					row.key == "g_toon_2",
+					"hills",
+					"it is "
+						.. row.key
+						.. " again: the page wants another one than yesterday, with two soles at once ("
+						.. #spots.spots
+						.. " spots here)"
+				)
+			end,
+		},
+		{
+			id = "hollow2",
+			does = "the Hollow",
+			minute = "26:00",
+			text = "Down into its Hollow",
+			before = free,
+			run = function()
+				bot:Need(first, "hills", "no hill, no door")
+				local row = t.Shared("Hills", "Config").ByKey[first]
+				bot:Need(row.door and bot:Client("global.Hills.hollow"), "hills", first .. " leaves no door")
+				bot:Be(1)
+				bot:Walk(row.door[1], row.door[2], 10)
+				bot:Ask("Hills.Enter")
+				bot:Need(bot:At().y < -40, "hills", "through the door, and not under the ground")
+				bot:Wait(20)
+				local Hollow = t.Shared("Hills", "Hollow")
+				bot:Walk(row.door[1], row.door[2], 1, function()
+					return Hollow.leaves(row, bot:At().x, bot:At().z)
+				end)
+				bot:Ask("Hills.Enter")
+			end,
+		},
+		{
+			id = "sunrise",
+			does = "wake a sleeper",
+			minute = "28:00",
+			text = "Sunrise: the second cap of today",
+			before = free,
+			run = function()
+				local Caps = bot:Sys("Caps")
+				local cap = bot:Need(
+					until_(math.max(34, bot:Now() / 60 + 4), function()
+						return Caps:Up(player())
+					end),
+					"caps",
+					"no second cap by minute " .. bot:Now() // 60
+				)
+				bot:Be(1)
+				bot:Walk(cap.x, cap.z, 24)
+				bot:Need(
+					bot:Wait(5, function()
+						return bot:Awake(cap.id)
+					end),
+					"caps",
+					cap.id .. " sleeps on"
+				)
+				bot.note = cap.id
+			end,
+		},
+		{
+			id = "collar",
+			does = "walk home",
+			minute = "30:00",
+			text = "Home: the giant has seen a hill get up; so many lamps burn on his collar",
+			before = free,
+			run = function()
+				local home, Home = site(), bot:Sys("Home")
+				bot:Be(1)
+				bot:Walk(home.x, home.z, 20)
+				bot:Wait(5)
+				local lights, at = Home:Lights(player()), Home:Giant(player())
+				bot.note = string.format("%d lamps, he is at %d of 3", lights, at)
+				bot:Need(lights >= 7, "home", string.format("%d lamps burn, the page counts on 7", lights))
+			end,
+		},
+		{
+			id = "ten",
+			does = "looks round",
+			minute = "34:00",
+			text = "The last hearts of Toon",
+			before = free,
+			run = function()
+				local Story = bot:Sys("Story")
+				local need = Story:Needed(player(), TOON)
+				bot:Need(
+					until_(75, function()
+						return hearts() >= need
+					end),
+					"story",
+					string.format("75 minutes and %d of %d hearts", hearts(), need)
+				)
+				bot.note = string.format("%d hearts at minute %.0f of tonight", hearts(), bot:Now() / 60)
+			end,
+		},
+		{
+			id = "bolster",
+			does = "wake a hill",
+			minute = "40:00",
+			text = "Three stones at the lake, three notes: she calls the old one of Toon by herself",
+			before = free,
+			run = function()
+				local Hills, C = bot:Sys("Hills"), t.Shared("Hills", "Config")
+				local row
+				for _, one in C.Rows do
+					if one.land == TOON and one.friend then
+						row = one
+					end
+				end
+				bot:Be(1)
+				bot:Walk(row.x, row.z, C.CALL_FROM * 0.7)
+				-- Somebody else may be awake, or the gong is due: she waits beside the stones, as anybody would.
+				local fine, why
+				for _ = 1, 40 do
+					fine, why = bot:Try("Hills.Call", { land = TOON })
+					if fine or string.find(tostring(why), "chord", 1, true) then
+						break
+					end
+					hands.play(30)
+					free()
+					bot:Be(1)
+					bot:Walk(row.x, row.z, C.CALL_FROM * 0.7)
+				end
+				bot:Need(fine, "hills", "Hills.Call says: " .. tostring(why))
+				local up = bot:Need(bot:Wait(660, function()
+					return hands.up() ~= nil
+				end) and hands.up(), "hills", "it has heard, and does not get up in ten minutes")
+				bot.note = string.format("called at minute %.0f", bot:Now() / 60)
+				hill(up, "the one she has called")
+				bot:Need(Hills:Friend(player(), TOON), "hills", "he had his hug and is no friend")
+			end,
+		},
+		{
+			id = "fourth",
+			does = "play with sizes",
+			minute = "46:00",
+			text = "A fourth light: a house and a horse at the same time",
+			before = free,
+			run = function()
+				local Big, Friends = bot:Sys("Big"), bot:Sys("Friends")
+				local pool = Big:Pool(player())
+				bot:Need(
+					pool >= 4,
+					"big",
+					string.format("%d lights of her own after her first called hill", pool)
+				)
+				local team = Friends:Team(player())
+				bot:Need(#team >= 2, "friends", "nobody walks beside her")
+				bot:Be(2)
+				bot:Ask("Big.Size", { key = Friends:Key(player(), team[2]), size = 1 })
+				bot:Need(
+					bot:Size() == 2 and Big:Size(Friends:Key(player(), team[2])) == 1,
+					"big",
+					"four lights and no house and horse at once"
+				)
+				bot:Wait(4)
+			end,
+		},
+		{
+			id = "rises",
+			does = "he gets up",
+			minute = "48:00",
+			text = "The eighth lamp burns; she slides the picture of another land into the lantern, and he gets up with everything on him",
+			before = free,
+			run = function()
+				local Home, home = bot:Sys("Home"), site()
+				bot:Be(1)
+				bot:Walk(home.x, home.z, 20)
+				bot:Wait(6)
+				local lights = Home:Lights(player())
+				bot:Need(lights >= 8, "home", lights .. " lamps on his collar, with eight he would get up")
+				bot:Need(
+					until_(90, function()
+						return Home:Giant(player()) == 3
+					end),
+					"home",
+					"eight lamps burn and he does not get up; he is at " .. Home:Giant(player())
+				)
+				local how, why = nil, nil
+				for _ = 1, 20 do
+					how, why = bot:Try("Walk.Go", { land = "plush" })
+					if how then
+						break
+					end
+					bot:Wait(2)
+				end
+				local Walk = bot:Sys("Walk")
+				bot:Need(how or Walk:Row(player()), "walk", "Walk.Go says: " .. tostring(why))
+				bot.note = string.format("up at minute %.0f, for %s", bot:Now() / 60, Walk:Land(player()))
+			end,
+		},
+		{
+			id = "over",
+			does = "rides on her home",
+			minute = "50:00",
+			text = "Over the seam into another light, with the house, the pond and everybody on him",
+			before = free,
+			run = function()
+				local Walk, began = bot:Sys("Walk"), bot:Now()
+				bot:Need(Walk:Row(player()), "walk", "he does not go anywhere")
+				local there = bot:Wait(420, function()
+					local row = Walk:Row(player())
+					return row ~= nil
+						and t.Shared("Walk", "Walk").when(row, bot.h.adapters.Clock.Unix()).act == "done"
+				end)
+				bot:Need(there, "walk", "seven minutes, and he still walks")
+				bot.note = string.format("%.0f s on the way", bot:Now() - began)
+			end,
+		},
+		{
+			id = "plush",
+			does = "another land",
+			minute = "55:00",
+			text = "Everything is made of plush here",
+			before = free,
+			run = function()
+				local home = site()
+				local Frame = bot:Sys("Home"):Frame(player())
+				local x, z = if Frame then Frame.X else home.x, if Frame then Frame.Z else home.z
+				bot:Need(bot.Lands.at(x, z) ~= TOON, "walk", "her ranch still lies in Toon")
+				bot:Up()
+				bot:Be(1)
+				if bot.Lands.at(bot:At().x, bot:At().z) == TOON then -- she had hopped off: after him
+					bot:Walk(x, z, 40)
+				end
+				hands.play(60)
+			end,
+		},
+		{
+			id = "step3",
+			does = "the ranch grows",
+			minute = "56:00",
+			text = "The third step is paid, and he puts one of his lamps into her hand",
+			before = free,
+			run = function()
+				local Home = bot:Sys("Home")
+				if Home:Step(player()) < 3 then
+					local fine, why = bot:Try("Home.Step", { to = 3 })
+					local Bag = bot.h:Section(player(), "Bag")
+					local stuffs = {}
+					for stuff, n in Bag.stuff do
+						table.insert(stuffs, stuff .. " " .. n)
+					end
+					bot:Need(
+						fine,
+						"home",
+						string.format(
+							"Home.Step says: %s (%d stars; %s)",
+							tostring(why),
+							Bag.star.all or 0,
+							table.concat(stuffs, ", ")
+						)
+					)
+				end
+			end,
+		},
+		{
+			id = "night",
+			does = "good night",
+			minute = "57:00",
+			text = "Who is big tonight? The lantern at the gate",
+			before = free,
+			run = function()
+				local fine, why = bot:Try("Work.Tonight", { place = "mill", size = 1 })
+				bot:Need(fine, "work", "Work.Tonight says: " .. tostring(why))
+			end,
+		},
+	}
+end

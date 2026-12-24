@@ -11,6 +11,8 @@
 		                                              the glass shows, and says what nobody could have pressed. One to three minutes a
 		                                              step, so through the queue: python tools/line.py start + test ! lune run scripts/evening ...
 		lune run scripts/evening -- --clumsy          somebody who gets everything wrong first (evening/Clumsy) and still has to arrive
+		lune run scripts/evening -- --pay             stars per minute of each kind of play, over all whole runs so far (evening/Pay)
+		lune run scripts/evening -- --day 2           the second evening, 16 hours after the first one ended (evening/Day2); --away 504
 		lune run scripts/evening -- --release 14      this day of the release (content/Opening); 0 when nothing is said, the day it opens
 		lune run scripts/evening -- --out previews/reports/evening.md     --seed 1
 
@@ -45,12 +47,14 @@ task.wait = function()
 end
 Loader.setGlobal("task", task)
 
-local options: any = { seed = 1, nonsense = 0, players = 1, release = 0 }
+local options: any = { seed = 1, nonsense = 0, players = 1, release = 0, day = 1, away = 16 }
 local index = if process.args[1] == "--" then 2 else 1
 while process.args[index] do
 	local name = string.match(process.args[index], "^%-%-(%w+)$")
 	assert(name, "unknown argument " .. process.args[index])
-	if name == "brief" or name == "phone" or name == "clumsy" then
+	if name == "pay" then
+		options.pay = "previews/reports/pay"
+	elseif name == "brief" or name == "phone" or name == "clumsy" then
 		options[name] = true
 	else
 		index += 1
@@ -60,6 +64,11 @@ while process.args[index] do
 end
 
 local ok, err = xpcall(function()
+	local Pay = require("./evening/Pay")
+	if options.pay then
+		print(Pay.report(options.pay))
+		return
+	end
 	local Bot = require("./evening/Bot")
 	local Steps = require("./evening/Steps")
 	local Thumb = require("./evening/Thumb")
@@ -79,7 +88,11 @@ local ok, err = xpcall(function()
 	}
 	-- The day the game opens: what comes later (content/Opening) is not there yet. --release 14 and 35 ask for other days.
 	t.Content("Opening").pretend(options.release)
-	local names = Steps({}, t) -- only to know their order
+	local function plan(bot: any): { any }
+		local steps = Steps(bot, t)
+		return if options.day == 2 then require("./evening/Day2")(bot, t) else steps
+	end
+	local names = plan({}) -- only to know their order
 	local function place(id: string?): number?
 		for i, step in names do
 			if step.id == id then
@@ -90,13 +103,16 @@ local ok, err = xpcall(function()
 		return nil
 	end
 	options.first, options.last = place(options.from) or 1, place(options.to) or #names
-	options.after = if options.first > 1 then names[options.first - 1].id else nil
+	options.after = if options.first > 1
+		then names[options.first - 1].id
+		elseif options.day == 2 then "bed" -- where the first evening has ended
+		else nil
 	local bot = Bot.new(t, options)
 	local text
 	if options.players > 1 then
 		text = Bot.crowd(
 			Bot.together(bot, options.players, function(one)
-				return { bot = one, rows = Bot.play(one, Steps(one, t), options) }
+				return { bot = one, rows = Bot.play(one, plan(one), options) }
 			end),
 			options
 		)
@@ -108,13 +124,22 @@ local ok, err = xpcall(function()
 		if options.clumsy then
 			Clumsy.take(bot)
 		end
-		text = Bot.report(bot, Bot.play(bot, Steps(bot, t), options), options)
+		text = Bot.report(bot, Bot.play(bot, plan(bot), options), options)
 		if options.clumsy then
 			text ..= "\n" .. Clumsy.report(bot) .. "\n"
 		end
 		if options.phone then
 			text ..= "\n" .. Thumb.report(bot)
 		end
+	end
+	if
+		options.players == 1
+		and options.day == 1
+		and not options.from
+		and not options.phone
+		and not options.clumsy
+	then
+		Pay.keep(bot, options.seed)
 	end
 	if options.out then
 		fs.writeFile(options.out, text)

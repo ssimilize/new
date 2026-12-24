@@ -1,0 +1,367 @@
+{
+  "kinds": [
+    {
+      "kind": "task cork",
+      "minute": 6000,
+      "play": 2,
+      "stars": 200,
+      "times": 2,
+      "way": 0
+    },
+    {
+      "kind": "task plug",
+      "minute": 545.4545454545455,
+      "play": 29,
+      "stars": 1100,
+      "times": 11,
+      "way": 92
+    },
+    {
+      "kind": "task keyhole",
+      "minute": 515.7635467980296,
+      "play": 104,
+      "stars": 1745,
+      "times": 15,
+      "way": 99
+    },
+    {
+      "kind": "task seek",
+      "minute": 282.3529411764706,
+      "play": 78,
+      "stars": 400,
+      "times": 2,
+      "way": 7
+    },
+    {
+      "kind": "task hole",
+      "minute": 242.55319148936172,
+      "play": 323,
+      "stars": 1710,
+      "times": 19,
+      "way": 100
+    },
+    {
+      "kind": "task",
+      "minute": 231.9859402460457,
+      "play": 355,
+      "stars": 2200,
+      "times": 32,
+      "way": 214
+    },
+    {
+      "kind": "task pudding",
+      "minute": 151.0791366906475,
+      "play": 218,
+      "stars": 700,
+      "times": 7,
+      "way": 60
+    },
+    {
+      "kind": "task scales",
+      "minute": 150.76923076923077,
+      "play": 206,
+      "stars": 980,
+      "times": 16,
+      "way": 184
+    },
+    {
+      "kind": "task race",
+      "minute": 148.62385321100916,
+      "play": 545,
+      "stars": 2160,
+      "times": 16,
+      "way": 327
+    },
+    {
+      "kind": "somebody with a sack",
+      "minute": 133.33333333333334,
+      "play": 13,
+      "stars": 300,
+      "times": 7,
+      "way": 122
+    },
+    {
+      "kind": "a wild one",
+      "minute": 131.53846153846155,
+      "play": 996,
+      "stars": 3135,
+      "times": 38,
+      "way": 434
+    },
+    {
+      "kind": "task copy",
+      "minute": 103.18471337579618,
+      "play": 248,
+      "stars": 540,
+      "times": 9,
+      "way": 66
+    },
+    {
+      "kind": "task hat",
+      "minute": 92.8695652173913,
+      "play": 484,
+      "stars": 890,
+      "times": 8,
+      "way": 91
+    },
+    {
+      "kind": "a hill that turns over",
+      "minute": 92.04218600191754,
+      "play": 1024,
+      "stars": 1600,
+      "times": 12,
+      "way": 19
+    },
+    {
+      "kind": "a leap",
+      "minute": 52.84403669724771,
+      "play": 249,
+      "stars": 480,
+      "times": 20,
+      "way": 296
+    },
+    {
+      "kind": "task trail",
+      "minute": 41.221374045801525,
+      "play": 240,
+      "stars": 180,
+      "times": 2,
+      "way": 22
+    },
+    {
+      "kind": "build",
+      "minute": 21.86234817813765,
+      "play": 217,
+      "stars": 90,
+      "times": 14,
+      "way": 30
+    },
+    {
+      "kind": "the washing",
+      "minute": 10.344827586206897,
+      "play": 12,
+      "stars": 15,
+      "times": 8,
+      "way": 75
+    },
+    {
+      "kind": "comes down again",
+      "minute": 0,
+      "play": 6,
+      "stars": 0,
+      "times": 6,
+      "way": 0
+    },
+    {
+      "kind": "a visitor",
+      "minute": 0,
+      "play": 24,
+      "stars": 0,
+      "times": 6,
+      "way": 123
+    },
+    {
+      "kind": "a larger home",
+      "minute": 0,
+      "play": 30,
+      "stars": 0,
+      "times": 6,
+      "way": 18
+    },
+    {
+      "kind": "walk home",
+      "minute": 0,
+      "play": 72,
+      "stars": 0,
+      "times": 5,
+      "way": 18
+    },
+    {
+      "kind": "task bell",
+      "minute": 0,
+      "play": 361,
+      "stars": 0,
+      "times": 3,
+      "way": 10
+    },
+    {
+      "kind": "task herd",
+      "minute": 0,
+      "play": 361,
+      "stars": 0,
+      "times": 3,
+      "way": 8
+    },
+    {
+      "kind": "play with sizes",
+      "minute": 0,
+      "play": 60,
+      "stars": 0,
+      "times": 6,
+      "way": 0
+    },
+    {
+      "kind": "problems",
+      "minute": 0,
+      "play": 2,
+      "stars": 0,
+      "times": 2,
+      "way": 0
+    },
+    {
+      "kind": "task lamps",
+      "minute": 0,
+      "play": 481,
+      "stars": 0,
+      "times": 4,
+      "way": 28
+    },
+    {
+      "kind": "task boats",
+      "minute": 0,
+      "play": 240,
+      "stars": 0,
+      "times": 2,
+      "way": 16
+    },
+    {
+      "kind": "task flower",
+      "minute": 0,
+      "play": 241,
+      "stars": 0,
+      "times": 2,
+      "way": 66
+    },
+    {
+      "kind": "clouds",
+      "minute": 0,
+      "play": 527,
+      "stars": 0,
+      "times": 6,
+      "way": 0
+    },
+    {
+      "kind": "a footprint",
+      "minute": 0,
+      "play": 52,
+      "stars": 0,
+      "times": 12,
+      "way": 104
+    },
+    {
+      "kind": "a treat",
+      "minute": 0,
+      "play": 15,
+      "stars": 0,
+      "times": 5,
+      "way": 15
+    },
+    {
+      "kind": "a chain",
+      "minute": 0,
+      "play": 65,
+      "stars": 0,
+      "times": 8,
+      "way": 26
+    },
+    {
+      "kind": "a trick",
+      "minute": 0,
+      "play": 41,
+      "stars": 0,
+      "times": 13,
+      "way": 50
+    },
+    {
+      "kind": "a sack",
+      "minute": 0,
+      "play": 66,
+      "stars": 0,
+      "times": 7,
+      "way": 21
+    },
+    {
+      "kind": "task sumo",
+      "minute": 0,
+      "play": 240,
+      "stars": 0,
+      "times": 2,
+      "way": 18
+    },
+    {
+      "kind": "show work",
+      "minute": 0,
+      "play": 6,
+      "stars": 0,
+      "times": 6,
+      "way": 0
+    },
+    {
+      "kind": "be a hill",
+      "minute": 0,
+      "play": 243,
+      "stars": 0,
+      "times": 6,
+      "way": 0
+    },
+    {
+      "kind": "task bubble",
+      "minute": 0,
+      "play": 120,
+      "stars": 0,
+      "times": 1,
+      "way": 9
+    },
+    {
+      "kind": "task picnic",
+      "minute": 0,
+      "play": 482,
+      "stars": 0,
+      "times": 4,
+      "way": 15
+    },
+    {
+      "kind": "wake a sleeper",
+      "minute": 0,
+      "play": 4,
+      "stars": 0,
+      "times": 1,
+      "way": 4
+    },
+    {
+      "kind": "task rope",
+      "minute": 0,
+      "play": 480,
+      "stars": 0,
+      "times": 4,
+      "way": 34
+    },
+    {
+      "kind": "task bridge",
+      "minute": 0,
+      "play": 2,
+      "stars": 0,
+      "times": 2,
+      "way": 0
+    },
+    {
+      "kind": "pocket a house",
+      "minute": 0,
+      "play": 12,
+      "stars": 0,
+      "times": 6,
+      "way": 0
+    },
+    {
+      "kind": "task lookout",
+      "minute": 0,
+      "play": 19,
+      "stars": 0,
+      "times": 6,
+      "way": 142
+    }
+  ],
+  "middle": 133.33333333333334,
+  "runs": 6,
+  "seconds": 12644
+}

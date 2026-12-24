@@ -4,10 +4,14 @@
 
 		local diary = Diary.new()
 		diary:Does(what)                       what the step is about: ride, task bridge, build, work, walk home ...
+		Diary.after(diary) -> diary            the next evening: empty, but it knows what was there before
 		diary:Second(at, size, busy)           once a second; busy = fight, hold, film ... : what holds her counts more than the step
 		diary:New(at, what)                    something she has never had: a step of the story, a friend, a heart, a kind of task
 		diary:Trick(at, verb)                  her hands have done this: fit, steer, look, fight, build .. (systems/story, shared/Pull.verb);
 		                                       the same again within ONE seconds is still the same deed
+		diary:Star(at, n, why?)                she got so many stars; why = the kind of a task, as Bag says it
+		diary:Pay() -> { [activity] = { times, play, way, stars } }      seconds of it, seconds of the way there and of looking round
+		                                       after it, and what it paid: NUMBERS.md 21.29, one table of pay (scripts/evening --pay)
 		diary:Numbers() -> { seconds, sizes = { [0..3] = share }, tens = { count }, calm, calmAt, same, sameTrick, wide }
 		diary:Report() -> { line }
 
@@ -16,25 +20,62 @@
 
 local NAMES = { [0] = "kitten", [1] = "horse", [2] = "house", [3] = "hill" }
 local HALF, SAME, ONE = 0.5, 3, 12
+-- What lies between two things, and what is one thing under several names.
+local WAY = { ride = true, ["looks round"] = true, arrives = true, film = true }
+local ONE_NAME = {
+	fight = "a wild one",
+	hold = "a wild one",
+	friend = "a wild one",
+	leap = "a leap",
+	["wake a hill"] = "a hill that turns over",
+	["scratch a hill"] = "a hill that turns over",
+	["pull its hearts"] = "a hill that turns over",
+	["chase a hill"] = "a hill that turns over",
+	["look for a hill"] = "a hill that turns over",
+	["a feast"] = "a hill that turns over",
+	["the Hollow"] = "a hill that turns over",
+	["plays with a cloud"] = "clouds",
+	["holds a cloud"] = "clouds",
+	["wrings a cloud out"] = "clouds",
+}
 
 local Diary = {}
 Diary.__index = Diary
 
 function Diary.new(): any
-	return setmetatable({ rows = {}, news = {}, had = {}, tricks = {}, doing = "arrives" }, Diary)
+	return setmetatable({ rows = {}, news = {}, had = {}, tricks = {}, stars = {}, doing = "arrives" }, Diary)
 end
 
 -- Everything it has written, as plain rows, and a diary that goes on from there.
 function Diary:Save(): any
-	return { rows = self.rows, news = self.news, tricks = self.tricks, doing = self.doing }
+	return {
+		rows = self.rows,
+		news = self.news,
+		tricks = self.tricks,
+		stars = self.stars,
+		known = self.known,
+		doing = self.doing,
+	}
 end
 
 function Diary.from(kept: any): any
 	local self = Diary.new()
 	self.rows, self.news, self.tricks, self.doing = kept.rows, kept.news, kept.tricks, kept.doing
+	self.stars, self.known = kept.stars or {}, kept.known
 	for _, new in self.news do
 		self.had[new.what] = true
 	end
+	return self
+end
+
+-- The evening after that one: an empty diary that remembers what she knew already.
+function Diary.after(old: any): any
+	local self = Diary.new()
+	self.known = {}
+	for _, row in old.rows do
+		self.known[row.doing] = true
+	end
+	self.had = table.clone(old.had)
 	return self
 end
 
@@ -62,6 +103,46 @@ function Diary:Trick(at: number, verb: string)
 	else
 		table.insert(self.tricks, { at = at, how = verb })
 	end
+end
+
+function Diary:Star(at: number, n: number, why: string?)
+	table.insert(self.stars, { at = at, n = n, why = why })
+end
+
+function Diary:Pay(): any
+	local out: any = {}
+	local now: string?, way, next_ = nil, 0, 1
+	local function paid(till: number)
+		while self.stars[next_] and self.stars[next_].at < till do
+			local star = self.stars[next_]
+			local whose = out["task " .. tostring(star.why)] or now and out[now]
+			if whose then
+				whose.stars += star.n
+			end
+			next_ += 1
+		end
+	end
+	local between = false
+	for _, row in self.rows do
+		paid(row.at)
+		local what = ONE_NAME[row.doing] or row.doing
+		if WAY[row.doing] then
+			way += 1
+			between = true
+			continue
+		elseif what ~= now or between then
+			if what ~= now or way > 2 then
+				out[what] = out[what] or { times = 0, play = 0, way = 0, stars = 0 }
+				out[what].times += 1
+			end
+			now = what
+		end
+		out[what].play += 1
+		out[what].way += way
+		way, between = 0, false
+	end
+	paid(math.huge)
+	return out
 end
 
 function Diary:Numbers(): any
@@ -138,6 +219,19 @@ function Diary:Report(): { string }
 	end
 	table.insert(lines, "- Time in each size: " .. table.concat(sizes, ", "))
 	table.insert(lines, "- Different activities in each ten minutes: " .. table.concat(n.tens, ", "))
+	if self.known then
+		local fresh, seen = {}, {}
+		for _, row in self.rows do
+			if not self.known[row.doing] and not seen[row.doing] then
+				seen[row.doing] = true
+				table.insert(fresh, row.doing)
+			end
+		end
+		table.insert(
+			lines,
+			string.format("- Never on the evening before: %d (%s)", #fresh, table.concat(fresh, ", "))
+		)
+	end
 	table.insert(
 		lines,
 		string.format(
