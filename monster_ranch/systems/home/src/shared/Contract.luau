@@ -48,6 +48,8 @@ return function(T, _Content)
 			Invite = { args = T.struct({ user = T.userId, on = T.boolean }), rate = 2 },
 			-- A visitor at my home: its present into the bag, and it remembers me -> { gift = { kind, id, n } | nil, likes, joined? = id }
 			Greet = { args = T.struct({ guest = T.id }), rate = 2 },
+			-- What those at home did over night, the nth of this morning: I am there -> { gift = { kind, id, n } }
+			Prank = { args = T.struct({ n = T.integer(1, 2) }), rate = 2 },
 			-- A treat for a visitor that has given its present, once a visit: it likes it here once more -> { food, likes, joined? }
 			Feed = { args = T.struct({ guest = T.id }), rate = 2 },
 			-- The present beside the door after the first house: four bricks in a row -> { slots }

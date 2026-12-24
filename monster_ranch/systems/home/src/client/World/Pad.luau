@@ -19,23 +19,23 @@ local FIRST = 2600 -- before powers, friends and the prompts, behind the pull of
 local PUSH, PAN = 15, 30 -- studs a second at zoom 1
 local REST = 0.3 -- seconds the stick rests: now it stands there
 local DEAD = 0.18
-local KEYS = {
-	[Enum.KeyCode.ButtonA] = "A",
-	[Enum.KeyCode.ButtonB] = "B",
-	[Enum.KeyCode.ButtonX] = "X",
-	[Enum.KeyCode.ButtonY] = "Y",
-	[Enum.KeyCode.ButtonL1] = "LB",
-	[Enum.KeyCode.ButtonR1] = "RB",
+local KEYS: { [string]: string } = { -- by name: two of the same key are not always the same thing in a table
+	ButtonA = "A",
+	ButtonB = "B",
+	ButtonX = "X",
+	ButtonY = "Y",
+	ButtonL1 = "LB",
+	ButtonR1 = "RB",
 }
 
 function Pad.new(build: any): any
 	local self = setmetatable({ build = build, push = Vector2.zero, pan = Vector2.zero, moving = nil }, Pad)
 	local codes = {}
 	for code in KEYS do
-		table.insert(codes, code)
+		table.insert(codes, (Enum.KeyCode :: any)[code])
 	end
 	ContextActionService:BindActionAtPriority("HomePad", function(_, state, input)
-		local name = KEYS[input.KeyCode]
+		local name = KEYS[input.KeyCode.Name]
 		if name == "A" and GuiService.SelectedObject then
 			return Enum.ContextActionResult.Pass -- the cross stands on a card
 		elseif state == Enum.UserInputState.Begin then

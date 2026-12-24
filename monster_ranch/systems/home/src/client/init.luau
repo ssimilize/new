@@ -40,7 +40,9 @@ local Gains = require(script.World.Gains)
 local Gift = require(script.World.Gift)
 local Inside = require(script.World.Inside)
 local Moods = require(script.World.Moods)
+local Near = require(script.World.Near)
 local Place = require(script.World.Place)
+local Pranks = require(script.World.Pranks)
 local Pocket = require(script.Pocket)
 local Rows = require(script.World.Rows)
 local Ropes = require(script.World.Ropes)
@@ -91,12 +93,14 @@ local function furnish(yard: any)
 	yard:Extra("folk", Folk.new(ctx, yard))
 	yard:Extra("box", Box.new(ctx, yard))
 	yard:Extra("gains", Gains.new(ctx, yard))
+	yard:Extra("near", Near.new(ctx, yard))
 	if yard.own then
 		yard:Extra("moods", Moods.new(ctx, yard))
 		yard:Extra("gift", Gift.new(ctx, yard))
 		yard:Extra("sign", Sign.new(ctx, yard))
 		yard:Extra("line", Line.new(ctx, yard))
 		yard:Extra("wake", Wake.new(ctx, yard))
+		yard:Extra("pranks", Pranks.new(ctx, yard))
 	end
 end
 
@@ -195,6 +199,8 @@ local function ask(at: Vector3)
 	end)
 end
 
+local quiet = false
+
 local function neighbours(at: Vector3)
 	local sites = ctx.Store:Get("global.Home.sites") or {}
 	local there = {}
@@ -237,6 +243,10 @@ local function neighbours(at: Vector3)
 	end
 	if peek(here) ~= on then
 		here(on)
+		if (on ~= false) ~= quiet then
+			quiet = on ~= false
+			ctx.Stage.AtHome(quiet) -- the quiet pages of the song, without a drum
+		end
 	end
 end
 

@@ -6,6 +6,8 @@
 		local folk = Folk.new(ctx, yard)      reads yard.guests = { [g<n>] = { line, stuff, slot, body, gift } }
 		                                      and yard.pals = { [m<n>] = { line, stuff, coat, hat, size } }
 		folk:Greet(name) -> ok, news          what the offer over a visitor does
+		folk:Hold(name) -> one | nil          Pranks has it in a scene: it does nothing by itself till folk:Free(one)
+		folk.cast = { [name] = true }         these come first
 		folk.all[name] = { critter, row, studs, state }
 ]]
 
@@ -27,10 +29,16 @@ local LOOK = 0.25
 local ABOARD = { "sit", "wave", "sit", "cheer", "doze" }
 
 function Folk.new(ctx: any, yard: any): any
-	return setmetatable(
-		{ ctx = ctx, yard = yard, all = {}, clock = 0, look = 0, offer = nil, rng = Random.new(yard.site.x) },
-		Folk
-	)
+	return setmetatable({
+		ctx = ctx,
+		yard = yard,
+		all = {},
+		cast = {},
+		clock = 0,
+		look = 0,
+		offer = nil,
+		rng = Random.new(yard.site.x),
+	}, Folk)
 end
 
 function Folk:_at(x: number, z: number): Vector3
@@ -156,7 +164,8 @@ function Folk:_sync(at: Vector3)
 	for _, list in { self.yard.guests or {}, self.yard.pals or {} } do
 		for name, row in list do
 			local reach = SHOW[large(row) + 1]
-			if far < reach * (if self.all[name] then LEAVE else 1) and (count < MOST or self.all[name]) then
+			local first = self.all[name] or self.cast[name]
+			if far < reach * (if self.all[name] then LEAVE else 1) and (count < MOST or first) then
 				rows[name] = row
 				count += 1
 			end
@@ -171,7 +180,9 @@ function Folk:_sync(at: Vector3)
 			if row.size and row.size ~= one.size then
 				one.asleep = false
 				one.size, one.studs = row.size, Big.SIZES[row.size + 1].studs
-				one.critter:Resize(one.studs, 0.6)
+				if not one.held then
+					one.critter:Resize(one.studs, 0.6)
+				end
 			end
 			if not row.gift and one.present then
 				self.ctx.World.Kit:Drop(one.present)
@@ -380,7 +391,7 @@ end
 function Folk:Near(at: Vector3, far: number, most: number): { any }
 	local list = {}
 	for _, one in self.all do
-		if #list < most and not one.guest and one.state == "looks" then
+		if #list < most and not one.guest and not one.held and one.state == "looks" then
 			if
 				one.size < 2
 				and ((one.critter.place.Position - at) * Vector3.new(1, 0, 1)).Magnitude < far
@@ -393,17 +404,38 @@ function Folk:Near(at: Vector3, far: number, most: number): { any }
 end
 
 function Folk:Take(one: any, seconds: number): any
-	if one.guest or self.all[one.name] ~= one then
+	if one.guest or one.held or self.all[one.name] ~= one then
 		return nil
 	end
 	one.guest, one.back = Guest.pet(self.yard, one.critter), self.clock + seconds
 	return one.guest
 end
 
+function Folk:Hold(name: string): any
+	local one = self.all[name]
+	if not one or one.guest or one.deck or one.held then
+		return nil
+	end
+	one.held, one.asleep, one.state = true, false, "looks"
+	one.critter:Stop()
+	return one
+end
+
+function Folk:Free(one: any)
+	if self.all[one.name] == one and one.held then
+		one.held = nil
+		one.critter:Drive(nil)
+		one.critter:Stop()
+		one.critter:Mood("happy")
+		one.critter:Resize(one.studs, 0.6)
+		one.met, one.next = true, self.clock + 1.5
+	end
+end
+
 -- The bell at the gate: all who live here look up and come.
 function Folk:Called()
 	for _, one in self.all do
-		if not one.guest and not one.deck then
+		if not one.guest and not one.deck and not one.held then
 			one.called, one.next = true, self.clock + self.rng:NextNumber() * 0.6
 		end
 	end
@@ -434,7 +466,7 @@ function Folk:Step(dt: number)
 				one.critter:Do(act, { seconds = 5 })
 				one.next = self.clock + 6 + self.rng:NextNumber() * 3
 			end
-		elseif at and not one.guest and self.clock > one.next and not self.yard.quiet then
+		elseif at and not one.guest and not one.held and self.clock > one.next and not self.yard.quiet then
 			self:_idle(one, at)
 		end
 	end

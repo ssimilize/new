@@ -16,6 +16,7 @@
 	          weekly = { week, got = { [line] = true } }: which guests of this week have given her their piece
 	          mail = { { id, from = name } }: lies in the letterbox      posted = { [u<id>] = day }: into whose she has put something today
 	Session   site = id | false, lights, free, stones, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning),
+	          pranks = { { id, who = { m<n> }, x, z, done? } }: what those at home did over night (shared/Pranks), x and z in the frame of the ranch
 	          friends = { [u<id>] = true }: friends on Roblox who are here; they live beside each other, and carry a lantern for each other
 	Global    sites = { [s<n>] = false | { user, name, step, rev } }        rev grows with every change of pieces
 	Hears     Hold.Held, Big.Sized, Friends.Team, Friends.Home, Hills.Up
@@ -59,6 +60,7 @@ local Lands = require(replicated.Content.Lands)
 local Providers = require(replicated.Packages.Providers)
 local Config = require(replicated.Systems.Home.Config)
 local Guests = require(replicated.Systems.Home.Guests)
+local Pranks = require(replicated.Systems.Home.Pranks)
 local Rules = require(replicated.Systems.Home.Rules)
 local Stack = require(replicated.Systems.Home.Stack)
 local Things = require(replicated.Systems.Home.Things)
@@ -109,6 +111,7 @@ local stood: { [any]: { at: Vector3, goes: boolean } } = {} -- where each ranch 
 local friendly: { [string]: boolean } = {} -- "guest_owner": friends on Roblox, asked once
 local wakes: { [any]: any } = {} -- who has just come in: { left = seconds until she stands somewhere, away = seconds she was not here }
 local ROW = 3 -- so many at once are a row
+local PRANK = "made_cake" -- as much room as this, as large as a horse
 local visited: { [string]: number } = {} -- "guest_owner" = day
 
 -- ─── Where ───────────────────────────────────────────────────────────────────────────
@@ -1187,6 +1190,47 @@ local function enter(player: any, frame: CFrame, walks: boolean): (number, numbe
 	return at.X, at.Z
 end
 
+-- What those who stayed at home have been up to: two scenes near the gate, on free ground.
+local function prank(player: any)
+	local save, names = ctx:Section(player), {}
+	for id, pal in Home:Pals(player) do
+		if pal.size < 2 then
+			table.insert(names, id)
+		end
+	end
+	table.sort(names)
+	local list, stands = {}, table.clone(save.pieces)
+	for index, one in Pranks.pick(Calendar.day(ctx:Now()), player.UserId, names) do
+		local spot = Pranks.SPOTS[index]
+		local x, z = Rules.near(stands, save.step, PRANK, spot.x, spot.z, 1)
+		if x and z then
+			stands["prank" .. index] = { recipe = PRANK, x = x, z = z, turn = 0, size = 1 }
+			table.insert(list, { id = one.id, who = one.who, x = x, z = z })
+		end
+	end
+	ctx:Session(player).pranks = list
+	ctx:DirtySession(player, "pranks")
+end
+
+-- She is there: what they had for her, or the one who needed her is free again. Once.
+local function helped(player: any, args: any)
+	local list = ctx:Session(player).pranks
+	local one = list and list[args.n]
+	if not one then
+		ctx:Fail("It is not there any more.")
+	elseif one.done then
+		return { gift = one.done } -- the answer got lost
+	end
+	local x, z = Home:Spot(player, one.x, one.z)
+	if not x or not Mount:Near(player, x, z, Config.NEAR) then
+		ctx:Fail("It is too far away.")
+	end
+	local kind, id, n = Pranks.gift(Pranks.ById[one.id], Calendar.day(ctx:Now()), player.UserId)
+	one.done = { kind = kind, id = id, n = Bag:Add(player, kind, id, n, "prank") }
+	ctx:DirtySession(player, "pranks")
+	return { gift = one.done }
+end
+
 -- What has happened meanwhile: everybody who knows something has one word, the first four are heard.
 local function morning(player: any)
 	local tells = {}
@@ -1234,6 +1278,7 @@ local function wake(player: any)
 		else
 			enter(player, frame, walks)
 			if not short then
+				prank(player)
 				morning(player)
 			end
 		end
@@ -1595,6 +1640,18 @@ function Home.Init(context)
 		end
 		return nil
 	end)
+	for n in Pranks.SPOTS do
+		Home:Morning("prank" .. n, function(player)
+			local list = ctx:Session(player).pranks
+			local one = list and list[n]
+			if not one then
+				return nil
+			end
+			local x, z = Home:Spot(player, one.x, one.z)
+			return { x = x, z = z, act = one.id }
+		end)
+	end
+	ctx.Net:Handle("Prank", helped)
 	ctx.Net:Handle("Greet", greet)
 	ctx.Net:Handle("Feed", feed)
 

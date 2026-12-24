@@ -39,7 +39,7 @@ return function(t)
 				},
 				Friends = {
 					List = function()
-						return { "m1", "m2", "m3" }
+						return { "m1", "m2", "m3", "m4", "m5", "m6" }
 					end,
 					Team = function()
 						return { "m1", "m2", "m3" }
@@ -88,7 +88,7 @@ return function(t)
 				local c = t.ClientHarness.new(h, p)
 				local home = c.kernel:Get("Home")
 				local told = {}
-				c.kernel.Cue:Subscribe("Home.Tells", function(tell)
+				home:Yard(p.UserId).ctx.Cue:Subscribe("Home.Tells", function(tell)
 					table.insert(told, tell.name .. " " .. tell.act)
 				end)
 				c:Advance(0.5, FRAME)
@@ -116,6 +116,114 @@ return function(t)
 				expect(wake.On).toBe(false) -- once is enough
 			end
 		)
+
+		it("finds two scenes of the night at the gate, and helps both of them once", function()
+			local Pranks = t.Shared("Home", "Pranks")
+			local h, at = boot()
+			local p = h:Join()
+			h:Advance(1)
+			p = h:Rejoin(p, 16 * 3600)
+			at[p.UserId] = { x = 0, y = 0, z = 60 }
+			h:Advance(3)
+			local list = h:Session(p, "Home").pranks
+			expect(#list).toBe(2)
+			local tells = {}
+			for _, tell in h:Session(p, "Home").morning do
+				tells[tell.name] = tell.act
+			end
+			expect(tells.prank1).toBe(list[1].id)
+			expect(tells.prank2).toBe(list[2].id)
+			expect(Pranks.ById[list[1].id].kind).toBe("needs")
+			expect(Pranks.ById[list[2].id].kind).toBe("got")
+			local c = t.ClientHarness.new(h, p)
+			local home = c.kernel:Get("Home")
+			c:Advance(0.5, FRAME)
+			local yard = home:Yard(p.UserId)
+			c.character.PrimaryPart.CFrame = Rules.frame(home:Mine()) * CFrame.new(0, 3, 36)
+			local scenes = yard.extras.pranks
+			for _ = 1, 60 do
+				if scenes.all[1] and scenes.all[2] and not yard.extras.wake.On then
+					break
+				end
+				c:Advance(0.25, FRAME)
+			end
+			expect(scenes.all[1] ~= nil and scenes.all[2] ~= nil).toBe(true)
+			c:Advance(6, FRAME)
+			local bag = h:System("Bag")
+			local function has()
+				local n = 0
+				for _, kind in { "treat", "stuff" } do
+					for _, count in h:Section(p, "Bag")[kind] do
+						n += count
+					end
+				end
+				return n
+			end
+			expect(bag ~= nil).toBe(true)
+			local before = has()
+			for n = 1, 2 do
+				h:Advance(1)
+				c.world:Run(function()
+					scenes:Touch(n)
+				end)
+				expect(scenes.all[n].state).toBe("ends")
+				c:Advance(6, FRAME)
+				expect(scenes.all[n]).toBeNil()
+				local after = has()
+				expect(after > before).toBe(true)
+				before = after
+				h:Advance(1)
+				h:Call(p, "Home.Prank", { n = n }) -- twice is once
+				expect(has()).toBe(after)
+			end
+			for _, one in yard.extras.folk.all do
+				expect(one.held).toBeNil()
+			end
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("plays all eight without a hitch", function()
+			local Pranks = t.Shared("Home", "Pranks")
+			local h, at = boot()
+			local p = h:Join()
+			at[p.UserId] = { x = 0, y = 0, z = 0 }
+			h:Advance(1)
+			local c = t.ClientHarness.new(h, p)
+			local home = c.kernel:Get("Home")
+			c:Advance(0.5, FRAME)
+			c.character.PrimaryPart.CFrame = Rules.frame(home:Mine()) * CFrame.new(0, 3, 34)
+			c:Advance(3, FRAME)
+			local names = {}
+			for id in h:System("Home"):Pals(p) do
+				table.insert(names, id)
+			end
+			table.sort(names)
+			local scenes = home:Yard(p.UserId).extras.pranks
+			for index, row in Pranks.List do
+				local who = table.move(names, 1, math.min(#names, row.cast), 1, {})
+				local list = { { id = row.id, who = who, x = 0, z = 16 } }
+				h:Session(p, "Home").pranks = list
+				h.kernel:GetSystem("Home")
+				c.world:Run(function()
+					scenes:_begin(3, list[1])
+				end)
+				expect(scenes.all[3] ~= nil).toBe(true)
+				scenes._sync = function() end
+				c:Advance(5, FRAME)
+				local scene = scenes.all[3]
+				expect(scene.row.id).toBe(row.id)
+				local given = 0
+				scene.give = function()
+					given += 1
+				end
+				scene.state, scene.t, scene.was = "ends", 0, 0
+				c:Advance(6, FRAME)
+				expect(given).toBe(1)
+				expect(scenes.all[3]).toBeNil()
+				expect(index > 0).toBe(true)
+			end
+			expect(c:Problems()).toEqual({})
+		end)
 
 		it("makes a house of the cake with one tap, when the lights reach", function()
 			local h, at = boot()
@@ -160,9 +268,7 @@ return function(t)
 			local gift = yard.extras.gift
 			expect(gift.thing ~= nil).toBe(true)
 			c.world:Run(function()
-				task.spawn(function()
-					gift:_open()
-				end)
+				gift:_open()
 			end)
 			c:Advance(3, FRAME)
 			expect(gift.thing).toBeNil()

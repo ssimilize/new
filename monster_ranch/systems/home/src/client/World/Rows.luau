@@ -63,7 +63,7 @@ function Rows.get(id: string): any
 		else
 			local recipe = if thing.kind == "work" then "toon/mill" else id
 			if thing.kind == "grown" then
-				recipe = "toon/" .. id
+				recipe = thing.world .. "/" .. id
 			end
 			recipe = thing.recipe or recipe
 			row = {

@@ -318,7 +318,7 @@ end
 function Inside:_sun()
 	local Land = self.ctx:Get("Land")
 	local hour = if Land and Land.Hour then Land:Hour() else 12
-	local day = hour > 7 and hour < 18.5
+	local day = hour > 7 and hour < 18.5 and not (Land and Land.Dark and Land:Dark() > 0.3) -- nor in the rain
 	if day == (self.sun ~= nil) then
 		return
 	elseif self.sun then

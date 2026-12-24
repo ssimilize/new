@@ -385,7 +385,7 @@ local BLOOMS: { [string]: { number } } = {
 	moon = { 0x6C5CE0, 0xFFF1A8, 0x5AA0C8 },
 }
 for land, colour in BLOOMS do
-	Kit["toon/home_bloom_" .. land] = function(make)
+	Kit[land .. "/home_bloom_" .. land] = function(make)
 		local Shape = make.Shape
 		local stalk = Shape.tube(
 			{ { 0, 0, 0 }, { 0.5, 3, 0 }, { 0.2, 6, 0 }, { -0.9, 8.4, 0 }, { -2.2, 8.4, 0 } },
@@ -737,6 +737,168 @@ Kit["toon/home_bed"] = function(make)
 		extra:Add(Bits.disc(Shape, 0.55, 0.55, 0xFFF1A8, 10):Turn(-90, 0, 0), spot[1], 1.9, spot[2])
 	end
 	return toon(make, bed, extra, { unit = 4, line = 0.08 })
+end
+
+-- ─── What they did over night (shared/Pranks) ─────────────────────────────────────────
+-- For somebody four studs high; World/Pranks puts them together and moves them.
+
+Kit["toon/home_prank_mound"] = function(make)
+	local Shape = make.Shape
+	local EARTH = 0x8A5A38
+	local mound = open(
+		Shape,
+		{ { 3.6, 0 }, { 3, 0.7 }, { 2.1, 1.3 }, { 1.7, 1.3 }, { 1.5, 0.9 }, { 1.4, 0.1 } },
+		EARTH,
+		18
+	)
+	mound:Add(Bits.pot(Shape, { { 0, 0.02 }, { 1.45, 0.02 }, { 1.45, 0.1 }, { 0, 0.1 } }, 0x4A2E20, 14))
+	for index = 1, 7 do
+		local a, far = index * 2.4, 2.9 + index % 3 * 0.8
+		mound:Add(
+			Bits.pebble(Shape, 0.5 + index % 3 * 0.25, if index % 2 == 0 then EARTH else 0xA87448, index),
+			math.cos(a) * far,
+			0.25,
+			math.sin(a) * far
+		)
+	end
+	local soft = Shape.new()
+	soft:Add(Bits.tuft(Shape, 1, GRASS, 3, 5), 3.2, 0.1, 1)
+	soft:Add(Bits.tuft(Shape, 0.8, GRASS, 3, 8), -2.9, 0.1, 1.6)
+	return toon(make, mound, soft, { unit = 4, line = 0.09 })
+end
+
+-- White: every one of a pile has its own colour. 2.4 high.
+Kit["toon/home_prank_cushion"] = function(make)
+	local Shape = make.Shape
+	local cushion = Shape.box(V(5, 2.4, 5), { round = 1.1, steps = 2, colour = 0xFFFFFF })
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			cushion:Add(Shape.ball(V(0.9, 0.9, 0.9), 1):Soft(180):Paint(0xF2D9B0), sx * 2.3, 0, sz * 2.3)
+		end
+	end
+	return toon(make, cushion, nil, { unit = 4, line = 0.09 })
+end
+
+Kit["toon/home_prank_table"] = function(make)
+	local Shape = make.Shape
+	local plank = Shape.box(V(8, 0.5, 2.6), { round = 0.16, steps = 1, colour = 0xD9A066 }):Move(0, 1.9, 0)
+	for _, side in { -1, 1 } do
+		plank:Add(Bits.pot(Shape, { { 0, 0 }, { 1, 0 }, { 1, 1.7 }, { 0, 1.7 } }, BARK, 12), side * 2.7, 0, 0)
+	end
+	return toon(make, plank, nil, { unit = 4, line = 0.08 })
+end
+
+-- Her, as they see her: a broom, a pot for a head, buttons, arms spread out wide.
+Kit["toon/home_prank_doll"] = function(make)
+	local Shape = make.Shape
+	local doll = Shape.tube({ { 0, 0.4, 0 }, { 0, 7, 0 } }, 0.24, { sides = 7, colour = 0xC98A4B })
+	doll:Add(Shape.tube({ { -2.7, 5.4, 0 }, { 0, 4.8, 0 }, { 2.7, 5.4, 0 } }, 0.2, {
+		sides = 6,
+		smooth = 1,
+		colour = 0xC98A4B,
+	}))
+	doll:Add(open(Shape, { { 2.1, 1.2 }, { 1.7, 2.6 }, { 0.9, 4.6 }, { 0.5, 5.2 } }, BLUE, 14))
+	doll:Add(
+		Bits.pot(
+			Shape,
+			{ { 0, 5.6 }, { 1, 5.7 }, { 1.5, 6.6 }, { 1.45, 7.6 }, { 0.8, 8.3 }, { 0, 8.4 } },
+			CREAM,
+			16
+		)
+	)
+	doll:Add(Bits.pot(Shape, { { 0, 0 }, { 1.3, 0 }, { 0.9, 0.5 }, { 0, 0.5 } }, STONE, 12))
+	for _, side in { -1, 1 } do
+		doll:Add(Shape.ball(V(0.9, 0.9, 0.9), 1):Soft(180):Paint(RED), side * 2.8, 5.5, 0)
+	end
+	local soft = Shape.new()
+	for index = -2, 2 do -- straw for hair
+		soft:Add(Bits.tuft(Shape, 1.5, GOLD, 3, index + 4), index * 0.5, 8, 0)
+	end
+	for _, side in { -1, 1 } do
+		soft:Add(Bits.disc(Shape, 0.55, 0.65, 0x3A2A48, 10), side * 0.55, 7.2, 1.48)
+	end
+	soft:Add(Bits.arc(Shape, 1.1, 0.4, 0.14, 0x3A2A48):Turn(0, 0, 180), 0, 6.6, 1.5)
+	soft:Add(Bits.badge(Shape, "heart", 1.1, PINK), 0, 3.6, 1.45)
+	return toon(make, doll, soft, { unit = 4, line = 0.08 })
+end
+
+-- Open below; it stands on its rim, or on somebody's head.
+Kit["toon/home_prank_pot"] = function(make)
+	local Shape = make.Shape
+	local pot = open(Shape, {
+		{ 1.75, 0 },
+		{ 1.9, 0.15 },
+		{ 1.85, 0.5 },
+		{ 1.75, 1.8 },
+		{ 1.4, 2.7 },
+	}, 0xE8794A, 18)
+	pot:Add(Bits.pot(Shape, { { 0, 2.6 }, { 1.4, 2.6 }, { 1.3, 2.95 }, { 0, 2.95 } }, 0xE8794A, 18))
+	for _, side in { -1, 1 } do
+		pot:Add(Shape.tube({
+			{ side * 1.7, 1, 0 },
+			{ side * 2.5, 1.2, 0 },
+			{ side * 2.4, 1.9, 0 },
+			{ side * 1.6, 1.9, 0 },
+		}, 0.17, { sides = 6, smooth = 1, colour = GOLD }))
+	end
+	return toon(make, pot, nil, { unit = 4, line = 0.08 })
+end
+
+Kit["toon/home_prank_wool"] = function(make)
+	local Shape = make.Shape
+	local ball = Shape.ball(V(4.4, 4, 4.4), 3):Soft(180):Paint(0xFF7FB8)
+	for index = 0, 3 do -- the thread goes round and round
+		local ring = {}
+		for step = 0, 9 do
+			local a = step / 9 * 2 * math.pi
+			ring[step + 1] = { math.cos(a) * 2.22, math.sin(a) * 2.02, 0 }
+		end
+		ball:Add(
+			Shape.tube(ring, 0.17, { sides = 3, smooth = 1, colour = 0xFFB3D6 })
+				:Turn(index * 31, index * 36, index * 17)
+		)
+	end
+	return toon(make, ball:Move(0, 2, 0), nil, { unit = 4, line = 0.08 })
+end
+
+Kit["toon/home_prank_paint"] = function(make)
+	local Shape = make.Shape
+	local bucket = open(Shape, { { 1.05, 0 }, { 1.45, 2.3 }, { 1.3, 2.3 } }, STONE, 16)
+	bucket:Add(Bits.pot(Shape, { { 0, 0 }, { 1.05, 0 }, { 1.05, 0.2 }, { 0, 0.2 } }, STONE, 16))
+	bucket:Turn(0, 0, 97):Move(-1.2, 1.35, -0.6)
+	local pool = Shape.new()
+	for _, one in
+		{ { 0.6, 0, 5 }, { 2.4, 0.9, 3 }, { -0.4, 1.8, 2.6 }, { 1.4, -1.6, 2.4 }, { 3.4, -0.7, 1.4 } }
+	do
+		pool:Add(
+			Bits.pot(
+				Shape,
+				{ { 0, 0.02 }, { one[3] / 2, 0.02 }, { one[3] / 2 * 0.9, 0.16 }, { 0, 0.18 } },
+				0x4FB4FF,
+				14
+			),
+			one[1],
+			0,
+			one[2]
+		)
+	end
+	bucket:Add(pool)
+	return toon(make, bucket, nil, { unit = 4, line = 0.07 })
+end
+
+-- One print of a paw, white, flat on the lawn; its toes point to -z.
+Kit["toon/home_prank_print"] = function(make)
+	local Shape = make.Shape
+	local print = Bits.pot(Shape, { { 0, 0 }, { 0.5, 0 }, { 0.45, 0.07 }, { 0, 0.08 } }, 0xFFFFFF, 10)
+	for index = -1, 1 do
+		print:Add(
+			Bits.pot(Shape, { { 0, 0 }, { 0.21, 0 }, { 0.18, 0.07 }, { 0, 0.08 } }, 0xFFFFFF, 8),
+			index * 0.46,
+			0,
+			-0.72 + 0.14 * math.abs(index)
+		)
+	end
+	return { make.Craft.piece(print, "SmoothPlastic") }
 end
 
 -- A house opened, 20 studs across and 15 high: a doll's house. The way out is at +z. The walls are pieces (Rooms.walls): paper inside, the

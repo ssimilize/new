@@ -27,6 +27,7 @@ local V = Vector3.new
 local MADE = 40 -- studs: for this edge the ring was made
 local FULL = 260 -- studs: so far edge, gate and village are seen
 local EVENING, MORNING = 18.6, 5.8
+local DARK = 0.3
 local LAMPS = 24 -- at most on one ranch
 local STAR = 0.009 -- a light is never smaller than this share of the way to it
 local WARM, HEART = Color3.fromRGB(255, 200, 92), Color3.fromRGB(255, 96, 128)
@@ -477,7 +478,8 @@ end
 function Place:_lamps(at: Vector3)
 	local yard, Land = self.yard, self.ctx:Get("Land")
 	local hour = if Land and Land.Hour then Land:Hour() else 12
-	local night = hour >= EVENING or hour < MORNING
+	-- In the rain and under the shadow at noon they burn as well.
+	local night = if Land and Land.Dark then Land:Dark() > DARK else hour >= EVENING or hour < MORNING
 	local count = 0
 	for slot, lamp in self.lamps do
 		local piece = if slot == "gate" then self.pieces.gate else yard.pieces[slot]
