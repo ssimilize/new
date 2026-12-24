@@ -1,12 +1,12 @@
-# Lane home: running note
+# Lane home: running note (24 Dec 2026, 20:30Z)
 
-Newest last. A session that takes this lane over reads the tail first.
-
-- 2026-12-24T15:01:11Z doing: home: server, saves and building first; then the client with the 121 decor pieces in four sizes
-- 2026-12-24T17:41:26Z state: home and bag are written for the phone too: stack, rows, copy, undo, suitcases, moods, rooms, seams, towers that sway, ropes, doors for others. `work` belongs to games.
-  - Green on files of today: home/hands_client 3, home/server 6 (both before lights counted families), home/guests 3. Red and mended since, **not run again yet:** home/hands (gap in
-    the spec), home/client (stubs without `Friends:Get`; the tail lay under the thumb), home/doors, home/stack, home/natures. Never run: home/room, home/tower. All wait in the queue.
-  - Lights of the home count families (36 at most). Steps give `Big:Grant(step_<n>)` as soon as `content/Big` has the row (body: `step_3|5|7` missing). Champions' prizes have a size now.
-  - Seen in pictures: only `home/two` by day. Not seen: building at phone size, the room, night lights, seams, sway, ropes, `home/hands` on the real ground (that is the picture the lead judges by).
-  - **Nothing played in Studio.** Scene `labs/play/scenes/home.luau` waits for the bus (engine): film two, shots 1, 2, 5, 12.
-  - Missing: a hole in the ceiling with a pole between rooms on top of each other; far homes measured (300 pieces x 20); a tower as one long brick in a chain (tools).
+1. Mine: `home`, `bag`. `work` and `made` belong to games. All of it is committed on `monster-mania`.
+2. Plays through specs: pocket, place, turn, move, four sizes, rows, copies, suitcases, moods, towers, rooms, guests, visitors, neighbours, the ranch on the walking giant.
+3. New today: she wakes at her gate and up to four things say what happened (`Home:Morning`), the present with four bricks, memories house, nap and visitor, things in a foreign stuff, a roof over the opened room.
+4. Specs green on files of today: hands 4, doors 2, and server 18 before the waking. Mended and waiting in the line: client, tower, guests, server, room, wake.
+5. The evening bot of start pays home step 2 by herself in minute 7 to 23 on all five seeds.
+6. Seen in pictures: home on its hill, one thing chosen, a tail of three, a tower, a hill, evening (`home/hands`, noon); morning 1 to 4. Not seen yet: the new room, waking, the present, lit lamps by night.
+7. **Nothing has been played in Studio.** Bus 2 ran the scene under the first film; engine puts home first on bus 3. Growing cost up to 281 ms once there: to be measured.
+8. Missing of the second evening: one tap for the cake's three lights, eaten stairs, lands on the lantern (walk or games).
+9. Later (GAPS B, with tools): bow on the first link, flags over the gate, the paw.
+10. Open: a pole between rooms on top of each other; 300 pieces x 20 measured in Studio; a tower as one long brick in a chain.

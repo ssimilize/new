@@ -50,6 +50,14 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
     When the frame has stood still for a second he lies: a ranch like any other in that land, doors open, everybody on their feet, on that land's ground.
     `yard.walks` = it moves just now (his eye is gone, he has a head of his own), `yard.deck` = away from its hill.
 
+21. **Coming back:** away for ten minutes or more, she wakes at her own gate, wherever he lies (his deck, too). Her friend stretches, his eye goes up, and up to four
+    things say what has happened (`Home:Morning`): the camera looks there, a light goes up over it and stays until she has been there. No list, no number.
+    Shorter than that (a line that broke, another server): where she was. What was finished at work has a morning of its own (`work`), which goes first.
+22. **A present** lies beside the first house that is as large as a house. Touched, four bricks hop out into a row; what they do is `chain`.
+23. **Memories** for `Friends:Remember`: house (the first thing put down at home), nap (a friend sleeps at home by night), visitor (a visitor was thanked).
+24. **A thing in a foreign stuff** (`toon/cottage@jelly`) stands, is lived in and copied like the plain one; inside it has the walls of the land of its stuff.
+25. **An opened house** keeps its far roof with the beams, a stub of its wall and its door. It opens for who walks in, not for who stands before it.
+
 ## Decided here
 
 - Her body belongs to the mount: toys throw and carry her through `Mount:Fling` and `Mount:Carry` (`client/World/Me`), never through her character.

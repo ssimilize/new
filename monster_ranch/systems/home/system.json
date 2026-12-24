@@ -21,11 +21,15 @@
 		"Home:May(player, owner) -> boolean",
 		"Home:Lights(player) -> number",
 		"Home:Pals(player) -> { [string]: any }",
-		"Home:Add(player, recipe, x, z, turn) -> string?"
+		"Home:Add(player, recipe, x, z, turn) -> string?",
+		"Home:Morning(name, fn) -> () -> ()",
+		"Home:Wished(player, name) -> any",
+		"client: Home:Where() -> Vector3?, Home:Go()"
 	],
 	"events": [
 		"Topics Placed, Stepped, Visited, Moved, Greeted",
-		"Actions Pocket, Place, Move, Away, Make, Step, Look, Invite, Visit, Greet"
+		"Actions Pocket, Place, Move, Away, Make, Step, Look, Invite, Visit, Greet, Unwrap",
+		"Cue Tells { name, act, at }"
 	],
 	"extension_points": [
 		"every recipe that fits into a pocket is a piece",

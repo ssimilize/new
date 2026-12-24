@@ -306,12 +306,18 @@ Server   Site(player) -> { id, x, z } | nil     Owner(x, z, y?) -> player | nil 
          RegisterHand(name, fn(player, owner, slot) -> 0..3 | nil): so large may somebody who is not invited fill this thing out of her own hand
          Giant(player) -> 0..3: asleep, waits for a Hill, has seen it, has got up (topic Rises { site }, once)      RegisterStep(name, fn(player, to) -> why | nil): the next step waits (walk)
          Hush(player, on)               nobody builds, no visitor comes: a Suction Night
-Client   Root(key)   Placing() -> boolean   Mine() -> site   Yard(user?)   Build(recipe?)
+         Morning(name, fn(player) -> { x, z, y?, act? } | nil)      away for ten minutes she wakes at her gate and up to four things say what happened: world
+                                        studs, act = what it does then. The phones hear cue Tells { name, act, at }; a light stays over it until she was there
+         Wished(player, name)           this visitor's wish was granted: it likes it here once more
+P  bricks = false | { x, z } | true (the present of four, action Unwrap), spot = { x, z } | false: where she was, for a line that breaks
+Client   Where() -> my gate, wherever he lies     Go(): there
+         Root(key)   Placing() -> boolean   Mine() -> site   Yard(user?)   Build(recipe?)
          Rows(fn(recipe) -> { look, act } | nil)     Makes(name, { list, make }): what else is made on the hammer shelf
          Act(user, slot, with?) -> seconds      the thing does its act now (chain, night)
          RegisterSizes(name, fn(user, slot) -> size | nil)      drawn in this size for now, whatever is saved: a night, a row while it falls
          RegisterFrame(name, fn(user, now) -> CFrame | nil)     where the whole ranch is just now: the giant walks with it
-Shared   Stack: what stands on what, and where that is in the world; Rooms: what is joined, what is heart and shelf. Pure, read by all others
+Shared   Things.get("toon/cottage@jelly"): any thing of a land in any foreign stuff; nil for its own and for what is no thing of a land
+         Stack: what stands on what, and where that is in the world; Rooms: what is joined, what is heart and shelf. Pure, read by all others
 ```
 Claims a site when you join, leaves it when you go. Pieces of others come with `Look` when `rev` moved, never through G. Cheat: building what you do not have:
 `Bag:Take` first. Budget 2 MB, 6,000 instances (300 pieces x 20).
