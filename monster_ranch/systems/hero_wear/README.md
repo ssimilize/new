@@ -66,6 +66,10 @@ where there is armour or fur, which nobody has tried this way yet.
 - **A long wide gown** keeps `Skirt.bind`: `hang` lifted its front to her hips. Make the bloomers under it the colour of the gown:
   a knee that comes through is then hardly seen. Folds stay right on bent cloth when height and angle of each corner are kept in
   its `p, q, h` and the painting asks those.
+- **Hard buttons on moving cloth.** Ink painted round them smears when the cloth bends: bind the button at one point and give it an ink
+  disc of its own (`disc` in `Wallpaper.stud`).
+- **Far version.** Automatic thinning made teeth in hems, a boxy duck and slanted soles. Build few rows and set
+  `thin = if w.far then false else nil`; mind that `thin` also acts near.
 - **Ink.** 0.034 to 0.036, one hull for a piece. Where cloth ends on skin or on other cloth no hull shows: paint the line there.
   The line under a hem is the hull of the inner wall: a thin wall (0.03), and what is below stays 0.04 inside of it.
 - **One thing under another.** What lies below must be smaller than what lies over it by its own ink (0.034) and a little.
@@ -181,6 +185,15 @@ where there is armour or fur, which nobody has tried this way yet.
 | sparklesteps | shoes | gemqueen | 3 | 1552 | with ink; buckles are cut stones (`hero_wings` `Build/Gem`) |
 | encoregloves | gloves | gemqueen | 2 | 512 | with ink; over the elbow |
 | chandelier | neck | gemqueen | 3 | 451 | with ink; a ring of cut stones |
+| offduty | top | laurel | 3 | 4654 | with ink; marble cloth from `Build/Marble`, a sash with a brooch over one shoulder |
+| shortnotice | bottom | laurel | 2 | 1584 | with ink; the skirt of the tunic, shorts below it |
+| pedestals | shoes | laurel | 3 | 3044 | with ink; sandals on a cracked marble block, leaf wings at the heel |
+| heavypromise | gloves | laurel | 2 | 888 | with ink; golden cuffs, the hand stays bare |
+| wallflower | top | yellowrooms | 3 | 4718 | with ink; the pattern of the wallpaper from `Build/Wallpaper`, straps from `Build/Strap` |
+| skirtingboard | bottom | yellowrooms | 2 | 2436 | with ink |
+| exitseekers | shoes | yellowrooms | 2 | 2312 | with ink |
+| knobturners | gloves | yellowrooms | 1 | 440 | with ink |
+| duckonduty | neck | yellowrooms | 3 | 2366 | with ink; a swim ring with a duck |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |
