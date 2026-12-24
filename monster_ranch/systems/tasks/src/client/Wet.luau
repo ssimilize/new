@@ -13,6 +13,9 @@ local SIGN: { [string]: (any) -> any } = {
 	plug = function(view)
 		return view.it.vent
 	end,
+	cork = function(view)
+		return view.hill
+	end,
 	copy = function(view)
 		return view.stage
 	end,
