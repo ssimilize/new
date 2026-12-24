@@ -94,5 +94,11 @@ return function(s)
 		s:Step(1 / 30)
 		hero:Step(1 / 30)
 	end
+	-- The renderer draws small shadows as grey specks: a poster has none.
+	for _, one in workspace:GetDescendants() do
+		if one:IsA("BasePart") then
+			one.CastShadow = false
+		end
+	end
 	s:Shot("poster")
 end

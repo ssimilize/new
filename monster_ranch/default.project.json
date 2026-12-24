@@ -90,6 +90,9 @@
 				"Toys": {
 					"$path": "systems/toys/src/shared"
 				},
+				"WorldAcademy": {
+					"$path": "systems/world_academy/src/shared"
+				},
 				"WorldCastle": {
 					"$path": "systems/world_castle/src/shared"
 				},
@@ -98,6 +101,9 @@
 				},
 				"WorldComic": {
 					"$path": "systems/world_comic/src/shared"
+				},
+				"WorldDeep": {
+					"$path": "systems/world_deep/src/shared"
 				},
 				"WorldFilm": {
 					"$path": "systems/world_film/src/shared"
@@ -117,6 +123,12 @@
 				"WorldKaiju": {
 					"$path": "systems/world_kaiju/src/shared"
 				},
+				"WorldMeadow": {
+					"$path": "systems/world_meadow/src/shared"
+				},
+				"WorldMecha": {
+					"$path": "systems/world_mecha/src/shared"
+				},
 				"WorldMoon": {
 					"$path": "systems/world_moon/src/shared"
 				},
@@ -126,11 +138,20 @@
 				"WorldPainted": {
 					"$path": "systems/world_painted/src/shared"
 				},
+				"WorldPirate": {
+					"$path": "systems/world_pirate/src/shared"
+				},
+				"WorldPixel": {
+					"$path": "systems/world_pixel/src/shared"
+				},
 				"WorldPlush": {
 					"$path": "systems/world_plush/src/shared"
 				},
 				"WorldShrine": {
 					"$path": "systems/world_shrine/src/shared"
+				},
+				"WorldSugar": {
+					"$path": "systems/world_sugar/src/shared"
 				},
 				"WorldTemple": {
 					"$path": "systems/world_temple/src/shared"
@@ -293,6 +314,9 @@
 					"Toys": {
 						"$path": "systems/toys/src/client"
 					},
+					"WorldAcademy": {
+						"$path": "systems/world_academy/src/client"
+					},
 					"WorldCastle": {
 						"$path": "systems/world_castle/src/client"
 					},
@@ -301,6 +325,9 @@
 					},
 					"WorldComic": {
 						"$path": "systems/world_comic/src/client"
+					},
+					"WorldDeep": {
+						"$path": "systems/world_deep/src/client"
 					},
 					"WorldFilm": {
 						"$path": "systems/world_film/src/client"
@@ -320,6 +347,12 @@
 					"WorldKaiju": {
 						"$path": "systems/world_kaiju/src/client"
 					},
+					"WorldMeadow": {
+						"$path": "systems/world_meadow/src/client"
+					},
+					"WorldMecha": {
+						"$path": "systems/world_mecha/src/client"
+					},
 					"WorldMoon": {
 						"$path": "systems/world_moon/src/client"
 					},
@@ -329,11 +362,20 @@
 					"WorldPainted": {
 						"$path": "systems/world_painted/src/client"
 					},
+					"WorldPirate": {
+						"$path": "systems/world_pirate/src/client"
+					},
+					"WorldPixel": {
+						"$path": "systems/world_pixel/src/client"
+					},
 					"WorldPlush": {
 						"$path": "systems/world_plush/src/client"
 					},
 					"WorldShrine": {
 						"$path": "systems/world_shrine/src/client"
+					},
+					"WorldSugar": {
+						"$path": "systems/world_sugar/src/client"
 					},
 					"WorldTemple": {
 						"$path": "systems/world_temple/src/client"

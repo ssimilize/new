@@ -483,6 +483,390 @@ local All: { Dream } = {
 			sunSize = 0,
 		},
 	},
+	{
+		id = "sugar",
+		name = "Sugar Kingdom",
+		craft = "clay",
+		song = "jelly",
+		set = "gemqueen",
+		ready = false,
+		sky = {
+			top = rgb(0x2FA98F), -- mint, with chips of chocolate
+			horizon = rgb(0xFFE2C6),
+			haze = rgb(0xA8E6CF),
+			sun = rgb(0xFFF1C4),
+			night = 0,
+		},
+		colours = {
+			base = rgb(0xFFD36B), -- custard
+			second = rgb(0x8A4524), -- chocolate and caramel
+			third = rgb(0xFF8FB0), -- strawberry icing
+			accent = rgb(0xE8303F), -- the cherry
+			ink = rgb(0x4A2230),
+		},
+		skin = {
+			paper = rgb(0xFFF6E6),
+			main = rgb(0xF0587E),
+			text = rgb(0x4A2230),
+			tones = {
+				paper = { 0xFFFFFF, 0xFFEFD6, 0xD79A5A, 0x4A2230, 0x4A2230 },
+				card = { 0xFFFFFF, 0xEAF9F2, 0x9ED8C2, 0x4A2230, 0x4A2230 },
+				main = { 0xFF86A4, 0xF0587E, 0xA82A58, 0x4A2230, 0xFFFFFF },
+				soft = { 0xFFE28A, 0xFFD05A, 0xC98426, 0x4A2230, 0x4A2230 },
+				well = { 0xF6DCC4, 0xFDEBDA, 0x4A2230, 0x4A2230, 0x4A2230 },
+				dark = { 0xFFF6E6, 0xFFE8CC, 0x4A2230, 0x4A2230, 0x4A2230 },
+			},
+		},
+		-- Morning in a pastry shop: soft light from above, mint in the shade.
+		light = {
+			clock = 10.2,
+			latitude = 30,
+			bright = 1.75,
+			exposure = 0,
+			contrast = 0.1,
+			colour = 0.16,
+			shade = rgb(0xDDF3EA),
+			shift = rgb(0xFFEBD2),
+			dense = 0.05,
+			offset = 0,
+			clear = 480,
+			bloom = 0.4,
+			bloomSize = 28,
+			bloomFrom = 1.2,
+			stars = 0,
+			sunGlow = 0.3,
+		},
+	},
+	{
+		id = "mecha",
+		name = "Robot Hangar",
+		craft = "clay",
+		song = "foil",
+		set = "cometunit",
+		ready = false,
+		sky = {
+			top = rgb(0x1E4FB4), -- the edge of space
+			horizon = rgb(0xFFD9A4), -- the sun comes up behind the planet
+			haze = rgb(0xFFB08A),
+			sun = rgb(0xFFE7B8),
+			night = 0.15,
+		},
+		colours = {
+			base = rgb(0xF4F2EC), -- armour
+			second = rgb(0x12879A), -- petrol
+			third = rgb(0xFF6238), -- the comb
+			accent = rgb(0xFFC02E), -- beak and warning stripes
+			ink = rgb(0x1C2145),
+		},
+		skin = {
+			paper = rgb(0xF4F2EC),
+			main = rgb(0x12879A),
+			text = rgb(0x1C2145),
+			tones = {
+				paper = { 0xFFFFFF, 0xEEF1F6, 0x8E9CC0, 0x1C2145, 0x1C2145 },
+				card = { 0xFFFFFF, 0xDFE8F2, 0x7C8CB4, 0x1C2145, 0x1C2145 },
+				main = { 0x22A8B8, 0x12879A, 0x0A4E66, 0x1C2145, 0xFFFFFF },
+				soft = { 0xFFD560, 0xFFC02E, 0xC27A16, 0x1C2145, 0x1C2145 },
+				well = { 0xD5DDEA, 0xE6ECF4, 0x1C2145, 0x1C2145, 0x1C2145 },
+				dark = { 0xF4F2EC, 0xDFE8F2, 0x1C2145, 0x1C2145, 0x1C2145 },
+			},
+		},
+		-- Sunrise in orbit: cool from above, orange from below.
+		light = {
+			clock = 7.2,
+			latitude = 26,
+			bright = 1.7,
+			exposure = 0.02,
+			contrast = 0.14,
+			colour = 0.16,
+			shade = rgb(0xC8D4FF),
+			shift = rgb(0xFFE2C4),
+			dense = 0.05,
+			offset = 0,
+			clear = 520,
+			bloom = 0.5,
+			bloomSize = 26,
+			bloomFrom = 1.15,
+			stars = 0.2,
+			sunGlow = 0,
+			sunSize = 0,
+		},
+	},
+	{
+		id = "pirate",
+		name = "Pirate Sky",
+		craft = "clay",
+		song = "painted",
+		set = "crosswind",
+		ready = false,
+		sky = {
+			top = rgb(0xB8385E), -- a red evening, a sailor's delight
+			horizon = rgb(0xFFD88C),
+			haze = rgb(0xFF9A84),
+			sun = rgb(0xFFE9A8),
+			night = 0,
+		},
+		colours = {
+			base = rgb(0x25B9B4), -- the kraken
+			second = rgb(0x8A4A28), -- ships
+			third = rgb(0xFFF2DA), -- canvas
+			accent = rgb(0xFFC234), -- gold
+			ink = rgb(0x35203F),
+		},
+		skin = {
+			paper = rgb(0xFFF2DA),
+			main = rgb(0x1E9A98),
+			text = rgb(0x35203F),
+			tones = {
+				paper = { 0xFFFFFF, 0xFFF0D2, 0xC98A52, 0x35203F, 0x35203F },
+				card = { 0xFFFAEE, 0xFFE4BC, 0xC07A48, 0x35203F, 0x35203F },
+				main = { 0x35C4BE, 0x1E9A98, 0x125C6E, 0x35203F, 0xFFFFFF },
+				soft = { 0xFFDA6A, 0xFFC234, 0xC47A1E, 0x35203F, 0x35203F },
+				well = { 0xF2D4AC, 0xFBE4C4, 0x35203F, 0x35203F, 0x35203F },
+				dark = { 0xFFF2DA, 0xFFE2B8, 0x35203F, 0x35203F, 0x35203F },
+			},
+		},
+		-- The sun goes down behind the clouds: gold from the front left, violet in the shade.
+		light = {
+			clock = 17.1,
+			latitude = 24,
+			bright = 1.7,
+			exposure = 0.02,
+			contrast = 0.12,
+			colour = 0.16,
+			shade = rgb(0xF0CCE4),
+			shift = rgb(0xFFDDAE),
+			dense = 0.05,
+			offset = 0,
+			clear = 500,
+			bloom = 0.45,
+			bloomSize = 26,
+			bloomFrom = 1.15,
+			stars = 0,
+			sunGlow = 0,
+			sunSize = 0,
+		},
+	},
+	{
+		id = "pixel",
+		name = "Pixel Land",
+		craft = "clay",
+		song = "foil",
+		set = "streamcat",
+		ready = false,
+		sky = {
+			top = rgb(0x2AA6F2), -- the blue of old games
+			horizon = rgb(0xC8F6FF),
+			haze = rgb(0x8FE0FA),
+			sun = rgb(0xFFF6B0),
+			night = 0,
+		},
+		colours = {
+			base = rgb(0x4CC94A), -- grass
+			second = rgb(0x7A3FC8), -- the boss
+			third = rgb(0xFFFFFF),
+			accent = rgb(0xFFCC1A), -- coins
+			ink = rgb(0x1A1433),
+		},
+		skin = {
+			paper = rgb(0xF4FBFF),
+			main = rgb(0x7A3FC8),
+			text = rgb(0x1A1433),
+			tones = {
+				paper = { 0xFFFFFF, 0xE8F6FF, 0x7AA6D8, 0x1A1433, 0x1A1433 },
+				card = { 0xFFFFFF, 0xDCF6DA, 0x5AAE58, 0x1A1433, 0x1A1433 },
+				main = { 0x9A5CEB, 0x7A3FC8, 0x45208A, 0x1A1433, 0xFFFFFF },
+				soft = { 0xFFE05A, 0xFFCC1A, 0xC88400, 0x1A1433, 0x1A1433 },
+				well = { 0xC4E4F6, 0xDDF2FC, 0x1A1433, 0x1A1433, 0x1A1433 },
+				dark = { 0xF4FBFF, 0xD8EEFA, 0x1A1433, 0x1A1433, 0x1A1433 },
+			},
+		},
+		-- Light without a time of day: a game knows only on and off.
+		light = {
+			clock = 11.6,
+			latitude = 28,
+			bright = 1.7,
+			exposure = 0,
+			contrast = 0.12,
+			colour = 0.2,
+			shade = rgb(0xDCEBFF),
+			shift = rgb(0xFFF4E0),
+			dense = 0.04,
+			offset = 0,
+			clear = 560,
+			bloom = 0.3,
+			bloomSize = 24,
+			bloomFrom = 1.25,
+			stars = 0,
+			sunGlow = 0,
+			sunSize = 0,
+		},
+	},
+	{
+		id = "meadow",
+		name = "Block Meadow",
+		craft = "clay",
+		song = "toon",
+		set = "stitches",
+		ready = false,
+		sky = {
+			top = rgb(0x8A78E6), -- lilac, the first hour of the day
+			horizon = rgb(0xFFF0B0),
+			haze = rgb(0xF6D2E0),
+			sun = rgb(0xFFE89A),
+			night = 0,
+		},
+		colours = {
+			base = rgb(0x86CF4E), -- grass
+			second = rgb(0xB97A4A), -- earth
+			third = rgb(0xFFF6E6), -- wool
+			accent = rgb(0xFFC23A), -- wheat
+			ink = rgb(0x3A2A56),
+		},
+		skin = {
+			paper = rgb(0xFFF9EA),
+			main = rgb(0x6DB83E),
+			text = rgb(0x3A2A56),
+			tones = {
+				paper = { 0xFFFFFF, 0xFFF6E0, 0xD2B48C, 0x3A2A56, 0x3A2A56 },
+				card = { 0xFFFFFF, 0xEFE6FF, 0xA894DC, 0x3A2A56, 0x3A2A56 },
+				main = { 0x8AD456, 0x6DB83E, 0x3F7E24, 0x3A2A56, 0xFFFFFF },
+				soft = { 0xFFDC7A, 0xFFC23A, 0xC8841A, 0x3A2A56, 0x3A2A56 },
+				well = { 0xE6DCF6, 0xF4EEFC, 0x3A2A56, 0x3A2A56, 0x3A2A56 },
+				dark = { 0xFFF9EA, 0xF2E8D2, 0x3A2A56, 0x3A2A56, 0x3A2A56 },
+			},
+		},
+		-- A low yellow sun, lilac in the shade: every cube shows three sides.
+		light = {
+			clock = 8.6,
+			latitude = 24,
+			bright = 1.8,
+			exposure = 0,
+			contrast = 0.08,
+			colour = 0.14,
+			shade = rgb(0xCDBCF4),
+			shift = rgb(0xFFF0D2),
+			dense = 0.08,
+			offset = 0,
+			clear = 520,
+			bloom = 0.35,
+			bloomSize = 26,
+			bloomFrom = 1.2,
+			stars = 0,
+			sunGlow = 0,
+			sunSize = 0,
+		},
+	},
+	{
+		id = "academy",
+		name = "Star Academy",
+		craft = "clay",
+		song = "painted",
+		set = "moonwitch",
+		ready = false,
+		sky = {
+			top = rgb(0x0A4A48), -- a green night
+			horizon = rgb(0xD6F4A6),
+			haze = rgb(0x5FC79A),
+			sun = rgb(0xFFF2B4),
+			night = 0.6,
+		},
+		colours = {
+			base = rgb(0x2E9C78), -- moss
+			second = rgb(0x7A4FC0), -- velvet
+			third = rgb(0xFFF4D6),
+			accent = rgb(0xFFC94A), -- stars, candles
+			ink = rgb(0x12283A),
+		},
+		skin = {
+			paper = rgb(0xFFF8E4),
+			main = rgb(0x7A4FC0),
+			text = rgb(0x12283A),
+			tones = {
+				paper = { 0xFFFFFF, 0xFFF4DA, 0xC8B088, 0x12283A, 0x12283A },
+				card = { 0xFFFFFF, 0xDDF4E4, 0x5FAE8C, 0x12283A, 0x12283A },
+				main = { 0x9A6CE0, 0x7A4FC0, 0x47287E, 0x12283A, 0xFFFFFF },
+				soft = { 0xFFE08A, 0xFFC94A, 0xC88A1E, 0x12283A, 0x12283A },
+				well = { 0xCDE8DA, 0xE6F6EC, 0x12283A, 0x12283A, 0x12283A },
+				dark = { 0xFFF8E4, 0xF0E6CA, 0x12283A, 0x12283A, 0x12283A },
+			},
+		},
+		-- Night, but a friendly one: a thousand candles from the front, green from behind.
+		light = {
+			clock = 9.4,
+			latitude = 30,
+			bright = 1.45,
+			exposure = 0,
+			contrast = 0.1,
+			colour = 0.16,
+			shade = rgb(0x9FD8C4),
+			shift = rgb(0xFFEFC8),
+			dense = 0.06,
+			offset = 0,
+			clear = 520,
+			bloom = 0.45,
+			bloomSize = 28,
+			bloomFrom = 1.1,
+			stars = 2600,
+			sunGlow = 0,
+			sunSize = 0,
+		},
+	},
+	{
+		id = "deep",
+		name = "Midnight Sea",
+		craft = "clay",
+		song = "moon",
+		set = "lanternmoth",
+		ready = false,
+		sky = {
+			top = rgb(0x04152E), -- where no sun has ever been
+			horizon = rgb(0x0E7C9A), -- and still it glows
+			haze = rgb(0x0B4A6E),
+			sun = rgb(0xBFFFF0),
+			night = 0.8,
+		},
+		colours = {
+			base = rgb(0x1C5E86), -- water
+			second = rgb(0xE8607A), -- the anglerfish
+			third = rgb(0x6CFFE2), -- what glows
+			accent = rgb(0xFFD66E), -- the bedside lamp
+			ink = rgb(0x0B1E38),
+		},
+		skin = {
+			paper = rgb(0xF0FFFB),
+			main = rgb(0x147C96),
+			text = rgb(0x0B1E38),
+			tones = {
+				paper = { 0xFFFFFF, 0xE8FBF8, 0x6FB2BE, 0x0B1E38, 0x0B1E38 },
+				card = { 0xFFFFFF, 0xCFF3F0, 0x4A9AAE, 0x0B1E38, 0x0B1E38 },
+				main = { 0x2AA6BC, 0x147C96, 0x0A4A66, 0x0B1E38, 0xFFFFFF },
+				soft = { 0xFFE69A, 0xFFD66E, 0xC4902E, 0x0B1E38, 0x0B1E38 },
+				well = { 0xB8E4E6, 0xDCF5F4, 0x0B1E38, 0x0B1E38, 0x0B1E38 },
+				dark = { 0xF0FFFB, 0xD4F0EE, 0x0B1E38, 0x0B1E38, 0x0B1E38 },
+			},
+		},
+		-- Dark water, but everybody carries a light: warm from the front, sea green from below.
+		light = {
+			clock = 9.6,
+			latitude = 28,
+			bright = 1.35,
+			exposure = 0,
+			contrast = 0.12,
+			colour = 0.18,
+			shade = rgb(0x8FC4E0),
+			shift = rgb(0xFFF0D0),
+			dense = 0.07,
+			offset = 0,
+			clear = 500,
+			bloom = 0.55,
+			bloomSize = 30,
+			bloomFrom = 1.05,
+			stars = 0,
+			sunGlow = 0,
+			sunSize = 0,
+		},
+	},
 }
 
 local List: { Dream } = {}

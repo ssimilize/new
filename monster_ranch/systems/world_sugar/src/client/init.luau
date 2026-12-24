@@ -1,0 +1,20 @@
+-- Sugar Kingdom, client: gives the world to the Stack, which builds it when somebody comes near.
+local Ceiling = require(script.Ceiling)
+local Moments = require(script.Moments)
+local Place = require(script.Place)
+
+local WorldSugar = { Name = "WorldSugar" }
+
+function WorldSugar.Init(ctx: any)
+	local stack = ctx.World and ctx.World.Stack
+	if not stack then
+		return
+	end
+	Moments.Say = ctx.UI.Say
+	Ceiling.Calm = function(): boolean
+		return not ctx.Prefs.Motion()
+	end
+	stack:Add(Place)
+end
+
+return WorldSugar
