@@ -69,25 +69,25 @@ Deep.Throws = {
 }
 Deep.Shy = { { x = -15, z = -40 }, { x = 16, z = -41 } }
 Deep.Crumbs = {
-	{ "deep/castle", 37, 32, -130, 1 },
-	{ "deep/kelp", -52, 0, 80, 1.1 },
-	{ "deep/kelp", -46, -30, 40, 1 },
-	{ "deep/kelp", 27, -46, -20, 1.2 },
-	{ "deep/kelp", 54, -4, -90, 1 },
-	{ "deep/kelp", -25, 47, 150, 0.8 },
-	{ "deep/fan", -28, -43, 30, 1 },
-	{ "deep/fan", 50, -12, -70, 1.1 },
-	{ "deep/fan", 25, 48, 200, 0.8 },
-	{ "deep/fan", -54, -10, 80, 0.9 },
-	{ "deep/anemone", 13, 13, 0, 1 },
-	{ "deep/anemone", -40, -6, 60, 1.2 },
-	{ "deep/anemone", 22, -36, 0, 1.1 },
-	{ "deep/star", -11, 20, 20, 1 },
-	{ "deep/star", 34, 18, 90, 0.8 },
-	{ "deep/star", -18, -34, 200, 1 },
-	{ "deep/shell", 10, 35, 40, 1 },
-	{ "deep/shell", -33, 20, -50, 1.3 },
-	{ "deep/shell", 38, -6, 200, 1.1 },
+	{ "burble/castle", 37, 32, -130, 1 },
+	{ "burble/kelp", -52, 0, 80, 1.1 },
+	{ "burble/kelp", -46, -30, 40, 1 },
+	{ "burble/kelp", 27, -46, -20, 1.2 },
+	{ "burble/kelp", 54, -4, -90, 1 },
+	{ "burble/kelp", -25, 47, 150, 0.8 },
+	{ "burble/fan", -28, -43, 30, 1 },
+	{ "burble/fan", 50, -12, -70, 1.1 },
+	{ "burble/fan", 25, 48, 200, 0.8 },
+	{ "burble/fan", -54, -10, 80, 0.9 },
+	{ "burble/anemone", 13, 13, 0, 1 },
+	{ "burble/anemone", -40, -6, 60, 1.2 },
+	{ "burble/anemone", 22, -36, 0, 1.1 },
+	{ "burble/star", -11, 20, 20, 1 },
+	{ "burble/star", 34, 18, 90, 0.8 },
+	{ "burble/star", -18, -34, 200, 1 },
+	{ "burble/shell", 10, 35, 40, 1 },
+	{ "burble/shell", -33, 20, -50, 1.3 },
+	{ "burble/shell", 38, -6, 200, 1.1 },
 }
 -- From below: { how far from the middle, how fast, where it begins, scale }.
 Deep.DUCKS = { { 21, 0.09, 0, 1 }, { 33, -0.06, 2.4, 0.75 }, { 11, 0.13, 4.2, 0.6 } }
@@ -122,7 +122,7 @@ function Deep.names(): { string }
 			"medusa",
 		}
 	do
-		table.insert(out, "deep/" .. name)
+		table.insert(out, "burble/" .. name)
 	end
 	for _, row in Deep.Crumbs do
 		if not seen[row[1]] then
