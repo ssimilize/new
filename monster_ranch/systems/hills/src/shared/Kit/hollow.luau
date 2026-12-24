@@ -308,6 +308,25 @@ return {
 		bloom:Add(Shape.ball(Vector3.new(8, 5, 8), 3):Paint(0xFFD75E), 0, 2.6, 0)
 		return toon(make, bloom, 14, 0.3)
 	end,
+	-- A stone that has a note in it, 10 across, a paw in its top.
+	["hollow/stone"] = function(make: Any)
+		local Shape = make.Shape
+		local stone = Shape.lathe(
+			{ { 0, 0.5 }, { 4, 0.6 }, { 4.8, 0.2 }, { 5.2, -0.8 }, { 4.6, -2 }, { 0, -2 } },
+			{ sides = 18, smooth = 1, colour = 0xCFC6DA, soft = 60 }
+		)
+		stone:Add(Shape.ball(Vector3.new(2.8, 0.5, 2.3), 2):Paint(0x8E7FB0), 0, 0.66, -0.7)
+		for i = 0, 3 do
+			local a = math.rad(28 + i * 41)
+			stone:Add(
+				Shape.ball(Vector3.new(1.2, 0.5, 1.4), 2):Paint(0x8E7FB0),
+				math.cos(a) * 2.3,
+				0.66,
+				-0.4 + math.sin(a) * 2.2
+			)
+		end
+		return toon(make, stone, 10, 0.2)
+	end,
 	["hollow/blot"] = function(make: Any)
 		local Shape = make.Shape
 		local blot = Shape.puff({

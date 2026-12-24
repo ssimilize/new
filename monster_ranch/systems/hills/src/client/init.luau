@@ -12,6 +12,7 @@
 
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
+local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
 local Shared = game:GetService("ReplicatedStorage").Systems.Hills
 local Clock = require(Shared.Clock)
 local Config = require(Shared.Config)
@@ -20,9 +21,11 @@ local Lie = require(Shared.Lie)
 local Actor = require(script.Actor)
 local Bed = require(script.Bed)
 local Cave = require(script.Cave)
+local Chord = require(script.Chord)
 local Pillar = require(script.Pillar)
 
-local Hills = { Name = "Hills", Dependencies = { "Big", "Land" } }
+local Hills =
+	{ Name = "Hills", Dependencies = { "Big", "Land" }, OptionalDependencies = { "Mount", "Story" } }
 
 local FAR, NEAR = 1700, 700 -- a bed is there; it breathes thirty times a second
 local KEYS = {
@@ -36,6 +39,7 @@ local beds: { [string]: any } = {}
 local actor: any = nil
 local pillar: any = nil
 local cave: any = nil
+local chords: { any } = {}
 local holding, sent, tapped = false, 0, 0
 
 function Hills:Awake(): any
@@ -216,8 +220,25 @@ local function under(now: number)
 	end
 end
 
+-- It may be called: nobody is awake, the gong is not near, and its land trusts me.
+local function chord(now: number, see: any)
+	local Story = ctx:Get("Story")
+	local next = ctx.Store:Get("global.Hills.next") or 0
+	for _, one in chords do
+		local land = one.row.land
+		one:Step(
+			now,
+			not see
+				and next - now > Config.CALL_LAST
+				and Story ~= nil
+				and Story:Hearts(land) >= (if Story.Needed then Story:Needed(land) else Config.CHORD)
+		)
+	end
+end
+
 local function step(dt: number)
 	local now, see = ctx:Now(), Hills:Awake()
+	chord(now, see)
 	under(now)
 	asleep(now, see)
 	if see then
@@ -280,6 +301,9 @@ function Hills.Start()
 		for _, row in Config.Rows do
 			row.y = ctx:Get("Land"):Floor(row.x, row.z)
 			beds[row.key] = Bed.new(ctx, row)
+			if row.friend and Lands.open(row.land) then
+				table.insert(chords, Chord.new(ctx, row))
+			end
 		end
 		ctx:Get("Land"):RegisterTop("hills", function(x, z)
 			return Lie.top(Hills:Awake(), ctx:Now(), x, z)

@@ -58,6 +58,7 @@ local Config = {
 	CHORD = 10, -- hearts of the land, unless the story knows better (Story:Needed)
 	CALLED = { people = 6, times = 0.8, stars = 1.2 },
 	CALL_FROM = 200,
+	STONES = { { -34, 152 }, { -8, 166 }, { 40, 168 } }, -- its chord, in its own frame: for a kitten, a horse, a house
 	CALL_LAST = 420, -- nobody is called when the gong is so near
 }
 
