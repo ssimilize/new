@@ -1,7 +1,10 @@
 -- What grows between the two hops aside: the same meadow before, on the way, and with room.
 --   python tools/line.py ring + shot ring/room --size 568x320 --scale 1 --strip 4
 return function(s)
-	local f = require("../tools/Fight").open(s, { mine = "staticat", lights = 4, wild = { line = "budling", size = 2 } })
+	local f = require("../tools/Fight").open(
+		s,
+		{ mine = "staticat", lights = 4, wild = { line = "budling", size = 2 } }
+	)
 	f:Ground(300, 300)
 	s:PaintedSky()
 	f:Begin()

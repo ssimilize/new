@@ -138,17 +138,12 @@ local function go(name: string, seconds: number, x: number, z: number, press: bo
 		local far = math.max(math.sqrt(dx * dx + dz * dz), 1e-3)
 		local much = math.min(far / 2, 1)
 		for _, what in
-			Motion.step(
-				me,
-				{
-					x = dx / far * much,
-					z = dz / far * much,
-					press = press and i == 1,
-					hold = press and i < 20,
-				},
-				1 / 60,
-				world
-			)
+			Motion.step(me, {
+				x = dx / far * much,
+				z = dz / far * much,
+				press = press and i == 1,
+				hold = press and i < 20,
+			}, 1 / 60, world)
 		do
 			if what[1] == "bump" or what[1] == "land" or what[1] == "bounce" then
 				local thing = what[1] == "bump" and what[2] or what[3]

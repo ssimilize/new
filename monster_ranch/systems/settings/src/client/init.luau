@@ -118,15 +118,13 @@ end
 
 function Settings.Start()
 	if Release.Set ~= "wild" then
-		ctx.Bin:Add(
-			ctx.UI.Hud:Add({
-				id = "settings_more",
-				slot = "left",
-				order = 4,
-				modes = { "ranch" },
-				build = button,
-			})
-		)
+		ctx.Bin:Add(ctx.UI.Hud:Add({
+			id = "settings_more",
+			slot = "left",
+			order = 4,
+			modes = { "ranch" },
+			build = button,
+		}))
 	end
 	ctx.Store:WhenReady(function()
 		local save = ctx.Store:Get("profile.Settings") or {}
