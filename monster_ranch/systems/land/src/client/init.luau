@@ -298,7 +298,7 @@ function Land.Start()
 				hound:Step(ctx:Now(), ctx.Stage.Beat(), camera.CFrame.Position)
 				stream:Float(ctx:Now())
 				grass:Step(camera.CFrame.Position, dt, seen())
-				sky:Step(dt, camera.CFrame.Position)
+				sky:Step(dt, camera.CFrame)
 			end
 		end, { name = "Stream" })
 		ctx:OnStep(function()

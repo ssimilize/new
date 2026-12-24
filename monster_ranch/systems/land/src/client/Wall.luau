@@ -26,6 +26,7 @@ local BEHIND = 0.4 -- so much of what is still see-through goes once one is insi
 local SEEN = 2600
 local SWEEP = Vector3.new(150, 40, 10)
 local LOUD = 0.5
+local NEAR = 24
 
 local function flat(at: Vector3, x: number, z: number): number
 	return math.sqrt((at.X - x) ^ 2 + (at.Z - z) ^ 2)
@@ -141,6 +142,7 @@ function Wall:Step(land: string?, front: any, look: any, eye: Vector3, now: numb
 	local way = math.atan2(eye.X - front.x, eye.Z - front.z)
 	local fx, fz = front.x + math.sin(way) * r, front.z + math.cos(way) * r
 	self._foot.CFrame = CFrame.new(fx, Ground.Height(fx, fz) + SWEEP.Y / 2, fz) * CFrame.Angles(0, way, 0)
+	self._fx:Set(if math.abs(eyes - r) < NEAR then 0 else 1) -- nothing right before the lens
 	self._noise:Set(LOUD * math.clamp(1 - math.abs(eyes - r) / 420, 0.02, 1), 0.9)
 end
 

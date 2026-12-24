@@ -4,7 +4,7 @@
 
 		local sky = Sky.new(ctx, hour, weather, front)       hour() -> 0..24, weather(land) -> coat | "clear", front(land) -> { x, z, at } | nil
 	A weather comes with a front (shared/Front, Wall): the light turns when it goes over the eye, not before.
-		sky:Step(dt, eye)      sky:Land() -> land     sky:Destroy()
+		sky:Step(dt, camera)      camera: CFrame      sky:Land() -> land     sky:Destroy()
 		sky:Hour() -> 0..24
 		sky:Ask(hour?, coat?)  only this, from now on (pictures, films, specs); nothing: by the clock
 ]]
@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Air = require(ReplicatedStorage.Systems.Land.Air)
 local Front = require(ReplicatedStorage.Systems.Land.Front)
+local Rain = require(script.Parent.Rain)
 local Roof = require(script.Parent.Roof)
 local Wall = require(script.Parent.Wall)
 
@@ -31,9 +32,9 @@ end
 
 -- What comes down (Stage/Effects), all around the camera.
 local FALLS: { [string]: any } = {
-	thunder = { fx = "rain", count = 18, colour = 0xCFE4FF, sound = "rain" },
+	thunder = { fx = "rain", count = 18, colour = 0xCFE4FF, sound = "rain", rain = 1 }, -- rain: how much of a downpour (Rain), instead of fx
 	frost = { fx = "snow", count = 13, size = 1.1, colour = 0xFFFFFF },
-	rainbow = { fx = "rain", count = 2.4, colour = 0xD8F0FF },
+	rainbow = { fx = "rain", count = 2.4, colour = 0xD8F0FF, rain = 0.3 },
 	golden = { fx = "fireflies", count = 6, colour = 0xFFD23F },
 	shadow = { fx = "fireflies", count = 4, colour = 0xB78BFF },
 	candy = { fx = "petals", count = 8, size = 1.1, colour = 0xFF8AC8 },
@@ -74,6 +75,7 @@ function Sky.new(ctx: any, hour: () -> number, weather: (string) -> string, fron
 			return nil
 		end,
 		_wall = Wall.new(ctx),
+		_rain = Rain.new(ctx),
 		_host = host,
 		_land = nil :: string?,
 		_share = 0, -- of the weather that comes
@@ -127,7 +129,7 @@ function Sky:_fall(row: any?, inside: boolean?)
 		return
 	end
 	local Stage = self._ctx.Stage
-	if not inside then
+	if not inside and not row.rain then
 		self._fx = Stage.Fx:Loop(row.fx, self._host, {
 			count = row.count * (if self._ctx.Prefs.Motion() then 1 else 0.4),
 			size = row.size,
@@ -179,12 +181,14 @@ function Sky:_fronts(eye: Vector3, now: number)
 	self._wall:Step(best, best and self._front(best), best and FRONTS[self._weather(best)], eye, now)
 end
 
-function Sky:Step(dt: number, eye: Vector3)
+function Sky:Step(dt: number, camera: CFrame)
+	local eye = camera.Position
 	self._time += dt
 	local now = self._ctx:Now()
 	self:_fronts(eye, now)
 	local edge = Lands.HALF + OUTSIDE
 	if math.abs(eye.X) > edge or math.abs(eye.Z) > edge then
+		self._rain:Step(dt, camera, 0)
 		self:_leave()
 		return
 	end
@@ -237,7 +241,9 @@ function Sky:Step(dt: number, eye: Vector3)
 		then FALLS[self._coat]
 		elseif Air.dark(hour) > 0.8 then NIGHT
 		else nil
-	self:_fall(row, Roof.inside(eye))
+	local inside = Roof.inside(eye)
+	self:_fall(row, inside)
+	self._rain:Step(dt, camera, if row and row.rain and not inside then row.rain * self._share else 0)
 	self._host.CFrame = CFrame.new(eye + Vector3.new(0, 6, 0))
 	self:_water(Stage.Light.Now)
 	if self._coat == "thunder" and self._share == 1 and self._time > self._next then
@@ -251,6 +257,7 @@ end
 function Sky:Destroy()
 	self:_leave()
 	self._wall:Destroy()
+	self._rain:Destroy()
 	self._host:Destroy()
 end
 
