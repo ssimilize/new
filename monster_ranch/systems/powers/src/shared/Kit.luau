@@ -15,7 +15,7 @@ recipes["toon/gust_leaf"] = function(make)
 		0.15,
 		{ sides = 5, colour = 0xD5DDE0 }
 	)
-	blade:Add(rib):Bend(26)
+	blade:Add(rib):Bend(26, 90)
 	return make.Craft.toon(blade, { unit = 2, strokes = 0, shine = false, seed = 5 })
 end
 

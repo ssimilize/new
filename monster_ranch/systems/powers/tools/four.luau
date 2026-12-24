@@ -88,9 +88,10 @@ return function(what: any, sizes: { number }?, times: any?)
 				return roots[key]
 			end,
 		})
-		for _, power in if type(what) == "string" then { what } else what do
+		for _, name in if type(what) == "string" then { what } else what do
+			local power, only = string.match(name, "^(%l+)(%d?)$") -- "float3" = only the Hill
 			local line = whose(power)
-			for _, size in sizes or { 0, 1, 2, 3 } do
+			for _, size in if only ~= "" then { tonumber(only) } else sizes or { 0, 1, 2, 3 } do
 				local studs, back = STUDS[size + 1], BACK[size + 1]
 				local pet = Core.Critters.New({ line = line, form = 3, size = studs, quiet = true })
 				pet:Place(CFrame.new())
