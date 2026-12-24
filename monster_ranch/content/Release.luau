@@ -71,6 +71,7 @@ local ONLY: { [string]: { string } } = {
 		"Crumbs",
 		"Dew",
 		"Dreams",
+		"Dusk",
 		"Folk",
 		"Friends",
 		"Hills",
