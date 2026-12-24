@@ -7,20 +7,18 @@
 local Ink = require(game:GetService("ReplicatedStorage").Systems.WorldToon.Ink)
 
 local CORAL, WOOD = 0xFF7A6B, 0xE89A5C
-local FRONT = 1.38
+local FRONT = 1.27
 
 local recipes: { [string]: any } = {}
 
 recipes["toon/home_brick"] = function(make)
 	local Shape = make.Shape
-	local brick = Shape.box(Vector3.new(5, 8, 2.6), { round = 0.45, steps = 2, colour = CORAL }):Move(0, 4, 0)
-	-- Two bands of bare wood, as if somebody had painted only the middle.
-	brick:Split(function(_, y)
-		return y - 6.95
-	end, WOOD)
-	brick:Split(function(_, y)
-		return 1.05 - y
-	end, WOOD)
+	local brick = Shape.box(Vector3.new(4.8, 7, 2.4), { round = 0.3, steps = 2, colour = CORAL })
+		:Move(0, 4, 0)
+	-- A cap of bare wood at each end, a little wider: what it stands on, and what it knocks with.
+	for _, y in { 0.65, 7.35 } do
+		brick:Add(Shape.box(Vector3.new(5, 1.3, 2.6), { round = 0.4, steps = 2, colour = WOOD }), 0, y, 0)
+	end
 	local pieces = make.Craft.toon(brick, { unit = 5, line = 0.16, strokes = 0, shine = false, shade = 0.22 })
 	return pieces
 end
@@ -30,7 +28,13 @@ local function face(build: (any, any) -> ()): any
 		local Shape = make.Shape
 		local it = Shape.new()
 		for _, side in { -1, 1 } do
-			it:Add(Ink.disc(Shape, 0.85, 0.5, Ink.CHEEK, 9):Minor(), side * 1.72, 3.5, FRONT)
+			-- Round, not painted: the plain version of a face for a weak phone is its cheeks.
+			it:Add(
+				Shape.ball(Vector3.new(0.88, 0.52, 0.2), 1):Paint(Shape.Colour.of(Ink.CHEEK)):Soft(180),
+				side * 1.72,
+				3.5,
+				FRONT - 0.03
+			)
 		end
 		build(Shape, it)
 		it:Add(it:Clone():Turn(0, 180, 0))

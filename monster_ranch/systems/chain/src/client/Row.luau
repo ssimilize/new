@@ -31,7 +31,6 @@ local COLOURS = {
 	Color3.fromRGB(255, 168, 214),
 	Color3.fromRGB(255, 122, 107),
 }
-local SCALE = { 0, 2, 4, 7, 9 } -- five tones that fit each other
 local OCTAVE = { 2.4, 1.2, 0.6, 0.3 }
 local STUDS = { 2, 8, 26, 96 }
 local FLAT, REST = math.rad(90), math.rad(76)
@@ -106,10 +105,13 @@ function Row.new(host: any, links: { any }, sum: any): any
 end
 
 function Row:_note(link: any, index: number, volume: number)
-	local step = SCALE[(index - 1) // 3 % #SCALE + 1]
-	local pitch = OCTAVE[link.size + 1] * 2 ^ (step / 12)
 	local piece = self.host.piece(link.slot)
-	self.host.stage.Sound:Play("wood", { at = piece and piece.At.Position, pitch = pitch, volume = volume })
+	self.host.stage.Sound:Play("topple", {
+		body = link.size,
+		note = (index - 1) // 3 % 10,
+		at = piece and piece.At.Position,
+		volume = volume,
+	})
 end
 
 -- Where the upper edge of a falling thing is just now.
