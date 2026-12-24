@@ -5,6 +5,7 @@
 	          lived = { ["m1 m4"] = { n, n } }: how many first times each of the two had at their last egg
 	          jars = { [coat] = n }: weather in a jar, out of rings
 	          dew = 0..5: showers that wait for the next egg
+	          lost = nil | { [e<n>] = egg }: of a family that is not in the game just now
 	Session   stray = false | { x, z, line, till }      an egg with two feet that looks at her and stops when she looks
 	          place = false | { x, z, count }           where her nests stand and how many
 	Global    backs = { [u<id>] = { user, line, coat, land = false | id, stage = 0..3, sky = false | coat } }       what others see on her
@@ -59,6 +60,7 @@ local Big: Any, Friends: Any, Home: Any, Land: Any, Mount: Any, Bag: Any
 local rest: { [Any]: Any } = {} -- [player] = { x, z, since }: where she last moved from
 local sitting: { [Any]: number } = {} -- [player] = since when she has the right size for the egg behind her
 local spots: { [string]: { Any } } = {} -- [land kind] = the places that belong to a wish
+local alone: { [Any]: number } = {} -- [player] = since when the wish of her egg can come from nobody here
 local heard: { [Any]: { [number]: number } } = {} -- [player] = { [size] = when a body of it was last beside her }
 
 -- ─── Small things ────────────────────────────────────────────────────────────────────
@@ -684,6 +686,17 @@ local function wishing(player: Any, id: string, egg: Any, land: string, at: Any,
 		end
 		return
 	end
+	-- It wished for somebody, and they have gone: after a while it wishes for something else.
+	if Config.WISH.gone[wish.kind] and not may(player, land, at)[wish.kind] then
+		alone[player] = alone[player] or now
+		if now - alone[player] >= Config.WISH.alone then
+			alone[player] = nil
+			think(player, id, egg, land, at)
+			return
+		end
+	else
+		alone[player] = nil
+	end
 	local here = wish.at and Mount:Near(player, wish.at.x, wish.at.z, Config.WISH.reach)
 	local lead = Mount:Lead(player)
 	if
@@ -819,7 +832,32 @@ function Nests.Init(context)
 	end)
 end
 
+-- An egg of a family that is no more in the game is laid aside, not thrown away: it would stop the warmth of everybody. When the
+-- family comes back, so does the egg.
+local function sort(player: Any)
+	local save = ctx:Section(player)
+	local lost = save.lost or {}
+	for id, egg in table.clone(save.eggs) do
+		if not Lines.ById[egg.line] then
+			lost[id], save.eggs[id] = egg, nil
+		end
+	end
+	for id, egg in table.clone(lost) do
+		if Lines.ById[egg.line] then
+			save.eggs[id], lost[id] = egg, nil
+		end
+	end
+	save.lost = if next(lost) then lost else nil
+	for _, where in { "carry", "tail" } do
+		if save[where] and not save.eggs[save[where]] then
+			save[where] = false
+		end
+	end
+	ctx:Dirty(player)
+end
+
 function Nests.PlayerAdded(player)
+	sort(player)
 	ctx:Session(player).stray, ctx:Session(player).place = false, false
 	stand(player)
 	ctx:DirtySession(player)
@@ -827,7 +865,7 @@ function Nests.PlayerAdded(player)
 end
 
 function Nests.PlayerRemoving(player)
-	rest[player], sitting[player], heard[player] = nil, nil, nil
+	rest[player], sitting[player], heard[player], alone[player] = nil, nil, nil, nil
 	local backs, key = ctx:Global().backs, "u" .. player.UserId
 	if backs[key] then
 		backs[key] = nil

@@ -50,17 +50,25 @@ return function(t)
 				return 1
 			end,
 			Remember = function() end,
-			Move = function(_, from, id, to)
+			MayMove = function(_, from, id, to)
 				local row = f.of[from][id]
 				if not row then
-					return nil, "away"
+					return false, "away"
 				elseif row.way == "mama" then
-					return nil, "mama"
+					return false, "mama"
 				elseif f.busy[row] then
-					return nil, "team"
+					return false, "team"
 				elseif f.full[to] then
-					return nil, "full"
+					return false, "full"
 				end
+				return true
+			end,
+			Move = function(_, from, id, to)
+				local may, why = f.stub:MayMove(from, id, to)
+				if not may or f.stuck and f.moves >= f.stuck then
+					return nil, why or "team"
+				end
+				local row = f.of[from][id]
 				f.moves += 1
 				f.of[from][id] = nil
 				f.next[to] += 1
@@ -210,6 +218,94 @@ return function(t)
 			shake(w, a)
 			expect(shake(w, b).done).toBe(true)
 			sound(f, a, b, 4)
+		end)
+
+		it("a ring begun before the second hand is no way to keep both", function()
+			for _, thief in { 1, 2 } do
+				local w, f, a, b = two()
+				local mine, theirs = f.add(a, "cometkit"), f.add(b, "inklet")
+				begin(w, a, b)
+				w.h:Call(a, "Folk.Put", { id = mine })
+				w.h:Call(b, "Folk.Put", { id = theirs })
+				w.h:Advance(Config.LOOK + 0.2)
+				shake(w, a)
+				w.busy[if thief == 1 then b else a] = "ring"
+				w.h:Reject(b, "Folk.Shake", {})
+				expect(f.moves).toBe(0) -- not even the first one has gone
+				expect(f.of[a][mine].line).toBe("cometkit")
+				expect(f.of[b][theirs].line).toBe("inklet")
+				w.busy = {}
+				w.h:Advance(1)
+				expect(shake(w, b).done).toBe(true)
+				sound(f, a, b, 4)
+			end
+		end)
+
+		it("nothing moves before both ways are open", function()
+			local w, f, a, b = two()
+			local mine, theirs = f.add(a, "cometkit"), f.add(b, "inklet")
+			begin(w, a, b)
+			w.h:Call(a, "Folk.Put", { id = mine })
+			w.h:Call(b, "Folk.Put", { id = theirs })
+			w.h:Advance(Config.LOOK + 0.2)
+			f.full[a] = true
+			shake(w, a)
+			w.h:Reject(b, "Folk.Shake", {})
+			expect(f.moves).toBe(0)
+		end)
+
+		it("if it stops half way all the same, it is written down and comes back", function()
+			local w, f, a, b = two()
+			local mine, theirs = f.add(a, "cometkit"), f.add(b, "inklet")
+			begin(w, a, b)
+			w.h:Call(a, "Folk.Put", { id = mine })
+			w.h:Call(b, "Folk.Put", { id = theirs })
+			w.h:Advance(Config.LOOK + 0.2)
+			shake(w, a)
+			f.stuck = 1 -- after one step nothing goes any more
+			w.h:Reject(b, "Folk.Shake", {})
+			sound(f, a, b, 4)
+			expect(w.h:Section(a, "Folk").swaps[1].gave.line).toBe("cometkit")
+			f.stuck = nil
+			w.h:Advance(2)
+			w.h:Call(a, "Folk.Return", { n = 1 })
+			w.h:Advance(Config.LOOK + 0.2)
+			shake(w, a)
+			expect(shake(w, b).done).toBe(true)
+			expect(f.count(a)).toBe(2)
+			sound(f, a, b, 4)
+		end)
+
+		it("keeps nobody's name, and nobody's number longer than a day", function()
+			local w, f, a, b = two()
+			local mine, theirs = f.add(a, "cometkit"), f.add(b, "inklet")
+			begin(w, a, b)
+			expect(session(w, a).swap.name).toBeNil()
+			w.h:Call(a, "Folk.Put", { id = mine })
+			w.h:Call(b, "Folk.Put", { id = theirs })
+			w.h:Advance(Config.LOOK + 0.2)
+			shake(w, a)
+			shake(w, b)
+			local row = w.h:Section(a, "Folk").swaps[1]
+			expect(row.name).toBeNil()
+			expect(row.user).toBe(b.UserId)
+			row.name = "an old save"
+			row.at -= Config.BACK + 1
+			w.h:Advance(6)
+			expect(row.name).toBeNil()
+			expect(row.user).toBe(false)
+			w.h:Reject(a, "Folk.Return", { n = 1 })
+		end)
+
+		it("one question a minute to the same one", function()
+			local w, _, a, b = two()
+			w.h:Call(a, "Folk.Offer", { user = b.UserId })
+			w.h:Advance(Config.ASK + 2)
+			expect(session(w, b).asked).toBe(false)
+			w.h:Reject(a, "Folk.Offer", { user = b.UserId })
+			w.h:Advance(Config.REST - Config.ASK)
+			w.h:Call(a, "Folk.Offer", { user = b.UserId })
+			expect(session(w, b).asked.user).toBe(a.UserId)
 		end)
 
 		it("whoever leaves, or walks away, takes everything along", function()

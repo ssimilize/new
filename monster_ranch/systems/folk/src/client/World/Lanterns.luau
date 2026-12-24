@@ -9,6 +9,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Folk.Config).CUP
 
+local Face = require(script.Parent.Face)
 local Me = require(script.Parent.Me)
 local Thing = require(script.Parent.Thing)
 
@@ -17,6 +18,7 @@ type Any = any
 local Lanterns = {}
 Lanterns.__index = Lanterns
 
+local LINE = 26 -- points of a row on the board: a face one can know
 local WICK = 5.6 -- studs from the foot of a lantern to its flame
 local BOWLS = { [3] = -5, [8] = 5 }
 -- What a sash is for, as a picture.
@@ -84,40 +86,44 @@ function Lanterns:_board(row: Any)
 		local lines = {}
 		for index, one in rows do
 			local who = one.one
+			local cells = {
+				UI.Icon(if who.sash then SASHES[who.sash] else "paw", {
+					Size = 19,
+					LayoutOrder = 1,
+					Shadow = who.out,
+				}),
+				UI.Text({
+					LayoutOrder = 3,
+					Raw = one.key ~= mine,
+					Text = if one.key == mine then "You" else who.name, -- "" of another player: her face says it
+					Style = if one.key == mine then "head" else "body",
+					Size = UDim2.fromOffset(if who.user then 128 - LINE - 5 else 128, 20),
+					Align = "left",
+					On = "dark",
+				}),
+				UI.Text({
+					LayoutOrder = 4,
+					Raw = true,
+					Size = UDim2.fromOffset(28, 20),
+					Text = tostring(who.wins),
+					Style = "head",
+					On = "dark",
+				}),
+			}
+			if who.user then
+				table.insert(cells, Face.of(ctx, who.user, { Size = LINE - 1, LayoutOrder = 2 }))
+			end
 			lines[index] = UI.Row({
 				LayoutOrder = index,
 				Gap = 6,
-				Size = UDim2.fromOffset(188, 21),
-				Children = {
-					UI.Icon(if who.sash then SASHES[who.sash] else "paw", {
-						Size = 19,
-						LayoutOrder = 1,
-						Shadow = who.out,
-					}),
-					UI.Text({
-						LayoutOrder = 2,
-						Raw = true,
-						Text = who.name,
-						Style = if one.key == mine then "head" else "body",
-						Size = UDim2.fromOffset(128, 20),
-						Align = "left",
-						On = "dark",
-					}),
-					UI.Text({
-						LayoutOrder = 3,
-						Raw = true,
-						Size = UDim2.fromOffset(28, 20),
-						Text = tostring(who.wins),
-						Style = "head",
-						On = "dark",
-					}),
-				},
+				Size = UDim2.fromOffset(188, LINE - 1),
+				Children = cells,
 			})
 		end
 		return UI.Bubble({
 			At = self.Middle + Vector3.new(0, 9, 0),
 			Up = 1,
-			Size = Vector2.new(212, 26 + #rows * 22),
+			Size = Vector2.new(212, 26 + #rows * LINE),
 			Children = {
 				UI.Column({
 					Gap = 1,

@@ -330,6 +330,45 @@ return function(t)
 			local wish = w:Egg(p, id).wish
 			expect(wish == false or (wish.kind ~= "wet" and wish.land == "toon")).toBe(true)
 		end)
+
+		it("wishes for something else when the other egg has gone home", function()
+			local w, p, id = carrying()
+			w:Egg(p, id).ask = 0
+			local q = w:Join()
+			w.at[q] = { x = JELLY.x + 200, z = JELLY.z }
+			local other = w.h:System("Nests"):Give(q, { line = "jellow", way = "gift" })
+			w.h:Section(q, "Nests").carry = other
+			w:Wish(p, id, "egg", "jelly")
+			w:Ride(p, JELLY.x, JELLY.z, 200)
+			expect(w:Egg(p, id).wish.kind).toBe("egg") -- as long as she is about, it waits
+			w.h:Leave(q)
+			w:Ride(p, JELLY.x, JELLY.z, 100)
+			expect(w:Egg(p, id).wish.kind).toBe("egg")
+			w:Ride(p, JELLY.x, JELLY.z, 30)
+			local wish = w:Egg(p, id).wish
+			expect(wish == false or wish.kind ~= "egg").toBe(true)
+		end)
+	end)
+
+	describe("A family that is no more in the game", function()
+		it("stops nobody: its egg is laid aside and comes back with the family", function()
+			local w = World.new(t)
+			local p = w:Join()
+			local id = w.h:Call(p, "Nests.Lay", { a = "m1", b = "m2" }).egg
+			w.h:Call(p, "Nests.Carry", { egg = id })
+			local save = w.h:Section(p, "Nests")
+			local line = save.eggs[id].line
+			save.eggs[id].line = "no_such_line"
+			w.h:System("Nests").PlayerAdded(p)
+			expect(save.eggs[id]).toBeNil()
+			expect(save.lost[id] ~= nil).toBe(true)
+			expect(save.carry).toBe(false)
+			w:Ride(p, JELLY.x, JELLY.z, 6)
+			save.lost[id].line = line
+			w.h:System("Nests").PlayerAdded(p)
+			expect(save.eggs[id].line).toBe(line)
+			expect(save.lost).toBeNil()
+		end)
 	end)
 
 	describe("Dew", function()

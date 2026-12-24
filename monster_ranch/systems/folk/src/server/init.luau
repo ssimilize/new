@@ -7,7 +7,7 @@
 	          met = { [who] = { day = the day of the last sack, losses = in a row, week = the last real week in which a champion paid } }
 	          wins = n: over champions, each once a real week; the 9th, 18th and 27th are a light of her own (NUMBERS.md 17.1)
 	          sack = false | { who, line, stuff, legend, knots = { 1..3 }, step, x, z, home }     won, not open yet; it waits for ever
-	          opened = n, things = { [who] = true }, swaps = { row }     see Swaps
+	          opened = n, things = { [who] = true: his prize has arrived }, swaps = { row }     see Swaps
 	          cup = { day, paid, sashes }                                    see Cups
 	Session   swap, asked                               see Swaps
 	Global    out = { [who] = { x, z, till } }        he stands still, because somebody is with him; else he is where Rules.walk says
@@ -18,12 +18,14 @@
 	  Folk:Beaten(player, who) -> boolean
 	  Folk:Where(who) -> x, z                         where one of them is now
 	  Folk:Sack(player) -> the sack | nil
+	  Folk:Camp(land) -> { x, z } | nil               the fire of today (clouds drink its smoke)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BigRules = require(ReplicatedStorage.Content.Big)
 local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Lines = require(ReplicatedStorage.Content.Lines)
 local Cast = require(ReplicatedStorage.Systems.Folk.Cast)
 local Config = require(ReplicatedStorage.Systems.Folk.Config)
 local Rules = require(ReplicatedStorage.Systems.Folk.Rules)
@@ -118,6 +120,11 @@ end
 
 function Folk:Sack(player: any): any
 	return save(player).sack or nil
+end
+
+function Folk:Camp(land: string): any
+	local row, at = camps:At(land)
+	return if row and at then { x = at.x, z = at.z } else nil
 end
 
 -- ─── A ring ──────────────────────────────────────────────────────────────────────────
@@ -220,6 +227,20 @@ local function travel(player: any, champion: any): string?
 	return coat
 end
 
+-- His prize goes to the ranch; when it is full into the bag; when that is full too he keeps it for her and tries again.
+local function hand(player: any, who: string): boolean
+	local things, prize = save(player).things, Cast.Champions[who].prize
+	if things[who] == true then
+		return false
+	elseif Home and Home:Add(player, prize, 0, -30) or Bag:Add(player, "thing", prize, 1, "champion") > 0 then
+		things[who] = true
+	else
+		things[who] = "owed"
+	end
+	ctx:Dirty(player, "things")
+	return things[who] == true
+end
+
 -- A champion counts and pays once a real week; every ninth such win is a light of her own. After that it is for fun until Saturday.
 local function crown(player: any, who: string, champion: any, row: any, result: any)
 	local mine, week = save(player), Calendar.week(ctx:Now())
@@ -238,10 +259,8 @@ local function crown(player: any, who: string, champion: any, row: any, result: 
 		result.jar = travel(player, champion) or false
 	else
 		what = Config.PAY.champion
-		mine.things[who], result.prize = true, true
-		if Home then
-			Home:Add(player, champion.prize, 0, -30)
-		end
+		result.prize = hand(player, who)
+		result.owed = not result.prize
 	end
 	result.stars = what.stars
 	pay(player, what)
@@ -394,6 +413,17 @@ local function carry(player: any, at: any)
 	end
 end
 
+-- What a champion still owes comes as soon as there is room for it.
+local function late(player: any)
+	for who, has in save(player).things do
+		if has == "owed" and Cast.Champions[who] and hand(player, who) then
+			ctx.Net:Fire(player, "Owed", { who = who })
+			ctx:RequestSave(player)
+		end
+	end
+	swaps:Forget(player)
+end
+
 -- ─── Life of the system ──────────────────────────────────────────────────────────────
 
 function Folk.Init(context)
@@ -442,7 +472,9 @@ function Folk.Init(context)
 			over(player, told)
 		end
 	end)
+	local tick = 0
 	ctx:Every(1, function()
+		tick += 1
 		local now = ctx:Exact()
 		for who, row in ctx:Global().out do
 			if row.till < now then
@@ -459,6 +491,9 @@ function Folk.Init(context)
 				if at then
 					carry(player, at)
 				end
+				if tick % 5 == 0 then
+					late(player)
+				end
 			end
 		end
 	end)
@@ -469,9 +504,15 @@ function Folk.PlayerAdded(player)
 	local sack = save(player).sack
 	if sack then
 		sack.home = false
+		if not Lines.ById[sack.line] then
+			-- Whoever was in it is no family of ours any more: somebody else has crawled in.
+			local rival = Cast.Muchlings[sack.who]
+			sack.line, sack.legend = Rules.sack(sack.who, rival.land, 0, save(player).opened)
+		end
 	end
 	ctx:Session(player).swap, ctx:Session(player).asked = false, false
 	ctx:DirtySession(player)
+	swaps:Forget(player)
 end
 
 function Folk.PlayerRemoving(player)

@@ -27,6 +27,8 @@ function World.new(t, more)
 		jars = {},
 		remembered = {},
 		prizes = {},
+		bagged = {},
+		busy = {}, -- [player] = "ring" ...
 		grants = {},
 		pairs = {},
 		near = nil,
@@ -122,9 +124,18 @@ function World.new(t, more)
 			Lead = function(_, player)
 				return "m_" .. player.UserId .. "_1"
 			end,
+			Busy = function(_, player)
+				return w.busy[player]
+			end,
 		},
 		Bag = {
-			Add = function(_, player, kind, _id, n)
+			Add = function(_, player, kind, id, n)
+				if kind == "thing" then
+					if w.bagFull then
+						return 0
+					end
+					table.insert(w.bagged, { player = player, recipe = id })
+				end
 				if kind == "star" then
 					w.stars[player] = (w.stars[player] or 0) + n
 				end
@@ -152,7 +163,11 @@ function World.new(t, more)
 				return -407 + x, -552 + z
 			end,
 			Add = function(_, player, recipe)
+				if w.ranchFull then
+					return nil
+				end
 				table.insert(w.prizes, { player = player, recipe = recipe })
+				return "p1"
 			end,
 		},
 	}

@@ -28,6 +28,8 @@ return {
 		reach = 34, -- studs from a place
 		hear = 420, -- from there on it knocks
 		other = 30, -- studs from another egg
+		gone = { egg = true, sky = true }, -- these need somebody else, who may leave
+		alone = 120, -- seconds without anybody who could grant it, then it wishes for something else
 		song = 10, -- three sizes within so many seconds
 		-- the spots of the land that belong to a wish; what has none is not a place
 		spots = {

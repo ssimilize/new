@@ -8,7 +8,7 @@
 
 	Global (global.Folk.cups[id])
 	    { id, land, x, z, cup, phase = "gather" | "play" | "rest" | "over", till, round, rounds,
-	      who = { [u<id> | f_<who>] = { name, user = id | false, wins, sash = false | id, out = boolean } } }
+	      who = { [u<id> | f_<who>] = { name = of folk, "" of a player, user = id | false, wins, sash = false | id, out = boolean } } }
 	Save (profile.Folk.cup)      { day, paid, sashes = { [id] = n } }
 
 	Who leaves loses only the rings that are still to come. A ring pays whoever stayed in it, won or not, PAID times a real day: with folk if
@@ -128,7 +128,7 @@ function Cups:Enter(player: Any, lights: number): any
 		self._cups[open.row.id] = open
 		ctx:Global().cups[open.row.id] = open.row
 	end
-	self:_add(open, keyOf(player), player.DisplayName or player.Name or "", player)
+	self:_add(open, keyOf(player), "", player)
 	self._in[player] = open
 	if #open.order >= Config.MOST then
 		open.row.till = ctx:Exact()

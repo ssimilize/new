@@ -55,6 +55,7 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 			expect(find(c, "Folk_sack") ~= nil).toBe(true)
 			local function pull()
+				c:Advance(0.4) -- a thumb is slower than a look around
 				w:Until(true)
 				c:Advance(0.02)
 				local button = c.playerGui:FindFirstChild("sack", true)

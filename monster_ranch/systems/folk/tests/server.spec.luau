@@ -286,6 +286,67 @@ return function(t)
 			expect(#w.prizes).toBe(1)
 		end)
 
+		it("his prize waits for room: the ranch, then the bag, then he keeps it for her", function()
+			local w = World.new(t)
+			local p = w:Join()
+			w.hearts[p] = 10
+			w.ranchFull = true
+			w:To(p, "honk")
+			w.h:Call(p, "Folk.Greet", { who = "honk" })
+			w:End(true)
+			expect(#w.prizes).toBe(0)
+			expect(w.bagged).toEqual({ { player = p, recipe = "folk/prize_peg" } })
+			expect(w.h:LastEvent(p, "Folk.Met").payload.prize).toBe(true)
+			-- now the bag is full as well
+			w.bagFull = true
+			w.h:Advance(60)
+			local who = ""
+			for name, one in t.Shared("Folk", "Cast").Champions do
+				who = if one.land == "toon" and one.n == 2 then name else who
+			end
+			w:To(p, who)
+			w.h:Call(p, "Folk.Greet", { who = who })
+			w:End(true)
+			expect(#w.bagged).toBe(1)
+			expect(w.h:LastEvent(p, "Folk.Met").payload.prize).toBe(false)
+			expect(w.h:LastEvent(p, "Folk.Met").payload.owed).toBe(true)
+			w.h:Advance(12)
+			expect(#w.prizes).toBe(0)
+			w.ranchFull = false
+			w.h:Advance(12)
+			expect(#w.prizes).toBe(1)
+			expect(w.h:LastEvent(p, "Folk.Owed").payload.who).toBe(who)
+			w.h:Advance(30)
+			expect(#w.prizes).toBe(1) -- once
+		end)
+
+		it(
+			"the clouds find the smoke of a camp, and a sack of a family that is gone holds somebody else",
+			function()
+				local w = World.new(t)
+				local p = w:Join()
+				w.h:Advance(3)
+				local at = w.h:System("Folk"):Camp("toon")
+				local row = w.h:Client(p).global.Folk.camps.toon
+				expect(at).toEqual(row and { x = row.x, z = row.z } or nil)
+				expect(w.h:System("Folk"):Camp("nowhere")).toBeNil()
+				local mine = w.h:Section(p, "Folk")
+				mine.sack = {
+					who = "nib",
+					line = "no_such_line",
+					stuff = "ink",
+					legend = false,
+					knots = { 1 },
+					step = 1,
+					x = 0,
+					z = 0,
+					home = false,
+				}
+				w.h:System("Folk").PlayerAdded(p)
+				expect(mine.sack.line ~= "no_such_line").toBe(true)
+			end
+		)
+
 		it(
 			"every ninth champion of a week is a light, and nobody beats the same one nine times for it",
 			function()

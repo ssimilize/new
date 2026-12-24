@@ -22,6 +22,7 @@ return {
 	SWAP = {
 		NEAR = 34, -- studs between the two
 		ASK = 25, -- seconds to say yes
+		REST = 60, -- seconds before the same one can be asked again
 		LOOK = 5, -- seconds both look at what lies there, after every change
 		APART = 6, -- seconds they may be too far from each other
 		GIFTS = 3, -- presents a day

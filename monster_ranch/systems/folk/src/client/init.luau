@@ -286,7 +286,7 @@ local function friends(feet: Vector3, busy: boolean)
 		fn = function()
 			local answer = ask("Offer", { user = best.UserId })
 			if answer and not answer.swap then
-				ctx.UI.Toast({ Text = { "%s is thinking about it.", best.DisplayName }, Icon = "gift" })
+				ctx.UI.Toast({ Text = "You have asked. Wait a moment.", Icon = "gift" })
 			end
 		end,
 	} or nil)
@@ -448,8 +448,11 @@ function Folk.Init(context)
 		if person then
 			person:Won(met.won, met.draw, met.again)
 		end
-		if met.prize then
+		if met.prize or met.owed then
 			ctx.UI.Toast(row(met.who).title)
+		end
+		if met.owed then
+			ctx.UI.Toast({ Text = "Your ranch is full. The prize waits for you.", Icon = "gift" })
 		end
 		local fire = fires[campOf(met.who) or ""]
 		if fire then
@@ -463,6 +466,9 @@ end
 
 function Folk.Start()
 	blanket = Blanket.new(ctx, ask)
+	ctx.Net:On("Owed", function()
+		ctx.UI.Toast({ Text = "The prize has come after you!", Icon = "gift" })
+	end)
 	ctx.Net:On("Swapped", function(event)
 		blanket:Swapped(event)
 	end)
@@ -485,7 +491,7 @@ function Folk.Start()
 		end)
 		ctx.Store:Watch("session.Folk.asked", function(row)
 			if row and row ~= asked then
-				ctx.UI.Toast({ Text = { "%s would like to swap.", row.name }, Icon = "gift" })
+				ctx.UI.Toast({ Text = "Somebody would like to swap.", Icon = "gift" })
 				ctx.Stage.Sound:Play("asks", {})
 			end
 			asked = row or nil

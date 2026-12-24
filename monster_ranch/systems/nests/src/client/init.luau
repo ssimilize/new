@@ -506,8 +506,8 @@ function Nests.Init(context)
 		local egg = Nests:Back()
 		if egg then
 			egg:Hop(0.7)
-			ctx.Stage.Sound:Play("drink", { at = egg.Host, pitch = 1.4 })
-			ctx.Stage.Fx:Burst("drops", egg.Host, { size = 0.7 })
+			ctx.Stage.Sound:Play("splash", { at = egg.Host, pitch = 1.4 })
+			ctx.Stage.Fx:Burst("splash", egg.Host, { size = 0.7 })
 		end
 	end)
 	ctx.Net:On("Liked", function(liked)

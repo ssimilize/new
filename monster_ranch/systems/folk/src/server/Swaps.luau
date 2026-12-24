@@ -9,16 +9,18 @@
 		swaps:Of(player) -> deal | nil
 
 	Save (profile.Folk.swaps, newest first, HISTORY rows)
-	    { at, user, name, gave = false | { id, line, stuff }, got = false | { id, line, stuff }, back = false }
+	    { at, user = false after a day, gave = false | { id, line, stuff }, got = false | { id, line, stuff }, back = false }
 	    ids are those of today: gave.id in the ranch of the other, got.id in mine
-	Session (session.Folk.swap)     false | { user, name, mine = false | body, theirs = false | body, ready, theirReady, opens, x, z, turn, first }
-	Session (session.Folk.asked)    false | { user, name, till }          somebody would like to swap with me
+	Session (session.Folk.swap)     false | { user, mine = false | body, theirs = false | body, ready, theirReady, opens, x, z, turn, first }
+	Session (session.Folk.asked)    false | { user, till }          somebody would like to swap with me
 
 	Nothing a player sends is ever shown to the other one or believed: an id is looked up in her own ranch, by the server, when it
-	is laid down and once more when both have shaken hands.
+	is laid down and once more when both have shaken hands. Before the first one moves, both ways are asked for (Friends:MayMove),
+	and nobody shakes hands while one of the two is in a ring or could not be saved. Names of players are neither kept nor sent.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Config = require(ReplicatedStorage.Systems.Folk.Config).SWAP
 
 type Any = any
@@ -41,6 +43,7 @@ function Swaps.new(ctx: Any, systems: Any): Any
 		_Mount = systems.Mount,
 		_deals = {}, -- [player] = deal, for both
 		_asks = {}, -- [player who asked] = { to, till }
+		_rests = {}, -- [player who asked] = { [user] = before that she does not ask her again }
 	}, Swaps) :: Any
 end
 
@@ -80,7 +83,6 @@ function Swaps:_show(deal: Any)
 		local friend = other(deal, player)
 		ctx:Session(player).swap = {
 			user = friend.UserId,
-			name = friend.DisplayName or friend.Name or "",
 			mine = deal.bodies[player],
 			theirs = deal.bodies[friend],
 			ready = deal.ready[player] == true,
@@ -122,6 +124,9 @@ function Swaps:_begin(a: Any, b: Any): Any
 	}
 	self._deals[a], self._deals[b] = deal, deal
 	self._asks[a], self._asks[b] = nil, nil
+	if self._rests[a] then
+		self._rests[a][b.UserId] = nil -- she said yes: the next question is welcome
+	end
 	self:_asked(a, false)
 	self:_asked(b, false)
 	return deal
@@ -166,11 +171,17 @@ function Swaps:Offer(player: Any, user: number): any
 		self:_show(self:_begin(friend, player))
 		return { swap = true }
 	end
+	-- There is one place for a question: nobody keeps it taken by asking again and again.
+	local rests = self._rests[player] or {}
+	self._rests[player] = rests
+	if (rests[user] or 0) > ctx:Exact() then
+		ctx:Fail("You have just asked. Wait a little.")
+	end
+	rests[user] = ctx:Exact() + Config.REST
 	local till = ctx:Exact() + Config.ASK
 	self._asks[player] = { to = friend, till = till }
 	self:_asked(friend, {
 		user = player.UserId,
-		name = player.DisplayName or player.Name or "",
 		till = till,
 	})
 	return { swap = false }
@@ -226,6 +237,17 @@ function Swaps:_same(player: Any, body: Any): boolean
 		and now.at == body.at
 end
 
+-- Somebody in a ring, or on a ride, cannot give and cannot take back. And what the store does not take today would be there twice
+-- tomorrow, or not at all.
+function Swaps:_free(deal: Any)
+	local ctx = self._ctx
+	for _, player in { deal.a, deal.b } do
+		if self._Mount:Busy(player) or ctx.SaveFailed and ctx:SaveFailed(player) then
+			ctx:Fail("Not just now.")
+		end
+	end
+end
+
 function Swaps:Shake(player: Any): any
 	local ctx = self._ctx
 	local deal = self:_mine(player)
@@ -238,6 +260,7 @@ function Swaps:Shake(player: Any): any
 	elseif not self:_near(player, friend) then
 		ctx:Fail("Nobody is there.")
 	end
+	self:_free(deal)
 	if not (mine and theirs) and not deal.back then
 		local giver, body = if mine then player else friend, mine or theirs
 		if not self:_twice(giver, body) then
@@ -255,9 +278,9 @@ function Swaps:Shake(player: Any): any
 end
 
 function Swaps:_gifts(player: Any): number
-	local n, today = 0, self._ctx:Now() // 86400
+	local n, today = 0, Calendar.day(self._ctx:Now())
 	for _, row in self._ctx:Section(player).swaps do
-		if row.gave and not row.got and row.at // 86400 == today then
+		if row.gave and not row.got and Calendar.day(row.at) == today then
 			n += 1
 		end
 	end
@@ -269,7 +292,6 @@ function Swaps:_note(player: Any, friend: Any, gave: any, got: any)
 	table.insert(list, 1, {
 		at = self._ctx:Now(),
 		user = friend.UserId,
-		name = friend.DisplayName or friend.Name or "",
 		gave = gave,
 		got = got,
 		back = false,
@@ -278,6 +300,21 @@ function Swaps:_note(player: Any, friend: Any, gave: any, got: any)
 		table.remove(list)
 	end
 	self._ctx:Dirty(player, "swaps")
+end
+
+-- Who it was matters as long as both can swap back. After that it is somebody else's name in my save.
+function Swaps:Forget(player: Any)
+	local now, changed = self._ctx:Now(), false
+	for _, row in self._ctx:Section(player).swaps do
+		if row.name or row.user and now - row.at > Config.BACK then
+			row.name = nil
+			row.user = now - row.at <= Config.BACK and row.user or false
+			changed = true
+		end
+	end
+	if changed then
+		self._ctx:Dirty(player, "swaps")
+	end
 end
 
 -- Both hands are shaken. Everything or nothing, in this one frame.
@@ -291,15 +328,32 @@ function Swaps:_carry(deal: Any): any
 		ctx:Fail("Look at it first.")
 	end
 	local first, second, why
+	-- Both ways are open, or nothing moves.
+	for _, way in { { a, one, b }, { b, two, a } } do
+		if way[2] then
+			local may, no = Friends:MayMove(way[1], way[2].id, way[3])
+			if not may then
+				self:_changed(deal)
+				ctx:Fail(WHY[no or "away"] or WHY.away)
+			end
+		end
+	end
 	if one then
 		first, why = Friends:Move(a, one.id, b)
 	end
 	if two and (first or not one) then
 		second, why = Friends:Move(b, two.id, a)
 		if not second and first then
-			-- The other way did not work: the first one goes home again, as if nothing had been.
+			-- It was asked for a moment ago, so this does not happen. If it does: the first one goes home again.
 			local home = Friends:Move(b, first, a)
-			assert(home, "Swaps: a monster found no way back")
+			if not home then
+				-- Not even that: it is written down as a present, and she can have it back within the day.
+				warn("[Folk] a swap stopped half way: " .. tostring(why))
+				self:_note(a, b, { id = first, line = one.line, stuff = one.stuff }, false)
+				self:_note(b, a, false, { id = first, line = one.line, stuff = one.stuff })
+				self:_end(deal)
+				ctx:Fail(WHY.away)
+			end
 			deal.bodies[a] = self:_body(a, home)
 			first = nil
 		end
@@ -339,7 +393,7 @@ end
 function Swaps:Return(player: Any, n: number): any
 	local ctx = self._ctx
 	local row = ctx:Section(player).swaps[n]
-	if not row or row.back or ctx:Now() - row.at > Config.BACK then
+	if not row or row.back or not row.user or ctx:Now() - row.at > Config.BACK then
 		ctx:Fail("That was too long ago.")
 	end
 	-- On the blanket with that very friend the two bodies come back at once; from beside it the cloth is spread first.
@@ -375,7 +429,7 @@ function Swaps:Gone(player: Any)
 	if deal then
 		self:_end(deal)
 	end
-	self._asks[player] = nil
+	self._asks[player], self._rests[player] = nil, nil
 	for asker, row in self._asks do
 		if row.to == player then
 			self._asks[asker] = nil

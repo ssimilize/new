@@ -4,6 +4,7 @@
 
 	Save      asks = { [name] = { wish, g, who? | line?, stuff? } }     who still waits: f1 = one of the folk (Callers), g<n> = a guest of home
 	          thanks = { [wish] = true }     met once           past = { wish }     the last nine, newest last
+	          owed = { { what, id, n } }: presents that had no room yet, they come later
 	          came = period of six hours of the last caller     visit = how many so far
 	Global    wishes = { u<user id> = { [name] = { wish, g, who?, line?, stuff?, thing?, slot?, pal?, size?, wait?, since?, met? } } }
 	            slot, size = this thing has to become that large; wait = only the moment is missing; since = it fits since then;
@@ -39,7 +40,7 @@ local Village = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { asks = {}, thanks = {}, past = {}, came = 0, visit = 0 }
+			return { asks = {}, thanks = {}, past = {}, came = 0, visit = 0, owed = {} }
 		end,
 	},
 }
@@ -212,6 +213,43 @@ end
 
 -- ─── It fits ─────────────────────────────────────────────────────────────────────────
 
+-- What had no room in the bag. Nothing that was given is ever eaten: a thing goes to the ranch, the rest waits here.
+local function owe(player: any, what: string, id: string, n: number)
+	local save = ctx:Section(player)
+	save.owed = save.owed or {}
+	while what == "thing" and id ~= HomeConfig.SEED.id and n > 0 and Home:Add(player, id, 0, -20) do
+		n -= 1
+	end
+	if n <= 0 then
+		return
+	end
+	for _, row in save.owed do
+		if row.what == what and row.id == id then
+			row.n += n
+			n = 0
+		end
+	end
+	if n > 0 then
+		table.insert(save.owed, { what = what, id = id, n = n })
+	end
+	ctx:Dirty(player, "owed")
+end
+
+local function late(player: any)
+	local owed = ctx:Section(player).owed or {}
+	for index = #owed, 1, -1 do
+		local row = owed[index]
+		local got = Bag:Add(player, row.what, row.id, row.n, "wish")
+		row.n -= got
+		if row.n <= 0 then
+			table.remove(owed, index)
+		end
+		if got > 0 then
+			ctx:Dirty(player, "owed")
+		end
+	end
+end
+
 local function pay(player: any, gives: { [string]: number }, world: string): { [string]: number }
 	local got = {}
 	for _, kind in NAMES do
@@ -232,7 +270,11 @@ local function pay(player: any, gives: { [string]: number }, world: string): { [
 			elseif kind == "seed" then
 				what, id = "thing", HomeConfig.SEED.id
 			end
-			got[kind] = Bag:Add(player, what, id, n, "wish")
+			got[kind] = n -- it is hers, also when it comes later
+			local more = n - Bag:Add(player, what, id, n, "wish")
+			if more > 0 then
+				owe(player, what, id, more)
+			end
 		end
 	end
 	return got
@@ -438,6 +480,7 @@ function Village.Init(context)
 	ctx:Every(15, function()
 		local period = ctx:Now() // (Config.EVERY * 3600)
 		for _, player in ctx:Players() do
+			late(player)
 			if Home:Site(player) then
 				guests(player)
 				if ctx:Section(player).came ~= period then
