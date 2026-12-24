@@ -3,8 +3,8 @@
 Newest last. A session that takes this lane over reads the tail first.
 
 - System `tasks`; how it is built and how to add an activity: `systems/tasks/README.md`. Contract: `design/wild/CONTRACTS.md`, section tasks.
-- `tasks` (24 Dec): eighteen kinds, 48 places in Toon, Plush and Jelly: look-out, living bridge, keyhole, mouse hole, race, bedtime, honest scales, herd,
-  footprint trail, steam, runaway sack, singing rocks, pancake sumo, hide and seek, the cork, the hat thief, the footprint pond, Boo; the watcher, the friend who tugs. Plush and Jelly play the same kinds made of their
+- `tasks` (24 Dec): twenty-six kinds, 65 places in Toon, Plush and Jelly: look-out, living bridge, keyhole, mouse hole, race, bedtime, honest scales, herd,
+  footprint trail, steam, runaway sack, singing rocks, pancake sumo, hide and seek, the cork, the hat thief, the footprint pond, the pudding, the bell, the snore bubble, the lamps, the flower that shuts, the picnic, the tug of war, the boats, Boo; the watcher, the friend who tugs. Plush and Jelly play the same kinds made of their
   own stuff (`client/Dress`), from rows in studs of their page.
 - Ways to a friend, written, not yet run: level plank, race, cork, hat thief, footprint, herd. Silver piece `run`: six mouse holes in one go.
 - `dew` (24 Dec): the first go of each kind a real day says `Dew.Shaken`; warms the egg, pays no stars.
@@ -19,7 +19,9 @@ Newest last. A session that takes this lane over reads the tail first.
   once a game day at each place; lantern and rounds stand in the tray of the hud, B leaves them, a thumbstick steers the tray; weather over the ranch gives a note.
 - **Hat thief is new:** above ground, blind, hears the large, sees who moves: creep up small, stand still, grow beside it. Simulated: running after it never works, a careful hand 10 to 25 s.
 - **Nothing has been played in Studio yet, so no activity is done.**
-- Shut until they have a face (`later = true`): third_stone, sun_shade, flower_door, hedge_cart, picnic.
+- Nothing in Toon is shut any more. Third wrong-size problem in Plush (`high_bell`) and Jelly (`snore_path`). Way 13, the breathing house, stands in the washing street.
+- The five new ones ran with their real server rules and their real screens against stand-ins (`build/labs/tasks_shut`): a quick and a slow child get there in 10 to 36 s, one size alone never does. Kernel specs `shut`, `phone_shut` and five films wait in the line.
+- `work`: the press is open with all four works and buys spare stones; fetching is being built, then dye, tower, post.
 - Next: read the line, mend, evening bot, Studio.
 - Labs that help (build/labs, not in git): `tasks_check` (is every place flat, dry, free), `tasks_spot <land> <radius> <steepness>`, `tasks_hide`, `tasks_dress`,
   `tasks_pure <spec>` (specs without a kernel, no queue).
