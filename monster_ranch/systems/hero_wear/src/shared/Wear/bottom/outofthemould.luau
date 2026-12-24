@@ -1,6 +1,6 @@
 --!native
 --[[
-	Out of the Mold: a skirt that is a jelly turned out on a plate: a raspberry ring on a lemon one, both fluted, both clear, over
+	Out of the Mold: a skirt that is a jelly turned out of its mold: raspberry above, lemon below, nine fat lobes that go through both, clear, over
 	leggings of solid grape in stripes: one looks up there when she flies, so what is under it is clothes from hip to boot. When she lands it sags, and springs up again a beat later.
 	Page: design/hero/lands/jelly.md.
 ]]
@@ -142,66 +142,72 @@ return {
 					return math.clamp((top - y) / (top - low), 0, 1) ^ 1.2 * o.loose
 				end),
 			}
-			bell:Shell(put, { colour = o.colour, rows = 5, each = if far then 2 else 3 })
+			bell:Shell(put, { colour = o.colour, rows = o.steps, each = if far then 2 else 5 })
 			put.name = o.name .. "lip"
-			bell:Lip(put, { colour = o.colour, r = 0.04, sides = 4, each = 3 })
+			bell:Lip(put, { colour = o.colour, r = 0.046, sides = 4, each = 5 })
 			put.name = o.name .. "light"
 			bell:Light(put, o.lights)
 			put.name = o.name .. "bubble"
 			Jelly.bubbles(w, put, o.bubbles or {})
 		end
+		-- (Both layers have the same lobes: one jelly out of one mold. Fourteen thin ones, each layer its own, were frills.)
 		ring({
 			name = "lemon",
+			steps = 3,
 			colour = c.accent,
 			loose = 0.75,
 			form = {
 				rows = {
-					{ 1.72, 0.6, 0.56, 0.62 },
-					{ 1.58, 0.72, 0.75, 0.83 },
-					{ 1.42, 0.77, 0.86, 0.95 },
-					{ 1.29, 0.75, 0.83, 0.92 },
+					{ 1.62, 0.62, 0.62, 0.7 },
+					{ 1.5, 0.73, 0.83, 0.91 },
+					{ 1.36, 0.76, 0.92, 1.0 },
+					{ 1.24, 0.74, 0.9, 0.98 },
 				},
-				flutes = { many = 14, deep = 0.12, from = 0, turn = 12.9 },
+				flutes = { many = 9, deep = 0.2, from = 0 },
 			},
 			lights = {
-				{ 32, 0.35, 0.72, 0.028, 1 },
-				{ 84, 0.35, 0.65, 0.026, 1 },
-				{ 188, 0.35, 0.72, 0.03, 1 },
-				{ -70, 0.4, 0.68, 0.022, -1 },
+				{ 12, 0.4, 0.74, 0.034, 1 },
+				{ 92, 0.4, 0.7, 0.03, 1 },
+				{ 172, 0.4, 0.74, 0.036, 1 },
+				{ -68, 0.4, 0.7, 0.03, -1 },
 			},
 			bubbles = {
-				{ -0.32, 1.42, -0.72, 0.036 },
-				{ 0.62, 1.38, -0.5, 0.03 },
-				{ 0.3, 1.4, 0.76, 0.036 },
+				{ -0.32, 1.36, -0.78, 0.04 },
+				{ 0.62, 1.3, -0.52, 0.034 },
+				{ 0.3, 1.32, 0.82, 0.04 },
 			},
 		})
 		ring({
 			name = "berry",
+			steps = 5,
 			colour = c.main,
 			loose = 0.6,
 			form = {
 				rows = {
 					{ 2.05, 0.47, 0.4, 0.41 },
-					{ 1.99, 0.59, 0.53, 0.57 },
-					{ 1.82, 0.68, 0.69, 0.76 },
-					{ 1.66, 0.7, 0.73, 0.81 },
-					{ 1.56, 0.67, 0.68, 0.76 },
+					{ 1.97, 0.61, 0.57, 0.62 },
+					{ 1.8, 0.7, 0.76, 0.84 },
+					{ 1.6, 0.73, 0.84, 0.92 },
+					{ 1.49, 0.71, 0.8, 0.88 },
 				},
-				flutes = { many = 14, deep = 0.12, from = 0.1 },
+				flutes = { many = 9, deep = 0.2, from = 0.05 },
 			},
+			-- One hard light on the left of every lobe, a drop of it below.
 			lights = {
-				{ 13, 0.28, 0.66, 0.036, 2 },
-				{ 38, 0.4, 0.62, 0.024, 1 },
-				{ 66, 0.28, 0.66, 0.036, 2 },
-				{ -38, 0.32, 0.6, 0.026, -2 },
-				{ 168, 0.28, 0.66, 0.038, 2 },
-				{ 194, 0.36, 0.6, 0.026, 2 },
-				{ -115, 0.3, 0.6, 0.028, -2 },
+				{ 11, 0.24, 0.6, 0.046, 1 },
+				{ 12, 0.7, 0.8, 0.036, 0 },
+				{ 51, 0.26, 0.6, 0.044, 1 },
+				{ -29, 0.24, 0.6, 0.046, 1 },
+				{ -28, 0.7, 0.8, 0.036, 0 },
+				{ -69, 0.26, 0.56, 0.04, 1 },
+				{ 171, 0.24, 0.6, 0.048, 1 },
+				{ 172, 0.7, 0.8, 0.036, 0 },
+				{ 131, 0.26, 0.6, 0.044, 1 },
+				{ -149, 0.26, 0.6, 0.044, 1 },
 			},
 			bubbles = {
-				{ 0.2, 1.78, -0.6, 0.034 },
-				{ -0.52, 1.72, -0.42, 0.044 },
-				{ -0.3, 1.86, 0.52, 0.036 },
+				{ 0.2, 1.74, -0.64, 0.036 },
+				{ -0.52, 1.7, -0.46, 0.046 },
 			},
 		})
 	end,

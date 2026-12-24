@@ -79,23 +79,53 @@ function Bell:Shell(options: Any, more: Any?)
 	local far = w.far
 	local clear, deep, light = Jelly.colours(w, m.colour or w.colours.main)
 	deep, light = m.deep or deep, m.light or light
+	local pale = w.Colour.mix(clear, light, 0.4) -- above, where the light goes in
 	local flutes = o.flutes
 	local whole = self.to - self.from >= 359.9
 	local each = if far then 2 else m.each or 4
 	local columns = if flutes then flutes.many * each else m.columns or (if far then 10 else 28)
 	columns = floor(columns * (self.to - self.from) / 360 + 0.5)
 	local rows = if far then 2 else m.rows or 6
+	-- Where the columns stand. In a fluted wall one narrow column lies in each valley and is dark, and all of the lobe is of one
+	-- colour: with columns of one width every other one was dark or light, and a jelly was a striped umbrella.
+	local turns: { number }, dark: { [number]: boolean } = {}, {}
+	if flutes and not far then
+		local step = 360 / flutes.many
+		local v = step * 0.07
+		local first = floor((self.from - (flutes.turn or 0)) / step) - 1
+		for k = first, first + flutes.many + 2 do
+			local base = (flutes.turn or 0) + k * step
+			for j = 0, each - 1 do
+				local at = if j == 0 then base - v else base + v + (step - 2 * v) * (j - 1) / (each - 1)
+				if whole then
+					if k > first and k <= first + flutes.many then
+						table.insert(turns, at)
+						dark[#turns] = j == 0
+					end
+				elseif at > self.from + 0.4 and at < self.to - 0.4 then
+					if #turns == 0 then
+						turns[1] = self.from
+						dark[1] = j == 1
+					end
+					table.insert(turns, at)
+					dark[#turns] = j == 0
+				end
+			end
+		end
+		table.insert(turns, if whole then turns[1] + 360 else self.to)
+		columns = #turns - 1
+	else
+		for i = 0, columns do
+			turns[i + 1] = self.from + (self.to - self.from) * i / columns
+		end
+	end
 	local function make(out: number, turned: boolean, rows: number, tone: (number, number) -> number): Any
 		local shape = w.Shape.new()
 		local owner = shape:Part("lathe")
 		local n = columns + 1
 		for r = 0, rows do
 			for i = 0, columns do
-				local p = self:At(
-					self.from + (self.to - self.from) * (i % (if whole then columns else 9999)) / columns,
-					r / rows,
-					out
-				)
+				local p = self:At(turns[(if whole then i % columns else i) + 1], r / rows, out)
 				shape:Vertex(p.X, p.Y, p.Z)
 			end
 		end
@@ -105,7 +135,7 @@ function Bell:Shell(options: Any, more: Any?)
 				local j = if whole then (i + 1) % columns else i + 1
 				local a, b = r * n + i + 1, (r + 1) * n + i + 1
 				local d, c = r * n + j + 1, (r + 1) * n + j + 1
-				local colour = tone(self.from + (self.to - self.from) * (i + 0.5) / columns, (r + 0.5) / rows)
+				local colour = tone(i + 1, (r + 0.5) / rows)
 				if flip then
 					shape:Quad(a, d, c, b, colour, 0.2, owner)
 				else
@@ -127,14 +157,11 @@ function Bell:Shell(options: Any, more: Any?)
 		)
 	end
 	w:Put(
-		make(0, false, rows, function(degrees, t)
-			if t > 1 - 1.2 / rows then
-				return deep -- thick at the hem
-			elseif flutes then
-				local f = abs(sin(rad((degrees - (flutes.turn or 0)) * flutes.many / 2)))
-				return if f < 0.55 and t > 0.25 then deep elseif f > 0.9 and t < 0.6 then light else clear
+		make(0, false, rows, function(column, t)
+			if t > 1 - 1.2 / rows or dark[column] and t > 0.2 then
+				return deep -- thick at the hem, and in the valleys
 			end
-			return clear
+			return if t < 0.34 then pale else clear
 		end),
 		put
 	)

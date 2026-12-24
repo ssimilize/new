@@ -1,7 +1,7 @@
 --!native
 --[[
 	Fruit Inside: a short jacket of raspberry jelly, fluted like the mould it came out of, over a bodice of grape. One sees through
-	it to the bodice, to slices of lemon and to bubbles that have been in there since it set. It comes to rest a beat after her.
+	it to the bodice, to a slice of lemon, two cherries and bubbles that have been in there since it set. It comes to rest a beat after her.
 	Page: design/hero/lands/jelly.md.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -18,10 +18,10 @@ return {
 	name = "Fruit Inside",
 	set = "wobble",
 	tier = 4,
-	channels = { "main", "second", "accent", "glow" },
+	channels = { "main", "second", "accent", "glow", "tip" },
 	make = function(w)
 		local Field, Cut = w.Field, w.Cut
-		local c = w.colours
+		local c, mix = w.colours, w.Colour.mix
 		local far = w.far
 
 		-- ── What is solid: the bodice. Up to a line like a heart it is grape, above it and up to the neck it is lighter ──
@@ -156,10 +156,8 @@ return {
 		own.name = "bubble"
 		Jelly.bubbles(w, own, {
 			{ 0.43, 2.36, -0.36, 0.035 },
-			{ -0.4, 2.62, -0.37, 0.03 },
 			{ -0.5, 2.3, -0.24, 0.042 },
 			{ 0.36, 2.55, 0.42, 0.036 },
-			{ -0.12, 2.38, 0.5, 0.03 },
 		})
 		-- Two slices that float up out of it (deeper in, the cloth would take their colour), and the third holds it shut in front.
 		local function slice(name: string, r: number, at: CFrame, bind: any, line: number?)
@@ -186,17 +184,47 @@ return {
 			0.03
 		)
 		if not far then
-			slice(
-				"slice",
-				0.19,
-				CFrame.new(-0.37, 2.36, -0.52) * CFrame.Angles(0, rad(33), rad(30)),
-				own.bind
-			)
-			slice(
-				"slice",
-				0.165,
-				CFrame.new(0.42, 2.24, -0.47) * CFrame.Angles(0, rad(-38), rad(-12)),
-				own.bind
+			-- (Very different in size, and one of them no slice: three of one size were buttons.)
+			slice("slice", 0.27, CFrame.new(-0.4, 2.36, -0.5) * CFrame.Angles(0, rad(38), rad(30)), own.bind)
+			-- Two cherries on one stem.
+			local red, dusk = mix(c.tip, c.main, 0.25), mix(mix(c.tip, c.main, 0.25), w.ink, 0.35)
+			for k, one in { V(0.33, 2.3, -0.56), V(0.5, 2.38, -0.44) } do
+				local r = if k == 1 then 0.115 else 0.1
+				local berry = w.Loft.make({
+					{ -r, r * 0.2 },
+					{ -r * 0.7, r * 0.72 },
+					{ 0, r },
+					{ r * 0.62, r * 0.8 },
+					{ r * 0.86, r * 0.3 },
+				}, { sides = 9, crisp = 180, colour = red })
+				Cut.split(berry, function(x, y, _)
+					return math.sqrt((x + r * 0.35) ^ 2 + (y - r * 0.4) ^ 2) - r * 1.05
+				end, dusk)
+				Cut.split(berry, function(x, y, z)
+					return if z > 0
+						then -0.1
+						else r * 0.24 - math.sqrt((x + r * 0.36) ^ 2 + ((y - r * 0.4) * 0.8) ^ 2)
+				end, 0xFFFFFF)
+				w:Put(berry, {
+					name = "cherry",
+					on = "waist",
+					at = w.Figure.bind("waist"):Inverse() * CFrame.new(one),
+					bind = own.bind,
+					line = 0.024,
+					tones = false,
+					thin = false,
+				})
+			end
+			w:Put(
+				Jelly.bead(
+					w,
+					{ V(0.33, 2.39, -0.56), V(0.35, 2.52, -0.53), V(0.43, 2.6, -0.47), V(0.49, 2.46, -0.45) },
+					false,
+					0.018,
+					4,
+					mix(c.glow, w.ink, 0.45)
+				),
+				{ name = "stem", bind = own.bind, line = 0.016, tones = false, thin = false }
 			)
 		end
 
@@ -248,7 +276,9 @@ return {
 				local at = arm
 					* CFrame.new(0.415 * side, -0.3, -0.13)
 					* CFrame.Angles(0, rad(-72 * side), rad(20))
-				slice("slice", 0.18, at, put.bind)
+				if side > 0 then
+					slice("slice", 0.2, at, put.bind)
+				end
 				put.name = "bubble"
 				local list = {}
 				for i, b in
