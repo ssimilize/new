@@ -116,14 +116,14 @@ return {
 		if t > BURST then
 			local s = at(t, BURST, BURST + 0.5)
 			local x, y = 3.0 * out(s), 2.2 * (1 - s) + 3.2 * hop(s)
-			local tall, turn = 1, -6.283 * s
+			local tall, turn = 1, 6.283 * s
 			if s >= 1 then
 				local since = t - BURST - 0.5
 				tall = 1 - 0.3 * exp(-since * 9) * cos(since * 30)
 				-- It stands. It does not.
-				turn = 0.12 * sin(since * 13) * at(since, 0.05, 0.3) - 1.5 * into(at(t, FALLS, FLAT))
+				turn = 0.12 * sin(since * 13) * at(since, 0.05, 0.3) + 1.5 * into(at(t, FALLS, FLAT)) -- away from her
 				if t > FLAT then
-					turn = -1.5 + 0.16 * hop(at(t, FLAT, FLAT + 0.16))
+					turn = 1.5 - 0.16 * hop(at(t, FLAT, FLAT + 0.16))
 				end
 			end
 			local size = 1 - into(at(t, GONE - 0.1, GONE + 0.12))

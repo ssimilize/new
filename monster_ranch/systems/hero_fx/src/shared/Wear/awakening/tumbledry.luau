@@ -333,7 +333,7 @@ function piece.step(state: any, dt: number)
 		local couple = (i - 1) // 2 + 1
 		local first = i % 2 == 1
 		local peg = Lint.PEGS[couple]
-		if i == 1 and t > HUSH - 0.3 and t < COME + 0.2 then
+		if i == 1 and t > HUSH - 0.3 and t < COME + 0.05 then
 			-- The one that came first, and had no idea.
 			local s = t - HUSH + 0.3
 			local e = out3(at(s, 0, 0.8))
@@ -356,6 +356,11 @@ function piece.step(state: any, dt: number)
 		local r = 22 - (if first then 15.6 else 14) * e
 		local cx, cy = r * cos(a), up + 3.2 + (if first then 5.0 else 5.9) * sin(a) * (0.4 + 0.6 * e)
 		local cz, roll, much = -1.5 + 1.0 * sin(a + i), a - pi, 1.35
+		if i == 1 then
+			-- It was here before them: it joins the ring from where it is.
+			local g = soft(at(s, 0, 0.6))
+			cx, cy, cz = 3.4 + (cx - 3.4) * g, 5.3 + (cy - 5.3) * g, 0.7 + (cz - 0.7) * g
+		end
 		if t > PAIR then
 			-- There it is! And off to the line with it, side by side.
 			local g = soft(at(t, PAIR + 0.08 * couple, PAIR + 0.42 + 0.08 * couple))

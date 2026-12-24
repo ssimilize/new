@@ -11,6 +11,7 @@ local Build = script.Parent.Parent.Parent.Build
 local Away = require(Build.Away)
 local Ease = require(Build.Ease)
 local Glory = require(Build.Glory)
+require(Build.Moves)
 local Reel = require(Build.Reel)
 local Thumb = require(Build.Thumb)
 local Toon = require(Build.Toon)

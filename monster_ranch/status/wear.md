@@ -17,3 +17,5 @@ If the computer went off (battery, 24 December about 22:10Z): all code is commit
 `python tools/line.py wear`. First of all run `lune run systems/hero_wear/tools/lost` (it had not finished) and give its output to `python build/tailor/keep_paint.py <file>`. Two helpers were
 running: one looks at the effects of Moon, Film and Painted, the other mends the end of Clay's entrance (`hero.Shift` stays) and measures Foil and Fluff; start fresh ones, their files are all in.
 Lanes studio and folk do not know the nine champion pieces yet: studio puts them into `content/Wardrobe` as champion1 to 3 of toon, plush and jelly, folk lets the champions wear the same.
+Next runs for the effects, in this order: byhand entrance_1, aura_1, awakening_1; readyornot awakening_3, entrance_3, aura_3; weigh, then board, for dontletgo and tumbledry; stillwetfx line: fallsup_all, taketwo_all, nearlydone_all.
+Not checked since the last commit: `check ceilinglight berryberet otherhalf onesmallstep waxing longwayup sleepyking`. Not looked at: othersock and slowrunner after their mending, hungout, the moon with its craters.

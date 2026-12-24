@@ -164,7 +164,7 @@ local function short(state: any, t: number)
 	else
 		-- One picture, one twelfth of a turn: the cats stay where they are and run.
 		local turn = -floor(kit.time * 12) / 12 * 2 * pi
-		local roll = -(1 - s) * 4.2
+		local roll = (1 - s) * 4.2 -- (it comes from the right: against the clock)
 		local place = own * CFrame.new(-(1 - s) * 5, y * (0.5 + 0.5 * s), 1.9)
 		state.wheel:Put(place * CFrame.Angles(0, 0, if t < come then roll else turn), V(much, much, 0.4))
 		if t > full then
@@ -290,7 +290,7 @@ function piece.step(state: any, dt: number)
 		if s > 0 and s < 1 then
 			state.pie:Put(
 				spot(-19 + (19 + PIANOX - 1) * s, 3.4 + 1.6 * hop(s), 0.6)
-					* CFrame.Angles(0, 0, 0.5 - 1.0 * s),
+					* CFrame.Angles(0, 0, 1.0 * s - 0.5),
 				V(1.25, 1.25, 0.3)
 			)
 		else

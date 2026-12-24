@@ -49,7 +49,7 @@ local function sky(t: number): (Vector3, Vector3, number)
 	return V(-1 + 2 * s, 5.4 + 3 * s, 23 + 2.4 * s), V(-0.6 + 0.8 * s, 8.4 + 1.2 * s, 0), 60
 end
 local function eye(t: number): (Vector3, Vector3, number)
-	return V(9.4 - 0.5 * t, 11.5, 14.6 - 0.8 * t), V(6.6, 11.2, 0), 54
+	return V(9.4 - 0.5 * t, 12.8, 15.6 - 0.8 * t), V(6.8, 13, 0), 54
 end
 local function born(t: number): (Vector3, Vector3, number)
 	local s = 1 - exp(-t * 4)

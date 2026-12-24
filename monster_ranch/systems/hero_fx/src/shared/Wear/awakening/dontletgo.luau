@@ -12,6 +12,7 @@ local Away = require(Build.Away)
 local Balloon = require(Build.Balloon)
 local Ease = require(Build.Ease)
 local Glory = require(Build.Glory)
+require(Build.Moves)
 local Reel = require(Build.Reel)
 local Toon = require(Build.Toon)
 
