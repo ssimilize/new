@@ -4,12 +4,17 @@
 
 		local cups = Cups.new(ctx, { Ring, Mount, Bag, Land, Friends })
 		cups:Enter(player, 3 | 8) -> { cup = id }     cups:Step(now)     cups:Over(player, told) -> was it one of mine?     cups:Gone(player)
-		cups:Of(player) -> row | nil
+		cups:Of(player) -> row | nil                          cups:Show(player)     her belt, for everybody
 
 	Global (global.Folk.cups[id])
-	    { id, land, x, z, cup, phase = "gather" | "play" | "rest" | "over", till, round, rounds,
+	    { id, land, x, z, cup, law = n | false, phase = "gather" | "play" | "rest" | "over", till, round, rounds,
 	      who = { [u<id> | f_<who>] = { name = of folk, "" of a player, user = id | false, wins, sash = false | id, out = boolean } } }
-	Save (profile.Folk.cup)      { day, paid, sashes = { [id] = n }, small = n, last = day }      small: evenings with a small cup, last: the newest
+	Global (global.Folk.belts)   { [u<id>] = { n } }        the rules she has won a ring under, for whoever draws her belt
+	Save (profile.Folk.cup)      { day, paid, sashes = { [id] = n }, small = n, last = day, belt = { r<n> = week } }      small: evenings with
+	                             a small cup, last: the newest
+
+	Every week the cups have another rule (shared/Turns; ring plays it). It is written into the cup when it is opened, so no midnight changes
+	a cup. The first real ring won under a rule sews its patch on her belt.
 
 	When they open is written in content/Opening (NUMBERS.md 20.4): Rules.cup says what is still missing, here and on her screen.
 
@@ -25,6 +30,7 @@ local Lands = require(ReplicatedStorage.Content.Lands)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Cast = require(ReplicatedStorage.Systems.Folk.Cast)
 local Rules = require(ReplicatedStorage.Systems.Folk.Rules)
+local Turns = require(ReplicatedStorage.Systems.Folk.Turns)
 local Config = require(ReplicatedStorage.Systems.Folk.Config).CUP
 
 type Any = any
@@ -34,6 +40,7 @@ Cups.__index = Cups
 
 function Cups.new(ctx: Any, systems: Any): Any
 	ctx:Global().cups = {}
+	ctx:Global().belts = {}
 	return setmetatable({
 		_ctx = ctx,
 		_Ring = systems.Ring,
@@ -135,6 +142,7 @@ function Cups:Enter(player: Any, lights: number): any
 				x = spot.x,
 				z = spot.z,
 				cup = lights,
+				law = Turns.now(ctx:Now()) or false,
 				phase = "gather",
 				till = ctx:Exact() + Config.GATHER,
 				round = 0,
@@ -224,7 +232,8 @@ function Cups:_folk(cup: Any, key: string): any
 		stuff = team[1].stuff,
 		team = team,
 		kind = "rival",
-		brain = "even",
+		brain = Turns.brain(cup.row.law or nil) or "even",
+		law = cup.row.law or nil,
 		size = BigRules.sizeOf(cup.row.cup),
 		cup = cup.row.cup,
 	}
@@ -253,7 +262,7 @@ function Cups:_start(cup: Any, a: string, b: string)
 	local one, two = cup.people[a].player, cup.people[b].player
 	local fight
 	if one and two then
-		fight = self._Ring:Duel(one, two, cup.row.cup)
+		fight = self._Ring:Duel(one, two, cup.row.cup, cup.row.law or nil)
 	elseif one or two then
 		fight = self._Ring:Start({ one or two }, self:_folk(cup, if one then b else a))
 	else
@@ -302,6 +311,9 @@ function Cups:Over(player: Any, told: any): boolean
 				end
 				self:_pay(player, if rival then told.first else told.real and told.beats >= Config.BEATS)
 			end
+			if told.won and not left and told.beats >= Config.BEATS then
+				self:_patch(player, cup.row.law)
+			end
 			if told.won then
 				self:_done(cup, match, key)
 			elseif not told.draw and (left or not rival) then
@@ -315,6 +327,37 @@ function Cups:Over(player: Any, told: any): boolean
 		end
 	end
 	return false
+end
+
+-- ─── The belt ────────────────────────────────────────────────────────────────────────
+
+function Cups:Show(player: Any)
+	local list = {}
+	for n in Turns.List do
+		if (self._ctx:Section(player).cup.belt or {})[Turns.key(n)] then
+			table.insert(list, n)
+		end
+	end
+	if #list > 0 then
+		self._ctx:Global().belts[keyOf(player)] = list
+		self._ctx:DirtyGlobal("belts", keyOf(player))
+	end
+end
+
+function Cups:_patch(player: Any, law: any)
+	local ctx = self._ctx
+	local mine = ctx:Section(player).cup
+	mine.belt = mine.belt or {}
+	if not law or mine.belt[Turns.key(law)] then
+		return
+	end
+	mine.belt[Turns.key(law)] = Calendar.week(ctx:Now())
+	ctx:Dirty(player, "cup")
+	self:Show(player)
+	local n = #ctx:Global().belts[keyOf(player)]
+	ctx.Net:Fire(player, "Patch", { law = law, n = n })
+	ctx.Bus:Publish("Patch", player, { law = law, n = n })
+	ctx:RequestSave(player)
 end
 
 function Cups:_pay(player: Any, real: boolean)

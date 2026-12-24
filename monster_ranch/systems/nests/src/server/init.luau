@@ -414,9 +414,6 @@ local function open(player: Any, args: Any): Any
 			end
 		end
 	end
-	if hat then
-		Friends:Own(player, "hat", hat)
-	end
 	Friends:Remember(player, "egg")
 	local Story = ctx:GetSystem("Story")
 	if Story and Story.Sew and land and egg.under == land and not egg.bed then

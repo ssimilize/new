@@ -8,7 +8,7 @@
 	          wins = n: over champions, each once a real week; the 9th, 18th and 27th are a light of her own (NUMBERS.md 17.1)
 	          sack = false | { who, line, stuff, legend, knots = { 1..3 }, step, x, z, home }     won, not open yet; it waits for ever
 	          opened = n, things = { [who] = true: his prize has arrived }, swaps = { row }     see Swaps
-	          cup = { day, paid, sashes, small, last }                       see Cups
+	          cup = { day, paid, sashes, small, last, belt }                       see Cups
 	          since = the real day on which she was here for the first time: cups open by it (content/Opening)
 	          row = { now, best }                                            see Rows
 	Session   swap, asked                               see Swaps            fire      see Rows
@@ -45,7 +45,7 @@ local Swaps = require(script.Swaps)
 local Folk = {
 	Name = "Folk",
 	Dependencies = { "Ring", "Big", "Friends", "Land", "Mount", "Bag", "Story" },
-	OptionalDependencies = { "Home", "Nests" },
+	OptionalDependencies = { "Home", "Hud", "Nests" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -491,6 +491,7 @@ function Folk.Init(context)
 		Mount = Mount,
 		Ring = Ring,
 		Home = Home,
+		Hud = ctx:GetSystem("Hud"),
 		deal = function(player)
 			return swaps:Of(player) ~= nil
 		end,
@@ -593,6 +594,7 @@ function Folk.PlayerAdded(player)
 	ctx:Session(player).fire = false
 	rows:Lost(player) -- a row ends when she leaves; the longest one stays
 	rows:Show(player)
+	cups:Show(player)
 	ctx:DirtySession(player)
 	swaps:Forget(player)
 	asks:Back(player)
@@ -603,6 +605,8 @@ function Folk.PlayerRemoving(player)
 	asks:Gone(player)
 	cups:Gone(player)
 	rows:Gone(player)
+	ctx:Global().belts["u" .. player.UserId] = nil
+	ctx:DirtyGlobal("belts", "u" .. player.UserId)
 	camps:Leave(player)
 end
 

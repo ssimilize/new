@@ -36,7 +36,6 @@ function World.new(t, options)
 		friends = {},
 		bag = {},
 		out = {},
-		owned = {},
 		joined = {},
 		remembered = {},
 		sky = {},
@@ -82,9 +81,6 @@ function World.new(t, options)
 			end,
 			Lead = function()
 				return "m1"
-			end,
-			Own = function(_, player, what, id)
-				table.insert(w.owned, { player = player, what = what, id = id })
 			end,
 			Out = function(_, player)
 				return w.out[player] or {}

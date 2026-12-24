@@ -43,9 +43,11 @@ return function(T, _Content)
 		Events = {
 			"Met", -- { who, won, draw = both laughed, sack = boolean, prize = boolean, owed = his prize had no room and comes later, stars, jar = false | coat, again = a champion who has paid this week, row = so many fires in a row }: how a ring with one of the folk ended for me
 			"Swapped", -- { user, got = false | { id, line, stuff } }
+			"Patch", -- { law, n }: a new patch on my belt
 			"Owed", -- { who }: there is room again, his prize has come
 		},
 		Topics = {
+			"Patch", -- player, { law = 1..12, n = patches on her belt }: her first ring won under this rule of the cups
 			"Beaten", -- player, { who, kind = "rival" | "champion", land }
 			"Freed", -- player, { id, line, stuff, legend }
 			"Swapped", -- player, { user, got = false | { id, line, stuff } }

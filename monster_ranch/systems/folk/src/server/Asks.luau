@@ -2,7 +2,7 @@
 	Asks: one question at a time (design/wild/NUMBERS.md 21.17). Whatever one player wants from another one, a swap or a play fight,
 	comes through here: one picture on her screen, and whoever is waved off or gets no answer has ten minutes of quiet.
 
-		local asks = Asks.new(ctx, { Mount, Ring, Home, deal = fn(player) -> busy })
+		local asks = Asks.new(ctx, { Mount, Ring, Home, Hud, deal = fn(player) -> busy })
 		asks:May(from, to) -> ok, why         ok = false: not now, and she is told nothing more (a "nobody" in the settings stays her own business)
 		asks:Ask(from, to, kind, seconds, more?)       "swap" | "ring"; after May
 		asks:Of(to) -> { from, kind, till } | nil       asks:Said(from, to, yes)       asks:Wave(to)       asks:Take(from)
@@ -11,7 +11,7 @@
 	Save (profile.Folk.asks)        "all" | "friends" | "none": who may ask me
 	Session (session.Folk.asked)    false | { user, kind, till, cup? }
 
-	Nobody is asked on her first day, in a film, a night, a dream, a ring, or with the hammer in her hand.
+	Nobody is asked by whom she has hidden (or who has hidden her), on her first day, in a film, a night, a dream, a ring, or with the hammer in her hand.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,6 +31,7 @@ function Asks.new(ctx: Any, others: Any): Any
 		_Mount = others.Mount,
 		_Ring = others.Ring,
 		_Home = others.Home,
+		_Hud = others.Hud,
 		_deal = others.deal,
 		_rows = {}, -- [player asked] = { from, kind, till }
 		_quiet = {}, -- [player who asked] = { [user] = until when she may not ask her again }
@@ -63,6 +64,7 @@ function Asks:May(from: Any, to: Any): (boolean, string?)
 		self._rows[to]
 		or save.since == Calendar.day(ctx:Now())
 		or self._deal(to)
+		or self._Hud and self._Hud:Hidden(from, to) -- one of the two does not want to see the other
 		or self._Mount:Busy(to)
 		or self._Ring:Of(to)
 		or self._Home and self._Home.Busy and self._Home:Busy(to)

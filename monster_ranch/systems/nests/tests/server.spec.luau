@@ -302,7 +302,6 @@ return function(t)
 			local Config = t.Shared("Nests", "Config")
 			local Hat = t.Content("Toys").HatById[Config.HAT]
 			expect(w.joined[1].new.hat).toBe(if Hat then Config.HAT else nil)
-			expect(#w.owned).toBe(if Hat then 1 else 0)
 		end)
 
 		it("no cap for an egg that has seen everything, or lies at home while she is out", function()
