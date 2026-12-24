@@ -1,10 +1,13 @@
 --[[
-	Body: one rider as one sees him: the monster, and the hero on it. Mine and those of the others alike.
+	Body: one rider as one sees him: the monster, and the hero on it or on her own feet beside it. Mine and those of the others alike.
 
 		local body = Body.new(ctx, user, mine)
 		body:Wear(row)                 row of state riders: line, stuff, coat, hat, foot
 		body:Size(size, was?)          the pop: the new form in this very frame, then she swells or shrinks to it
 		body:Step(dt, now)             now = { at = CFrame of the feet, speed, turn, vy, air, slope?, flat?, climbs? }
+		                               with legs = { air, vy, glides, swim } the hero is on foot there, and the monster is where
+		                               body.pal says (shared/Beside; whoever moves the hero steps it)
+		body:Leap(from)                up into the saddle, from that place
 		body:Carried(dt, carry)        somebody else says where hero and monster are (Mount:Carry)
 		body:Away(on)                  the monster is out of the world (a fight shows another copy of it)
 		body:Seat() -> CFrame          where the hero sits or stands
@@ -45,7 +48,7 @@ end
 
 function Body:Wear(row: any)
 	local ctx = self.ctx
-	local line = if row and row.line and not row.foot then row.line else nil
+	local line = row and row.line or nil
 	local same = line == self.line and row and row.stuff == self.stuff and (row.coat or nil) == self.coat
 	self.row = row
 	if same then
@@ -170,9 +173,58 @@ function Body:Seat(): CFrame
 	return CFrame.lookAlong(seat.Position, look, up)
 end
 
+-- What it does with itself beside her: it sits down, and after a while it asks.
+function Body:_idles(pal: any)
+	local critter = self.critter
+	if pal.mood == self.mood then
+		return
+	end
+	self.mood = pal.mood
+	if self.rest and pal.mood ~= "asks" then
+		self.rest:Stop()
+		self.rest = nil
+	end
+	if pal.mood == "sits" then
+		self.rest = critter:Do("sit")
+	elseif pal.mood == "asks" then
+		self.rest = nil
+		critter:Do("shove")
+	end
+	critter:LookAt(if pal.mood == "goes" or not self.walker
+		then nil
+		else function()
+			return self.at.Position + Vector3.new(0, Config.FOOT.studs * 0.85, 0)
+		end)
+end
+
+function Body:Leap(from: CFrame)
+	self.leap = { from = from, t = 0 }
+	if self.rest then
+		self.rest:Stop()
+	end
+	self.rest, self.mood = nil, nil
+	if self.critter then
+		self.critter:LookAt(nil)
+		self.critter:Squash(0.16) -- it ducks for her
+	end
+end
+
+local beside = { at = CFrame.identity } :: any -- the monster at her side, as Step wants it
+
 function Body:Step(dt: number, now: any)
 	local ctx, critter = self.ctx, self.critter
-	self.at = now.at
+	local her, legs = now.at, now.legs
+	self.at = her
+	local pal = if legs then self.pal else nil
+	if pal then
+		local flat = sqrt(pal.vx * pal.vx + pal.vz * pal.vz)
+		beside.at = CFrame.new(pal.x, pal.y, pal.z) * CFrame.Angles(0, pal.yaw, 0)
+		beside.speed, beside.turn, beside.vy, beside.air = flat, pal.turn, pal.vy, pal.air
+		beside.slope = if pal.air or flat < 2
+			then 0
+			else math.atan2(pal.vy, max(flat, 10)) * Config.NOSE[pal.size + 1]
+		now = beside
+	end
 	local rule = Rules.SIZES[self.size + 1]
 	if self.studs then -- back from somebody's hands: her own height again
 		self.studs = nil
@@ -202,7 +254,7 @@ function Body:Step(dt: number, now: any)
 		self.aloft = if now.air then self.aloft + dt else 0
 		critter:Drive(now.speed, now.turn)
 		if critter.Trail then
-			critter:Trail(if self.size > 0 and now.speed > 2 then 1 else 0) -- out of the picture
+			critter:Trail(if self.size > 0 and now.speed > 2 and not legs then 1 else 0) -- out of the picture
 		end
 		if now.flat and now.flat > 0.02 then
 			critter:Squash(now.flat * 2.4 * dt) -- held against her own spring: about half as high as she is
@@ -213,7 +265,10 @@ function Body:Step(dt: number, now: any)
 			self.falls:Stop()
 			self.falls = nil
 		end
-		self.tall = critter.height
+		self.tall = if legs then Config.FOOT.studs else critter.height
+		if pal then
+			self:_idles(pal)
+		end
 	else
 		self.tall = Config.FOOT.studs
 	end
@@ -224,15 +279,34 @@ function Body:Step(dt: number, now: any)
 		self.walker = walker
 	end
 	if walker then
-		local k = if critter then rule.hero else 1
+		local k = if critter and not legs then rule.hero else 1
 		self.hero += (k - self.hero) * (1 - exp(-dt * 14))
 		if abs(self.hero - k) < 0.01 then
 			self.hero = k
 		end
-		if critter then
+		walker.Legs = legs
+		local leap = self.leap
+		if leap then
+			leap.t += dt
+			local u = leap.t / Config.FOOT.leap
+			if u >= 1 or not critter or legs then
+				self.leap = nil
+				if critter and not legs then
+					critter:Squash(0.12)
+				end
+			end
+		end
+		if critter and not legs then
+			local seat, pose = self:Seat(), if self.size == 3 then "stand" else "sit"
+			if self.leap then
+				local u = leap.t / Config.FOOT.leap
+				local far = (seat.Position - leap.from.Position).Magnitude
+				seat = leap.from:Lerp(seat, u) + Vector3.new(0, math.sin(u * math.pi) * (1.5 + far * 0.2), 0)
+				pose = "hop"
+			end
 			walker:Carry({
-				place = self:Seat(),
-				pose = if self.size == 3 then "stand" else "sit",
+				place = seat,
+				pose = pose,
 				size = max(self.hero, 0.2),
 			})
 		else
@@ -269,6 +343,7 @@ end
 function Body:Destroy()
 	if self.walker then
 		self.walker:Carry(nil)
+		self.walker.Legs = nil
 		self.walker = nil
 	end
 	if self.critter then

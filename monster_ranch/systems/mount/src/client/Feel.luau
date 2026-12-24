@@ -343,8 +343,23 @@ end
 function Feel:Landing(body: any, move: any, force: number)
 	local at = V3(move.x, move.y, move.z)
 	self.ctx.Stage.Sound:Play("drop", { body = body.size, stuff = body.stuff, force = force, at = at })
-	self.ctx.Stage.Fx:Burst("land", at, { size = body.tall / 7 })
+	self.ctx.Stage.Fx:Burst("land", at, { size = Rules.SIZES[body.size + 1].studs / 7 })
 	self:Wave(move.x, move.y, move.z, body.size, force)
+end
+
+-- She hops out of the saddle of a monster of this size.
+function Feel:Hops(me: any, size: number)
+	local at = V3(me.x, me.y, me.z)
+	self.ctx.Stage.Sound:Play("jump", { at = at, pitch = 1.35 })
+	if size == 3 then -- from up there it is a leap
+		self.ctx.Stage.Sound:Play("whoosh", { at = at })
+		self.ctx.Stage.Camera:Kick({ fov = 10 })
+	end
+end
+
+-- It was not here a moment ago, or it is not there any more.
+function Feel:Puff(at: Vector3, tall: number)
+	self.ctx.Stage.Fx:Burst("dust", at + V3(0, tall * 0.3, 0), { size = tall / 5 })
 end
 
 function Feel:Flung(me: any)
@@ -378,7 +393,7 @@ function Feel:Did(me: any, what: any)
 	local Stage = self.ctx.Stage
 	local at = V3(me.x, me.y, me.z)
 	local name = what[1]
-	local critter = self.ctx:Get("Mount") and self.ctx:Get("Mount"):Body()
+	local critter = not me.foot and self.ctx:Get("Mount") and self.ctx:Get("Mount"):Body()
 	if name == "jump" then
 		self:_unload(me)
 		Stage.Sound:Play("jump", { at = at, pitch = ({ 1.5, 1.05, 0.7, 0.45 })[me.size + 1] })
@@ -393,7 +408,7 @@ function Feel:Did(me: any, what: any)
 		if force < 0.1 then
 			return
 		end
-		local stuff = dressOf(self)
+		local stuff = if me.foot then nil else (dressOf(self))
 		if slam or force > 0.45 then
 			Stage.Moment("drop", at, { body = me.size, stuff = stuff, force = min(force, 1) })
 			self:Wave(me.x, me.y, me.z, me.size, min(force, 1.3))
@@ -471,9 +486,12 @@ function Feel:Step(dt: number, me: any, speed: number)
 	-- The feet of a kitten are too small for the critters to be heard (Critters, World:Cue); hers are.
 	if me.size == 0 and not me.air and me.swim < 0.3 and speed > 3 then
 		self.way = (self.way or 0) + speed * dt
-		if self.way > PATTER then
-			self.way %= PATTER
-			self.ctx.Stage.Sound:Play("step", { body = 0, stuff = (dressOf(self)), volume = 0.3 })
+		if self.way > (if me.foot then PATTER * 2.2 else PATTER) then
+			self.way = 0
+			self.ctx.Stage.Sound:Play(
+				"step",
+				{ body = 0, stuff = if me.foot then nil else (dressOf(self)), volume = 0.3 }
+			)
 			if speed > 26 then
 				self.ctx.Stage.Fx:Burst("dust", V3(me.x, me.y, me.z), { size = 0.35 })
 			end

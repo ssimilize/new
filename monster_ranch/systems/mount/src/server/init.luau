@@ -22,6 +22,8 @@
 	                                           is given back by himself
 	  Mount:Busy(player) -> why | nil          "dream": reserved, but she rides herself
 	  Mount:Behind(player) -> friend | nil
+	  Mount:Foot(player, on) -> boolean        down from her monster, or on again; false: not now. Mount:Afoot(player) -> boolean.
+	                                           Where and Near mean the hero then; the monster is at her side in the size it had
 	  Mount:Frames(name, fn(now) -> cframe | nil, room?)       ground that moves (shared/Frames): whoever is on it is carried
 	  Mount:Lend(player, move, seconds)        her client may be as fast as move.studs (a number, or one for each size) for so
 	                                           long: a cord that snaps, a leaf to sail on (client Mount:Lender, Mount:Fling)
@@ -82,6 +84,12 @@ local function sizeOf(player: any): number
 	return if key then Big:Size(key) else 0
 end
 
+-- Half of who stands there.
+local function half(player: any): number
+	local row = rider(player)
+	return (if row and row.foot then Config.FOOT.studs else Rules.SIZES[sizeOf(player) + 1].studs) / 2
+end
+
 function Mount:Near(player: any, x: number, z: number, reach: number): boolean
 	local front = Mount:Behind(player) or player
 	local here = at[front]
@@ -89,7 +97,7 @@ function Mount:Near(player: any, x: number, z: number, reach: number): boolean
 		return false
 	end
 	local dx, dz = here.x - x, here.z - z
-	local far = reach + Rules.SIZES[sizeOf(front) + 1].studs / 2
+	local far = reach + half(front)
 	return dx * dx + dz * dz <= far * far
 end
 
@@ -116,6 +124,9 @@ function Mount:Take(player: any, why: string): boolean
 		return false
 	end
 	if session.busy ~= why then
+		if why == "dream" then
+			Mount:Foot(player, false) -- one dreams on somebody's back
+		end
 		session.busy = why
 		ctx:DirtySession(player, "busy")
 	end
@@ -208,7 +219,7 @@ local function fastest(player: any, here: any): number
 	end
 	local row = rider(player)
 	if not row or row.foot then
-		speed = Config.FOOT.speed
+		speed = math.max(Config.FOOT.speed, Config.FOOT.glide.studs[1])
 	end
 	if here.lent and now < here.lent.till then
 		local studs = here.lent.studs
@@ -318,7 +329,7 @@ local function refresh(player: any)
 			stuff = monster.stuff,
 			coat = monster.coat or false,
 			hat = monster.hat or false,
-			foot = was and was.foot or false,
+			foot = was and was.key and was.foot or false, -- her first one: up at once
 			behind = was and was.behind or false,
 		}
 	else
@@ -346,7 +357,7 @@ local function refresh(player: any)
 end
 
 local function near(a: any, b: any, reach: number): boolean
-	return Mount:Near(a, at[b].x, at[b].z, reach + Rules.SIZES[sizeOf(b) + 1].studs / 2)
+	return Mount:Near(a, at[b].x, at[b].z, reach + half(b))
 end
 
 local function climb(player: any, friend: any?): string?
@@ -376,8 +387,27 @@ local function climb(player: any, friend: any?): string?
 		Big:SetSize(player, row.key, 0) -- a kitten in her arms; the lights are free again
 	end
 	row.behind = friend.UserId
+	row.foot = row.key == nil -- with her monster in her arms
 	dirty(player)
 	return nil
+end
+
+function Mount:Afoot(player: any): boolean
+	local row = rider(player)
+	return row ~= nil and row.foot == true
+end
+
+function Mount:Foot(player: any, on: boolean): boolean
+	local row = rider(player)
+	if not row or not row.key or Mount:Busy(player) or row.behind then
+		return false
+	end
+	if row.foot ~= on then
+		row.foot = on
+		dirty(player)
+		ctx.Bus:Publish("Footed", player, { on = on })
+	end
+	return true
 end
 
 function Mount.Init(context)
@@ -386,13 +416,8 @@ function Mount.Init(context)
 	ctx:Global().riders = {}
 	ctx.Net:Handle("Walk", walk)
 	ctx.Net:Handle("Foot", function(player, args)
-		local row = rider(player)
-		if not row or not row.key or Mount:Busy(player) or row.behind then
+		if not Mount:Foot(player, args.on) then
 			ctx:Fail("Not just now.")
-		end
-		if row.foot ~= args.on then
-			row.foot = args.on
-			dirty(player)
 		end
 		return {}
 	end)

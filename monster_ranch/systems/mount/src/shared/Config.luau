@@ -86,7 +86,26 @@ return {
 	SEATS = { 0, 0, 2, 8 }, -- friends behind on each size
 	BATH = 1.5, -- as low as this one is in the water of a bath
 	START = { 0, 60 }, -- where one stands before any system has a better idea
-	FOOT = { studs = 5.2, speed = 24 }, -- without a monster, or down from it
+	-- The hero on her own feet, without a monster or down from it. glide: what is on her back carries her from high up, at once and
+	-- without a key. off: the hop out of the saddle of each size: up, sideways, forwards (from a hill she runs over its brow).
+	FOOT = {
+		studs = 5.2,
+		speed = 18,
+		feel = { wide = 0.26, step = 1.6, rush = 120, stop = 130, turn = 12, jump = 44, fall = 75, air = 0.8 },
+		glide = { act = "glide", studs = { 34 }, fall = { 15 } },
+		sails = 12, -- so high over the ground she opens it
+		off = { { 20, 7, 0 }, { 30, 13, 0 }, { 34, 9, 14 }, { 52, 0, 40 } },
+		leap = 0.42, -- seconds of the leap up into the saddle
+	},
+	-- The monster at the side of a hero on foot (shared/Beside).
+	PAL = {
+		gap = 3.2, -- studs between her and its fur
+		asks = 20, -- seconds of standing still until it nudges her
+		sits = 4, -- and until it sits down
+		lost = 260, -- studs, and half its height more: from there it does not run any more, it is there
+		stuck = 4, -- seconds without getting nearer
+		called = 1.35, -- so many times as fast it comes when it is called
+	},
 
 	-- ── the eye ──
 	EYE = {

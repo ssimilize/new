@@ -28,6 +28,7 @@ return function(T, _Content)
 		Topics = {
 			"Crossed", -- player, { land, from }
 			"Dipped", -- player, { stuff }: a bath
+			"Footed", -- player, { on }: down from her monster, or on again
 			"Freed", -- player, { why }: nobody holds her any more
 		},
 		Cues = {
@@ -35,6 +36,7 @@ return function(T, _Content)
 			"Landed", -- force, 0 to 1
 			"Crossed", -- land
 			"Taken", -- why, or false
+			"Afoot", -- user, on: somebody hops off, or is on again (everybody's screen)
 		},
 		State = { session = true, global = true },
 	}

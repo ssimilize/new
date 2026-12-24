@@ -4,6 +4,7 @@
 
 	  Motion, Solids (shared)   how a body moves, what it bumps into      Rooms    the same for walls of real parts
 	  Body                      monster and hero of one rider             Eye      the camera
+	  Beside (shared)           the monster at the side of a hero on foot
 	  Feel                      dust, wind, waves, the things that hop and bend
 	  Trail                     the paint behind a painted one
 
@@ -35,8 +36,11 @@
 	                                       dry; aim = studs: the eye and what it looks at stand so much higher, she is low in the picture
 	  Mount:Carry(carry | nil)             somebody here has taken me (Take) and moves the bodies himself:
 	                                       { hero = cframe, pose, body = cframe | nil, studs, speed = she runs on with, at Give }
+	  Mount:Foot(on) -> boolean            down from my monster, on my own feet (true), or up again (false): it is called when it is not
+	                                       near, and picks me up. false = not now (somebody has me, a friend carries me, a dream)
+	  Mount:Afoot(user?) -> boolean        is she on her own feet? Mount:Place is the hero then, Body and Size stay the monster's
 	  Mount:Stand(cframe | nil)            the same, but only the hero, on foot there; my monster is out of the world meanwhile
-	Cues  Popped (size, was)   Landed (force)   Crossed (land)   Taken (why | false)
+	Cues  Popped (size, was)   Landed (force)   Crossed (land)   Taken (why | false)   Afoot (user, on)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -51,6 +55,7 @@ local Seats = require(ReplicatedStorage.Systems.Mount.Seats) :: any
 local Frames = require(ReplicatedStorage.Systems.Mount.Frames)
 local Motion = require(ReplicatedStorage.Systems.Mount.Motion)
 local Solids = require(ReplicatedStorage.Systems.Mount.Solids)
+local Beside = require(ReplicatedStorage.Systems.Mount.Beside)
 local Body = require(script.Body)
 local Eye = require(script.Eye)
 local Feel = require(script.Feel)
@@ -121,8 +126,20 @@ function Mount:Seen(user: number): any
 	seen.speed = seen.velocity.Magnitude
 	return seen
 end
+-- The one of my two bodies that has a size: me, or the monster at my side.
+local function large(): any
+	local body = me and me.foot and bodies[ctx.Player.UserId]
+	return body and body.pal or me
+end
 function Mount:Size(): number
-	return if me then me.size else 0
+	return if me then large().size else 0
+end
+function Mount:Afoot(user: number?): boolean
+	if not user or user == ctx.Player.UserId then
+		return me ~= nil and me.foot == true
+	end
+	local row = riders["u" .. user]
+	return row ~= nil and row.foot == true
 end
 function Mount:Lead(): string?
 	local row = mine()
@@ -517,6 +534,25 @@ local function friend(user: number): any
 	return found
 end
 
+-- My own monster while I stand beside it: a finger on it and I am on again, a slide makes it large or small as ever.
+local own: any = nil
+local function beside(): any
+	local key, body = Mount:Lead(), bodies[ctx.Player.UserId]
+	if not me or not me.foot or not key or not body or not body.critter or not body.pal then
+		return nil
+	end
+	if not own or own.key ~= key then
+		own = { key = key, natural = 0, rim = false }
+		own.tap = function()
+			Mount:Foot(false)
+		end
+	end
+	local critter = body.critter
+	own.at, own.tall = critter.place.Position + V3(0, critter.height * 0.5, 0), critter.height
+	own.root = critter.model
+	return own
+end
+
 local function register()
 	ctx:Get("Big"):RegisterThings("land", {
 		Near = function(x: number, z: number, reach: number): { any }
@@ -557,14 +593,14 @@ local function register()
 			if critter then
 				for user, body in bodies do
 					if body.critter == critter then
-						return friend(user), hit.Distance
+						return if user == ctx.Player.UserId then beside() else friend(user), hit.Distance
 					end
 				end
 			end
 			return nil
 		end,
-		Find = function(): any
-			return nil
+		Find = function(key: string): any
+			return if key == Mount:Lead() then beside() else nil
 		end,
 	})
 end
@@ -696,22 +732,25 @@ end
 
 local function resized(size: number)
 	local body = bodies[ctx.Player.UserId]
-	if not me or me.size == size then
+	local who = me and large()
+	if not me or who.size == size or me.foot and who == me then
 		return
 	end
-	local from = me.size
-	if Motion.resize(me, size) then
-		feel:Flung(me)
+	local from = who.size
+	if Motion.resize(who, size) then
+		feel:Flung(who)
 	end
 	if body then
 		body:Size(size, from)
 	end
-	feel:Popped(me, from)
-	if Mount:Busy() ~= "dream" then
+	feel:Popped(who, from)
+	if Mount:Busy() ~= "dream" and not me.foot then
 		ctx.Stage.Listen({ body = size })
 	end
 	ctx.Cue:Publish("Popped", size, from)
 end
+
+local agree: () -> () -- on foot or not, as the server says (below)
 
 local function placed(at: any)
 	deck = nil -- a place in the world; on a deck she gets on again by herself
@@ -727,8 +766,15 @@ local function placed(at: any)
 		-- The server does not believe the last steps: back, and no word about it.
 		me.x, me.y, me.z = at.x, at.y, at.z
 	else
-		local size = me.size
+		local size, foot = me.size, me.foot
 		me = Motion.new(at.x, at.y, at.z, at.r or me.yaw, size)
+		if foot then
+			local body = bodies[ctx.Player.UserId]
+			me.foot, me.tall = true, Config.FOOT.studs
+			if body and body.pal then
+				Beside.put(body.pal, me, elsewhere or world)
+			end
+		end
 		if at.vy then
 			me.vy, me.air = at.vy, true
 		end
@@ -744,6 +790,138 @@ local function placed(at: any)
 		world.put, world.landed = at, false
 	end
 	sent.x, sent.z, sent.r = at.x, at.z, me.yaw
+	agree()
+end
+
+-- ─── On her own feet ─────────────────────────────────────────────────────────────────
+
+local asked: any = nil -- { on, t }: what the server has not said yet
+local turned = -9 -- when it was asked for last
+
+-- She hops out of the saddle, and what goes on without her is the monster; or she is on it again and it is me.
+local function feet(on: boolean)
+	local body = bodies[ctx.Player.UserId]
+	if not me or (me.foot == true) == on then
+		return
+	end
+	if on then
+		if body and body.critter then
+			local seat, size = body:Seat().Position, me.size
+			local hop = Config.FOOT.off[size + 1]
+			local s, c = math.sin(me.yaw), math.cos(me.yaw)
+			local keeps = min(1, 26 / max(Motion.speed(me), 1)) -- of her speed: not off a gallop at sixty
+			body.pal = Beside.new(me)
+			me = Motion.afoot(
+				me,
+				seat.X,
+				max(seat.Y, me.y),
+				seat.Z,
+				me.vx * keeps + c * hop[2] - s * hop[3],
+				hop[1],
+				me.vz * keeps - s * hop[2] - c * hop[3]
+			)
+			feel:Hops(me, size)
+		else
+			me = Motion.afoot(me, me.x, me.y, me.z, me.vx, me.vy, me.vz)
+			me.air = false
+		end
+	else
+		local pal = body and body.pal
+		if pal then
+			body:Leap(Mount:Place())
+			body.pal, pal.called = nil, nil
+			body:Away(false)
+			pal.vx, pal.vz = pal.vx * 0.5 + me.vx * 0.5, pal.vz * 0.5 + me.vz * 0.5
+			me = pal
+		else
+			local key = Mount:Lead()
+			me.foot = nil
+			me.size = if key then ctx:Get("Big"):Size(key) else 0
+			me.tall = Motion.heightOf(me.size)
+		end
+	end
+	me.want = 0
+	if Mount:Busy() ~= "dream" then
+		ctx.Stage.Listen({ body = me.size })
+	end
+	ctx.Cue:Publish("Afoot", ctx.Player.UserId, on)
+end
+
+-- What the server says about it, unless it does not know yet what I have just done.
+function agree()
+	local own = mine()
+	local says = own ~= nil and own.foot == true
+	if not me or not own then
+		return
+	elseif asked and asked.on ~= says and os.clock() - asked.t < 2 then
+		return
+	end
+	asked = nil
+	feet(says)
+end
+
+local function turn(on: boolean)
+	turned = os.clock()
+	asked = { on = on, t = turned }
+	feet(on)
+	task.spawn(function()
+		if not ctx.Net:Request("Foot", { on = on }) then
+			asked = nil
+			agree()
+		end
+	end)
+end
+
+function Mount:Foot(on: boolean): boolean
+	local row, body = mine(), bodies[ctx.Player.UserId]
+	if not me or not row or not row.key or row.behind or Mount:Busy() or elsewhere or alone then
+		return false
+	end
+	local pal = body and body.pal
+	if on == (me.foot == true) then
+		if pal then
+			pal.called = nil
+		end
+		return true
+	elseif os.clock() - turned < 0.6 then
+		return false -- the server hears it twice a second at most
+	elseif on or not pal then
+		turn(on)
+	elseif pal.gone then
+		feel:No(body, me) -- it waits outside: a house does not fit into a room
+		return false
+	else
+		pal.called = true -- from now on it comes, and picks her up where it meets her
+		pal.since = os.clock()
+	end
+	return true
+end
+
+-- The monster at my side, in the numbers of the ground I am on. true: it was called, and here it is.
+local function follows(body: any, pal: any, dt: number, under: any): boolean
+	local gone = world.inside and not elsewhere and pal.size >= 2
+	if gone ~= (pal.gone == true) then
+		pal.gone = gone
+		body:Away(gone)
+		if not gone then
+			Beside.put(pal, me, under)
+		end
+	end
+	if gone then
+		return false
+	end
+	local jumps, before = pal.jumps, V3(pal.x, pal.y, pal.z)
+	for _, what in Beside.step(pal, me, dt, under) do
+		if what[1] == "land" and pal.size > 0 then
+			feel:Landing(body, pal, min(what[2], 1))
+		end
+	end
+	if pal.jumps > jumps then
+		feel:Puff(before, pal.tall)
+		feel:Puff(V3(pal.x, pal.y, pal.z), pal.tall)
+	end
+	me.x, me.z = Beside.out(pal, me.x, me.y, me.z, me.tall)
+	return pal.called and (Beside.near(pal, me) or os.clock() - pal.since > 6)
 end
 
 local function tell(dt: number)
@@ -871,7 +1049,7 @@ end
 -- ─── Ground that moves ───────────────────────────────────────────────────────────────
 
 -- Me out of the world into the numbers of a deck ("In"), or back ("Out"). Speeds only turn: aboard they are speeds on the deck.
-local function shift(way: string, name: string, now: number): boolean
+local function shift(me: any, way: string, name: string, now: number): boolean
 	local x, y, z, yaw = frames[way](frames, name, now, me.x, me.y, me.z, me.yaw)
 	if not x then
 		return false
@@ -926,6 +1104,9 @@ local function step(dt: number)
 	if not me then
 		return
 	end
+	if asked and os.clock() - asked.t > 2 then
+		agree()
+	end
 	if root and human then
 		tame(root, human)
 	end
@@ -964,6 +1145,11 @@ local function step(dt: number)
 			me.x, me.y, me.z = to.X, to.Y, to.Z
 			me.yaw = atan2(-to.LookVector.X, -to.LookVector.Z)
 			me.vx, me.vy, me.vz, me.air, me.on = 0, 0, 0, false, nil
+			local pal = me.foot and body and body.pal
+			if pal then -- it was the one in front; when they let go she stands beside it
+				pal.x, pal.y, pal.z, pal.yaw = me.x, me.y, me.z, me.yaw
+				pal.vx, pal.vy, pal.vz, pal.air, pal.called = 0, 0, 0, false, nil
+			end
 		end
 		if body then
 			body:Carried(dt, if alone then { hero = alone, pose = "stand" } else carry)
@@ -988,15 +1174,25 @@ local function step(dt: number)
 	else -- also while somebody has me and says nothing: I brake and come down
 		local stuff = stuffOf(ctx.Player.UserId)
 		me.law = if stuff then Stuffs.ById[stuff].move else nil
-		borrow(go)
-		me.law = me.lent or me.law
+		if me.foot then -- high up she opens what is on her back, and needs no key for it
+			local sails = me.air and (me.glides or me.y - me.level > Config.FOOT.sails)
+			me.law = if sails then Config.FOOT.glide else nil
+			go.hold = go.hold or sails
+		else
+			borrow(go)
+			me.law = me.lent or me.law
+		end
 		local slices = if dt <= 0 or rewinds(dt, me.law, go) then 0 else math.clamp(math.ceil(dt * 75), 1, 4)
 		local under = elsewhere or world
 		local now = ctx:Now()
 		boards(now)
-		local on = if deck and slices > 0 and shift("In", deck, clock) then deck else nil
+		local on = if deck and slices > 0 and shift(me, "In", deck, clock) then deck else nil
+		local pal = me.foot and body and body.pal
 		if on then
 			under = decks[on].world
+			if pal then
+				shift(pal, "In", on, clock)
+			end
 			go.x, go.z = frames:Turn(on, now, go.x, go.z, true)
 		end
 		for _ = 1, slices do
@@ -1015,9 +1211,16 @@ local function step(dt: number)
 				end
 			end
 		end
+		local meets = pal and dt > 0 and follows(body, pal, dt, under)
 		if on then
-			shift("Out", on, now)
+			shift(me, "Out", on, now)
+			if pal then
+				shift(pal, "Out", on, now)
+			end
 			clock = now
+		end
+		if meets then
+			turn(false)
 		end
 		-- through the floor of a room: back to where she came in
 		if world.inside and not elsewhere and world.put and me.y < world.put.y - 200 then
@@ -1041,6 +1244,7 @@ local function step(dt: number)
 				else atan2(me.vy, max(speed, 10)) * Config.NOSE[me.size + 1],
 			flat = me.flat,
 			climbs = me.climbs,
+			legs = if me.foot then { air = me.air, vy = me.vy, glides = me.glides, swim = me.swim } else nil,
 		})
 	end
 	feel:Carry(body and body:Seat(), dt)
@@ -1140,9 +1344,19 @@ local function others_(dt: number)
 				local before = move.yaw
 				move.yaw = Motion.wrap(move.yaw + Motion.wrap(yaw - move.yaw) * k)
 				move.turn += (Motion.wrap(move.yaw - before) / max(dt, 1e-3) - move.turn) * min(dt * 10, 1)
+				local pal, afoot = body.pal, riders["u" .. user] and riders["u" .. user].foot == true
+				if pal then
+					pal.late = (pal.late or 0) + dt
+					-- far away nobody counts its steps
+					local far = me and (move.x - me.x) ^ 2 + (move.z - me.z) ^ 2 > 140 * 140
+					if not far or pal.late > 0.08 then
+						Beside.step(pal, move, min(pal.late, 0.1), world)
+						pal.late = 0
+					end
+				end
 				local floor = ctx:Get("Land"):Height(move.x, move.z)
 				local air = move.y > floor + body.tall * 0.25 and abs(vy) > 8
-				if move.air and not air and move.vy < -30 then
+				if move.air and not air and move.vy < -30 and not afoot then
 					local force = min(-move.vy / Config.FEEL[body.size + 1].fall, 1)
 					feel:Landing(body, move, force)
 					local own = mine()
@@ -1160,6 +1374,9 @@ local function others_(dt: number)
 					turn = move.turn,
 					vy = vy,
 					air = air,
+					legs = if afoot
+						then { air = air, vy = vy, glides = air and vy < -3 and vy > -24, swim = 0 }
+						else nil,
 				})
 				hidden[user] = veiled(user, V3(move.x, move.y, move.z)) or nil
 				if hidden[user] then
@@ -1194,6 +1411,20 @@ local function dress(user: number, row: any)
 		end
 	end
 	body:Wear(row)
+	local move = others[user]
+	if user ~= ctx.Player.UserId and (body.pal ~= nil) ~= (row.foot == true and row.line ~= nil) then
+		if body.pal then
+			body.pal = nil
+			body:Leap(body.at)
+		elseif move then
+			body.pal = Beside.new(Motion.new(move.x, move.y, move.z, move.yaw, body.size))
+		end
+		if move then
+			ctx.Cue:Publish("Afoot", user, row.foot == true)
+		end
+	elseif body.pal and body.pal.size ~= body.size then
+		Motion.resize(body.pal, body.size)
+	end
 end
 
 local function watch(now: any)
@@ -1213,7 +1444,8 @@ local function watch(now: any)
 		Mount:Stand(alone) -- another monster under me meanwhile: that one is away as well
 	end
 	local own = mine()
-	if me and own and own.key and me.size ~= ctx:Get("Big"):Size(own.key) then
+	agree()
+	if me and own and own.key and large().size ~= ctx:Get("Big"):Size(own.key) then
 		resized(ctx:Get("Big"):Size(own.key))
 	end
 end
@@ -1255,7 +1487,7 @@ local function look(who: any): any
 	local list = line.bodies
 	table.clear(list)
 	for _, critter in ctx.Critters.Near(who.at, 320) do
-		if (not under or critter ~= under.critter) and (not own or critter ~= own.critter) then
+		if me.foot or (not under or critter ~= under.critter) and (not own or critter ~= own.critter) then
 			local tall = critter.height
 			for _, body in bodies do
 				if body.critter == critter then
@@ -1301,21 +1533,32 @@ function Mount.Init(context)
 				local body = bodies[row.user]
 				local from = body.size
 				body:Size(size or 0, from)
-				feel:PoppedOther(body, others[row.user], from)
+				if body.pal then
+					Motion.resize(body.pal, size or 0)
+				end
+				feel:PoppedOther(body, body.pal or others[row.user], from)
 			end
 		end
 	end)
 	ctx.Net:On("Put", placed)
 	-- Is there room? Only this side knows, and it says so before anything has changed.
 	ctx:Get("Big"):Refuse("room", function(key: string, size: number): boolean
-		if key ~= Mount:Lead() or not me or size <= me.size then
+		local who = me and large()
+		if key ~= Mount:Lead() or not me or size <= who.size or me.foot and who == me then
 			return false
 		end
-		local x, z = Motion.room(me, size, elsewhere or world) -- a dream has walls of its own
-		if x and z and not me.air then
-			me.x, me.z = x, z
+		local x, z = Motion.room(who, size, elsewhere or world) -- a dream has walls of its own
+		if x and z and not who.air then
+			who.x, who.z = x, z
 		end
 		return x == nil
+	end)
+	-- Whatever asks for a size calls the monster: she is on it again, and it is as large as she wished.
+	ctx:Get("Big"):OnTap("foot", function(): boolean
+		if me and me.foot then
+			Mount:Foot(false)
+		end
+		return false
 	end)
 	ctx.Cue:Subscribe("Big.Refused", function(key: string)
 		if key == Mount:Lead() then
@@ -1371,12 +1614,13 @@ function Mount.Start()
 			return {
 				at = V3(me.x, me.y, me.z),
 				yaw = me.yaw,
-				size = if row and row.foot then 0.8 else size,
+				size = if me.foot then 0.8 else size,
 				tall = tall,
-				speed = Motion.speed(me) / Rules.SIZES[size + 1].speed,
+				speed = Motion.speed(me)
+					/ (if me.foot then Config.FOOT.speed else Rules.SIZES[size + 1].speed),
 				moving = Motion.speed(me) > 2,
 				air = me.air,
-				head = if size >= 2 then headOf(front or body) else nil,
+				head = if size >= 2 and not me.foot then headOf(front or body) else nil,
 				seats = Seats[(front or body or {}).line],
 				aim = if elsewhere then elsewhere.aim else nil,
 			}
@@ -1416,6 +1660,8 @@ function Mount.Start()
 			return
 		elseif KEYS[what.KeyCode] then
 			ctx:Get("Big"):Tap(KEYS[what.KeyCode])
+		elseif what.KeyCode == Enum.KeyCode.C or what.KeyCode == Enum.KeyCode.ButtonL3 then
+			Mount:Foot(not Mount:Afoot())
 		elseif what.KeyCode == Enum.KeyCode.DPadUp then
 			by(1)
 		elseif what.KeyCode == Enum.KeyCode.DPadDown then

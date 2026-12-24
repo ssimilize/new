@@ -11,6 +11,8 @@
 		Motion.fling(me, vy, vx?, vz?)                      thrown by something
 		Motion.leash(me, { x, z, far })                     no further from there: back on the circle, and along it
 		Motion.shaken(me, size, far, force) -> hops         somebody heavier came down beside her
+		Motion.afoot(me, x, y, z, vx, vy, vz) -> her        the hero alone, on her own feet, out of the saddle at that place: a state like
+		                                                    any other, with me.foot = true (Config.FOOT; size is 0 then, and says nothing)
 
 	world = { ground(x, z, feet) -> y,  floor(x, z, top, tall) -> y | nil, thing,  push(x, z, r, low, high, tall) -> x, z, thing, far,
 	          roof(x, z, r, low, tall) -> y, thing,  air? = (x, z) -> lift, light, slow (0 to 1),
@@ -53,6 +55,7 @@ export type State = {
 	yaw: number, -- the way she looks: 0 = to -z, like a CFrame
 	turn: number, -- radians a second, for the lean
 	size: number,
+	foot: boolean?, -- the hero alone, without a monster
 	tall: number, -- on the way to the height of `size`
 	air: boolean,
 	aloft: number, -- seconds since the ground
@@ -80,6 +83,14 @@ local function heightOf(size: number): number
 	return Rules.SIZES[size + 1].studs
 end
 Motion.heightOf = heightOf
+
+local function ruleOf(me: any): any
+	return if me.foot then Config.FOOT else Rules.SIZES[me.size + 1]
+end
+
+local function feelOf(me: any): any
+	return if me.foot then Config.FOOT.feel else Config.FEEL[me.size + 1]
+end
 
 function Motion.new(x: number, y: number, z: number, yaw: number, size: number): State
 	return {
@@ -119,6 +130,14 @@ local function wrap(a: number): number
 	return (a + pi) % (2 * pi) - pi
 end
 Motion.wrap = wrap
+
+function Motion.afoot(me: State, x: number, y: number, z: number, vx: number, vy: number, vz: number): State
+	local her = Motion.new(x, y, z, me.yaw, 0)
+	her.foot, her.tall = true, Config.FOOT.studs
+	her.vx, her.vy, her.vz = vx, min(vy, Config.TOP), vz
+	her.air, her.aloft, her.level = true, 1, me.level
+	return her
+end
 
 function Motion.speed(me: State): number
 	return sqrt(me.vx * me.vx + me.vz * me.vz)
@@ -268,7 +287,7 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 		return did
 	end
 	local size = me.size
-	local rule, feel = Rules.SIZES[size + 1], Config.FEEL[size + 1]
+	local rule, feel = ruleOf(me), feelOf(me)
 	dt = min(dt, 0.1)
 
 	-- ── the body on the way to its size ──
@@ -312,7 +331,7 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 	local slides = act == "slide" and not me.air and world.trail and world.trail(me.x, me.z, size)
 	if slides or act == "squeeze" and me.flat > 0.5 then
 		top *= law.speed
-	elseif me.glides then
+	elseif me.glides and act == "glide" then
 		top = law.studs[size + 1] * (1 - 0.5 * slow)
 	end
 	local v = sqrt(me.vx * me.vx + me.vz * me.vz)

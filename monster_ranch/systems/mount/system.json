@@ -12,10 +12,10 @@
 	],
 	"api": [
 		"server and client: see the headers of src/server/init.luau and src/client/init.luau",
-		"Motion, Solids (shared): the body as numbers, for bots and specs"
+		"Motion, Solids, Beside (shared): the body as numbers, and the monster at the side of a hero on foot, for bots and specs"
 	],
 	"events": [
-		"Topics Crossed, Dipped, Freed",
+		"Topics Crossed, Dipped, Footed, Freed",
 		"Actions Walk, Foot, Climb, Off"
 	],
 	"extension_points": [
