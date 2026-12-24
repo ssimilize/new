@@ -200,7 +200,7 @@ fieldset input { position: absolute; opacity: 0; width: 100%; height: 100%; inse
 .peek { position: absolute; right: var(--side); top: -40px; width: clamp(130px, 19vw, 260px); }
 .many { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 24px; }
 .many.five { grid-template-columns: repeat(5, auto); } .many legend, .three-way legend { grid-column: 1 / -1; }
-.three-way { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; } .three-way label { padding: clamp(22px, 2.6vw, 38px); font-size: clamp(28px, 3vw, 42px); font-weight: 900; min-height: 5em; } .three-way .knob { font-size: 74px; }
+.three-way { display: grid; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; } .three-way label { padding: clamp(22px, 2.6vw, 38px); font-size: clamp(28px, 3vw, 42px); font-weight: 900; min-height: 5em; } .three-way .knob { font-size: 74px; }
 .three-way label + label::before { content: ""; position: absolute; top: 0; bottom: 0; left: -14px; width: 28px; background: url(img/sew_v.svg) repeat-y; z-index: 2; }
 fieldset .knob::before, fieldset .knob::after { scale: 0; transition: scale .18s; } fieldset :checked + .knob::before, fieldset :checked + .knob::after { scale: 1; }
 .many :checked + .knob { background-color: #7FE05D; } .three-way :checked + .knob { background-color: #FFE14A; } fieldset :checked ~ span { text-decoration: underline; text-decoration-color: var(--thread); text-decoration-thickness: 5px; text-underline-offset: 6px; }
@@ -208,6 +208,7 @@ fieldset .knob::before, fieldset .knob::after { scale: 0; transition: scale .18s
 .send { font-size: 1.1em; min-height: 2em; } #saved { font: 900 30px/1 var(--head); margin-right: 10px; }
 
 @media (max-width: 900px) {
+  .three-way label { padding: 22px 14px 22px 18px; font-size: 25px; gap: 10px; } .three-way .knob { font-size: 54px; }
   .under { grid-template-columns: 1fr; }
   .pocket, .battle, .hold, .home { grid-column: span 6; }
   .length ul, .length ul:not(:has(li:nth-child(4))), .many, .many.five { grid-template-columns: 1fr 1fr; } .ways { columns: 2; }
@@ -225,8 +226,8 @@ fieldset .knob::before, fieldset .knob::after { scale: 0; transition: scale .18s
   .ride, .dream { grid-template-columns: 1fr; } .dream > img { order: 0; }
   .quilt article { grid-column: 1 / -1 !important; } .quilt article::after { display: none; }
   .waits { aspect-ratio: 1; } .waits .giant { height: 58%; right: 4%; } .waits .tickler { height: 20%; right: 58%; }
-  .arena:not(.waits) { aspect-ratio: auto; height: 78vh; margin: 0 calc(0px - var(--side)); width: auto; border-inline: 0; }
-  .lands article > div { padding: 8px 6px 12px; } .lands p { display: none; } .lands h3 { font-size: 19px; } .lands img { aspect-ratio: 1; }
+  .arena:not(.waits) { aspect-ratio: 4 / 3; height: auto; margin: 0 calc(0px - var(--side)); width: auto; border-inline: 0; }
+  .lands article > div { padding: 12px 4px 12px 17px; } .lands p { display: none; } .lands h3 { font-size: 18px; } .lands img { aspect-ratio: 1; }
   .asks { display: grid; gap: 10px; padding: 24px var(--side) 0; } .asks dt { font: 900 25px/1.1 var(--head); color: #FFD766; }
   .length ul, .length ul:not(:has(li:nth-child(4))), .many, .many.five { grid-template-columns: 1fr; } .yarn svg { width: 120px; } .ways { columns: 1; }
   .funny article { grid-column: 1 / -1 !important; } .funny article::after { display: none !important; } .f5 { grid-template-columns: 1fr; } .f5 .photo { aspect-ratio: 16 / 10; object-position: 50% 20%; }
