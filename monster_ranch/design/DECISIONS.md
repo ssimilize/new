@@ -31,3 +31,18 @@ nine stuffs stay as they are written there.
 **Not answered by this:** whether children see it. That is R1 (the fight in the browser, then in the game) and `RING.md` 8.
 
 **Replaces** nothing; first answer to this question.
+
+## 2026-12-24: The open world, riskiest assumption R5, "the server can own every size while bodies move on the phone": KEEP
+
+**Decided.** The phone moves the body and shows a wish at once; every size, every light and every fight is the server's (`big`, `ring`, `mount`, `hold`). No second opinion of the phone is ever asked.
+
+**Why.** Specs run on 24 Dec, 19:12Z, on the real servers:
+- `big` 16 of 16: a thousand random wishes and a thousand forged calls leave not one light more or fewer, looked at after each of them; what is not hers, too big, or in somebody else's hands is refused.
+- `ring` 25 of 25: a tap after the beat has closed or from outside, a fight from far away, two at once, one that belongs to somebody else: all refused.
+- `mount` 15 of 16: nobody is believed seven-league boots, nobody changes what somebody else stands on. (The one that fails is about the drawn cap of a mushroom, not about trust.)
+- A reader who tried to cheat with all 172 actions (`design/wild/reviews/cheaters.md`) found no way to a free light or size either: the ledger, the bag, the hold and the travel budget hold.
+
+**What he did find** lies one floor higher, where two systems meet: a friend stolen by starting a fight during a swap, a mill blocked for everybody, a stranger in the first fight on the bridge, and eleven smaller ones. Each lane has its part;
+none of them needs another design. Rule from it: **who changes the owner of something asks first whether both ends can be done, then does both.**
+
+**Replaces** nothing; first answer to this question.
