@@ -120,6 +120,18 @@ return function(t)
 			expect(state.out).toBe(0)
 		end)
 
+		it("counts for whoever lets go a hair before the end, and not much earlier", function()
+			for share, much in { [0.97] = 1, [0.9] = 0 } do
+				local state = Pull.new(Config.ById.line_spools)
+				state.out = share
+				local n = 0
+				for _, news in Pull.step(state, 0.001) do
+					n += if news.what == "full" then 1 else 0
+				end
+				expect(n).toBe(much)
+			end
+		end)
+
 		it("lets the zip creep back as slowly as the mouse can", function()
 			local _, state = full("zip", 3)
 			Pull.let(state, "me")

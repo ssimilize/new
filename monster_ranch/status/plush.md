@@ -11,3 +11,4 @@
 - Picture seen: hide and seek (whisker, counting) looks right on 568x320; the round itself was not in it, scene mended. All five scenes run as `plush/all` now.
 - 16:05: the client run was 5 red of 6: washing machine, lift and hug crashed (a field called like a function), her giggle at server start threw whoever stood there; both mended (607e8bd2, dd977206), waits in the line again. Server 18 of 19, the last one was the spec itself.
 - Looks after the lead's judgement (4b18154a): stuffed moon, coarse pile on giants, `plush/headboard`; land is asked to place it (#2269), engine to take the live coat off giants earlier (#2270). Scene `world_plush/bed` waits.
+- 16:25: the bot tour (`labs/plush/tour`, whole game's servers) played 6 of 9 stops: mobile, toe, duck, star, tug, hide and seek (135 stars). Bear, washing machine and pockets stuck; mended (5d242c4d: a cord counts at 96 %, the pillow before the bear may be stood on), these three run again.
