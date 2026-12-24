@@ -42,8 +42,10 @@ export type Place = {
 	who: string?,
 	bare: boolean?, -- the land has built what it stands on, the kind brings only its actors
 	out: { number }?, -- a hole that comes out somewhere else: x, z
-	way: { { number } }?, -- a race: where its gates may stand, in order; a trail: where prints may lie; a herd: its pens; a dash: hiding places
+	way: { { number } }?, -- a race: where its gates may stand, in order; a trail: where prints may lie; a herd: its pens; a dash: hiding places; boats: down the brook
 	beds: { { number } }?, -- where a bed can stand
+	bank: { number }?, -- boats: where the first one who was caught waits, from the stone
+	stumps: { { number } }?, -- boats: what is left of the bridge, from the stone, and its turn
 	later: boolean?, -- nobody has given it a face yet: it does not open
 }
 
@@ -255,6 +257,56 @@ return {
 			sew = "game",
 			rest = 60,
 		},
+		lamps = {
+			module = "Lamps",
+			icon = "leaf",
+			length = "short",
+			mood = "wild",
+			seconds = 5,
+			stars = 100,
+			sew = "game",
+			rest = 90,
+		},
+		flower = {
+			module = "Flower",
+			icon = "leaf",
+			length = "short",
+			mood = "calm",
+			seconds = 7,
+			stars = 100,
+			sew = "game",
+			rest = 90,
+		},
+		picnic = {
+			module = "Picnic",
+			icon = "bowl",
+			length = "middle",
+			mood = "wild",
+			seconds = 20,
+			stars = 160,
+			sew = "game",
+			rest = 120,
+		},
+		rope = {
+			module = "Rope",
+			icon = "friends",
+			length = "short",
+			mood = "wild",
+			seconds = 5,
+			stars = 110,
+			sew = "game",
+			rest = 90,
+		},
+		boats = {
+			module = "Boats",
+			icon = "friends",
+			length = "short",
+			mood = "wild",
+			seconds = 13,
+			stars = 140,
+			sew = "game",
+			rest = 120,
+		},
 		gap = {
 			module = "Problem",
 			icon = "paw",
@@ -403,7 +455,24 @@ return {
 				bare = true,
 			},
 			{ id = "west_bridge", kind = "bridge", x = -303, z = 115, wide = 18, turn = 1.78, bare = true },
-			{ id = "third_stone", kind = "gap", problem = "torn_bridge", x = 60, z = 128, later = true },
+			{
+				id = "third_stone",
+				kind = "boats",
+				x = 28,
+				z = 142,
+				-- down the brook; her stone lies in the middle of it
+				way = {
+					{ 44, 94 },
+					{ 38, 110 },
+					{ 30, 124 },
+					{ 28, 142 },
+					{ 26, 156 },
+					{ 20, 172 },
+					{ 12, 190 },
+				},
+				bank = { 24, -20 },
+				stumps = { { -11, -22, 1.57 }, { 22, -22, -1.57 } },
+			},
 			{
 				id = "snore",
 				kind = "bedtime",
@@ -413,10 +482,10 @@ return {
 			},
 			{ id = "bale_cork", kind = "plug", problem = "steam", x = 300, z = 372 },
 			{ id = "snail_scale", kind = "scales", x = -450, z = -210, turn = 1.2 },
-			{ id = "sun_shade", kind = "light", problem = "lamps", x = -262, z = -240, later = true },
-			{ id = "flower_door", kind = "plate", problem = "flower_plate", x = -60, z = -470, later = true },
-			{ id = "hedge_cart", kind = "wall", problem = "hedge", x = 440, z = 70, later = true },
-			{ id = "picnic", kind = "flock", problem = "picnic", x = 200, z = -450, later = true },
+			{ id = "sun_shade", kind = "lamps", x = -262, z = -240 },
+			{ id = "flower_door", kind = "flower", x = -60, z = -470 },
+			{ id = "hedge_cart", kind = "rope", x = 440, z = 70, turn = -1.57 },
+			{ id = "picnic", kind = "picnic", x = 200, z = -450 },
 			{
 				id = "goose_crossing",
 				kind = "herd",

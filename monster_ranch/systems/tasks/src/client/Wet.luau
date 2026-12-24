@@ -52,6 +52,18 @@ local SIGN: { [string]: (any) -> any } = {
 	herd = function(view)
 		return view.pen
 	end,
+	flower = function(view)
+		return view.calyx
+	end,
+	picnic = function(view)
+		return view.cloth
+	end,
+	rope = function(view)
+		return view.cart
+	end,
+	boats = function(view)
+		return view.stone
+	end,
 	bedtime = function(view)
 		return view.bed
 	end,
