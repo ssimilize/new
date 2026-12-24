@@ -96,6 +96,9 @@ function Bag.Start()
 			wait = if wait > 0 then wait else GATHER
 		end
 	end)
+	ctx.Net:On("Hem", function(gone)
+		ctx.Stage.Sound:Play("light.fly", { count = math.min(gone.n, 8) })
+	end)
 	ctx:OnStep(function(dt)
 		if wait > 0 then
 			wait -= dt

@@ -80,6 +80,7 @@ function Bag:Add(player: any, kind: string, id: string, n: number, why: string):
 		local Land = ctx:GetSystem("Land")
 		if Land and Land.Stitch then
 			Land:Stitch(player, n - added, why)
+			ctx.Net:Fire(player, "Hem", { kind = kind, n = n - added })
 		end
 	end
 	return added
