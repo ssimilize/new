@@ -183,8 +183,16 @@
       "kills": "",
       "q": [],
       "at": "2026-12-24T15:17Z",
-      "reopened": 0,
-      "owner_locked": false
+      "reopened": 1,
+      "owner_locked": false,
+      "history": [
+        {
+          "at": "2026-12-24T17:15Z",
+          "was": "Dreams at home step 3 with three friends; the walk at step 7 with six land lights; Baron Most after the ninth light with three friends that can be hills",
+          "why": "Three pages gave three moments for the walk (hour 1, hour 19, step 7); the simulator never let casual and regular players see it in 30 days",
+          "evidence": "C:\\Users\\sim\\Documents\\monster ranch\\.claude\\worktrees\\mania\\monster_ranch\\design\\fathom\\trials\\builder.json"
+        }
+      ]
     },
     {
       "id": "D11",
@@ -408,6 +416,643 @@
         "Q4"
       ],
       "at": "2026-12-24T16:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D23",
+      "question": "Does the first budling shrink at two stars like every wild one, and if so what are beats 3 and 4 and on which beat does it fall?",
+      "choice": "The first fight keeps every ring rule: a house that starts with one star, then kitten, horse, kitten; answers kitten, horse, house, horse; two pops, four beats",
+      "why": "The first tap already gives the pop and two lights, and the whole triangle is shown once. An exception would teach a rule that is never true again",
+      "pillar": "body",
+      "options": [
+        "house with one star",
+        "the old four beats as an exception",
+        "begin with a wild horse"
+      ],
+      "kills": "",
+      "q": [
+        "Q5"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D24",
+      "question": "On which second of minute one can a new player tap a wrong body and see what it does?",
+      "choice": "From the second beat of the first fight two bodies are lit and one is wrong: the new house against a kitten. And from second 3 to 24 all four silhouettes work on Big Mama",
+      "why": "The first real choice is the joke of the whole game: the biggest is not always right. The toy itself is in the hand after three seconds",
+      "pillar": "toybox",
+      "options": [
+        "two lit from beat two",
+        "a second light before the bridge",
+        "leave it forced"
+      ],
+      "kills": "",
+      "q": [
+        "Q6"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D25",
+      "question": "What does the thumb change between 0:24 and 0:45, and can the player affect or miss any of it?",
+      "choice": "Pulling the thumb away holds each body a second longer, and the light one taps is the one that stays; the theft takes nine seconds at most",
+      "why": "The first thing in the game is earned, and it explains why exactly one light is left",
+      "pillar": "body",
+      "options": [
+        "pull and catch",
+        "a film to watch",
+        "a skip button"
+      ],
+      "kills": "",
+      "q": [
+        "Q7"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D26",
+      "question": "If the thumb is never put down, or points the wrong way, what happens at 3 s, 10 s and 24 s?",
+      "choice": "She trots to the lake by herself, a finger of light shows the drag, the Baron begins when she is near and comes to her after 40 seconds elsewhere",
+      "why": "Nobody can be too late for a scene that waits",
+      "pillar": "body",
+      "options": [
+        "scene waits",
+        "scene on the clock",
+        "an arrow"
+      ],
+      "kills": "",
+      "q": [
+        "Q8"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D27",
+      "question": "Does the first fight wait for the tap indefinitely and repeat the beat, or can it be lost, and what is on screen then?",
+      "choice": "The beats of the first fight do not close: they wait for the tap; after 6 s the right silhouette swells, after 12 s a finger taps it once; two stars at most, ties are the player's",
+      "why": "A child that puts the phone down for a minute finds the same laughing monster",
+      "pillar": "kind",
+      "options": [
+        "waits for ever",
+        "the normal clock",
+        "auto-win"
+      ],
+      "kills": "",
+      "q": [
+        "Q9"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D28",
+      "question": "What exactly does the thumb do to give the light back, and what happens at the first meeting if the player keeps it or does nothing?",
+      "choice": "At the first meeting one only rubs: one light hops back by itself. Keep or give is asked at the second friend, after sliding has been learned at the mushrooms",
+      "why": "One new verb at a time",
+      "pillar": "kind",
+      "options": [
+        "rub only",
+        "teach sliding on the monster",
+        "a button"
+      ],
+      "kills": "",
+      "q": [
+        "Q10"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D29",
+      "question": "Is the first golden rim a blocked path or a free playground, and what is wanted at 2:30?",
+      "choice": "A free playground with a want: four mushrooms, and from the third jump one sees the lamb that calls. No boulder in the way",
+      "why": "A blocked path makes a toy into a duty; a voice behind the reeds pulls without pushing",
+      "pillar": "toybox",
+      "options": [
+        "playground with a want",
+        "boulder",
+        "nothing"
+      ],
+      "kills": "",
+      "q": [
+        "Q11"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D30",
+      "question": "Does the horse jump the bale by itself, and what does a child who rides into it see?",
+      "choice": "The horse jumps the bale by herself; a tap while she rises takes her through the ring of drops above it; whoever rides into it rolls along with it",
+      "why": "Nobody fails at a bale, and the first skill shows itself",
+      "pillar": "body",
+      "options": [
+        "by herself, better with a tap",
+        "only with a tap",
+        "no bale"
+      ],
+      "kills": "",
+      "q": [
+        "Q12"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D31",
+      "question": "Is the four-silhouette ladder visible from second 0, and what does a tap on a grey one do at second 10?",
+      "choice": "The ladder is there from second 0, all four lit; a grey one shivers and shows its missing lights as dark dots",
+      "why": "The Baron then empties a ladder one already knows: the loss is readable",
+      "pillar": "who",
+      "options": [
+        "from second 0",
+        "from 0:40",
+        "never explained"
+      ],
+      "kills": "",
+      "q": [
+        "Q13"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D32",
+      "question": "What is the first thing the player gets because of something he did well, and can it come before 60 s?",
+      "choice": "The light one catches at 0:33 is the first thing earned; calendar steps do not count as news in the numbers",
+      "why": "What the player did not do is not a reward",
+      "pillar": "toybox",
+      "options": [
+        "the caught light",
+        "a gift at the end",
+        "stars"
+      ],
+      "kills": "",
+      "q": [
+        "Q14"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D33",
+      "question": "Which systems and how many lands are in the first release, and where do lights 4 to 12 come from then?",
+      "choice": "First release: three finished lands (Toon Meadows, Plush Hills, Jelly Lagoon) with size, riding, friends, ring, home, eggs and the gong. Lights 4 to 12 come from lands, home steps, families and champions, eighteen chances for nine lights",
+      "why": "A hill of one's own needs any five, so three lands are a whole game, and builders and fighters get there too. NUMBERS.md 14",
+      "pillar": "who",
+      "options": [
+        "four sources of light",
+        "all nine lands first",
+        "fewer lights"
+      ],
+      "kills": "",
+      "q": [
+        "Q15"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D34",
+      "question": "Does Dreams ship after the first release, and if so what replaces the dream thing and the daily page?",
+      "choice": "Dreams are the first large update after the release. The certain page of the day is the first guest at the gate; what cost a dream thing costs a thing from a mouse hole",
+      "why": "Its floors ask the same question as the lands; the release needs lands more. The owner did not pick it",
+      "pillar": "who",
+      "options": [
+        "update",
+        "in the release",
+        "cut for good"
+      ],
+      "kills": "",
+      "q": [
+        "Q16"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D35",
+      "question": "Is the night part of the first home release, or an update after building and work stand on their own?",
+      "choice": "Suction Night is an update of the home, as soon as building, work and chains stand on their own",
+      "why": "It is the test of a home, so there has to be a home first; the simulation shows that it doubles the time of the story",
+      "pillar": "who",
+      "options": [
+        "update",
+        "in the release",
+        "cut for good"
+      ],
+      "kills": "",
+      "q": [
+        "Q17"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D36",
+      "question": "Which fight formats does the first release need to prove the ring stays a decision at fight 30?",
+      "choice": "In the release: wild ones, nine champions, old hills, friends who hop in, camps of rivals. Cups and returning champions follow, rivals that copy a real player only if there is time",
+      "why": "Reading a habit is the decision that must last to fight thirty; cups only need the same rules hidden",
+      "pillar": "body",
+      "options": [
+        "three waves of formats",
+        "everything",
+        "only wild ones"
+      ],
+      "kills": "",
+      "q": [
+        "Q18"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D37",
+      "question": "Does the first release need the server-wide event at all, or only one Hill a land that a player or party calls?",
+      "choice": "The gong stays, with the Hills of the three lands; calling one is the same event for one party. Server plans only if there is time",
+      "why": "It is the climax of the first evening (minute 19:30) and it is built; plans are never reached by most",
+      "pillar": "kind",
+      "options": [
+        "gong with nine Hills",
+        "only the called Hill",
+        "all 27"
+      ],
+      "kills": "",
+      "q": [
+        "Q19"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D38",
+      "question": "What would a player miss before hour 50 if silver goals and weather looks did not exist?",
+      "choice": "Silver goals and looks as a goal wait; the look of a page stays as a gift one sees",
+      "why": "They ask no new question of size",
+      "pillar": "toybox",
+      "options": [
+        "wait",
+        "build now",
+        "cut the looks"
+      ],
+      "kills": "",
+      "q": [
+        "Q20"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D39",
+      "question": "Which one of wishes, shopkeepers and corners carries visitors in the first release?",
+      "choice": "Wishes and moving in carry the visitors; shopkeepers come with the village update; corners are cut, their good ideas become pieces",
+      "why": "Three systems said the same sentence",
+      "pillar": "who",
+      "options": [
+        "wishes",
+        "shopkeepers",
+        "corners"
+      ],
+      "kills": "",
+      "q": [
+        "Q21"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D40",
+      "question": "Are eggs and chapter invitations needed in the first release when the thirty ways already bring friends?",
+      "choice": "The thirty ways lead (twelve in the release), eggs are in because they are built and choose the material, invitations wait",
+      "why": "An egg asks where it should hatch; an invitation asks nothing",
+      "pillar": "kind",
+      "options": [
+        "ways and eggs",
+        "ways only",
+        "all four routes"
+      ],
+      "kills": "",
+      "q": [
+        "Q22"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D41",
+      "question": "How many distinct things with behaviour at other sizes does the first release build, and are the rest looks only?",
+      "choice": "121 pieces and twelve kinds of things in each land do something in four sizes and have the golden rim. Everything else is scenery and has none",
+      "why": "The rim is a promise: whatever has it does something",
+      "pillar": "toybox",
+      "options": [
+        "121 + 12 a land",
+        "600 things",
+        "1,400 things"
+      ],
+      "kills": "",
+      "q": [
+        "Q23"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D42",
+      "question": "Is a rising step price allowed, and if so does the anti-goal change?",
+      "choice": "The ten steps are ten different things with ten prices. What never happens: the same thing gets dearer because one has more of it",
+      "why": "The rule was meant against doubling prices, not against a ladder",
+      "pillar": "kind",
+      "options": [
+        "clarify the rule",
+        "flat steps",
+        "no stones"
+      ],
+      "kills": "",
+      "q": [
+        "Q24"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D43",
+      "question": "What does the builder do in hours 1 to 5 at home, without Hills, dreams or eggs?",
+      "choice": "The home has its own headlines in hours one to five: first chain, first night, the walk, first neighbour, a great work, two rooms sewn together",
+      "why": "The owner wants home and building first; its news may not depend on updates",
+      "pillar": "who",
+      "options": [
+        "own beats",
+        "leave it to the Hills",
+        "more pieces"
+      ],
+      "kills": "",
+      "q": [
+        "Q26"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D44",
+      "question": "What does the weakest phone draw when twenty hills and sixty player monsters stand at one gong, and which measurement proves it?",
+      "choice": "In a crowd a phone draws the own three, the woken Hill, whoever one fights, and the ridden monsters of the three nearest players; all others are one flat body, followers of others are not drawn. Proof: a gong with 20 bots, 60 monsters, 20 hills, 3 ranches at 30 pictures a second and 600 MB",
+      "why": "Twenty giants are the picture of this game, so it has to be measured with twenty",
+      "pillar": "kind",
+      "options": [
+        "rule of the crowd",
+        "fewer players",
+        "fewer giants"
+      ],
+      "kills": "",
+      "q": [
+        "Q27"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D45",
+      "question": "Do home lights count families or friends?",
+      "choice": "Families: the first friend of each family that lives there is a light, 36 at most",
+      "why": "With one light a friend the evening's question is gone by week two",
+      "pillar": "who",
+      "options": [
+        "families",
+        "friends",
+        "steps only"
+      ],
+      "kills": "",
+      "q": [
+        "Q28"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D46",
+      "question": "After the last pull, how large is each helper, for how long, and is that a real loan in Big's ledger or a picture?",
+      "choice": "A round of eight lights for everybody who helped, 90 seconds, no loan (Big:Play). Then his light goes back to him and the Hollow stays open behind a mouse hole for the rest of ten minutes",
+      "why": "Twenty Hills cannot be paid from one; and small or giant is again a question",
+      "pillar": "who",
+      "options": [
+        "a round of 90 s",
+        "ten minutes",
+        "a real loan"
+      ],
+      "kills": "",
+      "q": [
+        "Q29"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D47",
+      "question": "Is Toon's Hill called at 6 hearts or at 10?",
+      "choice": "min(10, 6 + lands already sewn): Toon's Hill at six hearts, through Story:Needed",
+      "why": "Ten at once kept the casual player from the first one",
+      "pillar": "who",
+      "options": [
+        "6 + lands",
+        "always 10",
+        "always 6"
+      ],
+      "kills": "",
+      "q": [
+        "Q30"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D48",
+      "question": "What is cut if only a tenth of the Hills, ways, wonders and prop behaviours can be built before launch?",
+      "choice": "Locked for the release: three lands, their Hills, 12 ways, nine champions, 121 + 36 things. Wonders and giants at dusk only if there is time",
+      "why": "A list that can be finished; whatever passes its gate earlier is simply in",
+      "pillar": "toybox",
+      "options": [
+        "locked list",
+        "everything",
+        "one land"
+      ],
+      "kills": "",
+      "q": [
+        "Q31"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D49",
+      "question": "Which systems give up 3 MB, or are night, walk and village never loaded together?",
+      "choice": "night, walk, village, wardrobe and cups are required on first use and dropped on leaving",
+      "why": "They never stand in one heap together",
+      "pillar": "kind",
+      "options": [
+        "on first use",
+        "raise the budget",
+        "cut features"
+      ],
+      "kills": "",
+      "q": [
+        "Q32"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D50",
+      "question": "Which of these are launch rules, and which single system writes each one?",
+      "choice": "A meeting of two systems counts only if CONTRACTS.md names its topic and its number. The five without one go: the shared dream under a Hill, spray and ice in the ring, high grass as a power, lamps in the dream, the wet dream floor",
+      "why": "What nobody owns nobody builds",
+      "pillar": "who",
+      "options": [
+        "delete",
+        "write five contracts",
+        "leave"
+      ],
+      "kills": "",
+      "q": [
+        "Q33"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D51",
+      "question": "Is the bible updated to the built numbers?",
+      "choice": "Yes: eggs 40, 60, 80 minutes, three wishes of a sixth each, one egg a real day at home",
+      "why": "The built numbers are the decided ones",
+      "pillar": "kind",
+      "options": [
+        "update the bible",
+        "update the code"
+      ],
+      "kills": "",
+      "q": [
+        "Q34"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D52",
+      "question": "Which sum exactly must stay constant, and may a thing regrow before its loan is home?",
+      "choice": "For every source by itself: lights in it + lights lent from it = what it cost. A thing grows again only when its light is home",
+      "why": "The sum of a server may change, a source may not",
+      "pillar": "who",
+      "options": [
+        "per source",
+        "per server",
+        "no test"
+      ],
+      "kills": "",
+      "q": [
+        "Q35"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D53",
+      "question": "What does the ninth player get?",
+      "choice": "Twenty places, one for each player",
+      "why": "A place is only a spot on the map, each phone builds its own dream only",
+      "pillar": "kind",
+      "options": [
+        "20",
+        "8",
+        "a queue"
+      ],
+      "kills": "",
+      "q": [
+        "Q37"
+      ],
+      "at": "2026-12-24T17:15Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D54",
+      "question": "What opens a dream and the walk",
+      "choice": "Walk: with eight lights of the home, from the eye on (hour 1 to 1.5). Dreams: with their update, at home step 3 with three friends. Baron Most: after the ninth great moment, with three friends that can be hills",
+      "why": "The giant that gets up with your house on its back is the picture of this home; it belongs into the first days. HOME.md decided it with four designs on the table",
+      "pillar": "body",
+      "options": [
+        "eye and eight lights",
+        "step 7 with six lands",
+        "hour 19"
+      ],
+      "kills": "",
+      "q": [
+        "Q38"
+      ],
+      "at": "2026-12-24T17:16Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D55",
+      "question": "What exactly opens the walk, and should the home owner's signature feature be this late?",
+      "choice": "One condition: eight lights of the home, from the eye on; see D10",
+      "why": "Reached at hour 1 to 1.5 by a regular player, in the first week by a casual one",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q25"
+      ],
+      "at": "2026-12-24T17:16Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D56",
+      "question": "When does a player first see the ranch walk?",
+      "choice": "At hour 1 to 1.5, see D10",
+      "why": "Same question as Q25",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q36"
+      ],
+      "at": "2026-12-24T17:16Z",
       "reopened": 0,
       "owner_locked": false
     }

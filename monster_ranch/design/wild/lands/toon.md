@@ -34,9 +34,9 @@ table 335 330 70 3 26                        # Tall Grass lies in a hollow
 table -125 395 45 9 14                       # Goose Bank
 table 370 145 50 8 14; ridge 325,118 415,118 5 14 9; ridge 325,148 415,148 5 14 9; ridge 325,178 415,178 5 14 9    # Crackle Field: three waves
 table 180 398 17 3 7; table 158 380 7 5 4    # the first two of the Four Dents; the two small ones are props
-table 0 20 200 8 40                          # the shore, and where the dog lies
+table 0 20 200 2.2 40                        # the shore, and where the dog lies
 ridge -34,-8 34,-8 38 -20 20; table 0 -10 48 -22 14                         # Paw Lake: the heel
-table -88 72 15 -9 12; table -32 104 15 -9 12; table 32 104 15 -9 12; table 88 72 15 -9 12      # four toes, they point south
+table -88 72 17 -7 11; table -32 104 17 -7 11; table 32 104 17 -7 11; table 88 72 17 -7 11      # four toes, they point south
 table -407 -552 52 20 20; table -262 -552 52 20 20; table -117 -552 52 20 20; table 117 -552 52 20 20; table 262 -552 52 20 20; table 407 -552 52 20 20    # homes s1 to s6
 table 552 -407 52 20 20; table 552 -262 52 20 20; table 552 -117 52 20 20; table 552 117 52 20 20; table 552 262 52 20 20; table 552 407 52 20 20    # s7 to s12
 table -407 552 52 20 20; table -262 552 52 20 20; table -117 552 52 20 20; table 117 552 52 20 20; table 262 552 52 20 20; table 407 552 52 20 20    # s13 to s18
@@ -160,15 +160,15 @@ Prizes: her peg (hangs anything anywhere at home), a ticket (the Express stops o
 
 | Min | At | What happens | **P** |
 |---|---|---|---|
-| 0:00 | 0, -620 | You sit on Big Mama's head, 96 high, 44 studs a second, homes left and right like toys. From second 3 you steer; she only leans towards the lake | the whole land below: turning mill, dog around a paw, beanstalk, a mountain with ears |
+| 0:00 | 0, -620 | You sit on Big Mama's head, 96 high. She trots to the lake by herself (22 studs a second); a finger of light slides over the left half of the screen, and with a thumb down she gallops, 44, wherever it points. **The four silhouettes are there from the first second, all lit, and they work:** tap, and she pops into that body under you | the whole land below: turning mill, dog around a paw, beanstalk, a mountain with ears |
 | 0:08 | 0, -290 | past the mill, its wind in her fur; one step **across the dog**, his eye opens under you; geese and bales fly aside | the lake glitters |
-| 0:14 | 0, -10 | through the lake: a splash as high as houses, a duck on her nose, out between nose and tail | open grass, on it a small man on a large vacuum |
-| 0:24 | 170, 390 | **Baron Most.** *Shloop*: far behind you the mill, pop, pop, pop, small. The bag coughs; the washing swells. Then the nozzle turns to you | her fur is pulled forward; she leans back, you can too |
-| 0:31 | same | pop: house. Pop: horse. Pop: kitten. Each pop stamps a print. She sneezes in your hands. One light circles you. He flies off over the bridge, his bag drips gold | the drops lead to the bridge |
-| 0:45 | same | one silhouette glows. Tap: a horse, you sit on her | 185 studs of drops, a bend, a bale to jump |
-| 1:05 | -10, 352 | **On the bridge a budling that has swallowed three drops: a house, unhappy, stuck between the rails.** *Hic.* The written fight: it is house, kitten, house, kitten; you kitten (run under, tickle), horse, kitten, horse. It falls over laughing, the bridge bounces | its new body, large and early; only bodies you have are lit |
-| 1:35 | same | it sits in your hands, belly up: rub. Slide a light back into it. It keeps *one* and pushes the other two to you: **first friend, 3 Big** | the third silhouette lights up: a house |
-| 2:10 | -125, 395 | Goose Bank: four mushrooms in four sizes with golden rims. Slide: they grow, shrink, throw you. No aim, two minutes | each one sounds; a sad *baa* from the water |
+| 0:14 | 0, -10 | through the lake: a splash as high as houses, a duck on her nose, out between nose and tail. Nobody has to be on time: the Baron begins when she is near, and comes to her after 40 s if she plays elsewhere | open grass, on it a small man on a large vacuum |
+| 0:24 | 170, 390 | **Baron Most** (at most 9 seconds). *Shloop*: far behind you the mill, small. Then the nozzle turns to you: her fur is pulled forward. **Pull the thumb away and she digs in her paws: each body holds a second longer.** House, horse, kitten: with each pop a silhouette goes out and lights whirl past | the lights whirl close by, one can tap them |
+| 0:33 | same | **The light you tap jumps into your hand and is yours** (nobody taps: one lands on her shoulder after 3 s). She sneezes in your arms. He flies off over the bridge, his bag drips gold | the drops lead to the bridge |
+| 0:40 | same | one silhouette glows. Tap: a horse, you sit on her | two rows of drops: short over a bale (she jumps by herself; tap while she rises and she goes through the ring above it), long through a puddle |
+| 1:00 | -10, 352 | **On the bridge a budling that has swallowed three drops: a house, unhappy, stuck between the rails; it has bumped its head, one star circles already.** *Hic.* Four beats, all by the rules: **house** (only the kitten is lit: run under, tickle; it pops to a horse, two lights fly to you, a house glows on your ladder for the first time); **kitten** (horse catches it; the new house is the joke, it tickles you); **horse** (now the house is right; pop); **kitten** (horse). It falls over laughing, the bridge bounces. Each beat waits for the tap | two silhouettes are lit from the second beat on, and one of them is wrong and funny |
+| 1:25 | same | it lies in your hands, belly up: rub. It hiccups and **one light hops back into it by itself**, the other two stay: **first friend, 3 Big**. (Keep or give is asked for the first time at the second friend, when you have learned to slide) | the lamb calls from across the brook |
+| 1:50 | -125, 395 | Goose Bank: four mushrooms in four sizes with golden rims. Slide: they grow, shrink, throw you. A playground with a want: from the third jump you see the lamb on the other side | each one sounds; the *baa* comes closer with every jump |
 | 4:00 | -130, 340 | **House as a bridge.** Five sheep and a lamb at the brook. One tries: runs on over the edge as ink does, hangs, *looks down*, splash. They look at you, then at your third silhouette. Lie down across as a house: they walk over you, every step a note | the lamb runs on, stops, looks back |
 | 5:20 | -36, 225 | the dog's nose, as large as a house. He breathes in, your hat goes with it; he sniffs at your **shoulder**, for long; the eye opens; one lick puts you on the inner shore | the lamb's tail vanishes in a lit hole at his belly |
 | 6:00 | -172, 60 | **First mouse hole.** Tap: kitten. Under the dog: the wall is fur, warm, and beats. Stand on a paw, he twitches, a root swings aside; bring the mole under the beanstalk his lamp; steps, a doormat above | light through a letter slot, voices |

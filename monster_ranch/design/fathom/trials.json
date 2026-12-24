@@ -1,3 +1,28 @@
 {
-  "items": []
+  "items": [
+    {
+      "lens": "newcomer",
+      "at": "2026-12-24T17:11Z",
+      "hash": "4d04db71032b",
+      "findings": 10,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\monster ranch\\.claude\\worktrees\\mania\\monster_ranch\\design\\fathom\\trials\\newcomer.json"
+    },
+    {
+      "lens": "cutter",
+      "at": "2026-12-24T17:11Z",
+      "hash": "4d04db71032b",
+      "findings": 12,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\monster ranch\\.claude\\worktrees\\mania\\monster_ranch\\design\\fathom\\trials\\cutter.json"
+    },
+    {
+      "lens": "builder",
+      "at": "2026-12-24T17:11Z",
+      "hash": "4d04db71032b",
+      "findings": 11,
+      "agent": "",
+      "file": "C:\\Users\\sim\\Documents\\monster ranch\\.claude\\worktrees\\mania\\monster_ranch\\design\\fathom\\trials\\builder.json"
+    }
+  ]
 }

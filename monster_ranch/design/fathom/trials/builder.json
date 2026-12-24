@@ -1,0 +1,79 @@
+[
+  {
+    "severity": "block",
+    "where": "core.risks[3] / core.audience.device (riskiest thing to build: twenty players on the weakest phone)",
+    "hole": "The bible plans 8 full and 22 light bodies and one hill in view. The built limit at quality 1 is 4 full and 14 light, 50 MB (core/client/Critters/README.md). Twenty players with three monsters each are 60 bodies before any wild one, and core.feel promises twenty giants at a gong. The kill test has 60 wild and four hills: no other players, no ranches. It passes at 900 MB while budgets.json gives a low phone 600 MB. engine-facts.md says phone memory and frame time are unproven.",
+    "question": "What does the weakest phone draw when twenty hills and sixty player monsters stand at one gong, and which measurement proves it?",
+    "suggest": "Rewrite the kill test as 20 bot players with teams, 20 hills and the neighbouring ranches against the 600 MB budget, and state the fallback (others' two followers hidden, far hills as one flat body) as a rule."
+  },
+  {
+    "severity": "block",
+    "where": "decisions.D2 / systems.home.rules[0] / systems/home/src/server/init.luau:184",
+    "hole": "The code returns #Friends:List(player) + 2 x step, so every friend is a home light (a save holds up to 400). D2 and systems.json say one per family, 36 at most, because every friend gives about 150 lights and the evening question disappears. wild/HOME.md section 3 still says friends and claims precedence where designs disagree; CONTRACTS.md says both.",
+    "question": "Do home lights count families or friends?",
+    "suggest": "Families, as D2 says: fix Home:Lights, HOME.md section 3 and the CONTRACTS signature, and add a spec with two friends of one family."
+  },
+  {
+    "severity": "block",
+    "where": "systems.interactions[big,hills] / systems.hills.rules[2]",
+    "hole": "'For ten minutes every helper is a hill' cannot be paid for: a Hill holds 8 lights + 2 per helper = 48 for 20 helpers, twenty hills need 160, and a hand borrows at most 8. Duration is 90 s (big, CONTRACTS Big:Shake), 'the Hill's time' (hills.rules[2]) and ten minutes (the interaction). The hills source never calls Big:Shake, so the loan the text describes has no code.",
+    "question": "After the last pull, how large is each helper, for how long, and is that a real loan in Big's ledger or a picture?",
+    "suggest": "Make it a ten-minute show outside the ledger (Big:Play with 8 for everyone who helped, ending at Hollow close) and delete the other two durations."
+  },
+  {
+    "severity": "block",
+    "where": "systems.hills.rules[4] / spine.beats.toon_hill / wild/CONTRACTS.md 6b (16:35Z)",
+    "hole": "The chord is the only source of pool lights after 3. systems.json and the code (hills Config.CHORD = 10) ask ten hearts of 11 available. NUMBERS and CONTRACTS ask min(10, 6 + lands already sewn), 6 in Toon; Story:Needed does not exist in code. The economy simulates 6 to 10, and even so the casual player gets one Hill light in 30 days and the regular gets an own hill at 15 h against a designed 6.5 h.",
+    "question": "Is Toon's Hill called at 6 hearts or at 10?",
+    "suggest": "6 + lands sewn, implemented as Story:Needed and read by hills, then re-run the sim."
+  },
+  {
+    "severity": "block",
+    "where": "systems (all must, points) / content.set_ways, set_hills, set_props / wild/CALENDAR.md",
+    "hole": "The plan is 8 musts at 5 to 8 points (61 in all), with nothing marked should or could; CONTRACTS.md has 23 systems. Much of the content is bespoke code counted as rows. 30 ways are spread over 12 systems (of wild's 5, one is registered with RegisterWay). 27 Hills each need 'one thing only this one does' (2 shapes built: bolster, posy). There are also 9 wonders and 15 dusk giants, which systems.json never mentions, and 600 props with a different thing at each size (3 rows written, 121 pieces built).",
+    "question": "What is cut if only a tenth of the Hills, ways, wonders and prop behaviours can be built before launch?",
+    "suggest": "Lock a launch set as must (Toon and one more land: 6 Hills, 10 ways, 121 pieces, no wonders or dusk giants) and move the rest to should."
+  },
+  {
+    "severity": "warn",
+    "where": "wild/CONTRACTS.md section 4 budgets / budgets.json luau_heap_mb.client",
+    "hole": "The per-system budgets of the nineteen add to 27 MB (the page says 26). chain 0.5, night 2.5, walk 1 and village 1 were added after that total was written. With bodies/things/settings 3 and hero 8 this is 43 MB against a budget of 40, or 55 with the wardrobe loaded.",
+    "question": "Which systems give up 3 MB, or are night, walk and village never loaded together?",
+    "suggest": "Require night, walk and village on first use and drop on leave, and write that into the budget line."
+  },
+  {
+    "severity": "warn",
+    "where": "systems.interactions (ring/roam, dreams/hills, hills/nests, roam/dreams, home/dreams)",
+    "hole": "Several effects have no owner, topic or number. A sleeping Hill's shared dream for 20 players is in neither the dreams nor the hills contract. River spray, ice losing a tie and high grass have no rule, and ring does not depend on land. 'Egg warm at once when the Hill wakes' has no listener in nests. Evening lamps lit in tonight's dream and a bath wetting a dream floor have no message into dreams.",
+    "question": "Which of these are launch rules, and which single system writes each one?",
+    "suggest": "Delete them from interactions unless CONTRACTS.md names a topic and a number for them."
+  },
+  {
+    "severity": "warn",
+    "where": "systems.nests.rules[1,3] / economy.defs.eggmin / spine.beats.jelly_cat",
+    "hole": "systems.json: 10, 15 or 20 minutes, 2 hours at home, wishes of 2.5 minutes each with a new one after every stroke. CONTRACTS.md and nests Config.WARM: 40, 60 or 80 minutes, one home egg a real day, exactly three wishes of a sixth each. The economy uses 55 minutes; spine still says ten.",
+    "question": "Is the bible updated to the built numbers?",
+    "suggest": "Yes: copy the contract numbers into systems.json and spine so nobody rebuilds the faster egg."
+  },
+  {
+    "severity": "warn",
+    "where": "systems.big.exploits[0] / wild/CONTRACTS.md section 7 (ledger test)",
+    "hole": "'The sum of all lights on a server stays the same' is not a testable invariant: pools and home lights grow, cups hand out hands, Suction Night has its own ledger, and a pocketed thing regrows full after 60 s while its 90 s loan is still out, which creates lights.",
+    "question": "Which sum exactly must stay constant, and may a thing regrow before its loan is home?",
+    "suggest": "Assert per source that lights held plus lights lent equals its natural cost, and block regrowth until its loans are back."
+  },
+  {
+    "severity": "warn",
+    "where": "decisions.D10 / spine.beats.walk / wild/HOME.md sections 3, 4 and 6",
+    "hole": "The walking ranch opens at home step 7 with six land lights (D10), at 19 h and once a real day (spine), or with eight home lights from the eye at about hour 1 (HOME.md, economy unlock).",
+    "question": "When does a player first see the ranch walk?",
+    "suggest": "HOME.md's rule; reopen D10 and move the spine beat."
+  },
+  {
+    "severity": "warn",
+    "where": "systems.dreams / wild/CONTRACTS.md section 1 (slots) / dreams Config.SLOTS = 8",
+    "hole": "A server of 20 has 8 dream slots; the ninth dreamer gets 'Everybody is dreaming just now', while a dream of 3 to 5 floors of 90 s holds its slot for up to 7.5 minutes and the first dream of a day is a certain reward. The Hollow dream for 20 has no slot rule.",
+    "question": "What does the ninth player get?",
+    "suggest": "Raise SLOTS to 20: a slot is only a coordinate and each client builds only its own dream."
+  }
+]

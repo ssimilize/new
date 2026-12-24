@@ -89,7 +89,7 @@
       "exploits": [
         {
           "abuse": "A program sends forged sizes.",
-          "counter": "The server owns the ledger; the sum of all lights on a server is checked to stay the same. Gain: nothing."
+          "counter": "The server owns the ledger. For every source by itself: lights in it + lights lent from it = what it cost, checked after a thousand random calls; a thing grows again only when its light is home. Gain: nothing."
         },
         {
           "abuse": "Twenty players pass eight lights on in a ring to keep a loan alive.",
@@ -487,7 +487,7 @@
         {
           "when": "a thing changes size",
           "then": "it does something else, measured against whoever comes: one smaller is for the hand, the same size plays along, one larger is to get into, two larger is a place",
-          "numbers": "22 verbs, 121 finished pieces and 1,400 things of the lands. A thing may also drink from the owner's or an invited friend's hand, for 90 seconds; from anybody's when a visitor wishes for it in that size."
+          "numbers": "22 verbs, 121 finished pieces, and 12 kinds of things in each land (they have the golden rim; everything else is scenery and has none). A thing may also drink from the owner's or an invited friend's hand, for 90 seconds; from anybody's when a visitor wishes for it in that size."
         },
         {
           "when": "a thing falls, rolls, rings, shines, blows or spills",
@@ -609,7 +609,7 @@
     {
       "id": "dreams",
       "name": "Dreams: dungeons of three sleepers",
-      "moscow": "must",
+      "moscow": "should",
       "points": 8,
       "pillar": "who",
       "purpose": "The player lays three friends to sleep, jumps into what they dream together and goes down as far as fewer and fewer lights allow.",
@@ -737,7 +737,7 @@
         {
           "when": "it laughs (phase 2, 3, 4)",
           "then": "all pull ribbons of light out of it: it pops to a house that storms about, to a horse that must be ridden after, to a kitten that only horses catch",
-          "numbers": "60 to 75 s a phase; it holds 8 lights and 2 more for each helper; what is pulled is on loan for the Hill's time."
+          "numbers": "60 to 75 s a phase; it holds 8 lights and 2 more for each helper. What is pulled hangs in the air; after the last pull everybody who helped has a round of eight lights for 90 s, not a loan. Then they go back to it."
         },
         {
           "when": "somebody helped once or more",
@@ -746,8 +746,8 @@
         },
         {
           "when": "a player has helped at a gong",
-          "then": "he knows how a Hill is called; with ten hearts of a land its own chord sounds",
-          "numbers": "called: 1 to 6 players, 6 to 8 minutes, 600 stars, the first time the land's light: +1 for the own pool. This is the only source of lights after the first friend."
+          "then": "he knows how a Hill is called; with enough hearts of a land its own chord sounds",
+          "numbers": "min(10, 6 + lands already sewn) hearts: Toon's at six. Called: 1 to 6 players, 6 to 8 minutes, 600 stars, the first time in each land +1 for the own pool. The other lights come from home steps 3, 5, 7, from 9, 18, 27 families and 9, 18, 27 champions; nine of the eighteen fill the pool."
         },
         {
           "when": "everybody gives the Big back",
@@ -834,7 +834,7 @@
         {
           "when": "an egg on the back wants to see something",
           "then": "the player grants it and it needs less time",
-          "numbers": "a ring won here, a mouse hole, the head of a hill, a song in three sizes, getting wet, another egg: 2.5 minutes less each; stroke it and it wishes again."
+          "numbers": "three wishes, never more: a ring won here, a mouse hole, the head of a hill, a song in three sizes, getting wet, another egg. Each takes a sixth of the time."
         },
         {
           "when": "an egg spends a whole minute under a great weather, or a jar is opened over it",
@@ -844,7 +844,7 @@
         {
           "when": "an egg has been warmed",
           "then": "it opens as a kitten of one parent's family with a coat of both",
-          "numbers": "10, 15 or 20 minutes of play (common, shy, legend) with the egg on your back in one land, or 2 hours at home in 40 units of a land; beds: 1, and one more at steps 3, 6 and 9."
+          "numbers": "40, 60 or 80 minutes of play (common, shy, legend) with the egg on your back in one land, half of that with all three wishes; at home one egg a real day in 40 units of a land; beds: 1, and one more at steps 3, 6 and 9."
         },
         {
           "when": "it opens",
@@ -1019,7 +1019,7 @@
     {
       "a": "big",
       "b": "hills",
-      "effect": "A Hill is the one place where more than twelve lights are in the air: what is pulled out hangs over all heads, and for ten minutes every helper is a hill until all give it back together."
+      "effect": "A Hill is the one place where more than twelve lights are in the air: what is pulled out hangs over all heads, and after the last pull everybody who helped has a round of eight lights for 90 seconds (no loan), stands as a giant around one kitten, or makes herself small and is first through the mouse hole into the Hollow."
     },
     {
       "a": "big",
@@ -1029,7 +1029,7 @@
     {
       "a": "roam",
       "b": "ring",
-      "effect": "A fight takes place on the ground where you stand: by the river a hill splashes and hides its next body in the spray, on ice a horse's tie is lost, in high grass a kitten's pop is seen late."
+      "effect": "A fight takes place where you stand, on the material of the land: the wild ones there carry its trait, so whoever has learned in the lagoon that jelly's first hit bounces knows what to expect of every monster met there, and the largest place decides where a hill has room to stand."
     },
     {
       "a": "roam",
@@ -1044,7 +1044,7 @@
     {
       "a": "roam",
       "b": "dreams",
-      "effect": "A bolt cast by a hill in the evening makes the land's lamps burn in tonight's dream; and what is carried out of a dream (a waterfall that runs upward) opens a way in a land that has none."
+      "effect": "What is carried out of a dream (a waterfall that runs upward) opens a way in a land that has none, and a land never entered cannot be dreamt of: new ground outside is new rooms inside."
     },
     {
       "a": "roam",
@@ -1104,7 +1104,7 @@
     {
       "a": "home",
       "b": "dreams",
-      "effect": "What stands beside the bed slips into the dream (a bath makes the floor wet, a cake as large as a house is a room in it), and from the ninth floor on a machine beaten at home waits as a friend."
+      "effect": "Who sleeps beside the bed is who can be taken along, so the evening's question who is large at work is also who is rested enough to dream; and from the ninth floor on a machine beaten at home waits there as a friend."
     },
     {
       "a": "home",
@@ -1119,7 +1119,7 @@
     {
       "a": "dreams",
       "b": "hills",
-      "effect": "A sleeping Hill dreams too: during the ten minutes of the Hollow its bubble hangs over the entrance, up to 20 players can jump into the same dream, and its trouble is as wide as the sky."
+      "effect": "Whoever has helped to wake a Hill can meet it in a dream as a kitten of one's own size, and knows already what tickles it: the trouble of that floor is its habit from the four phases."
     },
     {
       "a": "dreams",
@@ -1129,7 +1129,7 @@
     {
       "a": "hills",
       "b": "nests",
-      "effect": "In the Hollow lie eggs left behind by nobody knows whom; and an egg carried while the land's Hill wakes is warm at once, so carriers come to the gong too."
+      "effect": "In the Hollow lie eggs left behind by nobody knows whom, and only a kitten or a horse fits in to fetch one: the giant who stays for the photo leaves the egg to somebody else."
     }
   ]
 }

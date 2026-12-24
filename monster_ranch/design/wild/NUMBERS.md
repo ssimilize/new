@@ -6,7 +6,7 @@ Goes with `DESIGN.md`. Starting values for the simulator. Where the simulator sa
 
 | Thing | Source | Use | Ceiling |
 |---|---|---|---|
-| **Own Big** (pool) | story: 1 at the start, 3 with the first new friend (minute 1:35, after the fight on the bridge), then +1 for the Hill of each land (Toon's at 60 to 75 min); up to 8 more borrowed from things for 90 s | sizes everywhere | 12, for ever |
+| **Own Big** (pool) | 1 at the start, 3 with the first new friend (minute 1:25), then +1 for each great moment of section 14.1 (the first: Toon's Hill, 60 to 75 min); up to 8 more borrowed from things for 90 s | sizes everywhere | 12, for ever |
 | **Friends** | thirty ways | team, work, home Big (+1 each), eggs, dreams | 36 families x 9 stuffs = 324 pages |
 | **Memories** of each friend | the first time you two do a kind of thing (36 kinds); all three of the team get it if they are there | what it can hold: 3 horse, 8 house, 20 hill; turn up in its dreams | 36 |
 | **Trust** of each family | holding it right +1, giving the Big back +1, its favourite treat +1 | full (2, 3 or 5 hearts): it comes along; later ones need one holding | full |
@@ -91,9 +91,9 @@ Forged size: the server owns lights and sizes. Forged answer in the ring: only b
 
 ## 11. Changes after the first paper play (14:50Z)
 
-- Pool steps are **1, 3, then 4 to 12** (one for each land's Hill). With 1 or 2 lights a horse cannot be beaten by anything (only a tie), and most wild ones are horses; with 3 the triangle kitten, horse, house is complete from minute 8.
+- Pool steps are **1, 3, then 4 to 12** (one for each great moment, section 14.1). With 1 or 2 lights a horse cannot be beaten by anything (only a tie), and most wild ones are horses; with 3 the triangle kitten, horse, house is complete from minute 8.
 - The first friend is Big Mama herself, shrunk to a kitten. She can hold a hill from the start; what is missing is Big. Having her at full height again at 8 lights (about hour 10) is the first great wish of every player, shown in minute one.
-- The first fight is written: the big one changes house, kitten, house, kitten; answers kitten, horse, kitten, horse. It teaches the two surprising rules (kitten beats house, horse beats kitten) and never shows a body the player cannot answer.
+- The first fight is written: a house with one star already, then kitten, horse, kitten; answers kitten, horse, house, horse (`RING.md` 1.9). Four beats show the whole triangle, and from the second one on a wrong body is lit too.
 - A wild one with one light has two bodies and must change: it can only alternate. That is the training partner. Three lights: a guess or a look. Eight: all four.
 
 ## 12. Decided after the catalogue of activities and ways (15:00Z)
@@ -134,3 +134,31 @@ What they showed: everything was there, and it was used up. All families after 7
 
 **Played again at 16:30Z** with hearts 6 to 10 and the slower eggs (120 days; heavy 60): regular: first land 1.4 h, own hill 10.1 h, nine lights 17 h, all families 16 h, the book full on day 96. Heavy: own hill 4.6 h, nine lights 14.8 h, families 10.8 h, book day 36. Not in it: pieces of the week, work, building, Suction Night. Next round with those.
 **What must be true in the simulation:** all lights not before hour 12 (heavy); rings at least 15 % of the time in every week; no single activity above 35 % after day 14; nobody ever three days without something new in 120 days.
+
+## 14. Decided after three critics and the third simulation (17:20Z)
+
+1. **Lights 4 to 12 come from four kinds of play.** +1 own light each: the called Hill of every land (nine), **home** steps 3, 5 and 7 (the giant under you gives one of his), 9, 18 and 27 **families** as friends, 9, 18 and 27 **champions** beaten. Eighteen chances, the pool stops at 12; what comes after that is +1 light of the *home*. A hill of one's own needs any five. So builders, fighters, finders and travellers all get there, and three finished lands are enough for a whole game.
+2. **No land is ever locked.** One can walk into any of them from minute 10. Where something is asked "of three lands", it is their stuff that is asked, never their light.
+3. **Weekly things feed the story.** A guest who becomes a friend gives one heart to the land it came from, a returning champion beaten under turned rules one heart to its own.
+4. **Guests come every morning, two or three, and each stays seven days** (18 a week). Saturday keeps the new pieces, the ribbons and the turned rules.
+5. One server plan a week, not three. Half pay from the 16th *wave* of a real day on, whatever the bell.
+6. **Around a woken Hill** everybody who helped has a round of eight lights (`Big:Play`, own lights wait outside) from the last pull for **90 seconds**: the great photo. Then his light goes back to him. The Hollow stays open for the rest of ten minutes, and its door is a mouse hole: whoever wants to be first in there makes herself small while the others still stand about as giants.
+7. **Lights of the home count families, not friends:** the first of each family that lives there is a light (36 at most), 2 more a step.
+8. A thing whose light somebody has borrowed grows again only when that light is home. What must stay equal, for every source by itself: lights in it + lights lent from it = what it cost.
+9. Whoever dreams always gets a place: twenty of them, one for each player.
+10. The same thing never gets dearer because one has more of it. The ten steps of the home are ten different things with ten prices, not one that rises.
+11. **What a phone draws in a crowd:** your three, the woken Hill, whoever you fight or carry, and the monsters that the three nearest players *ride*. All others are one flat body in their colours; the two who run behind other players are not drawn at all; hills farther than 200 studs are one body without fur. The proof is a gong with twenty bots, sixty monsters, twenty hills and three ranches in view: 30 pictures a second and at most 600 MB on the weakest phone.
+
+### What the first release is
+
+| | in the first release | the updates after it, in this order | only if there is time |
+|---|---|---|---|
+| World | **three lands, finished:** Toon Meadows, Plush Hills, Jelly Lagoon | a land every three weeks: Painted Forest, Fluff Peaks, Clay Canyon, Foil Fair, Film City, the Moon | nine wonders, giants at dusk |
+| Hills | the gong, and the Hills of these three lands | the Hills of each new land | server plans |
+| Friends | 12 of the thirty ways, eggs, guests, moving in | the other ways, one with every update | invitations of a full chapter, looks of the weather as a goal, silver goals |
+| Battles | wild ones, nine champions, old hills, friends hop in, camps of rivals | Small and Great Cup, returning champions | rivals that fight like a real player |
+| Home | building, work, wishes of visitors, chains, steps 1 to 10, the walk to the three lands | Suction Night, shops of the village | corners (cut: wishes and pieces do the same) |
+| Dreams | none | the whole of them, as one large update | dream worlds beyond the first five |
+| Things | 121 pieces and 12 kinds in each land have a golden rim and *do* something in four sizes. Everything else is scenery and has no rim | 12 kinds with each land | |
+
+The map shows all nine from the first day: six lie folded under cloud at their seam, with a needle as tall as a house stuck in the edge. **On a land's Saturday at 15:00 UTC the whole server pulls the thread and it unfolds.** Whatever passes the gate of a land before release day is simply in.

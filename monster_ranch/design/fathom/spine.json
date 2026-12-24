@@ -52,11 +52,11 @@
   "beats": [
     {
       "id": "fall",
-      "at": "31s",
+      "at": "33s",
       "act": "carried",
-      "doing": "Drag the thumb: Big Mama, as tall as a hill, gallops wherever it points. Then a tiny man with a huge vacuum cleaner sucks her small: pop, pop, pop.",
+      "doing": "Drag the thumb: Big Mama, as tall as a hill, gallops wherever it points, and pops into any of her four bodies at a tap. Then a tiny man with a huge vacuum cleaner sucks her small. Pull away from him, and catch one of her lights with a tap.",
       "goals": {
-        "now": "Catch her: she falls into your hands.",
+        "now": "Hold on to her, and catch one of the lights that whirl past.",
         "session": "Ride her again.",
         "long": "See her as tall as a hill again."
       },
@@ -64,18 +64,19 @@
         "mama"
       ],
       "brings": [
-        "the four bodies, all on one monster, in two seconds"
+        "the four bodies, all on one monster",
+        "the first light of your own, caught by hand"
       ],
-      "friction": "The thief is gone with her seven lights and one is left.",
-      "decision": "Look where the thief flies or look at her: both are true, the camera follows the thumb.",
+      "friction": "The thief is gone with seven of her lights; one is left, because you caught it.",
+      "decision": "Pull against him and keep a body a second longer, or let go and reach for the lights.",
       "feeling": "Loss, then a sneeze, then a laugh.",
       "marker": "mama"
     },
     {
       "id": "bridge",
-      "at": "65s",
+      "at": "60s",
       "act": "carried",
-      "doing": "Answer four beats: kitten, horse, kitten, horse. The house-sized Bloomhare on the bridge falls over laughing.",
+      "doing": "Answer four beats: kitten, horse, house, horse. The budling that is stuck between the rails pops twice and falls over laughing.",
       "goals": {
         "now": "Get over the bridge.",
         "session": "Find out where the vacuum cleaner went.",
@@ -87,18 +88,19 @@
         "clash"
       ],
       "brings": [
-        "a kitten beats a house, a horse beats a kitten"
+        "a kitten beats a house, a horse beats a kitten, a house beats a horse",
+        "its lights fly to you: three bodies"
       ],
-      "friction": "It is a house and she can only be a kitten or a horse.",
-      "decision": "Horse now, because it has just become a kitten, or stay small and lose the beat.",
-      "feeling": "I am small and I won.",
+      "friction": "After the first tap a new, large silhouette glows, and it is the wrong one.",
+      "decision": "The new house, because it is big, or the horse, because the other one has just become a kitten.",
+      "feeling": "Big was the joke, and I saw it coming the second time.",
       "marker": "tickle"
     },
     {
       "id": "friend",
-      "at": "95s",
+      "at": "85s",
       "act": "carried",
-      "doing": "Rub its belly the way it lies there, then slide a light back into it. It stays.",
+      "doing": "Rub its belly the way it lies there. It hiccups, one light hops back into it, and it stays.",
       "goals": {
         "now": "Let it run beside you.",
         "session": "A place where the two can sleep.",
@@ -112,11 +114,11 @@
       ],
       "brings": [
         "the first new friend",
-        "it keeps one of its three drops and pushes two to you: three lights",
+        "it keeps one of its three drops, two stay with you: three lights",
         "the book opens"
       ],
       "friction": "It wants its belly rubbed and nobody says so: its body shows it.",
-      "decision": "Keep its Big for 90 seconds or give it back.",
+      "decision": "Who carries whom over the bridge: ride the new one, or let it run beside her.",
       "feeling": "It chose me.",
       "marker": "family >= 1"
     },
@@ -124,10 +126,10 @@
       "id": "slide",
       "at": "2m",
       "act": "carried",
-      "doing": "Slide a thumb down on a boulder that blocks the path: it shrinks and its lights fly over. Slide up on a mushroom: it is a roof.",
+      "doing": "Slide a thumb over four mushrooms with golden rims: they grow, shrink and throw you into the air. From up there you see the lamb that calls across the brook.",
       "goals": {
-        "now": "Get the boulder off the path.",
-        "session": "See what is behind the hedge.",
+        "now": "Get high enough to see who is calling.",
+        "session": "Bring the lamb over the brook.",
         "long": "The thing behind the door in the hill's toe."
       },
       "new": [
@@ -141,7 +143,7 @@
         "90 seconds"
       ],
       "friction": "Borrowed lights fly home while you are still looking for a use.",
-      "decision": "Boulder into the pocket of light for the horse, or into the mushroom to climb.",
+      "decision": "Your light into the mushroom, to be thrown high, or the light of the mushroom into you, to wade.",
       "feeling": "This whole world is a toy.",
       "marker": "slide"
     },

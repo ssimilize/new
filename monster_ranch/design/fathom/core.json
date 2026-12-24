@@ -36,7 +36,7 @@
   ],
   "anti": [
     "Not a catching game with a ball and a chance: you empty a monster in the ring, hold it in the way it likes and give its Big back; then it decides, and it is certain.",
-    "Not a simulator with growing numbers: a minute pays the same in hour 1 and in hour 100, no price rises with what you own, nothing multiplies.",
+    "Not a simulator with growing numbers: a minute pays the same in hour 1 and in hour 100, the same thing never gets dearer because you have more of it, nothing multiplies.",
     "Not a shrink-ray game that carries monsters home for income: wild ones keep their land, friends come along because they want to, and home pays in blocks and treats, never in money while you sleep."
   ],
   "feel": [
@@ -106,9 +106,9 @@
       "if_false": "The ring takes place on a stage with its own scale, where kitten and hill differ by a factor of 6 instead of 48."
     },
     {
-      "assumption": "A 2 GB phone holds nine lands without a loading screen and one hill for each of 20 players.",
-      "kill_test": "labs/openland with one land, 60 wild ones and four hills: false if it drops under 30 pictures a second for 5% of the time or takes over 900 MB.",
-      "if_false": "One hill for each party instead of each player, and far hills as one flat body."
+      "assumption": "A 2 GB phone holds three lands without a loading screen and a gong with twenty players.",
+      "kill_test": "labs/openland as a gong: 20 bot players with three monsters each (all ridden ones as large as hills), one woken Hill, three ranches in view and 60 wild ones, on the weakest quality: false if it drops under 30 pictures a second for 5% of the time or takes over 600 MB.",
+      "if_false": "The rule of the crowd gets tighter: only the own three, the Hill and the nearest rider are bodies, all others flat pictures; after that one giant for each party instead of each player."
     },
     {
       "assumption": "Nine lands with the same ten activities do not feel the same.",

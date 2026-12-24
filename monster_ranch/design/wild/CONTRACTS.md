@@ -169,29 +169,40 @@ A wild one's size = lights it still has; which body it wears *inside* a fight is
 Depends on big, mount, friends, wild. `src/shared/Rules.luau` is pure: server, client and bots use the same. Must not know why a fight is fought.
 ```
 Actions  Challenge { key } 1            a wild one near          -> { fight }
-         Answer { fight, beat, size, off -999..999 ms } 4        -> { size }: only a body you may have, once a beat
-         Power { fight, beat } 2        Swap { fight, id } 2     Join { fight } 1       Flee { fight } 1
-         Duel { user, cup 3 | 8 } 1     Accept { user } 1
-Events   Beat { fight, beat, foe, body, sides = { u1 = { body, hit, star } }, shaken, power? }     what the clash did, one a beat
-Topics   Began { fight, kind }          Over player { fight, kind, won, first, foe = { key, line, stuff, coat, size }, beats }      first = her first win
-                                        over this one today (Wild:Meet, asked here, once): only then it pays and trusts
-G  fights = { f1 = { id, kind, x, z, beat, at, ends, over = false | "won" | "lost" | "left", foe = { key, line, stuff, coat, name, body, turn, max, stars, need },
-              sides = { u1 = { user, key, line, stuff, coat, body, stars, charge, may, can, answered, act, team } } } }
-              at = when it changes, ends = the clash, foe.turn = the beat its body is for; may, can (with the power) = sets of bodies as bits
-P  habit = { 68 numbers 0..99 }: what she chooses after what; row 0 = first beat, else (mine, its) of the last beat; four sizes a row. A row over 64 is halved
-Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival"|"champion"|"friend", team?, brain?, habit?, name? }) -> id | nil, why
+         Answer { fight, beat, size, off -999..999 ms } 6        -> { size }: only a body you may have; the last word before the close counts
+         Power { fight, beat } 2        once more: taken back    Swap { fight, id } 2   the one who stands there: taken back
+         Join { fight } 1               Flee { fight } 1         Duel { user, cup 3 | 8 } 1     Accept { user } 1
+Events   Beat { fight, beat, at, foe, sides = { u1 = { body, won 1 | -1, tie, spared, power?, gain, got, stars, id, monster, shows?, slid?, sprung? } }, lost, shaken,
+              lights, rests, power | false, shows?, slid?, sprung?, over = false | "us" | "foe" | "both", foeStars, foeIndex }
+              shows = its stuff did what it does, slid = its power slid off foil, sprung = its echo hit
+         Sees { fight, beat, kitten | body }        cloud, float, paint: only to her who may know it
+Topics   Began { fight, kind }          Over player { fight, kind, won, draw, first, foe = { key, line, stuff, coat, size }, beats, lights }      first = her first win
+                                        over this one today (Wild:Meet, asked here, once): only then it pays and trusts; draw = both laughed: nobody has lost
+G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient, hidden, over = false | "won" | "lost" | "draw" | "left",
+              foe = { key, line, stuff, coat, name, body, turn, max, stars, need, act, team, cup, user, glows, use },
+              sides = { u1 = { user, key, line, stuff, coat, body, stars, charge, may, can, stay, answered, act, team } } } }
+              at = when it changes, ends = the clash, foe.turn = the beat its body is for; may, can (with the power) = sets of bodies as bits; stay = its body if she
+              says nothing; patient = the beat waits up to 1 s for her tap (her first ten fights); glows = its power comes with the next beat, use = with this one
+   asks = { u<user> = { user, cup, till } }: who has been asked for a duel
+P  fights = n, habit = { 68 numbers }: what she chooses after what; row 0 = first beat, else (mine, its) of the last beat; four sizes a row. A row over 64 is halved
+Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival"|"champion"|"friend", team?, brain?, hops?, habit?, name?, cup? }) -> id | nil, why
+              team = { { line, stuff?, coat?, brain? } }, each with a brain of its own; hops = true: one with two stars hops out; brain = "champion" plays the
+              solver's mix. "champion" and people are hidden, 2.4 s a beat. Without a brain it plays the habit of its stuff (`Brains.of`)
+         Duel(player, other, cup) -> id | nil, why
          Of(player) -> fight | nil      Stop(id, why)      Habit(player) -> { 68 numbers }: with `habit` in Start somebody fights as she does
-Shared   Rules.clash(a, b) -> 1 | 0 | -1      Rules.step(fight, answers) -> hits       Rules.brain(name, view, rng) -> body
+Client   Fight() -> row | nil     Show()     Ask(user, cup)     Leave()          Cues Began(row) Changed Ended(won | nil)       puts `ring_*` prompts at who can be asked
+Shared   Rules.clash(a, b) -> 1 | 0 | -1      Rules.step(fight, answers) -> result       Brains.pick(name, view, rng) -> body
 ```
-A hidden choice (people, brains) is **never** in G before the beat closes. Two hits on a wild one = `Big:Shake`: its lights are yours. 0 with two stars: over, won.
-Cheat: late or forged answer. Closing time by server clock + 0.15 s; `off` decides ties only and is clamped to what the server saw. Budget 1 MB, 300 instances.
+A hidden choice (people, champions) is **never** in G before the beat closes. Stars full on a wild one = `Big:Shake`: its lights are yours. On its last body: over, won.
+Cheat: late or forged answer. Closing time 0.2 s before the clash by server clock + 0.15 s; `off` decides ties only and is clamped to what the server saw. Budget 1 MB, 300 instances.
 
 ### hold: after the fight it sits in your hands
 Depends on big, wild, friends, mount, bag. Hears `Ring.Over`. Must not give a friend itself: it calls `Friends`.
 ```
-Actions  Done { share 0..100 } 1        the touch game is over    Give { back = boolean } 1       Treat { food } 1
+Actions  Done { share 0..100 } 1        the touch game is over    Give { back = boolean } 1       Treat { food, id? } 1
 Topics   Held { line, key, right }      Given { key, lights }
-S  now = false | { key, line, stuff, coat, size, game, at, lights, done }
+S  now = false | { key, line, stuff, coat, size, game, at, lights, done, hearts, need, first, fed, seed }
+Client   Now() -> row | nil      Cues Taken(row) Over(joined)        waits until the fight has been seen to its end
 Server   Offer(player, { key, line, stuff, coat, size, way, hearts? }) -> boolean        hearts: full trust for the other 29 ways
 ```
 Eight games (`rub scratch rock lift still tickle hum look`), each family has one. Cheat: `Done` without playing: not before 2 s; gain one heart that playing gives as
@@ -480,7 +491,7 @@ Client   Put(id, build) -> function that takes it away      into its place on ct
 ```
 Budget 0.5 MB, 250 gui objects.
 
-**Memory.** The nineteen take 26 MB of the client's Luau heap (budget 40, `budgets.json`) and 26,700 instances (budget 40,000). `bodies things settings` take 3,
+**Memory.** (17:20Z: `night`, `walk`, `village`, the wardrobe and every cup are *not* loaded with the game: the client requires them on first use and drops them when one leaves; so they never stand in one heap together.) The nineteen take 26 MB of the client's Luau heap (budget 40, `budgets.json`) and 26,700 instances (budget 40,000). `bodies things settings` take 3,
 the hero 8 while playing: 37. The rest of the wardrobe (12 more) may load only while the studio is open.
 
 **What is there today.** `big`, `land`, `bag` work and have specs. The others are stubs: every API function exists and answers with nothing, every message is declared
@@ -589,5 +600,6 @@ Startup order follows from the dependencies: big, bag | land, friends | mount | 
 ## 7. The contract most likely to be wrong
 
 **`Mount:Take`**: six systems want the player, and one that forgets `Give` leaves her stuck. Test it cheaply now: join, start a fight, leave in the middle, rejoin, be thrown by the
-seesaw; `Busy` must be nil after each. Second: the loan ledger of `big` when fight, thing and friend overlap: a thousand random calls, the sum of all lights must stay the same.
+seesaw; `Busy` must be nil after each. Second: the loan ledger of `big` when fight, thing and friend overlap: a thousand random calls, for every source by itself: lights in it + lights lent from it = what it cost (17:20Z; the sum of a whole server changes, that is right). A thing grows again only when its light is home.
 Third: ground height: server numbers, client terrain and far shell must come from the same function, or wild monsters sink.
+- 17:20Z, after the critics (`NUMBERS.md` 14): `Home:Lights(player)` = **families** living there + 2 a step (home). `Story:Needed(player, land)` must exist and `hills` reads it in place of its own `CHORD` (start, hills). Light of a great moment: `Big:Grant(player, reason)` (it exists) with reason = the land id (as now), `step_3|5|7`, `families_9|18|27`, `champions_9|18|27` in `content/Big` GRANTS; each once, the pool stops at 12; `Big:Over(player) -> lights` = what is granted beyond 12, and `Home:Lights` adds it (body writes both; callers hills, home, wild, ring). After the last pull of a Hill: `Big:Play(player, 8, "hill")` for 90 s for everybody who helped, no loan (hills). The ring's first fight: foe starts with one star, brain `first` stays { house, kitten, horse, kitten }, its beats wait for the tap (ring). `Dreams` has 20 places (dreams).

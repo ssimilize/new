@@ -25,7 +25,7 @@ What pushes back, so that it never plays itself: light is short for ever (about 
 
 ## 3. One purse, and who may drink from it
 
-One rule for all four designs, and it lives in `big` alone. **Lights of the home** = friends who live there + 2 a step. They go into things (0, 1, 3, 8), workers (the same), the giant (1 looks, 3 stands up, 8 walks) and the defence on Suction Night. Never two purses, never a second price.
+One rule for all four designs, and it lives in `big` alone. **Lights of the home** = families that live there (the first of each family is a light, 36 at most) + 2 a step. They go into things (0, 1, 3, 8), workers (the same), the giant (1 looks, 3 stands up, 8 walks) and the defence on Suction Night. Never two purses, never a second price.
 
 - **From a hand into a thing of the home:** the owner's hand and an invited friend's, for 90 seconds; then the home must hold it itself, or it sinks back. That is how a roof is raised.
 - **A wish opens the hand of everybody:** when somebody at the gate wishes for *that* thing in *that* size, any passer-by may give the missing light, up to the wished size, for 90 seconds. The only exception to "nobody touches what is yours without being asked"; it can do nothing but make a wish come true.

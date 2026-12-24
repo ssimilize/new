@@ -99,9 +99,9 @@
   "minute_one": [
     {
       "t": 0,
-      "player": "Sees the land from the head of a panther as tall as a hill and drags a thumb.",
-      "game": "She gallops at 44 studs a second and leans towards the lake; from second 3 on she goes where the thumb points. Homes left and right like toys.",
-      "learns": "I steer a mountain."
+      "player": "Sits on the head of a panther as tall as a hill. A finger of light slides over the left half of the screen (four keys on a keyboard, the stick on a pad); she does the same.",
+      "game": "Big Mama trots to the lake by herself at half speed. With a thumb down she gallops at 44 studs a second wherever it points. The four silhouettes stand at the edge from the first second, all four lit, and they work: tap one and she pops into it under the player, tap the last and she is a hill again.",
+      "learns": "I steer a mountain, and I can change her."
     },
     {
       "t": 8,
@@ -112,61 +112,61 @@
     {
       "t": 14,
       "player": "Rides through the lake.",
-      "game": "A splash as high as houses, a duck on her nose; on the grass beyond stands a small man on a large vacuum cleaner.",
+      "game": "A splash as high as houses, a duck on her nose. On the grass beyond stands a small man on a large vacuum cleaner. He begins when she is near; whoever plays elsewhere is found by him after 40 seconds.",
       "learns": "Water, houses, animals: all of it answers."
     },
     {
       "t": 24,
-      "player": "Can lean back against the pull.",
-      "game": "Baron Most: far behind, the mill goes pop, pop, pop, small. Then the nozzle turns to her and her fur is pulled forward.",
-      "learns": "Size can be taken out of things."
+      "player": "Pulls the thumb away from the nozzle.",
+      "game": "Baron Most sucks at her fur. While the player pulls, she digs in her paws and every body holds a second longer; let go, and she slides. House. Horse. Kitten. With every pop one silhouette goes out and lights whirl through the air.",
+      "learns": "Size is light, and it can be pulled out of things."
     },
     {
-      "t": 31,
-      "player": "Holds her: she falls into the hands by herself.",
-      "game": "House. Horse. Kitten. Each pop stamps a print. She sneezes, one light circles the player. He flies off over the bridge, his bag drips gold.",
-      "learns": "She carried me. Now I carry her."
+      "t": 33,
+      "player": "Taps one of the lights that whirl past.",
+      "game": "The one she taps jumps into her hand: it is hers, the first thing in this game. (Nobody taps: one lands on her shoulder by itself after three seconds.) The kitten falls into her arms and sneezes. He flies off over the bridge, his bag drips gold.",
+      "learns": "This one I saved. She carried me, now I carry her."
     },
     {
-      "t": 45,
+      "t": 40,
       "player": "Taps the one silhouette that glows.",
-      "game": "Pop: a horse, and the player sits on her. Drops of gold lead down a road with a bale to jump.",
+      "game": "Pop: a horse, and the player sits on her. Two rows of drops: a short one over a bale (she jumps by herself; whoever taps while she rises jumps through the ring of drops above it), a long one through a puddle.",
       "learns": "One light is a horse, and I decide."
     },
     {
-      "t": 65,
-      "player": "Reaches the bridge and taps the small silhouette.",
-      "game": "A budling that swallowed three drops sits there as a house, stuck and hiccuping. The kitten runs under it and tickles. One star.",
-      "learns": "Small beats big."
+      "t": 60,
+      "player": "Reaches the bridge and taps the kitten, the only one that is lit.",
+      "game": "A budling that swallowed three drops is stuck between the rails, as large as a house. It has bumped its head: one star circles already. The kitten runs under it and tickles. It laughs so hard that it pops: a horse, and two lights fly to the player. For the first time a house glows on the ladder.",
+      "learns": "Small beats big, and its size flies to me."
     },
     {
-      "t": 72,
-      "player": "It has become a kitten: taps the horse.",
-      "game": "The horse catches it between its hooves. Two stars.",
-      "learns": "It changes, so I change."
+      "t": 66,
+      "player": "Two are lit, horse and house. Chooses.",
+      "game": "The budling hops up as a kitten. The horse catches it between its hooves. The house, new and tempting, is the joke: it runs under her feet and tickles her, she falls over laughing, nothing is lost, and the music goes on.",
+      "learns": "The biggest is not always right. I look first."
     },
     {
-      "t": 78,
-      "player": "It is a house again: taps the kitten.",
-      "game": "Tickle. Three stars.",
-      "learns": "I read it before I tap."
+      "t": 71,
+      "player": "It is a horse now. Kitten or house?",
+      "game": "As a house: it bounces off her belly. Second star, pop: its last light flies over.",
+      "learns": "And now big was right."
     },
     {
-      "t": 84,
-      "player": "It is a kitten again: taps the horse.",
-      "game": "Four stars. It falls over laughing and the bridge bounces.",
+      "t": 77,
+      "player": "A kitten as small as a teacup. Taps the horse.",
+      "game": "Caught. It falls over laughing and the bridge bounces.",
       "learns": "I won and nobody is hurt."
     },
     {
-      "t": 95,
-      "player": "It sits in the hands, belly up: rubs it and slides a light back.",
-      "game": "It keeps one light and pushes the other two over: the first new friend, three lights. The third silhouette lights up: a house.",
-      "learns": "Give back, and more comes."
+      "t": 85,
+      "player": "It lies in her hands, belly up: rubs it.",
+      "game": "It hiccups, and one light hops back into it by itself; the two others stay with her: the first new friend, three lights.",
+      "learns": "It took what it needs, and it comes with me."
     },
     {
-      "t": 130,
-      "player": "Slides a thumb over four mushrooms with golden rims.",
-      "game": "They grow, shrink and throw the player into the air, each with its own note.",
+      "t": 110,
+      "player": "A lamb calls from the other side of the brook. Slides a thumb up on a mushroom with a golden rim.",
+      "game": "Four mushrooms in four sizes stand on the bank. They grow, shrink and throw her into the air, each with its own note; from the third jump one sees the lamb.",
       "learns": "Everything with a golden rim does what my kitten does."
     }
   ]
