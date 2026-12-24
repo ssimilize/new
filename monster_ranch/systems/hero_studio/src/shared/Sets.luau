@@ -58,6 +58,16 @@ local Sets = {
 			"stars",
 			"A picture somebody went to lunch from"
 		),
+		set("taketwo", "Take Two", "film", 0x1B1B21, "stars", "The star of a very old film walked out of it"),
+		set(
+			"tumbledry",
+			"Tumble Dry Low",
+			"fluff",
+			0xFF8A66,
+			"sparks",
+			"Straight out of the dryer, with every lost sock"
+		),
+		set("fallsup", "Falls Up", "moon", 0x1D1A4C, "stars", "Half day, half night, and her crumbs fall up"),
 		-- The others.
 		set(
 			"stormstar",

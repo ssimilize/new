@@ -19,6 +19,7 @@
 	"friend"  a family (line)                                  its first friend teaches a face
 	"wonder"  the wonder of a land, once a week                seen: the next of its two
 	"sky"     a weather she made herself (design/wild/CLOUDS.md) "sky/<coat>": the first time; "sky/thanks10": so many thanks for it
+	"camp"    the people at the fires (systems/folk Camps)     her first win there: the scarf that grows
 	"shop"    the shops of the folk                            STARS each, one a week; six at a time, tomorrow it begins elsewhere in the list
 
 	A new set is a word in TAILORS, DREAMS or at the shop; a new piece without a set is a word in one of the other tables. The spec names what
@@ -63,9 +64,9 @@ local TAILORS: { { any } } = {
 	{ "plush", "readyornot", "stitches" },
 	{ "foil", "dontletgo", "pilotzero" },
 	{ "painted", "nearlydone", "lanternmoth" },
-	{ "film", "shadowking" },
-	{ "fluff", "sixwings" },
-	{ "moon", "firstcheese", "moonwitch" },
+	{ "film", "taketwo", "shadowking" },
+	{ "fluff", "tumbledry", "sixwings" },
+	{ "moon", "fallsup", "firstcheese", "moonwitch" },
 }
 
 local DREAMS: { { string } } = {
@@ -103,17 +104,21 @@ local HILLS: { [string]: { string } } = {
 
 --[[
 	The patch of a land, piece by piece (content/Hearts); most pieces of it give no clothes.
-	champion1..3   what one sees on them: a hat, glasses, a thing in the hand
+	champion1..3   what one sees on them: a hat, a scarf, a thing in the hand. In Toon, Jelly and Plush the very one they wear
 	hole1..6       finds: things for the hand, companions, the hat of the hat thief
 	game, shape    the land's own game teaches a dance, the picture of the whole land a pose
 	baron, wrong1  a way to stand, walk or fly
+	turned1..3     silver: the same champion under the turned rule of a week has something else for her
 	silver         kin12, kin24: thread, which is fabric        ride: its own Hill called and ridden, its greatest back
 ]]
 local SEWN: { [string]: { [string]: string } } = {
 	toon = {
-		champion1 = "hat/berryberet",
-		champion2 = "hand/flag",
-		champion3 = "hand/carrot",
+		champion1 = "hat/onepeg",
+		champion2 = "hat/ontheminute",
+		champion3 = "hat/neverfell",
+		turned1 = "hat/berryberet",
+		turned2 = "hand/flag",
+		turned3 = "hand/carrot",
 		hole1 = "hand/duck",
 		hole2 = "friend/crane",
 		hole5 = "hat/sharkhood",
@@ -125,9 +130,12 @@ local SEWN: { [string]: { [string]: string } } = {
 		ride = "wings/thousandwishes",
 	},
 	jelly = {
-		champion1 = "glasses/heartshades",
-		champion2 = "hand/icecream",
-		champion3 = "hand/yoyo",
+		champion1 = "hat/deephere",
+		champion2 = "cape/slowrunner",
+		champion3 = "hand/oneintheair",
+		turned1 = "glasses/heartshades",
+		turned2 = "hand/icecream",
+		turned3 = "hand/yoyo",
 		hole1 = "friend/jelly",
 		hole3 = "hand/stormjar",
 		hole5 = "friend/teawhale",
@@ -153,9 +161,12 @@ local SEWN: { [string]: { [string]: string } } = {
 		ride = "tail/wolftail",
 	},
 	plush = {
-		champion1 = "hand/toothbrush",
-		champion2 = "glasses/moonwire",
-		champion3 = "hand/umbrella",
+		champion1 = "neck/comehereyou",
+		champion2 = "hat/othersock",
+		champion3 = "hand/notafraid",
+		turned1 = "hand/toothbrush",
+		turned2 = "glasses/moonwire",
+		turned3 = "hand/umbrella",
 		hole1 = "friend/mallow",
 		hole3 = "hand/surprise",
 		hole5 = "friend/gulpling",
@@ -402,6 +413,8 @@ end
 for _, row in THANKS do
 	source({ id = "sky/thanks" .. row[1], kind = "sky", n = row[1], pieces = { row[2] } })
 end
+-- The people at the fires knit it for her; it grows by a hand for each fire in a row (HeroWear Build/OneMore).
+source({ id = "camp", kind = "camp", pieces = { "neck/onemore" } })
 source({
 	id = "shop",
 	kind = "shop",

@@ -129,6 +129,12 @@ return function(ctx: any, Server: any): any
 			end
 		end)
 	end
+	-- Every time as well: whoever won at a fire before has it with the next one.
+	if ctx:HasSystem("Folk") then
+		on("Folk.Camp", function(player)
+			Wild.earn(player, "camp")
+		end)
+	end
 	on("Dreams.Began", function(player, what)
 		dreams[player] = what.place
 	end)

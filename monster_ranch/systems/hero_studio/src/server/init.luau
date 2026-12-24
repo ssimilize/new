@@ -33,6 +33,7 @@ local Server = {
 		"Hills",
 		"Dreams",
 		"Clouds",
+		"Folk",
 		-- the old game
 		"Decor",
 		"Worlds",

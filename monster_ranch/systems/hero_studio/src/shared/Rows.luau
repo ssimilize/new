@@ -19,7 +19,7 @@
 	sound      what one hears when she uses it (slot hand)
 	first      its file says first = true: it leads its slot, and a new hero wears it
 	way.kind   "start"     everybody has it                    "set"    comes when the rest of its set is found
-	           in the open world: "tailor" "dream" "hill" "sewn" "friend" "wonder" "shop", with from = id of its source and n = what
+	           in the open world: "tailor" "dream" "hill" "sewn" "friend" "wonder" "sky" "camp" "shop", with from = id of its source and n = what
 	           it costs there
 	           in the old game:
 	           "parcel"    in a parcel over the world `world`, in the order of the set

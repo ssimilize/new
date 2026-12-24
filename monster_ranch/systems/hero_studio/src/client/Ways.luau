@@ -28,12 +28,13 @@ local ICONS = {
 	friend = "friends",
 	wonder = "aurora",
 	sky = "aurora",
+	camp = "flame",
 	shop = "star",
 }
 -- What of a land's patch it hangs on (content/Hearts), by the first letters of the piece.
 local SEWN = {
 	{ "champion", "trophy", "A champion wears it" },
-	{ "turned", "trophy", "A champion wears it" },
+	{ "turned", "trophy", "Beat a champion again" },
 	{ "hole", "magnet", "In a mouse hole" },
 	{ "run", "magnet", "In a mouse hole" },
 	{ "game", "ring", "The game of this land" },
@@ -89,6 +90,8 @@ function Ways.how(row: any, today: boolean?): any
 		return with("Make friends with %s", Lines.ById[from.line].name)
 	elseif way.kind == "hill" then
 		return with("Help a Hill: %s", land.name)
+	elseif way.kind == "camp" then
+		return "Win at a camp fire"
 	elseif way.kind == "sky" then
 		return if from.n then { "%s thanks for your weather", tostring(from.n) } else "Wring out a cloud"
 	elseif way.kind == "dream" then
