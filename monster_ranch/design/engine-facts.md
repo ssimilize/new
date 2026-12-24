@@ -59,6 +59,11 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 | A pet of any size | One mesh from 2 to 150 studs, whatever her form [H `CrittersWild`]. |
 | What a pet weighs | Full form about 7 MB (up to 2 of mesh, 5.6 of picture), light about 2 MB, computed. 30 pets of ten lines (8 full, 22 light): 107 MB in all [M `labs/openland`]. |
 | Bodies at once | 4 / 8 / 12 full and 14 / 22 / 26 light by quality, together at most 50 / 110 / 160 MB: `core/client/Critters/README.md`, "What is loaded when". |
+| Joining | 5.3 and 6.8 s from the start of the program to moving; the cover opens then. Goal 10 s [M `labs/play` idle, roam; one player, server on the same PC, so without the road through the net]. |
+| What a player is sent | Walking about 0.3 KB/s for himself, 0.5 KB/s in a full server of 20 (Wild.Herd 292 bytes/s, Big 83, Mount 40). The bodies of the pets come once: 2.2 MB in the first 20 s, 4 MB in a minute of roaming (`Bodies.Get`) [M roam; H `scripts/crowd`]. |
+| Work of the server | One player: 5 ms a second in Studio, the longest step 97 ms (Big, once). Twenty, headless and without native code: 20 ms a second, of it Wild 12, Tasks 5, Mount 1.2; longest step 55 ms [M, H]. |
+| Work of our scripts on the client | About 5 ms a frame with ten pets near on a PC that was busy with other things: Critters.Pose 1.1 to 1.9, Story 1.1, Land.Stream 0.8 to 1.1, Hero.Walk 0.8, Tasks.Shelf 0.5 to 0.7, Hud.Loom 0.4 to 0.6. Budget 4 ms on a phone: open [M]. |
+| Lua memory | 817 to 856 MB for server, client and edit together. Budget 40 + 300: far over, see `lune run scripts/heap` [M]. |
 | Streaming | Min 64, target 1,024 studs, one value for all devices, no script can set it (`scripts/lib/layout`). No paused frame in flights of 23 s [M `labs/openland`]. |
 
 ### Painted skies
