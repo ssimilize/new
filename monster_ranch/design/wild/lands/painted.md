@@ -12,19 +12,19 @@ Over the seam from Toon the ink stops and everything is a pencil drawing on crea
 
 A child draws: **a painter's palette. One hole in the middle with a brush in it, four fat tubes in the corners, four rivers of colour running to the hole, and four seasons between the rivers:** spring in the west (towards Toon), summer south, autumn east, winter north.
 
-Ground words as in `jelly.md`, section 2 (w = full width, e = how far it blends outside). One more: `ramp x,z,y x,z,y w e` = a band that climbs from the first height to the second.
+Ground words as in `jelly.md`, section 2 (w of a band = half its width, e = how far it blends outside). One more: `ramp x,z,y x,z,y w e` = a band that climbs from the first height to the second.
 ```ground
 base 14
 mound -330 300 260 14; mound 430 -40 300 26; mound 300 480 160 8; mound 540 280 150 16
-table 10 -440 170 78 18; ramp -140,-470,78 -430,-470,34 52 14                         # Winter Shelf, Long Stroke
+table 10 -440 170 78 18; ramp -140,-470,78 -430,-470,34 26 14                         # Winter Shelf, Long Stroke
 table -320 90 110 24 16; table -320 90 78 36 10; table -320 90 48 48 10               # Blossom Steps
 table -430 -150 80 30 22; table -430 -150 58 6 40                                     # Smear Bowl
 table -450 270 112 20 40; table 470 -150 112 30 40                                    # under two of the Hills
 table 350 -500 80 40 20; table 420 80 84 30 30; table 60 345 95 12 30; table -230 480 60 16 20; table 300 450 78 18 20
-ridge -520,-520 -330,-300 -190,-210 -70,-90 26 -5 12; ridge -520,520 -330,380 -210,230 -70,130 26 -5 12
-ridge 540,520 400,380 280,230 150,130 26 -5 12; ridge 580,-490 420,-360 290,-200 150,-90 26 -5 12
+ridge -520,-520 -330,-300 -190,-210 -70,-90 13 -5 12; ridge -520,520 -330,380 -210,230 -70,130 13 -5 12
+ridge 540,520 400,380 280,230 150,130 13 -5 12; ridge 580,-490 420,-360 290,-200 150,-90 13 -5 12
 table 40 20 118 -24 34; table 40 20 54 6 10; square -530 -315 88 20 14; square 110 540 88 20 24      # Thumb Lake, the glass, two beds
-ridge -650,-650 650,-650 44 20 50; ridge -650,650 650,650 44 20 50; ridge -650,-650 -650,650 44 20 50; ridge 650,-650 650,650 44 20 50
+ridge -650,-650 650,-650 22 20 50; ridge -650,650 650,650 22 20 50; ridge -650,-650 -650,650 22 20 50; ridge 650,-650 650,650 22 20 50
 ```
 The hole is **Thumb Lake** (24 deep, four colours that swirl and never mix; a hill wades through it, eyes above water). North, the **Winter Shelf** is a cliff of 60 studs, white on top, icicles of paint below. East there is no neighbour: the last 20 studs are bare linen that hangs down like a tablecloth into white; who jumps is pencilled back onto the edge.
 Rivers are 26 wide: a house lies across as a bridge, a horse with a run-up on its own trail jumps it. The ring crosses them on four fixed bridges; where the Year Road meets them there is only a ramp and a friendly shore.
@@ -95,7 +95,7 @@ House: carries the nests on his head and storms *carefully*, stops before every 
 
 ## 6. What Baron Most did: the brush as thin as a match
 
-He has sucked the Big out of the fox's brush. Autumn is still a pencil drawing, and she has been dabbing at the lion for weeks: one hair is orange. **Kind: the right width of a line.** Nothing here has to be made small.
+He has sucked the Big out of the fox's brush. Autumn is still a pencil drawing, and she has been dabbing at the lion for weeks: one hair is orange. **Kind: the right width of a line.** Nothing here has to be made small. (Lion, brush and orange pan are story things: each player has them for himself; friends see and help.)
 1. *Look:* the lion is `lion_sketch`; the fox (190 high) holds a brush as big as a kitten, dips, dabs, sighs, holds it out to you.
 2. *Orange pan* at (330, 150), 40 wide: walk in, you are paint. A small lion on her easel shows three widths: thick mane, middle body, two dots.
 3. **Mane:** ride the ring around the head as a **house** (line 26 wide). A horse's line leaves gaps, a hill's runs over and she wipes it off with her paw, laughing. Counted on cells of 8 studs, 80 % is enough.
@@ -116,7 +116,7 @@ Riddle: *everything here takes colour, except this one.* Ride as a horse in wet 
 | Who, where | Three monsters | Big | The habit |
 |---|---|---|---|
 | **Bristle**, the hedgehog, at the picnic table (-230, 455) | mossbun paint, mochibun plush, scarabit clay | 3 | climbs stairs: kitten, horse, house, horse, kitten. Answer horse, house, kitten, house |
-| **Umber Cub**, the bear cub `cub`, at the lion's paw (360, 40) | aurowl paint, inklet ink, dawnling moon | 3 | sulks: the body that lost him a star he leaves out for the next three beats. So he can do less and less: count what is left |
+| **Umber Cub**, the bear cub `cub`, at the lion's paw (360, 40) | aurowl paint, inklet ink, dawnling moon | 3 | sulks: the body that cost him a star he does not touch again until he loses the next one. Two bodies are left, and he must change: now you know what comes |
 | **The Lady in the Frame**, `lady`, at (335, -500) | silklet paint, floelet fluff, eclipsette film | 8 | smiles when she goes small next; and after every star she loses she hides as a kitten: have a horse ready |
 
 ## 9. Weather, hours, the rare thing, ways
@@ -124,15 +124,15 @@ Riddle: *everything here takes colour, except this one.* Ride as a horse in wet 
 - `clear` 60 %; `rainbow` 20 %: paint rain, all dry lines shine again, pencil things take a colour nobody chose; `golden` 12 %: 17 to 19, shadows are drawn in one long stroke; `prism` 8 %: last light, every crystal draws a line to the next, prismites come out.
 - Day: noises of brushes. Dusk at 19: fireflies (`firefly`) join to `cat_line`, a cat's face over the lake that winks at one player. Night: everything you painted glows faintly, everything else is white chalk on blue.
 - **Once a week, Varnishing Day** (hour from the week's seed, the fox hangs her beret on the Brush ten minutes before): she rubs the whole land out. Fifteen minutes everything is pencil; twenty players ride it full again; whose line touched the most things gets the beret (`hat_beret`). The picture hangs in Toon for a week.
-- **Way 28, the stranger in your photo:** take one in front of the Two Portraits; in the picture a silklet sits in an empty frame. Strike the same pose there again between 18 and 23.
-- **Way 17, on your back:** after paint rain some riders carry a dab with eyes that only others see. Let a friend wash you in the bath: it is a prismite.
-- **Way 27, footprint pond:** on the Snow Field a hill's print fills with paint overnight; tomorrow a mossbun with a coat of that colour drinks there.
+- Ways as in `WAYS.md`. **Way 23, the herd you led** (mossbun): a herd stands at the yellow river (-265, 300), and paint sticks to toes. Lead it over from spring to summer, one size bigger than the largest of them; on the other side one turns round.
+- **Way 8, the missing note** (prismite): the crystals at the foot of the shelf (40, -235) hum a chord of three with a hole in it. Set your three in front of them, slide them through the octaves; when it is right, the wall sounds, and one piece of the wall comes out to sing along.
+- **Way 29, the yawn that arrives** (aurowl, the legend): from 0 to 3 a yawn drifts from the snow owl along lion, bear, rabbit; on the tip of the Brush somebody has wide-open eyes. The last gap, over the lake, wants a hill.
 
 ## 10. Rows for the program
 
 `door name x z size` = a passage that wants this size; `task name kind x z`. Herds: 64 monsters (15 kittens, 39 horses, 8 houses, 2 old ones); outside its hours a herd sleeps in the same ring, half as many are drawn.
 ```spots
-gate toon -640 0; gate moon 240 -640; gate film 0 640; seesaw toon -605 -45; seesaw moon 185 -600; seesaw film -60 600
+gate toon -640 0; gate moon 240 -640; gate film 0 640; seesaw toon -600 28; seesaw moon 268 -600; seesaw film -28 600
 place linen_gate -560 0 50; place smear_bowl -430 -150 80; place blossom_steps -320 90 110; place sunflower_hall 60 345 95; place the_plates -230 480 60; place tube_town 300 450 78
 place the_lion 420 80 84; place wet_edge 575 70 45; place two_portraits 350 -500 80; place winter_shelf -90 -400 60; place long_stroke -285 -470 30; place the_brush 40 20 52
 hill umber 470 -150 110; hill gouache -450 270 110; hill facet 80 -460 105; bed spring -530 -315; bed summer 110 540; bath paint -500 -75 16; bath paint 330 150 20; bath paint 245 -60 14; print plate -230 480 2

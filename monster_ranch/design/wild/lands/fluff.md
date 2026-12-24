@@ -11,21 +11,21 @@ Over the seam from Toon the ground becomes so soft that your steps stop making a
 
 ## 2. The map
 
-Ground words as in `jelly.md`, section 2 (w = full width, e = how far it blends outside); `ramp x,z,y x,z,y w e` = a band that climbs from the first height to the second.
+Ground words as in `jelly.md`, section 2 (w of a band = half its width, e = how far it blends outside); `ramp x,z,y x,z,y w e` = a band that climbs from the first height to the second.
 ```ground
 base 18
 mound 0 -330 420 6; mound -120 330 330 6
 table 0 -90 215 24 30                                                                  # where the cat lies
 table -300 -470 90 90 60; table 300 -470 90 90 60; table 0 -480 112 24 30              # two pillows, and Nana between them
-ramp -440,-220,20 -335,-405,90 28 12; ramp 440,-220,20 335,-405,90 28 12               # ways up to the pillows
-ridge -290,205 -100,195 130,205 24 44 32; ridge -290,285 -60,295 130,283 24 44 32      # the four folds of the blanket
-ridge -290,362 -140,352 130,365 24 44 32; ridge -290,440 0,446 130,436 24 44 32
+ramp -440,-220,20 -335,-405,90 14 12; ramp 440,-220,20 335,-405,90 14 12               # ways up to the pillows
+ridge -290,205 -100,195 130,205 12 44 32; ridge -290,285 -60,295 130,283 12 44 32      # the four folds of the blanket
+ridge -290,362 -140,352 130,365 12 44 32; ridge -290,440 0,446 130,436 12 44 32
 table -420 330 112 20 24                                                               # under the Bedwarmer
 table -490 -120 75 80 14                                                               # nightstand, a cliff
 table 420 190 130 -20 50                                                               # the lake of cloud
 table -540 170 60 20 20; table 440 445 70 22 30; table 540 -200 34 22 14
 square -535 -340 88 20 14; square 535 -340 88 20 14                                    # beds
-ridge -650,-650 650,-650 44 20 50; ridge -650,650 650,650 44 20 50; ridge -650,-650 -650,650 44 20 50; ridge 650,-650 650,650 44 20 50
+ridge -650,-650 650,-650 22 20 50; ridge -650,650 650,650 22 20 50; ridge -650,-650 -650,650 22 20 50; ridge 650,-650 650,650 22 20 50
 ```
 The cloud in the lake is thick as cream: kittens and horses paddle on it, a house sinks to the belly, a hill wades. North is no neighbour: the bed has a headboard **[new]**, brass bars 90 high with morning light between them, and behind them only sky; who squeezes through slides softly back down a pillow.
 
@@ -94,11 +94,11 @@ House: makes the beds: shakes out the land, a wave of fluff runs over it; sit do
 
 **B. Old Bedwarmer** (cindlet, *Blazefang*). Always has cold feet and blames others. (-420, 330): asleep a bulge under the blanket, red light through the wool, smoke from one buttonhole. He does not itch, he is **cold**: lie down on the spot and stay. Toes (0, 85), back (-30, -20), nose (75, 20), tail (-70, 50); twenty: 6 kittens, 4 houses, 5 horses, 1 hill; alone: kitten, house, horse, -. House: stamps about to get warm, holes with steam: stand in one and you are lifted onto his back. Horse: runs in circles around the camp fire. Kitten: sits in the cocoa up to the chin. **Hollow:** a stove as big as a hall; bread that wants a house to knead it; his cub.
 
-**C. Long Lull** (floelet, *Frost Leviathan*). Hums the lullaby of the land and always falls asleep herself before the end. (420, 190), in the lake: asleep three humps with snow and a lighthouse of ice. One hump at a time is above the cloud: (0, -70) kitten, (-50, 20) horse, (40, 60) house, the head (80, -20) hill; twenty: 6, 6, 3, 1; alone: the first three one after the other. **When she hums, stand still**; whoever moves nods off for four seconds, softly. House: swims round the lake, hums, stops, looks. Horse: through the air between the dandelions. Kitten: in the soap bubble of a sleeping `bat`. **Hollow:** under the lake, where lost songs lie in bottles; one opens your band's missing note; her cub.
+**C. Long Lull** (frostfly, *Aurorawing*). Hums the lullaby of the land and always falls asleep herself before the end. (420, 190), in the lake of cloud: asleep four wings of ice lie on it like floes, snowed over, with a skating bear on one and a lighthouse where her feelers cross. One wing at a time trembles: (-55, -45) kitten, (-55, 45) horse, (55, 45) house, (55, -45) hill; twenty: 6, 6, 3, 1; alone: the first three one after the other. **When she hums, stand still**; whoever moves nods off for four seconds, softly. House: flies low rounds over the shore, hums, stops, looks: be a statue. Horse: from dandelion to dandelion; she lands on the one that nobody shakes. Kitten: folded up among the ice flowers, the only one that melts. **Hollow:** under the ice, where lost songs lie in bottles; one opens your band's missing note; her cub.
 
 ## 6. What Baron Most did: the sheep like snowflakes
 
-He needed a soft bag to sleep on, so he took the Big out of the whole cloud flock. Twelve sheep are now as small as snowflakes, the wind blew them into the fur of the cat, and nobody can count sheep any more: rings under all llama eyes, the bear yawns and cannot. **Kind: a flock, and quiet.** Nobody may be woken.
+He needed a soft bag to sleep on, so he took the Big out of the whole cloud flock. Twelve sheep are now as small as snowflakes, the wind blew them into the fur of the cat, and nobody can count sheep any more: rings under all llama eyes, the bear yawns and cannot. **Kind: a flock, and quiet.** Nobody may be woken. (Story things, for each player alone: sheep, bag, Muchling.)
 1. *Look:* at the Counting Fence a cria stands with raised hoof; three picture sheep on the board, nine empty places, and nobody comes. She points at the cat.
 2. **Listen as a kitten in the fur** (fluff is best: bath at the fence): tiny bleats from four spots: ruff (120, -60), back (-110, -170), hip (-150, -40), tail (30, 60). Go while she breathes out, crouch while she breathes in; otherwise the skin twitches and you slide down, that is all.
 3. Three lambs fit on your back at a time. Carry them to the pen, at a walk. After six the cat smiles in her sleep.
@@ -128,14 +128,14 @@ Under it a hollow with five toes, warm like an egg. As a **kitten** you curl up 
 - `clear` 60 %; `frost` 22 %: feather snow, tracks of all monsters stay for an hour: read them; `aurora` 10 %: 22 to 3, ribbons that hum, floelets come ashore; `candy` 8 %: candy floss drifts by, eat your way through it.
 - Hours: 5 mist and frostflies, 9 the pillow fight begins, 13 nap: for one hour even the yetis sleep and every step is loud; 18 the blanket starts to glow; 21 the llamas put out the lamp on the nightstand.
 - **Once a week, the Great Sneeze** (hour from the week's seed; an hour before, the Mammoth's nose starts to run): his longest *ah* lasts two minutes, everybody holds on to something heavy. Then all the fluff of the land is in the air, and under it lies the bare mattress with everything ever lost here: hats, eggs, dream things. In fifteen minutes it has all come down again.
-- **Way 29, the yawn relay:** a frostfly that never sleeps sits on the lamp. Yawn at a cria; it yawns, the next yawns; keep the chain going across the land, one every six seconds, until it arrives up there.
-- **Way 7, hiccups:** a yetikit bounces past, hic. Follow it as a kitten, get in front... no, *behind* it, and be a house. It is cured, and will never leave your side.
-- **Way 13, the house that breathes:** everything here breathes together. One igloo in the camp breathes *out* when all breathe in. Knock softly.
+- Ways as in `WAYS.md`. **Way 26, the one with the short cuts** (cindlet): scratches a line in the wool before the four folds. It runs *under* the blanket as a kitten where you ride over it; five buttonholes, four sizes, to the Mammoth and back. You win by changing where it changes.
+- **Way 22, the lost baby** (floelet, the legend): a tiny one hugs the Ferry, then the Comb, then you, if you are a hill. Its mother hums in the lake at 22 to 1; between them lies the road, where it must always see somebody huge.
+- **Way 17, on your back** (frostfly): your shadow has four wings. Everybody sees it, only you do not. Look into the frozen cocoa on the nightstand, then pop from the biggest you can to kitten.
 
 ## 10. Rows for the program (herds: 65 monsters, 18 kittens, 37 horses, 8 houses, 2 old ones)
 
 ```spots
-gate toon 0 640; gate foil -640 0; gate moon 640 -120; seesaw toon -45 610; seesaw foil -605 55; seesaw moon 600 -75
+gate toon 0 640; gate foil -640 0; gate moon 640 -120; seesaw toon 28 600; seesaw foil -600 28; seesaw moon 600 -92
 place slipper_left -110 580 44; place slipper_right 110 580 44; place tiptoe_meadow 250 530 72; place four_folds -60 325 40; place cat_and_braid 0 -90 215; place counting_fence -310 90 45; place nightstand -490 -120 75
 place bolsters_pillow -300 -470 90; place bolstrids_pillow 300 -470 90; place the_comb 420 -105 66; place itchy_mammoth -540 170 60; place mobile_meadow 240 360 50; place dandelions 440 445 70; place cocoa_camp -260 555 54; place the_ferry 285 65 32; place the_pile 540 -200 30
 hill nana 0 -480 110; hill bedwarmer -420 330 110; hill lull 420 190 105; bed left_side -535 -340; bed right_side 535 -340; bath fluff 178 575 14; bath fluff -255 45 14; print pea 540 -200 1; champion dolly 250 500; champion sir_dangle 420 -70; champion bolster -300 -440

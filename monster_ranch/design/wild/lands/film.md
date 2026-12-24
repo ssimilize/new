@@ -11,19 +11,19 @@ Over the seam from Painted the last colour runs off the grass like water, a fram
 
 ## 2. The map
 
-Ground words as in `jelly.md`, section 2 (w = full width, e = how far it blends outside); `ramp x,z,y x,z,y w e` = a band that climbs from the first height to the second.
+Ground words as in `jelly.md`, section 2 (w of a band = half its width, e = how far it blends outside); `ramp x,z,y x,z,y w e` = a band that climbs from the first height to the second.
 ```ground
 base 18
 table 0 0 470 20 40                                                                    # the head
-ramp -320,-335,30 320,-335,30 40 14; ridge -200,-440 200,-440 176 44 14                # brim and crown of the hat
-ramp 0,-600,20 0,-528,44 28 8; ramp 40,-350,44 40,-268,20 28 8                         # stairs up from the seam, stairs down to the forehead
+ramp -320,-335,30 320,-335,30 20 14; ridge -200,-440 200,-440 88 44 14                # brim and crown of the hat
+ramp 0,-600,20 0,-528,44 14 8; ramp 40,-350,44 40,-268,20 14 8                         # stairs up from the seam, stairs down to the forehead
 table -180 -160 85 8 12; table 180 -160 85 8 12; table 0 -245 45 20 12                 # eyes, forehead
 table 0 10 60 46 30                                                                    # nose
-ridge -250,215 -170,290 -60,325 60,325 170,290 250,215 32 -6 12                        # the ink canal
-ring 0 0 500 24 20 14; table -575 0 45 20 20; table 575 0 45 20 20; table 0 565 62 20 20       # railway, ears, bow tie
+ridge -250,215 -170,290 -60,325 60,325 170,290 250,215 16 -6 12                        # the ink canal
+ring 0 0 500 12 20 14; table -575 0 45 20 20; table 575 0 45 20 20; table 0 565 62 20 20       # railway, ears, bow tie
 table -130 -575 12 6 4                                                                 # the Pie Hole
 square -530 -530 88 20 14; square 530 530 88 20 14                                     # beds
-ridge -650,-650 650,-650 44 20 50; ridge -650,650 650,650 44 20 50; ridge -650,-650 -650,650 44 20 50; ridge 650,-650 650,650 44 20 50
+ridge -650,-650 650,-650 22 20 50; ridge -650,650 650,650 22 20 50; ridge -650,-650 -650,650 22 20 50; ridge 650,-650 650,650 22 20 50
 ```
 Cobbles and paper; ways are `strip` laid end to end, black with holes along both sides. The four corners outside the railway are white paper meadows with pencil grass. East and south is no neighbour: a black frame with rounded corners stands there, and who walks into it comes in again at the nearest station, slightly surprised.
 
@@ -93,7 +93,7 @@ House: runs about with the sheet over her head and sees nothing: call from the e
 
 ## 6. What Baron Most did: the shadow as large as the sky
 
-The projector throws the city's film onto the clouds, and its light falls back on the streets. Now there is only a black hat and a black hose up there, half the city is dark, and folk stand about flat as cardboard. The shadow is gigantic. The thing that throws it is tiny. **Kind: light; not too big, but too near the lamp.**
+The projector throws the city's film onto the clouds, and its light falls back on the streets. Now there is only a black hat and a black hose up there, half the city is dark, and folk stand about flat as cardboard. The shadow is gigantic. The thing that throws it is tiny. **Kind: light; not too big, but too near the lamp.** (Story things, for each player alone: tin figure, sky picture, cardboard folk.)
 1. *Look:* the shadow waves. On the lens, y 80, sticks a tin figure of Baron Most **[new]**, as big as a kitten. No golden rim: it is already the smallest there is.
 2. The iris (`blade` x0.3, twelve) is shut and opens only while the reel turns: put a **horse** into its running wheel **[new]** and leave it there.
 3. A **kitten** goes in through the film gate. It is hot: after five seconds a hiss blows everybody out who is still there, before they can peel him off.
@@ -122,14 +122,14 @@ Riddle: *in a grey city one coin is warm gold.* Follow it with your eyes (from t
 - `clear` 55 %, with scratches and hairs in the sky; `thunder` 20 %: rain in straight white lines, umbrellas open to the beat, bolt lights whole streets; `shadow` 15 %: eclipse at 12, stars at noon, eclipsettes awake for longer; `golden` 10 %: one hour in sepia.
 - Night at 20: windows, search lights, jazz; the houses of the moustache dance the Charleston. At 4 the `cat` puts the lamps out one by one.
 - **Once a week, the Colour Reel** (hour from the week's seed; a hand pastes a rainbow strip over the palace ten minutes before): for twelve minutes everything has colour, far too much of it. What you photograph then stays coloured, and wild ones wear rare coats.
-- **Way 16, one player too many:** in a group photo or a dance on Moustache Street stands somebody in a copy of your clothes, half a beat late. Do a new move: whoever copies it wrongly is a boolet.
-- **Way 15, the hat thief:** a batterfly takes your hat at 18 and is off over the brows. Follow its feathers to the den in the crown of the palace (house to get up, kitten to get in): all your hats, and it.
-- **Way 9, the shadow without an owner:** between 17 and 19 one shadow on the canal wall has nobody. Stand so that the lamp puts yours over it, in the same size, and somebody is there.
+- Ways as in `WAYS.md`. **Way 28, the stranger in your photo** (boolet): on a picture from Moustache Street somebody leans on a lamp who was not there. Set the same bodies in the same places, shutter; developed in the bath one sees how near it was.
+- **Way 9, the shadow without an owner** (eclipsette, the legend): at 18 one shadow on the wall of the canal (-120, 300) has nobody. Step to its feet and pop until yours covers it, three times.
+- **Way 6, the stowaway** (batterfly): whoever lets a hill lie down in the Baker's flour and combs it as a kitten finds a small grey umbrella in the fur; the umbrella has ears.
 
 ## 10. Rows for the program
 
 ```spots
-gate painted 0 -640; gate jelly -640 0; seesaw painted -60 -600; seesaw jelly -600 75
+gate painted 0 -640; gate jelly -640 0; seesaw painted 28 -600; seesaw jelly -600 28
 place countdown_gate 0 -575 45; place picture_palace 0 -440 75; place applause_eye -180 -160 85; place clapper_eye 180 -160 85; place quarter_to_three 0 10 60; place moustache_street 0 112 30
 place brow_left -180 -285 30; place brow_right 180 -285 30; place teeth_bridge 0 325 40; place the_baker 345 235 62; place night_watch 190 410 55; place piano_corner 150 30 32
 place ear_left -575 0 45; place ear_right 575 0 45; place the_backlot 0 565 60; place pie_hole -130 -575 28

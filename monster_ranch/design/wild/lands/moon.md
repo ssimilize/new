@@ -12,20 +12,20 @@ A piece of moon fell into the quilt and nobody has sewn it in properly: you jump
 
 ## 2. The map
 
-Ground words as in `jelly.md`, section 2 (w = full width, e = how far it blends outside); `ramp x,z,y x,z,y w e` = a band that climbs from the first height to the second.
+Ground words as in `jelly.md`, section 2 (w of a band = half its width, e = how far it blends outside); `ramp x,z,y x,z,y w e` = a band that climbs from the first height to the second.
 ```ground
 base 18
 table -40 60 300 12 80                                                                 # the sea of dust in the arm
-ridge -220,-430 0,-480 240,-440 410,-300 480,-110 470,60 60 90 70                      # the crescent, 90 high
-ramp -420,-345,20 -220,-430,90 40 30; ramp 370,270,20 470,60,90 40 30                  # up over the horns
-table 545 170 70 24 24; table 540 -510 84 14 30; ramp 510,-430,16 410,-300,90 30 24    # old moons, dark side and the slide down to it
+ridge -220,-430 0,-480 240,-440 410,-300 480,-110 470,60 30 90 70                      # the crescent, 90 high
+ramp -420,-345,20 -220,-430,90 20 30; ramp 370,270,20 470,60,90 20 30                  # up over the horns
+table 545 170 70 24 24; table 540 -510 84 14 30; ramp 510,-430,16 410,-300,90 15 24    # old moons, dark side and the slide down to it
 table -40 60 150 10 10; table -40 60 14 24 8                                           # bed of the biscuit, the point it lies on
 table -430 130 112 22 30; table -430 130 54 6 20                                       # Mister Plum in his crater
 table 440 400 108 22 24; table -90 -235 102 16 20                                      # under the other two
 table 330 60 40 4 14; table 285 5 10 10 8; table 362 112 12 9 8; table 300 118 8 11 6  # craters of the robot
 table 190 -150 58 22 20; table -330 -300 54 20 14                                      # oven, hares
 square -520 500 88 20 14; square -535 -490 88 20 14                                    # beds
-ridge -650,-650 650,-650 44 20 50; ridge -650,650 650,650 44 20 50; ridge -650,-650 -650,650 44 20 50; ridge 650,-650 650,650 44 20 50
+ridge -650,-650 650,-650 22 20 50; ridge -650,650 650,650 22 20 50; ridge -650,-650 -650,650 22 20 50; ridge 650,-650 650,650 22 20 50
 ```
 Grey powder, every step leaves a print that stays until the next night. North and east there is no neighbour: the crust is broken off like a biscuit, crumbs float before it, below are stars; who falls off, falls slowly, laughs, and comes down again from above.
 
@@ -96,7 +96,7 @@ House: opens his mouth, all loose Big leans towards him: hold on to something la
 
 ## 6. What Baron Most did: the safe on the biscuit
 
-Each evening the hares bake the moon and push it onto the biscuit, which lies on one point like a scale; it cools, rolls to the rim and goes up. Baron Most has put his iron safe **[new]** on it, halfway out on the side of the oven, to have the moon rolling straight into his bag. It weighs like a hill. So the biscuit slants, the moon rolls back into the oven every night, hares slip about, and **no land of the Patchwork has a moon.** **Kind: balance.** The safe has no golden rim, it is screwed shut and his own: it cannot be made small.
+Each evening the hares bake the moon and push it onto the biscuit, which lies on one point like a scale; it cools, rolls to the rim and goes up. Baron Most has put his iron safe **[new]** on it, halfway out on the side of the oven, to have the moon rolling straight into his bag. It weighs like a hill. So the biscuit slants, the moon rolls back into the oven every night, hares slip about, and **no land of the Patchwork has a moon.** **Kind: balance.** The safe has no golden rim, it is screwed shut and his own: it cannot be made small. (Safe, biscuit and moon are story things: each player has them for himself; the horse and the house may be friends.)
 1. *Look:* stars are baked into the biscuit along a line through the middle: star 1 halfway, star 2 on the rim, both sides. The safe stands on star 1.
 2. Everybody's first idea: a hill on star 1 opposite. That is level, but then you have nothing left. The better one: **a house on star 2 and a horse on star 2** (3 x 2 + 1 x 2 = 8 x 1). It needs only four Big.
 3. Level! Trumpets of flour, the oven opens, the peel lays the moon in the middle (`fresh` x0.5, it weighs like a horse).
@@ -117,7 +117,7 @@ Look along the thread through the telescope: it ends at your own doorstep.
 
 | Who, where | Three monsters | Big | The habit |
 |---|---|---|---|
-| **Admiral Glass**, the `goldfish`, craters (300, 30) | gravitoad moon, bubblin jelly, inklet ink | 3 | sees only what you are *now*, and takes what would beat it. So you know it before he does: answer that |
+| **Admiral Glass**, the `goldfish`, craters (300, 30) | gravitoad moon, bubblin jelly, inklet ink | 3 | remembers for three beats, then begins again from the beginning, and his beginning is always a horse: two beats of anything, horse. Count to three and have the house ready |
 | **Nineteen-Ninety-Nine**, the `robot`, craters (372, 80) | orbiton moon, lodebug foil, brassling clay | 8 | counts upwards: kitten, horse, house, hill, and leaves out one number, all fight long the same. Find it. House you answer with a hill, or the kitten is used up when the hill comes |
 | **Master Crust**, the `baker`, before the oven (150, -85) | dawnling moon, cindlet fluff, castlet clay | 8 | changes his mind at the last moment, as only moon can; but only when his ears stand up. Ears down: believe him |
 
@@ -126,14 +126,14 @@ Look along the thread through the telescope: it ends at your own doorstep.
 - `clear` 60 %; `comet` 20 %: a rain of `meteor`, each leaves a warm crater with something in it; stand under one as a house and catch it; `shadow` 10 %: the Patchwork passes before the lamp, five minutes of true darkness, crystals sing; `aurora` 10 %: the ridge is ringed with ribbons one can run up.
 - Hours: 4 dawnlings on the ridge; 10 toads; 15 the hares get up and knead; 19 the moon rises, lamps; 0 the four hares look, and the `cow` takes her run-up on the Dark Side and jumps over the fresh moon: be on her back.
 - **Once a week, Old Moon's Night** (hour from the week's seed; the old moons hum an hour before): for fifteen minutes nothing weighs anything, all over this land. Houses, rocks, hares, sleeping Hills, all rise slowly, turn, bump softly, and every place that is out of reach is in reach. A gong, and everything sinks back, a little to the left of where it stood.
-- **Way 12, the level plank:** somebody sits on the far end of the biscuit and wants to see-saw. Be exactly as heavy as it is: up, down, until it slides over to you. It is an orbiton.
-- **Way 25, the cork:** the `lid` sticks in its shaft, legs kicking below. Pull as a house, in its breath. Plopp. Behind it sits the gravitoad who had been stuck for a week.
-- **Way 30, the star child:** when an old giant of yours has gone to the stars, one lamp here stays dark. Hang its star on the hook at 0, as a kitten: next evening the small one climbs down the pole.
+- Ways as in `WAYS.md`. **Way 12, the level plank** (orbiton): somebody sits on the far end of the biscuit and wants to see-saw. Be exactly as heavy as it is, up, down, until it slides over to you.
+- **Way 16, one player too many** (dawnling, the legend): at 5 somebody stands on the crescent in your helmet and your clothes, with a tail, and does what you do one beat late. Three sizes in three beats, and it is tangled.
+- **Way 30, the star child** (dawnling): the moon seesaw throws the giant who looks up at the stars; for one day she is a constellation over your home, and next to her winks a smaller star. In the morning both land on the biscuit, she as she was, with somebody on her back.
 
 ## 10. Rows for the program (herds: 63 monsters, 16 kittens, 37 horses, 8 houses, 2 old ones)
 
 ```spots
-gate fluff -640 -120; gate painted 240 640; seesaw fluff -600 -165; seesaw painted 290 600; bath moon 175 505 14; bath moon -585 -60 14; bed earthlight -520 500; bed lullaby -535 -490; print pinhead 338 48 0.5
+gate fluff -640 -120; gate painted 240 640; seesaw fluff -600 -148; seesaw painted 268 600; bath moon 175 505 14; bath moon -585 -60 14; bed earthlight -520 500; bed lullaby -535 -490; print pinhead 338 48 0.5
 place torn_seam 240 565 45; place crumb_steps 120 555 48; place the_biscuit -40 60 150; place night_bakery 190 -150 56; place four_hares -330 -300 50; place crescent_road 0 -480 30; place telescope 405 -305 55
 place old_moons 545 170 70; place robot_craters 330 60 60; place dark_side 540 -510 80; place night_shift -255 455 58; place rocket_yard 20 400 50; place toy_station 110 -330 45; place sky_stairs -215 305 40
 hill plum -430 130 110; hill orbit 440 400 105; hill nod -90 -235 100; champion glass 300 30; champion ninety_nine 372 80; champion crust 150 -85
