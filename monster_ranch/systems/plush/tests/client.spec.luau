@@ -75,7 +75,10 @@ return function(t)
 				w.walk(if i % 10 < 5 then 1 else -1, 0, 0.1)
 				high = math.max(high, w.at().Y)
 			end
-			expect(high > 90).toBe(true)
+			if high <= 90 then
+				local at, own = w.at(), w.h:Session(w.p, "Plush")
+				error(`no kick: high {high}, at {at}, busy {w.Mount:Busy(w.p)}, cord {own.cord}`)
+			end
 			w.walk(0, 0, 2)
 			expect(w.Mount:Busy(w.p)).toBe(nil)
 			expect(w.c:Problems()).toEqual({})
