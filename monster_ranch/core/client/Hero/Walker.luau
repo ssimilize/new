@@ -69,8 +69,10 @@ local OTHERS = 120 -- studs: of others only those one can see
 local WAIT = 12 -- seconds my own character stays unseen while she is being made
 local HARD, SPLAT = 58, 104 -- studs a second downwards: she needs a moment; she lies there
 
+local turn = 0
 function Walker.new(Hero: any, options: any): any
 	local character = options.character
+	turn += 1
 	local hero = Hero.New({
 		look = options.look,
 		own = options.own,
@@ -87,6 +89,7 @@ function Walker.new(Hero: any, options: any): any
 		_parent = options.parent,
 		_left = 0,
 		_wait = 0,
+		_turn = turn,
 		_late = 0,
 		_seen = 0, -- as she is shown below: clothes that are made already are ready at the first step
 		_air = 0,
@@ -436,7 +439,9 @@ function Walker:Step(dt: number)
 		end
 		return
 	end
-	self._wait = if self._own or far < 40 then 1 elseif far < 90 then 2 elseif far < 160 then 4 else 6
+	local every = if self._own or far < 40 then 1 elseif far < 90 then 2 elseif far < 160 then 4 else 6
+	-- Whoever comes into sight together (a film ends) would think in the same frame from then on: each begins at another one.
+	self._wait = every + (if self._place then 0 else self._turn % every)
 	dt, self._late = self._late, 0
 
 	local place, speed, name, share, rides
