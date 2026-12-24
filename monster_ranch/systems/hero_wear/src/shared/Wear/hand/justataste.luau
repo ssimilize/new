@@ -1,7 +1,8 @@
 --!native
 --[[
-	Just a Taste: a silver spoon as long as her leg and more. In it sleeps a small jellyfish on a mouthful of jelly. It rocks with
-	her steps; when she uses the spoon it is thrown up, turns over once, and lands on its other side without waking.
+	Just a Taste: a silver spoon as long as her leg and more. In it sleeps a small jellyfish on a mouthful of jelly, its cheek on
+	the rim and its arms hanging out in front, so that whoever meets her sees who it is (from ahead it was a scoop of ice cream). It rocks
+	with her steps; when she uses the spoon it is thrown up, turns over once, and lands as it lay without waking.
 	Page: design/hero/lands/jelly.md.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +11,7 @@ local Jelly = require(script.Parent.Parent.Parent.Build.Jelly)
 local V = Vector3.new
 local sin, cos, min, sqrt = math.sin, math.cos, math.min, math.sqrt
 
+local TURN = math.rad(42) -- so far from the end of the spoon towards her right it looks
 local BOWL = V(0, 1.72, -0.06) -- the middle of the bowl; it is open to the front
 
 return {
@@ -25,7 +27,7 @@ return {
 		local far = w.far
 		local held
 		held = Held.new(w, {
-			lean = 16,
+			lean = 32, -- away from her skirt, which is wide
 			bones = { { at = BOWL + V(0, -0.12, 0.12) } },
 			move = function(_, s)
 				-- Rocks from side to side; thrown up it turns once around and comes down heavy.
@@ -33,7 +35,7 @@ return {
 				local rock = Move.spring(
 					s.own,
 					"rock",
-					math.clamp(s.jolt.X * 0.06 + s.turn * 0.05, -16, 16) + 5 * sin(s.time * 1.4),
+					math.clamp(s.jolt.X * 0.06 + s.turn * 0.05, -9, 9) + 4 * sin(s.time * 1.4),
 					9,
 					0.12,
 					s.dt
@@ -116,8 +118,12 @@ return {
 		wet.at = CFrame.new(BOWL + V(0, -0.14, 0.02)) * CFrame.Angles(math.rad(90), 0, 0)
 		held:Put(puddle, wet)
 
-		-- ── The jellyfish, asleep: a bell with a face, five stubby arms, its cheek on the puddle ──
-		local at = CFrame.new(BOWL + V(0.02, 0.06, 0.24)) * CFrame.Angles(math.rad(14), math.pi, math.rad(18))
+		-- ── The jellyfish, asleep: a bell with a face, its cheek on the rim, five arms over it ──
+		-- (Over the end of the spoon and to her right is where people stand who look at her.)
+		local AHEAD, BESIDE = V(sin(TURN), cos(TURN), 0), V(cos(TURN), -sin(TURN), 0)
+		local UP = V(0, 0, 1)
+		local crown = (UP + AHEAD * 0.34).Unit
+		local at = CFrame.fromMatrix(BOWL + AHEAD * 0.17 + UP * 0.29, BESIDE, crown, BESIDE:Cross(crown))
 		local R = 0.27
 		local body = w.Loft.make({
 			{ -R * 0.42, R * 0.55 },
@@ -151,16 +157,18 @@ return {
 		)
 		if not far then
 			for i = -2, 2 do
-				local x = i * 0.085
-				local long = 0.34 + 0.08 * cos(i * 2.2)
+				local long = 0.34 + 0.09 * cos(i * 2.2)
+				local own = BOWL + BESIDE * (i * 0.095)
+				local rim = 0.56 - 0.022 * i * i
 				local arm = Jelly.bead(w, {
-					V(x, -R * 0.36, 0.02),
-					V(x * 1.2, -R * 0.4 - long * 0.5, -0.03 + 0.03 * sin(i * 2)),
-					V(x * 1.25 + 0.03, -R * 0.4 - long, 0.0),
-				}, false, 0.034, 5, mix(c.tip, 0xFFFFFF, 0.15))
+					own + AHEAD * (rim - 0.3) + UP * 0.17,
+					own + AHEAD * (rim - 0.02) + UP * 0.14,
+					own + AHEAD * (rim + 0.06) + UP * -0.04 + BESIDE * (0.02 * sin(i * 2)),
+					own + AHEAD * (rim + 0.03) + UP * (0.1 - long) + BESIDE * (0.03 * i),
+				}, false, 0.036, 6, mix(c.tip, 0xFFFFFF, 0.15))
 				held:Put(arm, {
 					name = "arm",
-					at = at,
+					at = CFrame.identity,
 					finish = "satin",
 					tones = false,
 					line = 0.022,

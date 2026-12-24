@@ -81,7 +81,8 @@ return {
 			throw = false,
 			ink = false,
 		})
-		local cuts, tips = row(82, 298, 9)
+		-- (It begins well under the panel before her ear: less, and a slit opened there; its lower edge stays above that one.)
+		local cuts, tips = row(70, 298, 10)
 		local plum = c.tip
 		Fan.put(w, hair, {
 			name = "curtain",
@@ -112,7 +113,7 @@ return {
 			-- The one strand: on the long side, broad below, gone under the crown.
 			colour = function(q, p)
 				local half = 0.3 * math.clamp((0.8 - p) / 0.5, 0, 1) ^ 0.6
-				return if math.abs(q - 1.65 + 0.12 * p) < half then plum else c.hair
+				return if math.abs(q - 2.4 + 0.12 * p) < half then plum else c.hair
 			end,
 			shade = hair.shadeOf,
 			dark = 0.14,

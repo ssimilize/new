@@ -17,22 +17,24 @@ local SET = CFrame.new(0.13, 1.09, 0.05) * CFrame.Angles(rad(7), 0, 0) * CFrame.
 local HIGH = 0.58 -- of the pudding
 local CHERRY = V(-0.08, HIGH + 0.15, 0.06)
 
+-- (high: so far it may leave what it stands on. A cherry in the air above its pudding looked like a part that had come off.)
 -- Leans after her head and swings over; the higher, the more: that is what the share below is for.
-local function lean(much: number, quick: number): (any, any) -> CFrame
+local function lean(much: number, quick: number, high: number): (any, any) -> CFrame
 	return function(s, own)
 		local dt, jolt = s.dt, s.jolt
 		local x = math.clamp(jolt.X * 0.05 - s.turn * 0.05 + s.air.X * 0.2, -17, 17) * much
 		local z = math.clamp(jolt.Z * 0.05 + s.air.Z * 0.2, -14, 17) * much
 		x = Act.spring(own, "x", x, quick, 0.12, dt) + 1.2 * sin(s.time * 2.1)
 		z = Act.spring(own, "z", z, quick, 0.12, dt) + 1.2 * sin(s.time * 1.7 + 1)
-		local y = Act.spring(own, "y", math.clamp(-jolt.Y * 0.0011, -0.13, 0.1) * much, quick * 1.2, 0.12, dt)
+		local y =
+			Act.spring(own, "y", math.clamp(-jolt.Y * 0.0011, -0.13 * much, high), quick * 1.2, 0.12, dt)
 		return CFrame.new(0, y, 0) * CFrame.Angles(rad(z), 0, rad(x))
 	end
 end
 local ACTS = {
 	{ "hat", V(0.14, 0.95, 0.04), Act.loose({ much = 0.7 }) },
-	{ "pudding", SET * V(0, 0.12, 0), lean(1, 9.5), "hat" },
-	{ "cherry", SET * (CHERRY - V(0, 0.12, 0)), lean(1.7, 14), "pudding" },
+	{ "pudding", SET * V(0, 0.12, 0), lean(1, 9.5, 0.1), "hat" },
+	{ "cherry", SET * (CHERRY - V(0, 0.12, 0)), lean(1.7, 14, 0.02), "pudding" },
 }
 
 return {

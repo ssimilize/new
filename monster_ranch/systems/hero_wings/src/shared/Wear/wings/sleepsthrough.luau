@@ -2,7 +2,8 @@
 --[[
 	Sleeps Through It: a flying squirrel sewn of patches holds on to her back and is asleep. On the ground one arm lies over her
 	shoulder, the other has slipped down, and everything else hangs. In the air it stretches out all four paws and is a flying quilt.
-	Its head lies beside her hair, the face to whoever comes behind. It does not wake up for any of that.
+	Its head lies beside her hair, the face to whoever comes behind. It does not wake up for any of that. The tail is as large as the rest
+	of it, and curls up at her left side: hanging down the middle in rings it made her a moth. (No squirrel without a tail one can hug.)
 	Page: design/hero/lands/plush.md.
 ]]
 local HeroWear = game:GetService("ReplicatedStorage").Systems.HeroWear
@@ -15,12 +16,16 @@ local sin, cos, abs, max, min, sqrt, clamp =
 
 -- Of its right side, stretched out in the air.
 local SHOULDER, ELBOW, HAND = V(0.27, 2.74, 0.88), V(1.28, 2.95, 0.84), V(2.28, 3.06, 0.82)
-local HIP, FOOT = V(0.2, 1.68, 0.88), V(1.28, 0.86, 0.86)
+local HIP, FOOT = V(0.2, 1.68, 0.88), V(1.5, 0.76, 0.86)
 local INNER = V(0.22, 2.2, 0.9)
 local FACE = CFrame.Angles(0, math.rad(-168), 0) -- so far its head is turned, asleep
 local K = 1.36 -- its head is larger than one would sew it: it is what one sees of a sleeper
 local HEAD, NECK = V(0, 3.02, 1.14), V(0, 2.74, 0.94)
-local TAIL = { V(0, 1.62, 1.04), V(0, 1.16, 1.14), V(0, 0.7, 1.2), V(0, 0.18, 1.18) }
+-- Modelled straight out to her left (down it would go through the ground); TURNS is how each of its four bones lies while it only
+-- holds on: out, up, up, and out again.
+local ROOT = V(0, 1.66, 1.16)
+local LONG = { 0, 0.46, 1.04, 1.64, 2.28 }
+local TURNS, RISE = { 24, -58, -44, 74 }, { -8, -18, -16, 26 }
 -- Where they are when it only holds on: the upper arm up over her shoulder, the lower one down before it like a strap.
 local OVER, DOWN, HANG = V(0.2, 0.34, -0.94).Unit, V(0.04, -0.86, -0.5).Unit, V(0.66, -0.74, 0.12).Unit
 -- And the other one, which has let go: out and down, the paw dangles.
@@ -35,13 +40,13 @@ local function quilt(u: number, v: number): Vector3
 	local tip = max(2 * u - 1, 0) ^ 4 * (2 * v - 1) ^ 4 * 0.15
 	return p:Lerp(V(1.0, 2.1, 0.88), tip)
 		+ V(
-			-0.34 * 4 * v * (1 - v) * u * u,
+			-0.18 * 4 * v * (1 - v) * u * u,
 			0.2 * 4 * u * (1 - u) * (1 - v) ^ 2 - 0.03 * 4 * u * (1 - u) * v * v,
 			0.07 * sin(math.pi * u) * sin(math.pi * v)
 		)
 end
 local function back(x: number, y: number, _z: number): (number, number)
-	local u, v = clamp((x - 0.2) / 1.7, 0, 1), clamp((y - 1.2) / 1.6, 0, 1)
+	local u, v = clamp((x - 0.2) / 1.85, 0, 1), clamp((y - 1.2) / 1.6, 0, 1)
 	for _ = 1, 4 do
 		local p = quilt(u, v)
 		local e = 0.02
@@ -78,7 +83,11 @@ return {
 		local dark, cream = mix(c.metal, w.ink, 0.28), mix(c.second, 0xFFFFFF, 0.2)
 
 		-- ── Bones: body, head, tail; on either side two of the quilt, two of the arm, the leg ──
-		local points, from = { V(0, 2.2, 0.82), NECK, TAIL[1], TAIL[2], TAIL[3] }, { 0, 1, 1, 3, 4 }
+		local function tail(k: number): Vector3
+			return ROOT - V(LONG[k], 0, 0)
+		end
+		local points, from =
+			{ V(0, 2.2, 0.82), NECK, tail(1), tail(2), tail(3), tail(4) }, { 0, 1, 1, 3, 4, 5 }
 		local first: { [number]: number } = {}
 		for side = 1, -1, -2 do
 			local n = #points
@@ -88,7 +97,7 @@ return {
 				from[n + i] = if i == 2 then n + 1 elseif i == 4 then n + 3 else 1
 			end
 		end
-		table.insert(points, TAIL[4])
+		table.insert(points, tail(5))
 		local function move(i: number, s: any): CFrame
 			local own, dt, flat, t = s.own, s.dt, s.flat, s.time
 			local dive = clamp((s.sweep - 26) / 16, 0, 1) * flat
@@ -133,28 +142,34 @@ return {
 				return CFrame.new(0.52 + 0.1 * rest, 0.02 - 0.16 * rest, 0.16 + 0.2 * rest)
 					* Move.turn(nod, 0, lean)
 					* FACE
-			elseif i < 6 then
+			elseif i < 7 then
 				local k = i - 2
 				local x = Move.spring(
 					own,
 					"x" .. i,
-					-- (In the air it lies out behind it, broad side up, and a wave runs through it.)
-					clamp(s.air.Z * -0.5 + s.air.Y * 0.6, -26, 30)
-						* (0.6 + 0.2 * k) * (1 - flat)
-						+ flat * ((if k == 1 then 6 else -5) + 7 * sin(t * 3.4 - k * 1.1)),
-					8 - k,
+					-- (In the air it stands up behind it like a plume, and a wave runs through it.)
+					clamp(s.air.Z * -0.5 + s.air.Y * 0.6, -20, 24)
+						* (0.4 + 0.15 * k) * (1 - flat)
+						+ flat * (RISE[k] * (1 - dive) + 6 * sin(t * 3.4 - k * 1.1)),
+					8 - k * 0.8,
 					0.16,
 					dt
 				)
 				local z = Move.spring(
 					own,
 					"z" .. i,
-					clamp(s.turn * 0.09 + s.jolt.X * 0.06, -18, 18),
-					8 - k,
-					0.14,
+					clamp(s.turn * 0.09 + s.jolt.X * 0.06, -18, 18)
+						+ TURNS[k] * (1 - flat)
+						+ (if k == 1 then 90 * flat else 0),
+					8 - k * 0.8,
+					0.2,
 					dt
 				)
-				return Move.turn(x + 2 * breath, 0, z + (2 + k) * sin(t * 1.1 - k * 0.9))
+				-- (Behind the quilt, not in it.)
+				local away = if k == 1 then CFrame.new(0, 0, 0.34 * (1 - flat)) else CFrame.identity
+				z += (1 + k) * sin(t * 1.1 - k * 0.9)
+				x += 1.5 * breath
+				return away * (if k == 1 then Move.turn(x, 0, z) else Move.turn(0, -x, z))
 			end
 			local side = if i > first[-1] then -1 else 1
 			local which = i - first[side]
@@ -367,38 +382,67 @@ return {
 		end
 		spine:Paint(body, fur, { nap = brush, size = 0.22 })
 		put(body, "body", pin(1), { at = here * CFrame.new(0, 2.2, 0.9) })
-		-- The tail: as broad as its body, in bands, round at its end.
-		local band = {}
+		-- The tail: four tiers of fur, each hangs over the next one, a cream point. (No seam and no rings: that is a bee.)
+		local EDGE = { -1.96, -1.46, -0.96, -0.48 }
 		local TUFT = {
-			{ TAIL[4].Y - 0.12, 0.1, 0.06, 0.06, 4, cream },
-			{ TAIL[4].Y - 0.02, 0.3, 0.13, 0.13, 4, cream },
-			{ TAIL[4].Y + 0.2, 0.44, 0.17, 0.17, 4, cream },
-			{ TAIL[3].Y - 0.12, 0.49, 0.19, 0.19, 3, dark },
-			{ TAIL[3].Y + 0.08, 0.48, 0.19, 0.19, 3, fur },
-			{ TAIL[2].Y - 0.14, 0.45, 0.18, 0.18, 2, dark },
-			{ TAIL[2].Y + 0.05, 0.38, 0.16, 0.16, 2, fur },
-			{ TAIL[1].Y - 0.12, 0.24, 0.13, 0.13, 1, fur },
-			{ TAIL[1].Y + 0.12, 0.11, 0.08, 0.08, 1, fur },
+			{ -2.5, 0.03, cream },
+			{ -2.36, 0.17, cream },
+			{ -2.14, 0.3, cream },
+			{ EDGE[1] - 0.02, 0.34, cream },
+			{ EDGE[1] + 0.03, 0.45, fur },
+			{ EDGE[2] - 0.03, 0.38, fur },
+			{ EDGE[2] + 0.03, 0.48, fur },
+			{ EDGE[3] - 0.03, 0.37, fur },
+			{ EDGE[3] + 0.03, 0.44, fur },
+			{ EDGE[4] - 0.03, 0.28, fur },
+			{ EDGE[4] + 0.03, 0.32, fur },
+			{ -0.1, 0.16, fur },
+			{ 0.1, 0.07, fur },
 		}
 		local tufts = {}
 		for i, row in TUFT do
-			tufts[i] = { row[1], row[2], row[3], row[4], 0, TAIL[row[5]].Z }
-			band[i] = row[6]
+			tufts[i] = { row[1], row[2], row[2] * 0.74, row[2] * 0.74 }
 		end
-		local tail = w.Loft.make(tufts, {
+		local brushy = w.Loft.make(tufts, {
 			sides = if far then 6 else 14,
-			crisp = 180,
+			crisp = if far then 180 else 60,
 			colour = function(row)
-				return band[math.clamp(row, 1, #band)]
+				return TUFT[clamp(row, 1, #TUFT)][3]
 			end,
 		})
-		spine:Paint(tail, fur, { nap = brush, size = 0.22 })
-		put(tail, "tail", function(_, y, _, out)
-			if y > TAIL[2].Y then
-				return two(3, 4, soft(TAIL[2].Y + 0.2, TAIL[2].Y - 0.1, y), out)
+		if not far then
+			Cut.split(brushy, function(x, y, z)
+				-- Every tier ends in points, and is dark where the one above lies on it.
+				local a = math.atan2(x, z) / (2 * math.pi)
+				local best = -1
+				for i, edge in EDGE do
+					local k = (a * 7 + i * 0.5) % 1
+					local low = edge - 0.16 - 0.12 * (1 - 2 * abs(k - 0.5))
+					best = max(best, min(edge - y, y - low))
+				end
+				return best * 0.7
+			end, function(_, y)
+				return if y < EDGE[1] then mix(cream, dark, 0.3) else dark
+			end)
+			Cut.split(brushy, function(x, y, z)
+				-- A few hairs.
+				local a = math.atan2(x, z) / (2 * math.pi)
+				local n = a * 11 + 0.3 * sin(y * 5)
+				local k = abs(n - math.floor(n) - 0.5)
+				local along = (y * 2.1 + math.floor(n) * 0.37) % 1
+				return min(0.012 - k * 0.09, 0.14 - abs(along - 0.5) * 0.45)
+			end, function(_, y)
+				return if y < EDGE[1] then mix(cream, dark, 0.22) else mix(fur, dark, 0.55)
+			end)
+		end
+		put(brushy, "tail", function(x, _, _, out)
+			for k = 2, 4 do
+				if -x < LONG[k] + 0.29 or k == 4 then
+					return two(k + 1, k + 2, soft(LONG[k] - 0.27, LONG[k] + 0.27, -x), out)
+				end
 			end
-			return two(4, 5, soft(TAIL[3].Y + 0.2, TAIL[3].Y - 0.1, y), out)
-		end)
+			return 0
+		end, { at = here * CFrame.new(ROOT) * CFrame.Angles(0, 0, math.rad(-90)) })
 
 		-- ── Arms and legs: rolled, stuffed, a pad on every paw ──
 		local thread = mix(dark, w.ink, 0.5)

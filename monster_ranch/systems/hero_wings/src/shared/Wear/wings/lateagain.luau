@@ -1,8 +1,8 @@
 --!native
 --[[
-	Late Again: a cape of clear jelly in five lobes, of the same jellyfish as her hood, threads of light in it, a fringe of small arms
-	along its hem. She stands already; it is still arriving. In the air its lobes go all around her: a second bell about her hips, and it
-	beats as a jellyfish swims: shut with a snap, open slowly.
+	Late Again: a cape of raspberry jelly in five lobes, poured with fruit in it: slices of lemon, a cherry, bubbles; a fringe of small arms
+	along its hem. She stands already; it is still arriving. In the air it blows up into a second bell on her back, and it beats as a
+	jellyfish swims: shut with a snap, open slowly. (It was mint like her hood: from behind she was one column, and nobody saw a cape.)
 	Page: design/hero/lands/jelly.md.
 ]]
 local HeroWear = game:GetService("ReplicatedStorage").Systems.HeroWear
@@ -14,7 +14,7 @@ local rad, sin, cos, min, max, clamp = math.rad, math.sin, math.cos, math.min, m
 local FROM, TO, LOBES = 114, 246, 5
 local WIDE = (TO - FROM) / LOBES
 local TOP, FOLD = 2.96, 2.02 -- where it hangs, and where every lobe bends once more
-local ROUND = 1.72 -- so much farther around her its lobes stand in the air
+local ROUND = 1.5 -- so much farther around her its lobes stand in the air
 
 -- One stroke: shut in the first quarter, open again in the rest.
 local function stroke(phase: number): number
@@ -28,7 +28,7 @@ return {
 	name = "Late Again",
 	set = "wobble",
 	tier = 4,
-	channels = { "glow", "tip" },
+	channels = { "main", "accent", "glow" },
 	make = function(w)
 		local c, mix, Move = w.colours, w.Colour.mix, w.Move
 		local far = w.far
@@ -87,8 +87,8 @@ return {
 			end
 			if flat > 0 then
 				local beat = stroke(s.phase / (2 * math.pi) - late) * clamp(s.beat / 24, 0.25, 1) * (1 - dive)
-				local open = if low then -12 + 17 * beat + 6 * dive else 30 - 13 * beat - 10 * dive
-				-- (Never flat: whoever flies behind her must see a bell and look into it, not on the edge of a plate.)
+				local open = if low then 16 - 34 * beat - 6 * dive else 21 - 12 * beat - 8 * dive
+				-- (Open wide it showed only its hem to whoever flies behind her, a wire across her hips: what one must see is its wall.)
 				goal += (open - goal) * flat
 			end
 			local angle = Move.spring(own, "open" .. b, goal, if low then 7.5 else 10, 0.17 + 0.2 * flat, dt)
@@ -137,15 +137,16 @@ return {
 
 		-- ── The jelly ──
 		local own: any = { name = "cape", bind = bind, far = true }
-		local clear = c.glow
+		local clear = c.main
+		local rim = mix(c.main, 0xFFFFFF, 0.62)
 		cape:Shell(own, { colour = clear, rows = 9, each = 6 })
 		own.name = "hem"
-		cape:Lip(own, { colour = clear, tone = mix(c.tip, 0xFFFFFF, 0.2), r = 0.045, each = 6, sides = 4 })
+		cape:Lip(own, { colour = clear, tone = rim, r = 0.05, each = 6, sides = 4 })
 		own.name = "collar"
 		cape:Lip(own, {
 			path = { { FROM, 1 }, { FROM, 0 }, { TO, 0 }, { TO, 1 } },
 			colour = clear,
-			tone = mix(c.tip, 0xFFFFFF, 0.2),
+			tone = rim,
 			r = 0.045,
 			step = 0.2,
 			sides = 4,
@@ -181,6 +182,37 @@ return {
 			list[i] = { p.X, p.Y, p.Z, b[3] }
 		end
 		Jelly.bubbles(w, own, list)
+		-- What was poured in with it: a slice in three lobes, a cherry in the two between them.
+		local function caught(name: string, shape: any, base: any, degrees: number, t: number, turn: number)
+			local p, out = cape:At(degrees, t, -0.1), V(sin(rad(degrees)), 0, -cos(rad(degrees)))
+			w:Put(shape, {
+				name = name,
+				on = "waist",
+				at = w.Figure.bind("waist"):Inverse()
+					* CFrame.lookAt(p, p + out)
+					* CFrame.Angles(0, 0, rad(turn)),
+				bind = bind,
+				base = base,
+				finish = "satin",
+				tones = false,
+				line = 0.024,
+				far = false,
+			})
+		end
+		for _, one in { { 1, 0.66, 0.2, 20 }, { 3, 0.5, 0.24, 75 }, { 5, 0.7, 0.19, 140 } } do
+			local slice, base = Jelly.slice(w, one[3], { thick = 0.07 })
+			caught("slice", slice, base, FROM + (one[1] - 0.5) * WIDE, one[2], one[4])
+		end
+		for _, one in { { 2, 0.62 }, { 4, 0.6 } } do
+			local cherry = w.Loft.make({
+				{ -0.12, 0.02 },
+				{ -0.085, 0.09 },
+				{ 0, 0.125 },
+				{ 0.08, 0.1 },
+				{ 0.1, 0.03 },
+			}, { sides = 9, crisp = 180, colour = 0xE8163C })
+			caught("cherry", cherry, nil, FROM + (one[1] - 0.5) * WIDE, one[2], 0)
+		end
 		-- The fringe: each arm with a bead at its end.
 		for i = 1, LOBES do
 			for k = -1, 1, 2 do
@@ -198,7 +230,7 @@ return {
 					sides = 4,
 					crisp = 180,
 					colour = function(r: number): number
-						return if r <= 3 then mix(c.glow, 0xFFFFFF, 0.3) else mix(c.tip, 0xFFFFFF, 0.2)
+						return if r <= 3 then mix(c.glow, 0xFFFFFF, 0.3) else rim
 					end,
 				})
 				w:Put(arm, {

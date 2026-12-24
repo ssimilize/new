@@ -7,12 +7,14 @@
 local Systems = game:GetService("ReplicatedStorage").Systems
 local V = Vector3.new
 local Build = script.Parent.Parent.Parent.Build
+local Band = require(Build.Band)
 local Fan = require(Build.Fan)
 local Mane = require(Build.Mane)
 local Shell = require(Build.Shell)
 local Slick = require(Build.Slick)
 local Small = require(Build.Small)
 local Tone = require(Build.Tone)
+local Tube = require(Build.Tube)
 local Bow = require(Systems.HeroWings.Build.Bow)
 local Star = require(Systems.HeroWings.Build.Star)
 
@@ -28,6 +30,11 @@ local function start(w: any, hair: any): any
 		deep = Tone.mix(w, OWN, c.hair, 0xC0502E, 0.56),
 		glint = Tone.glint(w, OWN),
 	}, { tipFrom = 0.52, tipMuch = 0.9 })
+end
+
+-- The colour of the shade on that one.
+local function shaded(hair: any, colour: any): any
+	return if type(hair.shadeOf) == "function" then hair.shadeOf(colour) else hair.shadeOf
 end
 
 -- The bow, seen from the middle of the head: the knot, her right loop.
@@ -136,16 +143,55 @@ return {
 			from = { { 84, 12 }, { 108, 14 }, { 134, 16 }, { 160, 18 } },
 		})
 
+		-- Where the two halves part, the hair is twisted into a slim roll, from behind one ear to behind the other.
+		local roll = {}
+		for i = 0, 12 do
+			local turn = 98 + 164 * i / 12
+			local y = 0.13 - 0.15 * (abs(turn - 180) / 82) ^ 1.5
+			local r = Band.head(w, turn, y) + 0.2
+			roll[i + 1] = head + V(sin(math.rad(turn)) * r, y, -math.cos(math.rad(turn)) * r)
+		end
+		local rope = Tube.make(w, { path = roll, wide = 0.13, sides = 5, rings = 16, colour = c.hair })
+		if not far then
+			local long = rope.long
+			local function groove(p: number, q: number, h: number): number
+				local t = p * long / 0.24 - math.atan2(h, q) / (2 * pi) * 2
+				return t - math.floor(t)
+			end
+			rope.rules = {
+				{
+					field = function(_, _, _, _, _, _, p, q, h)
+						return (0.3 - groove(p, q, h)) * 0.24
+					end,
+					inside = shaded(hair, c.hair),
+				},
+				{
+					field = function(_, _, _, _, _, _, p, q, h)
+						local t = groove(p, q, h)
+						return 0.012 - math.min(t, 1 - t) * 0.24
+					end,
+					inside = hair.line,
+				},
+			}
+		end
+		w:Put(rope, {
+			name = "roll",
+			finish = hair.finish,
+			bind = "neck",
+			home = "neck",
+			line = 0.026,
+			tones = false,
+			far = true,
+			thin = if far then false else nil,
+		})
+
 		-- ── The bow ──
 		local satin = {
 			base = c.hair,
 			light = glint,
-			deep = hair.shadeOf,
+			deep = shaded(hair, c.hair),
 			inside = Tone.mix(w, OWN, c.hair, 0xA03A24, 0.7),
 		}
-		if type(satin.deep) == "function" then
-			satin.deep = satin.deep(c.hair)
-		end
 		for s = -1, 1, 2 do
 			local path = {}
 			for i, p in LOOP do
