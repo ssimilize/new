@@ -1,0 +1,32 @@
+{
+	"id": "nests",
+	"name": "Nests",
+	"purpose": "Eggs, and the land in which they hatch.",
+	"lane": "nests",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": [
+		"friends",
+		"home",
+		"land",
+		"mount",
+		"bag"
+	],
+	"api": [
+		"Nests:Give(player, egg) -> string?",
+		"Nests:Carried(player) -> string?"
+	],
+	"events": [
+		"Topics Laid, Hatched",
+		"Actions Lay, Carry, Bed, Open"
+	],
+	"extension_points": [
+		"content/Stuffs.luau: a new stuff is a new page of the book"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 0.5,
+		"instances": 60,
+		"note": "client: eggs of the players near"
+	}
+}

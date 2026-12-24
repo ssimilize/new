@@ -1,0 +1,32 @@
+{
+	"id": "dreams",
+	"name": "Dreams",
+	"purpose": "Three sleepers make a dungeon out of place, trouble and wish.",
+	"lane": "dreams",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": [
+		"friends",
+		"big",
+		"mount",
+		"bag",
+		"hold",
+		"wild"
+	],
+	"api": [
+		"Dreams:Of(player) -> any"
+	],
+	"events": [
+		"Topics Began, Floor, Woke",
+		"Actions Begin, Enter, Reach, Call, Wake"
+	],
+	"extension_points": [
+		"a place, a trouble, a wish is a row each"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 2,
+		"instances": 1500,
+		"note": "client: one floor"
+	}
+}

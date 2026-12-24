@@ -1,0 +1,35 @@
+{
+	"id": "hills",
+	"name": "Hills",
+	"purpose": "Every 20 minutes one of the old ones wakes, for the whole server.",
+	"lane": "hills",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": [
+		"big",
+		"land",
+		"mount",
+		"friends",
+		"hold",
+		"bag",
+		"story"
+	],
+	"api": [
+		"Hills:Awake() -> any",
+		"Hills:Wake(key) -> boolean",
+		"Hills:Friend(player, land) -> boolean"
+	],
+	"events": [
+		"Topics Woke, Popped, Over",
+		"Actions Itch, Pull, Call, Enter"
+	],
+	"extension_points": [
+		"a Hill is a row: land, family, what itches"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 1,
+		"instances": 500,
+		"note": "client: one Hill, twenty ribbons"
+	}
+}

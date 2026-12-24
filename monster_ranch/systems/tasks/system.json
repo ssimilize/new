@@ -1,0 +1,33 @@
+{
+	"id": "tasks",
+	"name": "Tasks",
+	"purpose": "One to four minutes and a size they want: mouse holes, wrong-size problems, races, herds.",
+	"lane": "tasks",
+	"milestone": "M2",
+	"moscow": "must",
+	"depends_on": [
+		"big",
+		"mount",
+		"land",
+		"bag",
+		"story",
+		"friends"
+	],
+	"api": [
+		"Tasks:Open(land) -> { any }",
+		"Tasks:Finish(player, task) -> boolean"
+	],
+	"events": [
+		"Topics Done",
+		"Actions Begin, Done"
+	],
+	"extension_points": [
+		"a task is a row in shared Config"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 1,
+		"instances": 500,
+		"note": "client: one task near"
+	}
+}

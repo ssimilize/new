@@ -1,0 +1,36 @@
+{
+	"id": "home",
+	"name": "Home",
+	"purpose": "A player's ranch: where it is, what stands there, who may touch it.",
+	"lane": "home",
+	"milestone": "M2",
+	"moscow": "must",
+	"depends_on": [
+		"big",
+		"land",
+		"mount",
+		"friends",
+		"bag"
+	],
+	"api": [
+		"Home:Site(player) -> any",
+		"Home:Owner(x, z) -> any",
+		"Home:Step(player) -> number",
+		"Home:Pieces(player) -> { [string]: any }",
+		"Home:May(player, owner) -> boolean",
+		"Home:Lights(player) -> number"
+	],
+	"events": [
+		"Topics Placed, Stepped, Visited, Moved",
+		"Actions Pocket, Place, Move, Away, Step, Look, Invite, Visit"
+	],
+	"extension_points": [
+		"every recipe that fits into a pocket is a piece"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 2,
+		"instances": 6000,
+		"note": "20 ranches of 300 pieces, shared meshes"
+	}
+}

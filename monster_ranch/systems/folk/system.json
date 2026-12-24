@@ -1,0 +1,32 @@
+{
+	"id": "folk",
+	"name": "Folk",
+	"purpose": "People with teams of monsters: Muchlings, rivals, champions, cups.",
+	"lane": "folk",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": [
+		"ring",
+		"friends",
+		"land",
+		"mount",
+		"bag",
+		"story"
+	],
+	"api": [
+		"Folk:Beaten(player, who) -> boolean"
+	],
+	"events": [
+		"Topics Beaten",
+		"Actions Greet, Cup"
+	],
+	"extension_points": [
+		"somebody is a row: place, team, brain, words he does not say"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 0.5,
+		"instances": 400,
+		"note": "client: five people near"
+	}
+}

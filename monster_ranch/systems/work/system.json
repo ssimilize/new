@@ -1,0 +1,33 @@
+{
+	"id": "work",
+	"name": "Work",
+	"purpose": "A monster does what it was shown, also while you are away.",
+	"lane": "work",
+	"milestone": "M2",
+	"moscow": "must",
+	"depends_on": [
+		"home",
+		"friends",
+		"bag",
+		"big",
+		"mount"
+	],
+	"api": [
+		"Work:Rate(player, place) -> number",
+		"Work:Store(player) -> { [string]: number }",
+		"Work:Busy(player, id) -> string?"
+	],
+	"events": [
+		"Topics Shown, Fetched",
+		"Actions Show, Rest, Fetch"
+	],
+	"extension_points": [
+		"content/Powers.luau, column work"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 0.5,
+		"instances": 400,
+		"note": "client: twelve workplaces of the ranch you stand on"
+	}
+}

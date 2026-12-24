@@ -1,0 +1,33 @@
+{
+	"id": "story",
+	"name": "Story",
+	"purpose": "The first minute, nine footprints, the hearts of the lands, Baron Most.",
+	"lane": "story",
+	"milestone": "M2",
+	"moscow": "must",
+	"depends_on": [
+		"big",
+		"mount",
+		"land",
+		"friends",
+		"bag"
+	],
+	"api": [
+		"Story:Step(player) -> string",
+		"Story:Hearts(player, land) -> number",
+		"Story:AddHeart(player, land, twelfths, why) -> number"
+	],
+	"events": [
+		"Topics Step, Heart, Print",
+		"Actions Seen"
+	],
+	"extension_points": [
+		"a film or a step is a row"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 1,
+		"instances": 200,
+		"note": "client: one film"
+	}
+}

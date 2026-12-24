@@ -1,0 +1,31 @@
+{
+	"id": "powers",
+	"name": "Powers",
+	"purpose": "The trick of your monster, out in the world.",
+	"lane": "powers",
+	"milestone": "M2",
+	"moscow": "must",
+	"depends_on": [
+		"big",
+		"mount",
+		"friends",
+		"land"
+	],
+	"api": [
+		"Powers:RegisterTargets(name, fn) -> ()"
+	],
+	"events": [
+		"Topics Cast",
+		"Actions Cast"
+	],
+	"extension_points": [
+		"content/Powers.luau: a new power",
+		"Powers:RegisterTargets"
+	],
+	"status": "planned",
+	"budget": {
+		"luau_heap_mb": 1,
+		"instances": 250,
+		"note": "client: three shows at once"
+	}
+}
