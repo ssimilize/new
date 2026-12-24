@@ -10,7 +10,7 @@ People with teams of monsters, and what friends do for each other. Contract: `sr
   waits; whoever goes on finds it at home. Every ninth holds a legend. Empty ones hang on the line beside his pot. **Tuck** does the same in Plush Hills, **Drip** in Jelly Lagoon:
   one sack for each of them a day, one waiting sack at a time.
 - **Three champions** of Toon: Madame Honk ducks before she changes, Conductor Baa keeps to a timetable, Grandpa Bean plays musical
-  chairs. Each opens with the hearts of the land and gives a thing for the ranch, and sews its piece of the patch. One week in nine it is on
+  chairs. Each opens with the hearts of the land and gives a thing for the ranch, and sews its piece of the patch. One week in three (as many as lands are open) it is on
   the road (`Calendar.champions`): beaten once more it throws you a jar of the weather on its scarf, and sews a silver piece.
 - **Three of Plush Hills:** Mister Hold holds on to what was nice (the body that hit you comes back two beats later), Professor Darn wears his
   bodies in pairs (first and third the same), Sir Thimble gets braver with every star. **Three of Jelly Lagoon:** Moo is no kitten while her

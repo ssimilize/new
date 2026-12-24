@@ -393,7 +393,11 @@ return function(t)
 		it("on the road for a week they give a jar and a silver piece, once", function()
 			local Calendar = t.Content("Calendar")
 			local Cast, Rules = t.Shared("Folk", "Cast"), t.Shared("Folk", "Rules")
-			-- each of the three is out in one of nine weeks: the first week in which Toon has somebody on the road
+			-- all of the open lands are out in as many weeks as there are open lands: with three of them each one three times in nine
+			local open = 0
+			for _, land in t.Content("Lands").List do
+				open += if t.Content("Lands").open(land.id) then 1 else 0
+			end
 			local start: number, who, coat = 1800000000 - 7 * 86400, nil, nil
 			local weeks = {}
 			for later = 1, 9 do
@@ -411,7 +415,7 @@ return function(t)
 					end
 				end
 			end
-			expect(weeks).toEqual({ honk = 1, baa = 1, bean = 1 })
+			expect(weeks).toEqual({ honk = 9 // open, baa = 9 // open, bean = 9 // open })
 			local w = World.new(t, { start = who.at })
 			local p = w:Join()
 			w.hearts[p] = 10

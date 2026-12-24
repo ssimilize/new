@@ -8,7 +8,7 @@ return function(T, _Content)
 			-- (a camp is "camp_<land>")
 			Greet = { args = T.struct({ who = T.id }), rate = 1 },
 			-- Now, with this body, at the knot of my sack -> { step } or { slip = "size" | "still" } or { id, line, stuff }: somebody is out
-			Untie = { args = T.struct({}), rate = 4 },
+			Untie = { args = T.none, rate = 4 },
 			-- The Small Cup or the Great Cup, at the lanterns of a square; once more while they still wait: no, thanks -> { cup = id | false }
 			Cup = {
 				args = T.struct({

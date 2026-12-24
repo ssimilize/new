@@ -44,6 +44,20 @@ return function(t)
 		return nil
 	end
 
+	-- A part of a thing of the Kit, as soon as it is more than an empty place.
+	local function solid(c, folder, name)
+		for _ = 1, 100 do
+			local it = folder:FindFirstChild(name, true)
+			local part = it
+				and (if it:IsA("BasePart") then it else it:FindFirstChildWhichIsA("BasePart", true))
+			if part then
+				return part
+			end
+			c:Advance(0.1)
+		end
+		error("never came: " .. name)
+	end
+
 	describe("Folk on the screen", function()
 		it("Nib walks where the server says, sees me, and is gone when I am far", function()
 			local w = World.new(t)
@@ -123,10 +137,7 @@ return function(t)
 				-- His banner hangs down, and is rolled up when he has paid this week.
 				local folder = find(c, "Folk_banner")
 				local function long()
-					local cloth = folder:FindFirstChild("folk/cloth", true)
-					return (if cloth:IsA("BasePart")
-						then cloth
-						else cloth:FindFirstChildWhichIsA("BasePart", true)).Size.Y
+					return solid(c, folder, "folk/cloth").Size.Y
 				end
 				local whole = long()
 				save.met.honk.week = t.Content("Calendar").week(w.h.adapters.Clock.Unix())
@@ -332,8 +343,7 @@ return function(t)
 			expect(folder ~= nil).toBe(true)
 			local function hat()
 				-- its parts are moved, not its pivot (World/Thing)
-				local it = folder:FindFirstChild("toon/baron_hat", true)
-				return (if it:IsA("BasePart") then it else it:FindFirstChildWhichIsA("BasePart", true)).Position.Y
+				return solid(c, folder, "toon/baron_hat").Position.Y
 			end
 			expect(hat() > 0).toBe(true)
 			sewn = true
@@ -408,7 +418,7 @@ return function(t)
 			c:Click(soon(c, "player"))
 			c:Advance(0.3)
 			expect(c.playerGui:FindFirstChild("BesideSwap", true) ~= nil).toBe(true)
-			expect(c.playerGui:FindFirstChild("BesideHide", true)).toBeNil() -- until the ear is there
+			expect(c.playerGui:FindFirstChild("BesideHide", true) ~= nil).toBe(true)
 			c:Click(soon(c, "player"))
 			c:Advance(0.3)
 			expect(c.playerGui:FindFirstChild("BesideSwap", true)).toBeNil()
