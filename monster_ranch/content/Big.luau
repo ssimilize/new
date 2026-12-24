@@ -6,7 +6,7 @@
 		Big.SIZES[size + 1]     the row of a size            Big.cost(size) -> lights
 		Big.sizeOf(lights)      the largest size they fill   Big.pool(grants) -> a player's own lights, 12 at most
 		Big.over(grants) -> what was granted beyond those: it burns at home
-		Big.holds(memories, start?) -> the largest size a monster with so many memories can have
+		Big.holds(memories, start?) -> the largest size a monster with so many memories holds for good
 		Big.clash(a, b)         1 when a wins, -1 when b wins, 0 at the same size
 
 	studs = height of the body; speed = studs a second; hero = height of the hero on it, 1 = normal; beat = seconds of a
@@ -61,7 +61,8 @@ Big.GRANTS = {
 	champions_18 = 1,
 	champions_27 = 1,
 } :: { [string]: number }
-Big.MEMORIES = { 3, 8, 20 } -- so many different memories and it can be a horse, a house, a hill
+Big.MEMORIES = { 3, 8, 20 } -- so many different memories and it holds a horse, a house, a hill for good; it can be each of them at once
+Big.DIZZY = 12 -- seconds it holds a body that it has not lived enough for
 Big.CUPS = { small = 3, great = 8 }
 
 function Big.cost(size: number): number

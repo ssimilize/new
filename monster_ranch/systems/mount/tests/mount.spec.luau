@@ -645,4 +645,68 @@ return function(t)
 		expect(asked).toBe(1)
 		expect(c:Problems()).toEqual({})
 	end)
+
+	it(
+		"the client: a size she has not lived for: she sways, her eyes swim, hic, and she is a kitten again",
+		function()
+			local h = game(12)
+			local Big = h:System("Big")
+			local look = Big.Look
+			function Big:Look(key, player)
+				local one = look(self, key, player)
+				if one and string.sub(key, 1, 2) == "m_" then
+					one.cap, one.holds = 3, 0
+				end
+				return one
+			end
+			local p = h:Join()
+			local c = t.ClientHarness.new(h, p)
+			c:Advance(0.5)
+			local Mount, Ladder = c.kernel:Get("Mount"), c.kernel:Get("Big")
+			local told, moods, heard = {}, {}, {}
+			c.kernel:_cue("Big.Dizzy"):Connect(function(key, left)
+				table.insert(told, if left then math.round(left) else "over")
+				expect(key).toBe(Mount:Lead())
+			end)
+			local Sound = c.kernel.Core.Stage.Sound
+			local play = Sound.Play
+			function Sound:Play(name, options)
+				if name == "dizzy" then
+					table.insert(heard, options.body)
+				end
+				return play(self, name, options)
+			end
+			local critter = Mount:Body()
+			local mood = critter.Mood
+			function critter:Mood(name)
+				table.insert(moods, name)
+				return mood(self, name)
+			end
+			Ladder:Tap(2)
+			c:Advance(0.5)
+			expect(told).toEqual({ 12 })
+			expect(Ladder:Size(Mount:Lead())).toBe(2)
+			local function sway(seconds: number): number
+				local most = 0
+				for _ = 1, seconds * 10 do
+					c:Advance(0.1)
+					most = math.max(most, math.abs(critter.place.RightVector.Y))
+				end
+				return most
+			end
+			local early = sway(4)
+			sway(2)
+			local late = sway(3)
+			expect(early > 0.01 and late > early * 1.5 and late < 0.12).toBe(true)
+			expect(heard).toEqual({})
+			c:Advance(1.6)
+			expect(heard).toEqual({ 2 })
+			c:Advance(1.5)
+			expect(Ladder:Size(Mount:Lead())).toBe(0)
+			expect(told).toEqual({ 12, "over" })
+			expect(moods).toEqual({ "dizzy", "calm" })
+			expect(sway(1) < 0.02).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end
+	)
 end

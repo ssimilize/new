@@ -7,6 +7,7 @@
 		body:Step(dt, now)             now = { at = CFrame of the feet, speed, turn, vy, air, slope?, flat?, climbs? }
 		                               with legs = { air, vy, glides, swim } the hero is on foot there, and the monster is where
 		                               body.pal says (shared/Beside; whoever moves the hero steps it)
+		body:Dizzy(left | false)       so many seconds she still holds this size: she sways, her eyes swim, and at the end: hic
 		body:Leap(from)                up into the saddle, from that place
 		body:Carried(dt, carry)        somebody else says where hero and monster are (Mount:Carry)
 		body:Away(on)                  the monster is out of the world (a fight shows another copy of it)
@@ -197,6 +198,34 @@ function Body:_idles(pal: any)
 		end)
 end
 
+function Body:Dizzy(left: number | false)
+	local critter = self.critter
+	self.faint = if left then { left = left, t = 0 } else nil
+	if critter then
+		critter:Mood(if left then "dizzy" else "calm")
+	end
+end
+
+-- Slowly at first, further and quicker towards the end; she is still steered as always, only her body does not know it.
+function Body:_sways(dt: number, critter: any): (number, number)
+	local faint = self.faint
+	if not faint then
+		return 0, 0
+	end
+	local was = faint.left
+	faint.left -= dt
+	local much = clamp(1 - faint.left / Rules.DIZZY, 0, 1)
+	faint.t += dt * (1.6 + 2.6 * much)
+	local HIC, Sound = Config.HIC, self.ctx.Stage.Sound
+	if was > HIC.warn and faint.left <= HIC.warn then
+		Sound:Play("dizzy", { body = self.size, at = if self.mine then nil else critter.place.Position })
+	elseif was > HIC.hic and faint.left <= HIC.hic then
+		critter:Squash(-0.24)
+	end
+	local reach = Config.REEL[self.size + 1] * (0.25 + 0.75 * much)
+	return math.sin(faint.t) * reach, math.sin(faint.t * 1.7) * reach * 0.4
+end
+
 function Body:Leap(from: CFrame)
 	self.leap = { from = from, t = 0 }
 	if self.rest then
@@ -250,7 +279,8 @@ function Body:Step(dt: number, now: any)
 			nose = now.slope
 		end
 		self.pitch += (nose - self.pitch) * (1 - exp(-dt * Config.NODS[self.size + 1]))
-		critter:Place(now.at * CFrame.Angles(self.pitch, 0, self.roll))
+		local sideways, forth = self:_sways(dt, critter)
+		critter:Place(now.at * CFrame.Angles(self.pitch + forth, 0, self.roll + sideways))
 		self.aloft = if now.air then self.aloft + dt else 0
 		critter:Drive(now.speed, now.turn)
 		if critter.Trail then

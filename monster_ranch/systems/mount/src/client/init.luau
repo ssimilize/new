@@ -1461,7 +1461,11 @@ local function dress(user: number, row: any)
 			body.size = size
 		end
 	end
+	local was = body.critter
 	body:Wear(row)
+	if body.critter ~= was and row.key then
+		body:Dizzy(ctx:Get("Big"):Dizzy(row.key) or false)
+	end
 	local move = others[user]
 	if user ~= ctx.Player.UserId and (body.pal ~= nil) ~= (row.foot == true and row.line ~= nil) then
 		if body.pal then
@@ -1588,6 +1592,13 @@ function Mount.Init(context)
 					Motion.resize(body.pal, size or 0)
 				end
 				feel:PoppedOther(body, body.pal or others[row.user], from)
+			end
+		end
+	end)
+	ctx.Cue:Subscribe("Big.Dizzy", function(key: string, left: number | false)
+		for _, row in riders do
+			if row.key == key and bodies[row.user] then
+				bodies[row.user]:Dizzy(left)
 			end
 		end
 	end)

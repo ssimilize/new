@@ -8,6 +8,7 @@
 	          play = false | why                a round with equal lights: pool and free are those of the round
 	Global    sizes = { [key] = size }          only of keys that differ from their natural size
 	          hands = { [u<id>] = free lights } what circles everybody
+	          dizzy = { [key] = unix }          this body sinks back then: it has not lived enough for its size (content/Big, DIZZY)
 
 	API
 	  Big:Size(key, player?) -> 0..3            Big:Look(key) -> what its owner says, or nil. player: whose story thing
@@ -23,10 +24,12 @@
 	                                            anything; her own wait outside. nil = over, everything as before; nil, "stay" = over,
 	                                            and every body stays as large as it is now, as far as her own lights carry it
 	  Big:Forget(key)                           it left the world: what hands have put into it flies home at once, what was borrowed from it runs out by itself
-	  Big:RegisterKind(letter, { Look = fn(key, player?) -> nil | { natural, cap, owner = userId | false, purse, may, x?, z?, mine?, hand? } })
+	  Big:RegisterKind(letter, { Look = fn(key, player?) -> nil | { natural, cap, owner = userId | false, purse, may, x?, z?, mine?, hand?, holds? } })
 	                                            mine = true: a story thing, everybody has a size of it for himself
 	                                            hand = 0..3: by a wish the hand of this player may fill it up to this size, when its
 	                                            purse cannot (a thing at a home); with may = false all of it comes from the hand
+	                                            holds = 0..3: a body with an owner can be larger, but sinks back to this size after 12
+	                                            seconds (topic Dizzy). Not in a round (Play)
 	  Big:RegisterPurse(name, fn(player) -> lights)             "home"; "hand" is the pool
 	  Big:RegisterBlock(name, fn(player, key, wish) -> boolean) true = not now. key "u<user id>": into this friend's hand; wish: the player asked, not a system
 	  Big:RegisterLimit(name, fn(player) -> lights | nil)       not more than this just now
@@ -57,6 +60,7 @@ local moved: { [string]: number } = {} -- [slot] = lights more or fewer than a b
 local owned: { [string]: any } = {} -- [key] = { user, purse, size, natural } of own bodies that are not as by nature
 local loans: { any } = {} -- { user, key = false when it is gone, slot, n, back, play = made in a round }
 local plays: { [number]: any } = {} -- [user] = { lights, why, was = { [key] = size } }
+local dizzy: { [string]: number } = {} -- [key] = when it sinks back
 local hush: any = nil -- while several changes are tried as one: { sizes = { [slot] = .. }, players = {} }, told afterwards
 
 function Big:RegisterKind(letter: string, kind)
@@ -232,12 +236,33 @@ local function sized(player: any?, key: string, was: number)
 	end
 end
 
+-- Larger than it has lived for: twelve seconds, then it hiccups and the light is back in the hand. The first clock counts, whatever
+-- it becomes meanwhile; a memory won in time and it stays.
+local function swoons(key: string)
+	local body = owned[key]
+	local look = body and not plays[body.user] and Big:Look(key) or nil
+	local faint = look ~= nil and look.holds ~= nil and body.size > look.holds
+	if faint == (dizzy[key] ~= nil) then
+		return
+	end
+	dizzy[key] = if faint then ctx:Exact() + Rules.DIZZY else nil
+	ctx:Global().dizzy[key] = dizzy[key]
+	ctx:DirtyGlobal("dizzy", key)
+	local owner = faint and ctx:PlayerByUserId(body.user)
+	if owner then
+		ctx.Bus:Publish("Dizzy", owner, { key = key, left = Rules.DIZZY })
+	end
+end
+
 local function resize(player: any, key: string, look: any, size: number)
 	local was, natural = Big:Size(key), look.natural or 0
 	owned[key] = if size ~= natural
 		then { user = look.owner, purse = look.purse or "hand", size = size, natural = natural }
 		else nil
 	sized(player, key, was)
+	if not hush then
+		swoons(key)
+	end
 end
 
 -- So many of them fly home now, the oldest first.
@@ -539,6 +564,7 @@ local function whole(fn: () -> (boolean, string?)): (boolean, string?)
 	end
 	for _, one in news.sizes do
 		sized(one.player, one.key, one.was)
+		swoons(one.key)
 	end
 	for player in news.players do
 		show(player)
@@ -670,6 +696,9 @@ function Big:Play(player: any, lights: number?, why: string?)
 			end
 		end
 		plays[user] = { lights = lights, why = why or "play", was = was }
+		for key in was do
+			swoons(key) -- in a round only the lights decide
+		end
 		fit(player)
 	elseif play then
 		settle(function(loan)
@@ -702,6 +731,7 @@ end
 
 function Big:Forget(key: string)
 	moved[key], owned[key] = nil, nil
+	swoons(key)
 	local givers = {}
 	for index = #loans, 1, -1 do
 		local loan = loans[index]
@@ -740,7 +770,7 @@ end
 
 function Big.Init(context)
 	ctx = context
-	ctx:Global().sizes, ctx:Global().hands = {}, {}
+	ctx:Global().sizes, ctx:Global().hands, ctx:Global().dizzy = {}, {}, {}
 	ctx.Net:Handle("Size", function(player, args)
 		local ok, why = Big:SetSize(player, args.key, args.size, true)
 		if not ok then
@@ -770,6 +800,17 @@ function Big.Init(context)
 		settle(function(loan)
 			return loan.back <= now
 		end)
+		for key, till in table.clone(dizzy) do
+			local body, look = owned[key], Big:Look(key)
+			local owner = body and ctx:PlayerByUserId(body.user)
+			if not owner or not look or body.size <= (look.holds or 3) then
+				swoons(key)
+			elseif till <= now then -- whoever has it just now: a body that gets smaller is never in the way
+				drain(key, math.max(filled(key) - Rules.cost(body.size) + Rules.cost(look.holds), 0))
+				resize(owner, key, look, math.max(look.holds, look.natural))
+				show(owner)
+			end
+		end
 		for _, player in ctx:Players() do -- a limit may have come down, a purse may have shrunk
 			if ctx:Session(player).free ~= Big:Free(player) then
 				fit(player)

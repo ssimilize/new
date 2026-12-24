@@ -24,6 +24,7 @@
 	                                                :Lay(name, { at, count, size }) lights that lie there, in the grass or in a bag
 	  Big:Glow(size) -> light | nil                 one golden light to move yourself: :Put(at, size?) every frame, :Tail(on), :Show(share),
 	                                                :Stop(). nil when too many are out. Whoever shows a light of the game takes this one
+	  Big:Dizzy(key) -> seconds | nil               it has not lived enough for its size and holds it so much longer (content/Big, DIZZY)
 	  Cues  Sized (key, size | nil, was | nil)      Tapped (size)      Refused (key, size, why, lights that are missing)
 ]]
 
@@ -55,7 +56,7 @@ local mineOnce: { [string]: number } = {} -- things that have lights of mine, or
 local ladder = {
 	line = Live.Value("staticat"),
 	size = Live.Value(0),
-	cap = Live.Value(3),
+	dizzy = Live.Value(false :: any), -- how much of its time is left, 1 .. 0
 	free = Live.Value(0),
 	loans = Live.Value(0),
 	lent = Live.Value(false), -- a fight shows its own there (LendLadder)
@@ -295,14 +296,14 @@ function Big:Tap(size: number)
 	local Mount = ctx:Get("Mount")
 	local key = Mount and Mount:Lead()
 	if key and not Mount:Busy() then
-		if size > ladder.capNow then
-			refused(key, size, "It cannot be that big yet.")
-		else
-			Big:Wish(key, size)
-		end
+		Big:Wish(key, size) -- every friend can be every body: only the lights decide
 	end
 end
-ladder.capNow = 3
+
+function Big:Dizzy(key: string): number?
+	local till = ctx.Store:Get("global.Big.dizzy." .. key)
+	return till and math.max(till - ctx:Now(), 0) or nil
+end
 
 -- One up or down (pad, wheel): from what the ladder shows, and twice is two, also while the answer to the first is on its way.
 local step = { from = -1, to = 0, at = 0 }
@@ -433,6 +434,21 @@ function Big.Init(context)
 		known = table.clone(sizes or {})
 		differ(was, known)
 	end)
+	local faint: { [string]: number } = {}
+	ctx.Store:Watch("global.Big.dizzy", function(now)
+		local was = faint
+		faint = table.clone(now or {})
+		for key in faint do
+			if was[key] ~= faint[key] then
+				ctx.Cue:Publish("Dizzy", key, Big:Dizzy(key) or 0)
+			end
+		end
+		for key in was do
+			if not faint[key] then
+				ctx.Cue:Publish("Dizzy", key, false)
+			end
+		end
+	end)
 	local own: { [string]: number } = {}
 	ctx.Store:Watch("session.Big.mine", function(sizes)
 		local was = own
@@ -473,7 +489,7 @@ function Big.Start()
 	touch = Touch.new(ctx, Big, rim)
 	ctx.Store:WhenReady(function()
 		ctx:OnStep(function(dt)
-			local Mount, Friends = ctx:Get("Mount"), ctx:Get("Friends")
+			local Mount = ctx:Get("Mount")
 			local free = Big:Free()
 			lights:Hand(ctx.Player.UserId, math.max(free, 0))
 			lights:Step(dt)
@@ -483,10 +499,8 @@ function Big.Start()
 			local rider = key and ctx.Store:Get("global.Mount.riders.u" .. ctx.Player.UserId)
 			ladder.free(math.max(free, 0))
 			ladder.size(if key then Big:Size(key) else 0)
-			local lead = Friends and Friends.Team and Friends:Team()[1]
-			local cap = if ctx.Store:Get("session.Big.play") then 3 elseif lead then Friends:Holds(lead) else 3
-			ladder.capNow = cap
-			ladder.cap(cap)
+			local left = key and Big:Dizzy(key)
+			ladder.dizzy(if left then math.ceil(left / Rules.DIZZY * 12) / 12 else false)
 			if rider and rider.line then
 				ladder.line(rider.line)
 			end
@@ -511,7 +525,7 @@ function Big.Start()
 			return Hud.Kit.Ladder({
 				Line = shows("Line", ladder.line),
 				Size = shows("Size", ladder.size),
-				Cap = ladder.cap,
+				Dizzy = ladder.dizzy,
 				Free = shows("Free", ladder.free),
 				Wants = shows("Wants"),
 				State = function(size)

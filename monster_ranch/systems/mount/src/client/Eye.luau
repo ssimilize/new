@@ -174,6 +174,11 @@ function Eye:Take(away: boolean)
 			through = function(thing: any): boolean
 				return self.seeing[thing] == true
 			end,
+			-- up there one looks out over the land: the sky stands free over her head
+			horizon = function(): boolean
+				local now = self.who and self.who()
+				return now ~= nil and now.size == 3
+			end,
 		})
 	end
 end

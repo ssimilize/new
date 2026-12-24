@@ -4,6 +4,7 @@ return function(t)
 	local Rules, Rng = t.Content("Big"), t.Package("Rng")
 
 	-- Things t_1.., a wild one w_1, and three monsters a player: m_<user>_1..3.
+	local holds = {} -- [key] = what it holds for good
 	local function world()
 		local h = t.TestKernel.new({ systems = { "big" } })
 		local Big = h:System("Big")
@@ -20,6 +21,7 @@ return function(t)
 				return {
 					natural = 0,
 					cap = 3,
+					holds = holds[key],
 					owner = user,
 					purse = "hand",
 					may = player == nil or player.UserId == user,
@@ -335,6 +337,66 @@ return function(t)
 	end
 
 	describe("Big: from one into another", function()
+		it(
+			"every friend can be every body; what it has not lived for sinks back after twelve seconds",
+			function()
+				local h, Big = world()
+				local p = h:Join()
+				local one, two = "m_" .. p.UserId .. "_1", "m_" .. p.UserId .. "_2"
+				holds[one], holds[two] = 1, 0
+				local told = {}
+				h.kernel.Bus:Subscribe("Big.Dizzy", function(_, what)
+					table.insert(told, what.key .. " " .. what.left)
+				end)
+				for _, reason in
+					{ "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff" }
+				do
+					Big:Grant(p, reason)
+				end
+				local all = Big:Free(p)
+				h:Call(p, "Big.Size", { key = one, size = 1 })
+				expect(told).toEqual({}) -- a horse it holds
+				h:Advance(1)
+				h:Call(p, "Big.Size", { key = one, size = 3 })
+				expect(told).toEqual({ one .. " 12" })
+				expect(h:Client(p).global.Big.dizzy[one] ~= nil).toBe(true)
+				h:Advance(8)
+				h:Call(p, "Big.Size", { key = one, size = 2 }) -- another body in between starts no new clock
+				h:Advance(3)
+				expect(Big:Size(one)).toBe(2)
+				h:Advance(2)
+				expect(Big:Size(one)).toBe(1)
+				expect(Big:Free(p)).toBe(all - 1)
+				expect(h:Client(p).global.Big.dizzy).toEqual({})
+				-- a memory in time, and it stays
+				h:Call(p, "Big.Size", { key = two, size = 1 })
+				h:Advance(6)
+				holds[two] = 1
+				h:Advance(10)
+				expect(Big:Size(two)).toBe(1)
+				expect(h:Client(p).global.Big.dizzy).toEqual({})
+				-- in a round nobody gets dizzy; after a feast that lets her stay she does
+				Big:Play(p, 12, "ring")
+				h:Advance(1)
+				h:Call(p, "Big.Size", { key = one, size = 3 })
+				h:Advance(20)
+				expect(Big:Size(one)).toBe(3)
+				Big:Play(p, nil, "stay")
+				expect(Big:Size(one)).toBe(3)
+				h:Advance(14)
+				expect(Big:Size(one)).toBe(1)
+				-- several at once
+				Big:Sizes(p, { [one] = 2, [two] = 2 })
+				expect(h:Client(p).global.Big.dizzy[one] ~= nil and h:Client(p).global.Big.dizzy[two] ~= nil).toBe(
+					true
+				)
+				h:Advance(14)
+				expect(Big:Size(one) + Big:Size(two)).toBe(2)
+				expect(Big:Free(p)).toBe(all - 2)
+				holds[one], holds[two] = nil, nil
+			end
+		)
+
 		it("grants beyond twelve are not lost: they burn at home", function()
 			local h, Big = world()
 			local p = h:Join()

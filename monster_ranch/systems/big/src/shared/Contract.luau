@@ -12,11 +12,13 @@ return function(T, _Content)
 		Topics = {
 			"Sized", -- player | nil, { key, size, was }
 			"Pool", -- player, { pool, why }
+			"Dizzy", -- owner, { key, left }: it has not lived enough for this size and sinks back in so many seconds
 		},
 		Cues = {
 			"Sized", -- key, size | nil, was | nil: nil = its natural size
 			"Refused", -- key, size, why, lacks: it cannot be that size here and now; lacks = so many lights too few, 0 = another reason
 			"Tapped", -- size: a silhouette of the ladder, in the same frame
+			"Dizzy", -- key, left | false: it cannot hold this size for longer than that; false = over, it sank or it stays
 			"Held", -- key | false, at, tall, want: a finger has this thing by the light; want = 0..1 of the way to the next size
 		},
 		State = { session = true, global = true },
