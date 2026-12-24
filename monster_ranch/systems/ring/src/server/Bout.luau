@@ -227,6 +227,11 @@ function Bout:_choose()
 	local other = self:_hop(side)
 	if other then
 		self.go = { monster = other, body = 0, off = Brains.off(self.brain, self.rng) }
+		-- Whoever hops in may do his trick at once: that is what makes them a team.
+		local ready, fits = Rules.ready(side, other)
+		if ready and table.find(fits, 0) and self.rng:Next() < 0.6 then
+			self.go.use = true
+		end
 		return
 	end
 	local index = Rules.next(side)
@@ -247,8 +252,8 @@ function Bout:_choose()
 		}, self.rng),
 		off = Brains.off(brain, self.rng),
 	}
-	local ready, fits = Rules.ready(side)
-	if not ready or side.act ~= index then
+	local ready, fits = Rules.ready(side, index)
+	if not ready then
 		self.glows = false
 	elseif self.tells then
 		-- A wild one: it glows for one beat, then it does it, whatever it has to become for that. A kitten never.
@@ -268,7 +273,7 @@ function Bout:_choose()
 end
 
 function Bout:_trick(member): Tricks.Trick?
-	local monster = member.use and member.side.team[member.side.act]
+	local monster = member.use and member.side.team[self:_index(member)]
 	return monster and Tricks.Powers[monster.power or ""] or nil
 end
 
@@ -335,7 +340,7 @@ function Bout:Answer(uid: string, beat: number, size: number, off: number): (boo
 	local index = self:_index(member)
 	local bodies
 	if member.use then
-		local _, fits = Rules.ready(member.side)
+		local _, fits = Rules.ready(member.side, index)
 		bodies = fits
 	else
 		bodies = Rules.bodies(member.side, index)
@@ -377,8 +382,8 @@ function Bout:Use(uid: string, beat: number): (boolean, string?)
 		self.hooks.changed(self)
 		return true
 	end
-	local ready, fits = Rules.ready(member.side)
-	if member.named or not ready then
+	local ready, fits = Rules.ready(member.side, self:_index(member))
+	if not ready then
 		return false, "Not just now."
 	elseif member.go and not table.find(fits, member.go.body) then
 		member.go = nil -- it does not go with that body: she is asked again
@@ -410,6 +415,26 @@ function Bout:Name(uid: string, beat: number, index: number): (boolean, string?)
 	return true
 end
 
+-- A rope that reaches a team pulls in the one of the bench that has the most stars.
+function Bout:_pull(answers: { [string]: any })
+	for id, answer in answers do
+		local side = if id == "foe" then self.foe else self.rules.sides[id]
+		local other = if id == "foe" then self.rules.sides[next(self.rules.sides) :: any] else self.foe
+		local trick = answer.use and Tricks.Powers[side.team[answer.monster].power or ""]
+		if trick and trick.pulls and other then
+			local best = nil
+			for index, monster in other.team do
+				if index ~= other.act and monster.stars < other.need then
+					if not best or monster.stars > other.team[best].stars then
+						best = index
+					end
+				end
+			end
+			answer.pull = best
+		end
+	end
+end
+
 function Bout:_close()
 	local answers, gone = {}, {}
 	self.asleep = if self:_heard() then 0 else self.asleep + 1
@@ -430,6 +455,7 @@ function Bout:_close()
 		end
 	end
 	answers.foe = answers.foe or self.go
+	self:_pull(answers)
 	self.turned = true
 	local result = Rules.step(self.rules, answers)
 	result.beat = self.beat

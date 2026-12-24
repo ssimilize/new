@@ -36,7 +36,10 @@ Pictures: `python tools/shot.py ring/<scene> --size 568x320` with `house` (a who
 - **The length of a beat follows the largest body the wild one can still have**, not the one it takes now: steady music, and no hint in it.
 - **Cloud and float in the wild** show its next body at once; they do not stretch the beat.
 - **Its last body always gets a beat of its own**, however many stars came at once: the last picture is a kitten.
-- **Two ropes at once** (lasso) pull both.
+- **Two ropes at once** (lasso) pull both. A rope brings in the one of the bench who has the most stars; nobody has to point.
+- **My own hand counts until the clash.** Whatever the server last heard of this beat never undoes a newer tap on the screen.
+- **In her very first fight** nobody waits on the bench: one thing at a time. From then on her friends may hop in against anybody, but against a
+  wild one that is no hill the first of hers that rests ends it.
 - **A champion** plays the solver's mix with one beat in five by chance; after a tie its "anything goes" row.
 - **Somebody new** (her first ten fights) is waited for, one second at most, on both sides alike.
 - **An old hill feints** from the seventh land on, in every second beat at most: for 0.7 s it is something else, then what it will be, with the

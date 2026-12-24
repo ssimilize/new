@@ -21,7 +21,7 @@
 	                                                hops? = swaps out whoever is tired; a team row may have a `brain` of its own }
 	                                                habit? = Ring:Habit of somebody: it fights as she does
 	                                                a champion plays hidden, like people. Against a wild one that is no hill
-	                                                each player has only the one she rides (RING.md 1)
+	                                                her friends may hop in, but the first of hers that rests ends it (RING.md 1)
 	  Ring:Duel(a, b, cup) -> id | nil, why         two players, hidden, the lights of the cup for both; nobody's Big moves
 	  Ring:Of(player) -> row of fights | nil        Ring:Stop(id, why)        Ring:Habit(player) -> { 68 numbers }
 ]]
@@ -121,20 +121,25 @@ local function show(fight: any)
 				mine.body = member.side.last
 			end
 			mine.stars, mine.charge = monster.stars, monster.charge
-			local asked = bout.phase == "open" and index > 0
-			local _, tricks = Rules.ready(member.side)
-			mine.may = if asked then set(Rules.bodies(member.side, index)) else 0
+			-- Of whoever stands there, also when another one hops in: she may think better of it.
+			local stood = Rules.next(member.side)
+			local asked = bout.phase == "open" and stood > 0
+			local _, tricks = Rules.ready(member.side, stood)
+			mine.may = if asked then set(Rules.bodies(member.side, stood)) else 0
 			mine.can = if asked then set(tricks) else 0
-			mine.stay = if asked then Rules.stay(member.side, index, member.body) else 0
+			mine.stay = if asked then Rules.stay(member.side, stood, member.body) else 0
 			mine.answered = member.go ~= nil
 			-- Hidden: that a trick comes is heard when the beat is open to all.
 			mine.use = if member.use and not bout.hidden then monster.power else false
-			mine.stands = member.side.act > 0 -- somebody of hers stands there: whoever swaps in is a kitten
-			mine.swap = asked
-				and (not mine.stands or member.side.stuck ~= 1 and member.side.hops < Rules.HOPS)
+			mine.stands = member.side.act -- who of hers stands there: whoever hops in for this one is a kitten. 0 = nobody
 			mine.most = member.side.most
 			for n, one in member.side.team do
-				mine.team[n].stars = one.stars
+				local seat = mine.team[n]
+				-- What anybody can see: its stars, the lights on its collar; and so whether it may come in, and with its trick.
+				seat.stars, seat.charge = one.stars, one.charge
+				seat.may = bout.phase == "open" and Rules.may(member.side, n)
+				local _, fits = Rules.ready(member.side, n)
+				seat.can = if seat.may then set(fits) else 0
 			end
 		end
 	end
@@ -194,7 +199,7 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 	local uid = uidOf(player)
 	local cup = fight.cup
 	-- `last` stays empty: with the first change after the bow she may be anything, also what she is.
-	local side = Rules.side(list, { most = most(player, list[1].key), act = 1 })
+	local side = Rules.side(list, { most = most(player, list[1].key), act = 1, single = fight.single })
 	if cup then
 		side = if given then given.side else cupSide(list, cup)
 	end
@@ -213,6 +218,9 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 			power = monster.power,
 			holds = side.team[index].holds,
 			stars = 0,
+			charge = 0,
+			may = false,
+			can = 0,
 		}
 	end
 	ctx:Global().fights[fight.bout.id].sides[uid] = {
@@ -228,9 +236,8 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		can = 0,
 		stay = 0,
 		answered = false,
-		stands = true,
+		stands = 1,
 		use = false,
-		swap = false,
 		most = side.most,
 		act = 1,
 		team = shown,
@@ -603,9 +610,11 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 		patient = shy and #players == 1 and ctx:Section(players[1]).fights < Config.FIRST,
 	})
 	local fight = fights[id]
+	fight.single = shy and size < 3
 	local why
 	for index, player in players do
-		local ok, no = enter(fight, player, index > 1 or shy and size < 3)
+		-- In her very first fight nobody waits on the bench.
+		local ok, no = enter(fight, player, index > 1 or foe.brain == "first")
 		why = why or no
 		if not ok and index == 1 then
 			fights[id] = nil

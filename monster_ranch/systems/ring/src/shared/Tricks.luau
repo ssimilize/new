@@ -6,6 +6,7 @@
 	A power (id of content/Powers), used once a fight in one beat. me, it = sides, before the next beat begins:
 	  aimed      it is aimed at the other one: foil lets these bounce off
 	  ready      fn(me, monster) -> boolean        more than being charged
+	  stood      only for one that stood there in the last beat: whoever has just come in has no body to do it with
 	  bodies     fn(me, size) -> boolean           which of its bodies go with it
 	  sees       "kitten": it hears whether the other is a kitten before it chooses. "body": it lands late and sees all
 	  clash      fn(won, mine, its, me, other) -> won     won = 1, 0, -1 for the one who uses it; other = the other's power
@@ -13,14 +14,14 @@
 	  heavy      a clash it wins counts one star more; what is left over falls on the next one that comes in
 	  shield     a lost clash costs nothing
 	  heals      a star falls off
-	  trap       the body stays in the ring as an echo until somebody steps into it with a body that it beats
+	  trap       the body stays in the ring as an echo until somebody steps into it with the same body or one that it beats
 	  pulls      fn(mine, its) -> boolean          the other one is pulled in: next beat a kitten stands there, another one
 	                                              of its team if the answer names one (pull = index)
 	  after      fn(me, it, mine, its, monster)    whoever won; monster = the other one in the ring
 
 	A trait (id of content/Stuffs), always on:
-	  charge     beats fewer until the power is ready          lastBeat   fights on for one beat with all its stars
-	  bounces    a power aimed at it does nothing              rests      one star falls off whenever it hops out
+	  free       its hops are not counted                      lastBeat   fights on for one beat with all its stars
+	  bounces    a power aimed at it does nothing              rests      one star falls off when it hops out, the first time
 	  close      share by which its tap beside the beat counts less, always
 	  again      the same, once, when it is one star from resting and would have lost the tap
 	  hurt       fn(me, monster)                  a star hit it, the first time
@@ -30,6 +31,7 @@
 export type Trick = {
 	aimed: boolean?,
 	ready: ((any, any) -> boolean)?,
+	stood: boolean?,
 	bodies: ((any, number) -> boolean)?,
 	sees: string?,
 	clash: ((number, number, number, any, Trick) -> number)?,
@@ -43,7 +45,7 @@ export type Trick = {
 	after: ((any, any, number, number, any) -> ())?,
 }
 export type Trait = {
-	charge: number?,
+	free: boolean?,
 	lastBeat: boolean?,
 	bounces: boolean?,
 	rests: boolean?,
@@ -76,6 +78,7 @@ local Powers: { [string]: Trick } = {
 	},
 	-- The body it had is still standing there too: a clash that this one would win is one step better.
 	copy = {
+		stood = true,
 		ready = function(me)
 			return me.last >= 0
 		end,
@@ -90,6 +93,7 @@ local Powers: { [string]: Trick } = {
 	bubble = { shield = true },
 	-- It hangs in the air until the other one stands there, and lands one step larger or smaller than it was.
 	float = {
+		stood = true,
 		sees = "body",
 		bodies = function(me, size)
 			return math.abs(size - me.last) == 1
@@ -144,10 +148,11 @@ local Traits: { [string]: Trait } = {
 		end,
 	},
 	clay = { close = 0.2 },
-	-- It sticks to the one it has hit: that one cannot become smaller in the next beat.
+	-- It sticks to the one it has hit: that one cannot hop out in the next beat, and only become bigger.
 	plush = {
 		won = function(_, it, _, its)
 			it.mask = bit32.band(it.mask, 15 - (bit32.lshift(1, its) - 1))
+			it.stuck = 1
 		end,
 	},
 	foil = { bounces = true },
@@ -158,7 +163,8 @@ local Traits: { [string]: Trait } = {
 		end,
 	},
 	film = { again = 0.5 },
-	fluff = { charge = 1 },
+	-- Suddenly it is there: its hops are not counted.
+	fluff = { free = true },
 	moon = { rests = true },
 }
 

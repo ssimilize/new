@@ -8,7 +8,8 @@
 		local fight = Rules.fight({ u1 = us }, foe)
 		Rules.bodies(us, us.act) -> { size }           what it may become now
 		Rules.why(us, us.act, size) -> nil | why       nil = yes; "lights" "holds" "same" "trick"
-		Rules.ready(us) -> boolean                     its power may be used in this beat
+		Rules.ready(us, index) -> boolean, { size }    its power may be used in this beat, and with which bodies. Whoever hops
+		                                               in or comes next may use his at once
 		Rules.stay(us, index, was) -> size             nobody has said anything: it stays as it is, if it may
 		Rules.step(fight, { u1 = { body = 0, off = 0.02 }, foe = { body = 2, off = 0.1 } }) -> result
 	    an answer: { body, off, use = boolean?, monster = index?, pull = index? }
@@ -17,7 +18,7 @@
 	A side: team, act = index of the one in the ring (0 = nobody yet: the next answer names one, with any body), last = its
 	body (-1 = none yet), most = the largest size its lights allow, need = stars until one rests. shrinks = a wild one: it does
 	not rest but becomes one body smaller, and its lights fly to the others; stars left over count for the next body. Shrunk to a
-	kitten it needs one star less.
+	kitten it needs one star less. single = the first one of the team that rests ends it (against a wild one that is no hill).
 	Everybody of `sides` meets the foe alone: two right answers are two stars. A duel is one side against the other's as foe.
 
 	A result: { beat, foe = body, sides = { [id] = { body, won = 1 | -1, tie, stars = mine now, gain, power?, spared? } },
@@ -49,6 +50,7 @@ export type Side = {
 	most: number,
 	need: number,
 	shrinks: boolean,
+	single: boolean,
 	hops: number, -- swaps so far
 	-- What the last beat left behind for this one:
 	mask: number, -- the bodies it may have
@@ -94,6 +96,7 @@ function Rules.side(team: { any }, options: any?): Side
 		most = o.most or 3,
 		need = o.need or Rules.STARS,
 		shrinks = o.shrinks == true,
+		single = o.single == true,
 		hops = 0,
 		mask = ALL,
 		small = 0,
@@ -171,11 +174,14 @@ function Rules.stay(side: Side, index: number, was: number?): number
 	return if band(side.mask, lshift(1, body)) ~= 0 then body else Rules.bodies(side, index)[1]
 end
 
--- The bodies its power goes with in this beat; empty = not now.
-function Rules.ready(side: Side): (boolean, { number })
-	local monster = side.team[side.act]
+-- The bodies its power goes with in this beat; empty = not now. index: of the team, nil = whoever is asked.
+function Rules.ready(side: Side, index: number?): (boolean, { number })
+	local who = index or Rules.next(side)
+	local monster = side.team[who]
 	local row = monster and power(monster)
-	if not row or monster.uses < 1 or monster.charge < Rules.CHARGE - (trait(monster).charge or 0) then
+	if not row or monster.uses < 1 or monster.charge < Rules.CHARGE then
+		return false, {}
+	elseif row.stood and who ~= side.act then
 		return false, {}
 	elseif row.ready and not row.ready(side, monster) then
 		return false, {}
@@ -196,7 +202,7 @@ function Rules.ready(side: Side): (boolean, { number })
 		end
 		return #list > 0, list
 	end
-	local list = Rules.bodies(side, side.act)
+	local list = Rules.bodies(side, who)
 	if fits then
 		for i = #list, 1, -1 do
 			if not fits(side, list[i]) then
@@ -219,7 +225,9 @@ function Rules.may(side: Side, index: number): boolean
 	elseif side.act == 0 then
 		return true
 	end
-	return side.stuck ~= 1 and side.hops < Rules.HOPS and side.team[side.act].stars < side.need
+	return side.stuck ~= 1
+		and (side.hops < Rules.HOPS or trait(monster).free == true)
+		and side.team[side.act].stars < side.need
 end
 
 -- Who comes in when nobody is named: the one in the ring, or the next one with stars to spare.
@@ -241,6 +249,8 @@ function Rules.left(side: Side): number
 	for index, monster in side.team do
 		if monster.stars < side.need or index == side.act then
 			n += 1
+		elseif side.single then
+			return 0
 		end
 	end
 	return n
@@ -270,7 +280,7 @@ local function role(side: Side, answer: Answer): Role
 	local index = answer.monster or Rules.next(side)
 	local monster = side.team[index]
 	local trick = nil
-	if answer.use and index == side.act then
+	if answer.use then
 		trick = power(monster)
 		monster.uses -= 1
 		monster.charge = 0
@@ -423,13 +433,13 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			n = 0
 		end
 		local spared = n == 0
-		-- An echo in the ring hits whoever has stepped into it with a body it beats.
+		-- An echo in the ring hits whoever has stepped into it with the same body or one it beats.
 		local gain, got = 0, 0
-		if me.side.trap >= 0 and Rules.clash(me.side.trap, foe.body) > 0 and not its.shield then
+		if me.side.trap >= 0 and Rules.clash(me.side.trap, foe.body) >= 0 and not its.shield then
 			gain += star(foe.side, foe.monster, 1)
 			sprung[me.side], me.sprung = true, true
 		end
-		if foe.side.trap >= 0 and Rules.clash(foe.side.trap, me.body) > 0 and not mine.shield then
+		if foe.side.trap >= 0 and Rules.clash(foe.side.trap, me.body) >= 0 and not mine.shield then
 			got += star(me.side, me.monster, 1)
 			sprung[foe.side], foe.sprung = true, true
 		end
@@ -506,9 +516,9 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		local side, monster = one.side, one.monster
 		local before = side.act
 		if before > 0 and before ~= one.index then
-			side.hops += 1
+			side.hops += if one.trait.free then 0 else 1
 			local out = side.team[before]
-			if trait(out).rests and out.stars > 0 and out.stars < side.need then
+			if trait(out).rests and not out.spent and out.stars > 0 and out.stars < side.need then
 				out.stars -= 1
 				out.spent = true
 				one.shows = out.stuff

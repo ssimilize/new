@@ -266,12 +266,24 @@ function Show:May(size: number): boolean
 	local side = plan and plan.sides[self.uid]
 	if side == nil or not self:_open() then
 		return false
-	elseif self.named and self:Side().stands then
+	elseif self.power then
+		return has(self:_can(), size)
+	elseif self.named and self:Side().stands > 0 then
 		return size == 0 -- whoever hops in is a kitten
 	elseif self.named then
 		return size <= self.row.sides[self.uid].most
 	end
-	return has(if self.power then side.can else side.may, size)
+	return has(side.may, size)
+end
+
+-- The bodies the trick goes with, of the one that stands there or of the one that hops in.
+function Show:_can(): number
+	if self.named then
+		return self:Side().team[self.named].can
+	end
+	local plan = self.plans[self.beat]
+	local side = plan and plan.sides[self.uid]
+	return if side then side.can else 0
 end
 
 -- My side in the row, my team.
@@ -349,12 +361,12 @@ function Show:CanPower(): boolean
 	elseif self.power then
 		return not self:_sees() -- what looks ahead has looked already
 	end
-	return not self.named and side.can > 0
+	return self:_can() > 0
 end
 
 function Show:_sees(): boolean
 	local side = self:Side()
-	local monster = side and side.team[math.max(1, side.act)]
+	local monster = side and side.team[self.named or math.max(1, side.act)]
 	local trick = monster and Tricks.Powers[monster.power or ""]
 	return trick ~= nil and trick.sees ~= nil
 end
@@ -364,13 +376,13 @@ function Show:Power(): number?
 		return nil
 	end
 	local me = self.people[self.uid]
+	self.touched = self.beat
 	if self.power then
 		self.power = nil
 	else
 		self.power = true
 		me.fighter:Act("trick", 0.7)
-		local side = self.plans[self.beat].sides[self.uid]
-		if self.answer and not has(side.can, self.answer.body) then
+		if self.answer and not has(self:_can(), self.answer.body) then
 			self.answer = nil -- that body does not go with it: she is asked again
 		end
 	end
@@ -400,11 +412,11 @@ function Show:MaySwap(index: number): boolean
 	local side = self:Side()
 	if not side or not self:_open() or self.power then
 		return false
-	elseif index == side.act or index == self.named then
-		return self.named ~= nil and index == side.act -- back again
+	elseif index == side.stands or index == self.named then
+		return self.named ~= nil and index == side.stands -- back again
 	end
 	local monster = side.team[index]
-	return monster ~= nil and monster.stars < Rules.STARS and side.swap ~= false
+	return monster ~= nil and monster.may
 end
 
 function Show:Swap(index: number): number?
@@ -412,7 +424,8 @@ function Show:Swap(index: number): number?
 		return nil
 	end
 	local me = self.people[self.uid]
-	self.named = if index ~= self:Side().act then index else nil
+	self.named = if index ~= self:Side().stands then index else nil
+	self.touched = self.beat
 	self.answer = nil
 	self:_swap(me, index)
 	self:_tell()
@@ -931,7 +944,9 @@ function Show:Step(dt: number, now: number): any
 			if event and event.sides[uid] then
 				body, act = event.sides[uid].body, event.sides[uid].monster or act
 			end
-			if body and person.done ~= body and (uid ~= self.uid or not self.answer) then
+			-- My own hand is newer than what the server last heard of it.
+			local theirs = uid ~= self.uid or not self.answer and (event or self.touched ~= self.beat)
+			if body and person.done ~= body and theirs then
 				person.done = body
 				if act and act ~= person.act and act > 0 then
 					self:_swap(person, act)

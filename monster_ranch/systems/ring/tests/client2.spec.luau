@@ -162,4 +162,42 @@ return function(t)
 		expect(m:Row(friend) ~= nil).toBe(true) -- she goes on alone
 		expect(c:Problems()).toEqual({})
 	end)
+
+	it("against a wild house I send a friend in, and think better of it", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join({ { line = "staticat" }, { line = "inklet" } }, 4)
+		local c = t.ClientHarness.new(m.h, p, {
+			viewport = t.Roblox.Vector2.new(568, 320),
+			clients = { "big", "ring", "hud" },
+		})
+		c:Advance(0.3)
+		local ring = c.kernel:Get("Ring")
+		local function bench()
+			c:Click(c.kernel:Get("Hud"):Find("ring"):FindFirstChild("Bench1"))
+		end
+		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ line = "budling", size = 2 }) })
+		c:Advance(0.2)
+		local show = ring:Show()
+		local me = show.people["u" .. p.UserId]
+		expect(until_(c, 8, function()
+			return show.phase == "wait" and show:MaySwap(2)
+		end)).toBe(true)
+		c:Advance(0.1)
+		bench()
+		expect(me.fighter.line).toBe("inklet")
+		expect(show:May(1)).toBe(false)
+		c:Advance(0.3)
+		expect(show.mine).toBe(0) -- she hops in as a kitten, and that is the answer
+		expect(m:Row(p).sides["u" .. p.UserId].line).toBe("inklet")
+		bench() -- she who stood there
+		expect(me.fighter.line).toBe("staticat")
+		expect(show:May(1)).toBe(true)
+		c:Advance(0.3)
+		expect(show.answer).toBe(nil)
+		taps(c, 1)
+		expect(show.mine).toBe(1)
+		c:Advance(0.2)
+		expect(m:Row(p).sides["u" .. p.UserId].body).toBe(1)
+		expect(c:Problems()).toEqual({})
+	end)
 end

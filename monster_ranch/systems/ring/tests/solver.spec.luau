@@ -57,8 +57,8 @@ return function(t)
 		for index in one.team do
 			if Rules.may(one, index) then
 				table.insert(list, (index - 1) .. "0" .. table.concat(Rules.bodies(one, index)))
-				local ready, bodies = Rules.ready(one)
-				if index == one.act and ready then
+				local ready, bodies = Rules.ready(one, index)
+				if ready then
 					table.insert(list, (index - 1) .. "1" .. table.concat(bodies))
 				end
 			end

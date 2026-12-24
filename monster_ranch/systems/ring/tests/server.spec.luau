@@ -393,6 +393,63 @@ return function(t)
 			expect(m:Row(p).sides["u" .. p.UserId].line).toBe("budling")
 			expect(m.Big:Size("m_" .. p.UserId .. "_1")).toBe(0)
 		end)
+
+		it("against a wild house her friends hop in too, and the first that rests ends it", function()
+			local m = Meadow.new()
+			local p = m:Join({ {}, { line = "budling" }, { line = "inklet" } }, 3)
+			local id = challenge(m, p, m:Wild({ size = 2 }))
+			local uid = "u" .. p.UserId
+			local row = m:Seen(p)
+			expect(#row.sides[uid].team).toBe(3)
+			m.h:Call(p, "Ring.Swap", { fight = id, id = "m3" })
+			m.h:Call(p, "Ring.Answer", { fight = id, beat = row.beat, size = 0, off = 0 })
+			m:Next(p)
+			expect(m:Row(p).sides[uid].line).toBe("inklet")
+			for _ = 1, 30 do -- now always the wrong one
+				row = m:Seen(p)
+				if not row or row.over then
+					break
+				end
+				m.h:Invoke(p, "Ring.Answer", { fight = id, beat = row.beat, size = m:Wrong(p), off = 900 })
+				m.h:Advance(0.5)
+			end
+			m.h:Advance(3)
+			local told = m.log[#m.log]
+			expect(told.topic).toBe("Over")
+			expect(told.detail.won).toBe(false)
+			expect(told.detail.draw).toBe(false)
+			expect(told.detail.beats < 12).toBe(true)
+		end)
+
+		it("whoever hops in may do his trick at once, when the lights on his collar are lit", function()
+			local m = Meadow.new()
+			local p = m:Join({ { line = "staticat" }, { line = "budling" } }, 12)
+			local id = challenge(m, p, m:Wild({ size = 3 }))
+			local uid = "u" .. p.UserId
+			local function beat(swap: string?, use: boolean?): any
+				local row = m:Seen(p)
+				if swap then
+					m.h:Call(p, "Ring.Swap", { fight = id, id = swap })
+				end
+				if use then
+					m.h:Call(p, "Ring.Power", { fight = id, beat = row.beat })
+				end
+				local size = if swap then 0 else m:Right(p)
+				m.h:Call(p, "Ring.Answer", { fight = id, beat = row.beat, size = size, off = 0 })
+				m:Next(p)
+				return events(m, p)[#events(m, p)].payload.sides[uid]
+			end
+			expect(m:Seen(p).sides[uid].team[2].can).toBe(0) -- no light yet
+			for _ = 1, 3 do
+				beat()
+			end
+			beat("m2")
+			local row = m:Seen(p)
+			expect(row.sides[uid].team[1].charge).toBe(3) -- they stay lit on the bench
+			expect(row.sides[uid].team[1].can).toBe(1) -- as a kitten
+			expect(beat("m1", true).power).toBe("bolt")
+			expect(m:Seen(p).sides[uid].team[2].may).toBe(false) -- two hops, no more
+		end)
 	end)
 
 	describe("The first fight", function()

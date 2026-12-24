@@ -157,7 +157,8 @@ function Bar:Refresh()
 	if not side then
 		return
 	end
-	local lead = side.team[show.named or math.max(1, side.act)]
+	local now = show.named or math.max(1, side.act)
+	local lead = side.team[now]
 	local live = self.live
 	live.line(lead and lead.line or side.line)
 	live.size(show.mine)
@@ -167,10 +168,12 @@ function Bar:Refresh()
 	end
 	live.hint(show:Hint())
 	self.power(lead and lead.power or nil)
-	self.fill(if show:CanPower() then 1 else math.min(0.99, side.charge / Rules.CHARGE))
+	self.fill(
+		if show:CanPower() then 1 else math.min(0.99, (lead and lead.charge or side.charge) / Rules.CHARGE)
+	)
 	local n = 0
 	for index, monster in side.team do
-		if index ~= side.act and n < 2 then
+		if index ~= now and n < 2 then
 			n += 1
 			local out = monster.stars >= Rules.STARS
 			self.bench[n]({
