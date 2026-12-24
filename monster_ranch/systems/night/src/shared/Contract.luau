@@ -7,6 +7,13 @@ return function(T)
 		Actions = {
 			-- At the bell of my own ranch: 0 the last night I have won once more, 1 my next one, 2 five further on -> { night }
 			Ring = { args = T.struct({ bell = T.integer(0, 2) }), rate = 1 },
+			-- At the bell of somebody who is at home: may I defend this home with you? -> { till }
+			Knock = { args = T.struct({ user = T.userId }), rate = 1 },
+			-- The owner's word; later = not now, but it may ask again (she has the hammer in her hand) -> {}
+			Answer = {
+				args = T.struct({ user = T.userId, yes = T.boolean, later = T.optional(T.boolean) }),
+				rate = 1,
+			},
 			-- Everything there is to know about a night in sight -> see Server `look`, or { night = false }
 			Look = { args = T.struct({ user = T.userId }), rate = 2 },
 			-- Pulls a light out of `from` (a thing, or me) into `to`, so that it gets that large -> { ok = true } | { why }
@@ -26,17 +33,20 @@ return function(T)
 			"News",
 			-- Where they are, five times a second; may get lost (shared/Crowd)
 			"Crowd",
-			-- To each who was there: { night, won, first, waves, stars, stuffs, laughs }
+			-- To each who was there: { night, won, first, waves, stars, stuffs, laughs, home = name of an owner whose home she has saved for the first time | nil }
 			"Dawn",
+			"Knocks", -- to the owner: { user, till }: somebody stands at my bell and would like to help
+			"Answered", -- to the one who knocked: { user, yes }
+			"Calls", -- to a friend who has won enough: { user }: this one has just rung the bell
 		},
 		Topics = {
 			"Rang", -- player, { night }
 			"Waved", -- player, { night, stars }: a wave is past and she has moved a light in it
-			"Won", -- player, { night, first, owner = user id }: for each who was there
+			"Won", -- player, { night, first, owner = user id, new = a home she has never saved before }: for each who was there
 			"Laughed", -- player, { kind, trick | false }: rolled down the hill, her light is nearest
 		},
 		-- global: open = { [u<user>] = { user, site, x, z, night, traits, machine, phase = "table" | "on" | "dawn", wave, of, till, won } }
-		-- profile: { best, set, laughs, count, pay = { day, waves }, helped = game day }
+		-- profile: { best, set, laughs, count, pay = { day, waves }, helped = game day, homes = { [user id] = night }, wall = { { user, night } } }
 		-- session: { night = false | user id: whose night I am in }
 		State = { global = true, profile = true, session = true },
 	}

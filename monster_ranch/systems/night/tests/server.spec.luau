@@ -235,5 +235,63 @@ return function(t)
 			w.h:Advance(Config.DAWN + 1)
 			expect(w.ring(p).night).toBe(1)
 		end)
+
+		it("lets a friend who has won three nights knock, and the owner says yes or no", function()
+			local w = boot()
+			local owner, guest = w.join(), w.join()
+			w.h:Advance(2)
+			w.stand(owner, owner, 0, 0)
+			local function knock()
+				w.stand(guest, owner, Field.bell(w.h:System("Home"):Pieces(owner)))
+			end
+			local ask = { user = owner.UserId }
+			knock()
+			expect(w.h:Reject(guest, "Night.Knock", ask)).toBe("Win three nights at your own home first.")
+			w.h:Section(guest, "Night").best = 4
+			w.h:Advance(2)
+			expect(w.h:Reject(guest, "Night.Knock", ask)).toBe("Only friends open the door to you yet.")
+			w.h.adapters.friends[guest.UserId] = { [owner.UserId] = true }
+			w.stand(guest, guest, 0, 0)
+			w.h:Advance(2)
+			expect(w.h:Reject(guest, "Night.Knock", ask)).toBe("Come to the bell.")
+			knock()
+			w.h:Advance(2)
+			w.h:Call(guest, "Night.Knock", ask)
+			expect(w.h:LastEvent(owner, "Night.Knocks").payload.user).toBe(guest.UserId)
+			-- Nobody rings for her, and nobody answers for her.
+			w.h:Reject(guest, "Night.Answer", { user = guest.UserId, yes = true })
+			expect(w.row(owner)).toBe(nil)
+			w.h:Call(owner, "Night.Answer", { user = guest.UserId, yes = false })
+			expect(w.h:LastEvent(guest, "Night.Answered").payload.yes).toBe(false)
+			w.h:Advance(30)
+			w.h:Reject(guest, "Night.Knock", ask) -- ten minutes of quiet
+			w.h:Advance(Config.QUIET)
+			w.h:Call(guest, "Night.Knock", ask)
+			w.h:Advance(2)
+			w.h:Call(owner, "Night.Answer", { user = guest.UserId, yes = true })
+			-- She has won four: the night is harder than the owner's first.
+			expect(w.row(owner).night).toBe(4)
+			w.h:Advance(2)
+			expect(w.h:Session(guest, "Night").night).toBe(owner.UserId)
+		end)
+
+		it("remembers whose home she has saved, once, and hangs the night on both walls", function()
+			local w = boot()
+			local owner, guest = w.join(), w.join()
+			w.h:Advance(2)
+			local Night = w.h:System("Night")
+			for round = 1, 2 do
+				w.stand(guest, owner, 0, 10)
+				w.ring(owner)
+				w.h:Advance(2)
+				Night._dawn(owner.UserId, guest)
+				local last = w.h:LastEvent(guest, "Night.Dawn").payload
+				expect(last.home ~= nil).toBe(round == 1)
+				w.h:Advance(Config.DAWN + 2)
+			end
+			expect(w.h:Section(guest, "Night").homes[tostring(owner.UserId)]).toBe(2)
+			expect(w.h:Section(guest, "Night").wall[1]).toEqual({ user = owner.UserId, night = 2 })
+			expect(w.h:Section(owner, "Night").wall[1]).toEqual({ user = guest.UserId, night = 2 })
+		end)
 	end)
 end

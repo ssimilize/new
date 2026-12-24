@@ -14,5 +14,12 @@ return {
 	AHEAD = 5, -- nights further on, with the great bell
 	OPEN = 8, -- nights on one server at most
 	STUFFS = 6, -- of the land it lies in, for a night won for the first time; for a guest once a game day
+	-- At somebody else's bell (NUMBERS.md 21.8)
+	CALLED = 3, -- so many nights she must have won at home
+	STRANGERS = 42, -- from this day of her own on also where no friend lives
+	ASK = 20, -- seconds the owner has to answer
+	QUIET = 600, -- and so long the same one may not ask again after a no, or after nothing
+	HOMES = 200, -- so many homes are remembered
+	WALL = 12, -- pictures of the last nights with somebody else
 	PARCEL = 2, -- stuffs in a parcel, while waves still pay
 }

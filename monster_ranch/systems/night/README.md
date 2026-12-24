@@ -83,6 +83,10 @@ Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts
   a bump is not funny twice running. Not taken: who finds nothing at the bell crosses the grass to what still shines (there he turns round, his yard is two
   lanes), and "back door" opens two more ways instead of a cellar. Bots now: who looks wins 7 to 8 of 10 nights, who sits there none after night 15.
 
+- **Somebody else's bell** (NUMBERS.md 21.8): whoever has won three nights at home may ring at a friend's, and from her own day 42 on at anybody's who is at home.
+  The owner is asked once (20 s; ten minutes of quiet after a no or nothing; not while she builds) and rings with it. The night is the owner's next one, or up to
+  five further on if the guest has come further. Everything else is the guest rule: her own six lights, stuffs once a day; a home she has never saved gives them once more.
+  `homes` keeps whose, `wall` the last twelve nights with somebody, on both sides; the frame that shows one is home's. Friends who may help hear the bell.
 - **The bell** hangs in the yard from step 3 of the home on and from the day `content/Opening` says (day 14). Until it has been rung once it trembles by itself
   every five seconds (HOME.md, minute 50). By day only the owner sees it: nobody else can ring it.
 

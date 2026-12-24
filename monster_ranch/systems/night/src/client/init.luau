@@ -3,12 +3,14 @@
 
 	  Night:Show() -> show | nil          the night in sight                 Night:Mine() -> boolean      am I in it?
 	  Night:Ring(bell) -> boolean         0 the last one once more, 1 the next, 2 five further on
+	  Night:Knock(user) -> boolean        at the bell of somebody else who is at home: may I help?
 	  Night:Draw(from, to, size)  Night:Shrink(id)       as the finger does it
-	Hears     global.Night.open, session.Night, profile.Night, News, Crowd, Dawn
+	Hears     global.Night.open, session.Night, profile.Night, News, Crowd, Dawn, Knocks, Answered, Calls
 	Asks      Home: Yard Mine RegisterSizes Act     Hud: Offer Put Quiet     Mount: Place Size Eye     Big: Lights Glow Refuse Fingers     content/Opening
 ]]
 
 local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Opening = require(ReplicatedStorage.Content.Opening)
 local Live = require(ReplicatedStorage.Packages.Live)
@@ -42,6 +44,7 @@ local glass: { () -> () }? = nil
 local hint: (() -> ())? = nil -- the finger of light that shows how one pulls
 local pulled = false
 local offers: { [string]: () -> () } = {}
+local knocking: number? = nil -- at whose bell the offer stands
 local live = {
 	hand = Live.Value(0),
 	wave = Live.Value(0),
@@ -80,6 +83,45 @@ function Night:Ring(bell: number): boolean
 	ctx.Stage.Sound:Play("bell", {})
 	look = 0
 	return true
+end
+
+function Night:Knock(user: number): boolean
+	local ok, why = ctx.Net:Request("Knock", { user = user })
+	if not ok then
+		ctx.UI.Toast({ Text = why, Icon = "moon" })
+		return false
+	end
+	ctx.Stage.Sound:Play("bell", {})
+	return true
+end
+
+-- Somebody stands at my bell.
+local function knocks(got: any)
+	local other: any = Players:GetPlayerByUserId(got.user)
+	if not other then
+		return
+	end
+	local Hud = ctx:Get("Hud")
+	local later = ctx:Get("Home"):Placing() or (Hud.Hidden and Hud:Hidden(other)) or show ~= nil
+	local yes = false
+	if not later then
+		yes = ctx.UI.Ask({
+			Title = "Tonight, here, together?",
+			Text = { "%s would like to help you defend your home.", other.DisplayName },
+			Icon = "moon",
+			Choices = {
+				{ id = "yes", text = "Ring the bell", icon = "moon" },
+				{ id = "no", text = "Not now" },
+			},
+		}) == "yes"
+	end
+	local ok, why = ctx.Net:Request("Answer", { user = got.user, yes = yes, later = later and true or nil })
+	if ok and yes then
+		ctx.Stage.Sound:Play("bell", {})
+		look = 0
+	elseif yes then
+		ctx.UI.Toast({ Text = why, Icon = "moon" })
+	end
 end
 
 function Night:Draw(from: string, to: string, size: number)
@@ -126,6 +168,59 @@ local BELLS = {
 	{ id = "ahead", bell = 2, icon = "star", order = 3 },
 }
 
+-- The nearest ranch of somebody else with a bell, for whoever has won enough at home.
+local function neighbour(at: Vector3): any
+	if (ctx.Store:Get("profile.Night.best") or 0) < Config.CALLED then
+		return nil
+	end
+	local Home, best, far = ctx:Get("Home"), nil, SEES
+	for _, row in ctx.Store:Get("global.Home.sites") or {} do
+		local yard = row and row.user ~= ctx.Player.UserId and Home:Yard(row.user)
+		if yard and yard.want and Opening.open("night", ctx:Now(), { step = row.step }) then
+			local d = (V(yard.site.x, at.Y, yard.site.z) - at).Magnitude
+			if d < far then
+				best, far = yard, d
+			end
+		end
+	end
+	return best, far
+end
+
+local function visit(at: Vector3)
+	local yard, far = neighbour(at)
+	if yard then
+		local x, z = Field.bell(yard.want)
+		local frame = HomeRules.frame(yard.site)
+		local stand = frame:PointToWorldSpace(V(x, 0, z))
+		bell:Set(
+			V(stand.X, ctx:Get("Land"):Floor(stand.X, stand.Z), stand.Z),
+			select(2, frame:ToOrientation()),
+			false
+		)
+		if far < 90 and knocking ~= yard.user then
+			if offers.knock then
+				offers.knock()
+			end
+			knocking = yard.user
+			offers.knock = ctx:Get("Hud"):Offer("night_knock", {
+				icon = "moon",
+				x = stand.X,
+				z = stand.Z,
+				up = 7,
+				reach = 8,
+				order = 5,
+				fn = function()
+					Night:Knock(yard.user)
+				end,
+			})
+		end
+	end
+	if offers.knock and (not yard or far >= 90) then
+		offers.knock()
+		offers.knock, knocking = nil, nil
+	end
+end
+
 local function bells(at: Vector3?)
 	local Home, Hud = ctx:Get("Home"), ctx:Get("Hud")
 	local site = Home:Mine()
@@ -152,10 +247,20 @@ local function bells(at: Vector3?)
 	end
 	local near = far < 90 and not Home:Placing()
 	if not near then
-		for id, stop in offers do
-			stop()
-			offers[id] = nil
+		for _, row in BELLS do
+			if offers[row.id] then
+				offers[row.id]()
+				offers[row.id] = nil
+			end
 		end
+	end
+	if at and far == math.huge and not show then
+		visit(at)
+	elseif offers.knock then
+		offers.knock()
+		offers.knock, knocking = nil, nil
+	end
+	if not near then
 		return
 	end
 	local best = ctx.Store:Get("profile.Night.best") or 0
@@ -458,6 +563,25 @@ function Night.Init(context)
 			show:Dawn(got.won)
 		end
 		Glass.dawn(ctx, got)
+	end)
+	ctx.Net:On("Knocks", function(got)
+		task.spawn(knocks, got)
+	end)
+	ctx.Net:On("Answered", function(got)
+		look = 0
+		ctx.UI.Toast({
+			Text = if got.yes then "The bell rings. Come in!" else "Not tonight.",
+			Icon = "moon",
+		})
+	end)
+	ctx.Net:On("Calls", function(got)
+		local other: any = Players:GetPlayerByUserId(got.user)
+		if other then
+			ctx.UI.Toast({
+				Text = { "%s rings the bell. Help is welcome!", other.DisplayName },
+				Icon = "moon",
+			})
+		end
 	end)
 end
 

@@ -79,6 +79,9 @@ function Glass.dawn(ctx: any, got: any)
 	else
 		UI.Toast({ Text = "The Baron has it all. In the morning it rolls home again.", Icon = "moon" })
 	end
+	if got.home then
+		UI.Toast({ Text = { "The home of %s is safe.", got.home }, Icon = "friends" })
+	end
 	if got.stars > 0 then
 		UI.Toast({ Text = { "%d stars", got.stars }, Icon = "star" })
 	end

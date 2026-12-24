@@ -24,14 +24,14 @@ return function(t)
 			expect(Hearts.count(once)).toBe(1)
 		end)
 
-		it("cannot be filled without the ring", function()
+		it("can be filled without the ring since there are more pieces than a patch needs", function()
 			local bits = 0
 			for _, row in Hearts.List do
 				if row.by ~= "folk" then
 					bits = Hearts.sew(bits, row.id)
 				end
 			end
-			expect(Hearts.count(bits)).toBe(8)
+			expect(Hearts.count(bits)).toBe(10)
 		end)
 
 		it("has ten silver goals", function()

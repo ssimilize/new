@@ -3,6 +3,8 @@
 
 	Save      best = the last night won, set = { [slot] = size }: how the table stood, laughs = { [kind] = n }, count = nights played,
 	          pay = { day, waves } (shared/Pay), helped = game day of the last stuffs she got as a guest
+	          homes = { [user id as text] = night }: whose homes she has saved, wall = { { user, night } }: the last nights won with somebody, on both
+	          walls, newest first (home may hang them up)
 	Session   night = false | user id: in whose night she is
 	Global    open = { [u<user>] = { user, site, x, z, night, traits, machine, phase = "table" | "on" | "dawn", wave, of, till, won } }
 
@@ -15,7 +17,7 @@
 	It never writes into the ranch: sizes at night live in the book (shared/Light). A server that stops in the middle leaves the ranch as it was.
 
 	The laziest cheats: a light from nowhere (the book's sum never changes), a hand faster than one can be (Rules.HAND), a bump from afar
-	(Mount says where she is), a night in every ranch at once (a player is in one), light moved to and fro for the pay of a wave: that is the game.
+	(Mount says where she is), a night in every ranch at once (a player is in one), knocking until somebody says yes (Config.QUIET, one question at a time), light moved to and fro for the pay of a wave: that is the game.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -48,6 +50,8 @@ local Night = {
 				count = 0,
 				pay = { day = -1, waves = 0 },
 				helped = -1,
+				homes = {},
+				wall = {},
 			}
 		end,
 	},
@@ -57,6 +61,8 @@ local ctx, Home, Mount, Big, Bag
 -- [user id of the ranch] = { row, owner, frame, riders = { [player] = { brought, off } }, knows = { [player] = true }, making, field, book,
 --                            play, told = { [thing] = text }, hands, next, stars, parcels, paid }
 local live: { [number]: any } = {}
+local asks: { [any]: any } = {} -- [owner] = { user, till }: who stands at her bell
+local quiet: { [any]: { [number]: number } } = {} -- [owner] = { [user id] = until then this one may not ask }
 
 local function name(user: number): string
 	return "u" .. user
@@ -329,35 +335,53 @@ local function make(at: any)
 	dirty(at)
 end
 
-local function ring(player: any, args: any): any
+-- Why there can be no night at her ranch just now, or its site.
+local function ready(player: any): (any, string?)
 	local site = Home:Site(player)
-	local save, session = ctx:Section(player), ctx:Session(player)
 	if not site then
-		ctx:Fail("You have no ranch yet.")
+		return nil, "You have no ranch yet."
 	elseif not Opening.open("night", ctx:Now(), { step = Home:Step(player) }) then
-		ctx:Fail("There is no bell here yet.")
-	elseif live[player.UserId] or session.night then
-		ctx:Fail("It is night already.")
+		return nil, "There is no bell here yet."
+	elseif live[player.UserId] or ctx:Session(player).night then
+		return nil, "It is night already."
 	elseif Mount:Busy(player) then
-		ctx:Fail("Not just now.")
+		return nil, "Not just now."
 	end
 	local count = 0
 	for _ in live do
 		count += 1
 	end
 	if count >= Config.OPEN then
-		ctx:Fail("The Baron is somewhere else tonight. Try again in a minute.")
+		return nil, "The Baron is somewhere else tonight. Try again in a minute."
 	end
-	local x, z = Home:Spot(player, Field.bell(Home:Pieces(player)))
-	if not x or not Mount:Near(player, x, z, Config.REACH) then
-		ctx:Fail("Come to the bell.")
-	end
-	local night = save.best + 1
-	if args.bell == 0 then
-		night = math.max(save.best, 1)
-	elseif args.bell == 2 then
-		night = save.best + Config.AHEAD
-	end
+	return site
+end
+
+local function atBell(player: any, owner: any): boolean
+	local x, z = Home:Spot(owner, Field.bell(Home:Pieces(owner)))
+	return x ~= nil and Mount:Near(player, x, z, Config.REACH)
+end
+
+-- Friends who have won enough hear the bell. Asking Roblox takes a moment.
+local function call(owner: any)
+	ctx.Services.Spawn(function()
+		for _, other in ctx:Players() do
+			if
+				other ~= owner
+				and ctx:IsReady(other)
+				and ctx:Section(other).best >= Config.CALLED
+				and ctx.Services.Players.IsFriendsWith(other, owner.UserId)
+				and ctx:IsReady(other)
+				and not ctx:Session(other).night
+			then
+				ctx.Net:Fire(other, "Calls", { user = owner.UserId })
+			end
+		end
+	end)
+end
+
+local function begin(player: any, site: any, night: number, short: boolean): any
+	local save = ctx:Section(player)
 	local plan = Waves.of(night)
 	local row = {
 		user = player.UserId,
@@ -377,7 +401,7 @@ local function ring(player: any, args: any): any
 		row = row,
 		owner = player,
 		frame = HomeRules.frame(site),
-		short = args.bell == 0 and night > 1,
+		short = short,
 		riders = {},
 		knows = {},
 		told = {},
@@ -386,7 +410,7 @@ local function ring(player: any, args: any): any
 		next = 0,
 		parcels = 0,
 	}
-	live[player.UserId] = at
+	live[player.UserId], asks[player] = at, nil
 	ctx:Global().open[name(player.UserId)] = row
 	Home:Hush(player, true)
 	join(at, player)
@@ -396,7 +420,123 @@ local function ring(player: any, args: any): any
 	ctx:Dirty(player, "count")
 	dirty(at)
 	ctx.Bus:Publish("Rang", player, { night = night })
+	call(player)
 	return { night = night }
+end
+
+local function ring(player: any, args: any): any
+	local site, why = ready(player)
+	if not site then
+		ctx:Fail(why)
+	elseif not atBell(player, player) then
+		ctx:Fail("Come to the bell.")
+	end
+	local best = ctx:Section(player).best
+	local night = best + 1
+	if args.bell == 0 then
+		night = math.max(best, 1)
+	elseif args.bell == 2 then
+		night = best + Config.AHEAD
+	end
+	return begin(player, site, night, args.bell == 0 and night > 1)
+end
+
+-- ─── At somebody else's bell ─────────────────────────────────────────────────────────
+
+local function ownDay(player: any): number
+	return Calendar.day(ctx:Now()) - Calendar.day(ctx:Meta(player).created)
+end
+
+local function knock(player: any, args: any): any
+	local owner, now = ctx:PlayerByUserId(args.user), ctx:Now()
+	if not owner or owner == player or not ctx:IsReady(owner) then
+		ctx:Fail("Nobody is at home here.")
+	end
+	local function check()
+		if not ctx:IsReady(owner) or not ctx:IsReady(player) then
+			ctx:Fail("Nobody is at home here.")
+		end
+		local site, why = ready(owner)
+		if not site then
+			ctx:Fail(why)
+		elseif not atBell(player, owner) then
+			ctx:Fail("Come to the bell.")
+		elseif not Mount:Near(owner, site.x, site.z, Config.IN) then
+			ctx:Fail("Nobody is at home here.")
+		elseif
+			ctx:Session(player).night
+			or Mount:Busy(player)
+			or asks[owner] and asks[owner].till > now
+			or ((quiet[owner] or {})[player.UserId] or 0) > now
+		then
+			ctx:Fail("Not just now.")
+		end
+	end
+	check()
+	if ctx:Section(player).best < Config.CALLED then
+		ctx:Fail("Win three nights at your own home first.")
+	elseif ownDay(player) < Config.STRANGERS then
+		if not ctx.Services.Players.IsFriendsWith(player, owner.UserId) then
+			ctx:Fail("Only friends open the door to you yet.")
+		end
+		check() -- Roblox took a moment to answer
+	end
+	quiet[owner] = quiet[owner] or {}
+	quiet[owner][player.UserId] = now + Config.QUIET
+	asks[owner] = { user = player.UserId, till = now + Config.ASK }
+	ctx.Net:Fire(owner, "Knocks", { user = player.UserId, till = now + Config.ASK })
+	return { till = now + Config.ASK }
+end
+
+local function answer(owner: any, args: any): any
+	local ask = asks[owner]
+	if not ask or ask.user ~= args.user then
+		ctx:Fail("Not just now.")
+	end
+	asks[owner] = nil
+	local guest = ctx:PlayerByUserId(args.user)
+	if not guest or not ctx:IsReady(guest) or ask.till < ctx:Now() then
+		ctx:Fail("Nobody is there any more.")
+	end
+	if args.yes then
+		local site, why = ready(owner)
+		if not site then
+			ctx:Fail(why)
+		end
+		-- Whoever has come further brings a harder night along.
+		local best = ctx:Section(owner).best
+		begin(owner, site, best + math.clamp(ctx:Section(guest).best - best, 1, Config.AHEAD), false)
+	end
+	if args.yes or args.later then
+		quiet[owner][args.user] = nil
+	end
+	ctx.Net:Fire(guest, "Answered", { user = owner.UserId, yes = args.yes })
+	return {}
+end
+
+-- A night won together hangs on both walls.
+local function hang(player: any, user: number, night: number)
+	local save = ctx:Section(player)
+	save.wall = save.wall or {}
+	table.insert(save.wall, 1, { user = user, night = night })
+	save.wall[Config.WALL + 1] = nil
+	ctx:Dirty(player, "wall")
+end
+
+-- Has she saved this home for the first time?
+local function saved(player: any, row: any): boolean
+	local save, key, count = ctx:Section(player), tostring(row.user), 0
+	save.homes = save.homes or {}
+	for _ in save.homes do
+		count += 1
+	end
+	local new = save.homes[key] == nil
+	if new and count >= Config.HOMES then
+		return false
+	end
+	save.homes[key] = math.max(save.homes[key] or 0, row.night)
+	ctx:Dirty(player, "homes")
+	return new
 end
 
 -- A wave is past: whoever has moved a light in it is paid.
@@ -425,11 +565,16 @@ local function dawn(at: any, over: any)
 		local save = ctx:Section(player)
 		local own, stuffs = player == at.owner, 0
 		local first = own and over.won and row.night > save.best
+		local new = not own and over.won and rider.moved and saved(player, row)
+		if not own and over.won and rider.moved then
+			hang(player, row.user, row.night)
+			hang(at.owner, player.UserId, row.night)
+		end
 		if first then
 			save.best = row.night
 			ctx:Dirty(player, "best")
 			stuffs = Config.STUFFS
-		elseif not own and over.won and rider.moved and save.helped ~= day() then
+		elseif not own and over.won and rider.moved and (new or save.helped ~= day()) then
 			save.helped = day()
 			ctx:Dirty(player, "helped")
 			stuffs = Config.STUFFS
@@ -449,9 +594,10 @@ local function dawn(at: any, over: any)
 			stars = at.paid[player] or 0,
 			stuffs = stuffs,
 			laughs = at.laughs[player] or 0,
+			home = if new then at.owner.DisplayName else nil,
 		})
 		if over.won then
-			ctx.Bus:Publish("Won", player, { night = row.night, first = first, owner = row.user })
+			ctx.Bus:Publish("Won", player, { night = row.night, first = first, owner = row.user, new = new })
 		end
 	end
 	Home:Hush(at.owner, false)
@@ -565,6 +711,8 @@ function Night.Init(context)
 		ctx:GetSystem("Big"), ctx:GetSystem("Home"), ctx:GetSystem("Mount"), ctx:GetSystem("Bag")
 	ctx:Global().open = {}
 	ctx.Net:Handle("Ring", ring)
+	ctx.Net:Handle("Knock", knock)
+	ctx.Net:Handle("Answer", answer)
 	ctx.Net:Handle("Look", look)
 	ctx.Net:Handle("Draw", draw)
 	ctx.Net:Handle("Shrink", function(player, args)
@@ -610,7 +758,15 @@ function Night.Init(context)
 	end)
 end
 
+-- For specs: this night is won, and she has moved a light in it.
+function Night._dawn(user: number, player: any)
+	local at = live[user]
+	at.riders[player].moved = true
+	dawn(at, { won = true })
+end
+
 function Night.PlayerRemoving(player)
+	asks[player], quiet[player] = nil, nil
 	local own = live[player.UserId]
 	if own then
 		close(own)
