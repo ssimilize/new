@@ -54,6 +54,16 @@ function thumb.new(stage: any): any
 	function my.place(): Vector3
 		return my.system("Mount", "Place").Position
 	end
+	-- Whoever has her on this side (the film of the first minute) may take a moment to put his things away, then he lets go.
+	local till = os.clock() + 8
+	while my.system("Mount", "Busy") and os.clock() < till do
+		task.wait(0.2)
+	end
+	local why = my.system("Mount", "Busy")
+	if why then
+		stage.note("was held here by", why)
+		my.system("Mount", "Give", why)
+	end
 	local human = (player.Character or player.CharacterAdded:Wait()):WaitForChild("Humanoid") :: Humanoid
 	local jump = 0 -- until then the button is held
 	local link = RunService.RenderStepped:Connect(function()
@@ -127,6 +137,10 @@ function thumb.new(stage: any): any
 		part, began, frames, worst, last = part + 1, os.clock(), 0, 0, name
 		workspace:SetAttribute("PlayStep", part)
 		workspace:SetAttribute("PlayPart", name)
+		local held = my.system("Mount", "Busy")
+		if held then
+			stage.note(part .. " busy", held)
+		end
 	end
 	function my.done()
 		my.step("end")
