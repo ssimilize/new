@@ -1,6 +1,6 @@
 --[[
 	Sprites: the little pictures the effects are made of, drawn by the client itself when the game starts (64 pixels, white
-	with darker shading, so any colour can tint them). About 25 of them, 2 milliseconds of drawing a frame, a few seconds
+	with darker shading, so any colour can tint them). About 26 of them, 2 milliseconds of drawing a frame, a few seconds
 	in all; until one is ready, or where images may not be made, a built-in file stands in.
 
 		local sprites = Sprites.new(root)       draws in the background
@@ -229,6 +229,15 @@ local LIST: { [string]: any } = {
 			local u = (y + 1) / 2
 			local wide = 0.2 * u ^ 0.7 * clamp((1 - u) * 9, 0, 1) ^ 0.5
 			return clamp((wide - abs(x)) * 14 + 0.3, 0, 1) * u ^ 1.4 * (if wide > 0 then 1 else 0), 1
+		end,
+	},
+	-- One stroke of light on water, lying down: a long thin leaf, thicker below.
+	glint = {
+		like = "glow",
+		raw = function(x, y)
+			local edge = 0.13 * max(0, 1 - x * x) ^ 0.8
+			local d = if y > 0 then y * 1.7 else -y
+			return clamp((edge - d) * 22 + 0.3, 0, 1) * (if abs(x) < 0.99 then 1 else 0), 1
 		end,
 	},
 	splat = { -- paint that hit the ground: a middle, nine arms with a drop at the end, three drops that flew on

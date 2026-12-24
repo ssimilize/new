@@ -689,6 +689,102 @@ Suns.moon = {
 	},
 }
 
+-- The moon over the Patchwork (Painters/night): large and full, asleep in her cap. She smiles in her sleep; when the player has done
+-- something great she opens her eyes and laughs.
+Suns.night = {
+	Size = 15,
+	Layers = {
+		{
+			Name = "Halo",
+			Size = 2.6,
+			Pixels = 256,
+			Pulse = 0.02,
+			Draw = function(pen)
+				for i = 0, 17 do
+					pen:Dot(0, 0, 0.98 - i * 0.035, rgb(0xF3EFD6), 0.022)
+				end
+			end,
+		},
+		{
+			Name = "Body",
+			Size = 1.06,
+			Pixels = 384,
+			Draw = function(pen)
+				pen:Dot(0, 0, 0.94, rgb(0x2B2850))
+				pen:Dot(0, 0, 0.88, rgb(0xD9CBB8))
+				pen:Dot(-0.05, 0.05, 0.82, rgb(0xF3E7C8))
+				pen:Dot(-0.12, 0.13, 0.68, rgb(0xFFF6DC))
+				for _, at in
+					{
+						{ 0.52, 0.34, 0.13 },
+						{ 0.36, -0.58, 0.16 },
+						{ -0.62, -0.3, 0.1 },
+						{ 0.68, -0.12, 0.08 },
+					}
+				do
+					pen:Dot(at[1], at[2], at[3], rgb(0xD3C2AC))
+					pen:Dot(at[1] + 0.02, at[2] - 0.025, at[3] * 0.82, rgb(0xE6D8BE))
+				end
+				for side = -1, 1, 2 do
+					pen:Dot(side * 0.46, -0.2, 0.13, rgb(0xF7A8A0), 0.7)
+				end
+			end,
+		},
+		{
+			Name = "Eyes",
+			Size = 0.72,
+			Pixels = 192,
+			At = { 0, -0.02 },
+			Draw = function(pen)
+				for side = -1, 1, 2 do
+					pen:Arc(side * 0.46, 0.14, 0.25, 205, 335, 0.085, rgb(0x2B2850))
+					pen:Line({ side * 0.7, 0.02, side * 0.82, -0.05 }, 0.06, rgb(0x2B2850), 0.03)
+				end
+			end,
+			Open = eyes(rgb(0x2B2850), 0.2, 0.44),
+		},
+		{
+			Name = "Mouth",
+			Size = 0.3,
+			Pixels = 96,
+			At = { 0, -0.36 },
+			Awake = true,
+			Draw = smile(rgb(0x2B2850), 0.17),
+			Open = laugh(rgb(0x2B2850), rgb(0xFF7C86)),
+		},
+		{
+			Name = "Cap",
+			Size = 1.9,
+			Pixels = 448,
+			Sway = 1.6,
+			Draw = function(pen)
+				-- A long cap that has slipped to one side, its end hangs down with a pompom. Units: 1.9 bodies to the edge.
+				local way = { -0.02, 0.42, 0.1, 0.62, 0.34, 0.74, 0.54, 0.64, 0.68, 0.42, 0.74, 0.16 }
+				pen:Line(way, 0.62, rgb(0x2B2850), 0.1)
+				pen:Line(way, 0.56, rgb(0x7D6BC2), 0.05)
+				for _, at in
+					{ { -0.13, 0.55, 0.07 }, { 0.14, 0.6, 0.085 }, { 0.36, 0.76, 0.06 }, { 0.6, 0.55, 0.045 } }
+				do
+					for k = 0, 4 do -- small stars on the cloth
+						local a = math.rad(90 + k * 72)
+						pen:Line(
+							{ at[1], at[2], at[1] + cos(a) * at[3], at[2] + sin(a) * at[3] },
+							at[3] * 0.62,
+							rgb(0xFFE59A),
+							0.006
+						)
+					end
+				end
+				local band = { -0.43, 0.2, -0.24, 0.32, 0, 0.37, 0.24, 0.32, 0.43, 0.2 }
+				pen:Line(band, 0.17, rgb(0x2B2850))
+				pen:Line(band, 0.12, rgb(0xFFF6E2))
+				pen:Dot(0.75, 0.08, 0.12, rgb(0x2B2850))
+				pen:Dot(0.75, 0.08, 0.095, rgb(0xFFF6E2))
+			end,
+		},
+	},
+}
+
 -- The moon of the feast: she has the ears of a fox, red marks on her cheeks, and looks as if she had stolen something.
 Suns.shrine = {
 	Size = 17,

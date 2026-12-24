@@ -4,6 +4,7 @@
 		Air.weather(land, now) -> coat id | "clear"      spells of four hours (four minutes); the chances stand in the pages, chapter 9
 		Air.light(base, hour, coat?, share?) -> look     what the light of a land (Stage/Looks) is at this hour, under this weather
 		Air.dark(hour) -> 0..1                           0 by day, 1 at night: for lamps, windows, eyes
+		Air.golden(hour) -> 0..1                         1 when the sun stands low
 
 	A day: dawn at 5, gold until 8, the light of the land itself from 9 to 16, gold again, dusk at 19, night from 20. The sun goes
 	down and the moon comes up in the same minute, at 19.8, when neither shines. A night is blue and never black: one plays in it.
@@ -79,10 +80,10 @@ local NIGHT: Hour = {
 	dense = 0.9,
 	pull = 1,
 	cast = 1,
-	wash = 0.94,
+	wash = 0.12,
 	stars = 1,
-	sunSize = 0,
-	sunGlow = 0,
+	sunSize = 1,
+	sunGlow = 0.55,
 	rays = 0,
 	tint = rgb(0xE8F2FF),
 	shade = rgb(0x7378B2),
@@ -203,7 +204,7 @@ local DUSK: Hour = {
 }
 local function without(hour: Hour, sun: number): Hour
 	local copy = table.clone(hour)
-	copy.sun = sun
+	copy.sun, copy.sunSize = sun, 0
 	return copy
 end
 local CHANGE = { 4.8, 19.8 } -- sun and moon change places
@@ -235,6 +236,12 @@ local function between(hour: number): (Hour, Hour, number)
 		end
 	end
 	return NIGHT, NIGHT, 0
+end
+
+-- 1 while the sun stands low, in the morning and in the evening.
+function Air.golden(hour: number): number
+	local from, to, u = between(hour % 24)
+	return math.clamp((mix(from.sunGlow, to.sunGlow, u) - DAY.sunGlow) / 0.4, 0, 1) * (1 - Air.dark(hour))
 end
 
 function Air.dark(hour: number): number
@@ -346,7 +353,10 @@ Air.SKIES = SKIES
 
 -- The air of a wide land. A look brings the one of a scene of 200 studs (a tenth of this): here it must leave the next hill its
 -- colours and still turn the last one blue. No air where the land has none (the moon).
-local WIDE = { dense = 0.6, clear = 220, latitude = 38 }
+-- The moon stands lower than the sun, so that one sees her without looking up, her light comes from the side and her way lies long on
+-- the water.
+local WIDE = { dense = 0.6, clear = 220, latitude = 38, moon = 60 }
+local MOON = rgb(0xE9F0E2) -- the shine around her
 -- Outdoors the sun makes the shapes. The looks were written for a small stage with things seen from the front: nearly all of their
 -- light comes from everywhere, and in Studio a hill as large as a village was a flat spot (24 Dec 2026). So here the sun is about
 -- twice as strong and never overhead, and the shade is no lighter than SHADE, a little to the blue.
@@ -370,7 +380,12 @@ function Air.light(base: any, hour: number, coat: string?, share: number?): any
 	local pull, cast = at("pull"), at("cast")
 	now.clock = clock(hour)
 	now.bright = (3.4 + 0.35 * base.bright) * at("sun")
-	now.latitude = WIDE.latitude
+	local night = hour < CHANGE[1] or hour > CHANGE[2]
+	now.latitude = if night then WIDE.moon else WIDE.latitude
+	if night and not own.wash then -- a land with a night of its own keeps it
+		now.over = "Night" -- the painted sky of Stage/Looks
+		now.sun = MOON
+	end
 	now.exposure = base.exposure + at("exposure")
 	now.contrast = base.contrast + at("contrast")
 	now.colour = base.colour + at("colour") * base.rich

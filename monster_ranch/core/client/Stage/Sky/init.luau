@@ -7,6 +7,7 @@
 		sky:Show(look, seconds)     the sky of a look (Looks.luau). A wash of its colours covers the change
 		sky:Ahead(look)             paints it in the background, so that it is there when the player arrives
 		sky:Sketch(look)            only a draft of it: small, a tenth of the work, kept for good
+		sky:Over(look | nil)        this painted sky instead of the one of the place, for as long as it is asked for (the night)
 		sky:Draw(now)               whenever the look on the screen moves: the wash, the glow and size of the sun
 		sky:Cheer(seconds?)         the sun laughs
 		sky:Quality(level)
@@ -177,7 +178,10 @@ function Sky:Show(look: any, seconds: number)
 	if self._shown == look.id then
 		return
 	end
-	self:_order(look, true, false)
+	self:_order(look, self._over == nil, self._over ~= nil)
+	if self._over and self._shown == self._over.id then
+		return -- the night is the same in every land
+	end
 	if seconds > 0 then
 		self._rise, self._fall = seconds * 0.4, seconds * 0.6
 	elseif self:_best(look.id) then
@@ -186,6 +190,24 @@ function Sky:Show(look: any, seconds: number)
 	else
 		self._cover, self._fall = 1, 0.5
 	end
+end
+
+function Sky:Over(look: any)
+	if self._over == look then
+		return
+	end
+	self._over = look
+	if look then
+		self:_order(look, true, false)
+	end
+	if self._shown then -- a slow change: it is dusk
+		self._rise, self._fall = 3, 5
+	end
+end
+
+-- The sky one wants to see now.
+function Sky:_wish(): any
+	return self._over or self._wanted
 end
 
 function Sky:Ahead(look: any)
@@ -259,7 +281,7 @@ function Sky:_paint()
 		end
 	end
 	function pause()
-		local wanted = self._wanted
+		local wanted = self:_wish()
 		local slice = if not wanted or self._done[wanted.id]
 			then LATER
 			elseif self:_best(wanted.id) then SOON
@@ -280,7 +302,8 @@ function Sky:_paint()
 		end
 		local id = job.look.id
 		-- Somebody flew through it so fast that the draft was enough?
-		local seen = job.ahead or (self._wanted and self._wanted.id == id)
+		local wish = self:_wish()
+		local seen = job.ahead or (wish and wish.id == id)
 		if seen and not self._done[id] then
 			self._doing = id
 			self._done[id] = self:_try(job.look, false, pause)
@@ -319,7 +342,11 @@ function Sky:_trim(skies: { [string]: any }, most: number)
 	while count > most do
 		local oldest
 		for id, sky in skies do
-			if id ~= self._shown and not (self._wanted and id == self._wanted.id) then
+			if
+				id ~= self._shown
+				and not (self._wanted and id == self._wanted.id)
+				and not (self._over and id == self._over.id)
+			then
 				if not oldest or sky.used < skies[oldest].used then
 					oldest = id
 				end
@@ -375,7 +402,7 @@ function Sky:Draw(now: any)
 end
 
 function Sky:_step(dt: number)
-	local now, wanted = self._now, self._wanted
+	local now, wanted = self._now, self:_wish()
 	if not now or not wanted then
 		return
 	end

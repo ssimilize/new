@@ -275,6 +275,17 @@ for _, list in { Worlds.List, Dreams.All } :: { any } do -- a dream brings its l
 	end
 end
 
+-- The painted night over the wide lands (Sky/Painters/night): only a sky, never a look of its own. Light:Hours names it with over = "Night".
+Looks.Night = {
+	id = "night",
+	top = rgb(0x2C2858),
+	high = rgb(0x474A8A),
+	low = rgb(0x6FA8AE),
+	ground = rgb(0x3F6078),
+	stars = 0,
+	paint = {},
+}
+
 -- What a sky rule makes of any place: its own air, light and shadows. The world whose art stands there only keeps its
 -- shapes and a part of its colours (`keep`). Painted signs: Sky/Signs.luau. Tint of the things: content/SkyRules.
 local RULES: { [string]: any } = {

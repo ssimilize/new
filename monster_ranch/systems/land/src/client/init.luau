@@ -24,6 +24,7 @@ local Drawn = require(script.Drawn)
 local Express = require(script.Express)
 local Far = require(script.Far)
 local Fold = require(ReplicatedStorage.Systems.Land.Fold)
+local Glitter = require(script.Glitter)
 local Grass = require(script.Grass)
 local Hound = require(script.Hound)
 local Lamps = require(script.Lamps)
@@ -42,6 +43,7 @@ local grass: any
 local drawn: any
 local sky: any
 local lamps: any
+local glitter: any
 local near: { [string]: boolean } = {}
 
 require(ReplicatedStorage.Systems.Land.Api)(Land)
@@ -229,6 +231,7 @@ function Land.Start()
 		express = Express.new(ctx)
 		grass = Grass.new(ctx)
 		drawn = Drawn.new(ctx)
+		glitter = Glitter.new(ctx)
 		sky = Sky.new(ctx, function()
 			return Land:Hour()
 		end, function(land)
@@ -237,7 +240,9 @@ function Land.Start()
 		ctx:OnStep(function()
 			local camera = workspace.CurrentCamera
 			if camera then
-				lamps:Step(Air.dark(sky:Hour()), camera.CFrame.Position)
+				local hour, eye = sky:Hour(), camera.CFrame.Position
+				lamps:Step(Air.dark(hour), eye)
+				glitter:Step(eye, Air.dark(hour), Air.golden(hour))
 			end
 		end, { name = "Lamps", hz = 3 })
 		ctx:OnStep(function()

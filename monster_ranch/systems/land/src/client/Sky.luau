@@ -38,7 +38,7 @@ local FALLS: { [string]: any } = {
 	ember = { fx = "embers", count = 6, size = 1.1, colour = 0xFF7A3C },
 	prism = { fx = "petals", count = 6, colour = 0xB78BFF },
 }
-local NIGHT = { fx = "fireflies", count = 5, size = 0.5, colour = 0xFFC04D }
+local NIGHT = { fx = "fireflies", count = 9, size = 0.6, colour = 0xFFC04D }
 local ROOM = Vector3.new(64, 26, 64)
 local LOUD, DULL = 0.35, 0.14 -- the rain in the open and under a roof
 
@@ -132,8 +132,10 @@ end
 function Sky:_water(look: any)
 	if look and look.water and (look.water ~= self._wet or look.glass ~= self._glass) then
 		self._wet, self._glass = look.water, look.glass
-		local terrain = workspace.Terrain
-		terrain.WaterColor, terrain.WaterReflectance = look.water, look.glass
+		local terrain = workspace:FindFirstChildOfClass("Terrain")
+		if terrain then
+			terrain.WaterColor, terrain.WaterReflectance = look.water, look.glass
+		end
 	end
 end
 

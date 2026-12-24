@@ -134,6 +134,9 @@ function Sun:Step(dt: number, cframe: CFrame, size: number, now: any, quality: n
 		return
 	end
 	local way = Lighting:GetSunDirection()
+	if way.Y < 0 then
+		way = Lighting:GetMoonDirection() -- by night it is she who stands there
+	end
 	self._anchor.CFrame = CFrame.new(cframe.Position + way * FAR)
 	self._time += dt
 	self._cheer = math.max(0, self._cheer - dt)

@@ -13,7 +13,7 @@ local function rgb(hex: number): Color3
 end
 
 -- at: the middle of the glass, before scaling. on, off: the glass by night and by day; a lamp that has one of its own has neither here
--- and only throws light. WARM is as yellow as the bulb, or it would turn white over the blue of the night.
+-- and only throws light; tone: its light is not the warm one of a lamp. WARM is as yellow as the bulb, or it would turn white over the blue of the night.
 local WARM = rgb(0xFFA63D)
 local ROWS: { [string]: any } = {
 	["toon/lantern"] = {
@@ -30,6 +30,13 @@ local ROWS: { [string]: any } = {
 		lit = rgb(0xFFD873),
 		range = 24,
 		glow = 6,
+	},
+	["toon/decor_bouncer_cap"] = {
+		at = Vector3.new(0, 0.6, 0),
+		lit = rgb(0xFF9AB8),
+		tone = rgb(0xFF6FA4),
+		range = 22,
+		glow = 10,
 	},
 	["film/lamp"] = { at = Vector3.new(-0.2, 6.6, 0), lit = rgb(0xFFF1CC), range = 26, glow = 9 },
 	["film/hut"] = { at = Vector3.new(0, 4, 5.4), lit = rgb(0xFFF1CC), range = 20, glow = 6 },
@@ -81,7 +88,7 @@ local function glass(self: any, lamp: any)
 	where.WorldPosition = (one.at * CFrame.new(row.at * size)).Position
 	local glow = Instance.new("ParticleEmitter") -- one slow ball of light at a time: it breathes
 	self._ctx.Stage.Fx:Sprite(glow, "glow")
-	glow.Color = ColorSequence.new(WARM)
+	glow.Color = ColorSequence.new(row.tone or WARM)
 	glow.LightEmission, glow.LightInfluence = 0.45, 0
 	glow.Size = NumberSequence.new((row.glow or 7) * size)
 	glow.Transparency = NumberSequence.new({
@@ -154,7 +161,8 @@ function Lamps:Step(dark: number, eye: Vector3)
 		local lamp = entry[2]
 		if i <= real and not lamp.light then
 			local light = Instance.new("PointLight")
-			light.Color, light.Range, light.Brightness, light.Shadows = WARM, lamp.row.range, 2.6, false
+			light.Color, light.Range, light.Brightness, light.Shadows =
+				lamp.row.tone or WARM, lamp.row.range, 2.6, false
 			light.Parent = lamp.glow
 			lamp.light = light
 		elseif i > real + 2 and lamp.light then

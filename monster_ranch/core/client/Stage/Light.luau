@@ -8,7 +8,8 @@
 		light:Push("mine", { exposure = -1 }, 0.6)    your own numbers; handle:Release(seconds)
 		light:Push("burn", { exposure = 1 }, 0.02):Release(0.5)      a flash: all of it at once, gone in half a second
 		light:Hours(function(look) -> look)     the hour and the weather of a wide land (systems/land/src/shared/Air): asked twice a
-		                                 second, under all pushes, instead of the slow day of a look. nil: the look itself again
+		                                 second, under all pushes, instead of the slow day of a look. nil: the look itself again. A look may
+		                                 name another painted sky with over = "Night" (Looks.Night)
 		light.Now                        the look on the screen, mixed: read it, never write it
 		light.Sky                        the painted sky and its sun (Sky/): :Ahead(look) :Cheer(seconds)
 
@@ -291,6 +292,7 @@ function Light:_apply(look: any)
 		Cover = look.clouds,
 		Color = look.cloudColour,
 	})
+	self.Sky:Over(if look.over then Looks[look.over] else nil)
 	self._screen:Grain(look.grain)
 	self._screen:Vignette(look.vignette)
 	self.Sky:Draw(look)
