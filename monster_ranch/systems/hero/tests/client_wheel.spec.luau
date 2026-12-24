@@ -1,0 +1,160 @@
+-- The eight feelings round her (src/client/Wheel): opened by a tap on you two or a key, closed by a choice, a tap beside it, or by itself.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+
+	-- The wheel alone: a hero on a monster eight studs high, a camera that looks at them, a glass that keeps what is put on it.
+	local function bench()
+		local h = t.TestKernel.new({ systems = {} })
+		local c =
+			t.ClientHarness.new(h, h:Join(), { noBoot = true, viewport = t.Roblox.Vector2.new(568, 320) })
+		local V3, CF = c.globals.Vector3, c.globals.CFrame
+		local Wheel = c:require(c.player.PlayerScripts.Systems.Hero.Wheel)
+		local b: any = { c = c, felt = {}, V3 = V3 }
+		local walker = {
+			Hero = {
+				Ready = function()
+					return true
+				end,
+				Head = function()
+					return CF.new(0, 11, 0)
+				end,
+				Feet = function()
+					return CF.new(0, 7, 0)
+				end,
+				Tall = function()
+					return 5
+				end,
+			},
+		}
+		local others = {
+			Mount = {
+				Body = function()
+					return { place = CF.new(0, 0, 0), height = 8 }
+				end,
+				Busy = function()
+					return b.busy
+				end,
+				Lead = function()
+					return "m_1_1"
+				end,
+			},
+			Big = {
+				Under = function()
+					return b.thing
+				end,
+			},
+			Hud = {
+				Kit = {
+					Button = function(props)
+						b.buttons = b.buttons or {}
+						b.buttons[props.Name] = props
+						return c.globals.Instance.new("TextButton")
+					end,
+				},
+				Put = function(_, id, build)
+					b.at, b.buttons = id, {}
+					build()
+					return function()
+						b.at = nil
+					end
+				end,
+			},
+		}
+		b.wheel = Wheel.new({
+			Bin = {
+				Add = function(_, one)
+					return one
+				end,
+			},
+			Get = function(_, name)
+				return others[name]
+			end,
+			Router = {
+				Current = function()
+					return nil
+				end,
+			},
+			UI = {
+				Make = function(kind)
+					return c.globals.Instance.new(kind)
+				end,
+			},
+			Stage = { Sound = { Play = function() end } },
+		}, {
+			Of = function()
+				return walker
+			end,
+			Feels = function()
+				return b.now
+			end,
+			Feel = function(_, id)
+				table.insert(b.felt, id)
+			end,
+		})
+		c.globals.workspace.CurrentCamera.CFrame = CF.lookAt(V3.new(0, 10, 30), V3.new(0, 6, 0))
+		return b
+	end
+
+	describe("Hero: the wheel of feelings", function()
+		it("opens around her with all eight, gives the one that is touched, and closes", function()
+			local b = bench()
+			b.wheel:Toggle(true)
+			expect(b.at).toBe("feel")
+			local n = 0
+			for _ in b.buttons do
+				n += 1
+			end
+			expect(n).toBe(8)
+			b.buttons.Feel_dance.Do()
+			expect(b.felt).toEqual({ "dance" })
+			expect(b.at).toBe(nil)
+			b.now = "dance"
+			b.wheel:Toggle(true)
+			expect(b.buttons.Feel_dance.Tone).toBe("main")
+			expect(b.buttons.Feel_wave.Tone).toBe("soft")
+			for _ = 1, 70 do
+				b.wheel:Step(0.1)
+			end
+			expect(b.wheel.Open).toBe(false)
+			-- Eight thumbs side by side, none over another, all on a phone.
+			b.wheel:Toggle(true)
+			for _ = 1, 30 do
+				b.wheel:Step(1 / 30)
+			end
+			local places = {}
+			for _, props in b.buttons do
+				local at = props.Position()
+				expect(math.abs(at.Y.Offset) + props.Size / 2 <= 160).toBe(true)
+				for _, other in places do
+					expect((other - b.V3.new(at.X.Offset, at.Y.Offset, 0)).Magnitude >= props.Size).toBe(true)
+				end
+				table.insert(places, b.V3.new(at.X.Offset, at.Y.Offset, 0))
+			end
+		end)
+
+		it("knows a tap on you two from one beside you, and leaves a fight alone", function()
+			local b = bench()
+			local camera = b.c.globals.workspace.CurrentCamera
+			local inset = b.c.world.game:GetService("GuiService"):GetGuiInset()
+			local function tap(x, y, z)
+				local at = camera:WorldToViewportPoint(b.V3.new(x, y, z))
+				return b.wheel:_hits(b.V3.new(at.X - inset.X, at.Y - inset.Y, 0))
+			end
+			expect(tap(0, 10, 0)).toBe(true)
+			expect(tap(1, 2, 0)).toBe(true)
+			expect(tap(12, 3, 0)).toBe(false)
+			b.thing = { key = "t_toon_1", at = b.V3.new(0, 5, 10) } -- a mushroom in front of them
+			expect(tap(0, 4, 0)).toBe(false)
+			b.thing.at = b.V3.new(0, 5, -40)
+			expect(tap(0, 4, 0)).toBe(true)
+			b.busy = "ring"
+			b.wheel:Toggle(true)
+			expect(b.wheel.Open).toBe(false)
+			b.busy = nil
+			b.wheel:Toggle(true)
+			b.busy = "film"
+			b.wheel:Step(0.1)
+			expect(b.wheel.Open).toBe(false)
+		end)
+	end)
+end

@@ -122,6 +122,19 @@ function Door:Do(name: string, how: any?, userId: number?): boolean
 	return walker.Hero:Do(id, options)
 end
 
+-- Which of the eight she shows now, if it is one that stays.
+function Door:Feels(): string?
+	local act, walker = self.felt, self.system:Of()
+	if act and walker and (walker._gesture == act or walker.Hero:Deeds() == act) then
+		for _, row in Feelings.LIST do
+			if row.stays and table.find(row.acts, act) then
+				return row.id
+			end
+		end
+	end
+	return nil
+end
+
 --[[
 	A feeling of mine. Here it is seen in this frame, the others see it when the server has told them. One that stays (she sits, she
 	dances, she sleeps) ends when it is chosen a second time, or when she does something else.

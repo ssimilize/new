@@ -10,6 +10,8 @@
 	                                           pose there is. README, "Hero:Do"
 	          Hero:Held(key | false, at?, tall?, want?)      a finger lies on a thing: she has it by its light
 	          Hero:Feel(id)                    one of the eight Feelings (src/shared/Feelings), for everybody to see
+	          Hero:Feels() -> id?              which of the eight she shows now, if it is one that stays
+	          Hero:Wheel(on?)                  the eight in a ring around her (Wheel); a tap on you two, G and the right stick do it
 	          Hero:Of(userId?) -> walker?      the hero of a player who is here: .Hero:Face(...), :Pose("wave", 2)
 	          Hero:Lend(on)                    a film shows me with a figure of its own: mine is not seen until Lend(false)
 	          Hero:Mine() -> hero?             mine, for a spec, a photo, a cheer
@@ -30,6 +32,7 @@ local Feels = require(script.Feels)
 local Ringside = require(script.Ringside)
 local Saddle = require(script.Saddle)
 local Tools = require(script.Tools)
+local Wheel = require(script.Wheel)
 
 local System = { Name = "Hero" } :: any
 
@@ -41,6 +44,7 @@ local door: any
 local saddle: any
 local tools: any
 local ringside: ((number) -> ())?
+local wheel: any
 local met: { [Player]: number } = {} -- when she last waved to somebody
 local dancing = 0 -- until the pets around are asked again
 local lent = false -- a film shows me with a figure of its own
@@ -80,6 +84,16 @@ end
 
 function System:Feel(id: string): boolean
 	return door ~= nil and door:Feel(id)
+end
+
+function System:Feels(): string?
+	return door and door:Feels()
+end
+
+function System:Wheel(on: boolean?)
+	if wheel then
+		wheel:Toggle(on)
+	end
 end
 
 function System:Move(path: string, userId: number?): boolean
@@ -283,6 +297,7 @@ local function begin()
 	Feels.start(ctx, System)
 	Feels.looks(ctx, System)
 	ringside = Ringside.start(ctx, System)
+	wheel = Wheel.new(ctx, System)
 	door:Start()
 	-- Of others the studio says nothing by itself: their look comes with their plot.
 	ctx.Store:Watch("global.Ranch.plots", function()
@@ -350,6 +365,7 @@ function System.Start()
 		end
 		if ringside then
 			ringside(dt)
+			wheel:Step(dt)
 		end
 		walk(dt)
 	end, { name = "Walk" })
