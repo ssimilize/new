@@ -273,20 +273,23 @@ local function clock(hour: number): number
 	return (20 + night * 8) % 24
 end
 
--- share: how much of the sky it covers with `sky`, a colour of the day: at night the same cloud is dark.
+-- share: how much of the sky it covers with `sky`, a colour of the day: at night the same cloud is dark. sunset: it is a light of the sun
+-- and goes down with it (golden light over a night was a brown one). wet: 1 = everything mirrors a little.
+-- Rain makes a picture darker, deeper in colour and shiny, never paler: a grey veil over a coloured world is the one thing it must not be.
 local SKIES: { [string]: any } = {
 	thunder = {
 		share = 0.88,
-		sky = rgb(0x4A5890),
-		low = rgb(0x9DB0D8),
-		sun = 0.34,
-		cold = 0.3,
+		sky = rgb(0x3557A6),
+		low = rgb(0x86C6E4),
+		sun = 0.5,
+		cold = 0.1,
 		sunSize = 0,
 		sunGlow = 0,
-		colour = -0.1,
-		contrast = 0.06,
-		dense = 1.7,
-		exposure = -0.1,
+		colour = 0.12,
+		contrast = 0.1,
+		dense = 0.8,
+		exposure = -0.12,
+		wet = 1,
 	},
 	frost = {
 		share = 0.8,
@@ -313,6 +316,7 @@ local SKIES: { [string]: any } = {
 		sunGlow = 1,
 		rays = 0.14,
 		bloom = 1.6,
+		sunset = true,
 	},
 	shadow = {
 		share = 0.96,
@@ -425,6 +429,9 @@ function Air.light(base: any, hour: number, coat: string?, share: number?): any
 
 	local sky = coat and SKIES[coat]
 	local much = if sky then share or 1 else 0
+	if sky and sky.sunset then
+		much *= 1 - 0.95 * Air.dark(hour)
+	end
 	if sky and much > 0 then
 		local dark = 1 - 0.68 * Air.dark(hour)
 		local function lit(colour: Color3): Color3
@@ -452,6 +459,10 @@ function Air.light(base: any, hour: number, coat: string?, share: number?): any
 		now.colour += (sky.colour or 0) * much
 		now.contrast += (sky.contrast or 0) * much
 		now.exposure += (sky.exposure or 0) * much
+		if sky.wet then
+			now.mirror = math.max(base.mirror, 0.92 * sky.wet * much)
+			now.glass = math.max(now.glass, 0.3 * sky.wet * much)
+		end
 		for _, key in { "sunSize", "sunGlow", "stars", "rays" } do
 			if sky[key] then
 				now[key] = mix(now[key], sky[key], much)
