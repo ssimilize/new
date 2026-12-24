@@ -319,7 +319,7 @@ def usual(kind, command):
     rows = _sizes()
     took = [peak for k, peak, _, _, c in rows if k == kind and c == text][-3:]
     program = _program(text)
-    if not took and kind != "test" and program:
+    if not took and kind not in ("test", "shot") and program:  # those two run anything: the scene counts, not the tool
         took = [peak for _, peak, _, _, c in rows if _program(c) == program][-6:]
         took = took if len(took) > 1 else []
     if took:
