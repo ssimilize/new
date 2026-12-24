@@ -1,6 +1,7 @@
 return function(t)
 	local it, expect = t.it, t.expect
 	local Meadow = require("./Meadow")(t)
+	local Config = t.Shared("Ring", "Config")
 	local FRAME = 1 / 30
 
 	-- A phone in a fight against a wild one of this size.
@@ -144,6 +145,31 @@ return function(t)
 		player(m, p, c, ring)
 		c:Advance(0.2)
 		expect(show.answer ~= nil).toBe(true)
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("the bow waits while a body is still an egg on this phone, and goes on when it has hatched", function()
+		local m, p, c, ring, key = phone(2, 1, { later = true })
+		local Fighter =
+			c:require(c.world.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Ring.Fighter)
+		local egg, ready = true, Fighter.Ready
+		Fighter.Ready = function(self)
+			return not egg and ready(self)
+		end
+		m.h:Call(p, "Ring.Challenge", { key = key })
+		local at = m:Row(p).at -- when it would change without this
+		c:Advance(1.7)
+		local show = ring:Show()
+		expect(math.abs(m:Row(p).at - at - Config.STAY) < 0.01).toBe(true) -- put off, on the server too
+		expect(show.beat).toBe(1)
+		expect(show.plans[1].turned).toBeNil()
+		egg = false
+		expect(until_(c, 5, function()
+			return show.plans[1].turned == true
+		end)).toBe(true)
+		local late = m:Row(p).at - at
+		expect(late > 1.6 and late < 2.2).toBe(true) -- and no longer than it took
+		Fighter.Ready = ready
 		expect(c:Problems()).toEqual({})
 	end)
 
