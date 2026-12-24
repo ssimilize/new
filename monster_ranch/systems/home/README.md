@@ -21,7 +21,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
    houses one more visitor comes.
 8. **Others** walk in and play with everything. A hammer over a guest's head, one question with her face: from now on she builds here too, with things out
    of her own bag, which go back to her. At my gate are the faces of all who may; a touch and the check mark take one off.
-9. **At night** each house has a lantern at its door as large as the house, each bell flower a light in its bell, the gate its heart. To the eye a light never
+9. **At night,** in the rain and under the shadow at noon (`Land:Dark`), each house has a lantern at its door as large as the house, each bell flower a light in its bell, the gate its heart. To the eye a light never
    gets smaller than a star, so from the horizon a home is a handful of lights. Smoke by day and night.
 10. **Keepsakes of dreams** (bag kind `dream`) stand here too, and each does one small thing: the socks hug, the lamp goes out when one looks.
 
@@ -53,6 +53,9 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 
 21. **Coming back:** away for ten minutes or more, she wakes at her own gate, wherever he lies (his deck, too). Her friend stretches, his eye goes up, and up to four
     things say what has happened (`Home:Morning`): the camera looks there, a light goes up over it and stays until she has been there. No list, no number.
+    Two of the things are scenes near the gate (`shared/Pranks`, `client/World/Pranks`): what friends who stayed at home did over night. One has something for
+    her (a digger in a hole, a cushion tower, mud pies, a doll of herself), one needs her (stuck in a pot, wound up in wool, up on a pile, spilled paint).
+    A touch, and it goes to its end; `Home.Prank` pays a treat or a handful of stuff, once. Nobody at home smaller than a house: no scene.
     Shorter than that (a line that broke, another server): where she was. What was finished at work has a morning of its own (`work`), which goes first.
 22. **A present** lies beside the first house that is as large as a house. Touched, four bricks hop out into a row; what they do is `chain`.
 23. **Memories** for `Friends:Remember`: house (the first thing put down at home), nap (a friend sleeps at home by night), visitor (a visitor was thanked).

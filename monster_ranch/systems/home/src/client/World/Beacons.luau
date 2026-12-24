@@ -1,6 +1,7 @@
 --[[
 	Beacons: a small lantern over the head of every friend who is here (NUMBERS.md 21.20), as large to the eye from far away as from near, so that two who
 	came together find each other. Who is a friend knows the server: session.Home.friends = { [u<user id>] = true }; the map of the hud reads it too.
+	Where she is knows the hud (Hud:Pal), also when her body is too far away to be here (streaming): the lantern hangs where the server sees her.
 
 		local beacons = Beacons.new(ctx, parent)      beacons:Step(real)      beacons:Destroy()
 ]]
@@ -56,16 +57,18 @@ function Beacons:Step(real: number)
 		self.look = 0.5
 		self:_sync()
 	end
-	local camera, Mount = workspace.CurrentCamera, self.ctx:Get("Mount")
+	local camera, Mount, Hud = workspace.CurrentCamera, self.ctx:Get("Mount"), self.ctx:Get("Hud")
 	for name, one in self.all do
 		local character = one.player.Character
 		local root = character and character.PrimaryPart
-		local hidden = not root or Mount and Mount.Hidden and Mount:Hidden(one.player.UserId)
-		if hidden then -- in a fight, a dream, or not here yet
+		local at: Vector3? = root and root.Position
+		if Hud and Hud.Pal then
+			at = Hud:Pal(one.player.UserId) or at
+		end
+		if not at or Mount and Mount.Hidden and Mount:Hidden(one.player.UserId) then -- in a fight, a dream, or not here yet
 			one.thing:PivotTo(CFrame.new(0, -500, 0))
 			continue
 		end
-		local at = root.Position
 		local scale = math.clamp((camera.CFrame.Position - at).Magnitude / NEAR, 1, MOST)
 		-- Not every frame, a new size costs; and only once its meshes are there: they come in the size of the beginning.
 		if math.abs(scale / one.scale - 1) > 0.06 and #one.thing:GetChildren() > 0 then

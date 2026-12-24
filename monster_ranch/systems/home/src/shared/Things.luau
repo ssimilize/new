@@ -45,6 +45,7 @@ local WORK = { radius = 6, height = 8 }
 local NOT = {
 	"far$",
 	"_far_",
+	"_near$", -- the second skin of a house
 	"land$",
 	"river",
 	"brook",
