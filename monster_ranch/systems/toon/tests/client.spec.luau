@@ -79,7 +79,7 @@ return function(t)
 
 				-- Bolster's notes.
 				local called = 0
-				c.kernel.Cue:Subscribe("Toon.Chord", function()
+				c.kernel:_cue("Toon.Chord"):Connect(function()
 					called += 1
 				end)
 				size(1)
