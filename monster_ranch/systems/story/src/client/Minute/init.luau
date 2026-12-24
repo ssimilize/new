@@ -78,6 +78,15 @@ local POPS = { 0.8, 1.5, 2.2 } -- of the pull
 local HOLDS = 0.53 -- so much slower while one pulls away from him
 local THIEF, CATCH, SNEEZE, AWAY = 5.1, 3, 1.7, 2.4 -- 5.1 seconds without hands, then up to 3 for one tap, then 4.1 without
 local JUMP = 0.45 -- of the light into the hand
+-- In the grass he sits with crossed legs, or the sole of a shoe is the largest thing in the picture; "sit" is made for the edge of
+-- something, so on the ground all of him is so much lower.
+local SUNK = 0.8
+local CROSSED = {
+	lefthip = Vector3.new(0, 40, -20),
+	leftknee = Vector3.new(-105, 0, 0),
+	righthip = Vector3.new(0, -40, 20),
+	rightknee = Vector3.new(-105, 0, 0),
+}
 -- The cuts of the thief, in seconds: the mill, his bag, the washing, both of them.
 local CUTS = { mill = 1.9, bag = 3, washing = 3.55, both = 4.4 }
 -- The ladder has the right third of the glass: so far to the left of the middle is what one shall see, in shares of the width.
@@ -216,12 +225,13 @@ function Minute.new(ctx: any, parent: Instance, mill: any, done: () -> ()): any
 	self.baron = V(at.x, self.height(at.x, at.z), at.z)
 	local grass = Config.SNEEZE
 	grass = V(grass.x, self.height(grass.x, grass.z), grass.z)
-	self.lap = CFrame.lookAt(grass, V(self.baron.X, grass.Y, self.baron.Z)) -- where he will sit
+	self.grass = CFrame.lookAt(grass, V(self.baron.X, grass.Y, self.baron.Z)) -- where he will sit
+	self.lap = self.grass * CFrame.new(0, -SUNK, 0)
 	self:_seat(0)
 	local Mount = ctx:Get("Mount")
 	if Mount then
 		Mount:Take("film")
-		self.carry = { hero = self.lap, body = self.lap * CFrame.new(0, -400, 0), pose = "sit" }
+		self.carry = { hero = self.grass, body = self.grass * CFrame.new(0, -400, 0), pose = "sit" }
 		self:_carries()
 		Mount:Carry(self.carry)
 	end
@@ -250,7 +260,7 @@ local UNDER = CFrame.new(0, -60, 0)
 function Minute:_carries()
 	local on = self.Phase == "wake" or self.Phase == "ride"
 	if self.carry then
-		self.carry.hero = (if on then CFrame.new(self.me.x, 0, self.me.z) else self.lap) * UNDER
+		self.carry.hero = (if on then CFrame.new(self.me.x, 0, self.me.z) else self.grass) * UNDER
 	end
 end
 
@@ -1092,7 +1102,7 @@ function Minute:_catches(dt: number)
 	self:_at(0, "sit", function()
 		self.small = 1
 		self.rider:Size(1)
-		self.rider:Pose("sit")
+		self.rider:Pose("sit", CROSSED)
 		self.rider:Hold("holdcheek", self.mama)
 		self.rider:Face("sad")
 		self.rider:Look(nil)
@@ -1343,7 +1353,7 @@ function Minute:Skip()
 	self:_go("flight")
 	self.small = 1
 	self.rider:Size(1)
-	self.rider:Pose("sit")
+	self.rider:Pose("sit", CROSSED)
 	self.rider:Face(nil)
 	self.rider:Hold("hold", self.mama)
 	self:_sits(0)
@@ -1716,7 +1726,7 @@ function Minute:_eye(dt: number): (CFrame, number)
 	elseif phase == "catch" or phase == "sneeze" then
 		-- Close, from where she looks to: two faces, cheek to cheek.
 		local k = smooth((if phase == "catch" then t else t + CATCH) / (CATCH + SNEEZE))
-		return look(self:_lens(k), (self.lap * CFrame.new(0.05, 2.1, -0.45)).Position), 41 - 6 * k
+		return look(self:_lens(k), (self.lap * CFrame.new(0.05, 2.7, -0.45)).Position), 41 - 5 * k
 	end
 	-- From behind his shoulder, along his own gaze: the head lower left, the thief over the land, higher and smaller.
 	local k = smooth(t / AWAY)
