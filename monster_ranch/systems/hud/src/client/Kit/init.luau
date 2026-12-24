@@ -529,9 +529,41 @@ function Kit.HasForm(line: string): boolean
 	return LINES ~= nil and LINES:FindFirstChild(line) ~= nil
 end
 
+-- Signs only the hud needs. The same body, one step up or down, a mouth that yawns (Trick.luau); a morning (the map).
+local function plain(c: number, ...: any): any
+	local part: any = { ... }
+	part.c, part.line = c, false
+	return part
+end
+local RAYS: { number } = {} -- one jagged disc: thin rays drown in their own outline at the size of a label
+for i = 0, 19 do
+	local a, r = i * math.pi / 10, if i % 2 == 0 then 46 else 31
+	RAYS[i * 2 + 1], RAYS[i * 2 + 2] = math.cos(a) * r, math.sin(a) * r
+end
+local SIGNS: { [string]: any } = {
+	equal = { "leaf", { { "cap", -28, -14, 28, -14, 11 }, { "cap", -28, 16, 28, 16, 11 } } },
+	updown = {
+		"leaf",
+		{
+			{ "poly", { -22, -44, 0, -14, -13, -14, -13, 22, -31, 22, -31, -14, -44, -14 }, 4 },
+			{ "poly", { 22, 44, 0, 14, 13, 14, 13, -22, 31, -22, 31, 14, 44, 14 }, 4 },
+		},
+	},
+	yawn = {
+		"sky",
+		{
+			{ "disc", 0, 0, 44 },
+			plain(3, "disc", 0, 17, 21),
+			plain(3, "cap", -27, -14, -11, -14, 7),
+			plain(3, "cap", 27, -14, 11, -14, 7),
+		},
+	},
+	sun = { "gold", { { "poly", RAYS, 3 } } },
+}
+
 local function iconForm(name: string, on: string, stuff: any): any
 	return keep("icon" .. name .. on .. stuff.id, function()
-		local drawing = Pictures[name] or error("Kit.Icon: there is no icon called " .. name)
+		local drawing = Pictures[name] or SIGNS[name] or error("Kit.Icon: there is no icon called " .. name)
 		local tone = stuff[on]
 		local own = tone.text
 		if stuff.edge == "ink" and own.R + own.G + own.B < 1.2 then -- black on black ink is a blot: the red of the old comics

@@ -131,3 +131,9 @@ and a second B pulls it. While `Mount:Busy()` gives a reason the hud does not kn
 Letters on buttons come from `Keys.luau` (`keys` in `Places.luau`): on a French keyboard it is the French letter.
 The way out of a fight hangs upper LEFT: at 568x320 it lay over the power button. Roblox's list of players is off, its chat is closed and away while the place `skip` is used.
 `Hud:Weather{ Made, Thanks }`: the last page of the book. `tests/walk.spec.luau` walks through every page and tray with a pad only and with keys only.
+
+## What one has learned, what one has won
+
+- `Hud:Trick{ Stuff, Line, Mine?, Over }` returns `away`: the habit of a stuff as two to four figures, a thought over its head for 2 s, then small beside it (NUMBERS.md 20.9). `Hud:TrickCard{ Stuff, Known, Line?, Mine? }` is the same as a card of 162 by 58 for the page of nine. The strips stand in `client/Trick.luau`.
+- `Hud:Gift{ Art = fn(side), Text, Do, Key? }`: something she can put on, with its picture and one button. One after the other, and only when nothing else has the screen; one that a fight interrupts comes again.
+- The map has a house where `Home:Where()` says; a tap asks `Home:Go()`. A folded land with a date says how many mornings are left (`content/Opening`).

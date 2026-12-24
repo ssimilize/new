@@ -38,22 +38,27 @@ return function(t)
 		for _, name in pages(c) do
 			Router:Open(name, { id = id, land = "toon" })
 			c:Advance(1.4, FRAME)
-			if Router:Current() ~= name then
+			if not Router:IsOpen(name) then
 				table.insert(stuck, name .. " does not open")
 			else
 				local at = c:Selected()
-				if chosen and not (at and at:IsDescendantOf(Router:Root(name))) then
+				-- a page that is no page (the photo, her own room) has a hand of its own on the pad
+				if
+					chosen
+					and Router:Current() == name
+					and not (at and at:IsDescendantOf(Router:Root(name)))
+				then
 					table.insert(stuck, name .. " chooses nothing")
 				end
 				for _ = 1, 3 do -- a page inside a page goes back one step at a time
-					if Router:Current() then
+					if Router:IsOpen(name) then
 						c:Press(press)
 						c:Advance(0.8, FRAME)
 					end
 				end
-				if Router:Current() then
+				if Router:IsOpen(name) then
 					table.insert(stuck, name .. " does not close with " .. press)
-					Router:Close()
+					Router:Close(name)
 					c:Advance(0.8, FRAME)
 				end
 			end

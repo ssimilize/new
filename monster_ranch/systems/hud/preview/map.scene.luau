@@ -37,6 +37,19 @@ return function(s)
 					}
 			end
 			s:Camera(CFrame.lookAt(Vector3.new(0, 14, 30), Vector3.new(0, 6, 0)), 60)
+			-- her ranch lies here, and it is day 18 of the release: three more mornings for the first land with a date
+			c.kernel._systems.Home = {
+				state = "ready",
+				module = {
+					Name = "Home",
+					Where = function()
+						return if days == 0 then Vector3.new(330, 0, 430) else Vector3.new(-1100, 0, 300)
+					end,
+				},
+			}
+			local Opening = s.Content.Opening
+			Opening.pretend(18)
+			Opening.ById.painted.built, Opening.ById.fluff.built = true, true
 			c.kernel.Router:Open("Hud.Map")
 			s:Step(2.5)
 			s:Shot(if days == 0 then "first evening" else "some days later")

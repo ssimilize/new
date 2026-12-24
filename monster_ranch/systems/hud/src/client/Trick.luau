@@ -1,0 +1,241 @@
+--[[
+	Trick: what one has learned about a stuff, in two to four pictures and no word (design/wild/NUMBERS.md 20.9, RING.md 5). The figures
+	are cut from felt like those of the ladder and as different in height as the bodies are; mine wears the golden thread.
+
+		Trick.Strip{ Stuff, High?, Line?, Mine? } -> Frame    Line: who does it; Mine: my own line (plush and paint play with my body)
+		Trick.Card{ Stuff, Known, Wide?, High?, Line?, Mine? } -> Frame     one of the nine for the page: a question mark in chalk until it is known
+		Trick.Show{ Stuff, Line, Mine?, Over = fn() -> Vector2? } -> away   a thought bubble over its head (pixels) for two seconds, then
+		                                                      small beside it as long as the fight lasts
+]]
+
+local BIG, SMALL = 34, 20 -- points: the highest figure in the bubble, and beside its stars
+local STAYS = 2 -- seconds
+local TOP, SIDE = 10, 8 -- from the edges
+local CENTRE = Vector2.new(0.5, 0.5)
+
+-- A number is a body (0 to 3), { my = n } the same of mine; a word is an icon.
+local STRIPS: { [string]: { any } } = {
+	jelly = { 0, 1, 2, 3 },
+	foil = { 3, 0, 3 },
+	film = { 3, 0, 2, "turn" },
+	plush = { { my = 2 }, "equal", 2 },
+	paint = { { my = 1 }, "arrowRight", 2 }, -- what beats mine
+	ink = { "star", 3 },
+	fluff = { "star", 0 },
+	clay = { 1, "updown", 2 },
+	moon = { "yawn", 0 },
+}
+local TALL = { 0.62, 0.76, 0.88, 1 } -- kitten, horse, house, hill
+
+return function(env: any): any
+	local Make, Motion, Kit, Env = env.Make, env.Motion, env.Kit, env.Env
+	local Trick = { Strips = STRIPS }
+
+	local function long(stuff: string, high: number): number
+		local wide = 0
+		for _, one in STRIPS[stuff] do
+			wide += (if type(one) == "string"
+				then 0.7
+				else TALL[(if type(one) == "table" then one.my else one) + 1]) * high
+		end
+		return math.ceil(wide + (#STRIPS[stuff] - 1) * high * 0.08)
+	end
+
+	function Trick.Strip(props: any): any
+		local strip = assert(STRIPS[props.Stuff], "Hud: no trick of " .. tostring(props.Stuff))
+		local high = props.High or BIG
+		local children, x = {}, 0
+		for i, one in strip do
+			local side
+			if type(one) == "string" then
+				side = high * 0.7
+				children[i] = Kit.Icon(one, {
+					Name = one,
+					Size = math.floor(side),
+					On = "page",
+					AnchorPoint = CENTRE,
+					Position = UDim2.new(0, x + side / 2, 0.5, 0),
+				})
+			else
+				local mine = type(one) == "table"
+				local body = if mine then one.my else one
+				side = high * TALL[body + 1]
+				children[i] = Kit.Outline({
+					Name = (if mine then "My" else "Its") .. body,
+					Line = if mine then props.Mine or "staticat" else props.Line or props.Mine or "staticat",
+					Form = body + 1,
+					Size = math.floor(side),
+					State = "now",
+					Loop = if mine then Color3.fromRGB(255, 200, 60) else nil,
+					AnchorPoint = Vector2.new(0.5, 1), -- on one ground: so one sees who is the big one
+					Position = UDim2.new(0, x + side / 2, 1, 0),
+				})
+			end
+			x += side + high * 0.08
+		end
+		return Make("Frame", {
+			Name = props.Name or "Trick",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(long(props.Stuff, high), high),
+			AnchorPoint = props.AnchorPoint or Vector2.zero,
+			Position = props.Position or UDim2.new(),
+			ZIndex = props.ZIndex or 1,
+			Children = children,
+		})
+	end
+
+	function Trick.Card(props: any): any
+		local wide, high = props.Wide or 162, props.High or 58
+		return Make("Frame", {
+			Name = "Trick_" .. props.Stuff,
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(wide, high),
+			Children = {
+				function()
+					local known = Env.read(props.Known) == true
+					return Kit.Patch({
+						Name = if known then "Known" else "Open",
+						Stuff = props.Stuff,
+						Tone = "page",
+						Round = 10,
+						Sewn = known,
+						Seed = #props.Stuff,
+						Size = UDim2.fromScale(1, 1),
+						Children = {
+							if known
+								then Trick.Strip({
+									Stuff = props.Stuff,
+									High = high - 18,
+									Line = props.Line,
+									Mine = props.Mine,
+									AnchorPoint = CENTRE,
+									Position = UDim2.fromScale(0.5, 0.5),
+									ZIndex = 2,
+								})
+								else Kit.Icon("question", {
+									Size = 30,
+									On = "page",
+									Chalk = true,
+									AnchorPoint = CENTRE,
+									Position = UDim2.fromScale(0.5, 0.5),
+									ZIndex = 2,
+								}),
+						},
+					})
+				end,
+			},
+		})
+	end
+
+	local turn = 0
+
+	function Trick.Show(props: any): () -> ()
+		turn += 1
+		local mine = turn
+		local alive, time = true, 0
+		local at: Vector2? = nil
+		local small = 0 -- 0 the bubble, 1 the small one
+		local goal = 0
+		local big = Vector2.new(long(props.Stuff, BIG) + 30, BIG + 22)
+		local destroy: (() -> ())? = nil
+		local frame: any, scale: any, beads: { any } = nil, nil, {}
+		local grow: any
+
+		local function step(dt: number): boolean
+			if not alive or mine ~= turn then
+				if destroy then
+					destroy()
+					destroy = nil
+				end
+				return false
+			end
+			time += dt
+			if time > STAYS then
+				goal = 1
+			end
+			small += (goal - small) * (1 - math.exp(-dt * 9))
+			local head = props.Over()
+			frame.Visible = head ~= nil
+			for _, bead in beads do
+				bead.Visible = head ~= nil and small < 0.4
+			end
+			if not head then
+				return true
+			end
+			local p = (head - env.layer().AbsolutePosition) / env.scale()
+			local screen = env.size()
+			local k = 1 + (SMALL / BIG - 1) * small
+			local half = big * k / 2
+			local inward = if p.X > screen.X / 2 then -1 else 1
+			-- The bubble hangs over the head and to the middle of the picture, the small one beside the head: the hearts are above it.
+			local want = Vector2.new(
+				p.X + inward * (half.X * 0.7 + 14) + inward * small * (half.X * 0.3 + 34),
+				p.Y - (half.Y + 50) * (1 - small) + 10 * small -- the hearts reach 40 points up
+			)
+			if want.Y - half.Y < TOP then -- no room above: quite beside it, never on its face
+				want = Vector2.new(p.X + inward * (half.X + 46), TOP + half.Y)
+			end
+			want = Vector2.new(math.clamp(want.X, half.X + SIDE, screen.X - half.X - SIDE), want.Y)
+			at = if at then at:Lerp(want, 1 - math.exp(-dt * 10)) else want
+			local now = at :: Vector2
+			frame.Position = UDim2.fromOffset(now.X, now.Y)
+			frame.Rotation = if Env.calm() then 0 else math.sin(time * 1.8) * 1.6 * (1 - small)
+			scale.Scale = math.max(0.01, k * grow.Now)
+			local from = now + Vector2.new(-inward * half.X * 0.5, half.Y * 0.9)
+			for i, bead in beads do
+				local q = from:Lerp(p, i / 3)
+				bead.Position = UDim2.fromOffset(q.X, q.Y)
+			end
+			return true
+		end
+
+		env.free(function()
+			destroy = Make.mount(env.layer(), function()
+				for i = 1, 2 do
+					beads[i] = Kit.Disc({
+						Name = "Thought" .. i,
+						Size = 14 - i * 4,
+						Tone = "page",
+						AnchorPoint = CENTRE,
+						ZIndex = 6,
+						Parent = env.layer(),
+					})
+				end
+				frame = Kit.Patch({
+					Name = "Thought",
+					Tone = "page",
+					Round = math.floor(big.Y / 2),
+					Sewn = false,
+					Seed = 4,
+					Size = UDim2.fromOffset(big.X, big.Y),
+					AnchorPoint = CENTRE,
+					ZIndex = 7,
+					Children = {
+						Trick.Strip({
+							Stuff = props.Stuff,
+							Line = props.Line,
+							Mine = props.Mine,
+							AnchorPoint = CENTRE,
+							Position = UDim2.fromScale(0.5, 0.5),
+							ZIndex = 2,
+						}),
+					},
+				})
+				scale = Make("UIScale", { Parent = frame })
+				grow = { Now = 0.01 }
+				Motion.spring(0.01, 3.4, 0.5, function(v)
+					grow.Now = v
+				end):To(1)
+				return frame
+			end)
+			Env.sound("open")
+			step(0)
+			Motion.run(step)
+		end)
+		return function()
+			alive = false
+		end
+	end
+
+	return Trick
+end

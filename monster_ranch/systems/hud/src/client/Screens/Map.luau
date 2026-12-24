@@ -1,11 +1,13 @@
 --[[
 	Map: the quilt itself. Nine lands, each a patch of its own stuff. What you have found is on it in felt, what you have not
 	is chalk; a land that is not open yet lies folded under wool, a needle in it; where you stand your monster stands. At most three pins. A tap on a land says its name; there is no list.
+	A folded land that has its day says how many mornings are left (content/Opening). The little house is home: a tap goes there.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands) :: any
 local Live = require(ReplicatedStorage.Packages.Live)
+local Opening = require(ReplicatedStorage.Content.Opening) :: any
 
 local OVER = 5 -- so far one patch lies over the next
 local SIDE = 1300
@@ -72,7 +74,19 @@ return {
 			}
 		end
 
+		-- Mornings until it opens; nil: nobody knows yet.
+		local function mornings(id: string): number?
+			local now = ctx:Now()
+			for _, one in Opening.next(now, 99) do
+				if one.id == id then
+					return math.max(1, math.ceil((one.at - now) / 86400))
+				end
+			end
+			return nil
+		end
+
 		local function land(row: any, said: any): any
+			local soon = if Lands.open(row.id) then nil else mornings(row.id)
 			local column, line = row.at[1] + 1, row.at[2] + 1
 			local open = Lands.open(row.id)
 			local known = open and Hud:Knows(row.id)
@@ -133,10 +147,51 @@ return {
 					Size = UDim2.fromOffset(WIDE, HIGH),
 					ZIndex = 1 + (column + line) % 2,
 					On = on,
-					Children = { art },
+					Children = {
+						art,
+						soon and Kit.Label({
+							Name = "Soon",
+							Text = tostring(soon),
+							Raw = true,
+							Icon = "sun",
+							Tall = 11,
+							AnchorPoint = CENTRE,
+							Position = UDim2.new(0.5, 0, 0.5, grown(4)),
+							ZIndex = 6,
+						}) or nil,
+					},
 				}),
 					art
 			end)
+		end
+
+		local function home(): any
+			local Home = ctx:Get("Home")
+			local at = Home and Home.Where and Home:Where()
+			if not at then
+				return nil
+			end
+			-- while I am there it stands beside me, not on me
+			local here = Hud:Where()
+			local near = here and math.abs(here.X - at.X) < 380 and math.abs(here.Z - at.Z) < 450
+			return Kit.Button({
+				Name = "Home",
+				Icon = "home",
+				Tone = "main",
+				Size = 38,
+				AnchorPoint = CENTRE,
+				Position = spot(at.X, at.Z) + UDim2.fromOffset(if near then 36 else 0, 0),
+				ZIndex = 9,
+				Do = function()
+					ctx.Router:Close()
+					task.spawn(function()
+						local ok, why = Home:Go()
+						if not ok and type(why) == "string" and why ~= "TooFast" then
+							Hud:Toast({ Text = why, Icon = "home" })
+						end
+					end)
+				end,
+			})
 		end
 
 		local function build(): any
@@ -158,6 +213,7 @@ return {
 					})
 				)
 			end
+			table.insert(children, home())
 			local lead = Hud:Lead()
 			table.insert(
 				children,

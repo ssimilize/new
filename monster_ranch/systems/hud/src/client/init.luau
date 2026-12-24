@@ -35,6 +35,11 @@
 	  Hud:Finger(kind, where?, wait?) -> () -> ()
 	      a finger of light shows "drag" or "tap" to somebody who does nothing. where: 0 to 3 = that silhouette,
 	      fn() -> Vector2? = pixels, nothing = where the steering thumb lies. Gone while anything moves (Finger.luau)
+	  Hud:Trick{ Stuff, Line, Mine?, Over = fn() -> Vector2? } -> () -> ()
+	      the habit of a stuff as a strip of silhouettes: a thought bubble over its head (pixels) for 2 s, then small beside it
+	  Hud:TrickCard{ Stuff, Known, Wide?, High?, Line?, Mine? } -> gui      the same for the page of nine (162 by 58 points)
+	  Hud:Gift{ Art = fn(side) -> gui, Text, Do, Icon?, Key? }
+	      something she can put on: its picture, its name, one button; one after the other, when nothing else has the screen
 	  Hud:Weather{ Made = fn() -> { [coat] = count }, Thanks = fn() -> number } -> gui, 510 by 194
 	      the last page of the book: ten clouds, those one has made are dyed (Weather.luau)
 	  Hud:Toast{ Text, Icon?, Seconds? }
@@ -55,6 +60,8 @@ local Wishes = require(script.Wishes) :: any
 local Answer = require(script.Answer) :: any
 local Weather = require(script.Weather) :: any
 local Keys = require(script.Keys) :: any
+local Trick = require(script.Trick) :: any
+local Gift = require(script.Gift) :: any
 local Roblox = require(script.Roblox) :: any
 
 local Lands = require(ReplicatedStorage.Content.Lands) :: any
@@ -66,7 +73,7 @@ local ctx: any
 local Env: any, Make: any, Motion: any
 local layer: any
 local world: any
-local finger: any, wishes: any, answer: any
+local finger: any, wishes: any, answer: any, trick: any, gift: any
 local puts: { [string]: any } = {}
 local quiet: { [string]: boolean } = {}
 local info = Live.Value(nil :: any) -- { mirror, centre }
@@ -315,7 +322,9 @@ local function hands()
 	local Mount = ctx:Get("Mount")
 	local why = Mount and Mount.Busy and Mount:Busy() or nil
 	local doing = ctx.Store:Get("session.Tasks.now")
-	Hud:Quiet("held", why ~= nil and (not SAID[why] or why == "task"))
+	-- on the rope of the cork she may still grow: that is what it asks for
+	local grows = type(doing) == "table" and doing.kind == "cork"
+	Hud:Quiet("held", why ~= nil and (not SAID[why] or why == "task" and not grows))
 	Hud:Quiet("task", doing ~= nil and doing ~= false)
 	if quiet.task and not door then
 		door = Hud:Door(function()
@@ -411,6 +420,18 @@ function Hud:Love(where: () -> Vector2?, done: (() -> ())?)
 			end)
 		end)
 	end)
+end
+
+function Hud:Trick(props: any): () -> ()
+	return trick.Show(props)
+end
+
+function Hud:TrickCard(props: any): any
+	return trick.Card(props)
+end
+
+function Hud:Gift(props: any)
+	gift.Show(props)
 end
 
 function Hud:Weather(props: any): any
@@ -720,7 +741,7 @@ function Hud.Init(context)
 			return layer
 		end,
 	})
-	wishes = Wishes({
+	local tools = {
 		Live = Live,
 		Make = Make,
 		Motion = Motion,
@@ -732,7 +753,8 @@ function Hud.Init(context)
 		layer = function()
 			return layer
 		end,
-	})
+	}
+	wishes, trick, gift = Wishes(tools), Trick(tools), Gift(tools)
 	answer = Answer({
 		Env = Env,
 		Kit = Kit,
@@ -750,6 +772,7 @@ function Hud.Init(context)
 		settle()
 		world.step()
 		answer.step()
+		gift.step(1 / 8, next(quiet) ~= nil)
 	end, { name = "World", hz = 8 })
 
 	-- M or right on the cross: the map. T or left: whom I ride. A question or a page that is open keeps its keys.
