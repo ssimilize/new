@@ -18,11 +18,14 @@ section tasks. State and API: the headers of `src/server/init.luau` and `src/cli
 | `scales` | a crooked plank, a stone that looks to the heavy side | slide the things until they weigh what the snail laid down | it tips over to the other side; a bird sits down on it | the snail hops |
 | `herd` | a crowd on a meadow, a pen with a heart | lead it one size bigger, or drive it two sizes bigger | too big: they run | they dance in the pen |
 | `trail` | a warm print in the grass, a column of light | stand in ten prints in the body that made them | it tickles | who made them sits at the end and trusts you |
+| `dash` | a sack that runs on two boots | cut it off in the body that fits where it stops: in the grass, on the road, on a perch | it jumps over you and laughs | it tips over and gives back what it had |
+| `copy` | three rocks, as high as a kitten, a horse and a house; one growls | give their row of sizes back with your own body, four rounds | they laugh and sing it once more | all three hop |
 | `plug` | washing on a jet of steam | sit on it as a house | a horse flies, a kitten flies higher | the washing sails onto its line |
 
 What a kind pays and how long it rests: `src/shared/Config.luau`, KINDS. Paid once a game day (24 minutes) for each place; played as often
 as one likes. `Watch` wakes a resting place early when a player has nothing of some length (short, middle, long) or mood (calm, wild)
-within 400 studs. Rows with `later = true` have rules but no face yet, so they stay shut.
+within 400 studs. A friend of the team tugs at what is near and new (`Tug`): it looks there, hops and shows a picture of it, once a minute at the
+most. Rows with `later = true` have rules but no face yet, so they stay shut.
 
 ## A new activity
 
@@ -32,6 +35,6 @@ within 400 studs. Rows with `later = true` have rules but no face yet, so they s
    next (the evening bot and the specs play by it). The server never believes "done".
 4. `src/client/Kinds/<Module>.luau`: a view (see the header of the client). `Thing` = something one can slide, `Walls` = what mount cannot
    walk through, `Ghost` = the white hand, `Count` = so many of so many.
-5. `tests/<name>.spec.luau`: `World.new():Play(player, task)` solves it by its hints; and one that cheats. `preview/<name>.scene.luau` with `tests/Film`.
+5. `tests/<name>.spec.luau`: `World.new():Play(player, task)` solves it by its hints; and one that cheats. On a phone: a row in one of the `phone_*` specs. `preview/<name>.scene.luau` with `tests/Film`.
 
 Something in the wrong size that only wants bodies to stand there needs no code on the server: a row in `PROBLEMS` and `client/Problems/<Name>`.
