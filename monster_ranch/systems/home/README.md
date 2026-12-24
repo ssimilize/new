@@ -57,8 +57,11 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 22. **A present** lies beside the first house that is as large as a house. Touched, four bricks hop out into a row; what they do is `chain`.
 23. **Memories** for `Friends:Remember`: house (the first thing put down at home), nap (a friend sleeps at home by night), visitor (a visitor was thanked).
 24. **A thing in a foreign stuff** (`toon/cottage@jelly`) stands, is lived in and copied like the plain one; inside it has the walls of the land of its stuff.
-25. **An opened house** is a doll's house: thick cut walls, their colour outside and paper inside, skirting, a lamp on a cord, a shelf, a picture, a scarf and a
-    kitten's door in the big one. The walls that stand before the camera step aside. It opens for who walks in, not for who stands before it.
+25. **An opened house** is a doll's house: thick cut walls, their colour outside and paper inside, skirting and beams; the walls between eye and room step
+    aside. What stands in every house (`Rooms.nooks`): a stove with a face whose belly glows, a bed for one friend, two sills with flowers, a shelf
+    with cups, a scarf, pennants, the picture of the first friend of her team (`client/World/Portrait`), and by day the sun on the floor.
+    Her own things come first (`Rooms.furnish`): what she puts on place 3 or 6 of the shelf takes that of the bed or the stove, nights won take
+    that of the pennants, and nothing stands in the way to the house next door.
 26. **The gate** (`client/Invite`): the mark with the friends opens three pictures that ask who may come in: everybody, friends, nobody (`Home:Open`). Whoever hides from me on the wheel
     finds it shut. While the hammer is out or a night runs, toys rest for guests (`Home:Busy`). A tap on a guest: "To the gate".
 27. **Friends side by side:** two friends on Roblox get ranches as near to each other as are free, and a small lantern over each other's head

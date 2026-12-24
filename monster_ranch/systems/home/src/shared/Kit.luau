@@ -694,7 +694,7 @@ Kit["toon/home_bed"] = function(make)
 			bed:Add(Shape.ball(V(0.6, 0.9, 0.6), 1):Soft(180):Paint(WOOD), sx * 1.2, 0.35, sz * 1.7)
 		end
 	end
-	bed:Add(Shape.box(V(3.1, 2.3, 0.45), { round = 0.22, steps = 1, colour = WOOD }), 0, 1.7, -1.9)
+	bed:Add(Shape.box(V(3.1, 2.3, 0.45), { round = 0.18, steps = 1, colour = WOOD }), 0, 1.7, -1.9)
 	bed:Add(Shape.box(V(3.1, 1.2, 0.4), { round = 0.18, steps = 1, colour = WOOD }), 0, 1.2, 1.9)
 	bed:Add(Shape.box(V(2.7, 0.6, 3.5), { colour = CREAM }), 0, 1.3, 0)
 	bed:Add(Shape.ball(V(2, 0.75, 1.1), 2):Soft(180):Paint(WHITE):Turn(-14, 0, 0), 0, 1.8, -1.15)

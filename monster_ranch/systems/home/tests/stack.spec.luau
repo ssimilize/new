@@ -133,6 +133,38 @@ return function(t)
 			expect(#Rooms.list(nested)).toBe(3)
 		end)
 
+		it("furnishes a house, and her own things come first", function()
+			local pieces = { p1 = piece(HOUSE, 0, 0, 2) }
+			local function there(nights, ways)
+				local has, count = {}, 0
+				for _, nook in Rooms.furnish(pieces, "p1", nights, ways) do
+					has[string.match(nook.recipe, "home_(%a+)")] = nook
+					count += 1
+				end
+				return has, count
+			end
+			local has, count = there(false, {})
+			expect(count).toBe(8)
+			expect(has.hearth.frame.X < -5 and has.hearth.frame.Z < -5).toBe(true) -- in the corner at the back
+			expect(has.bed.frame.X > 5).toBe(true)
+			-- Everything looks into the room.
+			for name, nook in has do
+				if name ~= "pennants" then
+					local at = nook.frame.Position * Vector3.new(1, 0, 1)
+					expect(nook.frame:VectorToWorldSpace(Vector3.zAxis):Dot(at) < 0).toBe(true)
+				end
+			end
+			pieces.p2 = piece("toon/sheep", 0, 0, 0, { on = "p1", at = "shelf", n = 6 })
+			has, count = there(false, {})
+			expect(has.hearth).toBeNil()
+			expect(count).toBe(7)
+			expect(there(true, {}).pennants).toBeNil() -- there the nights hang
+			has = there(false, { { u = 1, v = 0, wide = 4 } }) -- a house next door, to the right
+			expect(has.bed).toBeNil()
+			expect(has.sill.frame.X < 0).toBe(true)
+			expect(has.picture ~= nil).toBe(true)
+		end)
+
 		it("sews houses together that stand beside and on each other", function()
 			local wide = Things.get(HOUSE).radius * Things.scale(Things.get(HOUSE), 2)
 			local pieces = {
