@@ -73,7 +73,11 @@ function Moves:_open(on: boolean)
 	if on and Hud then
 		self.tray = Hud:Put("tray", function()
 			return self:_tray()
-		end)
+		end, {
+			Back = function()
+				self:_open(false)
+			end,
+		})
 	end
 end
 
