@@ -7,7 +7,7 @@ What one tells friends: "I got to the final boss, and he cried because nobody ha
 
 ## The picture for the thumbnail
 
-A sky in four blues. Right: the final boss on his castle, violet, horned, in a red cape, crying for joy, his bar of hearts over him.
+The calm side of the sky, a rainbow over a green hill. Right: the final boss on his castle, violet, horned, crying for joy, who holds out his heart.
 Left the hero through golden rings. At 256 pixels one must read: pixels, final boss, tears of joy.
 
 ## The climb (about 2.4 s; something with a face every second)
@@ -16,8 +16,8 @@ Left the hero through golden rings. At 256 pixels one must read: pixels, final b
 |---|---|---|---|
 | 0 | the floor | blocks as large as houses, seen from below | they have a face and know what is about to happen to them |
 | 0.24 | `snake` | the snake of an old telephone runs in a square round the way, longer and longer | it finds something to bite: "OUCH! MY TAIL!" and the pain runs all the way round |
-| 0.5 | `boss` | "FINAL BOSS!": he rises with claws and a bar of hearts | somebody has really come: "YOU CAME!" |
-| 0.78 | `thumb` | a thumb as long as a street, soft and round, with a plaster, comes in from outside and presses the button: "CLICK!" | the only round thing in the world; it does not move in steps, because it is not from here |
+| 0.5 | `boss` | "FINAL BOSS!": he rises with claws and a bar of hearts | somebody has really come: "YOU CAME!" and he jumps up beside the flyer |
+| 0.78 | `player` | he comes along, still in tears, and pulls two pads out of his cloak, a violet one and one that nobody has ever used: "PLAYER 2?" | the final boss does not want to win, he wants somebody to play with |
 
 ## The way home
 
@@ -25,7 +25,7 @@ Left the hero through golden rings. At 256 pixels one must read: pixels, final b
 |---|---|---|
 | 0.5 | `umbrella` | the boss sinks beside the flyer under his umbrella and waves: "SAME TIME TOMORROW?" |
 
-There is only one boss (`client/Boss.luau`): body, head, three faces laid on it, two claws, an umbrella.
+There is only one boss (`client/Boss.luau`): body, head, three faces laid on it, two claws, an umbrella, two pads.
 
 ## How it is drawn
 
@@ -34,7 +34,7 @@ rectangles, then get a dark rim one dot wide. Whatever belongs to the game moves
 
 ## Colours
 
-Sky blue, grass, earth, gold. Violet belongs to the boss alone, skin colour to the thumb alone.
+Sky blue, grass, earth, gold. Violet belongs to the boss alone.
 
 ## Rules it must keep
 

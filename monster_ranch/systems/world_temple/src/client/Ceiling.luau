@@ -4,6 +4,8 @@
 	middle of a disc; its rim stays, open to the temple.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 type Any = any
 
 local TAU = 2 * math.pi
@@ -43,7 +45,7 @@ function Ceiling.Build(place: Any)
 				elseif index % 2 == 0 then "temple/medal_sun"
 				else "temple/medal_bolt"
 			local life
-			tile.thing, life = place:Put(tile.name, spot(place, tile), {
+			tile.thing, life = Far.Put(place, tile.name, spot(place, tile), {
 				scale = if not wind then WIDE elseif tile.inner then 1.2 else 1.6,
 				shadow = false,
 				live = if wind
@@ -51,7 +53,7 @@ function Ceiling.Build(place: Any)
 					else { bob = 1.5, period = 4, phase = index * 0.14, far = 1200 },
 			})
 			if wind then
-				place:Watch(tile.thing, { life = life, near = 420, turn = 4 })
+				place:Watch(tile.thing.instance, { life = life, near = 420, turn = 4 })
 			end
 			table.insert(tiles, tile)
 		end
@@ -74,7 +76,7 @@ function Ceiling.Gate(place: Any, at: Vector3)
 	place.Data.ahead = math.atan2(math.sin(angle * TAU), -math.cos(angle * TAU))
 	place.Data.turn = if math.abs(turn) < 3 / RINGS[1].count then turn else 0
 	for _, tile in place.Data.tiles do
-		place:Carry(tile.thing, spot(place, tile))
+		Far.Carry(place, tile.thing, spot(place, tile))
 	end
 end
 
@@ -89,7 +91,7 @@ function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 	end
 	if best then
 		local tile = table.remove(place.Data.tiles, best) :: Any
-		place:Drop(tile.thing)
+		Far.Drop(place, tile.thing)
 		place:Put("temple/medal_open", CFrame.new(at), { scale = WIDE, shadow = false })
 	end
 	local fx = place.Stage.Fx

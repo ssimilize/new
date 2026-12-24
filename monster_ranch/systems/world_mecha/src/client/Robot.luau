@@ -16,7 +16,7 @@
 type Any = any
 
 local C, A = CFrame.new, CFrame.Angles
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 
 local Robot = {}
 Robot.STAND = 57

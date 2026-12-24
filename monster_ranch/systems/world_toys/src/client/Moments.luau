@@ -15,7 +15,7 @@ type Any = any
 
 local TAU = 2 * math.pi
 local C, A, rad = CFrame.new, CFrame.Angles, math.rad
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 
 local Moments = {}
 Moments.Say = function(english: string): string -- init.luau puts the player's language here
@@ -24,6 +24,7 @@ end
 
 local GOLD, RED, CREAM =
 	Color3.fromRGB(255, 206, 58), Color3.fromRGB(255, 104, 84), Color3.fromRGB(255, 243, 218)
+local SUNNY, MINT = Color3.fromRGB(255, 226, 128), Color3.fromRGB(150, 236, 210) -- the paper of the two gliders
 
 local function soft(x: number): number
 	x = math.clamp(x, 0, 1)
@@ -112,7 +113,7 @@ local train = {
 			return
 		end
 		if once(at, "choo", since, -0.62) then
-			shout(place, at.data.loop * C(0, -14, 14), "CHOO CHOO!", GOLD, 1.3, 0.6)
+			shout(place, at.data.loop * C(0, -34, 14), "CHOO CHOO!", GOLD, 1.3, 0.6)
 			place.Stage.Sound:Note(3, { volume = 0.5 })
 			place.Stage.Sound:Note(5, { volume = 0.5 })
 		end
@@ -180,7 +181,14 @@ local book = {
 			return
 		end
 		if once(at, "once", since, -0.72) then
-			shout(place, at.data.book * C(0, -14, 96), "ONCE UPON A TIME...", CREAM, 1, 0.75)
+			shout(
+				place,
+				at.data.here * C(at.data.side * 84, 200, -120), -- over the free wall: the book and her eyes stay free
+				"ONCE UPON A TIME...",
+				CREAM,
+				1.05,
+				0.8
+			)
 			place.Stage.Sound:Play("page", { at = at.data.book.Position, volume = 0.6 })
 		end
 		local open = soft((since + 1.25) / 0.5)
@@ -208,7 +216,7 @@ local book = {
 		-- And behind it somebody else wants to hear the story.
 		local peek = soft((since + 0.95) / 0.4) * (1 - soft((since - 0.35) / 0.4))
 		if peek > 0 then
-			local spot = (spine * C(-at.data.side * 18, 40 + 26 * spring((since + 0.8) / 0.5), -148)).Position
+			local spot = (spine * C(-at.data.side * 18, 52 + 32 * spring((since + 0.8) / 0.5), -148)).Position
 			-- Both paws on the edge of it.
 			local function hold(x: number): CFrame
 				return spine * C(-at.data.side * 18 + x, 13, -132) * A(rad(14), 0, 0)
@@ -250,12 +258,15 @@ local boop = {
 		if share <= 0 then
 			return
 		end
-		local spot = (here * C(side * 74, 128, -166)).Position
+		-- She gets longer while the flyer goes by, so that one sees her face when it happens.
+		local rise = 74 * soft((since + 0.42) / 0.62)
+		local spot = (here * C(side * 70, 128 + rise, -170)).Position
 		-- The paw: lifted beside her head, held back, then all at once.
 		local reach = soft((since + 0.72) / 0.3)
 		local hit = soft((since + 0.2) / 0.16) * (1 - soft((since - 0.12) / 0.3))
-		local far = 112 - 26 * hit
-		local toes = at.data.goal + here:VectorToWorldSpace(Vector3.new(side * far, 10 - 24 * hit, -26))
+		local far = 112 - 48 * hit
+		local toes = at.data.goal
+			+ here:VectorToWorldSpace(Vector3.new(side * far, 8 - 18 * hit, -26 - 14 * hit))
 		-- Toes to the flyer, beans to the camera.
 		local ahead = here:VectorToWorldSpace(Vector3.new(-side * 1, 0.1, 0.12)).Unit
 		local beans = here:VectorToWorldSpace(Vector3.new(0, -0.5, 1))
@@ -270,8 +281,10 @@ local boop = {
 		}
 		lent[if side > 0 then "right" else "left"] = paw
 		Kitten.Lend(place, lent)
-		if once(at, "boop", since, -0.4) then
-			shout(place, here * C(-side * 60, 116, -110), "BOOP!", RED, 1.7, 0.8)
+		if once(at, "boop", since, -0.1) then
+			local touch = at.data.goal + here:VectorToWorldSpace(Vector3.new(side * 26, 0, -40))
+			place.Stage.Fx:Burst("smack", touch, { size = 7, colour = GOLD })
+			shout(place, C(touch) * here.Rotation * C(-side * 62, 34, -40), "BOOP!", RED, 1.7, 0.8)
 			place.Stage.Sound:Play("squeak", { at = at.data.goal, volume = 0.8 })
 		end
 	end,
@@ -292,11 +305,21 @@ local hush = {
 				place:Clear((way:Down(at.t + t) * C(side * 60, 0, -40)).Position, 90)
 			end
 		end
+		at.data.zeds = {}
+		for index = 1, 3 do
+			at.data.zeds[index] =
+				place:Put("toys/zed", AWAY, { scale = 1.3 + index * 0.5, shadow = false, stay = true })
+		end
 		at.data.crews = {}
 		for index, kind in { "teddy", "robot" } do
 			at.data.crews[index] = {
 				side = if index == 1 then -1 else 1,
-				plane = place:Put("toys/plane", AWAY, { scale = 4.4, shadow = false, stay = true }),
+				plane = place:Put("toys/glider", AWAY, {
+					scale = 3.6,
+					shadow = false,
+					stay = true,
+					colour = if index == 1 then SUNNY else MINT,
+				}),
 				rider = Riders.New(place, kind, 2.6),
 			}
 		end
@@ -311,6 +334,23 @@ local hush = {
 		if once(at, "hush", since, -0.75) then
 			shout(place, here * C(0, 40, -110), "SHHH!", CREAM, 1.2, 1)
 		end
+		-- She sleeps, her face to the ceiling, and dreams aloud. That is why.
+		Kitten.Lend(place, { up = soft((since + 2.2) / 0.6) * (1 - soft((since - 1) / 0.6)), look = "shut" })
+		local eye, bed = place:Eye(), place.Data.kitten and place.Data.kitten.head
+		for index, zed in at.data.zeds do
+			local t = (beat / 4 + index / 3) % 1
+			zed:PivotTo(
+				if bed
+						and since > -1.6
+						and since < 1.4
+					then toward(bed.Position + Vector3.new(0, 40 + 110 * t, 0), eye) * C(
+						22 * math.sin(t * 5 + index),
+						26 + 26 * t,
+						0
+					) * A(0, 0, 0.3 * math.sin(beat + index * 2))
+					else AWAY
+			)
+		end
 		for index, crew in at.data.crews do
 			-- They come from behind, fly beside the flyer for a while, and stay back.
 			local ahead = -74
@@ -318,9 +358,9 @@ local hush = {
 				+ 240 * soft((since - 0.7) / 0.9)
 			local bob = math.sin(beat * math.pi / 2 + index) * 3
 			local plane = here
-				* C(crew.side * 62, -8 + bob, ahead)
+				* C(crew.side * (64 + 6 * math.sin(beat * math.pi / 2 + index * 2)), -8 + bob, ahead)
 				* A(0, math.pi, 0)
-				* A(0, 0, crew.side * 0.12)
+				* A(0, 0, crew.side * (0.2 + 0.16 * math.cos(beat * math.pi / 2 + index * 2)))
 			crew.plane:PivotTo(plane)
 			-- He sits behind the mouse and turns round to the flyer.
 			Riders.Pose(

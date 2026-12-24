@@ -18,13 +18,13 @@ somebody small flies.
 | 0 | the floor | toy drums with a paw or a star on their skins; one goes boom, rags of paper hang in it. Rubber ducks look down | the star on the drum smiles |
 | 0.24 | `train` | a wooden train loops the loop around the way: "CHOO CHOO!", teddy and robot wave | it wakes the kitten |
 | 0.5 | `book` | a picture book falls open, a paper sea with a whale, a ship and a sun stands up in it: "ONCE UPON A TIME..." | over its edge two huge eyes want to hear the story too |
-| 0.78 | `boop` | she has grown all the way up here; her pupils get wide, her paw comes: "BOOP!" | she only wants to play |
+| 0.78 | `boop` | she has grown all the way up here; her pupils get wide, her paw comes and touches: "BOOP!" | she only wants to play |
 
 ## The way home
 
 | Share | Moment | What happens |
 |---|---|---|
-| 0.5 | `hush` | she sleeps again; teddy and robot fly along on paper planes, a paw before their mouths: "SHHH!" |
+| 0.5 | `hush` | she sleeps again, her face to the ceiling, and Z after Z rises from her; teddy and robot fly along on gliders of exercise paper, a paw before their mouths: "SHHH!" |
 
 There is only one kitten (`Kitten.Lend`): a moment tells her where her head and her paws are, her body is a chain of links that reaches there from
 her cushion, however far it is.

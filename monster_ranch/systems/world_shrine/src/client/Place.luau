@@ -5,6 +5,8 @@
 	swim in the wind, cranes of paper fly. Petals all the way.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ceiling = require(script.Parent.Ceiling)
 local Moments = require(script.Parent.Moments)
 
@@ -18,6 +20,7 @@ local RED, BLUE, ROSE =
 	Color3.fromRGB(244, 80, 60), Color3.fromRGB(70, 110, 232), Color3.fromRGB(246, 118, 172)
 local BLOSSOM, PALE = Color3.fromRGB(255, 158, 196), Color3.fromRGB(255, 236, 244)
 
+local INKLESS = 300 -- studs: from there on a line of ink on the tower is thinner than a point of the screen
 local UP = CFrame.Angles(-math.pi / 2, 0, 0) -- a branch that stands is a tree
 
 local function tower(place: Any)
@@ -25,44 +28,47 @@ local function tower(place: Any)
 	local scale = place.Height / count / STOREY
 	for index = 0, count - 1 do
 		local cframe = place:At(index / count, index / 8, 0)
-		place:Put("shrine/storey", cframe, { scale = scale, shadow = false })
-		place:Put(if index % 4 == 1 then "shrine/window_moon" else "shrine/window", cframe, {
+		Far.Put(place, "shrine/storey", cframe, { scale = scale, shadow = false, dim = INKLESS })
+		Far.Put(place, if index % 4 == 1 then "shrine/window_moon" else "shrine/window", cframe, {
 			scale = scale,
 			shadow = false,
+			dim = INKLESS,
 		})
 		if index % 3 == 1 then
 			-- Always on the side away from the stair.
 			local share = (index + 0.42) / count
-			place:Put("shrine/branch", place:At(share, share * place.Height / RISE / TREADS + 0.5, 21), {
+			Far.Put(place, "shrine/branch", place:At(share, share * place.Height / RISE / TREADS + 0.5, 21), {
 				scale = 1.15 + 0.1 * (index % 2),
 				shadow = false,
 				live = { sway = 1.5, period = 8, far = 500 },
+				dim = INKLESS,
 			})
 		end
 	end
 	local steps = math.floor(place.Height / RISE + 0.5)
 	scale = place.Height / steps / 20 -- the recipe rises 20
 	for index = 0, steps - 1 do
-		place:Put("shrine/stair", place:At(index / steps, index / TREADS, 66 * scale), {
+		Far.Put(place, "shrine/stair", place:At(index / steps, index / TREADS, 66 * scale), {
 			scale = scale,
 			shadow = false,
+			dim = INKLESS,
 		})
 	end
 end
 
 -- Somebody at the feast: looks at the flyer, hops when they notice.
 local function guest(place: Any, name: string, cframe: CFrame, scale: number, live: Any?)
-	local thing, life = place:Put("shrine/" .. name, cframe, {
+	local thing, life = Far.Put(place, "shrine/" .. name, cframe, {
 		scale = scale,
 		live = live or { sway = 4, breathe = 0.03, period = 2, phase = scale },
 	})
-	place:Watch(thing, { life = life, near = 190, turn = 4, hop = 3 * scale, tilt = 0.25 })
+	place:Watch(thing.instance, { life = life, near = 190, turn = 4, hop = 3 * scale, tilt = 0.25 })
 	return thing
 end
 
 local function cat(place: Any, cframe: CFrame, scale: number)
-	place:Put("shrine/cat", cframe, { scale = scale, live = { breathe = 0.015, period = 4, far = 700 } })
-	place:Put("shrine/cat_arm", cframe * CFrame.new(-5.8 * scale, 10.4 * scale, 2.6 * scale), {
+	Far.Put(place, "shrine/cat", cframe, { scale = scale, live = { breathe = 0.015, period = 4, far = 700 } })
+	Far.Put(place, "shrine/cat_arm", cframe * CFrame.new(-5.8 * scale, 10.4 * scale, 2.6 * scale), {
 		scale = scale,
 		-- Come in, come in: one wave a beat.
 		live = { swing = 26, period = 1, phase = scale, far = 700 },
@@ -78,8 +84,14 @@ local function near(place: Any)
 		local cframe = place:At(share, index * 0.382 + 0.1, rng:Float(112, 176 - 18 * size))
 		local kind = index % 4
 		if kind == 1 then
-			place:Put("shrine/isle", cframe, { scale = size, live = { bob = 1.5, period = 8, far = 500 } })
-			place:Put(
+			Far.Put(
+				place,
+				"shrine/isle",
+				cframe,
+				{ scale = size, live = { bob = 1.5, period = 8, far = 500 } }
+			)
+			Far.Put(
+				place,
 				"shrine/branch",
 				cframe * CFrame.new(8 * size, 0, -8 * size) * CFrame.Angles(0, 2, 0) * UP,
 				{
@@ -90,7 +102,7 @@ local function near(place: Any)
 			guest(place, "foxlet", cframe * CFrame.new(2.5 * size, 1.6 * size, 10 * size), size * 1.35)
 		elseif kind == 2 then
 			-- A hot pond in a cloud, and who sits in it.
-			place:Put("shrine/pond", cframe, { scale = size * 0.42, shadow = false })
+			Far.Put(place, "shrine/pond", cframe, { scale = size * 0.42, shadow = false })
 			if index % 8 == 2 then
 				cat(place, cframe * CFrame.new(0, -1.4 * size, 0), size * 1.1)
 			else
@@ -98,7 +110,7 @@ local function near(place: Any)
 				guest(place, "foxlet", cframe * CFrame.new(8 * size, -1.6 * size, 5 * size), size * 1.2)
 			end
 		elseif kind == 3 then
-			place:Put("shrine/isle_fall", cframe, { scale = size * 1.2, shadow = false })
+			Far.Put(place, "shrine/isle_fall", cframe, { scale = size * 1.2, shadow = false })
 			guest(
 				place,
 				"umbrella",
@@ -108,7 +120,7 @@ local function near(place: Any)
 			)
 		else
 			-- A stage of one drum: whoever drums stands on it.
-			place:Put("shrine/drum_small", cframe * UP, { scale = size * 4, shadow = false })
+			Far.Put(place, "shrine/drum_small", cframe * UP, { scale = size * 4, shadow = false })
 			guest(
 				place,
 				"drummer",
@@ -118,7 +130,7 @@ local function near(place: Any)
 			)
 		end
 		if index % 4 == 1 then
-			place:Put("shrine/garland", cframe * CFrame.new(0, 24 * size, 6 * size), {
+			Far.Put(place, "shrine/garland", cframe * CFrame.new(0, 24 * size, 6 * size), {
 				scale = size * 0.9,
 				shadow = false,
 				live = { swing = 5, period = 6, far = 500 },
@@ -137,27 +149,27 @@ local function far(place: Any)
 		local kind = index % 5
 		if kind == 0 then
 			-- The gate that stands in the water.
-			place:Put("shrine/pond", cframe, { scale = 0.95, shadow = false })
-			place:Put("shrine/gate", cframe * CFrame.new(0, -6, 0), { scale = 1.25, shadow = false })
+			Far.Put(place, "shrine/pond", cframe, { scale = 0.95, shadow = false })
+			Far.Put(place, "shrine/gate", cframe * CFrame.new(0, -6, 0), { scale = 1.25, shadow = false })
 		elseif kind == 1 then
-			place:Put("shrine/isle", cframe, { scale = size, shadow = false })
-			place:Put("shrine/branch", cframe * CFrame.new(8 * size, 0, -8 * size) * UP, {
+			Far.Put(place, "shrine/isle", cframe, { scale = size, shadow = false })
+			Far.Put(place, "shrine/branch", cframe * CFrame.new(8 * size, 0, -8 * size) * UP, {
 				scale = size * 0.5,
 				shadow = false,
 			})
 		elseif kind == 2 then
-			place:Put("shrine/pond", cframe, { scale = 0.8, shadow = false })
+			Far.Put(place, "shrine/pond", cframe, { scale = 0.8, shadow = false })
 			cat(place, cframe * CFrame.new(0, -4, 0), size * 1.05)
 		elseif kind == 3 then
-			place:Put("shrine/isle_fall", cframe, { scale = size * 1.2, shadow = false })
+			Far.Put(place, "shrine/isle_fall", cframe, { scale = size * 1.2, shadow = false })
 		else
-			place:Put("shrine/pond", cframe, { scale = 0.85, shadow = false })
+			Far.Put(place, "shrine/pond", cframe, { scale = 0.85, shadow = false })
 			for floor = 0, 1 do
 				local at = cframe
 					* CFrame.new(0, -3 + floor * 43, 0)
 					* CFrame.Angles(0, floor * math.pi / 4, 0)
-				place:Put("shrine/storey", at, { scale = 0.86 - 0.12 * floor, shadow = false })
-				place:Put("shrine/window_moon", at, { scale = 0.86 - 0.12 * floor, shadow = false })
+				Far.Put(place, "shrine/storey", at, { scale = 0.86 - 0.12 * floor, shadow = false })
+				Far.Put(place, "shrine/window_moon", at, { scale = 0.86 - 0.12 * floor, shadow = false })
 			end
 		end
 	end
@@ -278,6 +290,7 @@ local function step(place: Any, beat: number, dt: number)
 		return
 	end
 	local eye = place:Eye()
+	Far.Step(place, dt)
 	local inside = eye.Y > place.Floor - 4 and eye.Y < place.Top
 	weather(place, inside)
 	if place.Data.petals then

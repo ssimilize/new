@@ -66,11 +66,10 @@ return function(s)
 		{ "snake_ouch", C(20, 1, 4) * turn(0, -12, 0) },
 		{ "snake_tail", C(31, -1, 4) * turn(0, 90, 0) },
 	}, V(0, 14, 56), V(0, 0, 0), 48)
-	shot("the thumb and its button", {
-		{ "pad", turn(20, -10, 0) },
-		{ "button", turn(20, -10, 0) },
-		{ "thumb", turn(20, -10, 0) * C(18, 34, 0) * turn(0, 90, 0) * turn(-20, 0, 0) },
-	}, V(6, 40, 150), V(12, 16, 0), 48)
+	shot("his pad, and the one for a friend", {
+		{ "pad", C(-14, 0, 0) * turn(0, 14, 0) },
+		{ "pad_two", C(14, 0, 0) * turn(0, -14, 0) },
+	}, V(0, 6, 56), V(0, 0, 0), 48)
 	shot("slime, bat", {
 		{ "slime", C(-24, 0, 0) * turn(0, 14, 0) },
 		{ "slime_flat", C(-6, 0, 0) * turn(0, 6, 0) },

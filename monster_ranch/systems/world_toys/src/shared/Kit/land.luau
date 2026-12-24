@@ -3,6 +3,8 @@
 	doll's house, a rocking horse, a lamp in the shape of a mushroom. Drums, balloons and mobile hang about their middle, the rest stands
 	on 0; fronts are +z.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Skin = require(script.Parent.Parent.Skin)
 local Wood = require(script.Parent.Parent.Wood)
 
@@ -462,6 +464,7 @@ local function house(make)
 end
 
 -- A rocking horse, 70 long and 66 high, that is very proud of its mane.
+local CHESTNUT = 0xE2864A
 local function horse(make)
 	local Shape = make.Shape
 	local field = Skin.field({
@@ -471,8 +474,7 @@ local function horse(make)
 		{ 0, 44, 18, 7.6, 0, 55, 23, 6.6 },
 		{ 0, 56, 26, 7, 0, 51, 38, 5 },
 	}, 1.6)
-	local out =
-		Skin.make(Shape, field, { detail = 8, centre = { 0, 40, 10 }, reach = 48, colour = Wood.PALE })
+	local out = Skin.make(Shape, field, { detail = 8, centre = { 0, 40, 10 }, reach = 48, colour = CHESTNUT })
 	-- Painted by hand, long ago: a white muzzle, a bridle, a girth under the belly.
 	Wood.band(out, function(_, y, z)
 		return z - y * 0.32
@@ -491,8 +493,8 @@ local function horse(make)
 				{ side * 9, 6, z + (if z < 0 then -8 else 8) },
 			}, function(t)
 				return 4.4 - 1.4 * t
-			end, { sides = 9, smooth = 2, colour = Wood.PALE }):Paint(function(_, y)
-				return if y < 10.6 then 0x8A5236 else Wood.PALE
+			end, { sides = 9, smooth = 2, colour = CHESTNUT }):Paint(function(_, y)
+				return if y < 10.6 then 0x8A5236 else CHESTNUT
 			end))
 		end
 		-- Dapples, on both flanks and low on the chest.
@@ -518,7 +520,7 @@ local function horse(make)
 				local dz = field(x, p[1], p[2] + 0.3) - field(x, p[1], p[2] - 0.3)
 				local size = math.sqrt(dx * dx + dy * dy + dz * dz)
 				dx, dy, dz = dx / size, dy / size, dz / size
-				local spot = Wood.disc(Shape, p[3], p[3] * 0.86, 0xE8B98A, 12)
+				local spot = Wood.disc(Shape, p[3], p[3] * 0.86, 0xFFE3BC, 12)
 				spot:Turn(-math.deg(math.asin(dy)), 0, 0):Turn(0, math.deg(math.atan2(dx, dz)), 0)
 				if side < 0 then
 					spot:Mirror("x")
@@ -580,16 +582,20 @@ local function horse(make)
 	return Wood.with(make, out, more)
 end
 
-return {
-	["toys/drum_red"] = { landmark = true, make = drum("red") },
-	["toys/drum_blue"] = { landmark = true, make = drum("blue") },
-	["toys/drum_open"] = { landmark = true, make = drum_open },
-	["toys/cushion"] = { landmark = true, make = cushion },
-	["toys/stack"] = { landmark = true, make = stack },
-	["toys/balloons"] = balloons,
-	["toys/mobile"] = mobile,
-	["toys/shelf"] = { landmark = true, make = shelf },
-	["toys/lamp"] = { landmark = true, make = lamp },
-	["toys/house"] = { landmark = true, make = house },
-	["toys/horse"] = { landmark = true, make = horse },
-}
+return Far.Recipes(
+	{
+		["toys/drum_red"] = { landmark = true, make = drum("red") },
+		["toys/drum_blue"] = { landmark = true, make = drum("blue") },
+		["toys/drum_open"] = { landmark = true, make = drum_open },
+		["toys/cushion"] = { landmark = true, make = cushion },
+		["toys/stack"] = { landmark = true, make = stack },
+		["toys/balloons"] = balloons,
+		["toys/mobile"] = mobile,
+		["toys/shelf"] = { landmark = true, make = shelf },
+		["toys/lamp"] = { landmark = true, make = lamp },
+		["toys/house"] = { landmark = true, make = house },
+		["toys/horse"] = { landmark = true, make = horse },
+	},
+	{ "toys/drum_red", "toys/drum_blue", "toys/stack", "toys/balloons", "toys/mobile" },
+	{ ["toys/shelf"] = 0.005, ["toys/lamp"] = 0.005, ["toys/house"] = 0.005, ["toys/horse"] = 0.005 }
+)

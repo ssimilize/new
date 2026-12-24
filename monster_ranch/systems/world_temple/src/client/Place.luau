@@ -4,6 +4,8 @@
 	only when nobody looks, laurel trees, winged ponies; far away long temples, ruins, and a paw of marble out of the clouds.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ceiling = require(script.Parent.Ceiling)
 local God = require(script.Parent.God)
 local Moments = require(script.Parent.Moments)
@@ -45,7 +47,7 @@ local function near(place: Any)
 		local size = rng:Float(1.3, 1.8)
 		local share = 0.06 + (index - 0.5) / count * 0.8
 		local cframe = place:At(share, index * 0.382 + 0.1, rng:Float(112, 172 - 20 * size))
-		place:Put("temple/isle", cframe, { scale = size, shadow = false })
+		Far.Put(place, "temple/isle", cframe, { scale = size, shadow = false })
 		if index % 2 == 1 and #place.Data.statues < 6 then
 			local home = cframe * CFrame.new(1.5 * size, 1.6 * size, 5 * size)
 			local statue = Statues.New(place, KINDS[index // 2 % 3 + 1], home, size * 1.35)
@@ -53,7 +55,7 @@ local function near(place: Any)
 			statue.pose = index
 			table.insert(place.Data.statues, statue)
 		else
-			place:Put("temple/laurel", cframe * CFrame.new(3 * size, 1.2 * size, 1 * size), {
+			Far.Put(place, "temple/laurel", cframe * CFrame.new(3 * size, 1.2 * size, 1 * size), {
 				scale = size * 1.1,
 				shadow = false,
 				live = { sway = 3, period = 4, phase = index * 0.3, far = 600 },
@@ -62,7 +64,7 @@ local function near(place: Any)
 	end
 	-- Bits of cloud that float between them.
 	for index = 1, place:Few(14) do
-		place:Put("temple/puff", place:At(0.05 + index * 0.062, index * 0.291, rng:Float(90, 176)), {
+		Far.Put(place, "temple/puff", place:At(0.05 + index * 0.062, index * 0.291, rng:Float(90, 176)), {
 			scale = rng:Float(0.6, 1.2),
 			shadow = false,
 			live = { bob = 2, drift = 6, period = 8, phase = index * 0.17, far = 500 },
@@ -79,7 +81,8 @@ local function far(place: Any)
 		local share = 0.1 + (index - 0.5) / count * 0.82
 		local kind = FAR[index % #FAR + 1]
 		local size = if kind == "puff" then rng:Float(3, 4.4) else rng:Float(1.15, 1.6)
-		place:Put(
+		Far.Put(
+			place,
 			"temple/" .. kind,
 			place:At(share, index * 0.382 + 0.3, 340 + rng:Float(0, 60), if kind == "puff" then 0 else -30),
 			{
@@ -107,6 +110,7 @@ local Pack = {
 		God.Step(place, beat)
 		Ponies.Run(place, beat)
 		Statues.Loiter(place, dt or 1 / 60)
+		Far.Step(place, dt or 1 / 60)
 	end,
 
 	-- From far away: the tower with its throne, two long temples, three discs of the floor. At most 12 parts.

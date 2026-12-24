@@ -5,7 +5,7 @@ return {
 		["OUCH! MY TAIL!"] = "¡AY! ¡MI COLA!",
 		["FINAL BOSS!"] = "¡JEFE FINAL!",
 		["YOU CAME!"] = "¡HAS VENIDO!",
-		["CLICK!"] = "¡CLIC!",
+		["PLAYER 2?"] = "¿JUGADOR 2?",
 		["SAME TIME TOMORROW?"] = "¿MAÑANA A LA MISMA HORA?",
 	},
 	pt = {
@@ -13,7 +13,7 @@ return {
 		["OUCH! MY TAIL!"] = "AI! MINHA CAUDA!",
 		["FINAL BOSS!"] = "CHEFÃO FINAL!",
 		["YOU CAME!"] = "VOCÊ VEIO!",
-		["CLICK!"] = "CLIQUE!",
+		["PLAYER 2?"] = "JOGADOR 2?",
 		["SAME TIME TOMORROW?"] = "AMANHÃ NO MESMO HORÁRIO?",
 	},
 }

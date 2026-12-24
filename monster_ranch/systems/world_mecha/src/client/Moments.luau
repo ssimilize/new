@@ -15,7 +15,7 @@ type Any = any
 
 local TAU = 2 * math.pi
 local C, A = CFrame.new, CFrame.Angles
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 
 local Moments = {}
 Moments.Say = function(english: string): string -- init.luau puts the player's language here
@@ -97,7 +97,7 @@ local gate = {
 		for index, one in at.data.gates do
 			local go = -0.86 + index * 0.17
 			if once(at, "count" .. index, since, go) then
-				shout(place, one.at * C(0, 60, 12), tostring(4 - index), GOLD, 1.7, 0.3)
+				shout(place, one.at * C(0, -34, 12), tostring(4 - index), GOLD, 1.7, 0.3)
 				place.Stage.Sound:Note(index + 1, { volume = 0.5 })
 			end
 			one.red:PivotTo(if since < go then one.at else AWAY)
@@ -156,8 +156,8 @@ local swarm = {
 			return (way:Up(at.t + s) * C(math.cos(a) * wide, math.sin(a) * wide * 0.86, 74 - 152 * u)).Position
 		end
 		if once(at, "wait", since, -0.68) then
-			local here = way:Up(at.t - 0.3)
-			shout(place, here * C(0, 44, -60), "WAIT FOR US!", CORAL, 1.25, 0.62)
+			local here = stage(way, at.t - 0.45, at)
+			shout(place, here * C(outer(at.cframe) * 34, 128, -130), "WAIT FOR US!", CORAL, 1.25, 0.62)
 			place.Stage.Sound:Play("rocket", { at = here.Position, volume = 0.6 })
 		end
 		local shown = since > -1.15 and since < 0.75
@@ -243,19 +243,23 @@ local fist = {
 		end
 		-- Up out of the depth on four flames, a little too high, and back.
 		local rise = spring((since + 1.1) / 0.55)
-		local spot = here * C(side * 84, 52 - 330 * (1 - rise) + 3 * math.sin(beat * math.pi), -150)
+		-- He keeps up with the flyer, so that one sees his face when it happens.
+		local along = 62 * soft((since + 0.5) / 0.6)
+		local spot = here * C(side * 78, 22 + along - 330 * (1 - rise) + 3 * math.sin(beat * math.pi), -150)
 		local eye = place:Eye()
 		local face = toward(spot.Position, Vector3.new(eye.X, spot.Position.Y - 20, eye.Z))
 		local crow = since > -0.86 and since < -0.42
 		local near = if side > 0 then 1 else 2 -- the arm next to the way
 		-- The arm is lifted, and at -0.46 its lower half leaves.
 		local aim = soft((since + 0.72) / 0.22)
+		-- He leans over to whoever comes from below: from there one sees his face, not his chin.
+		local below = math.clamp((spot.Position.Y + 40 - eye.Y) / 120, 0, 1)
 		local pose: Any = {
 			look = if since > HIT then "happy" else "awake",
 			jaw = if crow then 0.6 + 0.4 * math.sin(beat * TAU * 4) else (if since > HIT then 0.8 else 0),
 			jets = 0.75 + 0.35 * (1 - math.clamp(rise, 0, 1)) + 0.1 * math.sin(beat * TAU * 4),
 			chest = A(-0.08, -side * 0.16 * aim, side * 0.05),
-			head = A(if crow then -0.42 else 0.1, -side * 0.2, side * 0.06),
+			head = A(if crow then -0.3 else 0.12 + 0.3 * below, -side * 0.2, side * 0.06),
 			wings = 0.15 + 0.5 * aim,
 			tail = -0.3,
 			legs = { { lift = 0.5, bend = 0.8, toe = 0.4 }, { lift = 0.15, bend = 0.5, toe = 0.4 } },
@@ -264,14 +268,14 @@ local fist = {
 		local other = { lift = -0.3, out = 0.55, bend = 1.1 }
 		pose.left = if near == 1 then straight else other
 		pose.right = if near == 2 then straight else other
-		local hips = face * A(-0.12, 0, 0)
+		local hips = face * A(0.1 + 0.42 * below, 0, 0)
 		if since > -0.46 and since < 0.75 then
 			local robot = place.Data.robot.robot
 			local from = hips * C(Robot.Reach(robot, pose, near))
 			local t = math.clamp((since + 0.46) / (HIT + 0.46), 0, 1)
 			local back = soft((since - 0.3) / 0.4)
-			-- It stops where the knuckles do not reach the way.
-			local goal = at.data.goal + here:VectorToWorldSpace(Vector3.new(side * 46, 6, -40))
+			-- It stops where the knuckles do not reach the way, and high enough: the camera looks up.
+			local goal = at.data.goal + here:VectorToWorldSpace(Vector3.new(side * 46, 62, -46))
 			local go = (1 - (1 - t) ^ 2.4) * (1 - back)
 			local where = from.Position:Lerp(goal, go) + Vector3.new(0, 16 * math.sin(go * math.pi), 0)
 			-- Knuckles (-y) towards the flyer, the back of the hand up to the camera.
@@ -285,7 +289,7 @@ local fist = {
 		end
 		Robot.Lend(place, { hips = hips, pose = pose, share = share })
 		if once(at, "crow", since, -0.84) then
-			shout(place, here * C(-side * 58, 96, -130), "COCK-A-DOODLE-DOO!", GOLD, 1.05, 0.42)
+			shout(place, here * C(-side * 74, 132, -130), "COCK-A-DOODLE-DOO!", GOLD, 1, 0.42)
 			place.Stage.Sound:Play("fanfare", { at = spot.Position, volume = 0.6 })
 		end
 		if once(at, "bump", since, -0.36) then
@@ -295,7 +299,7 @@ local fist = {
 			place.Stage.Sound:Play("thud", { at = at.data.goal, volume = 0.8 })
 			place.Stage.Fx:Burst(
 				"shatter",
-				at.data.goal + here:VectorToWorldSpace(Vector3.new(side * 26, 2, -26)),
+				at.data.goal + here:VectorToWorldSpace(Vector3.new(side * 28, 52, -34)),
 				{ colour = GOLD, size = 2.4 }
 			)
 		end

@@ -205,38 +205,54 @@ function Place:Drop(thing: Any)
 	end
 end
 
--- Another thing in the place of this one: it keeps its movements, and who watched goes on watching.
-function Place:Swap(thing: Any, name: string): Any
+-- Whose thing is this? The one that has it now; only then the one that had it at first. (What a Swap gave back is on the shelf of the
+-- kit and may stand for somebody else by now.)
+function Place:_record(thing: Any): Any
+	local first
 	for _, layer in self._stack._rows[self.Place].layers do
 		for _, record in layer.things do
-			local at = record.instance
-			if at == thing or record.first == thing then
-				if at.Name == name then
-					return at
+			if record.instance then
+				if record.instance == thing then
+					return record
+				elseif record.first == thing then
+					first = first or record
 				end
-				-- Where it lives, not where it is drawn: moved while it rested, it would wake up at its old place.
-				local home = if record.life then record.life:Home() else at:GetPivot()
-				local new = self.Kit:Put(name, home, record.options)
-				local watcher = self._watchers[at]
-				if record.life then
-					record.life:Stop()
-					record.life = self.Life:Add(new, record.live)
-				end
-				if watcher then
-					self._watchers[at] = nil
-					watcher.thing, watcher.life = new, record.life
-					self._watchers[new] = watcher
-				end
-				self.Kit:Drop(at)
-				record.instance, record.first = new, record.first or thing
-				record.parts = function()
-					return parts(new)
-				end
-				return new
 			end
 		end
 	end
-	return thing
+	return first
+end
+
+-- Another thing in the place of this one: it keeps its movements, and who watched goes on watching.
+function Place:Swap(thing: Any, name: string): Any
+	local record = self:_record(thing)
+	return if record then self:_change(record, name) else thing
+end
+
+function Place:_change(record: Any, name: string): Any
+	local at = record.instance
+	if at.Name == name then
+		return at
+	end
+	-- Where it lives, not where it is drawn: moved while it rested, it would wake up at its old place.
+	local home = if record.life then record.life:Home() else at:GetPivot()
+	local new = self.Kit:Put(name, home, record.options)
+	local watcher = self._watchers[at]
+	if record.life then
+		record.life:Stop()
+		record.life = self.Life:Add(new, record.live)
+	end
+	if watcher then
+		self._watchers[at] = nil
+		watcher.thing, watcher.life = new, record.life
+		self._watchers[new] = watcher
+	end
+	self.Kit:Drop(at)
+	record.instance, record.first = new, record.first or at
+	record.parts = function()
+		return parts(new)
+	end
+	return new
 end
 
 function Place:Dough(names: any, cframe: CFrame): Any
@@ -256,26 +272,22 @@ end
 
 -- Another place for something that moves by itself, also after a Swap: `thing` may be what Put gave at first.
 function Place:Carry(thing: Any, cframe: CFrame)
-	for _, layer in self._stack._rows[self.Place].layers do
-		for _, record in layer.things do
-			local now = record.instance
-			if now and (now == thing or record.first == thing) then
-				if record.life then
-					record.life:Move(cframe)
-				end
-				-- Who watches turns around its own home, in every frame.
-				local watcher = self._watchers[now]
-				if watcher then
-					watcher.home = cframe
-				end
-				-- Life moves the parts; the pivot of a model has to be told.
-				if not record.life then
-					now:PivotTo(cframe)
-				elseif now:IsA("Model") then
-					now.WorldPivot = cframe
-				end
-				return
-			end
+	local record = self:_record(thing)
+	if record then
+		local now = record.instance
+		if record.life then
+			record.life:Move(cframe)
+		end
+		-- Who watches turns around its own home, in every frame.
+		local watcher = self._watchers[now]
+		if watcher then
+			watcher.home = cframe
+		end
+		-- Life moves the parts; the pivot of a model has to be told.
+		if not record.life then
+			now:PivotTo(cframe)
+		elseif now:IsA("Model") then
+			now.WorldPivot = cframe
 		end
 	end
 end
@@ -317,6 +329,7 @@ function Place:_empty(at: Vector3, radius: number)
 end
 
 function Place:_away(record: Any)
+	record.lost = true
 	if record.hop then
 		record.hop()
 	end

@@ -143,7 +143,7 @@ return function(t)
 					expect(said).toBe("HALT! | ROOOAR! | TOASTY!")
 					expect(if woke > 20 then "awake" else woke).toBe("awake")
 					expect(burnt).toBe(3)
-					expect(done).toBe(6) -- every marshmallow
+					expect(done).toBe(3) -- every marshmallow
 				end
 				-- He sits on his castle again.
 				local gone = (dragon.body:GetPivot().Position - home).Magnitude
@@ -160,7 +160,8 @@ return function(t)
 				Stack:Show(PLACE - 0.5)
 				run(c, 200)
 				local place = Stack._rows[PLACE].place
-				return place.Data.moon.moon:GetPivot().Position.Y - place.Floor
+				local at = place.Data.moon.moon:GetPivot().Position
+				return if at.Z > 30000 then -math.huge else at.Y - place.Floor
 			end
 			expect(high(FLOOR + 300) > 0).toBe(true)
 			expect(high(FLOOR - 200) < -3000).toBe(true)

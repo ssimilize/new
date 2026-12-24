@@ -5,9 +5,8 @@
 		act 1 (0.24)  snake    the snake of an old telephone runs in a square round the way, longer and longer, until it finds something to
 		              bite: OUCH! MY TAIL!
 		act 2 (0.5)   boss     FINAL BOSS! He rises with his bar of hearts, all teeth. Then he sees that somebody has really come: YOU CAME!
-		              he cries for joy, and his slimes throw hearts
-		act 3 (0.78)  thumb    from outside comes a thumb, soft and round and as long as a street, and presses the button: CLICK! Out of
-		              every corner jump hearts
+		              he cries for joy and jumps up beside the flyer, and his slimes throw hearts
+		act 3 (0.78)  player   he comes along, still in tears, and pulls out what he has kept all these years: a second pad. PLAYER 2?
 		home (0.5)    umbrella the boss sinks beside the flyer under his umbrella and waves: SAME TIME TOMORROW?
 ]]
 
@@ -17,7 +16,7 @@ type Any = any
 
 local TAU = 2 * math.pi
 local C, A = CFrame.new, CFrame.Angles
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 
 local Moments = {}
 Moments.Say = function(english: string): string -- init.luau puts the player's language here
@@ -110,7 +109,7 @@ local snake = {
 		local grown = math.clamp(SLOTS - 2 + math.ceil(step / 2), 5, SLOTS - 2)
 		local hurt = since >= BITE
 		if once(at, "bitten", since, BITE) then
-			shout(place, here * C(0, 30, 24), "OUCH! MY TAIL!", GREEN, 1.15, 0.44)
+			shout(place, here * C(0, -34, 24), "OUCH! MY TAIL!", GREEN, 1.15, 0.44) -- under the name of the world
 			place.Stage.Sound:Play("squeak", { at = here.Position, volume = 0.7 })
 			place.Stage.Sound:Play("toggle", { at = here.Position, volume = 0.6 })
 		end
@@ -161,10 +160,8 @@ local boss = {
 		do
 			place:Clear((here * C(side * p[1], p[2], p[3])).Position, 130)
 		end
-		at.data.home = here * C(side * 66, 62, -166)
-		-- He stands on a cloud, or on what a sprite calls a cloud.
-		at.data.cloud = place:Put("pixel/cloud", AWAY, { scale = 4.2, shadow = false, stay = true })
-		at.data.bar = place:Put("pixel/hearts", AWAY, { scale = 2.3, shadow = false, stay = true })
+		at.data.home = here * C(side * 90, 58, -146)
+		at.data.bar = place:Put("pixel/hearts", AWAY, { scale = 2.5, shadow = false, stay = true })
 		at.data.slimes = {}
 		for index = 1, 4 do
 			at.data.slimes[index] = {
@@ -185,16 +182,15 @@ local boss = {
 		local data, side, here = at.data, at.data.side, at.data.here
 		local share = soft((since + 1.15) / 0.35) * (1 - soft((since - 0.7) / 0.6))
 		if once(at, "boss", since, -0.74) then
-			shout(place, here * C(-side * 52, 116, -140), "FINAL BOSS!", GOLD, 1.2, 0.34)
+			shout(place, here * C(-side * 100, 156, -150), "FINAL BOSS!", GOLD, 1.2, 0.34)
 			place.Stage.Sound:Play("thud", { at = data.home.Position, volume = 0.8 })
 		end
 		if once(at, "joy", since, JOY) then
-			shout(place, here * C(-side * 50, 170, -150), "YOU CAME!", ROSE, 1.5, 0.9)
+			shout(place, here * C(-side * 112, 246, -170), "YOU CAME!", ROSE, 1.5, 0.75)
 			place.Stage.Sound:Play("cheer", { at = data.home.Position, volume = 0.7 })
 			place.Stage.Sound:Play("heart", { at = data.home.Position, volume = 0.7 })
 		end
 		if share <= 0 then
-			data.cloud:PivotTo(AWAY)
 			data.bar:PivotTo(AWAY)
 			for _, one in data.slimes do
 				one.up:PivotTo(AWAY)
@@ -208,8 +204,11 @@ local boss = {
 		local eye = place:Eye()
 		-- He rises in ten steps.
 		local rise = Boss.Grid(soft((since + 1.15) / 0.3), 10)
-		local foot = data.home:Lerp(toward(data.home.Position, eye), 0.6) * C(0, -220 * (1 - rise), 0)
+		local ground = data.home:Lerp(toward(data.home.Position, eye), 0.6) * C(0, -220 * (1 - rise), 0)
 		local joy = since >= JOY
+		-- For joy he jumps up beside the flyer, and stays there until act 3 fetches him.
+		local jump = 100 * soft((since - JOY) / 0.42)
+		local foot = ground + Vector3.new(0, math.floor(jump / 8) * 8, 0)
 		local frame = math.floor(beat * 8)
 		local up = frame % 4 < 2
 		Boss.Lend(place, {
@@ -222,28 +221,31 @@ local boss = {
 			left = if joy then { 27, if up then 31 else 27 } else { 27, 15, 10 },
 			right = if joy then { 27, if up then 27 else 31 } else { 27, 15, 10 },
 		})
-		data.cloud:PivotTo(foot * C(0, -72, 0))
 		-- Gone before anybody flies past him: it hangs where the way comes closest.
+		local bar = foot * C(0, (if joy then 80 else 73) * Boss.BIG, 2)
+		local flyer = data.way:Up(at.t + since).Position
+		local near = (bar.Position - flyer).Magnitude < 100 -- on a fast flight the way goes right past it
 		data.bar:PivotTo(
-			if since < 0.2
-				then foot * C(0, if joy then 128 else 116, 2) * A(0, 0, if joy and up then 0.05 else 0)
+			if since < -0.04
+					and rise > 0.8
+					and not near
+				then bar * A(0, 0, if joy and up then 0.05 else 0)
 				else AWAY
 		)
 		for index, one in data.slimes do
 			local s = if index % 2 == 0 then 1 else -1
-			local jump = (frame + index) % 4
-			local spot = foot * C(s * (72 + (index // 3) * 30), -12 + (if jump < 2 then 10 else 0), 14)
-			one.up:PivotTo(if jump < 2 then spot else AWAY)
-			one.down:PivotTo(if jump < 2 then AWAY else spot)
+			local hop = (frame + index) % 4
+			local spot = ground * C(s * (92 + (index // 3) * 28), -18 + (if hop < 2 then 10 else 0), 14)
+			one.up:PivotTo(if hop < 2 then spot else AWAY)
+			one.down:PivotTo(if hop < 2 then AWAY else spot)
 		end
 		-- The hearts fly far, but none through the flyer: whichever comes near is pushed aside.
-		local flyer = data.way:Up(at.t + since).Position
 		for index, heart in data.hearts do
 			local u = Boss.Grid(math.clamp((since - JOY - index * 0.03) / 0.7, 0, 1), 14)
 			local a = (index - 4.5) * 0.36
 			if u > 0 and u < 1 then
 				local spot = foot
-					* C(math.sin(a) * 150 * u, 60 + math.cos(a) * 120 * u - 70 * u * u, 30 + 20 * u)
+					* C(math.sin(a) * 170 * u, 84 + math.cos(a) * 120 * u - 70 * u * u, 30 + 20 * u)
 				local off = spot.Position - flyer
 				heart:PivotTo(
 					if off.Magnitude < 52 then spot - spot.Position + flyer + off.Unit * 52 else spot
@@ -257,9 +259,9 @@ local boss = {
 
 -- ─── Act 3 ──────────────────────────────────────────────────────────────────────────
 
-local PRESS = -0.42
-local thumb = {
-	name = "thumb",
+local SHOW = -0.46
+local player = {
+	name = "player",
 	at = 0.78,
 	build = function(place: Any, way: Any, at: Any)
 		local side = outer(at.cframe)
@@ -271,11 +273,10 @@ local thumb = {
 		do
 			place:Clear((here * C(side * p[1], p[2], p[3])).Position, 120)
 		end
-		-- The pad leans towards whoever comes, so that one sees the button go down.
-		at.data.pad = here * C(side * 84, 52, -164) * A(0.62, -side * 0.12, side * 0.1)
-		place:Put("pixel/pad", at.data.pad, { scale = 1.7, shadow = false })
-		at.data.button = place:Put("pixel/button", at.data.pad, { scale = 1.7, shadow = false, stay = true })
-		at.data.thumb = place:Put("pixel/thumb", AWAY, { scale = 2.1, shadow = false, stay = true })
+		at.data.home = here * C(side * 94, 42, -152)
+		local options = { scale = Boss.BIG, shadow = false, stay = true }
+		at.data.mine, at.data.yours =
+			place:Put("pixel/pad", AWAY, options), place:Put("pixel/pad_two", AWAY, options)
 		at.data.hearts = {}
 		for index = 1, 10 do
 			at.data.hearts[index] = place:Put(
@@ -290,30 +291,47 @@ local thumb = {
 			return
 		end
 		local data, side = at.data, at.data.side
-		-- It comes from outside of the picture and does not move in steps: it is not from here.
-		local come = soft((since + 1.3) / 0.62) * (1 - soft((since - 0.75) / 0.7))
-		local down = soft((since - PRESS + 0.12) / 0.12) * (1 - soft((since - PRESS - 0.34) / 0.2))
-		data.button:PivotTo(data.pad * C(0, -5 * down, 0))
-		if come > 0 then
-			local high = 26 + 30 * (1 - down) + 2 * math.sin(beat * math.pi)
-			data.thumb:PivotTo(
-				data.pad
-					* C(side * 260 * (1 - come), high + 150 * (1 - come), 0)
-					* A(0, side * math.pi / 2, 0)
-					* A(-0.3, 0, 0)
-					* C(0, 14, 34)
-			)
+		-- He has come along, from where he cried to where the flyer is now.
+		local share = soft((since + 0.72) / 0.3) * (1 - soft((since - 0.8) / 0.6))
+		local shown = since >= SHOW and share > 0.3
+		if share > 0 then
+			local frame = math.floor(beat * 8)
+			local up = frame % 4 < 2
+			local home = data.home:Lerp(toward(data.home.Position, place:Eye()), 0.6)
+			-- Out of his cloak in three steps: his own to his chest, the other one held out to whoever is there.
+			local out = Boss.Grid(math.clamp((since - SHOW) / 0.16, 0, 1), 3)
+			local reach, lift = 14 + math.round(13 * out), if up then 1 else 0
+			local mine = { 13, 2 + lift, 15 } -- low enough: nothing before his face
+			local yours = { reach, 3 + math.round(5 * out) + 2 * lift, 17 }
+			Boss.Lend(place, {
+				foot = home,
+				share = share,
+				look = "joy",
+				hop = if up then 2 else 0,
+				left = if side > 0 then yours else mine,
+				right = if side > 0 then mine else yours,
+			})
+			local s = Boss.BIG
+			local body = home * C(0, if up then 2 * s else 0, 0)
+			local function pad(hand: { number }, way: number): CFrame
+				return body
+					* C(way * hand[1] * s, (hand[2] + 6) * s, (hand[3] + 5) * s)
+					* A(-0.2, 0, -way * 0.12)
+			end
+			data.mine:PivotTo(if shown then pad(mine, side) else AWAY)
+			data.yours:PivotTo(if shown then pad(yours, -side) else AWAY)
 		else
-			data.thumb:PivotTo(AWAY)
+			data.mine:PivotTo(AWAY)
+			data.yours:PivotTo(AWAY)
 		end
-		if once(at, "click", since, PRESS) then
-			shout(place, data.here * C(-side * 48, 128, -120), "CLICK!", GOLD, 1.9, 0.8)
-			place.Stage.Sound:Play("toggle", { at = data.pad.Position, volume = 0.9 })
-			place.Stage.Sound:Play("bounce", { at = data.pad.Position, volume = 0.7 })
+		if once(at, "player", since, SHOW + 0.06) then
+			shout(place, data.here * C(-side * 74, 140, -130), "PLAYER 2?", GOLD, 1.7, 0.85)
+			place.Stage.Sound:Play("toggle", { at = data.home.Position, volume = 0.9 })
+			place.Stage.Sound:Play("bounce", { at = data.home.Position, volume = 0.7 })
 		end
-		-- What the button does: hearts and dots jump out of every corner round the way.
+		-- And hearts and dots jump out of every corner round the way.
 		for index, heart in data.hearts do
-			local u = Boss.Grid(math.clamp((since - PRESS - 0.05) / 0.9, 0, 1), 18)
+			local u = Boss.Grid(math.clamp((since - SHOW - 0.2) / 0.9, 0, 1), 18)
 			local a = index / #data.hearts * TAU
 			if u > 0 and u < 1 then
 				local wide = 56 + 32 * u
@@ -342,7 +360,7 @@ local umbrella = {
 		local side = outer(at.cframe)
 		at.data.side = side
 		for t = -1.2, 1.4, 0.2 do
-			place:Clear((way:Down(at.t + t) * C(side * 92, 0, -110)).Position, 125)
+			place:Clear((way:Down(at.t + t) * C(side * 112, 0, -130)).Position, 135)
 		end
 		at.data.slimes = {}
 		for index = 1, 3 do
@@ -371,7 +389,7 @@ local umbrella = {
 		local ahead = 330 * (1 - soft((since + 2) / 1.2)) - 260 * soft((since - 0.7) / 0.9)
 		local frame = math.floor(beat * 8)
 		local sway = ({ 0, 3, 6, 3, 0, -3, -6, -3 })[frame % 8 + 1]
-		local foot = here * C(side * 88 + sway, -44, -128 + ahead) * A(0, -side * 0.2, 0)
+		local foot = here * C(side * 112 + sway, -64, -160 + ahead) * A(0, -side * 0.2, 0)
 		Boss.Lend(place, {
 			foot = foot,
 			share = share,
@@ -385,13 +403,13 @@ local umbrella = {
 			local hop = if (frame + index) % 4 < 2 then 0 else 4
 			slime:PivotTo(
 				here
-					* C(side * (58 + index * 34), -66 - index % 2 * 12 + hop, -110 + ahead - index * 14)
+					* C(side * (70 + index * 36), -90 - index % 2 * 12 + hop, -136 + ahead - index * 14)
 					* A(0, -side * 0.2, 0)
 			)
 		end
 	end,
 }
 
-Moments.List = { snake, boss, thumb, umbrella }
+Moments.List = { snake, boss, player, umbrella }
 
 return Moments

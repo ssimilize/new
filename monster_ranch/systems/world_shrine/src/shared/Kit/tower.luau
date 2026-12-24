@@ -1,4 +1,6 @@
 -- The tower: a pagoda without end, storeys of 50 studs, and a stair with a thousand small gates that winds around it.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Feast = require(script.Parent.Parent.Feast)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -116,135 +118,154 @@ local function shadow(Shape: any, kind: number, size: number): any
 	return out
 end
 
-return Skin.matte({
-	["shrine/storey"] = { landmark = true, make = storey },
-	-- Paper windows with a lattice; behind them somebody dances.
-	["shrine/window"] = function(make)
-		local Shape = make.Shape
-		return windows(make, function(light, dark, z, turn)
-			light:Add(Shape.box(V(25, 18, 0.5), { colour = 0xFFB65C }), 0, 19.5, z)
-			for i = -2, 2 do
-				dark:Add(Shape.box(V(0.6, 18.4, 0.5), { colour = Feast.WINE }), i * 6.2, 19.5, z + 0.35)
-			end
-			for i = -1, 1 do
-				dark:Add(Shape.box(V(25.4, 0.6, 0.5), { colour = Feast.WINE }), 0, 19.5 + i * 9, z + 0.35)
-			end
-			dark:Add(shadow(Shape, turn % 2 + 1, 13), 1, 17, z + 0.3)
-		end)
-	end,
-	-- Round windows like a full moon, a whole one on every side.
-	["shrine/window_moon"] = function(make)
-		local Shape = make.Shape
-		return windows(make, function(light, dark, z, turn)
-			light:Add(Feast.disc(Shape, 22, 22, 0xFFBE6A, 16), 0, 19.5, z + 0.1)
-			dark:Add(
-				Shape.lathe({ { 11, 0 }, { 12.8, 0 }, { 12.8, 1.4 }, { 11, 1.4 }, { 11, 0 } }, {
-					sides = 16,
-					open = true,
-					colour = Feast.WINE,
-				}):Turn(90, 0, 0),
-				0,
-				19.5,
-				z - 0.2
-			)
-			dark:Add(shadow(Shape, (turn + 1) % 2 + 1, 14), 0, 17, z + 0.4)
-		end)
-	end,
-	-- A twelfth of a turn of the stair, 66 from the middle, up 20 studs towards -x: planks, stringers of lacquer, gates.
-	["shrine/stair"] = function(make)
-		local Shape = make.Shape
-		local stair = Shape.new()
-		local R, ARC, RISE = 66, 2 * pi / 12, 20
-		local function at(u: number): (number, number, number, number)
-			local a = (u - 0.5) * ARC
-			return -sin(a) * R, u * RISE, cos(a) * R - R, math.deg(a)
-		end
-		for i = 0, 7 do
-			local x, y, z, turn = at((i + 0.5) / 8)
-			stair:Add(
-				Shape.box(V(4.9, 0.9, 9.4), { colour = if i % 2 == 0 then Feast.WOOD else 0xB56F49 })
-					:Turn(0, -turn, 0),
-				x,
-				y,
-				z
-			)
-		end
-		for side = -1, 1, 2 do
-			local points = {}
-			for i = 0, 3 do
-				local x, y, z, turn = at(i / 3 * 1.02 - 0.01)
-				local a = math.rad(turn)
-				points[i + 1] = { x - sin(a) * side * 4.8, y - 0.4, z + cos(a) * side * 4.8 }
-			end
-			stair:Add(
-				Shape.tube(points, 0.85, { sides = 4, smooth = 1, cap = "flat", colour = Feast.LACQUER })
-			)
-		end
-		for i = 0, 2 do
-			local x, y, z, turn = at((i + 0.5) / 3)
-			stair:Add(Feast.arch(Shape, 1.12):Turn(0, 90 - turn, 0), x, y - 0.2, z)
-		end
-		return make.Craft.toon(stair, {
-			unit = 12,
-			line = 0.26,
-			strokes = 0,
-			shine = false,
-			shade = 0.28,
-			ink = Feast.INK,
-		})
-	end,
-	-- A cherry tree that grows out of the wall: its root at the origin, towards +z, 44 long.
-	["shrine/branch"] = {
-		landmark = true,
-		make = function(make)
+return Far.Recipes(
+	Skin.matte({
+		["shrine/storey"] = { landmark = true, make = storey },
+		-- Paper windows with a lattice; behind them somebody dances.
+		["shrine/window"] = function(make)
 			local Shape = make.Shape
-			local tree = Shape.new()
-			tree:Add(
-				Shape.tube(
-					{ { 0, -6, -4 }, { 0, -1, 6 }, { 3, 3, 16 }, { 0, 9, 25 }, { -5, 12, 33 } },
-					function(share)
-						return 3.4 - 2.3 * share
-					end,
-					{ sides = 6, smooth = 2, colour = Feast.BARK }
+			return windows(make, function(light, dark, z, turn)
+				light:Add(Shape.box(V(25, 18, 0.5), { colour = 0xFFB65C }), 0, 19.5, z)
+				for i = -2, 2 do
+					dark:Add(Shape.box(V(0.6, 18.4, 0.5), { colour = Feast.WINE }), i * 6.2, 19.5, z + 0.35)
+				end
+				for i = -1, 1 do
+					dark:Add(Shape.box(V(25.4, 0.6, 0.5), { colour = Feast.WINE }), 0, 19.5 + i * 9, z + 0.35)
+				end
+				dark:Add(shadow(Shape, turn % 2 + 1, 13), 1, 17, z + 0.3)
+			end)
+		end,
+		-- Round windows like a full moon, a whole one on every side.
+		["shrine/window_moon"] = function(make)
+			local Shape = make.Shape
+			return windows(make, function(light, dark, z, turn)
+				light:Add(Feast.disc(Shape, 22, 22, 0xFFBE6A, 16), 0, 19.5, z + 0.1)
+				dark:Add(
+					Shape.lathe({ { 11, 0 }, { 12.8, 0 }, { 12.8, 1.4 }, { 11, 1.4 }, { 11, 0 } }, {
+						sides = 16,
+						open = true,
+						colour = Feast.WINE,
+					})
+						:Outward()
+						:Turn(90, 0, 0),
+					0,
+					19.5,
+					z - 0.2
 				)
-			)
-			tree:Add(Shape.tube({ { 2.4, 2.6, 14 }, { 11, 3, 21 }, { 17, 6, 26 } }, function(share)
-				return 1.7 - 0.9 * share
-			end, { sides = 5, smooth = 1, colour = Feast.BARK }))
-			local strewn, fields = Shape.new(), {}
-			for i, balls in
-				{
-					{ { -5, 15, 32, 9.5 }, { 4, 13, 36, 7 }, { -13, 12, 29, 6.8 } },
-					{ { 18, 8, 27, 7.5 }, { 25, 7, 23, 5 } },
-					{ { -1, 10, 17, 5.5 }, { -7, 8.6, 18, 4.2 } },
-				}
-			do
-				local crown, flowers, field = Feast.crown(Shape, balls, {
-					lumps = 1,
-					body = 0xFF93C6,
-					detail = 3,
-					seed = i,
-					flowers = ({ 12, 6, 4 })[i],
-					flower = 3.9,
-				})
-				tree:Add(crown)
-				strewn:Add(flowers)
-				fields[i] = field
+				dark:Add(shadow(Shape, (turn + 1) % 2 + 1, 14), 0, 17, z + 0.4)
+			end)
+		end,
+		-- A twelfth of a turn of the stair, 66 from the middle, up 20 studs towards -x: planks, stringers of lacquer, gates.
+		["shrine/stair"] = function(make)
+			local Shape = make.Shape
+			local stair = Shape.new()
+			local R, ARC, RISE = 66, 2 * pi / 12, 20
+			local function at(u: number): (number, number, number, number)
+				local a = (u - 0.5) * ARC
+				return -sin(a) * R, u * RISE, cos(a) * R - R, math.deg(a)
 			end
-			local pieces = make.Craft.toon(tree, {
-				unit = 16,
-				line = 0.32,
+			for i = 0, 7 do
+				local x, y, z, turn = at((i + 0.5) / 8)
+				stair:Add(
+					Shape.box(V(4.9, 0.9, 9.4), { colour = if i % 2 == 0 then Feast.WOOD else 0xB56F49 })
+						:Turn(0, -turn, 0),
+					x,
+					y,
+					z
+				)
+			end
+			for side = -1, 1, 2 do
+				local points = {}
+				for i = 0, 3 do
+					local x, y, z, turn = at(i / 3 * 1.02 - 0.01)
+					local a = math.rad(turn)
+					points[i + 1] = { x - sin(a) * side * 4.8, y - 0.4, z + cos(a) * side * 4.8 }
+				end
+				stair:Add(
+					Shape.tube(points, 0.85, { sides = 4, smooth = 1, cap = "flat", colour = Feast.LACQUER })
+				)
+			end
+			for i = 0, 2 do
+				local x, y, z, turn = at((i + 0.5) / 3)
+				stair:Add(Feast.arch(Shape, 1.12):Turn(0, 90 - turn, 0), x, y - 0.2, z)
+			end
+			return make.Craft.toon(stair, {
+				unit = 12,
+				line = 0.26,
 				strokes = 0,
 				shine = false,
-				shade = 0.34,
-				level = 0.02,
-				ink = 0x5A2350,
+				shade = 0.28,
+				ink = Feast.INK,
 			})
-			for _, field in fields do
-				Skin.smooth(pieces[1].shape, field, 0.35)
-			end
-			pieces[1].shape:Add(strewn)
-			return pieces
 		end,
+		-- A cherry tree that grows out of the wall: its root at the origin, towards +z, 44 long.
+		["shrine/branch"] = {
+			landmark = true,
+			make = function(make)
+				local Shape = make.Shape
+				local tree = Shape.new()
+				tree:Add(
+					Shape.tube(
+						{ { 0, -6, -4 }, { 0, -1, 6 }, { 3, 3, 16 }, { 0, 9, 25 }, { -5, 12, 33 } },
+						function(share)
+							return 3.4 - 2.3 * share
+						end,
+						{ sides = 6, smooth = 2, colour = Feast.BARK }
+					)
+				)
+				tree:Add(Shape.tube({ { 2.4, 2.6, 14 }, { 11, 3, 21 }, { 17, 6, 26 } }, function(share)
+					return 1.7 - 0.9 * share
+				end, { sides = 5, smooth = 1, colour = Feast.BARK }))
+				local strewn, fields = Shape.new(), {}
+				for i, balls in
+					{
+						{ { -5, 15, 32, 9.5 }, { 4, 13, 36, 7 }, { -13, 12, 29, 6.8 } },
+						{ { 18, 8, 27, 7.5 }, { 25, 7, 23, 5 } },
+						{ { -1, 10, 17, 5.5 }, { -7, 8.6, 18, 4.2 } },
+					}
+				do
+					local crown, flowers, field = Feast.crown(Shape, balls, {
+						lumps = 1,
+						body = 0xFF93C6,
+						detail = 3,
+						seed = i,
+						flowers = ({ 12, 6, 4 })[i],
+						flower = 3.9,
+					})
+					tree:Add(crown)
+					strewn:Add(flowers)
+					fields[i] = field
+				end
+				local pieces = make.Craft.toon(tree, {
+					unit = 16,
+					line = 0.32,
+					strokes = 0,
+					shine = false,
+					shade = 0.34,
+					level = 0.02,
+					ink = 0x5A2350,
+				})
+				for _, field in fields do
+					Skin.smooth(pieces[1].shape, field, 0.35)
+				end
+				pieces[1].shape:Add(strewn)
+				return pieces
+			end,
+		},
+	}),
+	{ { "shrine/branch", 0.02 } },
+	{
+		["shrine/storey"] = 0.012,
+		["shrine/window"] = 0.004,
+		["shrine/window_moon"] = 0.004,
+		["shrine/stair"] = 0.01,
+		["shrine/branch"] = 0.006,
 	},
-})
+	{
+		["shrine/storey"] = 0.03,
+		["shrine/stair"] = 0.03,
+		["shrine/branch"] = 0.03,
+		["shrine/window"] = 0.02,
+		["shrine/window_moon"] = 0.03,
+	}
+)

@@ -1,4 +1,6 @@
 -- Who lives in the Lost Halls: socks, large and small, the shadow one of them throws, lamps that hum. All face +z.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Yellow = require(script.Parent.Parent.Yellow)
 
 -- ─── A sock: 22 tall, stands on 0, the foot to its side (`side` 1 = right), the face on the leg ─────────────
@@ -61,7 +63,7 @@ local function sock(side: number, colours: { number }, fine: boolean, happy: boo
 			wave = function(angle)
 				return 1 + 0.03 * math.cos(angle * count / 2)
 			end,
-		})
+		}):Outward()
 		more:Add(Yellow.lit(cuff, { deep = 0.5 }))
 		more:Add(Yellow.disc(Shape, 6.6, 6.6, 0x6E1846, if fine then 20 else 12):Turn(-90, 0, 0), 0, 20.2, 0)
 		-- Built with the foot to the right; the face is drawn on afterwards, the light falls the same way on both.
@@ -292,7 +294,7 @@ local function lamp(make)
 	return Yellow.with(make, bulb, more)
 end
 
-return {
+return Far.Recipes({
 	["halls/sock_left"] = { landmark = true, make = sock(-1, RASPBERRY, true) },
 	["halls/sock_right"] = { landmark = true, make = sock(1, RASPBERRY, true) },
 	["halls/glad_left"] = { landmark = true, make = sock(-1, RASPBERRY, true, true) },
@@ -304,4 +306,4 @@ return {
 	["halls/mild_left"] = { landmark = true, make = mild(-1) },
 	["halls/mild_right"] = { landmark = true, make = mild(1) },
 	["halls/lamp"] = { landmark = true, make = lamp },
-}
+}, { "halls/lamp", "halls/sock_berry", "halls/sock_lagoon", "halls/sock_violet" })

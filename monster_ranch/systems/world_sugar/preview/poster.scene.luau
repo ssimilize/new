@@ -5,6 +5,8 @@ return function(s)
 	local Sugar = s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.WorldSugar
 	local Kit = s.Core.World.Kit
 	s.Core.Stage.World("sugar", 0)
+	-- The sun stands behind the left shoulder of the lens: nobody on a poster has his face in the shade.
+	s.Core.Stage.Light:Push("poster", { clock = 13.9, latitude = 57 }, 0)
 	Kit:Ready(Kit:Names("sugar"), 60)
 	s:Step(1)
 	s:PaintedSky()
@@ -58,7 +60,7 @@ return function(s)
 	put("castle", -128, -78, -330, 1.25, turn(0, 24, 0))
 	put("cone", -86, -104, -200, 1.15, turn(0, 24, 0))
 	put("guard", -20, -66, -128, 1.05, turn(0, 16, 6))
-	put("captain", 74, -62, -112, 1.5, turn(0, -30, -6))
+	put("captain", 55, -62, -112, 1.35, turn(0, -24, -5))
 
 	-- What one does here: up through the doughnuts, star after star.
 	for index, q in { { -33, -30, -80 }, { -30, 27, -96 }, { -34, 70, -146 } } do

@@ -16,9 +16,9 @@ right a baby dragon. At 256 pixels one must read: dragon, moon, castle, somebody
 | Share | Moment | What happens | What makes it ours |
 |---|---|---|---|
 | 0 | the floor | round gates of oak in rings of stone, a lion with a ring in his mouth, a coat of arms with a marshmallow; the one on the way breaks, its ring stays. Between them flames in iron baskets look at the flyer | the coat of arms is a proud marshmallow |
-| 0.25 | `guard` | three pairs of guard towers shoot up, on each a small knight; their lances cross over the way: "HALT!" Then they see who it is, lift them and hop | on every lance a marshmallow that is more worried than the flyer |
+| 0.25 | `guard` | two pairs of guard towers shoot up, on each a small knight; their lances cross over the way: "HALT!" Then they see who it is, lift them and hop | on every lance a marshmallow that is more worried than the flyer |
 | 0.5 | `roar` | the dragon leaves his castle and opens his wings before the moon: "ROOOAR!" | the moon was asleep, and wakes up |
-| 0.77 | `fire` | he breathes fire along the castle wall, over the heads of six knights | they hold their marshmallows into it: brown, blissful, "TOASTY!" |
+| 0.77 | `fire` | he breathes fire along the castle wall, over the heads of four knights | they hold their marshmallows into it: brown, blissful, "TOASTY!" |
 
 ## The way home
 

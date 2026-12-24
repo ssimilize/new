@@ -5,6 +5,8 @@
 	up on the beat. Light is the subject: dark violet bodies, few colours, pink, cyan, violet and gold.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ceiling = require(script.Parent.Ceiling)
 local Idol = require(script.Parent.Idol)
 local Moments = require(script.Parent.Moments)
@@ -60,11 +62,11 @@ end
 
 local FANS = { "fan_cat", "fan_bear", "fan_bunny" }
 local function fan(place: Any, index: number, cframe: CFrame, scale: number)
-	local thing, life = place:Put("neon/" .. FANS[index % 3 + 1], cframe, {
+	local thing, life = Far.Put(place, "neon/" .. FANS[index % 3 + 1], cframe, {
 		scale = scale,
 		live = { sway = 9, hop = 1.4, period = 2, phase = index * 0.21 },
 	})
-	place:Watch(thing, { life = life, near = 200, turn = 5, hop = 3 * scale, tilt = 0.25 })
+	place:Watch(thing.instance, { life = life, near = 200, turn = 5, hop = 3 * scale, tilt = 0.25 })
 end
 
 local function near(place: Any)
@@ -74,7 +76,7 @@ local function near(place: Any)
 		local size = rng:Float(1, 1.4)
 		local share = 0.06 + (index - 0.5) / count * 0.76
 		local cframe = place:At(share, index * 0.382 + 0.1, rng:Float(108, 172 - 20 * size))
-		place:Put("neon/record", cframe, {
+		Far.Put(place, "neon/record", cframe, {
 			scale = size,
 			shadow = false,
 			live = { spin = if index % 2 == 0 then 1 else -1, period = 32, far = 700 },
@@ -110,7 +112,7 @@ local function far(place: Any)
 				}
 			)
 		elseif kind == 2 then
-			place:Put("neon/house", place:At(share, angle, 336 + rng:Float(0, 40), -70), {
+			Far.Put(place, "neon/house", place:At(share, angle, 336 + rng:Float(0, 40), -70), {
 				scale = rng:Float(1, 1.4),
 				shadow = false,
 				live = { blink = 1, bob = 2, period = 8, far = 900 },
@@ -119,8 +121,8 @@ local function far(place: Any)
 			local size = rng:Float(1.15, 1.6)
 			-- It leans forward: those who climb look into its rows.
 			local cframe = place:At(share, angle, 322 + 30 * (size - 1)) * CFrame.Angles(0.6, 0, 0)
-			place:Put("neon/stand", cframe, { scale = size, shadow = false })
-			place:Put("neon/stand_sticks", cframe, {
+			Far.Put(place, "neon/stand", cframe, { scale = size, shadow = false })
+			Far.Put(place, "neon/stand_sticks", cframe, {
 				scale = size,
 				shadow = false,
 				-- One wave through the whole city: the higher, the later.
@@ -153,6 +155,7 @@ local function step(place: Any, beat: number, dt: number?)
 		Idol.Cheer(place)
 	end
 	Idol.Step(place, beat, dt or 1 / 60)
+	Far.Step(place, dt or 1 / 60)
 end
 
 Pack = {

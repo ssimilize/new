@@ -182,6 +182,7 @@ function Feast.lantern(Shape: Any, size: number, options: any?): (Any, Any)
 		line[i + 1] = { out * (if i % 2 == 0 then 0.94 else 1.02), u * h }
 	end
 	local body = Shape.lathe(line, { sides = o.sides or 12, colour = o.colour or Feast.FLAME, open = true })
+		:Outward()
 	Feast.glow(Shape, body, h, o.colour or Feast.FLAME, o.light or 0xFFA63E, o.sides or 12)
 	local dark = Shape.new()
 	for side = -1, 1, 2 do
@@ -345,7 +346,7 @@ function Feast.gate(
 			{ r * 1.1, thick * 1.54 },
 			{ r * 1.1, thick * 1.76 },
 			{ r * 0.8, thick * 1.84 },
-		}, { sides = 8, open = true, colour = Feast.GOLD })
+		}, { sides = 8, open = true, colour = Feast.GOLD }):Outward()
 		band:Paint(Feast.NIGHT, function(_, y)
 			return y > thick * 0.36 and y < thick * 1.48
 		end)

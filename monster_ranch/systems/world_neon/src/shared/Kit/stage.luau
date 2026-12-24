@@ -1,4 +1,6 @@
 -- What Neon Stage is built of: the tower of singing speakers, records, screens, beams, the mirror ball, stands full of fans.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Lux = require(script.Parent.Parent.Lux)
 local Screens = require(script.Parent.Parent.Screens)
 
@@ -272,7 +274,7 @@ local function pad(sign: string, one: number, two: number): any
 	end
 end
 
-return {
+return Far.Recipes({
 	["neon/storey_sing"] = { landmark = true, make = storey("sing", Lux.PINK, Lux.CYAN) },
 	["neon/storey_look"] = { landmark = true, make = storey("look", Lux.CYAN, Lux.PINK) },
 
@@ -496,13 +498,13 @@ return {
 			body:Turn(34, 0, 0):Move(0, -23, 0)
 			light:Turn(34, 0, 0):Move(0, -23, 0)
 			-- The fork that holds it.
-			body:Add(
-				Shape.tube(
-					{ { -16.4, -23, 0 }, { -16.4, -8, 0 }, { 0, -3, 0 }, { 16.4, -8, 0 }, { 16.4, -23, 0 } },
-					1.7,
-					{ sides = 7, smooth = 4, colour = 0x34208C }
-				)
-			)
+			body:Add(Shape.tube({
+				{ -16.4, -23, 0 },
+				{ -16.4, -8, 0 },
+				{ 0, -3, 0 },
+				{ 16.4, -8, 0 },
+				{ 16.4, -23, 0 },
+			}, 1.7, { sides = 7, smooth = 4, colour = 0x34208C }))
 			body:Add(
 				Shape.lathe({ { 0, -4 }, { 5, -4 }, { 5, 0 }, { 0, 0 } }, { sides = 14, colour = 0x34208C })
 			)
@@ -585,4 +587,10 @@ return {
 
 	-- A ring of sound, 90 across: one thin line of light, a weaker one around it.
 	["neon/wave"] = { landmark = true, make = wave(Lux.PINK, Lux.CYAN) },
-}
+}, {
+	{ "neon/record", 0.014 },
+	{ "neon/pad_heart", 0.02 },
+	{ "neon/pad_star", 0.02 },
+	{ "neon/spot", 0.02 },
+	"neon/house",
+}, { ["neon/storey_sing"] = 0.012, ["neon/storey_look"] = 0.012, ["neon/record"] = 0.004 })

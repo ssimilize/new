@@ -8,7 +8,7 @@
 type Any = any
 
 local FAR, WIDE = 1150, 5 -- studs from the eye; scale: 100 across times this
-local AWAY = CFrame.new(0, -6000, 0)
+local AWAY = CFrame.new(0, 0, 40000)
 
 local Moon = {}
 

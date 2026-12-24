@@ -13,7 +13,7 @@
 type Any = any
 
 local C, A = CFrame.new, CFrame.Angles
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 local TAU = 2 * math.pi
 
 local Owl = {}

@@ -1,4 +1,6 @@
 -- Who lives here besides the dragon: knights no taller than a boot, their marshmallows, a baby dragon, flames with faces. All face +z.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Skin = require(script.Parent.Parent.Skin)
 local Stone = require(script.Parent.Parent.Stone)
 
@@ -324,7 +326,7 @@ local function torch(make)
 			open = true,
 			colour = Stone.IRON,
 		}
-	)
+	):Outward()
 	for i = 0, 5 do
 		local a = i / 6 * 2 * math.pi + 0.5
 		local x, z = math.cos(a), math.sin(a)
@@ -414,7 +416,7 @@ local function baby(make)
 	return Stone.with(make, out, more)
 end
 
-return {
+return Far.Recipes({
 	["castle/knight_cat"] = { landmark = true, make = knight("cat") },
 	["castle/knight_bunny"] = { landmark = true, make = knight("bunny") },
 	["castle/lance"] = lance,
@@ -425,4 +427,10 @@ return {
 	["castle/jet"] = jet,
 	["castle/torch"] = { landmark = true, make = torch },
 	["castle/baby"] = { landmark = true, make = baby },
-}
+}, { { "castle/torch", 0.02 } }, {
+	["castle/knight_cat"] = 0.006,
+	["castle/knight_bunny"] = 0.006,
+	["castle/baby"] = 0.008,
+	["castle/torch"] = 0.006,
+	["castle/mallow"] = 0.006,
+})

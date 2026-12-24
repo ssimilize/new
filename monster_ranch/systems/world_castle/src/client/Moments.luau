@@ -16,7 +16,7 @@ type Any = any
 
 local TAU = 2 * math.pi
 local C, A = CFrame.new, CFrame.Angles
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 
 local Moments = {}
 Moments.Say = function(english: string): string -- init.luau puts the player's language here
@@ -69,14 +69,14 @@ end
 
 -- ─── Act 1 ──────────────────────────────────────────────────────────────────────────
 
-local PAIRS, STEP = 3, 62
+local PAIRS, STEP = 2, 74
 local guard = {
 	name = "guard",
 	at = 0.25,
 	build = function(place: Any, _: Any, at: Any)
 		at.data.posts = {}
 		for index = 1, PAIRS do
-			local high = (index - 2) * STEP - 34
+			local high = (index - 1.5) * STEP - 40
 			place:Clear((at.cframe * C(0, high, -84)).Position, 100)
 			for side = -1, 1, 2 do
 				table.insert(at.data.posts, {
@@ -94,13 +94,13 @@ local guard = {
 			return
 		end
 		for index = 1, PAIRS do
-			if once(at, "cross" .. index, since, -0.72 + index * 0.08) then
+			if once(at, "cross" .. index, since, -0.76 + index * 0.1) then
 				place.Stage.Sound:Note(index, { volume = 0.5, grid = 0.25 })
 				place.Stage.Sound:Play("clunk", { at = at.cframe.Position, volume = 0.45 })
 			end
 		end
-		if once(at, "halt", since, -0.62) then
-			shout(place, at.cframe * C(0, -62, -70), "HALT!", GOLD, 1.3, 0.45)
+		if once(at, "halt", since, -0.58) then
+			shout(place, at.cframe * C(0, -56, -70), "HALT!", GOLD, 1.4, 0.6)
 		end
 		for _, one in at.data.posts do
 			local side, own = one.side, one.index
@@ -151,7 +151,8 @@ local roar = {
 			place.Stage.Sound:Play("thunder", { at = at.data.spot, volume = 0.7 })
 			Moon.Wake(place, 1.6)
 		end
-		local share = soft((since + 1.7) / 0.7) * (1 - soft((since - 1.4) / 1))
+		-- Not before the guards are through with her: behind their towers one saw half a dragon.
+		local share = soft((since + 1.2) / 0.5) * (1 - soft((since - 1.4) / 1))
 		if share > 0 then
 			local open = soft((since + 0.64) / 0.12) * (1 - soft((since + 0.06) / 0.2))
 			local shake = math.sin(since * 38) * 0.03 * open
@@ -169,7 +170,7 @@ local roar = {
 
 -- ─── Act 3 ──────────────────────────────────────────────────────────────────────────
 
-local GUARDS, PUFFS = 6, 16
+local GUARDS, PUFFS = 3, 16
 local JETS = { 0.9, 1.25, 1.7 } -- the stream of fire, piece by piece, 64 studs long at 1
 local fire = {
 	name = "fire",
@@ -185,11 +186,11 @@ local fire = {
 		do
 			place:Clear((here * C(side * p[1], p[2] + 126, p[3] + 10)).Position, 120)
 		end
-		at.data.wall = here * C(-side * 46, 98, -128) * A(0, side * 0.12, 0) * A(0.16, 0, 0)
+		at.data.wall = here * C(-side * 46, 98, -140) * A(0, side * 0.12, 0) * A(0.16, 0, 0)
 		place:Put("castle/wall", at.data.wall, { scale = 1.15, shadow = false })
 		at.data.guards = {}
 		for index = 1, GUARDS do
-			at.data.guards[index] = Guard.New(place, if index % 2 == 0 then "cat" else "bunny", 2.5, 2.4, 3.6)
+			at.data.guards[index] = Guard.New(place, if index % 2 == 0 then "cat" else "bunny", 3.3, 3.2, 8.2) -- they are what one shall see
 		end
 		at.data.puffs = {}
 		for index = 1, PUFFS do
@@ -206,9 +207,9 @@ local fire = {
 			}
 		end
 		-- He hangs in the air beside the wall and blows along it.
-		at.data.body = here * C(side * 170, 104, -168) * A(0, -side * 1.1, 0) * A(-0.75, 0, 0)
-		at.data.spot = (here * C(side * 100, 163, -126)).Position
-		at.data.goal = (here * C(-side * 170, 165, -132)).Position
+		at.data.body = here * C(side * 170, 104, -180) * A(0, -side * 1.1, 0) * A(-0.75, 0, 0)
+		at.data.spot = (here * C(side * 100, 163, -138)).Position
+		at.data.goal = (here * C(-side * 170, 165, -144)).Position
 		at.data.jets = {}
 		for index, size in JETS do
 			at.data.jets[index] = place:Put("castle/jet", AWAY, { scale = size, shadow = false })
@@ -224,7 +225,7 @@ local fire = {
 			place.Stage.Sound:Play("rocket", { at = at.data.spot, volume = 0.6 })
 		end
 		if once(at, "toasty", since, -0.3) then
-			shout(place, at.data.wall * C(-side * 20, 122, 0), "TOASTY!", GOLD, 1.3, 0.8)
+			shout(place, at.data.wall * C(-side * 6, -24, 20), "TOASTY!", GOLD, 1.5, 0.9)
 			place.Stage.Sound:Play("cheer", { at = at.data.wall.Position, volume = 0.7 })
 		end
 		local head = toward(at.data.spot, at.data.goal) * A(0, side * 0.3, 0)
@@ -264,8 +265,8 @@ local fire = {
 		end
 		for index, one in at.data.guards do
 			-- The one next to the dragon first.
-			local x = side * (64 - (index - 1) * 25)
-			local when = -0.5 + index * 0.035
+			local x = side * (43 - (index - 1) * 52)
+			local when = -0.42 + index * 0.06
 			Guard.Toast(one, since > when)
 			local glad = soft((since - when) / 0.15)
 			local afraid = breath * (1 - glad)
@@ -275,7 +276,7 @@ local fire = {
 					* C(x, 0, 3)
 					* A(
 						0.2,
-						side * 0.1 * (index - 3),
+						side * 0.14 * (index - 2.5),
 						side * 0.16 * afraid + glad * 0.12 * math.sin(beat * TAU + index)
 					),
 				A(0.05, 0, side * 0.1 * afraid),

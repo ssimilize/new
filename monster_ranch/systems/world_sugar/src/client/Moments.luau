@@ -15,7 +15,7 @@ type Any = any
 
 local TAU = 2 * math.pi
 local C, A, rad = CFrame.new, CFrame.Angles, math.rad
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 
 local Moments = {}
 Moments.Say = function(english: string): string -- init.luau puts the player's language here
@@ -100,7 +100,7 @@ local march = {
 		end
 		local arc = at.data.arc
 		if once(at, "left", since, -0.7) then
-			shout(place, arc * C(0, -8, 0), "THE OTHER LEFT!", GOLD, 1.1, 0.62)
+			shout(place, arc * C(0, -34, 0), "THE OTHER LEFT!", GOLD, 1.1, 0.62)
 			place.Stage.Sound:Play("toggle", { at = arc.Position, volume = 0.6 })
 		end
 		-- Four steps a beat; with every step they rock to the other side.
@@ -237,7 +237,7 @@ local cherry = {
 		at.data.cake = put("cake", foot, 2.3)
 		at.data.sad = put("cake_sad", foot, 2.3)
 		at.data.happy = put("cake_happy", AWAY, 2.3)
-		at.data.cherry = put("cherry", AWAY, 3)
+		at.data.cherry = put("cherry", AWAY, 5.4) -- the crown of the whole story: as large as a house
 		at.data.drops = {}
 		for index = 1, 8 do
 			at.data.drops[index] = place:Put(
@@ -285,7 +285,7 @@ local cherry = {
 			move(data.cherry, seat * A(0, 0, 0.1 * math.exp(-3 * after) * math.sin(after * 20)))
 		end
 		if once(at, "top", since, LAND) then
-			shout(place, foot * C(-data.side * 20, 37 * 2.3 + 66, 6), "CHERRY ON TOP!", CREAM, 1.2, 0.9)
+			shout(place, foot * C(-data.side * 20, 37 * 2.3 + 84, 6), "CHERRY ON TOP!", CREAM, 1.2, 0.9)
 			place.Stage.Sound:Play("splat", { at = seat.Position, volume = 0.8 })
 			place.Stage.Sound:Play("cheer", { at = seat.Position, volume = 0.6 })
 		end

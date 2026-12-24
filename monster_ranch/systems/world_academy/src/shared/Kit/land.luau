@@ -11,6 +11,8 @@
 		window_open  its frame, a few pieces of glass left
 		ball         a crystal ball on its cushion, 24 across, a pupil's face pressed against it from inside, looking down
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Skin = require(script.Parent.Parent.Skin)
 local Spell = require(script.Parent.Parent.Spell)
 
@@ -183,7 +185,7 @@ local function turret(
 		{ wide * 1.2, high * 0.92 },
 		{ wide * 1.2, high, true },
 		{ 0, high },
-	}, { sides = 14, colour = 0x9DB4BE, open = true })
+	}, { sides = 14, colour = 0x9DB4BE, open = true }):Outward()
 	wall:Paint(function(px, y, pz)
 		local a = math.floor(math.atan2(pz, px) * 3 + math.floor(y / 5) * 0.5)
 		return if y > high * 0.88
@@ -275,7 +277,8 @@ local function school(make)
 			Shape.lathe(
 				{ { 12.4, -2 }, { 12.6, 6 }, { 11, 6.4 } },
 				{ sides = 20, colour = 0xC4D6D4, open = true }
-			),
+			)
+				:Outward(),
 			{ deep = 0.5 }
 		),
 		38,
@@ -554,7 +557,7 @@ local function ball(make)
 	return Spell.with(make, out, more)
 end
 
-return {
+return Far.Recipes({
 	["academy/books"] = { landmark = true, make = books },
 	["academy/stairs"] = { landmark = true, make = stairs },
 	["academy/candle"] = candle,
@@ -565,4 +568,12 @@ return {
 	["academy/window"] = { landmark = true, make = pane(false) },
 	["academy/window_open"] = { landmark = true, make = pane(true) },
 	["academy/ball"] = { landmark = true, make = ball },
-}
+}, {
+	"academy/stairs",
+	"academy/candle",
+	"academy/globe",
+	"academy/cloud",
+	"academy/shelf",
+	"academy/window",
+	"academy/ball",
+}, { ["academy/books"] = 0.003, ["academy/school"] = 0.004 })

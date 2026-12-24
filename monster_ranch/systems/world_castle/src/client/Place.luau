@@ -4,6 +4,8 @@
 	away whole castles and bridges between needles of rock; behind all of it the moon.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ceiling = require(script.Parent.Ceiling)
 local Dragon = require(script.Parent.Dragon)
 local Drakes = require(script.Parent.Drakes)
@@ -30,7 +32,7 @@ local function tower(place: Any)
 	end
 	place:Put("castle/hoard", place:At(0, 0, 0, place.Height * HIGH), { scale = scale, shadow = false })
 	place:Around(46, 8, function(cframe, index)
-		place:Put("castle/puff", cframe * C(0, 6 + (index % 3) * 4, 0), {
+		Far.Put(place, "castle/puff", cframe * C(0, 6 + (index % 3) * 4, 0), {
 			scale = 2.2,
 			shadow = false,
 			live = { bob = 1.5, period = 8, phase = index * 0.17, far = 700 },
@@ -48,7 +50,7 @@ local function near(place: Any)
 		local size = rng:Float(1.3, 1.7)
 		local share = 0.06 + (index - 0.5) / count * 0.8
 		local cframe = place:At(share, index * 0.382 + 0.1, rng:Float(112, 170 - 20 * size))
-		local isle = place:Put("castle/isle", cframe, { scale = size, shadow = false })
+		local isle = Far.Put(place, "castle/isle", cframe, { scale = size, shadow = false })
 		if index % 3 ~= 0 then
 			-- Somebody holds a marshmallow into the fire and looks up at whoever flies by.
 			local side = if index % 2 == 0 then 1 else -1
@@ -68,7 +70,7 @@ local function near(place: Any)
 			})
 		else
 			for k = -1, 1, 2 do
-				place:Put("castle/fir", cframe * C(k * 7 * size, 0.6 * size, -4 * size), {
+				Far.Put(place, "castle/fir", cframe * C(k * 7 * size, 0.6 * size, -4 * size), {
 					scale = size * (0.9 + 0.1 * k),
 					shadow = false,
 					live = { sway = 3, period = 4, phase = index * 0.3 + k, far = 600 },
@@ -77,7 +79,7 @@ local function near(place: Any)
 		end
 	end
 	for index = 1, place:Few(8) do
-		place:Put("castle/puff", place:At(0.05 + index * 0.108, index * 0.291, rng:Float(80, 150)), {
+		Far.Put(place, "castle/puff", place:At(0.05 + index * 0.108, index * 0.291, rng:Float(80, 150)), {
 			scale = rng:Float(0.7, 1.2),
 			shadow = false,
 			live = { bob = 2, drift = 6, period = 8, phase = index * 0.17, far = 500 },
@@ -119,10 +121,11 @@ local Pack = {
 		Dragon.Step(place, beat)
 		Drakes.Run(place, beat)
 		Moon.Step(place, dt or 1 / 60)
+		Far.Step(place, dt or 1 / 60)
 		local camps = place.Data.camps or {}
 		for index = #camps, 1, -1 do
 			local camp = camps[index]
-			if not camp.isle.Parent then -- a moment needed the room
+			if camp.isle.lost then -- a moment needed the room
 				Guard.Drop(place, camp.guard)
 				table.remove(camps, index)
 				continue

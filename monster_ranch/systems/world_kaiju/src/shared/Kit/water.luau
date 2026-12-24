@@ -1,5 +1,7 @@
 -- The sea of the film is a paddling pool: rings full of air, a floor of vinyl with fish printed on it, a duck, a toy ship. From below one
 -- sees that floor, and the soles of whoever stands in it. One of them gives way like a bag of water, somebody has slept in there.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Bay = require(script.Parent.Parent.Bay)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -290,77 +292,89 @@ local function dough(kind: string): any
 	end
 end
 
-return Skin.matte({
-	["kaiju/pool"] = { landmark = true, make = pool },
-	["kaiju/pool_bag"] = dough("bag"),
-	["kaiju/pool_nap"] = dough("nap"),
-	["kaiju/pool_wide"] = dough("wide"),
-	-- What is left when somebody has gone through: a crown of water that stands still for a moment.
-	["kaiju/splash"] = function(make)
-		local Shape = make.Shape
-		local crown = Shape.lathe(
-			{ { 30, -2 }, { 34, 6 }, { 40, 22 }, { 38, 22 }, { 29, 6 }, { 25, -2 }, { 30, -2 } },
-			{ sides = 42, open = true, colour = Bay.SEA }
-		)
-		crown:Warp(function(x, y, z)
-			if y > 12 then
-				local a = math.atan2(z, x)
-				local tip = 0.5 + 0.5 * sin(a * 6 + 0.3) -- six round tongues of water, no spikes
-				local out = 1 + 0.2 * tip
-				return x * out, y - 10 + (15 + 5 * sin(a * 2)) * tip, z * out
+return Far.Recipes(
+	Skin.matte({
+		["kaiju/pool"] = { landmark = true, make = pool },
+		["kaiju/pool_bag"] = dough("bag"),
+		["kaiju/pool_nap"] = dough("nap"),
+		["kaiju/pool_wide"] = dough("wide"),
+		-- What is left when somebody has gone through: a crown of water that stands still for a moment.
+		["kaiju/splash"] = function(make)
+			local Shape = make.Shape
+			local crown = Shape.lathe(
+				{ { 30, -2 }, { 34, 6 }, { 40, 22 }, { 38, 22 }, { 29, 6 }, { 25, -2 }, { 30, -2 } },
+				{ sides = 42, open = true, colour = Bay.SEA }
+			):Outward()
+			crown:Warp(function(x, y, z)
+				if y > 12 then
+					local a = math.atan2(z, x)
+					local tip = 0.5 + 0.5 * sin(a * 6 + 0.3) -- six round tongues of water, no spikes
+					local out = 1 + 0.2 * tip
+					return x * out, y - 10 + (15 + 5 * sin(a * 2)) * tip, z * out
+				end
+				return x, y, z
+			end)
+			crown:Split(function(_, y)
+				return y - 15
+			end, Bay.FOAM)
+			local pieces = { make.Craft.piece(crown:Calm(0.8), "SmoothPlastic") }
+			for i = 0, 5 do
+				local a = (i + 0.2) / 6 * 2 * pi
+				pieces[1].shape:Add(
+					Shape.ball(4 + 2 * (i % 3), 2):Paint(if i % 2 == 0 then Bay.FOAM else Bay.SEA):Minor(),
+					cos(a) * 46,
+					32 + 7 * sin(i * 2.1),
+					sin(a) * 46
+				)
 			end
-			return x, y, z
-		end)
-		crown:Split(function(_, y)
-			return y - 15
-		end, Bay.FOAM)
-		local pieces = { make.Craft.piece(crown:Calm(0.8), "SmoothPlastic") }
-		for i = 0, 5 do
-			local a = (i + 0.2) / 6 * 2 * pi
-			pieces[1].shape:Add(
-				Shape.ball(4 + 2 * (i % 3), 2):Paint(if i % 2 == 0 then Bay.FOAM else Bay.SEA):Minor(),
-				cos(a) * 46,
-				32 + 7 * sin(i * 2.1),
-				sin(a) * 46
+			return pieces
+		end,
+		-- A ship out of the bath, 15 long, sails to +z: one funnel, a face, and it is not at ease.
+		["kaiju/ship"] = function(make)
+			local Shape = make.Shape
+			local ship = Shape.slab(
+				Shape.Outline.smooth({
+					{ 3, -5.6 },
+					{ 3.5, 0 },
+					{ 2.6, 4.6 },
+					{ 0, 8.4 },
+					{ -2.6, 4.6 },
+					{ -3.5, 0 },
+					{ -3, -5.6 },
+				}, 1),
+				3.6,
+				{ round = 0.5, steps = 1, colour = Bay.RED }
+			):Turn(90, 0, 0)
+			ship:Split(function(_, y)
+				return y - 0.7
+			end, Bay.CREAM)
+			ship:Add(
+				Shape.box(V(4.4, 3.2, 5.6), { round = 0.7, steps = 1, colour = Bay.CREAM }),
+				0,
+				3.3,
+				-0.8
 			)
-		end
-		return pieces
-	end,
-	-- A ship out of the bath, 15 long, sails to +z: one funnel, a face, and it is not at ease.
-	["kaiju/ship"] = function(make)
-		local Shape = make.Shape
-		local ship = Shape.slab(
-			Shape.Outline.smooth({
-				{ 3, -5.6 },
-				{ 3.5, 0 },
-				{ 2.6, 4.6 },
-				{ 0, 8.4 },
-				{ -2.6, 4.6 },
-				{ -3.5, 0 },
-				{ -3, -5.6 },
-			}, 1),
-			3.6,
-			{ round = 0.5, steps = 1, colour = Bay.RED }
-		):Turn(90, 0, 0)
-		ship:Split(function(_, y)
-			return y - 0.7
-		end, Bay.CREAM)
-		ship:Add(Shape.box(V(4.4, 3.2, 5.6), { round = 0.7, steps = 1, colour = Bay.CREAM }), 0, 3.3, -0.8)
-		ship:Add(
-			Shape.lathe(
-				{ { 1.1, 0 }, { 1.2, 4 }, { 0.85, 4 }, { 0.85, 3 } },
-				{ sides = 9, open = true, colour = 0xFF8A3C }
-			):Turn(-7, 0, 0),
-			0,
-			4.8,
-			-1.4
-		)
-		local pieces = make.Craft.toon(ship, Bay.look(9, 0.22))
-		local face = pieces[1].shape
-		for side = -1, 1, 2 do
-			face:Add(Bay.eye(Shape, 1.35, { -side * 0.2, 0.7 }), side * 0.95, 3.7, 2.04)
-		end
-		face:Add(Bay.gasp(Shape, 1, 1.15), 0, 2.5, 2.04)
-		return pieces
-	end,
-})
+			ship:Add(
+				Shape.lathe(
+					{ { 1.1, 0 }, { 1.2, 4 }, { 0.85, 4 }, { 0.85, 3 } },
+					{ sides = 9, open = true, colour = 0xFF8A3C }
+				)
+					:Outward()
+					:Turn(-7, 0, 0),
+				0,
+				4.8,
+				-1.4
+			)
+			local pieces = make.Craft.toon(ship, Bay.look(9, 0.22))
+			local face = pieces[1].shape
+			for side = -1, 1, 2 do
+				face:Add(Bay.eye(Shape, 1.35, { -side * 0.2, 0.7 }), side * 0.95, 3.7, 2.04)
+			end
+			face:Add(Bay.gasp(Shape, 1, 1.15), 0, 2.5, 2.04)
+			return pieces
+		end,
+	}),
+	{ { "kaiju/pool", 0.02 }, "kaiju/ship" },
+	{ ["kaiju/pool"] = 0.008, ["kaiju/splash"] = 0.004 },
+	{ ["kaiju/pool"] = 0.02 }
+)

@@ -1,6 +1,8 @@
 -- The giant ones: round pets who sit, 20 high to the hood, each in a monster suit made of boxes, tape and scissors: a snout with
 -- paper teeth, eyes painted on it, boards along the back, a tail of cardboard rolls. Their arms and faces are things of
 -- their own (all three have the same head), so that they can wave, gasp and sneeze.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Bay = require(script.Parent.Parent.Bay)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -378,7 +380,7 @@ local function arm(fur: number, pad: number): any
 			Shape.lathe(
 				{ { 2.25, 3.4 }, { 2.5, 3.6 }, { 2.5, 5 }, { 2.25, 5.2 } },
 				{ sides = 10, open = true, colour = Bay.BOARD }
-			),
+			):Outward(),
 			0,
 			0,
 			0.5
@@ -400,35 +402,46 @@ local function arm(fur: number, pad: number): any
 	end
 end
 
-return Skin.matte({
-	["kaiju/cat"] = { landmark = true, make = giant(CAT) },
-	["kaiju/bun"] = { landmark = true, make = giant(BUN) },
-	["kaiju/duck"] = { landmark = true, make = giant(DUCK) },
-	["kaiju/cat_arm"] = arm(CAT.fur, CAT.inner),
-	["kaiju/bun_arm"] = arm(BUN.fur, BUN.inner),
-	["kaiju/duck_arm"] = arm(DUCK.fur, DUCK.inner),
-	["kaiju/face_happy"] = face("open", "laugh"),
-	["kaiju/face_gasp"] = face("open", "gasp"),
-	["kaiju/face_ah"] = face("tight", "gasp"),
-	["kaiju/face_choo"] = face("tight", "choo"),
-	["kaiju/face_beak"] = face("open", "none"),
-	-- The sole of a paw that treads on the ceiling of the world below: 26 long, looks down (-y), toes to +z.
-	["kaiju/sole"] = function(make)
-		local Shape = make.Shape
-		local out = Shape.new()
-		local function pad(x: number, z: number, wide: number, long: number, colour: any, low: number)
-			out:Add(Bay.disc(Shape, wide, long, colour, 14):Turn(90, 0, 0), x, low, z)
-		end
-		pad(0, -1, 21, 24, Bay.INK, 0.1)
-		for k = -1, 1 do
-			pad(k * 7.4, 11 - 2.4 * math.abs(k), 9.6, 11.4, Bay.INK, 0.1)
-		end
-		pad(0, -1, 19, 22, 0xFFF4E4, -0.1)
-		for k = -1, 1 do
-			pad(k * 7.4, 11 - 2.4 * math.abs(k), 7.8, 9.6, 0xFFF4E4, -0.12)
-			pad(k * 7.2, 11 - 2.4 * math.abs(k), 5, 6, 0xFF8C94, -0.35)
-		end
-		pad(0, -2.4, 12, 10.6, 0xFF8C94, -0.35)
-		return { make.Craft.piece(out:Plain("ball"), "SmoothPlastic", { tile = false }) }
-	end,
-})
+return Far.Recipes(
+	Skin.matte({
+		["kaiju/cat"] = { landmark = true, make = giant(CAT) },
+		["kaiju/bun"] = { landmark = true, make = giant(BUN) },
+		["kaiju/duck"] = { landmark = true, make = giant(DUCK) },
+		["kaiju/cat_arm"] = arm(CAT.fur, CAT.inner),
+		["kaiju/bun_arm"] = arm(BUN.fur, BUN.inner),
+		["kaiju/duck_arm"] = arm(DUCK.fur, DUCK.inner),
+		["kaiju/face_happy"] = face("open", "laugh"),
+		["kaiju/face_gasp"] = face("open", "gasp"),
+		["kaiju/face_ah"] = face("tight", "gasp"),
+		["kaiju/face_choo"] = face("tight", "choo"),
+		["kaiju/face_beak"] = face("open", "none"),
+		-- The sole of a paw that treads on the ceiling of the world below: 26 long, looks down (-y), toes to +z.
+		["kaiju/sole"] = function(make)
+			local Shape = make.Shape
+			local out = Shape.new()
+			local function pad(x: number, z: number, wide: number, long: number, colour: any, low: number)
+				out:Add(Bay.disc(Shape, wide, long, colour, 14):Turn(90, 0, 0), x, low, z)
+			end
+			pad(0, -1, 21, 24, Bay.INK, 0.1)
+			for k = -1, 1 do
+				pad(k * 7.4, 11 - 2.4 * math.abs(k), 9.6, 11.4, Bay.INK, 0.1)
+			end
+			pad(0, -1, 19, 22, 0xFFF4E4, -0.1)
+			for k = -1, 1 do
+				pad(k * 7.4, 11 - 2.4 * math.abs(k), 7.8, 9.6, 0xFFF4E4, -0.12)
+				pad(k * 7.2, 11 - 2.4 * math.abs(k), 5, 6, 0xFF8C94, -0.35)
+			end
+			pad(0, -2.4, 12, 10.6, 0xFF8C94, -0.35)
+			return { make.Craft.piece(out:Plain("ball"), "SmoothPlastic", { tile = false }) }
+		end,
+	}),
+	{
+		{ "kaiju/cat", 0.03 },
+		{ "kaiju/bun", 0.03 },
+		{ "kaiju/duck", 0.03 },
+		"kaiju/cat_arm",
+		"kaiju/bun_arm",
+		"kaiju/duck_arm",
+	},
+	{ ["kaiju/cat"] = 0.008, ["kaiju/bun"] = 0.008, ["kaiju/duck"] = 0.008 }
+)

@@ -4,6 +4,8 @@
 	through the middle of a lamp; its rim stays, open to the next world.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 type Any = any
 
 local TAU = 2 * math.pi
@@ -43,7 +45,7 @@ function Ceiling.Build(place: Any)
 				elseif index % 2 == 0 then "neon/pad_star"
 				else "neon/pad_heart"
 			local life
-			tile.thing, life = place:Put(tile.name, spot(place, tile), {
+			tile.thing, life = Far.Put(place, tile.name, spot(place, tile), {
 				scale = if lamp then 1.7 else WIDE,
 				shadow = false,
 				live = if lamp
@@ -51,7 +53,7 @@ function Ceiling.Build(place: Any)
 					else { breathe = 0.02, bob = 1.5, period = 2, phase = index * 0.14, far = 1200 },
 			})
 			if lamp then
-				place:Watch(tile.thing, { life = life, near = 420, turn = 4 })
+				place:Watch(tile.thing.instance, { life = life, near = 420, turn = 4 })
 			end
 			table.insert(tiles, tile)
 		end
@@ -75,7 +77,7 @@ function Ceiling.Gate(place: Any, at: Vector3)
 	place.Data.turn = if math.abs(turn) < 3 / RINGS[1].count then turn else 0
 	for _, tile in place.Data.tiles do
 		-- Whoever woke up while the floor was built has another body by now: Carry knows it.
-		place:Carry(tile.thing, spot(place, tile))
+		Far.Carry(place, tile.thing, spot(place, tile))
 	end
 end
 
@@ -90,7 +92,7 @@ function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 	end
 	if best then
 		local tile = table.remove(place.Data.tiles, best) :: Any
-		place:Drop(tile.thing)
+		Far.Drop(place, tile.thing)
 		place:Put("neon/pad_open", CFrame.new(at), {
 			scale = WIDE,
 			shadow = false,

@@ -4,6 +4,8 @@
 	a bag of water, and the octopus who has slept in it wakes up. From above: the giant ones, up to their knees in it.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 type Any = any
 
 local TAU = 2 * math.pi
@@ -45,7 +47,7 @@ end
 
 local function take(place: Any, index: number)
 	local tile: Any = table.remove(place.Data.tiles, index)
-	place:Drop(tile.thing)
+	Far.Drop(place, tile.thing)
 	for _, sole in tile.soles or {} do
 		place:Drop(sole)
 	end
@@ -88,17 +90,16 @@ function Ceiling.Build(place: Any)
 				yaw = if gap then 0 else index * 1.7,
 				lean = if gap then 0.5 elseif ring == 1 then 0.08 * math.sin(index * 3.3) else 0,
 			}
-			tile.thing, tile.life =
-				place:Put(if gap then "kaiju/copter" else "kaiju/pool", spot(place, tile), {
-					scale = if gap then 3 else size,
-					shadow = false,
-					live = { bob = if gap then 5 else 1.5, period = if gap then 5 else 9, far = 1200 },
-				})
+			tile.thing = Far.Put(place, if gap then "kaiju/copter" else "kaiju/pool", spot(place, tile), {
+				scale = if gap then 3 else size,
+				shadow = false,
+				live = { bob = if gap then 5 else 1.5, period = if gap then 5 else 9, far = 1200 },
+			})
 			if ring == 2 and index <= #CAST then
 				-- Somebody stands in it; the soles belong to them.
 				local who = CAST[index]
 				tile.cast = {
-					body = place:Put(who.body, spot(place, tile), { scale = GIANT, shadow = false }),
+					body = Far.Put(place, who.body, spot(place, tile), { scale = GIANT, shadow = false }),
 					face = place:Put(who.face, spot(place, tile), { scale = GIANT, shadow = false }),
 					arm = place:Put(who.arm, spot(place, tile), { scale = GIANT, shadow = false }),
 				}
@@ -122,10 +123,7 @@ function Ceiling.Gate(place: Any, at: Vector3)
 	place.Data.gate, place.Data.broken = at, false
 	place.Data.turn = (angle + step / 2) % step - step / 2
 	for _, tile in place.Data.tiles do
-		tile.life:Move(spot(place, tile))
-		if tile.thing:IsA("Model") then
-			tile.thing.WorldPivot = spot(place, tile)
-		end
+		Far.Carry(place, tile.thing, spot(place, tile))
 	end
 end
 
@@ -185,7 +183,7 @@ function Ceiling.Step(place: Any, beat: number)
 				local body = out
 					* CFrame.new(0, 1.4 * math.abs(math.sin(tread * math.pi)), 0)
 					* CFrame.Angles(0, 0, 0.07 * (left - right))
-				tile.cast.body:PivotTo(body)
+				Far.Move(tile.cast.body, body)
 				tile.cast.face:PivotTo(body)
 				tile.cast.arm:PivotTo(
 					body

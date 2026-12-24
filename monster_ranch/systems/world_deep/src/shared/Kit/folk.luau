@@ -8,6 +8,8 @@
 		whale            for the horizon: a whale that sleeps standing upright, as whales do, with a nightcap; 96 high from y = 0
 		puffer           a pufferfish that has just been frightened. Radius 3
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Glow = require(script.Parent.Parent.Glow)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -462,6 +464,7 @@ local function puffer(make)
 				{ { 0.3, -0.2 }, { 0, 1 } },
 				{ sides = 5, colour = 0xFFF0C0, open = true }
 			)
+				:Outward()
 			spine:Turn(math.deg(math.acos(y)), 0, 0):Turn(0, math.deg(math.atan2(x, z)), 0)
 			more:Add(spine, x * 2.45, y * 2.3, z * 2.35)
 		end
@@ -484,7 +487,7 @@ local function puffer(make)
 	return Glow.with(make, out, more)
 end
 
-return {
+return Far.Recipes({
 	["deep/shoal_shark"] = { landmark = true, make = shark },
 	["deep/shoal_smile"] = { landmark = true, make = smile },
 	["deep/shoal_arrow"] = { landmark = true, make = arrow },
@@ -494,4 +497,9 @@ return {
 	["deep/submarine"] = { landmark = true, make = submarine },
 	["deep/whale"] = { landmark = true, make = whale },
 	["deep/puffer"] = puffer,
-}
+}, { "deep/jelly", "deep/seahorse", "deep/submarine" }, {
+	["deep/whale"] = 0.004,
+	["deep/seahorse"] = 0.003,
+	["deep/submarine"] = 0.003,
+	["deep/shoal_shark"] = 0.004,
+})

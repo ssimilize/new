@@ -4,6 +4,8 @@
 	the shoulder, reaches up; the other one holds the microphone). Its hair is in hair.luau. Own design: cream fur, white gloves,
 	pleats, a mark of its own on the chest: a paw whose toes are a sound meter. Here also: the microphone of the nine.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Lux = require(script.Parent.Parent.Lux)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -138,7 +140,7 @@ local function gown(Shape: any): any
 	return lower
 end
 
-return {
+return Far.Recipes({
 	["neon/idol_body"] = {
 		landmark = true,
 		make = function(make)
@@ -269,13 +271,12 @@ return {
 				face:Add(Lux.eye(Shape, 10.6, { iris = 0x7A3DFF, points = 28 }), side * 10, 18.5, 0)
 				-- A lash on the outer corner, a brow.
 				face:Add(
-					Lux.line(
-						Shape,
-						{ { side * -5, 4.4 }, { side * -1.6, 7.3 }, { side * 3.2, 6.5 }, { side * 7.6, 3 } },
-						1.5,
-						nil,
-						true
-					),
+					Lux.line(Shape, {
+						{ side * -5, 4.4 },
+						{ side * -1.6, 7.3 },
+						{ side * 3.2, 6.5 },
+						{ side * 7.6, 3 },
+					}, 1.5, nil, true),
 					side * 10,
 					18.5,
 					0.2
@@ -344,7 +345,12 @@ return {
 			local hand = Shape.ball(Vector3.new(13.4, 12.4, 8.6), 3):Paint(GLOVE)
 			-- Three round fingers and a thumb, a soft pad on each.
 			for _, finger in
-				{ { -4.3, 4, -7.4, 10.6 }, { 0, 5, 0, 13.4 }, { 4.3, 4, 7.4, 10.6 }, { -5, -1, -10.6, 3 } }
+				{
+					{ -4.3, 4, -7.4, 10.6 },
+					{ 0, 5, 0, 13.4 },
+					{ 4.3, 4, 7.4, 10.6 },
+					{ -5, -1, -10.6, 3 },
+				}
 			do
 				hand:Add(
 					Shape.tube(
@@ -475,4 +481,9 @@ return {
 			return Lux.with(make, stand, light)
 		end,
 	},
-}
+}, {}, {
+	["neon/idol_body"] = 0.003,
+	["neon/idol_head"] = 0.003,
+	["neon/idol_arm_left"] = 0.003,
+	["neon/idol_arm"] = 0.003,
+})

@@ -14,11 +14,12 @@
 type Any = any
 
 local C, A = CFrame.new, CFrame.Angles
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 local TAU = 2 * math.pi
 local LOOKS = { "mean", "joy", "shut" }
 
 local Boss = {}
+Boss.BIG = 2.2 -- how large the one who lives here is
 
 function Boss.Grid(x: number, n: number): number
 	return math.floor(x * n + 0.5) / n

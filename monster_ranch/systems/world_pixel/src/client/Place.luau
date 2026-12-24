@@ -10,7 +10,7 @@ local Moments = require(script.Parent.Moments)
 
 type Any = any
 
-local BIG, CASTLE = 1.6, 1.35 -- the boss, his castle
+local BIG, CASTLE = Boss.BIG, 1.35 -- the boss, his castle
 local HIGH = 58 -- where the castle's ground is
 local C = CFrame.new
 
@@ -65,7 +65,7 @@ local function near(place: Any)
 			at = at,
 			phase = index,
 			up = place:Put("pixel/bat", at, options),
-			down = place:Put("pixel/bat_down", at * C(0, -6000, 0), options),
+			down = place:Put("pixel/bat_down", C(0, 0, 40000), options),
 		}
 	end
 end
@@ -106,8 +106,8 @@ local Pack = {
 			local up = (frame + bat.phase) % 2 == 0
 			if bat.shown ~= up then
 				bat.shown = up
-				bat.up:PivotTo(if up then bat.at else C(0, -6000, 0))
-				bat.down:PivotTo(if up then C(0, -6000, 0) else bat.at * C(0, 3, 0))
+				bat.up:PivotTo(if up then bat.at else C(0, 0, 40000))
+				bat.down:PivotTo(if up then C(0, 0, 40000) else bat.at * C(0, 3, 0))
 			end
 		end
 	end,

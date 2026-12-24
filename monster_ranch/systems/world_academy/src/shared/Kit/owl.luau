@@ -9,6 +9,8 @@
 		bubble                   what one blows when one sleeps, 10 across
 		teapot                   what he becomes when pupils practise: 46 wide, on y = 0, with his eyes, his hat for a lid
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Skin = require(script.Parent.Parent.Skin)
 local Spell = require(script.Parent.Parent.Spell)
 
@@ -359,7 +361,7 @@ local function teapot(make)
 	return Spell.with(make, out, more)
 end
 
-return {
+return Far.Recipes({
 	["academy/owl"] = { landmark = true, make = owl },
 	["academy/owl_head"] = { landmark = true, make = head },
 	["academy/owl_sleep"] = face(false),
@@ -369,4 +371,4 @@ return {
 	["academy/owl_glasses"] = glasses,
 	["academy/bubble"] = bubble,
 	["academy/teapot"] = { landmark = true, make = teapot },
-}
+}, {}, { ["academy/owl"] = 0.002, ["academy/owl_head"] = 0.002, ["academy/teapot"] = 0.004 })

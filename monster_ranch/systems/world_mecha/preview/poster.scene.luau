@@ -5,6 +5,8 @@ return function(s)
 	local Mecha = s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.WorldMecha
 	local Kit = s.Core.World.Kit
 	s.Core.Stage.World("mecha", 0)
+	-- The sun stands behind the left shoulder of the lens: nobody on a poster has his face in the shade.
+	s.Core.Stage.Light:Push("poster", { clock = 14.8, latitude = 33 }, 0)
 	Kit:Ready(Kit:Names("mecha"), 60)
 	s:Step(1)
 	s:PaintedSky()
@@ -50,7 +52,7 @@ return function(s)
 		jets = 1,
 		chest = turn(-6, 10, 0),
 		head = turn(-4, 6, 6),
-		left = { lift = 1.42, out = -0.12, bend = 0.12 },
+		left = { lift = 1.3, out = 0.16, bend = 0.12 },
 		right = { lift = -0.35, out = 0.75, bend = 1.2 },
 		legs = { { lift = 0.5, bend = 0.9 }, { lift = -0.1, bend = 0.5 } },
 		wings = 0.5,
@@ -87,8 +89,10 @@ return function(s)
 	}
 	look.face = { eye = 0x1C86C8, eye2 = 0xBFF4FF, brow = 0x22307A, lash = 0x1C2145, glow = 0xFFE27A }
 	local hero = Hero.New({ look = look, now = true, own = true, stage = s.Core.Stage })
-	hero:Place(at(-4.6, -3.4, -10.9) * CFrame.Angles(0, 0, -0.42) * CFrame.Angles(0, math.pi - 0.25, 0))
+	hero:Place(at(-4.6, -3.4, -10.9) * CFrame.Angles(0, 0, -0.42) * CFrame.Angles(0, math.pi + 0.32, 0))
 	hero:Pose("hop")
+	hero:Face("open") -- she has eyes for him alone
+	hero:LookAt(upright(37, 30, -190).Position)
 	hero:Wind(eye:VectorToWorldSpace(Vector3.new(4, 10, -7)))
 	s:Camera(eye, 62)
 	for _ = 1, 40 do

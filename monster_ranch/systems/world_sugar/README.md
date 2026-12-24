@@ -50,4 +50,4 @@ Custard yellow, caramel, chocolate, strawberry rose, cream; mint is the air. The
 
 ## Measured
 
-TRIANGLES of 60,000 triangles. FLASHES
+59,567 of 60,000 triangles. Spec `flash` passes: at most three flashes a second up and home, none with reduced motion.

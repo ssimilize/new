@@ -1,4 +1,6 @@
 -- The castle itself, what stands around it, the gates of the floor, and the moon. Towers stand on 0.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Stone = require(script.Parent.Parent.Stone)
 
 local TAU = 2 * math.pi
@@ -586,7 +588,7 @@ local function hole(make)
 		{ 44, 0, true },
 		{ 34, -0.6, true },
 		{ 34, -5.4, true },
-	}, { sides = 28, open = true, colour = Stone.WALL })
+	}, { sides = 28, open = true, colour = Stone.WALL }):Outward()
 	for i = 0, 15 do
 		local a = i / 16 * TAU + 0.1 * (i % 3)
 		local shard = Shape.slab(
@@ -682,7 +684,7 @@ local function face(awake: boolean)
 	end
 end
 
-return {
+return Far.Recipes({
 	["castle/storey_gate"] = { landmark = true, make = storey("gate") },
 	["castle/storey_hall"] = { landmark = true, make = storey("hall") },
 	["castle/hoard"] = { landmark = true, make = hoard },
@@ -699,4 +701,19 @@ return {
 	["castle/moon"] = moon,
 	["castle/moon_asleep"] = face(false),
 	["castle/moon_awake"] = face(true),
-}
+}, {
+	{ "castle/isle", 0.02 },
+	"castle/fir",
+	{ "castle/puff", 0.014 },
+	"castle/gate_lion",
+	"castle/gate_crest",
+}, {
+	["castle/castle"] = 0.012,
+	["castle/bridge"] = 0.016,
+	["castle/storey_gate"] = 0.01,
+	["castle/storey_hall"] = 0.01,
+	["castle/gate_lion"] = 0.005,
+	["castle/post"] = 0.003,
+	["castle/wall"] = 0.004,
+	["castle/isle"] = 0.004,
+})

@@ -133,7 +133,8 @@ return function(t)
 			Stack:Show(PLACE - 0.9, 0)
 			run(c, 300)
 			for _, trip in Stack._rows[PLACE].place.Data.trips do
-				expect(trip.bunch.Parent ~= nil and trip.rider.body.Parent ~= nil).toBe(true)
+				expect(not trip.bunch.lost and trip.bunch.instance.Parent ~= nil).toBe(true)
+				expect(trip.rider.body.Parent ~= nil).toBe(true)
 			end
 			expect(table.concat(c:Problems(), "; ")).toBe("")
 		end)

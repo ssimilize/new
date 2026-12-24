@@ -5,6 +5,8 @@
 		leaf       a page across the way, 130 x 100, with the hole; plug_* fill it. All face +z
 		hand       the artist's hand with a rubber: origin where it rubs     hand_thumb  the same hand, content
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ink = require(script.Parent.Parent.Ink)
 
 type Any = any
@@ -100,7 +102,7 @@ local function sleeve(Shape: Any): Any
 	return out
 end
 
-return {
+return Far.Recipes({
 	["comic/pane_star"] = pane(197, 327, 14.3, Ink.CYAN, 0x7ADBFF, function(Shape)
 		return Ink.comet(Shape, 46, Ink.YELLOW, Ink.PAPER)
 	end),
@@ -300,4 +302,4 @@ return {
 			return Ink.make(make, shape, { line = 0.8, level = -0.4 }) -- one looks at it from its dark side
 		end,
 	},
-}
+}, {}, { ["comic/hand"] = 0.004, ["comic/hand_thumb"] = 0.004 })

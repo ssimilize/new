@@ -4,6 +4,8 @@
 	far away the towers of the school with lit windows.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ceiling = require(script.Parent.Ceiling)
 local Moments = require(script.Parent.Moments)
 local Owl = require(script.Parent.Owl)
@@ -27,28 +29,38 @@ local function near(place: Any)
 		local kind = NEAR[index % #NEAR + 1]
 		local size = kind.size * rng:Float(0.9, 1.15)
 		local at = place:At(0.05 + (index - 0.5) / count * 0.86, index * 0.382 + 0.1, rng:Float(128, 164))
-		place:Put("academy/" .. kind.name, at * C(0, kind.low * size, 0) * CFrame.Angles(0, index * 1.1, 0), {
-			scale = size,
-			shadow = false,
-			live = { bob = 3, sway = 3, period = 7, phase = index * 0.3, far = 900 },
-		})
+		Far.Put(
+			place,
+			"academy/" .. kind.name,
+			at * C(0, kind.low * size, 0) * CFrame.Angles(0, index * 1.1, 0),
+			{
+				scale = size,
+				shadow = false,
+				live = { bob = 3, sway = 3, period = 7, phase = index * 0.3, far = 900 },
+			}
+		)
 	end
 	-- Candles in the air, everywhere.
 	for index = 1, place:Few(18) do
 		local at = place:At(0.03 + index * 0.051, index * 0.382 + 0.27, rng:Float(110, 172))
-		local thing, life = place:Put("academy/candle", at, {
+		local thing, life = Far.Put(place, "academy/candle", at, {
 			scale = rng:Float(1.1, 1.6),
 			shadow = false,
 			live = { bob = 4, period = 5, phase = index * 0.23, far = 700 },
 		})
-		place:Watch(thing, { life = life, near = 420, turn = 4 })
+		place:Watch(thing.instance, { life = life, near = 420, turn = 4 })
 	end
 	for index = 1, place:Few(8) do
-		place:Put("academy/cloud", place:At(0.06 + index * 0.11, index * 0.382 + 0.45, rng:Float(130, 172)), {
-			scale = rng:Float(0.8, 1.2),
-			shadow = false,
-			live = { bob = 2, period = 7, phase = index * 0.2, far = 900 },
-		})
+		Far.Put(
+			place,
+			"academy/cloud",
+			place:At(0.06 + index * 0.11, index * 0.382 + 0.45, rng:Float(130, 172)),
+			{
+				scale = rng:Float(0.8, 1.2),
+				shadow = false,
+				live = { bob = 2, period = 7, phase = index * 0.2, far = 900 },
+			}
+		)
 	end
 end
 
@@ -60,7 +72,8 @@ local function far(place: Any)
 		local kind = FAR[index % #FAR + 1]
 		local size = (if kind == "school" then 1.05 elseif kind == "cloud" then 2.8 else 2.2)
 			* rng:Float(0.9, 1.15)
-		place:Put(
+		Far.Put(
+			place,
 			"academy/" .. kind,
 			place:At(0.02 + (index - 0.5) / count * 0.86, index * 0.382 + 0.3, 376 + rng:Float(0, 44)),
 			{ scale = size, shadow = false }
@@ -81,7 +94,8 @@ local Pack = {
 		near(place)
 		far(place)
 	end,
-	Step = function(place: Any, beat: number)
+	Step = function(place: Any, beat: number, dt: number)
+		Far.Step(place, dt)
 		Owl.Step(place, beat)
 	end,
 

@@ -1,4 +1,6 @@
 -- The temple itself: storeys, throne, islands of cloud, what stands far away, and the floor. Towers stand on 0.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Marble = require(script.Parent.Parent.Marble)
 
 local TAU = 2 * math.pi
@@ -41,7 +43,9 @@ local function storey(kind: string)
 			{ 0, 8 },
 		}, { sides = 24, colour = Marble.WHITE })
 		-- The wall behind the columns, deep blue as evening, so that the marble stands out.
-		out:Add(Shape.lathe({ { 19, 8 }, { 19, 44 } }, { sides = 18, open = true, colour = 0x3B6FE0 }))
+		out:Add(
+			Shape.lathe({ { 19, 8 }, { 19, 44 } }, { sides = 18, open = true, colour = 0x3B6FE0 }):Outward()
+		)
 		out:Add(Shape.lathe({
 			{ 0, 43 },
 			{ 31, 43, true },
@@ -355,7 +359,7 @@ local function paw(make)
 		Shape.lathe(
 			{ { 13.6, 20 }, { 15.2, 21 }, { 15.2, 27 }, { 13.4, 28 } },
 			{ sides = 18, open = true, colour = Marble.GOLD }
-		)
+		):Outward()
 	)
 	Marble.stone(out)
 	local more = Shape.new()
@@ -403,7 +407,7 @@ local function pillar(make)
 			Shape.lathe(
 				{ { 5.6, y }, { 6.9, y + 0.8 }, { 5.6, y + 1.6 } },
 				{ sides = 14, open = true, colour = Marble.GOLD }
-			)
+			):Outward()
 		)
 	end
 	return Marble.with(make, Marble.stone(out))
@@ -607,7 +611,7 @@ local function hole(make)
 		{ 44, 0, true },
 		{ 36, -0.6, true },
 		{ 36, -5.4, true },
-	}, { sides = 30, open = true, colour = Marble.WHITE })
+	}, { sides = 30, open = true, colour = Marble.WHITE }):Outward()
 	for i = 0, 14 do
 		local a = i / 15 * TAU + 0.1 * (i % 3)
 		local shard = Shape.slab(
@@ -677,7 +681,7 @@ local function wind(make)
 	return Marble.with(make, out, more)
 end
 
-return {
+return Far.Recipes({
 	["temple/storey_look"] = { landmark = true, make = storey("look") },
 	["temple/storey_game"] = { landmark = true, make = storey("game") },
 	["temple/throne"] = { landmark = true, make = throne },
@@ -695,4 +699,20 @@ return {
 	["temple/medal_open"] = { landmark = true, make = hole },
 	["temple/puff"] = puff,
 	["temple/wind"] = { landmark = true, make = wind },
-}
+}, {
+	{ "temple/isle", 0.02 },
+	"temple/laurel",
+	"temple/puff",
+	"temple/medal_sun",
+	"temple/medal_bolt",
+	"temple/wind",
+	{ "temple/long", 0.02 },
+}, {
+	["temple/ruin"] = 0.004,
+	["temple/paw"] = 0.008,
+	["temple/storey_look"] = 0.008,
+	["temple/storey_game"] = 0.008,
+	["temple/throne"] = 0.003,
+	["temple/medal_sun"] = 0.003,
+	["temple/long"] = 0.004,
+})

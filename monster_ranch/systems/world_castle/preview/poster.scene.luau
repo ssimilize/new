@@ -5,6 +5,8 @@ return function(s)
 	local Castle = s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.WorldCastle
 	local Kit = s.Core.World.Kit
 	s.Core.Stage.World("castle", 0)
+	-- The sun stands behind the left shoulder of the lens: nobody on a poster has his face in the shade.
+	s.Core.Stage.Light:Push("poster", { clock = 14.8, latitude = 10 }, 0)
 	Kit:Ready(Kit:Names("castle"), 60)
 	s:Step(1)
 	s:PaintedSky()
@@ -55,7 +57,7 @@ return function(s)
 	Dragon.Pose(
 		dragon,
 		upright(62, -44, -252) * turn(-68, 0, 0),
-		CFrame.lookAt(face, face * 2 - (eye * CFrame.new(4, -8, 0)).Position),
+		CFrame.lookAt(face, face * 2 - (eye * CFrame.new(96, 6, -60)).Position),
 		0.55,
 		{ open = 1, angry = 1, flap = 0.6 }
 	)
@@ -66,9 +68,20 @@ return function(s)
 	put("puff", -14, -112, -190, 2)
 
 	-- A knight on the wall, with what he came for.
-	put("knight_cat", 89, -69, -216, 3, turn(4, -22, 0))
-	put("lance", 100, -50, -207, 2.7, turn(6, 0, 10))
-	put("mallow", 92.6, -9, -202, 3.6, turn(0, -14, 8))
+	put("knight_cat", 80, -69, -216, 3.4, turn(4, -22, 0))
+	put("lance", 93, -47, -205, 2.9, turn(6, 0, 4))
+	put("mallow_done", 90, 5, -194, 8, turn(0, -20, 4))
+	-- One breath, and it is done: the joke of this world in one look.
+	local mouth = (eye * CFrame.new(50, 25, -182)).Position
+	local goal = (eye * CFrame.new(94, 9, -214)).Position
+	Kit:Put(
+		"castle/jet",
+		CFrame.lookAt(mouth, mouth * 2 - goal) * CFrame.Angles(0, 0, 0.6),
+		{ scale = 0.95, shadow = false }
+	)
+	for _, q in { { 74, 26, 30 }, { 108, 26, -24 }, { 114, 6, -60 } } do
+		put("flame", q[1], q[2], -216, 3, turn(0, 0, q[3])) -- behind it: nothing before its laughing face
+	end
 
 	-- A baby dragon, right behind the hero through the first ring.
 	local Drakes = out:require(Castle.Drakes)

@@ -3,6 +3,8 @@
 	as large. Head, jaw, links and body look to +z. The right wing lies along +x, its hand turns about the wrist; the left one is
 	the right one turned over.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Skin = require(script.Parent.Parent.Skin)
 local Stone = require(script.Parent.Parent.Stone)
 
@@ -463,7 +465,7 @@ local function wing_hand(make)
 	return Stone.with(make, out)
 end
 
-return {
+return Far.Recipes({
 	["castle/dragon_head"] = { landmark = true, make = head },
 	["castle/dragon_jaw"] = jaw,
 	["castle/dragon_brow"] = brow,
@@ -473,4 +475,10 @@ return {
 	["castle/dragon_leg"] = leg,
 	["castle/dragon_arm"] = wing_arm,
 	["castle/dragon_hand"] = wing_hand,
-}
+}, {}, {
+	["castle/dragon_body"] = 0.003,
+	["castle/dragon_hand"] = 0.004,
+	["castle/dragon_head"] = 0.003,
+	["castle/dragon_jaw"] = 0.004,
+	["castle/dragon_leg"] = 0.006,
+})

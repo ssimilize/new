@@ -2,6 +2,8 @@
 	Who lives in the Sugar Kingdom besides the king: the guard, biscuits in uniform (22 high, on y = 0, front +z), their captain, who is
 	half as high and twice as loud, cupcakes who look down through the floor, and the one cake that has no cherry.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Skin = require(script.Parent.Parent.Skin)
 local Sweet = require(script.Parent.Parent.Sweet)
 
@@ -409,11 +411,11 @@ local function face(kind: string)
 	end
 end
 
-return {
+return Far.Recipes({
 	["sugar/guard"] = { landmark = true, make = guard },
 	["sugar/captain"] = captain,
 	["sugar/cupcake"] = cupcake,
 	["sugar/cake"] = { landmark = true, make = cake },
 	["sugar/cake_sad"] = face("sad"),
 	["sugar/cake_happy"] = face("happy"),
-}
+}, { "sugar/cupcake" }, { ["sugar/cake"] = 0.003, ["sugar/captain"] = 0.003, ["sugar/guard"] = 0.003 })

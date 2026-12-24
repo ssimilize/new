@@ -279,7 +279,7 @@ local function chest(make)
 		Metal.lit(
 			Shape.lathe(
 				{ { 8.4, 0 }, { 8.6, 4.6, true }, { 7.2, 4.6, true }, { 6.8, 1.6, true }, { 0, 1 } },
-				{ sides = 24, colour = 0x1A2458, open = true }
+				{ sides = 24, colour = 0x1A2458 }
 			):Turn(90, 0, 0),
 			{ deep = 0.3 }
 		),

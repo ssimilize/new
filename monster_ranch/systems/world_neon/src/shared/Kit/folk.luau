@@ -1,4 +1,6 @@
 -- Who came to see it: fans with light sticks. They stand on 0 and face +z.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Lux = require(script.Parent.Parent.Lux)
 
 -- 7 studs tall: one round body, arms up, a light stick in one paw. ears = what grows on its head.
@@ -128,7 +130,7 @@ local function stick(colour: number): any
 	}
 end
 
-return {
+return Far.Recipes({
 	["neon/stand"] = {
 		landmark = true,
 		make = function(make)
@@ -246,4 +248,10 @@ return {
 	["neon/voice"] = fan(0xFFF6FA, 0xFFFFFF, nil, "cat", { iris = 0x7A3DFF }),
 	["neon/fan_bear"] = fan(0x54C8FF, 0xD2F4FF, Lux.PINK, "bear", { eyes = "happy" }),
 	["neon/fan_bunny"] = fan(0xB08CFF, 0xEBDFFF, Lux.GOLD, "bunny", { eyes = "wink", iris = Lux.PINK }),
-}
+}, {
+	{ "neon/fan_cat", 0.02 },
+	{ "neon/fan_bear", 0.02 },
+	{ "neon/fan_bunny", 0.02 },
+	"neon/stand",
+	"neon/stand_sticks",
+}, { ["neon/stand"] = 0.004 })

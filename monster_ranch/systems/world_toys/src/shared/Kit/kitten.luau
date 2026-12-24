@@ -3,6 +3,8 @@
 	chain of links that can grow as long as it has to, a head, two front legs, a tail. Head: 42 wide, origin in its middle, front +z.
 	Her looks are laid over the head in its own frame: slit (awake), big (she has seen something), shut (asleep), meow (mouth).
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Skin = require(script.Parent.Parent.Skin)
 local Wood = require(script.Parent.Parent.Wood)
 
@@ -203,11 +205,10 @@ local function meow(make)
 	local Shape = make.Shape
 	local body = skull(Shape, 9)
 	local out = Shape.new()
-	local mouth = Wood.disc(Shape, 9, 9.4, 0x8A1F45, 26)
-	mouth:Add(Wood.bowl(Shape, 6.6, 3.6, 0xFF8294, 16), 0, -0.9, 0.2)
-	for side = -1, 1, 2 do
-		mouth:Add(Wood.flat(Shape, { { -0.7, 0 }, { 0.7, 0 }, { 0, -1.7 } }, 0xFFFFFF), side * 2.6, 3.4, 0.3)
-	end
+	-- A smile that is all tongue: with teeth it was a hiss.
+	local mouth = Wood.bowl(Shape, 10.4, 7.4, 0x8A1F45, 26)
+	mouth:Add(Wood.bowl(Shape, 5.8, 4.4, 0xFF8294, 16):Turn(0, 0, 180), 0, -6, 0.2)
+	mouth:Move(0, 3.6, 0)
 	Wood.on(body, mouth, 0, -9.8, out, 1.6)
 	return Wood.with(make, out:Plain("ball"))
 end
@@ -391,7 +392,7 @@ local function tail(make)
 	return Wood.with(make, Wood.lit(out, { deep = 0.55 }))
 end
 
-return {
+return Far.Recipes({
 	["toys/kitten_head"] = { landmark = true, make = head },
 	["toys/kitten_slit"] = slit,
 	["toys/kitten_big"] = big,
@@ -403,4 +404,4 @@ return {
 	["toys/kitten_leg"] = leg,
 	["toys/kitten_paw"] = { landmark = true, make = paw },
 	["toys/kitten_tail"] = tail,
-}
+}, {}, { ["toys/kitten_base"] = 0.003, ["toys/kitten_tail"] = 0.004 })

@@ -3,6 +3,8 @@
 	boxes, a radar that listens, a tank asleep, a satellite, and far away the mother ship, which is a hen on her nest.
 	Everything stands on y = 0 with its front to +z, but door, gate, lamps and satellite: they hang about their middle.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Metal = require(script.Parent.Parent.Metal)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -86,7 +88,8 @@ local function arc(Shape: Any, inner: number, outer: number, y: number, sides: n
 	}, {
 		sides = sides,
 		colour = colour,
-	})
+		open = true, -- closed, it has a lid in the middle and one flies through a wall
+	}):Outward()
 end
 
 local function frame(Shape: Any): Any
@@ -637,16 +640,20 @@ local function hen(make)
 	return Metal.with(make, out, more)
 end
 
-return {
-	["mecha/door"] = { landmark = true, make = door },
-	["mecha/door_open"] = door_open,
-	["mecha/tower"] = { landmark = true, make = tower },
-	["mecha/gate"] = { landmark = true, make = gate },
-	["mecha/lamps_red"] = lamps(0xFF5A3A, 0xFFE0C0),
-	["mecha/lamps_green"] = lamps(0x3CE88A, 0xE8FFE0),
-	["mecha/platform"] = { landmark = true, make = platform },
-	["mecha/radar"] = { landmark = true, make = radar },
-	["mecha/tank"] = { landmark = true, make = tank },
-	["mecha/satellite"] = satellite,
-	["mecha/hen"] = { landmark = true, make = hen },
-}
+return Far.Recipes(
+	{
+		["mecha/door"] = { landmark = true, make = door },
+		["mecha/door_open"] = door_open,
+		["mecha/tower"] = { landmark = true, make = tower },
+		["mecha/gate"] = { landmark = true, make = gate },
+		["mecha/lamps_red"] = lamps(0xFF5A3A, 0xFFE0C0),
+		["mecha/lamps_green"] = lamps(0x3CE88A, 0xE8FFE0),
+		["mecha/platform"] = { landmark = true, make = platform },
+		["mecha/radar"] = { landmark = true, make = radar },
+		["mecha/tank"] = { landmark = true, make = tank },
+		["mecha/satellite"] = satellite,
+		["mecha/hen"] = { landmark = true, make = hen },
+	},
+	{ "mecha/door", "mecha/platform", "mecha/radar", "mecha/tank", "mecha/satellite" },
+	{ ["mecha/hen"] = 0.005, ["mecha/tower"] = 0.003 }
+)

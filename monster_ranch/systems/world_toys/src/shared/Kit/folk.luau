@@ -1,5 +1,7 @@
 -- The toys that live here: a teddy, a tin robot, a rubber duck, a mouse who flies a paper plane. All stand on 0 and face +z. An arm
 -- that has something to do is a thing of its own, its shoulder at 0, along +y.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Skin = require(script.Parent.Parent.Skin)
 local Wood = require(script.Parent.Parent.Wood)
 
@@ -321,11 +323,89 @@ local function plane(make)
 	return Wood.with(make, out:Calm(0.6), more:Add(head))
 end
 
-return {
+-- A glider of exercise paper for somebody large: ruled lines, folds that catch the light, wing tips turned up. White: whoever puts it
+-- there gives it a colour. Nose +z, 16 long, 13 wide.
+local function glider(make)
+	local Shape = make.Shape
+	local out = Shape.new()
+	local function leaf(side: number, list: { any }, top: number, under: number)
+		local corners = {}
+		for i, p in list do
+			corners[i] = out:Vertex(side * p[1], p[2], p[3])
+		end
+		for i = 2, #corners - 1 do
+			local a, b, c = corners[1], corners[i], corners[i + 1]
+			if side > 0 then
+				b, c = c, b
+			end
+			out:Triangle(a, b, c, top, 0.99, 0)
+			out:Triangle(a, c, b, under, 0.99, 0)
+		end
+	end
+	for side = -1, 1, 2 do
+		local far = side < 0 -- the wing that turns from the lamp is a shade deeper
+		leaf(
+			side,
+			{ { 0, 0.4, 9 }, { 0.35, 0.5, -7 }, { 5.9, 1.5, -7 }, { 5.2, 1.3, -4 } },
+			if far then 0xEEE8E4 else 0xFFFFFF,
+			0xC9C2D6
+		)
+		leaf(
+			side,
+			{ { 5.2, 1.3, -4 }, { 5.9, 1.5, -7 }, { 6.6, 3.9, -7.6 } },
+			if far then 0xD2CCD6 else 0xE4DEE6,
+			0xF4EEEE
+		)
+		-- The double fold along the spine, and a red margin.
+		leaf(
+			side,
+			{ { 0, 0.62, 8.4 }, { 0.3, 0.9, -7 }, { 2.3, 1.2, -7 } },
+			if far then 0xDCD5DC else 0xF2ECEE,
+			0xC9C2D6
+		)
+		leaf(side, { { 0.2, 0.72, 6.4 }, { 2.3, 1.26, -7 }, { 2.65, 1.3, -7 } }, 0xF0505A, 0xF0505A)
+		for i = 0, 3 do
+			local z = 0.6 - i * 2
+			local wide = 0.33 * (9 - z)
+			leaf(side, {
+				{ 0.21 * (9 - z), 1.1 + i * 0.1, z },
+				{ wide, 1.22 + i * 0.1, z },
+				{ wide, 1.22 + i * 0.1, z - 0.34 },
+				{ 0.21 * (9 - z), 1.1 + i * 0.1, z - 0.34 },
+			}, 0x7FA8E8, 0x7FA8E8)
+		end
+		leaf(side, { { 0, 0.4, 9 }, { 0.35, 0.5, -7 }, { 0, -3.2, -7 } }, 0xDAD3DE, 0xB9B1CC)
+	end
+	-- What it is without its real form: a flat board.
+	out:Add(Shape.box(Vector3.new(6, 0.3, 10)):Paint(0xF4EEEE), 0, 0.1, -2)
+	return Wood.with(make, out:Calm(0.75))
+end
+
+-- What a cat says while she sleeps.
+local function zed(make)
+	local Shape = make.Shape
+	local out = Shape.slab({
+		{ -4, 5 },
+		{ 4, 5 },
+		{ 4, 2.6 },
+		{ -0.6, -2.6 },
+		{ 4, -2.6 },
+		{ 4, -5 },
+		{ -4, -5 },
+		{ -4, -2.6 },
+		{ 0.6, 2.6 },
+		{ -4, 2.6 },
+	}, 1.6, { colour = 0xFFF6DC })
+	return Wood.with(make, Wood.lit(out, { deep = 0.35 }))
+end
+
+return Far.Recipes({
+	["toys/glider"] = glider,
+	["toys/zed"] = zed,
 	["toys/teddy"] = { landmark = true, make = teddy },
 	["toys/teddy_arm"] = teddy_arm,
 	["toys/robot"] = { landmark = true, make = robot },
 	["toys/robot_arm"] = robot_arm,
 	["toys/duck"] = duck,
 	["toys/plane"] = plane,
-}
+}, { "toys/duck" })

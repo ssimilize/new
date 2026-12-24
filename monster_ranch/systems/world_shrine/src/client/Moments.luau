@@ -10,6 +10,7 @@
 		paws  (dive)   blossoms as large as sails; whoever comes near sees that they are paws of kittens
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
 local Ribbon = require(game:GetService("ReplicatedStorage").Systems.WorldShrine.Ribbon)
 
 type Any = any
@@ -261,8 +262,12 @@ local fox = {
 			data.moon[index] = place:Put(name, at.cframe, { scale = MOON, shadow = false })
 		end
 		for index, piece in Ribbon.PIECES do
-			data.pieces[index] =
-				place:Put(piece.name, at.cframe, { scale = piece.scale * SIZE, shadow = false })
+			data.pieces[index] = Far.Put(
+				place,
+				piece.name,
+				at.cframe,
+				{ scale = piece.scale * SIZE, shadow = false, dim = 300 }
+			)
 			if piece.kind == "head" then
 				data.head = index
 				data.lids =
@@ -311,8 +316,8 @@ local fox = {
 					* CFrame.Angles(0.05 * math.sin(since * 3), 0, 0.09 * math.sin(since * 2.2))
 			end,
 		})
-		for index, thing in data.pieces do
-			thing:PivotTo(places[index])
+		for index, one in data.pieces do
+			Far.Move(one, places[index])
 		end
 		-- The moon behind her: its halves slide apart before somebody is there.
 		local rise = math.min(since, OPENS)

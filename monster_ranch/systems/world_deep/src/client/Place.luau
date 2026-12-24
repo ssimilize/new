@@ -4,6 +4,8 @@
 	far away whales that sleep standing upright, in nightcaps.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Angler = require(script.Parent.Angler)
 local Ceiling = require(script.Parent.Ceiling)
 local Moments = require(script.Parent.Moments)
@@ -29,25 +31,25 @@ local function near(place: Any)
 		local kind = NEAR[index % #NEAR + 1]
 		local size = kind.size * rng:Float(0.9, 1.15)
 		local at = place:At(0.05 + (index - 0.5) / count * 0.86, index * 0.382 + 0.1, rng:Float(130, 164))
-		local thing, life = place:Put("deep/" .. kind.name, at * C(0, kind.low * size, 0), {
+		local thing, life = Far.Put(place, "deep/" .. kind.name, at * C(0, kind.low * size, 0), {
 			scale = size,
 			shadow = false,
 			live = { bob = 3, sway = 3, period = 7, phase = index * 0.3, far = 900 },
 		})
 		if kind.name == "clam" then
-			place:Watch(thing, { life = life, near = 420, turn = 4 })
+			place:Watch(thing.instance, { life = life, near = 420, turn = 4 })
 		end
 	end
 	-- Small lights everywhere: jellyfish, seahorses with lanterns.
 	for index = 1, place:Few(18) do
 		local at = place:At(0.03 + index * 0.051, index * 0.382 + 0.27, rng:Float(110, 172))
 		local horse = index % 3 == 0
-		local thing, life = place:Put(if horse then "deep/seahorse" else "deep/jelly", at, {
+		local thing, life = Far.Put(place, if horse then "deep/seahorse" else "deep/jelly", at, {
 			scale = if horse then rng:Float(1.5, 1.9) else rng:Float(1, 1.7),
 			shadow = false,
 			live = { bob = 5, period = 5, phase = index * 0.23, far = 700 },
 		})
-		place:Watch(thing, { life = life, near = 420, turn = 4 })
+		place:Watch(thing.instance, { life = life, near = 420, turn = 4 })
 	end
 end
 
@@ -58,7 +60,8 @@ local function far(place: Any)
 	local count = place:Few(math.floor(place.Height / 26))
 	for index = 1, count do
 		local kind = FAR[index % #FAR + 1]
-		place:Put(
+		Far.Put(
+			place,
 			"deep/" .. kind,
 			place:At(0.02 + (index - 0.5) / count * 0.86, index * 0.382 + 0.3, 372 + rng:Float(0, 46)),
 			{ scale = SIZE[kind] * rng:Float(0.9, 1.15), shadow = false }
@@ -80,7 +83,8 @@ local Pack = {
 		near(place)
 		far(place)
 	end,
-	Step = function(place: Any, beat: number)
+	Step = function(place: Any, beat: number, dt: number)
+		Far.Step(place, dt)
 		Angler.Step(place, beat)
 	end,
 

@@ -26,6 +26,16 @@ A child sees the first second of a dream and says "that is like ...". The ad sho
 The two best finished worlds beside it, and a stranger who names the genre from the sky alone and from a 256 px picture of the first second. Eight pictures judge a dream: foot, climb, ceiling, dive, three moments, and **the poster**: hero in the middle, 50 to 80 % of the height, the world behind, readable at 256 px.
 Every dream has one thing one tells friends about, a hundred studs tall or absurdly small. No empty stretches: something with a face at least every second. Forms are round and clean, colours few and strong, no muddy shade, no facets one can count.
 
+**Weight.** One picture never shows more than 80,000 triangles of a dream, 45,000 on average over a flight (`tests/crowd.spec.luau` of each pack,
+one line: `systems/worlds/tests/DreamCrowd`). The heaviest picture is always the look down through the whole world at the start of the way home.
+So whatever stands or floats more than once goes through `packages/Far`: far away a light copy, near the real thing; whatever only ever stands far
+outside (from radius 330) or in the tower is made light in its recipe file; whatever stands a hundred times (a link of an arm) is built light by hand. A third
+copy, `_dim`, has no ink lines at all: for what is further away than 260 studs and stands there by the dozen. What flies by itself through
+the picture is moved with `Far.Move`, so that it changes its copy on the way.
+
+**Outside out.** `Shape.lathe(..., { open = true })` does not look for its outside: a profile that runs upwards faces inwards and is not drawn
+(for a day a giant sheep had no eyes and a school no walls). Every open lathe ends in `:Outward()`, except one that is seen from inside.
+
 ## 4. The dreams, in this order
 
 | Dream | What one recognises | What is ours about it | Set |

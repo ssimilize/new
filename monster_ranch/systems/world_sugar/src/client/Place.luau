@@ -4,6 +4,8 @@
 	far away the castle of waffle and cliffs of cake with rivers of chocolate.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ceiling = require(script.Parent.Ceiling)
 local King = require(script.Parent.King)
 local Moments = require(script.Parent.Moments)
@@ -26,16 +28,17 @@ local function near(place: Any)
 	for index = 1, 4 do
 		local at = place:At(0, index / 4 + 0.09, 158, -6)
 		local size = 0.95 + 0.12 * (index % 3)
-		local thing, life =
-			place:Put("sugar/hill", at, { scale = size, shadow = false, live = { far = 1500 } })
-		place.Data.hills[index] = { thing = thing, life = life, phase = index * 0.7 }
+		local thing =
+			Far.Put(place, "sugar/hill", at, { scale = size, shadow = false, live = { far = 1500 } })
+		place.Data.hills[index] = { thing = thing, phase = index * 0.7 }
 	end
 	local count = place:Few(math.floor(place.Height / 30))
 	for index = 1, count do
 		local kind = NEAR[index % #NEAR + 1]
 		local share = 0.14 + (index - 0.5) / count * 0.78
 		local size = kind.size * rng:Float(0.9, 1.2)
-		place:Put(
+		Far.Put(
+			place,
 			"sugar/" .. kind.name,
 			place:At(share, index * 0.382 + 0.1, rng:Float(128, 178 - 18 * size)) * C(0, kind.low * size, 0),
 			{
@@ -53,18 +56,18 @@ local function clouds(place: Any)
 	for index = 1, place:Few(16) do
 		local at = place:At(0.05 + index * 0.055, index * 0.382 + 0.2, rng:Float(120, 176))
 		local size = rng:Float(2.6, 4)
-		place:Put("sugar/dollop", at, {
+		Far.Put(place, "sugar/dollop", at, {
 			scale = size,
 			shadow = false,
 			live = { bob = 3, period = 5, phase = index * 0.3, far = 700 },
 		})
 		if index % 3 == 0 then
-			local thing, life = place:Put("sugar/cupcake", at * C(0, 5 * size, 0), {
+			local thing, life = Far.Put(place, "sugar/cupcake", at * C(0, 5 * size, 0), {
 				scale = 1.6,
 				shadow = false,
 				live = { bob = 3, sway = 4, period = 5, phase = index * 0.3, far = 700 },
 			})
-			place:Watch(thing, { life = life, near = 420, turn = 4 })
+			place:Watch(thing.instance, { life = life, near = 420, turn = 4 })
 		end
 	end
 end
@@ -75,7 +78,8 @@ local function far(place: Any)
 	local count = place:Few(math.floor(place.Height / 30))
 	for index = 1, count do
 		local share = 0.02 + (index - 0.5) / count * 0.84
-		place:Put(
+		Far.Put(
+			place,
 			"sugar/" .. FAR[index % #FAR + 1],
 			place:At(share, index * 0.382 + 0.3, 366 + rng:Float(0, 50)),
 			{ scale = rng:Float(1.2, 1.5), shadow = false }
@@ -98,12 +102,13 @@ local Pack = {
 		clouds(place)
 		far(place)
 	end,
-	Step = function(place: Any, beat: number)
+	Step = function(place: Any, beat: number, dt: number)
+		Far.Step(place, dt)
 		King.Step(place, beat)
 		for _, hill in place.Data.hills or {} do
-			if hill.life then
+			if hill.thing.life then
 				local wave = math.sin((beat + hill.phase) * 2 * math.pi)
-				hill.life:Stretch(Vector3.new(1 - 0.03 * wave, 1 + 0.06 * wave, 1 - 0.03 * wave))
+				hill.thing.life:Stretch(Vector3.new(1 - 0.03 * wave, 1 + 0.06 * wave, 1 - 0.03 * wave))
 			end
 		end
 	end,

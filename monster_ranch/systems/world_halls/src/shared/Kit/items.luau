@@ -1,9 +1,11 @@
 -- What a flight through the halls meets: star, swim ring, glow ring of the dive, a dust bunny in the way, nest, weather. All face +z.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Yellow = require(script.Parent.Parent.Yellow)
 
 local TAU = 2 * math.pi
 
-return {
+return Far.Recipes({
 	-- 3.4 studs across: a star of brass with a button sewn on its brow.
 	["halls/star"] = function(make)
 		local Shape = make.Shape
@@ -216,4 +218,4 @@ return {
 		end
 		return Yellow.with(make, out:Calm(0.8))
 	end,
-}
+}, { "halls/ring" })

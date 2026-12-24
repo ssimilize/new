@@ -3,6 +3,8 @@
 	mechanic with a spanner. And the eggs with fins and fire that only want to come along; when they arrive, somebody hatches.
 	All stand on y = 0 with their front to +z.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Metal = require(script.Parent.Parent.Metal)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -289,7 +291,9 @@ local function hatched(make)
 		local line = if top
 			then { { 0, 6.6 }, { 1.3, 6.3 }, { 3, 4.8 }, { 3.9, 3 } }
 			else { { 0, -6 }, { 2.6, -5.5 }, { 4.3, -3.6 }, { 4.9, -1 } }
-		local out = Shape.lathe(line, { sides = 20, smooth = 1, colour = 0xFFF4E2, open = true })
+		-- Broken, one sees both sides of it.
+		local out = Shape.lathe(line, { sides = 20, smooth = 1, colour = 0xFFF4E2, open = true }):Outward()
+		out:Add(out:Clone():Flip())
 		local last = line[#line]
 		-- Teeth where it broke.
 		for i = 0, 19 do
@@ -342,17 +346,22 @@ end
 -- A clod of the trail an egg leaves. 5 across.
 local function smoke(make)
 	local Shape = make.Shape
-	local out = Shape.puff(
-		{ { 0, 0, 0, 1.9 }, { -1.5, 0.5, 0.2, 1.3 }, { 1.4, -0.4, 0.4, 1.4 }, { 0.2, 1.4, -0.3, 1.2 } },
-		{ detail = 3, blend = 0.16, colour = 0xFFF1E2 }
-	)
-	return Metal.with(make, Metal.lit(out, { deep = 0.42, calm = 0.8 }))
+	local out = Shape.puff({
+		{ 0, 0, 0, 1.8 },
+		{ -1.7, 0.5, 0.3, 1.25 },
+		{ 1.6, -0.5, 0.5, 1.35 },
+		{ 0.3, 1.6, -0.3, 1.2 },
+		{ -0.6, -1.5, 0.4, 1.1 },
+		{ 0.2, 0.2, 1.6, 1.1 },
+	}, { detail = 4, blend = 0.1, colour = 0xFFFFFF })
+	-- Smoke, not a stone: hardly any shade.
+	return Metal.with(make, Metal.lit(out, { deep = 0.2, calm = 0.95 }))
 end
 
-return {
+return Far.Recipes({
 	["mecha/robot_pilot"] = pilot,
 	["mecha/marshal"] = { landmark = true, make = marshal },
 	["mecha/egg"] = egg,
 	["mecha/hatched"] = hatched,
 	["mecha/smoke"] = smoke,
-}
+}, { "mecha/marshal" })

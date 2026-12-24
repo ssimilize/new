@@ -3,6 +3,8 @@
 	cupcakes who look down at whoever climbs. The way always goes through the middle of a biscuit: crunch. Its rim stays, with marks of teeth.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 type Any = any
 
 local TAU = 2 * math.pi
@@ -41,7 +43,7 @@ function Ceiling.Build(place: Any)
 				elseif index % 2 == 0 then "sugar/cookie"
 				else "sugar/doughnut"
 			local life
-			tile.thing, life = place:Put(tile.name, spot(place, tile), {
+			tile.thing, life = Far.Put(place, tile.name, spot(place, tile), {
 				scale = if not cake then WIDE elseif ring == 2 then 1.5 else 1.9,
 				shadow = false,
 				live = if cake
@@ -49,7 +51,7 @@ function Ceiling.Build(place: Any)
 					else { bob = 1.5, period = 4, phase = index * 0.14, far = 1200 },
 			})
 			if cake then
-				place:Watch(tile.thing, { life = life, near = 420, turn = 4 })
+				place:Watch(tile.thing.instance, { life = life, near = 420, turn = 4 })
 			end
 			table.insert(tiles, tile)
 		end
@@ -72,7 +74,7 @@ function Ceiling.Gate(place: Any, at: Vector3)
 	place.Data.ahead = math.atan2(math.sin(angle * TAU), -math.cos(angle * TAU))
 	place.Data.turn = if math.abs(turn) < 3 / RINGS[1].count then turn else 0
 	for _, tile in place.Data.tiles do
-		place:Carry(tile.thing, spot(place, tile))
+		Far.Carry(place, tile.thing, spot(place, tile))
 	end
 end
 
@@ -87,7 +89,7 @@ function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 	end
 	if best then
 		local tile = table.remove(place.Data.tiles, best) :: Any
-		place:Drop(tile.thing)
+		Far.Drop(place, tile.thing)
 		place:Put("sugar/cookie_open", CFrame.new(at), { scale = WIDE, shadow = false })
 	end
 	local fx = place.Stage.Fx

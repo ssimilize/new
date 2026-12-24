@@ -9,12 +9,14 @@
 		Kitten.Wake(place, awake)            she stays so until the next call
 		Kitten.Lend(place, { head, share, look, meow, left, right, reach })     for this frame. share 0 = at home, 1 = there; reach = the same
 		                          for her paws. Lent twice, the second one takes her on from where the first one has her
+		Kitten.Lend(place, { up, look })     she stays on her cushion, only her face turns to the flyer (up = 0 to 1)
+		place.Data.kitten.head               where her head is now
 ]]
 
 type Any = any
 
 local C, A = CFrame.new, CFrame.Angles
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 local LINKS, LEGS = 14, 3
 local SEAT = 0.95 -- what she sits on, against the rest of her
 
@@ -33,7 +35,7 @@ function Kitten.New(place: Any, scale: number): Any
 	kitten.base, kitten.tail, kitten.head = put("base", SEAT), put("tail", SEAT), put("head")
 	for i = 1, LINKS do
 		local t = (i - 1) / (LINKS - 1)
-		kitten.links[i] = put(if i % 4 == 2 then "patch" else "link", 1.12 - 0.26 * t)
+		kitten.links[i] = put(if i % 3 == 2 then "patch" else "link", 1.12 - 0.26 * t)
 	end
 	for side = 1, 2 do
 		kitten.legs[side] = {}
@@ -151,6 +153,12 @@ function Kitten.Step(place: Any, beat: number)
 	local look, meow = if data.awake > 0.5 then "slit" else "shut", false
 	local left, right
 	for _, lent in data.lent do
+		if lent.up then -- she stays where she is, and only her face turns to the flyer
+			local at = head.Position + Vector3.new(0, 10 * s, 0)
+			head = head:Lerp(CFrame.lookAt(at, at * 2 - eye), lent.up)
+			look = lent.look or look
+			continue
+		end
 		head = head:Lerp(lent.head, lent.share)
 		if lent.share > 0.3 then
 			look, meow = lent.look or look, lent.meow or false
@@ -164,6 +172,7 @@ function Kitten.Step(place: Any, beat: number)
 		end
 	end
 	table.clear(data.lent)
+	data.head = head
 	Kitten.Pose(data.kitten, foot, head, { look = look, meow = meow, left = left, right = right })
 end
 

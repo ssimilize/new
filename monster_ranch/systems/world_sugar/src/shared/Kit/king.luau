@@ -4,6 +4,8 @@
 	client/King.luau can stretch him: that is how he wobbles. His looks are laid over him in the same frame: stern, laugh.
 	Crown (on y = 0, stands on his head), cherry (its foot at 0), arm (from the shoulder at 0 to a hand at z = 15), sceptre.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Sweet = require(script.Parent.Parent.Sweet)
 
 local BODY =
@@ -380,7 +382,7 @@ local function plate(make)
 	return Sweet.with(make, out)
 end
 
-return {
+return Far.Recipes({
 	["sugar/king"] = { landmark = true, make = king },
 	["sugar/king_stern"] = { landmark = true, make = stern },
 	["sugar/king_laugh"] = { landmark = true, make = laugh },
@@ -389,4 +391,9 @@ return {
 	["sugar/king_sceptre"] = sceptre,
 	["sugar/king_plate"] = plate,
 	["sugar/cherry"] = cherry,
-}
+}, {}, {
+	["sugar/king"] = 0.002,
+	["sugar/king_crown"] = 0.004,
+	["sugar/king_laugh"] = 0.003,
+	["sugar/king_stern"] = 0.002,
+})

@@ -4,6 +4,8 @@
 	nest, and more towers.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ceiling = require(script.Parent.Ceiling)
 local Moments = require(script.Parent.Moments)
 local Robot = require(script.Parent.Robot)
@@ -27,7 +29,8 @@ local function near(place: Any)
 		local kind = NEAR[index % #NEAR + 1]
 		local share = 0.06 + (index - 0.5) / count * 0.86
 		local size = kind.size * rng:Float(0.9, 1.15)
-		place:Put(
+		Far.Put(
+			place,
 			"mecha/" .. kind.name,
 			place:At(share, index * 0.382 + 0.1, rng:Float(130, 196 - kind.wide * size))
 				* C(0, kind.low * size, 0),
@@ -40,12 +43,13 @@ local function near(place: Any)
 	end
 	-- Marshals between them, on their plates.
 	for index = 1, place:Few(6) do
-		local thing, life = place:Put(
+		local thing, life = Far.Put(
+			place,
 			"mecha/marshal",
 			place:At(0.1 + index * 0.13, index * 0.27 + 0.02, 150),
 			{ scale = 1.7, shadow = false, live = { bob = 4, period = 3, phase = index * 0.4, far = 700 } }
 		)
-		place:Watch(thing, { life = life, near = 420, turn = 4 })
+		place:Watch(thing.instance, { life = life, near = 420, turn = 4 })
 	end
 end
 
@@ -55,7 +59,8 @@ local function far(place: Any)
 	local count = place:Few(math.floor(place.Height / 44))
 	for index = 1, count do
 		local kind = FAR[index % #FAR + 1]
-		place:Put(
+		Far.Put(
+			place,
 			"mecha/" .. kind,
 			place:At(0.02 + (index - 0.5) / count * 0.8, index * 0.382 + 0.3, 372 + rng:Float(0, 40)),
 			{
@@ -80,7 +85,8 @@ local Pack = {
 		near(place)
 		far(place)
 	end,
-	Step = function(place: Any, beat: number)
+	Step = function(place: Any, beat: number, dt: number)
+		Far.Step(place, dt)
 		Robot.Step(place, beat)
 	end,
 

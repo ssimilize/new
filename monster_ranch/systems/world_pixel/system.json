@@ -1,7 +1,7 @@
 {
 	"id": "world_pixel",
 	"name": "Pixel Land",
-	"purpose": "Pixel Land, a dream world (design/DREAMS.md): the inside of an old game, everything a sprite of cubes that moves in steps; a snake that bites its own tail, a final boss nobody ever reached who cries for joy, and a real thumb, soft and huge, that comes in from outside and presses the button.",
+	"purpose": "Pixel Land, a dream world (design/DREAMS.md): the inside of an old game, everything a sprite of cubes that moves in steps; a snake that bites its own tail, a final boss nobody ever reached who cries for joy, and at last pulls out a second pad: PLAYER 2?",
 	"lane": "world",
 	"milestone": "M1",
 	"moscow": "could",

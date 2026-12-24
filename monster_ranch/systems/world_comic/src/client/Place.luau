@@ -7,6 +7,8 @@
 	page, and so is the lid (Pages.luau).
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Comet = require(script.Parent.Comet)
 local Moments = require(script.Parent.Moments)
 local Pages = require(script.Parent.Pages)
@@ -22,13 +24,15 @@ local function tower(place: Any)
 	local count = math.max(1, math.floor(place.Height * HIGH / STOREY + 0.5))
 	local scale = place.Height * HIGH / count / STOREY
 	for index = 0, count - 1 do
-		place:Put(
+		Far.Put(
+			place,
 			if index % 2 == 0 then "comic/storey_one" else "comic/storey_two",
 			place:At(0, 0, 0, index * STOREY * scale) * CFrame.Angles(0, 0.5 + index * 0.22, 0),
 			{
 				scale = scale,
 				shadow = false,
 				live = { breathe = 0.014, period = 2, phase = -index * 0.2, far = 1000 },
+				dim = 330, -- studs: from there on its ink is thinner than a point of the screen
 			}
 		)
 	end
@@ -53,7 +57,7 @@ local function near(place: Any)
 			table.insert(place.Data.bangs, { thing = thing, life = life, at = cframe.Position })
 			continue
 		end
-		place:Put("comic/book", cframe, {
+		Far.Put(place, "comic/book", cframe, {
 			scale = size,
 			shadow = false,
 			live = { bob = 2, sway = 3, period = 8, phase = index * 0.27, far = 700 },
@@ -61,12 +65,16 @@ local function near(place: Any)
 		for k = 0, index % 2 do
 			local x = if index % 2 == 0 then 0 else (k * 2 - 1) * 10 * size
 			local big = size * (1.85 - 0.25 * k)
-			local thing, life =
-				place:Put("comic/" .. KIDS[(index // 2 + k) % 2 + 1], cframe * CFrame.new(x, 0.5, 4 * size), {
+			local thing, life = Far.Put(
+				place,
+				"comic/" .. KIDS[(index // 2 + k) % 2 + 1],
+				cframe * CFrame.new(x, 0.5, 4 * size),
+				{
 					scale = big,
 					live = { sway = 5, hop = 1.2, period = 2, phase = index * 0.21 + k * 0.5 },
-				})
-			place:Watch(thing, { life = life, near = 200, turn = 5, hop = 3 * big, tilt = 0.25 })
+				}
+			)
+			place:Watch(thing.instance, { life = life, near = 200, turn = 5, hop = 3 * big, tilt = 0.25 })
 		end
 	end
 end
@@ -88,7 +96,7 @@ local function far(place: Any)
 				}
 			)
 		else
-			place:Put("comic/block", place:At(share, angle, 335 + rng:Float(0, 40), -40), {
+			Far.Put(place, "comic/block", place:At(share, angle, 335 + rng:Float(0, 40), -40), {
 				scale = rng:Float(0.95, 1.35),
 				shadow = false,
 				live = { bob = 3, period = 8, phase = index * 0.17, far = 900 },
@@ -127,6 +135,7 @@ local function step(place: Any, beat: number, dt: number?)
 	end
 	face(place)
 	Comet.Step(place, beat, dt or 1 / 60)
+	Far.Step(place, dt or 1 / 60)
 end
 
 Pack = {

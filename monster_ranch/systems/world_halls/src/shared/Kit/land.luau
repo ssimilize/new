@@ -1,5 +1,7 @@
 -- The halls themselves: rooms of the tower, corners that float, what stands far away, doors, and the pools of the floor. All stand on 0.
 -- Every floor is somebody's ceiling: who climbs sees lamps under everything.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Yellow = require(script.Parent.Parent.Yellow)
 
 local TAU = 2 * math.pi
@@ -570,7 +572,7 @@ local function open(make)
 	return Yellow.with(make, Yellow.lit(out, { deep = 0.5 }))
 end
 
-return {
+return Far.Recipes({
 	["halls/room_hall"] = { landmark = true, make = room("hall") },
 	["halls/room_pool"] = { landmark = true, make = room("pool") },
 	["halls/roof"] = { landmark = true, make = roof },
@@ -591,4 +593,12 @@ return {
 	["halls/pool_smile"] = { landmark = true, make = pool("smile") },
 	["halls/pool_ring"] = { landmark = true, make = pool("ring") },
 	["halls/pool_open"] = { landmark = true, make = open },
-}
+}, { "halls/nook", "halls/chair", "halls/plant", "halls/pool_smile", "halls/pool_ring" }, {
+	["halls/hall"] = 0.004,
+	["halls/stair"] = 0.004,
+	["halls/spill"] = 0.004,
+	["halls/room_hall"] = 0.003,
+	["halls/room_pool"] = 0.003,
+	["halls/roof"] = 0.003,
+	["halls/duck"] = 0.003,
+})

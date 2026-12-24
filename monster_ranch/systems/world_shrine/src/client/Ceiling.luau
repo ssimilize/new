@@ -4,6 +4,8 @@
 	catfish at its bottom wakes up.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 type Any = any
 
 local TAU = 2 * math.pi
@@ -45,7 +47,7 @@ local function lay(place: Any)
 	end
 	local best = nearest(place, data.gate)
 	if best then
-		place:Drop((table.remove(data.tiles, best) :: Any).thing)
+		Far.Drop(place, (table.remove(data.tiles, best) :: Any).thing)
 	end
 	local at = Vector3.new(data.gate.X, place.Floor, data.gate.Z)
 	local along = Vector3.new(at.Z, 0, -at.X)
@@ -71,12 +73,11 @@ function Ceiling.Build(place: Any)
 				yaw = index * 1.7,
 				lean = if gap then 0 else 0.1 * math.sin(index * 3.3),
 			}
-			tile.thing, tile.life =
-				place:Put(if gap then "shrine/umbrella" else "shrine/pond", spot(place, tile), {
-					scale = if gap then 3.6 else size,
-					shadow = false,
-					live = { bob = if gap then 5 else 1.5, period = if gap then 5 else 9, far = 1200 },
-				})
+			tile.thing = Far.Put(place, if gap then "shrine/umbrella" else "shrine/pond", spot(place, tile), {
+				scale = if gap then 3.6 else size,
+				shadow = false,
+				live = { bob = if gap then 5 else 1.5, period = if gap then 5 else 9, far = 1200 },
+			})
 			table.insert(tiles, tile)
 		end
 	end
@@ -103,10 +104,7 @@ function Ceiling.Gate(place: Any, at: Vector3)
 	place.Data.gate, place.Data.broken = at, false
 	place.Data.turn = (angle + step / 2) % step - step / 2
 	for _, tile in place.Data.tiles do
-		tile.life:Move(spot(place, tile))
-		if tile.thing:IsA("Model") then
-			tile.thing.WorldPivot = spot(place, tile)
-		end
+		Far.Carry(place, tile.thing, spot(place, tile))
 	end
 end
 
@@ -119,7 +117,7 @@ function Ceiling.Burst(place: Any, cframe: CFrame, up: boolean)
 	else
 		local best = nearest(place, at)
 		if best then
-			place:Drop((table.remove(data.tiles, best) :: Any).thing)
+			Far.Drop(place, (table.remove(data.tiles, best) :: Any).thing)
 		end
 	end
 	data.broken = true

@@ -4,6 +4,8 @@
 	a comic is printed in: cyan, pink, yellow. Around it small ones in masks, standing or flying.
 	All face +z. comet_body stands on 0; head and cape hang at the neck, the arm at its shoulder.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ink = require(script.Parent.Parent.Ink)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -171,7 +173,7 @@ end
 
 local SKULL = { { 0, 21, 0, 21 }, { -11, 15, 4, 14 }, { 11, 15, 4, 14 }, { 0, 12, 10, 9 }, { 0, 33, -2, 10 } }
 
-return {
+return Far.Recipes({
 	["comic/comet_body"] = {
 		landmark = true,
 		make = function(make)
@@ -347,4 +349,13 @@ return {
 	["comic/hero_bunny"] = { landmark = true, make = kid("bunny", "stand") },
 	["comic/fly_cat"] = { landmark = true, make = kid("cat", "fly") },
 	["comic/fly_bear"] = { landmark = true, make = kid("bear", "fly") },
-}
+}, { { "comic/hero_cat", 0.016 }, { "comic/hero_bunny", 0.016 } }, {
+	["comic/comet_body"] = 0.003,
+	["comic/comet_head"] = 0.003,
+	["comic/comet_cape"] = 0.004,
+	["comic/comet_arm"] = 0.004,
+	["comic/fly_bear"] = 0.005,
+	["comic/fly_cat"] = 0.005,
+	["comic/hero_cat"] = 0.004,
+	["comic/hero_bunny"] = 0.004,
+}, { ["comic/hero_cat"] = 0.02, ["comic/hero_bunny"] = 0.02 })

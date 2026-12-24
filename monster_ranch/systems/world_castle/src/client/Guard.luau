@@ -9,7 +9,7 @@
 type Any = any
 
 local C = CFrame.new
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 
 local Guard = {}
 

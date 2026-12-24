@@ -21,7 +21,7 @@ local Dragon = {}
 local NECK, TAIL = 9, 16
 local FAT = 1.34 -- the body against the head: he likes marshmallows
 local WIDE = 1.5 -- the wings
-local AWAY = C(0, -6000, 0)
+local AWAY = C(0, 0, 40000)
 
 function Dragon.New(place: Any, scale: number): Any
 	local at = place:At(0.5, 0, 0)

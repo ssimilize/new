@@ -11,6 +11,8 @@
 		bed                      his bed: an open shell, 54 wide, with a cushion; he lies with his middle at y = 21
 		quilt                    his blanket, sewn from pieces, over his chin; same 0 as the bed
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Glow = require(script.Parent.Parent.Glow)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -496,7 +498,7 @@ local function quilt(make)
 	return Glow.with(make, out:Move(0, 3, 26.4))
 end
 
-return {
+return Far.Recipes({
 	["deep/angler"] = { landmark = true, make = angler },
 	["deep/angler_jaw"] = { landmark = true, make = jaw },
 	["deep/angler_scared"] = eyes(false),
@@ -508,4 +510,4 @@ return {
 	["deep/plush"] = plush,
 	["deep/bed"] = { landmark = true, make = bed },
 	["deep/quilt"] = { landmark = true, make = quilt },
-}
+}, {}, { ["deep/angler"] = 0.002, ["deep/bed"] = 0.003, ["deep/angler_jaw"] = 0.002, ["deep/quilt"] = 0.003 })

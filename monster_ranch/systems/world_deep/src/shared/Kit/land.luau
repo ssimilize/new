@@ -8,6 +8,8 @@
 		kelp         three ribbons of kelp, 60 high, that hold small lights
 		clam         a clam that shows its pearl, 20 wide
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Glow = require(script.Parent.Parent.Glow)
 
 local TAU = 2 * math.pi
@@ -365,7 +367,7 @@ local function clam(make)
 	return Glow.pieces(make, out, Shape.ball(6, 5):Paint(0xFFF6EC):Soft(180):Move(0, 6, 1.6))
 end
 
-return {
+return Far.Recipes({
 	["deep/ray"] = { landmark = true, make = ray },
 	["deep/ray_gone"] = { landmark = true, make = gone },
 	["deep/coral"] = { landmark = true, make = coral },
@@ -373,4 +375,10 @@ return {
 	["deep/reef"] = { landmark = true, make = reef },
 	["deep/kelp"] = { landmark = true, make = kelp },
 	["deep/clam"] = clam,
-}
+}, { "deep/ray", { "deep/coral", 0.018 }, { "deep/reef", 0.018 }, { "deep/kelp", 0.014 }, "deep/clam" }, {
+	["deep/vent"] = 0.005,
+	["deep/coral"] = 0.004,
+	["deep/reef"] = 0.004,
+	["deep/kelp"] = 0.004,
+	["deep/ray"] = 0.003,
+})

@@ -4,6 +4,8 @@
 	toys in their baskets, mobiles, towers of blocks; far away, on shelves, a doll's house, a rocking horse, a mushroom that glows.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ceiling = require(script.Parent.Ceiling)
 local Kitten = require(script.Parent.Kitten)
 local Moments = require(script.Parent.Moments)
@@ -21,7 +23,12 @@ local function near(place: Any)
 	-- Towers of blocks grow through the floor.
 	for index = 1, 4 do
 		local size = 1.5 + 0.3 * (index % 3)
-		place:Put("toys/stack", place:At(0, index / 4 + 0.09, 166, -10), { scale = size, shadow = false })
+		Far.Put(
+			place,
+			"toys/stack",
+			place:At(0, index / 4 + 0.09, 166, -10),
+			{ scale = size, shadow = false }
+		)
 	end
 	local count = place:Few(math.floor(place.Height / 48))
 	for index = 1, count do
@@ -29,7 +36,7 @@ local function near(place: Any)
 		local size = rng:Float(1.2, 1.5)
 		local cframe = place:At(share, index * 0.382 + 0.1, rng:Float(128, 176 - 20 * size))
 		if index % 3 == 0 then
-			place:Put("toys/mobile", cframe * C(0, 30, 0), {
+			Far.Put(place, "toys/mobile", cframe * C(0, 30, 0), {
 				scale = size * 0.85,
 				shadow = false,
 				live = { spin = 1, period = 24, phase = index * 0.3, far = 700 },
@@ -39,7 +46,7 @@ local function near(place: Any)
 				index = index,
 				home = cframe * C(0, 20, 0),
 				size = size,
-				bunch = place:Put("toys/balloons", cframe, { scale = size, shadow = false }),
+				bunch = Far.Put(place, "toys/balloons", cframe, { scale = size, shadow = false }),
 				rider = Riders.New(place, if index % 2 == 0 then "robot" else "teddy", size * 0.62),
 			})
 		end
@@ -77,13 +84,14 @@ local Pack = {
 		near(place)
 		far(place)
 	end,
-	Step = function(place: Any, beat: number)
+	Step = function(place: Any, beat: number, dt: number)
+		Far.Step(place, dt)
 		Kitten.Step(place, beat)
 		Riders.Fly(place, beat)
 		local trips = place.Data.trips or {}
 		for index = #trips, 1, -1 do
 			local trip = trips[index]
-			if not trip.bunch.Parent then -- a moment needed the room
+			if trip.bunch.lost then -- a moment needed the room
 				Riders.Drop(place, trip.rider)
 				table.remove(trips, index)
 				continue
@@ -92,7 +100,7 @@ local Pack = {
 			local at = trip.home
 				* C(0, math.sin(beat / 4 + trip.index) * 4, 0)
 				* A(0, 0, math.sin(beat / 3 + trip.index) * 0.06)
-			trip.bunch:PivotTo(at)
+			trip.bunch.instance:PivotTo(at)
 			Riders.Pose(
 				trip.rider,
 				at * C(0, -31 * trip.size, 0.5 * trip.size),

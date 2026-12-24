@@ -1,4 +1,6 @@
 -- Who lives here: the god of thunder and the cloud he makes of himself, three statues that cheat, a winged pony. All face +z.
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Marble = require(script.Parent.Parent.Marble)
 local Skin = require(script.Parent.Parent.Skin)
 
@@ -420,7 +422,7 @@ local function wing(make)
 	return Marble.with(make, Marble.stone(out, { deep = 0.4 }))
 end
 
-return {
+return Far.Recipes({
 	["temple/hamster"] = { landmark = true, make = hamster },
 	["temple/thunder"] = thunder,
 	["temple/storm_left"] = { landmark = true, make = storm(-1) },
@@ -432,4 +434,13 @@ return {
 	["temple/gaze"] = gaze,
 	["temple/pony"] = { landmark = true, make = pony },
 	["temple/wing"] = wing,
-}
+}, {}, {
+	["temple/pony"] = 0.01,
+	["temple/wing"] = 0.01,
+	["temple/hamster"] = 0.003,
+	["temple/statue_cat"] = 0.003,
+	["temple/statue_bear"] = 0.003,
+	["temple/statue_bunny"] = 0.003,
+	["temple/storm_left"] = 0.004,
+	["temple/storm_right"] = 0.004,
+})

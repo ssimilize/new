@@ -83,7 +83,7 @@ return function(t)
 		end
 
 		it(
-			"plays every moment: the snake bites, the boss cries for joy and sinks home, a thumb presses the button",
+			"plays every moment: the snake bites, the boss cries for joy and sinks home, pulls out a second pad",
 			function()
 				local c, Stack, Sky = dressed(PLACE)
 				-- The mixer of the mock stands still, so the beat is counted here.
@@ -128,11 +128,11 @@ return function(t)
 						expect(said).toBe("SAME TIME TOMORROW?")
 						expect(looks.joy > 5 and looks.shut > 0).toBe(true)
 					else
-						expect(said).toBe("OUCH! MY TAIL! | FINAL BOSS! | YOU CAME! | CLICK!")
+						expect(said).toBe("OUCH! MY TAIL! | FINAL BOSS! | YOU CAME! | PLAYER 2?")
 						expect(if near < 170 then "near" else near).toBe("near")
 						expect(looks.mean > 5 and looks.joy > 5).toBe(true)
 					end
-					expect((where(boss.head).Position - home).Magnitude < 8).toBe(true) -- he is home again
+					expect((where(boss.head).Position - home).Magnitude < 12).toBe(true) -- he is home again, and may look another way
 				end
 				expect(table.concat(c:Problems(), "; ")).toBe("")
 			end

@@ -3,6 +3,8 @@
 	slice of cake with a fall of chocolate, the biscuits of the floor, a piece of the rainbow the guard marches over, chocolate that
 	falls, and a boat of waffle. Everything stands on y = 0 with its front to +z, but floor, rainbow and fall: they hang about their middle.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Sweet = require(script.Parent.Parent.Sweet)
 
 local TAU = 2 * math.pi
@@ -695,24 +697,16 @@ local function boat(make)
 		return if math.min(u, v) < 0.3 then Shape.Colour.mix(old, 0xA8601E, 0.6) else old
 	end)
 	Sweet.lit(out, { deep = 0.45 })
-	local more = Shape.new()
-	more:Add(Shape.tube({ { 0, -2, -2.6 }, { 0, 21, -2.6 } }, 0.5, { sides = 6, colour = 0xFFFFFF }))
-	-- One square sail across the boat, a heart on both of its sides: from behind one sees all of it.
-	local sail = Shape.slab(
-		Sweet.round({ { -8, 6 }, { 8, 6 }, { 9.4, 19 }, { -9.4, 19 } }, 1.6, 3),
-		0.9,
-		{ puff = 0.7, rings = 1, colour = Sweet.ROSE }
+	-- Cream over the bow. No sail: whoever dives past sees the captain, not a square of cloth before him.
+	local more = Shape.puff(
+		{ { 0, 1.2, 9.4, 2.6 }, { -2.2, 0.8, 8, 1.9 }, { 2.2, 0.8, 8, 1.9 }, { 0, 3.4, 9, 1.4 } },
+		{
+			detail = 3,
+			blend = 0.14,
+			colour = Sweet.CREAM,
+		}
 	)
-	for side = -1, 1, 2 do
-		sail:Split(function(x)
-			return 1.5 - math.abs(x - side * 5)
-		end, function()
-			return Sweet.CREAM
-		end)
-	end
-	local heart = Shape.slab(Shape.Outline.heart(3.6), 3, { colour = Sweet.CREAM })
-	more:Add(Sweet.lit(sail, { deep = 0.3 }), 0, 0, -2.6)
-	more:Add(Sweet.lit(heart, { deep = 0.25 }), 0, 13.6, -2.6)
+	Sweet.lit(more, { deep = 0.4 })
 	return Sweet.with(make, out, more)
 end
 
@@ -729,7 +723,7 @@ local function dollop(make)
 	return Sweet.with(make, Sweet.lit(out, { deep = 0.55, calm = 0.85 }))
 end
 
-return {
+return Far.Recipes({
 	["sugar/tier"] = { landmark = true, make = tier },
 	["sugar/cone"] = { landmark = true, make = cone },
 	["sugar/pops"] = pops,
@@ -744,4 +738,20 @@ return {
 	["sugar/fall"] = fall,
 	["sugar/boat"] = boat,
 	["sugar/dollop"] = dollop,
-}
+}, {
+	{ "sugar/cone", 0.02 },
+	"sugar/pops",
+	"sugar/macaroons",
+	"sugar/hill",
+	"sugar/cookie",
+	{ "sugar/doughnut", 0.02 },
+	"sugar/dollop",
+}, {
+	["sugar/tier"] = 0.004,
+	["sugar/castle"] = 0.004,
+	["sugar/cliff"] = 0.004,
+	["sugar/cone"] = 0.003,
+	["sugar/doughnut"] = 0.003,
+	["sugar/pops"] = 0.003,
+	["sugar/cookie"] = 0.003,
+})

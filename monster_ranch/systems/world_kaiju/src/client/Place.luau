@@ -5,6 +5,8 @@
 	Helicopters with lamps between them. Scraps of paper and sparks all the way.
 ]]
 
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ceiling = require(script.Parent.Ceiling)
 local Moments = require(script.Parent.Moments)
 
@@ -15,6 +17,7 @@ local RISE, PIECES = 22, 12 -- a piece of the railway, and how many make a turn
 
 local SCRAP, SPARK = Color3.fromRGB(246, 208, 150), Color3.fromRGB(255, 168, 70)
 
+local INKLESS = 330 -- studs: from there on a line of ink on the tower is thinner than a point of the screen
 local CAST = {
 	{ body = "kaiju/cat", arm = "kaiju/cat_arm", face = "kaiju/face_happy" },
 	{ body = "kaiju/duck", arm = "kaiju/duck_arm", face = "kaiju/face_beak" },
@@ -26,7 +29,7 @@ local function tower(place: Any)
 	local scale = place.Height / count / STOREY
 	for index = 0, count - 1 do
 		local cframe = place:At(index / count, index / 16, 0)
-		place:Put("kaiju/storey", cframe, { scale = scale, shadow = false })
+		Far.Put(place, "kaiju/storey", cframe, { scale = scale, shadow = false, dim = INKLESS })
 		place:Put(if index % 4 == 1 then "kaiju/window_face" else "kaiju/window", cframe, {
 			scale = scale,
 			shadow = false,
@@ -35,9 +38,10 @@ local function tower(place: Any)
 	local steps = math.floor(place.Height / RISE + 0.5)
 	scale = place.Height / steps / 20 -- the recipe rises 20
 	for index = 0, steps - 1 do
-		place:Put("kaiju/rail", place:At(index / steps, index / PIECES, 66 * scale), {
+		Far.Put(place, "kaiju/rail", place:At(index / steps, index / PIECES, 66 * scale), {
 			scale = scale,
 			shadow = false,
+			dim = INKLESS,
 		})
 	end
 	place.Data.rail = { steps = steps, scale = scale }
@@ -61,9 +65,10 @@ local function giant(place: Any, who: number, cframe: CFrame, scale: number, sid
 	local pieces = {}
 	local function put(name: string, offset: CFrame, live: Any)
 		live.far = 900
-		local thing, life = place:Put(name, cframe * offset, { scale = scale, shadow = false, live = live })
+		local thing, life =
+			Far.Put(place, name, cframe * offset, { scale = scale, shadow = false, live = live })
 		if life then
-			table.insert(pieces, { thing = thing, life = life, offset = offset })
+			table.insert(pieces, { thing = thing, offset = offset })
 		end
 	end
 	put(cast.body, CFrame.identity, { breathe = 0.012, period = 4, phase = 0 })
@@ -103,29 +108,34 @@ local function look(place: Any, eye: Vector3, dt: number)
 			* CFrame.new(0, 5 * math.sin(one.up * math.pi), 0)
 			* CFrame.Angles(0, one.turn, 0)
 		for _, piece in one.pieces do
-			piece.life:Move(now * piece.offset)
+			piece.thing.life:Move(now * piece.offset)
 		end
 	end
 end
 
 -- A helicopter: its blades turn by themselves, its lamp shines on something below.
 local function copter(place: Any, cframe: CFrame, scale: number, lamp: boolean?)
-	place:Put("kaiju/copter", cframe, {
+	Far.Put(place, "kaiju/copter", cframe, {
 		scale = scale,
 		shadow = false,
 		live = { sway = 5, period = 5, phase = scale, far = 600 },
 	})
-	place:Put("kaiju/rotor", cframe * CFrame.new(0, 6 * scale, 0), {
+	Far.Put(place, "kaiju/rotor", cframe * CFrame.new(0, 6 * scale, 0), {
 		scale = scale,
 		shadow = false,
 		live = { spin = 1, period = 0.5, phase = scale, far = 600 },
 	})
 	if lamp then
-		place:Put("kaiju/beam", cframe * CFrame.new(0, -4 * scale, 2 * scale) * CFrame.Angles(-0.35, 0, 0), {
-			scale = scale,
-			shadow = false,
-			live = { swing = 16, period = 8, phase = scale, far = 600 },
-		})
+		Far.Put(
+			place,
+			"kaiju/beam",
+			cframe * CFrame.new(0, -4 * scale, 2 * scale) * CFrame.Angles(-0.35, 0, 0),
+			{
+				scale = scale,
+				shadow = false,
+				live = { swing = 16, period = 8, phase = scale, far = 600 },
+			}
+		)
 	end
 end
 
@@ -138,7 +148,8 @@ local function near(place: Any)
 		local cframe = place:At(share, index * 0.382 + 0.1, rng:Float(116, 176 - 20 * size))
 		local kind = index % 4
 		if kind == 1 then
-			place:Put(
+			Far.Put(
+				place,
 				"kaiju/block",
 				cframe,
 				{ scale = size * 0.92, live = { bob = 1.5, period = 8, far = 500 } }
@@ -151,7 +162,7 @@ local function near(place: Any)
 			)
 		elseif kind == 2 then
 			-- A pool, somebody giant in it, a ship between their feet.
-			place:Put("kaiju/pool", cframe, { scale = size * 0.44, shadow = false })
+			Far.Put(place, "kaiju/pool", cframe, { scale = size * 0.44, shadow = false })
 			giant(
 				place,
 				index,
@@ -159,7 +170,8 @@ local function near(place: Any)
 				size * 1.42,
 				if index % 8 == 2 then 1 else -1
 			)
-			place:Put(
+			Far.Put(
+				place,
 				"kaiju/ship",
 				cframe * CFrame.new(11 * size, 5.4 * size, 12 * size) * CFrame.Angles(0, -0.9, 0),
 				{
@@ -175,8 +187,8 @@ local function near(place: Any)
 					* CFrame.new(side * 15 * size, side * 7 * size, -side * 5)
 					* CFrame.Angles(0, -side * 0.3, side * 0.08)
 				local live = { hop = 3.4, period = 1, phase = 0.25 + side * 0.25, far = 500 }
-				place:Put("kaiju/house", own, { scale = size * 1.12, shadow = false, live = live })
-				place:Put("kaiju/roof", own * CFrame.new(0, 13.6 * size * 1.12, 0), {
+				Far.Put(place, "kaiju/house", own, { scale = size * 1.12, shadow = false, live = live })
+				Far.Put(place, "kaiju/roof", own * CFrame.new(0, 13.6 * size * 1.12, 0), {
 					scale = size * 1.12,
 					shadow = false,
 					live = { hop = 7, period = 1, phase = 0.25 + side * 0.25, far = 500 },
@@ -184,7 +196,8 @@ local function near(place: Any)
 			end
 		else
 			copter(place, cframe * CFrame.new(0, 14 * size, 0), size * 2, true)
-			place:Put(
+			Far.Put(
+				place,
 				"kaiju/house",
 				cframe * CFrame.new(0, -44 * size, 16 * size) * CFrame.Angles(0, 0.2, 0),
 				{
@@ -208,15 +221,21 @@ local function far(place: Any)
 		if kind == 1 then
 			-- As high as a hill, a block of streets for a stool.
 			giant(place, index, cframe * CFrame.new(0, 2, 0), size * 1.85, if index % 2 == 0 then 1 else -1)
-			place:Put("kaiju/pool", cframe * CFrame.new(0, -8, 0), { scale = size * 0.5, shadow = false })
+			Far.Put(
+				place,
+				"kaiju/pool",
+				cframe * CFrame.new(0, -8, 0),
+				{ scale = size * 0.5, shadow = false }
+			)
 		elseif kind == 2 then
-			place:Put("kaiju/block", cframe, { scale = size * 0.95, shadow = false })
+			Far.Put(place, "kaiju/block", cframe, { scale = size * 0.95, shadow = false })
 		else
 			-- A tower of rubber that nobody has sneezed at yet.
 			local at = cframe * CFrame.new(0, -44, 0)
 			for floor = 1, 4 do
 				at = at * CFrame.Angles(0, 0, 0.05 * math.sin(floor * 2 + index))
-				place:Put(
+				Far.Put(
+					place,
 					if floor == 4 then "kaiju/floor_top" else "kaiju/floor",
 					at,
 					{ scale = 1.7, shadow = false }
@@ -304,6 +323,7 @@ local function step(place: Any, beat: number, dt: number)
 		return
 	end
 	local eye = place:Eye()
+	Far.Step(place, dt)
 	weather(place, eye.Y > place.Floor - 4 and eye.Y < place.Top)
 	if place.Data.scraps then
 		blow(place, eye, dt)

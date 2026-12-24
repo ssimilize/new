@@ -2,6 +2,8 @@
 	The city: the tower whose storeys are pages of a comic, bangs that stand in the air, open books that fly (their covers are
 	what one sees from below), houses on clouds of ink, and pages as high as houses.
 ]]
+local Far = require(game:GetService("ReplicatedStorage").Packages.Far)
+
 local Ink = require(script.Parent.Parent.Ink)
 
 type Any = any
@@ -212,141 +214,158 @@ local function page(kind: number): any
 	end
 end
 
-return {
-	["comic/storey_one"] = storey({
-		{
-			kind = "face",
-			fur = 0xFFB35C,
-			mask = 0x3A2BA0,
-			ears = "cat",
-			mouth = "grin",
-			one = Ink.CYAN,
-			two = 0x6CD4FF,
-			tilt = -6,
-		},
-		{
-			kind = "bang",
-			word = "POW!",
-			colour = Ink.RED,
-			rim = Ink.YELLOW,
-			one = Ink.VIOLET,
-			two = 0x9C76FF,
-		},
-		{
-			kind = "face",
-			fur = 0xC98A5A,
-			mask = Ink.RED,
-			ears = "bear",
-			mouth = "smile",
-			one = Ink.YELLOW,
-			two = 0xFFE874,
-			tilt = 6,
-		},
-		{ kind = "star", colour = Ink.YELLOW, one = Ink.PINK, two = 0xFF7DBC },
-	}),
-	["comic/storey_two"] = storey({
-		{ kind = "bang", word = "WOW!", colour = Ink.PINK, rim = Ink.YELLOW, one = Ink.CYAN, two = 0x6CD4FF },
-		{
-			kind = "face",
-			fur = 0xFFFFFF,
-			mask = Ink.PINK,
-			ears = "bunny",
-			mouth = "oh",
-			one = Ink.MINT,
-			two = 0x8CF2D4,
-			tilt = 5,
-		},
-		{ kind = "star", colour = Ink.RED, one = Ink.YELLOW, two = 0xFFE874 },
-		{
-			kind = "face",
-			fur = 0x8FD0FF,
-			mask = 0xE8462E,
-			ears = "bear",
-			mouth = "grin",
-			one = Ink.ORANGE,
-			two = 0xFFB566,
-			tilt = -5,
-		},
-	}),
+return Far.Recipes(
+	{
+		["comic/storey_one"] = storey({
+			{
+				kind = "face",
+				fur = 0xFFB35C,
+				mask = 0x3A2BA0,
+				ears = "cat",
+				mouth = "grin",
+				one = Ink.CYAN,
+				two = 0x6CD4FF,
+				tilt = -6,
+			},
+			{
+				kind = "bang",
+				word = "POW!",
+				colour = Ink.RED,
+				rim = Ink.YELLOW,
+				one = Ink.VIOLET,
+				two = 0x9C76FF,
+			},
+			{
+				kind = "face",
+				fur = 0xC98A5A,
+				mask = Ink.RED,
+				ears = "bear",
+				mouth = "smile",
+				one = Ink.YELLOW,
+				two = 0xFFE874,
+				tilt = 6,
+			},
+			{ kind = "star", colour = Ink.YELLOW, one = Ink.PINK, two = 0xFF7DBC },
+		}),
+		["comic/storey_two"] = storey({
+			{
+				kind = "bang",
+				word = "WOW!",
+				colour = Ink.PINK,
+				rim = Ink.YELLOW,
+				one = Ink.CYAN,
+				two = 0x6CD4FF,
+			},
+			{
+				kind = "face",
+				fur = 0xFFFFFF,
+				mask = Ink.PINK,
+				ears = "bunny",
+				mouth = "oh",
+				one = Ink.MINT,
+				two = 0x8CF2D4,
+				tilt = 5,
+			},
+			{ kind = "star", colour = Ink.RED, one = Ink.YELLOW, two = 0xFFE874 },
+			{
+				kind = "face",
+				fur = 0x8FD0FF,
+				mask = 0xE8462E,
+				ears = "bear",
+				mouth = "grin",
+				one = Ink.ORANGE,
+				two = 0xFFB566,
+				tilt = -5,
+			},
+		}),
 
-	["comic/bang_pow"] = bang("POW!", Ink.RED, Ink.YELLOW, 1),
-	["comic/bang_zap"] = bang("ZAP!", Ink.CYAN, Ink.YELLOW, 7),
-	["comic/bang_wow"] = bang("WOW!", Ink.PINK, Ink.PAPER, 13),
+		["comic/bang_pow"] = bang("POW!", Ink.RED, Ink.YELLOW, 1),
+		["comic/bang_zap"] = bang("ZAP!", Ink.CYAN, Ink.YELLOW, 7),
+		["comic/bang_wow"] = bang("WOW!", Ink.PINK, Ink.PAPER, 13),
 
-	-- An open book that flies: 46 x 30, one stands on it at 0. Its cover looks down.
-	["comic/book"] = {
-		landmark = true,
-		make = function(make)
-			local Shape = make.Shape
-			local shape, more = Shape.new(), Shape.new()
-			for side = -1, 1, 2 do
-				local half = Shape.box(Vector3.new(23.4, 1, 32), { colour = Ink.RED })
-					:Move(side * 11.9, -3.2, 0)
-				half:Add(Shape.box(Vector3.new(22, 2.4, 29.6), { colour = Ink.PAPER }), side * 11, -1.4, 0)
-				shape:Add(half:Turn(0, 0, side * 5))
-				-- What is printed on the cover, and on the pages.
-				local art = Ink.poly(Shape, Shape.Outline.rect(20, 28, 1.5, 2), Ink.YELLOW, 0)
-				if side > 0 then
-					art:Add(Ink.poly(Shape, Shape.Outline.star(14, 12, 6.4, 0), Ink.CYAN, 0.12))
-					art:Add(Ink.disc(Shape, 15, 13.5, Ink.INK, 24), 0, 0, 0.24)
-					art:Add(Ink.disc(Shape, 14, 12.5, 0xFFB35C, 24), 0, 0, 0.36)
-					art:Add(Ink.poly(Shape, Shape.Outline.rect(14, 5, 2.4, 3), 0x3A2BA0, 0.48), 0, 1, 0)
-					for eye = -1, 1, 2 do
-						art:Add(Ink.disc(Shape, 4, 4, 0xFFFFFF, 14), eye * 3.2, 1, 0.6)
-						art:Add(Ink.disc(Shape, 2, 2.4, Ink.INK, 10), eye * 2.7, 1, 0.72)
+		-- An open book that flies: 46 x 30, one stands on it at 0. Its cover looks down.
+		["comic/book"] = {
+			landmark = true,
+			make = function(make)
+				local Shape = make.Shape
+				local shape, more = Shape.new(), Shape.new()
+				for side = -1, 1, 2 do
+					local half = Shape.box(Vector3.new(23.4, 1, 32), { colour = Ink.RED })
+						:Move(side * 11.9, -3.2, 0)
+					half:Add(
+						Shape.box(Vector3.new(22, 2.4, 29.6), { colour = Ink.PAPER }),
+						side * 11,
+						-1.4,
+						0
+					)
+					shape:Add(half:Turn(0, 0, side * 5))
+					-- What is printed on the cover, and on the pages.
+					local art = Ink.poly(Shape, Shape.Outline.rect(20, 28, 1.5, 2), Ink.YELLOW, 0)
+					if side > 0 then
+						art:Add(Ink.poly(Shape, Shape.Outline.star(14, 12, 6.4, 0), Ink.CYAN, 0.12))
+						art:Add(Ink.disc(Shape, 15, 13.5, Ink.INK, 24), 0, 0, 0.24)
+						art:Add(Ink.disc(Shape, 14, 12.5, 0xFFB35C, 24), 0, 0, 0.36)
+						art:Add(Ink.poly(Shape, Shape.Outline.rect(14, 5, 2.4, 3), 0x3A2BA0, 0.48), 0, 1, 0)
+						for eye = -1, 1, 2 do
+							art:Add(Ink.disc(Shape, 4, 4, 0xFFFFFF, 14), eye * 3.2, 1, 0.6)
+							art:Add(Ink.disc(Shape, 2, 2.4, Ink.INK, 10), eye * 2.7, 1, 0.72)
+						end
+						art:Add(Ink.bowl(Shape, 4.4, 2.6, Ink.MOUTH, 12), 0, -2.4, 0.6)
+					else
+						art:Add(Ink.comet(Shape, 15, Ink.RED, Ink.INK), 0, 0, 0.2)
 					end
-					art:Add(Ink.bowl(Shape, 4.4, 2.6, Ink.MOUTH, 12), 0, -2.4, 0.6)
-				else
-					art:Add(Ink.comet(Shape, 15, Ink.RED, Ink.INK), 0, 0, 0.2)
-				end
-				more:Add(art:Turn(90, 0, 0):Move(side * 12, -3.9, 0):Turn(0, 0, side * 5))
-				for row = -1, 1, 2 do
-					local cell = Ink.poly(Shape, Shape.Outline.rect(18, 11.6, 0), Ink.INK, 0)
-					cell:Add(
-						Ink.poly(
-							Shape,
-							Shape.Outline.rect(17, 10.6, 0),
-							if row * side > 0 then 0x9FE3FF else 0xFFE874,
-							0.06
+					more:Add(art:Turn(90, 0, 0):Move(side * 12, -3.9, 0):Turn(0, 0, side * 5))
+					for row = -1, 1, 2 do
+						local cell = Ink.poly(Shape, Shape.Outline.rect(18, 11.6, 0), Ink.INK, 0)
+						cell:Add(
+							Ink.poly(
+								Shape,
+								Shape.Outline.rect(17, 10.6, 0),
+								if row * side > 0 then 0x9FE3FF else 0xFFE874,
+								0.06
+							)
 						)
-					)
-					cell:Add(
-						Ink.poly(
-							Shape,
-							if row * side > 0
-								then Ink.burst(9, 5, 3, 4, 1.4)
-								else Shape.Outline.star(5, 4.8, 2.2, 0),
-							if row * side > 0 then Ink.RED else Ink.VIOLET,
-							0.12
+						cell:Add(
+							Ink.poly(
+								Shape,
+								if row * side > 0
+									then Ink.burst(9, 5, 3, 4, 1.4)
+									else Shape.Outline.star(5, 4.8, 2.2, 0),
+								if row * side > 0 then Ink.RED else Ink.VIOLET,
+								0.12
+							)
 						)
-					)
-					more:Add(cell:Turn(-90, 0, 0):Move(side * 11.4, -0.1, row * 7):Turn(0, 0, side * 5))
+						more:Add(cell:Turn(-90, 0, 0):Move(side * 11.4, -0.1, row * 7):Turn(0, 0, side * 5))
+					end
 				end
-			end
-			return Ink.make(make, shape, { line = 0.4, more = more })
-		end,
-	},
+				return Ink.make(make, shape, { line = 0.4, more = more })
+			end,
+		},
 
-	-- Three houses on a cloud of ink, 90 wide, the cloud's top at 0.
-	["comic/block"] = {
-		landmark = true,
-		make = function(make)
-			local Shape = make.Shape
-			local shape, more = Shape.new(), Shape.new()
-			house(Shape, shape, more, -24, -4, 26, 74, Ink.BLUE, Ink.YELLOW, "tank")
-			house(Shape, shape, more, 4, 0, 30, 112, Ink.RED, 0xFFE874, "mast")
-			house(Shape, shape, more, 31, 4, 22, 52, 0x1FC79A, Ink.PAPER, "box")
-			shape:Add(Shape.bunch({
-				{ -36, -4, 0, 15 },
-				{ -16, -8, 4, 20 },
-				{ 8, -9, 6, 22 },
-				{ 30, -6, 4, 17 },
-				{ 44, -2, 0, 11 },
-			}, { detail = 3, colour = 0xFFFFFF }))
-			return Ink.make(make, shape, { line = 1, more = more })
-		end,
-	},
+		-- Three houses on a cloud of ink, 90 wide, the cloud's top at 0.
+		["comic/block"] = {
+			landmark = true,
+			make = function(make)
+				local Shape = make.Shape
+				local shape, more = Shape.new(), Shape.new()
+				house(Shape, shape, more, -24, -4, 26, 74, Ink.BLUE, Ink.YELLOW, "tank")
+				house(Shape, shape, more, 4, 0, 30, 112, Ink.RED, 0xFFE874, "mast")
+				house(Shape, shape, more, 31, 4, 22, 52, 0x1FC79A, Ink.PAPER, "box")
+				shape:Add(Shape.bunch({
+					{ -36, -4, 0, 15 },
+					{ -16, -8, 4, 20 },
+					{ 8, -9, 6, 22 },
+					{ 30, -6, 4, 17 },
+					{ 44, -2, 0, 11 },
+				}, { detail = 3, colour = 0xFFFFFF }))
+				return Ink.make(make, shape, { line = 1, more = more })
+			end,
+		},
 
-	["comic/page_one"] = page(1),
-	["comic/page_two"] = page(2),
-}
+		["comic/page_one"] = page(1),
+		["comic/page_two"] = page(2),
+	},
+	{ "comic/book", { "comic/block", 0.02 } },
+	{ ["comic/storey_one"] = 0.006, ["comic/storey_two"] = 0.006, ["comic/block"] = 0.006 },
+	{ ["comic/storey_one"] = 0.02, ["comic/storey_two"] = 0.02, ["comic/block"] = 0.02 }
+)
