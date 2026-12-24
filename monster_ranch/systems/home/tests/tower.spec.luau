@@ -99,6 +99,7 @@ return function(t)
 				return slot
 			end
 			slots[2] = on(slots[1])
+			h:Step()
 			local c = t.ClientHarness.new(h, p)
 			local home = c.kernel:Get("Home")
 			local frame = Rules.frame(home:Mine())

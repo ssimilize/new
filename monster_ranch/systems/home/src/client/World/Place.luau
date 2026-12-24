@@ -5,6 +5,8 @@
 
 		local place = Place.new(ctx, yard)
 		place:Grow() -> ok, why           what the offer at the eye does
+		place:Rise()                      the one underneath stirs for the first time: everything on him hops
+		place:Lights(lines)               the lights of these families come flying out of their land
 		place:Look(seconds)               the eye opens for so long (the first evening, somebody comes home)
 		place.step                        the step that is shown
 ]]
@@ -171,7 +173,7 @@ end
 function Place:_can(): boolean
 	local store = self.ctx.Store
 	local step = self:_step()
-	if not Config.STEPS[step + 1] then
+	if not Config.STEPS[step + 1] or store:Get("session.Home.held") then
 		return false
 	end
 	local stuffs = {}
@@ -205,6 +207,67 @@ function Place:_gift(from: Vector3)
 			end
 		end,
 	})
+end
+
+-- The first time he wants to get up: the eye wide open, a breath, and a wave from the eye over all that stands on him. What follows
+-- (up he gets, and off) is played by walk.
+function Place:Rise()
+	local ctx, yard, eye = self.ctx, self.yard, self.pieces.eye
+	if not eye then
+		return
+	end
+	local from = eye.At.Position
+	self:Look(16)
+	eye:Kick("body", "fat", 0.16)
+	ctx.Stage.Sound:Play("purr", { pitch = 0.4, at = from })
+	yard.later(1.4, function()
+		ctx.Stage.Ground:Jolt(from, 1)
+		ctx.Stage.Camera:Shake(0.5, from)
+		ctx.Stage.Buzz("heavy")
+		ctx.Stage.Sound:Play("size", { body = 3, was = 1, at = from })
+		ctx.Stage.Fx:Burst("dust", from, { size = 6 })
+	end)
+	for _, piece in yard.pieces do
+		local far = ((piece.At.Position - from) * V(1, 0, 1)).Magnitude
+		yard.later(1.4 + far / 60, function()
+			if not piece.gone then
+				piece:Kick("all", "fat", 0.18)
+				piece:Kick("all", "up", 0.6 + piece.Size * 0.12)
+			end
+		end)
+	end
+end
+
+-- One after the other over the sky from where they were at home, into the eye of the ranch they live on.
+function Place:Lights(lines: { string })
+	local ctx, eye = self.ctx, self.pieces.eye
+	if not eye then
+		return
+	end
+	local to = eye.At.Position + V(0, 5, 0)
+	self:Look(6 + #lines)
+	for index, line in lines do
+		local row = Lines.ById[line]
+		local land = row and Lands.ById[row.world]
+		if land then
+			local way = (V(land.x, 0, land.z) - to) * V(1, 0, 1)
+			local from = to + (if way.Magnitude > 1 then way.Unit else V(0, 0, 1)) * 240 + V(0, 110, 0)
+			self.yard.later(0.35 * index, function()
+				ctx.Stage.Fx:Fly({
+					from = from,
+					to = to,
+					count = 1,
+					kind = "star",
+					size = 56,
+					seconds = 1.6,
+					done = function()
+						ctx.Stage.Sound:Play("light", { count = math.min(index, 8), at = to })
+						ctx.Stage.Fx:Burst("sparkle", to, { size = 1.6 })
+					end,
+				})
+			end)
+		end
+	end
 end
 
 function Place:Grow(): (boolean, any)

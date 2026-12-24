@@ -41,6 +41,71 @@ return function(ctx: any, build: any, o: any)
 		}
 	local making = Live.Value(false)
 
+	-- Sewn from the cloth of the screen (hud); without a hud, in specs and small scenes, the plain ones.
+	local Hud = ctx:Get("Hud")
+	local Kit = Hud and Hud.Kit
+	local function round(p: any): any
+		if not Kit then
+			return UI.Round(p)
+		end
+		p.Size, p.Tone, p.Kind = 52, p.Kind or "soft", nil
+		return Kit.Button(p)
+	end
+	local function card(p: any): any
+		if not Kit then
+			return UI.Card(p)
+		end
+		local inside = p.Children
+		return Kit.Pressable(p, function(on)
+			local badge = p.Badge
+			local art = Kit.Patch({
+				Name = "Art",
+				Tone = function()
+					local kind = p.Kind
+					kind = if type(kind) == "function" then kind() else kind
+					return if kind == "main" then "main" else "bit"
+				end,
+				Round = 14,
+				Size = p.Size,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Children = {
+					UI.Make("Frame", {
+						Name = "Inside",
+						BackgroundTransparency = 1,
+						Position = UDim2.fromOffset(p.Pad or 0, p.Pad or 0),
+						Size = UDim2.new(1, -2 * (p.Pad or 0), 1, -2 * (p.Pad or 0)),
+						ZIndex = 2,
+						Children = inside,
+					}),
+					if badge
+						then Kit.Letters({
+							Text = function()
+								return tostring(badge() or "")
+							end,
+							Raw = true,
+							Tall = 11,
+							On = "bit",
+							AnchorPoint = Vector2.new(1, 1),
+							Position = UDim2.new(1, -5, 1, -4),
+							ZIndex = 3,
+						})
+						else nil,
+				},
+			})
+			local root = UI.Make("TextButton", {
+				Name = p.Name,
+				Size = p.Size,
+				Position = p.Position,
+				BackgroundTransparency = 1,
+				Text = "",
+				On = on,
+				Children = { art },
+			})
+			return root, art
+		end)
+	end
+
 	local function picture(id: string, size: number, more: any?): any
 		local props = more or {}
 		props.Row = Rows.get(id)
@@ -62,7 +127,7 @@ return function(ctx: any, build: any, o: any)
 				return row.id
 			end,
 			Build = function(row, id)
-				return UI.Card({
+				return card({
 					Name = "Shelf_" .. id,
 					Size = UDim2.fromOffset(66, 66),
 					Pad = 5,
@@ -125,7 +190,7 @@ return function(ctx: any, build: any, o: any)
 					local x = 0
 					for size = 0, 3 do
 						local wide = SIZES[size + 1] + 10
-						local cell = UI.Card({
+						local cell = card({
 							Name = "HomeSize" .. size,
 							Pad = 5,
 							Size = UDim2.fromOffset(wide, SIZES[size + 1] + 10),
@@ -179,7 +244,7 @@ return function(ctx: any, build: any, o: any)
 				Size = UDim2.fromScale(1, 1),
 				Visible = idle,
 				Children = {
-					UI.Round({
+					round({
 						Name = "HomeMake",
 						Icon = function()
 							return if making() then "bag" else "hammer"
@@ -190,7 +255,7 @@ return function(ctx: any, build: any, o: any)
 						end,
 					}),
 					shelf(),
-					UI.Round({
+					round({
 						Name = "HomeBack",
 						Icon = "undo",
 						Position = UDim2.fromOffset(WIDE - 114, 14),
@@ -207,7 +272,7 @@ return function(ctx: any, build: any, o: any)
 				Size = UDim2.fromScale(1, 1),
 				Visible = chosen,
 				Children = {
-					UI.Round({
+					round({
 						Name = "HomeAway",
 						Icon = "bag",
 						Position = UDim2.fromOffset(4, 14),
@@ -220,7 +285,7 @@ return function(ctx: any, build: any, o: any)
 						end,
 					}),
 					ladder(),
-					UI.Round({
+					round({
 						Name = "HomeInto",
 						Icon = "home",
 						Kind = function()
@@ -235,7 +300,7 @@ return function(ctx: any, build: any, o: any)
 							build:Peek()
 						end,
 					}),
-					UI.Round({
+					round({
 						Name = "HomeTurn",
 						Icon = "turn",
 						Position = UDim2.fromOffset(WIDE - 114, 14),
@@ -245,7 +310,7 @@ return function(ctx: any, build: any, o: any)
 					}),
 				},
 			}),
-			UI.Round({
+			round({
 				Name = "HomeDone",
 				Icon = "check",
 				Kind = "main",

@@ -23,6 +23,9 @@ return {
 	COPY = { stars = 40, stuff = 2 }, -- one more of what was found in a land
 	HILLS = 3, -- things as large as a hill on one ranch
 
+	-- The one underneath gets up when the home has so many lights and he sees a Hill do it, or after so many seconds of play.
+	GIANT = { lights = 8, dream = 3600 },
+
 	-- By step. `kinds` stuffs, `n` of each, and stars, bring the home to this step.
 	STEPS = {
 		{ pieces = 40, edge = 34, places = 2, hours = 2, kinds = 0, n = 0, stars = 0 },

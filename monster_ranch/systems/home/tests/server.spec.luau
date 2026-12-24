@@ -5,7 +5,7 @@ return function(t)
 		t.Shared("Home", "Rules"), t.Shared("Home", "Things"), t.Shared("Home", "Config")
 
 	local function boot()
-		local at, friends, kin = {}, {}, {}
+		local at, friends, families, did = {}, {}, {}, {}
 		local things =
 			{ t_toon_1 = { key = "t_toon_1", recipe = "toon/cottage", natural = 2, x = 300, z = 40 } }
 		local big
@@ -46,7 +46,15 @@ return function(t)
 						at[p.UserId] = { x = x, z = z }
 					end,
 				},
+				Story = {
+					Did = function(_, p, step)
+						return did[p.UserId] == step
+					end,
+				},
 				Friends = {
+					Families = function(_, p)
+						return families[p.UserId] or #(friends[p.UserId] or { "m1" })
+					end,
 					List = function(_, p)
 						return friends[p.UserId] or { "m1" }
 					end,
@@ -55,7 +63,7 @@ return function(t)
 					end,
 					Get = function(_, _, id)
 						return {
-							line = kin[id] or id, -- each of a family of its own, unless the case says something else
+							line = id,
 							stuff = "ink",
 							coat = false,
 							hat = false,
@@ -76,7 +84,7 @@ return function(t)
 					and { natural = row.natural, cap = 3, owner = false, may = true, x = row.x, z = row.z }
 			end,
 		})
-		return h, at, things.t_toon_1, friends, kin
+		return h, at, things.t_toon_1, families, did
 	end
 
 	describe("Home, server", function()
@@ -170,21 +178,88 @@ return function(t)
 		end)
 
 		it("counts families and not friends", function()
-			local h, _, _, friends, kin = boot()
+			local h, _, _, families = boot()
 			local p, Home = h:Join(), h:System("Home")
 			local base = Home:Lights(p) - 1 -- one friend, one family
-			friends[p.UserId] = { "m1", "m2", "m3" }
+			families[p.UserId] = 3 -- which ones count is a matter of friends
 			expect(Home:Lights(p)).toBe(base + 3)
-			kin.m2, kin.m3 = "budling", "budling"
-			expect(Home:Lights(p)).toBe(base + 2)
-			kin.m1 = "budling"
-			expect(Home:Lights(p)).toBe(base + 1)
-			local many = {}
-			for index = 1, 50 do
-				many[index], kin["m" .. index] = "m" .. index, nil
-			end
-			friends[p.UserId] = many
+			families[p.UserId] = 50
 			expect(Home:Lights(p)).toBe(base + Config.FAMILIES)
+		end)
+
+		it("lets the one underneath get up once he has seen a Hill do it, and she is there to see", function()
+			local h, at, _, families, did = boot()
+			local p, Home = h:Join(), h:System("Home")
+			local rises = 0
+			h.kernel.Bus:Subscribe("Home.Rises", function()
+				rises += 1
+			end)
+			local function hill()
+				h.kernel.Bus:Publish("Hills.Up", nil, { key = "g_toon_1", land = "toon", called = false })
+			end
+			did[p.UserId] = "eye"
+			hill() -- but the home has no eight lights
+			expect(Home:Giant(p)).toBe(0)
+			families[p.UserId] = 6
+			hill()
+			expect(Home:Giant(p)).toBe(2) -- she is far away: he waits for her
+			expect(rises).toBe(0)
+			local site = Home:Site(p)
+			at[p.UserId] = { x = site.x, z = site.z }
+			h:Advance(21)
+			expect(Home:Giant(p)).toBe(3)
+			hill()
+			h:Advance(41)
+			expect(rises).toBe(1)
+		end)
+
+		it("lets him dream of it when no Hill gets up, and never before the eye", function()
+			local h, _, _, families, did = boot()
+			local p, Home = h:Join(), h:System("Home")
+			families[p.UserId] = 9
+			h:Advance(Config.GIANT.dream + 60)
+			expect(Home:Giant(p)).toBe(0)
+			did[p.UserId] = "eye"
+			h:Advance(60)
+			expect(Home:Giant(p)).toBe(1)
+			h:Advance(Config.GIANT.dream)
+			expect(Home:Giant(p)).toBe(2)
+		end)
+
+		it("makes a step wait as long as somebody says why", function()
+			local h = boot()
+			local p, Bag, Home = h:Join(), h:System("Bag"), h:System("Home")
+			Bag:Add(p, "star", "all", 5000, "test")
+			Bag:Add(p, "stuff", "ink", 200, "test")
+			Bag:Add(p, "stuff", "jelly", 200, "test")
+			local why = "He has not walked yet."
+			Home:RegisterStep("spec", function(_, to)
+				return if to >= 3 then why else nil
+			end)
+			h:Call(p, "Home.Step", { to = 2 })
+			h:Advance(2)
+			expect(h:Session(p, "Home").held).toBe(why)
+			expect(h:Reject(p, "Home.Step", { to = 3 })).toBe(why)
+			expect(Bag:Count(p, "stuff", "jelly")).toBe(200)
+			why = nil
+			h:Advance(2)
+			expect(h:Session(p, "Home").held).toBe(false)
+			expect(h:Call(p, "Home.Step", { to = 3 }).step).toBe(3)
+		end)
+
+		it("brings the first visitor as soon as there is something to look at", function()
+			local h, at = boot()
+			local p, Bag, Home = h:Join(), h:System("Bag"), h:System("Home")
+			local site = Home:Site(p)
+			at[p.UserId] = { x = site.x, z = site.z }
+			h:Advance(60)
+			expect(next(Home:Guests(p))).toBeNil()
+			Bag:Add(p, "thing", "toon/cottage", 1, "test")
+			local slot = h:Call(p, "Home.Place", { recipe = "toon/cottage", x = 10, z = 0, turn = 0 }).slot
+			h:Advance(21)
+			local _, guest = next(Home:Guests(p))
+			expect(guest.slot).toBe(slot)
+			expect(guest.gift ~= false).toBe(true)
 		end)
 
 		it("hands up a light with the third step, once and for ever", function()

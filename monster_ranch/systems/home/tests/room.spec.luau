@@ -105,6 +105,7 @@ return function(t)
 				if name == "Mount" then
 					return {
 						Busy = function() end,
+						Lead = function() end,
 						Take = function() end,
 						Give = function() end,
 						Size = function()
@@ -268,7 +269,9 @@ return function(t)
 			})
 			local p = h:Join()
 			local Home, Big = h:System("Home"), h:System("Big")
-			h:Section(p, "Home").step = 2
+			h:System("Bag"):Add(p, "star", "all", 300, "test")
+			h:System("Bag"):Add(p, "stuff", "ink", 20, "test")
+			h:Call(p, "Home.Step", { to = 2 })
 			local near, far = Home:Add(p, "toon/cottage", 4, 26), Home:Add(p, "toon/cottage", 0, -26)
 			for _, slot in { near, far } do
 				expect(Big:SetSize(p, Rules.key(p.UserId, slot), 2)).toBe(true)

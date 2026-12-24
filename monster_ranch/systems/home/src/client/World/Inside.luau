@@ -35,12 +35,30 @@ local PAPER: { [string]: number } = { -- the wallpaper of each land
 
 function Inside.new(ctx: any, yard: any): any
 	return setmetatable(
-		{ ctx = ctx, yard = yard, look = 0, shut = 0, kit = {}, floors = {}, ways = {} },
+		{ ctx = ctx, yard = yard, look = 0, shut = 0, kit = {}, floors = {}, ways = {}, veiled = {} },
 		Inside
 	)
 end
 
 -- ─── The shell ───────────────────────────────────────────────────────────────────────
+
+-- What reaches through the walls from next door, or stands between them and the eye, is not seen from inside.
+function Inside:_near(): { any }
+	local yard, list = self.yard, {}
+	local half = Stack.ROOMS[self.size + 1][1] / 2
+	for slot, piece in yard.pieces do
+		local spot = yard.want[slot]
+		if spot and slot ~= self.slot and not spot.on and not piece.gone then
+			local thing = Things.get(spot.recipe)
+			local at = self.frame:PointToObjectSpace(piece.At.Position)
+			local reach = half + (if thing then thing.radius * piece.Scale else 1)
+			if math.abs(at.X) < reach and math.abs(at.Z) < reach then
+				table.insert(list, piece)
+			end
+		end
+	end
+	return list
+end
 
 local function veil(piece: any, on: boolean)
 	for _, part in piece.order do
@@ -88,6 +106,13 @@ function Inside:_open(slot: string, piece: any)
 	lamp.Parent = yard.folder
 	self.lamp = lamp
 	veil(piece, true)
+	self.veiled = self:_near()
+	local Land = ctx:Get("Land")
+	if Land and Land.Roof then -- no grass through the floor, no rain in the room
+		local at, room = frame.Position, Stack.ROOMS[spot.size + 1]
+		self.roof = "home_" .. (yard.user or 0)
+		Land:Roof(self.roof, { x = at.X, z = at.Z, r = room[1] / 2, low = at.Y - 1, high = at.Y + room[2] })
+	end
 	ctx.Stage.Sound:Play("whoosh", { pitch = 0.8, volume = 0.5, at = frame.Position })
 end
 
@@ -104,6 +129,15 @@ function Inside:_close()
 	end
 	table.clear(self.floors)
 	self.lamp:Destroy()
+	for _, one in self.veiled do
+		if not one.gone then
+			veil(one, false)
+		end
+	end
+	if self.roof then
+		self.ctx:Get("Land"):Roof(self.roof, nil)
+		self.roof = nil
+	end
 	if not piece.gone then
 		veil(piece, false)
 		piece:Kick("all", "fat", 0.12)
@@ -302,6 +336,11 @@ function Inside:Step(dt: number)
 			return
 		end
 		veil(self.piece, true) -- its meshes may have arrived only now
+		for _, one in self.veiled do
+			if not one.gone then
+				veil(one, true)
+			end
+		end
 		if self.here then
 			local me = yard.me()
 			if not me or select(2, yard:_tall()) > Rooms.guest(self.size) or self:_out(me) then

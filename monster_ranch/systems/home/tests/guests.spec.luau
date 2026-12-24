@@ -38,7 +38,7 @@ return function(t)
 			for _ in came do
 				count += 1
 			end
-			expect(count > 8).toBe(true)
+			expect(count >= 8).toBe(true) -- of the lands that are open, without their legends
 			-- Who liked it before comes back sooner.
 			local line = first[1].line
 			local again = 0

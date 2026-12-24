@@ -8,15 +8,17 @@
 	          cases = { [c<n>] = { pieces, the carrier first; on = index in this list } }     packed with all that was in them
 	          moods = { m1..m3 = { [slot] = size } }      only what was not as by nature
 	          by = user id of a guest who gave it; whoever puts it away while she is here gets her own things back
-	Session   site = id | false, lights, free
+	          giant = { at, day, played }: the one underneath. at = 0 asleep, 1 = eye open and eight lights: he waits for a Hill to get up,
+	          2 = he has seen it (or dreamt of it) and gets up as soon as she is at home, 3 = he has got up (NUMBERS.md 17.6)
+	Session   site = id | false, lights, free, held = false | why the next step has to wait
 	Global    sites = { [s<n>] = false | { user, name, step, rev } }        rev grows with every change of pieces
-	Hears     Big.Sized, Friends.Joined
+	Hears     Big.Sized, Friends.Team, Friends.Home, Hills.Up
 
 	API
 	  Home:Site(player) -> { id, x, z } | nil        Home:Owner(x, z) -> player | nil     whose ranch is here
 	  Home:Step(player) -> 1..10                     Home:Pieces(player) -> { [slot] = piece }
 	  Home:May(player, owner) -> boolean             may change things there: the owner and who is invited
-	  Home:Lights(player) -> number                  lights of the home: families that live there (36 at most) + 2 a step + Big:Over
+	  Home:Lights(player) -> number                  lights of the home: families whose land is open (Friends:Families, 36 at most) + 2 a step + Big:Over
 	                                                 + RegisterLights (purse "home")
 	  Home:RegisterLights(name, fn(player) -> more)  a light somebody left burning
 	  Home:RegisterPost(name, fn(player, id) -> boolean)    this friend has something to do: it does not laze about at home
@@ -26,6 +28,8 @@
 	  Home:Find(player, recipe) -> slot, piece       the first one of this kind
 	  Home:RegisterCalls(name, fn(player) -> boolean)    true = visitors come twice as often (a call tower somebody works at)
 	  Home:Hush(player, on)                          nobody builds, no visitor comes: a Suction Night
+	  Home:Giant(player) -> 0..3                     see giant.at; topic Rises when he gets up
+	  Home:RegisterStep(name, fn(player, to) -> why | nil)     the next step has to wait (walk: he has not walked yet)
 	  Home:Call(player)                              visitors come now, whatever the hour (the first evening, a call tower)
 
 	The laziest cheats: placing what one has not (Bag:Take first), placing at somebody's home (only when invited, and it stays a thing
@@ -33,6 +37,7 @@
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
+local Calendar = require(replicated.Content.Calendar)
 local Foods = require(replicated.Content.Foods)
 local Table = require(replicated.Content.Big)
 local Lands = require(replicated.Content.Lands)
@@ -46,6 +51,7 @@ local Things = require(replicated.Systems.Home.Things)
 local Home = {
 	Name = "Home",
 	Dependencies = { "Big", "Land", "Mount", "Friends", "Bag" },
+	OptionalDependencies = { "Story", "Dew" }, -- Story asks here as well: only while the game runs
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -59,20 +65,23 @@ local Home = {
 				came = 0,
 				cases = {},
 				moods = {},
+				giant = { at = 0, day = 0, played = 0 },
 			}
 		end,
 	},
 }
 
 local ctx, Big, Land, Mount, Friends, Bag
-local more, posts, calls, hands =
+local more, posts, calls, hands, waits =
 	Providers.new("Home.Lights"),
 	Providers.new("Home.Posts"),
 	Providers.new("Home.Calls"),
-	Providers.new("Home.Hands")
+	Providers.new("Home.Hands"),
+	Providers.new("Home.Steps")
 local places: { [string]: any } = {} -- [site id] = row of Lands.SITES
 local owners: { [number]: any } = {} -- user id -> player; the kernel knows her only when PlayerAdded is over, Big asks before
 local hushed: { [number]: boolean } = {}
+local ROW = 3 -- so many at once are a row
 local visited: { [string]: number } = {} -- "guest_owner" = day
 
 -- ─── Where ───────────────────────────────────────────────────────────────────────────
@@ -162,6 +171,10 @@ function Home:RegisterHand(name: string, fn: (any, any, string) -> number?)
 	return hands:Register(name, fn)
 end
 
+function Home:RegisterStep(name: string, fn: (any, number) -> string?)
+	return waits:Register(name, fn)
+end
+
 function Home:RegisterPost(name: string, fn)
 	return posts:Register(name, fn)
 end
@@ -191,16 +204,9 @@ function Home:Pals(player: any): { [string]: any }
 	return list
 end
 
--- Families, not friends: the first of each one that lives here is a light. What the own pool cannot hold any more shines here too.
+-- Families, not friends, and only those whose own land is open: friends knows them. What the own pool cannot hold any more shines here too.
 function Home:Lights(player: any): number
-	local known, families = {}, 0
-	for _, id in Friends:List(player) do
-		local row = Friends:Get(player, id)
-		if row and not known[row.line] then
-			known[row.line] = true
-			families += 1
-		end
-	end
+	local families = if Friends.Families then Friends:Families(player) else #Friends:List(player) -- stand-ins in specs may lack it
 	return math.min(families, Config.FAMILIES)
 		+ 2 * Home:Step(player)
 		+ (if Big.Over then Big:Over(player) else 0)
@@ -231,14 +237,22 @@ function Home:Find(player: any, recipe: string): (string?, any)
 	return nil, nil
 end
 
+-- Why she cannot take this step yet, whatever she has.
+local function held(player: any, to: number): string | false
+	for _, why in waits:List(player, to) do
+		return why
+	end
+	return false
+end
+
 local function lights(player: any)
 	local session = ctx:Session(player)
 	if not session then
 		return
 	end
-	local all, free = Home:Lights(player), Big:Free(player, "home")
-	if session.lights ~= all or session.free ~= free then
-		session.lights, session.free = all, free
+	local all, free, wait = Home:Lights(player), Big:Free(player, "home"), held(player, Home:Step(player) + 1)
+	if session.lights ~= all or session.free ~= free or session.held ~= wait then
+		session.lights, session.free, session.held = all, free, wait
 		ctx:DirtySession(player)
 	end
 end
@@ -346,6 +360,14 @@ local function unpack(player: any, owner: any, args: any): any
 	return { slot = slots[1] }
 end
 
+-- The first go of the day shakes the dew off and warms the egg on her back.
+local function dew(player: any, kind: string)
+	local Dew = ctx:GetSystem("Dew")
+	if Dew then
+		Dew:Take(player, kind)
+	end
+end
+
 local function place(player: any, args: any)
 	local owner = here(player)
 	if args.case then
@@ -366,6 +388,7 @@ local function place(player: any, args: any)
 	local by = if owner ~= player then player.UserId else nil
 	local slot = put(owner, args.recipe, args, by)
 	ctx.Bus:Publish("Placed", player, { slot = slot, recipe = args.recipe, owner = owner.UserId })
+	dew(player, "build")
 	return { slot = slot }
 end
 
@@ -528,6 +551,9 @@ local function row(player: any, args: any)
 		ctx:Fail(why)
 	end
 	sized(owner, like)
+	if #slots >= ROW then
+		dew(player, "row")
+	end
 	return { slots = slots }
 end
 
@@ -664,6 +690,10 @@ local function step(player: any, args: any)
 	elseif args.to > save.step + 1 then
 		ctx:Fail("One step after the other.")
 	end
+	local wait = held(player, args.to)
+	if wait then
+		ctx:Fail(wait)
+	end
 	local stuffs = {}
 	for _, land in Lands.List do
 		stuffs[land.stuff] = Bag:Count(player, "stuff", land.stuff)
@@ -747,12 +777,12 @@ end
 -- brings nobody else. Who still holds a present waits with it, however long she is away; the others make room.
 local function come(player: any, period: number, extra: number)
 	local save = ctx:Section(player)
-	save.came = period
-	ctx:Dirty(player, "came")
 	local list = Guests.pick(save.pieces, save.likes, player.UserId, period, extra)
 	if #list == 0 then
-		return
+		return -- nothing to look at yet: the first thing she puts down brings the first one at once
 	end
+	save.came = period
+	ctx:Dirty(player, "came")
 	local stay, there, count = {}, {}, 0
 	for name, guest in save.guests do
 		if guest.gift then
@@ -797,6 +827,49 @@ end
 
 function Home:Call(player: any)
 	come(player, ctx:Now() // (Config.GUESTS.hours * 1800), 1)
+end
+
+-- ─── The one underneath ──────────────────────────────────────────────────────────────
+
+function Home:Giant(player: any): number
+	return ctx:Section(player).giant.at
+end
+
+local function stirs(player: any, at: number)
+	ctx:Section(player).giant.at = at
+	ctx:Dirty(player, "giant")
+end
+
+-- He wants to get up as well the first time he sees a Hill do it. If none comes he dreams of it: after an hour of play or on another day.
+local function giant(player: any, seconds: number, seen: boolean)
+	local save, today = ctx:Section(player).giant, Calendar.day(ctx:Now())
+	if save.at == 0 then
+		local Story = ctx:GetSystem("Story")
+		if Story and Story:Did(player, "eye") and Home:Lights(player) >= Config.GIANT.lights then
+			save.day, save.played = today, 0
+			stirs(player, 1)
+		end
+	end
+	if save.at == 1 then
+		save.played += seconds
+		if seen or save.played >= Config.GIANT.dream or today > save.day then
+			stirs(player, 2)
+			ctx:RequestSave(player)
+		end
+	end
+	local site = Home:Site(player)
+	if
+		save.at == 2
+		and site
+		and not hushed[player.UserId]
+		and not Mount:Busy(player)
+		and Mount:Near(player, site.x, site.z, Config.FENCE)
+	then
+		stirs(player, 3)
+		ctx.Net:FireAll("Rises", { user = player.UserId })
+		ctx.Bus:Publish("Rises", player, { site = site.id })
+		ctx:RequestSave(player)
+	end
 end
 
 -- Seeds drink light. Counted by the clock, so it is the same whether she is here or away.
@@ -1001,6 +1074,18 @@ function Home.Init(context)
 			changed(player) -- somebody else stays at home now
 		end
 	end)
+	ctx.Bus:Subscribe("Hills.Up", function()
+		for _, player in ctx:Players() do
+			giant(player, 0, true)
+		end
+	end)
+	-- The land of some of her friends has opened: their lights, which were still at home under the wool, come flying.
+	ctx.Bus:Subscribe("Friends.Home", function(player, news)
+		if ctx:Session(player) then
+			lights(player)
+			ctx.Net:Fire(player, "Lights", { families = news.families })
+		end
+	end)
 	ctx.Bus:Subscribe("Big.Sized", function(_, news)
 		local user, slot = Rules.of(news.key)
 		local owner = user and owners[user]
@@ -1024,6 +1109,7 @@ function Home.Init(context)
 		for _, player in ctx:Players() do
 			visitors(player)
 			sprout(player)
+			giant(player, 20, false)
 		end
 	end)
 end

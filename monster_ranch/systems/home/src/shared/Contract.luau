@@ -51,6 +51,10 @@ return function(T, _Content)
 			-- Takes me to the gate of a ranch
 			Visit = { args = T.struct({ site = T.id }), rate = 1 },
 		},
+		Events = {
+			"Rises", -- { user }: to everybody: the one underneath gets up for the first time
+			"Lights", -- { families = { line } }: a land has opened and the lights of these come home
+		},
 		Topics = {
 			"Placed", -- player, { slot, recipe, owner = user id }
 			"Stepped", -- player, { step }
@@ -58,12 +62,13 @@ return function(T, _Content)
 			"Bloomed", -- player, { slot, recipe }: a seed has become what it is
 			"Visited", -- player, { owner = user id }: walked in, once a day for each ranch
 			"Changed", -- player, { owner = user id, rev }: something stands, moved, grew or went
+			"Rises", -- player, { site }: the one underneath wants to get up, for the first time; walk plays it
 			"Moved", -- player, { site }: the ranch walked to another place
 		},
 		Cues = {
 			"Placing", -- true while the player builds
 		},
-		-- session: { site = id | false, lights, free }; lights of the home, all and those nobody uses
+		-- session: { site = id | false, lights, free, held = false | why the next step waits }; lights of the home, all and those nobody uses
 		State = { profile = true, session = true, global = true },
 	}
 end

@@ -10,7 +10,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 1. **Out there** a thing as small as a kitten offers a bag. One touch: it flies into the pocket.
 2. **At home** the hammer: the camera looks down, the bag is a shelf along the lower edge. Tap a thing and it stands. Pull it with a finger, one
    button turns it, four buttons are its sizes, one puts it back into the bag. Nothing asks "are you sure", nothing gets lost.
-3. **Sizes cost the lights of the home** (0, 1, 3, 8): the families that live there (36 at most, a second friend of the same family is no second light) + 2 a step + what the own pool cannot hold. Steps 3, 5 and 7 give the player a light of her own (`content/Big` GRANTS `step_3|5|7`). What does not fit in stays as it is.
+3. **Sizes cost the lights of the home** (0, 1, 3, 8): the families that live there and whose own land is open (`Friends:Families`, 36 at most) + 2 a step + what the own pool cannot hold. Steps 3, 7 and 9 give the player a light of her own (`content/Big` GRANTS `step_3|5|7`). What does not fit in stays as it is.
 4. **It plays.** Whoever walks into a thing starts its act: 121 toys of `decor` with acts of their own, 1,400 things of the lands by what they are
    (`Kinds`: house, bounce, ring, leaf, beast, wet, spin). A thing two sizes smaller is a toy to a giant.
 5. **A step of the home** is no menu: the eye of the giant opens beside the gate when one has enough, a touch, the ground heaves, the edge runs out.
@@ -39,7 +39,14 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 16. **Three lanterns at the gate** (`client/World/Moods`), from the second step on: hold one and it keeps how large everything is; touch it and all is that large again, in a
     wave from the gate to the far edge.
 
+17. **The one underneath** wants to get up as well the first time he sees a Hill do it: eye open, eight lights of the home. If none comes he dreams of it, after an
+    hour of play or on another day. He waits until she is at home; then the eye opens wide and a wave runs over the ranch (`Home:Giant`, topic `Rises`; walking is `walk`).
+18. **The first visitor** comes within twenty seconds of the first thing one puts down, and tries that thing, also in the evening.
+
 ## Decided here
+
+- In Toon Meadows every ranch has its gate to the middle of the land, because one comes from there; he turns round once before he sets off. In the beds the ranch lies along `Line.out`.
+- From inside a room nothing of the neighbours is seen that reaches through its walls.
 
 - Nobody stands in anybody: workers, friends and visitors ask the yard for a spot (`Yard:Room`).
 - At most three things as large as hills. Dreams and bell flowers cannot be copied: there is only this one.
@@ -52,6 +59,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 ## Checks
 
 `lune run scripts/test -- home`; pictures: `python tools/shot.py home/ranch --strip 3 --size 568x320`,
+the first evening at home played through on the real ground: `home/first --strip 3 --size 568x320`;
 on the real ground of the land with towers, rows and a room: `home/hands --strip 3 --size 568x320`;
 two homes that look nothing alike: `home/two --strip 2 --size 1136x640`. `tools/` measures the things of the lands
 (`src/shared/Measure.luau`): run it again when a kit of a land changed.

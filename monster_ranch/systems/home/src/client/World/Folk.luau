@@ -79,6 +79,7 @@ function Folk:_enter(name: string, row: any, index: number)
 		studs = studs,
 		size = size,
 		next = self.clock + 0.4 * index,
+		new = first > 0 and row.gift, -- a visitor who has just come tries what it came for, also in the evening
 		state = "looks",
 	}
 	if row.gift then
@@ -172,10 +173,12 @@ function Folk:_play(one: any, slot: string)
 	end
 	critter:LookAt(piece.At.Position + Vector3.new(0, 3, 0))
 	if piece.Scale * piece.Size < one.studs * 0.6 then
+		one.new = false
 		critter:Do("peek") -- a toy for its toys
 		one.next = self.clock + 3
 		return
 	end
+	one.new = false
 	one.guest = Guest.pet(yard, critter)
 	one.back = self.clock + 5
 	one.next = self.clock + 6 + self.rng:NextNumber() * 4
@@ -209,7 +212,7 @@ function Folk:_idle(one: any, at: Vector3)
 	end
 	local Land = self.ctx:Get("Land")
 	local hour = if Land and Land.Hour then Land:Hour() else 12
-	if hour >= EVENING or hour < MORNING then
+	if (hour >= EVENING or hour < MORNING) and not one.new then
 		if not one.asleep then
 			one.asleep = true
 			critter:Do("sleep") -- until the morning, or until somebody comes home
@@ -225,7 +228,7 @@ function Folk:_idle(one: any, at: Vector3)
 	end
 	-- What it likes most comes twice as often as the rest.
 	local slot = one.row.slot
-	if self.rng:NextNumber() < 0.5 or not slot or not yard.want[slot] then
+	if not one.new and self.rng:NextNumber() < 0.5 or not slot or not yard.want[slot] then
 		local list = {}
 		for other in yard.want do
 			table.insert(list, other)

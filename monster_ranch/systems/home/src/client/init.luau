@@ -334,53 +334,91 @@ local function make(id: string)
 	end)
 end
 
+-- The button that opens the hammer, only where I may build; and the tray, only while I do. Their places belong to several (Hud:Put): so
+-- mine is there only as long as it says something.
 local function controls()
-	local UI = ctx.UI
-	ctx.Bin:Add(UI.Hud:Add({
-		id = "home_build",
-		slot = "right",
-		order = 6,
-		build = function()
-			return UI.Round({
-				Name = "HomeBuild",
-				Icon = "home",
-				Visible = function()
-					return here() ~= false and not build.On()
-				end,
-				Do = function()
-					Home:Build()
-				end,
-			})
-		end,
-	}))
-	ctx.Bin:Add(UI.Hud:Add({
-		id = "home_bar",
-		slot = "bottom",
-		order = 1,
-		build = function()
-			local bag, stuffs = ctx:Use("profile.Bag.thing"), ctx:Use("profile.Bag.stuff")
-			local dreams, cases = ctx:Use("profile.Bag.dream"), ctx:Use("profile.Home.cases")
-			local stars, free = ctx:Use("profile.Bag.star"), ctx:Use("session.Home.free")
-			return Bar(ctx, build, {
-				things = Live.Map(function()
-					return things(bag() or {}, dreams() or {}, cases() or {})
-				end),
-				toys = Live.Map(function()
-					local list = {}
-					for _, maker in makers() do
-						local more = maker.list()
-						table.move(more, 1, #more, #list + 1, list)
-					end
-					local made = toys(stuffs() or {}, (stars() or {}).all or 0)
-					return table.move(made, 1, #made, #list + 1, list)
-				end),
-				lights = function()
-					return free() or 0
-				end,
-				make = make,
-			})
-		end,
-	}))
+	local UI, Hud = ctx.UI, ctx:Get("Hud")
+	local function can(): boolean
+		return here() ~= false and not build.On()
+	end
+	local function hammer(visible: any): any
+		local props: any = {
+			Name = "HomeBuild",
+			Icon = "home",
+			Visible = visible,
+			Do = function()
+				Home:Build()
+			end,
+		}
+		if Hud then
+			props.Size = 52
+			return Hud.Kit.Button(props)
+		end
+		return UI.Round(props)
+	end
+	local function bar(): any
+		local bag, stuffs = ctx:Use("profile.Bag.thing"), ctx:Use("profile.Bag.stuff")
+		local dreams, cases = ctx:Use("profile.Bag.dream"), ctx:Use("profile.Home.cases")
+		local stars, free = ctx:Use("profile.Bag.star"), ctx:Use("session.Home.free")
+		return Bar(ctx, build, {
+			things = Live.Map(function()
+				return things(bag() or {}, dreams() or {}, cases() or {})
+			end),
+			toys = Live.Map(function()
+				local list = {}
+				for _, maker in makers() do
+					local more = maker.list()
+					table.move(more, 1, #more, #list + 1, list)
+				end
+				local made = toys(stuffs() or {}, (stars() or {}).all or 0)
+				return table.move(made, 1, #made, #list + 1, list)
+			end),
+			lights = function()
+				return free() or 0
+			end,
+			make = make,
+		})
+	end
+	if not Hud then
+		ctx.Bin:Add(UI.Hud:Add({
+			id = "home_build",
+			slot = "right",
+			order = 6,
+			build = function()
+				return hammer(can)
+			end,
+		}))
+		ctx.Bin:Add(UI.Hud:Add({ id = "home_bar", slot = "bottom", order = 1, build = bar }))
+		return
+	end
+	local function put(place: string, on: () -> boolean, make_: () -> any): () -> ()
+		local remove: any = nil
+		local stop = Live.Effect(function()
+			local want = on()
+			Live.Untrack(function()
+				if want and not remove then
+					remove = Hud:Put(place, make_)
+				elseif not want and remove then
+					remove()
+					remove = nil
+				end
+				return nil
+			end)
+		end)
+		return function()
+			if type(stop) == "function" then
+				stop()
+			end
+			if remove then
+				remove()
+				remove = nil
+			end
+		end
+	end
+	ctx.Bin:Add(put("tool", can, function()
+		return hammer(nil)
+	end))
+	ctx.Bin:Add(put("tray", build.On, bar))
 end
 
 -- ─── For others ──────────────────────────────────────────────────────────────────────
@@ -479,6 +517,17 @@ function Home.Start()
 				if build.yard == yard then
 					build:Sized(slot)
 				end
+			end
+		end)
+		ctx.Net:On("Rises", function(news)
+			local yard = Home:Yard(news.user)
+			if yard and yard.extras.place then
+				yard.extras.place:Rise()
+			end
+		end)
+		ctx.Net:On("Lights", function(news)
+			if mine and mine.extras.place then
+				mine.extras.place:Lights(news.families)
 			end
 		end)
 		ctx:OnStep(step, { name = "World" })
