@@ -6,6 +6,7 @@
 		egg:Look(land | false, stage) 0 plain, 1 it has a hole and looks out, 2 the lower half is made of the land, 3 all of it
 		egg:Ready(on)                 light in the cracks: it can be opened here
 		egg:Knock(way?, near)         three kicks from inside, towards `way` (a direction in the world); near 0 to 1 = how loud
+		egg:Call(count)               it is warm and wants out: once, twice, impatiently (1 to 3)
 		egg:Gaze(place?)              where its eye goes; nil: to whoever looks at it
 		egg:Crack(level)              1 to 3; egg:Light(colour); egg:Shake(0..1)
 		egg:Kick(strength, side?)  egg:Hop(strength)  egg:Squash(speed)  egg:Touch(from)
@@ -287,6 +288,28 @@ function Egg:Knock(way: Vector3?, near: number?)
 	end
 end
 
+-- The kicks fall on the taps of the sound egg.knock (Stage/Days).
+local CALLS = { { 0, 0.16 }, { 0, 0.15, 0.42 }, { 0, 0.11, 0.22, 0.42, 0.53 } }
+
+function Egg:Call(count: number)
+	local taps = CALLS[count]
+	self._queue = {}
+	for index, seconds in taps do
+		table.insert(self._queue, {
+			seconds = seconds,
+			strength = 0.9 + 0.25 * count,
+			side = if index % 2 == 0 then math.pi / 2 else -math.pi / 2, -- to and fro, so that one sees it from behind
+			loud = 0.5 + 0.15 * count,
+			mute = true,
+			hop = index == #taps and 0.5 + 0.35 * count or nil,
+		})
+	end
+	self._ctx.Stage.Sound:Play("egg.knock", { count = count, at = self.Host })
+	if count == 3 then
+		self._ctx.Stage.Buzz("light")
+	end
+end
+
 function Egg:Touch(from: Vector3)
 	local way = self._base:PointToObjectSpace(from) * Vector3.new(1, 0, 1)
 	if way.Magnitude > 0.01 then
@@ -418,7 +441,12 @@ function Egg:Step(dt: number)
 		if one.seconds <= 0 then
 			table.remove(self._queue, index)
 			self:Kick(one.strength, one.side)
-			self._ctx.Stage.Sound:Play("wood", { at = self.Host, pitch = one.pitch, volume = one.loud })
+			if one.hop then
+				self:Hop(one.hop)
+			end
+			if not one.mute then
+				self._ctx.Stage.Sound:Play("wood", { at = self.Host, pitch = one.pitch, volume = one.loud })
+			end
 			self._ctx.Stage.Fx:Burst("ring", self.Host, {
 				colour = WHITE,
 				size = (0.3 + 0.4 * one.loud) * self._k,

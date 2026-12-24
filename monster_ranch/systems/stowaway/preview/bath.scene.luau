@@ -20,6 +20,9 @@ return function(s)
 				Size = function()
 					return size
 				end,
+				Place = function()
+					return pet.place
+				end,
 			}
 		elseif name == "Land" then
 			return {
@@ -36,6 +39,10 @@ return function(s)
 		end
 		return get(self, name)
 	end
+	-- The kernel has shut it down, because no Mount is there: now there is one.
+	c.kernel._systems.Stowaway.state = "added"
+	c.kernel:_init("Stowaway")
+	c.kernel:Get("Stowaway").Start()
 	for index, look in { { "6FD35A", 2, 0 }, { "4FC3F7", 0, 400 } } do
 		local part = Instance.new("Part")
 		part.Anchored, part.Size = true, Vector3.new(1600, 2, if index == 1 then 500 else 400)

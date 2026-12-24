@@ -11,7 +11,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section nests. Messages:
 2. **It comes along.** Touch it and it hangs on your back in a knitted cloth. Everybody sees it. It sways, hiccups, purrs; stroke it and it squeaks.
    No nest rests: the same two lay again when each of them has lived something new.
 3. **It hears the land.** After a while there is a hole and an eye looks out, at you or at a place. Then the land climbs up the shell
-   (clay, foil, wool...). Then its cracks shine: it can be opened here. 40 minutes of play for a common family, 60 for a rare one, 80 for a legend.
+   (clay, foil, wool...). Then its cracks shine and it knocks, once, twice, impatiently: a tap on it
+   opens it here, or she carries it on to where she wants it. 40 minutes of play for a common family, 60 for a rare one, 80 for a legend.
 4. **It wants to see something.** One wish at a time, a picture above it: a place it leans to (it knocks, faster the nearer you are), getting wet, a
    mouse hole, the head of a hill, a song in three sizes, a ring won, another egg. There: hearts, and a sixth less to wait. Then it shows
    a hand: stroke it, and it thinks of the next one. Three in its life, so half the time for whoever takes the long way round.
@@ -42,7 +43,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section nests. Messages:
 - No dice: the first of the two gives the family, the second the coat (else the first).
 - Warmth is counted for every land by itself and never lost. The stuff is that of the land where you open it.
 - Who has not moved for 90 seconds only holds the egg. A dream is no land.
-- Nine eggs may wait; a gift always fits. Cradles, and so beds: 1, and one more at home steps 3, 6 and 9.
+- A full nest lays none; the egg on her back and the one that hops leave their place free, and a gift always fits. Cradles, and so beds: 1, and one more at home steps 3, 6 and 9.
 - "Home" works from everywhere. No egg can be lost, broken, sold or stolen.
 - The corner at -36, -36 from the middle of a ranch, 13 studs around, is kept free by `home`.
 - No gold on eggs: gold means Big. Yellow families show the colour of their light.

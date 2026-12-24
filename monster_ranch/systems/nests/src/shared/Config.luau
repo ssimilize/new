@@ -7,7 +7,10 @@ return {
 	-- Laying: two friends at home who share so many memories; the pool a player needs (after the first Hill)
 	SHARED = 3,
 	LIGHTS = 4,
-	MOST = 9, -- eggs that wait; more cannot be laid, but a gift always fits
+	-- A full nest lays none: one egg in each, the one on her back and the one that hops do not count. A gift always fits
+
+	-- Warm, and in a land where it can be opened: it calls once, twice, impatiently, and then lets her go her way for a while
+	CALLS = { first = 1.2, every = 4.5, rest = 22 },
 
 	-- Where the nests stand, in studs from the middle of a ranch: a corner that the home keeps free
 	PLACE = { x = -36, z = -36, room = 10 },

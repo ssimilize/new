@@ -14,7 +14,7 @@ People with teams of monsters, and what friends do for each other. Contract: `sr
   the road (`Calendar.champions`): beaten once more it throws you a jar of the weather on its scarf, and sews a silver piece.
 - **Three of Plush Hills:** Mister Hold holds on to what was nice (the body that hit you comes back two beats later), Professor Darn wears his
   bodies in pairs (first and third the same), Sir Thimble gets braver with every star. **Three of Jelly Lagoon:** Moo is no kitten while her
-  ring holds, Custard has nerves (hit: a kitten; has hit: one larger), Octavio juggles horse, house, kitten, the other way round after a star.
+  ring holds, Custard has nerves (hit: a kitten; has hit: one larger), Pulpino juggles horse, house, kitten, the other way round after a star.
   Their brains are `shared/Habits`, rows added to those of `ring`; what gives them away on the body is `Person:_tell`.
 - **Cups** (`server/Cups`): eight lanterns on the square of each land. Small Cup 3 lights, Great Cup 8. Everybody rings everybody once,
   folk fill up to four, everybody goes home with a sash for something she has really done.
@@ -22,6 +22,12 @@ People with teams of monsters, and what friends do for each other. Contract: `sr
   team of somebody who has gone home, and it plays as she plays (`Ring:Habit`). The first win of the day is the jar beside the fire. Whoever
   leaves with three monsters and 40 choices behind her goes onto a shared shelf (`Services.Shelf`), without name or user id; so nobody can
   be told whom her own three met. While the shelf is empty, somebody made up sits there.
+- **From fire to fire** (`server/Rows`): after a win the next team hops in at the same fire, a little stronger every third time. A lost ring or ten
+  minutes elsewhere end the row; the best one stays, as hands on her scarf (`global.Folk.rows`) and as topic `Row` from the second fire on.
+- **One prompt over another player** (`client/World/Beside`): her face; it opens the tray with gift, ring, saddle and ear.
+- **Asks** (`server/Asks`): one question at a time for everybody who asks a player something. A no is quiet for ten minutes; `asks` = all, friends, none.
+- **Baron Most** (`client/World/Baron`, `Cast.Barons`) stands beside his work in Toon, Plush and Jelly with one part far too large: hat, foot, nose.
+  He is there from Mama Mountain on, and shrinks to himself when his piece of the land is sewn.
 - **Swaps and gifts** (`server/Swaps`): two friends on a blanket.
 - **The shop** (`Kit/shop`, look `chester`): a suitcase as large as a room, and Chester, a chest of drawers on legs. A hand of foam shows how
   many pieces one may still take this week (`Body:Hold("folk/many_<n>")`, mood `show`); none: he waves until Saturday. Selling is hero_studio's.

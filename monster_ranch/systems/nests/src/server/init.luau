@@ -20,7 +20,7 @@
 	  Nests:Jar(player, coat) -> n                             she has won a weather; n = how many of it she has now
 	  Nests:Stray(player, line?) -> boolean                    a lost egg stands near her now (Hollows, the way itself)
 
-	Cheats: laying from afar, somebody else's friends, an egg without anything new, opening too early or in a land one has only heard of,
+	Cheats: laying from afar or into a full nest, somebody else's friends, an egg without anything new, opening too early or in a land one has only heard of,
 	a stuff or a jar one does not have, warming while asleep, wishes that nobody made. Each has a spec. Warmth is counted here, by the server's clock.
 ]]
 
@@ -226,7 +226,7 @@ local function lay(player: Any, args: Any): Any
 		ctx:Fail("Make friends with your first Hill, then they will nest.")
 	elseif Rules.shared(a, b) < Config.SHARED then
 		ctx:Fail("They need more memories together.")
-	elseif count(save.eggs) >= Config.MOST then
+	elseif Rules.lying(save) >= Rules.nests(Home:Step(player)) then
 		ctx:Fail("Your nests are full.")
 	end
 	local pair = Rules.pair(args.a, args.b)

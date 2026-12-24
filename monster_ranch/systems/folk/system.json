@@ -19,11 +19,14 @@
     "Folk:Beaten(player, who) -> boolean",
     "Folk:Where(who) -> x, z",
     "Folk:Sack(player) -> row | nil",
+    "Folk:Row(player) -> now, best",
+    "Folk:MayAsk(from, to) -> ok, why | nil; Folk:Ask(from, to, kind, seconds, more?); Folk:Said(from, to, yes)",
+    "Folk:Camp(land) -> { x, z } | nil",
     "client: Folk:Near(), Folk:Where(who), Folk:Body(parent, look), Folk:Thing(name, parent, options?)"
   ],
   "events": [
-    "Topics Beaten, Freed, Swapped, Camp, Cup",
-    "Actions Greet, Untie, Cup, Offer, Put, Shake, Leave, Return",
+    "Topics Beaten, Freed, Swapped, Camp, Cup, Row",
+    "Actions Greet, Untie, Cup, Offer, Put, Shake, Leave, Return, Wave, Asks",
     "Events Met, Swapped"
   ],
   "extension_points": [

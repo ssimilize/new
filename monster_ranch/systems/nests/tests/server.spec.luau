@@ -24,6 +24,7 @@ return function(t)
 			function()
 				local w = World.new(t)
 				local p = w:Join()
+				w.step[p] = 5 -- room for a second one
 				expect(w.h:Reject(p, "Nests.Lay", { a = "m1", b = "m3" })).toBe(
 					"They need more memories together."
 				)
@@ -54,19 +55,30 @@ return function(t)
 			end
 		)
 
-		it("lies in no more than nine places, but a gift always fits", function()
+		it("a full nest lays none, but a gift always fits, and the one on her back leaves room", function()
 			local w = World.new(t)
 			local p = w:Join()
-			for _ = 1, 9 do
-				w.h:System("Nests"):Give(p, { line = "jellow", way = "gift" })
+			local id
+			for _ = 1, t.Shared("Nests", "Rules").nests(1) do
+				id = w.h:System("Nests"):Give(p, { line = "jellow", way = "gift" })
 			end
+			local before = w.h:Section(p, "Nests").next
 			expect(w.h:Reject(p, "Nests.Lay", { a = "m1", b = "m2" })).toBe("Your nests are full.")
+			expect(w.h:Section(p, "Nests").next).toBe(before)
 			expect(w.h:System("Nests"):Give(p, { line = "jellow", way = "gift" }) ~= nil).toBe(true)
+			w.h:Advance(3)
+			w.h:Call(p, "Nests.Carry", { egg = id })
+			w.h:Advance(3)
+			w.h:Reject(p, "Nests.Lay", { a = "m1", b = "m2" }) -- the gift lies there now
+			w.step[p] = 5 -- a larger home has more of them
+			w.h:Advance(3)
+			w.h:Call(p, "Nests.Lay", { a = "m1", b = "m2" })
 		end)
 
 		it("forgets the pair when one of them lives with somebody else", function()
 			local w = World.new(t)
 			local p = w:Join()
+			w.step[p] = 5
 			w.friends[p].m3.memories = table.clone(w.friends[p].m2.memories) -- these two have seen the same
 			w.h:Call(p, "Nests.Lay", { a = "m1", b = "m2" })
 			expect(w.h:Section(p, "Nests").lived["m1 m2"]).toEqual({ 4, 4 })

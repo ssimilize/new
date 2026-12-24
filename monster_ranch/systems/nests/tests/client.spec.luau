@@ -124,6 +124,43 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("a warm egg calls once, twice, impatiently, rests, and a tap on it opens it", function()
+			local w = World.new(t)
+			local p = w:Join()
+			local id = w.h:Call(p, "Nests.Lay", { a = "m1", b = "m2" }).egg
+			w.h:Advance(1)
+			w.h:Call(p, "Nests.Carry", { egg = id })
+			local c = w:Screen(p)
+			c:Advance(1)
+			local egg = c.kernel:Get("Nests"):Back()
+			local heard = {}
+			local call = egg.Call
+			egg.Call = function(self, count)
+				table.insert(heard, count)
+				return call(self, count)
+			end
+			c:Advance(12)
+			expect(heard).toEqual({}) -- cold: not a sound of that kind
+			warm(w, p, id, "toon")
+			w.h:System("Nests"):Jar(p, "candy") -- makes the save travel
+			c:Advance(15)
+			expect(c:Problems()).toEqual({})
+			expect(heard).toEqual({ 1, 2, 3 })
+			c:Advance(10)
+			expect(#heard).toBe(3)
+			c:Advance(12)
+			expect(heard[4]).toBe(1)
+			-- the finger finds the egg itself
+			local camera = c.world.workspace.CurrentCamera
+			local at = camera:WorldToViewportPoint(egg.Host.Position)
+			if at.Z > 0 then
+				c:Finger(Vector2.new(at.X, at.Y)):Up()
+				c:Advance(0.5)
+				expect(c.kernel:Get("Nests"):Back()).toBeNil()
+			end
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("opens by itself when nobody taps, and gives the egg back when the server refuses", function()
 			local w = World.new(t)
 			local p = w:Join()

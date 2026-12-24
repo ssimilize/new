@@ -27,6 +27,8 @@
 	  Rules.nearest(spots, x, z) -> spot | nil
 	  Rules.weather(egg) -> coat                 which of the ten skies it would love to see: never the one it wears
 	  Rules.sky(egg, coat, seconds, land) -> boolean      carried under a weather; true: from now on it wears it
+	  Rules.lying(save) -> n                     how many eggs lie in her nests
+	  Rules.calls(n) -> count, seconds           the n-th call of a warm egg: it knocks once, twice, impatiently, and rests
 	  Rules.knocks(away) -> seconds | nil        between two knocks: the nearer, the faster. nil: it hears nothing
 	  Rules.stage(share) -> 0..3                 how much of the shell is already what the land is made of
 ]]
@@ -95,6 +97,21 @@ end
 
 function Rules.warm(egg: Any, land: string, seconds: number, times: number)
 	egg.warm[land] = math.min(Config.WARM[4], (egg.warm[land] or 0) + seconds * times)
+end
+
+-- How many lie in the nests: not the one on her back, and not the one that hops after her.
+function Rules.lying(save: Any): number
+	local n = 0
+	for id in save.eggs do
+		n += if id ~= save.carry and id ~= save.tail then 1 else 0
+	end
+	return n
+end
+
+-- The n-th call of a warm egg: how often it knocks, and seconds until the next one.
+function Rules.calls(n: number): (number, number)
+	local which = (n - 1) % 3 + 1
+	return which, if which == 3 then Config.CALLS.rest else Config.CALLS.every
 end
 
 function Rules.leading(egg: Any): (string?, number)

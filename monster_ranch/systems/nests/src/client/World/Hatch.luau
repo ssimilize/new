@@ -315,6 +315,15 @@ function Hatch:_film()
 		name = "Nests.Hatch",
 		priority = 50,
 		blend = 0.7,
+		film = true,
+		-- the egg, on its way from the back too; then the one who came out of it
+		subject = function()
+			local body = self._body
+			if body and not body.gone then
+				return body.place.Position + Vector3.new(0, STUDS / 2, 0), STUDS
+			end
+			return if self._egg then self._egg.Host.Position else self._seat.Position, 4 * K
+		end,
 		step = function(dt)
 			time += dt
 			local goal = if self._state == "hop"

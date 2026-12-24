@@ -17,3 +17,6 @@ Systems: `nests`, `folk`, `village`, `stowaway`. Newest last. A session that tak
 - Later: a rule of the week for the cups, twin eggs, wishes `view`, `sea`, `seek`, folk for the six folded lands.
 - 2026-12-24T18:53:22Z doing: folk: all four systems and NUMBERS 17 committed; specs and five pictures wait in the queue, scene folk waits for the bus
 - 2026-12-24T19:32:00Z doing: folk: review points mended and committed; Chester's shop built; specs and pictures in the line
+- 2026-12-24T20:10:38Z doing: folk: comeback 2 and 5, memory cup, Opening for the cups, mornings committed; specs and three pictures in the line
+- 24 Dec, evening (lead's order 1 to 5): from fire to fire `5f0c5542`, one prompt over a player and one ask at a time `f03065cb`, Baron Most in three lands `0e4f79c7`, words of the review `84a4ebd6`; the egg on her back calls when it is warm, a full nest lays none, the hatching film says its subject.
+- Last whole run (before these steps): 96 green, 2 red in folk/client, both waited too short for what is built over several frames; mended, not run again yet.

@@ -36,6 +36,7 @@ local shows: { Any } = {}
 local flights: { Any } = {} -- eggs on their way home
 local offer: Any = nil -- "open it here", wherever I am
 local knock = 2 -- seconds until the next one
+local calls = 0 -- how often the warm egg on my back has called
 local FLAT = Vector3.new(1, 0, 1)
 local OTHERS = 6 -- so many eggs of others are drawn, the nearest
 
@@ -180,8 +181,9 @@ local function pair(): { string }?
 	local Friends = ctx:Get("Friends")
 	local team = Friends and Friends:Team() or {}
 	local bigEnough = (ctx:Get("Big") and ctx:Get("Big"):Pool() or 0) >= Config.LIGHTS
-	if not bigEnough then
-		return nil
+	local place = ctx.Store:Get("session.Nests.place")
+	if not bigEnough or not place or Rules.lying(save) >= place.count then
+		return nil -- a full nest lays none
 	end
 	for index, a in team do
 		for other = index + 1, #team do
@@ -399,6 +401,12 @@ local function hear(feet: CFrame, dt: number)
 	local land = Me.land(feet.Position)
 	local ready = Rules.ready(egg, land, ctx:Now()) ~= nil
 	back:Ready(ready)
+	if ready and calls == 0 then
+		knock = math.min(knock, Config.CALLS.first) -- it has just become warm, or I have come into its land
+		calls = 1
+	elseif not ready then
+		calls = 0
+	end
 	local like = egg.wish and egg.wish.land == land and egg.wish.at
 	local way = like and not ready and Vector3.new(like.x - feet.X, 0, like.z - feet.Z)
 	local every = way and Rules.knocks(way.Magnitude)
@@ -414,8 +422,10 @@ local function hear(feet: CFrame, dt: number)
 		knock = every
 		back:Knock(way, 1 - every / 6.5)
 	elseif ready then
-		knock = 5
-		back:Knock(nil, 0.35)
+		local often, pause = Rules.calls(calls)
+		calls += 1
+		knock = pause
+		back:Call(often)
 	else
 		knock = 2
 	end
