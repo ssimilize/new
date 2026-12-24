@@ -60,6 +60,8 @@ local SHADOWS = 48 -- so many things take or lose theirs in one look when the le
 local SHELF = 24 -- idle ones kept of each thing
 local MEGABYTES = 64 -- of the 600 a small phone has: about 740,000 triangles
 local ROOMY = 256 -- on a PC or a console: all worlds and what players put up
+local SPARE = 2 -- of these stay free: room is made for what a thing was guessed to weigh, and it may weigh more
+local AHEAD = 0.8 -- so much of it home takes before anybody asks; the rest is for what is really put up
 local CRAFTS = 16 -- so many keep their relief there (Skins.LIVE on a phone)
 local HOME = { toon = true, flight = true, birth = true } -- the ranch, everybody's flight, the night of the stars
 local ALONE = { Decor = true, Toys = true, Shop = true }
@@ -125,6 +127,7 @@ function Kit.new(kernel: Any)
 	end, if self.Roomy then CRAFTS else nil))
 	self._bin:Add(self._idle)
 	self._memory = Bake.memory(self._most)
+	self._most -= SPARE
 	self.Memory = self._memory.Budget
 	self._line = self._bin:Add(Bake.new({
 		slice = SLICE,
@@ -338,13 +341,18 @@ function Kit:_batch(): { any }
 			if entry.form or entry.asked or entry.never or entry.failed then
 				continue
 			end
-			if rank > 0 and rank ~= checked then
-				checked = rank
-				if not self:_room((self._dues + AT_A_TIME) * GUESS, rank) then
+			if rank ~= checked then
+				checked, most = rank, AT_A_TIME
+				if rank == 0 then
+					most = math.min(most, (self._most * AHEAD - self._megabytes) // GUESS - self._dues)
+				elseif not self:_room((self._dues + AT_A_TIME) * GUESS, rank) then
 					most = (self._most - self._megabytes) // GUESS - self._dues -- the half of a world is better than none
 				end
 			end
 			if #list >= most then
+				if rank == 0 and most < AT_A_TIME then
+					break -- home has its share: the lands around it get the rest
+				end
 				return list
 			end
 			table.insert(list, entry)
@@ -477,7 +485,7 @@ function Kit:_weigh(triangles: number)
 end
 
 -- Makes room for so many megabytes: the longest unused goes first, then the farthest of the worlds that are next, but
--- none that comes before `rank`. Nothing of home and nothing that stands somewhere. False = there is not enough.
+-- none that comes before `rank`; home comes last. Nothing that stands somewhere. False = there is not enough.
 function Kit:_room(megabytes: number, rank: number): boolean
 	if self._megabytes + megabytes <= self._most then
 		return true
@@ -495,7 +503,10 @@ function Kit:_room(megabytes: number, rank: number): boolean
 			if not alone and entry.world == self._left and entry.used > now - STILL_SEEN then
 				own = JUST_LEFT
 			end
-			if alone or (not HOME[entry.world] and (not own or own > rank)) then
+			if not alone and HOME[entry.world] then
+				own = 0.5 -- home goes last, and only for what is put up now: more belongs to Toon than a phone can hold
+			end
+			if alone or not own or own > rank then
 				table.insert(list, { entry = entry, rank = own or math.huge })
 			end
 		end
