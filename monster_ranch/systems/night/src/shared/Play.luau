@@ -2,11 +2,11 @@
 	Play: one night, step by step: who comes, what laughs at what, who sucks what out, what the machine asks. Pure: no clock, no body, no player. The
 	server steps it ten times a second, a spec plays forty nights with it in a moment. All light is moved by the book (Light), never here.
 
-	  Play.new({ plan = Waves.of(...), yard = Yard.new(...), book = Light.new(...), acts = { [id] = act }, places = { [id] = { x, z } }, seed? }) -> play
+	  Play.new({ plan = Waves.of(...), yard = Yard.new(...), book = Light.new(...), acts = { [id] = act }, places = { [id] = { x, z } }, seed?, start? = seconds until the first wave }) -> play
 	  play.riders[user] = { x, z }                    the server writes where they are; the light of a burst sack goes to the nearest
 	  play:Step(dt) -> news                           news = { { what, ... } }, only of this step:
-	        come { who, kind, size, way } | laugh { who, thing, act, double } | dull { thing } (the crowd knows that one) | roll { who, thing?, user, lights }
-	        suck { who, thing, lights, size } | grab { who, user } | home { who, lights } | land { thing, size } | wave { n, moved = { [user] = true } }
+	        come { who, kind, size, way } | laugh { who, thing, act, double } | dull { thing } (the crowd knows that one) | roll { who, thing?, user, lights, kind }
+	        suck { who, thing, lights, size } | grab { who, user } | home { who, lights } | land { thing, size } | call { n } comes now | wave { n, moved = { [user] = true } } is past
 	        ask { sizes } | met | take { thing, lights } | tip { user, lights } | full | over { won, kept }
 	        hot { thing } | bowl { way } | polish { who, thing } | umbrella { who } | pillow { who, thing } | sheet { who } | parcel { user }
 	  play:Draw(user, from, to, size) -> flight | nil, why        play:Shrink(user, id) -> boolean
@@ -58,7 +58,7 @@ function Play.new(options: any): any
 		last = nil, -- who moved a light last: the machine tips its cart out to her
 		t = 0,
 		wave = 0,
-		next = START,
+		next = options.start or START,
 		asks = nil,
 		asked = 0,
 		grabs = 0,
@@ -139,7 +139,10 @@ function Play:_roll(one: any, thing: any, bowls: boolean?)
 	end
 	local lights = self.book:Burst(one.who, user)
 	self.crowd[one.who] = nil
-	self:_tell("roll", { who = one.who, thing = thing, user = user, lights = lights })
+	self:_tell(
+		"roll",
+		{ who = one.who, thing = thing, user = user, lights = lights, kind = one.kind.id, trick = one.trick }
+	)
 	if one.trick == "rope" then
 		for _, other in self.crowd do
 			if other.trick == "rope" and other.wave == one.wave then
@@ -195,6 +198,7 @@ function Play:_come()
 	if self.wave < #waves and (self.t >= self.next or empty and self.t - self.quiet >= Rules.PAUSE) then
 		self:_over(self.wave)
 		self.wave += 1
+		self:_tell("call", { n = self.wave })
 		self.next = self.t + (if self.plan.night == 1 then FIRST_GAP else Rules.GAP)
 		for _, row in waves[self.wave].list do
 			table.insert(self.queue, { at = self.t + row.at, row = row })

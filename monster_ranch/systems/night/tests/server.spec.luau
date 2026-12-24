@@ -1,0 +1,221 @@
+-- A night on the server: the bell, the table, five waves, a guest with her lantern, morning, and whoever cheats.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Config, Field, Crowd, Rules =
+		t.Shared("Night", "Config"),
+		t.Shared("Night", "Field"),
+		t.Shared("Night", "Crowd"),
+		t.Shared("Night", "Rules")
+
+	local function boot()
+		local at = {}
+		local h = t.TestKernel.new({
+			systems = { "big", "bag", "home", "night" },
+			stubs = {
+				Land = {
+					Thing = function() end,
+					Pocket = function() end,
+					Height = function()
+						return 20
+					end,
+				},
+				Mount = {
+					Where = function(_, p)
+						return at[p.UserId]
+					end,
+					Near = function(_, p, x, z, reach)
+						local one = at[p.UserId]
+						return one ~= nil and (one.x - x) ^ 2 + (one.z - z) ^ 2 < reach * reach
+					end,
+					Busy = function() end,
+					Lead = function() end,
+					Put = function(_, p, x, _, z)
+						at[p.UserId] = { x = x, z = z }
+					end,
+				},
+				Story = {
+					Did = function()
+						return false
+					end,
+				},
+				Friends = {
+					Families = function()
+						return 4
+					end,
+					List = function()
+						return { "m1" }
+					end,
+					Get = function() end,
+					Key = function(_, p, id)
+						return "m_" .. p.UserId .. "_" .. id
+					end,
+					Home = function()
+						return {}
+					end,
+				},
+			},
+		})
+		local w = { h = h, at = at }
+		local Home = h:System("Home")
+		function w.join()
+			local p = h:Join()
+			h:Advance(1)
+			at[p.UserId] = { x = 0, z = 0 }
+			return p
+		end
+		-- She stands in the frame of that ranch.
+		function w.stand(p, owner, x, z)
+			local wx, wz = Home:Spot(owner, x, z)
+			at[p.UserId] = { x = wx, z = wz }
+		end
+		function w.bell(p)
+			w.stand(p, p, Field.bell(Home:Pieces(p)))
+		end
+		function w.ring(p, bell)
+			w.bell(p)
+			return h:Call(p, "Night.Ring", { bell = bell or 1 })
+		end
+		function w.row(p)
+			return h:Client(p).global.Night.open["u" .. p.UserId]
+		end
+		-- Advances until this is so.
+		function w.till(seconds, fn)
+			for _ = 1, seconds do
+				h:Advance(1)
+				if fn() then
+					return true
+				end
+			end
+			return false
+		end
+		return w
+	end
+
+	describe("Night, server", function()
+		it("the first one: rung, set, played by the yard alone, and it is morning again", function()
+			local w = boot()
+			local p = w.join()
+			w.stand(p, p, 0, 55)
+			expect(w.h:Reject(p, "Night.Ring", { bell = 1 })).toBe("Come to the bell.")
+			w.h:Advance(2)
+			expect(w.ring(p).night).toBe(1)
+			w.h:Advance(2)
+			local seen = w.h:Call(p, "Night.Look", { user = p.UserId })
+			expect(seen.night).toBe(1)
+			expect(#seen.ways).toBe(2)
+			local awake = 0
+			for _, one in seen.things do
+				awake += one.lights + one.coming
+			end
+			for _, n in seen.hands do
+				awake += n
+			end
+			expect(awake).toBe(12) -- six of hers, the rest lent by the one below
+			local dawn = w.till(180, function()
+				local row = w.row(p)
+				return row and row.phase == "dawn"
+			end)
+			assert(dawn, "no morning in three minutes")
+			expect(w.row(p).won).toBe(true)
+			expect(w.h:Section(p, "Night").best).toBe(1)
+			local last = w.h:LastEvent(p, "Night.Dawn").payload
+			expect(last.first).toBe(true)
+			expect(last.stars).toBe(0) -- she has only watched
+			expect(w.h:System("Bag"):Count(p, "stuff", "ink")).toBe(Config.STUFFS)
+			w.h:Advance(Config.DAWN + 1)
+			expect(w.row(p)).toBe(nil)
+			expect(w.h:Session(p, "Night").night).toBe(false)
+			expect(w.ring(p).night).toBe(2)
+		end)
+
+		it("pays a wave to whoever has moved a light in it, and only her", function()
+			local w = boot()
+			local p, q = w.join(), w.join()
+			w.bell(p)
+			w.stand(q, p, 20, 20)
+			w.ring(p)
+			w.h:Advance(2)
+			expect(w.h:Session(q, "Night").night).toBe(p.UserId)
+			local seen = w.h:Call(q, "Night.Look", { user = p.UserId })
+			expect(seen.hands["u" .. q.UserId]).toBe(Rules.GUEST)
+			local id
+			for one, thing in seen.things do
+				id = if thing.lights + thing.coming == 0 and thing.cap > 0 then one else id
+			end
+			w.till(30, function()
+				return w.row(p).phase == "on"
+			end)
+			expect(w.h:Call(q, "Night.Draw", { user = p.UserId, from = "me", to = id, size = 1 }).ok).toBe(
+				true
+			)
+			expect(w.h:Call(q, "Night.Draw", { user = p.UserId, from = "me", to = "zzz", size = 1 }).ok).toBe(
+				nil
+			)
+			assert(
+				w.till(90, function()
+					return w.h:System("Bag"):Count(q, "star", "all") > 0
+				end),
+				"the wave pays nothing"
+			)
+			expect(w.h:System("Bag"):Count(q, "star", "all")).toBe(75)
+			expect(w.h:System("Bag"):Count(p, "star", "all")).toBe(0)
+			-- She goes, and her light with her.
+			w.stand(q, p, 300, 0)
+			w.h:Advance(Config.GONE + 2)
+			expect(w.h:Session(q, "Night").night).toBe(false)
+			w.h:Advance(2)
+			expect(w.h:Call(p, "Night.Look", { user = p.UserId }).hands["u" .. q.UserId]).toBe(nil)
+		end)
+
+		it("tells where they are, and nobody outside may touch anything", function()
+			local w = boot()
+			local p, q = w.join(), w.join()
+			w.stand(q, p, 200, 0)
+			w.ring(p)
+			w.h:Advance(2)
+			expect(w.h:Call(q, "Night.Look", { user = p.UserId }).night).toBe(1) -- one sees it from afar
+			expect(w.h:Reject(q, "Night.Shrink", { user = p.UserId, id = "l1" })).toBe(
+				"You are not in this night."
+			)
+			w.h:Advance(2)
+			expect(w.h:Reject(q, "Night.Bump", { user = p.UserId, who = 1 })).toBe(
+				"You are not in this night."
+			)
+			w.till(40, function()
+				local stream = w.h.adapters.log.streams[q]
+				return stream ~= nil and stream["Night.Crowd"] ~= nil
+			end)
+			local list = Crowd.read(w.h.adapters.log.streams[q]["Night.Crowd"].packet, 4)
+			expect(#list >= 1).toBe(true)
+			expect(list[1].x ^ 2 + list[1].z ^ 2 < 62 ^ 2).toBe(true)
+			expect(list[1].size).toBe(0)
+		end)
+
+		it("leaves the ranch as it was: nothing of it is saved, and it ends with its owner", function()
+			local w = boot()
+			local p, q = w.join(), w.join()
+			w.stand(q, p, 10, 10)
+			local before = t.Loader and w.h:Section(p, "Home").pieces
+			w.ring(p)
+			w.h:Advance(20)
+			expect(w.h:Section(p, "Home").pieces).toEqual(before)
+			expect(w.h:Session(q, "Night").night).toBe(p.UserId)
+			w.h:Leave(p)
+			w.h:Advance(1)
+			expect(next(w.h:Client(q).global.Night.open)).toBe(nil)
+			expect(w.h:Session(q, "Night").night).toBe(false)
+		end)
+
+		it("stops when its owner has enough, without a price", function()
+			local w = boot()
+			local p = w.join()
+			w.ring(p)
+			w.h:Advance(20)
+			w.h:Call(p, "Night.Stop")
+			expect(w.row(p).phase).toBe("dawn")
+			expect(w.h:Section(p, "Night").best).toBe(0)
+			w.h:Advance(Config.DAWN + 1)
+			expect(w.ring(p).night).toBe(1)
+		end)
+	end)
+end
