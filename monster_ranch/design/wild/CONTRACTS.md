@@ -316,11 +316,12 @@ Actions  Build { place, have } 1        a new place, 150 stars for each that sta
          Tonight { place, size } 5      from the lantern at the gate: so large she works from now on -> { size }         Woken {} 1: the morning was seen
          Use { what, key? } 2           from the line, out in the land: buns, flower, biscuit (for this wild one), leaves (jump again in the air: `Mount:Lend`)
          Join { place } 0.5             later: played one of its twelve toys with it: one note more, once a round, not before 15 s of it
-Topics   Shown { place, id }            Fetched { works }
+         Party {} 1                     the candles of the party cake -> { till }: 5 minutes all dance, visitors come now, then the last small piece is left
+Topics   Shown { place, id }            Fetched { works }            Partied { owner, till }: she was there until it was eaten
 Cues     Made place, work, size
 P  places = { garden = { id, size, since, work = 0..1, done = size, on = slot } }, crate = { fruit, flour, bale, stone }, line = { [work] = uses }, first (later: wall)
 S  morning = false | { works, short }, lamp, speed      G  crews = { u2 = { [place] = { id, line, .., size, away, done, on } } }, heaps = { u2 = { [good] = 0..5 } },
-         lines = { u2 = { [work] = uses } }, out = { u2 = { id, till } }: what she carries now, seen by everybody
+         lines = { u2 = { [work] = uses } }, out = { u2 = { id, till } }: what she carries now, seen by everybody; party = { u2 = { till, slot } }
 Server   Busy(player, id) -> place | nil     Works(player, place) -> boolean     Line(player) -> { [work] = uses }     Use(player, work) -> boolean
 Shared   Tables.run(state, hours): pure, from event to event; the phone draws the same (Tables.later)
 Pieces   a great one is a thing of the home, `made_<work>`; on = its slot. Its look: systems/made, its act: work Places.made
