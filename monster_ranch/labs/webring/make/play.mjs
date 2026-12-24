@@ -65,7 +65,7 @@ if (what === 'flow') {
 		await upto('breath', 1); await run(0.25); await shot('07_shrinks'); await upto('choice'); await run(0.6); await shot('08_choice'); await p.evaluate(() => webring.decide(false)); await run(0.7); await shot('09_kept');
 		await p.evaluate(() => { webring.enter(3); webring.begin(); }); await p.waitForTimeout(2500); await run(1.9); await shot('10_hill');
 		await p.evaluate(() => { const w = webring, G = w.G; for (let n = 0; n < 9000 && !(G.mode === 'lost' && G.step >= 1); n++) { const b = G.beat; if (G.mode === 'beat' && b.open && b.answer === null) { const bad = G.fight.choices().find((c) => w.Rules.WIN[c][b.p.final.body] < 0); if (bad !== undefined) w.choose(bad); } w.step(1 / 60); } }); await run(0.8); await shot('11_lost');
-		for (const [trick, n] of [['cloud', 12], ['comet', 13], ['twice', 14]]) { await p.evaluate((trick) => { const w = webring; w.enter(4); const f = w.G.fight; f.who = { line: 'inklet', pool: 3, brain: 'any', tricks: [trick] }; f.pool = 3; f.beat = 5; f.charge = 3; f.rng = () => 0.3; w.G.foe.size = 3; w.begin(); }, trick); await p.waitForTimeout(1500); await run(1.05 + (trick === 'comet' ? 1.35 : trick === 'cloud' ? 1.0 : 0.62)); await shot(`${n}_${trick}`); }
+		for (const [trick, n] of [['cloud', 12], ['comet', 13], ['twice', 14]]) { await p.evaluate((trick) => { const w = webring; w.enter(4); const f = w.G.fight; f.who = { line: 'inklet', pool: 3, brain: 'any', tricks: [trick] }; f.pool = 3; f.beat = 5; f.charge = 2; f.rng = () => 0.3; w.G.foe.size = 3; w.begin(); }, trick); await p.waitForTimeout(1500); await run(1.05 + (trick === 'comet' ? 1.35 : trick === 'cloud' ? 1.0 : 0.62)); await shot(`${n}_${trick}`); }
 		await p.evaluate(() => webring.strike()); await run(0.1); await shot('15_bolt');
 		await p.close();
 	}
@@ -106,6 +106,36 @@ if (what === 'bots') {
 	}
 	const log = await p.evaluate(() => JSON.parse(localStorage.getItem('webring.log') || '[]'));
 	fs.writeFileSync(path.join(out, 'log.json'), JSON.stringify(log, null, 1)); console.log(log.length, 'fights in the log; one beat:', JSON.stringify(log.find((l) => l.fight === 'd')?.beats[1]));
+}
+
+if (what === 'page') { // one whole fight in real time at the sizes the concept page gives it, by taps: won once, lost once
+	for (const [screen, size] of Object.entries({ phone375: { width: 375, height: 281 }, pc: { width: 1280, height: 720 } })) {
+		const p = await page(size), shot = (n) => p.screenshot({ path: path.join(out, `${screen}_${n}.jpg`), type: 'jpeg', quality: 90 });
+		await shot('0_title'); await p.mouse.click(size.width / 2, size.height / 2);
+		for (const wish of ['won', 'lost']) {
+			if (wish === 'lost') await p.evaluate(() => webring.open(1));
+			const t0 = Date.now(); let taps = 0, seen = null, n = 0, end = null, small = 1e9;
+			while (Date.now() - t0 < 90000 && !end) {
+				const s = await p.evaluate((wish) => {
+					const w = webring, G = w.G, b = G.beat;
+					if (G.mode === 'choice') return { end: 'won' }; if (G.mode === 'lost' && G.step >= 1) return { end: 'lost' };
+					if (G.mode !== 'beat' || !b.open || b.closed || b.answer !== null || w.clock() < b.lastPop + 0.45 || b.popped !== b.p.pops.length) return { show: !!G.show };
+					const may = G.fight.choices(), foe = b.p.final.body, a = wish === 'won' ? b.p.right[0] ?? foe : may.find((c) => w.Rules.WIN[c][foe] < 0) ?? may[0];
+					return { a, hits: G.hits.map((h) => [h.x, h.y, h.w, h.h]) };
+				}, wish);
+				if (s.end) end = s.end;
+				else if (s.a !== undefined && s.hits.length) { // the four silhouettes stand in one column, the hill on top
+					const right = Math.max(...s.hits.map((h) => h[0])), col = s.hits.filter((h) => h[0] > right - 12).sort((q, r) => r[1] - q[1]), h = col[s.a]; small = Math.min(small, h[2], h[3]);
+					await p.mouse.click(h[0] + h[2] / 2, h[1] + h[3] / 2); taps++; if (n < 2) await shot(`${wish}_${n}a`);
+					await p.waitForFunction(() => webring.G.show, null, { timeout: 6000 }).catch(() => {}); if (n < 3) { await p.waitForTimeout(120); await shot(`${wish}_${n}b`); } n++;
+				} else await p.waitForTimeout(25);
+			}
+			await p.waitForTimeout(500); await shot(`${wish}_end`);
+			console.log(screen, `wanted ${wish}, got ${end}`, `${taps} taps, ${((Date.now() - t0) / 1000).toFixed(0)} s, smallest target ${Math.round(small)} px`);
+		}
+		console.log(screen, 'log', await p.evaluate(() => JSON.parse(localStorage.getItem('webring.log')).map((l) => `${l.fight}:${l.won}`).join(' ')));
+		await p.close();
+	}
 }
 
 if (what === 'speed') {

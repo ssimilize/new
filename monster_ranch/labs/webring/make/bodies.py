@@ -19,7 +19,8 @@ def body(line, form):
 ORDER = "stand yell wind hit air blink ouch shock dizzy1 dizzy2 win1 win2 win3 giggle laugh1 laugh2 sneak".split()
 SHEET = 2048
 RAW, PX = 1100, 2  # points and pixels a point of the raw shot
-QUALITY = {1: 82, 2: 78, 3: 74, 4: 70}
+SMALL, QUALITY = 0.5, 70  # the whole toy has to stay under 5 MB
+UNSEEN = {"staticat": {"sneak"}}  # Mama never sneaks
 
 def shoot(line):
     raw = Path(tempfile.gettempdir()) / f"webring/raw/{line}"
@@ -41,6 +42,7 @@ def one(job):
     fx, fy, unit = px / 2, px / 2 - f * up / ahead, f / ahead
     files = sorted(raw.glob("*.png"))[(form - 1) * len(NAMES):]
     top = Image.open(files[0]).getchannel("A").point(lambda a: 255 if a > 6 else 0).getbbox()[1]
+    tall = round(tall * SMALL)
     k, cuts = tall / (fy - top), {}  # as it stands it is `tall` pixels high, hat and all
     for name, png in zip(NAMES, files):
         im = Image.open(png).convert("RGBA")
@@ -54,19 +56,21 @@ def one(job):
         if turn:
             cut = cut.convert("RGBa").rotate(turn, Image.BICUBIC, expand=True).convert("RGBA"); cut = cut.crop(cut.getbbox()); ax, ay = cut.width // 2, cut.height
         cuts[name] = (cut, ax, ay)
+    same = {name: other for name, (other, turn) in SWAP.get((line, form), {}).items() if not turn}
     # onto sheets, row by row; the frames of the beat itself come first
     out, sheets, x, y, row = {}, [Image.new("RGBA", (SHEET, SHEET))], 0, 0, 0
     for name in ORDER:
-        if name not in cuts: continue
+        if name not in cuts or name in same or name in UNSEEN.get(line, ()): continue
         cut, ax, ay = cuts[name]
         if x + cut.width > SHEET: x, y, row = 0, y + row + 4, 0
         if y + cut.height > SHEET: sheets.append(Image.new("RGBA", (SHEET, SHEET))); x = y = row = 0
         sheets[-1].paste(cut, (x, y))
         out[name] = [len(sheets) - 1, x, y, cut.width, cut.height, ax, ay]
         x += cut.width + 4; row = max(row, cut.height)
+    for name, other in same.items(): out[name] = out[other]
     for i, sheet in enumerate(sheets):
         sheet = sheet.crop((0, 0, *sheet.getbbox()[2:]))
-        sheet.save(here.parent / f"pics/{line}_{form}_{i}.webp", quality=QUALITY[form], method=6, alpha_quality=85)
+        sheet.save(here.parent / f"pics/{line}_{form}_{i}.webp", quality=QUALITY, method=6, alpha_quality=70)
     print(line, form, len(out), "frames,", len(sheets), "sheets", flush=True)
     return line, form, {"tall": tall, "sheets": len(sheets), "frames": out}
 

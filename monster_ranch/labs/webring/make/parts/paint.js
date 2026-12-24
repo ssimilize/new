@@ -156,10 +156,10 @@ function ladder() {
 	}
 	slots(x - s * 0.02, H - (s + gap) * 4 - H * 0.03, s * 0.34, 3, G.stars.me, G.stars.meAt, s);
 	if (f.def.bolt) {
-		const r = Math.min(H * 0.095, 62), bx = r + H * 0.035, by = H - r - H * 0.035, full = f.charge >= 3, on = full && open, no = clamp(1 - (now - G.press) / 0.25);
+		const r = Math.min(H * 0.095, 62), bx = r + H * 0.035, by = H - r - H * 0.035, full = f.charge >= Rules.READY, on = full && open, no = clamp(1 - (now - G.press) / 0.25);
 		g.beginPath(); g.arc(bx + Math.sin(now * 60) * no * 5, by + H * 0.01, r, 0, TAU); g.fillStyle = INK; g.fill();
 		g.beginPath(); g.arc(bx + Math.sin(now * 60) * no * 5, by - (on ? 2 + Math.sin(now * 8) * 2 : 0), r, 0, TAU); g.fillStyle = full ? '#7a3df0' : '#54457d'; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
-		for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(bx, by - (on ? 2 : 0), r * 0.84, -Math.PI / 2 + (i / 3) * TAU + 0.12, -Math.PI / 2 + ((i + 1) / 3) * TAU - 0.12); g.lineWidth = r * 0.14; g.strokeStyle = i < f.charge ? '#5ff0ff' : '#2f2350'; g.stroke(); }
+		for (let i = 0, n = Rules.READY; i < n; i++) { g.beginPath(); g.arc(bx, by - (on ? 2 : 0), r * 0.84, -Math.PI / 2 + (i / n) * TAU + 0.12, -Math.PI / 2 + ((i + 1) / n) * TAU - 0.12); g.lineWidth = r * 0.14; g.strokeStyle = i < f.charge ? '#5ff0ff' : '#2f2350'; g.stroke(); }
 		const q = r * (full ? 0.66 + 0.05 * Math.sin(now * 8) : 0.52); g.globalAlpha = full ? 1 : 0.5; g.drawImage(Art.bolt, bx - q, by - q, q * 2, q * 2); g.globalAlpha = 1;
 		hit(0, by - r * 1.3, bx + r * 1.4, r * 2.8, strike);
 	}

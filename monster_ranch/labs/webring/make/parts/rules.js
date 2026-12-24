@@ -2,6 +2,7 @@
 const Rules = (() => {
 	const WIN = [[0, -1, 1, 1], [1, 0, -1, -1], [-1, 1, 0, -1], [-1, 1, 1, 0]]; // WIN[mine][theirs]; kitten horse house hill
 	const COST = [0, 1, 3, 8];
+	const READY = 2; // beats until the bolt is there; a hit struck with it counts one star more (NUMBERS.md 19.7, 19.8: in the wild)
 	const TIME = [1.8, 2.0, 2.2, 2.4]; // seconds a beat, by the biggest body it still has
 	const top = (lights) => (lights >= 8 ? 3 : lights >= 3 ? 2 : lights >= 1 ? 1 : 0);
 
@@ -80,7 +81,7 @@ const Rules = (() => {
 		}
 		// The bolt: the other one keeps the body it has in this moment, for this beat and the next one.
 		bolt(body) {
-			if (!this.def.bolt || this.charge < 3) return false;
+			if (!this.def.bolt || this.charge < READY) return false;
 			this.charge = 0; this.frozen = true; this.foe = body;
 			this.now.final = { at: 0, body }; this.now.right = this.choices().filter((b) => WIN[b][body] > 0); this.now.struck = true;
 			return true;
@@ -92,12 +93,12 @@ const Rules = (() => {
 			if (slept) answer = this.me; // no tap: it stays as it is, and loses every tie (RING.md 1.8)
 			let res = WIN[answer][foe], tie = answer === foe;
 			if (tie) res = !slept && early <= p.tap ? 1 : -1;
-			const worth = p.comet ? 2 : 1, out = { answer, foe, res, tie, slept, worth, shrunk: 0, got: 0, over: null, saved: false };
+			const worth = (p.comet ? 2 : 1) + (p.struck && res > 0 ? 1 : 0), out = { answer, foe, res, tie, slept, worth, shrunk: 0, got: 0, over: null, saved: false };
 			this.log.push({ T: +p.T.toFixed(2), pops: p.pops.map((x) => [+x.at.toFixed(2), x.body]), foe, from, max: this.max, a: slept ? null : answer, ms: more.ms ?? null, taps: more.taps ?? null,
 				could: p.right.length, right: slept ? 0 : WIN[answer][foe] > 0 ? 1 : 0, tie: tie ? 1 : 0, early: tie && !slept ? +early.toFixed(2) : undefined, tap: tie ? +p.tap.toFixed(2) : undefined,
 				res, hint: p.hint >= 0 ? 1 : undefined, trick: p.cloud ? 'cloud' : p.comet ? 'comet' : p.pops.length > 1 ? 'twice' : p.final.at > 0.5 ? 'late' : undefined, bolt: p.struck ? 1 : p.frozen ? 2 : undefined, stars: [this.mine, this.theirs] });
 			this.frozen = !!p.struck; // struck now: it still holds in the next beat
-			this.me = answer; this.foe = foe; this.open = tie; this.beat++; this.charge = Math.min(3, this.charge + 1);
+			this.me = answer; this.foe = foe; this.open = tie; this.beat++; this.charge = Math.min(READY, this.charge + 1);
 			if (res > 0) {
 				this.theirs += worth; this.seen[foe] = 1;
 				if (this.theirs >= this.need()) {
@@ -122,5 +123,5 @@ const Rules = (() => {
 			return Object.assign(this, { over: out.over }) && out;
 		}
 	}
-	return { WIN, COST, TIME, FIGHTS, ENDLESS, Fight, top };
+	return { WIN, COST, TIME, READY, FIGHTS, ENDLESS, Fight, top };
 })();

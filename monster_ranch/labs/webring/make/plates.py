@@ -22,7 +22,7 @@ def hours(im, w):
     for name, stops, tint, gamma in (("evening", [(0, "6a4fd0"), (0.28, "c65bd0"), (0.46, "ff7f8e"), (0.63, "ffc45e"), (1, "ffc45e")], (1.10, 0.86, 0.72), 1.12),
                                      ("night", [(0, "1a1570"), (0.35, "3a2fb0"), (0.63, "7a5be0"), (1, "7a5be0")], (0.50, 0.56, 1.02), 1.15)):
         out = light(tint, gamma) * (1 - blue) + ramp(stops) * blue
-        Image.fromarray((np.clip(out, 0, 1) * 255).astype("uint8")).save(here.parent / f"pics/meadow_{w}_{name}.webp", quality=78, method=6)
+        Image.fromarray((np.clip(out, 0, 1) * 255).astype("uint8")).save(here.parent / f"pics/meadow_{w}_{name}.webp", quality=70, method=6)
 want = [a for a in sys.argv[1:] if not a.startswith("-")] or ["1", "2", "3", "4", "props"]
 tmp = Path(tempfile.gettempdir()) / "webring"
 def shots(scene, out, *more):
@@ -37,8 +37,8 @@ for w in want:
     if w == "props":
         for i, f in enumerate(shots("props", tmp / "props", "--size", "700x700")):
             im = Image.open(f).convert("RGBA"); im = im.crop(im.getchannel("A").point(lambda a: 255 if a > 6 else 0).getbbox())
-            im.thumbnail((520, 520), Image.LANCZOS); im.save(here.parent / f"pics/prop_{i + 1}.webp", quality=82, method=6); print(i + 1, im.size)
+            im.thumbnail((360, 360), Image.LANCZOS); im.save(here.parent / f"pics/prop_{i + 1}.webp", quality=74, method=6); print(i + 1, im.size)
     else:
         for f in shots(f"plates:{w},toon", tmp / f"plates{w}", "--size", "1600x940", "--scale", "2", "--sky")[-1:]:
-            im = Image.open(f).convert("RGB").resize((2240, 1316), Image.LANCZOS)
-            hours(im, w); im.save(here.parent / f"pics/meadow_{w}.webp", quality=80, method=6); print(w, (here.parent / f"pics/meadow_{w}.webp").stat().st_size // 1024, "KB", flush=True)
+            im = Image.open(f).convert("RGB").resize((1440, 846), Image.LANCZOS)
+            hours(im, w); im.save(here.parent / f"pics/meadow_{w}.webp", quality=72, method=6); print(w, (here.parent / f"pics/meadow_{w}.webp").stat().st_size // 1024, "KB", flush=True)

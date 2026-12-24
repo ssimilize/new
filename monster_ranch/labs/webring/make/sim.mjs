@@ -20,7 +20,7 @@ const PLAYERS = {
 };
 function beat(f, who, learnt) {
 	const p = f.plan(), may = f.choices(), any = () => may[Math.floor(Math.random() * may.length)];
-	if (who.bolt && f.charge >= 3 && f.def.bolt && (p.pops.length > 1 || p.cloud || !p.right.length)) {
+	if (who.bolt && f.charge >= 2 && f.def.bolt && (p.pops.length > 1 || p.cloud || !p.right.length)) {
 		const wish = p.pops[0]; f.bolt(wish.body);
 	}
 	const foe = p.final.body, seen = Math.random() < (p.cloud && !p.struck ? who.reads ?? 0 : 1);
