@@ -1,16 +1,15 @@
 --!native
 --!optimize 2
 --[[
-	Flank: where the fur of every monster is for a hero on her own feet beside it: a cut through it at the height of her hands. Up to
-	the size of a horse that is mostly one shape, of a house and a hill it is four paws, each a shape of its own. Measured on the
+	Flank: where the fur of every monster is for a hero on her own feet beside it: three cuts through it, from her hands to her
+	forehead (a mane hangs further forward than a leg stands). Of a house and a hill that is four paws, each a shape of its own. Measured on the
 	triangles she is drawn with, so that a hand that strokes her lies in the fur and not beside it.
 
 		lune run systems/hero/tools/flank [line ...] [--look]      writes core/client/Hero/Fur/flank.luau
 		--look      prints the shapes, writes nothing
 
-	Of each form up to six shapes: its middle, and how far its skin is from there in 12 directions, from her nose round over her
-	right, low and high. Fur.side reads them. Hands are 3 and 4 studs over the ground; before a kitten she kneels, and they are at the
-	height of its cheeks and of its ears.
+	Of each cut up to six shapes: its middle, and how far its skin is from there in 12 directions, from her nose round over her
+	right. Fur.side reads them. Before a kitten she kneels, and the cuts are at its chin, its cheeks and its ears.
 ]]
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -23,7 +22,7 @@ local FILE = "core/client/Hero/Fur/flank.luau"
 local ROUND = 12
 local MOST = 6 -- shapes
 local TALL = { 2, 8, 26, 96 }
-local HIGH = { { 0.9, 1.4 }, { 3, 4 }, { 3, 4 }, { 3, 4 } } -- studs over the ground
+local HIGH = { { 0.7, 1.15, 1.6 }, { 3, 3.9, 4.8 }, { 3, 3.9, 4.8 }, { 3, 3.9, 4.8 } } -- studs over the ground
 local FINE = 7000 -- steps to one body height
 local BASE = 88
 local CELLS = 72 -- of the cut, along its longer side
@@ -244,56 +243,40 @@ for _, line in lines do
 			stage -= 1
 		end
 		local tris = Skin.of(line, stage, Bodies.rig(line, stage), form > 1)
-		local low, top = HIGH[form][1] / TALL[form], HIGH[form][2] / TALL[form]
-		local cuts = { cut(tris, low), cut(tris, (low + top) / 2), cut(tris, top) }
-		local under, middle, over = shapes(cuts[1]), shapes(cuts[2]), shapes(cuts[3])
-		local text, count = {}, 0
-		for i, shape in middle do
-			if i > MOST or shape.cells < middle[1].cells * LEAST then
-				break
-			end
-			-- The same shape a little lower and a little higher: the one whose middle is nearest.
-			local function same(list: { any }): any
-				local best, way = nil, math.huge
-				for _, one in list do
-					local far = (one.x - shape.x) ^ 2 + (one.z - shape.z) ^ 2
-					if far < way and one.cells > shape.cells * 0.3 then
-						best, way = one, far
-					end
+		local text = {}
+		for _, studs in HIGH[form] do
+			local list = cut(tris, studs / TALL[form])
+			local all_ = shapes(list)
+			local count = 0
+			for i, shape in all_ do
+				if i > MOST or shape.cells < all_[1].cells * LEAST then
+					break
 				end
-				return best
+				count += 1
 			end
-			local down, up = same(under), same(over)
-			count += 1
-			table.insert(text, code(shape.x + 0.55) .. code(shape.z + 0.55))
-			local shown = {}
-			for ring = 1, 2 do
+			table.insert(text, letter(count))
+			for i = 1, count do
+				local shape, shown = all_[i], {}
+				table.insert(text, code(shape.x + 0.55) .. code(shape.z + 0.55))
 				for k = 0, ROUND - 1 do
 					local a = k / ROUND * 2 * math.pi
-					local dx, dz = math.sin(a), -math.cos(a)
-					local mid = reach(cuts[2], shape, shape.x, shape.z, dx, dz)
-					local one = if ring == 1 then down else up
-					local r = one and reach(cuts[if ring == 1 then 1 else 3], one, shape.x, shape.z, dx, dz)
-						or 0
-					-- Another shape altogether, or nothing there: as in the middle.
-					if r < mid * 0.6 or r > mid * 1.6 then
-						r = mid
-					end
-					table.insert(text, code(r))
-					table.insert(shown, string.format("%.1f", r * TALL[form]))
+					local far = reach(list, shape, shape.x, shape.z, math.sin(a), -math.cos(a))
+					table.insert(text, code(far))
+					table.insert(shown, string.format("%.1f", far * TALL[form]))
 				end
-			end
-			if look then
-				print(
-					string.format(
-						"%s %d at %.1f %.1f: %s",
-						line,
-						form,
-						shape.x * TALL[form],
-						shape.z * TALL[form],
-						table.concat(shown, " ")
+				if look then
+					print(
+						string.format(
+							"%s %d, %.1f up, at %.1f %.1f: %s",
+							line,
+							form,
+							studs,
+							shape.x * TALL[form],
+							shape.z * TALL[form],
+							table.concat(shown, " ")
+						)
 					)
-				)
+				end
 			end
 		end
 		forms[form] = table.concat(text)

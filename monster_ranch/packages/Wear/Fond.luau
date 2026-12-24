@@ -89,10 +89,18 @@ return function(Poses: any): any
 		end
 		return row
 	end
+	-- To a kitten she goes down on all fours: only there her nose is as low as its nose.
+	local function fours(more: any): any
+		local row: any = { H = v(6, 0, 6), K = -96, A = -34, S = v(80, 0, 18), E = 14, hand = 0, quick = 15 }
+		for key, value in more do
+			row[key] = value
+		end
+		return row
+	end
 	nose(
 		"nosekitten",
-		kneels({ S = v(44, 0, 12), E = 26, w = -16, n = v(4) }),
-		kneels({ S = v(40, 0, 14), E = 20, w = -38, n = v(24) }),
+		fours({ w = -58, n = v(34), ahead = -0.5 }),
+		fours({ w = -92, n = v(26), S = v(94, 0, 26), E = 34, ahead = -0.2, quick = 14 }),
 		kneels({ S = v(52, 0, 14), E = 34, w = -20, n = v(4, 0, 9) })
 	)
 	nose(

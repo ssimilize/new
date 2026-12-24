@@ -275,15 +275,15 @@ function Hero:Size(k: number)
 	end
 end
 
--- A monster beside her on the ground: how far its fur is from the middle of her, and where; nil: nobody measured it (Fur.side).
+-- A monster beside her on the ground: how far its fur is from the middle of her, wherever it is nearest between her hands and her
+-- forehead, and where; nil: nobody measured it (Fur.side).
 function Hero:Side(critter: Any): (number?, Vector3?)
 	local from = self:Feet() * Vector3.new(0, 3.5 * self._k, 0)
-	local spot = Fur.side(critter, from)
+	local spot, _, gap = Fur.side(critter, from)
 	if not spot then
 		return nil, nil
 	end
-	local way = spot - from
-	return Vector3.new(way.X, 0, way.Z).Magnitude, spot
+	return math.max(0, gap), spot
 end
 
 function Hero:Tall(): number

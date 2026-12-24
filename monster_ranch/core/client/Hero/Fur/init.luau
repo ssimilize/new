@@ -13,8 +13,9 @@
 		                                    p in studs of the rider, seen from the seat
 		Fur.near(fur, p) -> Vector3, Vector3  the place on her skin that is next to p, and the way out of it there
 
-		Fur.side(critter, at) -> Vector3?, Vector3      for whoever stands beside her on the ground: the place on her fur next to `at`, at the
-		                                    height of a hand, and the way out of it, all in the world. Measured by
+		Fur.side(critter, at) -> Vector3?, Vector3, number      for whoever stands beside her on the ground: the place on her fur next to
+		                                    `at`, between a hand and a forehead high; the way out of it; and how far her fur is
+		                                    from `at` along the ground, wherever that is least. All in the world. Measured by
 		                                    systems/hero/tools/flank.luau; nil: nobody measured her
 
 	A stud of the map is a stud of a rider of that size: 1/8 of a kitten or a horse, 1/26 of a house, 1/96 of a hill.
@@ -110,11 +111,11 @@ function Fur.skin(fur: Any, p: Vector3): (number, Vector3)
 	return value, out
 end
 
--- What the cut at the height of a hand looks like (tools/flank): of every size up to six shapes, each its middle and two rings of 12
--- places round it, from her nose over her right, two letters a number.
+-- What she is like where somebody on foot stands beside her (tools/flank): of every size three cuts, from the hands to the forehead;
+-- in each up to six shapes: how many, then of each its middle and 12 places round it, from her nose over her right, two letters a number.
 local ROUND, BASE, FINE, ASIDE = 12, 88, 7000, 0.55
 local TALL = { 2, 8, 26, 96 }
-local HIGH = { { 0.9, 1.4 }, { 3, 4 }, { 3, 4 }, { 3, 4 } } -- studs over the ground
+local HIGH = { { 0.7, 1.15, 1.6 }, { 3, 3.9, 4.8 }, { 3, 3.9, 4.8 }, { 3, 3.9, 4.8 } } -- studs over the ground
 local STEP = 2 * math.pi / ROUND
 local flanks: Any = nil
 
@@ -123,7 +124,7 @@ local function letter(text: string, i: number): number
 	return if c > 92 then c - 36 else c - 35
 end
 
-local function shapes(line: string, form: number): Any
+local function cuts(line: string, form: number): Any
 	if flanks == nil then
 		local file = script:FindFirstChild("flank")
 		flanks = file and { texts = require(file) :: any, read = {} } or false
@@ -133,70 +134,85 @@ local function shapes(line: string, form: number): Any
 		return nil
 	end
 	local key = line .. form
-	local list = flanks.read[key]
-	if not list then
-		list = {}
+	local all = flanks.read[key]
+	if not all then
+		all = {}
 		local text = texts[form]
 		local at = 0
 		local function number(): number
 			at += 2
 			return (letter(text, at - 1) * BASE + letter(text, at)) / FINE
 		end
-		while at < #text do
-			local one = { x = number() - ASIDE, z = number() - ASIDE, low = {}, top = {} }
-			for i = 1, ROUND do
-				one.low[i] = number()
+		for level, high in HIGH[form] do
+			at += 1
+			local list = { y = high / TALL[form] }
+			for i = 1, letter(text, at) do
+				local one = { x = number() - ASIDE, z = number() - ASIDE }
+				for k = 1, ROUND do
+					one[k] = number()
+				end
+				list[i] = one
 			end
-			for i = 1, ROUND do
-				one.top[i] = number()
-			end
-			table.insert(list, one)
+			all[level] = list
 		end
-		flanks.read[key] = list
+		flanks.read[key] = all
 	end
-	return list
+	return all
 end
 
-local function ring(list: { number }, a: number): number
+local function skin(one: Any, y: number, a: number): Vector3
 	local at = a / STEP % ROUND
 	local i = floor(at)
-	local one, two = list[i % ROUND + 1], list[(i + 1) % ROUND + 1]
-	return one + (two - one) * (at - i)
+	local near, far = one[i % ROUND + 1], one[(i + 1) % ROUND + 1]
+	local r = near + (far - near) * (at - i)
+	return V3(one.x + math.sin(a) * r, y, one.z - math.cos(a) * r)
 end
 
-function Fur.side(critter: Any, at: Vector3): (Vector3?, Vector3)
-	local form = clamp(critter.form or 1, 1, 4)
-	local list = shapes(critter.line, form)
-	if not list or #list == 0 then
-		return nil, V3(0, 1, 0)
+function Fur.side(critter: Any, at: Vector3): (Vector3?, Vector3, number)
+	local all = cuts(critter.line, clamp(critter.form or 1, 1, 4))
+	if not all then
+		return nil, V3(0, 1, 0), 0
 	end
 	local place, tall = critter.place, critter.height
 	local p = place:PointToObjectSpace(at) / tall
-	local low, top = HIGH[form][1] / TALL[form], HIGH[form][2] / TALL[form]
-	local high = clamp((p.Y - low) / (top - low), 0, 1)
-	-- The one whose skin is nearest: of a house that is a paw.
-	local best, angle, near = nil, 0, math.huge
-	for _, one in list do
-		local x, z = p.X - one.x, p.Z - one.z
-		local a = math.atan2(x, -z)
-		local r = ring(one.low, a) * (1 - high) + ring(one.top, a) * high
-		local gap = math.sqrt(x * x + z * z) - r
-		if gap < near then
-			best, angle, near = one, a, gap
+	-- In every cut the shape whose skin is nearest: of a house that is a paw.
+	local gap = math.huge
+	local spots, along = {}, {}
+	for _, list in all do
+		local best, angle, near = nil, 0, math.huge
+		for _, one in ipairs(list) do
+			local a = math.atan2(p.X - one.x, one.z - p.Z)
+			local spot = skin(one, list.y, a)
+			local far = math.sqrt((p.X - one.x) ^ 2 + (p.Z - one.z) ^ 2)
+				- math.sqrt((spot.X - one.x) ^ 2 + (spot.Z - one.z) ^ 2)
+			if far < near then
+				best, angle, near = one, a, far
+			end
+		end
+		if best then
+			gap = math.min(gap, near)
+			table.insert(spots, skin(best, list.y, angle))
+			table.insert(along, skin(best, list.y, angle + 0.25) - skin(best, list.y, angle - 0.25))
 		end
 	end
-	local function skin(a: number): (Vector3, number)
-		local under, over = ring(best.low, a), ring(best.top, a)
-		local r = under + (over - under) * high
-		return V3(best.x + math.sin(a) * r, low + (top - low) * high, best.z - math.cos(a) * r), over - under
+	if #spots == 0 then
+		return nil, V3(0, 1, 0), 0
 	end
-	local spot, wider = skin(angle)
-	-- The way out: across what lies beside it, and up where she gets thinner above.
-	local along = (skin(angle + 0.25)) - (skin(angle - 0.25))
-	local out = V3(-along.Z, 0, along.X)
-	out = if out.Magnitude > 1e-5 then out.Unit else V3(math.sin(angle), 0, -math.cos(angle))
-	out = (out - V3(0, clamp(wider / (top - low), -1.5, 1.5), 0)).Unit
-	return place * (spot * tall), place:VectorToWorldSpace(out)
+	-- And of the way from one cut up to the next the place that is nearest.
+	local spot, side, up, way = spots[1], along[1], V3(0, 1, 0), math.huge
+	for i = 1, #spots - 1 do
+		local rise = spots[i + 1] - spots[i]
+		local u = clamp((p - spots[i]):Dot(rise) / rise:Dot(rise), 0, 1)
+		local here = spots[i] + rise * u
+		local far = (p - here).Magnitude
+		if far < way then
+			spot, side, up, way = here, along[i]:Lerp(along[i + 1], u), rise, far
+		end
+	end
+	-- Out of the fur: across what lies beside it, and up where she gets thinner above; never into the ground.
+	local out = up:Cross(side)
+	out = if out.Magnitude > 1e-6 then out.Unit else V3(0, 0, -1)
+	return place * (spot * tall), place:VectorToWorldSpace(out), gap * tall
 end
 
 function Fur.near(fur: Any, p: Vector3): (Vector3, Vector3)

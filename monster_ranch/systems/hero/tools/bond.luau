@@ -500,9 +500,9 @@ local function strokes(
 	local a = rad(tonumber(process.env.FROM) or 25)
 	local way = V3.new(math.sin(a), 0, -math.cos(a))
 	local function side(from: any): (number, any)
-		local spot = Fur.side(critter, from)
+		local spot, _, gap = Fur.side(critter, from)
 		assert(spot, "run tools/flank first")
-		return ((spot - from) * V3.new(1, 0, 1)).Magnitude, spot
+		return gap, spot
 	end
 	local far = beast.k * 1.2
 	far -= (side(way * far + V3.new(0, 3.5, 0))) - fond.REACH[size + 1] + 0.5

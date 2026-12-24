@@ -39,7 +39,8 @@
 	A row: hand = 2 (default): it rests, a small closed mitten; or 0..1, how far closed, for poses that need fingers or a
 	fist; or { left, right }, each a number or Vector3 (two fingers up = 0, 1, 1); arm = { forward, out } elbow, leg = { forward, out } knee, foot, waist, neck: degrees for both sides; more = { [joint] =
 	Vector3 } for one of them. Forward and out are plus; waist and neck: plus is back and up. tilt = the whole body, minus is
-	on her belly, head first; roll = onto her left side. ground = false: in the air, `high` studs up. quick = how fast she gets there.
+	on her belly, head first; roll = onto her left side. ground = false: in the air, `high` studs up. ahead = her hips so many studs
+	before the place she stands on (minus: behind it, for all fours). quick = how fast she gets there.
 	damp = how soon she is still there (0.62; 1 = no swing). before = seconds of winding up the other way first. pace = the
 	speed on the ground its steps are drawn for.
 	move(t, add, share) adds what never stands still: add(joint, x, y, z), add("tilt", x), add("high", studs).
@@ -796,6 +797,7 @@ local function row(name: any): Any
 		tilt = source.tilt or 0,
 		roll = source.roll or 0,
 		high = source.high or 0,
+		ahead = source.ahead or 0,
 		ground = source.ground ~= false,
 		quick = source.quick or 16,
 		damp = source.damp or 0.62,
@@ -937,6 +939,7 @@ function Poses.new(name: string?): Any
 		tilt = 0,
 		roll = 0,
 		high = 0,
+		ahead = 0,
 		yaw = 0,
 		time = 0,
 		Lean = Vector2.zero,
@@ -964,9 +967,9 @@ function Poses.new(name: string?): Any
 	for i in LATE do
 		self._late[i], self._catch[i] = Vector3.zero, Vector3.zero
 	end
-	self._still.tilt, self._still.high = v(first.tilt), v(first.high)
+	self._still.tilt, self._still.high = v(first.tilt), v(first.high, first.ahead)
 	self._speed.tilt, self._speed.high = Vector3.zero, Vector3.zero
-	self.tilt, self.high = first.tilt, first.high
+	self.tilt, self.high, self.ahead = first.tilt, first.high, first.ahead
 	self:Step(0)
 	return self
 end
@@ -1188,10 +1191,11 @@ function Poses:Step(dt: number)
 		end
 	end
 	spring("tilt", v(now.tilt * share, 0, now.roll * share))
-	spring("high", v(now.high * share))
+	spring("high", v(now.high * share, now.ahead * share)) -- and how far before her place her hips are
 	local tilt = add.tilt or Vector3.zero
 	self.tilt, self.roll = still.tilt.X + tilt.X, still.tilt.Z + tilt.Z
 	self.high = still.high.X + (if add.high then add.high.X else 0)
+	self.ahead = still.high.Y
 
 	-- A jump of an act, and once around herself.
 	local hop = self._hop
@@ -1272,7 +1276,7 @@ function Poses:Root(feet: CFrame, laid: boolean?): CFrame
 	end
 	local ground = self._ground
 	local lift = -low * ground + Figure.FOOT * (1 - ground) + self.high * own
-	return feet * CFrame.new(aside.X, lift, aside.Z) * turn
+	return feet * CFrame.new(aside.X, lift, aside.Z - self.ahead * own) * turn
 end
 
 Poses.Styles = require(script.Parent.Styles)(Poses)

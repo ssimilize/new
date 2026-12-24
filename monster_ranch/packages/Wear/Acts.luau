@@ -63,6 +63,7 @@ return function(Poses: any): any
 			tilt = p.tilt,
 			ground = p.ground,
 			high = p.high,
+			ahead = p.ahead,
 			wings = p.wings or HALF,
 			face = p.face,
 			move = p.move,

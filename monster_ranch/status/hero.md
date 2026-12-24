@@ -71,15 +71,15 @@ Newest last. A session that takes this lane over reads the tail first.
   5. Two noses touch (`Mount.Nosed`): both riders bend over and greet. The scarf of wins (`Hero/Hang`, `client/Rows`) hangs from two hands on. `HeroHang` 3 of 3.
      wear is asked to read `hero.Ground` (#2335), else a long one hangs through the meadow while she rides. Never seen in a picture yet.
   6. Green today: HeroRide 5, client_everybody, client_ringside 3, client_one 1, client_give 2, Wear 31, client_memory 6, client_hero 7, client_around 4, client_hands 1.
-  7. NOT green: `client_ride` 0 of 2 at 16:33 (one half asked for feelings that are gone: mended; the other: swims less than 0.9, its error now says why). NOT run: `client_guests` with
-     its two new tests (noses, scarf).
+  7. Green since 22:45Z: `client_ride` 2 of 2 (trampolines lift her out of a horse's saddle again, `Ride.THROWN`), `client_guests` 7, `client_fond` 5, `client_finds` 2.
   8. Pictures to make and look at: `shot hero/wheel --strip 2`, `shot hero/hands --strip 6`, `shot hero/tools --strip 2`, all `--size 1136x640`.
   9. NOT committed, files of engine, changed by me: `scripts/lib/scene_dump.luau`, `tools/snapshot/viewer/materials.js`, `world.js` (painted Neon keeps its own colours in a picture).
      Proof is the picture hero/hands; then engine takes them or I commit them.
   10. Open: which system loads all pieces of the wardrobe on every client (5 MB; probe `build/tmp/who.luau all`, printed nothing yet); Studio: scenes `hero`, `heroes`, thirty measured.
-  Written and wired, NOT run: a finger that STAYS on her monster while she is on foot is a hand (HERO.md 7.4): `client/Fond`, word `fond` of the door, `Fur.side`, `Packages/Wear/Fond`,
-     spec `client_fond`, film `preview/fond`. It does nothing until `systems/hero/tools/flank.luau` has measured the fur (writes `core/client/Hero/Fur/flank.luau`; one lune program).
-     `tools/skin.luau` was taken out of `saddle`: look at one line with `saddle --look` once. body is asked for `Mount:Cuddle(on)` (#2379); without it she only strokes what stands near.
-  Written and wired, NOT run: `client/Finds`, her eyes find a wild one that peeps, waves or wears a rare look before the player does; spec `client_finds`.
-  First runs when the lead says so (asked 22:42Z): client_ride, client_guests, client_fond, client_finds, `systems/hero/tools/flank`, then the pictures of 8, `shot hero/fond --strip 4`
-     (needs flank) and `shot hero/scarf --strip 3 --size 640x360` (the scarf on a rider, two noses).
+  A finger that STAYS on her monster while she is on foot is a hand (HERO.md 7.4): `client/Fond`, word `fond` of the door, `Hero:Side`, `Fur.side`, `packages/Wear/Fond`; body's
+     `Mount:Cuddle` brings it near. Call with one hand, two noses, stroke, four sizes; when it grows under her hand she lets go, marvels and goes on. `Fur.side` needs the fur measured
+     (`systems/hero/tools/flank`, three cuts from her hands to her forehead, every paw a shape of its own): so far cindlet, staticat, mossbun, budling; the others do nothing yet.
+     The run for all 36 takes two minutes of one free core: `python tools/line.py hero + heavy '!' lune run systems/hero/tools/flank`, then commit `Fur/flank.luau`.
+  `client/Finds`: her eyes find a wild one that peeps, waves or wears a rare look before the player does.
+  The lead wants one film of ten seconds: she calls it with her hand, two noses, she strokes it, it grows to a house under her hand (`preview/love`, Studio scene `love`).
+     Fast tool for it without a browser: `lune run systems/hero/tools/bond fond <line> <size> "nosehorse 1.35 fondhorse 3" 6 100 <out> 1.8`.
