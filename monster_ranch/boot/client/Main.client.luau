@@ -6,8 +6,19 @@ local Core = script.Parent.Parent:WaitForChild("Core")
 local ClientKernel = require(Core.ClientKernel)
 local Cover = require(Core.Cover)
 local Contracts = require(ReplicatedStorage.Packages.Contracts)
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Opening = require(ReplicatedStorage.Content.Opening)
 local Release = require(ReplicatedStorage.Content.Release)
 
+-- The lands this server has open (boot/server/Main), before anybody asks for a height.
+if game:GetService("RunService"):IsStudio() then
+	Opening.pretend(workspace:GetAttribute("ReleaseDay"))
+end
+if workspace:GetAttribute("Lands") then
+	Lands.choose(string.split(workspace:GetAttribute("Lands"), " "))
+end
+
+local AROUND = 60 -- studs: so far around the eye nothing may be missing when the cover opens
 local SETTLES = 9 -- seconds after her save is here: nobody looks at a cover for longer than that because a tree is late
 
 local kernel = ClientKernel.new({
@@ -57,10 +68,16 @@ if not kernel:Get("Opening") then
 		if kernel.Store.Ready then
 			till = math.min(till, os.clock() + SETTLES)
 		end
+		-- However late it is, nobody is shown the land from below: the picture stands above it, or the cover stays (until its own end).
+		if kernel.Core.Stage.Camera and not kernel.Core.Stage.Camera:Stands() then
+			till = math.huge
+		end
 		if
 			kernel.Store.Ready
 			and kernel.Player.Character
 			and land:Settled()
+			and kernel.Core.Stage.Camera:Stands()
+			and kernel.Core.World.Kit:Plain(AROUND) == 0
 			and not (story and story.Opening and story:Opening())
 		then
 			break

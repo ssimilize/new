@@ -408,13 +408,16 @@ function Scheduler:runDeferred()
 	self.world:_error("deferred work kept re-scheduling itself for 50 rounds")
 end
 
+-- What is started while they run waits for the next frame, as in the engine: a task.wait() that came back at once never let go of
+-- a loader that works in slices, for os.clock stands still inside a frame.
 function Scheduler:runTimers()
-	local now = self.world:Clock()
+	local now, last = self.world:Clock(), self.seq
 	while true do
 		local dueIndex, due = nil, nil
 		for i, timer in self.timers do
 			if
 				timer.at <= now
+				and timer.seq <= last
 				and (due == nil or timer.at < due.at or (timer.at == due.at and timer.seq < due.seq))
 			then
 				dueIndex, due = i, timer

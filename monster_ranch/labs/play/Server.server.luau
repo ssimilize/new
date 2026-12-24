@@ -16,6 +16,8 @@ local Play = require(lab.Play)
 local scene = require(lab.Scenes:WaitForChild(args.play)) :: any
 workspace:SetAttribute("PlayHour", args.hour or scene.hour or 10) -- a film is at ten in the morning
 workspace:SetAttribute("PlayFilm", scene.film == true)
+workspace:SetAttribute("Quality", args.quality or scene.quality or 3) -- a film shows what a good PC shows, however slow this one is today
+workspace:SetAttribute("QualityStays", true)
 Play.Hour(workspace:GetAttribute("PlayHour"))
 
 local bridge = ServerStorage:WaitForChild("QABridge") :: BindableFunction

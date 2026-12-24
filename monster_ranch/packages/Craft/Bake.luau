@@ -15,7 +15,7 @@
 		Bake.megabytes(triangles) -> number                what so many triangles weigh
 
 	An EditableMesh lives only from its first vertex to the end of its bake. All work of a line together stays under
-	`slice` seconds a frame: long computations stop in Shape.Rest, long lists are handed over in chunks.
+	`slice` seconds a frame (or a function that says it): long computations stop in Shape.Rest, long lists are handed over in chunks.
 ]]
 
 local AssetService = game:GetService("AssetService")
@@ -45,12 +45,17 @@ function Bake.new(options: Any)
 	}, Bake)
 end
 
+function Bake:_slice(): number
+	local slice = self._options.slice
+	return if type(slice) == "function" then slice() else slice
+end
+
 -- Lets a frame pass when this one has had its share.
 function Bake:_rest(always: boolean?)
 	if self.dead then
 		coroutine.yield() -- for good: the line is gone
 	end
-	if always or os.clock() - self._started > self._options.slice then
+	if always or os.clock() - self._started > self:_slice() then
 		table.insert(self._waiting, coroutine.running())
 		coroutine.yield()
 	end
@@ -61,7 +66,7 @@ function Bake:_frame()
 	local waiting = self._waiting
 	-- Those who stop again wait for the next frame, so a snapshot of the count is enough.
 	for _ = 1, #waiting do
-		if os.clock() - self._started > self._options.slice then
+		if os.clock() - self._started > self:_slice() then
 			return
 		end
 		task.spawn(table.remove(waiting, 1))

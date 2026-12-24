@@ -16,7 +16,7 @@ function Things.Init(ctx)
 		if #args.back > 0 then
 			Things.Kit.Take(player, args.back)
 		end
-		local never, done = Things.Kit.Give(player, args.names)
+		local never, done = Things.Kit.Give(player, args.names, args.near)
 		return { never = never, done = done }
 	end)
 end

@@ -53,7 +53,7 @@ function Quality:Frame(dt: number, covered: boolean?)
 	end
 	local level = prefs.Quality()
 	local start = self._age < START
-	if average > SLOW and level > 1 then
+	if average > SLOW and level > (prefs.Least or 1) then
 		self._failed[level] = if start then nil else os.clock()
 		prefs.Quality(level - 1)
 	elseif

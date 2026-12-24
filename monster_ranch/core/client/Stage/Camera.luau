@@ -19,6 +19,7 @@
 		size      how tall she is whom it follows, who = her critter: the guard keeps the eye out of her fur
 		camera:Solids(fn)        who knows the solid things: fn(from, way, far, fat, fn(thing, distance, broad)); nil = nobody
 		camera:Blind() -> reason | nil, name          does the picture show nothing right now, and whose picture is it
+		camera:Stands(at?) -> boolean                 does the camera (or this place) stand above the land? The cover waits for it
 		In the open world Guard.luau has the last word over every picture: never under the ground, never inside a thing or a
 		body, the subject in sight. Say your `subject`; without one it only keeps the eye out of ground and fur.
 
@@ -60,6 +61,8 @@ local KICK_SPEED, KICK_DAMPING = 2.2, 0.6
 -- Speed that brings a spring at rest to a peak of 1, for the two numbers above.
 local ROOT = math.sqrt(1 - KICK_DAMPING ^ 2)
 local PUNCH = 2 * math.pi * KICK_SPEED * math.exp(KICK_DAMPING / ROOT * math.atan2(ROOT, KICK_DAMPING))
+
+local ABOVE = 0.5 -- studs over the ground at least
 
 local Camera = {}
 Camera.__index = Camera
@@ -224,6 +227,17 @@ function Camera:_guarded(
 	shot.horizon = if type(top.horizon) == "function" then top.horizon() else top.horizon
 	local scene = self:_asks()
 	return if scene then Guard.step(self._guard, scene, shot, clean, fov, dt) else clean
+end
+
+-- Does the camera (or this place) stand above the land? Where there is no land, always.
+function Camera:Stands(at: Vector3?): boolean
+	local scene = self:_asks()
+	if not scene or not scene.height then
+		return true
+	end
+	local eye = at or workspace.CurrentCamera.CFrame.Position
+	local ground = scene.height(eye.X, eye.Z)
+	return ground == nil or eye.Y > ground + ABOVE
 end
 
 function Camera:Blind(): (string?, string?)
@@ -466,10 +480,16 @@ function Camera:_step(real: number)
 			cframe, fov, focus, size, who = a, b, c, d, e
 		end
 	end
+	local held = false
 	if top.home then
 		cframe, fov, focus = top.step()
+		if cframe and not self:Stands(cframe.Position) then
+			-- Whoever filmed has let go and the player is still under the land (he waits there until he is put somewhere):
+			-- the last picture stays until there is something to see. Bus 3 showed the land from below for 16 seconds.
+			cframe, focus, held = nil, nil, true
+		end
 	end
-	local done = top.home and (self._blend == nil or cframe == nil)
+	local done = top.home and not held and (self._blend == nil or cframe == nil)
 
 	local pose: Pose
 	if cframe then
@@ -483,7 +503,7 @@ function Camera:_step(real: number)
 		end
 	else
 		pose = self._pose or poseOf(camera.CFrame, camera.FieldOfView)
-		if top.home then
+		if top.home and not held then
 			pose.fov = self._normal.fov
 		end
 	end

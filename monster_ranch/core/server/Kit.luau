@@ -6,8 +6,9 @@
 	the first of them asks for it: there is far more of it than ever stands on one server.
 
 		Kit.Start() -> { Line, Memory, Folder } or nil      nil where there is no engine (specs in Lune)
-		Kit.Give(player, names) -> { name }, done           puts them there; the answer: those that will never come,
-		                                                    and whether everything is baked
+		Kit.Give(player, names, near) -> { name }, done     puts them there; the answer: those that will never come,
+		                                                    and whether everything is baked. near: they stand before her
+		                                                    eyes already, so they pass all that is only wished ahead
 		Kit.Take(player, names)                             away with those again
 
 	Folder: one MeshPart or Model per recipe, named like it, not in the world and not in the DataModel: nothing of it is
@@ -21,7 +22,7 @@ local Dreams = require(ReplicatedStorage.Content.Dreams)
 
 local Kit = {}
 
-local SLICE = 0.004 -- seconds of work a frame
+local SLICE, SOON = 0.004, 0.01 -- seconds of work a frame; and while somebody looks at a thing that is not there
 local AT_ONCE = 5
 local MEGABYTES = 150 -- all worlds, all decor; the engine ends at 200 for a server
 local ASKED: { [string]: boolean } = { Decor = true, Toys = true } -- systems whose things wait for a first question
@@ -33,6 +34,7 @@ local wishes: { [string]: { any } } = {} -- [name] = players who wait for it
 local oven: any = nil -- the line that bakes; it stands still when there is nothing to do
 local left = 0 -- how many of `coming` bake without being asked
 local first: { any } = {} -- recipes that somebody waits for, in the order they were asked for
+local seen: { any } = {} -- and those of them that stand in somebody's picture
 
 local function box(player: any): any
 	local gui = player:FindFirstChildOfClass("PlayerGui")
@@ -57,7 +59,7 @@ local function send(player: any, template: any)
 	end
 end
 
-function Kit.Give(player: any, names: { string }): ({ string }, boolean)
+function Kit.Give(player: any, names: { string }, near: boolean?): ({ string }, boolean)
 	local never = {}
 	for _, name in names do
 		local template, entry = ready[name], coming[name]
@@ -68,10 +70,14 @@ function Kit.Give(player: any, names: { string }): ({ string }, boolean)
 			if not list then
 				list = {}
 				wishes[name] = list
-				table.insert(first, entry)
+				table.insert(if near then seen else first, entry)
+				entry.near = near and not entry.started
 				if oven then
 					oven:Go()
 				end
+			elseif near and not entry.near and not entry.started then -- it waited among the others: now somebody looks at it
+				entry.near = true
+				table.insert(seen, entry)
 			end
 			if not table.find(list, player) then
 				table.insert(list, player)
@@ -134,6 +140,7 @@ function Kit.Start(): any
 
 	local memory = Bake.memory(MEGABYTES)
 	local at, open, made, failed = 0, 0, 0, 0
+	local looked = 0 -- of the open ones, how many somebody looks at
 	local hopeless = false
 	local function finish()
 		if open == 0 and left == 0 then
@@ -141,12 +148,14 @@ function Kit.Start(): any
 		end
 	end
 	local line = Bake.new({
-		slice = SLICE,
+		slice = function()
+			return if #seen > 0 or looked > 0 then SOON else SLICE
+		end,
 		atOnce = AT_ONCE,
 		next = function()
 			local entry
 			repeat
-				entry = table.remove(first, 1)
+				entry = table.remove(seen, 1) or table.remove(first, 1)
 				if not entry then
 					at += 1
 					entry = list[at]
@@ -155,11 +164,13 @@ function Kit.Start(): any
 			if entry then
 				entry.started = true
 				open += 1
+				looked += if entry.near then 1 else 0
 			end
 			return entry
 		end,
 		done = function(entry, template, problem)
 			open -= 1
+			looked -= if entry.near then 1 else 0
 			left -= if ASKED[entry.system] then 0 else 1
 			coming[entry.name] = nil
 			local waiting = wishes[entry.name]

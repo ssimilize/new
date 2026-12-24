@@ -7,7 +7,8 @@
 		      parent   default workspace, false = none        colour   multiplies what is painted on it (Color3)
 		      shadow   default: only things bigger than SHADOW studs, smaller ones too where the level is high
 		    A MeshPart, or a Model for several pieces: move it with PivotTo, its pivot is the origin of the recipe.
-		    A thing that is not here yet comes as a Model that shows its plain version first and changes by itself.
+		    A thing that is not here yet comes as a Model that shows its plain version first and changes by itself;
+		    nearer than 40 studs it shows nothing until then. What stands nearest is asked for, baked and changed first.
 		    name .. "@jelly": the same thing made of that stuff (content/Stuffs), baked here when somebody first wants it.
 		Kit:Get(name) -> instance             the same, not placed and without a parent
 		Kit:Drop(instance)                    gives it back; the next Put of that name uses it again
@@ -19,7 +20,7 @@
 		Kit:Has(name)                         is there such a recipe?
 		Kit:Names(world?) -> { string }       all recipes, or those of one world
 		Kit:Watch(instance, fn) -> stop       fn() when a plain thing has become the real one (Life uses it)
-		Kit:Plain() -> count                  how many placed things still wait for their real form
+		Kit:Plain(within?) -> count           how many placed things (so many studs around the eye) still wait for their real form
 		Kit:Bare() -> count                   how many placed things near the camera still wait for their surface (pictures)
 		Kit:Coat()                            every picture and surface at once, no time passes: scripts/scene before a shot
 		Kit.Memory                            MemoryBudget with the tag Kit: megabytes of baked meshes
@@ -78,6 +79,8 @@ local LATE = { Worlds = 100 } -- eggs and far shapes of each world: in flight no
 local KEEP = 180 -- seconds without use until a thing goes
 local HOLD = 60 -- seconds an expected thing counts as used
 local CALM = 0.5 -- seconds nothing at home may be plain before Ready says so: it is built piece by piece
+local VEILED = 40 -- studs: nearer than that nobody sees a plain thing; nothing is there until the real one is
+local ORDER = 0.25 -- seconds until those that wait to change are put in order again, the nearest first
 local AT_A_TIME = 32 -- things asked for ahead with one question; a question for placed things takes twice as many
 local ON_THE_WAY = 20 -- no more is asked for ahead while so many have not arrived
 local JUST_LEFT = 1.5 -- the world just left makes room for the things of this world, not for those of the next ones
@@ -163,10 +166,13 @@ function Kit.new(kernel: Any)
 		self:_coats(nil, self._turn4)
 		if self._turn4 % 2 == 0 then
 			self:_shadows()
+		else
+			self:_veils()
 		end
 	end, { name = "World.Kit.Skins", hz = 8 }))
 	self._change = self._bin:Add(kernel.Steps:Add(function()
 		self._more, self._full = nil, false
+		self:_order_changes()
 		while #self._changing > 0 and self:_turn(self._changing[#self._changing]) do
 			table.remove(self._changing)
 		end
@@ -315,8 +321,50 @@ function Kit:_never(entry: Any)
 	end
 end
 
-function Kit:_batch(): { any }
+-- How far the nearest of those that wait for this thing is from the eye.
+function Kit:_farOf(entry: Any): number
+	local eye, far = self:_eye(), math.huge
+	for instance in entry.open do
+		far = math.min(far, (instance:GetPivot().Position - eye).Magnitude)
+	end
+	return far
+end
+
+function Kit:_eye(): Vector3
+	local camera = workspace.CurrentCamera
+	return if camera then camera.CFrame.Position else Vector3.zero
+end
+
+-- They change from the end of the list: the nearest stand there.
+function Kit:_order_changes()
+	local now = os.clock()
+	if #self._changing < 2 or now - (self._ordered or 0) < ORDER then
+		return
+	end
+	self._ordered = now
+	local eye, far = self:_eye(), {}
+	for _, instance in self._changing do
+		far[instance] = (instance:GetPivot().Position - eye).Magnitude
+	end
+	table.sort(self._changing, function(a, b)
+		return far[a] > far[b]
+	end)
+end
+
+function Kit:_batch(): ({ any }, boolean?)
 	local list = {}
+	if #self._urgent > 1 then -- what stands before her eyes first: the server bakes in this order
+		local far = {}
+		for _, entry in self._urgent do
+			far[entry] = self:_farOf(entry)
+		end
+		table.sort(self._urgent, function(a, b)
+			if far[a] ~= far[b] then
+				return far[a] < far[b]
+			end
+			return a.name < b.name
+		end)
+	end
 	while #self._urgent > 0 and #list < 2 * AT_A_TIME do
 		local entry = table.remove(self._urgent, 1)
 		entry.urgent = nil
@@ -325,7 +373,7 @@ function Kit:_batch(): { any }
 		end
 	end
 	if #list > 0 or self._dues > ON_THE_WAY then
-		return list
+		return list, #list > 0
 	end
 	local checked
 	local most = AT_A_TIME
@@ -370,7 +418,8 @@ function Kit:_ask()
 	task.defer(function() -- all that is placed in this frame goes into one question
 		local failures = 0
 		while not self._dead do
-			local list, back = self:_batch(), {}
+			local list, near = self:_batch()
+			local back = {}
 			table.move(self._back, 1, math.min(#self._back, 256), 1, back)
 			if #list == 0 and #back == 0 then
 				break
@@ -382,7 +431,8 @@ function Kit:_ask()
 				self._due[entry] = true
 				self._dues += 1
 			end
-			local ok, answer = self._kernel.Net:Request("Things.Get", { names = names, back = back })
+			local ok, answer =
+				self._kernel.Net:Request("Things.Get", { names = names, back = back, near = near or nil })
 			if ok then
 				failures = 0
 				self._baked = answer.done
@@ -720,6 +770,18 @@ function Kit:_shadow(form: Any, record: Any): boolean
 	return record.casts
 end
 
+-- Those that wait, while the camera comes nearer or goes.
+function Kit:_veils()
+	for _, name in self._order do
+		local entry = self._entries[name]
+		if entry.wanted and not entry.form then
+			for instance in entry.open do
+				self:_veil(instance, self._put[instance])
+			end
+		end
+	end
+end
+
 -- The level moves while the game runs (Stage/Quality), and what stands already follows it. It was asked only once, when a
 -- thing was placed: one slow second at the start, and the whole ranch stood without shadows for good.
 function Kit:_shadows()
@@ -766,6 +828,8 @@ function Kit:_fill(model: Any)
 	record.shown = parts
 	record.form = form
 	record.near = nil
+	record.veiled = nil
+	self:_veil(model, record)
 	if record.changed then
 		record.changed()
 	end
@@ -801,6 +865,20 @@ function Kit:_laid(tile: string, picture: any)
 					part.TextureContent = picture
 				end
 			end
+		end
+	end
+end
+
+-- A plain thing close by is a green tube before the lens (bus 3): rather nothing, until the real one comes.
+function Kit:_veil(instance: any, record: any)
+	if record.entry.form or record.entry.failed or not record.shown then
+		return
+	end
+	local close = (instance:GetPivot().Position - self:_eye()).Magnitude < VEILED
+	if close ~= (record.veiled == true) then
+		record.veiled = close
+		for _, part in record.shown do
+			part.LocalTransparencyModifier = if close then 1 else 0
 		end
 	end
 end
@@ -1005,10 +1083,15 @@ function Kit:Names(world: string?): { string }
 	return out
 end
 
-function Kit:Plain(): number
-	local count = 0
-	for _, record in self._put do
-		if not record.entry.form and not record.entry.failed then
+-- within = only those so many studs from the eye
+function Kit:Plain(within: number?): number
+	local count, eye = 0, self:_eye()
+	for instance, record in self._put do
+		if
+			not record.entry.form
+			and not record.entry.failed
+			and (not within or (instance:GetPivot().Position - eye).Magnitude < within)
+		then
 			count += 1
 		end
 	end
