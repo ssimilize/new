@@ -22,7 +22,7 @@ return function(t, rows)
 				if asked then
 					r:Ask(task)
 					c:Advance(1, FRAME)
-					own = c:Store("session.Tasks.now") ~= nil
+					own = not not c:Store("session.Tasks.now") -- false: a game for everybody
 				end
 				for _ = 1, 500 do
 					solved = r:Follow(task) or own and not c:Store("session.Tasks.now")
