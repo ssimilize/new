@@ -81,7 +81,10 @@ return function(t)
 					return { x = x, z = z, act = "ring" }
 				end)
 				local p = h:Join()
+				h:Advance(1)
+				p = h:Rejoin(p, 16 * 3600)
 				at[p.UserId] = { x = 0, y = 0, z = 60 }
+				h:Advance(3)
 				local c = t.ClientHarness.new(h, p)
 				local home = c.kernel:Get("Home")
 				local told = {}

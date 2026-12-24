@@ -308,7 +308,7 @@ Server   Site(player) -> { id, x, z } | nil     Owner(x, z, y?) -> player | nil 
          Hush(player, on)               nobody builds, no visitor comes: a Suction Night
          Morning(name, fn(player) -> { x, z, y?, act? } | nil)      away for ten minutes she wakes at her gate and up to four things say what happened: world
                                         studs, act = what it does then. The phones hear cue Tells { name, act, at }; a light stays over it until she was there
-         Wished(player, name)           this visitor's wish was granted: it likes it here once more
+         Wished(player, name)           this visitor's wish came true: one for each visit, then it wishes for nothing more
 P  bricks = false | { x, z } | true (the present of four, action Unwrap), spot = { x, z } | false: where she was, for a line that breaks
 Client   Where() -> my gate, wherever he lies     Go(): there
          Root(key)   Placing() -> boolean   Mine() -> site   Yard(user?)   Build(recipe?)

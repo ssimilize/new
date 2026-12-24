@@ -952,11 +952,14 @@ local function wake(player: any)
 		and not Mount:Busy(player)
 	then
 		local spot = ctx:Section(player).spot
-		if one.away < Config.AWAY and spot then
+		local short = one.away < Config.AWAY
+		if short and spot then
 			Mount:Put(player, spot.x, Land:Height(spot.x, spot.z), spot.z, "home")
 		else
 			enter(player, frame, walks)
-			morning(player)
+			if not short then
+				morning(player)
+			end
 		end
 	end
 end

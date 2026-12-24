@@ -30,6 +30,8 @@ local EYE = Vector3.new(0, 36, 33) -- from what it looks at, in the frame of the
 local ZOOM = { 0.72, 1, 1.7, 3.3 } -- by the size of the chosen one
 local AHEAD = 13 -- studs in front of the player a new thing appears
 local TAP = 9 -- pixels of the thumb: less is a tap
+-- What it looks at stands above the middle of the picture, so that the buttons below never cover its foot: studs at zoom 1, down in the picture.
+local LOWER = Vector3.new(0, -3.4, 3.7)
 local GRAB = 5 -- studs beside a thing that still take it, at zoom 1
 local LIFT = 1.1
 local TAIL, REACH = 46, 28 -- pixels: from the thing to its tail; around the tail for a thumb
@@ -95,7 +97,8 @@ function Build:Open(yard: any, step: () -> number)
 			self.seen = self.seen:Lerp(self.look, soft)
 			self.tall += (tall - self.tall) * soft
 			local target = self.seen + Vector3.new(0, self.ground + 0.3 * self.tall, 0)
-			return yard.plot * CFrame.lookAt(target + EYE * self.zoom, target), 55
+			local aim = target + LOWER * self.zoom
+			return yard.plot * CFrame.lookAt(aim + EYE * self.zoom, aim), 55
 		end,
 	})
 	self.glass = ctx.UI.Glass({
@@ -119,7 +122,7 @@ function Build:_far(chosen: any): (number, number)
 	local far, tall = if chosen then ZOOM[chosen.size + 1] else 1, 5
 	local function fit(thing: any, scale: number, base: number)
 		local high = base + thing.height * scale
-		far = math.max(far, (0.68 * high + 1.46 * thing.radius * scale) * 1.2 / EYE.Magnitude)
+		far = math.max(far, (0.68 * high + 1.46 * thing.radius * scale) * 1.35 / EYE.Magnitude)
 		tall = math.max(tall, high)
 	end
 	if chosen and it then
