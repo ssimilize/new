@@ -29,7 +29,6 @@ function Writer.slots(terrain: any)
 	for slot, row in Palette.Slots do
 		terrain:SetMaterialSlot(slot, (Enum.Material :: any)[row[1]], row[2], row[3])
 	end
-	terrain.Decoration = false
 	terrain.WaterColor = Color3.fromRGB(38, 176, 224)
 	terrain.WaterTransparency = 0.35
 	terrain.WaterReflectance = 0.12

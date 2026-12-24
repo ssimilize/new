@@ -148,9 +148,11 @@ local function shell()
 end
 
 function Land.Start()
-	ctx.Critters.Floor(function(x, z) -- everybody who walks stays on it and leans into the slope
-		return Land:Height(x, z)
-	end)
+	if ctx.Critters.Floor then -- everybody who walks stays on it and leans into the slope
+		ctx.Critters.Floor(function(x, z)
+			return Land:Height(x, z)
+		end)
+	end
 	ctx.Store:WhenReady(function()
 		task.delay(Config.SHELL, shell)
 		ctx:OnStep(look, { name = "Near", hz = 2 })
