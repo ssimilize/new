@@ -634,6 +634,31 @@ return function(bot, t)
 			end,
 		},
 		{
+			id = "step2",
+			does = "the ranch grows",
+			minute = 36,
+			text = "Stars and stuff she has earned herself: her ranch grows a step, and she has two lights more",
+			before = free,
+			run = function()
+				-- Somebody curious does it as soon as she can pay (Free, "a larger home"); whoever is short goes on playing.
+				local Home = bot:Sys("Home")
+				for _ = 1, 4 do
+					if Home:Step(bot.player) < 2 then
+						play(60)
+					end
+				end
+				bot:Need(
+					Home:Step(bot.player) >= 2,
+					"home",
+					string.format(
+						"after %.0f minutes she still cannot pay for step 2 (%d stars)",
+						bot:Now() / 60,
+						bot:Sys("Bag"):Count(bot.player, "star", "all")
+					)
+				)
+			end,
+		},
+		{
 			id = "eye",
 			does = "walk home",
 			minute = 40,

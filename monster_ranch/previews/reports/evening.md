@@ -1,4 +1,4 @@
-# The first evening: 19 of 19 steps reached
+# The first evening: 20 of 20 steps reached
 
 `lune run scripts/evening`. Time is time played by the bot.
 
@@ -22,6 +22,7 @@
 | 26 | Down into the Hollow | yes | 8:30 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
 | 30 | The Big of a village in one hand: a hill oneself for 90 seconds | yes | 10:02 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
 | 32 | Free: what pulls somebody curious | yes | 20:38 | 7 |  (77 s without a light of her own) (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
+| 36 | Stars and stuff she has earned herself: her ranch grows a step, and she has two lights more | yes | 20:38 | 7 |  |
 | 40 | Home in the evening: the hill under the ranch opens an eye | yes | 20:56 | 6 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
 
 

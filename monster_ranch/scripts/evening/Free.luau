@@ -180,8 +180,15 @@ return function(bot, t, hands)
 			if rich then
 				add("a larger home", "step" .. home.step + 1, site.x, site.z, function()
 					bot:Walk(site.x, site.z, 30)
+					local before = Home:Lights(bot.player)
 					bot:Ask("Home.Step", { to = home.step + 1 })
 					bot:Wait(5)
+					local now = bot:Client("session.Home.lights") or 0
+					bot:Need(
+						now >= before + 2,
+						"home",
+						before .. " lights before the step, " .. now .. " after"
+					)
 				end)
 			end
 			for _, row in t.Content("Decor").List do

@@ -5,6 +5,7 @@
 	one did.
 
 	A heart whose silver piece is sewn as well has a ring of silver stars that turns round it.
+	Once a week the dog of Toon gets up (Land:Hound): what grows on his back goes with him.
 
 		local bloom = Bloom.new(ctx, parent, land, hearts, silver)
 			hearts() -> 0..10 with their fraction      silver(n) -> is the n-th silver piece sewn
@@ -77,6 +78,7 @@ function Bloom.new(
 			n = n,
 			open = 0, -- 1 = it blooms
 		}
+		self.beds[n].lies = self.beds[n].at -- at = where it is now
 	end
 	return self
 end
@@ -165,8 +167,23 @@ function Bloom:_fly(dt: number)
 	end
 end
 
+-- true: the dog moves under them, or has just lain down.
+function Bloom:_ride(): boolean
+	local Land = self.land == "toon" and self.ctx:Get("Land")
+	local back = if Land and Land.Hound then Land:Hound() else CFrame.identity
+	if back == (self.back or CFrame.identity) then
+		return false
+	end
+	self.back = back
+	for _, bed in self.beds do
+		bed.at = back * bed.lies
+	end
+	return true
+end
+
 function Bloom:Step(dt: number, from: Vector3?)
 	self.time += dt
+	local rides = self:_ride()
 	local hearts = self.hearts()
 	local due = self.shown
 	for _, spark in self.sparks do
@@ -211,7 +228,7 @@ function Bloom:Step(dt: number, from: Vector3?)
 		if bed.stars or far < SWAY then
 			self:_stars(bed, bed.at, far < SWAY)
 		end
-		if far < SWAY or not still or not bed.stood then
+		if far < SWAY or rides or not still or not bed.stood then
 			bed.stood = true
 			local wind = math.rad(1.6) * math.sin(self.time * 1.3 + n * 1.7)
 			local at = bed.at
