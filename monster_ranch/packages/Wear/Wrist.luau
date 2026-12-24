@@ -15,11 +15,13 @@ local Seat = require(script.Parent.Seat)
 
 local Wrist = {}
 
+local min, max = math.min, math.max
 local UNDO = Figure.bind("rightshoulder"):Inverse()
 local M = Figure.M
 local END = -(M.upper + M.fore) -- the wrist, down her arm from the shoulder
 -- { from, to } down her arm
 local PLACES = { hand = { END - M.hand - 0.12, END - 0.1 }, sleeve = { END + 0.06, END + 0.4 } }
+local BOTTOM, TOP = PLACES.hand[1], PLACES.sleeve[2]
 local WIDE = 0.62 -- so far beside the arm: a wide sleeve, but not her hip
 local MOST = 0.5 -- of the skin there: from then on what she wears counts and not the skin
 
@@ -53,37 +55,51 @@ function Wrist.see(w: any, shape: any, options: any)
 	end
 	local f, sx, sy, sz = shape.f, shape.x, shape.y, shape.z
 	local px, py, pz, a, b, c, d, e, g, h, i, j = place:GetComponents()
-	local low, high = PLACES.hand[1], PLACES.sleeve[2]
 	local seen = w.wrist
 	for t = 1, #f, 3 do
-		local n = f[t]
+		local n, m, o = f[t], f[t + 1], f[t + 2]
 		local x, y, z = sx[n], sy[n], sz[n]
-		local down = py + d * x + e * y + g * z
-		if down < low or down > high then
-			continue
-		end
 		local beside, before = px + a * x + b * y + c * z, pz + h * x + i * y + j * z
 		if beside * beside + before * before > WIDE * WIDE then
 			continue
 		end
-		local name = if down < PLACES.hand[2] then "hand" elseif down > PLACES.sleeve[1] then "sleeve" else nil
-		if not name then
+		local one = py + d * x + e * y + g * z
+		local two = py + d * sx[m] + e * sy[m] + g * sz[m]
+		local three = py + d * sx[o] + e * sy[o] + g * sz[o]
+		local low, high = min(one, two, three), max(one, two, three)
+		if high < BOTTOM or low > TOP then
 			continue
 		end
-		local m, o = f[t + 1], f[t + 2]
-		local ux, uy, uz = sx[m] - x, sy[m] - y, sz[m] - z
-		local vx, vy, vz = sx[o] - x, sy[o] - y, sz[o] - z
-		local nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
-		local area = math.sqrt(nx * nx + ny * ny + nz * nz)
-		if area < 1e-9 then
-			continue
+		local area, nx, ny, nz = nil :: number?, 0, 0, 0
+		for name, place in PLACES do
+			-- So much of it lies there: a sleeve may be two rings and nothing between them.
+			local share = if high - low < 1e-6
+				then (if low >= place[1] and low <= place[2] then 1 else 0)
+				else (min(high, place[2]) - max(low, place[1])) / (high - low)
+			if share <= 0 then
+				continue
+			end
+			if not area then
+				local ux, uy, uz = sx[m] - x, sy[m] - y, sz[m] - z
+				local vx, vy, vz = sx[o] - x, sy[o] - y, sz[o] - z
+				nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+				local long = math.sqrt(nx * nx + ny * ny + nz * nz)
+				if long < 1e-9 then
+					break
+				end
+				area, nx, ny, nz = long, nx / long, ny / long, nz / long
+			end
+			-- Asked at the corner that lies nearest to that place.
+			local mid = (place[1] + place[2]) / 2
+			local p, q, u = math.abs(one - mid), math.abs(two - mid), math.abs(three - mid)
+			local corner = if p <= q and p <= u then t elseif q <= u then t + 1 else t + 2
+			local colour = Seat.colour(shape, options.base, corner, nx, ny, nz)
+			if not seen then
+				seen = { hand = { worn = {}, bare = {} }, sleeve = { worn = {}, bare = {} } }
+				w.wrist = seen
+			end
+			add(seen[name][if w.piece then "worn" else "bare"], colour, area :: number * share)
 		end
-		local colour = Seat.colour(shape, options.base, t, nx / area, ny / area, nz / area)
-		if not seen then
-			seen = { hand = { worn = {}, bare = {} }, sleeve = { worn = {}, bare = {} } }
-			w.wrist = seen
-		end
-		add(seen[name][if w.piece then "worn" else "bare"], colour, area)
 	end
 end
 
