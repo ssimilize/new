@@ -14,7 +14,7 @@ Goes with `DESIGN.md`. Starting values for the simulator. Where the simulator sa
 | **Stuffs** (nine kinds) | picked up while walking (about 5 a minute in its land), mouse holes, workplaces, visitors' gifts | home steps, nests, ranch toys, dyes, server projects | the store |
 | **Treats** | garden and oven | trust, lures, a favourite snack is a memory | 30 in the basket |
 | **Things** | shrink it, pocket it; dream things; Hollows | building in four sizes | bag 12, later 60; home 40 to 300 pieces |
-| **Hearts of a land** | anything done there: a problem put right 1/2, champion 1, fight 1/12, mouse hole 1/6, helped Hill 1, photo or first friend of a family 1/3 | 2: a bed for your giant there; 4: first champion; 6: weather and wanderers; 8: the footprint; 10: the chord of its Hill, hence +1 Big | 10 each, 90 in all |
+| **Hearts of a land** | eleven *different* things, ten are enough (section 13.1): the Baron's three big wrong things 1 each, three champions 1 each, its four families 1/4 each, its six mouse holes 1/6 each, one helped Hill 1, its own game 1, the picture of its whole shape 1. Doing one of them again gives none | 2: a bed for your giant there; 4: first champion; 6: weather and wanderers; 8: the footprint; 10: the chord of its Hill, hence +1 Big | 10 each, 90 in all |
 | **Depth** | dreams | rarer dream things and families, a mark on the bed | none |
 
 Nothing here multiplies anything else. No bonus percent anywhere.
@@ -26,14 +26,14 @@ Nothing here multiplies anything else. No bonus percent anywhere.
 | ring with a wild one (kitten 1, horse 2, house 3, hill 4 bodies of 2 stars) | 12 / 20 / 28 / 40 s | 15 / 30 / 50 / 90 | holding 8 s, trust 1 to 3, stuff 2 |
 | ring with a rival (3 against 3) | 75 to 100 s | 150 | frees a bagged monster |
 | champion (three a land) | 2 min | 250 | 1 heart, a title, a thing |
-| mouse hole | 45 to 90 s | 60 | a rare thing or a stowaway, stuff 6 |
-| wrong-size problem (gap, wall, plate, plug, balance, flock, noise, light: 8 kinds x size x stuff x power) | 40 to 150 s | 100 | half a heart |
+| mouse hole | 45 to 90 s | 90 | a rare thing or a stowaway, stuff 6; once a game day a lost egg lies in one of the six |
+| wrong-size problem (gap, wall, plate, plug, balance, flock, noise, light: 8 kinds x size x stuff x power) | 40 to 150 s | 100 | memories; the Baron's three big ones a heart each |
 | race, herd, hide, sumo, raft and the like | 60 to 240 s | 90 a minute | memories, looks |
 | dream | 90 s a floor, 3 to 5 floors | 110 a floor | one dream thing, memories for all sleepers, depth |
-| Hill (server, every 20 min) | 5 min and 10 min Hollow | 500 | 1 heart, its cub, Hollow things |
+| Hill (server, every 20 min) | 5 min and 10 min Hollow | 500 the first of a real day, then 150 | 1 heart once a land, its cub, Hollow things |
 | called Hill (own chord, 1 to 6 players) | 6 to 8 min | 600 | the land's Big the first time |
-| leap (seesaw) | 8 to 12 s | 0 to 60 for stars caught | another land |
-| home: showing work, building, bath, visitors | as long as you like | 40 a minute | works on while away |
+| leap (seesaw) | 8 to 12 s | 0 to 30 for stars caught, the trail grows again at sunrise | another land |
+| home: showing work, building, bath, visitors | as long as you like | 45 for each new kind of thing that finds its place | works on while away |
 
 ## 3. Ring
 
@@ -45,26 +45,26 @@ Checked with a solver (`scratch stars2.py`, 24 Dec): with four bodies each, equa
 
 First sight of a family fills a corner of its page; a friend in a stuff fills one page (324); all four bodies seen, 36 memories, a duet and a dream together are the corners. Wild density: 600 on the server, 60 to 70 a land; natural size 25 % kitten, 60 % horse, 12 % house, 3 % old ones as tall as a hill.
 Hearts needed: the 18 families of rarity 1 and 2 need 2, the 9 of rarity 3 (shy) 3, the 9 of rarity 4 (legends) 5. A normal first meeting gives 1 (held right) or 2 (and gave the Big back), with its favourite treat 3. So a common one comes along at the first or second meeting, a legend after two to four, and each of the thirty ways gives full trust at once.
-How fast: 4 friends in the first hour, then about 3 new ones an hour, all 36 families after 18 to 25 hours. Then stuffs.
+How fast: 4 friends in the first hour, then 2 to 3 new ones an hour, all 36 families after about 15 to 20 hours. Then stuffs and coats (section 13).
 
 ## 5. Nests: how pages are filled for a year
 
-Two friends at home who share three memories make an egg (one every 4 hours a nest, nests 1 to 4). Family of one of them, coat from both, **stuff from the land where it hatches**: carry it there for 10 minutes of play, or lay it at home into 40 units of that stuff for 2 hours. It hatches as a kitten that can hold nothing yet: it grows up by memories, about 80 minutes of doing different things together until it can be a hill.
-Other sources of a foreign stuff: wanderers in the wild (one in 40, at 6 hearts of a land one in 15, one outbreak a day somewhere), dreams (depth 5 and more), gifts and swaps between friends (both confirm, 5 seconds, history kept).
-A regular player gains 2 to 4 pages a day after hour 25. 288 pages: three months. A daily three-hour player: five weeks.
+Two friends who share three memories lay an egg, and another one each time they have lived something new together (no clock; section 13.2). Family of the first, coat of the weather it was caught in, else of the second, **stuff of the land where it hatches**: carry it there for 10, 15 or 20 minutes of play (common, shy, legend), less for every wish you grant it, or lay it at home into 40 units of that stuff for 2 hours. It hatches as a kitten that can hold nothing yet: it grows up by memories, about 80 minutes of doing different things together until it can be a hill.
+Other sources of a foreign stuff: the guests of the week (section 13.4), the first dream of a day, a way (at most one a day), gifts and swaps between friends (both confirm, 5 seconds, history kept).
+A regular player gains 3 to 4 pages a day after hour 20. 288 pages: three months. A daily three-hour player: five weeks. The coats go on for years.
 
 ## 6. Home
 
 Steps 1 to 10: workplaces 2, 3, 4, 5, 6, 7, 8, 9, 10, 12; workers seen at once the same number; store 2, 3, 4, 5, 6, 7, 8, 9, 10, 12 hours; pieces 40, 60, 80, 110, 140, 170, 200, 230, 260, 300.
-Cost of a step: (2) 20 of one stuff, 300 stars; (3) 30 of two, 900; (4) 40 of three, 2,000; (5) 50 of four, 4,000; (6) 65 of five, 7,000; (7) 80 of six, 11,000; (8) 100 of seven, 16,000; (9) 125 of eight, 24,000; (10) 170 of nine, 36,000.
+Steps 2 to 4 take raw units, from step 5 on they must be pressed into blocks at home. Cost of a step: (2) 20 of one stuff, 300 stars; (3) 30 of two, 900; (4) 40 of three, 2,000; (5) 50 of four, 4,000; (6) 65 of five, 7,000; (7) 80 of six, 11,000; (8) 100 of seven, 16,000; (9) 125 of eight, 24,000; (10) 170 of nine, 36,000.
 Meant to be reached at: 25 min, 1.2 h, 2.5 h, 5 h, 9 h, 15 h, 24 h, 40 h, 65 h.
-Home Big = friends who live here (+1 each) + 2 a step. A thing or a sleeping monster at home costs 0, 1, 3 or 8 of it.
+Home Big = families that live here (+1 each, 36 at most) + 2 a step: 56 at the end, so *who is big at home* stays a question. A thing or a sleeping monster at home costs 0, 1, 3 or 8 of it.
 Work: a monster at a workplace makes 1 (kitten), 2 (horse), 5 (house), 12 (hill) units an hour... its size costs home Big, so *who should be big at home while I am away?* is the evening question. Online and offline the same speed, until the store is full. Copier doubles its neighbour, dynamo makes two neighbours half again as quick, rain halves the garden's time. Chains: garden to oven to treats; fetching to press to nests and blocks; fetching to dye tub to dyes.
 Visitors: every 6 hours of real time 1 to 3 come, chosen by what stands there (stuffs, sizes, ponds, sounds). They try one thing and leave a gift; what they liked three times makes them stay.
 
 ## 7. Dreams
 
-Floors: 90 seconds, 3 at the start, 5 from depth 6. Big allowed: floors 1 to 2 twelve, 3 to 4 eight, 5 to 6 four, 7 to 8 three, 9 and deeper one; every ninth floor starts again with twelve and one more trouble. A sleeper gives its power to the whole dream for three seconds, 8 times as a kitten, 6 horse, 4 house, 2 hill; then it wakes and is out. Nobody left asleep: the dream ends softly, everything found is kept. Next time you may start three floors above your record.
+Floors: 90 seconds, 3 at the start, 5 from depth 6. Big allowed: floors 1 to 2 twelve, 3 to 4 eight, 5 to 6 four, 7 to 8 three, 9 and deeper one; every ninth floor starts again with twelve and one more trouble. A sleeper gives its power to the whole dream for three seconds, 8 times as a kitten, 6 horse, 4 house, 2 hill; then it wakes and is out. Nobody left asleep: the dream ends softly, everything found is kept. Next time you may start on any floor down to your record.
 
 ## 8. Loops
 
@@ -104,3 +104,27 @@ Forged size: the server owns lights and sizes. Forged answer in the ring: only b
 7. **Nests stand before the second land opens**, because they are the main source of foreign stuffs.
 8. **Never:** changing the monster you ride while in the air (its size: any time), throwing anything at a wild one, free drawing.
 9. **The first evening is that of `lands/toon.md` section 8** (15:10Z): first friend and 3 Big at 1:35, first pocketed house at 9:00, home at 10:00, the gong at 19:30, a borrowed hill at 32:00, the eye at 43:00. Where another page says otherwise, that table wins.
+
+## 13. The long run (15:55Z, after the simulated players of `SIM.md`)
+
+What they showed: everything was there, and it was used up. All families after 7 to 9 hours, the book after 55, and then nothing; rings only 2 to 5 % of the evening. Reason: a page, a heart, a land was *one event*. Now each of them is a meeting of choices. No new system is needed for 13.1 to 13.8.
+
+1. **Ten hearts are ten different things.** Each kind of heart has a ceiling (table in section 1), eleven are there, ten are enough: one may be left out. So every land shows all it has. The square of a land hangs as a patch at its seams and in the book: eleven little pictures, sewn or not. No list, no arrow.
+2. **An egg is a small tourist.** It looks out of its hole and *wants to see something*: a picture above it. See a ring won here. Ride through a mouse hole. Stand on the head of a hill. Hear three sizes sing. Get wet. Meet another egg. The places it leans to today are one kind of wish. A wish granted: it cheers, and 2.5 minutes less to wait; stroke it, and it thinks of another one. The clock runs as well, so nobody gets stuck.
+   No nest rests any more: an egg comes when the two have lived something new together since the last one. New things done with a team are what eggs are made of.
+3. **An egg has three choices: family, land, weather.** Whoever carries it for a whole minute through one of the ten great weathers (they are finished: thunder, frost, rainbow, golden, shadow, candy, comet, aurora, ember, prism) hatches somebody who wears it. 36 families x 9 stuffs x 11 looks = **3,564 patches**, eleven on every page. Weather is the same on all servers at the same moment, a hill sees it from three lands away: *it is snowing over Clay, who has an egg?*
+4. **Guests of the week.** In every land its own four families live, and each week two foreign families in the stuff of that land, the same everywhere: 18 pages a week that can be won in the ring and held. After sixteen weeks everybody has been everywhere. This is what the ring is for, for months.
+5. **Your three walk on while you are away, and fight as you fight.** The server counts what you choose after what (17 situations: the first beat, or one of 4 x 4 pairs of last sizes; 4 small numbers each). Rivals on the roads are the real teams of other players with their habits. In the evening your three tell you in pictures whom they met. [*simulated*: a thoughtless thumb wins 58 % against such habits, half attention 78 %, a reader 90, in the third fight against the same one 94.] Nobody loses anything, ever. One camp in each land, seen by its smoke; a new one at sunrise.
+   Whoever wins gets a **jar of the weather** that the rival's scarf shows, and opens it above an egg. So rings lead to coats, coats to eggs, eggs to lands.
+   Ribbons: three wins sew the next one on; none is ever taken off; each season begins a new cloth, the old one hangs at home.
+6. **Champions travel.** After a land's three are beaten they return: each week three of the 27 walk the roads under the turned rule of the week, with a jar and a stitch.
+7. **The first of the day.** The first dream of a real day brings somebody for certain (a family you miss, else a page). The first gong pays 500, later ones 150. No streak, nothing is counted up, nothing is lost by staying away.
+8. **A way brings each of its families once;** for a family you know it brings its egg, wearing the weather of the moment. Where it hatches is up to you.
+9. **The dream of the week** is the same for everybody: one seed, how deep did you get. The deepest of your friends stand at your bed as little night lamps.
+10. **The second sewing.** After a land has given its light its square goes on in silver, ten more for each land: 12, 24 and all 36 families in its stuff; its three champions under a turned rule; its wonder of the week seen; somebody born there in its own weather; its Hill called and ridden; all six holes in one go. Pays with the thread of the land (dyes, looks) and old things for the last home steps. 90 goals between hour 15 and hour 150, all from things that stand.
+11. **Chapters** (twelve pages) let you invite one page of your choice as your own guest for a week.
+12. *Later, first addition after the base game stands (parked, but rows are made so that it fits):* **rooms by players.** Build one dream room out of your own pieces, ride it through yourself, seal it. From floor 3 on every third floor of a dream is a room by another player; each one who gets through leaves its builder a light in the window. Only pieces, no text, no pictures.
+13. *Later:* **the Mountain.** Three players pour 24 lights into one monster: a fifth body, 300 studs, for 90 seconds, together only. The one new body after the twelfth light.
+
+**Where the pages come from in a week** (starting values): regular player: about 10 of 18 guests, 10 eggs, 5 first dreams, 2 ways: 27, so 288 in eleven weeks. Heavy: 18 + 35 + 7 + 3: 63, so five weeks. Casual: 3 + 3 + 3: nine.
+**What must be true in the simulation:** all lights not before hour 12 (heavy); rings at least 15 % of the time in every week; no single activity above 35 % after day 14; nobody ever three days without something new in 120 days.
