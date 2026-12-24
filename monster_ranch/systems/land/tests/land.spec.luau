@@ -3,26 +3,6 @@ return function(t)
 	local Lands = t.Content("Lands")
 
 	describe("Land", function()
-		it("puts the same things in the same places every time, each in its own land", function()
-			local Ground = t.Shared("Land", "Ground")
-			for _, land in Lands.List do
-				local all = Ground.All(land.id)
-				expect(#all).toBe(40)
-				for _, row in all do
-					expect(Ground.At(row.x, row.z)).toBe(land.id)
-					expect(Ground.Thing(row.key) == row).toBe(true)
-				end
-				for _, kind in { "bath", "hill", "print", "champion", "hole", "gate", "seesaw" } do
-					for _, spot in Ground.Spots(land.id, kind) do
-						expect(Ground.At(spot.x, spot.z)).toBe(land.id)
-					end
-				end
-			end
-			expect(Ground.Thing("t_nowhere_1")).toBeNil()
-			expect(Ground.Thing("t_toon_4000")).toBeNil()
-			expect(#Ground.Things(0, 0, 200) > 0).toBe(true)
-		end)
-
 		it("gives only what is as small as a kitten into a pocket, once, and grows it again", function()
 			local h = t.TestKernel.new({ systems = { "big", "land" } })
 			local Land, Big, p = h:System("Land"), h:System("Big"), h:Join()
@@ -44,28 +24,42 @@ return function(t)
 			expect(Big:Free(p)).toBe(1)
 		end)
 
+		it("lets somebody call the weather for a while, and then the sky's own comes back", function()
+			local h = t.TestKernel.new({ systems = { "big", "land" } })
+			local Land = h:System("Land")
+			h:Join()
+			Land:SetWeather("toon", "rain", 20)
+			expect(Land:Weather("toon")).toBe("rain")
+			h:Advance(15)
+			expect(Land:Weather("toon")).toBe("rain")
+			h:Advance(7)
+			expect(Land:Weather("toon") ~= "rain").toBe(true)
+		end)
+
 		it("stands on the client, in the size it has now, and is gone when it is pocketed", function()
 			local h = t.TestKernel.new({ systems = { "big", "land" } })
 			local p = h:Join()
 			local c = t.ClientHarness.new(h, p)
-			c:Advance(2)
+			c:Advance(3)
 			local Land = c.kernel:Get("Land")
-			for _, list in t.Shared("Land", "Config").THINGS do
-				for _, names in list do
-					for _, name in names do
-						if not c.kernel.Core.World.Kit:Has(name) then
-							error("no recipe " .. name)
-						end
+			for _, land in Lands.List do
+				for _, row in t.Shared("Land", "Things").of(land.id) do
+					if not c.kernel.Core.World.Kit:Has(row.recipe) then
+						error("no recipe " .. row.recipe)
 					end
 				end
 			end
 			expect(Land:Near()).toEqual({ "toon" })
-			local row = Land:All("toon")[1]
+			local row
 			for _, other in Land:All("toon") do
-				row = if other.natural == 1 then other else row
+				if other.natural == 1 and other.x ^ 2 + other.z ^ 2 < 200 ^ 2 then
+					row = other
+				end
 			end
 			expect(Land:Root(row.key):GetAttribute("Body")).toBe(row.key)
 			h:System("Big"):SetSize(p, row.key, 0)
+			c:Advance(1)
+			expect(Land:Root(row.key):GetAttribute("Body")).toBe(row.key)
 			h:System("Land"):Pocket(row.key)
 			c:Advance(0.5)
 			expect(Land:Root(row.key)).toBeNil()

@@ -3,28 +3,30 @@
 
 	Global    weather = { [land] = coat id | "clear" }, gone = { [key] = back }, awake = { [key] = { power, till } }
 
-	API       everything of shared/Ground: At, Height, Thing, Things, Spots, All; and
+	API       everything of shared/Api: At, Height, Thing, Things, Spots, All ..; and
 	  Land:Hour() -> 0..24                  Land:Weather(land) -> coat id | "clear"
+	  Land:SetWeather(land, coat | "clear", seconds)      a power or an event has called it; the sky's own changes wait so long
 	  Land:Pocket(key) -> recipe | nil, why     only a kitten-sized one that is there; it grows again after a minute.
 	                                        Whether the player may and is near: the caller asks Mount (home does)
+	  Land:Ready() -> boolean               the ground around the start carries (server/Writer makes it in slices)
 	Hears     Powers.Cast
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Coats = require(ReplicatedStorage.Content.Coats)
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Air = require(ReplicatedStorage.Systems.Land.Air)
 local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
+local Writer = require(script.Writer)
 
 local Land = { Name = "Land", Dependencies = { "Big" } }
 
 local ctx, Big
 
-for _, name in { "At", "Height", "Thing", "Things", "Spots", "All" } do
-	Land[name] = function(_, ...)
-		return Ground[name](...)
-	end
-end
+require(ReplicatedStorage.Systems.Land.Api)(Land)
+
+local ready = false
+local called: { [string]: number } = {} -- [land] = until when somebody's weather stays
 
 function Land:Hour(): number
 	return Ground.Hour(ctx:Exact())
@@ -35,7 +37,7 @@ function Land:Weather(land: string): string
 end
 
 function Land:Pocket(key: string): (string?, string?)
-	local row = Ground.Thing(key)
+	local row = Land:Thing(key)
 	if not row or ctx:Global().gone[key] then
 		return nil, "It is not there any more."
 	elseif Big:Size(key) > 0 then
@@ -47,10 +49,32 @@ function Land:Pocket(key: string): (string?, string?)
 	return row.recipe
 end
 
+function Land:Ready(): boolean
+	return ready
+end
+
 local function weather(land: string, now: string)
+	if ctx:Global().weather[land] == now then
+		return
+	end
 	ctx:Global().weather[land] = now
 	ctx:DirtyGlobal("weather", land)
 	ctx.Bus:Publish("Weather", nil, { land = land, weather = now })
+end
+
+-- The sky's own weather, the same on every server; what somebody has called stays until its time is over.
+local function skies()
+	for _, land in Lands.List do
+		if not called[land.id] then
+			weather(land.id, Air.weather(land.id, ctx:Exact()))
+		end
+	end
+end
+
+function Land:SetWeather(land: string, now: string, seconds: number)
+	assert(Lands.ById[land], "no such land")
+	called[land] = ctx:Exact() + seconds
+	weather(land, now)
 end
 
 function Land.Init(context)
@@ -59,11 +83,11 @@ function Land.Init(context)
 	local state = ctx:Global()
 	state.weather, state.gone, state.awake = {}, {}, {}
 	for _, land in Lands.List do
-		state.weather[land.id] = "clear"
+		state.weather[land.id] = Air.weather(land.id, ctx:Exact())
 	end
 	Big:RegisterKind("t", {
 		Look = function(key)
-			local row = Ground.Thing(key)
+			local row = Land:Thing(key)
 			if row and not state.gone[key] then
 				return { natural = row.natural, cap = 3, owner = false, may = true, x = row.x, z = row.z }
 			end
@@ -72,17 +96,14 @@ function Land.Init(context)
 	})
 	ctx.Bus:Subscribe("Powers.Cast", function(player, cast)
 		for _, key in cast.keys do
-			if Ground.Thing(key) and not state.gone[key] then
+			if Land:Thing(key) and not state.gone[key] then
 				state.awake[key] = { power = cast.power, till = ctx:Exact() + Config.AWAKE }
 				ctx:DirtyGlobal("awake", key)
 				ctx.Bus:Publish("Woken", player, { key = key, power = cast.power })
 			end
 		end
 	end)
-	ctx:Every(Config.WEATHER, function()
-		local land = ctx.Rng:Pick(Lands.List).id
-		weather(land, if ctx.Rng:Chance(0.4) then ctx.Rng:Pick(Coats.List).id else "clear")
-	end)
+	ctx:Every(Config.WEATHER, skies)
 	local hour = math.floor(Land:Hour())
 	ctx:Every(1, function()
 		local now = ctx:Exact()
@@ -91,6 +112,12 @@ function Land.Init(context)
 				state.gone[key] = nil
 				ctx:DirtyGlobal("gone", key)
 				ctx.Bus:Publish("Regrown", nil, { key = key })
+			end
+		end
+		for land, till in called do
+			if till <= now then
+				called[land] = nil
+				weather(land, Air.weather(land, now))
 			end
 		end
 		for key, row in state.awake do
@@ -103,6 +130,18 @@ function Land.Init(context)
 			hour = math.floor(Land:Hour())
 			ctx.Bus:Publish("Hour", nil, { hour = hour })
 		end
+	end)
+end
+
+function Land.Start()
+	local terrain = ctx.Services.Terrain
+	if not terrain then -- a test: nothing to stand on is needed
+		ready = true
+		return
+	end
+	task.spawn(Writer.world, terrain, function()
+		ready = true
+		workspace:SetAttribute("LandReady", true)
 	end)
 end
 

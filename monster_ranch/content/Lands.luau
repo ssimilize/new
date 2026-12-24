@@ -10,7 +10,8 @@
 
 		Lands.at(x, z) -> land id of the ground there (nearest one outside the map)
 		Lands.SEAMS     { { id, a, b, x, z, along = "x" | "z" } }: twelve borders, a seesaw stands on each
-		Lands.SITES     { { id, x, z } }: 24 places for a ranch, on a square just inside the border of Toon Meadows
+		Lands.SITES     { { id, x, z } }: 24 places for a ranch, on a square just inside the border of Toon Meadows, each on
+		                its own low hill
 		Lands.dream(slot) -> x, z: the middle of a dream, far outside the map
 ]]
 
@@ -91,9 +92,9 @@ for _, row in List do
 end
 
 local SITES: { { id: string, x: number, z: number } } = {}
-local OFF = 540 -- distance of their square from the middle; the roads to the four seams pass between them
+local OFF = 552 -- distance of their square from the middle; the roads to the four seams pass between them
 for _, side in { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } } do
-	for _, along in { -450, -270, -90, 90, 270, 450 } do
+	for _, along in { -407, -262, -117, 117, 262, 407 } do
 		table.insert(SITES, {
 			id = "s" .. (#SITES + 1),
 			x = side[1] * OFF + (if side[1] == 0 then along else 0),

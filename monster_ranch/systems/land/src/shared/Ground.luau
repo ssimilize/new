@@ -1,127 +1,325 @@
+--!native
+--!optimize 2
 --[[
 	Ground: the Patchwork as pure numbers, the same on the server and on every client. Other systems ask through the API of
 	Land (server and client offer the same functions).
 
-	  Ground.At(x, z) -> land id            Ground.Height(x, z) -> studs      Ground.Hour(now) -> 0..24
-	  Ground.Thing(key) -> row | nil        Ground.Things(x, z, reach) -> { row }      Ground.All(land) -> { row }
-	      row = { key, recipe, land, x, z, r, natural }
-	  Ground.Spots(land, kind) -> { { x, z, ... } }     bath hill print seesaw champion hole gate
+	  Ground.At(x, z) -> land id
+	  Ground.Height(x, z) -> studs          where feet stand: the ground, or what lies on it like a hill (the dog of Toon)
+	  Ground.Floor(x, z) -> studs           only the ground: what the terrain is made from. Below 0 there is water
+	  Ground.RegisterTop(name, fn(x, z) -> studs | nil)      something large that lies there and is ridden over; both sides
+	  Ground.Top(x, z) -> studs | nil
+	  Ground.Road(x, z) -> 0..1             how much of a way lies here
+	  Ground.Slope(x, z) -> studs a stud
+	  Ground.Hour(now) -> 0..24
 
-	Height is 0 everywhere for now: the hills come from labs/openland, in this one function.
+	  Ground.Fine(x, z) -> studs, road      the function itself, for whoever makes the terrain
+	  Ground.Look(x, z, height, slope, road) -> slot of the terrain (Palette)
+
+	The words of a land (Pages/<land>, Words) give its ground; roads are laid over it, level from side to side; lands melt into
+	each other over BLEND studs at a border, and there lies the seam: two soft rolls of cloth.
+	Height and Floor read the ground at the corners of the terrain's own grid and go straight in between, as the engine draws
+	it. What was asked once is kept, a square of 128 studs at a time (2 KB).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
-local Rng = require(ReplicatedStorage.Packages.Rng)
-local Config = require(script.Parent.Config)
+local Pages = require(script.Parent.Pages)
+local Palette = require(script.Parent.Palette)
+local Words = require(script.Parent.Words)
 
-local Ground = { At = Lands.at }
+local noise, abs, clamp, floor, min, max, sqrt =
+	math.noise, math.abs, math.clamp, math.floor, math.min, math.max, math.sqrt
 
-local BATHS_AT = 12 -- a bath is this wide, studs from its middle
-local SPOTS = {
-	bath = { { -240, 180 } },
-	hill = { { 330, -330 }, { -340, -300 }, { 300, 340 } },
-	print = { { 60, -260 } },
-	champion = { { 200, 60 }, { -200, -60 }, { 0, 260 } },
-	hole = { { -120, 330 }, { 380, 40 } },
-	gate = { { 130, 210 }, { -330, 60 } },
-}
+local SIDE, HALF, RIM = Lands.SIDE, Lands.SIDE / 2, Lands.HALF
+local BLEND = 34 -- studs on each side of a border in which two lands melt
+local ROLL = 3.2 -- how high the rolls of a seam are
+local SOFT = 12 -- a road goes over into the meadow
+local WIDE = 14
+local EVERY = 40 -- cells of a road
 
-function Ground.Height(_x: number, _z: number): number
-	return 0
+local Ground = { At = Lands.at, WATER = 0, SEAM = Lands.SEAM / 2 }
+
+type Own = { Height: (number, number) -> (number, number) }
+
+local owns: { [string]: any } = {}
+
+-- One land with its roads: Height(x, z) -> studs, road. x and z from the middle of the land.
+local function build(id: string): any
+	local page = Pages[id]
+	local field = Words.ground(page.ground)
+	local cells: { [number]: { any } } = {}
+	local roads = {}
+	for _, road in Words.roads(page.roads) do
+		local wide = (page.wide and page.wide[road.name]) or page.wide and page.wide.all or WIDE
+		if wide <= 0 then -- a rail: things lie there, the ground does not change
+			continue
+		end
+		local points, count = road.points, #road.points
+		local raw, wet = {}, {}
+		for i, p in points do
+			raw[i] = field.Height(p[1], p[2])
+			wet[i] = raw[i] < 1
+		end
+		-- Hills and hollows of a road are gentler than those of the meadow. Over water there is no road, but a bridge.
+		for i, p in points do
+			local sum, weight = 0, 0
+			for k = -3, 3 do
+				local j = if road.closed then (i + k - 1) % count + 1 else clamp(i + k, 1, count)
+				if not wet[j] then
+					local w = 4 - abs(k)
+					sum += raw[j] * w
+					weight += w
+				end
+			end
+			p[3] = if weight > 0 then max(sum / weight, 2) else 2
+		end
+		for i = 1, if road.closed then count else count - 1 do
+			local j = i % count + 1
+			if not (wet[i] or wet[j]) then
+				local segment = Words.segments({ points[i], points[j] }, false)[1]
+				if segment then
+					local reach = wide / 2 + SOFT
+					local a, b = points[i], points[j]
+					for cx = floor((min(a[1], b[1]) - reach) / EVERY), floor((max(a[1], b[1]) + reach) / EVERY) do
+						for cz = floor((min(a[2], b[2]) - reach) / EVERY), floor((max(a[2], b[2]) + reach) / EVERY) do
+							local key = cx * 1000 + cz
+							cells[key] = cells[key] or {}
+							table.insert(cells[key], { segment, wide / 2 })
+						end
+					end
+				end
+			end
+		end
+		table.insert(
+			roads,
+			{ name = road.name, points = points, closed = road.closed, wide = wide, wet = wet }
+		)
+	end
+	local own = { roads = roads, field = field }
+	function own.Height(x: number, z: number): (number, number)
+		local h = field.Height(x, z)
+		local near = cells[floor(x / EVERY) * 1000 + floor(z / EVERY)]
+		if not near then
+			return h, 0
+		end
+		local best, y = math.huge, 0
+		for _, one in near do
+			local s = one[1]
+			local px, pz = x - s[1], z - s[2]
+			local t = clamp((px * s[4] + pz * s[5]) * s[7], 0, 1)
+			local dx, dz = px - s[4] * t, pz - s[5] * t
+			local d = sqrt(dx * dx + dz * dz) - one[2]
+			if d < best then
+				best, y = d, s[3] + s[6] * t
+			end
+		end
+		if best >= SOFT then
+			return h, 0
+		end
+		local w = Words.share(max(best, 0), 0, SOFT)
+		return h + (y - 0.4 - h) * w, clamp(0.5 - best / 3, 0, 1)
+	end
+	return own
+end
+
+local function ownOf(id: string): any
+	local own = owns[id]
+	if not own then
+		own = build(id)
+		owns[id] = own
+	end
+	return own
+end
+Ground.Own = ownOf
+
+local grid: { [number]: any } = {} -- [column * 10 + row] = land
+for _, land in Lands.List do
+	grid[land.at[1] * 10 + land.at[2]] = land
+end
+
+local function one(east: number, south: number, x: number, z: number): (number, number)
+	return ownOf(grid[east * 10 + south].id).Height(x - east * SIDE, z - south * SIDE)
+end
+
+local function smooth(t: number): number
+	return t * t * (3 - 2 * t)
+end
+
+function Ground.Fine(x: number, z: number): (number, number)
+	local east, south = clamp(floor(x / SIDE + 0.5), -1, 1), clamp(floor(z / SIDE + 0.5), -1, 1)
+	local lx, lz = x - east * SIDE, z - south * SIDE
+	local ax, az = HALF - abs(lx), HALF - abs(lz) -- studs to the border; below 0 outside the map
+	local h, road = one(east, south, x, z)
+	local nx = if ax < BLEND then east + (if lx > 0 then 1 else -1) else 9
+	local nz = if az < BLEND then south + (if lz > 0 then 1 else -1) else 9
+	local inx, inz = abs(nx) <= 1, abs(nz) <= 1
+	if inx or inz then
+		local wx = if inx then 0.5 - 0.5 * smooth(clamp(ax / BLEND, 0, 1)) else 0
+		local wz = if inz then 0.5 - 0.5 * smooth(clamp(az / BLEND, 0, 1)) else 0
+		local sum, way = h * (1 - wx) * (1 - wz), road * (1 - wx) * (1 - wz)
+		if inx then
+			local a, b = one(nx, south, x, z)
+			sum += a * wx * (1 - wz)
+			way += b * wx * (1 - wz)
+		end
+		if inz then
+			local a, b = one(east, nz, x, z)
+			sum += a * (1 - wx) * wz
+			way += b * (1 - wx) * wz
+		end
+		if inx and inz then
+			local a, b = one(nx, nz, x, z)
+			sum += a * wx * wz
+			way += b * wx * wz
+		end
+		h, road = sum, way
+		-- the seam: a roll of cloth on each side, a crease where the thread pulls
+		local near = min(if inx then ax else 1e9, if inz then az else 1e9)
+		if near < Ground.SEAM then
+			local u = near / Ground.SEAM
+			h += ROLL * 4 * u * (1 - u) * (1 - clamp(road * 1.6, 0, 1))
+		end
+	end
+	-- The Patchwork hangs over its edge like a blanket over a bed.
+	local out = -min(ax, az)
+	if out > 0 then
+		local fall = smooth(clamp(out / 60, 0, 1))
+		h += (-150 - h) * fall
+		road = 0
+	end
+	return h, road
+end
+
+function Ground.Slope(x: number, z: number): number
+	return max(
+		abs(Ground.Floor(x + 4, z) - Ground.Floor(x - 4, z)),
+		abs(Ground.Floor(x, z + 4) - Ground.Floor(x, z - 4))
+	) / 8
+end
+
+local BED, SEAM = Palette.BED, Palette.SEAM
+
+function Ground.Look(x: number, z: number, h: number, slope: number, road: number): number
+	local east, south = clamp(floor(x / SIDE + 0.5), -1, 1), clamp(floor(z / SIDE + 0.5), -1, 1)
+	local lx, lz = x - east * SIDE, z - south * SIDE
+	local ax, az = HALF - abs(lx), HALF - abs(lz)
+	local id = grid[east * 10 + south].id
+	local look = Palette.Of[id]
+	if road > 0.5 then
+		return look.road
+	end
+	local near = min(
+		if abs(x) < RIM - HALF then ax else 1e9, -- the rim of the map is a border too, but nothing is sewn on there
+		if abs(z) < RIM - HALF then az else 1e9
+	)
+	if near < Ground.SEAM - 3 then
+		return SEAM
+	elseif h < -1.2 then
+		return BED
+	elseif h < 4 and h < 1.6 + 2.4 * slope then -- on a steep bank the strip is as wide as on a beach
+		return look.shore
+	elseif slope > 1.05 then
+		return look.cliff
+	end
+	local patch = noise(x / 88, z / 88, 5.3) + 0.14 * noise(x / 34, z / 34, 8.8) > 0.17
+	if look.winter then -- the four seasons of the palette, between its rivers
+		local season = if abs(lx) > abs(lz)
+			then (if lx < 0 then "top" else "autumn")
+			else (if lz < 0 then "winter" else "summer")
+		if season ~= "top" then
+			return if patch and season == "summer" then look.top else look[season]
+		end
+	end
+	return if patch then look.patch else look.top
+end
+
+-- ─── What was asked once ────────────────────────────────────────────────────────
+
+local N, STUD = 32, 4
+local WIDTH = N * STUD
+local FINE = 64 -- a height is kept in steps of a sixty-fourth of a stud
+local kept: { [number]: buffer } = {}
+
+-- Corners lie in the middle of the voxels: x = 4 i + 2.
+local function chunk(cx: number, cz: number): buffer
+	local key = cx * 4096 + cz
+	local have = kept[key]
+	if not have then
+		have = buffer.create(N * N * 2)
+		for i = 0, N - 1 do
+			for j = 0, N - 1 do
+				local h = Ground.Fine(cx * WIDTH + i * STUD + 2, cz * WIDTH + j * STUD + 2)
+				buffer.writei16(have, (i * N + j) * 2, clamp(floor(h * FINE + 0.5), -32768, 32767))
+			end
+		end
+		kept[key] = have
+	end
+	return have
+end
+
+-- The writer of the terrain has them already.
+function Ground.Keep(cx: number, cz: number, heights: buffer)
+	kept[cx * 4096 + cz] = heights
+end
+
+local function corner(i: number, j: number): number
+	local cx, cz = floor(i / N), floor(j / N)
+	local have = kept[cx * 4096 + cz] or chunk(cx, cz)
+	return buffer.readi16(have, ((i - cx * N) * N + (j - cz * N)) * 2) / FINE
+end
+
+function Ground.Floor(x: number, z: number): number
+	local u, v = (x - 2) / STUD, (z - 2) / STUD
+	local i, j = floor(u), floor(v)
+	u -= i
+	v -= j
+	local cx, cz = floor(i / N), floor(j / N)
+	local a, b, c, d
+	local pi, pj = i - cx * N, j - cz * N
+	if pi < N - 1 and pj < N - 1 then
+		local have = kept[cx * 4096 + cz] or chunk(cx, cz)
+		local at = (pi * N + pj) * 2
+		a, b = buffer.readi16(have, at) / FINE, buffer.readi16(have, at + N * 2) / FINE
+		c, d = buffer.readi16(have, at + 2) / FINE, buffer.readi16(have, at + N * 2 + 2) / FINE
+	else
+		a, b, c, d = corner(i, j), corner(i + 1, j), corner(i, j + 1), corner(i + 1, j + 1)
+	end
+	return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v
+end
+
+function Ground.Road(x: number, z: number): number
+	local _, road = Ground.Fine(x, z)
+	return road
+end
+
+-- ─── What lies on the ground and is ridden over like a hill ─────────────────────
+
+local tops: { [string]: (number, number) -> number? } = {}
+
+-- fn(x, z) -> studs | nil. Both sides must say the same.
+function Ground.RegisterTop(name: string, fn: (number, number) -> number?)
+	tops[name] = fn
+end
+
+function Ground.Top(x: number, z: number): number?
+	local best = nil
+	for _, fn in tops do
+		local y = fn(x, z)
+		if y and (not best or y > best) then
+			best = y
+		end
+	end
+	return best
+end
+
+function Ground.Height(x: number, z: number): number
+	local h, top = Ground.Floor(x, z), Ground.Top(x, z)
+	return if top and top > h then top else h
 end
 
 function Ground.Hour(now: number): number
 	return now % Lands.DAY / Lands.DAY * 24
-end
-
-function Ground.Spots(land: string, kind: string): { any }
-	local home, list = Lands.ById[land], {}
-	if kind == "seesaw" then
-		for _, seam in Lands.SEAMS do
-			if seam.a == land or seam.b == land then
-				local dx, dz = home.x - seam.x, home.z - seam.z
-				local far = math.sqrt(dx * dx + dz * dz)
-				table.insert(list, {
-					seam = seam.id,
-					to = if seam.a == land then seam.b else seam.a,
-					x = seam.x + dx / far * 45,
-					z = seam.z + dz / far * 45,
-				})
-			end
-		end
-		return list
-	end
-	for _, at in SPOTS[kind] or error("no such spot: " .. tostring(kind)) do
-		table.insert(list, { x = home.x + at[1], z = home.z + at[2], reach = BATHS_AT })
-	end
-	return list
-end
-
--- Free of the ranches and of the places above?
-local function free(land: string, x: number, z: number): boolean
-	if land == "toon" then
-		for _, site in Lands.SITES do
-			if math.abs(site.x - x) < 80 and math.abs(site.z - z) < 80 then
-				return false
-			end
-		end
-	end
-	for kind in SPOTS do
-		for _, spot in Ground.Spots(land, kind) do
-			if math.abs(spot.x - x) < 40 and math.abs(spot.z - z) < 40 then
-				return false
-			end
-		end
-	end
-	return true
-end
-
-local made: { [string]: { any } } = {}
-function Ground.All(land: string): { any }
-	if made[land] then
-		return made[land]
-	end
-	local list, home, rng = {}, Lands.ById[land], Rng.new(Rng.seed("things", land))
-	local reach = Lands.SIDE / 2 - Config.MARGIN
-	for n = 1, Config.COUNT do
-		local size = rng:Weighted(Config.SHARE)
-		local recipe = rng:Pick(Config.THINGS[land][size])
-		local x, z
-		repeat
-			x, z = home.x + rng:Float(-reach, reach), home.z + rng:Float(-reach, reach)
-		until free(land, x, z)
-		list[n] = {
-			key = "t_" .. land .. "_" .. n,
-			recipe = recipe,
-			land = land,
-			x = x,
-			z = z,
-			r = rng:Float(0, 2 * math.pi),
-			natural = size - 1,
-		}
-	end
-	made[land] = list
-	return list
-end
-
-function Ground.Thing(key: string): any
-	local land, n = string.match(key, "^t_(%l+)_(%d+)$")
-	return if land and Lands.ById[land] then Ground.All(land)[tonumber(n)] else nil
-end
-
-function Ground.Things(x: number, z: number, reach: number): { any }
-	local list = {}
-	for _, land in Lands.List do
-		if math.max(math.abs(land.x - x), math.abs(land.z - z)) < Lands.SIDE / 2 + reach then
-			for _, row in Ground.All(land.id) do
-				if (row.x - x) ^ 2 + (row.z - z) ^ 2 <= reach * reach then
-					table.insert(list, row)
-				end
-			end
-		end
-	end
-	return list
 end
 
 return Ground

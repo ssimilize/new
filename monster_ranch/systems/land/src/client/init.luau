@@ -1,10 +1,12 @@
 --[[
-	Land, client: puts the things of the lands near by where they belong, in the size they have now.
+	Land, client: the things of the lands around the camera, in the size they have now, far view, seams and water's edge.
 
-	API       everything of shared/Ground: At, Height, Thing, Things, Spots, All; Land:Hour(), Land:Weather(land); and
+	API       everything of shared/Api: At, Height, Thing, Things, Spots, All ..; Land:Hour(), Land:Weather(land); and
 	  Land:Root(key) -> instance | nil      Land:Near() -> { land id }
-	Cues      Built (land), Dropped (land)
-	Still to come: ground, seams, far view, sky, day and weather; only the land one stands in and its neighbours are built.
+	  Land:Settled() -> boolean             all that is to be seen from here stands (pictures, the cover)
+	  Land:Ask(hour?, coat?)                only this hour and weather on this screen (pictures, films); nothing: by the clock
+	Cues      Built (land), Dropped (land): one is near its border, or not any more
+	The ground itself is terrain, made by the server.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,17 +14,22 @@ local Rules = require(ReplicatedStorage.Content.Big)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
+local Far = require(script.Far)
+local Grass = require(script.Grass)
+local Hound = require(script.Hound)
+local Sky = require(script.Sky)
+local Stream = require(script.Stream)
 
 local Land = { Name = "Land", Dependencies = { "Big" } }
 
 local ctx: any
-local built: { [string]: { [string]: any } } = {} -- [land] = { [key] = instance }
+local stream: any
+local hound: any
+local grass: any
+local sky: any
+local near: { [string]: boolean } = {}
 
-for _, name in { "At", "Height", "Thing", "Things", "Spots", "All" } do
-	Land[name] = function(_, ...)
-		return Ground[name](...)
-	end
-end
+require(ReplicatedStorage.Systems.Land.Api)(Land)
 
 function Land:Hour(): number
 	return Ground.Hour(ctx:Now())
@@ -34,84 +41,122 @@ end
 
 function Land:Near(): { string }
 	local list = {}
-	for land in built do
-		table.insert(list, land)
+	for _, land in Lands.List do
+		if near[land.id] then
+			table.insert(list, land.id)
+		end
 	end
 	return list
 end
 
 function Land:Root(key: string): any
-	local row = Ground.Thing(key)
-	return row and built[row.land] and built[row.land][key]
+	local row = Land:Thing(key)
+	return row and stream:Root(row)
 end
 
-local function put(row: any)
-	local things = built[row.land]
-	if things[row.key] then
-		ctx.World.Kit:Drop(things[row.key])
-		things[row.key] = nil
-	end
-	if ctx.Store:Get("global.Land.gone." .. row.key) then
-		return
-	end
-	local size = ctx:Get("Big"):Size(row.key, row.natural)
-	local at = CFrame.new(row.x, Ground.Height(row.x, row.z), row.z) * CFrame.Angles(0, row.r, 0)
-	local thing = ctx.World.Kit:Put(row.recipe, at, {
-		scale = Rules.SIZES[size + 1].studs / Rules.SIZES[row.natural + 1].studs,
-	})
-	thing:SetAttribute("Body", row.key)
-	things[row.key] = thing
+function Land:Settled(): boolean
+	local all, shown = stream:Count()
+	return all > 0 and shown > 0 and stream:Waiting() == 0
+end
+
+function Land:Ask(hour: number?, coat: string?)
+	sky:Ask(hour, coat)
 end
 
 local function look()
-	local root = ctx.Player.Character and ctx.Player.Character:FindFirstChild("HumanoidRootPart")
-	local at = if root then root.Position else Vector3.zero
+	local camera = workspace.CurrentCamera
+	local at = camera and camera.CFrame.Position or Vector3.zero
 	for _, land in Lands.List do
 		local away = math.max(math.abs(land.x - at.X), math.abs(land.z - at.Z)) - Lands.SIDE / 2
-		if away < Config.NEAR * 0.2 and not built[land.id] then
-			built[land.id] = {}
-			for _, row in Ground.All(land.id) do
-				put(row)
-			end
+		if away < Config.NEAR and not near[land.id] then
+			near[land.id] = true
 			ctx.Cue:Publish("Built", land.id)
-			return -- one land a look
-		elseif away > Config.NEAR * 0.3 and built[land.id] then
-			for _, thing in built[land.id] do
-				ctx.World.Kit:Drop(thing)
-			end
-			built[land.id] = nil
+		elseif away > Config.NEAR * 1.3 and near[land.id] then
+			near[land.id] = nil
 			ctx.Cue:Publish("Dropped", land.id)
 		end
 	end
 end
 
-local function again(key: string)
-	local row = Ground.Thing(key)
-	if row and built[row.land] then
-		put(row)
-	end
-end
-
 function Land.Init(context)
 	ctx = context
-	ctx.Cue:Subscribe("Big.Sized", again)
+	stream = Stream.new(ctx, {
+		factor = function(row)
+			if not row.key then
+				return 1
+			end
+			local size = ctx:Get("Big"):Size(row.key, row.natural)
+			return Rules.SIZES[size + 1].studs / Rules.SIZES[row.natural + 1].studs
+		end,
+		gone = function(key)
+			return ctx.Store:Get("global.Land.gone." .. key) ~= nil
+		end,
+	})
+	ctx.Cue:Subscribe("Big.Sized", function(key)
+		if string.sub(key, 1, 2) == "t_" then
+			stream:Again(key)
+		end
+	end)
 	local gone = {}
 	ctx.Store:Watch("global.Land.gone", function(now)
 		local was = gone
 		gone = table.clone(now or {})
-		for _, list in { was, gone } do
-			for key in list do
-				if (was[key] == nil) ~= (gone[key] == nil) then
-					again(key)
-				end
+		for key in was do
+			if gone[key] == nil then
+				stream:Again(key)
+			end
+		end
+		for key in gone do
+			if was[key] == nil then
+				stream:Again(key)
 			end
 		end
 	end)
 end
 
+-- The shape of the whole map under the real ground, a little every frame: four tiles, because only the one that the eye is over is
+-- surely drawn on a weak machine (labs/openland).
+local function shell()
+	local folder = Instance.new("Folder")
+	folder.Name = "FarLand"
+	folder.Parent = workspace
+	local started = os.clock()
+	for _, x in { -2048, 0 } do
+		for _, z in { -2048, 0 } do
+			local part = Far.tile(x, z, 2048, 64, {
+				sink = 8,
+				rest = function()
+					if os.clock() - started > Config.SLICE then
+						task.wait()
+						started = os.clock()
+					end
+				end,
+			})
+			part.Parent = folder
+		end
+	end
+end
+
 function Land.Start()
 	ctx.Store:WhenReady(function()
+		task.delay(Config.SHELL, shell)
 		ctx:OnStep(look, { name = "Near", hz = 2 })
+		hound = Hound.new(ctx)
+		grass = Grass.new(ctx)
+		sky = Sky.new(ctx, function()
+			return Land:Hour()
+		end, function(land)
+			return Land:Weather(land)
+		end)
+		ctx:OnStep(function(dt)
+			stream:Step()
+			local camera = workspace.CurrentCamera
+			if camera then
+				hound:Step(ctx.Stage.Beat(), camera.CFrame.Position)
+				grass:Step(camera.CFrame.Position)
+				sky:Step(dt, camera.CFrame.Position)
+			end
+		end, { name = "Stream" })
 	end)
 end
 

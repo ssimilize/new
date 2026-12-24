@@ -1,0 +1,73 @@
+--[[
+	Palette: what the ground of each land is made of. Terrain has slots; 23 to 63 are free for looks of our own.
+
+	  Palette.Slots[slot] = { material, variant, colour }     what the server lays into the terrain
+	  Palette.Of[land] = { top, patch, cliff, road, shore }   slots; painted also { summer, autumn, winter }
+	  Palette.BED, Palette.SEAM, Palette.HEM                  the ground under water, the cloth of the seams and its hem
+	  Palette.Variants[name] = { base, StudsPerTile, maps }   Roblox's own maps, nothing uploaded. Without a colour map the
+	                                                          ground has exactly the colour of its slot
+
+	A cliff is a darker brother of the meadow it belongs to: from far away the engine draws slopes coarsely, and brown spots in
+	a green meadow looked like dirt.
+]]
+
+local function rgb(hex: number): Color3
+	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
+end
+
+local Palette = {}
+
+local FLAT = 9873282563
+Palette.Variants = {
+	LandFlat = { base = "Grass", StudsPerTile = 6, RoughnessMap = FLAT },
+	LandRock = { base = "Rock", StudsPerTile = 6, RoughnessMap = FLAT },
+	LandWay = { base = "Ground", StudsPerTile = 6, RoughnessMap = FLAT },
+	LandSand = { base = "Sand", StudsPerTile = 6, RoughnessMap = FLAT },
+	LandFelt = { base = "Snow", StudsPerTile = 18, NormalMap = 14108663154, RoughnessMap = 14108663726 },
+	LandClay = { base = "Sandstone", StudsPerTile = 40, NormalMap = 14108671870, RoughnessMap = 14108672378 },
+}
+
+local G, R, W, S =
+	{ "Grass", "LandFlat" }, { "Rock", "LandRock" }, { "Ground", "LandWay" }, { "Sand", "LandSand" }
+local F, C = { "Snow", "LandFelt" }, { "Sandstone", "LandClay" }
+
+-- top, patch, cliff, road
+local ROWS: { { any } } = {
+	{ "toon", G, 0x6EDB3F, G, 0x49BE36, R, 0x37A03A, W, 0xFFE6AE },
+	{ "jelly", G, 0x35DDC2, G, 0x8BF08A, R, 0xFF5FA6, W, 0xFFD3E8 },
+	{ "clay", C, 0xE07A4B, C, 0xCF6240, C, 0xB54A32, C, 0xF6C47C },
+	{ "plush", F, 0xF7A1BF, F, 0xB6A0EA, F, 0xE8789E, F, 0xFFEFD2 },
+	{ "foil", R, 0x3B2A8C, R, 0x55309C, R, 0x24185E, W, 0xFFD35A },
+	{ "painted", G, 0x9CD66B, G, 0xFFB3C6, R, 0x3E8F63, W, 0xE9AE4C },
+	{ "film", W, 0xDAD4C6, W, 0xB9B3A6, R, 0x55534F, R, 0x232326 },
+	{ "fluff", F, 0xFFFFFF, F, 0xE4DAFF, F, 0xC7B8F4, F, 0xFFD9BE },
+	{ "moon", C, 0xCBC3E2, C, 0xA99FCB, C, 0x74699E, C, 0xF6E7B4 },
+}
+
+local slots: { [number]: any } = {}
+local of: { [string]: { [string]: number } } = {}
+local nextSlot = 23
+local function slot(look: any, hex: number): number
+	slots[nextSlot] = { look[1], look[2], rgb(hex) }
+	nextSlot += 1
+	return nextSlot - 1
+end
+for _, row in ROWS do
+	of[row[1]] = {
+		top = slot(row[2], row[3]),
+		patch = slot(row[4], row[5]),
+		cliff = slot(row[6], row[7]),
+		road = slot(row[8], row[9]),
+	}
+	of[row[1]].shore = of[row[1]].road
+end
+of.painted.summer = slot(G, 0xF2D24B)
+of.painted.autumn = slot(G, 0xF08A3C)
+of.painted.winter = slot(F, 0xEEF4FF)
+
+Palette.Slots = slots
+Palette.Of = of
+Palette.BED = slot(S, 0x2C9FC4)
+Palette.SEAM = slot(F, 0xFFF1DC)
+
+return Palette

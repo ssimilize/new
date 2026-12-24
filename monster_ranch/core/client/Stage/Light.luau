@@ -7,6 +7,8 @@
 		light:Push("fever", nil, 0.6) -> handle       lays Looks.Changes.fever over it (storm, birth, morning, dark), or
 		light:Push("mine", { exposure = -1 }, 0.6)    your own numbers; handle:Release(seconds)
 		light:Push("burn", { exposure = 1 }, 0.02):Release(0.5)      a flash: all of it at once, gone in half a second
+		light:Hours(function(look) -> look)     the hour and the weather of a wide land (systems/land/src/shared/Air): asked twice a
+		                                 second, under all pushes, instead of the slow day of a look. nil: the look itself again
 		light.Now                        the look on the screen, mixed: read it, never write it
 		light.Sky                        the painted sky and its sun (Sky/): :Ahead(look) :Cheer(seconds)
 
@@ -90,6 +92,11 @@ function Light:Look(look: any, seconds: number?)
 	if self._length == 0 then
 		self:_draw(0)
 	end
+end
+
+function Light:Hours(turn: ((any) -> any)?)
+	self._hours = turn
+	self:_wake()
 end
 
 function Light:Which(): any
@@ -194,7 +201,9 @@ function Light:_draw(dt: number)
 			table.remove(self._pushes, index)
 		end
 	end
-	if base.drift > 0 then
+	if self._hours then
+		now = self._hours(base)
+	elseif base.drift > 0 then
 		now = table.clone(now)
 		local day = (1 - math.cos(self._clock / DAY * 2 * math.pi)) / 2
 		now.clock = mix(base.clock, mix(MORNING, EVENING, day), base.drift)
@@ -221,7 +230,7 @@ function Light:_draw(dt: number)
 	if not busy and self._job then
 		self._job:Disconnect()
 		self._job = nil
-		if base.drift > 0 then -- the day goes on, twice a second
+		if base.drift > 0 or self._hours then -- the day goes on, twice a second
 			self._slow = self._steps:Add(function(step)
 				self:_draw(step)
 			end, { name = "Stage.Day", hz = 2 })

@@ -1,69 +1,20 @@
 --[[
-	Land: what stands in each land, by its natural size: { kitten, horse, house, hill }. Names are recipes of the world kits.
-	COUNT things for each land; SHARE says how many of them are of which size.
+	Land: numbers of what changes. What stands where: Rows/<land>; what the ground is made of: Palette, Pages.
 ]]
 return {
-	COUNT = 40,
-	SHARE = { 14, 14, 9, 3 },
-	MARGIN = 60, -- nothing this near to a seam
-	WEATHER = 300, -- seconds
+	WEATHER = 5, -- seconds between two looks at the sky's own weather (shared/Air: a new one every four minutes at most)
 	REGROW = 60,
 	AWAKE = 60, -- seconds a power keeps a thing awake
-	NEAR = 900, -- studs from a land's border at which a client builds it
-	THINGS = {
-		toon = {
-			{ "toon/flowers", "toon/molehill" },
-			{ "toon/sunflower", "toon/bale" },
-			{ "toon/cottage", "toon/grove" },
-			{ "toon/mill" },
-		},
-		jelly = {
-			{ "jelly/gum", "jelly/duck" },
-			{ "jelly/lolly", "jelly/cherry" },
-			{ "jelly/pudding", "jelly/mould" },
-			{ "jelly/isle_cake" },
-		},
-		clay = {
-			{ "clay/pots", "clay/lump" },
-			{ "clay/cactus", "clay/tree" },
-			{ "clay/hoodoo", "clay/hand" },
-			{ "clay/mesa" },
-		},
-		plush = {
-			{ "plush/yarn", "plush/spool" },
-			{ "plush/lamp", "plush/pincushion" },
-			{ "plush/tree", "plush/drum" },
-			{ "plush/hill" },
-		},
-		foil = {
-			{ "foil/puck", "foil/bell" },
-			{ "foil/balloon", "foil/heart" },
-			{ "foil/isle_tent", "foil/canopy" },
-			{ "foil/wheel" },
-		},
-		painted = {
-			{ "painted/leaf", "painted/palette" },
-			{ "painted/hat", "painted/picture" },
-			{ "painted/tree", "painted/glass" },
-			{ "painted/isle" },
-		},
-		film = {
-			{ "film/reel", "film/phone" },
-			{ "film/hydrant", "film/lamp" },
-			{ "film/house_baker", "film/house_cinema" },
-			{ "film/house_clock" },
-		},
-		fluff = {
-			{ "fluff/cushion", "fluff/feather" },
-			{ "fluff/comb", "fluff/mobile" },
-			{ "fluff/tree", "fluff/knoll" },
-			{ "fluff/bank" },
-		},
-		moon = {
-			{ "moon/biscuit", "moon/rock" },
-			{ "moon/crystals", "moon/lamp" },
-			{ "moon/rocket", "moon/oven" },
-			{ "moon/station" },
-		},
-	},
+	-- The client shows a thing as far away as it is large: so many times its longer side, by Prefs.Quality.
+	REACH = { 26, 44, 58 },
+	LEAST = 90, -- studs, even for the smallest
+	FAR = 6, -- times as far for what must be seen from everywhere
+	NEAR = 260, -- studs from its border at which a land counts as near
+	SLICE = 0.001, -- seconds a frame for putting things down, FIRST while one arrives
+	FIRST = 0.006,
+	SHELL = 5, -- seconds after the start: first what is near, then the far shape of the map
+	-- The server makes the terrain.
+	BUDGET = 0.008, -- seconds a frame
+	THICK = 32, -- studs of ground under the lowest point of each piece
+	STAND = 300, -- studs around the start that must be there before anybody stands
 }

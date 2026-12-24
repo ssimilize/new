@@ -1,0 +1,193 @@
+-- What grows between everything else, one tuft for each land, about 3 studs high, standing at 0; about 200 triangles, not more. The client lays some hundred of them
+-- around whoever looks (client/Grass.luau): for a kitten it is a forest, for a hill it is a lawn.
+
+-- One blade from the ground: `lean` studs outwards at its tip, towards `turn` degrees.
+local function blade(
+	Shape,
+	long: number,
+	thick: number,
+	lean: number,
+	turn: number,
+	low: number,
+	high: number,
+	flat: number?
+): any
+	local shape = Shape.tube(
+		{ { 0, -0.4, 0 }, { lean * 0.12, long * 0.4, 0 }, { lean * 0.45, long * 0.76, 0 }, { lean, long, 0 } },
+		function(t)
+			return thick * (0.75 + 0.5 * math.sin(math.min(t * 1.6, 1) * math.pi)) * (1 - t * t * 0.96)
+		end,
+		{ sides = 4, smooth = 1, colour = high, soft = 180, flat = flat or 0.45 }
+	)
+	shape:Paint(function(_, y)
+		return Shape.Colour.mix(low, high, math.clamp(y / long, 0, 1) ^ 0.7)
+	end)
+	return shape:Turn(0, turn, 0)
+end
+
+local function tuft(Shape, list: { { number } }, low: number, high: number, flat: number?): any
+	local out = Shape.new()
+	for _, b in list do
+		local a = math.rad(b[4])
+		out:Add(
+			blade(Shape, b[1], b[2], b[3], b[4], low, high, flat),
+			math.cos(a) * 0.35,
+			0,
+			-math.sin(a) * 0.35
+		)
+	end
+	return out
+end
+
+local GRASS = {
+	{ 3.1, 0.34, 0.5, 80 },
+	{ 2.4, 0.32, 1.2, 150 },
+	{ 2.6, 0.32, 1.3, 15 },
+	{ 1.9, 0.3, 1.4, 215 },
+	{ 2, 0.3, 1.5, 300 },
+}
+
+return {
+	["toon/tuft"] = function(make)
+		return { make.Craft.piece(tuft(make.Shape, GRASS, 0x2FA338, 0x9BEF58), "SmoothPlastic") }
+	end,
+	-- The same with a daisy that has not decided yet.
+	["toon/tuft_bud"] = function(make)
+		local Shape = make.Shape
+		local out = tuft(Shape, { GRASS[2], GRASS[3], GRASS[4] }, 0x2FA338, 0x9BEF58)
+		out:Add(
+			Shape.tube(
+				{ { 0, 0, 0 }, { 0.1, 1.6, 0 }, { 0, 3.2, 0.2 } },
+				0.13,
+				{ sides = 4, smooth = 1, colour = 0x46C94F }
+			)
+		)
+		local cup = Shape.lathe(
+			{ { 0, 0.2 }, { 0.5, 0.45 }, { 0.95, 0.2 }, { 0.5, -0.1 } },
+			{ sides = 10, colour = 0xFFFFFF, soft = 180 }
+		)
+		out:Add(cup:Turn(20, 0, 0), 0, 3.3, 0.3)
+		out:Add(Shape.ball(Vector3.new(0.75, 0.5, 0.75), 1):Paint(0xFFC23A):Soft(180), 0, 3.55, 0.4)
+		return { make.Craft.piece(out, "SmoothPlastic") }
+	end,
+	-- Three drops that stand up.
+	["jelly/tuft"] = function(make)
+		local Shape = make.Shape
+		local out = Shape.new()
+		for _, d in { { 0, 0, 2.6, 1.1 }, { 1.2, 0.6, 1.7, 0.9 }, { -1, 0.8, 1.3, 0.8 } } do
+			out:Add(
+				Shape.lathe({
+					{ 0, d[3] },
+					{ d[4] * 0.35, d[3] * 0.72 },
+					{ d[4] * 0.95, d[3] * 0.3 },
+					{ d[4] * 0.7, -0.2 },
+				}, { sides = 7, smooth = 1, soft = 180, colour = 0x6FF3D6, open = true }),
+				d[1],
+				0,
+				d[2]
+			)
+		end
+		return { make.Craft.piece(out, "SmoothPlastic") }
+	end,
+	["clay/tuft"] = function(make)
+		local Shape = make.Shape
+		return {
+			make.Craft.piece(
+				tuft(
+					Shape,
+					{ { 1.9, 0.5, 0.5, 60 }, { 1.4, 0.46, 1, 180 }, { 1.2, 0.42, 1, 300 } },
+					0x7E9A45,
+					0xB9C95E,
+					0.8
+				),
+				"SmoothPlastic"
+			),
+		}
+	end,
+	-- Loops of yarn.
+	["plush/tuft"] = function(make)
+		local Shape = make.Shape
+		local out = Shape.new()
+		for i, l in { { 2.2, 0 }, { 1.7, 70 }, { 1.5, 130 } } do
+			local r = l[1] * 0.36
+			local loop = Shape.tube({
+				{ -r * 0.6, -0.3, 0 },
+				{ -r, l[1] * 0.6, 0 },
+				{ 0, l[1], 0 },
+				{ r, l[1] * 0.6, 0 },
+				{ r * 0.6, -0.3, 0 },
+			}, 0.2, { sides = 3, smooth = 1, soft = 180, colour = if i == 2 then 0xFFD3E2 else 0xFF9DBE })
+			out:Add(loop:Turn(0, l[2], 0), (i - 2) * 0.5, 0, (i % 2) * 0.4)
+		end
+		return { make.Craft.piece(out, "SmoothPlastic") }
+	end,
+	-- Streamers that stayed after the feast.
+	["foil/tuft"] = function(make)
+		local Shape = make.Shape
+		return {
+			make.Craft.piece(
+				tuft(
+					Shape,
+					{ { 2.4, 0.3, 0.8, 40 }, { 1.9, 0.3, 1.2, 160 }, { 1.7, 0.28, 1.2, 280 } },
+					0x7A3BD6,
+					0xFFD35A,
+					0.3
+				),
+				"SmoothPlastic"
+			),
+		}
+	end,
+	-- Strokes of a brush, still wet.
+	["painted/tuft"] = function(make)
+		local Shape = make.Shape
+		return {
+			make.Craft.piece(
+				tuft(
+					Shape,
+					{ { 2.6, 0.5, 0.7, 70 }, { 2.1, 0.46, 1.1, 190 }, { 1.8, 0.44, 1.2, 320 } },
+					0x3E8F63,
+					0xD6E86A,
+					0.3
+				),
+				"SmoothPlastic"
+			),
+		}
+	end,
+	-- Weeds from the cracks of a street, grey as everything here.
+	["film/tuft"] = function(make)
+		return { make.Craft.piece(tuft(make.Shape, GRASS, 0x3A3A3C, 0xA9A69E), "SmoothPlastic") }
+	end,
+	-- Down that has caught in the wool.
+	["fluff/tuft"] = function(make)
+		local Shape = make.Shape
+		return {
+			make.Craft.piece(
+				tuft(
+					Shape,
+					{ { 2.2, 0.5, 0.6, 30 }, { 1.7, 0.46, 1.1, 150 }, { 1.6, 0.46, 1.1, 270 } },
+					0xD9CCFF,
+					0xFFFFFF,
+					0.6
+				),
+				"SmoothPlastic"
+			),
+		}
+	end,
+	-- Crystals no larger than a thumb.
+	["moon/tuft"] = function(make)
+		local Shape = make.Shape
+		local out = Shape.new()
+		for _, c in { { 0, 0, 2.3, 0.45, 6 }, { 0.8, 0.3, 1.5, 0.36, -18 }, { -0.7, 0.4, 1.2, 0.34, 22 } } do
+			out:Add(
+				Shape.lathe(
+					{ { 0, c[3] }, { c[4], c[3] * 0.7 }, { c[4] * 0.8, -0.3 } },
+					{ sides = 6, colour = 0xF6E7B4, open = true }
+				):Turn(0, 0, c[5]),
+				c[1],
+				0,
+				c[2]
+			)
+		end
+		return { make.Craft.piece(out, "SmoothPlastic") }
+	end,
+}

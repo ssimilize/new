@@ -1,0 +1,129 @@
+-- Toon Meadows, what stands where: design/wild/lands/toon.md, section 2. The words: shared/Things.luau.
+-- Not here: the dog (Dog), the homes (home), the Hills (hills); Mill Hill with its mill, the washing over the street and whatever
+-- has another size for each player (story).
+return [[
+ring bale 5 115,-350 50 horse x0.7-0.95 from20 to200
+at decor_sign 74,-318 horse x1.4 turn140
+
+ring lily 9 -14,-12 34 float x2.6-3.6
+at duck -34,8 float x1.1 turn60 bob0.3
+at duck -22,16 float x0.9 turn70 bob0.3
+at duck 14,-22 float x2.6 turn200 bob0.5
+at duck 30,6 float x1 turn300 bob0.3
+at duck 88,74 float x0.8 turn20 bob0.3
+ring daisies 16 0,18 118 x1.6-2.4
+
+at goose -62,432 y20 horse x1 turn180 breathe0.03
+at goose -146,404 horse x1 turn60 breathe0.03
+at goose -138,416 horse x0.8 turn100 breathe0.03
+at goose -58,396 horse x1 turn220 breathe0.03
+at goose -44,404 horse x1.1 turn250 breathe0.03
+at decor_bouncer -152,374 kitten x0.7
+at decor_bouncer -160,398 horse x2.6
+at decor_bouncer -62,434 house x7
+at decor_bouncer -72,384 kitten x0.7
+ring flowers 3 -10,424 16 kitten x0.5
+
+ring sunflower 8 335,330 62 house x0.8-1 in sway3 from10 to330
+strew sunflower 6 335,330 50 house x0.6-0.8 sway3
+strew bale 6 335,330 60 horse x0.6-0.9
+strew molehill 3 335,330 60 kitten x0.8
+at scarecrow 352,318 house x3 turn230 sway2
+
+ring bale 5 368,145 74 horse x0.7-0.9 from-25 to30
+at field 392,205 x0.4 turn8
+at field 330,205 x0.35 turn-6
+at sock_pole 330,96 house x2.2 sway3
+at sock_pole 408,96 house x2.2 sway3
+at sock_pole 420,190 house x2.2 sway3
+at sock_pole 322,190 house x2.2 sway3
+
+ring lolly 9 330,-330 74 horse x0.6-1 sway3 from30 to280
+strew flowers 12 330,-330 78 kitten x0.4-0.6
+line fence_peep 24 282,-292 258,-330 282,-372 330,-392
+
+at plaza -330,-300 x0.45 flat
+at decor_fountain -330,-300 horse x1.5
+at cottage -319,-361 house x0.95 turn-10
+at cottage -345,-360 house x1 turn14
+at cottage -371,-347 house x0.9 turn40
+at cottage -388,-324 house x1 turn66
+at cottage -391,-296 house x0.95 turn94
+at cottage -340,-238 house x1 turn170
+at cottage -312,-240 house x0.92 turn196
+at cottage -272,-300 house x1 turn-90
+at cottage -278,-328 house x0.9 turn-66
+ring lantern 6 -330,-300 30 horse x1.1 out from0 to300
+at pond -360,-392 x0.9 turn20
+at sheep -300,-392 horse x0.9 turn40 breathe0.04
+at sheep -288,-384 horse x0.8 turn-30 breathe0.04
+at sheep -405,-250 horse x0.9 turn80 breathe0.04
+at sheep -414,-262 horse x0.75 turn120 breathe0.04
+at sheep -396,-262 horse x0.9 turn200 breathe0.04
+at snail -386,-262 horse x0.5 turn60 breathe0.05
+at snail -262,-262 horse x0.45 turn-60 breathe0.05
+
+at roots -380,-85 up14 far
+at stalk -380,-85 up14 far turn0
+on stalk 0,100,0 turn120
+on stalk 0,200,0 turn240
+at knot_nap -380,-85 up114 x1.3 turn100 far breathe0.02
+at knot -380,-85 up214 x1.25 turn60 far breathe0.02
+at grandpa -340,-168 hill x1.35 turn30 breathe0.02
+ring puffy 3 -380,-85 24 up326 x1.9 out far bob1.5
+at isle_lamp -350,-70 up322 x1.6 far bob2
+at isle_lamp -412,-104 up330 x1.5 turn140 far bob2
+at snail -362,-68 up170 x1.2 turn40 far breathe0.05
+at leaf -363,-85 up32 turn90 x1 sway4
+at leaf -371,-70 up52 turn28 x1 sway4
+at leaf -389,-70 up72 turn-28 x1 sway4
+at leaf -397,-85 up92 turn-90 x1 sway4
+at leaf -389,-100 up128 turn-152 x1.1 sway4
+at leaf -371,-100 up148 turn152 x1.1 sway4
+at leaf -363,-85 up168 turn90 x1.1 sway4
+at leaf -371,-70 up188 turn28 x1.1 sway4
+at leaf -397,-85 up228 turn-90 x1.2 sway4
+at leaf -389,-100 up248 turn-152 x1.2 sway4
+at leaf -371,-100 up268 turn152 x1.2 sway4
+at leaf -363,-85 up288 turn90 x1.2 sway4
+
+at steps -225,395 x0.4 flat
+ring lolly 3 -225,395 36 horse x0.7 from200 to320 sway3
+
+at monument -552,-552 house x2.6 turn45
+at balloon -574,-566 up66 house x0.8 sway3 bob2
+at balloon -536,-576 up74 house x0.8 sway3 bob2
+at balloon -570,-532 up60 house x0.8 sway3 bob2
+at balloon -528,-538 up82 house x0.8 sway3 bob2
+at decor_gong 552,-552 house x5 turn-45
+on decor_gong_sun 0,6.3,0
+at scarecrow 552,552 house x4 turn225
+at bird 536,560 kitten x1.4 turn200
+at bird 566,540 kitten x1.4 turn240
+at decor_cannon -552,552 house x4 turn135
+on decor_cannon_barrel 0,3.4,0 pitch-35
+
+at mown -200,-430 x1 flat
+at rainbow 220,-452 house x1.6 turn0
+at treehouse 430,-6 house x1.4 turn-80
+at grove -470,-180 x0.55 turn40
+at grove 464,-190 x0.6 turn140
+at grove 468,330 x0.55 turn250
+at grove -486,236 x0.5 turn10
+at grove 190,474 x0.5 turn80
+at grove -190,-486 x0.5 turn200
+at grove 30,-478 x0.4 turn20
+at grove 250,-60 x0.45 turn300
+at grove 226,236 x0.4 turn130
+at grove -400,214 x0.45 turn320
+at grove -186,480 x0.5 turn50
+strew decor_tree 26 0,0 610 horse x1.2-2.4
+strew decor_berries 14 0,0 600 kitten x0.8-1.4
+strew flowers 26 0,0 610 kitten x0.4-0.8
+strew daisies,daisies_pink,daisies_blue 60 0,0 610 kitten x0.8-2
+strew lolly 10 0,0 600 horse x0.6-1.1 sway3
+strew molehill 12 0,0 600 kitten x0.5-0.9
+strew sunflower 14 0,0 600 house x0.6-1 sway3
+strew bale 9 0,0 560 horse x0.6-0.8
+strew sheep 8 0,0 560 horse x0.9-1.1 breathe0.04
+]]

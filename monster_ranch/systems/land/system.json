@@ -15,8 +15,10 @@
 		"Topics Weather, clear, Hour, Regrown, Woken"
 	],
 	"extension_points": [
-		"src/shared/Config.luau THINGS: a recipe in a land",
-		"src/shared/Ground.luau SPOTS: a new kind of place",
+		"design/wild/lands/<land>.md: the ground words; python systems/land/tools/pages.py writes content/lands/<land>.luau",
+		"src/shared/Rows/<land>.luau: what stands where; then python systems/land/tools/sizes.py",
+		"Land:RegisterTop(name, fn): something one can stand on above the ground",
+		"src/shared/Pages.luau MORE: free places for games (square, door, clear, gap)",
 		"content/Lands.luau"
 	],
 	"status": "planned",

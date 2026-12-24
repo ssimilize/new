@@ -1,0 +1,25 @@
+"""Pictures of the land without Studio.  python systems/land/tools/view.py <file with views> [--reach 1500] [--size 960x540] [--strip 2]
+
+A view a line: name  x z height-of-the-eye  x z height-to-look-at  [field of view], in studs of the world.
+Out: build/shots/land_<file>/; look at them with python tools/look.py.
+"""
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+ap = argparse.ArgumentParser()
+ap.add_argument("views")
+ap.add_argument("--reach", default="1500")
+ap.add_argument("--size", default="960x540")
+ap.add_argument("--strip", default="2")
+ap.add_argument("--clients", default='{ "big", "land" }')
+a = ap.parse_args()
+views = Path(a.views)
+scene = (ROOT / "systems/land/preview/land_view.scene.luau").read_text(encoding="utf8")
+scene = scene.replace("VIEWS", "[[\n" + views.read_text(encoding="utf8").strip() + "\n]]", 1)
+scene = scene.replace("CLIENTS", a.clients).replace("REACH", a.reach)
+out = ROOT / "build/labs" / f"land_{views.stem}.scene.luau"
+out.write_text(scene, encoding="utf8", newline="\n")
+sys.exit(subprocess.run([sys.executable, "tools/shot.py", str(out.relative_to(ROOT)), "--strip", a.strip, "--size", a.size], cwd=ROOT).returncode)

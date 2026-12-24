@@ -1,0 +1,178 @@
+--[[
+	Sky: hour and weather over the eye: the light of the land it is in (Stage.World), turned by the clock (shared/Air), and what falls
+	from the sky around the camera. Only while the player is on the ground of the Patchwork: a dream and a room have light of their own.
+
+		local sky = Sky.new(ctx, hour, weather)       hour() -> 0..24, weather(land) -> coat | "clear"
+		sky:Step(dt, eye)      sky:Land() -> land     sky:Destroy()
+		sky:Ask(hour?, coat?)  only this, from now on (pictures, films, specs); nothing: by the clock
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Air = require(ReplicatedStorage.Systems.Land.Air)
+
+local Sky = {}
+Sky.__index = Sky
+
+local OUTSIDE = 40 -- studs past the edge of the map where the sky of the Patchwork ends
+local STAY = 12 -- studs into the next land before its light comes: whoever walks along a seam has one sky
+local TURN = 5 -- seconds from one land's light to the next
+local BLEND = 9 -- seconds from one weather to the next
+
+local function rgb(hex: number): Color3
+	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
+end
+
+-- What comes down (Stage/Effects), all around the camera.
+local FALLS: { [string]: any } = {
+	thunder = { fx = "rain", count = 7, colour = 0xCFE4FF, sound = "rain" },
+	frost = { fx = "snow", count = 13, size = 1.1, colour = 0xFFFFFF },
+	rainbow = { fx = "rain", count = 2.4, colour = 0xD8F0FF },
+	golden = { fx = "fireflies", count = 6, colour = 0xFFD23F },
+	shadow = { fx = "fireflies", count = 4, colour = 0xB78BFF },
+	candy = { fx = "petals", count = 8, size = 1.1, colour = 0xFF8AC8 },
+	comet = { fx = "fireflies", count = 5, colour = 0x7FE0FF },
+	aurora = { fx = "fireflies", count = 5, colour = 0x6BFFC4 },
+	ember = { fx = "embers", count = 6, size = 1.1, colour = 0xFF7A3C },
+	prism = { fx = "petals", count = 6, colour = 0xB78BFF },
+}
+local NIGHT = { fx = "fireflies", count = 5, size = 0.5, colour = 0xFFC04D }
+local ROOM = Vector3.new(64, 26, 64)
+
+function Sky.new(ctx: any, hour: () -> number, weather: (string) -> string): any
+	local host = Instance.new("Part")
+	host.Name = "LandSky"
+	host.Anchored = true
+	host.CanCollide, host.CanQuery, host.CanTouch, host.CastShadow = false, false, false, false
+	host.Transparency = 1
+	host.Size = ROOM
+	host.Parent = workspace
+	local self = setmetatable({
+		_ctx = ctx,
+		_hour = hour,
+		_weather = weather,
+		_host = host,
+		_land = nil :: string?,
+		_share = 0, -- of the weather that comes
+		_coat = nil :: string?,
+		_time = 0,
+	}, Sky)
+	self._light = function(base: any): any
+		return Air.light(base, self._askHour or hour(), self._coat, self._share)
+	end
+	return self
+end
+
+function Sky:Land(): string?
+	return self._land
+end
+
+function Sky:Ask(hour: number?, coat: string?)
+	self._askHour, self._askCoat = hour, coat
+	if coat and FALLS[coat] then
+		self:_turn(coat)
+		self._share = 1
+	end
+	if self._land then
+		self._ctx.Stage.Light:Hours(self._light)
+	end
+end
+
+function Sky:_fall(row: any?)
+	if self._row == row then
+		return
+	end
+	self._row = row
+	if self._fx then
+		self._fx:Stop()
+		self._fx = nil
+	end
+	if self._noise then
+		self._noise:Stop(2)
+		self._noise = nil
+	end
+	if row then
+		local Stage = self._ctx.Stage
+		self._fx = Stage.Fx:Loop(row.fx, self._host, {
+			count = row.count * (if self._ctx.Prefs.Motion() then 1 else 0.4),
+			size = row.size,
+			colour = rgb(row.colour),
+		})
+		self._noise = row.sound and Stage.Sound:Loop(row.sound, { volume = 0.35 })
+	end
+end
+
+function Sky:_turn(coat: string?)
+	self._coat = coat
+	self._share = 0
+	self._next = self._time + 6
+end
+
+function Sky:_leave()
+	if self._land then
+		self._land = nil
+		self._ctx.Stage.Light:Hours(nil)
+		self:_fall(nil)
+	end
+end
+
+function Sky:Step(dt: number, eye: Vector3)
+	self._time += dt
+	local edge = Lands.HALF + OUTSIDE
+	if math.abs(eye.X) > edge or math.abs(eye.Z) > edge then
+		self:_leave()
+		return
+	end
+	local Stage = self._ctx.Stage
+	local here = Lands.at(eye.X, eye.Z)
+	local was = self._land
+	if was and here ~= was then
+		local land = Lands.ById[was]
+		if math.max(math.abs(eye.X - land.x), math.abs(eye.Z - land.z)) < Lands.SIDE / 2 + STAY then
+			here = was
+		end
+	end
+	if here ~= was then
+		self._land = here
+		Stage.World(here, if was then TURN else 0)
+		if not was then
+			Stage.Light:Hours(self._light)
+		end
+		for _, other in Lands.ById[here].neighbours do -- their skies are ready before anybody is there
+			Stage.Sketch(other)
+		end
+	end
+	-- The weather goes before the next one comes.
+	local wish: string? = self._askCoat or self._weather(here)
+	if wish == "clear" then
+		wish = nil
+	end
+	if wish ~= self._coat then
+		self._share -= dt / BLEND * 2
+		if self._share <= 0 then
+			self:_turn(wish)
+		end
+	elseif self._coat then
+		self._share = math.min(1, self._share + dt / BLEND)
+	end
+	local hour = self._askHour or self._hour()
+	local row = if self._coat and self._share > 0.3
+		then FALLS[self._coat]
+		elseif Air.dark(hour) > 0.8 then NIGHT
+		else nil
+	self:_fall(row)
+	self._host.CFrame = CFrame.new(eye + Vector3.new(0, 6, 0))
+	if self._coat == "thunder" and self._share == 1 and self._time > self._next then
+		-- Far away, and round: nobody is frightened.
+		self._next = self._time + 11 + 7 * math.abs(math.sin(self._time * 5))
+		Stage.Light:Push("lightning", { exposure = 0.4 }, 0.02):Release(0.6)
+		Stage.Sound:Play("thunder", { volume = 0.35, pitch = 0.8 })
+	end
+end
+
+function Sky:Destroy()
+	self:_leave()
+	self._host:Destroy()
+end
+
+return Sky

@@ -1,0 +1,428 @@
+--!native
+--!optimize 2
+--[[
+	Things: what stands in the lands, a pure function of the land id: the same on the server and on every client, so nothing
+	about it is ever sent. The rows are in Rows/<land>.luau, one thing a line, places in studs from the middle of the land:
+
+	  at <recipe> x,z [options]                    one
+	  on <recipe> dx,dy,dz [options]               fastened to the one before (front +z, before scaling): grows and turns with it
+	  ring <recipe> count x,z r [options]          around a place, evenly; `from` and `to` in degrees leave a gap
+	  line <recipe> every x,z x,z .. [options]     along a line, one every so many studs, front to its right side
+	  strew <a,b,c> count x,z r [options]          by itself inside a circle: never in water, on roads, cliffs or spots
+
+	  options   kitten | horse | house | hill     its natural size: it has a key, a golden rim, and can be shrunk and pocketed
+	            x1.5 or x1-2 scale      turn30 (0 = front to the south, 90 = east)      in, out (rings)      pitch-90   roll5
+	            y12  its lowest point so much above the ground      up30  its origin at this height of the world      float  on water
+	            sway3 bob2 spin0.1 breathe0.03 hop2      how it lives (core World/Life)      wheel6  turns round its front, degrees a second
+	            far  seen from everywhere      flat  no shadow
+
+	A recipe without a slash is one of the land's own world.
+
+		Things.of(land) -> { row }             everything there      Things.keyed(land) -> { [n] = row }, Things.list(land) -> { row }    only what has a key
+		Things.get("t_toon_12") -> row | nil   Things.near(x, z, reach) -> { row }      with a key
+		Things.natural(recipe) -> 0..3 | nil   the size it has out there      Things.seams() -> { row }   thread and buttons
+		Things.place(row, factor?) -> CFrame   where its origin stands, at scale row.scale * factor
+	row = { key | false, recipe, land, x, z, r, natural | false, scale, wide, tall, live, far, flat, on = row | nil }
+	Strewn things reserve their numbers: one that finds no room is missing, and nobody else changes his key.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Rng = require(ReplicatedStorage.Packages.Rng)
+local Dog = require(script.Parent.Dog)
+local Ground = require(script.Parent.Ground)
+local Sizes = require(script.Parent.Sizes)
+local Spots = require(script.Parent.Spots)
+local Words = require(script.Parent.Words)
+
+local abs, clamp, max, min, sqrt, cos, sin, rad, atan2 =
+	math.abs, math.clamp, math.max, math.min, math.sqrt, math.cos, math.sin, math.rad, math.atan2
+
+local NATURAL = { kitten = 0, horse = 1, house = 2, hill = 3 }
+local NUMBER = {
+	"turn",
+	"pitch",
+	"roll",
+	"sway",
+	"bob",
+	"spin",
+	"breathe",
+	"hop",
+	"wheel",
+	"up",
+	"from",
+	"to",
+	"x",
+	"y",
+}
+local TRIES = 10
+local EVERY = 21 -- studs between two stitches of a seam
+local EDGE = Lands.SIDE / 2 - 34 -- nothing is strewn on a seam
+
+Ground.RegisterTop("dog", Dog.top)
+
+local Things = {}
+
+local function options(row: { any }, first: number): any
+	local o: any = { low = 1, high = 1 }
+	for i = first, #row do
+		local word = tostring(row[i])
+		if NATURAL[word] then
+			o.natural = NATURAL[word]
+		elseif word == "in" or word == "out" or word == "float" or word == "far" or word == "flat" then
+			o[word] = true
+		else
+			local found = false
+			for _, name in NUMBER do
+				local rest = string.match(word, "^" .. name .. "(%-?[%d%.]+.*)$")
+				if rest then
+					if name == "x" then
+						local a, b = string.match(rest, "^([%d%.]+)%-?([%d%.]*)$")
+						o.low = tonumber(a)
+						o.high = tonumber(b) or o.low
+					else
+						o[name] = tonumber(rest)
+					end
+					found = true
+					break
+				end
+			end
+			assert(found, "Things: what is " .. word .. " in " .. table.concat(row, " "))
+		end
+	end
+	if o.sway or o.bob or o.spin or o.breathe or o.hop then
+		o.live = { sway = o.sway, bob = o.bob, spin = o.spin, breathe = o.breathe, hop = o.hop }
+	end
+	return o
+end
+
+local function point(word: any): (number, number, number)
+	local a, b, c = string.match(tostring(word), "^(%-?[%d%.]+),(%-?[%d%.]+),?(%-?[%d%.]*)$")
+	assert(a, "Things: no place: " .. tostring(word))
+	return tonumber(a) :: number, tonumber(b) :: number, tonumber(c) or 0
+end
+
+local made: { [string]: { all: { any }, keyed: { [number]: any } } } = {}
+local natural: { [string]: number } = {}
+
+local function build(id: string): any
+	local home = Lands.ById[id]
+	local all, keyed, count = {}, {}, 0
+	local rows = script.Parent.Rows:FindFirstChild(id)
+	local text = if rows then require(rows) :: any else ""
+	local last
+
+	local function full(name: string): string
+		return if string.find(name, "/", 1, true) then name else id .. "/" .. name
+	end
+	local function add(name: string, x: number, z: number, turn: number, o: any, scale: number): any
+		local recipe = full(name)
+		local size = Sizes[recipe] or error("Things: run tools/sizes.py, no size of " .. recipe)
+		local row: any = {
+			key = false,
+			recipe = recipe,
+			land = id,
+			x = home.x + x,
+			z = home.z + z,
+			r = turn,
+			natural = if o.natural then o.natural else false,
+			scale = scale,
+			wide = max(size[1], size[3]) * scale,
+			tall = size[2] * scale,
+			foot = size[4] * scale,
+			pitch = o.pitch and rad(o.pitch),
+			roll = o.roll and rad(o.roll),
+			y = o.y,
+			up = o.up,
+			float = o.float,
+			live = o.live,
+			wheel = o.wheel,
+			far = o.far,
+			flat = o.flat,
+		}
+		return row
+	end
+	local function keep(row: any, n: number)
+		if row.natural then
+			row.key = "t_" .. id .. "_" .. n
+			row.n = n
+			keyed[n] = row
+			natural[row.recipe] = natural[row.recipe] or row.natural
+		end
+		table.insert(all, row)
+		last = row
+	end
+	local function number(o: any): number
+		if o.natural then
+			count += 1
+		end
+		return count
+	end
+
+	for index, words in Words.rows(text) do
+		local verb, name = words[1], words[2]
+		local rng = Rng.new(Rng.seed("things", id, index))
+		if verb == "at" then
+			local x, z = point(words[3])
+			local o = options(words, 4)
+			keep(add(name, x, z, rad(o.turn or 0), o, rng:Float(o.low, o.high)), number(o))
+		elseif verb == "on" then
+			local dx, dy, dz = point(words[3])
+			local o = options(words, 4)
+			o.natural = nil
+			local under = if last.on then last.on else last
+			local row = add(name, 0, 0, rad(o.turn or 0), o, o.low * under.scale)
+			row.on, row.dx, row.dy, row.dz = under, dx, dy, dz
+			row.x, row.z, row.far = under.x, under.z, under.far
+			under.parts = under.parts or {}
+			table.insert(under.parts, row)
+			table.insert(all, row)
+		elseif verb == "ring" then
+			local many, r = words[3], words[5]
+			local x, z = point(words[4])
+			local o = options(words, 6)
+			local from, to = o.from or 0, o.to or 360
+			for i = 0, many - 1 do
+				local a = rad(from + (to - from) * i / (if to - from >= 360 then many else max(many - 1, 1)))
+				local px, pz = x + cos(a) * r, z + sin(a) * r
+				-- front = +z turned by r around y is (sin r, cos r)
+				local turn = if o["in"]
+					then atan2(-cos(a), -sin(a))
+					elseif o.out then atan2(cos(a), sin(a))
+					else rad(o.turn or 0)
+				keep(add(name, px, pz, turn, o, rng:Float(o.low, o.high)), number(o))
+			end
+		elseif verb == "line" then
+			local every, points, i = words[3], {}, 4
+			while type(words[i]) == "string" and string.find(words[i], "^%-?[%d%.]+,") do
+				local x, z = point(words[i])
+				table.insert(points, { x, z })
+				i += 1
+			end
+			local o = options(words, i)
+			local left = every / 2
+			for k = 1, #points - 1 do
+				local a, b = points[k], points[k + 1]
+				local dx, dz = b[1] - a[1], b[2] - a[2]
+				local long = sqrt(dx * dx + dz * dz)
+				while left <= long do
+					local t = left / long
+					local turn = atan2(-dz, dx) + rad(o.turn or 0)
+					keep(
+						add(name, a[1] + dx * t, a[2] + dz * t, turn, o, rng:Float(o.low, o.high)),
+						number(o)
+					)
+					left += every
+				end
+				left -= long
+			end
+		elseif verb == "strew" then
+			local names = string.split(name, ",")
+			local many, r = words[3], words[5]
+			local x, z = point(words[4])
+			local o = options(words, 6)
+			for i = 1, many do
+				local own = Rng.new(Rng.seed("strew", id, index, i))
+				local pick = names[own:Int(1, #names)]
+				local n = number(o)
+				local scale, turn = own:Float(o.low, o.high), own:Float(0, 2 * math.pi)
+				for _ = 1, TRIES do
+					local a, far = own:Float(0, 2 * math.pi), sqrt(own:Next()) * r
+					local row = add(pick, x + cos(a) * far, z + sin(a) * far, turn, o, scale)
+					local room = min(row.wide * 0.4, 30)
+					if Things.free(id, row.x, row.z, room, all) then
+						keep(row, n)
+						break
+					end
+				end
+			end
+		else
+			error("Things: what is " .. tostring(verb))
+		end
+	end
+	return { all = all, keyed = keyed }
+end
+
+-- Is there room for something so wide: dry, level, beside the roads, away from the places that mean something?
+function Things.free(id: string, x: number, z: number, room: number, others: { any }?): boolean
+	local home = Lands.ById[id]
+	if max(abs(x - home.x), abs(z - home.z)) > EDGE - room or Spots.near(id, x, z, room) then
+		return false
+	end
+	for _, d in { { 0, 0 }, { room + 4, 0 }, { -room - 4, 0 }, { 0, room + 4 }, { 0, -room - 4 } } do
+		local h, road = Ground.Fine(x + d[1], z + d[2])
+		-- Other tops (a Hill asleep) are registered when their systems start, on each side in its own moment: they keep strewn
+		-- things away through their spots, or server and client would number them differently.
+		if h < 1.5 or road > 0 or (id == "toon" and Dog.top(x + d[1], z + d[2])) then
+			return false
+		end
+	end
+	if Ground.Slope(x, z) > 0.6 then
+		return false
+	end
+	for _, other in others or {} do
+		local apart = room + min(other.wide * 0.4, 40)
+		if not other.on and (other.x - x) ^ 2 + (other.z - z) ^ 2 < apart * apart then
+			return false
+		end
+	end
+	return true
+end
+
+local function get(id: string): any
+	local have = made[id]
+	if not have then
+		have = build(id)
+		made[id] = have
+	end
+	return have
+end
+
+function Things.of(id: string): { any }
+	return get(id).all
+end
+
+function Things.keyed(id: string): { [number]: any }
+	return get(id).keyed
+end
+
+-- What holds the lands together (Kit/seam): the thread over every seam, except where a road crosses, and a button at the four
+-- corners inside the map. Rows as above, without a key; `land` is the one north or west of it.
+local sewn: { any }?
+function Things.seams(): { any }
+	if sewn then
+		return sewn
+	end
+	local list = {}
+	local function add(
+		recipe: string,
+		land: string,
+		x: number,
+		z: number,
+		turn: number,
+		wide: number,
+		tall: number,
+		scale: number
+	)
+		local row = {
+			key = false,
+			natural = false,
+			recipe = recipe,
+			land = land,
+			x = x,
+			z = z,
+			r = turn,
+			scale = scale,
+		}
+		row.wide, row.tall, row.foot, row.up = wide * scale, tall * scale, 0, Ground.Floor(x, z)
+		table.insert(list, row)
+	end
+	for _, seam in Lands.SEAMS do
+		local n = 0
+		for along = -EVERY * 28, EVERY * 28, EVERY do
+			n += 1
+			local x = seam.x + (if seam.along == "x" then along else 0)
+			local z = seam.z + (if seam.along == "z" then along else 0)
+			local clear = true
+			for d = -10, 10, 5 do
+				local _, road = Ground.Fine(
+					x + (if seam.along == "x" then d else 0),
+					z + (if seam.along == "z" then d else 0)
+				)
+				clear = clear and road < 0.1
+			end
+			if clear then
+				-- a zigzag, as one sews by hand: not two alike
+				local lean = (if n % 2 == 0 then 1 else -1) * (0.3 + 0.1 * math.noise(x / 60, z / 60, 0.5))
+				add(
+					"toon/stitch",
+					seam.a,
+					x,
+					z,
+					(if seam.along == "x" then math.pi / 2 else 0) + lean,
+					34,
+					7,
+					1.02
+				)
+			end
+		end
+	end
+	for _, x in { -Lands.SIDE / 2, Lands.SIDE / 2 } do
+		for _, z in { -Lands.SIDE / 2, Lands.SIDE / 2 } do
+			add("toon/button", Ground.At(x - 1, z - 1), x, z, 0.4, 46, 12, 1)
+		end
+	end
+	sewn = list
+	return list
+end
+
+-- The same as a plain list, in the order of the numbers.
+function Things.list(id: string): { any }
+	local list = {}
+	for _, row in get(id).all do
+		if row.key then
+			table.insert(list, row)
+		end
+	end
+	return list
+end
+
+function Things.get(key: string): any
+	local id, n = string.match(key, "^t_(%l+)_(%d+)$")
+	return if id and Lands.ById[id] then get(id).keyed[tonumber(n) :: number] else nil
+end
+
+function Things.near(x: number, z: number, reach: number): { any }
+	local list = {}
+	for _, land in Lands.List do
+		if max(abs(land.x - x), abs(land.z - z)) < Lands.SIDE / 2 + reach then
+			for _, row in get(land.id).keyed do
+				if (row.x - x) ^ 2 + (row.z - z) ^ 2 <= reach * reach then
+					table.insert(list, row)
+				end
+			end
+		end
+	end
+	return list
+end
+
+function Things.natural(recipe: string): number?
+	local id = string.match(recipe, "^[^/]+")
+	if id and Lands.ById[id] then
+		get(id)
+	end
+	return natural[recipe]
+end
+
+function Things.place(row: any, factor: number?): CFrame
+	local f = factor or 1
+	if row.on then
+		local s = row.on.scale * f
+		return Things.place(row.on, f)
+			* CFrame.new(row.dx * s, row.dy * s, row.dz * s)
+			* CFrame.Angles(row.pitch or 0, row.r, row.roll or 0)
+	end
+	local tall, wide, foot = row.tall * f, row.wide * f, row.foot * f
+	local y
+	if row.up then
+		y = row.up
+	elseif row.float then
+		y = -foot - 0.25 * min(tall, 4)
+	else
+		-- On a slope it stands on the lowest corner of its foot, a hand deep in the grass.
+		local x, z, r = row.x, row.z, clamp(wide * 0.3, 0.5, 24)
+		local h = Ground.Height(x, z)
+		local low = min(
+			h,
+			Ground.Height(x + r, z),
+			Ground.Height(x - r, z),
+			Ground.Height(x, z + r),
+			Ground.Height(x, z - r)
+		)
+		y = max(low, h - tall * 0.12) - foot + (row.y or 0) * f - min(0.15 + tall * 0.006, 0.8)
+	end
+	local at = CFrame.new(row.x, y, row.z) * CFrame.Angles(0, row.r, 0)
+	return if row.pitch or row.roll then at * CFrame.Angles(row.pitch or 0, 0, row.roll or 0) else at
+end
+
+return Things
