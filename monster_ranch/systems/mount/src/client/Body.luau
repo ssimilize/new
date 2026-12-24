@@ -161,10 +161,11 @@ function Body:Seat(): CFrame
 	if not critter then
 		return self.at
 	end
-	local stands = self.size == 3
-	local seat = critter.place * critter:Local(if stands then "head" else "back")
+	-- On a house and on a hill the hero is on her head: there one sees him from everywhere, behind a tail one does not.
+	local high = self.size >= 2
+	local seat = critter.place * critter:Local(if high then "head" else "back")
 	-- She sits upright like somebody who rides: half of what the back does, all of where it goes.
-	local up = seat.UpVector:Lerp(Vector3.yAxis, if stands then 0.85 else 0.5)
+	local up = seat.UpVector:Lerp(Vector3.yAxis, if high then 0.85 else 0.5)
 	local look = critter.place.LookVector
 	return CFrame.lookAlong(seat.Position, look, up)
 end
@@ -198,6 +199,9 @@ function Body:Step(dt: number, now: any)
 		critter:Place(now.at * CFrame.Angles(self.pitch, 0, self.roll))
 		self.aloft = if now.air then self.aloft + dt else 0
 		critter:Drive(now.speed, now.turn)
+		if critter.Trail then
+			critter:Trail(if self.size > 0 and now.speed > 2 then 1 else 0) -- out of the picture
+		end
 		if now.flat and now.flat > 0.02 then
 			critter:Squash(now.flat * 2.4 * dt) -- held against her own spring: about half as high as she is
 		end

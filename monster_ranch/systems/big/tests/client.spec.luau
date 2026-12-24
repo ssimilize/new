@@ -16,7 +16,13 @@ return function(t)
 		c:Advance(0.3)
 		local row
 		for _, one in t.Shared("Land", "Things").list("toon") do
-			if one.natural == natural and one.key and not one.on and (one.x ^ 2 + one.z ^ 2) > 200 ^ 2 then
+			-- what lives or is looked for is not always where it is written
+			if
+				one.natural == natural
+				and one.key
+				and not (one.on or one.live or one.lost)
+				and (one.x ^ 2 + one.z ^ 2) > 200 ^ 2
+			then
 				row = one
 				break
 			end

@@ -1,12 +1,13 @@
 --[[
 	Eye: the camera behind the body. An arm's length in the grass as a kitten, over the clouds as a hill. One looks around with a
 	finger anywhere on the right half, with the right mouse button or the right stick; when one does not, it comes round behind
-	her by itself, so that one thumb is enough. A hill that runs is seen from behind her ears; standing still, turning round or a
-	finger take the eye out until one sees all of her. Nothing stands between eye and rider: shared/Sight.
+	her by itself, so that one thumb is enough. A house or a hill that runs is seen from right behind the hero on her head; standing
+	still, turning round or a finger take the eye out until one sees all of her. Nothing stands between eye and rider: shared/Sight.
 
 		local eye = Eye.new(ctx, height(x, z) -> studs, look() -> look of shared/Sight, see({ [thing] = true }))
 		eye:Follow(who)       who() -> { at = feet (Vector3), yaw, size, tall, speed (share of the full one), moving,
-		                      head = where her head is from her feet (Vector3, front -z) | nil } | nil
+		                      head = where her head is from her feet (Vector3, front -z) | nil,
+		                      seats = her row of shared/Seats | nil } | nil
 		eye:Look(yaw, pitch)  turns it (radians); eye:Behind() at once behind her
 		eye:Take(on)          somebody else films (Mount:Take)
 		eye.yaw, eye.pitch, eye.free (somebody looks around right now)
@@ -43,7 +44,7 @@ function Eye.new(ctx: any, height: any, look: any, see: any): any
 		asV = 0,
 		fast = 0,
 		share = 1,
-		near = 0, -- 1: behind the ears of a hill
+		near = 0, -- 1: right behind the hero on the head of a house or a hill
 		still = 9, -- seconds she has been standing
 		rise = 0, -- degrees higher, to look over what is in the way: wanted, and now
 		lift = 0,
@@ -183,17 +184,17 @@ function Eye:_step(dt: number): (CFrame?, number, Vector3?)
 		self.pitch += (0 - self.pitch) * (1 - exp(-dt * 0.8 * k))
 	end
 
-	-- behind the ears of a hill that runs, or so far out that one sees all of her
+	-- behind the hero on the head of her who runs, or so far out that one sees all of her
 	local off = abs(wrap(who.yaw - self.yaw))
 	self.still = if who.moving then 0 else self.still + dt
-	if who.size < 3 or not who.head or self.still > Config.REST or self.idle < 0.9 or off > 1.6 then
+	if who.size < 2 or not who.head or self.still > Config.REST or self.idle < 0.9 or off > 1.6 then
 		self.near += (0 - self.near) * (1 - exp(-dt * 1.4))
 	elseif who.moving and off < 1.1 then
 		self.near += (1 - self.near) * (1 - exp(-dt * 1.7))
 	end
 
 	local tall = who.tall
-	local rig = Sight.rig(as, self.near, tall, who.head)
+	local rig = Sight.rig(as, self.near, tall, who.head, who.seats)
 	local want = who.at + Vector3.new(-sin(who.yaw) * rig.ahead, rig.up, -cos(who.yaw) * rig.ahead)
 	local focus = self.focus or want
 	if (focus - want).Magnitude > max(90, tall * 3) then

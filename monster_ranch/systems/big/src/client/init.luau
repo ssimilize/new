@@ -17,7 +17,10 @@
 	      purse = "home"?, rim = false? }: with a purse of its own only the server counts whether there are lights for it; rim =
 	      false: scenery, a finger may change it, but no golden line asks for it.
 	      Without this: an instance that a ray meets (CanQuery) with the attributes Body = key and Natural = size.
-	  Big:Lights()                                  the balls: :Fly, :Try, for whoever lets lights fly for another reason
+	  Big:Lights()                                  the balls: :Fly, :Try, for whoever lets lights fly for another reason;
+	                                                :Lay(name, { at, count, size }) lights that lie there, in the grass or in a bag
+	  Big:Glow(size) -> light | nil                 one golden light to move yourself: :Put(at, size?) every frame, :Tail(on), :Show(share),
+	                                                :Stop(). nil when too many are out. Whoever shows a light of the game takes this one
 	  Cues  Sized (key, size | nil, was | nil)      Tapped (size)      Refused (key, size, why, lights that are missing)
 ]]
 
@@ -25,6 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Live = require(ReplicatedStorage.Packages.Live)
 local Rules = require(ReplicatedStorage.Content.Big)
+local Glow = require(script.Glow)
 local Lights = require(script.Lights)
 local Rim = require(script.Rim)
 local Touch = require(script.Touch)
@@ -42,7 +46,7 @@ local shown: { [string]: number } = {} -- what the last cue said
 local taps: { [string]: (number) -> boolean } = {}
 local refusals: { [string]: (string, number) -> boolean } = {}
 local sources: { [string]: any } = {}
-local lights: any, rim: any, touch: any
+local glow: any, lights: any, rim: any, touch: any
 local mineOnce: { [string]: number } = {} -- things that have lights of mine, or had a moment ago
 local ladder = {
 	line = Live.Value("staticat"),
@@ -77,6 +81,10 @@ function Big:Free(): number
 		end
 	end
 	return free
+end
+
+function Big:Glow(size: number): any
+	return glow:Light(size, 14)
 end
 
 function Big:Lights(): any
@@ -250,6 +258,7 @@ function Big:Lend(user: number, n: number): boolean
 			ctx.Stage.Sound:Play("light", { count = now })
 		end,
 	})
+	ctx.Stage.Sound:Play("light.fly", { count = n })
 	task.spawn(function()
 		if not ctx.Net:Request("Lend", { user = user, n = n }) then
 			lights:Fly({ from = user, to = ctx.Player.UserId, count = n }) -- his hands are full
@@ -348,15 +357,22 @@ local function fly(key: string, size: number?, was: number?)
 			return
 		end
 		local arrived = 0
+		local pours = n > 1 and user == me -- several go in as one sound that climbs, one alone rings by itself
 		local function each(count: number)
 			arrived += count
-			if user == me then
+			if user == me and not pours then
 				Sound:Play("light", { count = math.clamp(arrived, 1, 12) })
 			end
 		end
 		if n > 0 then
-			lights:Fly({ from = user, to = thing.at, count = n, tall = thing.tall, each = each })
+			local over = lights:Fly({ from = user, to = thing.at, count = n, tall = thing.tall, each = each })
+			if pours then
+				Sound:Play("light.pour", { count = n, over = over, at = thing.at })
+			end
 		else
+			if user == me then
+				Sound:Play("light.fly", { count = -n, at = thing.at })
+			end
 			lights:Fly({ from = thing.at, to = user, count = -n, tall = thing.tall, each = each })
 		end
 	end
@@ -364,7 +380,8 @@ end
 
 function Big.Init(context)
 	ctx = context
-	lights = Lights.new(ctx, function(user)
+	glow = Glow.new(ctx)
+	lights = Lights.new(ctx, glow, function(user)
 		local Mount = ctx:Get("Mount")
 		return Mount and Mount.Seen and Mount:Seen(user) or nil
 	end)

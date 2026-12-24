@@ -52,10 +52,11 @@ return function(t)
 		at: Vector3,
 		size: number,
 		yaw: number,
-		head: Vector3?
+		head: Vector3?,
+		seats: any?
 	): (Vector3, Vector3, any, any)
 		look.tall = Rules.SIZES[size + 1].studs
-		local rig = Sight.rig(size, if head then 1 else 0, look.tall, head)
+		local rig = Sight.rig(size, if head then 1 else 0, look.tall, head, seats)
 		local ahead = V3(-math.sin(yaw), 0, -math.cos(yaw)) * rig.ahead
 		local focus = at + V3(0, rig.up, 0) + ahead
 		local lift = Sight.rise(look, rig, focus, yaw, 0, 0)
@@ -217,30 +218,62 @@ return function(t)
 		)
 
 		it(
-			"a hill that runs: both ears in the lowest third, the land in two thirds, and the way back out",
+			"a house and a hill that run: the hero whole and a sixth high, the horizon over him, and the way back out",
 			function()
-				local head = V3(0, 88, -40)
-				local look = { solids = Solids.new(), height = flat, tall = 96, bodies = {}, through = yes }
-				local _, eye, _, rig = rest(look, V3(0, 0, 0), 3, 0, head)
-				expect(eye.Z - head.Z > 44 and eye.Z - head.Z < 56).toBe(true)
-				expect(eye.Y - head.Y > 24 and eye.Y - head.Y < 31).toBe(true)
-				-- how far down from the top of the picture the head is, and the horizon
-				local half = math.tan(rad(rig.fov / 2))
-				local function down(angle: number): number
-					return 0.5 + math.tan(rad(angle - rig.pitch)) / half / 2
+				local Seats = t.Shared("Mount", "Seats")
+				local lines = { plain = Config.NEAR }
+				for id, row in Seats do
+					lines[id] = row
 				end
-				local ears = down(math.deg(math.atan2(eye.Y - head.Y, eye.Z - head.Z)))
-				expect(ears > 0.66 and ears < 0.86).toBe(true)
-				expect(down(0) > 0.18 and down(0) < 0.36).toBe(true)
-				local wide = Sight.rig(3, 0, 96, head)
-				expect(wide.far).toBe(Config.EYE[4].far)
-				expect(wide.ahead).toBe(0)
-				-- on the way there is no jump
-				local before = Sight.rig(3, 0, 96, head).far
-				for near = 0.05, 1, 0.05 do
-					local now = Sight.rig(3, near, 96, head).far
-					expect(now <= before and now > before * 0.9).toBe(true)
-					before = now
+				for id, row in lines do
+					for size = 2, 3 do
+						if not row[size] then
+							continue
+						end
+						local tall = Rules.SIZES[size + 1].studs
+						local high = if size == 3 then 5.4 else 4.3 -- he stands on a hill and sits on a house
+						local head = V3(0, tall * 0.95, -tall * 0.35)
+						local look =
+							{ solids = Solids.new(), height = flat, tall = tall, bodies = {}, through = yes }
+						local _, eye, _, rig = rest(look, V3(0, 0, 0), size, 0, head, row)
+						local half = math.tan(rad(rig.fov / 2))
+						-- how far down from the top of the picture something is that high over his feet
+						local function down(over: number): number
+							local angle = math.deg(math.atan2(eye.Y - head.Y - over, eye.Z - head.Z))
+							return 0.5 + math.tan(rad(angle - rig.pitch)) / half / 2
+						end
+						local feet, crown = down(0), down(high)
+						local horizon = 0.5 + math.tan(rad(-rig.pitch)) / half / 2
+						if
+							feet - crown < 0.1
+							or feet - crown > 0.24
+							or feet > 0.97
+							or crown < 0.4
+							or horizon < 0.08
+							or horizon > crown
+						then
+							error(
+								string.format(
+									"%s %d: head at %.2f, feet at %.2f, horizon at %.2f of the picture",
+									id,
+									size,
+									crown,
+									feet,
+									horizon
+								)
+							)
+						end
+						local wide = Sight.rig(size, 0, tall, head, row)
+						expect(wide.far).toBe(Config.EYE[size + 1].far)
+						expect(wide.ahead).toBe(0)
+						-- on the way there is no jump
+						local before = wide.far
+						for near = 0.05, 1, 0.05 do
+							local now = Sight.rig(size, near, tall, head, row).far
+							expect(now <= before * 1.001 and now > before * 0.88).toBe(true)
+							before = now
+						end
+					end
 				end
 			end
 		)

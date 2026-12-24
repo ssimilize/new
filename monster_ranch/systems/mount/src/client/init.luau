@@ -18,13 +18,17 @@
 	  Mount:Eye()                          .yaw, .pitch, :Claim(input): this finger is mine, do not look around with it
 	  Mount:Solids()                       the things around, for a finger or a throw: :Hit, :Near, :Floor
 	  Mount:Fling(vy, vx?, vz?)            throws me (a trampoline, a seesaw, a whale)
-	  Mount:Solid(id, recipe | nil, cframe?, scale?, root?)    a thing that is not of the lands is in the way too; nil takes it
-	                                       away. root: its picture, so that the camera can see through it
+	  Mount:Solid(id, recipe | nil, cframe?, scale?, root?, frame?)    a thing that is not of the lands is in the way too; nil takes it
+	                                       away. root: its picture, so that the camera can see through it. frame: cframe is in the
+	                                       numbers of that moving ground
 	  Mount:Leash({ x, z, far } | nil)     she gets no further from there, on the ground and in the air, and swings along it
 	  Mount:Lender(name, fn | nil)         fn(size) -> a move row of content/Stuffs | nil: asked when jump is pressed high in the
 	                                       air; she has that move until she touches something. The server has to know: Mount:Lend
 	  Mount:Floor(name, fn | nil)          fn(x, z) -> height | nil: ground for me alone, over land and water (a bay that a story has
 	                                       laid dry). The server believes heights, so it need not know
+	  Mount:Frames(name, fn(now) -> cframe | nil, room?)       ground that moves (shared/Frames): whoever stands on it goes with it, runs
+	                                       and jumps there as on ground that lies still. room = { half, low, high }. nil: it is gone
+	  Mount:Deck() -> name | nil           on which one I am
 	  Mount:World(world | nil)             another world under my feet (see Motion); nil = the lands again
 	  Mount:Carry(carry | nil)             somebody here has taken me (Take) and moves the bodies himself:
 	                                       { hero = cframe, pose, body = cframe | nil, studs, speed = she runs on with, at Give }
@@ -40,6 +44,8 @@ local Rules = require(ReplicatedStorage.Content.Big)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Stuffs = require(ReplicatedStorage.Content.Stuffs)
 local Config = require(ReplicatedStorage.Systems.Mount.Config)
+local Seats = require(ReplicatedStorage.Systems.Mount.Seats) :: any
+local Frames = require(ReplicatedStorage.Systems.Mount.Frames)
 local Motion = require(ReplicatedStorage.Systems.Mount.Motion)
 local Solids = require(ReplicatedStorage.Systems.Mount.Solids)
 local Body = require(script.Body)
@@ -63,6 +69,13 @@ local riders: { [string]: any } = {}
 local busy: string? = nil -- somebody here has me
 local world: any = {}
 local elsewhere: any = nil -- a dream's own floor and walls
+local function DRY(): number
+	return -1e6
+end
+local frames: any = Frames.new() -- ground that moves
+local decks: { [string]: any } = {} -- [name] = { solids, world }
+local deck: string? = nil -- the one I am on
+local clock = 0 -- the moment of it for which my place in the world was worked out
 local floors: { [string]: (number, number) -> number? } = {} -- ground for me alone (Mount:Floor)
 local carry: any = nil -- the bodies, moved by somebody else
 local alone: CFrame? = nil -- the hero on foot, without her
@@ -131,18 +144,61 @@ end
 function Mount:Lender(name: string, fn: any): ()
 	lenders[name] = fn
 end
-function Mount:Solid(id: string, recipe: string?, cframe: CFrame?, scale: number?, root: Instance?): ()
-	if recipe and cframe then
+function Mount:Solid(
+	id: string,
+	recipe: string?,
+	cframe: CFrame?,
+	scale: number?,
+	root: Instance?,
+	frame: string?
+): ()
+	local list = if frame then decks[frame] and decks[frame].solids else solids
+	if not list then
+		return
+	elseif recipe and cframe then
 		local _, yaw = cframe:ToOrientation()
-		solids:Set(id, recipe, cframe.X, cframe.Y, cframe.Z, yaw, scale or 1, { root = root })
+		list:Set(id, recipe, cframe.X, cframe.Y, cframe.Z, yaw, scale or 1, { root = root })
 	else
-		solids:Drop(id)
+		list:Drop(id)
 	end
+end
+function Mount:Frames(name: string, where: any, room: any?): ()
+	frames:Set(name, where, room)
+	if not where then
+		decks[name] = nil
+	elseif not decks[name] then
+		local own = Solids.new()
+		local half = if room then room.half else 60
+		decks[name] = {
+			solids = own,
+			world = {
+				inside = true, -- no water up there
+				ground = function(x: number, z: number): number
+					return if abs(x) <= half and abs(z) <= half then 0 else -1e4
+				end,
+				floor = function(...)
+					return own:Floor(...)
+				end,
+				push = function(...)
+					return own:Push(...)
+				end,
+				roof = function(...)
+					return own:Roof(...)
+				end,
+			},
+		}
+	end
+end
+function Mount:Deck(): string?
+	return deck
 end
 function Mount:Floor(name: string, fn: ((number, number) -> number?)?): ()
 	floors[name] = fn :: any
 end
 function Mount:World(other: any): ()
+	if other and not other.water and not other.inside then
+		other.water = DRY -- the sea of the land is not in a dream, however deep its floor lies
+	end
 	elsewhere = other
 end
 function Mount:Carry(now: any): ()
@@ -547,6 +603,7 @@ local function resized(size: number)
 end
 
 local function placed(at: any)
+	deck = nil -- a place in the world; on a deck she gets on again by herself
 	if not me then
 		me = Motion.new(at.x, at.y, at.z, at.r or 0, 0)
 		local key = Mount:Lead()
@@ -683,7 +740,7 @@ local function borrow(go: any)
 		or me.aloft < 0.15
 		or act == "glide"
 		or act == "rewind"
-		or me.y - (elsewhere or world).ground(me.x, me.z) < 8
+		or me.y - me.level < 8
 	then
 		return
 	end
@@ -692,6 +749,58 @@ local function borrow(go: any)
 		if move then
 			me.lent = move
 			return
+		end
+	end
+end
+
+-- ─── Ground that moves ───────────────────────────────────────────────────────────────
+
+-- Me out of the world into the numbers of a deck ("In"), or back ("Out"). Speeds only turn: aboard they are speeds on the deck.
+local function shift(way: string, name: string, now: number): boolean
+	local x, y, z, yaw = frames[way](frames, name, now, me.x, me.y, me.z, me.yaw)
+	if not x then
+		return false
+	end
+	local up, into = y - me.y, way == "In"
+	me.x, me.y, me.z, me.yaw = x, y, z, yaw
+	me.level += up
+	me.peak += up
+	me.vx, me.vz = frames:Turn(name, now, me.vx, me.vz, into)
+	me.wallX, me.wallZ = frames:Turn(name, now, me.wallX, me.wallZ, into)
+	return true
+end
+
+-- How fast the deck goes where I am, in the world.
+local function drift(): (number, number, number)
+	if not deck then
+		return 0, 0, 0
+	end
+	local x, _, z = frames:In(deck, clock, me.x, me.y, me.z)
+	if not x then
+		return 0, 0, 0
+	end
+	return frames:Way(deck, clock, x, z)
+end
+
+-- Getting on takes the speed of the deck off her, getting down gives it to her.
+local function boards(now: number)
+	local on = if elsewhere or world.inside then nil else frames:Find(now, me.x, me.y, me.z)
+	if deck then
+		if on == deck then
+			return
+		end
+		local vx, vy, vz = drift()
+		me.vx, me.vy, me.vz = me.vx + vx, me.vy + vy, me.vz + vz
+		me.on, deck = nil, nil
+	end
+	if on then
+		local x, y, z = frames:In(on, now, me.x, me.y, me.z)
+		local own = decks[on].world
+		local floor = max(own.ground(x, z), own.floor(x, z, y + me.tall, me.tall) or -1e4)
+		if y <= floor + me.tall * 0.25 then -- she comes down on it; who only flies past over it stays in the world
+			deck, clock = on, now
+			local vx, vy, vz = drift()
+			me.vx, me.vy, me.vz = me.vx - vx, me.vy - vy, me.vz - vz
 		end
 	end
 end
@@ -721,6 +830,7 @@ local function step(dt: number)
 	NOTHING.press, NOTHING.hold = false, false
 	if away and (alone or carry and carry.hero) then
 		-- A flight, a toy, a fight: she is where they say.
+		deck = nil
 		local hero = alone or carry.hero
 		if not alone then -- and stays there when they let go; after a fight she stands where she stood
 			local to = carry.body or hero
@@ -738,6 +848,7 @@ local function step(dt: number)
 		return
 	end
 	if front then
+		deck = nil
 		local seat = front.at
 		me.x, me.y, me.z, me.yaw =
 			seat.X, seat.Y, seat.Z, others[row.behind] and others[row.behind].yaw or me.yaw
@@ -753,9 +864,17 @@ local function step(dt: number)
 		borrow(go)
 		me.law = me.lent or me.law
 		local slices = if rewinds(dt, me.law, go) then 0 else math.clamp(math.ceil(dt * 75), 1, 4)
+		local under = elsewhere or world
+		local now = ctx:Now()
+		boards(now)
+		local on = if deck and slices > 0 and shift("In", deck, clock) then deck else nil
+		if on then
+			under = decks[on].world
+			go.x, go.z = frames:Turn(on, now, go.x, go.z, true)
+		end
 		for _ = 1, slices do
-			local did = Motion.step(me, go, dt / slices, elsewhere or world)
-			if leash then
+			local did = Motion.step(me, go, dt / slices, under)
+			if leash and not on then
 				Motion.leash(me, leash)
 			end
 			go.press = false
@@ -768,6 +887,10 @@ local function step(dt: number)
 					end
 				end
 			end
+		end
+		if on then
+			shift("Out", on, now)
+			clock = now
 		end
 		-- through the floor of a room: back to where she came in
 		if world.inside and not elsewhere and world.put and me.y < world.put.y - 200 then
@@ -797,7 +920,8 @@ local function step(dt: number)
 	if root then
 		local up = human.HipHeight + root.Size.Y / 2
 		root.CFrame = CFrame.new(me.x, me.y + up, me.z) * CFrame.Angles(0, me.yaw, 0)
-		root.AssemblyLinearVelocity = V3(me.vx, if me.air then me.vy else 0, me.vz)
+		local wx, wy, wz = drift()
+		root.AssemblyLinearVelocity = V3(me.vx + wx, (if me.air then me.vy else 0) + wy, me.vz + wz)
 		root.AssemblyAngularVelocity = Vector3.zero
 	end
 	feel:Step(dt, me, speed)
@@ -828,6 +952,14 @@ local function others_(dt: number)
 				local up = human.HipHeight + root.Size.Y / 2
 				local p, v = root.Position, root.AssemblyLinearVelocity
 				local _, yaw = root.CFrame:ToOrientation()
+				-- On a deck: he is where he was on it a moment ago, or he would slide back while it walks.
+				local here = ctx:Now()
+				local name = frames:Find(here - Config.LATE, p.X, p.Y - up, p.Z)
+				if name then
+					local ix, iy, iz, turn = frames:In(name, here - Config.LATE, p.X, p.Y, p.Z, yaw)
+					local x, y, z, now = frames:Out(name, here, ix, iy, iz, turn)
+					p, yaw = V3(x, y, z), now
+				end
 				if not move or (V3(move.x, move.y, move.z) - p).Magnitude > 90 then
 					move = {
 						x = p.X,
@@ -852,6 +984,11 @@ local function others_(dt: number)
 				move.y += v.Y * dt
 				move.y += (p.Y - up - move.y) * k
 				move.vx, move.vz = v.X, v.Z
+				if name then -- his legs know nothing of it
+					local ix, _, iz = frames:In(name, here, p.X, p.Y, p.Z)
+					local wx, _, wz = frames:Way(name, here, ix, iz)
+					move.vx, move.vz = v.X - wx, v.Z - wz
+				end
 				local vy = (move.y - wasy) / max(dt, 1e-3)
 				local before = move.yaw
 				move.yaw = Motion.wrap(move.yaw + Motion.wrap(yaw - move.yaw) * k)
@@ -1074,7 +1211,8 @@ function Mount.Start()
 				speed = Motion.speed(me) / Rules.SIZES[size + 1].speed,
 				moving = Motion.speed(me) > 2,
 				air = me.air,
-				head = if size == 3 then headOf(front or body) else nil,
+				head = if size >= 2 then headOf(front or body) else nil,
+				seats = Seats[(front or body or {}).line],
 			}
 		end)
 		if taken() then

@@ -1,0 +1,152 @@
+"""The seat of the eye behind the hero on a house and on a hill (Config.NEAR, systems/mount/src/shared/Seats.luau), found from the measured
+points of every monster: the hero whole, from behind, a sixth of the picture high, and as little of her own back, ears, wings, drums and tail
+in the picture as there can be. First: lune run labs/body/outline
+
+    python labs/body/seat.py                       searches all, writes Seats.luau and the sheet build/body/seats.png
+    python labs/body/seat.py staticat              only shows her two seats, large
+    python labs/body/seat.py staticat4 30,18,12,50 draws this one: studs behind the hero, over his feet, degrees down, field of view"""
+import json, math, sys
+import numpy as np
+from scipy.spatial import ConvexHull
+from PIL import Image, ImageDraw
+
+DATA = json.load(open("build/body/outlines.json"))
+TALL = {"3": 26, "4": 96}
+HERO = {"3": 4.3, "4": 5.4}  # on her head: he sits on a house and stands on a hill
+SKY, LAND, RED = (170, 215, 245), (120, 195, 95), (225, 40, 60)
+COL = [("ear", (250, 170, 60)), ("head", (255, 214, 120)), ("crown", (255, 214, 120)), ("cheek", (255, 214, 120)), ("tail", (170, 110, 220)), ("wing", (120, 200, 190)),
+       ("feat", (120, 200, 190)), ("spine", (230, 160, 80)), ("hips", (210, 140, 70)), ("chest", (235, 170, 90)), ("drum", (90, 130, 230))]
+
+
+TRAIL = math.radians(36)  # core/client/Critters/Puppet: so far a tail goes down while she runs with somebody on her
+
+
+def body(key):
+    """Every bone as a convex hull: planes that a ray can be cut with."""
+    tall, row = TALL[key[-1]], DATA[key]
+    seat = row["crown"]
+    parts = []
+    for name, pts in row["by"].items():
+        p = np.array(pts, float) / 1000
+        if name in row["tail"]:
+            at = np.array(row["joint"]) / 10000
+            y, z = p[:, 1] - at[1], p[:, 2] - at[2]
+            p = np.stack([p[:, 0], at[1] + y * math.cos(TRAIL) - z * math.sin(TRAIL), at[2] + z * math.cos(TRAIL) + y * math.sin(TRAIL)], 1)
+            p = np.concatenate([p + (0.05, 0, 0), p - (0.05, 0, 0)])  # it swings
+        p *= tall
+        try:
+            planes = ConvexHull(p).equations
+        except Exception:
+            continue
+        colour = next((v for n, v in COL if name.startswith(n)), (200, 120, 60))
+        parts.append((name, planes[:, :3], planes[:, 3], colour))
+    high = HERO[key[-1]]
+    base = np.array([0, seat[1] * tall, seat[2] * tall])
+    # a tuft whose hull holds his feet is one he stands in, not one that hides him
+    stands = [i for i, (_, n, d, _) in enumerate(parts) if any((n @ (base + (0, h * high, 0)) + d).max() < 0.02 * tall for h in (0.02, 0.2, 0.45))]
+    return parts, base, high, set(stands)
+
+
+def draw(what, seat, W=844, H=390, quiet=False):
+    parts, base, high, stands = what
+    back, over, down, fov = seat
+    eye = base + (0, over, back)
+    a, k = math.radians(down), math.tan(math.radians(fov / 2))
+    v, u = np.meshgrid(1 - (np.arange(H) + 0.5) / H * 2, ((np.arange(W) + 0.5) / W * 2 - 1) * W / H, indexing="ij")
+    ray = np.stack([u * k, v * k * math.cos(a) - math.sin(a), -(math.cos(a) + v * k * math.sin(a))], -1).reshape(-1, 3)
+    near = np.full(len(ray), np.inf)
+    hit = np.full(len(ray), -1)
+    wall = np.full(len(ray), np.inf)  # what can hide him
+    for i, (name, n, d, _) in enumerate(parts):
+        slope, off = ray @ n.T, -(n @ eye + d)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            t = off / slope
+        enter = np.where(slope < 0, t, -np.inf).max(1)
+        leave = np.where(slope > 0, t, np.inf).min(1)
+        flat = ((np.abs(slope) < 1e-12) & (off < 0)).any(1)
+        yes = (enter < leave) & (leave > 0.3) & (enter < near) & ~flat
+        near[yes], hit[yes] = np.maximum(enter[yes], 0), i
+        if i not in stands:
+            all_ = (enter < leave) & (leave > 0.3) & ~flat
+            wall[all_] = np.minimum(wall[all_], np.maximum(enter[all_], 0))
+    # the hero: an upright pill that faces the eye
+    ahead = back / -ray[:, 2]
+    x, y = ray[:, 0] * ahead, eye[1] + ray[:, 1] * ahead - base[1]
+    wide = 0.2 * high * np.where(y > high * 0.7, 0.85, 1)
+    hero = (np.abs(x) < wide) & (y > 0) & (y < high)
+    seen = hero & (wall > ahead - 0.3 * high)
+    share = high * math.cos(math.radians(max(math.degrees(math.atan2(over - high / 2, back)), 0))) / (2 * k * math.hypot(back, over))
+    horizon = 0.5 - math.tan(a) / k / 2
+    if quiet:
+        return float(((hit >= 0) & ~seen).mean()), share, float(seen.sum() / max(hero.sum(), 1)), horizon
+    pic = np.where((ray[:, 1] > 0)[:, None], SKY, LAND).astype(float)
+    for i, part in enumerate(parts):
+        m = hit == i
+        light = 0.72 + 0.28 * np.clip(1 - near[m] / 90, 0, 1)
+        pic[m] = np.array(part[3]) * light[:, None]
+    pic[seen] = RED
+    img = Image.fromarray(pic.reshape(H, W, 3).astype("uint8"))
+    ImageDraw.Draw(img).text((8, 6), f"{back:g} behind, {over:g} over, {down:g} down, fov {fov:g}: hero {share:.3f}", fill=(0, 0, 0))
+    return img
+
+
+def search(what):
+    best = None
+    for fov in (50, 56, 62):
+        half = math.tan(math.radians(fov / 2))
+        for want in (0.2, 0.166, 0.14):
+            far = what[2] / (want * 2 * half)
+            for tilt in (10, 16, 22, 28, 34, 40, 46):  # how steeply one looks at his chest
+                back, over = far * math.cos(math.radians(tilt)), far * math.sin(math.radians(tilt)) + what[2] / 2
+                under = math.degrees(math.atan2(over, back))
+                for foot in (0.74, 0.82, 0.9):
+                    down = under - math.degrees(math.atan((foot - 0.5) * 2 * half))
+                    if not -2 < down < 28:
+                        continue
+                    seat = (round(back, 1), round(over, 1), round(down, 1), fov)
+                    fur, share, seen, horizon = draw(what, seat, 57, 27, True)
+                    bad = fur + abs(share - 0.166) * 1.5 + max(0, 0.3 - horizon) * 1.2 + max(0, 0.97 - seen) * 3
+                    if best is None or bad < best[0]:
+                        best = (bad, fur, share, seen, horizon, seat)
+    return best
+
+
+def main():
+    args = sys.argv[1:]
+    if len(args) > 1:
+        draw(body(args[0]), tuple(float(v) for v in args[1].split(","))).save("build/body/seat.png")
+        return
+    lines = args or sorted({k[:-1] for k in DATA if k[-1] in TALL})
+    rows, tiles = [], []
+    for line in lines:
+        row = {}
+        for form in "34":
+            if line + form in DATA:
+                what = body(line + form)
+                bad, fur, share, seen, horizon, seat = search(what)
+                if seen > 0.85:  # else there is none: she is seen from far behind, as before
+                    row[form] = seat
+                print(f"{line}{form}  fur {fur:.2f}  hero {share:.3f}  seen {seen:.2f}  horizon {horizon:.2f}  {seat}", flush=True)
+                img = draw(what, seat)
+                ImageDraw.Draw(img).text((8, 22), f"{line} {form}: fur {fur:.2f}", fill=(0, 0, 0))
+                tiles.append(img if args else img.resize((422, 195), Image.LANCZOS))
+        rows.append((line, row))
+    w, h = tiles[0].size
+    across = 2 if args else 6
+    sheet = Image.new("RGB", (w * across, h * ((len(tiles) + across - 1) // across)), (255, 255, 255))
+    for i, t in enumerate(tiles):
+        sheet.paste(t, (i % across * w, i // across * h))
+    sheet.save("build/body/seats.png")
+    if args:
+        return
+    with open("systems/mount/src/shared/Seats.luau", "w", encoding="utf-8", newline="\n") as f:
+        f.write("--[[\n\tSeats: from where one sees the hero while she runs as a house or as a hill, for every monster. Made by labs/body/seat.py from the\n"
+                "\tpoints of her own body; do not write in here. { studs behind the hero, over his feet, degrees down, field of view }\n]]\n\nreturn {\n")
+        for line, row in rows:
+            seats = ["[%d] = { %s }" % (int(form) - 1, ", ".join("%g" % v for v in row[form])) for form in sorted(row)]
+            if seats:
+                f.write("\t%s = { %s },\n" % (line, ", ".join(seats)))
+        f.write("}\n")
+
+
+main()

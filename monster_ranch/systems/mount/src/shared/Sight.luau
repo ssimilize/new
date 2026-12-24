@@ -3,8 +3,9 @@
 	Sight: where the eye is behind a body, and that nothing stands between the two. Pure: client/Eye asks it every frame, the spec
 	in twenty places of Toon Meadows.
 
-		Sight.rig(as, near, tall, head?) -> rig
-			as = the size on its way (0 to 3), near = 0..1: a hill is seen from behind her ears and not from behind her tail
+		Sight.rig(as, near, tall, head?, seats?) -> rig
+			as = the size on its way (0 to 3), near = 0..1: a house and a hill are seen from right behind the hero on her head and not
+			from behind her tail; head = where that is from her feet; seats = her row of shared/Seats
 			rig = { up, ahead (what is looked at, over her feet and in front of them), far, pitch (degrees), fov, rush, lag }
 		Sight.from(rig, focus, yaw, pitch, height) -> Vector3      where the eye wants to be; pitch: radians away from the rig's
 		Sight.rise(look, rig, focus, yaw, pitch, now) -> degrees   so much higher it has to be, to look over what is in its way
@@ -38,7 +39,7 @@ local function between(name: string, as: number): number
 	return if name == "far" then a * exp(log(b / a) * t) else a + (b - a) * t
 end
 
-function Sight.rig(as: number, near: number, tall: number, head: Vector3?): any
+function Sight.rig(as: number, near: number, tall: number, head: Vector3?, seats: any?): any
 	local rig = {
 		up = tall * between("up", as),
 		ahead = 0,
@@ -48,17 +49,22 @@ function Sight.rig(as: number, near: number, tall: number, head: Vector3?): any
 		rush = between("rush", as),
 		lag = max(between("lag", as), 0.03),
 	}
-	local k = if head then near * clamp(as - 2, 0, 1) else 0
+	local k = if head then near * clamp(as - 1, 0, 1) else 0
 	if k > 0 and head then
-		local row = Config.NEAR
-		local scale = tall / row.tall
-		local back, over = row.back * scale, row.over * scale
-		local tilt = math.rad(row.pitch)
+		local house = seats and seats[2] or Config.NEAR[2]
+		local hill = seats and seats[3] or Config.NEAR[3]
+		local up = clamp(as - 2, 0, 1)
+		local function own(i: number): number
+			return house[i] + (hill[i] - house[i]) * up
+		end
+		local back, over, pitch, fov = own(1), own(2), own(3), own(4)
+		local tilt = math.rad(pitch)
 		rig.up += (head.Y + over - back * math.tan(tilt) - rig.up) * k
 		rig.ahead = -head.Z * k
 		rig.far = rig.far * exp(log(back / math.cos(tilt) / rig.far) * k)
-		rig.pitch += (row.pitch - rig.pitch) * k
-		rig.fov += (row.fov - rig.fov) * k
+		rig.pitch += (pitch - rig.pitch) * k
+		rig.fov += (fov - rig.fov) * k
+		rig.lag += (Config.NEAR_LAG - rig.lag) * k
 	end
 	return rig
 end

@@ -333,7 +333,7 @@ return function(t)
 	end)
 
 	it(
-		"the client: behind the ears of a hill that runs, out again when she stands, and through what is in the way",
+		"the client: right behind the hero on a hill that runs, out again when she stands, and through what is in the way",
 		function()
 			local h = game(12)
 			local p = h:Join()
@@ -358,8 +358,8 @@ return function(t)
 			RobloxMock.rawSet(human, "MoveDirection", V3.new(0, 0, -1))
 			c:Advance(4)
 			local far, over = eye()
-			if far < 38 or far > 66 or over < 14 or over > 40 then
-				error(string.format("%.0f behind the ears, %.0f over them", far, over))
+			if far < 14 or far > 34 or over < 8 or over > 26 then
+				error(string.format("%.0f behind the hero, %.0f over his feet", far, over))
 			end
 			RobloxMock.rawSet(human, "MoveDirection", V3.zero)
 			c:Advance(6)
@@ -373,11 +373,12 @@ return function(t)
 					) .. tostring(mine:Place().Position)
 				)
 			end
-			-- a sign between eye and rider
+			-- a sign between eye and rider, on open ground
 			c.world:Run(function()
 				Big:Tap(0)
 			end)
-			c:Advance(2)
+			h:System("Mount"):Put(p, -20, 40, 250, "lab", 0)
+			c:Advance(4)
 			local sign
 			c.world:Run(function()
 				sign = c.Instance.new("Part")
@@ -388,7 +389,22 @@ return function(t)
 				mine:Solid("sign", "toon/cottage", t.Roblox.CFrame.new(at.X, at.Y - 0.8, at.Z), 0.06, sign)
 			end)
 			c:Advance(0.3)
-			expect(sign.LocalTransparencyModifier > 0.7).toBe(true)
+			if sign.LocalTransparencyModifier <= 0.7 then
+				local camera = c.world.game:GetService("Workspace").CurrentCamera.CFrame.Position
+				local thing = mine:Solids():Get("sign")
+				error(
+					string.format(
+						"the sign is not seen through (%.2f): she is at %s, the eye at %s, the sign at %.1f %.1f %.1f, %.1f high",
+						sign.LocalTransparencyModifier,
+						tostring(mine:Place().Position),
+						tostring(camera),
+						thing.x,
+						thing.y,
+						thing.z,
+						thing.tall
+					)
+				)
+			end
 			c.world:Run(function()
 				mine:Solid("sign")
 			end)
@@ -427,6 +443,56 @@ return function(t)
 			end)
 			c:Advance(1.5)
 			expect(mine:Place().Y < 0).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end
+	)
+
+	it(
+		"the client: a deck that walks carries her, she runs on it as on land, and takes its speed along when she leaves",
+		function()
+			local h, Mount = game()
+			local p = h:Join()
+			local c = t.ClientHarness.new(h, p)
+			c:Advance(1)
+			local mine = c.kernel:Get("Mount")
+			local human = c.character:FindFirstChildOfClass("Humanoid")
+			local CF, V3 = t.Roblox.CFrame, t.Roblox.Vector3
+			local from = c.kernel:Now()
+			-- a giant that walks north at 18 studs a second and turns slowly, 70 over the ground
+			local function giant(now: number): any
+				local s = now - from
+				return CF.new(40, 90, 300 - 18 * s) * CF.Angles(0, s * 0.05, 0)
+			end
+			local room = { half = 60, low = -6, high = 200 }
+			Mount:Frames("h_1_0", giant, room)
+			c.world:Run(function()
+				mine:Frames("h_1_0", giant, room)
+			end)
+			local function aboard(): any -- where she is on his back
+				return giant(c.kernel:Now()):PointToObjectSpace(mine:Place().Position)
+			end
+			local at = giant(c.kernel:Now())
+			Mount:Put(p, at.X + 10, at.Y + 4, at.Z, "spec", 0)
+			c:Advance(1.5)
+			expect(mine:Deck()).toBe("h_1_0")
+			local first = aboard()
+			expect(math.abs(first.Y) < 0.5).toBe(true)
+			c:Advance(4)
+			expect((aboard() - first).Magnitude < 1).toBe(true) -- she stands still there, he has gone 72 studs
+			expect(
+				(V3.new(Mount:Where(p).x, 0, Mount:Where(p).z) - mine:Place().Position * V3.new(1, 0, 1)).Magnitude
+					< 12
+			).toBe(true)
+			RobloxMock.rawSet(human, "MoveDirection", V3.new(1, 0, 0))
+			c:Advance(1)
+			local ran = aboard()
+			expect((ran - first).Magnitude > 12).toBe(true)
+			c:Advance(5) -- over the rim, and down
+			expect(mine:Deck()).toBe(nil)
+			expect(mine:Place().Y < 60).toBe(true)
+			c.world:Run(function()
+				mine:Frames("h_1_0")
+			end)
 			expect(c:Problems()).toEqual({})
 		end
 	)

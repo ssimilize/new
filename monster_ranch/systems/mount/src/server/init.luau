@@ -20,6 +20,7 @@
 	                                           is given back by himself
 	  Mount:Busy(player) -> why | nil          "dream": reserved, but she rides herself
 	  Mount:Behind(player) -> friend | nil
+	  Mount:Frames(name, fn(now) -> cframe | nil, room?)       ground that moves (shared/Frames): whoever is on it is carried
 	  Mount:Lend(player, move, seconds)        her client may be as fast as move.studs (a number, or one for each size) for so
 	                                           long: a cord that snaps, a leaf to sail on (client Mount:Lender, Mount:Fling)
 ]]
@@ -28,6 +29,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Rules = require(ReplicatedStorage.Content.Big)
 local Stuffs = require(ReplicatedStorage.Content.Stuffs)
 local Config = require(ReplicatedStorage.Systems.Mount.Config)
+local Frames = require(ReplicatedStorage.Systems.Mount.Frames)
 
 local Mount = {
 	Name = "Mount",
@@ -37,6 +39,7 @@ local Mount = {
 local ctx, Big, Land, Friends
 -- [player] = { x, y, z, r, land, on, t = when, room = studs she may still go, fast = { speed, till } }
 local at: { [any]: any } = {}
+local frames: any = Frames.new() -- ground that moves
 local shrunk: { [any]: any } = {} -- [player] = { key, size = before, t }: what her lead was a moment ago
 
 local function rider(player: any): any
@@ -209,6 +212,11 @@ local function fastest(player: any, here: any): number
 	return here.fast[1]
 end
 
+-- Ground that moves; the client has the same (its header). fn(now) with the clock of the server.
+function Mount:Frames(name: string, where: any, room: any?)
+	frames:Set(name, where, room)
+end
+
 function Mount:Lend(player: any, move: any, seconds: number)
 	local here = at[player]
 	if here and move.studs then
@@ -242,6 +250,12 @@ local function walk(player: any, args: any): any
 	local now = ctx:Exact()
 	-- A dream throws her about by itself (trampolines, wind).
 	local most = fastest(player, here) * (if busy then Config.HASTE * 2 else Config.HASTE)
+	local deck = frames:Find(now, args.x, args.y, args.z) or frames:Find(here.t, here.x, here.y, here.z)
+	if deck then -- it carries her as well
+		local x, _, z = frames:In(deck, now, args.x, args.y, args.z)
+		local wx, _, wz = frames:Way(deck, now, x, z)
+		most += math.sqrt(wx * wx + wz * wz)
+	end
 	-- What she may go fills up with time and holds a second and a half: a slow line is believed, a fast one is not.
 	here.room = math.min(here.room + most * (now - here.t), most * 1.5 + Config.SLACK)
 	here.t = now

@@ -78,6 +78,7 @@ return {
 	-- ── what the server lets through ──
 	HASTE = 1.5, -- times the fastest speed of the last seconds
 	SLACK = 30, -- studs a slow line may bring at once
+	LATE = 0.12, -- so late the network brings where the others are
 	SEND = 0.2, -- seconds between two places she tells the server
 	REACH = 60, -- studs from which a light reaches a thing, beside half the body
 	CLIMB = 14, -- studs between two bodies for climbing up
@@ -95,9 +96,11 @@ return {
 		{ far = 62, up = 0.95, pitch = 17, fov = 60, lag = 0.14, rush = 6 },
 		{ far = 165, up = 0.9, pitch = 16, fov = 58, lag = 0.2, rush = 5 },
 	},
-	-- A hill that runs is seen from behind her ears: so far back, so far over them (studs at this height of the body), and the
-	-- picture has both ears in its lowest third. Standing still, turning round or a finger take the eye out to EYE[4] again.
-	NEAR = { tall = 96, back = 50, over = 27, pitch = 14, fov = 62 },
+	-- A house and a hill that run are seen from right behind the hero on her head, a sixth of the picture high, and of herself there are
+	-- only the ears: studs behind him, over his feet, degrees down, field of view. Every monster has her own, measured (Seats); these are
+	-- for whoever has none. Standing still, turning round or a finger take the eye out to EYE again.
+	NEAR = { [2] = { 18, 12, 10, 56 }, [3] = { 19, 16, 14, 62 } },
+	NEAR_LAG = 0.05, -- seconds the eye is behind there: he is close, more would throw him about in the picture
 	REST = 1.5, -- seconds of standing still until then
 	LIFTS = { 0, 14, 28, 42 }, -- degrees the eye may rise to look over what is in its way
 	SEE = 0.15, -- seconds until a thing in the way is seen through
