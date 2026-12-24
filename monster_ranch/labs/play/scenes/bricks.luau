@@ -1,4 +1,4 @@
--- The bricks (lane tools, FILM.md film two, shots 3 and 4): four from kitten to hill, then forty round a curve with a large one at the end.
+-- The bricks (lane tools, FILM.md film two, shots 3 and 4): four from kitten to hill, then thirty round a curve with a large one at the end.
 -- Nobody helps: the player walks into the first brick and lets go of the stick, and the picture runs along with the row.
 -- PlayStep changes when a picture is worth taking. The notes say how long the frames are while it falls and what it costs in things.
 local Players = game:GetService("Players")
@@ -6,7 +6,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local BRICK = "home_brick"
-local FOUR = { { -34, 2, 0 }, { -32, 2, 1 }, { -26, 2, 2 }, { -6, 2, 3 } }
+-- Where the grid of a home lets them stand; both rows fall to the end (checked with Rules.near and Chain.run).
+local FOUR = { { -10, 10, 0 }, { -12, 12, 1 }, { -24, 12, 2 }, { -44, 8, 3 } }
+-- stylua: ignore
+local ROW = { { 14, -12, 2 }, { 18, -14, 2 }, { 22, -14, 2 }, { 26, -14, 2 }, { 26, -10, 2 }, { 30, -14, 2 }, { 30, -10, 2 }, { 34, -12, 1 }, { 34, -8, 1 }, { 38, -8, 1 }, { 38, -4, 1 }, { 42, -4, 1 }, { 42, 0, 1 }, { 42, 4, 0 }, { 46, 4, 0 }, { 44, 8, 0 }, { 44, 12, 0 }, { 44, 16, 0 }, { 40, 16, 0 }, { 42, 20, 0 }, { 40, 24, 7 }, { 36, 24, 7 }, { 38, 28, 7 }, { 34, 28, 7 }, { 34, 32, 7 }, { 30, 32, 7 }, { 30, 36, 6 }, { 26, 34, 6 }, { 22, 34, 6 }, { 22, 42, 6 } }
 
 return {
 	seconds = 75,
@@ -17,7 +20,7 @@ return {
 			return answer and answer[1]
 		end
 		local player = stage.players[1]
-		stage.call("set", { userId = player.UserId, path = { "Home", "step" }, value = 8 })
+		stage.call("set", { userId = player.UserId, path = { "Home", "step" }, value = 10 })
 		for _, reason in { "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film" } do
 			system("Big", "Grant", player, reason)
 		end
@@ -33,16 +36,10 @@ return {
 		for _, one in FOUR do
 			put(one[1], one[2], 2, one[3])
 		end
-		for index = 1, 40 do
-			local a = index / 40 * math.pi * 1.5
-			put(
-				math.round(math.cos(a) * 34),
-				math.round(math.sin(a) * 34) + 60,
-				math.round(-a / math.pi * 4) % 8,
-				if index == 40 then 2 else 1
-			)
+		for index, one in ROW do
+			put(one[1], one[2], one[3], if index == #ROW then 2 else 1)
 		end
-		local at = Rules.frame(system("Home", "Site", player)) * Vector3.new(-46, 0, 12)
+		local at = Rules.frame(system("Home", "Site", player)) * Vector3.new(0, 0, 2)
 		system("Mount", "Put", player, at.X, 60, at.Z, "lab")
 		workspace:SetAttribute("PlayBricks", true)
 	end,
@@ -108,8 +105,7 @@ return {
 		end
 		row("four bricks", FOUR[1][1], FOUR[1][2])
 		task.wait(2)
-		local a = math.pi * 1.5 / 40
-		row("forty round a curve", math.cos(a) * 34, math.sin(a) * 34 + 60)
+		row("thirty round a curve", ROW[1][1], ROW[1][2])
 		task.wait(2)
 		row("four again", FOUR[1][1], FOUR[1][2])
 		workspace:SetAttribute("PlayStep", "over")

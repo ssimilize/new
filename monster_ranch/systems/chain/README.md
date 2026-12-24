@@ -14,7 +14,7 @@ wake doors. The page is `design/wild/home/BUILDING.md` 3, 4 and 7, decisions in 
 
 ## Rules one feels
 - A thing topples what is at most **four times as high**; a tower counts with all it carries and falls as one. Too heavy: *tink*.
-- It falls towards its neighbour, and round a curve up to 45 degrees at each step. Two beside each other: both go.
+- It falls towards its neighbour, and round a curve up to 50 degrees at each step (a diagonal of the grid counts). Two beside each other: both go.
 - Close together it is quick, far apart slow, so distance is rhythm. Each size has its octave, every third link the next note.
 - A small thing on a large one stands on a table: tickle it and the table stays. The last one falls off the edge.
 

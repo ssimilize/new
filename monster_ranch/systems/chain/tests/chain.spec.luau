@@ -113,6 +113,15 @@ return function(t)
 			expect(#back).toBe(12)
 			expect(back[12]).toBe("p1")
 		end)
+		it("goes on where the grid of a home puts them diagonally: kitten, horse, house, hill", function()
+			local pieces = {
+				p1 = piece(BRICK, -10, 10, 0),
+				p2 = piece(BRICK, -12, 12, 1),
+				p3 = piece(BRICK, -24, 12, 2),
+				p4 = piece(BRICK, -44, 8, 3),
+			}
+			expect(#Chain.run(pieces, "p1")).toBe(4)
+		end)
 		it("splits where two stand beside each other", function()
 			local pieces = {
 				p1 = piece(BRICK, 0, 0, 1),
