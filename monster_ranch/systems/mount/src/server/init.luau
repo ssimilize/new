@@ -279,7 +279,14 @@ local function walk(player: any, args: any): any
 	local on = nil
 	if args.on then -- what she stands on may not be changed by others, so it must be under her
 		local look = Big:Look(args.on, player)
-		if look and look.x and (look.x - args.x) ^ 2 + (look.z - args.z) ^ 2 < 90 * 90 then
+		local row = look and Land:Thing(args.on)
+		local size = look and Big:Size(args.on, player)
+		-- half of its width: of a thing in a land it is known, everything else is about as wide as high
+		local wide = if row
+			then row.wide * Rules.SIZES[size + 1].studs / Rules.SIZES[row.natural + 1].studs / 2
+			elseif look then Rules.SIZES[size + 1].studs * 0.6
+			else 0
+		if look and look.x and (look.x - args.x) ^ 2 + (look.z - args.z) ^ 2 < (wide + Config.BESIDE) ^ 2 then
 			on = args.on
 		end
 	end
@@ -400,9 +407,24 @@ function Mount.Init(context)
 		if not wish or key == Mount:Lead(player) then
 			return false
 		end
+		local friend = tonumber(string.match(key, "^u(%-?%d+)$"))
+		if friend then -- lights into somebody's hand: only of one who is there
+			local other = ctx:PlayerByUserId(friend)
+			local here, there = at[player], other and at[other]
+			return not (
+				here
+				and there
+				and (
+					Mount:Near(player, there.x, there.z, Config.REACH)
+					or Mount:Near(other, here.x, here.z, Config.REACH)
+				)
+			)
+		end
 		local look = Big:Look(key, player)
-		if look and look.x and not Mount:Near(player, look.x, look.z, Config.REACH) then
+		if look and look.x and not Mount:Near(player, look.x, look.z, look.reach or Config.REACH) then
 			return true
+		elseif look and (look.mine or look.owner == player.UserId) then
+			return false -- everybody has a size of it for himself; and what is mine nobody can sit on
 		end
 		for other, here in at do
 			if other ~= player and here.on == key then

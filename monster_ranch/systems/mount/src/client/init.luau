@@ -11,6 +11,8 @@
 	  Mount:Place() -> CFrame              where my feet stand
 	  Mount:Body(user?) -> critter | nil   the monster under a rider; without user mine
 	  Mount:Seen(user) -> { at = feet, tall, speed, velocity } | nil      any rider as one sees him now
+	  Mount:Veil(name, fn | nil)           fn(user, at) -> true: this rider and his monster are not in the picture now (a fight that
+	                                       shows him itself). Mount:Hidden(user) -> boolean for whoever draws his hero
 	  Mount:Size() -> 0..3                 mine now
 	  Mount:Lead() -> body key | nil       what I ride (big asks for the ladder)
 	  Mount:Busy() -> why | nil            why the server, or a system here, has me
@@ -128,6 +130,14 @@ function Mount:Lead(): string?
 end
 function Mount:Busy(): string?
 	return busy or ctx.Store:Get("session.Mount.busy") or nil
+end
+local veils: { [string]: (number, Vector3) -> boolean } = {}
+function Mount:Veil(name: string, fn: ((number, Vector3) -> boolean)?): ()
+	veils[name] = fn :: any
+end
+local hidden: { [number]: boolean } = {}
+function Mount:Hidden(user: number): boolean
+	return hidden[user] or false
 end
 function Mount:Eye(): any
 	return eye
@@ -258,6 +268,7 @@ end
 -- ─── What stands around ──────────────────────────────────────────────────────────────
 
 local growing: { [string]: any } = {} -- things on the way to another size: { row, from, to, t }
+local lift: any = nil -- { row, t, vy }: it grows under her and takes her up, faster than any throw
 
 local function factor(row: any): number
 	local key, natural = row.key, row.natural
@@ -309,32 +320,121 @@ local function idOf(landId: string, index: number, row: any): string
 	return row.key or (landId .. index)
 end
 
+local ids: { [any]: string } = {} -- [row] = its name in the solids, of the lands that are built
+
+-- Does it stand there just now? A part goes with the thing it belongs to.
+local function stands(row: any): boolean
+	local head = row.on or row
+	if head.key and ctx.Store:Get("global.Land.gone." .. head.key) then
+		return false
+	end
+	return not (head.site and (ctx.Store:Get("global.Home.sites") or {})[head.site])
+end
+
+-- A land comes near with four hundred walls: those around her at once, the others a few in each frame, the nearest last in the list.
+local AROUND, QUICK, MOST = 130, 500, 40 -- studs; rows a second; in one frame at most
+local coming: { any } = {}
 local function built(landId: string)
+	local later = {}
 	for index, row in rows(landId) do
-		if not (row.key and ctx.Store:Get("global.Land.gone." .. row.key)) then
-			put(idOf(landId, index, row), row, factor(row))
+		ids[row] = idOf(landId, index, row)
+		local far = if me then (row.x - me.x) ^ 2 + (row.z - me.z) ^ 2 else 0
+		if far > AROUND * AROUND then
+			table.insert(later, { row = row, far = far })
+		elseif stands(row) then
+			put(ids[row], row, factor(row))
+		end
+	end
+	table.sort(later, function(a, b)
+		return a.far > b.far
+	end)
+	table.move(later, 1, #later, #coming + 1, coming)
+end
+
+local function rises(dt: number)
+	for _ = 1, if coming[1] then min(math.ceil(dt * QUICK), MOST, #coming) else 0 do
+		local row = (table.remove(coming) :: any).row
+		if ids[row] and stands(row) and not solids:Get(ids[row]) then
+			put(ids[row], row, factor(row))
 		end
 	end
 end
 local function dropped(landId: string)
 	for index, row in rows(landId) do
+		ids[row] = nil
 		solids:Drop(idOf(landId, index, row))
 	end
+end
+
+-- It went or came back, with everything that stands on it: no wall stays where nothing is.
+local function again(row: any)
+	for _, one in { row, table.unpack(row.parts or {}) } do
+		local id = ids[one]
+		if id and stands(one) then
+			put(id, one, factor(one))
+		elseif id then
+			growing[id] = nil
+			solids:Drop(id)
+		end
+	end
+end
+
+local function goes()
+	local was: { [string]: any } = {}
+	ctx.Store:Watch("global.Land.gone", function(now)
+		local before = was
+		was = table.clone(now or {})
+		local Land = ctx:Get("Land")
+		for _, list in { before, was } do
+			for key in list do
+				if (before[key] == nil) ~= (was[key] == nil) then
+					local row = Land:Thing(key)
+					if row then
+						again(row)
+					end
+				end
+			end
+		end
+	end)
+	local lived: { [string]: boolean } = {}
+	ctx.Store:Watch("global.Home.sites", function(now)
+		local changed = false
+		for site, home in now or {} do
+			local lives = if home then true else false
+			changed = changed or lives ~= (lived[site] or false)
+			lived[site] = lives
+		end
+		if changed then
+			for row in ids do
+				if row.site and not row.on then
+					again(row)
+				end
+			end
+		end
+	end)
 end
 
 local function thingSized(key: string, size: number?, before: number?)
 	local Land = ctx:Get("Land")
 	local row = Land:Thing(key)
-	local thing = row and solids:Get(key)
-	if not thing then
+	if not row or not ids[row] then
 		return
 	end
 	local now, wasSize = size or row.natural, before or row.natural
 	local to = Rules.SIZES[now + 1].studs / Rules.SIZES[row.natural + 1].studs
-	growing[key] = { row = row, from = thing.scale / (row.scale or 1), to = to, t = 0 }
-	if me and me.on and me.on.id == key then
+	for _, part in { row, table.unpack(row.parts or {}) } do -- the cap grows with its mushroom
+		local id = ids[part]
+		local solid = id and solids:Get(id)
+		if solid then
+			growing[id] = { row = part, from = solid.scale / (part.scale or 1), to = to, t = 0 }
+		end
+	end
+	local on = me and me.on and me.on.tag
+	if on and (on.on or on) == row then
 		-- It leaves from under her, or lifts her: both are a throw.
-		Motion.fling(me, Config.FLING * (if now < wasSize then wasSize - now else (now - wasSize) * 0.8))
+		local vy = Config.FLING * (if now < wasSize then wasSize - now else (now - wasSize) * 0.8)
+		Motion.fling(me, vy)
+		lift = if now > wasSize then { row = row, t = Config.CHANGE + 0.1, vy = me.vy } else nil
 		feel:Flung(me)
 	end
 end
@@ -632,6 +732,9 @@ local function placed(at: any)
 		end
 	end
 	world.inside = max(abs(at.x), abs(at.z)) > Config.EDGE or at.y < -60
+	if at.why == "hollow" and not world.inside then
+		elsewhere = nil -- out of the cave: its walls must not push her one frame longer (hills says so a moment later)
+	end
 	if at.why ~= "step" then
 		world.put, world.landed = at, false
 	end
@@ -649,7 +752,8 @@ local function tell(dt: number)
 		return
 	end
 	sent.t, sent.at, sent.x, sent.z, sent.r = 0, 0, me.x, me.z, me.yaw
-	local on = me.on and me.on.tag and me.on.tag.key or nil
+	local tag = me.on and me.on.tag
+	local on = tag and (tag.on or tag).key or nil
 	local place = { x = me.x, y = math.clamp(me.y, -500, 4000), z = me.z, r = me.yaw, on = on }
 	task.spawn(function()
 		ctx.Net:Request("Walk", place)
@@ -829,6 +933,17 @@ local function step(dt: number)
 			growing[key] = nil
 		end
 	end
+	if lift then
+		lift.t -= dt
+		local top, on = solids:Floor(me.x, me.z, 1e5, me.tall)
+		local tag = on and on.tag
+		if tag and (tag.on or tag) == lift.row and top > me.y then
+			me.y, me.vy, me.air = top, max(me.vy, lift.vy), true
+		end
+		if lift.t <= 0 then
+			lift = nil
+		end
+	end
 
 	local row, body = mine(), bodies[ctx.Player.UserId]
 	local front = row and row.behind and bodies[row.behind]
@@ -946,6 +1061,25 @@ end
 
 -- ─── The others ──────────────────────────────────────────────────────────────────────
 
+local AWAY = CFrame.new(0, -9000, 0)
+local ALONE = 14 -- studs around her in which nobody else is seen while she is filmed: the real bodies of all newcomers stand in one place
+
+-- Not in this picture, though he is there: whoever tends the picture says so.
+local function veiled(user: number, at: Vector3): boolean
+	if busy == "film" and me then
+		local here = if alone then alone.Position else V3(me.x, me.y, me.z)
+		if (here - at).Magnitude < ALONE then
+			return true
+		end
+	end
+	for _, fn in veils do
+		if fn(user, at) then
+			return true
+		end
+	end
+	return false
+end
+
 local function others_(dt: number)
 	for _, player in Players:GetPlayers() do
 		local user = player.UserId
@@ -1021,7 +1155,14 @@ local function others_(dt: number)
 					vy = vy,
 					air = air,
 				})
-				paint(user, move.x, move.z, body.size, air)
+				hidden[user] = veiled(user, V3(move.x, move.y, move.z)) or nil
+				if hidden[user] then
+					if body.critter then
+						body.critter:Place(AWAY) -- and his hero with it, who sits on her
+					end
+				else
+					paint(user, move.x, move.z, body.size, air)
+				end
 			end
 		end
 	end
@@ -1032,7 +1173,7 @@ local function dress(user: number, row: any)
 	if not row then
 		if body then
 			body:Destroy()
-			bodies[user], others[user] = nil, nil
+			bodies[user], others[user], hidden[user] = nil, nil, nil
 		end
 		return
 	end
@@ -1139,6 +1280,7 @@ function Mount.Init(context)
 	register()
 	ctx.Cue:Subscribe("Land.Built", built)
 	ctx.Cue:Subscribe("Land.Dropped", dropped)
+	goes()
 	ctx.Cue:Subscribe("Big.Sized", function(key: string, size: number?, before: number?)
 		if string.sub(key, 1, 2) == "t_" then
 			thingSized(key, size, before)
@@ -1208,6 +1350,7 @@ function Mount.Start()
 			feel:See(see)
 		end)
 		ctx:OnStep(function(dt)
+			rises(dt)
 			step(min(dt, 0.1))
 			others_(min(dt, 0.1))
 		end, { name = "Ride" })
@@ -1259,7 +1402,7 @@ function Mount.Start()
 	local function by(change: number)
 		if os.clock() - last > 0.16 then
 			last = os.clock()
-			ctx:Get("Big"):Tap(math.clamp(Mount:Size() + change, 0, 3))
+			ctx:Get("Big"):Step(change)
 		end
 	end
 	ctx.Bin:Add(UserInputService.InputBegan:Connect(function(what, taken)

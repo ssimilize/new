@@ -86,6 +86,43 @@ return function(t)
 			end
 		end)
 
+		it("the thumb that walks takes nothing, wherever it comes down", function()
+			local w = game(1, 3)
+			local eye, screen = w.Mount:Eye(), w.c.world.viewport
+			w.c.world:Run(function()
+				expect(eye.Walks(V2.new(screen.X * 0.2, screen.Y * 0.7))).toBe(true) -- there is Roblox's stick
+				expect(eye.Walks(V2.new(screen.X * 0.6, screen.Y * 0.7))).toBe(false)
+				expect(eye.Walks(V2.new(screen.X * 0.2, screen.Y * 0.2))).toBe(false)
+			end)
+			function eye.Walks()
+				return true
+			end
+			local from = w.point()
+			local finger = w.c:Finger(from)
+			w.c:Advance(0.5)
+			finger:Move(from - V2.new(0, 60))
+			finger:Up()
+			expect(w.size()).toBe(1)
+		end)
+
+		it("over scenery up and down is looking up and down; a longer rest takes it", function()
+			local w = game(1, 3)
+			local Land = w.c.kernel:Get("Land")
+			function Land:Rim()
+				return false
+			end
+			local finger = w.c:Finger(w.point())
+			finger:Move(w.point() + V2.new(0, 60))
+			finger:Up()
+			expect(w.size()).toBe(1)
+			local from = w.point()
+			finger = w.c:Finger(from)
+			w.c:Advance(0.5)
+			finger:Move(from + V2.new(0, 60))
+			finger:Up()
+			expect(w.size()).toBe(0)
+		end)
+
 		it("too few lights: it says no in the same moment, and the server is not even asked", function()
 			local w = game(1, 1)
 			table.clear(w.c.requests)

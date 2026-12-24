@@ -6,6 +6,7 @@
 	  Big:Size(key, natural?) -> size        Big:Free() -> lights      Big:Pool() -> lights
 	  Big:Wish(key, size, natural?) -> boolean      shown at once; taken back when the server says no. false = no, at once
 	  Big:Tap(size)                                 a silhouette of the ladder, a key, the wheel
+	  Big:Step(by)                                  one up or down from what the ladder shows (pad, wheel)
 	  Big:Lend(user, n) -> boolean                  lights of mine into a friend's hand
 	  Big:Refuse(name, fn(key, size) -> boolean)    true = not here, not now: only this side knows (mount: no room to grow)
 	  Big:OnTap(name, fn(size) -> boolean)          who answers a tap on the ladder first, true = done (ring, while it fights)
@@ -287,6 +288,17 @@ function Big:Tap(size: number)
 end
 ladder.capNow = 3
 
+-- One up or down (pad, wheel): from what the ladder shows, and twice is two, also while the answer to the first is on its way.
+local step = { from = -1, to = 0, at = 0 }
+function Big:Step(by: number)
+	local lent = ladder.lent()
+	local now = if lent and lent.Size then lent.Size() else ladder.size()
+	local waits = step.from == now and step.lent == lent and (lent or os.clock() - step.at < 0.8)
+	step.to = math.clamp((if waits then step.to else now) + by, 0, 3)
+	step.from, step.lent, step.at = now, lent, os.clock()
+	Big:Tap(step.to)
+end
+
 function Big:LendLadder(show: any): () -> ()
 	ladder.lent(show)
 	return function()
@@ -387,19 +399,30 @@ function Big.Init(context)
 	end)
 	rim = Rim.new(ctx)
 	ctx.Cue:Subscribe("Big.Sized", fly)
-	local function all(sizes: any)
-		for key in table.clone(sizes or {}) do
-			tell(key)
+	-- Only what differs: with twenty homes there are a thousand sizes, and one bush has changed.
+	local function differ(was: any, now: any)
+		for key, size in now do
+			if was[key] ~= size then
+				tell(key)
+			end
 		end
-		for key in table.clone(shown) do
-			tell(key)
+		for key in was do
+			if now[key] == nil then
+				tell(key)
+			end
 		end
 	end
 	ctx.Store:Watch("global.Big.sizes", function(sizes)
+		local was = known
 		known = table.clone(sizes or {})
-		all(known)
+		differ(was, known)
 	end)
-	ctx.Store:Watch("session.Big.mine", all)
+	local own: { [string]: number } = {}
+	ctx.Store:Watch("session.Big.mine", function(sizes)
+		local was = own
+		own = table.clone(sizes or {})
+		differ(was, own)
+	end)
 	ctx.Store:Watch("session.Big.loans", function(loans)
 		local now = os.clock()
 		for _, loan in loans or {} do

@@ -31,6 +31,12 @@ local function wrap(a: number): number
 	return (a + pi) % (2 * pi) - pi
 end
 
+-- Is it the thumb that walks? Roblox's stick does not say so: it lets the touch pass. Left, in the lower two thirds.
+function Eye.Walks(at: any): boolean
+	local size = workspace.CurrentCamera.ViewportSize
+	return at.X < size.X * 0.42 and at.Y > size.Y * 0.33
+end
+
 function Eye.new(ctx: any, height: any, look: any, see: any): any
 	local self = setmetatable({
 		ctx = ctx,
@@ -61,8 +67,7 @@ function Eye.new(ctx: any, height: any, look: any, see: any): any
 	end
 	bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
 		if input.UserInputType == Enum.UserInputType.Touch and not taken then
-			local camera = workspace.CurrentCamera
-			if input.Position.X > camera.ViewportSize.X * 0.42 then
+			if not Eye.Walks(input.Position) then
 				self.fingers[input] = input.Position
 			end
 		elseif input.UserInputType == Enum.UserInputType.MouseButton2 and not taken then

@@ -20,14 +20,15 @@
 	  Big:Sizes(player, { [key] = size }) -> { [key] = size }        many at once: first all that shrink, then the largest first;
 	                                            what does not fit any more stays smaller. Answer: what each became
 	  Big:Play(player, lights | nil, why?)      a round with equal lights: exactly this many in her hand, every monster may be
-	                                            anything; her own wait outside. nil = over, everything as before
+	                                            anything; her own wait outside. nil = over, everything as before; nil, "stay" = over,
+	                                            and every body stays as large as it is now, as far as her own lights carry it
 	  Big:Forget(key)                           it left the world: what hands have put into it flies home at once, what was borrowed from it runs out by itself
 	  Big:RegisterKind(letter, { Look = fn(key, player?) -> nil | { natural, cap, owner = userId | false, purse, may, x?, z?, mine?, hand? } })
 	                                            mine = true: a story thing, everybody has a size of it for himself
 	                                            hand = 0..3: by a wish the hand of this player may fill it up to this size, when its
 	                                            purse cannot (a thing at a home); with may = false all of it comes from the hand
 	  Big:RegisterPurse(name, fn(player) -> lights)             "home"; "hand" is the pool
-	  Big:RegisterBlock(name, fn(player, key, wish) -> boolean) true = not now. wish: the player asked, not a system
+	  Big:RegisterBlock(name, fn(player, key, wish) -> boolean) true = not now. key "u<user id>": into this friend's hand; wish: the player asked, not a system
 	  Big:RegisterLimit(name, fn(player) -> lights | nil)       not more than this just now
 
 	A body with an owner is paid from his purse as long as it is bigger than by nature. Everything else is a loan: it ends after
@@ -139,6 +140,18 @@ local function borrowed(player: any): number
 	return sum
 end
 
+-- What friends have put into her hand and she has not used: it makes way when she needs the hand herself, or anybody could
+-- fill it to the brim and she could take nothing for 90 seconds.
+local function gifts(player: any): number
+	local sum = 0
+	for _, loan in loans do
+		if loan.n > 0 and loan.key and string.match(loan.key, "^u") and counts(loan, player.UserId) then
+			sum += loan.n
+		end
+	end
+	return math.min(sum, math.max(Big:Free(player), 0))
+end
+
 function Big:Free(player: any, purse: string?): number
 	local lights
 	if purse and purse ~= "hand" then
@@ -225,6 +238,36 @@ local function resize(player: any, key: string, look: any, size: number)
 		then { user = look.owner, purse = look.purse or "hand", size = size, natural = natural }
 		else nil
 	sized(player, key, was)
+end
+
+-- So many of them fly home now, the oldest first.
+local function yield(player: any, n: number)
+	n = math.min(n, gifts(player))
+	local me = "u" .. player.UserId
+	for index = 1, #loans do
+		local loan = loans[index]
+		local giver = loan.n > 0 and loan.key and tonumber(string.match(loan.key, "^u(%-?%d+)$"))
+		if n > 0 and giver and counts(loan, player.UserId) then
+			local back = math.min(n, loan.n)
+			n -= back
+			loan.n -= back
+			for _, other in loans do
+				if other.user == giver and other.key == me and other.play == loan.play and other.n < 0 then
+					other.n += back
+					break
+				end
+			end
+			local friend = ctx:PlayerByUserId(giver)
+			if friend then
+				show(friend)
+			end
+		end
+	end
+	for index = #loans, 1, -1 do
+		if loans[index].n == 0 then
+			table.remove(loans, index)
+		end
+	end
 end
 
 local settle: ((any) -> boolean) -> ()
@@ -427,7 +470,7 @@ function Big:May(player: any, key: string, size: number, wish: boolean?): (boole
 	local need = Rules.cost(size) - held(key, look, player)
 	if need > 0 and Big:Free(player) < need then
 		return false, "You need more Big for that."
-	elseif borrowed(player) - math.max(mine, 0) + math.max(mine - need, 0) > Rules.BORROW then
+	elseif borrowed(player) - math.max(mine, 0) + math.max(mine - need, 0) - gifts(player) > Rules.BORROW then
 		return false, "Your hands are full of light."
 	end
 	return true
@@ -466,6 +509,9 @@ function Big:SetSize(player: any, key: string, size: number, wish: boolean?): (b
 		local slot = slotOf(key, look, player)
 		local left = (moved[slot] or 0) + need
 		moved[slot] = if left ~= 0 then left else nil
+		if need < 0 then
+			yield(player, borrowed(player) - need - Rules.BORROW)
+		end
 		lend(player.UserId, key, -need, slot)
 		sized(player, key, was)
 		fit(player)
@@ -596,9 +642,10 @@ function Big:Lend(player: any, friend: any, n: number): (boolean, string?)
 		return false, "Not just now."
 	elseif player == friend or n < 1 or Big:Free(player) < n then
 		return false, "You need more Big for that."
-	elseif borrowed(friend) + n > Rules.BORROW then
+	elseif borrowed(friend) + n - gifts(friend) > Rules.BORROW then
 		return false, "Your friend's hands are full of light."
 	end
+	yield(friend, borrowed(friend) + n - Rules.BORROW)
 	lend(player.UserId, "u" .. friend.UserId, -n)
 	lend(friend.UserId, "u" .. player.UserId, n)
 	show(player)
@@ -626,12 +673,24 @@ function Big:Play(player: any, lights: number?, why: string?)
 			return loan.user == user and loan.play
 		end)
 		plays[user] = nil
+		if why == "stay" then
+			play.was = {}
+		end
 		for key, body in table.clone(owned) do
 			if body.user == user and body.purse == "hand" then
+				if why == "stay" then
+					play.was[key] = body.size
+				end
 				resize(player, key, { owner = user, natural = body.natural }, body.natural)
 			end
 		end
+		if why == "stay" then
+			fit(player)
+		end
 		for key, size in play.was do
+			while why == "stay" and size > 0 and not Big:May(player, key, size) do
+				size -= 1 -- as large as her own lights carry her
+			end
 			Big:SetSize(player, key, size) -- the lights it took may have flown home meanwhile: then it stays small
 		end
 		show(player)
@@ -689,7 +748,13 @@ function Big.Init(context)
 	ctx.Net:Handle("Lend", function(player, args)
 		local friend = ctx:PlayerByUserId(args.user)
 		local ok, why = false, "Not just now."
+		local far = false
 		if friend then
+			for _, no in blocks:List(player, "u" .. friend.UserId, true) do -- too far away, for instance (mount)
+				far = far or no
+			end
+		end
+		if friend and not far then
 			ok, why = Big:Lend(player, friend, args.n)
 		end
 		if not ok then
@@ -716,8 +781,6 @@ function Big.PlayerAdded(player)
 end
 
 function Big.PlayerRemoving(player)
-	ctx:Global().hands["u" .. player.UserId] = nil
-	ctx:DirtyGlobal("hands", "u" .. player.UserId)
 	settle(function(loan)
 		return loan.user == player.UserId and loan.play
 	end)
@@ -730,6 +793,8 @@ function Big.PlayerRemoving(player)
 			Big:Forget(key)
 		end
 	end
+	ctx:Global().hands["u" .. player.UserId] = nil -- last: what comes home on the way out writes it again
+	ctx:DirtyGlobal("hands", "u" .. player.UserId)
 end
 
 return Big

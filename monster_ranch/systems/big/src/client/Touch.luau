@@ -8,7 +8,8 @@
 
 	How a finger that slides is told from one that looks around: only a finger that came down ON a thing one can reach can slide it.
 	It slides when it goes up or down first, or has rested on the thing for a moment; sideways first is looking around, and the
-	picture turns as if nothing had been there. While it slides the picture stands still.
+	picture turns as if nothing had been there. While it slides the picture stands still. Scenery without a rim (thing.rim = false)
+	wants a longer rest and nothing else: up and down over it is looking up and down. The thumb that walks (left, below) takes nothing.
 	On a friend (thing.friend = user id) every step up is a light into his hand, and a tap is thing.tap(): up behind him.
 ]]
 
@@ -20,6 +21,8 @@ local Rules = require(ReplicatedStorage.Content.Big)
 local SLIDE = 46 -- points for one size; on a small phone a thumb goes three of them without lifting
 local FIRST = 16 -- points until it is clear what the finger wants
 local REST = 0.16 -- seconds on a thing, and it has it
+local PLAIN = 0.35 -- the same on scenery
+local STILL = 9 -- points a resting finger may tremble
 local REACH = 60 -- as the server has it (mount, Config.REACH)
 local LOOK = 0.12 -- seconds between two looks for the nearest thing
 
@@ -103,7 +106,9 @@ function Touch:_down(input: any)
 	-- input.Position has the bar on top left out, the ray of the camera wants it: ViewportPointToRay is the one with it
 	local inset = game:GetService("GuiService"):GetGuiInset()
 	local at = Vector2.new(input.Position.X + inset.X, input.Position.Y + inset.Y)
-	local thing = self:At(at)
+	local eye = self:_eye()
+	local walks = not mouse(input) and eye and eye.Walks and eye.Walks(input.Position)
+	local thing = not walks and self:At(at)
 	if not thing then
 		return
 	end
@@ -119,7 +124,6 @@ function Touch:_down(input: any)
 		size = size,
 		has = false,
 	}
-	local eye = self:_eye()
 	if eye and not mouse(input) then
 		eye:Claim(input)
 	end
@@ -160,7 +164,7 @@ function Touch:_move(hold: any, input: any)
 	if not hold.has then
 		if dx * dx + dy * dy < FIRST * FIRST then
 			return
-		elseif math.abs(dy) > math.abs(dx) * 1.25 then
+		elseif math.abs(dy) > math.abs(dx) * 1.25 and hold.thing.rim ~= false then
 			self:_grab(hold, x, hold.y) -- what it went so far counts, also a flick that is one event long
 		else
 			self:_let(hold)
@@ -241,8 +245,18 @@ function Touch:Step(dt: number)
 	for _, hold in self.holds do
 		hold.t += dt
 		held = hold
-		if not hold.has and hold.t > REST then
-			self:_grab(hold, hold.nowX or hold.x, hold.nowY or hold.y)
+		if not self:_reaches(hold.thing) then
+			self:_tell(hold) -- a fight begins, or she is too far away by now
+			self:_let(hold)
+			held = nil
+		elseif not hold.has and hold.t > (if hold.thing.rim == false then PLAIN else REST) then
+			local x, y = hold.nowX or hold.x, hold.nowY or hold.y
+			if hold.thing.rim == false and (x - hold.x) ^ 2 + (y - hold.y) ^ 2 > STILL * STILL then
+				self:_let(hold) -- it looks around, slowly
+				held = nil
+			else
+				self:_grab(hold, x, y)
+			end
 		end
 	end
 	if held then

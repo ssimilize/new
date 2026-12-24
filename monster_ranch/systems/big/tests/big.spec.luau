@@ -91,6 +91,57 @@ return function(t)
 			end
 		)
 
+		it("lights a friend has given make way for what I take myself, and are home at once", function()
+			local h, Big = world()
+			local p, friend = h:Join(), h:Join()
+			for _, reason in { "friend", "toon", "jelly", "clay", "plush", "foil" } do
+				Big:Grant(friend, reason)
+			end
+			local had = Big:Free(friend)
+			expect(had >= 8).toBe(true)
+			h:Call(friend, "Big.Lend", { user = p.UserId, n = 8 })
+			expect(Big:Free(p)).toBe(9)
+			expect(Big:Free(friend)).toBe(had - 8)
+			h:Call(p, "Big.Size", { key = "t_3", size = 0 }) -- three out of a tree: three of the friend's fly home
+			expect(Big:Free(p)).toBe(9)
+			expect(Big:Free(friend)).toBe(had - 5)
+			-- what is in use stays: a hill of nine lights, and the hands are full
+			h:Advance(1)
+			h:Call(p, "Big.Size", { key = "m_" .. p.UserId .. "_1", size = 3 })
+			local free = Big:Free(p)
+			h:Advance(1)
+			expect(h:Reject(p, "Big.Size", { key = "t_4", size = 0 })).toBe("Your hands are full of light.")
+			expect(Big:Free(p)).toBe(free)
+			h:Advance(91)
+			expect(Big:Free(friend)).toBe(had)
+			h:Call(p, "Big.Size", { key = "m_" .. p.UserId .. "_1", size = 0 })
+			-- who leaves takes her row along, also when she has lent something
+			h:Call(friend, "Big.Lend", { user = p.UserId, n = 2 })
+			h:Leave(friend)
+			h:Advance(1)
+			expect(h:Client(p).global.Big.hands["u" .. friend.UserId]).toBe(nil)
+			expect(Big:Free(p)).toBe(Big:Pool(p))
+		end)
+
+		it("after a feast she stays what she has chosen, as far as her own lights carry it", function()
+			local h, Big = world()
+			local p = h:Join()
+			Big:Grant(p, "friend") -- three lights: one house
+			local first, second = "m_" .. p.UserId .. "_1", "m_" .. p.UserId .. "_2"
+			h:Call(p, "Big.Size", { key = first, size = 2 })
+			Big:Play(p, 12, "gong")
+			h:Advance(1)
+			h:Call(p, "Big.Size", { key = first, size = 0 }) -- a kitten, for a small door
+			Big:Play(p, nil, "stay")
+			expect(Big:Size(first)).toBe(0)
+			Big:Play(p, 12, "gong")
+			h:Advance(1)
+			h:Call(p, "Big.Size", { key = second, size = 3 })
+			Big:Play(p, nil, "stay")
+			expect(Big:Size(second)).toBe(2)
+			expect(Big:Free(p)).toBe(0)
+		end)
+
 		it("grows the pool once for each reason, and saves it", function()
 			local h, Big = world()
 			local p = h:Join()

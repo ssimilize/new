@@ -28,7 +28,8 @@ local SIDE = 128 -- pixels of each of the two pictures
 local WIDE = Light.HALO_WIDE -- the whole picture, in diameters of the light
 local INNER = 1 / (Light.ORB * WIDE)
 local AWAY = CFrame.new(0, -4000, 0)
-local NEAR = 0.012 -- a light this large (diameter / way to it) breathes in every frame, a smaller one now and then
+local CLOSE = 0.05 -- a light this large (diameter / way to it) breathes in every frame: each write lays its gui out again
+local NEAR = 0.012 -- this large in every fourth, a smaller one now and then
 local SPARK = { 0.8, 2.4, 1e9 } -- up to this size; one emitter each
 local OFTEN = 0.55 -- seconds between two sparks of one light
 
@@ -357,7 +358,7 @@ function Glow:Step(dt: number)
 		end
 		if one.share > 0 then
 			local large = one.size / max((one.at - from).Magnitude, 1)
-			if large > NEAR or (index + self.beat) % 5 == 0 then
+			if large > CLOSE or (index + self.beat) % (if large > NEAR then 4 else 9) == 0 then
 				local breath = sin((self.clock / Light.BREATH + one.seed) * TAU)
 				local halo = 0.9 + 0.1 * breath
 				one.halo.Size = UDim2.fromScale(halo, halo)

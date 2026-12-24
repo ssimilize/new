@@ -333,6 +333,97 @@ return function(t)
 	end)
 
 	it(
+		"the client: a cap grows with its mushroom and throws who stands on it; what is gone leaves no wall",
+		function()
+			local h, Mount = game(12)
+			local p, friend = h:Join(), h:Join()
+			local c = t.ClientHarness.new(h, p)
+			local function pass(seconds: number)
+				c:Advance(0.1) -- what the server says arrives at the end of a call
+				c:Advance(seconds, 1 / 30)
+			end
+			pass(1)
+			local mine, Big, Rules = c.kernel:Get("Mount"), h:System("Big"), t.Content("Big")
+			local row
+			for _, one in t.Shared("Land", "Things").of("toon") do
+				if
+					one.recipe == "toon/decor_bouncer"
+					and one.parts
+					and one.key
+					and (one.x + 326) ^ 2 + (one.z + 263) ^ 2 < 400
+				then
+					row = one
+				end
+			end
+			local function cap(): any
+				local found
+				mine:Solids():Near(row.x, row.z, 6, function(thing)
+					if thing.tag and thing.tag.on and thing.tag.on.key == row.key then
+						found = thing
+					end
+				end)
+				return found
+			end
+			local tall = cap().tall
+			c.world:Run(function()
+				Big:SetSize(p, row.key, 0)
+			end)
+			pass(1)
+			local small = cap()
+			local share = small.tall / tall * Rules.SIZES[row.natural + 1].studs / 2
+			if math.abs(share - 1) > 0.05 then
+				error(
+					string.format(
+						"a kitten's cap is %.2f of what it should be: %.2f high, before %.2f",
+						share,
+						small.tall,
+						tall
+					)
+				)
+			end
+			c.world:Run(function()
+				Big:SetSize(p, row.key, row.natural) -- a small one she only walks over
+			end)
+			pass(1)
+			small = cap()
+			Mount:Put(p, row.x, small.y + small.tall + 3, row.z, "lab", 0)
+			pass(1.5)
+			local before = mine:Place().Position.Y
+			expect(math.abs(before - small.y - small.tall) < 0.6).toBe(true)
+			-- the server knows what she stands on: nobody else may pull it away
+			Mount:Put(friend, row.x + 8, 5, row.z, "lab", 0)
+			h:Advance(1)
+			expect(h:Reject(friend, "Big.Size", { key = row.key, size = 0 })).toBe("Not just now.")
+			c.world:Run(function()
+				Big:SetSize(p, row.key, 2)
+			end)
+			pass(0.5)
+			local up = mine:Place().Position.Y - before
+			if up < 11 then
+				error(
+					string.format(
+						"%.1f studs up, the cap is %.1f high now (%.1f)",
+						up,
+						cap().tall,
+						small.tall
+					)
+				)
+			end
+			expect(cap().tall > small.tall * 3).toBe(true)
+			-- pocketed: the stem and the cap
+			c.world:Run(function()
+				Big:SetSize(p, row.key, 0)
+			end)
+			pass(1)
+			expect((h:System("Land"):Pocket(row.key))).toBe("toon/decor_bouncer")
+			pass(0.5)
+			expect(cap()).toBe(nil)
+			expect(mine:Solids():Get(row.key)).toBe(nil)
+			expect(c:Problems()).toEqual({})
+		end
+	)
+
+	it(
 		"the client: right behind the hero on a hill that runs, out again when she stands, and through what is in the way",
 		function()
 			local h = game(12)
