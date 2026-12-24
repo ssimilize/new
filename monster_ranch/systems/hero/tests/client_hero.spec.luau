@@ -54,25 +54,29 @@ return function(t)
 			end)
 			run(c, hero, 1.5)
 			expect(#hero.Model:GetDescendants() > before + 10).toBe(true)
-			local living = 0
-			for _, item in hero.Model:GetDescendants() do
-				if item.ClassName == "ParticleEmitter" then
-					living += item.Rate * item.Lifetime.Max
+			local function living(): number
+				local sum = 0
+				for _, item in hero.Model:GetDescendants() do
+					if item.ClassName == "ParticleEmitter" then
+						sum += item.Rate * item.Lifetime.Max
+					end
 				end
+				return sum
 			end
-			expect(living <= 150).toBe(true)
+			local awake = living()
+			expect(awake <= 150).toBe(true)
 			-- She lies down: her fire burns low, and it is back when she gets up. What others said of its strength stays.
 			c.world:Run(function()
 				hero:Pose("nap")
 			end)
 			run(c, hero, 2.5)
-			expect(hero._burn < 0.3).toBe(true)
+			expect(living() < awake * 0.1).toBe(true)
 			expect(aura.kit.strength).toBe(1)
 			c.world:Run(function()
 				hero:Pose("stand")
 			end)
 			run(c, hero, 2.5)
-			expect(hero._burn > 0.9).toBe(true)
+			expect(living() > awake * 0.9).toBe(true)
 			aura:Stop()
 			run(c, hero, 2.5)
 			expect(#hero.Model:GetDescendants()).toBe(before)

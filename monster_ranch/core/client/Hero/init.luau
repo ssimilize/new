@@ -533,15 +533,15 @@ function Hero:Effect(piece: Any, later: boolean?): Any
 end
 
 -- Who lies on the ground has no fire standing over her: her aura burns low until she is up again. (In the flight she lies in
--- the air, and there the place itself lies.)
-local EMBERS = 0.16
+-- the air, and there the place itself lies.) Not lower: at 0.04 an aura takes itself for turned off and is gone.
+local EMBERS = 0.06
 function Hero:_lies(): boolean
 	local waist = self.CFrames[Figure.INDEX.waist]
 	return waist ~= nil and self._place.UpVector.Y > 0.7 and waist.UpVector.Y < 0.45
 end
 
 function Hero:_live(dt: number)
-	self._burn += ((if self:_lies() then EMBERS else 1) - self._burn) * (1 - math.exp(-dt * 3.5))
+	self._burn += ((if self:_lies() then EMBERS else 1) - self._burn) * (1 - math.exp(-dt * 5))
 	for one in self._effects do
 		local kit = one.kit
 		if one.state and one.piece.step and (one.on or one.ends > 0) then

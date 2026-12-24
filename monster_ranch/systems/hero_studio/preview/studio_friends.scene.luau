@@ -46,7 +46,7 @@ return function(s)
 	s:Step(3.5)
 	click("Photo_Pose")
 	for _, pose in { "wave", "proud", "dance", "sleep" } do
-		click("Pose_" .. pose, 1.3)
+		click("Pose_" .. pose, if pose == "sleep" then 2.6 else 1.3) -- her fire takes a moment to burn down
 		s:Shot(pose)
 	end
 end
