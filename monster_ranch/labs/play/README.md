@@ -29,5 +29,12 @@ return {
 }
 ```
 
+| Scene | Shows |
+|---|---|
+| `idle` | what joining and standing there costs |
+| `roam` | a normal minute: walking about, changing size |
+| `sizes` | one monster through all sizes; `PlayStep` changes when a picture is worth taking |
+| `wire` | how large an unreliable packet may be and how many get lost |
+
 The clients share this PC: their frames say which system is dear and whether something jumps, not how fast a phone is. Windows that are not in front
 draw less often. A film: start the recording of the window (`video_capture`) after `PlayScene` is set.

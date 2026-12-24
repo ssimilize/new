@@ -51,6 +51,16 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 | Draw calls | 40 parts of one mesh: 4, with one cloned surface 4, with 40 tints 4, with two surfaces 5. |
 | Baked maps in a surface | Work in Studio, not in live games (beta "Mixed Content", 5 Nov 2026, no date from the staff up to 23 Dec). |
 
+### The open world: sizes, streams, bodies (24 Dec; [H] = proven headless by the spec named, [M] = measured in Studio)
+| Fact | Numbers |
+|---|---|
+| A packet over an unreliable remote | The engine drops what is over 1,000 bytes. `ctx.Net:Stream` cuts at 896 bytes between rows, each packet carries its time: 112 rows of 8 bytes in one [H `Stream`]. |
+| A hero of any size | One set of meshes at every height from 0.05 to 8 times; clothes, bones, effects and shadow go along [H `HeroSize`]. `hero:Size(k)`, `walker:Size(k)`. |
+| A pet of any size | One mesh from 2 to 150 studs, whatever her form [H `CrittersWild`]. |
+| What a pet weighs | Full form about 7 MB (up to 2 of mesh, 5.6 of picture), light about 2 MB, computed. 30 pets of ten lines (8 full, 22 light): 107 MB in all [M `labs/openland`]. |
+| Bodies at once | 4 / 8 / 12 full and 14 / 22 / 26 light by quality, together at most 50 / 110 / 160 MB: `core/client/Critters/README.md`, "What is loaded when". |
+| Streaming | Min 64, target 1,024 studs, one value for all devices, no script can set it (`scripts/lib/layout`). No paused frame in flights of 23 s [M `labs/openland`]. |
+
 ### Painted skies
 | Fact | Numbers |
 |---|---|

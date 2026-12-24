@@ -78,7 +78,8 @@ return {
 }
 ```
 
-`ctx` is the only way out: `Net:Handle / Fire / FireAll`, `Bus:Publish / Subscribe`, `GetSystem / HasSystem`,
+`ctx` is the only way out: `Net:Handle / Fire / FireAll`, `Net:Stream(player, event, buffer, row?)` (where things are, many times
+a second: may get lost, what is late is thrown away; the client's `Net:On` gets `(buffer, at)`, `at` = server time), `Bus:Publish / Subscribe`, `GetSystem / HasSystem`,
 `Section(player)` (saved), `Session(player)`, `Global()`, `Dirty / DirtySession / DirtyGlobal(path…)`, `Players`,
 `IsReady`, `PlayerByUserId`, `Now`, `Day`, `Every`, `After`, `Fail(message)` (a refusal the player reads),
 `Notify`, `RequestSave`, `SaveNow`, `Rng`, `Services` (every Roblox service; faked in tests), `Analytics`, `Log`.
@@ -128,7 +129,12 @@ lune run scripts/test                     # everything, several processes at onc
 lune run scripts/test -- seesaw pets core # these systems; core = packages/ and core/
 lune run scripts/project                  # rewrite default.project.json from the folders
 python tools/check.py [ids]               # format, lint, project file, tests, build: what CI runs
+lune run scripts/crowd                    # 20 players without Studio: bytes to each and server time, by system
+python labs/play/play.py                  # 1 to 8 clients in Studio: join time, frames, memory, costs (labs/play/README.md)
 yard check --system <id>                  # the same through Shipyard, with budgets
 ```
+
+Which game runs: `content/Release.luau`, `Set`. After changing it run `lune run scripts/project`: the open world has a place of its own
+(streaming, no flat ground, characters come from `core/server/Arrival` once `Land:Ready()` says that the ground carries).
 
 Several builders share this PC: give `scripts/test` and `tools/check.py` `--jobs 3` unless you are alone.
