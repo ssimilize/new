@@ -1,6 +1,6 @@
 --[[
 	Bath: she is dipped into a stuff and comes out made of it, in one second, from the feet up. The liquid rises through her; below it
-	she is new, above it she is what she was (Bands). It falls down again and she shakes herself.
+	she is new, above it she is what she was (Bands). Over her head it bursts into fat drops, and she shakes herself.
 
 		Bath.new(critter, stuff, seconds?) -> bath      both bodies are asked for at once; she waits as she is until they are there
 		bath:Step(dt)       every frame (Critter._move)
@@ -20,7 +20,8 @@ local clamp, cos, max, pi, sin = math.clamp, math.cos, math.max, math.pi, math.s
 
 Bath.Count = 10 -- slices
 local RIM, DROPS = 13, 9 -- lumps around the edge of the liquid, drops that jump out of it
-local FALL = 0.35 -- seconds in which it runs off again
+local FALL = 0.5 -- seconds the drops fly when it has burst
+local SKIN = 0.1 -- seconds in which its skin is gone then
 local PATIENCE = 20 -- seconds it waits for its bodies; after that she is changed without a show
 
 local SLICED = { key = "slices" } -- what she wears meanwhile: no body that anybody could ask for
@@ -117,6 +118,8 @@ function Bath:_begin()
 			way = (i + rng:Next() * 0.5) / RIM * 2 * pi,
 			size = 0.8 + 0.5 * rng:Next(),
 			t = rng:Next() * 6,
+			up = 0.7 + 1.1 * rng:Next(),
+			out = 0.5 + 0.9 * rng:Next(),
 		}
 	end
 	for i = 1, DROPS do
@@ -186,24 +189,31 @@ function Bath:Put()
 	local b = critter.body
 	local k = b.k
 	local high = self.new.high
-	local fall = clamp((self.t - self.seconds) / FALL, 0, 1)
-	local up = self.up * (1 - fall * fall)
+	local burst = max(0, self.t - self.seconds)
+	local fall, skin = clamp(burst / FALL, 0, 1), clamp(1 - burst / SKIN, 0, 1)
+	local up = self.up
 	local at = clamp(up * Bath.Count, 0.5, Bath.Count - 0.5) + 0.5
 	local below = math.floor(at)
 	local a, c = wide[below], wide[math.min(below + 1, Bath.Count)]
 	local low, top = a[1]:Lerp(c[1], at - below), a[2]:Lerp(c[2], at - below)
 	local y = up * high
 	local mid = v3((low.X + top.X) / 2, y, (low.Z + top.Z) / 2)
-	local swell = (1 + 0.5 * fall) * clamp(self.t / 0.12, 0.05, 1)
+	local swell = clamp(self.t / 0.12, 0.05, 1)
 	local rx, rz = ((top.X - low.X) / 2 * 1.06 + 0.035) * swell, ((top.Z - low.Z) / 2 * 1.06 + 0.035) * swell
-	local thin = 1 - fall
-	self.pool.Size = v3(rx * 2, 0.12 * thin + 0.01, rz * 2) * k
+	self.pool.Size = v3(rx * 2 * skin + 0.001, 0.12 * skin + 0.001, rz * 2 * skin + 0.001) * k
 	critter:_put(self.pool, cf3(mid * k))
 	for _, one in self.rim do
-		local size = (0.085 + 0.02 * sin(self.t * 14 + one.t)) * one.size * (0.35 + 0.65 * thin)
+		local wave = sin(self.t * 14 + one.t)
+		local size = (0.085 + 0.02 * wave) * one.size * (1 - fall * fall)
 		local way = one.way + self.t * 0.8
-		local place = mid + v3(cos(way) * rx, 0.012 * sin(self.t * 11 + one.t), sin(way) * rz)
-		one.part.Size = v3(size, size * 0.85, size) * k
+		local out = one.out * burst
+		local place = mid
+			+ v3(
+				cos(way) * (rx + out),
+				0.012 * sin(self.t * 11 + one.t) + one.up * burst - 4.4 * burst * burst,
+				sin(way) * (rz + out)
+			)
+		one.part.Size = v3(size, size * (0.85 + 0.3 * fall), size) * k
 		critter:_put(one.part, cf3(place * k))
 	end
 	for _, one in self.drops do

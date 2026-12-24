@@ -9,13 +9,13 @@ return function(s)
 	s:Camera(CFrame.lookAt(Vector3.new(1, 4.4, 15), Vector3.new(0, 2.9, 0)), 34)
 	s:Step(3)
 	pet:Bathe("jelly", 1)
-	for _ = 1, 60 do
-		s:Step(0.5)
-		if pet.bath.whole and pet.bath.new and pet.bath.old then
+	for _ = 1, 600 do
+		s:Step(0.05)
+		if pet.bath.running then
 			break
 		end
 	end
-	for i, at in { 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.8 } do
+	for i, at in { 0.2, 0.2, 0.2, 0.2, 0.25, 0.1, 0.15, 0.9 } do
 		s:Step(at)
 		s:Shot("bath " .. i)
 	end
