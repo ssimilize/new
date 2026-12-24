@@ -252,6 +252,20 @@ class _Use(ctypes.Structure):  # JOBOBJECT_MEMORY_USAGE_INFORMATION
     _fields_ = [("now", ctypes.c_uint64), ("peak", ctypes.c_uint64)]
 
 
+class _Basic(ctypes.Structure):  # JOBOBJECT_BASIC_LIMIT_INFORMATION
+    _fields_ = [("a", ctypes.c_int64), ("b", ctypes.c_int64), ("flags", ctypes.c_uint32), ("low", ctypes.c_size_t), ("high", ctypes.c_size_t),
+                ("count", ctypes.c_uint32), ("cores", ctypes.c_size_t), ("priority", ctypes.c_uint32), ("schedule", ctypes.c_uint32)]
+
+
+def _first(k, job):
+    """The runs of the first goal (line.py sets SLOT_FAST) go before the crowd of shells: 24 Dec 2026 the evening bot got 0.19 of a core among
+    760 processes, one step up in priority 1.00. They stay off cores 0 and 2 like all others, so the owner's windows are not slower."""
+    if os.environ.get("SLOT_FAST") == "1":
+        limit = _Basic(flags=0x20, priority=0x8000)  # JOB_OBJECT_LIMIT_PRIORITY_CLASS, ABOVE_NORMAL: for every program the run starts, too
+        k.SetInformationJobObject.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_uint32]
+        k.SetInformationJobObject(job, 2, ctypes.byref(limit), ctypes.sizeof(limit))
+
+
 def watch(child, limit=None, place=None, say=True):
     """Waits for the end of a program that was just started and gives its exit code. Watches the memory of the PC meanwhile: 75 when the
     program had to go (see LAST). After `limit` seconds: subprocess.TimeoutExpired, and the program still runs."""
@@ -264,6 +278,7 @@ def watch(child, limit=None, place=None, say=True):
     k.CloseHandle.argtypes = [ctypes.c_void_p]
     job = k.CreateJobObjectW(None, None)
     k.AssignProcessToJobObject(job, int(child._handle))
+    _first(k, job)
     use, tight, began = _Use(), 0, time.time()
     needs = place.needs if place else 0.0
     child.peak = 0.0

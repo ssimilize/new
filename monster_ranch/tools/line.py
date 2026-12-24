@@ -23,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LINES = os.path.join(ROOT, "build", "line")
 GROUPS = [("test", "view", "heavy"), ("shot", "look")]
 # goal one goes first (design/wild/BUILD.md 6): so many seconds a lane counts as having come earlier; the lead changes this with the goals
+FAST = {"start", "lead", "engine", "ring", "body", "home"}  # one run of each at a time goes before the crowd (slot._first)
 AHEAD = {"start": 900, "ring": 900, "body": 900, "engine": 900, "wild": 700, "home": 700, "hud": 700, "hero": 400, "hills": 400, "land": 400, "tools": 300, "games": 300, "folk": 300,
          "pets-original": 900, "pets-last": 900, "lead": 900}  # few and large: small ones had passed them for half an hour
 RED = re.compile(r"fail|error|not ok|✗|expected|slot: ENDED|Traceback|:\d+:", re.I)
@@ -163,6 +164,7 @@ def work(lane):
     slot.polite()
     line.forget()
     os.environ["SLOT_AHEAD"] = str(AHEAD.get(lane, 0))
+    os.environ["SLOT_FAST"] = "1" if lane in FAST else "0"
 
     def hand(kinds):
         idle = 0
