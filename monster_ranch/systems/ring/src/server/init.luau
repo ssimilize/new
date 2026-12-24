@@ -287,7 +287,15 @@ function hooks.beat(bout, result, answers)
 		table.insert(players, fight.people[uid].player)
 	end
 	if result.shaken > 0 and fight.held and #players > 0 then
+		local had = {}
+		for index, player in players do
+			had[index] = Big:Free(player)
+		end
 		lights = Big:Shake(players, fight.foe.key)
+		for index, uid in names do -- each of them, for whoever holds it afterwards
+			local person = fight.people[uid]
+			person.got = (person.got or 0) + Big:Free(players[index]) - had[index]
+		end
 	end
 	-- First times. Whoever hits while a friend is hit has saved the friend.
 	local hurt = false
@@ -334,7 +342,7 @@ local function pay(player: any, foe: any)
 	Bag:Add(player, "stuff", foe.stuff, Config.STUFF, "ring")
 end
 
-local function say(fight: any, player: any, won: boolean, first: boolean)
+local function say(fight: any, player: any, won: boolean, first: boolean, lights: number?)
 	local foe = fight.foe
 	ctx.Bus:Publish("Over", player, {
 		fight = fight.bout.id,
@@ -342,6 +350,7 @@ local function say(fight: any, player: any, won: boolean, first: boolean)
 		won = won,
 		first = first, -- the first time today that she wins over this one: only then it pays and trusts
 		beats = fight.bout.beat,
+		lights = lights or 0,
 		foe = {
 			key = foe.key,
 			line = foe.line,
@@ -395,7 +404,7 @@ function hooks.over(bout, won: boolean?)
 				pay(person.player, foe)
 			end
 		end
-		say(fight, person.player, mine == true, first)
+		say(fight, person.player, mine == true, first, person.got)
 	end
 end
 

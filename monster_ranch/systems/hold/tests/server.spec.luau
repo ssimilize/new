@@ -1,0 +1,264 @@
+-- After the fight: hearts, lights that go back, who comes along, four who hold the same one, and what a cheat gets.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Config = t.Shared("Hold", "Config")
+
+	-- Friends, Big and Bag are real; the wild ones and the ride are small tables.
+	local function world()
+		local w = { busy = {}, wild = {}, held = {}, gone = {}, log = {} }
+		w.h = t.TestKernel.new({
+			systems = { "big", "bag", "friends", "hold" },
+			stubs = {
+				Mount = {
+					Take = function(_, player, why)
+						if w.busy[player] then
+							return false
+						end
+						w.busy[player] = why
+						return true
+					end,
+					Give = function(_, player, why)
+						assert(w.busy[player] == why, "given back what was not taken")
+						w.busy[player] = nil
+					end,
+				},
+				Wild = {
+					Hold = function(_, key, why)
+						if w.held[key] or not w.wild[key] then
+							return false
+						end
+						w.held[key] = why
+						return true
+					end,
+					Free = function(_, key)
+						w.held[key] = nil
+					end,
+					Remove = function(_, key, why)
+						w.gone[key], w.wild[key], w.held[key] = why, nil, nil
+					end,
+				},
+			},
+		})
+		w.Hold, w.Big, w.Friends, w.Bag =
+			w.h:System("Hold"), w.h:System("Big"), w.h:System("Friends"), w.h:System("Bag")
+		w.Big:RegisterKind("w", {
+			Look = function(key)
+				local row = w.wild[key]
+				return row and { natural = row.size, cap = 3, owner = false, may = false }
+			end,
+		})
+		for _, topic in { "Held", "Given" } do
+			w.h.kernel.Bus:Subscribe("Hold." .. topic, function(player, detail)
+				table.insert(w.log, { topic = topic, player = player, detail = detail })
+			end)
+		end
+		return w
+	end
+
+	-- She has won over it: it has shrunk to a kitten, its lights fly around her.
+	local function win(w, players, key, row, first)
+		w.wild[key] = { size = row.size }
+		local got = {}
+		for index, p in players do
+			got[index] = -w.Big:Free(p)
+		end
+		for _ = 1, row.size do
+			w.Big:Shake(players, key)
+		end
+		for index, p in players do
+			w.h.kernel.Bus:Publish("Ring.Over", p, {
+				fight = "f1",
+				kind = "wild",
+				won = true,
+				first = first ~= false,
+				lights = got[index] + w.Big:Free(p),
+				foe = { key = key, line = row.line, stuff = "ink", coat = false, size = row.size },
+			})
+		end
+	end
+
+	local function now(w, p)
+		return w.h:Client(p).session.Hold.now
+	end
+
+	local function friends(w, p, line)
+		local n = 0
+		for _, id in w.Friends:List(p) do
+			n += if w.Friends:Get(p, id).line == line then 1 else 0
+		end
+		return n
+	end
+
+	describe("Hold.Server", function()
+		it("held and given its Big back: a common one comes along, as large as she met it", function()
+			local w = world()
+			local p = w.h:Join()
+			local free = w.Big:Free(p)
+			win(w, { p }, "w_1", { line = "budling", size = 2 })
+			expect(now(w, p).game).toBe("rub")
+			expect(now(w, p).lights).toBe(3)
+			expect(w.busy[p]).toBe("hold")
+			expect(w.held.w_1).toBe("hold")
+			w.h:Advance(6)
+			local said = w.h:Call(p, "Hold.Done", { share = 80 })
+			expect(said.hearts).toBe(1)
+			expect(said.over).toBe(false)
+			w.h:Advance(2)
+			said = w.h:Call(p, "Hold.Give", { back = true })
+			expect(said.hearts).toBe(2)
+			local id = said.joined
+			expect(w.Friends:Get(p, id).line).toBe("budling")
+			expect(w.Friends:Holds(p, id)).toBe(2)
+			expect(w.Friends:Get(p, id).way).toBe("giveBack")
+			expect(w.Big:Free(p)).toBe(free)
+			expect(w.gone.w_1).toBe("friend")
+			expect(now(w, p)).toBe(false)
+			expect(w.busy[p]).toBeNil()
+			expect(w.log[1].detail.right).toBe(true)
+			expect(w.log[2].topic).toBe("Given")
+			expect(w.log[2].detail.lights).toBe(3)
+		end)
+
+		it("keeping its Big: the lights stay hers for their time, it goes home, one heart stays", function()
+			local w = world()
+			local p = w.h:Join()
+			local free = w.Big:Free(p)
+			win(w, { p }, "w_1", { line = "budling", size = 2 })
+			w.h:Advance(5)
+			w.h:Call(p, "Hold.Done", { share = 80 })
+			local said = w.h:Call(p, "Hold.Give", { back = false })
+			expect(said.joined).toBe(false)
+			expect(w.Big:Free(p)).toBe(free + 3)
+			expect(friends(w, p, "budling")).toBe(0)
+			expect(w.held.w_1).toBeNil()
+			expect(w.gone.w_1).toBeNil()
+			w.h:Advance(95)
+			expect(w.Big:Free(p)).toBe(free)
+			expect((w.Friends:Trust(p, "budling", 0))).toBe(1)
+		end)
+
+		it("a kitten has nothing to give back: its favourite treat, or another day", function()
+			local w = world()
+			local p = w.h:Join()
+			local food = Config.favourite("budling")
+			win(w, { p }, "w_1", { line = "budling", size = 0 })
+			w.h:Advance(5)
+			local said = w.h:Call(p, "Hold.Done", { share = 80 })
+			expect(said.over).toBe(true) -- the basket is empty
+			expect(said.joined).toBe(false)
+			w.Bag:Add(p, "treat", food, 2, "test")
+			w.Bag:Add(p, "treat", "cheese", 1, "test")
+			win(w, { p }, "w_2", { line = "staticat", size = 0 })
+			w.h:Advance(5)
+			expect(w.h:Call(p, "Hold.Done", { share = 80 }).over).toBe(true) -- it loves something else
+			win(w, { p }, "w_3", { line = "budling", size = 0 })
+			w.h:Advance(5)
+			said = w.h:Call(p, "Hold.Done", { share = 80 })
+			expect(said.hearts).toBe(2)
+			expect(said.over).toBe(true) -- two hearts: there is nothing to add
+			expect(friends(w, p, "budling")).toBe(1)
+			expect(w.Bag:Count(p, "treat", food)).toBe(2)
+		end)
+
+		it("a treat is the third heart of a rare one, and only the right one is taken", function()
+			local w = world()
+			local p = w.h:Join()
+			local food = Config.favourite("inklet")
+			w.Bag:Add(p, "treat", food, 1, "test")
+			w.Bag:Add(p, "treat", "cheese", 1, "test")
+			win(w, { p }, "w_1", { line = "inklet", size = 1 })
+			w.h:Advance(5)
+			w.h:Reject(p, "Hold.Treat", { food = food }) -- first it wants to be held
+			w.h:Advance(2)
+			w.h:Call(p, "Hold.Done", { share = 80 })
+			w.h:Advance(2)
+			w.h:Reject(p, "Hold.Treat", { food = "cheese" })
+			expect(w.Bag:Count(p, "treat", "cheese")).toBe(1)
+			w.h:Advance(2)
+			local said = w.h:Call(p, "Hold.Treat", { food = food })
+			expect(said.hearts).toBe(2)
+			expect(said.over).toBe(false)
+			said = w.h:Call(p, "Hold.Give", { back = true })
+			expect(said.hearts).toBe(3)
+			expect(friends(w, p, "inklet")).toBe(1)
+		end)
+
+		it("four hold the same one, each for himself, and it is there until the last has let go", function()
+			local w = world()
+			local a, b = w.h:Join(), w.h:Join()
+			win(w, { a, b }, "w_1", { line = "budling", size = 2 })
+			expect(now(w, a).lights + now(w, b).lights).toBe(3)
+			w.h:Advance(5)
+			for _, p in { a, b } do
+				w.h:Call(p, "Hold.Done", { share = 80 })
+			end
+			w.h:Call(a, "Hold.Give", { back = true })
+			expect(friends(w, a, "budling")).toBe(1)
+			expect(w.wild.w_1 ~= nil).toBe(true)
+			w.h:Call(b, "Hold.Give", { back = false })
+			expect(friends(w, b, "budling")).toBe(0)
+			expect(w.gone.w_1).toBe("friend")
+		end)
+
+		it("from another way it comes along whatever happens, even when she leaves", function()
+			local w = world()
+			local a, b, c = w.h:Join(), w.h:Join(), w.h:Join()
+			local row = { line = "cometkit", stuff = "ink", size = 1, way = "cub", hearts = true }
+			expect(w.Hold:Offer(a, row)).toBe(true)
+			expect(w.Hold:Offer(a, row)).toBe(false)
+			expect(w.Hold:Offer(b, row)).toBe(true)
+			expect(w.Hold:Offer(c, row)).toBe(true)
+			w.h:Advance(4)
+			expect(w.h:Call(a, "Hold.Done", { share = 30 }).joined ~= false).toBe(true)
+			expect(friends(w, a, "cometkit")).toBe(1)
+			local again = w.h:Rejoin(b, 5)
+			expect(friends(w, again, "cometkit")).toBe(1)
+			w.h:Advance(Config.MOST)
+			expect(friends(w, c, "cometkit")).toBe(1)
+			expect(now(w, c)).toBe(false)
+			expect(w.busy[c]).toBeNil()
+		end)
+
+		it("a cheat gets what playing gives, and not sooner", function()
+			local w = world()
+			local p = w.h:Join()
+			w.h:Reject(p, "Hold.Done", { share = 100 })
+			w.h:Reject(p, "Hold.Give", { back = true })
+			w.h:Advance(2)
+			win(w, { p }, "w_1", { line = "budling", size = 2 })
+			w.h:Reject(p, "Hold.Done", { share = 100 }) -- at once
+			w.h:Reject(p, "Hold.Give", { back = true }) -- without holding it
+			w.h:Advance(3)
+			w.h:Call(p, "Hold.Done", { share = 100 })
+			w.h:Advance(2)
+			w.h:Reject(p, "Hold.Done", { share = 100 })
+			w.h:Advance(2)
+			w.h:Call(p, "Hold.Give", { back = false })
+			-- The same one again today, and one that is never touched.
+			win(w, { p }, "w_1", { line = "budling", size = 2 }, false)
+			w.h:Advance(3)
+			local said = w.h:Call(p, "Hold.Done", { share = 100 })
+			expect(said.hearts).toBe(1)
+			expect(said.over).toBe(true) -- its lights are with her already
+			win(w, { p }, "w_2", { line = "staticat", size = 0 })
+			w.h:Advance(3)
+			expect(w.h:Call(p, "Hold.Done", { share = 0 }).hearts).toBe(0)
+		end)
+
+		it("a friend of hers remembers its favourite snack", function()
+			local w = world()
+			local p = w.h:Join()
+			local mama = w.Friends:Lead(p)
+			local food = Config.favourite(w.Friends:Get(p, mama).line)
+			w.Bag:Add(p, "treat", food, 1, "test")
+			w.Bag:Add(p, "treat", "cheese", 1, "test")
+			expect(w.h:Call(p, "Hold.Treat", { food = "cheese", id = mama }).love).toBe(false)
+			expect(w.Friends:Get(p, mama).memories.snack).toBeNil()
+			w.h:Advance(2)
+			expect(w.h:Call(p, "Hold.Treat", { food = food, id = mama }).love).toBe(true)
+			expect(w.Friends:Get(p, mama).memories.snack ~= nil).toBe(true)
+			w.h:Advance(2)
+			w.h:Reject(p, "Hold.Treat", { food = food, id = mama })
+		end)
+	end)
+end

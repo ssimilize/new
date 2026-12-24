@@ -43,7 +43,7 @@ return function(T, _Content)
 		},
 		Topics = {
 			"Began", -- player, { fight, kind }
-			"Over", -- player, { fight, kind, won, foe = { key, line, stuff, coat, size }, beats }: once for everybody in it
+			"Over", -- player, { fight, kind, won, foe = { key, line, stuff, coat, size }, beats, first, lights = of its lights now with her }: once for everybody in it
 		},
 		-- On my screen: a fight begins (row), what I may tap is another now, it is over (won | nil)
 		Cues = { "Began", "Changed", "Ended" },
