@@ -289,6 +289,7 @@ return function(bot, t)
 			best = bot:Need(Wild:Get(best.key), "wild", best.line .. " has gone while she rode there")
 		end
 		bot:Ask("Ring.Challenge", { key = best.key })
+		bot.diary:New(bot:Now(), "meets " .. best.line) -- a face she has never stood before
 		local won = bot:Fight()
 		if won then
 			bot:Hold()

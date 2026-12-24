@@ -244,8 +244,15 @@ function Bot:_news(topic: string, detail: any)
 	local what = if topic == "Story.Step"
 		then "step " .. tostring(detail.step)
 		elseif topic == "Story.Heart" then "heart " .. tostring(detail.piece)
-		elseif topic == "Friends.Joined" then "friend " .. tostring(detail.line or detail.id)
-		elseif topic == "Bag.Got" then "got " .. tostring(detail.kind)
+		elseif topic == "Friends.Joined" then "friend " .. tostring(detail.line or detail.id)	-- A piece for her home, a treat, a dye: each of them is something she has never had. Stars and stuff are the same every time.
+
+		elseif
+			topic == "Bag.Got"
+		then "got " .. tostring(detail.kind) .. (if detail.kind ~= "star"
+				and detail.kind ~= "stuff"
+				and detail.id
+			then " " .. tostring(detail.id)
+			else "")
 		else nil
 	if what and self.start then
 		self.diary:New(self:Now(), what)
@@ -278,6 +285,8 @@ function Bot:_write()
 			elseif type(self:Client("session.Hold.now")) == "table" then "hold"
 			else Mount and Mount:Busy(self.player)
 		self.diary:Second(self.wrote, if key and Big then Big:Size(key) else 0, busy)
+		local at = self:At()
+		self.diary:New(self.wrote, "land " .. self.Lands.at(at.x, at.z)) -- another world under her feet
 	end)
 end
 
