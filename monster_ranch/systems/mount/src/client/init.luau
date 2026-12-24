@@ -853,6 +853,7 @@ local function feet(on: boolean)
 		local pal = body and body.pal
 		if pal then
 			body:Leap(Mount:Place())
+			feel:Mounts(V3(pal.x, pal.y, pal.z), pal.size, pal.called == "sweep")
 			body.pal, pal.called = nil, nil
 			body:Away(false)
 			pal.vx, pal.vz = pal.vx * 0.5 + me.vx * 0.5, pal.vz * 0.5 + me.vz * 0.5
@@ -1494,6 +1495,7 @@ local function dress(user: number, row: any)
 		if body.pal then
 			body.pal = nil
 			body:Leap(body.at)
+			feel:Mounts(body.at.Position, body.size, false)
 		elseif move then
 			body.pal = Beside.new(Motion.new(move.x, move.y, move.z, move.yaw, body.size))
 		end

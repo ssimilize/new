@@ -350,11 +350,15 @@ end
 -- She hops out of the saddle of a monster of this size.
 function Feel:Hops(me: any, size: number)
 	local at = V3(me.x, me.y, me.z)
-	self.ctx.Stage.Sound:Play("jump", { at = at, pitch = 1.35 })
+	self.ctx.Stage.Sound:Play("hop.off", { body = size, at = at })
 	if size == 3 then -- from up there it is a leap
-		self.ctx.Stage.Sound:Play("whoosh", { at = at })
 		self.ctx.Stage.Camera:Kick({ fov = 10 })
 	end
+end
+
+-- On again: she leaps up, or it has caught her at a gallop.
+function Feel:Mounts(at: Vector3, size: number, caught: boolean)
+	self.ctx.Stage.Sound:Play(if caught then "hop.catch" else "hop.on", { body = size, at = at })
 end
 
 -- It was not here a moment ago, or it is not there any more.
@@ -414,6 +418,11 @@ function Feel:Did(me: any, what: any)
 			return
 		end
 		local stuff = if me.foot then nil else (dressOf(self))
+		if me.foot and what[5] > Config.FOOT.sails then -- she has sailed down from somewhere, and runs on
+			Stage.Sound:Play("hop.down", { at = at })
+			Stage.Fx:Burst("land", at, { size = 0.6 })
+			return
+		end
 		if slam or force > 0.45 then
 			Stage.Moment("drop", at, { body = me.size, stuff = stuff, force = min(force, 1) })
 			self:Wave(me.x, me.y, me.z, me.size, min(force, 1.3))
@@ -497,7 +506,11 @@ function Feel:Step(dt: number, me: any, speed: number)
 			self.way = 0
 			self.ctx.Stage.Sound:Play(
 				"step",
-				{ body = 0, stuff = if me.foot then nil else (dressOf(self)), volume = 0.3 }
+				{
+					body = 0,
+					stuff = if me.foot then nil else (dressOf(self)),
+					volume = if me.foot then 0.5 else 0.3,
+				}
 			)
 			if speed > 26 then
 				self.ctx.Stage.Fx:Burst("dust", V3(me.x, me.y, me.z), { size = 0.35 })
