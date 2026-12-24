@@ -18,15 +18,27 @@ return function(t)
 						table.insert(copies[stem], piece)
 					end
 				end
+				local rigs = c:require(line.Rigs) :: any
 				for stem, pieces in copies do
 					local rests, skin = 0, 0
+					local far = string.match(stem, "^(.+)_far$")
+					local clear = (rigs[far or stem] or {}).clear or {}
 					for _, part in
 						Unpack.parts(Unpack.open(pieces), function()
 							rests += 1
 						end)
 					do
 						expect(#part.faces).toBe(part.triangles)
-						skin += if part.rigid or part.name == "volt" then 0 else part.triangles
+						skin += if part.rigid
+								or part.name == "volt"
+								or clear[part.name]
+							then 0
+							else part.triangles
+						-- A window over a belly: one looks through it, so from afar it is not there at all.
+						expect(clear[part.name] == nil or (clear[part.name] > 0.4 and clear[part.name] < 1)).toBe(
+							true
+						)
+						expect(far ~= nil and part.name == "gel").toBe(false)
 						local corners = #part.places
 						for i = 1, #part.faces, 97 do
 							for _, v in part.faces[i] do

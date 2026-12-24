@@ -283,6 +283,40 @@ return function(t)
 			expect(problems(c)).toBe("")
 		end)
 
+		it(
+			"has glass that stays glass: seen through again after she was hidden, and without a shadow",
+			function()
+				local c, Critters, g = client()
+				local Shapes = c:require(c.core.Critters.Shapes)
+				for _, line in lines(c) do
+					local clear = Shapes.rig(line, "1").clear
+					if clear then
+						local pet = Critters.New({ line = line, form = 1, size = 4, own = true })
+						pet:Place(g.CFrame.new(0, 0, 0))
+						steps(c, 1)
+						local function check()
+							for _, one in pet.puppet.parts do
+								expect(one.part.Transparency).toBe(clear[one.name] or 0)
+								if clear[one.name] then
+									expect(one.part.CastShadow).toBe(false)
+								end
+							end
+						end
+						check()
+						pet.puppet:Hide(true)
+						for _, one in pet.puppet.parts do
+							expect(one.part.Transparency).toBe(1)
+						end
+						pet.puppet:Hide(false)
+						pet.puppet:Shadow(true)
+						check()
+						pet:Destroy()
+					end
+				end
+				expect(problems(c)).toBe("")
+			end
+		)
+
 		it("looks at what she is told to look at", function()
 			local c, Critters, g = client()
 			local pet = Critters.New({ line = "staticat", form = 1, size = 4, still = true })

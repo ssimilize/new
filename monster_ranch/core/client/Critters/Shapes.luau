@@ -7,7 +7,7 @@
 		Shapes.rig(line, stage) -> table?       what Rigs.luau says about a form
 		Shapes.make(line, stage, far, rest) -> template      yields; rest() lets a frame pass when this one had its share
 		    template = { parts = { piece }, picture, side, triangles, Destroy() }
-		    piece    = { name, part, mid, size, rigid, bones = { number of a rig bone } }   1 = body height
+		    piece    = { name, part, mid, size, rigid, clear, bones = { number of a rig bone } }   1 = body height
 		Shapes.pixels(line, stage, far, rest) -> buffer, side, coat     only the picture, to paint a coat on
 		Shapes.paint(pixels, side) -> content   a baked picture
 
@@ -16,8 +16,9 @@
 	A form has two copies (tools/pets.py): one for near, and a light one with few drawings on its face for far away.
 
 	Everything that bends is one mesh with one picture ("skin"), so a pet is one skinned part and one or two stiff
-	ones (her cloud); lines that glow ("volt") are a mesh of their own, in neon. A mesh is baked, which frees the
-	memory for editing. Where a bake loses the bones the editable mesh stays; a client holds only few of those, so
+	ones (her cloud); lines that glow ("volt") are a mesh of their own, in neon, and so is glass: what the rig calls
+	clear = { gel = 0.88 } has one colour and that much Transparency, the goldfish behind it is seen. A mesh is baked,
+	which frees the memory for editing. Where a bake loses the bones the editable mesh stays; a client holds only few of those, so
 	`Shapes.Live` counts them.
 ]]
 
@@ -319,7 +320,7 @@ end
 local function lay(parts: { any }): (any, number)
 	local order = {}
 	for _, one in parts do
-		if not GLOWS[one.name] then
+		if not GLOWS[one.name] and not one.clear then
 			table.insert(order, one)
 		end
 	end
@@ -398,6 +399,10 @@ local function open(
 	end
 	rest()
 	local parts = Unpack.parts(data, rest)
+	local rig = Shapes.rig(line, stage)
+	for _, one in parts do
+		one.clear = rig and rig.clear and rig.clear[one.name]
+	end
 	local at, side = lay(parts)
 	local pixels = buffer.create(side * side * 4)
 	local coat = {}
@@ -435,7 +440,7 @@ function Shapes.make(line: string, stage: string, far: boolean, rest: () -> ()):
 	local groups: { { any } } = { {} }
 	for _, one in parts do
 		template.triangles += one.triangles
-		if one.rigid or GLOWS[one.name] then
+		if one.rigid or GLOWS[one.name] or one.clear then
 			table.insert(groups, { one })
 		else
 			table.insert(groups[1], one)
@@ -462,6 +467,10 @@ function Shapes.make(line: string, stage: string, far: boolean, rest: () -> ()):
 				if GLOWS[name] then
 					one.part.Material = Enum.Material.Neon
 					one.tint = group[1].tint
+				elseif group[1].clear then
+					one.clear = group[1].clear
+					one.part.Color, one.part.Transparency = group[1].tint, one.clear
+					one.part.CastShadow = false
 				else
 					one.part.TextureContent = template.picture
 				end
