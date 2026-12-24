@@ -7,6 +7,7 @@
                                          run that ends (with the end of its output when it is red); it ends when nothing is left
   python tools/line.py <lane> --show     what waits         python tools/line.py <lane> --drop <words>     takes out what has these words in it
 
+Lanes of the first goal (AHEAD) stand some minutes further in front than the others. A run that was going when the worker died is taken up again.
 One run for specs and one for pictures go at the same time, the next of each when the one before has ended; more can be put in while it works.
 The whole output of a run lies in build/line/<lane>/. What is already waiting word for word is not put in twice.
 
@@ -21,6 +22,8 @@ import slot
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LINES = os.path.join(ROOT, "build", "line")
 GROUPS = [("test", "view", "heavy"), ("shot", "look")]
+# goal one goes first (design/wild/BUILD.md 6): so many seconds a lane counts as having come earlier; the lead changes this with the goals
+AHEAD = {"start": 900, "ring": 900, "body": 900, "engine": 900, "wild": 700, "home": 700, "hud": 700, "hero": 400, "hills": 400, "land": 400, "tools": 300, "games": 300, "folk": 300}
 RED = re.compile(r"fail|error|not ok|✗|expected|slot: ENDED|Traceback|:\d+:", re.I)
 say_lock = threading.Lock()
 
@@ -62,7 +65,7 @@ class Line:
         job = {"kind": kind, "words": words}
 
         def put(jobs):
-            if job in jobs:
+            if any(j["kind"] == kind and j["words"] == words and not j.get("runs") for j in jobs):
                 return False
             jobs.append(job)
             return True
@@ -71,11 +74,27 @@ class Line:
 
     def next(self, kinds):
         def take(jobs):
-            for i, job in enumerate(jobs):
-                if job["kind"] in kinds:
-                    return jobs.pop(i)
+            for job in jobs:
+                if job["kind"] in kinds and not job.get("runs"):
+                    job["runs"] = round(time.time(), 2)
+                    return dict(job)
 
         return self.change(take)
+
+    def done(self, job, again=None):
+        def out(jobs):
+            jobs[:] = [j for j in jobs if not (j.get("runs") == job["runs"] and j["words"] == job["words"])] + ([again] if again else [])
+
+        self.change(out)
+
+    def forget(self):
+        """The worker is new: nothing of this lane runs."""
+
+        def out(jobs):
+            for j in jobs:
+                j.pop("runs", None)
+
+        self.change(out)
 
     def drop(self, words):
         def out(jobs):
@@ -126,9 +145,11 @@ def one(line, job):
                 code = slot.watch(child, place=place, say=False)
                 slot.remember(kind, run, child, began)
     word = {0: "ok", 75: "AGAIN LATER (memory)"}.get(code, f"RED {code}")
+    again = None
     if code == 75 and job.get("again", 0) < 2:  # not its fault: it goes to the end of the line by itself, twice
-        line.change(lambda jobs: jobs.append({**job, "again": job.get("again", 0) + 1}))
+        again = {"kind": kind, "words": words, "again": job.get("again", 0) + 1}
         word += ", put in again"
+    line.done(job, again)
     text = " ".join(w for w in words)[:110]
     tell(f"{time.strftime('%H:%M')} {word} {time.time() - began:.0f} s {kind} {text} | {os.path.relpath(path, ROOT)} | {end_of(path, code not in (0, 75))}")
 
@@ -139,6 +160,8 @@ def work(lane):
     if not busy:
         sys.exit(f"line: somebody works through the line of {lane} already; just put runs in with +")
     slot.polite()
+    line.forget()
+    os.environ["SLOT_AHEAD"] = str(AHEAD.get(lane, 0))
 
     def hand(kinds):
         idle = 0
@@ -152,6 +175,7 @@ def work(lane):
             try:
                 one(line, job)
             except Exception as fault:  # one broken command must not stop the others
+                line.done(job)
                 tell(f"{time.strftime('%H:%M')} RED {job['kind']} {' '.join(job['words'])[:110]} | {type(fault).__name__}: {fault}")
 
     hands = [threading.Thread(target=hand, args=(kinds,)) for kinds in GROUPS]
@@ -159,7 +183,7 @@ def work(lane):
         h.start()
     while any(h.is_alive() for h in hands):
         for i, h in enumerate(hands):
-            if not h.is_alive() and any(j["kind"] in GROUPS[i] for j in line.jobs()):  # its own line was empty, the other still works
+            if not h.is_alive() and any(j["kind"] in GROUPS[i] and not j.get("runs") for j in line.jobs()):  # its own was empty, the other works
                 hands[i] = threading.Thread(target=hand, args=(GROUPS[i],))
                 hands[i].start()
         time.sleep(2)
@@ -176,7 +200,7 @@ def main(args):
         work(lane)
     elif rest[0] == "--show":
         for i, job in enumerate(line.jobs(), 1):
-            print(i, job["kind"], " ".join(job["words"])[:150])
+            print(i, "runs" if job.get("runs") else "    ", job["kind"], " ".join(job["words"])[:150])
     elif rest[0] == "--drop" and len(rest) > 1:
         print("taken out:", len(line.drop(rest[1:])))
     elif rest[0] == "+" and len(rest) > 2 and rest[1] in slot.KINDS:

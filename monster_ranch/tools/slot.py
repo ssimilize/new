@@ -181,7 +181,8 @@ def _queue_up(kind):
     """My place in the line: a file named by the time I came, open as long as I wait."""
     line = os.path.join(HOME, "line_" + kind)
     os.makedirs(line, exist_ok=True)
-    path = os.path.join(line, f"{time.time():.3f}_{os.getpid()}")
+    ahead = min(900.0, float(os.environ.get("SLOT_AHEAD") or 0))  # seconds a lane of goal one stands further in front (tools/line.py)
+    path = os.path.join(line, f"{time.time() - ahead:.3f}_{os.getpid()}")
     return path, open(path, "a+")
 
 
