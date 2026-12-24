@@ -90,6 +90,9 @@
 				"Toys": {
 					"$path": "systems/toys/src/shared"
 				},
+				"WorldCastle": {
+					"$path": "systems/world_castle/src/shared"
+				},
 				"WorldClay": {
 					"$path": "systems/world_clay/src/shared"
 				},
@@ -134,6 +137,9 @@
 				},
 				"WorldToon": {
 					"$path": "systems/world_toon/src/shared"
+				},
+				"WorldToys": {
+					"$path": "systems/world_toys/src/shared"
 				},
 				"Worlds": {
 					"$path": "systems/worlds/src/shared"
@@ -287,6 +293,9 @@
 					"Toys": {
 						"$path": "systems/toys/src/client"
 					},
+					"WorldCastle": {
+						"$path": "systems/world_castle/src/client"
+					},
 					"WorldClay": {
 						"$path": "systems/world_clay/src/client"
 					},
@@ -331,6 +340,9 @@
 					},
 					"WorldToon": {
 						"$path": "systems/world_toon/src/client"
+					},
+					"WorldToys": {
+						"$path": "systems/world_toys/src/client"
 					},
 					"Worlds": {
 						"$path": "systems/worlds/src/client"

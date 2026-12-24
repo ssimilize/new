@@ -373,6 +373,116 @@ local All: { Dream } = {
 			sunSize = 0,
 		},
 	},
+	{
+		id = "castle",
+		name = "Dragon Castles",
+		craft = "clay",
+		song = "painted",
+		set = "dragonlord",
+		ready = false,
+		sky = {
+			top = rgb(0x17124F),
+			horizon = rgb(0xFF9A7E),
+			haze = rgb(0x5A44B0),
+			sun = rgb(0xFFF0C8), -- the moon
+			night = 0.85,
+		},
+		colours = {
+			base = rgb(0xA79AF0), -- stone in moonlight
+			second = rgb(0xEE3D57), -- the dragon
+			third = rgb(0x2FA8D8), -- roofs and banners
+			accent = rgb(0xFFC23A), -- windows, crowns, fire
+			ink = rgb(0x1E1448),
+		},
+		skin = {
+			paper = rgb(0xFFF4DC),
+			main = rgb(0xE8364F),
+			text = rgb(0x2A1B5A),
+			tones = {
+				paper = { 0xFFFAEC, 0xFFEBC6, 0xC98A2A, 0x2A1B5A, 0x2A1B5A },
+				card = { 0xFFFFFF, 0xF3EEFF, 0xB9ACE8, 0x2A1B5A, 0x2A1B5A },
+				main = { 0xFF6A6E, 0xE8364F, 0x98194A, 0x2A1B5A, 0xFFFFFF },
+				soft = { 0xFFD968, 0xFFC23A, 0xC4801A, 0x2A1B5A, 0x2A1B5A },
+				well = { 0xDAD2F6, 0xECE7FD, 0x2A1B5A, 0x2A1B5A, 0x2A1B5A },
+				dark = { 0xFFFAEC, 0xFFEBC6, 0x2A1B5A, 0x2A1B5A, 0x2A1B5A },
+			},
+		},
+		-- A bright night: cool light of the moon from above, and violet instead of black in the shade.
+		light = {
+			clock = 14.4,
+			latitude = 30,
+			bright = 1.6,
+			exposure = 0,
+			contrast = 0.12,
+			colour = 0.18,
+			shade = rgb(0xD6CEFF),
+			shift = rgb(0xE6DCFF),
+			dense = 0.04,
+			offset = 0,
+			clear = 520,
+			bloom = 0.45,
+			bloomSize = 32,
+			bloomFrom = 1.1,
+			stars = 0.2,
+			sunGlow = 0,
+			sunSize = 0,
+		},
+	},
+	{
+		id = "toys",
+		name = "Toy Room",
+		craft = "clay",
+		song = "painted",
+		set = "windup",
+		ready = false,
+		sky = {
+			top = rgb(0x12405C),
+			horizon = rgb(0xFFC67A),
+			haze = rgb(0x2C8794),
+			sun = rgb(0xFFE7A8), -- the lamp
+			night = 0.6,
+		},
+		colours = {
+			base = rgb(0xEDB56C), -- wood
+			second = rgb(0xE9463C), -- the red of every toy
+			third = rgb(0x2AA79B),
+			accent = rgb(0xFFCE3A),
+			ink = rgb(0x1B2A4C),
+		},
+		skin = {
+			paper = rgb(0xFFF3DA),
+			main = rgb(0xE9463C),
+			text = rgb(0x1F2D50),
+			tones = {
+				paper = { 0xFFFAEC, 0xFFEBC4, 0xC78A3A, 0x1F2D50, 0x1F2D50 },
+				card = { 0xFFFFFF, 0xEAF7F2, 0x9CCFC4, 0x1F2D50, 0x1F2D50 },
+				main = { 0xFF7A62, 0xE9463C, 0x9C1F3A, 0x1F2D50, 0xFFFFFF },
+				soft = { 0xFFDD66, 0xFFCE3A, 0xC4861A, 0x1F2D50, 0x1F2D50 },
+				well = { 0xCDE9E2, 0xE4F5F0, 0x1F2D50, 0x1F2D50, 0x1F2D50 },
+				dark = { 0xFFFAEC, 0xFFEBC4, 0x1F2D50, 0x1F2D50, 0x1F2D50 },
+			},
+		},
+		-- Evening in a child's room: a warm lamp from above, blue green instead of grey in the shade.
+		light = {
+			clock = 14.4,
+			latitude = 30,
+			bright = 1.7,
+			exposure = 0,
+			contrast = 0.12,
+			colour = 0.16,
+			shade = rgb(0xD9E6EA),
+			shift = rgb(0xFFEFD2),
+			dense = 0.03,
+			offset = 0,
+			clear = 560,
+			bloom = 0.35,
+			bloomSize = 28,
+			bloomFrom = 1.2,
+			stars = 0,
+			sunGlow = 0,
+			sunSize = 0,
+		},
+	},
 }
 
 local List: { Dream } = {}
