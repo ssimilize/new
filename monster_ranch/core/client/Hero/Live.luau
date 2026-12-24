@@ -25,7 +25,7 @@ type Any = any
 
 local Live = {
 	DAY = 3, -- EmissiveStrength; belongs to paint at 0.56 (Craft.Glow)
-	NIGHT = 1.5,
+	NIGHT = 2, -- the lead in the engine, 23 December: 1.5 made the skin tan and the hair dull under moon 1
 	-- The own hero is 13 MB at the most. Three times that: what she wears, what the studio tries on, what is being made.
 	NEAR = 42 * 1048576,
 	ALL = 64 * 1048576, -- a PC gave 80 for everything in the game

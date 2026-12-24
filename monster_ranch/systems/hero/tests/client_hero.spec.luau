@@ -474,7 +474,7 @@ return function(t)
 						light:Look(look, 0)
 					end)
 					run(c, hero, 0.5)
-					expect(strength() < 1.7).toBe(true)
+					assert(strength() < 2.2, "a lamp in the night: " .. strength())
 				end
 			end
 			for name, look in c:require(c.core.Stage.Looks) do
