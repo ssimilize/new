@@ -6,6 +6,8 @@
 
 		rooms:Step(dt, hour, position)    once a frame: hour of the look on the screen, position of the camera
 		rooms:Quality(1..3)               1: only the bed and the wind
+		rooms:Body(0..3 or nil)           whose ears: to a kitten everything is near, slow and deep; a horse, a house; up on a hill
+		                                  there is wind, and far below a bell. nil: nobody's
 		rooms.Place                       "ranch.morning" "ranch.day" "ranch.evening" "ranch.night", a world, or "top"
 		Rooms.List                        what each place has: { room, bed = { row, ... }, calls = { { from, to, fn }, ... } }
 
@@ -18,6 +20,13 @@ local Music = require(script.Parent.Music)
 
 local VOICES = { 4, 10, 12 } -- by quality
 local CHANGE = 1.5 -- seconds from one air to the next
+-- By body: how loud the bed and its pitch, how loud who calls, how many semitones deeper, how much slower.
+local EARS = {
+	{ bed = 1.5, pitch = 0.7, call = 1.7, deep = -12, slow = 1.7 },
+	{ bed = 1, pitch = 1, call = 1, deep = 0, slow = 1 },
+	{ bed = 0.85, pitch = 1, call = 0.7, deep = 0, slow = 1 },
+	{ bed = 0.5, pitch = 1.1, call = 0.3, deep = 0, slow = 1 },
+}
 local JUMP = 40 -- studs in one frame: the camera was cut, not moved
 local BED, CALL = 1.7, 2.4 -- how loud in all
 local FAST = 130 -- studs a second at which the wind is full
@@ -451,6 +460,29 @@ local List: { [string]: any } = {
 }
 Rooms.List = List
 
+-- What one hears besides, up there and at night.
+local HIGH =
+	{ wind(0.42, 1.35, "Bandpass", 1300, { 0.09, 0.8 }), wind(0.3, 0.7, "Bandpass", 520, { 0.13, 0.5 }) }
+local FAR = song(
+	"sine",
+	72,
+	0.05,
+	{ { 0, 0, 1.6 }, { 1.1, -3, 1.6 }, { 2.2, 4, 2 } },
+	{ attack = 0.09, decay = 0.9, release = 0.5, twin = { 12.05, 0.3 } }
+)
+local HIGHCALLS = { { 7, 18, FAR } }
+local NIGHT = {
+	toon = { { 2, 5, cricket }, { 4, 9, frog }, { 9, 20, owl } },
+	jelly = { { 2, 6, bubbles }, { 4, 10, plinks }, { 14, 30, whale } },
+	clay = { { 2, 4, cricket2 }, { 6, 13, owl }, { 9, 20, distant } },
+	plush = { { 3, 8, clock }, { 8, 18, owl }, { 6, 15, squeak } },
+	foil = { { 2, 6, plinks }, { 5, 12, crackle }, { 12, 26, siren } },
+	painted = { { 2, 5, cricket }, { 5, 11, frog }, { 5, 12, drip } },
+	film = { { 2, 4, clock }, { 4, 9, crackle }, { 10, 22, owl } },
+	fluff = { { 5, 12, chimes }, { 8, 18, baa }, { 3, 7, star } },
+	moon = { { 1.5, 4, star }, { 9, 18, bleep }, { 12, 25, whale } },
+}
+
 local RUSH =
 	{ sample = "wind", loop = true, gain = 1, pitch = 1, attack = 0.2, filter = { "Bandpass", 900, 0.6 } }
 
@@ -481,6 +513,8 @@ function Rooms.new(audio: any, band: any)
 		_calls = {}, -- when each of the calls comes next
 		_speed = 0,
 		_look = 0, -- when the beds are looked after
+		_ears = nil :: any,
+		_row = nil :: any, -- what is heard: the place, by body and hour
 		Place = nil,
 	}, Rooms)
 end
@@ -490,14 +524,42 @@ function Rooms:Quality(quality: number)
 	self._pool:Max(VOICES[quality])
 end
 
-function Rooms:_enter(place: string)
-	self.Place = place
+function Rooms:Body(body: number?)
+	local ears = if body then EARS[math.clamp(body, 0, 3) + 1] else nil
+	if ears ~= self._ears then
+		self._ears = ears
+		if self.Place then
+			self:_enter(self.Place, self._night)
+		end
+	end
+end
+
+-- The bed and the calls of a place for these ears at this hour.
+function Rooms.heard(place: string, ears: any, night: boolean): any
+	local row = List[place]
+	local bed, calls = table.clone(row.bed), row.calls
+	if night and NIGHT[place] then
+		calls = NIGHT[place]
+	end
+	if ears == EARS[4] then
+		for _, more in HIGH do
+			table.insert(bed, more)
+		end
+		calls = HIGHCALLS
+	end
+	return { room = row.room, bed = bed, calls = calls, own = #row.bed }
+end
+
+function Rooms:_enter(place: string, night: boolean)
+	self.Place, self._night = place, night
 	local pool = self._pool
 	for _, voice in self._beds do
 		pool:Cut(voice, CHANGE)
 	end
 	table.clear(self._beds)
-	local row = List[place]
+	local row = Rooms.heard(place, self._ears, night)
+	self._row = row
+	table.clear(self._calls)
 	self._audio.Room(row.room)
 	local now = self._audio.Now()
 	self._look = now
@@ -510,8 +572,9 @@ function Rooms:Step(dt: number, hour: number, position: Vector3?)
 	local audio, band, pool = self._audio, self._band, self._pool
 	local id, mode, energy = band:Where()
 	local place = Rooms.place(id, mode, energy, hour)
-	if place and place ~= self.Place then
-		self:_enter(place)
+	local night = mode == "ground" and (hour < 6 or hour >= 19.5)
+	if place and (place ~= self.Place or night ~= self._night) then
+		self:_enter(place, night)
 	end
 
 	-- The wind of the flight: from the way the camera went since the last frame.
@@ -540,12 +603,18 @@ function Rooms:Step(dt: number, hour: number, position: Vector3?)
 		end
 	end
 
-	local now, row = audio.Now(), List[self.Place or ""]
+	local now, row = audio.Now(), self._row
+	local ears = self._ears or EARS[2]
 	if row and now >= self._look then -- a bed whose file was not loaded yet is made a little later
 		self._look = now + 1
 		for index, bed in row.bed do
 			if not self._beds[index] then
-				self._beds[index] = pool:Start(bed, { midi = bed.midi and bed.midi + band:Key(), gain = BED })
+				local own = index <= row.own
+				self._beds[index] = pool:Start(bed, {
+					midi = bed.midi and bed.midi + band:Key(),
+					gain = BED * (if own then ears.bed else 1),
+					pitch = if own then ears.pitch else 1,
+				})
 			end
 		end
 	end
@@ -555,9 +624,10 @@ function Rooms:Step(dt: number, hour: number, position: Vector3?)
 				self._calls[index] = now + self._rng:Float(call[1], call[2])
 				for _, note in call[3](self._rng, band:Key()) do
 					pool:Start(note.row, {
-						at = now + (note.delay or 0),
-						midi = note.midi,
-						gain = (note.gain or 1) * CALL,
+						at = now + (note.delay or 0) * ears.slow,
+						midi = note.midi and note.midi + ears.deep,
+						pitch = if note.midi then nil else 2 ^ (ears.deep / 12 * 0.6),
+						gain = (note.gain or 1) * CALL * (if row.calls == HIGHCALLS then 1 else ears.call),
 						keep = 2,
 					})
 				end

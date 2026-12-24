@@ -459,6 +459,16 @@ return {
 		filter = { "Bandpass", 3000, 0.6 },
 	},
 	-- over the bar line
+	rise = { -- the wind before a clash: up, and gone when it falls
+		sample = "hiss",
+		gain = 0.7,
+		pitch = 0.9,
+		long = 0.44,
+		release = 0.02,
+		swell = { { 0, 0 }, { 0.4, 1 }, { 0.44, 0 } },
+		mouth = { { 0, 500 }, { 0.42, 4200 } },
+		filter = { "Bandpass", 500, 1.2 },
+	},
 	crash = {
 		sample = "hiss",
 		gain = 1.49,

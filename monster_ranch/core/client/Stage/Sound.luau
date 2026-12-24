@@ -8,6 +8,7 @@
 		                             at: Vector3, CFrame, part or attachment: farther is softer and duller;
 		                             line, kg: who does it. Then she says it in her own voice (Voices.luau)
 		                             baby: true for a sound that ends in another way for a baby
+		                             body, was, other 0..3, stuff, count, force ...: for the sounds of Sizes.luau
 		sound:Stop("trick.staticat", 0.15)   fades out what still sounds, or waits, of it
 		sound:Voice("staticat", "asks", { kg, at, volume, delay }) -> seconds
 		                             happy asks eats effort giggle snore proud surprised sad purr yawn sneeze squeak:
@@ -34,6 +35,8 @@ local NOTES = { 5, 8, 10 }
 local AGAIN = 0.03 -- the same sound sooner than this is the same sound
 local TALKERS = { 2, 3, 4 } -- pets that may speak at once, by quality
 local STRANGER = "budling" -- whose voice it is when nobody says
+local WORDS = { "body", "was", "other", "stuff", "soft", "count", "line", "loser", "land", "place", "answer" } -- what makes them differ
+local KEPT = 240 -- made sounds that are remembered
 local LATE = 0.1 -- beats a note may be behind the grid and still count as on it
 
 local Sound = {}
@@ -52,6 +55,8 @@ function Sound.new(audio: any, beat: any, band: any, wake: () -> ())
 		_shy = VOICES[2] // 4, -- voices that small sounds leave free for big ones
 		_talk = {}, -- when each of those who speak is done
 		_talkers = TALKERS[2],
+		_rows = {}, -- what Sizes.luau made, by what it was made for
+		_kept = 0,
 	}, Sound)
 end
 
@@ -106,6 +111,11 @@ function Sound:Names(): { string }
 	return names
 end
 
+-- From which side, for what does not come from the player herself.
+local function sideOf(at: any): string?
+	return if at then Where.side(at) else nil
+end
+
 -- A place in the world: how loud, how dull; nil when too far away to be heard.
 local function away(at: any, far: number, gain: number): (number?, number?, number)
 	if not at then
@@ -122,7 +132,7 @@ end
 
 function Sound:Voice(line: string, what: string, options: any?): number
 	local given = options or {}
-	local kg = given.kg or 100
+	local kg = if given.body then Voices.KG[given.body + 1] else given.kg or 100
 	local u = Voices.size(kg)
 	local gain, dull, studs = away(given.at, 40 + 160 * u, given.volume or 1)
 	local now = self._audio.Now()
@@ -145,11 +155,14 @@ function Sound:Voice(line: string, what: string, options: any?): number
 	local layers, seconds = Voices.say(line, what, kg, {
 		key = band:Key(),
 		phase = (self._beat:Exact() * 4 + (given.delay or 0) / Music.STEP) % 1,
-		near = if given.at then 1.4 - studs / (15 + 40 * u) else 0,
+		near = if given.at and not given.body then 1.4 - studs / (15 + 40 * u) else 0,
+		stuff = given.stuff,
+		take = given.take or self._rng:Int(1, 3),
 	})
 	if #layers == 0 then
 		return 0
 	end
+	local side = sideOf(given.at)
 	table.insert(talk, { line = line, starts = start, ends = start + seconds })
 	for index, layer in layers do
 		self._pool:Start(layer.row, {
@@ -157,6 +170,7 @@ function Sound:Voice(line: string, what: string, options: any?): number
 			midi = layer.midi,
 			gain = gain,
 			dull = dull,
+			side = side,
 			keep = self._shy + (if index > 1 then 1 else 0),
 		})
 	end
@@ -180,11 +194,31 @@ function Sound:Play(name: string, options: any?)
 		return
 	end
 	last.at = now
+	if sound.make then -- its layers depend on a body: Sizes.luau
+		last.take = given.take
+			or (if last.take then (last.take + self._rng:Int(0, 1)) % 3 + 1 else self._rng:Int(1, 3))
+		if given.at and not given.studs then -- how far it is belongs to a gong as much as how large
+			given = table.clone(given)
+			given.studs = Where.distance(given.at)
+		end
+		sound = self:_made(name, sound, given, last.take)
+		for _, word in sound.says or {} do
+			if word.line then
+				self:Voice(word.line, word.what, {
+					body = word.body,
+					stuff = word.stuff,
+					at = given.at,
+					volume = (given.volume or 1) * word.volume,
+					delay = (given.delay or 0) + word.delay,
+				})
+			end
+		end
+	end
 
 	if sound.lands and select(2, self._band:Where()) == "dive" then
 		self._band:Section("land") -- the song knows that the ground is near
 	end
-	local says = sound.says
+	local says = if sound.layers then nil else sound.says
 	if says and (says.alone or self._rng:Float(0, 1) < says.often) then
 		-- Without a line the pitch tells how big she is: the critters' own rule turned round.
 		self:Voice(given.line or STRANGER, says[1], {
@@ -209,8 +243,12 @@ function Sound:Play(name: string, options: any?)
 	local key = self._band:Key()
 	local steps = 12 * math.log(given.pitch or 1, 2)
 
-	local layers = if given.baby and sound.baby then sound.baby else sound
+	local layers: any = if sound.layers
+		then sound.layers
+		elseif given.baby and sound.baby then sound.baby
+		else sound
 	local pool = self._pool
+	local side = sideOf(given.at)
 	local function start(layer: any)
 		local note = {
 			at = now + (given.delay or 0) + (layer.delay or 0),
@@ -222,6 +260,7 @@ function Sound:Play(name: string, options: any?)
 			gain = gain * (if layer.id then 1 else layers.loud or sound.loud or 1),
 			pitch = if layer.midi then 1 else pitch,
 			dull = dull,
+			side = side,
 			keep = if sound.big then 0 else self._shy,
 		}
 		if not pool:Start(layer, note) and sound.big and pool:Full() then
@@ -245,9 +284,43 @@ function Sound:Play(name: string, options: any?)
 	self._wake()
 end
 
+-- The layers of a sound that depends on a body. The same body makes the same rows, so a voice need not be dressed again.
+function Sound:_made(name: string, sound: any, given: any, take: number): any
+	local parts = { name, take }
+	for index, word in WORDS do
+		parts[index + 2] = tostring(given[word])
+	end
+	table.insert(parts, math.round((given.force or 0) * 4))
+	table.insert(
+		parts,
+		if name == "hill.gong"
+			then (if (given.studs or 0) < 350 then 1 elseif given.studs < 1300 then 2 else 3)
+			else 0
+	)
+	local key = table.concat(parts, " ")
+	local made = self._rows[key]
+	if not made then
+		if self._kept >= KEPT then
+			table.clear(self._rows)
+			self._kept = 0
+		end
+		made = sound.make(given, take)
+		self._rows[key] = made
+		self._kept += 1
+	end
+	return made
+end
+
 -- What still sounds or waits of a sound goes, with a fade.
 function Sound:Stop(name: string, seconds: number?)
 	local sound = Sounds[name] or {}
+	for key, made in self._rows do
+		if sound.make and string.sub(key, 1, #name + 1) == name .. " " then
+			for _, layer in made.layers do
+				self._pool:End(layer, seconds or 0.15)
+			end
+		end
+	end
 	for _, list in { sound, sound.pick or {}, sound.baby or {} } do
 		for _, layer in ipairs(list) do
 			self._pool:End(layer, seconds or 0.15)

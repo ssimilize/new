@@ -22,6 +22,9 @@ lune run audio/studio/score jokes && python audio/studio/jokes.py            # t
 lune run audio/studio/score awakes && python audio/studio/jokes.py awakes    # the same for the hero's awakenings, Awakes.luau
 lune run audio/studio/score show && python audio/studio/judge.py stands      # is every joke heard over the music, on a phone
 python audio/studio/page.py                # one page on which all of them can be clicked, for the owner's Pagebox
+lune run audio/studio/score sizes && python audio/studio/jokes.py sizes      # what depends on a body (Sizes.luau); also growls and wilds (Wilds.luau); --shelf writes SizesShelf.luau
+lune run audio/studio/score ring toon        # the music of a fight; `ground toon`: the song of a land for four bodies, at night, in dreams; `works`: home
+lune run audio/studio/score ten && python audio/studio/open.py             # the ten sounds of the open world on one page, for the owner
 lune run audio/studio/score throats && python audio/studio/throats.py     # one loudness for all throats, written into Voices.luau
 lune run audio/studio/score voices           # 36 lines at four weights; `voice staticat`: all she says
 lune run audio/studio/score air              # every place without music, then the wind of a flight

@@ -1,5 +1,5 @@
 --[[
-	Beat: the one clock of 120 beats a minute. It counts on the mixer's clock, so what blinks on it and what sounds
+	Beat: the one clock, 120 beats a minute except in a fight. It counts on the mixer's clock, so what blinks on it and what sounds
 	on it stay together for hours. What the eye gets (Now) moves smoothly from frame to frame, stands still while
 	the picture is held (Stage.Freeze) and then catches up.
 
@@ -10,12 +10,16 @@
 		beat:Mark() -> beats   this instant is the first beat of a bar: the count jumps forward to the next multiple
 		                       of 4 and runs on from there (the plank snaps up, and the whole climb hangs on that)
 		beat:Exact()           the beat right now by the mixer: for scheduling, not for the eye
+		beat:Steer(closes, length) -> jumped    the next bar line falls so many seconds from now, and from there on a bar lasts `length`
+		                       seconds: the clock of a fight (Ring.luau). It bends the rest of this bar; only when that would sound
+		                       wrong it jumps, and says so. Without numbers: 2 seconds a bar again, from the next bar line on
+		beat:Stretch()         how much longer than usual a beat lasts now: 1.2 in a bar of 2.4 seconds
 
 	When no frame came for a while (a phone put away, a window dragged) the clock waited too: the song goes on where
 	it was.
 ]]
 
-local PER_SECOND = 2
+local PER_SECOND = 2 -- beats, when nobody steers
 local ASLEEP = 0.75 -- a longer gap between two frames is a pause, not a slow frame
 
 local Beat = {}
@@ -25,6 +29,8 @@ function Beat.new(now: () -> number)
 	return setmetatable({
 		_now = now,
 		_origin = now() + 0.1,
+		_rate = PER_SECOND,
+		_turn = nil :: any, -- { beat, at, rate }: from this bar line on another pace
 		_last = now(),
 		_shown = 0,
 		_listeners = {},
@@ -36,16 +42,65 @@ function Beat:Now(): number
 end
 
 function Beat:At(beats: number): number
-	return self._origin + beats / PER_SECOND
+	local turn = self._turn
+	if turn and beats >= turn.beat then
+		return turn.at + (beats - turn.beat) / turn.rate
+	end
+	return self._origin + beats / self._rate
 end
 
 function Beat:Exact(): number
-	return (self._now() - self._origin) * PER_SECOND
+	return self:_beats(self._now())
+end
+
+function Beat:_beats(now: number): number
+	local turn = self._turn
+	if turn and now >= turn.at then
+		self._rate, self._origin = turn.rate, turn.at - turn.beat / turn.rate
+		self._turn = nil
+	end
+	return (now - self._origin) * self._rate
+end
+
+function Beat:Stretch(): number
+	return PER_SECOND / self._rate
+end
+
+function Beat:Steer(closes: number?, length: number?): boolean
+	local now = self._now()
+	local beat = math.max(0, self:_beats(now))
+	local line = (beat // 4 + 1) * 4
+	if not closes or not length then
+		if self._rate ~= PER_SECOND or self._turn then
+			self._turn = { beat = line, at = self._origin + line / self._rate, rate = PER_SECOND }
+		end
+		return false
+	end
+	local pace = 4 / length
+	closes = math.max(closes, 0.02)
+	-- Told a little before the line of the last clash or a little after it: the line that fits better.
+	local function off(to: number): number
+		return math.abs(math.log((to - beat) / closes / pace))
+	end
+	if off(line + 4) < off(line) then
+		line += 4
+	end
+	if off(line) <= math.log(1.3) or line - beat < 0.3 and closes < 0.3 then
+		self._rate = (line - beat) / closes
+		self._origin = now - beat / self._rate
+		self._turn = { beat = line, at = now + closes, rate = pace }
+		return false
+	end
+	local count = math.ceil(math.max(beat, self._shown) / 4) * 4 + math.max(0, 4 - closes * pace)
+	self._rate, self._turn = pace, nil
+	self._origin = now - count / pace
+	self._shown = math.max(self._shown, count)
+	return true
 end
 
 function Beat:Until(every: number): number
 	local beat = self:Exact()
-	return (math.ceil(beat / every - 1e-6) * every - beat) / PER_SECOND
+	return self:At(math.ceil(beat / every - 1e-6) * every) - self._now()
 end
 
 function Beat:On(fn: (number) -> (), every: number?): () -> ()
@@ -62,10 +117,11 @@ end
 
 function Beat:Mark(): number
 	local now = self._now()
-	local count = math.max(0, math.ceil((now - self._origin) * PER_SECOND / 4 - 1e-6) * 4)
+	local count = math.max(0, math.ceil(self:_beats(now) / 4 - 1e-6) * 4)
 	if count < self._shown then
 		count = math.ceil(self._shown / 4) * 4
 	end
+	self._rate, self._turn = PER_SECOND, nil
 	self._origin = now - count / PER_SECOND
 	self._last = now
 	self._shown = count
@@ -78,14 +134,17 @@ function Beat:Step(dt: number, held: boolean)
 	self._last = now
 	if gap > ASLEEP then
 		self._origin += gap - 1 / 60
+		if self._turn then
+			self._turn.at += gap - 1 / 60
+		end
 	end
 	if held then
 		return
 	end
-	local behind = math.max(0, (now - self._origin) * PER_SECOND) - self._shown
+	local behind = math.max(0, self:_beats(now)) - self._shown
 	if behind > 0 then
 		-- In step: just the clock. Behind after a freeze: a little faster until it is there.
-		local stride = dt * PER_SECOND
+		local stride = dt * self._rate
 		self._shown += if behind <= stride * 1.5
 			then behind
 			else stride + (behind - stride) * math.min(1, dt * 12)

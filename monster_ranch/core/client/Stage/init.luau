@@ -21,6 +21,8 @@
 		Stage.Ahead(id, zone?)                paints that world's sky in the background, before the player gets there
 		Stage.Sketch(id, zone?)               only a small draft of it, for all worlds somebody may race through
 		Stage.Sound                           :Play :Note :Voice :Loop :Names                    Sound, Sounds, Voices
+		Stage.Listen({ body = 0..3, dream? })   whose ears: music and air of the ground for a kitten, a horse, a house, a hill; nil
+		Stage.Works:Set({ { place, at } })    the workplaces as one rhythm                             Works
 		Stage.Band                            :World :Energy :Drop :Hush :Bang :Resume :Section :Hit :Duck      Band
 		                                      the air of every place follows by itself                          Rooms
 		Stage.Buzz("light" | "medium" | "heavy")                                                                Buzz
@@ -52,6 +54,7 @@ local Songs = require(script.Songs)
 local Sound = require(script.Sound)
 local Sprites = require(script.Sprites)
 local Time = require(script.Time)
+local Works = require(script.Works)
 
 local LOUD = { effects = 0.8, music = 0.55 } -- of the busses when the player's slider is at 1
 
@@ -101,6 +104,15 @@ local function play(row: any, where: any, options: any, skipped: boolean)
 			at = where,
 			pitch = (row.pitch or 1) * (options.pitch or 1),
 			volume = (row.volume or 1) * (options.volume or 1),
+			body = options.body,
+			was = options.was,
+			other = options.other,
+			stuff = options.stuff,
+			soft = options.soft,
+			line = options.line,
+			loser = options.loser,
+			count = options.count,
+			force = options.force,
 		})
 	end
 	if row.fx then
@@ -169,6 +181,15 @@ function Stage.Moment(name: string, where: any, options: any?): any
 	return Stage.Show(show)
 end
 
+-- Whose ears: { body = 0..3, dream = id? }. On the ground, music and air follow the size of the body one is (Land.luau,
+-- Rooms.luau) and the hour in the sky. nil: nobody's, as at the seesaw. Cheap: call it whenever the body changes.
+local ears: any = nil
+function Stage.Listen(who: { body: number?, dream: string? }?)
+	ears = who and { body = who.body or 1, dream = who.dream or false, night = false }
+	Stage.Rooms:Body(if who then who.body or 1 else nil)
+	Stage.Band:Ground(ears)
+end
+
 function Stage.World(id: string, seconds: number?)
 	Stage.Light:Look(id, seconds)
 	Stage.Fx:World(id)
@@ -205,7 +226,15 @@ function Stage.Attach(kernel: any)
 		beat:Step(dt, held() == 0)
 		band:Step(dt)
 		local now, camera = Stage.Light and Stage.Light.Now, workspace.CurrentCamera
-		rooms:Step(dt, now and now.clock or 12, camera and camera.CFrame.Position)
+		local hour = now and now.clock or 12
+		if ears then
+			ears.night = hour < 6 or hour >= 19.5
+			band:Ground(ears)
+		end
+		rooms:Step(dt, hour, camera and camera.CFrame.Position)
+		if Stage.Works then
+			Stage.Works:Step(audio.Now())
+		end
 	end, { name = "Stage.Clock" })
 
 	-- Effects are drawn only while one sounds.
@@ -243,6 +272,7 @@ function Stage.Attach(kernel: any)
 		return beat:Now()
 	end
 	Stage.Sound = sound
+	Stage.Works = Works.new(beat, sound)
 	Stage.Band = band
 	Stage.Rooms = rooms
 	Stage.Buzz = Buzz(prefs)

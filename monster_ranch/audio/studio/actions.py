@@ -8,6 +8,9 @@ from render import path
 NAMES = set(re.findall(r'\n\t(?:\["([\w.]+)"\]|(\w+)) = \{', open(path("core", "client", "Stage", "Sounds.luau"), encoding="utf8").read()))
 NAMES = {a or b for a, b in NAMES}
 JOKES = {n for file, table in (("Jokes", "Jokes"), ("Awakes", "Awakes")) for n in re.findall(rf'\n{table}\["([\w.]+)"\] =', open(path("core", "client", "Stage", file + ".luau"), encoding="utf8").read())}
+# What depends on a body: Make.size = ..., Make["ring.star"] = ..., and the powers.
+JOKES |= {a or b for file in ("Sizes", "Wilds") for a, b in re.findall(r'\nMake(?:\["([\w.]+)"\]|\.(\w+)) =', open(path("core", "client", "Stage", file + ".luau"), encoding="utf8").read())}
+JOKES |= {"power." + n for n in re.findall(r'\nP\.(\w+) =', open(path("core", "client", "Stage", "Wilds.luau"), encoding="utf8").read())}
 NAMES |= JOKES
 moments = open(path("core", "client", "Stage", "Moments.luau"), encoding="utf8").read()
 MOMENTS = {}

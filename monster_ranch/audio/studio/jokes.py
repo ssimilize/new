@@ -6,13 +6,12 @@
   python audio/studio/jokes.py --shelf                                       also writes LOUD in Jokes.luau, so each stands where SHELF says
   the same with the word awakes (score awakes, jokes.py awakes --shelf)      for the hero's awakenings
 
-Only what changed since the last time is rendered again (build/score/jokes.pickle), in four processes.
+Only what changed since the last time is rendered again (build/score/jokes.pickle).
 
 How far two sounds are apart: each is a picture of 24 bands by 40 moments of 60 ms (dB below its own peak, down to -36), and three more
 things a child hears: how bright it is over time, how its tone moves, and its rhythm. 0 = the same, about 1 = two sounds picked at random.
 """
 import hashlib, os, pickle, re, sys
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -34,11 +33,38 @@ SHELF = {
 }
 WANTED = {name: loud for loud, names in SHELF.items() for name in names.split()}
 REST = -19.5
-WORK = "awakes" if "awakes" in sys.argv else "jokes"
+WORK = next((w for w in ("awakes", "sizes_takes", "sizes", "wilds_takes", "wilds", "growls") if w in sys.argv), "jokes")
+
+# Sizes.luau: the larger the body, the louder, 3 to 6 dB a size. A step is heard a thousand times, a clash is the reason for the fight.
+SIZES = {
+    "step": (-38, -32, -25, -18.5), "drop": (-27, -22, -18, -14), "size": (-21.5, -20, -17.5, -14.5), "ring.pick": (-26, -26, -25, -24),
+    "clash": (-17, -17, -15, -13.5), "size.no": -23, "lights/in": -20, "lights/out": -22, "light": -24, "ring.star/1": -20, "ring.star/2": -19.5,
+    "ring.star/3": -18, "ring.bow": -18, "ring.sit": -19, "ring.win": -15.5, "ring.lose": -18, "ring.swap": -18, "hold.back": -18, "hold.keep": -19.5,
+    "power.": (-23, -20.5, -17.5, -14.5), "hill.gong/1": -13, "hill.gong/2": -18, "hill.gong/3": -21, "hill.rise": -14, "hill.laugh": (-21, -20, -17.5, -14.5),
+    "hill.pull": -24, "hill.hollow": -17, "hill.sleep": -18, "call": -16, "home.place": (-25, -23, -20, -17), "home.pocket": -23, "work": -30,
+}
+OTHER = {n.split("/")[0] for n in SIZES if n.startswith(("hill", "call", "home", "work"))} | {"power." + n for n in (
+    "bolt updraft copy comet bubble float blackhole slam lasso cloud bloom echo").split()}
+
+
+def sized(name):
+    name = name.split("~")[0]
+    if WORK == "growls":
+        return (-22, -20, -17.5, -15)[int(name[-1])]
+    if name in SIZES:
+        return SIZES[name]
+    what, body = (name.split("/") + ["0"])[:2]
+    what = "power." if what.startswith("power.") else what
+    if not isinstance(SIZES[what], tuple):
+        return SIZES[what]
+    at = max(int(c) for c in body if c.isdigit())  # a clash: the larger of the two
+    return SIZES[what][at]
 
 
 def wanted(name):
     """An awakening is the largest moment she has; its rise stays under it."""
+    if WORK not in ("jokes", "awakes"):
+        return sized(name)
     if name.startswith(("rise.", "awake.")):
         return -20.5 if name.startswith("rise.") else -15.5
     return WANTED.get(name.split("/")[0], REST)
@@ -79,9 +105,9 @@ def cuts(name=WORK):
         had = {}
     new = [n for n in jobs if keys[n] not in had]
     if new:
-        with ProcessPoolExecutor(4) as pool:
-            for n, got in zip(new, pool.map(one, [jobs[n] for n in new], chunksize=4)):
-                had[keys[n]] = got
+        for n in new:  # one process: each further one costs a gigabyte for Numba and saves little
+            had[keys[n]] = one(jobs[n])
+            had[keys[n]]["y"] = had[keys[n]]["y"][: int((had[keys[n]]["long"] + 0.2) * SR)]
     had = {k: had[k] for k in keys.values()}
     with open(store, "wb") as f:
         pickle.dump(had, f)
@@ -90,6 +116,8 @@ def cuts(name=WORK):
 
 def shelf(sounds):
     """LOUD times what is missing to the wanted place."""
+    if WORK in ("sizes", "wilds"):
+        return shelf_sizes(sounds)
     file = path("core", "client", "Stage", WORK.capitalize() + ".luau")
     text = open(file, encoding="utf8").read()
     a, b = text.index("local LOUD"), text.index("}\n", text.index("local LOUD")) + 2
@@ -101,6 +129,19 @@ def shelf(sounds):
     rows = "".join(f'\t["{n}"] = {now[n]:.3g},\n' for n in sorted(sounds))
     text = text[:a] + "local LOUD: { [string]: number } = {\n" + rows + "}\n" + text[b:]
     open(file, "w", encoding="utf8", newline="\n").write(text)
+    print("shelf:", sum(abs(v) > 1 for v in off.values()), "were more than 1 dB off")
+
+
+def shelf_sizes(sounds):
+    file = path("core", "client", "Stage", "SizesShelf.luau")
+    text = open(file, encoding="utf8").read()
+    now = {n: float(v) for n, v in re.findall(r'\["([\w./]+)"\] = ([\d.]+)', text)}
+    off = {n: wanted(n) - got["full"] for n, got in sounds.items()}
+    for n, more in off.items():
+        now[n] = now.get(n, 1) * 10 ** (more / 20)
+    mine = {n: v for n, v in now.items() if n in sounds or (WORK == "sizes") == (re.split(r"[/]", n)[0] in OTHER)}
+    rows = "".join(f'\t["{n}"] = {v:.3g},\n' for n, v in sorted(mine.items()))
+    open(file, "w", encoding="utf8", newline="\n").write(text[: text.index("return {")] + "return {\n" + rows + "}\n")
     print("shelf:", sum(abs(v) > 1 for v in off.values()), "were more than 1 dB off")
 
 
@@ -164,9 +205,9 @@ def main():
     feats, sounds = {n: g["feats"] for n, g in got.items()}, {n: g["y"] for n, g in got.items()}
     for name, g in got.items():
         said, lost = list(g["said"]), g["full"] - g["phone"]
-        if g["long"] > (2.45 if name.startswith(("finale", "awake")) else 1.08 if name.startswith("rise") else 2.35):
+        if g["long"] > (9 if WORK not in ("jokes", "awakes") else 2.45 if name.startswith(("finale", "awake")) else 1.08 if name.startswith("rise") else 2.35):
             said.append(f"long {g['long']:.2f}")
-        if lost > 4:
+        if lost > (4 if WORK in ("jokes", "awakes") else 7):
             said.append(f"loses {lost:.0f} dB on a phone")
         if "--all" in sys.argv or said:
             print(f"{name:26}{g['full']:7.1f} LUFS phone {g['phone']:6.1f}  {g['long']:4.2f} s  sharp {g['sharp']:4.0%}  peak {np.abs(g['y']).max():.2f}  {'; '.join(said)}")
@@ -180,6 +221,14 @@ def main():
     print(f"\napart: median {np.median(every):.2f}, 5 % {np.percentile(every, 5):.2f}, least {every[0]:.2f}; the closest:")
     for d, a, b in pairs[:14]:
         print(f"  {d:.2f}  {a}  ~  {b}")
+    if WORK == "sizes":  # how far the nine stuffs of one body are apart, and one body from the next
+        for what in ("step", "drop", "size"):
+            for b in range(4):
+                own = [n for n in names if re.match(rf"{what}/{b}u?/\w", n)]
+                near = [n for n in names if re.match(rf"{what}/{b + 1}u?/\w", n)]
+                if own and near:
+                    print(f"  {what} {b}: stuffs {np.median([apart(feats[a], feats[c]) for i, a in enumerate(own) for c in own[i + 1:]]):.2f}, "
+                          f"from the next size {np.median([apart(feats[a], feats[c]) for a in own for c in near]):.2f}")
     if "--sheet" in sys.argv:
         sheet(sounds)
 

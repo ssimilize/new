@@ -22,6 +22,14 @@
 	  Stage.Moment("first", pet, { craft = her world })        the first pet of a world
 	  Stage.Moment("page", book or pet)                        a page of the book is full
 
+	The open world: bodies of 0 kitten, 1 horse, 2 house, 3 hill. `body`, `was`, `other`, `stuff`, `line` ... go on to the sound
+	(Sizes.luau says which); `size` is still how large the effect is, and follows from the body when it is left out.
+
+	  Stage.Moment("size", feet, { body = 3, was = 1, stuff = "jelly", line = "staticat", colour = gold })
+	  Stage.Moment("clash", middle, { body = 0, other = 2, stuff, soft, line, loser })          the winner first
+	  Stage.Moment("drop", feet, { body = 2, stuff, force = 0.8 })       Stage.Moment("lights", hand, { count = 3, was = 1 })
+	  Stage.Moment("ring.star", head, { count = 2 })   ("ring.win", middle)   ("ring.lose", middle)   ("ring.sit", feet, { body })
+
 	`fx = "floor.*"` is the one of the craft. A moment may also be a function(options, craft) that returns its rows.
 
 	Order inside a landing: everything hits in the same frame, then the picture stands still, then the lens swings.
@@ -70,7 +78,94 @@ local WEIGHTS = {
 	{ 0, "mouse", { kick = { fov = 9 }, shake = 0.08 }, "squeak" },
 }
 
+-- What a body of the four sizes does to the picture. The hill moves the ground, the kitten moves nothing.
+local BODIES = {
+	{ size = 0.35, shake = 0, buzz = "light", kick = 3 },
+	{ size = 0.9, shake = 0.12, buzz = "light", kick = 6 },
+	{ size = 2, shake = 0.4, buzz = "medium", kick = 11, freeze = 0.034, jolt = 0.4 },
+	{ size = 4.5, shake = 0.8, buzz = "heavy", kick = 18, freeze = 0.067, jolt = 1 },
+}
+local function body(value: number?): any
+	return BODIES[math.clamp(value or 1, 0, 3) + 1]
+end
+
 local moments: { [string]: any } = {
+	size = function(options: any): any
+		local now, was = body(options.body), body(options.was)
+		if (options.body or 1) < (options.was or 0) then -- smaller: the picture comes closer
+			return {
+				{
+					0,
+					sound = "size",
+					fx = "bubbles",
+					size = was.size * 0.6,
+					kick = { fov = -now.kick * 0.6 },
+					buzz = "light",
+				},
+				{ 0.12, fx = "stars", size = now.size },
+			}
+		end
+		return {
+			{ 0, sound = "size", kick = { fov = now.kick }, buzz = now.buzz },
+			{ -- when the body stands (Sizes.luau: the slide)
+				0.07 + 0.035 * (options.body or 1),
+				fx = "impact",
+				size = now.size,
+				shake = now.shake,
+				freeze = now.freeze,
+				jolt = now.jolt,
+			},
+		}
+	end,
+	drop = function(options: any): any
+		local now, force = body(options.body), options.force or 0.6
+		return {
+			{
+				0,
+				sound = "drop",
+				fx = if options.body == 0 then "land" else "impact",
+				size = now.size * (0.5 + 0.5 * force),
+				shake = now.shake * force,
+				kick = { fov = now.kick * 0.5 * force },
+				jolt = now.jolt and now.jolt * force,
+				buzz = now.buzz,
+			},
+		}
+	end,
+	clash = function(options: any): any
+		local mine, other = options.body or 1, options.other or 1
+		local big = body(math.max(mine, other))
+		-- Tickled: the house falls 0.42 s later, the hill 0.62 s.
+		local small = math.min(mine, other) == 0 and math.max(mine, other) >= 2
+		local fall = if not small then 0 elseif math.max(mine, other) == 3 then 0.62 else 0.42
+		local hit = {
+			fall,
+			sound = if fall == 0 then "clash" else nil,
+			fx = "impact",
+			size = big.size,
+			shake = big.shake,
+			freeze = big.freeze or 0.034,
+			kick = { fov = big.kick },
+			jolt = big.jolt,
+			buzz = big.buzz,
+		}
+		return if fall == 0
+			then { hit }
+			else { { 0, sound = "clash", fx = "stars", size = 0.5, buzz = "light" }, hit }
+	end,
+	lights = { { 0, sound = "lights", fx = "stars", buzz = "light" } },
+	["ring.star"] = function(options: any): any
+		return {
+			{ 0, sound = "ring.star", fx = "stars", buzz = if options.count == 3 then "medium" else "light" },
+		}
+	end,
+	["ring.sit"] = { { 0, sound = "ring.sit" }, { 0.6, fx = "land", buzz = "light" } },
+	["ring.win"] = {
+		{ 0, sound = "ring.win", buzz = "medium" },
+		{ 0.375, confetti = true, kick = { fov = 6 }, flash = { 0.25, 0.25 } },
+	},
+	["ring.lose"] = { { 0, sound = "ring.lose" }, { 0.68, shake = 0.1, buzz = "light" } },
+
 	-- Landings by weight (Critters tells how heavy she is).
 	["land.light"] = { { 0, sound = "land", fx = "land", buzz = "light" } },
 	["land.heavy"] = {

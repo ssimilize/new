@@ -14,6 +14,12 @@
 			phase   0 to 1, how much of this sixteenth of the music is over: her first note is heard at once,
 			        all the others stand on the grid
 			near    0 to 1: how close a giant is; she whispers then
+			body    0 kitten, 1 horse, 2 house, 3 hill, instead of kg (Voices.KG)
+			stuff   what she is made of (content/Stuffs): jelly wobbles, plush speaks into a pillow
+			take    1 to 3: growl, swell and shrink have three ways
+	growl   the ring: "I am a house now". A roll in her throat, then her own tune, and the same tones in each of the four
+	        octaves, so that a child knows the family and the size at once.
+	swell, shrink   the body changes under her voice.
 	Which effect a pet says herself stands in Sounds.luau: `says`.
 ]]
 
@@ -87,6 +93,7 @@ local function size(kg: number): number
 	return math.clamp(math.log10(math.max(kg, 1) / 20) / 3.7, 0, 1)
 end
 Voices.size = size
+Voices.KG = { 20, 340, 5800, 100000 } -- of the four sizes of content/Big
 
 -- The tone of the five nearest to `midi`, as a count of steps from C0, and back.
 local function tone(step: number, key: number): number
@@ -219,6 +226,27 @@ local function sentence(words: { Word }, unit: number, phase: number, base: numb
 	return bend, swell, mouth, t, root
 end
 
+-- What she is made of, in her throat: a change of the row, and how wide her mouth opens.
+type Matter = {
+	vibrato: { number }?,
+	shake: { number }?,
+	mouth: number?,
+	twin: { number }?,
+	gain: number?,
+	air: number?,
+}
+local MATTER: { [string]: Matter } = {
+	ink = {},
+	jelly = { vibrato = { 1.1, 7.5, 0.04 }, mouth = 0.8 },
+	clay = { mouth = 0.5, gain = 1.25 },
+	plush = { mouth = 0.38, gain = 1.45 },
+	foil = { shake = { 46, 0.55 }, mouth = 1.5 },
+	paint = { vibrato = { 0.5, 3.2, 0.1 }, mouth = 0.9 },
+	film = { shake = { 24, 0.4 }, vibrato = { 0.35, 9, 0 }, mouth = 0.7 },
+	fluff = { mouth = 0.6, air = 0.7, gain = 0.8 },
+	moon = { twin = { 12.03, 0.35 }, mouth = 1.1 },
+}
+
 local function shift(steps: { number }, lengths: { number }, last: { Word }?): { Word }
 	local words: { Word } = {}
 	for index, step in steps do
@@ -231,7 +259,7 @@ local function shift(steps: { number }, lengths: { number }, last: { Word }?): {
 end
 
 -- What every pet does the same way, each on her own notes.
-local SAYINGS: { [string]: (any, number) -> any } = {
+local SAYINGS: { [string]: (any, number, number) -> any } = {
 	happy = function(line)
 		return { words = shift(line[3], line[4]), sung = true, extra = 1 }
 	end,
@@ -309,6 +337,75 @@ local SAYINGS: { [string]: (any, number) -> any } = {
 			quick = true,
 		}
 	end,
+	growl = function(line, _, take)
+		local tune = line[3]
+		local roll = if take == 2 then 3.2 elseif take == 3 then 1.4 else 2.3
+		local words = {
+			{ step = tune[1], units = roll, open = 0.2, from = -5, loud = 0.8, gap = 0.02 },
+			{ step = tune[2], units = 1.1, open = 0.9, loud = 1.1, gap = 0.05 },
+			{ step = tune[3], units = 1.9, open = 0.7, loud = 1, gap = 0.1 },
+		}
+		if take == 3 then -- rrr, rrrOW
+			table.insert(
+				words,
+				1,
+				{ step = tune[1], units = 0.9, open = 0.15, from = -3, loud = 0.65, gap = 0.3 }
+			)
+		end
+		return {
+			words = words,
+			quick = true,
+			octave = true,
+			rough = line[6] or { 27, 0.62 },
+			breath = 0.3,
+			extra = 1,
+		}
+	end,
+	swell = function(line, _, take)
+		return { -- mmmOH
+			words = {
+				{ step = line[3][1] + 4, units = 0.7, open = 0.2, loud = 0.7, gap = 0.02 },
+				{
+					step = line[3][1] + (if take == 3 then 1 else 0),
+					units = if take == 2 then 2.6 else 2,
+					open = 1,
+					from = 10,
+					loud = 1.1,
+				},
+			},
+			quick = true,
+			octave = true,
+		}
+	end,
+	shrink = function(line, _, take)
+		return { -- ooOIP
+			words = {
+				{ step = line[3][1] - 2, units = 0.5, open = 0.8, loud = 0.8, gap = 0.02 },
+				{
+					step = line[3][1] + (if take == 2 then 4 else 3),
+					units = if take == 3 then 1.6 else 1.1,
+					open = 0.3,
+					from = -12,
+					loud = 1,
+					gap = 0.3,
+				},
+			},
+			quick = true,
+			octave = true,
+		}
+	end,
+	dizzy = function(_) -- three stars round her head: la, lo, la, lo
+		return {
+			words = {
+				{ step = 3, units = 1.5, from = -2, open = 0.5, loud = 0.8 },
+				{ step = 1, units = 1.5, from = 2, open = 0.3, loud = 0.7 },
+				{ step = 3, units = 1.5, from = -2, open = 0.5, loud = 0.7 },
+				{ step = 0, units = 3, from = 2, open = 0.2, loud = 0.6 },
+			},
+			wave = true,
+			octave = true,
+		}
+	end,
 	purr = function(_)
 		return {
 			words = {
@@ -357,11 +454,18 @@ function Voices.say(id: string, what: string, kg: number, options: any?): ({ any
 		return {}, 0
 	end
 	local given = options or {}
+	if given.body then
+		kg = Voices.KG[given.body + 1]
+	end
 	local u = size(kg)
-	local say = saying(line, u)
+	local say = saying(line, u, given.take or 1)
+	local matter = MATTER[given.stuff or ""] or {} :: Matter
 	local key = given.key or 0
 	-- 900 Hz to 55 Hz
 	local midi = math.clamp(81 - 49 * u + line[2] - (say.low or 0) * (1 - 0.8 * u), 29, 89)
+	if say.octave then -- exactly one octave for each size: the same tones, C6 to C3
+		midi = 81 + line[2] * 0.5 - 12 * math.round(3 * u)
+	end
 	local base = nearest(midi, key)
 	local unit = STEP
 	if say.sung then
@@ -371,9 +475,14 @@ function Voices.say(id: string, what: string, kg: number, options: any?): ({ any
 	end
 	local bend, swell, mouth, long, root =
 		sentence(say.words, unit, if say.sung then given.phase or 0 else 0, base, key, u)
+	if matter.mouth then
+		for _, point in mouth do
+			point[2] *= matter.mouth
+		end
+	end
 
 	local near = (given.near or 0) * math.clamp((u - 0.45) * 3, 0, 1) -- only a giant whispers
-	local loud = between(THROATS[line[1]], u) * (1 - 0.72 * near)
+	local loud = between(THROATS[line[1]], u) * (1 - 0.72 * near) * (matter.gain or 1)
 	local rough = say.rough or line[6]
 	local row = {
 		sample = line[1],
@@ -385,9 +494,14 @@ function Voices.say(id: string, what: string, kg: number, options: any?): ({ any
 		filter = { "Lowpass12dB", 1200 },
 		shake = if rough
 			then { rough[1] * (1 - 0.4 * u), rough[2] }
+			elseif matter.shake then matter.shake
 			elseif u > 0.7 then { 13, 0.35 * u }
 			else nil,
-		vibrato = if say.vibrato or say.wave then { 0.35, 5.6 - 2 * u, 0.25 + 0.3 * u } else nil,
+		vibrato = if matter.vibrato
+			then { matter.vibrato[1], matter.vibrato[2] * (1 - 0.5 * u), matter.vibrato[3] }
+			elseif say.vibrato or say.wave then { 0.35, 5.6 - 2 * u, 0.25 + 0.3 * u }
+			else nil,
+		twin = matter.twin,
 		long = long,
 	}
 	local layers = { { row = row, midi = root, delay = 0 } }
@@ -435,7 +549,7 @@ function Voices.say(id: string, what: string, kg: number, options: any?): ({ any
 		copy.long = 5 * unit
 		table.insert(layers, { row = copy, midi = root, delay = long - 5 * unit })
 	end
-	local breath = math.max((say.breath or 0) * 0.5, near * 0.9)
+	local breath = math.max((say.breath or 0) * 0.5, near * 0.9, matter.air or 0)
 	if breath > 0 then
 		add({
 			sample = "hiss",

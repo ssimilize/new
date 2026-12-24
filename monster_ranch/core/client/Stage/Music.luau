@@ -365,12 +365,19 @@ local HOT = 0.95
 local PARTY = 2 -- bars
 local HOME_BARS = 16
 
+-- Several read the same songs (the band, a land, a fight): they are worked out once.
+local read: { [any]: { [string]: Compiled } } = setmetatable({} :: any, { __mode = "k" })
+
 function Music.new(songs: { [string]: Page })
-	local compiled = {}
-	for id, song in songs do
-		local ok, result = pcall(Music.compile, song)
-		assert(ok, "song " .. id .. ": " .. tostring(result))
-		compiled[id] = result
+	local compiled = read[songs]
+	if not compiled then
+		compiled = {}
+		for id, song in songs do
+			local ok, result = pcall(Music.compile, song)
+			assert(ok, "song " .. id .. ": " .. tostring(result))
+			compiled[id] = result
+		end
+		read[songs] = compiled
 	end
 	return setmetatable({
 		_songs = compiled,
@@ -472,6 +479,17 @@ function Music.Section(self: any, name: string?, step: number?)
 	else
 		self._wish = mode
 	end
+end
+
+-- The page that plays goes on so many bars further.
+function Music.Skip(self: any, bars: number)
+	self._first -= bars
+end
+
+-- Who plays a part on the page of the theme.
+function Music.Band(self: any, part: string): string
+	local song = self._song
+	return song and song.pages.theme.band[part] or "round"
 end
 
 function Music.Begin(self: any, step: number)

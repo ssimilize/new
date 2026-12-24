@@ -21,12 +21,16 @@
 	  sung     of a layer: its `bend` is a tune, so it only moves by a fourth, a fifth or an octave and stays in the key
 
 	Every sound with a public id also has a layer of a built-in file, so it still answers when the id is gone.
+	  make     fn(options, take) -> { layers = { ... }, ... }: a sound that depends on a body (Sizes.luau, Wilds.luau)
+
 	The own sounds of the 36 pets' tricks and of the twelve finales stand in Jokes.luau, those of the hero's awakenings in
 	Awakes.luau.
 ]]
 
 local Awakes = require(script.Parent.Awakes)
 local Jokes = require(script.Parent.Jokes)
+local Sizes = require(script.Parent.Sizes)
+local Wilds = require(script.Parent.Wilds)
 
 local function bar(midi: number, delay: number?, gain: number?, long: number?): any
 	return {
@@ -843,7 +847,7 @@ local Sounds: { [string]: any } = {
 	},
 }
 
-for _, own in { Jokes, Awakes } do
+for _, own in { Jokes, Awakes, Sizes.Rows, Wilds.Rows } do
 	for name, sound in own do
 		Sounds[name] = sound
 	end

@@ -273,6 +273,29 @@ the thirtieth time?
 | [ ] | birth | sine hiss bar | a pet leaves for the stars | two and a half seconds without music |
 | [ ] | wind / rain / fire | wind / hiss / water, loops | | a seam in the loop? wind at pitch 0.7 to 1.4 |
 
+## The open world
+
+`build/score/sizes.*`, `growls`, `wilds` and `ring_<land>`; measured, never heard. Every one of them in four bodies where it says so.
+
+| | name | with | should be | listen for |
+|---|---|---|---|---|
+| [ ] | size | body 0 to 3, was | a cork, then she is larger / a dry pf, smaller | four octaves, one family |
+| [ ] | size.no | body | no light left: a rubber band that says no | it must not scold |
+| [ ] | lights / light | count, was | a chord, fuller with every Big | tiring after the fiftieth? |
+| [ ] | step / drop | body, stuff | nine stuffs under four feet; a kitten taps, a Hill is felt in the belly | is jelly jelly, is foil foil? |
+| [ ] | clash | body, other | the ring: who wins is heard | does the kitten that tickles a Hill make you laugh? |
+| [ ] | ring.pick / ring.swap / ring.bow | body | a choice laid down / one goes, one comes / before the fight | |
+| [ ] | ring.star / ring.sit / ring.win / ring.lose | count | a star / down, not hurt / a fanfare of toys / "again?" | losing must not be sad |
+| [ ] | hold.back / hold.keep | body | the Hold holds / she stays | |
+| [ ] | power.bolt / power.updraft / power.copy / power.comet | body | snap and hum / a breath and up / the same twice / a whistle and a warm whump | |
+| [ ] | power.bubble / power.float / power.blackhole / power.slam | body | bloops upwards / a chord without a beginning / backwards, then a burp / one blow, then the shelf rattles | |
+| [ ] | power.lasso / power.cloud / power.bloom / power.echo | body | whirl, crack, creak / a low pad and drops / a harp, plops / ping, and the answer | the whirl: a fan? |
+| [ ] | hill.gong | at | a mountain wakes; from far away late, soft and dull | the most important sound of the open world: goose bumps? |
+| [ ] | hill.rise / hill.laugh / hill.pull | stuff, body, count | roots tear / ho ho ho / a ribbon tightens | |
+| [ ] | hill.hollow / hill.sleep | at | a door as large as a church / down again, one breath, the birds come back | |
+| [ ] | call | land, count, answer | three friends sing the chord of a land | can you tell the nine lands apart? |
+| [ ] | home.place / home.pocket / work | body, place, count | set down / made small, into the pocket / one stroke of a workplace | |
+
 ## The voices
 
 `voices.wav` (happy, 36 lines at four weights) and `voice_<line>.wav` (everything one line says).

@@ -125,6 +125,69 @@ Stage.Buzz("medium")
 Everything with a note moves into the key of the song by itself. `line` and `kg` in the options of `Play` let a pet speak in her own voice
 (cheer, jump, yawn, squeak ...); critters do that already. What the player does and what answers: `audio/ACTIONS.md`.
 
+## One hears how big it is
+
+Bodies are 0 kitten, 1 horse, 2 house, 3 hill (`content/Big`), stuffs those of `content/Stuffs`. All options but `body` may be left out. Three takes of
+each, chosen by themselves. `Sizes.luau` has the details; **no person has heard these yet.** Ready to call:
+
+| Name for `Stage.Sound:Play(name, options)` | Options | When |
+|---|---|---|
+| `size` | `body, was, stuff, line, at` | in the frame of the tap; up and down, with her own voice when `line` is there. The body stands after 0.07 + 0.035 x larger size s |
+| `size.no` | `body` | not now |
+| `lights` | `count, was` | how many there are now, how many there were: a fuller chord, or notes that leave |
+| `light` | `count` | one arrives, the count-th |
+| `step` | `body, stuff, at` | a foot touches the ground |
+| `drop` | `body, stuff, force 0..1, at` | she lands |
+| `clash` | `body` winner, `other` loser, `stuff` and `line` of the winner, `soft` and `loser` (a line) of the other | second 0 of the hit. A kitten wins: the house falls after 0.42 s, the hill after 0.62 s |
+| `ring.pick` | `body` | thumb on a silhouette |
+| `ring.star` | `count 1..3` | a star round a head |
+| `ring.bow` `ring.sit` `ring.swap` | `body, stuff, line` | begin, out, the next one jumps in |
+| `ring.win` `ring.lose` `hold.keep` | | over; the lights stay with you |
+| `hold.back` | `body, stuff, line` | its lights go home into it |
+
+```lua
+Stage.Sound:Voice("staticat", "growl", { body = 2, stuff = "jelly", at = head })   -- "I am a house now". All 36, an octave a size, 0.7 to 1.3 s
+-- also swell, shrink (`size` says them), dizzy; and every older word with body = instead of kg =
+Stage.Moment("size", feet, { body = 3, was = 1, stuff = "ink", line = "staticat" })   -- sound, dust, lens, ground, buzz in one
+-- moments: size drop clash lights ring.star ring.sit ring.win ring.lose
+```
+
+**The music of a fight** is the song of the land, one bar a beat of the ring. The bar line falls on the clash:
+
+```lua
+Stage.Band:Ring({ closes = seconds until the next clash, beat = 2.4, size = 3, heat = 0.2 })   -- at the start, and at each new beat
+Stage.Band:RingPower()            -- the next bar shines
+Stage.Band:RingOver("won")        -- or "lost": two bars that come home, then the land. Without a word: at once (she ran away)
+Stage.Band:RingHold(true)         -- it sits in your hands: a music box; false when it is over
+```
+`size` = the largest body the foe can still have, `heat` = stars on both sides as a share. `Stage.OnBeat` and `Stage.Beat` run at the pace of the fight
+meanwhile, and four beats are one beat of the ring. No `Hush`, `Drop` or `Bang` in a fight: they send its music away.
+
+**Powers, Hills, lands, home** (`Wilds.luau`):
+
+| Name | Options | When |
+|---|---|---|
+| `power.<id>` | `body, at` | the button. All twelve. A kitten: one hit at 0 s; a horse: five along a line, one every 0.125 s; a house: a ring, 0 to 0.25 s; a hill: a breath of 0.4 s, then the land in seven steps of 0.25 s |
+| `hill.gong` | `at` | a Hill wakes. **Always give `at`, to everybody in the land**: the distance makes it late, soft and dull |
+| `hill.rise` `hill.laugh` | `stuff, at` (`body`) | the grass tears; it holds its belly |
+| `hill.pull` | `count 1..12, at` | the ribbon tightens |
+| `hill.hollow` `hill.sleep` | `at` | the cave opens; it lies down again |
+| `call` | `land, count 1..3, answer` | the chord of a land, one friend after the other; `answer`: the ground hums it back |
+| `home.place` `home.pocket` | `body, at` | set down; into the pocket |
+
+**Whose ears.** One call whenever the body changes, and once after `Stage.World`. Music and air of the ground follow it, and the hour of the sky:
+
+```lua
+Stage.Listen({ body = 0 })                    -- a kitten: slow, deep, close; 1 a horse, 2 a house, 3 a hill: wind and far bells
+Stage.Listen({ body = 1, dream = "halls" })   -- the tune of the land, played wrong
+Stage.Listen(nil)                             -- the old game: seesaw and flight
+Stage.Band:Stir()                             -- something begins: the music comes back (it plays 16 s, then rests up to a minute)
+Stage.Band:Still(120)                         -- after a Hill nothing begins for two minutes
+Stage.Works:Set({ { place = "garden", at = part }, ... })   -- who works at home now: together they are one rhythm
+```
+**Where it stands.** Whatever is played with `at` comes from its side: left, right, behind (duller). Nothing to do for it. What the player does
+herself is played without `at`.
+
 ## Music
 
 ```lua

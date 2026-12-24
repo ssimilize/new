@@ -11,6 +11,8 @@
 		pool:Start(row, { at, midi, length, gain, pitch, dull, keep, thin }) -> voice or nil
 		                                        row: Instruments.luau; nil when no voice is free or the file is missing;
 		                                        keep: voices it leaves free; thin: without `with` and `twin`
+		                                        side: where it comes from (Where.side); one of a few places that are always there, so a
+		                                        direction costs nothing for each voice. What has none is in the middle
 		pool:Step() -> number                   draws envelopes; how many voices still sound
 		pool:Cut(voice, seconds)                fades a voice out        pool:Silence(seconds)   all of them
 		pool:End(row, seconds)                  every voice that plays this row
@@ -23,6 +25,17 @@ local SoundService = game:GetService("SoundService")
 
 local Music = require(script.Parent.Music)
 local Samples = require(script.Parent.Samples)
+
+-- What arrives at the left and the right ear, and how dull: behind her own head one hears less of the high tones.
+local SIDES: { [string]: { number } } = {
+	left = { 1.25, 0.28 },
+	halfleft = { 1.15, 0.66 },
+	halfright = { 0.66, 1.15 },
+	right = { 0.28, 1.25 },
+	behind = { 0.8, 0.8, 2300 },
+	behindleft = { 1.05, 0.35, 2300 },
+	behindright = { 0.35, 1.05, 2300 },
+}
 
 local FADER = 3 -- the most an AudioFader does; the player does the rest
 
@@ -37,8 +50,8 @@ local function make(class: string, parent: Instance, props: { [string]: any }?):
 	return instance
 end
 
-local function wire(from: Instance, to: Instance): any
-	return make("Wire", from, { SourceInstance = from, TargetInstance = to })
+local function wire(from: Instance, to: Instance, pin: string?): any
+	return make("Wire", from, { SourceInstance = from, TargetInstance = to, TargetName = pin or "Input" })
 end
 
 function Audio.new()
@@ -68,6 +81,29 @@ function Audio.new()
 	local echo =
 		make("AudioEcho", root, { DelayTime = Music.STEP * 3, Feedback = 0.32, WetLevel = -9, DryLevel = 0 })
 	wire(echo, busses.music)
+
+	-- The sides: a voice goes into one of them instead of into the bus. A client without the mixer has a middle only.
+	local sides: { [string]: any } = {}
+	pcall(function()
+		local both = make("AudioChannelMixer", root, { Layout = (Enum :: any).AudioChannelLayout.Stereo })
+		wire(both, busses.effects)
+		for name, row in SIDES do
+			local into = if row[3]
+				then make(
+					"AudioFilter",
+					root,
+					{ FilterType = (Enum :: any).AudioFilterType.Lowpass12dB, Frequency = row[3] }
+				)
+				else make("AudioFader", root)
+			for index, pin in { "Left", "Right" } do
+				local ear = make("AudioFader", root, { Volume = row[index] })
+				wire(into, ear)
+				wire(ear, both, pin)
+			end
+			into.Name = name
+			sides[name] = into
+		end
+	end)
 
 	local mixer = SoundService :: any
 	local exact = pcall(function()
@@ -180,7 +216,7 @@ function Audio.new()
 			local target = if row.echo and bus == "music" and not echo.Bypass then echo else busses[bus]
 			if voice.bus ~= target then
 				voice.bus = target
-				voice.out.TargetInstance = target
+				voice.out.TargetInstance = voice.side or target
 			end
 			if sample.count then
 				local from, to = Samples.region(sample)
@@ -198,6 +234,11 @@ function Audio.new()
 			local voice = free(row, now, options.keep or 0)
 			if not voice then
 				return nil
+			end
+			local side = if bus == "effects" and options.side then sides[options.side] else nil
+			if voice.side ~= side then
+				voice.side = side
+				voice.out.TargetInstance = side or voice.bus
 			end
 			local player = voice.player
 			local sample: any = if row.sample then Samples.List[row.sample] else row

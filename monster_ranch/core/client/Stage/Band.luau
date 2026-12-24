@@ -22,6 +22,16 @@
 		band:Guest(player)           somebody else plays: { Step(self, step) -> notes, Near, Chord, Catch } like Music.luau,
 		                             from now on; nil: the song again, which kept its place. A Hush, Drop or Bang sends
 		                             the guest away (player.Gone = true): the big moments belong to the song
+		band:Ring({ closes, beat, size, heat })   the music of a fight (Ring.luau): the next clash is `closes` seconds away, a beat of the
+		                             ring lasts `beat` seconds. Call it when the fight begins and whenever a new beat does; the
+		                             bar line falls on the clash. size 0..3: the largest body the foe can still have
+		band:RingPower()             the next bar shines
+		band:RingOver("won" | "lost" | nil)   two bars that come home (nil: at once), then the land again
+		band:RingHold(on)            it sits in your hands: quiet, a music box; false: the land again
+		band:Ground({ body, night, dream })   on the ground: the song of the land, quiet and with room (Land.luau); nil: the
+		                             big band again. Stage.Listen calls it. A Hush, a Drop or a Bang still brings the big band, until
+		                             Resume, or for eight bars
+		band:Stir()                  something begins: the music on the ground comes back        band:Still(seconds)   it stays silent
 		band:Another() -> player     a second reader of the same songs (Music.luau), for a guest
 		band:Pause(on)               fades out and stops; comes back in on the grid (the window lost the focus)
 ]]
@@ -29,14 +39,29 @@
 local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
 
 local Instruments = require(script.Parent.Instruments)
+local Land = require(script.Parent.Land)
 local Music = require(script.Parent.Music)
+local Ring = require(script.Parent.Ring)
 
 local AHEAD = 0.2
 local VOICES = { 16, 28, 32 } -- by quality
+local SHOW = 128 -- sixteenths the big band plays on the ground after a Bang
 local EARLY = 3 -- sixteenths after a bar line in which a section still begins at once
 -- These wait when voices run short; the tune, the bass and the drum never do.
-local THIN = { chop = true, arp = true, octave = true, third = true } -- behind the others: one layer is enough
-local SPARE = { pad = 3, chop = 5, arp = 7, octave = 9, third = 8, under = 4, extra = 7, hat = 5, snare = 1 }
+local THIN = { chop = true, arp = true, octave = true, third = true, lift = true, foot = true } -- behind the others: one layer is enough
+local SPARE = {
+	foot = 1,
+	lift = 2,
+	pad = 3,
+	chop = 5,
+	arp = 7,
+	octave = 9,
+	third = 8,
+	under = 4,
+	extra = 7,
+	hat = 5,
+	snare = 1,
+}
 
 local Band = {}
 Band.__index = Band
@@ -51,6 +76,9 @@ function Band.new(audio: any, beat: any, songs: { [string]: any })
 		_next = 0, -- the next sixteenth to play
 		_playing = false,
 		_guest = nil :: any,
+		_ring = nil :: any, -- the guest, while it is a fight
+		_land = nil :: any, -- who plays on the ground
+		_show = 0, -- until this sixteenth the big band plays there too
 		_paused = false,
 		_volume = 0, -- what the player set
 		_duck = 1,
@@ -75,6 +103,9 @@ end
 function Band:World(id: string)
 	local dream: any = Worlds.ById[id]
 	self._music:World(if self._songs[id] or not dream then id else dream.song or id)
+	if self._land then
+		self._land:World(self._music._next or self._music.Id)
+	end
 	if not self._playing and self._music.Id then
 		self._playing = true
 		self:_begin("Begin") -- the first song
@@ -84,6 +115,7 @@ end
 -- A song starts with this instant: "Begin" or "Bang" of Music.
 function Band:_begin(how: string)
 	self._next = self._beat:Mark() * 4
+	self._show = self._next + SHOW
 	self._music[how](self._music, self._next)
 	if self._playing and self._volume > 0 and not self._paused then
 		self:_schedule() -- not in the next frame: now
@@ -105,7 +137,44 @@ end
 
 -- Who plays now: the guest, or the song.
 function Band:_who(): any
-	return self._guest or self._music
+	return self._guest or (if self:_grounded() then self._land else self._music)
+end
+
+function Band:_grounded(): boolean
+	return self._land ~= nil and self._next >= self._show
+end
+
+function Band:Ground(what: { body: number?, night: boolean?, dream: any }?)
+	if not what then
+		if self._land then
+			self._land = nil
+			self:_home()
+		end
+		return
+	end
+	local id = self._music._next or self._music.Id
+	if not id then
+		return -- no land, no song
+	end
+	if not self._land then
+		self._land = Land.new(self:Another(), id)
+		self._show = 0
+		self._pool:Silence(0.6)
+		self._next = math.max(0, math.ceil(self._beat:Exact() * 4))
+	end
+	self._land:Set(what)
+end
+
+function Band:Stir()
+	if self._land then
+		self._land:Stir()
+	end
+end
+
+function Band:Still(seconds: number)
+	if self._land then
+		self._land:Still(math.ceil(seconds / 2))
+	end
 end
 
 function Band:Guest(player: any)
@@ -127,11 +196,88 @@ function Band:_alone()
 	if self._guest then
 		self._guest.Gone = true
 		self._guest = nil
+		if self._ring then
+			self._ring = nil
+			self._beat:Steer()
+		end
 	end
+end
+
+-- ─── A fight ─────────────────────────────────────────────────────────────────────────
+
+function Band:Ring(what: { closes: number, beat: number, size: number?, heat: number? })
+	local id = self._music.Id
+	if not id then
+		return -- no land, no song
+	end
+	local fresh = self._ring == nil or self._ring._mode ~= "fight"
+	if fresh then
+		self:_alone()
+		local ring = Ring.new(self:Another(), id)
+		self:Guest(ring)
+		self._ring = ring
+	end
+	local jumped = self._beat:Steer(what.closes, what.beat)
+	if jumped or fresh then
+		self._pool:Silence(0.06)
+		self._next = math.max(0, math.ceil(self._beat:Exact() * 4))
+		self._ring._first = self._next // Music.STEPS
+	end
+	self._ring:Set(what)
+end
+
+function Band:RingPower()
+	if self._ring then
+		self._ring:Power()
+	end
+end
+
+function Band:RingOver(how: string?)
+	local ring = self._ring
+	if not ring then
+		return
+	elseif how then
+		self:_fresh()
+		ring:Over(how, self._next)
+	else
+		self:_home()
+	end
+end
+
+function Band:RingHold(on: boolean)
+	if on then
+		if not self._ring then
+			local id = self._music.Id
+			if not id then
+				return
+			end
+			self:_alone()
+			local ring = Ring.new(self:Another(), id)
+			self:Guest(ring)
+			self._ring = ring
+		end
+		self:_fresh()
+		self._ring:Hold(self._next)
+	elseif self._ring and self._ring._mode == "hold" then
+		self:_home()
+	end
+end
+
+-- This instant is a bar line, at the usual pace.
+function Band:_fresh()
+	self._pool:Silence(0.15)
+	self._next = self._beat:Mark() * 4
+end
+
+function Band:_home()
+	self:_alone()
+	self._pool:Silence(0.3)
+	self._next = math.max(0, math.ceil(self._beat:Exact() * 4))
 end
 
 function Band:Hush(what: { roll: number?, chord: boolean? }?)
 	self:_alone()
+	self._show = math.huge
 	self._music:Hush(what)
 	-- What was planned ahead is not played; the hush begins with the next sixteenth.
 	self._pool:Silence(0.08)
@@ -145,6 +291,7 @@ function Band:Bang()
 end
 
 function Band:Resume()
+	self._show = 0
 	self._music:Resume()
 end
 
@@ -165,6 +312,9 @@ end
 
 -- The world of the song, what is played of it ("home", "climb", "top", "dive", "land", "free") and the energy.
 function Band:Where(): (string?, string, number)
+	if self:_grounded() then
+		return self._land.Id, "ground", 0.4
+	end
 	return self._music:Where()
 end
 
@@ -209,13 +359,16 @@ function Band:_schedule()
 	local now = beat:Exact() * 4
 	-- What is over by more than 30 ms is left out, but the song keeps its place.
 	local first = now - 0.25
-	local last = now + (if self._audio.Exact then AHEAD else 0) / Music.STEP
+	local stretch = beat:Stretch()
+	local last = now + (if self._audio.Exact then AHEAD else 0) / (Music.STEP * stretch)
 	while self._next <= last do
 		local step = self._next
 		self._next += 1
 		local notes = self._music:Step(step) -- also when late: a bar line may change the world
 		if self._guest then
 			notes = self._guest:Step(step)
+		elseif self:_grounded() then
+			notes = self._land:Step(step)
 		end
 		if step >= first then
 			local at = beat:At(step / 4)
@@ -223,7 +376,7 @@ function Band:_schedule()
 				self._pool:Start(Instruments[note.instrument], {
 					at = at + (note.late or 0),
 					midi = note.midi,
-					length = if note.midi then note.length else nil,
+					length = if note.midi then note.length * stretch else nil,
 					gain = note.gain,
 					keep = SPARE[note.part] or 0,
 					part = note.part,
@@ -259,6 +412,9 @@ function Band:Step(dt: number)
 				self._next += 1
 			end
 		end
+	end
+	if self._ring and self._ring.Done then
+		self:_home()
 	end
 	self._pool:Step()
 end
