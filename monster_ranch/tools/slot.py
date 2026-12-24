@@ -25,7 +25,9 @@ that says so, the largest first. Run it again later or in smaller parts.
 import ctypes, msvcrt, os, re, shutil, subprocess, sys, tempfile, threading, time
 
 KINDS = {"test": 5, "shot": 3, "codex": 4, "heavy": 2, "draw": 4, "look": 3, "view": 4}
-NEEDS = {"test": 0.4, "shot": 1.1, "codex": 0.4, "heavy": 2.5, "draw": 0.7, "look": 1.5, "view": 0.35}  # GB; a test run needs this for each of its jobs
+NEEDS = {"test": 0.4, "shot": 1.1, "codex": 0.4, "heavy": 1.6, "draw": 0.7, "look": 1.5, "view": 0.35}  # GB; a test run needs this for each of its jobs
+# heavy: 2.5 until 24 Dec 2026, but the largest since that morning took 1.40, and the pet builds stood still for it. A Blender build of 3 GB is known by
+# its words after its first run
 KEEP = 1.8  # GB that stay free when everything that runs has grown to its size
 LEFT = 3.0  # GB Windows must still be able to hand out, page file included; half of it for a small one (needs below SMALL)
 DISK = 7.0  # GB of the drive that stay free for files. What is free above that counts as left to hand out: Windows makes the page file larger
@@ -202,6 +204,12 @@ def _before(path):
     return len(names)
 
 
+def _still(needs, peak, seconds):
+    """GB a program that has run for so long still counts for. It grows in its first minutes; what it has not taken by then it hardly ever takes
+    (24 Dec 2026: one had 1.4 GB kept for it for 45 minutes and used 0.3, while eight others waited for memory)."""
+    return peak + max(0.0, needs - peak) * min(1.0, max(0.15, 1 - (seconds - 60) / 240))
+
+
 def take(kind, say=True, needs=None):
     """Returns the place, once there is a free slot of this kind and memory for `needs` GB. Close it to give it back."""
     polite()
@@ -252,6 +260,7 @@ def watch(child, limit=None, place=None, say=True):
     job = k.CreateJobObjectW(None, None)
     k.AssignProcessToJobObject(job, int(child._handle))
     use, tight, began = _Use(), 0, time.time()
+    needs = place.needs if place else 0.0
     child.peak = 0.0
     try:
         while True:
@@ -267,6 +276,7 @@ def watch(child, limit=None, place=None, say=True):
             k.QueryInformationJobObject(job, 28, ctypes.byref(use), ctypes.sizeof(use), None)
             mine, child.peak = use.now / 2**30, use.peak / 2**30
             if place:
+                place.needs = _still(needs, child.peak, time.time() - began)
                 place.tell(child.peak, mine)
             free, left = memory()
             tight = tight + 1 if free < LAST[0] or left < LAST[1] else 0
@@ -300,8 +310,11 @@ def usual(kind, command):
     took = [peak for k, peak, _, _, c in _sizes() if k == kind and c == text][-3:]
     if took:
         return max(0.2, 1.1 * max(took))
+    if kind != "test":
+        return NEEDS[kind]
     jobs = re.search(r"--jobs[ =](\d+)", text)
-    return NEEDS[kind] * (int(jobs[1]) if jobs else 3) + 0.2 if kind == "test" else NEEDS[kind]
+    files = re.findall(r" (?!-)\S+/\S+", text.split(" -- ", 1)[-1] if " -- " in text else "")  # hero/pieces_1: one file, one job
+    return NEEDS[kind] * (int(jobs[1]) if jobs else min(3, len(files)) or 3) + 0.2
 
 
 def remember(kind, command, child, began):
