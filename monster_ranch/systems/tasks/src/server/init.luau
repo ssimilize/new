@@ -50,6 +50,7 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Foods = require(ReplicatedStorage.Content.Foods)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Config = require(ReplicatedStorage.Systems.Tasks.Config)
@@ -234,6 +235,19 @@ function shelf.Casts(place: any): { any }
 		})
 	end
 	return list
+end
+
+-- Something to eat, of this land.
+function shelf.Treat(player: any, land: string, n: number, why: string)
+	local foods = {}
+	for _, food in Foods.List do
+		if food.world == land then
+			table.insert(foods, food.id)
+		end
+	end
+	if #foods > 0 then
+		Bag:Add(player, "treat", foods[n % #foods + 1], 1, why)
+	end
 end
 
 function shelf.Finish(player: any, task: string): boolean

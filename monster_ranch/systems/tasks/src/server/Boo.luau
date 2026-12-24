@@ -5,7 +5,6 @@
 		Save  boo = { day, n }
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Foods = require(ReplicatedStorage.Content.Foods)
 local Boo = require(ReplicatedStorage.Systems.Tasks.Boo)
 local Rules = require(ReplicatedStorage.Systems.Tasks.Rules)
 
@@ -35,15 +34,7 @@ local function pay(player: any, it: any, size: number, at: any): number
 	local stars = Boo.stars(it, size)
 	local Bag = ctx:GetSystem("Bag")
 	Bag:Add(player, "star", "all", stars, "boo")
-	local foods = {}
-	for _, food in Foods.List do
-		if food.world == shelf.Land:At(at.x, at.z) then
-			table.insert(foods, food.id)
-		end
-	end
-	if #foods > 0 then
-		Bag:Add(player, "treat", foods[it.id % #foods + 1], 1, "boo")
-	end
+	shelf.Treat(player, shelf.Land:At(at.x, at.z), it.id, "boo")
 	return stars
 end
 

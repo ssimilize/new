@@ -1,6 +1,6 @@
 --[[
 	Mouse hole, as one sees it: a round black hole with a light that blinks in it. Below, only while I am in it, a burrow of three rooms;
-	what shuts the way has a face or a hunger, and gives way when its size is right.
+	what shuts the way has a face or a hunger, and gives way when its size is right. A place with `through` has another inside: ../Through.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Systems.Tasks
@@ -9,11 +9,14 @@ local Fit = require(Shared.Fit)
 local Plan = require(Shared.Kinds.Hole)
 local Ghost = require(script.Parent.Parent.Ghost)
 local Thing = require(script.Parent.Parent.Thing)
+local Through = require(script.Parent.Parent.Through)
 local Walls = require(script.Parent.Parent.Walls)
 
 local V, CF, TURN = Vector3.new, CFrame.new, CFrame.Angles
 local L, W, T, D = Plan.LONG, Plan.WIDE, Plan.TALL, Plan.DOOR
 local GLOW = { Color3.fromRGB(255, 206, 120), Color3.fromRGB(150, 230, 255), Color3.fromRGB(255, 160, 200) }
+local THROWN: { [string]: any } =
+	{ belly = { "sneeze", 0.55 }, lining = { "pop", 0.7 }, straw = { "burp", 0.9 } }
 local HINT = 26 -- studs from which the white hand shows how
 
 local Hole = {}
@@ -43,6 +46,12 @@ end
 
 function Hole:Show(state: any)
 	self.now = state.now
+	if self.place.through then
+		if self.way then
+			self.way:Show(state.now)
+		end
+		return
+	end
 	if self.seed ~= state.seed then
 		self.seed, self.plan = state.seed, Plan.make(state.now.seed)
 		if self.rooms then
@@ -247,7 +256,17 @@ function Hole:Step(dt: number)
 	self.time += dt
 	local this = self.shelf.ctx.Store:Get("session.Tasks.now")
 	local mine = this and this.task == self.place.id
-	if mine and not self.rooms then
+	if self.place.through then
+		if mine and not self.way then
+			self.way = Through.new(self.shelf, self.place, self.now)
+		elseif self.way and not mine then
+			self.way:Destroy()
+			self.way = nil
+		end
+		if self.way then
+			self.way:Step(dt)
+		end
+	elseif mine and not self.rooms then
 		self:_enter()
 	elseif self.rooms and not mine then
 		self:_leave()
@@ -259,6 +278,11 @@ function Hole:Step(dt: number)
 		self:_show(dt)
 	end
 	local pulse = math.max(0, math.sin(self.time * 2.6)) ^ 3
+	if self.place.through then
+		-- a heart beats in there
+		local t = self.time % 1.15
+		pulse = math.max(math.exp(-t * 7), 0.7 * math.exp(-((t - 0.27) % 1.15) * 7))
+	end
 	local size = 0.35 + 0.75 * pulse
 	self.blink.Size = V(size, size, size)
 	self.blink.PointLight.Brightness = 0.3 + 2 * pulse
@@ -275,7 +299,7 @@ function Hole:Step(dt: number)
 end
 
 function Hole:Prompt(): string?
-	return if self.rooms then nil else "paw"
+	return if self.rooms or self.way then nil else "paw"
 end
 
 function Hole:Oops(_what: string)
@@ -296,11 +320,21 @@ function Hole:Feast(_stars: number)
 	self.shelf.Stage.Moment("bullseye", at)
 	self.shelf.Stage.Fx:Burst("petals", at, { size = 2 })
 	self.shelf.Stage.Buzz("medium")
+	local thrown = THROWN[self.place.through]
+	if thrown then
+		-- it tickled him, or the straw is out: she comes flying
+		self.shelf.Mount:Fling(38)
+		self.shelf.Stage.Sound:Play(thrown[1], { at = at, pitch = thrown[2] })
+		self.shelf.Stage.Fx:Burst("poof", at, { size = 2.5 })
+	end
 end
 
 function Hole:Destroy()
 	if self.rooms then
 		self:_leave()
+	end
+	if self.way then
+		self.way:Destroy()
 	end
 	self.shelf.Kit:Drop(self.hill)
 	self.blink:Destroy()

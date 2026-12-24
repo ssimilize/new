@@ -1,7 +1,7 @@
 -- The mouse hole: the entrance, and every room from the eyes of a kitten. python tools/shot.py tasks/hole --strip 3 --size 568x320
 return function(s)
 	local Film = require("../tests/Film")
-	local f = Film.new(s, { task = "under_the_dog", at = { 4, 20 }, size = 0, lights = 1 })
+	local f = Film.new(s, { task = "drain", at = { 4, 20 }, size = 0, lights = 1 })
 	local function where()
 		local eye = s.workspace.CurrentCamera.CFrame.Position
 		local at = s.Core and f.real.c.kernel:Get("Mount"):Place().Position
@@ -24,7 +24,7 @@ return function(s)
 		if not view.rooms then
 			break
 		end
-		local hint = Tasks:Hint(s.player, "under_the_dog")
+		local hint = Tasks:Hint(s.player, "drain")
 		if hint.x then
 			Mount:Put(s.player, hint.x, -240, hint.z, "film", math.pi)
 		end

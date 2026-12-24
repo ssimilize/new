@@ -4,16 +4,21 @@
 
 	open[task].now = { seed, rooms = { r1 = { key, open = false } } }     open for good, also when the light is taken back
 	Begin -> { fit = "big" | "fits" }        Oops "stuck": too big for the hole
+	A place with `through` leads through and has no rooms: ../Through.
 	Somebody who comes late finds the doors open; when the last one has left, another burrow lies there.
 ]]
 local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
 local Config = require(Shared.Config)
 local Fit = require(Shared.Fit)
 local Plan = require(Shared.Kinds.Hole)
+local Through = require(script.Parent.Parent.Through)
 
 local Hole = {}
 
 function Hole.Open(shelf: any, place: any, seed: number): any
+	if place.through then
+		return Through.Open(seed)
+	end
 	local now = { seed = seed, rooms = {} }
 	local frame = Plan.frame(place)
 	for n, room in Plan.make(seed).rooms do
@@ -35,7 +40,7 @@ function Hole.Open(shelf: any, place: any, seed: number): any
 end
 
 function Hole.Close(shelf: any, _place: any, now: any)
-	for _, row in now.rooms do
+	for _, row in now.rooms or {} do
 		shelf.DropPiece(row.key)
 	end
 end
@@ -51,7 +56,7 @@ end
 -- The last one has left a burrow in which something was moved.
 local function fresh(shelf: any, place: any, now: any)
 	if next(shelf.In(place.id)) == nil then
-		for _, row in now.rooms do
+		for _, row in now.rooms or {} do
 			if row.open then
 				shelf.Again(place.id)
 				return
@@ -72,6 +77,16 @@ function Hole.Begin(shelf: any, place: any, _now: any, player: any): any
 end
 
 function Hole.Tick(shelf: any, place: any, now: any)
+	if place.through then
+		Through.Tick(shelf, place, now, Config.UNDER, function(player, done)
+			shelf.Free(player)
+			surface(shelf, place, player, done)
+			if done then
+				shelf.Finish(player, place.id)
+			end
+		end)
+		return
+	end
 	local plan = Plan.make(now.seed)
 	local opened, way = false, true
 	for n, room in plan.rooms do
@@ -118,7 +133,9 @@ end
 
 -- Room by room: its key, then through; a light that is missing is taken back from the room before.
 function Hole.Hint(shelf: any, place: any, now: any, player: any, this: any?): any
-	if not this then
+	if place.through then
+		return Through.Hint(shelf, place, now, player, this)
+	elseif not this then
 		return { x = place.x, z = place.z, size = 0 }
 	end
 	local frame = Plan.frame(place)

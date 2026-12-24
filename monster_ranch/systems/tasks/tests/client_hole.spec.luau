@@ -6,8 +6,8 @@ return function(t)
 
 	describe("The mouse hole on a phone", function()
 		it("is a burrow below, room after room, and daylight again", function()
-			local r, c, _, p = phone(1, -140, 33)
-			local ID = "under_the_dog"
+			local r, c, _, p = phone(1, -300, -240)
+			local ID = "drain"
 			r:Ask(ID)
 			c:Advance(1.2, FRAME)
 			local view, mount = r:View(ID), c.kernel:Get("Mount")

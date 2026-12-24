@@ -1,0 +1,22 @@
+{
+	"id": "burrow",
+	"name": "Inside the mouse holes",
+	"purpose": "How the insides of the mouse holes look: the way under the dog, through the lining, under the sugar; the mouse's parlour, the snail's library, the den of the odd socks. Shapes only; what happens in there is system tasks (Kinds/Hole, Kinds/Through).",
+	"lane": "games",
+	"milestone": "M1",
+	"moscow": "should",
+	"depends_on": [],
+	"api": [
+		"Kit: <land>/task_pass, _pass_fold, _pass_end; toon/task_in_<inside>, toon/task_in_<inside>_wall"
+	],
+	"events": [],
+	"extension_points": [
+		"src/shared/Kit: another inside is one more module; tasks Config names it"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 1,
+		"instances": 0,
+		"note": "recipes only, baked when somebody goes in"
+	}
+}

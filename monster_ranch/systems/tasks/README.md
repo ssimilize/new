@@ -13,6 +13,7 @@ section tasks. State and API: the headers of `src/server/init.luau` and `src/cli
 | `keyhole` | a mouse before a wardrobe and a tiny door | slide the thing small, carry it in on your back, slide it big | who grows inside flies out like a cork | the mouse sits on it |
 | `lookout` | two huge prints on a square | stand up as a hill, turn, tap what glitters (3 of 6) | too small: a stretch and a hop | marks on the map for what was found |
 | `hole` | a light that blinks in a round black hole | three rooms, each shut by something in the wrong size | too big: a bump | out again in daylight |
+| `hole` with `through` | the light in the hole beats like a heart | a long warm tunnel whose walls lean in with every breath: wait in the hollows, run when they part; out beside his ear, at her chin, behind the sugar | squeezed out like a pip, back into the hollow; a horse tickles, a house is coughed up | the dog sneezes her out; what she found in there is something to eat |
 | `race` | a snail with a flag | six hoops with ears, each as wide as the body it wants | the hoop shakes its head | confetti, the best time stays |
 | `bedtime` | a house-sized sleeper in the road and a queue behind it | slide it only while its bubble grows, carry it to its bed | a pop throws it off your back | a blanket |
 | `scales` | a crooked plank, a stone that looks to the heavy side | slide the things until they weigh what the snail laid down | it tips over to the other side; a bird sits down on it | the snail hops |

@@ -5,7 +5,7 @@ return function(t)
 	local Config = t.Shared("Tasks", "Config")
 	local Fit = t.Shared("Tasks", "Fit")
 	local Plan = t.Shared("Tasks", "Kinds.Hole")
-	local ID = "under_the_dog"
+	local ID = "drain"
 
 	local function inside(lights)
 		local w = World.new()
