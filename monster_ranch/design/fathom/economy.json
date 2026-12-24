@@ -9,7 +9,7 @@
   "lands": "1 + landfall",
   "book": "1 + family + under + total_foreign",
   "places": "home + 2 + step(home >= 9)",
-  "homebig": "1 + families + 2*(home + 1) + max(0, sources - 9)",
+  "homebig": "1 + family + under + 2*(home + 1) + max(0, sources - 9)",
   "hour": "floor(t/3600)",
   "waysopen": "min(1 + step(t >= 900) + step(t >= 1170), 3) + 2*min(5, hour) + max(0, min(15, hour - 5)) + step(hour >= 8) + step(hour >= 60)",
   "depth": "total_floors",
@@ -27,11 +27,9 @@
   "opened": "0.05*n_carry_egg + n_born_own",
   "store": "home + 2 + step(home >= 9)",
   "pieces": "(40 if home < 1 else (60 if home < 2 else (80 if home < 3 else (110 if home < 4 else (140 if home < 5 else (170 if home < 6 else (200 if home < 7 else (230 if home < 8 else (260 if home < 9 else 300)))))))))",
-  "stoneneed": "(0 if home < 1 else (0 if home < 2 else (0 if home < 3 else (67 if home < 4 else (109 if home < 5 else (160 if home < 6 else (234 if home < 7 else (334 if home < 8 else (510 if home < 9 else 0)))))))))",
   "tonight": "0.5*homebig",
-  "stonework": "step(blocks < stoneneed)",
-  "stonerate": "stonework*(12 if tonight >= 16 else (5 if tonight >= 6 else 2))",
-  "stonebig": "stonework*(16 if tonight >= 16 else (6 if tonight >= 6 else 2))",
+  "stonework": "0",
+  "stonebig": "0",
   "benches": "places - 2*stonework",
   "rest": "tonight - stonebig",
   "k_hill": "max(0, min(benches, 1 + grown, floor(rest/8)))",
@@ -49,12 +47,12 @@
   "ready": "step(lh + famh + waiting_hearts >= need - 0.1)",
   "pages": "(27 + open)*open",
   "beaten": "n_champion + n_champion_old",
-  "cloudhome": "floor(under*(open - 3)/6 + 0.01)",
+  "cloudhome": "min(under, 3*max(0, open - 6))",
   "families": "family + cloudhome",
   "wildfam": "3*lands + lands*max(borrowed_hill, step(big >= 8))",
   "waiting_hearts": "0",
   "belltime": "t*max(0, day - 1 + late - 14*calendar)/max(1, day - 1)",
-  "guestleft": "18 + 18/7*(day - 1) - guestheld - guestgone - under",
+  "guestleft": "guestsout + guestsout/7*max(0, day - 1) - guestheld - guestgone",
   "today": "1 + (t - daystart)/1440",
   "gongsky": "floor(9*(1 - (8/9)**n_hill) + 0.5)",
   "skies": "max(find, gongsky)",
@@ -62,10 +60,18 @@
   "world": "9 if calendar < 0.5 else 3 + min(6, floor((day - 1 + late)/21))",
   "homestars": "300 if home < 1 else (900 if home < 2 else (2000 if home < 3 else (4000 if home < 4 else (7000 if home < 5 else (11000 if home < 6 else (16000 if home < 7 else (24000 if home < 8 else (36000))))))))",
   "looks": "n_look + n_first_gold",
-  "pressprice": "(150 if o_press < 10-0.02 else (300 if o_press < 20-0.02 else 600))",
   "stepstars": "0 if home > 8.5 else homestars",
   "hemfree": "min(40, floor(max(0, stars - stepstars)/500))",
-  "hemlights": "stitches"
+  "hemlights": "stitches",
+  "rise": "floor(t/1440) + day - 1",
+  "nextcap": "min((1 if n_c_race < 0.5 else 99), (2 if n_c_herd < 0.5 and big >= 3 - 0.02 else 99), (3 if n_c_stalk < 0.5 and not (n_owngame > 0.01) else 99), (4 if n_c_seesaw < 0.5 and big >= 3 - 0.02 else 99), (5 if n_c_cord < 0.5 else 99), (6 if n_c_pearls < 0.5 else 99), (7 if n_c_trail < 0.5 else 99), (8 if n_c_camp < 0.5 and (family + under) >= 2 - 0.02 and not (n_rival > 0.01) else 99), (9 if n_c_bath < 0.5 and not (bath) else 99), (10 if n_c_sumo < 0.5 and big >= 3 - 0.02 else 99), (11 if n_c_duet < 0.5 and (family + under) >= 2 - 0.02 and not (duets) else 99), (12 if n_c_hide < 0.5 and not (n_hide > 0.01) else 99), (13 if n_c_pair < 0.5 and (family + under) >= 3 - 0.02 and not (total_egg >= 0.9) else 99), (14 if n_c_hiccups < 0.5 and big >= 3 - 0.02 else 99), (15 if n_c_picnic < 0.5 else 99), (16 if n_c_bedtime < 0.5 and big >= 3 - 0.02 else 99), (17 if n_c_wish < 0.5 and (home + 1) >= 2 - 0.02 else 99), (18 if n_c_dash < 0.5 else 99), (19 if n_c_flower < 0.5 else 99), (20 if n_c_lining < 0.5 else 99), (21 if n_c_wonder < 0.5 and not (n_wonder > 0.01) else 99), (22 if n_c_tug < 0.5 and big >= 3 - 0.02 else 99), (23 if n_c_seek < 0.5 else 99), (24 if n_c_rope < 0.5 and big >= 3 - 0.02 else 99), (25 if n_c_row < 0.5 and (home + 1) >= 3 - 0.02 else 99), (26 if n_c_rival < 0.5 and (family + under) >= 3 - 0.02 else 99), (27 if n_c_float < 0.5 else 99), (28 if n_c_lamps < 0.5 else 99), (29 if n_c_pond < 0.5 and big >= 3 - 0.02 else 99), (30 if n_c_stowaway < 0.5 else 99), (31 if n_c_boats < 0.5 else 99), (32 if n_c_bubble < 0.5 else 99), (33 if n_c_carried < 0.5 else 99), (34 if n_c_dusk < 0.5 and big >= 3 - 0.02 and not (n_dusk > 0.01) and day - 1 + late >= 28*calendar else 99), (35 if n_c_bell < 0.5 and big >= 3 - 0.02 else 99), (36 if n_c_wash < 0.5 else 99), (37 if n_c_shot < 0.5 else 99), (38 if n_c_toe < 0.5 else 99), (39 if n_c_dents < 0.5 and big >= 4 - 0.02 and (family + under) >= 3 - 0.02 else 99), (40 if n_c_hollow < 0.5 and not (n_hill > 0.01) else 99), (41 if n_c_cloud < 0.5 and big >= 8 - 0.02 and not (n_cloud > 0.01) else 99), (42 if n_c_law < 0.5 and big >= 8 - 0.02 and not (law >= 0.9) else 99), (43 if n_c_visit < 0.5 else 99), (44 if n_c_party < 0.5 else 99), (45 if n_c_swap < 0.5 and (family + under) >= 4 - 0.02 else 99), (46 if n_c_night < 0.5 and (home + 1) >= 3 - 0.02 and not (night >= 0.9) and home >= 2 and eye and day - 1 + late >= 14*calendar else 99), (47 if n_c_dream < 0.5 and not (n_dream > 0.01) and dreams_open else 99), (48 if n_c_cup < 0.5 and (family + under) >= 3 - 0.02 and not (n_cup > 0.01 or n_cup_round > 0.01) and small_cup else 99), (49 if n_c_fires < 0.5 and (family + under) >= 3 - 0.02 and not (n_fires > 0.01) else 99), 99)",
+  "due": "min(9, floor((day + 1)/2))",
+  "guestsout": "min(9, under)",
+  "unitneed": "0 if home > 8.5 else (20 if home < 1 else (60 if home < 2 else (120 if home < 3 else (200 if home < 4 else (325 if home < 5 else (480 if home < 6 else (700 if home < 7 else (1000 if home < 8 else 1530))))))))",
+  "craterate": "0.5*(k_kitten + 2*k_horse + 5*k_house + 12*k_hill)",
+  "hillsmet": "n_hill + n_call_hill + n_hill_again",
+  "gongs": "max(0, floor((t - 1170)/1200) + 1)",
+  "flagplaces": "(step(n_c_race>=0.9) + step(n_c_herd>=0.9) + step(n_c_sumo>=0.9) + step(n_c_dash>=0.9) + step(n_c_trail>=0.9) + 1)*lands"
  },
  "resources": {
   "stars": {
@@ -73,10 +79,11 @@
   },
   "material": {
    "start": 0,
-   "cap": "60 + 200*places"
+   "cap": "200 + 220*places"
   },
   "trust": {
-   "start": 2
+   "start": 2,
+   "cap": "2 if family < 1 else (3 if (family + 1) % 4 == 0 else (3 if (family + 1) % 4 == 1 else (5 if (family + 1) % 4 == 2 else 8)))"
   },
   "hearts": {
    "start": 0
@@ -94,9 +101,6 @@
   "treats": {
    "start": 0,
    "cap": 30
-  },
-  "blocks": {
-   "start": 0
   },
   "egg": {
    "start": 0,
@@ -215,10 +219,6 @@
    "start": 0,
    "cap": 12
   },
-  "stones": {
-   "start": 0,
-   "cap": "stonerate*store"
-  },
   "nightused": {
    "start": 0
   },
@@ -285,9 +285,6 @@
   "eyeday": {
    "start": 0
   },
-  "eyetime": {
-   "start": 0
-  },
   "yardday": {
    "start": 0
   },
@@ -297,40 +294,7 @@
   "o_camp": {
    "start": 0
   },
-  "o_problem": {
-   "start": 0
-  },
-  "o_race": {
-   "start": 0
-  },
-  "o_herd": {
-   "start": 0
-  },
-  "o_hide": {
-   "start": 0
-  },
-  "o_sumo": {
-   "start": 0
-  },
-  "o_dash": {
-   "start": 0
-  },
-  "o_owngame_again": {
-   "start": 0
-  },
-  "o_raft": {
-   "start": 0
-  },
-  "o_trail": {
-   "start": 0
-  },
-  "o_boo": {
-   "start": 0
-  },
   "oldused": {
-   "start": 0
-  },
-  "o_hole": {
    "start": 0
   },
   "dw_ring": {
@@ -470,6 +434,77 @@
   },
   "stitches": {
    "start": 0
+  },
+  "risemark": {
+   "start": 0
+  },
+  "hung": {
+   "start": 0
+  },
+  "l_race": {
+   "start": 0
+  },
+  "l_herd": {
+   "start": 0
+  },
+  "l_hide": {
+   "start": 0
+  },
+  "l_sumo": {
+   "start": 0
+  },
+  "l_dash": {
+   "start": 0
+  },
+  "l_owngame_again": {
+   "start": 0
+  },
+  "l_trail": {
+   "start": 0
+  },
+  "l_raft": {
+   "start": 0
+  },
+  "l_boo": {
+   "start": 0
+  },
+  "l_problem": {
+   "start": 0
+  },
+  "l_mouse": {
+   "start": 0
+  },
+  "gtrust": {
+   "start": 0,
+   "cap": "(3 if under % 3 < 1.98 else 5)"
+  },
+  "gmeet": {
+   "start": 0
+  },
+  "crate": {
+   "start": 0,
+   "cap": "craterate*store"
+  },
+  "hillmark": {
+   "start": 0
+  },
+  "gongmark": {
+   "start": 0
+  },
+  "fire": {
+   "start": 0
+  },
+  "flagtry": {
+   "start": 0
+  },
+  "o_nb": {
+   "start": 0
+  },
+  "nbwin": {
+   "start": 0
+  },
+  "homeseen": {
+   "start": 0
   }
  },
  "actions": [
@@ -548,7 +583,7 @@
     "guestheld": 1,
     "dw_ring": 1
    },
-   "requires": "family >= 1 and t >= 780 and guestleft >= 3"
+   "requires": "family >= 1 and t >= 780 and guestleft >= 0.9"
   },
   {
    "id": "invited",
@@ -575,15 +610,15 @@
     "stars": 150,
     "rivalwin": "step(rivalweek < 9)",
     "sky": 1,
-    "trust": "1.5*(1 - known)",
     "memories": "1.5*fresh*step(n_rival*1.5 < 1*book)",
     "egg": "0.5000*fresh*step(n_rival*1.5 < 1*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(2.167 + 0.42) + 4*hasegg*step(dw_camp < 0.98)",
     "rivalweek": 1,
     "o_camp": 1,
-    "dw_camp": 1
+    "dw_camp": 1,
+    "fire": 1
    },
-   "requires": "family >= 2 and t >= 2000 and o_camp < lands*today - 0.02"
+   "requires": "family >= 2 and t >= 2000 and o_camp < lands - 0.02"
   },
   {
    "id": "champion",
@@ -648,17 +683,17 @@
    "yields": {
     "stars": 90,
     "things": 1,
-    "hearts": "1/6",
+    "hearts": "0.16666666666666666*step(u_hole < 6-0.02)*step(landdone < open - 0.01)",
     "material": 8,
     "memories": "1.2*fresh*step(n_newhole*1.2 < 2*book)",
     "egg": "0.4000*fresh*step(n_newhole*1.2 < 2*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(1.533 + 0.42) + 4*hasegg*step(dw_hole < 0.98)",
     "u_hole": 1,
-    "lh": 0.16666666666666666,
+    "lh": "0.16666666666666666*step(u_hole < 6-0.02)*step(landdone < open - 0.01)",
     "dw_hole": 1,
     "saw_hole": 1
    },
-   "requires": "t >= 360 and u_hole < 6 - 0.01 and landdone < open - 0.01"
+   "requires": "t >= 360 and n_newhole < 6*lands - 0.02 and (u_hole < 6 - 0.02 or landdone > open - 0.01)"
   },
   {
    "id": "mouse",
@@ -673,10 +708,10 @@
     "memories": "0.6*fresh*step(n_mouse*0.6 < 2*book)",
     "egg": "0.2000*fresh*step(n_mouse*0.6 < 2*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(1.533 + 0.42) + 4*hasegg*step(dw_hole < 0.98)",
-    "o_hole": 1,
-    "dw_hole": 1
+    "dw_hole": 1,
+    "l_mouse": "max(0, rise - l_mouse) + 1/(6*lands)"
    },
-   "requires": "n_newhole >= 5.9 and o_hole < 6*lands*today - 0.02"
+   "requires": "n_newhole >= 5.9 and l_mouse < rise + 1 - 0.5/(6*lands)"
   },
   {
    "id": "bigproblem",
@@ -686,16 +721,16 @@
    "seconds": 740,
    "yields": {
     "stars": 1080,
-    "hearts": 1.5,
+    "hearts": "1.5*step(u_big < 0.98)*step(landdone < open - 0.01)",
     "material": 12,
     "memories": "3*fresh*step(n_bigproblem*3 < 1*book)",
     "egg": "1.0000*fresh*step(n_bigproblem*3 < 1*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(12.333)",
     "u_big": 1,
-    "lh": 1.5,
+    "lh": "1.5*step(u_big < 0.98)*step(landdone < open - 0.01)",
     "saw_story": 1
    },
-   "requires": "t >= 780 and u_big < 1 - 0.01 and landdone < open - 0.01 and landdone < 2.98"
+   "requires": "t >= 780 and n_bigproblem < min(3, lands) - 0.02 and (u_big < 0.98 or landdone > open - 0.01)"
   },
   {
    "id": "wrong",
@@ -705,17 +740,17 @@
    "seconds": 125,
    "yields": {
     "stars": 100,
-    "hearts": 0.5,
+    "hearts": "0.5*step(u_wrong < 3-0.02)*step(landdone < open - 0.01)",
     "material": 10,
     "memories": "1.6*fresh*step(n_wrong*1.6 < 1*book)",
     "egg": "0.5333*fresh*step(n_wrong*1.6 < 1*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(2.083) + 4*hasegg*step(dw_problem < 0.98)",
     "u_wrong": 1,
-    "lh": 0.5,
+    "lh": "0.5*step(u_wrong < 3-0.02)*step(landdone < open - 0.01)",
     "dw_problem": 1,
     "saw_wrong": 1
    },
-   "requires": "t >= 130 and u_wrong < 3 - 0.01 and landdone < open - 0.01"
+   "requires": "t >= 130 and n_wrong < 3*lands - 0.02 and (u_wrong < 3 - 0.02 or landdone > open - 0.01)"
   },
   {
    "id": "problem",
@@ -729,10 +764,10 @@
     "memories": "1.6*fresh*step(n_problem*1.6 < 3*book)",
     "egg": "0.5333*fresh*step(n_problem*1.6 < 3*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(2.083) + 4*hasegg*step(dw_problem < 0.98)",
-    "o_problem": 1,
-    "dw_problem": 1
+    "dw_problem": 1,
+    "l_problem": "max(0, rise - l_problem) + 1/(8*lands)"
    },
-   "requires": "n_wrong >= 2.9 and o_problem < 8*lands*today - 0.02"
+   "requires": "n_wrong >= 2.9 and l_problem < rise + 1 - 0.5/(8*lands)"
   },
   {
    "id": "owngame",
@@ -742,16 +777,16 @@
    "seconds": 200,
    "yields": {
     "stars": 270,
-    "hearts": 1,
+    "hearts": "1*step(u_game < 1-0.02)*step(landdone < open - 0.01)",
     "memories": "3*fresh*step(n_owngame*3 < 1*book)",
     "egg": "1.0000*fresh*step(n_owngame*3 < 1*book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(3.333) + 4*hasegg*step(dw_owngame_again < 0.98)",
     "u_game": 1,
-    "lh": 1,
+    "lh": "1*step(u_game < 1-0.02)*step(landdone < open - 0.01)",
     "dw_owngame_again": 1,
     "saw_game": 1
    },
-   "requires": "t >= 780 and u_game < 1 - 0.01 and landdone < open - 0.01"
+   "requires": "t >= 780 and n_owngame < 1*lands - 0.02 and (u_game < 1 - 0.02 or landdone > open - 0.01)"
   },
   {
    "id": "race",
@@ -759,14 +794,15 @@
    "label": "four-gate race",
    "kind": "active",
    "seconds": 180,
-   "requires": "family >= 1 and t >= 780 and o_race < 1*lands*today - 0.02",
+   "requires": "family >= 1 and n_c_race >= 0.9 and l_race < rise + 1 - 0.5/(1*lands)",
    "yields": {
-    "o_race": 1,
     "stars": 225.0,
     "memories": "3*fresh*step(n_race*3 < book)",
     "egg": "1.0000*fresh*step(n_race*3 < book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(3.000) + 4*hasegg*step(dw_race < 0.98)",
-    "dw_race": 1
+    "dw_race": 1,
+    "l_race": "max(0, rise - l_race) + 1/(1*lands)",
+    "flagtry": 1
    }
   },
   {
@@ -775,14 +811,15 @@
    "label": "herd crossing",
    "kind": "active",
    "seconds": 300,
-   "requires": "family >= 1 and t >= 780 and o_herd < 1*lands*today - 0.02",
+   "requires": "family >= 1 and n_c_herd >= 0.9 and l_herd < rise + 1 - 0.5/(1*lands)",
    "yields": {
-    "o_herd": 1,
     "stars": 375.0,
     "memories": "3*fresh*step(n_herd*3 < book)",
     "egg": "1.0000*fresh*step(n_herd*3 < book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(5.000) + 4*hasegg*step(dw_herd < 0.98)",
-    "dw_herd": 1
+    "dw_herd": 1,
+    "l_herd": "max(0, rise - l_herd) + 1/(1*lands)",
+    "flagtry": 1
    }
   },
   {
@@ -791,14 +828,15 @@
    "label": "any-size hide and seek",
    "kind": "active",
    "seconds": 240,
-   "requires": "family >= 1 and t >= 780 and o_hide < 1*lands*today - 0.02",
+   "requires": "family >= 1 and t >= 780 and l_hide < rise + 1 - 0.5/(1*lands)",
    "yields": {
-    "o_hide": 1,
     "stars": 300.0,
     "memories": "3*fresh*step(n_hide*3 < book)",
     "egg": "1.0000*fresh*step(n_hide*3 < book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(4.000) + 4*hasegg*step(dw_hide < 0.98)",
-    "dw_hide": 1
+    "dw_hide": 1,
+    "l_hide": "max(0, rise - l_hide) + 1/(1*lands)",
+    "flagtry": 1
    }
   },
   {
@@ -807,14 +845,15 @@
    "label": "pancake sumo",
    "kind": "active",
    "seconds": 60,
-   "requires": "family >= 1 and t >= 780 and o_sumo < 2*lands*today - 0.02",
+   "requires": "family >= 1 and n_c_sumo >= 0.9 and l_sumo < rise + 1 - 0.5/(2*lands)",
    "yields": {
-    "o_sumo": 1,
     "stars": 75.0,
     "memories": "3*fresh*step(n_sumo*3 < book)",
     "egg": "1.0000*fresh*step(n_sumo*3 < book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(1.000) + 4*hasegg*step(dw_sumo < 0.98)",
-    "dw_sumo": 1
+    "dw_sumo": 1,
+    "l_sumo": "max(0, rise - l_sumo) + 1/(2*lands)",
+    "flagtry": 1
    }
   },
   {
@@ -823,14 +862,15 @@
    "label": "muchling dash",
    "kind": "active",
    "seconds": 90,
-   "requires": "family >= 1 and t >= 780 and o_dash < 1*lands*today - 0.02",
+   "requires": "family >= 1 and n_c_dash >= 0.9 and l_dash < rise + 1 - 0.5/(1*lands)",
    "yields": {
-    "o_dash": 1,
     "stars": 112.5,
     "memories": "3*fresh*step(n_dash*3 < book)",
     "egg": "1.0000*fresh*step(n_dash*3 < book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(1.500) + 4*hasegg*step(dw_dash < 0.98)",
-    "dw_dash": 1
+    "dw_dash": 1,
+    "l_dash": "max(0, rise - l_dash) + 1/(1*lands)",
+    "flagtry": 1
    }
   },
   {
@@ -839,14 +879,14 @@
    "label": "the land's own game again",
    "kind": "active",
    "seconds": 200,
-   "requires": "family >= 1 and t >= 780 and o_owngame_again < 1*lands*today - 0.02 and landdone >= 0.9",
+   "requires": "family >= 1 and n_owngame >= 0.9 and l_owngame_again < rise + 1 - 0.5/(1*lands)",
    "yields": {
-    "o_owngame_again": 1,
     "stars": 250.0,
     "memories": "3*fresh*step(n_owngame_again*3 < book)",
     "egg": "1.0000*fresh*step(n_owngame_again*3 < book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(3.333) + 4*hasegg*step(dw_owngame_again < 0.98)",
-    "dw_owngame_again": 1
+    "dw_owngame_again": 1,
+    "l_owngame_again": "max(0, rise - l_owngame_again) + 1/(1*lands)"
    }
   },
   {
@@ -855,14 +895,14 @@
    "label": "hill raft (Jelly Lagoon)",
    "kind": "active",
    "seconds": 900,
-   "requires": "family >= 1 and t >= 780 and o_raft < step(lands >= 3)*today - 0.02 and light >= 1",
+   "requires": "light >= 1 and lands >= 3 and l_raft < rise + 1 - 0.5/(1)",
    "yields": {
-    "o_raft": 1,
     "stars": 1125.0,
     "memories": "3*fresh*step(n_raft*3 < book)",
     "egg": "1.0000*fresh*step(n_raft*3 < book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(15.000) + 4*hasegg*step(dw_raft < 0.98)",
-    "dw_raft": 1
+    "dw_raft": 1,
+    "l_raft": "max(0, rise - l_raft) + 1/(1)"
    }
   },
   {
@@ -871,15 +911,16 @@
    "label": "footprint trail",
    "kind": "active",
    "seconds": 720,
-   "requires": "family >= 1 and t >= 780 and o_trail < 1*lands*today - 0.02",
+   "requires": "family >= 1 and n_c_trail >= 0.9 and l_trail < rise + 1 - 0.5/(1*lands)",
    "yields": {
-    "o_trail": 1,
     "stars": 900.0,
     "memories": "3*fresh*step(n_trail*3 < book)",
     "egg": "1.0000*fresh*step(n_trail*3 < book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(12.000) + 4*hasegg*step(dw_trail < 0.98)",
     "trust": "2*(1 - known)",
-    "dw_trail": 1
+    "dw_trail": 1,
+    "l_trail": "max(0, rise - l_trail) + 1/(1*lands)",
+    "flagtry": 1
    }
   },
   {
@@ -888,15 +929,15 @@
    "label": "boo behind a wild one",
    "kind": "active",
    "seconds": 15,
-   "requires": "family >= 1 and t >= 780 and o_boo < 8*lands*today - 0.02",
+   "requires": "family >= 1 and t >= 780 and l_boo < rise + 1 - 0.5/(8*lands)",
    "yields": {
-    "o_boo": 1,
     "stars": 16.599999999999998,
     "memories": "1*fresh*step(n_boo*1 < book)",
     "egg": "0.3333*fresh*step(n_boo*1 < book)*step(family >= 2 and t >= 2160)",
     "warm": "hasegg*(0.250) + 4*hasegg*step(dw_boo < 0.98)",
     "treats": 1,
-    "dw_boo": 1
+    "dw_boo": 1,
+    "l_boo": "max(0, rise - l_boo) + 1/(8*lands)"
    }
   },
   {
@@ -907,12 +948,12 @@
    "seconds": 90,
    "yields": {
     "stars": 20,
-    "hearts": 1,
+    "hearts": "1*step(u_photo < 1-0.02)*step(landdone < open - 0.01)",
     "warm": "hasegg*(1.500)",
     "u_photo": 1,
-    "lh": 1
+    "lh": "1*step(u_photo < 1-0.02)*step(landdone < open - 0.01)"
    },
-   "requires": "t >= 780 and u_photo < 1 - 0.01 and landdone < open - 0.01"
+   "requires": "t >= 780 and n_photo < 1*lands - 0.02 and (u_photo < 1 - 0.02 or landdone > open - 0.01)"
   },
   {
    "id": "hill",
@@ -962,7 +1003,7 @@
     "memories": "3*fresh*step(n_dusk*3 < 2*book)",
     "egg": "1.0000*fresh*step(n_dusk*3 < 2*book)*step(family >= 2 and t >= 2160)"
    },
-   "requires": "light >= 1 and day - 1 + late >= 98*calendar and n_dusk < 1 + t*max(0, day - 1 + late - 98*calendar)/max(1, day - 1)/4320"
+   "requires": "light >= 1 and day - 1 + late >= 28*calendar and n_dusk < 1 + t*max(0, day - 1 + late - 28*calendar)/max(1, day - 1)/4320"
   },
   {
    "id": "call_hill",
@@ -1200,7 +1241,6 @@
     "memories": "4*fresh*step(n_dream*4 < 3*book)",
     "foreign": "step(dreamused < 1)*step(family + under >= 29)*min(1, missing/10)",
     "floors": "(dreamfloors - 1) * clamp(1.05 - depth/(14 + 0.6*min(grown, 60)), 0.08, 1)",
-    "trust": "3.3*step(dreamused < 1)*(1 - known)",
     "dreamused": 1,
     "egg": "1.3333*fresh*step(n_dream*4 < 3*book)*step(family >= 2 and t >= 2160)",
     "dreamgift": "step(weekdream < 1)",
@@ -1235,7 +1275,7 @@
    "yields": {
     "daymark": 1,
     "herefree": 0.2857142857142857,
-    "guestgone": "max(0, guestleft - 18)",
+    "guestgone": "max(0, guestleft - guestsout)",
     "daystart": "t",
     "needles": "step(needles < 2.5)"
    },
@@ -1249,18 +1289,7 @@
     "bedused",
     "nightused",
     "o_camp",
-    "o_problem",
-    "o_race",
-    "o_herd",
-    "o_hide",
-    "o_sumo",
-    "o_dash",
-    "o_owngame_again",
-    "o_raft",
-    "o_trail",
-    "o_boo",
     "daystart",
-    "o_hole",
     "dw_bell",
     "dw_boo",
     "dw_bricks",
@@ -1285,7 +1314,8 @@
     "o_round",
     "o_story",
     "o_press",
-    "o_hem"
+    "o_hem",
+    "o_nb"
    ]
   },
   {
@@ -1354,15 +1384,15 @@
    "requires": "show_work"
   },
   {
-   "id": "press",
+   "id": "crates",
    "system": "home",
-   "label": "Bales are pressed to stones, until the crate is full",
+   "label": "The crates fill",
    "kind": "passive",
    "seconds": 3600,
    "yields": {
-    "stones": "stonerate"
+    "crate": "craterate"
    },
-   "requires": "show_work and home >= 3"
+   "requires": "show_work"
   },
   {
    "id": "homecoming",
@@ -1375,10 +1405,10 @@
     "got_horse": "done_horse",
     "got_house": "done_house",
     "got_hill": "done_hill",
-    "blocks": "stones",
     "treats": "2*done_horse",
-    "material": "2*store",
-    "yardday": "day - yardday"
+    "material": "crate",
+    "yardday": "day - yardday",
+    "homeseen": "max(0, home - homeseen)"
    },
    "requires": "show_work and t >= 2400",
    "when": "day > yardday and waiting >= 0.5",
@@ -1387,7 +1417,7 @@
     "done_horse",
     "done_house",
     "done_hill",
-    "stones"
+    "crate"
    ]
   },
   {
@@ -1505,11 +1535,13 @@
    "requires": "t >= 31",
    "when": "eye and homebig >= 8 and eyeday < 0.5",
    "resets": [
-    "eyetime"
+    "hillmark",
+    "gongmark"
    ],
    "yields": {
     "eyeday": "day",
-    "eyetime": "t"
+    "hillmark": "hillsmet",
+    "gongmark": "gongs"
    }
   },
   {
@@ -1565,7 +1597,7 @@
    "label": "This evening's round of the Great Cup",
    "kind": "active",
    "seconds": 240,
-   "requires": "day - 1 + late >= 112*calendar and day - 1 + late < 119*calendar and light >= 1 and o_round < 0.98 and cupeve >= 2.98",
+   "requires": "day - 1 + late >= 112*calendar and (day - 1 + late - 112*calendar) % 42 < 7 and light >= 1 and o_round < 0.98 and cupeve >= 2.98",
    "yields": {
     "stars": 250,
     "o_round": 1,
@@ -1612,15 +1644,15 @@
   {
    "id": "more_stones",
    "system": "home",
-   "label": "The press presses five more stones for stars",
+   "label": "The press gives five stones, fifteen units, for stars",
    "kind": "active",
    "seconds": 15,
    "cost": {
-    "stars": "5*pressprice"
+    "stars": 1500
    },
-   "requires": "home >= 3 and home < 9 and o_press < 30-0.02 and blocks < stoneneed and stars >= 5*pressprice + homestars",
+   "requires": "home >= 3 and home < 9 and o_press < 30-0.02 and material < unitneed and stars >= 1500 + homestars",
    "yields": {
-    "blocks": 5,
+    "material": 15,
     "o_press": 5
    }
   },
@@ -1642,6 +1674,904 @@
     "o_hem": 1,
     "stitches": "hemfree"
    }
+  },
+  {
+   "id": "c_race",
+   "system": "roam",
+   "label": "Cap: The dog you race around",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 0.5 and nextcap < 1.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 0.5 and nextcap < 1.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_herd",
+   "system": "roam",
+   "label": "Cap: The geese who want to cross",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 1.5 and nextcap < 2.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 1.5 and nextcap < 2.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_stalk",
+   "system": "roam",
+   "label": "Cap: Who lives on top of the beanstalk",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 2.5 and nextcap < 3.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 2.5 and nextcap < 3.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_seesaw",
+   "system": "roam",
+   "label": "Cap: The plank between two lands",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 3.5 and nextcap < 4.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 3.5 and nextcap < 4.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_cord",
+   "system": "roam",
+   "label": "Cap: The cord in the grass",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 4.5 and nextcap < 5.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 4.5 and nextcap < 5.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_pearls",
+   "system": "roam",
+   "label": "Cap: Sixteen pearls under the bell",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 5.5 and nextcap < 6.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 5.5 and nextcap < 6.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_trail",
+   "system": "roam",
+   "label": "Cap: The prints that lead nowhere",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 6.5 and nextcap < 7.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 6.5 and nextcap < 7.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_camp",
+   "system": "roam",
+   "label": "Cap: A stranger's fire",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 7.5 and nextcap < 8.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 7.5 and nextcap < 8.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_bath",
+   "system": "roam",
+   "label": "Cap: The bath that changes her",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 8.5 and nextcap < 9.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 8.5 and nextcap < 9.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_sumo",
+   "system": "roam",
+   "label": "Cap: The buttered pancake",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 9.5 and nextcap < 10.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 9.5 and nextcap < 10.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_duet",
+   "system": "roam",
+   "label": "Cap: Two tricks at once",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 10.5 and nextcap < 11.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 10.5 and nextcap < 11.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_hide",
+   "system": "roam",
+   "label": "Cap: Somebody small wants to be found",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 11.5 and nextcap < 12.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 11.5 and nextcap < 12.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_pair",
+   "system": "roam",
+   "label": "Cap: Two who like each other",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 12.5 and nextcap < 13.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 12.5 and nextcap < 13.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_hiccups",
+   "system": "roam",
+   "label": "Cap: Somebody has the hiccups",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 13.5 and nextcap < 14.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 13.5 and nextcap < 14.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_picnic",
+   "system": "roam",
+   "label": "Cap: Bugs at the picnic",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 14.5 and nextcap < 15.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 14.5 and nextcap < 15.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_bedtime",
+   "system": "roam",
+   "label": "Cap: Who sleeps in the middle of the road",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 15.5 and nextcap < 16.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 15.5 and nextcap < 16.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_wish",
+   "system": "roam",
+   "label": "Cap: Somebody at the fence",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 16.5 and nextcap < 17.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 16.5 and nextcap < 17.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_dash",
+   "system": "roam",
+   "label": "Cap: The sack that runs away",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 17.5 and nextcap < 18.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 17.5 and nextcap < 18.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_flower",
+   "system": "roam",
+   "label": "Cap: The flower that shuts",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 18.5 and nextcap < 19.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 18.5 and nextcap < 19.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_lining",
+   "system": "roam",
+   "label": "Cap: Behind the lining",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 19.5 and nextcap < 20.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 19.5 and nextcap < 20.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_wonder",
+   "system": "roam",
+   "label": "Cap: The wonder of the day",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 20.5 and nextcap < 21.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 20.5 and nextcap < 21.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_tug",
+   "system": "roam",
+   "label": "Cap: The sheep at the other end of the rope",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 21.5 and nextcap < 22.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 21.5 and nextcap < 22.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_seek",
+   "system": "roam",
+   "label": "Cap: One of these is not a sweet",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 22.5 and nextcap < 23.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 22.5 and nextcap < 23.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_rope",
+   "system": "roam",
+   "label": "Cap: The moles at the other end of the rope",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 23.5 and nextcap < 24.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 23.5 and nextcap < 24.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_row",
+   "system": "roam",
+   "label": "Cap: The row that runs through the whole yard",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 24.5 and nextcap < 25.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 24.5 and nextcap < 25.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_rival",
+   "system": "roam",
+   "label": "Cap: Somebody who plays like you",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 25.5 and nextcap < 26.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 25.5 and nextcap < 26.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_float",
+   "system": "roam",
+   "label": "Cap: The balloon post",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 26.5 and nextcap < 27.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 26.5 and nextcap < 27.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_lamps",
+   "system": "roam",
+   "label": "Cap: The lamps that do not stay lit",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 27.5 and nextcap < 28.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 27.5 and nextcap < 28.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_pond",
+   "system": "roam",
+   "label": "Cap: The ground that remembers feet",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 28.5 and nextcap < 29.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 28.5 and nextcap < 29.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_stowaway",
+   "system": "roam",
+   "label": "Cap: Who travels in her fur",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 29.5 and nextcap < 30.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 29.5 and nextcap < 30.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_boats",
+   "system": "roam",
+   "label": "Cap: The rock that flips paper boats",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 30.5 and nextcap < 31.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 30.5 and nextcap < 31.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_bubble",
+   "system": "roam",
+   "label": "Cap: The snore you can ride",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 31.5 and nextcap < 32.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 31.5 and nextcap < 32.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_carried",
+   "system": "roam",
+   "label": "Cap: The bear who hugs whoever sits still",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 32.5 and nextcap < 33.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 32.5 and nextcap < 33.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_dusk",
+   "system": "roam",
+   "label": "Cap: The giant who wants to play",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 33.5 and nextcap < 34.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 33.5 and nextcap < 34.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_bell",
+   "system": "roam",
+   "label": "Cap: The bell nobody reaches",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 34.5 and nextcap < 35.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 34.5 and nextcap < 35.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_wash",
+   "system": "roam",
+   "label": "Cap: The washing machine with room for one",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 35.5 and nextcap < 36.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 35.5 and nextcap < 36.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_shot",
+   "system": "roam",
+   "label": "Cap: The hat cannon",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 36.5 and nextcap < 37.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 36.5 and nextcap < 37.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_toe",
+   "system": "roam",
+   "label": "Cap: The toe under the quilt",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 37.5 and nextcap < 38.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 37.5 and nextcap < 38.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_dents",
+   "system": "roam",
+   "label": "Cap: Four dents, four bodies",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 38.5 and nextcap < 39.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 38.5 and nextcap < 39.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_hollow",
+   "system": "roam",
+   "label": "Cap: What lies inside a Hill",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 39.5 and nextcap < 40.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 39.5 and nextcap < 40.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_cloud",
+   "system": "roam",
+   "label": "Cap: The cloud that is thirsty",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 40.5 and nextcap < 41.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 40.5 and nextcap < 41.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_law",
+   "system": "roam",
+   "label": "Cap: A weather that is good for something",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 41.5 and nextcap < 42.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 41.5 and nextcap < 42.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_visit",
+   "system": "roam",
+   "label": "Cap: Somebody else's hill",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 42.5 and nextcap < 43.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 42.5 and nextcap < 43.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_party",
+   "system": "roam",
+   "label": "Cap: A cake as large as a house",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 43.5 and nextcap < 44.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 43.5 and nextcap < 44.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_swap",
+   "system": "roam",
+   "label": "Cap: One of mine, one of yours",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 44.5 and nextcap < 45.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 44.5 and nextcap < 45.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_night",
+   "system": "roam",
+   "label": "Cap: The dinner bell",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 45.5 and nextcap < 46.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 45.5 and nextcap < 46.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_dream",
+   "system": "roam",
+   "label": "Cap: What she dreams of",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 46.5 and nextcap < 47.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 46.5 and nextcap < 47.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_cup",
+   "system": "roam",
+   "label": "Cap: A ring of lanterns",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 47.5 and nextcap < 48.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 47.5 and nextcap < 48.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "c_fires",
+   "system": "roam",
+   "label": "Cap: From fire to fire",
+   "kind": "active",
+   "seconds": 200,
+   "requires": "family >= 1 and nextcap > 48.5 and nextcap < 49.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "when": "nextcap > 48.5 and nextcap < 49.5 and t >= 780 and t - daystart >= 60 and (hung < 0.5 or risemark < rise - 0.5)",
+   "resets": [
+    "risemark"
+   ],
+   "yields": {
+    "risemark": "rise",
+    "stars": 200,
+    "hung": 1
+   }
+  },
+  {
+   "id": "meet_guest",
+   "system": "friends",
+   "label": "The guest whose blanket is open: win, hold, a heart of its own",
+   "kind": "active",
+   "seconds": 48,
+   "requires": "family >= 1 and t >= 780 and under < due - 0.02 and under - cloudhome < 3*(9 - max(6, open)) - 0.02",
+   "when": "family >= 1 and t >= 780 and under < due - 0.02 and under - cloudhome < 3*(9 - max(6, open)) - 0.02 and t - daystart >= 240 and gmeet < day - 0.25",
+   "resets": [
+    "gmeet"
+   ],
+   "yields": {
+    "gtrust": 1.7,
+    "stars": 30,
+    "material": 6,
+    "gmeet": "max(day - 1, gmeet) + 0.5"
+   }
+  },
+  {
+   "id": "collect",
+   "system": "home",
+   "label": "Comes by, takes what is finished, and it begins again",
+   "kind": "active",
+   "seconds": 30,
+   "requires": "show_work and t >= 2400 and waiting >= 1",
+   "cost": {
+    "done_kitten": "done_kitten",
+    "done_horse": "done_horse",
+    "done_house": "done_house",
+    "done_hill": "done_hill",
+    "crate": "crate"
+   },
+   "yields": {
+    "got_kitten": "done_kitten",
+    "got_horse": "done_horse",
+    "got_house": "done_house",
+    "got_hill": "done_hill",
+    "material": "crate",
+    "treats": "2*done_horse"
+   }
+  },
+  {
+   "id": "fires",
+   "system": "ring",
+   "label": "The next team sits down at the same fire",
+   "kind": "active",
+   "seconds": 130,
+   "requires": "n_rival >= 0.9",
+   "yields": {
+    "fire": 1
+   }
+  },
+  {
+   "id": "neighbour_night",
+   "system": "home",
+   "label": "A night at a neighbour's bell with her own six lights",
+   "kind": "active",
+   "seconds": 300,
+   "requires": "night >= 5 and day - 1 + late >= 42*calendar and o_nb < 3.98",
+   "yields": {
+    "stars": 100,
+    "nbwin": 1,
+    "o_nb": 1
+   }
   }
  ],
  "upgrades": [
@@ -1659,12 +2589,12 @@
   {
    "id": "under",
    "system": "friends",
-   "label": "a friend from under the cloud",
-   "max": 18,
+   "label": "a family of a folded land, out from under its blanket",
+   "max": 9,
    "cost": {
-    "trust": "(3 if level % 3 == 0 else (3 if level % 3 == 1 else 5))"
+    "gtrust": "(3 if level % 3 < 1.98 else 5)"
    },
-   "requires": "calendar > 0.5 and family >= 1 and t >= 780 and guestleft >= 1 and under - cloudhome < 3*(9 - open)",
+   "requires": "family >= 1 and t >= 780 and under < due - 0.02 and under - cloudhome < 3*(9 - max(6, open)) - 0.02",
    "each_level_new": true
   },
   {
@@ -1693,7 +2623,7 @@
    "id": "way",
    "system": "friends",
    "label": "One of the thirty ways, for the first time",
-   "max": 30,
+   "max": 29,
    "cost": {
     "sign": 1
    },
@@ -1718,10 +2648,9 @@
    "max": 9,
    "cost": {
     "stars": "300 if level < 1 else (900 if level < 2 else (2000 if level < 3 else (4000 if level < 4 else (7000 if level < 5 else (11000 if level < 6 else (16000 if level < 7 else (24000 if level < 8 else (36000))))))))",
-    "material": "20 if level < 1 else (60 if level < 2 else (120 if level < 3 else (0)))",
-    "blocks": "(0 if level < 1 else (0 if level < 2 else (0 if level < 3 else (67 if level < 4 else (109 if level < 5 else (160 if level < 6 else (234 if level < 7 else (334 if level < 8 else 510))))))))"
+    "material": "(20 if level < 1 else (60 if level < 2 else (120 if level < 3 else (200 if level < 4 else (325 if level < 5 else (480 if level < 6 else (700 if level < 7 else (1000 if level < 8 else 1530))))))))"
    },
-   "requires": "lands >= min(open, home + 1) and family >= 1 and show_work and (home < 1 or n_giantwalk >= 0.9)",
+   "requires": "lands >= min(open, home + 1) and family >= 1 and show_work and (home < 1 or n_giantwalk >= 0.9) and (home < 1.5 or home > 2.5 or homeseen >= 1.98)",
    "each_level_new": true
   },
   {
@@ -2297,11 +3226,11 @@
    "id": "round",
    "system": "ring",
    "label": "a round of the preliminaries",
-   "max": 7,
+   "max": 70,
    "cost": {
     "roundwon": 1
    },
-   "requires": "day - 1 + late >= 112*calendar and day - 1 + late < 119*calendar",
+   "requires": "day - 1 + late >= 112*calendar and (day - 1 + late - 112*calendar) % 42 < 7",
    "each_level_new": true
   },
   {
@@ -2312,7 +3241,7 @@
    "cost": {
     "saw_hole": 1
    },
-   "requires": "saw_hole >= 0.99 or (t >= 360 and u_hole < 6 - 0.01 and landdone < open - 0.01)",
+   "requires": "saw_hole >= 0.99 or (t >= 360 and n_newhole < 6*lands - 0.02 and (u_hole < 6 - 0.02 or landdone > open - 0.01))",
    "each_level_new": true
   },
   {
@@ -2323,7 +3252,7 @@
    "cost": {
     "saw_wrong": 1
    },
-   "requires": "saw_wrong >= 0.99 or (t >= 130 and u_wrong < 3 - 0.01 and landdone < open - 0.01)",
+   "requires": "saw_wrong >= 0.99 or (t >= 130 and n_wrong < 3*lands - 0.02 and (u_wrong < 3 - 0.02 or landdone > open - 0.01))",
    "each_level_new": true
   },
   {
@@ -2334,7 +3263,7 @@
    "cost": {
     "saw_game": 1
    },
-   "requires": "saw_game >= 0.99 or (t >= 780 and u_game < 1 - 0.01 and landdone < open - 0.01)",
+   "requires": "saw_game >= 0.99 or (t >= 780 and n_owngame < 1*lands - 0.02 and (u_game < 1 - 0.02 or landdone > open - 0.01))",
    "each_level_new": true
   },
   {
@@ -2345,7 +3274,7 @@
    "cost": {
     "saw_story": 1
    },
-   "requires": "saw_story >= 0.99 or (t >= 780 and landdone < 2.98 and u_big < 1 - 0.01 and landdone < open - 0.01)",
+   "requires": "saw_story >= 0.99 or (t >= 780 and n_bigproblem < min(3, lands) - 0.02 and (u_big < 0.98 or landdone > open - 0.01))",
    "each_level_new": true
   },
   {
@@ -2355,6 +3284,48 @@
    "max": 27,
    "cost": {},
    "requires": "p_champ < beaten",
+   "each_level_new": true
+  },
+  {
+   "id": "law",
+   "system": "hills",
+   "label": "a weather that is a law, met for the first time",
+   "max": 6,
+   "cost": {},
+   "requires": "law < floor(0.6*skies + 0.02)",
+   "each_level_new": true
+  },
+  {
+   "id": "scarf",
+   "system": "ring",
+   "label": "the scarf is a hand longer",
+   "max": 50,
+   "cost": {
+    "fire": "level + 1"
+   },
+   "requires": "n_rival >= 0.9 and (fire >= scarf + 1 or t >= 36000)",
+   "each_level_new": false
+  },
+  {
+   "id": "flag",
+   "system": "roam",
+   "label": "a flag on the line of a place",
+   "max": 135,
+   "cost": {
+    "flagtry": "1 if level % 3 < 0.98 else (2 if level % 3 < 1.98 else 4)"
+   },
+   "requires": "flag < 3*flagplaces and flagtry >= (1 if flag % 3 < 0.98 else (2 if flag % 3 < 1.98 else 4))",
+   "each_level_new": true
+  },
+  {
+   "id": "neighbour",
+   "system": "home",
+   "label": "a home she has never defended, and its picture on both walls",
+   "max": 1000,
+   "cost": {
+    "nbwin": 1
+   },
+   "requires": "night >= 5 and day - 1 + late >= 42*calendar and (nbwin >= 0.98 or o_nb < 3.98)",
    "each_level_new": true
   }
  ],
@@ -2519,7 +3490,7 @@
    "id": "walk",
    "system": "home",
    "label": "The ranch gets up and walks",
-   "when": "eye and homebig >= 8 and eyeday >= 0.5 and t >= eyetime + 1500"
+   "when": "eye and homebig >= 8 and eyeday >= 0.5 and (hillsmet >= hillmark + 0.9 or gongs > gongmark + 0.5)"
   },
   {
    "id": "baron",
@@ -2586,6 +3557,36 @@
    "system": "friends",
    "label": "The first friend won in a great weather",
    "when": "n_look >= 0.9 or n_first_gold >= 0.9"
+  },
+  {
+   "id": "cork",
+   "system": "roam",
+   "label": "A bale corks a molehill",
+   "when": "t >= 780"
+  },
+  {
+   "id": "lookout",
+   "system": "roam",
+   "label": "Up on the look-out",
+   "when": "t >= 810"
+  },
+  {
+   "id": "hat_thief",
+   "system": "roam",
+   "label": "The hat thief",
+   "when": "t >= 870"
+  },
+  {
+   "id": "copy",
+   "system": "roam",
+   "label": "Copy me",
+   "when": "t >= 990"
+  },
+  {
+   "id": "pond",
+   "system": "roam",
+   "label": "The pudding pond",
+   "when": "t >= 1080"
   }
  ],
  "offline": {

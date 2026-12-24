@@ -1,0 +1,72 @@
+[
+ {
+  "severity": "block",
+  "where": "content.set_families[*].bodies; systems.friends 'first time' rule; DESIGN 2; core.twist",
+  "hole": "The twist reads as evolution on demand. All 36 families give each size its own name and body (Budling/Petalhop/Bloomhare, Staticat/Sparkitty/Voltpanther): a three-stage line plus a giant. Each monster unlocks them by doing things (3 memories horse, 8 house, 20 hill, 'growing up is always something new'). A player will say 'Pokemon where you switch evolutions', and core.twist ('no monster has a level', 'the kitten is the hill if you say so') is false for every monster but Big Mama.",
+  "question": "Is size a thing poured into one animal, or forms each monster levels up into?",
+  "suggest": "Give a family one name and one recognisably identical animal in four sizes, and drop or hide the per-monster memory gate so lights alone decide."
+ },
+ {
+  "severity": "block",
+  "where": "verbs.minute_one t85; systems.friends; DESIGN 4 'After the fight'; DESIGN 10",
+  "hole": "Within ten minutes the loop is the Pokemon loop: walk up to a wild one, turn-based fight, it weakens, you take it into your team of three, a page fills in the book; then one champion per land, eggs, cups with belts, rivals, rare looks. The anti-statement 'not a catching game' removes only the ball and the chance. Palworld/Pokemon size-raid comparison is what remains.",
+  "question": "What does a player do with a new wild one that no creature game has, and can it happen in the first ten minutes?",
+  "suggest": "Make the joining itself a pour (it stays because of what you choose to leave in its body, visibly changing it) and drop 'fight first' as the default way in."
+ },
+ {
+  "severity": "warn",
+  "where": "systems.hills; DESIGN 8; verbs.resize/pour 90 seconds",
+  "hole": "The first gong in hour one reads as Pokemon Sword/Shield's Dynamax and Max Raid: size on loan for a short timer, a giant announced to the server, many players gather, shrink it, enter its den and receive a cub. The closing tableau is new; the structure is not.",
+  "question": "Which part of a Hill could not be done in a Max Raid or a Roblox world boss?",
+  "suggest": "Build the Hill so that it can only be beaten by players giving each other their lights, with the giant growing from what nobody is holding."
+ },
+ {
+  "severity": "warn",
+  "where": "DESIGN 3 'the weather is hers'; NUMBERS 19.1/19.4; content.set_weathers; systems.nests",
+  "hole": "Weathers (thunder, frost, golden, rainbow...) repaint wild ones, the look stays on whoever is won, eggs take the weather they were carried through, and collectors fill 3,564 patches. Roblox children will name Grow a Garden mutations and shiny hunting. No rule here asks who should be big beyond 'bat the clouds as a hill', which breaks the 'who' pillar.",
+  "question": "What does a weathered look have to do with size?",
+  "suggest": "Let a weather change how lights behave (rain makes them flow to the small one, frost freezes a size) rather than paint a collectible skin."
+ },
+ {
+  "severity": "warn",
+  "where": "NUMBERS 19.2/19.3, 19.14, 19.15, 20.1; DESIGN 5; systems.nests",
+  "hole": "The twist never reaches a large part of the game, which would be identical without it: tailors and the weekly shop, pressing stones for stars, sewing the hem for stars, patches, the 324-page book, egg material by land, thirty-ways signs, camps' jars. Core pillar 'who' says shop minigames and islands are cut.",
+  "question": "Which of these asks who should be big now, and what happens to the ones that do not?",
+  "suggest": "Price them in lights or in bodies (a hem only a hill and a kitten can sew together) or cut them."
+ },
+ {
+  "severity": "warn",
+  "where": "NUMBERS 20.10 crumbs; content.set_works / home",
+  "hole": "Where size does reach, it is sometimes only a multiplier: a crumb gives a kitten 1, horse 2, house and hill 3, so the answer is always 'the biggest', against 'nothing multiplies' and the kill test on 'the biggest I can'.",
+  "question": "Why would anyone gather crumbs small?",
+  "suggest": "Give each size different crumbs of equal worth."
+ },
+ {
+  "severity": "warn",
+  "where": "content.set_families names",
+  "hole": "Several names and creatures sit close to known ones: Drizzlet (Pokemon's Drizzile; also a cloud creature in an indie monster game called Astral Arena), Boolet (Mario's Boo, plus an activity named 'Boo'), Pengling to Emperor Floe (Piplup to Empoleon, an emperor-penguin line), Voltpanther/Sparkitty (electric cat line in Pikachu's slot), and a Pharaoh Beetle and Yeti that are stock.",
+  "question": "Which of the 36 names survive a search and a side-by-side with the best-known penguin, ghost and electric lines?",
+  "suggest": "Rename Drizzlet and Boolet, and name families once rather than per size."
+ },
+ {
+  "severity": "warn",
+  "where": "DESIGN 9; content.set_muchlings; systems.home Suction Night",
+  "hole": "Baron Most, a little man with a giant vacuum who bags monsters while minions with teams of three fight you, will be read as Luigi's Mansion crossed with Team Rocket/Eggman. It is on screen at second 14, before the player has seen anything that is only this game's.",
+  "question": "What does the villain do that only a size-as-stuff world allows?",
+  "suggest": "Let him hoard size on his own body and go visibly, absurdly wrong-sized, with no vacuum cleaner as his signature."
+ },
+ {
+  "severity": "warn",
+  "where": "verbs.minute_one t0-110; DESIGN 3 lands; content.set_props",
+  "hole": "Other first-ten-minute names: mushrooms that change size and bounce (Mario), a kitten in giant grass and teacup baths (Grounded/Alice), sliding a thumb over an object to transform and pocket it, film taking back five seconds (Zelda Tears of the Kingdom's Recall), craft-material lands (Kirby/Yoshi's Crafted World). The opening's own showcase for 'slide' is four mushrooms.",
+  "question": "Which first 'pour' could belong to no other game?",
+  "suggest": "Open pouring on a living or social thing (move a friend's or a house's size into your cat) instead of on mushrooms."
+ },
+ {
+  "severity": "warn",
+  "where": "core.hook; systems.ring; verbs.clash",
+  "hole": "The sentence true of no other game is 'nobody owns more than twelve lights, so making one friend a mountain makes the others small' (and 'you win by letting your giant be a kitten'). The first ten minutes do not show it: there is one monster, then one friend, and no choice of who gets shrunk for whom; the ring is rock-paper-scissors on size with shown answers.",
+  "question": "At which second does a child first take size from one friend to give it to another?",
+  "suggest": "Script that moment before minute three, on the first friend."
+ }
+]

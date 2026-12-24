@@ -31,6 +31,70 @@
       "findings": 10,
       "agent": "",
       "file": "C:\\Users\\sim\\Documents\\monster ranch\\.claude\\worktrees\\mania\\monster_ranch\\design\\fathom\\trials\\exploiter.json"
+    },
+    {
+      "lens": "clone",
+      "at": "2026-12-24T20:15Z",
+      "hash": "9624f25aeefb",
+      "findings": 10,
+      "agent": "",
+      "file": "design\\fathom\\trials\\clone.json"
+    },
+    {
+      "lens": "social",
+      "at": "2026-12-24T20:15Z",
+      "hash": "9624f25aeefb",
+      "findings": 11,
+      "agent": "",
+      "file": "design\\fathom\\trials\\social.json"
+    },
+    {
+      "lens": "playtest-early",
+      "at": "2026-12-24T20:15Z",
+      "hash": "9624f25aeefb",
+      "findings": 9,
+      "agent": "",
+      "file": "design\\fathom\\trials\\playtest-early.json"
+    },
+    {
+      "lens": "playtest-mid",
+      "at": "2026-12-24T20:15Z",
+      "hash": "9624f25aeefb",
+      "findings": 11,
+      "agent": "",
+      "file": "design\\fathom\\trials\\playtest-mid.json"
+    },
+    {
+      "lens": "playtest-late",
+      "at": "2026-12-24T20:15Z",
+      "hash": "9624f25aeefb",
+      "findings": 11,
+      "agent": "",
+      "file": "design\\fathom\\trials\\playtest-late.json"
+    },
+    {
+      "lens": "midgame",
+      "at": "2026-12-24T20:15Z",
+      "hash": "9624f25aeefb",
+      "findings": 10,
+      "agent": "",
+      "file": "design\\fathom\\trials\\midgame.json"
+    },
+    {
+      "lens": "veteran",
+      "at": "2026-12-24T20:15Z",
+      "hash": "9624f25aeefb",
+      "findings": 12,
+      "agent": "",
+      "file": "design\\fathom\\trials\\veteran.json"
+    },
+    {
+      "lens": "economist",
+      "at": "2026-12-24T20:15Z",
+      "hash": "9624f25aeefb",
+      "findings": 10,
+      "agent": "",
+      "file": "design\\fathom\\trials\\economist.json"
     }
   ]
 }

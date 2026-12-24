@@ -1424,6 +1424,452 @@
       "at": "2026-12-24T18:42Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D77",
+      "question": "What is new between minute 13 and hour 12?",
+      "choice": "One sleeper under a nightcap wakes at each sunrise, and one at once on a new real day; the rows and their order are content/Firsts.luau (51, of which 49 are built). Eight kinds of play are awake from the start, fifteen sleep until their cap",
+      "why": "NUMBERS 21.1. Simulated: the caps fly until hour 10.0, day 12, for the regular player",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q76",
+        "Q93",
+        "Q103",
+        "Q104"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D78",
+      "question": "What does a weather or a later fight change?",
+      "choice": "A weather is a law for four minutes, in the land and in a ring under it; first golden, shadow, aurora, thunder, comet, candy, then frost, ember, rainbow, prism",
+      "why": "NUMBERS 21.2",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q54",
+        "Q98",
+        "Q102",
+        "Q108",
+        "Q110"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D79",
+      "question": "Where does a good player find an opponent, and how does one see it?",
+      "choice": "From fire to fire: the next team sits down at once, stronger every third time; the longest row is the length of her scarf, fifty at most",
+      "why": "NUMBERS 21.3, and 21.4 for whom to win after hour 10",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q92",
+        "Q117",
+        "Q119"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D80",
+      "question": "How are the families of folded lands won?",
+      "choice": "Nine families of Foil Fair, Film City and the Moon, one every second own day from day 1 to 17, each with its own hearts in its own meetings, before that under a blanket with knots; Painted Forest, Fluff Peaks and Clay Canyon send nobody",
+      "why": "NUMBERS 21.4. Simulated: days 1, 3, 6, 7, 9, 12, 13, 15, 18",
+      "pillar": "kind",
+      "options": [],
+      "kills": "replaces D58 and D64",
+      "q": [
+        "Q83",
+        "Q85",
+        "Q130"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D81",
+      "question": "What is marked, and what long goal is in sight?",
+      "choice": "Always the same three: now the light on her shoulder, today the cap, this week the folded land and the blanket with the fewest knots",
+      "why": "NUMBERS 21.5",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q97",
+        "Q111"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D82",
+      "question": "What does a perfect run give?",
+      "choice": "Three flags at each place with a clock or a score: done, well done, without one bump; no stars; a quicker friend hangs hers beside it",
+      "why": "NUMBERS 21.6",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q100",
+        "Q118"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D83",
+      "question": "What is borrowed Big wanted for?",
+      "choice": "The light on her shoulder points at the nearest thing that needs exactly that body",
+      "why": "NUMBERS 21.7",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q88"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D84",
+      "question": "What is there after day 42, and which twelve rules and champions count?",
+      "choice": "Nights at neighbours' homes with her own six lights; the Great Cup every sixth week in another ring; the belt shows its rule; only the twelve rules of CALENDAR.md 3; the nine champions of systems/folk Cast, the other eighteen come with their lands",
+      "why": "NUMBERS 21.8",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q113",
+        "Q114",
+        "Q115"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D85",
+      "question": "Is size poured, or a form one levels up into?",
+      "choice": "Lights alone decide, every friend can be every body from the first minute, memories only decide for how long; one name for all four bodies; Pitterpat and Hushling",
+      "why": "NUMBERS 21.9 and 21.10",
+      "pillar": "body",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q51",
+        "Q57"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D86",
+      "question": "What is the sentence of the game, and when does a child live it?",
+      "choice": "In minute six she pours all three lights into the first new friend, and Big Mama lands as a kitten on its head",
+      "why": "NUMBERS 21.11",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q52",
+        "Q59",
+        "Q60"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D87",
+      "question": "What needs two bodies at the same time?",
+      "choice": "In each land one thing of the wrong size: the third one in Plush and in Jelly",
+      "why": "NUMBERS 21.12",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q87"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D88",
+      "question": "What do two friends do for each other in the first ten minutes, and how do they find each other?",
+      "choice": "Ranches side by side and a lantern over each other's head from the first minute; two monsters touch noses and both have one light more for 90 seconds, each pair once a day of the land",
+      "why": "NUMBERS 21.13 and 21.20",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q62"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D89",
+      "question": "What does the villain do that only this world allows?",
+      "choice": "Baron Most wears what he took: in each land another part of him is far too large, and it shrinks when his problem there is put right",
+      "why": "NUMBERS 21.14",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q58"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D90",
+      "question": "Who may join a fight?",
+      "choice": "Roblox friends by walking up, everybody else after the raised paw; helpers never pop a body, the pop and the heart are the owner's; not in a first fight or one of the story",
+      "why": "NUMBERS 21.15",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q61"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D91",
+      "question": "Who is counted at a Hill?",
+      "choice": "One body for each four players who held an itch or pulled in the last twenty seconds",
+      "why": "NUMBERS 21.16",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q65"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D92",
+      "question": "How does a player keep others at a distance?",
+      "choice": "One question at a time, ten minutes of rest after a no, a switch for everybody, friends or nobody; a gate with three pictures; toys stand still for guests during the hammer and the night; a tap walks a guest to the gate",
+      "why": "NUMBERS 21.17 and 21.19",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q66",
+        "Q71"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D93",
+      "question": "Which eight signs, and what does hiding switch off?",
+      "choice": "The hero's wheel of eight feelings; Hide works in both directions: signs, asks, joining, boarding, gate",
+      "why": "NUMBERS 21.18",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q63"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D94",
+      "question": "Where are the counters of a whole server kept?",
+      "choice": "On the shelf, one for all servers; her own part in her save",
+      "why": "NUMBERS 21.21",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q69"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D95",
+      "question": "What does a step of the home cost?",
+      "choice": "The whole sum of its row in units, 20 to 1,530, spread over the kinds of the open lands, no stones",
+      "why": "NUMBERS 21.22. Simulated: stars hold the later steps up, units do not",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q95",
+        "Q125"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D96",
+      "question": "What makes the giant get up, and what waits for what?",
+      "choice": "Eight lamps on his collar, and then the next Hill, nothing else; first the walk, then step 3 with a light of his own, step 4 a day's play later; three own lights at the start of day 2, the fourth from Bolster, the fifth with step 3",
+      "why": "NUMBERS 21.23 and DAY2.md. Simulated: he walks at 1.1 h on day 2",
+      "pillar": "who",
+      "options": [],
+      "kills": "replaces the 1500 seconds and the wait of an hour in D59",
+      "q": [
+        "Q78",
+        "Q81",
+        "Q106",
+        "Q131"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D97",
+      "question": "What does each step bring?",
+      "choice": "Something to look at, drawn on the sign before she pays: bell and light, rooms, first shop, hem, light and letterbox, flag, light, a little one on his back",
+      "why": "NUMBERS 21.24",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q109"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D98",
+      "question": "When may finished work be taken?",
+      "choice": "Whenever she comes by, and the place begins again; only the dark shape against the sunrise belongs to the first homecoming of a real day",
+      "why": "NUMBERS 21.25",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q94",
+        "Q112"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D99",
+      "question": "How does an egg open, and what happens to the tenth?",
+      "choice": "One rides on her back, it knocks, a tap opens it; a full nest lays none",
+      "why": "NUMBERS 21.26",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q82"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D100",
+      "question": "What does she receive that she can see when she has enough?",
+      "choice": "What does not fit any more becomes a stitch in her colour on the folded land; the row becomes her scarf",
+      "why": "NUMBERS 21.27 and 21.3",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q96"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D101",
+      "question": "What do stones and workplaces cost, and what do visitors pay?",
+      "choice": "One price at the press, 300 stars, thirty a day; each workplace its own flat price; visitors give things, not stars; the evening bot's pay goes into the table",
+      "why": "NUMBERS 21.28 and 21.29. The bot's numbers are not in economy.json yet",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q129",
+        "Q132"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D102",
+      "question": "Does an unused turn bank?",
+      "choice": "No: a place pays once a day of the land, for ever, and nothing is saved up",
+      "why": "NUMBERS 21.29",
+      "pillar": "kind",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q101"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D103",
+      "question": "Is the star child in the game?",
+      "choice": "Not now: the giant who goes to the stars is parked, and with it the thirtieth way",
+      "why": "NUMBERS 21.E",
+      "pillar": "who",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q121"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
+    },
+    {
+      "id": "D104",
+      "question": "What counts as new, and what is left over after 130 days?",
+      "choice": "A second measure, the first time of a kind, one every 45 minutes to hour 12; one run of 130 days shows what is left",
+      "why": "NUMBERS 21.F. Left on day 130: 2,840 units, 505 memories, 112 egg coats, 77 dream things; stars do not pile up (11,900 on day 42, 1,700 at the end)",
+      "pillar": "toybox",
+      "options": [],
+      "kills": "",
+      "q": [
+        "Q105",
+        "Q133"
+      ],
+      "at": "2026-12-24T21:18Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }

@@ -1,0 +1,72 @@
+[
+ {
+  "severity": "block",
+  "where": "home",
+  "hole": "Stuff is not a resource that can run short, and the game does not price steps as the design does. Design: NUMBERS 6 and 16.5, decision D3 and content.json set_steps say steps 5-10 take 67/109/160/234/334/510 pressed stones (3 units each) and the sum stays when fewer lands are open; 4,442 units over steps 2-10. Game: systems/home/src/shared/Config.luau STEPS and Rules.cost take raw units, n of min(kinds, open lands), so with the 3 release lands (content/Lands FIRST) step 10 costs 510 units instead of 1,530 and all steps 1,970; systems/work/src/shared/Config.luau OPEN is garden, mill and oven only, so no press or fetch post can be built. Crumbs alone give about 5 a minute, at most 12 (systems/crumbs Config FULL 4 + BACK 8): all 1,970 units in under 7 hours of walking, bag cap 9,999 each. The simulator does not test this: economy.json 'press' yields stones from no input and home levels 3+ cost 0 material, so it spends only 200 units (20+60+120) and ends at the material cap (regular 1,860, heavy 2,460).",
+  "question": "Do home steps 5-10 take pressed stones in the release, and if not, what makes stuff scarce?",
+  "suggest": "Open the fetch post and press in the game, keep the sum of 16.5 in Rules.cost, and let economy.json take 3 material for every stone."
+ },
+ {
+  "severity": "block",
+  "where": "economy.resources.stars",
+  "hole": "Stars run out of things to buy in the game as built. The two sinks that NUMBERS 20.14 and 20.15 added for this (press stones against stars, stitches into the hem) exist only in economy.json: the game has no press and no hem sewing. The only places that take stars are the home steps (101,200 in all), two workplaces (150 + 300), copies and toys at home, and one shop garment a week at 1,000 (content/Wardrobe STARS). The server plans of D7, the 'endless sink', are built=false in content/Opening. SIM.md: the heavy player finishes the home at 68.9 h (day 22) and without the hem held 110,000 stars on day 42. At the design's 90 a minute he earns about 13,800 a day against 1,000 a week of forced sink.",
+  "question": "What does a player with a finished home, or with one that waits for something other than stars, spend stars on in the first release?",
+  "suggest": "Build the hem in the first release, since it is one finger gesture on the fold that already stands, and price it so that a day's surplus fits under the cap."
+ },
+ {
+  "severity": "warn",
+  "where": "economy.resources",
+  "hole": "Most other resources end the 30 days full or unspendable. Trust 72 / 464 / 1,420 (casual / regular / heavy): families stop at 12 (requires families+1 < wildfam) and guests at 18 (under - cloudhome < 3*(9-open)), reached by day 8 or earlier. Treats 30 of 30 for all three: D19 removed the lure of D4, the only sink is treat_meet (+1 trust, already surplus), yet garden and oven are two of the three workplaces that can be built. Egg 9 of 9 for all three (carry_egg and lay_egg need reach >= 0.5, born_own stops at 'light'). Heavy also: things 420 of 420, memories 710 (grown stops at 60), old things 177 (chord once, project from day 77 and not built), sky 5 of 5. eggcoat 5 / 33 / 79 and comfort 33 have no sink at all: patch and corner 'require 0 >= 1'.",
+  "question": "For each of trust, treats, eggs, eggcoat and memories: what is it for after its last purchase, or does it stop being shown and earned?",
+  "suggest": "Name one last sink or a deliberate 'full, nothing more happens' picture for each, and remove the resources that neither has."
+ },
+ {
+  "severity": "warn",
+  "where": "spine.heavy",
+  "hole": "The heavy player breaks the 120 minute limit for something new four times (169, 152, 126, 124 min between hour 39 and hour 69), and SIM.md says that after day 42 hours two and three bring nothing new on nearly every day. Causes: stones arrive once per real day with the homecoming (35-45), so steps 6-9 (109, 160, 234, 334) take four to six days each, and land four waits until day 21 while his three lands were done at hour 4. 46,000 to 101,000 stars lie in the purse meanwhile. Four of the gaps are filled 89-100 % with mouse holes he knows. The stones that the run waits for are not asked for by the game (first finding), so its hours after step 4 are not the game's hours either.",
+  "question": "What is new in the second and third hour of a heavy player's day between day 8 and day 21?",
+  "suggest": "Decide the stone question first, run again, and only then add a once-per-hour novelty that does not depend on the real day."
+ },
+ {
+  "severity": "warn",
+  "where": "economy.actions.stars",
+  "hole": "Nobody knows the star income that the step prices are set against. NUMBERS 1 says about 90 a minute; from what the simulated players spent and held, they earned about 33 (casual: 14,800 in 7.5 h) and at least 41 (regular: 63,800 in 26 h) a minute of play. The game pays 100 for a problem whose shortest honest time is 4 s (systems/tasks Config gap), where economy.json 'problem' books 125 s; the 79 task places listed there are worth 8,790 stars per 24-minute game day before travel. Not in economy.json at all: visitor gifts of 120 stars (home Config GIFTS), village wishes of 120 (village Config GIVES), cups of 150 up to 9 a day (folk Config CUP). The visitor gift, one visit per 6 real hours, also contradicts core.json anti: 'never in money while you sleep'.",
+  "question": "How many stars a minute does a real player make in the built game, and do visitors pay stars for time away?",
+  "suggest": "Have the evening bot log stars per minute with travel, put that rate and the three missing sources into economy.json, and take the star out of visitor gifts."
+ },
+ {
+  "severity": "warn",
+  "where": "economy.upgrades.under",
+  "hole": "economy.json keeps trust in one pool, the game keeps it per family (systems/friends: trust[line], 3/3/5/8 by rarity). In the run 'under' (guest families) costs only pooled trust, so hearts won from any wild one buy a guest never fought: the regular player has all 18 by 1.7 h on day 2 (casual 1.9 h). NUMBERS 17.2 and 18.1 want guests won like everybody (3 hearts for a common first one) and twelve families in about four hours. Friend pacing, home lights, pages and the first empty day in the report all rest on this.",
+  "question": "How long does it take to win 12 wild and 18 guest families when each heart belongs to one family?",
+  "suggest": "Give the guest upgrade its own cost in guest meetings (guestpiece or a guest trust resource) and run again."
+ },
+ {
+  "severity": "warn",
+  "where": "economy.upgrades.home",
+  "hole": "The second home price is never felt. Step 2 is bought at minute 12 (NUMBERS 6 means 25), then nothing until steps 3 and 4 are bought in the same minute: 83 min heavy, 2.6 h regular, 2.9 h casual (meant 1.2 h and 2.5 h). Cause: every level from 1 up requires n_giantwalk >= 0.9, and the walk requires homebig >= 8, the eye and eyetime + 1500 s, while stars pile up; when it opens, 900 and 2,000 are both already in the purse.",
+  "question": "After the giant's first walk, should step 4 still be a wait of its own?",
+  "suggest": "Let step 3 alone follow the walk and price step 4 against what the purse holds at that moment."
+ },
+ {
+  "severity": "warn",
+  "where": "core.anti",
+  "hole": "Two prices rise with how much one has, against core.json anti 'the same thing never gets dearer because you have more of it' (D: ten steps, ten prices). NUMBERS 20.14 and economy 'pressprice': a stone costs 150, then 300, then 600. Game: systems/work Config PRICE = 150 for each workplace that stands already (server: PRICE * have). The workplace price is in no design file, and economy.json has no workplace purchase at all.",
+  "question": "Are the press ladder and the price per standing workplace allowed exceptions, or must both be flat?",
+  "suggest": "Give each workplace its own flat price in the design and sell stones at one price with a daily limit."
+ },
+ {
+  "severity": "warn",
+  "where": "sim.report",
+  "hole": "REPORT.md covers 30 days, so no run in it reaches dreams (day 35), the Small Cup (56), server projects (77), wonders (98) or the Baron: the sinks floors -> mark, ribbons -> belt and rule, old things -> project have never been exercised, and dream things have none (corner is off). Every persona has 'dream', 'cup', 'wonder' and 'dusk' as never used. Dreams and both cups are marked built in content/Opening.",
+  "question": "What do the floors, ribbons and dream things buy over days 35 to 130, and does any of them pile up?",
+  "suggest": "Put a 130-day run with final amounts into REPORT.md before the dream and cup prices are called done."
+ },
+ {
+  "severity": "warn",
+  "where": "economy.upgrades.folkshop",
+  "hole": "The folk's shops have four prices. Decision D8: 30 pieces at 1,000 stars, three for each home step. NUMBERS 19.3 and content/Wardrobe: one piece a week at 1,000. economy.json: 'folkshop' 800 stars to open a shop (no design file I read names 800) plus 'cl_shop' 1,000 only while the purse holds half the next step's price (a guard the game's purchase does not have). Game: systems/village Config PRICES 20/60/150/400 by size, with no purchase code.",
+  "question": "Does a village shop sell anything for stars, and at which price?",
+  "suggest": "Keep the one rule that is built (a piece a week, 1,000) and strike D8, 'folkshop' and the village PRICES, or say which of them is the later update."
+ }
+]

@@ -383,13 +383,13 @@
       "what": "The 36 families",
       "system": "friends",
       "count": 36,
-      "rule": "Four a land, one on each floor; each power belongs to three; 18 common, 9 shy, 9 legends by hearts (2, 3, 5), never by strength; eight ways of being held, dealt in turn.",
+      "rule": "Four a land, one name for all four bodies, one on each floor; each power belongs to three; 18 common, 9 shy, 9 legends by hearts (2, 3, 5), never by strength; eight ways of being held, dealt in turn.",
       "rows": [
         {
           "n": 1,
           "id": "budling",
           "name": "Budling",
-          "bodies": "Budling / Petalhop / Bloomhare / Bloomhare as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Toon Meadows",
           "home_floor": "kitten",
           "trust": "common",
@@ -401,7 +401,7 @@
           "n": 2,
           "id": "staticat",
           "name": "Staticat",
-          "bodies": "Staticat / Sparkitty / Voltpanther / Voltpanther as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Toon Meadows",
           "home_floor": "horse",
           "trust": "common",
@@ -413,7 +413,7 @@
           "n": 3,
           "id": "inklet",
           "name": "Inklet",
-          "bodies": "Inklet / Murkling / Inkraken / Inkraken as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Toon Meadows",
           "home_floor": "house",
           "trust": "shy",
@@ -425,7 +425,7 @@
           "n": 4,
           "id": "cometkit",
           "name": "Cometkit",
-          "bodies": "Cometkit / Meteorlynx / Supernova / Supernova as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Toon Meadows",
           "home_floor": "hill",
           "trust": "legend",
@@ -437,7 +437,7 @@
           "n": 5,
           "id": "bubblin",
           "name": "Bubblin",
-          "bodies": "Bubblin / Brinelotl / Tsunamander / Tsunamander as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Jelly Lagoon",
           "home_floor": "kitten",
           "trust": "common",
@@ -449,7 +449,7 @@
           "n": 6,
           "id": "jellow",
           "name": "Jellow",
-          "bodies": "Jellow / Glimmerjel / Voltmedusa / Voltmedusa as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Jelly Lagoon",
           "home_floor": "horse",
           "trust": "common",
@@ -461,7 +461,7 @@
           "n": 7,
           "id": "gulperling",
           "name": "Gulperling",
-          "bodies": "Gulperling / Lurefang / Trenchmaw / Trenchmaw as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Jelly Lagoon",
           "home_floor": "house",
           "trust": "legend",
@@ -473,7 +473,7 @@
           "n": 8,
           "id": "tempestray",
           "name": "Tempestray",
-          "bodies": "Tempestray / Squallwing / Maelstrom Ray / Maelstrom Ray as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Jelly Lagoon",
           "home_floor": "hill",
           "trust": "shy",
@@ -485,7 +485,7 @@
           "n": 9,
           "id": "scarabit",
           "name": "Scarabit",
-          "bodies": "Scarabit / Sunscarab / Pharaoh Beetle / Pharaoh Beetle as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Clay Canyon",
           "home_floor": "kitten",
           "trust": "legend",
@@ -497,7 +497,7 @@
           "n": 10,
           "id": "mudpuff",
           "name": "Mudpuff",
-          "bodies": "Mudpuff / Bogtoad / Mireback / Mireback as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Clay Canyon",
           "home_floor": "horse",
           "trust": "common",
@@ -509,7 +509,7 @@
           "n": 11,
           "id": "castlet",
           "name": "Castlet",
-          "bodies": "Castlet / Turretsnail / Citadelsnail / Citadelsnail as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Clay Canyon",
           "home_floor": "house",
           "trust": "shy",
@@ -521,7 +521,7 @@
           "n": 12,
           "id": "pebblet",
           "name": "Pebblet",
-          "bodies": "Pebblet / Cragrump / Boulderback / Boulderback as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Clay Canyon",
           "home_floor": "hill",
           "trust": "common",
@@ -533,7 +533,7 @@
           "n": 13,
           "id": "mochibun",
           "name": "Mochibun",
-          "bodies": "Mochibun / Mooncrest / Jadehare / Jadehare as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Plush Hills",
           "home_floor": "kitten",
           "trust": "common",
@@ -545,7 +545,7 @@
           "n": 14,
           "id": "tinselkit",
           "name": "Tinselkit",
-          "bodies": "Tinselkit / Garlandfox / Yuletail / Yuletail as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Plush Hills",
           "home_floor": "horse",
           "trust": "legend",
@@ -557,7 +557,7 @@
           "n": 15,
           "id": "pengling",
           "name": "Pengling",
-          "bodies": "Pengling / Floeglider / Emperor Floe / Emperor Floe as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Plush Hills",
           "home_floor": "house",
           "trust": "common",
@@ -568,8 +568,8 @@
         {
           "n": 16,
           "id": "drizzlet",
-          "name": "Drizzlet",
-          "bodies": "Drizzlet / Rainpuff / Nimbuff / Nimbuff as a hill",
+          "name": "Pitterpat",
+          "bodies": "one name for all four sizes",
           "land": "Plush Hills",
           "home_floor": "hill",
           "trust": "shy",
@@ -581,7 +581,7 @@
           "n": 17,
           "id": "lodebug",
           "name": "Lodebug",
-          "bodies": "Lodebug / Ferrobeetle / Magnetitan / Magnetitan as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Foil Fair",
           "home_floor": "kitten",
           "trust": "common",
@@ -593,7 +593,7 @@
           "n": 18,
           "id": "brassling",
           "name": "Brassling",
-          "bodies": "Brassling / Clockfox / Brassrunner / Brassrunner as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Foil Fair",
           "home_floor": "horse",
           "trust": "shy",
@@ -605,7 +605,7 @@
           "n": 19,
           "id": "nullkit",
           "name": "Nullkit",
-          "bodies": "Nullkit / Voidlynx / Eventide Lynx / Eventide Lynx as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Foil Fair",
           "home_floor": "house",
           "trust": "common",
@@ -617,7 +617,7 @@
           "n": 20,
           "id": "lanternling",
           "name": "Lanternling",
-          "bodies": "Lanternling / Lanternwyrm / Lantern Dragon / Lantern Dragon as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Foil Fair",
           "home_floor": "hill",
           "trust": "legend",
@@ -629,7 +629,7 @@
           "n": 21,
           "id": "silklet",
           "name": "Silklet",
-          "bodies": "Silklet / Silkwing / Jadelumen / Jadelumen as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Painted Forest",
           "home_floor": "kitten",
           "trust": "common",
@@ -641,7 +641,7 @@
           "n": 22,
           "id": "mossbun",
           "name": "Mossbun",
-          "bodies": "Mossbun / Clovermane / Thornbuck / Thornbuck as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Painted Forest",
           "home_floor": "horse",
           "trust": "common",
@@ -653,7 +653,7 @@
           "n": 23,
           "id": "aurowl",
           "name": "Aurowl",
-          "bodies": "Aurowl / Glimmerowl / Aurora Sage / Aurora Sage as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Painted Forest",
           "home_floor": "house",
           "trust": "legend",
@@ -665,7 +665,7 @@
           "n": 24,
           "id": "prismite",
           "name": "Prismite",
-          "bodies": "Prismite / Crystallum / Radiolith / Radiolith as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Painted Forest",
           "home_floor": "hill",
           "trust": "shy",
@@ -677,7 +677,7 @@
           "n": 25,
           "id": "batterfly",
           "name": "Batterfly",
-          "bodies": "Batterfly / Duskflutter / Nightreaper / Nightreaper as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Film City",
           "home_floor": "kitten",
           "trust": "common",
@@ -688,8 +688,8 @@
         {
           "n": 26,
           "id": "boolet",
-          "name": "Boolet",
-          "bodies": "Boolet / Hauntlet / Moonhaunt / Moonhaunt as a hill",
+          "name": "Hushling",
+          "bodies": "one name for all four sizes",
           "land": "Film City",
           "home_floor": "horse",
           "trust": "common",
@@ -701,7 +701,7 @@
           "n": 27,
           "id": "eclipsette",
           "name": "Eclipsette",
-          "bodies": "Eclipsette / Umbravolt / Eclipsior / Eclipsior as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Film City",
           "home_floor": "house",
           "trust": "legend",
@@ -713,7 +713,7 @@
           "n": 28,
           "id": "wyrmlet",
           "name": "Wyrmlet",
-          "bodies": "Wyrmlet / Ashwyrm / Umbral Wyrm / Umbral Wyrm as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Film City",
           "home_floor": "hill",
           "trust": "shy",
@@ -725,7 +725,7 @@
           "n": 29,
           "id": "frostfly",
           "name": "Frostfly",
-          "bodies": "Frostfly / Icewing / Aurorawing / Aurorawing as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Fluff Peaks",
           "home_floor": "kitten",
           "trust": "shy",
@@ -737,7 +737,7 @@
           "n": 30,
           "id": "cindlet",
           "name": "Cindlet",
-          "bodies": "Cindlet / Kindlefox / Blazefang / Blazefang as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Fluff Peaks",
           "home_floor": "horse",
           "trust": "common",
@@ -749,7 +749,7 @@
           "n": 31,
           "id": "yetikit",
           "name": "Yetikit",
-          "bodies": "Yetikit / Snowbrute / Avalanche Yeti / Avalanche Yeti as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Fluff Peaks",
           "home_floor": "house",
           "trust": "common",
@@ -761,7 +761,7 @@
           "n": 32,
           "id": "floelet",
           "name": "Floelet",
-          "bodies": "Floelet / Rimecoil / Frost Leviathan / Frost Leviathan as a hill",
+          "bodies": "one name for all four sizes",
           "land": "Fluff Peaks",
           "home_floor": "hill",
           "trust": "legend",
@@ -773,7 +773,7 @@
           "n": 33,
           "id": "twinklet",
           "name": "Twinklet",
-          "bodies": "Twinklet / Starlop / Constellhare / Constellhare as a hill",
+          "bodies": "one name for all four sizes",
           "land": "The Moon",
           "home_floor": "kitten",
           "trust": "common",
@@ -785,7 +785,7 @@
           "n": 34,
           "id": "gravitoad",
           "name": "Gravitoad",
-          "bodies": "Gravitoad / Singulatoad / Event Horizon / Event Horizon as a hill",
+          "bodies": "one name for all four sizes",
           "land": "The Moon",
           "home_floor": "horse",
           "trust": "common",
@@ -797,7 +797,7 @@
           "n": 35,
           "id": "dawnling",
           "name": "Dawnling",
-          "bodies": "Dawnling / Aurelle / Daybreak Seraph / Daybreak Seraph as a hill",
+          "bodies": "one name for all four sizes",
           "land": "The Moon",
           "home_floor": "house",
           "trust": "legend",
@@ -809,7 +809,7 @@
           "n": 36,
           "id": "orbiton",
           "name": "Orbiton",
-          "bodies": "Orbiton / Asterock / Planetitan / Planetitan as a hill",
+          "bodies": "one name for all four sizes",
           "land": "The Moon",
           "home_floor": "hill",
           "trust": "shy",
@@ -1846,117 +1846,127 @@
       "what": "The ten steps of the home",
       "system": "home",
       "count": 10,
-      "rule": "Units grow by half, lands by one, stars follow the list; from step 5 on in stones, one stone is three units pressed at home.",
+      "rule": "4,435 units in all, the whole sum of each row whatever number of lands is open; no stones to carry. Drawn on the giant's sign before she pays.",
       "rows": [
         {
           "n": 1,
           "stars": 0,
-          "units": "-",
-          "paid_in": "raw units",
+          "units": 0,
+          "paid_in": "units, spread over the kinds of the open lands",
           "workplaces": 2,
           "pieces": 40,
           "home_lights_with_all_36": "36 + 2",
           "egg_beds": 1,
-          "crates_hours": 2
+          "crates_hours": 2,
+          "brings": "the home"
         },
         {
           "n": 2,
           "stars": 300,
-          "units": "20 of 1 lands",
-          "paid_in": "raw units",
+          "units": 20,
+          "paid_in": "units, spread over the kinds of the open lands",
           "workplaces": 3,
           "pieces": 60,
           "home_lights_with_all_36": "36 + 4",
           "egg_beds": 1,
-          "crates_hours": 3
+          "crates_hours": 3,
+          "brings": "a third workplace"
         },
         {
           "n": 3,
           "stars": 900,
-          "units": "30 of 2 lands",
-          "paid_in": "raw units",
+          "units": 60,
+          "paid_in": "units, spread over the kinds of the open lands",
           "workplaces": 4,
           "pieces": 80,
           "home_lights_with_all_36": "36 + 6",
           "egg_beds": 2,
-          "crates_hours": 4
+          "crates_hours": 4,
+          "brings": "the bell, and a light of his own"
         },
         {
           "n": 4,
           "stars": 2000,
-          "units": "40 of 3 lands",
-          "paid_in": "raw units",
+          "units": 120,
+          "paid_in": "units, spread over the kinds of the open lands",
           "workplaces": 5,
           "pieces": 110,
           "home_lights_with_all_36": "36 + 8",
           "egg_beds": 2,
-          "crates_hours": 5
+          "crates_hours": 5,
+          "brings": "rooms"
         },
         {
           "n": 5,
           "stars": 4000,
-          "units": "67 stones of 4 lands",
-          "paid_in": "stones",
+          "units": 200,
+          "paid_in": "units, spread over the kinds of the open lands",
           "workplaces": 6,
           "pieces": 140,
           "home_lights_with_all_36": "36 + 10",
           "egg_beds": 2,
-          "crates_hours": 6
+          "crates_hours": 6,
+          "brings": "the first shop moves in"
         },
         {
           "n": 6,
           "stars": 7000,
-          "units": "109 stones of 5 lands",
-          "paid_in": "stones",
+          "units": 325,
+          "paid_in": "units, spread over the kinds of the open lands",
           "workplaces": 7,
           "pieces": 170,
           "home_lights_with_all_36": "36 + 12",
           "egg_beds": 3,
-          "crates_hours": 7
+          "crates_hours": 7,
+          "brings": "the hem"
         },
         {
           "n": 7,
           "stars": 11000,
-          "units": "160 stones of 6 lands",
-          "paid_in": "stones",
+          "units": 480,
+          "paid_in": "units, spread over the kinds of the open lands",
           "workplaces": 8,
           "pieces": 200,
           "home_lights_with_all_36": "36 + 14",
           "egg_beds": 3,
-          "crates_hours": 8
+          "crates_hours": 8,
+          "brings": "a light, and the letterbox"
         },
         {
           "n": 8,
           "stars": 16000,
-          "units": "234 stones of 7 lands",
-          "paid_in": "stones",
+          "units": 700,
+          "paid_in": "units, spread over the kinds of the open lands",
           "workplaces": 9,
           "pieces": 230,
           "home_lights_with_all_36": "36 + 16",
           "egg_beds": 3,
-          "crates_hours": 9
+          "crates_hours": 9,
+          "brings": "the flag for the parade"
         },
         {
           "n": 9,
           "stars": 24000,
-          "units": "334 stones of 8 lands",
-          "paid_in": "stones",
+          "units": 1000,
+          "paid_in": "units, spread over the kinds of the open lands",
           "workplaces": 10,
           "pieces": 260,
           "home_lights_with_all_36": "36 + 18",
           "egg_beds": 4,
-          "crates_hours": 10
+          "crates_hours": 10,
+          "brings": "a light"
         },
         {
           "n": 10,
           "stars": 36000,
-          "units": "510 stones of 9 lands",
-          "paid_in": "stones",
+          "units": 1530,
+          "paid_in": "units, spread over the kinds of the open lands",
           "workplaces": 12,
           "pieces": 300,
           "home_lights_with_all_36": "36 + 20",
           "egg_beds": 4,
-          "crates_hours": 12
+          "crates_hours": 12,
+          "brings": "a little one on his back"
         }
       ]
     },
@@ -3738,47 +3748,77 @@
       "what": "The ten great weathers",
       "system": "nests",
       "count": 10,
-      "rule": "Three of the sky's own for each land, the same on every server; every one of the ten can be made by a monster as big as a hill with a cloud, each in its own way (a place, an hour, a trick). It dresses all wild ones of the land for four minutes; an egg on a back takes the look after a whole minute, or from a jar.",
+      "rule": "Three of the sky's own for each land, the same on every server; every one of the ten can be made by a monster as big as a hill with a cloud, each in its own way (a place, an hour, a trick). It dresses all wild ones of the land for four minutes; an egg on a back takes the look after a whole minute, or from a jar. For the same four minutes it is a law, equal for everybody, in the land and in a ring under it.",
       "rows": [
         {
           "n": 1,
-          "id": "thunder"
+          "id": "thunder",
+          "law": "every trick out in the world is one body larger",
+          "in_a_ring": "powers are ready after one beat",
+          "built_as": 4
         },
         {
           "n": 2,
-          "id": "frost"
+          "id": "frost",
+          "law": "water carries whoever is not a hill, and one slides",
+          "in_a_ring": "who was hit keeps its body for the next beat",
+          "built_as": 7
         },
         {
           "n": 3,
-          "id": "rainbow"
+          "id": "rainbow",
+          "law": "every water is a bath in another stuff",
+          "in_a_ring": "",
+          "built_as": 9
         },
         {
           "n": 4,
-          "id": "golden"
+          "id": "golden",
+          "law": "crumbs as big as apples, every size sees them, each counts three times",
+          "in_a_ring": "who is behind gets a light",
+          "built_as": 1
         },
         {
           "n": 5,
-          "id": "shadow"
+          "id": "shadow",
+          "law": "night at noon: who only comes at night comes out",
+          "in_a_ring": "bodies stay hidden until the clash",
+          "built_as": 2
         },
         {
           "n": 6,
-          "id": "candy"
+          "id": "candy",
+          "law": "every treat is a favourite treat: a heart",
+          "in_a_ring": "a tie counts for both",
+          "built_as": 6
         },
         {
           "n": 7,
-          "id": "comet"
+          "id": "comet",
+          "law": "everybody in this land has two lights more",
+          "in_a_ring": "the same two lights",
+          "built_as": 5
         },
         {
           "n": 8,
-          "id": "aurora"
+          "id": "aurora",
+          "law": "everything weighs half: twice as high, twice as far",
+          "in_a_ring": "",
+          "built_as": 3
         },
         {
           "n": 9,
-          "id": "ember"
+          "id": "ember",
+          "law": "warm air lifts a kitten to the roofs, a horse half as high",
+          "in_a_ring": "",
+          "built_as": 8
         },
         {
           "n": 10,
-          "id": "prism"
+          "id": "prism",
+          "law": "the body she has just left stays beside her for ten seconds and counts",
+          "in_a_ring": "her last body stands beside her for a beat",
+          "built_as": 10
         }
       ]
     },
@@ -3817,136 +3857,82 @@
     },
     {
       "id": "set_guests",
-      "what": "Guests of the week",
+      "what": "Guests under a blanket",
       "system": "friends",
-      "count": 18,
-      "rule": "Eighteen at a time in the lands that are open, two or three new ones each morning, each stays seven days, in the material of the land where it is, the same on every server (content/Calendar.luau). As long as lands lie folded they are three families of each folded land, never its legend; later two foreign families in each land.",
+      "count": 9,
+      "rule": "Nine families of the last three folded lands creep out early, one every second own day of the player; until then it lies under a blanket with as many knots as days are left. The order here is the simulation's (easy ones first), not decided. Painted Forest, Fluff Peaks and Clay Canyon send nobody. Afterwards each walks about in one new stuff a week.",
       "rows": [
         {
           "n": 1,
-          "calendar_week": 2972,
-          "land": "Toon Meadows",
-          "family": "mossbun",
-          "material": "ink"
+          "own_day": 1,
+          "family": "lodebug",
+          "name": "Lodebug",
+          "land": "Foil Fair",
+          "hearts": 2
         },
         {
           "n": 2,
-          "calendar_week": 2972,
-          "land": "Toon Meadows",
-          "family": "dawnling",
-          "material": "ink"
+          "own_day": 3,
+          "family": "batterfly",
+          "name": "Batterfly",
+          "land": "Film City",
+          "hearts": 2
         },
         {
           "n": 3,
-          "calendar_week": 2972,
-          "land": "Jelly Lagoon",
-          "family": "boolet",
-          "material": "jelly"
+          "own_day": 5,
+          "family": "twinklet",
+          "name": "Twinklet",
+          "land": "The Moon",
+          "hearts": 2
         },
         {
           "n": 4,
-          "calendar_week": 2972,
-          "land": "Jelly Lagoon",
-          "family": "inklet",
-          "material": "jelly"
+          "own_day": 7,
+          "family": "nullkit",
+          "name": "Nullkit",
+          "land": "Foil Fair",
+          "hearts": 2
         },
         {
           "n": 5,
-          "calendar_week": 2972,
-          "land": "Clay Canyon",
-          "family": "cindlet",
-          "material": "clay"
+          "own_day": 9,
+          "family": "boolet",
+          "name": "Hushling",
+          "land": "Film City",
+          "hearts": 2
         },
         {
           "n": 6,
-          "calendar_week": 2972,
-          "land": "Clay Canyon",
-          "family": "gulperling",
-          "material": "clay"
+          "own_day": 11,
+          "family": "gravitoad",
+          "name": "Gravitoad",
+          "land": "The Moon",
+          "hearts": 2
         },
         {
           "n": 7,
-          "calendar_week": 2972,
-          "land": "Plush Hills",
-          "family": "gravitoad",
-          "material": "plush"
+          "own_day": 13,
+          "family": "brassling",
+          "name": "Brassling",
+          "land": "Foil Fair",
+          "hearts": 3
         },
         {
           "n": 8,
-          "calendar_week": 2972,
-          "land": "Plush Hills",
-          "family": "castlet",
-          "material": "plush"
+          "own_day": 15,
+          "family": "wyrmlet",
+          "name": "Wyrmlet",
+          "land": "Film City",
+          "hearts": 3
         },
         {
           "n": 9,
-          "calendar_week": 2972,
-          "land": "Foil Fair",
-          "family": "staticat",
-          "material": "foil"
-        },
-        {
-          "n": 10,
-          "calendar_week": 2972,
-          "land": "Foil Fair",
-          "family": "pengling",
-          "material": "foil"
-        },
-        {
-          "n": 11,
-          "calendar_week": 2972,
-          "land": "Painted Forest",
-          "family": "jellow",
-          "material": "paint"
-        },
-        {
-          "n": 12,
-          "calendar_week": 2972,
-          "land": "Painted Forest",
-          "family": "nullkit",
-          "material": "paint"
-        },
-        {
-          "n": 13,
-          "calendar_week": 2972,
-          "land": "Film City",
-          "family": "mudpuff",
-          "material": "film"
-        },
-        {
-          "n": 14,
-          "calendar_week": 2972,
-          "land": "Film City",
-          "family": "aurowl",
-          "material": "film"
-        },
-        {
-          "n": 15,
-          "calendar_week": 2972,
-          "land": "Fluff Peaks",
-          "family": "tinselkit",
-          "material": "fluff"
-        },
-        {
-          "n": 16,
-          "calendar_week": 2972,
-          "land": "Fluff Peaks",
-          "family": "eclipsette",
-          "material": "fluff"
-        },
-        {
-          "n": 17,
-          "calendar_week": 2972,
+          "own_day": 17,
+          "family": "orbiton",
+          "name": "Orbiton",
           "land": "The Moon",
-          "family": "brassling",
-          "material": "moon"
-        },
-        {
-          "n": 18,
-          "calendar_week": 2972,
-          "land": "The Moon",
-          "family": "yetikit",
-          "material": "moon"
+          "hearts": 3
         }
       ]
     },
@@ -3955,25 +3941,133 @@
       "what": "Champions",
       "system": "ring",
       "count": 27,
-      "rule": "Three a land at 2, 4 and 6 hearts; three of the 27 return each week under a turned rule, with a jar: the first has a habit one can see, the second a material trait, the third remembers your last fight.",
+      "rule": "Three a land at 2, 4 and 6 hearts, as they stand in systems/folk Cast: the nine of the first three lands are built, the other eighteen come with their lands. Each teaches one habit and can be met again for ever; he pays once a real week. Three of them walk the roads each week under a turned rule, with a jar.",
       "rows": [
         {
           "n": 1,
-          "land": "Toon Meadows",
-          "who": "the postman",
-          "habit": "always goes from house to kitten"
+          "id": "honk",
+          "land": "toon",
+          "name": "Madame Honk",
+          "at_hearts": 2,
+          "team": [
+            "budling",
+            "staticat",
+            "budling"
+          ],
+          "habit": "ducks",
+          "title": "Goose tamer"
         },
         {
-          "n": 14,
-          "land": "Plush Hills",
-          "who": "the seamstress",
-          "habit": "plush: you cannot swap"
+          "n": 2,
+          "id": "baa",
+          "land": "toon",
+          "name": "Conductor Baa",
+          "at_hearts": 4,
+          "team": [
+            "staticat",
+            "inklet",
+            "staticat"
+          ],
+          "habit": "timetable",
+          "title": "Always on time"
         },
         {
-          "n": 27,
-          "land": "The Moon",
-          "who": "the night guard",
-          "habit": "answers what you did last time"
+          "n": 3,
+          "id": "bean",
+          "land": "toon",
+          "name": "Grandpa Bean",
+          "at_hearts": 6,
+          "team": [
+            "cometkit",
+            "inklet",
+            "budling"
+          ],
+          "habit": "chairs",
+          "title": "Bean counter"
+        },
+        {
+          "n": 4,
+          "id": "hold",
+          "land": "plush",
+          "name": "Mister Hold",
+          "at_hearts": 2,
+          "team": [
+            "mochibun",
+            "mossbun",
+            "drizzlet"
+          ],
+          "habit": "holds",
+          "title": "Good to hold"
+        },
+        {
+          "n": 5,
+          "id": "darn",
+          "land": "plush",
+          "name": "Professor Darn",
+          "at_hearts": 4,
+          "team": [
+            "aurowl",
+            "tinselkit",
+            "pengling"
+          ],
+          "habit": "socks",
+          "title": "Finder of socks"
+        },
+        {
+          "n": 6,
+          "id": "thimble",
+          "land": "plush",
+          "name": "Sir Thimble",
+          "at_hearts": 6,
+          "team": [
+            "mochibun",
+            "scarabit",
+            "yetikit"
+          ],
+          "habit": "courage",
+          "title": "Knight of the pin"
+        },
+        {
+          "n": 7,
+          "id": "moo",
+          "land": "jelly",
+          "name": "Moo",
+          "at_hearts": 2,
+          "team": [
+            "bubblin",
+            "mochibun",
+            "bubblin"
+          ],
+          "habit": "swims",
+          "title": "Good swimmer"
+        },
+        {
+          "n": 8,
+          "id": "custard",
+          "land": "jelly",
+          "name": "Custard",
+          "at_hearts": 4,
+          "team": [
+            "jellow",
+            "castlet",
+            "gulperling"
+          ],
+          "habit": "nerves",
+          "title": "Nerves of pudding"
+        },
+        {
+          "n": 9,
+          "id": "octavio",
+          "land": "jelly",
+          "name": "Pulpino",
+          "at_hearts": 6,
+          "team": [
+            "tempestray",
+            "orbiton",
+            "lodebug"
+          ],
+          "habit": "juggles",
+          "title": "Catcher of balls"
         }
       ]
     },
@@ -3982,19 +4076,55 @@
       "what": "Weekly rules of the cups",
       "system": "ring",
       "count": 12,
-      "rule": "One line of the rules turned round for a week.",
+      "rule": "Exactly the twelve of design/wild/CALENDAR.md 3, one a week; seven of them are also the law of a weather in a ring.",
       "rows": [
         {
           "n": 1,
-          "rule": "a horse tickles the hill, too"
+          "rule": "small beats big"
+        },
+        {
+          "n": 2,
+          "rule": "no horses"
+        },
+        {
+          "n": 3,
+          "rule": "powers only as duets"
+        },
+        {
+          "n": 4,
+          "rule": "you must not change"
+        },
+        {
+          "n": 5,
+          "rule": "everybody is jelly"
         },
         {
           "n": 6,
-          "rule": "ties go to the smaller purse"
+          "rule": "one monster for the whole fight"
+        },
+        {
+          "n": 7,
+          "rule": "the bodies stay hidden until the clash"
+        },
+        {
+          "n": 8,
+          "rule": "you play the team of the other one"
+        },
+        {
+          "n": 9,
+          "rule": "a tie counts for both"
+        },
+        {
+          "n": 10,
+          "rule": "who is behind gets a light"
+        },
+        {
+          "n": 11,
+          "rule": "two rings at once, one with each thumb"
         },
         {
           "n": 12,
-          "rule": "every third beat is dark: only the growl tells"
+          "rule": "friends side by side, two against two"
         }
       ]
     },
@@ -4048,6 +4178,474 @@
           "n": 4,
           "season": "lanterns",
           "turn": "nights are 18 minutes, days 6"
+        }
+      ]
+    },
+    {
+      "id": "set_firsts",
+      "what": "Sleepers under a nightcap",
+      "system": "roam",
+      "count": 51,
+      "rule": "content/Firsts.luau, in its order: one at each sunrise (24 minutes) and one at once on a new real day. 49 are built. What she has done before never hangs.",
+      "rows": [
+        {
+          "n": 1,
+          "id": "race",
+          "name": "The dog you race around",
+          "land": "toon",
+          "sleeps": true,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 2,
+          "id": "herd",
+          "name": "The geese who want to cross",
+          "land": "toon",
+          "sleeps": true,
+          "needs": "pool 3",
+          "built": true
+        },
+        {
+          "n": 3,
+          "id": "stalk",
+          "name": "Who lives on top of the beanstalk",
+          "land": "toon",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 4,
+          "id": "seesaw",
+          "name": "The plank between two lands",
+          "land": "any",
+          "sleeps": false,
+          "needs": "pool 3",
+          "built": true
+        },
+        {
+          "n": 5,
+          "id": "cord",
+          "name": "The cord in the grass",
+          "land": "plush",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 6,
+          "id": "pearls",
+          "name": "Sixteen pearls under the bell",
+          "land": "jelly",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 7,
+          "id": "trail",
+          "name": "The prints that lead nowhere",
+          "land": "toon",
+          "sleeps": true,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 8,
+          "id": "camp",
+          "name": "A stranger's fire",
+          "land": "any",
+          "sleeps": false,
+          "needs": "friends 2",
+          "built": true
+        },
+        {
+          "n": 9,
+          "id": "bath",
+          "name": "The bath that changes her",
+          "land": "any",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 10,
+          "id": "sumo",
+          "name": "The buttered pancake",
+          "land": "jelly",
+          "sleeps": true,
+          "needs": "pool 3",
+          "built": true
+        },
+        {
+          "n": 11,
+          "id": "duet",
+          "name": "Two tricks at once",
+          "land": "any",
+          "sleeps": false,
+          "needs": "friends 2",
+          "built": true
+        },
+        {
+          "n": 12,
+          "id": "hide",
+          "name": "Somebody small wants to be found",
+          "land": "plush",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 13,
+          "id": "pair",
+          "name": "Two who like each other",
+          "land": "any",
+          "sleeps": false,
+          "needs": "friends 3",
+          "built": true
+        },
+        {
+          "n": 14,
+          "id": "hiccups",
+          "name": "Somebody has the hiccups",
+          "land": "jelly",
+          "sleeps": false,
+          "needs": "pool 3",
+          "built": true
+        },
+        {
+          "n": 15,
+          "id": "picnic",
+          "name": "Bugs at the picnic",
+          "land": "toon",
+          "sleeps": true,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 16,
+          "id": "bedtime",
+          "name": "Who sleeps in the middle of the road",
+          "land": "toon",
+          "sleeps": true,
+          "needs": "pool 3",
+          "built": true
+        },
+        {
+          "n": 17,
+          "id": "wish",
+          "name": "Somebody at the fence",
+          "land": "any",
+          "sleeps": false,
+          "needs": "step 2",
+          "built": true
+        },
+        {
+          "n": 18,
+          "id": "dash",
+          "name": "The sack that runs away",
+          "land": "jelly",
+          "sleeps": true,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 19,
+          "id": "flower",
+          "name": "The flower that shuts",
+          "land": "jelly",
+          "sleeps": true,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 20,
+          "id": "lining",
+          "name": "Behind the lining",
+          "land": "plush",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 21,
+          "id": "wonder",
+          "name": "The wonder of the day",
+          "land": "any",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 22,
+          "id": "tug",
+          "name": "The sheep at the other end of the rope",
+          "land": "plush",
+          "sleeps": false,
+          "needs": "pool 3",
+          "built": true
+        },
+        {
+          "n": 23,
+          "id": "seek",
+          "name": "One of these is not a sweet",
+          "land": "jelly",
+          "sleeps": true,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 24,
+          "id": "rope",
+          "name": "The moles at the other end of the rope",
+          "land": "toon",
+          "sleeps": true,
+          "needs": "pool 3",
+          "built": true
+        },
+        {
+          "n": 25,
+          "id": "row",
+          "name": "The row that runs through the whole yard",
+          "land": "any",
+          "sleeps": false,
+          "needs": "step 3",
+          "built": true
+        },
+        {
+          "n": 26,
+          "id": "rival",
+          "name": "Somebody who plays like you",
+          "land": "any",
+          "sleeps": false,
+          "needs": "friends 3",
+          "built": true
+        },
+        {
+          "n": 27,
+          "id": "float",
+          "name": "The balloon post",
+          "land": "toon",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 28,
+          "id": "lamps",
+          "name": "The lamps that do not stay lit",
+          "land": "toon",
+          "sleeps": true,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 29,
+          "id": "pond",
+          "name": "The ground that remembers feet",
+          "land": "plush",
+          "sleeps": true,
+          "needs": "pool 3",
+          "built": true
+        },
+        {
+          "n": 30,
+          "id": "stowaway",
+          "name": "Who travels in her fur",
+          "land": "any",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 31,
+          "id": "boats",
+          "name": "The rock that flips paper boats",
+          "land": "toon",
+          "sleeps": true,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 32,
+          "id": "bubble",
+          "name": "The snore you can ride",
+          "land": "jelly",
+          "sleeps": true,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 33,
+          "id": "carried",
+          "name": "The bear who hugs whoever sits still",
+          "land": "plush",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 34,
+          "id": "dusk",
+          "name": "The giant who wants to play",
+          "land": "any",
+          "sleeps": false,
+          "needs": "pool 3",
+          "built": true
+        },
+        {
+          "n": 35,
+          "id": "bell",
+          "name": "The bell nobody reaches",
+          "land": "plush",
+          "sleeps": true,
+          "needs": "pool 3",
+          "built": true
+        },
+        {
+          "n": 36,
+          "id": "wash",
+          "name": "The washing machine with room for one",
+          "land": "plush",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 37,
+          "id": "shot",
+          "name": "The hat cannon",
+          "land": "toon",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 38,
+          "id": "toe",
+          "name": "The toe under the quilt",
+          "land": "plush",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 39,
+          "id": "dents",
+          "name": "Four dents, four bodies",
+          "land": "toon",
+          "sleeps": false,
+          "needs": "pool 4, friends 3",
+          "built": true
+        },
+        {
+          "n": 40,
+          "id": "hollow",
+          "name": "What lies inside a Hill",
+          "land": "any",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 41,
+          "id": "cloud",
+          "name": "The cloud that is thirsty",
+          "land": "any",
+          "sleeps": false,
+          "needs": "pool 8",
+          "built": true
+        },
+        {
+          "n": 42,
+          "id": "law",
+          "name": "A weather that is good for something",
+          "land": "any",
+          "sleeps": false,
+          "needs": "pool 8",
+          "built": true
+        },
+        {
+          "n": 43,
+          "id": "visit",
+          "name": "Somebody else's hill",
+          "land": "any",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 44,
+          "id": "party",
+          "name": "A cake as large as a house",
+          "land": "any",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 45,
+          "id": "swap",
+          "name": "One of mine, one of yours",
+          "land": "any",
+          "sleeps": false,
+          "needs": "friends 4",
+          "built": true
+        },
+        {
+          "n": 46,
+          "id": "night",
+          "name": "The dinner bell",
+          "land": "any",
+          "sleeps": false,
+          "needs": "step 3",
+          "built": true
+        },
+        {
+          "n": 47,
+          "id": "dream",
+          "name": "What she dreams of",
+          "land": "any",
+          "sleeps": false,
+          "needs": "-",
+          "built": true
+        },
+        {
+          "n": 48,
+          "id": "cup",
+          "name": "A ring of lanterns",
+          "land": "any",
+          "sleeps": false,
+          "needs": "friends 3",
+          "built": true
+        },
+        {
+          "n": 49,
+          "id": "zip",
+          "name": "The zip that needs two",
+          "land": "plush",
+          "sleeps": false,
+          "needs": "pool 4, friends 2",
+          "built": false
+        },
+        {
+          "n": 50,
+          "id": "mould",
+          "name": "The mold that must stay flat",
+          "land": "jelly",
+          "sleeps": false,
+          "needs": "pool 4, friends 2",
+          "built": false
+        },
+        {
+          "n": 51,
+          "id": "fires",
+          "name": "From fire to fire",
+          "land": "any",
+          "sleeps": false,
+          "needs": "friends 3",
+          "built": true
         }
       ]
     }

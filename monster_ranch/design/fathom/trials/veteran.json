@@ -1,0 +1,86 @@
+[
+  {
+    "severity": "block",
+    "where": "spine.endgame.loop + wild/SIM.md (heavy player, hour 24 to 72) + sim/REPORT.md grinder",
+    "hole": "A three-hour player gets nothing new in hours two and three on nearly every day after day 42: four of six measured gaps are mouse holes he already knows at 89 to 100 %. Tailor piece, step, page and first-dream egg are all spent in hour one, champions pay once a real week, later dreams of the day bring no family or page, and the press and hem only spend stars. Nothing in the files says what hour two is for.",
+    "question": "What may a player do in her second hour that gives something she has not seen, without adding content?",
+    "suggest": "Make other players' homes the second hour: from a friend's (or a walking neighbour's) gate she rings their dinner bell with them, using the existing 12 awake + 6 a guest, and each home she has never defended counts as new and can give the guest a picture of that night for her own wall."
+  },
+  {
+    "severity": "block",
+    "where": "spine.beats great_cup; NUMBERS 19.5; economy cup_round (days 112 to 119); systems.ring.rules",
+    "hole": "The only dated Great Cup is day 112 to 119. The beat's long goal is 'the next one, in another ring', but no file says when the next one is, which ring, or what a second belt or cup gives. A Small Cup belt is 'five wins' and no file says what it is for, whether there is a second one, or who sees it.",
+    "question": "How often does the Great Cup come, and what does the tenth belt or cup add that the first did not?",
+    "suggest": "A Great Cup every sixth week under that week's turned rule, and each belt or cup won under a rule carries that rule's picture, so a wall of twelve shows which upside-down games she can win."
+  },
+  {
+    "severity": "block",
+    "where": "content.set_rules vs wild/CALENDAR.md section 3",
+    "hole": "The weekly turned rule, the main thing that changes a veteran's fights, exists twice and differently. content rule 1 is 'a horse tickles the hill, too', CALENDAR rule 1 is 'small beats big'; rule 6 is 'ties go to the smaller purse' against 'one monster for the whole fight'; rule 12 is 'every third beat is dark' against 'friends two against two'. content has only 3 of its 12 rows, and set_champions 3 of 27.",
+    "question": "Which list of twelve rules is true, and what are the 24 champions that have no row?",
+    "suggest": "Take the CALENDAR list (newer and complete), copy all twelve into content.set_rules, and write the 27 champion rows as land, stars and habit."
+  },
+  {
+    "severity": "warn",
+    "where": "spine.endgame.why_stay; systems.friends.evolves.late; NUMBERS 13.3 and 13.14",
+    "hole": "After the book the endgame is 3,564 look patches, 1,089 guest pieces and 90 silver goals. A patch is the same act as at hour 5 (a cloud, four minutes, ring, hold) and a guest piece is the same guest again. Nobody does anything here that she could not do in week one except wait for the right weather or the right Saturday.",
+    "question": "Which late goal asks for a way of playing that a week-one player cannot do?",
+    "suggest": "Make each land's silver goals ask for feats with what she already owns (win its champion under the turned rule with three kittens, catch a golden one without leaving a hill's back by pouring mid-run) and put the looks behind them as colour."
+  },
+  {
+    "severity": "warn",
+    "where": "systems.ring.mastery; NUMBERS 20.9; wild/RING.md 5",
+    "hole": "What am I still bad at? By hour 3 every wild stuff has told its trick in a thought bubble, and reading nine beats of ten wins 98 to 100 of 100. The unreadable opponents are the champion of the land (three a week pay) and camps (one a land, once a day). In the first release 'rivals that fight like a real player' are in the updates, so hours two and three of fighting are against solved opponents.",
+    "question": "Where does a good player find an opponent she can lose to whenever she wants one?",
+    "suggest": "Let a camp, once beaten, show the next real player's team at once with no strip, paying stars only for the first of the game day, and keep a row of beaten camps in a line on her banner until she loses."
+  },
+  {
+    "severity": "warn",
+    "where": "wild/ACTIVITIES.md (60 activities, ghosts, daily seeds) vs systems.roam, spine.endgame, economy.actions, wild/BUILD.md",
+    "hole": "The thing that could show skill and fill long sessions, ghost lines on the daily race courses, Lost Halls records and the gold line (CALENDAR 4), is in no system's rules and not in the spine. The endgame loop does not name one activity, BUILD asks for six a land, and the simulation plays about eight. A builder cannot tell whether records are kept, for how long, or who sees them.",
+    "question": "Are personal and friends' records part of the release, and what does beating one give?",
+    "suggest": "One rule in roam: every seeded course keeps today's best of her and her friends as ghosts, and beating a friend's ghost puts a flag in her colour there that the friend sees and can take back."
+  },
+  {
+    "severity": "warn",
+    "where": "CALENDAR 3 (cups), systems.ring.rules, core anti (nothing lost); spine.returns",
+    "hole": "There is little to show another player that is skill. Ribbons count at most three a week, the trick page fills by winning or losing once, albums and pages come from time, and the belt is undefined. The depth of dreams is the one open-ended number and only friends see it, as a night lamp at the bed.",
+    "question": "What can a stranger see on me that tells him I play well and not only long?",
+    "suggest": "The scarf shows the deepest dream floor and the turned rules under which she won a cup evening, as stitched pictures readable on a hill's back."
+  },
+  {
+    "severity": "warn",
+    "where": "systems.big.mastery; spine act 'forever' ('teaches newcomers with borrowed lights'); wild/ACTIVITIES.md 58",
+    "hole": "The veteran's reason for a second player who is new is goodwill: 'gets a photo'. Teaching appears in the mastery field and the act text but in no system rule; Big sister is only an activity row (90 stars a minute, which a veteran already has to spare: 5,000 to 10,000 unspent), and nothing remembers whom she taught.",
+    "question": "What does the veteran get from a newcomer that she cannot get alone?",
+    "suggest": "A newcomer she has sistered for a day becomes a visitor who keeps walking past her gate and shows what he has since built, with one thread of his colour in her scarf for each milestone he reaches."
+  },
+  {
+    "severity": "warn",
+    "where": "spine.endgame.reset; systems.friends.evolves.late",
+    "hole": "'An old giant may go to the stars and comes back the same, with a little one on her back' and 'a star child' appear nowhere else: no trigger, no rule for what the little one is or does, no effect on the home. It is the only thing the endgame offers as renewal and a builder would have to invent all of it.",
+    "question": "Is the star child in the game, and if so what can the player do with it that she could not before?",
+    "suggest": "Cut the sentence from the bible and park it, or make the little one a second, empty small hill to build from scratch that keeps the first home visitable."
+  },
+  {
+    "severity": "warn",
+    "where": "CALENDAR 1 (a new land every half year) vs NUMBERS 16.8 and 13 (book in five weeks for a heavy player); SIM.md",
+    "hole": "After day 126 no one-off event is scheduled but a land every half year and four seasons that repeat. A heavy player fills the book in about five weeks, nine lands are open by day 126, and SIM says nothing one-off is left after the book. 'The next land: the whole server pours into one kitten' is the Tuesday long goal and is up to six months away.",
+    "question": "What is the player at day 130 looking forward to this month?",
+    "suggest": "Use the monthly great patch as the date: what the server sews opens one new dream place assembled from pieces players have built at home, sealed by them as in the parked 'rooms by players'."
+  },
+  {
+    "severity": "warn",
+    "where": "systems.dreams.rules; NUMBERS 13.9 and 14; spine.endgame.what",
+    "hole": "Depth is called the thing that grows without end, but a floor number pays once a real day, finds come from the first dream only, and floor 10 onward only adds troubles from a set of 12. The dream of the week 'gives one thing that no other dream has', and no file lists or generates those things, at 52 a year.",
+    "question": "What is different on floor 54 from floor 27, and where do the weekly dream things come from?",
+    "suggest": "Every ninth floor is a player-built room (NUMBERS 13.12, made to fit), and the weekly thing is one of the existing 121 pieces in a dream-only material."
+  },
+  {
+    "severity": "warn",
+    "where": "systems.friends.mastery, systems.nests.mastery, systems.big.mastery",
+    "hole": "Three mastery fields describe memory and patience, not a skill that can fail: knowing how 36 families are held and which ten pages are missing, having a pair and land ready, lending lights ahead of time. All are learned once; a held one that looks away still gives its heart, and an egg in the wrong land still gives a friend.",
+    "question": "Where can a veteran of holding or hatching still do it badly?",
+    "suggest": "Accept friends and nests as the calm side and write that down, so skill is carried openly by ring, dreams and timed courses, and give those the records and things to show."
+  }
+]

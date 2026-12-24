@@ -14,7 +14,7 @@
       "from": "10m",
       "to": "1h",
       "question": "What else can I make big?",
-      "play_changes": "Three lights: a house joins in, so every beat of a fight and every gap has three answers. Things of the world lend their lights, and home becomes a place that needs some too."
+      "play_changes": "Three lights: a house joins in, so every beat of a fight and every gap has three answers. Things of the world lend their lights, and home becomes a place that needs some too. At each sunrise somebody wakes who has slept since the Baron came."
     },
     {
       "id": "toon",
@@ -22,7 +22,7 @@
       "from": "1h",
       "to": "3h",
       "question": "How do I wake that mountain, and can mine get up too?",
-      "play_changes": "The team of three shares four or five lights: one is big, the others must be small. Ten hearts of one land become the aim, and the giant under the ranch has seen a mountain get up: he wants to as well."
+      "play_changes": "The team of three shares four or five lights: one is big, the others must be small. Ten hearts of one land become the aim, and the giant under the ranch counts the lamps on his collar: at eight he gets up with the next mountain."
     },
     {
       "id": "out",
@@ -30,7 +30,7 @@
       "from": "3h",
       "to": "12h",
       "question": "Where do I hatch this egg, and under which sky?",
-      "play_changes": "The land in which an egg hatches becomes a tool: a jelly cat goes where an ink cat cannot. At eight lights the own hill turns lakes, clouds and other giants from scenery into ground, and from then on she makes the weather for everybody."
+      "play_changes": "The land in which an egg hatches becomes a tool: a jelly cat goes where an ink cat cannot. At eight lights the own hill turns lakes, clouds and other giants from scenery into ground, and from then on she makes the weather for everybody. Each weather is a law of its own, so one asks which one is needed."
     },
     {
       "id": "around",
@@ -148,6 +148,28 @@
       "marker": "slide"
     },
     {
+      "id": "on_its_head",
+      "at": "6m",
+      "act": "carried",
+      "doing": "Pour all three lights into the budling. It shoots up into a house, and Big Mama, who was one a second ago, lands as a kitten on its head. The camera waits two seconds.",
+      "goals": {
+        "now": "Look down from up there.",
+        "session": "Do that to everything with a golden rim.",
+        "long": "Every friend can be everything, and there is never enough light for all."
+      },
+      "new": [
+        "house_bridge"
+      ],
+      "brings": [
+        "the sentence of the game: big is something one gives",
+        "a house as a bridge for a herd"
+      ],
+      "friction": "Mama is tiny now, and she looks at you.",
+      "decision": "Who is big: she, or the new one?",
+      "feeling": "Oh. That is how it works.",
+      "marker": "t >= 240"
+    },
+    {
       "id": "pocket",
       "at": "9m",
       "act": "carried",
@@ -159,11 +181,9 @@
       },
       "new": [
         "pocket",
-        "mouse",
-        "house_bridge"
+        "mouse"
       ],
       "brings": [
-        "a house as a bridge for a herd",
         "mouse holes",
         "the bag"
       ],
@@ -250,6 +270,54 @@
       "decision": "The ear, where kittens are missing, or the back, where the view is.",
       "feeling": "Everybody is here.",
       "marker": "first_gong"
+    },
+    {
+      "id": "first_cap",
+      "at": "25m",
+      "act": "evening",
+      "doing": "A red and white nightcap flies up behind the mill and hangs there like a kite. Under it lies a dog that slept through everything, and it wakes up when you come: four gates, once round.",
+      "goals": {
+        "now": "Round it before it yawns.",
+        "session": "The next cap: the sun comes up every twenty-four minutes.",
+        "long": "A washing line full of nightcaps."
+      },
+      "new": [
+        "c_race",
+        "c_herd"
+      ],
+      "brings": [
+        "one sleeper wakes at each sunrise, and one at once on a new day",
+        "its cap hangs on the line at home, and any monster may wear it",
+        "the first flag at its place"
+      ],
+      "friction": "The cap hangs far away and the gong is near.",
+      "decision": "Follow the cap, or stamp beside the sleeper you have just found: it wakes instead.",
+      "feeling": "Somebody was waiting for me.",
+      "marker": "n_c_race >= 0.9"
+    },
+    {
+      "id": "under_the_blanket",
+      "at": "30m",
+      "act": "evening",
+      "doing": "Beside your door lies a lump under a blanket of cloud wool, two feet look out, and the knots are gone. Pull the blanket away: a creature of film, from a land nobody can enter yet.",
+      "goals": {
+        "now": "Win it, in its own ring.",
+        "session": "A friend from a folded land, asleep on your hill tonight.",
+        "long": "Nine of them, one every second day."
+      },
+      "new": [
+        "under",
+        "meet_guest"
+      ],
+      "brings": [
+        "a guest with hearts of its own",
+        "one more lamp on the giant's collar",
+        "the next lump: two knots"
+      ],
+      "friction": "Its hearts are its own: what the budling thinks of you does not count.",
+      "decision": "Its meetings now, or the cap over the brook.",
+      "feeling": "It came all this way under a blanket.",
+      "marker": "under >= 1"
     },
     {
       "id": "giant_minute",
@@ -349,7 +417,7 @@
     },
     {
       "id": "toon_hill",
-      "at": "1.8h",
+      "at": "1.7h",
       "act": "toon",
       "doing": "Play Toon's chord on ten hearts; its own Hill gets up for you and at most five friends.",
       "goals": {
@@ -367,7 +435,7 @@
         "house_friend"
       ],
       "brings": [
-        "four lights",
+        "the fourth light",
         "the first champion was beaten on the way",
         "two powers on one beat"
       ],
@@ -378,9 +446,9 @@
     },
     {
       "id": "walk",
-      "at": "2.1h",
+      "at": "1.75h",
       "act": "toon",
-      "doing": "Eight lights of the home slide into the slope beside the door. He gets up with the house, the tower and yesterday's cake on his back; you run between your own things while the meadow goes by below, and point at the land where he shall lie down.",
+      "doing": "The eighth lamp on his collar burns, and somewhere a Hill gets up. He sees it. Eight lights of the home slide into the slope beside the door, and he gets up with the house, the tower and yesterday's cake on his back; you run between your own things while the meadow goes by below, and point at the land where he shall lie down.",
       "goals": {
         "now": "Hold on, and look down.",
         "session": "Wake up tomorrow in Plush Hills.",
@@ -394,7 +462,8 @@
       "brings": [
         "the ranch moves",
         "the law of the land one lies in grows over one's own things",
-        "somebody else's home walking past at the horizon"
+        "somebody else's home walking past at the horizon",
+        "lamps on his collar, dark and burning, that one can count"
       ],
       "friction": "All eight lights are in him: the mill stands still, the house is a teacup, the baker a kitten with a big spoon.",
       "decision": "The land whose stuff you want in your eggs, or the one where your friend's home lies.",
@@ -403,7 +472,7 @@
     },
     {
       "id": "giants_light",
-      "at": "2.2h",
+      "at": "1.85h",
       "act": "toon",
       "doing": "Finish the third step of the home. Beside his eye a light comes out of the grass and flies into your hand: his own.",
       "goals": {
@@ -418,8 +487,8 @@
         "an own light that comes from building",
         "a fifth body in the grass"
       ],
-      "friction": "Blocks of stone, from presses that want workers who are big for it.",
-      "decision": "Stones for him, or stuff for the next egg.",
+      "friction": "Sixty units of whatever the open lands have, and the best of it is what the next egg wanted.",
+      "decision": "Everything for him, or first the bench in the yard.",
       "feeling": "He trusts me.",
       "marker": "home >= 2"
     },
@@ -427,7 +496,7 @@
       "id": "two_rooms",
       "at": "2.3h",
       "act": "toon",
-      "doing": "Push two houses against each other until they sew themselves together: one room more, with a door in the seam. Put a fan into the bed.",
+      "doing": "A day's play after the walk, step four: rooms. Push two houses against each other until they sew themselves together: one room more, with a door in the seam. Put a fan into the bed.",
       "goals": {
         "now": "What does a drum do inside a cottage?",
         "session": "A room for each of the three.",
@@ -490,11 +559,11 @@
       "brings": [
         "three-step chains",
         "favourite snacks as memories",
-        "pressed blocks",
-        "the press takes stars too, thirty more stones a day, dearer after every ten; when the next step needs the stars, it lays its hand on the purse and points at the giant's sign"
+        "the press: a stone, three units, for 300 stars, thirty a day; when the next step needs the stars, it lays its hand on the purse and points at the giant's sign",
+        "a finished work is taken whenever she comes by, and the place begins again"
       ],
       "friction": "Five workplaces and lights for one hill and one house.",
-      "decision": "Blocks for the next step of the hill, or treats for a pair that should lay.",
+      "decision": "Units for the next step of the hill, or treats for a pair that should lay.",
       "feeling": "The evening's choice from yesterday paid.",
       "marker": "home >= 3 and total_treats >= 10"
     },
@@ -551,13 +620,14 @@
       "doing": "Hold a cloud against the low sun until it is full, wring it out, and a wave of gold runs over the meadow. Every wild one in it turns golden, and everybody on the server rides over.",
       "goals": {
         "now": "Win one while it shines: four minutes.",
-        "session": "The family that is still missing in gold.",
+        "session": "Another law: which weather do I need?",
         "long": "One page with all eleven looks."
       },
       "new": [
         "set_weathers"
       ],
       "brings": [
+        "a weather is a law: for four minutes the crumbs are as big as apples and count three times",
         "the same gold as after the first gong, and this time it is hers",
         "a quarter of a heart at the patch of the land for every look that is new to her book",
         "a scarf for each weather one has made"
@@ -566,6 +636,53 @@
       "decision": "Win one yourself, or stay up and fill the next cloud for the others.",
       "feeling": "They all came because of my cat.",
       "marker": "find >= 3"
+    },
+    {
+      "id": "sleepers",
+      "at": "6h",
+      "act": "out",
+      "doing": "The balloon post, the ground that remembers feet, the snore one can ride: every twenty-four minutes another cap over another land, never the same length and never the same mood twice.",
+      "goals": {
+        "now": "The balloon before the wind turns.",
+        "session": "One line at home, half full.",
+        "long": "Whoever sleeps last."
+      },
+      "new": [
+        "c_float",
+        "c_pond",
+        "c_row"
+      ],
+      "brings": [
+        "a reason to be in each of the three lands",
+        "places that had been there all along"
+      ],
+      "friction": "Two flags are missing where you were last night.",
+      "decision": "The new one, or the third flag of an old one.",
+      "feeling": "This land is not finished with me.",
+      "marker": "n_c_float >= 0.9"
+    },
+    {
+      "id": "four_dents",
+      "at": "9.7h",
+      "act": "out",
+      "doing": "Four dents in the ground, each as wide as another body. All three of you stand in them, and somebody is still missing.",
+      "goals": {
+        "now": "Who is the fourth?",
+        "session": "Three bodies at once, all of them big enough.",
+        "long": "What wakes up when the last cap has flown."
+      },
+      "new": [
+        "c_shot",
+        "c_dents"
+      ],
+      "brings": [
+        "a place that needs everything she has learned",
+        "almost all caps on the line"
+      ],
+      "friction": "A house, a horse and a kitten are not four.",
+      "decision": "Ask a friend over, or pop in time.",
+      "feeling": "I know exactly what this wants.",
+      "marker": "n_c_dents >= 0.9"
     },
     {
       "id": "twelve",
@@ -619,10 +736,10 @@
       "id": "fourth_land",
       "at": "18.3h",
       "act": "around",
-      "doing": "Saturday, three o'clock. The whole server takes hold of the thread and pulls. The cloud rolls up, the Painted Forest unfolds, and three friends from your own home run past you: they are home.",
+      "doing": "Saturday, three o'clock. The whole server takes hold of the thread and pulls. The cloud rolls up, the Painted Forest unfolds, and four families run about in it that nobody has ever seen.",
       "goals": {
         "now": "Ride along the seam where the colour is still running.",
-        "session": "The one of its four families nobody has met yet.",
+        "session": "The first of its four families: not one of them has been a guest.",
         "long": "Its Hill."
       },
       "new": [
@@ -630,38 +747,15 @@
       ],
       "brings": [
         "a law of walking one did not know",
-        "the lights of the guests who already live with you, all at once",
+        "four new faces",
         "a new law for every egg",
         "the Baron's problem in three evenings: what he has taken, what came of it, how it is put right",
         "every stitch in the hem pops as a light in its colour, with the names of nobody"
       ],
       "friction": "Twenty hills can pull the thread, but the new mouse holes want kittens.",
-      "decision": "On to the new Hill, or home, where the lights come flying.",
+      "decision": "On to the new Hill, or to the first face in the paint.",
       "feeling": "I was there when it opened.",
       "marker": "open >= 4"
-    },
-    {
-      "id": "hundred",
-      "at": "20.5h",
-      "act": "around",
-      "doing": "Leaf through the book: a hundred pages, and whole rows begin to close.",
-      "goals": {
-        "now": "The one gap in the row of clay.",
-        "session": "Tonight's two eggs into the right two lands.",
-        "long": "A chapter that is full: invite one page as your own guest for a week."
-      },
-      "new": [
-        "page100",
-        "chapter"
-      ],
-      "brings": [
-        "a guest of your choice for a week",
-        "looks from ten weathers"
-      ],
-      "friction": "The fewer pages are missing, the fewer walk past by themselves.",
-      "decision": "Egg for the certain page or dream for a surprising one.",
-      "feeling": "I know them all by name.",
-      "marker": "book >= 100"
     },
     {
       "id": "giants_bath",
@@ -739,6 +833,29 @@
       "marker": "depth9"
     },
     {
+      "id": "hundred",
+      "at": "34h",
+      "act": "forever",
+      "doing": "Leaf through the book: a hundred pages, and whole rows begin to close.",
+      "goals": {
+        "now": "The one gap in the row of clay.",
+        "session": "Tonight's two eggs into the right two lands.",
+        "long": "A chapter that is full: invite one page as your own guest for a week."
+      },
+      "new": [
+        "page100",
+        "chapter"
+      ],
+      "brings": [
+        "a guest of your choice for a week",
+        "looks from ten weathers"
+      ],
+      "friction": "The fewer pages are missing, the fewer walk past by themselves.",
+      "decision": "Egg for the certain page or dream for a surprising one.",
+      "feeling": "I know them all by name.",
+      "marker": "book >= 100"
+    },
+    {
       "id": "floor27",
       "at": "35h",
       "act": "forever",
@@ -788,7 +905,7 @@
       "id": "great_cup",
       "at": "104h",
       "act": "forever",
-      "doing": "The Saturday after seven evenings of preliminaries: the final of the Great Cup, with the whole server on the slopes around the ring.",
+      "doing": "The Saturday after seven evenings of preliminaries: the final of the Great Cup, with the whole server on the slopes around the ring. On ordinary evenings the bell of a neighbour's yard rings, and she stands there with her own six lights.",
       "goals": {
         "now": "One more clash.",
         "session": "Carry the cup home through all lands.",
@@ -801,7 +918,8 @@
       "brings": [
         "a round every evening of a whole week, for all three sizes of players",
         "the cup as a thing in the garden",
-        "for whoever has played three evenings of the Small Cup"
+        "for whoever has played three evenings of the Small Cup",
+        "it comes back every sixth week in another ring; the belt shows the rule it was won under"
       ],
       "friction": "Twelve lights each, and everybody has seen how you fight.",
       "decision": "What worked all week, or the thing nobody has seen.",
@@ -847,7 +965,8 @@
       "brings": [
         "the end of the story",
         "his shop next door",
-        "the light he took comes back as a lamp"
+        "the light he took comes back as a lamp",
+        "the hat, the slippers and the nose he had grown are his own size again"
       ],
       "friction": "No size wins against him.",
       "decision": "Give or keep: the last light is offered, not taken.",
@@ -899,14 +1018,14 @@
     }
   ],
   "endgame": {
-    "what": "At hour 50 the player shares twelve lights among three friends and about 56 at home, owns 130 to 160 pages, stands between floor 27 and 36 and moves the ranch to the land whose eggs are wanted.",
+    "what": "At hour 50 the player shares twelve lights among three friends and about 56 at home, owns 110 to 130 pages, stands between floor 27 and 36 and moves the ranch to the land whose eggs are wanted.",
     "loop": "One evening: see what the night made, choose two eggs and their land, one gong or one dream, build, decide who is big tonight. What varies: which pages are missing, 3,456 dreams, nine lands' weather, 27 Hills, who is on the server.",
-    "reset": "There is no reset. An old giant may go to the stars and comes back the same, with a little one on her back; nothing is ever taken.",
-    "why_stay": "Three to four pages a day of which one can say which, behind them 3,564 patches, 90 silver stitches, 18 new guests a week, a gate at which somebody new stands every six hours, friends whose homes change, one weekly rule of the cups, and a new land that the whole server makes from one kitten."
+    "reset": "There is no reset, and nothing is ever taken.",
+    "why_stay": "About two pages a day of which one can say which, behind them 3,564 patches, 90 silver stitches, a guest in a new stuff every week, a gate at which somebody new stands every six hours, friends whose homes change, one weekly rule of the cups, and a new land that the whole server makes from one kitten."
   },
   "returns": {
     "next_session": "An egg in its bed that is ready after two hours, a store that is full after two to twelve, and a Hill that is due every 20 minutes with its name on the horizon.",
-    "next_day": "One to three visitors were at the gate, the footprint filled with rain has somebody in it, the first gong and the first dream of the day pay best again, and the friends you made big have built.",
-    "next_week": "Other weekly rule in both cups, 18 other guests, three champions on the road, one new plan in every land with room for your name, and the ranch in another land."
+    "next_day": "A cap flies as soon as she leaves her ranch, every second day the knots of a blanket are gone, one to three visitors were at the gate, the first gong and the first dream of the day pay best again, and the friends you made big have built.",
+    "next_week": "Other weekly rule in both cups, the guests in another stuff, three champions on the road, one new plan in every land with room for your name, and the ranch in another land."
   }
 }
