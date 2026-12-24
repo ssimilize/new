@@ -47,6 +47,8 @@ where there is armour or fur, which nobody has tried this way yet.
 | `Claw` | claws on gloves and shoes |
 | `Egg` | soft round lumps that lie on a piece: padded claws, buttons of felt, pompoms |
 | `Foot` | how a big shoe goes with the leg: a high toe stays with the foot when she kicks or crouches |
+| `Drape` | a cape or collar given as on the sheet, turned into the bind pose; its sides follow the arms |
+| `Stitch` | big stitches and seams, painted |
 | `Mech` | armour of a robot: its colours, a box with round corners |
 
 ## What went wrong before, so that it does not again
@@ -78,6 +80,15 @@ where there is armour or fur, which nobody has tried this way yet.
   sleeves gave dark rags at raised arms, and twice the triangles.
 - A thin leaf (collar, lapel) is 0.018 thick, not more: its edge is drawn as a white band of its own otherwise.
 - Shorts of the kit end at y 1.21 and are wide, the shirt is wide at the shoulder: `w:Cover` for slim legs and arms, or blue shows.
+- **Black webs between two big shoes.** The leg is told by the sign of x: a shoe (its ink included) that touches x = 0 pulls the other foot along. Keep 0.045 away
+  from it. A left and a right piece that differ are cut where they stand, without `on` and `side`: with `at` a painted left one is not mirrored.
+- **No line where two forms touch.** The ink of a form lies inside of the other. Paint it on the lower one, from the rows of the upper: `Sleeve.line(w, body, ROWS)`
+  for the hanging sleeve, `Field.column(ROWS)` for a collar.
+- **Black hairs in the notches of a scalloped hem.** A hull pushed out along the normals crosses itself there: give the shape its own `_hull` that moves only the outer edge.
+- **Black under an open skirt.** A small lining without ink up to the bloomers.
+- **Holes nobody saw.** Hair hides them: look once with `see.sh <set>-hair-hat wear`.
+- **Trousers without pockets.** `Wear.Seat` looks for the name `"trousers"` in `w:Put`.
+- **A sail that tears from its boom.** Cloth next to a spar is weighted fully to the wood.
 
 ## The pieces
 
@@ -117,6 +128,20 @@ where there is armour or fur, which nobody has tried this way yet.
 | hatchlingtee | top | hatched | 2 | 1624 + 1572 | measured on the grid; the braces are painted |
 | eggshorts | bottom | hatched | 3 | 1416 + 1416 | measured on the grid; a stiff shell, the legs swing under it |
 | chickfeet | shoes | hatched | 2 | 1656 + 1616 | measured on the grid; prints under the sole |
+| firstlight | top | sixwings | 3 | 5208 | whole number with ink; own `_hull` for the scallops; a lining below |
+| cloudbloomers | bottom | sixwings | 1 | 1992 | with ink |
+| goldenhoops | gloves | sixwings | 1 | 1008 | with ink |
+| halohoppers | shoes | sixwings | 2 | 2660 | with ink |
+| duskcape | top | moonwitch | 4 | 4412 | with ink; the cape comes from `Build/Drape` |
+| humbugs | bottom | moonwitch | 3 | 3372 | with ink; dark shorts under the skirt |
+| moontoes | shoes | moonwitch | 3 | 2960 | with ink |
+| tailwindcoat | top | crosswind | 4 | 5494 | with ink; coat, shirt and belt in one |
+| deckbreeches | bottom | crosswind | 2 | 1510 | with ink |
+| plankstompers | shoes | crosswind | 3 | 2824 | with ink |
+| zipgrin | top | stitches | 4 | 4858 | with ink; lines round sleeves and collar are painted on the bag |
+| swappedlegs | bottom | stitches | 2 | 1752 | with ink; each leg cut where it stands, they differ |
+| crossstitch | shoes | stitches | 2 | 1316 | with ink; laces laid out round the instep |
+| cuddlemitts | gloves | stitches | 2 | 1368 | with ink; the paw is the whole hand |
 | cometplate | top | cometunit | 4 | 2266 + 2152 | measured on the grid |
 | orbitplates | bottom | cometunit | 3 | 1656 + 1664 | measured on the grid |
 | thudboots | shoes | cometunit | 3 | 1688 + 1752 | measured on the grid; a star under each sole |

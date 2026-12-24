@@ -1,0 +1,4 @@
+set = "sixwings"
+
+[sheet]
+ink = 36  # its lines are dark blue

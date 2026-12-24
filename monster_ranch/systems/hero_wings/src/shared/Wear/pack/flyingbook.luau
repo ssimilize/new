@@ -10,10 +10,11 @@ local Tint = require(Build.Tint)
 
 local V = Vector3.new
 
-local MIDDLE = V(-1.34, 2.74, -1.1)
--- It looks at her face, a little up.
-local LOOK = CFrame.lookAt(Vector3.zero, V(-0.36, -0.5, -0.8), Vector3.yAxis)
-local WIDE, HIGH, OPEN = 0.46, 0.33, 24 -- half the open width, half the height, how far each half is lifted
+-- Read off the sheet: before her left shoulder, its back to whoever looks at her, its head leaning out and forward.
+local MIDDLE = V(-1.2, 2.78, -1.2)
+local LOOK = CFrame.lookAt(Vector3.zero, V(-0.06, -0.5, -0.86), V(-0.28, 1, 0))
+local WIDE, HIGH, OPEN = 0.47, 0.29, 29 -- one cover, half the height, how far each half is lifted
+local BACK, THICK = 0.055, 0.055 -- half of its back, how thick the covers are
 
 return {
 	id = "flyingbook",
@@ -29,7 +30,13 @@ return {
 		local function to(x: number, y: number, z: number): Vector3
 			return MIDDLE + X * x + Y * y + Z * z
 		end
-		local rise = math.tan(math.rad(OPEN))
+		local lie, rise = math.cos(math.rad(OPEN)), math.sin(math.rad(OPEN))
+		-- A place on the inside of a half: so far from the back, so high, so far over the cover.
+		local function on(side: number, far: number, y: number, over: number): Vector3
+			return to(side * (BACK + far * lie - over * rise), y, far * rise + over * lie)
+		end
+		-- Silver in the shade of the night, so that it stands beside pale pages and a cream collar.
+		local grey = mix(c.metal, w.ink, 0.19)
 		-- How it flies: the covers to whoever is behind, its head up on the picture.
 		local up, out = V(0, 0.53, 0.85), V(0, 0.85, -0.53)
 		local fly = CFrame.fromMatrix(Vector3.zero, up:Cross(out), up, out)
@@ -47,7 +54,7 @@ return {
 				local stroke = Move.beat(s.phase * 1 - 0.4) * strong
 				if i == 1 then
 					local bob = 0.07 * math.sin(t * 1.7) * (1 - flat) + 0.12 * stroke
-					local goal = V(-0.95, 1.55, 2) * flat
+					local goal = V(-1.2, 0.75, 3.8) * flat
 					local at = V(
 						Move.spring(own, 1, goal.X - math.clamp(s.turn * 0.004, -0.3, 0.3), 6, 0.6, dt),
 						Move.spring(own, 2, goal.Y + bob, 7, 0.5, dt),
@@ -61,7 +68,7 @@ return {
 				end
 				-- Startled: both covers shut and open again.
 				local shut =
-					Move.spring(own, "shut", math.clamp(math.abs(s.jolt.Y) * 0.35 - 6, 0, 46), 13, 0.4, dt)
+					Move.spring(own, "shut", math.clamp(math.abs(s.jolt.Y) * 0.35 - 6, 0, 38), 13, 0.4, dt)
 				local breath = 3 * math.sin(t * 1.7 - 0.6) * (1 - flat)
 				local open = shut + breath - 34 * stroke - 4 * flat
 				if i == 4 then
@@ -77,54 +84,62 @@ return {
 		local bones = chain.bones
 		for side = 1, -1, -2 do
 			local own = w.Bind.bone(bones[if side > 0 then 2 else 3])
-			-- The cover: outside silver, with a moon on it.
+			-- The cover: silver, with a moon on it.
 			local cover = Leaf.make({
 				at = function(u, v)
-					local x = side * u * (WIDE + 0.035)
-					return to(x, (0.5 - v) * 2 * (HIGH + 0.035) * side, math.abs(x) * rise)
+					return on(side, u * (WIDE + 0.03) - 0.02, (0.5 - v) * 2 * (HIGH + 0.035) * side, 0)
 				end,
 				cells = { 2, 1 },
-				thick = if w.far then 0.1 else 0.06,
-				colour = c.metal,
+				thick = if w.far then 0.1 else THICK,
+				colour = grey,
 			})
 			w:Put(cover, {
 				name = "cover",
-				finish = "satin",
+				finish = "matt",
 				bind = own,
 				far = true,
-				line = 0.026,
+				line = 0.032,
+				tones = {
+					depth = 1,
+					-- The half away from the light.
+					drawn = function(x: number): number
+						return MIDDLE.X - x
+					end,
+					tint = function(colour)
+						return mix(colour, w.ink, 0.1)
+					end,
+				},
 			})
 			-- The moon on it.
 			if not w.far then
-				local lean = CFrame.fromMatrix(to(side * 0.26, 0, 0.26 * rise - 0.036), -X, Y, -Z)
-					* CFrame.Angles(0, math.rad(-OPEN * side), 0)
-				w:Put(
-					w.Shape.new():Add(
-						Puff.make({
-							line = if side > 0
-								then w.Shape.Outline.crescent(0.15, 0.6, 12)
-								else w.Shape.Outline.star(5, 0.13, 0.065),
-							middle = if side > 0 then { -0.11, 0 } else { 0, 0 },
-							deep = 0.035,
-							rim = 0.8,
-							steps = {},
-							colour = c.second,
-						}),
-						lean
-					),
-					{ name = "emblem", finish = "satin", bind = own, line = false, tones = false }
-				)
+				local turn = math.rad(-OPEN * side)
+				local lean = CFrame.fromMatrix(on(side, 0.26, 0, -THICK / 2 - 0.006), -X, Y, -Z)
+					* CFrame.Angles(0, turn, 0)
+				local function print(line: any, colour: number, deep: number)
+					w:Put(
+						w.Shape.new():Add(
+							Puff.make({ line = line, deep = deep, rim = 0.9, steps = {}, colour = colour }),
+							lean
+						),
+						{ name = "emblem", finish = "night", bind = own, line = false, tones = false }
+					)
+				end
+				-- A round field pressed into it, on its rim the light of a new moon.
+				local circle = w.Shape.Outline.circle
+				print(circle(0.135, 16), w.ink, 0.02)
+				print(circle(0.118, 16), mix(c.metal, 0xFFFFFF, 0.35), 0.03)
+				lean *= CFrame.new(-0.022, 0.02, 0)
+				print(circle(0.096, 14), grey, 0.04)
 			end
 			-- Its pages, a soft pillow that swells towards the fold.
 			w:Put(
 				Leaf.make({
 					at = function(u, v)
-						local x = side * (0.012 + u * (WIDE - 0.02))
-						local swell = 0.045 + 0.05 * math.sin(math.pi * math.clamp(u * 1.15 + 0.12, 0, 1))
-						return to(x, (0.5 - v) * 2 * HIGH * side, math.abs(x) * rise + swell + 0.02)
+						local swell = 0.095 + 0.05 * math.sin(math.pi * math.clamp(u * 1.1 + 0.1, 0, 1))
+						return on(side, u * (WIDE - 0.025), (0.5 - v) * 2 * HIGH * side, swell)
 					end,
 					cells = if w.far then { 2, 1 } else { 6, 1 },
-					thick = 0.13,
+					thick = 0.15,
 					colour = c.second,
 					crisp = 50,
 				}),
@@ -141,15 +156,11 @@ return {
 				w:Put(
 					Leaf.make({
 						at = function(u, v)
-							local x = side * (0.08 + u * (last - 0.08))
-							local swell = 0.09
+							local far = 0.08 + u * (last - 0.08)
+							local swell = 0.176
 								+ 0.05
-									* math.sin(math.pi * math.clamp(math.abs(x) / WIDE * 1.15 + 0.12, 0, 1))
-							return to(
-								x,
-								0.3 - row * 0.12 + (0.5 - v) * 0.026 * side,
-								math.abs(x) * rise + swell
-							)
+									* math.sin(math.pi * math.clamp(far / (WIDE - 0.025) * 1.1 + 0.1, 0, 1))
+							return on(side, far, 0.26 - row * 0.105 + (0.5 - v) * 0.026 * side, swell)
 						end,
 						cells = { 3, 1 },
 						thick = 0.012,
@@ -159,11 +170,23 @@ return {
 				)
 			end
 		end
+		-- Its back, between the two covers.
+		w:Put(
+			Leaf.make({
+				at = function(u, v)
+					return to((u - 0.5) * 2 * (BACK + 0.012), (0.5 - v) * 2 * (HIGH + 0.035), -0.012)
+				end,
+				cells = { 1, 1 },
+				thick = THICK,
+				colour = mix(grey, w.ink, 0.2),
+			}),
+			{ name = "back", finish = "matt", bind = w.Bind.bone(bones[1]), line = 0.032, tones = false }
+		)
 		if not w.far then
 			w:Put(
 				Leaf.make({
 					at = function(u, v)
-						return to(0.012 + u * (WIDE - 0.05), (0.5 - v) * 1.86 * HIGH, 0.15 + u * WIDE * rise)
+						return on(1, u * (WIDE - 0.05), (0.5 - v) * 1.86 * HIGH, 0.24)
 					end,
 					cells = { 2, 1 },
 					thick = 0.012,

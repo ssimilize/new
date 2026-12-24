@@ -12,14 +12,15 @@ local Sweep = require(Build.Sweep)
 local V = Vector3.new
 local rad, sin, cos = math.rad, math.sin, math.cos
 
-local MIDDLE = V(1.66, 2.64, 1.02)
-local ACROSS, OUT = V(0.829, 0, 0.559), V(-0.559, 0, 0.829)
-local ROUND, BITE, BX, BY = 0.74, 0.65, -0.47, 0.3
+-- Read off the sheet (hero_wear/tools/cells.py moonwitch grid 6 0): where it hangs, its two circles, the threads.
+local MIDDLE = V(1.6, 2.83, 1.12)
+local ACROSS, OUT = V(0.9, 0, 0.436), V(-0.436, 0, 0.9)
+local ROUND, BITE, BX, BY = 0.76, 0.75, -0.482, 0.205
 -- top of the thread, middle of the star, its size
 local STARS = {
-	{ { 0.64, -0.32 }, { 0.68, -0.72 }, 0.175 },
-	{ { 0.42, -0.58 }, { 0.42, -1.08 }, 0.165 },
-	{ { 0.1, -0.7 }, { 0.06, -1.38 }, 0.215 },
+	{ { 0.56, -0.45 }, { 0.56, -0.86 }, 0.165 },
+	{ { 0.35, -0.61 }, { 0.35, -1.07 }, 0.16 },
+	{ { 0.05, -0.7 }, { 0.05, -1.25 }, 0.215 },
 }
 
 local function to(x: number, y: number, out: number?): Vector3
@@ -32,10 +33,12 @@ return {
 	name = "Moon Mobile",
 	set = "moonwitch",
 	tier = 4,
-	channels = { "accent", "glow" },
+	channels = { "glow" },
 	make = function(w)
 		local c, mix, Move = w.colours, w.Shape.Colour.mix, w.Move
 		local few = w.far
+		-- Paler than her stars, whatever the owner picks.
+		local pale = mix(c.glow, 0xFFFBD6, 0.52)
 		local chains = {}
 		for side = 1, -1, -2 do
 			local flip = V(side, 1, 1)
@@ -125,13 +128,13 @@ return {
 				local x2, y2 = BX + cos(q) * BITE, BY + sin(q) * BITE
 				return to(x + (x2 - x) * v, y + (y2 - y) * v)
 			end,
-			cells = if few then { 6, 2 } else { 14, 6 },
+			cells = if few then { 6, 2 } else { 14, 4 },
 			thick = function(u, v)
 				local round = math.sqrt(math.max(0, 1 - (2 * v - 1) ^ 2))
 				return 0.44 * sin(math.pi * math.clamp(u, 0, 1)) ^ 0.8 * (0.22 + 0.78 * round)
 					+ (if few then 0.1 else 0.012)
 			end,
-			colour = c.accent,
+			colour = pale,
 			crisp = 70,
 		})
 		w:Put(moon, {
@@ -141,17 +144,17 @@ return {
 			bind = on(1),
 			far = true,
 			thin = if few then false else nil,
-			line = if few then 0.014 else 0.028,
+			line = if few then 0.014 else 0.034,
 			-- Its own shade: a sickle along the outer rim, a deeper yellow and never brown.
 			tones = {
 				depth = 1,
 				fine = false,
 				drawn = function(x, y, z)
 					local p, q = flat(x, y, z)
-					return math.sqrt((p + 0.07) ^ 2 + (q - 0.085) ^ 2) - ROUND + 0.055
+					return math.sqrt((p + 0.05) ^ 2 + (q - 0.07) ^ 2) - ROUND + 0.05
 				end,
 				tint = function(colour)
-					return mix(w.Cut.shade(colour, 0.5), c.glow, 0.3)
+					return mix(colour, c.glow, 0.36)
 				end,
 			},
 		})
@@ -188,26 +191,37 @@ return {
 				bind = on(n + 1),
 				far = true,
 				thin = if few then false else nil,
-				line = 0.026,
+				line = 0.032,
 				tones = {
 					level = 0.02,
 					depth = 1,
 					shine = 0.9,
 					tint = function(colour)
-						return mix(colour, 0xFF9A24, 0.36)
+						return mix(colour, 0xFF9A24, 0.16)
 					end,
 				},
 			})
 			w:Put(
 				Sweep.make({
-					path = { to(top[1], top[2] + 0.04), to(at[1], at[2] + size * 0.8) },
-					wide = 0.022,
-					sides = 4,
-					rings = 2,
-					ends = { 0, 0 },
-					colour = c.glow,
+					-- A flat cord, deeper than the rim of the moon: its round end lies over the rim on both sides.
+					path = { to(top[1], top[2]), to(at[1], at[2] + size * 0.8) },
+					wide = 0.03,
+					deep = 0.09,
+					out = OUT,
+					sides = 6,
+					rings = 4,
+					ends = { 0.6, 0 },
+					colour = mix(pale, c.glow, 0.5),
 				}),
-				{ name = "thread", pair = true, finish = "gold", bind = on(n + 1), line = 0.02, far = n == 3 }
+				{
+					name = "thread",
+					pair = true,
+					finish = "matt",
+					tones = false,
+					bind = on(n + 1),
+					line = 0.028,
+					far = n == 3,
+				}
 			)
 		end
 	end,

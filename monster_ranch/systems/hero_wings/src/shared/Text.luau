@@ -4,8 +4,16 @@
 return {
 	es = {
 		["Much Too Small"] = "Demasiado pequeñas",
+		["Plush Bats"] = "Murciélagos de peluche",
+		["Patchwork Sails"] = "Velas remendadas",
+		["Falling Star"] = "Estrella fugaz",
+		["Slow Water"] = "Agua mansa",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
+		["Plush Bats"] = "Morcegos de pelúcia",
+		["Patchwork Sails"] = "Velas remendadas",
+		["Falling Star"] = "Estrela cadente",
+		["Slow Water"] = "Água mansa",
 	},
 }
