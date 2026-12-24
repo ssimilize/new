@@ -186,7 +186,10 @@ function Inside:_cut(dt: number)
 		local want = if Rooms.before(self.frame, wall.turn, half, eye) then 0 else 1
 		wall.seen += math.clamp(want - wall.seen, -dt * 6, dt * 6)
 		for _, thing in wall.things do
-			for _, part in thing:GetDescendants() do -- its meshes may have arrived only now
+			-- One mesh is a part itself, several are a model; they may have arrived only now.
+			local parts = thing:GetDescendants()
+			table.insert(parts, thing)
+			for _, part in parts do
 				if part:IsA("BasePart") then
 					part.LocalTransparencyModifier = 1 - wall.seen
 				end

@@ -351,6 +351,17 @@ local Kit: { [string]: any } = {
 		return pieces
 	end,
 
+	-- Over the head of a friend (World/Beacons): a lantern with a heart on every side, made around its middle.
+	["toon/home_beacon"] = function(make)
+		local Shape = make.Shape
+		local cap = open(Shape, { { 0.72, 0.55 }, { 0.4, 0.95 }, { 0.08, 1.1 } }, RED, 12)
+		cap:Add(open(Shape, { { 0.4, -0.85 }, { 0.6, -0.55 } }, RED, 12))
+		local pieces = toon(make, cap, nil, { line = 0.07 })
+		local glow = open(Shape, { { 0.5, -0.6 }, { 0.78, -0.1 }, { 0.62, 0.55 } }, 0xFFD66B, 12)
+		table.insert(pieces, make.Craft.lamp(glow, { depth = 0.2 }))
+		return pieces
+	end,
+
 	["toon/home_present"] = function(make)
 		local Shape = make.Shape
 		local box = Shape.box(V(1.5, 1.1, 1.5), { round = 0.16, steps = 1, colour = PINK }):Move(0, 0.55, 0)

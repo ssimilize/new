@@ -31,6 +31,7 @@ local Things = require(replicated.Systems.Home.Things)
 
 local Bar = require(script.Bar)
 local Invite = require(script.Invite)
+local Beacons = require(script.World.Beacons)
 local Box = require(script.World.Box)
 local Build = require(script.World.Build)
 local Folk = require(script.World.Folk)
@@ -54,7 +55,7 @@ local ctx: any
 local places: { [string]: any } = {}
 local mine: any = nil -- my yard
 local others: { [number]: any } = {} -- user id -> yard
-local build: any, pocket: any, invite: any
+local build: any, pocket: any, invite: any, beacons: any
 local here = Live.Value(false) :: any -- the user id of the ranch I stand on, where I may build
 local makers = Live.Value({}) :: any -- [name] = { list, make }
 local look, asking = 0, false
@@ -308,6 +309,7 @@ local function step(real: number)
 		yard:Place(frames:List(yard.user, now)[1])
 		yard:Step(dt, beat, at)
 	end
+	beacons:Step(real)
 	look -= real
 	if look <= 0 and at then
 		look = 0.25
@@ -603,6 +605,9 @@ function Home.Start()
 				local gate = Config.GATE
 				return mine and mine:Frame({ x = gate.x, z = gate.z, turn = 0 }).Position
 			end)
+		beacons = Beacons.new(ctx, function()
+			return workspace
+		end)
 		controls()
 		own()
 		ctx.Store:Watch("profile.Home.pieces", own)
@@ -641,6 +646,7 @@ function Home.Start()
 			build:Close()
 			pocket:Look(nil)
 			invite:Destroy()
+			beacons:Destroy()
 			for user, yard in others do
 				others[user] = nil
 				yard:Destroy()

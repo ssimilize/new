@@ -14,7 +14,8 @@
 	          bricks = false | { x, z }: a present lies there | true: given      spot = { x, z } | false: where she was, for a line that breaks
 	          gate = "all" | "friends" | "none": who may come in
 	          mail = { { id, from = name } }: lies in the letterbox      posted = { [u<id>] = day }: into whose she has put something today
-	Session   site = id | false, lights, free, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning)
+	Session   site = id | false, lights, free, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning),
+	          friends = { [u<id>] = true }: friends on Roblox who are here; they live beside each other, and carry a lantern for each other
 	Global    sites = { [s<n>] = false | { user, name, step, rev } }        rev grows with every change of pieces
 	Hears     Big.Sized, Friends.Team, Friends.Home, Hills.Up
 
@@ -158,12 +159,37 @@ function Home:Spot(player: any, x: number, z: number): (number?, number?)
 	return at.X, at.Z
 end
 
+-- Friends on Roblox. Asking takes time: once for each pair.
+local function befriended(a: any, b: any): boolean
+	local pair = math.min(a.UserId, b.UserId) .. "_" .. math.max(a.UserId, b.UserId)
+	if friendly[pair] == nil then
+		friendly[pair] = ctx.Services.Players.IsFriendsWith(a, b.UserId)
+	end
+	return friendly[pair]
+end
+
+-- Each of the two sees a lantern over the head of the other, and her on the map.
+local function greets(player: any)
+	for _, other in table.clone(owners) do -- also who is only just coming in: whoever is done later greets for both
+		if other ~= player and befriended(player, other) then
+			for me, you in { [player] = other, [other] = player } do
+				local session = ctx:Session(me)
+				if session then
+					session.friends = session.friends or {}
+					session.friends["u" .. you.UserId] = true
+					ctx:DirtySession(me, "friends")
+				end
+			end
+		end
+	end
+end
+
 -- Two who come together live side by side: the free place nearest to a friend who is here already.
 local function beside(player: any): string?
 	local sites = ctx:Global().sites
 	for _, other in ctx:Players() do
 		local row = other ~= player and Home:Site(other)
-		if row and ctx.Services.Players.IsFriendsWith(player, other.UserId) then
+		if row and befriended(player, other) then
 			local best, near = nil, math.huge
 			for _, site in Lands.SITES do
 				local far = (site.x - row.x) ^ 2 + (site.z - row.z) ^ 2
@@ -271,11 +297,7 @@ function Home:Open(player: any, owner: any): boolean
 	elseif Home:May(player, owner) then
 		return true
 	end
-	local pair = player.UserId .. "_" .. owner.UserId
-	if friendly[pair] == nil then
-		friendly[pair] = ctx.Services.Players.IsFriendsWith(player, owner.UserId)
-	end
-	return friendly[pair]
+	return befriended(player, owner)
 end
 
 -- Softly outside, looking back at the gate.
@@ -1591,9 +1613,17 @@ function Home.PlayerAdded(player, info)
 	ctx:Dirty(player)
 	lights(player)
 	ctx:DirtySession(player)
+	greets(player)
 end
 
 function Home.PlayerRemoving(player)
+	for _, other in ctx:Players() do
+		local session = other ~= player and ctx:Session(other)
+		if session and session.friends and session.friends["u" .. player.UserId] then
+			session.friends["u" .. player.UserId] = nil
+			ctx:DirtySession(other, "friends")
+		end
+	end
 	for slot in Home:Pieces(player) do
 		Big:Forget(Rules.key(player.UserId, slot)) -- the save keeps how large it was
 	end

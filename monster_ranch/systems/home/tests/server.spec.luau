@@ -402,6 +402,27 @@ return function(t)
 			expect(rises).toBe(1)
 		end)
 
+		it("lets two friends live side by side, each with a lantern for the other", function()
+			local h = boot()
+			local a = h:Join(501, "Ann")
+			local stranger = h:Join(502, "Bo")
+			h.adapters.friends[501], h.adapters.friends[503] = { [503] = true }, { [501] = true }
+			local b = h:Join(503, "Cy")
+			local Home = h:System("Home")
+			local one, two = Home:Site(a), Home:Site(b)
+			local taken = Home:Site(stranger)
+			for _, site in t.Content("Lands").SITES do -- no free place is nearer to hers
+				if site.id ~= one.id and site.id ~= two.id and site.id ~= taken.id then
+					local far = (site.x - one.x) ^ 2 + (site.z - one.z) ^ 2
+					expect(far >= (two.x - one.x) ^ 2 + (two.z - one.z) ^ 2).toBe(true)
+				end
+			end
+			h:Advance(1)
+			expect(h:Client(a).session.Home.friends).toEqual({ u503 = true })
+			expect(h:Client(b).session.Home.friends).toEqual({ u501 = true })
+			expect(h:Client(stranger).session.Home.friends).toBeNil()
+		end)
+
 		it("opens its gate for everybody, for friends or for nobody", function()
 			local h = boot()
 			local a, b = h:Join(), h:Join()
