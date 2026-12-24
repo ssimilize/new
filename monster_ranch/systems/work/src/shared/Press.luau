@@ -13,6 +13,7 @@
 		Press.on(span, x, y, z) -> boolean           do these feet stand on it
 		Press.gap(ground, x, y, z, yaw) -> boolean   is there something in front of her that a bridge is for: ground(x, z) -> studs, water too
 		Press.spring(dx, dz, up, tall) -> boolean    do her feet touch the spring: from its middle, over its foot, how high it is drawn
+		Press.price(bought, day) -> stars | nil      what the next stone against stars costs today; bought = { day, n } | nil
 ]]
 local replicated = game:GetService("ReplicatedStorage")
 local Memories = require(replicated.Content.Memories)
@@ -79,6 +80,17 @@ function Press.row(
 				end
 			end
 		end
+	end
+	return nil
+end
+
+function Press.price(bought: { day: number, n: number }?, day: number): number?
+	local n = if bought and bought.day == day then bought.n else 0
+	for _, row in Config.BUY do
+		if n < row[1] then
+			return row[2]
+		end
+		n -= row[1]
 	end
 	return nil
 end

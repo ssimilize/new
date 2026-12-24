@@ -30,6 +30,9 @@ rules, for both sides: `src/shared/Tables.luau`.
 
 - **Stones:** it takes bales and stacks stones, one for one; with no bales it picks them itself and makes half as many. `Work:Stones`, `Work:Pay(n)`.
   Nothing takes them yet: the next step of a home has to (system home).
+- **Stones against stars:** at her own press, while somebody is at it: one touch shows the price, a second buys. Ten a real day at 150, ten at
+  300, ten at 600 (`Config.BUY`). Only while her stars hold the whole price of the home's next step on top; else the worker holds them back and
+  points at the giant's eye.
 - **Medal** (kitten): from the line onto the one she rides, the newest first time it has lived. It stays for ever, hangs on its chest wherever it
   runs or works, and whoever stands near may hold up its picture.
 - **Dominoes** (horse): on her own ranch, twelve of home's bricks in a row, the way she looks. System chain makes them fall.

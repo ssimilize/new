@@ -29,6 +29,8 @@ return function(t)
 			lead = "m_7_1",
 			others = {},
 			homes = {}, -- [x .. " " .. z] that belong to somebody
+			stars = 0,
+			stones = 0,
 		}
 		local p, q = { UserId = 7 }, { UserId = 8 }
 		w.p, w.q = p, q
@@ -36,6 +38,9 @@ return function(t)
 		w.save = save
 		local ctx = { Net = {} }
 		function ctx.Exact()
+			return w.now
+		end
+		function ctx.Now()
 			return w.now
 		end
 		function ctx.Section()
@@ -62,6 +67,9 @@ return function(t)
 			end,
 			Busy = function()
 				return w.busy
+			end,
+			Near = function()
+				return not w.far
 			end,
 			Within = function()
 				local list = {}
@@ -103,6 +111,9 @@ return function(t)
 				end
 				return { Position = { Y = 0 }, PointToObjectSpace = same, VectorToObjectSpace = same }
 			end,
+			Spot = function(_, _, x, z)
+				return x, z
+			end,
 			Add = function(_, _, recipe, x, z, turn)
 				table.insert(w.added, { recipe = recipe, x = x, z = z, turn = turn })
 				return "p" .. #w.added
@@ -131,6 +142,21 @@ return function(t)
 			Friends = Friends,
 			Home = Home,
 			Big = Big,
+			Bag = {
+				Count = function()
+					return w.stars
+				end,
+				Take = function(_, _, _, _, n)
+					w.stars -= n
+					return true
+				end,
+			},
+			Stamping = function()
+				return not w.idle
+			end,
+			Stack = function(_, n)
+				w.stones += n
+			end,
 			Height = function()
 				return 30
 			end,
@@ -286,6 +312,50 @@ return function(t)
 				end
 				expect((w.press:Do(w.p, "dominoes"))).toBe(false)
 				expect({ w.line.dominoes, #w.added }).toEqual({ 1, 0 })
+			end
+		)
+	end)
+
+	describe("Press, stones against stars", function()
+		local function shop(stars)
+			local w = world()
+			w.owner = false
+			w.pieces.s = { recipe = "work_press", x = 10, z = 0, size = 1 }
+			w.stars = stars
+			return w
+		end
+
+		it("ten a day at each price, then none; the next day from the start", function()
+			local w = shop(100000)
+			local paid = {}
+			for i = 1, 30 do
+				local ok, news = w.press:Stone(w.p)
+				expect({ i, ok, news.price }).toEqual({ i, true, ({ 150, 300, 600 })[(i - 1) // 10 + 1] })
+				paid[#paid + 1] = news.price
+			end
+			local ok, news = w.press:Stone(w.p)
+			expect({ ok, news.done, w.stones, w.stars }).toEqual({ true, true, 30, 100000 - 10500 })
+			w.now += 86400
+			expect(select(2, w.press:Stone(w.p)).price).toBe(150)
+		end)
+
+		it(
+			"never out of the stars of the next step, not from afar, not with nobody at it, not without a press",
+			function()
+				-- step 4, the next one costs 4,000
+				local w = shop(4149)
+				local ok, news = w.press:Stone(w.p)
+				expect({ ok, news.short, w.stars, w.stones }).toEqual({ true, true, 4149, 0 })
+				w.stars = 4150
+				expect(select(2, w.press:Stone(w.p)).price).toBe(150)
+				expect({ w.stars, w.stones }).toEqual({ 4000, 1 })
+				w.stars, w.far = 9000, true
+				expect((w.press:Stone(w.p))).toBe(false)
+				w.far, w.idle = false, true
+				expect((w.press:Stone(w.p))).toBe(false)
+				w.idle, w.pieces.s = false, nil
+				expect((w.press:Stone(w.p))).toBe(false)
+				expect({ w.stars, w.stones }).toEqual({ 9000, 1 })
 			end
 		)
 	end)

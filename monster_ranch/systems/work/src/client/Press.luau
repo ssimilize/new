@@ -4,6 +4,8 @@
 	  medals    hang on the chest of whoever wears one: ridden, running along or at work; near one, a touch shows its picture
 	  offers    the medal at the washing line onto the one I ride; the dominoes on my own ranch, where I stand; the bridge when
 	            something in front of her wants one
+	  stone     at my own press while somebody is at it: the first touch shows what a stone costs, the second buys it. When the stars
+	            are for the next step, the worker holds them back and points at the giant's eye
 	  spring    who steps into a giant spring is thrown up, on every ranch she can see
 	  bridge    a laid bridge is drawn, and walked on as ground of its own (Mount:Frames): from underneath one passes it
 
@@ -14,6 +16,7 @@
 local replicated = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Big = require(replicated.Content.Big)
+local Calendar = require(replicated.Content.Calendar)
 local HomeConfig = require(replicated.Systems.Home.Config)
 local Memories = require(replicated.Content.Memories)
 local Mounting = require(replicated.Systems.Mount.Config)
@@ -28,6 +31,7 @@ local MEDAL, SPAN, PAW = "toon/made_medal", "toon/made_bridge_span", "toon/made_
 local SPANS, THICK = 12, 1.4 -- pieces of a bridge; how high its deck lies over the foot of a piece
 local PEG, STILL = 14, 2 -- studs from the washing line; seconds she stands before the dominoes look out by themselves
 local SHOWN = 4 -- seconds the picture of a medal is held up
+local SURE = 4 -- seconds after the price was shown in which a second touch buys
 
 function Press.new(ctx: any, ranches: () -> { any }, line: () -> any): any
 	local self = setmetatable({
@@ -178,6 +182,82 @@ function Press:_onRanch(at: Vector3, mine: boolean): boolean
 	return false
 end
 
+-- ─── Stones against stars ────────────────────────────────────────────────────────────
+
+-- My press with somebody awake at it: the worker, and where the place stands.
+function Press:_stamper(): (any, any, any)
+	for _, one in self.ranches() do
+		if one.user == self.ctx.Player.UserId and one.crew then
+			local worker = one.crew.workers.press
+			local slot = one.crew:Slot("press")
+			local piece = slot and one.yard.pieces[slot]
+			if worker and piece and not worker.row.on and (worker.row.done or 0) < 2 then
+				return worker, piece, one.yard
+			end
+		end
+	end
+	return nil, nil, nil
+end
+
+-- The stars stay where they are: they are for the next step, and there it is.
+function Press:_keep()
+	local worker, piece, yard = self:_stamper()
+	if not worker then
+		return
+	end
+	local place = yard.extras.place
+	local eye = place and place.pieces.eye
+	local to = if eye then eye.At.Position else yard.plot.Position
+	worker.critter:Face(to)
+	worker.critter:Do("shake")
+	piece:After(0.6, function()
+		worker.critter:Do("wave")
+	end)
+	local from = piece.At.Position + Vector3.new(0, 6, 0)
+	for i = 1, 6 do
+		piece:After(0.6 + 0.12 * i, function()
+			self.ctx.Stage.Fx:Burst("sparkle", from:Lerp(to + Vector3.new(0, 4, 0), i / 6), { size = 1.2 })
+		end)
+	end
+	self.ctx.Stage.Sound:Play("pop", { at = from, pitch = 0.7 })
+end
+
+function Press:_stone()
+	if self.busy then
+		return
+	end
+	local day = Calendar.day(workspace:GetServerTimeNow())
+	local price = Rules.price(self.ctx.Store:Get("profile.Work.bought"), day)
+	if price and self.clock > (self.sure or 0) then -- first what it costs
+		self.sure = self.clock + SURE
+		self.ctx.UI.Toast({ Text = tostring(price), Icon = "star" })
+		return
+	end
+	self.sure, self.busy = 0, true
+	task.spawn(function()
+		local ok, news = self.ctx.Net:Request("Stone", {})
+		self.busy = false
+		if not ok then
+			self.ctx.UI.Toast({ Text = tostring(news), Icon = "hammer", Kind = "bad" })
+		elseif news.short or news.done then
+			self:_keep()
+		else
+			local _, piece = self:_stamper()
+			if piece then
+				piece:Throw("toon/good_stone", {
+					from = piece:Spot(0, 4, 3),
+					to = piece:Spot(4, 1, 5),
+					height = 4,
+					seconds = 0.6,
+					spin = 1,
+				})
+				piece:Sound("land", 0.9, 0.8)
+			end
+			self.ctx.Stage.Buzz("medium")
+		end
+	end)
+end
+
 -- The one I ride can wear a medal: none yet, and something to press.
 function Press:_bare(): boolean
 	local Mount, Friends = self.ctx:Get("Mount"), self.ctx:Get("Friends")
@@ -226,6 +306,16 @@ function Press:_find(me: CFrame, wearers: { [any]: any }): (string?, (() -> Vect
 	then
 		return "dominoes", ahead(6, 5), nil
 	end
+	local _, piece = self:_stamper()
+	if
+		piece
+		and not placing
+		and ((piece.At.Position - at) * Vector3.new(1, 0, 1)).Magnitude < Config.NEAR
+	then
+		return "stone", function()
+			return piece.At.Position + Vector3.new(0, 9, 0)
+		end, nil
+	end
 	local mine = ctx:Get("Mount"):Body()
 	for critter, one in wearers do
 		if
@@ -254,17 +344,21 @@ function Press:_offers(me: CFrame?, wearers: { [any]: any })
 	end
 	self:_quiet()
 	if what and over then
-		local icons = { medal = "star", dominoes = "hammer", bridge = "hammer", picture = "star" }
+		local icons =
+			{ medal = "star", dominoes = "hammer", bridge = "hammer", picture = "star", stone = "hammer" }
 		self.offer = {
 			key = key,
 			stop = Hud:Offer("work.press", {
 				icon = icons[what],
 				at = over,
 				reach = Config.MEDAL.near + 20,
-				order = if what == "picture" then 5 else 2,
+				-- the highest wins: showing a place (3) goes before all of these
+				order = if what == "picture" then 0 elseif what == "stone" then 1 else 2,
 				fn = function()
 					if what == "picture" then
 						self:_picture(more.critter, more.picture)
+					elseif what == "stone" then
+						self:_stone()
 					else
 						self:_use(what)
 					end

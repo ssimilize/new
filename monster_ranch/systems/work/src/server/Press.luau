@@ -6,21 +6,27 @@
 	  dominoes   on her own ranch: twelve bricks in a row, in front of her, the way she looks (home's bricks; system chain makes them fall)
 	  bridge     laid from her feet the way she looks, for a game day; the great one in the yard becomes small and whoever made it gets up.
 	             Everybody walks on it, and each new one who passes the middle stone waves to her
+	  stone      pressed against stars, one that no step asked for: only while her stars hold the whole price of the home's next step
+	             and this stone's on top; so many a real day, dearer and dearer (Config.BUY)
 
-		local press = Press.new(ctx, { Mount, Friends, Home, Big, Height = fn(x, z) -> y | nil, Use = fn(player, id) -> boolean })
+		local press = Press.new(ctx, { Mount, Friends, Home, Big, Bag, Height = fn(x, z) -> y | nil, Use = fn(player, id) -> boolean,
+			Stamping = fn(player) -> boolean (somebody awake is at the press), Stack = fn(player, n) (stones into the wall) })
 		press:Do(player, what) -> ok, news | why        news = { n } | { n, till }
+		press:Stone(player) -> ok, news | why           news = { n, price } | { short = true } | { done = true }
 		press:Fresh(player)      a new bridge stands in the yard: day says so
 		press:Come(player)       press:Step() once a second       press:Go(player)
 
 	Save      medals = { [monster id] = { kind, land, size, day } }, bridge = nil | "fresh" (it can be laid) | "laid" (it has to become small),
-	          span = nil | { x, y, z, yaw, rise, till, met = { [u<id>] = true } }
+	          span = nil | { x, y, z, yaw, rise, till, met = { [u<id>] = true } }, bought = nil | { day, n }: stones against stars today
 	Global    medals = { [body key] = { kind, land, size } }        bridges = { [u<id>] = { x, y, z, yaw, rise, till } }
 	Events    Waved { user }: to the owner of a bridge
 
 	The laziest cheats: using what is not on the line, a second medal for the same one, bricks on somebody else's ranch or on a full one,
-	a bridge twice (one bridge, one laying), a bridge over a home. Where she is and where she looks is the server's (Mount), never sent.
+	a bridge twice (one bridge, one laying), a bridge over a home, a stone from afar, with the stars of the next step, or past the day's
+	last. Where she is and where she looks is the server's (Mount), never sent.
 ]]
 local replicated = game:GetService("ReplicatedStorage")
+local Calendar = require(replicated.Content.Calendar)
 local HomeConfig = require(replicated.Systems.Home.Config)
 local HomeRules = require(replicated.Systems.Home.Rules)
 local Config = require(replicated.Systems.Work.Config)
@@ -149,6 +155,38 @@ function Press:_bridge(player: any): (boolean, any)
 	self.ctx:RequestSave(player)
 	self:_shrink(player)
 	return true, { n = 1, till = span.till }
+end
+
+function Press:Stone(player: any): (boolean, any)
+	local tools, save = self.tools, self.ctx:Section(player)
+	local _, piece = tools.Home:Find(player, "work_press")
+	if not piece then
+		return false, "There is no such place here."
+	end
+	local x, z = tools.Home:Spot(player, piece.x, piece.z)
+	if not tools.Mount:Near(player, x, z, Config.NEAR) then
+		return false, "It is too far away."
+	elseif not tools.Stamping(player) then
+		return false, "Nobody is there just now."
+	end
+	local today = Calendar.day(self.ctx:Now())
+	local price = Rules.price(save.bought, today)
+	if not price then
+		return true, { done = true }
+	end
+	local after = HomeConfig.STEPS[tools.Home:Step(player) + 1]
+	if
+		tools.Bag:Count(player, "star", "all") < price + (if after then after.stars else 0)
+		or not tools.Bag:Take(player, "star", "all", price, "stone")
+	then
+		return true, { short = true }
+	end
+	local had = if save.bought and save.bought.day == today then save.bought.n else 0
+	save.bought = { day = today, n = had + 1 }
+	self.ctx:Dirty(player, "bought")
+	tools.Stack(player, 1)
+	self.ctx:RequestSave(player)
+	return true, { n = 1, price = price }
 end
 
 function Press:Do(player: any, what: string): (boolean, any)

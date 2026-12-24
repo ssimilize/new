@@ -35,6 +35,9 @@ return function(T, Content)
 				}),
 				rate = 2,
 			},
+			-- One stone more than any step asks for, against stars, at my press while somebody is at it
+			-- -> { n, price } | { short = true }: the stars are for the next step | { done = true }: no more today
+			Stone = { args = T.none, rate = 2 },
 			-- The candles of my party cake: everybody at home dances around it, tomorrow's visitors come now -> { till }
 			Party = { args = T.none, rate = 1 },
 			-- A round with whoever works there (shared/Rounds): begun, and played to the end -> { gave = "done" | "hour" | false }

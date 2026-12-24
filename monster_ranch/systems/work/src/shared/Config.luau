@@ -42,6 +42,8 @@ return {
 	PARTY = { seconds = 300, near = 46, hear = 80 }, -- so long, so near one is part of it, and so far one hears it
 	PRICE = 150, -- stars for each workplace that stands already
 	-- What comes out of the press (shared/Press, server/Press).
+	-- Stones nobody asked for, against stars (NUMBERS.md 20.14): so many a real day, each at so much; after the last row none.
+	BUY = { { 10, 150 }, { 10, 300 }, { 10, 600 } },
 	MEDAL = { near = 14 }, -- studs: so near one is may look at the picture
 	DOMINOES = { n = 12, apart = 4, ahead = 6, around = 8 }, -- studs; around = grid steps a row is looked for beside where she stands
 	SPRING = { high = 60, reach = 0.36, floor = 8, again = 1.5 }, -- reach = share of its height from its middle; floor = studs of feet over its foot

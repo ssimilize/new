@@ -332,12 +332,13 @@ Actions  Build { place, have } 1        a new place, 150 stars for each that sta
                                         press: medal (onto the one she rides), dominoes (12 `home_brick` on her own ranch), bridge (from her feet, a game day)
          Join { place } 1               one plays along at garden, mill or oven, once a round
          Joined { place } 1 -> { gave = "done" | "hour" }      played; once a game day it finishes something small or takes an hour off (three a work)
+         Stone {} 2                     at my press, one stone against stars -> { n, price } | { short } | { done }: never out of the stars of the next step, 30 a day
          Party {} 1                     the candles of the party cake -> { till }: 5 minutes all dance, visitors come now, then the last small piece is left
 Events   Waved { user }: somebody new has crossed my bridge
 Topics   Shown { place, id }            Fetched { works }            Partied { owner, till }: she was there until it was eaten
 Cues     Made place, work, size
 P  places = { garden = { id, size, since, work = 0..1, done = size, on = slot } }, crate = { fruit, flour, bale, stone }, line = { [work] = uses }, played = { [place] = game day of the last round that counted }, first (later: wall),
-         medals = { [monster] = { kind, land, size, day } }, bridge = "fresh" | "laid", span = { x, y, z, yaw, rise, till, met }
+         medals = { [monster] = { kind, land, size, day } }, bridge = "fresh" | "laid", span = { x, y, z, yaw, rise, till, met }, bought = { day, n }
 S  morning = false | { works, short }, lamp, speed      G  crews = { u2 = { [place] = { id, line, .., size, away, done, on } } }, heaps = { u2 = { [good] = 0..5 } },
          lines = { u2 = { [work] = uses } }, out = { u2 = { id, till } }: what she carries now, seen by everybody; party = { u2 = { till, slot } },
          medals = { [body key] = { kind, land, size } }, bridges = { u2 = { x, y, z, yaw, rise, till } }

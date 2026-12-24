@@ -239,6 +239,16 @@ function Work.Init(context)
 		Friends = Friends,
 		Home = Home,
 		Big = ctx:GetSystem("Big"),
+		Bag = Bag,
+		Stamping = function(player)
+			local row = ctx:Section(player).places.press
+			return row ~= nil and not row.on and (row.done or 0) < 2 and day:Works(player, "press")
+		end,
+		Stack = function(player, n)
+			local crate = ctx:Section(player).crate
+			crate.stone = (crate.stone or 0) + n
+			day:Again(player)
+		end,
 		Height = function(x, z)
 			local Land = ctx:GetSystem("Land")
 			return if Land and Land.Height then Land:Height(x, z) else nil
@@ -278,6 +288,13 @@ function Work.Init(context)
 		else
 			ok, news = uses:Do(player, args.what, args.key)
 		end
+		if not ok then
+			ctx:Fail(news)
+		end
+		return news
+	end)
+	ctx.Net:Handle("Stone", function(player)
+		local ok, news = press:Stone(player)
 		if not ok then
 			ctx:Fail(news)
 		end
