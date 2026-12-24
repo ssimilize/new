@@ -300,10 +300,11 @@ Actions  Build { place, have } 1        a new place, 150 stars for each that sta
          Join { place } 0.5             played one of its twelve toys with it: one note more, once a round, not before 15 s of it
 Topics   Shown { place, id }            Fetched { works }
 Cues     Made place, work, size
-P  places = { garden = { id, size, since, work = 0..1, done } }, crate = { fruit, flour, bale, stone }, line = { [work] = uses }, wall
-S  rates, room      G  crews = { u2 = { [place] = { who, work = id | false } } }: everybody sees who works and what hangs above them
-Server   Rate(player, place) -> crates an hour      Store(player)     Busy(player, id) -> place | nil     Uses(player, work) -> n   Use(player, work) -> boolean
-Shared   Rules.run(state, hours): pure, from the moment one left; the phone draws the same
+P  places = { garden = { id, size, since, work = 0..1, done = size, on = slot } }, crate = { fruit, flour, bale, stone }, line = { [work] = uses }, first (later: wall)
+S  lamp, speed      G  crews = { u2 = { [place] = { id, line, .., size, away, done, on } } }, heaps = { u2 = { [good] = 0..5 } }
+Server   Busy(player, id) -> place | nil     Works(player, place) -> boolean     Line(player) -> { [work] = uses }     Use(player, work) -> boolean
+Shared   Tables.run(state, hours): pure, from event to event; the phone draws the same (Tables.later)
+Pieces   a great one is a thing of the home, `made_<work>`; on = its slot. Its look: systems/made, its act: work Places.made
 ```
 One work at a time and place: 20 min, 40 min, 3 h, 8 h by size, then it waits. Up to four notes, a quarter quicker each. A great work holds the lights of whoever made it
 (`Big:Pour`) until it is used. Same speed there or away. Cheat: clock: server time only; gain 0. Budget 1 MB, 600 instances.
@@ -375,7 +376,7 @@ Depends on big, mount, land, bag, story, friends; wild if there. Mouse holes, wr
 Actions  Begin { task } 2         Act { task, what, n? } 6         Leave {} 2
 Events   Solved { task, kind, stars }        Oops { task, what }        Boo { x, z, studs, stars }
 Topics   Done { task, kind, land, problem, paid }        Opened { task, kind, land, x, z }
-P  done = { [task] = game day }, boo = { day, n }        S  now = false | { task, kind, at, ... }
+P  done = { [task] = game day }, boo = { day, n }        S  now = false | { task, kind, at, ... }: own rounds (race, dash, copy) live here
 G  open = { [task] = { kind, land, x, z, seed, till, now } }
 Server   Open(land) -> { row }    Place(task) -> row    Finish(player, task) -> boolean    Hint(player, task?) -> what to do next
 Bodies   p_<task>_<n>_<which time>: a thing of a task (letter `p`)
@@ -603,3 +604,4 @@ Startup order follows from the dependencies: big, bag | land, friends | mount | 
 seesaw; `Busy` must be nil after each. Second: the loan ledger of `big` when fight, thing and friend overlap: a thousand random calls, for every source by itself: lights in it + lights lent from it = what it cost (17:20Z; the sum of a whole server changes, that is right). A thing grows again only when its light is home.
 Third: ground height: server numbers, client terrain and far shell must come from the same function, or wild monsters sink.
 - 17:20Z, after the critics (`NUMBERS.md` 14): `Home:Lights(player)` = **families** living there + 2 a step (home). `Story:Needed(player, land)` must exist and `hills` reads it in place of its own `CHORD` (start, hills). Light of a great moment: `Big:Grant(player, reason)` (it exists) with reason = the land id (as now), `step_3|5|7`, `families_9|18|27`, `champions_9|18|27` in `content/Big` GRANTS; each once, the pool stops at 12; `Big:Over(player) -> lights` = what is granted beyond 12, and `Home:Lights` adds it (body writes both; callers hills, home, wild, ring). After the last pull of a Hill: `Big:Play(player, 8, "hill")` for 90 s for everybody who helped, no loan (hills). The ring's first fight: foe starts with one star, brain `first` stays { house, kitten, horse, kitten }, its beats wait for the tap (ring). `Dreams` has 20 places (dreams).
+- 17:35Z, camps (folk): one fire a day in every land; `ctx.Services.Shelf` (Get, Update; one store `MonsterRanch2_Shelf_v1`, no names, no user ids) holds teams that play as their owner plays. Topic `Camp` player { land, coat }; `Greet` who = `camp_<land>`; G `camps = { [land] = { x, z, turn, day, coat, team } }`; fight key `f_camp_<land>`. Nobody is told whom her own three met: the shelf does not know whose they are, and that is right.

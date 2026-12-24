@@ -1,0 +1,190 @@
+"""One waiting program for each lane, however much it wants to run.
+
+  python tools/line.py <lane> + test <words of specs> [--limit 420 ...]      puts a run at the end of the lane's line, comes back at once
+  python tools/line.py <lane> + shot <scene> [--strip 2 --size 568x320 ...]  the same for a picture (tools/shot.py)
+  python tools/line.py <lane> + view|look|heavy|test ! <any command>         the same for any other command
+  python tools/line.py <lane>            works through the line: start it once, in the background or under a Monitor. One line of text for each
+                                         run that ends (with the end of its output when it is red); it ends when nothing is left
+  python tools/line.py <lane> --show     what waits         python tools/line.py <lane> --drop <words>     takes out what has these words in it
+
+One run for specs and one for pictures go at the same time, the next of each when the one before has ended; more can be put in while it works.
+The whole output of a run lies in build/line/<lane>/. What is already waiting word for word is not put in twice.
+
+Why: on 24 Dec 2026 there were 85 runs in the queue, each with four shells, a console and a Python that only waited: 6.4 GB, more than all the
+runs that ran. The queue itself is tools/slot.py; a lane now stands in it with one run for each kind, so every lane gets its turn.
+"""
+import json, msvcrt, os, re, subprocess, sys, threading, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import slot
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LINES = os.path.join(ROOT, "build", "line")
+GROUPS = [("test", "view", "heavy"), ("shot", "look")]
+RED = re.compile(r"fail|error|not ok|✗|expected|slot: ENDED|Traceback|:\d+:", re.I)
+say_lock = threading.Lock()
+
+
+class Line:
+    """The list of one lane in a file; open it only for a moment, two programs may write into it."""
+
+    def __init__(self, lane):
+        self.folder = os.path.join(LINES, lane)
+        self.path = os.path.join(LINES, lane + ".json")
+        os.makedirs(self.folder, exist_ok=True)
+
+    def change(self, what):
+        with open(self.path + ".lock", "a+") as gate:
+            for _ in range(200):
+                try:
+                    gate.seek(0)
+                    msvcrt.locking(gate.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    time.sleep(0.05)
+            try:
+                with open(self.path, encoding="utf-8") as f:
+                    jobs = json.load(f)
+            except (OSError, ValueError):
+                jobs = []
+            answer = what(jobs)
+            with open(self.path + ".new", "w", encoding="utf-8") as f:
+                json.dump(jobs, f, ensure_ascii=False, indent=0)
+            os.replace(self.path + ".new", self.path)
+            gate.seek(0)
+            msvcrt.locking(gate.fileno(), msvcrt.LK_UNLCK, 1)
+            return answer
+
+    def jobs(self):
+        return self.change(lambda jobs: list(jobs))
+
+    def add(self, kind, words):
+        job = {"kind": kind, "words": words}
+
+        def put(jobs):
+            if job in jobs:
+                return False
+            jobs.append(job)
+            return True
+
+        return self.change(put)
+
+    def next(self, kinds):
+        def take(jobs):
+            for i, job in enumerate(jobs):
+                if job["kind"] in kinds:
+                    return jobs.pop(i)
+
+        return self.change(take)
+
+    def drop(self, words):
+        def out(jobs):
+            gone = [j for j in jobs if all(w in " ".join(j["words"]) for w in words)]
+            jobs[:] = [j for j in jobs if j not in gone]
+            return gone
+
+        return self.change(out)
+
+
+def command(kind, words):
+    if words[0] == "!":
+        return list(words[1:])
+    if kind == "shot":
+        return [sys.executable, os.path.join(ROOT, "tools", "shot.py"), *words]
+    limit = [] if any(w.startswith("--limit") for w in words) else ["--limit", "420"]
+    jobs = [] if any(w.startswith("--jobs") for w in words) else ["--jobs", "1"]
+    return ["lune", "run", "scripts/test", "--", *words, *jobs, *limit]
+
+
+def tell(text):
+    with say_lock:
+        print(text, flush=True)
+
+
+def end_of(path, red):
+    with open(path, encoding="utf-8", errors="replace") as f:
+        lines = [x.rstrip() for x in f if x.strip() and not x.startswith("slot: ")]
+    if not red:
+        return (lines or [""])[-1][:160]
+    marked = [x for x in lines if RED.search(x)]
+    return "\n    ".join([""] + [x[:220] for x in (marked[-10:] + lines[-2:] if marked else lines[-10:])])
+
+
+def one(line, job):
+    kind, words = job["kind"], job["words"]
+    name = re.sub(r"[^\w]+", "_", " ".join(w for w in words if not w.startswith("-") and w != "!"))[:60].strip("_")
+    path = os.path.join(line.folder, f"{time.strftime('%H%M%S')}_{name}.txt")
+    run = command(kind, words)
+    with open(path, "w", encoding="utf-8") as out:
+        if kind == "shot" and words[0] != "!":  # it stands in the queue by itself
+            began = time.time()
+            code = subprocess.Popen(run, cwd=ROOT, stdout=out, stderr=subprocess.STDOUT).wait()
+        else:
+            with slot.take(kind, say=False, needs=slot.usual(kind, run)) as place:
+                began = time.time()
+                child = subprocess.Popen(run, cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, env={**os.environ, "SLOT_HELD": kind})
+                code = slot.watch(child, place=place, say=False)
+                slot.remember(kind, run, child, began)
+    word = {0: "ok", 75: "AGAIN LATER (memory)"}.get(code, f"RED {code}")
+    if code == 75 and job.get("again", 0) < 2:  # not its fault: it goes to the end of the line by itself, twice
+        line.change(lambda jobs: jobs.append({**job, "again": job.get("again", 0) + 1}))
+        word += ", put in again"
+    text = " ".join(w for w in words)[:110]
+    tell(f"{time.strftime('%H:%M')} {word} {time.time() - began:.0f} s {kind} {text} | {os.path.relpath(path, ROOT)} | {end_of(path, code not in (0, 75))}")
+
+
+def work(lane):
+    line = Line(lane)
+    busy = slot._lock(f"lane_{lane}.lock") if os.path.isdir(slot.HOME) else None
+    if not busy:
+        sys.exit(f"line: somebody works through the line of {lane} already; just put runs in with +")
+    slot.polite()
+
+    def hand(kinds):
+        idle = 0
+        while idle < 6:  # what is put in while the last one ends is still taken
+            job = line.next(kinds)
+            if not job:
+                idle += 1
+                time.sleep(1)
+                continue
+            idle = 0
+            try:
+                one(line, job)
+            except Exception as fault:  # one broken command must not stop the others
+                tell(f"{time.strftime('%H:%M')} RED {job['kind']} {' '.join(job['words'])[:110]} | {type(fault).__name__}: {fault}")
+
+    hands = [threading.Thread(target=hand, args=(kinds,)) for kinds in GROUPS]
+    for h in hands:
+        h.start()
+    while any(h.is_alive() for h in hands):
+        for i, h in enumerate(hands):
+            if not h.is_alive() and any(j["kind"] in GROUPS[i] for j in line.jobs()):  # its own line was empty, the other still works
+                hands[i] = threading.Thread(target=hand, args=(GROUPS[i],))
+                hands[i].start()
+        time.sleep(2)
+    busy.close()
+    tell(f"{time.strftime('%H:%M')} line of {lane}: empty")
+
+
+def main(args):
+    if not args or args[0].startswith("-"):
+        sys.exit(__doc__)
+    lane, rest = args[0], args[1:]
+    line = Line(lane)
+    if not rest:
+        work(lane)
+    elif rest[0] == "--show":
+        for i, job in enumerate(line.jobs(), 1):
+            print(i, job["kind"], " ".join(job["words"])[:150])
+    elif rest[0] == "--drop" and len(rest) > 1:
+        print("taken out:", len(line.drop(rest[1:])))
+    elif rest[0] == "+" and len(rest) > 2 and rest[1] in slot.KINDS:
+        new = line.add(rest[1], rest[2:])
+        print(("put in, " if new else "it waits already, ") + f"{len(line.jobs())} in the line of {lane}")
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
