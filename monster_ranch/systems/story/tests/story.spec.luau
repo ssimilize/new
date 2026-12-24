@@ -91,6 +91,33 @@ return function(t)
 			expect(sewn).toBe(1)
 		end)
 
+		it(
+			"whoever loses the first fight twice has made it laugh: it lies in her hands, and nobody asks a third time",
+			function()
+				local w, h = world()
+				local p = h:Join()
+				h:Call(p, "Story.Seen", { step = "mama" })
+				w.go(p, Config.BRIDGE)
+				for _ = 1, Config.LOSES do
+					h:Advance(Config.AGAIN + 2)
+					expect(w.fights[p] ~= nil).toBe(true)
+					w.over(p, false)
+					expect(w.Story:Did(p, "bridge")).toBe(false)
+					expect(w.offered == nil or w.offered[p] == nil).toBe(true)
+				end
+				h:Advance(Config.ROLLS + 2)
+				expect(w.fights[p]).toBe(nil)
+				expect(w.offered[p].line).toBe(Config.FIRST.line)
+				expect(w.offered[p].key).toBe("w_" .. p.UserId)
+				expect(w.offered[p].way).toBe("giveBack")
+				expect(w.Story:Did(p, "bridge")).toBe(true)
+				h.kernel.Bus:Publish("Hold.Given", p, { key = "w_" .. p.UserId, lights = 1 })
+				h:Advance(4)
+				expect(#w.friends[p]).toBe(1)
+				expect(w.Story:Did(p, "friend")).toBe(true)
+			end
+		)
+
 		it("nobody is stuck on the bridge when the ring says no or the hands stay empty", function()
 			local w, h = world({ noRing = true })
 			local p = h:Join()

@@ -238,6 +238,8 @@ return {
 	NEAR = 34, -- studs from the bridge at which the big one gets up
 	AGAIN = 4, -- seconds until it wants to play once more after a fight that was not won
 	WAIT = 15, -- seconds after the fight until it comes along by itself, if nobody offered it to her hands
+	LOSES = 2, -- so many fights lost: the big one laughs so much that it falls over, and lies in her hands
+	ROLLS = 3, -- ... after rolling about for so many seconds
 	TRIES = 3, -- the ring said no so many times: the big one laughs, and comes along without a fight
 
 	-- The eye opens when all of these have happened, at home, and not before that many minutes.

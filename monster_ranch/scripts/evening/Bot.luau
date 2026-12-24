@@ -591,7 +591,7 @@ end
 -- Looks at the body of the foe and answers with the best one it may have. `written`: the bodies to give, in order.
 function Bot:Fight(): boolean
 	local over, before = self:Heard("Ring.Over"), #self:Heard("Ring.Over")
-	local last, shoved, till = 0, nil, self:Now() + 150
+	local last, shoved, till = "", nil, self:Now() + 150
 	while #over == before do
 		if self:Now() > till then
 			self:Stuck("ring", "a fight that does not end in 150 s")
@@ -604,8 +604,8 @@ function Bot:Fight(): boolean
 			shoved = nose.beat
 			self:Try("Ring.Shove", { fight = id, beat = nose.beat, off = 50 })
 		end
-		if id and fight.beat ~= last and fight.foe then
-			last = fight.beat
+		if id and id .. fight.beat ~= last and fight.foe then
+			last = id .. fight.beat
 			self:Wait(0.4)
 			local answers = {}
 			for size = 0, 3 do
@@ -613,6 +613,9 @@ function Bot:Fight(): boolean
 				table.insert(answers, { size = size, worth = worth })
 			end
 			table.sort(answers, function(a, b)
+				if self.worst then
+					a, b = b, a
+				end
 				return if a.worth ~= b.worth then a.worth > b.worth else a.size < b.size
 			end)
 			for _, answer in answers do
@@ -827,7 +830,25 @@ function Bot.play(bot, steps, options)
 		table.clear(bot.last)
 		bot.step = step.id
 		bot:Doing(step.does or step.id)
+		if bot.clumsy then
+			bot:Begins(step.id)
+		end
 		local fine, problem = pcall(step.run)
+		local again = 0
+		while bot.clumsy and not fine and again < 2 do -- a person tries again
+			again += 1
+			bot:_say(
+				string.format(
+					"    again %s: %s\n",
+					step.id,
+					short(if type(problem) == "table" then problem.why else tostring(problem), 160)
+				)
+			)
+			bot:Try("Tasks.Leave")
+			bot:Wait(6)
+			bot.since = os.clock()
+			fine, problem = pcall(step.run)
+		end
 		local row: any = {
 			minute = step.minute,
 			id = step.id,
@@ -838,6 +859,7 @@ function Bot.play(bot, steps, options)
 			helped = table.clone(bot.helped),
 			stood = bot.stood,
 			tall = bot.tall,
+			again = if again > 0 then again else nil,
 			sight = bot:Sight(350),
 		}
 		if not fine then
@@ -913,6 +935,9 @@ function Bot.report(bot, rows, options): string
 		local note = if row.fine then "" else string.format("**%s**: %s", row.system, row.why)
 		if #row.helped > 0 then
 			note ..= (if note == "" then "" else " ") .. "(helped: " .. table.concat(row.helped, ", ") .. ")"
+		end
+		if row.again then
+			note ..= string.format(" (at the %s try)", if row.again == 1 then "second" else "third")
 		end
 		if row.tall then
 			note ..= string.format(" (a hill for %d s)", row.tall)

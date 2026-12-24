@@ -78,7 +78,13 @@ return function(t)
 					return w.sites[p]
 				end,
 			},
-			Hold = {},
+			Hold = {
+				Offer = function(_, p, row)
+					w.offered = w.offered or {}
+					w.offered[p] = row
+					return true
+				end,
+			},
 			Hills = {
 				Want = function(_, _, land, hill, within)
 					table.insert(w.wants, { land = land, hill = hill, within = within })

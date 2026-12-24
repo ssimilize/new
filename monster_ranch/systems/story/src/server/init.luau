@@ -29,7 +29,8 @@
 	What the Baron did to a land, put right: server/<Land>, one module each with Do, Step and Gone (action Do goes
 	to the one of the land she stands in). Toon, Fluff, Painted and Plush are there; the others follow in the same way.
 	The one on the bridge belongs to one player: two in the same first evening have one each. If the ring or the hands do not
-	answer, it comes along all the same: nobody is stuck on a bridge (Config TRIES, WAIT).
+	answer, it comes along all the same, and whoever loses twice has made it laugh so much that it lies down: nobody is stuck on
+	a bridge (Config TRIES, WAIT, LOSES).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -59,7 +60,7 @@ local Story = {
 
 local FILM = "film"
 local ctx, Big, Mount, Land, Friends
-local foes: { [any]: any } = {} -- [player] = { key, fight, tries, at = not before, won = unix }
+local foes: { [any]: any } = {} -- [player] = { key, fight, tries, lost, at = not before, won = unix }
 local joined: { [any]: number } = {}
 local filmed: { [any]: number } = {} -- when the eye was last sent
 local wanted: { [any]: number } = {} -- not before then she asks for a Hill again
@@ -217,7 +218,7 @@ local function bridge(player: any, now: number)
 	end
 	local foe = foes[player]
 	if not foe then
-		foe = { tries = 0, at = 0 }
+		foe = { tries = 0, lost = 0, at = 0 }
 		foes[player] = foe
 	end
 	local first, Wild, Ring = Config.FIRST, ctx:GetSystem("Wild"), ctx:GetSystem("Ring")
@@ -238,6 +239,26 @@ local function bridge(player: any, now: number)
 			way = first.way, -- so it stays where it is put and runs from nobody
 			only = player.UserId,
 		})
+	end
+	if foe.lost >= Config.LOSES then -- it has rolled about long enough: as after a won fight
+		if now >= foe.at and not Mount:Busy(player) then
+			local Hold = ctx:GetSystem("Hold")
+			foe.won = now
+			did(player, "bridge")
+			if Hold and Hold.Offer then
+				Hold:Offer(player, {
+					key = foe.key,
+					line = first.line,
+					stuff = first.stuff,
+					size = first.size,
+					way = "giveBack",
+					-- One body smaller, and those lights are hers to give back, however long she takes.
+					lights = if foe.key and Big.Shake then Big:Shake({ player }, foe.key, 3600) else 0,
+					first = true,
+				})
+			end
+		end
+		return
 	end
 	if Wild and foe.key then
 		hiccup(foe, Wild, now)
@@ -347,7 +368,15 @@ local function listen()
 				foe.won = ctx:Exact()
 				did(player, "bridge")
 			else
+				foe.lost += 1
 				foe.at = ctx:Exact() + Config.AGAIN
+				local Wild = ctx:GetSystem("Wild")
+				if foe.lost >= Config.LOSES then
+					foe.at = ctx:Exact() + Config.ROLLS
+					if Wild and foe.key then
+						Wild:Tell(foe.key, "tumble", Config.ROLLS)
+					end
+				end
 			end
 		end
 	end)

@@ -53,7 +53,6 @@ return function(bot, t)
 		bridge = true,
 		copy = true,
 		cork = true,
-		hat = true,
 		hole = true,
 		lookout = true,
 		race = true,
@@ -90,6 +89,9 @@ return function(bot, t)
 					bot:Wait(2)
 				end
 			until fine
+		end
+		if bot.clumsy then
+			bot:Slip(best.kind)
 		end
 		local asked = bot:Now()
 		local refused, wish = "nothing refused", "nothing"
@@ -421,6 +423,9 @@ return function(bot, t)
 			text = "The big one on the bridge: the written fight",
 			before = free,
 			run = function()
+				if bot:Sys("Story"):Did(bot.player, "bridge") then -- lost twice: it has laughed itself over
+					return
+				end
 				-- It may begin before she is all the way there.
 				bot:Walk(Config.BRIDGE.x, Config.BRIDGE.z, Config.NEAR - 4, function()
 					return bot:FightNow() ~= nil
@@ -434,7 +439,18 @@ return function(bot, t)
 					"the story asks for the fight on the bridge and gets none (Ring:Start)"
 				)
 				local start = bot:Now()
-				bot:Need(bot:Fight(), "ring", "the written fight was lost with the right answers")
+				local won = bot:Fight()
+				if bot.clumsy and not won then
+					bot:Need(
+						bot:Wait(Config.ROLLS + 3, function()
+							return bot:Sys("Story"):Did(bot.player, "bridge")
+						end),
+						"ring",
+						"lost, and once more"
+					)
+					return
+				end
+				bot:Need(won, "ring", "the written fight was lost with the right answers")
 				bot:Need(bot:Now() - start < 30, "ring", "the written fight takes longer than 30 s")
 				story("bridge")
 			end,
@@ -445,6 +461,16 @@ return function(bot, t)
 			text = "Held, its Big given back, the first friend: 3 lights",
 			run = function()
 				if not bot:Sys("Story"):Did(bot.player, "friend") then -- while she tapped nonsense it may have come along by itself
+					-- The game was closed while it lay in her hands: it sits on the bridge again and wants to play.
+					if bot.clumsy and type(bot:Client("session.Hold.now")) ~= "table" then
+						bot:Walk(Config.BRIDGE.x, Config.BRIDGE.z, Config.NEAR - 4)
+						bot:Wait(10, function()
+							return bot:FightNow() ~= nil or type(bot:Client("session.Hold.now")) == "table"
+						end)
+						if bot:FightNow() then
+							bot:Fight()
+						end
+					end
 					bot:Hold()
 				end
 				bot:Wait(Config.WAIT + 4, function()
@@ -648,6 +674,17 @@ return function(bot, t)
 			text = "Down into the Hollow",
 			before = free,
 			run = function()
+				-- Whoever left while he was getting up, alone on her server, finds no door: the next one has one as well.
+				if not bot:Client("global.Hills.hollow") then
+					play(1500, up)
+					local next = bot:Need(up(), "hills", "no door, and in 25 minutes no other hill gets up")
+					bot.hill = next.key
+					three()
+					bot:Hill(t.Shared("Hills", "Config").ByKey[next.key], 480)
+					if type(bot:Client("session.Hold.now")) == "table" then
+						bot:Hold()
+					end
+				end
 				-- Its door is a horse high, and she has just been a hill.
 				local row = t.Shared("Hills", "Config").ByKey[bot.hill or "g_toon_1"]
 				local door = bot:Need(row and row.door, "hills", "no Hill has a door")

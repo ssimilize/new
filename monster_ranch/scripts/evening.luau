@@ -10,6 +10,7 @@
 		lune run scripts/evening -- --phone --from gap --to gap       with the real client beside it (evening/Thumb): the bot presses what
 		                                              the glass shows, and says what nobody could have pressed. One to three minutes a
 		                                              step, so through the queue: python tools/line.py start + test ! lune run scripts/evening ...
+		lune run scripts/evening -- --clumsy          somebody who gets everything wrong first (evening/Clumsy) and still has to arrive
 		lune run scripts/evening -- --out previews/reports/evening.md     --seed 1
 
 	What a step needs from an earlier one that is stuck is given to the bot ("helped"), so that one stuck step does not hide
@@ -48,7 +49,7 @@ local index = if process.args[1] == "--" then 2 else 1
 while process.args[index] do
 	local name = string.match(process.args[index], "^%-%-(%w+)$")
 	assert(name, "unknown argument " .. process.args[index])
-	if name == "brief" or name == "phone" then
+	if name == "brief" or name == "phone" or name == "clumsy" then
 		options[name] = true
 	else
 		index += 1
@@ -61,6 +62,7 @@ local ok, err = xpcall(function()
 	local Bot = require("./evening/Bot")
 	local Steps = require("./evening/Steps")
 	local Thumb = require("./evening/Thumb")
+	local Clumsy = require("./evening/Clumsy")
 	local t = {
 		TestKernel = TestKernel,
 		MockAdapters = MockAdapters,
@@ -100,7 +102,13 @@ local ok, err = xpcall(function()
 			ClientHarness.SmallSkies = true
 			Thumb.take(bot, t)
 		end
+		if options.clumsy then
+			Clumsy.take(bot)
+		end
 		text = Bot.report(bot, Bot.play(bot, Steps(bot, t), options), options)
+		if options.clumsy then
+			text ..= "\n" .. Clumsy.report(bot) .. "\n"
+		end
 		if options.phone then
 			text ..= "\n" .. Thumb.report(bot)
 		end
