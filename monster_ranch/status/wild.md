@@ -7,7 +7,8 @@
 5. **Weather:** the maker is thanked, a look counts for each family, ways keep the look, herds change in time, far ones wear the colour. Specs in the line.
 6. **First times:** eleven that nobody noticed, and a spec that no kind is left without a caller. **The cap from the egg** is a hat (`nest_eggcap`): on the friend, in her wardrobe, not in the shop.
 7. **Bowl:** picture at phone size judged good, except that its button stood in front of the guest: it goes away now. After a crash the night counts.
-8. **Red:** wild server 18 of 22 at 16:17; all four mended (three were the spec itself, one the cloud on open-land visitors), not run again. Hold's server spec counts old hearts (ring knows).
+8. **Held for the battery, 17:33:** nothing half done, all code committed. Not run: wild server (18 of 22 at 16:17, all four mended) and client specs, friends, nests, CrittersWorn, Words; films guests, blanket, leaf, album (gave up after 420 s). They stand in my line; `python tools/line.py wild` goes on.
 9. **Book:** nine tricks and the weathers behind the lands. The piece of a weekly guest is home's (`Rules.brings`); my double is out again. Next: Studio film with client ms and memory.
 10. **For others:** `Wild:Waits`, `Wild:Veil`, `Friends:Has/Worn/Order/Perch`, `Calendar.due/creeps`; ways end with `Wild:Give`.
 - 2026-12-24T21:07:35Z doing: wild: blankets, album hanger and bowl, eleven first times, tricks and weather pages, weekly gift, law of shadow written and committed; specs and two films wait in the queue
+- 2026-12-24T21:49:45Z doing: wild: guests three days, leaf over whoever has no body, Wild:Soon, cap from the egg committed; specs and four films wait in the line
