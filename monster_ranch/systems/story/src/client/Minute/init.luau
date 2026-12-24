@@ -43,6 +43,9 @@ local Shared = ReplicatedStorage.Systems.Story
 local Config = require(Shared.Config)
 local Ride = require(Shared.Ride)
 local Rules = require(Shared.Rules)
+local Seats = require(ReplicatedStorage.Systems.Mount.Seats) :: any
+local Sight = require(ReplicatedStorage.Systems.Mount.Sight)
+local Solids = require(ReplicatedStorage.Systems.Mount.Solids)
 
 local Flight = require(script.Flight)
 local Flock = require(script.Flock)
@@ -62,11 +65,10 @@ local EYES = { peep = 0.72, open = 0.86, blink = 1.42, both = 1.75, up = 1.9, ho
 local BLINK, HOP = 0.13, 0.42 -- seconds: of the blink, and of his hop from her brow onto the tip of her crown
 local BROW = Vector3.new(0.031, -0.031, -0.106) -- from her crown to where he sits first, in shares of her height
 local COVERED = 8 -- seconds the cover of the start may lie over the first picture, whatever is still missing
-local EYE =
-	{ far = { 7.5, 23, 62, 165 }, up = { 0.95, 1.05, 0.95, 0.9 }, fov = { 60, 62, 60, 58 }, pitch = 16 } -- as Mount films
+local NOD = 0.08 -- seconds the eye is behind the nodding of her head
 -- All of her, when she has become a hill again: radians round to her right and to the front (from behind her castle hides her head and
 -- him), studs away, degrees from above, and for how long.
-local WHOLE = { side = 2.3, far = 172, pitch = 3, up = 0.62, long = 0.95 }
+local WHOLE = { side = 2.3, far = 172, pitch = 3, up = 0.62, fov = 58, long = 0.95 }
 local DEEP, SINKS, SLOW = -8, 5, 0.65 -- the lake: from this ground on she wades, a little deeper than it is, and slower
 local POPS = { 0.8, 1.5, 2.2 } -- of the pull
 local HOLDS = 0.53 -- so much slower while one pulls away from him
@@ -169,7 +171,8 @@ function Minute.new(ctx: any, parent: Instance, mill: any, done: () -> ()): any
 		cues = {},
 		balls = {},
 		size = 3,
-		far = EYE.far[4],
+		far = 165, -- studs from the eye to her, when one sees all of her
+		as = 3, -- the size the eye is at, on its way between two
 		tall = studs(3),
 		pulled = 0,
 		wet = 0,
@@ -229,6 +232,10 @@ function Minute.new(ctx: any, parent: Instance, mill: any, done: () -> ()): any
 		step = function()
 			return self:_film()
 		end,
+		subject = function(): (Vector3?, number, any)
+			return self:_about()
+		end,
+		film = true,
 	})
 	return self
 end
@@ -454,8 +461,10 @@ function Minute:_seat(dt: number)
 	end
 	local head = self:_head()
 	local tall = self.mama.height or self.tall
-	-- On a hill he sits on the tip of her crown, else one would not see him from behind; also while she grows: up he goes.
-	local tip = if self.size == 3 then 1 else 0
+	-- On a hill he sits on the tip of her crown, for whoever looks from before or from the side, also while she grows: up he goes. When
+	-- the eye comes to its seat behind him he lets himself down behind her crown, as on every ride.
+	local rides = self.Phase == "wake" or self.Phase == "ride"
+	local tip = if self.size ~= 3 then 0 elseif rides then 1 - (self.on or 0) else 1
 	self.tip = (self.tip or tip) + (tip - (self.tip or tip)) * (1 - exp(-dt * 9))
 	local seat = head * V(0, 0, -tall * 0.03 * self.tip) + V(0, tall * (0.012 + 0.07 * self.tip), 0)
 	-- While she sleeps he sits on her brow, over her eyes; when both are open he hops up.
@@ -546,19 +555,22 @@ end
 
 -- Each of her eyes by itself: "shut", "half", "open"; without names they are her own again.
 function Minute:_lids(left: string?, right: string?)
-	self.lids = if left then { left, right } else nil
+	self.lids = if left then { left, right, "mSmile" } else nil
 	self.held = if left then 1 else (self.held or 0)
+	if left then
+		self:_face()
+	end
+end
+
+-- From now on `lids` and `held` say how this body looks.
+function Minute:_face()
 	local puppet = self.mama.puppet
-	if not puppet then
-		return
-	elseif not left then
-		return
-	elseif not rawget(puppet, "_over") then
+	if puppet and not rawget(puppet, "_over") then
 		local over = puppet._over
 		puppet._over = function(this, pose, face, dt)
 			over(this, pose, face, dt)
 			-- Her head lies still and looks to the front, whatever she dreams of. Only the eye rolls: up to him.
-			local held = self.held
+			local held = self.held or 0
 			if held > 0 then
 				for _, name in
 					{ "turn", "nod", "neck", "tilt", "side", "yaw", "roll", "x", "ear", "earL", "earR" }
@@ -568,7 +580,7 @@ function Minute:_lids(left: string?, right: string?)
 				pose.lookX, pose.lookY = 0.45 * held, held
 			end
 			if self.lids then
-				face.eyeL, face.eyeR, face.mouth = self.lids[1], self.lids[2], "mSmile"
+				face.eyeL, face.eyeR, face.mouth = self.lids[1], self.lids[2], self.lids[3]
 			end
 		end
 	end
@@ -859,6 +871,8 @@ function Minute:_thief(dt: number)
 		most:Look(self:_head().Position)
 		self.mama:LookAt(self.baron)
 		self.mama:Mood("scared")
+		self.lids = { "dot", "dot", "mOh" }
+		self:_face()
 	end)
 	if self.time >= THIEF then
 		self:_go("pull")
@@ -877,6 +891,7 @@ function Minute:_pull(dt: number)
 	local against = clamp(x * off.X + z * off.Z, 0, 1)
 	self.brace = (self.brace or 0) + (against - (self.brace or 0)) * (1 - exp(-dt * 8))
 	self.pulled += dt * (1 - HOLDS * self.brace)
+	self:_face() -- a fright: two tiny pupils, in every body
 
 	local n = 4 - self.size -- the dent she stands in: 1 for the hill
 	local a, b = Config.DENTS[n], Config.DENTS[min(4, n + 1)]
@@ -910,6 +925,7 @@ end
 
 function Minute:_calm()
 	local Stage = self.ctx.Stage
+	self.lids = nil
 	self.most:Suck(0)
 	self.most:Aim(nil)
 	self.most:Mood("laugh")
@@ -1392,23 +1408,64 @@ end
 
 -- ─── The picture ─────────────────────────────────────────────────────────────────────
 
--- Behind her, as Mount films a rider of this size; side = radians round to her right.
-function Minute:_behind(dt: number, whole: any?): (Vector3, Vector3, number)
-	local size = self.size + 1
-	local side = if whole then whole.side else 0
-	self.far += ((if whole then whole.far else EYE.far[size]) - self.far) * (1 - exp(-dt * 5))
-	local pitch = if whole then whole.pitch else EYE.pitch
-	self.pitched = (self.pitched or pitch) + (pitch - (self.pitched or pitch)) * (1 - exp(-dt * 5))
-	self.round = (self.round or side) + (side - (self.round or side)) * (1 - exp(-dt * 5))
-	local seen = (self.mama and self.mama.height or self.tall) * (if whole then whole.up else EYE.up[size])
+-- All of her, who has just become a hill again.
+function Minute:_whole(dt: number): (Vector3, Vector3, number)
+	local slow = 1 - exp(-dt * 5)
+	self.far += (WHOLE.far - self.far) * slow
+	self.pitched = (self.pitched or WHOLE.pitch) + (WHOLE.pitch - (self.pitched or WHOLE.pitch)) * slow
+	self.round = (self.round or 0) + (WHOLE.side - (self.round or 0)) * slow
+	local seen = (self.mama.height or self.tall) * WHOLE.up
 	self.eyeTall = (self.eyeTall or seen) + (seen - (self.eyeTall or seen)) * (1 - exp(-dt * 7))
-	-- While she runs the picture looks a little ahead: there one goes.
-	local ahead = V(-sin(self.eyeYaw), 0, -cos(self.eyeYaw)) * self.tall * (if whole then 0.1 else 0.22)
+	local ahead = V(-sin(self.eyeYaw), 0, -cos(self.eyeYaw)) * self.tall * 0.1
 	local goal = self.at + V(0, self.eyeTall, 0) + ahead
 	local back = CFrame.Angles(0, self.eyeYaw + self.round, 0) * CFrame.Angles(-rad(self.pitched), 0, 0)
 	local from = goal + back:VectorToWorldSpace(V(0, 0, self.far))
 	local floor = self.height(from.X, from.Z) + 4
-	return V(from.X, max(from.Y, floor), from.Z), goal, EYE.fov[size]
+	return V(from.X, max(from.Y, floor), from.Z), goal, WHOLE.fov
+end
+
+-- Where he sits on her head, seen from her feet, front -z, for a height of 1; a little late, for she nods.
+function Minute:_nods(dt: number): Vector3
+	local now = self.mama:Local("head").Position / (self.mama.height or self.tall)
+	local was = if self.noddedBy == self.mama then self.nod else now
+	self.noddedBy, self.nod = self.mama, was:Lerp(now, 1 - exp(-dt / NOD))
+	return self.nod
+end
+
+local function never(): boolean
+	return false
+end
+
+-- Behind her who is a kitten, a horse or a house: as the real ride films it (systems/mount: Sight), so that nothing stands between
+-- the eye and her, no ground and no thing. A house that runs is seen from right behind him on her head.
+function Minute:_behind(dt: number): (Vector3, Vector3, number)
+	local Mount = self.ctx:Get("Mount")
+	self.nothing = self.nothing or Solids.new()
+	self.sight = self.sight or { height = self.height, bodies = {}, through = never }
+	local look = self.sight
+	look.solids = Mount and Mount.Solids and Mount:Solids() or self.nothing
+	look.tall = self.tall
+	self.as += (self.size - self.as) * (1 - exp(-dt * 11))
+	local runs = self.size == 2 and self.me.speed > 2
+	self.near = (self.near or 0) + ((if runs then 1 else 0) - (self.near or 0)) * (1 - exp(-dt * 1.7))
+	local tall = self.mama.height or self.tall
+	local rig = Sight.rig(self.as, self.near, tall, self:_nods(dt) * tall, Seats[LINE])
+	local s, c = sin(self.me.yaw), cos(self.me.yaw)
+	local goal = self.at + V(c * rig.side - s * rig.ahead, rig.up, -s * rig.side - c * rig.ahead)
+	self.looks = (self.looks or 0) - dt
+	if self.looks <= 0 then
+		self.looks = 0.12
+		self.rise = Sight.rise(look, rig, goal, self.eyeYaw, 0, self.rise or 0)
+	end
+	self.lift = (self.lift or self.rise) + (self.rise - (self.lift or self.rise)) * (1 - exp(-dt * 4))
+	local from = Sight.from(rig, goal, self.eyeYaw, rad(self.lift), self.height)
+	-- in at once, out slowly
+	local share = min(Sight.clear(look, goal, from), 1)
+	self.share = (self.share or share)
+		+ (share - (self.share or share))
+			* (1 - exp(-dt * (if share < (self.share or share) then 34 else 2.6)))
+	self.far, self.pitched, self.eyeTall, self.round = rig.far, rig.pitch, rig.up, 0
+	return goal:Lerp(from, self.share), goal + V(0, tall * 0.08 * (1 - self.near), 0), rig.fov
 end
 
 -- On her: first round her face and over one ear, then behind her head. As a smaller one she is seen from behind; when she
@@ -1426,45 +1483,53 @@ function Minute:_rideEye(dt: number): (CFrame, number)
 		if self.seated or self.boards then
 			-- She shrank under the eye: down after her.
 			self.leftAt = 0
-			self.seated, self.boards, self.eyeTall, self.round = nil, nil, nil, nil
-			self.wade, self.pitched = nil, nil
-			self.far = EYE.far[self.size + 1]
+			self.seated, self.boards, self.wade = nil, nil, nil
+			self.as, self.near, self.share, self.looks, self.lift = self.size, 0, nil, nil, nil
 		end
 		from, goal, fov = self:_behind(dt)
+		self.on = 0
 		if self.leftAt then
 			self.leftAt += dt
 			local k = exp(-self.leftAt * 7)
 			from, goal = from:Lerp(place * self.leftFrom, k), goal:Lerp(place * self.leftGoal, k)
+			from = V(from.X, max(from.Y, self.height(from.X, from.Z) + 0.6), from.Z)
 		end
 	elseif not self.seated and self.tapped > 0 then
 		-- A hill again.
 		self.leftAt = nil
 		self.boards = (self.boards or 0) + dt
 		if self.boards < WHOLE.long then
-			from, goal, fov = self:_behind(dt, WHOLE)
+			from, goal, fov = self:_whole(dt)
 			self.stood = { place:PointToObjectSpace(from) / tall, place:PointToObjectSpace(goal) / tall, fov }
+			self.on, self.as = 0, 3
 		else
 			local a = self.stood
-			local f, g, wide = Flight.aboard(self.boards - WHOLE.long, a[1], a[2], a[3])
+			local f, g, wide, on = Flight.aboard(self.boards - WHOLE.long, a[1], a[2], a[3])
 			from, goal, fov = place * (f * tall), place * (g * tall), wide
+			self.on = on
 			self.seated = self.boards - WHOLE.long >= Flight.ABOARD
 		end
 	else
 		self.seated = true
 		self.circled = (self.circled or 0) + dt
-		local f, g, wide
+		local f, g, wide, on
 		if self.wade then
 			self.wade += dt
-			f, g, wide = Flight.wade(self.wade)
+			f, g, wide, on = Flight.wade(self.wade)
 			if self.wade >= Flight.WADE then
 				self.wade = nil
 			end
 		else
-			f, g, wide = Flight.first(if self.tapped > 0 then Flight.LONG else self.circled)
+			f, g, wide, on = Flight.first(if self.tapped > 0 then Flight.LONG else self.circled)
 		end
 		from, goal, fov = place * (f * tall), place * (g * tall), wide
+		self.on = on
 	end
 	if self.size == 3 then
+		-- Near him the eye goes where her head goes: he is close there, and would nod out of the picture.
+		local head = CFrame.new(self.at) * CFrame.Angles(0, yaw, 0) * (self:_nods(dt) * tall)
+		local off = (head - place * (Flight.CROWN * tall)) * self.on
+		from, goal = from + off, goal + off
 		self.leftFrom, self.leftGoal = place:PointToObjectSpace(from), place:PointToObjectSpace(goal)
 	end
 	local way = goal - from
@@ -1563,6 +1628,31 @@ function Minute:_film(): (CFrame, number)
 	self.filmed = self.clock or 0
 	local at, fov = self:_eye(dt)
 	return self:_makeRoom(at, fov, dt), fov
+end
+
+-- Who the picture is about, for the guard behind every camera (Stage/Guard): his middle, how tall, whose body that is.
+function Minute:_about(): (Vector3?, number, any)
+	local phase, t = self.Phase, self.time
+	local most, mama = self.most, self.mama
+	if phase == "wake" and t < EYES.hop then
+		return mama.place * mama:Local("eyes").Position, self.tall * 0.14, mama
+	elseif phase == "wake" or phase == "ride" then
+		local whole = self.boards and self.boards < WHOLE.long and self.size == 3
+		if self.size == 3 and not whole or self.size == 2 and (self.near or 0) > 0.5 then
+			return self.sits + V(0, 2, 0), 4, mama
+		end
+	elseif phase == "thief" and t < CUTS.mill or phase == "thief" and t >= CUTS.bag and t < CUTS.washing then
+		return most:At("bag").Position, 20, nil
+	elseif phase == "thief" and t < CUTS.bag then
+		return self.mill:Hub(), 20, nil
+	elseif phase == "thief" and t < CUTS.both then
+		return self.mill:Cloth() + V(0, -18, 0), 30, nil
+	elseif phase == "catch" or phase == "sneeze" then
+		return self.handsAt and self.handsAt.Position + V(0, 0.8, 0), 2, mama
+	elseif phase == "flight" or phase == "over" then
+		return if self.rider then self.rider:Head() else self.lap.Position + V(0, 3, 0), 1.6, nil
+	end
+	return self.at + V(0, self.tall * 0.5, 0), self.tall, mama
 end
 
 -- While the ladder is there the eye turns a little to the right: so she stands beside it and not behind it.

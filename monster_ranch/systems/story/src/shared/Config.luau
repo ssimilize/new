@@ -193,9 +193,10 @@ return {
 	START = { x = 0, z = -620 },
 	WAY = { { x = 0, z = -290 }, { x = 0, z = -10 }, { x = 180, z = 398 } },
 	BARON = { x = 60, z = 366 },
-	-- Where she stands at each pop, as a hill, a house, a horse, a kitten: he sucks her towards him. The Four Dents of the land.
-	DENTS = { { x = 180, z = 398 }, { x = 158, z = 380 }, { x = 147, z = 378 }, { x = 139, z = 377 } },
-	SNEEZE = { x = 143, z = 378 }, -- here the player sits with her in his hands
+	-- Where she stands at each pop, as a hill, a house, a horse, a kitten: he sucks her towards him. The Four Dents of the land, which hum
+	-- under a body of their own size for ever after (systems/toon, Config.DENTS: the same four places).
+	DENTS = { { x = 180, z = 398 }, { x = 158, z = 380 }, { x = 143, z = 367 }, { x = 133, z = 359 } },
+	SNEEZE = { x = 137.3, z = 358.6 }, -- here the player sits with her in his hands: no thing within 13 studs, or the eye is in it
 	MILL = { x = 115, z = -350, turn = 20, scale = 0.8, small = 0.02 }, -- on Mill Hill; its size is this player's own
 	-- The pants over the street: the line, half its length between the posts, the pants as a pair and as a roof (it ends at 30).
 	WASHING = { x = -330, z = -300, up = 114, posts = 94, small = 0.12, scale = 1.35 },
@@ -209,15 +210,15 @@ return {
 	-- The gold on the way there, in the order in which his bag loses it: { x, z, studs over the ground }. Two rows: a short one over a
 	-- bale, and a long one round through a puddle; the first and the last drop belong to both.
 	GOLD = {
-		{ 131, 376, 0 },
-		{ 118, 374, 0 },
+		{ 126, 361, 0 },
+		{ 113, 366, 0 },
 		{ 102, 371, 8 },
 		{ 92, 369, 13 },
 		{ 80, 367, 8 },
 		{ 64, 364.5, 0 },
 		{ 48, 362, 0 },
-		{ 125, 390, 0 },
-		{ 113, 401, 0 },
+		{ 121, 378, 0 },
+		{ 111, 395, 0 },
 		{ 98, 409, 0 },
 		{ 83, 412, 0 },
 		{ 67, 410, 0 },

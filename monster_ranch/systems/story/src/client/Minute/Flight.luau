@@ -3,30 +3,41 @@
 	then close to the one eye that opens under him, half the picture high; when both are open over one ear, and down behind her head
 	into the ring of drums: from there one steers.
 
-		Flight.first(t) -> from, goal, fov          seconds of the film; from and goal in shares of her height, as she stands: her feet are
+		Flight.first(t) -> from, goal, fov, on      seconds of the film; from and goal in shares of her height, as she stands: her feet are
 		                                            zero, -z is where she looks
 		Flight.aboard(t, from, goal, fov) -> ...    she has just become a hill: from where the picture stood to the seat
 		Flight.wade(t) -> ...                       from the seat round to her side, low over the water, up to him, and back
 		Flight.LONG, Flight.ABOARD, Flight.WADE     how long they take; afterwards they stay at the seat
 
-	The seat is the only free place behind her head: in the ring of drums, 38 studs wide and 15 behind her ears. Behind the ring come
-	her quills and the castle on her tail; lower than this her neck hides the one on the tip of her crown. He is in the middle, a
-	seventh of the picture high, the tips of her ears below on both sides, no drum. With another body the numbers (each point
-	against her outline) and the scene story/wake have to be looked at again.
+	Each of them says as a fourth word how much of the seat that is, 0 to 1: so much the eye goes with the nodding of her head, and
+	so much he has let himself down from the tip of her crown to where he sits behind it.
+
+	The seat is the one of the real ride (systems/mount: Seats), measured on her outline: he is seen from behind, whole, a sixth of the
+	picture high. With another body the other places (each against her outline) and the scene story/wake have to be looked at again.
 ]]
 
 local V = Vector3.new
 
-export type Row = { at: number, from: Vector3, goal: Vector3, fov: number }
+export type Row = { at: number, from: Vector3, goal: Vector3, fov: number, on: number? }
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Big = require(ReplicatedStorage.Content.Big)
+local Seats = require(ReplicatedStorage.Systems.Mount.Seats) :: any
 
 local HIM = V(0, 1.11, -0.37)
 local EAR = { from = V(0.33, 1.26, -0.43), goal = HIM, fov = 54 }
 local OUT = { from = V(1, 1.38, -0.2), goal = V(0, 1, -0.36), fov = 56 } -- round her quills and drums, not through them
-local RING = { from = V(0.05, 1.215, -0.2), goal = V(0, 1.05, -0.8), fov = 62 }
-local SEAT = { from = V(0, 1.215, -0.06), goal = V(0, 0.75, -2), fov = 60 }
+local RING = { from = V(0.05, 1.215, -0.2), goal = V(0, 1.05, -0.8), fov = 62, on = 0.7 }
+local CROWN = V(0, 0.9893, -0.3447) -- where he sits, when her head is still
+local function seat(): any
+	local own, tall = Seats.staticat[3], Big.SIZES[4].studs
+	local from = CROWN + V(0, own[2], own[1]) / tall
+	return { from = from, goal = from + V(0, -2 * math.tan(math.rad(own[3])), -2), fov = own[4], on = 1 }
+end
+local SEAT = seat()
 
 local function row(at: number, one: any): Row
-	return { at = at, from = one.from, goal = one.goal, fov = one.fov }
+	return { at = at, from = one.from, goal = one.goal, fov = one.fov, on = one.on }
 end
 
 local FIRST: { Row } = {
@@ -54,15 +65,14 @@ local WADES: { Row } = {
 	row(5.4, SEAT),
 }
 
-local Flight = { LONG = 3.75, ABOARD = 2.1, WADE = 5.4 }
+local Flight = { LONG = 3.75, ABOARD = 2.1, WADE = 5.4, CROWN = CROWN }
 
 -- Through all points without a corner; it stands still at both ends.
-local function along(rows: { Row }, t: number): (Vector3, Vector3, number)
+local function along(rows: { Row }, t: number): (Vector3, Vector3, number, number)
 	local n = #rows
-	if t <= rows[1].at then
-		return rows[1].from, rows[1].goal, rows[1].fov
-	elseif t >= rows[n].at then
-		return rows[n].from, rows[n].goal, rows[n].fov
+	local still = if t <= rows[1].at then rows[1] elseif t >= rows[n].at then rows[n] else nil
+	if still then
+		return still.from, still.goal, still.fov, still.on or 0
 	end
 	local i = 1
 	while rows[i + 1].at < t do
@@ -86,18 +96,27 @@ local function along(rows: { Row }, t: number): (Vector3, Vector3, number)
 			+ speed(i + 1, name) * (long * (u3 - u2))
 	end
 	local even = u2 * (3 - 2 * u)
-	return point("from"), a.goal:Lerp(b.goal, even), a.fov + (b.fov - a.fov) * even
+	local on = a.on or 0
+	return point("from"),
+		a.goal:Lerp(b.goal, even),
+		a.fov + (b.fov - a.fov) * even,
+		on + ((b.on or 0) - on) * even
 end
 
-function Flight.first(t: number): (Vector3, Vector3, number)
+function Flight.first(t: number): (Vector3, Vector3, number, number)
 	return along(FIRST, t)
 end
 
-function Flight.wade(t: number): (Vector3, Vector3, number)
+function Flight.wade(t: number): (Vector3, Vector3, number, number)
 	return along(WADES, t)
 end
 
-function Flight.aboard(t: number, from: Vector3, goal: Vector3, fov: number): (Vector3, Vector3, number)
+function Flight.aboard(
+	t: number,
+	from: Vector3,
+	goal: Vector3,
+	fov: number
+): (Vector3, Vector3, number, number)
 	return along({
 		{ at = 0, from = from, goal = goal, fov = fov },
 		row(0.6, OUT),

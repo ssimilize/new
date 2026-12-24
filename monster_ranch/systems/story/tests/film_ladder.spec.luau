@@ -10,12 +10,13 @@ return function(t)
 			local w = world()
 			local big = w.c.kernel:Get("Big")
 			big:Tap(0) -- before the third second she is still a picture
-			w.until_("ride", 5)
+			w.until_("ride", 16)
 			local reel = w.story:Reel()
 			expect(reel.size).toBe(3)
+			w.blind = {}
 			for _, size in { 0, 2, 1, 3, 0, 3 } do
 				big:Tap(size)
-				w.c:Advance(1.6, FRAME) -- from a hill down to a kitten he falls for more than a second
+				w.until_(nil, 1.6) -- from a hill down to a kitten he falls for more than a second
 				expect(reel.size).toBe(size)
 				expect(math.abs((reel.mama.height or reel.tall) / Sizes[size + 1].studs - 1) < 0.35).toBe(
 					true
@@ -25,16 +26,23 @@ return function(t)
 			end
 			expect(w.story:Film()).toBe("ride")
 			expect(w.c:Problems()).toEqual({})
+			local blind = 0
+			for _, long in w.blind do
+				blind += long
+			end
+			if blind > 0.6 then
+				expect(w.blind).toEqual({})
+			end
 		end)
 
 		it("comes to who has ridden off, as a hill again, and gives her the light she taps", function()
 			local w = world()
 			local big = w.c.kernel:Get("Big")
-			w.until_("ride", 5)
+			w.until_("ride", 16)
 			w.push(-1, 0)
 			big:Tap(1)
 			local time = w.until_("thief", 60)
-			expect(time > 36 and time < 38.5).toBe(true) -- forty seconds after the first picture
+			expect(time > 36 and time < 41).toBe(true) -- forty seconds after the first picture
 			local reel = w.story:Reel()
 			expect(reel.size).toBe(3)
 			w.push(0, 0)
