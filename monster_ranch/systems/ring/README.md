@@ -31,7 +31,7 @@ No health bar, no level, no word on the screen.
 Pictures: `python tools/shot.py ring/<scene> --size 568x320` with `first` (the bridge), `house` (a whole fight), `three` (three against three), `clashes` (every second ending; `tools/Pairs` holds any two sizes at any moment), `spells_a`, `spells_b`, `stuffs`. In six seconds and without the queue: `python systems/ring/tools/sketch.py all [mine] [its] [--small]` (powers and stuffs, stand-in bodies), `python systems/ring/tools/board.py` (all drawings).
 `tools/` holds what the scenes share.
 A scene has no server that bakes the kit: this client makes the drawings itself, 3 ms a frame, and a power that comes too early shows its light and
-rims but **no drawing**. `tools/Spells` waits until all are there; a scene of your own must do the same. In the game they are baked when the server
+rims but **no drawing**. `tests/Drawings(kit, names, step)` puts them before the meadow in the kit's queue and waits (62 frames); a scene of your own must do the same. In the game they are baked when the server
 starts and fetched when a fight begins (24 Dec 2026, found because the first film had no bolt).
 
 ## Decided here
