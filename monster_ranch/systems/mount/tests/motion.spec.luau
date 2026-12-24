@@ -45,6 +45,35 @@ return function(t)
 	end
 
 	describe("Motion", function()
+		it("whatever length a frame has, also none at all, she stays a body and is as fast", function()
+			local world = meadow({ { "toon/cottage", 0, -60 }, { "toon/decor_bouncer", 6, -20 } })
+			local lengths = { 0, 1e-9, 1 / 240, 1 / 60, 1 / 25, 0.1, 0.4 }
+			for size = 0, 3 do
+				local me = Motion.new(0, 0, 0, 0, size)
+				for i = 1, 400 do
+					local input = { x = 0.3, z = -1, press = i % 37 == 0, hold = i % 3 == 0 }
+					Motion.step(me, input, lengths[i % #lengths + 1], world)
+					if i % 90 == 0 then
+						Motion.resize(me, (size + i // 90) % 4)
+					end
+					for key, value in me do
+						if type(value) == "number" and (value ~= value or math.abs(value) > 1e7) then
+							error(string.format("size %d, frame %d: %s is %s", size, i, key, tostring(value)))
+						end
+					end
+				end
+				local far = {}
+				for _, dt in { 1 / 60, 1 / 40 } do -- 1/40: the slices of a frame at 10 a second
+					local one, flat = Motion.new(0, 0, 0, 0, size), meadow({})
+					for _ = 1, math.floor(3 / dt + 0.5) do
+						Motion.step(one, GO, dt, flat)
+					end
+					table.insert(far, -one.z)
+				end
+				expect(math.abs(far[1] / far[2] - 1) < 0.05).toBe(true)
+			end
+		end)
+
 		it(
 			"on a cord she gets no further than it reaches, on the ground and in the air, and swings along",
 			function()

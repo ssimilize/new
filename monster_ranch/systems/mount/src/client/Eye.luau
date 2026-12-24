@@ -159,7 +159,10 @@ function Eye:Take(away: boolean)
 	end
 end
 
-function Eye:_step(dt: number): (CFrame?, number, Vector3?)
+local PULL = 140 -- of the spring from size to size
+
+function Eye:_step(real: number): (CFrame?, number, Vector3?)
+	local dt = min(real, 0.25) -- after a long halt it goes on from where it was
 	local who = self.who and self.who()
 	if not who then
 		return nil, 70, nil
@@ -170,9 +173,12 @@ function Eye:_step(dt: number): (CFrame?, number, Vector3?)
 	end
 	self.free = self.idle < 0.2
 	-- the way from size to size: a spring that goes a little too far, like she does
-	local pull = 140
-	self.asV += ((who.size - self.as) * pull - self.asV * 17) * dt
-	self.as = clamp(self.as + self.asV * dt, -0.25, 3.12)
+	-- in small steps: with ten pictures a second it would swing up instead of down
+	local parts = math.ceil(dt / 0.02)
+	for _ = 1, parts do
+		self.asV += ((who.size - self.as) * PULL - self.asV * 17) * dt / parts
+		self.as += self.asV * dt / parts
+	end
 	local as = self.as
 
 	-- round behind her when nobody looks around; not when she runs towards the picture, or it would spin

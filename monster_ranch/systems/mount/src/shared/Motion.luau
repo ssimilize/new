@@ -262,6 +262,9 @@ end
 
 function Motion.step(me: State, input: any, dt: number, world: any): { any }
 	local did = {}
+	if dt <= 0 then -- time stands still: nothing happens, and nothing is divided by it
+		return did
+	end
 	local size = me.size
 	local rule, feel = Rules.SIZES[size + 1], Config.FEEL[size + 1]
 	dt = min(dt, 0.1)

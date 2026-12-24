@@ -463,7 +463,10 @@ return function(t)
 				local s = now - from
 				return CF.new(40, 90, 300 - 18 * s) * CF.Angles(0, s * 0.05, 0)
 			end
-			local room = { half = 60, low = -6, high = 200 }
+			local function back(x: number): number -- a ridge along his spine
+				return 8 - math.abs(x) * 0.1
+			end
+			local room = { half = 60, low = -6, high = 200, ground = back }
 			Mount:Frames("h_1_0", giant, room)
 			c.world:Run(function()
 				mine:Frames("h_1_0", giant, room)
@@ -476,7 +479,7 @@ return function(t)
 			c:Advance(1.5)
 			expect(mine:Deck()).toBe("h_1_0")
 			local first = aboard()
-			expect(math.abs(first.Y) < 0.5).toBe(true)
+			expect(math.abs(first.Y - back(first.X)) < 0.5).toBe(true)
 			c:Advance(4)
 			expect((aboard() - first).Magnitude < 1).toBe(true) -- she stands still there, he has gone 72 studs
 			expect(
@@ -487,6 +490,7 @@ return function(t)
 			c:Advance(1)
 			local ran = aboard()
 			expect((ran - first).Magnitude > 12).toBe(true)
+			expect(ran.Y < first.Y).toBe(true)
 			c:Advance(5) -- over the rim, and down
 			expect(mine:Deck()).toBe(nil)
 			expect(mine:Place().Y < 60).toBe(true)

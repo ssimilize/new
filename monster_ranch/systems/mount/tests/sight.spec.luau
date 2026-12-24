@@ -245,7 +245,7 @@ return function(t)
 						local feet, crown = down(0), down(high)
 						local horizon = 0.5 + math.tan(rad(-rig.pitch)) / half / 2
 						if
-							feet - crown < 0.1
+							feet - crown < 0.07
 							or feet - crown > 0.24
 							or feet > 0.97
 							or crown < 0.4

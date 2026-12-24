@@ -7,7 +7,7 @@
 		rim:Step(dt)
 ]]
 
-local GOLD = Color3.fromRGB(255, 196, 46)
+local GOLD = require(game:GetService("ReplicatedStorage").Content.Light).GOLD
 
 local Rim = {}
 Rim.__index = Rim

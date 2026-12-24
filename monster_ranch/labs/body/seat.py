@@ -129,7 +129,7 @@ def main():
             if line + form in DATA:
                 what = body(line + form)
                 bad, fur, share, seen, horizon, seat = search(what)
-                row[form] = seat if seen > 0.85 and fur < 0.6 else None  # None: she is seen from far behind, as when she stands
+                row[form] = seat if seen > 0.85 and fur < 0.6 and horizon > 0.1 else None  # None: she is seen from far behind, as when she stands
                 print(f"{line}{form}  fur {fur:.2f}  hero {share:.3f}  seen {seen:.2f}  horizon {horizon:.2f}  {seat}", flush=True)
                 img = draw(what, seat) if args else draw(what, seat, 422, 195)
                 ImageDraw.Draw(img).text((8, 22), f"{line} {form}: fur {fur:.2f}", fill=(0, 0, 0))

@@ -210,12 +210,17 @@ function Feel:_toys(dt: number)
 			end
 		end
 		local pull = if toy.press > toy.flat then 900 else 260
-		toy.flatV += ((toy.press - toy.flat) * pull - toy.flatV * (if toy.press > 0 then 34 else 11)) * dt
-		toy.flat = clamp(toy.flat + toy.flatV * dt, -0.45, 0.82)
-		toy.vx += ((toy.px - toy.tx) * 170 - toy.vx * 8) * dt
-		toy.vz += ((toy.pz - toy.tz) * 170 - toy.vz * 8) * dt
-		toy.tx = clamp(toy.tx + toy.vx * dt, -1.1, 1.1)
-		toy.tz = clamp(toy.tz + toy.vz * dt, -1.1, 1.1)
+		-- in small steps: these springs are stiff, on a slow phone they would tremble
+		local parts = math.ceil(dt / 0.017)
+		local bit = dt / parts
+		for _ = 1, parts do
+			toy.flatV += ((toy.press - toy.flat) * pull - toy.flatV * (if toy.press > 0 then 34 else 11)) * bit
+			toy.flat = clamp(toy.flat + toy.flatV * bit, -0.45, 0.82)
+			toy.vx += ((toy.px - toy.tx) * 170 - toy.vx * 8) * bit
+			toy.vz += ((toy.pz - toy.tz) * 170 - toy.vz * 8) * bit
+			toy.tx = clamp(toy.tx + toy.vx * bit, -1.1, 1.1)
+			toy.tz = clamp(toy.tz + toy.vz * bit, -1.1, 1.1)
+		end
 		local moving = abs(toy.flatV)
 			+ abs(toy.flat) * 6
 			+ abs(toy.vx)

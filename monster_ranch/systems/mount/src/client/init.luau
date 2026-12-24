@@ -868,7 +868,7 @@ local function step(dt: number)
 		me.law = if stuff then Stuffs.ById[stuff].move else nil
 		borrow(go)
 		me.law = me.lent or me.law
-		local slices = if rewinds(dt, me.law, go) then 0 else math.clamp(math.ceil(dt * 75), 1, 4)
+		local slices = if dt <= 0 or rewinds(dt, me.law, go) then 0 else math.clamp(math.ceil(dt * 75), 1, 4)
 		local under = elsewhere or world
 		local now = ctx:Now()
 		boards(now)
