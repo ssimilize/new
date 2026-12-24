@@ -69,6 +69,29 @@ function Work:Rounds(): any
 	return rounds
 end
 
+-- What a thumb does on my own ranch, for scenes in Studio that cannot touch the glass: Work:_hand("Evening", "Slide", "oven", 3).
+function Work:_hand(part: string, name: string, ...: any): (boolean, any)
+	local one = if part == "Evening" then evening elseif part == "Rounds" then rounds else nil
+	if part == "Party" then
+		local yard = ctx:Get("Home"):Yard()
+		one = yard and yard.extras.work_party
+	end
+	if not one then
+		return false, "not here"
+	end
+	local answer = one[name](one, ...)
+	return true, if type(answer) == "table" then { down = answer.down, x = answer.x } else answer
+end
+
+-- What of the morning is on, for the same scenes.
+function Work:_plays(): string
+	return if morning and morning.On
+		then "morning"
+		elseif evening and evening.On then "evening"
+		elseif rounds and rounds.On then "round"
+		else "nothing"
+end
+
 function Work:Lines(user: number?): any
 	local yard = ctx:Get("Home"):Yard(user)
 	return yard and lines[yard]

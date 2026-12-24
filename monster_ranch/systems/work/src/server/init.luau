@@ -76,6 +76,16 @@ function Work:Line(player: any): { [string]: number }
 	return ctx:Section(player).line
 end
 
+-- For scenes in Studio: she goes, so many seconds pass, she comes back.
+function Work:_night(player: any, seconds: number)
+	day:Go(player)
+	local save = ctx:Section(player)
+	save.at -= seconds
+	day:Come(player)
+	ctx:Dirty(player)
+	ctx:DirtySession(player)
+end
+
 function Work:Use(player: any, work: string): boolean
 	local line = ctx:Section(player).line
 	if (line[work] or 0) < 1 then

@@ -159,6 +159,24 @@ return function(t)
 			expect(h:Section(p, "Work").places.oven.done).toBeNil()
 		end)
 
+		it("a night for the film: she never leaves the server and finds a morning", function()
+			local w = boot()
+			local h = w.h
+			local p, Work = h:Join(), h:System("Work")
+			h:System("Bag"):Add(p, "star", "all", 500, "test")
+			h:Advance(1.1)
+			h:Call(p, "Work.Build", { place = "oven", have = 1 })
+			h:Section(p, "Work").places = { oven = { id = "m3", size = 2, since = 1, work = 0 } }
+			Work:_night(p, 0)
+			h:Advance(1)
+			expect(h:Client(p).global.Work.crews["u" .. p.UserId].oven.size).toBe(2)
+			expect(h:Session(p, "Work").morning).toBe(false)
+			Work:_night(p, 9 * 3600)
+			h:Advance(1)
+			expect(h:Session(p, "Work").morning.works).toEqual({ { place = "oven", size = 2 } })
+			expect(h:System("Home"):Find(p, "made_party") ~= nil).toBe(true)
+		end)
+
 		it("keeps who worked where from the first version of the save", function()
 			local spec = t.Server("Work").Profile
 			local new = spec.Migrate({
