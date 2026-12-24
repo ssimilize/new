@@ -130,6 +130,26 @@
    "colours": { "skin": "FCE3D2", "hair": "F9B48C", "tip": "FFF1DC", "main": "D6336C", "second": "FFF6E8", "accent": "FFC2A8", "metal": "F2B93B", "glow": "FFE9A8" },
    "face": { "eye": "C2255C", "eye2": "F58FB0", "brow": "D98A62" },
    "what": "hair = peach, tip = cream ends, main = raspberry satin, second = cream gloves and boots, accent = peach bodice, metal = gold star, glow = warm star light"
+  },
+  "limitbreaker": {
+   "colours": { "skin": "F6D3B5", "hair": "2A9D96", "tip": "F4FBF8", "main": "7A2338", "second": "F1E4CC", "accent": "2FD0C0", "metal": "8E939C", "glow": "D6FFF6" },
+   "face": { "eye": "1FA59A", "eye2": "A5F2E6", "brow": "1F6F6C" },
+   "what": "hair = teal root, tip = white ends, main = wine training suit, second = cream belt and wraps, accent = teal flames, metal = grey stone, glow = white core of the flames"
+  },
+  "setpoint": {
+   "colours": { "skin": "F8D9BF", "hair": "8A4B2C", "tip": "C98352", "main": "4FB3E8", "second": "FCFCF8", "accent": "F58A2C", "metal": "2B2F3A", "glow": "FFE68A" },
+   "face": { "eye": "C98218", "eye2": "FFD98A", "brow": "6E3A22" },
+   "what": "hair = chestnut, main = sky blue, second = white shirt, accent = tangerine, metal = black pads, glow = light yellow of the comet ball"
+  },
+  "pawcorps": {
+   "colours": { "skin": "F9DCC2", "hair": "B98A5A", "tip": "E3C08E", "main": "2B7F86", "second": "F6EBD6", "accent": "B8432F", "metal": "D9A83A", "glow": "DDF4FF" },
+   "face": { "eye": "6F8F74", "eye2": "C5DCC0", "brow": "7E5B38" },
+   "what": "hair = sand, main = teal canvas jacket, second = cream fleece and sail cloth, accent = brick red half cape, metal = brass and mustard, glow = foam"
+  },
+  "pilotzero": {
+   "colours": { "skin": "FBE1D0", "hair": "B9A3DC", "tip": "F8F4FF", "main": "F5EDDC", "second": "BCA9DE", "accent": "4C5568", "metal": "F0B63C", "glow": "8CF0C8" },
+   "face": { "eye": "D9A21E", "eye2": "FFE79A", "brow": "8E79B4" },
+   "what": "hair = lilac, tip = white, main = cream plates, second = lilac suit, accent = slate, metal = golden lamp, glow = mint strips"
   }
  }
 }

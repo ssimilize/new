@@ -28,6 +28,8 @@ no plug suit in one known colour with a number; number 2 no checked green and bl
 
 ## Pieces of each set
 
+What to build, in studs and in words, with the names in three languages: `design/hero/anime/<id>.md`, one page a set (they stand in for the painted sheets).
+
 Briefs of the sheets: `design/hero/anime-sets.json` (painted with `tools/concept.py`, kept as `art/hero/sets/<id>.jpg`). Names are own words with a small
 joke, like the first 22. Tier in brackets. The head (hair, hat, face) goes to lane `hero-hair` with the path of the sheet.
 

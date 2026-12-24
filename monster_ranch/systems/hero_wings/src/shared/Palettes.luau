@@ -442,4 +442,72 @@ return {
 			brow = 0xD98A62,
 		},
 	},
+	limitbreaker = {
+		colours = {
+			skin = 0xF6D3B5,
+			hair = 0x2A9D96,
+			tip = 0xF4FBF8,
+			main = 0x7A2338,
+			second = 0xF1E4CC,
+			accent = 0x2FD0C0,
+			metal = 0x8E939C,
+			glow = 0xD6FFF6,
+		},
+		face = {
+			eye = 0x1FA59A,
+			eye2 = 0xA5F2E6,
+			brow = 0x1F6F6C,
+		},
+	},
+	setpoint = {
+		colours = {
+			skin = 0xF8D9BF,
+			hair = 0x8A4B2C,
+			tip = 0xC98352,
+			main = 0x4FB3E8,
+			second = 0xFCFCF8,
+			accent = 0xF58A2C,
+			metal = 0x2B2F3A,
+			glow = 0xFFE68A,
+		},
+		face = {
+			eye = 0xC98218,
+			eye2 = 0xFFD98A,
+			brow = 0x6E3A22,
+		},
+	},
+	pawcorps = {
+		colours = {
+			skin = 0xF9DCC2,
+			hair = 0xB98A5A,
+			tip = 0xE3C08E,
+			main = 0x2B7F86,
+			second = 0xF6EBD6,
+			accent = 0xB8432F,
+			metal = 0xD9A83A,
+			glow = 0xDDF4FF,
+		},
+		face = {
+			eye = 0x6F8F74,
+			eye2 = 0xC5DCC0,
+			brow = 0x7E5B38,
+		},
+	},
+	pilotzero = {
+		colours = {
+			skin = 0xFBE1D0,
+			hair = 0xB9A3DC,
+			tip = 0xF8F4FF,
+			main = 0xF5EDDC,
+			second = 0xBCA9DE,
+			accent = 0x4C5568,
+			metal = 0xF0B63C,
+			glow = 0x8CF0C8,
+		},
+		face = {
+			eye = 0xD9A21E,
+			eye2 = 0xFFE79A,
+			brow = 0x8E79B4,
+		},
+	},
 }
