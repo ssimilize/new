@@ -1,0 +1,33 @@
+# Several players in the real engine
+
+One place, one line, one table: join time, frames, memory and network by system, with one server and 1 to 8 clients of Studio.
+Without Studio and with twenty players: `lune run scripts/crowd` (network and server time only).
+
+```sh
+yard ram --wait                          # every client is a Studio of 1 to 2 GB: 8 GB free for two of them
+python labs/play/play.py                 # builds build/labs/play.rbxl (all of the game + this folder) and opens it in a Studio of its own
+python labs/play/play.py --lua roam 3 40 # prints the line to run in it: scene, clients, seconds
+python labs/play/play.py --show out.json # the answer as tables
+python labs/play/play.py --close         # closes only the Studio it opened
+```
+
+1. Take the lease of the Foundry bridge for this Studio in mode `play` before the line runs, give it back at the end.
+2. Run the printed line through `execute_luau` (Edit, `timeout` 300). It comes back when the test is over; the answer is the JSON.
+3. The place runs on stores in memory (`QA_MemoryProfiles`), so nothing reaches a real save.
+
+## A scene
+`scenes/<name>.luau`. Both functions may run for all the seconds; what they throw stands in the report.
+
+```lua
+return {
+	seconds = 40,
+	server = function(stage) stage.call("system", { system = "Mount", method = "Where", ... }) end,   -- core/server/QABridge
+	client = function(stage)                         -- stage.index: 1, 2 .. who is who; stage.seconds
+		stage.call("request", { action = "Big.Set", payload = { ... } })                                 -- core/client/QABridge
+		stage.note("name", value)                      -- goes into the report
+	end,
+}
+```
+
+The clients share this PC: their frames say which system is dear and whether something jumps, not how fast a phone is. Windows that are not in front
+draw less often. A film: start the recording of the window (`video_capture`) after `PlayScene` is set.

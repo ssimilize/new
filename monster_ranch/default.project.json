@@ -598,6 +598,7 @@
 				"RespawnTime": 1
 			}
 		},
+		"MaterialService": {},
 		"StarterGui": {
 			"$properties": {
 				"ScreenOrientation": "LandscapeSensor"

@@ -71,6 +71,7 @@ function MockAdapters.new(options: { startTime: number?, network: any? }?)
 		events = {},
 		states = {},
 		streams = {},
+		arrived = {},
 		folded = {},
 		analytics = {},
 		published = {},
@@ -134,6 +135,10 @@ function MockAdapters.new(options: { startTime: number?, network: any? }?)
 		end,
 		GetPlayers = function()
 			return {}
+		end,
+		-- adapters.log.arrived[player] = { cframe, gone }: calls gone() yourself to let her fall
+		Arrive = function(player, cframe, gone)
+			a.log.arrived[player] = { cframe = cframe, gone = gone }
 		end,
 		Kick = function(player, message)
 			player.kicked = message

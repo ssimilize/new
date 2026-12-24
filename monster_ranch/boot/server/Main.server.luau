@@ -30,6 +30,9 @@ for _, folder in ServerScriptService.Systems:GetChildren() do
 	end
 end
 
+if Release.Set == "wild" then
+	require(Core.Arrival).Start(kernel) -- characters come when the land carries them
+end
 kernel:Start()
 require(Core.Kit).Start() -- bakes the things of all worlds, a little per frame
 

@@ -4,15 +4,18 @@
 		lune run scripts/project             write it
 		lune run scripts/project -- --check  exit 1 when the file is out of date (writes nothing)
 
-	The output depends only on the folder names, so two machines write the same bytes. After a merge
+	The output depends only on the folder names and on the game that content/Release.luau plays, so two machines write the same bytes. After a merge
 	never resolve the file by hand: run this again. `yard system new` writes an older form of the file
 	without core/; run this after it too.
 ]]
 
 local fs = require("@lune/fs")
+local luau = require("@lune/luau")
 local process = require("@lune/process")
+local roblox = require("@lune/roblox")
 
 local Layout = require("./lib/layout")
+local Release = require("../content/Release")
 
 local OUT = "default.project.json"
 
@@ -95,6 +98,37 @@ local ground = {
 	},
 }
 
+local place = (Layout.Places :: any)[Release.Set]
+local space: { Pair } = { { "$properties", place.Workspace } }
+if place.Ground then
+	table.insert(space, { "Ground", ground })
+end
+
+local players: { Pair } = table.clone(Layout.Settings.Players)
+table.move(place.Players, 1, #place.Players, #players + 1, players)
+
+-- The looks of the ground: no script may make them, and systems/land/src/shared/Palette says what they are.
+local looks: { Pair } = {}
+if Release.Set == "wild" then
+	local source = fs.readFile("systems/land/src/shared/Palette.luau")
+	local Palette = luau.load(luau.compile(source), { environment = { Color3 = roblox.Color3 } :: any })()
+	local names = {}
+	for name in Palette.Variants do
+		table.insert(names, name)
+	end
+	table.sort(names)
+	for _, name in names do
+		local row = Palette.Variants[name]
+		local props: { Pair } = { { "BaseMaterial", row.base }, { "StudsPerTile", row.StudsPerTile } }
+		for _, map in { "ColorMap", "NormalMap", "RoughnessMap", "MetalnessMap" } do
+			if row[map] then
+				table.insert(props, { map, "rbxassetid://" .. row[map] })
+			end
+		end
+		table.insert(looks, { name, { { "$className", "MaterialVariant" }, { "$properties", props } } })
+	end
+end
+
 local project = {
 	{ "name", "monster_ranch" },
 	{ "globIgnorePaths", { list = { "**/*.spec.luau" } } },
@@ -133,13 +167,7 @@ local project = {
 					},
 				},
 			},
-			{
-				"Workspace",
-				{
-					{ "$properties", { { "StreamingEnabled", false }, { "SignalBehavior", "Deferred" } } },
-					{ "Ground", ground },
-				},
-			},
+			{ "Workspace", space },
 			{
 				"Lighting",
 				{
@@ -147,7 +175,8 @@ local project = {
 					{ "$attributes", Layout.Attributes.Lighting },
 				},
 			},
-			{ "Players", { { "$properties", Layout.Settings.Players } } },
+			{ "Players", { { "$properties", players } } },
+			{ "MaterialService", looks },
 			{ "StarterGui", { { "$properties", Layout.Settings.StarterGui } } },
 			{ "HttpService", { { "$properties", { { "HttpEnabled", false } } } } },
 		},

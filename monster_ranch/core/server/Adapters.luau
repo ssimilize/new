@@ -151,6 +151,32 @@ function Adapters.Roblox()
 	end
 
 	adapters.Players = {
+		-- Gives the player a character that stands there; gone() when it has died or fallen out of the world.
+		Arrive = function(player, cframe: CFrame, gone: () -> ())
+			local ok, problem = pcall(function()
+				(player :: any):LoadCharacterAsync()
+				local character = player.Character
+				character:PivotTo(cframe * CFrame.new(0, 3, 0))
+				local human = character:FindFirstChildOfClass("Humanoid")
+				local told = false
+				local function tell()
+					if not told and player.Parent and player.Character == character then
+						told = true
+						gone()
+					end
+				end
+				human.Died:Once(tell)
+				character.AncestryChanged:Connect(function()
+					if not character:IsDescendantOf(workspace) then
+						tell()
+					end
+				end)
+			end)
+			if not ok and player.Parent then
+				warn("[Adapters] no character: " .. tostring(problem))
+				task.delay(2, gone)
+			end
+		end,
 		OnAdded = function(fn)
 			Players.PlayerAdded:Connect(function(player)
 				fn(player)
@@ -234,6 +260,7 @@ function Adapters.Roblox()
 		end,
 	}
 
+	adapters.Terrain = workspace.Terrain -- nil in tests: there is nothing to stand on, and nothing to wait for
 	adapters.Transport = makeTransport()
 	adapters.DataStore = makeDataStore(DataStoreService)
 

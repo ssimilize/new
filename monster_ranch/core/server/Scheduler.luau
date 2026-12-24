@@ -1,7 +1,7 @@
 --[[
 	Scheduler: timed callbacks driven by the kernel's clock.
 	In Roblox, Step() runs every Heartbeat. In tests, TestKernel advances a manual clock
-	and calls Step(), which makes every timer deterministic.
+	and calls Step(), which makes every timer deterministic. Meter (Traffic) hears how long each job took while it runs.
 ]]
 
 local Scheduler = {}
@@ -43,7 +43,12 @@ function Scheduler:Step()
 			table.remove(jobs, i)
 		elseif now >= job.due then
 			local dt = if job.interval then job.interval else 0
+			local meter = self.Meter
+			local began = if meter then meter:Now() else nil
 			local ok, err = xpcall(job.fn, debug.traceback, dt)
+			if began then
+				meter:Worked(job.name, meter:Now() - began)
+			end
 			if not ok then
 				warn(string.format("[Scheduler] %s failed: %s", job.name, tostring(err)))
 			end

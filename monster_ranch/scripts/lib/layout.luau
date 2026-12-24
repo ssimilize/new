@@ -31,11 +31,37 @@ Layout.BootServer = "boot/server"
 Layout.BootClient = "boot/client"
 Layout.BootFirst = "boot/first" -- ReplicatedFirst: what runs before anything else has arrived
 
--- The only geometry a server has: the client builds the world, a character still needs to stand on
--- something. Its top is at height 0.
+-- The only geometry the server of the old game has: the client builds the world, a character still needs to stand on
+-- something. Its top is at height 0. The open world has none: systems/land makes terrain when the server starts, and nobody
+-- arrives before it carries (core/server/Arrival).
 Layout.Ground = { Size = { 2048, 4, 2048 }, Position = { 0, -2, 0 } }
 
--- What the place itself is set to, as lists of { property, value }. The number of players (8) is set on the website.
+-- What is different in the places of the two games (content/Release.Set), as lists of { property, value }.
+Layout.Places = {
+	sky = {
+		Ground = true,
+		Workspace = { { "StreamingEnabled", false }, { "SignalBehavior", "Deferred" } },
+		Players = {},
+	},
+	wild = {
+		Ground = false,
+		Workspace = {
+			-- No script can set any of these, and there is one value for all devices: the engine itself sends a weak phone less
+			-- than TargetRadius when its memory is short. Measured with these: design/research/wild/10-openland-measured.md.
+			{ "StreamingEnabled", true },
+			{ "StreamingMinRadius", 64 },
+			{ "StreamingTargetRadius", 1024 },
+			{ "StreamOutBehavior", "Opportunistic" },
+			{ "StreamingIntegrityMode", "PauseOutsideLoadedArea" },
+			{ "ModelStreamingBehavior", "Improved" },
+			{ "SignalBehavior", "Deferred" },
+			{ "FallenPartsDestroyHeight", -2000 }, -- under the deepest crater
+		},
+		Players = { { "CharacterAutoLoads", false } },
+	},
+}
+
+-- What both places are set to, as lists of { property, value }. The number of players (8, the open world 20) is set on the website.
 Layout.Settings = {
 	StarterPlayer = {
 		{ "CharacterWalkSpeed", 22 },

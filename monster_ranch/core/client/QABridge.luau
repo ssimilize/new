@@ -17,8 +17,9 @@
 	  request    { action, payload? }          a Net request as this player, as the UI would send it
 	  costs      {}                            what every step job costs
 	  long       {}                            the long frames since the start, each with its dearest job (Steps:Long)
+	  bodies     {}                            how many pets stand in which body, and what these weigh (Critters.Stats)
 	  content    { path, value }               sets a content value on this client only
-	Every command but store, costs and long needs the Workspace attribute QA_MemoryProfiles (the server then
+	Every command but store, costs, long and bodies needs the Workspace attribute QA_MemoryProfiles (the server then
 	runs on in-memory stores, so nothing a check does reaches the real save).
 ]]
 
@@ -27,7 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local QABridge = {}
 
-local READS = { store = true, costs = true, long = true }
+local READS = { store = true, costs = true, long = true, bodies = true }
 
 local commands = {}
 
@@ -37,6 +38,10 @@ end
 
 function commands.costs(kernel)
 	return kernel.Steps:Costs()
+end
+
+function commands.bodies(kernel)
+	return kernel.Core.Critters.Stats()
 end
 
 function commands.long(kernel)

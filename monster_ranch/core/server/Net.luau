@@ -89,12 +89,17 @@ function Net:Invoke(player: any, action: any, payload: any)
 	if not self._limiter:Allow(player, action, def.rate) then
 		return { ok = false, err = "TooFast" }
 	end
+	local meter = kernel.Traffic
+	local began = meter:Now()
 	local ok, result = xpcall(handler, function(err)
 		if Failure.is(err) then
 			return err
 		end
 		return debug.traceback(tostring(err), 2)
 	end, player, payload)
+	if began then
+		meter:Worked(def.owner, meter:Now() - began)
+	end
 	if ok then
 		kernel.Traffic:Count("answer", action, result)
 		return respond(self, player, { ok = true, data = result })

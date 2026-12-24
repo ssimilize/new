@@ -53,6 +53,7 @@ function Kernel.new(options)
 	self.Scheduler = Scheduler.new(self.Clock)
 	self.Bus = Bus.new()
 	self.Traffic = Traffic.new(self.Clock)
+	self.Scheduler.Meter = self.Traffic
 	self.Data = Data.new(self, adapters.DataStore, adapters)
 	self.State = State.new(self, adapters.Transport)
 	self.Net = Net.new(self, adapters.Transport)

@@ -54,6 +54,12 @@ def free_gb():
     return memory()[0]
 
 
+def room():
+    """Both numbers in words: with the page file full nothing starts although RAM is free (24 Dec, the disk was 99 % full)."""
+    free, left = memory()
+    return f"{free:.1f} GB free, {left:.1f} left to hand out"
+
+
 def polite():
     """Two cores (0, a fast one, and 2) stay free for the desktop app; everything this process starts inherits that.
     Never lower the priority instead: Windows then throttles a program to 1 to 5 % of a core even while cores are idle (measured 23 Dec 2026)."""
@@ -198,7 +204,7 @@ def take(kind, say=True, needs=None):
             if time.time() - started >= 600 * told and say:  # at once, then every ten minutes
                 told += 1
                 why = f"for {needs or NEEDS[kind]:.1f} GB of memory, it is my turn" if mine else f"for {kind}, {before} before me"
-                print(f"slot: waiting {why} ({free_gb():.1f} GB free)", file=sys.stderr, flush=True)
+                print(f"slot: waiting {why} ({room()})", file=sys.stderr, flush=True)
             time.sleep(0.5 if before < KINDS[kind] else min(5, 0.5 * before))
     finally:
         if mine:
@@ -332,7 +338,7 @@ def show():
         waits = _before(os.path.join(line, "~")) if os.path.isdir(line) else 0
         print(f"{kind}: {busy} of {n} busy, {waits} waiting")
     notes = _notes("") if os.path.isdir(os.path.join(HOME, "use")) else []
-    print(f"{free_gb():.1f} GB free; programs that run have {sum(n[3] for n in notes):.1f} GB and will take {sum(max(0, n[1] - n[2]) for n in notes if not n[4]):.1f} more; "
+    print(f"{room()}; programs that run have {sum(n[3] for n in notes):.1f} GB and will take {sum(max(0, n[1] - n[2]) for n in notes if not n[4]):.1f} more; "
           f"{sum(1 for n in notes if n[4])} hold a slot and wait for memory")
 
 

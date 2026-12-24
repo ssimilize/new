@@ -8,6 +8,8 @@ local Cover = require(Core.Cover)
 local Contracts = require(ReplicatedStorage.Packages.Contracts)
 local Release = require(ReplicatedStorage.Content.Release)
 
+local SETTLES = 9 -- seconds: nobody looks at a cover for longer than that because a tree is late
+
 local kernel = ClientKernel.new({
 	contracts = Contracts.fromFolder(ReplicatedStorage.Systems, ReplicatedStorage.Content),
 })
@@ -31,12 +33,24 @@ end
 
 kernel:Start()
 
--- The opening takes the cover away (boot/first) when there is something to see. Without it nobody would.
-if not kernel:Get("Opening") then
-	game:GetService("ReplicatedFirst"):SetAttribute("Ready", "awake")
-end
-
 -- Studio only: the client QA bridge (PlayerScripts.QABridge), see core/client/QABridge.
 if game:GetService("RunService"):IsStudio() then
 	require(Core.QABridge).Attach(kernel)
+end
+
+-- The opening takes the cover away (boot/first) when there is something to see. Without it nobody would. In the open world that
+-- is when she has a body and the things around her stand; a system that shows something of its own first sets Ready itself.
+if not kernel:Get("Opening") then
+	local first = game:GetService("ReplicatedFirst")
+	local land = kernel:Get("Land")
+	local till = os.clock() + SETTLES
+	while land and land.Settled and os.clock() < till and not first:GetAttribute("Ready") do
+		if kernel.Player.Character and land:Settled() then
+			break
+		end
+		task.wait(0.1)
+	end
+	if not first:GetAttribute("Ready") then
+		first:SetAttribute("Ready", "awake")
+	end
 end

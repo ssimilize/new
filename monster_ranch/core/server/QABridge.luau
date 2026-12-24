@@ -12,6 +12,8 @@
 	  players                          { { userId, name, ready } }
 	  global  { system }               that system's global state table
 	  section { userId, system }       a player's save section (a copy)
+	  traffic { start = true }         measures from now on what leaves the server and how long systems work;
+	  traffic                          what it was since then (Traffic:Report)
 	Write commands (refused unless the session runs on QA_MemoryProfiles, see Adapters.luau, so
 	they can never change a real save):
 	  set     { userId, path, value }  profile field, path = { system, key, ... }; marks it dirty
@@ -61,6 +63,14 @@ end
 function commands.section(kernel, args)
 	local data = kernel.Data:Get(playerFor(kernel, args.userId))
 	return copy(data and data[args.system])
+end
+
+function commands.traffic(kernel, args)
+	if args.start then
+		kernel.Traffic:Start()
+		return true
+	end
+	return kernel.Traffic:Report()
 end
 
 function commands.set(kernel, args)
