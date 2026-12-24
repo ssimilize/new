@@ -100,15 +100,10 @@ function Opening.next(unix: number, count: number?): { { id: string, at: number 
 	local list, today = {}, Opening.day(unix)
 	for _, row in LIST do
 		if row.built and row.day > today and #list < (count or 1) then
-			table.insert(
-				list,
-				{
-					id = row.id,
-					at = if ZERO and not pretended
-						then ZERO + row.day * DAY
-						else unix + (row.day - today) * DAY,
-				}
-			)
+			table.insert(list, {
+				id = row.id,
+				at = if ZERO and not pretended then ZERO + row.day * DAY else unix + (row.day - today) * DAY,
+			})
 		end
 	end
 	return list

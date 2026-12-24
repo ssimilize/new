@@ -28,24 +28,20 @@ return function(s)
 			local all = Shape.new()
 			for j = 1, 3 do
 				local tall, lean = 26 + (j * k * 7) % 16, 5 + (j * 3 + k * 2) % 7
-				local b = Shape.tube(
-					{
-						{ 0, -1, 0 },
-						{ lean * 0.12, tall * 0.4, 0 },
-						{ lean * 0.5, tall * 0.8, 0 },
-						{ lean * 1.5, tall, 0 },
-					},
-					function(t)
-						return 1.5 * (1 - t) ^ 0.7 + 0.05
-					end,
-					{
-						sides = 6,
-						smooth = 4,
-						cap = "point",
-						flat = 0.32,
-						colour = ({ 0x57BE3C, 0x3FA341, 0x79D348, 0x2F8F45 })[(j + k) % 4 + 1],
-					}
-				)
+				local b = Shape.tube({
+					{ 0, -1, 0 },
+					{ lean * 0.12, tall * 0.4, 0 },
+					{ lean * 0.5, tall * 0.8, 0 },
+					{ lean * 1.5, tall, 0 },
+				}, function(t)
+					return 1.5 * (1 - t) ^ 0.7 + 0.05
+				end, {
+					sides = 6,
+					smooth = 4,
+					cap = "point",
+					flat = 0.32,
+					colour = ({ 0x57BE3C, 0x3FA341, 0x79D348, 0x2F8F45 })[(j + k) % 4 + 1],
+				})
 				all:Add(b:Turn(0, j * 125 + k * 40, 0), cos(j * 2.1) * 1.8, 0, sin(j * 2.1) * 1.8)
 			end
 			return make.Craft.toon(all, { unit = 16, line = 0.14, strokes = 0, shine = false })

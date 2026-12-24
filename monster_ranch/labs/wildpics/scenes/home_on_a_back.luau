@@ -145,7 +145,11 @@ return function(s)
 		)
 	end
 	for _, l in
-		{ on(8, 12).Position + V(0, 8, 1), on(-14, 11).Position + V(0, 8, 1), on(-4, 1).Position + V(0, 4, 4) }
+		{
+			on(8, 12).Position + V(0, 8, 1),
+			on(-14, 11).Position + V(0, 8, 1),
+			on(-4, 1).Position + V(0, 4, 4),
+		}
 	do
 		local p = W.part(
 			V(0.1, 0.1, 0.1),

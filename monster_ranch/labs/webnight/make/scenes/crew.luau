@@ -86,18 +86,15 @@ end
 
 local Hats = {}
 function Hats.thimble(Shape)
-	return Shape.lathe(
-		{
-			{ 0, 1.5 },
-			{ 0.5, 1.46 },
-			{ 0.72, 1.2 },
-			{ 0.9, 0.2 },
-			{ 1.08, 0.12 },
-			{ 1.08, -0.06 },
-			{ 0, -0.04 },
-		},
-		{ sides = 14, smooth = 1, colour = STEEL }
-	)
+	return Shape.lathe({
+		{ 0, 1.5 },
+		{ 0.5, 1.46 },
+		{ 0.72, 1.2 },
+		{ 0.9, 0.2 },
+		{ 1.08, 0.12 },
+		{ 1.08, -0.06 },
+		{ 0, -0.04 },
+	}, { sides = 14, smooth = 1, colour = STEEL })
 end
 function Hats.acorn(Shape)
 	local hat = Shape.lathe(
@@ -110,19 +107,16 @@ function Hats.acorn(Shape)
 	return hat
 end
 function Hats.bath(Shape) -- upside down, down to the eyes, four golden feet in the air
-	local hat = Shape.lathe(
-		{
-			{ 0, 1.35 },
-			{ 1.0, 1.25 },
-			{ 1.45, 0.7 },
-			{ 1.62, -0.2 },
-			{ 1.85, -0.32 },
-			{ 1.85, -0.52 },
-			{ 1.5, -0.5 },
-			{ 0, -0.3 },
-		},
-		{ sides = 18, smooth = 1, colour = 0xFFFFFF }
-	)
+	local hat = Shape.lathe({
+		{ 0, 1.35 },
+		{ 1.0, 1.25 },
+		{ 1.45, 0.7 },
+		{ 1.62, -0.2 },
+		{ 1.85, -0.32 },
+		{ 1.85, -0.52 },
+		{ 1.5, -0.5 },
+		{ 0, -0.3 },
+	}, { sides = 18, smooth = 1, colour = 0xFFFFFF })
 	for i = 0, 3 do
 		local a = pi / 4 + i * pi / 2
 		hat:Add(
@@ -208,18 +202,15 @@ function Hats.umbrella(Shape)
 	return hat
 end
 function Hats.bowler(Shape)
-	return Shape.lathe(
-		{
-			{ 0, 1.05 },
-			{ 0.6, 0.98 },
-			{ 0.92, 0.55 },
-			{ 0.92, 0.1 },
-			{ 1.4, 0.1 },
-			{ 1.42, -0.06 },
-			{ 0, -0.06 },
-		},
-		{ sides = 16, smooth = 1, colour = 0x4A3A6A }
-	)
+	return Shape.lathe({
+		{ 0, 1.05 },
+		{ 0.6, 0.98 },
+		{ 0.92, 0.55 },
+		{ 0.92, 0.1 },
+		{ 1.4, 0.1 },
+		{ 1.42, -0.06 },
+		{ 0, -0.06 },
+	}, { sides = 16, smooth = 1, colour = 0x4A3A6A })
 end
 
 local function kit(id, who)
@@ -229,18 +220,15 @@ local function kit(id, who)
 	local fat = who.slim or 1
 	add("", function(make)
 		local Shape = make.Shape
-		local body = Shape.lathe(
-			{
-				{ 0, 1.95 },
-				{ 0.55, 1.85 },
-				{ 0.95, 1.4 },
-				{ 1.36, 0.55 },
-				{ 1.4, -0.05 },
-				{ 1.05, -0.42 },
-				{ 0, -0.5 },
-			},
-			{ sides = 16, smooth = 1, colour = who.shirt }
-		)
+		local body = Shape.lathe({
+			{ 0, 1.95 },
+			{ 0.55, 1.85 },
+			{ 0.95, 1.4 },
+			{ 1.36, 0.55 },
+			{ 1.4, -0.05 },
+			{ 1.05, -0.42 },
+			{ 0, -0.5 },
+		}, { sides = 16, smooth = 1, colour = who.shirt })
 		if who.coat then -- down to the ground, buttons that do not match, and somebody looks out between them
 			body = Shape.lathe(
 				{ { 0, 1.95 }, { 0.6, 1.85 }, { 1.1, 1.2 }, { 1.45, 0.1 }, { 1.75, -0.75 }, { 0, -0.7 } },
@@ -274,7 +262,11 @@ local function kit(id, who)
 			for _, side in { -1, 1 } do
 				body:Add(
 					Shape.tube(
-						{ { side * 0.55, 1.42, 0.86 }, { side * 0.66, 1.86, 0.35 }, { side * 0.5, 1.5, -0.8 } },
+						{
+							{ side * 0.55, 1.42, 0.86 },
+							{ side * 0.66, 1.86, 0.35 },
+							{ side * 0.5, 1.5, -0.8 },
+						},
 						0.13,
 						{ sides = 5, smooth = 2, colour = who.cloth }
 					)
@@ -352,23 +344,20 @@ local function kit(id, who)
 		shape.Front = function(_, x, y)
 			return bare:Front(x, y)
 		end
-		make.Craft.Faces.put(
-			shape,
-			{
-				y = 1.12,
-				size = 0.78,
-				apart = 0.62,
-				sides = 10,
-				iris = who.iris,
-				angle = 0,
-				lid = 0.04,
-				brow = 8,
-				hair = who.hair,
-				thick = 0.16,
-				cheeks = 0xFF8F86,
-				skin = who.skin,
-			}
-		)
+		make.Craft.Faces.put(shape, {
+			y = 1.12,
+			size = 0.78,
+			apart = 0.62,
+			sides = 10,
+			iris = who.iris,
+			angle = 0,
+			lid = 0.04,
+			brow = 8,
+			hair = who.hair,
+			thick = 0.16,
+			cheeks = 0xFF8F86,
+			skin = who.skin,
+		})
 		shape.Front = nil
 		return pieces
 	end)
@@ -378,16 +367,13 @@ local function kit(id, who)
 			return 0.32 + share * 0.05
 		end, { sides = 8, smooth = 2, colour = if who.coat then who.cloth else who.shirt })
 		arm:Add(
-			Shape.puff(
-				{
-					{ 0, 0, 0, 0.36 },
-					{ 0.22, -0.2, 0.08, 0.18 },
-					{ 0, -0.3, 0.1, 0.19 },
-					{ -0.21, -0.2, 0.08, 0.18 },
-					{ 0.27, 0.08, 0.18, 0.15 },
-				},
-				{ detail = 1 }
-			):Paint(CREAM),
+			Shape.puff({
+				{ 0, 0, 0, 0.36 },
+				{ 0.22, -0.2, 0.08, 0.18 },
+				{ 0, -0.3, 0.1, 0.19 },
+				{ -0.21, -0.2, 0.08, 0.18 },
+				{ 0.27, 0.08, 0.18, 0.15 },
+			}, { detail = 1 }):Paint(CREAM),
 			0,
 			-1.32,
 			0.26
@@ -433,22 +419,18 @@ return function(s)
 		for _, part in { "", "_head", "_arm", "_foot", "_nozzle" } do
 			table.insert(W.names, "toon/wn_" .. id .. part)
 		end
-		local body = Body.new(
-			s.Core,
-			s.workspace,
-			{
-				recipe = "toon/wn_" .. id,
-				tall = 6.1,
-				hips = 0.95,
-				neck = 1.75,
-				eyes = 1.15,
-				arm = { 0.95 * (who.slim or 1), 1.45 },
-				reach = 1.3,
-				foot = { 0.55, 0.42 },
-				seed = 1,
-				holds = "toon/wn_" .. id .. "_nozzle",
-			}
-		)
+		local body = Body.new(s.Core, s.workspace, {
+			recipe = "toon/wn_" .. id,
+			tall = 6.1,
+			hips = 0.95,
+			neck = 1.75,
+			eyes = 1.15,
+			arm = { 0.95 * (who.slim or 1), 1.45 },
+			reach = 1.3,
+			foot = { 0.55, 0.42 },
+			seed = 1,
+			holds = "toon/wn_" .. id .. "_nozzle",
+		})
 		body:Place(CFrame.Angles(0, pi - rad(38), 0))
 		W.ready()
 		local function on(seconds)

@@ -12,15 +12,11 @@ local function face(Shape, body, into, y, apart, size, joy, iris)
 		local z = body:Front(x, y) or 0
 		if joy then
 			into:Add(
-				Shape.tube(
-					{
-						{ -size * 0.6, -size * 0.25, 0 },
-						{ 0, size * 0.5, 0.05 },
-						{ size * 0.6, -size * 0.25, 0 },
-					},
-					size * 0.15,
-					{ sides = 6, smooth = 3, colour = NIGHT }
-				),
+				Shape.tube({
+					{ -size * 0.6, -size * 0.25, 0 },
+					{ 0, size * 0.5, 0.05 },
+					{ size * 0.6, -size * 0.25, 0 },
+				}, size * 0.15, { sides = 6, smooth = 3, colour = NIGHT }),
 				x,
 				y,
 				z + 0.08
@@ -176,17 +172,11 @@ function Make.stork(make, joy) -- a sack on four thin legs
 	end, CREAM)
 	for i, at in { { -3, 1.6 }, { 3, 1.6 }, { -2.4, -2 }, { 2.4, -2 } } do
 		local kick = if joy and i % 2 == 0 then 1.8 else 0
-		body:Add(
-			Shape.tube(
-				{
-					{ at[1] * 0.7, 6, at[2] },
-					{ at[1] * 1.35, 3.4 + kick * 0.5, at[2] + 0.7 },
-					{ at[1] * 1.25, 0.4 + kick, at[2] },
-				},
-				0.42,
-				{ sides = 7, smooth = 2, colour = RED }
-			)
-		)
+		body:Add(Shape.tube({
+			{ at[1] * 0.7, 6, at[2] },
+			{ at[1] * 1.35, 3.4 + kick * 0.5, at[2] + 0.7 },
+			{ at[1] * 1.25, 0.4 + kick, at[2] },
+		}, 0.42, { sides = 7, smooth = 2, colour = RED }))
 		body:Add(Shape.ball(Vector3.new(1.9, 0.8, 2.6), 2):Paint(RED), at[1] * 1.25, 0.35 + kick, at[2] + 0.6)
 	end
 	for _, side in { -1, 1 } do
