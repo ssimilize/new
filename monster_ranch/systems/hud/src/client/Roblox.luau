@@ -2,7 +2,7 @@
 	Roblox: what Roblox itself lays over our glass. Its list of players would lie on the map and on the way past the film: it is away for
 	good (friends are found by who they are and what they ride). The chat stays, closed until somebody opens it; at a keyboard its
 	window is in the lower left, where nothing of ours stands. While a film runs there is none.
-		Roblox.start()      Roblox.film(on)
+		Roblox.start()      Roblox.film(on)      Roblox.blocks(fn(ids)): whom I have blocked, now and whenever it changes
 ]]
 
 local StarterGui = game:GetService("StarterGui")
@@ -30,6 +30,23 @@ function Roblox.film(on: boolean)
 			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, not Roblox.Filming)
 		end)
 	end
+end
+
+function Roblox.blocks(tell: ({ number }) -> ())
+	local function again()
+		local ok, ids = pcall(function()
+			return StarterGui:GetCore("GetBlockedUserIds")
+		end)
+		if ok and type(ids) == "table" then
+			tell(ids)
+		end
+	end
+	surely(function()
+		for _, name in { "PlayerBlockedEvent", "PlayerUnblockedEvent" } do
+			StarterGui:GetCore(name).Event:Connect(again)
+		end
+		again()
+	end)
 end
 
 function Roblox.start()

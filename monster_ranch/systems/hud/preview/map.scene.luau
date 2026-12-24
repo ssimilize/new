@@ -50,6 +50,16 @@ return function(s)
 			local Opening = s.Content.Opening
 			Opening.pretend(18)
 			Opening.ById.painted.built, Opening.ById.fluff.built = true, true
+			local sites = {} -- the ranches of the others
+			for n, id in { "s3", "s4", "s9", "s15", "s16", "s22", "jelly1" } do
+				if days > 0 or n < 3 then
+					sites[id] = { user = 70 + n, name = "N", step = 1, rev = 1 }
+				end
+			end
+			c.kernel.Store:ApplyPatches({
+				{ "global.Home", { sites = sites } },
+				{ "session.Home", { friends = { u74 = true, u71 = true } } },
+			})
 			c.kernel.Router:Open("Hud.Map")
 			s:Step(2.5)
 			s:Shot(if days == 0 then "first evening" else "some days later")

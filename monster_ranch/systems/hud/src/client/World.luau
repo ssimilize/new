@@ -109,7 +109,7 @@ return function(ctx: any, Kit: any, tools: any): any
 		made.destroy = Make.mount(tools.layer(), function()
 			made.button = Kit.Button({
 				Name = "Offer",
-				Icon = one.icon,
+				Icon = if one.art then nil else one.icon,
 				Tone = "main",
 				Size = 54,
 				Wants = true,
@@ -140,6 +140,16 @@ return function(ctx: any, Kit: any, tools: any): any
 						ZIndex = 1,
 					}),
 					made.button,
+					one.art and Make("Frame", { -- lies on the button and lets the finger through
+						Name = "Face",
+						BackgroundTransparency = 1,
+						Active = false,
+						AnchorPoint = V2(0.5, 0.5),
+						Position = UDim2.fromOffset(30, 27),
+						Size = UDim2.fromOffset(40, 40),
+						ZIndex = 3,
+						Children = { one.art(40) },
+					}) or nil,
 					function()
 						if not tools.keys() then
 							return nil

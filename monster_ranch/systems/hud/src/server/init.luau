@@ -1,0 +1,111 @@
+--[[
+	Hud, server: who does not want to see whom (design/wild/NUMBERS.md 21.18). It works in both directions at once and nobody is told who
+	began: no signs, asks, joining, boarding, gate. Whoever is blocked in Roblox counts as hidden; only her own client knows that list.
+	Every system that shows, asks or lets somebody in asks here: OptionalDependencies = { "Hud" }.
+
+	API       Hud:Hidden(player, other) -> boolean
+	Save      hides = { [u<id>] = when }                      Session   hidden = { [u<id>] = true }: everybody here with whom it is so,
+	                                                          whichever of the two wanted it
+	Actions   Hide { user }    Show {}: everybody again, but not those blocked in Roblox    Blocked { users }: of those who are here
+]]
+
+local Hud = {
+	Name = "Hud",
+	Profile = {
+		Version = 1,
+		Default = function()
+			return { hides = {} }
+		end,
+	},
+}
+
+local MOST = 100 -- the oldest one goes
+
+local ctx: any
+local blocked: { [any]: { [string]: boolean } } = {} -- [player] = whom she has blocked in Roblox
+
+local function uidOf(player: any): string
+	return "u" .. player.UserId
+end
+
+local function wants(player: any, other: any): boolean
+	local save, uid = ctx:Section(player), uidOf(other)
+	return save ~= nil and save.hides[uid] ~= nil or blocked[player] ~= nil and blocked[player][uid] == true
+end
+
+function Hud:Hidden(player: any, other: any): boolean
+	return player ~= other and (wants(player, other) or wants(other, player))
+end
+
+local function tell()
+	local all = ctx:Players()
+	for _, player in all do
+		local now, session = {}, ctx:Session(player)
+		local same = true
+		for _, other in all do
+			if Hud:Hidden(player, other) then
+				now[uidOf(other)] = true
+				same = same and session.hidden ~= nil and session.hidden[uidOf(other)] == true
+			end
+		end
+		for uid in session.hidden or {} do
+			same = same and now[uid] == true
+		end
+		if not same or not session.hidden then
+			session.hidden = now
+			ctx:DirtySession(player, "hidden")
+		end
+	end
+end
+
+local function hide(player: any, args: any)
+	local other = ctx:PlayerByUserId(args.user)
+	if not other or other == player then
+		ctx:Fail("Nobody is there.")
+	end
+	local hides = ctx:Section(player).hides
+	local count, oldest, when = 0, nil, math.huge
+	for uid, at in hides do
+		count += 1
+		if at < when then
+			oldest, when = uid, at
+		end
+	end
+	if count >= MOST and oldest then
+		hides[oldest] = nil
+	end
+	hides[uidOf(other)] = ctx:Now()
+	ctx:Dirty(player, "hides")
+	tell()
+	return {}
+end
+
+function Hud.Init(context)
+	ctx = context
+	ctx.Net:Handle("Hide", hide)
+	ctx.Net:Handle("Show", function(player)
+		ctx:Section(player).hides = {}
+		ctx:Dirty(player, "hides")
+		tell()
+		return {}
+	end)
+	ctx.Net:Handle("Blocked", function(player, args)
+		local set = {}
+		for _, user in args.users do
+			set["u" .. user] = true
+		end
+		blocked[player] = set
+		tell()
+		return {}
+	end)
+end
+
+function Hud.PlayerAdded()
+	tell()
+end
+
+function Hud.PlayerRemoving(player)
+	blocked[player] = nil
+end
+
+return Hud

@@ -1,9 +1,9 @@
 --[[
 	Team: the three who are with you, as pennants on a thread across the upper left corner. The first is the one you ride.
 	Under each hang the lights it has in it now, so one sees where they went. A pin in it: this one stands
-	somewhere by itself (away). A tap sets it down or fetches it.
+	somewhere by itself (away). A tap sets it down or fetches it. Letter(n): the key that does the same for the n-th, shown on it.
 
-		Kit.Team{ Rows = fn -> { { id, line, size, away } } (Live), Do = fn(id), Hold = fn(id) } -> gui
+		Kit.Team{ Rows = fn -> { { id, line, size, away } } (Live), Do = fn(id), Hold = fn(id), Letter = fn(n) -> string? (Live) } -> gui
 ]]
 
 local Team = {}
@@ -99,6 +99,20 @@ function Team.build(Kit: any, tools: any, props: any): any
 						ZIndex = 3,
 						Children = {
 							art,
+							function()
+								local letter = props.Letter and props.Letter(index)
+								return letter
+										and Kit.Label({
+											Name = "Key",
+											Text = letter,
+											Raw = true,
+											Tall = 8,
+											AnchorPoint = Vector2.new(0.5, 0.5),
+											Position = UDim2.new(0, 6, 1, -8),
+											ZIndex = 6,
+										})
+									or nil
+							end,
 							function() -- its lights
 								local one = row()
 								local lights = one and Big.cost(one.size) or 0

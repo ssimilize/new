@@ -6,7 +6,6 @@ return function(t)
 
 	-- These still have to say their subject; whoever does takes his line out. New ones may not come.
 	local WAITS: { [string]: number } = {
-		["hud/src/client/Screens/Photo.luau"] = 1,
 		["tasks/src/client/Kinds/Bridge.luau"] = 1,
 		["tasks/src/client/Kinds/Cork.luau"] = 1,
 		["tasks/src/client/Kinds/LookOut.luau"] = 1,

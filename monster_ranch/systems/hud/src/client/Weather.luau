@@ -1,6 +1,6 @@
 --[[
 	Weather: the last page of the book (design/wild/CLOUDS.md). Ten white clouds; what one has made once is in it for good, from the bottom
-	to the top as in the sky. A tap says how it was done, never how the others are. Below, the hearts of those who said thank you.
+	to the top as in the sky. A tap says how it was done and what is different while it lasts, never how the others are. Below, the hearts of those who said thank you.
 
 		Weather(Kit, Make, Live, { Made = fn() -> { [coat] = count }, Thanks = fn() -> number }) -> Frame, 510 by 194 points
 	From other systems: Hud:Weather({ Made, Thanks }).
@@ -85,9 +85,31 @@ return function(Kit: any, Make: any, Live: any, props: any): any
 				end,
 				Style = "small",
 				Align = "left",
-				Position = UDim2.fromOffset(6, 2 * HIGH + 14),
+				Position = UDim2.fromOffset(6, 2 * HIGH + 8),
 				Size = UDim2.fromOffset(410, 24),
 			}),
+			function() -- its law, on a star of its own
+				local sky = now()
+				if not (sky and sky.law) then
+					return nil
+				end
+				return {
+					Kit.Icon("star", {
+						Name = "Star",
+						Size = 20,
+						On = "page",
+						Position = UDim2.fromOffset(6, 2 * HIGH + 35),
+					}),
+					Kit.Text({
+						Name = "Law",
+						Text = sky.law,
+						Style = "small",
+						Align = "left",
+						Position = UDim2.fromOffset(32, 2 * HIGH + 33),
+						Size = UDim2.fromOffset(384, 24),
+					}),
+				}
+			end,
 			Kit.Icon("heart", {
 				Name = "Thanks",
 				Size = 28,

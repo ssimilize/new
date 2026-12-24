@@ -108,7 +108,15 @@ return {
 			end
 			local camera = ctx.Stage
 				and ctx.Stage.Camera
-				and ctx.Stage.Camera:Take({ name = "Photo", priority = 12, blend = 0.6, step = film })
+				and ctx.Stage.Camera:Take({
+					name = "Photo",
+					priority = 12,
+					blend = 0.6,
+					step = film,
+					subject = function(): (Vector3, number)
+						return focus, tall
+					end,
+				})
 			if Mount and Mount.Take then
 				Mount:Take(WHY)
 			end

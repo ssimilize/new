@@ -57,6 +57,115 @@ return function(t)
 		end)
 	end)
 
+	describe("Friends of mine and of others", function()
+		it("sets the second and the third down with F2, F3, LB and RB, but not in a fight", function()
+			local c, Hud = boot(nil, false)
+			local placed = {}
+			local lines = { a = "cometkit", b = "bubblin", d = "dawnling" }
+			c.kernel._systems.Friends = {
+				state = "ready",
+				module = {
+					Name = "Friends",
+					Team = function()
+						return { "a", "b", "d" }
+					end,
+					Get = function(_, id)
+						return { id = id, line = lines[id] }
+					end,
+					Place = function(_, id)
+						table.insert(placed, id)
+						return true
+					end,
+					IsOut = function()
+						return false
+					end,
+				},
+			}
+			c:Advance(1)
+			expect(find(find(find(Hud:Find("team"), "Friend2"), "Key"), "Letters").Text).toBe("F2")
+			for _, key in { "F2", "F3" } do
+				c:Press(key)
+				c:Advance(0.2)
+			end
+			Hud:Quiet("fight", true)
+			c:Press("F2")
+			Hud:Quiet("fight", false)
+			c:UseGamepad(true)
+			c:Advance(1)
+			expect(find(find(find(Hud:Find("team"), "Friend3"), "Key"), "Letters").Text).toBe("RB")
+			c:Press("ButtonR1")
+			c:Press("ButtonL1")
+			c:Advance(0.2)
+			expect(placed).toEqual({ "b", "d", "d", "b" })
+			c.kernel._systems.Friends = nil
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("shows the ranches of the others on the map, friends first, and a tap visits", function()
+			local c, Hud = boot(t.Roblox.Vector2.new(568, 320), true)
+			local sent = {}
+			local old = c.kernel.Net.Request
+			c.kernel.Net.Request = function(self, name, args)
+				if name == "Home.Visit" then
+					table.insert(sent, args.site)
+					return false, "The gate is shut just now."
+				end
+				return old(self, name, args)
+			end
+			local sites = {}
+			for n = 1, 7 do
+				sites["s" .. n] = { user = 70 + n, name = "N", step = 1, rev = 1 }
+			end
+			c.kernel.Store:ApplyPatches({
+				{ "global.Home", { sites = sites } },
+				{ "session.Home", { friends = { u75 = true } } },
+				{ "session.Hud", { hidden = { u71 = true } } },
+			})
+			c.kernel.Router:Open("Hud.Map")
+			c:Advance(1)
+			local map = find(c.playerGui.Screens, "Map")
+			expect(find(map, "Ranch_s1")).toBe(nil) -- hidden
+			local first, second = find(map, "Ranch_s5"), find(map, "Ranch_s2")
+			expect(first.AbsolutePosition.Y < second.AbsolutePosition.Y).toBe(true)
+			expect(first.AbsolutePosition.X >= 0 and first.AbsoluteSize.X >= 44).toBe(true)
+			c:Click(first)
+			c:Advance(1)
+			expect(sent).toEqual({ "s5" })
+			expect(find(find(layerOf(c), "Toast"), "Letters").Text).toBe("The gate is shut just now.")
+			expect(c:Problems()).toEqual({})
+			local _ = Hud
+		end)
+	end)
+
+	describe("Who may ask", function()
+		it("is a switch of the settings, and whoever is hidden can be shown again", function()
+			local c = boot(t.Roblox.Vector2.new(568, 320), true)
+			local sent = {}
+			local old = c.kernel.Net.Request
+			c.kernel.Net.Request = function(self, name, args)
+				if name == "Folk.Asks" or name == "Hud.Show" then
+					table.insert(sent, name .. (args.who or ""))
+					return true
+				end
+				return old(self, name, args)
+			end
+			c.kernel.Store:ApplyPatches({
+				{ "profile.Folk", { asks = "friends" } },
+				{ "profile.Hud", { hides = { u7 = 1 } } },
+			})
+			c.kernel.Router:Open("Hud.Settings")
+			c:Advance(1)
+			local page = c.playerGui.Screens
+			c:Click(find(find(page, "Asks"), "Pick_none"))
+			c:Advance(0.3)
+			c:Click(find(page, "ShowAll"))
+			c:Advance(0.5)
+			expect(sent).toEqual({ "Folk.Asksnone", "Hud.Show" })
+			expect(find(page, "ShowAll")).toBe(nil)
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+
 	describe("What one has learned and won", function()
 		it("tells every one of the nine habits, and thinks it over a head", function()
 			local c, Hud = boot(t.Roblox.Vector2.new(568, 320), true)

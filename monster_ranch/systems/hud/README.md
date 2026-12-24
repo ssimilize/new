@@ -137,3 +137,12 @@ The way out of a fight hangs upper LEFT: at 568x320 it lay over the power button
 - `Hud:Trick{ Stuff, Line, Mine?, Over }` returns `away`: the habit of a stuff as two to four figures, a thought over its head for 2 s, then small beside it (NUMBERS.md 20.9). `Hud:TrickCard{ Stuff, Known, Line?, Mine? }` is the same as a card of 162 by 58 for the page of nine. The strips stand in `client/Trick.luau`.
 - `Hud:Gift{ Art = fn(side), Text, Do, Key? }`: something she can put on, with its picture and one button. One after the other, and only when nothing else has the screen; one that a fight interrupts comes again.
 - The map has a house where `Home:Where()` says; a tap asks `Home:Go()`. A folded land with a date says how many mornings are left (`content/Opening`).
+
+## Three marks, one question, and who is hidden
+
+- `Hud:Mark(id, { ..., when = "now" | "today" | "week" })`: one of each kind at most, never a fourth. Without `when` it is "now" (`wonder`, `dusk` are today, `wish` is this week).
+- Prompt and marks hang below what stands on the upper edge (flags, house, map), and a mark goes beside the prompt. Nobody has to do anything for it. `Hud:Offer{ art = fn(side) -> gui }`: a face on the button instead of the icon.
+- `Hud:Hidden(player, other)`: on the client (one of the two is me) and on the server (`OptionalDependencies = { "Hud" }`). Everybody who shows, asks or lets somebody in asks it. `Hud:Hide(user)` hides; the settings show everybody again. Whom Roblox blocks counts too.
+- Who may ask me: the last row of the settings; systems/folk keeps it and asks one question at a time.
+- F2 and F3, LB and RB: set the second and the third friend down, or whistle them back. On the map every ranch of somebody else has a face: a tap visits.
+- `Kit.Ladder{ Dizzy = fn() -> false | 1..0 }`: a size she only holds a moment longer.

@@ -6,8 +6,10 @@
 	  the size she has   in full colour, a loop of gold thread around it
 	  a size she can     in colour                 one she grew, but lights are missing     grey
 	  one she never was  chalk
+	  one she only holds for a moment longer (Dizzy): a ring of small lights around it runs out, at the end it sways
 
 		Kit.Ladder{ Line, Size = 0 to 3, Cap = 0 to 3, Free = lights, Loans = lights, Tap = fn(size), Centre?, Mirror?,
+		            Dizzy? = fn() -> false | 1..0,
 		            State? = fn(size) -> "now" | "can" | "no" | "chalk" | nil }      a fight has its own rules; nil: as above
 	By itself: a tap on a grey one makes it shiver and shows the lights that are missing as dark holes. When lights come and a
 	size is within reach, they run up the thread and it flares; when they go, it ducks. Kit.Lit(size): the great moment of a
@@ -354,6 +356,59 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 					return root, art
 				end)
 			)
+		end
+		-- the body she holds only a moment longer
+		if props.Dizzy then
+			local COUNT = 12
+			local left = Live.Map(function()
+				local share = props.Dizzy()
+				return if share then math.clamp(math.ceil(share * COUNT), 1, COUNT) else 0
+			end)
+			table.insert(children, function()
+				if left() == 0 then
+					return nil
+				end
+				return Live.Untrack(function()
+					local size = now()
+					local at = spot(TURN[size + 1], OUTER)
+					local radius = math.max(44, SIZES[size + 1]) / 2 + 4
+					local beads = {}
+					for n = 1, COUNT do
+						local a = -math.pi / 2 - (n - 1) / COUNT * math.pi * 2
+						beads[n] = Kit.Bead({
+							Name = "Left" .. n,
+							Size = 5, -- no lights one could use: much smaller than those
+							Free = true,
+							AnchorPoint = CENTRE,
+							Position = UDim2.fromOffset(
+								radius + math.cos(a) * radius,
+								radius + math.sin(a) * radius
+							),
+							Hollow = function()
+								return n > left()
+							end,
+						})
+					end
+					local ring = Make("Frame", {
+						Name = "Dizzy",
+						BackgroundTransparency = 1,
+						AnchorPoint = CENTRE,
+						Position = UDim2.fromOffset(at.X, at.Y),
+						Size = UDim2.fromOffset(radius * 2, radius * 2),
+						ZIndex = 6,
+						Children = beads,
+					})
+					if not Env.calm() then
+						local time = 0
+						Motion.run(function(dt)
+							time += dt
+							ring.Rotation = if Env.peek(left) <= 3 then math.sin(time * 11) * 9 else 0
+							return ring.Parent ~= nil or time < 0.2
+						end)
+					end
+					return ring
+				end)
+			end)
 		end
 		-- the light behind the one that glows
 		table.insert(children, function()

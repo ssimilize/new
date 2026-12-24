@@ -27,6 +27,9 @@
 				"Bodies": {
 					"$path": "systems/bodies/src/shared"
 				},
+				"Caps": {
+					"$path": "systems/caps/src/shared"
+				},
 				"Chain": {
 					"$path": "systems/chain/src/shared"
 				},
@@ -101,6 +104,9 @@
 				},
 				"Made": {
 					"$path": "systems/made/src/shared"
+				},
+				"MadeMore": {
+					"$path": "systems/made_more/src/shared"
 				},
 				"Milestones": {
 					"$path": "systems/milestones/src/shared"
@@ -278,6 +284,9 @@
 				"Bodies": {
 					"$path": "systems/bodies/src/server"
 				},
+				"Caps": {
+					"$path": "systems/caps/src/server"
+				},
 				"Chain": {
 					"$path": "systems/chain/src/server"
 				},
@@ -319,6 +328,9 @@
 				},
 				"Home": {
 					"$path": "systems/home/src/server"
+				},
+				"Hud": {
+					"$path": "systems/hud/src/server"
 				},
 				"Jelly": {
 					"$path": "systems/jelly/src/server"
@@ -406,6 +418,9 @@
 					},
 					"Big": {
 						"$path": "systems/big/src/client"
+					},
+					"Caps": {
+						"$path": "systems/caps/src/client"
 					},
 					"Chain": {
 						"$path": "systems/chain/src/client"

@@ -2,6 +2,8 @@
 	Map: the quilt itself. Nine lands, each a patch of its own stuff. What you have found is on it in felt, what you have not
 	is chalk; a land that is not open yet lies folded under wool, a needle in it; where you stand your monster stands. At most three pins. A tap on a land says its name; there is no list.
 	A folded land that has its day says how many mornings are left (content/Opening). The little house is home: a tap goes there.
+	Every other ranch has the face of its owner, small on the quilt and large beside it on the left, where a tap visits: ranches lie closer
+	together than thumbs. Friends of Roblox first, in a loop of gold; the hidden ones not at all.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +15,13 @@ local OVER = 5 -- so far one patch lies over the next
 local SIDE = 1300
 local Env = require(game:GetService("Players").LocalPlayer.PlayerScripts:WaitForChild("Core").UI.Env) :: any
 local CENTRE = Vector2.new(0.5, 0.5)
+
+local PLACES: { [string]: any } = {} -- where a ranch can lie
+for _, list in { Lands.SITES, Lands.BEDS } do
+	for _, row in list do
+		PLACES[row.id] = row
+	end
+end
 
 return {
 	Build = function(ctx)
@@ -165,6 +174,96 @@ return {
 			end)
 		end
 
+		-- Where to, close the map, and say why not.
+		local function go(how: () -> (boolean, any))
+			ctx.Router:Close()
+			task.spawn(function()
+				local ok, why = how()
+				if not ok and type(why) == "string" and why ~= "TooFast" then
+					Hud:Toast({ Text = why, Icon = "home" })
+				end
+			end)
+		end
+
+		local GOLD = Color3.fromRGB(255, 200, 60)
+
+		-- The ranches of the others, friends first.
+		local function ranches(): { any }
+			local list = {}
+			local friends = ctx.Store:Get("session.Home.friends") or {}
+			local hidden = ctx.Store:Get("session.Hud.hidden") or {}
+			for id, row in ctx.Store:Get("global.Home.sites") or {} do
+				local place = PLACES[id]
+				if row and place and row.user ~= ctx.Player.UserId and not hidden["u" .. row.user] then
+					table.insert(
+						list,
+						{ id = id, at = place, user = row.user, friend = friends["u" .. row.user] == true }
+					)
+				end
+			end
+			table.sort(list, function(a, b)
+				if a.friend ~= b.friend then
+					return a.friend
+				end
+				return a.user < b.user
+			end)
+			local function face(kind: string, one: any, side: number, more: any): any
+				local props = {
+					Image = "rbxthumb://type=AvatarHeadShot&id=" .. one.user .. "&w=100&h=100",
+					BackgroundColor3 = Color3.fromRGB(255, 244, 224),
+					AnchorPoint = CENTRE,
+					Size = UDim2.fromOffset(side, side),
+					Children = {
+						UI.Make("UICorner", { CornerRadius = UDim.new(0.5, 0) }),
+						UI.Make("UIStroke", {
+							Thickness = if side < 30 then 1.5 else 3,
+							Color = if one.friend then GOLD else Color3.fromRGB(58, 36, 60),
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						}),
+					},
+				}
+				for key, value in more do
+					props[key] = value
+				end
+				return UI.Make(kind, props)
+			end
+			-- one column, two when there are many and there is room
+			local down = math.max(1, (high + 24) // 50)
+			local most = down * (if Kit.Screen.X - wide > 260 then 2 else 1)
+			local out = {}
+			for index = 1, math.min(most, #list) do
+				local one = list[index]
+				local column, line = (index - 1) // down, (index - 1) % down
+				local lines = math.min(down, #list - column * down)
+				table.insert(
+					out,
+					face("ImageLabel", one, 17, {
+						Name = "Lives_" .. one.id,
+						Position = spot(one.at.x, one.at.z),
+						ZIndex = if one.friend then 7 else 6,
+					})
+				)
+				table.insert(
+					out,
+					face("ImageButton", one, 44, {
+						Name = "Ranch_" .. one.id,
+						AutoButtonColor = false,
+						Position = UDim2.new(0, -40 - column * 52, 0.5, (line - (lines - 1) / 2) * 50),
+						ZIndex = 9,
+						SelectionImageObject = Env.ClothRing,
+						On = {
+							Activated = function()
+								go(function()
+									return Env.kernel.Net:Request("Home.Visit", { site = one.id })
+								end)
+							end,
+						},
+					})
+				)
+			end
+			return out
+		end
+
 		local function home(): any
 			local Home = ctx:Get("Home")
 			local at = Home and Home.Where and Home:Where()
@@ -183,12 +282,8 @@ return {
 				Position = spot(at.X, at.Z) + UDim2.fromOffset(if near then 36 else 0, 0),
 				ZIndex = 9,
 				Do = function()
-					ctx.Router:Close()
-					task.spawn(function()
-						local ok, why = Home:Go()
-						if not ok and type(why) == "string" and why ~= "TooFast" then
-							Hud:Toast({ Text = why, Icon = "home" })
-						end
+					go(function()
+						return Home:Go()
 					end)
 				end,
 			})
@@ -212,6 +307,9 @@ return {
 						ZIndex = 7,
 					})
 				)
+			end
+			for _, face in ranches() do
+				table.insert(children, face)
 			end
 			table.insert(children, home())
 			local lead = Hud:Lead()

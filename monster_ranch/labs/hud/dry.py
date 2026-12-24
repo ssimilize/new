@@ -43,7 +43,7 @@ try:
     lune = str(Path.home() / ".rokit/bin/lune.exe")
     out = Path(o.out).resolve() if o.out else ROOT / "build/shots" / f"dry_{o.scene}_{o.size}"
     if o.test:
-        code = subprocess.run([lune, "run", "scripts/test", "--", "hud", "--jobs", "1", "--limit", "100"], cwd=work / "game").returncode
+        code = subprocess.run([lune, "run", "scripts/test", "--", "hud", "--jobs", "1", "--limit", "300"], cwd=work / "game").returncode
         print(f"{time.time() - began:.0f} s")
         sys.exit(code)
     width, height = o.size.split("x")

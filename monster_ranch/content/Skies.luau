@@ -81,7 +81,7 @@ local List: { Sky } = {
 		coat = "thunder",
 		how = "hit",
 		dye = { rgb(0x3E3A78), rgb(0x5B55A6), rgb(0x8A7BE8) },
-		says = "One white cloud batted into another",
+		says = "Bump two white clouds",
 		law = "Every trick is one size larger",
 	},
 	{
@@ -89,14 +89,14 @@ local List: { Sky } = {
 		how = "taps",
 		hours = { { 20, 24 }, { 0, 5 } },
 		dye = { rgb(0xFFB347), rgb(0x3D5BFF), rgb(0x2636B0) },
-		says = "Kept in the air at night, three taps",
+		says = "Tap it up 3 times at night",
 		law = "The sky lends everybody two lights",
 	},
 	{
 		coat = "prism",
 		how = "mix",
 		dye = { rgb(0xC49BFF), rgb(0x9FF5FF), rgb(0xFFF3A8) },
-		says = "Two weathers batted into each other",
+		says = "Bump two weathers together",
 	},
 }
 

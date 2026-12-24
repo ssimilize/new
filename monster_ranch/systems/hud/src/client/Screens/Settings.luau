@@ -1,10 +1,12 @@
 --[[
-	Settings: seven things on one page. Everything happens in the frame of the touch: the music gets louder under the finger,
+	Settings: eight things on one page. Everything happens in the frame of the touch: the music gets louder under the finger,
 	the ladder changes sides behind the page. Prefs are Live; systems/settings keeps them in the save.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Live = require(ReplicatedStorage.Packages.Live)
+
+local Env = require(game:GetService("Players").LocalPlayer.PlayerScripts:WaitForChild("Core").UI.Env) :: any
 
 local ROW = 47
 local LEAVE = 0.3
@@ -51,6 +53,60 @@ return {
 			return nil
 		end
 
+		-- Who may ask me for a swap or a play fight (systems/folk keeps it), and those I have hidden: a touch shows them again.
+		local asks = Live.Value("all")
+		local hides = Live.Value(0)
+
+		local function who(): any
+			if not ctx.Store:Get("profile.Folk") then
+				return nil
+			end
+			asks(ctx.Store:Get("profile.Folk.asks") or "all")
+			local count = 0
+			for _ in ctx.Store:Get("profile.Hud.hides") or {} do
+				count += 1
+			end
+			hides(count)
+			return {
+				word("friends", "Who may ask", 0, 4, 108),
+				function()
+					local some = hides() > 0
+					return {
+						Kit.Pick({
+							Name = "Asks",
+							Value = asks,
+							Changed = function(new: string)
+								task.spawn(function()
+									Env.kernel.Net:Request("Folk.Asks", { who = new })
+								end)
+							end,
+							Width = if some then 304 else 350,
+							Position = UDim2.fromOffset(150, ROW * 4),
+							Rows = {
+								{ id = "all", text = "Everybody" },
+								{ id = "friends", text = "Friends" },
+								{ id = "none", text = "Nobody" },
+							},
+						}),
+						some and Kit.Button({
+							Name = "ShowAll",
+							Icon = "mute",
+							Size = 44,
+							Do = function()
+								hides(0)
+								task.spawn(function()
+									Env.kernel.Net:Request("Hud.Show", {})
+								end)
+								ctx:Get("Hud"):Toast({ Text = "Nobody is hidden", Icon = "friends" })
+							end,
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Position = UDim2.fromOffset(480, ROW * 4 + 22),
+						}) or nil,
+					}
+				end,
+			}
+		end
+
 		local function page(): any
 			return Kit.Page({
 				Title = "Settings",
@@ -95,26 +151,18 @@ return {
 					}),
 					-- No "left hand" here: Roblox's stick and jump button cannot change sides, so the sizes would lie under the
 					-- steering thumb. The hud still knows how (Prefs.LeftHanded), for the day they can.
-					word("rocket", "Wild camera", 0, 2, 126),
+					word("rocket", "Wild camera", 252, 1, 130), -- shakes, swings and fast flights
 					Kit.Switch({
 						Name = "Motion",
 						Value = Prefs.Motion,
-						Position = UDim2.fromOffset(168, ROW * 2),
+						Position = UDim2.fromOffset(428, ROW),
 					}),
-					Kit.Text({
-						Text = "Shakes, swings and fast flights",
-						Style = "small",
-						Align = "left",
-						AnchorPoint = CENTRE,
-						Position = UDim2.fromOffset(256, ROW * 2 + 22),
-						Size = UDim2.fromOffset(240, 40),
-					}),
-					word("rainbow", "Picture", 0, 3, 100),
+					word("rainbow", "Picture", 0, 2, 100),
 					Kit.Pick({
 						Name = "Picture",
 						Value = picture,
 						Width = 350,
-						Position = UDim2.fromOffset(150, ROW * 3),
+						Position = UDim2.fromOffset(150, ROW * 2),
 						Rows = {
 							{ id = "0", text = "Auto" },
 							{ id = "1", text = "Fast" },
@@ -122,18 +170,19 @@ return {
 							{ id = "3", text = "Best" },
 						},
 					}),
-					word("flag", "Language", 0, 4, 100),
+					word("flag", "Language", 0, 3, 100),
 					Kit.Pick({
 						Name = "Language",
 						Value = Prefs.Language,
 						Width = 350,
-						Position = UDim2.fromOffset(150, ROW * 4),
+						Position = UDim2.fromOffset(150, ROW * 3),
 						Rows = {
 							{ id = "en", text = "English", raw = true },
 							{ id = "es", text = "Español", raw = true },
 							{ id = "pt", text = "Português", raw = true },
 						},
 					}),
+					who(),
 				},
 			})
 		end

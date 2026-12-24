@@ -12,7 +12,8 @@
 	  Hud:Door(leave) -> () -> ()
 	      the way out of something that holds her: the ribbon in the upper right. For activities it is there by itself
 	  Hud:Offer(id, offer) -> () -> ()
-	      { icon, x, z, y?, at = fn() -> Vector3?, up?, reach?, order?, fn, new? }: one prompt is shown, highest order, then nearest
+	      { icon, art?, x, z, y?, at = fn() -> Vector3?, up?, reach?, order?, fn, new? }: art = fn(side) -> gui, on the button
+	      instead of the icon (somebody's face); one prompt is shown, highest order, then nearest
 	  Hud:Mark(id, mark) -> () -> ()
 	      { icon, x, z, y?, at?, up?, till?, order?, colour?, when? }: three at most, one of each: when = "now" (nothing said),
 	      "today", "week"
@@ -23,6 +24,8 @@
 	      the control in this place, for what flies into it
 	  Hud:Where() -> Vector3?      where I am        Hud:Lead() -> { id, line, ... }?     whom I ride
 	  Hud:Marks() -> { { x, z, icon, colour } }      the pins that are shown, for the map
+	  Hud:Hide(user)      somebody I do not want to see: no signs, asks, joining, boarding, gate, in both directions
+	  Hud:Hidden(player, other) -> boolean      is it so between these two? One of them is me. The same call is on the server
 	  Hud:Knows(land) -> boolean   have I been there, or found somebody who lives there?   Hud:Found(line) -> boolean
 	  Hud:Lit(size)
 	      the great moment of the ladder: this size glows for the first time (0 to 3). It glows until it is taken
@@ -443,6 +446,52 @@ function Hud:Finger(kind: string, where: any, wait: number?): () -> ()
 	return finger.Show(kind, where, wait)
 end
 
+-- ─── Who does not want to see whom ───────────────────────────────────────────────────
+
+function Hud:Hide(user: number)
+	task.spawn(function()
+		local ok, why = ctx.Net:Request("Hide", { user = user })
+		Hud:Toast({ Text = if ok then "Hidden" else tostring(why), Icon = "mute" })
+	end)
+end
+
+function Hud:Hidden(player: any, other: any): boolean
+	local who = if player == ctx.Player then other else player
+	local hidden = ctx.Store:Get("session.Hud.hidden")
+	return who ~= nil and hidden ~= nil and hidden["u" .. who.UserId] == true
+end
+
+local function blocks()
+	local all: { number } = {}
+	local last = ""
+	local function send()
+		local here = {}
+		for _, player in Players:GetPlayers() do
+			if table.find(all, player.UserId) then
+				table.insert(here, player.UserId)
+			end
+		end
+		table.sort(here)
+		local now = table.concat(here, ",")
+		if now ~= last then
+			last = now
+			task.spawn(function()
+				if not ctx.Net:Request("Blocked", { users = here }) then
+					last = "?" -- the next one who comes or goes sends it again
+				end
+			end)
+		end
+	end
+	Roblox.blocks(function(ids)
+		all = ids
+		send()
+	end)
+	Players.PlayerAdded:Connect(send)
+	Players.PlayerRemoving:Connect(function()
+		task.defer(send)
+	end)
+end
+
 -- ─── The map ─────────────────────────────────────────────────────────────────────────
 
 local been: { [string]: boolean } = { toon = true }
@@ -633,6 +682,17 @@ end
 
 -- ─── The team ────────────────────────────────────────────────────────────────────────
 
+-- It stays where I stand, or comes back.
+local function place(id: string)
+	local ok, why = ctx:Get("Friends"):Place(id)
+	if not ok and why then
+		Hud:Toast({ Text = tostring(why) })
+	end
+end
+
+-- The flags' own keys: the second and the third.
+local FLAGS: { [string]: number } = { F2 = 2, F3 = 3, ButtonL1 = 2, ButtonR1 = 3 }
+
 local function team()
 	local tick = Live.Value(0)
 	local function rows(): { any }
@@ -660,14 +720,19 @@ local function team()
 				if id == ctx:Get("Friends"):Team()[1] then
 					ctx.Router:Open("Friends.Album", { id = id }) -- the one under you needs no whistle
 				else
-					local ok, why = ctx:Get("Friends"):Place(id) -- it stays where I stand, or comes back
-					if not ok and why then
-						Hud:Toast({ Text = tostring(why) })
-					end
+					place(id)
 				end
 			end,
 			Hold = function(id)
 				ctx.Router:Open("Friends.Album", { id = id })
+			end,
+			Letter = function(n)
+				if n == 1 then
+					return if Keys.typing(Env) then Keys.letter(Enum.KeyCode.T) else nil -- the one I ride: its page
+				elseif Keys.typing(Env) then
+					return "F" .. n
+				end
+				return if Env.Pad() then (if n == 2 then "LB" else "RB") else nil
 			end,
 		})
 	end)
@@ -797,6 +862,13 @@ function Hud.Init(context)
 		end,
 	})
 	Roblox.start()
+	-- the key of the prompt is not also the key of the nearest thing one can touch
+	local Touch = require(Core.UI.Touch)
+	for _, name in { "E", "ButtonY" } do
+		ctx.Bin:Add(Touch.Keep(name, function(): boolean
+			return Env.peek(world.Prompted) ~= nil
+		end))
+	end
 	ctx:OnStep(function()
 		hands()
 		settle()
@@ -819,12 +891,19 @@ function Hud.Init(context)
 			if lead then
 				ctx.Router:Open("Friends.Album", { id = lead })
 			end
+		elseif FLAGS[code.Name] and next(quiet) == nil then
+			local Friends = ctx:Get("Friends")
+			local id = Friends and Friends:Team()[FLAGS[code.Name]]
+			if id then
+				task.spawn(place, id)
+			end
 		end
 	end
 	local ARROWS = { Left = true, Right = true, Return = true }
 	UserInputService.InputBegan:Connect(function(input, taken)
 		local code = input.KeyCode
-		if code == Enum.KeyCode.ButtonB or code == Enum.KeyCode.Backspace and not taken then
+		local built = taken and quiet.build -- while one builds the pad belongs to home
+		if code == Enum.KeyCode.ButtonB and not built or code == Enum.KeyCode.Backspace and not taken then
 			answer.back()
 		elseif not taken and ARROWS[code.Name] then
 			answer.arrow()
@@ -856,6 +935,7 @@ end
 function Hud.Start()
 	team()
 	map()
+	ctx.Store:WhenReady(blocks)
 end
 
 return Hud

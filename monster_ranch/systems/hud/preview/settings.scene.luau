@@ -3,6 +3,10 @@ return function(s)
 	s:Play({ systems = {}, clients = { "hud" } }, function(c, _h, _player)
 		local Hud = c.kernel:Get("Hud")
 		Hud.Kit.Loom.Share = 5
+		c.kernel.Store:ApplyPatches({
+			{ "profile.Folk", { asks = "friends" } },
+			{ "profile.Hud", { hides = { u7 = 1 } } },
+		})
 		s:Camera(CFrame.lookAt(Vector3.new(0, 14, 30), Vector3.new(0, 6, 0)), 60)
 		for i, land in { "toon", "plush", "foil", "moon" } do
 			s.Core.UI.Skin(land)

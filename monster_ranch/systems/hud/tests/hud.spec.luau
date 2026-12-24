@@ -398,10 +398,10 @@ return function(t)
 			c:Click(find(gui, "Sky_frost")) -- how that one is made it does not say
 			expect(gui.Says.Text).toBe("Held up against the low sun")
 			c:Click(find(gui, "Sky_comet"))
-			expect(gui.Says.Text).toBe("Kept in the air at night, three taps")
+			expect(gui.Says.Text).toBe("Tap it up 3 times at night")
 			c.kernel.Prefs.Language("es")
 			c:Advance(0.3)
-			expect(gui.Says.Text).toBe("En el aire de noche, tres toques")
+			expect(gui.Says.Text).toBe("De noche, tócala 3 veces en el aire")
 			expect(c:Problems()).toEqual({})
 		end)
 

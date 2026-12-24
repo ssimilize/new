@@ -5,7 +5,7 @@
 		Loom.get(key, paint) -> piece       paint(pause) -> pixels, width, height, pixels a point; the same key is the same piece
 		    piece.ready()   Live: painted   piece.content   piece.size (pixels)   piece.k (pixels a point)
 		Loom.hold(piece), Loom.drop(piece)  as long as somebody holds a piece it stays; after that while there is room
-		Loom.step()                         one frame's share
+		Loom.step()                         one frame's share, out of the purse of all who load (core/client/Cover)
 		Loom.On                             false when this device gives no pictures: then everything is plain colour
 		Loom.waiting() -> number            Loom.bytes() -> number
 ]]
@@ -13,13 +13,18 @@
 local AssetService = game:GetService("AssetService")
 local Live = require(game:GetService("ReplicatedStorage").Packages.Live)
 
+local Cover = require(
+	game:GetService("Players").LocalPlayer.PlayerScripts:WaitForChild("Core"):WaitForChild("Cover")
+) :: any
+
 local Loom = { On = true, Room = 6 * 1024 * 1024, Share = 0.0025 }
 
 local pieces: { [string]: any } = {}
 local queue: { any } = {}
 local now: any = nil
 local thread: thread? = nil
-local bytes, clock, began = 0, 0, 0
+local bytes, clock = 0, 0
+local more: () -> boolean
 
 local function forget(piece: any)
 	pieces[piece.key] = nil
@@ -100,7 +105,14 @@ function Loom.step()
 	if not now and #queue == 0 then
 		return
 	end
-	began = os.clock()
+	if Loom.Share > 1 then -- scenes and specs: everything at once
+		local began = os.clock()
+		more = function()
+			return os.clock() - began <= Loom.Share
+		end
+	else
+		more = Cover.Work(Loom.Share, 0.004)
+	end
 	repeat
 		if not now then
 			local first = 1
@@ -117,7 +129,7 @@ function Loom.step()
 					finish(
 						piece,
 						piece.paint(function()
-							if os.clock() - began > Loom.Share then
+							if not more() then
 								coroutine.yield()
 							end
 						end)
@@ -140,7 +152,7 @@ function Loom.step()
 				now, thread = nil, nil
 			end
 		end
-	until (not now and #queue == 0) or os.clock() - began > Loom.Share
+	until (not now and #queue == 0) or not more()
 end
 
 function Loom.waiting(): number
