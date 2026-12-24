@@ -315,7 +315,8 @@ end
 
 local stood, led = 0, 0 -- seconds she has stood still; since the light last flew ahead
 local met: { [string]: boolean } = {} -- what waits at her ranch and what she has already come home to in this visit
-local shown = { home = 0, came = 0, cloud = 0 } -- so often the light has flown there: it asks, it does not nag
+local shown = { home = 0, came = 0, cloud = 0, cap = 0 } -- so often the light has flown there: it asks, it does not nag
+local capped: string? = nil -- the cap these are counted for
 local tall = 0 -- seconds she has been a hill
 
 -- The cloud she could play with, as long as she is a hill. None any more when she stands beside one or holds one.
@@ -367,6 +368,11 @@ local function where(at: Vector3): any
 			waits = true
 		end
 	end
+	local cap = Store:Get("profile.Caps.up")
+	if cap and cap.id ~= capped then
+		capped, shown.cap = cap.id, 0
+	end
+	local Big, Mount = ctx:Get("Big"), ctx:Get("Mount")
 	local came = {}
 	if shown.came < Config.LEAD.most then
 		for _, row in Calendar.came(Calendar.day(ctx:Now())) do
@@ -375,6 +381,11 @@ local function where(at: Vector3): any
 	end
 	return Pull.where({
 		cloud = wool(at),
+		cap = cap and shown.cap < Config.LEAD.most and cap or nil,
+		caps = Store:Get("profile.Caps"),
+		body = Big
+			and Mount
+			and Pull.borrowed(Store:Get("session.Big.loans"), Big:Free(), Mount:Size(), ctx:Now()),
 		waits = waits and shown.home < Config.LEAD.most,
 		came = came,
 		seen = save(".seen") or {},

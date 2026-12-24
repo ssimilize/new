@@ -425,6 +425,8 @@ function Bot:Sight(reach: number): { any }?
 			day = day,
 			site = Home and Home:Site(me),
 			hill = awake and awake.x and awake,
+			cap = self.h:System("Caps") and self.h:System("Caps"):Up(me) or nil,
+			caps = self.h:System("Caps") and self.h:Section(me, "Caps"),
 		}, reach)
 	end)
 	return if fine then list else nil

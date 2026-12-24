@@ -122,6 +122,60 @@ return function(t)
 			expect(Pull.waits({}, 100)).toEqual({})
 		end)
 
+		it("shows whoever holds borrowed lights the nearest thing that wants just that body", function()
+			local seen = after("touch")
+			local open = {
+				near = { kind = "hole", x = 5, z = 300 },
+				torn = { kind = "bridge", x = 300, z = 300 },
+				street_look = { kind = "lookout", x = 400, z = 300 },
+			}
+			for _, place in t.Shared("Tasks", "Rules").places() do
+				if place.kind == "bridge" and Pull.wants(place.id) == 2 then
+					open[place.id], open.torn = { kind = "bridge", x = 300, z = 300 }, nil
+					break
+				end
+			end
+			expect(open.torn).toBe(nil) -- there is a brook for a house
+			local house = Pull.where(state({ seen = seen, open = open, body = 2 }))
+			expect(house.id).toBe("wants")
+			expect(house.x).toBe(300)
+			expect(Pull.where(state({ seen = seen, open = open, body = 3 })).x).toBe(400)
+			expect(id({ seen = after("friend"), open = open, body = 2 })).toBe("touch") -- first her hands learn it
+			expect(id({ seen = seen, open = open })).toBe("gap")
+		end)
+
+		it("knows from the loans what she can be with them", function()
+			local lent = { { n = 3, back = 90 } }
+			expect(Pull.borrowed(lent, 3, 0, 50)).toBe(2)
+			expect(Pull.borrowed(lent, 0, 2, 50)).toBe(2)
+			expect(Pull.borrowed({ { n = 8, back = 90 } }, 5, 2, 50)).toBe(3)
+			expect(Pull.borrowed(lent, 3, 0, 91)).toBe(nil) -- over
+			expect(Pull.borrowed({ { n = -3, back = 90 } }, 3, 0, 50)).toBe(nil) -- lent by her
+			expect(Pull.borrowed({ { n = 1, back = 90 } }, 1, 0, 50)).toBe(nil) -- a horse she always is
+			expect(Pull.borrowed(nil, 8, 0, 50)).toBe(nil)
+		end)
+
+		it(
+			"goes to the cap over the land after what is short, and passes over who is still asleep",
+			function()
+				local all, cap = after("eye"), { id = "race", x = 100, z = 0 }
+				expect(id({ seen = all, cap = cap, waits = true })).toBe("cap")
+				expect(id({ seen = all, cap = cap, hill = { x = 365, z = -75 } })).toBe("hill")
+				local open =
+					{ dog = { kind = "race", x = 10, z = 300 }, far = { kind = "gate", x = 300, z = 300 } }
+				local asleep = { been = {}, woken = {} }
+				expect(Pull.where(state({ seen = all, open = open, caps = asleep })).x).toBe(300)
+				expect(Pull.where(state({ seen = all, open = open, caps = { been = { race = true } } })).x).toBe(
+					10
+				)
+				expect(Pull.where(state({ seen = all, open = open, caps = { woken = { race = 2 } } })).x).toBe(
+					10
+				)
+				expect(Pull.where(state({ seen = all, open = open })).x).toBe(10)
+				expect(#Pull.sight(state({ seen = all, open = open, caps = asleep, cap = cap }), 330)).toBe(2)
+			end
+		)
+
 		it("counts what one could go to from here", function()
 			local list = Pull.sight(state({}), 320)
 			expect(list[1].id).toBe("mouse")
