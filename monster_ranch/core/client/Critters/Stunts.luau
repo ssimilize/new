@@ -4,7 +4,8 @@
 	to the mouth ...) is written here in the same words (Kit/Clips and Kit/Solver say what the channels mean).
 
 		Stunts.list[act] = { clip?, posture?, eyes? }
-		Stunts.clips(library, solver) -> library with the moves below, for one form
+		Stunts.clips(library, solver, outline?) -> library with the moves below, for one form
+		    outline = her outermost corners as she stands (Rigs.luau): long ones jump higher for a somersault
 		Stunts.moods[name] = { channel = amount, eyes?, mouth? }     laid over everything while she feels so
 ]]
 
@@ -375,8 +376,73 @@ local MOVES = {
 	},
 }
 
--- Turns head over heels in the air: how high she must be for that is a matter of her head.
-local function somersault(over: number): any
+-- A turn in the air: { it starts, she is highest, it ends, she is down again }, in seconds.
+local TUMBLE, ROLL = { 0, 0.42, 0.86, 0.88 }, { 0.28, 0.74, 1.18, 1.2 }
+local DEEP, FINE = 0.25, 0.1 -- body heights in the ground: too much, and nobody sees it
+local MOST = 1.6 -- body heights: who needs a higher jump than that whirls round instead (WHIRL)
+
+-- Turns that are high enough for her head (over, in legs) can still push the rest of her into the ground: a wyrm is long, a
+-- ghost wears a hat. Then this says how high she has to be; nil: she is too long to turn over at all.
+local function room(over: number, turn: { number }, pitch: boolean, solver: any, points: { Vector3 }): number?
+	local pivot, leg = solver.pivot, solver.leg
+	local worst, need = 0, over
+	for i = 1, 15 do
+		local t = turn[1] + (turn[4] - turn[1]) * i / 16
+		local angle = 2 * math.pi * math.clamp((t - turn[1]) / (turn[3] - turn[1]), 0, 1)
+		local up = if t < turn[2]
+			then 1 - (1 - (t - turn[1]) / (turn[2] - turn[1])) ^ 2
+			else 1 - ((t - turn[2]) / (turn[4] - turn[2])) ^ 2
+		local sin, cos = math.sin(angle), math.cos(angle)
+		local low = 0
+		for _, point in points do
+			local y = point.Y - pivot.Y
+			low =
+				math.min(low, pivot.Y + (if pitch then y * cos + point.Z * sin else y * cos + point.X * sin))
+		end
+		worst = math.min(worst, low + up * over * leg)
+		need = math.max(need, (-low - FINE) / (up * leg))
+	end
+	if worst >= -DEEP then
+		return over
+	end
+	return if need * leg <= MOST then need else nil
+end
+
+-- For the long ones: a hop and once round; a newborn flops from side to side.
+local WHIRL = {
+	roll = {
+		len = 1.6,
+		into = 0.06,
+		keys = {
+			ry = { 0, 0, 0.28, 0, "out", 0.74, 1.6, "in", 1.2, 0, 1.6, 0 },
+			ryaw = { 0, 0, 0.26, 0, 1.18, 360, "hold", 1.181, 0, 1.6, 0 },
+			squash = { 0, 0, 0.2, -0.9, "out", 0.36, 0.6, 0.74, -0.2, "out", 1.27, -0.9, 1.44, 0.2, 1.6, 0 },
+			ear = { 0, 0, 0.5, 40, 1.0, 40, 1.25, -14, 1.6, 0 },
+		},
+		face = { { 0, "zap", "mSmile" }, { 0.34, "happy", "mOpen" } },
+	},
+	tumble = {
+		len = 3.0,
+		into = 0.04,
+		keys = {
+			ry = { 0, 0, "out", 0.42, 1.5, "in", 0.88, 0, 3.0, 0 },
+			rroll = { 0, 0, 0.42, 14, 0.88, 0, 1.2, 7, 1.6, -6, 2.0, 5, 2.4, 0, 3.0, 0 },
+			squash = { 0, -0.3, 0.42, -0.4, 0.9, -1.0, 1.1, 0.35, 1.3, 0, 3.0, 0 },
+			tilt = { 0, 0, 1.1, 0, 1.35, 14, 1.7, -14, 2.05, 12, 2.3, 0, 3.0, 0 },
+			ear = { 0, 30, 0.9, -20, 1.2, 30, 2.3, 30, 2.7, 0, 3.0, 0 },
+		},
+		face = {
+			{ 0, "zap", "mShout" },
+			{ 0.9, "zap", "mSad" },
+			{ 1.12, "dizzy", "mOh" },
+			{ 2.36, "zap", "mSad" },
+			{ 2.72, "open", "mSmile" },
+		},
+	},
+}
+
+-- Turns head over heels in the air, and over her side.
+local function somersault(over: number, roll: number): any
 	return {
 		tumble = {
 			len = 3.0,
@@ -431,7 +497,7 @@ local function somersault(over: number): any
 			len = 1.6,
 			into = 0.06,
 			keys = {
-				ry = { 0, 0, 0.28, 0, "out", 0.74, over, "in", 1.2, 0, 1.6, 0 },
+				ry = { 0, 0, 0.28, 0, "out", 0.74, roll, "in", 1.2, 0, 1.6, 0 },
 				rroll = { 0, 0, 0.28, 0, "line", 1.18, 360, "hold", 1.181, 0, 1.6, 0 },
 				squash = {
 					0,
@@ -472,7 +538,7 @@ local function leap(jump: any): any
 	return out
 end
 
-function Stunts.clips(library: any, solver: any): any
+function Stunts.clips(library: any, solver: any, outline: string?): any
 	local out = table.clone(library)
 	local top = 1
 	for _, name in { "crown", "earL2", "head" } do
@@ -482,7 +548,17 @@ function Stunts.clips(library: any, solver: any): any
 		end
 	end
 	local over = math.max(1.2, (top - 2 * solver.pivot.Y) / solver.leg + 0.35)
-	for _, list in { MOVES, somersault(over) } do
+	local points = {}
+	local numbers = string.split(outline or "", " ")
+	for i = 1, #numbers - 3, 4 do -- the bone, then its place in thousandths
+		local x, y, z = tonumber(numbers[i + 1]), tonumber(numbers[i + 2]), tonumber(numbers[i + 3])
+		if x and y and z then
+			table.insert(points, Vector3.new(x / 1000, y / 1000, z / 1000))
+		end
+	end
+	local head, side = room(over, TUMBLE, true, solver, points), room(over, ROLL, false, solver, points)
+	local turns = if head and side then somersault(head, side) else WHIRL
+	for _, list in { MOVES, turns } do
 		for name, clip in list do
 			out[name] = clip
 		end

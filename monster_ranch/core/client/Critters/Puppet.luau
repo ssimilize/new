@@ -156,7 +156,7 @@ function Puppet.new(critter)
 	solver.back = Forms.back(form) or critter.rig.marks.back.at.Y
 	local library = libraries[form]
 	if not library then
-		library = Stunts.clips(Forms.clips(form, kit.data), solver)
+		library = Stunts.clips(Forms.clips(form, kit.data), solver, kit.data.outline)
 		libraries[form] = library
 	end
 	local self: any = setmetatable({

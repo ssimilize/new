@@ -1225,4 +1225,33 @@ Moves.life.adult = function(p: any, pose: any, _dt: number, add: any) -- the gla
 	add(pose, "night", 0.10 + 0.10 * math.sin(p.t * 1.2 + p.mood * 6))
 end
 
+-- The game's own somersault and the fall of a newborn: she is long, the shared ones turned her into the ground.
+Moves.baby.game_roll = {
+	len = 1.6,
+	into = 0.06,
+	keys = {
+		ry = { 0, 0, 0.28, 0, "out", 0.74, 3.6, "in", 1.2, 0, 1.6, 0 },
+		rroll = { 0, 0, 0.28, 0, "line", 1.18, 360, "hold", 1.181, 0, 1.6, 0 },
+		squash = { 0, 0, 0.20, -0.9, "out", 0.36, 0.6, 0.74, -0.2, "out", 1.27, -0.9, 1.44, 0.2, 1.6, 0 },
+	},
+	face = { { 0, "zap", "mSmile" }, { 0.34, "happy", "mOpen" } },
+}
+Moves.baby.game_tumble = {
+	len = 3.0,
+	into = 0.04,
+	keys = {
+		ry = { 0, 0, "out", 0.42, 4.5, "in", 0.88, 0, 3.0, 0 },
+		rpitch = { 0, 0, "line", 0.86, -360, "hold", 0.861, 0, 3.0, 0 },
+		squash = { 0, -0.3, 0.42, -0.4, 0.9, -1.0, 1.1, 0.35, 1.3, 0, 3.0, 0 },
+		y = { 0, 0, 0.9, -0.12, 1.3, -0.05, 2.3, -0.05, 2.6, 0, 3.0, 0 },
+		rroll = { 0, 0, 0.95, 0, 1.2, 9, 1.6, -8, 2.0, 6, 2.5, 0, 3.0, 0 },
+	},
+	face = {
+		{ 0, "zap", "mOh" },
+		{ 0.9, "shut", "mSad" },
+		{ 1.5, "open", "mOh" },
+		{ 2.2, "happy", "mSmile" },
+	},
+}
+
 return Moves
