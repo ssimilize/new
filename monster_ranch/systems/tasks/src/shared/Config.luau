@@ -171,6 +171,16 @@ return {
 			sew = "game",
 			rest = 60,
 		},
+		pond = {
+			module = "Pond",
+			icon = "paw",
+			length = "long",
+			mood = "calm",
+			seconds = 12,
+			stars = 100,
+			sew = "game",
+			rest = 0,
+		},
 		copy = {
 			module = "Copy",
 			icon = "music",
@@ -432,6 +442,7 @@ return {
 			{ id = "fourth_dent", kind = "hole", x = 139, z = 377 },
 			{ id = "posy_root", kind = "hole", x = 262, z = -262 },
 			{ id = "tail_hole", kind = "hole", x = 214, z = 296 },
+			{ id = "soft_ground", kind = "pond", x = 120, z = 250 },
 			{ id = "hat_den", kind = "hat", x = -262, z = 424 },
 			{
 				id = "round_dog",
@@ -512,6 +523,7 @@ return {
 			{ id = "chin", kind = "hole", x = -425, z = 40 },
 			{ id = "patch_hole", kind = "hole", x = 100, z = -500 },
 			{ id = "hem_hole", kind = "hole", x = 460, z = 460 },
+			{ id = "soft_belly", kind = "pond", x = -320, z = 0 },
 			{ id = "bonnet_den", kind = "hat", x = -40, z = -480 },
 		},
 		-- design/wild/lands/jelly.md: around the ring road
@@ -590,6 +602,7 @@ return {
 			{ id = "under_candy", kind = "hole", x = 470, z = 120 },
 			{ id = "gum_hole", kind = "hole", x = 360, z = 440 },
 			{ id = "wobble_hole", kind = "hole", x = -400, z = -240 },
+			{ id = "soft_jam", kind = "pond", x = -500, z = 240 },
 			{ id = "jelly_hats", kind = "hat", x = -320, z = -440 },
 		},
 	} :: { [string]: { Place } },
@@ -605,6 +618,7 @@ return {
 		plank = { kind = "scales", friends = 6, hours = 2, lines = { "mochibun", "drizzlet", "orbiton" } },
 		cork = { kind = "cork", friends = 14, hours = 5, lines = { "scarabit", "jellow", "twinklet" } },
 		hat = { kind = "hat", friends = 20, hours = 8, lines = { "inklet", "nullkit", "brassling" } },
+		pond = { kind = "pond", friends = 17, hours = 7, lines = { "bubblin", "jellow", "gulperling" } },
 		race = { kind = "race", friends = 9, hours = 3, lines = { "cindlet", "brassling", "cometkit" } },
 	} :: { [string]: { kind: string, friends: number, hours: number, lines: { string } } },
 

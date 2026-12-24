@@ -7,7 +7,8 @@
 
 	Its shelf (shelf.Ways):
 	  Of(player, way) -> row | nil            Tries(player, way) -> n        Slip(player, way): it has got away once more
-	  Give(player, way, size)                 she has done it: into her hands. Everybody who helped gets one of her own
+	  Give(player, way, size, lines?)         she has done it: into her hands. Everybody who helped gets one of her own; lines = who may come
+	                                          after all (the pond: by the size of the print)
 	  Here(place, way, reach) -> player | nil    somebody within reach whom it waits for
 ]]
 local Config = require(game:GetService("ReplicatedStorage").Systems.Tasks.Config)
@@ -43,9 +44,10 @@ function Ways.Slip(player: any, way: string)
 	end
 end
 
-function Ways.Give(player: any, way: string, size: number)
+function Ways.Give(player: any, way: string, size: number, lines: { string }?)
 	local row = Ways.Of(player, way)
 	if row and shelf.Wild then
+		row = lines and shelf.Friends:Wish(player, lines, row.land) or row
 		mine(player)[way] = nil
 		ctx:DirtySession(player, "ways")
 		local save = ctx:Section(player)

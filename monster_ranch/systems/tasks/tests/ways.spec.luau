@@ -111,6 +111,80 @@ return function(t)
 		end)
 	end)
 
+	describe("The footprint pond", function()
+		local Pond = t.Shared("Tasks", "Kinds.Pond")
+		local ID = "soft_ground"
+		local function stamp(w, p, size: number)
+			local place = w.Tasks:Place(ID)
+			w:Go(p, place.x, place.z)
+			w:Size(p, size)
+			w.h:Advance(1)
+			return w.h:Call(p, "Tasks.Begin", { task = ID }).fit
+		end
+
+		-- so many seconds go by for the print, without playing every step of them
+		local function wait(w, p, seconds: number)
+			w.h:Section(p, "Tasks").ponds[ID].at -= seconds
+			w.h:Advance(1)
+		end
+
+		it("fills in two hours and gives somebody of the size of the print to who sits still", function()
+			for size, line in { "bubblin", "jellow", "gulperling" } do
+				local w, given, p = world(20)
+				expect(stamp(w, p, size)).toBe("fits")
+				wait(w, p, Pond.WAIT / 2)
+				w:Size(p, 0)
+				w.h:Advance(20)
+				expect({ w.paid.star, #given }).toEqual({ 0, 0 }) -- half full: nobody lives there
+				wait(w, p, Pond.WAIT / 2)
+				w:Go(p, 118, 248)
+				w.h:Advance(1)
+				w:Go(p, 121, 251)
+				w.h:Advance(Pond.STILL + 1)
+				expect(given).toEqual({ `pond {line} ink {size}` })
+				expect(w.paid.star).toBe(100)
+				w.h:Advance(30)
+				expect({ #given, w.paid.star }).toEqual({ 1, 100 }) -- the pond is gone
+			end
+		end)
+
+		it("dives from everybody who is large, and from whoever wobbles", function()
+			local w, given, p = world(20)
+			stamp(w, p, 2)
+			wait(w, p, Pond.WAIT + 60) -- she stands there as a house all the time
+			expect(w.h:LastEvent(p, "Tasks.Oops").payload.what).toBe("splash")
+			w:Size(p, 0)
+			for n = 1, 30 do
+				w:Go(p, 120 + n % 2 * 3, 250)
+				w.h:Advance(1)
+			end
+			expect(#given).toBe(0)
+			w.h:Advance(Pond.STILL + 1)
+			expect(#given).toBe(1)
+		end)
+
+		it("keeps nothing of a kitten, and a second stamp costs no time", function()
+			local w, given, p = world(20)
+			expect(stamp(w, p, 0)).toBe("small")
+			stamp(w, p, 1)
+			wait(w, p, Pond.WAIT - 60)
+			stamp(w, p, 3)
+			wait(w, p, 120)
+			w:Size(p, 0)
+			w.h:Advance(Pond.DIVES + Pond.STILL + 2)
+			expect(given).toEqual({ "pond gulperling ink 3" })
+		end)
+
+		it("pays its stars and a duck to who is too new for a friend", function()
+			local w, given, p = world(0)
+			stamp(w, p, 1)
+			wait(w, p, Pond.WAIT)
+			w:Size(p, 0)
+			w.h:Advance(Pond.DIVES + Pond.STILL + 2)
+			expect({ #given, w.paid.star }).toEqual({ 0, 100 })
+		end)
+	end)
+
 	describe("The shy one on the plank", function()
 		it("never begins level, and is never as heavy the second time", function()
 			for seed = 1, 100 do

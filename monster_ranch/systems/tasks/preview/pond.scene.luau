@@ -1,0 +1,31 @@
+-- The footprint pond. python tools/shot.py tasks/pond --strip 2 --size 568x320
+return function(s)
+	local Film = require("../tests/Film")
+	local f = Film.new(s, { task = "soft_ground", at = { 4, 40 }, size = 1, lights = 3 })
+	s:Step(1.5)
+	s:Shot("soft ground, and somebody was here")
+	f:Go(0, 2)
+	f:Size(2)
+	s:Step(1)
+	f:Ask()
+	s:Step(0.3)
+	s:Shot("smack")
+	f:Go(0, 44)
+	s:Step(1.5)
+	f:Look({ 16, 16, 30 }, { 0, 0, 0 }, 50)
+	s:Shot("that was a house")
+	local ponds = f.real.h:Section(s.player, "Tasks").ponds
+	ponds.soft_ground.at -= 3600
+	s:Step(3)
+	s:Shot("an hour later")
+	ponds.soft_ground.at -= 3700
+	s:Step(4)
+	s:Shot("two hours: two eyes")
+	f:Size(0)
+	f:Go(0, 13)
+	f:Eyes()
+	s:Step(3.2)
+	s:Shot("a kitten that sits still")
+	s:Step(2.6)
+	s:Shot("splash")
+end

@@ -28,6 +28,9 @@ local SIGN: { [string]: (any) -> any } = {
 	keyhole = function(view)
 		return view.den
 	end,
+	pond = function(view)
+		return view.old
+	end,
 	race = function(view)
 		return view.snail
 	end,

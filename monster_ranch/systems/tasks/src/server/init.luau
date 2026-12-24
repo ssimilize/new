@@ -5,6 +5,7 @@
 	Save      done = { [task] = game day }        paid once a game day (24 minutes); playing it for fun is always open
 	          boo = { day, n }                    wild ones startled for stars today (Boo)
 	          tries = { [way] = n }               ways to a friend that have got away (Ways)
+	          ponds = { [task] = { size, at, play, full } }      my footprints that fill with water (Kinds/Pond)
 	Session   now = false | { task, kind, at, ... }      what I am in the middle of; a kind adds its own words (a race: gate)
 	          ways = { [way] = { line, stuff, tries } }      who waits for me on this shelf (Ways)
 	          run = { [task] = unix }                   mouse holes I came through of late; all six of a land within Config.RUN
@@ -34,6 +35,7 @@
 	Its shelf: Big Mount Land Friends Wild; All() -> open; Now() Fail(text) Size(player) Height(x, z) Player(user) Stuff(place) Casts(place)
 	  Join(player, place, more?, take?)  Free(player)  Mine(player)  In(task) -> { [player] = mine }  Show(task)  ShowMine(player)
 	  Piece(place, n, look) -> key, a body that belongs to the task   DropPiece(key)
+	  Save(player)  ShowSave(player, key, id)  Played(player) -> seconds
 	  Oops(player, task, what)  Solve(task, players): pays them all and lets the feast begin  Finish(player, task): pays only her
 	  Ways: ways to a friend, see Ways.luau
 	  Again(task): another one lies here at once        Move(task, x, z): it goes on over there
@@ -56,7 +58,7 @@ local Tasks = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { done = {}, boo = { day = 0, n = 0 }, tries = {} }
+			return { done = {}, boo = { day = 0, n = 0 }, tries = {}, ponds = {} }
 		end,
 	},
 }
@@ -105,6 +107,19 @@ end
 
 function shelf.ShowMine(player: any)
 	ctx:DirtySession(player, "now")
+end
+
+-- For the few things that outlast the evening. Show what you changed.
+function shelf.Save(player: any): any
+	return ctx:Section(player)
+end
+
+function shelf.ShowSave(player: any, key: string, id: string)
+	ctx:Dirty(player, key, id)
+end
+
+function shelf.Played(player: any): number
+	return if shelf.Wild and shelf.Wild.Played then shelf.Wild:Played(player) else 0
 end
 
 function shelf.In(task: string): { [any]: any }

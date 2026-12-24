@@ -396,12 +396,14 @@ Places are written in studs from the middle of their land, as on its page; `Rule
 Actions  Begin { task } 2         Act { task, what, n? } 6         Leave {} 2
 Events   Solved { task, kind, stars }        Oops { task, what }        Boo { x, z, studs, stars }
 Topics   Done { task, kind, land, problem, paid }        Opened { task, kind, land, x, z }
-P  done = { [task] = game day }, boo = { day, n }        S  now = false | { task, kind, at, ... }: own rounds (race, copy) live here; dash, sumo and seek are one for all in G
+P  done = { [task] = game day }, boo = { day, n }, tries = { [way] = n }, ponds = { [task] = { size, at, play, full } }: my footprints
+S  now = false | { task, kind, at, ... }: own rounds (race, copy) live here; dash, sumo, seek, cork and hat are one for all in G
+   ways = { [way] = { line, stuff, tries } }: who waits for me here (plank, race, cork, hat, pond)      run = { [task] = unix }: mouse holes of late
 G  open = { [task] = { kind, land, x, z, seed, till, now } }
 Server   Open(land) -> { row }    Place(task) -> row    Finish(player, task) -> boolean    Hint(player, task?) -> what to do next
 Bodies   p_<task>_<n>_<which time>: a thing of a task (letter `p`)
 ```
-Cheat: nobody can say "done": the server sees sizes, places and powers itself. Paid once a game day for each place. Budget 1 MB, 500 instances.
+Cheat: nobody can say "done": the server sees sizes, places and powers itself. Paid once a game day for each place. Six mouse holes in every land; all within 20 minutes sew the silver piece `run`. Budget 1 MB, 500 instances.
 
 ### dew: the first go of every kind each morning warms the egg on your back
 Depends on nothing: anybody may name it in `OptionalDependencies`, on both sides. How to use it: `systems/dew/README.md`.
