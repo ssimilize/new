@@ -154,6 +154,24 @@ return function(t)
 			expect(w.stars[p]).toBe(Config.PAID * Config.STARS)
 		end)
 
+		it("two friends who play cup after cup are paid once a day for their ring", function()
+			local w = World.new(t)
+			local a, b = w:Join(3001), w:Join(3002)
+			at(w, a)
+			at(w, b, 4)
+			for time = 1, 2 do
+				w.h:Call(a, "Folk.Cup", { cup = 3 })
+				w.h:Call(b, "Folk.Cup", { cup = 3 })
+				w.h:Advance(Config.GATHER + 1)
+				play(w, function()
+					return true
+				end)
+				w.h:Advance(Config.AFTER + 2)
+				-- two folk sit in the other places: these pay every time
+				expect(w.stars[a]).toBe((1 + 2 * time) * Config.STARS)
+			end
+		end)
+
 		it("a ring in which both laughed belongs to nobody, and the cup goes on", function()
 			local w = World.new(t)
 			local p = w:Join()

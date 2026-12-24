@@ -11,12 +11,14 @@
 	      who = { [u<id> | f_<who>] = { name, user = id | false, wins, sash = false | id, out = boolean } } }
 	Save (profile.Folk.cup)      { day, paid, sashes = { [id] = n } }
 
-	Who leaves loses only the rings that are still to come. A ring pays whoever stayed in it, won or not, PAID times a day.
+	Who leaves loses only the rings that are still to come. A ring pays whoever stayed in it, won or not, PAID times a real day: with folk if
+	she really played, with somebody else only the first real one of the day of these two (NUMBERS.md 17.4: Ring says which).
 	The sash is for something she has really done: nobody goes home without one.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BigRules = require(ReplicatedStorage.Content.Big)
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Cast = require(ReplicatedStorage.Systems.Folk.Cast)
@@ -281,7 +283,7 @@ function Cups:Over(player: Any, told: any): boolean
 				if told.won then
 					person.quickest = math.min(person.quickest, told.beats)
 				end
-				self:_pay(player, told.beats)
+				self:_pay(player, if rival then told.first else told.real and told.beats >= Config.BEATS)
 			end
 			if told.won then
 				self:_done(cup, match, key)
@@ -298,14 +300,14 @@ function Cups:Over(player: Any, told: any): boolean
 	return false
 end
 
-function Cups:_pay(player: Any, beats: number)
+function Cups:_pay(player: Any, real: boolean)
 	local ctx = self._ctx
 	local mine = ctx:Section(player).cup
-	local today = ctx:Now() // 86400
+	local today = Calendar.day(ctx:Now())
 	if mine.day ~= today then
 		mine.day, mine.paid = today, 0
 	end
-	if beats >= Config.BEATS and mine.paid < Config.PAID then
+	if real and mine.paid < Config.PAID then
 		mine.paid += 1
 		self._Bag:Add(player, "star", "all", Config.STARS, "cup")
 	end

@@ -28,6 +28,7 @@ function World.new(t, more)
 		remembered = {},
 		prizes = {},
 		grants = {},
+		pairs = {},
 		near = nil,
 	}, World)
 	local lands = t.Shared("Land", "Spots")
@@ -188,6 +189,14 @@ end
 function World:End(won, n, only, beats)
 	local fight = self.fights[n or #self.fights]
 	fight.over = true
+	-- As ring says it: the first real one of the day of these two.
+	local real, first = (beats or 9) >= 3, false
+	if fight.foe.kind == "friend" and won ~= "draw" and real then
+		local a, b = fight.players[1].UserId, fight.players[2].UserId
+		local pair = math.min(a, b) .. " " .. math.max(a, b)
+		first = not self.pairs[pair]
+		self.pairs[pair] = true
+	end
 	for index, player in only or fight.players do
 		self.h.kernel.Bus:Publish("Ring.Over", player, {
 			fight = fight.id,
@@ -204,6 +213,8 @@ function World:End(won, n, only, beats)
 				size = fight.foe.size,
 			},
 			beats = beats or 9,
+			real = real,
+			first = first,
 		})
 	end
 end
