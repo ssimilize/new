@@ -47,6 +47,10 @@ Scenes: `hero_studio/wild_shop`, `wild_tailors`; spec `client_shop`.
 - A piece lane wear has not sewn yet may have its place already: `Wardrobe.COMING`. It is shown nowhere, and the spec says when it has to leave that list.
 - The tailors sew one piece a day for a player, all of them together, the shop sells one a week (NUMBERS.md 20); the first is there at once, up to three wait, counted from the first visit (`Rules.hands`). Everything may be tried on at any time; the hands on his sign show how many he sews.
 - Others hear of a new look at most once a second, the last one wins.
+- Trying on costs nothing, also not her own hat: under a borrowed piece the studio remembers what she wore there of her own, and that goes to the hanger (`shared/Hers`). Of a set that is partly borrowed only the pieces she owns stay on; her other colours and her fabric stay. A friend's code is meant: its colours stay, borrowed pieces do not.
+- A piece she wins is a card in the tray with one button, nine seconds, never over a fight or a film (`client/Won`). Bought ones have none: she sees herself in them. Unworn ones sparkle in the wardrobe also on another day (`fresh` in the save).
+- The mirror sells only what lies in the window of the shop today. A wish is offered only for what is made at a place that stays (tailors): it puts a mark there (`client/Wished`). For all else the card says who has it, and has no button.
+- Chester's shop shows its six pieces on her in pictures on the hooks, not on dolls: six more heroes would cost too much (`Tailors.ById.shop`).
 - Who one is costs nothing: skins, colours, plain faces and all natural hair are free.
 - The first friend of a family teaches a face; each of the 27 Hills gives one thing for the back; a dream gives a piece for every three floors *done*.
 - Aura, entrance and awakening of a set come by themselves when the rest is there.
