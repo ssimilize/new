@@ -76,6 +76,7 @@ Actions  Size { key, size 0..3 } 6      the ladder, and the slide on a thing  ->
 Topics   Sized player|nil { key, size, was }          Pool player { pool, why }
 Cues     Sized key, size|nil, was|nil   nil = its natural size               Tapped size: a silhouette of the ladder, same frame
 P  grants = { [reason] = true }         reasons: "friend" (+2), then a land id (+1 for its Hill): 1, 3, 4 ... 12
+P  mine = { [key] = size }              story things: how large they are for this player alone
 S  pool, free, loans = { { key, n, back } }      n > 0 borrowed from key, n < 0 lent to it; a list, sent whole
 G  sizes = { [key] = size }             only keys that differ from their natural size
 Server   Size(key) -> 0..3              Free(player, purse?) -> lights      Pool(player) -> 1..12
@@ -89,7 +90,9 @@ Server   Size(key) -> 0..3              Free(player, purse?) -> lights      Pool
          Grant(player, reason) -> pool
          Forget(key)                    it is gone from the world (its loans still run out by themselves)
          RegisterKind(letter, { Look = fn(key, player?) -> nil | { natural, cap, owner = userId | false, purse = "hand" | "home",
-                                may = boolean, x?, z? } })          may = false: awake wild one, a home without invitation
+                                may = boolean, x?, z?, mine = true? } })    may = false: awake wild one, a home without invitation
+                                mine = true: story things only (mill, underpants): each player has a size of it for himself, in P.mine
+                                instead of G.sizes; Size(key, player) and the client's Size(key) look there first
          RegisterPurse(name, fn(player) -> lights)           home registers "home"
          RegisterBlock(name, fn(player, key, wish) -> boolean)     true = not now; mount: too far, or somebody else stands on it
          RegisterLimit(name, fn(player) -> lights | nil)     no more than this just now: a dream floor (12, 8, 4, 3, 1), a cup (3, 8)
@@ -258,6 +261,9 @@ Actions  Itch { spot 1..4 } 2     Pull { ms 0..1000 } 2     Call { land } 0.2   
 Topics   Woke nil { key, land, line }   Popped nil { key, size }     Over player { key, land, share }
 G  next = unix, awake = false | { key, line, land, x, z, phase 1..4, size, lights, till, hollow = false | till }
 Server   Awake() -> row | nil      Wake(key) -> boolean      Friend(player, land) -> boolean: its Hill is hers
+         Next() -> { land, hill, at }   what the coming gong will wake      Want(player, land, hill, within) -> at: story asks for the first
+                                        evening. A gong of this land that is due within that time becomes this Hill; if none is due it turns
+                                        over for her alone (called version, 4 min); if it was awake just now, another Hill of the land
 ```
 The first friend's Hill of a land: `Big:Grant(player, land)`. Pays by help: right sizes, pulled seconds. Cheat: `Pull` without holding: capped at real time, one part in twenty at most. Budget 1 MB, 500 instances.
 
@@ -390,6 +396,11 @@ Startup order follows from the dependencies: big, bag | land, friends | mount | 
 
 ## 6b. Changes since the lanes started (newest last; lane named = please build it)
 
+- 15:10Z after the page of Toon Meadows. **Story things have a size for each player:** `mine = true` in what a kind's `Look` returns, `P.mine`
+  (body). **`hills:Next / Want`** (hills). **Two seesaws at each seam**, one on either side, 28 studs beside the road: the `seesaw` rows of the
+  land pages, no longer one for each `SEAMS` row (land, tools). **Homes:** `Lands.SITES` with `OFF` 552 and -407, -262, -117, 117, 262, 407;
+  a ranch is 100 across, its free ground 145 x 145 (land edits the table; home builds for it). **`w` of a ridge and a road's stroke:** ridge = half
+  its width, road = 14 wide in all.
 - 15:00Z `big:Play` (body), `friends:Set / Whistle / Out / By` and `G.out` (wild), `wild:Mark / Marks` and its save (wild). Reason: `NUMBERS.md` 12.
 
 ## 7. The contract most likely to be wrong

@@ -6,7 +6,7 @@ Goes with `DESIGN.md`. Starting values for the simulator. Where the simulator sa
 
 | Thing | Source | Use | Ceiling |
 |---|---|---|---|
-| **Own Big** (pool) | story: 1 at the start, 3 with the first new friend (minute 6 to 10), then +1 for the Hill of each land (Toon's at 60 to 75 min); up to 8 more borrowed from things for 90 s | sizes everywhere | 12, for ever |
+| **Own Big** (pool) | story: 1 at the start, 3 with the first new friend (minute 1:35, after the fight on the bridge), then +1 for the Hill of each land (Toon's at 60 to 75 min); up to 8 more borrowed from things for 90 s | sizes everywhere | 12, for ever |
 | **Friends** | thirty ways | team, work, home Big (+1 each), eggs, dreams | 36 families x 9 stuffs = 324 pages |
 | **Memories** of each friend | the first time you two do a kind of thing (36 kinds); all three of the team get it if they are there | what it can hold: 3 horse, 8 house, 20 hill; turn up in its dreams | 36 |
 | **Trust** of each family | holding it right +1, giving the Big back +1, its favourite treat +1 | full (2, 3 or 5 hearts): it comes along; later ones need one holding | full |
@@ -103,3 +103,4 @@ Forged size: the server owns lights and sizes. Forged answer in the ring: only b
 6. **Equal lights:** games between players hand out their own lights and lift the limit of what a monster can hold; your own lights wait outside (`Big:Play`). A newcomer and a veteran are the same there.
 7. **Nests stand before the second land opens**, because they are the main source of foreign stuffs.
 8. **Never:** changing the monster you ride while in the air (its size: any time), throwing anything at a wild one, free drawing.
+9. **The first evening is that of `lands/toon.md` section 8** (15:10Z): first friend and 3 Big at 1:35, first pocketed house at 9:00, home at 10:00, the gong at 19:30, a borrowed hill at 32:00, the eye at 43:00. Where another page says otherwise, that table wins.
