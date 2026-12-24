@@ -85,6 +85,19 @@ return function(t)
 			expect(Ground.Height(5000, 0)).toBe(77)
 			expect(Ground.Floor(5000, 0) < 0).toBe(true)
 			expect(Ground.Top(5020, 0)).toBeNil()
+			-- one that hangs in the air: only for whoever is on it
+			Ground.RegisterTop("test", function(x)
+				if math.abs(x - 5000) < 10 then
+					return 77, 40
+				end
+				return nil
+			end)
+			expect(Ground.Height(5000, 0) < 0).toBe(true)
+			expect(Ground.Height(5000, 0, 3) < 0).toBe(true)
+			expect(Ground.Height(5000, 0, 76)).toBe(77)
+			Ground.RegisterTop("test", function()
+				return nil
+			end)
 		end)
 
 		it(

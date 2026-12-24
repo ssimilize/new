@@ -2,6 +2,7 @@
 	Api: what both sides of Land answer from the pure functions. Api(Land) puts them on the system.
 
 	  Land:At(x, z) -> land id              Land:Height(x, z) -> studs, where feet stand      Land:Floor(x, z)   only the ground
+	  Land:Height(x, z, y)                  the same for feet at y: what hangs in the air counts only for whoever is on it
 	  Land:Slope(x, z), Land:Road(x, z)     Land:Top(x, z) -> studs | nil      Land:RegisterTop(name, fn)   see Ground
 	  Land:Thing(key) -> row | nil          Land:Things(x, z, reach) -> { row }      Land:All(land) -> { row }   what has a key
 	  Land:Rows(land) -> { row }            everything that stands there, also without a key

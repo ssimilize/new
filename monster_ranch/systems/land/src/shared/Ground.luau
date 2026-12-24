@@ -7,8 +7,11 @@
 	  Ground.At(x, z) -> land id
 	  Ground.Height(x, z) -> studs          where feet stand: the ground, or what lies on it like a hill (the dog of Toon)
 	  Ground.Floor(x, z) -> studs           only the ground: what the terrain is made from. Below 0 there is water
-	  Ground.RegisterTop(name, fn(x, z) -> studs | nil)      something large that lies there and is ridden over; both sides
-	  Ground.Top(x, z) -> studs | nil
+	  Ground.Height(x, z, y) -> studs       the same for whoever has their feet at y: what hangs in the air (the dog when he
+	                                        stands) counts only for those who are on it, not for those under it. Without y: never
+	  Ground.RegisterTop(name, fn(x, z) -> studs | nil, under?)      something large that lies there and is ridden over; both
+	                                        sides. under: its lower side, when there is air below it
+	  Ground.Top(x, z, y?) -> studs | nil
 	  Ground.Road(x, z) -> 0..1             how much of a way lies here
 	  Ground.Slope(x, z) -> studs a stud
 	  Ground.Hour(now) -> 0..24
@@ -477,26 +480,26 @@ end
 
 -- ─── What lies on the ground and is ridden over like a hill ─────────────────────
 
-local tops: { [string]: (number, number) -> number? } = {}
+local tops: { [string]: (number, number) -> (number?, number?) } = {}
 
--- fn(x, z) -> studs | nil. Both sides must say the same.
-function Ground.RegisterTop(name: string, fn: (number, number) -> number?)
+-- fn(x, z) -> studs | nil, under | nil. Both sides must say the same.
+function Ground.RegisterTop(name: string, fn: (number, number) -> (number?, number?))
 	tops[name] = fn
 end
 
-function Ground.Top(x: number, z: number): number?
+function Ground.Top(x: number, z: number, y: number?): number?
 	local best = nil
 	for _, fn in tops do
-		local y = fn(x, z)
-		if y and (not best or y > best) then
-			best = y
+		local top, under = fn(x, z)
+		if top and (not best or top > best) and (not under or (y and y > (top + under) / 2)) then
+			best = top
 		end
 	end
 	return best
 end
 
-function Ground.Height(x: number, z: number): number
-	local h, top = Ground.Floor(x, z), Ground.Top(x, z)
+function Ground.Height(x: number, z: number, y: number?): number
+	local h, top = Ground.Floor(x, z), Ground.Top(x, z, y)
 	return if top and top > h then top else h
 end
 
