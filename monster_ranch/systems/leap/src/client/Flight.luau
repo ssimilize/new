@@ -4,7 +4,7 @@
 
 		local leap = Flight.new(world, board, options)
 			world    = { stage, kit, parent?, ground = { Height }, steer = fn() -> -1..1, host }
-			options  = { studs = her height, size, plan = fn(off) -> Rules.Flight, thrown = fn(flight, off), 
+			options  = { studs = her height, speed = her run, size, plan = fn(off) -> Rules.Flight, thrown = fn(flight, off), 
 		             soon = fn(flight, stars), done = fn(flight, stars) }      soon: half a second before the ground
 		leap:Tap()               before the throw: now! In the air: a trick
 		leap:Goal(flight)        the server's word: from now on she flies there
@@ -13,7 +13,8 @@
 		leap.phase "jump" | "air" | "over"      leap.stars, leap.tricks      leap.at
 
 	host moves the two bodies, whoever draws them:
-		host:Player(cframe, pose, share)     feet of the player           host:Pet(cframe | nil, studs)      her feet
+		host:Player(cframe, pose, share)     feet of the player           host:Pet(cframe, studs, speed?)     her feet; speed: her legs run
+		host:Seat() -> cframe | nil          where one sits on her, seen from her feet
 		host:Act(name, options)              she does something (Critter:Do)
 
 	What one sees: she runs up and jumps on the far end as large as she is, a ring closes round the board, one is thrown; she becomes a kitten,
@@ -30,6 +31,7 @@ local UP = Vector3.yAxis
 local AWAY = CFrame.new(0, -5000, 0)
 local ICE, SKY, ROSE =
 	Color3.fromRGB(225, 250, 255), Color3.fromRGB(80, 200, 255), Color3.fromRGB(255, 120, 200)
+local STARS = { Color3.new(1, 1, 1), Color3.fromRGB(130, 255, 190), ROSE } -- on a blue sky
 
 local Flight = {}
 Flight.__index = Flight
@@ -58,7 +60,6 @@ function Flight.new(world: any, board: any, options: any): any
 		turn = 0,
 		bank = 0,
 		_shown = {},
-		_bits = {},
 		at = board:Low().Position,
 	}, Flight)
 	local ring = Instance.new("Folder")
@@ -121,7 +122,7 @@ function Flight:_film(): (CFrame, number, Vector3)
 		+ UP * (5.5 + out * 0.45 - dive * 7)
 		- self.right * self.aside * 0.35
 	local look = self.at + ahead * 26 + UP * (dive * 16 + 1)
-	return CFrame.lookAt(eye, look) * CFrame.Angles(0, 0, -self.bank * 0.35), 74 + 10 * (1 - u) ^ 4, self.at
+	return CFrame.lookAt(eye, look) * CFrame.Angles(0, 0, -self.bank * 0.16), 74 + 10 * (1 - u) ^ 4, self.at
 end
 
 -- ─── before the throw ────────────────────────────────────────────────────────────────
@@ -137,27 +138,30 @@ function Flight:Tap()
 		self.trick = TRICK
 		self.kind = TRICKS[(self.tricks - 1) % #TRICKS + 1]
 		self.world.stage.Fx:Burst(
-			"stars",
+			"sparkle",
 			self.at,
-			{ size = 1.4, colour = if self.tricks % 2 == 0 then ROSE else SKY }
+			{ size = 2.4, colour = if self.tricks % 2 == 0 then ROSE else SKY }
 		)
 		self.world.stage.Sound:Play("whoosh", { pitch = 1 + 0.12 * min(self.tricks, 6), volume = 0.7 })
 	end
 end
 
--- The ring closes round the far end and lies on it in the moment she lands.
+-- The ring stands upright round the far end, so that one sees it round from one's own, and touches her in the moment she lands.
 function Flight:_ring()
 	local left = clamp((self.jump - self.t) / (self.jump - 0.25), 0, 1)
-	local r = 2.2 + self.board.half * 0.3 + left * (9 + self.options.studs * 0.7)
+	local studs = self.options.studs
+	local r = studs * 0.62 + 0.6 + left * (7 + studs * 1.1)
+	local across, middle = self.board.base.LookVector, self.top + UP * studs * 0.5
 	local shown = self.phase == "jump" and self.t > 0.25
 	local near = 1 - left
 	for i, part in self.ring do
 		if shown then
 			local a = i / #self.ring * 2 * pi + self.t
-			part.Size = V(0.35 + near * 0.3, 0.35 + near * 0.3, 2 * pi * r / #self.ring * 0.55)
+			local thick = (0.3 + near * 0.3) * (1 + studs * 0.06)
+			part.Size = V(thick, thick, 2 * pi * r / #self.ring * 0.55)
 			part.Color = if self.off then ROSE else SKY:Lerp(ICE, near)
-			local p = self.top + V(cos(a) * r, 0.6, sin(a) * r)
-			part.CFrame = CFrame.lookAt(p, p + V(-sin(a), 0, cos(a)))
+			local p = middle + across * cos(a) * r + UP * sin(a) * r
+			part.CFrame = CFrame.lookAt(p, p - across * sin(a) + UP * cos(a), self.board.base.RightVector)
 		else
 			part.CFrame = AWAY
 		end
@@ -190,9 +194,9 @@ function Flight:_throw()
 		stage.Fx:Burst(
 			"ring",
 			self.board:Low().Position + UP * 3,
-			{ size = 3 + studs * 0.1, colour = ICE, normal = UP }
+			{ size = 1.4 + studs * 0.05, colour = ICE, normal = UP }
 		)
-		stage.Fx:Burst("stars", self.board:Low().Position + UP * 3, { size = 4, colour = ROSE })
+		stage.Fx:Burst("sparkle", self.board:Low().Position + UP * 3, { size = 4, colour = ROSE })
 	end
 	self.pet = self.top
 	world.host:Act("fly", {})
@@ -226,23 +230,25 @@ function Flight:_stars()
 		local star = self.course[index]
 		local part = self._shown[index]
 		if not part then
-			part = table.remove(self._bits) or self:_bit(ICE)
-			part.Size = V(1.5, 1.5, 1.5)
-			part.Color = ({ ICE, SKY, ROSE })[star.line % 3 + 1]
+			part = self.world.kit:Put(
+				"toon/leap_star",
+				AWAY,
+				{ colour = STARS[star.line % 3 + 1], parent = self.folder, shadow = false }
+			)
 			self._shown[index] = part
 		end
 		local wait = star.t - self.t
 		if wait <= 0 then
 			self.next = index + 1
 			self._shown[index] = nil
-			part.CFrame = AWAY
-			table.insert(self._bits, part)
+			self.world.kit:Drop(part)
 			local stage = self.world.stage
 			if math.abs(self.aside - star.aside) <= REACH then
 				self.stars += 1
 				self.row = if self.line == star.line then self.row + 1 else 1
 				self.line = star.line
-				stage.Fx:Burst("stars", self.at + UP * 2, { size = 0.9, colour = part.Color })
+				local colour = STARS[star.line % 3 + 1]
+				stage.Fx:Burst("sparkle", self.at + UP * 2, { size = 1.6, colour = colour })
 				stage.Sound:Play(
 					"star",
 					{ pitch = 2 ^ (({ 0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26 })[min(self.row, 12)] / 12) }
@@ -251,16 +257,21 @@ function Flight:_stars()
 					stage.Fx:Burst(
 						"ring",
 						self.at + UP * 2,
-						{ size = 3, colour = part.Color, normal = Rules.heading(flight) }
+						{ size = 1.6, colour = colour, normal = Rules.heading(flight) }
 					)
 				end
 			end
 		else
 			local at = Rules.at(flight, star.t, star.aside) + UP * (2.6 + star.up)
 			local grow = clamp((4.2 - wait) / 0.5, 0, 1)
-			part.CFrame = if grow > 0
-				then CFrame.new(at) * CFrame.Angles(self.clock * 2 + index, self.clock * 3, pi / 4)
-				else AWAY
+			-- Upright and towards whoever comes, so that it is a star and not a splinter; it only rocks.
+			local rock =
+				CFrame.Angles(0, sin(self.clock * 3 + index) * 0.5, sin(self.clock * 2 + index) * 0.25)
+			part:PivotTo(
+				if grow > 0
+					then CFrame.lookAlong(at - UP * (1 - grow) * 3, Rules.heading(flight)) * rock
+					else AWAY
+			)
 		end
 	end
 end
@@ -329,10 +340,11 @@ function Flight:_air(dt: number)
 		if not self.popped then
 			self.popped = true
 			world.stage.Fx:Burst("ring", at, { size = 1.5 + studs * 0.12, colour = ICE, normal = UP })
-			world.host:Act("fall", {})
 		end
-		-- The player sits on her back.
-		frame = petAt * CFrame.new(0, petStuds * 0.72, 0)
+		local seat = world.host:Seat()
+		frame = petAt * (seat or CFrame.new(0, petStuds * 0.72, 0))
+		frame = CFrame.lookAlong(frame.Position, ahead)
+		pose = if self.options.size == 3 then "stand" else "sit"
 	else
 		local catch = clamp((self.t - 0.15) / 1.1, 0, 1)
 		catch = catch * catch * (3 - 2 * catch)
@@ -343,7 +355,7 @@ function Flight:_air(dt: number)
 		end
 	end
 	world.host:Player(frame, pose, share)
-	world.host:Pet(petAt, petStuds)
+	world.host:Pet(petAt, petStuds, if under then self.options.speed or studs * 2 else nil) -- she gallops before she touches
 	self:_stars()
 	if self.t > 1.2 and self.lines ~= true then
 		self.lines = true
@@ -354,7 +366,6 @@ function Flight:_air(dt: number)
 		self.options.soon(flight, self.stars)
 	end
 	if left <= 0 then
-		world.host:Player(petAt, "sit", 1) -- from here on she stands where her feet are
 		self:_land()
 	end
 end
@@ -408,6 +419,10 @@ function Flight:Stop()
 		self.shot = nil
 		self.world.stage.Fx:Lines(0)
 	end
+	for _, star in self._shown do
+		self.world.kit:Drop(star)
+	end
+	table.clear(self._shown)
 	self.board:Rest()
 	self.folder:Destroy()
 end

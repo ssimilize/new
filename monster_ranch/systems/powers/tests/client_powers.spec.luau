@@ -47,6 +47,31 @@ return function(t)
 			expect(#c:Problems()).toBe(0)
 		end)
 
+		it("lends its button and keys, and gets them back", function()
+			local _, _, c, Powers = game()
+			local pressed = 0
+			local back = Powers:Lend({
+				Power = function()
+					return "comet"
+				end,
+				Fill = function()
+					return 1
+				end,
+				Do = function()
+					pressed += 1
+				end,
+			})
+			c:Advance(0.3)
+			c:Press(Enum.KeyCode.Q)
+			expect(pressed).toBe(1)
+			expect(Powers._play:Count()).toBe(0)
+			back()
+			c:Press(Enum.KeyCode.Q)
+			expect(pressed).toBe(1)
+			expect(Powers._play:Count()).toBe(1)
+			expect(#c:Problems()).toBe(0)
+		end)
+
 		it("puts every thing back where it stood", function()
 			local h, p, c, Powers = game()
 			local row = beside(h, p, c)

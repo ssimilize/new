@@ -85,7 +85,7 @@ function Shows.bolt(s)
 			h:Bolt(s.key .. "b", s.mouth, to, 1.1, w * 0.6, s.colour, 5)
 		end
 		if s:Past(WAIT) then
-			s:Burst("sparks", to, 0.6)
+			s:Burst("sparkle", to, 0.6)
 		end
 	elseif s.size == 1 then
 		-- From thing to thing, one after the other; where there is none it runs along the ground.
@@ -105,7 +105,7 @@ function Shows.bolt(s)
 				h:Bolt(s.key .. "l" .. i, was, at, 1.6, w, if i % 2 == 0 then s.light else s.colour, 5)
 			end
 			if s:Past(when) then
-				s:Burst("sparks", at, 1.2)
+				s:Burst("sparkle", at, 1.2)
 			end
 			was, wasAt = at, when
 		end
@@ -127,14 +127,14 @@ function Shows.bolt(s)
 			h:Hoop(s.key .. "crown", CFrame.new(s.from + UP * 1) * FLAT, max(1, r), w * 0.7, s.light, 18)
 		end
 		if s:Past(WAIT) then
-			s:Burst("sparks", s.from + UP * s.high, 5)
+			s:Burst("sparkle", s.from + UP * s.high, 5)
 			s:Shake(0.3)
 		end
 	else
 		s:Sky("storm", 0, 1.6)
 		local back = s.from + UP * s.high
 		if s:Past(0.7) then
-			s:Burst("sparks", back, 14)
+			s:Burst("sparkle", back, 14)
 			s:Burst("wave", s.from, 9)
 			s:Flash(0.22)
 			s:Shake(0.8)
@@ -402,7 +402,7 @@ function Shows.comet(s)
 			h:Loop(s.key .. "e", "embers", goal + UP * 0.5, 0.4)
 		end
 		if s:Past(0.55) then
-			s:Burst("sparks", goal, 0.5)
+			s:Burst("sparkle", goal, 0.5)
 		end
 	elseif s.size == 1 then
 		-- Rolls along and leaves a warm bare lane.
@@ -697,7 +697,7 @@ function Shows.blackhole(s)
 			hole(s, "o", at, 0.75 * life(s, 0) * (1 - s:Ramp(1.2, 1.5)) + 0.02, w * 0.7)
 		end
 		if s:Past(1.45) then -- a burp, and a lost thing hops out
-			s:Burst("stars", at, 0.8, s.colour)
+			s:Burst("sparkle", at, 0.8, s.colour)
 		end
 		if s.t > 1.45 and s.t < 2.6 then
 			local u = (s.t - 1.45) / 1.15

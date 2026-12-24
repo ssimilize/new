@@ -149,7 +149,7 @@ local gestures: { [string]: (any, any, number, number) -> CFrame } = {}
 function gestures.bolt(self, one, t, high)
 	local base, buzz = one.base.Position, max(0, 1 - t / 0.5)
 	if one.first then
-		self:_burst(one, "sparks", base + UP * high * 0.8, clamp(high / 6, 0.6, 5))
+		self:_burst(one, "sparkle", base + UP * high * 0.8, clamp(high / 6, 0.6, 5))
 	end
 	if one.nature == "lamp" then
 		local on = if t < 0.5 then (if sin(t * 60) > 0 then 1 else 0.2) else 1 -- it flickers, then it is on
@@ -289,7 +289,7 @@ function gestures.blackhole(self, one, t, high)
 		one.found = true
 		self:_burst(
 			one,
-			if one.nature == "tree" then "petals" else "stars",
+			if one.nature == "tree" then "petals" else "sparkle",
 			one.base.Position + UP * high,
 			clamp(high / 8, 0.6, 4)
 		)

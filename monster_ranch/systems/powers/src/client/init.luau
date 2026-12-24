@@ -6,6 +6,8 @@
 	  Powers:Aim() -> x, z, key?           where it would go now
 	  Powers:Air(x, z) -> lift, light, slow       each 0 to 1: what hangs in the air there does to whoever moves in it (body)
 	  Powers:RegisterSpot(name, fn(key) -> x, z, high | nil)      where something is that is no thing of the land (wild, folk)
+	  Powers:Lend({ Power = fn() -> id, Fill = fn() -> 0..1, Do = fn() }) -> back()      the button and its keys belong to somebody else
+	  Powers:Stage({ kit, stage, parent?, height? }) -> Play       the shows on a stage of one's own: :Show(told, true), :Step(dt), :Clear()
 	Cue  Cast (told): the own one at the touch, with id = 0
 	Keys: Q, on a pad X.
 ]]
@@ -46,6 +48,7 @@ local spots: { [string]: (string) -> (number?, number?, number?) } = {}
 local fill, power = Live.Value(1), Live.Value("bolt")
 local rested = 0 -- by this client, until the server says otherwise
 local remove: (() -> ())? = nil
+local lent: any = nil
 
 function Powers:RegisterSpot(name: string, fn: (string) -> (number?, number?, number?))
 	spots[name] = fn
@@ -65,6 +68,41 @@ local function hers(): (string?, string?, string?)
 		return nil, nil, nil
 	end
 	return line.trick, line.id, monster.stuff
+end
+
+function Powers:Lend(what: any): () -> ()
+	lent = what
+	return function()
+		if lent == what then
+			lent = nil
+		end
+	end
+end
+
+local function nothing(): any
+	return nil
+end
+
+function Powers:Stage(options: any): any
+	return Play.new({
+		kit = options.kit,
+		stage = options.stage,
+		parent = options.parent,
+		say = ctx.UI.Say,
+		height = options.height or function()
+			return 0
+		end,
+		thing = nothing,
+		root = nothing,
+	})
+end
+
+local function press()
+	if lent then
+		lent.Do()
+	else
+		Powers:Cast()
+	end
 end
 
 function Powers:Ready(): boolean
@@ -223,12 +261,11 @@ local function button()
 		Off = function()
 			return fill() < 1
 		end,
+		Fill = fill,
 		Wants = function()
 			return fill() >= 1
 		end,
-		Do = function()
-			Powers:Cast()
-		end,
+		Do = press,
 	})
 end
 
@@ -292,11 +329,11 @@ function Powers.Start()
 			play:Step(dt * ctx.Stage.Time())
 		end, { name = "Show" })
 		ctx:OnStep(function()
-			local trick = hers()
+			local trick = if lent then lent.Power() else hers()
 			if trick then
 				power(trick)
 			end
-			fill(math.clamp(1 - (readyAt() - ctx:Now()) / PowerRows.REST, 0, 1))
+			fill(if lent then lent.Fill() else math.clamp(1 - (readyAt() - ctx:Now()) / PowerRows.REST, 0, 1))
 			if trick and not remove then
 				remove = ctx:Get("Hud"):Put("power", button)
 			elseif not trick and remove then
@@ -306,7 +343,7 @@ function Powers.Start()
 		end, { name = "Button", hz = 10 })
 		ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
 			if not taken and (input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonX) then
-				Powers:Cast()
+				press()
 			end
 		end))
 	end)

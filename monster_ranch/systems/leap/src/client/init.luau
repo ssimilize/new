@@ -8,7 +8,7 @@
 	A tap, the space bar or A: now! before the throw, a trick in the air. Steering is walking to the left and right.
 
 	Mount draws both bodies where Mount:Carry says. The landing is told half a second early, so that the server has put her there
-	when the hands are free again; then she is flung on at the speed of her size.
+	when the hands are free again; she runs on at the speed of her size.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -63,14 +63,22 @@ end
 
 local function host(): any
 	local Mount = ctx:Get("Mount")
-	local carry = { hero = nil :: any, pose = "ready", body = nil :: any, studs = 2 }
+	local carry = { hero = nil :: any, pose = "ready", body = nil :: any, studs = 2, speed = nil :: number? }
 	local one = {}
 	function one.Player(_, cframe, pose)
 		carry.hero, carry.pose = cframe, pose
 		Mount:Carry(carry)
 	end
-	function one.Pet(_, cframe, studs)
-		carry.body, carry.studs = cframe, studs
+	function one.Pet(_, cframe, studs, speed)
+		carry.body, carry.studs, carry.speed = cframe, studs, speed
+		local pet = Mount:Body()
+		if pet and speed then
+			pet:Drive(speed, 0)
+		end
+	end
+	function one.Seat()
+		local pet = Mount:Body()
+		return pet and pet:Local(if Mount:Size() == 3 then "head" else "back")
 	end
 	function one.Act(_, name, options)
 		local pet = Mount:Body()
@@ -140,6 +148,7 @@ function Leap:Go(row: any)
 		{
 			size = size,
 			studs = BigRows.SIZES[size + 1].studs,
+			speed = BigRows.SIZES[size + 1].speed,
 			plan = function(off)
 				return Rules.flight({
 					seesaw = row,
@@ -170,9 +179,7 @@ function Leap:Go(row: any)
 			soon = land,
 			done = function(flight, stars)
 				ctx.Cue:Publish("Landed", { to = flight.land, stars = stars })
-				local ahead, speed = Rules.heading(flight), BigRows.SIZES[size + 1].speed
 				Mount:Give("leap")
-				Mount:Fling(0, ahead.X * speed, ahead.Z * speed)
 				land(flight, stars)
 			end,
 		}

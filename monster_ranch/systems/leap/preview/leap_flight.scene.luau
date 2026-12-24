@@ -10,8 +10,10 @@ return function(s)
 	local function field(z, colour)
 		local part = Instance.new("Part")
 		part.Anchored, part.Size, part.Position = true, Vector3.new(1300, 4, 650), Vector3.new(0, -2, z)
-		part.Color, part.Material, part.Parent = colour, Enum.Material.Grass, s.workspace
+		part.Color, part.Material, part.Parent = colour, Enum.Material.SmoothPlastic, s.workspace
 	end
+	s.workspace.Ground:Destroy()
+	s:Camera(CFrame.lookAt(Vector3.new(22, 9, -560), Vector3.new(28, 8, -620)), 66)
 	field(-325, Color3.fromRGB(126, 200, 92))
 	field(-975, Color3.fromRGB(236, 238, 250))
 	field(-1625, Color3.fromRGB(214, 224, 246))
@@ -41,12 +43,18 @@ return function(s)
 		hero:Place(cframe)
 		hero:Pose(pose)
 	end
-	function host.Pet(_, cframe, tall)
+	function host.Seat()
+		return pet:Local("back")
+	end
+	function host.Pet(_, cframe, tall, speed)
 		if host.tall ~= tall then
 			host.tall = tall
 			pet:Resize(tall, 0)
 		end
 		pet:Place(cframe)
+		if speed then
+			pet:Drive(speed, 0)
+		end
 	end
 	function host.Act(_, name, options)
 		pet:Do(name, options)

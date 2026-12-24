@@ -99,7 +99,7 @@ function Wonders.storm(s, r)
 		end
 	end
 	if s:Every(2.6) then
-		s:Burst("sparks", frame.Position, r * 0.4)
+		s:Burst("sparkle", frame.Position, r * 0.4)
 	end
 end
 
@@ -174,7 +174,7 @@ function Wonders.cheese(s, r)
 	s.hand:Hoop(s.key .. "lens", frame, max(0.1, r * 0.42 * share), r * 0.1, PINK, 12)
 	if s:Past(0.5) then
 		s:Flash(0.3)
-		s:Burst("stars", frame.Position, r * 0.35)
+		s:Burst("skyburst", frame.Position, r * 0.35)
 	end
 end
 
@@ -210,7 +210,7 @@ function Wonders.burp(s, r)
 		ROSE
 	)
 	if out and s:Every(0.12) then
-		s:Burst("stars", frame * V(0, -size * 0.3, -size * 1.2), r * 0.3, COLOURS[floor(s.t * 8) % 5 + 1])
+		s:Burst("skyburst", frame * V(0, -size * 0.3, -size * 1.2), r * 0.3, COLOURS[floor(s.t * 8) % 5 + 1])
 	end
 end
 
