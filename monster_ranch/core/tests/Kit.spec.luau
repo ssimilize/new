@@ -255,6 +255,62 @@ return function(t)
 			expect(World.Kit:Get("jelly/fx_rock").Parent == nil).toBe(true)
 		end)
 
+		it("lets what stands already take and lose its shadow when the level moves", function()
+			local c, World = client()
+			local prefs = c.kernel.Prefs
+			prefs.Auto(false)
+			prefs.Quality(1) -- one slow second at the start
+			local big = World.Kit:Put("clay/fx_rock", C(0, 0, 0), { scale = 20 })
+			local never = World.Kit:Put("clay/fx_rock", C(80, 0, 0), { scale = 20, shadow = false })
+			local plain = World.Kit:Put("clay/fx_rock", C(120, 0, 0))
+			c:Advance(4, 1 / 30)
+			local size = plain:GetExtentsSize() -- now that its pieces are there
+			local middle = -- 3.8 studs: casts at level 3 only
+				World.Kit:Put("clay/fx_rock", C(40, 0, 0), { scale = 3.8 / math.max(size.X, size.Y, size.Z) })
+			c:Advance(1, 1 / 30)
+			local function casts(thing): boolean
+				local part = if thing:IsA("BasePart")
+					then thing
+					else thing:FindFirstChildWhichIsA("BasePart", true)
+				return part.CastShadow
+			end
+			expect(casts(big)).toBe(true)
+			expect(casts(never)).toBe(false)
+			prefs.Quality(2)
+			c:Advance(1, 1 / 30)
+			expect(casts(big)).toBe(true)
+			expect(casts(middle)).toBe(false)
+			prefs.Quality(3)
+			c:Advance(1, 1 / 30)
+			expect(casts(middle)).toBe(true)
+			expect(casts(never)).toBe(false)
+			prefs.Quality(2)
+			c:Advance(1, 1 / 30)
+			expect(casts(middle)).toBe(false)
+		end)
+
+		it("lets go of what nobody used for minutes on a phone, and keeps it on a PC", function()
+			for _, touch in { true, false } do
+				local h = t.TestKernel.new({ systems = {} })
+				local c = t.ClientHarness.new(h, h:Join(), { noBoot = true, touch = touch })
+				c:Boot()
+				local Kit = c.kernel.Core.World.Kit
+				expect(Kit.Roomy).toBe(not touch)
+				-- Real at once, or the plain one first because it has to be made again.
+				local function real(): boolean
+					local thing = Kit:Put("clay/fx_rock", C(0, 0, 0))
+					local found = thing:IsA("MeshPart") or count(thing, "MeshPart") > 0
+					Kit:Drop(thing)
+					return found
+				end
+				expect(real()).toBe(false)
+				c:Advance(3, 1 / 30)
+				expect(real()).toBe(true)
+				c:Advance(200, 0.5)
+				expect(real()).toBe(not touch)
+			end
+		end)
+
 		it("uses dropped things again, as good as new", function()
 			local c, World = client()
 			World.Kit:Put("clay/fx_rock", C(0, 0, 0))

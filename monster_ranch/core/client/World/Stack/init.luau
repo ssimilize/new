@@ -257,6 +257,9 @@ function Stack:_tell()
 			add(place)
 		end
 		local top = if self._way then math.floor(self._way.Top) + 2 else 0 -- the floor over the highest is seen, too
+		if self._world.Kit.Roomy then
+			top = math.max(top, Laws.WORLDS) -- there is room for all: no flight has to wait for its worlds
+		end
 		for _, worth in { true, false } do
 			for place = here + 3, top do
 				if self:_worth(place) == worth then

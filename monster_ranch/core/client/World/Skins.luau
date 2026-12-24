@@ -6,7 +6,8 @@
 	  the surface   a SurfaceAppearance of live pictures with relief and shine: only on things near the camera and not on
 	                weak devices. Live pictures flicker far away and cost 1.2 MB a craft, so at most LIVE crafts have one.
 
-		local skins = Skins.new(kernel, laid)      laid(tile, content) when a base is ready: Kit lays it on
+		local skins = Skins.new(kernel, laid, live?)      laid(tile, content) when a base is ready: Kit lays it on. live = so
+		                                                  many crafts may have a surface (default LIVE)
 		skins:Base(tile) -> Content or nil         nil = is being painted, `laid` will tell
 		skins:Surface(tile) -> SurfaceAppearance   to clone; nil = not yet, or too many others are in use: ask again later
 		skins:Used(tile)                           something near still wears it (say it at least every IDLE seconds)
@@ -32,10 +33,11 @@ local LIVE = 3
 local IDLE = 6
 local BASE_MB, LIVE_MB = 0.35, 1.2
 
-function Skins.new(kernel: Any, laid: (string, any) -> ())
+function Skins.new(kernel: Any, laid: (string, any) -> (), live: number?)
 	return setmetatable({
 		_kernel = kernel,
 		_laid = laid,
+		_most = live or LIVE,
 		_base = {}, -- [tile] = Content
 		_live = {}, -- [tile] = { surface, images, used }
 		_jobs = {}, -- tiles to paint
@@ -180,7 +182,7 @@ end
 
 -- Takes the longest unused surface away. False = all are in use.
 function Skins:_room(): boolean
-	if self._count < LIVE then
+	if self._count < self._most then
 		return true
 	end
 	local oldest, at = nil, os.clock() - IDLE

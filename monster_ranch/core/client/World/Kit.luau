@@ -5,7 +5,7 @@
 
 		Kit:Put(name, cframe, { scale, colour, parent, shadow }) -> instance
 		      parent   default workspace, false = none        colour   multiplies what is painted on it (Color3)
-		      shadow   default: only things bigger than SHADOW studs, and none on weak phones
+		      shadow   default: only things bigger than SHADOW studs, smaller ones too where the level is high
 		    A MeshPart, or a Model for several pieces: move it with PivotTo, its pivot is the origin of the recipe.
 		    A thing that is not here yet comes as a Model that shows its plain version first and changes by itself.
 		Kit:Get(name) -> instance             the same, not placed and without a parent
@@ -32,9 +32,13 @@
 	world just left goes last: it is still in sight below, and its things are put away and placed again while one looks at
 	them. The things of the systems in ALONE belong to no journey, and those of MOMENTS are seen at home but not all the
 	time: both are asked for one by one, when they are placed or when somebody expects them.
+	Without a touch screen it is a PC or a console and has the room (Kit.Roomy): all worlds stay once they are here, every
+	craft keeps its relief, and Stack asks for all of them while the player is still at home. With the room of a phone a PC
+	flew past plain things and loaded the same worlds again in every flight, up to 1.5 s in one frame.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local Packages = ReplicatedStorage.Packages
 
 local Bake = require(Packages.Craft.Bake)
@@ -50,9 +54,12 @@ Kit.__index = Kit
 
 local SLICE = 0.003 -- seconds of work a frame while things are missing
 local CHANGE, COVERED = 0.002, 0.01 -- seconds a frame for plain things that become real, and behind the cover
-local SHADOW = 5
+local SHADOW = { 5, 5, 2.6 } -- by Prefs.Quality; at 1 the engine draws none (Stage/Light)
+local SHADOWS = 48 -- so many things take or lose theirs in one look when the level has changed
 local SHELF = 24 -- idle ones kept of each thing
 local MEGABYTES = 64 -- of the 600 a small phone has: about 740,000 triangles
+local ROOMY = 256 -- on a PC or a console: all worlds and what players put up
+local CRAFTS = 16 -- so many keep their relief there (Skins.LIVE on a phone)
 local HOME = { toon = true, flight = true, birth = true } -- the ranch, everybody's flight, the night of the stars
 local ALONE = { Decor = true, Toys = true, Shop = true }
 local MOMENTS = { -- of these only what belongs to HOME: an egg of the Jelly Lagoon travels with its world
@@ -107,11 +114,14 @@ function Kit.new(kernel: Any)
 		_megabytes = 0,
 		_bare = 0,
 	}, Kit)
+	self.Roomy = not UserInputService.TouchEnabled
+	self._most = if self.Roomy then ROOMY else MEGABYTES
+	self._keep = if self.Roomy then math.huge else KEEP
 	self._skins = self._bin:Add(Skins.new(kernel, function(tile, picture)
 		self:_laid(tile, picture)
-	end))
+	end, if self.Roomy then CRAFTS else nil))
 	self._bin:Add(self._idle)
-	self._memory = Bake.memory(MEGABYTES)
+	self._memory = Bake.memory(self._most)
 	self.Memory = self._memory.Budget
 	self._line = self._bin:Add(Bake.new({
 		slice = SLICE,
@@ -144,6 +154,7 @@ function Kit.new(kernel: Any)
 	end, { name = "World.Kit", hz = 0.5 }))
 	self._bin:Add(kernel.Steps:Add(function()
 		self:_coats()
+		self:_shadows()
 	end, { name = "World.Kit.Skins", hz = 4 }))
 	self._change = self._bin:Add(kernel.Steps:Add(function()
 		self._spent = 0
@@ -311,7 +322,7 @@ function Kit:_batch(): { any }
 			if rank > 0 and rank ~= checked then
 				checked = rank
 				if not self:_room((self._dues + AT_A_TIME) * GUESS, rank) then
-					most = (MEGABYTES - self._megabytes) // GUESS - self._dues -- the half of a world is better than none
+					most = (self._most - self._megabytes) // GUESS - self._dues -- the half of a world is better than none
 				end
 			end
 			if #list >= most then
@@ -449,7 +460,7 @@ end
 -- Makes room for so many megabytes: the longest unused goes first, then the farthest of the worlds that are next, but
 -- none that comes before `rank`. Nothing of home and nothing that stands somewhere. False = there is not enough.
 function Kit:_room(megabytes: number, rank: number): boolean
-	if self._megabytes + megabytes <= MEGABYTES then
+	if self._megabytes + megabytes <= self._most then
 		return true
 	end
 	local now = self:_look()
@@ -480,7 +491,7 @@ function Kit:_room(megabytes: number, rank: number): boolean
 	end)
 	for _, one in list do
 		self:_forget(one.entry)
-		if self._megabytes + megabytes <= MEGABYTES then
+		if self._megabytes + megabytes <= self._most then
 			return true
 		end
 	end
@@ -496,7 +507,7 @@ function Kit:_tidy()
 		local entry = self._entries[name]
 		if entry.form then
 			local ahead = not entry.single and (HOME[entry.world] or self._rank[entry.world])
-			if not ahead and now - entry.used > KEEP then
+			if not ahead and now - entry.used > self._keep then
 				self:_forget(entry)
 			end
 		elseif entry.asked and not entry.never and now - entry.asked > AGAIN then
@@ -667,10 +678,37 @@ local function pieces(instance: Any, form: Any): { Any }
 end
 
 function Kit:_shadow(form: Any, record: Any): boolean
-	if record.shadow ~= nil then
-		return record.shadow
+	local level = self._kernel.Prefs.Quality()
+	record.level = level
+	if record.shadow == nil then
+		record.casts = form.largest * record.scale > SHADOW[level]
+	else
+		record.casts = record.shadow
 	end
-	return form.largest * record.scale > SHADOW and self._kernel.Prefs.Quality() > 1
+	return record.casts
+end
+
+-- The level moves while the game runs (Stage/Quality), and what stands already follows it. It was asked only once, when a
+-- thing was placed: one slow second at the start, and the whole ranch stood without shadows for good.
+function Kit:_shadows()
+	local level = self._kernel.Prefs.Quality()
+	if self._shaded == level then
+		return
+	end
+	local left = SHADOWS
+	for instance, record in self._put do
+		local form = record.form
+		if form and record.level ~= level and record.casts ~= self:_shadow(form, record) then
+			for index, part in pieces(instance, form) do
+				part.CastShadow = record.casts and form.parts[index].shadow
+			end
+			left -= 1
+			if left == 0 then
+				return
+			end
+		end
+	end
+	self._shaded = level
 end
 
 -- Puts the pieces into a model that was handed out before they were there.
