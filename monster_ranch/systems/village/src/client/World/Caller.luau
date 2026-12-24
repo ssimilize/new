@@ -194,7 +194,9 @@ function Caller:_glad()
 	ctx.Stage.Fx:Burst("hearts", at, { size = 1.4 })
 	ctx.Stage.Sound:Play("duet", { at = at })
 	local critter = self:_critter()
-	if critter then
+	if self._body then
+		self._body:Hop(2.2)
+	elseif critter then
 		critter:Do("cheer", { seconds = 2.5 })
 	end
 end

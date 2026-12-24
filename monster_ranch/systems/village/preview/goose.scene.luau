@@ -95,8 +95,21 @@ return function(s)
 	s:Shot("from the other end of the ranch")
 	big:SetSize(owner, tub, 1)
 	s:Camera(frame * CFrame.lookAt(Vector3.new(-4, 12, 62), Vector3.new(13, 6, 32)), 58)
-	s:Step(6)
-	s:Shot("it fits: she holds her breath")
+	local function wish(): any
+		local wishes = c.kernel.Core.Store:Get("global.Village.wishes.u" .. owner.UserId)
+		return wishes and select(2, next(wishes))
+	end
+	for _ = 1, 40 do
+		local row = wish()
+		if row and row.since then
+			break
+		end
+		s:Step(0.1)
+	end
+	s:Step(0.22)
+	s:Shot("it fits: she hops")
+	s:Step(5)
+	s:Shot("she holds her breath")
 	s:Step(7)
 	s:Shot("joy")
 end
