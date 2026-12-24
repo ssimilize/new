@@ -10,6 +10,8 @@ import hashlib, os, sys, tempfile
 _h = hashlib.md5(b"".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), "rb").read() for f in ("ring_rules.py", "duel.py", "teams.py")))
 os.environ["NUMBA_CACHE_DIR"] = os.path.join(tempfile.gettempdir(), "ring_solver", _h.hexdigest()[:12])  # new rules, new cache
 sys.dont_write_bytecode = True
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
 import numpy as np
 from numba import njit
 
@@ -20,15 +22,24 @@ BOLT, UPDRAFT, COPY, COMET, BUBBLE, FLOAT, HOLE, SLAM, LASSO, CLOUD, BLOOM, ECHO
 INK, JELLY, CLAY, PLUSH, FOIL, PAINT, FILM, FLUFF, MOON = range(1, 10)
 
 # fields of one side
-N_, ACT, LAST, LIM, MASK, SMALL, LOSE, BOOST, SEE, STUCK, STAR, PU, TU, CH, TRAP, HOPS = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 16, 19, 22, 23
-S = 24
+N_, ACT, LAST, LIM, MASK, SMALL, LOSE, BOOST, SEE, STUCK, STAR, PU, TU, CH, TRAP, HOPS, SPILL = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 16, 19, 22, 23, 24
+S = 25
 DBL = 2 * S
 SIZE = DBL + 1
 
 CFG0 = np.zeros(32, np.int64)
-# powers (index = number of the power), traits (index = 12 + number of the trait), see the comments in step()
-for _i, _v in ((BOLT, 1), (COPY, 4), (FLOAT, 4), (BLOOM, 2), (CLOUD, 1), (LASSO, 2), (ECHO, 2), (HOLE, 3), (COMET, 2), (12 + JELLY, 7), (12 + CLAY, 20), (12 + PLUSH, 6),
-               (12 + PAINT, 2), (12 + FILM, 4)):
+# powers (index = number of the power), traits (index = 12 + number of the trait). What the numbers mean, tried and rejected ones too:
+# bolt 0 only after a hit, 1 always, 2 after a hit and I may stay. updraft 0 one beat, 1 two. copy 0 wins outright, 1 to 3 weaker forms,
+# 4 one step better. comet 0 double for both, 1 next beat, 2 double for me. float 0 plain, 1 may stay, 2 and 3 only downwards, 4 wins ties.
+# hole 0 to 2 its biggest body is gone, 3 cannot grow. lasso 0 after a hit, 1 always, 2 if it is not bigger. cloud 0 small or tall,
+# 1 kitten or not, 2 the whole body, 3 and 4 as 0 and 1 and I may stay. bloom 0 kitten, 1 any body, 2 kitten or horse. echo 1 my hit counts
+# twice, 2 hangs until it hits, 3 one beat and the same body too, 4 both. jelly 0 to 6 the first hit in some body bounces off, 7 may come
+# back the same after the first hit, 8 after every hit. clay = percent of ties. plush 0 to 6 what is forbidden after its first hit (6: smaller),
+# +10 every hit, +20 may hop. foil 0 once, 1 always. paint 0 small or tall, 2 kitten or not, +1 every hit. film 0 may always stay, 1 once,
+# 2 first lost tap again, 3 may stay after a hit, 4 lost tap at two stars again. fluff 0 to 2 power ready 1 to 3 beats earlier, 3 power twice,
+# 4 hops free and in any body, 5 any body, 6 free. moon 0 one star on the bench once, 1 every time.
+for _i, _v in ((BOLT, 1), (COPY, 4), (FLOAT, 4), (BLOOM, 2), (CLOUD, 1), (LASSO, 2), (ECHO, 4), (UPDRAFT, 1), (HOLE, 3), (COMET, 2), (12 + JELLY, 7), (12 + CLAY, 20), (12 + PLUSH, 6),
+               (12 + PAINT, 2), (12 + FILM, 4), (12 + FOIL, 1), (12 + FLUFF, 6)):
     CFG0[_i] = _v
 NEED = 0  # CFG[0]: beats in the ring until the power is ready; 0 means 3
 FREE = 31  # CFG[31]: 0 = must change, but not after a tie; 1 = nobody must change; 2 = must change always
@@ -71,7 +82,7 @@ def bodies(s, o, m, tr, cfg, out):
             n += 1
         return n
     if m != s[o + ACT]:
-        if cfg[PLAIN_SWAP] == 2:
+        if cfg[PLAIN_SWAP] == 2 or (tr == FLUFF and cfg[12 + FLUFF] in (4, 5)):
             for b in range(lim + 1):
                 out[n] = b
                 n += 1
@@ -124,7 +135,7 @@ def actions(s, o, pw, tr, cfg, A):
     for m in range(s[o + N_]):
         if s[o + STAR + m] >= 3 and m != act:
             continue
-        if act >= 0 and m != act and (cfg[PLAIN_SWAP] == 1 or s[o + HOPS] >= cfg[MAXHOP] or s[o + STUCK] == 1 or s[o + STAR + act] >= 3):
+        if act >= 0 and m != act and (cfg[PLAIN_SWAP] == 1 or (s[o + HOPS] >= cfg[MAXHOP] and not (tr[m] == FLUFF and cfg[12 + FLUFF] in (4, 6))) or s[o + STUCK] == 1 or s[o + STAR + act] >= 3):
             continue
         nb = bodies(s, o, m, tr[m], cfg, out)
         see = m == act and s[o + SEE] > 0 and s[other + SEE] == 0
@@ -135,9 +146,9 @@ def actions(s, o, pw, tr, cfg, A):
                 A[k, 0] = m; A[k, 1] = out[i]; A[k, 2] = out[i]; A[k, 3] = out[i]; A[k, 4] = out[i]; A[k, 5] = 0
                 k += 1
         p = pw[m]
-        if m != act or p == 0 or s[o + PU + m] or s[o + CH + m] < need(tr[m], cfg):
+        if p == 0 or s[o + PU + m] or s[o + CH + m] < need(tr[m], cfg):
             continue
-        last = s[o + LAST]
+        last = s[o + LAST] if m == act else 4  # who hops in or comes next may use its power at once
         if p == CLOUD:
             if cfg[CLOUD] >= 3 and last < 4 and s[o + STUCK] != 1 and s[o + STAR + act] < 3:
                 got = False
@@ -147,6 +158,8 @@ def actions(s, o, pw, tr, cfg, A):
                     out[nb] = last
                     nb += 1
             k = maps(A, k, m, out, nb, cfg[CLOUD] % 3, 1)
+        elif p == FLOAT and last == 4:
+            continue
         elif p == FLOAT:  # lands late, one step up or down from the body it has (variant 1: or stays)
             lim = min(3, s[o + LIM])
             c = 0
@@ -233,13 +246,19 @@ def step(s, a, b, pw, tr, cfg, coin, t):
         p0 = 0
     if f1:
         p1 = 0
+    # a star left over from a comet falls on the newcomer
+    for o, m in ((0, m0), (S, m1)):
+        if s[o + SPILL] and s[o + ACT] < 0:
+            t[o + STAR + m] = min(2, t[o + STAR + m] + 1)
+            t[o + SPILL] = 0
     # clash
     w = W[x, y]
     if p0 == SLAM and x > y:
         w = 1
     if p1 == SLAM and y > x:
         w = -1
-    l0, l1 = s[LAST], s[S + LAST]
+    l0 = s[LAST] if s[ACT] == m0 else 4  # a newcomer has no last body
+    l1 = s[S + LAST] if s[S + ACT] == m1 else 4
     block = False
     both = False  # the copy hits as well: each of the two gets a star
     if p0 == COPY and p1 != COPY and l0 < 4 and w <= 0:  # the old body is still standing there too
@@ -329,17 +348,20 @@ def step(s, a, b, pw, tr, cfg, coin, t):
             if v == 7:
                 t[ol + TU + ml] = 1
     # an echo that hangs in the ring hits whoever steps into it with a body it beats
-    e0 = s[TRAP] > 0 and W[s[TRAP] - 1, y] > 0 and p1 != BUBBLE
-    e1 = s[S + TRAP] > 0 and W[s[S + TRAP] - 1, x] > 0 and p0 != BUBBLE
+    same = 0 if cfg[ECHO] >= 3 else 1
+    e0 = s[TRAP] > 0 and W[s[TRAP] - 1, y] >= same and p1 != BUBBLE
+    e1 = s[S + TRAP] > 0 and W[s[S + TRAP] - 1, x] >= same and p0 != BUBBLE
     if e0 and t[S + STAR + m1] < 3:
         t[S + STAR + m1] += 1
     if e1 and t[STAR + m0] < 3:
         t[STAR + m0] += 1
-    t[TRAP] = x + 1 if p0 == ECHO and cfg[ECHO] != 1 else (s[TRAP] if cfg[ECHO] == 2 and not e0 else 0)
-    t[S + TRAP] = y + 1 if p1 == ECHO and cfg[ECHO] != 1 else (s[S + TRAP] if cfg[ECHO] == 2 and not e1 else 0)
+    t[TRAP] = x + 1 if p0 == ECHO and cfg[ECHO] != 1 else (s[TRAP] if cfg[ECHO] in (2, 4) and not e0 else 0)
+    t[S + TRAP] = y + 1 if p1 == ECHO and cfg[ECHO] != 1 else (s[S + TRAP] if cfg[ECHO] in (2, 4) and not e1 else 0)
     if both and n and t[ow + STAR + mw] < 3:
         t[ow + STAR + mw] += 1
     if n and not ghost_l:
+        if pwin == COMET and t[ol + STAR + ml] + n > 3:
+            t[ol + SPILL] = 1  # what is left over falls on the next one that hops in
         t[ol + STAR + ml] = min(3, t[ol + STAR + ml] + n)
     if n:
         if pwin == BOLT and cfg[BOLT] == 2:
@@ -358,7 +380,7 @@ def step(s, a, b, pw, tr, cfg, coin, t):
         if tw == FILM and cfg[12 + FILM] == 3 and s[ow + TU + mw] == 0:
             t[ow + STUCK] = 2
             t[ow + TU + mw] = 1
-        if tw == PLUSH and (s[ow + TU + mw] == 0 or cfg[12 + PLUSH] >= 10):
+        if tw == PLUSH and (s[ow + TU + mw] == 0 or 10 <= cfg[12 + PLUSH] < 20):
             v = cfg[12 + PLUSH] % 10
             t[ow + TU + mw] = 1
             if cfg[12 + PLUSH] < 20:
@@ -406,7 +428,7 @@ def step(s, a, b, pw, tr, cfg, coin, t):
         t[o + LAST] = z
         if tr[q, m] == FILM and z == lz and cfg[12 + FILM] == 1:
             t[o + TU + m] = 1
-        t[o + HOPS] += s[o + ACT] >= 0 and s[o + ACT] != m
+        t[o + HOPS] += s[o + ACT] >= 0 and s[o + ACT] != m and not (tr[q, m] == FLUFF and cfg[12 + FLUFF] in (4, 6))
         t[o + ACT] = m
         if t[o + CH + m] < 3:
             t[o + CH + m] += 1

@@ -1,12 +1,12 @@
 """Three against three by self-play: python teams.py <seed> <games> [small|great] [out.npz]
 Both sides look one beat ahead (a solved matrix game) and judge what comes out with a value function that was learned
 from their own earlier games. Then the results of random teams are taken apart: what does each member, each pair add?"""
-import sys, time
+import os, sys, time
 from ring_rules import *
 import numpy as np
 from numba import njit
 
-F = 8 + 24 + 9 + 1  # what the judge looks at
+F = 8 + 24 + 9 + 1 + 24  # what the judge looks at
 
 
 def pre():
@@ -69,6 +69,14 @@ def features(s, pw, tr, cfg, G, f):
         if s[o + SEE]:
             f[41] += g
     f[0] = G[sets[0], sets[1]]
+    for q in range(2):  # a ready power is worth more when the next beat looks good: in the ring, or able to hop in
+        o = q * S
+        for m in range(s[o + N_]):
+            p = pw[q, m]
+            if p and s[o + STAR + m] < 3 and not s[o + PU + m] and s[o + CH + m] >= need(tr[q, m], cfg):
+                here = m == s[o + ACT]
+                if here or s[o + ACT] < 0 or (s[o + STUCK] != 1 and s[o + HOPS] < cfg[MAXHOP]):
+                    f[(42 if here else 54) + p - 1] += f[0]
 
 
 @njit(cache=True)
@@ -147,9 +155,12 @@ def fit(X, y, l2=2.0, it=12, w=None):
     """logistic regression (Newton)"""
     w = np.zeros(X.shape[1]) if w is None else w.copy()
     for _ in range(it):
-        q = 1 / (1 + np.exp(-X @ w))
-        H = (X * (q * (1 - q))[:, None]).T @ X + l2 * np.eye(len(w))
-        w += np.linalg.solve(H, X.T @ (y - q) - l2 * w)
+        H = l2 * np.eye(len(w)); g = -l2 * w
+        for i in range(0, len(X), 5000):  # in small bites, the PC is shared
+            x = X[i:i + 5000].astype(float)
+            q = 1 / (1 + np.exp(-x @ w))
+            H += (x * (q * (1 - q))[:, None]).T @ x; g += x.T @ (y[i:i + 5000] - q)
+        w += np.linalg.solve(H, g)
     return w, np.linalg.inv(H)
 
 
@@ -162,21 +173,21 @@ def teams(n, rng, plain=0.0, powers=range(1, 13), traits=range(1, 10)):
     return PW.astype(np.int64), TR.astype(np.int64)
 
 
-def learn(big, cfg, seed=0, rounds=5, n=5000, tap=0.5):
+def learn(big, cfg, seed=0, rounds=5, n=3500, tap=0.5):
     G = pre(); rng = np.random.default_rng(seed)
     w = np.zeros(F); w[[0, 1, 2, 3, 5, 6]] = [0.4, 1.2, -0.4, -0.8, -0.4, -0.8]; w[8:20] = .25; w[20:32] = .15; w[32:41] = .1
     for r in range(rounds):
         PW, TR = teams(n, rng, 0.1)
-        rec = np.zeros((n * 20, F + 1))
+        rec = np.zeros((n * 18, F + 1), np.float32)
         _, k = games(PW, TR, big, cfg, G, w, tap, 0.08, seed * 100 + r, 60, rec, np.zeros(6), np.zeros(4), np.zeros(13), w)
-        w, _ = fit(rec[:k, :F], rec[:k, F], 5.0, 12)
+        w, _ = fit(rec[:k, :F], rec[:k, F], 5.0, 8)
     return G, w
 
 
 def design(PW, TR, pairs=True):
     """members (12 + 9), pairs of powers in a team, power + trait in a team, trait + trait: side 0 minus side 1"""
     n = len(PW)
-    a = np.zeros((n, 2, 13)); b = np.zeros((n, 2, 10))
+    a = np.zeros((n, 2, 13), np.float32); b = np.zeros((n, 2, 10), np.float32)
     for m in range(3):
         for q in range(2):
             a[np.arange(n), q, PW[:, q, m]] += 1; b[np.arange(n), q, TR[:, q, m]] += 1
@@ -202,29 +213,34 @@ def members(PW, TR, y):
     print("traits: " + ", ".join(f"{names[12+i][0]} {v[12+i]:+.1f}" for i in np.argsort(-v[12:])) + f"  (error {e[12:].mean():.1f})", flush=True)
 
 
-if __name__ == "__main__":
-    seed, n = int(sys.argv[1]), int(sys.argv[2])
-    big = 2 if len(sys.argv) > 3 and sys.argv[3] == "small" else 3
-    cfg = CFG0.copy()
-    out = None
-    for a in sys.argv[4:]:
-        if a.endswith(".npz"):
-            out = a
-        else:
-            k, v = a.split("="); cfg[{"need": 0, "swap": 30, "free": 31, "hops": 29}.get(k, POWERS.index(k) if k in POWERS else 12 + TRAITS.index(k) if k in TRAITS else 0)] = int(v)
+def run(big, cfg, seed, n, out=None):
     t0 = time.time()
     P, Q, Y = [], [], []
     st, us, pu = np.zeros(6), np.zeros(4), np.zeros(13)
     for part in range(3):  # three judges, learned apart from each other
         G, w = learn(big, cfg, seed * 10 + part)
         PW, TR = teams(n // 3, np.random.default_rng(1000 + seed * 10 + part), 0.15)
-        y, _ = games(PW, TR, big, cfg, G, w, 0.5, 0.0, seed * 10 + part, 80, np.zeros((1, F + 1)), st, us, pu, w)
+        y, _ = games(PW, TR, big, cfg, G, w, 0.5, 0.0, seed * 10 + part, 80, np.zeros((1, F + 1), np.float32), st, us, pu, w)
         P.append(PW); Q.append(TR); Y.append(y)
     PW, TR, y = np.concatenate(P), np.concatenate(Q), np.concatenate(Y); n = len(y)
-    print(f"big {big} {' '.join(sys.argv[4:])}: {n} games, {time.time()-t0:.0f} s, beats {st[0]/n:.1f} (longest {st[4]:.0f}), ties {st[1]/st[0]:.0%}, "
+    print(f"big {big} {' '.join(sys.argv[4:])} {os.environ.get('RING', '')}: {n} games, {time.time()-t0:.0f} s, beats {st[0]/n:.1f} (longest {st[4]:.0f}), ties {st[1]/st[0]:.0%}, "
           f"swaps a side {st[2]/n:.2f}, powers used a side {st[3]/n:.2f}, bodies " + " ".join(f"{u:.0%}" for u in us / us.sum()))
     print("used per monster that has it: " + " ".join(f"{POWERS[i]} {pu[i]/(PW[:, 0] == i).sum():.0%}" for i in range(1, 13)))
     print("judge: next beat {:.2f} monster {:.2f} stars {:.2f} {:.2f} last beat {:.2f} bench stars {:.2f} {:.2f}".format(*w[:7]))
     members(PW, TR, y)
     if out:
         np.savez(out, PW=PW, TR=TR, y=y)
+
+
+if __name__ == "__main__":
+    seed, n = int(sys.argv[1]), int(sys.argv[2])
+    cfg = CFG0.copy()
+    out = None
+    for a in sys.argv[4:] + os.environ.get("RING", "").split():  # other variants than CFG0, for example RING="fluff=5 echo=3"
+        if a.endswith(".npz"):
+            out = a
+        else:
+            k, v = a.split("="); cfg[{"need": 0, "swap": 30, "free": 31, "hops": 29}.get(k, POWERS.index(k) if k in POWERS else 12 + TRAITS.index(k) if k in TRAITS else 0)] = int(v)
+    for cup in sys.argv[3].split("+"):
+        big = 2 if cup == "small" else 3
+        run(big, cfg, seed, n, out and out.replace(".npz", f"_{cup}{seed}.npz"))
