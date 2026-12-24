@@ -7,6 +7,7 @@ return function(t)
 	local function phone(lights: number, x: number, z: number)
 		local h = t.TestKernel.new({ systems = Real.SERVER })
 		local p = h:Join()
+		Real.ready(h, p)
 		local c = t.ClientHarness.new(h, p, {
 			clients = Real.CLIENT,
 			viewport = t.Roblox.Vector2.new(568, 320),
