@@ -16,10 +16,11 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Tasks.Config)
+local Rules = require(ReplicatedStorage.Systems.Tasks.Rules)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
-local Lands = require(ReplicatedStorage.Content.Lands)
 
 local Boo = require(script.Boo)
+local Dress = require(script.Dress)
 local Tug = require(script.Tug)
 
 local SEE, GONE = 420, 500 -- studs at which something is built, and taken away again
@@ -92,7 +93,7 @@ local function look()
 		if view and far > GONE then
 			drop(task)
 		elseif not view and far < SEE and place and kinds[place.kind] then
-			views[task] = kinds[place.kind].new(shelf, place, state)
+			views[task] = kinds[place.kind].new(Dress.of(shelf, place.land), place, state)
 		end
 	end
 end
@@ -132,12 +133,8 @@ function Tasks.Init(context)
 		local module = script.Kinds:FindFirstChild(row.module)
 		kinds[id] = module and require(module)
 	end
-	for land, rows in Config.PLACES do
-		for _, row in rows do
-			local place = table.clone(row) :: any
-			place.land, place.world = land, Lands.ById[land]
-			places[row.id] = place
-		end
+	for _, place in Rules.places() do
+		places[place.id] = place
 	end
 
 	ctx.Store:Watch("global.Tasks.open", function(open)

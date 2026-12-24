@@ -5,11 +5,13 @@
 	      casts = { { x, z, power } } that still count; x, z are studs from the middle of the problem
 	  Rules.state(problem, bodies, casts) -> right, { share }, { lights }
 	  Rules.day(now) -> game day, for what pays once a day
+	  Rules.places() -> { place }       all rows of Config.PLACES, in the world, each with its land and world = the row of content/Lands
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Config = require(script.Parent.Config)
 
 local Rules = {}
 
@@ -80,6 +82,32 @@ function Rules.state(problem: any, bodies: { any }, casts: { any }): (boolean, {
 		end
 	end
 	return right, shares, weights
+end
+
+function Rules.places(): { any }
+	local list = {}
+	for land, rows in Config.PLACES do
+		if not Lands.open(land) then
+			continue
+		end
+		local world = Lands.ById[land]
+		local function shift(points: any): any
+			local out = {}
+			for n, point in points do
+				out[n] = { point[1] + world.x, point[2] + world.z }
+			end
+			return out
+		end
+		for _, row in rows do
+			local place = table.clone(row) :: any
+			place.land, place.world, place.x, place.z = land, world, row.x + world.x, row.z + world.z
+			place.way = row.way and shift(row.way)
+			place.beds = row.beds and shift(row.beds)
+			place.out = row.out and shift({ row.out })[1]
+			table.insert(list, place)
+		end
+	end
+	return list
 end
 
 function Rules.day(now: number): number

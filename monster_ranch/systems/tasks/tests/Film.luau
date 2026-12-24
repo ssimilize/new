@@ -3,6 +3,7 @@
 		local f = Film.new(s, { task, at = { right, ahead }, turn?, size, lights?, sight? = studs of ground around, wild? = with wild ones, coat? = weather })
 		f:Go(right, ahead, turn?)   f:Size(size)   f:Slide(key, size)   f:Ask()   f:Now() -> open[task].now   f:View()
 		f:Look({ right, up, ahead }, { right, up, ahead }, fov?)   from outside      f:Eyes()   as the player sees it
+		f:At(task, right, ahead, size)     on to another place of the same land
 		f:Live(seconds)                    instead of s:Step where wild ones are in the picture
 	All places in the frame of the task, up from its ground. Without a turn she looks at the middle of the place; turn 0 looks where its
 	front looks. The things of the kit are here before the film starts: on a real server they are baked long before anybody comes.
@@ -26,22 +27,12 @@ function Film.new(s: any, options: any): any
 	self.real = Real.new(h, c, p, options.lights or 3)
 	local Land = self.real.Land
 	h:Advance(((options.hour or 10) - Land:Hour()) % 24 * 60)
-	local place = self.real.Tasks:Place(options.task)
-	self.place = place
 	self.Fit = require(s.game:GetService("ReplicatedStorage").Systems.Tasks.Fit)
-	self.frame = CFrame.new(place.x, Land:Height(place.x, place.z), place.z)
-		* CFrame.Angles(0, place.turn or 0, 0)
-	local Far = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Far)
-	local reach = options.sight or 256
-	local x0, z0 = math.floor((place.x - reach) / TILE) * TILE, math.floor((place.z - reach) / TILE) * TILE
-	for x = x0, place.x + reach, TILE do
-		for z = z0, place.z + reach, TILE do
-			local tile = Far.tile(x, z, TILE, 48)
-			tile.CastShadow, tile.Parent = true, s.workspace
-		end
-	end
+	self.sight, self.tiles = options.sight or 256, {}
+	self:_at(options.task)
 	local sea = Instance.new("Part")
-	sea.Anchored, sea.Size, sea.Position = true, Vector3.new(1400, 0.4, 1400), Vector3.new(0, -0.2, 0)
+	sea.Anchored, sea.Size = true, Vector3.new(1400, 0.4, 1400)
+	sea.Position = Vector3.new(self.place.world.x, -0.2, self.place.world.z)
 	sea.Color, sea.Transparency, sea.CastShadow = Color3.fromRGB(38, 176, 224), 0.25, false
 	sea.Parent = s.workspace
 	s:PaintedSky()
@@ -54,6 +45,39 @@ function Film.new(s: any, options: any): any
 	s:Step(2)
 	self:_baked()
 	return self
+end
+
+function Film:_at(task: string)
+	local place = self.real.Tasks:Place(task)
+	self.task, self.place = task, place
+	self.frame = CFrame.new(place.x, self.real.Land:Height(place.x, place.z), place.z)
+		* CFrame.Angles(0, place.turn or 0, 0)
+	local Far = require(self.s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Far)
+	local reach = self.sight
+	local x0, z0 = math.floor((place.x - reach) / TILE) * TILE, math.floor((place.z - reach) / TILE) * TILE
+	for x = x0, place.x + reach, TILE do
+		for z = z0, place.z + reach, TILE do
+			if not self.tiles[x .. " " .. z] then
+				local tile = Far.tile(x, z, TILE, 48)
+				tile.CastShadow, tile.Parent = true, self.s.workspace
+				self.tiles[x .. " " .. z] = tile
+			end
+		end
+	end
+end
+
+-- The next place of the same land.
+function Film:At(task: string, right: number, ahead: number, size: number)
+	self:Eyes()
+	self:_at(task)
+	self:Go(right, ahead)
+	self:Size(size)
+	self.s:Step(3)
+	self:_baked()
+	self.real:Run(function()
+		self.real.c.kernel:Get("Mount"):Eye():Behind()
+	end)
+	self.s:Step(1.5)
 end
 
 function Film:_baked()

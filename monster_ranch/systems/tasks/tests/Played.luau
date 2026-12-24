@@ -7,10 +7,8 @@ return function(t, rows)
 	local phone = require("./Phone")(t)
 	local FRAME = 1 / 20
 	local Config = {}
-	for _, places in t.Shared("Tasks", "Config").PLACES do
-		for _, place in places do
-			Config[place.id] = place
-		end
+	for _, place in t.Shared("Tasks", "Rules").places() do
+		Config[place.id] = place
 	end
 
 	describe("Played on a phone by its hints", function()

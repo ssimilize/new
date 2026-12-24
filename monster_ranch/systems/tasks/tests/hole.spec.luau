@@ -68,11 +68,9 @@ return function(t)
 
 		it("no two burrows touch", function()
 			local holes = {}
-			for _, land in Config.PLACES do
-				for _, row in land do
-					if row.kind == "hole" then
-						table.insert(holes, row)
-					end
+			for _, row in t.Shared("Tasks", "Rules").places() do
+				if row.kind == "hole" then
+					table.insert(holes, row)
 				end
 			end
 			for i, a in holes do

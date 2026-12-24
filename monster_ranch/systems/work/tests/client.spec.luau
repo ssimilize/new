@@ -57,6 +57,9 @@ return function(t)
 						state.lead = nil
 						return true
 					end,
+					Holds = function()
+						return 3
+					end,
 					Join = function()
 						return "m3"
 					end,
@@ -75,6 +78,18 @@ return function(t)
 					return state.lead and key(p, state.lead)
 				end,
 				Body = function()
+					return nil
+				end,
+				Place = function()
+					return c.character.PrimaryPart.CFrame
+				end,
+				Eye = function()
+					return nil
+				end,
+				Solids = function()
+					return { Set = function() end, Drop = function() end }
+				end,
+				Seen = function()
 					return nil
 				end,
 				Size = function()
@@ -315,7 +330,10 @@ return function(t)
 				}
 				c.character.PrimaryPart.CFrame = CFrame.new(at.X, 3, at.Z + 4)
 				c:Advance(0.7, FRAME)
+				expect(state.offers["work.use"].icon).toBe("leaf")
 				take(c, state, "work.use")
+				expect(c:Problems()).toEqual({})
+				expect(save.line.flower).toBeNil()
 				expect(h.kernel.State:GlobalRoot("Work").out["u" .. p.UserId].id).toBe("flower")
 				expect(Work:Uses().worn["u" .. p.UserId].id).toBe("flower")
 				c.character.PrimaryPart.CFrame = CFrame.new(at.X, 3, at.Z + 190)

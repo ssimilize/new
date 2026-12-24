@@ -412,14 +412,9 @@ function Tasks.Init(context)
 		end,
 	})
 	ctx:Global().open = {}
-	for land, rows in Config.PLACES do
-		for _, row in rows do
-			if row.later then
-				continue
-			end
-			local place = table.clone(row)
-			place.land = land
-			places[row.id] = place
+	for _, place in Rules.places() do
+		if not place.later then
+			places[place.id] = place
 			open(place)
 		end
 	end

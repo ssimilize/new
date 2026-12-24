@@ -25,7 +25,12 @@ return function(t)
 			local key = Wild:Spawn({ line = "inklet", stuff = "ink", size = 1, x = x, z = z, life = 120 })
 			expect(key ~= nil).toBe(true)
 			c:Advance(1, FRAME)
-			local before, popped = r:Stars(), false
+			local before, popped, told = r:Stars(), false, {}
+			c.kernel:_cue("Hud.Prompted"):Connect(function(id)
+				if id then
+					told[id] = true
+				end
+			end)
 			for _ = 1, 60 do -- as a child does it: always walk round to its back
 				local one = Wild:Get(key)
 				r:Go(one.x + math.sin(one.r) * 12, one.z + math.cos(one.r) * 12, one.r)
@@ -39,7 +44,7 @@ return function(t)
 					break
 				end
 			end
-			expect(popped).toBe(true)
+			expect({ popped = popped, told = told }).toEqual({ popped = true, told = { task_boo = true } })
 			c:Advance(0.5, FRAME)
 			expect(r:Stars() - before).toBe(20) -- a house behind a horse: one size up
 			expect(c:Problems()).toEqual({})
