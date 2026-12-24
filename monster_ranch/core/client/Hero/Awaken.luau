@@ -140,10 +140,8 @@ function Awaken:_step(dt: number)
 	end
 end
 
-function Awaken:_end()
-	self.Done = true
-	self:_drop()
-	self.effect:Stop()
+-- Gives back what belongs to everybody: the camera and the light. Her line of light and her name go too.
+function Awaken:_release()
 	if self._rim then
 		self._rim:Destroy()
 		self._rim = nil
@@ -154,6 +152,13 @@ function Awaken:_end()
 	end
 	self:Camera(nil)
 	self:Dark(0, 0.3)
+end
+
+function Awaken:_end()
+	self.Done = true
+	self:_drop()
+	self.effect:Stop()
+	self:_release()
 	self.hero:Face(nil)
 	self.hero.Lift = self._liftTo * 0.5
 	if self.aura then
@@ -197,10 +202,15 @@ function Awaken:Awake()
 	end
 end
 
+-- Also how Hero:Destroy ends it: a hero who goes in the middle of her film must not keep the camera.
 function Awaken:_drop()
 	if self._spare then
 		self.hero.Make.leave(self._spare)
 		self._spare = nil
+	end
+	if self.hero._gone and not self.Done then
+		self.Done = true
+		self:_release()
 	end
 end
 
