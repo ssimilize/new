@@ -8,6 +8,8 @@ return function(T, Content)
 			Go = { args = T.struct({ land = T.key(Content.Lands.ById) }), rate = 0.5 },
 			-- Whoever on his back hums along makes him quicker
 			Hum = { args = T.struct({ on = T.boolean }), rate = 1 },
+			-- She has touched the tail of this ranch's giant: it throws her onto his back (her client does it, the server lets it be so fast)
+			Tail = { args = T.struct({ user = T.userId }), rate = 1 },
 		},
 		Topics = {
 			"Stood", -- player, { on = { userId } }: he has got up, with those on his back

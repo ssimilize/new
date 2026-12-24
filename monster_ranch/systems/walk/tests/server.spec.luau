@@ -88,6 +88,25 @@ return function(t)
 			expect(w.Walk:On(p)[1]).toBe(p)
 		end)
 
+		it("throws up whoever touches his tail, a guest too, and nobody who is somewhere else", function()
+			local w = world(2)
+			local p, guest, h = w.players[1], w.players[2], w.h
+			h:Call(p, "Walk.Go", { land = "plush" })
+			h:Advance(30)
+			local far = w.Walk:Frame(p) * Vector3.new(0, 0, 160)
+			w.Mount:Put(guest, far.X, 0, far.Z, "test")
+			expect(h:Call(guest, "Walk.Tail", { user = p.UserId }).up).toBe(false)
+			h:Advance(2)
+			local tip = w.Walk:Frame(p) * Vector3.new(0, 0, -138)
+			w.Mount:Put(guest, tip.X, 0, tip.Z, "test")
+			expect(h:Call(guest, "Walk.Tail", { user = p.UserId }).up).toBe(true)
+			-- As fast as he throws her she is believed.
+			h:Advance(1)
+			local to = w.Walk:Frame(p) * Vector3.new(0, 1, Rules.LAND)
+			h:Call(guest, "Mount.Walk", { x = to.X, y = to.Y, z = to.Z, r = 0 })
+			expect(#w.Walk:On(p)).toBe(1)
+		end)
+
 		it("goes quicker when half of those on board hum, and not for somebody on the ground", function()
 			local w = world(2)
 			local p, below, h = w.players[1], w.players[2], w.h

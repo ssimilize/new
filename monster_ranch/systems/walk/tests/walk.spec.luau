@@ -124,5 +124,53 @@ return function(t)
 				before = feet
 			end
 		end)
+
+		it("throws whoever touches his tail onto his back, in every size he can carry", function()
+			local Motion = t.Shared("Mount", "Motion")
+			local Vector3, CFrame = t.Roblox.Vector3, t.Roblox.CFrame
+			local function sea()
+				return 0
+			end
+			local row = Walk.row("s3>b_jelly_1", 0)
+			local now = Walk.RISE + 20
+			for size = 0, 2 do
+				local deck = Walk.deck(row, now, sea)
+				-- The tip of his tail, where he drags it; and a little beside it.
+				for _, side in { -9, 0, 9 } do
+					local from = deck * CFrame.new(side, 0, -138)
+					local to = Walk.deck(row, now + Walk.FLY, sea) * CFrame.new(0, 0, Walk.LAND)
+					local me = Motion.new(from.X, 0, from.Z, 0, size)
+					local vy, vx, vz = Walk.toss(size, to.X - from.X, to.Z - from.Z, Walk.DECK)
+					Motion.fling(me, vy, vx, vz)
+					local t_, landed = 0, false
+					while t_ < 4 and not landed do
+						t_ += 1 / 60
+						local at = Walk.deck(row, now + t_, sea)
+						Motion.step(me, { x = 0, z = 0 }, 1 / 60, {
+							ground = function(x, z, feet)
+								local p = at:PointToObjectSpace(Vector3.new(x, at.Y, z))
+								return if Walk.back(p.X, p.Z) and (feet or 0) > Walk.DECK - 3
+									then Walk.DECK
+									else 0
+							end,
+							floor = function()
+								return nil
+							end,
+							push = function(x, z)
+								return x, z, nil, 0
+							end,
+							roof = function()
+								return math.huge
+							end,
+						})
+						landed = not me.air
+					end
+					local p = Walk.deck(row, now + t_, sea):PointToObjectSpace(Vector3.new(me.x, me.y, me.z))
+					if math.abs(p.Y) > 1 or not Walk.back(p.X * 1.15, p.Z * 1.15) then
+						error(string.format("size %d: %.0f %.0f %.0f after %.2f s", size, p.X, p.Y, p.Z, t_))
+					end
+				end
+			end
+		end)
 	end)
 end

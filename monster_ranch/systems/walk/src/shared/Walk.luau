@@ -15,9 +15,12 @@
 		Walk.up(row, now) -> boolean              he is on his feet, or getting there: the ranch is ground that moves
 		Walk.deck(row, now, ground) -> CFrame     the same as the ranch counts: its gate (+z) is where his head is
 		Walk.back(x, z) -> studs | nil            the floor up there in the numbers of the ranch; nil = beside him
+		Walk.toss(size, dx, dz, up) -> vy, vx, vz    the throw of his tail: over dx, dz and up onto his back, for Mount:Fling from a stand;
+		                                          his own way in that time (Walk.FLY seconds) belongs into dx, dz
 		Walk.feet(row, now, ground) -> { { x, y, z, up } }      four; up = 0 on the ground to 1
 ]]
 
+local Feel = require(game:GetService("ReplicatedStorage").Systems.Mount.Config)
 local Line = require(script.Parent.Line)
 
 export type Row = { path: string, at: number, set: { { number } }, sewn: { string }? }
@@ -38,6 +41,11 @@ local Walk = {
 	FRONT = 66,
 	BEHIND = 60,
 	ROOM = nil :: any,
+	TAIL = 9, -- so near the tip of his tail one touches it
+	CURL = 0.45, -- then it bends under her, and throws
+	THROW = 110, -- studs a second at most along the ground
+	FLY = 1.5, -- about so long she is in the air
+	LAND = -38, -- there she comes down, behind the middle
 }
 
 function Walk.row(path: string, at: number): Row
@@ -197,6 +205,25 @@ function Walk.room(where: () -> CFrame?, ground: Ground): any
 			return ground(p.X, p.Z) - at.Y
 		end,
 	}
+end
+
+-- The same sums as Mount's Motion, coarser: how long until she comes down at that height, and how much the air takes meanwhile.
+function Walk.toss(size: number, dx: number, dz: number, up: number): (number, number, number)
+	local feel = Feel.FEEL[size + 1]
+	local vy, y, t = 158, 0, 0
+	local v = vy
+	while t < 3 and (v > 0 or y > up) do
+		local g = Feel.GRAVITY * (if v < 0 then Feel.DROP elseif v < feel.jump * 1.02 then Feel.CUT else 1)
+		v = math.max(v - g / 60, -feel.fall)
+		y += v / 60
+		t += 1 / 60
+	end
+	local far = math.sqrt(dx * dx + dz * dz)
+	if far < 1e-3 then
+		return vy, 0, 0
+	end
+	local speed = math.min(far / t + feel.stop * 0.12 * t / 2, Walk.THROW)
+	return vy, dx / far * speed, dz / far * speed
 end
 
 -- Front left, hind right, front right, hind left: one after the other, so that three always stand.

@@ -10,6 +10,8 @@ He sleeps under every ranch. With eight lights of the home he gets up and carrie
 | client: `Giant` (body, neck, legs, tail: `shared/Kit`), `Pads` (cushions beside the gate: stand on one and he goes there), humming | |
 
 ## Decided here
+- **Up to one who walks:** the end of his tail drags over the ground. Touch it (no button) and it throws whoever it was, a guest too, onto his back,
+  up to the size of a house. `Walk.toss` does the sums of Mount's `Motion`; her client flies, the server lets her be so fast for three seconds.
 - He costs no lights. Whoever has eight has woken him (home), more is not asked, so nothing has to be lent and given back.
 - The first walk begins by itself twenty seconds after he got up (`Home.Rises`), to the nearest open land, if she has not chosen another on the cushions.
 - A full land: whoever has slept there longest, ten minutes at least and with nobody at home, goes back to Toon.

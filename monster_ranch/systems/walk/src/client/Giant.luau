@@ -3,6 +3,8 @@
 
 		Giant.new(ctx, ground) -> giant                 ground(x, z) -> studs
 		giant:Step(dt, now, row, far)                   far = studs from the eye: beyond FAR only what makes his outline
+		giant.tip = Vector3 | nil                      the end of his tail on the ground, while he is near
+		giant:Flick(now)                               it bends, and throws: Walk.CURL seconds later whoever stands there is in the air
 		giant:Destroy()
 
 	The ranch on him never sways: it is his deck and stands exactly where shared/Walk says, or things would slide about on it. What lives is
@@ -23,7 +25,7 @@ local LEG = 43 -- from hip to ankle
 local LIFT = 13 -- so high he picks up a foot
 local HIP = -19
 local SIDES = { -1, 1, 1, -1 } -- of the feet, as Walk.feet has them
-local TAIL = { { 36, -20 }, { 34, -37 }, { 30, -13 } } -- how long each piece is, how steep it hangs
+local TAIL = { { 36, -24 }, { 34, -44 }, { 30, 0 } } -- how long each piece is, how steep it hangs; the last one finds the ground itself
 local OUTLINE = { "body", "neck", "head", "leg1", "leg2", "leg3", "leg4" }
 local PARTS: { [string]: string } = {
 	body = "body",
@@ -90,6 +92,7 @@ function Giant:_wear(far: boolean)
 		self:_thing(id, if far and not table.find(OUTLINE, id) then nil else recipe)
 	end
 	if far then
+		self.tip = nil
 		self:_thing("eyes", nil)
 	end
 end
@@ -141,6 +144,10 @@ function Giant:_steps(feet: any, up: number)
 			self.dip = 1 -- his head nods with every step
 		end
 	end
+end
+
+function Giant:Flick(now: number)
+	self.flick = now
 end
 
 function Giant:Step(dt: number, now: number, row: any, far: number)
@@ -244,14 +251,28 @@ function Giant:Step(dt: number, now: number, row: any, far: number)
 		end
 		-- His tail comes after him, each piece a little later than the one before.
 		local at = deck * CFrame.new(0, -16, -55)
+		local since = now - (self.flick or -9)
+		local bend = if since < Walk.CURL
+			then 14 * sin(since / Walk.CURL * math.pi / 2) -- the tip comes up round her
+			else 14 * math.exp(-(since - Walk.CURL) * 5) + 62 * math.exp(
+				-(((since - Walk.CURL - 0.16) / (if since < Walk.CURL + 0.16 then 0.09 else 0.5)) ^ 2)
+			)
 		for k, one in TAIL do
 			local swing = rad(7 + 2 * k) * sin(now * 1.05 - k * 0.8) - self.turn * 0.35
+			local hang = rad(one[2]) * up
+			if k == 3 then
+				local ahead_ = at.Position - deck.LookVector * -one[1]
+				local down = at.Y - ground(ahead_.X, ahead_.Z) - 2.2
+				hang = -math.asin(math.clamp(down / one[1], -0.5, 0.95))
+			end
+			hang += rad(if k == 3 then bend elseif since > Walk.CURL then bend * 0.35 else 0)
 			at = CFrame.new(at.Position)
 				* (deck.Rotation * CFrame.Angles(0, swing, 0))
-				* CFrame.Angles(rad(one[2]), 0, 0)
+				* CFrame.Angles(hang, 0, 0)
 			place("tail" .. k, at)
 			at *= CFrame.new(0, 0, -one[1])
 		end
+		self.tip = at.Position
 	end
 	for thing, cframe in put do
 		thing:PivotTo(cframe)

@@ -73,6 +73,13 @@ return function(t)
 			local at = Client:Frame(p.UserId):PointToObjectSpace(c.kernel:Get("Mount"):Place().Position)
 			expect(math.abs(at.X) < 3 and math.abs(at.Z) < 3 and math.abs(at.Y) < 3).toBe(true)
 			expect(#Server:On(p)).toBe(1)
+			-- Down on the meadow, his tail drags past; I touch it and am up there again.
+			local tip = Client:Giant(p.UserId).tip
+			expect(tip ~= nil).toBe(true)
+			Mount:Put(p, tip.X, height(tip.X, tip.Z), tip.Z, "test")
+			c:Advance(4)
+			expect(c.kernel:Get("Mount"):Deck()).toBe("h_" .. p.UserId .. "_0")
+			expect(#Server:On(p)).toBe(1)
 			expect(c:Problems()).toEqual({})
 		end)
 	end)

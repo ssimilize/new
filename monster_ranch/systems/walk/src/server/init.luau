@@ -17,7 +17,7 @@
 	  * Two never meet: the second waits until his way is free. The plank from gate to gate comes later.
 	  * He stands still only for a Hill that is awake close by.
 
-	Cheats    Go is worth nothing to a cheat; Hum counts only on deck.
+	Cheats    Tail lets her be fast for three seconds, behind a giant who walks. Go is worth nothing to a cheat; Hum counts only on deck.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -418,6 +418,21 @@ function Walk.Init(context)
 	ctx.Net:Handle("Hum", function(player, args)
 		hums[player] = args.on or nil
 		return {}
+	end)
+	-- Any giant who is on his feet, whoever's he is.
+	ctx.Net:Handle("Tail", function(player, args)
+		local at, now = Mount:Where(player), ctx:Exact()
+		for _, other in ctx:Players() do
+			local row = if other.UserId == args.user then Walk:Row(other) else nil
+			if row and at and Rules.when(row, now).act == "walk" and not Mount:Busy(player) then
+				local p = Rules.deck(row, now, ground):PointToObjectSpace(Vector3.new(at.x, at.y, at.z))
+				if p.Z < -Rules.BEHIND and p.Z > -210 and math.abs(p.X) < 90 then
+					Mount:Lend(player, { studs = Rules.THROW }, 3)
+					return { up = true }
+				end
+			end
+		end
+		return { up = false }
 	end)
 	ctx:Every(1, function()
 		local now = ctx:Exact()

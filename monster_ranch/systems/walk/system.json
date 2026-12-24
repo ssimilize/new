@@ -7,7 +7,7 @@
 	"moscow": "should",
 	"depends_on": ["big", "home", "land", "mount", "hills"],
 	"api": ["Server Walk:Row(player)", "Server Walk:Land(player)", "Server Walk:On(player)", "Server Walk:Frame(player, now?)", "Server Walk:Go(player, land)", "Client Walk:Frame(user, now?)", "Client Walk:Up(user, now?)"],
-	"events": ["Actions Go Hum", "Topics Stood Left Lay"],
+	"events": ["Actions Go Hum Tail", "Topics Stood Left Lay"],
 	"extension_points": ["a place he can lie down in is a row of Lands.BEDS or Lands.SITES"],
 	"status": "building",
 	"budget": { "luau_heap_mb": 1, "instances": 600, "note": "client: four on their feet at most, one in full" }

@@ -109,6 +109,55 @@ local function hum(now: number)
 	end
 end
 
+-- Up to a giant who already walks: the end of his tail drags over the ground. Touch it, and it throws me onto his back.
+local thrown: any = nil -- { user, at = when it throws, sure }
+local free = 0 -- not again at once
+local function tails(now: number)
+	local Mount, Stage = ctx:Get("Mount"), ctx.Stage
+	if thrown then
+		local giant, row = giants[thrown.user], rowOf(thrown.user)
+		if now < thrown.at then
+			return
+		elseif giant and row and thrown.sure and not Mount:Busy() and Mount:Size() <= 2 then
+			local size, me = Mount:Size(), Mount:Place().Position
+			-- Where he will be when I come down.
+			local to = Walk:Frame(thrown.user, now + Rules.FLY) * Vector3.new(0, 0, Rules.LAND)
+			local seen = Mount:Seen(ctx.Player.UserId)
+			local v = seen and seen.velocity or Vector3.zero
+			local vy, vx, vz = Rules.toss(size, to.X - me.X, to.Z - me.Z, to.Y - me.Y)
+			Mount:Fling(vy, vx - v.X, vz - v.Z)
+			Stage.Sound:Play("whoosh", { at = me })
+			Stage.Sound:Play("bounce", { at = me, pitch = 0.8 })
+			Stage.Fx:Burst("dust", me, { size = 3, ground = ground(me.X, me.Z) })
+			Stage.Buzz("medium")
+		end
+		thrown = nil
+		return
+	elseif now < free or Mount:Busy() or Mount:Size() > 2 then
+		return
+	end
+	local me = Mount:Place().Position
+	for user, giant in giants do
+		local tip = giant.tip
+		if
+			tip
+			and (tip - me).Magnitude < Rules.TAIL + Mount:Size() * 2
+			and Rules.when(rowOf(user), now).act == "walk"
+		then
+			free = now + 6
+			local one = { user = user, at = now + Rules.CURL, sure = false }
+			thrown = one
+			giant:Flick(now)
+			Stage.Sound:Play("giant.look", { at = tip })
+			task.spawn(function()
+				local answer = ctx.Net:Request("Tail", { user = user })
+				one.sure = answer ~= nil and answer.up == true
+			end)
+			return
+		end
+	end
+end
+
 local function cushions(dt: number, now: number)
 	local mine = ctx.Player.UserId
 	local site = ctx:Get("Home"):Mine()
@@ -183,6 +232,7 @@ local function step(dt: number)
 		end
 	end
 	hum(now)
+	tails(now)
 	cushions(dt, now)
 end
 
