@@ -114,7 +114,7 @@ return function(t)
 			end
 		end)
 
-		it("Octavio: horse, house, kitten in turn, the other way round after a star", function()
+		it("Pulpino: horse, house, kitten in turn, the other way round after a star", function()
 			for seed = 1, 20 do
 				local log = fight("juggles", 2, seed, 30, chance(2))
 				expect(log[1].body).toBe(1)

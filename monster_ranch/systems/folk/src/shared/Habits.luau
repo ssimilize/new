@@ -98,7 +98,7 @@ local Habits: { [string]: Any } = {
 		end,
 		off = { 0.2, 0.9 },
 	},
-	-- Octavio: three balls fly round, horse, house, kitten, one a beat; whenever he is hit he juggles the other way round.
+	-- Pulpino: three balls fly round, horse, house, kitten, one a beat; whenever he is hit he juggles the other way round.
 	juggles = {
 		pick = function(view, rng)
 			local way = if recall(view, rng).hits % 2 == 0 then 1 else -1

@@ -2,7 +2,7 @@
 	The three champions of Jelly Lagoon, on the rig of all folk (Kit/muchling): body, head, arm, foot. Front +z.
 	  Moo       a cow in a swimming ring, with a bathing cap; the ring is what she trusts
 	  Custard   a pudding with sauce over his forehead and very thin nerves
-	  Octavio   an octopus who juggles; his fez has never fallen off
+	  Pulpino   an octopus who juggles; his fez has never fallen off
 	and what they give away: jelly/prize_ring (the ring, blown up again), _pudding, _balls (three balls that stay in the air)
 ]]
 local Dress = require(script.Parent.Parent.Dress)
@@ -290,7 +290,7 @@ kit["jelly/folk_custard_foot"] = function(make)
 	return dress(make, foot, 1.3, 0.065)
 end
 
--- ─── Octavio ─────────────────────────────────────────────────────────────────────────
+-- ─── Pulpino ─────────────────────────────────────────────────────────────────────────
 kit["jelly/folk_octavio"] = function(make)
 	local Shape = make.Shape
 	-- Six of his eight arms are his skirt; the other two juggle.

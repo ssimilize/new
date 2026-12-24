@@ -247,7 +247,7 @@ function Swaps:Shake(player: Any): any
 	if not (mine and theirs) and not deal.back then
 		local giver, body = if mine then player else friend, mine or theirs
 		if not self:_twice(giver, body) then
-			ctx:Fail("Give away only what is there twice.")
+			ctx:Fail("Only give away doubles.")
 		elseif self:_gifts(giver) >= Config.GIFTS then
 			ctx:Fail("Enough presents for today.")
 		end

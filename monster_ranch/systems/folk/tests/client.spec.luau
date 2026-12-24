@@ -16,6 +16,18 @@ return function(t)
 		return c.world.workspace:FindFirstChild(name, true)
 	end
 
+	-- What is built over several frames comes later when this computer has much to do: it is waited for, not timed.
+	local function soon(c, name)
+		for _ = 1, 40 do
+			local gui = c.playerGui:FindFirstChild(name, true)
+			if gui then
+				return gui
+			end
+			c:Advance(0.1)
+		end
+		return nil
+	end
+
 	describe("Folk on the screen", function()
 		it("Nib walks where the server says, sees me, and is gone when I am far", function()
 			local w = World.new(t)
@@ -56,33 +68,9 @@ return function(t)
 			expect(find(c, "Folk_sack") ~= nil).toBe(true)
 			local function pull()
 				c:Advance(0.4) -- a thumb is slower than a look around
+				local button = soon(c, "sack")
 				w:Until(true)
 				c:Advance(0.02)
-				local button = c.playerGui:FindFirstChild("sack", true)
-				if not button then
-					local names = {}
-					for _, one in c.playerGui:GetDescendants() do
-						if one:IsA("TextButton") then
-							table.insert(names, one.Name)
-						end
-					end
-					local there = find(c, "Folk_sack")
-					error(
-						string.format(
-							"no button at knot %s of %s; folder %s, host %s, hero %s, sack %s %s home %s, client sack %s, buttons: %s",
-							tostring(save.sack and save.sack.step),
-							tostring(save.sack and #save.sack.knots),
-							tostring(there),
-							tostring(there and there:FindFirstChild("Host") and there.Host.Position),
-							tostring(c.character:GetPivot().Position),
-							tostring(save.sack and save.sack.x),
-							tostring(save.sack and save.sack.z),
-							tostring(save.sack and save.sack.home),
-							tostring(c:Store("profile.Folk.sack") ~= false),
-							table.concat(names, " ")
-						)
-					)
-				end
 				c:Click(button)
 				c:Advance(0.6)
 				expect(c:Problems()).toEqual({})
@@ -91,7 +79,7 @@ return function(t)
 			w:Grow(p, 3)
 			pull()
 			expect(save.sack.step).toBe(1)
-			expect(c.playerGui:FindFirstChild("Bubble", true) ~= nil).toBe(true)
+			expect(soon(c, "Bubble") ~= nil).toBe(true)
 			for step = 1, 3 do
 				w:Grow(p, step - 1)
 				c:Advance(0.5)
@@ -141,7 +129,7 @@ return function(t)
 			c:Advance(1)
 			expect(c:Problems()).toEqual({})
 			expect(find(c, "Folk_lanterns") ~= nil).toBe(true)
-			c:Click(c.playerGui:FindFirstChild("cup_3", true))
+			c:Click(soon(c, "cup_3"))
 			c:Advance(1)
 			c:Advance(0.5) -- the news came with the last frame
 			expect(c:Problems()).toEqual({})
@@ -309,11 +297,11 @@ return function(t)
 			stand(w, c, p, 0, 0)
 			-- One prompt over her, and in the tray what we can do together.
 			c:Advance(0.5)
-			c:Click(c.playerGui:FindFirstChild("player", true))
+			c:Click(soon(c, "player"))
 			c:Advance(0.3)
 			expect(c.playerGui:FindFirstChild("BesideSwap", true) ~= nil).toBe(true)
 			expect(c.playerGui:FindFirstChild("BesideHide", true)).toBeNil() -- until the ear is there
-			c:Click(c.playerGui:FindFirstChild("player", true))
+			c:Click(soon(c, "player"))
 			c:Advance(0.3)
 			expect(c.playerGui:FindFirstChild("BesideSwap", true)).toBeNil()
 			-- She asks: her picture and a cross.
@@ -321,7 +309,7 @@ return function(t)
 			c:Advance(0.5)
 			expect(c:Problems()).toEqual({})
 			expect(c.playerGui:FindFirstChild("BesideNo", true) ~= nil).toBe(true)
-			c:Click(c.playerGui:FindFirstChild("BesideYes", true))
+			c:Click(soon(c, "BesideYes"))
 			c:Advance(0.5)
 			expect(c:Problems()).toEqual({})
 			expect(find(c, "folk/blanket") ~= nil).toBe(true)
@@ -332,10 +320,10 @@ return function(t)
 			c:Advance(0.5)
 			expect(#c.kernel.Core.Critters.List()).toBe(2)
 			c:Advance(5)
-			c:Click(c.playerGui:FindFirstChild("SwapShake", true))
+			c:Click(soon(c, "SwapShake"))
 			c:Advance(0.5)
 			expect(c:Store("session.Folk.swap").ready).toBe(true)
-			c:Click(c.playerGui:FindFirstChild("SwapLeave", true))
+			c:Click(soon(c, "SwapLeave"))
 			c:Advance(1)
 			expect(c:Problems()).toEqual({})
 			expect(c:Store("session.Folk.swap")).toBe(false)

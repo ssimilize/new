@@ -66,7 +66,7 @@ return {
 			name = "Drip",
 			den = { x = -340, z = 320, turn = 80 },
 			brains = { "copycat", "stubborn", "shy", "even" },
-			say = { hello = "It is only laundry!", lost = "Splat! You win!", won = "Slippery, me!" },
+			say = { hello = "It is only laundry!", lost = "Splat! You win!", won = "So slippery!" },
 		},
 	},
 	Champions = {
@@ -147,7 +147,7 @@ return {
 			say = {
 				hello = "One is missing. Always!",
 				lost = "Hoo! A perfect pair!",
-				won = "Left, something, left!",
+				won = "Left, left, and... left?",
 			},
 		},
 		thimble = {
@@ -203,7 +203,7 @@ return {
 		octavio = {
 			land = "jelly",
 			n = 3,
-			name = "Octavio",
+			name = "Pulpino",
 			hearts = 6,
 			team = { "tempestray", "orbiton", "lodebug" },
 			stuffs = { "jelly", "moon", "foil" },
