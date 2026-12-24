@@ -486,6 +486,7 @@ local function step(seconds: number)
 	for id, place in places do
 		local state = ctx:Global().open[id]
 		local kind = Config.KINDS[place.kind]
+		Sleep.two(state, place)
 		if state.till then
 			home(place, state, time)
 			local rested = time >= state.till + (kind.rest or Config.REST)

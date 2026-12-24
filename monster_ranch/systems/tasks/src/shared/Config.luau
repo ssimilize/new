@@ -341,10 +341,26 @@ return {
 			sew = "game",
 			rest = 90,
 		},
+		turnip = {
+			module = "Pair",
+			view = "Turnip",
+			bodies = 2,
+			two = true,
+			verb = "pull",
+			icon = "friends",
+			length = "short",
+			mood = "wild",
+			seconds = 5,
+			well = 20,
+			stars = 110,
+			sew = "game",
+			rest = 60,
+		},
 		zip = {
 			module = "Pair",
 			view = "Zip",
 			bodies = 2,
+			two = true,
 			verb = "pull",
 			icon = "friends",
 			length = "short",
@@ -359,6 +375,7 @@ return {
 			module = "Pair",
 			view = "Mould",
 			bodies = 2,
+			two = true,
 			verb = "fit",
 			icon = "friends",
 			length = "short",
@@ -371,6 +388,7 @@ return {
 		},
 		rope = {
 			module = "Rope",
+			two = true,
 			verb = "pull",
 			icon = "friends",
 			length = "short",
@@ -453,6 +471,7 @@ return {
 			{ id = "snail_scale", kind = "scales", x = -450, z = -210, turn = 1.2 },
 			{ id = "sun_shade", kind = "lamps", x = -262, z = -240 },
 			{ id = "flower_door", kind = "flower", x = -60, z = -470 },
+			{ id = "big_turnip", kind = "turnip", x = 100, z = -60 },
 			{ id = "hedge_cart", kind = "rope", x = 440, z = 70, turn = -1.57 },
 			{ id = "picnic", kind = "picnic", x = 200, z = -450 },
 			{
@@ -699,6 +718,7 @@ return {
 	} :: { [string]: { Place } },
 
 	NEAR = 40, -- studs from a hole or a start at which one may begin
+	TWO = 45, -- studs: two who stand so near to a game for two wake it
 	UNDER = -240, -- height of the floor inside a mouse hole, right under its entrance
 	-- The games that only this land has: the first of them sews the piece "game" of its patch. Every other game with sew = "game" pays the
 	-- same, but sews nothing there.

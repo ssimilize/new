@@ -19,6 +19,7 @@ Rope.REACH = 13 -- so near to it she holds it
 Rope.WAY = 13 -- studs the cart goes for 1
 Rope.HEELS = 0.7 -- seconds one sees it coming
 Rope.READY = 1.4 -- seconds after she took it
+Rope.TWO = -0.12 -- two of them hold against the heave, even if both are only horses
 Rope.BRACE = 0.3 -- so long the first jerk takes: whoever slides up with it is not too late
 -- of a kitten, a horse, a house, a hill
 local PULL = {
@@ -71,11 +72,15 @@ function Rope.sum(phase: string, sizes: { number }): number
 	if #sizes == 0 then
 		return if phase == "heave" then -0.3 else 0
 	end
-	local best, rest = -math.huge, 0
+	local best, rest, strong = -math.huge, 0, 0
 	for _, size in sizes do
 		local pull = Rope.pull(phase, size)
 		best = math.max(best, pull)
 		rest += math.max(0, pull)
+		strong += if size >= 1 then 1 else 0
+	end
+	if phase == "heave" and strong >= 2 then
+		best = math.max(best, Rope.TWO)
 	end
 	return best + (rest - math.max(0, best)) / 3
 end

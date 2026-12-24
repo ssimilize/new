@@ -4,6 +4,7 @@
 	places. One alone sets a friend down in one print and rides into the other; two players take one each.
 
 	zip    (Plush) the thread in the teeth wants a kitten that pulls it out, the tongue somebody strong; then the other way round
+	turnip (Toon) the easy one, two lights each: both pull at the leaves, now and then one digs as a kitten; it flies out, and they with it
 	mould  (Jelly) a pudding slides about on a tray; whoever stands on its handles weighs what the size weighs, and it has to be level
 
 		Pair.make(seed, kind) -> { { a, b } }       the sizes the two prints ask for, one step after the other
@@ -18,11 +19,12 @@ local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
 
 local Pair = {}
 
-Pair.HOLD = { zip = 1.8, mould = 1.6 } -- seconds both have to stand right
+Pair.HOLD = { zip = 1.8, mould = 1.6, turnip = 1.1 } -- seconds both have to stand right
 Pair.LATE = 9 -- seconds both stand there and it is wrong: the pudding slides off (nothing is lost but the third flag)
 local STEPS = 4
 local SPOTS = {
 	zip = { { x = -7, z = 17, reach = 8 }, { x = 33, z = 0, reach = 10 } },
+	turnip = { { x = -19, z = 5, reach = 9 }, { x = 19, z = 5, reach = 9 } },
 	mould = { { x = -25, z = 0, reach = 9 }, { x = 25, z = 0, reach = 9 } },
 }
 
@@ -37,6 +39,10 @@ function Pair.make(seed: number, kind: string): { { number } }
 			steps[n] = if n % 2 == 1 then { 0, 2 } else { 2, 0 }
 		end
 		return steps
+	end
+	if kind == "turnip" then
+		-- first together, then one of them digs, and together again
+		return { { 1, 1 }, if rng:Chance(0.5) then { 0, 1 } else { 1, 0 }, { 1, 1 } }
 	end
 	local ways = { { 2, 1 }, { 1, 2 }, { 1, 1 } }
 	local last = 3 -- it never begins in the middle
@@ -79,7 +85,7 @@ function Pair.state(
 	b: { number }
 ): (boolean, boolean, number, boolean, boolean)
 	local here = #a > 0 and #b > 0
-	if kind == "zip" then
+	if kind ~= "mould" then
 		local one, two = does(want[1], a), does(want[2], b)
 		return one and two, here, 0, one, two
 	end

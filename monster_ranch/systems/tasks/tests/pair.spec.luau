@@ -5,7 +5,7 @@ return function(t)
 	local Fit = t.Shared("Tasks", "Fit")
 	local Plan = t.Shared("Tasks", "Kinds.Pair")
 	local Big = t.Content("Big")
-	local IDS = { zip = "stuck_zip", mould = "sliding_mould" }
+	local IDS = { zip = "stuck_zip", mould = "sliding_mould", turnip = "big_turnip" }
 
 	-- What she does with one light too many she cannot: four lights, slid as the hint says.
 	local function play(w: any, p: any, id: string): number
@@ -94,6 +94,34 @@ return function(t)
 				end
 				expect({ w:State(id).now.n, w.paid.star }).toEqual({ 1, 0 })
 			end
+		end)
+
+		it("is easy in Toon Meadows: a light each is enough", function()
+			local w = World.new()
+			local one, two, place = w:Join(1), w:Join(1), w.Tasks:Place("big_turnip")
+			local spots = Plan.spots("turnip")
+			w:Go(one, Fit.out(place, spots[1].x, spots[1].z))
+			w:Go(two, Fit.out(place, spots[2].x, spots[2].z))
+			for _ = 1, 30 do
+				local state = w:State("big_turnip")
+				if state.till then
+					break
+				end
+				local want = Plan.make(state.now.seed, "turnip")[state.now.n]
+				w:Size(one, want[1])
+				w:Size(two, want[2])
+				w.h:Advance(0.4)
+			end
+			expect(w:State("big_turnip").till ~= false).toBe(true)
+			expect(w.paid.star).toBe(220)
+		end)
+
+		it("are on the map: the games for two of a land", function()
+			local ids = {}
+			for _, place in t.Shared("Tasks", "Rules").two("toon") do
+				ids[place.id] = true
+			end
+			expect(ids).toEqual({ big_turnip = true, hedge_cart = true })
 		end)
 
 		it("lets the pudding slide off when both stand there wrong for long", function()

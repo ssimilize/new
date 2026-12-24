@@ -5,6 +5,7 @@
 
 		Sleep.still(player, kind) -> boolean
 		Sleep.ask(player, place) -> nil | answer      nil: it is awake now, go on; else what Begin answers: it only snores
+		Sleep.two(state, place)                       a game for two (Config two) wakes by itself when two stand at it
 		Sleep.quiet(state, place) -> boolean          everybody who stands near still lets it sleep: it does not move
 ]]
 local Config = require(game:GetService("ReplicatedStorage").Systems.Tasks.Config)
@@ -34,6 +35,18 @@ function Sleep.ask(player: any, place: any): any
 	end
 	shelf.Oops(player, place.id, "asleep")
 	return { fit = "asleep" }
+end
+
+function Sleep.two(state: any, place: any)
+	if not Config.KINDS[place.kind].two or not ctx:GetSystem("Caps") then
+		return
+	end
+	local here = shelf.Mount:Within(state.x, state.z, Config.TWO)
+	for _, player in if #here > 1 then here else {} do
+		if Sleep.still(player, place.kind) then
+			ctx:GetSystem("Caps"):Wake(player, place.kind)
+		end
+	end
 end
 
 function Sleep.quiet(state: any, place: any): boolean

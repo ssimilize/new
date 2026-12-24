@@ -126,7 +126,7 @@ local function fold(look: Look): any
 	return function(make)
 		local Shape = make.Shape
 		local roll = Shape.ball(V(13, T + 3, 13), 3, 2.6):Paint(look.roll):Move(0, T / 2, 0)
-		roll:Split(function(x, y, z)
+		roll:Split(function(_, y, z)
 			if look.kind == "seam" then
 				return 0.3 - math.abs(z) -- one quilting line
 			end

@@ -6,6 +6,7 @@
 	  Rules.state(problem, bodies, casts) -> right, { share }, { lights }
 	  Rules.day(now) -> game day, for what pays once a day
 	  Rules.world(spot) -> { x, z }     spot = { land, x, z }
+	  Rules.two(land?) -> { place }     the games for two (Config two = true): a pin on the map when a friend is here
 	  Rules.places() -> { place }       all rows of Config.PLACES, in the world, each with its land and world = the row of content/Lands
 ]]
 
@@ -119,6 +120,16 @@ end
 
 function Rules.day(now: number): number
 	return math.floor(now / Lands.DAY)
+end
+
+function Rules.two(land: string?): { any }
+	local list = {}
+	for _, place in Rules.places() do
+		if Config.KINDS[place.kind].two and (not land or place.land == land) then
+			table.insert(list, place)
+		end
+	end
+	return list
 end
 
 return Rules

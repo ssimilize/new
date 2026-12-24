@@ -102,7 +102,7 @@ return function(t)
 			expect(w:State(ID).now.won).toBe(Plan.WIN)
 			expect(seconds > 6).toBe(true)
 			expect(w.paid.star).toBe(90)
-			expect(#w.paid.sewn).toBe(1)
+			expect(#w.paid.sewn).toBe(0) -- not the game that only this land has
 		end)
 
 		it("whoever flies twice begins again and has lost nothing", function()
