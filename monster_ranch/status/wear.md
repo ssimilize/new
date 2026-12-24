@@ -12,3 +12,8 @@ State on 2026-12-24, 23:55Z. A session that takes this lane over reads this firs
 8. Specs: `check` (light) was green for every piece before the paint was kept (7); it runs again for the changed ones. The long ones (hero_wear/held, hero_hair/mix, hero/pieces_2 to 8) wait in line `wear` and have not run since the changes.
 9. Open: riding pictures in all four sitting poses for the lands but Toon, Plush, Jelly; one picture of all nine; heads told apart at 60 pixels.
 10. Tools: `python tools/line.py wear --show`; quick look `zz_look` (README of hero_wear, step 5); painted sheets only after 26 December, 16:58 UTC.
+
+If the computer went off (battery, 24 December about 22:10Z): all code is committed up to adf8b29f. Line `wear` is kept in `build/line/wear.json` (copy `wear.kept.json`); start its worker again with
+`python tools/line.py wear`. First of all run `lune run systems/hero_wear/tools/lost` (it had not finished) and give its output to `python build/tailor/keep_paint.py <file>`. Two helpers were
+running: one looks at the effects of Moon, Film and Painted, the other mends the end of Clay's entrance (`hero.Shift` stays) and measures Foil and Fluff; start fresh ones, their files are all in.
+Lanes studio and folk do not know the nine champion pieces yet: studio puts them into `content/Wardrobe` as champion1 to 3 of toon, plush and jelly, folk lets the champions wear the same.
