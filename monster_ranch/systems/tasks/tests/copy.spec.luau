@@ -10,7 +10,7 @@ return function(t)
 		local place = w.Tasks:Place(ID)
 		w:Go(p, place.x, place.z)
 		w:Size(p, 1)
-		expect(w.h:Call(p, "Tasks.Begin", { task = ID })).toBe(true)
+		expect(w.h:Call(p, "Tasks.Begin", { task = ID })).toEqual({})
 		return p, function()
 			return w.h:Session(p, "Tasks").now
 		end

@@ -281,7 +281,6 @@ local of: { [string]: any } = {
 			p:Kick("horn", "fat", 0.35)
 			p:Kick("horn", "tilt", -8)
 			p:Burst("stars", V(0, 9, 2.4), { size = 1 + 0.3 * size })
-			p:Sound("horn", 1.2 - 0.12 * size, 0.6)
 		end,
 	},
 }

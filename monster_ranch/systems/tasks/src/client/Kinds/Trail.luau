@@ -57,14 +57,20 @@ function Trail:_drop(n: number)
 	self.prints[n] = nil
 end
 
+function Trail:_sweep()
+	for _, step in self.steps do
+		if step.model then -- the last of them may not have been trodden yet
+			self.shelf.Kit:Drop(step.model)
+		end
+	end
+	self.steps = {}
+end
+
 function Trail:_clear()
 	for n in self.prints do
 		self:_drop(n)
 	end
-	for _, step in self.steps do
-		self.shelf.Kit:Drop(step.model)
-	end
-	self.steps = {}
+	self:_sweep()
 end
 
 function Trail:Show(state: any)
@@ -99,10 +105,7 @@ function Trail:_opened(n: number)
 	stage.Fx:Burst("stars", one.at.Position + V(0, 2, 0), { size = 0.8 + one.scale })
 	stage.Buzz("light")
 	one.opened = self.time
-	for _, step in self.steps do
-		self.shelf.Kit:Drop(step.model)
-	end
-	self.steps = {}
+	self:_sweep()
 	local scale = math.max(0.16, one.scale * 0.35)
 	local apart = math.max(APART, one.scale * 7)
 	for i = 1, STEPS do

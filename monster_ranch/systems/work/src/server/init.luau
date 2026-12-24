@@ -2,7 +2,7 @@
 	Work, server: a monster does what it was shown, also while you are away. One place makes one work each time, and how large its
 	worker is decides which one (content/Works, shared/Tables). Messages: shared/Contract.luau. Save, session and global: Day.luau.
 
-	Hears     Friends.Team, Friends.Joined, Big.Sized, Home.Stepped, Home.Changed
+	Hears     Friends.Team, Friends.Joined, Big.Sized, Home.Stepped, Home.Changed, Tasks.Done
 
 	API
 	  Work:Busy(player, id) -> string?        the workplace of this monster, also while it is out with you
@@ -139,7 +139,7 @@ local function rest(player: any, args: any): any
 end
 
 -- A basket is unpacked at once: fruit is for the hand. The land it lies in gives it, and lands she has been to.
-local function unpack(player: any)
+local function basket(player: any)
 	while Work:Use(player, "fruit") do
 		for _ = 1, Config.FRUIT do
 			local save = ctx:Section(player)
@@ -159,7 +159,7 @@ end
 local function fetch(player: any): any
 	local works = day:Take(player)
 	if #works > 0 then
-		unpack(player)
+		basket(player)
 		ctx.Bus:Publish("Fetched", player, { works = works })
 	end
 	return { works = works }
@@ -196,6 +196,12 @@ function Work.Init(context)
 	end)
 	ctx.Bus:Subscribe("Home.Changed", function(player)
 		day:Stands(player)
+	end)
+	-- The pinwheel has shown where something was: it has flown away with the wind.
+	ctx.Bus:Subscribe("Tasks.Done", function(player, news)
+		if news.paid then
+			Work:Use(player, "pinwheel")
+		end
 	end)
 	-- Somebody gave her another size at her place. While she walks with her player that is another matter.
 	ctx.Bus:Subscribe("Big.Sized", function(_, news)

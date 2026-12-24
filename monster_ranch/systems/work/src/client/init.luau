@@ -19,6 +19,7 @@ local HomeConfig = require(replicated.Systems.Home.Config)
 local Config = require(replicated.Systems.Work.Config)
 local Places = require(replicated.Systems.Work.Places)
 local Crew = require(script.Crew)
+local Pinwheel = require(script.Pinwheel)
 local Thoughts = require(script.Thoughts)
 
 local Work = { Name = "Work", Dependencies = { "Home" } }
@@ -276,8 +277,10 @@ function Work.Start()
 	ctx.Store:WhenReady(function()
 		Live.Untrack(shelf)
 		thoughts = Thoughts.new(ctx)
+		local pinwheel = Pinwheel.new(ctx)
 		ctx:OnStep(function(dt)
 			thoughts:Step(dt)
+			pinwheel:Step(dt)
 			look -= dt
 			if look > 0 then
 				return
@@ -302,6 +305,7 @@ function Work.Start()
 		ctx.Bin:Add(function()
 			quiet()
 			thoughts:Destroy()
+			pinwheel:Destroy()
 			ctx.Stage.Works:Set({})
 		end)
 	end)

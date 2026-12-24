@@ -212,6 +212,23 @@ return function(t)
 		end)
 	end)
 
+	describe("The pinwheel", function()
+		it("stands still far from everything, turns quicker the nearer, and forgets what rests", function()
+			local h, _, c = boot()
+			local Pinwheel = c:require(c.systems:FindFirstChild("Work").Pinwheel)
+			expect(Pinwheel.pace(121)).toBe(0)
+			expect(Pinwheel.pace(100) > 0 and Pinwheel.pace(30) > 2 * Pinwheel.pace(100)).toBe(true)
+			local at = t.Roblox.Vector3.new(0, 0, 0)
+			local one, far = Pinwheel.nearest(at, {
+				near = { x = 10, z = 0, till = 99 },
+				open = { x = 30, z = 40 },
+			})
+			expect(one.x).toBe(30)
+			expect(far).toBe(50)
+			expect(h ~= nil).toBe(true)
+		end)
+	end)
+
 	describe("Home, visitors", function()
 		it("come running with a present and are thanked once; the ground grows with a step", function()
 			local h, p, c, state, stand = boot()
