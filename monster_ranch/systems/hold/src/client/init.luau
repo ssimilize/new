@@ -17,10 +17,13 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Systems.Hold.Config)
 local Touch = require(ReplicatedStorage.Systems.Hold.Touch)
+local Room = require(ReplicatedStorage.Systems.Ring.Room)
 local Choice = require(script.Choice)
 local Lap = require(script.Lap)
 
 local DEEP = -60 -- so far down she stands in a hollow under a Hill
+local NEAR = 14 -- studs before the lens
+local BESIDE = CFrame.new(-4.4, 0, 1.6) -- of the lens: there she stands herself. Her curls are wide: behind the lens it would look out of them
 
 local Hold = {
 	Name = "Hold",
@@ -154,10 +157,20 @@ local function place(): any
 			look = way
 		end
 	end
+	-- The land's own height is that of the Hill above when she is in a hollow, and not that of a roof or a table she stands on.
+	local y = if here.Y < DEEP then here.Y else nil
+	local solids = Mount and Mount.Solids and Mount:Solids()
+	if not y and solids then
+		local on = solids:Floor(here.X, here.Z, here.Y + 1, 0)
+		if on and on > Room.floor(ctx:Get("Land"), here.X, here.Z) + 0.5 then
+			y = on
+		end
+	end
 	return {
 		x = here.X,
 		z = here.Z,
-		y = if here.Y < DEEP then here.Y else nil, -- the land's own height is that of the Hill above
+		y = y,
+
 		yaw = math.atan2(-look.X, -look.Z),
 		there = there and there.Position,
 	}
@@ -175,6 +188,9 @@ local function close(joined: any)
 		Hud:Quiet("hold", false)
 	end
 	if Mount then
+		if Mount.Veil then
+			Mount:Veil("hold", nil)
+		end
 		Mount:Stand(nil)
 		Mount:Give("hold")
 	end
@@ -280,8 +296,16 @@ local function begin(row: any)
 	end
 	lap = Lap.new(ctx, now, where)
 	if Mount then
-		Mount:Stand(lap.base * CFrame.new(0, 0, 1.6)) -- on her own feet, behind the lens: she is there when it goes back
+		Mount:Stand(lap.base * BESIDE) -- on her own feet: she is there when the lens goes back
+		if Mount.Veil then -- nobody else stands between her eyes and her hands
+			local base = lap.base
+			Mount:Veil("hold", function(_, where: Vector3)
+				local p = base:PointToObjectSpace(where)
+				return p.Z < 5 and p.Z > -NEAR and math.abs(p.X) < 4 - p.Z * 0.7
+			end)
+		end
 	end
+
 	lap.Full = full
 	lap.Heart = function(at: Vector3, n: number)
 		choice:Fly(at, n)
