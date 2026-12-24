@@ -10,7 +10,8 @@
 	  Wild:Body(key) -> critter | nil   while it is held (a fight, somebody's hands) whoever holds it moves it; it always gets one then
 	  Wild:At(key) -> CFrame | nil      where its feet stand
 	  Wild:Veil(id, fn(row) -> boolean | nil)      while fn says true this one is not shown here, neither as a body nor as a shape: its
-	                                    row lives on. row = { key, x, y, z, studs, size }; one that is held is never asked. nil = over
+	                                    row lives on. row = { key, x, y, z, studs, size, act }; nil = over. One that is held keeps its body
+	                                    (Wild:Body), whoever holds it may move that
 	  Wild:Soon(x, z, seconds?)         she will be there in a moment (a film, a flight): the bodies of the herds round this place are
 	                                    made first, the nearest before all others. Ends by itself when she is there, or after 90 s
 	  Wild:Stats() -> { all, bodies, shapes, leaves, ms }      leaves = so many still sleep under a leaf, without a body
@@ -351,14 +352,13 @@ local function rank()
 			pixels *= 0.3 -- behind one's back; one may turn round
 		end
 		row.veiled = false
+		for _, fn in veils do
+			row.veiled = row.veiled or fn(row)
+		end
+		-- Whoever holds one shows it itself: it keeps its place in the line for a body, but neither a shape nor a leaf stands about.
 		if row.act == HELD then
 			pixels += 1e5
-		else
-			for _, fn in veils do
-				row.veiled = row.veiled or fn(row)
-			end
-		end
-		if row.veiled then
+		elseif row.veiled then
 			pixels = 0
 		end
 		row.pixels = pixels
@@ -463,7 +463,7 @@ local function step(dt: number)
 		if row.hidden or row.veiled then
 			far:Hide(row)
 			tuft:Hide(row)
-			if row.body then
+			if row.body and (row.hidden or act ~= HELD) then
 				row.body:Hide(true)
 			end
 			if row.hidden then
@@ -485,7 +485,7 @@ local function step(dt: number)
 			stand(row, dt, moved)
 		end
 		bows(row)
-		if row.veiled then
+		if row.veiled and act ~= HELD then
 			continue
 		end
 		local body = row.body
@@ -498,7 +498,9 @@ local function step(dt: number)
 			end
 			body:Step(now, x, row.y, z, r, act, speed, turn, row.slope)
 		end
-		if body and body.shown and body.critter.level ~= "off" then
+		if row.veiled then
+			continue -- held: its body belongs to whoever shows it
+		elseif body and body.shown and body.critter.level ~= "off" then
 			far:Hide(row)
 			if row.tuft then
 				tuft:Lift(row, now)

@@ -474,8 +474,12 @@ return function(t)
 		end)
 
 		it("has a bowl at the gate: lights in, two hours away, and somebody sits in it", function()
+			local tells = {}
 			local h, Wild, at = world({
 				Home = {
+					Morning = function(_, name, fn)
+						tells[name] = fn
+					end,
 					Spot = function(_, _player, x, z)
 						return x, z
 					end,
@@ -504,6 +508,7 @@ return function(t)
 			at[was], at[p] = nil, { x = 0, z = -40, r = 0, land = "toon" }
 			h:Advance(5)
 			expect(#Wild:Near(9, 48, 30)).toBe(0) -- too early
+			expect(tells.bowl(p)).toBe(nil)
 			at[p] = nil
 			was = p
 			p = h:Rejoin(p, Config.BOWL.away) or p
@@ -516,6 +521,7 @@ return function(t)
 				"twinklet",
 				p.UserId,
 			})
+			expect(tells.bowl(p)).toEqual({ x = 9, z = 48, act = "hop" }) -- in the morning it says so
 			at[p].z = 40
 			live(h, 3)
 			expect(Wild:Get(there.key).act).toBe("wave") -- its moment
@@ -575,6 +581,10 @@ return function(t)
 					end
 					return nil
 				end
+				-- One of that family that came for its own reasons does not lie under any blanket.
+				local own = Wild:Spawn({ line = second, stuff = "ink", size = 0, x = 60, z = 60 })
+				expect(Wild:Waits(p, own)).toBe(false)
+				Wild:Remove(own, "time")
 				-- Not due: it takes no notice of her, whatever she does, and nobody may start anything with it.
 				at[p].x, at[p].z = blankets()[second].x, blankets()[second].z
 				for _ = 1, 40 do

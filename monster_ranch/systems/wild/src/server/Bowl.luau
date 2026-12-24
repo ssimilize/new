@@ -85,8 +85,26 @@ function Bowl:Came(player: any, seen: number?)
 	end
 end
 
+-- In the morning it says so: the bowl hops when somebody lies in it (Home:Morning asks when she wakes at home).
+function Bowl:_tell()
+	local Home = self.env.Home()
+	if self.told or not Home or not Home.Morning then
+		return
+	end
+	self.told = true
+	Home:Morning("bowl", function(player)
+		local bowl = self.env.ctx:Section(player).bowl
+		if not bowl or bowl.away < Config.BOWL.away then
+			return nil
+		end
+		local x, z = gate(self, player)
+		return if x then { x = x, z = z, act = "hop" } else nil
+	end)
+end
+
 function Bowl:Step()
 	local env = self.env
+	self:_tell()
 	for _, player in env.ctx:Players() do
 		local save = env.ctx:Section(player)
 		local bowl, sits = save.bowl, self.sits[player]

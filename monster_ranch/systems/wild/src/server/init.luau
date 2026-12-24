@@ -410,7 +410,7 @@ end
 -- It lies under a blanket for her: not due yet, or she has not been there on its day.
 function Wild:Waits(player: any, key: string): boolean
 	local m, p = find(key), byUser[player.UserId]
-	return m ~= nil and p ~= nil and m.herd.guest ~= nil and p.waits ~= nil and p.waits[m.line] ~= nil
+	return m ~= nil and p ~= nil and m.herd.guest ~= false and p.waits ~= nil and p.waits[m.line] ~= nil
 end
 
 function Wild:Unmark(player: any, mark: any)
