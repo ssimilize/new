@@ -1,5 +1,5 @@
 --[[
-	Hud: the edge of the screen, the one prompt, the marks. What travels: only who does not want to see whom.
+	Hud: the edge of the screen, the one prompt, the marks. What travels: who does not want to see whom, and how friends find each other.
 ]]
 return function(T, _Content)
 	return {
@@ -10,6 +10,15 @@ return function(T, _Content)
 			Show = { args = T.struct({}), rate = 1 },
 			-- Of those who are here: whom I have blocked in Roblox
 			Blocked = { args = T.struct({ users = T.array(T.userId, 60) }), rate = 1 },
+			-- Beside a friend on Roblox who is on this server -> { x, z }; the state: session.Hud.pals (server/Pals)
+			Go = { args = T.struct({ user = T.userId }), rate = 1 },
+			-- "Come!" to all friends on Roblox who are too far away to see me wave -> { users }
+			Call = { args = T.struct({}), rate = 1 },
+			-- She has called me: yes -> { told }
+			Yes = { args = T.struct({ user = T.userId }), rate = 1 },
+		},
+		Events = {
+			"Pal", -- { user, kind = "come" | "yes" | "here" | "came", x?, z? }: a friend on Roblox says a word (server/Pals)
 		},
 		State = { profile = true, session = true },
 		Cues = {

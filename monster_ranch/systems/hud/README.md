@@ -146,3 +146,16 @@ The way out of a fight hangs upper LEFT: at 568x320 it lay over the power button
 - Who may ask me: the last row of the settings; systems/folk keeps it and asks one question at a time.
 - F2 and F3, LB and RB: set the second and the third friend down, or whistle them back. On the map every ranch of somebody else has a face: a tap visits.
 - `Kit.Ladder{ Dizzy = fn() -> false | 1..0 }`: a size she only holds a moment longer.
+
+## Friends on Roblox find each other
+
+`src/server/Pals.luau` tells each player where her friends on Roblox are on this server (`session.Hud.pals`), only friends, never two of whom
+one hides from the other. On the map each of them is a face where she is now, and a large one at the left edge; a tap puts you beside her on
+open ground: outside a fight, before the door of a cave, in at the gate of a ranch. A face with a small sign (film, moon, gate) is pale: not now.
+
+A wave calls everybody who is too far away to see it: her face and "Come!" at the top of their screen for 20 seconds, one tap (E, Y) goes there,
+the star or a cheer says yes. After three calls without an answer there is quiet for three minutes, twelve seconds lie between two calls, and
+whoever has set "nobody may ask me" hears none. When a friend begins to play, her face hangs over her new ranch and says "I am here!".
+
+`Hud:Pal(user)` gives other systems the server's place for a friend, also when her body is too far away to be on this phone.
+Pictures: `python labs/hud/dry.py pals --size 568x320 --strip 3` and `map`.

@@ -2,15 +2,20 @@
 	Hud, server: who does not want to see whom (design/wild/NUMBERS.md 21.18). It works in both directions at once and nobody is told who
 	began: no signs, asks, joining, boarding, gate. Whoever is blocked in Roblox counts as hidden; only her own client knows that list.
 	Every system that shows, asks or lets somebody in asks here: OptionalDependencies = { "Hud" }.
+	And the other way round: friends on Roblox find each other (Pals.luau).
 
 	API       Hud:Hidden(player, other) -> boolean
 	Save      hides = { [u<id>] = when }                      Session   hidden = { [u<id>] = true }: everybody here with whom it is so,
-	                                                          whichever of the two wanted it
+	                                                          whichever of the two wanted it.  pals: see Pals
 	Actions   Hide { user }    Show {}: everybody again, but not those blocked in Roblox    Blocked { users }: of those who are here
+	          Go, Call, Yes: see Pals
 ]]
+
+local Pals = require(script.Pals)
 
 local Hud = {
 	Name = "Hud",
+	OptionalDependencies = { "Big", "Home", "Land", "Mount", "Night" }, -- for Pals; asked only while the game runs
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -22,6 +27,7 @@ local Hud = {
 local MOST = 100 -- the oldest one goes
 
 local ctx: any
+local pals: any
 local blocked: { [any]: { [string]: boolean } } = {} -- [player] = whom she has blocked in Roblox
 
 local function uidOf(player: any): string
@@ -98,6 +104,8 @@ function Hud.Init(context)
 		tell()
 		return {}
 	end)
+	pals = Pals.new(ctx, Hud)
+	pals:Start()
 end
 
 function Hud.PlayerAdded()
@@ -106,6 +114,7 @@ end
 
 function Hud.PlayerRemoving(player)
 	blocked[player] = nil
+	pals:Removing(player)
 end
 
 return Hud
