@@ -95,11 +95,15 @@ function Answers:Wake(key: string, power: string, options: any)
 	self._all[key] = one
 end
 
-local function tall(root: any): number
+-- Its height, and how far under its origin its foot is: a mill's origin is its hub.
+local function measure(root: any): (number, number)
+	local middle, size
 	if root:IsA("Model") then
-		return root:GetExtentsSize().Y
+		middle, size = root:GetBoundingBox()
+	else
+		middle, size = root.CFrame, root.Size
 	end
-	return root.Size.Y
+	return size.Y, middle.Y - size.Y / 2 - root:GetPivot().Y
 end
 
 function Answers:_hold(one: any): boolean
@@ -108,7 +112,9 @@ function Answers:_hold(one: any): boolean
 		return false
 	end
 	if one.root ~= root then -- the land has put it anew, in another size
-		one.root, one.base, one.high = root, root:GetPivot(), tall(root)
+		one.root, one.base = root, root:GetPivot()
+		one.high, one.low = measure(root)
+		one.feet = one.base.Position + UP * one.low
 	end
 	return true
 end
@@ -147,24 +153,25 @@ end
 local gestures: { [string]: (any, any, number, number) -> CFrame } = {}
 
 function gestures.bolt(self, one, t, high)
-	local base, buzz = one.base.Position, max(0, 1 - t / 0.5)
+	local base, buzz = one.feet, max(0, 1 - t / 0.5)
 	if one.first then
 		self:_burst(one, "sparkle", base + UP * high * 0.8, clamp(high / 6, 0.6, 5))
 	end
 	if one.nature == "lamp" then
-		local on = if t < 0.5 then (if sin(t * 60) > 0 then 1 else 0.2) else 1 -- it flickers, then it is on
+		local on = if t < 0.5 then (if t < 0.15 or sin(t * 60) > 0 then 1 else 0.45) else 1 -- it flickers, then it is on
 		self:_shine(one, base + UP * high * 0.78, on * clamp((one.last - t) / 0.6, 0, 1))
 	elseif t < 1.5 then
-		for i = 1, 2 do -- every hair stands up
-			local a = i * 2.4 + math.floor(t * 9)
+		for i = 1, 2 do -- sparks climb up it, a new way each time
+			local a = i * pi + math.floor(t * 9) * 1.9
+			local out = Vector3.new(cos(a), 0, sin(a)) * high * 0.3
 			self.hand:Bolt(
 				"hair" .. i .. one.key,
-				base + UP * high * 0.5,
-				base + UP * high * (1 + 0.2 * sin(a)) + Vector3.new(cos(a), 0, sin(a)) * high * 0.55,
-				high * 0.12,
+				base + out + UP * high * 0.05,
+				base + out * 0.4 + UP * high * 1.05,
+				high * 0.14,
 				clamp(high * 0.02, 0.08, 1.2),
 				one.colour,
-				4
+				5
 			)
 		end
 	end
@@ -208,14 +215,14 @@ end
 function gestures.comet(self, one, t, high)
 	local share = clamp(t / 0.4, 0, 1) * clamp((one.last - t) / 1, 0, 1)
 	if one.nature == "lamp" then
-		self:_shine(one, one.base.Position + UP * high * 0.78, share)
+		self:_shine(one, one.feet + UP * high * 0.78, share)
 	elseif t < 5 then
 		-- Warm air over it: three soft waves.
 		for i = 1, 3 do
 			local u = (t * 0.5 + i / 3) % 1
 			local points = {}
 			for j = 0, 5 do
-				points[j + 1] = one.base.Position
+				points[j + 1] = one.feet
 					+ Vector3.new(
 						(i - 2) * high * 0.22 + sin(j * 1.3 + t * 5) * high * 0.05,
 						high * (1 + u * 0.4 + j * 0.05),
@@ -241,14 +248,14 @@ function gestures.bubble(self, one, t, high)
 		local r = high * 0.72 * clamp(t / 0.25, 0, 1)
 		self.hand:Ball(
 			"soap" .. one.key,
-			one.base.Position + UP * (up + high * 0.5),
+			one.feet + UP * (up + high * 0.5),
 			r,
 			one.colour,
 			{ material = "Glass", see = 0.55 }
 		)
 	elseif not one.popped then
 		one.popped = true
-		self:_burst(one, "bubbles", one.base.Position + UP * (up + high * 0.5), clamp(high / 5, 0.6, 5))
+		self:_burst(one, "bubbles", one.feet + UP * (up + high * 0.5), clamp(high / 5, 0.6, 5))
 	end
 	return CFrame.new(0, up + sin(t * 2) * high * 0.03, 0)
 		* CFrame.Angles(
@@ -264,7 +271,7 @@ function gestures.float(self, one, t, high)
 	local up = min(high * 0.4, 14) * soft * one.much
 	self.hand:Hoop(
 		"halo" .. one.key,
-		CFrame.new(one.base.Position + UP * max(0.15, up * 0.6)) * FLAT,
+		CFrame.new(one.feet + UP * max(0.15, up * 0.6)) * FLAT,
 		high * 0.5 * (0.6 + soft * 0.4),
 		clamp(high * 0.03, 0.1, 1.6),
 		one.colour,
@@ -276,7 +283,7 @@ function gestures.float(self, one, t, high)
 end
 
 local function toward(one: any): Vector3
-	local flat = (one.to or one.base.Position) - one.base.Position
+	local flat = (one.to or one.feet) - one.feet
 	flat = Vector3.new(flat.X, 0, flat.Z)
 	return if flat.Magnitude > 1 then flat.Unit else Vector3.zAxis
 end
@@ -290,7 +297,7 @@ function gestures.blackhole(self, one, t, high)
 		self:_burst(
 			one,
 			if one.nature == "tree" then "petals" else "sparkle",
-			one.base.Position + UP * high,
+			one.feet + UP * high,
 			clamp(high / 8, 0.6, 4)
 		)
 	end
@@ -336,7 +343,7 @@ function gestures.bloom(self, one, t, high)
 			self.hand:Toy(
 				"bud" .. i .. one.key,
 				BUDS[(i + math.floor(one.seed)) % 4 + 1],
-				CFrame.new(one.base.Position + Vector3.new(cos(a), 0, sin(a)) * high * 0.45),
+				CFrame.new(one.feet + Vector3.new(cos(a), 0, sin(a)) * high * 0.45),
 				scale
 			)
 		end
@@ -352,7 +359,7 @@ function gestures.echo(self, one, t, high)
 		if u > 0 and u < 1 then
 			self.hand:Hoop(
 				"ping" .. i .. one.key,
-				CFrame.new(one.base.Position + UP * high * 0.6) * FLAT,
+				CFrame.new(one.feet + UP * high * 0.6) * FLAT,
 				high * (0.5 + u * 0.9),
 				clamp(high * 0.035, 0.1, 1.6) * (1 - u),
 				one.colour,
@@ -378,7 +385,7 @@ function Answers:Step(dt: number, eye: Vector3)
 			self._all[key] = nil
 		elseif one.t >= 0 and self:_hold(one) then
 			table.insert(near, one)
-			one.far = (one.base.Position - eye).Magnitude
+			one.far = (one.feet - eye).Magnitude
 		end
 	end
 	table.sort(near, function(a, b)
@@ -394,7 +401,9 @@ function Answers:Step(dt: number, eye: Vector3)
 		end
 		one.first = one.seen == nil
 		one.seen = true
-		one.root:PivotTo(one.base * gestures[one.power](self, one, one.t, one.high))
+		-- Gestures lean and turn round the foot.
+		local move = gestures[one.power](self, one, one.t, one.high)
+		one.root:PivotTo(one.base * CFrame.new(0, one.low, 0) * move * CFrame.new(0, -one.low, 0))
 		one.moved = true
 	end
 	for index = self._out + 1, #self._lamps do

@@ -19,6 +19,7 @@ local Answers = require(script.Parent.Answers)
 local Cast = require(script.Parent.Cast)
 local Hand = require(script.Parent.Hand)
 local Shows = require(script.Parent.Shows)
+local Wonders = require(script.Parent.Wonders)
 
 local MOST = 6
 
@@ -111,8 +112,8 @@ function Play:Show(told: any, own: boolean?): any
 		if told.meet and Meetings.ById[told.meet] then
 			self.stage.Fx:Pop(
 				self.say(Meetings.ById[told.meet].name),
-				cast.from + Vector3.new(0, cast.high * 0.6 + 8, 0),
-				{ colour = cast.colour, size = 1.2 + told.size * 0.8, life = 2 }
+				cast.from + Vector3.new(0, cast.high * 0.5 + Wonders.size(told.size) * 3.4, 0), -- over its picture
+				{ colour = cast.colour, size = 1 + told.size * 0.4, life = 2 }
 			)
 		end
 	end

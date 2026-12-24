@@ -9,7 +9,10 @@
 	pins, a mirror ball.
 ]]
 
-local Wonders = {}
+local Wonders = {
+	-- These need the show of their power round them: thunder, a meadow for the petals, soap bubbles, the wave under the pins.
+	WITH = { storm = true, tornado = true, popcorn = true, bath = true, strike = true },
+}
 
 local V = Vector3.new
 local sin, cos, min, max, clamp, pi, floor =
@@ -128,8 +131,8 @@ end
 -- 3  a funnel of petals, wide at the top
 function Wonders.tornado(s, r)
 	local share = life(s, 0)
-	for i = 1, 6 do
-		local u = (i - 0.5) / 6
+	for i = 1, 8 do
+		local u = (i - 0.5) / 8
 		local sway = V(sin(s.t * 1.8 + u * 3), 0, cos(s.t * 1.5 + u * 3)) * r * 0.3 * u
 		local frame = CFrame.new(s.from + UP * u * r * 4.4 * share + sway)
 			* CFrame.Angles(0, -s.t * 5 + i, 0)
@@ -137,8 +140,8 @@ function Wonders.tornado(s, r)
 		s.hand:Hoop(
 			s.key .. "wind" .. i,
 			frame,
-			max(0.1, r * (0.25 + u * 1.15) * share),
-			r * 0.07,
+			max(0.1, r * (0.15 + u * u * 1.9) * share),
+			r * 0.13,
 			if i % 2 == 0 then WHITE else PINK,
 			10,
 			0.2
@@ -174,7 +177,7 @@ function Wonders.cheese(s, r)
 	s.hand:Hoop(s.key .. "lens", frame, max(0.1, r * 0.42 * share), r * 0.1, PINK, 12)
 	if s:Past(0.5) then
 		s:Flash(0.3)
-		s:Burst("skyburst", frame.Position, r * 0.35)
+		s:Burst("sparkle", frame.Position, r * 0.4, WHITE)
 	end
 end
 
@@ -210,7 +213,7 @@ function Wonders.burp(s, r)
 		ROSE
 	)
 	if out and s:Every(0.12) then
-		s:Burst("skyburst", frame * V(0, -size * 0.3, -size * 1.2), r * 0.3, COLOURS[floor(s.t * 8) % 5 + 1])
+		s:Burst("skyburst", frame * V(0, -size * 0.3, -size * 1.2), r * 0.05, COLOURS[floor(s.t * 8) % 5 + 1])
 	end
 end
 

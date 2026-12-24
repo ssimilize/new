@@ -149,11 +149,17 @@ function Cast:Step(dt: number): boolean
 		return false
 	end
 	self.eye, self.gaze = self.world.eye(), self.world.gaze()
-	-- A wonder is its own picture first: its hands are drawn before the show under it can use them up.
-	if self.told.meet then
-		Wonders.Draw(self, self.told.meet)
+	-- Most wonders are all there is to be seen: a sun in a bubble beside the comet it came from would be two suns.
+	local meet = self.told.meet
+	if meet then
+		Wonders.Draw(self, meet)
 	end
-	Shows[self.power](self)
+	if not meet or Wonders.WITH[meet] then
+		Shows[self.power](self)
+	end
+	if not meet then
+		Shows.Linger(self)
+	end
 	return true
 end
 

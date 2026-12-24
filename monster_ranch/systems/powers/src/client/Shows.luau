@@ -76,6 +76,34 @@ end
 
 -- ─── bolt: down, in jerks ────────────────────────────────────────────────────────────
 
+-- What still hangs in the air when the show is over: three motes circle where another power can meet it. They come closer as it ends.
+function Shows.Linger(s)
+	local after = ({ 1, 1.6, 2.2, 4 })[s.size + 1]
+	local share = clamp((s.t - after) / 0.6, 0, 1) * clamp(s.left / 0.5, 0, 1)
+	if share <= 0 then
+		return
+	end
+	local at = if s.size == 0 then s.to elseif s.size == 1 then s:Along(s.reach * 0.35) else s.from
+	local wide = ({ 1.6, 4, 17, 60 })[s.size + 1] * (0.45 + 0.55 * s.left / s.last)
+	local ball = ({ 0.16, 0.45, 1.3, 4 })[s.size + 1] * share
+	local spots = {}
+	for i = 1, 3 do
+		local a = s.t * 1.7 + i * 2 * pi / 3
+		spots[i] = at + V(cos(a) * wide, wide * (0.45 + 0.16 * sin(s.t * 2.3 + i * 2)), sin(a) * wide)
+		s.hand:Ball(
+			s.key .. "mote" .. i,
+			spots[i],
+			ball,
+			if i == 1 then s.light else s.colour,
+			{ material = "Neon" }
+		)
+	end
+	if s.power == "bolt" and s.t % 0.9 < 0.16 then -- it still crackles
+		local i = floor(s.t / 0.9) % 3 + 1
+		s.hand:Bolt(s.key .. "crackle", spots[i], spots[i % 3 + 1], wide * 0.3, ball * 0.4, s.light, 5)
+	end
+end
+
 function Shows.bolt(s)
 	local h, w = s.hand, thick(s)
 	if s.size == 0 then
@@ -1094,8 +1122,10 @@ local BUDS = {
 }
 
 local function sprout(s: any, key: string, at: Vector3, index: number, when: number, scale: number)
-	local share = life(s, when, 0.55)
-	if share > 0 then
+	-- Nothing grows into the camera.
+	local free = clamp(V(at.X - s.eye.X, 0, at.Z - s.eye.Z).Magnitude / (scale * 4) - 1, 0, 1)
+	local share = life(s, when, 0.55) * free
+	if share > 0.02 then
 		local size = ({ 1, 1.1, 0.62, 1.1, 0.55, 1.1 })[index % 6 + 1]
 		s.hand:Toy(
 			s.key .. key,
