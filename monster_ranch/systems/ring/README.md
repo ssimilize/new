@@ -39,6 +39,8 @@ Pictures: `python tools/shot.py ring/<scene> --size 568x320` with `house` (a who
 - **Two ropes at once** (lasso) pull both.
 - **A champion** plays the solver's mix with one beat in five by chance; after a tie its "anything goes" row.
 - **Somebody new** (her first ten fights) is waited for, one second at most, on both sides alike.
+- **An old hill feints** from the seventh land on, in every second beat at most: for 0.7 s it is something else, then what it will be, with the
+  same time to answer as always. Never in the beat of its trick.
 - **Three silent beats** and both laugh: a draw, nobody has lost.
 - **A duet** (two friends' powers in the same beat) is one of the twelve wonders of `powers`, and no star more.
 

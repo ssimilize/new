@@ -14,6 +14,8 @@ local Config = {
 	-- Seconds after the clash until a wild one shows its new body: in the first, the third and the last land; old hills later.
 	LAG = { 0.5, 0.7, 1 },
 	OLD = { 1, 1.3, 1.6 },
+	FEINTS = 7, -- from this land on an old hill sometimes becomes something else first
+	FEINT = 0.7, -- for so many seconds
 	TRICKS = 3, -- from this land on wild ones use the power of their family
 	PEOPLE = 2.4, -- the beat of two people, of cups and champions: hidden, both change on it
 	FIRST = 10, -- so many fights long the beat waits for the thumb of somebody new

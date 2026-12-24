@@ -226,6 +226,9 @@ function Show:Row(row)
 		end
 		plan.at, plan.ends = row.at, row.ends
 		if row.foe.turn == row.beat then
+			if plan.turned and plan.foe ~= row.foe.body then
+				plan.again = true -- that was a feint
+			end
 			plan.foe = row.foe.body
 			plan.foeAct = row.foe.act
 		end
@@ -906,6 +909,16 @@ function Show:Step(dt: number, now: number): any
 			self.stand.stage.Sound:Voice(
 				self.it.line,
 				"growl",
+				{ body = plan.foe, stuff = self.it.stuff, at = self.it.home }
+			)
+			self:_tell()
+		end
+		if plan.again and plan.turned and now >= plan.at then
+			plan.again = false
+			self:_popFoe(plan.foe)
+			self.stand.stage.Sound:Voice(
+				self.it.line,
+				"giggle",
 				{ body = plan.foe, stuff = self.it.stuff, at = self.it.home }
 			)
 			self:_tell()

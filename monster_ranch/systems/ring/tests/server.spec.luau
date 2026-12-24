@@ -170,6 +170,45 @@ return function(t)
 			expect(glowed ~= nil).toBe(true)
 			expect(used).toBe(glowed + 1)
 		end)
+
+		it("an old hill of the last lands feints, and is honest at the clash", function()
+			local function feints(x: number, z: number): (number, number)
+				local m = Meadow.new()
+				local p = m:Join(nil, 8)
+				m.at[p] = { x = x, z = z }
+				challenge(m, p, m:Wild({ x = x + 10, z = z, size = 3, line = "twinklet", stuff = "moon" }))
+				local lies, beats, shown = 0, 0, {}
+				for _ = 1, 400 do
+					local row = m:Row(p)
+					if not row or row.over then
+						break
+					end
+					local beat = row.beat
+					if row.foe.turn == beat then
+						if shown[beat] == nil then
+							beats += 1
+						elseif shown[beat] ~= row.foe.body then
+							lies += 1
+							-- She has time to answer what it really is.
+							expect(row.ends - row.at >= Config.CLOSE + Config.LEAST - 0.01).toBe(true)
+						end
+						shown[beat] = row.foe.body
+						-- Right and wrong in turns: it is to last.
+						local size = if beat % 2 == 0 then m:Right(p) else m:Wrong(p)
+						m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = beat, size = size, off = 0 })
+					end
+					m.h:Advance(0.1)
+				end
+				for _, event in events(m, p) do
+					expect(event.payload.foe).toBe(shown[event.payload.beat])
+				end
+				return lies, beats
+			end
+			local lies, beats = feints(1300, -1300)
+			expect(beats > 3).toBe(true)
+			expect(lies > 0 and lies < beats).toBe(true)
+			expect((feints(0, 0))).toBe(0)
+		end)
 	end)
 
 	describe("The laziest cheats", function()

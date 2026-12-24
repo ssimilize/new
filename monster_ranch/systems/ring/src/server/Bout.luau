@@ -22,6 +22,7 @@
 	`patient`: somebody new plays: the beat waits a moment for the first tap.
 	foe     habit = somebody's own (Brains.learn)? brains = { habit of each monster }? moody = another habit with every body (old hills)? hops = it swaps like a master?
 	        tells = its power is announced one beat before (bout.glows)? more = stars a body more for every friend
+	        feints = 0..1, how often it shows a wrong body first (bout.shown, while that stands there)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -54,6 +55,8 @@ function Bout.new(hooks, options)
 		patient = options.patient == true,
 		asleep = 0, -- beats in which nobody has answered
 		draw = false,
+		feints = foe.feints or 0,
+		shown = nil,
 		lag = foe.lag or Config.LAG[1],
 		early = foe.early or 0, -- it shows its new body so many seconds earlier
 		rng = Rng.new(options.seed or 1),
@@ -143,6 +146,17 @@ function Bout:_open(show: number)
 		end
 	end
 	if not self.hidden then
+		local at = self.at
+		self.shown = self:_feint(at - Config.FEINT - from)
+		if self.shown then
+			self.at = at - Config.FEINT
+			self:_plan(at - Config.LEAD, function()
+				if self.shown then
+					self.shown, self.at = nil, at
+					self.hooks.changed(self)
+				end
+			end)
+		end
 		self:_plan(self.at - Config.LEAD, function()
 			self.turned = true
 			self.hooks.changed(self)
@@ -163,6 +177,20 @@ function Bout:_open(show: number)
 	if self.hidden then
 		self:_hint()
 	end
+end
+
+-- A body it could take as well, and does not; nil = it is honest in this beat.
+function Bout:_feint(room: number): number?
+	if self.feints == 0 or room < 0.2 or self.go.use or self.rng:Next() >= self.feints then
+		return nil
+	end
+	local others = {}
+	for _, body in Rules.bodies(self.foe, self.go.monster) do
+		if body ~= self.go.body then
+			table.insert(others, body)
+		end
+	end
+	return others[1] and others[self.rng:Int(1, #others)]
 end
 
 -- Has anybody said something in this beat?
@@ -274,7 +302,7 @@ end
 -- Against one that hides nothing: she sees right now what it will be.
 function Bout:_reveal()
 	self.at = math.max(self.from, math.min(self.at, self.hooks.now() + 0.05))
-	self.turned = true
+	self.turned, self.shown = true, nil
 end
 
 function Bout:_index(member): number

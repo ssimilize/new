@@ -88,7 +88,7 @@ local function show(fight: any)
 	local side = bout.foe
 	local at = side.team[math.max(1, side.act)]
 	if bout.turned and not bout.hidden and bout.go and bout.phase == "open" then
-		foe.body, foe.turn = bout.go.body, bout.beat
+		foe.body, foe.turn = bout.shown or bout.go.body, bout.beat
 		foe.use = bout.go.use and at and at.power or false
 	elseif bout.phase == "over" and side.last >= 0 then
 		foe.body = side.last
@@ -518,6 +518,7 @@ local function open(foe: any, side: any, at: any, how: any): string
 				habit = foe.habit,
 				hops = foe.hops,
 				moody = old,
+				feints = if old and land >= Config.FEINTS then 0.5 else 0,
 				tells = foe.kind == "wild",
 				more = if old then 2 elseif foe.kind == "wild" then 1 else 0,
 				lag = Config.lag(if brain == "first" then 1 else land, old),

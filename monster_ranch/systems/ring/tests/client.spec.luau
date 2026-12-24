@@ -136,13 +136,42 @@ return function(t)
 	end)
 
 	it("stays as it is when I say nothing, and after three such beats both laugh", function()
-		local m, p, c, ring = phone(2, 1)
+		local m, _, c, ring = phone(2, 1)
 		expect(until_(c, 30, function()
 			return ring:Show() == nil
 		end)).toBe(true)
 		expect(m.log[#m.log].topic).toBe("Over")
 		expect(m.log[#m.log].detail.draw).toBe(true)
 		expect(m.log[#m.log].detail.beats).toBe(3)
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("an old hill feints: it pops twice, and what clashes is what stands there", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join({ { line = "staticat", stuff = "ink", start = 3 } }, 8)
+		m.at[p] = { x = 1300, z = -1300 }
+		local c = t.ClientHarness.new(m.h, p)
+		c:Advance(0.3)
+		m.h:Call(p, "Ring.Challenge", { key = m:Wild({ line = "budling", size = 3, x = 1320, z = -1300 }) })
+		c:Advance(0.2)
+		local show, popped, twice = c.kernel:Get("Ring"):Show(), {}, 0
+		until_(c, 40, function()
+			player(m, p, c, c.kernel:Get("Ring"))
+			local plan, beat = show.plans[show.beat], show.beat
+			if show.over or not plan then
+				return show.over ~= nil
+			end
+			if plan.turned and show.phase == "wait" and popped[beat] ~= show.its then
+				twice += if popped[beat] then 1 else 0
+				popped[beat] = show.its
+			end
+			local meets = show.clashes[beat]
+			if show.meeting and meets and meets.foe then
+				expect(show.its).toBe(meets.foe)
+			end
+			return twice >= 1 and beat > 3
+		end)
+		expect(twice >= 1).toBe(true)
 		expect(c:Problems()).toEqual({})
 	end)
 end
