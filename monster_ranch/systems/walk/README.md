@@ -11,7 +11,7 @@ He sleeps under every ranch. With eight lights of the home he gets up and carrie
 
 ## Decided here
 - He costs no lights. Whoever has eight has woken him (home), more is not asked, so nothing has to be lent and given back.
-- The first walk begins by itself five seconds after he got up (`Home.Rises`), to the nearest open land.
+- The first walk begins by itself twenty seconds after he got up (`Home.Rises`), to the nearest open land, if she has not chosen another on the cushions.
 - A full land: whoever has slept there longest, ten minutes at least and with nobody at home, goes back to Toon.
 - Two never meet: the second one yawns and waits until his way is free, 90 seconds at most. Four are on their feet at once at most.
 - He stops for a Hill that is awake within 700 studs. Half of those on deck humming makes him faster.

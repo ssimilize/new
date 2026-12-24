@@ -40,6 +40,7 @@ local MOST = 4 -- on their feet at once
 local APART = 140 -- studs between two who walk
 local PATIENCE = 90 -- so long he waits for a free way
 local GUEST = 600 -- so long everybody may sleep in a bed, whoever wants it
+local CHOOSE = 20 -- the first time: so long after he got up she may say where to
 local STARE = 700 -- so near a Hill that is awake he stops to look
 
 local ctx, Home, Land, Mount, Hills
@@ -403,9 +404,9 @@ function Walk.Init(context)
 			then "He has not carried you anywhere yet."
 			else nil
 	end)
-	-- Home plays how he stirs; then he is off.
+	-- Home plays how he stirs. Then she may choose on the cushions; if she does not, he is off by himself.
 	ctx.Bus:Subscribe("Home.Rises", function(player)
-		waits[player] = { land = "", since = ctx:Exact() + 5, first = true }
+		waits[player] = { land = "", since = ctx:Exact() + CHOOSE, first = true }
 	end)
 	ctx.Net:Handle("Go", function(player, args)
 		local how, why = Walk:Go(player, args.land)

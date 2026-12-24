@@ -25,6 +25,10 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 **A new Hill** is a row in `Config.Rows`, a form in `Forms` and a kit; `Bed` and `Actor` need no line for it.
 
 ## Decided here
+- A pair of itches (Posy's soles) wants two at once also from somebody alone, if she has a second friend: she sets it down at the other foot. Any friend who was set down scratches where it stands, in its size; when the mountain gets up it is whistled home.
+- Which Hill the gong wakes is settled 65 seconds before: the one whose turn it is, unless another of the land they are in is new to a third of all who are here. So the second evening is never the Hill of the first.
+- The first help of a day shakes off the dew ("hill"); it lies at the first itch of the one that wakes next.
+- Dog, Long Breath and "the game is over" follow `content/Wonders`; gongs, called Hills and dusk (`Hills:Claim`) keep out of their time.
 
 - **Two bodies.** Asleep it is a sculpted hill about 100 studs high (ears 115); on its feet the monster of its family at 150. They change places
   in a cloud of dust. The sleeping pose of the puppet sits upright and makes no hill. So the picture is there (it stands up), and phase one is

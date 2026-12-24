@@ -45,7 +45,7 @@ local Marvel = require(script.Marvel)
 local Hills = {
 	Name = "Hills",
 	Dependencies = { "Big", "Land", "Mount", "Friends", "Hold", "Bag", "Story", "Nests" },
-	OptionalDependencies = { "Clouds", "HeroStudio" },
+	OptionalDependencies = { "Clouds", "Dew", "HeroStudio" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -65,6 +65,7 @@ local slept: { [string]: number } = {} -- when each one was awake last
 local wrings: any = nil -- { row, at }: when the one that got up wrings out its cloud
 local turning: any = nil -- { key, at }: it turns over for one player
 local stats = { ms = 0, most = 0, steps = 0 }
+local planned, chosen = 0, false -- the how manieth gong comes next; has it been settled which one it wakes
 local giants: any = nil -- { till, who = { [player] = true } }: who is as large as he likes for the picture
 local LIGHTS = 8
 local marvel: any -- the wonders of the lands
@@ -109,6 +110,10 @@ local function gather(): { any }
 			me.moved = if me.x then math.sqrt((at.x - me.x) ^ 2 + (at.z - me.z) ^ 2) else 0
 			me.x, me.z, me.size = at.x, at.z, Big:Size(key)
 			me.lights = Costs.cost(me.size)
+			me.team, me.pals = #Friends:Team(player), Friends:Out(player)
+			for _, pal in me.pals do
+				pal.lights = Costs.cost(pal.size)
+			end
 			table.insert(list, me)
 		end
 	end
@@ -125,6 +130,12 @@ local function clear(row: any)
 			if Form.feet(form, x, z) > 0 then
 				local fx, fz = Lie.beside(row, form, x, z, 10)
 				Mount:Put(player, fx, Land:Height(fx, fz), fz, "hill")
+			end
+		end
+		for _, pal in Friends:Out(player) do
+			local x, z = Lie.into(row, pal.x, pal.z)
+			if Form.feet(form, x, z) > 0 then
+				Friends:Whistle(player, pal.id)
 			end
 		end
 	end
@@ -192,7 +203,7 @@ local function photo(now: number)
 		for player in table.clone(giants.who) do
 			if not Mount:Busy(player) then
 				giants.who[player] = nil
-				Big:Play(player, nil)
+				Big:Play(player, nil, "stay") -- nobody changes under herself in the door of the Hollow
 			end
 		end
 		if next(giants.who) == nil then
@@ -216,6 +227,10 @@ local function thank(player: any, leaves: boolean?)
 		stars *= Config.CALLED.stars
 	end
 	stars = Bag:Add(player, "star", "all", math.floor(stars / 10 + 0.5) * 10, "hill")
+	local Dew = ctx:GetSystem("Dew")
+	if Dew then
+		Dew:Take(player, "hill")
+	end
 	Story:Sew(player, row.land, "hill")
 	if event.see.called and row.friend then
 		Story:Sew(player, row.land, "ride") -- its own Hill, called
@@ -445,10 +460,33 @@ end
 
 -- ─── The gong ────────────────────────────────────────────────────────────────────────
 
+-- Which one it will be: for whoever is here now, and where they are.
+local function choose()
+	local global, list = ctx:Global(), {}
+	for _, player in ctx:Players() do
+		local at = Mount:Where(player)
+		if at then
+			table.insert(list, { land = Lands.at(at.x, at.z), helped = ctx:Section(player).helped })
+		end
+	end
+	local key = Event.choose(Config.Rows, planned, #list, function(row)
+		local n = 0
+		for _, one in list do
+			n += if one.land == row.land and not one.helped[row.key] then 1 else 0
+		end
+		return n
+	end).key
+	if global.coming ~= key then
+		global.coming = key
+		ctx:DirtyGlobal("coming")
+	end
+end
+
 local function plan(now: number)
 	local global = ctx:Global()
 	local turn = Clock.next("gong", now) :: any
 	global.next = marvel:Free(turn.at, LONG)
+	planned, chosen = turn.n, false
 	global.coming = Event.pick(Config.Rows, turn.n).key
 	ctx:DirtyGlobal("next")
 	ctx:DirtyGlobal("coming")
@@ -490,7 +528,7 @@ local function gong()
 	if turning and now >= turning.at and free(now) then
 		-- Waited so long that the gong is near: then the gong it is, and this one hears it.
 		if turning.called and global.next - now < Config.CALL_LAST then
-			global.coming = turning.key
+			global.coming, chosen = turning.key, true
 			ctx:DirtyGlobal("coming")
 		elseif marvel:Free(now, LONG) > now then
 			turning.at = marvel:Free(now, LONG)
@@ -501,6 +539,10 @@ local function gong()
 		turning = nil
 		global.waits = false
 		ctx:DirtyGlobal("waits")
+	end
+	if not chosen and global.next - now < Config.WARN + 5 then -- before it sleeps badly
+		chosen = true
+		choose()
 	end
 	if now >= global.next and not event then -- one that is still awake is not talked over: the gong comes after it
 		Hills:Wake(global.coming)
@@ -527,7 +569,7 @@ function Hills:Want(_player: any, land: string, hill: number, within: number): n
 	if not Config.ByKey[key] then
 		return global.next
 	elseif global.next - now <= within then
-		global.coming = key
+		global.coming, chosen = key, true
 		ctx:DirtyGlobal("coming")
 		return global.next
 	end

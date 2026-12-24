@@ -42,6 +42,10 @@ return function(t)
 				Team = function()
 					return {}
 				end,
+				Out = function()
+					return {}
+				end,
+				Whistle = function() end,
 				Of = function() end,
 				Remember = function(_, _, kind)
 					w.remembered += if kind == "hill" then 1 else 0

@@ -161,11 +161,14 @@ local function itch(event: Any, facts: { Any }, now: number, dt: number, near: {
 		end
 	end
 	local left, busy = 0, {}
+	-- Alone, but with a second friend: a pair itches at once for her, too. She sets one of them down at the other foot.
+	local two = see.people < 2 and near[1] ~= nil and (near[1].team or 1) > 1
 	for i, spot in row.spots do
 		local now_ = see.spots[i]
+		local pair = spot.pair and see.spots[spot.pair]
 		local possible = spot.kind ~= "light" or event.can or now_ ~= false
 		if now_ == false and possible then
-			if open < most then
+			if open < most or two and pair and pair < 100 then
 				see.spots[i], open = 0, open + 1
 			end
 			left += 1
@@ -187,13 +190,25 @@ local function itch(event: Any, facts: { Any }, now: number, dt: number, near: {
 						help(event, now, p.user, dt * worth + p.tap * Config.TAP)
 					end
 				end
+				-- Friends who were set down scratch where they stand.
+				for _, pal in p.pals or {} do
+					if dist(pal.x, pal.z, sx, sz) <= spot.r then
+						local worth = if spot.kind == "light"
+							then pal.lights / Config.LIGHTS
+							elseif spot.kind == "stay" and pal.size == spot.size then 1
+							else 0
+						if worth > 0 then
+							there += worth
+							help(event, now, p.user, dt * worth)
+						end
+					end
+				end
 			end
 			busy[i] = there > 0
 			if there > 0 then
 				local wants = if spot.kind == "light" then 1 else max(1, spot.share * see.people)
-				local other = spot.pair and see.spots[spot.pair]
 				-- Two that itch at the same time: scratch one, and the other is twice as bad.
-				local both = not other or other >= 100 or see.people < 2 or event.busy[spot.pair]
+				local both = not pair or pair >= 100 or see.people < 2 and not two or event.busy[spot.pair]
 				event.work[i] += (dt * hands(there, wants) + taps * Config.TAP / wants) * (if both
 					then 1
 					else Config.APART)
@@ -484,6 +499,20 @@ end
 -- Which Hill the gong with this number (counted since 1970) wakes: all servers the same one. Never one land twice in a row, and tomorrow at
 -- the same hour another land and another Hill: whoever always comes at six has met all of them after as many days as there are Hills.
 local lands: { [Any]: { { Any } } } = {}
+-- fresh(row) -> n: for how many of those who are here it would be the first time. When that is a third of them or more (of = all), the one
+-- that is new to most comes instead of the one whose turn it is: on her second evening it is another Hill than yesterday.
+function Event.choose(rows: { Any }, index: number, of: number, fresh: (Any) -> number): Any
+	local best = Event.pick(rows, index)
+	local most = fresh(best)
+	for _, row in rows do
+		local n = fresh(row)
+		if n > most and n * 3 >= of then
+			best, most = row, n
+		end
+	end
+	return best
+end
+
 function Event.pick(rows: { Any }, index: number): Any
 	local list = lands[rows]
 	if not list then

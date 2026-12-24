@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local ContextActionService = game:GetService("ContextActionService")
 local UserInputService = game:GetService("UserInputService")
 local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
+local Touch = require(Players.LocalPlayer.PlayerScripts.Core.UI.Touch)
 local Shared = game:GetService("ReplicatedStorage").Systems.Hills
 local Clock = require(Shared.Clock)
 local Config = require(Shared.Config)
@@ -26,8 +27,11 @@ local Chord = require(script.Chord)
 local Pillar = require(script.Pillar)
 local Omen = require(script.Omen)
 
-local Hills =
-	{ Name = "Hills", Dependencies = { "Big", "Land" }, OptionalDependencies = { "Mount", "Story", "Hud" } }
+local Hills = {
+	Name = "Hills",
+	Dependencies = { "Big", "Land" },
+	OptionalDependencies = { "Dew", "Friends", "Mount", "Story", "Hud" },
+}
 
 local FAR, NEAR = 1700, 700 -- a bed is there; it breathes thirty times a second
 local KEYS = { Enum.KeyCode.E, Enum.KeyCode.ButtonX, Enum.KeyCode.ButtonR2 }
@@ -157,6 +161,47 @@ local function pull(see: any)
 	end
 end
 
+-- Friends who were set down where it itches scratch for themselves.
+local puffed = 0
+local function pals(see: any)
+	if see.mood ~= "itch" or os.clock() - puffed < 0.45 then
+		return
+	end
+	puffed = os.clock()
+	local row, Land = Config.ByKey[see.key], ctx:Get("Land")
+	for key, one in ctx.Store:Get("global.Friends.out") or {} do
+		for i, itch in row.spots do
+			local x, z = Event.world(row, itch.x, itch.z)
+			local large = ctx:Get("Big"):Size(key)
+			if
+				itch.kind == "stay"
+				and see.spots[i]
+				and see.spots[i] < 100
+				and large == itch.size
+				and (one.x - x) ^ 2 + (one.z - z) ^ 2 <= itch.r * itch.r
+			then
+				local at = Vector3.new(one.x, Land:Height(one.x, one.z), one.z)
+				ctx.Stage.Fx:Burst("dust", at, { size = 0.5 + large })
+				ctx.Stage.Sound:Play("rustle", { at = at, pitch = 1.4 - large * 0.2 })
+			end
+		end
+	end
+end
+
+-- Dew lies round the one that wakes next, as long as I have helped nobody today.
+local dew: { key: string, dry: () -> () }? = nil
+local function wet()
+	local Dew, key = ctx:Get("Dew"), ctx.Store:Get("global.Hills.coming")
+	if not Dew or not key or dew and dew.key == key then
+		return
+	elseif dew then
+		dew.dry()
+	end
+	local row = Config.ByKey[key]
+	local x, z = Event.world(row, row.spots[1].x, row.spots[1].z)
+	dew = { key = key, dry = Dew:Drops(Vector3.new(x, ctx:Get("Land"):Height(x, z), z), "hill", 16) }
+end
+
 -- ─── All hands ───────────────────────────────────────────────────────────────────────
 
 local function hand(user: number): Vector3?
@@ -273,6 +318,7 @@ local function step(dt: number)
 	chord(now, see)
 	under(now)
 	asleep(now, see)
+	wet()
 	if see then
 		-- Its body only where one can see it; from farther away it is a pillar of light and a gong (one more person building three lands away
 		-- must not feel it). Actor may begin in any phase.
@@ -308,6 +354,7 @@ local function step(dt: number)
 		end
 		pillar:Step(place, now, see)
 		pull(see)
+		pals(see)
 	elseif pillar then
 		ctx.Stage.Band:Still(Clock.QUIET) -- after something so great nothing starts, the music neither
 		if actor then
@@ -343,6 +390,12 @@ function Hills.Init(context)
 	ctx.Bin:Add(function()
 		grab(false)
 	end)
+	-- The nearest button on the glass keeps quiet meanwhile.
+	for _, name in { "E", "ButtonX" } do
+		ctx.Bin:Add(Touch.Keep(name, function()
+			return keys
+		end))
+	end
 	ctx.Bin:Add(UserInputService.InputBegan:Connect(function(input, taken)
 		if taken or by then
 			return
@@ -376,6 +429,10 @@ function Hills.Start()
 		omen = Omen.new(ctx)
 		ctx:OnStep(step, { name = "Hills" })
 		ctx.Bin:Add(function()
+			if dew then
+				dew.dry()
+				dew = nil
+			end
 			omen:Destroy()
 		end)
 	end)

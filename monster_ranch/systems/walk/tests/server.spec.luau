@@ -1,6 +1,7 @@
 -- Who goes where, who has to wait, and what is left of it the next day. With the real big, home, land, mount and hills.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
+	local Vector3 = t.Roblox.Vector3
 	local Line, Rules = t.Shared("Walk", "Line"), t.Shared("Walk", "Walk")
 	local SYSTEMS = {
 		"big",
@@ -30,6 +31,7 @@ return function(t)
 		end
 		for n = 1, count do
 			w.players[n] = h:Join()
+			h:Call(w.players[n], "Story.Seen", { step = "mama" }) -- as long as she sees a film he goes nowhere
 			h:Section(w.players[n], "Home").giant.at = 3
 			h:Section(w.players[n], "Walk").walks = 1 -- not his first
 		end
@@ -59,7 +61,7 @@ return function(t)
 			h:Section(p, "Walk").walks = 0
 			expect(w.Home:Site(p) ~= nil).toBe(true)
 			h.kernel.Bus:Publish("Home.Rises", p, { site = w.Home:Site(p).id })
-			h:Advance(9)
+			h:Advance(24)
 			expect(w.heard[1][1]).toBe("Walk.Left")
 			expect(w.at(p).act).toBe("rise")
 			w.till(p)
@@ -128,7 +130,6 @@ return function(t)
 					h:Call(w.players[n], "Walk.Go", { land = "plush" })
 					h:Advance(120)
 				end
-				h:Advance(500)
 				local beds = {}
 				for n = 1, 4 do
 					local bed = h:Section(w.players[n], "Walk").bed

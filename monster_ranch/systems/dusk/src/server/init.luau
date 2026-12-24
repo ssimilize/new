@@ -15,6 +15,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Costs = require(ReplicatedStorage.Content.Big)
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Opening = require(ReplicatedStorage.Content.Opening)
 local Config = require(ReplicatedStorage.Systems.Dusk.Config)
 local Visit = require(ReplicatedStorage.Systems.Dusk.Visit)
 
@@ -114,7 +115,7 @@ local function step()
 			local at = come.at
 			come = nil
 			Dusk:Come(nil, at)
-		elseif not come and due - now < 2 * Config.TOLD then
+		elseif not come and due - now < 2 * Config.TOLD and Opening.open("dusk", due) then
 			-- Not into a gong or a wonder; when he would come in the middle of the night he stays away this time.
 			local at = Hills:Claim(due, Config.LONG)
 			if at - due < 600 then
