@@ -20,7 +20,7 @@ local cow = {
 	build = function(place: Any, _: Any, at: Any)
 		at.data.side = outside(at.cframe)
 		at.data.cow =
-			place:Put("moon/cow", at.cframe * CFrame.new(0, -4000, 0), { scale = COW, shadow = false })
+			place:Put("moon/cow", at.cframe * CFrame.new(0, 0, 40000), { scale = COW, shadow = false })
 	end,
 	step = function(place: Any, at: Any, since: number, beat: number)
 		if since < -5 or since > 4 then

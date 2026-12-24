@@ -84,7 +84,7 @@ local function balance(place: Any, beat: number, dt: number)
 		if hare.lids then
 			-- They blink, each when it likes; and in a fright, when somebody shoots past.
 			local blink = (beat + index * 2.7) % 7 < 0.22
-			hare.lids:PivotTo(if blink then stand else CFrame.new(0, -4000, 0))
+			hare.lids:PivotTo(if blink then stand else CFrame.new(0, 0, 40000))
 		end
 		base += (lean * CFrame.new(0, TALL * size, 0)).Position
 	end

@@ -20,7 +20,7 @@ local FRIGHT = 1.1 -- seconds before the flyer is there
 local AGAIN = 2.2 -- seconds until the next lid lies there
 local CRUMBS = 7
 local LEGS = { 1.9, 2.75, 3.7, 4.5 } -- where hares fell in, radians from the hole
-local AWAY = CFrame.new(0, -4000, 0)
+local AWAY = CFrame.new(0, 0, 40000) -- aside, not below: who falls looks down, and what lies far below is still drawn
 
 local Biscuit = {}
 
