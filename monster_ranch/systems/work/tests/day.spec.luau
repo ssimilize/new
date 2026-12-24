@@ -20,7 +20,7 @@ return function(t)
 			m3 = { line = "inklet" },
 		}
 		local day
-		local global = { crews = {}, heaps = {} }
+		local global = { crews = {}, heaps = {}, lines = {} }
 		local function key(id)
 			return "m_7_" .. string.sub(id, 2)
 		end
@@ -116,6 +116,9 @@ return function(t)
 				Key = function(_, _, id)
 					return key(id)
 				end,
+				Holds = function(_, _, id)
+					return if id == "m1" then 3 else 2
+				end,
 				Leave = function(_, _, id)
 					if #w.team > 1 then
 						table.remove(w.team, table.find(w.team, id))
@@ -183,6 +186,50 @@ return function(t)
 			expect(w.day:Take(w.p)).toEqual({ { id = "pinwheel", uses = w.save.line.pinwheel } })
 			expect(w.save.places.mill.done).toBe(nil)
 			expect(w.day:Take(w.p)).toEqual({})
+		end)
+
+		it(
+			"the lantern: slid from afar, she stays at home, and nobody is lent light that is not there",
+			function()
+				local w = world(8)
+				w.show("oven", "m1", 0)
+				w.show("mill", "m2", 0)
+				w.team, w.size.m_7_1 = { "m1", "m9" }, 2 -- she is out with her player just now
+				w.day:Again(w.p)
+				expect(w.crews.u7.oven.away).toBe(true)
+				expect((w.day:Tonight(w.p, "mill", 3))).toBe(false) -- three memories are not enough for a hill
+				expect(w.day:Tonight(w.p, "oven", 3)).toBe(true)
+				expect(w.team).toEqual({ "m9" })
+				expect({ w.size.m_7_1, w.save.places.oven.size }).toEqual({ 3, 3 })
+				expect((w.day:Tonight(w.p, "mill", 1))).toBe(false) -- all eight are in her
+				expect(w.day:Tonight(w.p, "oven", 2)).toBe(true)
+				expect(w.day:Tonight(w.p, "mill", 1)).toBe(true)
+				expect((w.day:Tonight(w.p, "garden", 1))).toBe(false)
+			end
+		)
+
+		it("the only one who walks with her is told its size and goes to work when she leaves", function()
+			local w = world(8)
+			w.show("oven", "m1", 0)
+			w.team = { "m1" }
+			w.day:Again(w.p)
+			expect(w.day:Tonight(w.p, "oven", 3)).toBe(true)
+			expect(w.team).toEqual({ "m1" })
+			w.away(2.5)
+			expect(w.pieces.p9 and w.pieces.p9.recipe).toBe("made_cake")
+		end)
+
+		it("the morning tells what is new, and only that", function()
+			local w = world(8)
+			w.show("oven", "m1", 3)
+			expect(w.morning).toBe(false)
+			w.away(0.1)
+			expect(w.morning).toBe(false)
+			w.away(3)
+			expect(w.morning).toEqual({ works = { { place = "oven", size = 3 } }, short = false })
+			w.save.mornings = 3
+			w.away(3)
+			expect(w.morning).toBe(false) -- the cake is no news any more
 		end)
 
 		it("a kitten that has nearly finished does not become a hill that has", function()

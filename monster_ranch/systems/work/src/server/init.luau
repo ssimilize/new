@@ -76,6 +76,7 @@ function Work:Use(player: any, work: string): boolean
 	end
 	line[work] = if line[work] > 1 then line[work] - 1 else nil
 	ctx:Dirty(player, "line")
+	day:Line(player)
 	return true
 end
 
@@ -171,7 +172,7 @@ function Work.Init(context)
 	ctx = context
 	Home, Friends, Bag, Mount =
 		ctx:GetSystem("Home"), ctx:GetSystem("Friends"), ctx:GetSystem("Bag"), ctx:GetSystem("Mount")
-	ctx:Global().crews, ctx:Global().heaps = {}, {}
+	ctx:Global().crews, ctx:Global().heaps, ctx:Global().lines = {}, {}, {}
 	day = Day.new(ctx, { Home = Home, Friends = Friends, Big = ctx:GetSystem("Big") })
 	-- Whoever works at home is large with the lights of the home, wherever its player is.
 	local function post(player, id)
@@ -188,6 +189,23 @@ function Work.Init(context)
 	ctx.Net:Handle("Show", show)
 	ctx.Net:Handle("Rest", rest)
 	ctx.Net:Handle("Fetch", fetch)
+	ctx.Net:Handle("Tonight", function(player, args)
+		local ok, why = day:Tonight(player, args.place, args.size)
+		if not ok then
+			ctx:Fail(why or "Not just now.")
+		end
+		return { size = ctx:Section(player).places[args.place].size }
+	end)
+	ctx.Net:Handle("Woken", function(player)
+		local save, session = ctx:Section(player), ctx:Session(player)
+		if session.morning then
+			session.morning = false
+			save.mornings = math.min(99, (save.mornings or 0) + 1)
+			ctx:Dirty(player, "mornings")
+			ctx:DirtySession(player)
+		end
+		return {}
+	end)
 	ctx.Bus:Subscribe("Friends.Team", function(player)
 		day:Again(player)
 	end)

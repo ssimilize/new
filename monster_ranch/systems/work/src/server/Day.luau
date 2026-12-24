@@ -6,13 +6,16 @@
 		          soon = the very first small one is still to come: it is ready after SOON seconds, while she is still looking
 		          first = the very first great one is still to come, and it is there whenever she comes back
 		Session   lamp = hours, speed = { [place] = n } of those who are at it now: with the save enough to count along (Tables.later)
-		Global    heaps = { [u<id>] = { [good] = 0..5 } }     how full the crates are
+		          morning = false | { works = { { place, size } }, short }     what was finished while she was away, until she has seen it
+		Global    lines = { [u<id>] = { [work id] = uses } }     what hangs on the washing line
+		          heaps = { [u<id>] = { [good] = 0..5 } }     how full the crates are
 		          crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, name, size, away?, done?, on? } } }
 
 		Day.new(ctx, systems) -> day
 		day:Count(player, away?)       counts until now with who was at it; what is finished is put where it belongs
 		day:Again(player)              somebody came, left, moved or grew: counts, then looks again who works and how quickly
 		day:Show(player, place, id)    from now on it is she            day:Rest(player, place)
+		day:Tonight(player, place, size) -> ok, why     whoever works there, from the lantern, also when it walks with her now
 		day:Take(player) -> { { id, uses } }          all small ones that find a free peg
 		day:Sized(player, place, size), day:Stands(player)       her size has changed; pieces of the home have
 		day:Works(player, place) -> boolean
@@ -35,6 +38,7 @@ Day.__index = Day
 
 local HEAP = 60 -- armfuls: such a crate looks full, also when there is no end to it (stones)
 local SOON = 20 -- seconds
+local MORNINGS = 3 -- so often it takes its time
 local TRICK = 2 -- notes for the one the place is made for
 
 local powers: { [string]: string } = {} -- [place] = power
@@ -246,8 +250,16 @@ function Day:_tell(player: any)
 		heaps[good] = if n >= 0.5 then math.clamp(math.ceil(5 * n / room - 0.01), 1, 5) else nil
 	end
 	ctx:Global().crews[name], ctx:Global().heaps[name] = list, heaps
+	self:Line(player)
 	ctx:DirtyGlobal("crews", name)
 	ctx:DirtyGlobal("heaps", name)
+end
+
+-- Everybody sees what hangs there.
+function Day:Line(player: any)
+	local name = "u" .. player.UserId
+	self.ctx:Global().lines[name] = table.clone(self.ctx:Section(player).line)
+	self.ctx:DirtyGlobal("lines", name)
 end
 
 function Day:Again(player: any)
@@ -265,6 +277,10 @@ end
 -- She comes back: everybody was at work, also those who walk with her now.
 function Day:Come(player: any)
 	self.busy = true
+	local places, had = self.ctx:Section(player).places, {}
+	for place, row in places do
+		had[place] = row.done
+	end
 	self:Count(player, true)
 	self:_great(player) -- first what is finished, then who goes on
 	for place, row in self.ctx:Section(player).places do
@@ -272,6 +288,17 @@ function Day:Come(player: any)
 			self:_rise(player, place)
 		end
 	end
+	local works = {}
+	for place, row in places do
+		if row.done and row.done ~= had[place] then
+			table.insert(works, { place = place, size = row.done })
+		end
+	end
+	table.sort(works, function(a, b)
+		return a.place < b.place
+	end)
+	self.ctx:Session(player).morning = #works > 0
+		and { works = works, short = (self.ctx:Section(player).mornings or 0) >= MORNINGS }
 	self.busy = false
 	self.now[player] = {}
 	self:Stands(player) -- a great one that found no light any more has let her go
@@ -291,7 +318,9 @@ function Day:Go(player: any)
 	end
 	self.ctx:Dirty(player)
 	local name = "u" .. player.UserId
-	self.ctx:Global().crews[name], self.ctx:Global().heaps[name] = nil, nil
+	local global = self.ctx:Global()
+	global.crews[name], global.heaps[name], global.lines[name] = nil, nil, nil
+	self.ctx:DirtyGlobal("lines", name)
 	self.ctx:DirtyGlobal("crews", name)
 	self.ctx:DirtyGlobal("heaps", name)
 end
@@ -350,6 +379,35 @@ function Day:Show(player: any, place: string, id: string)
 	self:_rise(player, place)
 	self.busy = false
 	self:Again(player)
+end
+
+-- Who walks with her stays here from now on; the only one goes to work when she leaves, and is told its size already now.
+function Day:Tonight(player: any, place: string, size: number): (boolean, string?)
+	local save = self.ctx:Section(player)
+	local row = save.places[place]
+	if not row then
+		return false, "Nobody works there."
+	elseif row.on then
+		return false, "Its light is in what it has made."
+	elseif size > self.Friends:Holds(player, row.id) then
+		return false, "It cannot be that big yet."
+	end
+	local key = self:_key(player, row.id)
+	if table.find(self.Friends:Team(player), row.id) then
+		if Tables.fits(size, self.Big:Free(player, "home")) < size then
+			return false, "You need more Big for that."
+		end
+		if not self.Friends:Leave(player, row.id) then
+			self:Count(player)
+			Tables.resize(save, place, size)
+			self:Again(player)
+			return true
+		end
+		self.Big:SetSize(player, key, 0)
+	end
+	local ok, why = self.Big:SetSize(player, key, size) -- Big.Sized comes back to Sized
+	self:Again(player)
+	return ok, why
 end
 
 function Day:Sized(player: any, place: string, size: number)

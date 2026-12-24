@@ -232,6 +232,30 @@ function Tasks:Hint(player: any, task: string?): any
 	return hint and hint(shelf, place, ctx:Global().open[place.id].now, player, this) or nil
 end
 
+-- A place has one piece of the patch: the hole its own number, something in the wrong size the next of three.
+local function sew(player: any, place: any, what: string)
+	if what == "hole" then
+		local n = 0
+		for _, row in Config.PLACES[place.land] do
+			if row.kind == "hole" then
+				n += 1
+				if row.id == place.id and n <= 6 then
+					Story:Sew(player, place.land, "hole" .. n)
+				end
+			end
+		end
+	elseif what == "wrong" then
+		for n = 1, 3 do
+			if not Story:Sewn(player, place.land, "wrong" .. n) then
+				Story:Sew(player, place.land, "wrong" .. n)
+				return
+			end
+		end
+	else
+		Story:Sew(player, place.land, what)
+	end
+end
+
 function Tasks:Finish(player: any, task: string): boolean
 	local place = places[task]
 	local kind = place and Config.KINDS[place.kind]
@@ -239,7 +263,7 @@ function Tasks:Finish(player: any, task: string): boolean
 		return false
 	end
 	local done, day = ctx:Section(player).done, Rules.day(ctx:Exact())
-	local pays = done[task] ~= day
+	local pays, new = done[task] ~= day, done[task] == nil
 	if pays then
 		done[task] = day
 		ctx:Dirty(player, "done", task)
@@ -247,7 +271,9 @@ function Tasks:Finish(player: any, task: string): boolean
 		if kind.stuff then
 			Bag:Add(player, "stuff", Lands.ById[place.land].stuff, kind.stuff, place.kind)
 		end
-		Story:AddHeart(player, place.land, kind.twelfths, place.kind)
+		if new then
+			sew(player, place, kind.sew)
+		end
 	end
 	if kind.memory then
 		shelf.Friends:Remember(player, kind.memory)

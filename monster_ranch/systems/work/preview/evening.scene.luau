@@ -24,16 +24,41 @@ return function(s)
 	local function spot(x, z)
 		return Home:Spot(p, x, z)
 	end
+	-- A film camera over the player's own; without arguments hers again.
+	local film: any = nil
 	local function look(from, at, fov)
+		if film then
+			film:Release(0)
+			film = nil
+		end
+		if not from then
+			return
+		end
 		local fx, fz = spot(from[1], from[3])
 		local tx, tz = spot(at[1], at[3])
 		local ground = real.Land:Height(tx, tz)
-		s:Camera(
-			CFrame.lookAt(Vector3.new(fx, ground + from[2], fz), Vector3.new(tx, ground + at[2], tz)),
-			fov or 55
-		)
+		local where =
+			CFrame.lookAt(Vector3.new(fx, ground + from[2], fz), Vector3.new(tx, ground + at[2], tz))
+		film = s.Core.Stage.Camera:Take({
+			name = "film",
+			priority = 90,
+			blend = 0,
+			step = function()
+				return where, fov or 55
+			end,
+		})
 	end
-	local names = { "toon/work_thought", "toon/work_oven", "toon/work_mill", "toon/work_garden" }
+	local names = {
+		"toon/work_moon",
+		"toon/work_moon_lit",
+		"toon/work_line",
+		"toon/work_lantern",
+		"toon/work_peg",
+		"toon/work_thought",
+		"toon/work_oven",
+		"toon/work_mill",
+		"toon/work_garden",
+	}
 	for _, place in { "garden", "mill", "oven" } do
 		for size = 0, 3 do
 			table.insert(names, "toon/made_" .. Works.At[place][size].id)
@@ -56,23 +81,50 @@ return function(s)
 	end)
 	s:Step(2.5)
 	print("at the oven", h:System("Work"):Busy(p, mama), "lights of the home", Big:Free(p, "home"))
-	print("as a hill", Big:SetSize(p, Friends:Key(p, mama), 3))
-	s:Step(3)
-	look({ 60, 40, 190 }, { 0, 60, -20 }, 60)
+	local gx, gz = spot(0, 58)
+	real:Go(gx, gz)
 	s:Step(1)
-	s:Shot("Mama as a hill, and the thought above her has a door")
-	-- Good night. The hours pass, and the light is in the cake now.
-	h:Section(p, "Work").at -= 9 * 3600
+	look({ -4, 7, 78 }, { -14, 4, 48 }, 60)
+	s:Step(0.5)
+	s:Shot("the lantern and the line beside the gate")
+	local evening = c.kernel:Get("Work"):Evening()
+	look()
+	c.world:Run(function()
+		evening:Open()
+	end)
+	s:Step(3)
+	s:Shot("from the lantern: what will be there tomorrow")
+	c.world:Run(function()
+		evening:Slide("oven", 3)
+	end)
+	s:Step(3)
+	s:Shot("Mama as a hill, and the thought has a door")
+	c.world:Run(function()
+		evening:Close(true)
+	end)
+	s:Step(1)
+	-- Good night. She comes back in the morning.
+	local save, session = h:Section(p, "Work"), h:Session(p, "Work")
+	save.line = { pinwheel = 1, leaves = 3, buns = 2, flower = 1 }
+	save.at -= 9 * 3600
 	h:Advance(21)
-	s:Step(3)
-	look({ 60, 40, 190 }, { 0, 45, -20 }, 60)
-	s:Step(1)
-	s:Shot("in the morning")
 	local _, cake = Home:Find(p, "made_cake")
 	print("cake", cake and cake.size, "she", Big:Size(Friends:Key(p, mama)))
-	if cake then
-		look({ cake.x + 20, 118, cake.z + 60 }, { cake.x, 98, cake.z }, 50)
-		s:Step(1)
-		s:Shot("and who sleeps on top")
-	end
+	real:Go(gx, gz)
+	s:Step(2)
+	session.morning = { works = { { place = "oven", size = 3 } }, short = false }
+	h.kernel.State:Dirty(p, { "session", "Work" })
+	h:System("Work"):Use(p, "buns")
+	s:Step(3)
+	s:Shot("in the morning something dark stands there")
+	s:Step(3)
+	s:Shot("and who sleeps on top")
+	s:Step(4.5)
+	s:Shot("everybody comes")
+	s:Step(4)
+	s:Shot("into my arms")
+	s:Step(5)
+	look({ -8, 8, 66 }, { -23, 4, 46 }, 55)
+	s:Step(1)
+	s:Shot("the line")
 end

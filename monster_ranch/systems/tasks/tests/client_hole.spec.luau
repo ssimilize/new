@@ -29,7 +29,7 @@ return function(t)
 				c:Advance(0.6, FRAME)
 			end
 			expect(view.rooms).toBeNil()
-			expect(r:Stars() - stars).toBe(60)
+			expect(r:Stars() - stars).toBe(90)
 			expect(mount:Place().Position.Y > 0).toBe(true)
 			expect(c:Problems()).toEqual({})
 		end)

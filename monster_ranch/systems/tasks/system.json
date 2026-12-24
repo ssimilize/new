@@ -11,7 +11,8 @@
 		"land",
 		"bag",
 		"story",
-		"friends"
+		"friends",
+		"hud"
 	],
 	"api": [
 		"Tasks:Open(land) -> { row }",

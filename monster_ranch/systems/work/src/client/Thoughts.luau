@@ -4,7 +4,8 @@
 	stands what the monster would make that I ride, in the size it has now. No list, no clock, no number.
 
 		local thoughts = Thoughts.new(ctx)
-		thoughts:Sync(crew | nil, asked, size)      asked = a place where the one I ride would be the worker, size = hers
+		thoughts:Sync(crew | nil, asked, size, evening?)      asked = a place where the one I ride would be the worker, size = hers;
+		                                                     evening = seen from the lantern: all of them, large, and those who are out
 		thoughts:Step(dt)      thoughts:Shown(place) -> work | nil      thoughts:Destroy()
 ]]
 local replicated = game:GetService("ReplicatedStorage")
@@ -18,6 +19,7 @@ Thoughts.__index = Thoughts
 local FAR = { 60, 80, 150, 420 } -- studs, by the size of who thinks it
 local HIGH = 12 -- studs over a place; over a large worker it hangs over her head
 local TALL = { 3, 3, 9, 9 } -- so high the works are drawn (system made)
+local NIGHT = 52 -- studs: from the lantern they look as large as from here
 local POP = 0.32 -- seconds
 
 function Thoughts.new(ctx: any): any
@@ -52,7 +54,7 @@ function Thoughts:Shown(place: string): any
 	return one and one.work
 end
 
-function Thoughts:Sync(crew: any, asked: string?, size: number?)
+function Thoughts:Sync(crew: any, asked: string?, size: number?, evening: any?)
 	local Kit = self.ctx.World.Kit
 	local camera = workspace.CurrentCamera
 	local eye = camera and camera.CFrame.Position
@@ -64,6 +66,7 @@ function Thoughts:Sync(crew: any, asked: string?, size: number?)
 		local row = crew and crew.rows[place]
 		local big = if place == asked
 			then size
+			elseif evening and row and not row.on then evening:Size(place)
 			elseif row and not row.away and not row.done then row.size
 			else nil
 		local work = if slot and big then Works.At[place][big] else nil
@@ -76,7 +79,7 @@ function Thoughts:Sync(crew: any, asked: string?, size: number?)
 		if
 			not work
 			or not eye
-			or (at - eye).Magnitude > FAR[big + 1]
+			or not evening and (at - eye).Magnitude > FAR[big + 1]
 			or not Kit:Has("toon/made_" .. work.id)
 		then
 			self:_drop(place)
@@ -96,7 +99,8 @@ function Thoughts:Sync(crew: any, asked: string?, size: number?)
 					self.ctx.Stage.Sound:Play("pop", { at = at, pitch = 1.3 - 0.15 * big, volume = 0.5 })
 				end
 			end
-			one.at, one.scale = at, if big == 3 and place ~= asked then 5 else 1
+			local far = if evening then math.max(1, (at - eye).Magnitude / NIGHT) else 1
+			one.at, one.scale = at, if big == 3 and place ~= asked then 5 else far
 		end
 	end
 end

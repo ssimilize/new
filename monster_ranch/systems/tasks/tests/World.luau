@@ -1,7 +1,7 @@
 --[[
 	World: a server with the shelf, the real ledger and the real ground, and stand-ins for whom one rides and for what is paid.
 		local w = require("./World")(t).new()
-		w.h   w.Big   w.Tasks   w.paid = { star = n, twelfths = n, memories = { [kind] = n } }
+		w.h   w.Big   w.Tasks   w.paid = { star = n, sewn = { land .. piece }, memories = { [kind] = n } }
 		local p = w:Join(lights)            a player with a monster that can be anything, and so many lights of her own
 		w:Go(p, x, z)   w:Size(p, size)     there at once, that big at once
 		w:Play(p, task, most?) -> seconds   does what Tasks:Hint says until it is solved
@@ -14,7 +14,7 @@ return function(t)
 
 	function World.make()
 		local self = setmetatable({ where = {}, taken = {}, out = {} }, World)
-		self.paid = { star = 0, twelfths = 0, memories = {} }
+		self.paid = { star = 0, sewn = {}, memories = {} }
 		local where, taken, paid = self.where, self.taken, self.paid
 		local Friends, Mount, Story, Bag = {}, {}, {}, {}
 		function Friends:Remember(_, kind)
@@ -64,9 +64,12 @@ return function(t)
 		function Mount:Busy(player)
 			return taken[player]
 		end
-		function Story:AddHeart(_, _, twelfths)
-			paid.twelfths += twelfths
+		function Story:Sew(_, land, piece)
+			table.insert(paid.sewn, land .. " " .. piece)
 			return 0
+		end
+		function Story:Sewn(_, land, piece)
+			return table.find(paid.sewn, land .. " " .. piece) ~= nil
 		end
 		function Bag:Add(_, kind, _, n)
 			paid[kind] = (paid[kind] or 0) + n

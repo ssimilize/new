@@ -81,7 +81,13 @@ return function(t)
 					return 1
 				end,
 				Busy = function()
-					return false
+					return state.taken
+				end,
+				Take = function(_, why)
+					state.taken = why
+				end,
+				Give = function()
+					state.taken = nil
 				end,
 			},
 			Friends = {
@@ -209,6 +215,67 @@ return function(t)
 			h:Advance(21)
 			c:Advance(1, FRAME)
 			expect(next(c.kernel:Get("Work"):Crew().workers)).toBeNil()
+		end)
+	end)
+
+	describe("Evening and morning", function()
+		it("from the lantern a finger makes the baker large, and the line shows what was fetched", function()
+			local h, p, c, stand = boot()
+			local Home = h:System("Home")
+			local save = h:Section(p, "Work")
+			Home:RegisterLights("spec", function()
+				return 4
+			end)
+			save.places.mill = { id = "m2", size = 0, since = 1, work = 0 }
+			stand(0, 40)
+			h:Advance(21)
+			c:Advance(2, FRAME)
+			local Work = c.kernel:Get("Work")
+			local evening = Work:Evening()
+			expect(evening ~= nil).toBe(true)
+			c.world:Run(function()
+				evening:Open()
+			end)
+			c:Advance(1.5, FRAME)
+			expect(evening.thoughts:Shown("mill").id).toBe("pinwheel")
+			c.world:Run(function()
+				expect(evening:Slide("mill", 1)).toBe(true)
+			end)
+			expect(evening:Size("mill")).toBe(1) -- at once
+			c:Advance(1, FRAME)
+			expect(save.places.mill.size).toBe(1)
+			expect(evening.thoughts:Shown("mill").id).toBe("leaves")
+			c.world:Run(function()
+				evening:Close(true)
+			end)
+			c:Advance(1, FRAME)
+			expect(c.kernel:Get("Mount"):Busy()).toBeNil()
+			-- On the line everybody sees it.
+			save.line.leaves = 3
+			h:System("Work"):Use(p, "leaves")
+			c:Advance(1, FRAME)
+			expect(Work:Lines():Order()).toEqual({ "leaves" })
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("a morning goes by itself, sets everything free again and is not told twice", function()
+			local h, p, c, stand = boot()
+			local save = h:Section(p, "Work")
+			save.places.mill = { id = "m2", size = 0, since = 1, work = 0, done = 0 }
+			stand(0, 52)
+			h:Advance(21)
+			h:Session(p, "Work").morning = { works = { { place = "mill", size = 0 } }, short = true }
+			h:System("Work"):Use(p, "flower")
+			h:Advance(21)
+			c:Advance(1.5, FRAME)
+			local morning = c.kernel:Get("Work"):Morning()
+			expect(morning.On).toBe(true)
+			c:Advance(8, FRAME)
+			expect(morning.On).toBe(false)
+			expect(save.line.pinwheel).toBe(1)
+			expect(save.mornings).toBe(1)
+			expect(c.kernel:Get("Mount"):Busy()).toBeNil()
+			expect(c:Problems()).toEqual({})
 		end)
 	end)
 

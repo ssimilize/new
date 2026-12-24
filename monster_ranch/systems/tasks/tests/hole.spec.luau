@@ -28,7 +28,7 @@ return function(t)
 				local before = w:State(ID).now.seed
 				w:Play(p, ID, 40)
 				if round == 2 then
-					expect(w.paid.star).toBe(60) -- once a game day
+					expect(w.paid.star).toBe(90) -- once a game day
 				end
 				expect(w.where[p].y > -20).toBe(true)
 				expect(w:State(ID).now.seed ~= before).toBe(true) -- another one lies there now

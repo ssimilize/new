@@ -7,7 +7,11 @@
 		crew:Set(rows, heaps)                     global.Work.crews.u<id>, global.Work.heaps.u<id>
 		crew:Slot(place) -> slot, spot            where the place stands
 		crew:Tables(fn(place, work, at))          the small finished ones, for whoever comes to fetch them
-		crew:Empty(works)                         the server gave these: they fly to the player
+		crew:Empty(works, line?)                  the server gave these: they fly to the player, or each to its peg on the line
+		crew:Touchable(place) -> thing | nil      who works there, as systems/big wants things one can slide
+		crew:Nod(place, no?)  crew:Yawn()         she looks up; everybody is tired
+		crew:Top(place) -> CFrame | nil           on top of the great thing her light is in
+		crew:Come(to, seconds)  crew:Wake(place)  crew:Leap(place, to, seconds)  crew:Hug(place)      the morning
 		crew:Hail(place)                          this one was just shown it: it nods first
 		crew:Rhythm() -> { { place, at } }        who strikes now
 		crew:Step(dt)    crew:Near(at, far, most) -> { worker }    crew:Take(worker, seconds) -> Guest    crew:Destroy()
@@ -180,15 +184,28 @@ function Crew:Tables(fn: (string, any, Vector3) -> ())
 	end
 end
 
-function Crew:Empty(works: { any })
-	local count = 0
+function Crew:Empty(works: { any }, line: any?)
+	local count, pegs = 0, {}
+	if line then -- as it will hang there in a moment
+		line:Set(self.ctx.Store:Get("global.Work.lines.u" .. self.ctx.Player.UserId) or line.told)
+		local order = line:Order()
+		for index, id in order do
+			pegs[id] = line:Peg(index, #order)
+		end
+	end
 	for _, got in works do
 		local place = Works.ById[got.id].place
 		local one = self.tables[place]
 		if one and one.work.id == got.id then
 			count += 1
 			self.tables[place] = nil
-			table.insert(self.flying, { thing = one.thing, from = one.at, t = -0.12 * count })
+			table.insert(self.flying, {
+				thing = one.thing,
+				from = one.at,
+				t = -(if line then 0.3 else 0.12) * count,
+				n = count,
+				to = pegs[got.id],
+			})
 			self.rows[place] = table.clone(self.rows[place]) -- until the server has told it
 			self.rows[place].done = nil
 		end
@@ -204,10 +221,14 @@ function Crew:_fly(dt: number)
 		if one.t >= 1 or not root then
 			self.ctx.World.Kit:Drop(one.thing)
 			table.remove(self.flying, index)
-			self.ctx.Stage.Sound:Play("pick", { pitch = 1 + 0.04 * (#self.flying % 8), volume = 0.5 })
+			self.ctx.Stage.Sound:Play("pick", {
+				at = one.to,
+				pitch = if one.to then 0.9 * 2 ^ (one.n * 2 / 12) else 1 + 0.04 * (#self.flying % 8),
+				volume = 0.5,
+			})
 		elseif one.t > 0 then
 			local share = one.t ^ 1.6
-			local at = one.from.Position:Lerp(root.Position, share)
+			local at = one.from.Position:Lerp(one.to or root.Position, share)
 				+ Vector3.new(0, 14 * share * (1 - share), 0)
 			one.thing:PivotTo(CFrame.new(at) * CFrame.Angles(share * 5, share * 3, 0))
 		end
@@ -325,6 +346,8 @@ function Crew:_staff(at: Vector3)
 						and math.abs(worker.critter.place.Position.Y - stand.Position.Y) < 4
 					then
 						worker.critter:WalkTo(stand.Position)
+					elseif row.on and row.size == 0 and far < 0.6 then
+						self:Leap(place, stand.Position, 1.3)
 					else
 						worker.critter:Place(stand)
 					end
@@ -507,6 +530,9 @@ function Crew:_work(worker: any)
 	if worker.state == "waits" then
 		self:_stroke(worker)
 		return
+	elseif worker.state == "called" then
+		worker.state = "idle"
+		return
 	elseif worker.state == "walks" then -- it lost its way
 		if worker.load then
 			worker.load()
@@ -529,6 +555,128 @@ function Crew:_work(worker: any)
 		self:_carry(worker, from)
 	else
 		self:_stroke(worker)
+	end
+end
+
+-- ─── Touched, and in the morning ─────────────────────────────────────────────────────
+
+function Crew:Touchable(place: string): any
+	local worker = self.workers[place]
+	local Friends = self.ctx:Get("Friends")
+	if not worker or worker.row.on or not Friends or not self.yard.own then
+		return nil
+	end
+	local critter = worker.critter
+	return {
+		key = Friends:Key(worker.row.id),
+		natural = 0,
+		purse = "home", -- the hand has nothing to do with it: only the server counts
+		at = critter.place.Position + Vector3.new(0, critter.height * 0.5, 0),
+		tall = critter.height,
+		root = critter.model,
+		nod = function(how)
+			self:Nod(place, how == "no")
+		end,
+	}
+end
+
+function Crew:Nod(place: string, no: boolean?)
+	local worker = self.workers[place]
+	if worker then
+		worker.critter:Squash(if no then -0.12 else 0.16)
+		if no then
+			worker.critter:Do("shake", { seconds = 0.6 })
+			self.ctx.Stage.Sound:Play(
+				"size.no",
+				{ body = worker.row.size, at = worker.critter.place.Position }
+			)
+		else
+			worker.critter:LookAt(workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position)
+		end
+	end
+end
+
+function Crew:Yawn()
+	for _, worker in self.workers do
+		if not worker.guest then
+			worker.critter:Do("yawn")
+			worker.critter:LookAt(nil)
+			worker.next = math.max(worker.next, self.clock + 2.2)
+		end
+	end
+end
+
+function Crew:Top(place: string): CFrame?
+	local row = self.rows[place]
+	return row and self:_top(row)
+end
+
+-- Everybody small runs there, first who is nearest, each to a place of its own; the large ones look over the fence.
+function Crew:Come(to: Vector3, seconds: number)
+	local list = {}
+	for _, worker in self.workers do
+		if not worker.guest and not worker.row.on then
+			table.insert(list, worker)
+		end
+	end
+	table.sort(list, function(a, b)
+		return (a.critter.place.Position - to).Magnitude < (b.critter.place.Position - to).Magnitude
+	end)
+	for index, worker in list do
+		if worker.load then
+			worker.load()
+			worker.load = nil
+		end
+		worker.state, worker.next = "called", self.clock + seconds
+		worker.critter:Mood("happy")
+		if worker.row.size <= 1 then
+			local a = index * 2.4
+			local off = Vector3.new(math.cos(a), 0, math.sin(a)) * 2.6 * math.sqrt(index - 1)
+			worker.critter
+				:WalkTo(self:_ground(CFrame.new(to + off)).Position, { speed = "run", face = to })
+				:Then(function()
+					if worker.state == "called" then
+						worker.critter:Do("cheer")
+					end
+				end)
+		else
+			worker.critter:LookAt(to)
+			worker.critter:Do("wave")
+		end
+	end
+end
+
+function Crew:Wake(place: string)
+	local worker = self.workers[place]
+	if worker then
+		worker.state, worker.next = "called", self.clock + 14
+		worker.critter:Stop()
+		worker.critter:Do("stretch")
+		self.ctx.Stage.Sound:Play("squeak", { body = 0, at = worker.critter.place.Position })
+	end
+end
+
+function Crew:Leap(place: string, to: Vector3, seconds: number)
+	local worker = self.workers[place]
+	if worker then
+		local from = worker.critter.place.Position
+		worker.state = "called"
+		worker.next = self.clock + seconds + 5
+		worker.critter:Do("jump", {
+			seconds = seconds,
+			to = to,
+			height = math.max(5, (to.Y - from.Y) + 5),
+			face = to,
+			land = "light",
+		})
+	end
+end
+
+function Crew:Hug(place: string)
+	local worker = self.workers[place]
+	if worker then
+		worker.critter:Mood("happy")
+		worker.critter:Do("pet")
 	end
 end
 

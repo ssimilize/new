@@ -16,13 +16,18 @@ return function(T, Content)
 			Rest = { args = T.struct({ place = place }), rate = 2 },
 			-- What lies on the tables, onto the washing line -> { works = { { id, uses } } }: what found a free peg
 			Fetch = { args = T.none, rate = 1 },
+			-- From the lantern at the gate: whoever works there, so large from now on -> { size }
+			Tonight = { args = T.struct({ place = place, size = T.integer(0, 3) }), rate = 5 },
+			-- The morning has been seen
+			Woken = { args = T.none, rate = 1 },
 		},
 		Topics = {
 			"Shown", -- player, { place, id }
 			"Fetched", -- player, { works = { { id, uses } } }
 		},
-		-- session: { lamp = hours, speed = { [place] = n } }: with the save enough to count along (Tables.later)
-		-- global: crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, size, name, away?, done?, on? } } }, heaps = { [u<id>] = { [good] = 0..5 } }
+		-- session: { morning = false | { works = { { place, size } }, short }, lamp = hours, speed = { [place] = n } }: with the save enough to count along (Tables.later)
+		-- global: crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, size, name, away?, done?, on? } } }, heaps = { [u<id>] = { [good] = 0..5 } },
+		--          lines = { [u<id>] = { [work id] = uses } }
 		State = { profile = true, session = true, global = true },
 	}
 end

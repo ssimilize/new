@@ -11,6 +11,7 @@
 	  Work:Places() -> { [place]: { id, size, since } }      mine
 	  Work:Crew(user?) -> Crew | nil                         see Crew.luau; without user mine
 	  Work:Show(place) -> ok, why                            with the monster I ride
+	  Work:Evening() -> Evening | nil      Work:Morning() -> Morning | nil      Work:Lines(user?) -> Line | nil
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -19,6 +20,9 @@ local HomeConfig = require(replicated.Systems.Home.Config)
 local Config = require(replicated.Systems.Work.Config)
 local Places = require(replicated.Systems.Work.Places)
 local Crew = require(script.Crew)
+local Evening = require(script.Evening)
+local Line = require(script.Line)
+local Morning = require(script.Morning)
 local Pinwheel = require(script.Pinwheel)
 local Thoughts = require(script.Thoughts)
 
@@ -26,12 +30,17 @@ local Work = { Name = "Work", Dependencies = { "Home" } }
 
 local ctx: any
 local crews: { [any]: any } = {} -- [yard] = crew
+local lines: { [any]: any } = {} -- [yard] = washing line
 local thoughts: any = nil
+local evening: any, morning: any = nil, nil -- of my own ranch
 local offer: any = nil -- { place, stop }
 local look, busy, fetched = 0, false, -99
 local heard = ""
+local woken = false
+local open = Live.Value(false) :: any -- one looks from the lantern
 
 local NEAR = 8 -- studs from a table: what lies there comes along
+local LIGHTS = 12 -- balls that are drawn, two rows of six
 local AGAIN = 6 -- seconds until the tables are asked again; there may be no peg free
 
 function Work:Places(): { [string]: any }
@@ -41,6 +50,19 @@ end
 function Work:Crew(user: number?): any
 	local yard = ctx:Get("Home"):Yard(user)
 	return yard and crews[yard]
+end
+
+function Work:Evening(): any
+	return evening
+end
+
+function Work:Morning(): any
+	return morning
+end
+
+function Work:Lines(user: number?): any
+	local yard = ctx:Get("Home"):Yard(user)
+	return yard and lines[yard]
 end
 
 local function name(user: number): string
@@ -64,17 +86,32 @@ local function sync()
 				crew = Crew.new(ctx, yard)
 				crews[yard] = crew
 				yard:Extra("work", crew)
+				lines[yard] = Line.new(ctx, yard)
+				yard:Extra("work_line", lines[yard])
+				if yard.own then
+					evening = Evening.new(ctx, yard, crew, thoughts)
+					yard:Extra("work_evening", evening)
+					morning = Morning.new(ctx, yard, crew, lines[yard])
+					yard:Extra("work_morning", morning)
+				end
 			end
 			local rows = ctx.Store:Get("global.Work.crews." .. name(user))
 			local heaps = ctx.Store:Get("global.Work.heaps." .. name(user))
 			if rows ~= crew.told or heaps ~= crew.piles then
 				crew:Set(rows, heaps)
 			end
+			local line = ctx.Store:Get("global.Work.lines." .. name(user))
+			if line ~= lines[yard].told then
+				lines[yard]:Set(line)
+			end
 		end
 	end
 	for yard in table.clone(crews) do
 		if not seen[yard] then
-			crews[yard] = nil -- the yard destroys its extras
+			crews[yard], lines[yard] = nil, nil -- the yard destroys its extras
+			if evening and evening.yard == yard then
+				evening, morning = nil, nil
+			end
 		end
 	end
 end
@@ -220,6 +257,112 @@ local function fetch(at: Vector3)
 	end
 end
 
+-- ─── The morning ─────────────────────────────────────────────────────────────────────
+
+-- Something was finished while she was away: seen as soon as she stands at her gate and everything is drawn.
+local function wake()
+	local news = ctx.Store:Get("session.Work.morning")
+	local Mount, crew = ctx:Get("Mount"), Work:Crew()
+	if not news or woken or not morning or morning.On or not crew or Mount and Mount:Busy() then
+		return
+	end
+	if morning:Here() and next(crew.workers) ~= nil then
+		woken = true
+		morning:Play(news)
+		task.spawn(function()
+			ctx.Net:Request("Woken", {})
+		end)
+	end
+end
+
+-- ─── Slid like everything else ───────────────────────────────────────────────────────
+
+local function touchable()
+	ctx:Get("Big"):RegisterThings("work", {
+		Near = function(x: number, z: number, reach: number): { any }
+			local list, crew = {}, Work:Crew()
+			for place in if crew then crew.workers else {} do
+				local thing = crew:Touchable(place)
+				if thing and (thing.at.X - x) ^ 2 + (thing.at.Z - z) ^ 2 < reach * reach then
+					table.insert(list, thing)
+				end
+			end
+			return list
+		end,
+		Under = function(from: Vector3, way: Vector3): (any, number?)
+			local crew = Work:Crew()
+			local hit = crew and workspace:Raycast(from, way * 700)
+			local critter = hit and ctx.Critters.FromPart(hit.Instance)
+			for place, worker in if critter then crew.workers else {} do
+				if worker.critter == critter then
+					return crew:Touchable(place), hit.Distance
+				end
+			end
+			return nil
+		end,
+		Find = function(key: string): any
+			local crew = Work:Crew()
+			for place in if crew then crew.workers else {} do
+				local thing = crew:Touchable(place)
+				if thing and thing.key == key then
+					return thing
+				end
+			end
+			return nil
+		end,
+	})
+end
+
+-- Under the ranch at dusk: the lights of the home nobody uses, and the moon.
+local function controls()
+	local UI = ctx.UI
+	ctx.Bin:Add(UI.Hud:Add({
+		id = "work_evening",
+		slot = "bottom",
+		order = 2,
+		build = function()
+			local free = ctx:Use("session.Home.free")
+			local balls = {}
+			for n = 1, LIGHTS do
+				balls[n] = UI.Make("Frame", {
+					Name = "Light" .. n,
+					BackgroundColor3 = Color3.fromRGB(255, 205, 74),
+					Position = UDim2.fromOffset(((n - 1) % 6) * 22, (n - 1) // 6 * 22 + 12),
+					Size = UDim2.fromOffset(16, 16),
+					Visible = function()
+						return (free() or 0) >= n
+					end,
+					Children = { UI.Make("UICorner", { CornerRadius = UDim.new(1, 0) }) },
+				})
+			end
+			return UI.Make("Frame", {
+				Name = "WorkEvening",
+				BackgroundTransparency = 1,
+				Size = UDim2.fromOffset(230, 66),
+				Visible = open,
+				Children = {
+					UI.Make("Frame", {
+						Name = "Lights",
+						BackgroundTransparency = 1,
+						Size = UDim2.fromOffset(140, 66),
+						Children = balls,
+					}),
+					UI.Round({
+						Name = "WorkGoodNight",
+						Icon = "moon",
+						Position = UDim2.fromOffset(160, 0),
+						Do = function()
+							if evening then
+								evening:Close(true)
+							end
+						end,
+					}),
+				},
+			})
+		end,
+	}))
+end
+
 -- ─── New places, on the shelf of the ranch ───────────────────────────────────────────
 
 local function shelf()
@@ -276,6 +419,8 @@ end
 function Work.Start()
 	ctx.Store:WhenReady(function()
 		Live.Untrack(shelf)
+		Live.Untrack(controls)
+		touchable()
 		thoughts = Thoughts.new(ctx)
 		local pinwheel = Pinwheel.new(ctx)
 		ctx:OnStep(function(dt)
@@ -288,6 +433,11 @@ function Work.Start()
 			look = 0.25
 			sync()
 			rhythm()
+			wake()
+			local dusk = evening ~= nil and evening.On
+			if Live.Untrack(open) ~= dusk then
+				open(dusk)
+			end
 			local at = me()
 			if at and Work:Crew() then
 				offers(at)
@@ -299,7 +449,8 @@ function Work.Start()
 			thoughts:Sync(
 				if building then nil else Work:Crew(),
 				offer and offer.place,
-				offer and ctx:Get("Mount"):Size()
+				offer and ctx:Get("Mount"):Size(),
+				if evening and evening.On then evening else nil
 			)
 		end, { name = "Work" })
 		ctx.Bin:Add(function()

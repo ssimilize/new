@@ -37,6 +37,18 @@ local function plank(Shape, x, y, z, colour)
 	return Shape.box(V(x, y, z), { round = math.min(x, y, z) * 0.35, steps = 1, colour = colour or BARK })
 end
 
+-- A crescent like a banana, asleep, two studs high.
+local function moon(Shape, colour)
+	local line = {}
+	for i = 0, 8 do
+		local a = math.rad(60 + i * 30)
+		line[i + 1] = { 0.75 * math.cos(a), 0.95 * math.sin(a), 0 }
+	end
+	return Shape.tube(line, function(t)
+		return 0.08 + 0.42 * math.sin(math.pi * t)
+	end, { sides = 8, smooth = 1, cap = "round", colour = colour })
+end
+
 local function ball(Shape, x, y, z, colour, detail)
 	return Shape.ball(V(x, y, z), detail or 3):Soft(180):Paint(colour)
 end
@@ -771,5 +783,66 @@ return {
 			)
 		end
 		return { make.Craft.piece(cloud, "SmoothPlastic") }
+	end,
+
+	-- The washing line at the gate: two crooked posts and the string between them, as shared Client Line.luau has its curve.
+	["toon/work_line"] = function(make)
+		local Shape = make.Shape
+		local posts, string = Shape.new(), {}
+		for _, side in { -1, 1 } do
+			posts:Add(Shape.tube({
+				{ side * 8.9, 0, 0 },
+				{ side * 9.1, 3.4, 0.1 },
+				{ side * 8.7, 6.9, 0 },
+			}, function(t)
+				return 0.36 - 0.1 * t
+			end, { sides = 8, smooth = 1, cap = "round", colour = BARK }))
+			posts:Add(ball(Shape, 0.8, 0.8, 0.8, if side < 0 then RED else BLUE, 2), side * 8.7, 7.1, 0)
+			posts:Add(Bits.pebble(Shape, 1.3, STONE, side + 3), side * 9.3, 0, 0.5)
+		end
+		for i = 0, 8 do
+			local x = -8.6 + i * 2.15
+			string[i + 1] = { x, 6.4 - 1.3 * (1 - (x / 8.6) ^ 2), 0 }
+		end
+		posts:Add(Shape.tube(string, 0.07, { sides = 5, smooth = 1, colour = CREAM }))
+		return toon(
+			make,
+			posts,
+			meadow(Shape, Shape.new(), { { -9.6, 0.8, 1.2, PINK }, { 9.5, 0.9, 1.1, GOLD } }),
+			{ line = 0.08 }
+		)
+	end,
+	["toon/work_peg"] = function(make)
+		local Shape = make.Shape
+		local peg = plank(Shape, 0.2, 0.75, 0.3, GOLD):Move(0, -0.12, 0)
+		return { make.Craft.piece(peg:Add(ball(Shape, 0.3, 0.3, 0.36, RED, 1), 0, 0.08, 0), "SmoothPlastic") }
+	end,
+
+	-- The lantern that says good night: a shepherd's crook, a moon hangs from it. The moon is a piece of its own, dull or lit.
+	["toon/work_lantern"] = function(make)
+		local Shape = make.Shape
+		local crook = Shape.tube({
+			{ 0, 0, 0 },
+			{ -0.15, 3.2, 0 },
+			{ 0, 6.6, 0 },
+			{ 0.55, 7.8, 0 },
+			{ 1.4, 7.7, 0 },
+			{ 1.55, 6.9, 0 },
+		}, function(t)
+			return 0.3 - 0.13 * t
+		end, { sides = 8, smooth = 2, cap = "round", colour = BARK })
+		crook:Add(Bits.pebble(Shape, 1.5, STONE, 5), 0.2, 0, 0.3)
+		return toon(
+			make,
+			crook,
+			meadow(Shape, Shape.new(), { { -0.7, 0.5, 1.1, WHITE }, { 0.9, 0.7, 0.9 } }),
+			{ line = 0.08 }
+		)
+	end,
+	["toon/work_moon"] = function(make)
+		return { make.Craft.piece(moon(make.Shape, 0xC9C4D8), "SmoothPlastic") }
+	end,
+	["toon/work_moon_lit"] = function(make)
+		return { make.Craft.lamp(moon(make.Shape, 0xFFE27A), { depth = 0.25 }) }
 	end,
 }
