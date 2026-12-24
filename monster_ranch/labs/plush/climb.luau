@@ -125,6 +125,39 @@ if process.args[1] == "round" then -- on which side does it hang best? The scarf
 	end
 	return
 end
+if process.args[1] == "toe" then -- put down where the toe is, run up and down as the client spec does: where does she go?
+	for _, spot in
+		{
+			{ 372, -62, 1 },
+			{ 372, -92, 1 },
+			{ Config.ById.line_spools.x, Config.ById.line_spools.z - 5, 1 },
+			{ Config.ById.whisker.x, Config.ById.whisker.z, 1 },
+		}
+	do
+		local x, z = Config.at(spot[1], spot[2])
+		local me = Motion.new(x, world.ground(x, z), z, 0, spot[3])
+		local line = {}
+		for i = 1, 420 do
+			local dx = if i % 60 < 30 then 1 else -1
+			for _, what in
+				Motion.step(me, { x = if i < 60 then 0 else dx, z = 0, hold = false }, 1 / 60, world)
+			do
+				table.insert(
+					line,
+					what[1] .. (type(what[2]) == "table" and what[2].recipe and " " .. what[2].recipe or "")
+				)
+			end
+			if i % 60 == 0 then
+				table.insert(
+					line,
+					string.format("[%.0f %.0f %.0f]", me.x - Config.LAND.x, me.y, me.z - Config.LAND.z)
+				)
+			end
+		end
+		print(spot[1], spot[2], table.concat(line, " "))
+	end
+	return
+end
 if process.args[1] == "sole" then -- the profile along x under and beside the foot, and who gets up from the east
 	local _, z = Config.at(0, -62)
 	for x = 340, 500, 8 do

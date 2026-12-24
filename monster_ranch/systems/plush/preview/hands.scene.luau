@@ -35,7 +35,7 @@ return function(s)
 
 	w.size(0)
 	w.put(C.TOE.x, C.TOE.z)
-	w.look({ 330, 30, 10 }, { 410, 40, -62 }, 66)
+	w.look({ 560, 34, -10 }, { 450, 44, -62 }, 66)
 	s:Shot("under the big toe")
 	for i = 1, 60 do
 		w.walk(if i % 8 < 4 then 1 else -1, 0, 0.1)

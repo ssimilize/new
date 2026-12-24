@@ -147,7 +147,7 @@ local stops = {
 		"toe",
 		function()
 			bot:Be(1)
-			put(350, -62)
+			put(Config.TOE.x + 24, -62)
 			local before = #heard.Kicked
 			for i = 1, 40 do
 				local x, z = Config.at(Config.TOE.x + (i % 2 * 2 - 1) * 8, Config.TOE.z)

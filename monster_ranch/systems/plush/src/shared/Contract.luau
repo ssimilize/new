@@ -16,17 +16,17 @@ return function(T)
 		},
 		Events = {
 			-- { what, ... } to everybody in the land: what has just happened, for eyes and ears. what =
-			--   full | slip | home { cord, user? }     curl { user }     kick { user, size, at }     wet { user }     out { user, held, size }
+			--   full | slip | home { cord, user? }     curl { user, under? }     kick { user, size, at }     wet { user }     out { user, held, size }
 			--   won | lost     giggle | found { user }     sought { users }: hide and seek, whom she has not found
 			--   glad | puzzled | hers { user }: a wish in the nest of the mother
-			--   lift | hug { user, size }     in the lining: in | burst | chin | zip { user }     pocket { n, users }     knot { n, good }
+			--   lift | hug | needle { user, size }     in the lining: in | burst | chin | zip { user }     pocket { n, users }     knot { n, good }
 			"Fact",
 		},
 		Topics = {
 			"Pulled", -- player, { cord }: all the way out, once for each pull, for each who pulled
 			"Sought", -- player, { kind = "small" | "week", found, stars }: a round of hide and seek is over
 			"Lining", -- player, { land }: through the lining and out at her chin
-			"Carried", -- player, { by = "bear" | "mobile" | "mother" }
+			"Carried", -- player, { by = "bear" | "mobile" | "mother" | "needle" }
 			"Tug", -- player, { won }
 			"Kicked", -- player, { size }
 			"Washed", -- player, { held }

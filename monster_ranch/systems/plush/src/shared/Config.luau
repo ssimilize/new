@@ -162,11 +162,13 @@ function Config.at(x: number, z: number): (number, number)
 	return Config.LAND.x + x, Config.LAND.z + z
 end
 
--- The toe: rub it so long, it curls, then the foot kicks; each size another way.
+-- The toe: rub it so long, it curls, then the foot kicks; each size another way. Down here one rubs the ball of her foot, before the plaster
+-- (plush/plaster). Whoever has climbed up that rubs right under the toes, there it goes twice as fast.
 Config.TOE = {
-	x = 372,
+	x = 474,
 	z = -62,
 	reach = 26,
+	under = { x = 452, z = -62, wide = 26, low = 54, high = 140, times = 2 }, -- heights over the grass
 	rub = 2.6,
 	curls = 1.6,
 	kicks = {
@@ -231,6 +233,26 @@ Config.SHEEP = {
 	shakes = 3,
 	throws = { 44, 62 }, -- up and away, whoever does not stick
 }
+
+-- On top of the three friends somebody knits: sit still on the cushion, and one of the needles takes you up. It goes up and down as needles
+-- do, and from its knob one sees Toon, Foil and the Moon, one after the other.
+Config.NEEDLE = {
+	x = 330,
+	z = -380,
+	r = 46,
+	low = 340, -- so high over the grass begins the cushion
+	still = 1,
+	seconds = 10.5,
+	knob = { x = 283, z = -317, up = 476 },
+	stitch = 7, -- studs up and down
+	stitches = 6,
+	sees = { "toon", "foil", "moon", "jelly" }, -- the first three of these that are open
+	to = { x = 330, z = -380 },
+	up = 404,
+}
+
+-- The pig below is glad of whoever climbs up it: so high it feels them.
+Config.PIG = { r = 74, low = 6, high = 108, every = 9 }
 
 -- While the mobile turns, its cord takes along whoever comes to hang on it, and puts her down on the lowest cloud.
 Config.LIFT = {

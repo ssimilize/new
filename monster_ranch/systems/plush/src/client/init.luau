@@ -429,8 +429,11 @@ local function fact(it: any)
 			drop()
 		end
 	elseif it.what == "curl" then
-		local x, z = Config.at(Config.TOE.x, Config.TOE.z)
-		Stage.Sound:Play("giggle", { at = Vector3.new(x, ground(x, z), z), pitch = 0.6 })
+		local spot = if it.under then Config.TOE.under else Config.TOE
+		local x, z = Config.at(spot.x, spot.z)
+		local at = Vector3.new(x, ground(x, z) + (if it.under then 64 else 4), z)
+		Stage.Sound:Play("giggle", { at = at, pitch = 0.6 })
+		Stage.Fx:Burst("hearts", at, { size = if it.under then 3 else 1.5 })
 	elseif it.what == "kick" and own then
 		if mine then
 			Plush:Let()
@@ -439,12 +442,14 @@ local function fact(it: any)
 			ride:Destroy()
 		end
 		ride = Rides.kick(ctx, it.size, Vector3.new(it.at.x, it.at.y, it.at.z), ground)
-	elseif it.what == "lift" or it.what == "hug" then
+	elseif it.what == "lift" or it.what == "hug" or it.what == "needle" then
 		if it.what == "hug" then
 			pals:Hug(true)
 			task.delay(Config.HUG.seconds * Config.HUG.lifts, function()
 				pals:Hug(false)
 			end)
+		elseif it.what == "needle" then
+			pals:Knit(it.user)
 		end
 		if own then
 			if ride then

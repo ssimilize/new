@@ -183,6 +183,42 @@ return function(t)
 			local _, _, _, held = Pals.hug(0.5)
 			expect(held).toBe(1)
 		end)
+		it("the needle takes up from the cushion, knits, shows the open lands and brings back", function()
+			local N = Config.NEEDLE
+			expect(smooth(Pals.needle, N.seconds) < 160).toBe(true)
+			for _, t in { 0, 1 } do
+				local x, up, z, stitch = Pals.needle(t)
+				expect(
+					math.abs(x - N.to.x) + math.abs(up - N.up) + math.abs(z - N.to.z) + math.abs(stitch)
+						< 0.01
+				).toBe(true)
+			end
+			local high, low = 0, 1e4
+			for i = 20, 80 do
+				local x, up, z, stitch = Pals.needle(i / 100)
+				expect(math.abs(x - N.knob.x) + math.abs(z - N.knob.z) < 0.01).toBe(true)
+				expect(math.abs(up - stitch - N.knob.up) < 0.01).toBe(true)
+				high, low = math.max(high, stitch), math.min(low, stitch)
+			end
+			expect(high > N.stitch * 0.9 and low < -N.stitch * 0.9).toBe(true)
+			local lands = Pals.lands()
+			expect(#lands >= 2 and #lands <= 3 and lands[1].id == "toon").toBe(true)
+			local before = 0
+			for i = 0, 100 do
+				local n, share = Pals.sees(i / 100, #lands)
+				expect(n >= before and n >= 1 and n <= #lands and share >= 0 and share <= 1).toBe(true)
+				before = n
+			end
+			expect(before).toBe(#lands)
+		end)
+		it("knows the pig from the sheep and the cushion from both", function()
+			local x, z = Config.SHEEP.x, Config.SHEEP.z
+			expect(Pals.pig(x + 60, 50, z)).toBe(true)
+			expect(Pals.pig(x + 60, 150, z)).toBe(false)
+			expect(Pals.pig(x + 90, 50, z)).toBe(false)
+			expect(Pals.top(x + 20, 366, z)).toBe(true)
+			expect(Pals.top(x + 20, 300, z)).toBe(false)
+		end)
 		it("the sheep warns before she shakes", function()
 			local before
 			for i = 0, 480 do

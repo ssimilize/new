@@ -3,6 +3,7 @@
 	Kick: the soft spot under her big toe. Rub it, the toes curl, the foot kicks, and every size gets another kick.
 
 	  Kick.rub(rubbed, dt, moves) -> rubbed, "curl" | "kick" | nil      standing still tickles nobody: it is forgotten twice as fast
+	  Kick.under(x, up, z) -> boolean             she hangs or stands under the toes; up = over the grass
 	  Kick.of(size) -> { x, z, high, seconds, spins } | { hug, seconds }
 	  Kick.at(size, x, y, z, ground, share) -> x, y, z, turn            on the way, share 0 to 1; ground = where the heap of cloud lies
 ]]
@@ -17,6 +18,11 @@ function Kick.rub(rubbed: number, dt: number, moves: boolean): (number, string?)
 		return 0, "kick"
 	end
 	return now, if rubbed < TOE.curls and now >= TOE.curls then "curl" else nil
+end
+
+function Kick.under(x: number, up: number, z: number): boolean
+	local U = TOE.under
+	return math.abs(x - U.x) < U.wide and math.abs(z - U.z) < U.wide and up > U.low and up < U.high
 end
 
 function Kick.of(size: number): any

@@ -1,16 +1,18 @@
 --[[
-	Pals, server: who is in the arms of the bear or hangs on the mobile, and who has just been shaken off the sheep (rules: shared/Pals).
+	Pals, server: who is in the arms of the bear, hangs on the mobile or sits on the needle of the tower, and who has just been shaken off the sheep
+	(rules: shared/Pals).
 
 		local pals = Pals.new(shelf)         shelf = { ctx, Mount, Land, size(player), tell(fact), has(player, cord) }
 		pals:Step(dt, folk)                  folk = { [player] = { moves } }          pals:Gone(player)
-	Facts     lift | hug { user, size }
-	Topic     Carried { by = "bear" | "mobile" }
+	Facts     lift | hug | needle { user, size }
+	Topic     Carried { by = "bear" | "mobile" | "needle" }
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Plush.Config)
 local Rules = require(ReplicatedStorage.Systems.Plush.Pals)
-local LIFT, HUG = Config.LIFT, Config.HUG
+local LIFT, HUG, NEEDLE = Config.LIFT, Config.HUG, Config.NEEDLE
+local BY = { hug = "bear", lift = "mobile", needle = "needle" }
 
 local Pals = {}
 Pals.__index = Pals
@@ -40,7 +42,7 @@ function Pals:_down()
 			shelf.Mount:Put(player, x, shelf.Land:Floor(x, z) + ride.row.up, z, ride.what)
 			shelf.Mount:Give(player, ride.what)
 			shelf.has(player, false)
-			shelf.ctx.Bus:Publish("Carried", player, { by = if ride.what == "hug" then "bear" else "mobile" })
+			shelf.ctx.Bus:Publish("Carried", player, { by = BY[ride.what] })
 		end
 	end
 end
@@ -75,20 +77,23 @@ function Pals:Step(dt: number, folk: any)
 			and (x - LIFT.x) ^ 2 + (z - LIFT.z) ^ 2 < (LIFT.reach + Config.WIDE[size + 1]) ^ 2
 		then
 			self:_take(player, "lift", LIFT)
-		elseif
-			free
-			and up < HUG.lap
-			and not one.moves
-			and (x - HUG.x) ^ 2 + (z - HUG.z) ^ 2 < HUG.reach ^ 2
-		then
-			self.still[player] = (self.still[player] or 0) + dt
-			if self.still[player] >= HUG.still then
-				self.still[player] = nil
-				self:_take(player, "hug", HUG)
-			end
-		else
-			self.still[player] = nil
+			continue
 		end
+		-- Two take whoever sits still: the bear, and up there the needle.
+		local what, row = nil, nil
+		if free and not one.moves then
+			if up < HUG.lap and (x - HUG.x) ^ 2 + (z - HUG.z) ^ 2 < HUG.reach ^ 2 then
+				what, row = "hug", HUG
+			elseif Rules.top(x, at.y - Land:Floor(Config.at(NEEDLE.x, NEEDLE.z)), z) then
+				what, row = "needle", NEEDLE
+			end
+		end
+		local still = if what then (self.still[player] or 0) + dt else nil
+		if what and still >= row.still then
+			still = nil
+			self:_take(player, what, row)
+		end
+		self.still[player] = still
 	end
 end
 

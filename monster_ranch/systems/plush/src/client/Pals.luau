@@ -3,10 +3,12 @@
 
 	  Pals.new(ctx) -> pals
 	  pals:Step(dt, now, me)          me = { at, size, stuff, held = has a cord, busy }
-	  pals:Hug(user, on)              the bear holds somebody
+	  pals:Hug(on)                    the bear holds somebody
+	  pals:Knit(user)                 somebody sits on the needle: it goes up and down, and the chick tells everybody
 	  pals:Destroy()
 ]]
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Systems.Plush
 local Config = require(Shared.Config)
@@ -26,6 +28,9 @@ function Pals.new(ctx: any): any
 		sheep = Swap.new(ctx, "plush/sheep_nap", "plush/sheep_wake"),
 		bear = Swap.new(ctx, "plush/bear", nil),
 		lids = nil,
+		rows = {}, -- [recipe] = row of the tower
+		glad = -1e4, -- when the pig was glad last
+		knits = nil, -- { t }: somebody sits on the needle
 		-- One rabbit with a big idea, and more frightened than you.
 		shadow = Swap.new(ctx, "plush/shadow", "plush/bunny", { scale = 1.4 }),
 		hugs = 0,
@@ -100,6 +105,78 @@ function Pals:_shake(now: number, me: any)
 			away = if away.Magnitude > 1 then away.Unit else Vector3.xAxis
 			ctx:Get("Mount"):Fling(SHEEP.throws[1], away.X * SHEEP.throws[2], away.Z * SHEEP.throws[2])
 			ctx.Stage.Sound:Play("whoosh", { at = me.at })
+		end
+	end
+end
+
+-- A thing of the tower and its picture, as long as it stands there.
+function Pals:_thing(recipe: string): (any, any)
+	local Land = self.ctx:Get("Land")
+	if self.rows[recipe] == nil then
+		self.rows[recipe] = false
+		local x, z = Config.at(SHEEP.x, SHEEP.z)
+		for _, row in Land:Rows("plush") do
+			local at = row.recipe == recipe and Land:Place(row).Position
+			if at and (at.X - x) ^ 2 + (at.Z - z) ^ 2 < 60 ^ 2 then
+				self.rows[recipe] = row
+				break
+			end
+		end
+	end
+	local row = self.rows[recipe]
+	return row, row and Land:RootOf(row)
+end
+
+function Pals:Knit(user: number)
+	self.knits = { t = 0 }
+	local ctx = self.ctx
+	local x, z = Config.at(SHEEP.x, SHEEP.z)
+	local at = Vector3.new(x, ctx:Get("Land"):Floor(x, z) + 300, z)
+	ctx.Stage.Sound:Play("cheer", { at = at, pitch = 1.5 })
+	ctx.Stage.Fx:Burst("notes", at, { size = 4 })
+	local who = Players:GetPlayerByUserId(user)
+	if who and who ~= ctx.Player then
+		ctx.UI.Toast({ Text = { "%s is on top of the three friends!", who.DisplayName }, Icon = "star" })
+	end
+end
+
+function Pals:_tower(dt: number, now: number, me: any)
+	local ctx = self.ctx
+	local Land = ctx:Get("Land")
+	local x, z = Config.at(SHEEP.x, SHEEP.z)
+	-- The pig is glad of whoever climbs up her, and wobbles.
+	local on = Rules.pig(me.at.X - Config.LAND.x, me.at.Y - Land:Floor(x, z), me.at.Z - Config.LAND.z)
+	if on and now - self.glad > Config.PIG.every then
+		self.glad = now
+		ctx.Stage.Sound:Play("giggle", { at = me.at, pitch = 0.5 })
+		ctx.Stage.Fx:Burst("hearts", me.at + Vector3.new(0, 6, 0), { size = 2 })
+	end
+	local much = math.max(0, 1 - (now - self.glad) / 2.4)
+	if much > 0 or self.glads then
+		self.glads = much > 0
+		local row, root = self:_thing("plush/pal_pig")
+		if root then
+			root:PivotTo(
+				Land:Place(row) * CFrame.Angles(sin(now * 9) * 0.012 * much, 0, sin(now * 7) * 0.02 * much)
+			)
+		end
+	end
+	local knits = self.knits
+	if knits then
+		knits.t += dt
+		local share = knits.t / Config.NEEDLE.seconds
+		local _, _, _, stitch = Rules.needle(math.min(share, 1))
+		local row, root = self:_thing("plush/needle")
+		if root then
+			root:PivotTo(CFrame.new(0, stitch, 0) * Land:Place(row))
+		end
+		local chick, body = self:_thing("plush/pal_chick")
+		if body then -- three hops of joy
+			local hop = if knits.t < 1.8 then math.abs(sin(knits.t / 0.6 * math.pi)) * 5 else 0
+			body:PivotTo(CFrame.new(0, hop, 0) * Land:Place(chick))
+		end
+		if share >= 1 then
+			self.knits = nil
 		end
 	end
 end
@@ -215,6 +292,7 @@ end
 
 function Pals:Step(dt: number, now: number, me: any)
 	self:_shake(now, me)
+	self:_tower(dt, now, me)
 	self:_bear(dt, now, me)
 	self:_bed(now, me)
 	self:_sock(dt, now, me)
@@ -231,7 +309,7 @@ function Pals:Destroy()
 		self.lamp:Destroy()
 		self.lamp = nil
 	end
-	self.hugs, self.phase = 0, nil
+	self.hugs, self.phase, self.knits = 0, nil, nil
 end
 
 return Pals

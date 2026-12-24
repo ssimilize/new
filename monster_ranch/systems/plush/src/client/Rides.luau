@@ -5,6 +5,7 @@
 	  Rides.kick(ctx, size, from: Vector3, ground) -> ride        ground(x, z) -> height
 	  Rides.wash(ctx, wash = { shuts }, ground) -> ride
 	  Rides.lift(ctx, size, floor), Rides.hug(ctx, size, floor) -> ride
+	  Rides.needle(ctx, size, floor) -> ride                       up and down on the knitting needle, and what one sees from there
 	  Rides.nest(ctx, size, trip, mother) -> ride                  on the feet of the mother (shared/Mother)
 	  ride:Step(dt, now) -> boolean                                false = over
 	  ride:Flown() -> boolean                                      its way is at the end: the word of the server may end it
@@ -174,6 +175,37 @@ function Rides.hug(ctx: any, size: number, floor: (number, number) -> number): a
 		return CFrame.lookAlong(Vector3.new(wx, base + up, wz) - front * 14 * squeeze, front)
 	end, function(at)
 		return at + front * 120 + Vector3.new(0, 36, 0), Vector3.new(mx, base + 80, mz):Lerp(at, 0.55)
+	end)
+end
+
+function Rides.needle(ctx: any, size: number, floor: (number, number) -> number): any
+	local self = new(ctx, "needle", size)
+	local row = Config.NEEDLE
+	local base = floor(Config.at(row.x, row.z))
+	local kx, kz = Config.at(row.knob.x, row.knob.z)
+	local lands = Pals.lands()
+	-- From the knob to the middle of each land; the first look is where she comes from: out over the pillows.
+	local looks = { (Vector3.new(Config.LAND.x, 0, Config.LAND.z) - Vector3.new(kx, 0, kz)).Unit }
+	for i, land in lands do
+		looks[i + 1] = (Vector3.new(land.x, 0, land.z) - Vector3.new(kx, 0, kz)).Unit
+	end
+	local function way(): Vector3
+		local i, share = Pals.sees(math.min(self.t / row.seconds, 1), #lands)
+		local a, b = looks[i], looks[i + 1]
+		if a:Dot(b) < -0.98 then
+			a = (a + a:Cross(Vector3.yAxis) * 0.3).Unit -- never straight through herself
+		end
+		return a:Lerp(b, share).Unit
+	end
+	ctx.Stage.Sound:Play("whoosh", { at = ctx:Get("Mount"):Place().Position, pitch = 1.1 })
+	return along(self, row.seconds, function(t)
+		local x, up, z = Pals.needle(t)
+		local wx, wz = Config.at(x, z)
+		return CFrame.lookAlong(Vector3.new(wx, base + up, wz), way())
+	end, function(at)
+		local look, tall = way(), self.carry.studs
+		return at - look * (20 + tall * 1.8) + Vector3.new(0, 8 + tall * 0.9, 0),
+			at + look * 60 + Vector3.new(0, tall * 0.5, 0)
 	end)
 end
 

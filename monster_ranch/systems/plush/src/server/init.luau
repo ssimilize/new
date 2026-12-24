@@ -15,6 +15,7 @@
 	          cord = false | id | "tug" | "wash" | "kick" | "lift" | "hug" | "nest"      duck = false | id: this one goes along today
 
 	API       Plush:Out(cord) -> 0..1        Plush:Follows(player) -> duck | false
+	          Plush:Under(player) -> boolean     into the lining by another way than the zip: the loop on the patch (story)
 	Cheats    a cord from afar, two at once, a body she has not: size and place are the server's. Holding all the time in the washer is one try.
 ]]
 
@@ -52,7 +53,7 @@ local TURNS, NIGHT, LIT, SOCK = 20, 60, 120, 600
 
 local ctx, Big, Land, Mount, Friends
 local cords: { [string]: any } = {} -- [id] = state of Pull, only while it lives
-local folk: { [any]: any } = {} -- [player] = { x, z, rubbed, moves }
+local folk: { [any]: any } = {} -- [player] = { x, y, z, rubbed, moves }
 local kicks: { [any]: any } = {} -- [player] = { size, lands }
 local wash: any = nil
 local hunt: any = nil
@@ -312,20 +313,22 @@ end
 local function toe(player: any, me: any)
 	local TOE = Config.TOE
 	local mine = size(player)
+	local up = me.y - Land:Floor(Config.at(TOE.x, TOE.z))
+	local under = Kick.under(me.x - Config.LAND.x, up, me.z - Config.LAND.z)
 	if
 		Mount:Busy(player)
 		or Mount:Behind(player)
 		or ctx:Session(player).cord
 		or not Mount:Lead(player)
-		or not near(player, TOE.x, TOE.z, TOE.reach + Config.WIDE[mine + 1])
+		or not under and not near(player, TOE.x, TOE.z, TOE.reach + Config.WIDE[mine + 1])
 	then
 		me.rubbed = 0
 		return
 	end
 	local what
-	me.rubbed, what = Kick.rub(me.rubbed, STEP, me.moves)
+	me.rubbed, what = Kick.rub(me.rubbed, if under then STEP * TOE.under.times else STEP, me.moves)
 	if what == "curl" then
-		tell({ what = "curl", user = player.UserId })
+		tell({ what = "curl", user = player.UserId, under = under or nil })
 	elseif what == "kick" and Mount:Take(player, "kick") then
 		global("giggle", ctx:Exact())
 		local at, kick = Mount:Where(player), Kick.of(mine)
@@ -461,12 +464,12 @@ local function step()
 			end
 			continue
 		elseif not me then
-			me = { x = at.x, z = at.z, rubbed = 0, moves = false, far = 0, t = 0 }
+			me = { x = at.x, y = at.y, z = at.z, rubbed = 0, moves = false, far = 0, t = 0 }
 			folk[player] = me
 		end
 		-- Steps come five times a second: speed over the last half second.
-		me.far += math.sqrt((at.x - me.x) ^ 2 + (at.z - me.z) ^ 2)
-		me.x, me.z = at.x, at.z
+		me.far += math.sqrt((at.x - me.x) ^ 2 + (at.y - me.y) ^ 2 + (at.z - me.z) ^ 2) -- who climbs moves as well
+		me.x, me.y, me.z = at.x, at.y, at.z
 		me.t += STEP
 		if me.t >= 0.5 then
 			me.moves, me.far, me.t = me.far / me.t > MOVES, 0, 0
@@ -509,6 +512,24 @@ end
 function Plush:Follows(player: any): string | false
 	local session = ctx:Session(player)
 	return session and session.duck or false
+end
+
+-- Another way in than the zip (a loop on the star, lane barons). Down there is room for a kitten and a horse.
+function Plush:Under(player: any): boolean
+	local session = ctx:Session(player)
+	if
+		not session
+		or session.lining
+		or session.cord
+		or size(player) > 1
+		or not Mount:Lead(player)
+		or Mount:Busy(player)
+		or Mount:Behind(player)
+	then
+		return false
+	end
+	lining:_in(player)
+	return true
 end
 
 function Plush.Init(context)

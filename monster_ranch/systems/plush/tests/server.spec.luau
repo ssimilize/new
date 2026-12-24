@@ -554,6 +554,61 @@ return function(t)
 			end
 		)
 
+		it("whoever sits still on top of the three friends goes up and down on the needle", function()
+			local w = world()
+			local p, by = w.join(0), nil
+			w.h.kernel.Bus:Subscribe("Plush.Carried", function(_, news)
+				by = news.by
+			end)
+			local N = Config.NEEDLE
+			w.put(p, N.x + 10, N.z, 24 + 200) -- on the chick, not on the cushion
+			w.go(2)
+			expect(w.taken[p]).toBe(nil)
+			w.put(p, N.x + 10, N.z, 24 + 368)
+			w.go(2)
+			expect(w.taken[p]).toBe("needle")
+			w.go(N.seconds)
+			expect(w.taken[p]).toBe(nil)
+			expect(by).toBe("needle")
+			expect(w.where[p].y).toBe(24 + N.up)
+		end)
+
+		it("the toes are ticklish: whoever has climbed up her sole is kicked in half the time", function()
+			local w = world()
+			local p = w.join(0)
+			local function rubs(x, up)
+				w.go(Config.HUG.rest)
+				for i = 1, 60 do
+					w.put(p, x, Config.TOE.z, 24 + up + i % 4 * 3)
+					w.go(0.1)
+					if w.taken[p] then
+						return i / 10
+					end
+				end
+				return nil
+			end
+			local down = rubs(Config.TOE.x, 0)
+			w.go(6)
+			local up = rubs(Config.TOE.under.x, 70)
+			expect(down ~= nil and up ~= nil and up < down * 0.75).toBe(true)
+			w.go(6)
+			expect(rubs(Config.TOE.under.x, 30)).toBe(nil) -- half way up nothing tickles yet
+		end)
+
+		it("lets another way under the quilt, but no house and nobody who is busy", function()
+			local w = world()
+			local p, q = w.join(1), w.join(2)
+			w.go(0.2)
+			local Plush = w.h:System("Plush")
+			expect(Plush:Under(q)).toBe(false)
+			w.taken[p] = "seat"
+			expect(Plush:Under(p)).toBe(false)
+			w.taken[p] = nil
+			expect(Plush:Under(p)).toBe(true)
+			expect(w.h:Session(p, "Plush").lining).toBe(true)
+			expect(Plush:Under(p)).toBe(false)
+		end)
+
 		it("the mobile takes along whoever hangs on it while it turns, and only then", function()
 			local w = world()
 			local p, q = w.join(1), w.join(0)
