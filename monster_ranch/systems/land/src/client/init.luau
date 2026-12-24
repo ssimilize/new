@@ -213,6 +213,16 @@ local function cloud()
 		return
 	end
 	local at = Mount:Place().Position
+	-- Beyond the outer edge the water falls into the clouds: whoever swims out there is thrown back as well.
+	local out = math.max(math.abs(at.X), math.abs(at.Z)) - Lands.HALF
+	if out > Config.EDGE and out < 420 and at.Y > -60 and at.Y < 8 then
+		local far = at.Magnitude
+		thrown = os.clock() + 0.6
+		Mount:Fling(Config.CLOUD[1], -at.X / far * Config.CLOUD[2], -at.Z / far * Config.CLOUD[2])
+		ctx.Stage.Fx:Burst("splash", at, { size = 1 + 1.5 * Mount:Size() })
+		ctx.Cue:Publish("Cloud")
+		return
+	end
 	local wx, wz = Fold.back(at.X, at.Z)
 	if wx and wz and at.Y < Ground.Floor(at.X, at.Z) + 3 then
 		thrown = os.clock() + 0.6
@@ -239,7 +249,7 @@ local function shell()
 	local started = os.clock()
 	for _, x in { -2048, 0 } do
 		for _, z in { -2048, 0 } do
-			local part = Far.tile(x, z, 2048, 64, {
+			local tile = {
 				sink = 8,
 				rest = function()
 					if os.clock() - started > Config.SLICE then
@@ -247,8 +257,17 @@ local function shell()
 						started = os.clock()
 					end
 				end,
-			})
-			part.Parent = folder
+			}
+			-- When all live meshes of this client are taken just now, it asks again: without these there is nothing behind the terrain.
+			for try = 1, 6 do
+				local ok, part = pcall(Far.tile, x, z, 2048, 64, tile)
+				if ok then
+					part.Parent = folder
+					break
+				end
+				warn("[land] the far shape of the map has to wait: " .. tostring(part))
+				task.wait(2 ^ try)
+			end
 		end
 	end
 end

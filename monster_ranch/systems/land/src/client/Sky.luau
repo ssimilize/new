@@ -246,7 +246,7 @@ function Sky:Step(dt: number, camera: CFrame)
 	self._rain:Step(dt, camera, if row and row.rain and not inside then row.rain * self._share else 0)
 	self._host.CFrame = CFrame.new(eye + Vector3.new(0, 6, 0))
 	self:_water(Stage.Light.Now)
-	if self._coat == "thunder" and self._share == 1 and self._time > self._next then
+	if self._coat == "thunder" and self._share == 1 and self._time > self._next and not inside then
 		-- Far away, and round: nobody is frightened.
 		self._next = self._time + 11 + 7 * math.abs(math.sin(self._time * 5))
 		Stage.Light:Push("lightning", { exposure = 0.4 }, 0.02):Release(0.6)

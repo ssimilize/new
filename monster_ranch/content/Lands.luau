@@ -124,16 +124,13 @@ local LEVEL: { [string]: { { number } } } = {
 local BEDS: { { id: string, land: string, x: number, z: number, y: number? } } = {}
 for _, row in List do
 	for i, at in LEVEL[row.id] or {} do
-		table.insert(
-			BEDS,
-			{
-				id = "b_" .. row.id .. "_" .. i,
-				land = row.id,
-				x = row.x + at[1],
-				z = row.z + at[2],
-				y = at[3],
-			}
-		)
+		table.insert(BEDS, {
+			id = "b_" .. row.id .. "_" .. i,
+			land = row.id,
+			x = row.x + at[1],
+			z = row.z + at[2],
+			y = at[3],
+		})
 	end
 end
 

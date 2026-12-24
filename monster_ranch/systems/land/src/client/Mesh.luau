@@ -17,6 +17,16 @@ local Mesh = {}
 function Mesh.make(it: any, rest: () -> ()): MeshPart
 	local mesh = AssetService:CreateEditableMesh()
 	assert(mesh, "no room for a live mesh")
+	-- There are about eight of them on a client: one that stays behind after an error is gone for good.
+	local ok, part = pcall(Mesh._fill, mesh, it, rest)
+	mesh:Destroy()
+	if not ok then
+		error(part, 0)
+	end
+	return part
+end
+
+function Mesh._fill(mesh: any, it: any, rest: () -> ()): MeshPart
 	local Attribute = (Enum :: any).MeshAttribute
 	local v = mesh:BatchAdd(Attribute.Vertex, it.places)
 	rest()
@@ -40,7 +50,6 @@ function Mesh.make(it: any, rest: () -> ()): MeshPart
 	local result, content = AssetService:CreateDataModelContentAsync((Content :: any).fromObject(mesh))
 	assert(result == (Enum :: any).CreateContentResult.Success, tostring(result))
 	local part = AssetService:CreateMeshPartAsync(content, { CollisionFidelity = Enum.CollisionFidelity.Box })
-	mesh:Destroy()
 	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow =
 		true, false, false, false, false
 	part.Material = Enum.Material.SmoothPlastic

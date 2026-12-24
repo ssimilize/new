@@ -24,7 +24,9 @@ local Tide = require(ReplicatedStorage.Systems.Land.Tide)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 
 local SEAMS, SITES = "seams", "sites" -- read like lands, after the last one
-local LOOKS = 8 -- all are looked at once in so many frames
+-- All are looked at once in so many frames; in fewer while the eye flies, and at the start.
+local LOOKS, HASTE = 24, 8
+local FAST = 70 -- studs a second
 local STAY = 1.12 -- shown until so much farther
 local BUCKETS = 6
 local LOOK = 160 -- studs in which going and coming is shown
@@ -98,7 +100,7 @@ function Stream:_read(land: string)
 		local ok, err = pcall(function()
 			for _, row in
 				if land == SEAMS
-					then Things.seams()
+					then Things.seams(rest)
 					elseif land == SITES then Things.presents()
 					else Things.of(land, rest)
 			do
@@ -303,7 +305,11 @@ function Stream:Step()
 	end
 
 	local all, queue = self._all, self._queue
-	for _ = 1, math.ceil(#all / LOOKS) do
+	local gone = clock - (self._last or clock)
+	local fast = self._eye and (eye - self._eye).Magnitude > FAST * gone or clock - self._began < 8
+	self._last, self._eye = clock, eye
+	self._hurry = if fast then clock + 1 else self._hurry or 0
+	for _ = 1, math.ceil(#all / (if clock < self._hurry then HASTE else LOOKS)) do
 		self._turn = self._turn % #all + 1
 		local one = all[self._turn]
 		local d = smaller(eye, reach, one)

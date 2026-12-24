@@ -20,7 +20,7 @@ local Palette = require(ReplicatedStorage.Systems.Land.Palette)
 local Spots = require(ReplicatedStorage.Systems.Land.Spots)
 local Roof = require(script.Parent.Roof)
 
-local floor, noise = math.floor, math.noise
+local floor, noise, max, min = math.floor, math.noise, math.max, math.min
 
 -- up to this height of the eye over the ground: cell in studs, cells from side to side by Prefs.Quality, scale
 local STEPS = {
@@ -69,16 +69,23 @@ local Grass = {}
 Grass.__index = Grass
 
 function Grass.new(ctx: any)
-	return setmetatable(
-		{ _ctx = ctx, _kit = ctx.World.Kit, _slots = {}, _step = 0, _todo = {}, _count = 0, _bent = {} },
-		Grass
-	)
+	return setmetatable({
+		_ctx = ctx,
+		_kit = ctx.World.Kit,
+		_slots = {},
+		_step = 0,
+		_todo = {},
+		_count = 0,
+		_bent = {},
+		_old = {},
+	}, Grass)
 end
 
+-- What stood here goes, but not all in one frame: up to 1,400 tufts are a jerk, and a bald lawn is none either. See _tidy.
 local function clear(self: any)
 	for _, slot in self._slots do
 		if slot.thing then
-			self._kit:Drop(slot.thing)
+			table.insert(self._old, slot.thing)
 		end
 	end
 	table.clear(self._slots)
@@ -272,6 +279,19 @@ function Grass:_part(eye: Vector3, her: Vector3?, dt: number)
 	end
 end
 
+-- The old lawn stays until most of the new one stands, then it goes within a third of a second.
+function Grass:_tidy()
+	local old = self._old
+	if #old > 0 and #self._todo <= 0.35 * self._many * self._many then
+		self._away = self._away or max(6, math.ceil(#old / 20))
+		for _ = 1, min(#old, self._away) do
+			self._kit:Drop(table.remove(old))
+		end
+	elseif #old == 0 then
+		self._away = nil
+	end
+end
+
 function Grass:Step(eye: Vector3, dt: number?, her: Vector3?)
 	local up = eye.Y - Ground.Height(eye.X, eye.Z)
 	local index = self._step
@@ -286,7 +306,7 @@ function Grass:Step(eye: Vector3, dt: number?, her: Vector3?)
 	local many = step.many[self._ctx.Prefs.Quality()] or step.many[2]
 	if index ~= self._step or many ~= self._many then
 		clear(self)
-		self._step, self._many = index, many
+		self._step, self._many, self._sort = index, many, true
 		self._bx = nil
 	end
 	local bx, bz = floor(eye.X / step.cell) - many // 2, floor(eye.Z / step.cell) - many // 2
@@ -313,12 +333,23 @@ function Grass:Step(eye: Vector3, dt: number?, her: Vector3?)
 		end
 	end
 	local began = os.clock()
+	if self._sort then -- what lies at her feet comes first; the last one is taken
+		self._sort = nil
+		local ex, ez = eye.X / step.cell - 0.5, eye.Z / step.cell - 0.5
+		for _, slot in todo do
+			slot.far = (slot.gx - ex) ^ 2 + (slot.gz - ez) ^ 2
+		end
+		table.sort(todo, function(a, b)
+			return a.far > b.far
+		end)
+	end
 	while #todo > 0 and os.clock() - began < PUT do
 		local slot = table.remove(todo) :: any
 		slot.waits = nil
 		place(self, slot, step)
 	end
 	self:_part(eye, her, dt or 1)
+	self:_tidy()
 end
 
 function Grass:Again(x: number, z: number, r: number)
@@ -340,6 +371,10 @@ end
 
 function Grass:Destroy()
 	clear(self)
+	for _, thing in self._old do
+		self._kit:Drop(thing)
+	end
+	table.clear(self._old)
 end
 
 return Grass

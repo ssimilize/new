@@ -1,3 +1,4 @@
+--# selene: allow(undefined_variable)
 -- The land as one sees it, without Studio: python tools/shot.py systems/land/preview/land_view.scene.luau --strip 2 --size 960x540
 -- Which views: build/labs/land_view.txt, one a line: name  x z height-of-the-eye  x z height-to-look-at  [field of view] [hour] [weather]
 -- dog300 at the end: the dog of Toon is up, in second 300 of his twelve minutes

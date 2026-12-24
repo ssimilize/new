@@ -3,6 +3,8 @@
 --[[
 	Drawn: lays the drawn ground (shared/Drawn) around whoever looks, one tile of 128 studs after the other, the nearest first.
 
+	While she runs they come slowly (Config.PACE), on a weak phone not at all, and they stay for a while: the engine makes each one in one piece.
+
 		Drawn.new(ctx) -> drawn      drawn:Step(eye)  now and then      drawn:Count() -> tiles, still wanted      drawn:Destroy()
 ]]
 
@@ -55,7 +57,8 @@ function Drawn:_lay(cx: number, cz: number)
 		self._busy = false
 		if not ok then
 			warn("[land] a tile of the drawn ground did not come: " .. tostring(part))
-			part = nil
+			self._rest = os.clock() + 3 -- no room for a live mesh just now: again a little later
+			return
 		end
 		if part then
 			if self._over then
@@ -71,10 +74,17 @@ function Drawn:_lay(cx: number, cz: number)
 end
 
 function Drawn:Step(eye: Vector3)
-	local reach = Config.DRAWN[self._ctx.Prefs.Quality()] or Config.DRAWN[2]
-	reach += min(max(eye.Y - Ground.Height(eye.X, eye.Z), 0), 160) -- from high up one sees farther
+	local quality = self._ctx.Prefs.Quality()
+	local reach = Config.DRAWN[quality] or Config.DRAWN[2]
+	reach += min(max(eye.Y - Ground.Height(eye.X, eye.Z), 0), Config.RISE[quality] or 80) -- from high up one sees farther
+	local now = os.clock()
+	local flat = Vector3.new(eye.X, 0, eye.Z)
+	if self._eye and (flat - self._eye).Magnitude > Config.HASTE * (now - self._seen) then
+		self._runs = now + 0.7
+	end
+	self._eye, self._seen = flat, now
 	for key, tile in self._tiles do
-		if self:_far(eye, tile[1], tile[2]) > reach * 1.2 then
+		if self:_far(eye, tile[1], tile[2]) > reach * Config.KEEP then
 			if tile[3] then
 				tile[3]:Destroy()
 			end
@@ -96,9 +106,17 @@ function Drawn:Step(eye: Vector3)
 		end
 	end
 	self._wanted = wanted
-	if bx and not self._busy then
-		self:_lay(bx, bz)
+	if not bx or self._busy or now < (self._rest or 0) then
+		return
 	end
+	if now < (self._runs or 0) and now - self._since > 6 then
+		local pace = Config.PACE[quality]
+		if not pace or now - (self._laid or 0) < pace then
+			return
+		end
+	end
+	self._laid = now
+	self:_lay(bx, bz)
 end
 
 function Drawn:Count(): (number, number)

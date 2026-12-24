@@ -23,7 +23,7 @@
 
 		Things.of(land) -> { row }             everything there      Things.keyed(land) -> { [n] = row }, Things.list(land) -> { row }    only what has a key
 		Things.get("t_toon_12") -> row | nil   Things.near(x, z, reach) -> { row }      with a key
-		Things.natural(recipe) -> 0..3 | nil   the size it has out there      Things.seams() -> { row }   thread and buttons
+		Things.natural(recipe) -> 0..3 | nil   the size it has out there      Things.seams(rest?) -> { row }   thread and buttons
 		Things.presents() -> { row }           what stands on the 24 home sites as long as nobody lives there; row.site = "s1"
 		Things.place(row, factor?) -> CFrame   where its origin stands, at scale row.scale * factor
 	row = { key | false, recipe, land, x, z, r, natural | false, scale, wide, tall, live, far, flat, on = row | nil,
@@ -463,7 +463,8 @@ local PEEKS: { [string]: { { any } } } = {
 	clay_jelly = { { "clay/mound_3", -200, 250, 0 } },
 	jelly_film = { { "film/house_clock", -230, 236, 62 } },
 }
-local function hem(add: (...any) -> (), list: { any })
+-- Heights out of Ground.Fine, not Floor: that one works out a whole square of 128 studs for one of them, in lands nobody has been to.
+local function hem(add: (...any) -> (), list: { any }, rest: () -> ())
 	local function up(y: number, flat: boolean?)
 		local row = list[#list]
 		row.up, row.far, row.flat = y, true, flat
@@ -503,9 +504,10 @@ local function hem(add: (...any) -> (), list: { any })
 			if along == 44 or along == 88 then
 				continue -- the needle
 			end
+			rest()
 			local best, deep = -1, Fold.CREST
 			for d = Fold.CREST - 12, Fold.CREST + 12, 3 do
-				local h = Ground.Floor(seam.x + ox * d + rx * along, seam.z + oz * d + rz * along)
+				local h = Ground.Fine(seam.x + ox * d + rx * along, seam.z + oz * d + rz * along)
 				if h > best then
 					best, deep = h, d
 				end
@@ -548,7 +550,8 @@ end
 -- What holds the lands together (Kit/seam): the thread over every seam, except where a road crosses, a button at the four
 -- corners inside the map, and the clouds around it. Rows as above, without a key; `land` is the one north or west of it.
 local sewn: { [string]: { any } } = {} -- by the lands that are open
-function Things.seams(): { any }
+function Things.seams(given: (() -> ())?): { any }
+	local rest = given or function() end
 	local open = ""
 	for _, land in Lands.List do
 		open ..= if Lands.open(land.id) then land.id else "-"
@@ -577,7 +580,8 @@ function Things.seams(): { any }
 			r = turn,
 			scale = scale,
 		}
-		row.wide, row.tall, row.foot, row.up = wide * scale, tall * scale, 0, Ground.Floor(x, z)
+		row.wide, row.tall, row.foot, row.up = wide * scale, tall * scale, 0, (Ground.Fine(x, z))
+		rest()
 		table.insert(list, row)
 	end
 	for _, seam in Lands.SEAMS do
@@ -587,6 +591,7 @@ function Things.seams(): { any }
 		local n = 0
 		for along = -EVERY * 28, EVERY * 28, EVERY do
 			n += 1
+			rest()
 			local x = seam.x + (if seam.along == "x" then along else 0)
 			local z = seam.z + (if seam.along == "z" then along else 0)
 			local clear = true
@@ -626,7 +631,7 @@ function Things.seams(): { any }
 			add(land.id .. "/bath", land.id, spot.x, spot.z, math.atan2(ax, az), size[1], size[2], 1)
 		end
 	end
-	hem(add, list)
+	hem(add, list, rest)
 	-- Below the hanging edge lie the clouds one looks over from a hill: a ring of them, two deep.
 	local count = 40
 	for i = 0, count * 2 - 1 do
@@ -738,7 +743,12 @@ end
 
 function Things.get(key: string): any
 	local id, n = string.match(key, "^t_(%l+)_(%d+)$")
-	return if id and Lands.ById[id] then get(id).keyed[tonumber(n) :: number] else nil
+	-- "t_toon_07" is not another toy than "t_toon_7": whoever says so gets nothing
+	return if id
+			and Lands.ById[id]
+			and tostring(tonumber(n)) == n
+		then get(id).keyed[tonumber(n) :: number]
+		else nil
 end
 
 function Things.near(x: number, z: number, reach: number): { any }
