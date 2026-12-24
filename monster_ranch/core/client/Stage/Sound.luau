@@ -311,7 +311,7 @@ function Sound:_made(name: string, sound: any, given: any, take: number): any
 	table.insert(parts, math.round((given.force or 0) * 4))
 	table.insert(
 		parts,
-		if name == "hill.gong"
+		if name == "hill.gong" or name == "cap.up"
 			then (if (given.studs or 0) < 350 then 1 elseif given.studs < 1300 then 2 else 3)
 			else 0
 	)

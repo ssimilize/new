@@ -204,6 +204,11 @@ meanwhile, and four beats are one beat of the ring. No `Hush`, `Drop` or `Bang` 
 | `hop.on` `hop.catch` | `body, at` | she leaps up (sits at 0.45 s); it picks her up at a gallop (0.48 s) |
 | `morning` `morning.tells` | `count 1..4, at` | she wakes at home (2.6 s, the sun at 1.4 s); what has happened says so, one after the other |
 | `learnt` `learnt.again` | `count 2..4` | a trick is told: one tone a picture, 0.17 s apart, then aha; later the strip stands there |
+| `cap.up` | `at` | sunrise, **to everybody in the land**: a nightcap flies up (it hangs after 2.2 s); far away softer and duller |
+| `cap.wake` | `body, at` | whoever lay under it wakes (eyes open at 0.62 s) |
+| `dizzy` | `body, at` | it cannot hold this size: wobble, hic at about 1 s, then `size` with `was` |
+| `stitch` | `count, at` | one stitch at the hem, the count-th of a row; ten climb |
+| `egg.knock` | `count 1..3, at` | once, twice, impatiently |
 | `chain.bow` `chain.flags` `chain.paw` | `at` | the first link; the gate; the paw closes at 0.35 s |
 
 **Powers, Hills, lands, home** (`Wilds.luau`):

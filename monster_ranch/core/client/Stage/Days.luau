@@ -13,6 +13,12 @@
 	  morning.tells  count 1..4, at    what has happened overnight says so, one after the other
 	  learnt      count 2..4           the trick of a stuff is told: one tone for each picture of the strip, then aha
 	  learnt.again                     the strip stands over a head that one knows
+	  cap.up      at                   sunrise: a nightcap flies up and hangs there like a kite; a yawn that becomes a whistle. From afar
+	                                   softer and later, so give `at` to everybody
+	  cap.wake    body, at             whoever lay under it wakes
+	  dizzy       body, at             it cannot hold this size any longer: it wobbles, and hic. The sinking itself is `size`
+	  stitch      count 1..40, at      one stitch at the hem of the folded land; ten in a row climb
+	  egg.knock   count 1..3, at       somebody in there knocks: once, twice, and at last impatiently
 	  chain.bow  chain.flags  chain.paw    the first link gets its bow; the flags over the gate; the paw that catches the greatest row
 ]]
 
@@ -405,6 +411,155 @@ return function(Make: { [string]: any }, Tries: { [string]: { any } })
 			layers = { plop(72, 0, 0.5, 5, 0.07), plop(76 + ({ 0, 3, 1 })[take], 0.1, 0.5, 5, 0.07) },
 		}
 	end
+
+	Make["cap.up"] = function(given, take)
+		local studs = math.clamp(tonumber(given.studs) or 0, 0, 3000)
+		local away = if studs >= 1300 then 2 elseif studs >= 350 then 1 else 0 -- near, across the land, at its rim
+		local wait = 0.04 * away
+		local loud = 1 - 0.25 * away
+		local layers = {
+			line("vowel", 60, 0.5 * loud, { -- the yawn
+				{ wait, 0, 0, 400 },
+				{ wait + 0.35, 1, 5, 1300 - 250 * away },
+				{ wait + 0.8, 0.7, 2, 900 },
+				{ wait + 1.05, 0, 7, 600 },
+			}),
+			line("sine", 72, 0.4 * loud, { -- and the whistle it becomes
+				{ wait + 0.75, 0, -5 },
+				{ wait + 1, 0.8, 0 },
+				{ wait + 1.6, 1, 12 },
+				{ wait + 2.2, 0.7, ({ 7, 9, 4 })[take] },
+				{ wait + 3, 0, ({ 7, 9, 4 })[take] },
+			}, { vibrato = { 0.5, 5, 0.3 } }),
+			line(
+				"horn",
+				60,
+				0.22,
+				{ { wait + 1.2, 0, 0, 350 }, { wait + 1.9, 1, 0, 1100 }, { wait + 3.2, 0, 0, 350 } },
+				{
+					twin = { 7.02, 0.8 },
+				}
+			),
+		}
+		if away == 0 then
+			table.insert(
+				layers,
+				line("hiss", 0.9, 0.5, { { 0.6, 0, 0, 700 }, { 1.2, 1, 0, 1900 }, { 1.9, 0, 0, 1000 } })
+			)
+			table.insert(layers, bar(84, 1.65, 0.4)) -- its bobble
+		end
+		return { key = "cap.up/" .. away, vary = 0, far = 3000, layers = layers }
+	end
+	Tries["cap.up"] = { { studs = 0 }, { studs = 500 }, { studs = 1500 } }
+
+	Make["cap.wake"] = function(given, take)
+		local b = body(given)
+		return {
+			key = "cap.wake/" .. b,
+			vary = 0.02,
+			far = 60 + 60 * b,
+			layers = {
+				line("nose", 72 - 4 * b, 0.35, {
+					{ 0, 0, -5, 400 },
+					{ 0.3 + 0.06 * b, 1, 2, 1200 },
+					{ 0.55 + 0.08 * b, 0.6, -2, 700 },
+					{ 0.7 + 0.08 * b, 0, -5, 400 },
+				}),
+				plop(72, 0.62 + 0.08 * b, 0.6, 12, 0.08), -- eyes open
+				bar(79, 0.72 + 0.08 * b, 0.6),
+				bar(84 + ({ 0, 4, 3 })[take], 0.8 + 0.08 * b, 0.6),
+				line(
+					"horn",
+					60,
+					0.3,
+					{ { 0.62, 0, 0, 500 }, { 0.8, 1, 0, 1300 }, { 1.5, 0, 0, 500 } },
+					{ twin = { 7.02, 0.8 } }
+				),
+			},
+		}
+	end
+	Tries["cap.wake"] = Tries["hop.off"]
+
+	Make.dizzy = function(given, take)
+		local b = body(given)
+		local n = 72 - 4 * b
+		local s = 1 + 0.12 * b
+		return {
+			key = "dizzy/" .. b,
+			vary = 0,
+			far = 40 + 50 * b,
+			layers = {
+				line(
+					"sine",
+					n,
+					0.5,
+					{ { 0, 0, 0 }, { 0.1, 1, 2 }, { 0.7 * s, 0.8, -3 }, { 0.85 * s, 0, -5 } },
+					{ vibrato = { 1.8, 5, 0 } }
+				),
+				line(
+					"horn",
+					60,
+					0.25,
+					{ { 0, 0, 0, 400 }, { 0.2, 1, 0, 1000 }, { 0.85 * s, 0, -2, 400 } },
+					{ shake = { 5, 0.8 } }
+				),
+				line("nose", n, 0.5, { -- hic
+					{ 0.95 * s, 0, 0, 700 },
+					{ 0.95 * s + 0.03, 1, 9 + take, 2000 },
+					{ 0.95 * s + 0.09, 0, 13, 1400 },
+				}),
+				plop(n + 12, 0.95 * s + 0.05, 0.6, 7, 0.06),
+			},
+		}
+	end
+	Tries.dizzy = { { body = 1 }, { body = 2 }, { body = 3 } }
+
+	Make.stitch = function(given, take)
+		local step = (math.max(1, math.round(given.count or 1)) - 1) % 10
+		local n = 72 + ({ 0, 2, 4, 7, 9, 12, 14, 16, 19, 24 })[step + 1]
+		return {
+			key = "stitch",
+			vary = 0,
+			far = 50,
+			layers = {
+				snap(0, 0.35, 2.4, 2200), -- the needle
+				line(
+					"hiss",
+					1.6,
+					0.6,
+					{ { 0.02, 0, 0, 1700 }, { 0.12, 1, 0, 3000 + 150 * take }, { 0.15, 0, 0, 2500 } },
+					{
+						shake = { 37, 0.7 },
+					}
+				),
+				bar(n, 0.15, 0.7, 0.08),
+				line("sine", n, 0.25, { { 0.14, 0, -2 }, { 0.17, 1, 0 }, { 0.4, 0, 0 } }),
+			},
+		}
+	end
+	Tries.stitch = { { count = 1 }, { count = 6 } }
+
+	Make["egg.knock"] = function(given, take)
+		local count = math.clamp(math.round(given.count or 1), 1, 3)
+		local layers = {}
+		for index, at in ({ { 0, 0.16 }, { 0, 0.15, 0.42 }, { 0, 0.11, 0.22, 0.42, 0.53 } })[count] do
+			table.insert(layers, {
+				sample = "tap",
+				gain = 0.9 - 0.08 * (index % 2),
+				pitch = 1.1 + 0.05 * take + 0.12 * (index % 2),
+				delay = at,
+			})
+			table.insert(layers, plop(67 + 3 * (index % 2), at, 0.4, -4, 0.05)) -- it is hollow
+		end
+		if count == 3 then
+			table.insert(
+				layers,
+				line("nose", 79, 0.2, { { 0.62, 0, -2, 600 }, { 0.68, 1, 5, 1100 }, { 0.8, 0, 7, 800 } })
+			) -- hello?
+		end
+		return { key = "egg.knock/" .. count, vary = 0, far = 40, layers = layers }
+	end
+	Tries["egg.knock"] = { { count = 1 }, { count = 2 }, { count = 3 } }
 
 	Make["chain.bow"] = function(_, take)
 		return {

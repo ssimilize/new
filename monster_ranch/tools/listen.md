@@ -308,6 +308,7 @@ the thirtieth time?
 | [ ] | crumb | stuff | nine tiny ones, three takes are a chord | after thirty of them? |
 | [ ] | hop.off / hop.open / hop.flap / hop.down / hop.on / hop.catch | body, kind | off a kitten, a horse, a house, a hill; wings, cape, umbrella, leaf; on again; picked up at a gallop | |
 | [ ] | morning / morning.tells / learnt / learnt.again | count | the sun is there; what happened; aha | |
+| [ ] | cap.up / cap.wake / dizzy / stitch / egg.knock | studs, body, count | a yawn that becomes a whistle; awake; wobble and hic; a needle; knock knock, hello? | the whistle at every sunrise: still welcome? |
 | [ ] | chain.bow / chain.flags / chain.paw | | a ribbon, small flags, a paw out of the sky | |
 | [ ] | (air) | body | meadow, wool, lagoon for a kitten, a horse, a house, a hill, day and night (`score ears`) | |
 | [ ] | topple | body, note 0..9 | bricks fall in a row: tink, tonk, TOCK, BOMM | |

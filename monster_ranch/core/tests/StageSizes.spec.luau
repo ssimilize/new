@@ -465,6 +465,11 @@ return function(t)
 			expect(near.place ~= far.place).toBe(true)
 			expect(near.layers[1].delay < far.layers[1].delay).toBe(true)
 			expect(near.layers[1].attack < far.layers[1].attack).toBe(true)
+			-- a nightcap at sunrise: told anew for each distance, not the one that was made first
+			local cap = load(c, "Wilds").Rows["cap.up"]
+			local here = Stage.Sound:_made("cap.up", cap, { studs = 10 }, 1)
+			local there = Stage.Sound:_made("cap.up", cap, { studs = 2000 }, 1)
+			expect(#there.layers < #here.layers).toBe(true)
 			Stage.Sound:Play("hill.gong", { at = Vector3.new(2000, 0, 0) })
 			Stage.Sound:Play("call", { land = "jelly", count = 3, answer = true })
 			Stage.Sound:Play("work", { place = "oven", count = 3 })
