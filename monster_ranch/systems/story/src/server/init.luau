@@ -3,7 +3,8 @@
 	the bridge. It gives nothing itself: it counts, and it opens the way when something else has failed.
 
 	Save      step = the first step that has not happened (shared/Config STEPS) | "done",  seen = { [step] = true },
-	          twelfths = { [land] = 0..120 }, prints = { [land] = true },
+	          sewn = { [land] = bits }, silver = { [land] = bits }: the twenty pieces of a land's patch and the ten silver ones
+	          (content/Hearts), prints = { [land] = true },
 	          lands = { [land] = { step = 0.., done = { [name] = true } } }: how far the story of a land is for this player
 	Hears     Big.Sized, Ring.Over, Hold.Given, Friends.Joined, Friends.Team, Tasks.Done, Bag.Got, Home.Placed, Work.Shown, Hills.Over
 	Cheat     Seen: only for films, and it pays nothing. Everything else is heard from the systems where it happened
@@ -13,20 +14,28 @@
 	  Story:Did(player, step) -> boolean            whether it has happened
 	  Story:Hearts(player, land) -> number
 	      0 to 10
-	  Story:AddHeart(player, land, twelfths, why) -> number
-	      -> hearts of this land. The caller sees to it that each reason counts once
+	  Story:Sew(player, land, piece) -> hearts       a piece of content/Hearts; twice is nothing, so nobody has to remember it.
+	      Silver ones only when the land has given its light (ten hearts)
+	  Story:Sewn(player, land, piece) -> boolean
+	  Story:AddHeart(player, land, twelfths, why)     the old door: sews the next open pieces of that kind. Goes when nobody calls it
 	  Story:Land(player, land) -> { step, done }     read only; whoever draws a story thing looks at this
 	  Story:Turn(player, land, step, name?) -> boolean
 	      the story of a land goes on: only forward; name = a part of it that is done for good. true = something new
 
+	What the Baron did to a land, put right: server/<Land>, one module each with Do, Step and Gone (action Do goes
+	to the one of the land she stands in). Toon and Fluff are there; the others follow in the same way.
 	The one on the bridge belongs to one player: two in the same first evening have one each. If the ring or the hands do not
 	answer, it comes along all the same: nobody is stuck on a bridge (Config TRIES, WAIT).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Hearts = require(ReplicatedStorage.Content.Hearts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Story.Config)
 local Rules = require(ReplicatedStorage.Systems.Story.Rules)
+local Fluff = require(script.Fluff)
+local Prints = require(script.Prints)
+local Toon = require(script.Toon)
 
 local Story = {
 	Name = "Story",
@@ -35,7 +44,7 @@ local Story = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { step = "mama", twelfths = {}, prints = {}, seen = {}, lands = {} }
+			return { step = "mama", sewn = {}, silver = {}, prints = {}, seen = {}, lands = {} }
 		end,
 	},
 }
@@ -45,6 +54,8 @@ local ctx, Big, Mount, Land, Friends
 local foes: { [any]: any } = {} -- [player] = { key, fight, tries, at = not before, won = unix }
 local joined: { [any]: number } = {}
 local filmed: { [any]: number } = {} -- when the eye was last sent
+local prints: any -- the footprints
+local tales: { [string]: any } = {} -- [land] = what the Baron did there
 
 function Story:Step(player: any): string
 	return ctx:Section(player).step
@@ -69,23 +80,62 @@ local function did(player: any, id: string)
 	ctx:RequestSave(player)
 end
 
--- ─── Hearts and footprints ───────────────────────────────────────────────────────────
+-- ─── Hearts ───────────────────────────────────────────────────────────
 
-function Story:Hearts(player: any, land: string): number
-	return Rules.hearts(ctx:Section(player).twelfths[land])
+local SILVER: { [string]: boolean } = {}
+for _, row in Hearts.Silver do
+	SILVER[row.id] = true
 end
 
-function Story:AddHeart(player: any, land: string, twelfths: number, _why: string): number
+function Story:Hearts(player: any, land: string): number
+	return Hearts.count(ctx:Section(player).sewn[land] or 0)
+end
+
+function Story:Sewn(player: any, land: string, piece: string): boolean
+	local save = ctx:Section(player)
+	return Hearts.has((if SILVER[piece] then save.silver else save.sewn)[land] or 0, piece)
+end
+
+function Story:Sew(player: any, land: string, piece: string): number
 	assert(Lands.ById[land], "no such land: " .. tostring(land))
-	local all = ctx:Section(player).twelfths
-	local was = Rules.hearts(all[land])
-	all[land] = Rules.add(all[land], twelfths)
-	ctx:Dirty(player, "twelfths", land)
-	local now = Rules.hearts(all[land])
-	if now > was then
-		ctx.Bus:Publish("Heart", player, { land = land, hearts = now })
+	local save, was = ctx:Section(player), Story:Hearts(player, land)
+	local silver = SILVER[piece] == true
+	if silver and was < Hearts.ENOUGH then
+		return was
 	end
-	return now
+	local list = if silver then save.silver else save.sewn
+	local bits, new = Hearts.sew(list[land] or 0, piece)
+	if new then
+		list[land] = bits
+		ctx:Dirty(player, if silver then "silver" else "sewn", land)
+		ctx.Bus:Publish("Heart", player, { land = land, hearts = Story:Hearts(player, land), piece = piece })
+	end
+	return Story:Hearts(player, land)
+end
+
+local KIND = {
+	hill = "hill",
+	champion = "champion",
+	hole = "hole",
+	race = "game",
+	herd = "game",
+	lookout = "shape",
+	test = "any",
+}
+function Story:AddHeart(player: any, land: string, twelfths: number, why: string): number
+	local open, kind = twelfths, KIND[why] or "wrong" -- of tasks: all others are something in the wrong size
+	kind = if kind == "any" then nil else kind
+	for _, row in Hearts.List do
+		if open <= 0 then
+			break
+		elseif
+			(not kind or string.match(row.id, "^%a+") == kind) and not Story:Sewn(player, land, row.id)
+		then
+			open -= math.max(row.twelfths, if kind then open else 0) -- of a named kind: one piece
+			Story:Sew(player, land, row.id)
+		end
+	end
+	return Story:Hearts(player, land)
 end
 
 function Story:Land(player: any, land: string): any
@@ -104,28 +154,11 @@ function Story:Turn(player: any, land: string, step: number, name: string?): boo
 		end
 		lands[land] = row
 		ctx:Dirty(player, "lands", land)
+		if row.step >= (Config.TOLD[land] or math.huge) then
+			Story:Sew(player, land, "baron")
+		end
 	end
 	return new
-end
-
--- The footprint of a land lies there for everybody; found is it by who has its hearts and stands in it with a body that
--- has room there: a hill in the lake, a kitten in the pinhead.
-local function prints(player: any)
-	local at, save = Mount:Where(player), ctx:Section(player)
-	if not at or save.prints[at.land] or Story:Hearts(player, at.land) < Config.PRINT then
-		return
-	end
-	local key, spot = Mount:Lead(player), Land:Spots(at.land, "print")[1]
-	if not spot or not key or not Rules.fits(Big:Size(key), spot.r) then
-		return
-	end
-	local reach = math.max(Config.PRINT_LEAST, spot.r * 0.7)
-	if (at.x - spot.x) ^ 2 + (at.z - spot.z) ^ 2 <= reach * reach then
-		save.prints[at.land] = true
-		ctx:Dirty(player, "prints", at.land)
-		Friends:Remember(player, "print")
-		ctx.Bus:Publish("Print", player, { land = at.land })
-	end
 end
 
 -- ─── The one on the bridge ───────────────────────────────────────────────────────────
@@ -142,6 +175,16 @@ local function gone(player: any)
 		Wild:Remove(foe.key, "story")
 	end
 	foes[player] = nil
+end
+
+-- It sits between the rails and has the hiccups: up it goes, and down.
+local function hiccup(foe: any, Wild: any, now: number)
+	if now < (foe.hic or 0) then
+		return
+	end
+	foe.up = not foe.up
+	foe.hic = now + (if foe.up then 1 else 2.5)
+	Wild:Tell(foe.key, if foe.up then "boing" else "sit", 6)
 end
 
 local function bridge(player: any, now: number)
@@ -172,8 +215,12 @@ local function bridge(player: any, now: number)
 			size = first.size,
 			x = Config.BRIDGE.x,
 			z = Config.BRIDGE.z,
+			way = first.way, -- so it stays where it is put and runs from nobody
 			only = player.UserId,
 		})
+	end
+	if Wild and foe.key then
+		hiccup(foe, Wild, now)
 	end
 	if now < foe.at or not Mount:Near(player, Config.BRIDGE.x, Config.BRIDGE.z, Config.NEAR) then
 		return
@@ -241,10 +288,6 @@ local function listen()
 		end
 	end)
 	on("Ring.Over", function(player, what)
-		local at = Mount:Where(player)
-		if what.won and at then
-			Story:AddHeart(player, at.land, Config.FIGHT, "fight")
-		end
 		local foe = foes[player]
 		if foe and (foe.fight == what.fight or foe.key and what.foe and what.foe.key == foe.key) then
 			if what.won then
@@ -267,13 +310,11 @@ local function listen()
 		end
 		did(player, "friend")
 		Big:Grant(player, "friend")
-		local same = 0
-		for _, id in Friends:List(player) do
-			same += if Friends:Get(player, id).line == what.line then 1 else 0
-		end
-		local at = Mount:Where(player)
-		if at and same == 1 and table.find(Lands.ById[at.land].homes, what.line) then
-			Story:AddHeart(player, at.land, Config.FAMILY, "family")
+		for _, land in Lands.List do -- its family is glad at home, wherever it was met
+			local n = table.find(land.homes, what.line)
+			if n then
+				Story:Sew(player, land.id, "family" .. n)
+			end
 		end
 	end)
 	on("Friends.Team", function(player)
@@ -284,7 +325,7 @@ local function listen()
 	on("Tasks.Done", function(player, what)
 		if what.kind == "hole" then
 			did(player, "hole")
-		elseif not Config.NO_GAP[what.kind] then
+		elseif what.problem then
 			did(player, "gap")
 		end
 	end)
@@ -309,6 +350,17 @@ function Story.Init(context)
 	Big, Mount = ctx:GetSystem("Big"), ctx:GetSystem("Mount")
 	Land, Friends = ctx:GetSystem("Land"), ctx:GetSystem("Friends")
 	listen()
+	local shelf = { ctx = ctx, Story = Story, Big = Big, Mount = Mount, Friends = Friends, Land = Land }
+	prints = Prints.new(shelf)
+	tales.toon, tales.fluff = Toon.new(shelf), Fluff.new(shelf)
+	ctx.Net:Handle("Do", function(player, args)
+		local at = Mount:Where(player)
+		local tale = at and tales[at.land]
+		if not tale or Mount:Busy(player) or not tale:Do(player, args.id) then
+			ctx:Fail("Not just now.")
+		end
+		return {}
+	end)
 	ctx.Net:Handle("Seen", function(player, args)
 		local row = Config.ById[args.step]
 		if not row or not row.film or args.step == "eye" and not filmed[player] then
@@ -331,12 +383,15 @@ function Story.Init(context)
 		local now = ctx:Exact()
 		for _, player in ctx:Players() do
 			bridge(player, now)
+			prints:Step(player)
+			for _, tale in tales do
+				tale:Step(player, now)
+			end
 		end
 	end)
 	ctx:Every(2, function()
 		local now = ctx:Exact()
 		for _, player in ctx:Players() do
-			prints(player)
 			eye(player, now)
 		end
 	end)
@@ -358,6 +413,10 @@ function Story.PlayerRemoving(player)
 		Mount:Give(player, FILM)
 	end
 	gone(player)
+	prints:Gone(player)
+	for _, tale in tales do
+		tale:Gone(player)
+	end
 	joined[player], filmed[player] = nil, nil
 end
 

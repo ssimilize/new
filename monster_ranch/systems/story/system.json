@@ -16,17 +16,21 @@
 		"Story:Step(player) -> string",
 		"Story:Did(player, step) -> boolean",
 		"Story:Hearts(player, land) -> number",
-		"Story:AddHeart(player, land, twelfths, why) -> number",
+		"Story:Sew(player, land, piece) -> number",
+		"Story:Sewn(player, land, piece) -> boolean",
 		"Story:Land(player, land) -> { step, done }",
 		"Story:Turn(player, land, step, name?) -> boolean"
 	],
 	"events": [
 		"Topics Step, Heart, Print",
-		"Actions Seen"
+		"Actions Seen, Do",
+		"Event Film",
+		"Cues Minute, Lead"
 	],
 	"extension_points": [
 		"a step is a row of shared/Config STEPS",
-		"a land's story is told with Story:Turn"
+		"a land's story is a module server/<Land> with Do, Step, Gone and its half on the client",
+		"where the light on her shoulder flies is shared/Pull"
 	],
 	"status": "planned",
 	"budget": {

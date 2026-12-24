@@ -1,0 +1,41 @@
+-- The first minute for who knows it: skipped, or seen before.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Film = require("./Film")(t)
+	local world, FRAME = Film.world, Film.FRAME
+
+	describe("the first minute", function()
+		it("is over at once for who holds the button, and a tap by accident does nothing", function()
+			local w = world()
+			w.until_("ride", 5)
+			w.c:KeyDown(t.Roblox.Enum.KeyCode.Backspace)
+			w.c:Advance(0.2, FRAME)
+			w.c:KeyUp(t.Roblox.Enum.KeyCode.Backspace)
+			w.c:Advance(0.3, FRAME)
+			expect(w.story:Film()).toBe("ride")
+			w.c:KeyDown(t.Roblox.Enum.KeyCode.Backspace)
+			w.c:Advance(0.9, FRAME)
+			w.c:KeyUp(t.Roblox.Enum.KeyCode.Backspace)
+			expect(w.story:Film()).toBe(nil)
+			w.c:Advance(12, FRAME)
+			expect(w.h:System("Story"):Did(w.p, "mama")).toBe(true)
+			expect(w.story:Mill().size.x < 0.05).toBe(true)
+			expect(w.c:Problems()).toEqual({})
+		end)
+
+		it("does not come again for who has seen it", function()
+			local w = require("./Stage")()
+			w.h = t.TestKernel.new(w.options)
+			w.p = w.h:Join()
+			w.h:Call(w.p, "Story.Seen", { step = "mama" })
+			local c = t.ClientHarness.new(w.h, w.p, {})
+			c:Advance(1, FRAME)
+			local story = c.kernel:Get("Story")
+			expect(story:Film()).toBe(nil)
+			expect(story:Step()).toBe("horse")
+			-- The gold still shows where to go.
+			expect(#c.globals.workspace:FindFirstChild("Story"):GetChildren() >= 11).toBe(true)
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+end

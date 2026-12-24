@@ -69,8 +69,11 @@ return function(bot, t)
 		bot:Ask("Tasks.Begin", { task = best.id })
 		while #heard == before do
 			bot:Need(bot:Now() < till, "tasks", best.id .. " is not solved after four minutes")
-			-- A kind that wants gestures says so itself: Tasks:Hint(player) -> { what, n?, x?, z?, size? }
-			local hint = Tasks.Hint and Tasks:Hint(bot.player)
+			-- Tasks:Hint says what somebody who knows the game does next: make key as big as to, go to x z, be as big as size, a gesture
+			local hint = Tasks:Hint(bot.player, best.id)
+			if hint and hint.key and hint.to then
+				bot:Try("Big.Size", { key = hint.key, size = hint.to })
+			end
 			if hint and hint.x then
 				bot:Walk(hint.x, hint.z, 5)
 			end

@@ -2,133 +2,9 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Config, Rules = t.Shared("Story", "Config"), t.Shared("Story", "Rules")
+	local Hearts = t.Content("Hearts")
 
-	-- Real story, big, land and bag; the rider, the friends, the ring and the wild ones are played by the test.
-	local function world(options)
-		options = options or {}
-		local w: any = { at = {}, busy = {}, friends = {}, spawned = {}, fights = {}, put = {}, sites = {} }
-		local stubs = {
-			Mount = {
-				Where = function(_, p)
-					return w.at[p]
-				end,
-				Near = function(_, p, x, z, reach)
-					local at = w.at[p]
-					return at ~= nil and (at.x - x) ^ 2 + (at.z - z) ^ 2 <= reach * reach
-				end,
-				Lead = function(_, p)
-					return "m_" .. p.UserId .. "_1"
-				end,
-				Busy = function(_, p)
-					return w.busy[p]
-				end,
-				Take = function(_, p, why)
-					if w.busy[p] then
-						return false
-					end
-					w.busy[p] = why
-					return true
-				end,
-				Give = function(_, p, why)
-					if w.busy[p] == why then
-						w.busy[p] = nil
-					end
-				end,
-				Put = function(_, p, x, y, z, why)
-					w.at[p] = { x = x, y = y, z = z, land = "toon" }
-					w.put[p] = why
-				end,
-			},
-			Friends = {
-				Join = function(_, p, new)
-					if w.closed then
-						return nil
-					end
-					local list = w.friends[p] or {}
-					w.friends[p] = list
-					table.insert(list, new)
-					w.h.kernel.Bus:Publish(
-						"Friends.Joined",
-						p,
-						{ id = "m" .. #list + 1, line = new.line, way = new.way }
-					)
-					return "m" .. #list + 1
-				end,
-				List = function(_, p)
-					local ids = {}
-					for n in w.friends[p] or {} do
-						table.insert(ids, tostring(n))
-					end
-					return ids
-				end,
-				Get = function(_, p, id)
-					return w.friends[p][tonumber(id)]
-				end,
-				Team = function(_, p)
-					return w.friends[p] or {}
-				end,
-				Of = function(_, key)
-					return tonumber(string.match(key, "^m_(%d+)_")), "m1"
-				end,
-				Remember = function()
-					w.remembered = (w.remembered or 0) + 1
-					return 1
-				end,
-			},
-			Home = {
-				Site = function(_, p)
-					return w.sites[p]
-				end,
-			},
-			Hold = {},
-			Wild = {
-				Spawn = function(_, row)
-					w.spawned["w_" .. row.only] = row
-					return "w_" .. row.only
-				end,
-				Get = function(_, key)
-					return w.spawned[key]
-				end,
-				Remove = function(_, key)
-					w.spawned[key] = nil
-				end,
-			},
-			Ring = {
-				Start = function(_, players, foe)
-					w.asked = (w.asked or 0) + 1
-					if options.noRing then
-						return nil, "Not just now."
-					end
-					w.fights[players[1]] = { id = "f" .. players[1].UserId, foe = foe }
-					return "f" .. players[1].UserId
-				end,
-				Of = function(_, p)
-					return w.fights[p]
-				end,
-			},
-		}
-		w.h = t.TestKernel.new({ systems = { "big", "land", "bag", "story" }, stubs = stubs })
-		w.Story, w.Big = w.h:System("Story"), w.h:System("Big")
-		w.Big:RegisterKind("m", {
-			Look = function(key)
-				local user = tonumber(string.match(key, "^m_(%d+)_"))
-				return { natural = 0, cap = 3, owner = user, purse = "hand", may = true }
-			end,
-		})
-		function w.go(p, spot)
-			w.at[p] = { x = spot.x, y = 0, z = spot.z, land = "toon" }
-		end
-		function w.over(p, won)
-			local fight = w.fights[p]
-			w.fights[p] = nil
-			w.h.kernel.Bus:Publish(
-				"Ring.Over",
-				p,
-				{ fight = fight.id, kind = "wild", won = won, foe = fight.foe }
-			)
-		end
-		return w, w.h
-	end
+	local world = require("./World")(t)
 
 	describe("Story", function()
 		it("holds a new player for the film, and lets go when it was seen", function()
@@ -191,8 +67,12 @@ return function(t)
 			h:Advance(60)
 			expect(#w.friends[p]).toBe(1) -- it comes along once
 			expect(w.spawned[key]).toBe(nil)
-			expect(w.Story:Hearts(p, "toon")).toBe(0) -- a fight and a family: five twelfths
-			expect(h:Section(p, "Story").twelfths.toon).toBe(Config.FIGHT + Config.FAMILY)
+			expect(w.Story:Hearts(p, "toon")).toBe(0) -- a family alone is three twelfths of one
+			local sewn = 0
+			for n = 1, 4 do
+				sewn += if w.Story:Sewn(p, "toon", "family" .. n) then 1 else 0
+			end
+			expect(sewn).toBe(1)
 		end)
 
 		it("nobody is stuck on the bridge when the ring says no or the hands stay empty", function()
@@ -245,7 +125,7 @@ return function(t)
 			local bus = h.kernel.Bus
 			bus:Publish("Tasks.Done", p, { task = "x", kind = "race", land = "toon" })
 			expect(w.Story:Did(p, "gap")).toBe(false)
-			bus:Publish("Tasks.Done", p, { task = "x", kind = "bridge", land = "toon" })
+			bus:Publish("Tasks.Done", p, { task = "x", kind = "bridge", land = "toon", problem = true })
 			bus:Publish("Tasks.Done", p, { task = "x", kind = "hole", land = "toon" })
 			bus:Publish("Home.Placed", p, { slot = "p1" })
 			expect(w.Story:Did(p, "gap") and w.Story:Did(p, "hole") and w.Story:Did(p, "place")).toBe(true)
@@ -274,17 +154,29 @@ return function(t)
 			expect(w.Story:Did(p, "eye")).toBe(true)
 		end)
 
-		it("counts hearts once for each full one and never over ten", function()
+		it("sews each piece once, eleven hearts of which ten count, and silver only afterwards", function()
 			local w, h = world()
 			local p, heard = h:Join(), {}
 			h.kernel.Bus:Subscribe("Story.Heart", function(_, what)
-				table.insert(heard, what.hearts)
+				table.insert(heard, what.piece)
 			end)
-			for _ = 1, 24 do
-				w.Story:AddHeart(p, "toon", 6, "test")
+			expect(w.Story:Sew(p, "toon", "hill")).toBe(1)
+			expect(w.Story:Sew(p, "toon", "hill")).toBe(1)
+			expect(heard).toEqual({ "hill" })
+			w.Story:Sew(p, "toon", "ride")
+			expect(w.Story:Sewn(p, "toon", "ride")).toBe(false)
+			w.Story:AddHeart(p, "toon", 12, "champion")
+			w.Story:AddHeart(p, "toon", 6, "noise")
+			expect(w.Story:Sewn(p, "toon", "champion1") and w.Story:Sewn(p, "toon", "wrong1")).toBe(true)
+			expect(w.Story:Sewn(p, "toon", "champion2")).toBe(false)
+			for _, row in Hearts.List do
+				w.Story:Sew(p, "toon", row.id)
 			end
+			expect(#heard).toBe(#Hearts.List)
 			expect(w.Story:Hearts(p, "toon")).toBe(10)
-			expect(heard).toEqual({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 })
+			w.Story:Sew(p, "toon", "ride")
+			expect(w.Story:Sewn(p, "toon", "ride")).toBe(true)
+			expect(h:Client(p).profile.Story.sewn.toon > 0).toBe(true)
 			expect(w.Story:Hearts(p, "moon")).toBe(0)
 		end)
 
@@ -296,7 +188,7 @@ return function(t)
 			w.go(p, lake)
 			h:Advance(3)
 			expect(h:Section(p, "Story").prints.toon).toBe(nil)
-			w.Story:AddHeart(p, "toon", 8 * Config.HEART, "test")
+			w.Story:AddHeart(p, "toon", 96, "test")
 			w.go(p, { x = lake.x + lake.r + 5, z = lake.z })
 			h:Advance(3)
 			expect(h:Section(p, "Story").prints.toon).toBe(nil)

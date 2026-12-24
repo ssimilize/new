@@ -1,13 +1,15 @@
 # Lane start: the first evening of the open world
 
-**The bot, 24 Dec 2026, 15:18Z: 0 of 17 steps reached** (`lune run scripts/evening -- --brief`; the lanes are only just building). Whose turn: friends (7 steps: a new
-player owns no Big Mama), tasks (4: server and contract did not match), mount (3: `Where` knows nothing), hills (2), hold (1).
+**The bot, 24 Dec 2026, 15:18Z: 0 of 17 steps reached.** That was before friends, mount, tasks and hills were committed; the next run has waited for memory since 16:05Z.
 
-- `systems/story`: server done, 10 specs green (`story.spec`): steps, hearts, footprints, land stories (`Turn`), the one on the bridge, the eye. Nobody can be stuck on it.
-- `scripts/evening.luau`: the bot, also `--nonsense 60`, `--players 3`. The nonsense has not been run yet: it needs friends and mount.
-- `systems/tasks` belongs to lane games since 15:10Z.
-- Agreed with land: story draws mill, washing, Baron Most and makes the recipe `toon/bridge`; land makes the dog, wet stones, boulder.
-- Now: minute one on the client (ride as a hill, Baron Most, three pops, the sneeze). Then the bridge, hearts in the land, underpants, footprints, the eye.
+- Proven on a phone (specs green, 16:49Z): the first minute with idle hands, with steering hands and skipped; horse tap, bridge, written fight, the big one comes along;
+  underpants and mill; hearts that bloom on the dog. The film never takes the hands for more than six seconds.
+- Written, specs still in the queue: lake and opening eye (one line of the spec was old), the cloud flock of Fluff, footprints two to five
+  (Jelly's pond dances, Plush hides under a quilt, Foil has itself measured, Clay looks at itself). `names.spec` checks every name the client uses.
+- Seen in pictures: Baron Most and his vacuum (good; their squint is mended, not seen again). The ride: new pictures queued, camera and flight are mended.
+- Triangles: all recipes within their limits, 48,587 of 60,000 for Toon, a few thousand in the others.
+- Nobody else draws `toon/bridge`, the mill, the washing: the recipe is there, land puts it at (-10, 352), turned by 90 degrees.
+- Waits for other lanes: Jelly's story (a dry bay needs local water in land and mount).
 
 # The seesaw game, 23 Dec 2026 (old lane start, kept as it was)
 
@@ -56,3 +58,4 @@ nothing lasting. It passed alone at normal speed (24 of 24, 23 Dec, after 15:35Z
   (`Sender:Known`). On a bad line that sent the player home at once; found by `opening/client_slow_home`, which failed on it before this change too.
 - 2026-12-23T15:27:56Z doing: start: done. 19405c8 plus status; one Studio measurement and the frozen hero are what is left
 - 2026-12-24T15:08:33Z doing: story server and the evening bot are written; tasks handed to lane games; now toon.md, then minute one
+- 2026-12-24T16:29:00Z doing: start: film of minute one mended after its first pictures (camera, flight, new first look at her); kit within limits; cloud flock of Fluff written; specs, bot and pictures wait for memory

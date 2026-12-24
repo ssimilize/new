@@ -1,0 +1,90 @@
+-- Where the light on her shoulder flies when nothing happens.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Pull, Config = t.Shared("Story", "Pull"), t.Shared("Story", "Config")
+
+	local function state(change: any): any
+		local s = {
+			seen = { mama = true, horse = true, bridge = true, friend = true },
+			hearts = 0,
+			step = 0,
+			at = { x = 0, z = 300 },
+			site = { x = -552, z = -117 },
+			day = 3,
+			paid = {},
+			open = {
+				near = { kind = "bridge", x = 40, z = 300 },
+				far = { kind = "gate", x = 300, z = 300 },
+				mouse = { kind = "hole", x = 10, z = 300 },
+				glad = { kind = "plate", x = 1, z = 300, till = 99 },
+			},
+		}
+		for key, value in change do
+			s[key] = value
+		end
+		return s
+	end
+	local function id(change: any): string?
+		local there = Pull.where(state(change))
+		return there and there.id
+	end
+	local function after(step: string): any
+		local seen = {}
+		for _, row in Config.STEPS do
+			seen[row.id] = true
+			if row.id == step then
+				break
+			end
+		end
+		return seen
+	end
+
+	describe("What pulls", function()
+		it("goes through the first evening in its order", function()
+			expect(id({ seen = {} })).toBe(nil) -- the film
+			expect(id({ seen = after("mama") })).toBe(nil) -- the hand shows the silhouette
+			expect(id({ seen = after("horse") })).toBe("bridge")
+			expect(id({ seen = after("bridge") })).toBe("friend")
+			expect(id({})).toBe("touch")
+			expect(id({ seen = after("touch") })).toBe("gap")
+			expect(id({ seen = after("gap") })).toBe("hole")
+			expect(id({ seen = after("hole") })).toBe("pocket")
+			expect(id({ seen = after("pocket") })).toBe("place")
+			expect(id({ seen = after("giant") })).toBe("eye")
+		end)
+
+		it("takes the nearest task that is open and not paid today", function()
+			local seen = after("touch")
+			expect(Pull.where(state({ seen = seen })).x).toBe(40)
+			expect(Pull.where(state({ seen = seen, paid = { near = 3 } })).x).toBe(300)
+			expect(Pull.where(state({ seen = seen, paid = { near = 2 } })).x).toBe(40)
+		end)
+
+		it("lets an old one that is awake come first, but not before there is a friend", function()
+			expect(id({ hill = { x = 365, z = -75 } })).toBe("hill")
+			expect(id({ hill = { x = 365, z = -75 }, seen = after("horse") })).toBe("bridge")
+			expect(id({ hill = { x = 365, z = 2600 } })).toBe("touch")
+		end)
+
+		it(
+			"goes on when the evening is over: the washing, who was in it, the footprint, tasks, the next land",
+			function()
+				local all = after("eye")
+				expect(id({ seen = all })).toBe("task")
+				expect(id({ seen = all, hearts = 2 })).toBe("pants")
+				expect(id({ seen = all, hearts = 3, step = 5 })).toBe("stolen")
+				expect(id({ seen = all, hearts = 8, step = 6 })).toBe("print")
+				expect(id({ seen = all, hearts = 8, step = 6, print = true })).toBe("task")
+				local none = Pull.where(state({ seen = all, step = 6, open = {} }))
+				expect(none.id).toBe("over")
+				expect(none.z > 600).toBe(true) -- she stands in the south: the south border is the nearest
+			end
+		)
+
+		it("counts what one could go to from here", function()
+			local list = Pull.sight(state({}), 320)
+			expect(list[1].id).toBe("mouse")
+			expect(#list).toBe(4) -- three tasks and the bank; the glad one waits for nobody
+		end)
+	end)
+end

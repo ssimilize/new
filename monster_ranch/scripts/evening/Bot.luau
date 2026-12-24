@@ -196,6 +196,37 @@ function Bot:At(): any
 	)
 end
 
+-- What pulls within so many studs of where the player stands now (systems/story, shared/Pull): three is good.
+function Bot:Sight(reach: number): { any }?
+	local fine, list = pcall(function()
+		local Story, at, me = self.h:System("Story"), self:At(), self.player
+		local save, day =
+			self.h:Section(me, "Story"), math.floor(self.h.adapters.Clock.Unix() / self.Lands.DAY)
+		local open, paid = {}, {}
+		local Tasks, Home, Hills = self.h:System("Tasks"), self.h:System("Home"), self.h:System("Hills")
+		if Tasks then
+			for _, row in Tasks:Open(self.Lands.at(at.x, at.z)) do
+				open[row.id] = row
+			end
+			paid = self.h:Section(me, "Tasks").done
+		end
+		local awake = Hills and Hills:Awake()
+		return self.t.Shared("Story", "Pull").sight({
+			seen = save.seen,
+			hearts = Story:Hearts(me, "toon"),
+			step = Story:Land(me, "toon").step,
+			print = save.prints.toon,
+			at = at,
+			open = open,
+			paid = paid,
+			day = day,
+			site = Home and Home:Site(me),
+			hill = awake and awake.x and awake,
+		}, reach)
+	end)
+	return if fine then list else nil
+end
+
 function Bot:Far(x: number, z: number): number
 	local at = self:At()
 	return math.sqrt((at.x - x) ^ 2 + (at.z - z) ^ 2)
@@ -419,6 +450,7 @@ function Bot.play(bot, steps, options)
 			at = bot:Now(),
 			took = bot:Now() - began,
 			helped = table.clone(bot.helped),
+			sight = bot:Sight(350),
 		}
 		if not fine then
 			if type(problem) == "table" then
@@ -470,7 +502,10 @@ function Bot.report(bot, rows, options): string
 			.. (if options.nonsense > 0 then " -- --nonsense " .. options.nonsense else "")
 			.. "`. Time is time played by the bot.\n"
 	)
-	table.insert(lines, "| Minute | Step | | Bot | Whose turn, and what it met |\n|---|---|---|---|---|")
+	table.insert(
+		lines,
+		"| Minute | Step | | Bot | Pulls within 350 | Whose turn, and what it met |\n|---|---|---|---|---|---|"
+	)
 	for _, row in rows do
 		local note = if row.fine then "" else string.format("**%s**: %s", row.system, row.why)
 		if #row.helped > 0 then
@@ -482,11 +517,14 @@ function Bot.report(bot, rows, options): string
 		table.insert(
 			lines,
 			string.format(
-				"| %s | %s | %s | %s | %s |",
+				"| %s | %s | %s | %s | %s | %s |",
 				tostring(row.minute),
 				row.text,
 				if row.fine then "yes" else "NO",
 				clock(row.at),
+				if row.sight
+					then tostring(#row.sight) .. (if #row.sight < 3 then " (too few)" else "")
+					else "?",
 				(string.gsub(note, "|", "/"))
 			)
 		)
