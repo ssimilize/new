@@ -609,7 +609,7 @@ local function balloons(m, s, f, lift: number, away: number)
 	local h = f.tall
 	-- No room above a hill: they are tied to its middle and stand beside it.
 	local free = clamp(m:Room(f) / 0.35, 0, 1)
-	local low, spread, aside = 0.2 + 0.4 * free, 1.1 - 0.7 * free, 0.12 * (1 - free)
+	local low, spread, aside = 0.2 + 0.4 * free - 0.4 * lift * (1 - away), 1.1 - 0.7 * free, 0.12 * (1 - free)
 	for i, row in BALLOONS do
 		local sway = 0.07 * sin(s.t * 2.7 + i * 2)
 		m:Sign(
@@ -961,23 +961,20 @@ Spells.lasso = {
 				press = at(t, { 0.14, 1, "out", 0.2, 1.3, 0.9, 1.2, 1.15, 1 }),
 			})
 			m:Act(me, { lean = -0.2 * tug, press = 1 - 0.1 * tug })
-			for i = 0, 1 do
-				local v = (t * 2 + i / 2) % 1
-				if t > 0.2 and t < 1 then
-					m:Sign(
-						s,
-						"d" .. i,
-						"smoke",
-						f.at,
-						V(-0.32 * tug - 0.2 + 0.7 * v, 0.06 + 0.1 * v, 0) * h,
-						h / 10 * (0.3 + 0.4 * v),
-						{
-							near = 0.45 * h,
-							see = v,
-							colour = rgb(0xFFFFFF),
-						}
-					)
-				end
+			if t > 0.2 then -- its feet plough the meadow
+				local v = clamp((t - 0.2) / 0.8, 0, 1)
+				m:Sign(
+					s,
+					"d",
+					"dust",
+					f.at,
+					V(-0.1 - 0.12 * v, 0, 0) * h,
+					V(0.5 + 0.2 * v, 0.34 * (1 - 0.5 * v), 1) * h / 10,
+					{
+						near = 0.5 * h,
+						see = clamp(v * 3 - 2, 0, 1),
+					}
+				)
 			end
 		else
 			-- Too small to hold that one: the rope slips off over its head.
