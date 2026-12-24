@@ -70,14 +70,28 @@ function Saddle:Step(player: any, walker: any, dt: number)
 			turn = 0,
 			vy = 0,
 			sinks = 0,
-			ride = { critter = critter },
+			ride = {
+				critter = critter,
+				size = size,
+				speed = 0,
+				full = rule.speed,
+				turn = 0,
+				vy = 0,
+				air = false,
+			},
 		}
 		self.list[player] = now
+	end
+	-- A frame in which no time passes (a blow that stops the picture) says nothing about how fast it is.
+	if dt <= 0 then
+		now.ride.size, now.ride.full = size, rule.speed
+		how.ride = now.ride
+		return
 	end
 	-- What one sees of it now it did in the frame before.
 	local gone = now.gone or dt
 	now.gone = dt
-	if dt > 0 and gone > 0 then
+	if gone > 0 then
 		local way = at - now.at
 		local flat = math.sqrt(way.X * way.X + way.Z * way.Z) / gone
 		local up = way.Y / gone

@@ -10,15 +10,16 @@ return function(t)
 		local SIZES = t.Content("Big").SIZES
 		local Fur = c:require(c.core.Hero.Fur)
 		local Wear = c:require(c.world.game:GetService("ReplicatedStorage").Packages.Wear)
-		local critter, walker
+		local critter, walker, look
 		c.world:Run(function()
 			local Looks = c:require(c.world.game:GetService("ReplicatedStorage").Systems.Hero.Looks).storm
+			look = { colours = Looks.colours, face = Looks.face, body = Looks.body, pieces = {} }
 			critter =
 				Critters.New({ line = "mossbun", form = 2, size = SIZES[2].studs, own = true, still = true })
 			critter:Place(g.CFrame.new(0, 0, 0))
 			walker = c:require(c.core.Hero).Walker({
 				character = c.localPlayer.Character,
-				look = { colours = Looks.colours, face = Looks.face, body = Looks.body, pieces = {} },
+				look = look,
 				own = not other,
 				now = true,
 			})
@@ -31,6 +32,7 @@ return function(t)
 			g = g,
 			critter = critter,
 			walker = walker,
+			look = look,
 			ride = ride,
 			seat = seat,
 			Fur = Fur,
@@ -189,12 +191,21 @@ return function(t)
 			local ride = { critter = s.critter, size = 1, speed = 0, full = 60 }
 			s.c.world:Run(function()
 				local Hero = s.c:require(s.c.core.Hero)
-				hero = Hero.New({ look = { pieces = {} }, own = true, now = true })
+				hero = Hero.New({ look = s.look, own = true, now = true })
 				hero.Laid = true
 			end)
 			local place, flew = nil, false
-			-- A camera looks at them, as in a film: a monster nobody sees has no body.
+			-- A camera looks at them, as in a film: a monster nobody sees has no body. And she is made in her own time.
 			s.go(1)
+			for _ = 1, 100 do
+				if hero and hero:Ready() then
+					break
+				end
+				s.go(0.1)
+			end
+			if not hero then
+				error("she was never made: " .. table.concat(s.c:Problems(), " | "))
+			end
 			local function film(seconds: number)
 				for _ = 1, math.ceil(seconds / FRAME) do
 					s.c:Advance(FRAME, FRAME)

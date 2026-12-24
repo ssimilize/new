@@ -12,7 +12,10 @@ return function(t)
 			b.made += 1
 			local walker = {
 				Hero = {
+					Own = options.own,
+					_k = 1,
 					_mover = {},
+					As = function() end,
 					Ready = function()
 						return b.at ~= nil
 					end,
@@ -47,7 +50,20 @@ return function(t)
 			function walker:Destroy()
 				table.insert(b.gone, options.character)
 			end
-			for _, name in { "Step", "Carry", "Carried", "Shows", "Riding" } do
+			for _, name in
+				{
+					"Step",
+					"Carry",
+					"Carried",
+					"Shows",
+					"Riding",
+					"Hopping",
+					"Rests",
+					"Leaps",
+					"Arrive",
+					"Awaken",
+				}
+			do
 				walker[name] = function() end
 			end
 			function walker:Glide()
