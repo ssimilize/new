@@ -33,12 +33,12 @@ return {
 	-- Under a lamp: 60 across.
 	["jelly/night_pool"] = function(make: Any)
 		local pieces = {}
-		for n = 0, 7 do
+		for n = 0, 3 do
 			pieces[n + 1] = flat(make, function()
 				return 0
 			end, function(a)
-				return 30 * (1 - n * 0.115) * (1 + 0.04 * math.sin(a * 5 + n))
-			end, n * 0.06, 0xFFFFFF, 0.92)
+				return 30 * (1 - n * 0.23) * (1 + 0.04 * math.sin(a * 5 + n))
+			end, n * 0.12, 0xFFFFFF, 0.86)
 		end
 		return pieces
 	end,
@@ -48,12 +48,12 @@ return {
 		landmark = true,
 		make = function(make: Any)
 			local pieces = {}
-			for n = 0, 11 do
+			for n = 0, 7 do
 				pieces[n + 1] = flat(make, function()
 					return 96
 				end, function(a)
-					return (222 - n * 9) * (1 + 0.035 * math.abs(math.sin(a * 8)))
-				end, n * 0.05, if n % 2 == 0 then 0x6FFFF0 else 0xFF8AD8, 0.93)
+					return (222 - n * 13.5) * (1 + 0.035 * math.abs(math.sin(a * 8)))
+				end, n * 0.08, if n % 2 == 0 then 0x6FFFF0 else 0xFF8AD8, 0.9)
 			end
 			return pieces
 		end,

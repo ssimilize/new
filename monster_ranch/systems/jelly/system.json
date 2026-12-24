@@ -1,7 +1,7 @@
 {
 	"id": "jelly",
 	"name": "Jelly",
-	"purpose": "Jelly Lagoon: whoever taps on the beat flies. Gumdrop steps, Medusa's pulse, harp bridge, cake, Under the Bell, puffer, footprint, the Long Breath",
+	"purpose": "Jelly Lagoon: whoever taps on the beat flies. Gumdrop steps, Medusa's pulse, harp bridge, cake, Under the Bell, puffer, footprint, the Long Breath, her face, the lamps of the night, those who answer",
 	"lane": "tools",
 	"milestone": "M2",
 	"moscow": "must",
@@ -12,6 +12,6 @@
 	"status": "building",
 	"budget": {
 		"luau_heap_mb": 2,
-		"instances": 120
+		"instances": 260
 	}
 }

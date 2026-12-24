@@ -18,6 +18,10 @@ little lower. **Every flight ends on a beat**, so the music says when to tap: no
 | gumdrop steps, harp bridge | `shared/Toys` | five in a row; a miss costs a bounce, never the way |
 | sugar drizzle | `Bounce.next(.., sweet)` | while it rains `candy` over her, a tap goes half as high again and a miss costs no height; 130 studs stay the most |
 | dusk | `Clock.yawn`, `client/Heads` | at 19 o'clock the four heads yawn one after another, clockwise from the hippo, five seconds apart |
+| her face | `shared/Face`, `FaceKit`, `client/Face` | two eyes that follow whoever flies highest and jump to where somebody lands; blinks one eye after the other; a landing on her nose makes her squint and laugh, on an eye shuts it, four taps in a row tickle; the laugh runs round her 16 scallops |
+| the night | `shared/Night`, `NightKit`, `client/Night` | from dusk eight small jellyfish rise out of the shallows, 13 to 60 studs, and go round her as lamps with their light on the water; light from under her hem; on the canes of the candy wood kittens of light, touched they wake |
+| those who answer | `shared/Glad`, `client/Glad` | a house or larger pushes the last spoon over: the pudding is glad for 50 seconds. Stand between the eight bears: they throw her up, and from paw to paw for every tap in time; after eight high up. The octopus juggles, one ball more for a landing in time on his head |
+| the old ones | `client/Sleepers` | in the Long Breath old Gulperlings sleep in the four large shells on the floor, each with its pearl; come close and one wakes |
 
 The clock is `Stage.LandBeat()`, two beats a second, the same number on every phone and on the server. Nothing of all this is sent, only the tune of the frog.
 
@@ -30,4 +34,4 @@ The clock is `Stage.LandBeat()`, two beats a second, the same number on every ph
 - The bubble and the cow are drawn here as soon as the land no longer puts its own there (`client/Show`).
 
 ## Not there yet
-Nothing has been seen. The mouse holes (piano, sock, glass, under_candy) are all four burrows of three rooms (tasks, kind `hole`); they and the seven activities are `games`'. Way 22 is `wild`'s, way 27 `story`'s.
+Nothing has been played in Studio. Her face and the kitten of light were looked at with `labs/hollow` (shapes, not light); scenes: face, night, glad, bounce, sugar, bell, lagoon. What the octopus juggles is what a landing gives him; he does not yet catch a thing one throws. The mouse holes (piano, sock, glass, under_candy) are all four burrows of three rooms (tasks, kind `hole`); they and the seven activities are `games`'. Way 22 is `wild`'s, way 27 `story`'s.
