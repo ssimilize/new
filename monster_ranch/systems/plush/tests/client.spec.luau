@@ -33,6 +33,17 @@ return function(t)
 			RobloxMock.rawSet(human, "MoveDirection", c.globals.Vector3.new(dx, 0, dz))
 			c:Advance(seconds)
 		end
+		-- In small steps: the server takes its step at the end of each walk. Until fn says something, or the time is over.
+		function w.till(dx, dz, seconds, fn)
+			for _ = 1, math.ceil(seconds * 10) do
+				w.walk(dx, dz, 0.1)
+				local said = fn()
+				if said then
+					return said
+				end
+			end
+			return nil
+		end
 		function w.at()
 			return c.kernel:Get("Mount"):Place().Position
 		end
@@ -92,8 +103,10 @@ return function(t)
 			assert(most > 0.9, w.say("the line came only " .. most))
 			local before = w.at().Y
 			w.size(0)
-			w.walk(0, 0, 0.3)
-			assert(w.at().Y > before + 4, w.say("no flight from " .. before))
+			local flies = w.till(0, 0, 1, function()
+				return w.at().Y > before + 4
+			end)
+			assert(flies, w.say("no flight from " .. before))
 			expect(w.Client:Has()).toBe(nil)
 			w.c:Advance(3)
 			expect(w.c:Problems()).toEqual({})
@@ -164,8 +177,10 @@ return function(t)
 			w.c.world:Run(function()
 				w.Client:Grab("pocket_2")
 			end)
-			w.walk(0, -1, 2)
-			assert(w.h:System("Bag"):Count(w.p, "star") > 0, w.say("the pocket pays nothing"))
+			local pays = w.till(0, -1, 4, function()
+				return w.h:System("Bag"):Count(w.p, "star") > 0
+			end)
+			assert(pays, w.say("the pocket pays nothing"))
 			w.size(2)
 			w.c:Advance(1)
 			expect(w.h:Session(w.p, "Plush").lining).toBe(false)
@@ -188,12 +203,15 @@ return function(t)
 			w.c.world:Run(function()
 				w.Client:Grab("whisker")
 			end)
-			w.walk(1, 0, 1.5)
+			local round = w.till(1, 0, 4, function()
+				return w.h:Client(w.p).global.Plush.seek
+			end)
 			w.c.world:Run(function()
 				w.Client:Let()
 			end)
-			local round = w.h:Client(w.p).global.Plush.seek
-			w.walk(0, 0, 5)
+			w.till(0, 0, 5, function()
+				return awake()
+			end)
 			local open = awake()
 			for i = 1, 24 do
 				w.walk(if i % 4 < 2 then 1 else -1, 0, 0.5)

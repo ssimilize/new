@@ -394,7 +394,7 @@ return function(t)
 				if wash then
 					local _, _, share = Wash.phase({ shuts = wash.shuts }, w.h.adapters.Clock.Unix())
 					if share > 0.65 and share < 0.75 then
-						held = math.max(held, w.h:Call(p, "Plush.Hold").held)
+						held = math.max(held, w.h:Call(p, "Plush.Hold", {}).held)
 					end
 				end
 			end

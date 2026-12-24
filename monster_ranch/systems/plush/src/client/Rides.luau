@@ -55,7 +55,8 @@ end
 function Rides.kick(ctx: any, size: number, from: Vector3, ground: (number, number) -> number): any
 	local self = new(ctx, "kick", size)
 	local kick = Kick.of(size)
-	self.kick, self.from = kick, from
+	-- Not self.kick: that is Rides.kick for every other ride.
+	self.toss, self.from = kick, from
 	if kick.hug then
 		ctx.Stage.Fx:Burst("hearts", from + Vector3.new(0, self.carry.studs, 0), { size = 4 })
 		ctx.Stage.Sound:Play("squeak", { at = from, pitch = 0.5 })
@@ -88,7 +89,7 @@ function Rides.wash(ctx: any, wash: any, size: number, ground: (number, number) 
 	local self = new(ctx, "wash", size)
 	local x, z = Config.at(Config.WASH.at.x, Config.WASH.at.z)
 	local mx, mz = Config.at(Config.WASH.mouth.x, Config.WASH.mouth.z)
-	self.wash = wash
+	self.drum = wash
 	self.middle = Vector3.new(x, ground(x, z) + 70, z)
 	self.front = (Vector3.new(mx, 0, mz) - Vector3.new(x, 0, z)).Unit
 	self.turned = 0
@@ -199,17 +200,17 @@ end
 
 function Rides:Step(dt: number, now: number): boolean
 	self.t += dt
-	if self.kick then
-		if self.kick.hug then
-			local squeeze = math.sin(math.min(self.t / self.kick.seconds, 1) * math.pi)
+	if self.toss then
+		if self.toss.hug then
+			local squeeze = math.sin(math.min(self.t / self.toss.seconds, 1) * math.pi)
 			carry(
 				self,
 				CFrame.new(self.from) * CFrame.Angles(0, 0, math.sin(self.t * 5) * 0.05 * squeeze),
 				"ride"
 			)
-			return self.t < self.kick.seconds
+			return self.t < self.toss.seconds
 		end
-		local share = math.min(self.t / self.kick.seconds, 1)
+		local share = math.min(self.t / self.toss.seconds, 1)
 		local from, goal = self.from, self.goal
 		local x, y, z, turn =
 			Kick.at(self.size, from.X - Config.LAND.x, from.Y, from.Z - Config.LAND.z, goal.Y, share)
@@ -226,7 +227,7 @@ function Rides:Step(dt: number, now: number): boolean
 			self.ctx.Stage.Sound:Play("bounce", { at = goal, pitch = 1.3 - self.size * 0.2 })
 		end
 		-- Down there she waits for the word of the server, not longer than a second.
-		return self.t < self.kick.seconds + 1
+		return self.t < self.toss.seconds + 1
 	end
 	if self.way then
 		carry(self, self.way(math.min(self.t / self.long, 1)), "ride")
@@ -244,8 +245,8 @@ function Rides:Step(dt: number, now: number): boolean
 		end
 		return self.t < self.long + 1
 	end
-	local phase, round, share = Wash.phase(self.wash, now)
-	if phase == "over" and now > self.wash.shuts + #Config.WASH.rounds * Config.WASH.round + 2 then
+	local phase, round, share = Wash.phase(self.drum, now)
+	if phase == "over" and now > self.drum.shuts + #Config.WASH.rounds * Config.WASH.round + 2 then
 		return false
 	end
 	local holds = phase == "turns" and share >= Config.WASH.early
@@ -275,7 +276,7 @@ function Rides:Step(dt: number, now: number): boolean
 end
 
 function Rides:Flown(): boolean
-	local long = self.kick and self.kick.seconds or self.long
+	local long = self.toss and self.toss.seconds or self.long
 	return long == nil or self.t >= long
 end
 
