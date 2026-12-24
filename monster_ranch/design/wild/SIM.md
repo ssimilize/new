@@ -1,3 +1,106 @@
+# Fourth round: four sources of light, open lands, and the first release (24 Dec 2026)
+
+`design/fathom/economy.json` holds the rules of NUMBERS 14 as decided, nine lands, Suction Night in it. Regular and casual 120 days (104 h, 30 h), heavy 60 days (180 h), variants partly shorter. Hours are hours *played*, d = day. Proposals are only tried, none is in the file.
+
+## A. The whole game, nine lands
+
+| | regular | regular, no Suction Night | casual | casual, no S. N. | heavy | heavy, no S. N. |
+|---|---|---|---|---|---|---|
+| first called Hill | 3.3 h, d4 | 3.2 h | 4.4 h, d18 | 4.1 h, d17 | 1.3 h, d1 | 1.3 h |
+| **own hill** (wanted: regular 6 to 8 h, casual before d45) | **3.3 h, d4: too early** | 3.2 h | **4.4 h, d18: met** | 4.1 h, d17 | 1.9 h, d1 | 1.9 h |
+| **nine extra lights** (wanted: regular not before 12 h) | **7.6 h, d9: too early** | 8.3 h | 13.6 h, d55 | 10.0 h, d40 | 4.7 h, d2 | 4.7 h |
+| 9 / 18 / 27 / 36 families | 0.6 / 1.5 / 2.3 / 3.7 h | 0.6 / 1.2 / 2.3 / 3.6 | 0.7 / 1.4 / 2.3 / 4.6 | 0.7 / 1.4 / 2.2 / 4.6 | 0.5 / 1.3 / 1.9 / 2.3 | same |
+| ninth Hill called | 28.3 h, d33 | 20.8 h, d24 | not in 120 days | not in 120 days | 24.4 h, d9 | 26.4 h, d9 |
+| home steps 4 / 5 / 7 / 10 | 5.0 / 7.3 / 16.4 / 67.1 h | 5.6 / 8.0 / 17.3 / 71.2 | 6.0 / 8.9 / 19.3 / - | 5.9 / 9.1 / 20.0 / - | 4.1 / 8.8 / 15.1 / 47.1 | 4.1 / 8.8 / 15.0 / 50.5 |
+| book full | not in 120 days | d113 | - | - | d43 | d39 |
+| first three days running with nothing new | d85 | d108 | d97 | d66 | d44 | d40 |
+
+**Why so early: the locked lands were the only brake on making friends.** Trust alone lets 27 families move in within 2.3 h: three lights for something that happens by the way. How soon somebody tours the lands moves the own hill only from 3.5 h (all at once) to 5.3 h (one an hour).
+
+**Numbers I propose** (regular / casual)
+
+| | own hill | nine extra lights |
+|---|---|---|
+| decided: families 9, 18, 27, home steps 3, 5, 7 | 3.3 h / 4.4 h, d18 | 7.6 h / 13.6 h, d55 |
+| friends cost twice the trust | 5.7 h | 8.0 h |
+| families 12, 24, 36, steps 5, 7, 9 | 6.0 h / 7.8 h, d32 | 11.9 h / 14.1 h, d57 |
+| **families 12, 24, 36, steps 3, 7, 9** | **5.6 h / 6.9 h, d28** | **12.2 h / 13.3 h, d54** |
+
+The last row keeps the light of step 3 (beat `giants_light`) and changes nothing in the first release. Its own hill is still a little under 6 h. Heavy: 2.9 and 4.7 h. Without Suction Night regular: 6.0 and 10.5 h.
+
+## Does one source make the others pointless?
+
+| Regular, 60 days, does only this | lights at most (of 12) | own hill |
+|---|---|---|
+| builds (no champions, no Hills, few friends) | **6** | **never** |
+| finds friends | **6** | **never** |
+| fights (friends come along) | 9 | 4.5 h |
+| travels and calls Hills (champions and friends come along) | 12, at 16.2 h | 8.9 h |
+
+By arithmetic too: 3 to begin with and three from one source are 6, a hill needs 8. So "builders, fighters, finders and travellers all get there" (NUMBERS 14.1) is **not true** for two of the four. Take one source away and the rest carries it: own hill 3.3 h (no champions) to 7.3 h (no families); nine lights 12.7 to 16.7 h, only without the lands 25.2 h. The lands are the strongest source, none is useless.
+*Tried:* home steps 5, 6, 7, 8, 9 (five lights) and pages 60, 90, 120 as three more, families 12, 24, 36: mixed player 6.0 / 11.6 h, pure builder his hill at 34.7 h. The pure finder still does not in 60 days, because the simulator leaves most guests standing (73 pages). With all 18 a week: about day 40 (calculated, not played).
+
+**Rule 3 (a new guest or returning champion gives a heart) works, but late.** The first three Hills come at the same hour with and without it, the ninth at 28.3 instead of 43.8 h. Returning champions mostly belong to lands already called, so I take it nearly all comes from guests.
+
+## B. The first release: three lands, 12 families, 36 pages, 9 champions; no nights, dreams, cups, plans, corners, silver goals
+
+| | regular | casual |
+|---|---|---|
+| Hills 1 / 2 / 3 | 1.6 / 3.0 / 4.1 h (d5) | 2.0 / 3.5 / 5.2 h (d21) |
+| own hill (the same with my proposal) | 3.4 h, d4 | 4.0 h, d17 |
+| all 48 works / book full | d13 / d17 | d48 / d41 |
+| home step 7 / 8 / 9 / 10 | d19 / d31 / d45 / d60 | d72 / d109 / - / - |
+| **everything done** | **51.8 h, d60** (all but the steps: d17) | not in 120 days (step 8) |
+| **first three days running with nothing new** | **from d24** | **from d25** |
+| days with something new, in each ten days | 9, 6, 4, 5, 3, 1, 0, 0 | 10, 9, 4, 4, 3, 0, 0, 1 |
+| first three empty days with Suction Night in it | d33 | d36 |
+| first three empty days with silver goals in it (old holes, own births, pages) | d27 | d39 |
+
+- **The next land has to be there by day 21, and alone it is not enough.** A fourth land is worth about 2 h to the regular player (two to three days), 3.3 h to the casual one (13 days). It does not move the empty days back. With a land every three weeks the regular player has some 18 days between with only home steps and guests.
+- **So I propose:** land four on day 21, Suction Night as the first update beside it, silver goals into the release (they are data).
+- **Dull stretch:** in hours 8 to 12 the regular player spends 59 % on races, in hours 50 to 70 48 % on rivals. Steps 7 to 10 are held up by stars, and one thing always pays best.
+- The home must ask only for stuff of open lands. As written it ends at step 4 with three lands; here I let it go on.
+- At most 11 lights in B (3 to begin with, 3 lands, 3 steps, 1 families, 1 champions). The twelfth waits for a later land.
+
+## Every beat of `spine.json` (commit 00759a2c), nine lands, decided rules
+
+| Beat | designed | regular | heavy | | what holds it (economy.json), or what to do |
+|---|---|---|---|---|---|
+| fall, bridge, friend, slide | 33 s to 2 m | 31, 65, 102 s, 2 m | same | fits | |
+| pocket, bricks, work, gong | 9, 11, 12, 20 m | 9, 11, 12, 19 m | same | fits | opened by the clock |
+| giant_minute, eye | 32, 43 m | 32, 43 m | same | fits | |
+| cake | 55 m | 46 m | 3.0 h | fits | heavy has no next morning before 3 h |
+| fence | 1.1 h | 52 m | 3.0 h | fits | same |
+| **toon_hill** | 75 m | **3.3 h** | 80 m | late | `family.requires` (`3*lands`): 26 friends at once are cheaper than ten hearts. In B 1.6 h |
+| walk | 1.5 h | **43 m** | 43 m | early | `walk.when`: with `and w_house >= 1` 46 m; the beat fits better at 45 m |
+| **two_rooms** | 1.8 h | **17.2 h** | 12.7 h | late | marker, see below |
+| dream | 2.3 h | 1.8 h | 6.5 h | fits | |
+| giants_light | 2.3 h | **39 m** | 32 m | early | step 3 is cheap: 900 stars, 60 material |
+| night_bell | 3 h | **68 m** | 5.4 h | early | `ring_night.requires` only asks for `t >= 3000` |
+| jelly_cat | 3.8 h | 3.9 h | 6.5 h | fits | in B 2.4 h |
+| mama_hill | 6.5 h | **3.3 h** | 1.9 h | early | 5.6 h with my proposal |
+| chains | 7.5 h | **5.0 h** | 15.0 h | early, just | |
+| **floor9** | 10 h | **16.6 h** | 11.7 h | late | `dream.yields.floors`: fewer floors a dream the deeper |
+| **twelve** | 12 h | **28.3 h** | 24.4 h | late | marker `light >= 9` is the ninth *Hill*; `defs.need`. Twelve lights are there at 7.6 h |
+| **baron** | 13 h | **28.3 h** | 24.4 h | late | `baron.when` hangs on the ninth Hill |
+| hundred | 21 h | 26.8 h | 29.9 h | fits | |
+| **floor27** | 23 h | **47.0 h** | 34.1 h | late | as floor9 |
+| all36 | 24 h | **3.7 h** | 2.3 h | early | nothing holds it; 5.9 h with my proposal |
+| giants_bath | 50 h | 45.9 h | 32.2 h | fits | |
+| **book** | 78 h | **not in 104 h** | 127 h | late | one egg a day in the beds (`bedused < 1`); 97 h without Suction Night |
+
+**Markers.** `two_rooms`: `home >= 1 and w_house >= 2` says "two houses" and gives 1.8 h (heavy 6.0 h); `n_build >= 12` measures how much the simulator likes to place things, and it dislikes it. `giants_light`: `home >= 2` is right as long as step 3 gives a light; it is the *time* that is off. `fence`: right as it is. `twelve`: the text joins two things now 20 h apart; for the twelve lights `big >= 12`, for the ninth Hill the marker it has.
+
+## How it was counted, and what is a guess
+
+- **News (rule 8):** left out of every number here are new day, new week, on to the next land, coming home and passive work. A land's light counts only from when its Hill can be called. Guests' pieces, hats, weekly things and ribbons are "small" and not in the rows above; with them the regular player in B has something every day from d61. Fathom's own report cannot leave the calendar out: it counts each of those once.
+- **Hearts are counted for each land now.** In the third round leftover hearts of one land paid for the next.
+- **Half pay from the 16th wave** is the same point as three nights of five waves, so no time moves; it closes the endless bell.
+- **Guesses of mine:** a new land seen every 20 minutes, 60 s of way to it; lands sewn one after the other; guests from day 2, two of 18 a week from the land in hand; Suction Night at the pace of `NIGHT.md` 12.
+- My first set of runs had a rounding fault that could lock the story for good. All numbers here are from after it was mended. Read times as "about", an hour either way.
+
+---
+
 # Third round: the home in it (24 Dec 2026)
 
 `design/fathom/economy.json` now holds the decided hearts and eggs (NUMBERS 1, 5, 13.14) and the home of `HOME.md` / NUMBERS 6. Regular and casual 120 days (104 h, 30 h), heavy 60 days (180 h). "Before" is the lead's version without home and Saturday, run again here; it gives the same times as in NUMBERS 13.14 to within an hour, the book two days earlier. Hours are *played*. Nobody has played any of this.

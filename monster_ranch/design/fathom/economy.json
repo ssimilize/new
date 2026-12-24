@@ -1,15 +1,12 @@
 {
  "defs": {
-  "big": "1 + 2*step(family >= 1) + light",
+  "sources": "light + ownlight",
+  "champs": "n_champion + n_champion_old + 0.05",
+  "big": "min(12, 1 + 2*step(family >= 1) + sources)",
   "lands": "1 + landfall",
   "book": "1 + family + total_foreign",
   "places": "home + 2 + step(home >= 9)",
-  "homebig": "1 + family + 2*(home + 1)",
-  "workbig": "0.6*homebig",
-  "w_hill": "min(places, 1 + grown, floor(workbig/8))",
-  "w_house": "min(places - w_hill, floor((workbig - 8*w_hill)/3))",
-  "w_horse": "min(places - w_hill - w_house, floor(workbig - 8*w_hill - 3*w_house))",
-  "work": "12*w_hill + 5*w_house + 2*w_horse + (places - w_hill - w_house - w_horse)",
+  "homebig": "1 + family + 2*(home + 1) + max(0, sources - 9)",
   "hour": "floor(t/3600)",
   "waysopen": "min(1 + step(t >= 900) + step(t >= 1170), 3) + 2*min(5, hour) + max(0, min(15, hour - 5)) + step(hour >= 8) + step(hour >= 60)",
   "depth": "total_floors",
@@ -20,11 +17,33 @@
   "reach": "max(0, min(324, (family + 1)*lands) - book)",
   "newpage": "min(1, reach/4)",
   "fresh": "clamp(2*(1 - total_memories/(36*book)), 0, 1)",
-  "eggmin": "13.75",
+  "eggmin": "55.0",
   "beds": "1 + step(home >= 2) + step(home >= 5) + step(home >= 8)",
   "rounds": "1 + step(t > 2000*day)",
   "hasegg": "step(egg >= 0.05)",
-  "todo": "10*light"
+  "opened": "0.05*(n_carry_egg + n_carry_look) + n_born_own",
+  "store": "home + 2 + step(home >= 9)",
+  "pieces": "(40 if home < 1 else (60 if home < 2 else (80 if home < 3 else (110 if home < 4 else (140 if home < 5 else (170 if home < 6 else (200 if home < 7 else (230 if home < 8 else (260 if home < 9 else 300)))))))))",
+  "stoneneed": "(0 if home < 1 else (0 if home < 2 else (0 if home < 3 else (67 if home < 4 else (109 if home < 5 else (160 if home < 6 else (234 if home < 7 else (334 if home < 8 else (510 if home < 9 else 0)))))))))",
+  "tonight": "0.5*homebig",
+  "stonework": "step(blocks < stoneneed)",
+  "stonerate": "stonework*(12 if tonight >= 16 else (5 if tonight >= 6 else 2))",
+  "stonebig": "stonework*(16 if tonight >= 16 else (6 if tonight >= 6 else 2))",
+  "benches": "places - 2*stonework",
+  "rest": "tonight - stonebig",
+  "k_hill": "max(0, min(benches, 1 + grown, floor(rest/8)))",
+  "k_house": "max(0, min(benches - k_hill, floor((rest - 8*k_hill)/3)))",
+  "k_horse": "max(0, min(benches - k_hill - k_house, floor(rest - 8*k_hill - 3*k_house)))",
+  "k_kitten": "max(0, benches - k_hill - k_house - k_horse)",
+  "waiting": "done_kitten + done_horse + done_house + done_hill",
+  "stage": "2 + 5*step(home >= 2) + 5*step(home >= 5)",
+  "pwin": "1 if night < 5 else (0.87 if night < 12 else (0.67 if night < 30 else (0.68 if night < 65 else (0.52 if night < 105 else 0.4))))",
+  "draws": "clamp(night - 4, 0, 10) + 2*clamp(night - 14, 0, 35) + 3*max(0, night - 49)",
+  "nightpace": "1 + min(20, t/1800) + 0.8*max(0, t/3600 - 10)",
+  "others": "step(home >= 2) + step(home >= 4) + step(home >= 6) + step(family + 1 >= 9) + step(family + 1 >= 18) + step(family + 1 >= 27) + step(champs >= 9) + step(champs >= 18) + step(champs >= 27)",
+  "need": "min(10, 6 + light)",
+  "famh": "0.25*min(4, max(family + 1 - 4*landdone, 4*(family + 1)/36))",
+  "ready": "step(lh + famh >= need)"
  },
  "resources": {
   "stars": {
@@ -54,13 +73,8 @@
    "start": 0,
    "cap": 30
   },
-  "crate": {
-   "start": 0,
-   "cap": "work * places"
-  },
   "blocks": {
-   "start": 0,
-   "cap": "60 + 200*places"
+   "start": 0
   },
   "egg": {
    "start": 0,
@@ -87,7 +101,7 @@
   },
   "warm": {
    "start": 0,
-   "cap": 20
+   "cap": 82.5
   },
   "look": {
    "start": 0
@@ -95,9 +109,6 @@
   "sky": {
    "start": 0,
    "cap": 5
-  },
-  "guestused": {
-   "start": 0
   },
   "backused": {
    "start": 0
@@ -149,6 +160,107 @@
   },
   "dreamthing": {
    "start": 0
+  },
+  "done_kitten": {
+   "start": 0,
+   "cap": "k_kitten"
+  },
+  "done_horse": {
+   "start": 0,
+   "cap": "k_horse"
+  },
+  "done_house": {
+   "start": 0,
+   "cap": "k_house"
+  },
+  "done_hill": {
+   "start": 0,
+   "cap": "k_hill"
+  },
+  "got_kitten": {
+   "start": 0,
+   "cap": 12
+  },
+  "got_horse": {
+   "start": 0,
+   "cap": 12
+  },
+  "got_house": {
+   "start": 0,
+   "cap": 12
+  },
+  "got_hill": {
+   "start": 0,
+   "cap": 12
+  },
+  "stones": {
+   "start": 0,
+   "cap": "stonerate*store"
+  },
+  "nightused": {
+   "start": 0
+  },
+  "nightwin": {
+   "start": 0
+  },
+  "walked": {
+   "start": 0
+  },
+  "verbseen": {
+   "start": 0
+  },
+  "guestpiece": {
+   "start": 0
+  },
+  "hat": {
+   "start": 0
+  },
+  "dreamgift": {
+   "start": 0
+  },
+  "weekdream": {
+   "start": 0
+  },
+  "rivalweek": {
+   "start": 0
+  },
+  "lh": {
+   "start": 0
+  },
+  "pre": {
+   "start": 0
+  },
+  "landdone": {
+   "start": 0
+  },
+  "u_big": {
+   "start": 0
+  },
+  "u_wrong": {
+   "start": 0
+  },
+  "u_champ": {
+   "start": 0
+  },
+  "u_hole": {
+   "start": 0
+  },
+  "u_game": {
+   "start": 0
+  },
+  "u_photo": {
+   "start": 0
+  },
+  "oldchamp": {
+   "start": 0
+  },
+  "guestfree": {
+   "start": 16.0,
+   "cap": 16.0
+  },
+  "herefree": {
+   "start": 2.0,
+   "cap": 2.0
   }
  },
  "actions": [
@@ -196,12 +308,16 @@
    "yields": {
     "stars": 50,
     "foreign": "min(1, missing/288)",
-    "guestused": 1,
     "memories": "0.6*fresh*step(n_guest*0.6 < 1*book)",
     "egg": "0.2000*fresh*step(n_guest*0.6 < 1*book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(1.500 + 0.42)"
+    "warm": "hasegg*(1.500 + 0.42)",
+    "guestpiece": 1,
+    "pre": "min(1, missing/288)*max(0, 8 - landdone)/8"
    },
-   "requires": "light >= 1 and guestused < 2*lands"
+   "requires": "day >= 2 and guestfree >= 0.1",
+   "costs": {
+    "guestfree": 1
+   }
   },
   {
    "id": "invited",
@@ -226,12 +342,13 @@
    "seconds": 130,
    "yields": {
     "stars": 150,
-    "rivalwin": 1,
+    "rivalwin": "step(rivalweek < 9)",
     "sky": 1,
     "trust": "1.5*(1 - known)",
     "memories": "1.5*fresh*step(n_rival*1.5 < 1*book)",
     "egg": "0.5000*fresh*step(n_rival*1.5 < 1*book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(2.167 + 0.42)"
+    "warm": "hasegg*(2.167 + 0.42)",
+    "rivalweek": 1
    },
    "requires": "family >= 2 and t >= 2000 and n_rival < lands*(1 + t/1440)"
   },
@@ -247,9 +364,11 @@
     "things": 1,
     "memories": "2*fresh*step(n_champion*2 < 1*book)",
     "egg": "0.6667*fresh*step(n_champion*2 < 1*book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(2.667 + 0.42)"
+    "warm": "hasegg*(2.667 + 0.42)",
+    "lh": 1,
+    "u_champ": 1
    },
-   "requires": "n_champion < 3*light + min(3, max(0, floor((bond - todo)/2)))"
+   "requires": "u_champ < min(3, floor((lh + famh)/2)) and landdone < 9"
   },
   {
    "id": "champion_back",
@@ -264,9 +383,12 @@
     "backused": 1,
     "memories": "1*fresh*step(n_champion_back*1 < 1*book)",
     "egg": "0.3333*fresh*step(n_champion_back*1 < 1*book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(3.167 + 0.42)"
+    "warm": "hasegg*(3.167 + 0.42)",
+    "hat": 1,
+    "lh": "step(u_champ >= 3)/max(1, floor(champs/3))",
+    "hearts": "step(u_champ >= 3)/max(1, floor(champs/3))"
    },
-   "requires": "light >= 1 and backused < 3"
+   "requires": "champs >= 3 and backused < 3"
   },
   {
    "id": "cup",
@@ -295,9 +417,11 @@
     "material": 8,
     "memories": "1.2*fresh*step(n_newhole*1.2 < 2*book)",
     "egg": "0.4000*fresh*step(n_newhole*1.2 < 2*book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(1.533 + 0.42)"
+    "warm": "hasegg*(1.533 + 0.42)",
+    "u_hole": 1,
+    "lh": 0.16666666666666666
    },
-   "requires": "t >= 360 and n_newhole < 6*lands"
+   "requires": "t >= 360 and u_hole < 6 - 0.01 and landdone < 9"
   },
   {
    "id": "mouse",
@@ -327,9 +451,11 @@
     "material": 12,
     "memories": "3*fresh*step(n_bigproblem*3 < 1*book)",
     "egg": "1.0000*fresh*step(n_bigproblem*3 < 1*book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(12.333)"
+    "warm": "hasegg*(12.333)",
+    "u_big": 1,
+    "lh": 1.5
    },
-   "requires": "t >= 780 and n_bigproblem < lands"
+   "requires": "t >= 780 and u_big < 1 - 0.01 and landdone < 9"
   },
   {
    "id": "wrong",
@@ -343,9 +469,11 @@
     "material": 10,
     "memories": "1.6*fresh*step(n_wrong*1.6 < 1*book)",
     "egg": "0.5333*fresh*step(n_wrong*1.6 < 1*book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(2.083)"
+    "warm": "hasegg*(2.083)",
+    "u_wrong": 1,
+    "lh": 0.5
    },
-   "requires": "t >= 130 and n_wrong < 3*lands"
+   "requires": "t >= 130 and u_wrong < 3 - 0.01 and landdone < 9"
   },
   {
    "id": "problem",
@@ -373,9 +501,11 @@
     "hearts": 1,
     "memories": "3*fresh*step(n_owngame*3 < 1*book)",
     "egg": "1.0000*fresh*step(n_owngame*3 < 1*book)*step(family >= 2 and t >= 2160)",
-    "warm": "hasegg*(3.333)"
+    "warm": "hasegg*(3.333)",
+    "u_game": 1,
+    "lh": 1
    },
-   "requires": "t >= 780 and n_owngame < lands"
+   "requires": "t >= 780 and u_game < 1 - 0.01 and landdone < 9"
   },
   {
    "id": "race",
@@ -401,9 +531,11 @@
    "yields": {
     "stars": 20,
     "hearts": 1,
-    "warm": "hasegg*(1.500)"
+    "warm": "hasegg*(1.500)",
+    "u_photo": 1,
+    "lh": 1
    },
-   "requires": "t >= 780 and n_photo < lands"
+   "requires": "t >= 780 and u_photo < 1 - 0.01 and landdone < 9"
   },
   {
    "id": "hill",
@@ -419,7 +551,8 @@
     "things": 2,
     "oldthing": 1,
     "memories": "4*fresh*step(n_hill*4 < 2*book)",
-    "egg": "1.3333*fresh*step(n_hill*4 < 2*book)*step(family >= 2 and t >= 2160)"
+    "egg": "1.3333*fresh*step(n_hill*4 < 2*book)*step(family >= 2 and t >= 2160)",
+    "lh": "0.11*step(n_hill < 27)"
    },
    "requires": "first_gong and family >= 1 and n_hill < 1 + (t - 1170)/1200"
   },
@@ -465,7 +598,7 @@
     "memories": "3*fresh*step(n_call_hill*3 < 1*book)",
     "egg": "1.0000*fresh*step(n_call_hill*3 < 1*book)*step(family >= 2 and t >= 2160)"
    },
-   "requires": "chord >= 1 and floor(bond/10) > light + seed"
+   "requires": "chord >= 1 and ready >= 1 and seed < 0.98 and light < 9 and light <= landdone + 0.01"
   },
   {
    "id": "hill_again",
@@ -500,7 +633,7 @@
   {
    "id": "build",
    "system": "home",
-   "label": "Put a new thing in its place at home",
+   "label": "A new kind of thing finds its place at home",
    "kind": "active",
    "seconds": 40,
    "yields": {
@@ -512,33 +645,7 @@
    "costs": {
     "things": 1
    },
-   "requires": "ranch"
-  },
-  {
-   "id": "unload",
-   "system": "home",
-   "label": "Empty the store (one unit)",
-   "kind": "active",
-   "seconds": 0.8,
-   "yields": {
-    "blocks": 0.6,
-    "treats": 0.06
-   },
-   "costs": {
-    "crate": 1
-   },
-   "requires": "show_work"
-  },
-  {
-   "id": "works",
-   "system": "home",
-   "label": "Friends work, awake or away",
-   "kind": "passive",
-   "seconds": 3600,
-   "yields": {
-    "crate": "work"
-   },
-   "requires": "show_work"
+   "requires": "ranch and n_build < pieces"
   },
   {
    "id": "signs",
@@ -587,12 +694,12 @@
    "kind": "active",
    "seconds": 70,
    "yields": {
-    "warm": "hasegg*(1.167 + 2.5)",
+    "warm": "hasegg*(1.167 + 9.167)",
     "stars": 15,
-    "memories": "0.2*fresh*step(n_wish*0.2 < 4*book)",
+    "memories": "0.5*fresh*step(n_wish*0.5 < 4*book)",
     "egg": "0.0667*fresh*step(n_wish*0.2 < 4*book)*step(family >= 2 and t >= 2160)"
    },
-   "requires": "light >= 1 and egg >= 0.05"
+   "requires": "light >= 1 and egg >= 0.05 and n_wish < 3*(1 + floor(opened))"
   },
   {
    "id": "weather",
@@ -657,7 +764,7 @@
     "egg": 0.05,
     "material": 2
    },
-   "requires": "light >= 1 and reach >= 0.5 and bedused < beds*rounds"
+   "requires": "light >= 1 and reach >= 0.5 and bedused < 1"
   },
   {
    "id": "lay_look",
@@ -674,7 +781,7 @@
     "material": 2,
     "sky": 0.05
    },
-   "requires": "light >= 1 and bedused < beds*rounds"
+   "requires": "light >= 1 and bedused < 1"
   },
   {
    "id": "born_own",
@@ -708,7 +815,9 @@
     "floors": "(dreamfloors - 1) * clamp(1.05 - depth/(14 + 0.6*min(grown, 60)), 0.08, 1)",
     "trust": "3.3*step(dreamused < 1)*(1 - known)",
     "dreamused": 1,
-    "egg": "1.3333*fresh*step(n_dream*4 < 3*book)*step(family >= 2 and t >= 2160)"
+    "egg": "1.3333*fresh*step(n_dream*4 < 3*book)*step(family >= 2 and t >= 2160)",
+    "dreamgift": "step(weekdream < 1)",
+    "weekdream": 1
    },
    "requires": "dreams_open"
   },
@@ -717,14 +826,14 @@
    "system": "roam",
    "label": "Leap over a seam",
    "kind": "active",
-   "seconds": 15,
+   "seconds": 60,
    "yields": {
     "stars": 15,
     "seam": 1,
     "memories": "0.2*fresh*step(n_leap*0.2 < 1*book)",
     "egg": "0.0667*fresh*step(n_leap*0.2 < 1*book)*step(family >= 2 and t >= 2160)"
    },
-   "requires": "light >= 1 and n_leap < 12*(1 + t/1440)"
+   "requires": "t >= 600 and n_leap < 12*(1 + t/1440)"
   },
   {
    "id": "new_day",
@@ -733,7 +842,9 @@
    "kind": "active",
    "seconds": 0.05,
    "yields": {
-    "daymark": 1
+    "daymark": 1,
+    "guestfree": 2.2857142857142856,
+    "herefree": 0.2857142857142857
    },
    "requires": "t >= 31",
    "when": "day > daymark",
@@ -742,7 +853,8 @@
     "gongused",
     "wayused",
     "wonderused",
-    "bedused"
+    "bedused",
+    "nightused"
    ]
   },
   {
@@ -757,9 +869,193 @@
    "requires": "t >= 31",
    "when": "week >= weekmark",
    "resets": [
-    "guestused",
-    "backused"
+    "backused",
+    "weekdream",
+    "rivalweek"
    ]
+  },
+  {
+   "id": "make_kitten",
+   "system": "home",
+   "label": "One fine thing: one place, one work, then it waits",
+   "kind": "passive",
+   "seconds": 1200,
+   "yields": {
+    "done_kitten": "k_kitten"
+   },
+   "requires": "show_work"
+  },
+  {
+   "id": "make_horse",
+   "system": "home",
+   "label": "A set of three: one place, one work, then it waits",
+   "kind": "passive",
+   "seconds": 2400,
+   "yields": {
+    "done_horse": "k_horse"
+   },
+   "requires": "show_work"
+  },
+  {
+   "id": "make_house",
+   "system": "home",
+   "label": "An engine as big as a house: one place, one work, then it waits",
+   "kind": "passive",
+   "seconds": 10800,
+   "yields": {
+    "done_house": "k_house"
+   },
+   "requires": "show_work"
+  },
+  {
+   "id": "make_hill",
+   "system": "home",
+   "label": "A place one lives in, or an event: one place, one work, then it waits",
+   "kind": "passive",
+   "seconds": 28800,
+   "yields": {
+    "done_hill": "k_hill"
+   },
+   "requires": "show_work"
+  },
+  {
+   "id": "press",
+   "system": "home",
+   "label": "Bales are pressed to stones, until the crate is full",
+   "kind": "passive",
+   "seconds": 3600,
+   "yields": {
+    "stones": "stonerate"
+   },
+   "requires": "show_work and home >= 3"
+  },
+  {
+   "id": "homecoming",
+   "system": "home",
+   "label": "Coming home: what has grown, what was made, and the lantern for tonight",
+   "kind": "active",
+   "seconds": "40 + 20*(done_house + done_hill)",
+   "yields": {
+    "got_kitten": "done_kitten",
+    "got_horse": "done_horse",
+    "got_house": "done_house",
+    "got_hill": "done_hill",
+    "blocks": "stones",
+    "treats": "2*done_horse",
+    "material": "2*store"
+   },
+   "requires": "show_work and t >= 2400",
+   "when": "waiting >= 0.95*benches and benches >= 1",
+   "resets": [
+    "done_kitten",
+    "done_horse",
+    "done_house",
+    "done_hill",
+    "stones"
+   ]
+  },
+  {
+   "id": "chainit",
+   "system": "home",
+   "label": "A new kind of thing in the chain, and tickle the first",
+   "kind": "active",
+   "seconds": 25,
+   "yields": {
+    "stars": 15,
+    "verbseen": "max(0.05, 1 - verb/22)"
+   },
+   "requires": "ranch and n_chainit < 4 + 0.5*n_build"
+  },
+  {
+   "id": "ring_night",
+   "system": "home",
+   "label": "Suction Night: five waves and a machine",
+   "kind": "active",
+   "seconds": "270*pwin + 150*(1 - pwin)",
+   "yields": {
+    "stars": "(375*pwin + 150*(1 - pwin))*(1 if nightused < 3 else 0.5)",
+    "nightwin": "pwin",
+    "nightused": 1,
+    "material": "6*pwin*step(nightwin < 1)"
+   },
+   "requires": "eye and t >= 3000"
+  },
+  {
+   "id": "giantwalk",
+   "system": "home",
+   "label": "He stands up under the ranch and walks to another land",
+   "kind": "active",
+   "seconds": 130,
+   "yields": {
+    "walked": 1
+   },
+   "requires": "walk"
+  },
+  {
+   "id": "champion_old",
+   "system": "ring",
+   "label": "a champion of a finished land",
+   "kind": "active",
+   "seconds": 160,
+   "yields": {
+    "stars": 250,
+    "hearts": 1,
+    "things": 1,
+    "memories": "2*fresh*step(n_champion_old*2 < 1*book)",
+    "egg": "0.6667*fresh*step(n_champion_old*2 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(2.667 + 0.42)"
+   },
+   "requires": "oldchamp >= 0.02",
+   "costs": {
+    "oldchamp": 1
+   }
+  },
+  {
+   "id": "nextland",
+   "system": "hills",
+   "label": "on to the next land",
+   "seconds": 0.05,
+   "kind": "active",
+   "requires": "t >= 31",
+   "when": "light > landdone",
+   "resets": [
+    "lh",
+    "u_big",
+    "u_wrong",
+    "u_champ",
+    "u_hole",
+    "u_game",
+    "u_photo"
+   ],
+   "yields": {
+    "landdone": 1,
+    "oldchamp": "max(0, 3 - u_champ)",
+    "lh": "pre/max(1, 9 - landdone - 1)"
+   },
+   "costs": {
+    "pre": "pre/max(1, 9 - landdone - 1)"
+   }
+  },
+  {
+   "id": "guest_here",
+   "system": "ring",
+   "label": "a guest from the land you are sewing",
+   "kind": "active",
+   "seconds": 90,
+   "yields": {
+    "stars": 50,
+    "foreign": "min(1, missing/288)",
+    "memories": "0.6*fresh*step(n_guest_here*0.6 < 1*book)",
+    "egg": "0.2000*fresh*step(n_guest_here*0.6 < 1*book)*step(family >= 2 and t >= 2160)",
+    "warm": "hasegg*(1.500 + 0.42)",
+    "guestpiece": 1,
+    "lh": "min(1, missing/288)*step(landdone < 8.5)",
+    "hearts": "min(1, missing/288)*step(landdone < 8.5)"
+   },
+   "requires": "day >= 2 and herefree >= 0.02",
+   "costs": {
+    "herefree": 1
+   }
   }
  ],
  "upgrades": [
@@ -769,7 +1065,7 @@
    "label": "A new family comes along",
    "max": 35,
    "cost": {
-    "trust": "2 if (level + 1) % 4 < 2 else (3 if (level + 1) % 4 == 2 else 5)"
+    "trust": "1*(2 if (level + 1) % 4 < 2 else (3 if (level + 1) % 4 == 2 else 5))"
    },
    "requires": "t >= 95 and (family < 1 or t >= 780) and family < 3*lands - 1 + max(borrowed_hill, lands*step(big >= 8)) + 2*step(light >= 1)",
    "each_level_new": true
@@ -782,7 +1078,7 @@
    "cost": {
     "hearts": "1 - 0.1*min(1, (family + 1)/(4*lands))"
    },
-   "requires": "t >= 130 and bond < 10*lands",
+   "requires": "t >= 130 and bond < 90",
    "each_level_new": true
   },
   {
@@ -793,7 +1089,7 @@
    "cost": {
     "seam": 1
    },
-   "requires": "light > landfall",
+   "requires": "t >= 600 and landfall < 1 + (t - 600)/1200",
    "each_level_new": true
   },
   {
@@ -813,9 +1109,10 @@
    "label": "A land's light",
    "max": 9,
    "cost": {
-    "seed": 1
+    "seed": 0.98
    },
-   "each_level_new": true
+   "each_level_new": true,
+   "requires": "ready >= 1 or seed >= 1"
   },
   {
    "id": "home",
@@ -825,9 +1122,9 @@
    "cost": {
     "stars": "300 if level < 1 else (900 if level < 2 else (2000 if level < 3 else (4000 if level < 4 else (7000 if level < 5 else (11000 if level < 6 else (16000 if level < 7 else (24000 if level < 8 else (36000))))))))",
     "material": "20 if level < 1 else (60 if level < 2 else (120 if level < 3 else (0)))",
-    "blocks": "0 if level < 1 else (0 if level < 2 else (0 if level < 3 else (200 if level < 4 else (325 if level < 5 else (480 if level < 6 else (700 if level < 7 else (1000 if level < 8 else (1530))))))))"
+    "blocks": "(0 if level < 1 else (0 if level < 2 else (0 if level < 3 else (67 if level < 4 else (109 if level < 5 else (160 if level < 6 else (234 if level < 7 else (334 if level < 8 else 510))))))))"
    },
-   "requires": "lands >= home + 1 and family >= 1 and show_work",
+   "requires": "lands >= min(9, home + 1) and family >= 1 and show_work",
    "each_level_new": true
   },
   {
@@ -908,7 +1205,7 @@
     "material": 120,
     "oldthing": 1
    },
-   "requires": "walk and project < 3*(1 + floor(day/7))",
+   "requires": "home >= 6 and big >= 9 and project < 1*(1 + floor(day/7))",
    "each_level_new": false
   },
   {
@@ -919,7 +1216,7 @@
    "cost": {
     "foreign": 12
    },
-   "requires": "light >= 1",
+   "requires": "light >= 1 or day >= 2",
    "each_level_new": true
   },
   {
@@ -1027,7 +1324,7 @@
    "cost": {
     "rivalwin": 3
    },
-   "requires": "t >= 2000 and family >= 2 and ribbon < 10*(1 + floor(day/91))",
+   "requires": "t >= 2000 and family >= 2 and rivalweek < 9.5",
    "each_level_new": false
   },
   {
@@ -1040,6 +1337,152 @@
    },
    "requires": "book >= 323.5",
    "each_level_new": false
+  },
+  {
+   "id": "w_kitten",
+   "system": "home",
+   "label": "A work never made before (kitten)",
+   "max": 12,
+   "cost": {
+    "got_kitten": 1
+   },
+   "requires": "w_kitten < stage",
+   "each_level_new": true
+  },
+  {
+   "id": "w_horse",
+   "system": "home",
+   "label": "A work never made before (horse)",
+   "max": 12,
+   "cost": {
+    "got_horse": 1
+   },
+   "requires": "w_horse < stage",
+   "each_level_new": true
+  },
+  {
+   "id": "w_house",
+   "system": "home",
+   "label": "A work never made before (house)",
+   "max": 12,
+   "cost": {
+    "got_house": 1
+   },
+   "requires": "w_house < stage",
+   "each_level_new": true
+  },
+  {
+   "id": "w_hill",
+   "system": "home",
+   "label": "A work never made before (hill)",
+   "max": 12,
+   "cost": {
+    "got_hill": 1
+   },
+   "requires": "w_hill < stage",
+   "each_level_new": true
+  },
+  {
+   "id": "night",
+   "system": "home",
+   "label": "The next night on the bell",
+   "max": 200,
+   "cost": {
+    "nightwin": 1
+   },
+   "requires": "eye and t >= 3000 and night < nightpace",
+   "each_level_new": false
+  },
+  {
+   "id": "kind",
+   "system": "home",
+   "label": "A Muchling never met before",
+   "max": 14,
+   "cost": {},
+   "requires": "night >= 1 and kind < 1 + night",
+   "each_level_new": true
+  },
+  {
+   "id": "machine",
+   "system": "home",
+   "label": "A machine as a toy in the yard",
+   "max": 10,
+   "cost": {},
+   "requires": "night >= (1 if machine < 1 else 3*machine)",
+   "each_level_new": true
+  },
+  {
+   "id": "trait",
+   "system": "home",
+   "label": "A night with a trait never seen",
+   "max": 23,
+   "cost": {},
+   "requires": "trait < floor(23*(1 - (22/23)**draws) + 0.5)",
+   "each_level_new": true
+  },
+  {
+   "id": "bed",
+   "system": "home",
+   "label": "The ranch sleeps in a land for the first time",
+   "max": 8,
+   "cost": {
+    "walked": 1
+   },
+   "requires": "walk and bed < landfall",
+   "each_level_new": true
+  },
+  {
+   "id": "verb",
+   "system": "home",
+   "label": "A thing does something new in the chain",
+   "max": 22,
+   "cost": {
+    "verbseen": 1
+   },
+   "requires": "ranch",
+   "each_level_new": true
+  },
+  {
+   "id": "piece",
+   "system": "home",
+   "label": "A piece for the home in the stuff of a land, from a guest of the week",
+   "max": 1089,
+   "cost": {
+    "guestpiece": 1
+   },
+   "requires": "light >= 1",
+   "each_level_new": true
+  },
+  {
+   "id": "roadhat",
+   "system": "ring",
+   "label": "A champion on the road with a hat nobody has seen",
+   "max": 400,
+   "cost": {
+    "hat": 1
+   },
+   "requires": "light >= 1",
+   "each_level_new": true
+  },
+  {
+   "id": "weekthing",
+   "system": "dreams",
+   "label": "The thing only this week's dream gives",
+   "max": 400,
+   "cost": {
+    "dreamgift": 1
+   },
+   "requires": "dreams_open",
+   "each_level_new": true
+  },
+  {
+   "id": "ownlight",
+   "system": "friends",
+   "label": "own light from home, friends or champions",
+   "max": 9,
+   "cost": {},
+   "requires": "ownlight < others",
+   "each_level_new": true
   }
  ],
  "unlocks": [
@@ -1203,7 +1646,7 @@
    "id": "walk",
    "system": "home",
    "label": "The ranch gets up and walks",
-   "when": "home >= 6 and light >= 6"
+   "when": "homebig >= 8 and eye"
   },
   {
    "id": "baron",

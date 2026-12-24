@@ -273,7 +273,7 @@
         {
           "when": "a monster has been in the ring for three beats",
           "then": "its power may bend one beat",
-          "numbers": "once a fight for each monster, twice with all 36 memories. Two powers on the same beat make one of twelve duets."
+          "numbers": "once a fight for each monster, never twice (strength is never hours played). Two powers on the same beat make one of twelve duets."
         },
         {
           "when": "a friend walks into the ring",

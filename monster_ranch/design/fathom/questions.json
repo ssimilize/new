@@ -488,6 +488,16 @@
       "at": "2026-12-24T17:15Z",
       "closed_at": "2026-12-24T17:16Z",
       "decision": "D54"
+    },
+    {
+      "id": "Q39",
+      "question": "In a wild fight the monster shows its body first: what does thinking a beat ahead gain?",
+      "hole": "",
+      "where": "ring",
+      "severity": "block",
+      "source": "session",
+      "status": "open",
+      "at": "2026-12-24T17:32Z"
     }
   ]
 }
