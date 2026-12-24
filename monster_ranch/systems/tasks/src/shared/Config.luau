@@ -171,6 +171,16 @@ return {
 			stuff = 3,
 			rest = 120,
 		},
+		seek = {
+			module = "Seek",
+			icon = "question",
+			length = "middle",
+			mood = "wild",
+			seconds = 25,
+			stars = 200,
+			sew = "game",
+			rest = 120,
+		},
 		sumo = {
 			module = "Sumo",
 			icon = "bowl",
@@ -416,6 +426,7 @@ return {
 					{ 15, -300 },
 				},
 			},
+			{ id = "stump_count", kind = "seek", x = 320, z = 262, turn = -1.2 },
 			{ id = "big_pan", kind = "sumo", x = 278, z = -124, turn = 0.9 },
 		},
 		-- design/wild/lands/plush.md: on squares of the quilt where nothing else is
@@ -425,6 +436,7 @@ return {
 			{ id = "lint_house", kind = "keyhole", x = 280, z = -500, turn = 0.4 },
 			{ id = "pillow_scale", kind = "scales", x = 235, z = -30, turn = -1.57 },
 			{ id = "three_cushions", kind = "copy", x = -160, z = 480, turn = 1.57, wide = 20 },
+			{ id = "button_count", kind = "seek", x = -250, z = 400, turn = 1.8 },
 			{
 				id = "hem_race",
 				kind = "race",
@@ -518,7 +530,8 @@ return {
 					{ -220, -360 },
 				},
 			},
-			{ id = "jam_pan", kind = "sumo", x = 60, z = -480, turn = 0.4 },
+			{ id = "candy_count", kind = "seek", x = 345, z = 235, turn = -2.3 },
+			{ id = "jam_pan", kind = "sumo", x = -220, z = 345, turn = 0.4 },
 			{
 				id = "sugar_sack",
 				kind = "dash",

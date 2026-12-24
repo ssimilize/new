@@ -2,7 +2,8 @@
 return function(t)
 	require("./Played")(t, {
 		{ "pillow_scale", 60, false },
-		{ "hem_race", 60, true },
-		{ "sugar_sack", 40, true },
+		{ "hem_race", 135, true },
+		{ "sugar_sack", 135, false },
+		{ "button_count", 200, true },
 	})
 end
