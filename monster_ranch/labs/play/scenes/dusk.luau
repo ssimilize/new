@@ -13,14 +13,11 @@ return {
 		)
 		task.wait(8)
 		local see = stage.call("system", { system = "Dusk", method = "Come", args = { "toon" } })[1]
-		stage.call(
-			"system",
-			{
-				system = "Mount",
-				method = "Put",
-				args = { player, see.x - see.fx * 170, 30, see.z - see.fz * 170, "lab" },
-			}
-		)
+		stage.call("system", {
+			system = "Mount",
+			method = "Put",
+			args = { player, see.x - see.fx * 170, 30, see.z - see.fz * 170, "lab" },
+		})
 		task.wait(20)
 		workspace:SetAttribute("PlayStep", "comes")
 		task.wait(32)
