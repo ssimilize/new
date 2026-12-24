@@ -16,8 +16,9 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 | `server` | who is there with what body, telling, thanks, the gong, the chord |
 | `client/Bed` | the sleeper: one skin without bones, breathing, with everything that grows on it |
 | `client/Actor` | the one that is awake, drawn from the state and the server's time: late comers see what all see |
-| `client/Ways` | what one Hill does on its way and no other: Posy hops, her flowers throw you, she sneezes in a tulip |
-| `client/Cave` | the Hollow: door, room, socks, picture, shy ones |
+| `client/Ways` | what one Hill does on its way and no other: hops, ink, rain, rolling, sliding, flying, drifting; what a kitten hides under |
+| `client/Cave` | the Hollow: door, room, picture, shy ones; what stands in which one is a row of `shared/Rooms` |
+| `client/Chord` | three stones before the nose of a friend: kitten, horse, house play them, and it wakes |
 | `client/Tufts` | the itch: fur that stands up as tall as the body that can scratch it |
 | `client/Ribbons`, `Birds`, `Pillar` | who pulls; who notices first; what one sees from far away |
 
@@ -46,11 +47,16 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 
 ## See it
 
-`python tools/shot.py hills/asleep --strip 2` · `hills/waking` the gong · `hills/posy` · `lune run scripts/kit -- --of Hills` triangles
+`python tools/shot.py hills/pairs --strip 6 --size 480x360` all nine: asleep, one eye, awake, up · `hills/waking` the gong · `hills/twenty` · `hills/hollow` ·
+`lune run scripts/kit -- --of Hills` triangles
 - **The Hill and the pet are one animal.** Asleep it is a model of its own, on its feet a real pet; so the sleeper has the pet's colours and marks,
   and the pet wears the meadow: `toon/sod_cap`, `sod_collar`, `sod_rug` (Forms.luau, `load`; every Hill of the land can use them). They change
   places inside a cloud as large as they are. While it is up, `toon/hill_hole` lies where it slept.
 - When it sleeps again the music of the land is still for `Clock.QUIET`.
 - **The feast makes giants.** From the feast on, for `PHOTO` = 90 s, everybody who helped has eight equal lights in his hand (`Big:Play`, no loan). Whoever is in a
   ring or holds something when the time is over gives them back afterwards. The door of the Hollow stays a mouse hole: first in is who makes himself small.
+- **It rains after every gong** (`design/wild/CLOUDS.md`): 90 s after a Hill got up its own weather (`coat` in its row) lies over the land for 240 s. Until there is a
+  system `clouds` that is `Land:SetWeather`; a Hill that was called rains as well.
+- **The chord is played with bodies, not with a button:** three stones, small, large, very large; each sounds under the body that fits it and shines for 40 s. Alone one changes twice.
+- **Nine Hills in the first release,** three a land; the plush ones shake themselves (`Event.shakes`): hold on, a neighbour holds you.
 - **How many hearts call it** is the story's word (`Story:Needed`); until that exists, `CHORD` = 10.
