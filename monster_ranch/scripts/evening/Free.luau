@@ -41,10 +41,25 @@ return function(bot, t, hands)
 		return false
 	end
 
+	-- Over the seam by a seesaw: her monster lands on the other end, a little early or late, and she flies.
+	local function leap(board: any)
+		bot:Be(if bot:Sys("Big"):Pool(bot.player) >= 3 then 2 else 1)
+		bot:Walk(board.x, board.z, 12)
+		local fine, got = bot:Try("Leap.Jump", { seam = board.seam, off = bot.rng:Int(-160, 160) })
+		bot:Need(fine, "leap", "Leap.Jump says: " .. tostring(got))
+		local flight = got.flight
+		bot:Wait(flight.seconds)
+		bot:Ask("Leap.Land", { flight = flight.id, stars = 24 })
+		local to = bot.Lands.at(bot:At().x, bot:At().z)
+		bot:Need(to == board.to, "leap", string.format("thrown to %s, landed in %s", board.to, to))
+		bot:Wait(4) -- she looks about: another world
+	end
+
 	local function wants(list: { any })
 		local at = bot:At()
+		local here = bot.Lands.at(at.x, at.z)
 		local function add(kind: string, id: string, x: number, z: number, run: () -> ())
-			if not tried[id] then
+			if not tried[id] and bot.Lands.at(x, z) == here then
 				table.insert(list, { kind = kind, id = id, x = x, z = z, run = run })
 			end
 		end
@@ -67,6 +82,15 @@ return function(bot, t, hands)
 			else
 				add("task " .. row.kind, row.id, row.x, row.z, function()
 					hands.solve(row, PATIENCE)
+				end)
+			end
+		end
+
+		-- The seesaws at the seams, and what is behind them.
+		for _, board in bot:Sys("Leap"):Boards(here) do
+			if bot.Lands.open(board.to) then
+				add("a leap", "leap " .. here .. " " .. board.to, board.x, board.z, function()
+					leap(board)
 				end)
 			end
 		end
@@ -239,6 +263,14 @@ return function(bot, t, hands)
 			hands.free()
 			bot:Doing("looks round")
 			bot:Wait(LOOKS)
+		end
+		-- Wherever she has got to: home is in Toon.
+		local at = bot:At()
+		for _, board in bot:Sys("Leap"):Boards(bot.Lands.at(at.x, at.z)) do
+			if board.to == "toon" and board.land ~= "toon" then
+				leap(board)
+				break
+			end
 		end
 		return notes
 	end

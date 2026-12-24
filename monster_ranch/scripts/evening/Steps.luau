@@ -73,8 +73,23 @@ return function(bot, t)
 		local how = {}
 		local heard = bot:Heard("Tasks.Done")
 		local before, till = #heard, bot:Now() + patience
+		-- A friend is at it, or she lies there herself, or it is bedtime: she waits a little, then it is something for another time.
 		if ASKED[best.kind] then
-			bot:Ask("Tasks.Begin", { task = best.id })
+			local fine, why, wait = false, nil, bot:Now() + 40
+			repeat
+				fine, why = bot:Try("Tasks.Begin", { task = best.id })
+				if not fine then
+					bot:Need(
+						bot:Now() < wait,
+						"tasks",
+						string.format("%s (%s) says for 40 s: %s", best.id, best.kind, tostring(why))
+					)
+					if string.find(tostring(why), "nearer", 1, true) then
+						bot:Walk(best.x, best.z, 10)
+					end
+					bot:Wait(2)
+				end
+			until fine
 		end
 		local asked = bot:Now()
 		local refused, wish = "nothing refused", "nothing"
@@ -160,6 +175,9 @@ return function(bot, t)
 				and type(bot:Client("session.Tasks.now")) ~= "table"
 			then
 				asked = bot:Now()
+				if bot:Far(best.x, best.z) > 24 then -- the race was lost somewhere on its way: back to where it starts
+					bot:Walk(best.x, best.z, 20)
+				end
 				try("Tasks.Begin", { task = best.id })
 			end
 		end
@@ -168,15 +186,32 @@ return function(bot, t)
 	end
 	-- One of the open tasks of Toon Meadows, of the first of these kinds that is there.
 	local function first(kinds: { string }): any
-		local open = bot:Sys("Tasks"):Open("toon")
-		for _, kind in kinds do
-			for _, row in open do
-				if row.kind == kind then
-					return solve(row, 240)
+		local tried, last = {}, nil
+		while true do
+			local row
+			for _, kind in kinds do
+				for _, one in bot:Sys("Tasks"):Open("toon") do
+					if one.kind == kind and not row and not tried[one.id] then
+						row = one
+					end
 				end
 			end
+			if not row then
+				return bot:Stuck(
+					"tasks",
+					last or "none of these is open in Toon: " .. table.concat(kinds, ", ")
+				)
+			end
+			tried[row.id] = true
+			local fine, did = pcall(solve, row, 240)
+			if fine then
+				return did
+			elseif type(did) ~= "table" then
+				error(did, 0)
+			end
+			last = did.why
+			table.insert(bot.shrugs, string.format("%s at %s: %s", row.id, did.system, did.why))
 		end
-		return bot:Stuck("tasks", "none of these is open in Toon: " .. table.concat(kinds, ", "))
 	end
 	-- Goes to this wild one, fights it, and strokes it when she has won.
 	local function meet(best: any): boolean
@@ -199,18 +234,26 @@ return function(bot, t)
 		local Friends, Wild = bot:Sys("Friends"), bot:Sys("Wild")
 		local Lines = t.Content("Lines")
 		local need = t.Shared("Friends", "Config").HEARTS
-		local before, met = #Friends:List(bot.player), {}
-		for _ = 1, 6 do
+		local before, met, not_ = #Friends:List(bot.player), {}, {}
+		for _ = 1, 8 do
 			local at, best, least = bot:At(), nil, math.huge
 			for _, row in Wild:Near(at.x, at.z, 900) do
 				local left = need[Lines.ById[row.line].rarity] - Friends:Trust(bot.player, row.line, 0)
 				local far = bot:Far(row.x, row.z) + left * 400
-				if far < least and not row.only and row.size <= 2 then
+				if far < least and not row.only and not not_[row.key] and row.size <= 2 then
 					best, least = row, far
 				end
 			end
 			bot:Need(best, "wild", "no wild one within 900 studs")
-			local won = meet(best)
+			local fine, won = pcall(meet, best)
+			if not fine then -- it plays with somebody else, or has gone: then another one
+				if type(won) ~= "table" then
+					error(won, 0)
+				end
+				not_[best.key] = true
+				table.insert(met, best.line .. ": " .. won.why)
+				continue
+			end
 			table.insert(
 				met,
 				string.format(
@@ -254,6 +297,11 @@ return function(bot, t)
 	bot.hands = { solve = solve, meet = meet, rope = rope, free = free }
 	local free_ = Free(bot, t, bot.hands)
 	bot.shrugs = {}
+	-- The Hill that is up and wants somebody: not one on its way back to bed.
+	local function up(): any
+		local see = bot:Sys("Hills"):Awake()
+		return if see and see.mood ~= "home" then see else nil
+	end
 	local function play(seconds: number, till: (() -> boolean)?)
 		for _, note in free_(seconds, till) do
 			if note.why then
@@ -500,11 +548,9 @@ return function(bot, t)
 			before = free,
 			run = function()
 				three()
-				local Hills, G = bot:Sys("Hills"), Config.GONG
-				play(60 * G.minutes + G.within + 60 - bot:Now(), function()
-					return Hills:Awake() ~= nil
-				end)
-				bot:Need(Hills:Awake(), "hills", "she has played long enough, and no hill gets up")
+				local G = Config.GONG
+				play(60 * G.minutes + G.within + 60 - bot:Now(), up)
+				bot:Need(up(), "hills", "she has played long enough, and no hill gets up")
 			end,
 		},
 		{
@@ -514,13 +560,10 @@ return function(bot, t)
 			text = "The gong: a hill stands up; everybody pulls; the cub",
 			before = free,
 			run = function()
-				local Hills = bot:Sys("Hills")
-				if not Hills:Awake() then -- everybody else has just put it back to bed: she plays on until the next one
-					play(1500, function()
-						return Hills:Awake() ~= nil
-					end)
+				if not up() then -- everybody else has just put it back to bed: she plays on until the next one
+					play(1500, up)
 				end
-				local row = bot:Need(Hills:Awake(), "hills", "no hill gets up for her")
+				local row = bot:Need(up(), "hills", "no hill gets up for her")
 				bot.hill = row.key
 				three()
 				local done = bot:Hill(t.Shared("Hills", "Config").ByKey[row.key], 480)

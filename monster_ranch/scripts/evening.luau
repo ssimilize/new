@@ -4,7 +4,7 @@
 		lune run scripts/evening                      one player, the whole table
 		lune run scripts/evening -- --brief           only the table
 		lune run scripts/evening -- --nonsense 60     before each step 60 seconds of a player who taps everything and walks off
-		lune run scripts/evening -- --players 3       as many play side by side; the first one is watched
+		lune run scripts/evening -- --players 3       so many newcomers on one server, each at her own pace: a table of who came when, and what stopped whom
 		lune run scripts/evening -- --from hill --to giant     only these steps; it goes on from what the step before left in
 		                                              build/evening/<step>.json (every run writes it after every step)
 		lune run scripts/evening -- --out previews/reports/evening.md     --seed 1
