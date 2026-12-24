@@ -79,6 +79,24 @@ return function(t)
 		local shrunk = 0
 		local last = 2
 		local seen = {}
+		-- The lights are Big's: every one it has lent comes back to it.
+		local lent, Big = 0, c.kernel:Get("Big")
+		local most = 0
+		local glow = Big.Glow
+		Big.Glow = function(self, size)
+			local light = glow(self, size)
+			if light then
+				lent += 1
+				most = math.max(most, lent)
+				local stop = light.Stop
+				light.Stop = function(one)
+					lent -= 1
+					one.Stop = nil
+					stop(one)
+				end
+			end
+			return light
+		end
 		expect(until_(c, 60, function()
 			local show = ring:Show()
 			if show then
@@ -97,6 +115,8 @@ return function(t)
 		c:Advance(1)
 		expect(c.world.workspace:FindFirstChild("Ring")).toBe(nil)
 		expect(ring:Fight()).toBe(nil)
+		expect(most > 0).toBe(true)
+		expect(lent).toBe(0)
 		expect(c:Problems()).toEqual({})
 	end)
 

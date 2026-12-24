@@ -27,7 +27,7 @@ local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local rad, sin, cos, pi = math.rad, math.sin, math.cos, math.pi
 local exp, min, max, clamp, abs = math.exp, math.min, math.max, math.clamp, math.abs
 local AWAY = CFrame.new(0, -9000, 0)
-local GOLD = Color3.fromRGB(255, 200, 60)
+local LIGHT = 0.2 -- studs
 
 local EYE, PITCH, FOV = 5, -7.5, 40 -- studs above the ground, degrees
 local DEEP, WEDGE = 16, 0.8 -- studs before her in which no leaf hangs in the picture; how wide, a stud away
@@ -106,16 +106,11 @@ function Lap.new(ctx, now, at)
 			bend = 0, -- how firmly its fingertips lie on it
 		}
 	end
+	local Big = ctx:Get("Big") -- THE LIGHT is drawn by it, everywhere the same
 	for n = 1, min(now.lights, 8) do
-		local light = Instance.new("Part")
-		light.Name = "Light" .. n
-		light.Shape = Enum.PartType.Ball
-		light.Size = V(0.2, 0.2, 0.2)
-		light.Material, light.Color = Enum.Material.Neon, GOLD
-		light.Anchored, light.CanCollide, light.CanQuery, light.CastShadow = true, false, false, false
-		light.Parent = Workspace
-		self.lights[n] = { part = light, gone = 0 }
+		self.lights[n] = { glow = Big and Big.Glow and Big:Glow(LIGHT), gone = 0 }
 	end
+
 	self.take = ctx.Stage.Camera:Take({
 		name = "Hold",
 		priority = 50,
@@ -405,6 +400,13 @@ function Lap:_hands(dt: number, seat: CFrame, spread: number)
 	end
 end
 
+local function out(light)
+	if light.glow then
+		light.glow:Stop()
+		light.glow = nil
+	end
+end
+
 -- Its lights circle over it until it is decided.
 function Lap:_circle(dt: number)
 	local n = #self.lights
@@ -418,7 +420,7 @@ function Lap:_circle(dt: number)
 			at = at:Lerp(into, light.gone * light.gone)
 			if light.gone >= 1 and not light.done then
 				light.done = true
-				light.part.CFrame = AWAY
+				out(light)
 				self.ctx.Stage.Sound:Play("light", { count = index })
 				self.body:Gulp(0.4)
 			end
@@ -431,15 +433,16 @@ function Lap:_circle(dt: number)
 			at = at:Lerp(to, light.gone * light.gone) + V(0, sin(light.gone * pi) * 0.5, 0)
 			if light.gone >= 1 and not light.done then
 				light.done = true
-				light.part.CFrame = AWAY
+				out(light)
 				self.ctx.Stage.Sound:Play("light", { count = index })
 				if not mine then
 					self.body:Gulp(0.4)
 				end
 			end
 		end
-		if not light.done then
-			light.part.CFrame = CFrame.new(at)
+		if light.glow and not light.done then
+			light.glow:Tail(light.gone > 0)
+			light.glow:Put(at)
 		end
 	end
 end
@@ -649,7 +652,7 @@ function Lap:Destroy(seconds: number?)
 		self.ctx.World.Kit:Drop(hand.stroke)
 	end
 	for _, light in self.lights do
-		light.part:Destroy()
+		out(light)
 	end
 end
 

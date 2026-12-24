@@ -95,7 +95,7 @@ function Show.new(ctx, uid: string, row)
 		stand,
 		{ line = row.foe.line, stuff = row.foe.stuff, coat = row.foe.coat, folder = folder }
 	)
-	self.ribbon = Ribbon.new(ctx, stand, folder)
+	self.ribbon = Ribbon.new(ctx, stand)
 	self.spot = Spot.new(stand, folder)
 	self.lens = Lens.new(ctx, stand)
 	self.magic = Magic.new(ctx, stand, folder)

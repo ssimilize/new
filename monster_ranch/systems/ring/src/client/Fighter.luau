@@ -308,19 +308,16 @@ end
 
 function Fighter:Lights(count: number)
 	self.lightCount = count
+	local Big = self.ctx:Get("Big") -- THE LIGHT is drawn by it, everywhere the same
 	while #self.lights < count do
-		local orb = Instance.new("Part")
-		orb.Name, orb.Shape, orb.Material = "Light", Enum.PartType.Ball, Enum.Material.Neon
-		orb.Color = GOLD
-		orb.Anchored, orb.CanCollide, orb.CanQuery, orb.CanTouch, orb.CastShadow =
-			true, false, false, false, false
-		orb.Parent = self.folder
-		table.insert(self.lights, orb)
-	end
-	for i, orb in self.lights do
-		if i > count then
-			orb.CFrame = AWAY
+		local light = Big and Big.Glow and Big:Glow(1)
+		if not light then
+			break -- too many are out in the land: these are only for the eye
 		end
+		table.insert(self.lights, light)
+	end
+	while #self.lights > count do
+		table.remove(self.lights):Stop()
 	end
 end
 
@@ -398,14 +395,14 @@ function Fighter:Step(dt: number, eye: Vector3)
 			end
 		end
 	end
-	for i = 1, self.lightCount do
+	for i, light in self.lights do
 		local a = -self.t * 1.3 + i / self.lightCount * 2 * pi
 		local r = tall * 0.62 + away * 0.02
-		local size = away * 0.02
-		local orb = self.lights[i]
-		orb.Size = V(size, size, size)
-		orb.CFrame = stand:Frame(
-			C(pose.at + V(cos(a) * r, tall * 0.42 + 0.06 * tall * sin(self.t * 2.6 + i * 2), sin(a) * r))
+		light:Put(
+			stand:World(
+				pose.at + V(cos(a) * r, tall * 0.42 + 0.06 * tall * sin(self.t * 2.6 + i * 2), sin(a) * r)
+			),
+			away * 0.02
 		)
 	end
 	for i = #self.skins, 1, -1 do
@@ -430,9 +427,10 @@ function Fighter:Destroy()
 	for _, one in self.stars do
 		self.ctx.World.Kit:Drop(one.thing)
 	end
-	for _, orb in self.lights do
-		orb:Destroy()
+	for _, light in self.lights do
+		light:Stop()
 	end
+
 	for _, skin in self.skins do
 		skin.model:Destroy()
 	end
