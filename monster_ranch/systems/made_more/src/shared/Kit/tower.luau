@@ -35,7 +35,8 @@ return {
 			local t = i / 16
 			local a = -math.pi / 2 - (1 - t) * 4 * math.pi
 			local r = 0.1 + 0.98 * t
-			points[i + 1] = { math.cos(a) * r - 0.1, 1.68 + math.sin(a) * r, 0 }
+			-- the small whorls stand out to the front, so that the spiral is seen
+			points[i + 1] = { math.cos(a) * r - 0.1, 1.68 + math.sin(a) * r, (1 - t) * 0.55 }
 		end
 		table.insert(points, { 0.62, 0.66, 0.05 })
 		local shell = Shape.tube(points, function(t)
@@ -56,26 +57,27 @@ return {
 			local x, y = at[1], at[2]
 			local dx, dy = x + 0.1, y - 1.68
 			local long = math.sqrt(dx * dx + dy * dy)
-			shell:Add(
-				Shape.tube(
-					{ { x + dx / long * 0.02, y + dy / long * 0.02, 0 }, { x + dx / long * 0.38, y + dy / long * 0.38, 0 } },
-					{ 0.17, 0.03 },
-					{ sides = 4, colour = CREAM }
-				)
-			)
+			shell:Add(Shape.tube({
+				{ x + dx / long * 0.02, y + dy / long * 0.02, 0 },
+				{ x + dx / long * 0.38, y + dy / long * 0.38, 0 },
+			}, { 0.17, 0.03 }, { sides = 4, colour = CREAM }))
 		end
 		-- the nightcap
 		shell:Add(
-			Shape.tube({ { -0.1, 2.88, 0 }, { -0.32, 3.34, 0 }, { -0.85, 3.42, 0 }, { -1.3, 2.98, 0.08 } }, function(t)
-				return 0.52 - 0.43 * t
-			end, { sides = 7, smooth = 1, colour = BLUE })
+			Shape.tube(
+				{ { -0.1, 2.88, 0 }, { -0.32, 3.34, 0 }, { -0.85, 3.42, 0 }, { -1.3, 2.98, 0.08 } },
+				function(t)
+					return 0.52 - 0.43 * t
+				end,
+				{ sides = 7, smooth = 1, colour = BLUE }
+			)
 		)
 		shell:Add(ball(Shape, 1.12, 0.3, 1.05, WHITE, 2):Turn(0, 0, 14), -0.12, 2.86, 0)
 		shell:Add(ball(Shape, 0.42, 0.42, 0.42, WHITE, 2), -1.34, 2.9, 0.08)
 		-- the rosy inside, seen as the mouth turns to whoever looks
 		local inside = Bits.disc(Shape, 1.08, 1.0, 0xD6336C, 14):Turn(0, 90, 0):Move(0.7, 0.68, 0.05)
-		shell:Move(0.25, 0, 0):Turn(0, -30, 0)
-		inside:Move(0.25, 0, 0):Turn(0, -30, 0)
+		shell:Move(0.25, 0.16, 0):Turn(0, -30, 0):Scale(0.85)
+		inside:Move(0.25, 0.16, 0):Turn(0, -30, 0):Scale(0.85)
 		return toon(make, shell, inside, 2, 0.065)
 	end,
 
@@ -97,22 +99,32 @@ return {
 			end, DEEP)
 			return horn
 		end
-		local fan = Shape.lathe({ { 0.85, 0 }, { 1.1, 0.24 }, { 0.9, 0.48 }, { 0, 0.56 } }, { sides = 14, colour = PURPLE })
+		local fan = Shape.lathe(
+			{ { 0.85, 0 }, { 1.1, 0.24 }, { 0.9, 0.48 }, { 0, 0.56 } },
+			{ sides = 14, colour = PURPLE }
+		)
 		fan:Add(trumpet(2.3):Turn(0, 0, 36), -0.22, 0.4, 0.14)
 		fan:Add(trumpet(2.3):Turn(0, 0, -36), 0.22, 0.4, 0.14)
 		fan:Add(trumpet(2.65), 0, 0.42, -0.16)
-		fan:Add(
-			Shape.tube({ { 0, 2.82, -0.16 }, { 0, 3.3, -0.16 } }, { 0.24, 0.32 }, {
-				sides = 9,
-				cap = "flat",
-				colour = 0xC98A4B,
-			})
-		)
+		fan:Add(Shape.tube({ { 0, 2.82, -0.16 }, { 0, 3.3, -0.16 } }, { 0.24, 0.32 }, {
+			sides = 9,
+			cap = "flat",
+			colour = 0xC98A4B,
+		}))
 		-- the ribbon that holds them
-		fan:Add(Shape.lathe({ { 0.4, 0 }, { 0.5, 0.16 }, { 0.38, 0.34 } }, { sides = 10, colour = RED }), 0, 0.66, -0.02)
+		fan:Add(
+			Shape.lathe({ { 0.4, 0 }, { 0.5, 0.16 }, { 0.38, 0.34 } }, { sides = 10, colour = RED }),
+			0,
+			0.66,
+			-0.02
+		)
 		for _, side in { -1, 1 } do
 			fan:Add(
-				Shape.slab({ { 0, -0.07 }, { 0.5, -0.26 }, { 0.56, 0.2 }, { 0, 0.08 } }, 0.2, { colour = RED })
+				Shape.slab(
+					{ { 0, -0.07 }, { 0.5, -0.26 }, { 0.56, 0.2 }, { 0, 0.08 } },
+					0.2,
+					{ colour = RED }
+				)
 					:Scale(side, 1, 1),
 				side * 0.08,
 				0.92,
@@ -151,7 +163,7 @@ return {
 				0.49
 			)
 		end
-		return toon(make, fan, badges, 2, 0.065)
+		return toon(make, fan:Scale(0.9), badges:Scale(0.9), 2, 0.065)
 	end,
 
 	-- A bell as big as a house between a giant fork and a giant spoon. Its clapper is made_dinnerbell_top.
@@ -186,7 +198,11 @@ return {
 		end
 		stand:Add(Shape.tube(loop, 0.17, { sides = 6, smooth = 1, closed = true, colour = DEEP }))
 		stand:Add(
-			Shape.tube({ { -3.9, 6.2, 0 }, { 3.9, 6.2, 0 } }, 0.34, { sides = 8, cap = "round", colour = BARK })
+			Shape.tube(
+				{ { -3.9, 6.2, 0 }, { 3.9, 6.2, 0 } },
+				0.34,
+				{ sides = 8, cap = "round", colour = BARK }
+			)
 		)
 		-- the fork
 		for _, side in { -1, 1 } do
@@ -194,7 +210,7 @@ return {
 				Shape.tube(
 					{ { side * 3.9, 0, 0 }, { side * 3.9, 2.8, 0 }, { side * 3.9, 6.3, 0 } },
 					{ 0.5, 0.3, 0.38 },
-					{ sides = 8, smooth = 1, colour = SILVER }
+					{ sides = 8, smooth = 1, cap = "flat", colour = SILVER }
 				)
 			)
 			stand:Add(
@@ -239,26 +255,22 @@ return {
 	["toon/made_dinnerbell_top"] = great(function(make)
 		local Shape = make.Shape
 		local clapper = Shape.tube(
-			{ { 0, 0.55, 0 }, { 0, -2.2, 0 } },
+			{ { 0, 0.55, 0 }, { 0, -1.9, 0 } },
 			0.16,
 			{ sides = 6, cap = "round", colour = BARK }
 		)
 		-- the meat: fat below the rope, narrow towards the bone
-		clapper:Add(
-			Shape.lathe({
-				{ 0, -3.85 },
-				{ 0.42, -3.68 },
-				{ 0.95, -3.05 },
-				{ 0.98, -2.5 },
-				{ 0.62, -2 },
-				{ 0, -1.85 },
-			}, { sides = 12, colour = 0xD9771C })
-		)
-		clapper:Add(
-			Shape.tube({ { 0, -3.7, 0 }, { 0, -4.2, 0 } }, 0.22, { sides = 7, colour = CREAM })
-		)
+		clapper:Add(Shape.lathe({
+			{ 0, -3.55 },
+			{ 0.42, -3.38 },
+			{ 0.95, -2.75 },
+			{ 0.98, -2.2 },
+			{ 0.62, -1.7 },
+			{ 0, -1.55 },
+		}, { sides = 12, colour = 0xD9771C }))
+		clapper:Add(Shape.tube({ { 0, -3.4, 0 }, { 0, -3.9, 0 } }, 0.22, { sides = 7, colour = CREAM }))
 		for _, side in { -1, 1 } do
-			clapper:Add(ball(Shape, 0.44, 0.44, 0.44, CREAM, 2), side * 0.2, -4.24, 0)
+			clapper:Add(ball(Shape, 0.44, 0.44, 0.44, CREAM, 2), side * 0.2, -3.94, 0)
 		end
 		return toon(make, clapper, nil, 3, 0.11)
 	end),
@@ -266,23 +278,19 @@ return {
 	-- One long note over nine lands: a horn so long that two snails carry it, one straining, one asleep on the job.
 	["toon/made_horn"] = great(function(make)
 		local Shape = make.Shape
-		local horn = Shape.tube(
-			{
-				{ -6.6, 4.1, 0 },
-				{ -5.9, 2.9, 0 },
-				{ -5.1, 2.35, 0 },
-				{ -4.2, 2.2, 0 },
-				{ -1.6, 2.15, 0 },
-				{ 1, 2.15, 0 },
-				{ 2.9, 2.5, 0 },
-				{ 4, 3.4, 0 },
-				{ 4.6, 4.6, 0 },
-			},
-			function(t)
-				return 0.24 + 0.82 * t ^ 1.6
-			end,
-			{ sides = 8, smooth = 1, cap = "flat", colour = BRASS }
-		)
+		local horn = Shape.tube({
+			{ -6.6, 4.1, 0 },
+			{ -5.9, 2.9, 0 },
+			{ -5.1, 2.35, 0 },
+			{ -4.2, 2.2, 0 },
+			{ -1.6, 2.15, 0 },
+			{ 1, 2.15, 0 },
+			{ 2.9, 2.5, 0 },
+			{ 4, 3.4, 0 },
+			{ 4.6, 4.6, 0 },
+		}, function(t)
+			return 0.24 + 0.82 * t ^ 1.6
+		end, { sides = 8, smooth = 1, cap = "flat", colour = BRASS })
 		horn:Split(function(x)
 			return math.sin(x * 1.5 + 0.6) - 0.7
 		end, RED)
@@ -319,14 +327,17 @@ return {
 			horn:Add(ball(Shape, 1.15, 1.1, 0.95, skin, 2), hx, hy, hz)
 			for _, side in { -1, 1 } do
 				local ex, ey = hx + side * 0.34, hy + 1.02
-				horn:Add(
-					Shape.tube({ { hx + side * 0.25, hy + 0.3, hz }, { ex, ey, hz + 0.05 } }, 0.1, {
-						sides = 5,
-						colour = skin,
-					})
-				)
+				horn:Add(Shape.tube({ { hx + side * 0.25, hy + 0.3, hz }, { ex, ey, hz + 0.05 } }, 0.1, {
+					sides = 5,
+					colour = skin,
+				}))
 				local asleep = i == 2
-				small:Add(ball(Shape, 0.56, 0.56, 0.5, if asleep then skin else WHITE, 2), ex, ey + 0.12, hz + 0.05)
+				small:Add(
+					ball(Shape, 0.56, 0.56, 0.5, if asleep then skin else WHITE, 2),
+					ex,
+					ey + 0.12,
+					hz + 0.05
+				)
 				if asleep then
 					small:Add(Bits.arc(Shape, 0.36, -0.13, 0.07, INK), ex, ey + 0.14, hz + 0.32)
 				else
@@ -335,8 +346,8 @@ return {
 					small:Add(
 						Bits.line(Shape, { { side * -0.2, -0.07 }, { side * 0.2, 0.07 } }, 0.08, INK),
 						ex,
-						ey + 0.46,
-						hz + 0.3
+						ey + 0.34,
+						hz + 0.31
 					)
 				end
 			end

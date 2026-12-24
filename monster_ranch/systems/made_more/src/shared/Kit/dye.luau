@@ -39,7 +39,7 @@ local function great(make)
 	return { landmark = true, make = make }
 end
 
--- A mound of paint with drops of different length running down over an edge at height y.
+-- A mound of paint with drops of different length running down over an edge at height y, lying outside what it covers.
 local function spill(Shape, into, radius: number, y: number, colour: number, drops: number, long: number)
 	local hem = Shape.lathe({
 		{ 0, 0.34 },
@@ -47,12 +47,15 @@ local function spill(Shape, into, radius: number, y: number, colour: number, dro
 		{ radius * 1.04, 0.08 },
 		{ radius * 1.06, -0.12 },
 		{ radius * 0.96, -0.2 },
-	}, { sides = drops * 3, colour = colour })
+	}, { sides = drops * 4, colour = colour })
 	hem:Warp(function(x, h, z)
 		if h < -0.05 then
 			local a = math.atan2(z, x)
-			local wave = math.max(0, math.cos((a - 1.4) * drops))
-			h -= wave * wave * long * (0.7 + 0.3 * math.sin(math.floor((a + 3) * drops / 6.283) * 2.6))
+			local wave = 0.5 + 0.5 * math.cos((a - 1.2566) * drops)
+			local r = math.max(math.sqrt(x * x + z * z), 1e-6)
+			local out = radius * (if r < radius then 1.08 else 1.14)
+			h -= wave * wave * long * (0.75 + 0.25 * math.sin(math.floor((a + 3) * drops / 6.283) * 2.6))
+			x, z = x / r * out, z / r * out
 		end
 		return x, h, z
 	end)
@@ -88,17 +91,15 @@ return {
 				{ sides = 7, cap = "flat", colour = 0xAEB9D6 }
 			)
 		)
-		pot:Add(
-			Shape.tube({ { 1.26, 1.9, 0.31 }, { 1.13, 2.28, 0.3 }, { 1.12, 2.62, 0.3 } }, function(t)
-				return 0.21 + 0.13 * math.sin(t * math.pi) - 0.17 * t
-			end, { sides = 7, smooth = 2, colour = MAGENTA })
-		)
+		pot:Add(Shape.tube({ { 1.26, 1.9, 0.31 }, { 1.13, 2.28, 0.3 }, { 1.12, 2.62, 0.3 } }, function(t)
+			return 0.21 + 0.13 * math.sin(t * math.pi) - 0.17 * t
+		end, { sides = 7, smooth = 2, colour = MAGENTA }))
 		local print = Shape.new()
 		print:Add(Bits.disc(Shape, 0.56, 0.44, WHITE, 12), 0, 0, 0)
 		for i, at in { { -0.36, 0.22 }, { -0.14, 0.4 }, { 0.14, 0.4 }, { 0.36, 0.22 } } do
 			print:Add(Bits.disc(Shape, 0.19, 0.23, WHITE, 8):Turn(0, 0, (2.5 - i) * 16), at[1], at[2], 0)
 		end
-		local small = Bits.on(pot, print:Turn(0, 0, 14), -0.12, 0.56, Shape.new(), 0.05)
+		local small = Bits.on(pot, print:Turn(0, 0, 14), -0.2, 0.48, Shape.new(), 0.05)
 		return toon(make, pot, small, 2, 0.07)
 	end,
 
@@ -146,7 +147,12 @@ return {
 				local tilt = if mood == "grump" then side * 26 else side * -16
 				drawn:Add(bar(Shape, 0.27, 0.075, INK):Turn(0, 0, tilt), side * 0.2, 0.3, 0.02)
 				for i = 0, 1 do
-					drawn:Add(bar(Shape, 0.24, 0.07, stripe):Turn(0, 0, side * 24), side * 0.37, -0.15 - i * 0.12, 0)
+					drawn:Add(
+						bar(Shape, 0.24, 0.07, stripe):Turn(0, 0, side * 24),
+						side * 0.37,
+						-0.15 - i * 0.12,
+						0
+					)
 				end
 			end
 			if mood == "laugh" then
@@ -196,7 +202,9 @@ return {
 			local a = math.pi / 4 + (i - 1) * math.pi / 2
 			local c, d = math.cos(a), math.sin(a)
 			local points = {}
-			for j, at in { { 0.9, 5.15 }, { 2.1, 6.2 }, { 3.35, 5.55 }, { 4.1, 3.7 }, { 4.35, 1.7 }, { 4.4, 0.25 } } do
+			for j, at in
+				{ { 0.9, 5.15 }, { 2.1, 6.2 }, { 3.35, 5.55 }, { 4.1, 3.7 }, { 4.35, 1.7 }, { 4.4, 0.25 } }
+			do
 				points[j] = { c * at[1], at[2], d * at[1] }
 			end
 			fountain:Add(Shape.tube(points, function(t)
@@ -209,11 +217,9 @@ return {
 				d * 4.35
 			)
 		end
-		fountain:Add(
-			Shape.tube({ { 0, 5.1, 0 }, { 0, 6.6, 0 } }, function(t)
-				return 0.62 - 0.36 * t
-			end, { sides = 8, colour = MAGENTA })
-		)
+		fountain:Add(Shape.tube({ { 0, 5.1, 0 }, { 0, 6.6, 0 } }, function(t)
+			return 0.62 - 0.36 * t
+		end, { sides = 8, colour = MAGENTA }))
 		local beach = ball(Shape, 1.85, 1.85, 1.85, WHITE, 3)
 		beach:Split(function(x, _, z)
 			return math.sin(math.atan2(z, x) * 3)
@@ -228,7 +234,7 @@ return {
 			for j = -1, 1 do
 				print:Add(Bits.disc(Shape, 0.2, 0.2, colour, 7), -0.35, -j * 0.24, 0)
 			end
-			small:Add(print:Turn(-90, 0, 0), at[1], 0.05, at[2])
+			small:Add(print:Turn(-90, 0, 0), at[1], 0.03, at[2])
 		end
 		return toon(make, fountain, small, 6, 0.14)
 	end),
@@ -256,7 +262,7 @@ return {
 		cap:Warp(function(x, h, z)
 			if h < 2.6 then
 				local a = math.atan2(z, x)
-				local wave = math.max(0, math.cos((a - 1.1) * 6))
+				local wave = 0.5 + 0.5 * math.cos((a - 1.309) * 6)
 				h -= wave * wave * (1 + 0.45 * math.sin(math.floor((a + 3) * 6 / 6.283) * 2.3))
 				local r = wide(h) + 0.14
 				local now = math.max(math.sqrt(x * x + z * z), 1e-6)
@@ -272,19 +278,21 @@ return {
 		)
 		bucket:Add(ball(Shape, 2.3, 0.7, 2.3, PINK, 2), 0, 1.86, 0)
 		bucket:Add(
-			Shape.tube({ { -1.15, 1.6, 0.05 }, { -0.9, 2.75, 0.3 }, { 0.3, 2.9, 0.4 }, { 1.15, 1.6, 0.05 } }, 0.11, {
-				sides = 5,
-				smooth = 2,
-				colour = 0x8D99BD,
-			})
+			Shape.tube(
+				{ { -1.15, 1.6, 0.05 }, { -0.9, 2.75, 0.3 }, { 0.3, 2.9, 0.4 }, { 1.15, 1.6, 0.05 } },
+				0.11,
+				{
+					sides = 5,
+					smooth = 2,
+					colour = 0x8D99BD,
+				}
+			)
 		)
 		bucket:Add(ball(Shape, 1.05, 0.85, 0.3, WHITE, 2), 0, 0.85, 1.06)
 		hill:Add(bucket:Turn(0, 0, 118), 2.35, 6.75, 0)
-		hill:Add(
-			Shape.tube({ { 0.85, 5.95, 0 }, { 0.1, 5.5, 0 }, { -0.2, 4.2, 0 } }, function(t)
-				return 0.72 + 0.28 * t
-			end, { sides = 9, smooth = 2, colour = PINK })
-		)
+		hill:Add(Shape.tube({ { 0.85, 5.95, 0 }, { 0.1, 5.5, 0 }, { -0.2, 4.2, 0 } }, function(t)
+			return 0.72 + 0.28 * t
+		end, { sides = 9, smooth = 2, colour = PINK }))
 		-- the two trees
 		for _, tree in { { 3.25, 2.4, 1.35, TURQUOISE, 1.15 }, { -3.55, 2, 1.3, 0x3FBF3A, 1 } } do
 			local x, from, z, colour, size = tree[1], tree[2], tree[3], tree[4], tree[5]
@@ -295,7 +303,12 @@ return {
 					{ sides = 6, colour = BARK }
 				)
 			)
-			hill:Add(ball(Shape, 1.8 * size, 1.95 * size, 1.8 * size, colour, 2), x * 1.02, from + 2.05 * size, z)
+			hill:Add(
+				ball(Shape, 1.8 * size, 1.95 * size, 1.8 * size, colour, 2),
+				x * 1.02,
+				from + 2.05 * size,
+				z
+			)
 		end
 		-- the sheep at the paint line
 		local wool = Shape.new()
@@ -311,13 +324,23 @@ return {
 		end
 		local head = ball(Shape, 0.9, 0.95, 0.75, 0x5A4A78, 2)
 		for _, side in { -1, 1 } do
-			head:Add(ball(Shape, 0.55, 0.24, 0.24, 0x5A4A78, 1):Turn(0, 0, side * -22), side * 0.54, 0.16, -0.05)
+			head:Add(
+				ball(Shape, 0.55, 0.24, 0.24, 0x5A4A78, 1):Turn(0, 0, side * -22),
+				side * 0.54,
+				0.16,
+				-0.05
+			)
 		end
 		head:Add(ball(Shape, 0.6, 0.4, 0.45, PINK, 1), 0.06, 0.5, 0)
 		hill:Add(head, -1.3, 1.62, 4.95)
 		local small = Shape.new()
 		for _, side in { -1, 1 } do
-			small:Add(Bits.eye(Shape, 0.3, { look = { 0.6, 1 }, lid = false }), -1.3 + side * 0.18, 1.72, 5.37)
+			small:Add(
+				Bits.eye(Shape, 0.3, { look = { 0.6, 1 }, lid = false }),
+				-1.3 + side * 0.18,
+				1.72,
+				5.37
+			)
 		end
 		small:Add(Bits.arc(Shape, 0.26, -0.08, 0.05, WHITE), -1.3, 1.34, 5.34)
 		for i, at in { { 3.7, 3.1 }, { -3.6, 3.2 }, { 1.3, 4.5 }, { -4.55, -0.6 }, { 4.6, -0.3 } } do
