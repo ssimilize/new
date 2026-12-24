@@ -5,7 +5,7 @@
 	"lane": "hills",
 	"milestone": "M2",
 	"moscow": "should",
-	"depends_on": ["big", "bag", "land", "mount", "hills", "world_sugar"],
+	"depends_on": ["big", "bag", "land", "mount", "hills"],
 	"api": ["Server Dusk:Now()", "Server Dusk:Come(land?, at?)", "Client Dusk:Now()"],
 	"events": ["Topics Came, Gone"],
 	"extension_points": ["a giant is a row in shared/Config and a figure in client/Figures", "a wish is a row in shared/Wishes"],

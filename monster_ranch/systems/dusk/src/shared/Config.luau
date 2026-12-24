@@ -1,7 +1,7 @@
 --[[
 	Dusk: numbers and rows. Seconds and studs.
 
-	Giants   id, figure (client/Figures), foot = radius he stands on, high, gifts = pieces for the home, one for each time he was helped
+	Giants   id, figure (client/Figures), foot = radius he stands on, high, gifts = pieces for the home (content/Decor), one for each time he was helped
 	Stands   where he stands in a land, from its middle: the field of blossoms is flat and open. He comes from outside, straight in
 ]]
 
@@ -41,12 +41,12 @@ local Config = {
 			foot = 63,
 			high = 87,
 			gifts = {
-				"sugar/cupcake",
-				"sugar/doughnut",
-				"sugar/cherry",
-				"sugar/dollop",
-				"sugar/pops",
-				"sugar/cookie",
+				"jelly_pudding",
+				"clay_kiln",
+				"jelly_soda",
+				"foil_popcorn",
+				"jelly_xylo",
+				"fluff_cocoa",
 			},
 		},
 	},

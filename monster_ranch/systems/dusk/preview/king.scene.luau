@@ -1,6 +1,6 @@
 -- King Pudding comes to Toon Meadows at dusk. python tools/shot.py dusk/king --strip 4 --size 960x540
 return function(s)
-	s:Play({ systems = {}, clients = { "world_toon", "world_sugar", "dusk" } })
+	s:Play({ systems = {}, clients = { "world_toon", "dusk" } })
 	local Config = require(game:GetService("ReplicatedStorage").Systems.Dusk.Config)
 	local Client = game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Dusk
 	local King, Table = require(Client.Figures.King), require(Client.Table)

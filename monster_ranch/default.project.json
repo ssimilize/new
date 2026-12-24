@@ -512,9 +512,6 @@
 					"WorldPlush": {
 						"$path": "systems/world_plush/src/client"
 					},
-					"WorldSugar": {
-						"$path": "systems/world_sugar/src/client"
-					},
 					"Worlds": {
 						"$path": "systems/worlds/src/client"
 					}

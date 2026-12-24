@@ -17,7 +17,7 @@ Table.__index = Table
 local V = Vector3.new
 
 function Table.Names(): { string }
-	return { "sugar/doughnut", "sugar/star", "sugar/cookie", "sugar/cupcake", "sugar/cherry" }
+	return { "dusk/doughnut", "dusk/star", "dusk/cookie", "dusk/cupcake", "dusk/cherry" }
 end
 
 function Table.new(ctx: any, ground: (number, number) -> number): any
@@ -41,14 +41,14 @@ function Table:_put(see: any)
 	end
 	self.key, self.up = see.wish .. see.step, 0
 	if see.wish == "wobble" then
-		put("sugar/doughnut", Wishes.SEATS, 0.85)
+		put("dusk/doughnut", Wishes.SEATS, 0.85)
 	elseif see.wish == "race" then
-		put("sugar/star", 3, 1)
+		put("dusk/star", 3, 4)
 	elseif see.wish == "hug" then
-		put("sugar/cookie", 1, 1.7)
+		put("dusk/cookie", 1, 1.7)
 	else
-		put("sugar/cupcake", Wishes.CAKES, 1.15)
-		put("sugar/cherry", 1, 0.55)
+		put("dusk/cupcake", Wishes.CAKES, 1.15)
+		put("dusk/cherry", 1, 0.55)
 	end
 end
 

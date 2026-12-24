@@ -92,5 +92,17 @@ return function(t)
 			expect(landed).toBe(Config.HOPS)
 			expect(math.abs(x - see.x) < 2 and math.abs(z - see.z) < 2).toBe(true)
 		end)
+
+		it("gives only what there is", function()
+			local known = {}
+			for _, row in t.Content("Decor").List do
+				known[row.id] = true
+			end
+			for _, giant in Config.Giants do
+				for _, id in giant.gifts do
+					expect(known[id] and id).toBe(id)
+				end
+			end
+		end)
 	end)
 end

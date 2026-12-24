@@ -11,7 +11,7 @@ At every third sunset (72 minutes) a giant out of a dream comes hopping over the
 
 Then he is happy: for a minute he jumps every three seconds, and everybody near flies with him. He goes back over the horizon. Whoever has helped gets 150 to 500 stars and a piece of his world for the home.
 
-- Rules `shared/Visit`, wishes `shared/Wishes`, numbers `shared/Config`. Server: who is there, thanks. Client: `Figures/King` (his body is that of `world_sugar`), `Table` (what stands round him).
+- Rules `shared/Visit`, wishes `shared/Wishes`, numbers `shared/Config`. Server: who is there, thanks. Client: `Figures/King` (his body and his sweets are copies from `world_sugar`, which the open world does not have: `shared/Kit`, `shared/Sweet`), `Table` (what stands round him).
 - `Hills:Claim` keeps gongs and wonders out of his time; if he would come ten minutes late he stays away.
 - If nobody can fulfil a wish he helps himself after 72 seconds and goes on.
 - Decided here: one giant first (the page has fifteen); the visit lasts five to seven minutes, not fifteen, so that it fits between two gongs. "Ten minutes on his back" is his jumping. The next giants are a row in Config and a figure.
