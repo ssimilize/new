@@ -50,7 +50,7 @@ function Bowl:Put(player: any, lights: number): string?
 	elseif lights > 0 and not env.Wild:Ready(player, WAY) then
 		return "The bowl is still warm. Come back later."
 	elseif lights > env.Big:Pool(player) then
-		return "You do not have so many lights."
+		return "Not enough lights yet."
 	end
 	local was = save.bowl
 	save.bowl = if lights == 0
@@ -74,10 +74,12 @@ function Bowl:Left(player: any)
 	end
 end
 
-function Bowl:Came(player: any)
+-- seen = when the server last saved her: after a crash nobody has written down that she left.
+function Bowl:Came(player: any, seen: number?)
 	local bowl = self.env.ctx:Section(player).bowl
-	if bowl and bowl.left then
-		bowl.away += math.max(0, self.env.ctx:Exact() - bowl.left)
+	local left = bowl and (bowl.left or seen)
+	if left then
+		bowl.away += math.max(0, self.env.ctx:Exact() - left)
 		bowl.left = false
 		self.env.ctx:Dirty(player, "bowl")
 	end

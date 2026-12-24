@@ -18,6 +18,7 @@ return {
 	TRIP = { 150, 320 },
 	GROW = 75, -- seconds until a herd that lost one has a new one, when nobody looks
 	GUESTS = { n = { 2, 2, 1, 0 }, r = 34, places = 8 }, -- a family from another land, here for seven days: how many, how wide, in how many places in turn
+	BLANKET = { off = 9, near = 34, sees = 280 }, -- so far beside the road lies who is not due yet; so near it comes out; so far it is drawn
 	MARKS = 3,
 	BODIES = { 18, 30, 38 }, -- critters at once by Prefs.Quality, those of others included (Critters/Limits); the rest are shapes
 	TINY = 9, -- pixels: a critter is not worth it below

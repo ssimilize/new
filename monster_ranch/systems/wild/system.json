@@ -12,6 +12,8 @@
 		"friends"
 	],
 	"api": [
+		"Wild:Waits(player, key) -> boolean",
+		"Wild:Give(player, way, who, size) -> ()",
 		"Wild:Get(key) -> any",
 		"Wild:Near(x, z, reach) -> { any }",
 		"Wild:Spawn(row) -> string?",

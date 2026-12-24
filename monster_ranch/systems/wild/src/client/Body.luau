@@ -5,6 +5,7 @@
 		body:Step(now, x, y, z, r, act, speed, turn, slope)
 		body:Size(size)                      it is another size now: it swells or shrinks, and gets the body of that size as soon as there is one
 		body:Coat(id | nil)                  the look of a weather, or its own again
+		body:Hide(on)                        out of the world, but kept ready
 		body:Take() / body:Back()            another system moves the critter now (a fight, somebody's hands), or not any more
 		body:Destroy()
 ]]
@@ -175,6 +176,20 @@ function Body:_begin(code: number)
 	end
 	if not def.moves then
 		self:_do(def)
+	end
+end
+
+function Body:Hide(on: boolean)
+	if on ~= (self.hidden or false) then
+		self.hidden = on
+		local one = self.critter
+		if on and not one.wildWaits then
+			one.home = LIMBO
+			one.model.Parent = LIMBO
+		elseif not one.wildWaits then
+			one.home = nil
+			one.model.Parent = one.wildHome
+		end
 	end
 end
 

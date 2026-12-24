@@ -8,8 +8,12 @@
 	                                     Eighteen at a time, none in two places; two or three new ones every morning, each stays seven
 	                                     days (NUMBERS.md 14 and 16). With all nine lands open: two in each, and after sixteen weeks each
 	                                     has been in every land. As long as some are folded (Lands.open) all eighteen are in the open
-	                                     ones and come from under the cloud: three families of each folded land, never its
-	                                     legend; every week they move on to another land (17)
+	                                     ones: the nine of CREEP (three of each of these lands, never a legend) that creep out early,
+	                                     and families of the open lands that visit each other. What lives in the other folded lands
+	                                     stays a secret. Every week they move on to another land (17, 21.4)
+	  Calendar.due(line, own) -> days | nil              one of the nine, and its land is still folded: so many of her own days (own: 0 on
+	                                     her first) until it comes out from under its blanket; nil = it is not (or no longer) under one
+	  Calendar.creeps(line) -> 1..9 | nil                one of the nine: the how manieth
 	  Calendar.came(day) -> { { line, land } }           who is new this morning
 	  Calendar.visits(day, line) -> land id | nil, first day       where this family is a guest today, and since when
 	  Calendar.champions(week) -> { { land, n } }        three of the 27 walk the roads: a first, a second and a third one; all in nine weeks
@@ -65,6 +69,32 @@ local function visitor(families: { string }, line: string)
 	end
 end
 
+-- Which folded lands somebody creeps out of, and in which order she meets them: one every second day of her own.
+local CREEP = { "foil", "film", "moon" }
+local turn: { [string]: number } = {}
+local creeping: { string } = {}
+for floor = 1, 4 do
+	for _, id in CREEP do
+		visitor(creeping, Lands.List[index[id] + 1].homes[floor])
+	end
+end
+for k, line in creeping do
+	turn[line] = k
+end
+
+function Calendar.creeps(line: string): number?
+	return turn[line]
+end
+
+function Calendar.due(line: string, own: number): number?
+	local k = turn[line]
+	if not k or Lands.open(Lines.ById[line].world) then
+		return nil
+	end
+	local days = 2 * (k - 1) - own
+	return if days > 0 then days else nil
+end
+
 -- { line, land, first }
 local function hidden(day: number): { any }
 	local open, folded = {}, {}
@@ -72,14 +102,19 @@ local function hidden(day: number): { any }
 		table.insert(if Lands.open(row.id) then open else folded, row)
 	end
 	local families = {}
-	for j = 0, 3 do
-		for i, row in folded do
-			visitor(families, row.homes[(i + j) % 4 + 1])
+	for _, line in creeping do
+		if not Lands.open(Lines.ById[line].world) then
+			table.insert(families, line)
 		end
 	end
-	for i = #open, 1, -1 do -- few are folded: those of the open lands visit each other as well
-		if #families < WEEK then
-			for _, line in open[i].homes do
+	for floor = 1, 4 do -- those of the open lands visit each other
+		for _, row in open do
+			visitor(families, row.homes[floor])
+		end
+	end
+	for _, row in folded do -- never in our order of opening: too few are left, so the others come as well
+		for _, line in if #families < WEEK then row.homes else {} do
+			if not turn[line] then
 				visitor(families, line)
 			end
 		end

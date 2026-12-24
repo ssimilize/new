@@ -58,6 +58,59 @@ return function(t)
 	end
 
 	describe("Wild on the screen", function()
+		it("shows a lump under a blanket and nobody of that family, until they tumble out", function()
+			local h, p, Wild, c, stand = world()
+			go(c, 2)
+			local due, waits
+			for line, one in h:Client(p).session.Wild.blankets do
+				one.line = line
+				if one.knots == 0 then
+					due = one
+				elseif one.knots == 2 then
+					waits = one
+				end
+			end
+			local mine = c.kernel:Get("Wild")
+			local function shown(one)
+				local seen, there = 0, 0
+				for _, row in Wild:Near(one.x, one.z, 90) do
+					if row.guest and row.line == one.line then
+						there += 1
+						for _, near in mine:Near(t.Roblox.Vector3.new(row.x, 0, row.z), 12) do
+							seen += if near.key == row.key then 1 else 0
+						end
+					end
+				end
+				return there, seen
+			end
+			stand(waits.x, waits.z + 12)
+			go(c, 3)
+			local there, seen = shown(waits)
+			expect({ there > 0, seen }).toEqual({ true, 0 })
+			stand(due.x, due.z + 12)
+			go(c, 7)
+			expect(h:LastEvent(p, "Wild.Woke").payload.line).toBe(due.line)
+			there, seen = shown(due)
+			expect({ there > 0, seen > 0 }).toEqual({ true, true })
+			expect(problems(c)).toEqual({})
+		end)
+
+		it("hides who is veiled, and shows it again", function()
+			local _, _, _, c = world()
+			go(c, 3)
+			local mine = c.kernel:Get("Wild")
+			expect(mine:Stats().bodies > 0).toBe(true)
+			mine:Veil("test", function(row)
+				return row.x ~= nil
+			end)
+			go(c, 1)
+			expect({ mine:Stats().bodies, mine:Stats().shapes }).toEqual({ 0, 0 })
+			mine:Veil("test", nil)
+			go(c, 1)
+			expect(mine:Stats().bodies > 0).toBe(true)
+			expect(problems(c)).toEqual({})
+		end)
+
 		it("shows everybody who is near, where they are", function()
 			local _, _, Wild, c, stand = world()
 			go(c, 3)

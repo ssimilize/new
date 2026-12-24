@@ -12,12 +12,13 @@ return function(T, _Content)
 		Events = {
 			"Herd", -- buffer, 8 bytes a monster: shared/Herd.luau
 			"Gone", -- { ids = { id } }: never to come back
+			"Woke", -- { line, x, z }: this family comes out from under its blanket, for you
 		},
 		Topics = {
 			"Came", -- nil, { key, line, way }
 			"Left", -- nil, { key, why }
 		},
-		State = { profile = true }, -- marks
+		State = { profile = true, session = true }, -- marks; blankets = { [line] = { x, z, r, knots } }
 		Cues = {
 			"Bowed", -- { key, id, line, stuff, size }: this one asks YOU to play; that is how a fight begins
 			"Rested", -- { key }: it has given up asking

@@ -2,7 +2,7 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Herd, Config = t.Shared("Wild", "Herd"), t.Shared("Wild", "Config")
-	local Lands = t.Content("Lands")
+	local Lands, Calendar = t.Content("Lands"), t.Content("Calendar")
 	local CODE = Herd.CODE
 
 	-- With all nine lands, or only with some of them (content/Lands.choose).
@@ -93,7 +93,6 @@ return function(t)
 
 		it("has two families visiting every land, and lets them go when their seven days are over", function()
 			local h, Wild = world()
-			local Calendar = t.Content("Calendar")
 			local function guests()
 				local seen, count = {}, 0
 				for _, land in Lands.List do
@@ -505,6 +504,82 @@ return function(t)
 				expect(act ~= "bow" and act ~= "boop").toBe(true)
 			end
 		end)
+
+		it(
+			"lets nine families creep out early, one every second day of her own, from under a blanket",
+			function()
+				local h, Wild, at = world(nil, Lands.FIRST)
+				local Friends = h:System("Friends")
+				local p = h:Join()
+				at[p] = { x = 0, z = 0, r = 0, land = "toon" }
+				h:Advance(3)
+				local function blankets()
+					return h:Client(p).session.Wild.blankets
+				end
+				local knots = {}
+				for line, one in blankets() do
+					expect(Calendar.creeps(line) ~= nil).toBe(true)
+					table.insert(knots, one.knots)
+				end
+				table.sort(knots)
+				expect(knots).toEqual({ 0, 2, 4, 6, 8, 10, 12, 14, 16 })
+				local first, second
+				for line, one in blankets() do
+					if one.knots == 0 then
+						first = line
+					elseif one.knots == 2 then
+						second = line
+					end
+				end
+				local function one(line, reach): any
+					for _, row in Wild:Near(blankets()[line].x, blankets()[line].z, reach) do
+						if row.line == line and row.guest then
+							return row
+						end
+					end
+					return nil
+				end
+				-- Not due: it takes no notice of her, whatever she does, and nobody may start anything with it.
+				at[p].x, at[p].z = blankets()[second].x, blankets()[second].z
+				for _ = 1, 40 do
+					h:Advance(0.5)
+					for _, row in Wild:Near(at[p].x, at[p].z, 80) do
+						if row.line == second and row.guest then
+							expect(row.act ~= "bow" and row.act ~= "boop" and row.act ~= "creep").toBe(true)
+							expect(Wild:Waits(p, row.key)).toBe(true)
+						end
+					end
+				end
+				expect(blankets()[second].knots).toBe(2)
+				expect(h:LastEvent(p, "Wild.Woke")).toBe(nil)
+				-- Due: it comes out when she is there, and not before.
+				local x, z = blankets()[first].x, blankets()[first].z
+				local key = one(first, 120).key
+				expect(Wild:Waits(p, key)).toBe(true)
+				at[p].x, at[p].z = x, z
+				h:Advance(3)
+				expect(h:LastEvent(p, "Wild.Woke").payload.line).toBe(first)
+				expect(blankets()[first]).toBe(nil)
+				expect(Wild:Waits(p, key)).toBe(false)
+				local asked = false
+				for _ = 1, 60 do
+					h:Advance(0.5)
+					for _, row in Wild:Near(x, z, 40) do
+						asked = asked or row.line == first and row.act == "bow"
+					end
+				end
+				expect(asked).toBe(true)
+				-- Two days later the next one is due, and whoever is in her book is under none.
+				h.adapters.setTime(h.adapters.Clock.Unix() + 2 * 86400)
+				at[p].x, at[p].z = 0, 0
+				h:Advance(62)
+				expect(blankets()[second].knots).toBe(0)
+				Friends:Page(p, second, "ink")
+				h:Advance(2)
+				expect(blankets()[second]).toBe(nil)
+				expect(blankets()[first]).toBe(nil)
+			end
+		)
 
 		it("keeps three marks, and no more", function()
 			local h, Wild = world()

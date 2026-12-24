@@ -55,28 +55,36 @@ return function(t)
 		end
 
 		it(
-			"sends all eighteen to the open lands, out of the folded ones, each family within 28 days",
+			"sends all eighteen to the open lands: the nine that creep out early, the rest visit each other",
 			function()
 				each(3, function(open)
+					local early = 0
+					for _, land in { "foil", "film", "moon" } do
+						early += if table.find(open, land) then 0 else 3
+					end
 					for from = 20790, 20790 + 30 do
-						local came, count, lands = {}, 0, {}
+						local came, count, crept, lands = {}, 0, 0, {}
 						for day = from, from + 27 do
 							local seen = {}
 							for _, land in Lands.List do
 								local here = Calendar.guests(day, land.id)
-								expect(#here).toBe(if table.find(open, land.id) then 6 else 0)
+								expect(#here > 0).toBe(table.find(open, land.id) ~= nil)
 								for _, line in here do
 									expect(seen[line]).toBe(nil)
-									expect(Lands.open(Lines.ById[line].world)).toBe(false)
+									expect(table.find(land.homes, line)).toBe(nil)
 									expect(Lines.ById[line].rarity < 4).toBe(true) -- a legend stays a secret
 									lands[line .. land.id] = true
 									seen[line] = true
 									count += if came[line] then 0 else 1
+									crept += if not came[line] and not Lands.open(Lines.ById[line].world)
+										then 1
+										else 0
 									came[line] = true
 								end
 							end
 						end
-						expect(count).toBe(18) -- three of each folded land
+						expect(count >= 18).toBe(true)
+						expect(crept >= early).toBe(true)
 						local places = 0
 						for _ in lands do
 							places += 1
@@ -86,6 +94,33 @@ return function(t)
 				end)
 			end
 		)
+
+		it("lets one of nine out from under its blanket every second day of her own", function()
+			Lands.choose(Lands.FIRST)
+			for own = 0, 20 do
+				local out, days = 0, {}
+				for _, row in Lines.List do
+					local left = Calendar.due(row.id, own)
+					if Calendar.creeps(row.id) then
+						expect(row.rarity < 4).toBe(true)
+						out += if left then 0 else 1
+						table.insert(days, left)
+					else
+						expect(left).toBe(nil)
+					end
+				end
+				expect(out).toBe(math.min(9, own // 2 + 1))
+				table.sort(days)
+				expect(days[1] == nil or days[1] <= 2).toBe(true)
+			end
+			for day = 20790, 20790 + 30 do -- each of the nine is somewhere every day, so her next one always lies beside a road
+				for _, row in Lines.List do
+					if Calendar.creeps(row.id) then
+						expect(Lands.open((Calendar.visits(day, row.id)) :: any)).toBe(true)
+					end
+				end
+			end
+		end)
 
 		it("keeps eighteen, seven days each, two or three a morning, however many are open", function()
 			for number = 3, 8 do

@@ -147,7 +147,11 @@ end
 
 function Notice.Herd(life, h, players, now: number)
 	for _, p in players do
-		if p.busy or (p.x - h.x) ^ 2 + (p.z - h.z) ^ 2 > (h.r + 60 + p.studs + 2 * h.unit) ^ 2 then
+		if
+			p.busy
+			or h.guest and p.waits and p.waits[h.line]
+			or (p.x - h.x) ^ 2 + (p.z - h.z) ^ 2 > (h.r + 60 + p.studs + 2 * h.unit) ^ 2
+		then
 			continue
 		end
 		local busy = 0

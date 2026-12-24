@@ -25,6 +25,7 @@ function Bowl.start(ctx: any)
 	local beads: { [number]: any } = {} -- THE LIGHT, from big
 	local moment: any -- { at }: it waves, and the lights go into it
 	local shown, asking = -1, false
+	local taken = false -- somebody sits in it: nothing to press
 
 	local function clear()
 		if stop then
@@ -68,8 +69,23 @@ function Bowl.start(ctx: any)
 		end
 	end
 
+	local function offer()
+		local Hud = ctx:Get("Hud")
+		if Hud and place and not taken then
+			stop = Hud:Offer("wild_bowl", {
+				icon = "bowl",
+				x = place.X,
+				z = place.Z,
+				up = 5,
+				reach = Config.BOWL.reach - 2,
+				fn = press,
+				new = lights() == 0,
+			})
+		end
+	end
+
 	local function build(site: any)
-		local Land, Hud = ctx:Get("Land"), ctx:Get("Hud")
+		local Land = ctx:Get("Land")
 		local frame = require(ReplicatedStorage.Systems.Home.Rules).frame(site)
 		local at = (frame * CFrame.new(Config.BOWL.x, 0, Config.BOWL.z)).Position
 		place = CFrame.new(at.X, Land:Height(at.X, at.Z), at.Z) * frame.Rotation
@@ -77,17 +93,7 @@ function Bowl.start(ctx: any)
 		folder.Name = "Bowl"
 		folder.Parent = Workspace
 		thing = ctx.World.Kit:Put(NAME, place, { parent = folder, scale = SCALE })
-		if Hud then
-			stop = Hud:Offer("wild_bowl", {
-				icon = "bowl",
-				x = at.X,
-				z = at.Z,
-				up = 5,
-				reach = Config.BOWL.reach - 2,
-				fn = press,
-				new = lights() == 0,
-			})
-		end
+		offer()
 	end
 
 	ctx:OnStep(function()
@@ -106,9 +112,18 @@ function Bowl.start(ctx: any)
 		end
 		local now, count = ctx:Now(), lights()
 		-- Who sits in it waves as soon as she is there: that is when the lights go into it, one after the other.
-		local sitter
+		local sitter, sits = nil, false
 		for _, row in ctx:Get("Wild"):Near(place.Position, 12) do
 			sitter = sitter or row.way == WAY and row.act == "wave" and row
+			sits = sits or row.way == WAY
+		end
+		if sits ~= taken then
+			taken = sits
+			if stop then
+				stop()
+				stop = nil
+			end
+			offer()
 		end
 		moment = if sitter then moment or { at = now } else nil
 		for i = 1, 3 do

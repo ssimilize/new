@@ -5,6 +5,8 @@
 	Save      marks = { { way, land, x, z, at } }       what you left out there, three at most
 	          bowl = false | { lights, away, left }     what waits at the gate of her home (Bowl)
 	          rests = { [way] = seconds of play }       until then this way rests for her
+	          woke = { [line] = true }                  families whose blanket has come off for her (Blankets)
+	Session   blankets = { [line] = { x, z, r, knots } }  who still lies under one, and for how many days
 	Hears     Big.Sized
 
 	API
@@ -18,6 +20,7 @@
 	  Wild:Hold(key, why) -> boolean            it stands still for a fight or in somebody's hands; false = somebody else has it
 	  Wild:Free(key)
 	  Wild:Meet(player, key) -> boolean         true the first time today: only then it pays and trusts
+	  Wild:Waits(player, key) -> boolean        its family lies under a blanket for her: she does not see it
 	  Wild:Tell(key, act, seconds, x?, z?)      goes there if a place is given, then does an act of shared/Herd; nobody
 	                                            it notices disturbs it meanwhile. For ways, tasks and stories
 	  Wild:Follow(key, player | { x, z, size } | nil, seconds?)      trots after her, or stays at a body that stands there
@@ -43,6 +46,7 @@ local Herds = require(ReplicatedStorage.Systems.Wild.Herds)
 local Life = require(script.Life)
 local Glade = require(script.Glade)
 local LostBaby = require(script.LostBaby)
+local Blankets = require(script.Blankets)
 local Bowl = require(script.Bowl)
 local Notice = require(script.Notice)
 
@@ -53,7 +57,7 @@ local Wild = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { marks = {}, rests = {}, bowl = false, gate = false, met = { day = 0, n = {} } }
+			return { marks = {}, rests = {}, bowl = false, gate = false, met = { day = 0, n = {} }, woke = {} }
 		end,
 	},
 }
@@ -63,6 +67,7 @@ local life: any
 local clearing: any
 local lost: any
 local bowl: any
+local blankets: any
 local ways: { [string]: (number) -> () } = {}
 local players: { any } = {} -- what Life knows of them, by turn
 local byUser: { [number]: any } = {}
@@ -361,10 +366,14 @@ function Wild:Give(player: any, way: string, who: any, size: number)
 		ctx:Notify(player, "Your ranch is full of friends.")
 		return
 	end
-	local row = { line = who.line, stuff = who.stuff, size = size, way = way, hearts = 9 }
+	-- Whoever is won while the weather hangs keeps its look, on a way as in the ring.
+	local at = Mount:Where(player)
+	local sky = if at then Land:WeatherAt(at.x, at.z) else "clear"
+	local coat = who.coat or if sky ~= "clear" then sky else nil
+	local row = { line = who.line, stuff = who.stuff, coat = coat, size = size, way = way, hearts = 9 }
 	if not (Hold and Hold:Offer(player, row)) then
 		Friends:Trust(player, who.line, 9)
-		Friends:Join(player, { line = who.line, stuff = who.stuff, way = way, start = size })
+		Friends:Join(player, { line = who.line, stuff = who.stuff, coat = coat, way = way, start = size })
 	end
 end
 
@@ -380,6 +389,12 @@ function Wild:Mark(player: any, way: string, x: number, z: number): boolean
 	table.insert(marks, { way = way, land = Land:At(x, z), x = x, z = z, at = ctx:Exact() })
 	ctx:Dirty(player, "marks")
 	return true
+end
+
+-- It lies under a blanket for her: not due yet, or she has not been there on its day.
+function Wild:Waits(player: any, key: string): boolean
+	local m, p = find(key), byUser[player.UserId]
+	return m ~= nil and p ~= nil and m.herd.guest ~= nil and p.waits ~= nil and p.waits[m.line] ~= nil
 end
 
 function Wild:Unmark(player: any, mark: any)
@@ -517,7 +532,7 @@ end
 local function golden()
 	local Friends = ctx:GetSystem("Friends")
 	for _, p in players do
-		local coat = Land:WeatherAt(p.x, p.z)
+		local coat = if p.x then Land:WeatherAt(p.x, p.z) else "clear"
 		if coat == "clear" then
 			p.golden = nil
 		elseif not p.golden and not p.busy then
@@ -528,7 +543,11 @@ local function golden()
 			local most = if p.pool < Config.ASKS then 0 else Rules.sizeOf(p.pool)
 			local best, near = nil, Config.GOLDEN ^ 2
 			for _, h in life.herds do
-				if h.awake and not Friends:Has(p.player, h.line) then
+				if
+					h.awake
+					and not Friends:Has(p.player, h.line)
+					and not (h.guest and p.waits and p.waits[h.line])
+				then
 					for _, m in h.list do
 						local d = (m.x - p.x) ^ 2 + (m.z - p.z) ^ 2
 						if
@@ -554,6 +573,11 @@ end
 
 local function tidy()
 	golden()
+	for _, p in players do
+		if not p.gone then
+			blankets:Step(p)
+		end
+	end
 	local now = ctx:Exact()
 	for i = #life.herds, 1, -1 do
 		local h = life.herds[i]
@@ -697,7 +721,8 @@ local function welcome()
 						break
 					end
 				end
-				local open = hours[line] or { 0, 24 }
+				-- Who creeps out early is up all day: she may come at any hour of its day.
+				local open = if Calendar.creeps(line) then { 0, 24 } else hours[line] or { 0, 24 }
 				Wild:Herd({
 					line = line,
 					x = at.x,
@@ -760,10 +785,15 @@ function Wild.Init(context)
 			if m and (not m.only or m.only == player.UserId) then
 				-- Out from under the cloud: whoever has none of its family yet sees a bit of cloud on its head.
 				local cloud = m.herd.guest and not Friends:Has(player, m.line) or nil
-				table.insert(
-					found,
-					{ id = m.id, line = m.line, stuff = m.stuff, coat = m.coat, way = m.way, cloud = cloud }
-				)
+				table.insert(found, {
+					id = m.id,
+					line = m.line,
+					stuff = m.stuff,
+					coat = m.coat,
+					way = m.way,
+					cloud = cloud,
+					guest = m.herd.guest and true,
+				})
 			end
 		end
 		return { rows = found }
@@ -778,6 +808,18 @@ function Wild.Init(context)
 		Land = Land,
 		Mount = Mount,
 		Friends = Friends,
+	})
+	blankets = Blankets.new({
+		ctx = ctx,
+		Friends = Friends,
+		Notice = Notice,
+		herds = function()
+			return life.herds
+		end,
+		glades = function(h)
+			h.glades = h.glades or clearing(h.homeX, h.homeZ, h.r, h.land, h.habit.swims)
+			return h.glades
+		end,
 	})
 	bowl = Bowl.new({
 		ctx = ctx,
@@ -813,7 +855,7 @@ function Wild.Init(context)
 	end)
 end
 
-function Wild.PlayerAdded(player)
+function Wild.PlayerAdded(player, info)
 	byUser[player.UserId] = {
 		user = player.UserId,
 		player = player,
@@ -833,7 +875,7 @@ function Wild.PlayerAdded(player)
 		unseen = 1,
 		busy = false,
 	}
-	bowl:Came(player)
+	bowl:Came(player, info and info.lastSeen)
 end
 
 function Wild.PlayerRemoving(player)

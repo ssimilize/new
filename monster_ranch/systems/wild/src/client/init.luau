@@ -9,6 +9,8 @@
 	  Wild:Near(position, reach) -> { row }      the nearest first
 	  Wild:Body(key) -> critter | nil   while it is held (a fight, somebody's hands) whoever holds it moves it; it always gets one then
 	  Wild:At(key) -> CFrame | nil      where its feet stand
+	  Wild:Veil(id, fn(row) -> boolean | nil)      while fn says true this one is not shown here, neither as a body nor as a shape: its
+	                                    row lives on. row = { key, x, y, z, studs, size }; one that is held is never asked. nil = over
 	  Wild:Stats() -> { all, bodies, shapes, ms }
 	Cues
 	  Bowed { key, id, line, stuff, size }      this one asks YOU to play        Rested { key }      it has given up asking
@@ -22,6 +24,7 @@ local Air = require(ReplicatedStorage.Systems.Land.Air)
 local Config = require(ReplicatedStorage.Systems.Wild.Config)
 local Habits = require(ReplicatedStorage.Systems.Wild.Habits)
 local Herd = require(ReplicatedStorage.Systems.Wild.Herd)
+local Blanket = require(script.Blanket)
 local Body = require(script.Body)
 local Bowl = require(script.Bowl)
 local Far = require(script.Far)
@@ -32,6 +35,8 @@ local Wild = { Name = "Wild", Dependencies = { "Big", "Land" } }
 local ctx: any
 local Land: any
 local far: any
+local blanket: any
+local veils: { [string]: (any) -> boolean } = {}
 local rows: { [number]: any } = {}
 local list: { any } = {}
 local bodies = 0
@@ -89,7 +94,7 @@ function Wild:Near(at: Vector3, reach: number): { any }
 	local found = {}
 	for _, row in list do
 		local d = (row.x - at.X) ^ 2 + (row.z - at.Z) ^ 2
-		if row.line and d < reach * reach then
+		if row.line and not row.hidden and d < reach * reach then
 			table.insert(found, { d, row })
 		end
 	end
@@ -100,6 +105,10 @@ function Wild:Near(at: Vector3, reach: number): { any }
 		found[i] = face(one[2])
 	end
 	return found
+end
+
+function Wild:Veil(id: string, fn: ((any) -> boolean)?)
+	veils[id] = fn :: any
 end
 
 function Wild:Stats(): any
@@ -208,7 +217,7 @@ local function ask()
 			local row = rows[one.id]
 			if row then
 				row.line, row.stuff, row.coat, row.way = one.line, one.stuff, one.coat, one.way
-				row.cloud = one.cloud
+				row.cloud, row.guest = one.cloud, one.guest
 				row.swims = Habits[one.line].swims
 			end
 		end
@@ -247,11 +256,14 @@ local function paint()
 		return
 	end
 	local land, now = Lands.at(camera.CFrame.Position.X, camera.CFrame.Position.Z), ctx:Now()
-	for _, coat in { Land:Weather(land), Air.weather(land, now + 12) } do
-		if coat ~= "clear" and now > (ahead[coat] or 0) then
-			ahead[coat] = now + 60
-			ctx.Critters.Ahead(coat, 20)
-		end
+	-- Only one can be painted at a time: the one that is here, else the one that comes.
+	local coat = Land:Weather(land)
+	if coat == "clear" then
+		coat = Air.weather(land, now + 12)
+	end
+	if coat ~= "clear" and now > (ahead[coat] or 0) then
+		ahead[coat] = now + 60
+		ctx.Critters.Ahead(coat, 20)
 	end
 end
 
@@ -278,8 +290,16 @@ local function rank()
 		if away > row.studs * 2 and to:Dot(look) < -row.studs then
 			pixels *= 0.3 -- behind one's back; one may turn round
 		end
+		row.veiled = false
 		if row.act == HELD then
 			pixels += 1e5
+		else
+			for _, fn in veils do
+				row.veiled = row.veiled or fn(row)
+			end
+		end
+		if row.veiled then
+			pixels = 0
 		end
 		row.pixels = pixels
 	end
@@ -374,10 +394,37 @@ local function step(dt: number)
 		if not row.line then
 			continue
 		end
-		stand(row, dt, moved)
+		row.hidden = row.guest and act ~= HELD and blanket:Hides(row.line)
+		if row.hidden or row.veiled then
+			far:Hide(row)
+			if row.body then
+				row.body:Hide(true)
+			end
+			if row.hidden then
+				continue
+			end
+		end
+		local ox, oz, orient, haste
+		if row.guest then
+			ox, oz, orient, haste = blanket:Out(row, now)
+		end
+		if ox then
+			x, z, r, act, speed, turn = ox, oz, orient, Herd.CODE.run, haste, 0
+			row.stands = nil
+			local wasX, wasZ = row.x, row.z
+			row.x, row.z = x, z
+			stand(row, dt, true)
+			row.x, row.z = wasX, wasZ
+		else
+			stand(row, dt, moved)
+		end
 		bows(row)
+		if row.veiled then
+			continue
+		end
 		local body = row.body
 		if body then
+			body:Hide(false)
 			if act == HELD then
 				body:Take()
 			else
@@ -408,6 +455,8 @@ function Wild.Init(context)
 	bodies, newest = 0, 0
 	far = Far.new(ctx)
 	Bowl.start(ctx)
+	table.clear(veils)
+	blanket = Blanket.start(ctx)
 	ctx.Net:On("Herd", told)
 	ctx.Net:On("Gone", function(gone)
 		for _, id in gone.ids do

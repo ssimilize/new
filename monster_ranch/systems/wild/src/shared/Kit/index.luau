@@ -1,0 +1,97 @@
+--[[
+	Wild, recipes: somebody under a blanket (NUMBERS.md 21.4). The form is shared/Lump.
+
+	  wild/blanket    cloud wool over a body, a cord tied round it
+	  wild/foot       one of the feet that look out: nearly white, it takes the colour of its family. The sole is +z, the heel stands on the origin
+	  wild/knot       a knot of the cord, front +z
+]]
+
+local Lump = require(script.Parent.Parent.Lump)
+
+local TAU = 2 * math.pi
+local WOOL, PATCH, SHADE, CORD = 0xF6F4FF, 0xBFD4FF, 0xDCD6F6, 0xFFB92E
+
+return {
+	["wild/blanket"] = function(make)
+		local Shape, Craft = make.Shape, make.Craft
+		local sides, rows = 34, 11
+		local wool = Shape.sheet(1, 1, {
+			cells = { sides, rows },
+			soft = 180,
+			colour = WOOL,
+			at = function(u, v)
+				return Lump.skin(u * TAU, v * Lump.HIGH * 0.999)
+			end,
+		})
+		-- Mended twice, by somebody who had other wool at hand.
+		wool:Paint(PATCH, function(x, y, z)
+			return (x - 2.1) ^ 2 + (y - 2.9) ^ 2 + (z + 1) ^ 2 < 1.5
+		end)
+		wool:Paint(SHADE, function(x, y, z)
+			return (x + 2.6) ^ 2 + (y - 1.6) ^ 2 + (z - 2.2) ^ 2 < 1.1 or y < 0.3
+		end)
+		local pieces = Craft.fluff(wool, { unit = 5, puffs = 95, length = 0.1, seed = 3 })
+		local ring = {}
+		for n = 0, 29 do
+			local a = n / 30 * TAU
+			local x, y, z = Lump.skin(a, Lump.CORD)
+			table.insert(ring, { x + math.sin(a) * 0.14, y, z + math.cos(a) * 0.14 })
+		end
+		local cord =
+			Shape.tube(ring, 0.17, { sides = 6, smooth = 1, closed = true, soft = 180, colour = CORD })
+		table.insert(pieces, Craft.piece(cord, "Fabric"))
+		return pieces
+	end,
+
+	["wild/foot"] = function(make)
+		local Shape = make.Shape
+		local foot = Shape.ball(Vector3.new(1.5, 1.75, 1.3), 4, 2.4):Paint(0xFFFFFF)
+		for toe = -1, 1 do
+			foot:Add(
+				Shape.ball(Vector3.new(0.56, 0.6, 0.7), 2):Paint(0xFFFFFF),
+				toe * 0.44,
+				0.78 - math.abs(toe) * 0.12,
+				0.16
+			)
+			foot:Add(
+				Shape.ball(Vector3.new(0.3, 0.32, 0.16), 1):Paint(0x7F6A78),
+				toe * 0.42,
+				0.62 - math.abs(toe) * 0.12,
+				0.56
+			)
+		end
+		foot:Add(Shape.ball(Vector3.new(0.78, 0.66, 0.22), 2):Paint(0x7F6A78), 0, -0.14, 0.58)
+		foot:Move(0, 0.8, 0)
+		return { make.Craft.piece(foot:Soft(180), "SmoothPlastic") }
+	end,
+
+	["wild/knot"] = function(make)
+		local Shape = make.Shape
+		local knot = Shape.ball(Vector3.new(0.52, 0.56, 0.44), 3):Paint(CORD)
+		for side = -1, 1, 2 do
+			knot:Add(
+				Shape.tube({
+					{ 0, 0, 0.05 },
+					{ side * 0.3, 0.3, 0.12 },
+					{ side * 0.62, 0.16, 0.08 },
+					{ side * 0.34, -0.06, 0.1 },
+					{ 0, 0, 0.08 },
+				}, 0.085, { sides = 5, smooth = 2, soft = 180, colour = 0xFFD66B }),
+				0,
+				0,
+				0
+			)
+			knot:Add(
+				Shape.tube(
+					{ { 0, 0, 0.05 }, { side * 0.14, -0.3, 0.12 }, { side * 0.26, -0.56, 0.06 } },
+					0.08,
+					{ sides = 5, smooth = 1, soft = 180, colour = 0xFFD66B }
+				),
+				0,
+				0,
+				0
+			)
+		end
+		return { make.Craft.piece(knot, "Fabric") }
+	end,
+}

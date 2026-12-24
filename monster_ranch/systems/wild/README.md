@@ -30,6 +30,7 @@ Whoever liked it **bows**: chest down, rump up. That is the only way a fight beg
 | `herds.py` -> `shared/Herds.luau` | who lives where, from the tables in `design/wild/lands/*.md`. Run it again after a land changed |
 | `server/Life`, `Scenes`, `Notice` | walking, needs and mood; what a herd does together; how one takes a player |
 | `server/LostBaby` | way 22. A way in a file of its own is the pattern for the next |
+| `server/Blankets`, `client/Blanket` | nine families that come early, each under a blanket until its day |
 | `server/Bowl`, `client/Bowl` | way 18: a bowl at your gate, one or three of your lights in it; after two hours away somebody sits there |
 | `shared/Herd` | eight bytes a monster, ten times a second for those who do something new, twice for those who stand |
 | `client/Track`, `Body`, `Far` | the way between two packets (0.2 s late); a critter; four balls for those who are small in the picture |
@@ -49,9 +50,13 @@ A herd nobody is near is not moved at all: it is put where it would be now when 
 - How a family would love to be beaten is in `content/Loves.luau`; the ring and the hands read it.
 - Nobody lives in a land that is still folded up (`Lands.open`).
 - Eighteen families are guests (`content/Calendar.guests`), in the stuff of the land they visit: five of each, in one of eight open places the
-  server finds by itself (level, dry, away from everybody's home). As long as lands are folded all of them come from there and live in the
-  open ones, six in each of the first three; so every family can be met from the first day. Two or three come each morning at 05:00 UTC and
-  stay seven days. They go when nobody looks. Nobody else wears the stuff of another land, except one that came by a way.
+  server finds by itself (level, dry, away from everybody's home). As long as lands are folded they are nine that creep out of Foil Fair,
+  Film City and the Moon, and nine of the open lands that visit each other; the families of the other three stay a secret (NUMBERS.md 21.4).
+  Two or three come each morning at 05:00 UTC and stay seven days. They go when nobody looks.
+- **Somebody under a blanket** (`server/Blankets`, `client/Blanket`, `shared/Lump`, `shared/Kit`): the k-th of those nine is due on her own day
+  2(k-1). Until then, for her alone, a lump lies beside the road where one sees their clearing, with a knot for each day left; the family
+  takes no notice of her, is not on her screen, and `Wild:Waits` says so to the ring. On its day it waits until she is there: the wool flies
+  off, all five tumble out to where they really are, a kitten comes and asks. In her book already = no blanket. They are up all day.
 - A guest has a bit of cloud on its head for everybody who has none of its family yet (`Who` says `cloud`; made in `client/Body`): it crept
   out under the hem. No legend among them (NUMBERS.md 17).
 - Every family has one gesture that points at something (`Habits.sign`, `Life:Sign`): it turns to somebody big, it hides behind the smallest
@@ -61,6 +66,7 @@ A herd nobody is near is not moved at all: it is put where it would be now when 
   everybody would be a stranger again.
 - **A great weather dresses the herds** (NUMBERS.md 18.4). Nothing is sent: server and client both ask `Land:WeatherAt` where one stands, so the
   front runs through a herd one by one. `Wild:Get(key).coat` is that look; from `Wild:Hold` on it stays as it was. The client paints ahead.
+- Whoever is won by a way while a weather hangs keeps its look, as in the ring; the first look of a family sews a quarter heart.
 - In the first great weather of somebody whose book has no look, the nearest one she lacks and could win runs to her and asks (19.4).
 - Who sits in the bowl has a moment: it turns and waves, the lights fly into it one by one, then it goes into her hands.
 - The lost baby comes with eight lights, or after ten hours of play without them; one at a time in a land; a rest is two hours of play.

@@ -10,6 +10,7 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Coats = require(ReplicatedStorage.Content.Coats)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Pool = require(ReplicatedStorage.Packages.Pool)
 local Herd = require(ReplicatedStorage.Systems.Wild.Herd)
@@ -69,10 +70,14 @@ function Far.new(ctx): any
 	return self
 end
 
-local function dress(shape, line: string)
-	if shape.line ~= line then
-		shape.line = line
+-- Also from the back of a hill one sees who the gold has reached.
+local function dress(shape, line: string, coat: string?)
+	if shape.line ~= line or shape.coat ~= coat then
+		shape.line, shape.coat = line, coat
 		local colour = Lines.ById[line].colour
+		if coat then
+			colour = colour:Lerp(Coats.ById[coat].colour, 0.6)
+		end
 		for i, piece in PIECES do
 			local shade = piece.shade
 			shape.parts[i].Color = if shade >= 0
@@ -90,13 +95,13 @@ function Far:Show(row, x: number, y: number, z: number, r: number, act: number, 
 			return
 		end
 		row.shape = shape
-		dress(shape, row.line)
 		shape.scale, shape.from = 0, if row.seen then now - GROW else now
 		shape.x = nil
 		for _, part in shape.parts do
 			part.Parent = self.folder
 		end
 	end
+	dress(shape, row.line, row.coat or row.sky or nil)
 	row.seen = true
 	local grown = math.clamp((now - shape.from) / GROW, 0, 1)
 	local want = row.studs * grown * (2 - grown)
