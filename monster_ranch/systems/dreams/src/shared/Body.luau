@@ -6,6 +6,7 @@
 	  body:Step(dt, seconds, me, power) -> up      me = { x, y, z, size, tall }; up = throw her now, studs a second, or nil
 	  body.Room   the room she is in (index)       body.Back { x, z } the last hem       body.Tossed   she is falling in from the top
 	  body.Leans  seconds she has leant on the wall with the crack: hot enough it melts, and the rope pulls a house's wall down
+	  body.Still  seconds without moving
 	  body.Out    what `Moves.at` said last
 ]]
 
@@ -27,6 +28,7 @@ function Body.new(made: any, ground: any): any
 		Back = { x = x, z = z },
 		Tossed = false,
 		Leans = 0,
+		Still = 0,
 		Out = { lift = 0, light = 0, slow = 0, wx = 0, wz = 0, up = 0 },
 		_made = made,
 		_ground = ground,
@@ -140,6 +142,7 @@ function Body:Step(dt: number, seconds: number, me: any, power: string?): number
 	local moved = self._x and (math.abs(me.x - self._x) + math.abs(me.z - self._z)) / math.max(dt, 1e-3) or 99
 	self._x, self._z = me.x, me.z
 	self._still = if moved < 2 then self._still + dt else 0
+	self.Still = self._still
 	local room = self._made.rooms[self.Room]
 	self:_lean(dt, room, me)
 	local hx, hz = Make.point(room, 0, ROOM.long / 2)

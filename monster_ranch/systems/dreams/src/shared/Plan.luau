@@ -459,6 +459,35 @@ function Plan.doors(place: any): { any }
 	return list
 end
 
+-- What the third sleeper wants: a thing as big as the body it is waiting for, and before the last doors the place where it ends.
+function Plan.wish(wish: any, size: number, side: number): any
+	return {
+		shape = "piece",
+		name = wish.thing,
+		size = BODY.high[size + 1] * 0.8,
+		right = side * 62,
+		up = 0,
+		ahead = 20,
+		turn = 0,
+		solid = false,
+		role = "wish",
+	}
+end
+
+function Plan.ending(wish: any): any
+	return {
+		shape = "piece",
+		name = wish.place,
+		size = 22,
+		right = 0,
+		up = 0,
+		ahead = 40,
+		turn = 0,
+		solid = false,
+		role = "end",
+	}
+end
+
 function Plan.start(_place: any): { any }
 	local list: { any } = {}
 	ground(list, -40, 40, 0, -40, 40)

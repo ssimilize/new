@@ -6,7 +6,8 @@
 	Global    open = { [d<n>] = { id, slot, seed, place, trouble, wish, first, floor, door = false | 0..3, allows, began, ends, users = { user id },
 	              kit = { lights, team = { { hold, stuff } } },               what the floor was made for (Make.floor)
 	              sleepers = { { id, user, line, stuff, coat, size, calls } }, power = false | { id, till },
-	              done = { boolean }, gate = { boolean }, guard = 1.., grown = { 0..3: what the garden made of a toy }, found, wished } } }
+	              done = { boolean }, gate = { boolean }, guard = 1.., grown = { 0..3: what the garden made of a toy }, found, wished,
+	              bed = { x, y, z } | false: where the heap lies and the bubble stands } } }
 
 	API
 	  Dreams:Of(player) -> the row of open she is in, or nil
@@ -149,9 +150,7 @@ end
 -- ─── Floors ─────────────────────────────────────────────────────────────────────────
 
 local function last(row: any): number
-	return row.first
-		+ (if row.first + Config.FLOORS - 1 >= Config.LONG_FROM then Config.LONG else Config.FLOORS)
-		- 1
+	return Make.last(row.first)
 end
 
 -- The things of a floor become what they were, their lights go home, and then nobody has ever heard of them.
@@ -678,6 +677,7 @@ local function begin(player: any, args: any): any
 	local first, second, third = sleepers[1], sleepers[2] or sleepers[1], sleepers[3] or sleepers[1]
 	local x, z = Config.slot(slot)
 	nextId += 1
+	local bed = Mount:Where(player)
 	local id = "d" .. nextId
 	local row = {
 		id = id,
@@ -692,6 +692,7 @@ local function begin(player: any, args: any): any
 		power = false,
 		found = 0,
 		wished = false,
+		bed = bed and { x = bed.x, y = bed.y, z = bed.z } or false,
 		kit = kitOf(player),
 	}
 	live[id] = {

@@ -22,12 +22,16 @@ local Ground = require(Shared.Ground)
 local Make = require(Shared.Make)
 local Places = require(Shared.Places)
 local Plan = require(Shared.Plan)
+local Wishes = require(Shared.Wishes)
+local Bed = require(script.Bed)
 local Calls = require(script.Calls)
 local World = script.World
 local Floor = require(World.Floor)
 local Lids = require(World.Lids)
 local Moving = require(World.Live)
 local Sleeper = require(World.Sleeper)
+local Trouble = require(World.Trouble)
+local Wish = require(World.Wish)
 
 local Dreams = { Name = "Dreams", Dependencies = { "Big", "Mount", "Friends", "Hud" } }
 
@@ -35,9 +39,10 @@ local ASK = 1.2 -- seconds between two knocks at a door
 
 local ctx: any
 local lids: any
+local bed: any
 local now: any = nil -- { row, key, made, floor, ground, live, body, sleeper, x, z, asked, heard }
 local rows = Live.Value({}) -- the sleepers, for the buttons
-local remove: (() -> ())? = nil
+local remove: { () -> () }? = nil -- what stands on the glass while I dream
 
 local function mine(open: any): any
 	for _, row in open or {} do
@@ -74,6 +79,7 @@ local function close()
 	end
 	now.floor:Destroy()
 	now.sleeper:Destroy()
+	now.trouble:Destroy()
 	now = nil
 end
 
@@ -83,7 +89,15 @@ local function open(row: any)
 	local made = Make.floor(row, row.floor, row.door or nil)
 	local place = Places.ById[row.place]
 	local ground = Ground.new(made, place)
-	local floor = Floor.new(ctx, { place = row.place, made = made, x = x, z = z, slot = row.slot })
+	local floor = Floor.new(ctx, {
+		place = row.place,
+		made = made,
+		x = x,
+		z = z,
+		slot = row.slot,
+		wish = Wishes.ById[row.wish],
+		last = row.floor == Make.last(row.first),
+	})
 	now = {
 		row = row,
 		key = row.id .. ":" .. row.floor,
@@ -121,6 +135,8 @@ local function open(row: any)
 	if Mount and Mount.World then
 		Mount:World(world)
 	end
+	now.trouble = Trouble.new(ctx, made, floor)
+	now.wish = Wish.new(ctx, floor, row.found)
 	ctx.Stage.World(place.world, 0.2)
 	ctx.Stage.Listen({ body = if Mount then Mount:Size() else 0, dream = row.place })
 	-- The bare tile is there when the eyes open; all else comes when she looks.
@@ -154,21 +170,31 @@ local function sync(all: any)
 			lids:Heavy(0)
 		end
 		if remove then
-			remove()
+			for _, one in remove do
+				one()
+			end
 			remove = nil
+			ctx:Get("Hud"):Quiet("dream", false)
 		end
 		return
 	end
 	buttons(row)
 	if not remove then
 		local Hud = ctx:Get("Hud")
-		remove = Hud
-				and Hud:Put("dream", function()
-					return Calls.build(ctx, rows, function(id)
-						Dreams:Call(id)
-					end)
+		if Hud then
+			remove = {}
+			Hud:Quiet("dream", true)
+			Calls.put(Hud, "dream", remove, function()
+				return Calls.build(ctx, rows, function(id)
+					Dreams:Call(id)
 				end)
-			or function() end
+			end)
+			Calls.put(Hud, "wake", remove, function()
+				return Calls.wake(Hud, function()
+					Dreams:Wake()
+				end)
+			end)
+		end
 	end
 	local key = row.id .. ":" .. row.floor
 	if now and now.key == key then
@@ -220,7 +246,17 @@ local function step(dt: number)
 	local seconds = math.max(ctx:Now() - row.began, 0)
 	local x, y, z, size = Dreams:At()
 	local tall = Config.BODY.high[size + 1]
-	local me = { x = x, y = y, z = z, size = size, tall = tall }
+	local me = {
+		x = x,
+		y = y,
+		z = z,
+		size = size,
+		tall = tall,
+		at = Vector3.new(x + now.x, y, z + now.z),
+		off = Vector3.new(now.x, 0, now.z),
+		room = now.body.Room,
+		still = now.body.Still,
+	}
 	now.floor:Step(dt, { x = x + now.x, z = z + now.z, size = size })
 	now.live:Step(dt, seconds, row, me)
 	now.live:Tears(me)
@@ -230,6 +266,8 @@ local function step(dt: number)
 		Mount:Fling(up)
 		ctx.Stage.Sound:Play(if now.body.Tossed then "whoosh" else "jump", {})
 	end
+	now.trouble:Step(dt, seconds, me, now.body.Out)
+	now.wish:Step(dt, seconds, row, me)
 	if now.sleeper:Step(dt, seconds) then
 		now.live:Snore(1)
 		ctx.Stage.Sound:Voice(row.sleepers[1].line, "snore", { body = 3 })
@@ -273,8 +311,23 @@ end
 function Dreams.Init(context)
 	ctx = context
 	ctx.Net:On("Act", function(act)
-		if now then
-			now.live:Act(act)
+		if not now then
+			return
+		end
+		now.live:Act(act)
+		local at
+		if act.user == ctx.Player.UserId then
+			local x, y, z = Dreams:At()
+			at = Vector3.new(x + now.x, y, z + now.z)
+		end
+		now.trouble:Act(act, at)
+		if act.what == "wish" then
+			local one = now.floor:Of("end")[1]
+			if one then
+				now.wish:True(one.home.Position)
+			end
+		elseif act.what == "note" then
+			ctx.Stage.Sound:Note(act.size * 4, {})
 		end
 	end)
 	ctx.Net:On("Morning", function(got)
@@ -284,7 +337,21 @@ end
 
 function Dreams.Start()
 	lids = Lids.new(ctx)
-	ctx.Store:Watch("global.Dreams.open", sync)
+	bed = Bed.new(ctx, {
+		fall = function(ids)
+			Dreams:Fall(ids)
+		end,
+		enter = function(id)
+			Dreams:Enter(id)
+		end,
+	})
+	ctx.Store:Watch("global.Dreams.open", function(all)
+		sync(all)
+		bed:Sync(all)
+	end)
+	ctx:OnStep(function(dt)
+		bed:Step(dt, now ~= nil or mine(ctx.Store:Get("global.Dreams.open")) ~= nil)
+	end, { name = "Dreams.Bed", hz = 10 })
 	ctx:OnStep(step, { name = "Dreams.Step" })
 	ctx.Bin:Add(close)
 end

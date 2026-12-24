@@ -8,6 +8,7 @@
 	               hole = { x, z } the middle of the room, was = seconds of the last call }
 	      lift light slow   0 to 1, as riding knows them      wx wz   studs a second that carry her along
 	      up                thrown upwards now, studs a second; 0 = no
+	  Moves.every(id) -> seconds from one act to the next, 0 = it is always there
 	  Moves.warns(id, seconds) -> 0..1        how near the next act is: what shows itself before it happens
 ]]
 
@@ -29,6 +30,10 @@ function Moves.warns(id: string, seconds: number): number
 	end
 	local left = every - seconds % every
 	return if left < WARN then 1 - left / WARN else 0
+end
+
+function Moves.every(id: string): number
+	return Troubles.ById[id].every
 end
 
 local function toward(out: any, x: number, z: number, speed: number)

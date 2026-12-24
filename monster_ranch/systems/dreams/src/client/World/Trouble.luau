@@ -1,0 +1,211 @@
+--[[
+	Trouble: one sees it coming. What the second sleeper's power does wrong shows itself before it happens, and says so when it has.
+	The numbers are in shared/Moves (what carries me) and on the server (what changes sizes, event Act); this only draws and sounds.
+
+	  Trouble.new(ctx, made, floor) -> trouble
+	  trouble:Step(dt, seconds, me, out)      me = { x, y, z, size, tall, at = Vector3 of my feet in the world }, out = body.Out
+	  trouble:Act(act, at)                    at = Vector3 | nil: whom it met
+	  trouble:Destroy()
+]]
+
+local Shared = game:GetService("ReplicatedStorage").Systems.Dreams
+local Config = require(Shared.Config)
+local Make = require(Shared.Make)
+local Moves = require(Shared.Moves)
+
+local Trouble = {}
+Trouble.__index = Trouble
+
+local V3 = Vector3.new
+local INK = Color3.fromRGB(58, 40, 84)
+
+-- A soft ball: a cloud, a shadow, a button hole. Few of them, made once.
+local function ball(self: any, colour: Color3, size: Vector3, clear: number, material: Enum.Material?): any
+	local part: any = Instance.new("Part")
+	part.Shape = Enum.PartType.Ball
+	part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow =
+		true, false, false, false, false
+	part.Material = material or Enum.Material.SmoothPlastic
+	part.Color, part.Transparency = colour, clear
+	part.Size = size
+	part.Parent = self._folder
+	return part
+end
+
+-- What each one shows: warn 0..1 before the act, and once at the act itself.
+type Show = { warn: ((any, number, any, number) -> ())?, act: ((any, any) -> ())? }
+local SHOW: { [string]: Show } = {
+	-- A small dark cloud hurries to stand above whoever is tall, and sulks.
+	bolt = {
+		warn = function(self, share, me, seconds)
+			local puffs = self._parts
+			if #puffs == 0 then
+				for index = 1, 3 do
+					puffs[index] = ball(self, INK, Vector3.one * (7 - index), 0.1)
+				end
+			end
+			local shake = if share > 0.6 then math.sin(seconds * 60) * 0.5 else 0
+			for index, puff in puffs do
+				puff.Position = me.at
+					+ V3((index - 2) * 4 + shake, me.tall + 16 - share * 6 + index % 2 * 1.6, 0)
+				puff.Size = Vector3.one * (7 - index) * (1 + share * 0.5)
+			end
+		end,
+	},
+	updraft = {
+		warn = function(self, share, me)
+			-- The floor holds its breath: dust runs together under her.
+			if share > self._told then
+				self._told = share + 0.3
+				self._ctx.Stage.Fx:Burst("dust", me.at, { size = 1 + me.size })
+			end
+		end,
+		act = function(self, me)
+			self._ctx.Stage.Sound:Play("burp", {})
+			self._ctx.Stage.Fx:Wave(me.at, {})
+		end,
+	},
+	bubble = {
+		act = function(self, me)
+			self._ctx.Stage.Fx:Burst("bubbles", me.at, { size = 2 + me.size })
+			self._ctx.Stage.Sound:Play("bubble", {})
+		end,
+	},
+	-- A button hole in the middle of the room. It is only hungry.
+	blackhole = {
+		warn = function(self, share, me)
+			local hole = self._parts[1]
+			if not hole then
+				hole = ball(self, INK, V3(2, 2, 2), 0)
+				self._parts[1] = hole
+			end
+			local x, z = Make.point(self._made.rooms[me.room], 0, Config.ROOM.long / 2)
+			local wide = 4 + share * 14
+			hole.Size = V3(wide, wide, wide)
+			hole.Position = me.off + V3(x, Config.HIGH + 34, z)
+		end,
+		act = function(self)
+			self._ctx.Stage.Sound:Play("trick.blackhole", {})
+		end,
+	},
+	-- The ceiling comes to count: a shadow grows under everybody, then a thud.
+	slam = {
+		warn = function(self, share, me)
+			local shadow = self._parts[1]
+			if not shadow then
+				shadow = ball(self, INK, V3(1, 1, 1), 0.55)
+				self._parts[1] = shadow
+			end
+			local wide = me.tall * (0.4 + share)
+			shadow.Size = V3(wide, wide, wide)
+			shadow.Position = me.at + V3(0, 0.3 - wide / 2, 0)
+		end,
+		act = function(self)
+			self._ctx.Stage.Sound:Play("thud", {})
+			self._ctx.Stage.Camera:Shake(0.25)
+		end,
+	},
+	lasso = {
+		act = function(self)
+			self._ctx.Stage.Sound:Play("trick.lasso", {})
+		end,
+	},
+	copy = {
+		act = function(self, me)
+			self._ctx.Stage.Fx:Burst("poof", me.at, { size = 1 + me.size })
+		end,
+	},
+	bloom = {
+		act = function(self, me)
+			self._ctx.Stage.Fx:Burst("petals", me.at, { size = 2 + me.size })
+		end,
+	},
+	echo = {},
+	comet = {},
+	cloud = {},
+	float = {},
+}
+
+function Trouble.new(ctx: any, made: any, floor: any): any
+	local folder = Instance.new("Folder")
+	folder.Name = "DreamTrouble"
+	folder.Parent = workspace
+	return setmetatable({
+		_ctx = ctx,
+		_made = made,
+		_floor = floor,
+		_folder = folder,
+		_parts = {},
+		_told = 0,
+		_turns = {},
+		_hot = 0,
+	}, Trouble)
+end
+
+function Trouble:_hide()
+	for _, part in self._parts do
+		part.Position = V3(0, -400, 0)
+	end
+end
+
+function Trouble:Step(dt: number, seconds: number, me: any, out: any)
+	local covered = self._made.rooms[me.room].shelter ~= nil
+	-- Two troubles at once (from the tenth floor on) share the parts of the first.
+	for index, id in self._made.troubles do
+		local show = SHOW[id]
+		local every = Moves.every(id)
+		local turn = math.floor(seconds / math.max(every, 1))
+		if every >= 3 and turn > (self._turns[id] or 0) then
+			self._turns[id] = turn
+			self._told = 0
+			self:_hide()
+			if show.act and not covered then
+				show.act(self, me)
+			end
+		elseif index == 1 and show.warn then
+			local share = Moves.warns(id, seconds)
+			if share > 0 and not covered then
+				show.warn(self, share, me, seconds)
+			elseif share == 0 then
+				self:_hide()
+			end
+		end
+		if id == "comet" then
+			-- Too long in one place: it smokes, then it is hot enough to say so.
+			self._hot += dt
+			if self._hot > 0.35 and me.still > 0.4 and not covered then
+				self._hot = 0
+				self._ctx.Stage.Fx:Burst("smoke", me.at, { size = 1 + me.size })
+			end
+			if out.up > 0 then
+				self._ctx.Stage.Sound:Play("sizzle", {})
+			end
+		end
+	end
+end
+
+function Trouble:Act(act: any, at: Vector3?)
+	if not at then
+		return
+	end
+	local Stage = self._ctx.Stage
+	local size = 2 + (act.size or 1) * 2
+	if act.what == "struck" then
+		Stage.Fx:Burst("sparks", at, { size = size })
+		Stage.Sound:Play("thunder", { volume = 0.6 })
+	elseif act.what == "pressed" then
+		Stage.Fx:Burst("land", at, { size = size })
+	elseif act.what == "bloomed" then
+		Stage.Fx:Burst("petals", at, { size = size })
+		Stage.Sound:Play("trick.bloom", {})
+	elseif act.what == "echoed" then
+		Stage.Fx:Burst("ring", at, { size = size })
+		Stage.Sound:Play("trick.echo", {})
+	end
+end
+
+function Trouble:Destroy()
+	self._folder:Destroy()
+end
+
+return Trouble

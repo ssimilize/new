@@ -3,6 +3,8 @@
 	soundly; a tap borrows the power for three seconds, and it sleeps a little less. And the morning: what one has brought along.
 
 	  Calls.build(ctx, rows, tap) -> gui       rows = Live { { id, line, power, calls, busy } }
+	  Calls.wake(Hud, fn) -> gui               open my eyes: always allowed, everything found is mine
+	  Calls.put(Hud, place, list, build)       puts it there; what takes it away again goes into list
 	  Calls.morning(ctx, got)                  got = event Morning
 ]]
 
@@ -68,6 +70,20 @@ function Calls.build(ctx: any, rows: any, tap: (string) -> ()): any
 		})
 	end
 	return ctx.UI.Row({ Name = "Sleepers", Gap = 6, Children = list })
+end
+
+-- A place the hud does not know (yet) shows nothing and breaks nothing.
+function Calls.put(Hud: any, id: string, list: { () -> () }, build: () -> any)
+	local ok, off = pcall(function()
+		return Hud:Put(id, build)
+	end)
+	if ok and off then
+		table.insert(list, off)
+	end
+end
+
+function Calls.wake(Hud: any, fn: () -> ()): any
+	return Hud.Kit.Button({ Name = "Wake", Icon = "eye", Size = 46, Do = fn })
 end
 
 function Calls.morning(ctx: any, got: any)

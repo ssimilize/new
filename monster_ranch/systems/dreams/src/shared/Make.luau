@@ -178,4 +178,9 @@ function Make.floor(dream: any, floor: number, door: number?): any
 	}
 end
 
+-- On which floor they all wake up.
+function Make.last(first: number): number
+	return first + (if first + Config.FLOORS - 1 >= Config.LONG_FROM then Config.LONG else Config.FLOORS) - 1
+end
+
 return Make
