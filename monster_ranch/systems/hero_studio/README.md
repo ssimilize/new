@@ -41,6 +41,7 @@ of thread, each doll with the own face and hair in one of his outfits; inside, `
 `shared/Tailors.luau` (place, things, rig of the folk; `Folk:Body` moves him) and stands there from then on. So far:
 Toon has Snip, a bird whose face is a pair of scissors (button and umbrella); Plush has Tack, a hedgehog whose spines are pins (cushion, blanket,
 bobble hat); Jelly has Pinch, a crab whose claws are scissors (biscuit, shell, a jellyfish asleep). `tools/place` finds where a shop has room.
+Scenes: `hero_studio/wild_shop`, `wild_tailors`; spec `client_shop`.
 
 **Decided here**
 - A piece lane wear has not sewn yet may have its place already: `Wardrobe.COMING`. It is shown nowhere, and the spec says when it has to leave that list.
