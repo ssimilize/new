@@ -9,6 +9,7 @@ section tasks. State and API: the headers of `src/server/init.luau` and `src/cli
 | Kind | Sign | What one does | When it goes wrong | Feast |
 |---|---|---|---|---|
 | `boo` (anywhere) | the back of a grazing wild one | sneak up as a kitten, pop big behind it | it looks: it sees you, nothing happens | it jumps, giggles, drops a treat |
+| `hitch` (anywhere) | somebody small hops up and down beside the way and waves; only when she has done nothing but ride for 25 s | ride past, he hops onto her head; he stretches and peeks: a size larger; he shivers: a smaller one | he gets off without a present | he cheers, gets off and runs ahead to the next thing there is to do; 40 stars, six times a game day |
 | `bridge` | a queue at a torn bridge | lie across as a house and hold; let go when it tickles | a small one splashes, a laugh shakes them off | they march over you |
 | `keyhole` | a mouse before a wardrobe and a tiny door | slide the thing small, carry it in on your back, slide it big | who grows inside flies out like a cork | the mouse sits on it |
 | `lookout` | two huge prints on a square | stand up as a hill, turn, tap what glitters (3 of 6) | too small: a stretch and a hop | marks on the map for what was found |

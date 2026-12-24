@@ -4,12 +4,14 @@
 
 	Save      done = { [task] = game day }        paid once a game day (24 minutes); playing it for fun is always open
 	          boo = { day, n }                    wild ones startled for stars today (Boo)
+	          hitch = { day, n }                  rides given for stars today (Hitch)
 	          tries = { [way] = n }               ways to a friend that have got away (Ways)
 	          ponds = { [task] = { size, at, play, full } }      my footprints that fill with water (Kinds/Pond)
 	          flags = { [task] = { won, s } }     the flags I have won there, my best seconds (Flags); Global quick = who is quickest
 	Session   now = false | { task, kind, at, ... }      what I am in the middle of; a kind adds its own words (a race: gate)
 	          ways = { [way] = { line, stuff, tries } }      who waits for me on this shelf (Ways)
 	                                                    house: which one breathes for me (House)
+	          hitch = false | { seed, land, x, z, act, wish, glad?, to? }     who rides along with me (Hitch)
 	          run = { [task] = unix }                   mouse holes I came through of late; all six of a land within Config.RUN
 	                                                    seconds are its silver piece "run"
 	Global    open = { [task] = { kind, land, x, z, seed, till = false | unix, now } }
@@ -23,6 +25,7 @@
 	  Tasks:Ever(player, kind) -> boolean         has she ever finished one of this kind
 	  Tasks:Finish(player, task) -> boolean       the server saw it solved: pays, once a game day
 	  Tasks:Place(task) -> its row in Config.PLACES
+	  Tasks:Hitch(player) -> nil | who rides along with her: { act, x, z, wish, glad? } (Hitch)
 	  Tasks:Hint(player, task?) -> nil | { key?, to?, x?, z?, near?, size?, set?, what?, n? }     what somebody who knows the game does next, in
 	              this order: make `key` as big as `to`, go to x z (as exactly as `near` studs, 2 is enough without it), be as big as `size`, with `set` get off and leave it there, Act { what, n }. Without task: the one she is in
 
@@ -57,6 +60,7 @@ local Config = require(ReplicatedStorage.Systems.Tasks.Config)
 local Rules = require(ReplicatedStorage.Systems.Tasks.Rules)
 local Watch = require(ReplicatedStorage.Systems.Tasks.Watch)
 local Boo = require(script.Boo)
+local Hitch = require(script.Hitch)
 local Flags = require(script.Flags)
 local House = require(script.House)
 local Sleep = require(script.Sleep)
@@ -69,7 +73,14 @@ local Tasks = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { done = {}, boo = { day = 0, n = 0 }, tries = {}, ponds = {}, flags = {} }
+			return {
+				done = {},
+				boo = { day = 0, n = 0 },
+				hitch = { day = 0, n = 0 },
+				tries = {},
+				ponds = {},
+				flags = {},
+			}
 		end,
 	},
 }
@@ -267,6 +278,11 @@ function shelf.Solve(task: string, players: { any })
 end
 
 -- ─── What everybody else may ask ─────────────────────────────────────────────────────
+
+-- Who rides along with her: nil | { act = "waits" | "rides" | "off", x, z, wish = the size he would like, glad? }
+function Tasks:Hitch(player: any): any
+	return Hitch.Of(player)
+end
 
 function Tasks:Place(task: string): any
 	return places[task]
@@ -629,6 +645,7 @@ function Tasks.Init(context)
 	end)
 
 	Boo.Init(ctx, shelf)
+	Hitch.Init(ctx, shelf)
 	Ways.Init(ctx, shelf, places)
 	House.Init(ctx, shelf)
 	Sleep.Init(ctx, shelf)
@@ -644,12 +661,13 @@ end
 
 function Tasks.PlayerAdded(player)
 	local session = ctx:Session(player)
-	session.now, session.ways, session.run = false, {}, {}
+	session.now, session.ways, session.run, session.hitch = false, {}, {}, false
 	shelf.ShowMine(player)
 end
 
 function Tasks.PlayerRemoving(player)
 	Ways.Gone(player)
+	Hitch.Gone(player)
 	leave(player)
 	Flags.Gone(player)
 end

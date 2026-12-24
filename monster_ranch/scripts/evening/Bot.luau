@@ -287,6 +287,11 @@ function Bot:_write()
 			then "fight"
 			elseif type(self:Client("session.Hold.now")) == "table" then "hold"
 			else Mount and Mount:Busy(self.player)
+		local Tasks = self.h:System("Tasks")
+		local hitch = not busy and Tasks and Tasks:Hitch(self.player)
+		if hitch and hitch.act == "rides" then
+			busy = "a passenger"
+		end
 		self.diary:Second(self.wrote, if key and Big then Big:Size(key) else 0, busy)
 		local at = self:At()
 		self.diary:New(self.wrote, "land " .. self.Lands.at(at.x, at.z)) -- another world under her feet
@@ -534,6 +539,21 @@ function Bot:Toward(x: number, z: number): number
 	return self:Far(x, z)
 end
 
+-- Somebody hopped onto her head on the way (Tasks:Hitch): three seconds later she has understood which size he would like.
+function Bot:_passenger()
+	local Tasks = self.h:System("Tasks")
+	local hitch = Tasks and Tasks:Hitch(self.player)
+	if not hitch or hitch.act ~= "rides" then
+		self.carries = nil
+		return
+	end
+	self.carries = self.carries or { since = self:Now() }
+	if not self.carries.asked and self:Now() > self.carries.since + 3 and hitch.wish ~= self:Size() then
+		self.carries.asked = true
+		self:Try("Big.Size", { key = self:Key(), size = hitch.wish })
+	end
+end
+
 -- till() = true ends the way before she is there.
 function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
 	if self:Far(x, z) > 60 then
@@ -557,6 +577,7 @@ function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
 		if not fine then
 			self:Stuck("mount", "Mount.Walk says: " .. tostring(why))
 		end
+		self:_passenger()
 		self:Wait(0.2)
 		if self:Far(x, z) > far - step * 0.3 then
 			tries += 1
