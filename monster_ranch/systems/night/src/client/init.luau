@@ -8,6 +8,7 @@
 	Asks      Home: Yard Mine RegisterSizes Act     Hud: Offer Put Quiet     Mount: Place Size Eye     Big: Lights Glow Refuse, Fingers if it is there
 ]]
 
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Live = require(ReplicatedStorage.Packages.Live)
 local HomeRules = require(ReplicatedStorage.Systems.Home.Rules)
@@ -34,6 +35,8 @@ local pull: any
 local asking, look, still, bump, rise = 0, 0, 0, 0, nil :: any
 local last: Vector3? = nil
 local glass: { () -> () }? = nil
+local hint: (() -> ())? = nil -- the finger of light that shows how one pulls
+local pulled = false
 local offers: { [string]: () -> () } = {}
 local live = {
 	hand = Live.Value(0),
@@ -85,6 +88,7 @@ function Night:Draw(from: string, to: string, size: number)
 		if show ~= on then
 			return
 		elseif ok and got.ok then
+			pulled = true
 			local mine = ctx.Player.UserId
 			local function place(id: string): any
 				if id == "me" then
@@ -242,6 +246,34 @@ local function put(on: boolean)
 	end
 end
 
+-- Until she has pulled a light for the first time, a finger of light does it: on something that glows, the one nearest to her.
+local function teach(on: boolean, at: Vector3)
+	on = on and not pulled and not show.done and (ctx.Store:Get("profile.Night.best") or 0) == 0
+	if on and not hint then
+		hint = ctx:Get("Hud"):Finger("drag", function()
+			local camera = workspace.CurrentCamera
+			if not show or not camera then
+				return nil
+			end
+			local best, far = nil, math.huge
+			for id, thing in show.things do
+				if thing.lights > 0 then
+					local place, _, tall = show:Where(id)
+					local point, seen = camera:WorldToViewportPoint(place + V(0, tall * 0.4, 0))
+					local d = (place - at).Magnitude
+					if seen and d < far then
+						best, far = Vector2.new(point.X, point.Y), d
+					end
+				end
+			end
+			return best and best - GuiService:GetGuiInset()
+		end, 2)
+	elseif not on and hint then
+		hint()
+		hint = nil
+	end
+end
+
 -- She stands still: the picture rises, so that the bell and the ways are in it. She walks, or looks around: it is hers again.
 local function lens(dt: number, at: Vector3, mine: boolean)
 	local moved = last and (at - last).Magnitude > 0.04
@@ -342,6 +374,7 @@ local function step(dt: number)
 	end
 	mine = mine and show ~= nil
 	put(mine)
+	teach(mine, at)
 	pull:Step(dt)
 	if mine then
 		local row = show.row
@@ -361,6 +394,7 @@ end
 
 function Night.Init(context)
 	ctx = context
+	pulled = false
 	pull = Pull.new(ctx, {
 		Show = function()
 			return if Night:Mine() and not show.done then show else nil
@@ -372,6 +406,10 @@ function Night.Init(context)
 	ctx.Bin:Add(function()
 		pull:Destroy()
 		put(false)
+		if hint then
+			hint()
+			hint = nil
+		end
 		if rise then
 			rise:Release(0)
 			rise = nil
