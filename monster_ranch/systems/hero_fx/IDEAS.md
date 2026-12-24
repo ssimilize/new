@@ -58,3 +58,7 @@ Every set has a trail and footsteps of its own; the others are found with the he
 | stitches | stitches | cactus |
 
 Every film ends with a wipe that belongs to its story (a wall of fire, a yawn, a book that shuts, curtains, a gate, foam ...), because the wipe is also what hides the way back to the world.
+
+Set aside, 24 Dec 2026: a wave that runs through her companions when she lands hard. It would be a few lines in `Build/Pack.luau` (21 of
+22 auras stand on it, each companion has its own `lift`), but nobody would see it: nobody jumps on the ranch (JumpHeight is 0), and the
+flight draws its own figure. Worth it the day she can jump or lands with her aura on.

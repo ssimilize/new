@@ -30,6 +30,8 @@ Every set tells **one idea** in all five of its effects (`design/hero/sets.json`
 - `tools/film.luau` a strip of a scene in seconds, without a browser: `lune run systems/hero_fx/tools/film surge_wish 4 420` writes `build/shots/fx_surge_wish.png`
   (`FX_SKY=day|pale|night`). It shows shapes, timing and sounds; for the real light use `python tools/shot.py hero_fx/surge_wish --strip 4`.
 - `tools/table.py` writes the table below from the pieces: run it after a new one.
+- `tools/gif.py` a whole awakening as a smooth GIF (15 pictures a second): `python tools/slot.py shot python systems/hero_fx/tools/gif.py comet surge`
+  or `all`. It writes `build/gifs/<set>.gif`, and `build/gifs/check/<set>.jpg` with every eighth picture to look it over.
 - `tools/weigh.luau` which drawing costs how many triangles: `lune run systems/hero_fx/tools/weigh aura/surge`.
 - `tools/measure.luau` the budgets, played: every spec in `tests/` is one line. `FX_ONLY=surge FX_SAY=1 lune run scripts/test -- hero_fx` measures one set and prints the numbers.
 
