@@ -31,7 +31,9 @@ ring daisies 4 0,18 136 x1.6-2.4 from98 to136
 
 at bridge -10,356 up9.1 turn-75
 
-at boulder -120,362 horse x1.3 turn40
+at boulder -92,366 horse x1.3 turn40
+free -125,368 26
+free 75,390 58
 at goose -62,432 y20 horse x1 turn180 breathe0.03
 at goose -152,418 horse x1 turn60 breathe0.03
 at goose -138,416 horse x0.8 turn100 breathe0.03

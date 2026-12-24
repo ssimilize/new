@@ -9,6 +9,7 @@
 	  ring <recipe> count x,z r [options]          around a place, evenly; `from` and `to` in degrees leave a gap
 	  line <recipe> every x,z x,z .. [options]     along a line, one every so many studs, front to its right side
 	  strew <a,b,c> count x,z r [options]          by itself inside a circle: never in water, on roads, cliffs or spots
+	  free x,z r                                   nothing is strewn there (another system wants the place)
 
 	  options   kitten | horse | house | hill     its natural size: it has a key, a golden rim, and can be shrunk and pocketed
 	            x1.5 or x1-2 scale      turn30 (0 = front to the south, 90 = east)      in, out (rings)      pitch-90   roll5
@@ -123,6 +124,7 @@ end
 
 local made: { [string]: { all: { any }, keyed: { [number]: any } } } = {}
 local natural: { [string]: number } = {}
+local bare: { [string]: { { number } } } = {} -- the rows `free` of each land: x, z, r from its middle
 
 local UNKNOWN = { 6, 6, 6, 0 }
 
@@ -130,6 +132,7 @@ local UNKNOWN = { 6, 6, 6, 0 }
 -- other: these rows instead of those of the land.
 local function build(id: string, rest: () -> (), other: string?): any
 	local home = Lands.ById[id]
+	bare[id] = {}
 	local all, keyed, count, gone = {}, {}, 0, {}
 	local rows = script.Parent.Rows:FindFirstChild(id)
 	local text = other or (if rows then require(rows) :: any else "")
@@ -265,6 +268,9 @@ local function build(id: string, rest: () -> (), other: string?): any
 			local x, z = point(words[3])
 			local o = options(words, 4)
 			keep(add(name, x, z, rad(o.turn or 0), o, rng:Float(o.low, o.high)), number(o))
+		elseif verb == "free" then
+			local x, z = point(name)
+			table.insert(bare[id], { x, z, words[3] })
 		elseif verb == "on" then
 			local dx, dy, dz = point(words[3])
 			local o = options(words, 4)
@@ -370,6 +376,11 @@ function Things.free(id: string, x: number, z: number, room: number, others: { a
 	end
 	if Ground.Slope(x, z) > 0.6 then
 		return false
+	end
+	for _, one in bare[id] or {} do
+		if (home.x + one[1] - x) ^ 2 + (home.z + one[2] - z) ^ 2 < (one[3] + room) ^ 2 then
+			return false
+		end
 	end
 	for _, other in others or {} do
 		local apart = room + min(other.wide * 0.4, 40)
