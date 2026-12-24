@@ -27,6 +27,8 @@ Pad: A holds, the left stick moves the hand. Keys: Space and the arrows. Nobody 
 - **Without lights** there is nothing to give back, so the only question is its favourite treat.
 - **Its favourite** is something to eat from its own world.
 - **It ends by itself**: a game after at most 20 s (from 9 s on it helps along), holding after 45 s. Whoever puts the phone away loses nothing.
+- **Nobody waits for a picture.** After three seconds the game begins with the body that is there and, when the hands have not come, with two white
+  mittens; the real ones take their place as soon as they are loaded.
 - **White gloves for everybody.** The hands are the same whatever she wears.
 - **Two fingers, never a whole hand**, a third as wide as its face, from the side of the thumb and a little from below. They never lie on its
   eyes or its mouth: a finger that is there strokes its cheek or its chin (`Lap:_skin`, with a spec).

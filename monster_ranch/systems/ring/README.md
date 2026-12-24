@@ -63,6 +63,13 @@ starts and fetched when a fight begins (24 Dec 2026, found because the first fil
   large sinks. Both faces are in the picture in every clash (`tests/picture.spec.luau`: at least 78 % of the time, except for the catapult).
 - **Who may walk in** (NUMBERS.md 21.15): Roblox friends of whoever began it. Everybody else once she holds up the paw, or once it has lasted a
   minute. Never into a fight of the story. If the owner leaves, it is the fight of whoever still stands there.
+- **The bow waits for the bodies.** While one of the two has not come to her phone the first beat is put off (`Ring.Stay`), four seconds at most and
+  once a fight; with the last "it is here" the bow begins there and then. Whoever has both already notices nothing.
+- **They look at each other as actors do**: the eyes go to the other one, the face stays within 50 degrees of the lens (`Places.gaze`). Whoever really
+  looked across the rows would show us the back of its head.
+- **The body of glass** stands to the right of whoever has left it, a step behind (`Places.glass`): between the two for mine, before the ladder for
+  the other one's. It jumps and breaks when it hits, and is gone with a twinkle when it does not.
+- **What lies under them** is a soft pool of light, gold for hers and blue for the other one: no hard discs.
 - **A weather is a law** (`shared/Laws.luau`, 21.2). It is what it was at the bow, to the end. Behind (golden) is what everybody sees: fewer who can
   still play, then more stars round the head; a wild one never is, its lights have flown off. A tie under candy asks for no tap. Ice holds the body,
   not the monster: another one may hop in. The glass of a prism hits only what it beats, never the same body. A weather that comes in the middle changes nothing.
