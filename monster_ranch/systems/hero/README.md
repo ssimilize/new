@@ -70,8 +70,8 @@ is a `call` of that size when the show lets me (`show:May`), a `shove` in a tie;
 `lost` in the same frame. Twelve powers: `Powers.Cast`.
 
 `at` as a function is asked every frame, so she keeps hold of what moves. `done` = fn, called once when it is over.
-By herself she hears `Big.Sized` (pull, pour, feed) and `Big.Refused` (no): nobody calls her for light. Whoever has the finger on a thing says
-`Hero:Held(key, at?, tall?, want?)`, and `Hero:Held(false)` when it lets go; she reaches for it, and what she is doing with light already goes on.
+By herself she hears `Big.Sized` (pull, pour, feed) and `Big.Refused` (no): nobody calls her for light. `Big.Held` (the finger lies on a thing) makes her reach for it; whoever has a finger
+of their own says `Hero:Held(key, at?, tall?, want?)`, and `Hero:Held(false)` when it lets go, and what she is doing with light already goes on.
 
 ## On a monster
 

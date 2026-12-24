@@ -230,6 +230,10 @@ function Door:Start()
 			ctx.Cue:Publish("Felt", news.user, news.id)
 		end
 	end)
+	-- A finger lies on a thing: she reaches for it, in the same frame.
+	ctx.Cue:Subscribe("Big.Held", function(key: any, at: Vector3?, tall: number?, want: number?)
+		self:Held(key, at, tall, want)
+	end)
 	ctx.Cue:Subscribe("Big.Sized", function(key: string, size: number?, was: number?)
 		-- Somebody else feeds the one they ride: that is in the key.
 		local user = tonumber(string.match(key, "^m_(%d+)_"))
