@@ -168,6 +168,7 @@ return {
 		["Still Warm"] = "Aún calentita",
 		["Broken Light"] = "Luz partida",
 		["Count to Three"] = "Cuenta hasta tres",
+		["One More"] = "Una más",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -336,5 +337,6 @@ return {
 		["Still Warm"] = "Ainda quentinho",
 		["Broken Light"] = "Luz partida",
 		["Count to Three"] = "Conte até três",
+		["One More"] = "Só mais uma",
 	},
 }

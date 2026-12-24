@@ -13,7 +13,10 @@ local Hero = world.hero()
 local piece = Hero.Make.piece(path)
 local hero = Preview.hero(world.scene, { set = piece.set or "surge", own = who == "own" })
 local effect = hero:Effect(Versions.of(piece, as))
+local waited = 0
 while not effect.state do
+	waited += 1
+	assert(waited < 600, path .. " never starts: it throws in its start, or its file is half written")
 	world.scene:Step(1 / 30)
 	hero:Step(1 / 30)
 end
