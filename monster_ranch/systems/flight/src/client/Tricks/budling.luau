@@ -4,7 +4,7 @@ return {
 	gust = "flight/halo",
 	show = function(s)
 		if s:Past(0) then
-			s:Do("sneeze", { seconds = 1.15 })
+			s:Do("sneeze", { quiet = true, seconds = 1.15 })
 		end
 		local gone = s:Ramp(0.62, 0.68)
 		s.pitch = -14 * s:Hump(0, 0.66) + 16 * s:Hump(0.62, 0.95)

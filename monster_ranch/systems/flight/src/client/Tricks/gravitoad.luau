@@ -29,7 +29,7 @@ return {
 			)
 			for index = 1, licks do
 				if s:Past(index / licks * 1.1 - 0.06) then
-					s:Sound("gulp", 1 + index * 0.1, 0.7)
+					s:Sound("gulp", 1 + index * 0.1, 0.5)
 					s:Squash(0.3)
 				end
 			end

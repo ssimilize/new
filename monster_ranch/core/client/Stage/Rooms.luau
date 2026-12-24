@@ -254,6 +254,53 @@ local whale = song(
 	{ { 0, 0, 1.6, -5 }, { 1.7, 5, 1.8, -3 } },
 	{ attack = 0.4, release = 0.6, filter = { "Lowpass12dB", 700 } }
 )
+local gong = once({
+	sample = "sine",
+	pitch = 0.51,
+	gain = 0.07,
+	decay = 1.2,
+	long = 3,
+	release = 0.4,
+	shake = { 2.3, 0.3 },
+	twin = { 14.2, 0.4 },
+})
+local gull = song(
+	"nose",
+	79,
+	0.1,
+	{ { 0, 4, 0.3, 4 }, { 0.38, 4, 0.16, 5 }, { 0.58, 4, 0.16, 5 }, { 0.78, 2, 0.22, 5 } },
+	{ filter = { "Bandpass", 2300, 1 }, attack = 0.03 }
+)
+local siren = song(
+	"horn",
+	69,
+	0.018,
+	{ { 0, 5, 0.5 }, { 0.5, 0, 0.5 }, { 1, 5, 0.5 }, { 1.5, 0, 0.6 } },
+	{ filter = { "Lowpass12dB", 800 }, attack = 0.04 }
+)
+local horn = song(
+	"reed",
+	60,
+	0.03,
+	{ { 0, 0, 0.1 }, { 0.17, 0, 0.3 } },
+	{ filter = { "Lowpass12dB", 900 }, twin = { 4, 0.8 } }
+)
+local anvil =
+	many({ sample = "sine", pitch = 5.1, gain = 0.03, decay = 0.25, long = 0.7, twin = { 5.7, 0.5 } }, 3, 1.4)
+local clock = song(
+	"bar",
+	84,
+	0.05,
+	{ { 0, 5, 0.02 }, { 0.5, 0, 0.02 }, { 1, 5, 0.02 }, { 1.5, 0, 0.02 } },
+	{ filter = { "Bandpass", 2400, 1 } }
+)
+local squeak = song(
+	"nose",
+	81,
+	0.035,
+	{ { 0, -5, 0.1, 7 }, { 0.16, 2, 0.12, -5 } },
+	{ filter = { "Bandpass", 2100, 1 }, attack = 0.03 }
+)
 local star = once({ sample = "sine", pitch = 5.45, gain = 0.02, decay = 0.7, long = 2, release = 0.3 })
 
 local function room(decay: number, wet: number, dull: number): any
@@ -338,6 +385,63 @@ local List: { [string]: any } = {
 			{ sample = "sine", loop = true, midi = 36, gain = 0.09, attack = CHANGE, shake = { 0.11, 0.6 } },
 		},
 		calls = { { 7, 16, bleep }, { 3, 7, star } },
+	},
+
+	-- The dreams (content/Dreams): each has the air of its own story.
+	shrine = { -- a summer evening, and the bell of the hill
+		room = room(1.4, -16, 4500),
+		bed = { wind(0.26, 1.7, "Bandpass", 1500, { 0.2, 0.6 }) },
+		calls = { { 2, 5, cricket }, { 5, 12, chimes }, { 9, 20, gong }, { 12, 26, firework } },
+	},
+	kaiju = { -- the harbour, and something that breathes behind it
+		room = room(1.8, -16, 4000),
+		bed = { wind(0.45, 0.8, "Bandpass", 620, { 0.16, 0.7 }) },
+		calls = { { 6, 13, gull }, { 9, 20, siren }, { 11, 24, distant }, { 16, 34, whale } },
+	},
+	neon = { -- the hall is full
+		room = room(2, -14, 6000),
+		bed = { wind(0.4, 1.5, "Bandpass", 1300, { 1.7, 0.4 }) },
+		calls = { { 3, 8, shout }, { 5, 11, bleep }, { 14, 30, firework } },
+	},
+	comic = { -- a city from its roofs
+		room = room(0.9, -18, 5000),
+		bed = { wind(0.36, 1, "Bandpass", 500, { 0.4, 0.3 }) },
+		calls = { { 4, 10, horn }, { 9, 20, siren }, { 5, 12, tram }, { 6, 14, gull } },
+	},
+	temple = { -- marble, and all winds of the world
+		room = room(2.8, -14, 6500),
+		bed = { wind(0.5, 1.6, "Bandpass", 1250, { 0.14, 0.7 }) },
+		calls = { { 4, 9, chimes }, { 8, 18, finch }, { 14, 32, distant } },
+	},
+	halls = { -- lamps hum, tiles drip, and somebody is round the corner
+		room = room(3, -13, 2600),
+		bed = {
+			{
+				sample = "reed",
+				loop = true,
+				pitch = 0.36,
+				gain = 0.03,
+				attack = CHANGE,
+				filter = { "Bandpass", 420, 1.5 },
+				shake = { 0.7, 0.3 },
+			},
+		},
+		calls = { { 2, 5, drip }, { 7, 16, pebbles }, { 12, 26, owl } },
+	},
+	castle = { -- a high wall in the wind; below it a forge and a feast
+		room = room(1.9, -15, 4000),
+		bed = { wind(0.42, 0.95, "Bandpass", 640, { 0.15, 0.6 }) },
+		calls = { { 6, 14, anvil }, { 5, 12, crackle }, { 10, 22, shout }, { 20, 45, distant } },
+	},
+	toys = { -- a bedroom at night, seen from the carpet
+		room = room(0.6, -19, 3600),
+		bed = { wind(0.14, 0.7, "Bandpass", 380, { 0.2, 0.5 }) },
+		calls = { { 2, 5, clock }, { 6, 14, squeak }, { 9, 20, chimes } },
+	},
+	sugar = { -- a river of chocolate, thick and slow
+		room = room(1.2, -18, 3800),
+		bed = { wind(0.12, 0.6, "Lowpass12dB", 420, { 0.25, 0.4 }) },
+		calls = { { 4, 9, plinks }, { 8, 17, frog }, { 9, 20, chimes } },
 	},
 	top = { -- the quiet: a thin high wind and all the time in the world
 		room = room(4.5, -11, 6000),

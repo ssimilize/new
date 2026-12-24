@@ -4,7 +4,7 @@ return {
 	show = function(s)
 		local shouts = 3
 		if s:Past(0) then
-			s:Do("yawn", { seconds = 0.9 })
+			s:Do("yawn", { quiet = true, seconds = 0.9 })
 			s:Mood("excited")
 		end
 		local out = 0
@@ -12,7 +12,6 @@ return {
 			local at = 0.18 + index * 0.27
 			out += s:Hump(at, at + 0.2)
 			if s:Past(at) then
-				s:Sound("trick.echo", 1.3 - index * 0.15, 1 - index * 0.25)
 				s:Squash(-0.25 + index * 0.06)
 				s:Kick(5 - index)
 				if index == 0 then

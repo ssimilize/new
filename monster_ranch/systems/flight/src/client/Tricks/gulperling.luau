@@ -3,7 +3,7 @@ return {
 	seconds = 1.6,
 	show = function(s)
 		if s:Past(0) then
-			s:Do("yawn", { seconds = 1.15 })
+			s:Do("yawn", { quiet = true, seconds = 1.15 })
 			s:Mood("excited")
 		end
 		s:Toy(
@@ -36,12 +36,10 @@ return {
 				end
 			end
 			if s:Every(0.18) then
-				s:Sound("gulp", 1.3, 0.4)
 				s:Squash(0.1)
 			end
 		elseif s:Past(1.05) then
 			s:Do("bump")
-			s:Sound("burp", if s.k == 1 then 1.6 else 0.8)
 			s:Burst("poof", s:Mouth(), s.tall / 11)
 			s:Burst("bubbles", s:Mouth(), s.tall / 9)
 			s:Shake(0.4)

@@ -7,7 +7,6 @@ return {
 			s:Do("stretch")
 		elseif s:Past(0.4) then
 			s:Do("shiver", { seconds = 0.7 })
-			s:Sound("trick.cloud", 0.7)
 			s:Sky(0.8, s.light)
 		elseif s:Past(1.15) then
 			s:Do(if s.k == 1 then "tumble" else "cheer")
@@ -27,11 +26,6 @@ return {
 			watch * CFrame.new(0, 0, 0.22 * s.tall) * CFrame.Angles(0, 0, turn * s.side),
 			s:By(1.2, 1.4, 1.55, 1.7)
 		)
-		for index = 0, 3 do
-			if s:Past(0.1 + index * (0.18 + index * 0.06)) then
-				s:Sound("tick", 1.4 - index * 0.25, 0.9)
-			end
-		end
 	end,
 	gift = function(s, t)
 		local at = CFrame.new(s:Child()) * s.eye.Rotation * CFrame.new(0, 0, -3)

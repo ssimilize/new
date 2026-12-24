@@ -7,7 +7,6 @@ return {
 			s:Do("peek")
 		elseif s:Past(0.35) then
 			s:Do("hop")
-			s:Sound("trick.bubble", 0.7)
 			s:Kick(6)
 			s:Sky()
 		elseif s:Past(0.85) then

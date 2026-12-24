@@ -35,7 +35,6 @@ return {
 				s:Burst("sparkle", s:Her(0, 0, 0.3), s.tall / 7)
 				s:Sky()
 			end
-			s:Sound("chain")
 		end
 	end,
 	-- A thread runs from the child to the hoops ahead.

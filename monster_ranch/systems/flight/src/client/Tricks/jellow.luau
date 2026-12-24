@@ -12,7 +12,6 @@ return {
 		for index = 0, 2 do
 			if s:Past(index / 3 + 0.31) then
 				s:Squash(0.28)
-				s:Sound("jump", 0.8 + index * 0.2, 0.7)
 				s:Burst("ring", s:Her(0, -0.3, 0), s.tall / 7)
 				s:Kick(3)
 			end

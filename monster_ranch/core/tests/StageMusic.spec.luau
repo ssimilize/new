@@ -34,79 +34,92 @@ return function(t)
 	end
 
 	describe("Songs", function()
-		it("all nine stay in their key, sit on their chords and play their parts by energy", function()
-			local c = client()
-			local Music, Songs, Instruments = load(c, "Music"), load(c, "Songs"), load(c, "Instruments")
-			local inKey =
-				{ [0] = true, [2] = true, [4] = true, [5] = true, [7] = true, [9] = true, [11] = true }
-			local count = 0
-			for id, song in Songs do
-				count += 1
-				local heard = {}
-				for _, energy in { 0.1, 0.5, 1 } do
-					local player = Music.new(Songs)
-					player:World(id)
-					player:Energy(energy)
-					local parts = {}
-					local onChord, strong = 0, 0
-					for step = 0, Music.STEPS * Music.BARS - 1 do
-						local chord = {}
-						for _, pc in player:Chord(step) do
-							chord[pc % 12] = true
-						end
-						for _, note in player:Step(step) do
-							parts[note.part] = true
-							if not Instruments[note.instrument] then
-								error(id .. " has no instrument " .. note.instrument)
+		it(
+			"all of them, nine worlds and the dreams, stay in their key, sit on their chords and play their parts by energy",
+			function()
+				local c = client()
+				local Music, Songs, Instruments = load(c, "Music"), load(c, "Songs"), load(c, "Instruments")
+				local inKey =
+					{ [0] = true, [2] = true, [4] = true, [5] = true, [7] = true, [9] = true, [11] = true }
+				local count = 0
+				for id, song in Songs do
+					count += 1
+					local heard = {}
+					for _, energy in { 0.1, 0.5, 1 } do
+						local player = Music.new(Songs)
+						player:World(id)
+						player:Energy(energy)
+						local parts = {}
+						local onChord, strong = 0, 0
+						for step = 0, Music.STEPS * Music.BARS - 1 do
+							local chord = {}
+							for _, pc in player:Chord(step) do
+								chord[pc % 12] = true
 							end
-							if note.midi then
-								if not inKey[(note.midi - song.key) % 12] and not chord[note.midi % 12] then
-									error(
-										string.format(
-											"%s: %s plays %d, out of the key",
-											id,
-											note.part,
-											note.midi
+							for _, note in player:Step(step) do
+								parts[note.part] = true
+								if not Instruments[note.instrument] then
+									error(id .. " has no instrument " .. note.instrument)
+								end
+								if note.midi then
+									if
+										not inKey[(note.midi - song.key) % 12] and not chord[note.midi % 12]
+									then
+										error(
+											string.format(
+												"%s: %s plays %d, out of the key",
+												id,
+												note.part,
+												note.midi
+											)
 										)
-									)
-								end
-								if note.part == "bass" and step % Music.STEPS == 0 then
-									expect(chord[note.midi % 12] == true).toBe(true)
-								end
-								if note.part == "tune" and step % 8 == 0 then
-									strong += 1
-									onChord += if chord[note.midi % 12] then 1 else 0
+									end
+									if note.part == "bass" and step % Music.STEPS == 0 then
+										expect(chord[note.midi % 12] == true).toBe(true)
+									end
+									if note.part == "tune" and step % 8 == 0 then
+										strong += 1
+										onChord += if chord[note.midi % 12] then 1 else 0
+									end
 								end
 							end
 						end
-					end
-					if onChord / strong < 0.6 then
-						error(
-							string.format(
-								"%s: only %d of %d strong notes sit on the chord",
-								id,
-								onChord,
-								strong
+						if onChord / strong < 0.6 then
+							error(
+								string.format(
+									"%s: only %d of %d strong notes sit on the chord",
+									id,
+									onChord,
+									strong
+								)
 							)
-						)
+						end
+						local number = 0
+						for _ in parts do
+							number += 1
+						end
+						table.insert(heard, number)
 					end
-					local number = 0
-					for _ in parts do
-						number += 1
+					expect(heard[1] >= 2 and heard[1] < heard[2] and heard[2] < heard[3]).toBe(true)
+					expect(#song.tune).toBe(Music.BARS)
+					expect(#song.hook.tune).toBe(Music.BARS)
+					for _, page in { "home", "top", "dive", "land" } do
+						if not song[page] then
+							error(id .. " has no page " .. page)
+						end
 					end
-					table.insert(heard, number)
 				end
-				expect(heard[1] >= 2 and heard[1] < heard[2] and heard[2] < heard[3]).toBe(true)
-				expect(#song.tune).toBe(Music.BARS)
-				expect(#song.hook.tune).toBe(Music.BARS)
-				for _, page in { "home", "top", "dive", "land" } do
-					if not song[page] then
-						error(id .. " has no page " .. page)
+				expect(count >= 9).toBe(true)
+				-- A dream is flown between the first and the fourth floor: its key lies on the way up.
+				local content = c.world.game:GetService("ReplicatedStorage").Content
+				for _, dream in c:require(content.Dreams).List do
+					local key = Songs[dream.id] and Songs[dream.id].key
+					if key and (key < 3 or key > 6) then
+						error(dream.id .. " is not on the way up")
 					end
 				end
 			end
-			expect(count).toBe(9)
-		end)
+		)
 
 		it("changes the world on the bar line, without a gap", function()
 			local c = client()
@@ -581,6 +594,90 @@ return function(t)
 			Stage.Sound:Play("bang")
 			expect(#c.world.log.notes >= 3).toBe(true)
 			expect(problems(c)).toEqual({})
+		end)
+
+		it("has a sound of its own for every pet's trick and every finale", function()
+			local c, Stage = client()
+			local names, game = Stage.Sound:Names(), c.world.game:GetService("ReplicatedStorage")
+			local count = 0
+			for _, line in c:require(game.Content.Lines).List do
+				if not table.find(names, "trick." .. line.id) then
+					error("no sound for " .. line.id)
+				end
+				count += 1
+			end
+			expect(count >= 36).toBe(true)
+			-- Not more than half of a phone's voices each, and a baby's ends in another way.
+			local Jokes = load(c, "Jokes")
+			for name, joke in Jokes do
+				for _, layers in { joke, joke.baby } do
+					local voices = 0
+					for _, layer in ipairs(layers) do
+						voices += if layer.twin then 2 else 1
+					end
+					if voices > 7 or not layers.loud then
+						error(name .. " has " .. voices .. " voices, loud " .. tostring(layers.loud))
+					end
+				end
+				if joke.baby then
+					c.world.log.notes = {}
+					Stage.Sound:Play(name, { baby = true })
+					expect(#c.world.log.notes >= 2).toBe(true)
+					c:Advance(2.6)
+				end
+			end
+		end)
+
+		it("has a rise and a hit for each awakening, neither with too many voices", function()
+			local c, Stage = client()
+			local Awakes, pairs_ = load(c, "Awakes"), 0
+			for name, sound in Awakes do
+				local voices = 0
+				for _, layer in ipairs(sound) do
+					voices += if layer.twin then 2 else 1
+				end
+				if voices > 8 or not sound.loud then
+					error(name .. " has " .. voices .. " voices, loud " .. tostring(sound.loud))
+				end
+				local id = string.match(name, "^awake%.(.+)$")
+				if id then
+					expect(Awakes["rise." .. id] ~= nil).toBe(true)
+					expect(table.find(Stage.Sound:Names(), name) ~= nil).toBe(true)
+					pairs_ += 1
+				end
+			end
+			expect(pairs_ >= 14).toBe(true)
+		end)
+
+		it("moves a tune as a whole into the key, however small the pet", function()
+			local c, Stage = client()
+			for _, pitch in { 0.74, 0.92, 1.1, 1.3 } do
+				c.world.log.notes = {}
+				Stage.Sound:Play("trick.prismite", { pitch = pitch })
+				local speeds = {}
+				for index, note in c.world.log.notes do
+					speeds[index] = note.speed
+				end
+				-- a note and a bell two octaves above it: still so
+				local steps = 12 * math.log(speeds[2] / speeds[1], 2)
+				close(steps, 24, 0.01)
+				c:Advance(2.6)
+			end
+		end)
+
+		it("takes back what still sounds or waits, and only that", function()
+			local c, Stage = client()
+			Stage.Sound:Play("trick.staticat")
+			Stage.Sound:Play("finale.boing")
+			c:Advance(0.1)
+			local pool = Stage.Sound._pool
+			local before = pool:Step() -- how many sound or wait
+			Stage.Sound:Stop("trick.staticat", 0.05)
+			c:Advance(0.1)
+			local after = pool:Step()
+			expect(after < before).toBe(true)
+			expect(after >= 3).toBe(true)
+			Stage.Sound:Stop("no such sound")
 		end)
 
 		it("stops drawing when it is quiet, and 300 sounds use at most 12 voices", function()

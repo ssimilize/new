@@ -14,13 +14,11 @@ return {
 			under = s:Her(0.7 - s:Ramp(0.55, 0.95) * 1.4, -0.2, 0.5)
 			if s:Past(0.72) then
 				s:Squash(0.7)
-				s:Sound("bump")
 			end
 		end
 		if s:Past(0.9) then
 			s:Do("hop")
 			s:Squash(-0.25)
-			s:Sound("jump")
 		end
 		if kick < 1 then
 			local at = under:Lerp(CFrame.new(s:Child()) * under.Rotation, kick)

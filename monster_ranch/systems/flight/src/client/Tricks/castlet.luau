@@ -9,7 +9,6 @@ return {
 			s:Do("hop")
 		elseif s:Past(0.42) then
 			s:Do("bump")
-			s:Sound("bump")
 			s:Squash(0.25)
 			s:Kick(4)
 			s:Burst("dust", spot, s.tall / 9, Color3.fromRGB(240, 208, 142))
@@ -28,7 +27,6 @@ return {
 		if s:Past(0.75) then
 			s:Drop("bucket")
 			s:Do("proud")
-			s:Sound("chain")
 			s:Sky()
 		end
 		if s.t > 0.55 then

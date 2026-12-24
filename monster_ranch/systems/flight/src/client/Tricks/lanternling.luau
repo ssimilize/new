@@ -11,7 +11,6 @@ return {
 		elseif s:Past(0.32) then
 			s:Drop("chilli")
 			s.critter:Gulp(1.4)
-			s:Sound("gulp")
 			s:Do("shake", { seconds = 0.5 })
 		end
 		local red = s:Ramp(0.4, 0.75) * (1 - s:Ramp(1.2, 1.5))
@@ -25,7 +24,7 @@ return {
 			end
 		end
 		if s:Past(0.8) then
-			s:Do("yawn", { seconds = 0.8 })
+			s:Do("yawn", { quiet = true, seconds = 0.8 })
 			s:Squash(-0.3)
 			s:Kick(9)
 			s:Shake(0.3)

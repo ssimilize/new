@@ -58,6 +58,9 @@ return function(JOBS, studio, stage, ORDER, band)
 	function JOBS.sounds()
 		local room = studio()
 		for _, name in room.Sound():Names() do
+			if stage("Jokes")[name] or stage("Awakes")[name] then
+				continue -- `score jokes`, `score awakes`
+			end
 			room.Mark(name)
 			local loop = stage("Sounds")[name][1]
 			if loop and loop.loop then
@@ -71,6 +74,56 @@ return function(JOBS, studio, stage, ORDER, band)
 			end
 		end
 		room.Write("sounds")
+	end
+
+	local PITCH = { 1.3, 1.1, 0.92, 0.74 } -- flight/Tricks/Act.luau
+
+	-- The jokes alone (Jokes.luau): the 36 tricks as an adult plays them, what differs for a baby, the twelve finales.
+	-- With a number 1 to 4 all of them at that strength.
+	function JOBS.jokes(strength)
+		local room = studio()
+		local sound = room.Sound()
+		local k = tonumber(strength)
+		local names = {}
+		for name in stage("Jokes") do
+			table.insert(names, name)
+		end
+		table.sort(names)
+		local function one(name: string, label: string, options: any)
+			room.Mark(label)
+			sound:Play(name, options)
+			room.Run(3)
+		end
+		for _, name in names do
+			local trick = string.sub(name, 1, 6) == "trick."
+			local kid = stage("Jokes")[name].baby ~= nil
+			if k then
+				one(name, name, { pitch = if trick then PITCH[k] else 1, baby = k == 1 })
+			else
+				one(name, name, { pitch = 1 })
+				if kid then
+					one(name, name .. "/baby", { pitch = 1, baby = true })
+				end
+			end
+		end
+		room.Write("jokes" .. (if k then "_" .. k else ""))
+	end
+
+	-- The hero's awakenings (Awakes.luau), each by itself, then as in the film: the rise, and one second later the hit.
+	function JOBS.awakes()
+		local room = studio()
+		local sound = room.Sound()
+		local names = {}
+		for name in stage("Awakes") do
+			table.insert(names, name)
+		end
+		table.sort(names)
+		for _, name in names do
+			room.Mark(name)
+			sound:Play(name, { pitch = 1 })
+			room.Run(3)
+		end
+		room.Write("awakes")
 	end
 
 	-- A sound with its name on it, so judge.py can weigh it against everything else.
@@ -94,10 +147,23 @@ return function(JOBS, studio, stage, ORDER, band)
 		end
 	end
 
+	-- One pet for each world, and the finale her friend answers with.
+	local CREW = {
+		{ "staticat", "strike" },
+		{ "bubblin", "bath" },
+		{ "pebblet", "disco" },
+		{ "mochibun", "cheese" },
+		{ "nullkit", "burp" },
+		{ "mossbun", "storm" },
+		{ "wyrmlet", "popcorn" },
+		{ "pengling", "candy" },
+		{ "dawnling", "sun" },
+	}
+
 	-- A flight through all nine worlds, every fourth in fever, with what a good player does: the way it sounds in the game.
 	function JOBS.flight(quality)
 		local room = studio(tonumber(quality))
-		local play = named(room)
+		local play, sound = named(room), room.Sound()
 		room.Band:World("toon")
 		room.Band:Energy(0.1)
 		room.Run(4)
@@ -118,17 +184,13 @@ return function(JOBS, studio, stage, ORDER, band)
 				if beat % 6 == 3 then
 					play("ring")
 				elseif beat == 8 then
-					play("trick." .. ({
-						"bolt",
-						"updraft",
-						"bubble",
-						"comet",
-						"copy",
-						"lasso",
-						"bloom",
-						"slam",
-						"echo",
-					})[index])
+					play(
+						"trick." .. CREW[index][1],
+						{ pitch = PITCH[index % 4 + 1], volume = 0.9, baby = index % 4 == 0 }
+					)
+				elseif beat == 10 then
+					sound:Stop("trick." .. CREW[index][1], 0.12)
+					play("finale." .. CREW[index][2], { pitch = 1 })
 				elseif beat == 11 then
 					play("cheer", { line = lines()[index * 4 - 3], kg = 20 * 3 ^ index })
 				elseif beat == 14 then
@@ -164,6 +226,42 @@ return function(JOBS, studio, stage, ORDER, band)
 		room.Band:Energy(0.1)
 		room.Run(4)
 		room.Write("flight" .. (if quality then "_q" .. quality else ""))
+	end
+
+	-- Every trick over the climb of its own world, then the finales, each over another song: can one hear the joke?
+	function JOBS.show()
+		local room = studio()
+		local play, sound = named(room), room.Sound()
+		local at: { [string]: { string } } = {}
+		for index, id in lines() do -- four for each world
+			local world = ORDER[(index + 3) // 4]
+			at[world] = at[world] or {}
+			table.insert(at[world], "trick." .. id)
+		end
+		local finales = {}
+		for name in stage("Jokes") do
+			if string.sub(name, 1, 7) == "finale." then
+				table.insert(finales, name)
+			end
+		end
+		table.sort(finales)
+		for index, name in finales do
+			table.insert(at[ORDER[(index - 1) % #ORDER + 1]], name)
+		end
+		for _, id in ORDER do
+			room.Band:World(id)
+			room.Band:Energy(0.7)
+			band.bang(room, id)
+			room.Run(2)
+			for _, name in at[id] do
+				room.Mark(name)
+				play(name, { pitch = 1, volume = 0.9 })
+				room.Run(2.6)
+				sound:Stop(name, 0.05)
+				room.Run(0.4)
+			end
+		end
+		room.Write("show")
 	end
 
 	-- The air of every place without music; first standing still, then with the wind of a flight.

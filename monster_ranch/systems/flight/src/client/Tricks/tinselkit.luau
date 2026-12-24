@@ -28,7 +28,6 @@ return {
 		)
 		if s:Past(0.6) then
 			s:Do(if s.k == 1 then "hop" else "cheer")
-			s:Sound("trick.echo", 1.1)
 			s:Burst("confetti", box * CFrame.new(0, s.tall * 0.3, 0), s.tall / 6)
 			s:Kick(7)
 			s:Sky()

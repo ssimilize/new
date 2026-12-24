@@ -9,10 +9,8 @@ return {
 			s:Do("hop")
 		elseif s:Past(0.28) then
 			s:Do("sit")
-			s:Sound("trick.blackhole", 0.8)
 		elseif s:Past(1.05) then
 			s:Do("hop")
-			s:Sound("jump")
 			s:Kick(6)
 			s:Sky()
 		end

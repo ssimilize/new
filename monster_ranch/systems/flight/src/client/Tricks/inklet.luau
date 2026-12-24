@@ -40,7 +40,6 @@ return {
 		elseif s:Past(0.6) then
 			s:Drop("brush")
 			s:Do("proud")
-			s:Sound("chain")
 			s:Burst("chain", frame, s.tall / 9)
 			s:Sky()
 		end

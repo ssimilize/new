@@ -22,6 +22,7 @@ K1 = ([1.5308412300498355, -2.6509799951536985, 1.1690790799210682], [1.0, -1.66
 K2 = ([1.0, -2.0, 1.0], [1.0, -1.9891696736297957, 0.9891990357870394])
 PHONE = butter(4, 350, "high", fs=SR, output="sos")
 NAMES = "C C# D Eb E F F# G Ab A Bb B".split()
+SONGS = "toon jelly clay plush foil painted film fluff moon shrine kaiju neon comic temple halls castle toys sugar".split()
 PARTS = "tune under third octave pad chop arp bass kick snare fill hat extra crash roll".split()
 COLOURS = dict(tune="#ffcf38", under="#ff8a5c", third="#ffe9a0", octave="#fff6d0", pad="#5a6ea8", chop="#6fc7ff", arp="#a6f0c6",
                bass="#d06bff", kick="#ff5470", snare="#ff9ab0", fill="#ff9ab0", hat="#8a93a8", extra="#c2a27a", crash="#ffffff", roll="#ff7a45")
@@ -280,6 +281,41 @@ def masking(name):
         print(f"  {what:18}{len(db):4}x {np.median(db):6.1f} {min(db):6.1f}")
 
 
+def stands(name="show"):
+    """The jokes over the music, on a phone (score show): in each 0.18 s in which a joke sounds, how far its best third of an octave stands
+    above all else. A joke is heard when that is above 0 dB for most of its time."""
+    score = load(name)
+    everything = mix(score, wet=False)
+    marks = [(m["name"], m["t"]) for m in score["marks"] if m["name"].startswith(("trick.", "finale."))]
+    edges, n = 350 * 2 ** (np.arange(0, 14) / 3), int(0.18 * SR)
+    f = np.fft.rfftfreq(n, 1 / SR)
+    bands = [((f >= lo) & (f < hi)) for lo, hi in zip(edges, edges[1:])]
+    rows = []
+    for what, t in marks:
+        own = np.zeros(int(2.6 * SR))
+        for v in score["voices"]:
+            if v[9] == "effects" and v[10] == what:
+                at, y, *_ = voice(score, v)
+                i = int((at - t) * SR)
+                if 0 <= i < len(own):
+                    own[i : i + len(y)] += y[: len(own) - i] * 0.8
+        k = int(t * SR)
+        rest = everything[k : k + len(own)] - own
+        said, heard = [], []
+        for i in range(0, len(own) - n, n // 2):
+            A, B = (np.abs(np.fft.rfft(x[i : i + n] * np.hanning(n))) ** 2 for x in (own, rest))
+            A, B = np.array([A[b].sum() for b in bands]), np.array([B[b].sum() for b in bands])
+            best = np.argsort(A)[-3:]
+            said.append(A.sum())
+            heard.append(10 * np.log10((A[best] / (B[best] + 1e-9)).max() + 1e-9))
+        said, heard = np.array(said), np.array(heard)
+        on = said > said.max() * 0.01
+        rows.append((np.mean(heard[on] > 0), np.median(heard[on]), what))
+    print("share of its time in which it is heard, and how far it stands out (dB, median)")
+    for share, db, what in sorted(rows):
+        print(f"  {what:20}{share:5.0%} {db:6.1f}")
+
+
 def table(name):
     score = load(name)
     y = mix(score)
@@ -301,17 +337,19 @@ if __name__ == "__main__":
         for name, l, p, top, cents, b in notes():
             print(f"{name:10} {l:6.1f} LUFS  phone {p:6.1f}  peak {top:.2f}  {'' if cents is None else f'{cents:+5.1f} cents'}  bright {b:5.0f}")
     elif what == "songs":
-        names = names or "toon jelly clay plush foil painted film fluff moon".split()
+        names = names or SONGS
         source("rbxasset://sounds/oof.ogg")
         with ProcessPoolExecutor(min(5, len(names))) as pool:
             for text in pool.map(song, names):
                 print(text)
     elif what == "harmony":
-        for name in names or "toon jelly clay plush foil painted film fluff moon".split():
+        for name in names or SONGS:
             print(harmony(name))
     elif what == "masking":
         for name in names:
             masking(name)
+    elif what == "stands":
+        stands()
     else:
         for row in table(names[0]):
             print("%-18s %6.1f LUFS phone %6.1f  %.2f s  bright %5.0f  peak %.2f first %.2f" % row)

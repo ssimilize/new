@@ -1,0 +1,216 @@
+"""Jokes: is every one of the own sounds (48 in Jokes.luau, the awakenings in Awakes.luau) clean, short, soft enough, and unlike all others?
+
+  lune run audio/studio/score jokes && python audio/studio/jokes.py          the table and the closest pairs
+  python audio/studio/jokes.py --sheet                                       also build/listen/jokes_<n>.png: envelope and spectrum of each
+  python audio/studio/jokes.py --wav                                         also one wav for each in build/listen/jokes/
+  python audio/studio/jokes.py --shelf                                       also writes LOUD in Jokes.luau, so each stands where SHELF says
+  the same with the word awakes (score awakes, jokes.py awakes --shelf)      for the hero's awakenings
+
+Only what changed since the last time is rendered again (build/score/jokes.pickle), in four processes.
+
+How far two sounds are apart: each is a picture of 24 bands by 40 moments of 60 ms (dB below its own peak, down to -36), and three more
+things a child hears: how bright it is over time, how its tone moves, and its rhythm. 0 = the same, about 1 = two sounds picked at random.
+"""
+import hashlib, os, pickle, re, sys
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy.signal import sosfilt, stft
+
+from judge import PHONE, load, loudest, path, weigh
+from render import BUS, SR, voice, write
+
+FLOOR, STEP, LONG = -36.0, 0.06, 40
+EDGES = np.geomspace(90, 14000, 25)
+
+
+# What a climb plays at is -21.5 LUFS, a fever -19: a trick is asked for, so it stands above the climb; the quiet jokes stay quiet.
+SHELF = {
+    -15.5: "finale.storm finale.strike finale.boing",
+    -17: "finale.bath finale.burp finale.candy finale.catch finale.cheese finale.disco finale.popcorn finale.sun finale.tornado",
+    -18: "trick.staticat trick.tempestray trick.wyrmlet trick.pebblet trick.lanternling trick.gulperling trick.yetikit trick.budling trick.eclipsette",
+    -21: "trick.mochibun trick.aurowl trick.drizzlet trick.silklet trick.prismite trick.dawnling",
+}
+WANTED = {name: loud for loud, names in SHELF.items() for name in names.split()}
+REST = -19.5
+WORK = "awakes" if "awakes" in sys.argv else "jokes"
+
+
+def wanted(name):
+    """An awakening is the largest moment she has; its rise stays under it."""
+    if name.startswith(("rise.", "awake.")):
+        return -20.5 if name.startswith("rise.") else -15.5
+    return WANTED.get(name.split("/")[0], REST)
+
+
+def one(job):
+    """One sound by itself, dry, and all that is measured of it."""
+    score, voices, seconds = job
+    y = np.zeros(int(seconds * SR))
+    for v in voices:
+        at, s, *_ = voice(score, v)
+        k = int(at * SR)
+        s = s[: len(y) - k]
+        y[k : k + len(s)] += s * BUS["effects"]
+    w = weigh(y)
+    said, long, sharp = faults(y, w)
+    if any(v[7] >= 8.99 for v in voices):
+        said.append("a voice is at its limit")
+    return dict(y=y.astype(np.float32), said=said, long=long, sharp=sharp, full=loudest(w), phone=loudest(weigh(sosfilt(PHONE, y))), feats=features(y))
+
+
+def cuts(name=WORK):
+    score = load(name)
+    marks, jobs, keys = score["marks"], {}, {}
+    head = {k: v for k, v in score.items() if k not in ("voices", "marks")}
+    with open(__file__, "rb") as f:
+        tool = f.read()
+    for i, m in enumerate(marks):
+        end = marks[i + 1]["t"] if i + 1 < len(marks) else score["seconds"]
+        voices = [[v[0], round(v[1] - m["t"], 5), *v[2:]] for v in score["voices"] if m["t"] - 0.001 <= v[1] < end - 0.001]
+        jobs[m["name"]] = (head, voices, end - m["t"])
+        keys[m["name"]] = hashlib.sha1(tool + repr(jobs[m["name"]]).encode()).hexdigest()
+    store = path("build", "score", name + ".pickle")
+    try:
+        with open(store, "rb") as f:
+            had = pickle.load(f)
+    except (OSError, EOFError, pickle.PickleError):
+        had = {}
+    new = [n for n in jobs if keys[n] not in had]
+    if new:
+        with ProcessPoolExecutor(4) as pool:
+            for n, got in zip(new, pool.map(one, [jobs[n] for n in new], chunksize=4)):
+                had[keys[n]] = got
+    had = {k: had[k] for k in keys.values()}
+    with open(store, "wb") as f:
+        pickle.dump(had, f)
+    return {n: had[keys[n]] for n in jobs}
+
+
+def shelf(sounds):
+    """LOUD times what is missing to the wanted place."""
+    file = path("core", "client", "Stage", WORK.capitalize() + ".luau")
+    text = open(file, encoding="utf8").read()
+    a, b = text.index("local LOUD"), text.index("}\n", text.index("local LOUD")) + 2
+    now = {n: float(v) for n, v in re.findall(r'\["([\w./]+)"\] = ([\d.]+)', text[a:b])}
+    off = {}
+    for n, got in sounds.items():
+        off[n] = wanted(n) - got["full"]
+        now[n] = now.get(n, 1) * 10 ** (off[n] / 20)
+    rows = "".join(f'\t["{n}"] = {now[n]:.3g},\n' for n in sorted(sounds))
+    text = text[:a] + "local LOUD: { [string]: number } = {\n" + rows + "}\n" + text[b:]
+    open(file, "w", encoding="utf8", newline="\n").write(text)
+    print("shelf:", sum(abs(v) > 1 for v in off.values()), "were more than 1 dB off")
+
+
+def picture(y):
+    f, t, S = stft(y, SR, nperseg=2048, noverlap=2048 - 441)
+    P = np.abs(S) ** 2
+    bands = np.array([P[(f >= lo) & (f < hi)].sum(0) if ((f >= lo) & (f < hi)).any() else P[np.argmin(abs(f - (lo * hi) ** 0.5))] for lo, hi in zip(EDGES, EDGES[1:])])
+    n = int(STEP * SR / 441)
+    bands = bands[:, : n * LONG]
+    bands = np.pad(bands, ((0, 0), (0, max(0, n * LONG - bands.shape[1])))).reshape(24, LONG, n).mean(2)
+    return bands
+
+
+def features(y):
+    w = weigh(y)
+    bands = picture(w)
+    db = np.clip(10 * np.log10(bands / bands.max() + 1e-9), FLOOR, 0) / -FLOOR + 1  # 0 to 1
+    power = bands.sum(0)
+    loud = np.clip(10 * np.log10(power / power.max() + 1e-9), FLOOR, 0) / -FLOOR + 1
+    centre = (bands * np.arange(24)[:, None]).sum(0) / (power + 1e-9) / 24 * (loud > 0.15)
+    # rhythm: rises of loudness in 20 ms steps
+    e = np.sqrt(np.convolve(w**2, np.ones(882) / 882, "same"))[:: 441]
+    rise = np.maximum(0, np.diff(20 * np.log10(e / e.max() + 0.01), prepend=-40))
+    rise = np.convolve(rise, np.hanning(9), "same")[: 240]
+    rise = np.pad(rise, (0, 240 - len(rise)))
+    return db, loud, centre, rise / (np.linalg.norm(rise) + 1e-9)
+
+
+def apart(a, b):
+    out = []
+    for shift in (-1, 0, 1):  # a beat a little earlier is no other sound
+        out.append(np.sqrt(((a[0] - np.roll(b[0], shift, 1)) ** 2).mean()) / np.sqrt(((a[0] ** 2).mean() + (b[0] ** 2).mean()) / 2))
+    colour = np.abs(a[2] - b[2]).mean() * 4
+    rhythm = 1 - max((a[3] * np.roll(b[3], s)).sum() for s in range(-4, 5))
+    return 0.6 * min(out) + 0.2 * min(1.5, colour) + 0.2 * rhythm
+
+
+def faults(y, w):
+    said = []
+    e = np.sqrt(np.convolve(y**2, np.ones(220) / 220, "same"))
+    top = e.max()
+    on = np.nonzero(e > top * 0.02)[0]
+    long = (on[-1]) / SR
+    # a click: a jump of one sample to the next that nothing around it explains
+    d = np.abs(np.diff(y))
+    calm = np.convolve(d, np.ones(441) / 441, "same") + top * 0.004
+    ratio = d / calm
+    at = int(ratio.argmax())
+    if ratio[at] > 14 and d[at] > top * 0.12:
+        said.append(f"click at {at / SR:.2f} ({ratio[at]:.0f}x)")
+    X = np.abs(np.fft.rfft(w)) ** 2
+    f = np.fft.rfftfreq(len(w), 1 / SR)
+    sharp = X[(f > 2500) & (f < 5500)].sum() / X.sum()
+    if sharp > 0.55:
+        said.append(f"sharp {sharp:.0%}")
+    return said, long, sharp
+
+
+def main():
+    got = cuts()
+    feats, sounds = {n: g["feats"] for n, g in got.items()}, {n: g["y"] for n, g in got.items()}
+    for name, g in got.items():
+        said, lost = list(g["said"]), g["full"] - g["phone"]
+        if g["long"] > (2.45 if name.startswith(("finale", "awake")) else 1.08 if name.startswith("rise") else 2.35):
+            said.append(f"long {g['long']:.2f}")
+        if lost > 4:
+            said.append(f"loses {lost:.0f} dB on a phone")
+        if "--all" in sys.argv or said:
+            print(f"{name:26}{g['full']:7.1f} LUFS phone {g['phone']:6.1f}  {g['long']:4.2f} s  sharp {g['sharp']:4.0%}  peak {np.abs(g['y']).max():.2f}  {'; '.join(said)}")
+        if "--wav" in sys.argv:
+            write(WORK + "/" + name.replace("/", "_"), g["y"])
+    if "--shelf" in sys.argv:
+        shelf(got)
+    names = list(feats)
+    pairs = sorted((apart(feats[a], feats[b]), a, b) for i, a in enumerate(names) for b in names[i + 1 :] if a.split("/")[0] != b.split("/")[0])
+    every = np.array([p[0] for p in pairs])
+    print(f"\napart: median {np.median(every):.2f}, 5 % {np.percentile(every, 5):.2f}, least {every[0]:.2f}; the closest:")
+    for d, a, b in pairs[:14]:
+        print(f"  {d:.2f}  {a}  ~  {b}")
+    if "--sheet" in sys.argv:
+        sheet(sounds)
+
+
+def sheet(sounds, per=20):
+    font = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 15)
+    names = list(sounds)
+    for page in range(0, len(names), per):
+        img = Image.new("RGB", (5 * 300, 4 * 210), "#14161f")
+        d = ImageDraw.Draw(img)
+        for i, name in enumerate(names[page : page + per]):
+            x, y = i % 5 * 300 + 6, i // 5 * 210 + 4
+            d.text((x, y), name, font=font, fill="#fff")
+            w = sounds[name]
+            f, t, S = stft(w, SR, nperseg=2048, noverlap=2048 - 441)
+            P = 20 * np.log10(np.abs(S) + 1e-7)
+            P -= P.max()
+            for col in range(288):
+                c = int(col / 288 * 2.5 * SR / 441)
+                if c >= P.shape[1]:
+                    break
+                for r in range(56):
+                    lo = 90 * (12000 / 90) ** (r / 56)
+                    k = max(1, int(lo / SR * 2048))
+                    k2 = max(k + 1, int(lo * 1.09 / SR * 2048))
+                    v = np.clip((P[k:k2, c].max() + 50) / 50, 0, 1)
+                    d.rectangle([x + col, y + 194 - r * 3 - 3, x + col, y + 194 - r * 3], fill=(int(255 * v), int(210 * v * v), int(60 + 80 * (1 - v))))
+            for s in range(1, 5):
+                d.line([(x + s * 0.5 / 2.5 * 288, y + 190), (x + s * 0.5 / 2.5 * 288, y + 198)], fill="#fff")
+        img.save(path("build", "listen", f"{WORK}_{page // per + 1}.png"))
+
+
+if __name__ == "__main__":
+    main()

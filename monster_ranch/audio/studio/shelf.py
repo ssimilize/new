@@ -14,9 +14,9 @@ SHELF = {
     -16.5: "fever hatch rare splash rocket parachute record fanfare",
     -18: "perfect duet trick.bolt trick.updraft trick.blackhole trick.lasso shatter crack burp bump",
     -20: "great chain ring unlock land rip whoosh trick.cloud trick.copy trick.bloom trick.echo trick.float trick.bubble sweep honk moo chuff weather clank",
-    -22: "good jar miss jump feverEnd charge breath fall splat sticker gulp grow wood step.heavy alarm unwrap rule gust deflate rewind clunk poof slide near nope tally aim",
+    -22: "good jar miss jump feverEnd charge breath fall splat sticker gulp grow wood step.heavy alarm unwrap rule gust deflate rewind clunk poof slide near nope tally aim lock click",
     -24: "star coin pop bubble bounce bell eat wobble bend creak flap sizzle roll spin ding",
-    -27: "toast error ready page back open close heart clink rustle blip flick sniff plink ratchet",
+    -27: "toast error ready page back open close heart clink rustle blip flick sniff plink ratchet pick",
     -30: "press tab toggle pour tick",
     -33: "tap release step.light",
     -37: "count",
@@ -27,7 +27,9 @@ text = open(file, encoding="utf8").read()
 off = []
 for name, loud, *_ in table("sounds"):
     key = f'["{name}"]' if "." in name else name
-    at = text.index(f"\n\t{key} = {{")
+    at = text.find(f"\n\t{key} = {{")
+    if at < 0:
+        continue  # Jokes.luau, Awakes.luau: jokes.py --shelf
     body = at + text[at:].index("{") + 1
     head = text[body : body + 40]
     if re.match(r"\s*says = ", head) or name in ("wind", "rain", "fire"):

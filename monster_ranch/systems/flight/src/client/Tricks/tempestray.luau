@@ -17,13 +17,11 @@ return {
 		if s:Past(0) then
 			s:Do("stretch")
 		elseif s:Past(0.5) then
-			s:Sound("tap")
 			if s.k == 1 then
 				s:Do("shiver")
 				s:Mood("sad")
 			else
 				s:Do("proud")
-				s:Sound("thunder", 1, 0.8)
 				s:Kick(8)
 				s:Sky()
 			end

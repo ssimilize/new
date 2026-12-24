@@ -46,7 +46,6 @@ return {
 			)
 		end
 		if s:Past(hit) then
-			s:Sound("clink", 0.7, 1)
 			s:Squash(0.4)
 			s:Mood("scared")
 			s:Burst("dizzy", s:Head(0.15), s.tall / 9)

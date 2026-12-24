@@ -29,7 +29,6 @@ return {
 			)
 		end
 		if s:Past(0.6) then
-			s:Sound("trick.float", 0.8)
 			s:Burst("sparkle", at, s.tall / 8)
 			s:Kick(-6)
 			s:Sky()

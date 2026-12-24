@@ -35,11 +35,9 @@ return {
 		end
 		if s:Past(0.9) then
 			if s.k == 1 then
-				s:Sound("clink")
 				s:Do("shy")
 			else
 				s:Do("hop")
-				s:Sound("whoosh")
 				s:Kick(6)
 				s:Sky()
 			end

@@ -7,6 +7,8 @@
 		sound:Play("land", { at = part, pitch = 0.6, volume = 1, delay = 0 })
 		                             at: Vector3, CFrame, part or attachment: farther is softer and duller;
 		                             line, kg: who does it. Then she says it in her own voice (Voices.luau)
+		                             baby: true for a sound that ends in another way for a baby
+		sound:Stop("trick.staticat", 0.15)   fades out what still sounds, or waits, of it
 		sound:Voice("staticat", "asks", { kg, at, volume, delay }) -> seconds
 		                             happy asks eats effort giggle snore proud surprised sad purr yawn sneeze squeak:
 		                             in the key of the song, happy, asks and proud also on its beat
@@ -60,6 +62,17 @@ function Sound:Quality(quality: number)
 	self._talkers = TALKERS[quality]
 end
 
+-- How far a tune moves for a pitch: a fourth, a fifth or an octave, so all of its notes stay in the key.
+local function tuneful(steps: number): number
+	local best = 0
+	for _, far in { -12, -7, -5, 5, 7, 12 } do
+		if math.abs(far - steps) < math.abs(best - steps) then
+			best = far
+		end
+	end
+	return best
+end
+
 -- What has to be loaded before the first use, the built-in files first.
 function Sound:Files(): { string }
 	local files, seen = {}, {}
@@ -73,7 +86,7 @@ function Sound:Files(): { string }
 		add(sample.file)
 	end
 	for _, sound in Sounds do
-		for _, list in { sound, sound.pick or {} } do
+		for _, list in { sound, sound.pick or {}, sound.baby or {} } do
 			for _, layer in ipairs(list) do
 				if layer.id then
 					add("rbxassetid://" .. layer.id)
@@ -196,14 +209,17 @@ function Sound:Play(name: string, options: any?)
 	local key = self._band:Key()
 	local steps = 12 * math.log(given.pitch or 1, 2)
 
+	local layers = if given.baby and sound.baby then sound.baby else sound
 	local pool = self._pool
 	local function start(layer: any)
 		local note = {
 			at = now + (given.delay or 0) + (layer.delay or 0),
-			midi = layer.midi
-				and (if math.abs(steps) < 0.3 then layer.midi + key else Music.tone(layer.midi + steps, key)),
+			midi = layer.midi and (if layer.sung
+				then layer.midi + key + tuneful(steps)
+				elseif math.abs(steps) < 0.3 then layer.midi + key
+				else Music.tone(layer.midi + steps, key)),
 			length = if layer.loop then 1 else nil, -- a loop belongs to Sound:Loop; here it is only shown
-			gain = gain * (if layer.id then 1 else sound.loud or 1),
+			gain = gain * (if layer.id then 1 else layers.loud or sound.loud or 1),
 			pitch = if layer.midi then 1 else pitch,
 			dull = dull,
 			keep = if sound.big then 0 else self._shy,
@@ -213,7 +229,7 @@ function Sound:Play(name: string, options: any?)
 			pool:Start(layer, note)
 		end
 	end
-	for _, layer in ipairs(sound) do
+	for _, layer in ipairs(layers) do
 		start(layer)
 	end
 	if sound.pick then
@@ -227,6 +243,16 @@ function Sound:Play(name: string, options: any?)
 		self._band:Duck(sound.duck[1], sound.duck[2])
 	end
 	self._wake()
+end
+
+-- What still sounds or waits of a sound goes, with a fade.
+function Sound:Stop(name: string, seconds: number?)
+	local sound = Sounds[name] or {}
+	for _, list in { sound, sound.pick or {}, sound.baby or {} } do
+		for _, layer in ipairs(list) do
+			self._pool:End(layer, seconds or 0.15)
+		end
+	end
 end
 
 function Sound:Note(step: number, options: any?): (number, number)

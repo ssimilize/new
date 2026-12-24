@@ -23,7 +23,6 @@ return {
 		if s:Past(0.72) then
 			s:Do("wave")
 			s:Squash(0.12)
-			s:Sound("clink")
 			s:Burst("stars", back, s.tall / 6, s.light)
 			s:Sky(1, s.glow)
 		end

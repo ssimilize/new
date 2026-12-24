@@ -16,12 +16,11 @@ return {
 			)
 			if s:Every(0.12) then
 				s:Burst("sparkle", s:Her(-0.6, 0.05, 0.2), s.tall / 14)
-				s:Sound("tick", 1.6, 0.5)
 			end
 		end
 		s.pitch = -12 * s:Hump(0.55, 0.98) + 16 * s:Hump(0.95, 1.2)
 		if s:Past(0.6) then
-			s:Do("sneeze", { seconds = 0.7 })
+			s:Do("sneeze", { quiet = true, seconds = 0.7 })
 		elseif s:Past(0.95) then
 			s:Drop("shaker")
 			s:Burst("stars", s:Mouth(), s.tall / 6)

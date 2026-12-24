@@ -22,7 +22,7 @@
 What she does: fields, every frame as you like
 	  s.x s.y     her middle on the screen (s.home: x at first)     s.yaw s.pitch s.roll   degrees; 0 = she looks at you
 	  s.lift      in her heights                                    s.grow   factor of her size on the screen
-	  s:Do(act, options)  s:Mood(name)   (never "jump": that one leaps through the world and stays behind)
+	  s:Do(act, options) { quiet = true }: without a word of hers  s:Mood(name)   (never "jump": that one leaps through the world and stays behind)
 	   s:Squash(amount)  s:Look(position)
 	Things: made when first put, they pop up and shrink away by themselves
 	  s:Put(key, name, cframe, scale?, colour?)    a recipe of the kit ("flight/anvil")
@@ -34,7 +34,7 @@ What she does: fields, every frame as you like
 	  s:Past(second) -> true in the one frame in which s.t goes past it; s:Every(seconds) -> true each so many
 	  s:Burst(name, where, size?, colour?)   s:Loop(key, name, size?, colour?, on?)   on: a part, or "her" "child"
 	  s:Sky(strength?)                       light behind everything: only for adults and megas
-	  s:Sound(name, pitch?, volume?)  s:Kick(degrees)  s:Shake(power)  s:Edge(strength)
+	  s:Sound(name, pitch?, volume?)   only what her own sound (Stage/Jokes.luau) does not have    s:Kick(degrees)  s:Shake(power)  s:Edge(strength)
 ]]
 
 local Workspace = game:GetService("Workspace")
@@ -188,7 +188,7 @@ end
 function Act:Do(name: string, options: any?)
 	self.critter:Do(name, options)
 	local says = SAYS[name]
-	if says then -- the crew is quiet: what she says is heard here
+	if says and not (options and options.quiet) then -- the crew is quiet: what she says is heard here
 		self._t.stage.Sound:Voice(self.line.id, says, { kg = self._t.kg(self.line.id), volume = 0.8 })
 	end
 end
@@ -380,6 +380,11 @@ end
 
 function Act:Sound(name: string, pitch: number?, volume: number?)
 	self._t.stage.Sound:Play(name, { pitch = (pitch or 1) * PITCH[self.k], volume = volume or 0.9 })
+end
+
+-- The sound of her own trick, one for the whole show; a baby's may end in another way.
+function Act:Own(name: string)
+	self._t.stage.Sound:Play(name, { pitch = PITCH[self.k], volume = 0.9, baby = self.k == 1 })
 end
 
 function Act:Kick(degrees: number)

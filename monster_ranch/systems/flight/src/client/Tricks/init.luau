@@ -225,31 +225,22 @@ function Tricks:Start(use: any, line: string)
 	act.lamp.Parent = self._folder
 
 	local sound = self.stage.Sound
-	local own = "trick." .. line
-	act:Sound(if self:_has(own) then own else "trick." .. row.trick)
-	if use.duet then
-		sound:Play("duet")
-		if other then
-			act.finale = Duets.Of(act, other)
-			self:_watch(act)
-			self:_watch(other)
+	if use.duet and other then
+		act.finale = Duets.Of(act, other)
+		self:_watch(act)
+		self:_watch(other)
+	end
+	if act.finale and act.finale.sound then -- what they make together is all one hears of the two
+		sound:Stop("trick." .. other.line.id, 0.12)
+		sound:Play(act.finale.sound, { volume = 0.9 })
+	else
+		act:Own("trick." .. line)
+		if use.duet then
+			sound:Play("duet")
 		end
 	end
 	table.insert(self._acts, act)
 	return act
-end
-
-local names: { [string]: boolean }? = nil
-function Tricks:_has(name: string): boolean
-	local known = names
-	if not known then
-		known = {}
-		for _, one in self.stage.Sound:Names() do
-			(known :: any)[one] = true
-		end
-		names = known
-	end
-	return (known :: any)[name] == true
 end
 
 -- In a duet both put their own things away, step aside and watch: the sky belongs to what they made together.

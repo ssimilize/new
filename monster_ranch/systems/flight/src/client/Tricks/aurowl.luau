@@ -24,9 +24,6 @@ return {
 			local count = if s.k == 1 then 1 else s:By(1, 3, 5, 8)
 			for index = 1, count do
 				local u = s.t - 0.4 - (index - 1) * 0.55 / count
-				if u > 0 and s:Past(0.4 + (index - 1) * 0.55 / count) then
-					s:Sound("page", 1 + index * 0.06, 0.5)
-				end
 				if u > 0 then
 					local at
 					if s.k == 1 then

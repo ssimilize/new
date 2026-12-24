@@ -21,7 +21,6 @@ return {
 		elseif s:Past(0.88) then
 			s:Drop("ball")
 			s:Squash(0.55)
-			s:Sound("splat", 0.8)
 			s:Burst("snow", s:Her(0, -0.3, 0.3), s.tall / 5, Color3.new(1, 1, 1))
 			s:Burst("smack", s:Her(0, -0.3, 0.3), s.tall / 8, s.light)
 			s:Kick(9)

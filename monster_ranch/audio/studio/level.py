@@ -1,24 +1,31 @@
-"""Level: makes the climbs of all nine songs equally loud and writes `loud` into each song.
+"""Level: makes the climbs of all songs equally loud and writes `loud` into each song.
 
-  lune run audio/studio/score songs && python audio/studio/level.py
+  lune run audio/studio/score songs && python audio/studio/level.py [name ...]
 """
-import re
+import re, sys
 from concurrent.futures import ProcessPoolExecutor
 from judge import lufs, weigh, sections
 from render import SR, load, mix, path
 
-WANTED = dict(toon=-21.5, jelly=-21.5, clay=-21.5, plush=-21.8, foil=-21.3, painted=-21.5, film=-21.3, fluff=-22, moon=-22)
+WANTED = dict(toon=-21.5, jelly=-21.5, clay=-21.5, plush=-21.8, foil=-21.3, painted=-21.5, film=-21.3, fluff=-22, moon=-22,
+              shrine=-21.5, kaiju=-21.3, neon=-21.3, comic=-21.3, temple=-21.7, halls=-22, castle=-21.5, toys=-21.5, sugar=-21.5)
 
 
 def climb(name):
     score = load(name)
-    w = weigh(mix(score))
-    return next(lufs(w[int(a * SR) : int(b * SR)]) for label, a, b in sections(score) if label == "climb")
+    a, b = next((a, b) for label, a, b in sections(score) if label == "climb")
+    # only the climb, not the two minutes around it
+    score["voices"] = [[v[0], v[1] - a, *v[2:12], [[c[0] - a, *c[1:]] for c in v[12]]] for v in score["voices"] if a - 0.01 <= v[1] < b]
+    for what in ("rooms", "volumes"):
+        score[what] = [dict(row, t=row["t"] - a) for row in score[what] if row["t"] < b]
+    score["seconds"] = b - a
+    return lufs(weigh(mix(score))[: int((b - a) * SR)])
 
 
 if __name__ == "__main__":
-    with ProcessPoolExecutor(5) as pool:
-        for name, loud in zip(WANTED, pool.map(climb, WANTED)):
+    with ProcessPoolExecutor(3) as pool:
+        names = sys.argv[1:] or list(WANTED)
+        for name, loud in zip(names, pool.map(climb, names)):
             file = path("core", "client", "Stage", "Songs", name + ".luau")
             text = open(file, encoding="utf8").read()
             old = re.search(r"\n\tloud = ([\d.]+),", text)

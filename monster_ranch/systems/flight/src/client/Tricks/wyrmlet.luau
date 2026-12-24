@@ -4,7 +4,6 @@ return {
 	show = function(s)
 		if s:Past(0) then
 			s:Do("proud", { seconds = 0.5 })
-			s:Sound("fall", 1, 0.6)
 		elseif s:Past(0.35) then
 			s:Do("peek")
 			s:Mood("scared")
@@ -27,7 +26,6 @@ return {
 			)
 		end
 		if s:Past(0.62) then
-			s:Sound("bump", 0.6, 1)
 			s:Squash(0.75)
 			s:Burst("smack", s:Her(0, 0.25, 0.1), s.tall / 10)
 			s:Kick(9)
@@ -40,7 +38,6 @@ return {
 		elseif s:Past(1.15) then
 			s:Squash(-0.4)
 			s:Do("hop")
-			s:Sound("jump")
 		end
 	end,
 	-- The anvil flies ahead. Nobody wants to be in its way.

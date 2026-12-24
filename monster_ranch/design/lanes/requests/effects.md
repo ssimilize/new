@@ -42,4 +42,4 @@ name exists the flight plays it (Tricks/Act asks `Stage.Sound:Names()` first).
 - hatch with four rungs: not worth it: the hatch of lane eggs has its own show for every rarity.
 - everything small hops: done for decor, toys and ranch (`hop = true`); done for Toon Meadows and the plaza too (`place:Put(..., { hop = true })`). Footprint of a giant: done on the ranch (`Small:Print`), done on the plaza (`Gather.luau`). Pets under 6 studs: done by `Thump`.
 - trails to sell: done (`Toys` registers the trail that is worn).
-- own sounds for 36 tricks and 12 finales: open: lead. The hook is there (`trick.<line>`); somebody has to write 48 sounds. The twelve kinds of trick have theirs.
+- own sounds for 36 tricks and 12 finales: done (lane sound, 24 Dec 2026): `core/client/Stage/Jokes.luau`; a new line needs its row `trick.<line>` there, `StageMusic` says so.

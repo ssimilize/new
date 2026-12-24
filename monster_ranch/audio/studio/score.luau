@@ -123,6 +123,13 @@ local function studio(quality: number?)
 			end
 			voice.length, voice.release, voice.ends = clock - voice.at, seconds, clock + seconds
 		end
+		function pool:End(row, seconds)
+			for _, voice in table.clone(mine) do
+				if voice.row == row then
+					pool:Cut(voice, seconds)
+				end
+			end
+		end
 		function pool:Silence(seconds)
 			for _, voice in table.clone(mine) do
 				pool:Cut(voice, seconds)
@@ -278,12 +285,13 @@ end
 local JOBS: { [string]: (string?) -> () } = {}
 
 local ORDER = { "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" }
+local DREAMS = { "shrine", "kaiju", "neon", "comic", "temple", "halls", "castle", "toys", "sugar" }
 
 local QUALITY = tonumber(process.args[3])
 
 function JOBS.songs(only)
-	for _, id in ORDER do
-		if only and only ~= id and only ~= "all" then
+	for _, id in table.move(DREAMS, 1, #DREAMS, #ORDER + 1, table.clone(ORDER)) do
+		if only and only ~= id and only ~= "all" and not (only == "dreams" and table.find(DREAMS, id)) then
 			continue
 		end
 		local room = studio(QUALITY)

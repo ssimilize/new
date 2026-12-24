@@ -118,6 +118,109 @@ the thirtieth time?
 | [ ] | trick.echo | bar sine | one note three times | in time with the band |
 | [ ] | duet | bar | two pets, two pairs of notes | |
 
+## Every pet's own trick (one joke each; `{ baby = true }` where a baby ends in another way)
+
+`python audio/studio/jokes.py --wav` puts each into `build/listen/jokes/`.
+
+| | sound | source | should sound like | listen for |
+|---|---|---|---|---|
+| [ ] | trick.staticat | nose crack reed hiss | a balloon is rubbed, eek eek eek, bang, current; a baby only smokes | the squeak: funny or sharp? |
+| [ ] | trick.budling | hiss thump sine | ah, ah, choo, and seeds sail away |  |
+| [ ] | trick.inklet | wind horn | two strokes of a brush, then a Paris accordion for the moustache |  |
+| [ ] | trick.cometkit | wind pipe boom sine | round and round, faster, bump, and dizzy |  |
+| [ ] | trick.bubblin | horn sine crack hiss vowel | gum stretches in jerks and bursts; over a baby's whole face |  |
+| [ ] | trick.jellow | hiss nose sine bar | three strokes of a bicycle pump; at a baby all of it goes out again |  |
+| [ ] | trick.tempestray | reed bar crack rumble hiss sine | the cord of a lamp, click, a thunderstorm; on a baby it rains | thunder, or only noise? |
+| [ ] | trick.gulperling | hiss sine vowel | spaghetti, the burp of the black hole, and a small one after it | funny, or only rude? |
+| [ ] | trick.pebblet | rumble bar horn | bowling: roll and pins; a baby rolls into the gutter |  |
+| [ ] | trick.mudpuff | wind sine reed bar nose hiss | the line flies, the reel turns, wah-waah: a boot; a baby loves it |  |
+| [ ] | trick.castlet | hiss thump sine reed | sand, a pat on the bucket, a very small herald; at a baby it falls over |  |
+| [ ] | trick.scarabit | reed sine thump hiss horn | a drum dance, a kick, the sun flies; a baby is rolled flat first |  |
+| [ ] | trick.mochibun | hiss sine thump | snoring under a music box; a baby falls out of bed | heard at all beside the music? |
+| [ ] | trick.pengling | reed wind vowel | aaaaaa into a fan |  |
+| [ ] | trick.drizzlet | water sine vowel | a watering can, plip plip plip, each higher; a baby waters her own head |  |
+| [ ] | trick.tinselkit | sine crack hiss bar | a music box, then the jack jumps out |  |
+| [ ] | trick.nullkit | hiss pipe wind sine thump | scratch, scratch, a deep box, plop, there she is |  |
+| [ ] | trick.lodebug | horn wind sine thump | a magnet hums, KLONK, the pan rings on | a pan, or a bell? |
+| [ ] | trick.brassling | bar horn pipe | tick, tock, the tape runs down, a late cuckoo |  |
+| [ ] | trick.lanternling | sine hiss wind | gulp, a kettle, FOOOSH |  |
+| [ ] | trick.mossbun | vowel sine pipe | she presses, pop, a harp runs up |  |
+| [ ] | trick.silklet | sine pipe reed bar | needles and a spinning wheel, then pulled tight; at a baby all knots | too busy? |
+| [ ] | trick.prismite | sine | one white note goes in, many come out |  |
+| [ ] | trick.aurowl | bar reed pipe hiss nose | beep, the light of a copier, hoo-hoo twice; at a baby paper jam |  |
+| [ ] | trick.batterfly | sine nose reed | hel-LO, hel-lo, hel-lo | does one hear hello? |
+| [ ] | trick.boolet | reed vowel sine nose | a door, a ghost, and her own teeth chatter |  |
+| [ ] | trick.wyrmlet | sine crack thump horn | something falls, CLANG, and she unfolds | the clang: not too hard? |
+| [ ] | trick.eclipsette | horn crack sine | two snaps and a bass that is far too cool |  |
+| [ ] | trick.cindlet | hiss horn nose | three puffs, each higher, then up; a baby lets go of it |  |
+| [ ] | trick.yetikit | hiss thump boom horn | a snowball grows, WUMP, brrrr |  |
+| [ ] | trick.frostfly | pipe hiss sine crack | a merry tune freezes in the middle; tink, tonk, tink |  |
+| [ ] | trick.floelet | sine | ting, tang, TONNNG, the lens comes nearer; blink, blink |  |
+| [ ] | trick.gravitoad | sine reed | tongue out and in three times, rib-bit | a toad? |
+| [ ] | trick.twinklet | hiss sine | a salt shaker full of stars, a sneeze, a glockenspiel falls down the stairs | is the shaker too sharp? |
+| [ ] | trick.orbiton | horn hiss wind sine thump | a hula guitar, and off it flies; at a baby it spins on the floor like a coin |  |
+| [ ] | trick.dawnling | hiss vowel | snip snip snip, a choir of paper; at a baby it tears |  |
+
+## The twelve finales
+
+| | sound | source | should sound like | listen for |
+|---|---|---|---|---|
+| [ ] | finale.popcorn | crack hiss sine | it sizzles, one pops, two pop, all pop | does it pop like corn? |
+| [ ] | finale.strike | rumble crack sine bar vowel | a ball as large as a moon, ten clouds fall, ohhh |  |
+| [ ] | finale.bath | water nose splash sine | the tub fills, the duck speaks twice, splash |  |
+| [ ] | finale.disco | reed hiss sine horn thump | four bars of 1977, piu piu | in time with the band? it does not try to be |
+| [ ] | finale.cheese | sine bar crack nose | small feet, three two one, click, cheeese | is it a word? |
+| [ ] | finale.burp | hiss sine rumble vowel reed | munch, gulp, and it comes back up as large as a galaxy | funny, or only rude? |
+| [ ] | finale.boing | sine hiss reed thump | an anvil falls on a pillow; the pillow thinks about it; BOINGGG |  |
+| [ ] | finale.catch | sine reed hiss horn | the reel screams, and out it comes with a fanfare |  |
+| [ ] | finale.storm | vowel wind hiss crack rumble | a cool cloud hums, ah, AH, thunder | the loudest of the twelve: too much? |
+| [ ] | finale.tornado | wind pipe bar horn | wind in circles with a boot in it, then flowers |  |
+| [ ] | finale.candy | reed pipe vowel hiss crack | a machine, the organ of the fair, mmmh, krsch |  |
+| [ ] | finale.sun | sine crack horn | the sun sings behind a wall, pop, now for everybody |  |
+
+## The hero's awakenings (a rise of one second, then the hit)
+
+`lune run audio/studio/score awakes && python audio/studio/jokes.py awakes --wav` puts each into `build/listen/awakes/`.
+
+| | sound | source | should sound like | listen for |
+|---|---|---|---|---|
+| [ ] | rise.surge | hiss sine | Make a Wish: all kittens draw breath | |
+| [ ] | awake.surge | hiss sine nose | FOOM, a birthday tune on bells, and a party horn | |
+| [ ] | rise.shadowking | reed vowel | The King Wakes: the largest purr there is | |
+| [ ] | awake.shadowking | sine horn vowel | a low bell, a slow king's step, and a crown that is too large | |
+| [ ] | rise.cometunit | horn sine | All Systems Purr: it powers up, three lamps | |
+| [ ] | awake.cometunit | bar rumble sine reed horn | three steps of a giant, CLANG, and a beep that says good morning | |
+| [ ] | rise.sixwings | hiss vowel | Choir Practice: they draw breath, and two chords | |
+| [ ] | awake.sixwings | vowel horn sine hiss | the third chord, and the sun is up | |
+| [ ] | rise.paperwind | hiss pipe | Thousand Folds: paper that trembles | |
+| [ ] | awake.paperwind | wind tom vowel pipe | one stroke of a wing as wide as a street, and a flute goes up with it | |
+| [ ] | rise.dragonlord | hiss vowel | The Other Sock: a breath as deep as a cave | |
+| [ ] | awake.dragonlord | hiss vowel nose | a wall of fire; and he is so happy that he squeaks | |
+| [ ] | rise.foxlantern | sine wind | Road of Gates: the wood of a theatre | |
+| [ ] | awake.foxlantern | sine bar reed vowel | two drums, a lute, and five tails | |
+| [ ] | rise.encore | vowel hiss | One More Song: the whole hall, and then the dark | |
+| [ ] | awake.encore | sine horn reed hiss | four strokes, and nobody stands still | |
+| [ ] | rise.tinyterror | sine bar | Giant for a Moment: steps, nearer and nearer | |
+| [ ] | awake.tinyterror | reed hiss nose | it roars, and the roar ends in a squeak, for it is a toy | |
+| [ ] | rise.streamcat | nose vowel | Raid: they hum in the dark | |
+| [ ] | awake.streamcat | nose sine horn tom | all cats of the world say it at once | |
+| [ ] | rise.moonwitch | bar sine | Moon on a String: it shakes, and one hears the stars in it | |
+| [ ] | awake.moonwitch | pipe sine vowel | it carries her up like a cradle, all its stars fall out, and it cannot stop giggling | |
+| [ ] | rise.lanternmoth | sine | One Cut: nothing but one thin high note | |
+| [ ] | awake.lanternmoth | hiss sine reed | shing; the night falls apart like paper, and behind it hangs a gong | |
+| [ ] | rise.hatched | crack hiss | Knock Knock: crack. crack crack crack! | |
+| [ ] | awake.hatched | crack hiss nose horn sine | the shell bursts, it is morning: BAWK! | |
+| [ ] | rise.crosswind | wind sine | You Dropped This: the sea lifts its back | |
+| [ ] | awake.crosswind | splash sine reed | a wave, the bell of the ship, and a shanty | |
+| [ ] | rise.windup | bar nose | Wound Up: a spring that can hold no more | |
+| [ ] | awake.windup | sine reed horn hiss | a merry-go-round goes off, one round of its waltz, and runs down | |
+| [ ] | rise.toasted | bar reed | Golden Brown: the toaster rattles, and is still | |
+| [ ] | awake.toasted | sine horn hiss | BOING through the roof, and the radio plays the good morning song | |
+| [ ] | rise.firstcheese | sine vowel | One Small Bite: a theremin far out finds its note | |
+| [ ] | awake.firstcheese | sine vowel nose | a waltz of the stars, a choir, and somebody as big as a planet snores | |
+| [ ] | rise.gemqueen | sine | Who Else: glass that hums higher and higher | |
+| [ ] | awake.gemqueen | crack hiss sine vowel nose | it breaks, nine feathers open one after the other, and the duck is offended | |
+
 ## Eggs
 
 | | sound | source | should sound like | listen for |
@@ -151,6 +254,7 @@ the thirtieth time?
 | [ ] | clink / clunk / ratchet | see Sounds.luau / thump bar crack / crack bar | glasses / wood takes hold / one tooth further | |
 | [ ] | slide / roll / spin / flick | sine hiss / bar thump / sine crack / crack sine | whee! / a cup rolls off / a lid like a coin / it flies off | |
 | [ ] | poof / gust / deflate | hiss sine / hiss / hiss nose | smoke / wind in cloth / air goes out, squeaking at the end | |
+| [ ] | pick / lock / click | hiss sine / bar crack / crack hiss | a thing leaves the ground / a small padlock / a camera | |
 | [ ] | unwrap / alarm / plink | hiss bar / sine / bar | a present / a clock with two bells / one star on the heap | the alarm must not hurt |
 | [ ] | pop / bubble | sine crack #15675055424 / sine, sine or #17208204604 | | |
 | [ ] | splash / splat | splash #12222054 / hiss thump #12222152 | water / jelly on a wall | |

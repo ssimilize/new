@@ -14,7 +14,6 @@ return {
 		end
 		local fan = s:Ramp(0.42, 0.62)
 		if s:Past(0.42) then
-			s:Sound("clink", 1.3)
 			s:Burst("sparkle", at, s.tall / 7)
 			s:Kick(6)
 			s:Sky()

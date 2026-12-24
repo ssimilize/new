@@ -8,7 +8,6 @@ return {
 		elseif s:Past(0.35) then
 			s.critter:Stop()
 			s:Mood("scared")
-			s:Sound("shatter", 1.4)
 			s:Burst("snow", s:Her(0, 0, 0.3), s.tall / 6)
 			s:Burst("sparkle", s:Her(0, 0, 0.3), s.tall / 7, s.light)
 			s:Kick(-5)
@@ -16,7 +15,6 @@ return {
 		elseif s:Past(1.3) then
 			s:Drop("cube")
 			s:Burst("shatter", s:Her(0, 0, 0.3), s.tall / 6, Color3.fromRGB(191, 234, 255))
-			s:Sound("clink", 1.2)
 			s:Do("shiver")
 			s:Mood("happy")
 		end

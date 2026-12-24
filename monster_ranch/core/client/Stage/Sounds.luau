@@ -17,8 +17,16 @@
 	  says     { what, volume, often = 0.4 }: the pet who does it also says something in her own voice (Voices.luau);
 	           alone = true: that is all there is to hear
 
+	  baby     { layer, ... }: what is heard instead with { baby = true }: the way a trick ends for a baby
+	  sung     of a layer: its `bend` is a tune, so it only moves by a fourth, a fifth or an octave and stays in the key
+
 	Every sound with a public id also has a layer of a built-in file, so it still answers when the id is gone.
+	The own sounds of the 36 pets' tricks and of the twelve finales stand in Jokes.luau, those of the hero's awakenings in
+	Awakes.luau.
 ]]
+
+local Awakes = require(script.Parent.Awakes)
+local Jokes = require(script.Parent.Jokes)
 
 local function bar(midi: number, delay: number?, gain: number?, long: number?): any
 	return {
@@ -688,6 +696,30 @@ local Sounds: { [string]: any } = {
 		{ sample = "crack", pitch = 1.7, gain = 0.8, long = 0.02, filter = { "Bandpass", 1800, 1 } },
 		{ sample = "bar", pitch = 1.9, gain = 0.6, long = 0.015, release = 0.015, delay = 0.03 },
 	},
+	pick = { -- a thing leaves the ground, and is a little lighter than one thought
+		loud = 0.71,
+		noise(0.4, 1.2, 0.06, 2200),
+		call("sine", 72, 0.7, { { 0, 0 }, { 0.12, 9 } }, 2600, 0.8),
+	},
+	lock = { -- a small padlock: in, and shut
+		loud = 1.4,
+		{ sample = "bar", pitch = 1.9, gain = 0.6, long = 0.015, release = 0.015 },
+		{ sample = "bar", pitch = 0.9, gain = 1, long = 0.04, delay = 0.09 },
+		snap(0.4, 1.3, 0.09),
+	},
+	click = { -- the camera opens its eye and shuts it
+		loud = 2.07,
+		{ sample = "crack", pitch = 1.9, gain = 0.7, long = 0.02, filter = { "Bandpass", 2300, 1 } },
+		noise(0.3, 1.6, 0.05, 4200, 0.03),
+		{
+			sample = "crack",
+			pitch = 1.4,
+			gain = 0.8,
+			long = 0.025,
+			filter = { "Bandpass", 1500, 1 },
+			delay = 0.1,
+		},
+	},
 	unwrap = {
 		loud = 0.858,
 		noise(0.8, 1.5, 0.1, 3000),
@@ -802,5 +834,11 @@ local Sounds: { [string]: any } = {
 		{ sample = "water", loop = true, gain = 3, pitch = 0.7, filter = { "Lowpass12dB", 1800 } },
 	},
 }
+
+for _, own in { Jokes, Awakes } do
+	for name, sound in own do
+		Sounds[name] = sound
+	end
+end
 
 return Sounds

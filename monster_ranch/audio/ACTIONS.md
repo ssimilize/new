@@ -43,7 +43,10 @@ Everything that stood here as "to add" sounds since 23 Dec 2026 (`design/lanes/r
 | misses | a boing, a wah-wah or a plop, never the same twice | a shrug nobody noticed |
 | bumps into something | thump and an "oh!" (voice), nothing sad after it | |
 | smashes, plucks | shatter, pop | |
-| uses a trick | the sound of its kind, duet when two match, ready when it is full; the pet's own voice | |
+| uses a trick | the pet's own joke (`trick.<line>`, 36 of them, `Stage/Jokes.luau`), on the beats of what one sees; ready when it is full; the pet's own voice. The song steps back a little | twelve kinds of trick shared twelve sounds |
+| lets a friend answer | the first joke breaks off and one of twelve finales plays (`finale.<name>`) | one `duet` for all |
+| wakes the hero | `rise.<id>`, one second, then `awake.<id>` (`Stage/Awakes.luau`), 14 films | the same fanfare in all of them |
+| flies through a dream | the dream's own song (`Songs/<id>.luau`) and its own air (`Rooms.luau`) | the song of one of the nine worlds |
 | reaches fever, loses it | fever, the hook with everything; feverEnd | fever was hardly louder than the climb: 2 to 3 dB now and one octave wider |
 | breaks through a floor | floor, and the next song from bar one, in a higher key | |
 | falls through gates in a row | `blip`, rising | nothing |

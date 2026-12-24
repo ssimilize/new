@@ -13,6 +13,7 @@
 		                                        keep: voices it leaves free; thin: without `with` and `twin`
 		pool:Step() -> number                   draws envelopes; how many voices still sound
 		pool:Cut(voice, seconds)                fades a voice out        pool:Silence(seconds)   all of them
+		pool:End(row, seconds)                  every voice that plays this row
 		pool:Max(count)                         changes the maximum
 		pool:Full() -> boolean                  pool:Steal()             frees the voice that is over soonest
 		audio.Room({ decay, wet, dull })        the room both busses stand in: seconds, dB, Hz (Rooms.luau)
@@ -259,6 +260,14 @@ function Audio.new()
 			voice.ends = now + seconds
 			if exact then
 				voice.player:Stop(voice.ends)
+			end
+		end
+
+		function pool:End(row: any, seconds: number)
+			for _, voice in voices do
+				if voice.row == row then
+					pool:Cut(voice, seconds)
+				end
 			end
 		end
 

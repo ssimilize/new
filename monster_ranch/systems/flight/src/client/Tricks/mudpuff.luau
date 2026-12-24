@@ -26,7 +26,6 @@ return {
 			)
 		end
 		if s:Past(0.62) then
-			s:Sound("splat", 1.3, 0.6)
 			s:Burst("splat", hook, s.tall / 16, Color3.fromRGB(150, 110, 70))
 			s:Mood("sad")
 		elseif s:Past(0.95) then
@@ -37,7 +36,6 @@ return {
 				s:Drop("boot")
 				s:Do("cheer")
 				s:Mood("excited")
-				s:Sound("chain")
 				s:Kick(6)
 				s:Sky()
 			end

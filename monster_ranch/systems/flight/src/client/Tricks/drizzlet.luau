@@ -31,7 +31,6 @@ return {
 				s:Do("shake")
 				s:Mood("sad")
 			else
-				s:Sound("chain")
 				s:Kick(5)
 				s:Sky()
 			end

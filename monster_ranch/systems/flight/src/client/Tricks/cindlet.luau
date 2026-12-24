@@ -9,7 +9,6 @@ return {
 			if s:Past(at) then
 				s:Squash(-0.22)
 				s:Burst("embers", s:Mouth(), s.tall / 9)
-				s:Sound("trick.updraft", 1.1 + index * 0.15, 0.4)
 			end
 		end
 		s.pitch = 12

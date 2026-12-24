@@ -1,0 +1,122 @@
+<title>Monster Ranch: hear every new sound</title>
+<style>
+:root { --paper: #f4efe4; --card: #fffdf7; --ink: #26313b; --soft: #6b7178; --line: #ddd4c1; --go: #0f7b6c; --go-ink: #fff; --no: #c2452d; --mark: #ffd25e; }
+@media (prefers-color-scheme: dark) { :root { --paper: #1c232a; --card: #262f38; --ink: #f2ecdf; --soft: #a9b0b6; --line: #3a454f; --go: #3fb8a3; --go-ink: #10201d; --no: #ff8a6e; --mark: #ffd25e; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 "Trebuchet MS", "Segoe UI", sans-serif; }
+header { padding: 28px 24px 12px; max-width: 1240px; margin: auto; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+header p { margin: 0; max-width: 68ch; color: var(--soft); }
+nav { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 2px solid var(--line); }
+nav div { max-width: 1240px; margin: auto; padding: 10px 24px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; }
+nav a { color: var(--ink); text-decoration: none; border-bottom: 3px solid transparent; padding: 2px 0; }
+nav a:hover { border-color: var(--mark); }
+nav a span { color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+main { max-width: 1240px; margin: auto; padding: 0 24px 80px; }
+section { padding-top: 34px; scroll-margin-top: 60px; }
+h2 { font-size: 22px; margin: 0 14px 0 0; display: inline-block; }
+.all { margin: 0 0 0 4px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; margin-top: 14px; }
+article { background: var(--card); border: 2px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+article.on { border-color: var(--mark); box-shadow: 0 0 0 3px var(--mark); }
+.picture { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; padding: 0; background: var(--line); cursor: pointer; }
+.picture img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.picture i { position: absolute; left: 12px; bottom: 12px; width: 52px; height: 52px; border-radius: 50%; background: var(--mark); display: grid; place-items: center; }
+.picture i::before { content: ""; border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent #26313b; margin-left: 4px; }
+.on .picture i::before { border: 0; width: 18px; height: 18px; background: #26313b; margin: 0; }
+.body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+h3 { margin: 0; font-size: 18px; }
+h3 small { display: block; font-weight: normal; font-size: 13px; color: var(--soft); }
+.body p { margin: 0; font-size: 15px; flex: 1; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+button.b { font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 2px solid var(--line); border-radius: 9px; padding: 5px 11px; cursor: pointer; }
+button.b:hover { border-color: var(--ink); }
+button.b.now { background: var(--mark); border-color: var(--mark); color: #26313b; }
+button.keep[aria-pressed=true] { background: var(--go); border-color: var(--go); color: var(--go-ink); }
+button.change[aria-pressed=true] { background: var(--no); border-color: var(--no); color: var(--card); }
+:focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+textarea { width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: var(--paper); border: 2px solid var(--line); border-radius: 9px; padding: 7px 9px; resize: vertical; min-height: 38px; }
+</style>
+<header>
+  <h1>Hear every new sound</h1>
+  <p>Click a picture to hear it. Then say Keep or Change; if something is wrong, write what in a few words. You don't have to answer all of them: what you leave open stays as it is. Press Send when you are done.</p>
+</header>
+<nav><div id="nav"></div></nav>
+<main id="main"></main>
+<script type="application/json" id="data">/*CARDS*/</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent)
+const state = { votes: {}, words: {} }
+const audio = new Audio()
+let playing = null, queue = [], save = () => {}
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(Boolean)); return e }
+const cards = {}
+
+function stop() {
+  audio.pause()
+  if (playing) { cards[playing.id].box.classList.remove("on"); playing.button?.classList.remove("now") }
+  playing = null
+}
+function play(id, index, button) {
+  const same = playing && playing.id === id && playing.index === index
+  stop()
+  if (same) { queue = []; return }
+  const card = cards[id]
+  playing = { id, index, button: button || card.sounds[index] }
+  card.box.classList.add("on")
+  playing.button?.classList.add("now")
+  audio.src = card.row.sounds[index][1]
+  audio.play().catch(() => {})
+}
+audio.onended = () => { stop(); if (queue.length) { const next = queue.shift(); setTimeout(() => { play(next, 0); cards[next].box.scrollIntoView({ block: "nearest", behavior: "smooth" }) }, 350) } }
+
+function count() {
+  for (const [id] of data.groups) {
+    const rows = data.cards.filter(c => c.group === id)
+    document.getElementById("n-" + id).textContent = rows.filter(c => state.votes[c.id]).length + "/" + rows.length
+  }
+}
+function draw(id) {
+  const c = cards[id]
+  c.keep.setAttribute("aria-pressed", state.votes[id] === "keep")
+  c.change.setAttribute("aria-pressed", state.votes[id] === "change")
+  if (document.activeElement !== c.words) c.words.value = state.words[id] || ""
+}
+function vote(id, what) {
+  if (state.votes[id] === what) delete state.votes[id]; else state.votes[id] = what
+  draw(id); count(); save()
+  if (state.votes[id] === "change") cards[id].words.focus()
+}
+
+for (const [id, title, small] of data.groups) {
+  const rows = data.cards.filter(c => c.group === id)
+  document.getElementById("nav").append(el("a", { href: "#" + id }, title + " ", el("span", { id: "n-" + id })))
+  const grid = el("div", { className: "grid" })
+  const all = el("button", { className: "b all", textContent: "Play all " + rows.length, onclick: () => { queue = rows.slice(1).map(c => c.id); stop(); play(rows[0].id, 0) } })
+  document.getElementById("main").append(el("section", { id }, el("h2", { textContent: title }), all, grid))
+  for (const row of rows) {
+    const sounds = row.sounds.map(([label], i) => el("button", { className: "b", textContent: label, onclick: () => { queue = []; play(row.id, i) } }))
+    const picture = el("button", { className: "picture", ariaLabel: "Play " + row.title, onclick: () => { queue = []; play(row.id, 0) } }, row.picture && el("img", { src: row.picture, alt: "", loading: "lazy" }), el("i"))
+    const keep = el("button", { className: "b keep", textContent: "Keep", onclick: () => vote(row.id, "keep") })
+    const change = el("button", { className: "b change", textContent: "Change", onclick: () => vote(row.id, "change") })
+    const words = el("textarea", { rows: 1, placeholder: "Say what", ariaLabel: "What to change about " + row.title, oninput: e => { if (e.target.value) state.words[row.id] = e.target.value; else delete state.words[row.id]; save() } })
+    const box = el("article", {}, picture, el("div", { className: "body" }, el("h3", {}, row.title, el("small", { textContent: row.small })), el("p", { textContent: row.text.charAt(0).toUpperCase() + row.text.slice(1) }), sounds.length > 1 && el("div", { className: "row" }, ...sounds), el("div", { className: "row" }, keep, change), words))
+    grid.append(box)
+    cards[row.id] = { row, box, sounds: sounds.length > 1 ? sounds : [], keep, change, words }
+    draw(row.id)
+  }
+}
+count()
+
+;(async () => {
+  const [db, user] = await Promise.all([window.claude?.use("db"), window.claude?.use("user")])
+  if (!db) return
+  const me = (user && await user.id?.()) || "u_owner"
+  const doc = db.collection ? db.collection("choices").doc(me) : db.doc("choices/" + me)
+  const had = await doc.get().catch(() => null)
+  const old = had && (typeof had.data === "function" ? had.data() : had.data || had)
+  if (old) { Object.assign(state.votes, old.votes); Object.assign(state.words, old.words); Object.keys(cards).forEach(draw); count() }
+  let timer
+  save = () => { clearTimeout(timer); timer = setTimeout(() => doc.set({ votes: state.votes, words: state.words, updatedAt: Date.now() }), 400) }
+})()
+</script>

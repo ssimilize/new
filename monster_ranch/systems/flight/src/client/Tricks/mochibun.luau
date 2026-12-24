@@ -5,7 +5,6 @@ return {
 		s.y = 0.05 + 0.012 * math.sin(s.t * 5)
 		if s:Past(0) then
 			s:Do("yawn", { seconds = 0.5 })
-			s:Sound("yawn", 1.2)
 		elseif s:Past(0.5) then
 			s:Do("sleep")
 			s:Mood("sleepy")
@@ -39,7 +38,6 @@ return {
 			end
 		end
 		if s.k == 1 and s:Past(1.38) then -- she falls out of bed
-			s:Sound("bump", 1.4)
 			s:Do("tumble")
 		end
 	end,

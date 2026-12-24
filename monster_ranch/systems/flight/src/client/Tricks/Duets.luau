@@ -4,6 +4,7 @@
 
 	  Duets.Of(act, partner) -> finale       act of the second pet, act of the first (or nil)
 	  finale.name     what the picture says ("POPCORN!")
+	  finale.sound    its own sound, timed to f.t (Stage/Jokes.luau); the heart has none
 	  finale:Step()   every frame, on the clock of act.life; true when it is over
 
 	A finale plays in the sky, DEEP studs behind everything that is caught: it can be large and never covers the way.
@@ -212,6 +213,7 @@ local Pairs: { [string]: any } = {}
 
 -- A cloud that is far too cool for this. Then it has to sneeze.
 Pairs["bolt+cloud"] = {
+	sound = "finale.storm",
 	name = "BIG STORM!",
 	play = function(f)
 		local swell = 0.3 + 0.16 * f:Ramp(0.5, 1.2) - 0.1 * f:Ramp(1.25, 1.35)
@@ -225,12 +227,7 @@ Pairs["bolt+cloud"] = {
 			swell * 0.55,
 			spin(shake - 0.7 * f:Ramp(1.22, 1.5))
 		)
-		if f:Past(0.75) then
-			f:Sound("yawn", 0.7)
-		end
 		if f:Past(1.25) then
-			f:Sound("sneeze", 0.7)
-			f:Sound("thunder")
 			f:Bang(GOLD)
 		end
 		if f.t > 1.25 and f.t < 1.95 then
@@ -248,6 +245,7 @@ Pairs["bolt+cloud"] = {
 
 -- The sun has got into a soap bubble and likes it there.
 Pairs["bubble+comet"] = {
+	sound = "finale.sun",
 	name = "SUN BUBBLE!",
 	play = function(f)
 		local bob = 0.02 * sin(f.t * 7)
@@ -266,7 +264,6 @@ Pairs["bubble+comet"] = {
 			f:Toy("bubble", "bubble", 0, bob, swell * 1.35)
 		elseif f:Past(1.4) then
 			f:Drop("bubble")
-			f:Sound("pop", 0.7)
 			f:Burst("bubbles", 0, 0, 1)
 			f:Bang(GOLD)
 		end
@@ -275,6 +272,7 @@ Pairs["bubble+comet"] = {
 
 -- What a tornado picks up in a garden. There is always one boot.
 Pairs["bloom+updraft"] = {
+	sound = "finale.tornado",
 	name = "FLOWER TORNADO!",
 	play = function(f)
 		local up = f:Ramp(0.15, 0.6)
@@ -306,10 +304,7 @@ Pairs["bloom+updraft"] = {
 				if index == 4 then nil elseif index % 2 == 0 then PINK else GOLD
 			)
 		end
-		if f:Past(0.2) then
-			f:Sound("whoosh", 0.6)
-		elseif f:Past(1.35) then
-			f:Sound("rustle", 1.2)
+		if f:Past(1.35) then
 			f:Burst("petals", 0, 0.05, 1.2, PINK)
 			f:Bang(PINK)
 		end
@@ -318,6 +313,7 @@ Pairs["bloom+updraft"] = {
 
 -- Everybody in the picture, please. One is always upside down.
 Pairs["copy+echo"] = {
+	sound = "finale.cheese",
 	name = "SAY CHEESE!",
 	play = function(f)
 		local snap = 1.3
@@ -350,8 +346,6 @@ Pairs["copy+echo"] = {
 			{ -side, y - corner },
 		}, 0.028, GOLD)
 		if f:Past(snap) then
-			f:Sound("tick", 0.7)
-			f:Sound("perfect")
 			f:Bang(WHITE)
 			f:Burst("confetti", 0, 0, 0.9)
 		end
@@ -360,6 +354,7 @@ Pairs["copy+echo"] = {
 
 -- It has eaten a whole sun. That had to come.
 Pairs["blackhole+comet"] = {
+	sound = "finale.burp",
 	name = "COSMIC BURP!",
 	play = function(f)
 		local gone = f:Ramp(0.35, 0.8)
@@ -386,10 +381,7 @@ Pairs["blackhole+comet"] = {
 		else
 			f:Drop("sun")
 		end
-		if f:Past(0.8) then
-			f:Sound("gulp", 0.6)
-		elseif f:Past(1.35) then
-			f:Sound("burp", 0.55)
+		if f:Past(1.35) then
 			f:Bang(f.a)
 			f:Burst("poof", 0, 0, 0.7, f.a)
 		end
@@ -413,6 +405,7 @@ Pairs["blackhole+comet"] = {
 
 -- An anvil and a pillow. The pillow wins.
 Pairs["float+slam"] = {
+	sound = "finale.boing",
 	name = "BOING!",
 	play = function(f)
 		local first, second = 0.55, 1.3
@@ -437,11 +430,8 @@ Pairs["float+slam"] = {
 		)
 		f:Toy("anvil", "anvil", 0, y, 0.24, spin(f.t * 1.2 + 9 * f:Ramp(second, 2.2)))
 		if f:Past(first) then
-			f:Sound("bounce", 0.8)
 			f:Burst("feathers", 0, -0.08, 0.5, WHITE)
 		elseif f:Past(second) then
-			f:Sound("bounce", 0.55)
-			f:Sound("release")
 			f:Burst("feathers", 0, -0.05, 1.2, WHITE)
 			f:Bang()
 		end
@@ -450,6 +440,7 @@ Pairs["float+slam"] = {
 
 -- They fish in a black hole. Something big bites.
 Pairs["blackhole+lasso"] = {
+	sound = "finale.catch",
 	name = "BIG CATCH!",
 	play = function(f)
 		local out = f:Ramp(1.15, 1.45)
@@ -488,11 +479,7 @@ Pairs["blackhole+lasso"] = {
 				CFrame.Angles(f.t * 3, 0.4, 0.3 * sin(f.t * 12))
 			)
 		end
-		if f:Past(0.6) then
-			f:Sound("squeak", 0.8)
-		elseif f:Past(1.2) then
-			f:Sound("pop", 0.5)
-			f:Sound("splash")
+		if f:Past(1.2) then
 			f:Burst("splash", hx, hy, 0.9, f.a)
 			f:Bang()
 		end
@@ -501,6 +488,7 @@ Pairs["blackhole+lasso"] = {
 
 -- A bath in the sky, with everything that belongs to it.
 Pairs["bubble+float"] = {
+	sound = "finale.bath",
 	name = "BATH TIME!",
 	play = function(f)
 		local rise = f:Ramp(0.2, 0.75)
@@ -529,11 +517,7 @@ Pairs["bubble+float"] = {
 				swell * f:Ramp(0.2 + index * 0.03, 0.5 + index * 0.03)
 			)
 		end
-		if f:Past(0.75) then
-			f:Sound("squeak", 1)
-		elseif f:Past(1.3) then
-			f:Sound("squeak", 1.5)
-			f:Sound("splash")
+		if f:Past(1.3) then
 			f:Burst("splash", 0, -0.12, 1.1, SKY)
 			f:Bang(SKY)
 		end
@@ -542,6 +526,7 @@ Pairs["bubble+float"] = {
 
 -- Lightning into a bucket of flower seeds.
 Pairs["bloom+bolt"] = {
+	sound = "finale.popcorn",
 	name = "POPCORN!",
 	play = function(f)
 		local hot = f:Ramp(0.35, 1.2)
@@ -551,9 +536,6 @@ Pairs["bloom+bolt"] = {
 			f:Bolt("bolt", 0.1, 0.4, 0, -0.08, f.a)
 		else
 			f:Drop("bolt")
-		end
-		if f:Past(0.3) then
-			f:Sound("thunder", 1.5, 0.5)
 		end
 		for index = 1, 14 do
 			local begin = if index <= 4 then 0.55 + index * 0.14 else 1.25 + (index % 4) * 0.03
@@ -569,13 +551,9 @@ Pairs["bloom+bolt"] = {
 					0.075 + 0.02 * (index % 3) + 0.05 * math.max(0, 0.2 - age),
 					CFrame.Angles(age * 9, index, age * 7)
 				)
-				if f:Past(begin + 0.001) and index <= 5 then
-					f:Sound("pop", 1.1 + index * 0.1, 0.7)
-				end
 			end
 		end
 		if f:Past(1.25) then
-			f:Sound("release")
 			f:Bang(GOLD)
 		end
 	end,
@@ -583,6 +561,7 @@ Pairs["bloom+bolt"] = {
 
 -- A cloud on a stick, turned in the wind until it is lunch.
 Pairs["cloud+updraft"] = {
+	sound = "finale.candy",
 	name = "COTTON CANDY!",
 	play = function(f)
 		local wound = f:Ramp(0.2, 1.2)
@@ -611,13 +590,9 @@ Pairs["cloud+updraft"] = {
 				f:Drop("sugar" .. index)
 			end
 		end
-		if f:Past(0.2) then
-			f:Sound("whoosh", 0.8)
-		elseif f:Past(1.3) then
-			f:Sound("yawn", 1.6, 0.4)
+		if f:Past(1.3) then
 			f:Bang(PINK)
 		elseif bite and f:Past(1.75) then
-			f:Sound("crack", 1.3, 0.6)
 			f:Burst("poof", 0.08, 0.12, 0.5, PINK)
 		end
 	end,
@@ -625,6 +600,7 @@ Pairs["cloud+updraft"] = {
 
 -- Ten clouds had it coming.
 Pairs["lasso+slam"] = {
+	sound = "finale.strike",
 	name = "STRIKE!",
 	play = function(f)
 		local hit = 1.15
@@ -653,11 +629,7 @@ Pairs["lasso+slam"] = {
 			0.2 - 0.04 * roll,
 			CFrame.Angles(spun * 0.3, 0, -spun)
 		)
-		if f:Past(0.45) then
-			f:Sound("wood", 0.5)
-		elseif f:Past(hit) then
-			f:Sound("shatter", 1.2, 0.6)
-			f:Sound("wood", 1.2)
+		if f:Past(hit) then
 			f:Burst("smack", 0, -0.08, 0.8, WHITE)
 			f:Bang()
 		end
@@ -666,6 +638,7 @@ Pairs["lasso+slam"] = {
 
 -- Two of you, one ball of mirrors.
 Pairs["comet+echo"] = {
+	sound = "finale.disco",
 	name = "DISCO!",
 	play = function(f)
 		local down = f:Ramp(0.1, 0.55)
@@ -700,9 +673,7 @@ Pairs["comet+echo"] = {
 		end
 		if f:Past(0.6) then
 			f:Both("dance")
-			f:Sound("feverEnd", 1.4, 0.5)
 		elseif f:Past(1.25) then
-			f:Sound("cheer")
 			f:Burst("confetti", 0, 0.05, 1)
 			f:Bang()
 		end
@@ -754,6 +725,7 @@ function Duets.Of(act: any, partner: any): any
 		act = act,
 		partner = partner,
 		name = row.name,
+		sound = row.sound,
 		play = row.play,
 		seconds = Duets.SECONDS,
 		lights = {},

@@ -19,16 +19,12 @@ return {
 				(0.1 + s:By(0.7, 0.85, 1, 1.15) * big) * wobble,
 				Color3.fromRGB(255, 170, 214)
 			)
-			if s:Every(0.2) then
-				s:Sound("tap", 0.8 + big * 0.9, 0.4)
-			end
 		elseif s:Past(bang) then
 			s:Drop("gum")
 			s:Kick(5)
 			s:Squash(0.3)
 			s:Burst("bubbles", s:Her(0, 0.2, 0.5), s.tall / 8)
 			if s.k == 1 then
-				s:Sound("splat")
 				s:Burst("splat", s:Mouth(), s.tall / 8, Color3.fromRGB(255, 170, 214))
 				s:Do("shake")
 			else

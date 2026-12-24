@@ -7,7 +7,7 @@ sound files every Roblox client already carries. Nothing is uploaded. What a per
 pitch and filters as the game (`Samples.plan`, `level`, `bent`).
 
 ```sh
-lune run audio/studio/score songs            # build/score/<song>.json: home, roll, climb, fever, top, dive, landing
+lune run audio/studio/score songs            # build/score/<song>.json: home, roll, climb, fever, top, dive, landing; `songs dreams`: the nine of the dreams
 python audio/studio/judge.py songs toon foil # build/listen/<song>.wav and .png (every bar), loudness of every part, is the tune clear, its key
 python audio/studio/judge.py harmony         # rubs of a semitone, how much of the tune comes back
 lune run audio/studio/score takes toon       # eight launches in a row
@@ -18,6 +18,10 @@ python audio/studio/render.py lift           # only the wav
 lune run audio/studio/score flight           # one flight with everything a player does; `flight 1` on a weak phone
 python audio/studio/judge.py masking flight  # how far every effect stands out of the music, on a phone
 lune run audio/studio/score sounds && python audio/studio/shelf.py        # every effect on its shelf of loudness, written into Sounds.luau
+lune run audio/studio/score jokes && python audio/studio/jokes.py            # the 48 own sounds of tricks and finales: clean, on their shelf, how alike; --shelf writes Jokes.luau
+lune run audio/studio/score awakes && python audio/studio/jokes.py awakes    # the same for the hero's awakenings, Awakes.luau
+lune run audio/studio/score show && python audio/studio/judge.py stands      # is every joke heard over the music, on a phone
+python audio/studio/page.py                # one page on which all of them can be clicked, for the owner's Pagebox
 lune run audio/studio/score throats && python audio/studio/throats.py     # one loudness for all throats, written into Voices.luau
 lune run audio/studio/score voices           # 36 lines at four weights; `voice staticat`: all she says
 lune run audio/studio/score air              # every place without music, then the wind of a flight

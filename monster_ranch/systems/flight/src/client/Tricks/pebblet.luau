@@ -7,8 +7,6 @@ return {
 		local pins = s:By(1, 3, 6, 10)
 		if s:Past(0) then
 			s:Do("curl")
-		elseif s:Past(0.35) then
-			s:Sound("wobble")
 		end
 		s.x = s.home + 0.12 * wind - 0.22 * roll + 0.1 * s:Ramp(1, 1.3)
 		s.roll = 760 * roll
@@ -38,8 +36,6 @@ return {
 			)
 		end
 		if s:Past(hit) and s.k > 1 then
-			s:Sound("wood")
-			s:Sound("bump", 1.3)
 			s:Burst("smack", s:Her(-0.5, 0, 0.1), s.tall / 10)
 			s:Kick(8)
 			s:Shake(0.5)
@@ -48,7 +44,6 @@ return {
 			s:Do(if s.k == 1 then "shy" else "cheer")
 			if s.k == 1 then -- the pin falls by itself, out of pity
 				s:Drop("pin1")
-				s:Sound("tap", 0.7)
 			end
 		end
 	end,

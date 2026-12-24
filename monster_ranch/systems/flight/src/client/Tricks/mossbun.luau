@@ -20,7 +20,6 @@ return {
 			s:Do("cheer")
 			s:Mood("excited")
 			s:Squash(-0.35)
-			s:Sound("trick.bloom", 1.2)
 			s:Burst("petals", s:Her(0, 0.2, 0.2), s.tall / 6)
 			s:Kick(7)
 			s:Sky()
