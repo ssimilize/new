@@ -1,6 +1,7 @@
 --[[
 	Team: the three who are with you, as pennants on a thread across the upper left corner. The first is the one you ride.
-	Under each hang the lights it has in it now, so one sees where they went. A tap whistles it to you.
+	Under each hang the lights it has in it now, so one sees where they went. A pin in it: this one stands
+	somewhere by itself (away). A tap sets it down or fetches it.
 
 		Kit.Team{ Rows = fn -> { { id, line, size, away } } (Live), Do = fn(id), Hold = fn(id) } -> gui
 ]]
@@ -75,6 +76,18 @@ function Team.build(Kit: any, tools: any, props: any): any
 								Position = UDim2.fromScale(0.5, 0.44),
 								ZIndex = 2,
 							}),
+							function()
+								local one = row()
+								if not one or not one.away then
+									return nil
+								end
+								return Kit.Pin({
+									Name = "Set",
+									Size = 24,
+									Position = UDim2.fromScale(0.86, 0.66),
+									ZIndex = 4,
+								})
+							end,
 						},
 					})
 					local root = Make("TextButton", {

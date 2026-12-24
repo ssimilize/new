@@ -666,6 +666,61 @@ function Kit.Icon(name: any, props: any?): any
 	)
 end
 
+-- The heart a monster would love to get (Hud:Heart). Always rose, in every stuff; one alone, never a row: it is no life.
+function Kit.Heart(props: any): any
+	local size = props.Size or 20
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Heart",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(size, size),
+			Children = {
+				felt(function(): (string?, any)
+					return "love",
+						function()
+							return keep("love", function()
+								return Forms.icon(Pictures.heart[2], {
+									Color3.fromRGB(255, 92, 140),
+									Color3.fromRGB(255, 190, 205),
+									Color3.fromRGB(140, 20, 70),
+								}, Shapes.raster)
+							end)
+						end
+				end, function()
+					return size
+				end, function()
+					return "can"
+				end, { Name = "Felt" }, GOLD),
+			},
+		})
+	)
+end
+
+-- A cloud of wool, whatever the stuff of the page is. Size = its width; it is as high as wide, most of it empty.
+function Kit.Cloud(props: any): any
+	local size = props.Size or 90
+	return Make(
+		"Frame",
+		place(props, {
+			Name = props.Name or "Cloud",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(size, size),
+			Children = {
+				cloth(function()
+					return "wool" .. size,
+						function()
+							local body = iconForm("cloud", "page", Stuffs.ById.fluff)
+							return Shape.mask(body.cover, body.side, size)
+						end
+				end, function()
+					return { kind = "cut", tone = "page", lift = 0.8, seed = 3 }
+				end, { Name = "Cloth" }, "fluff"),
+			},
+		})
+	)
+end
+
 -- ─── Small things ────────────────────────────────────────────────────────────────────
 
 -- A light. Free: it shines. Not free: it is gold, sewn on. Hollow: its place.
@@ -1581,6 +1636,10 @@ end
 
 function Kit.Ladder(props: any): any
 	return ladders().build(props)
+end
+
+function Kit.Loved(size: number?)
+	ladders().loved(size)
 end
 
 function Kit.Lit(size: number)

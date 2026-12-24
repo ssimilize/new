@@ -21,6 +21,10 @@
 	  Hud:Knows(land) -> boolean   have I been there, or found somebody who lives there?   Hud:Found(line) -> boolean
 	  Hud:Lit(size)
 	      the great moment of the ladder: this size glows for the first time (0 to 3). It glows until it is taken
+	  Hud:Heart(size | nil)
+	      a wild fight: this silhouette wears the small beating heart, so it would love to be beaten; nil: nobody does
+	  Hud:Love(where: () -> Vector2?, done?)
+	      a hit in that body: the heart jumps off the ladder and flies there (pixels, as AbsolutePosition), then done()
 	  Hud:Finger(kind, where?, wait?) -> () -> ()
 	      a finger of light shows "drag" or "tap" to somebody who does nothing. where: 0 to 3 = that silhouette,
 	      fn() -> Vector2? = pixels, nothing = where the steering thumb lies. Gone while anything moves (Finger.luau)
@@ -218,6 +222,60 @@ function Hud:Lit(size: number)
 	Kit.Lit(size)
 end
 
+local loved: number? = nil
+
+function Hud:Heart(size: number?)
+	loved = size
+	Kit.Loved(size)
+end
+
+function Hud:Love(where: () -> Vector2?, done: (() -> ())?)
+	local size = loved
+	local put = puts.ladder
+	local from = size and put and put.root and put.root:FindFirstChild("Size" .. size, true)
+	Kit.Loved(nil)
+	if not from or Env.calm() then
+		Kit.Loved(size)
+		if done then
+			done()
+		end
+		return
+	end
+	free(function()
+		Live.Scope(function()
+			local function points(at: Vector2): Vector2
+				return (at - layer.AbsolutePosition) / scaleOf()
+			end
+			local start = points(from.AbsolutePosition + from.AbsoluteSize * 0.2)
+			local goal = start - Vector2.new(0, 80)
+			local love =
+				Kit.Heart({ Name = "Love", Size = 34, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 55 })
+			local grown = Make("UIScale", { Parent = love, Scale = 0.62 })
+			love.Position = UDim2.fromOffset(start.X, start.Y)
+			love.Parent = layer
+			Env.buzz("light")
+			Motion.tween(0.62, function(u)
+				local at = where()
+				goal = if at then points(at) else goal
+				-- a hop off the ladder, a moment large and near, then into the chest
+				local k = u * u * (3 - 2 * u)
+				local p = start:Lerp(goal, k) - Vector2.new(0, math.sin(u * math.pi) * 46)
+				love.Position = UDim2.fromOffset(p.X, p.Y)
+				love.Rotation = math.sin(u * 9) * 14 * (1 - u)
+				grown.Scale = 0.62 + math.sin(math.min(1, u * 1.15) * math.pi) * 0.75
+			end, function()
+				love:Destroy()
+				if loved == size then -- a new one grows, unless somebody has said another body meanwhile
+					Kit.Loved(size)
+				end
+				if done then
+					done()
+				end
+			end)
+		end)
+	end)
+end
+
 function Hud:Finger(kind: string, where: any, wait: number?): () -> ()
 	return finger.Show(kind, where, wait)
 end
@@ -271,7 +329,10 @@ end
 local function map()
 	local colours = {}
 	for _, row in Lands.List do
-		colours[(row.at[2] + 1) * 3 + row.at[1] + 2] = Stuffs.ById[row.stuff].main.base
+		local colour = Stuffs.ById[row.stuff].main.base
+		colours[(row.at[2] + 1) * 3 + row.at[1] + 2] = if Lands.open(row.id)
+			then colour
+			else colour:Lerp(Color3.fromRGB(233, 236, 246), 0.78) -- folded, under cloud
 	end
 	local at = Live.Value(Vector2.new(0.5, 0.5))
 	Hud:Put("map", function()
@@ -426,6 +487,7 @@ local function team()
 					id = id,
 					line = one.line,
 					size = if Sizes then Sizes:Size(Friends:Key(id), 0) else 0,
+					away = index > 1 and Friends.IsOut ~= nil and Friends:IsOut(id),
 				})
 			end
 		end
@@ -439,7 +501,10 @@ local function team()
 				if id == ctx:Get("Friends"):Team()[1] then
 					ctx.Router:Open("Friends.Album", { id = id }) -- the one under you needs no whistle
 				else
-					ctx.Net:Request("Friends.Whistle", { id = id })
+					local ok, why = ctx:Get("Friends"):Place(id) -- it stays where I stand, or comes back
+					if not ok and why then
+						Hud:Toast({ Text = tostring(why) })
+					end
 				end
 			end,
 			Hold = function(id)
@@ -450,7 +515,7 @@ local function team()
 	ctx:OnStep(function()
 		local text = {}
 		for _, one in Live.Untrack(rows) do
-			table.insert(text, one.id .. one.line .. one.size)
+			table.insert(text, one.id .. one.line .. one.size .. tostring(one.away))
 		end
 		local now = table.concat(text, ",")
 		if now ~= last then

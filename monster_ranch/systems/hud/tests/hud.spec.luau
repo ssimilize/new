@@ -313,6 +313,44 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("hangs one heart on one size, throws it, and grows a new one", function()
+			local c, Hud = boot()
+			shown(c, Hud)
+			local function hearts()
+				local where = {}
+				for size = 0, 3 do
+					if find(find(Hud:Find("ladder"), "Size" .. size), "Heart") then
+						table.insert(where, size)
+					end
+				end
+				return where
+			end
+			expect(hearts()).toEqual({})
+			Hud:Heart(0)
+			c:Advance(0.3)
+			expect(hearts()).toEqual({ 0 })
+			local landed = 0
+			Hud:Love(function()
+				return nil -- the chest is behind the camera: it still comes to an end
+			end, function()
+				landed += 1
+			end)
+			c:Advance(0.2)
+			expect(hearts()).toEqual({})
+			expect(find(layerOf(c), "Love") ~= nil).toBe(true)
+			c:Advance(0.8)
+			expect(landed).toBe(1)
+			expect(find(layerOf(c), "Love")).toBeNil()
+			expect(hearts()).toEqual({ 0 })
+			Hud:Heart(2)
+			c:Advance(0.2)
+			expect(hearts()).toEqual({ 2 })
+			Hud:Heart(nil)
+			c:Advance(0.2)
+			expect(hearts()).toEqual({})
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("points with a finger of light, only at somebody who does nothing", function()
 			local c, Hud = boot()
 			shown(c, Hud)
@@ -334,6 +372,38 @@ return function(t)
 			second()
 			c:Advance(0.1)
 			expect(gui.Visible).toBe(false)
+			expect(c:Problems()).toEqual({})
+		end)
+	end)
+
+	describe("Team", function()
+		it("says who stands somewhere by itself", function()
+			local c, Hud, Kit = boot()
+			local Live = c:require(c.world.game:GetService("ReplicatedStorage").Packages.Live)
+			local away, taps = Live.Value(false), {}
+			Hud:Put("team", function()
+				return Kit.Team({
+					Rows = function()
+						return {
+							{ id = "a", line = "cometkit", size = 0 },
+							{ id = "b", line = "bubblin", size = 0, away = away() },
+						}
+					end,
+					Do = function(id)
+						table.insert(taps, id)
+						away(not away())
+					end,
+				})
+			end)
+			c:Advance(0.5)
+			expect(find(Hud:Find("team"), "Set")).toBeNil()
+			c:Click(find(Hud:Find("team"), "Friend2"))
+			c:Advance(0.3)
+			expect(find(find(Hud:Find("team"), "Friend2"), "Set") ~= nil).toBe(true)
+			c:Click(find(Hud:Find("team"), "Friend2"))
+			c:Advance(0.3)
+			expect(find(Hud:Find("team"), "Set")).toBeNil()
+			expect(taps).toEqual({ "b", "b" })
 			expect(c:Problems()).toEqual({})
 		end)
 	end)

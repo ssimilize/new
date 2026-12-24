@@ -36,6 +36,12 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 		moment({ size = math.clamp(size, 0, 3) })
 	end
 
+	-- the body in which the wild one would love to be beaten: it wears the heart, on every ladder there is
+	local heart = Live.Value(nil :: number?)
+	function Ladder.loved(size: number?)
+		heart(if size then math.clamp(size, 0, 3) else nil)
+	end
+
 	-- where light number n sits: evenly between the two sizes it leads to
 	local function turnOf(light: number): number
 		for size = 1, 3 do
@@ -311,7 +317,35 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 						ZIndex = 4,
 						SelectionImageObject = Env.ClothRing,
 						On = on,
-						Children = { art },
+						Children = {
+							art,
+							function()
+								if heart() ~= size then
+									return nil
+								end
+								local love = Kit.Heart({
+									Size = 21,
+									AnchorPoint = CENTRE,
+									Position = UDim2.fromScale(if mirror then 0.92 else 0.08, 0.12),
+									ZIndex = 8,
+								})
+								local beat =
+									Make("UIScale", { Parent = love, Scale = if Env.calm() then 1 else 0 })
+								local time = 0
+								if not Env.calm() then
+									Motion.run(function(dt)
+										time += dt
+										-- lub-dub, and a rest; it grows in from nothing
+										local u = time % 0.95
+										local bump = math.exp(-((u - 0.12) / 0.06) ^ 2)
+											+ 0.7 * math.exp(-((u - 0.34) / 0.07) ^ 2)
+										beat.Scale = math.min(1, time / 0.22) * (1 + 0.24 * bump)
+										return true
+									end)
+								end
+								return love
+							end,
+						},
 					})
 					local swell = Make("UIScale", { Parent = root })
 					swells[size + 1] = Motion.spring(1, 2.6, 0.32, function(k)

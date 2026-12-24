@@ -1,6 +1,6 @@
 --[[
 	Map: the quilt itself. Nine lands, each a patch of its own stuff. What you have found is on it in felt, what you have not
-	is chalk; where you stand your monster stands. At most three pins. A tap on a land says its name; there is no list.
+	is chalk; a land that is not open yet lies folded under wool, a needle in it; where you stand your monster stands. At most three pins. A tap on a land says its name; there is no list.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,9 +33,44 @@ return {
 			return UDim2.fromOffset(u / 3 * wide, v / 3 * high)
 		end
 
+		-- Wool over a folded land, its colour shows at the edges; the needle that holds the thread stands in it.
+		local function folded(column: number, line: number): any
+			local lean = if (column + line) % 2 == 0 then 1 else -1
+			local eye = Vector2.new(WIDE / 2 + 40 * lean, 7)
+			return {
+				Kit.Cloud({
+					Size = 98,
+					AnchorPoint = CENTRE,
+					Position = UDim2.new(0.5, -8 * lean, 0.5, 2),
+					ZIndex = 2,
+				}),
+				UI.Make("Frame", {
+					Name = "Stuck",
+					BackgroundTransparency = 1,
+					AnchorPoint = CENTRE,
+					Position = UDim2.new(0.5, 31 * lean, 0.5, -4),
+					Size = UDim2.fromOffset(52, 6),
+					Rotation = 90 + 20 * lean, -- its eye above, its point in the wool
+					ZIndex = 4,
+					Children = { Kit.Needle({ Size = 52 }) },
+				}),
+				Kit.Line({ -- the thread one will pull one day
+					Name = "Thread",
+					From = eye,
+					To = Vector2.new(WIDE / 2 + 52 * lean, HIGH - 12),
+					Bend = -9 * lean,
+					Pitch = 6,
+					Colour = Color3.fromRGB(255, 200, 60),
+					Sewn = true,
+					ZIndex = 5,
+				}),
+			}
+		end
+
 		local function land(row: any, said: any): any
 			local column, line = row.at[1] + 1, row.at[2] + 1
-			local known = Hud:Knows(row.id)
+			local open = Lands.open(row.id)
+			local known = open and Hud:Knows(row.id)
 			local x, y = column * (WIDE - OVER), line * (HIGH - OVER)
 			local turn = ((column * 7 + line * 5) % 5 - 2) * 0.5
 			local families = {}
@@ -72,8 +107,9 @@ return {
 							Seed = column * 3 + line + 2,
 							Size = UDim2.fromOffset(WIDE, HIGH),
 						}),
-						if known
-							then families
+						if not open
+							then folded(column, line)
+							elseif known then families
 							else Kit.Outline({ -- somebody lives there, and nobody has told you more
 								Name = "Somebody",
 								Line = row.homes[3],

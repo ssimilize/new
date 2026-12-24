@@ -113,7 +113,9 @@ parts are plain colours and text and still work.
 | `Hud:Lit(2)` | `ring`, in the first fight | the great moment: the lights run, the house glows like a sewn sun, the others step back; it glows until it is taken, 20 seconds at most |
 | `Hud:Finger("drag")` | `story`, second 0 | a finger of light pulls over the steering half and sews golden stitches |
 | `Hud:Finger("tap", 2)` | `ring`, after 12 seconds | it taps that silhouette. `fn() -> Vector2?` instead of the number: anything else |
+| `Hud:Heart(0)` | `ring`, a wild fight begins | this silhouette wears a small beating heart: so it would love to be beaten. 0 to 3; `nil` when the fight is over |
+| `Hud:Love(where, done?)` | `ring`, a hit in that body | the heart jumps off the ladder and flies to `where()`, 0.62 seconds; then a new one grows |
 
 The finger is gone in the frame something moves and comes back after 3 seconds of nothing; `back()` ends it. One at a time.
 The lights count for the ladder, not `State`: whoever lends it and lets lights go has to lower `Free` too.
-Pictures: `python labs/hud/dry.py minute --size 568x320`.
+Pictures: `python labs/hud/dry.py minute --size 568x320`. The heart, and a friend that was set down: `love` instead of `minute`.

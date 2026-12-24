@@ -18,6 +18,8 @@
 		"Hud:Knows(land) -> boolean",
 		"Hud:Found(line) -> boolean",
 		"Hud:Lit(size) -> ()",
+		"Hud:Heart(size | nil) -> ()",
+		"Hud:Love(where: () -> Vector2?, done?) -> ()",
 		"Hud:Finger(kind, where?, wait?) -> () -> ()",
 		"Hud:Toast({ Text, Icon?, Seconds? }) -> ()",
 		"Hud.Kit: README.md"
