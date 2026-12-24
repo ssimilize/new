@@ -15,9 +15,6 @@ return function(s)
 	local hero = W.hero(up(-6, 15, 200), "wave", { look = W.fall })
 	hero.Still = true
 	W.run(1.2)
-	local hands = hero:At("rightwrist").Position
-	print("hand", hands - hero:Feet().Position)
-	put("toon/cottage", CFrame.new(hands + V(0, 0.55, 0.1)) * CFrame.Angles(0, rad(12), 0), nil, nil, nil, 0.085)
 	local house = up(4, -14, -4)
 	put("toon/cottage", house, nil, nil, nil, 0.8)
 	put("toon/cottage", up(70, -86, -24), nil, nil, nil, 3.5)
@@ -38,6 +35,18 @@ return function(s)
 	end
 	W.ready()
 	W.cam(V(-2, 4.2, 33), V(8.4, 14.4, -10), 54)
-	W.run(0.4)
-	s:Shot("a")
+	-- the smallest house is put into the hand in the moment of the picture, so that it never floats
+	local tiny = put("toon/cottage", up(-6, 60), nil, nil, nil, 0.08)
+	W.ready()
+	local function take(name, pose, where, size)
+		hero:Pose(pose)
+		W.run(1.6)
+		W.Kit:Drop(tiny)
+		local l, r, head = hero:At("leftwrist"), hero:At("rightwrist"), hero:At("head")
+		local feet = hero:Feet().Position
+		print(name, "left", l.Position - feet, "right", r.Position - feet, "head", head.Position - feet)
+		tiny = put("toon/cottage", CFrame.new(where(l.Position, r.Position, head.Position)) * CFrame.Angles(0, rad(8), 0), nil, nil, nil, size)
+		s:Shot(name)
+	end
+	take("side", "wave", function(l, r) return r + V(-0.42, 0.2, 0.25) end, 0.055)
 end
