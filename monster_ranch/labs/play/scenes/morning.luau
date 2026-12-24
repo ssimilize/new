@@ -39,7 +39,11 @@ return {
 		local at = Rules.frame(system("Home", "Site", player)) * Vector3.new(0, 0, 66)
 		thumb.start(stage, at.X, at.Z, 0)
 		-- The client says when it is night.
-		while not workspace:GetAttribute("PlayNight") do
+		local night = false
+		script.Parent.Parent:WaitForChild("PlayReport").OnServerEvent:Connect(function(_, kind)
+			night = night or kind == "night"
+		end)
+		while not night do
 			task.wait(0.1)
 		end
 		system("Work", "_night", player, 9 * 3600)
@@ -90,7 +94,7 @@ return {
 		my.stop(2)
 
 		my.step("morning")
-		workspace:SetAttribute("PlayNight", true)
+		script.Parent.Parent.PlayReport:FireServer("night") -- an attribute set on this side never reaches the other
 		if plays("morning", true, 8) then
 			plays("morning", false, 25)
 		end

@@ -48,6 +48,7 @@ return {
 | `bricks` | four bricks from kitten to hill, then thirty round a curve, set off by walking into the first: frames while they fall, things (film two, shots 3 and 4; lane tools) |
 | `fight` | two whole fights, tapped through the ladder 0.45 s after the wild one has changed: a house and what comes after it, an old hill; frames and beats of each (lane ring) |
 | `stuffs` | nine cats near and at thirty metres by day and night, a bath, thirty wild ones in three weathers (frames, memory of the coats), the twelve powers and nine stuffs of the ring, each held still for a picture; `PlayOnly` on workspace plays one part (lane stuff) |
+| `shelf` | what there is to do, played by the hint of each place with the real client around it: turnip, under the dog, three mouse homes, sumo, herd, hat, zip, parcel; `PlayOnly` = "drain,zip" plays only these (lane games) |
 | `still` | holds still at a place, an hour and a weather that are set from outside while it runs, and lays single values over the light: to find a night by eye (lane land; how: head of the file) |
 | `gong` | twenty bots who ride, sixty monsters, twenty hills at the weakest quality: frames, draws, memory (NUMBERS 14.11) |
 
