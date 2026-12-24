@@ -1,8 +1,8 @@
 --!native
 --[[
-	Comet Jets: three thrusters a side on a joint, cream and plum, a cyan light in every nozzle. While she stands they stir
+	Comet Jets: three thrusters a side on a joint, cream and plum, a cyan porthole at every end. While she stands they stir
 	one after the other, in small steps, like a machine that is thinking. In the flight they swing out, look back and fire:
-	a tongue of light slides out of each nozzle, longest with the stroke. In a dive all six close up behind her and burn.
+	a tongue of light slides out of each end, longest with the stroke. In a dive all six close up behind her and burn.
 ]]
 local Build = script.Parent.Parent.Parent.Build
 local Near = require(Build.Near)
@@ -14,9 +14,9 @@ local V = Vector3.new
 local JOINT = V(0.85, 2.85, 0.56)
 -- foot and end of each, standing; fly = where it points in the flight, dive = in a dive
 local JETS = {
-	{ V(0.98, 2.98, 0.62), V(2.14, 3.4, 0.8), V(0.72, -0.86, 0.62), V(0.16, -1, 0.3) },
-	{ V(1.0, 2.8, 0.64), V(2.12, 2.7, 0.82), V(0.95, -0.9, 0.1), V(0.24, -1, 0.02) },
-	{ V(0.95, 2.64, 0.62), V(1.8, 2.08, 0.82), V(0.68, -0.94, -0.42), V(0.14, -1, -0.24) },
+	{ V(0.98, 2.98, 0.62), V(2.26, 3.45, 0.82), V(0.72, -0.86, 0.62), V(0.16, -1, 0.3) },
+	{ V(1.0, 2.8, 0.64), V(2.24, 2.69, 0.84), V(0.95, -0.9, 0.1), V(0.24, -1, 0.02) },
+	{ V(0.95, 2.64, 0.62), V(1.92, 2.0, 0.84), V(0.68, -0.94, -0.42), V(0.14, -1, -0.24) },
 }
 
 return {
@@ -78,7 +78,7 @@ return {
 						-- The light: it hides in the tube, and comes out as far as it burns.
 						local burn = Move.beat(s.phase - 0.3 * n) * strong
 						local flicker = 0.05 * Move.wave(t * 9, n * 2 + k)
-						local goal = flat * (0.72 + 0.42 * math.max(0, burn) + 0.4 * dive + flicker)
+						local goal = flat * (0.64 + 0.22 * math.max(0, burn) + 0.2 * dive + flicker)
 						local far = Move.spring(own, i, goal, 20, 0.7, dt)
 						return CFrame.new(way * V(k, 1, 1) * math.max(0, far))
 					end
@@ -191,9 +191,9 @@ return {
 			local long = (tip - foot).Magnitude
 			local face = way:Cross(Vector3.yAxis):Cross(way).Unit -- up on it
 			local near = Near.line({ foot, tip })
-			-- The tubes point to her sides and their mouths a little to the front: so one sees the lights from the front as
-			-- well as from behind, as the drawing has them.
-			local look = (way + V(0, 0, -0.5)).Unit
+			-- The tubes point to her sides and end round. The drawing shows six round lights from the front and six from behind: each
+			-- is a porthole that goes right through the tube, near its end.
+			local eye = tip - way * 0.215
 			local function on(which: number): any
 				return function(x, _, _, to)
 					to[1], to[2] = chains[if x > 0 then 1 else -1].bones[which], 1
@@ -203,10 +203,11 @@ return {
 			w:Put(
 				Sweep.make({
 					path = { foot, foot:Lerp(tip, 0.5), tip },
-					wide = { 0.13, 0.175, 0.22, 0.26, 0.268 },
+					wide = { 0.13, 0.175, 0.22, 0.255, 0.255 },
 					sides = if few then 6 else 13,
-					rings = if few then 4 else 8,
-					ends = { if few then 0 else 1, 0 },
+					rings = if few then 6 else 13,
+					fine = if few then nil else 0.72,
+					ends = { if few then 0 else 1, 1 },
 					colour = c.main,
 				}),
 				{
@@ -214,68 +215,52 @@ return {
 					pair = true,
 					finish = "satin",
 					far = true,
+					thin = if few then false else nil,
 					tones = { tint = tone },
 					bind = on(n * 2),
 					after = function(shape)
-						for i = 1, #shape.x do
-							local side = if shape.x[i] < 0 then -1 else 1
-							local p = V(shape.x[i] * side, shape.y[i], shape.z[i])
-							if (p - foot):Dot(way) > long * 0.9 then
-								p -= way * ((p - tip):Dot(look) / look:Dot(way))
-								shape.x[i], shape.y[i], shape.z[i] = p.X * side, p.Y, p.Z
-							end
-						end
-						shape:Touch()
 						-- Plum: the end, cut off aslant, and the belly.
 						w.Cut.split(shape, function(x, y, z)
 							local p = V(math.abs(x), y, z)
 							local _, t = near(p.X, p.Y, p.Z)
 							local high = (p - foot - way * t * long):Dot(face)
-							return math.max((t - 0.74) * long - high * 0.7, -high - 0.125)
+							return math.max((t - 0.44) * long - high * 0.95, -high - 0.125)
 						end, plum)
 					end,
 				}
 			)
-			w:Put(
-				Sweep.make({
-					path = { tip - look * 0.09, tip + look * 0.07 },
-					wide = { 0.284, 0.274 },
-					sides = if few then 6 else 13,
-					rings = 2,
-					ends = { 0, 0.12 },
-					colour = plum,
-				}),
-				{
-					name = "ring",
-					pair = true,
-					finish = "satin",
-					bind = on(n * 2),
-					far = true,
-					tones = { tint = tone },
-					after = function(shape)
-						-- A dark edge around the light.
-						w.Cut.split(shape, function(x, y, z)
-							local p = V(math.abs(x), y, z) - tip
-							local up = p:Dot(look)
-							return if up < 0.04 then -0.2 else 0.235 - (p - look * up).Magnitude
-						end, w.ink)
-					end,
-				}
-			)
-			-- The light in the nozzle, a little dome: one sees it from the front as well.
-			w:Put(
-				Sweep.make({
-					path = { tip - look * 0.02, tip + look * 0.24 },
-					wide = { 0.195, 0.19 },
-					sides = if few then 6 else 10,
-					rings = if few then 3 else 5,
-					ends = { 0, 1 },
-					colour = function(t)
-						return w.Shape.Colour.mix(c.glow, 0xFFFFFF, 0.4 * w.Bind.soft(0.75, 1, t))
-					end,
-				}),
-				{ name = "light", pair = true, finish = "glow", bind = on(n * 2), far = true }
-			)
+			for i, one in { { 0.205, 0.258, plum }, { 0.165, 0.276, c.glow } } do
+				local across = V(0, 0, one[2])
+				w:Put(
+					Sweep.make({
+						path = { eye - across, eye + across },
+						wide = { one[1], one[1] },
+						out = Vector3.yAxis,
+						sides = if few then 7 else 16,
+						rings = 2,
+						ends = { 0, 0 },
+						colour = one[3],
+					}),
+					{
+						name = if i == 1 then "ring" else "light",
+						pair = true,
+						finish = if i == 1 then "satin" else "glow",
+						bind = on(n * 2),
+						far = true,
+						thin = false,
+						line = false,
+						tones = false,
+						-- Only its face is dark: seen from the side it is a part of the tube.
+						after = if i == 1
+							then function(shape)
+								w.Cut.split(shape, function(_, _, z)
+									return math.abs(z - eye.Z) - 0.235
+								end, w.ink)
+							end
+							else nil,
+					}
+				)
+			end
 			-- And what it burns: standing it is inside the tube.
 			w:Put(
 				Sweep.make({

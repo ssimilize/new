@@ -110,7 +110,7 @@ return {
 			name = "skirt",
 			thin = 1.2,
 			line = INK,
-			bind = Skirt.hang(w),
+			bind = Skirt.hang(w, nil, 0.42),
 			tones = {
 				tint = Lay.tone,
 				drawn = function(x: number, y: number, z: number, a: number?, _: number?, k: number?): number

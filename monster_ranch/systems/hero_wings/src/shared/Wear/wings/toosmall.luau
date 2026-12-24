@@ -45,7 +45,7 @@ return {
 		local shape = w.Skin.over(
 			form,
 			{ 0.0, 2.2, 0.2, 1.3, 3.2, 1.4 },
-			if w.far then 0.14 else 0.062,
+			if w.far then 0.14 else 0.073,
 			{ colour = down }
 		)
 		local face = PLACE:Inverse()

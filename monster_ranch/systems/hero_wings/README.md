@@ -61,7 +61,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | bluehour | Blue Hour | wings | free | 3 | A butterfly that shines like water after sunset |
 | branchoffice | Branch Office | wings | laurel | 4 | Two twigs of laurel that got tired of being a wreath |
 | butterside | Butter Side Out | wings | toasted | 3 | Two slices of golden toast as large as her back, a pat of butter melting on each; one has been tried already |
-| cometjets | Comet Jets | wings | cometunit | 4 | Three thrusters a side on a joint, cream and plum, a cyan light in every nozzle |
+| cometjets | Comet Jets | wings | cometunit | 4 | Three thrusters a side on a joint, cream and plum, a cyan porthole at every end |
 | cottonweather | Cotton Weather | wings | free | 3 | Three clouds a side, white above and violet below, a small sun behind the highest one and a flash of lightning under the lowest |
 | deepglide | Deep Glide | wings | free | 3 | The wings of a manta ray, broad where they begin and pointed where they end, dark like deep water, with lights along the edge |
 | dragonwings | Hoard Wings | wings | dragonlord | 5 | A dragon's wings, black arms with a cream claw, crimson skin |
@@ -116,6 +116,7 @@ of the spec in seconds, `lune run systems/hero_wear/tools/count <set>` for trian
 | wolftail | Long Winter | tail | free | 2 | A wolf's tail, heavy and low, its under side pale, its fur in broad tufts |
 | burninghem | Burning Hem | cape | comet | 4 | A short blue cape, wide as a tent, that turns to fire at its edge |
 | laststand | Last Stand | cape | free | 2 | A long cape that has seen everything |
+| mapcoat | Map in the Lining | cape | grandvoyage | 4 | A captain without a ship |
 | nightlining | Night Lining | cape | free | 4 | A long plain cape, and nobody knows what is inside until she flies |
 | sashend | Long Farewell | cape | moonpatrol | 3 | The wide pale sash that ties the coat and holds the sheath, with a flat knot at her left behind |
 | snowcapelet | First Snow | cape | free | 2 | A short cape round both shoulders with a thick white rim and little bobbles on it |

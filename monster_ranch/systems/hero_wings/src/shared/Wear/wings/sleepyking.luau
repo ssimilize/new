@@ -29,37 +29,46 @@ local NAPE = V(0, 4.4, 1)
 local EAR, CROWN = V(0.72, 5.95, 0.42), V(0.4, 6.1, 0.3)
 local EYE = V(0.55, 5.8, -0.55)
 local PAW = V(0.92, 3.1, 0.6)
--- Body and tail in one, from the shoulders to the last curl: a round back, then a thin tail near the ground, to her right.
+-- Body and tail in one, from her neck to the last curl: a round back, as a full circle, that runs out below into a thin tail to her
+-- right. With its rim the circle is 1.355 wide, and at the top it goes out so far itself: there the rim would hide behind the head.
+local BACK, RIM = V(0, 2.7, 0), 0.155
 local BODY = {
 	path = {
-		V(0, 3.92, 1.2),
-		V(0, 3.45, 1.18),
+		V(0, 4.055, 1.44),
+		V(0, 3.85, 1.33),
+		V(0, 3.45, 1.2),
 		V(0, 2.95, 1.1),
 		V(0.02, 2.42, 1.05),
-		V(0.08, 1.92, 1.04),
-		V(0.3, 1.46, 1.1),
-		V(0.74, 1.06, 1.28),
-		V(1.26, 0.84, 1.56),
-		V(1.7, 0.96, 1.9),
-		V(1.78, 1.3, 2.02),
-		V(1.56, 1.6, 1.86),
-		V(1.54, 1.92, 1.84),
-		V(1.8, 2.12, 2.04),
-		V(2.14, 2.02, 2.3),
+		V(0.1, 1.92, 1.04),
+		V(0.34, 1.46, 1.1),
+		V(0.78, 1.06, 1.28),
+		V(1.3, 0.86, 1.56),
+		V(1.84, 0.96, 1.84),
+		V(2.22, 1.26, 1.98),
+		V(2.38, 1.66, 2),
+		V(2.24, 2.04, 1.94),
+		V(1.88, 2.18, 1.9),
 	},
-	-- (The rim adds 0.155 on every side.)
-	wide = { 0.76, 0.92, 0.95, 0.85, 0.62, 0.4, 0.28, 0.21, 0.17, 0.16, 0.14, 0.11, 0.07, 0 },
-	deep = { 0.44, 0.52, 0.54, 0.52, 0.46, 0.36, 0.27, 0.21, 0.17, 0.16, 0.14, 0.11, 0.07, 0 },
+	-- stylua: ignore
+	wide = {
+		0, 0.695, 0.88, 0.979, 1.086, 1.156, 1.191, 1.185, 1.136, 1.032, 0.885, 0.717, 0.542, 0.451, 0.386,
+		0.321, 0.29, 0.259, 0.232, 0.22, 0.207, 0.196, 0.188, 0.178, 0.165, 0.15, 0.13, 0.11, 0.1,
+	},
+	-- stylua: ignore
+	deep = {
+		0, 0.262, 0.377, 0.454, 0.498, 0.533, 0.54, 0.535, 0.52, 0.491, 0.457, 0.419, 0.371, 0.341, 0.316,
+		0.29, 0.265, 0.24, 0.218, 0.207, 0.196, 0.186, 0.178, 0.169, 0.158, 0.143, 0.12, 0.1, 0.09,
+	},
 	sides = 20,
-	rings = 42,
-	fine = 0.5,
-	ends = { 1, 0 },
+	rings = 40,
+	fine = 0.55,
+	ends = { 0, 1 },
 }
-local TAIL = { BODY.path[5], BODY.path[6], BODY.path[7], BODY.path[8], BODY.path[10] }
+local TAIL = { BODY.path[6], BODY.path[7], BODY.path[8], BODY.path[9], BODY.path[11] }
 local WISPS = {
-	{ V(1.7, 2.48, 1.98), 0.13, 165 },
-	{ V(2.04, 2.4, 2.24), 0.06, 60 },
-	{ V(2.26, 2.04, 2.42), 0.15, 70 },
+	{ V(2.1, 2.6, 1.96), 0.13, 150 },
+	{ V(2.52, 2.5, 2.02), 0.08, 40 },
+	{ V(2.78, 2.14, 2.06), 0.12, 70 },
 }
 
 -- 0..1..0: a thing that happens every `every` seconds and lasts `long`.
@@ -112,12 +121,8 @@ return {
 					local side = Move.spring(own, "side", math.clamp(s.turn * 0.06, -12, 12), 7, 0.35, dt)
 					local hop =
 						Move.spring(own, "hop", math.clamp(-s.jolt.Y * 0.004, -0.1, 0.16), 13, 0.3, dt)
-					-- (In the air her head leans back, and its head with it: the body slides down, or its rim would hide below the head.)
-					return CFrame.new(
-						0,
-						hop - 0.3 * flat * (1 - dive),
-						0.045 * breath * (1 - flat) + 0.1 * flat
-					) * Move.turn(-lift, 0, side)
+					return CFrame.new(0, hop, 0.045 * breath * (1 - flat) + 0.1 * flat)
+						* Move.turn(-lift, 0, side)
 				elseif i == 2 then
 					local late = Move.beat(s.phase - 0.8) * s.beat / 24 * flat * (1 - dive)
 					return CFrame.new(0, 0, 0.03 * math.sin(t * 1.55 - 0.5) * (1 - flat))
@@ -169,9 +174,10 @@ return {
 				EYE * mirror,
 				EYE,
 				EYE * mirror,
+				V(0, 4, 1.6),
 				V(0, 7.4, 0.3),
 			},
-			from = { 0, 1, 1, 1, 1, 1, 1, 1 },
+			from = { 0, 1, 1, 1, 1, 1, 1, 1, 1 },
 			move = function(i: number, s: any): CFrame
 				local own, t, flat, dt = s.own, s.time, s.flat, s.dt
 				if i == 1 then
@@ -195,6 +201,9 @@ return {
 						dt
 					)
 					return CFrame.new(0, math.max(0, slip) * 0.006, 0) * Move.turn(0, 0, slip)
+				elseif i == 9 then
+					-- The cord of light at its neck comes out from under its head.
+					return CFrame.new(0, 0.02 * flat, 0.34 * flat)
 				end
 				-- An eye is two things, a lid and an open eye: one of them hides in the head.
 				local right = i % 2 == 1
@@ -214,13 +223,18 @@ return {
 		end
 		table.insert(tail.points, BODY.path[#BODY.path])
 		local onTail = w.Bind.chain(tail, 0.1)
-		local waist = w.Figure.INDEX.waist
+		local waist, nape = w.Figure.INDEX.waist, top[1]
 		local function onBody(_: number, y: number, z: number, out: any): number
 			-- What touches her stays with her, the rest breathes and lifts.
 			local own = soft(0.4, 1.1, z) * (1 - 0.4 * soft(3.3, 4, y))
+			-- Its neck goes with its head: when she looks up in the flight, that leans back over its body and would hide the rim.
+			local neck = soft(3.05, 3.95, y)
+			own *= 1 - neck
 			local under = own * (1 - soft(1.6, 2.7, y))
-			out[1], out[2], out[3], out[4], out[5], out[6] = waist, 1 - own, first, own - under, low, under
-			return 3
+			out[1], out[2], out[3], out[4], out[5], out[6] =
+				waist, 1 - own - neck, first, own - under, low, under
+			out[7], out[8] = nape, neck
+			return 4
 		end
 		local violet = mix(night, c.accent, 0.9)
 		local form = table.clone(BODY)
@@ -231,15 +245,9 @@ return {
 		Sweep.rim(w, form, rims, {
 			name = "body",
 			after = function(shape)
-				-- Where its round back lies before its head no rim can shine through: it is painted there.
+				-- Where its round back lies before its head no rim can shine through: it is painted there, at the same distance.
 				w.Cut.split(shape, function(x, y, z)
-					local round = 1 - (x / 1.02) ^ 2
-					if round < 0.05 then
-						return -0.3
-					end
-					-- One line as broad as the rim, and night again above it.
-					local over = y - 3.06 - 0.77 * math.sqrt(round)
-					return math.min(over, 0.15 - over, (0.98 - math.abs(x)) * 0.5, z - 1.1)
+					return math.min(math.sqrt(x * x + (y - BACK.Y) ^ 2) - 1.355 + RIM, y - 3.3, z - 0.9)
 				end, c.accent)
 			end,
 			tones = false, -- one smooth shape of night, as the sheet has it
@@ -247,10 +255,32 @@ return {
 				-- (Its last curl stands as high as her waist: whatever lies outside of the round back is tail all the same.)
 				return math.max(
 					soft(2, 1.3, y - 0.25 * math.max(x, 0)) * soft(-0.5, 0.5, x),
-					soft(1.3, 1.5, x)
+					soft(1.5, 1.75, x)
 				)
 			end),
 		})
+
+		-- In the flight one sees it from above, and the round of its head covers that line: a cord of light lies along it, a little
+		-- farther out, and shows where its head ends.
+		local cord = {}
+		local onCord = w.Bind.mix(onBody, w.Bind.bone(top[9]), function(_, y)
+			return soft(3.2, 3.75, y)
+		end)
+		for i = 0, 8 do
+			local a = math.rad(-60 + 15 * i)
+			cord[i + 1] = V(1.275 * math.sin(a), BACK.Y + 1.275 * math.cos(a), 1.66 - 0.5 * math.sin(a) ^ 2)
+		end
+		w:Put(
+			Sweep.make({
+				path = cord,
+				wide = 0.08,
+				sides = if w.far then 4 else 5,
+				rings = if w.far then 6 else 12,
+				ends = { 0, 0 },
+				colour = c.accent,
+			}),
+			{ name = "seam", finish = "ink", tones = false, line = false, far = true, bind = onCord }
+		)
 
 		-- ── Paws: they only lie on her shoulders ──
 		local arm, toes =
@@ -307,10 +337,6 @@ return {
 		local skull = Field.column(HEAD, 0.05)
 		local onHead = w.Bind.bone(top[1])
 		local round = w.Loft.make(HEAD, { sides = 26, colour = night, crisp = 80 })
-		-- When she looks up, the lower edge of its head lies before its back: a rim out there would be hidden, so it is painted.
-		w.Cut.split(round, function(_, y, z)
-			return math.min(3.98 - y, z - 0.95)
-		end, c.accent)
 		w:Put(round, {
 			name = "head",
 			tones = false,
