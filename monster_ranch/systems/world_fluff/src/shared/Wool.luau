@@ -29,9 +29,9 @@ local Wool = {
 ]]
 Wool.AIR = {
 	shade = Color3.fromRGB(236, 220, 226),
-	dense = 0.32,
-	clear = 90,
-	blurFar = 0.15,
+	dense = 0.15,
+	clear = 220,
+	blurFar = 0.08,
 	exposure = 0.02,
 }
 

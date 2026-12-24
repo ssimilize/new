@@ -3,8 +3,8 @@
 	Everything follows the course clock (`since` = seconds until the flyer is there, negative before). 22 studs around the
 	way stay free. In the frame of the way: x away from the tower, y up in the picture, -z ahead.
 
-		act 1 (0.22)  fight: two mountains throw pillows over the flyer     count: 1, 2, 3 sheep jump over the way, the flyer is 4
-		act 2 (0.5)   sneeze: an ear twitches, a nose itches, CHOO          tail: a cat's tail curls around the flyer
+		act 1 (0.22)  fight: two yetis throw pillows over the flyer        count: 1, 2, 3 llamas jump over the way, the flyer is 4
+		act 2 (0.5)   sneeze: a mammoth, an itch in the trunk, CHOO         tail: a cat's tail curls around the flyer
 		act 3 (0.78)  comb: as big as a bridge; the flyer goes between two teeth     mobile: everybody turns, a music box
 ]]
 
@@ -68,8 +68,8 @@ local fight = {
 			table.insert(at.data.sides, {
 				side = side,
 				home = home,
-				body = place:Put("fluff/mountain", home, { scale = 1.25, shadow = false }),
-				arm = place:Put("fluff/mountain_arm", home, { scale = 1.25, shadow = false }),
+				body = place:Put("fluff/yeti", home, { scale = 1.25, shadow = false }),
+				arm = place:Put("fluff/yeti_arm", home, { scale = 1.25, shadow = false }),
 			})
 		end
 		at.data.cushions = {}
@@ -135,16 +135,16 @@ local count = {
 	build = function(place: Any, _: Any, at: Any)
 		place:Clear(at.cframe.Position, 105)
 		place:Put("fluff/fence", at.cframe * CFrame.new(0, -62, 0), { scale = 6, shadow = false })
-		at.data.sheep = {}
+		at.data.herd = {}
 		for index = 1, 3 do
-			at.data.sheep[index] = place:Put("fluff/sheep", at.cframe, { scale = 7.5, shadow = false })
+			at.data.herd[index] = place:Put("fluff/cria", at.cframe, { scale = 2.7, shadow = false })
 		end
 	end,
 	step = function(place: Any, at: Any, since: number)
 		if idle(since) then
 			return
 		end
-		for index, sheep in at.data.sheep do
+		for index, llama in at.data.herd do
 			local apex = -1.25 + index * 0.3
 			if once(at, "n" .. index, since, apex) then
 				shout(
@@ -161,7 +161,7 @@ local count = {
 			local u = math.clamp((since - apex) / 0.9 + 0.5, 0, 1)
 			local a = u * math.pi
 			local wait = if u <= 0 then math.min(3, apex - since) * 6 else 0
-			sheep:PivotTo(
+			llama:PivotTo(
 				at.cframe
 					* CFrame.new(math.cos(a) * 74 + wait, -30 + math.sin(a) * 60, -4)
 					* CFrame.Angles(0, -math.pi / 2 + 0.45, 0)
@@ -186,9 +186,10 @@ local sneeze = {
 	build = function(place: Any, _: Any, at: Any)
 		place:Clear(at.cframe.Position, 140)
 		-- On the side of the tower, the face half to the way and half to whoever comes.
-		at.data.home = at.cframe * CFrame.new(-97, 0, -14) * CFrame.Angles(0, 0.85, 0)
+		at.data.home = at.cframe * CFrame.new(-114, 0, -17) * CFrame.Angles(0, 0.85, 0)
 		at.data.head = place:Put("fluff/beast", at.data.home, { shadow = false })
-		at.data.face = place:Put("fluff/beast_nap", at.data.home, { shadow = false })
+		at.data.trunk = place:Put("fluff/beast_trunk", at.data.home, { shadow = false })
+		at.data.lids = place:Put("fluff/beast_lids", CFrame.new(0, -4000, 0), { shadow = false })
 		at.data.ears = {}
 		for side = -1, 1, 2 do
 			table.insert(
@@ -206,10 +207,7 @@ local sneeze = {
 			shout(place, at, "Ah... ah...", 14, { x = -50, size = 1 })
 			place.Stage.Sound:Play("breath", { at = at.data.home.Position, volume = 1, pitch = 0.6 })
 		end
-		if since >= -0.3 and not at.data.open then
-			at.data.open = true
-			at.data.face = place:Swap(at.data.face, "fluff/beast_sneeze") or at.data.face
-		end
+
 		if once(at, "choo", since, when) then
 			local stage = place.Stage
 			shout(place, at, "CHOO!", 20, { x = -8, z = -130, size = 2.4, life = 0.4 })
@@ -231,17 +229,26 @@ local sneeze = {
 			* CFrame.new(0, 0, blow * 12 - back * 10)
 			* CFrame.Angles(breath - back + blow * 0.5, 0, 0)
 		at.data.head:PivotTo(head)
-		at.data.face:PivotTo(head)
+		-- Eyes shut from the last breath to the end of it.
+		local shut = since > -0.34 and since < when + 0.9
+		at.data.lids:PivotTo(if shut then head else CFrame.new(0, -4000, 0))
+		-- The trunk hangs and itches, rolls up, and then it is a cannon.
+		local itch = 0.1 * math.sin(since * 9) * soft((since + 2) / 0.8) * (1 - blow)
+		at.data.trunk:PivotTo(
+			head
+				* CFrame.new(0, -12, 31)
+				* CFrame.Angles(0.12 + itch + back * 1.6 - blow * 1.55, 0, itch * 0.6)
+		)
 		-- The ear on the side of the flyer hears them long before.
 		local twitch = math.max(0, 1 - math.abs(since + 1.1) / 0.45) * math.sin(since * 42) * 0.35
 		for _, ear in at.data.ears do
 			ear.thing:PivotTo(
 				head
-					* CFrame.new(ear.side * 27, 32, -6)
+					* CFrame.new(ear.side * 38, 20, -8)
 					* CFrame.Angles(
-						blow * -0.5,
 						0,
-						ear.side * -0.36 + (if ear.side > 0 then twitch else twitch * 0.3)
+						ear.side * (0.35 + blow * 0.9),
+						ear.side * (0.42 + blow * 0.8) + (if ear.side > 0 then twitch else twitch * 0.3)
 					)
 			)
 		end
@@ -339,8 +346,8 @@ local comb = {
 	end,
 }
 
-local HANGING = { "moon", "sheep", "chick", "moon", "owl", "bee" }
-local SIZE = { moon = 1.3, sheep = 4.6, chick = 5, owl = 3.4, bee = 4.6 }
+local HANGING = { "nap_star", "cria", "nap_star", "cria", "nap_star", "cria" }
+local SIZE = { nap_star = 1.25, cria = 1.5 }
 local mobile = {
 	name = "mobile",
 	build = function(place: Any, _: Any, at: Any)

@@ -61,7 +61,7 @@ return function(t)
 				end
 			end
 			print(string.format("Fluff Peaks in full: %d parts, everything that stands: %d", full, all))
-			expect(full > 150).toBe(true)
+			expect(full > 40).toBe(true)
 			expect(full <= 320).toBe(true)
 			-- Coming home from far above.
 			Stack:Show(10.5)
@@ -80,30 +80,32 @@ return function(t)
 			expect(#c:Problems()).toBe(0)
 		end)
 
-		it("wakes its cats when somebody comes, and closes them again", function()
+		it("opens the cat's eyes when somebody comes, one after the other, and shuts them again", function()
 			local c, Stack = client()
 			local camera = c.world.workspace.CurrentCamera
-			local function awake(): number
-				local count = 0
-				for _, layer in Stack._rows[8].layers do
-					for _, record in layer.things do
-						if record.instance and record.instance.Name == "fluff/cat_awake" then
-							count += 1
-						end
-					end
-				end
-				return count
+			-- How far her two lids have gone up from the eye, in studs, the first one first.
+			local function open(): (number, number)
+				local cat = Stack._rows[8].place.Data.cat
+				local head = cat.head:GetPivot()
+				return head:PointToObjectSpace(cat.lids[1]:GetPivot().Position).Y,
+					head:PointToObjectSpace(cat.lids[2]:GetPivot().Position).Y
 			end
 			camera.CFrame = t.Roblox.CFrame.new(3000, 0, 0)
 			Stack:Show(7.1)
 			run(c, 240)
-			expect(awake()).toBe(0)
+			local shut = open()
 			camera.CFrame = t.Roblox.CFrame.new(200, 800 + 600 * 6 + 20, 60)
 			run(c, 30)
-			expect(awake() > 0).toBe(true)
-			camera.CFrame = t.Roblox.CFrame.new(3000, 0, 0)
-			run(c, 30)
-			expect(awake()).toBe(0)
+			local one, other = open()
+			expect(one > shut + 15).toBe(true)
+			expect(other < one - 5).toBe(true)
+			run(c, 90)
+			one, other = open()
+			expect(one > shut + 25 and other > shut + 25).toBe(true)
+			camera.CFrame = t.Roblox.CFrame.new(1000, 800 + 600 * 6 + 700, 0)
+			run(c, 180)
+			one, other = open()
+			expect(math.abs(one - shut) < 1 and math.abs(other - shut) < 1).toBe(true)
 			expect(#c:Problems()).toBe(0)
 		end)
 

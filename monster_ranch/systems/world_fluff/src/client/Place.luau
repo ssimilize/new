@@ -1,175 +1,146 @@
 --[[
-	Fluff Peaks: morning in a bed as large as the sky, and nobody wants to get up.
+	Fluff Peaks: a herd of llamas taller than the clouds, and all of them have just been woken up.
 
-	The tower is the neck of a llama without an end. Around it pillows and tufts with somebody on them and somebody hanging
-	below; behind the way beasts of cloud, as large as towns, asleep with all paws hanging down. The rule of the world: it
-	breathes. Everything fills and sinks together, eight beats a breath, ground and beasts and hills. And it is made of
-	dust: whoever touches a puff makes the whole neighbourhood sneeze.
+	The tower is their necks in one braid without an end; every two hundred studs one of them looks out of it and
+	follows the flyer with her head. At each height one knoll of wool with somebody small on it and somebody asleep below, and
+	one large beast far behind on a cloud, with its feet hanging down. Never more than twelve things in the picture: the sky
+	(Stage/Sky/Painters/fluff) is quiet so that wool can be seen against it. The ground is a cat (Cat.luau). The rule of the
+	world: it breathes, all of it together, eight beats a breath. And it is made of dust: whoever touches a puff makes the
+	whole neighbourhood sneeze.
 ]]
 
 local Wool = require(game:GetService("ReplicatedStorage").Systems.WorldFluff.Wool)
 
-local Ceiling = require(script.Parent.Ceiling)
+local Cat = require(script.Parent.Cat)
 local Moments = require(script.Parent.Moments)
 
 type Any = any
 
 local BREATH = 8 -- beats, the same for everything: one lung
-local STOREY = 60
-
-local function breathing(much: number, more: Any?): Any
-	local out: Any = { breathe = much, period = BREATH, phase = 0, far = 900 }
-	for key, value in more or {} do
-		out[key] = value
-	end
-	return out
-end
-
-local STOREYS = { "neck", "neck_scarf", "neck", "neck_nest" }
+local PIECE = 200 -- studs from one llama to the next
+local HEAD = 1.45 -- how much larger than its recipe a llama is
+local BRAID = 120 -- how high the recipe of a storey is
+local HERD = { "fluff/llama_curlers", "fluff/llama_mop", "fluff/llama_nap" }
 
 local function tower(place: Any)
-	local count = math.ceil(place.Height / (STOREY * 1.25))
-	local size = place.Height / count / STOREY
+	local count = math.max(1, math.floor(place.Height / PIECE + 0.5))
+	local tall = place.Height / count
 	for index = 0, count - 1 do
-		place:Put("fluff/" .. STOREYS[index % 4 + 1], place:At(index / count, index * 0.31, 0), {
-			scale = size,
+		place:Put("fluff/braid", place:At(index / count, 0, 0), {
+			scale = tall / BRAID,
 			shadow = false,
-			live = breathing(0.02, { far = 1000 }),
 		})
-	end
-	-- Two storeys before the end she looks out of her own wool; the neck goes on: nobody knows why.
-	local head = place:At((count - 2) / count, 0.55, 0) * CFrame.new(0, 0, 10 * size)
-	place:Put("fluff/llama", head, { scale = size, shadow = false })
-	place:Put("fluff/nightcap", head * CFrame.new(0, 11 * size, 56 * size) * CFrame.Angles(-0.3, 0, 0.2), {
-		scale = size * 0.5,
-		shadow = false,
-		live = { sway = 4, period = 8 },
-	})
-	for side = -1, 1, 2 do
-		local ear, life = place:Put(
-			"fluff/llama_ear",
-			head * CFrame.new(side * 12 * size, 9 * size, 55 * size) * CFrame.Angles(0, 0, side * -0.95),
-			{
-				scale = size,
+		local name = HERD[index % #HERD + 1]
+		local home = place:At((index + 0.14) / count, index * 0.382 + 0.12, 0)
+		-- Head and hair are one: same phase, same turn.
+		local function put(what: string, seen: ((boolean, Any) -> ())?)
+			local thing, life = place:Put(what, home, {
+				scale = HEAD,
 				shadow = false,
-				live = { sway = 9, period = if side == 1 then 3 else 4, far = 700 },
-			}
-		)
-		place:Watch(ear, { life = life, near = 240, hop = 4 })
+				live = { sway = 1.6, period = BREATH, phase = index * 0.382 % 1, far = 800 },
+			})
+			place:Watch(thing, {
+				life = life,
+				near = 420,
+				turn = 3,
+				hop = 0,
+				seen = if seen
+					then function(on)
+						seen(on, thing)
+					end
+					else nil,
+			})
+		end
+		if name == "fluff/llama_curlers" then
+			-- Flowers make her sneeze, and she cannot leave them alone.
+			put(name, function(on, thing)
+				local stage = place.Stage
+				if on and stage.Sound then
+					local nose = thing:GetPivot() * CFrame.new(0, 50 * HEAD, 112 * HEAD)
+					stage.Fx:Burst("feathers", nose.Position, { size = 3 })
+					stage.Sound:Play("sneeze", { at = nose.Position, volume = 0.6, pitch = 0.8 })
+				end
+			end)
+		else
+			put(name)
+		end
+		if name == "fluff/llama_mop" then
+			-- She sees nothing until the wind of somebody blows her fringe up.
+			put("fluff/mop_down", function(on, thing)
+				place:Swap(thing, if on then "fluff/mop_up" else "fluff/mop_down")
+			end)
+		end
 	end
 end
 
-local FOLK = { "sheep", "owl", "dustbunny", "alpaca", "chick", "mouse", "bottle" }
-local HOME = { "hut", "bed", "pile", "tree", "hut", "brush" }
-local LIGHT = { "lamp", "tree", "fence", "lamp", "pile" }
-
-local function guest(place: Any, name: string, cframe: CFrame, scale: number)
-	local thing, life = place:Put("fluff/" .. name, cframe, {
-		scale = scale,
-		live = { breathe = 0.05, sway = 3, period = 4, phase = scale },
-	})
-	place:Watch(thing, { life = life, near = 150, hop = 4 * scale, tilt = 0.3 })
-end
-
+-- One knoll for each hundred and fifty studs, on the side the one below it is not.
 local function near(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 46))
+	local count = place:Few(math.floor(place.Height / 156))
 	for index = 1, count do
-		local size = rng:Float(1, 1.4)
-		local pillow = index % 2 == 0
-		local share = 0.1 + (index - 0.5) / count * 0.82
-		local cframe = place:At(share, index * 0.382 + 0.1, rng:Float(100, 175 - 22 * size))
-		place:Put(
-			if pillow then "fluff/pillow" else "fluff/tuft",
-			cframe,
-			{ scale = size, shadow = false, live = breathing(0.03, { bob = 1.5, far = 700 }) }
-		)
-		place:Put("fluff/" .. HOME[(index - 1) % #HOME + 1], cframe * CFrame.new(-6 * size, 0, -2 * size), {
-			scale = size * 1.15,
-			live = { breathe = 0.03, period = 4 },
-		})
-		guest(
-			place,
-			FOLK[(index - 1) % #FOLK + 1],
-			cframe * CFrame.new(4.5 * size, 0.3, 5 * size),
-			size * 1.6
-		)
-		place:Put("fluff/" .. LIGHT[(index - 1) % #LIGHT + 1], cframe * CFrame.new(10 * size, 0, -2 * size), {
-			scale = size,
+		local size = rng:Float(1.15, 1.45)
+		local radius = rng:Float(122, 186 - 21 * size)
+		local cframe = place:At(0.08 + (index - 0.5) / count * 0.84, index * 0.382 + 0.45, radius)
+		place:Put("fluff/knoll", cframe, { scale = size, shadow = false })
+		place:Put("fluff/tree", cframe * CFrame.new(-7 * size, 0, -5 * size), {
+			scale = size * rng:Float(0.9, 1.15),
 			live = { sway = 3, period = 4 },
 		})
-		-- Those who climb see the undersides: somebody always hangs there.
-		local below = cframe
-			* CFrame.new(rng:Float(-7, 7) * size, (if pillow then -10 else -9) * size, 6 * size)
-		guest(place, if pillow then "bat" else "sloth", below, size * 1.5)
-	end
-	for index = 1, 6 do
-		local bee = index % 2 == 0
 		local thing, life = place:Put(
-			if bee then "fluff/bee" else "fluff/moth",
-			place:At(0.06 + index * 0.14, index * 0.27 + 0.2, rng:Float(120, 170)),
-			{ scale = 3, live = { bob = 5, drift = 8, sway = 8, period = if bee then 4 else 8 } }
+			"fluff/cria",
+			cframe * CFrame.new(5 * size, 0.6, 4 * size),
+			{ scale = 1.35 * size, live = { breathe = 0.04, period = 4 } }
 		)
-		place:Watch(thing, { life = life, near = 200, turn = 2 })
+		place:Watch(thing, { life = life, near = 170, turn = 3, hop = 4, tilt = 0.2 })
+		-- Those who climb see the undersides: somebody always hangs there.
+		if index % 2 == 0 then
+			local bat, hang = place:Put("fluff/bat", cframe * CFrame.new(0, -15 * size, 4 * size), {
+				scale = 1.9 * size,
+				live = { sway = 7, period = 4 },
+			})
+			place:Watch(bat, { life = hang, near = 150, tilt = 0.4 })
+		end
 	end
 end
 
-local BEASTS = { "bear", "whale", "rabbit" }
-
+-- Large and far: a calf and a bear by turns, each on its cloud.
 local function far(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 60))
+	local count = place:Few(math.floor(place.Height / 150))
 	for index = 1, count do
-		local size = rng:Float(2, 2.9)
-		local cframe = place:At(
-			0.05 + (index - 0.5) / count * 0.86,
-			index * 0.382 + 0.3,
-			306 + 36 * size + rng:Float(0, 40)
-		)
-		place:Put("fluff/" .. BEASTS[index % 3 + 1], cframe * CFrame.Angles(0, rng:Float(-0.6, 0.6), 0), {
-			scale = size,
-			shadow = false,
-			live = breathing(0.045, { bob = 4 }),
-		})
-	end
-	count = place:Few(math.floor(place.Height / 66))
-	for index = 1, count do
-		local size = rng:Float(1.8, 2.6)
+		local size = rng:Float(1.7, 2.2)
 		local thing, life = place:Put(
-			"fluff/peak",
+			if index % 2 == 1 then "fluff/calf" else "fluff/bear",
 			place:At(
-				0.02 + (index - 0.5) / count * 0.86,
-				index * 0.382 + 0.12,
-				304 + 21 * size + rng:Float(0, 50)
+				0.06 + (index - 0.5) / count * 0.86,
+				index * 0.382 + 0.3,
+				322 + 30 * size + rng:Float(0, 40)
 			),
-			{ scale = size, shadow = false, live = breathing(0.05, { bob = 3 }) }
+			{ scale = size, shadow = false, live = { bob = 5, breathe = 0.02, period = BREATH, far = 1000 } }
 		)
-		place:Watch(thing, { life = life, near = 300, turn = 1.5, hop = 6 })
+		place:Watch(thing, { life = life, near = 420, turn = 2 })
 	end
 end
 
 local function down(place: Any)
 	local rng = place.Rng
-	local count = place:Few(math.floor(place.Height / 42))
+	local count = place:Few(math.floor(place.Height / 150))
 	for index = 1, count do
-		local outer = index % 3 ~= 0
-		local size = if outer then rng:Float(2, 4) else rng:Float(0.8, 1.3)
-		local radius = if outer then 306 + 17 * size + rng:Float(0, 90) else rng:Float(88, 165)
-		place:Put("fluff/bank", place:At(0.04 + (index - 0.5) / count * 0.88, index * 0.618, radius), {
-			scale = size,
-			shadow = false,
-			live = breathing(0.04, { drift = 6 }),
-		})
+		local size = rng:Float(2, 3.2)
+		place:Put(
+			"fluff/bank",
+			place:At(0.04 + (index - 0.5) / count * 0.88, index * 0.618, 330 + 22 * size + rng:Float(0, 90)),
+			{ scale = size, shadow = false, live = { drift = 7, bob = 2, period = 26, far = 1000 } }
+		)
 	end
-	-- Feather rain: they sink a little and are blown up again.
-	for index = 1, place:Few(24) do
-		local radius = if index % 2 == 0 then rng:Float(85, 178) else rng:Float(302, 350)
+	-- Feathers: they sink a little and are blown up again.
+	for index = 1, place:Few(8) do
 		place:Put(
 			"fluff/feather",
-			place:At(rng:Float(0.04, 0.95), index * 0.618, radius)
+			place:At(0.06 + index * 0.11, index * 0.618, rng:Float(95, 178))
 				* CFrame.Angles(rng:Float(-1, 1), rng:Float(0, 6), 0),
 			{
-				scale = rng:Float(1, 2.4),
+				scale = rng:Float(1.2, 2.2),
 				shadow = false,
 				live = { drift = 14, bob = 12, sway = 40, period = 8 },
 			}
@@ -225,9 +196,10 @@ end
 return {
 	Id = "fluff",
 
-	Floor = Ceiling.Build,
-	Gate = Ceiling.Gate,
-	Burst = Ceiling.Burst,
+	Floor = Cat.Build,
+	Gate = Cat.Gate,
+	Burst = Cat.Burst,
+	FloorStep = Cat.Step,
 
 	Build = function(place: Any)
 		tower(place)
@@ -237,27 +209,29 @@ return {
 	end,
 	Step = step,
 
-	-- From far away: the neck, two sleepers, the pillows. At most 12 parts, both together.
+	-- From far away: the cat, the herd, two beasts. At most 12 parts, both together.
 	Outline = function(place: Any, kind: string)
 		if kind == "floor" then
-			for index = 0, 2 do
-				place:Put("fluff/floor_pillow", place:At(0, index / 3, 215), { scale = 3.2, shadow = false })
-			end
-		else
-			for index = 0, 3 do
-				place:Put(
-					if index == 1 then "fluff/neck_scarf" else "fluff/neck",
-					place:At(index / 4, index * 0.3, 0),
-					{ scale = place.Height / 4 / STOREY, shadow = false }
-				)
-			end
-			for index = 0, 2 do
-				place:Put(
-					"fluff/" .. BEASTS[index + 1],
-					place:At(0.2 + index * 0.27, index * 0.37 + 0.2, 400),
-					{ scale = 3, shadow = false }
-				)
-			end
+			place:Put("fluff/cat", place:At(0, 0, 0), { scale = 2.3, shadow = false })
+			return
+		end
+		for index = 0, 2 do
+			place:Put(
+				"fluff/braid",
+				place:At(index / 3, 0, 0),
+				{ scale = place.Height / 3 / BRAID, shadow = false }
+			)
+			place:Put(HERD[index + 1], place:At((index + 0.2) / 3, index * 0.382 + 0.12, 0), {
+				scale = HEAD,
+				shadow = false,
+			})
+		end
+		for index = 0, 1 do
+			place:Put(
+				if index == 0 then "fluff/calf" else "fluff/bear",
+				place:At(0.3 + index * 0.4, index * 0.382 + 0.3, 390),
+				{ scale = 2.4, shadow = false }
+			)
 		end
 	end,
 

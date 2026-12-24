@@ -165,6 +165,22 @@ return function(t)
 									local dy = math.max(0, math.abs(p.Y) - half.Y)
 									local dz = math.max(0, math.abs(p.Z) - half.Z)
 									local far = math.sqrt(dx * dx + dy * dy + dz * dz)
+									if thing.Name == "fluff/beast" then
+										-- One box for a round head and two tusks before its middle: measured apart.
+										local q = thing:GetPivot():PointToObjectSpace(here)
+										local x, y = math.abs(q.X), math.max(0, math.abs(q.Y) - 58)
+										local head = t.Roblox.Vector3.new(
+											math.max(0, x - 52),
+											y,
+											math.max(0, math.abs(q.Z) - 48)
+										)
+										local tusk = t.Roblox.Vector3.new(
+											math.max(0, x - 32),
+											y,
+											math.max(0, math.abs(q.Z) - 80)
+										)
+										far = math.min(head.Magnitude, tusk.Magnitude)
+									end
 									if far < worst then
 										worst, who = far, string.format("%s at %.2f s", thing.Name, at - from)
 									end

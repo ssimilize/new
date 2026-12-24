@@ -1,139 +1,248 @@
 -- What the moments need. Sizes for scale 1.
 local Wool = require(script.Parent.Parent.Wool)
 
+local GREY, TUSK, SNOW, SKIN = 0xA58AE0, 0xFFEFD2, 0xFFF7EE, 0x86AEFF
+
+-- Where the front of a swollen ball { width, height, depth, power } is.
+local function front(size: { number }, x: number, y: number): number
+	local p = size[4]
+	local left = 1 - (math.abs(x) / size[1] * 2) ^ p - (math.abs(y) / size[2] * 2) ^ p
+	return size[3] / 2 * math.max(left, 0) ^ (1 / p)
+end
+
+local HEAD = { 84, 74, 62, 2.2 } -- the mammoth
+local EYES = { x = 21, y = 5, size = 19 }
+
 return {
 	--[[
-		The beast: only the head, as large as a town (90 across), origin in the middle, face at +z. Without eyes and
-		mouth: these are `beast_nap`, `beast_wake` and `beast_sneeze`, put on the same place.
+		The one who sneezes: the head of a mammoth, as large as a town (90 across), origin in the middle, face at +z. Trunk and ears
+		are things of their own, because they do the work; `beast_lids` lie on her eyes while she sneezes.
 	]]
 	["fluff/beast"] = {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local head = Shape.puff(
-				{ { 0, 0, -8, 40 }, { 24, -12, 4, 24 }, { -24, -12, 4, 24 }, { 0, 14, 0, 32 } },
-				{ detail = 6, colour = Wool.LILAC }
-			)
-			local bare = Shape.new()
-			local muzzle = Shape.ball(Vector3.new(44, 28, 26), 4):Paint(Wool.CREAM):Move(0, -14, 27)
-			bare:Add(muzzle)
-			bare:Add(Shape.ball(Vector3.new(17, 11, 11), 4, 2.4):Paint(Wool.PAD), 0, -3, 38)
-			for side = -1, 1, 2 do
-				bare:Add(Wool.disc(Shape, 3.6, 2.6, 0xB64A70, 8), side * 3.6, -4.6, 43.4)
-				for k = -1, 1 do
-					bare:Add(Wool.line(Shape, {
-						{ side * 17, -14 + k * 4, 33 },
-						{ side * 34, -13 + k * 8, 38 },
-						{ side * 50, -17 + k * 12, 36 },
-					}, 0.8, Wool.PLUM))
-				end
+			local head = Shape.ball(Vector3.new(HEAD[1], HEAD[2], HEAD[3]), 5, HEAD[4]):Paint(GREY):Soft(180)
+			head:Add(Shape.ball(Vector3.new(50, 40, 44), 3):Paint(GREY):Soft(180), 0, 32, -4)
+			head:Add(Shape.ball(Vector3.new(58, 34, 40), 3):Paint(GREY):Soft(180), 0, -24, 12)
+			local function free(x: number, y: number, z: number): boolean
+				return y > -36 and not (z > 8 and y < 24 and math.abs(x) < 36)
 			end
-			return Wool.done(make, head, {
-				puffs = 50,
-				length = 0.16,
+			local pieces = make.Craft.fluff(head, {
+				unit = 80,
 				seed = 12,
-				where = Wool.bare({ 0, -10, 34, 26 }, { 18, 10, 30, 13 }, { -18, 10, 30, 13 }),
-			}, bare:Minor())
+				face = {
+					cute = true,
+					cell = 0.62,
+					y = EYES.y,
+					size = EYES.size,
+					apart = EYES.x / EYES.size,
+					mouth = false,
+					skin = GREY,
+					iris = 0xE0903A,
+					lid = 0.3,
+					angle = -0.6,
+					look = { 0, 0.1 },
+					cheeks = 0xFF9EB0,
+				},
+				tufts = {
+					count = 66,
+					length = 0.24,
+					width = 1,
+					pale = 0.36,
+					comb = { 0, -1, -0.2 },
+					where = free,
+				},
+				where = free,
+			})
+			local out, last = pieces[1].shape, Shape.new()
+			for _, side in { -1, 1 } do
+				last:Add(Shape.tube({
+					{ side * 16, -22, 24 },
+					{ side * 24, -36, 40 },
+					{ side * 26, -40, 60 },
+					{ side * 18, -30, 74 },
+				}, function(t)
+					return 5.6 * (1 - t) ^ 0.6 + 0.9
+				end, { sides = 10, smooth = 2, cap = "round", colour = TUSK, soft = 180 }))
+			end
+			out:Add(last:Bare())
+			-- A parting that nobody has combed for ten thousand years.
+			for i = 0, 10 do
+				local a = math.rad(-75 + 15 * i)
+				local dx, dz = math.sin(a), math.cos(a)
+				make.Craft.Details.stand(
+					out,
+					make.Craft.Details.tuft(0.62, 0x8A6FC8, 0xDCCBFF, if i % 2 == 0 then 0.12 else -0.12),
+					{ dx * 15, 46 - 2 * (i % 2), 8 + dz * 12, dx * 0.66, -0.55, dz * 0.66 },
+					27 + 5 * math.sin(i * 2.2),
+					-dx * 0.5,
+					-0.75,
+					-dz * 0.5,
+					0
+				)
+			end
+			return pieces
 		end,
 	},
+	-- Her trunk, from its root (origin) down, 62 long, two fingers at the end.
+	["fluff/beast_trunk"] = function(make)
+		local Shape = make.Shape
+		local trunk = Shape.tube(
+			{ { 0, 6, -8 }, { 0, -8, 4 }, { 0, -28, 8 }, { 0, -46, 11 }, { 0, -58, 20 } },
+			function(t)
+				return 14.5 - 7.6 * t ^ 0.8 + 0.7 * math.sin(t * 44)
+			end,
+			{ sides = 12, smooth = 4, cap = "round", colour = GREY, soft = 180 }
+		)
+		local tip = Shape.ball(Vector3.new(11, 11, 5), 3):Paint(0xFFB0BE):Soft(180):Turn(-54, 0, 0)
+		trunk:Add(tip, 0, -61.6, 25)
+		for _, side in { -1, 1 } do
+			trunk:Add(
+				Shape.ball(Vector3.new(3, 4, 2), 2):Paint(0x8E4668):Soft(180):Turn(-54, 0, 0),
+				side * 2.4,
+				-62.8,
+				27.2
+			)
+		end
+		return { make.Craft.piece(trunk, "Snow", { tile = "fluff", unit = 80 }) }
+	end,
+	-- An ear like a carpet: it hangs from the origin along -y, its inner side looks to +z.
 	["fluff/beast_ear"] = function(make)
 		local Shape = make.Shape
-		local ear = Shape.lathe(
-			{ { 12, 0 }, { 13.4, 8 }, { 9, 24 }, { 0, 34 } },
-			{ sides = 10, smooth = 1, colour = Wool.LILAC }
-		):Scale(1, 1, 0.55)
-		local inner = Shape.lathe(
-			{ { 8, 3 }, { 8.6, 9 }, { 5, 22 }, { 0, 28 } },
-			{ sides = 8, smooth = 1, colour = Wool.PAD }
-		)
-			:Scale(1, 1, 0.3)
-			:Move(0, 0, 5.4)
+		local ear = Shape.ball(Vector3.new(36, 50, 9), 3, 2.5):Paint(GREY):Soft(180):Move(0, -21, 0)
+		ear:Add(Shape.ball(Vector3.new(24, 35, 5), 3, 2.4):Paint(0xFFA9BC):Soft(180), 0, -21, 3.4)
 		return Wool.done(make, ear, {
-			locks = 90,
-			length = 0.22,
-			comb = { 0, 1, 0 },
-			where = function(_, _, z)
-				return z < 3
-			end,
-		}, inner:Minor())
+			unit = 80,
+			tufts = {
+				count = 14,
+				length = 0.3,
+				width = 1,
+				comb = { 0, -1, 0 },
+				where = function(_, _, z)
+					return z < 2
+				end,
+			},
+		})
 	end,
-	["fluff/beast_nap"] = function(make)
+	-- Eyes pressed shut.
+	["fluff/beast_lids"] = function(make)
 		local Shape = make.Shape
-		local face = Shape.new()
-		for side = -1, 1, 2 do
-			face:Add(
-				Wool.line(Shape, { { -7, 2, 0 }, { 0, -2.4, 1.6 }, { 7, 2, 0 } }, 1.5):Turn(0, side * 14, 0),
-				side * 18,
-				9,
-				36.5
-			)
-			face:Add(
-				Wool.line(Shape, { { 0, 0, 0 }, { side * 5, -4, 0.4 }, { side * 11, -1, -1.6 } }, 1.2),
-				0,
-				-14,
-				40.6
-			)
-			face:Add(Wool.disc(Shape, 13, 8, Wool.ROSE, 10):Turn(0, side * 34, 0), side * 29, -3, 32)
+		local lids = Shape.new()
+		for _, side in { -1, 1 } do
+			local z = front(HEAD, EYES.x, EYES.y)
+			local lid = Shape.ball(Vector3.new(25, 23, 13), 3):Paint(GREY):Soft(180)
+			lid:Add(Shape.tube({
+				{ side * 9, 5.6, 3.8 },
+				{ side * -1, 0, 7.2 },
+				{ side * -7, -1, 6.2 },
+				{ side * -1, -2, 7.2 },
+				{ side * 9, -6.6, 3.8 },
+			}, 1.3, { sides = 6, smooth = 1, cap = "round", colour = 0x4A2F6E, soft = 180 }):Bare())
+			lids:Add(lid:Turn(-3, side * 20, 0), side * EYES.x, EYES.y, z + 1.4)
 		end
-		return { make.Craft.piece(face:Plain("box"), "SmoothPlastic") }
-	end,
-	-- Eyes pressed shut, mouth wide open.
-	["fluff/beast_sneeze"] = function(make)
-		local Shape = make.Shape
-		local face = Shape.new()
-		for side = -1, 1, 2 do
-			face:Add(
-				Wool.line(Shape, { { side * 6, 5, 0 }, { side * -5, 0, 1.4 }, { side * 6, -5, 0 } }, 1.8)
-					:Turn(0, side * 14, 0),
-				side * 18,
-				9,
-				36.8
-			)
-			face:Add(Wool.disc(Shape, 14, 9, Wool.PAD, 10):Turn(0, side * 34, 0), side * 29, -3, 32)
-		end
-		face:Add(Shape.ball(Vector3.new(26, 22, 6), 3):Paint(0x7A2F57), 0, -20, 39)
-		face:Add(Shape.ball(Vector3.new(16, 9, 4), 2):Paint(Wool.PAD), 0, -26, 41)
-		return { make.Craft.piece(face:Minor():Plain("box"), "SmoothPlastic") }
+		return { make.Craft.piece(lids, "Snow", { tile = "fluff", unit = 80 }) }
 	end,
 
-	-- One of the two mountains that fight: 60 high, laughing. Its arm is `mountain_arm`.
-	["fluff/mountain"] = function(make)
+	-- One of the two who fight: a yeti, 60 high, laughing. Its arm is `yeti_arm`.
+	["fluff/yeti"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local body = Shape.lathe({
+				{ 0, -30 },
+				{ 17, -28 },
+				{ 26, -17 },
+				{ 25.5, -2 },
+				{ 21, 15 },
+				{ 12, 27 },
+				{ 0, 31 },
+			}, { sides = 18, smooth = 1, colour = SNOW, soft = 180 }):Scale(1, 1, 0.86)
+			body:Add(Shape.ball(Vector3.new(35, 28, 18), 4, 2.4):Paint(SKIN):Soft(180), 0, 7, 15)
+			for _, side in { -1, 1 } do
+				body:Add(Shape.ball(Vector3.new(17, 12, 23), 3):Paint(SNOW):Soft(180), side * 12, -28, 8)
+			end
+			local function free(x: number, y: number, z: number): boolean
+				return y > -26 and not (z > 8 and math.abs(x) < 18 and y > -8 and y < 23)
+			end
+			local pieces = make.Craft.fluff(body, {
+				unit = 60,
+				seed = 5,
+				face = {
+					cute = true,
+					cell = 0.52,
+					y = 11.5,
+					size = 10.5,
+					apart = 0.8,
+					mouth = false,
+					skin = SKIN,
+					iris = 0x6C5BD0,
+					look = { 0, 0.1 },
+					cheeks = 0xFF9EC0,
+				},
+				tufts = {
+					count = 70,
+					length = 0.24,
+					width = 1,
+					pale = 0.3,
+					comb = { 0, -1, 0 },
+					where = free,
+				},
+				where = free,
+			})
+			local out = pieces[1].shape
+			local last = Shape.new()
+			last:Add(
+				make.Craft.Faces.lay(
+					make.Craft.Faces.mouth(19, { kind = "laugh", tall = 0.62, teeth = 2, tongue = 0xF2707C }),
+					out,
+					0,
+					-0.6,
+					0.5
+				)
+			)
+			for _, side in { -1, 1 } do
+				last:Add(
+					Shape.ball(Vector3.new(11, 9, 3), 2):Paint(SKIN):Soft(180):Turn(8, 0, 0),
+					side * 12,
+					-28.6,
+					18.6
+				)
+			end
+			out:Add(last:Bare())
+			-- A tuft on top that never lies down.
+			for i = 0, 4 do
+				local a = (i - 2) * 0.42
+				make.Craft.Details.stand(
+					out,
+					make.Craft.Details.tuft(0.6, 0xE6DCF6, 0xFFFFFF, 0.1 * (i - 2)),
+					{ (i - 2) * 2, 28, 4, math.sin(a), math.cos(a) * 0.9, 0.3 },
+					14,
+					0,
+					0.3,
+					-0.95,
+					0
+				)
+			end
+			return pieces
+		end,
+	},
+	-- From the shoulder (origin) up, 32 long.
+	["fluff/yeti_arm"] = function(make)
 		local Shape = make.Shape
-		local body = Shape.lathe({
-			{ 0, -30 },
-			{ 17, -26 },
-			{ 27, -14 },
-			{ 23, 2 },
-			{ 13, 20 },
-			{ 0, 31 },
-		}, { sides = 16, smooth = 1, colour = Wool.BLUE }):Lumps(2.4, 14, 8)
-		body:Paint(function(x, y, z)
-			return if y > 14 + 3 * math.sin(math.atan2(z, x) * 5)
-				then Wool.SNOW
-				elseif y < -16 then Wool.LILAC
-				else Wool.BLUE
-		end)
-		local bare = Shape.new()
-		Wool.on(body, Wool.face(make, 9, { mouth = "open", nose = false, blush = Wool.PAD }), 0, 0, bare, 1)
-		return Wool.done(
-			make,
-			body,
-			{ puffs = 36, length = 0.17, seed = 5, where = Wool.bare({ 0, -2, 22, 14 }) },
-			bare:Minor()
-		)
-	end,
-	-- From the shoulder (origin) up, 30 long.
-	["fluff/mountain_arm"] = function(make)
-		local Shape = make.Shape
-		local arm = Wool.limb(Shape, { { 0, -2, 0 }, { 2, 10, 0 }, { 0, 23, 0 } }, function(share)
-			return 5 - 1.4 * share
-		end, Wool.BLUE, 1)
-		return Wool.done(
-			make,
-			arm,
-			{ locks = 60, length = 0.2, comb = { 0, 1, 0 } },
-			Wool.paw(make, 13, Wool.SNOW):Move(0, 27, 0):Minor()
-		)
+		local arm = Shape.tube({ { 0, -2, 0 }, { 2, 10, 0 }, { 0, 23, 0 } }, function(t)
+			return 6.4 + 0.8 * t
+		end, { sides = 10, smooth = 1, cap = "round", colour = SNOW, soft = 180 })
+		local pieces = make.Craft.fluff(arm, {
+			unit = 60,
+			tufts = { count = 14, length = 0.36, width = 1, comb = { 0, -1, 0 }, pale = 0.3 },
+		})
+		local hand = Shape.ball(Vector3.new(12, 13, 9), 3):Paint(SKIN):Soft(180)
+		for i = -1, 1 do
+			hand:Add(Shape.ball(Vector3.new(4.6, 7, 5), 2):Paint(SKIN):Soft(180), i * 4.2, 7 - math.abs(i), 0)
+		end
+		pieces[1].shape:Add(hand:Bare(), 0, 29, 0)
+		return pieces
 	end,
 
 	--[[
@@ -144,13 +253,13 @@ return {
 		landmark = true,
 		make = function(make)
 			local Shape = make.Shape
-			local comb = Shape.box(Vector3.new(172, 24, 9), { round = 4, steps = 1, colour = Wool.PEACH })
-				:Move(0, -66, 0)
+			local comb =
+				Shape.ball(Vector3.new(178, 30, 17), 4, 5):Paint(Wool.PEACH):Soft(180):Move(0, -67, 0)
 			for i = -1.5, 1.5 do
 				comb:Add(
 					Shape.lathe(
 						{ { 5.5, 0 }, { 5.2, 70 }, { 3, 108 }, { 0, 113 } },
-						{ sides = 8, smooth = 1, colour = Wool.PEACH }
+						{ sides = 10, smooth = 1, colour = Wool.PEACH, soft = 180 }
 					),
 					i * 48,
 					-57,
@@ -158,14 +267,6 @@ return {
 				)
 			end
 			local extra = Shape.new()
-			for side = -1, 1, 2 do
-				extra:Add(
-					Wool.face(make, 9, { nap = true, nose = false }):Turn(0, if side == 1 then 0 else 180, 0),
-					0,
-					-63,
-					side * 4.8
-				)
-			end
 			for i, at in { { -72, -30 }, { -24, -42 }, { 24, -38 }, { 72, -26 }, { -72, 10 }, { 72, 18 } } do
 				extra:Add(
 					Shape.tube(
@@ -186,6 +287,18 @@ return {
 					0
 				)
 			end
+			make.Craft.Faces.put(comb, {
+				y = -64,
+				size = 13,
+				apart = 0.9,
+				sides = 14,
+				lid = 0.34,
+				angle = 0.5,
+				iris = 0x6C5BD0,
+				mouth = "smirk",
+				cheeks = 0xFF7F92,
+				skin = Wool.PEACH,
+			})
 			return { make.Craft.piece(comb:Shade({}):Add(extra:Minor()), "SmoothPlastic") }
 		end,
 	},
@@ -218,37 +331,23 @@ return {
 		end)
 		return { make.Craft.piece(hoop:Shade({}), "SmoothPlastic") }
 	end,
-	-- What hangs in it: a moon with a face, 16 high.
-	["fluff/moon"] = function(make)
+	-- What hangs in it: a star that is asleep, 18 across.
+	["fluff/nap_star"] = function(make)
 		local Shape = make.Shape
-		local moon = Shape.slab(
-			Shape.Outline.crescent(8, 0.82, 18),
-			3.4,
-			{ puff = 1.2, rings = 1, colour = Wool.LEMON }
+		local star = Shape.slab(
+			Shape.Outline.star(5, 9.4, 5.4),
+			4.6,
+			{ puff = 2.4, rings = 3, colour = 0xFFD972, soft = 180 }
 		)
-		local x0, _, _, x1 = moon:Bounds()
-		moon:Move(-(x0 + x1) / 2, 0, 0)
-		local face = Shape.new()
-		Wool.on(moon, Wool.face(make, 1.9, { nap = true, nose = false, apart = 0.8 }), -1.5, 0.6, face, 0.2)
-		return Wool.done(make, moon, { locks = 60, length = 0.12 }, face:Minor())
-	end,
-
-	-- A cat's tail without an end: one ring of it, 22 long along y, 9 thick; `tail_tip` closes it.
-	["fluff/tail"] = function(make)
-		local Shape = make.Shape
-		local ring = Shape.lathe(
-			{ { 0, -13 }, { 6.8, -11 }, { 8, 0 }, { 6.8, 11 }, { 0, 13 } },
-			{ sides = 10, smooth = 1, colour = Wool.PEACH }
-		):Paint(function(_, y)
-			return if y > 2 then 0xF7966F else Wool.PEACH
-		end)
-		return Wool.done(make, ring, { unit = 20, locks = 70, length = 0.3, comb = { 0, 1, 0 } })
-	end,
-	["fluff/tail_tip"] = function(make)
-		local Shape = make.Shape
-		local tip = Shape.ball(Vector3.new(19, 34, 19), 3):Paint(function(_, y)
-			return if y > 0 then Wool.SNOW else Wool.PEACH
-		end)
-		return Wool.done(make, tip, { locks = 90, length = 0.3, comb = { 0, 1, 0 } })
+		make.Craft.Faces.put(star, {
+			y = 0.8,
+			size = 2.7,
+			sides = 12,
+			lid = 1,
+			mouth = "smile",
+			cheeks = 0xFF9E8A,
+			skin = 0xFFD972,
+		})
+		return { make.Craft.piece(star, "Snow", { tile = "fluff", unit = 26 }) }
 	end,
 }
