@@ -190,6 +190,9 @@ return function(t)
 			h:Call(a, "Home.Invite", { user = b.UserId, on = true })
 			h:Advance(1)
 			h:Call(b, "Home.Visit", { site = Home:Site(a).id })
+			local look = h:System("Big"):Look(Rules.key(a.UserId, mine), b)
+			expect(look.reach).toBe(math.huge) -- the finger of a guest reaches over the whole lawn
+			expect(h:System("Big"):Look(Rules.key(b.UserId, yours), b).reach).toBeNil()
 			local args = { slot = mine, x = -10, z = 8, turn = 2, user = a.UserId }
 			h:Call(b, "Home.Move", args)
 			expect(Home:Pieces(a)[mine].turn).toBe(2)

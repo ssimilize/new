@@ -1112,7 +1112,10 @@ function Home.Init(context)
 				hills += if one.size == 3 and other ~= slot then 1 else 0
 			end
 			local may = player == nil or Home:May(player, owner)
+			local at = player and Mount:Where(player)
 			return {
+				-- Over the whole lawn, for whoever is on it.
+				reach = if at and Home:Owner(at.x, at.z, at.y) == owner then math.huge else nil,
 				natural = thing.natural,
 				cap = if piece.at and piece.at ~= "top"
 					then math.min(

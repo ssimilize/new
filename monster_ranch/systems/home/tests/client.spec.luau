@@ -318,11 +318,16 @@ return function(t)
 			expect(Big:Under(eye, (thing.at - eye).Unit)).toBe(thing)
 			expect(Big:Under(eye, Vector3.yAxis)).toBeNil()
 			expect(table.find(Big:Near(piece.At.X, piece.At.Z, 5), thing) ~= nil).toBe(true)
+			local played, tell = 0, parts.mine.played
+			parts.mine.played = function(...)
+				played += 1
+				tell(...)
+			end
 			inside(c, function()
 				Big:Nod(thing, "hold")
 				thing.tap()
 			end)
-			expect(piece.busy >= piece.clock).toBe(true)
+			expect(played).toBe(1)
 			press(c, "HomeBuild")
 			expect(#Big:Near(piece.At.X, piece.At.Z, 5)).toBe(0)
 			expect(c:Problems()).toEqual({})
