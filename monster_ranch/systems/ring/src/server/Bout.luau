@@ -64,7 +64,8 @@ function Bout.new(hooks, options)
 		early = foe.early or 0, -- it shows its new body so many seconds earlier
 		rng = Rng.new(options.seed or 1),
 		rules = Rules.fight({}, foe.side),
-		members = {}, -- [uid] = { uid, side, from = first beat she is asked in, go = her answer, use, named, silent }
+		members = {}, -- [uid] = { uid, side, from = first beat she is asked in, go = her answer, use, named, silent,
+		--                    beats she was asked in, those she tapped in, those she won }
 		phase = "new", -- new, open, over
 		beat = 0,
 		changes = 0,
@@ -79,7 +80,16 @@ function Bout.new(hooks, options)
 end
 
 function Bout:Add(uid: string, side, body: number?)
-	local member = { uid = uid, side = side, from = self.beat + 1, silent = 0, body = body }
+	local member = {
+		uid = uid,
+		side = side,
+		from = self.beat + 1,
+		silent = 0,
+		body = body,
+		beats = 0,
+		taps = 0,
+		right = 0,
+	}
 	if self.phase == "open" and not self.turned and not self.hidden then
 		member.from = self.beat
 	end
@@ -89,6 +99,7 @@ function Bout:Add(uid: string, side, body: number?)
 			self.patient = false
 		end
 		self.rules.sides[uid] = side
+		self.rules.owner = self.rules.owner or uid
 	end
 	self.members[uid] = member
 	return member
@@ -543,6 +554,12 @@ function Bout:_judge(answers, gone)
 	self.hit = result.lost > 0
 	for uid, member in self.members do -- what she herself chose after what
 		local body = member.go and member.silent == 0 and member.go.body
+		if member.go then
+			member.beats += 1
+			member.taps += if body then 1 else 0
+			local told = result.sides[uid]
+			member.right += if told and told.won > 0 then 1 else 0
+		end
 		if body and self.hooks.learn then
 			self.hooks.learn(self, uid, member.was or -1, member.had or -1, body)
 		end
@@ -587,6 +604,20 @@ function Bout:Remove(uid: string)
 	end
 	self.members[uid] = nil
 	self.rules.sides[uid] = nil
+	if self.rules.owner == uid then -- it is the fight of whoever stands beside her now
+		local others = {}
+		for other in self.rules.sides do
+			table.insert(others, other)
+		end
+		table.sort(others)
+		self.rules.owner = others[1]
+		for _, other in others do
+			if Rules.left(self.rules.sides[other]) > 0 then
+				self.rules.owner = other
+				break
+			end
+		end
+	end
 	if self.phase ~= "over" and next(self.rules.sides) ~= nil then
 		for _, monster in self.foe.team do
 			self.foe.need = math.max(monster.stars + 1, self.foe.need - self.more)

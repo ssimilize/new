@@ -31,6 +31,7 @@ Places.PHONE = 568 / 320 -- the narrowest screen: across is measured on this one
 
 local SHARE = { 0.34, 0.5, 0.68, 0.92 }
 local T = math.tan(math.rad(Places.FOV / 2))
+Places.WEDGE = T -- half the height of the picture, one stud from the lens
 local ACROSS = { me = -0.56, it = 0.2 } -- share of half the small picture (the ladder has the lower right corner)
 local FACE = { 46, 44, 40, 34 } -- how far each turns from the lens to the other one: 90 = from the side, 0 = full face
 local EYES = 0.6 -- the lens stands so high, of the smaller one's height, but never above HIGH

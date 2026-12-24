@@ -272,6 +272,59 @@ return function(t)
 			expect(w.busy[c]).toBeNil()
 		end)
 
+		it(
+			"three honest defeats by one family on one day are a heart, once a week, and never a friend",
+			function()
+				local w = world()
+				local p = w.h:Join()
+				local function lose(line: string, times: number, real: boolean?, draw: boolean?)
+					for _ = 1, times do
+						w.h.kernel.Bus:Publish("Ring.Over", p, {
+							kind = "wild",
+							won = false,
+							draw = draw == true,
+							real = real ~= false,
+							lights = 0,
+							hearts = 0,
+							foe = { key = "w_1", line = line, stuff = "ink", coat = false, size = 1 },
+						})
+					end
+					return w.Friends:Trust(p, line, 0)
+				end
+				local rare, shy, common = nil, nil, "budling"
+				for _, line in t.Content("Lines").List do
+					rare = rare or line.rarity == 4 and line.id
+					shy = shy or line.rarity == 3 and line.id
+				end
+				local line = rare or shy
+				expect(lose(line, 6, false)).toBe(0) -- never tapped
+				expect(lose(line, 6, true, true)).toBe(0) -- both laughed
+				expect(lose(line, 2)).toBe(0)
+				expect(lose(line, 1)).toBe(1)
+				expect(w.h:LastEvent(p, "Hold.Comfort").payload.line).toBe(line)
+				expect(lose(line, 6)).toBe(1) -- once a week
+				w.h:Advance(8 * 86400)
+				local need = t.Shared("Friends", "Config").HEARTS[t.Content("Lines").ById[common].rarity]
+				w.Friends:Trust(p, common, need - 1)
+				expect(lose(common, 9)).toBe(need - 1) -- the last one is not given
+				expect(w.Hold:Now(p)).toBeNil()
+			end
+		)
+
+		it("whoever has only watched has nothing to hold", function()
+			local w = world()
+			local p = w.h:Join()
+			w.h.kernel.Bus:Publish("Ring.Over", p, {
+				kind = "wild",
+				won = true,
+				helped = false,
+				lights = 0,
+				hearts = 0,
+				foe = { key = "w_1", line = "budling", stuff = "ink", coat = false, size = 1 },
+			})
+			expect(w.Hold:Now(p)).toBeNil()
+		end)
+
 		it("a cheat gets what playing gives, and not sooner", function()
 			local w = world()
 			local p = w.h:Join()

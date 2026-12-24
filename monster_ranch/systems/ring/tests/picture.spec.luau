@@ -1,0 +1,163 @@
+-- The picture of a fight: nobody's face leaves it for long, and nothing that grows there stands between the two.
+return function(t)
+	local it, expect = t.it, t.expect
+	local Meadow = require("./Meadow")(t)
+	local Places = t.Shared("Ring", "Places")
+	local V, CF = t.Roblox.Vector3, t.Roblox.CFrame
+	local FRAME = 1 / 30
+
+	local function client()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join({ { line = "staticat" } }, 12)
+		local c = t.ClientHarness.new(m.h, p, {
+			viewport = t.Roblox.Vector2.new(568, 320),
+			clients = { "big", "hud", "ring" },
+		})
+		return c, c.world.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Ring
+	end
+
+	local function nothing() end
+	local quiet = {
+		Fx = { Burst = nothing, Wave = nothing },
+		Sound = { Play = nothing, Voice = nothing },
+		Camera = { Kick = nothing, Shake = nothing },
+		Freeze = nothing,
+		Buzz = nothing,
+	}
+
+	it("in every clash both faces are in the picture nearly all the time", function()
+		local c, scripts = client()
+		local Clashes = c:require(scripts.Clashes)
+		local bad = {}
+		c.world:Run(function()
+			for mine = 0, 3 do
+				for its = 0, 3 do
+					for _, wins in { true, false } do
+						local a, turnA = Places.home("me", mine, its)
+						local b, turnB = Places.home("it", mine, its)
+						local w, l = if wins then mine else its, if wins then its else mine
+						local row = Clashes.of(w, l)
+						local hw, hl = if wins then a else b, if wins then b else a
+						local function body(tall: number, at)
+							return {
+								at = at,
+								tall = tall,
+								body = {
+									Local = function()
+										return CF.new(0, tall * 0.7, 0)
+									end,
+								},
+								Head = function(self)
+									return self.at + V.new(0, tall * 0.8, 0)
+								end,
+								Mouth = function(self)
+									return self.at + V.new(0, tall * 0.7, 0)
+								end,
+								Act = nothing,
+							}
+						end
+						local case = {
+							hw = hw,
+							hl = hl,
+							m = hl:Lerp(hw, row.meet or 0.5),
+							tw = if wins then turnA else turnB,
+							tl = if wins then turnB else turnA,
+							dw = Places.studs(w),
+							dl = Places.studs(l),
+							side = if wins then 1 else -1,
+							stage = quiet,
+							gone = {},
+						} :: any
+						case.w, case.l = body(case.dw, hw), body(case.dl, hl)
+						local lens = Places.lens(mine, its)
+						local out, all = { 0, 0 }, 0
+						for step = -6, row.long / FRAME do
+							local one, two = row.pose(case, step * FRAME)
+							case.w.at, case.l.at = one.at, two.at
+							all += 1
+							for index, pose in { one, two } do
+								local tall = (if index == 1 then case.dw else case.dl) * (pose.tall or 1)
+								local x, y = Places.see(
+									lens,
+									pose.at + V.new(0, tall * 0.74 * (pose.press or 1), 0),
+									Places.PHONE
+								)
+								if math.abs(x) > 1 or math.abs(y) > 1 then
+									out[index] += 1
+								end
+							end
+						end
+						-- Only the catapult throws somebody out of the picture: that is its joke.
+						if row.name ~= "catapult" and math.max(out[1], out[2]) / all > 0.22 then
+							table.insert(
+								bad,
+								string.format(
+									"%s: mine %d its %d, winner %d%%, loser %d%%",
+									row.name,
+									mine,
+									its,
+									out[1] / all * 100,
+									out[2] / all * 100
+								)
+							)
+						end
+					end
+				end
+			end
+		end)
+		expect(bad).toEqual({})
+	end)
+
+	it("what stands in the ring steps aside, stays away for the whole fight and comes home", function()
+		local c, scripts = client()
+		local Stand = c:require(scripts.Stand)
+		c.world:Run(function()
+			local rows = {}
+			for index, at in { { 2, -20, 9 }, { -14, -38, 20 }, { 1, 60, 9 }, { 0, -30, 80 }, { 70, -30, 9 } } do
+				rows[index] = { key = "k" .. index, x = at[1], z = at[2], tall = at[3], r = 3 }
+			end
+			local laid, last = {}, {}
+			local land = {
+				Height = function()
+					return 0
+				end,
+				Things = function()
+					return rows
+				end,
+				Lay = function(_, row, move)
+					laid[row.key], last[row.key] = move, move
+				end,
+			}
+			local stand = Stand.new({
+				Stage = quiet,
+				Get = function(_, name)
+					return if name == "Land" then land else nil
+				end,
+			}, { x = 0, z = 0, yaw = 0 })
+			local far = Places.deep(2)
+			stand:Clear(far)
+			stand:Clear(Places.deep(0)) -- nothing comes back for a pair of small ones
+			for _ = 1, 40 do
+				stand:Step(FRAME)
+			end
+			for index = 1, 2 do
+				local row = rows[index]
+				local at = laid[row.key] * V.new(row.x, 0, row.z)
+				expect(math.abs(at.X) - row.r > -at.Z * Places.WEDGE * Places.PHONE).toBe(true)
+				expect(math.abs(at.Y) < 0.01).toBe(true)
+			end
+			expect((laid.k4 * V.new(0, 80, -30)).Y < 0).toBe(true) -- too tall to hop: it sinks
+			expect(laid.k3).toBe(nil) -- behind the lens, and far to the side: nobody asks them
+			expect(laid.k5).toBe(nil)
+			expect(stand:Step(FRAME)).toBe(false)
+			stand:Back()
+			local frames = 0
+			while stand:Step(FRAME) do
+				frames += 1
+				assert(frames < 90, "it never comes home")
+			end
+			expect(next(laid)).toBe(nil)
+			expect(next(stand.room.aside)).toBe(nil)
+		end)
+	end)
+end

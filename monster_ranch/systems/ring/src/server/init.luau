@@ -5,6 +5,7 @@
 	Save      fights = how many she has begun: with the first ten the beat waits for her thumb
 	          ties = how many she has met: the first two are slow and cost nothing
 	          habit = { 68 numbers }: what she chooses after what (Brains.learn)
+	          duels = { day, ["<user>"] = true }: with whom she has fought today
 
 	Global    fights = { [f<n>] = { id, kind, x, z, beat, at, ends, over = false | "won" | "lost" | "draw" | "left", patient, hidden,
 	                     foe = { key, line, stuff, coat, name, body, turn, max, stars, need, brain, user = false | user id },
@@ -30,6 +31,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BigRules = require(ReplicatedStorage.Content.Big)
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Loves = require(ReplicatedStorage.Content.Loves)
@@ -394,7 +396,9 @@ function hooks.beat(bout, result, answers)
 			remember(person.player, "rescue", id)
 		end
 		-- It pops smaller, and it was the body it loves: with the lights a heart flies.
-		if result.shaken > 0 and one.won > 0 and one.gain > 0 and one.body == person.love then
+		-- Her echo may have been that body as well.
+		local hit = one.won > 0 and one.gain > 0 and one.body == person.love
+		if result.shaken > 0 and person.love and (hit or one.sprung == person.love) then
 			person.hearts += result.shaken
 			one.hearts = person.hearts
 			ctx:Global().fights[bout.id].sides[uid].hearts = person.hearts
@@ -431,15 +435,20 @@ local function pay(player: any, foe: any)
 	Bag:Add(player, "stuff", foe.stuff, Config.STUFF, "ring")
 end
 
-local function say(fight: any, person: any, won: boolean, first: boolean, draw: boolean?)
+-- told = { won, first?, draw?, real?, helped? }
+local function say(fight: any, person: any, told: any)
 	local foe, player = fight.foe, person.player
-	local hearts = if won then person.hearts else 0
+	local hearts = if told.won then person.hearts else 0
 	ctx.Bus:Publish("Over", player, {
 		fight = fight.bout.id,
 		kind = fight.bout.kind,
-		won = won,
-		draw = draw == true, -- both laugh, nobody has won
-		first = first, -- the first time today that she wins over this one: only then it pays and trusts
+		won = told.won,
+		draw = told.draw == true, -- both laugh, nobody has won
+		-- The first time today that she wins over this one, and she has done something for it: only then it pays and trusts.
+		-- Between people: the first real one of the day with this player, for both (NUMBERS.md 17.4).
+		first = told.first == true,
+		real = told.real == true, -- she tapped in at least half of the beats: only such a defeat means anything
+		helped = told.helped == true, -- it was her fight, or she has given a right answer in it
 		beats = fight.bout.beat,
 		lights = person.got or 0,
 		hearts = hearts,
@@ -453,6 +462,21 @@ local function say(fight: any, person: any, won: boolean, first: boolean, draw: 
 			size = foe.size,
 		},
 	})
+end
+
+-- The first fight of the day with this player?
+local function met(player: any, other: number): boolean
+	local save = ctx:Section(player)
+	local day = Calendar.day(ctx:Now())
+	if not save.duels or save.duels.day ~= day then
+		save.duels = { day = day }
+	end
+	local key = tostring(other)
+	if save.duels[key] then
+		return false
+	end
+	save.duels[key] = true
+	return true
 end
 
 -- She goes home from it: her hands are hers again.
@@ -478,6 +502,12 @@ function hooks.over(bout, won: boolean?)
 	table.sort(people, function(a, b)
 		return a.uid < b.uid
 	end)
+	local real = {}
+	for _, person in people do
+		local member = bout.members[person.uid]
+		real[person.uid] = member ~= nil and member.taps * 2 >= member.beats
+		person.helped = member ~= nil and (bout.rules.owner == person.uid or member.right > 0)
+	end
 	if fight.held then
 		Wild:Free(foe.key)
 	end
@@ -489,7 +519,7 @@ function hooks.over(bout, won: boolean?)
 			mine = not won
 		end
 		local first = false
-		if mine and bout.kind == "wild" then
+		if mine and bout.kind == "wild" and person.helped then
 			for _, monster in person.team do
 				remember(person.player, "fight", monster.id)
 			end
@@ -497,8 +527,18 @@ function hooks.over(bout, won: boolean?)
 			if first then
 				pay(person.player, foe)
 			end
+		elseif bout.foeUser and won ~= nil and #people == 2 then
+			local other = if people[1] == person then people[2] else people[1]
+			local loser = if mine then other else person
+			first = real[loser.uid] and met(person.player, other.player.UserId)
 		end
-		say(fight, person, mine == true, first, bout.draw)
+		say(fight, person, {
+			won = mine == true,
+			first = first,
+			draw = bout.draw,
+			real = real[person.uid],
+			helped = person.helped,
+		})
 	end
 end
 
@@ -515,7 +555,7 @@ local function leave(player: any, silent: boolean?)
 		end
 		fight.bout:Remove(uid)
 		if not silent then
-			say(fight, person, false, false)
+			say(fight, person, { won = false })
 		end
 	end
 end

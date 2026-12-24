@@ -110,7 +110,7 @@ function Show.new(ctx, uid: string, row)
 	self.it:Stars(self.stars)
 	self.it:Lights(if row.kind == "wild" then self.lights else 0)
 	self.lens:Go(self.mine, self.its, true)
-	stand:Clear(Places.deep(math.max(self.mine, self.its)))
+	stand:Clear(Places.deep(math.max(self.mine, self.its, row.foe.max)))
 	ctx.Stage.Sound:Play("ring.bow", { body = self.its, stuff = row.foe.stuff, line = row.foe.line })
 	return self
 end
@@ -1188,7 +1188,11 @@ function Show:Destroy(seconds: number?)
 		person.fighter:Destroy()
 	end
 	self.it:Destroy()
-	self.stand:Destroy()
+	if seconds then
+		self.stand:Back() -- whoever says how long goes on stepping it (Ring)
+	else
+		self.stand:Destroy()
+	end
 	self.folder:Destroy()
 	if not self.over then
 		self.ctx.Stage.Band:RingOver(nil)

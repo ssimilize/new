@@ -64,7 +64,8 @@ export type Side = {
 	spill: boolean, -- a comet had a star left over: it falls on the next one that comes in
 	kept: boolean, -- its last star never falls: the very first fight
 }
-export type Fight = { sides: { [string]: Side }, foe: Side, beat: number, over: string? }
+-- owner = whose fight it is: when hers are all out it is over, whoever of her helpers still stands
+export type Fight = { sides: { [string]: Side }, foe: Side, beat: number, over: string?, owner: string? }
 export type Answer = {
 	body: number,
 	off: number,
@@ -283,7 +284,7 @@ type Role = {
 	-- for the picture only
 	shows: string?, -- its stuff has just done what it does
 	slid: boolean?, -- its power has slid off
-	sprung: boolean?, -- its echo has hit
+	sprung: number?, -- its echo has hit: the body of the echo
 }
 
 local NONE: Tricks.Trick = {}
@@ -389,7 +390,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		over = nil :: string?,
 		shows = nil :: string?,
 		slid = nil :: boolean?,
-		sprung = nil :: boolean?,
+		sprung = nil :: number?,
 	}
 
 	-- 1. Who meets whom with what, and who wins.
@@ -457,11 +458,11 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		local gain, got = 0, 0
 		if me.side.trap >= 0 and Rules.clash(me.side.trap, foe.body) >= 0 and not its.shield then
 			gain += star(foe.side, foe.monster, 1)
-			sprung[me.side], me.sprung = true, true
+			sprung[me.side], me.sprung = true, me.side.trap
 		end
 		if foe.side.trap >= 0 and Rules.clash(foe.side.trap, me.body) >= 0 and not mine.shield then
 			got += star(me.side, me.monster, 1)
-			sprung[foe.side], foe.sprung = true, true
+			sprung[foe.side], foe.sprung = true, foe.side.trap
 		end
 		if n > 0 then
 			local room = down.side.need - down.monster.stars
@@ -599,7 +600,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 	end
 	if Rules.left(fight.foe) == 0 then
 		result.over = if standing == 0 then "both" else "us"
-	elseif standing == 0 then
+	elseif standing == 0 or fight.owner and Rules.left(fight.sides[fight.owner]) == 0 then
 		result.over = "foe"
 	end
 	fight.over = result.over

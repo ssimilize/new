@@ -387,6 +387,67 @@ return function(t)
 			end
 		)
 
+		it(
+			"a helper's monster sits down and watches, the owner fights on, and who only watched has not helped",
+			function()
+				local m = Meadow.new()
+				local p, q = m:Join(nil, 3), m:Join(nil, 3)
+				local key = m:Wild({ size = 2 })
+				local id = challenge(m, p, key)
+				m:Seen(p)
+				m.h:Call(q, "Ring.Join", { fight = id })
+				for _ = 1, 160 do
+					local row = m:Seen(p)
+					if not row or row.over then
+						break
+					end
+					m.h:Invoke(p, "Ring.Answer", { fight = id, beat = row.beat, size = m:Right(p) })
+					if row.sides["u" .. q.UserId].stands > 0 then
+						m.h:Invoke(q, "Ring.Answer", { fight = id, beat = row.beat, size = m:Wrong(q) })
+					end
+					m.h:Advance(0.4)
+				end
+				m.h:Advance(3)
+				local told = {}
+				for _, one in m.log do
+					if one.topic == "Over" then
+						told[one.player] = one.detail
+					end
+				end
+				expect(told[p].won).toBe(true)
+				expect(told[p].first and told[p].helped and told[p].real).toBe(true)
+				expect(told[q].won).toBe(true)
+				expect(told[q].first).toBe(false) -- no star, no trust
+				expect(told[q].helped).toBe(false)
+				expect(m.bag["u" .. q.UserId .. " star all"]).toBeNil()
+			end
+		)
+
+		it("when the owner's own sits down it is over, though her helper still stands", function()
+			local m = Meadow.new()
+			local p, q = m:Join(nil, 3), m:Join(nil, 3)
+			local id = challenge(m, p, m:Wild({ size = 3 }))
+			m:Seen(p)
+			m.h:Call(q, "Ring.Join", { fight = id })
+			for _ = 1, 160 do
+				local row = m:Seen(p)
+				if not row or row.over then
+					break
+				end
+				m.h:Invoke(p, "Ring.Answer", { fight = id, beat = row.beat, size = m:Wrong(p) })
+				if row.beat > 1 then
+					m.h:Invoke(q, "Ring.Answer", { fight = id, beat = row.beat, size = m:Right(q) })
+				end
+				m.h:Advance(0.4)
+			end
+			m.h:Advance(3)
+			expect(m:Row(p)).toBeNil()
+			local last = m.log[#m.log].detail
+			expect(last.won).toBe(false)
+			expect(last.beats < 16).toBe(true)
+			expect(m.held).toEqual({})
+		end)
+
 		it("four against one is enough", function()
 			local m = Meadow.new()
 			local list = {}

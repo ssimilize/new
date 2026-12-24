@@ -33,6 +33,7 @@ local Ring = {
 local ctx: any
 local show: any = nil
 local bar: any = nil
+local leaving: any = nil -- the stand of the last fight, while the plants hop home
 local uid: string
 local whole: any = nil -- the row as the server has it; the show sees it from my side (Mirror)
 local early: { any } = {} -- clashes that came before the row
@@ -171,6 +172,10 @@ local function love(size: any, Hud: any)
 end
 
 local function begin(row)
+	if leaving then
+		leaving:Destroy()
+		leaving = nil
+	end
 	show = Show.new(ctx, uid, row)
 	bar = Bar.new(ctx, show, {
 		Power = power,
@@ -267,6 +272,7 @@ local function finish()
 		Mount:Give("ring")
 	end
 	old:Destroy(0.35)
+	leaving = old.stand
 	ctx.Cue:Publish("Ended", if old.over and old.over ~= "both" then old.over == "us" else nil)
 end
 
@@ -348,6 +354,8 @@ function Ring.Start()
 		if show then
 			hide()
 			show:Step(dt * ctx.Stage.Time(), ctx:Now())
+		elseif leaving and not leaving:Step(dt) then
+			leaving = nil
 		end
 	end, { name = "Ring" })
 end

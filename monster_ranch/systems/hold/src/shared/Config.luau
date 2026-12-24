@@ -32,6 +32,7 @@ local Config = {
 	MOST = 45, -- seconds: then it hops down by itself
 	RIGHT = 50, -- percent: held right
 	HEARTS = 3, -- so many one meeting can give
+	COMFORT = 3, -- so many real defeats by one family on one day are worth a heart, once a week
 }
 
 function Config.game(line: string): string

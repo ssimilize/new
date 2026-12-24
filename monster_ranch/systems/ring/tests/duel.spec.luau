@@ -121,16 +121,67 @@ return function(t)
 			end
 			m.h:Advance(3)
 			expect(m:Row(a)).toBeNil()
-			local won = {}
+			local told = {}
 			for _, entry in m.log do
 				if entry.topic == "Over" then
-					won[entry.player] = entry.detail.won
+					told[entry.player] = entry.detail
 				end
 			end
-			expect(won[a]).toBe(true)
-			expect(won[b]).toBe(false)
+			expect(told[a].won).toBe(true)
+			expect(told[b].won).toBe(false)
+			expect(told[a].first and told[b].first).toBe(true)
+			expect(told[b].real).toBe(true)
 			expect(m.busy[a]).toBeNil()
 			expect(m.busy[b]).toBeNil()
+		end)
+
+		it("counts once a day for each pair, and only when the loser was there", function()
+			local m, a, b = duel(3)
+			local function over(plays: boolean)
+				for _ = 1, 200 do
+					local row = m:Row(a)
+					if not row or row.over then
+						break
+					end
+					local mine = row.sides["u" .. a.UserId]
+					for body = 0, 2 do -- she taps something, the other one never does
+						if bit32.band(mine.may, 2 ^ body) ~= 0 then
+							m.h:Invoke(a, "Ring.Answer", { fight = row.id, beat = row.beat, size = body })
+							break
+						end
+					end
+					if plays then
+						local hers = row.sides["u" .. b.UserId]
+						for body = 0, 2 do
+							if bit32.band(hers.may, 2 ^ body) ~= 0 then
+								m.h:Invoke(b, "Ring.Answer", { fight = row.id, beat = row.beat, size = body })
+							end
+						end
+					end
+					m.h:Advance(0.4)
+				end
+				m.h:Advance(4)
+				local list = {}
+				for _, entry in m.log do
+					if entry.topic == "Over" then
+						list[entry.player] = entry.detail
+					end
+				end
+				return list
+			end
+			local told = over(false) -- b has walked off: it is over for him, and nobody has earned anything
+			expect(told[a].first).toBe(false)
+			expect(told[b].real).toBe(false)
+			local function again()
+				m.h:Advance(30)
+				m.h:Call(a, "Ring.Duel", { user = b.UserId, cup = 3 })
+				m.h:Call(b, "Ring.Accept", { user = a.UserId })
+				return over(true)
+			end
+			told = again()
+			expect(told[a].first and told[b].first).toBe(true)
+			told = again()
+			expect(told[a].first or told[b].first).toBe(false)
 		end)
 
 		it("a slow cloud tells her, and only her, whether a kitten comes", function()

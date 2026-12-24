@@ -33,6 +33,7 @@ local held: any = nil -- the input that is my finger
 local finger = { down = false, x = 0, y = 0 }
 local stick = { x = 0, y = 0, on = false } -- from a pad or keys, on its body
 local over: number? = nil -- seconds until the picture closes
+local leaving: any = nil -- the room of the last picture, while the plants hop home
 local soon = false -- the hands are made while the fight goes on
 local asked = false -- an answer of the server is on its way
 
@@ -139,6 +140,7 @@ end
 
 local function close(joined: any)
 	lap:Destroy(0.5)
+	leaving = lap.room
 	choice:Destroy()
 	lap, choice, now, over, held, asked = nil, nil, nil, nil, nil, false
 	finger.down, stick.on = false, false
@@ -246,6 +248,10 @@ local function begin(row: any)
 	if Mount then
 		Mount:Take("hold")
 	end
+	if leaving then
+		leaving:Destroy()
+		leaving = nil
+	end
 	lap = Lap.new(ctx, now, where)
 	if Mount then
 		Mount:Stand(lap.base * CFrame.new(0, 0, 1.6)) -- on her own feet, behind the lens: she is there when it goes back
@@ -277,6 +283,9 @@ end
 local function step(dt: number)
 	local row = ctx.Store:Get("session.Hold.now")
 	if not lap then
+		if leaving and not leaving:Step(dt) then
+			leaving = nil
+		end
 		local Ring = ctx:Get("Ring")
 		local fight = Ring and Ring:Fight()
 		if row and not fight then
@@ -308,8 +317,37 @@ local function step(dt: number)
 	end
 end
 
+-- It has beaten her three times today: when the fight is over it comes and is nice to her.
+local function comfort(told)
+	local Ring, Wild = ctx:Get("Ring"), ctx:Get("Wild")
+	for _ = 1, 40 do
+		if not (Ring and Ring:Show()) then
+			break
+		end
+		task.wait(0.2)
+	end
+	task.wait(0.6)
+	local body = Wild and told.key and Wild:Body(told.key)
+	local mine = ctx.Player.Character
+	local at = if body then body.place.Position else mine and mine:GetPivot().Position
+	if not at then
+		return
+	end
+	local stage = ctx.Stage
+	if body then
+		body:Act("cheer", 1.2)
+	end
+	local tall = if body then body.height or 2 else 2
+	stage.Fx:Burst("hearts", at + Vector3.new(0, tall, 0), { size = math.max(1, tall / 6) })
+	stage.Sound:Play("heart", { at = at })
+	stage.Sound:Voice(told.line, "happy", { at = at })
+end
+
 function Hold.Init(context)
 	ctx = context
+	ctx.Net:On("Comfort", function(told)
+		task.spawn(comfort, told)
+	end)
 end
 
 function Hold.Start()

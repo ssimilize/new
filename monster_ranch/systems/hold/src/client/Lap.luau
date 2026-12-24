@@ -21,6 +21,7 @@ local Workspace = game:GetService("Workspace")
 local BigRows = require(ReplicatedStorage.Content.Big)
 local Foods = require(ReplicatedStorage.Content.Foods)
 local Touch = require(ReplicatedStorage.Systems.Hold.Touch)
+local Room = require(ReplicatedStorage.Systems.Ring.Room)
 
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local rad, sin, cos, pi = math.rad, math.sin, math.cos, math.pi
@@ -28,7 +29,8 @@ local exp, min, max, clamp, abs = math.exp, math.min, math.max, math.clamp, math
 local AWAY = CFrame.new(0, -9000, 0)
 local GOLD = Color3.fromRGB(255, 200, 60)
 
-local EYE, PITCH, FOV = 5, -9, 40 -- studs above the ground, degrees
+local EYE, PITCH, FOV = 5, -7.5, 40 -- studs above the ground, degrees
+local DEEP, WEDGE = 16, 0.8 -- studs before her in which no leaf hangs in the picture; how wide, a stud away
 local SEAT = V(0, 3.42, -4.6) -- where its feet are
 local TALL = 2
 local SIT = 0.55 -- seconds until it sits
@@ -44,7 +46,7 @@ local THICK = 0.24 -- half as thick as the two fingers
 local THINGS = { "toon/hold_cup_l", "toon/hold_cup_r", "toon/hold_touch_l", "toon/hold_touch_r" }
 local BLISS = { rub = true, scratch = true, still = true, rock = true } -- eyes shut, it leans into the hand
 
-local Lap = { MIDDLE = SEAT + V(0, HALF * 0.84, 0) }
+local Lap = { MIDDLE = SEAT + V(0, HALF * 0.84, 0), THINGS = THINGS }
 Lap.__index = Lap
 
 local function soft(u: number): number
@@ -75,6 +77,8 @@ function Lap.new(ctx, now, at)
 		side = 1, -- which hand strokes: 1 the right one, -1 the left one
 		lights = {},
 	}, Lap) :: any
+	self.room = Room.new(land, self.base)
+	self.room:Clear(DEEP, WEDGE)
 	self.body = ctx.Critters.New({
 		line = now.line,
 		form = 1,
@@ -448,6 +452,7 @@ end
 function Lap:Step(dt: number, finger: any)
 	self.t += dt
 	self.since += dt
+	self.room:Step(dt)
 	self.wrong = max(0, self.wrong - dt * 1.9)
 	self.hop = max(0, self.hop - dt * 3.2)
 	if self.phase == "sit" and self.since >= SIT and self:_here() then
@@ -633,6 +638,11 @@ end
 
 function Lap:Destroy(seconds: number?)
 	self.take:Release(seconds or 0.5)
+	if seconds then
+		self.room:Back() -- whoever says how long goes on stepping it (Hold)
+	else
+		self.room:Destroy()
+	end
 	self.body:Destroy()
 	for _, hand in self.hands do
 		self.ctx.World.Kit:Drop(hand.cup)

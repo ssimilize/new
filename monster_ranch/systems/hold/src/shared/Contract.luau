@@ -14,6 +14,9 @@ return function(T, Content)
 				rate = 1,
 			},
 		},
+		Events = {
+			"Comfort", -- player, { key | false, line, hearts, need }: it has beaten her three times today and comes with a treat
+		},
 		Topics = {
 			"Held", -- player, { key, line, right }
 			"Given", -- player, { key, lights }

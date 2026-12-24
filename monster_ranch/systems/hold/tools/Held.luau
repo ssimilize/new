@@ -1,5 +1,5 @@
 -- For the scenes of holding: the real server on real land, one wild one in her hands, and a finger that plays.
---		local held = Held.open(s, { line, stuff, size, game?, food?, clients?, frame? })
+--		local held = Held.open(s, { line, stuff, size, game?, food?, clients?, frame?, own?, eager?, loves? })
 --		held:Play(seconds, every?, finger?)      finger(lap) -> { down, x, y } on its body; default: what its body asks
 --		held:Click("Back")                       one of the pictures
 local Fight = require("../../ring/tools/Fight")
@@ -33,6 +33,10 @@ function Held.open(s, options)
 		size = options.size or 0,
 		way = "giveBack",
 		lights = Big:Free(f.p) - before,
+		own = options.own,
+		hearts = options.own,
+		eager = options.eager,
+		loves = options.loves,
 	}))
 	Hold:Now(f.p).game = options.game or Hold:Now(f.p).game
 	f.c.kernel.Player.Character:PivotTo(CFrame.new(300, f.h:System("Land"):Height(300, 300), 300)) -- mount would have put her there
@@ -50,6 +54,12 @@ function Held:Play(seconds: number, every: number?, finger: any?)
 	local till, last = self.clock + seconds, self.clock
 	while self.clock < till - 1e-6 do
 		local lap = hold:Lap()
+		if lap and not self.hands then -- in the game a fight goes before, and the hands are made while it lasts
+			self.hands = true
+			c.world:Run(function()
+				lap.ctx.World.Kit:Ready(lap.THINGS, 30)
+			end)
+		end
 		if lap and lap.phase == "play" then
 			local want = if finger then finger(lap) else Touch.auto(lap.touch)
 			local camera = s.workspace.CurrentCamera

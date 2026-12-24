@@ -66,7 +66,7 @@ local Clashes = {}
 Clashes["32"] = {
 	name = "pancake",
 	long = 1.1,
-	meet = 0.5,
+	meet = 0.78,
 	cues = {
 		{ -0.2, sound("whoosh", 0.7) },
 		{
@@ -90,7 +90,7 @@ Clashes["32"] = {
 		return {
 			at = if t < 0.12
 				then leap(t, RUN, 0, c.hw, c.m, c.dw * 0.35)
-				else leap(t, 0.12, 0.42, c.m, c.hw, c.dw * 0.25),
+				else leap(t, 0.12, 0.42, c.m, c.hw, c.dw * 0.1),
 			turn = c.tw,
 			press = at(t, {
 				RUN,
@@ -294,7 +294,7 @@ Clashes["10"] = {
 Clashes["02"] = {
 	name = "tickle",
 	long = 1.25,
-	meet = 0.45,
+	meet = 0.12, -- the little one runs all the way: were the house to come nearer, its laughing face would be out of the picture
 	trail = true,
 	cues = {
 		{ -0.2, sound("whoosh", 1.6, 0.6) },
@@ -310,7 +310,7 @@ Clashes["02"] = {
 		{
 			0.6,
 			function(c)
-				land(c, c.m + V(c.side * 0.5, 0, 0.1) * c.dl, c.dl, 0.45)
+				land(c, c.m + V(c.side * 0.5, 0, -0.1) * c.dl, c.dl, 0.45)
 			end,
 		},
 		{ 0.6, sound("thud", 0.8) },
@@ -338,7 +338,7 @@ Clashes["02"] = {
 			at = w,
 			turn = if t > 0 and t < 0.36 then c.tw + t * 1400 else c.tw,
 			run = if t < 0.36 then 12 * c.dw else nil,
-			tall = if t < 0.66 then at(t, { RUN, 1, 0, 1.5, 0.4, 1.5, 0.64, 1 }) else nil,
+			tall = if t < 0.66 then at(t, { RUN, 1, 0, 2.6, 0.4, 2.6, 0.64, 1 }) else nil, -- a crumb, so far away
 			press = if t < 0 then 0.85 else at(t, { 0.62, 1, 0.66, 0.65, 0.74, 1.15, 0.82, 1 }),
 		}, {
 			at = c.hl:Lerp(c.m, at(t, { RUN, 0, 0, 1, "hold", 0.95, 1, 1.22, 0 }))
@@ -379,7 +379,7 @@ Clashes["02"] = {
 Clashes["03"] = {
 	name = "ear",
 	long = 1.35,
-	meet = 0.3,
+	meet = 0.04,
 	trail = true,
 	cues = {
 		{ -0.2, sound("jump", 1.5) },

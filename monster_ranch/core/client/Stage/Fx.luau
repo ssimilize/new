@@ -42,6 +42,7 @@ local TRAILS = { 6, 10, 14 }
 local BIG = 5 -- a recipe with this many elements may use the last quarter of a pool
 local IDLE = 8
 local WIDE = 12 -- studs: a bright disc of this size is a flash
+local NEAR = 8 -- a clod so many times its size from the lens is an eighth of the picture high: nearer it is not shown
 
 local WHITE, BLACK = Color3.new(1, 1, 1), Color3.new()
 local GOLD, ROSE = Color3.fromRGB(255, 207, 56), Color3.fromRGB(255, 92, 138)
@@ -402,8 +403,14 @@ end
 
 function Fx:_moveDebris(dt: number)
 	local parts, cframes = {}, {}
+	local camera = workspace.CurrentCamera
+	local eye = if camera then camera.CFrame.Position else nil
 	for _, chunk in self._chunks do
 		local left = chunk.ends - self._time
+		-- A clod that flies at the lens would cover the picture: it is gone before.
+		if left > 0 and eye and (chunk.at - eye).Magnitude < NEAR * chunk.size.X then
+			chunk.ends, left = self._time, 0
+		end
 		if left > 0 then
 			chunk.velocity -= Vector3.new(0, chunk.pull * dt, 0)
 			local at = chunk.at + chunk.velocity * dt

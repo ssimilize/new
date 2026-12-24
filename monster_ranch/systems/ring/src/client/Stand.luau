@@ -1,6 +1,6 @@
 --[[
 	Stand: lays the space of the picture (shared/Places: the lens over 0, 0, 0, looking along -z) into the land, where it is
-	flat and empty, and speaks for the stage in that space. What stands in the way ducks into the ground and comes back.
+	flat and empty, and speaks for the stage in that space. What stands in the way steps aside on its own feet and comes back after the fight.
 
 		Stand.pick(land, x, z, near?) -> x, z, yaw             the best direction for a picture whose middle row is at x, z; pure
 		Stand.new(ctx, { x, z, yaw }) -> stand
@@ -9,15 +9,16 @@
 		stand:Frame(cframe) -> CFrame                          the same for a body
 		stand:Eye(y, z, pitch) -> CFrame                       for the lens; never below the grass
 		stand.stage                                            Fx, Sound, Camera, Freeze, Buzz with places in this space
-		stand:Clear(far)                                       things nearer than `far` studs, between the lens and there, duck
-		stand:Step(dt)                                         stand:Destroy()
+		stand:Clear(far)                                       room as far as `far` studs from the lens and half as far again: things step aside
+		stand:Step(dt) -> busy        stand:Back()             they come home again        stand:Destroy()    at once
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Places = require(ReplicatedStorage.Systems.Ring.Places)
+local Room = require(ReplicatedStorage.Systems.Ring.Room)
 
 local rad, sin, cos, max, abs = math.rad, math.sin, math.cos, math.max, math.abs
-local DUCK = 0.35 -- seconds
+local BEHIND = 1.5
 
 local Stand = {}
 Stand.__index = Stand
@@ -69,10 +70,10 @@ function Stand.new(ctx, options)
 		x = options.x,
 		z = options.z,
 		yaw = options.yaw or 0,
-		ducked = {}, -- { root, home, down, u, goal }
 	}, Stand) :: any
 	self.y = self:_height(options.x, options.z)
 	self.base = CFrame.new(options.x, 0, options.z) * CFrame.Angles(0, self.yaw, 0)
+	self.room = Room.new(land, self.base)
 
 	local stage = ctx.Stage
 	local function moved(options_: any): any
@@ -145,62 +146,25 @@ function Stand:Eye(y: number, z: number, pitch: number): CFrame
 	return CFrame.new(at) * self.base.Rotation * CFrame.Angles(rad(pitch), 0, 0)
 end
 
--- Out of the picture: everything that would stand between the lens and the row of the larger one.
+-- Room for the picture (shared/Room), half as far again as its last row: what is behind it looks as if it stood between the two.
+-- Only ever more: nothing comes back in the middle of a fight.
 function Stand:Clear(far: number)
-	local land = self.land
-	if not land or not land.Things or not land.Root then
-		return
-	end
-	local mid = self.base * Vector3.new(0, 0, -far * 0.55)
-	local wanted = {}
-	for _, thing in land:Things(mid.X, mid.Z, far * 0.75) do
-		local p = self.base:PointToObjectSpace(Vector3.new(thing.x, 0, thing.z))
-		local r = thing.r or 1
-		if p.Z < r and p.Z > -far - r and abs(p.X) < -p.Z * 0.95 + r + 2 then
-			wanted[thing.key] = true
-		end
-	end
-	for key in wanted do
-		local root = not self.ducked[key] and land:Root(key)
-		if root and root.Parent then
-			local model = root:IsA("Model")
-			local tall = if model then root:GetExtentsSize().Y else root.Size.Y
-			self.ducked[key] = {
-				root = root,
-				home = if model then root:GetPivot() else root.CFrame,
-				down = tall * 1.15 + 1,
-				u = 0,
-				goal = 1,
-			}
-		end
-	end
-	for key, one in self.ducked do
-		one.goal = if wanted[key] then 1 else 0
-	end
+	local camera = workspace.CurrentCamera
+	local view = if camera then camera.ViewportSize else nil
+	local aspect = if view and view.Y > 0 then view.X / view.Y else 0
+	self.room:Clear(far * BEHIND, Places.WEDGE * max(Places.PHONE, aspect))
 end
 
-function Stand:Step(dt: number)
-	for key, one in self.ducked do
-		if one.u ~= one.goal then
-			local step = dt / DUCK
-			one.u = if one.goal > one.u then math.min(1, one.u + step) else max(0, one.u - step)
-			local ease = one.u * one.u * (3 - 2 * one.u)
-			if one.root.Parent then
-				one.root:PivotTo(one.home * CFrame.new(0, -one.down * ease, 0))
-			end
-		elseif one.goal == 0 then
-			self.ducked[key] = nil
-		end
-	end
+function Stand:Step(dt: number): boolean
+	return self.room:Step(dt)
+end
+
+function Stand:Back()
+	self.room:Back()
 end
 
 function Stand:Destroy()
-	for _, one in self.ducked do
-		if one.root.Parent then
-			one.root:PivotTo(one.home)
-		end
-	end
-	table.clear(self.ducked)
+	self.room:Destroy()
 end
 
 return Stand

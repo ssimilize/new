@@ -8,7 +8,9 @@
 	                 left = so many hearts this meeting can still give      eager = every pop of it was the one it loves: it
 	                 jumps into her hands by itself, half content already   own = the first friend of all: it is only stroked,
 	                 one light hops back into it, and it stays
-	Hears     Ring.Over
+	Save      beaten = { day, [line] = n }: real defeats of today       comfort = the week in which she was comforted last
+	Hears     Ring.Over: won = she holds it; the third real defeat by one family on one day = it brings her a heart
+	          (NUMBERS.md 17.7), once a week, and never the last one: losing is no way to a friend
 
 	API
 	  Hold:Offer(player, row) -> boolean
@@ -19,6 +21,7 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Config = require(ReplicatedStorage.Systems.Hold.Config)
 local TRUST = require(ReplicatedStorage.Systems.Friends.Config).HEARTS
@@ -27,6 +30,12 @@ local Hold = {
 	Name = "Hold",
 	Dependencies = { "Big", "Friends", "Mount", "Bag" },
 	OptionalDependencies = { "Wild", "Ring" },
+	Profile = {
+		Version = 1,
+		Default = function()
+			return { beaten = { day = 0 }, comfort = 0 }
+		end,
+	},
 }
 
 local ctx: any
@@ -171,6 +180,27 @@ local function idle(player: any, now: any): boolean
 		or Bag:Count(player, "treat", Config.favourite(now.line)) == 0
 end
 
+local function comfort(player: any, foe: any)
+	local save = ctx:Section(player)
+	local day = Calendar.day(ctx:Now())
+	if save.beaten.day ~= day then
+		save.beaten = { day = day }
+	end
+	local n = (save.beaten[foe.line] or 0) + 1
+	save.beaten[foe.line] = n
+	local week = Calendar.week(ctx:Now())
+	if n < Config.COMFORT or save.comfort == week then
+		return
+	end
+	local need = TRUST[Lines.ById[foe.line].rarity]
+	if Friends:Trust(player, foe.line, 0) + 1 >= need then
+		return
+	end
+	save.comfort = week
+	local hearts = Friends:Trust(player, foe.line, 1)
+	ctx.Net:Fire(player, "Comfort", { key = foe.key or false, line = foe.line, hearts = hearts, need = need })
+end
+
 function Hold.Init(context)
 	ctx = context
 	Big, Friends = ctx:GetSystem("Big"), ctx:GetSystem("Friends")
@@ -242,7 +272,13 @@ function Hold.Init(context)
 	end)
 
 	ctx.Bus:Subscribe("Ring.Over", function(player, what)
-		if what.won and what.kind == "wild" then
+		if what.kind ~= "wild" then
+			return
+		elseif not what.won then
+			if what.real and not what.draw then
+				comfort(player, what.foe)
+			end
+		elseif what.helped ~= false then -- whoever has only watched has nothing to hold
 			local foe = what.foe
 			Hold:Offer(player, {
 				key = foe.key or nil,
