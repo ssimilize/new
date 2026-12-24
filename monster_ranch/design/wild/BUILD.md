@@ -63,7 +63,7 @@ Goal one goes before everything else: whoever stands in its way is asked first a
 | **4** | **Battles that last** | at fight thirty one still looks before one taps: nine champions, each with a habit one can say in a sentence; camps of rivals; friends hop in; the powers of the team fit together | ring, tools (powers) | a reader wins 85 to 95 of 100 against wild ones and 55 to 70 against champions, a thoughtless thumb 45 to 60; nobody finds the same answer twice in a row for ten beats |
 | **5** | **Twelve ways** | twelve of the thirty, each shown without a word, each certain: give back, cub, visitor, egg, lost egg, stowaway, level plank, breathing house, hat thief, cork, race, footprint | wild, folk, home, games, hills | each played once in Studio; its sign was understood by somebody who had not read `WAYS.md` |
 | **6** | **Phones** | the rule of the crowd (`NUMBERS.md` 14.11) | engine, body | the gong with twenty bots: 30 pictures a second, 600 MB |
-| **7** | **Day two to day thirty** | three guests every morning, something new every day of the first month, the look of the evening everywhere at home | folk, wild, home, start (calendar) | the simulator finds no two empty days in a row; the evening bot plays day 2, 7 and 30 |
+| **7** | **Day two to day thirty** | three guests every morning, something new every day of the first month, the look of the evening everywhere at home; **from the second week the weather is hers** (`CLOUDS.md`) | folk, wild, home, start (calendar), tools (clouds) | the simulator finds no two empty days in a row; the evening bot plays day 2, 7 and 30 |
 
 Then the slice is whole: owner's yes, tidy up, a small round of real players, release. After it the updates of `NUMBERS.md` 14, each as large as one evening.
 

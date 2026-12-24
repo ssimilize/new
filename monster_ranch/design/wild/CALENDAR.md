@@ -10,7 +10,7 @@ Why this page: thirty simulated days (`design/fathom/sim/REPORT.md`) say that a 
 | Every | What is new | Made by | Owner |
 |---|---|---|---|
 | 20 s | something of every length and mood within sight | watcher (`ACTIVITIES.md` F) | games |
-| 20 min | the gong: one of 27 Hills | seed; never the same land twice in a row | hills |
+| 20 min | the gong: one of 27 Hills; 90 s after it got up it wrings out its own weather over the land, four minutes long, and the wild ones wear it (`CLOUDS.md`) | seed; never the same land twice in a row | hills, clouds |
 | 24 min, a game day | hours of each land (its page, section 9), weather, four ways awake in each land, routes of the races, where the herds are | seed | land, wild, games |
 | 72 min | a dusk giant out of a dream, on every third sunset | 15 giants, 12 wishes | hills |
 | a real day | **the wonder of the day**, the plan of the Lost Halls, which families are guests in which land, six pieces in the shops of the folk, one foreign stuff out in the world | table below, seed | hills, games, wild, folk |
