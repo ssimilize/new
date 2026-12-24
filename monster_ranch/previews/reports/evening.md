@@ -15,30 +15,27 @@
 | 10 | A house in the pocket | yes | 4:00 | 5 |  |
 | 11 | Home: put it down, slide it big | yes | 4:04 | 3 |  |
 | 13 | Show work once, and it goes on | yes | 4:04 | 3 |  |
-| 15 | Free: wild ones, until the team is three | yes | 5:03 | 7 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
-| 17 | A race through gates in four sizes | yes | 5:42 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
+| 15 | Free: wild ones, until the team is three | yes | 5:03 | 7 |  |
+| 17 | A race through gates in four sizes | yes | 5:42 | 5 |  |
 | 18 | Free: what pulls somebody curious, until a hill turns over | yes | 5:42 | 5 |  |
-| 20 | The gong: a hill stands up; everybody pulls; the cub | yes | 8:22 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
-| 26 | Down into the Hollow | yes | 8:30 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
-| 30 | The Big of a village in one hand: a hill oneself for 90 seconds | yes | 10:02 | 5 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
-| 32 | Free: what pulls somebody curious | yes | 20:38 | 7 |  (77 s without a light of her own) (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
-| 36 | Stars and stuff she has earned herself: her ranch grows a step, and she has two lights more | yes | 20:38 | 7 |  |
-| 40 | Home in the evening: the hill under the ranch opens an eye | yes | 20:56 | 6 |  (warned: [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId') |
+| 20 | The gong: a hill stands up; everybody pulls; the cub | yes | 9:09 | 6 |  |
+| 26 | Down into the Hollow | yes | 9:17 | 6 |  |
+| 30 | The Big of a village in one hand: a hill oneself for 90 seconds | yes | 11:27 | 5 |  (a hill for 87 s) |
+| 32 | Free: what pulls somebody curious | yes | 21:04 | 7 |  |
+| 36 | Stars and stuff she has earned herself: her ranch grows a step, and she has two lights more | yes | 21:04 | 7 |  |
+| 40 | Home in the evening: the hill under the ranch opens an eye | yes | 21:22 | 6 |  |
 
 
 She gave up in free play:
 
+- pudding_pond at tasks: pudding_pond (pudding) is not solved after 120 s; nothing refused; she is at 443 9 -440, last asked: size 0, x 444, z -440
 - bonnet_den at tasks: bonnet_den (hat) says for 40 s: Not just now.
 
-Broke inside:
+## The diary: 21:22 of play, wide
 
-- [Scheduler] Wild failed: [string "systems/mount/src/server/init.luau"]:48: attempt to index nil with 'UserId'
-
-## The diary: 20:56 of play, wide
-
-- Time in each size: kitten 40 %, horse 38 %, house 19 %, hill 3 %
-- Different activities in each ten minutes: 23, 27, 3
-- Longest stretch without anything new: 2:20, from 15:32 on
+- Time in each size: kitten 41 %, horse 34 %, house 18 %, hill 7 %
+- Different activities in each ten minutes: 24, 27, 4
+- Longest stretch without anything new: 2:14, from 14:53 on
 - The same trick in a row: 2 times (body + go + thing)
 
 | Minute | Sizes | What she does (seconds) | New |
@@ -50,17 +47,18 @@ Broke inside:
 | 4 | kitten, horse, house | pocket a house 1, build 4, ride 15, fight 25, hold 15 | step pocket, got thing, build, step place, step work |
 | 5 | kitten, horse, house | hold 2, ride 5, race 1, task race 35, scratch a hill 17 | step team, race, task race, heart game, scratch a hill |
 | 6 | kitten, horse, house | scratch a hill 51, pull its hearts 6, chase a hill 3 | pull its hearts, chase a hill |
-| 7 | horse, house | chase a hill 17, pull its hearts 9, look for a hill 12, a feast 22 | look for a hill, a feast |
-| 8 | horse, hill | a feast 2, wake a hill 13, hold 8, the Hollow 8, be a hill 29 | wake a hill, heart hill, step hill, the Hollow, step giant, be a hill |
-| 9 | kitten, hill | be a hill 60 |  |
-| 10 | kitten, horse, house | be a hill 3, ride 4, task hole 13, looks round 12, a trick 3, task sumo 9, task 16 | heart hole5, looks round, a trick, task sumo |
-| 11 | kitten, horse, house, hill | ride 18, fight 12, hold 9, looks round 12, the washing 1, task lookout 1, a visitor 4, a treat 3 | the washing, heart shape, task lookout, got treat, a visitor, a treat |
-| 12 | horse, house | looks round 12, a larger home 5, build 10, ride 10, a leap 5, leap 10, task trail 8 | a larger home, a leap, leap, task trail |
-| 13 | kitten, horse, house | task trail 41, looks round 3, ride 3, task hat 13 | task hat |
-| 14 | kitten, horse, house | task hat 27, looks round 6, ride 9, task keyhole 11, somebody with a sack 1, fight 6 | somebody with a sack |
-| 15 | kitten, horse, house | fight 27, somebody with a sack 1, looks round 9, a sack 3, ride 11, task scales 3, task race 6 | a sack, heart family2, friend mossbun |
-| 16 | horse | task race 60 |  |
-| 17 | kitten, horse, house | task race 46, looks round 6, ride 4, a footprint 4 | a footprint |
-| 18 | kitten, horse, house | ride 9, task seek 39, looks round 3, task copy 9 | task seek, task copy |
-| 19 | kitten, horse, house | task copy 18, looks round 11, a treat 3, a trick 3, ride 4, fight 12, hold 9 |  |
-| 20 | kitten, house | looks round 29, leap 10, walk home 18 | walk home, step eye |
+| 7 | horse, house | chase a hill 17, pull its hearts 9, look for a hill 34 | look for a hill |
+| 8 | horse | look for a hill 25, a feast 24, wake a hill 11 | a feast, wake a hill, heart hill, step hill |
+| 9 | kitten, horse, hill | hold 8, wake a hill 2, the Hollow 8, be a hill 41, plays with a cloud 1 | the Hollow, be a hill, step giant, plays with a cloud |
+| 10 | hill | plays with a cloud 25, holds a cloud 12, wrings a cloud out 23 | holds a cloud, wrings a cloud out |
+| 11 | kitten, horse, house, hill | wrings a cloud out 27, comes down again 1, a trick 4, looks round 6, ride 8, task hole 13, task seek 1 | comes down again, a trick, looks round, heart hole3, task seek |
+| 12 | kitten, horse, house, hill | task seek 38, looks round 3, ride 4, fight 15 |  |
+| 13 | kitten, horse, house, hill | fight 8, hold 8, ride 10, looks round 9, task bedtime 9, task sumo 10, task 6 | task bedtime, task sumo |
+| 14 | kitten, horse, house | task 9, looks round 6, ride 11, task copy 27, task pudding 7 | task copy, task pudding |
+| 15 | kitten | task pudding 60 |  |
+| 16 | kitten, horse | task pudding 53, looks round 3, ride 4 |  |
+| 17 | horse, house, hill | ride 17, the washing 2, looks round 15, task 1, a visitor 4, a treat 3, a wish 11, a chain 7 | the washing, heart shape, got treat, a visitor, a treat, a wish, heart family2, friend staticat, a chain |
+| 18 | horse, house | a chain 1, looks round 12, a larger home 5, build 10, ride 10, a leap 5, leap 10, task trail 7 | a larger home, a leap, leap, task trail |
+| 19 | kitten, horse, house | task trail 42, looks round 3, ride 3, task hat 12 | task hat |
+| 20 | kitten, house | task hat 28, looks round 23, leap 9 |  |
+| 21 | house | leap 1, looks round 4, walk home 18 | walk home, step eye |

@@ -81,6 +81,17 @@ return function(t)
 			end
 		)
 
+		it(
+			"shows a hill the nearest cloud, whatever else there is; an old one that gets up is more",
+			function()
+				local wool = { x = 300, z = 40, y = 130 }
+				local there = Pull.where(state({ cloud = wool, seen = after("giant"), waits = true }))
+				expect(there.id).toBe("cloud")
+				expect(there.y).toBe(130)
+				expect(id({ cloud = wool, hill = { x = 365, z = -75 } })).toBe("hill")
+			end
+		)
+
 		it("leads home first when something waits there, then to the land with a new family", function()
 			local all = after("eye")
 			local there = Pull.where(state({ seen = all, waits = true, came = { "jelly" } }))

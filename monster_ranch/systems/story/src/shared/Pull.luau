@@ -4,8 +4,9 @@
 		Pull.where(state) -> { id, x, z } | nil
 		    state = { seen, hearts, at = { x, z }, open = global.Tasks.open, paid = profile.Tasks.done, day, site = { x, z }?,
 		              hill = { x, z }?, step = how far the story of Toon is, print = found,
+		              cloud = { x, z, y }? the nearest, while she is as big as a hill,
 		              waits = something waits at her ranch and she has not been there since?, came = { land id }? (new this morning) }
-		    id = the step of the first evening it belongs to, or: hill, home, came, pants, stolen, print, task, over
+		    id = the step of the first evening it belongs to, or: hill, cloud, home, came, pants, stolen, print, task, over
 
 		Pull.waits({ eggs, morning, guests, sack }, now) -> { [name] = true }
 		    what waits at her ranch: a ripe egg, finished work, a guest with a present, somebody in a sack
@@ -13,7 +14,7 @@
 		Pull.sight(state, reach) -> { { id, x, z, far } }
 		    everything that pulls within so many studs, nearest first. After any end it should be three (scripts/evening counts)
 
-	What is happening now comes first (an old one is awake), then the first evening in its order, then what waits at home, the land
+	What is happening now comes first (an old one is awake; she is a hill herself and could play with a cloud), then the first evening in its order, then what waits at home, the land
 	with a new family, then what the Baron did, the footprint, and whatever is open near by.
 ]]
 
@@ -118,6 +119,9 @@ function Pull.where(state: any): any
 		if far < AWAKE then
 			return to("hill", state.hill)
 		end
+	end
+	if state.cloud then
+		return { id = "cloud", x = state.cloud.x, z = state.cloud.z, y = state.cloud.y }
 	end
 	for _, id in Rules.wishes(state.seen, #Config.STEPS) do
 		local way = WAYS[id]

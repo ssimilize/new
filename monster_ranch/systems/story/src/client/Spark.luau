@@ -4,7 +4,7 @@
 	back. No arrow, no word: one can follow it, or not.
 
 		local spark = Spark.new(ctx, parent)
-		spark:Lead(x, z) -> boolean      off it goes; false = it is out already
+		spark:Lead(x, z, y?) -> boolean      off it goes, y = up there and not over the ground; false = it is out already
 		spark:Glow()                     it flares: somebody has seen it
 		spark:Out() -> boolean           spark:At() -> Vector3
 		spark:Step(dt, feet, tall)       spark:Destroy()
@@ -70,12 +70,12 @@ function Spark:Glow()
 	self.ctx.Stage.Fx:Burst("sparkle", self.part.Position, { size = 1 })
 end
 
-function Spark:Lead(x: number, z: number): boolean
+function Spark:Lead(x: number, z: number, y: number?): boolean
 	if self.way or not self.there then
 		return false
 	end
 	local Stage = self.ctx.Stage
-	self.way = { x = x, z = z, t = 0 }
+	self.way = { x = x, z = z, y = y, t = 0 }
 	self.tail =
 		Stage.Fx:Trail(self.part, { width = 0.5 + self.tall * 0.05, life = 0.8, colour = GOLD, glow = 1 })
 	Stage.Sound:Play("ready", { at = self.part.Position, pitch = 1.2, volume = 0.6 })
@@ -100,7 +100,7 @@ function Spark:_fly(dt: number, feet: Vector3)
 	local far = math.min(off, FAR + tall * 1.4)
 	local x, z = feet.X + dx / off * far, feet.Z + dz / off * far
 	local high = 5 + tall * 0.35
-	local goal = V(x, math.max(Ground.Floor(x, z), 0) + high, z)
+	local goal = V(x, way.y or math.max(Ground.Floor(x, z), 0) + high, z)
 	-- Once around her head, so that one sees it get up; then ahead in a bow; there it dances; and home.
 	local k = smooth(t / UP)
 	local turn = t * TAU / (UP + 0.5)

@@ -65,7 +65,18 @@ local Washing = require(script.Washing)
 local Story = {
 	Name = "Story",
 	Dependencies = { "Land" },
-	OptionalDependencies = { "Big", "Mount", "Hud", "Hero", "Ring", "Home", "Powers", "Hills", "Tasks" },
+	OptionalDependencies = {
+		"Big",
+		"Mount",
+		"Hud",
+		"Hero",
+		"Ring",
+		"Home",
+		"Powers",
+		"Hills",
+		"Tasks",
+		"Clouds",
+	},
 }
 
 local ctx: any
@@ -297,7 +308,25 @@ end
 
 local stood, led = 0, 0 -- seconds she has stood still; since the light last flew ahead
 local met: { [string]: boolean } = {} -- what waits at her ranch and what she has already come home to in this visit
-local shown = { home = 0, came = 0 } -- so often the light has flown there: it asks, it does not nag
+local shown = { home = 0, came = 0, cloud = 0 } -- so often the light has flown there: it asks, it does not nag
+local tall = 0 -- seconds she has been a hill
+
+-- The cloud she could play with, as long as she is a hill. None any more when she stands beside one or holds one.
+local function wool(at: Vector3): any
+	local Clouds = ctx:Get("Clouds")
+	if tall <= 0 or not Clouds or shown.cloud >= Config.LEAD.most or Clouds:Near() or Clouds:Held() then
+		return nil
+	end
+	local best, least = nil, Config.LEAD.wool
+	for id in ctx.Store:Get("global.Clouds.clouds") or {} do
+		local spot = Clouds:Where(id)
+		local far = if spot then math.sqrt((spot.X - at.X) ^ 2 + (spot.Z - at.Z) ^ 2) else math.huge
+		if spot and far < least then
+			best, least = { x = spot.X, y = spot.Y, z = spot.Z }, far
+		end
+	end
+	return best
+end
 
 -- The state shared/Pull asks for, as this player's own machine knows it.
 local function where(at: Vector3): any
@@ -338,6 +367,7 @@ local function where(at: Vector3): any
 		end
 	end
 	return Pull.where({
+		cloud = wool(at),
 		waits = waits and shown.home < Config.LEAD.most,
 		came = came,
 		seen = save(".seen") or {},
@@ -361,8 +391,14 @@ local function lead(dt: number, free: boolean, row: any, at: Vector3?)
 		stood, led = 0, math.min(led, Config.LEAD.again / 2)
 		return
 	end
+	-- A borrowed minute as a hill is short: then it does not wait until she stands about.
+	local was = tall
+	tall = if Mount and Mount:Size() == 3 then tall + dt else 0
+	if was < Config.LEAD.tall and tall >= Config.LEAD.tall and shown.cloud == 0 then
+		stood, led = Config.LEAD.stands, Config.LEAD.again
+	end
 	local still = Mount and Mount.Seen and (Mount:Seen(ctx.Player.UserId) or {}).speed or 0
-	stood = if still < 3 then stood + dt else 0
+	stood = if still < 3 or tall > 0 and led >= Config.LEAD.again and shown.cloud == 0 then stood + dt else 0
 	led += dt
 	if
 		led < Config.LEAD.again
@@ -372,7 +408,7 @@ local function lead(dt: number, free: boolean, row: any, at: Vector3?)
 	end
 	local next = where(at :: Vector3)
 	if next and (next.x - (at :: Vector3).X) ^ 2 + (next.z - (at :: Vector3).Z) ^ 2 > 30 ^ 2 then
-		if spark:Lead(next.x, next.z) then
+		if spark:Lead(next.x, next.z, next.y) then
 			led = 0
 			if shown[next.id] then
 				shown[next.id] += 1

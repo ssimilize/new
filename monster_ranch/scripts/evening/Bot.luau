@@ -823,7 +823,7 @@ function Bot.play(bot, steps, options)
 		end
 		local began, noise = bot:Now(), #bot.t.warnings
 		local clock0 = os.clock()
-		bot.since, bot.from, bot.stood = clock0, began, nil
+		bot.since, bot.from, bot.stood, bot.tall = clock0, began, nil, nil
 		table.clear(bot.last)
 		bot.step = step.id
 		bot:Doing(step.does or step.id)
@@ -837,6 +837,7 @@ function Bot.play(bot, steps, options)
 			took = bot:Now() - began,
 			helped = table.clone(bot.helped),
 			stood = bot.stood,
+			tall = bot.tall,
 			sight = bot:Sight(350),
 		}
 		if not fine then
@@ -912,6 +913,9 @@ function Bot.report(bot, rows, options): string
 		local note = if row.fine then "" else string.format("**%s**: %s", row.system, row.why)
 		if #row.helped > 0 then
 			note ..= (if note == "" then "" else " ") .. "(helped: " .. table.concat(row.helped, ", ") .. ")"
+		end
+		if row.tall then
+			note ..= string.format(" (a hill for %d s)", row.tall)
 		end
 		if row.stood and row.stood > 3 then
 			note ..= string.format(" (%d s without a light of her own)", row.stood)

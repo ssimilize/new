@@ -172,6 +172,38 @@ return function(bot, t, hands)
 					break
 				end
 			end
+			-- Who visits her carries a picture over the head: that thing, so large.
+			for name, wish in (bot:Client("global.Village.wishes") or {})["u" .. bot.player.UserId] or {} do
+				if type(wish) == "table" and wish.slot and wish.size and not wish.met and wish.size <= 2 then
+					add("a wish", "wish " .. name .. wish.wish, site.x, site.z, function()
+						local piece =
+							bot:Need(home.pieces[wish.slot], "village", "wished: a thing that is not there")
+						local x, z = Home:Spot(bot.player, piece.x, piece.z)
+						bot:Be(1)
+						bot:Walk(x, z, 14)
+						bot:Ask(
+							"Big.Size",
+							{ key = Rules.key(bot.player.UserId, wish.slot), size = wish.size }
+						)
+						bot:Wait(14, function()
+							local now = (bot:Client("global.Village.wishes") or {})["u" .. bot.player.UserId]
+							return not now or not now[name] or now[name].met ~= nil
+						end)
+					end)
+					break
+				end
+			end
+			-- Two things that stand close: she tickles one, and the other falls, too.
+			for slot in home.pieces do
+				if #t.Shared("Chain", "Chain").run(home.pieces, slot) > 1 then
+					add("a chain", "chain " .. #home.pieces .. slot, site.x, site.z, function()
+						bot:Walk(site.x, site.z, 20)
+						bot:Ask("Chain.Tickle", { site = site.id, slot = slot })
+						bot:Wait(8)
+					end)
+					break
+				end
+			end
 			local cost = Rules.cost(home.step + 1, mine.stuff)
 			local rich = cost ~= nil and (mine.star.all or 0) >= cost.stars
 			for stuff, n in if cost then cost.stuffs else {} do

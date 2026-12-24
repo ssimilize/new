@@ -302,6 +302,71 @@ return function(bot, t)
 		local see = bot:Sys("Hills"):Awake()
 		return if see and see.mood ~= "home" then see else nil
 	end
+	-- As a hill: runs to the nearest cloud, bats it about, takes it, holds it still until it is full, and wrings it out.
+	-- The clock of what she has borrowed runs from the first light, so the hill may be over before her minute is.
+	local function wool(till: number)
+		local Sky, now = t.Shared("Clouds", "Sky"), nil
+		local function over(): boolean
+			return bot:Now() >= till or bot:Size() < 3
+		end
+		local best, least = nil, math.huge
+		local function at(id: string): (number, number)
+			local x, _, z = Sky.at(bot:Client("global.Clouds.clouds")[id], bot.h.adapters.Clock.Unix())
+			return x, z
+		end
+		for id, row in bot:Client("global.Clouds.clouds") or {} do
+			local far = bot:Far(at(id))
+			if not row.by and far < least then
+				best, least = id, far
+			end
+		end
+		local id = bot:Need(best, "clouds", "no cloud hangs over this land")
+		local function reach()
+			repeat -- one step more, so that she looks at it
+				bot:Toward(at(id))
+			until over() or bot:Far(at(id)) < 50
+		end
+		bot:Doing("plays with a cloud")
+		for n = 1, 3 do
+			reach()
+			if not over() then
+				local fine, why = bot:Try("Clouds.Bat", { id = id, x = 0.3 * n - 0.6, z = 0.8 })
+				-- With several, another hill may just have batted it away.
+				bot:Need(fine or bot.crew, "clouds", "Clouds.Bat says: " .. tostring(why))
+				bot:Wait(2.5)
+			end
+		end
+		reach()
+		if over() then
+			return
+		end
+		bot:Doing("holds a cloud")
+		local took, no = bot:Try("Clouds.Take", { id = id })
+		if not took and bot.crew then
+			return
+		end
+		bot:Need(took, "clouds", "Clouds.Take says: " .. tostring(no))
+		bot:Wait(math.min(12, till - bot:Now()), function()
+			now = bot:Client("global.Clouds.clouds")[id]
+			return over() or Sky.full(now, bot.h.adapters.Clock.Unix()) >= 1
+		end)
+		if over() then
+			return
+		end
+		bot:Doing("wrings a cloud out")
+		local fine, why = bot:Try("Clouds.Wring")
+		if not fine then
+			-- What an old one has wrung out still hangs over the land: then she lets it float, full as it is.
+			bot:Need(
+				string.find(tostring(why), "hangs in the air") ~= nil,
+				"clouds",
+				"Clouds.Wring says: " .. tostring(why)
+			)
+			bot:Ask("Clouds.Drop")
+		end
+		bot:Wait(3)
+	end
+
 	local function play(seconds: number, till: (() -> boolean)?)
 		for _, note in free_(seconds, till) do
 			if note.why then
@@ -615,10 +680,21 @@ return function(bot, t)
 						bot:Ask("Friends.Team", { ids = { id } })
 					end
 				end
+				-- For 90 seconds after a hill has got up she has a round of eight lights: that is another one, it ends first.
+				bot:Wait(95, function()
+					return (bot:Client("session.Big.play") or false) == false
+				end)
 				bot:Be(1)
 				bot:Be(3, true)
 				story("giant")
-				bot:Wait(92)
+				local began = bot:Now()
+				wool(began + 86)
+				bot:Wait(began + 92 - bot:Now(), function()
+					return bot:Size() < 3
+				end)
+				bot.tall = bot:Now() - began -- for the table: it should be 90
+				bot:Doing("comes down again")
+				bot:Wait(1)
 				bot:Need(bot:Size() <= 2, "big", "still a hill after 90 seconds")
 			end,
 		},
