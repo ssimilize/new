@@ -8,7 +8,7 @@ return function(s)
 	for index, name in { "umble_up", "umble_toon", "umble_plush", "umble_jelly" } do
 		local at = CFrame.new(middle + Vector3.new((index - 2.5) * 9.4, 0, 0))
 		s.Core.World.Kit:Put("folk/thought", at, {})
-		s.Core.World.Kit:Put("folk/" .. name, at * CFrame.new(-1.25, -1.75, 0.9), { scale = 0.72 })
+		s.Core.World.Kit:Put("village/" .. name, at * CFrame.new(-1.25, -1.75, 0.9), { scale = 0.72 })
 	end
 	s.Core.World.Kit:Ready(nil, 60)
 	s:Step(1 / 30)

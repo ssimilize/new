@@ -25,7 +25,7 @@ local SAMPLES = {
 	tidy = "toon/sunflower",
 	wrong = "toon/sunflower",
 	lookout = "toon/mill",
-	view = "folk/umble_up",
+	view = "village/umble_up",
 	smell = "toon/mill",
 }
 
@@ -33,7 +33,7 @@ function Shown.recipe(row: Wishes.Row, land: string?): string?
 	if row.pal then
 		return nil
 	elseif row.live == "land" then
-		return "folk/umble_" .. (land or "jelly")
+		return "village/umble_" .. (land or "jelly")
 	elseif known[row.id] then
 		return known[row.id]
 	end

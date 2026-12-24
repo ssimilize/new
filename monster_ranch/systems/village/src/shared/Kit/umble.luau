@@ -1,7 +1,7 @@
 --[[
 	Umble, small enough for a thought: what a visitor means who would like to ride on his back, or to see another land.
-	  folk/umble_up       he stands, a cloud at his knees, a house on his back
-	  folk/umble_<land>   he sleeps in this land
+	  village/umble_up       he stands, a cloud at his knees, a house on his back
+	  village/umble_<land>   he sleeps in this land
 	All about 5 high, origin in the middle of the ground, his face towards +z. The large one: systems/walk, Kit.
 ]]
 local FUR, CREAM, GRASS, ROSE, INK, WHITE = 0x35B8A6, 0xFFF0CF, 0x63C945, 0xFF8FA6, 0x1B1B2F, 0xFFFFFF
@@ -56,7 +56,7 @@ local function umble(Shape: any, up: number, awake: boolean): any
 	return out
 end
 
-kit["folk/umble_up"] = function(make)
+kit["village/umble_up"] = function(make)
 	local Shape = make.Shape
 	local all = umble(Shape, 2.6, true)
 	for _, at in { { -1.1, 0.9 }, { 1.1, 0.9 }, { -1.1, -0.9 }, { 1.1, -0.9 } } do
@@ -126,7 +126,7 @@ local LANDS = {
 }
 
 for id, land in LANDS do
-	kit["folk/umble_" .. id] = function(make)
+	kit["village/umble_" .. id] = function(make)
 		local Shape = make.Shape
 		local all = Shape.lathe({ { 0, 0.3 }, { 2.9, 0.22 }, { 3.4, 0 }, { 0, -0.05 } }, {
 			sides = 18,
