@@ -148,6 +148,41 @@ function Thumb.take(bot: any, t: any)
 		return nil
 	end
 
+	-- One short tap on a place in the world, a little higher or lower until something answers.
+	local function tap(
+		x: number,
+		y: number,
+		z: number,
+		heights: { number },
+		mark: number,
+		action: string,
+		args: any
+	): any
+		for _, up in heights do
+			local point, seen = glass(V3(x, y + up, z))
+			if seen then
+				local finger = c:Finger(point)
+				c:Advance(0.1, FRAME)
+				finger:Up()
+				local answer = wait(0.6, mark, action, args)
+				if answer then
+					return answer
+				end
+			end
+		end
+		return nil
+	end
+
+	-- A button that is on the glass and has this name.
+	local function button(name: string): any
+		for _, one in c:Buttons() do
+			if one.Name == name then
+				return one
+			end
+		end
+		return nil
+	end
+
 	-- Round and round on what sits in her lap, as long as it takes.
 	local function strokes(mark: number): any
 		local Hold = c.kernel:Get("Hold")
@@ -224,6 +259,37 @@ function Thumb.take(bot: any, t: any)
 			c:Advance(FRAME, FRAME)
 			finger:Up()
 			return wait(0.4, mark, action, nil), "finger"
+		elseif action == "Powers.Cast" then
+			-- She aims by herself, at what she looks at: the bot may have meant the thing beside it.
+			local power = button("Power")
+			if power then
+				c:Click(power)
+				return wait(1, mark, action, nil), "button Power"
+			end
+			return nil, nil
+		elseif action == "Hills.Itch" or action == "Hills.Pull" then
+			local finger = c:Finger(V2(420, 200)) -- anywhere on the meadow, and hold
+			local answer = wait(0.9, mark, action, nil)
+			finger:Up()
+			c:Advance(FRAME, FRAME)
+			return answer, "finger"
+		elseif action == "Clouds.Bat" then
+			local at = c.kernel:Get("Clouds"):Where(args.id)
+			if at then
+				return tap(at.X, at.Y, at.Z, { 0, -8, 8 }, mark, action, { id = args.id }), "finger"
+			end
+			return nil, nil
+		elseif action == "Chain.Tickle" then
+			local piece = h:Section(player, "Home").pieces[args.slot]
+			local x, z
+			if piece then
+				x, z = h:System("Home"):Spot(player, piece.x, piece.z)
+			end
+			if x then
+				local y = c.kernel:Get("Land"):Height(x, z)
+				return tap(x, y, z, { 1, 2.5, 0.4, 5 }, mark, action, { slot = args.slot }), "finger"
+			end
+			return nil, nil
 		end
 		local shown = prompt()
 		if not shown then -- it may need a moment to come
