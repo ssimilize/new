@@ -6,15 +6,54 @@
 		mill:At(cframe, scale, Vector3.new(1.2, 0.8, 1.2))      also squashed, along its own axes
 		mill:Show(on)                out of sight, but kept
 		mill:Veil(0..1, shine?)      see-through, and how much it mirrors the sky
+		mill:Tail(on)                a ribbon of light behind it; only THE LIGHT has one
 		mill:Destroy()               back to the Kit as it came
+
+	"toon/most_drop" is THE LIGHT, and that is no model: Big draws it, everywhere the same (Story sets Thing.Light). The old drop
+	stands in where Big is not there or has too many out.
 ]]
 
 local Thing = {}
 Thing.__index = Thing
 
 local ONE = Vector3.one
+local LIGHT, WIDE = "toon/most_drop", 1.8 -- studs of light for scale 1
+
+Thing.Light = nil :: ((number) -> any)?
+
+local Lit = {}
+Lit.__index = Lit
+
+function Lit:At(cframe: CFrame, scale: number?)
+	self.at, self.scale = cframe, scale or self.scale
+	self.light:Put(cframe.Position, self.scale * WIDE)
+end
+
+function Lit:Show(on: boolean)
+	self.light:Show(if on then 1 else 0)
+end
+
+function Lit:Veil(share: number)
+	self.light:Show(1 - share)
+end
+
+function Lit:Tail(on: boolean)
+	self.light:Tail(on)
+end
+
+function Lit:Destroy()
+	if self.light then
+		self.light:Stop()
+		self.light = nil
+	end
+end
 
 function Thing.new(Kit: any, name: string, parent: Instance, options: any?): any
+	local light = if name == LIGHT and Thing.Light then Thing.Light(WIDE) else nil
+	if light then
+		light:Put(Vector3.new(0, -500, 0))
+		return setmetatable({ light = light, scale = 1, at = CFrame.new(0, -500, 0) }, Lit)
+	end
 	local o = options or {}
 	local self =
 		setmetatable({ kit = Kit, name = name, parent = parent, scale = 1, form = ONE }, Thing) :: any
@@ -74,6 +113,8 @@ function Thing:Veil(share: number, shine: number?)
 		row.part.CastShadow = false
 	end
 end
+
+function Thing:Tail(_: boolean) end
 
 function Thing:Destroy()
 	if self.it then

@@ -15,6 +15,7 @@ local Rules = require(ReplicatedStorage.Systems.Story.Rules)
 local Thing = require(script.Parent.Minute.Thing)
 
 local REACH = 5 -- studs, and half of her own height
+local GLINTS, HEARS = 2.5, 40 -- every so many seconds the nearest one answers, when it is not farther than that
 local GOLD = Color3.fromRGB(255, 205, 60)
 
 local Trail = {}
@@ -63,6 +64,19 @@ end
 function Trail:Step(dt: number, feet: Vector3, tall: number)
 	self.time += dt
 	local t = self.time
+	if t >= (self.glints or GLINTS) then
+		self.glints = t + GLINTS
+		local near, least = nil, HEARS
+		for _, drop in self.drops do
+			local far = (drop.at - feet).Magnitude
+			if not drop.goes and far < least then
+				near, least = drop.at, far
+			end
+		end
+		if near then
+			self.ctx.Stage.Sound:Play("light.lies", { at = near })
+		end
+	end
 	for n, drop in self.drops do
 		local at = drop.at
 		if drop.goes then
@@ -90,6 +104,7 @@ function Trail:Step(dt: number, feet: Vector3, tall: number)
 		local reach = REACH + tall * 0.5
 		if new >= 1 and (at.X - feet.X) ^ 2 + (at.Z - feet.Z) ^ 2 < reach * reach then
 			drop.goes = 0
+			drop.thing:Tail(true)
 			self.got += 1
 			self.ctx.Stage.Sound:Play("light", { count = math.min(12, self.got), at = at })
 			self.ctx.Stage.Fx:Burst("stars", at, { colour = GOLD, size = 0.7 })

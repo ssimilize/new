@@ -8,7 +8,10 @@
 	  toon/most_bag      his cloth bag, empty size; it is scaled as it fills. Origin = the pipe it sits on, grows upwards
 	  toon/most_nozzle   the mouth of the hose, 13 wide; origin = where the hose ends, opens to +z
 	  toon/most_ring     one ring of the hose, along z
-	  toon/most_drop     a drop of Big, gold
+	  toon/most_drop     a drop of Big, gold: only where Big itself draws no light (Minute/Thing)
+	  toon/most_tear     a kitten's tear, 2 high, point up; origin = its middle
+	  toon/most_wave     what a hill pushes before her when she wades: a breaker in the shape of a bow, 60 wide, she walks to -z;
+	                     origin = the water under her breast
 ]]
 local replicated = game:GetService("ReplicatedStorage")
 local Ink = require(replicated.Systems.WorldToon.Ink)
@@ -461,5 +464,43 @@ return {
 			}
 		)
 		return { make.Craft.piece(drop:Shade({}), "Neon", { light = true }) }
+	end,
+
+	["toon/most_tear"] = function(make)
+		local Shape = make.Shape
+		local tear = Shape.lathe(
+			{ { 0, 1.15 }, { 0.22, 0.62 }, { 0.62, 0.02 }, { 0.72, -0.4 }, { 0.5, -0.76 }, { 0, -0.88 } },
+			{ sides = 10, smooth = 2, colour = 0x8FDCFF }
+		)
+		local shine = Shape.ball(Vector3.new(0.34, 0.5, 0.2), 1):Paint(0xFFFFFF):Move(-0.24, -0.1, -0.6)
+		return {
+			make.Craft.piece(tear:Shade({}), "SmoothPlastic", { transparency = 0.12, reflectance = 0.12 }),
+			make.Craft.piece(shine, "Neon", { light = true }),
+		}
+	end,
+
+	["toon/most_wave"] = function(make)
+		local Shape = make.Shape
+		-- Crests along a bow round her breast, high in front, low behind; each a fat drop that leans outwards, with foam on it.
+		local water, foam = Shape.new(), Shape.new()
+		for i = -5, 5 do
+			local a = i / 5 * 2.1
+			local much = 1 - 0.6 * math.abs(i / 5) ^ 1.4
+			local r = 26 + (if i % 2 == 0 then 1.8 else 0)
+			local function crest(size: Vector3, colour: number, out: number, up: number)
+				return Shape.ball(size * much, 1)
+					:Paint(colour)
+					:Soft(180)
+					:Turn(-28, 0, 0)
+					:Turn(0, -math.deg(a), 0)
+					:Move(math.sin(a) * (r + out * much), up, 6 - math.cos(a) * (r + out * much) * 0.92)
+			end
+			water:Add(crest(Vector3.new(20, 19, 10), 0x2FB9E8, 0, 0.5 + 2.4 * much))
+			foam:Add(crest(Vector3.new(16.5, 7, 8.4), 0xF7FEFF, 3.6, 2.4 + 8.2 * much))
+		end
+		return make.Craft.pieces(
+			dress(make, water, 14, 0.45, 0.2),
+			{ make.Craft.piece(foam:Shade({}), "SmoothPlastic") }
+		)
 	end,
 }

@@ -109,6 +109,16 @@ return function(s, after, all: boolean?)
 		end
 		return false
 	end
+	-- Runs until fn() is true, for at most so many seconds.
+	function g.till(fn: () -> any, most: number): boolean
+		for _ = 1, math.ceil(most * 30) do
+			if fn() then
+				return true
+			end
+			s:Step(1 / 30, 1 / 30)
+		end
+		return false
+	end
 	function g.shot(name: string)
 		g.ground()
 		held = true

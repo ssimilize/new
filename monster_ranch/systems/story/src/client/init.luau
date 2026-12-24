@@ -45,6 +45,7 @@ local Eye = require(script.Eye)
 local Lambs = require(script.Lambs)
 local Lion = require(script.Lion)
 local Minute = require(script.Minute)
+local Thing = require(script.Minute.Thing)
 local Pea = require(script.Pea)
 local Plate = require(script.Plate)
 local Pond = require(script.Pond)
@@ -429,6 +430,10 @@ function Story.Start()
 	folder = ctx.Bin:Add(Instance.new("Folder"))
 	folder.Name = "Story"
 	folder.Parent = Workspace
+	Thing.Light = function(size: number): any
+		local Big = ctx:Get("Big")
+		return Big and Big.Glow and Big:Glow(size)
+	end
 	trail, hop = Trail.new(ctx, folder), Hop.new(ctx, folder)
 	spark = Spark.new(ctx, shelf("Spark"))
 	ctx:OnStep(step, { name = "Story" })

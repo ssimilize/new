@@ -36,7 +36,25 @@ function Spark.new(ctx: any, parent: Instance): any
 	part.CastShadow = false
 	part.Size = Vector3.one * 0.2
 	part.Parent = parent
-	return setmetatable({ ctx = ctx, part = part, flare = 0, time = 0, sits = Vector3.zero }, Spark)
+	return setmetatable(
+		{ ctx = ctx, part = part, flare = 0, time = 0, sits = Vector3.zero, clear = 0 },
+		Spark
+	)
+end
+
+-- It is THE LIGHT, as Big draws it everywhere; the ball of the part is seen only where Big has none to spare.
+function Spark:_shine()
+	local part = self.part
+	local Big = self.ctx:Get("Big")
+	if not self.light and self.clear < 1 and Big and Big.Glow then
+		self.light = Big:Glow(part.Size.X)
+	end
+	local light = self.light
+	if light then
+		light:Put(part.Position, part.Size.X)
+		light:Show(1 - self.clear)
+	end
+	part.Transparency = if light then 1 else self.clear
 end
 
 function Spark:At(): Vector3
@@ -94,7 +112,7 @@ function Spark:_fly(dt: number, feet: Vector3)
 	at += V(0, math.abs(math.sin(t * 7)) * (1 + tall * 0.05) * dance, 0)
 	at = at:Lerp(self.sits, smooth((t - UP - AWAY - WAITS) / HOME))
 	self.part.Position = at
-	self.part.Transparency = 0
+	self.clear = 0
 	self.part.Size = Vector3.one * (0.6 + tall * 0.035) * (0.4 + 0.6 * k) * (1 + 0.15 * math.sin(t * 13))
 	if was < UP + AWAY and t >= UP + AWAY then
 		self.ctx.Stage.Fx:Burst("sparkle", at, { size = 1 + tall * 0.05 })
@@ -119,22 +137,29 @@ function Spark:Step(dt: number, feet: Vector3?, tall: number)
 	self.there = shoulder ~= nil and feet ~= nil
 	if not self.there then
 		self:_back()
-		self.part.Transparency = 1
+		self.clear = 1
+		self:_shine()
 		return
 	end
 	local high = shoulder.Size.Y / 2 + 0.16 + 0.03 * math.sin(self.time * 2)
 	self.sits = (shoulder.CFrame * CFrame.new(-shoulder.Size.X * 0.1, high, 0)).Position
 	if self.way then
 		self:_fly(dt, feet)
+		self:_shine()
 		return
 	end
 	self.part.Position = self.sits
-	self.part.Transparency = 0.15 * (1 - self.flare)
-	self.part.Size = Vector3.one * (0.16 + 0.03 * math.sin(self.time * 1.4) + 0.6 * self.flare)
+	self.clear = 0
+	self.part.Size = Vector3.one * (0.2 + 0.03 * math.sin(self.time * 1.4) + 0.6 * self.flare)
+	self:_shine()
 end
 
 function Spark:Destroy()
 	self:_back()
+	if self.light then
+		self.light:Stop()
+		self.light = nil
+	end
 	self.part:Destroy()
 end
 

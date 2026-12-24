@@ -1,11 +1,13 @@
 --[[
 	Flight: where the eye is round Big Mama. First her face, asleep, over the whole picture, and somebody tiny on her brow who waves;
-	when both her eyes are open over one ear, and down behind her head into the ring of drums: from there one steers.
+	then close to the one eye that opens under him, half the picture high; when both are open over one ear, and down behind her head
+	into the ring of drums: from there one steers.
 
 		Flight.first(t) -> from, goal, fov          seconds of the film; from and goal in shares of her height, as she stands: her feet are
 		                                            zero, -z is where she looks
 		Flight.aboard(t, from, goal, fov) -> ...    she has just become a hill: from where the picture stood to the seat
-		Flight.LONG, Flight.ABOARD                  how long the two take; afterwards they stay at the seat
+		Flight.wade(t) -> ...                       from the seat round to her side, low over the water, up to him, and back
+		Flight.LONG, Flight.ABOARD, Flight.WADE     how long they take; afterwards they stay at the seat
 
 	The seat is the only free place behind her head: in the ring of drums, 38 studs wide and 15 behind her ears. Behind the ring come
 	her quills and the castle on her tail; lower than this her neck hides the one on the tip of her crown. He is in the middle, a
@@ -28,14 +30,31 @@ local function row(at: number, one: any): Row
 end
 
 local FIRST: { Row } = {
-	{ at = 0, from = V(0.1, 0.8, -1.32), goal = V(0, 0.915, -0.42), fov = 41 },
-	{ at = 1.35, from = V(0.15, 0.85, -1.18), goal = V(0, 0.94, -0.42), fov = 43 },
-	row(2.4, EAR),
-	row(3.05, RING),
-	row(3.5, SEAT),
+	{ at = 0, from = V(-0.04, 0.875, -1.01), goal = V(0, 0.906, -0.448), fov = 41 },
+	{ at = 0.45, from = V(-0.02, 0.88, -0.99), goal = V(0, 0.906, -0.448), fov = 41 },
+	{ at = 0.95, from = V(0.155, 0.925, -0.785), goal = V(0.06, 0.902, -0.448), fov = 40 },
+	{ at = 1.75, from = V(0.165, 0.935, -0.765), goal = V(0.058, 0.904, -0.448), fov = 39 },
+	row(2.65, EAR),
+	row(3.3, RING),
+	row(3.75, SEAT),
 }
 
-local Flight = { LONG = 3.5, ABOARD = 2.1 }
+-- She wades: her feet are 0.28 of her height below the water.
+local LOW = { from = V(1.17, 0.45, -1.1), goal = V(0, 0.76, -0.24), fov = 51 }
+local WADES: { Row } = {
+	row(0, SEAT),
+	row(0.35, RING),
+	row(0.7, EAR),
+	row(1.25, LOW),
+	{ at = 2.1, from = V(1.05, 0.5, -1.14), goal = V(0, 0.8, -0.28), fov = 49 },
+	{ at = 3.1, from = V(0.62, 1.01, -1.14), goal = V(0, 0.985, -0.42), fov = 38 },
+	{ at = 3.6, from = V(0.6, 1.03, -1.1), goal = V(0, 0.99, -0.42), fov = 37 },
+	row(4.4, EAR),
+	row(4.95, RING),
+	row(5.4, SEAT),
+}
+
+local Flight = { LONG = 3.75, ABOARD = 2.1, WADE = 5.4 }
 
 -- Through all points without a corner; it stands still at both ends.
 local function along(rows: { Row }, t: number): (Vector3, Vector3, number)
@@ -72,6 +91,10 @@ end
 
 function Flight.first(t: number): (Vector3, Vector3, number)
 	return along(FIRST, t)
+end
+
+function Flight.wade(t: number): (Vector3, Vector3, number)
+	return along(WADES, t)
 end
 
 function Flight.aboard(t: number, from: Vector3, goal: Vector3, fov: number): (Vector3, Vector3, number)

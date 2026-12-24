@@ -3,7 +3,10 @@
 
 		local rider = Rider.new(ctx, parent)
 		rider:Place(cframe)     feet, looks along -Z        rider:Pose(name, more?)     poses of packages/Wear, and degrees over it
-		rider:Size(k)           1 = as he is                rider:Look(point?)      rider:Face(name?)           rider:Hands() -> CFrame     between both hands, in the world
+		rider:Size(k)           1 = as he is                rider:Look(point?)      rider:Face(name?)
+		rider:Hold(name?, critter)                          she is in his arms: a hold of packages/Wear/Holds, nil = no longer
+		rider:Cradle() -> CFrame?                           where her feet are in his arms, in the world; put her there every frame
+		rider:Head() -> Vector3                             the middle of his head
 		rider:Step(dt)          rider:Destroy()
 
 	The character of Roblox waits unseen meanwhile, and a walker the hero system has made of it too.
@@ -63,6 +66,7 @@ function Rider:Pose(name: string, more: any?)
 end
 
 function Rider:Size(k: number)
+	self.k = k
 	self.hero:Size(k)
 end
 
@@ -74,9 +78,16 @@ function Rider:Face(name: string?)
 	self.hero:Face(name)
 end
 
-function Rider:Hands(): CFrame
-	local a, b = self.hero:At("leftwrist").Position, self.hero:At("rightwrist").Position
-	return CFrame.new((a + b) / 2) * self.place.Rotation
+function Rider:Hold(name: string?, critter: any?)
+	self.hero:Do(name, if name then { critter = critter } else nil)
+end
+
+function Rider:Cradle(): CFrame?
+	return self.hero:Cradle()
+end
+
+function Rider:Head(): Vector3
+	return self.hero:At("neck").Position + Vector3.new(0, 0.9 * (self.k or 1), 0)
 end
 
 function Rider:Step(dt: number)

@@ -77,19 +77,19 @@ function Eye:Step(dt: number): boolean
 		return was < moment and self.time >= moment
 	end
 	if on(1.3) then
-		Stage.Sound:Play("purr", { at = at, pitch = 0.36 })
+		Stage.Sound:Play("giant.breath", { at = at })
 		Stage.Ground:Jolt(at, 0.3)
 	elseif on(HUM) then
 		self:_take()
 	elseif on(HUM + OPENS) then
 		self.place.Look(SHUTS - OPENS)
-		Stage.Sound:Play("breath", { at = at, pitch = 0.5 })
+		Stage.Sound:Play("giant.look", { at = at })
 		Stage.Fx:Burst("dust", at + Vector3.new(0, 3, 0), { size = 3 })
 	elseif on(HUM + SEES) then
 		self.glow()
 		Stage.Sound:Play("ready", {})
 	elseif on(HUM + SHUTS) then
-		Stage.Sound:Play("purr", { at = at, pitch = 0.5 })
+		Stage.Sound:Play("giant.breath", { at = at })
 		Stage.Fx:Burst("hearts", at + Vector3.new(0, 5, 0), { size = 2 })
 	elseif on(HUM + HOLDS) then
 		self:_give()
@@ -98,7 +98,7 @@ function Eye:Step(dt: number): boolean
 		-- One step. In all these years nobody has felt it.
 		Stage.Ground:Jolt(at, 1)
 		Stage.Camera:Shake(0.35, at)
-		Stage.Sound:Play("thud", { at = at, pitch = 0.5 })
+		Stage.Sound:Play("giant.step", { at = at })
 		for i = -3, 3 do
 			local side = self.place.At * CFrame.new(i * 11, 0.5, -math.abs(i) * 3)
 			Stage.Fx:Burst(if i % 2 == 0 then "dust" else "petals", side.Position, { size = 3 })
