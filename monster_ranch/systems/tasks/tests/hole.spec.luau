@@ -90,6 +90,25 @@ return function(t)
 			expect(table.find(w.paid.sewn, "toon run") ~= nil).toBe(true)
 		end)
 
+		it("is somebody's home, and in every land live at least four different ones", function()
+			local all = {}
+			for land, rows in Config.PLACES do
+				local kinds, n = {}, 0
+				for _, row in rows do
+					if row.kind == "hole" then
+						local who = row.through or row.inside or "dig"
+						n += if kinds[who] then 0 else 1
+						kinds[who], all[who] = true, true
+						expect({ row.id, row.through == nil or row.out ~= nil }).toEqual({ row.id, true })
+					end
+				end
+				expect({ land, n >= 4 }).toEqual({ land, true })
+			end
+			for _, who in { "dig", "parlour", "library", "socks" } do
+				expect({ who, all[who] }).toEqual({ who, true })
+			end
+		end)
+
 		it("no two burrows touch", function()
 			local holes = {}
 			for _, row in t.Shared("Tasks", "Rules").places() do

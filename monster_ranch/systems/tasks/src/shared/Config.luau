@@ -45,6 +45,8 @@ export type Place = {
 	who: string?,
 	bare: boolean?, -- the land has built what it stands on, the kind brings only its actors
 	out: { number }?, -- a hole that comes out somewhere else: x, z
+	inside: string?, -- a hole: who lives in it (client/Insides)
+	through: string?, -- a hole that leads through: "belly" "lining" "straw" (shared/Kinds/Through)
 	way: { { number } }?, -- a race: where its gates may stand, in order; a trail: where prints may lie; a herd: its pens; a dash: hiding places; boats: down the brook
 	beds: { { number } }?, -- where a bed can stand
 	bank: { number }?, -- boats: where the first one who was caught waits, from the stone
@@ -536,10 +538,10 @@ return {
 				through = "belly",
 				out = { -235, 215 }, -- beside his ear
 			},
-			{ id = "drain", kind = "hole", x = -300, z = -262 },
-			{ id = "grass_hole", kind = "hole", x = 372, z = 345 },
+			{ id = "drain", kind = "hole", inside = "socks", x = -300, z = -262 },
+			{ id = "grass_hole", kind = "hole", inside = "parlour", x = 372, z = 345 },
 			{ id = "fourth_dent", kind = "hole", x = 139, z = 377 },
-			{ id = "posy_root", kind = "hole", x = 262, z = -262 },
+			{ id = "posy_root", kind = "hole", inside = "library", x = 262, z = -262 },
 			{ id = "tail_hole", kind = "hole", x = 262, z = 332 },
 			{ id = "soft_ground", kind = "pond", x = 120, z = 250 },
 			{ id = "hat_den", kind = "hat", x = -320, z = 480 },
@@ -617,12 +619,12 @@ return {
 					{ 160, -360 },
 				},
 			},
-			{ id = "toe", kind = "hole", x = 372, z = 0 },
+			{ id = "toe", kind = "hole", inside = "parlour", x = 372, z = 0 },
 			{ id = "zip", kind = "hole", x = -190, z = 0, through = "lining", out = { -400, 60 } },
-			{ id = "lost_sock", kind = "hole", x = 60, z = 300 },
-			{ id = "chin", kind = "hole", x = -425, z = 40 },
+			{ id = "lost_sock", kind = "hole", inside = "socks", x = 60, z = 300 },
+			{ id = "chin", kind = "hole", inside = "library", x = -425, z = 40 },
 			{ id = "patch_hole", kind = "hole", x = 100, z = -500 },
-			{ id = "hem_hole", kind = "hole", x = 460, z = 460 },
+			{ id = "hem_hole", kind = "hole", inside = "parlour", x = 460, z = 460 },
 			{ id = "soft_belly", kind = "pond", x = -320, z = 0 },
 			{ id = "bonnet_den", kind = "hat", x = -40, z = -480 },
 			{ id = "yarn_rope", kind = "rope", x = -60, z = 180 },
@@ -701,12 +703,12 @@ return {
 					{ 380, -160 },
 				},
 			},
-			{ id = "piano", kind = "hole", x = -120, z = -345 },
-			{ id = "sock", kind = "hole", x = 520, z = -210 },
-			{ id = "glass", kind = "hole", x = 100, z = 360 },
+			{ id = "piano", kind = "hole", inside = "parlour", x = -120, z = -345 },
+			{ id = "sock", kind = "hole", inside = "socks", x = 520, z = -210 },
+			{ id = "glass", kind = "hole", inside = "library", x = 100, z = 360 },
 			{ id = "under_candy", kind = "hole", x = 470, z = 120, through = "straw", out = { 440, -240 } },
 			{ id = "gum_hole", kind = "hole", x = 360, z = 440 },
-			{ id = "wobble_hole", kind = "hole", x = -400, z = -240 },
+			{ id = "wobble_hole", kind = "hole", inside = "socks", x = -400, z = -240 },
 			{ id = "soft_jam", kind = "pond", x = -500, z = 240 },
 			{ id = "jelly_hats", kind = "hat", x = -320, z = -440 },
 			{ id = "shy_blossom", kind = "flower", x = 520, z = -280 },
@@ -719,6 +721,7 @@ return {
 
 	NEAR = 40, -- studs from a hole or a start at which one may begin
 	TWO = 45, -- studs: two who stand so near to a game for two wake it
+	-- a mouse hole: inside = who lives there ("dig" when it says nothing; client/Insides), through = it leads through (shared/Kinds/Through)
 	UNDER = -240, -- height of the floor inside a mouse hole, right under its entrance
 	-- The games that only this land has: the first of them sews the piece "game" of its patch. Every other game with sew = "game" pays the
 	-- same, but sews nothing there.

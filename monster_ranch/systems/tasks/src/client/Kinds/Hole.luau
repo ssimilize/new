@@ -8,6 +8,7 @@ local Config = require(Shared.Config)
 local Fit = require(Shared.Fit)
 local Plan = require(Shared.Kinds.Hole)
 local Ghost = require(script.Parent.Parent.Ghost)
+local Insides = require(script.Parent.Parent.Insides)
 local Thing = require(script.Parent.Parent.Thing)
 local Through = require(script.Parent.Parent.Through)
 local Walls = require(script.Parent.Parent.Walls)
@@ -98,18 +99,22 @@ function Hole:_enter()
 			high = Config.UNDER + T,
 		})
 	end
-	table.insert(self.extra, shelf.Kit:Put("toon/task_burrow_wall", base))
-	table.insert(self.extra, shelf.Kit:Put("toon/task_burrow", base * CF(0, 0, L * 3)))
+	local inside = self.place.inside or "dig"
+	local look = Insides.LOOK[inside]
+	self.joke = Insides.new(shelf, inside, base, Plan.ROOMS)
+	table.insert(self.extra, shelf.Kit:Put(look.wall, base))
+	table.insert(self.extra, shelf.Kit:Put(look.room, Insides.at(base, Plan.ROOMS + 1)))
 	self.lamps = { lamp(base * CF(0, T - 3, L * 3 + 7), Color3.fromRGB(255, 250, 220), 34) }
 	for n, row in plan.rooms do
 		local z = (n - 1) * L
-		table.insert(self.extra, shelf.Kit:Put("toon/task_burrow", base * CF(0, 0, z)))
-		table.insert(self.extra, shelf.Kit:Put("toon/task_burrow_wall", base * CF(0, 0, z + L)))
+		table.insert(self.extra, shelf.Kit:Put(look.room, Insides.at(base, n)))
+		table.insert(self.extra, shelf.Kit:Put(look.wall, base * CF(0, 0, z + L)))
 		table.insert(
 			self.lamps,
 			lamp(base * CF(row.side * -7, T * 0.62, z + L * 0.45), GLOW[(plan.glow + n) % 3 + 1], 30)
 		)
 		local now = self.now.rooms["r" .. n]
+		local own = look.things[row.kind] or row.key -- a thing of the house, or what is stuck everywhere
 		local room = {
 			kind = row.kind,
 			key = now.key,
@@ -119,14 +124,14 @@ function Hole:_enter()
 			gone = if now.open then 1 else 0,
 			gate = base * CF(0, 0, z + L),
 			at = base * CF(row.at[1], 0, row.at[2]) * TURN(0, row.at[3], 0),
-			thing = Thing.new(shelf, row.key.recipe, row.key.high, now.key, row.key.natural),
+			thing = Thing.new(shelf, own.recipe, own.high, now.key, row.key.natural),
 			shut = Walls.new(base, { { -D / 2, D / 2, 0, D, z + L - 1, z + L + 1 } }),
 			side = row.side,
 			crowd = {},
 		} :: any
 		room.shut.parts[1].CanCollide = not room.open
 		if row.kind == "lamp" then
-			room.roots = shelf.Kit:Put("toon/task_roots", room.gate * CF(0, D, 0))
+			room.roots = shelf.Kit:Put(look.veil, room.gate * CF(0, D, 0))
 		elseif row.kind == "ants" then
 			for i = 1, 4 do
 				room.crowd[i] = shelf.Kit:Put("toon/task_ant", room.gate, { scale = 0.62 })
@@ -160,6 +165,7 @@ function Hole:_leave()
 		one:Destroy()
 	end
 	self.walls:Destroy()
+	self.joke:Destroy()
 	self.dark:Release(0.8)
 	self.rooms, self.extra, self.lamps = nil, nil, nil
 	if self.ghost then
@@ -275,6 +281,7 @@ function Hole:Step(dt: number)
 		for _, room in self.rooms do
 			self:_room(room, dt)
 		end
+		self.joke:Step(dt)
 		self:_show(dt)
 	end
 	local pulse = math.max(0, math.sin(self.time * 2.6)) ^ 3
