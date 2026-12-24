@@ -87,3 +87,9 @@ a bowl filled from afar or with lights one does not have:
 The server moves a third of the herds every thirtieth of a second. `h:Advance(60)` lets it tick once a second only: enough for rules, but
 nobody gets anywhere and standing herds fall silent on the screen. Whatever is about walking steps in thirtieths; a
 picture scene calls `h.adapters._step()` after each of them, for `s:Step` too ticks the server once a second only.
+
+## Nobody is bare near by (client/Tuft)
+- Larger than 24 pixels nobody is shown as a mere shape. Until its body is there it sleeps under a leaf as large as itself (`wild/leaf`,
+  green in Toon, pink in Plush), hops along with the leaf when it has to go, and asks nobody for a fight. Then the leaf flies off.
+- `Wild:Soon(x, z)`: whoever moves her (a film, a flight) says where she will be; the bodies of the nearest eight kinds there are made first.
+- `Wild:Stats().leaves` says how many still lie under one: zero is what a film of the game should show after a few seconds.

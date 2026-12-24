@@ -112,6 +112,10 @@ hat("spring", "worm", "Worm with a flat", 0)
 hat("spring", "egg", "Almost hatched", 0)
 hat("spring", "butterfly", "Butterfly bow", 0)
 local SeasonToys, SeasonHats = Toys, Hats
+-- What a friend came with (Friends:Join): never sold and on no road; from then on it hangs in her wardrobe.
+Toys, Hats = {}, {}
+hat("nest", "eggcap", "Cap from the egg", 0)
+local OwnHats = Hats
 Toys, Hats = shelfToys, shelfHats
 
 local ById: { [string]: any } = {}
@@ -123,6 +127,9 @@ for _, row in SeasonToys do
 end
 local HatById: { [string]: Hat } = {}
 for _, row in SeasonHats do
+	HatById[row.id] = row
+end
+for _, row in OwnHats do
 	HatById[row.id] = row
 end
 for _, row in Hats do

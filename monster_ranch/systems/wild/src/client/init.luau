@@ -11,7 +11,9 @@
 	  Wild:At(key) -> CFrame | nil      where its feet stand
 	  Wild:Veil(id, fn(row) -> boolean | nil)      while fn says true this one is not shown here, neither as a body nor as a shape: its
 	                                    row lives on. row = { key, x, y, z, studs, size }; one that is held is never asked. nil = over
-	  Wild:Stats() -> { all, bodies, shapes, ms }
+	  Wild:Soon(x, z, seconds?)         she will be there in a moment (a film, a flight): the bodies of the herds round this place are
+	                                    made first, the nearest before all others. Ends by itself when she is there, or after 90 s
+	  Wild:Stats() -> { all, bodies, shapes, leaves, ms }      leaves = so many still sleep under a leaf, without a body
 	Cues
 	  Bowed { key, id, line, stuff, size }      this one asks YOU to play        Rested { key }      it has given up asking
 ]]
@@ -29,6 +31,7 @@ local Body = require(script.Body)
 local Bowl = require(script.Bowl)
 local Far = require(script.Far)
 local Track = require(script.Track)
+local Tuft = require(script.Tuft)
 
 local Wild = { Name = "Wild", Dependencies = { "Big", "Land" } }
 
@@ -36,6 +39,8 @@ local ctx: any
 local Land: any
 local far: any
 local blanket: any
+local tuft: any
+local soon: any -- { x, z, till }: where she will be in a moment
 local veils: { [string]: (any) -> boolean } = {}
 local rows: { [number]: any } = {}
 local list: { any } = {}
@@ -48,6 +53,7 @@ local SILENT = 2.5 -- seconds without a word while others are told: it is far aw
 local STILL = 9 -- seconds without a word about anybody. Before that the server only stutters, and nobody vanishes for it
 local BOWS = 46 -- studs: so far one can be asked to play
 local HELD, BOW = Herd.CODE.held, Herd.CODE.bow
+local BARE = 24 -- pixels: larger than this nobody may see a mere shape; it sleeps under a leaf until its body is there
 local ACTS = Herd.ACTS
 local atan2, max, clamp, exp = math.atan2, math.max, math.clamp, math.exp
 
@@ -111,12 +117,16 @@ function Wild:Veil(id: string, fn: ((any) -> boolean)?)
 	veils[id] = fn :: any
 end
 
+function Wild:Soon(x: number, z: number, seconds: number?)
+	soon = { x = x, z = z, till = ctx:Now() + (seconds or 90) }
+end
+
 function Wild:Stats(): any
 	local shapes = 0
 	for _, row in list do
 		shapes += if row.shape then 1 else 0
 	end
-	return { all = #list, bodies = bodies, shapes = shapes, ms = spent }
+	return { all = #list, bodies = bodies, shapes = shapes, leaves = tuft:Count(), ms = spent }
 end
 
 -- ─── Who is there ────────────────────────────────────────────────────────────────────
@@ -128,6 +138,7 @@ local function drop(row)
 		bodies -= 1
 	end
 	far:Hide(row)
+	tuft:Hide(row)
 	if row.bowed then
 		row.bowed = false
 		ctx.Cue:Publish("Rested", { key = row.key })
@@ -280,6 +291,44 @@ local function embody()
 	end
 end
 
+-- Where she will be in a moment: the bodies of whoever lives there, the nearest first. Asked again, one that is ready stays.
+local AHEAD = 8
+local function prepare()
+	if not soon then
+		return
+	end
+	local body = ctx.Player.Character
+	local root = body and body.PrimaryPart
+	local here = root and (root.Position.X - soon.x) ^ 2 + (root.Position.Z - soon.z) ^ 2 < 40 ^ 2
+	local camera = Workspace.CurrentCamera
+	local seen = camera
+		and (camera.CFrame.Position - Vector3.new(soon.x, camera.CFrame.Position.Y, soon.z)).Magnitude
+			< 60
+	if ctx:Now() > soon.till or (here and seen) then
+		soon = nil
+		return
+	end
+	local near = {}
+	for _, row in list do
+		if row.line then
+			table.insert(near, { (row.x - soon.x) ^ 2 + (row.z - soon.z) ^ 2 - row.studs ^ 2, row })
+		end
+	end
+	table.sort(near, function(a, b)
+		return a[1] < b[1]
+	end)
+	local done, count = {}, 0
+	for _, one in near do
+		local row = one[2]
+		local name = row.line .. row.size .. row.stuff
+		if not done[name] and count < AHEAD then
+			done[name] = true
+			count += 1
+			ctx.Critters.Preload(row.line, row.size + 1, row.stuff)
+		end
+	end
+end
+
 local function rank()
 	local camera = Workspace.CurrentCamera
 	if not camera then
@@ -329,6 +378,7 @@ local function rank()
 	table.clear(wanted)
 	for i, row in list do
 		local body = row.body
+		row.due = i <= most and row.pixels > Config.TINY
 		if body then
 			if i > most + 4 or row.pixels < Config.TINY * 0.7 then
 				body:Destroy()
@@ -380,7 +430,7 @@ end
 
 local function bows(row)
 	local on = row.act == BOW
-	if on and not row.bowed then
+	if on and not row.bowed and not row.tuft then -- under its leaf it asks nobody
 		local _, who = viewer(row)
 		local root = who == ctx.Player and ctx.Player.Character.PrimaryPart
 		if
@@ -412,6 +462,7 @@ local function step(dt: number)
 		row.hidden = row.guest and act ~= HELD and blanket:Hides(row.line)
 		if row.hidden or row.veiled then
 			far:Hide(row)
+			tuft:Hide(row)
 			if row.body then
 				row.body:Hide(true)
 			end
@@ -449,13 +500,24 @@ local function step(dt: number)
 		end
 		if body and body.shown and body.critter.level ~= "off" then
 			far:Hide(row)
+			if row.tuft then
+				tuft:Lift(row, now)
+				body.critter:Squash(0.3)
+			end
 			row.seen = true
+		elseif act ~= HELD and row.due and row.pixels > (if row.tuft then 0.7 * BARE else BARE) then
+			far:Hide(row)
+			row.seen = true
+			tuft:Show(row, x, row.y, z, r, speed, now)
 		elseif row.pixels > 3 then
+			tuft:Hide(row)
 			far:Show(row, x, row.y, z, r, act, speed, now)
 		else
 			far:Hide(row)
+			tuft:Hide(row)
 		end
 	end
+	tuft:Step(now)
 	far:Flush()
 	spent += ((os.clock() - began) * 1000 - spent) * 0.05
 end
@@ -473,6 +535,7 @@ function Wild.Init(context)
 	Bowl.start(ctx)
 	table.clear(veils)
 	blanket = Blanket.start(ctx)
+	tuft, soon = Tuft.new(ctx), nil
 	ctx.Net:On("Herd", told)
 	ctx.Net:On("Gone", function(gone)
 		for _, id in gone.ids do
@@ -482,6 +545,7 @@ function Wild.Init(context)
 		end
 	end)
 	ctx:OnStep(rank, { hz = 5, name = "rank" })
+	ctx:OnStep(prepare, { hz = 1, name = "prepare" })
 	ctx:OnStep(embody, { hz = 10, name = "embody" })
 	ctx:OnStep(ask, { hz = 4, name = "ask" })
 	ctx:OnStep(dress, { hz = 10, name = "dress" })

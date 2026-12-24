@@ -105,6 +105,7 @@ return function(t)
 			end)
 			go(c, 1)
 			expect({ mine:Stats().bodies, mine:Stats().shapes }).toEqual({ 0, 0 })
+			expect(mine:Stats().leaves).toBe(0)
 			mine:Veil("test", nil)
 			go(c, 1)
 			expect(mine:Stats().bodies > 0).toBe(true)
@@ -171,6 +172,59 @@ return function(t)
 			h.adapters._step = tick
 			go(c, 1)
 			expect(mine:Row(Wild:Near(335, 330, 60)[1].key) ~= nil).toBe(true)
+			expect(problems(c)).toEqual({})
+		end)
+
+		it("lays a leaf over whoever has no body yet, and leaves nothing behind", function()
+			local _, _, _, c = world()
+			go(c, 4)
+			local mine = c.kernel:Get("Wild")
+			expect(mine:Stats().leaves).toBe(0) -- all bodies are here
+			local Tuft = c:require(c.systems.Wild.Tuft)
+			local offs = {}
+			local tuft = Tuft.new({
+				World = c.kernel.Core.World,
+				Bin = {
+					Add = function(_, fn)
+						table.insert(offs, fn)
+					end,
+				},
+			})
+			local before = #c.world.workspace:GetChildren()
+			local row = { id = 3, stuff = "ink", studs = 3 }
+			local other = { id = 4, stuff = "moon", studs = 8 }
+			for i = 1, 30 do
+				tuft:Show(row, 300, 5, 300, 0, 0, i / 30)
+				tuft:Show(other, 320, 5, 300, 0, 9, i / 30)
+				c:Advance(1 / 30, 1 / 30)
+			end
+			expect({ tuft:Count(), #c.world.workspace:GetChildren() - before }).toEqual({ 2, 2 })
+			tuft:Lift(row, 1)
+			tuft:Step(1.3)
+			expect({ tuft:Count(), row.tuft }).toEqual({ 1, nil })
+			tuft:Step(1.7)
+			offs[1]()
+			expect({ tuft:Count(), #c.world.workspace:GetChildren() - before }).toEqual({ 0, 0 })
+			expect(problems(c)).toEqual({})
+		end)
+
+		it("asks first for the bodies of those who live where she comes down", function()
+			local _, _, Wild, c = world()
+			go(c, 2)
+			local Critters = c.kernel.Core.Critters
+			local real, names = Critters.Preload, {}
+			Critters.Preload = function(line, form, stuff)
+				table.insert(names, line .. form .. stuff)
+				return real(line, form, stuff)
+			end
+			c.world.workspace.CurrentCamera.CFrame = t.Roblox.CFrame.new(335, 900, 900)
+			local near = Wild:Near(335, 330, 120)[1]
+			c.kernel:Get("Wild"):Soon(near.x, near.z)
+			go(c, 1.5)
+			Critters.Preload = real
+			expect(#names > 0).toBe(true)
+			expect(#names <= 16).toBe(true)
+			expect(table.find(names, near.line .. (near.size + 1) .. near.stuff) ~= nil).toBe(true)
 			expect(problems(c)).toEqual({})
 		end)
 

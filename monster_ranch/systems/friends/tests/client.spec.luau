@@ -84,7 +84,7 @@ return function(t)
 		end)
 
 		it("shows a friend in the album: name it, turn the page, let it lead", function()
-			local h, p, Friends, c = world({ "big", "hud", "friends" })
+			local _, p, Friends, c = world({ "big", "hud", "friends" })
 			Friends:Remember(p, "race", "m2")
 			c:Advance(1)
 			c:Open("Friends.Album", { id = "m2" })

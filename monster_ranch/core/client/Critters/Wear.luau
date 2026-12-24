@@ -118,6 +118,17 @@ Wear.HATS = {
 		{ "ball", v3(0.22, 0.2, 0.32), cf3(0.24, 0.26, 0.38), rgb(0x7B7BFF) },
 		{ "ball", v3(0.2, 0.2, 0.2), cf3(0.32, 0.14, 0.5), WHITE },
 	},
+	-- The knitted cap its egg wore (nests): three fat rows, a rolled hem and a bobble, a little too large for whoever hatched.
+	eggcap = {
+		{ "ball", v3(0.84, 0.24, 0.84), cf3(0, 0.02, 0), rgb(0xFFF4DC) },
+		{ "ball", v3(0.77, 0.27, 0.77), cf3(0, 0.12, 0), rgb(0xFF8FA3) },
+		{ "ball", v3(0.67, 0.27, 0.67), cf3(0.01, 0.22, 0.01), rgb(0xFFC2B4) },
+		{ "ball", v3(0.52, 0.25, 0.52), cf3(0.02, 0.32, 0.03), rgb(0xFF8FA3) },
+		{ "ball", v3(0.33, 0.2, 0.33), cf3(0.04, 0.4, 0.05), rgb(0xFFC2B4) },
+		{ "ball", v3(0.25, 0.25, 0.25), cf3(0.06, 0.54, 0.07), WHITE },
+		{ "ball", v3(0.16, 0.16, 0.16), cf3(0.14, 0.5, 0.0), rgb(0xFFF4DC) },
+		{ "ball", v3(0.16, 0.16, 0.16), cf3(-0.02, 0.5, 0.13), rgb(0xFFF4DC) },
+	},
 	goggles = {
 		{ "tube", v3(0.12, 0.88, 0.88), cf3(0, -0.12, 0.04), rgb(0x7A4A2E) },
 		{ "ball", v3(0.32, 0.3, 0.14), cf3(0.19, -0.02, -0.4), rgb(0xFFC93C) },

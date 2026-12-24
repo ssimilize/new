@@ -4,6 +4,7 @@
 	  wild/blanket    cloud wool over a body, a cord tied round it
 	  wild/foot       one of the feet that look out: nearly white, it takes the colour of its family. The sole is +z, the heel stands on the origin
 	  wild/knot       a knot of the cord, front +z
+  wild/leaf       a leaf over somebody who sleeps, 1 = as tall as whoever lies there. Nearly white: it takes the green of its land
 ]]
 
 local Lump = require(script.Parent.Parent.Lump)
@@ -11,7 +12,57 @@ local Lump = require(script.Parent.Parent.Lump)
 local TAU = 2 * math.pi
 local WOOL, PATCH, SHADE, CORD = 0xF6F4FF, 0xBFD4FF, 0xDCD6F6, 0xFFB92E
 
+-- The leaf: a = angle, 0 = its tip; s = 0 in the middle, 1 at the rim. Higher over the back of whoever lies there.
+local function leaf(a: number, s: number): (number, number, number)
+	local tip = math.max(0, math.cos(a)) ^ 5
+	local stem = math.max(0, -math.cos(a)) ^ 9
+	local rim = 0.6 + 0.26 * tip + 0.06 * stem + 0.018 * math.cos(11 * a)
+	local x, z = math.sin(a) * rim * s, math.cos(a) * rim * 1.12 * s
+	local y = 0.6 * (1 - s ^ 2.6) - 0.05
+	y -= 0.05 * math.exp(-(x / 0.07) ^ 2) * (1 - s) -- the fold along its middle
+	y += 0.03 * math.sin(3 * a + 1) * s * (1 - s) * 4
+	return x, y, z
+end
+
 return {
+	["wild/leaf"] = function(make)
+		local Shape = make.Shape
+		local whole = Shape.sheet(1, 1, {
+			cells = { 28, 8 },
+			soft = 180,
+			colour = 0xFFFFFF,
+			at = function(u, v)
+				return leaf(u * TAU, 1 - v * 0.999)
+			end,
+		})
+		local function vein(points, thick: number)
+			local way = {}
+			for n, p in points do
+				local x, y, z = leaf(p[1], p[2])
+				way[n] = { x, y + 0.008, z }
+			end
+			whole:Add(Shape.tube(way, thick, { sides = 4, smooth = 2, soft = 180, colour = 0xD9E8C4 }))
+		end
+		vein({ { math.pi, 0.96 }, { math.pi, 0.5 }, { 0, 0.02 }, { 0, 0.5 }, { 0, 0.95 } }, 0.022)
+		for side = -1, 1, 2 do
+			for n, a in { 0.5, 1.15, 1.85, 2.5 } do
+				vein(
+					{ { side * a * 0.6, 0.12 }, { side * a * 0.9, 0.5 }, { side * a, 0.86 } },
+					0.016 - 0.001 * n
+				)
+			end
+		end
+		-- The stem stands up behind, a little crooked.
+		local x, y, z = leaf(math.pi, 0.94)
+		whole:Add(Shape.tube({
+			{ x, y, z },
+			{ x + 0.02, y + 0.08, z - 0.12 },
+			{ x + 0.07, y + 0.24, z - 0.17 },
+			{ x + 0.05, y + 0.36, z - 0.11 },
+		}, 0.034, { sides = 6, smooth = 2, soft = 180, colour = 0xC8D6A8 }))
+		return { make.Craft.piece(whole, "SmoothPlastic") }
+	end,
+
 	["wild/blanket"] = function(make)
 		local Shape, Craft = make.Shape, make.Craft
 		local sides, rows = 34, 11
