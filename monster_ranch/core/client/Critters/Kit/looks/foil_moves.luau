@@ -478,12 +478,13 @@ F.float =
 		},
 	}
 
--- its way through the air while the air goes out: two wild loops, lower and lower
+-- its way through the air while the air goes out: two wild loops, so high that ears and tail stay out of the grass while it spins
 local function flight(u: number): (number, number, number)
 	local a = u * 6.2832
 	return 2.0 * math.sin(a * 2) * (1 - 0.35 * u),
 		1.5 * math.sin(a * 3 + 0.0) * (1 - 0.3 * u) + 0.8 * math.sin(a),
-		2.0 * math.sin(math.pi * math.min(1, u * 1.02)) ^ 0.7 + 0.8 * math.sin(a * 2.5) ^ 2 * (1 - u)
+		3.9 * math.max(0, math.sin(math.pi * math.min(1, u * 1.02))) ^ 0.5
+			+ 0.8 * math.sin(a * 2.5) ^ 2 * (1 - u)
 end
 local function heading(): { any }
 	local out, last, turns = {}, 0, 0
@@ -1115,7 +1116,7 @@ function F.before(s: any, g: any)
 end
 
 --[[ The lights of an eye roll on the eye's own ball. The solver slides them on a circle round the head; on a rounder face they sink into the eye as soon as it looks outward.
-  ball: its centre beside the left eye and its radius, as styles/foil_ball.py prints it. Call it from the line's `bones`. ]]
+  ball: its centre beside the left eye and its radius, as styles/foil_ball.py prints it, and how far the lights stand off it (0.001; more for an eye that is no true ball). Call it from the line's `bones`. ]]
 function F.roll(s: any, g: any, ball: { number }?)
 	if not ball or not s.lies then
 		return
@@ -1126,7 +1127,7 @@ function F.roll(s: any, g: any, ball: { number }?)
 		local c = s.V(x, ball[2], ball[3])
 		local along = if lx * s.at["open" .. side].X > 0 then lx * 0.62 else lx -- towards the nose it has less room
 		s.fixed["iris" .. side] = true
-		s.lies["iris" .. side] = s.CF(c - c.Unit * 0.001)
+		s.lies["iris" .. side] = s.CF(c - c.Unit * (ball[5] or 0.001))
 			* s.ANG(ly * 0.028 / ball[4], along * 0.042 / ball[4], 0)
 			* s.CF(-c)
 	end

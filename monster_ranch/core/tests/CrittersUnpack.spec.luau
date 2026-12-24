@@ -57,7 +57,7 @@ return function(t)
 							end
 						end
 						expect(buffer.len(part.pixels)).toBe(part.width * part.width * 4)
-						expect(part.high.Y <= 2 and part.low.Y >= -0.3).toBe(true) -- a sun over the ears counts
+						expect(part.high.Y <= 2.4 and part.low.Y >= -0.3).toBe(true) -- a sun over the ears counts, a big wheel or a fan of lanterns too
 					end
 					expect(rests > 40).toBe(true)
 					-- All that bends is one mesh, and the engine makes none with more: she would never leave her light copy.
