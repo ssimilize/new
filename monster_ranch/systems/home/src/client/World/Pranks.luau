@@ -35,7 +35,7 @@ function Pranks.new(ctx: any, yard: any): any
 	self.told = ctx.Cue:Subscribe("Home.Tells", function(tell)
 		for _, one in self.all do
 			if one.row.id == tell.act and one.state == "on" then
-				one.joke = one.t
+				one.told = true
 			end
 		end
 	end)
@@ -124,7 +124,7 @@ end
 
 -- True every `long` seconds, and when Wake tells of it.
 function Scene:Every(long: number, off: number?): boolean
-	return self.joke == self.t or (self.t - (off or 0)) // long ~= (self.was - (off or 0)) // long
+	return self.now or (self.t - (off or 0)) // long ~= (self.was - (off or 0)) // long
 end
 
 -- To where she stands, in the frame of the scene, on the lawn.
@@ -663,7 +663,8 @@ function Pranks:Step(dt: number)
 		end
 		if self.all[n] == scene then
 			scene.was, scene.t = scene.t, scene.t + dt
-			if scene.joke and scene.t - dt <= scene.joke and scene.joke < scene.t then
+			scene.now, scene.told = scene.told, nil
+			if scene.now then
 				scene.joke = scene.t
 			end
 			ACTS[scene.row.id][scene.state](scene, dt)
