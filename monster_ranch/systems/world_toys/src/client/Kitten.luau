@@ -33,7 +33,7 @@ function Kitten.New(place: Any, scale: number): Any
 	kitten.base, kitten.tail, kitten.head = put("base", SEAT), put("tail", SEAT), put("head")
 	for i = 1, LINKS do
 		local t = (i - 1) / (LINKS - 1)
-		kitten.links[i] = put("link", 1.12 - 0.26 * t)
+		kitten.links[i] = put(if i % 4 == 2 then "patch" else "link", 1.12 - 0.26 * t)
 	end
 	for side = 1, 2 do
 		kitten.legs[side] = {}
@@ -95,9 +95,13 @@ function Kitten.Pose(kitten: Any, foot: CFrame, head: CFrame, options: Any)
 		local shoulder = chest * C(x * 9.5 * s, 0, 5 * s)
 		local wrist = if side == 1 then o.left else o.right
 		if not wrist then
-			-- They hang down in front of her, the toes a little up.
-			local rest = shoulder * A(math.rad(62), x * 0.12, 0) * C(0, 0, 24 * s)
-			wrist = rest * A(-0.5, 0, 0)
+			-- They stand before her on the cushion; when she is long they hang down, the toes a little up.
+			local rest = shoulder * A(math.rad(86), x * 0.06, 0) * C(0, 0, 27 * s)
+			local high = foot:PointToObjectSpace(rest.Position).Y / s
+			wrist = (foot * C(x * 8.5 * s, 5.5 * s, 24 * s)):Lerp(
+				rest * A(-0.42, 0, 0),
+				math.clamp((high - 14) / 14, 0, 1)
+			)
 		end
 		local gone = wrist.Position - shoulder.Position
 		local step = math.max(0, gone.Magnitude - 27 * s) / math.max(1, LEGS - 1)
@@ -154,7 +158,7 @@ function Kitten.Step(place: Any, beat: number)
 		local reach = lent.reach or lent.share
 		if reach > 0.02 then
 			-- From where they hang.
-			local hang = head * C(0, -30 * s, 8 * s) * A(math.rad(62), 0, 0)
+			local hang = head * C(0, -44 * s, 6 * s) * A(math.rad(62), 0, 0)
 			left = if lent.left then (left or hang * C(-9 * s, 0, 0)):Lerp(lent.left, reach) else left
 			right = if lent.right then (right or hang * C(9 * s, 0, 0)):Lerp(lent.right, reach) else right
 		end

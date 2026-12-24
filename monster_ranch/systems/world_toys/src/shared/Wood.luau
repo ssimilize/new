@@ -6,6 +6,7 @@
 		Wood.block(Shape, x, y, z, colour, { round, picture })    a building block with soft edges, a picture on its front and back
 		Wood.box, disc, bowl, flat, line, round, on, cull         flat drawings, and how they are laid on a body
 		Wood.eye, face                            a wet eye with an iris; eyes, cheeks and mouth on the front of a body
+		Wood.fill(Shape, outline, colour)         any outline filled flat       Wood.offset(outline, by)  the same, wider
 		Wood.key(Shape, size)                     the key of a wind-up toy, its shaft along +z
 		Wood.with(make, body, more)               the pieces of a recipe
 ]]
@@ -316,6 +317,34 @@ function Wood.cull(shape: Any, hidden: (number, number, number) -> boolean): Any
 		shape[key] = list
 	end
 	return shape:Touch()
+end
+
+-- An outline of any form, also one with bays, filled flat: front +z.
+function Wood.fill(Shape: Any, outline: { any }, colour: any): Any
+	return Wood.cull(Shape.slab(outline, 0.02, { colour = colour }), function(_, _, z)
+		return z < 0.009
+	end):Calm(0.95)
+end
+
+-- The same outline, `by` wider on every side.
+function Wood.offset(outline: { any }, by: number): { any }
+	local area, count, out = 0, #outline, {}
+	for i, p in outline do
+		local q = outline[i % count + 1]
+		area += p[1] * q[2] - q[1] * p[2]
+	end
+	local way = if area > 0 then 1 else -1
+	for i, p in outline do
+		local a, b = outline[(i - 2) % count + 1], outline[i % count + 1]
+		local ux, uy, vx, vy = p[1] - a[1], p[2] - a[2], b[1] - p[1], b[2] - p[2]
+		local u, v = math.sqrt(ux * ux + uy * uy) + 1e-9, math.sqrt(vx * vx + vy * vy) + 1e-9
+		-- The normals of both edges, and the corner between them, never a splinter.
+		local nx, ny = uy / u + vy / v, -ux / u - vx / v
+		local n = math.sqrt(nx * nx + ny * ny) + 1e-9
+		local far = by * way / math.max(0.55, n / 2)
+		out[i] = { p[1] + nx / n * far, p[2] + ny / n * far }
+	end
+	return out
 end
 
 function Wood.with(make: Any, body: Any, more: Any?): { any }

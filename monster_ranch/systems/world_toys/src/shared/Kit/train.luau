@@ -2,18 +2,15 @@
 local Wood = require(script.Parent.Parent.Wood)
 
 local function wheel(Shape: any, size: number, colour: any): any
-	local out = Shape.lathe(
-		{
-			{ 0, 0.5 },
-			{ size * 0.4, 0.5, true },
-			{ size * 0.72, 0.28 },
-			{ size * 0.92, 0.7, true },
-			{ size, 0.5, true },
-			{ size, -0.5, true },
-			{ 0, -0.5 },
-		},
-		{ sides = 18, colour = colour }
-	)
+	local out = Shape.lathe({
+		{ 0, 0.5 },
+		{ size * 0.4, 0.5, true },
+		{ size * 0.72, 0.28 },
+		{ size * 0.92, 0.7, true },
+		{ size, 0.5, true },
+		{ size, -0.5, true },
+		{ 0, -0.5 },
+	}, { sides = 18, colour = colour })
 	out:Split(function(x, y, z)
 		return math.min(y - 0.2, size * 0.36 - math.sqrt(x * x + z * z))
 	end, function()
@@ -35,21 +32,18 @@ local function engine(make)
 	local Shape = make.Shape
 	local out = Shape.box(Vector3.new(7.4, 2, 24), { round = 0.5, colour = Wood.DARK }):Move(0, 3.4, 0)
 	wheels(Shape, out, { { -8, 3.2, Wood.YELLOW }, { -1, 2.4 }, { 6.4, 2.4 } })
-	local boiler = Shape.lathe(
-		{
-			{ 0, -8 },
-			{ 4.6, -8, true },
-			{ 4.6, 10.4 },
-			{ 4.9, 10.8, true },
-			{ 4.9, 12, true },
-			{ 4.4, 12.6 },
-			{ 0, 12.8 },
-		},
-		{
-			sides = 26,
-			colour = Wood.RED,
-		}
-	)
+	local boiler = Shape.lathe({
+		{ 0, -8 },
+		{ 4.6, -8, true },
+		{ 4.6, 10.4 },
+		{ 4.9, 10.8, true },
+		{ 4.9, 12, true },
+		{ 4.4, 12.6 },
+		{ 0, 12.8 },
+	}, {
+		sides = 26,
+		colour = Wood.RED,
+	})
 		:Turn(90, 0, 0)
 		:Move(0, 8.8, 0)
 	boiler:Split(function(_, _, z)
@@ -69,22 +63,19 @@ local function engine(make)
 	out:Add(Shape.box(Vector3.new(10.4, 1.5, 9.6), { round = 0.7, colour = Wood.YELLOW }), 0, 14.8, -8)
 	-- Chimney and bell.
 	out:Add(
-		Shape.lathe(
-			{
-				{ 0, 12.6 },
-				{ 1.4, 12.6 },
-				{ 1.3, 15.4 },
-				{ 2.5, 17.6 },
-				{ 2.6, 18.6, true },
-				{ 1.9, 18.6, true },
-				{ 1.5, 17.4 },
-				{ 0, 17.2 },
-			},
-			{
-				sides = 14,
-				colour = Wood.BLUE,
-			}
-		),
+		Shape.lathe({
+			{ 0, 12.6 },
+			{ 1.4, 12.6 },
+			{ 1.3, 15.4 },
+			{ 2.5, 17.6 },
+			{ 2.6, 18.6, true },
+			{ 1.9, 18.6, true },
+			{ 1.5, 17.4 },
+			{ 0, 17.2 },
+		}, {
+			sides = 14,
+			colour = Wood.BLUE,
+		}),
 		0,
 		0,
 		7.4
@@ -109,22 +100,17 @@ local function engine(make)
 	Wood.lit(out, { deep = 0.55 })
 	Wood.lit(boiler, { deep = 0.5 })
 	local more = Shape.new()
-	Wood.face(
-		Shape,
-		boiler,
-		more,
-		{
-			size = 2.6,
-			apart = 1.85,
-			y = 9.8,
-			iris = 0x3A7AE0,
-			mouth = "sing",
-			wide = 2.6,
-			low = 1.9,
-			points = 18,
-			lift = 0.1,
-		}
-	)
+	Wood.face(Shape, boiler, more, {
+		size = 2.6,
+		apart = 1.85,
+		y = 9.8,
+		iris = 0x3A7AE0,
+		mouth = "sing",
+		wide = 2.6,
+		low = 1.9,
+		points = 18,
+		lift = 0.3,
+	})
 	for side = -1, 1, 2 do
 		more:Add(
 			Wood.flat(Shape, Shape.Outline.rect(4, 4, 1, 2), 0xFFE9A8):Turn(0, side * 90, 0),
@@ -162,38 +148,26 @@ local function wagon(make)
 	return Wood.with(make, out)
 end
 
--- A piece of track, 20 long, with a knob at one end and a bay at the other, as every child knows it.
+-- A piece of track, 20 long, its upper side +y; sixteen and more of them make a loop.
 local function rail(make)
 	local Shape = make.Shape
-	local out = Shape.slab(
-		Shape.Outline.smooth(
-			{
-				{ -5.6, -10 },
-				{ 5.6, -10 },
-				{ 5.6, 10 },
-				{ 1, 10 },
-				{ 1, 10.8 },
-				{ 1.8, 12 },
-				{ 0, 13 },
-				{ -1.8, 12 },
-				{ -1, 10.8 },
-				{ -1, 10 },
-				{ -5.6, 10 },
-			},
-			1
-		),
-		1.6,
-		{ colour = Wood.WOOD }
-	)
-		:Turn(90, 0, 0)
-		:Move(0, -0.8, 0)
-	for side = -1, 1, 2 do
-		out:Split(function(x, y)
-			return math.min(0.65 - math.abs(x - side * 4.2), math.abs(y + 0.8) - 0.7)
-		end, function()
-			return Wood.DARK
-		end)
+	local out = Shape.new()
+	-- Sleepers, red and teal in turn, that stick out on both sides; one sees them from below as well.
+	for i = 0, 3 do
+		out:Add(
+			Shape.box(
+				Vector3.new(17, 2.4, 2.8),
+				{ round = 0.5, colour = if i % 2 == 0 then Wood.RED else Wood.TEAL }
+			),
+			0,
+			-1.2,
+			-7.6 + i * 5.1
+		)
 	end
+	for side = -1, 1, 2 do
+		out:Add(Shape.box(Vector3.new(1.9, 2.8, 20.6), { colour = Wood.CREAM }), side * 4.4, -0.7, 0)
+	end
+	out:Add(Shape.box(Vector3.new(4.6, 1.4, 20.6), { colour = Wood.WOOD }), 0, -1.5, 0)
 	return Wood.with(make, Wood.lit(out, { deep = 0.5 }))
 end
 

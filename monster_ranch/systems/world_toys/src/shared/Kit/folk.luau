@@ -164,21 +164,16 @@ local function robot(make)
 	Wood.lit(head, { deep = 0.45 })
 	local more = Shape.new()
 	more:Add(Wood.lit(Shape.ball(1.4, 3):Paint(Wood.YELLOW), { deep = 0.3 }), 0, 15.2, 0)
-	Wood.face(
-		Shape,
-		head,
-		more,
-		{
-			size = 1.7,
-			apart = 1.5,
-			y = 11.2,
-			iris = 0xFFB02E,
-			mouth = "smile",
-			wide = 1.5,
-			low = 1.6,
-			points = 14,
-		}
-	)
+	Wood.face(Shape, head, more, {
+		size = 1.7,
+		apart = 1.5,
+		y = 11.2,
+		iris = 0xFFB02E,
+		mouth = "smile",
+		wide = 1.5,
+		low = 1.6,
+		points = 14,
+	})
 	-- A window with a small heart that is the wrong way up, and two dials.
 	local window = Wood.flat(Shape, Shape.Outline.rect(4.2, 3, 0.7, 2), Wood.CREAM)
 	window:Add(Wood.flat(Shape, Shape.Outline.heart(1.6, 14), Wood.RED):Turn(0, 0, 180), -0.9, 0.1, 0.08)
@@ -304,21 +299,16 @@ local function plane(make)
 		ear:Add(Wood.disc(Shape, 1.5, 1.5, 0xFFA8B0, 10), 0, 0, 0.38)
 		more:Add(ear, side * 1.8, 4.5, -1.9)
 	end
-	Wood.face(
-		Shape,
-		head,
-		more,
-		{
-			size = 0.95,
-			apart = 0.8,
-			y = 2.95,
-			iris = 0x3A6AC0,
-			mouth = "cat",
-			wide = 0.7,
-			low = 0.85,
-			points = 12,
-		}
-	)
+	Wood.face(Shape, head, more, {
+		size = 0.95,
+		apart = 0.8,
+		y = 2.95,
+		iris = 0x3A6AC0,
+		mouth = "cat",
+		wide = 0.7,
+		low = 0.85,
+		points = 12,
+	})
 	Wood.on(head, Shape.ball(0.5, 2):Paint(0xF2647E), 0, 2.5, more, 0.1)
 	-- Her scarf flies behind her.
 	more:Add(

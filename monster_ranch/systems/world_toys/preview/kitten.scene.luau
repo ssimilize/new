@@ -52,7 +52,7 @@ return function(s)
 	shot(
 		"beans",
 		C(-10, 62, 7) * turn(0, 12, 0),
-		{ look = "big", right = C(26, 58, 56) * turn(-86, 0, 0) },
+		{ look = "big", right = foot * C(26, 58, 56) * turn(-86, 0, 0) },
 		V(8, 62, 120),
 		V(4, 56, 0),
 		38

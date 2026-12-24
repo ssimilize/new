@@ -6,20 +6,27 @@
 local Skin = require(script.Parent.Parent.Skin)
 local Wood = require(script.Parent.Parent.Wood)
 
-local FUR, GINGER, COCOA, PINK = 0xFFF4E2, 0xFF9A45, 0x6B4A5E, 0xFF97A4
-local EYE = { x = 9.4, y = -0.6, wide = 10.6 }
+local FUR, GINGER, COCOA, PINK = 0xFFF0DA, 0xFF9A45, 0x6B4A5E, 0xFF97A4
+local EYE = { x = 11.2, y = -0.6, wide = 13.2 }
 
 -- ─── Head ───────────────────────────────────────────────────────────────────────────
 
 local HEAD = Skin.field({
-	{ 0, 0, 0, 17 },
-	{ 0, 5, -1, 15.5 },
-	{ -8, -5, 4, 11.5 },
-	{ 8, -5, 4, 11.5 },
-	{ -3.4, -8.4, 13.4, 4.9 },
-	{ 3.4, -8.4, 13.4, 4.9 },
-	{ 0, -11, 9.5, 5 },
-}, 2.2)
+	{ -6.5, 1.5, -1, 15 },
+	{ 6.5, 1.5, -1, 15 },
+	{ 0, 4, -3, 15.5 },
+	-- Cheeks, wider than anything else on her.
+	{ -13, -5.5, 2.5, 9.6 },
+	{ 13, -5.5, 2.5, 9.6 },
+	-- Muzzle and chin.
+	{ -3.7, -7.6, 13.6, 4.7 },
+	{ 3.7, -7.6, 13.6, 4.7 },
+	{ 0, -5.4, 13.4, 4.4 },
+	{ 0, -11.4, 10.4, 4.2 },
+	-- Sockets.
+	{ -11.4, -0.6, 17, -7.5 },
+	{ 11.4, -0.6, 17, -7.5 },
+}, 1.5)
 
 local function skull(Shape: any, detail: number): any
 	return Skin.make(Shape, HEAD, { detail = detail, centre = { 0, -1, 1 }, reach = 30, colour = FUR })
@@ -43,8 +50,38 @@ local function ear(Shape: any, side: number, colour: any): any
 	inner:Paint(function(_, y)
 		return Shape.Colour.mix(0xE8697E, PINK, math.clamp(y / 9, 0, 1))
 	end)
-	out:Add(inner, 0, 0.6, 3.3)
-	return out:Turn(-8, side * 16, -side * 24):Move(side * 12.4, 12.4, -1.5)
+	out:Add(inner, 0, 0.6, 3.95)
+	return out:Turn(-6, side * 14, -side * 25):Move(side * 13.4, 11.4, -2)
+end
+
+-- A dome: ink around it, thicker above like a lid with lashes, in it an iris like water with light falling through.
+local function eyeball(Shape: any): any
+	local w = EYE.wide
+	local out = Shape.lathe({
+		{ w * 0.54, -0.6, true },
+		{ w * 0.53, 0.5 },
+		{ w * 0.47, 1.1 },
+		{ w * 0.38, 1.7 },
+		{ w * 0.27, 2.2 },
+		{ w * 0.14, 2.5 },
+		{ 0, 2.6 },
+	}, { sides = 30, colour = Wood.INK, open = true })
+		:Outward()
+		:Turn(90, 0, 0)
+		:Scale(1, 1.08, 1)
+	out:Paint(function(x, y)
+		local far = math.sqrt(x * x + (y + 0.45) ^ 2 * 0.86) / (w * 0.5)
+		if far > 0.93 then
+			return Wood.INK
+		end
+		local t = math.clamp(0.5 + y / w * 1.1, 0, 1)
+		return Shape.Colour.mix(
+			Shape.Colour.mix(0xC9FFB8, 0x18A6A4, t),
+			0x0D5E7C,
+			math.clamp(far * 2.2 - 1.35, 0, 0.75)
+		)
+	end)
+	return out:Calm(0.95)
 end
 
 local function head(make)
@@ -62,34 +99,21 @@ local function head(make)
 		end
 	end
 	local field = HEAD
-	out:Split(patch(-13, 10, 5, 13.5, 1), function()
+	out:Split(patch(-14, 9, 5, 14, 1), function()
 		return GINGER
 	end)
-	out:Split(patch(15, 13, -2, 12.5, 4), function()
+	out:Split(patch(16, 12.5, -2, 12, 4), function()
 		return COCOA
 	end)
 	Skin.smooth(out, field, 0.4)
-	-- Three stripes on her brow.
+
 	Wood.lit(out, { deep = 0.5, calm = 0.6 })
 	local body = out:Clone()
 	local more = Shape.new()
 	more:Add(ear(Shape, -1, GINGER)):Add(ear(Shape, 1, COCOA))
 	for side = -1, 1, 2 do
-		-- White, a rim of ink, an iris like water with light falling through.
-		local eye = Wood.disc(Shape, EYE.wide * 1.1, EYE.wide * 1.2, Wood.INK, 28)
-		local iris = Wood.disc(Shape, EYE.wide * 0.97, EYE.wide * 1.07, 0x35D6B4, 28)
-		iris:Paint(function(x, y)
-			local t = math.clamp(0.42 + y / EYE.wide * 1.1, 0, 1)
-			local r = math.sqrt(x * x + y * y) / EYE.wide * 2
-			return Shape.Colour.mix(
-				Shape.Colour.mix(0xC8FFC0, 0x1FA8A8, t),
-				0x0E6A86,
-				math.clamp(r * 2 - 1.2, 0, 0.7)
-			)
-		end)
-		eye:Add(iris, 0, 0, 0.25)
-		Wood.on(body, eye, side * EYE.x, EYE.y, more, 0.5)
-		Wood.on(body, Wood.disc(Shape, 6, 3.4, 0xFFB0A4, 16), side * 14.6, -8.4, more, 0.35)
+		Wood.on(body, eyeball(Shape), side * EYE.x, EYE.y, more, 0.1)
+		Wood.on(body, Wood.disc(Shape, 6.4, 3.6, 0xFFAFA2, 18), side * 17.4, -8.2, more, 0.3)
 		-- Whiskers.
 		for k = -1, 1 do
 			more:Add(Shape.tube({
@@ -101,24 +125,22 @@ local function head(make)
 			end, { sides = 5, smooth = 3, colour = 0xFFFFFF }):Calm(0.9))
 		end
 	end
-	-- Nose and the two bows under it.
-	Wood.on(
-		body,
-		Wood.flat(Shape, Wood.round({ { -2.3, 1.2 }, { 2.3, 1.2 }, { 0, -1.8 } }, 0.9, 3), 0xF2647E),
-		0,
-		-5.6,
-		more,
-		0.9
+	-- A nose one can press, and the two bows under it.
+	local nose = Shape.slab(
+		Wood.round({ { -2.6, 1.3 }, { 2.6, 1.3 }, { 0, -2 } }, 1.1, 3),
+		1.4,
+		{ puff = 0.8, rings = 2, colour = 0xF4708A }
 	)
+	Wood.on(body, Wood.lit(nose, { deep = 0.35 }), 0, -4.4, more, 0.9)
 	for side = -1, 1, 2 do
 		local bow = {}
 		for i = 0, 6 do
 			local a = math.pi * (1 + i / 6)
-			local x, y = side * 2.5 + math.cos(a) * 2.5, -9 + math.sin(a) * 2.1
+			local x, y = side * 2.7 + math.cos(a) * 2.7, -8.4 + math.sin(a) * 2.2
 			local z = body:Front(x, y)
 			bow[i + 1] = { x, y, (z or 18) + 0.15 }
 		end
-		more:Add(Shape.tube(bow, 0.42, { sides = 5, smooth = 1, colour = 0x7A3A4E }):Calm(0.9))
+		more:Add(Shape.tube(bow, 0.45, { sides = 5, smooth = 1, colour = 0x7A3A4E }):Calm(0.9))
 	end
 	return Wood.with(make, out, more)
 end
@@ -142,46 +164,51 @@ local function glint(Shape: any, out: any, size: number)
 end
 
 local slit = look(function(Shape)
-	local out =
-		Wood.flat(Shape, Shape.Outline.smooth({ { 0, 5 }, { 1.7, 0 }, { 0, -5 }, { -1.7, 0 } }, 3), Wood.INK)
-	glint(Shape, out, 2.2)
+	local out = Wood.flat(
+		Shape,
+		Shape.Outline.smooth({ { 0, 5.4 }, { 1.9, 0 }, { 0, -5.4 }, { -1.9, 0 } }, 3),
+		Wood.INK
+	)
+	glint(Shape, out, 2.6)
 	return out
-end, 1.05)
+end, 3)
 
 local big = look(function(Shape)
-	local out = Wood.disc(Shape, 9, 9.8, Wood.INK, 26)
-	-- A little of the room in it.
-	out:Add(Wood.bowl(Shape, 6.4, 3, 0x2C6C94, 14), 0, -0.9, 0.12)
-	glint(Shape, out, 3.4)
-	return out
-end, 1.05)
-
-local shut = look(function(Shape, side)
-	local colour = if side < 0 then GINGER else FUR
-	local out = Wood.disc(Shape, EYE.wide * 1.26, EYE.wide * 1.34, colour, 26)
+	local out = Wood.disc(Shape, 10.8, 11.6, Wood.INK, 28)
+	-- A little of the room shines in it, from below.
 	out:Paint(function(_, y)
-		return Shape.Colour.mix(colour, 0xC86A5A, math.clamp(-y / 14, 0, 0.3))
+		return Shape.Colour.mix(0x2F7CA8, Wood.INK, math.clamp(0.75 + y / 7, 0, 1))
 	end)
-	out:Add(
-		Wood.line(Shape, { { -5.4, 0.8 }, { -2.8, -2.6 }, { 2.8, -2.6 }, { 5.4, 0.8 } }, 1.3, 0x5A2C44, true),
-		0,
-		-0.6,
-		0.35
-	)
+	glint(Shape, out, 4)
 	return out
-end, 1.5)
+end, 3)
+
+-- Lids: round, because there are eyes behind them.
+local shut = look(function(Shape, side)
+	local lid = Shape.ball(Vector3.new(EYE.wide * 1.16, EYE.wide * 1.2, 5.4), 4)
+		:Paint(if side < 0 then GINGER else FUR)
+	Wood.lit(lid, { deep = 0.5, calm = 0.6 })
+	local arc = {}
+	for i = 0, 8 do
+		local a = math.pi * (1.08 + 0.84 * i / 8)
+		local x, y = math.cos(a) * 5.4, 0.6 + math.sin(a) * 3.8
+		arc[i + 1] = { x, y, (lid:Front(x, y) or 2) + 0.1 }
+	end
+	lid:Add(Shape.tube(arc, 0.62, { sides = 6, smooth = 1, colour = 0x5A2C44 }):Calm(0.9))
+	return lid
+end, 0.9)
 
 -- Her mouth wide open, over the closed one.
 local function meow(make)
 	local Shape = make.Shape
 	local body = skull(Shape, 9)
 	local out = Shape.new()
-	local mouth = Wood.disc(Shape, 7.4, 8.4, 0x8A1F45, 24)
-	mouth:Add(Wood.bowl(Shape, 5.4, 3, 0xFF8294, 16), 0, -0.9, 0.2)
+	local mouth = Wood.disc(Shape, 9, 9.4, 0x8A1F45, 26)
+	mouth:Add(Wood.bowl(Shape, 6.6, 3.6, 0xFF8294, 16), 0, -0.9, 0.2)
 	for side = -1, 1, 2 do
-		mouth:Add(Wood.flat(Shape, { { -0.7, 0 }, { 0.7, 0 }, { 0, -1.7 } }, 0xFFFFFF), side * 2, 3.3, 0.3)
+		mouth:Add(Wood.flat(Shape, { { -0.7, 0 }, { 0.7, 0 }, { 0, -1.7 } }, 0xFFFFFF), side * 2.6, 3.4, 0.3)
 	end
-	Wood.on(body, mouth, 0, -11.4, out, 1.4)
+	Wood.on(body, mouth, 0, -9.8, out, 1.6)
 	return Wood.with(make, out:Plain("ball"))
 end
 
@@ -239,32 +266,47 @@ local function base(make)
 end
 
 -- One link of her: 17 high about its middle, 27 across. Cream in front, a ginger saddle on her back.
-local function link(make)
-	local Shape = make.Shape
-	local out = Shape.lathe({
-		{ 0, -9 },
-		{ 9, -8.4 },
-		{ 12.6, -5.4 },
-		{ 13.5, 0 },
-		{ 12.6, 5.4 },
-		{ 9, 8.4 },
-		{ 0, 9 },
-	}, { sides = 26, smooth = 1, colour = FUR })
-	out:Split(function(x, y, z)
-		return -z - 5 - 1.4 * math.sin(y * 0.6 + x * 0.3)
-	end, function(x)
-		return if x < 3 then GINGER else COCOA
-	end)
-	-- The same light all the way up, or one would count the links.
-	out:Paint(function(_, _, _, nx, _, nz, old)
-		local light = nx * -0.45 + nz * 0.7
-		local shade = if old == Shape.Colour.of(FUR)
-			then 0x5A93B0
-			elseif old == Shape.Colour.of(GINGER) then 0xB8481E
-			else 0x2A1F4A
-		return Shape.Colour.mix(old, shade, math.clamp(0.36 - light * 0.6, 0, 0.62))
-	end)
-	return Wood.with(make, out:Calm(1))
+-- One piece of her body, 18 high. patched: with a patch of ginger on one side and one of cocoa on the other, like every calico.
+local function link(patched: boolean)
+	return function(make)
+		local Shape = make.Shape
+		local out = Shape.lathe({
+			{ 0, -9 },
+			{ 11, -8.6 },
+			{ 13, -6.8 },
+			{ 13.3, 0 },
+			{ 13, 6.8 },
+			{ 11, 8.6 },
+			{ 0, 9 },
+		}, { sides = 26, smooth = 1, colour = FUR })
+		out:Split(function(x, _, z)
+			return -z - 6 - math.abs(x) * 0.35
+		end, function()
+			return GINGER
+		end)
+		if patched then
+			out:Split(function(x, y, z)
+				return 8.4 - math.sqrt((x + 11) ^ 2 + (y - 1) ^ 2 + (z - 7) ^ 2) + 0.8 * math.sin(y * 1.1)
+			end, function()
+				return GINGER
+			end)
+			out:Split(function(x, y, z)
+				return 7 - math.sqrt((x - 12) ^ 2 + (y + 1.6) ^ 2 + (z - 5) ^ 2) + 0.7 * math.sin(y * 1.3 + 1)
+			end, function()
+				return COCOA
+			end)
+		end
+		-- The same light all the way up, or one would count the links.
+		out:Paint(function(_, _, _, nx, _, nz, old)
+			local light = nx * -0.45 + nz * 0.7
+			local shade = if old == Shape.Colour.of(FUR)
+				then 0x5A93B0
+				elseif old == Shape.Colour.of(GINGER) then 0xB8481E
+				else 0x2E1E3C
+			return Shape.Colour.mix(old, shade, math.clamp(0.36 - light * 0.6, 0, 0.62))
+		end)
+		return Wood.with(make, out:Calm(1))
+	end
 end
 
 -- ─── Legs and tail ──────────────────────────────────────────────────────────────────
@@ -275,7 +317,7 @@ local function leg(make)
 	local out = Shape.tube({ { 0, 0, -3 }, { 0, 0, 12 }, { 0, 0, 29 } }, function(t)
 		return 6.6 - 0.9 * math.sin(t * math.pi)
 	end, { sides = 16, smooth = 3, colour = FUR })
-	return Wood.with(make, Wood.lit(out, { deep = 0.5 }))
+	return Wood.with(make, Wood.lit(out, { deep = 0.26 }))
 end
 
 -- Her paw, 17 wide, its wrist at 0, the toes along +z, and beans under it (-y): the most important part of a kitten.
@@ -283,12 +325,12 @@ local function paw(make)
 	local Shape = make.Shape
 	local field = Skin.field({
 		{ 0, 0, 0, 6 },
-		{ 0, 0.4, 7, 7.6 },
-		{ -5.6, 0, 12, 4.2 },
-		{ -1.9, 0.6, 14.2, 4.4 },
-		{ 1.9, 0.6, 14.2, 4.4 },
-		{ 5.6, 0, 12, 4.2 },
-	}, 1.1)
+		{ 0, 0.2, 6.4, 7.2 },
+		{ -6.2, -0.2, 11, 3.9 },
+		{ -2.15, 0.5, 14, 4.1 },
+		{ 2.15, 0.5, 14, 4.1 },
+		{ 6.2, -0.2, 11, 3.9 },
+	}, 0.55)
 	local out = Skin.make(Shape, field, { detail = 8, centre = { 0, 0, 7 }, reach = 18, colour = FUR })
 	Wood.lit(out, { deep = 0.45 })
 	local more = Shape.new()
@@ -302,11 +344,24 @@ local function paw(make)
 		end
 		more:Add(pad, x, y + 0.45, z)
 	end
+	for k = -1, 1 do
+		local line = {}
+		for i = 0, 5 do
+			local y, z = 4.4 - i * 0.9, 0
+			local x = k * 4.1
+			z = 9
+			while field(x, y, z) < 0 and z < 20 do
+				z += 0.2
+			end
+			line[i + 1] = { x, y, z + 0.05 }
+		end
+		more:Add(Shape.tube(line, 0.3, { sides = 4, smooth = 1, colour = 0xC9908E }):Calm(0.9))
+	end
 	bean(0, 6, 8.4, 6.6)
-	bean(-5.9, 13, 3.4, 4.2)
+	bean(-6.3, 12, 3.3, 4.2)
 	bean(-2.05, 15.6, 3.5, 4.4)
 	bean(2.05, 15.6, 3.5, 4.4)
-	bean(5.9, 13, 3.4, 4.2)
+	bean(6.3, 12, 3.3, 4.2)
 	return Wood.with(make, out, more)
 end
 
@@ -336,16 +391,6 @@ local function tail(make)
 	return Wood.with(make, Wood.lit(out, { deep = 0.55 }))
 end
 
--- What she says while she sleeps: three bubbles, without a letter in them. 8 across.
-local function dream(make)
-	local Shape = make.Shape
-	local out = Shape.new()
-	for i, r in { 1.1, 1.9, 3.2 } do
-		out:Add(Shape.ball(r * 2, 3):Paint(0xDFF6FF), (i - 2) * 3.6, (i - 2) * 4, 0)
-	end
-	return Wood.with(make, Wood.lit(out, { deep = 0.4 }))
-end
-
 return {
 	["toys/kitten_head"] = { landmark = true, make = head },
 	["toys/kitten_slit"] = slit,
@@ -353,9 +398,9 @@ return {
 	["toys/kitten_shut"] = shut,
 	["toys/kitten_meow"] = meow,
 	["toys/kitten_base"] = { landmark = true, make = base },
-	["toys/kitten_link"] = link,
+	["toys/kitten_link"] = link(false),
+	["toys/kitten_patch"] = link(true),
 	["toys/kitten_leg"] = leg,
 	["toys/kitten_paw"] = { landmark = true, make = paw },
 	["toys/kitten_tail"] = tail,
-	["toys/kitten_dream"] = dream,
 }
