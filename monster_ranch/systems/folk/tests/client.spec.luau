@@ -58,29 +58,7 @@ return function(t)
 				w:Until(true)
 				c:Advance(0.02)
 				local button = c.playerGui:FindFirstChild("sack", true)
-				if not button then
-					local there = find(c, "Folk_sack")
-					local log = {}
-					local probe, names = c.kernel:Get("Folk"):Probe()
-					for key, value in probe do
-						table.insert(log, key .. "=" .. tostring(value))
-					end
-					table.insert(log, "offers " .. table.concat(names, ","))
-					for _, one in c.playerGui:GetDescendants() do
-						if one.ClassName == "TextButton" or one.ClassName == "ImageButton" then
-							table.insert(log, "button " .. one.Name)
-						end
-					end
-					error(
-						string.format(
-							"no button: step %s, sack %s, offers %s, log %s",
-							tostring(save.sack and save.sack.step),
-							tostring(there),
-							tostring(c.playerGui:FindFirstChild("folk_nib", true)),
-							table.concat(log, " | ")
-						)
-					)
-				end
+				expect(button ~= nil).toBe(true)
 				c:Click(button)
 				c:Advance(0.6)
 				expect(c:Problems()).toEqual({})

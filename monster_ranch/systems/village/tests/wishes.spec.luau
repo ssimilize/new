@@ -116,9 +116,13 @@ return function(t)
 			local Big = h:System("Big")
 			local slot = Home:Find(p, "toon_fountain")
 			local key = Rules.key(p.UserId, slot)
-			Big:SetSize(p, key, 0)
 			h:Advance(17)
+			-- She wants to swim: as large as a house, two lights more than the fountain has by nature.
+			h:Section(p, "Village").asks.f1.wish = "swim"
+			h:Advance(3)
+			expect(asks(h, p).f1.size).toBe(2)
 			local q = h:Join()
+			Big:Grant(q, "friend")
 			local site = Home:Site(p)
 			at[q.UserId] = { x = site.x + 900, z = site.z, r = 0 }
 			expect(h:Reject(q, "Village.Fit", { user = p.UserId, name = "f9" })).toBe(
@@ -126,10 +130,10 @@ return function(t)
 			)
 			h:Advance(2)
 			at[q.UserId] = { x = site.x, z = site.z, r = 0 }
-			expect((Big:SetSize(q, key, 2, true))).toBe(false) -- more than was wished
+			expect((Big:SetSize(q, key, 3, true))).toBe(false) -- more than was wished
 			expect((Big:SetSize(q, Rules.key(p.UserId, "p1"), 1, true))).toBe(false) -- something else
-			expect(h:Call(q, "Village.Fit", { user = p.UserId, name = "f1" }).size).toBe(1)
-			expect(Big:Free(q)).toBe(Big:Pool(q) - 1)
+			expect(h:Call(q, "Village.Fit", { user = p.UserId, name = "f1" }).size).toBe(2)
+			expect(Big:Free(q)).toBe(Big:Pool(q) - 2)
 			h:Advance(13)
 			expect(Big:Free(q)).toBe(Big:Pool(q)) -- home again at once
 			expect(h:LastEvent(q, "Village.Fitted").payload.helped).toBe(true)

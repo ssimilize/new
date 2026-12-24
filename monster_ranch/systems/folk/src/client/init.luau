@@ -48,7 +48,6 @@ local fires: { [string]: Any } = {} -- [land]
 local blanket: Any = nil
 local beside: Any = nil -- the player I could swap with
 local asked: Any = nil
-local PROBE: any
 local offers: { [string]: () -> () } = {}
 local jars: { Any } = {} -- on their way from somebody to me
 
@@ -319,14 +318,6 @@ local function around(feet: Vector3)
 		end
 	end
 	near = best
-	PROBE = {
-		sack = sack ~= nil,
-		freed = sack and sack._freed,
-		busy = busy,
-		feet = tostring(feet),
-		at = sack and tostring(sack:At()),
-		best = best,
-	}
 	for who in people do
 		local can = not busy and who == best and not (sack and Cast.Muchlings[who])
 		offer("folk_" .. who, can and {
@@ -367,14 +358,6 @@ local function around(feet: Vector3)
 	} or nil)
 end
 
-function Folk:Probe()
-	local names = {}
-	for id in offers do
-		table.insert(names, id)
-	end
-	return PROBE, names
-end
-
 -- ─── The sack ────────────────────────────────────────────────────────────────────────
 
 local function show()
@@ -383,6 +366,7 @@ local function show()
 		sack = Sack.new(ctx, now, function()
 			return ask("Untie", nil)
 		end)
+		look = 0 -- the paw is over it in this frame, not at the next look
 	elseif now and not sack._freed then
 		sack:Row(now)
 	end

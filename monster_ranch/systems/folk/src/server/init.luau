@@ -189,6 +189,7 @@ local function greet(player: any, args: any): any
 			kind = "champion",
 			team = team,
 			brain = champion.brain,
+			hops = champion.n == 3, -- the third of a land swaps out whoever is tired: harder, and his habit stays readable
 			size = champion.size,
 			early = Rules.early(met(player, who).losses),
 		}

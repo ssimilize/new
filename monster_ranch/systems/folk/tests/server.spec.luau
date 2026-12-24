@@ -262,6 +262,7 @@ return function(t)
 			w.h:Advance(2)
 			w.h:Call(p, "Folk.Greet", { who = "honk" })
 			expect(w.fights[1].foe.brain).toBe("ducks")
+			expect(w.fights[1].foe.hops).toBe(false)
 			w:End(true)
 			expect(w.stars[p]).toBe(250)
 			expect(w.sewn[p]).toEqual({ ["toon champion1"] = true })
@@ -311,6 +312,10 @@ return function(t)
 				w:End(true)
 				expect(mine.wins).toBe(9)
 				expect(w.grants).toEqual({ { player = p, reason = "champions_9" } })
+				w.h:Advance(60)
+				w:To(p, "bean")
+				w.h:Call(p, "Folk.Greet", { who = "bean" })
+				expect(w.fights[#w.fights].foe.hops).toBe(true) -- the third one swaps
 			end
 		)
 
