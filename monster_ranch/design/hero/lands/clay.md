@@ -7,10 +7,10 @@ A child says "that one is modelling clay". Every thumb print is a medal. The Big
 
 | Colour | Hex | Where |
 |---|---|---|
-| main, fired clay | DD6B3C | breastplate, pot, shoes, big hands |
+| main, fired clay | DD6B3C | breastplate, pot, shoes |
 | second, blue clay | 3F7FD0 | sleeves and legs of rolled rings |
 | accent, yellow clay | F8C63E | rolls along the edges, cut-out shapes |
-| metal, white clay | FBEAD2 | belly rings, buttons, the pin |
+| metal, white clay | FBEAD2 | belly rings, buttons, the pin, the big hands |
 | glow | FFB347 | the oven inside: cracks in the awakening, eyes |
 | hair, tip | 86C740, D4EE6A | green, pushed through a garlic press |
 | skin | E9B48C | |
@@ -31,7 +31,7 @@ A child says "that one is modelling clay". Every thumb print is a medal. The Big
 | top `medals` | Dented with Pride | a breastplate with three giant thumb prints, a belly of rolled rings, shoulders that were balls until somebody pressed them, sleeves of blue rings |
 | bottom `cookiecut` | Leftover Dough | flaps all around, rolled flat, in each a shape has been cut out (star, moon, paw); legs of rolls |
 | shoes `firsttry` | First Try | two lumps; five fingers have pulled out toes; under each sole one whole thumb |
-| wings `helpinghands` | Helping Hands | two hands as large as she is. On the ground they are folded behind her and twiddle their thumbs. In the air they spread and flap |
+| wings `helpinghands` | Helping Hands | two hands of white clay as large as she is. On the ground they hang down beside her back, every finger to be seen, and drum in the air when it takes too long (folded over her shoulders they looked like trousers from behind). In the air they spread and flap |
 | hand `flatout` | Flat Out | a rolling pin as tall as she is, a row of paws on its roller: what it rolls over, somebody seems to have walked on |
 | aura `byhand` | Work in Progress | small lumps hop up around her, are squeezed by nobody into an animal, bow, and are a lump again |
 | entrance `byhand` | Made to Order | a ball drops, two thumbs press it from both sides, pull, turn: there she stands, a little squashed; then she pops into shape |

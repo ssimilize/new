@@ -30,7 +30,7 @@ return {
 	set = "byhand",
 	tier = 3,
 	channels = { "hair", "tip" },
-	line = { front = 0.72, side = 0.08, shade = 0.12 },
+	line = { front = 0.72, side = 0.36, shade = 0.12 },
 	cap = { back = -0.72, lift = 0.05, cell = 0.24, ink = false, ring = 200, ears = false },
 	back = function(w, _hair)
 		local c, HEAD = w.colours, w.M.head

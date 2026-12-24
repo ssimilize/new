@@ -16,10 +16,11 @@ local sin, cos, abs, max, min, sqrt, clamp =
 local SHOULDER, ELBOW, HAND = V(0.27, 2.74, 0.88), V(1.28, 2.95, 0.84), V(2.28, 3.06, 0.82)
 local HIP, FOOT = V(0.2, 1.68, 0.88), V(1.28, 0.86, 0.86)
 local INNER = V(0.22, 2.2, 0.9)
+local FACE = CFrame.Angles(0, math.rad(-142), 0) -- so far its head is turned, asleep
 local HEAD, NECK = V(0, 3.02, 1.14), V(0, 2.74, 0.94)
 local TAIL = { V(0, 1.62, 1.04), V(0, 1.16, 1.14), V(0, 0.7, 1.2), V(0, 0.18, 1.18) }
 -- Where they are when it only holds on: the upper arm up over her shoulder, the lower one down before it like a strap.
-local OVER, DOWN, HANG = V(0.17, 0.35, -0.94).Unit, V(-0.06, -0.93, -0.32).Unit, V(0.3, -0.92, 0.14).Unit
+local OVER, DOWN, HANG = V(0.17, 0.34, -0.94).Unit, V(-0.08, -0.84, -0.54).Unit, V(0.66, -0.74, 0.12).Unit
 
 -- The quilt: u from its body to the tips, v from the leg to the arm.
 local function quilt(u: number, v: number): Vector3
@@ -100,16 +101,17 @@ return {
 				)
 				local roll =
 					Move.spring(own, "roll", clamp(s.turn * 0.07 + s.jolt.X * 0.04, -13, 13), 7, 0.24, dt)
-				local off = Move.spring(own, "off", flat * 0.36, 8, 0.5, dt)
+				local off = Move.spring(own, "off", flat * 0.46 - 0.1, 8, 0.5, dt)
 				local down = Move.spring(own, "down", clamp(-s.jolt.Y * 0.0011, -0.08, 0.05), 10, 0.2, dt)
 				return CFrame.new(0, down - 0.05 * Move.beat(s.phase) * much, off + 0.012 * breath)
 					* Move.turn(tilt, 0, roll)
 			elseif i == 2 then
-				-- The head lies on her right shoulder. In the air it hangs, and nods with every stroke.
+				-- The head lies on her right shoulder, its face turned to whoever comes from behind: that is where one looks at it from.
+				-- In the air it hangs, and nods with every stroke.
 				local lean = Move.spring(
 					own,
 					"lean",
-					(1 - flat) * (-33 + 2.4 * breath) + clamp(-s.turn * 0.08, -14, 14),
+					(1 - flat) * (-24 + 2.4 * breath) + clamp(-s.turn * 0.08, -14, 14),
 					6,
 					0.16,
 					dt
@@ -117,12 +119,12 @@ return {
 				local nod = Move.spring(
 					own,
 					"nod",
-					(1 - flat) * -16 + flat * (20 + 9 * Move.beat(s.phase - 0.9) * much),
+					(1 - flat) * 6 + flat * (-14 - 9 * Move.beat(s.phase - 0.9) * much),
 					6,
 					0.18,
 					dt
 				)
-				return Move.turn(nod, 0, lean)
+				return CFrame.new((1 - flat) * 0.16, 0.05, 0.06) * Move.turn(nod, 0, lean) * FACE
 			elseif i < 6 then
 				local k = i - 2
 				local x = Move.spring(
@@ -319,19 +321,29 @@ return {
 		end
 		spine:Paint(body, fur, { nap = brush, size = 0.22 })
 		put(body, "body", pin(1), { at = here * CFrame.new(0, 2.2, 0.9) })
-		local tail = w.Loft.make({
-			{ TAIL[4].Y - 0.06, 0.05, 0.04, 0.04, 0, TAIL[4].Z },
-			{ TAIL[4].Y + 0.12, 0.24, 0.1, 0.1, 0, TAIL[4].Z },
-			{ TAIL[3].Y - 0.14, 0.33, 0.13, 0.13, 0, TAIL[3].Z },
-			{ TAIL[3].Y + 0.1, 0.33, 0.13, 0.13, 0, TAIL[3].Z },
-			{ TAIL[2].Y, 0.26, 0.12, 0.12, 0, TAIL[2].Z },
-			{ TAIL[1].Y - 0.12, 0.17, 0.11, 0.11, 0, TAIL[1].Z },
-			{ TAIL[1].Y + 0.12, 0.1, 0.08, 0.08, 0, TAIL[1].Z - 0.06 },
-		}, {
-			sides = if far then 5 else 12,
+		-- The tail: as broad as its body, in bands, round at its end.
+		local band = {}
+		local TUFT = {
+			{ TAIL[4].Y - 0.12, 0.1, 0.06, 0.06, 4, cream },
+			{ TAIL[4].Y - 0.02, 0.3, 0.13, 0.13, 4, cream },
+			{ TAIL[4].Y + 0.2, 0.44, 0.17, 0.17, 4, cream },
+			{ TAIL[3].Y - 0.12, 0.49, 0.19, 0.19, 3, dark },
+			{ TAIL[3].Y + 0.08, 0.48, 0.19, 0.19, 3, fur },
+			{ TAIL[2].Y - 0.14, 0.45, 0.18, 0.18, 2, dark },
+			{ TAIL[2].Y + 0.05, 0.38, 0.16, 0.16, 2, fur },
+			{ TAIL[1].Y - 0.12, 0.24, 0.13, 0.13, 1, fur },
+			{ TAIL[1].Y + 0.12, 0.11, 0.08, 0.08, 1, fur },
+		}
+		local tufts = {}
+		for i, row in TUFT do
+			tufts[i] = { row[1], row[2], row[3], row[4], 0, TAIL[row[5]].Z }
+			band[i] = row[6]
+		end
+		local tail = w.Loft.make(tufts, {
+			sides = if far then 6 else 14,
 			crisp = 180,
 			colour = function(row)
-				return if row <= 2 then cream elseif row == 3 then dark else fur
+				return band[math.clamp(row, 1, #band)]
 			end,
 		})
 		spine:Paint(tail, fur, { nap = brush, size = 0.22 })
@@ -398,11 +410,11 @@ return {
 			0.05,
 			Field.egg(0, 0, 0, 0.335, 0.285, 0.3),
 			Field.egg(0, -0.09, -0.2, 0.17, 0.12, 0.13),
-			Field.pair(Field.egg(0.23, 0.24, 0.02, 0.105, 0.11, 0.06))
+			Field.pair(Field.egg(0.29, 0.22, 0.02, 0.15, 0.155, 0.07))
 		)
 		local head = w.Skin.over(
 			skull,
-			{ -0.45, -0.38, -0.42, 0.45, 0.44, 0.4 },
+			{ -0.52, -0.38, -0.42, 0.52, 0.48, 0.4 },
 			if far then 0.2 else 0.105,
 			{ colour = fur, rim = 1.4 }
 		)
@@ -418,7 +430,7 @@ return {
 				return if z > -0.2 then -0.1 else 0.036 - sqrt(x * x + ((y + 0.055) * 1.4) ^ 2)
 			end, c.hair)
 			Cut.split(head, function(x, y, z)
-				return if z > 0.03 then -0.1 else 0.055 - sqrt((abs(x) - 0.23) ^ 2 + (y - 0.245) ^ 2)
+				return if z > 0.03 then -0.1 else 0.088 - sqrt((abs(x) - 0.295) ^ 2 + (y - 0.225) ^ 2)
 			end, c.tip)
 		end
 		put(head, "head", pin(2), { at = here * CFrame.new(HEAD) })
@@ -438,7 +450,7 @@ return {
 		local along = w.Lock.along(w.Lock.soft(cap, 4), if far then 4 else 9)
 		put(
 			Clay.roll(w, along, function(t)
-				return 0.225 * (1 - t) ^ 0.8 + 0.045
+				return 0.205 * (1 - t) ^ 0.8 + 0.045
 			end, {
 				colour = function(t)
 					return if (t * 4.5) % 1 < 0.5 then c.hair else cream
@@ -468,7 +480,7 @@ return {
 		local AROUND = if far then 6 else 11
 		for i = 1, AROUND do
 			local a = 2 * math.pi * i / AROUND
-			band[i] = HEAD + V(sin(a) * 0.255, 0.165 - 0.05 * cos(a), 0.06 - cos(a) * 0.235)
+			band[i] = HEAD + V(sin(a) * 0.225, 0.19 - 0.03 * cos(a), 0.06 - cos(a) * 0.21)
 		end
 		put(
 			Clay.roll(w, band, 0.055, { closed = true, colour = cream, uneven = 0.2, sides = 5, seed = 7 }),

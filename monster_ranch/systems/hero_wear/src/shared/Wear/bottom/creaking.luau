@@ -67,7 +67,7 @@ return {
 		w:Put(hips, { name = "trousers", bind = Torso.bind(w), line = INK, tones = tones })
 		w:Cover(
 			Field.column(
-				{ { 1.2, 0.56, 0.42, 0.48 }, { 1.48, 0.64, 0.48, 0.55 }, { 2.04, 0.5, 0.43, 0.45 } },
+				{ { 1.1, 0.62, 0.48, 0.54 }, { 1.48, 0.7, 0.54, 0.62 }, { 2.04, 0.6, 0.52, 0.55 } },
 				0.02
 			)
 		)
@@ -114,6 +114,23 @@ return {
 				colour = c.main,
 			})
 			leg:Paint(tube, c.main, { nap = Plush.wrap(X * side, 0, 0.29) })
+			-- And one behind, high on the thigh, with an edge of ink: it says from every side and in every colour that this is cloth.
+			local hx, hy = (X + 0.02) * side, 1.33 - 0.05 * side
+			local function behind(x: number, y: number, z: number): number
+				if z < 0.05 then
+					return -0.3
+				end
+				local u, v = x - hx - (y - hy) * 0.12 * side, y - hy + (x - hx) * 0.12 * side
+				return min(0.15 - abs(u), 0.12 - abs(v))
+			end
+			w.Cut.split(tube, function(x, y, z)
+				return behind(x, y, z) + 0.024
+			end, mix(Plush.tone(c.main), w.ink, 0.85))
+			w.Cut.split(
+				tube,
+				behind,
+				if side > 0 then mix(c.second, c.accent, 0.12) else mix(c.accent, c.second, 0.5)
+			)
 			if not far and side > 0 then
 				-- The patch: out of the lining, askew, four stitches too many.
 				local px, py = X + 0.015, KNEE + 0.03

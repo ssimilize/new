@@ -1,5 +1,5 @@
 --[[
-	The spec of the pieces (systems/hero/tests/Pieces.luau), asked only for the clothes and backs of a few sets: seconds instead of
+	The spec of the pieces (systems/hero/tests/Pieces.luau), asked only for the clothes, backs and heads of a few sets: seconds instead of
 	minutes, and little memory. The whole spec still has the last word.
 		lune run systems/hero_wear/tools/check encore foxlantern
 ]]
@@ -21,7 +21,7 @@ end
 -- Only these systems and files are there.
 local dirs = { [ROOT .. "/systems"] = {} }
 local many = 0
-for _, system in { "hero_wear", "hero_wings" } do
+for _, system in { "hero_wear", "hero_wings", "hero_hair" } do
 	local home = ROOT .. "/systems/" .. system .. "/src/shared/Wear"
 	local slots = {}
 	for _, slot in Loader.dirs[home] do
@@ -62,7 +62,7 @@ function t.Shared(system: string, module: string): any
 	return Loader.get("Systems." .. system .. "." .. module)
 end
 function t.describe(name: string, fn: () -> ())
-	skip = name ~= "Pieces"
+	skip = name ~= "Pieces" and name ~= "Hair"
 	fn()
 end
 function t.it(name: string, fn: () -> ())

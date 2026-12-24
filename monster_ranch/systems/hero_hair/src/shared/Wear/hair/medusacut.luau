@@ -46,7 +46,7 @@ return {
 	set = "wobble",
 	tier = 4,
 	channels = { "hair", "tip", "glow" },
-	line = { front = 0.74, side = 0.1, shade = 0.08 },
+	line = { front = 0.74, side = 0.3, shade = 0.08 },
 	cap = { back = -0.8, lift = 0.04, cell = 0.3, ink = false, ring = 200, ears = false },
 	back = function(w, hair)
 		local c, mix, HEAD, Cut = w.colours, w.Colour.mix, w.M.head, w.Cut

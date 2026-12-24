@@ -153,38 +153,42 @@ return {
 		-- ── The legs ──
 		local L, N = 0.3, if far then 4 else 5
 		local blue, pale = c.second, mix(c.second, 0xFFFFFF, 0.3)
-		w:Put(
-			w.Loft.make(
-				Clay.rings(0.36, 1.5, N, {
-					wide = 0.222,
-					front = 0.228,
-					back = 0.24,
-					x = L,
-					swell = 0.036,
-					at = function(t: number): number
-						return 0.045 * t + 0.012 * sin(t * 5)
-					end,
-				}),
-				{
-					sides = if far then 6 else 10,
-					crisp = 180,
-					colour = Clay.turns(N, { blue, c.metal, blue, pale, blue }),
-					bottom = false,
-					top = false,
-				}
-			),
+		local rolls = w.Loft.make(
+			Clay.rings(0.36, 1.5, N, {
+				wide = 0.222,
+				front = 0.228,
+				back = 0.24,
+				x = L,
+				swell = 0.036,
+				at = function(t: number): number
+					return 0.045 * t + 0.012 * sin(t * 5)
+				end,
+			}),
 			{
-				name = "leg",
-				pair = true,
-				on = "leg",
-				at = w.Figure.bind("righthip"):Inverse(),
-				bind = "limb",
-				line = 0.03,
-				tones = tones,
-				thin = false,
-				far = true,
+				sides = if far then 6 else 10,
+				crisp = 180,
+				colour = Clay.turns(N, { blue, c.metal, blue, pale, blue }),
+				bottom = false,
+				top = false,
 			}
 		)
+		-- (The groove between two rolls: a line, so that nobody takes them for skin in any colour.)
+		w.Cut.split(rolls, function(_, y)
+			local t = (y - 0.36) / 1.14 * N
+			local i = math.floor(t + 0.5)
+			return if i < 1 or i > N - 1 then -0.1 else 0.015 - math.abs(t - i) * 1.14 / N
+		end, w.ink)
+		w:Put(rolls, {
+			name = "leg",
+			pair = true,
+			on = "leg",
+			at = w.Figure.bind("righthip"):Inverse(),
+			bind = "limb",
+			line = 0.03,
+			tones = tones,
+			thin = false,
+			far = true,
+		})
 		w:Cover(Field.pair(Field.rod({ L, 0.3, 0.01 }, { L, 1.5, 0 }, 0.26, 0.3)))
 	end,
 }

@@ -14,7 +14,8 @@ local rad, sin, cos, abs, max, min, sqrt, atan2 =
 local INK = 0.034
 local TOP, SHUT, LOW = 3.0, 2.3, 2.04 -- of the zip: its upper end, where the slider stands, its lower end
 local PEEPS = { cheer = 1.8, star = 1.4, love = 2, laugh = 1.6, gift = 2, use = 1.2 }
-local AT = V(0, 2.7, -0.5) -- the rabbit
+local AT = V(0, 2.72, -0.53) -- the rabbit
+local LARGE = 1.42 -- so much larger than it was drawn: one has to see it from behind the shoulder of a friend
 
 return {
 	id = "somebodyinside",
@@ -207,17 +208,17 @@ return {
 		end
 
 		-- ── Who is inside ──
-		local paw = V(0.066, 0.035, -0.125)
+		local paw = V(0.066, 0.035, -0.125) * LARGE
 		local rabbit = w:Chain({
 			name = "rabbit",
 			kind = "own",
 			above = "waist",
 			points = {
-				AT - V(0, 0.16, 0),
-				AT + paw * V(1, 1, 1) - V(0, 0.09, 0),
-				AT + paw * V(-1, 1, 1) - V(0, 0.09, 0),
-				AT + V(0.07, 0.1, 0),
-				AT + V(-0.07, 0.1, 0),
+				AT - V(0, 0.16, 0) * LARGE,
+				AT + paw * V(1, 1, 1) - V(0, 0.09, 0) * LARGE,
+				AT + paw * V(-1, 1, 1) - V(0, 0.09, 0) * LARGE,
+				AT + V(0.07, 0.1, 0) * LARGE,
+				AT + V(-0.07, 0.1, 0) * LARGE,
 				AT + V(0, 0.4, 0),
 			},
 			from = { 0, 1, 1, 1, 1 },
@@ -228,7 +229,7 @@ return {
 				local own_way = (t * 0.11) % 1
 				local peep = if joy and s.since < joy
 					then 1
-					elseif own_way > 0.9 and s.flat < 0.5 then 0.6
+					elseif own_way > 0.6 and s.flat < 0.5 then 0.8
 					else 0
 				-- In the air, and when she lands hard, it ducks.
 				local duck = math.clamp(0.7 * s.flat + abs(s.jolt.Y) * 0.012, 0, 1) * (1 - peep)
@@ -249,7 +250,7 @@ return {
 					local mine = if side > 0 or peep == 1 then peep else 0
 					local down = Move.spring(own, "paw" .. i, mine, 16, 0.3, dt)
 					-- (Pressed on tighter with every breath.)
-					return CFrame.new(0.05 * side * down, -0.095 * down, 0.02 * down)
+					return CFrame.new(0.07 * side * down, -0.135 * down, 0.03 * down)
 						* CFrame.Angles(rad(-20 * down), 0, rad(-24 * side * down + 2 * sin(t * 3.1 + 1)))
 				end
 				local side = if i == 4 then 1 else -1
@@ -266,6 +267,27 @@ return {
 		})
 		local pin = w.Hair.pin
 		local cream, blush = mix(c.second, 0xFFFFFF, 0.25), mix(c.second, c.hair, 0.5)
+		local function grown(shape: any): any
+			for i = 1, #shape.x do
+				shape.x[i] *= LARGE
+				shape.y[i] *= LARGE
+				shape.z[i] *= LARGE
+			end
+			-- (What is painted on it was measured on the small one.)
+			for _, rule in shape.rules or {} do
+				local field = rule.field
+				rule.field = function(x: number, y: number, z: number, ...): number
+					return field(x / LARGE, y / LARGE, z / LARGE, ...) * LARGE
+				end
+			end
+			local hull = shape._hull
+			if hull then
+				shape._hull = function(line: number): any
+					return grown(hull(line / LARGE))
+				end
+			end
+			return shape
+		end
 		local function lay(shape: any, name: string, bone: number, more: any?)
 			local own = {
 				name = name,
@@ -280,7 +302,7 @@ return {
 			for k, v in more or {} do
 				(own :: any)[k] = v
 			end
-			w:Put(shape, own)
+			w:Put(grown(shape), own)
 		end
 		local head = w.Loft.make({
 			{ -0.15, 0.06 },
@@ -336,7 +358,7 @@ return {
 					{ 0.02, 0.058, 0.044, 0.04 },
 					{ 0.062, 0.05, 0.038, 0.036 },
 					{ 0.082, 0.02 },
-				}, { sides = if far then 4 else 7, crisp = 180, colour = cream }),
+				}, { sides = if far then 4 else 7, crisp = 180, colour = mix(cream, blush, 0.45) }),
 				"paw",
 				if side > 0 then 2 else 3,
 				{
