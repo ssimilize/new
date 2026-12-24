@@ -59,6 +59,9 @@ A ninth disc in the middle opens the studio's strip of dances and poses. `Hero:W
 head, a shiver, a yawn); a weather that comes she notices once (`drops`, `cold`, `awe` and a look up); after a swim on a kitten or a horse she shakes herself
 (`wet`), out of a dream she stretches (`woke`). The words are rows of `Mind.REACT`.
 
+**Only her hands** (a kitten seen with her own eyes): `Hero:Mine():Hands()` gives the colours of her hand (skin or glove) and of her sleeve, as `Color3`; nil until
+she is made. `packages/Wear/Wrist` asks what she wears for them, `lune run systems/hero/tools/wrist gloves` prints them for every piece.
+
 **In a fight nobody calls her** (`src/client/Ringside`): while `Ring:Show()` is there she stands ready beside it and watches the other one. `Big.Tapped`
 is a `call` of that size when the show lets me (`show:May`), a `shove` in a tie; the stars of the show are a cheer or an ouch, `show.over` is `won` or
 `lost` in the same frame. Twelve powers: `Powers.Cast`.

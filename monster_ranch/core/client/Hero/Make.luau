@@ -261,7 +261,7 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 		template.groups, template.parts = {}, {}
 		template.chains, template.triangles, template.pieces = hero.chains, 0, hero.pieces
 		template.lives, template.spots, template.holds = hero.lives, hero.spots, hero.holds
-		template.friend = hero.friend
+		template.friend, template.hands = hero.friend, hero.hands
 		template.face, template.faces = hero.face, {}
 		template.side = if o.crowd then CROWD elseif o.far then 256 else 512
 		while template.side > 128 and not Live.room(template.side) do

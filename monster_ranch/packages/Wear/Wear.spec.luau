@@ -389,6 +389,55 @@ return function(t)
 			expect(seen[1]).toBe("palm")
 			expect(seen[-1]).toBe("mitt")
 		end)
+
+		it("says the colours of her hand and her sleeve, for whoever shows only her hands", function()
+			local SKIN, NAVY, RED = 0xFFE0C8, 0x27306B, 0xD8303A
+			local function near(a: number, b: number): boolean
+				local far = 0
+				for _, one in { 65536, 256, 1 } do
+					far += math.abs(a // one % 256 - b // one % 256)
+				end
+				return far < 60
+			end
+			local function hands(pieces: { any }): any
+				local hero = Wear.dress({ colours = { skin = SKIN }, pieces = pieces }, nil, false)
+				expect(hero.failed).toEqual({})
+				return hero.hands
+			end
+			-- A sleeve down to the wrist, a glove over the hand, and a thin ring that counts for nothing.
+			local function piece(
+				id: string,
+				slot: string,
+				colour: number,
+				from: number,
+				to: number,
+				wide: number
+			): any
+				return {
+					id = id,
+					slot = slot,
+					make = function(w)
+						w:Put(
+							w.Shape.lathe(
+								{ { 0, from }, { wide, from }, { wide, to }, { 0, to } },
+								{ sides = 12, colour = colour }
+							),
+							{ on = "arm", bind = "limb" }
+						)
+					end,
+				}
+			end
+			local bare = hands({})
+			expect(near(bare.hand, SKIN)).toBe(true)
+			local ring = hands({ piece("ring", "gloves", RED, -1.46, -1.43, 0.2) })
+			expect(near(ring.hand, SKIN)).toBe(true)
+			local both = hands({
+				piece("sleeve", "top", NAVY, -1.22, -0.1, 0.28),
+				piece("glove", "gloves", RED, -1.75, -1.25, 0.3),
+			})
+			expect(near(both.sleeve, NAVY)).toBe(true)
+			expect(near(both.hand, RED)).toBe(true)
+		end)
 	end)
 
 	describe("Pauses", function()

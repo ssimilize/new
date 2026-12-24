@@ -75,6 +75,7 @@ local Thin = require(script.Thin)
 local Suit = require(script.Suit)
 local Stuff = require(script.Stuff)
 local Sway = require(script.Sway)
+local Wrist = require(script.Wrist)
 
 type Any = any
 local V3 = Vector3.new
@@ -301,6 +302,7 @@ function Worker:Put(shape: Any, options: Any): Any
 	if self.seat and options.name == "trousers" then
 		Seat.on(self, shape, options.base)
 	end
+	Wrist.see(self, shape, options)
 	local finish = Finishes[options.finish or "matt"]
 	assert(finish, "Wear: there is no finish called " .. tostring(options.finish))
 	local painted = self.sheet
@@ -898,6 +900,7 @@ local function sew(look: Any, find: ((string) -> Any)?, far: boolean?, side: num
 	hero.failed, hero.lives, hero.spots = failed, lives, w.spots
 	hero.friend = w.friend
 	hero.holds = w.holds -- she has something in her right hand (Poses: mover.Hold)
+	hero.hands = Wrist.of(w)
 	hero.face = table.clone(look.face or {})
 	hero.face.skin, hero.face.fringe = w.colours.skin, w.fringe
 	return hero
