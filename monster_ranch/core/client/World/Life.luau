@@ -65,7 +65,7 @@ end
 local function gather(row: Any)
 	local instance = row.instance
 	local parts, offsets, sizes, lamps = {}, {}, {}, nil
-	local back = row.base:Inverse()
+	local back = instance:GetPivot():Inverse() -- there the Kit has just put them, wherever Move has said meanwhile that it lives
 	local list = instance:GetDescendants()
 	if instance:IsA("BasePart") then
 		table.insert(list, 1, instance)

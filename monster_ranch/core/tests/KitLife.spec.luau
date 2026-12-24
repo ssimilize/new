@@ -120,6 +120,19 @@ return function(t)
 			expect(changes >= 3 and changes <= 8).toBe(true)
 		end)
 
+		it(
+			"what was told to live elsewhere while it was still plain is there when it becomes real",
+			function()
+				local c, Life, World = client()
+				local lamp = World.Kit:Put("foil/fx_lamp", C(0, 8, -30))
+				Life:Add(lamp, { sway = 1, period = 2 }):Move(C(20, 8, -30))
+				c:Advance(3, 1 / 60)
+				local part = lamp:FindFirstChild("1")
+				expect(part.ClassName).toBe("MeshPart")
+				expect(math.abs(part.Position.X - 20) < 6).toBe(true)
+			end
+		)
+
 		it("forgets what is destroyed, stopped or given back", function()
 			local c, Life, World = client()
 			World.Kit:Put("toon/fx_rock", C(0, 0, 0))
