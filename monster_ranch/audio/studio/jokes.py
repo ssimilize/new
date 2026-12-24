@@ -42,7 +42,7 @@ SIZES = {
     "ring.star/3": -18, "ring.bow": -18, "ring.sit": -19, "ring.win": -15.5, "ring.lose": -18, "ring.swap": -18, "hold.back": -18, "hold.keep": -19.5,
     "power.": (-23, -20.5, -17.5, -14.5), "hill.gong/1": -13, "hill.gong/2": -18, "hill.gong/3": -21, "hill.rise": -14, "hill.laugh": (-21, -20, -17.5, -14.5),
     "hill.pull": -24, "hill.hollow": -17, "hill.sleep": -18, "call": -16, "light/one": -23, "light/full": -20, "light.pour/1": -19, "light.pour/3": -17, "light.pour/8": -14.5, "light.fly": -25, "light.lies": -33,
-    "heart.fly": -16.5, "giant.look": -18, "giant.stand": -13.5, "giant.step": -18, "giant.breath": -27, "ring.power": -13.5, "ring.power/slid": -17, "ring.ready": -23, "ring.stuff": -17.5, "poke/0": -29, "poke/1": -27, "poke/2": -25, "poke/3": -22, "law.golden": -17, "law.shadow": -17, "law.aurora": -17, "law.thunder": -15.5, "law.comet": -17, "law.candy": -17, "law.frost": -17, "law.ember": -17, "law.rainbow": -17, "law.prism": -17, 
+    "heart.fly": -16.5, "giant.look": -18, "giant.stand": -13.5, "giant.step": -18, "giant.breath": -27, "ring.power": -13.5, "ring.power/slid": -17, "ring.ready": -23, "ring.stuff": -17.5, "poke": (-29, -27, -25, -22), "law.golden": -17, "law.shadow": -17, "law.aurora": -17, "law.thunder": -15.5, "law.comet": -17, "law.candy": -17, "law.frost": -17, "law.ember": -17, "law.rainbow": -17, "law.prism": -17, 
     "crumb": -33, "cap.up/0": -20, "cap.up/1": -25, "cap.up/2": -29, "cap.wake": (-26, -24, -22, -20), "dizzy": (-26, -24, -22, -19), "stitch": -26, "egg.knock/1": -26, "egg.knock/2": -25, "egg.knock/3": -23, "hop.off": (-28, -26, -24, -19), "hop.on": (-26, -25, -23, -21), "hop.catch": -21, "hop.open": -17.5, "hop.flap": -26, "hop.down": -24,
     "morning": -20, "morning.tells": -24, "learnt": -18.5, "learnt.again": -26, "chain.bow": -24, "chain.flags": -23, "chain.paw": -16, "cloud.pat": -17, "cloud.take": -21, "cloud.drop": -23,
     "cloud.drink": -23, "cloud.drink/full": -20, "cloud.wring": -15, "cloud.front": -17, "cloud.meet": -14, "cloud.thanks": -21,
@@ -143,7 +143,6 @@ def shelf_sizes(sounds):
     if os.path.exists(stamp) and open(stamp).read() == own:
         print("shelf: already written from this score; play it again first (lune run audio/studio/score " + WORK + ")")
         return
-    open(stamp, "w").write(own)
     file = path("core", "client", "Stage", "SizesShelf.luau")
     text = open(file, encoding="utf8").read()
     now = {n: float(v) for n, v in re.findall(r'\["([\w./]+)"\] = ([\d.]+)', text)}
@@ -153,6 +152,7 @@ def shelf_sizes(sounds):
     mine = {n: v for n, v in now.items() if n in sounds or (WORK == "sizes") == (re.split(r"[/]", n)[0] in OTHER)}
     rows = "".join(f'\t["{n}"] = {v:.3g},\n' for n, v in sorted(mine.items()))
     open(file, "w", encoding="utf8", newline="\n").write(text[: text.index("return {")] + "return {\n" + rows + "}\n")
+    open(stamp, "w").write(own)
     print("shelf:", sum(abs(v) > 1 for v in off.values()), "were more than 1 dB off")
 
 
