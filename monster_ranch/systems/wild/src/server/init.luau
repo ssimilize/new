@@ -267,6 +267,7 @@ end
 function Wild:Face(key: string, x: number, z: number)
 	local m = find(key)
 	if m and not m.held then
+		Life.Say(m, "stand") -- nobody turns round lying down
 		m.face = Life.To(m.x, m.z, x, z)
 	end
 end

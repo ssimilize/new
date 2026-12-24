@@ -1,6 +1,7 @@
 --[[
 	Lines: the 36 pets, four for each world, one of each rarity. A line grows through four forms (Laws.FORMS);
-	`names` are baby, teen and adult, and a mega keeps the adult's name.
+	`name` is what everybody sees, at all four sizes (design/wild/NUMBERS.md 21.10). `names` are baby, teen and adult of the first game;
+	the wild lands never show the other two.
 
 	  id       the line; also the name of its body in core/client/Critters
 	  world    the nest she hatches from             rarity  1 common, 2 uncommon, 3 rare, 4 legendary
@@ -116,7 +117,7 @@ local List: { Line } = {
 		0xBDEBFF,
 		{ "Pengling", "Floeglider", "Emperor Floe" }
 	),
-	line("drizzlet", "plush", 3, "bloom", 0.8, 0x9DB7D5, 0x6FB7FF, { "Drizzlet", "Rainpuff", "Nimbuff" }),
+	line("drizzlet", "plush", 3, "bloom", 0.8, 0x9DB7D5, 0x6FB7FF, { "Pitterpat", "Rainpuff", "Nimbuff" }),
 	line(
 		"tinselkit",
 		"plush",
@@ -181,7 +182,7 @@ local List: { Line } = {
 		0xFF5C7A,
 		{ "Batterfly", "Duskflutter", "Nightreaper" }
 	),
-	line("boolet", "film", 2, "bubble", 0.9, 0xF1F0FF, 0xA8FFE0, { "Boolet", "Hauntlet", "Moonhaunt" }),
+	line("boolet", "film", 2, "bubble", 0.9, 0xF1F0FF, 0xA8FFE0, { "Hushling", "Hauntlet", "Moonhaunt" }),
 	line("wyrmlet", "film", 3, "slam", 0.65, 0x6C6470, 0xFF7A45, { "Wyrmlet", "Ashwyrm", "Umbral Wyrm" }),
 	line(
 		"eclipsette",

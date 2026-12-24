@@ -84,7 +84,7 @@ end
 
 -- Where it sits while she runs: the first on her back, the second on her head once she is as large as a house.
 local function seat(self, leader): CFrame?
-	local mark = if self.index == 2 and leader.height > 16 then leader.head else leader.back
+	local mark = if self.perch or self.index == 2 and leader.height > 16 then leader.head else leader.back
 	if not mark then
 		return nil
 	end
@@ -172,8 +172,17 @@ function Pal:Think(now: number, leader, other)
 			self.till = now + 0.6
 		end
 		return
+	elseif self.perch and self.state ~= "ride" and leader.head then
+		-- Told to: up onto her head, out of the place where it is.
+		local place = seat(self, leader)
+		if place then
+			self:_leap(place.Position, 0.7, 3 + 0.2 * leader.height, "ride", now)
+			return
+		end
 	elseif self.state == "ride" then
-		if leader.speed < REST and leader.height >= TALL then
+		if self.perch then
+			return
+		elseif leader.speed < REST and leader.height >= TALL then
 			self.slow = (self.slow or now)
 		else
 			self.slow = nil

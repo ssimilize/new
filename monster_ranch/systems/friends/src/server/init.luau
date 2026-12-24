@@ -18,7 +18,7 @@
 	  Friends:Get(player, id) -> row in monsters | nil          Friends:List(player) -> { id }
 	  Friends:Team(player) -> { id }                            one to three, the first is the lead        Friends:Lead(player) -> id
 	  Friends:Key(player, id) -> m_<user>_<n>                   Friends:Of(key) -> user id, id
-	  Friends:Holds(player, id) -> 0..3                         content/Big.holds(memories, start)
+	  Friends:Holds(player, id) -> 0..3                         what it holds for good; larger it gets dizzy (Big)
 	  Friends:Remember(player, kind, id?) -> count              without id the whole team; each kind (content/Memories) once for each monster
 	  Friends:Trust(player, line, hearts) -> hearts, full       Friends:Knows(player, line) -> boolean
 	  Friends:Wish(player, { line }, land) -> { line, stuff } | nil      who comes to her by a way (WAYS.md 1, rule 4): the first of
@@ -31,6 +31,7 @@
 	  Friends:Kin(player, stuff) -> n                           of how many in this stuff; 12, 24 and 36 sew silver into its land
 	  Friends:Own(player, "coat" | "hat", id)                   from now on she may dress them in it
 	  Friends:Out(player) -> { { id, key, x, z, size } }        Friends:By(x, z, reach) -> { key }: who stands there
+	  Friends:Order(player, { id }) -> boolean, why             who goes along, the first is the lead: the action Team for systems
 	  Friends:Whistle(player, id?)                              it comes back, its lights too
 	  Friends:Leave(player, id) -> boolean                      out of the team, still hers; never the last one
 	  Friends:Move(from, id, to) -> new id | nil, why           for good, in one go: both saves or none. why: "mama" "last" "team" "full" "away"
@@ -657,17 +658,18 @@ end
 
 -- ─── What she asks for ───────────────────────────────────────────────────────────────
 
-local function team(player: any, args: any): any
+-- Who goes along, the first is the lead. Not possible: false and why.
+function Friends:Order(player: any, ids: { string }): (boolean, string?)
 	local mine = save(player)
 	local seen = {}
-	for _, id in args.ids do
+	for _, id in ids do
 		if not mine.monsters[id] or seen[id] then
-			ctx:Fail("That is not your friend yet.")
+			return false, "That is not your friend yet."
 		end
 		seen[id] = true
 	end
-	if blocked(player, "team") then
-		ctx:Fail("Not just now.")
+	if #ids < 1 or #ids > 3 or blocked(player, "team") then
+		return false, "Not just now."
 	end
 	local was = mine.team
 	for _, id in was do
@@ -675,16 +677,24 @@ local function team(player: any, args: any): any
 			back(player, id)
 		end
 	end
-	back(player, args.ids[1]) -- whom she rides cannot stand somewhere else
-	mine.team = table.clone(args.ids)
+	back(player, ids[1]) -- whom she rides cannot stand somewhere else
+	mine.team = table.clone(ids)
 	for _, id in was do
-		if id ~= args.ids[1] and not ctx:Global().out[key(player, id)] then
+		if id ~= ids[1] and not ctx:Global().out[key(player, id)] then
 			small(player, id) -- its lights go back into her hand
 		end
 	end
 	ctx:Dirty(player, "team")
 	changed(player)
-	return { team = mine.team }
+	return true
+end
+
+local function team(player: any, args: any): any
+	local ok, why = Friends:Order(player, args.ids)
+	if not ok then
+		ctx:Fail(why :: string)
+	end
+	return { team = save(player).team }
 end
 
 local function name(player: any, args: any): any
@@ -752,7 +762,8 @@ function Friends.Init(context)
 			local hops = fights(owner) and table.find(save(owner).team, id) ~= nil
 			return {
 				natural = 0,
-				cap = Friends:Holds(owner, id),
+				cap = 3, -- lights alone decide (NUMBERS.md 21.9)
+				holds = Friends:Holds(owner, id), -- beyond this it gets dizzy (Big)
 				owner = user,
 				purse = if home then "home" else "hand",
 				-- A kitten that runs behind her holds no lights: she sets it down first, or it hops into the ring (then only the ring

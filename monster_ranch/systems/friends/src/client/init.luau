@@ -6,12 +6,13 @@
 	API
 	  Friends:Get(id) -> row in monsters | nil        Friends:List() -> { id }        Friends:Team() -> { id }
 	  Friends:Holds(id) -> 0..3                       Friends:Key(id) -> body key
-	  Friends:Called(id) -> its name, or that of its family at the size it can hold
+	  Friends:Called(id) -> its name, or that of its family
 	  Friends:Trust(line) -> hearts, of how many
 	  Friends:Body(key) -> critter | nil              one of those who go along, anybody's
 	  Friends:Pack(user) -> { critter }
 	  Friends:IsOut(id) -> boolean                    it was set down and stands somewhere
 	  Friends:Place(id) -> boolean, why               one touch for both: it stays here, or comes back if it was set down (asks the server)
+	  Friends:Perch(id, seconds)                      this one leaps onto the head of the lead and stays there so long, also while she stands
 	  Friends.Photos                                  the pictures of the first times of this visit
 	Screens   Friends.Album { id }                    Friends.Book { land }
 ]]
@@ -30,6 +31,7 @@ local Friends = { Name = "Friends", Dependencies = { "Big" }, Screens = { "Album
 
 local ctx: any
 local env: any
+local perch: { [string]: number } = {} -- [body key] = until when it sits on her head
 local packs: { [string]: any } = {} -- [u<id>] = { user, pals = { [key] = pal }, leader }
 
 local SHOWN = 170 -- studs from the camera: so far the kittens of others are seen
@@ -81,7 +83,7 @@ function Friends:Called(id: string): string
 	elseif monster.name ~= "" then
 		return monster.name
 	end
-	return Lines.ById[monster.line].names[math.clamp(Friends:Holds(id) + 1, 1, 3)]
+	return Lines.ById[monster.line].name
 end
 
 function Friends:Trust(line: string): (number, number)
@@ -104,6 +106,10 @@ function Friends:Pack(user: number): { any }
 		table.insert(list, pal.critter)
 	end
 	return list
+end
+
+function Friends:Perch(id: string, seconds: number)
+	perch[Friends:Key(id)] = ctx:Now() + seconds -- it may still have to come
 end
 
 function Friends:IsOut(id: string): boolean
@@ -210,6 +216,10 @@ local function look()
 				pack.pals[row.key] = pal
 			end
 			pal.index = index
+			pal.perch = perch[row.key]
+			if pal.perch and now > pal.perch then
+				perch[row.key], pal.perch = nil, nil
+			end
 			local place = out[row.key]
 			if place then
 				pal:Stand(place.x, place.z, place.r, sizes[row.key] or 0)

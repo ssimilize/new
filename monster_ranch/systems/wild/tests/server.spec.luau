@@ -482,7 +482,7 @@ return function(t)
 				p.UserId,
 			})
 			at[p].z = 40
-			h:Advance(2)
+			h:Advance(3)
 			expect(Wild:Get(there.key).act).toBe("wave") -- its moment
 			expect(Friends:Get(p, "m2")).toBe(nil)
 			h:Advance(Config.BOWL.moment + 1)

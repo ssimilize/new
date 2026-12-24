@@ -131,7 +131,7 @@ return {
 					Kit.Text({
 						Name = "Called",
 						Raw = true,
-						Text = line.names[3],
+						Text = line.name,
 						Align = "left",
 						Position = UDim2.fromOffset(86, 0),
 						Size = UDim2.fromOffset(160, 22),

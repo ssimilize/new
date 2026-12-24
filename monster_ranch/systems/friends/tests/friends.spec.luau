@@ -215,14 +215,32 @@ return function(t)
 			expect(sewn).toEqual({ toonrain1 = true, toonrain2 = true })
 		end)
 
-		it("cannot be bigger than it can hold", function()
+		it("can be every body from the first minute, and says what it holds for good", function()
 			local h, Friends = world()
 			local p = h:Join()
 			local id = Friends:Join(p, wild("budling", { start = 0 }))
 			h:Call(p, "Friends.Team", { ids = { id, "m1" } })
-			expect(h:Reject(p, "Big.Size", { key = Friends:Key(p, id), size = 1 })).toBe(
-				"It cannot be that big yet."
-			)
+			h:Call(p, "Big.Size", { key = "m_" .. p.UserId .. "_1", size = 0 }) -- Big Mama gives all three
+			h:Advance(3)
+			h:Call(p, "Big.Size", { key = Friends:Key(p, id), size = 2 })
+			expect(h:System("Big"):Size(Friends:Key(p, id))).toBe(2)
+			expect(Friends:Holds(p, id)).toBe(0)
+			h:Advance(3)
+			expect(h:System("Big"):Size(Friends:Key(p, id))).toBe(2)
+			h:Advance(12)
+			expect(h:System("Big"):Size(Friends:Key(p, id))).toBe(0) -- too dizzy, the lights are back in her hand
+		end)
+
+		it("lets a system say who goes along, and says no without a noise", function()
+			local h, Friends = world()
+			local p = h:Join()
+			local id = Friends:Join(p, wild("budling"))
+			expect(Friends:Order(p, { id, "m1" })).toBe(true)
+			expect({ Friends:Lead(p), h:Client(p).profile.Friends.team }).toEqual({ id, { id, "m1" } })
+			expect(Friends:Order(p, { "m9" })).toBe(false)
+			expect(Friends:Order(p, { id, id })).toBe(false)
+			expect(Friends:Order(p, {})).toBe(false)
+			expect(Friends:Lead(p)).toBe(id)
 		end)
 
 		it("sets one down, which keeps its lights until it is whistled for", function()
