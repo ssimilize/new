@@ -477,6 +477,58 @@ return function(t)
 		end)
 	end)
 
+	describe("The heart on the ladder", function()
+		local function fight(line: string, lights: number, size: number)
+			local m = Meadow.new()
+			local p = m:Join({ { line = "staticat" } }, lights)
+			m.Ring:Start({ p }, {
+				key = m:Wild({ line = line, size = size }),
+				line = line,
+				stuff = "ink",
+				size = size,
+				kind = "wild",
+				brain = "giantkitten",
+			})
+			local love = m:Seen(p).sides["u" .. p.UserId].love
+			while m:Row(p) and not m:Row(p).over do
+				local row = m:Seen(p)
+				m.h:Call(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = m:Right(p) })
+				m:Next(p)
+			end
+			m.h:Advance(4)
+			local over = m.log[#m.log].detail
+			expect(over.won).toBe(true)
+			return love, over, events(m, p)
+		end
+
+		it("a pop in the body it loves is a heart, another body is none", function()
+			-- It is a kitten, then as large as it can be: a house bumps the horse smaller, and that is what an inklet loves.
+			local love, over, beats = fight("inklet", 12, 1)
+			expect(love).toBe(2)
+			expect(over.hearts).toBe(1)
+			expect(over.loved).toBe(true)
+			local _, side = next(beats[2].payload.sides)
+			expect(side.hearts).toBe(1)
+			-- a kitten tickles the house smaller, and a house the horse
+			love, over = fight("budling", 12, 2)
+			expect(love).toBe(0)
+			expect(over.hearts).toBe(1)
+			expect(over.loved).toBe(false)
+			love, over = fight("staticat", 12, 2)
+			expect(love).toBe(1)
+			expect(over.hearts).toBe(0)
+			expect(over.loved).toBe(false)
+		end)
+
+		it("is on the largest body she can be, and a kitten has none", function()
+			expect((fight("cometkit", 1, 2))).toBe(1)
+			local love, over = fight("staticat", 12, 0)
+			expect(love).toBe(false)
+			expect(over.hearts).toBe(0)
+			expect(over.loved).toBe(false)
+		end)
+	end)
+
 	describe("The first fight", function()
 		it("is house, kitten, horse, kitten, and one light wins every beat of it", function()
 			local m = Meadow.new()
@@ -488,6 +540,7 @@ return function(t)
 			)
 			expect(type(id)).toBe("string")
 			local seen = {}
+			expect(m:Seen(p).sides["u" .. p.UserId].may).toBe(1) -- only the kitten is lit
 			for _ = 1, 60 do
 				local row = m:Seen(p)
 				if not row then
@@ -505,6 +558,7 @@ return function(t)
 				expect(event.payload.sides["u" .. p.UserId].won).toBe(1)
 			end
 			expect(m.log[#m.log].detail.won).toBe(true)
+			expect(m.log[#m.log].detail.own).toBe(true)
 		end)
 	end)
 end

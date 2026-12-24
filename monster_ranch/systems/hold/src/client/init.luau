@@ -166,7 +166,9 @@ local function said(result: any, back: boolean)
 	choice:Done()
 	local joined = result.joined and true or false
 	Hold._joined = result.joined
-	if back then
+	if now.own then
+		over = lap:Stay()
+	elseif back then
 		local spot = Hold._spot
 		local ahead = lap.base * Vector3.new(4, 0, ({ -12, -20, -44, -120 })[now.size + 1])
 		over = lap:Back(spot or ahead, now.size, joined)
@@ -202,7 +204,8 @@ end
 local function treat(): string?
 	local food = Config.favourite(now.line)
 	local basket = ctx.Store:Get("profile.Bag.treat")
-	return if now.first and not now.fed and basket and (basket[food] or 0) > 0 then food else nil
+	local left = (ctx.Store:Get("session.Hold.now") or now).left
+	return if now.first and not now.fed and left > 0 and basket and (basket[food] or 0) > 0 then food else nil
 end
 
 local function ask()

@@ -56,7 +56,7 @@ return function(t)
 	end
 
 	-- She has won over it: it has shrunk to a kitten, its lights fly around her.
-	local function win(w, players, key, row, first)
+	local function win(w, players, key, row, first, more)
 		w.wild[key] = { size = row.size }
 		local got = {}
 		for index, p in players do
@@ -72,6 +72,9 @@ return function(t)
 				won = true,
 				first = first ~= false,
 				lights = got[index] + w.Big:Free(p),
+				hearts = more and more.hearts or 0,
+				loved = more ~= nil and more.loved == true,
+				own = more ~= nil and more.own == true,
 				foe = { key = key, line = row.line, stuff = "ink", coat = false, size = row.size },
 			})
 		end
@@ -135,6 +138,56 @@ return function(t)
 			w.h:Advance(95)
 			expect(w.Big:Free(p)).toBe(free)
 			expect((w.Friends:Trust(p, "budling", 0))).toBe(1)
+		end)
+
+		it("every pop it loved is a heart, and three are the most one meeting gives", function()
+			for _, case in
+				{
+					-- a legend needs five: how many it loved, hearts when it sits down, after holding, after giving back
+					{ 0, 0, 1, 2 },
+					{ 1, 1, 2, 3 },
+					{ 2, 2, 3, 3 },
+					{ 3, 2, 3, 3 },
+				}
+			do
+				local w = world()
+				local p = w.h:Join()
+				win(
+					w,
+					{ p },
+					"w_1",
+					{ line = "floelet", size = 2 },
+					true,
+					{ hearts = case[1], loved = case[1] >= 2 }
+				)
+				local row = now(w, p)
+				expect(row.eager).toBe(case[1] >= 2)
+				expect(row.hearts).toBe(case[2])
+				w.h:Advance(3)
+				expect(w.h:Call(p, "Hold.Done", { share = 80 }).hearts).toBe(math.min(row.need, case[3]))
+				w.h:Advance(1.1)
+				expect(w.h:Call(p, "Hold.Give", { back = true }).hearts).toBe(math.min(row.need, case[4]))
+			end
+			-- not today: it knows her already
+			local w = world()
+			local p = w.h:Join()
+			win(w, { p }, "w_1", { line = "floelet", size = 2 }, false, { hearts = 2, loved = true })
+			expect(now(w, p).hearts).toBe(0)
+		end)
+
+		it("the first friend of all is only stroked: nothing to choose, and it stays", function()
+			local w = world()
+			local p = w.h:Join()
+			win(w, { p }, "w_1", { line = "budling", size = 2 }, true, { own = true })
+			expect(now(w, p).own).toBe(true)
+			w.h:Advance(3)
+			local said = w.h:Call(p, "Hold.Done", { share = 0 })
+			expect(said.over).toBe(true)
+			expect(type(said.joined)).toBe("string")
+			expect(friends(w, p, "budling")).toBe(1)
+			expect(w.gone.w_1).toBe("friend")
+			expect(w.log[#w.log].topic).toBe("Given")
+			expect(now(w, p)).toBe(false)
 		end)
 
 		it("a kitten has nothing to give back: its favourite treat, or another day", function()

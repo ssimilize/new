@@ -127,10 +127,12 @@ return function(t)
 				break
 			end
 		end
+		expect(show:Hint()).toBe(nil) -- she may look at it first
+		c:Advance(t.Shared("Ring", "Config").SWELL + 0.1)
 		expect(show:Hint()).toBe(m:Right(p))
 		expect(show:State(0)).toBe("now")
-		expect(show:State(1)).toBe("can")
-		expect(show:State(2)).toBe("no") -- one light makes a horse, not a house
+		expect(show:State(1)).toBe("no") -- in the first beat only what is right is lit
+		expect(show:State(2)).toBe("no")
 		c.world:Run(function()
 			c.kernel:Get("Big"):Tap(show:Hint())
 		end)

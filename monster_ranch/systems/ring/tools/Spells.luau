@@ -9,7 +9,7 @@ return function(s, names: { string }, options: any?)
 		lights = 8,
 		wild = { line = "budling", size = how.its or 2 },
 		systems = { "big", "land", "friends", "mount", "wild", "ring", "powers" },
-		clients = { "big", "land", "friends", "mount", "ring", "powers" },
+		clients = { "big", "hud", "land", "friends", "mount", "ring", "powers" },
 	})
 	f:Ground(300, 300)
 	s:PaintedSky()

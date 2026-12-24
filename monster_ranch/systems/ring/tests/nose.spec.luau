@@ -1,4 +1,4 @@
--- A tie: nose to nose, a ring closes, one tap. And the very first fight, which waits for her.
+-- A tie: nose to nose, a ring closes, one tap. The very first fight, which waits for her. And the heart on the ladder.
 return function(t)
 	local it, expect = t.it, t.expect
 	local Meadow = require("./Meadow")(t)
@@ -15,8 +15,9 @@ return function(t)
 		return false
 	end
 
-	local function phone(m, p)
-		local c = t.ClientHarness.new(m.h, p, { viewport = t.Roblox.Vector2.new(568, 320) })
+	local function phone(m, p, clients: { string }?)
+		local c =
+			t.ClientHarness.new(m.h, p, { viewport = t.Roblox.Vector2.new(568, 320), clients = clients })
 		c:Advance(0.3)
 		return c, c.kernel:Get("Ring")
 	end
@@ -127,6 +128,49 @@ return function(t)
 			return show.beat == 2
 		end)).toBe(true)
 		expect(show.max).toBe(1) -- the very first hit pops it
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("the body it loves wears a heart, and with the pop the heart flies into its chest", function()
+		local m = Meadow.new({ systems = { "big", "ring" } })
+		local p = m:Join({ { line = "staticat" } }, 12)
+		local c, ring = phone(m, p, { "big", "hud", "ring" })
+		local Hud = c.kernel:Get("Hud")
+		local log, heart, love = {}, Hud.Heart, Hud.Love
+		Hud.Heart = function(self, size)
+			table.insert(log, if size then "on " .. size else "off")
+			heart(self, size)
+		end
+		Hud.Love = function(self, where, done)
+			table.insert(log, "flies " .. tostring(where() ~= nil))
+			love(self, where, function()
+				table.insert(log, "there")
+				done()
+			end)
+		end
+		m.Ring:Start({ p }, {
+			key = m:Wild({ line = "inklet", size = 1 }),
+			line = "inklet",
+			stuff = "ink",
+			size = 1,
+			kind = "wild",
+			brain = "giantkitten",
+		})
+		c:Advance(0.2)
+		expect(log).toEqual({ "on 2" })
+		expect(until_(c, 30, function()
+			local show = ring:Show()
+			if show == nil then
+				return true
+			end
+			local plan = show.plans[show.beat]
+			if plan and plan.turned and not show.answer and show.phase == "wait" and show:May(m:Right(p)) then
+				taps(c, m:Right(p))
+			end
+			return false
+		end)).toBe(true)
+		expect(log).toEqual({ "on 2", "flies true", "there", "off", "off" })
+		expect(m.log[#m.log].detail.loved).toBe(true)
 		expect(c:Problems()).toEqual({})
 	end)
 end

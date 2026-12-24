@@ -32,6 +32,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BigRules = require(ReplicatedStorage.Content.Big)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
+local Loves = require(ReplicatedStorage.Content.Loves)
 local Memories = require(ReplicatedStorage.Content.Memories)
 local Bout = require(script.Bout)
 local Brains = require(ReplicatedStorage.Systems.Ring.Brains)
@@ -208,10 +209,15 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		single = fight.single,
 		kept = fight.first,
 	})
+	if fight.first then
+		side.mask = 1 -- on the bridge only the kitten is lit in the first beat
+	end
 	if cup then
 		side = if given then given.side else cupSide(list, cup)
 	end
-	fight.people[uid] = { player = player, team = list, uid = uid }
+	-- How it would love to be beaten: whoever cannot be that big yet sees the heart on the largest body she can be.
+	local love = if fight.loves then math.min(fight.loves, Rules.limit(side, 1)) else false
+	fight.people[uid] = { player = player, team = list, uid = uid, love = love, hearts = 0 }
 	fight.bout:Add(uid, side, if cup then 0 else Big:Size(list[1].key))
 	inside[player] = fight
 	local save = ctx:Section(player)
@@ -248,6 +254,7 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		use = false,
 		most = side.most,
 		act = 1,
+		love = love,
 		team = shown,
 	}
 	ctx.Bus:Publish("Began", player, { fight = fight.bout.id, kind = fight.bout.kind })
@@ -386,6 +393,12 @@ function hooks.beat(bout, result, answers)
 		if one.won > 0 and hurt then
 			remember(person.player, "rescue", id)
 		end
+		-- It pops smaller, and it was the body it loves: with the lights a heart flies.
+		if result.shaken > 0 and one.won > 0 and one.gain > 0 and one.body == person.love then
+			person.hearts += result.shaken
+			one.hearts = person.hearts
+			ctx:Global().fights[bout.id].sides[uid].hearts = person.hearts
+		end
 	end
 	local told = {
 		fight = bout.id,
@@ -418,8 +431,9 @@ local function pay(player: any, foe: any)
 	Bag:Add(player, "stuff", foe.stuff, Config.STUFF, "ring")
 end
 
-local function say(fight: any, player: any, won: boolean, first: boolean, lights: number?, draw: boolean?)
-	local foe = fight.foe
+local function say(fight: any, person: any, won: boolean, first: boolean, draw: boolean?)
+	local foe, player = fight.foe, person.player
+	local hearts = if won then person.hearts else 0
 	ctx.Bus:Publish("Over", player, {
 		fight = fight.bout.id,
 		kind = fight.bout.kind,
@@ -427,7 +441,10 @@ local function say(fight: any, player: any, won: boolean, first: boolean, lights
 		draw = draw == true, -- both laugh, nobody has won
 		first = first, -- the first time today that she wins over this one: only then it pays and trusts
 		beats = fight.bout.beat,
-		lights = lights or 0,
+		lights = person.got or 0,
+		hearts = hearts,
+		loved = hearts > 0 and hearts >= foe.size,
+		own = fight.first == true, -- the one on the bridge: it comes along whatever happens
 		foe = {
 			key = foe.key,
 			line = foe.line,
@@ -481,7 +498,7 @@ function hooks.over(bout, won: boolean?)
 				pay(person.player, foe)
 			end
 		end
-		say(fight, person.player, mine == true, first, person.got, bout.draw)
+		say(fight, person, mine == true, first, bout.draw)
 	end
 end
 
@@ -490,6 +507,7 @@ local function leave(player: any, silent: boolean?)
 	local fight = inside[player]
 	if fight then
 		local uid = uidOf(player)
+		local person = fight.people[uid]
 		out(fight, uid)
 		local row = ctx:Global().fights[fight.bout.id]
 		if row then
@@ -497,7 +515,7 @@ local function leave(player: any, silent: boolean?)
 		end
 		fight.bout:Remove(uid)
 		if not silent then
-			say(fight, player, false, false)
+			say(fight, person, false, false)
 		end
 	end
 end
@@ -662,6 +680,7 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 	})
 	local fight = fights[id]
 	fight.first = first
+	fight.loves = shy and size > 0 and not first and Loves[foe.line] or nil -- a kitten has no lights left to lose, and no heart
 	fight.single = shy and size < 3
 	local why
 	for index, player in players do

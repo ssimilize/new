@@ -17,6 +17,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 local Bar = require(script.Bar)
 local Config = require(ReplicatedStorage.Systems.Ring.Config)
 local Doors = require(script.Doors)
@@ -130,6 +131,45 @@ local function swap(index: number)
 	end
 end
 
+-- One of my silhouettes wears a small heart: that is how this one would love to be beaten. When it pops in that body the heart
+-- flies into its chest; once it is a kitten there is nothing left to win with it.
+local function love(size: any, Hud: any)
+	local mine = show
+	if not (Hud and Hud.Heart) or not size or mine.max == 0 then
+		return
+	end
+	Hud:Heart(size)
+	table.insert(backs, function()
+		Hud:Heart(nil)
+	end)
+	mine.Loves = function(hearts: number?)
+		local last = mine.max == 0
+		if not hearts then
+			if last then
+				Hud:Heart(nil)
+			end
+			return
+		end
+		Hud:Love(function(): Vector2?
+			local camera = Workspace.CurrentCamera
+			local at = camera and show == mine and camera:WorldToScreenPoint(mine:Chest())
+			return if at and at.Z > 0 then Vector2.new(at.X, at.Y) else nil
+		end, function()
+			if show ~= mine then
+				return
+			end
+			if last then
+				Hud:Heart(nil)
+			end
+			local it, stage = mine.it, ctx.Stage
+			stage.Fx:Burst("hearts", mine:Chest(), { size = math.max(0.5, it.tall / 8) })
+			stage.Sound:Play("heart", { pitch = 1 + 0.12 * (hearts - 1) })
+			stage.Sound:Voice(mine.row.foe.line, "happy", { body = mine.its, at = mine:Chest() })
+			it:Act("shy", 0.8)
+		end)
+	end
+end
+
 local function begin(row)
 	show = Show.new(ctx, uid, row)
 	bar = Bar.new(ctx, show, {
@@ -144,21 +184,25 @@ local function begin(row)
 		point(show:Wants())
 		ctx.Cue:Publish("Changed")
 	end
+	local Hud, Mount = ctx:Get("Hud"), ctx:Get("Mount")
+	local most = show:Side().most
 	show.Landed = function()
 		-- The first lights of her life: a house glows on the ladder until she takes it.
-		local Hud = ctx:Get("Hud")
-		if row.endless and Hud and Hud.Lit then
+		local now = show:Side().most
+		if row.endless and Hud and Hud.Lit and now > most then
 			bar:Refresh()
-			Hud:Lit(show:Side().most)
+			Hud:Lit(now)
+			ctx.Stage.Sound:Play("shape.lit", { body = now, first = true })
 		end
+		most = now
 	end
+	love(show:Side().love, Hud)
 	for _, event in early do
 		if event.fight == row.id then
 			show:Beat(Mirror.beat(event, whole, uid))
 		end
 	end
 	table.clear(early)
-	local Hud, Mount = ctx:Get("Hud"), ctx:Get("Mount")
 	if Hud then
 		Hud:Quiet("fight", true)
 	end

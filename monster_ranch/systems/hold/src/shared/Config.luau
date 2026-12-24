@@ -31,6 +31,7 @@ local Config = {
 	LEAST = 2, -- seconds before a game can be over (server)
 	MOST = 45, -- seconds: then it hops down by itself
 	RIGHT = 50, -- percent: held right
+	HEARTS = 3, -- so many one meeting can give
 }
 
 function Config.game(line: string): string

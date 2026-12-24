@@ -2,7 +2,7 @@
 --[[
 	Touch: the eight games of holding it, as a pure machine. One finger, no words: its body asks, the finger answers.
 
-		local s = Touch.new("rub", seed)
+		local s = Touch.new("rub", seed, begun?)     begun = so much of it is done already: it comes to be held by itself
 		Touch.step(s, dt, touch)       touch = { down, x, y }: on its body, 0, 0 the middle of its belly, y = 1 the top of its head
 		Touch.auto(s) -> touch         what would be right now: the hand that shows it, specs, films
 		Touch.share(s) -> 0..100       how much of it was held right
@@ -234,14 +234,14 @@ local Games: { [string]: any } = {
 }
 Touch.Games = Games
 
-function Touch.new(game: string, seed: number): any
+function Touch.new(game: string, seed: number, begun: number?): any
 	assert(Games[game], "Touch: there is no game called " .. tostring(game))
 	local s = {
 		game = game,
 		rng = Rng.new(seed),
 		t = 0,
-		full = 0,
-		good = 0,
+		full = begun or 0,
+		good = begun or 0,
 		right = 0,
 		wrong = 0,
 		hit = 0,

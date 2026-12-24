@@ -13,6 +13,8 @@
 		show:Wants() -> size | nil                the very first fight waits for a tap, and this one is right
 		show.Changed                              fn(): what one may tap is another now
 		show.Landed                               fn(): the lights of a shaken one have arrived with me
+		show.Loves                                fn(hearts | nil): it has popped; hearts = that was the body it loves
+		show:Chest() -> Vector3                   the middle of its body in the world
 		show:State(size) -> "now" | "can" | "no" | "chalk"     for the ladder        show:Hint() -> size | nil     teaching: this one
 		show:Sees(what)                           { beat, kitten = boolean } or { beat, body }: my trick has seen ahead
 		show:Hero() -> CFrame                     where she herself stands
@@ -129,6 +131,10 @@ function Show:Hero(): CFrame
 end
 
 -- Another pair: everybody who is not popping glides to where it wants them, the lens nods.
+function Show:Chest(): Vector3
+	return self.stand:World(self.it.at + Vector3.new(0, self.it.tall * 0.55, 0))
+end
+
 function Show:_pair()
 	local me = self:_me()
 	self.mine = if me then me.size else 1
@@ -817,6 +823,10 @@ function Show:_shrink(event)
 	self.it:Stars(self.stars)
 	if self.its > self.max then
 		self:_popFoe(self.max)
+	end
+	local mine = event.sides[self.uid]
+	if self.Loves then
+		self.Loves(mine and mine.hearts)
 	end
 	local me = self:_me()
 	local free = before - self.lights

@@ -47,14 +47,15 @@ return function(T, _Content)
 			-- A tie: they stand nose to nose. { fight, beat, at = the ring touches them, long = seconds it takes, foe = body, foeIndex,
 			-- who = { [u<id>] = true } may tap, sides = { u<id> = { body, monster } } }. Then comes Beat
 			"Nose",
-			-- { fight, beat, at, foe = body, sides = { u<id> = { body, won, tie, even?, spared, power?, gain, got, stars, id, monster, shows?, slid?, sprung? } },
+			-- { fight, beat, at, foe = body, sides = { u<id> = { body, won, tie, even?, spared, power?, gain, got, stars, id, monster, hearts?, shows?, slid?, sprung? } },
 			-- lost, shaken, lights, rests, power | false, shows?, slid?, sprung?, over | false, foeStars, foeIndex }
-			-- even = a tie that cost nobody a star; shows = its stuff did what it does; slid = its power slid off foil; sprung = its echo hit
+			-- hearts = it popped in the body it loves: so many she has now; even = a tie that cost nobody a star; shows = its stuff did what it does; slid = its power slid off foil; sprung = its echo hit
 			"Beat",
 		},
 		Topics = {
 			"Began", -- player, { fight, kind }
-			"Over", -- player, { fight, kind, won, foe = { key, line, stuff, coat, size }, beats, first, lights = of its lights now with her }: once for everybody in it
+			"Over", -- player, { fight, kind, won, foe = { key, line, stuff, coat, size }, beats, first, lights = of its lights now with her,
+			-- hearts = pops in the body it loves, loved = all of them, own = the one on the bridge }: once for everybody in it
 		},
 		-- On my screen: a fight begins (row), what I may tap is another now, it is over (won | nil)
 		Cues = { "Began", "Changed", "Ended" },

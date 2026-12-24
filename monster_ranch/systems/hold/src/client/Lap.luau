@@ -10,6 +10,7 @@
 		lap:Fed(food)                                   it eats out of the hand
 		lap:Back(place, size, joined) -> seconds        its lights go home into it; it hops off, is large again, and thanks her
 		lap:Keep(joined) -> seconds                     it hops down and waves
+		lap:Stay() -> seconds                           the first friend: hic, one light hops back into it, the others go to her
 		lap:Eye() -> CFrame, fov                        the lens
 		lap:Destroy(seconds)
 		Lap.Soon(ctx)                                   these hands will be seen in a moment (a fight has begun)
@@ -33,6 +34,7 @@ local TALL = 2
 local SIT = 0.55 -- seconds until it sits
 local HALF = TALL * 0.5
 local TEACH = 2.6 -- seconds without a finger until a hand shows it
+local HIC, STAY = 0.3, 2.9 -- the first friend: when the hiccup comes, how long the good end takes
 local PATIENCE = 1.5 -- it waits so long for hands that are still being made
 -- The hand that strokes: its face is what one looks at, never the back of a glove. Two fingers, a third as wide as it is.
 local SMALL = 0.62
@@ -62,7 +64,7 @@ function Lap.new(ctx, now, at)
 		now = now,
 		land = land,
 		base = CFrame.new(at.x, y, at.z) * A(0, at.yaw or 0, 0),
-		touch = Touch.new(now.game, now.seed),
+		touch = Touch.new(now.game, now.seed, if now.eager then 0.5 else 0),
 		t = 0,
 		phase = "sit", -- "play" "wait" "back" "keep"
 		since = 0,
@@ -119,6 +121,9 @@ function Lap.new(ctx, now, at)
 		end,
 	})
 	self:_mood()
+	if now.eager then
+		self:_say("happy")
+	end
 	return self
 end
 
@@ -414,6 +419,21 @@ function Lap:_circle(dt: number)
 				self.body:Gulp(0.4)
 			end
 		end
+		if self.phase == "stay" and self.since > HIC then
+			-- The first one was swallowed with the hiccup; the others are hers: to her, under the lens.
+			local mine = index > 1
+			light.gone = min(1, light.gone + dt / 0.45 * (if self.since > HIC + index * 0.24 then 1 else 0))
+			local to = if mine then self.base * V(0, 3.1, -0.9) else self.base * (SEAT + V(0, TALL * 0.5, 0))
+			at = at:Lerp(to, light.gone * light.gone) + V(0, sin(light.gone * pi) * 0.5, 0)
+			if light.gone >= 1 and not light.done then
+				light.done = true
+				light.part.CFrame = AWAY
+				self.ctx.Stage.Sound:Play("light", { count = index })
+				if not mine then
+					self.body:Gulp(0.4)
+				end
+			end
+		end
 		if not light.done then
 			light.part.CFrame = CFrame.new(at)
 		end
@@ -434,14 +454,25 @@ function Lap:Step(dt: number, finger: any)
 		self:_go("play")
 	elseif self.phase == "play" then
 		self:_play(dt, finger)
+	elseif self.phase == "stay" then
+		self:_stay()
 	end
 	if self.leaving then
 		self:_leave(dt)
 	else
 		local x, y, z, pitch, yaw, roll, tall = self:_ask()
 		local drop = 1 - soft(self.since / SIT)
-		if self.phase == "sit" then
+		if self.phase == "sit" and self.now.eager then
+			-- By itself: out of the grass, one somersault, into her hands.
+			local u = min(1, self.since / SIT)
+			y += -3.2 * (1 - u) + sin(u * pi) * 2.4
+			z -= 5 * (1 - u)
+			pitch -= 360 * (1 - soft(u))
+		elseif self.phase == "sit" then
 			y += drop * 2.6 - sin(min(1, self.since / SIT) * pi) * 0.1
+		end
+		if self.phase == "stay" then
+			pitch += 17 * (1 - soft((self.since - 1.1) / 0.3)) -- belly up, until it has all of it
 		end
 		y += sin(self.hop * pi) * 0.22
 		roll += sin(self.wrong * 26) * 15 * self.wrong
@@ -497,6 +528,26 @@ function Lap:Keep(joined: boolean): number
 	self.leaving = { from = 0.25, to = nil, size = 0, joined = joined, pop = true }
 	self.ctx.Stage.Sound:Play("hold.keep")
 	return if joined then 0.9 else 1.7
+end
+
+function Lap:Stay(): number
+	self:_go("stay")
+	return STAY
+end
+
+function Lap:_stay()
+	local was, t = self.stayed or 0, self.since
+	self.stayed = t
+	if was < HIC and t >= HIC then
+		self.hop = 1
+		self.body:Squash(0.3)
+		self:_say("surprised")
+	elseif was < 1.3 and t >= 1.3 then
+		self.hop = 1
+		self:_say("happy")
+		self.body:Do("cheer", { seconds = 1.2 })
+		self:_hearts(8)
+	end
 end
 
 function Lap:_leave(dt: number)

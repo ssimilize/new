@@ -125,6 +125,45 @@ return function(t)
 		expect(c:Problems()).toEqual({})
 	end)
 
+	it("the first friend: stroked, hic, and it stays, with no picture to choose", function()
+		local _, p, c, hold = phone({
+			line = "budling",
+			stuff = "ink",
+			size = 2,
+			way = "giveBack",
+			lights = 3,
+			own = true,
+			hearts = true,
+		})
+		local lap = plays(c, hold)
+		c:Advance(0.5)
+		expect(lap.phase).toBe("stay")
+		expect(c:HasText("?")).toBe(false)
+		expect(until_(c, 6, function()
+			return hold:Lap() == nil
+		end)).toBe(true)
+		expect(#c:Store("profile.Friends.team")).toBe(2)
+		expect(p ~= nil).toBe(true)
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("who was beaten as it loves jumps into the hands by itself, half content", function()
+		local _, _, c, hold = phone({
+			line = "budling",
+			stuff = "ink",
+			size = 2,
+			way = "giveBack",
+			lights = 3,
+			loves = 2,
+			eager = true,
+		})
+		local lap = hold:Lap()
+		expect(lap.touch.full).toBe(0.5)
+		plays(c, hold)
+		c:Advance(1)
+		expect(c:Problems()).toEqual({})
+	end)
+
 	it("a lost word is said again", function()
 		local h, p, c, hold =
 			phone({ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 })

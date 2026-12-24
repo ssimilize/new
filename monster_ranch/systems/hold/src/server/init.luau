@@ -5,11 +5,15 @@
 	Session   now = false | { key = false | key, line, stuff, coat, size, game, at, lights, done, first, hearts, need, seed }
 	                 lights = how many of its lights fly around her now      first = this one still gives hearts today
 	                 done = the touch game is over                          hearts, need = what its family thinks of her
+	                 left = so many hearts this meeting can still give      eager = every pop of it was the one it loves: it
+	                 jumps into her hands by itself, half content already   own = the first friend of all: it is only stroked,
+	                 one light hops back into it, and it stays
 	Hears     Ring.Over
 
 	API
 	  Hold:Offer(player, row) -> boolean
-	      row = { key?, line, stuff, coat?, size, way, hearts?, lights?, first? }
+	      row = { key?, line, stuff, coat?, size, way, hearts?, lights?, first?, loves?, eager?, own? }
+	      loves = pops in the body it loves (Ring.Over), a heart each
 	      hearts = true: full trust for the other 29 ways; it comes along whatever happens, even if she leaves in the middle
 	  Hold:Now(player) -> now | nil
 ]]
@@ -37,6 +41,15 @@ end
 function Hold:Now(player: any): any
 	local mine = hands[player]
 	return mine and mine.now or nil
+end
+
+-- What one meeting is worth: winning, the pops it loved, its Big given back, a treat; three hearts at most (NUMBERS.md 15).
+local function trust(player: any, now: any, n: number)
+	local more = math.min(n, now.left)
+	if now.first and more > 0 then
+		now.left -= more
+		now.hearts = Friends:Trust(player, now.line, more)
+	end
 end
 
 function Hold:Offer(player: any, row: any): boolean
@@ -68,8 +81,12 @@ function Hold:Offer(player: any, row: any): boolean
 		first = row.first ~= false,
 		hearts = hearts,
 		need = TRUST[Lines.ById[row.line].rarity],
+		left = Config.HEARTS,
+		eager = row.eager == true,
+		own = row.own == true,
 		seed = ctx.Rng:Int(1, 1e6),
 	}
+	trust(player, now, math.min(row.loves or 0, Config.HEARTS - 1)) -- one is for the holding
 	local mine = { row = row, now = now, stands = key }
 	hands[player] = mine
 	ctx:Session(player).now = now
@@ -126,10 +143,10 @@ function Hold._over(player: any, back: boolean): string | false
 	return joined or false
 end
 
-local function trust(player: any, now: any, n: number)
-	if now.first then
-		now.hearts = Friends:Trust(player, now.line, n)
-	end
+-- Its Big goes back into it.
+local function give(player: any, now: any)
+	local n = if now.key then Big:GiveBack(player, now.key) else 0
+	ctx.Bus:Publish("Given", player, { key = now.key, lights = n })
 end
 
 local function answer(player: any, now: any, over: boolean, back: boolean): any
@@ -150,6 +167,7 @@ local function idle(player: any, now: any): boolean
 	return now.hearts >= now.need
 		or not now.first
 		or now.fed
+		or now.left == 0
 		or Bag:Count(player, "treat", Config.favourite(now.line)) == 0
 end
 
@@ -177,6 +195,10 @@ function Hold.Init(context)
 			player,
 			{ key = now.key, line = now.line, right = args.share >= Config.RIGHT }
 		)
+		if now.own then
+			give(player, now)
+			return answer(player, now, true, true)
+		end
 		return answer(player, now, hands[player].row.hearts and now.lights == 0 or idle(player, now), false)
 	end)
 
@@ -186,9 +208,8 @@ function Hold.Init(context)
 			if not now.done or now.lights == 0 then
 				ctx:Fail("There is nothing to give back yet.")
 			end
-			local n = if now.key then Big:GiveBack(player, now.key) else 0
 			trust(player, now, 1)
-			ctx.Bus:Publish("Given", player, { key = now.key, lights = n })
+			give(player, now)
 		end
 		return answer(player, now, true, args.back)
 	end)
@@ -232,6 +253,10 @@ function Hold.Init(context)
 				way = "giveBack",
 				lights = what.lights,
 				first = what.first,
+				loves = what.hearts,
+				eager = what.loved,
+				own = what.own,
+				hearts = what.own,
 			})
 		end
 	end)
