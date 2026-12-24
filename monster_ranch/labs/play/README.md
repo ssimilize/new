@@ -42,6 +42,7 @@ return {
 | `wire` | how large an unreliable packet may be and how many get lost |
 | `home` | with 1 or 2 clients: a house out of the pocket through its four sizes, a tower, the room, the neighbour, night (film two, shots 1, 2, 5, 12) |
 | `bricks` | four bricks from kitten to hill, then thirty round a curve, set off by walking into the first: frames while they fall, things (film two, shots 3 and 4; lane tools) |
+| `fight` | two whole fights, tapped through the ladder 0.45 s after the wild one has changed: a house and what comes after it, an old hill; frames and beats of each (lane ring) |
 | `gong` | twenty bots who ride, sixty monsters, twenty hills at the weakest quality: frames, draws, memory (NUMBERS 14.11) |
 
 The clients share this PC: their frames say which system is dear and whether something jumps, not how fast a phone is. Windows that are not in front
