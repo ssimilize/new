@@ -1,0 +1,96 @@
+--[[
+	Toon, client: the toys of Toon Meadows as one feels them. Nothing explains itself with words: a cannon that looks about, a balloon that
+	tugs at its rope, prints in the grass, one of which has exactly my size, stones that sound.
+
+	  Shot     the hat cannon      Float    the balloons, mine and the others'      Prints   four dents and five wet stones
+	  Bell     the gong stone, which knows a minute before who will wake
+
+	Hears     Fact (server); global.Toon; the jump button
+	Asks      Mount: Place Size Busy Seen Take Give Carry Fling      Land: All Height Lay      Hud: Offer      Hills: global.Hills.next, coming
+	Cue       Chord: Bolster's three notes on the stones, one after the other
+]]
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local Shared = game:GetService("ReplicatedStorage").Systems.Toon
+local Config = require(Shared.Config)
+local Bell = require(script.Bell)
+local Float = require(script.Float)
+local Prints = require(script.Prints)
+local Shot = require(script.Shot)
+
+local Toon =
+	{ Name = "Toon", Dependencies = { "Big", "Land", "Mount" }, OptionalDependencies = { "Hud", "Hills" } }
+
+local ctx: any, Mount: any
+local shot: any, float: any, prints: any, bell: any
+local offer: any = nil -- { what, stop }: the one prompt of this land
+
+local function near(at: Vector3): boolean
+	return at.X * at.X + at.Z * at.Z < Config.NEAR * Config.NEAR
+end
+
+local function stick(): (number, number)
+	local character = Players.LocalPlayer.Character
+	local human = character and character:FindFirstChildOfClass("Humanoid")
+	local way = human and human.MoveDirection
+	return if way then way.X else 0, if way then way.Z else 0
+end
+
+local function look()
+	local Hud = ctx:Get("Hud")
+	local at = Mount:Place().Position
+	local want = nil
+	if near(at) and Hud then
+		want = shot:Offer(at) or float:Offer(at) or bell:Offer(at)
+	end
+	if (offer and offer.what) == (want and want.what) then
+		return
+	end
+	if offer then
+		offer.stop()
+		offer = nil
+	end
+	if want then
+		offer = { what = want.what, stop = Hud:Offer("toon", want) }
+	end
+end
+
+function Toon.Init(context)
+	ctx = context
+	Mount = ctx:Get("Mount")
+	shot, float, prints, bell = Shot.new(ctx), Float.new(ctx, stick), Prints.new(ctx), Bell.new(ctx)
+	Toon._shot, Toon._float, Toon._prints, Toon._bell = shot, float, prints, bell -- for specs and scenes
+	ctx.Net:On("Fact", function(fact)
+		if fact.what == "chord" then
+			prints:Chord(fact.users)
+		elseif fact.what == "gong" then
+			bell:Rings(fact.user, fact.size)
+		else
+			shot:Fact(fact)
+		end
+	end)
+end
+
+function Toon.Start()
+	ctx.Bin:Add(UserInputService.JumpRequest:Connect(function()
+		shot:Press()
+		float:Press()
+	end))
+	ctx.Store:WhenReady(function()
+		ctx:OnStep(function(dt)
+			local at, beat = Mount:Place().Position, ctx.Stage.LandBeat()
+			local here = near(at)
+			shot:Step(dt, at, beat, here)
+			float:Step(dt, at, here)
+			bell:Step(dt, at, here)
+		end, { name = "Toys" })
+		ctx:OnStep(function()
+			local at = Mount:Place().Position
+			prints:Step(at, ctx.Stage.LandBeat(), near(at))
+		end, { name = "Prints", hz = 20 })
+		ctx:OnStep(look, { name = "Look", hz = 5 })
+	end)
+end
+
+return Toon

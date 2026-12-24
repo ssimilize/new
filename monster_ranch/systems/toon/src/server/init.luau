@@ -161,7 +161,7 @@ function Toon.Init(context)
 	Bag, Big, Mount = ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Mount")
 	dents, rang = Dents.new(), -math.huge
 	local state = ctx:Global()
-	state.dents, state.floats, state.empty = { 0, 0, 0, 0 }, {}, {}
+	state.dents, state.floats, state.empty = { 0, 0, 0, 0 }, {}, { 0, 0, 0, 0 }
 	ctx.Net:Handle("Cannon", cannon)
 	ctx.Net:Handle("Float", float)
 	ctx.Net:Handle("Gong", gong)
