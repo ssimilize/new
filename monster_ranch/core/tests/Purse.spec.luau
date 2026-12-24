@@ -35,7 +35,9 @@ return function(t)
 				local all, least = frame(1 / 60)
 				expect(all < 0.0056 and least > 0.0002).toBe(true)
 				all, least = frame(1 / 20) -- a weak phone
-				expect(all < 0.0036 and least > 0.0002).toBe(true)
+				expect(all < 0.005 and least > 0.0002).toBe(true)
+				local slow = frame(1 / 11) -- a machine on its knees: as much in a second, or it never gets done
+				expect(slow * 11 > 0.05 and slow < 0.008).toBe(true)
 			end
 		)
 	end)
