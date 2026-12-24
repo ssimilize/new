@@ -243,4 +243,11 @@ for n = 1, #NAILS do
 	end
 end
 
+-- Her face, which stands up out of the bell, and the lights of the night.
+for _, more in { require(script.Parent.FaceKit) :: any, require(script.Parent.NightKit) :: any } do
+	for name, make in more do
+		kit[name] = make
+	end
+end
+
 return kit

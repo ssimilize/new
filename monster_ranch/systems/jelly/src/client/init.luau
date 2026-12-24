@@ -26,6 +26,7 @@ local Frog = require(script.Frog)
 local Hall = require(script.Hall)
 local Heads = require(script.Heads)
 local Hics = require(script.Hics)
+local Night = require(script.Night)
 local Show = require(script.Show)
 local Sock = require(script.Sock)
 local Sugar = require(script.Sugar)
@@ -38,7 +39,7 @@ local DEEP = -60 -- below this she is in a room under the land
 local WAVE = 45 -- and the wave of the cow, at its splash
 
 local ctx: any, Mount: any, Land: any
-local bouncer: any, show: any, frog: any, sock: any, hall: any, hics: any, sugar: any, fish: any, heads: any
+local bouncer: any, show: any, frog: any, sock: any, hall: any, hics: any, sugar: any, fish: any, heads: any, night: any
 local steps, harp = Toys.steps(), Toys.harp()
 local was: number? = nil -- the beat of the last frame
 local lastX: number? = nil -- where I was on the bridge
@@ -55,6 +56,17 @@ local function stick(): (number, number)
 	local human = character and character:FindFirstChildOfClass("Humanoid")
 	local way = human and human.MoveDirection
 	return if way then way.X else 0, if way then way.Z else 0
+end
+
+-- Water that throws her back: the lagoon, and Whale Bay for whoever has brought its sea back (story). On a deck there is none.
+local function wet(x: number, z: number): boolean
+	if Mount.Deck and Mount:Deck() then
+		return false
+	elseif Place.water(x, z) then
+		return true
+	end
+	local Story = if Place.bay(x, z) then ctx:Get("Story") else nil
+	return Story ~= nil and Story:Land("jelly").step > 0
 end
 
 -- What is under this spot: the highest skin she can stand on, or the water, or the ground.
@@ -87,7 +99,7 @@ local function under(x: number, y: number, z: number): (number?, string?)
 	if best and best > ground then
 		return best, thing.recipe
 	elseif ground < water - tall * 0.2 then -- she swims, more or less
-		return math.max(ground, water - tall * 0.55), if Place.water(x, z) then "water" else "ground"
+		return math.max(ground, water - tall * 0.55), if wet(x, z) then "water" else "ground"
 	end
 	return ground, "ground"
 end
@@ -154,10 +166,12 @@ local function step(dt: number)
 		sugar:Clear()
 		fish:Clear()
 		heads:Clear()
+		night:Clear()
 		return
 	end
 	show:Step(dt, beat, before, Clock.breath(ctx:Now()))
 	heads:Step(Land:Hour())
+	night:Step(at, Land:Dark(), ctx:Now())
 	hall:Step(at, beat)
 	if hall:In() then
 		bouncer:Step(dt)
@@ -200,7 +214,7 @@ function Jelly.Init(context)
 	show = Show.new(ctx)
 	frog, sock, hall = Frog.new(ctx), Sock.new(ctx), Hall.new(ctx)
 	hics, sugar, fish = Hics.new(ctx), Sugar.new(ctx), Fish.new(ctx)
-	heads = Heads.new(ctx)
+	heads, night = Heads.new(ctx), Night.new(ctx)
 	bouncer = Bouncer.new({
 		place = function()
 			return Mount:Place().Position
@@ -236,7 +250,8 @@ function Jelly.Init(context)
 			ctx.Cue:Publish("Bounced", what)
 		end,
 	})
-	Jelly._fish, Jelly._heads = fish, heads
+	Jelly._fish, Jelly._heads, Jelly._show = fish, heads, show
+	Jelly._night = night
 	Jelly._bouncer, Jelly._frog, Jelly._sock, Jelly._hall, Jelly._sugar = bouncer, frog, sock, hall, sugar -- for specs and scenes
 end
 
@@ -263,6 +278,7 @@ function Jelly.Start()
 		sugar:Clear()
 		fish:Clear()
 		heads:Clear()
+		night:Clear()
 	end)
 end
 

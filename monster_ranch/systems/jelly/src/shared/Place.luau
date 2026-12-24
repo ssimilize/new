@@ -11,6 +11,7 @@
 	  Place.HEADS  { word }                the four on the jars, clockwise: jelly/<word>
 	  Place.TUBS   { x, z }                around here somebody has the hiccups (server/Hiccups)
 	  Place.MOUTH  { x, z, r }             Place.water(x, z) -> boolean     the lagoon itself, not the ponds of the land
+	  Place.bay(x, z) -> boolean           Whale Bay and the strait to it: water that bounces, for whoever has brought its sea back
 	  Place.step(x, z) -> 1..5 | nil       which gumdrop is this
 ]]
 
@@ -18,6 +19,8 @@ local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
 
 local X, Z = Lands.ById.jelly.x, Lands.ById.jelly.z
 local UP, RIM, HIGH = 12, 124, 30 -- her bell: world_jelly/Kit/floor
+local THICK = 8.7 -- her skin stands so much over the dome it is drawn on: measured on the mesh
+local BEND, FOOT = 0.86, 1.045 -- from here on her rim goes down to the water, as steep as one can walk
 local SHORE = 300
 
 local Place = {
@@ -25,7 +28,7 @@ local Place = {
 	Z = Z,
 	SHORE = SHORE,
 	MOUTH = { x = X, z = Z - 91, r = 17 },
-	BUBBLE = { x = X, y = 44, z = Z - 91, scale = 0.8 },
+	BUBBLE = { x = X, y = 53, z = Z - 91, scale = 0.8 },
 	COW = { x = X + 190, y = 169, z = Z - 210 }, -- on the highest slice; she looks to the middle
 	STEPS = {
 		{ x = X + 60, z = Z - 419, r = 10 },
@@ -46,10 +49,11 @@ local Place = {
 function Place.face(x: number, z: number): number?
 	local dx, dz = x - X, z - Z
 	local r = math.sqrt(dx * dx + dz * dz) / RIM
-	if r > 0.99 then
+	if r > FOOT then
 		return nil
 	end
-	return UP + HIGH * (1 - r ^ 2.4) - 9 * math.max(0, r - 0.86) / 0.14
+	local top = UP + HIGH * (1 - math.min(r, BEND) ^ 2.4) + THICK
+	return top - (top - 2) * math.max(0, r - BEND) / (FOOT - BEND)
 end
 
 function Place.bridge(x: number, z: number): boolean
@@ -66,6 +70,11 @@ end
 
 function Place.water(x: number, z: number): boolean
 	return (x - X) ^ 2 + (z - Z) ^ 2 < SHORE * SHORE
+end
+
+function Place.bay(x: number, z: number): boolean
+	return (x - X) ^ 2 + (z - Z - 505) ^ 2 < 150 * 150
+		or math.abs(x - X) < 62 and z - Z > SHORE - 40 and z - Z < 400
 end
 
 function Place.step(x: number, z: number): number?

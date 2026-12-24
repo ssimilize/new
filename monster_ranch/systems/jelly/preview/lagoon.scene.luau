@@ -1,4 +1,4 @@
--- The lagoon: Medusa's face with a horse on it, a bounce in time seen from the side, the bubble, the cow, the bridge.
+-- The lagoon: the bridge, the steps, the cow, the keys, the toe, the floor in the Long Breath. Her face: jelly/face; the beat: jelly/bounce.
 -- python tools/shot.py jelly/lagoon --size 568x320 --scale 1 --strip 4
 return function(s)
 	local replicated = game:GetService("ReplicatedStorage")
@@ -13,7 +13,7 @@ return function(s)
 		c:Advance(1)
 	end)
 	s.Core.World.Kit:Ready(s.Core.World.Kit:Names("jelly"), 100)
-	local Jelly, Mount = c.kernel:Get("Jelly"), c.kernel:Get("Mount")
+	local Jelly = c.kernel:Get("Jelly")
 	local function look(from, to, wide)
 		s:Camera(
 			CFrame.lookAt(
@@ -24,23 +24,7 @@ return function(s)
 		)
 	end
 	s:Step(2)
-	look({ 0, 260, 360 }, { 0, 20, 0 })
-	s:Shot("the face")
-	look({ 120, 60, 130 }, { 30, 45, 40 })
-	-- In time, five times: she climbs.
 	local Stage = s.Core.Stage
-	for n = 1, 420 do
-		local flight = Jelly:Flight()
-		if flight and flight.till - Stage.LandBeat() < 0.12 then
-			Jelly._bouncer:Tap()
-		end
-		s:Step(1 / 30)
-		if n % 35 == 0 then
-			local at = Mount:Place().Position
-			look({ 150, 60, 170 }, { 30, math.max(45, at.Y * 0.6), 40 }, 64)
-			s:Shot(string.format("bounce %d, %.0f high", Jelly:Count(), at.Y))
-		end
-	end
 	look({ 0, 55, 420 }, { 0, 14, 330 })
 	s:Shot("the bridge")
 	look({ 60, 60, -330 }, { 60, 20, -470 })

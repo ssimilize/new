@@ -1,5 +1,5 @@
 --[[
-	Show: what moves with the beat and what one sees of a bounce. The bubble Medusa blows, the cow on her diving board, rings where
+	Show: what moves with the beat and what one sees of a bounce. Her face (Face), the bubble Medusa blows, the cow on her diving board, rings where
 	somebody has touched the skin of a thing.
 
 		local show = Show.new(ctx)
@@ -13,6 +13,8 @@ local Shared = game:GetService("ReplicatedStorage").Systems.Jelly
 local Beat = require(Shared.Beat)
 local Clock = require(Shared.Clock)
 local Place = require(Shared.Place)
+local Face = require(script.Parent.Face)
+local Thing = require(script.Parent.Thing)
 
 local Show = {}
 Show.__index = Show
@@ -23,7 +25,7 @@ local PINK, LEMON, MINT =
 	Color3.fromRGB(255, 150, 210), Color3.fromRGB(255, 236, 130), Color3.fromRGB(150, 255, 220)
 
 function Show.new(ctx: any): any
-	return setmetatable({ ctx = ctx, theirs = nil }, Show)
+	return setmetatable({ ctx = ctx, theirs = nil, face = Face.new(ctx) }, Show)
 end
 
 -- As long as the land puts a bubble and a cow there itself, mine stay away.
@@ -43,51 +45,10 @@ function Show:_mine(name: string): boolean
 	return not self.theirs[name]
 end
 
--- One thing of the kit that changes its size every frame.
-local function thing(self: any, name: string, cframe: CFrame): any
-	local instance = self.ctx.World.Kit:Put(name, cframe, { shadow = false })
-	local one = { instance = instance, parts = {} }
-	local function read()
-		table.clear(one.parts)
-		local list = instance:GetDescendants()
-		table.insert(list, instance)
-		for _, part in list do
-			if part:IsA("BasePart") then
-				table.insert(one.parts, {
-					part = part,
-					size = part.Size,
-					offset = instance:GetPivot():ToObjectSpace(part.CFrame),
-				})
-			end
-		end
-	end
-	read()
-	one.stop = self.ctx.World.Kit:Watch(instance, read)
-	return one
-end
-
-local function set(one: any, cframe: CFrame, scale: number)
-	if one.instance:IsA("Model") then
-		one.instance.WorldPivot = cframe
-	end
-	for _, row in one.parts do
-		row.part.Size = row.size * scale
-		row.part.CFrame = cframe * (row.offset.Rotation + row.offset.Position * scale)
-	end
-end
-
-local function drop(self: any, one: any)
-	if one.stop then
-		one.stop()
-	end
-	set(one, one.instance:GetPivot(), 1)
-	self.ctx.World.Kit:Drop(one.instance)
-end
-
 function Show:_gum(beat: number, was: number, held: number)
 	local at = Place.BUBBLE
 	if not self.gum then
-		self.gum = thing(self, "jelly/gum", CFrame.new(at.x, at.y, at.z))
+		self.gum = Thing.new(self.ctx, "jelly/gum", CFrame.new(at.x, at.y, at.z))
 	end
 	local size = Clock.gum(beat)
 	local scale = math.max(0.02, size) * at.scale
@@ -96,11 +57,12 @@ function Show:_gum(beat: number, was: number, held: number)
 	scale *= 1 + 0.05 * fear * math.sin(beat * 40)
 	-- In the Long Breath it does not burst: it has swallowed the lagoon, and quivers with it.
 	scale += (at.scale * HELD * (1 + 0.012 * math.sin(beat * 2.4)) - scale) * held
-	set(self.gum, CFrame.new(at.x, at.y - 14 + 19 * scale, at.z), scale)
+	self.gum:Set(CFrame.new(at.x, at.y - 14 + 19 * scale, at.z), scale)
 	if held == 0 and Beat.passed(was, beat, Clock.GUM) then
 		local middle = Vector3.new(at.x, at.y, at.z)
 		self.ctx.Stage.Fx:Burst("bubbles", middle, { size = 10, colour = PINK })
 		self.ctx.Stage.Sound:Play("pop", { at = middle, pitch = 0.5 })
+		self.face:Laugh(1.4) -- for as long as her mouth is free
 	end
 end
 
@@ -109,7 +71,7 @@ function Show:_cow(beat: number, was: number)
 	local home = CFrame.lookAt(Vector3.new(at.x, at.y, at.z), Vector3.new(Place.X, at.y, Place.Z))
 		* CFrame.Angles(0, math.pi, 0) -- a front is +z
 	if not self.cow then
-		self.cow = thing(self, "jelly/cow", home)
+		self.cow = Thing.new(self.ctx, "jelly/cow", home)
 	end
 	local what, share = Clock.cow(beat)
 	local way = Vector3.new(Place.X - at.x, 0, Place.Z - at.z).Unit
@@ -128,7 +90,7 @@ function Show:_cow(beat: number, was: number)
 	else
 		cframe = home * CFrame.new(0, math.abs(math.sin(beat * math.pi / 2)) * 1.2, 0)
 	end
-	set(self.cow, cframe, scale)
+	self.cow:Set(cframe, scale)
 	local splash = Clock.WIGGLE + Clock.DIVE
 	if Beat.passed(was, beat, Clock.COW, splash) then
 		local wet = Vector3.new(at.x, 0, at.z) + way * 70
@@ -138,13 +100,14 @@ function Show:_cow(beat: number, was: number)
 	end
 end
 
-function Show:Step(_dt: number, beat: number, was: number, held: number)
+function Show:Step(dt: number, beat: number, was: number, held: number)
 	if self:_mine("gum") then
 		self:_gum(beat, was, held)
 	end
 	if self:_mine("cow") then
 		self:_cow(beat, was)
 	end
+	self.face:Step(dt, beat, math.max(Clock.gum(beat), held), held)
 	local before = self.held or held
 	self.held = held
 	if before == 0 and held > 0 or before == 1 and held < 1 then
@@ -159,6 +122,7 @@ function Show:Step(_dt: number, beat: number, was: number, held: number)
 end
 
 function Show:Bounced(what: any)
+	self.face:Bounced(what)
 	local Stage = self.ctx.Stage
 	local at = Vector3.new(what.x, what.y + 0.3, what.z)
 	Stage.Sound:Play(
@@ -192,9 +156,10 @@ end
 
 function Show:Clear()
 	self.held = nil
+	self.face:Clear()
 	for _, name in { "gum", "cow" } do
 		if self[name] then
-			drop(self, self[name])
+			self[name]:Drop()
 			self[name] = nil
 		end
 	end
