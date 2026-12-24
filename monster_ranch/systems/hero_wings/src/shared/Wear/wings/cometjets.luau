@@ -14,9 +14,9 @@ local V = Vector3.new
 local JOINT = V(0.85, 2.85, 0.56)
 -- foot and end of each, standing; fly = where it points in the flight, dive = in a dive
 local JETS = {
-	{ V(0.98, 2.98, 0.62), V(2.26, 3.45, 0.82), V(0.72, -0.86, 0.62), V(0.16, -1, 0.3) },
-	{ V(1.0, 2.8, 0.64), V(2.24, 2.69, 0.84), V(0.95, -0.9, 0.1), V(0.24, -1, 0.02) },
-	{ V(0.95, 2.64, 0.62), V(1.92, 2.0, 0.84), V(0.68, -0.94, -0.42), V(0.14, -1, -0.24) },
+	{ V(0.98, 2.98, 0.62), V(2.22, 3.45, 1.3), V(0.72, -0.86, 0.62), V(0.16, -1, 0.3) },
+	{ V(1.0, 2.8, 0.64), V(2.2, 2.69, 1.34), V(0.95, -0.9, 0.1), V(0.24, -1, 0.02) },
+	{ V(0.95, 2.64, 0.62), V(1.9, 2.0, 1.28), V(0.68, -0.94, -0.42), V(0.14, -1, -0.24) },
 }
 
 return {
@@ -191,9 +191,10 @@ return {
 			local long = (tip - foot).Magnitude
 			local face = way:Cross(Vector3.yAxis):Cross(way).Unit -- up on it
 			local near = Near.line({ foot, tip })
-			-- The tubes point to her sides and end round. The drawing shows six round lights from the front and six from behind: each
-			-- is a porthole that goes right through the tube, near its end.
+			-- The tubes point to her sides and a little back, and end round. The drawing shows six round lights from the front, six from
+			-- behind and three from the side: a porthole that goes right through each tube, near its end, is all of them.
 			local eye = tip - way * 0.215
+			local through = V(-way.Z, 0, way.X).Unit -- level, and square to the tube, or its bow would cover a part of the light
 			local function on(which: number): any
 				return function(x, _, _, to)
 					to[1], to[2] = chains[if x > 0 then 1 else -1].bones[which], 1
@@ -229,8 +230,8 @@ return {
 					end,
 				}
 			)
-			for i, one in { { 0.205, 0.258, plum }, { 0.165, 0.276, c.glow } } do
-				local across = V(0, 0, one[2])
+			for i, one in { { 0.205, 0.283, plum }, { 0.165, 0.301, c.glow } } do
+				local across = through * one[2]
 				w:Put(
 					Sweep.make({
 						path = { eye - across, eye + across },
@@ -253,8 +254,8 @@ return {
 						-- Only its face is dark: seen from the side it is a part of the tube.
 						after = if i == 1
 							then function(shape)
-								w.Cut.split(shape, function(_, _, z)
-									return math.abs(z - eye.Z) - 0.235
+								w.Cut.split(shape, function(x, y, z)
+									return math.abs((V(math.abs(x), y, z) - eye):Dot(through)) - 0.26
 								end, w.ink)
 							end
 							else nil,
