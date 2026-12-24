@@ -596,6 +596,7 @@ function Minute:_wake(dt: number)
 	self:_at(0, "you", function()
 		self.rider:Face("laugh")
 		self.mama:Mood("calm")
+		self.mama.squashX, self.mama.squashV = 0, 0 -- she sleeps: whatever has just put her on does not swing in the first picture
 	end)
 	if t < EYES.hop then
 		self.rider:Pose("sit", {
@@ -612,7 +613,7 @@ function Minute:_wake(dt: number)
 		self:_at(EYES.hop + HOP, "sits", function()
 			self.rider:Pose("sit")
 			self.rider:Face("sparkle")
-			self.mama:Squash(0.12)
+			self.mama:Squash(0.05)
 		end)
 	end
 	local blinks = t >= EYES.blink and t < EYES.blink + BLINK
@@ -633,7 +634,7 @@ function Minute:_wake(dt: number)
 	end)
 	self:_at(EYES.both, "awake", function()
 		self.mama:Mood("happy")
-		self.mama:Squash(-0.25)
+		self.mama:Squash(-0.08) -- hardly: a whole hill stretches
 		self:_play("pop", { at = self:_head().Position, pitch = 0.75 })
 	end)
 	-- Her other bodies are made while the picture is still close to his face.
@@ -1479,6 +1480,7 @@ function Minute:_rideEye(dt: number): (CFrame, number)
 	local tall = studs(3)
 	local place = CFrame.new(self.at) * CFrame.Angles(0, self.eyeYaw, 0)
 	local from, goal, fov
+	local nods = false -- the whole first flight goes with her head: she breathes and stretches, and he sits on it
 	if self.size ~= 3 then
 		if self.seated or self.boards then
 			-- She shrank under the eye: down after her.
@@ -1513,6 +1515,7 @@ function Minute:_rideEye(dt: number): (CFrame, number)
 		self.seated = true
 		self.circled = (self.circled or 0) + dt
 		local f, g, wide, on
+		nods = self.wade == nil
 		if self.wade then
 			self.wade += dt
 			f, g, wide, on = Flight.wade(self.wade)
@@ -1528,7 +1531,7 @@ function Minute:_rideEye(dt: number): (CFrame, number)
 	if self.size == 3 then
 		-- Near him the eye goes where her head goes: he is close there, and would nod out of the picture.
 		local head = CFrame.new(self.at) * CFrame.Angles(0, yaw, 0) * (self:_nods(dt) * tall)
-		local off = (head - place * (Flight.CROWN * tall)) * self.on
+		local off = (head - place * (Flight.CROWN * tall)) * (if nods then 1 else self.on)
 		from, goal = from + off, goal + off
 		self.leftFrom, self.leftGoal = place:PointToObjectSpace(from), place:PointToObjectSpace(goal)
 	end

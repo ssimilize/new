@@ -1,16 +1,17 @@
 # Lane start: the first evening of the open world
 
-**The bot, 24 Dec 2026, 18:56Z: 17 of 17 steps reached**, fresh save, one go, on the real servers, 10 s of real time (`lune run scripts/evening`, table:
-`previews/reports/evening.md`). Three players side by side: 17 of 17. With a minute of nonsense before every step: 16 of 17 (the door of the Hollow had shut, as it should).
+**The bot, 24 Dec 2026, 16:40, from committed code, seeds 1, 2, 3: first evening 22 of 23 steps, second evening 17 of 22.** Tables: `previews/reports/evening.md`,
+`evening_day2.md`, stars per minute `pay.md`. Commands: `lune run scripts/evening [-- --day 2 | --players 6 | --try <task> | --pay | --release 14]`.
 
-- Three numbers of the diary: kitten 71 % of the time (too much, half of it is waiting for the eye at home), 18 different activities in the first ten minutes and
-  2 in the second, longest stretch without anything new 9:27. The bot knows everything and is through in 10:30; the pace of a person is not in it yet.
-- Found by it: after the honest scales she stands 83 s without a light of her own (`Big:Forget` keeps lent lights away; asked body, #1738).
-- Minute one: rebuilt to the lead's notes and committed; strip of 18:41Z looked at. Being mended: the kitten's face to the lens, the first picture (her face larger, he on
-  her brow, the open eye), drops of light, "a hill again", the lake from the side.
-- Red until 18:41Z, mended, not run again: the film's frames and ladder, first minutes and red thread on a phone (all four stopped at one leftover line in `Hop`).
-- The first evening has a clock of its own (morning, golden, night): rule green; the screen follows as soon as land reads `Story:Hour()` (#1696).
-- Never seen in the game's pictures yet: hearts of Plush and Jelly, the bay of Jelly, footprints. Specs of phone_bay, phone_hearts, film_cover wait in the queue.
+- First evening, red: `race` only, because the caps do not start: `"Caps"` is missing in the committed `content/Release.luau` (told the lead, #2338). With caps it was 23 of 23.
+- Second evening, red: `gate` (2 things speak in the morning, 3 wanted), `wish` (asks for more Big than she has; folk), `cap` and `sunrise` (Caps, as above), `night` (Big.Size: Not just now).
+- Longest stretch without anything new: 7:28 to 13:04 on the first evening, 8:47 to 28:04 on the second. The goal is 90 s: far from it.
+- Minute one: from 1.8 to 3.1 s the hero was out of the picture. The eye now goes with her head on the whole first flight and she stretches less. Measured until 2.95 s: he is in
+  the frame. The last change (what the eye looks at behind her head) is worked out on paper only. Not run: `story/film_frames`, `Blind`, any picture.
+- Marks for today and this week, the light to hearts, champions and stones: committed, 30 specs green, never seen on a screen.
+- Never seen in pictures: both faces at the first friend (`story/thief`), `story/first`, `story/pour`, hearts of Plush and Jelly, bay, footprints.
+- Not begun: the bot beside the real client (gate R6), `--release 14` and `35`, stories of Clay, Foil, Film and Moon (Clay is designed). Asked for: `Wild:Soon` at the start of the film (wild).
+- The queue of this lane is stopped since 16:50 (battery); its runs are kept: `python tools/line.py start --show`, go on with `python tools/line.py start`.
 
 # The seesaw game, 23 Dec 2026 (old lane start, kept as it was)
 

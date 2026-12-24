@@ -27,7 +27,7 @@ local Seats = require(ReplicatedStorage.Systems.Mount.Seats) :: any
 local HIM = V(0, 1.11, -0.37)
 local EAR = { from = V(0.33, 1.26, -0.43), goal = HIM, fov = 54 }
 local OUT = { from = V(1, 1.38, -0.2), goal = V(0, 1, -0.36), fov = 56 } -- round her quills and drums, not through them
-local RING = { from = V(0.05, 1.215, -0.2), goal = V(0, 1.05, -0.8), fov = 62, on = 0.7 }
+local RING = { from = V(0.05, 1.215, -0.2), goal = V(0, 0.95, -0.66), fov = 62, on = 0.7 }
 local CROWN = V(0, 0.9893, -0.3447) -- where he sits, when her head is still
 local function seat(): any
 	local own, tall = Seats.staticat[3], Big.SIZES[4].studs
