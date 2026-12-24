@@ -22,7 +22,7 @@ rules, for both sides: `src/shared/Tables.luau`.
 - **The party cake** (`Party`, both sides): touch its flame and everybody at home dances around it for five minutes, visitors come at once; then only
   the last small piece is left and the baker bakes the next. One cake, one party. Topic `Partied` for each who was there at the end.
 - **Joining in** (`shared/Rounds`, `client/Rounds`): a hand floats over whoever works at garden, mill or oven. Pull a root until it squeaks,
-  jump off the sail at the top, catch the dough. 20 to 40 seconds, any slip is a joke. Once a game day it finishes something small on the
+  jump off the sail at the top, catch the dough (arrows, thumbstick or a finger). The way out is the ribbon of the hud. 20 to 40 seconds, any slip is a joke. Once a game day at each place it finishes something small on the
   spot or takes an hour off something great (three at most). Models: `toon/round_*` in `systems/made`.
 - **Out in the land:** buns bring a herd, the flower shy ones, a biscuit shows what somebody loves; jump again high in the air and the leaves carry you (`Uses`).
 

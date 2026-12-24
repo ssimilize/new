@@ -14,6 +14,10 @@ Newest last. A session that takes this lane over reads the tail first.
   (`python tools/line.py games --show`): Boo on a phone, the calm, the running and the new lands on a phone, sumo, seek, work's client.
 - Films judged good: steam, bedtime, scales, singing rocks, sack, trail, herd, the twelve works. To be judged: race, keyhole, look-out, hole, Boo, sumo, seek, plush,
   jelly, evening. Bridge plays well, its film stands behind a rock.
+- **After the three readers (24 Dec, afternoon), all seven points mended:** wardrobe and sleeper go home when carried away; bridge 18 s and cork 3 breaths without a deed = free;
+  180 s count from the last deed, with a yawn before; refusals are read; look-out sends its finds one by one; no place lies on a sleeping Hill (spec `places`); a round of work counts
+  once a game day at each place; lantern and rounds stand in the tray of the hud, B leaves them, a thumbstick steers the tray; weather over the ranch gives a note.
+- **Hat thief is new:** above ground, blind, hears the large, sees who moves: creep up small, stand still, grow beside it. Simulated: running after it never works, a careful hand 10 to 25 s.
 - **Nothing has been played in Studio yet, so no activity is done.**
 - Shut until they have a face (`later = true`): third_stone, sun_shade, flower_door, hedge_cart, picnic.
 - Next: read the line, mend, evening bot, Studio.

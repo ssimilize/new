@@ -23,7 +23,7 @@ return function(t)
 			local x, z = -140, 160
 			r:Go(x, z + 60)
 			c:Advance(1.5, FRAME)
-			local key = Wild:Spawn({ line = "inklet", stuff = "ink", size = 1, x = x, z = z, life = 120 })
+			local key = Wild:Spawn({ line = "inklet", stuff = "ink", size = 0, x = x, z = z, life = 120 })
 			expect(key ~= nil).toBe(true)
 			c:Advance(1, FRAME)
 			local before, popped, told, why = r:Stars(), false, {}, {}
@@ -60,7 +60,7 @@ return function(t)
 			end
 			expect({ popped, told, if popped then {} else why }).toEqual({ true, { task_boo = true }, {} })
 			c:Advance(0.5, FRAME)
-			expect(r:Stars() - before).toBe(20) -- a house behind a horse: one size up
+			expect(r:Stars() - before).toBe(20) -- a horse behind a kitten: one size up
 			expect(c:Problems()).toEqual({})
 		end)
 	end)

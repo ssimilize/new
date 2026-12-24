@@ -50,8 +50,9 @@ return function(t)
 					Key = function(_, p, id)
 						return key(p, id)
 					end,
-					Of = function()
-						return nil, nil
+					Of = function(_, body)
+						local user, n = string.match(body, "^m_(%d+)_(%d+)$")
+						return tonumber(user), n and "m" .. n
 					end,
 					Leave = function()
 						state.lead = nil
@@ -71,6 +72,24 @@ return function(t)
 		})
 		local p = h:Join()
 		h:Step()
+		-- as friends does it: who works at home is large with the lights of the home
+		h:System("Big"):RegisterKind("m", {
+			Look = function(body)
+				local user, n = string.match(body, "^m_(%d+)_(%d+)$")
+				local id = n and "m" .. n
+				if tonumber(user) ~= p.UserId or not monsters[id] then
+					return nil
+				end
+				local home = state.lead ~= id and h:System("Work"):Busy(p, id) ~= nil
+				return {
+					natural = 0,
+					cap = 3,
+					owner = p.UserId,
+					purse = if home then "home" else "hand",
+					may = true,
+				}
+			end,
+		})
 		local c = t.ClientHarness.new(h, p, { viewport = Vector2.new(568, 320) })
 		-- The client halves of those that are not here.
 		local kernel = c.kernel

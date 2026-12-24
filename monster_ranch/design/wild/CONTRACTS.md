@@ -328,7 +328,7 @@ Actions  Build { place, have } 1        a new place, 150 stars for each that sta
          Party {} 1                     the candles of the party cake -> { till }: 5 minutes all dance, visitors come now, then the last small piece is left
 Topics   Shown { place, id }            Fetched { works }            Partied { owner, till }: she was there until it was eaten
 Cues     Made place, work, size
-P  places = { garden = { id, size, since, work = 0..1, done = size, on = slot } }, crate = { fruit, flour, bale, stone }, line = { [work] = uses }, first (later: wall)
+P  places = { garden = { id, size, since, work = 0..1, done = size, on = slot } }, crate = { fruit, flour, bale, stone }, line = { [work] = uses }, played = { [place] = game day of the last round that counted }, first (later: wall)
 S  morning = false | { works, short }, lamp, speed      G  crews = { u2 = { [place] = { id, line, .., size, away, done, on } } }, heaps = { u2 = { [good] = 0..5 } },
          lines = { u2 = { [work] = uses } }, out = { u2 = { id, till } }: what she carries now, seen by everybody; party = { u2 = { till, slot } }
 Server   Busy(player, id) -> place | nil     Works(player, place) -> boolean     Line(player) -> { [work] = uses }     Use(player, work) -> boolean
@@ -423,7 +423,7 @@ Depends on big, mount, land, bag, story, friends; wild if there. Mouse holes, wr
 Places are written in studs from the middle of their land, as on its page; `Rules.places()` has them in the world, only of open lands. In Plush and Jelly the same things are made of plush and jelly (`client/Dress`).
 ```
 Actions  Begin { task } 2         Act { task, what, n? } 6         Leave {} 2
-Events   Solved { task, kind, stars }        Oops { task, what }        Boo { x, z, studs, stars }
+Events   Solved { task, kind, stars }        Oops { task, what }; what = "yawn": 15 s more without a deed and she is outside        Boo { x, z, studs, stars }
 Topics   Done { task, kind, land, problem, paid }        Opened { task, kind, land, x, z }
 P  done = { [task] = game day }, boo = { day, n }, tries = { [way] = n }, ponds = { [task] = { size, at, play, full } }: my footprints
 S  now = false | { task, kind, at, ... }: own rounds (race, copy) live here; dash, sumo, seek, cork and hat are one for all in G

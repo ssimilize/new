@@ -126,7 +126,7 @@ Ride to a place and touch the picture: you play a round with whoever works there
 Better with friends is a rule: the round ends in the same picture, but every player more gets one of the same thing for his own line (up to four players).
 
 ## 6. Care: only ever a note more
-Every monster at work has up to **four notes** over its head; each makes it a quarter quicker, four are twice as quick and **sing**: the place joins the song of the land; four such places are a choir one hears from the next ranch. Five sources, so one can always be missing:
+Every monster at work has up to **four notes** over its head; each makes it a quarter quicker, four are twice as quick and **sing**: the place joins the song of the land; four such places are a choir one hears from the next ranch. Six sources, so one can always be missing:
 
 | Notes | From |
 |---|---|
@@ -134,6 +134,7 @@ Every monster at work has up to **four notes** over its head; each makes it a qu
 | 1 | **its best friend works beside it** (the one with whom it shares most memories, at most 28 studs away) |
 | 1 | **a treat today**, given from the hand, or a tray of buns for all |
 | 1 | **the line is gold** (section 3) |
+| 1 | **the right weather** over the ranch (`Tables.WEATHER`: sun after rain for garden, rain and dye, ash wind for mill and oven, thunder for dynamo and collector, snow for the press, golden hour, meteors, northern lights and last light for fetch, post, tower and copier): a friend as large as a hill can wring it out of a cloud |
 
 No note is a normal, contented worker. There is no tiredness, no bad mood, no disliked job, no number. It starts nothing it cannot stop: after every work a break, seven kinds (nap in the fresh hay, ball, looking into the oven, sitting on a neighbour's roof, bubble bath, telling a story with the paws, asleep standing up).
 **They volunteer.** At a place that is free somebody hops, looks at you and holds up a tool: a tap says yes. At the first place this is the friend whose trick it is. Whoever has been shown a job once can be sent there with a slide. A friend who is taken away from work comes running and is glad of that as well. Forget everything, and all is as yesterday.
