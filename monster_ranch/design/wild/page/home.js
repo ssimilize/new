@@ -348,7 +348,7 @@
         const open = ease(clamp((d - .03) / .22)); if (open > 0) { g.beginPath(); MOUTH.forEach(([x, y], i) => { const X = 622 + (x - 622) * open, Y = 1000 + (y - 1000) * open; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.save(); g.clip(); level(n + 1); g.restore(); g.beginPath(); MOUTH.forEach(([x, y], i) => { const X = 622 + (x - 622) * open, Y = 1000 + (y - 1000) * open; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.strokeStyle = "#101C3A"; g.lineWidth = 16; g.stroke(); }
         g.restore();
       };
-      g.base = g.getTransform(); level(Math.max(0, Math.min(3, Math.floor(t - .002))));
+      g.base = g.getTransform(); level(Math.max(0, Math.min(3, Math.floor(t + .012))));
       // and above you it becomes dark
       const drop = ease(clamp((after - 1.5) / .9)); if (drop > 0) { const R = Math.max(w, 500) * .62, y = -R + drop * R * .62; dot(g, w / 2, y, R * 1.25, R, "#F2A93B", 8); const ew = clamp(w * .2, 80, 190), ey = y + R * .52, lid = (s.t % 4.1) < .16 ? .1 : 1; dot(g, w / 2, ey, ew, ew * .52 * lid, "#FFF9EA", 8); if (lid === 1) { dot(g, w / 2, ey + ew * .14, ew * .34, ew * .36, "#8A4DE0", 5); dot(g, w / 2, ey + ew * .18, ew * .15, ew * .27, INK); dot(g, w / 2 + ew * .13, ey, ew * .08, ew * .08, "#FFF"); } }
       s.c.dataset.state = `${t.toFixed(2)} ${drop > .9 ? "seen" : ""}`;

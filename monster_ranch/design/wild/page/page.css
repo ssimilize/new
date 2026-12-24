@@ -57,7 +57,7 @@ h3 { font-size: clamp(28px, 3.2vw, 44px); }
 
 /* 1 */
 #top { padding-top: 0; padding-bottom: clamp(40px, 4vw, 60px); }
-.opening { width: 100%; height: min(56.25vw, 57vh); min-height: 270px; object-fit: cover; object-position: 50% 62%; border-bottom: 6px solid var(--ink); }
+.opening { width: 100%; height: min(56.25vw, 70vh); min-height: 270px; object-fit: cover; object-position: 50% 52%; border-bottom: 6px solid var(--ink); }
 .headline { padding-top: clamp(16px, 2vw, 28px); }
 h1 { font-size: clamp(40px, 7.3vw, 120px); line-height: 1; position: relative; z-index: 2; }
 h1 .line { display: flex; align-items: baseline; gap: .22em; height: 1.12em; white-space: nowrap; }
@@ -161,7 +161,7 @@ h1 b { font-weight: 900; display: inline-block; line-height: .7; transition: fon
 
 /* 5b */
 .steps { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(22px, 2.6vw, 40px) clamp(28px, 5vw, 80px); margin-top: clamp(28px, 3.6vw, 52px); font: 400 clamp(22px, 2.1vw, 30px)/1.25 var(--head); } #first .whole { border-bottom: 6px solid var(--ink); }
-.steps li { padding-top: 24px; background: url(img/thread.svg) 0 0 / auto 18px repeat-x; } .steps b { font-weight: 900; font-size: 1.22em; line-height: 1.1; display: block; }
+.steps li:first-child { grid-column: 1 / -1; } #saved:empty { display: none; } .steps li { padding-top: 24px; background: url(img/thread.svg) 0 0 / auto 18px repeat-x; } .steps b { font-weight: 900; font-size: 1.22em; line-height: 1.1; display: block; }
 
 /* 5 */
 .lands { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(24px, 3vw, 44px); border-block: 6px solid var(--ink); }
@@ -292,6 +292,7 @@ fieldset .knob::before, fieldset .knob::after { scale: 0; transition: scale .18s
   .change { grid-template-columns: 1fr 1fr; } .stay { grid-column: 1 / -1; }
 }
 @media (max-width: 620px) {
+  .gap { padding: 9px 14px; outline: 0; font-size: 18px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; bottom: 6px; }
   .steps, .yours div { grid-template-columns: 1fr; }
   .pads > div { padding: 8px 0; } .pads button { width: 45px; height: 46px; padding: 3px; } .slide { grid-template-columns: 1fr; justify-items: center; padding-top: 14px; } .slide p { min-height: 2.2em; text-align: center; } .many.six { grid-template-columns: 1fr; }
   .toy .arena { margin: 0; }
