@@ -144,7 +144,7 @@ return function(t)
 				expect(row.when).toBe("Tasks.Done")
 				expect(row.with.kind).toBe(kind)
 			end
-			expect(count).toBe(10)
+			expect(count).toBe(15)
 			for _, kind in
 				{
 					"hole",

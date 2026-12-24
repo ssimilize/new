@@ -171,6 +171,16 @@ local List: { Row } = {
 		cap = { 0xFF8A65, 0x26A69A, "zigzag" },
 	},
 	{
+		id = "picnic",
+		name = "The picnic and its guests with six legs",
+		when = "Tasks.Done",
+		with = { kind = "picnic" },
+		land = "toon",
+		sleeps = true,
+		built = true,
+		cap = { 0xF44336, 0xFFFFFF, "cherries" },
+	},
+	{
 		id = "bedtime",
 		name = "Who sleeps in the middle of the road",
 		when = "Tasks.Done",
@@ -198,6 +208,16 @@ local List: { Row } = {
 		sleeps = true,
 		built = true,
 		cap = { 0x5D4037, 0xFFCC80, "patches" },
+	},
+	{
+		id = "flower",
+		name = "The flower that shuts",
+		when = "Tasks.Done",
+		with = { kind = "flower" },
+		land = "jelly",
+		sleeps = true,
+		built = true,
+		cap = { 0xF06292, 0xFFF59D, "petals" },
 	},
 	{
 		id = "lining",
@@ -234,6 +254,17 @@ local List: { Row } = {
 		cap = { 0xFF4081, 0xFFFFFF, "swirl" },
 	},
 	{
+		id = "rope",
+		name = "The moles at the other end of the rope",
+		when = "Tasks.Done",
+		with = { kind = "rope" },
+		land = "toon",
+		sleeps = true,
+		need = { pool = 3 },
+		built = true,
+		cap = { 0x6D4C41, 0xFFCDD2, "knots" },
+	},
+	{
 		id = "row",
 		name = "The row that runs through the whole yard",
 		when = "Chain.Ran",
@@ -260,6 +291,16 @@ local List: { Row } = {
 		cap = { 0xFFF59D, 0xEF5350, "balloons" },
 	},
 	{
+		id = "lamps",
+		name = "The lamps that do not stay lit",
+		when = "Tasks.Done",
+		with = { kind = "lamps" },
+		land = "toon",
+		sleeps = true,
+		built = true,
+		cap = { 0x37474F, 0xFFEE58, "lamps" },
+	},
+	{
 		id = "pond",
 		name = "The ground that remembers feet",
 		when = "Tasks.Done",
@@ -276,6 +317,16 @@ local List: { Row } = {
 		when = "Stowaway.Found",
 		built = true,
 		cap = { 0xFFE082, 0x6D4C41, "eyes" },
+	},
+	{
+		id = "boats",
+		name = "The stone where the paper boats capsize",
+		when = "Tasks.Done",
+		with = { kind = "boats" },
+		land = "toon",
+		sleeps = true,
+		built = true,
+		cap = { 0x90A4AE, 0x1E88E5, "boats" },
 	},
 	{
 		id = "bubble",
@@ -364,7 +415,14 @@ local List: { Row } = {
 		built = true,
 		cap = { 0xFFFFFF, 0x4DD0E1, "rain" },
 	},
-	-- With other people: only while somebody is there.
+	{
+		id = "law",
+		name = "A weather that is good for something",
+		when = "Clouds.Used",
+		need = { pool = 8 },
+		built = true,
+		cap = { 0xFFC107, 0x3949AB, "suns" },
+	}, -- With other people: only while somebody is there.
 	{
 		id = "visit",
 		name = "Somebody else's hill",
@@ -445,14 +503,6 @@ local List: { Row } = {
 		need = { friends = 3 },
 		built = false,
 		cap = { 0xBF360C, 0xFFF3E0, "sparks" },
-	},
-	{
-		id = "law",
-		name = "A weather that is good for something",
-		when = "Clouds.Used",
-		need = { pool = 8 },
-		built = false,
-		cap = { 0xFFC107, 0x3949AB, "suns" },
 	},
 }
 
