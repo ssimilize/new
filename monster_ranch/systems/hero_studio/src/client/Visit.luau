@@ -1,7 +1,8 @@
 --[[
 	Visit: Gulp at home, in the open world. On the first evening, when the first thing stands on the ranch (story step "place"),
 	it comes hopping in through the gate, looks at whoever lives here, and stays. Beside it one has the hanger: "Who are you?" the
-	first time, the wardrobe ever after. Only on the own ranch, and only while one is near enough to see it.
+	first time, the wardrobe ever after. Only on the own ranch, and only while one is near enough to see it. When the ranch walks away on
+	a giant it is gone, and stands there again where the ranch lies down.
 
 		local stop = Visit(ctx, own)       own = the client module of HeroStudio
 ]]
@@ -22,6 +23,7 @@ return function(ctx: any, own: any): () -> ()
 	local home: CFrame, from: CFrame
 	local coming: number? = nil -- seconds it has been hopping
 	local landed, clock = 0, 0
+	local plot = Vector3.zero -- where the ranch was when it came
 
 	local function spot(): any
 		local Home = ReplicatedStorage.Systems:FindFirstChild("Home")
@@ -75,6 +77,7 @@ return function(ctx: any, own: any): () -> ()
 	local function arrive(yard: any)
 		local at = spot()
 		local place, middle = yard:Frame({ x = at.x, z = at.z, turn = 0 }).Position, yard.plot.Position
+		plot = middle
 		-- Its mouth is +z: it looks into the middle of the ranch.
 		home = CFrame.lookAt(place, place * 2 - Vector3.new(middle.X, place.Y, middle.Z))
 		local gate = yard:Frame({ x = 0, z = 40, turn = 0 }).Position
@@ -129,14 +132,24 @@ return function(ctx: any, own: any): () -> ()
 	local stopped = ctx:OnStep(function(dt: number)
 		clock -= dt
 		local body = ctx.Player.Character and ctx.Player.Character.PrimaryPart
+		local Home = ctx:Get("Home")
+		local yard = Home and Home:Yard()
+		if gulp and yard and (yard.walks or (yard.plot.Position - plot).Magnitude > 1) then
+			leave()
+			coming = nil
+		end
 		if clock <= 0 then
 			clock = TELL
-			local Home = ctx:Get("Home")
-			local yard = Home and Home:Yard()
 			local far = if yard and body then (yard.plot.Position - body.Position).Magnitude else math.huge
 			if gulp and (far > GONE or not yard) then
 				leave()
-			elseif not gulp and far < SEEN and own.Room == nil and Live.Untrack(invited) then
+			elseif
+				not gulp
+				and far < SEEN
+				and not yard.walks
+				and own.Room == nil
+				and Live.Untrack(invited)
+			then
 				arrive(yard)
 			end
 		end

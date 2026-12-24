@@ -1,9 +1,12 @@
 --!strict
 --[[
-	Tailors: who sews where. One of the folk in each land, with a shop one walks into (client/Shop). What he sells stands in
+	Tailors: who sews where, and Chester, who sells for stars out of a suitcase. One of the folk in each land, with a shop one walks into (client/Shop). What he sells stands in
 	content/Wardrobe ("tailor/<land>"). A land without a row here has no shop yet.
 
-		Tailors.ById[land] = { x, z, turn, things = { shop, roof, spool }, look }
+		Tailors.ById[land] = { x, z, turn, things = { shop, roof, spool }, look }      ById.shop = Chester
+	from     source of content/Wardrobe, if it is not "tailor/<land>"
+	things   roof, spool: only where there are some. Without spools stand no dolls: hooks = where the pieces of the window hang
+	stand    where he is, seen from the middle of the shop      door = where one asks him
 	x, z     studs of the world; turn = degrees, where the open side looks (0 = +z)
 	look     the rig of the folk (systems/folk, shared/Looks)
 ]]
@@ -12,12 +15,41 @@ export type Tailor = {
 	x: number,
 	z: number,
 	turn: number,
-	things: { shop: string, roof: string, spool: string },
-	look: { [string]: any },
+	things: { shop: string, roof: string?, spool: string? },
+	look: any, -- a row like those of the folk, or the id of one of them
+	from: string?,
+	stand: CFrame?,
+	door: Vector3?,
+	hooks: { CFrame }?,
 }
+
+-- The six hooks on the lid of the suitcase (recipe folk/shop: two poles, the lid leans back by seven degrees).
+local HOOKS: { CFrame } = {}
+for _, y in { 4.3, -0.1 } do
+	for index = -1, 1 do
+		table.insert(
+			HOOKS,
+			CFrame.new(0, 6.55, -5.9)
+				* CFrame.Angles(math.rad(-7), 0, 0)
+				* CFrame.new(index * 5.1, y - 2.7, 2.3)
+		)
+	end
+end
 
 return {
 	ById = {
+		-- Across the fountain from Snip: what people wear everywhere, one piece a week, for stars.
+		shop = {
+			x = -301,
+			z = -291,
+			turn = -90,
+			things = { shop = "folk/shop" },
+			look = "chester",
+			from = "shop",
+			stand = CFrame.new(-4.6, 0.5, 1.4) * CFrame.Angles(0, math.rad(20), 0),
+			door = Vector3.new(-1, 0, 5),
+			hooks = HOOKS,
+		},
 		-- Washing Street: the west side of the square, open to the fountain.
 		toon = {
 			x = -361,

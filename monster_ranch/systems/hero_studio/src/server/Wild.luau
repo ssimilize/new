@@ -69,6 +69,7 @@ return function(ctx: any, Server: any): any
 		ctx:Fail("There is no parcel.")
 	end
 
+	-- At every join, and once more when she has met Gulp.
 	function Wild.come(player: any, own: any)
 		if own.since == 0 then
 			own.since = ctx:Now()
@@ -79,6 +80,8 @@ return function(ctx: any, Server: any): any
 			ctx:Dirty(player, "looks")
 		end
 		local Story, Friends = ctx:GetSystem("Story"), ctx:GetSystem("Friends")
+		local Clouds = ctx:HasSystem("Clouds") and ctx:GetSystem("Clouds")
+		local made = Clouds and Clouds.Made and Clouds:Made(player) or {}
 		local lines = {}
 		for _, id in if Friends then Friends:List(player) else {} do
 			lines[Friends:Get(player, id).line] = true
@@ -86,6 +89,7 @@ return function(ctx: any, Server: any): any
 		for _, from in Wardrobe.List do
 			local been = from.kind == "friend" and lines[from.line]
 				or from.kind == "sewn" and Story and Story:Sewn(player, from.land, from.key)
+				or from.kind == "sky" and from.key and made[from.key]
 			if been then
 				Wild.earn(player, from.id)
 			end

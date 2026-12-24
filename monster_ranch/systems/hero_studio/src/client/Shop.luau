@@ -3,12 +3,15 @@
 	the own face and the own hair, each in one of his outfits, whole. They wave when one comes near. He is asked, and the fitting begins
 	(Screens/Tailor). What one buys one has on when one comes out, and everybody sees it.
 	The dolls are only on this screen: everybody sees themselves.
+	Chester's shop (Tailors.ById.shop) has a window instead: on six hooks hang pictures of her in what he sells today, and the hand he holds
+	up has as many fingers as she may still buy.
 
 		local stop = Shop(ctx, own)       own = the client module of HeroStudio
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage.Systems.HeroStudio
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Wardrobe = require(ReplicatedStorage.Content.Wardrobe)
 local Look = require(shared.Look)
 local Rows = require(shared.Rows)
@@ -17,6 +20,7 @@ local Slots = require(shared.Slots)
 local Tailors = require(shared.Tailors)
 
 local Booth = require(script.Parent.Booth)
+local Portrait = require(script.Parent.Portrait)
 
 local SEEN, GONE = 260, 300 -- studs: the shop
 local NEAR, LEFT = 60, 76 -- the dolls
@@ -29,6 +33,7 @@ local STANDS = { Vector3.new(-5.2, 0, -2.4), Vector3.new(0, 0, -5.2), Vector3.ne
 local KEEP = { hair = true } -- hers, whatever the outfit has
 local POSES = { "star", "wave", "cheer" }
 local FRONT = CFrame.Angles(0, math.pi, 0)
+local CARD, POINTS = Vector3.new(3.4, 3.9, 0.12), 46 -- what hangs in the window; points of its picture for a stud
 
 -- She, in all the clothes of a set.
 local function dressed(save: any, set: string): any
@@ -61,6 +66,10 @@ return function(ctx: any, own: any): () -> ()
 			ctx.World.Kit:Drop(doll.reel)
 		end
 		shop.dolls = nil
+		for _, card in shop.window or {} do
+			card:Destroy()
+		end
+		shop.window = nil
 	end
 	local function close(land: string)
 		local shop = shops[land]
@@ -81,10 +90,10 @@ return function(ctx: any, own: any): () -> ()
 			place = place,
 			folder = folder,
 			booth = Booth.new(ctx, place, folder, row, { roof = true, stand = HE }),
-			sets = Wardrobe.ById["tailor/" .. land].sets or {},
+			sets = if row.hooks then {} else Wardrobe.ById[row.from or "tailor/" .. land].sets or {},
 			row = row,
 		}
-		local door = place * Vector3.new(-2, 0, 5)
+		local door = place * (row.door or Vector3.new(-2, 0, 5))
 		local Hud = ctx:Get("Hud")
 		shop.offer = if Hud
 			then Hud:Offer("tailor_" .. land, {
@@ -102,12 +111,54 @@ return function(ctx: any, own: any): () -> ()
 			else function() end
 		shops[land] = shop
 	end
+	-- What he sells today, on her.
+	local function window(shop: any, save: any, offered: { string })
+		for _, card in shop.window or {} do
+			card:Destroy()
+		end
+		shop.window = {}
+		for i, path in offered do
+			local card = Instance.new("Part")
+			card.Name = "Card"
+			card.Anchored, card.CanCollide, card.CanQuery, card.CanTouch, card.CastShadow =
+				true, false, false, false, false
+			card.Size, card.Color = CARD, Color3.fromRGB(255, 246, 224)
+			card.Material = Enum.Material.SmoothPlastic
+			card.CFrame = shop.place * shop.row.hooks[i]
+			local glass = Instance.new("SurfaceGui")
+			glass.Face = Enum.NormalId.Back
+			glass.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			glass.PixelsPerStud = POINTS
+			glass.LightInfluence = 0
+			glass.Parent = card
+			local picture = Instance.new("ViewportFrame")
+			picture.Name = path
+			picture.BackgroundColor3 = Color3.fromRGB(158, 222, 206)
+			picture.Position, picture.Size = UDim2.fromScale(0.06, 0.05), UDim2.fromScale(0.88, 0.9)
+			picture.Ambient = Color3.fromRGB(255, 253, 255)
+			picture.LightColor = Color3.fromRGB(40, 37, 32)
+			picture.Parent = glass
+			card.Parent = shop.folder
+			shop.window[i] = card
+			Portrait.into(picture, Rules.look(save), path)
+		end
+	end
 	local function dress(shop: any)
 		local save = ctx.Store:Get("profile.HeroStudio")
 		if not save then
 			return
 		end
 		local code = Look.code(Rules.look(save))
+		if shop.row.hooks then
+			local offered = Rules.offer(save, shop.row.from, Calendar.day(ctx:Now()))
+			local all = code .. table.concat(offered, " ")
+			if not shop.window or shop.code ~= all then
+				shop.code = all
+				window(shop, save, offered)
+			end
+			shop.booth:Count(Rules.hands(save, shop.row.from, ctx:Now()))
+			return
+		end
 		if shop.dolls and shop.code == code then
 			return
 		end
@@ -161,7 +212,7 @@ return function(ctx: any, own: any): () -> ()
 					open(land, row)
 				elseif shop and far < NEAR then
 					dress(shop)
-				elseif shop and shop.dolls and far > LEFT and own.Room == nil then
+				elseif shop and (shop.dolls or shop.window) and far > LEFT and own.Room == nil then
 					undress(shop)
 				end
 			end

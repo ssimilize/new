@@ -31,6 +31,8 @@ local Show = require(script.Show)
 local Sky = require(script.Sky)
 local Shop = require(script.Shop)
 local Visit = require(script.Visit)
+local Wished = require(script.Wished)
+local Won = require(script.Won)
 
 -- What it says now, without listening to it.
 local function peek(live: any): any
@@ -158,6 +160,7 @@ function HeroStudio.Init(context)
 		end
 	end, { name = "Studio" })
 	HeroStudio.Moves = Moves.new(ctx)
+	HeroStudio.Won = Won.new(ctx, HeroStudio)
 	ctx.Net:On("Moved", function(news)
 		ctx.Cue:Publish("Moved", news.user, news.path)
 	end)
@@ -170,6 +173,11 @@ function HeroStudio.Init(context)
 		HeroStudio.Fresh(fresh)
 		if news.why == "hearts" or news.why == "parcel" and #news.paths == 1 then
 			return
+		elseif HeroStudio.Wild then
+			if news.why ~= "tailor" and news.why ~= "shop" then -- those she sees on herself already
+				HeroStudio.Won:Add(news.paths)
+			end
+			return
 		end
 		local row = Rows.ById[news.paths[#news.paths]]
 		if row then
@@ -177,8 +185,17 @@ function HeroStudio.Init(context)
 			ctx.Stage.Sound:Play("unlock")
 		end
 	end)
-	local before: string? = nil
+	local before: string?, seeded = nil, false
 	ctx.Store:Watch("profile.HeroStudio", function()
+		local save = ctx.Store:Get("profile.HeroStudio")
+		if save and not seeded then
+			seeded = true -- what she won another day and never wore still sparkles
+			local fresh = table.clone(peek(HeroStudio.Fresh))
+			for path in save.fresh or {} do
+				fresh[path] = true
+			end
+			HeroStudio.Fresh(fresh)
+		end
 		local look = HeroStudio:Look()
 		if before ~= look.code then
 			before = look.code
@@ -207,6 +224,7 @@ function HeroStudio.Start()
 	if wild then
 		ctx.Bin:Add(Visit(ctx, HeroStudio))
 		ctx.Bin:Add(Shop(ctx, HeroStudio))
+		ctx.Bin:Add(Wished(ctx))
 	else
 		ctx.Bin:Add(Hud(ctx))
 		Sky.start(ctx)

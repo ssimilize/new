@@ -10,14 +10,16 @@
 		state:Plain()               the piece takes the colours of all again
 		state:Stuff()               Live-aware: the fabric the paint shows now, of all or of the one; nil = plain cloth
 		state:Fabric(id?)           this one, or plain again when it is that already
-		state:Put(path)             on, or off again when she wears it and may do without
+		state:Put(path)             on, or off again when she wears it and may do without. Under what was only borrowed is hers again
 		state:Colour(part, n)       state:Palette(parts, row)       state:Dice()      state:Undo()     state:Set(set)
 		state:Owns(path)            Live-aware        state:Borrowed() -> { row }     what she only tries on
 		state:Wear(n)               the outfit of hanger n; an empty hanger takes what she wears now. Tells the server
 		state:Read(code) -> ok      tries on the look of a code
 		state:Keep()                what she wears goes to its hanger on the server, if it is another than before
 		state:Near(path)            Live-aware
-		state:Code()                the look as it will be kept: without what is borrowed
+		state:Code()                the look as it will be kept: where something is borrowed, what she had there of her own (shared/Hers)
+		state:Today(row)            Live-aware: can this mirror sell it now? In the open world only what lies in the window of the shop today
+		state:Hands()               Live-aware: how many the shop sells her now
 		state.Changed               signal (what, row?, old?): "put" "off" "colour" "dice" "undo" "set" "wear";
 		                            old = what was in that slot before
 ]]
@@ -26,7 +28,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Live = require(ReplicatedStorage.Packages.Live)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local shared = ReplicatedStorage.Systems.HeroStudio
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Config = require(shared.Config)
+local Hers = require(shared.Hers)
 local Look = require(shared.Look)
 local Rows = require(shared.Rows)
 local Rules = require(shared.Rules)
@@ -47,6 +51,7 @@ function State.new(ctx: any): any
 		ctx = ctx,
 		Save = save,
 		Look = Live.Value(Rules.look(peek(save))),
+		mine = Rules.look(peek(save)), -- what is in the mirror, with her own things where it shows borrowed ones
 		On = Live.Value(peek(save).on),
 		Page = Live.Value("outfit"),
 		Slot = Live.Value("top"),
@@ -63,11 +68,13 @@ function State.new(ctx: any): any
 end
 
 function State:_set(look: any, what: string, row: any?, old: string?)
-	table.insert(self.undo, peek(self.Look))
+	local before = peek(self.Look)
+	table.insert(self.undo, { look = before, mine = self.mine })
 	if #self.undo > Config.UNDO then
 		table.remove(self.undo, 1)
 	end
 	self.Depth(#self.undo)
+	self.mine = Hers.follow(self.mine, before, look, what, Rules.can(peek(self.Save)))
 	self.Look(look)
 	self.Changed:Fire(what, row, old)
 end
@@ -166,7 +173,15 @@ function State:Put(path: string)
 		look.paint[row.slot] = nil -- it belonged to the piece that goes
 		look.paint = if next(look.paint) then look.paint else nil
 	end
-	if look.wear[row.slot] == row.id then
+	local mine = self.mine
+	if look.wear[row.slot] == row.id and mine.wear[row.slot] ~= row.id then
+		look.wear[row.slot] = mine.wear[row.slot]
+		if mine.paint and mine.paint[row.slot] then
+			look.paint = look.paint or {}
+			look.paint[row.slot] = table.clone(mine.paint[row.slot])
+		end
+		self:_set(look, "off", row)
+	elseif look.wear[row.slot] == row.id then
 		if slot.must or slot.kind == "face" and #Rows.Slot[row.slot] == 1 then
 			self.Changed:Fire("keep", row)
 			return
@@ -234,10 +249,11 @@ function State:Dice()
 end
 
 function State:Undo()
-	local look = table.remove(self.undo)
-	if look then
+	local one = table.remove(self.undo)
+	if one then
 		self.Depth(#self.undo)
-		self.Look(look)
+		self.mine = one.mine
+		self.Look(one.look)
 		self.Changed:Fire("undo")
 	end
 end
@@ -272,7 +288,18 @@ end
 function State:Near(path: string): boolean
 	local decor = self.ctx:Get("Decor")
 	local highest = self.ctx:Use("profile.Worlds.open")() or 1
-	return Rules.near(self.Save(), path, if decor then decor:Hearts() else 0, highest)
+	local day = Calendar.day(self.ctx:Now())
+	return Rules.near(self.Save(), path, if decor then decor:Hearts() else 0, highest, day)
+end
+
+function State:Today(row: any): boolean
+	return row.way.kind == "hearts"
+		or row.way.kind == "shop"
+			and table.find(Rules.offer(self.Save(), "shop", Calendar.day(self.ctx:Now())), row.path) ~= nil
+end
+
+function State:Hands(): number
+	return Rules.hands(self.Save(), "shop", self.ctx:Now())
 end
 
 -- A code from a friend: pieces one does not have are borrowed, as always. False when it is none.
@@ -321,7 +348,7 @@ function State:Wear(n: number)
 end
 
 function State:Code(): string
-	return Look.code((Look.clean(peek(self.Look), Rules.can(peek(self.Save)))))
+	return Look.code(Hers.keep(peek(self.Look), self.mine, Rules.can(peek(self.Save))))
 end
 
 return State

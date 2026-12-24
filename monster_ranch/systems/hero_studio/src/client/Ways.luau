@@ -1,14 +1,20 @@
 --[[
 	Ways: how one gets a piece, as a sign and as few words as fit on one line in every language.
 
-		Ways.icon(row) -> icon         Ways.how(row) -> what UI.Text takes        Ways.buy(row) -> boolean     it can be bought here
+		Ways.icon(row) -> icon         Ways.how(row, today?) -> what UI.Text takes; today: does the shop have it now
+		Ways.place(row) -> { x, z }?   where one goes for it, when that is always the same place: then a wish puts a mark there
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Lines = require(ReplicatedStorage.Content.Lines)
 local Wardrobe = require(ReplicatedStorage.Content.Wardrobe)
 local Worlds = require(ReplicatedStorage.Content.Worlds)
 local Sets = require(ReplicatedStorage.Systems.HeroStudio.Sets)
+local Tailors = require(ReplicatedStorage.Systems.HeroStudio.Tailors)
+
+local Say = require(Players.LocalPlayer.PlayerScripts.Core.UI.Say) :: any
 
 local ICONS = {
 	hearts = "heart",
@@ -45,27 +51,44 @@ local function sewn(way: any): any
 	return nil
 end
 
+-- The land it comes from lies folded under cloud in this build.
+local function folded(row: any): boolean
+	local from = row.way.from and Wardrobe.ById[row.way.from]
+	return from ~= nil and from.land ~= nil and not Lands.open(from.land)
+end
+-- A line with a name in it, both in the language of now.
+local function with(line: string, name: string): () -> any
+	return function()
+		return { line, Say.text(name) }
+	end
+end
+
 function Ways.icon(row: any): string
+	if folded(row) then
+		return "cloud"
+	end
 	local one = row.way.kind == "sewn" and sewn(row.way)
 	return if one then one[2] else ICONS[row.way.kind] or "gift"
 end
 
-function Ways.how(row: any): any
+function Ways.how(row: any, today: boolean?): any
 	local way = row.way
 	local from = way.from and Wardrobe.ById[way.from]
 	local land = from and from.land and Lands.ById[from.land]
-	if way.kind == "hearts" then
+	if folded(row) then
+		return "This land still sleeps under a cloud"
+	elseif way.kind == "hearts" then
 		return { "%s hearts", tostring(way.n) }
 	elseif way.kind == "book" then
 		return { "%s pieces", tostring(way.n) }
 	elseif way.kind == "set" then
 		return Sets.ById[row.set].name
 	elseif way.kind == "shop" then
-		return { "%s stars", tostring(way.n) }
+		return if today == false then "In the shop another day" else { "%s stars", tostring(way.n) }
 	elseif way.kind == "friend" then
-		return "Make a new friend"
+		return with("Make friends with %s", Lines.ById[from.line].name)
 	elseif way.kind == "hill" then
-		return "Help a waking Hill"
+		return with("Help a Hill: %s", land.name)
 	elseif way.kind == "sky" then
 		return if from.n then { "%s thanks for your weather", tostring(from.n) } else "Wring out a cloud"
 	elseif way.kind == "dream" then
@@ -80,9 +103,12 @@ function Ways.how(row: any): any
 	return if world then world.name else "Dream worlds"
 end
 
--- (The shops of the open world are not built yet: until then the mirror sells what they will have. The tailor sews in his land.)
-function Ways.buy(row: any): boolean
-	return row.way.kind == "hearts" or row.way.kind == "shop"
+function Ways.place(row: any): any
+	local from = row.way.from and Wardrobe.ById[row.way.from]
+	return if not from or folded(row)
+		then nil
+		elseif from.kind == "tailor" then Tailors.ById[from.land]
+		else nil
 end
 
 return Ways

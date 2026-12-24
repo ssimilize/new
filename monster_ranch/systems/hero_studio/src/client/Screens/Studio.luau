@@ -1340,7 +1340,7 @@ return {
 						}),
 						UI.Text({
 							Name = "How",
-							Text = Ways.how(row),
+							Text = Ways.how(row, state:Today(row)),
 							Style = "small",
 							On = "paper",
 							Muted = true,
@@ -1349,24 +1349,39 @@ return {
 							Size = UDim2.new(1, -83, 0, 20),
 							Wrap = false,
 						}),
-						UI.Round({
+						-- Bought here, or wished for: then its place has a mark until one is there. Else nothing to press.
+						(not UI.Kit or state:Today(row) or Ways.place(row)) and UI.Round({
 							Name = "Get",
 							Icon = if not UI.Kit
 								then (if row.way.kind == "hearts" then "heart" else "star")
-								elseif Ways.buy(row) then "star"
+								elseif state:Today(row) then "star"
 								else "eye",
 							Size = 44,
-							Kind = "main",
+							Kind = function()
+								return if not UI.Kit
+										or state.Save().wish == row.path
+										or state:Today(row)
+									then "main"
+									else "soft"
+							end,
+							Off = function()
+								return UI.Kit ~= nil
+									and row.way.kind == "shop"
+									and state:Hands() < 1
+									and "One a week. The next on Saturday!"
+							end,
 							AnchorPoint = Vector2.new(1, 0.5),
 							Position = UDim2.new(1, -6, 0.5, 0),
 							Do = function()
-								if Ways.buy(row) then
+								if state:Today(row) then
 									own:Buy(row.path)
+								elseif UI.Kit and peek(state.Save).wish == row.path then
+									own:Wish("none")
 								else
 									own:Wish(row.path)
 								end
 							end,
-						}),
+						}) or nil,
 					},
 				})
 				spring = Motion.spring(0.6, 4, 0.4, function(s)

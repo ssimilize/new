@@ -9,7 +9,7 @@
 		Rules.price(path) -> hearts?      Rules.set(save, set) -> found, all
 		Rules.can(save) -> owns(path)     for Look.clean and Look.dice
 		Rules.look(save) -> look          what she wears now; always a whole one
-		Rules.near(save, path, hearts, highest)      not hers, but nearly: affordable soon, or in a sky she flies through
+		Rules.near(save, path, hearts, highest, day) not hers, but nearly: affordable soon, or in a sky she flies through
 		Rules.wish(save, hearts, day) -> share, what, n?      how near the wish is, 0..1; what = "hearts" "sky" "throws"
 		                                  "tomorrow" "set" "book", n = how much is still missing
 
@@ -155,7 +155,7 @@ local function floor(world: string): number
 	return table.find(Worlds.List, Worlds.ById[world]) or 3
 end
 
-function Rules.near(save: Any, path: string, hearts: number, highest: number): boolean
+function Rules.near(save: Any, path: string, hearts: number, highest: number, day: number): boolean
 	local row = Rows.ById[path]
 	if Rules.owns(save, path) then
 		return false
@@ -168,8 +168,10 @@ function Rules.near(save: Any, path: string, hearts: number, highest: number): b
 	elseif way.kind == "set" then
 		local found, all = Rules.set(save, row.set)
 		return found * 2 >= all
+	elseif way.kind == "shop" or way.kind == "tailor" then
+		return table.find(Rules.offer(save, way.from, day), path) ~= nil
 	elseif way.from then
-		return Rules.from(save, way.from) == path or way.kind == "shop"
+		return Rules.from(save, way.from) == path
 	end
 	return floor(way.world) <= highest
 end

@@ -59,6 +59,7 @@ local Server = {
 				loved = 0,
 				given = { day = 0, users = {} },
 				since = 0, -- when she came to the open world for the first time
+				fresh = {}, -- [path] = true: came to her, and she has not worn it yet
 				hands = {}, -- tailor, shop = { at, left }: Rules.hands
 			}
 		end,
@@ -97,8 +98,9 @@ function Server:Give(player, path: string, why: string?): boolean
 	if not save or not Rows.ById[path] or Rules.owns(save, path) then
 		return false
 	end
-	save.owned[path] = true
+	save.owned[path], save.fresh[path] = true, true
 	ctx:Dirty(player, "owned", path)
+	ctx:Dirty(player, "fresh")
 	if save.wish == path then
 		save.wish = false
 		ctx:Dirty(player, "wish")
@@ -107,7 +109,7 @@ function Server:Give(player, path: string, why: string?): boolean
 	-- The last piece of a set brings what only the whole one has.
 	local set = Rows.ById[path].set
 	for _, more in if set then Rules.whole(save, set) else {} do
-		save.owned[more] = true
+		save.owned[more], save.fresh[more] = true, true
 		ctx:Dirty(player, "owned", more)
 		table.insert(paths, more)
 	end
@@ -133,11 +135,28 @@ local function save(player, args)
 	local code = Look.code(clean)
 	local changed = own.looks[args.outfit] ~= code or own.on ~= args.outfit
 	own.looks[args.outfit], own.on = code, args.outfit
-	own.first = true
+	if not own.first then
+		own.first = true -- whoever likes who she is has chosen, too
+		ctx:Dirty(player, "first")
+		if from.come then
+			task.defer(
+				function() -- what she did before she met Gulp (her very first friend) has a piece as well
+					if ctx:Section(player) then
+						from.come(player, ctx:Section(player))
+					end
+				end
+			)
+		end
+	end
+	for slot, id in clean.wear do
+		if own.fresh[slot .. "/" .. id] then
+			own.fresh[slot .. "/" .. id] = nil
+			ctx:Dirty(player, "fresh")
+		end
+	end
 	if changed then
 		ctx:Dirty(player, "looks")
 		ctx:Dirty(player, "on")
-		ctx:Dirty(player, "first")
 		tell(player)
 		ctx.Bus:Publish("Changed", player, { code = code })
 	end

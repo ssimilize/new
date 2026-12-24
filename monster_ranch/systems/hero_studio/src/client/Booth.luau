@@ -5,6 +5,7 @@
 		local booth = Booth.new(ctx, cframe, parent, row, { roof?, stand = CFrame })     row of shared/Tailors; stand: where he is in it
 		booth:Step(dt, eye?)          eye = what he looks at
 		booth:Mood(name, seconds?)    systems/folk, World/Body: wave cheer point ...; then calm again
+		booth:Count(n)                how many he still sells: so many fingers of a hand of foam; none, and he waves
 		booth:Snip()                  a snap with the beak and a hop
 		booth:Destroy()
 		Booth.ready(ctx, row) -> boolean      are its things made? Asked once, they begin to be
@@ -16,7 +17,11 @@ Booth.__index = Booth
 local BACK = CFrame.Angles(0, math.pi, 0) -- the folk look along -Z, a shop is open to +Z
 
 function Booth.ready(ctx: any, row: any): boolean
-	return ctx.World.Kit:Expect({ row.things.shop, row.things.roof, row.things.spool })
+	local list = {}
+	for _, name in row.things do
+		table.insert(list, name)
+	end
+	return ctx.World.Kit:Expect(list)
 end
 
 function Booth.new(ctx: any, cframe: CFrame, parent: Instance, row: any, options: any): any
@@ -26,17 +31,14 @@ function Booth.new(ctx: any, cframe: CFrame, parent: Instance, row: any, options
 		things = { Kit:Put(row.things.shop, cframe, { parent = parent }) },
 		time = 0,
 	}, Booth)
-	if options.roof then
+	if options.roof and row.things.roof then
 		table.insert(self.things, Kit:Put(row.things.roof, cframe, { parent = parent, shadow = true }))
 	end
-	self.place = cframe * options.stand
+	self.idle = "calm"
+	self.place = cframe * (row.stand or options.stand)
 	if Folk and Folk.Body then
-		-- Until lane folk has said yes to a rig that is not one of its own rows, the shop stands there without him.
-		local fine, body = pcall(Folk.Body, Folk, parent, row.look)
-		if fine then
-			self.body = body
-			body:Place(self.place * BACK)
-		end
+		self.body = Folk:Body(parent, row.look)
+		self.body:Place(self.place * BACK)
 	end
 	return self
 end
@@ -45,6 +47,15 @@ function Booth:Mood(name: string, seconds: number?)
 	if self.body then
 		self.body:Mood(name)
 		self.calm = self.time + (seconds or 1.6)
+	end
+end
+
+function Booth:Count(many: number)
+	if self.body and self.many ~= many then
+		self.many = many
+		self.idle = if many > 0 then "show" else "wave"
+		self.body:Hold(if many > 0 then "folk/many_" .. math.min(3, many) else nil)
+		self.body:Mood(self.idle)
 	end
 end
 
@@ -62,7 +73,7 @@ function Booth:Step(dt: number, eye: Vector3?)
 	end
 	if self.calm and self.time > self.calm then
 		self.calm = nil
-		self.body:Mood("calm")
+		self.body:Mood(self.idle)
 	end
 	self.body:Look(eye)
 	self.body:Step(dt)

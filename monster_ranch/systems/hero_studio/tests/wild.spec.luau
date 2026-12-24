@@ -147,6 +147,25 @@ return function(t)
 			expect(h:Client(q).global.HeroStudio.looks["u" .. p.UserId]).toBe(studio:Code(p))
 		end)
 
+		it("whoever likes who she is has chosen, and her phone hears of it", function()
+			local h, p, studio, save = start(nil, { m1 = "budling" })
+			save.owned = {} -- her very first friend came by himself, after she had joined
+			expect(h:Client(p).profile.HeroStudio.first).toBe(false)
+			h:Call(p, "HeroStudio.Save", { outfit = 1, code = studio:Code(p) })
+			h:Advance(1)
+			expect(h:Client(p).profile.HeroStudio.first).toBe(true)
+			local face = Rows.From["friend/budling"][1].path
+			expect(studio:Has(p, face)).toBe(true)
+			-- It sparkles until she has worn it.
+			expect(h:Client(p).profile.HeroStudio.fresh[face]).toBe(true)
+			local look = Look.read(studio:Code(p))
+			look.wear[Rows.ById[face].slot] = Rows.ById[face].id
+			h:Advance(2)
+			h:Call(p, "HeroStudio.Save", { outfit = 1, code = Look.code(look) })
+			h:Advance(1)
+			expect(h:Client(p).profile.HeroStudio.fresh[face]).toBeNil()
+		end)
+
 		it("the shop takes stars", function()
 			local h, p, studio, save = start()
 			local day = t.Content("Calendar").day(h.kernel.Clock.Now())
