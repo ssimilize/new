@@ -10,7 +10,16 @@ return function(t)
 	local Figure, Sway = Wear.Figure, Wear.Sway
 
 	-- How far a bone may take what hangs on it from where it was modelled, in studs; more for those that are thrown.
-	local FAR = { default = 1.05, ceilinglight = 3.6, pixelshades = 1.7, propcap = 1.3, toadcap = 4.2 }
+	local FAR = {
+		default = 1.05,
+		ceilinglight = 3.6,
+		pixelshades = 1.7,
+		propcap = 1.3,
+		toadcap = 4.2,
+		newshat = 5, -- a drop of ink lets go and falls past her
+		ontheminute = 1.6, -- one puff of steam rises out of it
+		rubberduck = 1.6, -- one bubble leaves the foam and rises
+	}
 	-- seconds, how fast ahead, how fast up, awakening, what happens to her at the beginning
 	local LIFE = {
 		{ 26, 0, 0, 0, nil },
@@ -159,7 +168,16 @@ return function(t)
 	-- Bones of one hairstyle, front and back together: fewer is a helmet, more would be a hero with more than she may have.
 	local LEAST, MOST = 7, 66
 	-- A hood of wax with one wick; two puffs; a cloud, that is one heap with four parts that quiver.
-	local FEW = { candle = 3, twopuffs = 4, cloudcrown = 5, cloudhair = 5 }
+	-- (permanentwave is pressed flat to the head with water: nothing of it hangs.)
+	local FEW = {
+		candle = 3,
+		twopuffs = 4,
+		cloudcrown = 5,
+		cloudhair = 5,
+		garlicpress = 5,
+		undercut = 6,
+		permanentwave = 0,
+	}
 	describe("Hair in the wind", function()
 		local bare = Wear.dress(
 			{ colours = Looks.storm.colours, face = Looks.storm.face, pieces = {} },
