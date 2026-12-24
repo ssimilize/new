@@ -25,3 +25,25 @@ Order: after the 22 sets of `sets.json`. Each needs a drawn sheet of four views 
 Checked while writing: number 7 must have an emblem of its own and no green cape with crossed wings; number 5 no
 orange suit, no blue shirt, no golden spikes of one known fighter; number 4 no sailor collar and no two buns; number 8
 no plug suit in one known colour with a number; number 2 no checked green and black, no flame hem.
+
+## Pieces of each set
+
+Briefs of the sheets: `design/hero/anime-sets.json` (painted with `tools/concept.py`, kept as `art/hero/sets/<id>.jpg`). Names are own words with a small
+joke, like the first 22. Tier in brackets. The head (hair, hat, face) goes to lane `hero-hair` with the path of the sheet.
+
+| Set (id) | Top | Bottom | Shoes | Gloves | Neck | Behind |
+|---|---|---|---|---|---|---|
+| `nightschool` | `detention` Detention Coat (4) | `hallpass` Hall Pass Trousers (2) | `latebells` Late Bells (2) | `halfasleep` Half Asleep (2), one glove | | wings `slips` Overdue Slips (4) |
+| `moonpatrol` | `nighthaori` Tonight's Moon (4) | `quietpleats` Quiet Pleats (3) | `strawsteps` Straw Steps (2) | | `whitebelt` White Belt (2) | cape `sashend` Long Farewell (3), pack `sheath` Nothing to Draw (2) |
+| `grandvoyage` | `openshirt` Fair Weather Shirt (3) | `rolledup` Rolled to the Knee (2) | `decksandals` Deck Sandals (2) | | `coralsash` Coral Sash (2) | cape `mapcoat` Map in the Lining (4) |
+| `ribbonvow` | `vowdress` First Vow (4) | `petallayers` Petal Layers (2) | `heelwings` Heel Wings (3) | `longvow` Long Vow Gloves (2) | `starchoker` Star Choker (2) | wings `greatbow` Tied by Two Kittens (4) |
+| `limitbreaker` | `tornjacket` Tenth Year (3) | `mendedknee` Mended Knee (2) | `stonerings` Stone Rings (2) | `wristweights` Honest Weights (3) | `ropebelt` Rope Belt (2) | wings `aura` Almost There (4) |
+| `setpoint` | `matchshirt` Match Shirt (3) | `lastminute` Last Minute Shorts (2) | `courtsqueaks` Court Squeaks (2) | `tapedfingers` Taped Fingers (1) | `hipjacket` Jacket for Later (2) | wings `sleeves` Sleeves in the Wind (4) |
+| `wallbreaker` | `scoutjacket` Scout Jacket (3) | `strapped` Strapped In (2) | `tallboots` Tall Order (2) | | `halfcape` Paw Corps (3) | wings `hooks` Hook and Cable (4) |
+| `pilotzero` | `paddedsuit` Pilot's Leave (4) | `lightstrips` Runway Lights (2) | `cockpitboots` Cockpit Boots (2) | `switchgloves` Switch Gloves (2) | `collarring` Collar Ring (2) | wings `robothands` Hands Off (4) |
+
+Belts, sashes and a jacket round the hips are `neck` pieces, as the swim ring of the Yellow Rooms is: the slot is for everything that hangs on her body.
+
+What is ready for them: coats that stand open below (`Skirt.make` with `front`), pleats (`Pleat`), wide sleeves (`Sleeve`), mittens (`Mitt`), rivets and round
+buttons (`Stud`), straps crossed over the chest (`Strap`), robot armour (`Mech`), ruffles (`Ruffle`), a cape with torn or burning edge (`Cape` with `edge`),
+flames (`Flame`), things that hang in the air (`Flock`), pillows and bows (`Puff`).
