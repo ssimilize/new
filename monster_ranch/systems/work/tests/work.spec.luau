@@ -1,15 +1,47 @@
--- Shown once, done for ever: speeds, chains, helpers, the full store, being away, and whoever cheats.
+-- One place, one work each time, in the real server: shown, finished, taken to the line; a great one stands in the yard with her light in it.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-	local Rules, Config = t.Shared("Work", "Rules"), t.Shared("Work", "Config")
+	local Tables = t.Shared("Work", "Tables")
 
 	local function boot()
 		local monsters = {
-			m1 = { line = "staticat", stuff = "ink", coat = false, hat = false, name = "" },
+			m1 = { line = "cometkit", stuff = "ink", coat = false, hat = false, name = "" },
 			m2 = { line = "budling", stuff = "ink", coat = false, hat = false, name = "Bud" },
+			m3 = { line = "inklet", stuff = "ink", coat = false, hat = false, name = "" },
 		}
-		local team, at = { "m2", "m1" }, {}
-		local h = t.TestKernel.new({
+		local at, team = {}, { "m2", "m1" }
+		local posts = {}
+		local h
+		local function key(user, id)
+			return "m_" .. user .. "_" .. string.sub(id, 2)
+		end
+		local Friends = {
+			List = function()
+				return { "m1", "m2", "m3" }
+			end,
+			Team = function()
+				return table.clone(team)
+			end,
+			Get = function(_, _, id)
+				return monsters[id]
+			end,
+			Key = function(_, p, id)
+				return key(p.UserId, id)
+			end,
+			Of = function(_, body)
+				local user, n = string.match(body, "^m_(%d+)_(%d+)$")
+				return tonumber(user), n and "m" .. n
+			end,
+			RegisterPost = function(_, _, fn)
+				table.insert(posts, fn)
+			end,
+		}
+		function Friends:Leave(p, id)
+			h:System("Big"):SetSize(p, key(p.UserId, id), 0)
+			table.remove(team, table.find(team, id))
+			return true
+		end
+		h = t.TestKernel.new({
 			systems = { "big", "bag", "home", "work" },
 			stubs = {
 				Land = {
@@ -25,141 +57,124 @@ return function(t)
 						return at.x ~= nil and (at.x - x) ^ 2 + (at.z - z) ^ 2 < reach * reach
 					end,
 					Lead = function(_, p)
-						return "m_" .. p.UserId .. "_" .. string.sub(team[1], 2)
+						return team[1] and key(p.UserId, team[1])
 					end,
 					Busy = function()
 						return nil
 					end,
 				},
-				Friends = {
-					List = function()
-						return { "m1", "m2" }
-					end,
-					Team = function()
-						return table.clone(team)
-					end,
-					Get = function(_, _, id)
-						return monsters[id]
-					end,
-					Key = function(_, p, id)
-						return "m_" .. p.UserId .. "_" .. string.sub(id, 2)
-					end,
-					Of = function(_, key)
-						local user, n = string.match(key, "^m_(%d+)_(%d+)$")
-						return tonumber(user), n and "m" .. n
-					end,
-					Leave = function(_, _, id)
-						table.remove(team, table.find(team, id))
-						return true
-					end,
-				},
+				Friends = Friends,
 			},
 		})
-		return h, at, team
-	end
-	local function go(h, p, at, place)
-		local Home = h:System("Home")
-		local _, piece = Home:Find(p, "work_" .. place)
-		at.x, at.z = Home:Spot(p, piece.x, piece.z)
+		h:System("Big"):RegisterKind("m", {
+			Look = function(body)
+				local user, id = Friends:Of(body)
+				local p = user and h.kernel:PlayerByUserId(user)
+				if not p or not monsters[id] then
+					return nil
+				end
+				local home = false
+				for _, fn in posts do
+					home = home or not table.find(team, id) and fn(p, id)
+				end
+				return {
+					natural = 0,
+					cap = 3,
+					owner = user,
+					purse = if home then "home" else "hand",
+					may = true,
+				}
+			end,
+		})
+		local w = { h = h, at = at, team = team, key = key }
+		function w.go(p, place)
+			local _, piece = h:System("Home"):Find(p, "work_" .. place)
+			at.x, at.z = h:System("Home"):Spot(p, piece.x, piece.z)
+		end
+		return w
 	end
 
 	describe("Work, server", function()
-		it("goes on with what it was shown, also while she is away, until the store is full", function()
-			local h, at, team = boot()
-			local p, Work, Bag = h:Join(), h:System("Work"), h:System("Bag")
+		it("a pinwheel at the mill: shown from there, by the one she rides, and taken once", function()
+			local w = boot()
+			local h = w.h
+			local p, Work = h:Join(), h:System("Work")
 			expect(h:Reject(p, "Work.Show", { place = "mill", id = "m2" })).toBe("It is too far away.")
-			go(h, p, at, "mill")
+			w.go(p, "mill")
 			h:Advance(1.1)
 			expect(h:Reject(p, "Work.Show", { place = "mill", id = "m1" })).toBe("Ride it there first.")
 			h:Advance(1.1)
-			-- A kitten makes one an hour, half as much again because the mill is made for a budling.
-			expect(h:Call(p, "Work.Show", { place = "mill", id = "m2" }).rate).toBe(1.5)
-			expect(team[1]).toBe("m1")
+			expect(h:Call(p, "Work.Show", { place = "mill", id = "m2" })).toEqual({
+				size = 0,
+				hours = Tables.TIME[1],
+			})
 			expect(Work:Busy(p, "m2")).toBe("mill")
 			h:Advance(1)
 			expect(h:Client(p).global.Work.crews["u" .. p.UserId].mill.line).toBe("budling")
-			p = h:Rejoin(p, 3600)
-			expect(math.abs(Work:Store(p).flour - 1.5) < 0.05).toBe(true)
-			p = h:Rejoin(p, 20 * 3600) -- two hours fit at step 1
-			expect(math.abs(Work:Store(p).flour - 3) < 0.01).toBe(true)
-			-- Flour alone is nothing for the bag.
-			expect(h:Call(p, "Work.Fetch").goods).toEqual({})
-			-- An oven costs stars.
+			expect(h:Call(p, "Work.Fetch").works).toEqual({}) -- not yet
+			h:Advance(40) -- the very first one is quick
+			expect(h:Call(p, "Work.Fetch").works).toEqual({ { id = "pinwheel", uses = 1 } })
 			h:Advance(1.1)
+			expect(h:Call(p, "Work.Fetch").works).toEqual({})
+			expect(Work:Line(p)).toEqual({ pinwheel = 1 })
+			expect(Work:Use(p, "pinwheel")).toBe(true)
+			expect(Work:Use(p, "pinwheel")).toBe(false)
+			h:Advance(60)
+			expect(h:Call(p, "Work.Fetch").works).toEqual({}) -- the second takes its time
+			p = h:Rejoin(p, 1800)
+			h:Advance(1.1)
+			expect(#h:Call(p, "Work.Fetch").works).toBe(1)
+		end)
+
+		it("a house at the oven: the light of the baker stands in the yard until it is made small", function()
+			local w = boot()
+			local h = w.h
+			local p = h:Join()
+			local Home, Big, Bag = h:System("Home"), h:System("Big"), h:System("Bag")
+			-- An oven costs stars, and what is not there yet cannot be built.
 			expect(h:Reject(p, "Work.Build", { place = "oven", have = 1 })).toBe("Not enough for that yet.")
 			Bag:Add(p, "star", "all", 500, "test")
 			h:Advance(1.1)
+			expect(h:Reject(p, "Work.Build", { place = "tower", have = 1 })).toBe("Not just now.")
+			h:Advance(1.1)
 			h:Call(p, "Work.Build", { place = "oven", have = 1 })
+			w.go(p, "oven")
+			table.remove(w.team, 1)
+			local her = w.key(p.UserId, "m1")
 			h:Advance(1.1)
-			h:Call(p, "Work.Build", { place = "oven", have = 1 }) -- the answer got lost
-			expect(Bag:Count(p, "star", "all")).toBe(350)
-			h:Advance(1.1)
-			expect(h:Reject(p, "Work.Build", { place = "garden", have = 2 })).toBe(
-				"Your home has to grow first."
-			)
-			go(h, p, at, "oven")
-			h:Advance(1.1)
-			h:Call(p, "Work.Show", { place = "oven", id = "m1" })
-			p = h:Rejoin(p, 3 * 3600)
-			expect(Work:Store(p).treat).toBe(2)
-			expect(h:Call(p, "Work.Fetch").goods.treat).toBe(2)
-			expect(Bag:Count(p, "treat")).toBe(2)
-			h:Advance(1.1)
-			expect(h:Call(p, "Work.Fetch").goods).toEqual({})
-			h:Call(p, "Work.Rest", { place = "oven" })
-			expect(Work:Busy(p, "m1")).toBeNil()
-		end)
-	end)
-
-	describe("Work, rules", function()
-		it("counts by size, and helpers help who is beside them", function()
-			local spots = {
-				garden = { x = 0, z = 0 },
-				mill = { x = 10, z = 0 },
-				oven = { x = 0, z = 20 },
-				rain = { x = 0, z = -10 },
-				dynamo = { x = 6, z = 6 },
-				copier = { x = 200, z = 0 },
-			}
-			local crew = { garden = { size = 0 }, mill = { size = 3 }, oven = { size = 1 } }
-			expect(Rules.rates(crew, spots, 12)).toEqual({ garden = 1, mill = 12, oven = 2 })
-			crew.rain, crew.copier = { size = 0 }, { size = 3 }
-			expect(Rules.rates(crew, spots, 12)).toEqual({ garden = 2, mill = 12, oven = 2 })
-			crew.dynamo = { size = 0 }
-			local rates = Rules.rates(crew, spots, 12)
-			expect(rates.garden).toBe(3)
-			expect(rates.mill).toBe(18)
-			expect(rates.oven).toBe(2)
-			expect(Rules.rates(crew, spots, 1)).toEqual({ garden = 1 })
+			expect(h:Call(p, "Work.Show", { place = "oven", id = "m1" }).size).toBe(0)
+			expect(Big:SetSize(p, her, 2)).toBe(true)
+			expect(h:Section(p, "Work").places.oven.size).toBe(2)
+			local free = Big:Free(p, "home")
+			p = h:Rejoin(p, 7 * 3600)
+			h:Advance(1)
+			local slot, piece = Home:Find(p, "made_party")
+			expect(piece and piece.size).toBe(2)
+			expect(Big:Size(her)).toBe(0)
+			expect(Big:Free(p, "home")).toBe(free) -- the same three lights, somewhere else
+			local row = h:Client(p).global.Work.crews["u" .. p.UserId].oven
+			expect({ row.size, row.done, row.on }).toEqual({ 0, 2, slot })
+			expect(Big:SetSize(p, "h_" .. p.UserId .. "_" .. string.sub(slot, 2), 0)).toBe(true)
+			expect(Big:Size(her)).toBe(2)
+			expect(h:Section(p, "Work").places.oven.done).toBeNil()
 		end)
 
-		it("runs a chain of three and loses nothing", function()
-			local rates = { garden = 2, mill = 2, oven = 2 }
-			local store = {}
-			Rules.run(store, rates, 4, 4)
-			-- Both together give two treats for one of each.
-			expect(math.abs(store.treat + 2 * (store.crop or 0) - 16) < 0.5 or store.treat <= 8.001).toBe(
-				true
-			)
-			expect(store.treat > 7).toBe(true)
-			local before = table.clone(store)
-			Rules.run(store, rates, 1000, 4)
-			expect(store.treat <= 8 + 1e-6).toBe(true)
-			expect(store.crop <= 8 + 1e-6 and store.flour <= 8 + 1e-6).toBe(true)
-			expect(store.treat >= before.treat).toBe(true)
-			-- A smaller worker comes: what lies there stays there.
-			Rules.run(store, { garden = 1 }, 5, 2)
-			expect(store.crop).toBe(8)
-			-- In two parts it is the same as in one.
-			local one, two = {}, {}
-			Rules.run(one, { fetch = 5, press = 2 }, 3, 6)
-			Rules.run(two, { fetch = 5, press = 2 }, 1.5, 6)
-			Rules.run(two, { fetch = 5, press = 2 }, 1.5, 6)
-			expect(math.abs(one.block - two.block) < 0.05).toBe(true)
-			expect(math.abs(one.bale - two.bale) < 0.05).toBe(true)
-			for _, row in Config.List do
-				expect((row.makes ~= nil or row.takes == nil)).toBe(true)
-			end
+		it("keeps who worked where from the first version of the save", function()
+			local spec = t.Server("Work").Profile
+			local new = spec.Migrate({
+				places = { mill = { id = "m2", size = 1, since = 5 } },
+				store = { crop = 2, treat = 9 },
+				at = 77,
+				given = 3,
+			}, 1)
+			expect(new).toEqual({
+				places = { mill = { id = "m2", size = 1, since = 5, work = 0 } },
+				crate = { fruit = 2 },
+				line = {},
+				at = 77,
+				first = true,
+				soon = false,
+			})
 		end)
 	end)
 end

@@ -3,9 +3,11 @@
 
 		Save      places = { [place] = { id, size, since, work = 0..1, done = size | nil, on = slot | nil } }
 		          crate = { fruit, flour, bale, stone }     line = { [work id] = uses }     at = unix it was counted
+		          soon = the very first small one is still to come: it is ready after SOON seconds, while she is still looking
 		          first = the very first great one is still to come, and it is there whenever she comes back
 		Session   lamp = hours, speed = { [place] = n } of those who are at it now: with the save enough to count along (Tables.later)
-		Global    crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, name, size, away?, done?, on? } } }
+		Global    heaps = { [u<id>] = { [good] = 0..5 } }     how full the crates are
+		          crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, name, size, away?, done?, on? } } }
 
 		Day.new(ctx, systems) -> day
 		day:Count(player, away?)       counts until now with who was at it; what is finished is put where it belongs
@@ -31,6 +33,8 @@ local Tables = require(replicated.Systems.Work.Tables)
 local Day = {}
 Day.__index = Day
 
+local HEAP = 60 -- armfuls: such a crate looks full, also when there is no end to it (stones)
+local SOON = 20 -- seconds
 local TRICK = 2 -- notes for the one the place is made for
 
 local powers: { [string]: string } = {} -- [place] = power
@@ -160,6 +164,9 @@ function Day:_great(player: any): boolean
 end
 
 function Day:Stands(player: any)
+	if not self.now[player] or self.busy then
+		return -- the home is only just being put up again
+	end
 	local save, pieces = self.ctx:Section(player), self.Home:Pieces(player)
 	local woke = {}
 	for place, row in save.places do
@@ -211,7 +218,7 @@ function Day:_tell(player: any)
 	local ctx = self.ctx
 	local save, session = ctx:Section(player), ctx:Session(player)
 	session.lamp, session.speed = self:_lamp(player), self.now[player]
-	for _, key in { "places", "crate", "at", "first" } do
+	for _, key in { "places", "crate", "at", "first", "soon" } do
 		ctx:Dirty(player, key)
 	end
 	ctx:DirtySession(player)
@@ -233,9 +240,14 @@ function Day:_tell(player: any)
 			}
 		end
 	end
-	local name = "u" .. player.UserId
-	ctx:Global().crews[name] = list
+	local name, heaps = "u" .. player.UserId, {}
+	for good, n in save.crate do
+		local room = math.min(HEAP, Tables.room(good, save))
+		heaps[good] = if n >= 0.5 then math.clamp(math.ceil(5 * n / room - 0.01), 1, 5) else nil
+	end
+	ctx:Global().crews[name], ctx:Global().heaps[name] = list, heaps
 	ctx:DirtyGlobal("crews", name)
+	ctx:DirtyGlobal("heaps", name)
 end
 
 function Day:Again(player: any)
@@ -262,7 +274,7 @@ function Day:Come(player: any)
 	end
 	self.busy = false
 	self.now[player] = {}
-	self:Again(player)
+	self:Stands(player) -- a great one that found no light any more has let her go
 end
 
 function Day:Go(player: any)
@@ -279,8 +291,9 @@ function Day:Go(player: any)
 	end
 	self.ctx:Dirty(player)
 	local name = "u" .. player.UserId
-	self.ctx:Global().crews[name] = nil
+	self.ctx:Global().crews[name], self.ctx:Global().heaps[name] = nil, nil
 	self.ctx:DirtyGlobal("crews", name)
+	self.ctx:DirtyGlobal("heaps", name)
 end
 
 -- ─── What a player does ──────────────────────────────────────────────────────────────
@@ -325,6 +338,9 @@ function Day:Show(player: any, place: string, id: string)
 		row.work = if old.done
 			then 0
 			else math.min(0.99, old.work * Tables.TIME[old.size + 1] / Tables.TIME[size + 1])
+	end
+	if save.soon and size < 2 and not row.done then
+		row.work, save.soon = 1 - SOON / 3600 / Tables.TIME[size + 1], false
 	end
 	save.places[place] = row
 	self.busy = true

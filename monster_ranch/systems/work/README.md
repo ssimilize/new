@@ -1,27 +1,31 @@
 # Work
 
-A monster does what it was shown, also while you are away.
-
-Contract, cheat and budget: `design/wild/CONTRACTS.md`, section work. Messages: `src/shared/Contract.luau`. State and API: the headers of
-`src/server/init.luau` and `src/client/init.luau`. Numbers: `src/shared/Config.luau`, rules: `src/shared/Rules.luau`.
+One place makes one work each time, and how large its worker is decides which one: a kitten one fine thing, a horse a set, a house an engine,
+a hill a place to live in. Page: `design/wild/home/WORK.md`, short: `design/wild/HOME.md`. Contract, cheat and budget:
+`design/wild/CONTRACTS.md`, section work. Messages: `src/shared/Contract.luau`. State and API: the headers of `src/server/Day.luau`,
+`src/server/init.luau` and `src/client/init.luau`. What comes out: `content/Works.luau`; how it looks: `systems/made`; the numbers and the pure
+rules, for both sides: `src/shared/Tables.luau`.
 
 ## What the player sees
 
 - **Shown, not assigned:** ride a monster to a place, touch the picture over it: both do it once, it nods and goes on. Nobody opens a list.
-- **Twelve places** (`Places.luau`: look, stroke, moving part). A kitten works on it, a horse beside it, a house behind it, a hill over it: 1, 2, 5, 12 an hour, and
-  half again as much when the place fits its family's trick.
-- **Everything is seen:** each place has a heap of five. Who needs flour runs to the heap of the mill and carries it on the head, a large one has it thrown. Full:
-  it lies down beside the heap. What it needs is missing: it sits and looks. All that strike are one rhythm on the beat of the song (`Stage.Works`).
-- **Chains:** garden + mill to oven to treats (with both twice as many), fetching to press to blocks, fetching to tub to dyes. Dynamo, rain and copier work through
-  their neighbours: where a place stands is the plan.
-- **Collecting is walking up to a heap:** everything that is ready comes along, from all places at once. Bales stay while a press or tub needs them.
+- **A thought over every place** (`Thoughts`): the real thing, small, in a cloud. Another size of the worker, another thing. Over a place where one
+  could show something floats what the monster one rides would make in the size it has just now.
+- **The great ones hold her light:** what a house or a hill has finished stands in the yard (`made_cake`), and she sleeps on it as a kitten. Make
+  it small and she is large again. There is one of each kind. No room or no light: it hangs over its place like a balloon.
+- **The small ones lie on a table before the place.** Whoever walks up takes along what has a free peg on the washing line, from everywhere.
+- **Crates:** garden, mill and fetching fill one beside themselves. A maker runs there and carries it on her head, a large one has it thrown. Crate
+  empty: she runs to the meadow and picks it herself, which takes twice as long. Nothing ever stands still or spoils.
 
 ## Decided here
 
-- Whoever walks in the team pauses at its place and goes on while the player is away.
-- New places are bought on the hammer shelf: 150 stars for each that stands already.
-- The same speed there and away until the store is full. Nothing spoils, nobody is hungry, and coming late costs nothing.
+- Whoever walks in the team pauses at its place and works while the player is away, as large as the home has light for.
+- Another size in the middle of a work: the hours count, not how far she was. So nobody turns nineteen minutes of a kitten into a cake house.
+- Only garden, mill and oven can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
+- The very first great one is there whenever one comes back, after two hours.
+- A place costs 150 stars for each that stands already. As many as one likes may stand; the step of the home says how many work.
 
 ## Checks
 
-`lune run scripts/test -- work`; pictures: `python tools/shot.py work/places --strip 2 --size 1136x640`.
+`lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables`; pictures: `python tools/shot.py work/evening
+--strip 2 --size 568x320`, `work/places`, `made/made`.

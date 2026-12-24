@@ -20,7 +20,7 @@ return function(t)
 			m3 = { line = "inklet" },
 		}
 		local day
-		local global = { crews = {} }
+		local global = { crews = {}, heaps = {} }
 		local function key(id)
 			return "m_7_" .. string.sub(id, 2)
 		end

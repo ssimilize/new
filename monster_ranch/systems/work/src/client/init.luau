@@ -4,8 +4,8 @@
 	Get it with ctx:Get("Work"). Hears global.Work, session.Work, profile.Work and profile.Home.
 	Asks Home: Yard Mine Rows Makes, Mount: Body Lead Busy, Friends: Key Team, Hud: Offer. Cues: shared/Contract.luau.
 
-	One rides to a place and touches the picture over it: both do it once, and it stays there and goes on. Whoever walks up to a heap
-	takes everything along that is ready, from every place at once.
+	One rides to a place and touches the picture over it: both do it once, and it stays there and goes on. Whoever walks up to a table
+	takes along what is finished, from every place at once; over the places float the Thoughts.
 
 	API
 	  Work:Places() -> { [place]: { id, size, since } }      mine
@@ -19,18 +19,19 @@ local HomeConfig = require(replicated.Systems.Home.Config)
 local Config = require(replicated.Systems.Work.Config)
 local Places = require(replicated.Systems.Work.Places)
 local Crew = require(script.Crew)
+local Thoughts = require(script.Thoughts)
 
 local Work = { Name = "Work", Dependencies = { "Home" } }
 
 local ctx: any
 local crews: { [any]: any } = {} -- [yard] = crew
+local thoughts: any = nil
 local offer: any = nil -- { place, stop }
 local look, busy, fetched = 0, false, -99
 local heard = ""
 
-local NEAR = 8 -- studs from a heap: it comes along
-local AGAIN = 20 -- seconds until heaps are asked again
-local READY = { treat = true, star = true, block = true, dye = true, letter = true } -- bales too, unless somebody here needs them
+local NEAR = 8 -- studs from a table: what lies there comes along
+local AGAIN = 6 -- seconds until the tables are asked again; there may be no peg free
 
 function Work:Places(): { [string]: any }
 	return ctx.Store:Get("profile.Work.places") or {}
@@ -65,7 +66,7 @@ local function sync()
 			end
 			local rows = ctx.Store:Get("global.Work.crews." .. name(user))
 			local heaps = ctx.Store:Get("global.Work.heaps." .. name(user))
-			if rows ~= crew.rows or heaps ~= crew.heaps then
+			if rows ~= crew.told or heaps ~= crew.piles then
 				crew:Set(rows, heaps)
 			end
 		end
@@ -177,6 +178,7 @@ local function offers(at: Vector3)
 		local where = crew.yard:Frame(spot).Position
 		offer = {
 			key = key,
+			place = place,
 			stop = Hud:Offer("work.show", {
 				icon = Places.of[place].icon,
 				x = where.X,
@@ -201,18 +203,16 @@ local function fetch(at: Vector3)
 	if not crew or busy or os.clock() - fetched < AGAIN or ctx:Get("Home"):Placing() then
 		return
 	end
-	local rows, near = crew.rows, false
-	crew:Heaps(function(_, good, _, where)
-		if READY[good] or good == "bale" and not rows.press and not rows.dye then
-			near = near or ((where - at) * Vector3.new(1, 0, 1)).Magnitude < NEAR
-		end
+	local near = false
+	crew:Tables(function(_, _, where)
+		near = near or ((where - at) * Vector3.new(1, 0, 1)).Magnitude < NEAR
 	end)
 	if near then
 		fetched = os.clock()
 		task.spawn(function()
 			local ok, news = ctx.Net:Request("Fetch", {})
-			if ok and next(news.goods) then
-				crew:Empty(news.goods)
+			if ok and #news.works > 0 then
+				crew:Empty(news.works)
 				ctx.Stage.Buzz("light")
 			end
 		end)
@@ -238,7 +238,7 @@ local function shelf()
 			if have < HomeConfig.STEPS[step() or 1].places then
 				local price = Config.PRICE * have
 				for _, row in Config.List do
-					if not stands[row.id] then
+					if not stands[row.id] and Config.OPEN[row.id] then
 						table.insert(list, {
 							id = "work_" .. row.id,
 							can = ((stars() or {}).all or 0) >= price,
@@ -267,14 +267,17 @@ function Work.Init(context)
 	ctx = context
 	ctx:Get("Home"):Rows(function(id)
 		local place = string.match(id, "^work_(%l+)$")
-		return place and Places.row(place)
+		local made = string.match(id, "^made_(%l+)$")
+		return place and Places.row(place) or made and Places.made(made)
 	end)
 end
 
 function Work.Start()
 	ctx.Store:WhenReady(function()
 		Live.Untrack(shelf)
+		thoughts = Thoughts.new(ctx)
 		ctx:OnStep(function(dt)
+			thoughts:Step(dt)
 			look -= dt
 			if look > 0 then
 				return
@@ -289,9 +292,16 @@ function Work.Start()
 			else
 				quiet()
 			end
+			local building = ctx:Get("Home"):Placing()
+			thoughts:Sync(
+				if building then nil else Work:Crew(),
+				offer and offer.place,
+				offer and ctx:Get("Mount"):Size()
+			)
 		end, { name = "Work" })
 		ctx.Bin:Add(function()
 			quiet()
+			thoughts:Destroy()
 			ctx.Stage.Works:Set({})
 		end)
 	end)

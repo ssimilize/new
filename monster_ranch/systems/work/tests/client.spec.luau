@@ -137,7 +137,7 @@ return function(t)
 	describe("Work, client", function()
 		it("shows a place by riding there once, and takes along what lies ready", function()
 			local h, p, c, state, stand = boot()
-			local Home, Bag, Work = h:System("Home"), h:System("Bag"), h:System("Work")
+			local Home, Work = h:System("Home"), h:System("Work")
 			local _, piece = Home:Find(p, "work_mill")
 			expect(piece ~= nil).toBe(true)
 			stand(0, 45)
@@ -149,29 +149,31 @@ return function(t)
 			expect(crew.workers.mill.row.id).toBe("m1")
 			c:Advance(6, FRAME)
 			expect(state.offers["work.show"]).toBeNil() -- nobody is ridden now
-			-- What is ready is seen, and comes along as one walks up to it.
+			-- What is finished is seen, and comes along as one walks up to it.
 			local save = h:Section(p, "Work")
-			save.store.treat, save.places.oven = 3, nil
 			Home:Add(p, "work_oven", 14, 0)
+			save.places.oven = { id = "m2", size = 0, since = 1, work = 0, done = 0 }
 			stand(40, 40)
-			h:Advance(31)
+			h:Advance(21)
 			c:Advance(1, FRAME)
-			local heaps = 0
 			local where
-			crew:Heaps(function(place, good, _, spot)
-				if place == "oven" and good == "treat" then
-					heaps += 1
+			crew:Tables(function(place, work, spot)
+				if place == "oven" and work.id == "biscuit" then
 					where = spot
 				end
 			end)
-			expect(heaps > 0).toBe(true)
-			local before = Bag:Count(p, "treat")
-			c:Advance(21, FRAME)
+			expect(where ~= nil).toBe(true)
 			local _, oven = Home:Find(p, "work_oven")
 			stand(oven.x, oven.z + 5)
 			c:Advance(2, FRAME)
-			expect(where ~= nil).toBe(true)
-			expect(Bag:Count(p, "treat") - before).toBe(3)
+			expect(Work:Line(p).biscuit).toBe(1)
+			expect(save.places.oven.done).toBeNil()
+			c:Advance(1, FRAME)
+			local left = 0
+			crew:Tables(function()
+				left += 1
+			end)
+			expect(left).toBe(0)
 			expect(c:Problems()).toEqual({})
 		end)
 
@@ -188,12 +190,12 @@ return function(t)
 			stand(0, 30)
 			for size = 0, 3 do
 				for _, row in Config.List do
-					save.places[row.id] = { id = "m2", size = size, since = 0 }
+					save.places[row.id] = { id = "m2", size = size, since = 0, work = 0 }
 				end
-				for _, good in { "crop", "flour", "bale" } do
-					save.store[good] = 4
+				for _, good in { "fruit", "flour", "bale" } do
+					save.crate[good] = 4
 				end
-				h:Advance(31)
+				h:Advance(21)
 				c:Advance(8, FRAME)
 				local count = 0
 				for _, worker in c.kernel:Get("Work"):Crew().workers do
@@ -204,7 +206,7 @@ return function(t)
 				expect(c:Problems()).toEqual({})
 			end
 			table.clear(save.places)
-			h:Advance(31)
+			h:Advance(21)
 			c:Advance(1, FRAME)
 			expect(next(c.kernel:Get("Work"):Crew().workers)).toBeNil()
 		end)

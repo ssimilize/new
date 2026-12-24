@@ -1,13 +1,13 @@
 --[[
 	Crew: those who work on one ranch, and what lies in front of their places. Everything is seen, nothing is listed: a small one
-	carries what it needs from heap to heap, a large one has it thrown; when the heap is full they lie down beside it, when what they
-	need is missing they sit and look at where it should come from.
+	carries what it needs from the crates, a large one has it thrown; when a crate is empty she runs to the meadow and picks it herself;
+	when her work is finished she lies down beside it, and on a great one she sleeps as a kitten, for her light is in there.
 
 		local crew = Crew.new(ctx, yard)          yard = systems/home client World/Yard; the crew is an Extra of it
 		crew:Set(rows, heaps)                     global.Work.crews.u<id>, global.Work.heaps.u<id>
 		crew:Slot(place) -> slot, spot            where the place stands
-		crew:Heaps(fn(place, good, index, at))    what lies there, for whoever comes to fetch it
-		crew:Empty(goods)                         the server gave these: they fly to the player
+		crew:Tables(fn(place, work, at))          the small finished ones, for whoever comes to fetch them
+		crew:Empty(works)                         the server gave these: they fly to the player
 		crew:Hail(place)                          this one was just shown it: it nods first
 		crew:Rhythm() -> { { place, at } }        who strikes now
 		crew:Step(dt)    crew:Near(at, far, most) -> { worker }    crew:Take(worker, seconds) -> Guest    crew:Destroy()
@@ -18,6 +18,8 @@ local Big = require(replicated.Content.Big)
 local Guest = require(replicated.Systems.Decor.World.Guest)
 local Config = require(replicated.Systems.Work.Config)
 local Places = require(replicated.Systems.Work.Places)
+local Things = require(replicated.Systems.Home.Things)
+local Works = require(replicated.Content.Works)
 
 local Crew = {}
 Crew.__index = Crew
@@ -28,6 +30,7 @@ local PERIOD = { 5, 4.4, 5.6, 7.5 } -- seconds from stroke to stroke, by size
 local HEAP = 130 -- studs: so far the heaps are seen
 local FLY = 0.7
 local LOOK = 0.25
+local MEADOW = 17 -- studs in front of her place: there grows what is missing
 local RESTS = { "doze", "sleep", "lie", "sit" }
 
 function Crew.new(ctx: any, yard: any): any
@@ -37,7 +40,8 @@ function Crew.new(ctx: any, yard: any): any
 		rows = {},
 		heaps = {},
 		workers = {}, -- [place] = worker
-		goods = {}, -- [place] = { things on the heap }
+		goods = {}, -- [place] = { things in its crate }
+		tables = {}, -- [place] = { thing, work, at }: finished
 		flying = {},
 		clock = 0,
 		look = 0,
@@ -79,7 +83,8 @@ function Crew:_heap(place: string, index: number): CFrame?
 end
 
 function Crew:Set(rows: any?, heaps: any?)
-	self.rows, self.heaps = rows or {}, heaps or {}
+	self.told, self.piles = rows, heaps -- as the store has them: nobody writes there
+	self.rows, self.heaps = table.clone(rows or {}), heaps or {}
 	self.look = 0
 end
 
@@ -127,23 +132,65 @@ function Crew:_stock(at: Vector3)
 	end
 end
 
-function Crew:Heaps(fn: (string, string, number, Vector3) -> ())
-	for place, list in self.goods do
-		for index, thing in ipairs(list) do
-			fn(place, good(place) :: string, index, thing:GetPivot().Position)
+-- What is finished lies before its place; something great for which there was no room or no light hangs above it like a balloon.
+function Crew:_table(at: Vector3)
+	for _, place in Config.List do
+		local id = place.id
+		local row, now = self.rows[id], self.tables[id]
+		local slot, spot = self:Slot(id)
+		local work = row and row.done and not row.on and slot and Works.At[id][row.done]
+		local far = work
+			and ((self.yard:Frame(spot).Position - at) * Vector3.new(1, 0, 1)).Magnitude
+				> SHOW[work.size + 1]
+		local key = if work and not far
+			then work.id .. " " .. spot.x .. " " .. spot.z .. " " .. spot.turn
+			else nil
+		if (now and now.key) ~= key then
+			if now then
+				self.ctx.World.Kit:Drop(now.thing)
+				self.tables[id] = nil
+			end
+			if key and work and self.ctx.World.Kit:Has("toon/made_" .. work.id) then
+				local where = self.yard:Frame(spot)
+				if work.size < 2 then
+					where = self:_ground(where * CFrame.new(Places.TABLE))
+				else
+					where *= CFrame.new(0, 15, 0)
+				end
+				self.tables[id] = {
+					key = key,
+					work = work,
+					at = where,
+					thing = self.ctx.World.Kit:Put(
+						"toon/made_" .. work.id,
+						where,
+						{ parent = self.yard.folder }
+					),
+				}
+			end
 		end
 	end
 end
 
-function Crew:Empty(goods: { [string]: number })
+function Crew:Tables(fn: (string, any, Vector3) -> ())
+	for place, one in self.tables do
+		if one.work.size < 2 then
+			fn(place, one.work, one.at.Position)
+		end
+	end
+end
+
+function Crew:Empty(works: { any })
 	local count = 0
-	for place, list in self.goods do
-		if goods[good(place) :: string] then
-			for _, thing in ipairs(list) do
-				count += 1
-				table.insert(self.flying, { thing = thing, from = thing:GetPivot(), t = -0.07 * count })
-			end
-			table.clear(list)
+	for _, got in works do
+		local place = Works.ById[got.id].place
+		local one = self.tables[place]
+		if one and one.work.id == got.id then
+			count += 1
+			self.tables[place] = nil
+			table.insert(self.flying, { thing = one.thing, from = one.at, t = -0.12 * count })
+			self.rows[place] = table.clone(self.rows[place]) -- until the server has told it
+			self.rows[place].done = nil
 		end
 	end
 end
@@ -169,7 +216,22 @@ end
 
 -- ─── Workers ─────────────────────────────────────────────────────────────────────────
 
-function Crew:_stand(place: string, size: number): CFrame?
+-- On top of what she has made, where the ranch has it.
+function Crew:_top(row: any): CFrame?
+	local spot = row.on and self.yard.want[row.on]
+	local thing = spot and Things.get(spot.recipe)
+	if not thing then
+		return nil
+	end
+	local high = Places.TOP[string.sub(spot.recipe, 6)] or thing.height
+	return self.yard:Frame(spot) * CFrame.new(0, high * Things.scale(thing, spot.size), 0)
+end
+
+function Crew:_stand(place: string, size: number, row: any?): CFrame?
+	local top = row and self:_top(row)
+	if top then
+		return top
+	end
 	local _, spot = self:Slot(place)
 	if not spot then
 		return nil
@@ -184,7 +246,7 @@ local function same(a: any, b: any): boolean
 end
 
 function Crew:_hire(place: string, row: any)
-	local stand = self:_stand(place, row.size)
+	local stand = self:_stand(place, row.size, row)
 	if not stand then
 		return
 	end
@@ -244,7 +306,7 @@ function Crew:_staff(at: Vector3)
 	end
 	for place, row in self.rows do
 		if not row.away then
-			local stand = self:_stand(place, row.size)
+			local stand = self:_stand(place, row.size, row)
 			local worker = self.workers[place]
 			local far = if stand
 				then ((stand.Position - at) * Vector3.new(1, 0, 1)).Magnitude / SHOW[row.size + 1]
@@ -254,9 +316,14 @@ function Crew:_staff(at: Vector3)
 			elseif not worker and far < 1 then
 				self:_hire(place, row)
 			elseif worker and stand and worker.state == "idle" and not worker.guest then
+				worker.row = row
 				if (worker.critter.place.Position - stand.Position).Magnitude > 2 or worker.moved then
 					worker.moved = nil
-					if row.size <= 1 then
+					if
+						row.size <= 1
+						and not row.on
+						and math.abs(worker.critter.place.Position.Y - stand.Position.Y) < 4
+					then
 						worker.critter:WalkTo(stand.Position)
 					else
 						worker.critter:Place(stand)
@@ -350,7 +417,6 @@ function Crew:_carry(worker: any, from: string)
 		return
 	end
 	local what = "toon/good_" .. (good(from) :: string)
-	local critter, Kit = worker.critter, self.ctx.World.Kit
 	if worker.row.size >= 2 then
 		local piece = self:_piece(worker.place)
 		if piece then
@@ -365,13 +431,24 @@ function Crew:_carry(worker: any, from: string)
 		worker.state, worker.next = "waits", self.clock + 0.9
 		return
 	end
+	self:_run(
+		worker,
+		self:_beside(worker, heap.Position, stand.Position),
+		stand.Position,
+		good(from) :: string
+	)
+end
+
+-- There, take one, and back with it on the head.
+function Crew:_run(worker: any, there: Vector3, back: Vector3, load: string)
+	local critter, Kit = worker.critter, self.ctx.World.Kit
 	worker.state, worker.next = "walks", self.clock + 14
-	critter:WalkTo(self:_beside(worker, heap.Position, stand.Position), { speed = "run" }):Then(function(cut)
+	critter:WalkTo(there, { speed = "run" }):Then(function(cut)
 		if cut or self.workers[worker.place] ~= worker or worker.state ~= "walks" then
 			return
 		end
 		local thing = Kit:Put(
-			what,
+			"toon/good_" .. load,
 			critter.place,
 			{ parent = self.yard.folder, scale = if worker.row.size == 0 then 0.55 else 0.9 }
 		)
@@ -381,7 +458,7 @@ function Crew:_carry(worker: any, from: string)
 		end
 		worker.thing = thing
 		self.yard:Gone("fetch_" .. worker.place)
-		critter:WalkTo(stand.Position):Then(function()
+		critter:WalkTo(back):Then(function()
 			if worker.load then
 				worker.load()
 			end
@@ -390,6 +467,21 @@ function Crew:_carry(worker: any, from: string)
 			end
 		end)
 	end)
+end
+
+-- Nobody has filled the crate: off to the meadow with her, and back with one in her arms. A large one picks with two claws from where she is.
+function Crew:_pick(worker: any)
+	local piece, stand = self:_piece(worker.place), self:_stand(worker.place, worker.row.size)
+	local _, spot = self:Slot(worker.place)
+	if worker.row.size >= 2 or not piece or not stand or not spot then
+		worker.critter:Do("peek")
+		worker.state, worker.next = "waits", self.clock + 2.4
+		return
+	end
+	piece.State.pace = 0
+	local side = math.sin(self.clock * 1.7) * 7
+	local there = self:_ground(self.yard:Frame(spot) * CFrame.new(side, 0, MEADOW)).Position
+	self:_run(worker, there, stand.Position, Config.ById[worker.place].takes[1])
 end
 
 function Crew:_work(worker: any)
@@ -411,7 +503,6 @@ function Crew:_work(worker: any)
 		worker.next = self.clock + 1.6
 		return
 	end
-	local makes = good(place)
 	local piece = self:_piece(place)
 	if worker.state == "waits" then
 		self:_stroke(worker)
@@ -422,14 +513,18 @@ function Crew:_work(worker: any)
 		end
 		worker.state = "idle"
 	end
-	local full = makes and (self.heaps[makes] or 0) >= #Places.HEAPS
 	local from, needs = self:_source(place)
-	if full or (needs and not from) then
+	if worker.row.done then
 		if piece then
 			piece.State.pace = 0
 		end
-		critter:Do(if full then RESTS[(#place + worker.row.size) % #RESTS + 1] else "sit", { seconds = 9 })
+		critter:Do(
+			if worker.row.on then "sleep" else RESTS[(#place + worker.row.size) % #RESTS + 1],
+			{ seconds = 9 }
+		)
 		worker.state, worker.next = "idle", self.clock + 9
+	elseif needs and not from then
+		self:_pick(worker)
 	elseif from then
 		self:_carry(worker, from)
 	else
@@ -470,6 +565,7 @@ function Crew:Step(dt: number)
 	if at and self.look <= 0 then
 		self.look = LOOK
 		self:_stock(at)
+		self:_table(at)
 		self:_staff(at)
 	end
 	for _, worker in self.workers do
@@ -488,10 +584,12 @@ function Crew:Destroy()
 	for place in self.goods do
 		self:_clear(place, 0)
 	end
-	for _, one in self.flying do
-		self.ctx.World.Kit:Drop(one.thing)
+	for _, list in { self.flying, self.tables } do
+		for _, one in list do
+			self.ctx.World.Kit:Drop(one.thing)
+		end
 	end
-	self.goods, self.flying = {}, {}
+	self.goods, self.flying, self.tables = {}, {}, {}
 end
 
 return Crew

@@ -1,8 +1,8 @@
 {
 	"id": "work",
 	"name": "Work",
-	"purpose": "A monster does what it was shown, also while you are away.",
-	"lane": "work",
+	"purpose": "A monster does what it was shown, also while you are away: one work a place each time, and its size decides which.",
+	"lane": "games",
 	"milestone": "M2",
 	"moscow": "must",
 	"depends_on": [
@@ -13,8 +13,9 @@
 		"mount"
 	],
 	"api": [
-		"Work:Rate(player, place) -> number",
-		"Work:Store(player) -> { [string]: number }",
+		"Work:Works(player, place) -> boolean",
+		"Work:Line(player) -> { [work id]: uses }",
+		"Work:Use(player, work id) -> boolean",
 		"Work:Busy(player, id) -> string?"
 	],
 	"events": [
@@ -22,7 +23,8 @@
 		"Actions Build, Show, Rest, Fetch"
 	],
 	"extension_points": [
-		"content/Powers.luau, column work"
+		"content/Powers.luau, column work",
+		"content/Works.luau: a work, with its look in systems/made and its place open in Config.OPEN"
 	],
 	"status": "building",
 	"budget": {

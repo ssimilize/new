@@ -18,6 +18,7 @@
 		                                                    stays on its table; copied = the place whose sets come out twice
 		Tables.wake(state, place)                           its great work was used, shrunk or put away: she goes on
 		Tables.resize(state, place, size)                   she is another size now: the hours she has worked count, not how far she was
+		Tables.room(good, state) -> armfuls                 so much its crate holds
 		Tables.fits(size, free) -> size                     the largest she can have with so many lights
 
 	A finished great one (house, hill) has the lights of whoever made it: she sleeps on it and fills no crate either.
@@ -69,7 +70,7 @@ local function asleep(row: Row): boolean
 end
 
 -- A crate holds what its giver brings in one and a half lamps, and never less than a hill's hunger.
-local function room(good: string, state: State): number
+function Tables.room(good: string, state: State): number
 	if good == "stone" then
 		return math.huge -- they stack up in the wall
 	end
@@ -130,7 +131,7 @@ local function flows(state: State): ({ [string]: number }, { [string]: number })
 		end
 	end
 	for good, rate in net do
-		if rate > 0 and (crate[good] or 0) >= room(good, state) - TINY then
+		if rate > 0 and (crate[good] or 0) >= Tables.room(good, state) - TINY then
 			net[good] = 0
 		end
 	end
@@ -170,7 +171,7 @@ function Tables.run(state: State, hours: number): { [string]: number }
 				step = math.min(step, has / -rate)
 			elseif rate > TINY then
 				moves = true
-				step = math.min(step, (room(good, state) - has) / rate)
+				step = math.min(step, (Tables.room(good, state) - has) / rate)
 			end
 		end
 		if not moves then
@@ -182,7 +183,7 @@ function Tables.run(state: State, hours: number): { [string]: number }
 		state.lamp = math.max(0, state.lamp - step)
 		for good, rate in net do
 			local now = (state.crate[good] or 0) + rate * step
-			state.crate[good] = if now < 1e-7 then 0 else math.min(now, room(good, state))
+			state.crate[good] = if now < 1e-7 then 0 else math.min(now, Tables.room(good, state))
 		end
 		for place, rate in grow do
 			local row = state.places[place]

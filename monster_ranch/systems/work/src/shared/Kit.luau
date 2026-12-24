@@ -678,7 +678,7 @@ return {
 	end,
 
 	-- ─── What lies in front: one of it is one heap ──
-	["toon/good_crop"] = function(make)
+	["toon/good_fruit"] = function(make)
 		local Shape = make.Shape
 		local crate = Shape.box(V(2.2, 1.2, 1.7), { round = 0.2, steps = 1, colour = 0xE79A55 })
 			:Move(0, 0.6, 0)
@@ -734,34 +734,7 @@ return {
 		end
 		return toon(make, jar, stars, { line = 0.08, shine = true })
 	end,
-	["toon/good_letter"] = function(make)
-		local Shape = make.Shape
-		local pile = Shape.new()
-		for i = 0, 3 do
-			pile:Add(
-				Shape.box(
-					V(1.9, 0.34, 1.3),
-					{ round = 0.08, steps = 1, colour = if i % 2 == 0 then WHITE else 0xFFE3EC }
-				):Turn(0, 9 * math.sin(i * 2.4), 0),
-				0,
-				0.2 + i * 0.34,
-				0
-			)
-		end
-		pile:Add(Bits.badge(Shape, "heart", 0.6, RED, 0.14):Turn(-90, 0, 0), 0, 1.45, 0)
-		return toon(make, pile, nil, { line = 0.07 })
-	end,
-	["toon/good_treat"] = function(make)
-		local Shape = make.Shape
-		local tray = Shape.box(V(2.5, 0.35, 1.8), { round = 0.15, steps = 1, colour = BLUE }):Move(0, 0.2, 0)
-		for i, at in { { -0.65, 0.35 }, { 0.65, 0.4 }, { 0, -0.35 } } do
-			tray:Add(ball(Shape, 1.05, 0.85, 0.95, 0xF0A24F), at[1], 0.65, at[2])
-			tray:Add(ball(Shape, 0.8, 0.45, 0.72, if i == 2 then CREAM else PINK, 2), at[1], 0.98, at[2])
-			tray:Add(ball(Shape, 0.3, 0.3, 0.3, RED, 1), at[1], 1.25, at[2])
-		end
-		return toon(make, tray, nil, { line = 0.07 })
-	end,
-	["toon/good_block"] = function(make)
+	["toon/good_stone"] = function(make)
 		local Shape = make.Shape
 		local pile = Shape.new()
 		for i, at in { { -0.62, 0.55, 0.1, RED }, { 0.62, 0.55, -0.1, GOLD }, { 0, 1.65, 0, GREEN } } do
@@ -774,17 +747,29 @@ return {
 		end
 		return toon(make, pile, nil, { line = 0.08 })
 	end,
-	["toon/good_dye"] = function(make)
+
+	-- What somebody at work has in mind: a cloud, flat like a picture, two puffs below it. Front +z; what floats before it is a real work.
+	["toon/work_thought"] = function(make)
 		local Shape = make.Shape
-		local pots = Shape.new()
-		for _, at in { { -0.6, 0.1, PURPLE }, { 0.6, 0.2, PINK }, { 0, -0.6, BLUE } } do
-			local pot =
-				open(Shape, { { 0.42, 0 }, { 0.55, 0.4 }, { 0.42, 0.9 }, { 0.5, 1 }, { 0, 1.02 } }, CREAM, 10)
-			pot:Split(function(_, y)
-				return y - 0.62
-			end, at[3])
-			pots:Add(pot, at[1], 0, at[2])
+		local cloud = Shape.new()
+		for _, puff in
+			{
+				{ 0, 0, 3.1 },
+				{ -2.2, -0.3, 2.2 },
+				{ 2.2, -0.3, 2.2 },
+				{ -1.1, 1.5, 2.1 },
+				{ 1.3, 1.4, 2 },
+				{ 0.5, -3.7, 0.75 },
+				{ -0.1, -5, 0.45 },
+			}
+		do
+			cloud:Add(
+				Shape.ball(Vector3.new(2 * puff[3], 2 * puff[3], 0.7), 2):Paint(0xFFFDF4),
+				puff[1],
+				puff[2],
+				0
+			)
 		end
-		return toon(make, pots, nil, { line = 0.07 })
+		return { make.Craft.piece(cloud, "SmoothPlastic") }
 	end,
 }

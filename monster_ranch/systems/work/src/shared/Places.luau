@@ -5,16 +5,22 @@
 		Places.row(place) -> { id, world, size, parts, act }       for Home:Rows
 		Places.of[place].strike(p, size)      one stroke of work: p = the piece; the worker's move meets it
 		Places.of[place].move                 what the worker does for it (Critters: Do)
+		Places.made(work id) -> row           a finished great one as a piece of the home      Places.TABLE   where a small one lies
 		Places.HEAPS                          where the goods lie, in the frame of the piece: one after the other
 		Places.stand(size) -> x, z, turn      where the worker stands beside it
 		p.State.pace                          0 nobody works, 1 a kitten .. 4 a hill: wheels turn with it
 ]]
+
+local Works = require(game:GetService("ReplicatedStorage").Content.Works)
 
 local V = Vector3.new
 local TAU = 2 * math.pi
 
 local Places = {}
 
+-- Where somebody can sleep on a great one, in studs as it was drawn: roofs, cherries, the rim of a basket.
+Places.TOP = { cake = 10, party = 9.7, pumpkin = 8.7, beanstalk = 8.6, bellows = 6.2, balloon = 9.2 }
+Places.TABLE = V(0.4, 0, 6.6)
 -- In front on the right, low; the last two lie on top: then it is full, and looks it.
 Places.HEAPS = { V(2.6, 0, 5.6), V(5.2, 0, 4.4), V(6.4, 0, 1.8), V(3.9, 1.25, 5.1), V(5.8, 1.25, 3.1) }
 
@@ -309,6 +315,34 @@ function Places.row(place: string): any
 		}
 	end
 	return rows[place]
+end
+
+-- A great one: its picture as it was made, and what turns on it by itself.
+function Places.made(id: string): any
+	local name = "made_" .. id
+	if not Works.ById[id] then
+		return nil
+	end
+	if not rows[name] then
+		-- selene: allow(mixed_table)
+		local parts = { { "body", 0, 0, 0, recipe = "toon/" .. name } }
+		rows[name] = {
+			id = name,
+			world = "toon",
+			size = 6,
+			parts = parts,
+			act = {
+				idle = { body = { breathe = 0.012, period = 4 } },
+				touch = function(p)
+					p:Busy(1)
+					nod(p, 0.8)
+					p:Burst("sparkle", V(0, 8, 0), { size = 1.4 })
+					p:Sound("pop", 0.9, 0.6)
+				end,
+			},
+		}
+	end
+	return rows[name]
 end
 
 return Places
