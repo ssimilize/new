@@ -12,6 +12,7 @@
 ]]
 
 local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
+local Answers: any = require(script.Parent.Answers)
 
 export type View = {
 	bodies: { number },
@@ -39,14 +40,20 @@ local Rows: { [string]: Brain } = {
 	-- The very first fight (NUMBERS 11): two surprises, a kitten beats a house and a horse catches a kitten. It never
 	-- wins a tie.
 	first = { pick = script({ 2, 0, 1, 0 }), off = { 1, 1 } },
-	-- As often as a perfect player would: 33, 18, 13, 36 of a hundred.
+	-- A champion: as often as a perfect player would, as the solver found it. Nobody beats this in the long run by
+	-- guessing; what beats it are powers, traits and the tap.
 	even = {
 		pick = function(view, rng)
-			local weights = {}
+			local cup = Answers[math.clamp(view.most, 2, 3)]
+			local its = math.min(view.mine, view.most)
+			-- After equal sizes everything is open again, for both.
+			local row = if view.last == view.mine then cup[-1][-1] else (cup[view.last] or cup[-1])[its]
+			local weights, all = {}, 0
 			for index, body in view.bodies do
-				weights[index] = ({ 33, 18, 13, 36 })[body + 1]
+				weights[index] = row[body + 1]
+				all += weights[index]
 			end
-			return view.bodies[rng:Weighted(weights)]
+			return if all > 0 then view.bodies[rng:Weighted(weights)] else nil
 		end,
 		off = { 0.2, 0.9 },
 	},

@@ -15,7 +15,7 @@
 
 	A side: team, act = index of the one in the ring (0 = nobody yet: the next answer names one, with any body), last = its
 	body (-1 = none yet), most = the largest size its lights allow, need = stars until one rests. shrinks = a wild one: it does
-	not rest but becomes one body smaller, and its lights fly to the others.
+	not rest but becomes one body smaller, and its lights fly to the others; stars left over count for the next body.
 	Everybody of `sides` meets the foe alone: two right answers are two stars. A duel is one side against the other's as foe.
 
 	A result: { beat, foe = body, sides = { [id] = { body, won = 1 | -1, tie, stars = mine now, gain, power?, spared? } },
@@ -54,6 +54,7 @@ export type Side = {
 	see: boolean, -- it hears whether the other one becomes a kitten
 	stuck: number, -- 1 = no swap, 2 = it may stay as it is
 	trap: number, -- the body of its echo, -1 = none
+	spill: boolean, -- a comet had a star left over: it falls on the next one that comes in
 }
 export type Fight = { sides: { [string]: Side }, foe: Side, beat: number, over: string? }
 export type Answer = { body: number, off: number, use: boolean?, monster: number?, pull: number? }
@@ -96,6 +97,7 @@ function Rules.side(team: { any }, options: any?): Side
 		see = false,
 		stuck = 0,
 		trap = -1,
+		spill = false,
 	}
 end
 
@@ -265,13 +267,13 @@ local function role(side: Side, answer: Answer): Role
 	}
 end
 
--- Foil: the first power that is aimed at it bounces off. What is left of that power, for this pair.
+-- Foil: a power that is aimed at it bounces off. What is left of that power, for this pair.
 local function reaches(one: Role, other: Role): Tricks.Trick
 	local trick = one.trick
 	if not trick then
 		return NONE
-	elseif trick.aimed and other.trait.bounces and not other.monster.spent then
-		other.monster.spent = true
+	elseif trick.aimed and other.trait.bounces then
+		other.monster.spent = true -- for the picture: it has shown what it can
 		return NONE
 	end
 	return trick
@@ -299,9 +301,13 @@ local function tap(a: Role, b: Role): number
 	return if x <= y then 1 else -1
 end
 
+-- A wild one that still has a smaller body to lose takes them all: what is too much counts for the next body.
 local function star(side: Side, monster: Monster, n: number): number
 	local was = monster.stars
-	monster.stars = min(side.need, was + n)
+	monster.stars = was + n
+	if not (side.shrinks and side.most > 0) then
+		monster.stars = min(side.need, monster.stars)
+	end
 	return monster.stars - was
 end
 
@@ -355,6 +361,10 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 	-- 2. The next beat begins clean; what this one leaves behind is written into it below.
 	local function clean(one: Role)
 		local side = one.side
+		if side.spill and side.act == 0 then
+			side.spill = false
+			one.monster.stars = min(side.need - 1, one.monster.stars + 1)
+		end
 		side.mask, side.see, side.stuck = ALL, false, 0
 		side.small = max(0, side.small - 1)
 		if one.trick and one.trick.heals and one.monster.stars > 0 and one.monster.stars < side.need then
@@ -391,6 +401,10 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			sprung[foe.side] = true
 		end
 		if n > 0 then
+			local room = down.side.need - down.monster.stars
+			if upTrick.heavy and room > 0 and n > room and not down.side.shrinks then
+				down.side.spill = true
+			end
 			if down == foe then
 				if not ghost then
 					gain += star(foe.side, foe.monster, n)
@@ -459,7 +473,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		if before > 0 and before ~= one.index then
 			side.hops += 1
 			local out = side.team[before]
-			if trait(out).rests and not out.spent and out.stars > 0 and out.stars < side.need then
+			if trait(out).rests and out.stars > 0 and out.stars < side.need then
 				out.stars -= 1
 				out.spent = true
 			end
@@ -474,10 +488,13 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			monster.spent = true
 			return
 		elseif side.shrinks and side.most > 0 then
-			side.most -= 1
+			while side.most > 0 and monster.stars >= side.need do
+				side.most -= 1
+				monster.stars -= side.need
+				result.shaken += 1
+			end
 			side.last = min(side.last, side.most)
-			monster.stars = 0
-			result.shaken += 1
+			monster.stars = min(monster.stars, side.need - 1) -- its last body always gets a beat of its own
 			side.mask, side.small, side.stuck = ALL, 0, 0
 			pulled[side] = nil
 			return

@@ -79,7 +79,7 @@ function Bar:_seats(Kit): any
 					return not now or not now.may
 				end,
 				Do = function()
-					local now = Live.Untrack(one)
+					local now = one()
 					if now then
 						self.does.Swap(now.index)
 					end

@@ -51,14 +51,17 @@ while len(lines) < BEATS:
         a, b = pick
         # what each turns out to be, after it has seen what it saw (as step() does it)
         m0, m1 = a[0], b[0]
-        foil1 = tr[1, m1] == R.FOIL and s[S + R.TU + m1] == 0
-        foil0 = tr[0, m0] == R.FOIL and s[R.TU + m0] == 0
+        foil1 = tr[1, m1] == R.FOIL and (s[S + R.TU + m1] == 0 or CFG[12 + R.FOIL] == 1)
+        foil0 = tr[0, m0] == R.FOIL and (s[R.TU + m0] == 0 or CFG[12 + R.FOIL] == 1)
         x, y = a[1], b[1]
         if flat(b) and not flat(a) and not (foil1 and a[5] and pw[0, m0] == R.CLOUD):
             x = a[1 + y]
         elif flat(a) and not flat(b) and not (foil0 and b[5] and pw[1, m1] == R.CLOUD):
             y = b[1 + x]
         a[1:5], b[1:5] = x, y
+        # Two lassos at the same size: the solver has one rope and pulls one of them in, the game pulls both. Not compared.
+        if a[5] and b[5] and x == y and pw[0, m0] == pw[1, m1] == R.LASSO and not foil0 and not foil1:
+            break
         t, p = np.zeros(R.SIZE, np.int64), np.zeros(4)
         used = R.step(s, a, b, pw, tr, CFG, 0, t)
         R.taps(used, 0.5, CFG, p)

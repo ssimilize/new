@@ -21,7 +21,7 @@ return function(t)
 	}
 	local STUFFS = { "ink", "jelly", "clay", "plush", "foil", "paint", "film", "fluff", "moon" }
 	local HEX = "0123456789abcdefghijklmnopqrstuvwxyz"
-	local FIELDS = 24 -- S in ring_rules.py
+	local FIELDS = 25 -- S in ring_rules.py
 
 	local function digit(text: string, at: number): number
 		return (string.find(HEX, string.sub(text, at, at), 1, true) :: number) - 1
@@ -44,7 +44,7 @@ return function(t)
 			Rules.side(team, { act = at(1) + 1, last = if at(2) == 4 then -1 else at(2), most = at(3) })
 		assert(at(6) == 0 and at(7) == 0, "the solver takes or lends a body again: Rules has no such thing")
 		one.mask, one.small, one.see, one.stuck = at(4), at(5), at(8) > 0, at(9)
-		one.trap, one.hops = at(22) - 1, at(23)
+		one.trap, one.hops, one.spill = at(22) - 1, at(23), at(24) > 0
 		for m, monster in one.team do
 			monster.stars, monster.uses, monster.spent = at(9 + m), 1 - at(12 + m), at(15 + m) > 0
 			monster.charge = at(18 + m)
@@ -69,7 +69,7 @@ return function(t)
 	-- What counts of a side, as text.
 	local function show(one: any): string
 		local parts = { one.act, one.last, one.mask, one.small, tostring(one.see), one.stuck }
-		table.insert(parts, "echo " .. one.trap .. " hops " .. one.hops)
+		table.insert(parts, "echo " .. one.trap .. " hops " .. one.hops .. " spill " .. tostring(one.spill))
 		for _, monster in one.team do
 			local charge = if monster.uses > 0 then monster.charge else "-"
 			table.insert(

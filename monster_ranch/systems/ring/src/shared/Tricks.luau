@@ -4,13 +4,13 @@
 	beat in a fixed order and asks each row for the one thing it does; a new power is a new row.
 
 	A power (id of content/Powers), used once a fight in one beat. me, it = sides, before the next beat begins:
-	  aimed      it is aimed at the other one: foil lets the first of these bounce off
+	  aimed      it is aimed at the other one: foil lets these bounce off
 	  ready      fn(me, monster) -> boolean        more than being charged
 	  bodies     fn(me, size) -> boolean           which of its bodies go with it
 	  sees       "kitten": it hears whether the other is a kitten before it chooses. "body": it lands late and sees all
 	  clash      fn(won, mine, its, me, other) -> won     won = 1, 0, -1 for the one who uses it; other = the other's power
 	  turn       1 to 3: which clash goes first; alone = not when both use it
-	  heavy      a clash it wins counts one star more
+	  heavy      a clash it wins counts one star more; what is left over falls on the next one that comes in
 	  shield     a lost clash costs nothing
 	  heals      a star falls off
 	  trap       the body stays in the ring as an echo until somebody steps into it with a body that it beats
@@ -20,7 +20,7 @@
 
 	A trait (id of content/Stuffs), always on:
 	  charge     beats fewer until the power is ready          lastBeat   fights on for one beat with all its stars
-	  bounces    the first power aimed at it does nothing      rests      one star falls off while it sits outside, once
+	  bounces    a power aimed at it does nothing              rests      one star falls off whenever it hops out
 	  close      share by which its tap beside the beat counts less, always
 	  again      the same, once, when it is one star from resting and would have lost the tap
 	  hurt       fn(me, monster)                  a star hit it, the first time
@@ -67,11 +67,11 @@ local Powers: { [string]: Trick } = {
 			end
 		end,
 	},
-	-- Up it goes, and comes down small: a kitten or a horse in the next beat.
+	-- Up it goes, and comes down small: a kitten or a horse in the next two beats.
 	updraft = {
 		aimed = true,
 		after = function(_, it)
-			it.small = 1
+			it.small = 2
 		end,
 	},
 	-- The body it had is still standing there too: a clash that this one would win is one step better.
@@ -144,10 +144,9 @@ local Traits: { [string]: Trait } = {
 		end,
 	},
 	clay = { close = 0.2 },
-	-- It sticks to the one it has hit: no swap, and not smaller than it is.
+	-- It sticks to the one it has hit: that one cannot become smaller in the next beat.
 	plush = {
 		won = function(_, it, _, its)
-			it.stuck = 1
 			it.mask = bit32.band(it.mask, 15 - (bit32.lshift(1, its) - 1))
 		end,
 	},
