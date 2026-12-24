@@ -18,6 +18,12 @@ Newest last. A session that takes this lane over reads the tail first.
 9. Page for the owner: `score ten`, then `python audio/studio/open.py` -> `build/listen/open`. The lead sends it.
 10. Callers: hills, home, mount, ring, hold and chain play the sounds, story those of minute one, ring the fight music, jelly the clock of the land; `Stage.Listen` see `grep`: without it nobody hears the music of the ground.
 
+## Half done (24 Dec, 16:50, PC on battery: no new runs until the lead says so)
+- Everything written is committed. All 263 sounds of `wilds` measured once: none shrill, none lost on a phone, one click (egg.knock/3, softened, not measured again).
+- Loudness of the newest (pokes, clouds, Days, Weathers, ring.*, light.*, heart, giant) is NOT in `SizesShelf.luau`. `build/sound/new3.sh` was writing it; if it died: `python tools/line.py sound + view ! bash build/sound/new3.sh`, then commit SizesShelf.luau.
+- Then the film with sound, all pictures are there: `+ view ! bash build/sound/film2.sh` -> `build/heard/powers.mp4`, look, listen to the levels, ONE line to the lead.
+- Then `+ test StageMusic --jobs 1 --limit 1200` (red before: names missing on tools/listen.md, now there; and out of time on a slow PC). StageSizes 15 of 15.
+
 ## The old game: what exists (24 Dec 2026)
 - 48 own sounds: `trick.<line>` (36) and `finale.<name>` (12) in `core/client/Stage/Jokes.luau`; the flight's Tricks and Duets play them. Helpers in `Phrase.luau`.
 - Awakenings: `rise.<id>` one second before BORN, `awake.<id>` at BORN, in `Awakes.luau`; the films in `systems/hero_fx/src/shared/Wear/awakening` play them.
