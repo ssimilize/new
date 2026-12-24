@@ -24,7 +24,7 @@ local List: { Stuff } = {
 		id = "jelly",
 		name = "Jelly",
 		land = "jelly",
-		move = { act = "bounce", share = 0.7, softFall = true },
+		move = { act = "bounce", held = 0.8, share = 0.5 }, -- of a fall comes back: with the jump held, and without
 		ring = { act = "bounceOff", hits = 1 }, -- the first one
 		text = "Bounces, and never falls hard.",
 	},
@@ -32,7 +32,7 @@ local List: { Stuff } = {
 		id = "clay",
 		name = "Clay",
 		land = "clay",
-		move = { act = "squeeze", gap = 0.15 }, -- share of its height that a gap must have
+		move = { act = "squeeze", studs = 1, speed = 1.3 }, -- as flat as this, and so much faster in the gap
 		ring = { act = "winTies" },
 		text = "Squeezes flat through any gap.",
 	},
@@ -40,7 +40,7 @@ local List: { Stuff } = {
 		id = "plush",
 		name = "Plush",
 		land = "plush",
-		move = { act = "climb", speed = 0.6 }, -- share of its speed on the ground
+		move = { act = "climb", studs = 14 }, -- a second, up any wall one walks against
 		ring = { act = "stick" }, -- the other cannot swap
 		text = "Climbs up walls.",
 	},
@@ -48,7 +48,8 @@ local List: { Stuff } = {
 		id = "foil",
 		name = "Foil",
 		land = "foil",
-		move = { act = "glide", fall = 14 }, -- studs a second downward
+		-- a second, for each size: forward and downward. Size is the elevator: small dives and gets fast, big floats
+		move = { act = "glide", studs = { 70, 52, 42, 40 }, fall = { 45, 30, 20, 14 } },
 		ring = { act = "blownClear", by = 3 }, -- out of a hill's way
 		text = "Glides through the air.",
 	},
@@ -56,7 +57,7 @@ local List: { Stuff } = {
 		id = "paint",
 		name = "Paint",
 		land = "painted",
-		move = { act = "slide", speed = 1.5, trail = 12 }, -- on its own trail, which stays so many seconds
+		move = { act = "slide", speed = 2.2, trail = 12 }, -- on its own trail, which stays so many seconds
 		ring = { act = "slip" }, -- the other one shows its body early
 		text = "Slides on its own trail.",
 	},
