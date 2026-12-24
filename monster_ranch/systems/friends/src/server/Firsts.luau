@@ -29,7 +29,7 @@ function Firsts.start(env: any)
 
 	local function look(player: any, night: boolean)
 		local at = Mount:Where(player)
-		if not at or Mount:Busy(player) then
+		if not at or not at.y or Mount:Busy(player) then -- without a height nobody swims or leaps
 			seen[player] = nil
 			return
 		end
