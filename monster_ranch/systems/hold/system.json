@@ -2,7 +2,7 @@
 	"id": "hold",
 	"name": "Hold",
 	"purpose": "After the fight it sits in your hands.",
-	"lane": "hold",
+	"lane": "ring",
 	"milestone": "M1",
 	"moscow": "must",
 	"depends_on": [
@@ -13,16 +13,18 @@
 		"bag"
 	],
 	"api": [
-		"Hold:Offer(player, row) -> boolean"
+		"Server Hold:Offer(player, row) -> boolean",
+		"Client Hold:Now() -> row?"
 	],
 	"events": [
 		"Topics Held, Given",
-		"Actions Done, Give, Treat"
+		"Actions Done, Give, Treat",
+		"Cues Taken, Over"
 	],
 	"extension_points": [
 		"shared Config: a touch game; the game of a family"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 0.5,
 		"instances": 60,

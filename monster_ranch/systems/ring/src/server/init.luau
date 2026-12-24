@@ -763,7 +763,7 @@ function Ring.Init(context)
 		local friend = ctx:PlayerByUserId(args.user)
 		local uid = uidOf(player)
 		if not friend or friend == player then
-			ctx:Fail("She has gone.")
+			ctx:Fail("Your friend has gone.")
 		elseif inside[player] or inside[friend] then
 			ctx:Fail("Not just now.")
 		end

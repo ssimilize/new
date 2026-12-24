@@ -12,19 +12,29 @@
 		"wild"
 	],
 	"api": [
-		"Ring:Start(players, foe) -> (string?, string?)",
-		"Ring:Of(player) -> any",
-		"Ring:Stop(fight, why) -> ()"
+		"Server Ring:Start(players, foe) -> (id?, why?)",
+		"Server Ring:Duel(player, other, cup) -> (id?, why?)",
+		"Server Ring:Of(player) -> fight?",
+		"Server Ring:Stop(id, why)",
+		"Server Ring:Habit(player) -> { 68 numbers }",
+		"Client Ring:Fight() -> row?",
+		"Client Ring:Show()",
+		"Client Ring:Ask(user, cup)",
+		"Client Ring:Leave()"
 	],
 	"events": [
 		"Topics Began, Over",
-		"Actions Challenge, Answer, Power, Swap, Join, Flee, Duel, Accept"
+		"Events Beat, Sees",
+		"Actions Challenge, Answer, Power, Swap, Join, Flee, Duel, Accept",
+		"Cues Began, Changed, Ended"
 	],
 	"extension_points": [
-		"content/Powers.luau and Stuffs.luau, column ring",
-		"shared Rules.brain: a new way to think"
+		"shared/Tricks.luau: a new power or stuff",
+		"shared/Brains.luau: a new way to choose",
+		"client/Magic.luau: what it looks like",
+		"client/Clashes.luau: a new meeting"
 	],
-	"status": "planned",
+	"status": "building",
 	"budget": {
 		"luau_heap_mb": 1,
 		"instances": 300,
