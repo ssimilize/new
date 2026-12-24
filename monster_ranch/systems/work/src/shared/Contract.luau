@@ -21,7 +21,7 @@ return function(T, Content)
 			-- Something from the line, out in the land: buns for a herd, the flower on her side, a biscuit for this wild one -> { n, key? }
 			Use = {
 				args = T.struct({
-					what = T.key({ buns = true, flower = true, biscuit = true }),
+					what = T.key({ buns = true, flower = true, biscuit = true, leaves = true }),
 					key = T.optional(T.id),
 				}),
 				rate = 2,

@@ -27,6 +27,13 @@ function Keyhole.new(shelf: any, place: any, state: any)
 	self.den = shelf.Kit:Put("toon/task_den", frame)
 	self.mouse = shelf.Kit:Put("toon/task_guest", frame)
 	self.stand = frame * CF(7, 0, Plan.DEEP / 2 + 8)
+	shelf.ctx:Get("Land"):Roof("task_" .. place.id, {
+		x = place.x,
+		z = place.z,
+		r = Plan.WIDE / 2,
+		low = frame.Y - 1,
+		high = frame.Y + Plan.TALL,
+	})
 	local lamp = Instance.new("Part")
 	lamp.Name, lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.Transparency =
 		"DenLamp", true, false, false, 1
@@ -230,6 +237,7 @@ function Keyhole:Destroy()
 	if self.ghost then
 		self.ghost:Hide()
 	end
+	self.shelf.ctx:Get("Land"):Roof("task_" .. self.place.id, nil)
 	self.shelf.Kit:Drop(self.den)
 	self.shelf.Kit:Drop(self.mouse)
 	self.lamp:Destroy()

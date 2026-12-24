@@ -13,7 +13,7 @@ return function(t)
 	World.SYSTEMS = { "big", "land", "tasks" }
 
 	function World.make()
-		local self = setmetatable({ where = {}, taken = {}, out = {} }, World)
+		local self = setmetatable({ where = {}, taken = {}, out = {}, lent = {} }, World)
 		self.paid = { star = 0, sewn = {}, memories = {} }
 		local where, taken, paid = self.where, self.taken, self.paid
 		local Friends, Mount, Story, Bag = {}, {}, {}, {}
@@ -55,6 +55,9 @@ return function(t)
 			end
 			taken[player] = why
 			return true
+		end
+		function Mount:Lend(player, move)
+			self.lent[player] = move.studs
 		end
 		function Mount:Give(player, why)
 			if taken[player] == why then

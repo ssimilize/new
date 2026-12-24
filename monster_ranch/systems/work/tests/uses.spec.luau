@@ -35,6 +35,9 @@ return function(t)
 				Where = function()
 					return { x = 0, z = 0 }
 				end,
+				Lend = function(_, _, move)
+					w.lent = move.act
+				end,
 			},
 			Wild = function()
 				return Wild
@@ -96,6 +99,19 @@ return function(t)
 			w.now += 600
 			w.uses:Step()
 			expect(w.global.out.u7).toBeNil()
+		end)
+
+		it("leaves carry her once each, as foil glides, and not twice at a time", function()
+			local w = world({ leaves = 2 }, {})
+			expect((w.uses:Do(w.p, "leaves"))).toBe(true)
+			expect({ w.lent, w.line.leaves, w.global.out.u7.id }).toEqual({ "glide", 1, "leaves" })
+			expect((w.uses:Do(w.p, "leaves"))).toBe(false)
+			w.now += 15
+			w.uses:Step()
+			expect((w.uses:Do(w.p, "leaves"))).toBe(true)
+			w.now += 15
+			w.uses:Step()
+			expect((w.uses:Do(w.p, "leaves"))).toBe(false)
 		end)
 
 		it("a biscuit is given from the hand, to somebody who is there", function()

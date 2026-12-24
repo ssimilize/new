@@ -79,6 +79,16 @@ function Hole:_enter()
 		table.insert(boxes, { -D / 2, D / 2, D, T, z - 0.8, z + 0.8 })
 	end
 	self.walls = Walls.new(base, boxes)
+	for n = 1, Plan.ROOMS + 1 do
+		local at = base * V(0, 0, (n - 0.5) * L)
+		shelf.ctx:Get("Land"):Roof(`task_{self.place.id}_{n}`, {
+			x = at.X,
+			z = at.Z,
+			r = L * 0.62,
+			low = Config.UNDER - 1,
+			high = Config.UNDER + T,
+		})
+	end
 	table.insert(self.extra, shelf.Kit:Put("toon/task_burrow_wall", base))
 	table.insert(self.extra, shelf.Kit:Put("toon/task_burrow", base * CF(0, 0, L * 3)))
 	self.lamps = { lamp(base * CF(0, T - 3, L * 3 + 7), Color3.fromRGB(255, 250, 220), 34) }
@@ -121,6 +131,9 @@ function Hole:_enter()
 end
 
 function Hole:_leave()
+	for n = 1, Plan.ROOMS + 1 do
+		self.shelf.ctx:Get("Land"):Roof(`task_{self.place.id}_{n}`, nil)
+	end
 	for _, room in self.rooms do
 		room.thing:Destroy()
 		room.shut:Destroy()

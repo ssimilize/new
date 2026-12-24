@@ -171,6 +171,16 @@ return {
 			stuff = 3,
 			rest = 120,
 		},
+		sumo = {
+			module = "Sumo",
+			icon = "bowl",
+			length = "short",
+			mood = "wild",
+			seconds = 12,
+			stars = 90,
+			sew = "game",
+			rest = 90,
+		},
 		gap = {
 			module = "Problem",
 			icon = "paw",
@@ -406,6 +416,7 @@ return {
 					{ 15, -300 },
 				},
 			},
+			{ id = "big_pan", kind = "sumo", x = 278, z = -124, turn = 0.9 },
 		},
 		-- design/wild/lands/plush.md: on squares of the quilt where nothing else is
 		plush = {
@@ -507,6 +518,7 @@ return {
 					{ -220, -360 },
 				},
 			},
+			{ id = "jam_pan", kind = "sumo", x = 60, z = -480, turn = 0.4 },
 			{
 				id = "sugar_sack",
 				kind = "dash",

@@ -5,6 +5,7 @@
 	  buns      a tray on her back: up to eight wild ones near walk after the smell for a minute
 	  flower    ten minutes at her side: every few seconds the nearest shy one comes to her and stays a while, one after another
 	  biscuit   given to one wild one beside her: it walks along, and its thought shows what it loves most (drawn by the client)
+	  leaves    jump pressed again high in the air: she glides as foil does until she touches something
 
 		local uses = Uses.new(ctx, { Mount, Wild = fn, Use = fn(player, id) -> boolean, Tall, Wide })
 		uses:Do(player, what, key?) -> ok, news | why        news = { n, key? }
@@ -13,12 +14,15 @@
 	global.Work.out = { [u<id>] = { id, till } }: what she carries now, seen by everybody. A thing is only spent when somebody was there
 	for it, and nothing is paid: friends and stars come from what one does with those who came.
 ]]
+local Stuffs = require(game:GetService("ReplicatedStorage").Content.Stuffs)
+
 local Uses = {}
 Uses.__index = Uses
 
 local SMELL, HERD, MINUTE = 70, 8, 60
 local SCENT, BLOOM, STAY = 55, 600, 25
 local HAND = 16 -- studs, and what the two bodies are wide
+local SAIL = 14 -- seconds: from the highest thing of any land one is down by then
 local PAUSE = 7 -- seconds between two who come to the flower
 
 function Uses.new(ctx: any, tools: any): any
@@ -51,6 +55,15 @@ function Uses:Do(player: any, what: string, key: string?): (boolean, any)
 		end
 		self:_out(player, "flower", BLOOM)
 		self.next[player], self.been[player] = 0, {}
+		return true, { n = 1 }
+	elseif what == "leaves" then
+		if out and out.id == "leaves" or not self.tools.Use(player, "leaves") then
+			return false, "Not just now."
+		end
+		self.tools.Mount:Lend(player, Stuffs.ById.foil.move, SAIL)
+		if not out then
+			self:_out(player, "leaves", SAIL)
+		end
 		return true, { n = 1 }
 	elseif what == "buns" then
 		local list = self:_near(player, SMELL)

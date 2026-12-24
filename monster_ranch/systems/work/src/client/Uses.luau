@@ -1,6 +1,6 @@
 --[[
 	Uses: what one takes from the line out into the land. The tray of buns steams on her back and a herd walks behind; the scent flower
-	nods at her shoulder and one after another comes to it; whoever gets the biscuit thinks of what it loves most. Everybody sees
+	nods at her shoulder and one after another comes to it; two leaves open over her head when she jumps once more in the air; whoever gets the biscuit thinks of what it loves most. Everybody sees
 	what others carry.
 
 		local uses = Uses.new(ctx, lines = fn() -> my Line | nil)
@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local Lines = require(replicated.Content.Lines)
 local Foods = require(replicated.Content.Foods)
 local Hold = require(replicated.Systems.Hold.Config)
+local Stuffs = require(replicated.Content.Stuffs)
 local Cloud = require(script.Parent.Cloud)
 
 local Uses = {}
@@ -26,12 +27,38 @@ local SEEN = 160
 local THINKS = 25 -- seconds
 local WORN = {
 	buns = { recipe = "toon/made_buns", at = CFrame.new(0, 0.3, 1.3), scale = 0.75 },
+	leaves = { recipe = "toon/made_leaves", at = CFrame.new(0, 1.7, 0), scale = 1.9 },
 	flower = { recipe = "toon/made_flower", at = CFrame.new(-1.05, 0.7, 0.35), scale = 0.6 },
 }
-local ICON = { buns = "feed", flower = "leaf", biscuit = "candy" }
+local HIGH = 22 -- studs over the ground: nobody spends leaves on a hop
+local ICON = { buns = "feed", flower = "leaf", biscuit = "candy", leaves = "leaf" }
 
 function Uses.new(ctx: any, line: () -> any): any
-	return setmetatable({ ctx = ctx, line = line, worn = {}, clock = 0 }, Uses)
+	local self = setmetatable({ ctx = ctx, line = line, worn = {}, clock = 0 }, Uses)
+	local Mount = ctx:Get("Mount")
+	if Mount and Mount.Lender then
+		Mount:Lender("work.leaves", function()
+			return self:_sail()
+		end)
+	end
+	return self
+end
+
+-- Jump, high in the air, and leaves on the line: at once, and the server hears of it on the way.
+function Uses:_sail(): any
+	local ctx = self.ctx
+	local have, out =
+		ctx.Store:Get("profile.Work.line") or {}, ctx.Store:Get("global.Work.out.u" .. ctx.Player.UserId)
+	local at, Land = ctx:Get("Mount"):Place().Position, ctx:Get("Land")
+	if (have.leaves or 0) < 1 or self.busy or out and out.id == "leaves" then
+		return nil
+	elseif Land and at.Y - Land:Height(at.X, at.Z) < HIGH then
+		return nil
+	end
+	self:_do("leaves")
+	ctx.Stage.Sound:Play("whoosh", { at = at, pitch = 1.3 })
+	ctx.Stage.Fx:Burst("petals", at + Vector3.new(0, 3, 0), { size = 1.2 })
+	return Stuffs.ById.foil.move
 end
 
 function Uses:_quiet()
@@ -209,6 +236,10 @@ end
 
 function Uses:Destroy()
 	self:_quiet()
+	local Mount = self.ctx:Get("Mount")
+	if Mount and Mount.Lender then
+		Mount:Lender("work.leaves", nil)
+	end
 	for name in table.clone(self.worn) do
 		self:_wear(name, nil)
 	end
