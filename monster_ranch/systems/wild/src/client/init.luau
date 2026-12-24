@@ -269,6 +269,17 @@ end
 
 -- ─── Who gets a body ─────────────────────────────────────────────────────────────────
 
+local wanted: { any } = {} -- who gets a body next
+
+-- A body costs about 10 ms: one in a frame and never two in a row (engine measured 22 ms when a herd woke).
+local function embody()
+	local row = table.remove(wanted, 1)
+	if row and not row.body and rows[row.id] == row then
+		bodies += 1
+		row.body = Body.new(ctx, row)
+	end
+end
+
 local function rank()
 	local camera = Workspace.CurrentCamera
 	if not camera then
@@ -315,7 +326,7 @@ local function rank()
 			most -= 1
 		end
 	end
-	local new = 2 -- a frame has room for so many
+	table.clear(wanted)
 	for i, row in list do
 		local body = row.body
 		if body then
@@ -324,10 +335,14 @@ local function rank()
 				row.body = nil
 				bodies -= 1
 			end
-		elseif row.line and new > 0 and i <= most and bodies < most and row.pixels > Config.TINY then
-			new -= 1
-			bodies += 1
-			row.body = Body.new(ctx, row)
+		elseif
+			row.line
+			and #wanted < 2
+			and i <= most
+			and bodies + #wanted < most
+			and row.pixels > Config.TINY
+		then
+			table.insert(wanted, row)
 		end
 	end
 end
@@ -451,6 +466,7 @@ function Wild.Init(context)
 	table.clear(rows)
 	table.clear(list)
 	table.clear(asked)
+	table.clear(wanted)
 	table.clear(ahead)
 	bodies, newest = 0, 0
 	far = Far.new(ctx)
@@ -466,6 +482,7 @@ function Wild.Init(context)
 		end
 	end)
 	ctx:OnStep(rank, { hz = 5, name = "rank" })
+	ctx:OnStep(embody, { hz = 10, name = "embody" })
 	ctx:OnStep(ask, { hz = 4, name = "ask" })
 	ctx:OnStep(dress, { hz = 10, name = "dress" })
 	ctx:OnStep(paint, { hz = 1, name = "paint" })
