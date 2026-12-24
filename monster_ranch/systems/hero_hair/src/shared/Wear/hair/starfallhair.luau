@@ -258,8 +258,9 @@ return {
 			dark = 0.26,
 		})
 		for s = -1, 1, 2 do
-			local chain = lock("side", { 0.05, 0.44, 0.56, 0.56, 0.5, 0.42, 0.26, 0 }, {
-				{ 58 * s, 52, 0.05 },
+			local chain = lock("side", { 0.34, 0.54, 0.58, 0.56, 0.5, 0.42, 0.26, 0 }, {
+				{ 46 * s, 68, 0.1 }, -- high up: between it and the fringe the dark of the cap was seen
+				{ 60 * s, 46, 0.18 },
 				{ 72 * s, 20, 0.24 },
 				{ 77 * s, -10, 0.3 },
 				head + V(1.26 * s, -0.6, -0.4),

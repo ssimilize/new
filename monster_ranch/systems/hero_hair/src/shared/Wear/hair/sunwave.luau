@@ -84,7 +84,7 @@ return {
 					rings = o.rings or 23,
 					dark = o.dark,
 					fine = o.fine,
-					thick = 0.32,
+					thick = o.thick or 0.32,
 				}
 			)
 		end
@@ -109,16 +109,17 @@ return {
 		end
 		for _, one in
 			{ -- turn, low, width, wave across, wave out, belly, end, lift (one over, one under: at one height they cut into each other)
-				{ 92, -2.3, 0.94, 0.15, 0.6, 1.5, 1.3, 0.19 },
-				{ 115, -2.68, 1.08, 0.2, 0.7, 1.58, 1.34, 0.1 },
-				{ 137, -2.55, 1.08, 0.2, 0.65, 1.56, 1.4, 0.18 },
-				{ 160, -1.7, 1.0, 0.18, 0.5, 1.2, 1.25, 0.09 },
-				{ 180, -1.56, 0.96, 0.16, 0.5, 1, 1, 0.2 },
+				{ 92, -2.3, 0.94, 0.15, 0.6, 1.5, 1.3, 0.22 },
+				{ 115, -2.68, 1.08, 0.2, 0.5, 1.58, 1.34, 0.08 },
+				{ 137, -2.55, 1.02, 0.2, 0.5, 1.56, 1.4, 0.23 },
+				{ 159, -1.7, 1.0, 0.18, 0.4, 1.2, 1.25, 0.07 },
+				{ 180, -1.56, 0.8, 0.16, 0.4, 1, 1, 0.26 },
 			}
 		do
 			for side = if one[1] == 180 then 1 else -1, 1, 2 do
 				fall("fall", 180 + (one[1] - 180) * side, one[2], one[3], {
 					lift = one[8],
+					thick = if one[8] < 0.1 then 0.18 else 0.34,
 					out = one[8] * 1.2 - 0.1,
 					phase = 0.5 + (180 - one[1]) * 0.012,
 					much = one[4] * side,
