@@ -232,13 +232,16 @@ Depends on big (kind `h`, purse `home`), land, mount, friends, bag. Takes over b
 ```
 Actions  Pocket { key } 2               a kitten-sized thing of a land goes into the bag -> { recipe }
          Place { recipe, x, z, turn 0..7 } 6    Move { slot, x, z, turn } 6    Away { slot } 6       x, z = studs from the middle, -48..48
-         Step {} 1                      the next home step       Look { site, rev } 2: what stands there -> { rev, pieces }
-         Invite { user, on } 2          may change sizes and pieces here      Visit { site } 1
-Topics   Placed { recipe, slot }        Stepped { step }      Visited { owner }    Moved { site }
+         Make { id, have } 3            a finished toy of content/Decor, for stars and stuff, into the bag -> { count }
+         Step { to } 1                  the next home step       Look { site, rev } 4: what stands there -> { rev, pieces }
+         Invite { user, on } 2          may change sizes and pieces here      Visit { site } 1: takes me to its gate
+Topics   Placed { recipe, slot, owner } Stepped { step }      Visited { owner }    Moved { site }
+S  site = id | false, lights, free      lights of the home: all, and those nobody uses
 P  step 1..10, pieces = { p1 = { recipe, x, z, turn, size } }, next, invited = { u2 = true }
 G  sites = { s1 = false | { user, name, step, rev } }
 Server   Site(player) -> { id, x, z } | nil     Owner(x, z) -> player | nil      Step(player)      Pieces(player)      May(player, owner) -> boolean
-         Lights(player) -> lights of the home: friends + 2 a step
+         Lights(player) -> lights of the home: friends + 2 a step      RegisterLights(name, fn(player) -> more)
+         Spot(player, x, z) -> X, Z     Add(player, recipe, x, z, turn?) -> slot: a present     Find(player, recipe) -> slot, piece
 Client   Root(key)   Placing() -> boolean
 ```
 Claims a site when you join, leaves it when you go. Pieces of others come with `Look` when `rev` moved, never through G. Cheat: building what you do not have:

@@ -1,0 +1,205 @@
+-- The ranch on the server: pocket, place, sizes, rejoining, guests, steps, and whoever cheats.
+return function(t)
+	local describe, it, expect = t.describe, t.it, t.expect
+	local Rules, Things, Config =
+		t.Shared("Home", "Rules"), t.Shared("Home", "Things"), t.Shared("Home", "Config")
+
+	local function boot()
+		local at, friends = {}, {}
+		local things =
+			{ t_toon_1 = { key = "t_toon_1", recipe = "toon/cottage", natural = 2, x = 300, z = 40 } }
+		local big
+		local h = t.TestKernel.new({
+			systems = { "big", "bag", "home" },
+			stubs = {
+				Land = {
+					Thing = function(_, key)
+						return things[key]
+					end,
+					Pocket = function(_, key)
+						local row = things[key]
+						if not row then
+							return nil, "It is not there any more."
+						elseif big:Size(key) > 0 then
+							return nil, "It must be as small as a kitten."
+						end
+						things[key] = nil
+						big:Forget(key)
+						return row.recipe
+					end,
+					Height = function()
+						return 20
+					end,
+				},
+				Mount = {
+					Where = function(_, p)
+						return at[p.UserId]
+					end,
+					Near = function(_, p, x, z, reach)
+						local one = at[p.UserId]
+						return one ~= nil and (one.x - x) ^ 2 + (one.z - z) ^ 2 < reach * reach
+					end,
+					Busy = function()
+						return nil
+					end,
+					Put = function(_, p, x, _, z)
+						at[p.UserId] = { x = x, z = z }
+					end,
+				},
+				Friends = {
+					List = function(_, p)
+						return friends[p.UserId] or { "m1" }
+					end,
+				},
+			},
+		})
+		big = h:System("Big")
+		big:RegisterKind("t", { -- the meadow: one mushroom house
+			Look = function(key)
+				local row = things[key]
+				return row
+					and { natural = row.natural, cap = 3, owner = false, may = true, x = row.x, z = row.z }
+			end,
+		})
+		return h, at, things.t_toon_1
+	end
+
+	describe("Home, server", function()
+		it("takes a house home, makes it big with the lights of the home, and keeps it", function()
+			local h, at, row = boot()
+			local p, Big, Bag = h:Join(), h:System("Big"), h:System("Bag")
+			local Home = h:System("Home")
+			expect(Home:Site(p).id).toBe("s20")
+			expect(Home:Find(p, "work_mill")).toBe("p1")
+			at[p.UserId] = { x = row.x + 5, z = row.z }
+			expect(h:Reject(p, "Home.Pocket", { key = row.key })).toBe("It must be as small as a kitten.")
+			h:Call(p, "Big.Size", { key = row.key, size = 0 })
+			h:Advance(1)
+			at[p.UserId].x += 40
+			expect(h:Reject(p, "Home.Pocket", { key = row.key })).toBe("It is too far away.")
+			h:Advance(1)
+			at[p.UserId].x -= 40
+			expect(h:Call(p, "Home.Pocket", { key = row.key }).recipe).toBe(row.recipe)
+			local slot = h:Call(p, "Home.Place", { recipe = row.recipe, x = 10, z = 8, turn = 3 }).slot
+			expect(Bag:Count(p, "thing")).toBe(0)
+			local key = Rules.key(p.UserId, slot)
+			expect(Big:Size(key)).toBe(0)
+			expect(Home:Lights(p)).toBe(3)
+			h:Call(p, "Big.Size", { key = key, size = 2 })
+			expect(Home:Pieces(p)[slot].size).toBe(2)
+			expect(Big:Free(p, "home")).toBe(0)
+			h:Advance(1.1)
+			expect(h:Client(p).session.Home.free).toBe(0)
+			h:Advance(200) -- lights of the home never fly away
+			p = h:Rejoin(p, 3600)
+			expect(Big:Size(key)).toBe(2)
+			expect(Home:Pieces(p)[slot].turn).toBe(3)
+			h:Call(p, "Home.Move", { slot = slot, x = -4, z = -20, turn = 0 })
+			h:Call(p, "Home.Away", { slot = slot })
+			expect(Bag:Count(p, "thing", row.recipe)).toBe(1)
+			expect(Big:Free(p, "home")).toBe(3)
+		end)
+
+		it("shows neighbours what stands there, and only friends who are invited may touch it", function()
+			local h, at = boot()
+			local a, b = h:Join(), h:Join()
+			local Home, Bag, Big = h:System("Home"), h:System("Bag"), h:System("Big")
+			Bag:Add(a, "thing", "toon/cottage", 2, "test")
+			Bag:Add(b, "thing", "toon/sheep", 1, "test")
+			local slot = h:Call(a, "Home.Place", { recipe = "toon/cottage", x = 10, z = 8, turn = 3 }).slot
+			local site = Home:Site(a).id
+			local seen = h:Call(b, "Home.Look", { site = site, rev = 0 })
+			expect(#seen.pieces).toBe(2)
+			expect(h:Call(b, "Home.Look", { site = site, rev = seen.rev }).pieces).toBeNil()
+			h:Call(b, "Home.Visit", { site = site })
+			expect(Home:Owner(at[b.UserId].x, at[b.UserId].z)).toBe(a)
+			local no = "This is somebody's home. Ask for an invitation."
+			expect(h:Reject(b, "Home.Move", { slot = slot, x = 0, z = 0, turn = 0 })).toBe(no)
+			expect(h:Reject(b, "Big.Size", { key = Rules.key(a.UserId, slot), size = 1 })).toBe(
+				"This one says no."
+			)
+			h:Call(a, "Home.Invite", { user = b.UserId, on = true })
+			h:Advance(1)
+			h:Call(b, "Big.Size", { key = Rules.key(a.UserId, slot), size = 1 })
+			expect(Big:Free(a, "home")).toBe(2)
+			-- A present of the guest: she may take it back while it stands, nobody loses anything.
+			local gift = h:Call(b, "Home.Place", { recipe = "toon/sheep", x = -20, z = -8, turn = 0 }).slot
+			expect(Home:Pieces(a)[gift].by).toBe(b.UserId)
+			h:Call(b, "Home.Away", { slot = gift })
+			expect(Bag:Count(b, "thing", "toon/sheep")).toBe(1)
+			expect(Bag:Count(a, "thing", "toon/sheep")).toBe(0)
+			h:Leave(a)
+			expect(h:Call(b, "Home.Look", { site = site, rev = 0 }).pieces).toEqual({})
+		end)
+
+		it("gives nothing to whoever makes it up", function()
+			local h = boot()
+			local p, Bag = h:Join(), h:System("Bag")
+			local function no(recipe, x, z)
+				h:Advance(1)
+				return h:Reject(p, "Home.Place", { recipe = recipe, x = x, z = z, turn = 0 })
+			end
+			expect(no("toon/cottage", 0, 0)).toBe("It is not in your bag.")
+			expect(no("work_oven", 0, 0)).toBe("It is not in your bag.")
+			Bag:Add(p, "thing", "toon/cottage", 1, "test")
+			expect(no("toon/cottage", 48, 48)).toBe("Something stands there.")
+			expect(no("toon/cottage", 0, 44)).toBe("Something stands there.")
+			expect(h:Reject(p, "Home.Away", { slot = "p1" })).toBe("A workplace stays. You can move it.")
+			expect(h:Reject(p, "Home.Make", { id = "toon_bouncer", have = 0 })).toBe(
+				"Not enough for that yet."
+			)
+			expect(h:Reject(p, "Home.Step", { to = 9 })).toBe("One step after the other.")
+			h:Advance(2)
+			expect(h:Reject(p, "Home.Step", { to = 2 })).toBe("Not enough for that yet.")
+			expect(Bag:Count(p, "thing", "toon/cottage")).toBe(1)
+		end)
+
+		it("makes a toy once, also when the answer got lost, and takes a step", function()
+			local h = boot()
+			local p, Bag, Home = h:Join(), h:System("Bag"), h:System("Home")
+			Bag:Add(p, "star", "all", 1000, "test")
+			Bag:Add(p, "stuff", "ink", 60, "test")
+			expect(h:Call(p, "Home.Make", { id = "toon_fountain", have = 0 }).count).toBe(1)
+			expect(h:Call(p, "Home.Make", { id = "toon_fountain", have = 0 }).count).toBe(1)
+			expect(Bag:Count(p, "star", "all")).toBe(820)
+			expect(Bag:Count(p, "stuff", "ink")).toBe(51)
+			local lights = Home:Lights(p)
+			h:Call(p, "Home.Step", { to = 2 })
+			h:Advance(2)
+			h:Call(p, "Home.Step", { to = 2 })
+			expect(Home:Step(p)).toBe(2)
+			expect(Home:Lights(p)).toBe(lights + 2)
+			expect(Bag:Count(p, "stuff", "ink")).toBe(31)
+			expect(Bag:Count(p, "star", "all")).toBe(520)
+			expect(Bag:Room(p, "thing")).toBe(Config.POCKET[2] - 1)
+		end)
+	end)
+
+	describe("Home, rules", function()
+		it("finds a place for every thing in every size, and the gate stays free", function()
+			for step = 1, 10, 3 do
+				for _, id in { "toon/cottage", "toon_piano", "toon/sheep", "work_oven" } do
+					local thing = Things.get(id)
+					for size = 0, 3 do
+						local x, z = Rules.near({}, step, id, 0, 60, size)
+						expect(x ~= nil and Rules.fits({}, step, id, x, z, size)).toBe(true)
+						expect(x * x + (z - 46) ^ 2 >= 64).toBe(true)
+						if size > 0 and thing.cap == 3 then
+							expect(Things.scale(thing, size) > Things.scale(thing, size - 1)).toBe(true)
+						end
+					end
+				end
+			end
+			expect(Things.get("toon/land")).toBeNil()
+			expect(Things.get("toon/decor_piano")).toBeNil()
+			expect(Things.get("nobody/knows")).toBeNil()
+		end)
+
+		it("looks from every site through the gate to the middle of the land", function()
+			for _, site in t.Content("Lands").SITES do
+				local gate = (Rules.frame(site) * t.Roblox.CFrame.new(0, 0, 46)).Position
+				expect(gate.X ^ 2 + gate.Z ^ 2 < site.x ^ 2 + site.z ^ 2 - 400).toBe(true)
+			end
+		end)
+	end)
+end

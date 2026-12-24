@@ -1,0 +1,39 @@
+--!strict
+--[[
+	Home: the numbers (design/wild/NUMBERS.md 6). x and z are studs in the frame of the ranch: its middle is 0, 0 and the gate is
+	at +z, toward the middle of the land; so a ranch looks the same wherever the giant under it lies down.
+]]
+return {
+	CELL = 2, -- studs of the grid
+	SNUG = 0.75, -- pieces may stand this much closer than their circles: it forgives
+	REACH = 18, -- cells the finger may be off: the piece looks for the nearest free spot
+	WIDE = 14, -- a large thing keeps only so much ground for itself: one walks under a mushroom as high as a hill
+	ROUND = { 3, 11, 24, 40 }, -- half the width a thing may have at most, by its size
+	FENCE = 62, -- so far from the middle a ranch reaches
+	NEAR = 14, -- studs from a thing to pocket it
+	GATE = { x = 0, z = 46, r = 8 },
+	POCKET = { 12, 18, 24, 30, 36, 42, 48, 54, 60, 60 }, -- things in the bag, by step
+	INVITED = 50,
+
+	-- By step. `kinds` stuffs, `n` of each, and stars, bring the home to this step.
+	STEPS = {
+		{ pieces = 40, edge = 34, places = 2, hours = 2, kinds = 0, n = 0, stars = 0 },
+		{ pieces = 60, edge = 37, places = 3, hours = 3, kinds = 1, n = 20, stars = 300 },
+		{ pieces = 80, edge = 40, places = 4, hours = 4, kinds = 2, n = 30, stars = 900 },
+		{ pieces = 110, edge = 42, places = 5, hours = 5, kinds = 3, n = 40, stars = 2000 },
+		{ pieces = 140, edge = 44, places = 6, hours = 6, kinds = 4, n = 50, stars = 4000 },
+		{ pieces = 170, edge = 45, places = 7, hours = 7, kinds = 5, n = 65, stars = 7000 },
+		{ pieces = 200, edge = 46, places = 8, hours = 8, kinds = 6, n = 80, stars = 11000 },
+		{ pieces = 230, edge = 47, places = 9, hours = 9, kinds = 7, n = 100, stars = 16000 },
+		{ pieces = 260, edge = 48, places = 10, hours = 10, kinds = 8, n = 125, stars = 24000 },
+		{ pieces = 300, edge = 48, places = 12, hours = 12, kinds = 9, n = 170, stars = 36000 },
+	},
+
+	-- A finished piece of content/Decor is made at home: so much for each heart it cost in the old game.
+	TOY = { stars = 60, stuff = 3 },
+
+	-- Which free place a newcomer gets first (lands/toon.md 2): nearest to Washing Street. Then by number.
+	FIRST = { "s20", "s1", "s19", "s2", "s21", "s3", "s22", "s4" },
+	-- What stands on a new ranch: the first workplace, a mill without wind.
+	START = { { "work_mill", -14, 4, 1 } },
+}
