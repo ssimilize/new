@@ -347,13 +347,13 @@ local function paw(make)
 	for k = -1, 1 do
 		local line = {}
 		for i = 0, 5 do
-			local y, z = 4.4 - i * 0.9, 0
+			local y, z = 3 - i * 0.7, 0
 			local x = k * 4.1
 			z = 9
 			while field(x, y, z) < 0 and z < 20 do
 				z += 0.2
 			end
-			line[i + 1] = { x, y, z + 0.05 }
+			line[i + 1] = { x, y, z - 0.12 }
 		end
 		more:Add(Shape.tube(line, 0.3, { sides = 4, smooth = 1, colour = 0xC9908E }):Calm(0.9))
 	end

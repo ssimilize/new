@@ -9,6 +9,7 @@
 		Wood.fill(Shape, outline, colour)         any outline filled flat       Wood.offset(outline, by)  the same, wider
 		Wood.key(Shape, size)                     the key of a wind-up toy, its shaft along +z
 		Wood.with(make, body, more)               the pieces of a recipe
+		Wood.band(shape, field, low, high, colour)         a strip in another colour, cut sharp
 ]]
 
 type Any = any
@@ -78,6 +79,34 @@ end
 
 function Wood.box(Shape: Any, x: number, y: number, z: number, colour: any?): Any
 	return Shape.box(Vector3.new(x, y, z), { colour = colour or Wood.WOOD })
+end
+
+-- A strip where low < field < high in another colour, cut sharp. field must be linear, or the triangles small.
+function Wood.band(
+	shape: Any,
+	field: (number, number, number) -> number,
+	low: number,
+	high: number,
+	colour: any
+): Any
+	shape:Split(function(x, y, z)
+		return field(x, y, z) - low
+	end)
+	shape:Split(function(x, y, z)
+		return high - field(x, y, z)
+	end)
+	local x, y, z, f, c = shape.x, shape.y, shape.z, shape.f, shape.c
+	local mix = type(colour) == "function"
+	for i = 1, #f, 3 do
+		local a, b, d = f[i], f[i + 1], f[i + 2]
+		local at = field((x[a] + x[b] + x[d]) / 3, (y[a] + y[b] + y[d]) / 3, (z[a] + z[b] + z[d]) / 3)
+		if at > low and at < high then
+			for e = 0, 2 do
+				c[i + e] = if mix then colour(c[i + e]) else shape.Colour.of(colour)
+			end
+		end
+	end
+	return shape
 end
 
 function Wood.disc(Shape: Any, width: number, height: number, colour: any, points: number?): Any

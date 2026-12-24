@@ -52,7 +52,7 @@ return function(s)
 	Kitten.Pose(kitten, upright(54, -170, -250), toward(44, 14, -190, -4, 0, 0) * turn(0, 0, -7), {
 		look = "big",
 		meow = true,
-		left = upright(-3, -39, -118) * turn(-74, 14, 16),
+		left = upright(-3, -39, -118) * turn(-74, 17, 16),
 	})
 
 	-- The room.

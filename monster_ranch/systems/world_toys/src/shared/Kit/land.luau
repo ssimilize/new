@@ -472,7 +472,17 @@ local function horse(make)
 		{ 0, 56, 26, 7, 0, 51, 38, 5 },
 	}, 1.6)
 	local out =
-		Skin.make(Shape, field, { detail = 7, centre = { 0, 40, 10 }, reach = 48, colour = Wood.PALE })
+		Skin.make(Shape, field, { detail = 8, centre = { 0, 40, 10 }, reach = 48, colour = Wood.PALE })
+	-- Painted by hand, long ago: a white muzzle, a bridle, a girth under the belly.
+	Wood.band(out, function(_, y, z)
+		return z - y * 0.32
+	end, 17.4, 60, 0xFFFBF0)
+	Wood.band(out, function(_, y, z)
+		return z - y * 0.32
+	end, 15.2, 17.4, Wood.RED)
+	Wood.band(out, function(_, y, z)
+		return z + math.max(0, y - 47) * 9
+	end, -8.6, -3.4, Wood.RED)
 	for side = -1, 1, 2 do
 		for _, z in { -18, 14 } do
 			out:Add(Shape.tube({
@@ -481,7 +491,40 @@ local function horse(make)
 				{ side * 9, 6, z + (if z < 0 then -8 else 8) },
 			}, function(t)
 				return 4.4 - 1.4 * t
-			end, { sides = 9, smooth = 2, colour = Wood.PALE }))
+			end, { sides = 9, smooth = 2, colour = Wood.PALE }):Paint(function(_, y)
+				return if y < 10.6 then 0x8A5236 else Wood.PALE
+			end))
+		end
+		-- Dapples, on both flanks and low on the chest.
+		for _, p in
+			{
+				{ 34, -17, 5 },
+				{ 28.6, -13, 3.4 },
+				{ 40, -12, 3 },
+				{ 29, 4, 4.6 },
+				{ 36, 8, 3.6 },
+				{ 30.6, 15, 4.4 },
+				{ 40, 18, 3 },
+				{ 25.4, 9, 2.8 },
+			}
+		do
+			local x = 16
+			while field(x, p[1], p[2]) > 0 and x > 0 do
+				x -= 0.2
+			end
+			if x > 1 then
+				local dx = field(x + 0.3, p[1], p[2]) - field(x - 0.3, p[1], p[2])
+				local dy = field(x, p[1] + 0.3, p[2]) - field(x, p[1] - 0.3, p[2])
+				local dz = field(x, p[1], p[2] + 0.3) - field(x, p[1], p[2] - 0.3)
+				local size = math.sqrt(dx * dx + dy * dy + dz * dz)
+				dx, dy, dz = dx / size, dy / size, dz / size
+				local spot = Wood.disc(Shape, p[3], p[3] * 0.86, 0xE8B98A, 12)
+				spot:Turn(-math.deg(math.asin(dy)), 0, 0):Turn(0, math.deg(math.atan2(dx, dz)), 0)
+				if side < 0 then
+					spot:Mirror("x")
+				end
+				out:Add(spot, side * (x + dx * 0.25), p[1] + dy * 0.25, p[2] + dz * 0.25)
+			end
 		end
 		-- The runners.
 		local curve = {}
@@ -532,6 +575,7 @@ local function horse(make)
 		local eye = Wood.eye(Shape, 4.4, { iris = 0x8A5A2A, points = 14 })
 		more:Add(eye:Turn(0, side * 74, 0), side * 7.1, 57, 27)
 		more:Add(Wood.disc(Shape, 4, 2.6, Wood.CHEEK, 10):Turn(0, side * 74, 0), side * 6.5, 51.6, 30)
+		more:Add(Wood.disc(Shape, 1.3, 1.8, 0x8A5236, 8):Turn(-10, side * 24, 0), side * 1.9, 52.6, 43)
 	end
 	return Wood.with(make, out, more)
 end
