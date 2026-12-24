@@ -127,6 +127,98 @@ local Kit: { [string]: any } = {
 			{ line = 0.08 }
 		)
 	end,
+	-- What the steps leave standing (World/Gains): the bell's post and its cup (from its hinge down), the hem made for 40 studs, the flag over the
+	-- gate, and the little one who sleeps on his head.
+	["toon/home_bell"] = function(make)
+		local Shape = make.Shape
+		local wood = Shape.new()
+		for _, side in { -1, 1 } do
+			wood:Add(
+				Shape.tube(
+					{ { side * 1.9, -1, 0 }, { side * 1.75, 3, 0 }, { side * 1.5, 6.4, 0 } },
+					function(t)
+						return 0.34 - 0.08 * t
+					end,
+					{ sides = 7, smooth = 1, cap = "round", colour = BARK }
+				)
+			)
+		end
+		wood:Add(Shape.box(V(4.4, 0.5, 0.6), { round = 0.2, steps = 1, colour = BARK }), 0, 6.4, 0)
+		local roof = Shape.box(V(2.9, 0.3, 2), { round = 0.1, steps = 1, colour = RED })
+		wood:Add(roof:Clone():Turn(0, 0, 28), -1.2, 7.2, 0)
+		wood:Add(roof:Turn(0, 0, -28), 1.2, 7.2, 0)
+		return toon(make, wood, nil, { line = 0.09 })
+	end,
+	["toon/home_bell_cup"] = function(make)
+		local Shape = make.Shape
+		local cup =
+			open(Shape, { { 1.35, -2.5 }, { 1.05, -2 }, { 0.8, -1 }, { 0.5, -0.4 }, { 0.1, -0.1 } }, GOLD, 16)
+		cup:Add(Shape.ball(V(0.7, 0.7, 0.7), 2):Soft(180):Paint(BARK), 0, -2.7, 0)
+		return toon(make, cup, nil, { line = 0.09 })
+	end,
+	["toon/home_hem"] = {
+		landmark = true,
+		make = function(make)
+			local Shape = make.Shape
+			local cloth, thread = Shape.new(), Shape.new()
+			local colours =
+				{ 0xF0553F, 0x7FE0B0, 0xD98A5A, 0xFF9CC2, 0xA98CF0, 0x7FB4E8, 0xFFD25A, 0xFFC9E6, 0x7D86D8 }
+			for i = 0, 53 do
+				local a = i / 54 * 360
+				if a > 16 and a < 344 then
+					local r = math.rad(a)
+					local x, z = math.sin(r) * 40, math.cos(r) * 40
+					cloth:Add(
+						Shape.box(V(4.5, 0.5, 3.2), { colour = colours[i % 9 + 1] }):Turn(0, a, 0),
+						x,
+						-0.02 + 0.05 * (i % 2),
+						z
+					)
+					thread:Add(
+						Shape.box(V(0.2, 0.14, 1.5), { colour = CREAM }):Turn(0, a + 3.33, 0),
+						math.sin(r + math.rad(3.33)) * 40,
+						0.3,
+						math.cos(r + math.rad(3.33)) * 40
+					)
+				end
+			end
+			return toon(make, cloth, thread, { unit = 8 })
+		end,
+	},
+	["toon/home_flag"] = function(make)
+		local Shape = make.Shape
+		local pole = Shape.tube(
+			{ { 0, -1, 0 }, { 0, 4, 0 }, { 0, 8.6, 0 } },
+			0.26,
+			{ sides = 7, smooth = 1, cap = "round", colour = BARK }
+		)
+		pole:Add(Shape.ball(V(1, 1, 1), 2):Soft(180):Paint(GOLD), 0, 8.9, 0)
+		local cloth = Shape.new()
+		for i = 0, 5 do -- it hangs in a wave
+			cloth:Add(
+				Shape.box(V(1.15, 4.2 - 0.18 * i, 0.22), { colour = if i % 2 == 0 then PINK else CREAM })
+					:Turn(0, if i % 2 == 0 then 14 else -14, 0),
+				0.75 + i * 1.08,
+				6 - 0.12 * i,
+				0
+			)
+		end
+		return toon(make, pole, cloth, { line = 0.09 })
+	end,
+	["toon/home_little"] = function(make)
+		local Shape = make.Shape
+		local body = Shape.ball(V(3.6, 2.7, 3.2), 3):Soft(180):Paint(0x7FDB66):Move(0, 1.2, 0)
+		local face = Shape.new()
+		for _, side in { -1, 1 } do -- asleep
+			face = Bits.on(body, Bits.arc(Shape, 0.8, -0.24, 0.14), side * 0.72, 1.35, face, 0.05)
+			body:Add(Shape.ball(V(0.9, 0.7, 1), 2):Soft(180):Paint(0x5DBB4B), side * 1.2, 0.25, 1.1)
+		end
+		face:Add(Shape.ball(V(0.5, 0.36, 0.3), 2):Soft(180):Paint(0x3F2A3A), 0, 1.15, 1.58)
+		for i = -1, 1 do
+			face:Add(Bits.tuft(Shape, 1, GRASS, 3, i + 5), i * 0.7, 2.35, 0)
+		end
+		return toon(make, body, face, { unit = 3, line = 0.08 })
+	end,
 	-- The letterbox at the gate, and its flag by itself, made around its hinge (World/Box).
 	["toon/home_box"] = function(make)
 		local Shape = make.Shape

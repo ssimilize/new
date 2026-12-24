@@ -232,7 +232,7 @@ function Folk:_idle(one: any, at: Vector3)
 	if me.Magnitude > 90 then
 		one.met = false
 	end
-	local meets = one.row.gift or one.row.size and not one.met
+	local meets = one.called or one.row.gift or one.row.size and not one.met
 	if meets and yard.own and one.size < 2 and me.Magnitude < COME and not self.ctx:Get("Home"):Placing() then
 		one.asleep = false
 		if me.Magnitude > 5 + one.studs then
@@ -243,7 +243,7 @@ function Folk:_idle(one: any, at: Vector3)
 			end)
 		else
 			critter:Face(at)
-			one.met = true
+			one.met, one.called = true, nil
 			critter:Do(if one.row.size then "cheer" elseif self.rng:NextNumber() < 0.5 then "hop" else "wave")
 			one.next = self.clock + 2.6
 		end
@@ -398,6 +398,15 @@ function Folk:Take(one: any, seconds: number): any
 	end
 	one.guest, one.back = Guest.pet(self.yard, one.critter), self.clock + seconds
 	return one.guest
+end
+
+-- The bell at the gate: all who live here look up and come.
+function Folk:Called()
+	for _, one in self.all do
+		if not one.guest and not one.deck then
+			one.called, one.next = true, self.clock + self.rng:NextNumber() * 0.6
+		end
+	end
 end
 
 function Folk:Step(dt: number)

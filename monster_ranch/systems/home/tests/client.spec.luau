@@ -216,6 +216,27 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("leaves standing what the steps have brought", function()
+			local h, p, c, home = boot(function(h, p)
+				h:Section(p, "Home").step = 10
+				h.kernel.State:Dirty(p, { "profile", "Home", "step" })
+			end)
+			stand(c, home:Mine(), 0, 30)
+			c:Advance(2, FRAME)
+			local gains = home:_parts().mine.extras.gains
+			for _, id in { "bell", "hem", "flag", "little" } do
+				expect(gains.all[id] ~= nil).toBe(true)
+			end
+			inside(c, function()
+				gains:_ring()
+			end)
+			c:Advance(1, FRAME)
+			expect(home:_parts().mine.extras.box.thing ~= nil).toBe(true)
+			expect(home:_parts().mine.extras.sign.thing).toBeNil() -- there is no step after the tenth
+			expect(h:System("Home"):Step(p)).toBe(10)
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("shows a neighbour's ranch, in the sizes it has, and lets go of it", function()
 			local b
 			local h, _, c, home = boot(function(h)

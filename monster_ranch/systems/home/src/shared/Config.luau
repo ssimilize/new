@@ -25,7 +25,7 @@ return {
 	HILLS = 3, -- things as large as a hill on one ranch
 
 	-- The letterbox, seen from the gate; from this step on, and so much fits into it.
-	BOX = { x = -9.5, z = 5, step = 7, most = 12 },
+	BOX = { x = -5.4, z = -5, step = 7, most = 12 },
 	-- The one underneath gets up at the next Hill after the home has so many lights: the lamps on his collar.
 	GIANT = { lights = 8 },
 	-- What a step brings, as pictures on his sign (UI.Icon): room and a workplace; bell and light; rooms; a shop; the hem; light and letterbox;
