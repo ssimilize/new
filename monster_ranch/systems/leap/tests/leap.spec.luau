@@ -1,4 +1,6 @@
 -- Thrown as far as the body is large, over two lands by a Hill; nobody is paid twice, early or for more than hung there.
+local Vector3 = require("@lune/roblox").Vector3
+
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local World = require("../../powers/tests/World")
