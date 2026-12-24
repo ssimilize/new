@@ -22,6 +22,7 @@
 	The picture is larger than the shape by Painter.AIR points on every side: shadow and tufts need room.
 ]]
 
+local Light = require(game:GetService("ReplicatedStorage").Content.Light) :: any
 local Weave = require(script.Parent.Weave)
 
 local Painter = { AIR = 10 }
@@ -883,7 +884,8 @@ function Painter.paint(shape: any, look: any, density: number, pause: (() -> ())
 end
 
 --[[
-	A light, 1 Big: a golden bead. glow 0 to 1: 1 = free, it shines; 0 = it sits in a body, only gold.
+	A light, 1 Big, drawn as the one in the world is: a white core, warm gold around it, a halo. glow 0 to 1: 1 = free, it
+	shines; 0 = it sits in a body: a golden button without core and halo.
 	hollow = true: the place of one that is not there, a ring of thread.
 ]]
 function Painter.bead(size: number, look: any, density: number): (buffer, number, number)
@@ -917,26 +919,38 @@ function Painter.bead(size: number, look: any, density: number): (buffer, number
 				local cover = clamp((r0 - d) * k + 0.5)
 				-- outside: its light, or its shadow
 				if glow > 0 then
-					a = glow * 0.7 * clamp(1 - (d - r0) / air) ^ 2
-					r, g, b = 1, 0.78, 0.22
+					-- the light of the world itself (content/Light), its halo drawn in to the air a bead has
+					local reach = 1 + (d / r0 - 1) * (Light.HALO_WIDE - 1) * r0 / air
+					local far = (if d > r0 then reach / (d / r0) else 1) / (r0 * Light.HALO_WIDE)
+					r, g, b, a = Light.glow(x * far, -y * far)
+					a *= glow
+					local lr, lg, lb, la = Light.orb(x / r0 * Light.ORB, -y / r0 * Light.ORB)
+					local all = la + a * (1 - la)
+					if all > 0 then
+						r = (lr * la + r * a * (1 - la)) / all
+						g = (lg * la + g * a * (1 - la)) / all
+						b = (lb * la + b * a * (1 - la)) / all
+					end
+					a = all
 				else
 					a = 0.4 * clamp(1 - (sqrt(x * x + (y - 1.2) ^ 2) - r0 + 0.6) / 1.8)
 					r, g, b = 0.16, 0.08, 0.16
 				end
-				if cover > 0 then
+				if cover > 0 and glow <= 0 then -- sewn in: a button of its gold, without the fire
 					local u = d / r0
 					local nz = sqrt(max(0, 1 - u * u))
-					local lit = (x / r0 * LX + y / r0 * LY + nz * LZ)
-					local br, bg, bb = 1, 0.74 + 0.12 * glow, 0.12 + 0.2 * glow
-					local v = 0.62 + 0.42 * lit
-					br, bg, bb = min(1, br * v + 0.1), bg * v, bb * v
-					-- light also comes out of it from below
-					local under = max(0, y / r0) * (1 - nz) * (0.5 + 0.5 * glow)
+					local v = 0.62 + 0.42 * (x / r0 * LX + y / r0 * LY + nz * LZ)
+					local gold, deep = Light.AMBER, Light.RIM
+					local br, bg, bb = min(1, gold.R * v + 0.08), gold.G * v, gold.B * v
+					local under = max(0, y / r0) * (1 - nz) * 0.5
 					br, bg, bb = br + (1 - br) * under, bg + (0.86 - bg) * under, bb + (0.4 - bb) * under
 					local gloss = clamp((r0 * 0.3 - sqrt((x + r0 * 0.34) ^ 2 + (y + r0 * 0.4) ^ 2)) * k * 0.7)
 					br, bg, bb = br + (1 - br) * gloss, bg + (1 - bg) * gloss, bb + (0.94 - bb) * gloss
-					local rim = clamp((0.9 - (r0 - d)) * k + 0.5) * 0.55
-					br, bg, bb = br + (0.42 - br) * rim, bg + (0.16 - bg) * rim, bb + (0.08 - bb) * rim
+					local rim = clamp((0.9 - (r0 - d)) * k + 0.5) * 0.7
+					br, bg, bb =
+						br + (deep.R * 0.6 - br) * rim,
+						bg + (deep.G * 0.5 - bg) * rim,
+						bb + (deep.B - bb) * rim
 					local all = cover + a * (1 - cover)
 					r, g, b =
 						(br * cover + r * a * (1 - cover)) / all,
@@ -1012,7 +1026,7 @@ function Painter.light(size: number, look: any, density: number): (buffer, numbe
 			else
 				local dx, dy = x - r0, y - r0
 				local d = sqrt(dx * dx + dy * dy)
-				lay(1, 0.8, 0.3, 0.95 * clamp(1.35 * (1 - d / (r0 * 0.9))))
+				lay(Light.HALO.R, Light.HALO.G, Light.HALO.B, 0.95 * clamp(1.35 * (1 - d / (r0 * 0.9))))
 				local n = 14
 				local turn = math.atan2(dy, dx) / (2 * math.pi) * n
 				local which = floor(turn + 0.5)

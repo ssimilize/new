@@ -7,8 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands) :: any
 local Live = require(ReplicatedStorage.Packages.Live)
 
-local WIDE, HIGH = 122, 74 -- a patch
-local OVER = 5 -- so far one lies over the next
+local OVER = 5 -- so far one patch lies over the next
 local SIDE = 1300
 local Env = require(game:GetService("Players").LocalPlayer.PlayerScripts:WaitForChild("Core").UI.Env) :: any
 local CENTRE = Vector2.new(0.5, 0.5)
@@ -17,6 +16,12 @@ return {
 	Build = function(ctx)
 		local Hud = ctx:Get("Hud")
 		local Kit, UI = Hud.Kit, ctx.UI
+		-- as large as the screen allows: what is on a patch grows with it, what a thumb takes stays as it is
+		local k = math.clamp(math.min((Kit.Screen.X - 170) / 356, (Kit.Screen.Y - 64) / 212), 1, 1.7)
+		local function grown(points: number): number
+			return math.floor(points * k + 0.5)
+		end
+		local WIDE, HIGH = grown(122), grown(74) -- a patch
 		local wide, high = WIDE * 3 - OVER * 2, HIGH * 3 - OVER * 2
 		local root = UI.Make("Frame", {
 			Name = "Map",
@@ -36,28 +41,28 @@ return {
 		-- Wool over a folded land, its colour shows at the edges; the needle that holds the thread stands in it.
 		local function folded(column: number, line: number): any
 			local lean = if (column + line) % 2 == 0 then 1 else -1
-			local eye = Vector2.new(WIDE / 2 + 40 * lean, 7)
+			local eye = Vector2.new(WIDE / 2 + grown(40) * lean, 7)
 			return {
 				Kit.Cloud({
-					Size = 98,
+					Size = grown(98),
 					AnchorPoint = CENTRE,
-					Position = UDim2.new(0.5, -8 * lean, 0.5, 2),
+					Position = UDim2.new(0.5, grown(-8) * lean, 0.5, 2),
 					ZIndex = 2,
 				}),
 				UI.Make("Frame", {
 					Name = "Stuck",
 					BackgroundTransparency = 1,
 					AnchorPoint = CENTRE,
-					Position = UDim2.new(0.5, 31 * lean, 0.5, -4),
-					Size = UDim2.fromOffset(52, 6),
+					Position = UDim2.new(0.5, grown(31) * lean, 0.5, -4),
+					Size = UDim2.fromOffset(grown(52), 6),
 					Rotation = 90 + 20 * lean, -- its eye above, its point in the wool
 					ZIndex = 4,
-					Children = { Kit.Needle({ Size = 52 }) },
+					Children = { Kit.Needle({ Size = grown(52) }) },
 				}),
 				Kit.Line({ -- the thread one will pull one day
 					Name = "Thread",
 					From = eye,
-					To = Vector2.new(WIDE / 2 + 52 * lean, HIGH - 12),
+					To = Vector2.new(WIDE / 2 + grown(52) * lean, HIGH - 12),
 					Bend = -9 * lean,
 					Pitch = 6,
 					Colour = Color3.fromRGB(255, 200, 60),
@@ -80,10 +85,10 @@ return {
 					Name = id,
 					Line = id,
 					Form = 1,
-					Size = 25,
+					Size = grown(25),
 					State = if found then "now" else "chalk",
 					AnchorPoint = CENTRE,
-					Position = UDim2.fromOffset(WIDE / 2 + (index - 2.5) * 26, HIGH - 24),
+					Position = UDim2.fromOffset(WIDE / 2 + (index - 2.5) * grown(26), HIGH - grown(24)),
 					ZIndex = 3,
 				})
 			end
@@ -114,7 +119,7 @@ return {
 								Name = "Somebody",
 								Line = row.homes[3],
 								Form = 3,
-								Size = 46,
+								Size = grown(46),
 								State = "chalk",
 								AnchorPoint = CENTRE,
 								Position = UDim2.fromScale(0.5, 0.52),
@@ -160,7 +165,7 @@ return {
 					Name = "Me",
 					Line = if lead then lead.line else "staticat",
 					Form = 1,
-					Size = 34,
+					Size = grown(34),
 					State = "now",
 					Loop = Color3.fromRGB(255, 200, 60),
 					AnchorPoint = Vector2.new(0.5, 0.8),
@@ -204,7 +209,7 @@ return {
 							)
 						end,
 						AnchorPoint = CENTRE,
-						Position = UDim2.new(1, 44, 0, 62 + (index - 1) * 64),
+						Position = UDim2.new(1, 44, 0.5, 14 + (index - 2) * grown(62)),
 						ZIndex = 9,
 					})
 				)

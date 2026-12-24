@@ -48,6 +48,13 @@ local Places = {
 		hides = Vector2.new(0, -120),
 		stays = { dream = true, fight = true },
 	},
+	-- the way past a film, for those who know it: a ribbon one pulls (Kit.Ribbon{ Icon = "skip", Pull, Down, Up })
+	skip = {
+		at = Vector2.new(1, 0),
+		off = Vector2.new(12, 10),
+		hides = Vector2.new(0, -120),
+		stays = { film = true, dream = true },
+	},
 	ring = {
 		at = Vector2.new(0.5, 1),
 		off = Vector2.new(0, 10),

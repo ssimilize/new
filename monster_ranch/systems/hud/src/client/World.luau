@@ -6,7 +6,10 @@
 	  order wins, then the nearest; the one that is there gives way only to one that is clearly nearer.
 	  A mark is a scrap of cloth with a picture, pinned to its place. Out of sight it waits at the edge of the screen and
 	  its needle shows the way.
+	  Neither lies on her: what would cover the monster one rides goes to its side.
 ]]
+
+local Big = require(game:GetService("ReplicatedStorage").Content.Big) :: any
 
 return function(ctx: any, Kit: any, tools: any): any
 	local Live, Make, Motion, Env = tools.Live, tools.Make, tools.Motion, tools.Env
@@ -333,8 +336,63 @@ return function(ctx: any, Kit: any, tools: any): any
 
 	local following = false
 
-	local function frame(): boolean
+	-- Where the monster I ride is on the glass, a little smaller than it: ears and tufts may be touched.
+	local function rider(): Rect?
+		local Mount = ctx:Get("Mount")
+		if not (Mount and Mount.Place and Mount.Size and Mount:Lead()) then
+			return nil
+		end
+		local feet = Mount:Place().Position
+		local tall = Big.SIZES[Mount:Size() + 1].studs
+		local low, before = onGlass(feet)
+		local high, above = onGlass(feet + Vector3.new(0, tall, 0))
+		local long = low.Y - high.Y
+		if not (before and above) or long < 8 then
+			return nil
+		end
+		return Rect.new(low.X - long * 0.32, high.Y + long * 0.08, low.X + long * 0.32, low.Y)
+	end
+
+	-- How far a thing of this width has to go sideways so that she is free. It keeps its side, and never goes under the thumb.
+	local function aside(one: any, body: Rect?, x: number, wide: number, top: number, low: number): number
+		local hits = body
+			and x + wide > body.Min.X
+			and x - wide < body.Max.X
+			and low > body.Min.Y
+			and top < body.Max.Y
+		if not hits or not body then
+			one.side = nil
+			return 0
+		end
+		local size, box = tools.size(), tools.thumb()
+		local left, right = body.Min.X - wide - 4, body.Max.X + wide + 4
+		local free = {
+			[-1] = left > wide
+				and not (box and box.Min.X < size.X / 2 and left - wide < box.Max.X and low > box.Min.Y),
+			[1] = right < size.X - wide
+				and not (box and box.Min.X > size.X / 2 and right + wide > box.Min.X and low > box.Min.Y),
+		}
+		local side = one.side or (if x < (body.Min.X + body.Max.X) / 2 then -1 else 1)
+		if not free[side] then
+			side = -side
+		end
+		if not free[side] then
+			return 0 -- she fills the screen: there is no other place
+		end
+		one.side = side
+		return (if side < 0 then left else right) - x
+	end
+
+	-- softly there and back
+	local function slide(one: any, goal: number, dt: number): number
+		one.slid = if one.slid then one.slid + (goal - one.slid) * (1 - math.exp(-dt * 12)) else goal
+		return one.slid
+	end
+
+	local function frame(step: number?): boolean
 		local size = tools.size()
+		local dt = step or 0
+		local body = rider()
 		if shown then
 			local one = offers[shown.id]
 			if one then
@@ -347,6 +405,7 @@ return function(ctx: any, Kit: any, tools: any): any
 				if box and x > box.Min.X - 34 and x < box.Max.X + 34 and y > box.Min.Y then
 					x = if box.Min.X > size.X / 2 then box.Min.X - 34 else box.Max.X + 34
 				end
+				x += slide(shown, aside(shown, body, x, 29, y - 78, y - 24), dt)
 				shown.frame.Visible = before
 				shown.frame.Position = UDim2.fromOffset(x, y)
 			end
@@ -375,6 +434,7 @@ return function(ctx: any, Kit: any, tools: any): any
 				if box and x > box.Min.X - 30 and x < box.Max.X + 30 and y > box.Min.Y - 6 then
 					y = box.Min.Y - 6
 				end
+				x += slide(made, aside(made, body, x, 19, y - 50, y - 14), dt)
 				made.turn(math.floor(math.deg(math.atan2(way.Y, way.X)) + 0.5))
 			end
 			made.away(not inside)

@@ -68,7 +68,7 @@ The page steps in, hides the ladder and the team and gives them back; Escape, B 
 ## A place on the glass
 
 ```lua
-local remove = Hud:Put("power", function(info) return Kit.Button({ ... }) end)      -- ladder power lights team map ring toast tool tray
+local remove = Hud:Put("power", function(info) return Kit.Button({ ... }) end)      -- ladder power lights team map ring toast tool tray skip
 local stop = Hud:Offer("nest_1", { icon = "egg", x = x, z = z, up = 3, reach = 12, fn = open })   -- the one prompt: E, Y or a finger
 local gone = Hud:Mark("friend", { icon = "heart", x = x, z = z })                   -- a pin in the world and on the map; three at most
 Hud:Toast({ Text = "New land", Icon = "flag" })      Hud:Quiet("film", true)      -- "fight" and "film" have their own rules
@@ -76,7 +76,8 @@ Hud:Toast({ Text = "New land", Icon = "flag" })      Hud:Quiet("film", true)    
 
 `info.mirror`: the thumb is on the left. `info.centre`: the middle of its bow, from its corner. More: the header of
 `src/client/init.luau`. `tool`: one button beside the map, only where it
-is needed (build at home); `tray`: one row in the lower middle, at most 190 wide on a phone. A new place is a row in `src/client/Places.luau`: ask, I decide, and I may say no.
+is needed (build at home); `tray`: one row in the lower middle, at most 190 wide on a phone; `skip`: the way past a film, a ribbon one pulls
+(`Kit.Ribbon({ Icon = "skip", Pull = live, Down = fn, Up = fn })`, `Pull` 0 to 1). A new place is a row in `src/client/Places.luau`: ask, I decide, and I may say no.
 
 ## Rules that a picture does not show
 
@@ -115,6 +116,7 @@ parts are plain colours and text and still work.
 | `Hud:Finger("drag")` | `story`, second 0 | a finger of light pulls over the steering half and sews golden stitches |
 | `Hud:Finger("tap", 2)` | `ring`, after 12 seconds | it taps that silhouette. `fn() -> Vector2?` instead of the number: anything else |
 | `Hud:Heart(0)` | `ring`, a wild fight begins | this silhouette wears a small beating heart: so it would love to be beaten. 0 to 3; `nil` when the fight is over |
+| `Hud:Heart(1, { Left, Got, Over })` | the same | over the head of the wild one hang as many dark hearts as it has Bigs to lose. `Hud:Love` sews one in; a pop in another body closes one. They fill and never empty: nobody takes them for lives |
 | `Hud:Love(where, done?)` | `ring`, a hit in that body | the heart jumps off the ladder and flies to `where()`, 0.62 seconds; then a new one grows |
 
 The finger is gone in the frame something moves and comes back after 3 seconds of nothing; `back()` ends it. One at a time.

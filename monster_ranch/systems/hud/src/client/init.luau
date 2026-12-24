@@ -21,10 +21,13 @@
 	  Hud:Knows(land) -> boolean   have I been there, or found somebody who lives there?   Hud:Found(line) -> boolean
 	  Hud:Lit(size)
 	      the great moment of the ladder: this size glows for the first time (0 to 3). It glows until it is taken
-	  Hud:Heart(size | nil)
-	      a wild fight: this silhouette wears the small beating heart, so it would love to be beaten; nil: nobody does
+	  Hud:Heart(size | nil, foe?)
+	      a wild fight: this silhouette wears the small beating heart, so it would love to be beaten; nil: nobody does.
+	      foe = { Left = fn() -> number, Got = fn() -> number, Over = fn() -> Vector2? }: over its head (pixels) hang as many
+	      dark hearts as it has Bigs to lose, and those it has got (Wishes.luau)
 	  Hud:Love(where: () -> Vector2?, done?)
-	      a hit in that body: the heart jumps off the ladder and flies there (pixels, as AbsolutePosition), then done()
+	      a hit in that body: the heart jumps off the ladder and flies there (pixels, as AbsolutePosition), then done();
+	      from there it hops into the first dark one over its head
 	  Hud:Finger(kind, where?, wait?) -> () -> ()
 	      a finger of light shows "drag" or "tap" to somebody who does nothing. where: 0 to 3 = that silhouette,
 	      fn() -> Vector2? = pixels, nothing = where the steering thumb lies. Gone while anything moves (Finger.luau)
@@ -42,6 +45,7 @@ local Kit = require(script.Kit) :: any
 local Places = require(script.Places) :: any
 local World = require(script.World) :: any
 local Finger = require(script.Finger) :: any
+local Wishes = require(script.Wishes) :: any
 
 local Lands = require(ReplicatedStorage.Content.Lands) :: any
 local Stuffs = require(script.Kit.Stuffs) :: any
@@ -52,7 +56,7 @@ local ctx: any
 local Env: any, Make: any, Motion: any
 local layer: any
 local world: any
-local finger: any
+local finger: any, wishes: any
 local puts: { [string]: any } = {}
 local quiet: { [string]: boolean } = {}
 local info = Live.Value(nil :: any) -- { mirror, centre }
@@ -224,9 +228,14 @@ end
 
 local loved: number? = nil
 
-function Hud:Heart(size: number?)
+function Hud:Heart(size: number?, foe: any?)
 	loved = size
 	Kit.Loved(size)
+	if size == nil then
+		wishes.Hide()
+	elseif foe then
+		wishes.Show(foe)
+	end
 end
 
 function Hud:Love(where: () -> Vector2?, done: (() -> ())?)
@@ -241,6 +250,7 @@ function Hud:Love(where: () -> Vector2?, done: (() -> ())?)
 		end
 		return
 	end
+	wishes.Fly(true)
 	free(function()
 		Live.Scope(function()
 			local function points(at: Vector2): Vector2
@@ -254,6 +264,10 @@ function Hud:Love(where: () -> Vector2?, done: (() -> ())?)
 			love.Position = UDim2.fromOffset(start.X, start.Y)
 			love.Parent = layer
 			Env.buzz("light")
+			local function over()
+				love:Destroy()
+				wishes.Fly(false)
+			end
 			Motion.tween(0.62, function(u)
 				local at = where()
 				goal = if at then points(at) else goal
@@ -264,9 +278,25 @@ function Hud:Love(where: () -> Vector2?, done: (() -> ())?)
 				love.Rotation = math.sin(u * 9) * 14 * (1 - u)
 				grown.Scale = 0.62 + math.sin(math.min(1, u * 1.15) * math.pi) * 0.75
 			end, function()
-				love:Destroy()
-				if loved == size then -- a new one grows, unless somebody has said another body meanwhile
-					Kit.Loved(size)
+				if loved == nil and size then -- the fight has ended meanwhile
+					over()
+				else
+					if loved == size then -- a new one grows, unless somebody has said another body
+						Kit.Loved(size)
+					end
+					-- and from the chest up into its hole
+					local last = goal
+					if wishes.Next() then
+						Motion.tween(0.34, function(u)
+							last = wishes.Next() or last
+							local p = goal:Lerp(last, u * u * (3 - 2 * u))
+								- Vector2.new(0, math.sin(u * math.pi) * 14)
+							love.Position = UDim2.fromOffset(p.X, p.Y)
+							grown.Scale = 0.62 + math.sin(u * math.pi) * 0.3 + 0.18 * u
+						end, over)
+					else
+						over()
+					end
 				end
 				if done then
 					done()
@@ -579,6 +609,19 @@ function Hud.Init(context)
 			local put = puts.ladder
 			return put and put.out < 0.5 and put.root
 		end,
+		layer = function()
+			return layer
+		end,
+	})
+	wishes = Wishes({
+		Live = Live,
+		Make = Make,
+		Motion = Motion,
+		Env = Env,
+		Kit = Kit,
+		free = free,
+		scale = scaleOf,
+		size = sizeOf,
 		layer = function()
 			return layer
 		end,

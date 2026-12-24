@@ -666,9 +666,14 @@ function Kit.Icon(name: any, props: any?): any
 	)
 end
 
--- The heart a monster would love to get (Hud:Heart). Always rose, in every stuff; one alone, never a row: it is no life.
+-- The heart a monster would love to get (Hud:Heart). Always rose, in every stuff; on the ladder one alone, never a row: it is no
+-- life. Dark: the place one can be sewn into, over the wild one (Wishes.luau).
+local ROSE = { Color3.fromRGB(255, 92, 140), Color3.fromRGB(255, 190, 205), Color3.fromRGB(140, 20, 70) }
+local DARK = { Color3.fromRGB(74, 34, 78), Color3.fromRGB(98, 52, 100), Color3.fromRGB(38, 14, 46) }
+local CHALK = Color3.fromRGB(255, 244, 222)
 function Kit.Heart(props: any): any
 	local size = props.Size or 20
+	local key, three = if props.Dark then "wish" else "love", if props.Dark then DARK else ROSE
 	return Make(
 		"Frame",
 		place(props, {
@@ -677,21 +682,17 @@ function Kit.Heart(props: any): any
 			Size = UDim2.fromOffset(size, size),
 			Children = {
 				felt(function(): (string?, any)
-					return "love",
+					return key,
 						function()
-							return keep("love", function()
-								return Forms.icon(Pictures.heart[2], {
-									Color3.fromRGB(255, 92, 140),
-									Color3.fromRGB(255, 190, 205),
-									Color3.fromRGB(140, 20, 70),
-								}, Shapes.raster)
+							return keep(key, function()
+								return Forms.icon(Pictures.heart[2], three, Shapes.raster)
 							end)
 						end
 				end, function()
 					return size
 				end, function()
 					return "can"
-				end, { Name = "Felt" }, GOLD),
+				end, { Name = "Felt" }, if props.Dark then CHALK else GOLD),
 			},
 		})
 	)
@@ -1539,30 +1540,38 @@ function Kit.Ribbon(props: any): any
 			AnchorPoint = CENTRE,
 			Position = MIDDLE,
 			Size = UDim2.fromOffset(30, 58),
-			Children = {
-				painted(function()
-					local stuff = Kit.Stuff()
-					return {
-						key = "ribbon" .. stuff.id,
-						air = AIR,
-						paint = function(density: number, pause: any)
-							return Painter.paint(Shape.ribbon(30, 58), {
-								stuff = stuff,
-								tone = "main",
-								kind = "tag",
-								inset = 3.4,
-							}, density, pause)
-						end,
-					}
-				end, { Name = "Cloth" }),
-				Kit.Icon("cross", {
-					Size = 20,
-					On = "main",
-					AnchorPoint = CENTRE,
-					Position = UDim2.new(0.5, 0, 0.5, 3),
-					ZIndex = 2,
-				}),
-			},
+			Children = Make("Frame", {
+				Name = "Hangs",
+				BackgroundTransparency = 1,
+				Size = UDim2.fromScale(1, 1),
+				Position = function()
+					return UDim2.fromOffset(0, 20 * (read(props.Pull) or 0))
+				end,
+				Children = {
+					painted(function()
+						local stuff = Kit.Stuff()
+						return {
+							key = "ribbon" .. stuff.id,
+							air = AIR,
+							paint = function(density: number, pause: any)
+								return Painter.paint(Shape.ribbon(30, 58), {
+									stuff = stuff,
+									tone = "main",
+									kind = "tag",
+									inset = 3.4,
+								}, density, pause)
+							end,
+						}
+					end, { Name = "Cloth" }),
+					Kit.Icon(props.Icon or "cross", {
+						Size = 20,
+						On = "main",
+						AnchorPoint = CENTRE,
+						Position = UDim2.new(0.5, 0, 0.5, 3),
+						ZIndex = 2,
+					}),
+				},
+			}),
 		})
 		return Make(
 			"TextButton",
@@ -1693,7 +1702,9 @@ function Kit.Attach(context: any)
 end
 
 -- scale = points to pixels of the layer the kit lies on; small screens have more real pixels than they say
+Kit.Screen = Vector2.new(568, 320) -- in points
 function Kit.Fit(screen: Vector2, scale: number)
+	Kit.Screen = screen / scale
 	local want = if screen.X < 1000 then math.max(2, scale * 1.6) else scale * 1.1
 	Kit.Density(math.clamp(math.ceil(want * 4) / 4, 1, 2.5))
 end

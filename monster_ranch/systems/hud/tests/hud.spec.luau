@@ -153,6 +153,46 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("never lays a prompt or a pin on the monster I ride", function()
+			local c, Hud = boot(t.Roblox.Vector2.new(568, 320))
+			local V, CF = t.Roblox.Vector3, t.Roblox.CFrame
+			local camera = c.world.workspace.CurrentCamera
+			camera.CameraType = t.Roblox.Enum.CameraType.Scriptable
+			camera.CFrame = CF.new(0, 14, 34) * CF.Angles(0.12, 0, 0) -- lookAt of the test engine looks the other way
+			local Mount = {
+				Name = "Mount",
+				Place = function()
+					return CF.new(0, 0, 0)
+				end,
+				Size = function()
+					return 2 -- a house in the middle of the picture
+				end,
+				Lead = function()
+					return "one"
+				end,
+			}
+			c.kernel._systems.Mount = { module = Mount, folder = nil, state = "ready" }
+			Hud:Offer("bowl", { icon = "bowl", x = 0, y = 8, z = 0, up = 6, reach = 50, fn = function() end })
+			Hud:Mark("behind", { icon = "flag", x = 0, y = 0, z = 90 })
+			c:Advance(1.5)
+			local layer = layerOf(c)
+			local function points(at): any
+				local p = camera:WorldToScreenPoint(at)
+				return (t.Roblox.Vector2.new(p.X, p.Y) - layer.AbsolutePosition) / layer.UIScale.Scale
+			end
+			local feet, head = points(V.new(0, 0, 0)), points(V.new(0, 26, 0))
+			local half = (feet.Y - head.Y) * 0.3
+			for name, box in { Prompt = { 28, 78, 24 }, Mark_behind = { 17, 50, 14 } } do
+				local at = find(layer, name).Position
+				local x, y = at.X.Offset, at.Y.Offset
+				expect(y - box[3] > head.Y and y - box[2] < feet.Y).toBe(true) -- at her height ...
+				expect(math.abs(x - feet.X) >= half + box[1] - 1).toBe(true) -- ... and beside her
+				expect(x > 20 and x < 548).toBe(true)
+			end
+			c.kernel._systems.Mount = nil
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("says a thing once, one after the other", function()
 			local c, Hud = boot()
 			Hud:Toast({ Text = "3 / 8", Raw = true })
@@ -310,6 +350,64 @@ return function(t)
 			c:Advance(0.3)
 			expect(taken).toEqual({ 2 })
 			expect(find(Hud:Find("ladder"), "Halo")).toBeNil()
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("hangs a dark heart over the wild one for each light it can lose, and fills them", function()
+			local c, Hud = boot(t.Roblox.Vector2.new(568, 320))
+			shown(c, Hud)
+			local left, got = 2, 0
+			local head: any = t.Roblox.Vector2.new(300, 120)
+			local foe = {
+				Left = function()
+					return left
+				end,
+				Got = function()
+					return got
+				end,
+				Over = function()
+					return head
+				end,
+			}
+			local function row(): { number }
+				local all, full = 0, 0
+				local wishes = find(layerOf(c), "Wishes")
+				for n = 1, 3 do
+					local one = find(wishes, "Wish" .. n)
+					if wishes.Visible and one.Visible then
+						all += 1
+						full += if find(one, "Full").Visible then 1 else 0
+					end
+				end
+				return { all, full }
+			end
+			Hud:Heart(1, foe)
+			c:Advance(1)
+			expect(row()).toEqual({ 2, 0 })
+			-- the rules have counted it, the eye has not: it is still on its way
+			left, got = 1, 1
+			Hud:Love(function()
+				return head
+			end)
+			c:Advance(0.3)
+			expect(row()).toEqual({ 2, 0 })
+			c:Advance(1.2)
+			expect(row()).toEqual({ 2, 1 })
+			left = 0 -- smaller, but not in that body: this wish is gone
+			c:Advance(1)
+			expect(row()).toEqual({ 1, 1 })
+			head = t.Roblox.Vector2.new(4000, -900) -- a hill: the head is out of the picture, the hearts are not
+			c:Advance(2)
+			local at = find(find(layerOf(c), "Wishes"), "Wish1").Position
+			expect(at.X.Offset < 500 and at.Y.Offset > 10).toBe(true)
+			Hud:Heart(nil)
+			c:Advance(0.5)
+			expect(row()).toEqual({ 1, 1 })
+			c:Advance(3)
+			expect(row()).toEqual({ 0, 0 })
+			Hud:Heart(2) -- a fight without that knowledge: only the ladder
+			c:Advance(0.5)
+			expect(row()).toEqual({ 0, 0 })
 			expect(c:Problems()).toEqual({})
 		end)
 
