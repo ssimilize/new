@@ -9,7 +9,8 @@
 	API
 	  Folk:Near() -> who | nil            the one I could talk to now
 	  Folk:Where(who) -> x, z | nil       where one of them is now, also far away (map, marks)
-	  Folk:Body(parent, look) -> body     a body of the folk for somebody else's play (World/Body); look = id of shared/Looks
+	  Folk:Body(parent, look) -> body     a body of the folk for somebody else's play (World/Body); look = id of shared/Looks, or a
+	                                       row of that shape with recipes of its own (the tailors of hero_studio)
 	  Folk:Thing(name, parent, options?) -> thing      something of the Kit that moves every frame (World/Thing)
 ]]
 
@@ -67,8 +68,8 @@ function Folk:Near(): string?
 	return near
 end
 
-function Folk:Body(parent: Instance, look: string): Any
-	return Body.new(ctx, parent, Looks[look])
+function Folk:Body(parent: Instance, look: any): Any
+	return Body.new(ctx, parent, if type(look) == "table" then look else Looks[look])
 end
 
 function Folk:Thing(name: string, parent: Instance, options: Any?): Any

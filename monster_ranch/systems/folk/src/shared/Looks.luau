@@ -7,6 +7,18 @@
 	  foot     ankle { out, up }                            holds   a recipe in the right hand
 ]]
 return {
+	-- Keeps the shop in Washing Street: one piece a week, he shows with a hand of foam how many she may still take (Body:Hold).
+	chester = {
+		recipe = "folk/chest",
+		tall = 7.4,
+		hips = 1.45,
+		neck = 2.72,
+		eyes = 1.24,
+		arm = { 1.78, 1.9 },
+		reach = 1.7,
+		foot = { 0.95, 0.3 },
+		seed = 41,
+	},
 	nib = {
 		recipe = "folk/nib",
 		tall = 6.1,

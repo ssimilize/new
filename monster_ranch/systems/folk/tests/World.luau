@@ -28,7 +28,7 @@ function World.new(t, more)
 		remembered = {},
 		prizes = {},
 		bagged = {},
-		busy = {}, -- [player] = "ring" ...
+		away = {}, -- [player] = "ring" ...: what Mount:Busy says
 		grants = {},
 		pairs = {},
 		near = nil,
@@ -125,7 +125,7 @@ function World.new(t, more)
 				return "m_" .. player.UserId .. "_1"
 			end,
 			Busy = function(_, player)
-				return w.busy[player]
+				return w.away[player]
 			end,
 		},
 		Bag = {

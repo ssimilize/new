@@ -229,12 +229,12 @@ return function(t)
 				w.h:Call(b, "Folk.Put", { id = theirs })
 				w.h:Advance(Config.LOOK + 0.2)
 				shake(w, a)
-				w.busy[if thief == 1 then b else a] = "ring"
+				w.away[if thief == 1 then b else a] = "ring"
 				w.h:Reject(b, "Folk.Shake", {})
 				expect(f.moves).toBe(0) -- not even the first one has gone
 				expect(f.of[a][mine].line).toBe("cometkit")
 				expect(f.of[b][theirs].line).toBe("inklet")
-				w.busy = {}
+				w.away = {}
 				w.h:Advance(1)
 				expect(shake(w, b).done).toBe(true)
 				sound(f, a, b, 4)

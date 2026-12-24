@@ -23,6 +23,8 @@ People with teams of monsters, and what friends do for each other. Contract: `sr
   leaves with three monsters and 40 choices behind her goes onto a shared shelf (`Services.Shelf`), without name or user id; so nobody can
   be told whom her own three met. While the shelf is empty, somebody made up sits there.
 - **Swaps and gifts** (`server/Swaps`): two friends on a blanket.
+- **The shop** (`Kit/shop`, look `chester`): a suitcase as large as a room, and Chester, a chest of drawers on legs. A hand of foam shows how
+  many pieces one may still take this week (`Body:Hold("folk/many_<n>")`, mood `show`); none: he waves until Saturday. Selling is hero_studio's.
 
 ## Decided here
 - A body of the folk is built like the Baron (`systems/story`, Kit/most): body, head, arm, foot; one rig for all (`World/Body`), numbers in
@@ -32,7 +34,10 @@ People with teams of monsters, and what friends do for each other. Contract: `sr
 - Knots never ask for more lights than she has.
 - Swaps: the server reads each body from the owner's save, when it is laid down and again at the last handshake. Any change takes back
   both handshakes and starts five seconds of looking. Both monsters move or none. Big Mama never. Gifts only of what is there twice,
-  three a day. Back within a day, once, if both agree.
+  three a day. Back within a day, once, if both agree. Before the first one moves, both ways are asked for (`Friends:MayMove`), and nobody
+  shakes hands while one of the two is in a ring or on a ride, or could not be saved (`ctx:SaveFailed`, coming from the engine).
+- No names of players, neither on the screen (`World/Face`: the head of the hero) nor in a save; the user id of a swap goes after a day.
+- A prize without room goes to the ranch, else into the bag, else he keeps it (`things[who] = "owed"`) and it comes as soon as there is room.
 - A cup pays 150 stars a ring to both, nine rings a day, and only for a ring of three beats or more.
 
 ## Later

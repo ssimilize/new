@@ -10,7 +10,7 @@
 		body:Hop(studs)             once
 		body:Carry(share)           0 to 1: how far the sack is up on the back (1), or stands beside (0); nil = no sack
 		body:Wriggle(share)         what is in the sack wants out
-		body:Knot(1 | 2 | 3 | nil)
+		body:Knot(1 | 2 | 3 | nil)          body:Hold(recipe | nil)      something in the right hand; mood show holds it up
 		body:Tall()  body:Head()  body:Hand(1 | 2)  body:Sack()       a height, places in the world
 		body:Step(dt)   body:Show(on)   body:Destroy()
 ]]
@@ -60,6 +60,7 @@ local MOODS = {
 		shake = -22,
 		beat = 9,
 	},
+	show = { arm = { -8, 14 }, other = { -128, 20 }, head = -3, lean = -2, sink = 0, shake = 5, beat = 4 },
 	bow = { arm = { 20, 30 }, head = 30, lean = 34, sink = 0.05 },
 }
 
@@ -97,7 +98,7 @@ function Body.new(core: any, parent: Instance, look: any): any
 		self.feet[side] = Thing.new(Kit, look.recipe .. "_foot", parent)
 	end
 	if look.holds then
-		self.held = Thing.new(Kit, look.holds, parent)
+		self.held, self.holds = Thing.new(Kit, look.holds, parent), look.holds
 	end
 	self._kit, self._parent = Kit, parent
 	self.now =
@@ -159,6 +160,17 @@ function Body:Knot(kind: number?)
 			self.knot = Thing.new(self._kit, "folk/knot_" .. kind, self._parent)
 		end
 	end
+end
+
+function Body:Hold(recipe: string?)
+	if self.holds == recipe then
+		return
+	end
+	self.holds = recipe
+	if self.held then
+		self.held:Destroy()
+	end
+	self.held = recipe and Thing.new(self._kit, recipe, self._parent) or nil
 end
 
 function Body:Tall(): number
