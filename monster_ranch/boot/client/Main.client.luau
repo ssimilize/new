@@ -6,9 +6,20 @@ local Core = script.Parent.Parent:WaitForChild("Core")
 local ClientKernel = require(Core.ClientKernel)
 local Cover = require(Core.Cover)
 local Contracts = require(ReplicatedStorage.Packages.Contracts)
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Opening = require(ReplicatedStorage.Content.Opening)
 local Release = require(ReplicatedStorage.Content.Release)
 
-local SETTLES = 9 -- seconds: nobody looks at a cover for longer than that because a tree is late
+-- The lands this server has open (boot/server/Main), before anybody asks for a height.
+if game:GetService("RunService"):IsStudio() then
+	Opening.pretend(workspace:GetAttribute("ReleaseDay"))
+end
+if workspace:GetAttribute("Lands") then
+	Lands.choose(string.split(workspace:GetAttribute("Lands"), " "))
+end
+
+local AROUND = 60 -- studs: so far around the eye nothing may be missing when the cover opens
+local SETTLES = 9 -- seconds after her save is here: nobody looks at a cover for longer than that because a tree is late
 
 local kernel = ClientKernel.new({
 	contracts = Contracts.fromFolder(ReplicatedStorage.Systems, ReplicatedStorage.Content),
@@ -40,16 +51,33 @@ end
 
 -- The opening takes the cover away (boot/first) when there is something to see. Without it nobody would. In the open world that
 -- is when she has a body and the things around her stand; a system that shows something of its own first sets Ready itself, and
--- while the film of the first minute says that it does (Story:Opening), the cover waits for it.
+-- while the film of the first minute says that it does (Story:Opening), the cover waits for it. Until her save is here nothing of
+-- that can be known, so nothing is counted; the cover's own last limit ends it when that never comes.
 if not kernel:Get("Opening") then
 	local first = game:GetService("ReplicatedFirst")
 	local land = kernel:Get("Land")
 	local story = kernel:Get("Story")
-	local till = os.clock() + SETTLES
-	while land and land.Settled and os.clock() < till and not first:GetAttribute("Ready") do
+	local till = math.huge
+	while
+		land
+		and land.Settled
+		and os.clock() < till
+		and not first:GetAttribute("Ready")
+		and first:GetAttribute("Covered") ~= false
+	do
+		if kernel.Store.Ready then
+			till = math.min(till, os.clock() + SETTLES)
+		end
+		-- However late it is, nobody is shown the land from below: the picture stands above it, or the cover stays (until its own end).
+		if kernel.Core.Stage.Camera and not kernel.Core.Stage.Camera:Stands() then
+			till = math.huge
+		end
 		if
-			kernel.Player.Character
+			kernel.Store.Ready
+			and kernel.Player.Character
 			and land:Settled()
+			and kernel.Core.Stage.Camera:Stands()
+			and kernel.Core.World.Kit:Plain(AROUND) == 0
 			and not (story and story.Opening and story:Opening())
 		then
 			break
