@@ -79,6 +79,7 @@ function Yard.new(ctx: any, site: any, options: any?)
 		look = 0,
 		frame = 0,
 		quiet = false,
+		rests = false, -- of somebody else, who has the hammer out or a night on: nothing here plays with guests
 		settled = false,
 	}, Yard)
 	self:_stage()
@@ -601,7 +602,7 @@ function Yard:Touchable(slot: string): any
 		}
 		-- A tap plays with it, from afar as well: then it plays alone.
 		found.tap = function()
-			if self:_blow(slot, thing) then
+			if self.rests or self:_blow(slot, thing) then
 				return
 			elseif not piece.gone and piece.busy <= piece.clock then
 				self:Act(slot)
@@ -781,7 +782,7 @@ function Yard:Step(dt: number, beat: number, at: Vector3?)
 		end
 		self:_draw()
 		local me = self.me()
-		if me and not self.quiet then
+		if me and not self.quiet and not self.rests then
 			self:_walk(me)
 		end
 	end

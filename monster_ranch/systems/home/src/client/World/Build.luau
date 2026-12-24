@@ -89,6 +89,14 @@ function Build:Open(yard: any, step: () -> number)
 		name = "Home.Build",
 		priority = 10,
 		blend = 0.5,
+		-- About the thing in her hand, or the piece of lawn. It looks down from above her ranch: what stands before it is hers to see.
+		subject = function()
+			local up = self.ground + 0.5 * self.tall
+			return yard.plot:PointToWorldSpace(self.seen + Vector3.new(0, up, 0)), math.max(2, self.tall)
+		end,
+		through = function()
+			return true
+		end,
 		step = function(dt: number)
 			local chosen = self.Chosen()
 			local soft = 1 - math.exp(-6 * dt)

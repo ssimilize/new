@@ -57,6 +57,17 @@ function Wake:_begin(tells: { any })
 		name = "Home.Wake",
 		priority = 9,
 		blend = 0,
+		film = true,
+		subject = function()
+			local t, tall = self.clock, self.yard:_tall()
+			local tell = self.tells[math.max(1, (t - YARD) // EACH + 1)]
+			if t >= YARD and tell then
+				return self:_at(tell), 4
+			elseif t < UP then
+				return self.yard.me() + V(0, tall * 0.4, 0), tall, Mount and Mount.Body and Mount:Body()
+			end
+			return self.yard.plot.Position + V(0, 3, 0), 6
+		end,
 		step = function()
 			return self:_eye()
 		end,

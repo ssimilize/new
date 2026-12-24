@@ -1,6 +1,12 @@
 -- Home: its words in Spanish and Portuguese. English is the key.
 return {
 	es = {
+		["The gate is shut just now."] = "La puerta está cerrada ahora.",
+		["Who may come in?"] = "¿Quién puede entrar?",
+		["They build here with you:"] = "Construyen aquí contigo:",
+		["To the gate"] = "A la puerta",
+		["Everybody"] = "Todos",
+		["Nobody"] = "Nadie",
 		["A workplace stands on the ground."] = "Un lugar de trabajo va en el suelo.",
 		["It is too big for in there."] = "Es demasiado grande para ahí dentro.",
 		["It would touch the moon."] = "Tocaría la luna.",
@@ -27,6 +33,12 @@ return {
 		["Your basket is empty."] = "Tu cesta está vacía.",
 	},
 	pt = {
+		["The gate is shut just now."] = "O portão está fechado agora.",
+		["Who may come in?"] = "Quem pode entrar?",
+		["They build here with you:"] = "Constroem aqui com você:",
+		["To the gate"] = "Até o portão",
+		["Everybody"] = "Todo mundo",
+		["Nobody"] = "Ninguém",
 		["A workplace stands on the ground."] = "Um lugar de trabalho fica no chão.",
 		["It is too big for in there."] = "É grande demais para caber aí.",
 		["It would touch the moon."] = "Ia encostar na lua.",

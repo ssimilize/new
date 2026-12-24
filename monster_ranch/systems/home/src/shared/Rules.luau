@@ -201,6 +201,22 @@ end
 
 -- Never more kinds of stuff than there are lands one can go to: otherwise the home stops growing until the next one opens. But the sum
 -- stays (NUMBERS.md 21.22): the fewer kinds, the more of each.
+-- Her washing line: `caps` nightcaps on a rope, the ropes one behind the other, outside the edge.
+Rules.ROPE = { caps = 10, wide = 17, high = 6.2, sag = 0.9, turn = 24 }
+
+function Rules.rope(index: number, edge: number): Vector3
+	local a = math.rad(Rules.ROPE.turn)
+	local far = edge + 5 + (index - 1) * 3.4
+	return Vector3.new(math.sin(a) * far, 0, math.cos(a) * far)
+end
+
+-- The hook of a cap: from the middle of its rope, on the ground.
+function Rules.peg(place: number): Vector3
+	local rope = Rules.ROPE
+	local u = 2 * (place - 0.5) / rope.caps - 1
+	return Vector3.new(u * rope.wide / 2, rope.high - rope.sag * (1 - u * u), 0)
+end
+
 -- Where the lamps of the collar hang, below his eye.
 function Rules.lamp(index: number, most: number): Vector3
 	local a = math.rad(-86 + 172 * (index - 1) / (most - 1))

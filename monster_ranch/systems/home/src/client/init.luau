@@ -40,6 +40,7 @@ local Place = require(script.World.Place)
 local Pocket = require(script.Pocket)
 local Rows = require(script.World.Rows)
 local Ropes = require(script.World.Ropes)
+local Line = require(script.World.Line)
 local Seams = require(script.World.Seams)
 local Sign = require(script.World.Sign)
 local Wake = require(script.World.Wake)
@@ -88,6 +89,7 @@ local function furnish(yard: any)
 		yard:Extra("moods", Moods.new(ctx, yard))
 		yard:Extra("gift", Gift.new(ctx, yard))
 		yard:Extra("sign", Sign.new(ctx, yard))
+		yard:Extra("line", Line.new(ctx, yard))
 		yard:Extra("wake", Wake.new(ctx, yard))
 	end
 end
@@ -204,6 +206,7 @@ local function neighbours(at: Vector3)
 				furnish(yard)
 				others[row.user] = yard
 			end
+			yard.rests = row.rests == true
 		end
 	end
 	for user, yard in others do
@@ -518,6 +521,11 @@ function Home:Where(): Vector3?
 	return mine and mine.plot.Position
 end
 
+-- A guest of mine is walked out of the gate.
+function Home:Out(user: number): (boolean, any)
+	return ctx.Net:Request("Out", { user = user })
+end
+
 function Home:Go(): (boolean, any)
 	if not mine then
 		return false, "You have no ranch here."
@@ -606,6 +614,11 @@ function Home.Start()
 					build:Sized(slot)
 				end
 			end
+		end)
+		ctx.Cue:Subscribe("Home.Placing", function(on)
+			task.spawn(function()
+				ctx.Net:Request("Hammer", { on = on == true })
+			end)
 		end)
 		ctx.Net:On("Rises", function(news)
 			local yard = Home:Yard(news.user)

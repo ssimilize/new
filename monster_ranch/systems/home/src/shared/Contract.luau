@@ -52,6 +52,12 @@ return function(T, _Content)
 			Feed = { args = T.struct({ guest = T.id }), rate = 2 },
 			-- The present beside the door after the first house: four bricks in a row -> { slots }
 			Unwrap = { args = T.struct({}), rate = 2 },
+			-- Who may come in at my gate
+			Gate = { args = T.struct({ who = T.enum({ "all", "friends", "none" }) }), rate = 2 },
+			-- A guest of mine is walked out of the gate
+			Out = { args = T.struct({ user = T.userId }), rate = 2 },
+			-- I have the hammer out: so long the toys here rest for my guests (global: sites[..].rests)
+			Hammer = { args = T.struct({ on = T.boolean }), rate = 3 },
 			-- Takes me to the gate of a ranch
 			Visit = { args = T.struct({ site = T.id }), rate = 1 },
 		},

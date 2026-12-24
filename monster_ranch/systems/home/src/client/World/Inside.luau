@@ -302,6 +302,15 @@ function Inside:_enter(slot: string, piece: any)
 		name = "Home.Inside",
 		priority = 9,
 		blend = 0.45,
+		subject = function()
+			local tall = yard:_tall()
+			return (yard.me() or self.frame.Position) + Vector3.new(0, tall * 0.5, 0),
+				tall,
+				Mount and Mount:Body()
+		end,
+		through = function()
+			return true -- the walls before the picture sink by themselves
+		end,
 		step = function()
 			local frame, wide = self.frame, Stack.ROOMS[self.size + 1][1]
 			local me = yard.me() or frame.Position

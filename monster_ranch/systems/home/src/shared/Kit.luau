@@ -127,6 +127,33 @@ local Kit: { [string]: any } = {
 			{ line = 0.08 }
 		)
 	end,
+	-- Her washing line: two posts and a rope (Rules.ROPE); the nightcaps on it belong to caps.
+	["toon/home_line"] = function(make)
+		local Shape = make.Shape
+		local wood = Shape.new()
+		local rope = {}
+		for _, side in { -1, 1 } do
+			wood:Add(
+				Shape.tube(
+					{ { side * 9.1, -1.5, 0 }, { side * 8.9, 3, 0 }, { side * 8.6, 6.9, 0 } },
+					function(t)
+						return 0.42 - 0.12 * t
+					end,
+					{ sides = 7, smooth = 1, cap = "round", colour = BARK }
+				)
+			)
+		end
+		for i = -4, 4 do
+			local u = i / 4
+			table.insert(rope, { u * 8.7, 6.25 - 0.9 * (1 - u * u), 0 })
+		end
+		return toon(
+			make,
+			wood,
+			Shape.tube(rope, 0.1, { sides = 5, smooth = 1, colour = CREAM }),
+			{ line = 0.09 }
+		)
+	end,
 	-- His sign: two posts and a cloth of paper; what is on it draws World/Sign.
 	["toon/home_sign"] = function(make)
 		local Shape = make.Shape

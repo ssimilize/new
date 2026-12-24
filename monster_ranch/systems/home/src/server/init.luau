@@ -12,6 +12,7 @@
 	          giant = { at, day, played }: the one underneath. at = 0 asleep, 1 = eye open and eight lights: he waits for a Hill to get up,
 	          2 = he has seen it (or dreamt of it) and gets up as soon as she is at home, 3 = he has got up (NUMBERS.md 17.6)
 	          bricks = false | { x, z }: a present lies there | true: given      spot = { x, z } | false: where she was, for a line that breaks
+	          gate = "all" | "friends" | "none": who may come in
 	Session   site = id | false, lights, free, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning)
 	Global    sites = { [s<n>] = false | { user, name, step, rev } }        rev grows with every change of pieces
 	Hears     Big.Sized, Friends.Team, Friends.Home, Hills.Up
@@ -37,6 +38,7 @@
 	  Home:Wished(player, name)                      the wish of this visitor came true: it has no other one while it is here (village)
 	  Home:Morning(name, fn(player) -> { x, z, y?, act? } | nil)      something happened while she was away: when she wakes at home it says so,
 	                                                 four at most; the phones hear cue Tells { name, act, at }
+	  Home:Open(player, owner) -> boolean      may she come in (the gate)? The first time for a pair it asks Roblox
 	  Home:Call(player)                              visitors come now, whatever the hour (the first evening, a call tower)
 
 	The laziest cheats: placing what one has not (Bag:Take first), placing at somebody's home (only when invited, and it stays a thing
@@ -75,6 +77,7 @@ local Home = {
 				giant = { at = 0 },
 				bricks = false,
 				spot = false,
+				gate = "all",
 			}
 		end,
 	},
@@ -92,6 +95,7 @@ local more, posts, calls, hands, waits, frames =
 local places: { [string]: any } = {} -- [site id] = row of Lands.SITES
 local owners: { [number]: any } = {} -- user id -> player; the kernel knows her only when PlayerAdded is over, Big asks before
 local hushed: { [number]: boolean } = {}
+local friendly: { [string]: boolean } = {} -- "guest_owner": friends on Roblox, asked once
 local wakes: { [any]: any } = {} -- who has just come in: { left = seconds until she stands somewhere, away = seconds she was not here }
 local ROW = 3 -- so many at once are a row
 local visited: { [string]: number } = {} -- "guest_owner" = day
@@ -150,8 +154,33 @@ function Home:Spot(player: any, x: number, z: number): (number?, number?)
 	return at.X, at.Z
 end
 
-local function claim(): string | false
+-- Two who come together live side by side: the free place nearest to a friend who is here already.
+local function beside(player: any): string?
 	local sites = ctx:Global().sites
+	for _, other in ctx:Players() do
+		local row = other ~= player and Home:Site(other)
+		if row and ctx.Services.Players.IsFriendsWith(player, other.UserId) then
+			local best, near = nil, math.huge
+			for _, site in Lands.SITES do
+				local far = (site.x - row.x) ^ 2 + (site.z - row.z) ^ 2
+				if not sites[site.id] and far < near then
+					best, near = site.id, far
+				end
+			end
+			if best then
+				return best
+			end
+		end
+	end
+	return nil
+end
+
+local function claim(player: any): string | false
+	local sites = ctx:Global().sites
+	local friend = beside(player)
+	if friend then
+		return friend
+	end
 	for _, id in Config.FIRST do
 		if places[id] and not sites[id] then
 			return id
@@ -198,8 +227,74 @@ function Home:RegisterLights(name: string, fn)
 end
 
 -- Nobody builds here and no visitor comes, as long as it is on: a Suction Night.
+-- While the hammer is out or a night runs, the toys here do nothing for guests: the phones read it from the site.
+local function rests(player: any)
+	local session = ctx:Session(player)
+	local row = session and session.site and ctx:Global().sites[session.site]
+	local on = hushed[player.UserId] == true or session ~= nil and session.hammer == true
+	if row and (row.rests == true) ~= on then
+		row.rests = on or nil
+		ctx:DirtyGlobal("sites", session.site)
+	end
+end
+
 function Home:Hush(player: any, on: boolean)
 	hushed[player.UserId] = if on then true else nil
+	rests(player)
+end
+
+local function hammer(player: any, args: any)
+	ctx:Session(player).hammer = args.on
+	rests(player)
+	return {}
+end
+
+-- ─── The gate ────────────────────────────────────────────────────────────────────────
+
+-- Everybody, friends (of Roblox, or who builds here), nobody. Asking Roblox takes time: once for each pair.
+function Home:Open(player: any, owner: any): boolean
+	local who = ctx:Section(owner).gate
+	if player == owner or who == "all" then
+		return true
+	elseif who == "none" then
+		return false
+	elseif Home:May(player, owner) then
+		return true
+	end
+	local pair = player.UserId .. "_" .. owner.UserId
+	if friendly[pair] == nil then
+		friendly[pair] = ctx.Services.Players.IsFriendsWith(player, owner.UserId)
+	end
+	return friendly[pair]
+end
+
+-- Softly outside, looking back at the gate.
+local function out(player: any, owner: any): boolean
+	local frame, walks = Home:Frame(owner)
+	if not frame or walks or Mount:Busy(player) then
+		return false
+	end
+	local at = (frame * CFrame.new(0, 0, Config.GATE.z + 34)).Position
+	local back = frame.Position - at
+	Mount:Put(player, at.X, Land:Height(at.X, at.Z), at.Z, "home", math.atan2(back.X, back.Z))
+	return true
+end
+
+local function gate(player: any, args: any)
+	ctx:Section(player).gate = args.who
+	ctx:Dirty(player, "gate")
+	return { who = args.who }
+end
+
+local function lead(player: any, args: any)
+	local guest = ctx:PlayerByUserId(args.user)
+	local at = guest and guest ~= player and Mount:Where(guest)
+	if not at or Home:Owner(at.x, at.z, at.y) ~= player then
+		ctx:Fail("She is not here just now.")
+	elseif not out(guest, player) then
+		ctx:Fail("Not just now.")
+	end
+	return {}
 end
 
 function Home:RegisterCalls(name: string, fn: (any) -> boolean)
@@ -984,7 +1079,9 @@ local function visit(player: any, args: any)
 	end
 	local owner = ctx:PlayerByUserId(row.user)
 	local frame, walks = Rules.frame(site), false
-	if owner then
+	if owner and not Home:Open(player, owner) then
+		ctx:Fail("The gate is shut just now.")
+	elseif owner then
 		frame, walks = Home:Frame(owner)
 	end
 	local x, z = enter(player, frame, walks)
@@ -1210,7 +1307,11 @@ local function guests()
 	for _, player in ctx:Players() do
 		local at = Mount:Where(player)
 		local owner = at and Home:Owner(at.x, at.z, at.y)
-		if owner and owner ~= player then
+		if owner and owner ~= player and not Home:Open(player, owner) then
+			if out(player, owner) then
+				ctx:Notify(player, "The gate is shut just now.")
+			end
+		elseif owner and owner ~= player then
 			local pair = player.UserId .. "_" .. owner.UserId
 			if visited[pair] ~= today then
 				visited[pair] = today
@@ -1299,6 +1400,9 @@ function Home.Init(context)
 	ctx.Net:Handle("Invite", invite)
 	ctx.Net:Handle("Visit", visit)
 	ctx.Net:Handle("Unwrap", unwrap)
+	ctx.Net:Handle("Gate", gate)
+	ctx.Net:Handle("Out", lead)
+	ctx.Net:Handle("Hammer", hammer)
 	Home:Morning("visitor", function(player)
 		for _, guest in ctx:Section(player).guests do
 			if guest.gift then
@@ -1367,7 +1471,7 @@ end
 function Home.PlayerAdded(player, info)
 	local save, session = ctx:Section(player), ctx:Session(player)
 	owners[player.UserId], wakes[player] = player, { left = 2, away = info.awaySeconds }
-	session.site = claim()
+	session.site = claim(player)
 	if session.site then
 		ctx:Global().sites[session.site] =
 			{ user = player.UserId, name = player.DisplayName, step = save.step, rev = 1 }

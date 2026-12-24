@@ -1,6 +1,7 @@
 --[[
 	Invite: who may build at my home. Somebody stands on my ranch: a hammer over her head, and one question with her face, for it holds
-	until I say otherwise. At my gate, as soon as anybody may: all their faces. A touch greys one, and the check mark takes those off.
+	until I say otherwise; the same question walks her out. At my gate: who may come in, as three pictures, and the faces of all who build
+	here. A touch greys one, and whichever picture is touched takes those off.
 
 		local invite = Invite.new(ctx, gate)      gate = fn() -> Vector3 | nil: where the gate of my ranch is now
 		invite:Look(at | nil)                     four times a second; nil: I am not at home
@@ -14,6 +15,11 @@ local Invite = {}
 Invite.__index = Invite
 
 local NEAR, GATE = 14, 11
+local GATES = {
+	{ id = "all", text = "Everybody", icon = "home" },
+	{ id = "friends", text = "Friends", icon = "heart" },
+	{ id = "none", text = "Nobody", icon = "lock" },
+}
 local FACE = "rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150"
 
 function Invite.new(ctx: any, gate: () -> Vector3?): any
@@ -46,7 +52,11 @@ function Invite:Ask(player: any)
 		Title = "Build here together?",
 		Text = "You both can move, shrink and pocket what stands here. At the gate you can change your mind.",
 		Icon = "hammer",
-		Choices = { { id = "yes", text = "Together", icon = "friends" }, { id = "no", text = "Not now" } },
+		Choices = {
+			{ id = "yes", text = "Together", icon = "friends" },
+			{ id = "out", text = "To the gate", icon = "flag" },
+			{ id = "no", text = "Not now" },
+		},
 		Children = ctx.UI.Make(
 			"ImageLabel",
 			face(ctx.UI, player.UserId, {
@@ -59,6 +69,13 @@ function Invite:Ask(player: any)
 		),
 	})
 	self.asks = false
+	if answer == "out" then
+		local ok, why = ctx.Net:Request("Out", { user = player.UserId })
+		if not ok then
+			ctx.UI.Toast({ Text = tostring(why), Icon = "friends", Kind = "bad" })
+		end
+		return
+	end
 	if answer ~= "yes" or not self:_send(player.UserId, true) then
 		return
 	end
@@ -85,7 +102,7 @@ end
 
 function Invite:List()
 	local ctx, users, off = self.ctx, self:_users(), {}
-	if self.asks or #users == 0 then
+	if self.asks then
 		return
 	end
 	self.asks = true
@@ -111,11 +128,20 @@ function Invite:List()
 			})
 		)
 	end
+	local now = ctx.Store:Get("profile.Home.gate") or "all"
+	local choices = {}
+	for _, one in GATES do
+		table.insert(
+			choices,
+			{ id = one.id, text = one.text, icon = one.icon, kind = if one.id == now then "main" else nil }
+		)
+	end
 	local answer = ctx.UI.Ask({
-		Title = "They build here with you",
+		Title = "Who may come in?",
+		Text = if #users > 0 then "They build here with you:" else nil,
 		Icon = "friends",
-		Choices = { { id = "yes", text = "Done", icon = "check" } },
-		Children = ctx.UI.Make("ScrollingFrame", {
+		Choices = choices,
+		Children = #users > 0 and ctx.UI.Make("ScrollingFrame", {
 			Name = "Friends",
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
@@ -126,14 +152,23 @@ function Invite:List()
 			ScrollBarThickness = 3,
 			ZIndex = 5,
 			Children = cells,
-		}),
+		}) or nil,
 	})
 	self.asks = false
-	if answer == "yes" then
-		for user, gone in off do
-			if Live.Untrack(gone) then
-				self:_send(user, false)
-			end
+	if not answer then
+		return
+	end
+	for user, gone in off do
+		if Live.Untrack(gone) then
+			self:_send(user, false)
+		end
+	end
+	if answer ~= now then
+		local ok, why = ctx.Net:Request("Gate", { who = answer })
+		if ok then
+			ctx.Stage.Sound:Play("unlock", {})
+		else
+			ctx.UI.Toast({ Text = tostring(why), Icon = "friends", Kind = "bad" })
 		end
 	end
 end
@@ -185,7 +220,7 @@ end
 
 function Invite:_gate(at: Vector3?, Hud: any)
 	local gate = at and Hud and self.gate()
-	local near = gate and ((gate - at) * Vector3.new(1, 0, 1)).Magnitude < GATE + 4 and #self:_users() > 0
+	local near = gate and ((gate - at) * Vector3.new(1, 0, 1)).Magnitude < GATE + 4
 	if near and not self.list then
 		self.list = Hud:Offer("home.friends", {
 			icon = "friends",
